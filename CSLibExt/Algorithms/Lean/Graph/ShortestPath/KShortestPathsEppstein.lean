@@ -42,8 +42,12 @@ abstract best-first traces.
   with `PPath`s (decode/encode), via Lemma 2. Under unique tree walks
   the correspondence is one-to-one: sidetrack lists identify walks
   and `PPath`s, and Theorem 1 has a unique-decoding variant.
-* **Lemma 6.** Extending a `PPath` by a sidetrack of nonnegative `δ`
-  cannot decrease its weight.
+* **Lemma 6 (paper).** In `O(m + n log n)` time, construct `P(G)`
+  with `O(m + n log n)` vertices, out-degree at most four, nonnegative
+  edge weights, and a one-to-one length-preserving correspondence with
+  `s–t` paths (`ℓ` in `P(G)` corresponds to `d(s,t) + ℓ` in `G`),
+  following Lemmas 4–5. Not formalized here: no `P(G)` is constructed.
+  The elementary monotonicity result below is not Lemma 6.
 * **Lemma 7.** The tree of `PPath`s (parent = `prefpath`) is heap-ordered
   by weight, via Lemma 3.
 * **Theorems 1–2 (conditional cores).** For every list satisfying the
@@ -295,9 +299,11 @@ sidetracks, telescoping as in Lemma 2.
   with `PPath` abstractions (decode/encode), via Lemma 2; one-to-one
   under unique tree walks (see `DiWalk_eq_of_sidetracks_eq`).  This is
   a correspondence with the abstraction, not with literal `P(G)` paths.
-* **Lemma 6.** Extending a `PPath` by a sidetrack of nonnegative `δ`
-  cannot decrease its weight (the nonnegativity the paper gets from
-  heap ordering in `P(G)`).
+* **Lemma 6 (paper).** The `P(G)` construction above (size, out-degree,
+  nonnegative weights, correspondence, length preservation, following
+  Lemmas 4–5). Not formalized here: no `P(G)` is constructed. The
+  monotonicity result below follows elementarily from the definition
+  of `PPath.weight` and Lemma 1, and is not Lemma 6.
 * **Lemma 7.** The tree of `PPath`s (parent = `prefpath`) is heap-ordered
   by weight, via Lemma 3.
 * **Theorems 1–2 (conditional cores).** If a list satisfies the abstract
@@ -665,10 +671,13 @@ theorem PPath_eq_of_sidetrackList_eq {G T : Digraph V}
       subst htw
       rfl
 
-/-- Lemma 6 (nonnegative extension): appending a sidetrack of nonnegative
-`δ` (Lemma 1) cannot decrease a `PPath`'s weight.  This is the
-nonnegativity core of the paper's Lemma 6 (which also constructs
-`P(G)`); heap/cross edges themselves are not formalized here. -/
+/-- Nonnegative extension (not the paper's Lemma 6): appending a
+sidetrack of nonnegative `δ` (Lemma 1) cannot decrease a `PPath`'s
+weight, by unfolding `PPath.weight`.  The paper's Lemma 6 instead
+constructs `P(G)` with nonnegative edge weights, a one-to-one
+length-preserving correspondence with `s–t` paths, and the size and
+out-degree bounds above, following Lemmas 4–5; that construction and
+its heap-ordering proof of nonnegativity are not formalized here. -/
 theorem lemma6_weight_mono (len : V → V → ℝ) (dist : V → ℝ)
     {G T : Digraph V} {s a : V} (q : PPath G T s a) (e : V × V)
     (tw : DiWalk T a e.1) (hadj : G.Adj e.1 e.2) (hside : ¬ T.Adj e.1 e.2)

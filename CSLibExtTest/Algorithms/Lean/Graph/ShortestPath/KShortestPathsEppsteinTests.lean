@@ -193,7 +193,8 @@ example (len : Fin 2 → Fin 2 → ℝ) (dist : Fin 2 → ℝ)
       = dist u - dist u + (DiWalk.nil u : DiWalk G u u).deltaSum len dist :=
   lemma2_telescoping len dist (DiWalk.nil u)
 
--- Lemma 6 applies to a single sidestep extension.
+-- Nonnegative extension applies to a single sidestep extension
+-- (not the paper's Lemma 6; see the module docstring).
 example (len : Fin 2 → Fin 2 → ℝ) (dist : Fin 2 → ℝ)
     {G T : Digraph (Fin 2)} {s a : Fin 2} (q : PPath G T s a) (e : Fin 2 × Fin 2)
     (tw : DiWalk T a e.1) (hadj : G.Adj e.1 e.2) (hside : ¬ T.Adj e.1 e.2)
