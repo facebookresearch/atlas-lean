@@ -15278,6 +15278,7 @@
   "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterAlderDegenerate": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
   "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterAlderIdentity": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
   "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterAlderReverse": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
+  "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterArmLegEquality": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
   "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterDistinctArmLeg": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
   "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterDistinctMonotone": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
   "MathlibExt/Combinatorics/Enumerative/Partition/FixedPerimeterPMResidueArmLeg": {"to": "Combinatorics/integer-partitions/partition-identities", "title": "Alder-type inequalities for fixed perimeter partitions"},
