@@ -2712,6 +2712,7 @@
   "CSLibExt/Algorithms/Lean/Geometry/SegmentIntersection": {"to": "ComputerScience/computational-geometry", "title": "Orientation and segment intersection tests"},
   "CSLibExt/Algorithms/Lean/Geometry/SegmentSweepAdjacency": {"to": "ComputerScience/computational-geometry", "title": "Line segment intersection reporting"},
   "CSLibExt/Algorithms/Lean/Geometry/SeidelBackwardAnalysis": {"to": "ComputerScience/computational-geometry", "title": "Low-dimensional linear programming"},
+  "CSLibExt/Algorithms/Lean/Geometry/SimplePolygon": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "CSLibExt/Algorithms/Lean/Geometry/SurfaceMesh": {"to": "ComputerScience/computational-geometry", "title": "Closed combinatorial surface meshes"},
   "CSLibExt/Algorithms/Lean/Geometry/TrapezoidalMap": {"to": "ComputerScience/computational-geometry", "title": "Point location"},
   "CSLibExt/Algorithms/Lean/Geometry/TrapezoidalMapInput": {"to": "ComputerScience/computational-geometry", "title": "Trapezoidal map foundations"},

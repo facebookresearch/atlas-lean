@@ -20942,6 +20942,7 @@
 "Cslib.Algorithms.Lean.Geometry.IsDirectionalWidthCoreset.self": "a672df73799a5b74",
 "Cslib.Algorithms.Lean.Geometry.IsGeometricSpanner": "12ee0c9cd9bb201b",
 "Cslib.Algorithms.Lean.Geometry.IsMinPairDist2": "26c82c5e85d1feeb",
+"Cslib.Algorithms.Lean.Geometry.IsSimplePolygon": "8bf22e7f10fa9608",
 "Cslib.Algorithms.Lean.Geometry.LineArrangement": "1dd601077678f9ba",
 "Cslib.Algorithms.Lean.Geometry.LineArrangement.IsSimple": "d9594e5f9b672937",
 "Cslib.Algorithms.Lean.Geometry.LineArrangement.edges": "097feabc0931e3ff",
