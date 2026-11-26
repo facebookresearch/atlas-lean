@@ -10,7 +10,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Distinct and unit distances](part-01/distinct-and-unit-distances/README.md)
 - [Convex and general position of point sets](part-01/convex-and-general-position-of-point-sets/README.md)
 - [Equiangular lines](part-01/equiangular-lines/README.md)
-- [Equilateral triangles in planar point sets](part-01/equilateral-triangles-in-planar-point-sets/README.md)
+- [Equilateral triangles in Euclidean point sets](part-01/equilateral-triangles-in-planar-point-sets/README.md)
 - [Kakeya sets in finite fields](part-01/kakeya-sets-in-finite-fields/README.md)
 - [Lattice points in dilated regions](part-01/lattice-points-in-dilated-regions/README.md)
 - [Moving sofa problem](part-01/moving-sofa-problem/README.md)

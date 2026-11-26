@@ -1,17 +1,18 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/755.lean` (the counting definitions and problem statement):
 Copyright 2026 The Formal Conjectures Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
 -/
 
 module
@@ -360,64 +361,59 @@ open SimpleGraph
 private def CliqueMap {α : Type*} (G : SimpleGraph α) {k : ℕ} (f : Fin k → α) : Prop :=
   Pairwise fun i j ↦ G.Adj (f i) (f j)
 
-private theorem cliqueMap_injective {α : Type*} {G : SimpleGraph α} {k : ℕ}
-    {f : Fin k → α} (h : CliqueMap G f) : Function.Injective f :=
-  fun _ _ e ↦ by_contra fun hn ↦ (G.ne_of_adj (h hn)) e
+/-- Bridge between raw sample functions and Mathlib's labelled clique copies. -/
+private def cliqueMapEquivCopy {α : Type*} (G : SimpleGraph α) (k : ℕ) :
+    {f // CliqueMap (k := k) G f} ≃ (completeGraph (Fin k)).Copy G where
+  toFun f := ⟨⟨f.val, fun {_ _} h ↦ f.2 h⟩,
+    fun _ _ e ↦ by_contra fun hn ↦ (G.ne_of_adj (f.2 hn)) e⟩
+  invFun f := ⟨f, fun _ _ h ↦ f.toHom.map_adj h⟩
+  left_inv _ := rfl
+  right_inv _ := Copy.ext fun _ ↦ rfl
 
-open Classical in
-private theorem cliqueMap_image {α : Type*} {G : SimpleGraph α} {k : ℕ}
-    {f : Fin k → α} (h : CliqueMap G f) : G.IsNClique k (univ.image f) := by
+private theorem count_cliqueMap_eq_labelledCopyCount {α : Type*} [Fintype α]
+    (G : SimpleGraph α) (k : ℕ) :
+    count (CliqueMap (k := k) G) = G.labelledCopyCount (completeGraph (Fin k)) := by
   classical
-  refine ⟨?_, ?_⟩
-  swap
-  · rw [card_image_of_injective _ (cliqueMap_injective h), card_univ, Fintype.card_fin]
-  intro a ha b hb hab
-  obtain ⟨i, _, rfl⟩ := mem_image.mp ha
-  obtain ⟨j, _, rfl⟩ := mem_image.mp hb
-  exact h (ne_of_apply_ne f hab)
+  rw [count_eq_card, Nat.card_congr (cliqueMapEquivCopy G k), labelledCopyCount,
+    ← @Nat.card_eq_fintype_card]
 
 open Classical in
-private theorem cliqueMap_and_range {α : Type*} {G : SimpleGraph α} {k : ℕ} {s : Finset α}
-    (hs : G.IsNClique k s) (e : Fin k ≃ s) :
-    CliqueMap G (fun i ↦ (e i).val) ∧ univ.image (fun i ↦ (e i).val) = s := by
-  classical
-  refine ⟨fun i j hij ↦ hs.1 (e i).2 (e j).2 (fun he ↦ hij (e.injective (Subtype.ext he))), ?_⟩
-  ext a
-  constructor
-  · rintro (ha : a ∈ univ.image (fun i ↦ (e i).val))
-    obtain ⟨i, _, rfl⟩ := mem_image.mp ha
-    exact (e i).2
-  · intro ha
-    exact mem_image.mpr ⟨e.symm ⟨a, ha⟩, mem_univ _, by simp⟩
-
-private theorem cliqueFree_iff_no_map {α : Type*} (G : SimpleGraph α) (k : ℕ) :
-    G.CliqueFree k ↔ ∀ f : Fin k → α, ¬ CliqueMap G f := by
-  refine ⟨fun h _ hf ↦ h _ (cliqueMap_image hf), fun h s hs ↦ ?_⟩
-  exact h _ (cliqueMap_and_range hs (equivFinOfCardEq hs.2).symm).1
-
-open Classical in
-/-- Ordering an unordered clique gives exactly `k!` clique maps. -/
-private theorem count_cliqueMaps {α : Type*} [Fintype α] (G : SimpleGraph α) (k : ℕ) :
-    count (CliqueMap (k := k) G) = (G.cliqueFinset k).card * k.factorial := by
+/-- Ordering an unordered clique gives exactly `k!` labelled copies. -/
+private theorem labelledCopyCount_completeGraph {α : Type*} [Fintype α]
+    (G : SimpleGraph α) (k : ℕ) :
+    G.labelledCopyCount (completeGraph (Fin k)) = (G.cliqueFinset k).card * k.factorial := by
   classical
   let S := ↥(G.cliqueFinset k)
+  let C := (completeGraph (Fin k)).Copy G
   let e (s : S) : Fin k ≃ s.val := (equivFinOfCardEq (mem_cliqueFinset_iff.mp s.2).2).symm
-  let sMap (f : {f // CliqueMap (k := k) G f}) : S :=
-    ⟨univ.image f.val, mem_cliqueFinset_iff.mpr (cliqueMap_image f.2)⟩
-  let fe (f : {f // CliqueMap (k := k) G f}) : Fin k ≃ (sMap f).val :=
-    Equiv.ofBijective (fun i ↦ ⟨f.val i, mem_image_of_mem _ (mem_univ _)⟩)
-      ⟨fun _ _ h ↦ cliqueMap_injective f.2 (congrArg Subtype.val h), fun a ↦ by
+  let sMap (f : C) : S := ⟨univ.image f, mem_cliqueFinset_iff.mpr (by
+    have h := isNClique_map_copy_top f
+    rw [Fintype.card_fin, map_eq_image] at h
+    exact h)⟩
+  let fe (f : C) : Fin k ≃ (sMap f).val :=
+    Equiv.ofBijective (fun i ↦ ⟨f i, mem_image_of_mem _ (mem_univ _)⟩)
+      ⟨fun _ _ h ↦ f.injective (congrArg Subtype.val h), fun a ↦ by
         obtain ⟨i, _, hi⟩ := mem_image.mp a.2
         exact ⟨i, Subtype.ext hi⟩⟩
-  let reorder (s : S) (p : Equiv.Perm (Fin k)) : {f // CliqueMap (k := k) G f} :=
-    ⟨fun i ↦ (e s (p i)).val, (cliqueMap_and_range (mem_cliqueFinset_iff.mp s.2) (p.trans (e s))).1⟩
-  have hreorder (s : S) (p : Equiv.Perm (Fin k)) : sMap (reorder s p) = s :=
-    Subtype.ext (cliqueMap_and_range (mem_cliqueFinset_iff.mp s.2) (p.trans (e s))).2
-  let equiv : {f // CliqueMap (k := k) G f} ≃ S × Equiv.Perm (Fin k) :=
+  let reorder (s : S) (p : Equiv.Perm (Fin k)) : C :=
+    cliqueMapEquivCopy G k ⟨fun i ↦ (e s (p i)).val, fun i j hij ↦
+      (mem_cliqueFinset_iff.mp s.2).1 (e s (p i)).2 (e s (p j)).2
+        (fun h ↦ hij (p.injective ((e s).injective (Subtype.ext h))))⟩
+  have hreorder (s : S) (p : Equiv.Perm (Fin k)) : sMap (reorder s p) = s := by
+    apply Subtype.ext
+    ext a
+    change a ∈ univ.image (fun i ↦ (e s (p i)).val) ↔ a ∈ s.val
+    constructor
+    · intro ha
+      obtain ⟨i, _, rfl⟩ := mem_image.mp ha
+      exact (e s (p i)).2
+    · intro ha
+      exact mem_image.mpr ⟨p.symm ((e s).symm ⟨a, ha⟩), mem_univ _, by simp⟩
+  let equiv : C ≃ S × Equiv.Perm (Fin k) :=
     { toFun := fun f ↦ (sMap f, (fe f).trans (e (sMap f)).symm)
       invFun := fun sp ↦ reorder sp.1 sp.2
-      left_inv := fun f ↦ Subtype.ext (funext fun i ↦
-        congrArg Subtype.val ((e (sMap f)).apply_symm_apply (fe f i)))
+      left_inv := fun f ↦ Copy.ext fun i ↦
+        congrArg Subtype.val ((e (sMap f)).apply_symm_apply (fe f i))
       right_inv := fun ⟨s, p⟩ ↦ by
         apply Prod.ext (hreorder s p)
         apply Equiv.ext
@@ -427,8 +423,9 @@ private theorem count_cliqueMaps {α : Type*} [Fintype α] (G : SimpleGraph α) 
         apply Subtype.ext
         change (e s (p i)).val = (e (sMap (reorder s p)) (p i)).val
         rw [hreorder] }
-  rw [count_eq_card, Nat.card_congr equiv, Nat.card_eq_fintype_card, Fintype.card_prod,
-    Fintype.card_coe, Fintype.card_perm, Fintype.card_fin]
+  rw [labelledCopyCount, ← @Nat.card_eq_fintype_card, Nat.card_congr equiv,
+    Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_coe,
+    Fintype.card_perm, Fintype.card_fin]
 
 open Classical in
 private theorem count_adj_pairs {α : Type*} [Fintype α] (G : SimpleGraph α) :
@@ -444,7 +441,9 @@ private def Triangle {α : Type*} (G : SimpleGraph α) (u v w : α) : Prop :=
   G.Adj u v ∧ G.Adj u w ∧ G.Adj v w
 
 private theorem count_cliqueTriples {α : Type*} [Fintype α] (G : SimpleGraph α) :
-    count (CliqueMap (k := 3) G) = count (fun x : α × α × α ↦ Triangle G x.1 x.2.1 x.2.2) := by
+    G.labelledCopyCount (completeGraph (Fin 3)) =
+      count (fun x : α × α × α ↦ Triangle G x.1 x.2.1 x.2.2) := by
+  rw [← count_cliqueMap_eq_labelledCopyCount]
   classical
   let e₂ : (Fin 2 → α) ≃ α × α := (Fin.consEquiv (fun _ ↦ α)).symm.trans
     (Equiv.prodCongr (Equiv.refl α) (Equiv.funUnique (Fin 1) α))
@@ -473,15 +472,14 @@ private theorem adj_pairs_le {α : Type*} [Fintype α] (G : SimpleGraph α) {r :
 private theorem neighborhood_cliqueFree {α : Type*} {G : SimpleGraph α}
     (h : G.CliqueFree 4) (a : α) : (G.induce (G.neighborSet a)).CliqueFree 3 := by
   classical
-  rw [cliqueFree_iff_no_map] at h ⊢
-  intro f hf
-  apply h (Fin.cons a (fun i ↦ (f i).val))
+  rw [cliqueFree_iff_isEmpty_copy_top_fin] at h ⊢
+  refine ⟨fun f ↦ h.false (cliqueMapEquivCopy G 4 ⟨Fin.cons a (fun i ↦ (f i).val), ?_⟩)⟩
   intro i j
   refine Fin.cases ?_ (fun i ↦ ?_) i <;> refine Fin.cases ?_ (fun j ↦ ?_) j
   · exact fun hij ↦ (hij rfl).elim
   · exact fun _ ↦ (f j).2
   · exact fun _ ↦ G.adj_symm (f i).2
-  · exact fun hij ↦ hf (fun e ↦ hij (congrArg Fin.succ e))
+  · exact fun hij ↦ f.toHom.map_adj (fun e ↦ hij (congrArg Fin.succ e))
 
 open Classical in
 private theorem count_triangles_at {α : Type*} [Fintype α] (G : SimpleGraph α) (a : α) :
@@ -515,7 +513,7 @@ private theorem degree_sum_sq {α : Type*} [Fintype α] (G : SimpleGraph α) :
 /-- The triangle version of the Turán bound for a `K₄`-free graph.
 Apply Mantel in each neighborhood, and count the degrees at the ends of each edge. -/
 private theorem cliqueFree_triangle_bound {α : Type*} [Fintype α] (G : SimpleGraph α)
-    (h : G.CliqueFree 4) : (count (CliqueMap (k := 3) G) : ℝ) ≤
+    (h : G.CliqueFree 4) : (G.labelledCopyCount (completeGraph (Fin 3)) : ℝ) ≤
       (2 / 9 : ℝ) * (Fintype.card α : ℝ) ^ 3 := by
   classical
   let n : ℝ := Fintype.card α
@@ -596,7 +594,7 @@ are equally available. -/
 private theorem clique_sample_fiber {α : Type*} [Fintype α] (G : SimpleGraph α)
     {m k : ℕ} (s : Slices (Fin m) k) :
     count (fun f : Fin m → α ↦ (G.comap f).IsClique (s.val : Set (Fin m))) =
-      count (CliqueMap (k := k) G) * Fintype.card α ^ (m - k) := by
+      G.labelledCopyCount (completeGraph (Fin k)) * Fintype.card α ^ (m - k) := by
   classical
   let e : Fin k ≃ s.val := (equivFinOfCardEq (mem_powersetCard.mp s.2).2).symm
   let equiv : (Fin m → α) ≃ (Fin k → α) × ((i : {i // i ∉ s.val}) → α) :=
@@ -611,8 +609,8 @@ private theorem clique_sample_fiber {α : Type*} [Fintype α] (G : SimpleGraph �
     have hn : e.symm ⟨i, hi⟩ ≠ e.symm ⟨j, hj⟩ :=
       fun eq ↦ hij (congrArg Subtype.val (e.symm.injective eq))
     simpa using h hn
-  rw [count_congr equiv (q := fun fg ↦ CliqueMap G fg.1) he]
-  rw [count_eq_card, count_eq_card]
+  rw [← count_cliqueMap_eq_labelledCopyCount,
+    count_congr equiv (q := fun fg ↦ CliqueMap G fg.1) he, count_eq_card, count_eq_card]
   let t : Type _ := {i : Fin m // i ∉ s.val}
   have hk : Fintype.card t = m - k := by
     have hc := Fintype.card_subtype_compl (fun i : Fin m ↦ i ∈ s.val)
@@ -629,7 +627,7 @@ private theorem clique_sample_fiber {α : Type*} [Fintype α] (G : SimpleGraph �
 private theorem clique_sample_count {α : Type*} [Fintype α] (G : SimpleGraph α)
     (m k : ℕ) : (∑ f : Fin m → α, count (fun s : Slices (Fin m) k ↦
       (G.comap f).IsClique (s.val : Set (Fin m)))) =
-      m.choose k * count (CliqueMap (k := k) G) * Fintype.card α ^ (m - k) := by
+      m.choose k * G.labelledCopyCount (completeGraph (Fin k)) * Fintype.card α ^ (m - k) := by
   classical
   rw [← count_fiber (fun f (s : Slices (Fin m) k) ↦ (G.comap f).IsClique (s.val : Set (Fin m))),
     count_fiber_swap (fun f (s : Slices (Fin m) k) ↦ (G.comap f).IsClique (s.val : Set (Fin m))),
@@ -671,8 +669,8 @@ triangle and `K₄` incidences factor into a count on the chosen positions and a
 power of the alphabet size. -/
 private theorem triangle_supersaturation (ε : ℝ) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∀ {α : Type*} [Fintype α] [Nonempty α] (G : SimpleGraph α),
-      (2 / 9 + ε) * (Fintype.card α : ℝ) ^ 3 ≤ (count (CliqueMap (k := 3) G) : ℝ) →
-      c * (Fintype.card α : ℝ) ^ 4 ≤ (count (CliqueMap (k := 4) G) : ℝ) := by
+      (2 / 9 + ε) * (Fintype.card α : ℝ) ^ 3 ≤ (G.labelledCopyCount (completeGraph (Fin 3)) : ℝ) →
+      c * (Fintype.card α : ℝ) ^ 4 ≤ (G.labelledCopyCount (completeGraph (Fin 4)) : ℝ) := by
   classical
   obtain ⟨m₀, hm₀⟩ := exists_nat_ge (6 / ε)
   let m := max m₀ 4
@@ -687,8 +685,8 @@ private theorem triangle_supersaturation (ε : ℝ) (hε : 0 < ε) :
   intro α _ _ G hG
   let n : ℝ := Fintype.card α
   have hn : 0 < n := by dsimp [n]; exact_mod_cast Fintype.card_pos
-  let t : ℝ := count (CliqueMap (k := 3) G)
-  let q : ℝ := count (CliqueMap (k := 4) G)
+  let t : ℝ := G.labelledCopyCount (completeGraph (Fin 3))
+  let q : ℝ := G.labelledCopyCount (completeGraph (Fin 4))
   let tr (f : Fin m → α) : Prop := ¬(G.comap f).CliqueFree 4
   have htr (f : Fin m → α) : tr f ↔ ∃ s : Slices (Fin m) 4,
       (G.comap f).IsClique (s.val : Set (Fin m)) := by
@@ -707,13 +705,14 @@ private theorem triangle_supersaturation (ε : ℝ) (hε : 0 < ε) :
     dsimp [n, q]
     exact_mod_cast hle
   have hpoint (f : Fin m → α) :
-      (count (CliqueMap (k := 3) (G.comap f)) : ℝ) ≤
+      ((G.comap f).labelledCopyCount (completeGraph (Fin 3)) : ℝ) ≤
       (2 / 9 : ℝ) * M ^ 3 + (if tr f then M ^ 3 else 0) := by
     by_cases hb : tr f
     · rw [ite_eq_left hb]
       have hle := count_le (CliqueMap (k := 3) (G.comap f))
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at hle
-      have hh : (count (CliqueMap (k := 3) (G.comap f)) : ℝ) ≤ M ^ 3 := by
+      have hh : ((G.comap f).labelledCopyCount (completeGraph (Fin 3)) : ℝ) ≤ M ^ 3 := by
+        rw [← count_cliqueMap_eq_labelledCopyCount]
         dsimp [M]
         exact_mod_cast hle
       linarith [show 0 ≤ (2 / 9 : ℝ) * M ^ 3 by positivity]
@@ -722,7 +721,7 @@ private theorem triangle_supersaturation (ε : ℝ) (hε : 0 < ε) :
   have hsum := sum_le_sum (s := (univ : Finset (Fin m → α))) (fun f _ ↦ hpoint f)
   simp only [sum_add_distrib, ← sum_filter, sum_const, card_univ, nsmul_eq_mul, Fintype.card_fun,
     Fintype.card_fin, Nat.cast_pow] at hsum
-  simp_rw [count_cliqueMaps, ← sample_count_eq, Nat.cast_mul] at hsum
+  simp_rw [labelledCopyCount_completeGraph, ← sample_count_eq, Nat.cast_mul] at hsum
   norm_num [Nat.factorial] at hsum
   rw [← sum_mul, ← Nat.cast_sum, clique_sample_count, Nat.cast_mul, Nat.cast_mul,
     Nat.cast_pow] at hsum
@@ -755,6 +754,7 @@ private theorem triangle_supersaturation (ε : ℝ) (hε : 0 < ε) :
     have hle := count_le (CliqueMap (k := 3) G)
     rw [Fintype.card_fun, Fintype.card_fin] at hle
     dsimp [t, n]
+    rw [← count_cliqueMap_eq_labelledCopyCount]
     exact_mod_cast hle
   have hchoose : M ^ 3 - 3 * M ^ 2 ≤ 6 * (m.choose 3 : ℝ) := by
     rw [choose_three_eq (by omega)]
@@ -947,7 +947,8 @@ private theorem witness_swap_last {E : Type*} [MetricSpace E] {a b x : E} (h : W
 
 private theorem count_witness_le_rich {α : Type*} [Fintype α] (v : α → Point) {δ : ℝ} (hδ : 0 < δ) :
     (count (fun x : α × α × α ↦ Witness (v x.1) (v x.2.1) (v x.2.2)) : ℝ) ≤
-      (count (CliqueMap (k := 3) (RichGraph v δ)) : ℝ) + 3 * δ * (Fintype.card α : ℝ) ^ 3 := by
+      ((RichGraph v δ).labelledCopyCount (completeGraph (Fin 3)) : ℝ) +
+        3 * δ * (Fintype.card α : ℝ) ^ 3 := by
   classical
   let G := RichGraph v δ
   let R : α × α × α → Prop := fun x ↦ Witness (v x.1) (v x.2.1) (v x.2.2)
@@ -999,14 +1000,16 @@ private theorem count_witness_le_rich {α : Type*} [Fintype α] (v : α → Poin
         · exact Or.inr (Or.inr (Or.inl ⟨hx, hb⟩))
       · exact Or.inr (Or.inl ⟨hx, ha⟩)
   rw [h₂, h₃, ← count_cliqueTriples] at hc
-  have hc' : (count R : ℝ) ≤ (count (CliqueMap (k := 3) G) : ℝ) + 3 * count lacks₁ := by
-    exact_mod_cast (show count R ≤ count (CliqueMap (k := 3) G) + 3 * count lacks₁ by omega)
-  linarith only [hc', h₁]
+  have hc' : count R ≤ G.labelledCopyCount (completeGraph (Fin 3)) + 3 * count lacks₁ := by omega
+  have hc'' : (count R : ℝ) ≤ (G.labelledCopyCount (completeGraph (Fin 3)) : ℝ) +
+      3 * count lacks₁ := by exact_mod_cast hc'
+  linarith only [hc'', h₁]
 
 /-- Fix all six witnesses at once by averaging over their assignments. -/
 private theorem fix_witnesses {α : Type*} [Fintype α] [Nonempty α] (v : α → Point)
     {δ c : ℝ} (hδ : 0 < δ)
-    (hK : c * (Fintype.card α : ℝ) ^ 4 ≤ (count (CliqueMap (k := 4) (RichGraph v δ)) : ℝ)) :
+    (hK : c * (Fintype.card α : ℝ) ^ 4 ≤
+      ((RichGraph v δ).labelledCopyCount (completeGraph (Fin 4)) : ℝ)) :
     ∃ w : Pair4 → α, c * δ ^ 6 * (Fintype.card α : ℝ) ^ 4 ≤
       (count (fun f : Fin 4 → α ↦ ∀ ij : Pair4, Witness (v (f ij.val.1)) (v (f ij.val.2))
         (v (w ij))) : ℝ) := by
@@ -1023,9 +1026,9 @@ private theorem fix_witnesses {α : Type*} [Fintype α] [Nonempty α] (v : α �
       (δ * n) ^ 6 = ∏ _ : Pair4, δ * n := by rw [prod_const, card_univ, pair4_card]
       _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ ↦ le_of_lt (mul_pos hδ (by positivity)))
         (fun ij _ ↦ (hf (ne_of_lt ij.2)).2)
-  have hsum : (count (CliqueMap (k := 4) G) : ℝ) * (δ * n) ^ 6 ≤
+  have hsum : (G.labelledCopyCount (completeGraph (Fin 4)) : ℝ) * (δ * n) ^ 6 ≤
       (count (fun fw : (Fin 4 → α) × (Pair4 → α) ↦ p fw.1 fw.2) : ℝ) := by
-    rw [count_fiber p, Nat.cast_sum]
+    rw [← count_cliqueMap_eq_labelledCopyCount, count_fiber p, Nat.cast_sum]
     calc
       _ = ∑ _ ∈ univ.filter (CliqueMap (k := 4) G), (δ * n) ^ 6 := by
         simp only [sum_const, nsmul_eq_mul]
@@ -1088,7 +1091,7 @@ private theorem witness_density (ε : ℝ) (hε : 0 < ε) :
   by_contra! ht
   have hR := count_witness_le_rich v hδ
   have hK : (2 / 9 + ε / 2) * (Fintype.card α : ℝ) ^ 3 ≤
-      (count (CliqueMap (k := 3) (RichGraph v δ)) : ℝ) := by
+      ((RichGraph v δ).labelledCopyCount (completeGraph (Fin 3)) : ℝ) := by
     dsimp [δ] at hR
     linarith only [hR, ht]
   obtain ⟨w, hw⟩ := fix_witnesses v hδ (hs _ hK)

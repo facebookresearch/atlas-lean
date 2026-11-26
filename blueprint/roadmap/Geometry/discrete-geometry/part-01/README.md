@@ -6,7 +6,7 @@
 - [Distinct and unit distances](distinct-and-unit-distances/README.md)
 - [Convex and general position of point sets](convex-and-general-position-of-point-sets/README.md)
 - [Equiangular lines](equiangular-lines/README.md)
-- [Equilateral triangles in planar point sets](equilateral-triangles-in-planar-point-sets/README.md)
+- [Equilateral triangles in Euclidean point sets](equilateral-triangles-in-planar-point-sets/README.md)
 - [Kakeya sets in finite fields](kakeya-sets-in-finite-fields/README.md)
 - [Lattice points in dilated regions](lattice-points-in-dilated-regions/README.md)
 - [Moving sofa problem](moving-sofa-problem/README.md)
