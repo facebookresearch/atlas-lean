@@ -13,9 +13,11 @@ Halting preserves the final local state, including any reply the process has sto
 The [configuration](configuration.md) collects all these states. A schedule picks one
 event at a time; the [transition rule](step.md) updates only the participating process
 and, for an atomic operation, its selected object. These transitions give
-[finite](finite-execution.md) and [infinite](infinite-execution.md) executions and
-a [fairness condition](fair.md) for infinite executions with halts or
-crash-stop failures.
+[finite](finite-execution.md) and [infinite](infinite-execution.md) executions.
+A [fair finite execution](fair-finite-executions.md) ends with every process halted or crashed.
+In a [fair infinite execution](fair.md), every process that never stops performs atomic operations
+at arbitrarily late positions. These two cases cover fair executions without adding
+steps after all processes stop.
 
 ## Sources
 

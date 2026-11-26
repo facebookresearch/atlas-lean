@@ -92,6 +92,35 @@ example (last : Configuration registers) (configurations : List (Configuration r
   cases run
   exact ⟨rfl, rfl⟩
 
+example (run : FiniteExecution registers [] registers.initial [registers.initial]) :
+    ¬ run.Fair := by
+  intro fair
+  obtain ⟨s, halted | crashed⟩ := fair false
+  · cases halted
+  · cases crashed
+
+private abbrev noOperations : Model := { registers with next := fun _ _ => none }
+
+-- When everyone has already halted, the empty run is fair with no padding steps.
+example : ∃ run : FiniteExecution noOperations [] noOperations.initial [noOperations.initial],
+    run.Fair :=
+  ⟨LTS.Execution.refl _, fun p => ⟨noOperations.initialProcess p, Or.inl rfl⟩⟩
+
+private theorem noOperationsInitialNoStep (event : Event noOperations)
+    (after : Configuration noOperations) :
+    ¬ Step noOperations noOperations.initial event after := by
+  intro first
+  cases first with
+  | operate running _ _ _ _ _ => cases running
+  | crash running _ _ _ _ => cases running
+
+example : ¬ Nonempty (InfiniteExecution noOperations) := by
+  rintro ⟨run⟩
+  have first : Step noOperations (run.configuration 0) (run.event 0) (run.configuration 1) :=
+    run.execution 0
+  rw [run.initial] at first
+  exact noOperationsInitialNoStep _ _ first
+
 example : FiniteExecution registers
     [.operate false false (.swap 9), .operate false false .read, .operate true false .read]
     afterReaderRead [registers.initial, afterSwap, afterFinalRead, afterReaderRead] :=
@@ -259,26 +288,41 @@ private theorem decisionRead (writer : Status Nat) (memory : Nat) (hnz : memory 
     | false => rfl
     | true => exact (h rfl).elim
 
--- The memory and writer agree after either schedule, but the halted reader's results differ.
-example :
-    let readFirst := decisionConfig (.halted 9) (.halted 7) 9
-    let writeFirst := decisionConfig (.halted 9) (.halted 9) 9
+private abbrev readFirst : Configuration decisionRegisters :=
+  decisionConfig (.halted 9) (.halted 7) 9
+
+private abbrev writeFirst : Configuration decisionRegisters :=
+  decisionConfig (.halted 9) (.halted 9) 9
+
+private theorem readFirstRun :
     FiniteExecution decisionRegisters [.operate true false .read, .operate false false (.write 9)]
       readFirst
-        [decisionRegisters.initial, decisionConfig (.running 0) (.halted 7) 7, readFirst] ∧
-    FiniteExecution decisionRegisters [.operate false false (.write 9), .operate true false .read]
-      writeFirst
-        [decisionRegisters.initial, decisionConfig (.halted 9) (.running 0) 9, writeFirst] ∧
-    readFirst ≠ writeFirst := by
+        [decisionRegisters.initial, decisionConfig (.running 0) (.halted 7) 7, readFirst] := by
   dsimp only [FiniteExecution]
   rw [decisionInitial]
-  refine ⟨LTS.Execution.stepL (lts := decisionRegisters.lts)
-    (decisionRead (.running 0) 7 (by decide)) (.of_tr (decisionWrite (.halted 7) 7)),
-    LTS.Execution.stepL (lts := decisionRegisters.lts)
-      (decisionWrite (.running 0) 7) (.of_tr (decisionRead (.halted 9) 9 (by decide))), ?_⟩
-  intro h
-  have different := congrArg (fun c : Configuration decisionRegisters => c.processState true) h
-  change Status.halted 7 = Status.halted 9 at different
-  cases different
+  exact LTS.Execution.stepL (lts := decisionRegisters.lts)
+    (decisionRead (.running 0) 7 (by decide)) (.of_tr (decisionWrite (.halted 7) 7))
+
+private theorem writeFirstRun :
+    FiniteExecution decisionRegisters [.operate false false (.write 9), .operate true false .read]
+      writeFirst
+        [decisionRegisters.initial, decisionConfig (.halted 9) (.running 0) 9, writeFirst] := by
+  dsimp only [FiniteExecution]
+  rw [decisionInitial]
+  exact LTS.Execution.stepL (lts := decisionRegisters.lts)
+    (decisionWrite (.running 0) 7) (.of_tr (decisionRead (.halted 9) 9 (by decide)))
+
+-- Both schedules are fair even though the halted reader's results differ.
+example : readFirstRun.Fair ∧ writeFirstRun.Fair ∧ readFirst ≠ writeFirst := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro p
+    cases p with
+    | false => exact ⟨9, Or.inl rfl⟩
+    | true => exact ⟨7, Or.inl rfl⟩
+  · exact fun p => ⟨9, Or.inl (by cases p <;> rfl)⟩
+  · intro h
+    have different := congrArg (fun c : Configuration decisionRegisters => c.processState true) h
+    change Status.halted 7 = Status.halted 9 at different
+    cases different
 
 end Cslib.Distributed.AsynchronousSharedMemory

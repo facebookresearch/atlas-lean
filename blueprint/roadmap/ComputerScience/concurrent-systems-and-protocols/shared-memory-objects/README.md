@@ -30,4 +30,5 @@
 - [The shared-memory transition system](lts.md)
 - [Finite shared-memory executions](finite-execution.md)
 - [Infinite shared-memory executions](infinite-execution.md)
+- [Fair finite shared-memory executions](fair-finite-executions.md)
 - [Fair shared-memory executions](fair.md)

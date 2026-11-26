@@ -138,6 +138,14 @@ entry than the event list, including a single initial configuration in a zero-st
     (configurations : List (Configuration M)) : Prop :=
   M.lts.Execution M.initial events last configurations
 
+/-- A finite execution is fair if every process has halted or crashed in its final
+configuration. A finite prefix with a running process is not fair. Fair finite and fair
+infinite executions together are the fair executions of the model. -/
+@[expose] public def FiniteExecution.Fair {M : Model} {events : List (Event M)}
+    {last : Configuration M} {configurations : List (Configuration M)}
+    (_run : FiniteExecution M events last configurations) : Prop :=
+  ∀ p, ∃ s, last.processState p = .halted s ∨ last.processState p = .crashed s
+
 /-- An infinite execution starts in the model's initial configuration. Each scheduled event
 must be a valid transition from its preceding configuration to the next one. -/
 public structure InfiniteExecution (M : Model) where
@@ -152,7 +160,8 @@ public structure InfiniteExecution (M : Model) where
 
 /-- Fairness requires a process to perform atomic operations at arbitrarily late positions
 unless it has halted or crashed. A crash itself is not an atomic operation.
-This constrains schedules; it does not assume that every execution is fair. -/
+This constrains infinite schedules; it does not assume that every execution is fair.
+A finite execution is fair when all processes have stopped, as in `FiniteExecution.Fair`. -/
 @[expose] public def InfiniteExecution.Fair {M : Model} (run : InfiniteExecution M) : Prop :=
   ∀ p, (∃ i s, (run.configuration i).processState p = .halted s ∨
       (run.configuration i).processState p = .crashed s) ∨
