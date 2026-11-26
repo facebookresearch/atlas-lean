@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hashing-analysis/secondary-attempt-tail.md"}], "id": "af_0f4e1d4fe40919f931a288c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.secondaryAttemptTail"}}]}

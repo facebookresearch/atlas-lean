@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hashing-analysis/two-level-perfect-hashing-uses-linear-expected-space.md"}], "id": "af_7a8559d42c34c51a4620919f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hashing-analysis/two-level-perfect-hashing-uses-linear-expected-space.md"}], "id": "af_7a8559d42c34c51a4620919f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.two_level_expected_space"}}]}

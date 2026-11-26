@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hashing-analysis/of-bucket-hashes.md"}], "id": "af_d5a21f0b5b2f88335fedde10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.ofBucketHashes"}}]}
