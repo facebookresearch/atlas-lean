@@ -22,6 +22,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Instances.Real.Lemmas
+import MathlibExt.Analysis.Fourier.ZModConvolution
 
 /-!
 # Monochromatic pairs with square sum (Erdős Problem 439)
@@ -1156,25 +1157,41 @@ private lemma pair_inversion (A : Finset ℕ) {t : ℕ} (ht : t < Q)
     (↑(pairCount A t) : ℂ) = (Q : ℂ)⁻¹ *
       ∑ k : ZMod Q, freq A k ^ 2 * residueChar ((t : ZMod Q) * k) := by
   classical
-  have hp (k : ZMod Q) : freq A k ^ 2 * residueChar ((t : ZMod Q) * k) =
-      ∑ a ∈ A, ∑ b ∈ A, residueChar (((t : ZMod Q) - ((a + b : ℕ) : ZMod Q)) * k) := by
-    simp only [pow_two, freq, sum_mul]
-    refine sum_congr rfl fun a _ ↦ ?_
-    rw [mul_sum, sum_mul]
-    refine sum_congr rfl fun b _ ↦ ?_
-    simp only [← AddChar.map_add_eq_mul]
-    congr 1
-    push_cast
-    ring
-  simp only [hp, pairCount, Complex.ofReal_sum]
-  rw [sum_comm (s := univ) (t := A), mul_sum]
-  refine sum_congr rfl fun a ha ↦ ?_
-  rw [sum_comm (s := univ) (t := A), mul_sum]
-  refine sum_congr rfl fun b hb ↦ ?_
-  simp only [char_ortho, sub_eq_zero, zmod_nat_eq ht (hA a ha b hb)]
-  by_cases he : a + b = t
-  · simp [he, show (Q : ℂ) ≠ 0 by exact_mod_cast (NeZero.ne Q)]
-  · simp [he, Ne.symm he]
+  let indicator (j : ZMod Q) : ℂ := if j.val ∈ A then 1 else 0
+  have hbound (a : ℕ) (ha : a ∈ A) : a < Q := by
+    have := hA a ha a ha
+    omega
+  -- Reindex sums supported on the residues of `A` by their natural representatives.
+  have hsum (g : ZMod Q → ℂ) :
+      (∑ j : ZMod Q, if j.val ∈ A then g j else 0) = ∑ a ∈ A, g (a : ZMod Q) := by
+    rw [← sum_filter]
+    symm
+    refine sum_bij (fun a _ ↦ (a : ZMod Q)) ?_ ?_ ?_ ?_
+    · intro a ha
+      simp [ZMod.val_natCast, Nat.mod_eq_of_lt (hbound a ha), ha]
+    · intro a ha b hb he
+      exact (zmod_nat_eq (hbound a ha) (hbound b hb)).1 he
+    · intro j hj
+      exact ⟨j.val, (mem_filter.1 hj).2, ZMod.natCast_zmod_val j⟩
+    · intro a _
+      rfl
+  have hfreq (k : ZMod Q) : ZMod.dft indicator k = freq A k := by
+    simp only [ZMod.dft_apply, smul_eq_mul, indicator, mul_ite, mul_one, mul_zero, hsum,
+      freq, residueChar, neg_mul]
+  have hcount : (↑(pairCount A t) : ℂ) =
+      ∑ j : ZMod Q, indicator j * indicator ((t : ZMod Q) - j) := by
+    simp only [pairCount, Complex.ofReal_sum, apply_ite (fun x : ℝ ↦ (x : ℂ)), Complex.ofReal_one,
+      Complex.ofReal_zero, indicator, ite_mul, one_mul, zero_mul, hsum]
+    refine sum_congr rfl fun a ha ↦ ?_
+    have he (b : ℕ) (hb : b ∈ A) : a + b = t ↔
+        b = ((t : ZMod Q) - (a : ZMod Q)).val := by
+      rw [← zmod_nat_eq (hA a ha b hb) ht, Nat.cast_add, add_comm (a : ZMod Q),
+        ← eq_sub_iff_add_eq, ← zmod_nat_eq (hbound b hb) (ZMod.val_lt _), ZMod.natCast_zmod_val]
+    rw [sum_congr rfl (fun b hb ↦ if_congr (he b hb) rfl rfl), sum_ite_eq']
+  rw [hcount, ← ZMod.invDFT_mul_dft, ZMod.invDFT_apply, smul_eq_mul]
+  congr 1
+  refine sum_congr rfl fun k _ ↦ ?_
+  rw [smul_eq_mul, hfreq, pow_two, mul_comm k (t : ZMod Q), mul_comm, residueChar]
 
 private lemma parseval_freq (A : Finset ℕ) (hA : ∀ a ∈ A, a < Q) :
     ∑ k : ZMod Q, ‖freq A k‖ ^ 2 = (Q : ℝ) * A.card := by
