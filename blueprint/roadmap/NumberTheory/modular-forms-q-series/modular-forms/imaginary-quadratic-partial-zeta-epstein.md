@@ -18,6 +18,17 @@ then $2 \operatorname{Im} z = N(\mathfrak{b}) \sqrt{|D|}$ and
 
 $$\zeta_K(s, A) = \frac{1}{w} \left( \frac{2}{\sqrt{|D|}} \right)^{s} Z(z, s), \qquad Z(z, s) = \sum_{(m, n) \neq (0, 0)} \frac{(\operatorname{Im} z)^s}{|m + n z|^{2s}} \qquad (\operatorname{Re} s > 1).$$
 
+For $\operatorname{Re} s > 1$, both the sum over nonzero integral ideals in $A$ and the sum over
+nonzero integer pairs in $Z(z,s)$ converge absolutely. Indeed, $\operatorname{Im} z > 0$ makes
+$(x,y) \mapsto x+yz$ an invertible real-linear map, so $|m+nz|$ is bounded below by a positive
+constant times $\max(|m|,|n|)$. There are $8r$ integer pairs with $\max(|m|,|n|)=r$ for each
+integer $r\ge 1$. The sum of the absolute values of the Epstein terms is therefore bounded by
+a constant times $\sum_{r\ge 1} r^{1-2\operatorname{Re} s}$, which converges. The
+ideal–generator correspondence below groups these terms into $w$-element unit orbits. Within
+each orbit, $|m+nz|^2=N(\mathfrak{a})N(\mathfrak{b})$, so the absolute ideal terms agree with
+the corresponding absolute Epstein terms up to a fixed positive factor. Hence the ideal sum
+converges absolutely as well.
+
 Choosing such a $\mathfrak{b}_A = \mathbb{Z} + \mathbb{Z} z_A$ in $A^{-1}$ for every class $A$ therefore gives
 $\zeta_K(s) = \frac{1}{w} \bigl(2/\sqrt{|D|}\bigr)^{s} \sum_A Z(z_A, s)$ for $\operatorname{Re} s > 1$.
 
