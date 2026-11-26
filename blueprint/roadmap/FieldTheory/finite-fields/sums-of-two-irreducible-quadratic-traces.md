@@ -25,12 +25,16 @@ exhaustion.
 
 ## Expansion
 
-A good expansion has pages for the description of $U_q$ by traces of norm-one elements of
-$\mathbb{F}_{q^2}$; for the geometry of $X$ in odd and in even characteristic (its projective closure,
-geometric integrality, arithmetic genus $1$, the genus of the normalization and the at most $12$
-removed points); for the resulting lower bound on $\#X(\mathbb{F}_q)$; and for the finite check for
-$q \in \{13, 16, 17, 19\}$. Each page states its result precisely, with its locator in a source it
-cites.
+This node is still to be broken down. A good expansion states and links:
+
+- the description of $U_q$ by traces of norm-one elements of $\mathbb{F}_{q^2}$;
+- the geometry of $X$ in odd and in even characteristic: its projective closure, geometric
+  integrality, arithmetic genus $1$, the genus of the normalization and the at most $12$ removed
+  points;
+- the resulting lower bound on $\#X(\mathbb{F}_q)$;
+- the finite check for $q \in \{13, 16, 17, 19\}$.
+
+Each page states its result precisely, with its locator in a source it cites.
 
 ## Depends on
 

@@ -8,10 +8,12 @@ normalization, of genus at most $1$, of a curve over $\mathbb{F}_q$.
 
 ## Expansion
 
-A good expansion derives this bound from the Hasse bound for elliptic curves given by Weierstrass
-equations, with a page for each step it needs between a curve of genus at most $1$ over
-$\mathbb{F}_q$ and such an equation. Each page states its result precisely, with its locator in a
-source it cites.
+This node is still to be broken down. A good expansion states and links:
+
+- the steps between a curve of genus at most $1$ over $\mathbb{F}_q$ and a Weierstrass equation, by
+  which this bound follows from the Hasse bound for elliptic curves given by Weierstrass equations.
+
+Each page states its result precisely, with its locator in a source it cites.
 
 ## Proof depends on
 

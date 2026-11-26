@@ -21,15 +21,20 @@ then $x^2 - sx + 1$ is a product of two distinct factors, by the theory of Newto
 
 ## Expansion
 
-A good expansion has a page for each assertion of the proof above: that $s \in S_{a,b}(\mathbb{Q}_p)$
-exactly when $x^2 - sx + 1$ is the reduced characteristic polynomial of an element of
-$H_{a,b} \otimes \mathbb{Q}_p$; that every monic quadratic polynomial over $\mathbb{Q}_p$ is the
-characteristic polynomial of an element of $M_2(\mathbb{Q}_p)$; that for $p \in \Delta_{a,b}$ the
-reduced characteristic polynomials of $H_{a,b} \otimes \mathbb{Q}_p$ are the powers of monic
-irreducible polynomials in $\mathbb{Q}_p[x]$; that $\operatorname{red}_p(s) \in U_p$ makes
-$x^2 - sx + 1$ irreducible over $\mathbb{Q}_p$; and that for $s \notin \mathbb{Z}_p$ it is a product of
-two distinct factors, by the theory of Newton polygons. Each page states its result precisely, with
-its locator in a source it cites.
+This node is still to be broken down. A good expansion states and links each assertion of the
+proof above:
+
+- $s \in S_{a,b}(\mathbb{Q}_p)$ exactly when $x^2 - sx + 1$ is the reduced characteristic polynomial of
+  an element of $H_{a,b} \otimes \mathbb{Q}_p$;
+- every monic quadratic polynomial over $\mathbb{Q}_p$ is the characteristic polynomial of an element
+  of $M_2(\mathbb{Q}_p)$;
+- for $p \in \Delta_{a,b}$ the reduced characteristic polynomials of $H_{a,b} \otimes \mathbb{Q}_p$ are
+  the powers of monic irreducible polynomials in $\mathbb{Q}_p[x]$;
+- $\operatorname{red}_p(s) \in U_p$ makes $x^2 - sx + 1$ irreducible over $\mathbb{Q}_p$;
+- for $s \notin \mathbb{Z}_p$, $x^2 - sx + 1$ is a product of two distinct factors, by the theory of
+  Newton polygons.
+
+Each page states its result precisely, with its locator in a source it cites.
 
 ## Depends on
 
