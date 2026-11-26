@@ -5,19 +5,27 @@ $H_{a,b}$ if and only if the $p$-adic Hilbert symbol $(a, b)_p$ of the images of
 $\mathbb{Q}_p$ equals $-1$, that is, if and only if $a x^2 + b y^2 = 1$ has no solution
 $x, y \in \mathbb{Q}_p$.
 
-If $(a, b)_p = 1$, the ternary form $z^2 - a x^2 - b y^2$ is isotropic over $\mathbb{Q}_p$, by the
-local criterion for ternary forms with $(a_1, a_2, a_3) = (1, -a, -b)$, for which
-$(-a_1 a_2, -a_1 a_3)_p = (a, b)_p$. The norm form $x_0^2 - a x_1^2 - b x_2^2 + ab x_3^2$ of
-$H_{a,b} \otimes \mathbb{Q}_p$ is then isotropic, and the algebra splits, so $p \notin \Delta_{a,b}$.
-The same criterion and reduction give the converse once the norm form of a split algebra is known to
-be isotropic.
+Write $N(x_0, x_1, x_2, x_3) = x_0^2 - a x_1^2 - b x_2^2 + ab x_3^2$ for the norm form of
+$H_{a,b} \otimes \mathbb{Q}_p$. By the local criterion for ternary forms with
+$(a_1, a_2, a_3) = (1, -a, -b)$, for which $(-a_1 a_2, -a_1 a_3)_p = (a, b)_p$, the ternary form
+$z^2 - a x^2 - b y^2$ is isotropic over $\mathbb{Q}_p$ if and only if $(a, b)_p = 1$, and by the
+reduction to a ternary form, $N$ is isotropic over $\mathbb{Q}_p$ if and only if
+$z^2 - a x^2 - b y^2$ is. So it suffices to show that $H_{a,b} \otimes \mathbb{Q}_p$ splits if and
+only if $N$ is isotropic over $\mathbb{Q}_p$.
 
-## Expansion
+- If $N$ is isotropic, the algebra splits, by the splitting criterion for an isotropic norm form.
+- Conversely, suppose $H_{a,b} \otimes \mathbb{Q}_p \cong M_2(\mathbb{Q}_p)$. For
+  $\alpha = x_0 + x_1 i + x_2 j + x_3 ij$ put $\bar\alpha = x_0 - x_1 i - x_2 j - x_3 ij$; from
+  $i^2 = a$, $j^2 = b$, $ij = -ji$ and $(ij)^2 = -ab$ one computes
+  $\alpha\bar\alpha = \bar\alpha\alpha = N(x_0, x_1, x_2, x_3)$. The matrix algebra $M_2(\mathbb{Q}_p)$
+  has a nonzero element that is not invertible, such as the matrix unit $E_{11}$, so
+  $H_{a,b} \otimes \mathbb{Q}_p$ has a nonzero element $\alpha$ that is not invertible. If
+  $N(\alpha) \neq 0$, then $\bar\alpha / N(\alpha)$ would be an inverse of $\alpha$; hence
+  $N(\alpha) = 0$ with $(x_0, x_1, x_2, x_3) \neq 0$, and $N$ is isotropic.
 
-A good expansion has a page for the remaining direction, that if
-$H_{a,b} \otimes \mathbb{Q}_p \cong M_2(\mathbb{Q}_p)$ then the norm form
-$x_0^2 - a x_1^2 - b x_2^2 + ab x_3^2$ has a nontrivial zero over $\mathbb{Q}_p$, stated precisely
-with its locator in a source it cites.
+This equivalence of splitting with a nontrivial zero of the norm form is Milne's Exercise IV.5.7(b),
+for a quaternion algebra over any field of characteristic not two, with the hint
+$\alpha\bar\alpha = N$ used above.
 
 ## Depends on
 
@@ -28,7 +36,7 @@ with its locator in a source it cites.
 
 - [Representation by ternary quadratic forms over $\mathbb{Q}_p$ and $\mathbb{R}$](../../../NumberTheory/quadratic-forms-sums-of-squares/ternary-form-local-representation.md), part 1, for the isotropy of $z^2 - a x^2 - b y^2$ exactly when $(a, b)_p = 1$
 - [Anisotropy of the quaternion norm form reduces to a ternary form](forall-quaternary-norm-form-eq-zero-iff.md), to pass between the norm form and $z^2 - a x^2 - b y^2$
-- [Quaternion algebras with isotropic norm form split](nonempty-alg-equiv-matrix-of-norm-form-e.md), for the splitting when $(a, b)_p = 1$
+- [Quaternion algebras with isotropic norm form split](nonempty-alg-equiv-matrix-of-norm-form-e.md), for the splitting when the norm form is isotropic
 
 ## Sources
 
@@ -36,3 +44,7 @@ with its locator in a source it cites.
   formula*, preprint arXiv:math/0703907v1 (2007), proof of Lemma 4.2, p. 4: "For given a, b, p the
   ramification may be tested by computing a Hilbert symbol as in [Ser73, p. 20, Theorem 1], for
   example."
+- J. S. Milne, *Class Field Theory*, version 4.03 (2020),
+  <https://www.jmilne.org/math/CourseNotes/CFT.pdf>: Exercise IV.5.7(b), p. 144 (a quaternion algebra
+  $H(a, b)$ over a field of characteristic $\neq 2$ is isomorphic to $M_2$ if and only if its norm form
+  has a nontrivial zero, with the hint $\alpha\bar\alpha = N(\alpha)$).
