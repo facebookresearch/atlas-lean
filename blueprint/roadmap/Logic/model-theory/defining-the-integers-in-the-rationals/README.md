@@ -10,5 +10,6 @@
 - [Robinson's Lemma 1](lemma-one.md)
 - [Robinson's Lemma 2](lemma-two.md)
 - [Poonen's `∀²∃⁷` definition of `ℤ` in `ℚ`](exists-forall-two-exists-seven-poonen.md)
+- [Poonen's universal-existential definition of the integers](poonen-s-universal-existential-definition/README.md)
 - [Koenigsmann: `ℚ ∖ ℤ` is Diophantine over `ℚ`](not-mem-range-int-cast-iff-exists-eval-e.md)
 - [Koenigsmann: `ℚ ∖ ℤ` is a Diophantine subset of `ℚ`](is-diophantine-set-compl-range-int-cast.md)
