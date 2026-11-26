@@ -9,3 +9,4 @@ Algebraic curves and their invariants, including divisors, the genus, coherent c
 - [Framed flag compatibility at every seam of the produced marked diagram](marked-character-diagram-all-seams.md)
 - [Shimura's construction of the abelian variety of a weight-two eigenform](shimura-construction-of-the-abelian-variety/README.md)
 - [Javanpeykar's bound for Belyi curves](javanpeykar-s-bound-for-belyi-curves/README.md)
+- [Point counts of curves of genus at most one over finite fields](hasse-weil-lower-bound-for-curves-of-genus-at-most-one.md)
