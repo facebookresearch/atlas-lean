@@ -27,6 +27,10 @@ level. We count allocated cells and lookup probes, not running time.
 
 ## References
 
+* M. L. Fredman, J. Komlós, and E. Szemerédi, *Storing a Sparse Table with O(1) Worst Case
+  Access Time*, J. ACM 31(3) (July 1984), pp. 538–544, <https://doi.org/10.1145/828.1884>.
+  Section 2: Lemma 1, equation (1), and Corollary 1 (p. 539) for the primary collision
+  and squared-bucket estimates; Corollary 4 (p. 541) for secondary injectivity.
 * J. Erickson, *Algorithms*, Lecture 5: Hash Tables, §§5.6–5.7 (Spring 2017).
   <https://jeffe.cs.illinois.edu/teaching/algorithms/notes/05-hashing.pdf>
 -/

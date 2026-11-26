@@ -51,6 +51,10 @@ $q\le (k-1)/(2k)<1/2$.
 
 ## Sources
 
+- M. L. Fredman, J. Komlós, and E. Szemerédi, *Storing a Sparse Table with O(1) Worst Case
+  Access Time*, J. ACM 31(3) (July 1984), pp. 538–544, <https://doi.org/10.1145/828.1884>.
+  Section 2: Lemma 1, equation (1), and Corollary 1 (p. 539) for the primary collision
+  and squared-bucket estimates; Corollary 4 (p. 541) for secondary injectivity.
 - J. Erickson, *Algorithms*, lecture notes, Lecture 5 “Hash Tables” (Spring 2017),
   University of Illinois, <https://jeffe.cs.illinois.edu/teaching/algorithms/notes/05-hashing.pdf>,
   Sections 5.3, 5.6–5.7 and Lemma 7.
