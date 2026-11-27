@@ -1,8 +1,5 @@
 # Pazuki's comparison of the theta height and the Faltings height
 
-This node is still to be broken down. Its statement is exact; its proof is most of Pazuki's
-article.
-
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
 [abelian variety](../abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
@@ -33,21 +30,22 @@ This is Pazuki's Corollary 1.3 (2), with both of its inequalities, $H_\Theta - \
 C_2(g, r) \log(\min\{H_\Theta, H_F\} + 2)$ and $\frac{1}{2} H_F - H_\Theta \le C_2(g, r)
 \log(\min\{H_\Theta, H_F\} + 2)$, and with the explicit constant he gives. Pazuki states it for an
 abelian variety over $\overline{\mathbb{Q}}$ with such a line bundle; every such pair is the base
-change of one over a number field, and neither height changes under a finite extension of $K$, so
-the two statements agree. Items (1) and (3) of the corollary, the bound $|h_\Theta(A, L) -
-\frac{1}{2} h_F^{\mathrm{Del}}(A)| \le C_1(g, r) \log(H_\Theta + 2)$ and the comparison with the
-modified Faltings height of Pazuki's Definition 2.2, are not part of this page.
+change of one over a number field, and neither height changes under a finite extension of $K$
+([invariance of the stable Faltings height](../stable-faltings-height/faltings-height-field-base-change.md)),
+so the two statements agree. Item (1) of the corollary, with the form of Pazuki's Remark 1.5, is the
+[comparison with an error in the theta height](pazuki-comparison/logarithmic-comparison-in-the-theta-height.md);
+item (3), the comparison with the modified Faltings height of Pazuki's Definition 2.2, is not part
+of this page.
 
-A good expansion follows Pazuki and states and links: his Theorem 1.1, the comparison
-$m(r, g) \le h_\Theta(A, L) - \frac{1}{2} h_F^{\mathrm{Del}}(A) - \frac{1}{4 [K : \mathbb{Q}]}
-\sum_{\sigma} \log \det (\operatorname{Im} \tau_\sigma) \le M(r, g)$ with explicit $m(r, g)$ and
-$M(r, g)$, for period matrices $\tau_\sigma$ in the Siegel fundamental domain $\mathfrak{F}_g$
-(which needs pages for $\mathfrak{F}_g$ and the period matrices), proved in §5.2.1 from
-Moret-Bailly models (§3, Definitions 3.1 and 3.2, Theorem 3.4) and Lemma 5.2; the bound of
-Remark 1.2 on the period term, from Masser's matrix lemma, with $C(g) = \frac{8g}{\pi}(1 + 2g^2
-\log(4g))$; item (1) of Corollary 1.3 with $C_1(g, r) = 6 r^{2g} \log(r^{2g})$, also with
-$H_\Theta$ and $H_F$ on its left-hand side (Remark 1.5); and Lemma 5.7, which turns that form of
-item (1) into item (2).
+Pazuki's proof (§5.2.1, pp. 42–43): item (2) follows from item (1) in the form of Remark 1.5,
+$|H_\Theta - \frac{1}{2} H_F| \le C_1(g, r) \log(H_\Theta + 2)$ with $C_1(g, r) = 6 r^{2g}
+\log(r^{2g})$, and [Pazuki's lemma on logarithmic errors](pazuki-comparison/logarithmic-error-with-the-minimum.md),
+which bounds $|a - b|$ by $\tilde c \log(2 + \min\{a, b\})$ when $a, b \ge 1$ and $|a - b| \le c
+\log(2 + a)$ with $c \ge 2$. Pazuki leaves the choice of $a$ and $b$ implicit; the lemma needs
+$b \ge 1$, which holds for $a = 2H_\Theta$, $b = H_F$ and $c = 2 C_1(g, r)$, and then $|H_\Theta -
+\frac{1}{2} H_F| \le \frac{\tilde c}{2} \log(2 + 2\min\{H_\Theta, H_F\}) \le \frac{\tilde c}{2}
+\bigl(1 + \frac{\log 2}{\log 3}\bigr) \log(\min\{H_\Theta, H_F\} + 2)$, a constant below
+$C_2(g, r)$.
 
 ## Depends on
 
@@ -61,10 +59,10 @@ item (1) into item (2).
 
 ## Proof depends on
 
-- [The stable Faltings height is invariant under finite extension](../stable-faltings-height/faltings-height-field-base-change.md),
-  for the passage to a number field over which $A$ has a Moret-Bailly model
-- [Semistable reduction theorem for abelian varieties](../semistable-reduction-theorem.md), for the
-  existence of such fields (the remark after Definition 3.2)
+- [Comparison of the theta height and the Faltings height with an error in the theta height](pazuki-comparison/logarithmic-comparison-in-the-theta-height.md),
+  for item (1) in the form of Remark 1.5
+- [Pazuki's lemma on logarithmic errors](pazuki-comparison/logarithmic-error-with-the-minimum.md),
+  for the passage to $\log(\min\{H_\Theta, H_F\} + 2)$
 
 ## Sources
 
