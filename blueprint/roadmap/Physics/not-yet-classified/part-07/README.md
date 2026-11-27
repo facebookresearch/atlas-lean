@@ -2,5 +2,4 @@
 
 - [Prismatic Members](prismatic-members/README.md)
 - [Reactive Balance](reactive-balance/README.md)
-- [Rectangular PECTraces](rectangular-pectraces/README.md): the pages of this module are now under TE10 mode of a rectangular waveguide.
 - [Reservoir Balance](reservoir-balance/README.md)
