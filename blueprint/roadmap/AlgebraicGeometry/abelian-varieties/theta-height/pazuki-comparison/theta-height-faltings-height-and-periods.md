@@ -8,7 +8,7 @@ defines a principal [polarization](../../polarization.md). Let $h_\Theta(A, L)$ 
 $\overline{\mathbb{Q}}$, and $h_F^{\mathrm{Del}}(A) = h_F(A) + \frac{g}{2} \log \pi$, where $h_F$ is
 the [stable Faltings height](../../stable-faltings-height/faltings-height.md) in Faltings'
 normalization, the stable Faltings height in Deligne's normalization that Pazuki uses (his
-Definition 2.1; see [his comparison of the two heights](../theta-height-and-faltings-height.md)). For every
+Definition 2.1; see [his comparison of the two heights](../pazuki-height-comparison.md)). For every
 embedding $\sigma \colon K \to \mathbb{C}$ let $\tau_\sigma$ be a
 [period matrix](../period-matrices.md) of $(A_\sigma, L_\sigma)$ in Siegel's fundamental domain
 $\mathfrak{F}_g$, so that $A_\sigma(\mathbb{C}) \cong \mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma

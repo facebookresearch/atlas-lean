@@ -1101,3 +1101,4 @@
 {"page": "AlgebraicGeometry/not-yet-classified/javanpeykar-belyi/belyi-degree", "to": "AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/belyi-degree", "article_id": "af_9186504c9a7ca165bd9340bb"}
 {"page": "AlgebraicGeometry/not-yet-classified/javanpeykar-belyi/over-algebraic-closure", "to": "AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/over-algebraic-closure", "article_id": "af_9ef7e00a9998799567a50bec"}
 {"page": "AlgebraicGeometry/not-yet-classified/javanpeykar-belyi/javanpeykar-faltings-height-bound", "to": "AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/javanpeykar-faltings-height-bound", "article_id": "af_47edb0d23904aa727bb5dbed"}
+{"statement": "af_7660978a5de547b5b818a464", "page": "AlgebraicGeometry/abelian-varieties/theta-height/theta-height-and-faltings-height", "replaced_by": "af_951f01903651204db2ab772b"}
