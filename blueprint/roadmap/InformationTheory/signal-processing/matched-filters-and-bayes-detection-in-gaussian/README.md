@@ -1,4 +1,4 @@
-# Risk and Bayes risk of an estimator
+# Matched filters and Bayes detection in Gaussian noise
 
 ## Statistic, threshold and decision rule
 
