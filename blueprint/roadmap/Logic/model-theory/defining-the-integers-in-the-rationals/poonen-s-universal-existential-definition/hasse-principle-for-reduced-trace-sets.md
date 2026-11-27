@@ -25,7 +25,7 @@ the Hasse principle, $f$ represents $c$ over $\mathbb{Q}$, so $s \in S_{a,b}$.
 
 ## Proof depends on
 
-- [Hasse–Minkowski theorem for representations of rationals](../../../../NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski-representation.md), applied to $a X^2 + b Y^2 - ab Z^2$ and $s^2/4 - 1$
+- [Hasse–Minkowski theorem for representations of rationals](../../../../NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-representations.md), applied to $a X^2 + b Y^2 - ab Z^2$ and $s^2/4 - 1$
 
 ## Sources
 
