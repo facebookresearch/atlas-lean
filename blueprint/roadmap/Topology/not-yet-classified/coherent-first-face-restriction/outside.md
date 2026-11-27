@@ -1,3 +1,4 @@
 # Outside
 
-The original common interval lies strictly after the omitted first endpoint.
+The common interval lies outside the first vertex: its source is after that
+vertex or its target is before it.

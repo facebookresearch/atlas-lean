@@ -1,4 +1,4 @@
 # Mathlib Coherent Nerve quasicategory
 
-The pinned Mathlib coherent nerve on the same original enrichment has the same genuinely proved
- quasicategory structure.
+If every Hom simplicial set of `C` is a Kan complex, then `SimplicialNerve` of
+`C` is a quasicategory.

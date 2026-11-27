@@ -1,3 +1,4 @@
 # Coherent Nerve quasicategory
 
-The actual coherent nerve of an original simplicial enrichment with genuinely Kan Hom objects is a quasicategory.
+If every Hom simplicial set of `C` is a Kan complex, its coherent nerve is a
+quasicategory.

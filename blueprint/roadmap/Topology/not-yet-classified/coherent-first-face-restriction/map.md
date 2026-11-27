@@ -1,3 +1,3 @@
 # Map
 
-The actual first endpoint-face map on the same original common interval.
+The first endpoint-face Hom map on the common interval.

@@ -1,4 +1,4 @@
 # Simplicial Space Cotensorπ
 
-Projection from one outer degree of the explicit cotensor end. Its
-inferred type contains only public Mathlib declarations.
+The degree-`n` cotensor projection to the internal Hom from the discrete
+`K`-simplices in outer degree `a.right` to `Y` in that degree.
