@@ -17931,7 +17931,7 @@
   "PhyslibExt/Electronics/RailLimitedFeedback": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Rail-limited feedback amplifier"},
   "PhyslibExt/Electronics/SynchronizerObservationBudget": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Synchronizer settling budgets"},
   "PhyslibExt/Instrumentation/DACLevelError": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Digital-to-analog converters: level errors and settling"},
-  "PhyslibExt/Instrumentation/GaussianMatchedDecision": {"to": "Probability/statistical-estimation", "title": "Risk and Bayes risk of an estimator"},
+  "PhyslibExt/Instrumentation/GaussianMatchedDecision": {"to": "InformationTheory/signal-processing", "title": "Matched filters and Bayes detection in Gaussian noise"},
   "PhyslibExt/Instrumentation/HeldDACSettling": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Digital-to-analog converters: level errors and settling"},
   "PhyslibExt/Instrumentation/InverseCalibrationBudget": {"to": "Chemistry/analytical-chemistry", "title": "Analytical calibration and inverse prediction"},
   "PhyslibExt/Mechanics/AircraftPerformance": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Aircraft performance: drag polar, power required and range"},
