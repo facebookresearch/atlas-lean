@@ -14135,6 +14135,7 @@
   "Domains/Chemistry/Kinetics/PlugFlowConversion": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
   "Domains/Chemistry/Kinetics/PseudoFirstOrderSorption": {"to": "Chemistry/chemical-kinetics", "title": "Rate laws"},
   "Domains/Chemistry/Kinetics/PseudoSecondOrderSorption": {"to": "Chemistry/chemical-kinetics", "title": "Rate laws"},
+  "Domains/Chemistry/Kinetics/ThermalInactivation": {"to": "Chemistry/chemical-kinetics", "title": "Thermal inactivation kinetics"},
   "Domains/Chemistry/MineralProcessing/BondEnergy": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Mineral-processing balances"},
   "Domains/Chemistry/MineralProcessing/TwoProductFormula": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Mineral-processing balances"},
   "Domains/Chemistry/ParticleBalances/AggregationBreakage": {"to": "Chemistry/chemical-kinetics", "title": "Particle population balances"},
