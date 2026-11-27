@@ -8,7 +8,7 @@ $A$ defining a principal [polarization](../../polarization.md). Let $h_\Theta(A,
 $\overline{\mathbb{Q}}$, $h_F^{\mathrm{Del}}(A) = h_F(A) + \frac{g}{2} \log \pi$ for the
 [stable Faltings height](../../stable-faltings-height/faltings-height.md) $h_F$, Pazuki's stable
 Faltings height of Definition 2.1, with Deligne's metric (see
-[his comparison of the two heights](../theta-height-and-faltings-height.md)), and
+[his comparison of the two heights](../pazuki-height-comparison.md)), and
 
 $$H_\Theta = \max\{h_\Theta(A, L), 1\}, \qquad H_F = \max\{h_F^{\mathrm{Del}}(A), 1\}.$$
 

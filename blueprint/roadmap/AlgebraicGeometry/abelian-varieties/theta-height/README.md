@@ -11,4 +11,4 @@ height.
 - [Period matrices of principally polarized complex abelian varieties](period-matrices.md)
 - [Moret-Bailly models](moret-bailly-models/README.md)
 - [Proof of Pazuki's comparison](pazuki-comparison/README.md)
-- [Pazuki's comparison of the theta height and the Faltings height](theta-height-and-faltings-height.md)
+- [Pazuki's comparison of the theta height and the Faltings height](pazuki-height-comparison.md)
