@@ -34,7 +34,7 @@ $\alpha\bar\alpha = N$ used above.
 
 ## Proof depends on
 
-- [Representation by ternary quadratic forms over $\mathbb{Q}_p$ and $\mathbb{R}$](../../../NumberTheory/quadratic-forms-sums-of-squares/ternary-form-local-representation.md), part 1, for the isotropy of $z^2 - a x^2 - b y^2$ exactly when $(a, b)_p = 1$
+- [A diagonal ternary form has a nonzero zero exactly when $(-a_1 a_2, -a_1 a_3) = 1$](../../../NumberTheory/quadratic-forms-sums-of-squares/ternary-local-criteria/ternary-isotropy-via-norms.md), with $(a_1, a_2, a_3) = (1, -a, -b)$, for the isotropy of $z^2 - a x^2 - b y^2$ exactly when $(a, b)_p = 1$
 - [Anisotropy of the quaternion norm form reduces to a ternary form](forall-quaternary-norm-form-eq-zero-iff.md), to pass between the norm form and $z^2 - a x^2 - b y^2$
 - [Quaternion algebras with isotropic norm form split](nonempty-alg-equiv-matrix-of-norm-form-e.md), for the splitting when the norm form is isotropic
 
