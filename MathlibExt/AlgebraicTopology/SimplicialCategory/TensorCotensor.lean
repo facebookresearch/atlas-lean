@@ -23,9 +23,9 @@ has bidegree carrier `K n × X n a`.  It is naturally the degreewise
 copower of `X n` indexed by `K n` and represents the canonical outer
 simplicial mapping object.
 
-The matching cotensor is the explicit enriched end.  Its public projections
-and extensionality theorem expose all computations without installing a
-second enrichment or a monoidal-closed instance on simplicial spaces.
+In each outer degree, the cotensor is an end of internal Hom objects over
+the simplicial structure maps out of that degree. Its projections determine
+morphisms into the cotensor.
 
 No model-category, Reedy, localization, or derived-mapping claim is made.
 -/
@@ -423,8 +423,8 @@ noncomputable def simplicialSpaceCotensor :
       eHomFunctor (SimplicialObject SSet.{u})
         (SimplicialObject SSet.{u})
 
-/-- Projection from one outer degree of the explicit cotensor end. Its
-inferred type contains only public Mathlib declarations. -/
+/-- The degree-`n` cotensor projection to the internal Hom from the discrete
+`K`-simplices in outer degree `a.right` to `Y` in that degree. -/
 @[no_expose]
 noncomputable def simplicialSpaceCotensorπ
     (K : SSet.{u}) (Y : SimplicialObject SSet.{u})

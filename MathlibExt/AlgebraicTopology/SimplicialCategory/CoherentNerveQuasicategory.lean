@@ -10,12 +10,10 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornHomMapFaces
 
 /-!
-# The genuine coherent nerve of a locally Kan original enrichment
+# Coherent nerves of locally Kan simplicial categories
 
-Every actual enriched Hom is Kan. The original coherent horn geometry,
-whole box gluing, enriched simplex assembly and exact supplied-face
-restrictions therefore give every actual inner horn filler. This uses
-no Bergner model, Quillen comparison or CSS presentation hypothesis.
+If every enriched Hom is a Kan complex, the coherent nerve has fillers for
+all inner horns. The filler construction preserves the prescribed faces.
 -/
 
 noncomputable section
@@ -26,7 +24,8 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialEnrichment
 open CoherentRealization
 
-/-- The actual coherent nerve of an original simplicial enrichment with genuinely Kan Hom objects is a quasicategory. -/
+/-- If every Hom simplicial set of `C` is a Kan complex, its coherent nerve is a
+quasicategory. -/
 theorem coherentNerve_quasicategory (C : Carrier.{u})
     (hKan : ∀ x y : C, SSet.KanComplex (x ⟶[SSet.{u}] y)) :
     SSet.Quasicategory (coherentNerveFunctor.obj C) := by
@@ -39,8 +38,8 @@ theorem coherentNerve_quasicategory (C : Carrier.{u})
     HornFaces.faceFunctor f j hj
   exact HornHomMapFaces.simplex_face f (ne_of_gt h₀) (ne_of_lt hₙ) j hj
 
-/-- The pinned Mathlib coherent nerve on the same original enrichment has the same genuinely proved
-  quasicategory structure. -/
+/-- If every Hom simplicial set of `C` is a Kan complex, then `SimplicialNerve` of
+`C` is a quasicategory. -/
 theorem mathlibCoherentNerve_quasicategory (C : Carrier.{u})
     (hKan : ∀ x y : C, SSet.KanComplex (x ⟶[SSet.{u}] y)) :
     SSet.Quasicategory (SimplicialNerve (ForgetEnrichment SSet.{u} C)) := by

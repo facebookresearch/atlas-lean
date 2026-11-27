@@ -10,13 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentOutsideNegativeMap
 
 /-!
-# The actual first endpoint-face Hom map restricts to supplied faces
+# First-face Hom maps on common faces
 
-The original first endpoint face carries every whole Hom interval whose
-source is positive. Its map agrees with the actual supplied face map on
-the supported short leg of any other available face. The proof uses the
-actual common negative-face relation and the genuine whole Hom isomorphism
-of the first ordinal face; no compatibility outcome is assumed.
+The first endpoint face contains each Hom interval whose source is positive.
+On its intersection with another supplied face, the two Hom maps agree
+after identifying their common endpoints.
 -/
 
 noncomputable section
@@ -30,22 +28,23 @@ variable {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C) (h₀ : (0 : Fin (n + 3)) ≠ i)
   (k : Fin (n + 3)) (h₀k : 0 < k) (a b : ULift.{u} (Fin (n + 1)))
 
-/-- The original common interval lies strictly after the omitted first endpoint. -/
+/-- The common interval lies outside the first vertex: its source is after that
+vertex or its target is before it. -/
 theorem outside : (ULift.up (0 : Fin (n + 3)) : ULift.{u} (Fin (n + 3))) < TwoOutsideFaces.point 0 k h₀k a ∨
     TwoOutsideFaces.point 0 k h₀k b < ULift.up 0 := by
   left
   change (0 : Fin (n + 3)) < ((OrdinalFace.embedding (k.pred (Fin.ne_zero_of_lt h₀k))) a).down.succ
   exact Fin.succ_pos _
 
-/-- The actual first endpoint-face map on the same original common interval. -/
+/-- The first endpoint-face Hom map on the common interval. -/
 def map : nerve (SimplicialThickening.Path (TwoOutsideFaces.point 0 k h₀k a) (TwoOutsideFaces.point 0 k h₀k b)) ⟶
     (HornFaces.object f (TwoOutsideFaces.point 0 k h₀k a).down ⟶[SSet.{u}]
       HornFaces.object f (TwoOutsideFaces.point 0 k h₀k b).down) :=
   HornOutsideIntervals.faceMap f 0 h₀ ((OrdinalFace.embedding (k.pred (Fin.ne_zero_of_lt h₀k))) a)
     ((OrdinalFace.embedding (k.pred (Fin.ne_zero_of_lt h₀k))) b) (outside k h₀k a b) rfl rfl
 
-/-- The actual endpoint-face Hom map restricts to the other supplied face with the same whole original short
-  leg and endpoints. -/
+/-- The first endpoint-face Hom map agrees with the other supplied face on their
+intersection, after identifying the common interval and its endpoints. -/
 theorem restriction (hk : k ≠ i) :
     (coherentSimplexMap (SimplexCategory.δ k)).map
       ((coherentSimplexMap (SimplexCategory.δ (0 : Fin (n + 2)))).obj (.mk a))
