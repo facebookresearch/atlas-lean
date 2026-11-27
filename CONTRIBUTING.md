@@ -175,7 +175,8 @@ A pull request changes the Lean or the graph:
   line names or that take a placed module's declarations.
 - **Graph side:** everything under `blueprint/`, and `scripts/taxonomy.json`,
   `scripts/wiki-sync.json`, the card move ledger (`scripts/card-moves.jsonl`
-  and `scripts/card-moves.d/`) and
+  and `scripts/card-moves.d/`), the record of moved Mathlib index pages
+  (`scripts/mathlib-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. A **graph pull request** changes the wiki.
   It changes Lean only as the [graph rules](docs/BLUEPRINT.md#graph-rules)
   allow, such as an expansion's wanted statements or the docstring a page's fix
@@ -488,6 +489,16 @@ included, makes it a graph PR in full.
   not also review proofs.
 - **Leave what the tools own alone** ([What the tools
   own](docs/BLUEPRINT.md#what-the-tools-own)).
+- **A move of a Mathlib index page adds its row in the same pull request,**
+  once the record takes rows: a change of `scripts/taxonomy.json` that moves a
+  topic's or a group's index page of the Mathlib pages writes its row with
+  `python scripts/build_mathlib_pages.py moves --base origin/main --graph
+  <mathlib-graph> --write <slug>`, and, when CI does not build the site,
+  carries in its text the receipt of `check-moves --base <base> --graph
+  <mathlib-graph>` for its exact head
+  ([Moved index pages](docs/mathlib-pages.md#moved-index-pages)). Until a
+  required check verifies each row where it merges, no row is added to
+  `scripts/mathlib-moves.d/`: the record stays empty.
 - **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
   the sync writes, as above, **and Codex reviews it:**
   automatically for the repository's owners, members and collaborators and for

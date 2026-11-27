@@ -570,9 +570,11 @@ class Repo:
                            "scripts/dump_mathlib_dependencies.lean": "-- dump\n"})
         self.made = 0
 
-    def git(self, *arguments: str) -> str:
+    def git(self, *arguments: str, date: str | None = None) -> str:
+        """A git command's output; ``date``, an ISO time, dates the commit it makes."""
+        env = None if date is None else {**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
         return subprocess.run(["git", "-C", str(self.root), *arguments], check=True, capture_output=True,
-                              text=True).stdout.strip()
+                              text=True, env=env).stdout.strip()
 
     def fragment(self, rows: list[dict], slug: str = "moves", stamp: str | None = None) -> str:
         """A new fragment of ``rows`` in the working tree, stamped after every earlier one unless ``stamp`` says."""
@@ -596,10 +598,11 @@ class Repo:
         for path in (self.root / pages.MOVES).glob("*") if (self.root / pages.MOVES).is_dir() else []:
             path.unlink()
 
-    def commit(self, tree: dict | None = None, rows: list[dict] | None = None, **fragment) -> str:
+    def commit(self, tree: dict | None = None, rows: list[dict] | None = None, date: str | None = None,
+               **fragment) -> str:
         self.write(tree, rows, **fragment)
         self.git("add", "-A")
-        self.git("commit", "-q", "--allow-empty", "-m", "change")
+        self.git("commit", "-q", "--allow-empty", "-m", "change", date=date)
         return self.git("rev-parse", "HEAD")
 
     def judge(self, base: str | None = None, strict: bool = False, modules=MODULES) -> pages.MoveRecord:
@@ -860,27 +863,43 @@ class MoveRecordTests(unittest.TestCase):
         record = repo.judge(base=bumped, strict=True)
         self.assertTrue(any("is no index route" in error for error in record.errors), record.errors)
 
-    def test_after_a_pin_change_an_old_row_is_honoured_as_stored_and_groups_replay_its_title(self):
+    def test_after_a_pin_change_a_verified_group_row_is_stored_and_loses_its_notice(self):
+        # A group row verified where it was introduced has its notice. After a change of the Mathlib pin, its plans
+        # cannot be recomputed on the run's graph: stored, which proves nothing, so its notice goes, and its route stays
+        # weakly reserved while no page holds it. The scope back, under its title or another, keeps its page, and the
+        # weak reservation is turned away with a warning.
         repo = self.repo
         c0 = repo.commit(START)
         emptied = taxonomy({"f": [], "g": [], "h": []}, {"Alpha": ("S/f", ALPHA), "Beta": ("S/f", BETA)})
         repo.commit(emptied, [move("S/g", c0, "group", "Field g", BETA, "S/f")])
+        record = repo.judge()
+        self.assertEqual([v.state for v in record.verdicts], ["verified"])
+        self.assertEqual(record.notes[0]["S/g"], pages.Notice("S/g", "group", True, "mathlib/S/f/index.html",
+                                                               "Field f"))
         repo.files["lake-manifest.json"] = manifest("2" * 40)
         repo.commit(emptied)
         record = repo.judge()
         (verdict,) = record.verdicts
-        self.assertEqual((verdict.honoured, verdict.how), (True, "as stored"))
-        self.assertIn("universe inputs", verdict.reason)
-        self.assertTrue(record.notes[0]["S/g"].automatic)
-        # The group's return is decided by the stored title alone.
-        repo.commit(START)
-        self.assertEqual(repo.judge().notes, ({}, []))
-        repo.commit(taxonomy({"f": [], "g": [], "h": []}, {"Alpha": ("S/f", ALPHA), "Beta": ("S/g", BETA)},
-                             titles={"g": "Field gamma"}))
-        notices, warnings = repo.judge().notes
-        self.assertEqual(notices, {})
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("records the group 'Field g'", warnings[0])
+        self.assertEqual((verdict.state, verdict.how, verdict.weak), ("stored", "", True))
+        self.assertIn("the universe inputs of", verdict.reason)
+        self.assertIn("are not the run's (the mathlib entry of lake-manifest.json)", verdict.reason)
+        self.assertTrue(any(warning.endswith("it keeps a weak reservation and has no notice")
+                            for warning in record.warnings), record.warnings)
+        self.assertEqual(record.notes, ({}, []))
+        admission = record.admission()
+        self.assertEqual((admission.routes, admission.reserved, admission.admitted, admission.warnings),
+                         (record.live, frozenset({"S/g"}), frozenset({"S/g"}), []))
+        for titles in ({}, {"g": "Field gamma"}):
+            with self.subTest(titles=titles):
+                repo.commit(taxonomy({"f": [], "g": [], "h": []}, {"Alpha": ("S/f", ALPHA), "Beta": ("S/g", BETA)},
+                                     titles=titles))
+                record = repo.judge()
+                admission = record.admission()
+                self.assertEqual((record.notes, record.live["S/g"].title), (({}, []), titles.get("g", "Field g")))
+                self.assertEqual((admission.routes, admission.admitted, sorted(admission.turned_away)),
+                                 (record.live, frozenset(), ["S/g"]))
+                self.assertTrue(any(warning.startswith("S/g, weakly reserved by ") and warning.endswith(
+                    "not honoured") for warning in admission.warnings), admission.warnings)
 
     def test_a_second_row_for_a_topic_route_is_refused_in_a_pull_request_and_plain_on_main(self):
         repo = self.repo
@@ -1334,8 +1353,8 @@ class MoveFragmentTests(unittest.TestCase):
                          "new fragments: 1, 2 rows",
                          f"  {pages.MOVES}/20261126T120000Z-alpha-moves.jsonl: blob {pages.blob_id(data)}, sha256 "
                          f"{hashlib.sha256(data).hexdigest()}, 2 rows",
-                         f"row {pages.MOVES}/20261126T120000Z-alpha-moves.jsonl:2: S/f/alpha -> S/g/alpha: honoured, "
-                         "recomputed; its route at the head shows: automatic, to mathlib/S/g/alpha/index.html",
+                         f"row {pages.MOVES}/20261126T120000Z-alpha-moves.jsonl:2: S/f/alpha -> S/g/alpha: verified; "
+                         "its route at the head shows: automatic, to mathlib/S/g/alpha/index.html",
                          "result: certified: every one of the 2 new rows passes"):
                 self.assertIn(line, text.splitlines())
             # The ZIP CI serves is read as the directory is, and its digest, the artifact's, is named.
@@ -1484,7 +1503,7 @@ class ReceiptTests(unittest.TestCase):
             whole = pages.MoveRecord(self.MODULES, checkout=repo.root, producer=candidate, pin="1" * 40)
             with mock.patch.object(pages.History, "read", unreadable):
                 partial = pages.MoveRecord(self.MODULES, checkout=repo.root, producer=candidate, pin="1" * 40)
-        self.assertEqual([(v.state, v.duplicate) for v in whole.verdicts], [("honoured", False), ("honoured", True)])
+        self.assertEqual([(v.state, v.duplicate) for v in whole.verdicts], [("verified", False), ("verified", True)])
         self.assertEqual([v.state for v in partial.verdicts], ["unresolved", "unresolved"])
         self.assertEqual((partial.reserved, partial.errors, partial.prior_unresolved), (frozenset(), [], True))
         live = partial.plan(partial.head, partial.reserved)
@@ -1579,7 +1598,7 @@ class ReceiptTests(unittest.TestCase):
             gate = pages.MoveRecord(self.MODULES, checkout=repo.root, base=bad, strict=True, producer=base,
                                     pin="1" * 40)
         self.assertEqual(([v.state for v in gate.verdicts], gate.errors, gate.unresolved),
-                         (["refused", "honoured"], [], []))
+                         (["refused", "verified"], [], []))
         # Main's row unresolved instead, its witness unreadable: the new row is unresolved too (exit 4).
         read = pages.History.read
 
@@ -1999,29 +2018,34 @@ class ReceiptTests(unittest.TestCase):
         self.assertIn(edit, gate.errors)
 
     def test_a_graph_of_another_universe_or_a_change_of_universe_inputs(self):
-        # The v2 extractor changes: a new row whose commit has the old inputs cannot be recomputed and is refused, and
-        # a graph of the old inputs cannot stand for the head's plans.
+        # The v2 extractor changes. A new row whose witness has the old inputs could never have been verified where it
+        # is introduced: refused. A graph of the old inputs cannot stand for the head's plans. Main refuses that row
+        # too, as a warning, and keeps nothing for it; setUp's row, introduced before the change, is stored.
         repo = self.repo
         repo.files["scripts/extract_v2_lean_dependencies.py"] = "# v2, second version\n"
         bumped = repo.commit(self.sample("g"))
-        repo.fragment([move("S/f", self.c0, "group", "Field F", self.MODULES, "S/g")])
+        fresh = repo.fragment([move("S/f", self.c0, "group", "Field F", self.MODULES, "S/g")])
         head = repo.commit(self.sample("g"))
         status, text = self.check_moves("--base", bumped, "--graph",
                                         str(graph_inputs(self.work / "new", self.MODULES, head)))
+        refusal = (f"its witness {self.c0[:12]} and {head[:12]}, where it is introduced, have other universe inputs "
+                   "(scripts/extract_v2_lean_dependencies.py), so its plans cannot be recomputed on one graph: it "
+                   "could never have been verified where it was introduced")
         self.assertEqual(status, pages.REFUSED, text)
-        self.assertIn("it cannot be recomputed (the universe inputs of", text)
-        self.assertIn("are not the run's (scripts/extract_v2_lean_dependencies.py)), and a new row must be", text)
+        self.assertIn(f"error: {fresh}:1: {refusal}", text.splitlines())
         status, text = self.check_moves("--base", bumped, "--graph", str(self.full))
         self.assertEqual(status, pages.REFUSED, text)
         self.assertIn(f"not certified: the graph's producer {self.head[:12]} has other universe inputs than the head "
                       "(scripts/extract_v2_lean_dependencies.py): the graph cannot stand for the head's plans",
                       text.splitlines())
-        # On main, the published row of the old inputs is honoured as stored, the change being proved.
         with mock.patch.object(pages, "PAGES_SINCE", self.c0):
             record = pages.MoveRecord(self.MODULES, checkout=repo.root)
-        first = next(v for v in record.verdicts if v.row.path == self.path)
-        self.assertEqual((first.honoured, first.how), (True, "as stored"))
-        self.assertIn("are not the run's (scripts/extract_v2_lean_dependencies.py)", first.reason)
+        states = {v.row.path: (v.state, v.weak) for v in record.verdicts}
+        self.assertEqual(states, {self.path: ("stored", True), fresh: ("refused", False)})
+        self.assertIn(f"{fresh}:1: {refusal}", record.warnings)
+        self.assertEqual((record.errors, record.reserved, record.weak),
+                         ([], frozenset(), frozenset({"S/f/three-modules"})))
+        self.assertEqual(record.notices(record.plan(record.head, record.reserved), set(self.MODULES)), ({}, []))
 
 
 # The fixture site's topic once had another title, and a field once held the old module.
@@ -2048,7 +2072,7 @@ class MoveNoticeSiteTests(unittest.TestCase):
         cls.repo = Repo(root / "record")
         cls.repo.files["lake-manifest.json"] = manifest(REV)
         c0 = cls.repo.commit(EARLIER)
-        cls.repo.commit(LATER)
+        cls.later = cls.repo.commit(LATER)
         cls.head = cls.repo.commit(LATER, [
             move(OLD_TOPIC, c0, "topic", "Old fixture topic", ["Mathlib.Baz", "Mathlib.Foo.Basic"],
                  f"{TOPIC}/fixture-topic"),
@@ -2079,9 +2103,13 @@ class MoveNoticeSiteTests(unittest.TestCase):
     def test_the_build_writes_a_notice_at_each_honoured_route_no_page_holds(self):
         moves = self.report["moves"]
         # What a receipt says a route shows is read from the notices the build writes.
-        self.assertEqual([(row["verdict"], row["how"], row["route_shows"]) for row in moves["rows"]],
-                         [("honoured", "recomputed", f"automatic, to mathlib/{TOPIC}/fixture-topic/index.html"),
-                          ("honoured", "recomputed", "plain, to mathlib/NumberTheory/index.html")])
+        self.assertEqual([(row["verdict"], row["how"], row["reservation"], row["route_shows"])
+                          for row in moves["rows"]],
+                         [("verified", "recomputed", "strong",
+                           f"automatic, to mathlib/{TOPIC}/fixture-topic/index.html"),
+                          ("verified", "recomputed", "strong", "plain, to mathlib/NumberTheory/index.html")])
+        self.assertEqual(moves["reservations"], {"strong": [OLD_TOPIC, "NumberTheory/elliptic"], "weak": [],
+                                                 "turned_away": []})
         graph = moves["graph"]
         self.assertEqual((moves["head"], graph["producer"], graph["trust"], graph["modules"]),
                          (self.head, self.head, "this run's own artifact", 3))
@@ -2139,30 +2167,121 @@ class MoveNoticeSiteTests(unittest.TestCase):
         errors = self.tampered(missing)
         self.assertTrue(any(e.startswith(f"{notice}: missing") for e in errors), errors)
         errors = self.tampered(stray)
-        self.assertTrue(any("stray/index.html: a notice that no honoured row" in e for e in errors), errors)
+        self.assertTrue(any("stray/index.html: a notice that no verified row" in e for e in errors), errors)
         errors = self.tampered(disagreeing)
-        self.assertTrue(any(e == f"{notice}: not the notice its honoured row gives" for e in errors), errors)
+        self.assertTrue(any(e == f"{notice}: not the notice its verified row gives" for e in errors), errors)
         self.assertTrue(any(e.startswith(f"{notice}: its script is ['../index.html']") for e in errors), errors)
         errors = self.tampered(searched)
         self.assertTrue(any("is a notice, which stays out of search" in e for e in errors), errors)
 
     def test_a_pull_request_s_check_takes_only_its_own_run_s_graph(self):
-        # CI's same-run artifact: its producer is the checkout's HEAD. A graph of another commit is refused there,
-        # whatever it holds.
+        # CI's same-run artifact: its producer is the checkout's HEAD. On a pull request that changes the record (its
+        # base before the fragment), a graph of another commit is refused, whatever it holds.
         with tempfile.TemporaryDirectory() as directory:
             graph = Path(directory) / "graph"
             shutil.copytree(self.graph, graph)
             stats = json.loads((graph / "stats.json").read_text())
             stats["versions"]["atlas_commit"] = "c" * 40
             (graph / "stats.json").write_text(json.dumps(stats))
-            errors = pages.check(self.site, graph, self.out, pull_request=self.head)
+            errors = pages.check(self.site, graph, self.out, pull_request=self.later)
+            notes: list[str] = []
+            unrelated = pages.check(self.site, graph, self.out, pull_request=self.head, notes=notes)
         self.assertTrue(any("not of this checkout's HEAD" in error for error in errors), errors)
         # Its universe unknown, the record is unresolved, on lines of their own; the wrong producer is an error.
         self.assertTrue(any(error.startswith(f"{pages.NOT_CERTIFIED}prior record unresolved: the graph's producer "
                                              "commit cccccccccccc") for error in errors), errors)
-        # Nothing is honoured on a graph of unknown universe, so the notices the build wrote have no row behind them.
-        self.assertTrue(any("a notice that no honoured row" in error for error in errors), errors)
+        # Nothing is verified on a graph of unknown universe: the notices the build wrote have no verified row behind
+        # them here, which this check, its record unresolved, cannot settle: not certified.
+        self.assertTrue(any(error.startswith(f"{pages.NOT_CERTIFIED}unresolved: ") and "a notice that no verified row"
+                            in error for error in errors), errors)
+        # A pull request that does not change the record (its base the head) fails on none of this: warnings alone.
+        self.assertEqual(unrelated, [])
+        self.assertTrue(any("not of this checkout's HEAD" in note for note in notes), notes)
+        self.assertTrue(any("a notice that no verified row" in note for note in notes), notes)
         self.assertEqual(pages.check(self.site, self.graph, self.out), [])
+
+    def run_check(self, base: str, *patches) -> tuple[int, str]:
+        """check as a pull request's run makes it, its base ``base`` read from the event: its status and output."""
+        with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
+            event = Path(directory) / "event.json"
+            event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}))
+            printed = io.StringIO()
+            stack.enter_context(mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request",
+                                                             "GITHUB_EVENT_PATH": str(event)}))
+            for patch in patches:
+                stack.enter_context(patch)
+            stack.enter_context(contextlib.redirect_stdout(printed))
+            stack.enter_context(contextlib.redirect_stderr(printed))
+            status = pages.main(["check", str(self.site), str(self.graph), str(self.out)])
+        return status, printed.getvalue()
+
+    def test_a_pull_request_that_does_not_change_the_record_never_fails_on_main_s_rows(self):
+        # (d) The pull request whose record is main's (its base the head) and the one that adds the fragment (its base
+        # before it) pass. Main's history unreadable: the first passes with warnings, as on main, and packing goes on;
+        # the second is not certified (exit 4). A base whose record cannot be read counts as a change of the record:
+        # not certified, never unrelated; and so does a base the event does not give.
+        history = mock.patch.object(pages.History, "introductions",
+                                    side_effect=pages.Unavailable("main's history cannot be read here"))
+        fragments = pages.History.fragments
+
+        def unreadable_base(history, commit):
+            if commit == self.head:
+                raise pages.Unavailable("the base's tree cannot be read here")
+            return fragments(history, commit)
+
+        for base in (self.head, self.later):
+            with self.subTest(base=base):
+                status, text = self.run_check(base)
+                self.assertEqual(status, 0, text)
+                self.assertNotIn("not certified", text)
+        status, text = self.run_check(self.head, history)
+        self.assertEqual(status, 0, text)
+        lines = text.splitlines()
+        self.assertIn("warning: moved index pages: unresolved: main's history cannot be read here: which paths main's "
+                      "record has had cannot be established", lines)
+        self.assertTrue(any(line.startswith("warning: moved index pages: mathlib/") and "a notice that no verified row"
+                            in line and "could not judge the record on the evidence the build had" in line
+                            for line in lines), text)
+        self.assertNotIn("not certified", text)
+        self.assertIn("Every page of the site is unchanged apart from its Mathlib links and additions", text)
+        status, text = self.run_check(self.later, history)
+        self.assertEqual(status, pages.UNRESOLVED, text)
+        self.assertTrue(any(line.startswith(f"{pages.NOT_CERTIFIED}prior record unresolved: main's history cannot be "
+                                            "read here") for line in text.splitlines()), text)
+        status, text = self.run_check(self.head, mock.patch.object(pages.History, "fragments", unreadable_base))
+        self.assertEqual(status, pages.UNRESOLVED, text)
+        self.assertIn(f"{pages.NOT_CERTIFIED}prior record unresolved: main's record at {self.head[:12]} cannot be "
+                      "read: the base's tree cannot be read here", text.splitlines())
+        with mock.patch.object(pages, "pull_request_base", lambda: (None, "the base cannot be read")):
+            status, text = self.run_check(self.head)
+        self.assertEqual(status, pages.UNRESOLVED, text)
+        self.assertIn(f"{pages.NOT_CERTIFIED}unresolved: the base cannot be read: whether the pull request changes "
+                      f"{pages.MOVES} cannot be told", text.splitlines())
+
+    def test_the_notices_are_compared_only_with_a_judgement_on_the_build_s_evidence(self):
+        # A check that had to fetch what the checkout lacked may judge on other evidence than the build's: on main and
+        # on a pull request that does not change the record, a difference is then a warning; one that changes it is
+        # not certified. A settled check still refuses the difference.
+        def missing(copy):
+            (copy / pages.route_path(OLD_TOPIC)).unlink()
+
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / "out"
+            shutil.copytree(self.out, copy)
+            missing(copy)
+            settled = pages.check(self.site, self.graph, copy)
+            with mock.patch.object(pages.MoveRecord, "fetched", property(lambda record: True)):
+                notes: list[str] = []
+                fetched = pages.check(self.site, self.graph, copy, notes=notes)
+                unrelated = pages.check(self.site, self.graph, copy, pull_request=self.head)
+                changed = pages.check(self.site, self.graph, copy, pull_request=self.later)
+        notice = pages.route_path(OLD_TOPIC)
+        self.assertEqual(settled, [f"{notice}: missing, the notice of its verified row"])
+        self.assertEqual((fetched, unrelated), ([], []))
+        self.assertTrue(any(note.startswith(f"moved index pages: {notice}: missing") and "fetched what the checkout "
+                            "lacked" in note for note in notes), notes)
+        self.assertEqual(len(changed), 1, changed)
+        self.assertTrue(changed[0].startswith(f"{pages.NOT_CERTIFIED}unresolved: {notice}: missing"), changed)
 
     def test_both_route_forms_lead_to_the_live_page_from_every_prefix(self):
         self.assertEqual(len(self.report["moves"]["notices"]), 2)
@@ -2199,6 +2318,477 @@ class MoveNoticeSiteTests(unittest.TestCase):
             self.assertEqual(added, sorted(f"{n['path']}{gz}" for n in self.report["moves"]["notices"]
                                            for gz in ("", ".gz")))
             self.assertEqual(sum(files[p] for p in added), sum(files.values()) - sum(before.values()))
+
+
+V1, V2 = "leanprover/lean4:v1\n", "leanprover/lean4:v2\n"
+
+
+def unreadable_at(commit: str, path: str = pages.TAXONOMY_FILE):
+    """History.read as when ``path`` at ``commit`` cannot be read here."""
+    read = pages.History.read
+
+    def patched(history, at, wanted):
+        if (at, wanted) == (commit, path):
+            raise pages.Unavailable(f"{path} at {commit[:12]} cannot be read here")
+        return read(history, at, wanted)
+
+    return mock.patch.object(pages.History, "read", patched)
+
+
+def synthetic(routes: dict[str, str]) -> list[pages.Verdict]:
+    """Verdicts for rows at ``routes``, each verified, stored or unresolved as it says."""
+    states = {"verified": {"honoured": True}, "stored": {"stored": True}, "unresolved": {"unresolved": True}}
+    return [pages.Verdict(pages.MoveRow("x.jsonl", n, route, "0" * 40, "topic", "T", ("Mathlib.A1",), "S"),
+                          **states[state]) for n, (route, state) in enumerate(sorted(routes.items()), 1)]
+
+
+class RowStateTests(unittest.TestCase):
+    """Only a verified row is honoured. A stored or unresolved row keeps a weak reservation, which the live plan admits
+    only where it moves no page, and gives no notice and no hop of another row's chain; a row refused where it was
+    introduced never gives a notice later (docs/mathlib-pages.md#judging-rows)."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.work = Path(directory.name)
+        self.made = 0
+
+    def repo(self) -> Repo:
+        self.made += 1
+        return Repo(self.work / f"repo-{self.made}")
+
+    @staticmethod
+    def alpha(record: pages.MoveRecord) -> str:
+        """Where Alpha's page is in the live plan."""
+        return next(route for route, owner in record.admission().routes.items() if owner.title == "Alpha")
+
+    def test_a_stored_row_never_moves_a_live_topic(self):
+        # (a) The review's scenario: Alpha is live at S/f/alpha, and main's row says S/f/alpha moved, witnessed before
+        # a change of universe inputs. Introduced before the change, it is stored after it: its weak reservation would
+        # move Alpha, so it is turned away, with a warning, and Alpha keeps S/f/alpha with no notice there. Introduced
+        # after the change, it is refused, on main as in a pull request, and keeps nothing.
+        for introduced in ("before", "after"):
+            with self.subTest(introduced=introduced):
+                repo = self.repo()
+                c0 = repo.commit(START)
+                row = move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/beta")
+                if introduced == "before":
+                    repo.commit(START, [row])
+                repo.files["lean-toolchain"] = V2
+                repo.commit(START)
+                if introduced == "after":
+                    repo.commit(START, [row])
+                record = repo.judge()
+                admission = record.admission()
+                (verdict,) = record.verdicts
+                self.assertEqual(admission.routes, record.live)
+                self.assertEqual(admission.routes["S/f/alpha"], pages.Owner("topic", "Alpha", tuple(ALPHA)))
+                self.assertNotIn("S/f/alpha-2", admission.routes)
+                self.assertEqual((admission.reserved, record.notes), (frozenset(), ({}, [])))
+                self.assertEqual(record.errors, [])
+                if introduced == "before":
+                    self.assertEqual((verdict.state, sorted(admission.turned_away)), ("stored", ["S/f/alpha"]))
+                    self.assertIn(f"S/f/alpha, weakly reserved by {verdict.row.where} (stored): the topic 'Alpha' "
+                                  "holds it in the plan with the verified rows' reservations alone: honouring it "
+                                  "could move a live page; not honoured", admission.warnings)
+                else:
+                    self.assertEqual((verdict.state, verdict.weak, admission.turned_away), ("refused", False, {}))
+                    self.assertIn("could never have been verified where it was introduced", verdict.reason)
+                    self.assertIn(f"{verdict.row.where}: {verdict.reason}", record.warnings)
+
+    def test_a_row_refused_where_it_was_introduced_gives_no_notice_after_an_input_change(self):
+        # (b) Rows refused where they were introduced: an occupied route, a wrong owner, an origin that never existed.
+        # After a change of universe inputs each is only stored: no notice, plain or automatic, though its route is now
+        # vacant and its target holds the very modules it claims. A row whose witness has other universe inputs than
+        # its introducing commit stays refused, and keeps nothing.
+        cases = {
+            "occupied": (START, "S/f/alpha", "Alpha", "S/f/alpha is live at"),
+            "owner": (MOVED, "S/f/alpha", "Alfa", "its title differs from its owner's"),
+            "fabricated": (MOVED, "S/f/ghost", "Ghost", "S/f/ghost is no index page in the plan of"),
+        }
+        for name, (introduced, route, title, refusal) in cases.items():
+            with self.subTest(name=name):
+                repo = self.repo()
+                c0 = repo.commit(START)
+                repo.commit(introduced, [move(route, c0, "topic", title, ALPHA, "S/g/alpha")])
+                (verdict,) = repo.judge().verdicts
+                self.assertEqual(verdict.state, "refused")
+                self.assertIn(refusal, verdict.reason)
+                repo.files["lean-toolchain"] = V2
+                repo.commit(MOVED)
+                record = repo.judge()
+                admission = record.admission()
+                (verdict,) = record.verdicts
+                self.assertEqual(admission.routes["S/g/alpha"].modules, tuple(ALPHA))
+                self.assertNotIn(route, admission.routes)
+                self.assertEqual((verdict.state, record.notes), ("stored", ({}, [])))
+                self.assertEqual((admission.admitted, admission.reserved), (frozenset({route}), frozenset({route})))
+        repo = self.repo()
+        c0 = repo.commit(START)
+        repo.files["lean-toolchain"] = V2
+        repo.commit(MOVED)
+        repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])
+        for toolchain in (V2, V1):
+            with self.subTest(witness="other universe inputs", run=toolchain):
+                repo.files["lean-toolchain"] = toolchain
+                repo.commit(MOVED)
+                record = repo.judge()
+                admission = record.admission()
+                (verdict,) = record.verdicts
+                self.assertEqual((verdict.state, verdict.weak, record.weak, admission.reserved, record.notes),
+                                 ("refused", False, frozenset(), frozenset(), ({}, [])))
+                self.assertIn("could never have been verified where it was introduced", verdict.reason)
+
+    def test_a_refused_row_is_no_hop_of_a_verified_row_s_chain(self):
+        # (b) A row for S/g/beta refused where it was introduced (Beta had not moved), stored after a change of inputs.
+        # A later, verified row sends S/f/alpha to S/g/beta; then Beta, holding Alpha's modules, moves on to S/h/beta.
+        # The stored row is no hop: S/f/alpha's notice does not follow it to S/h/beta, though that page holds Alpha's
+        # modules, and falls back to a plain notice; S/g/beta gets none.
+        repo = self.repo()
+        c0 = repo.commit(START)
+        repo.commit(START, [move("S/g/beta", c0, "topic", "Beta", BETA, "S/h/beta")])
+        repo.files["lean-toolchain"] = V2
+        c2 = repo.commit(START)
+        repo.commit(taxonomy({"f": [], "g": [], "h": []}, {"Beta": ("S/g", ALPHA + BETA)}),
+                    [move("S/f/alpha", c2, "topic", "Alpha", ALPHA, "S/g/beta")])
+        repo.commit(taxonomy({"f": [], "g": [], "h": []}, {"Beta": ("S/h", ALPHA + BETA)}))
+        record = repo.judge()
+        self.assertEqual([v.state for v in record.verdicts], ["stored", "verified"])
+        self.assertEqual(record.live["S/h/beta"].modules, tuple(sorted(ALPHA + BETA)))
+        notices, warnings = record.notes
+        self.assertEqual(notices, {"S/f/alpha": pages.Notice(
+            "S/f/alpha", "topic", False, "mathlib/S/index.html", "Subject S",
+            "its target S/g/beta is neither live nor recorded")})
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertEqual(record.admission().admitted, frozenset({"S/g/beta"}))
+
+    def test_a_verified_row_s_notice_goes_after_an_input_change(self):
+        # (b2) Alpha moved, its row verified: an automatic notice. After a change of universe inputs the row is stored:
+        # its notice goes, a known limit, and S/f/alpha stays weakly reserved while no page holds it.
+        repo = self.repo()
+        c0 = repo.commit(START)
+        repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])
+        record = repo.judge()
+        self.assertEqual((record.verdicts[0].state, record.notes[0]["S/f/alpha"].automatic), ("verified", True))
+        repo.files["lean-toolchain"] = V2
+        repo.commit(MOVED)
+        record = repo.judge()
+        admission = record.admission()
+        self.assertEqual((record.verdicts[0].state, record.notes), ("stored", ({}, [])))
+        self.assertEqual((admission.routes, admission.reserved, admission.admitted, admission.turned_away),
+                         (record.live, frozenset({"S/f/alpha"}), frozenset({"S/f/alpha"}), {}))
+
+    def test_the_live_plan_keeps_every_route_and_owner_of_p1(self):
+        # (c) On the taxonomies of these tests, with each recorded route as a strong reservation or none, and every weak
+        # route a plan could meet (each index route of P1, its numbered neighbours, other scopes' paths, a fabricated
+        # route), alone or all together: the live plan's index routes, each with its owner, are P1's; the weak routes
+        # P1 holds are turned away and the others admitted.
+        corpus = {
+            "start": (START, MODULES), "moved": (MOVED, MODULES),
+            "emptied": (taxonomy({"f": [], "g": [], "h": []}, {"Alpha": ("S/f", ALPHA), "Beta": ("S/f", BETA)}),
+                        MODULES),
+            "nested": (taxonomy({"g": ["f"], "h": []}, {"Alpha": ("S/g/f", ALPHA), "Beta": ("S/g", BETA)},
+                                titles={"g/f": "Field f"}), MODULES),
+            "one slug": (taxonomy({"f": []}, {"ALPHA": ("S/f", BETA), "Alpha": ("S/f", ALPHA)}), MODULES),
+            "numbered": (taxonomy({"f": [], "g": []}, {"Alpha": ("S/f", ALPHA), "Alpha 2": ("S/f", BETA)}), MODULES),
+            "subfield": (taxonomy({"f": ["alpha"], "g": []},
+                                  {"Earlier": ("S/f/alpha", ALPHA), "Steady": ("S/g", GAMMA), "Alpha": ("S/f", BETA)}),
+                         MODULES),
+            "merged": (taxonomy({"f": [], "g": []}, {"Merged": ("S/g", ALPHA + BETA), "Gamma": ("S/f", GAMMA)}),
+                       MODULES),
+            "outside": (taxonomy({"f": [], "g": []}, {"Alpha": ("S/f", ALPHA)}, excluded={m: "x" for m in BETA}),
+                        MODULES),
+            "receipt": (ReceiptTests.sample(ReceiptTests, "g"), ReceiptTests.MODULES),
+            "earlier": (EARLIER, ["Mathlib.Baz", "Mathlib.Foo.Basic", "Mathlib.Old"]),
+            "later": (LATER, ["Mathlib.Baz", "Mathlib.Foo.Basic", "Mathlib.Old"]),
+        }
+        checked = 0
+        for name, (tree, modules) in corpus.items():
+            data = json.dumps(tree).encode()
+            plans: dict[frozenset, dict] = {}
+
+            def make(reserved, data=data, modules=modules, plans=plans):
+                key = frozenset(reserved)
+                if key not in plans:
+                    plans[key] = pages.plan_index(PLANNER_BYTES, data, modules, key)
+                return plans[key]
+
+            natural = make(frozenset())
+            scopes = sorted(route for route, owner in natural.items() if owner.kind == "group")
+            topics = sorted(route for route, owner in natural.items() if owner.kind == "topic")
+            for strong in [frozenset()] + [frozenset({route}) for route in topics + scopes[1:2]]:
+                first = make(strong)
+                candidates = sorted({*first, *(f"{route}-{n}" for route in topics for n in (2, 3)), *scopes,
+                                     "S/f/ghost", "NumberTheory/ghost"} - strong)
+                for weak in [[route] for route in candidates] + [candidates]:
+                    with self.subTest(name=name, strong=sorted(strong), weak=weak if len(weak) == 1 else "all"):
+                        record = pages.MoveRecord([], checkout=self.work / "none")
+                        record.verdicts = synthetic({**{route: "stored" for route in weak},
+                                                     **{route: "verified" for route in strong}})
+                        admission = record.admission(make, lambda found: found)
+                        self.assertEqual(admission.routes, first)
+                        self.assertEqual(admission.plan, first)
+                        self.assertEqual(set(admission.turned_away), set(weak) & set(first))
+                        self.assertEqual(admission.admitted, frozenset(weak) - set(first))
+                        self.assertEqual(admission.reserved, strong | admission.admitted)
+                        self.assertFalse([w for w in admission.warnings if "every weak reservation is dropped" in w])
+                        checked += 1
+        self.assertGreater(checked, 500)
+
+    def test_weak_reservations_that_would_change_the_plan_are_all_dropped(self):
+        # (c) Should admitting weak reservations change the live plan's routes or their owners (no planner of today
+        # does), every weak reservation is dropped, with a warning: the live plan is P1.
+        record = pages.MoveRecord([], checkout=self.work / "none")
+        record.verdicts = synthetic({"S/f/alpha": "verified", "S/f/ghost": "stored", "S/h/gone": "unresolved",
+                                     "S/g/beta": "stored"})
+        first = {"": pages.Owner("group", "Mathlib", ("Mathlib.A1",)), "S/g/beta": pages.Owner(
+            "topic", "Beta", ("Mathlib.B1", "Mathlib.B2"))}
+        made = []
+
+        def make(reserved):
+            made.append(frozenset(reserved))
+            if set(reserved) <= {"S/f/alpha"}:
+                return dict(first)
+            return {**first, "S/g/beta-2": first["S/g/beta"]}
+
+        admission = record.admission(make, lambda found: found)
+        self.assertEqual(made, [frozenset({"S/f/alpha"}), frozenset({"S/f/alpha", "S/f/ghost", "S/h/gone"})])
+        self.assertEqual((admission.plan, admission.routes, admission.reserved, admission.admitted),
+                         (first, first, frozenset({"S/f/alpha"}), frozenset()))
+        self.assertEqual(sorted(admission.turned_away), ["S/f/ghost", "S/g/beta", "S/h/gone"])
+        self.assertIn("the weak reservations of S/f/ghost, S/h/gone: admitting them would change the live plan's index "
+                      "routes or their owners; every weak reservation is dropped", admission.warnings)
+        # A plan that fails with them is dropped the same way, and P1 stands.
+        admission = record.admission(lambda reserved: dict(first) if set(reserved) <= {"S/f/alpha"} else 1 / 0,
+                                     lambda found: found)
+        self.assertEqual((admission.plan, admission.reserved, admission.admitted), (first, frozenset({"S/f/alpha"}),
+                                                                                    frozenset()))
+
+    def test_unreadable_evidence_on_main_keeps_weak_reservations_of_vacant_routes(self):
+        # (e) Main cannot read the rows' witness: they are unresolved. Their vacant routes stay weakly reserved, nothing
+        # moves and no notice goes up; once Alpha is back in f, the routes its pages hold are turned away. And a topic
+        # kept off a recorded route by a verified row stays off it, the route vacant in P1, while a later row for that
+        # route cannot be read.
+        repo = self.repo()
+        c0 = repo.commit(START)
+        repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha"),
+                            move("S/f", c0, "group", "Field f", ALPHA, "S/g")])
+        with unreadable_at(c0):
+            record = repo.judge()
+        admission = record.admission()
+        self.assertEqual([v.state for v in record.verdicts], ["unresolved", "unresolved"])
+        self.assertEqual((admission.routes, admission.reserved, admission.admitted, admission.turned_away),
+                         (record.live, frozenset({"S/f", "S/f/alpha"}), frozenset({"S/f", "S/f/alpha"}), {}))
+        self.assertEqual((record.notes, record.errors, record.prior_unresolved), (({}, []), [], True))
+        repo.commit(START)
+        with unreadable_at(c0):
+            record = repo.judge()
+        admission = record.admission()
+        self.assertEqual((sorted(admission.turned_away), admission.admitted, self.alpha(record)),
+                         (["S/f", "S/f/alpha"], frozenset(), "S/f/alpha"))
+        repo = self.repo()
+        c0 = repo.commit(START)
+        c1 = repo.commit({**START, "note": "a second witness of the same plan"})
+        repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])
+        repo.commit(START)
+        repo.commit(START, [move("S/f/alpha", c1, "topic", "Alpha", ALPHA, "S/f/alpha-2")])
+        with unreadable_at(c1):
+            record = repo.judge()
+        self.assertEqual([v.state for v in record.verdicts], ["verified", "unresolved"])
+        self.assertEqual((self.alpha(record), record.reserved), ("S/f/alpha-2", frozenset({"S/f/alpha"})))
+        self.assertNotIn("S/f/alpha", record.admission().routes)
+
+    def test_a_returning_topic_takes_its_natural_route_on_days_its_row_is_not_verified(self):
+        # (f) A known limit. Alpha moved away, its row verified, and came back: it sits at S/f/alpha-2 while the row is
+        # verified. On a day the row is unresolved (its witness unreadable) or stored (after a change of universe
+        # inputs), its weak reservation would move Alpha, so Alpha takes its natural route, S/f/alpha; when the row is
+        # verified again, Alpha moves back to S/f/alpha-2.
+        repo = self.repo()
+        c0 = repo.commit(START)
+        repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])
+        repo.commit(START)
+        days = []
+        record = repo.judge()
+        days.append((record.verdicts[0].state, self.alpha(record), bool(record.notes[0])))
+        with unreadable_at(c0):
+            record = repo.judge()
+        days.append((record.verdicts[0].state, self.alpha(record), bool(record.notes[0])))
+        repo.files["lean-toolchain"] = V2
+        repo.commit(START)
+        record = repo.judge()
+        days.append((record.verdicts[0].state, self.alpha(record), bool(record.notes[0])))
+        self.assertEqual(record.admission().turned_away.keys(), {"S/f/alpha"})
+        repo.files["lean-toolchain"] = V1
+        repo.commit(START)
+        record = repo.judge()
+        days.append((record.verdicts[0].state, self.alpha(record), bool(record.notes[0])))
+        self.assertEqual(days, [("verified", "S/f/alpha-2", True), ("unresolved", "S/f/alpha", False),
+                                ("stored", "S/f/alpha", False), ("verified", "S/f/alpha-2", True)])
+
+
+class HistoryFetchTests(unittest.TestCase):
+    """main's history as a shallow checkout reads it: what it holds first, then fetched only when a fragment needs it,
+    never bounded by a date or a fragment's stamp, and established down to PAGES_SINCE, the floor, or unresolved."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.work = Path(directory.name)
+
+    def origin(self, repo: Repo, name: str = "origin.git") -> Path:
+        bare = self.work / name
+        subprocess.run(["git", "clone", "-q", "--bare", str(repo.root), str(bare)], check=True)
+        for key in ("uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"):
+            subprocess.run(["git", "-C", str(bare), "config", key, "true"], check=True)
+        return bare
+
+    def clone(self, bare: Path, branch: str, depth: int, name: str) -> Path:
+        """A checkout of ``branch`` as CI's: ``depth`` commits of it, 2 for a merge commit with its parents."""
+        clone = self.work / name
+        subprocess.run(["git", "clone", "-q", f"--depth={depth}", "--branch", branch, f"file://{bare}", str(clone)],
+                       check=True, capture_output=True)
+        return clone
+
+    @staticmethod
+    def chain(clone: Path) -> list[str]:
+        return subprocess.run(["git", "-C", str(clone), "rev-list", "--first-parent", "HEAD"], capture_output=True,
+                              text=True, check=True).stdout.split()
+
+    def test_a_date_bound_would_stop_short_so_the_whole_history_is_fetched(self):
+        # A branch merged into main holds a commit older than every commit of main since the floor. A fetch bounded by
+        # a date before the floor stops main's chain at the merge, short of the floor, though every commit on it is
+        # later than the date: Git marks what that older commit's parents reach as old. The history fetches main's
+        # whole history without blobs instead, and reaches the floor.
+        repo = Repo(self.work / "repo")
+        c0 = repo.commit(START, date="2026-11-10T00:00:00Z")
+        repo.commit(START, date="2026-11-12T00:00:00Z")
+        repo.git("checkout", "-q", "-b", "side")
+        repo.commit(START, date="2026-11-01T00:00:00Z")
+        repo.git("checkout", "-q", "main")
+        repo.git("merge", "-q", "--no-ff", "-m", "merge", "side", date="2026-11-14T00:00:00Z")
+        tip = repo.commit(MOVED, date="2026-11-16T00:00:00Z")
+        bare = self.origin(repo)
+        dated = self.clone(bare, "main", 1, "dated")
+        subprocess.run(["git", "-C", str(dated), "fetch", "-q", "--filter=blob:none",
+                        "--shallow-since=2026-11-09T00:00:00Z", "origin", tip], check=True)
+        self.assertNotIn(c0, self.chain(dated))
+        shallow = self.clone(bare, "main", 1, "shallow")
+        with mock.patch.object(pages, "PAGES_SINCE", c0):
+            history = pages.History(shallow, tip)
+            self.assertEqual((history.chain_problem(), history.at(c0), history.at(tip), history.fetched),
+                             (None, 0, 3, True))
+        self.assertIn(c0, self.chain(shallow))
+
+    def delayed(self) -> tuple[Repo, str, str, str, str]:
+        """A history whose pull request adds, in its merge commit, a row witnessed sixteen days before its fragment's
+        stamp, and a fragment at a path main used, under a name stamped thirteen days after that use, and removed."""
+        repo = Repo(self.work / "repo")
+        c0 = repo.commit(START, date="2026-11-10T00:00:00Z")
+        c1 = repo.commit({**START, "note": "the same plan"}, date="2026-11-11T00:00:00Z")
+        repo.commit(MOVED, date="2026-11-12T00:00:00Z")
+        reused = repo.root / pages.MOVES / "20261126T000000Z-reused.jsonl"
+        reused.parent.mkdir(parents=True)
+        reused.write_text("")
+        first = repo.commit(MOVED, date="2026-11-13T00:00:00Z")
+        reused.unlink()
+        repo.commit(MOVED, date="2026-11-14T00:00:00Z")
+        base = repo.commit(MOVED, date="2026-11-27T00:00:00Z")
+        repo.git("checkout", "-q", "-b", "pull")
+        repo.fragment([move("S/f/alpha", c1, "topic", "Alpha", ALPHA, "S/g/alpha")], slug="delayed",
+                      stamp="20261127T000000Z")
+        reused.write_text(json.dumps(move("S/f", c0, "group", "Field f", ALPHA, "S/g")) + "\n")
+        repo.commit(MOVED, date="2026-11-27T01:00:00Z")
+        repo.git("checkout", "-q", "-b", "merge", base)
+        repo.git("merge", "-q", "--no-ff", "-m", "merge", "pull", date="2026-11-27T02:00:00Z")
+        return repo, c0, first, base, repo.git("rev-parse", "HEAD")
+
+    def test_a_shallow_checkout_finds_delayed_witnesses_and_reused_names_outside_any_stamp(self):
+        # Whether CI holds the merge commit alone or with its parents, the delayed row is verified and the reused path
+        # refused, as with the whole history: neither is read from the fragments' stamps.
+        repo, c0, first, base, merge = self.delayed()
+        bare = self.origin(repo)
+        reused = (f"{pages.MOVES}/20261126T000000Z-reused.jsonl: main's record had this path at {first[:12]}, a file, "
+                  "so it is no new fragment; a path main's record ever had is never used again, even once removed: put "
+                  "new rows in a new fragment, under a new name")
+        for depth in (1, 2):
+            with self.subTest(depth=depth):
+                clone = self.clone(bare, "merge", depth, f"depth-{depth}")
+                with mock.patch.object(pages, "PAGES_SINCE", c0):
+                    record = pages.MoveRecord(MODULES, checkout=clone, base=base, strict=None)
+                self.assertEqual((record.touched, record.strict, record.fetched), (True, True, True))
+                self.assertEqual([(v.row.where, v.state) for v in record.verdicts],
+                                 [(f"{pages.MOVES}/20261127T000000Z-delayed.jsonl:1", "verified")])
+                self.assertEqual((record.errors, record.unresolved), ([reused], []))
+                self.assertIn(c0, self.chain(clone))
+        with mock.patch.object(pages, "PAGES_SINCE", c0):
+            whole = pages.MoveRecord(MODULES, checkout=repo.root, base=base, strict=None)
+        self.assertEqual(([v.state for v in whole.verdicts], whole.errors, whole.fetched),
+                         (["verified"], [reused], False))
+
+    def test_a_pull_request_without_fragments_fetches_nothing(self):
+        # Neither the base nor the merge commit has a fragment: with the merge commit's parents (fetch-depth 2) the base
+        # is read where it is and nothing is fetched; with the merge commit alone, the base by its id, and no history.
+        repo = Repo(self.work / "repo")
+        c0 = repo.commit(START)
+        base = repo.commit(MOVED)
+        repo.git("checkout", "-q", "-b", "pull")
+        repo.commit(taxonomy({"f": [], "g": [], "h": []}, {"Alpha": ("S/h", ALPHA), "Beta": ("S/g", BETA)}))
+        repo.git("checkout", "-q", "-b", "merge", base)
+        repo.git("merge", "-q", "--no-ff", "-m", "merge", "pull")
+        bare = self.origin(repo)
+        for depth, fetched in ((2, False), (1, True)):
+            with self.subTest(depth=depth):
+                clone = self.clone(bare, "merge", depth, f"depth-{depth}")
+                store = pages.object_store(clone)
+                with mock.patch.object(pages, "PAGES_SINCE", c0):
+                    record = pages.MoveRecord(MODULES, checkout=clone, base=base, strict=None)
+                self.assertEqual((record.touched, record.strict, record.verdicts, record.errors, record.unresolved),
+                                 (False, False, [], [], []))
+                self.assertEqual((record.fetched, pages.object_store(clone) != store), (fetched, fetched))
+                self.assertEqual(len(self.chain(clone)), depth)
+
+    def test_a_chain_that_cannot_be_established_is_unresolved_never_fresh(self):
+        # The floor out of reach (origin gone) or the fetch out of time: which fragments are new is unknown, never
+        # "none". A pull request that changes the record is not certified, check-moves exits 4, and main keeps only
+        # weak reservations.
+        repo, c0, first, base, merge = self.delayed()
+        bare = self.origin(repo)
+        graph = graph_inputs(self.work / "graph", MODULES, merge)
+        run = pages.git_run
+
+        def timed_out(where, *arguments, timeout=None):
+            if arguments[:1] == ("fetch",):
+                return subprocess.CompletedProcess(arguments, 1, b"", b"timed out after 600 seconds")
+            return run(where, *arguments, timeout=timeout)
+
+        for name, broken in (("unreachable", None), ("timed out", mock.patch.object(pages, "git_run", timed_out))):
+            with self.subTest(name=name), contextlib.ExitStack() as stack:
+                clone = self.clone(bare, "merge", 2, f"broken-{name.replace(' ', '-')}")
+                if broken is None:
+                    subprocess.run(["git", "-C", str(clone), "remote", "set-url", "origin",
+                                    f"file://{self.work / 'gone.git'}"], check=True)
+                else:
+                    stack.enter_context(broken)
+                stack.enter_context(mock.patch.object(pages, "PAGES_SINCE", c0))
+                record = pages.MoveRecord(MODULES, checkout=clone, base=base, strict=None)
+                self.assertEqual((record.touched, record.strict, record.fresh_known, record.errors),
+                                 (True, True, False, []))
+                self.assertTrue(record.unresolved)
+                self.assertEqual({v.state for v in record.verdicts}, {"unresolved"})
+                self.assertTrue(any("is not on the first-parent chain" in reason for _, reason in record.unresolved),
+                                record.unresolved)
+                printed = io.StringIO()
+                with mock.patch.object(pages, "RECORD_ROOT", clone), contextlib.redirect_stdout(printed), \
+                        contextlib.redirect_stderr(printed):
+                    status = pages.main(["check-moves", "--base", base, "--graph", str(graph)])
+                text = printed.getvalue()
+                self.assertEqual(status, pages.UNRESOLVED, text)
+                self.assertIn("result: not certified: prior record unresolved", text.splitlines())
+                self.assertNotIn("adds no fragment", text)
+                main = pages.MoveRecord(MODULES, checkout=clone)
+                self.assertEqual(({v.state for v in main.verdicts}, main.reserved, main.errors),
+                                 ({"unresolved"}, frozenset(), []))
+                self.assertEqual(main.weak, frozenset({"S/f/alpha", "S/f"}))
 
 
 if __name__ == "__main__":
