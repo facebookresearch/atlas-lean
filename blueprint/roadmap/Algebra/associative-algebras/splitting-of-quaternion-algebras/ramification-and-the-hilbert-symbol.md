@@ -40,10 +40,13 @@ $\alpha\bar\alpha = N$ used above.
 
 ## Sources
 
-- Bjorn Poonen, *Characterizing integers among rational numbers with a universal-existential
-  formula*, preprint arXiv:math/0703907v1 (2007), proof of Lemma 4.2, p. 4: "For given a, b, p the
-  ramification may be tested by computing a Hilbert symbol as in [Ser73, p. 20, Theorem 1], for
-  example."
+- J. Voight, *Quaternion Algebras*, Graduate Texts in Mathematics 288, Springer, 2021,
+  <https://doi.org/10.1007/978-3-030-56694-4>: Main Theorem 5.4.4, p. 74 (for $B = (a, b \mid F)$
+  with $\operatorname{char} F \neq 2$: $B \simeq M_2(F)$ if and only if the norm form is isotropic,
+  if and only if $\langle a, b \rangle$ represents $1$); Definition 12.4.1 and the paragraph after it,
+  p. 193 (the Hilbert symbol $(a, b)_F$ over a local field is $1$ exactly when the quaternion algebra
+  splits, exactly when $a x^2 + b y^2 = 1$ has a solution); §14.1, p. 218 (a place is ramified in $B$
+  when the completion is a division ring).
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020),
   <https://www.jmilne.org/math/CourseNotes/CFT.pdf>: Exercise IV.5.7(b), p. 144 (a quaternion algebra
   $H(a, b)$ over a field of characteristic $\neq 2$ is isomorphic to $M_2$ if and only if its norm form
