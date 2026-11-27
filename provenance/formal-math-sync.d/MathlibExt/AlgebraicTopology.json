@@ -67,6 +67,14 @@
       "upstream_sha256": "2439243fe6cab995c0dc86def90129c2d49fd309e67c3e9fa084d08fa08a2103"
     },
     {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/BrownSourceFunctor.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "f4adc96e4b287f4326309e70d2f3d21d00fdb2236ea7a7b3eb57b4450599bfc3",
+      "rationale": "The contravariant Brown theorem, its full cofibrant-endpoint binders, proof and imports are retained. ATLAS adds the module docstring and removes one blank line after the preserved author credit, and rewrites the theorem docstring to state the trivial-cofibration preservation premise and the restriction to weak equivalences between cofibrant objects; no mathematical declaration changes.",
+      "upstream_sha256": "80190f29c7bcae312983f9704004c59a4f25aa2fb632849fd33ad0685a8666de"
+    },
+    {
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated.lean",
       "disposition": "identical",
       "published_sha256": "ba737d6607622adcc26f152240c31a0d475f43c44aa7c6b806892d40ab700331",
@@ -77,7 +85,7 @@
       "backport": "not-needed",
       "disposition": "diverged",
       "published_sha256": "9c06b672abd22f568d993549a5283f54d17dbeead4780537c9a0d5ce1df0655e",
-      "rationale": "Keep the chosen cardinal-dependent factorization data while reusing Mathlib\u2019s factorization, naturality and component APIs directly.",
+      "rationale": "Keep the chosen cardinal-dependent factorization data while reusing Mathlib’s factorization, naturality and component APIs directly.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "14d142ed9c425afe106afd0dea14016f30d92f77f4d7897d712cac5dc1f8a498"
     },
@@ -104,7 +112,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "a34123fc036d9bbca15c75f11a749ae38794bac4802864e0d2fcd73c22c37909",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "395929e31e2f5192d7059ae02998d293f2a523d6ec872caf61ba5d2b64542029"
     },
@@ -113,7 +121,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "ac6931dfa7b583481fb9e55d7569e34a03aa43b2d1080af1b1f56102ba486efd",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "a255b3772b14b9235f8d926d445e13ee824bdc4e279b4bd354a8d9d5760cd863"
     },
@@ -185,7 +193,7 @@
       "backport": "not-needed",
       "disposition": "diverged",
       "published_sha256": "f5675445ea9fe6ac290dff3f5b978bea19e0d9330a476180be21e0c6babf1533",
-      "rationale": "Use Mathlib's fibrant resolution and canonical localization directly, with the general saturation theorem for weak equivalences. Detect invertibility via the split-epimorphic monomorphism furnished by the lift. Include both directions of the Joyal\u2013Tierney criterion and omit duplicate accessors and Brown wrappers.",
+      "rationale": "Use Mathlib's fibrant resolution and canonical localization directly, with the general saturation theorem for weak equivalences. Detect invertibility via the split-epimorphic monomorphism furnished by the lift. Include both directions of the Joyal–Tierney criterion and omit duplicate accessors and Brown wrappers.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "1f2be3b4966e1c2c29cdd162360d3b8e9a97862fa482d98f0859302ea9712cf6"
     },
@@ -203,7 +211,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "7d0a3c5025533215f9c587ab46f8a48b61f79aa4f97bce9352761c3a5433b34c",
-      "rationale": "Add isCardinalForSmallObjectArgument_of_presentable_sources (a small family with \u03c7-presentable sources in a \u03c7-locally presentable category is eligible at \u03c7) and use it in hasSmallObjectArgument_of_isSmall instead of the inline copy of that proof. The module documentation says that strictMap_rlp_eq_inverseImage_rlp lives in the publicly imported PushoutProduct instead of calling it re-exported, and mentions the new eligibility lemma.",
+      "rationale": "Add isCardinalForSmallObjectArgument_of_presentable_sources (a small family with χ-presentable sources in a χ-locally presentable category is eligible at χ) and use it in hasSmallObjectArgument_of_isSmall instead of the inline copy of that proof. The module documentation says that strictMap_rlp_eq_inverseImage_rlp lives in the publicly imported PushoutProduct instead of calling it re-exported, and mentions the new eligibility lemma.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "aaa778556ea63bb7a8ccfbf04a12b4e77d189c8fe67515b29fbd7f545f9a7e7f"
     },
@@ -1971,7 +1979,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "1a685d1cf001ef998716cf07fd04f6ca7c00fc81f3b794025d2735cfdcb0074c",
-      "rationale": "Defines `backInclusion` and `backFace` as Mathlib's iterated faces `SimplexCategory.\u03b4\u2080Iter p` and `X.\u03b4\u2080Iter p`, which are the same maps, and says so in the docstrings. The statements and proofs are otherwise unchanged.",
+      "rationale": "Defines `backInclusion` and `backFace` as Mathlib's iterated faces `SimplexCategory.δ₀Iter p` and `X.δ₀Iter p`, which are the same maps, and says so in the docstrings. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "e1eab6ef1b244268889f9edc7877a89855964aa4ac6337422c36e9cce8490191"
     },
@@ -1993,7 +2001,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "97f89e930f77a8ca04453ea67c3250437c034617f277835f835ae7fe55fff5ff",
-      "rationale": "Drops `backInclusion_zero_left` and `backFace_zero_left`, which are Mathlib's `SimplexCategory.\u03b4\u2080Iter_zero` and `SimplicialObject.\u03b4\u2080Iter_zero`; the remaining proofs about back faces unfold `backInclusion` to `\u03b4\u2080Iter`. The statements and proofs are otherwise unchanged.",
+      "rationale": "Drops `backInclusion_zero_left` and `backFace_zero_left`, which are Mathlib's `SimplexCategory.δ₀Iter_zero` and `SimplicialObject.δ₀Iter_zero`; the remaining proofs about back faces unfold `backInclusion` to `δ₀Iter`. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "30123d22d0986b0c51383acae788072cb28f40e58b41b4517584bce5da96f06b"
     },
@@ -2002,7 +2010,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "8e389eb1af00ddedf34f419e07a8557769ba027dd5748eb59899aa46f34dd9b0",
-      "rationale": "Drops `backInclusion_zero_crossover` and `backFace_zero_crossover`, which are Mathlib's `SimplexCategory.\u03b4\u2080Iter_succ'` and `SimplicialObject.\u03b4\u2080Iter_succ'`. The statements and proofs are otherwise unchanged.",
+      "rationale": "Drops `backInclusion_zero_crossover` and `backFace_zero_crossover`, which are Mathlib's `SimplexCategory.δ₀Iter_succ'` and `SimplicialObject.δ₀Iter_succ'`. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "31cb0e8340b96d14c5e2faa7d4f3b101da9f97ad55fbb19dfc1c2528101146ea"
     },
@@ -2011,7 +2019,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "9824095ff16712b273e2e345a6dfe903f971348681109086138177610def9ffe",
-      "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. Uses Mathlib's lemmas for the iterated face `\u03b4\u2080Iter` (`\u03b4\u2080Iter_succ'`, `\u03b4_\u03b4\u2080Iter`, `\u03b4_\u03b4\u2080Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
+      "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "77a07232558d45dd2cb113972d96a01d06463097b1f79fa4f5684397a81022f0"
     },
@@ -2020,7 +2028,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "058a829d2ba30f571a6b270f2c0ff21c120a99af965417a7ff76f06392e56f68",
-      "rationale": "Drops `backInclusion_comp_delta`, `backInclusion_succ_left`, `backFace_comp_delta` and `delta_comp_backFace`, which are Mathlib's `SimplexCategory.\u03b4\u2080Iter_\u03b4'`, `SimplexCategory.\u03b4\u2080Iter_\u03b4`, `SimplicialObject.\u03b4_\u03b4\u2080Iter'` and `SimplicialObject.\u03b4_\u03b4\u2080Iter`. The statements and proofs are otherwise unchanged.",
+      "rationale": "Drops `backInclusion_comp_delta`, `backInclusion_succ_left`, `backFace_comp_delta` and `delta_comp_backFace`, which are Mathlib's `SimplexCategory.δ₀Iter_δ'`, `SimplexCategory.δ₀Iter_δ`, `SimplicialObject.δ_δ₀Iter'` and `SimplicialObject.δ_δ₀Iter`. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "c317db16ccf2a77ce619151432c36290df02c5e2e197c0e66a5e084afd0c28c5"
     },
@@ -2062,7 +2070,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "23eeeab1208eba3dae0f9cad37393c6d54e980dd0b3dff982f5a7b9b5103e404",
-      "rationale": "Assumes finite coproducts instead of countable coproducts: in total degree `n` only the finitely many bidegrees `(p, q)` with `p + q = n` occur. Uses Mathlib's lemmas for the iterated face `\u03b4\u2080Iter` (`\u03b4\u2080Iter_succ'`, `\u03b4_\u03b4\u2080Iter`, `\u03b4_\u03b4\u2080Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
+      "rationale": "Assumes finite coproducts instead of countable coproducts: in total degree `n` only the finitely many bidegrees `(p, q)` with `p + q = n` occur. Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "74985ce19d6b62aadfe4ba4584c2b43d1b28cf258b46cb6097ea0c8997ccd252"
     },
@@ -2089,7 +2097,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "0ed9bb7e4e09cffbfc07b031f08e1078e39517164d0df4dcb12b3c1cb167a917",
-      "rationale": "Uses Mathlib's lemmas for the iterated face `\u03b4\u2080Iter` (`\u03b4\u2080Iter_succ'`, `\u03b4_\u03b4\u2080Iter`, `\u03b4_\u03b4\u2080Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
+      "rationale": "Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "bfc2e1f2da8ed9949d22be542bdb8a992efdda27a7152e6dd41f1335e89feab3"
     },
@@ -2107,7 +2115,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "b3e3fd05675ac402dc187abb9a007f892bd4cc0d69f0a85979d5103107c0bf65",
-      "rationale": "Assumes finite coproducts instead of countable coproducts for the total complex: an instance records that only finitely many bidegrees `(p, q)` have `p + q = n`, and another gives the total complex of a double complex over `\u2115 \u00d7 \u2115` in a category with finite coproducts. The statements and proofs are otherwise unchanged.",
+      "rationale": "Assumes finite coproducts instead of countable coproducts for the total complex: an instance records that only finitely many bidegrees `(p, q)` have `p + q = n`, and another gives the total complex of a double complex over `ℕ × ℕ` in a category with finite coproducts. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "fd34d96eb387b8e4c4747d20fc1f3d69a3023009d635a19bb5bd316870a74d5d"
     },
@@ -2303,7 +2311,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "26672b3dc8bdd0d5af20a0ef0920143517ae994015f5b1401219399f7140176f",
-      "rationale": "Expand the cutwise hypothesis in the proved reductions and record the unproved bidegree statement separately in WantedExt. The exact projectors, shuffle and Alexander\u2013Whitney maps are unchanged.",
+      "rationale": "Expand the cutwise hypothesis in the proved reductions and record the unproved bidegree statement separately in WantedExt. The exact projectors, shuffle and Alexander–Whitney maps are unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "0d373ac09c3e2f5838e3bd1e89a3b167f3958223fc639b133311bbce83c39f3f"
     },
@@ -2441,7 +2449,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "f72a131c3dda35018da6a1e8b901935283fc027b028de9ec5d32ee0a2ef92b88",
-      "rationale": "Expand the term hypotheses in the proved reductions and record the unproved vanishing, distinguished and pointwise statements in WantedExt. The exact projectors, shuffle and Alexander\u2013Whitney maps are unchanged.",
+      "rationale": "Expand the term hypotheses in the proved reductions and record the unproved vanishing, distinguished and pointwise statements in WantedExt. The exact projectors, shuffle and Alexander–Whitney maps are unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "1001e3278234f691e94b33ca2caaf2a49e15a83a3f89e4bc026ddbd0d10062f2"
     },
@@ -2555,7 +2563,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "1c1f7fefce29d455401c01a01d4ac1768d0196b5214380e740f7bfe8b307b7ea",
-      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Assumes finite limits instead of `HasLimitsOfSize.{0, 0}`: the hom-sets of `SimplexCategory\u1d52\u1d56` are finite, so the products defining the cofree simplicial objects are finite. The statements and proofs are otherwise unchanged.",
+      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Assumes finite limits instead of `HasLimitsOfSize.{0, 0}`: the hom-sets of `SimplexCategoryᵒᵖ` are finite, so the products defining the cofree simplicial objects are finite. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "0e7cc9b5def91299d0b27c10ea46833f802fa354576e5e206185dee9a6688592"
     },
@@ -2564,7 +2572,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "d63fb6d53022543301a3f19d8429cc9322793ee00c77887f76894f6ca839cbeb",
-      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Drops the hypothesis `HasLimitsOfSize.{0, 0}`: a model category has finite limits and the hom-sets of `SimplexCategory\u1d52\u1d56` are finite, so evaluation at a simplex has its right adjoint. The statements and proofs are otherwise unchanged.",
+      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Drops the hypothesis `HasLimitsOfSize.{0, 0}`: a model category has finite limits and the hom-sets of `SimplexCategoryᵒᵖ` are finite, so evaluation at a simplex has its right adjoint. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "2f1c92420d3fcd38da65f63b3e166b8c958aa87f5fc6de06688c58c1efa541e3"
     },
