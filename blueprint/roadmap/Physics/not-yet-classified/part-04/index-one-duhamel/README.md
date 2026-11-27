@@ -1,3 +1,3 @@
 # Index One Duhamel
 
-The pages of this module are now under [Index-one linear differential-algebraic systems](../../../../Analysis/ordinary-differential-equations/index-one-linear-differential-algebraic-systems/README.md).
+The pages of this module are now under [Index-one linear differential-algebraic systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/index-one-linear-differential-algebraic-systems/README.md).
