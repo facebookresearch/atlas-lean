@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.MetricCompatibilityShared
+public import MathlibExt.Geometry.MetricCompatibilityShared
+public import MathlibExt.Geometry.Manifold.Riemannian.KoszulFormula
 public import Mathlib
 
 /-!
 # Koszul formula (compatibility import)
 
-The proved formula is re-exported through `WantedExt.Geometry.MetricCompatibilityShared`.
+Re-export the proved formula and the shared metric-compatibility predicate.
 -/

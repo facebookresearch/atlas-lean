@@ -31,7 +31,7 @@ retains those names, adds a proof in place of `theorem_wanted`, and narrows the 
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
-public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
+public import MathlibExt.Geometry.MetricCompatibilityShared
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -45,35 +45,6 @@ with a third vector field in terms of directional derivatives of the metric and 
 
 open Bundle
 open scoped ContDiff Manifold
-
-namespace MathlibExt.Geometry.MetricCompatibilityShared
-
-/-- **Metric-compatible covariant derivative.** Let $M$ be a smooth manifold (possibly with
-corners) modelled on a finite-dimensional real normed space, with a smooth Riemannian metric
-$\langle \cdot, \cdot \rangle$ on its tangent bundle. A covariant derivative $\nabla$ on the
-tangent bundle is compatible with the metric if for all smooth vector fields $Y, Z$ on $M$,
-every point $x \in M$ and every tangent vector $v \in T_x M$,
-$$
-v \langle Y, Z \rangle = \langle \nabla_v Y, Z(x) \rangle + \langle Y(x), \nabla_v Z \rangle,
-$$
-where $v \langle Y, Z \rangle$ is the derivative at $x$ in the direction $v$ of the function
-$y \mapsto \langle Y(y), Z(y) \rangle$. -/
-def IsMetricCompatible
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-      [FiniteDimensional ℝ E] [CompleteSpace E]
-    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-      [IsManifold I ∞ M]
-    [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
-    [IsContMDiffRiemannianBundle I ∞ E (fun (x : M) ↦ TangentSpace I x)]
-    (cov : CovariantDerivative I E (TangentSpace I (M := M))) : Prop :=
-  ∀ (Y Z : Π x : M, TangentSpace I x),
-    CMDiff ∞ (T% Y) → CMDiff ∞ (T% Z) →
-    ∀ (x : M) (v : TangentSpace I x),
-      mvfderiv I (fun y : M => inner ℝ (Y y) (Z y)) x v =
-        inner ℝ (cov Y x v) (Z x) + inner ℝ (Y x) (cov Z x v)
-
-end MathlibExt.Geometry.MetricCompatibilityShared
 
 namespace MathlibExt.Geometry.KoszulFormulaWanted.Geometry.KoszulFormula
 
