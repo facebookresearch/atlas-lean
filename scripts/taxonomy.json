@@ -1286,6 +1286,16 @@
               "slug": "sequence-alignment",
               "title": "Sequence alignment",
               "description": "Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and Smith–Waterman, affine gaps, banded, linear-space, semi-global and wavefront algorithms."
+            },
+            {
+              "slug": "statistical-models-of-genomic-data",
+              "title": "Statistical models of genomic data",
+              "description": "Statistical models, scores and significance tests for functional-genomics measurements: allelic imbalance and allele-specific reporter assays, overdispersed read counts, splicing levels, expression programs and tissue specificity, chromatin accessibility, reproducibility of replicate experiments, protein interaction scoring and the significance of causal-network predictions."
+            },
+            {
+              "slug": "sequence-design-and-binding-prediction",
+              "title": "Sequence design and binding prediction",
+              "description": "Models that score, predict or select biological sequences for experiments and vaccines: factorizable sequence libraries, likelihoods for measured binding affinities and population coverage of peptide vaccines."
             }
           ]
         },
@@ -1320,7 +1330,13 @@
             "92D15",
             "91A22"
           ],
-          "subfields": []
+          "subfields": [
+            {
+              "slug": "evolutionary-games-graphs-and-within-host-models",
+              "title": "Evolutionary games, graph dynamics and within-host models",
+              "description": "Stochastic and game-theoretic models of evolution and of populations inside hosts: Moran processes and games on graphs, with amplifiers of selection and fixation probabilities and times; repeated games and the evolution of cooperation; and models of viruses and tumours within a host, of competing microbes and of replicators in protocells."
+            }
+          ]
         },
         {
           "slug": "pattern-formation",
@@ -1351,7 +1367,23 @@
           "msc": [
             "92D30"
           ],
-          "subfields": []
+          "subfields": [
+            {
+              "slug": "parasite-relatedness-and-genomic-epidemiology",
+              "title": "Parasite relatedness and genomic epidemiology",
+              "description": "Identity by descent between malaria parasites: expected relatedness of parasite genealogies, classification of genealogical relationships, relatedness of cotransmitted parasites and the heterozygosity of polygenomic infections."
+            },
+            {
+              "slug": "treatment-resistance-and-immune-escape",
+              "title": "Treatment, drug resistance and immune escape",
+              "description": "Transmission and within-host models under treatment and vaccination: competition between drug-sensitive and resistant strains, escape from regional vaccination, and viral dynamics under antiviral therapy."
+            },
+            {
+              "slug": "chronic-disease-and-social-contagion",
+              "title": "Chronic disease and social contagion",
+              "description": "Models of non-communicable health states: multistate and lifetime risks of chronic disease, latent signatures of multimorbidity, and contagion with spontaneous adoption of behaviours and health states."
+            }
+          ]
         }
       ]
     },
@@ -45944,6 +45976,10 @@
       "to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums",
       "title": "Subset sums with a bounded number of terms"
     },
+    "MathlibExt/Combinatorics/Additive/BoundedSubsequenceSumsPositive": {
+      "to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums",
+      "title": "Subset sums with a bounded number of terms"
+    },
     "MathlibExt/Combinatorics/Additive/CapSetDimFour": {
       "to": "Combinatorics/additive-combinatorics/progressions-dense-sets",
       "title": "Small values of cap set sizes and Roth numbers"
@@ -46737,6 +46773,10 @@
       "title": "Alzer–Richards identities for Stirling numbers"
     },
     "MathlibExt/Combinatorics/Enumerative/AlzerRichardsSignedStirlingSum": {
+      "to": "Combinatorics/stirling-bell-eulerian/stirling-lah-numbers",
+      "title": "Alzer–Richards identities for Stirling numbers"
+    },
+    "MathlibExt/Combinatorics/Enumerative/AlzerRichardsVanishingStirlingSum": {
       "to": "Combinatorics/stirling-bell-eulerian/stirling-lah-numbers",
       "title": "Alzer–Richards identities for Stirling numbers"
     },
@@ -51568,6 +51608,10 @@
       "to": "FieldTheory/finite-fields",
       "title": "Permutation polynomials"
     },
+    "MathlibExt/FieldTheory/Finite/PowerSumCriterion": {
+      "to": "FieldTheory/finite-fields",
+      "title": "Permutation polynomials"
+    },
     "MathlibExt/FieldTheory/Finite/PrimitivePolynomial": {
       "to": "FieldTheory/finite-fields",
       "title": "Primitive polynomials over finite fields"
@@ -54400,6 +54444,10 @@
       "to": "NumberTheory/special-numbers/harmonic-numbers",
       "title": "Hyperharmonic numbers and sums over primes"
     },
+    "MathlibExt/NumberTheory/AlternatingHyperharmonicTypeII": {
+      "to": "NumberTheory/special-numbers/harmonic-numbers",
+      "title": "Hyperharmonic numbers and sums over primes"
+    },
     "MathlibExt/NumberTheory/AlternatingHyperharmonicTypeIIISquarefree": {
       "to": "NumberTheory/special-numbers/harmonic-numbers",
       "title": "Hyperharmonic numbers and sums over primes"
@@ -57104,6 +57152,10 @@
       "to": "NumberTheory/continued-fractions-expansions",
       "title": "Continued fractions of Laurent series"
     },
+    "MathlibExt/NumberTheory/LaurentSeriesBoundedPartialQuotientsFrobenius": {
+      "to": "NumberTheory/continued-fractions-expansions",
+      "title": "Continued fractions of Laurent series"
+    },
     "MathlibExt/NumberTheory/LaurentSeriesBoundedPartialQuotientsLaurentSubConvergentOrder": {
       "to": "NumberTheory/continued-fractions-expansions",
       "title": "Continued fractions of Laurent series"
@@ -58185,6 +58237,10 @@
       "title": "Prime factors of h-free integers"
     },
     "MathlibExt/NumberTheory/PrimeCounting/AxlerEffectivePrimeEstimates": {
+      "to": "NumberTheory/distribution-of-primes/prime-number-theorem",
+      "title": "Explicit bounds for the prime-counting function"
+    },
+    "MathlibExt/NumberTheory/PrimeCounting/AxlerMertensRemainder": {
       "to": "NumberTheory/distribution-of-primes/prime-number-theorem",
       "title": "Explicit bounds for the prime-counting function"
     },
@@ -60361,6 +60417,10 @@
       "title": "Wolstenholme's theorem"
     },
     "MathlibExt/NumberTheory/WolstenholmeCongruenceEquivalence": {
+      "to": "NumberTheory/congruences/congruences-modular-arithmetic",
+      "title": "Wolstenholme's theorem"
+    },
+    "MathlibExt/NumberTheory/WolstenholmePairedBinomialCongruence": {
       "to": "NumberTheory/congruences/congruences-modular-arithmetic",
       "title": "Wolstenholme's theorem"
     },
