@@ -6,16 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`mathematical_results.ipynb` (section B.5, the data `best_sequence`) of
+google-deepmind/alphaevolve_results, at commit 4226acbf237ff9ad10ba7673a2af127a2d8a5971.
+The notebook's first cell reads "Copyright 2025 Google DeepMind Technologies Limited", and the
+repository's README reads "Copyright 2025 Google LLC". Both state: "All software is licensed
+under the Apache License, Version 2.0 (Apache 2.0)" and "All other materials are licensed under
+the Creative Commons Attribution 4.0 International License (CC-BY)". The repository has no
+notice that places the `best_sequence` data in either category.
+Authors: Novikov, Vũ, Eisenberger, Dupont, Huang, Wagner, Shirobokov, Kozlovskii, Ruiz,
+Mehrabian, Kumar, See, Chaudhuri, Holland, Davies, Nowozin, Kohli, Balog (the citation in the
+repository's README, arXiv:2506.13131).
+Modifications: the heights are rounded to multiples of 1e-8, and the center entry (0-based
+index 47 of the 48 stored half heights) is then raised by 4e-8 so that the integral is 1.
+-/
 module
 
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstant
 
-/-! # Haugland's 2016 upper bound for minimum overlap
+/-! # The upper bound $0.380926$ for minimum overlap
 
-The rational 95-step certificate is adapted from Georgiev–Gómez-Serrano–Tao–Wagner,
-*Mathematical Exploration and Discovery at Scale*. Its heights have denominator `10^8`,
-with the center height chosen to make the mass exactly one. Overlaps interpolate linearly
-between consecutive grid translations.
+Optimization Problems, Constant 1b, lists $0.380926$ for Haugland 2016. Haugland's best step
+function, with 51 steps, gives $0.3809268534330870$ (arXiv:1609.08000), which is above
+$0.380926$, so it does not prove the inequality stated here. The inequality is proved from the
+rational 95-step certificate below, adapted from the step function that AlphaEvolve found
+(Novikov et al., arXiv:2506.13131), as recorded by Georgiev–Gómez-Serrano–Tao–Wagner,
+*Mathematical Exploration and Discovery at Scale* (arXiv:2511.02864). Its heights have
+denominator `10^8`, with the center height chosen to make the mass exactly one. Overlaps
+interpolate linearly between consecutive grid translations.
 -/
 
 @[expose] public section
@@ -24,11 +44,13 @@ open MeasureTheory Set
 
 namespace MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted
 
-/-- **Statement of Haugland's 2016 upper bound for the minimum-overlap constant.** The
+/-- **Statement of the $0.380926$ upper bound for the minimum-overlap constant.** The
 proposition that the continuous Erdős minimum-overlap constant $C_{1b}$ satisfies
 $C_{1b} \le 0.380926$.
 
-Source: Haugland 2016; Optimization Problems, Constant 1b. -/
+Source: Optimization Problems, Constant 1b, which lists $0.380926$ for Haugland 2016.
+Haugland's construction gives $0.3809268534330870$ (arXiv:1609.08000), so it does not reach
+this bound. -/
 def upperBound_H2016 : Prop := C₁ᵦ ≤ (380926 : ℝ) / 1000000
 
 private def halfHeights : List ℕ :=
@@ -459,10 +481,12 @@ private theorem witness_overlap_bound (x : ℝ) :
         (mul_le_mul_of_nonneg_left (discreteScore_bound (k + 1)) hu)
     _ = (380926 : ℝ) / 1000000 := by ring
 
-/-- **Haugland's 2016 upper bound for the minimum-overlap constant.** The continuous Erdős
+/-- **The $0.380926$ upper bound for the minimum-overlap constant.** The continuous Erdős
 minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.380926$.
 
-Source: Haugland 2016 and Optimization Problems 1b. -/
+Source: Optimization Problems 1b, which lists $0.380926$ for Haugland 2016, whose construction
+gives $0.3809268534330870$ (arXiv:1609.08000). This inequality is proved here from the
+95-step function that AlphaEvolve found, as described in the module documentation. -/
 public theorem upperBound_H2016_holds : upperBound_H2016 := by
   refine le_trans (continuousMinimumOverlapConstant_isUniversalLowerBound
     witness complement witness_admissible) ?_
