@@ -10,6 +10,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ChainGradedPairingPositiveImages
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.Algebra.Homology.ChainGradedPairingStrictPositive
 public import MathlibExt.Algebra.Homology.TensorUnitor
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
@@ -192,7 +194,7 @@ end Naturality
 @[simp]
 theorem positiveImageQuotientMap_id :
     positiveImageQuotientMap P h₁ h₂ P h₁ h₂ (𝟙 K₁) (𝟙 K₂) (𝟙 K₃)
-      (by simp only [tensorHom_id_id, Category.id_comp, Category.comp_id]) =
+      (by simp only [HomologicalComplex.mapBifunctorMap_id, Category.id_comp, Category.comp_id]) =
         𝟙 (positiveImageQuotient P h₁ h₂) := by
   ext n z
   refine Quotient.inductionOn' z ?_
@@ -213,7 +215,7 @@ theorem positiveImageQuotientMap_comp
     positiveImageQuotientMap P h₁ h₂ Q g₁ g₂ f₁ f₂ f₃ hf ≫
         positiveImageQuotientMap Q g₁ g₂ S s₁ s₂ k₁ k₂ k₃ hk =
       positiveImageQuotientMap P h₁ h₂ S s₁ s₂ (f₁ ≫ k₁) (f₂ ≫ k₂) (f₃ ≫ k₃)
-        (by rw [← tensorHom_comp_tensorHom, Category.assoc, hk,
+        (by rw [HomologicalComplex.mapBifunctorMap_comp, Category.assoc, hk,
           ← Category.assoc, hf, Category.assoc]) := by
   ext n z
   refine Quotient.inductionOn' z ?_
@@ -229,7 +231,7 @@ theorem pairAt_strictPositivePairing (p q n : ℕ) (h : p + q = n) :
       ((K₁.positiveStupidTruncInclusion h₁).f p ⊗ₘ
         (K₂.positiveStupidTruncInclusion h₂).f q) ≫ pairAt P p q n h := by
   simp only [pairAt, strictPositivePairing, HomologicalComplex.comp_f]
-  rw [← Category.assoc, ιTensorObj_tensorHom, Category.assoc]
+  rw [← Category.assoc, HomologicalComplex.ι_tensorHom, Category.assoc]
 
 /-- Over a ring R, for an additive monoidal structure on ModuleCat R and a nonnegative
 chain pairing with both degree-one boundaries zero, the strict-positive pairing is
