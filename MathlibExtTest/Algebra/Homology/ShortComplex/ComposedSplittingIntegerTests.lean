@@ -10,6 +10,7 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.SplittingComp
 public import MathlibExt.Algebra.Homology.ShortComplex.ProjectiveSplitting
 public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Tactic.NormNum
 
@@ -35,24 +36,58 @@ private def f₁ : Z ⟶ Y := ModuleCat.ofHom (LinearMap.inl ℤ ℤ ℤ)
 private def g₁ : Y ⟶ Z := ModuleCat.ofHom (LinearMap.snd ℤ ℤ ℤ)
 private def f₂ : Y ⟶ T := ModuleCat.ofHom (LinearMap.inl ℤ (ℤ × ℤ) ℤ)
 private def g₂ : T ⟶ Z := ModuleCat.ofHom (LinearMap.snd ℤ (ℤ × ℤ) ℤ)
-private lemma w₁ : f₁ ≫ g₁ = 0 := by ext x; rfl
-private lemma w₂ : f₂ ≫ g₂ = 0 := by ext x; rfl
+private lemma w₁ : f₁ ≫ g₁ = 0 := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  rfl
+private lemma w₂ : f₂ ≫ g₂ = 0 := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  rfl
 private abbrev S₁ := ShortComplex.mk f₁ g₁ w₁
 private abbrev S₂ := ShortComplex.mk f₂ g₂ w₂
 
 private def splitting₁ : S₁.Splitting where
   r := ModuleCat.ofHom (LinearMap.fst ℤ ℤ ℤ)
   s := ModuleCat.ofHom (LinearMap.inr ℤ ℤ ℤ)
-  f_r := by ext x; rfl
-  s_g := by ext x; rfl
-  id := by ext x <;> simp [f₁, g₁]
+  f_r := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    rfl
+  s_g := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    rfl
+  id := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    rintro ⟨x, y⟩
+    change ((x, 0) : ℤ × ℤ) + (0, y) = (x, y)
+    simp
 
 private def splitting₂ : S₂.Splitting where
   r := ModuleCat.ofHom (LinearMap.fst ℤ (ℤ × ℤ) ℤ)
   s := ModuleCat.ofHom (LinearMap.inr ℤ (ℤ × ℤ) ℤ)
-  f_r := by ext x; rfl
-  s_g := by ext x; rfl
-  id := by ext x <;> simp [f₂, g₂]
+  f_r := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    rfl
+  s_g := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    rfl
+  id := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    rintro ⟨⟨x, y⟩, z⟩
+    change (((x, y), 0) : (ℤ × ℤ) × ℤ) + ((0, 0), z) = ((x, y), z)
+    simp
 
 private abbrev composed := ShortComplex.Splitting.compLeft splitting₁ splitting₂
 private abbrev cofork := ShortComplex.Splitting.compLeftCokernelCofork
