@@ -1,28 +1,27 @@
 # Residue Galois group as the quotient by inertia
 
-Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields $k_L \supseteq k_K$
-are perfect of characteristic $p > 0$, and $G = \operatorname{Gal}(L/K)$. Every $s \in G$ preserves $\mathcal{O}_L$ and
-$\mathfrak{m}_L$ and so induces a $k_K$-automorphism $\bar s$ of $k_L$. The extension $k_L/k_K$ is Galois, and
-$s \mapsto \bar s$ is a surjective homomorphism $G \to \operatorname{Gal}(k_L/k_K)$ whose kernel is the inertia
-subgroup $G_0$ of
+Let a finite group $G$ act by ring automorphisms on a local ring $B$ with maximal ideal $\mathfrak{m}_B$, let $A$ be a
+commutative ring with an algebra map to $B$ whose image $G$ fixes and such that $A$ is the ring of invariants of $G$
+(`Algebra.IsInvariant A B G`), and let $\mathfrak{p}$ be an ideal of $A$ lying under $\mathfrak{m}_B$. Then the map
+sending $\sigma \in G$ to the automorphism $b \bmod \mathfrak{m}_B \mapsto \sigma(b) \bmod \mathfrak{m}_B$ of the
+$A/\mathfrak{p}$-algebra $B/\mathfrak{m}_B$ induces an isomorphism
+
+$$G_{-1}/G_0 = G/G_0 \xrightarrow{\ \sim\ } \operatorname{Aut}_{A/\mathfrak{p}}(B/\mathfrak{m}_B),$$
+
+where $G_0$ is the inertia subgroup, the ramification group of index $0$ at $\mathfrak{m}_B$ of
 [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md).
-Hence
+
+For a finite Galois extension $L/K$ of complete discretely valued fields whose residue fields $k_L \supseteq k_K$ are
+perfect of characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $B = \mathcal{O}_L$, $A = \mathcal{O}_K$ and
+$\mathfrak{p} = \mathfrak{m}_K$, this gives $G/G_0 \cong \operatorname{Aut}(k_L/k_K)$. The extension $k_L/k_K$ is then
+Galois: by [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), $(G_0 : 1) = e(L/K)$, so that
+$\operatorname{Aut}(k_L/k_K)$ has order $[L : K]/e(L/K) = [k_L : k_K]$; hence
 
 $$G_{-1}/G_0 \cong \operatorname{Gal}(k_L/k_K).$$
 
-Mathlib proves the general form for a finite group acting on a ring: `Ideal.Quotient.stabilizerHom` is the map from
-the stabilizer of a prime to the automorphisms of its residue ring, `Ideal.Quotient.stabilizerHom_surjective` gives
-its surjectivity under `Algebra.IsInvariant`, and `Ideal.Quotient.ker_stabilizerHom` identifies its kernel with
-`Ideal.inertia`; here the stabilizer of $\mathfrak{m}_L$ is all of $G$, $\mathfrak{m}_L$ being the only maximal
-ideal of $\mathcal{O}_L$.
-
-## Depends on
-
-- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for $G_{-1} = G$ and the inertia subgroup $G_0$
-
-## Proof depends on
-
-This page has no prerequisites.
+The map from $G$ is `IsLocalRing.residueAutHom`, surjective by `IsLocalRing.residueAutHom_surjective` with kernel $G_0$
+by `IsLocalRing.ker_residueAutHom`, built on Mathlib's `Ideal.Quotient.stabilizerHom`, the stabilizer of
+$\mathfrak{m}_B$ being all of $G$.
 
 ## Sources
 
@@ -31,3 +30,9 @@ This page has no prerequisites.
   §1.3.1, p. 24, the short exact sequence $1 \to \operatorname{Gal}(L_1/L_0) \to \operatorname{Gal}(L_1/K) \to
   \operatorname{Gal}(k_L/k) \to 1$ in Remark 1.65; §1.3.2, p. 24, item (ii), $G_K/I_K = \operatorname{Gal}(K^{\mathrm{ur}}/K)
   = \operatorname{Gal}(\bar k/k)$, the same statement for the absolute Galois group.
+- The Stacks Project, Section 15.114 (tag 09E3): Definition 15.114.3 (the decomposition group $D$ of a maximal ideal
+  $\mathfrak{m}$ of the integral closure of a discrete valuation ring in a finite Galois extension, and the inertia
+  group, the kernel of $D \to \operatorname{Aut}(\kappa(\mathfrak{m})/\kappa_A)$) and Lemma 15.114.4 (the extension
+  $\kappa(\mathfrak{m})/\kappa$ is normal and $D \to \operatorname{Aut}(\kappa(\mathfrak{m})/\kappa)$ is surjective; if
+  $\kappa(\mathfrak{m})/\kappa$ is separable, it is Galois and $D \to \operatorname{Gal}(\kappa(\mathfrak{m})/\kappa)$ is
+  surjective).

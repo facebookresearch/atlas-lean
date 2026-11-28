@@ -6,7 +6,7 @@ characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, and $\varphi_{L/K}$ and $
 $\varphi_{L/K} \colon [-1, +\infty) \to [-1, +\infty)$ is continuous, piecewise linear, increasing and concave, and:
 
 1. $\varphi_{L/K}(0) = 0$ and $\varphi_{L/K}(-1) = -1$;
-2. its left and right derivatives are
+2. its left derivative, for $u > -1$, and its right derivative, for $u \ge -1$, are
 
     $$\varphi'_{L/K,l}(u) = \frac{1}{(G_0 : G_u)}, \qquad \varphi'_{L/K,r}(u) = \begin{cases} \frac{1}{(G_0 : G_u)} & u \notin \mathbb{Z}, \\ \frac{1}{(G_0 : G_{u+1})} & u \in \mathbb{Z}; \end{cases}$$
 

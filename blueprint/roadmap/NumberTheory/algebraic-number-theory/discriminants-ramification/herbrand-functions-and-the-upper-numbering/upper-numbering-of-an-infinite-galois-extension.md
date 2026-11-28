@@ -16,7 +16,8 @@ closed normal subgroups, with $G^{-1} = G$, that is left continuous,
 
 $$G^v = \bigcap_{w < v} G^w,$$
 
-and $\bigcap_{v} G^v = 1$.
+and $\bigcap_{v} G^v = 1$: each $\operatorname{Gal}(L'/K)^v$ is trivial for large $v$, so an element of every $G^v$ has
+trivial image in every finite quotient $\operatorname{Gal}(L'/K)$, and is therefore $1$.
 
 ## Depends on
 

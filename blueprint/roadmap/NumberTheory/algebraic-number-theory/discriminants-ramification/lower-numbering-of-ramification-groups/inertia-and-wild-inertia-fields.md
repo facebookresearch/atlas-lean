@@ -10,6 +10,7 @@ $p$ if and only if $E \subseteq L_1$.
 ## Depends on
 
 - [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
+- [Maximal unramified subextension](../maximal-unramified-subextension/maximal-unramified-subextension.md), for the maximal unramified subextension of $L/K$ relative to $\mathcal{O}_K$
 
 ## Proof depends on
 

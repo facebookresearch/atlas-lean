@@ -1,22 +1,19 @@
 # Ramification groups of a subgroup
 
-Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields are perfect of
-characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $H$ a subgroup of $G$ and $K' = L^H$, so that
-$H = \operatorname{Gal}(L/K')$. Then the ramification groups of $H$, those of the extension $L/K'$, are
+Let a group $G$ act on a commutative ring $B$ by ring automorphisms, $P$ an ideal of $B$, $H$ a subgroup of $G$ acting
+on $B$ by restriction, and $G_i$ and $H_i$ the ramification groups of $G$ and of $H$ at $P$, as on
+[Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md).
+Then for every integer $i$ the image of $H_i$ in $G$ is
 
-$$H_i = G_i \cap H \qquad (i \ge -1).$$
+$$H_i = G_i \cap H.$$
 
-In particular the ramification groups $G_i$, $i \ge 0$, of $L/K$ are those of $L/L_0$, where $L_0$ is the fixed field
-of the inertia subgroup $G_0$. Moreover a generator $x$ of $\mathcal{O}_L$ as an $\mathcal{O}_K$-algebra also generates
-$\mathcal{O}_L$ as an $\mathcal{O}_{K'}$-algebra.
-
-## Depends on
-
-- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$ and $H_i$
-
-## Proof depends on
-
-This page has no prerequisites.
+For a finite Galois extension $L/K$ of complete discretely valued fields whose residue fields are perfect of
+characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $B = \mathcal{O}_L$, $P = \mathfrak{m}_L$ and $K' = L^H$, the
+groups $H_i$ are the ramification groups of $L/K'$, and this is Fontaine–Ouyang's $H_i = G_i \cap H$. The same
+statement inside $H$ is `Ideal.ramificationGroup_subgroup`. For $i \ge 0$ the ramification groups of the inertia
+subgroup $G_0$ are those of $G$ (`Ideal.map_ramificationGroup_ramificationGroup_zero`), so that the groups $G_i$,
+$i \ge 0$, of $L/K$ are those of $L/L_0$; and a generator of $\mathcal{O}_L$ as an $\mathcal{O}_K$-algebra also
+generates it as an $\mathcal{O}_{K'}$-algebra (`Algebra.adjoin_eq_top_of_isScalarTower`).
 
 ## Sources
 
