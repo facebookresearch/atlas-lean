@@ -113,7 +113,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityM
 
 /-- **Lenglart's domination inequality** (discrete time, predictable dominating process). Let `X` be
 adapted and almost surely nonnegative and `A` predictable (`A (k + 1)` is `F k`-measurable), almost
-surely nondecreasing, with `A 0 = 0` almost surely. If `X` is dominated by `A` up to `K`,
+surely nondecreasing, with `A 0 = 0` almost surely, and let every `X k` and `A k` be integrable. If
+`X` is dominated by `A` up to `K`,
 `E X_τ ≤ E A_τ` for every stopping time `τ ≤ K`, then for `ε, η > 0`
 `P(max_{k ≤ K} X_k ≥ ε) ≤ E[A_K ∧ η] / ε + P(A_K ≥ η)`. -/
 theorem measure_le_sup_le {X A : ℕ → Ω → ℝ} (K : ℕ)
@@ -197,9 +198,10 @@ theorem measure_le_sup_le {X A : ℕ → Ω → ℝ} (K : ℕ)
     _ ≤ _ := (measure_union_le _ _).trans (add_le_add hmarkov le_rfl)
 
 /-- **Lenglart's inequality for a Doob compensator.** If `A - X` is a submartingale, `X` is
-adapted and almost surely nonnegative with `X 0 = 0` almost surely, and `A` is predictable and
-almost surely nondecreasing with `A 0 = 0` almost surely,
-then `P(max_{k ≤ K} X_k ≥ ε) ≤ E[A_K ∧ η] / ε + P(A_K ≥ η)`. The domination hypothesis of
+adapted and almost surely nonnegative with `X 0 = 0` almost surely, `A` is predictable and
+almost surely nondecreasing with `A 0 = 0` almost surely, and every `X k` and `A k` is integrable,
+then for `ε, η > 0`, `P(max_{k ≤ K} X_k ≥ ε) ≤ E[A_K ∧ η] / ε + P(A_K ≥ η)`. The domination
+hypothesis of
 `measure_le_sup_le` follows from the optional stopping theorem. -/
 theorem measure_le_sup_le_of_submartingale {X A : ℕ → Ω → ℝ} (K : ℕ)
     (hX : Adapted F X) (hA : ∀ k, Measurable[F k] (A (k + 1)))
@@ -549,7 +551,8 @@ structure IsAndersenGillRegular (P : Measure Ω) (t : (n : ℕ) → Ω → Fin n
   tendsto_det : ∀ ε > 0, ∀ᶠ n in atTop, ∀ b ∈ Set.Icc (β₀ - r) (β₀ + r),
     |detInfoCompensator (s n) (dα n) β₀ b (K n) - i b| < ε
 
-/-- **The law of large numbers step.** Andersen–Gill regularity implies T159's hypothesis
+/-- **The law of large numbers step.** For a Cox counting process
+(`IsCoxCountingProcess P F t d z dα β₀ B`), Andersen–Gill regularity implies T159's hypothesis
 `hcomp`: the normalized information compensator converges to `i` uniformly in `P`-measure on
 `[β₀ - r, β₀ + r]` (in probability when `P` is a probability measure). -/
 theorem tendsto_measure_exists_infoCompensator (h : IsCoxCountingProcess P F t d z dα β₀ B)
@@ -680,8 +683,10 @@ theorem tendsto_measure_exists_infoCompensator (h : IsCoxCountingProcess P F t d
   have := hn b hb
   linarith
 
-/-- For a positive radius `r > 0`, the limit `i` of the compensator is Lipschitz on the interval
-`[β₀ - r, β₀ + r]`, hence continuous at `β₀`. -/
+/-- Let `P` be a probability measure, the data a Cox counting process
+(`IsCoxCountingProcess P F t d z dα β₀ B`) that is Andersen–Gill regular
+(`IsAndersenGillRegular P t z dα K β₀ r s κ Λ i`). For a positive radius `r > 0`, the limit `i` of
+the compensator is Lipschitz on the interval `[β₀ - r, β₀ + r]`, hence continuous at `β₀`. -/
 theorem continuousAt_of_isAndersenGillRegular [IsProbabilityMeasure P]
     (h : IsCoxCountingProcess P F t d z dα β₀ B)
     {K : ℕ → ℕ} {r : ℝ} {s : ℕ → ℕ → ℕ → ℝ → ℝ} {κ Λ : ℝ} {i : ℝ → ℝ}

@@ -734,7 +734,8 @@ section Deterministic
 
 variable {t : Fin k → ℝ} {c : Fin q → ℝ}
 
-/-- **Bootstrap validity for the grid Cox estimator, fixed data.** Let the data `x` have every
+/-- **Bootstrap validity for the grid Cox estimator, fixed data.** Let the grid `t` and the
+covariate levels `c` be injective, let the data `x` have every
 observed time on the grid `t` and every covariate among the levels `c`, and let `Z` be a random
 vector in the indicator space whose projections are `N(0, v s)`. Suppose that, in every direction
 `s`, the plug-in variances of the encoded data converge to `v s`, that the centred encoded
