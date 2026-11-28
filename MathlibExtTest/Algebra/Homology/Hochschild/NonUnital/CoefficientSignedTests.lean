@@ -97,7 +97,7 @@ private lemma boundaryCoordinate_tmul (m a : A) :
       (0 : Fin 1)).toLinearMap
   have h := TensorProduct.lift.tmul (f' := (entry 0 0).smulRight tail) m (tailWord a)
   change boundaryCoordinate (m ⊗ₜ[ℤ] tailWord a) = (entry 0 0 m) • tail (tailWord a) at h
-  exact h.trans (by simp [tail, tailWord, entry])
+  exact h.trans (by simp [tail, tailWord, entry, LinearMap.comp_apply, LinearMap.proj_apply])
 
 private lemma signed_boundary_coordinate : boundaryCoordinate signedBoundary = -1 := by
   rw [signedBoundary, map_add, map_sub]
@@ -134,9 +134,17 @@ example : ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom
       (complexIsoUnital_hom_f (k := ℤ) (A := A) (M := A) 2)) sourceWord
   have hword' : ((complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.f 2).hom sourceWord =
       sourceWord := by
-    simpa only [ModuleCat.hom_id, LinearMap.id_apply] using hword
-  rw [hword', ModuleCat.Algebra.Hochschild.chainComplex_d,
-    sourceWord, ModuleCat.Algebra.Hochschild.boundary_tprod, Fin.sum_univ_three]
+    exact hword.trans (by rfl)
+  have hd := LinearMap.congr_fun
+    (congrArg ModuleCat.Hom.hom (ModuleCat.Algebra.Hochschild.chainComplex_d ℤ A A 1))
+    sourceWord
+  refine (congrArg ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom
+    hword').trans (hd.trans ?_)
+  change (ModuleCat.Algebra.Hochschild.boundary ℤ A A 1).hom
+    (E 0 0 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ ![E 0 1, E 1 0]) = signedBoundary
+  refine (ModuleCat.Algebra.Hochschild.boundary_tprod ℤ A A 1 (E 0 0)
+    (![E 0 1, E 1 0] : Fin 2 → A)).trans ?_
+  rw [Fin.sum_univ_three]
   have hsign : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, hsign,
     one_smul, neg_one_smul]
