@@ -62,11 +62,13 @@ def WellFormed (i : SumpleteInstance) : Prop :=
   i.2.1.length = i.1.length ∧ ∀ row ∈ i.1, row.length = i.2.2.length
 
 /-- Some cells can be crossed out (`keep r c` says that the number in row `r`, column `c`
-stays uncrossed) so that two independent conditions hold: for every row `r` below the number
-of rows, the uncrossed numbers of row `r` in columns below the number of column targets sum to
-the target of row `r`; and for every column `c` below the number of column targets, the
-uncrossed numbers of column `c` in rows below the number of rows sum to the target of
-column `c`. -/
+stays uncrossed) so that, for this one choice of cells, two conditions hold: for every row `r`
+below the number of rows, the uncrossed numbers of row `r` in columns below the number of
+column targets sum to the target of row `r`; and for every column `c` below the number of
+column targets, the uncrossed numbers of column `c` in rows below the number of rows sum to
+the target of column `c`. A missing row target (when there are fewer row targets than rows)
+and a missing cell of a short row read as `0`: such a row must sum to `0`, and such a cell
+adds nothing. -/
 def SumpleteFeasible (i : SumpleteInstance) : Prop :=
   ∃ keep : ℕ → ℕ → Bool,
     (∀ r < i.1.length,

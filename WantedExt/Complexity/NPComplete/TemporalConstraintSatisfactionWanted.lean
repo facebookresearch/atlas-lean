@@ -85,7 +85,8 @@ def InSome (x : ℝ) (Is : List (Endpoint × Endpoint)) : Prop :=
 `(i, A)`, that `Xᵢ` lies in one of the intervals of `A`, and, for each listed binary entry
 `(i, j, B)`, that `Xⱼ - Xᵢ` lies in one of the intervals of `B`. The conditions are quantified
 over each listed entry: the intervals of separate entries on one variable or pair are not
-pooled, and an unlisted variable or pair is unconstrained. -/
+pooled. One assignment `X` serves every entry, so an absent entry imposes no direct constraint;
+other entries can still restrict the variable or difference. -/
 def TemporalConstraintSatisfactionFeasible
     (i : TemporalConstraintSatisfactionInstance) : Prop :=
   ∃ X : ℕ → ℝ, (∀ c ∈ i.2.1, InSome (X c.1) c.2) ∧
