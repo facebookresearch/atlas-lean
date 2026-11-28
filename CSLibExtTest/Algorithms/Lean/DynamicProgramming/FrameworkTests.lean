@@ -38,6 +38,7 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.reach
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_computed
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.not_mem_reach_of_mem_deps
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_time
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
@@ -99,5 +100,8 @@ example : (P3.memo 2 fun _ => none).ret.1 = 2 := by
   have h := P3.memo_ret 2 (C := fun _ => none) (fun x v hx => by simp at hx)
   rw [hsol 2] at h
   exact h
+
+example : (P3.memo 2 fun _ => none).time = ∑ y ∈ P3.reach 2, P3.cost y :=
+  P3.memo_time 2
 
 end CslibTest
