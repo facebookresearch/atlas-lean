@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Economics.Macro.GovernmentDebtMultiplier
+public import MathlibExt.Algebra.AffineRecurrenceMultiplier
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -22,7 +22,6 @@ multiplier with both types of initial value, and the two possible behaviors at `
 
 open Filter Topology
 open MathlibExt.AffineRecurrence
-open MathlibExt.Economics.Macro.GovernmentDebtConvergence
 
 private noncomputable def drift (t : ℕ) : ℝ := 3 + (t : ℝ)
 

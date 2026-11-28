@@ -21,7 +21,8 @@ When `a ≠ 1`, the error from the unique fixed point is geometric, so starting 
 makes the sequence constant. If `1 < |a|` and the initial term is not the fixed
 point, the absolute error tends to infinity. At `a = -1` the even and odd terms
 are `b 0` and `d - b 0`.
-The stable case `|a| < 1` is treated in `GovernmentDebtConvergence`.
+The stable case `|a| < 1` is covered by `MathlibExt.AffineRecurrence.affine_tendsto_fixedPoint`
+in `MathlibExt.Algebra.AffineRecurrenceConvergence`.
 
 ## References
 
@@ -33,9 +34,8 @@ The stable case `|a| < 1` is treated in `GovernmentDebtConvergence`.
 @[expose] public section
 
 open Filter Topology
-open MathlibExt.AffineRecurrence
 
-namespace MathlibExt.Economics.Macro.GovernmentDebtConvergence
+namespace MathlibExt.AffineRecurrence
 
 /-- **Affine recurrences by the size of the multiplier.** Let `a, d : ℝ` and let `b : ℕ → ℝ`
 satisfy `b (t + 1) = a * b t + d` for every `t`, starting at `b 0`.
@@ -107,4 +107,4 @@ theorem affineRecurrence_by_multiplier {a d : ℝ} {b : ℕ → ℝ}
         show (1 : ℝ) - (-1) = 2 by norm_num]
       ring
 
-end MathlibExt.Economics.Macro.GovernmentDebtConvergence
+end MathlibExt.AffineRecurrence
