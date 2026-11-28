@@ -79,7 +79,9 @@ private theorem geom (p : ℕ) (hp : p.Prime) (s i : ℕ) :
   rw [geom_sum_mul_neg, ← pow_succ, Nat.sub_add_cancel (pow_pos hp.pos s),
     sub_pow_char_pow (p := p), one_pow]
 
-/-- The `p ^ s`-regular partition counts are the Euler-power coefficients mod `p`. -/
+/-- For prime `p` and natural numbers `s` and `n`, the number of `p ^ s`-regular partitions of `n`
+is congruent modulo `p` to the coefficient of degree `n` in Euler's product raised to
+`p ^ s - 1`. -/
 private theorem count_eq_coeff (p : ℕ) (hp : p.Prime) (s n : ℕ) :
     ((Nat.Partition.restricted n (¬ p ^ s ∣ ·)).card : ZMod p)
       = ((coeff n ((pentagonalSeries ℤ) ^ (p ^ s - 1)) : ℤ) : ZMod p) := by
