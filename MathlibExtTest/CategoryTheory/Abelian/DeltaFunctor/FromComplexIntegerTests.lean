@@ -109,7 +109,7 @@ example : nonnegativeClass ≠ 0 := by
   have hSeven := ModuleCat.hom_inv_apply (nonnegativeZeroFunctorIso.app Z) (7 : ℤ)
   change (nonnegativeZeroFunctorIso.app Z).hom.hom nonnegativeClass = (7 : ℤ) at hSeven
   rw [hSeven] at hValue
-  norm_num at hValue
+  exact (by decide : (7 : ℤ) ≠ 0) hValue
 
 example :
     (nonnegative.T 0).map ((CochainComplex.single₀ C).map ((2 : ℤ) • 𝟙 Z)) ≫
@@ -165,9 +165,8 @@ private def inclusion : Y ⟶ middle := CochainComplex.ofHom subComponent (by
     change (0 : (0 : C) ⟶ Z) ≫ ((2 : ℤ) • 𝟙 Z) = (0 : (0 : C) ⟶ Z) ≫ 𝟙 Z
     simp only [zero_comp]
   | succ n =>
-    change subComponent (n + 1) ≫ (0 : middle.X (n + 1) ⟶ middle.X (n + 2)) =
-      (0 : Y.X (n + 1) ⟶ Y.X (n + 2)) ≫ subComponent (n + 2)
-    simp only [zero_comp, comp_zero])
+    simp only [middle, CochainComplex.of_d, middleD, HomologicalComplex.single_obj_d,
+      CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero])
 
 private def quotient : middle ⟶ X := CochainComplex.ofHom quotientComponent (by
   intro n
@@ -178,7 +177,8 @@ private lemma inclusion_quotient : inclusion ≫ quotient = 0 := by
   funext n
   change inclusion.f n ≫ quotient.f n = (0 : Y.X n ⟶ X.X n)
   cases n with
-  | zero => simp [inclusion, quotient, subComponent, quotientComponent]
+  | zero =>
+    simp [inclusion, quotient, subComponent, quotientComponent, CategoryTheory.Limits.zero_comp]
   | succ n => simp [inclusion, quotient, quotientComponent]
 
 private def sequence : ShortComplex A := ShortComplex.mk inclusion quotient inclusion_quotient
@@ -219,9 +219,9 @@ private def sequenceShortExact : sequence.ShortExact := by
 private def S : ShortComplex.ShortExactSequences A := ⟨sequence, sequenceShortExact⟩
 
 example : (middle.d 0 1).hom (1 : ℤ) = (2 : ℤ) := by
-  erw [CochainComplex.of_d]
-  change (2 : ℤ) • (1 : ℤ) = 2
-  norm_num
+  have hd : middle.d 0 1 = (2 : ℤ) • 𝟙 Z :=
+    CochainComplex.of_d middleObjects middleD (0 : ℕ)
+  exact (congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) hd).trans (by rfl)
 
 example :
     (CohomologicalDeltaFunctor.ofNonnegativeCochainsHomologyIso

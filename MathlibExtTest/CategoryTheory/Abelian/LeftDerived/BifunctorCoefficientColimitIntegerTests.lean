@@ -115,7 +115,7 @@ private def doubling : K ⟶ K where
   app j := scalarAt 2 j
   naturality {_ _} f := by
     cases f with
-    | id j => simp only [Functor.map_id, Category.id_comp, Category.comp_id]
+    | id j => simp only [K.map_id, Category.id_comp, Category.comp_id]
     | term j =>
       cases j <;> simp [K, scalarAt, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
         smul_smul, mul_comm]
