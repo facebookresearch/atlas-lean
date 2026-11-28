@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.DirectSum.InternalGradeAlgebra
 public import MathlibExt.Algebra.Module.CommutingOpposite
 public import MathlibExt.Algebra.Polynomial.NatInterpolation
+public import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.Tactic.NormNum
 
 /-!
