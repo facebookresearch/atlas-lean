@@ -206,7 +206,6 @@ example : induced ≠ 𝟙 Cof := by
   have h : mapCoordinates = 𝟙 (M ⊞ M) := by
     change chart.inv ≫ induced.f u ≫ chart.hom = 𝟙 (M ⊞ M)
     erw [hz, HomologicalComplex.id_f, Category.id_comp, chart.inv_hom_id]
-    rfl
   have h1 : firstValue (𝟙 (M ⊞ M)) = 1 := by simp [firstValue, diagonalInput]
   exact (by decide : (15 : R) ≠ 1)
     (map_first.symm.trans ((congrArg firstValue h).trans h1))
