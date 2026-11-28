@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.Monoidal
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 
 /-!
 # Summand formulas for tensor maps and unitors of complexes
@@ -39,25 +40,12 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
   {I : Type w} [AddCommMonoid I] [DecidableEq I]
   {c : ComplexShape I} [c.TensorSigns]
 
-omit [HasZeroObject C] in
-@[reassoc]
-theorem ιTensorObj_tensorHom {K₁ K₂ L₁ L₂ : HomologicalComplex C c}
-    (f : K₁ ⟶ L₁) (g : K₂ ⟶ L₂)
-    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
-    (i j n : I) (h : i + j = n) :
-    ιTensorObj K₁ K₂ i j n h ≫ (tensorHom f g).f n =
-      (f.f i ⊗ₘ g.f j) ≫ ιTensorObj L₁ L₂ i j n h := by
-  rw [ι_mapBifunctorMap]
-  rw [MonoidalCategory.tensorHom_def]
-  simp only [Category.assoc]
-  change (f.f i ▷ K₂.X j) ≫ (L₁.X i ◁ g.f j) ≫
-      ιTensorObj L₁ L₂ i j n h = _
-  rfl
-
 section Left
 
 variable [∀ X₂, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
 
+/-- The left unitor restricts on the `(0,i)` tensor summand to the degree-zero
+single-complex identification followed by the left unitor of the coefficient category. -/
 @[reassoc]
 theorem ιTensorObj_leftUnitor_hom (K : HomologicalComplex C c) (i : I) :
     ιTensorObj (tensorUnit C c) K 0 i i (zero_add i) ≫
@@ -83,6 +71,9 @@ section Right
 
 variable [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
 
+omit [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)] in
+/-- The right unitor restricts on the `(i,0)` tensor summand to the degree-zero
+single-complex identification followed by the right unitor of the coefficient category. -/
 @[reassoc]
 theorem ιTensorObj_rightUnitor_hom (K : HomologicalComplex C c) (i : I) :
     ιTensorObj K (tensorUnit C c) i 0 i (add_zero i) ≫

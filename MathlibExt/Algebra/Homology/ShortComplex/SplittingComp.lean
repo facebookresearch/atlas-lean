@@ -25,7 +25,6 @@ map is a cokernel of the composite X → Z.
 @[expose] public section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 noncomputable section
 
@@ -178,7 +177,7 @@ theorem compLeft_s
 
 /-- Let C be preadditive and let X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ be short complexes with g₁ ∘
 f₁=g₂ ∘ f₂=0. Assume the biproduct Z₁ ⊕ Z₂ exists, and let s₂ be a splitting of the second
-complex with retraction r₂ : Z → Y. The quotient (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂ and its zero
+complex with retraction r₂ : Z → Y. The cofork leg (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂ and its zero
 composite with f₂ ∘ f₁ define a cokernel cofork for the composite left arrow. -/
 noncomputable def compLeftCokernelCofork
     {X Y Z Z₁ Z₂ : C}

@@ -111,9 +111,8 @@ theorem cochainFlipCoaugmentation_exact [_root_.QuasiIso ι₁] [_root_.QuasiIso
 omit hf hg in
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
-cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`
-whose degree-zero squares commute with both sequence maps. If every `ι_k` is a quasi-isomorphism,
-the row
+cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`. If every `ι_k` is a
+quasi-isomorphism, the row
 `P.flipⁿ → P.flip^(n+1) → P.flip^(n+2)` is exact at its middle
 object in `ShortComplex C` for every `n`. -/
 theorem cochainFlip_exact_succ [_root_.QuasiIso ι₁] [_root_.QuasiIso ι₂]
