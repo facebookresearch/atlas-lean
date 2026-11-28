@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.IntronClusters
 public import Mathlib.Algebra.Field.Rat
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -34,10 +34,28 @@ instance {Site : Type*} [DecidableEq Site] (s : Set (Site × Site)) :
     DecidableRel (junctionGraph s).Adj := fun u v ↦
   inferInstanceAs (Decidable (u ≠ v ∧ (u.val.1 = v.val.1 ∨ u.val.2 = v.val.2)))
 
-/-- The intron labels belonging to a component of a finite observed group. -/
+/-- The intron labels belonging to a component of a finite observed group. Search from a
+representative by breadth-first search: connected representatives reach the same vertices. -/
 def componentIntrons {Site : Type*} [DecidableEq Site] {s : Finset (Site × Site)}
     (C : (junctionGraph (s : Set (Site × Site))).ConnectedComponent) : Finset (Site × Site) :=
-  (s.attach.filter fun j ↦ j ∈ C.supp).map (.subtype _)
+  let G := junctionGraph (s : Set (Site × Site))
+  (C.lift G.reachableFinset (fun _ _ p _ ↦ by
+    ext j
+    simp only [SimpleGraph.mem_reachableFinset]
+    exact ⟨p.reachable.symm.trans, p.reachable.trans⟩)).map (.subtype _)
+
+/-- Breadth-first search returns exactly the introns in the component's support. -/
+theorem mem_componentIntrons_iff {Site : Type*} [DecidableEq Site] {s : Finset (Site × Site)}
+    (C : (junctionGraph (s : Set (Site × Site))).ConnectedComponent) (j : s) :
+    j.val ∈ componentIntrons (s := s) C ↔ j ∈ C.supp := by
+  induction C using SimpleGraph.ConnectedComponent.ind with
+  | h u =>
+    let G := junctionGraph (s : Set (Site × Site))
+    apply (Finset.mem_map' (Function.Embedding.subtype (· ∈ (s : Set (Site × Site))))
+      (a := j) (s := G.reachableFinset u)).trans
+    rw [SimpleGraph.mem_reachableFinset, SimpleGraph.ConnectedComponent.mem_supp_iff,
+      SimpleGraph.ConnectedComponent.eq]
+    exact SimpleGraph.reachable_comm
 
 /-- The retained components as finite sets of intron labels. A vertex with no neighbor is
 skipped; different vertices in one component give the same set of labels. -/
