@@ -17,7 +17,7 @@ None.
 
 ## Expansion
 
-Since clocks can be used as costs, weighted MTL subsumes MTL with time-bounded until. The branching-time counterpart WCTL is decidable (PSPACE-complete) on one-clock priced timed automata but undecidable from three clocks on.
+Since elapsed time is a cost (rate $1$ in every location, $0$ on every edge), weighted MTL subsumes MTL with time-bounded until. The branching-time counterpart WCTL is decidable (PSPACE-complete) on one-clock priced timed automata but undecidable from three clocks on.
 
 ## Sources
 

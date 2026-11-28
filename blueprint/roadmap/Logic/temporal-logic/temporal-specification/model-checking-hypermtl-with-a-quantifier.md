@@ -15,7 +15,7 @@ with trace variables $\pi$, propositions $p\in AP$ and non-singular intervals $I
 1. Model checking $\exists^*\forall^*$-HyperMTL and $\forall^*\exists^*$-HyperMTL is undecidable in the asynchronous semantics (Theorem 11).
 2. The same holds in the synchronous semantics, with a model that uses a single clock (Theorem 12); the reduction there uses the quantifier prefix $\exists\forall\forall$, and the source does not settle the prefix $\exists\forall$ in the synchronous semantics, listing some $\exists\forall$ cases (a one-clock model with an untimed quantifier-free part) among the decidable ones (Section 5); and $\exists^*\forall^*$-HyperMTL model checking stays undecidable in the synchronous semantics for an untimed model when the quantifier-free part translates into a metric interval automaton (Proposition 15).
 
-Alternation-free model checking is decidable, as is model checking with alternations under certain conditions in the synchronous semantics or when the time domain is bounded. Satisfiability behaves as for HyperLTL: it is decidable for formulas without a $\forall\exists$ pattern and undecidable for $\forall\exists$-HyperMTL.
+Alternation-free model checking is decidable, as is model checking with alternations under certain conditions in the synchronous semantics or when the time domain is bounded. Satisfiability, whether some non-empty set of traces satisfies a closed formula (the empty set satisfies every formula that begins with $\forall$), behaves as for HyperLTL: it is decidable for formulas without a $\forall\exists$ pattern and undecidable for $\forall\exists$-HyperMTL.
 
 ## Depends on
 
