@@ -69,6 +69,66 @@ example : List2.Tpass2 (List2.pass1 [List2.Hp.mk 0 [], List2.Hp.mk 1 []]) +
     List2.Tpass1 [List2.Hp.mk 0 [], List2.Hp.mk 1 []] = 4 :=
   List2.Tpass2_pass1_add_Tpass1 _
 
+/-- Duplicate keys: inserting `3` twice gives the multiset `{3, 3}`. -/
+example : List2.msetHeap (List2.insert 3
+      (List2.insert 3 (List2.empty : List2.Heap ℕ))) = {3} + {3} := by
+  simp [List2.mset_insert, List2.empty]
+
+/-- Duplicate keys: the minimum is still `3`. -/
+example : List2.getMin (List2.insert 3
+      (List2.insert 3 (List2.empty : List2.Heap ℕ))) = some 3 := by
+  simp [List2.empty, List2.insert, List2.link, List2.getMin]
+
+/-- Duplicate keys: `delMin` removes exactly one occurrence of `3`. -/
+example : List2.msetHeap (List2.delMin (List2.insert 3
+      (List2.insert 3 (List2.empty : List2.Heap ℕ)))) = {3} := by
+  have hmin : List2.getMin (List2.insert 3
+      (List2.insert 3 (List2.empty : List2.Heap ℕ))) = some 3 := by
+    simp [List2.empty, List2.insert, List2.link, List2.getMin]
+  rw [List2.mset_delMin _ _ hmin]
+  simp [List2.mset_insert, List2.empty]
+
+/-- A heap with three children, for the multi-child `delMin` below. -/
+def threeChild : List2.Heap ℕ :=
+  some (List2.Hp.mk 1 [List2.Hp.mk 5 [], List2.Hp.mk 2 [],
+    List2.Hp.mk 4 []])
+
+/-- Multi-child `delMin`: the new minimum is the smallest child root. -/
+example : List2.getMin (List2.delMin threeChild) = some 2 := by
+  simp [threeChild, List2.delMin, List2.pass1, List2.pass2, List2.link,
+    List2.getMin]
+
+/-- Multi-child `delMin`: the multiset loses only the old minimum. -/
+example : List2.msetHeap (List2.delMin threeChild) = {2, 4, 5} := by
+  simp [threeChild, List2.delMin, List2.pass1, List2.pass2, List2.link,
+    List2.msetHeap, List2.msetHp_eq, List2.msetHpList_cons,
+    List2.msetHpList_nil]
+
+/-- Multi-child `delMin`: the result still satisfies the invariant. -/
+example : List2.invar (List2.delMin threeChild) := by
+  apply List2.invar_delMin
+  simp only [threeChild, List2.invar_some, List2.php_eq]
+  refine ⟨?_, ?_⟩
+  · intro h hh
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
+    rcases hh with rfl | rfl | rfl
+    · intro y hy
+      rw [List2.msetHp_eq, List2.msetHpList_nil, Multiset.mem_cons] at hy
+      rcases hy with rfl | hy
+      · norm_num
+      · exact absurd hy (Multiset.notMem_zero y)
+    · intro y hy
+      rw [List2.msetHp_eq, List2.msetHpList_nil, Multiset.mem_cons] at hy
+      rcases hy with rfl | hy
+      · norm_num
+      · exact absurd hy (Multiset.notMem_zero y)
+    · intro y hy
+      rw [List2.msetHp_eq, List2.msetHpList_nil, Multiset.mem_cons] at hy
+      rcases hy with rfl | hy
+      · norm_num
+      · exact absurd hy (Multiset.notMem_zero y)
+  · simp [List2.phpList_cons, List2.php_eq, List2.phpList_nil]
+
 /-- The singleton `Tree` heap holding `a`. -/
 def singletonT (a : ℕ) : Tree.BTree ℕ :=
   Tree.BTree.node Tree.BTree.leaf a Tree.BTree.leaf

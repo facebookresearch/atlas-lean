@@ -6,6 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`thys/Amortized_Complexity/Pairing_Heap_List2_Analysis.thy` (Archive of Formal Proofs, entry `Amortized Complexity`, https://isa-afp.org/entries/Amortized_Complexity.html):
+Copyright (c) 2016 Tobias Nipkow. All rights reserved.
+Licensed under the BSD License.
+Authors: Tobias Nipkow
+
+`thys/Amortized_Complexity/Pairing_Heap_Tree_Analysis2.thy` (Archive of Formal Proofs, entry `Amortized Complexity`, https://isa-afp.org/entries/Amortized_Complexity.html):
+Copyright (c) 2020 Hauke Brinkop and Tobias Nipkow. All rights reserved.
+Licensed under the BSD License.
+Authors: Hauke Brinkop and Tobias Nipkow
+
+`thys/Amortized_Complexity/Priority_Queue_ops_merge.thy` (Archive of Formal Proofs, entry `Amortized Complexity`, https://isa-afp.org/entries/Amortized_Complexity.html):
+Copyright (c) 2014 Tobias Nipkow. All rights reserved.
+Licensed under the BSD License.
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.Basic
@@ -34,8 +53,8 @@ so the framework's `t_sum_le_U_sum` applies to each.
 
 This file reuses the shared generic framework (`Amortized.Framework`:
 `AmortizedData`, rose-tree histories, `t_sum_le_U_sum`) and the shared
-logarithm lemmas (`Amortized.LogLemmas`: `ld_sum_inequality`, …) from
-the Chapter 22 work instead of duplicating them; only the small helper
+logarithm lemmas (`Amortized.LogLemmas`: `ld_sum_inequality`, …) added
+in this PR instead of duplicating them; only the small helper
 `logb_two_nonneg_of_one_le`, which that module does not provide, is
 proved here. The `List2` time functions (`Tlink`, `Tinsert`, `Tmerge`,
 `Tpass1`, `Tpass2`, `TdelMin`, `TmergePairs`) live in
@@ -45,16 +64,18 @@ to the analysis that uses them.
 File order note: the `Tree` section comes first because the `List2`
 §23.3 mapping (`phiHp_tree`) refers to `Tree.phiTree`.
 
-Ported from the Chapter 23 Lean conversion in
-`converted_proofs/ch23/lean/Chapter23.lean`, itself a conversion of the
-Isabelle/HOL sources: the AFP entries `Pairing_Heap`
-(`Pairing_Heap_List2.thy`, `Pairing_Heap_Tree.thy`) and
-`Amortized_Complexity` (`Pairing_Heap_List2_Analysis.thy`,
-`Pairing_Heap_Tree_Analysis2.thy`, `Amortized_Framework.thy`,
-`Lemmas_log.thy`, `Priority_Queue_ops_merge.thy`), and Tobias Nipkow
-(ed.), *Functional Data Structures and Algorithms: A Proof Assistant
-Approach*, Chapter 23 (Pairing Heaps, pp. 257–264) with Appendix B.11.
-Isabelle-derived names are kept for traceability to those sources.
+Source: the AFP entry `Amortized Complexity` (BSD),
+`thys/Amortized_Complexity/Pairing_Heap_List2_Analysis.thy` (Tobias
+Nipkow, 2016) and `Pairing_Heap_Tree_Analysis2.thy` (Hauke Brinkop and
+Tobias Nipkow, 2020)
+(https://isa-afp.org/entries/Amortized_Complexity.html), for the `ΔΦ`
+lemmas and the `A_*` bounds, with the operation type from
+`Priority_Queue_ops_merge.thy` in the same entry; the generic framework
+and the logarithm lemmas are the `Amortized.Framework` /
+`Amortized.LogLemmas` modules added in this PR. Book: Ch. 23 §23.2–§23.3
+(pp. 257–264) with Appendix B.11 for the time functions. The definitions
+and proofs are re-established in Lean; Isabelle-derived names are kept
+for traceability to those sources.
 -/
 
 @[expose] public section

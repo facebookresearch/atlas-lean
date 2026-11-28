@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`thys/Pairing_Heap/Pairing_Heap_Tree.thy` (Archive of Formal Proofs, entry `Pairing Heap`, https://isa-afp.org/entries/Pairing_Heap.html):
+Copyright (c) 2016 Hauke Brinkop and Tobias Nipkow. All rights reserved.
+Licensed under the BSD License.
+Authors: Hauke Brinkop and Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.PriorityQueue
@@ -28,14 +37,12 @@ in `PairingHeap.Amortized`.
 `getMin` is `Option`-valued: the book's `get_min` is partial on the
 empty heap.
 
-Ported from the Chapter 23 Lean conversion in
-`converted_proofs/ch23/lean/Chapter23.lean`, itself a conversion of the
-Isabelle/HOL sources: the AFP entries `Pairing_Heap`
-(`Pairing_Heap_Tree.thy`) and `Amortized_Complexity`
-(`Pairing_Heap_Tree_Analysis2.thy`), and Tobias Nipkow (ed.),
-*Functional Data Structures and Algorithms: A Proof Assistant Approach*,
-Chapter 23 (Pairing Heaps, pp. 257–264). Isabelle-derived names are kept
-for traceability to those sources.
+Source: the AFP entry `Pairing Heap` (Hauke Brinkop and Tobias Nipkow,
+2016; BSD), `thys/Pairing_Heap/Pairing_Heap_Tree.thy`
+(https://isa-afp.org/entries/Pairing_Heap.html), for the implementation
+and the correctness proof. Book: Ch. 23 §23.1 (pp. 257–264). The
+definitions and proofs are re-established in Lean; Isabelle-derived
+names are kept for traceability to those sources.
 -/
 
 @[expose] public section
@@ -638,7 +645,7 @@ theorem priority_queue_merge_locale [LinearOrder α] :
   · intro t x hinv _ hx
     obtain ⟨hr, hp⟩ := hinv
     exact getMin_isLeast t x hx hr hp
-  · intro t hne
+  · intro t _ hne
     exact getMin_defined t hne
   · intro x t hinv
     obtain ⟨hr, hp⟩ := hinv
@@ -681,7 +688,7 @@ theorem priority_queue_merge_book [LinearOrder α] :
   · intro t x hinv _ hx
     obtain ⟨hr, hp⟩ := hinv
     exact getMin_isLeast t x hx hr hp
-  · intro t hne
+  · intro t _ hne
     exact getMin_defined t hne
   · intro t1 t2 hinv1 hinv2
     obtain ⟨hr1, -⟩ := hinv1
