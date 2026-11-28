@@ -11,7 +11,7 @@ module
 public import CSLibExt.Foundations.Semantics.LTS.Basic
 
 /-!
-# Basic security theorem of Bell and LaPadula
+# Finite-trace, pairwise-policy variant of the Bell–LaPadula basic security theorem
 
 A state records current accesses, discretionary permissions, subject clearances and current
 levels, and object classifications. Levels are partially ordered by dominance. Security
@@ -22,18 +22,21 @@ refinement that compares each access to the subject's current level. `State` rec
 levels but does not enforce the report's bound `currentLevel s ≤ clearance s`; these security
 conditions do not inspect the current level. No object hierarchy is needed.
 
-Actions are request–decision labelled transitions of `W`. Only steps occurring on a finite
-run from the initial state count as actions of the generated system. All states reachable
-on such runs are secure exactly when the initial state is secure and each such action adds
-only accesses valid in the resulting state and removes every old access invalid there. Both
-tests use the resulting levels, permissions and simultaneously active accesses.
+Actions are request–decision labelled transitions of `W` from states reachable by a finite run
+from the initial state, whether or not those runs extend indefinitely. All states reachable on
+such runs are secure exactly when the initial state is secure and each such action adds only
+accesses valid in the resulting state and removes every old access invalid there. Both tests
+use the resulting levels, permissions and simultaneously active accesses.
 
 ## References
 
 * D. E. Bell and L. J. La Padula, *Secure Computer System: Unified Exposition and Multics
-  Interpretation*, MITRE report MTR-2997 Rev. 1, March 1976, §II, pp. 14–20 (levels, the
-  pairwise $*$-property on p. 17, and the basic security theorem); Appendix, pp. 88–95
-  (definition of an action, Theorems A1–A3 and Corollaries A1–A2).
+  Interpretation*, MITRE report MTR-2997 Rev. 1, March 1976. The pairwise $*$-condition is
+  from §II, p. 17. The preservation argument follows the Appendix, Theorems A1–A3 and
+  Corollary A1 (pp. 88–94); see also Corollary A2 (p. 95) for rule preservation. Corollary A1
+  uses subject current levels via Theorem A2's refinement. Its actions occur on appearances of
+  the system indexed by all positive times (Table I and the definition of an action on p. 88),
+  not on arbitrary finite runs.
 -/
 
 @[expose] public section
@@ -108,25 +111,26 @@ lemma secure_iff :
     Secure observes alters trusted z ↔ ∀ x ∈ z.accesses, AccessOK observes alters trusted z x :=
   Iff.rfl
 
-/-- **Basic security theorem of Bell and LaPadula (pairwise-policy variant).** Take partially
-ordered levels, sets of observing and altering attributes, a fixed set of trusted subjects, and
-a request–decision labelled transition system $W$ on Bell–LaPadula states. Every state reachable
-from $z_0$ by a finite trace (including the empty trace) is secure if and only if $z_0$ is secure
-and, for each step $z \to z'$ of $W$ whose source $z$ is reachable from $z_0$:
+/-- **Finite-trace, pairwise-policy variant of the Bell–LaPadula basic security theorem.**
+Take partially ordered levels, sets of observing and altering attributes, a fixed set of trusted
+subjects, and a request–decision labelled transition system $W$ on Bell–LaPadula states. Every
+state reachable from $z_0$ by a finite trace (including the empty trace) is secure if and only if
+$z_0$ is secure and, for each step $z \to z'$ of $W$ whose source $z$ is reachable from $z_0$:
 
 * every triple in $b' \setminus b$ is valid in $z'$;
 * every triple in $b$ that is invalid relative to $z'$ is absent from $b'$.
 
 Validity uses the resulting clearance for observations, the resulting permission matrix for
 all accesses, and the resulting classifications and current access set for the pairwise
-$*$-property on untrusted subjects. This uses the pairwise policy of §II, not the Appendix's
-refinement comparing each access with the subject's current level. In particular, a secure
-initial state and preservation of security by every rule suffice for system security, by
-`LTS.mtrInv_of_trInv`.
+$*$-property on untrusted subjects. In particular, a secure initial state and preservation of
+security by every rule suffice for system security, by `LTS.mtrInv_of_trInv`.
 
 Source: D. E. Bell and L. J. La Padula, *Secure Computer System: Unified Exposition and Multics
-Interpretation*, §II, pp. 16–20 (pairwise $*$-property on p. 17), and Appendix, pp. 88–95
-(definition of an action, Theorems A1–A3, Corollaries A1–A2). -/
+Interpretation*, §II, p. 17, for the pairwise condition; Appendix, Theorems A1–A3 and Corollary
+A1 (pp. 88–94), for the preservation argument, and Corollary A2 (p. 95) for rule preservation.
+Corollary A1 uses subject current levels via Theorem A2's refinement, and its actions occur on
+appearances of the system indexed by all positive times (Table I and the definition of an
+action on p. 88), not on arbitrary finite runs. -/
 theorem basicSecurity (observes alters : Set Attribute) (trusted : Set Subject)
     (W : LTS (State Subject Object Attribute Level) (Request × Decision))
     (z₀ : State Subject Object Attribute Level) :
