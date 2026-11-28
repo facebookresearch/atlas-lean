@@ -14,10 +14,13 @@ import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 
 /-! Tests for sums of independent mixed Poisson counts.
 
+Here `pᵢ = poissonMixtureReal νᵢ` and `p` is the formula of the sum, masses that are
+probabilities when the `νᵢ` are probability measures.
+
 * non-vacuity: independent gamma rates satisfy the hypotheses;
-* the zero class of the total is the product of the zero classes;
-* two summands with total `1`: `P(N₁ + N₂ = 1) = p₁(1) p₂(0) + p₁(0) p₂(1)`;
-* with no summands the total is `0`, so it never equals `1`. -/
+* at `0` the mass of the sum is the product of the masses at `0`;
+* two factors at `1`: `p(1) = p₀(0) p₁(1) + p₀(1) p₁(0)`;
+* with no factors the mass at `1` is `0`. -/
 
 @[expose] public section
 
@@ -35,8 +38,8 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] (a b : ι → ℝ) (ha : ∀ 
     isProbabilityMeasure_gammaMeasure (ha i) (hb i)
   exact poissonMixtureReal_pi_map_sum (fun i => ae_nonneg_gammaMeasure _ _) k
 
-/-- The zero class of the total is the product of the zero classes: `P(∑ᵢ Nᵢ = 0) = ∏ᵢ P(Nᵢ = 0)`,
-as `j = 0` is the only split of `0`. -/
+/-- At `0` the mass of the sum is the product of the masses at `0`, `p(0) = ∏ᵢ pᵢ(0)`, as `j = 0`
+is the only split of `0`; for probability measures, `P(∑ᵢ Nᵢ = 0) = ∏ᵢ P(Nᵢ = 0)`. -/
 example {ι : Type*} [Fintype ι] [DecidableEq ι] {ν : ι → Measure ℝ} [∀ i, IsFiniteMeasure (ν i)]
     (h0 : ∀ i, ∀ᵐ r ∂ν i, 0 ≤ r) :
     poissonMixtureReal ((Measure.pi ν).map fun x => ∑ i, x i) 0 =
@@ -44,7 +47,7 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {ν : ι → Measure ℝ} [�
   rw [poissonMixtureReal_pi_map_sum h0, piAntidiag_zero, sum_singleton]
   rfl
 
-/-- Two summands with total `1`: `P(N₀ + N₁ = 1) = p₀(0) p₁(1) + p₀(1) p₁(0)`. -/
+/-- Two factors at `1`: `p(1) = p₀(0) p₁(1) + p₀(1) p₁(0)`. -/
 example {ν : Fin 2 → Measure ℝ} [∀ i, IsFiniteMeasure (ν i)] (h0 : ∀ i, ∀ᵐ r ∂ν i, 0 ≤ r) :
     poissonMixtureReal ((Measure.pi ν).map fun x => ∑ i, x i) 1 =
       poissonMixtureReal (ν 0) 0 * poissonMixtureReal (ν 1) 1 +
@@ -53,7 +56,8 @@ example {ν : Fin 2 → Measure ℝ} [∀ i, IsFiniteMeasure (ν i)] (h0 : ∀ i
     Finset.Nat.antidiagonalTuple_two, sum_map]
   simp [Fin.prod_univ_two, Finset.Nat.antidiagonal_succ]
 
-/-- With no summands the total count is `0`: it is never `1`. -/
+/-- With no factors the product measure is a point mass at the empty family, whose sum is `0`:
+the mass at `1` is `0`. -/
 example {ν : Fin 0 → Measure ℝ} :
     poissonMixtureReal ((Measure.pi ν).map fun x => ∑ i, x i) 1 = 0 := by
   have : ∀ i, IsFiniteMeasure (ν i) := fun i => i.elim0
