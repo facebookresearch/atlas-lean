@@ -470,14 +470,15 @@ whose links `check the graph` checks and whose markers and entries
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
 what `main` merged ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).
 Neither needs an issue, or a code owner's approval unless GitHub requires one;
-each still needs an approving review, and a batch's reviewer runs `verify` on
-its exact head from an up-to-date checkout of `main`, never from the batch's
-own branch.
+each still needs an approving review of its exact head ([How PRs
+merge](#how-prs-merge)), and a batch's reviewer runs `verify` on its exact
+head from an up-to-date checkout of `main`, never from the batch's own branch.
 Unlinking a page's own declaration with no successor is not one of them.
 When a graph PR's only wiki changes are what `scripts/sync_wiki.py
 declarations` writes for its own declarations, as the `graph sync` check
 reports, it needs no issue for them, and they need no code owner's approval
-unless GitHub requires one; the pull request still needs an approving review.
+unless GitHub requires one; the pull request still needs an approving review
+of its exact head ([How PRs merge](#how-prs-merge)).
 Any other code-owned file the pull request changes, the sync's own code
 included, still needs a code owner's approval. Any other wiki change, a new
 place in `scripts/taxonomy.json` included, makes it a graph PR in full.
@@ -526,9 +527,10 @@ To queue a standalone PR, use one of:
 Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
 an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
 NOT READY and what to do next. It checks for an approving review of the exact
-head (today, the formal Codex review) and the required checks. It checks that
-CI tested the head on a `main` that has the current pins, less than 6 hours
-ago. It checks conflicts with `main` and the
+head; today it accepts only the formal Codex review, so a maintainer's approval
+alone does not yet make a PR READY. It also checks the required checks. It
+checks that CI tested the head on a `main` that has the current pins, less than
+6 hours ago. It checks conflicts with `main` and the
 queued PRs, and declarations that a queued PR also adds. With `--enqueue` it
 queues a READY PR with `enqueuePullRequest`, pinned to the head it checked. The
 [atlas-merge-queue](.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
