@@ -66,9 +66,12 @@ theorem bounded_mapHomologicalComplex_obj_iff [F.Faithful]
     (K : CochainComplex C ℤ) :
     CochainComplex.bounded D ((F.mapHomologicalComplex (.up ℤ)).obj K) ↔
       CochainComplex.bounded C K := by
-  change ((∃ n : ℤ, ((F.mapHomologicalComplex (.up ℤ)).obj K).IsStrictlyGE n) ∧
-    (∃ n : ℤ, ((F.mapHomologicalComplex (.up ℤ)).obj K).IsStrictlyLE n)) ↔
-      ((∃ n : ℤ, K.IsStrictlyGE n) ∧ (∃ n : ℤ, K.IsStrictlyLE n))
+  change ((∃ n : ℤ, CochainComplex.IsStrictlyGE
+      ((F.mapHomologicalComplex (.up ℤ)).obj K) n) ∧
+    (∃ n : ℤ, CochainComplex.IsStrictlyLE
+      ((F.mapHomologicalComplex (.up ℤ)).obj K) n)) ↔
+      ((∃ n : ℤ, CochainComplex.IsStrictlyGE K n) ∧
+        (∃ n : ℤ, CochainComplex.IsStrictlyLE K n))
   simp only [CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff,
     CochainComplex.isStrictlyLE_mapHomologicalComplex_obj_iff]
 
