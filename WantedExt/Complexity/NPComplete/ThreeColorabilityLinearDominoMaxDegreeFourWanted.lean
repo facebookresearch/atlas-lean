@@ -24,6 +24,7 @@ NP-complete on `(K_4, claw, diamond)`-free graphs [Král' et al. 2001].
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
@@ -111,13 +112,18 @@ noncomputable def threeColorabilityLinearDominoMaxDegreeFourDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4 is NP-complete.** Source: Garey
-and Johnson (1979), [GT4]; Metelsky and Tyshkevich (2003); Král', Kratochvíl, Tuza and Woeginger
-(2001). -/
-public theorem_wanted threeColorabilityLinearDominoMaxDegreeFour_npComplete :
-    threeColorabilityLinearDominoMaxDegreeFourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityLinearDominoMaxDegreeFourDec
+/-- **3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityLinearDominoMaxDegreeFour_mem_NP :
+    threeColorabilityLinearDominoMaxDegreeFourDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF LINEAR DOMINO GRAPHS OF MAXIMUM DEGREE 4.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Metelsky and Tyshkevich
+(2003); Král', Kratochvíl, Tuza and Woeginger (2001). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityLinearDominoMaxDegreeFour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityLinearDominoMaxDegreeFourDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityLinearDominoMaxDegreeFour

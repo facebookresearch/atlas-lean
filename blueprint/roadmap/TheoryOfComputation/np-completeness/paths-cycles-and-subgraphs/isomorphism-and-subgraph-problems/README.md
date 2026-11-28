@@ -4,6 +4,8 @@
 - [Well-formed instances of PARTITIONED GRAPH ISOMORPHISM](well-formed.md)
 - [Feasible instances of PARTITIONED GRAPH ISOMORPHISM](partitioned-graph-isomorphism-feasible.md)
 - [PARTITIONED GRAPH ISOMORPHISM as a decision problem](partitioned-graph-isomorphism-dec.md)
+- [PARTITIONED GRAPH ISOMORPHISM belongs to NP](partitioned-graph-isomorphism-mem-np.md)
+- [SAT reduces to PARTITIONED GRAPH ISOMORPHISM](sat-dec-poly-many-one-red-partitioned-gr.md)
 - [PARTITIONED GRAPH ISOMORPHISM is NP-complete](partitioned-graph-isomorphism-np-complet.md)
 - [Instances of CONNECTED OUTERPLANAR SUBGRAPH](connected-outerplanar-subgraph-instance.md)
 - [Well-formed CONNECTED OUTERPLANAR SUBGRAPH instances](well-formed-2.md)

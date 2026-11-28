@@ -23,6 +23,7 @@ Table 1 (MAX CUT on UNDIRECTED PATH graphs: N [20], [20] = Bodlaender and Jansen
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -91,12 +92,18 @@ noncomputable def simpleMaxCutUndirectedPathGraphsDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT for undirected path graphs is NP-complete.**
-Source: Bodlaender and Jansen (1991; STACS 1994; Nordic J. Computing 2000). -/
-public theorem_wanted simpleMaxCutUndirectedPathGraphs_npComplete :
-    simpleMaxCutUndirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutUndirectedPathGraphsDec
+/-- **SIMPLE MAX CUT for undirected path graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutUndirectedPathGraphs_mem_NP :
+    simpleMaxCutUndirectedPathGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT for undirected path graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender and Jansen (1991; STACS 1994; Nordic J.
+Computing 2000). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutUndirectedPathGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutUndirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutUndirectedPathGraphs

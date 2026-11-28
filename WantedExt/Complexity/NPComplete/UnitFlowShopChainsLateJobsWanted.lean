@@ -18,6 +18,7 @@ class `f_nop` (flow-shop problems without preemption), Universität Osnabrück (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,18 @@ noncomputable def unitFlowShopChainsLateJobsDec :
       UnitFlowShopChainsLateJobsFeasible i)
   | none => false
 
-/-- **FLOW SHOP `F2|p_ij=1;chains|∑ U_i` is NP-complete.** Source: Brucker and Knust (1999);
-Brucker and Knust, scheduling classification, class `f_nop`. -/
-public theorem_wanted unitFlowShopChainsLateJobs_npComplete :
-    unitFlowShopChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitFlowShopChainsLateJobsDec
+/-- **FLOW SHOP `F2|p_ij=1;chains|∑ U_i` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitFlowShopChainsLateJobs_mem_NP :
+    unitFlowShopChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FLOW SHOP `F2|p_ij=1;chains|∑ U_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust, scheduling
+classification, class `f_nop`. -/
+public theorem_wanted satDec_polyManyOneRed_unitFlowShopChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitFlowShopChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopChainsLateJobs

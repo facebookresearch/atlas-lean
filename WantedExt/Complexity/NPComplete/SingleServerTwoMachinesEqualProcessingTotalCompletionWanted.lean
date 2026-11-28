@@ -21,6 +21,7 @@ citing Brucker et al. 2002).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,14 +96,19 @@ noncomputable def singleServerTwoMachinesEqualProcessingTotalCompletionDec :
   | none => false
 
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, total completion time
-(`P2;S1|p_i=p|ΣC_i`) is NP-complete.** Source: Brucker, Dhaenens-Flipo, Knust, Kravchenko and
-Werner (2002), as recorded in the Brucker-Knust classification. -/
-public theorem_wanted singleServerTwoMachinesEqualProcessingTotalCompletion_npComplete :
-    singleServerTwoMachinesEqualProcessingTotalCompletionDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L
-            singleServerTwoMachinesEqualProcessingTotalCompletionDec
+(`P2;S1|p_i=p|ΣC_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted singleServerTwoMachinesEqualProcessingTotalCompletion_mem_NP :
+    singleServerTwoMachinesEqualProcessingTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, total
+completion time (`P2;S1|p_i=p|ΣC_i`).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Dhaenens-Flipo, Knust, Kravchenko and Werner
+(2002), as recorded in the Brucker-Knust classification. -/
+public theorem_wanted satDec_polyManyOneRed_singleServerTwoMachinesEqualProcessingTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec singleServerTwoMachinesEqualProcessingTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessingTotalCompletion

@@ -15,6 +15,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), SUBSET PRO
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.SubsetSum
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,15 +72,18 @@ noncomputable def subsetProductDec :
   | some i => decide (WellFormed i ∧ SubsetProductFeasible i)
   | none => false
 
-/-- **SUBSET PRODUCT is NP-complete.** The decision problem SUBSET PRODUCT lies in NP, and every
-decision problem in NP has a polynomial-time many-one reduction to SUBSET PRODUCT.
+/-- **SUBSET PRODUCT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted subsetProduct_mem_NP :
+    subsetProductDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
+/-- **SUBSET SUM reduces to SUBSET PRODUCT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), SUBSET PRODUCT. -/
-public theorem_wanted subsetProduct_npComplete :
-    subsetProductDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L subsetProductDec
+public theorem_wanted subsetSumDec_polyManyOneRed_subsetProduct :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.subsetSumDec subsetProductDec
 
 end MetaMathlibExt.Complexity.NPComplete.SubsetProduct

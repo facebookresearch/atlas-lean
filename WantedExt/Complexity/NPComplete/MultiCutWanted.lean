@@ -22,6 +22,7 @@ pairs of `k` terminals, is NP-hard already for `k = 3`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,13 +93,19 @@ noncomputable def multiCutDec :
   | some i => decide (WellFormed i ∧ MultiCutFeasible i)
   | none => false
 
-/-- **MULTI-CUT is NP-complete.** Source: Crescenzi and Kann, MINIMUM MULTI-CUT, citing Garg,
+/-- **MULTI-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted multiCut_mem_NP :
+    multiCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTI-CUT.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM MULTI-CUT, citing Garg,
 Vazirani and Yannakakis (1996); NP-hard already for MULTIWAY CUT with three terminals, Dahlhaus,
 Johnson, Papadimitriou, Seymour and Yannakakis (1994). -/
-public theorem_wanted multiCut_npComplete :
-    multiCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiCutDec
+public theorem_wanted satDec_polyManyOneRed_multiCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiCut

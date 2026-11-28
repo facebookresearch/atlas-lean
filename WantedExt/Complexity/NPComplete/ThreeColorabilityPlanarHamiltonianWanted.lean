@@ -25,6 +25,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -92,12 +93,18 @@ noncomputable def threeColorabilityPlanarHamiltonianDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY on planar Hamiltonian graphs is NP-complete.** Source: Cavallaro (2019),
-Theorem 4.5; Dailey (1980); Garey and Johnson (1979), [GT4] (parent problem). -/
-public theorem_wanted threeColorabilityPlanarHamiltonian_npComplete :
-    threeColorabilityPlanarHamiltonianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityPlanarHamiltonianDec
+/-- **3-COLORABILITY on planar Hamiltonian graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityPlanarHamiltonian_mem_NP :
+    threeColorabilityPlanarHamiltonianDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY on planar Hamiltonian graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cavallaro (2019), Theorem 4.5; Dailey (1980); Garey and
+Johnson (1979), [GT4] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityPlanarHamiltonian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityPlanarHamiltonianDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityPlanarHamiltonian

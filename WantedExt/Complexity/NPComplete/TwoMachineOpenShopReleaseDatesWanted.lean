@@ -24,6 +24,7 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def twoMachineOpenShopReleaseDatesDec :
   | some i => decide (WellFormed i ∧ TwoMachineOpenShopReleaseDatesFeasible i)
   | none => false
 
-/-- **OPEN SHOP O2|r_i|Cmax is NP-complete.** Source: Lawler, Lenstra, and Rinnooy Kan (1981;
-erratum 1982); Brucker and Knust's classification (`O2|r_i|C_max`, strongly NP-hard). -/
-public theorem_wanted twoMachineOpenShopReleaseDates_npComplete :
-    twoMachineOpenShopReleaseDatesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineOpenShopReleaseDatesDec
+/-- **OPEN SHOP O2|r_i|Cmax belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted twoMachineOpenShopReleaseDates_mem_NP :
+    twoMachineOpenShopReleaseDatesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP O2|r_i|Cmax.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Lawler, Lenstra, and Rinnooy Kan (1981; erratum 1982);
+Brucker and Knust's classification (`O2|r_i|C_max`, strongly NP-hard). -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineOpenShopReleaseDates :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineOpenShopReleaseDatesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopReleaseDates

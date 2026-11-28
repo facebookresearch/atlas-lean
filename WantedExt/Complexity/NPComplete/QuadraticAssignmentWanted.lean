@@ -16,6 +16,7 @@ PROBLEM; S. Sahni and T. Gonzalez, "P-complete approximation problems" (1976).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,16 +84,19 @@ noncomputable def quadraticAssignmentDec :
   | some i => decide (WellFormed i ∧ QuadraticAssignmentFeasible i)
   | none => false
 
-/-- **QUADRATIC ASSIGNMENT is NP-complete.** The decision problem QUADRATIC ASSIGNMENT lies in NP,
-and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+/-- **QUADRATIC ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted quadraticAssignment_mem_NP :
+    quadraticAssignmentDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers
-and Intractability* (1979), QUADRATIC ASSIGNMENT PROBLEM; S. Sahni and T. Gonzalez,
-"P-complete approximation problems" (1976). -/
-public theorem_wanted quadraticAssignment_npComplete :
-    quadraticAssignmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L quadraticAssignmentDec
+/-- **SAT reduces to QUADRATIC ASSIGNMENT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), QUADRATIC ASSIGNMENT PROBLEM; S. Sahni and T. Gonzalez, "P-complete
+approximation problems" (1976). -/
+public theorem_wanted satDec_polyManyOneRed_quadraticAssignment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec quadraticAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.QuadraticAssignment

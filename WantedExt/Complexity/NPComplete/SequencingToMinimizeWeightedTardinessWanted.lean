@@ -23,6 +23,7 @@ doi:10.1016/S0167-5060(08)70743-X, Theorem 4(d).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -57,12 +58,18 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **SEQUENCING TO MINIMIZE WEIGHTED TARDINESS is NP-complete.** Source: Garey and Johnson
-(1979), [SS5]; Lawler (1977); Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(d). -/
-public theorem_wanted sequencingToMinimizeWeightedTardiness_npComplete :
-    sequencingToMinimizeWeightedTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sequencingToMinimizeWeightedTardinessDec
+/-- **SEQUENCING TO MINIMIZE WEIGHTED TARDINESS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted sequencingToMinimizeWeightedTardiness_mem_NP :
+    sequencingToMinimizeWeightedTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED TARDINESS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS5]; Lawler (1977); Lenstra,
+Rinnooy Kan, and Brucker (1977), Theorem 4(d). -/
+public theorem_wanted satDec_polyManyOneRed_sequencingToMinimizeWeightedTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sequencingToMinimizeWeightedTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardiness

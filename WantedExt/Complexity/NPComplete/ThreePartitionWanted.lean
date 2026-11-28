@@ -16,6 +16,7 @@ complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,15 +78,18 @@ noncomputable def threePartitionDec :
   | some i => decide (WellFormed i ∧ ThreePartitionFeasible i)
   | none => false
 
-/-- **3-PARTITION is NP-complete.** The decision problem 3-PARTITION on bitstrings is in NP, and
-every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+/-- **3-PARTITION belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted threePartition_mem_NP :
+    threePartitionDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
+/-- **SAT reduces to 3-PARTITION.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), 3-PARTITION (strongly NP-complete). -/
-public theorem_wanted threePartition_npComplete :
-    threePartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threePartitionDec
+public theorem_wanted satDec_polyManyOneRed_threePartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threePartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreePartition

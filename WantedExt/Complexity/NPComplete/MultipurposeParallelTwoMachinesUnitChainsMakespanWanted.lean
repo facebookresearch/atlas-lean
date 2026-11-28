@@ -19,6 +19,7 @@ machines), Section 10.1 (`PMPM2|pᵢ = 1; chains|C_max`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -123,13 +124,18 @@ noncomputable def multipurposeParallelTwoMachinesUnitChainsMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelTwoMachinesUnitChainsMakespanFeasible i)
   | none => false
 
-/-- **`PMPM2|chains; pᵢ = 1|C_max` is NP-complete.**
-Source: Hoogeveen, van de Velde and Veltman
-(1994), Theorem 2.7, with one-machine sets; Brucker (2007), Section 10.1. -/
-public theorem_wanted multipurposeParallelTwoMachinesUnitChainsMakespan_npComplete :
-    multipurposeParallelTwoMachinesUnitChainsMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelTwoMachinesUnitChainsMakespanDec
+/-- **`PMPM2|chains; pᵢ = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelTwoMachinesUnitChainsMakespan_mem_NP :
+    multipurposeParallelTwoMachinesUnitChainsMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM2|chains; pᵢ = 1|C_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.7,
+with one-machine sets; Brucker (2007), Section 10.1. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelTwoMachinesUnitChainsMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelTwoMachinesUnitChainsMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespan

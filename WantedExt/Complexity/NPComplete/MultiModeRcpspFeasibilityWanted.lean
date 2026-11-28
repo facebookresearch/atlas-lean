@@ -18,6 +18,7 @@ Operations Research 102 (2001), 111-135, doi:10.1023/A:1010902015091, Sections 2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,17 @@ noncomputable def multiModeRcpspFeasibilityDec :
   | some i => decide (WellFormed i ∧ MultiModeRcpspFeasibilityFeasible i)
   | none => false
 
-/-- **MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) is NP-complete.** Source: Kolisch
-and Drexl (1997); Hartmann (2001). -/
-public theorem_wanted multiModeRcpspFeasibility_npComplete :
-    multiModeRcpspFeasibilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiModeRcpspFeasibilityDec
+/-- **MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiModeRcpspFeasibility_mem_NP :
+    multiModeRcpspFeasibilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kolisch and Drexl (1997); Hartmann (2001). -/
+public theorem_wanted satDec_polyManyOneRed_multiModeRcpspFeasibility :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiModeRcpspFeasibilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiModeRcpspFeasibility

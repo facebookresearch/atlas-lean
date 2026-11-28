@@ -18,6 +18,7 @@ arXiv:2004.14951 (2020), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -113,12 +114,18 @@ noncomputable def multipleDepotVehicleSchedulingDec :
   | some i => decide (WellFormed i ∧ MultipleDepotVehicleSchedulingFeasible i)
   | none => false
 
-/-- **MULTIPLE-DEPOT VEHICLE SCHEDULING is NP-complete.** Source: Bertossi, Carraresi and
-Gallo (1987); Olariu and Frăsinaru (2020). -/
-public theorem_wanted multipleDepotVehicleScheduling_npComplete :
-    multipleDepotVehicleSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipleDepotVehicleSchedulingDec
+/-- **MULTIPLE-DEPOT VEHICLE SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipleDepotVehicleScheduling_mem_NP :
+    multipleDepotVehicleSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPLE-DEPOT VEHICLE SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bertossi, Carraresi and Gallo (1987); Olariu and Frăsinaru
+(2020). -/
+public theorem_wanted satDec_polyManyOneRed_multipleDepotVehicleScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipleDepotVehicleSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleDepotVehicleScheduling

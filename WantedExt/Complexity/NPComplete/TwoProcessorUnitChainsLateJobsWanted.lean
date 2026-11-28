@@ -21,6 +21,7 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (`1|chains, p_j = 1|ΣU_j`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,13 +96,19 @@ noncomputable def twoProcessorUnitChainsLateJobsDec :
   | some i => decide (WellFormed i ∧ TwoProcessorUnitChainsLateJobsFeasible i)
   | none => false
 
-/-- **TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i` is
-NP-complete.** Source: Brucker and Knust, *Complexity results for scheduling problems*; Lenstra
-and Rinnooy Kan (1980), Theorem 1, for `1|chains, p_j = 1|ΣU_j`. -/
-public theorem_wanted twoProcessorUnitChainsLateJobs_npComplete :
-    twoProcessorUnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitChainsLateJobsDec
+/-- **TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i` belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitChainsLateJobs_mem_NP :
+    twoProcessorUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS
+`P2|chains;p_i=1|ΣU_i`.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
+problems*; Lenstra and Rinnooy Kan (1980), Theorem 1, for `1|chains, p_j = 1|ΣU_j`. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsLateJobs

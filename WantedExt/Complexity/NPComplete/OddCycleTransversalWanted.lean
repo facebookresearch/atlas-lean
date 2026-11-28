@@ -16,6 +16,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), ODD CYCLE 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,18 +86,18 @@ noncomputable def oddCycleTransversalDec :
   | some i => decide (WellFormed i ∧ OddCycleTransversalFeasible i)
   | none => false
 
-/-- **ODD CYCLE TRANSVERSAL is NP-complete.** The decision problem ODD CYCLE TRANSVERSAL, which
-accepts a bitstring exactly when it decodes to a well-formed instance $(n, es, K)$ whose graph
-becomes bipartite after removing some set of at most $K$ vertices, belongs to NP, and every
-decision problem in NP has a polynomial-time many-one reduction to it.
+/-- **ODD CYCLE TRANSVERSAL belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted oddCycleTransversal_mem_NP :
+    oddCycleTransversalDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), ODD CYCLE TRANSVERSAL (vertex deletion to a
-bipartite graph). -/
-public theorem_wanted oddCycleTransversal_npComplete :
-    oddCycleTransversalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L oddCycleTransversalDec
+/-- **SAT reduces to ODD CYCLE TRANSVERSAL.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), ODD CYCLE TRANSVERSAL (vertex deletion to a bipartite graph). -/
+public theorem_wanted satDec_polyManyOneRed_oddCycleTransversal :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec oddCycleTransversalDec
 
 end MetaMathlibExt.Complexity.NPComplete.OddCycleTransversal

@@ -5,4 +5,6 @@
 - [Well-formed total dominating set instances](well-formed.md)
 - [Feasibility of a total dominating set instance](total-dominating-set-feasible.md)
 - [The decision problem TOTAL DOMINATING SET](total-dominating-set-dec.md)
+- [TOTAL DOMINATING SET belongs to NP](total-dominating-set-mem-np.md)
+- [SAT reduces to TOTAL DOMINATING SET](sat-dec-poly-many-one-red-total-dominati.md)
 - [TOTAL DOMINATING SET is NP-complete](total-dominating-set-np-complete.md)

@@ -22,6 +22,7 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -137,12 +138,18 @@ noncomputable def multiprocessorTaskFlowShopTreeLatenessDec :
   | some i => decide (WellFormed i ∧ MultiprocessorTaskFlowShopTreeLatenessFeasible i)
   | none => false
 
-/-- **`FMPT|tree; p_ij = 1|L_max` is NP-complete.** Source: Brucker and Knust (1999); Brucker
-and Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskFlowShopTreeLateness_npComplete :
-    multiprocessorTaskFlowShopTreeLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskFlowShopTreeLatenessDec
+/-- **`FMPT|tree; p_ij = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskFlowShopTreeLateness_mem_NP :
+    multiprocessorTaskFlowShopTreeLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `FMPT|tree; p_ij = 1|L_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust, *Complexity
+results for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskFlowShopTreeLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskFlowShopTreeLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLateness

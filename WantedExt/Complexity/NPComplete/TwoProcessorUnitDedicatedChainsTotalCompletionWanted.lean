@@ -20,6 +20,7 @@ class "Multiprocessor task problems with dedicated processors"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,17 @@ noncomputable def twoProcessorUnitDedicatedChainsTotalCompletionDec :
   | some i => decide (WellFormed i ∧ TwoProcessorUnitDedicatedChainsTotalCompletionFeasible i)
   | none => false
 
-/-- **DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|ΣC_i` is NP-complete.** Source:
-Hoogeveen, van de Velde and Veltman (1994), Theorem 3.6. -/
-public theorem_wanted twoProcessorUnitDedicatedChainsTotalCompletion_npComplete :
-    twoProcessorUnitDedicatedChainsTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitDedicatedChainsTotalCompletionDec
+/-- **DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|ΣC_i` belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitDedicatedChainsTotalCompletion_mem_NP :
+    twoProcessorUnitDedicatedChainsTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|ΣC_i`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 3.6. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitDedicatedChainsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitDedicatedChainsTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitDedicatedChainsTotalCompletion

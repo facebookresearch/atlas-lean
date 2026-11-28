@@ -19,6 +19,7 @@ J. D. Ullman, "NP-complete scheduling problems", Journal of Computer and System 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,17 @@ noncomputable def precedenceConstrainedSchedulingDec :
   | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingFeasible i)
   | none => false
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING is NP-complete.** Source: Garey and Johnson (1979),
-[SS9]; Ullman (1975). -/
-public theorem_wanted precedenceConstrainedScheduling_npComplete :
-    precedenceConstrainedSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSchedulingDec
+/-- **PRECEDENCE CONSTRAINED SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted precedenceConstrainedScheduling_mem_NP :
+    precedenceConstrainedSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS9]; Ullman (1975). -/
+public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceConstrainedSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling

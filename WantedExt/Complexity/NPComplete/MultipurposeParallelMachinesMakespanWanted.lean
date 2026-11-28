@@ -24,6 +24,7 @@ Johnson (1978)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,13 +90,19 @@ noncomputable def multipurposeParallelMachinesMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelTwoMachinesMakespanFeasible i)
   | none => false
 
-/-- **`PMPM||C_max` is NP-complete.** Source: Garey and Johnson (1979), [SS8], and Garey and
-Johnson (1978), via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Chapter 10; Brucker and
-Knust, class "Multipurpose machine problems". -/
-public theorem_wanted multipurposeParallelMachinesMakespan_npComplete :
-    multipurposeParallelMachinesMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelMachinesMakespanDec
+/-- **`PMPM||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelMachinesMakespan_mem_NP :
+    multipurposeParallelMachinesMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM||C_max`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS8], and Garey and Johnson
+(1978), via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Chapter 10; Brucker and Knust, class
+"Multipurpose machine problems". -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelMachinesMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelMachinesMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesMakespan

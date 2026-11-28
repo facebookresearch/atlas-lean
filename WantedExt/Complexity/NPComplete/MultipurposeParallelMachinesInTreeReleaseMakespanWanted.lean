@@ -23,6 +23,7 @@ Chapter 10 (multi-purpose machines).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -114,13 +115,18 @@ noncomputable def multipurposeParallelMachinesInTreeReleaseMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelMachinesInTreeReleaseMakespanFeasible i)
   | none => false
 
-/-- **MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max` is NP-complete.** Source:
-Brucker, Garey and Johnson (1977); Brucker and Knust, *Complexity results for scheduling
-problems*. -/
-public theorem_wanted multipurposeParallelMachinesInTreeReleaseMakespan_npComplete :
-    multipurposeParallelMachinesInTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelMachinesInTreeReleaseMakespanDec
+/-- **MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max` belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelMachinesInTreeReleaseMakespan_mem_NP :
+    multipurposeParallelMachinesInTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Garey and Johnson (1977); Brucker and Knust,
+*Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelMachinesInTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelMachinesInTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesInTreeReleaseMakespan

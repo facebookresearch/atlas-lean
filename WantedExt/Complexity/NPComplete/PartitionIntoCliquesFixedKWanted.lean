@@ -23,6 +23,7 @@ Theoretical Computer Science 1 (1976), 237-267, doi:10.1016/0304-3975(76)90059-1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,17 @@ noncomputable def partitionIntoCliquesFixedKDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES is NP-complete for every fixed `K ≥ 3`.** Source: Garey and Johnson
-(1979), [GT15], comment; Karp (1972). -/
-public theorem_wanted partitionIntoCliquesFixedK_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    partitionIntoCliquesFixedKDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (partitionIntoCliquesFixedKDec k)
+/-- **PARTITION INTO CLIQUES belongs to NP for every fixed `K ≥ 3`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesFixedK_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    partitionIntoCliquesFixedKDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES for every fixed `K ≥ 3`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT15], comment; Karp (1972). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesFixedK (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (partitionIntoCliquesFixedKDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesFixedK

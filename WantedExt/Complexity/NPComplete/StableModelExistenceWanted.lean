@@ -19,6 +19,7 @@ programming", Logic Programming: Proceedings of the Fifth International Conferen
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,11 +85,17 @@ noncomputable def stableModelExistenceDec :
   | some P => decide (StableModelExistenceFeasible P)
   | none => false
 
-/-- **STABLE MODEL EXISTENCE is NP-complete.** Source: Marek and Truszczyński (1991). -/
-public theorem_wanted stableModelExistence_npComplete :
-    stableModelExistenceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L stableModelExistenceDec
+/-- **STABLE MODEL EXISTENCE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted stableModelExistence_mem_NP :
+    stableModelExistenceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STABLE MODEL EXISTENCE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Marek and Truszczyński (1991). -/
+public theorem_wanted satDec_polyManyOneRed_stableModelExistence :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec stableModelExistenceDec
 
 end MetaMathlibExt.Complexity.NPComplete.StableModelExistence

@@ -23,6 +23,7 @@ Ullman (1975).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -164,12 +165,18 @@ noncomputable def multipurposeFlowShopPrecedenceMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeFlowShopPrecedenceMakespanFeasible i)
   | none => false
 
-/-- **`FMPM|prec; p_ij = 1|C_max` is NP-complete.** Source: Brucker (2007), Chapter 10 and
-Table 5.3; Ullman (1975); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multipurposeFlowShopPrecedenceMakespan_npComplete :
-    multipurposeFlowShopPrecedenceMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeFlowShopPrecedenceMakespanDec
+/-- **`FMPM|prec; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeFlowShopPrecedenceMakespan_mem_NP :
+    multipurposeFlowShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `FMPM|prec; p_ij = 1|C_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2007), Chapter 10 and Table 5.3; Ullman (1975);
+Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeFlowShopPrecedenceMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeFlowShopPrecedenceMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespan

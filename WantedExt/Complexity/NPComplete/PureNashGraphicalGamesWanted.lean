@@ -16,6 +16,7 @@ Artificial Intelligence Research 24 (2005), 357-406, doi:10.1613/jair.1683, Theo
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import Batteries.Data.List.Basic
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -123,12 +124,17 @@ noncomputable def pureNashGraphicalGamesDec :
   | some i => decide (WellFormed i ∧ PureNashGraphicalGamesFeasible i)
   | none => false
 
-/-- **PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood) is NP-complete.**
-Source: Gottlob, Greco and Scarcello (2005), Theorem 3.1. -/
-public theorem_wanted pureNashGraphicalGames_npComplete :
-    pureNashGraphicalGamesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pureNashGraphicalGamesDec
+/-- **PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pureNashGraphicalGames_mem_NP :
+    pureNashGraphicalGamesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Gottlob, Greco and Scarcello (2005), Theorem 3.1. -/
+public theorem_wanted satDec_polyManyOneRed_pureNashGraphicalGames :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pureNashGraphicalGamesDec
 
 end MetaMathlibExt.Complexity.NPComplete.PureNashGraphicalGames

@@ -17,6 +17,7 @@ Discrete Applied Mathematics 10 (1985), 139-153.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,18 +90,19 @@ noncomputable def partitionIntoP3sDec :
   | some i => decide (WellFormed i ∧ PartitionIntoP3sFeasible i)
   | none => false
 
-/-- **PARTITION INTO PATHS OF LENGTH 2 is NP-complete.** The decision problem PARTITION INTO PATHS
-OF LENGTH 2 belongs to NP, and every decision problem in NP has a polynomial-time many-one
-reduction to it.
+/-- **PARTITION INTO PATHS OF LENGTH 2 belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoP3s_mem_NP :
+    partitionIntoP3sDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S.
-Johnson, *Computers and Intractability* (1979), PARTITION INTO PATHS; M. E. Dyer and A. M.
-Frieze, "On the complexity of partitioning graphs into connected subgraphs", Discrete
-Applied Mathematics 10 (1985), 139-153. -/
-public theorem_wanted partitionIntoP3s_npComplete :
-    partitionIntoP3sDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoP3sDec
+/-- **SAT reduces to PARTITION INTO PATHS OF LENGTH 2.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), PARTITION INTO PATHS; M. E. Dyer and A. M. Frieze, "On the complexity of
+partitioning graphs into connected subgraphs", Discrete Applied Mathematics 10 (1985), 139-153. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoP3s :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoP3sDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoP3s

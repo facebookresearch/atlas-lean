@@ -22,6 +22,7 @@ doi:10.1287/opre.26.1.141.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,18 @@ noncomputable def sequencingToMinimizeMaximumCumulativeCostDec :
   | some i => decide (WellFormed i ∧ SequencingToMinimizeMaximumCumulativeCostFeasible i)
   | none => false
 
-/-- **SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST is NP-complete.** Source: Garey and
-Johnson (1979), [SS7] (Abdel-Wahab 1976); Abdel-Wahab and Kameda (1978). -/
-public theorem_wanted sequencingToMinimizeMaximumCumulativeCost_npComplete :
-    sequencingToMinimizeMaximumCumulativeCostDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sequencingToMinimizeMaximumCumulativeCostDec
+/-- **SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted sequencingToMinimizeMaximumCumulativeCost_mem_NP :
+    sequencingToMinimizeMaximumCumulativeCostDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS7] (Abdel-Wahab 1976);
+Abdel-Wahab and Kameda (1978). -/
+public theorem_wanted satDec_polyManyOneRed_sequencingToMinimizeMaximumCumulativeCost :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sequencingToMinimizeMaximumCumulativeCostDec
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCost

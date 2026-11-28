@@ -24,6 +24,7 @@ trees", Discrete Mathematics 13 (1975), 237-249, doi:10.1016/0012-365X(75)90021-
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -99,13 +100,18 @@ noncomputable def simpleMaxCutRootedDirectedPathGraphsDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT for rooted directed path graphs is NP-complete.**
-Source: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022);
-Adhikary, Bose, Mukherjee and Roy (2023). -/
-public theorem_wanted simpleMaxCutRootedDirectedPathGraphs_npComplete :
-    simpleMaxCutRootedDirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutRootedDirectedPathGraphsDec
+/-- **SIMPLE MAX CUT for rooted directed path graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutRootedDirectedPathGraphs_mem_NP :
+    simpleMaxCutRootedDirectedPathGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT for rooted directed path graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and
+Silva (2022); Adhikary, Bose, Mukherjee and Roy (2023). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutRootedDirectedPathGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutRootedDirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutRootedDirectedPathGraphs

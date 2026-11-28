@@ -17,6 +17,7 @@ doi:10.37236/1779 (Definition 2.1; Theorem 7.2).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -100,12 +101,18 @@ noncomputable def starThreeColorabilityPlanarBipartiteDec :
   | some i => decide (WellFormed i ∧ StarThreeColorabilityPlanarBipartiteFeasible i)
   | none => false
 
-/-- **STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS is NP-complete.** Source: Albertson,
-Chappell, Kierstead, Kündgen and Ramamurthi (2004), Theorem 7.2. -/
-public theorem_wanted starThreeColorabilityPlanarBipartite_npComplete :
-    starThreeColorabilityPlanarBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L starThreeColorabilityPlanarBipartiteDec
+/-- **STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted starThreeColorabilityPlanarBipartite_mem_NP :
+    starThreeColorabilityPlanarBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Albertson, Chappell, Kierstead, Kündgen and Ramamurthi
+(2004), Theorem 7.2. -/
+public theorem_wanted satDec_polyManyOneRed_starThreeColorabilityPlanarBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec starThreeColorabilityPlanarBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.StarThreeColorabilityPlanarBipartite

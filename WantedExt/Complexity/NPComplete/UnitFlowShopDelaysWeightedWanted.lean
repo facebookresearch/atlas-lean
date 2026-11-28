@@ -20,6 +20,7 @@ transportation delays" (minimal NP-hard `F2|p_ij=1;t_i|Σw_iC_i`, Brucker et al.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,17 @@ noncomputable def unitFlowShopDelaysWeightedDec :
   | some i => decide (WellFormed i ∧ UnitFlowShopDelaysWeightedFeasible i)
   | none => false
 
-/-- **F2|p_ij=1;t_j|Σw_jC_j is NP-complete.**
-Source: Brucker, Cheng, Knust and Shakhlevich (2004). -/
-public theorem_wanted unitFlowShopDelaysWeighted_npComplete :
-    unitFlowShopDelaysWeightedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitFlowShopDelaysWeightedDec
+/-- **F2|p_ij=1;t_j|Σw_jC_j belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted unitFlowShopDelaysWeighted_mem_NP :
+    unitFlowShopDelaysWeightedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to F2|p_ij=1;t_j|Σw_jC_j.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Cheng, Knust and Shakhlevich (2004). -/
+public theorem_wanted satDec_polyManyOneRed_unitFlowShopDelaysWeighted :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitFlowShopDelaysWeightedDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopDelaysWeighted

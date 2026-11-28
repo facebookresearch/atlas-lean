@@ -20,6 +20,7 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,18 @@ noncomputable def twoMachineOpenShopTwoDelayValuesDec :
   | some i => decide (WellFormed i ∧ TwoMachineOpenShopTwoDelayValuesFeasible i)
   | none => false
 
-/-- **TWO-MACHINE OPEN SHOP WITH TWO DELAY VALUES is NP-complete.** Source: Yu (1996),
-Chapter 2, Theorem 4; Brucker and Knust (classification tables). -/
-public theorem_wanted twoMachineOpenShopTwoDelayValues_npComplete :
-    twoMachineOpenShopTwoDelayValuesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineOpenShopTwoDelayValuesDec
+/-- **TWO-MACHINE OPEN SHOP WITH TWO DELAY VALUES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineOpenShopTwoDelayValues_mem_NP :
+    twoMachineOpenShopTwoDelayValuesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-MACHINE OPEN SHOP WITH TWO DELAY VALUES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yu (1996), Chapter 2, Theorem 4; Brucker and Knust
+(classification tables). -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineOpenShopTwoDelayValues :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineOpenShopTwoDelayValuesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopTwoDelayValues

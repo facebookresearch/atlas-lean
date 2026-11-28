@@ -21,6 +21,7 @@ Table 1 (MAX CUT on CLAW-FREE: N [20], [20] = Bodlaender and Jansen).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
@@ -84,12 +85,17 @@ noncomputable def simpleMaxCutClawFreeDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT for claw-free graphs is NP-complete.**
-Source: Bodlaender and Jansen (2000). -/
-public theorem_wanted simpleMaxCutClawFree_npComplete :
-    simpleMaxCutClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutClawFreeDec
+/-- **SIMPLE MAX CUT for claw-free graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutClawFree_mem_NP :
+    simpleMaxCutClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT for claw-free graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender and Jansen (2000). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutClawFree

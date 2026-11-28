@@ -18,6 +18,7 @@ problem Monopolarity: NP-complete [Churchley and Huang 2014].
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -83,12 +84,17 @@ noncomputable def monopolarityTriangleFreeDec :
   | some i => decide (WellFormed i ∧ MonopolarityTriangleFreeFeasible i)
   | none => false
 
-/-- **MONOPOLARITY OF TRIANGLE-FREE GRAPHS is NP-complete.**
-Source: Churchley and Huang (2014). -/
-public theorem_wanted monopolarityTriangleFree_npComplete :
-    monopolarityTriangleFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monopolarityTriangleFreeDec
+/-- **MONOPOLARITY OF TRIANGLE-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted monopolarityTriangleFree_mem_NP :
+    monopolarityTriangleFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MONOPOLARITY OF TRIANGLE-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Churchley and Huang (2014). -/
+public theorem_wanted satDec_polyManyOneRed_monopolarityTriangleFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monopolarityTriangleFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonopolarityTriangleFree

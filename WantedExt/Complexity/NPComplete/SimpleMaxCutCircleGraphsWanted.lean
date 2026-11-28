@@ -28,6 +28,7 @@ doi:10.1109/12.46286.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -102,13 +103,19 @@ noncomputable def simpleMaxCutCircleGraphsDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT for circle graphs is NP-complete.** Source: Garey and Johnson (1979),
-[ND16]; Masuda, Nakajima, Kashiwabara and Fujisawa (1990); Buchheim and Zheng (2006),
-Theorem 1; de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
-public theorem_wanted simpleMaxCutCircleGraphs_npComplete :
-    simpleMaxCutCircleGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutCircleGraphsDec
+/-- **SIMPLE MAX CUT for circle graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutCircleGraphs_mem_NP :
+    simpleMaxCutCircleGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT for circle graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; Masuda, Nakajima,
+Kashiwabara and Fujisawa (1990); Buchheim and Zheng (2006), Theorem 1; de Figueiredo, de Melo,
+Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutCircleGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutCircleGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCircleGraphs

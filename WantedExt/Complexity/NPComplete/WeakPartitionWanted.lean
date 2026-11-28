@@ -76,12 +76,18 @@ noncomputable def weakPartitionDec :
   | some i => decide (WellFormed i ∧ WeakPartitionFeasible i)
   | none => false
 
-/-- **WEAK PARTITION is NP-complete.** Source: Johnson, NP-completeness column (1982), problem
-[9]; Shamir (1979); van Emde Boas (1981). -/
-public theorem_wanted weakPartition_npComplete :
-    weakPartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L weakPartitionDec
+/-- **WEAK PARTITION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted weakPartition_mem_NP :
+    weakPartitionDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to WEAK PARTITION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [9]; Shamir
+(1979); van Emde Boas (1981). -/
+public theorem_wanted partitionDec_polyManyOneRed_weakPartition :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec weakPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeakPartition

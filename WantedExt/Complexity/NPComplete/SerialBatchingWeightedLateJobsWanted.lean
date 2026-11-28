@@ -19,6 +19,7 @@ Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,17 @@ noncomputable def serialBatchingWeightedLateJobsDec :
   | some i => decide (WellFormed i ∧ SerialBatchingWeightedLateJobsFeasible i)
   | none => false
 
-/-- **SERIAL-BATCHING WEIGHTED NUMBER OF LATE JOBS (`1|s-batch|∑ w_i U_i`) is NP-complete.**
-Source: Brucker and Kovalyov (1996); Karp (1972). -/
-public theorem_wanted serialBatchingWeightedLateJobs_npComplete :
-    serialBatchingWeightedLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L serialBatchingWeightedLateJobsDec
+/-- **SERIAL-BATCHING WEIGHTED NUMBER OF LATE JOBS (`1|s-batch|∑ w_i U_i`) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted serialBatchingWeightedLateJobs_mem_NP :
+    serialBatchingWeightedLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SERIAL-BATCHING WEIGHTED NUMBER OF LATE JOBS (`1|s-batch|∑ w_i U_i`).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Kovalyov (1996); Karp (1972). -/
+public theorem_wanted satDec_polyManyOneRed_serialBatchingWeightedLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec serialBatchingWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobs

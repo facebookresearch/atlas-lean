@@ -22,6 +22,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "hamilt
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def treewidthHamiltonianDec :
   | some i => decide (HamiltonianWellFormed i ∧ TreewidthFeasible i)
   | none => false
 
-/-- **TREEWIDTH on Hamiltonian graphs is NP-complete.** Source: Cavallaro (2019), Theorem 7.3;
-Arnborg, Corneil and Proskurowski (1987) (parent problem). -/
-public theorem_wanted treewidthHamiltonian_npComplete :
-    treewidthHamiltonianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treewidthHamiltonianDec
+/-- **TREEWIDTH on Hamiltonian graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted treewidthHamiltonian_mem_NP :
+    treewidthHamiltonianDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREEWIDTH on Hamiltonian graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cavallaro (2019), Theorem 7.3; Arnborg, Corneil and
+Proskurowski (1987) (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_treewidthHamiltonian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treewidthHamiltonianDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthHamiltonian

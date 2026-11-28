@@ -19,6 +19,7 @@ F. F. Yao, "Graph 2-isomorphism is NP-complete", Information Processing Letters 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,18 @@ noncomputable def partitionedGraphIsomorphismDec :
   | some i => decide (WellFormed i ∧ PartitionedGraphIsomorphismFeasible i)
   | none => false
 
-/-- **PARTITIONED GRAPH ISOMORPHISM is NP-complete.** Source: Johnson, NP-completeness column
-(1982), problem [2]; Yao (1979). -/
-public theorem_wanted partitionedGraphIsomorphism_npComplete :
-    partitionedGraphIsomorphismDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionedGraphIsomorphismDec
+/-- **PARTITIONED GRAPH ISOMORPHISM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partitionedGraphIsomorphism_mem_NP :
+    partitionedGraphIsomorphismDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITIONED GRAPH ISOMORPHISM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [2]; Yao
+(1979). -/
+public theorem_wanted satDec_polyManyOneRed_partitionedGraphIsomorphism :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionedGraphIsomorphismDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionedGraphIsomorphism

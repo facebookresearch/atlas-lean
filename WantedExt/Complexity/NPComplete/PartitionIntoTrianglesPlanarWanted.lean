@@ -23,6 +23,7 @@ M. E. Dyer and A. M. Frieze, "Planar 3DM is NP-complete", Journal of Algorithms 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,13 +76,18 @@ noncomputable def partitionIntoTrianglesPlanarDec :
   | some i => decide (WellFormed i ∧ PartitionIntoTriangles.PartitionIntoTrianglesFeasible i)
   | none => false
 
-/-- **PARTITION INTO TRIANGLES is NP-complete for planar graphs.** Source: Garey and Johnson
-(1979), [GT11]; Johnson, NP-completeness column (1984); Berman, Johnson, Leighton, Shor and
-Snyder (1990); Dyer and Frieze (1986). -/
-public theorem_wanted partitionIntoTrianglesPlanar_npComplete :
-    partitionIntoTrianglesPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoTrianglesPlanarDec
+/-- **PARTITION INTO TRIANGLES belongs to NP for planar graphs.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoTrianglesPlanar_mem_NP :
+    partitionIntoTrianglesPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO TRIANGLES for planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT11]; Johnson, NP-completeness
+column (1984); Berman, Johnson, Leighton, Shor and Snyder (1990); Dyer and Frieze (1986). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoTrianglesPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoTrianglesPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoTrianglesPlanar

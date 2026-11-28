@@ -26,6 +26,7 @@ machines).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -148,13 +149,19 @@ noncomputable def multipurposeUniformMachinesUnitChainsMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeUniformMachinesUnitChainsMakespanFeasible i)
   | none => false
 
-/-- **`QMPM|chains;p_i=1|C_max` is NP-complete.** Source: Brucker and Knust's classification
-(Kubiak 1988); Hoogeveen, van de Velde and Veltman (1994), Theorem 2.7, via the case of two
-machines of speed `1`. -/
-public theorem_wanted multipurposeUniformMachinesUnitChainsMakespan_npComplete :
-    multipurposeUniformMachinesUnitChainsMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeUniformMachinesUnitChainsMakespanDec
+/-- **`QMPM|chains;p_i=1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeUniformMachinesUnitChainsMakespan_mem_NP :
+    multipurposeUniformMachinesUnitChainsMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `QMPM|chains;p_i=1|C_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (Kubiak 1988);
+Hoogeveen, van de Velde and Veltman (1994), Theorem 2.7, via the case of two machines of speed
+`1`. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeUniformMachinesUnitChainsMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeUniformMachinesUnitChainsMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeUniformMachinesUnitChainsMakespan

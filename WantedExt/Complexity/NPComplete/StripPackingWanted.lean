@@ -16,6 +16,7 @@ aligned, no rotations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,15 +89,18 @@ noncomputable def stripPackingDec :
   | some i => decide (WellFormed i ∧ StripPackingFeasible i)
   | none => false
 
-/-- **STRIP PACKING is NP-complete.** The STRIP PACKING decision problem belongs to NP, and every
-decision problem $L$ in NP reduces to STRIP PACKING by a polynomial-time many-one reduction.
+/-- **STRIP PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted stripPacking_mem_NP :
+    stripPackingDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
+/-- **SAT reduces to STRIP PACKING.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), STRIP PACKING (axis-aligned, no rotations). -/
-public theorem_wanted stripPacking_npComplete :
-    stripPackingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L stripPackingDec
+public theorem_wanted satDec_polyManyOneRed_stripPacking :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec stripPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.StripPacking

@@ -20,6 +20,7 @@ ISGCI, class "2-interval" (gc_40), problem Maximum cut, NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,18 @@ noncomputable def simpleMaxCutTwoIntervalDec :
   | some i => decide (WellFormed i ∧ SimpleMaxCutTwoIntervalFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on 2-interval graphs is NP-complete.** Source: Adhikary, Bose, Mukherjee
-and Roy (2023), Theorem 1 (interval graphs are 2-interval graphs); ISGCI (gc_40). -/
-public theorem_wanted simpleMaxCutTwoInterval_npComplete :
-    simpleMaxCutTwoIntervalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutTwoIntervalDec
+/-- **SIMPLE MAX CUT on 2-interval graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutTwoInterval_mem_NP :
+    simpleMaxCutTwoIntervalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on 2-interval graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Adhikary, Bose, Mukherjee and Roy (2023), Theorem 1
+(interval graphs are 2-interval graphs); ISGCI (gc_40). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutTwoInterval :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutTwoIntervalDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutTwoInterval

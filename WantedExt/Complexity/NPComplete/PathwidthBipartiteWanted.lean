@@ -18,6 +18,7 @@ Wikipedia, "Pathwidth" (section "Computing path-decompositions"), which records 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
@@ -80,12 +81,17 @@ noncomputable def pathwidthBipartiteDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphs.PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH OF BIPARTITE GRAPHS is NP-complete.**
-Source: Kloks, Bodlaender, Müller and Kratsch (1993). -/
-public theorem_wanted pathwidthBipartite_npComplete :
-    pathwidthBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathwidthBipartiteDec
+/-- **PATHWIDTH OF BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pathwidthBipartite_mem_NP :
+    pathwidthBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATHWIDTH OF BIPARTITE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kloks, Bodlaender, Müller and Kratsch (1993). -/
+public theorem_wanted satDec_polyManyOneRed_pathwidthBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathwidthBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthBipartite

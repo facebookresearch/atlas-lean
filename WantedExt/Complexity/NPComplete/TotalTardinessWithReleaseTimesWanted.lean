@@ -23,6 +23,7 @@ reduces to `n|1|rⱼ ≥ 0, wⱼ = 1|∑ wⱼTⱼ`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -119,13 +120,18 @@ noncomputable def totalTardinessWithReleaseTimesDec :
   | some i => decide (WellFormed i ∧ TotalTardinessWithReleaseTimesFeasible i)
   | none => false
 
-/-- **SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES is NP-complete.** Source:
-Garey and Johnson (1979), [SS5], comment, and [SS1]; Lenstra, Rinnooy Kan, and Brucker (1977),
-Theorems 4(a) and 1(j). -/
-public theorem_wanted totalTardinessWithReleaseTimes_npComplete :
-    totalTardinessWithReleaseTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L totalTardinessWithReleaseTimesDec
+/-- **SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted totalTardinessWithReleaseTimes_mem_NP :
+    totalTardinessWithReleaseTimesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS5], comment, and [SS1];
+Lenstra, Rinnooy Kan, and Brucker (1977), Theorems 4(a) and 1(j). -/
+public theorem_wanted satDec_polyManyOneRed_totalTardinessWithReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec totalTardinessWithReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TotalTardinessWithReleaseTimes

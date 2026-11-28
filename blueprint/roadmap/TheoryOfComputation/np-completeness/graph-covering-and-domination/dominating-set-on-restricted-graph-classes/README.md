@@ -113,4 +113,6 @@
 - [Well-formed instances of UPPER DOMINATION](well-formed-22.md)
 - [Feasible instances of UPPER DOMINATION](upper-domination-feasible.md)
 - [UPPER DOMINATION as a decision problem](upper-domination-dec.md)
+- [UPPER DOMINATION belongs to NP](upper-domination-mem-np.md)
+- [SAT reduces to UPPER DOMINATION](sat-dec-poly-many-one-red-upper-dominati.md)
 - [UPPER DOMINATION is NP-complete](upper-domination-np-complete.md)

@@ -22,6 +22,7 @@ doi:10.37236/13205).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -107,12 +108,18 @@ noncomputable def treewidthDec :
   | some i => decide (WellFormed i ∧ TreewidthFeasible i)
   | none => false
 
-/-- **TREEWIDTH is NP-complete.** Source: Arnborg, Corneil and Proskurowski (1987); Bodlaender et
-al. (2025), Section 2. -/
-public theorem_wanted treewidth_npComplete :
-    treewidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treewidthDec
+/-- **TREEWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted treewidth_mem_NP :
+    treewidthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREEWIDTH.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Arnborg, Corneil and Proskurowski (1987); Bodlaender et al.
+(2025), Section 2. -/
+public theorem_wanted satDec_polyManyOneRed_treewidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treewidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.Treewidth

@@ -21,6 +21,7 @@ L. Stockmeyer, "Planar 3-colorability is polynomial complete", ACM SIGACT News 5
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -85,12 +86,18 @@ noncomputable def planarDegreeFourThreeColorabilityDec :
   | some i => decide (WellFormed i ∧ PlanarDegreeFourThreeColorabilityFeasible i)
   | none => false
 
-/-- **PLANAR GRAPH 3-COLORABILITY (maximum degree 4) is NP-complete.** Source: Garey and
-Johnson (1979), [GT4]; Garey, Johnson and Stockmeyer (1976). -/
-public theorem_wanted planarDegreeFourThreeColorability_npComplete :
-    planarDegreeFourThreeColorabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarDegreeFourThreeColorabilityDec
+/-- **PLANAR GRAPH 3-COLORABILITY (maximum degree 4) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted planarDegreeFourThreeColorability_mem_NP :
+    planarDegreeFourThreeColorabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR GRAPH 3-COLORABILITY (maximum degree 4).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Garey, Johnson and
+Stockmeyer (1976). -/
+public theorem_wanted satDec_polyManyOneRed_planarDegreeFourThreeColorability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarDegreeFourThreeColorabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorability

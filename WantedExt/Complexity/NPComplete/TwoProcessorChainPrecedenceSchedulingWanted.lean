@@ -24,6 +24,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problems [SS8] MULTIPROCESSOR 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def twoProcessorChainPrecedenceSchedulingDec :
   | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingFeasible i)
   | none => false
 
-/-- **IDENTICAL PARALLEL MACHINE SCHEDULING P2|chains|Cmax is NP-complete.** Source: Du, Leung,
-and Young (1991); Brucker and Knust's classification (`P2|chains|C_max`). -/
-public theorem_wanted twoProcessorChainPrecedenceScheduling_npComplete :
-    twoProcessorChainPrecedenceSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorChainPrecedenceSchedulingDec
+/-- **IDENTICAL PARALLEL MACHINE SCHEDULING P2|chains|Cmax belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorChainPrecedenceScheduling_mem_NP :
+    twoProcessorChainPrecedenceSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to IDENTICAL PARALLEL MACHINE SCHEDULING P2|chains|Cmax.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Du, Leung, and Young (1991); Brucker and Knust's
+classification (`P2|chains|C_max`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorChainPrecedenceScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorChainPrecedenceSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorChainPrecedenceScheduling

@@ -19,6 +19,7 @@ recorded in P. Brucker and S. Knust, "Complexity results for scheduling problems
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,17 @@ noncomputable def unitJobShopReleaseWeightedDec :
   | some i => decide (WellFormed i ∧ UnitJobShopReleaseWeightedFeasible i)
   | none => false
 
-/-- **J2|p_ij=1;r_j|Σw_jC_j is NP-complete.**
-Source: Timkovsky (1998). -/
-public theorem_wanted unitJobShopReleaseWeighted_npComplete :
-    unitJobShopReleaseWeightedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitJobShopReleaseWeightedDec
+/-- **J2|p_ij=1;r_j|Σw_jC_j belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted unitJobShopReleaseWeighted_mem_NP :
+    unitJobShopReleaseWeightedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to J2|p_ij=1;r_j|Σw_jC_j.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998). -/
+public theorem_wanted satDec_polyManyOneRed_unitJobShopReleaseWeighted :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitJobShopReleaseWeightedDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitJobShopReleaseWeighted

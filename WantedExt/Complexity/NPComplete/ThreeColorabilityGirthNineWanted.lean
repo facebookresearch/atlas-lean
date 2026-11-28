@@ -27,6 +27,7 @@ problem 3-Colourability: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Girth
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,13 +88,18 @@ noncomputable def threeColorabilityGirthNineDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF GRAPHS OF GIRTH AT LEAST 9 is NP-complete.** Source: Garey and Johnson
-(1979), [GT4]; Kamiński and Lozin (2007), Theorem 2.3; Emden-Weinert, Hougardy and Kreuter
-(1998). -/
-public theorem_wanted threeColorabilityGirthNine_npComplete :
-    threeColorabilityGirthNineDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityGirthNineDec
+/-- **3-COLORABILITY OF GRAPHS OF GIRTH AT LEAST 9 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityGirthNine_mem_NP :
+    threeColorabilityGirthNineDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF GRAPHS OF GIRTH AT LEAST 9.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Kamiński and Lozin (2007),
+Theorem 2.3; Emden-Weinert, Hougardy and Kreuter (1998). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityGirthNine :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityGirthNineDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityGirthNine

@@ -17,6 +17,7 @@ are NP-complete via parsimonious reductions", Information and Computation 207 (2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,20 +90,30 @@ noncomputable def twoColorDec :
   | some i => decide (WellFormedTwo i ∧ TantrixRotationPuzzleFeasible i)
   | none => false
 
-/-- **The three-color Tantrix rotation puzzle (3-TRP) is NP-complete.** Source: Baumeister and
-Rothe (2009). -/
-public theorem_wanted threeColor_npComplete :
-    threeColorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorDec
+/-- **The three-color Tantrix rotation puzzle (3-TRP) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColor_mem_NP :
+    threeColorDec ∈ Cslib.Complexity.NP
 
-/-- **The two-color Tantrix rotation puzzle (2-TRP) is NP-complete.** Source: Baumeister and
-Rothe (2009). -/
-public theorem_wanted twoColor_npComplete :
-    twoColorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoColorDec
+/-- **SAT reduces to The three-color Tantrix rotation puzzle (3-TRP).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
+public theorem_wanted satDec_polyManyOneRed_threeColor :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorDec
+
+/-- **The two-color Tantrix rotation puzzle (2-TRP) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoColor_mem_NP :
+    twoColorDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to The two-color Tantrix rotation puzzle (2-TRP).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
+public theorem_wanted satDec_polyManyOneRed_twoColor :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoColorDec
 
 end MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeTwoColors

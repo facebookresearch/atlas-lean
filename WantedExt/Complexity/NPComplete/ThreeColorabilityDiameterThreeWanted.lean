@@ -17,6 +17,7 @@ small diameter graphs", Algorithmica 74(1) (2016), 385-414, doi:10.1007/s00453-0
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,12 +87,17 @@ noncomputable def threeColorabilityDiameterThreeDec :
   | some i => decide (WellFormed i ∧ ThreeColorabilityDiameterThreeFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 is NP-complete.** Source: Mertzios and
-Spirakis (2016), Theorem 6. -/
-public theorem_wanted threeColorabilityDiameterThree_npComplete :
-    threeColorabilityDiameterThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityDiameterThreeDec
+/-- **3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityDiameterThree_mem_NP :
+    threeColorabilityDiameterThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Mertzios and Spirakis (2016), Theorem 6. -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityDiameterThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityDiameterThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityDiameterThree

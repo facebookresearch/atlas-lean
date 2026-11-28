@@ -22,6 +22,7 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry `J3|
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,13 +76,19 @@ noncomputable def threeProcessorJobShopThreeJobsDec :
   | some i => decide (RestrictedWellFormed i ∧ JobShopSchedulingFeasible i)
   | none => false
 
-/-- **JOB-SHOP SCHEDULING remains NP-complete with `m = 3` processors and three jobs
-(`J3|n=3|C_max`).** Source: Sotskov and Shakhlevich (1995); Brucker and Knust's
+/-- **JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors and three jobs (`J3|n=3|C_max`).**
+A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeProcessorJobShopThreeJobs_mem_NP :
+    threeProcessorJobShopThreeJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors and three jobs
+(`J3|n=3|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995); Brucker and Knust's
 classification; Garey and Johnson (1979), [SS18] (the parent problem). -/
-public theorem_wanted threeProcessorJobShopThreeJobs_npComplete :
-    threeProcessorJobShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorJobShopThreeJobsDec
+public theorem_wanted satDec_polyManyOneRed_threeProcessorJobShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorJobShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobs

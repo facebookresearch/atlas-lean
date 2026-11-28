@@ -25,6 +25,7 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,13 +82,20 @@ noncomputable def threeProcessorUnitJobShopDec :
   | some i => decide (RestrictedWellFormed i ∧ JobShopSchedulingFeasible i)
   | none => false
 
-/-- **JOB-SHOP SCHEDULING remains NP-complete with `m = 3` processors when every task has
-length `1` (`J3|p_ij=1|C_max`).** Source: Lenstra and Rinnooy Kan (1979); Garey and Johnson
-(1979), [SS18], comment; Brucker and Knust's classification. -/
-public theorem_wanted threeProcessorUnitJobShop_npComplete :
-    threeProcessorUnitJobShopDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorUnitJobShopDec
+/-- **JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when every task has length `1`
+(`J3|p_ij=1|C_max`).** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted threeProcessorUnitJobShop_mem_NP :
+    threeProcessorUnitJobShopDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1`
+(`J3|p_ij=1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1979); Garey and Johnson (1979),
+[SS18], comment; Brucker and Knust's classification. -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorUnitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorUnitJobShopDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitJobShop

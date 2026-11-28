@@ -21,6 +21,7 @@ dedicated processors", which lists the problem as minimal NP-hard with this attr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -78,13 +79,19 @@ noncomputable def unitDedicatedProcessorCompletionTimeDec :
   | some i => decide (WellFormed i ∧ UnitDedicatedProcessorCompletionTimeFeasible i)
   | none => false
 
-/-- **UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with total completion time bound
-(`P|fixⱼ, pⱼ = 1|∑ Cⱼ`) is NP-complete.** Source: Hoogeveen, van de Velde and Veltman (1994),
-Theorem 3.5. -/
-public theorem_wanted unitDedicatedProcessorCompletionTime_npComplete :
-    unitDedicatedProcessorCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitDedicatedProcessorCompletionTimeDec
+/-- **UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with total completion time bound (`P|fixⱼ, pⱼ = 1|∑
+Cⱼ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted unitDedicatedProcessorCompletionTime_mem_NP :
+    unitDedicatedProcessorCompletionTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with total completion time bound
+(`P|fixⱼ, pⱼ = 1|∑ Cⱼ`).** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 3.5. -/
+public theorem_wanted satDec_polyManyOneRed_unitDedicatedProcessorCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitDedicatedProcessorCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitDedicatedProcessorCompletionTime

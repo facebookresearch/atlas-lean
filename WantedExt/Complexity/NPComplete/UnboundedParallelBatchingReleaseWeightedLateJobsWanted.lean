@@ -20,6 +20,7 @@ batching), entry `1|p-batch;r_i|Σw_iU_i`.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -93,12 +94,18 @@ noncomputable def unboundedParallelBatchingReleaseWeightedLateJobsDec :
   | none => false
 
 /-- **UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES
-(`1|p-batch;r_i|Σw_iU_i`) is NP-complete.** Source: Brucker et al. (1998); Brucker and Knust,
-class bat_p. -/
-public theorem_wanted unboundedParallelBatchingReleaseWeightedLateJobs_npComplete :
-    unboundedParallelBatchingReleaseWeightedLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unboundedParallelBatchingReleaseWeightedLateJobsDec
+(`1|p-batch;r_i|Σw_iU_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted unboundedParallelBatchingReleaseWeightedLateJobs_mem_NP :
+    unboundedParallelBatchingReleaseWeightedLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES
+(`1|p-batch;r_i|Σw_iU_i`).** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
+public theorem_wanted satDec_polyManyOneRed_unboundedParallelBatchingReleaseWeightedLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unboundedParallelBatchingReleaseWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobs

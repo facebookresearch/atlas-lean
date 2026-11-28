@@ -21,6 +21,7 @@ cover number; communicated by P. Irzhavski). No published proof was found.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -90,12 +91,18 @@ noncomputable def partitionIntoCliquesLocallyConnectedDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES on locally connected graphs is NP-complete.** Source: ISGCI
-(`gc_932`, note `ref_1506`); Garey and Johnson (1979), [GT15] (parent problem). -/
-public theorem_wanted partitionIntoCliquesLocallyConnected_npComplete :
-    partitionIntoCliquesLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesLocallyConnectedDec
+/-- **PARTITION INTO CLIQUES on locally connected graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesLocallyConnected_mem_NP :
+    partitionIntoCliquesLocallyConnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES on locally connected graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI (`gc_932`, note `ref_1506`); Garey and Johnson
+(1979), [GT15] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesLocallyConnected

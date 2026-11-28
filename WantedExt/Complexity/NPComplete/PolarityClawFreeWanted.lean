@@ -17,6 +17,7 @@ graphs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -77,11 +78,17 @@ noncomputable def polarityClawFreeDec :
   | some i => decide (WellFormed i ∧ PolarityTwoKTwoCFiveFreeFeasible i)
   | none => false
 
-/-- **POLARITY OF CLAW-FREE GRAPHS is NP-complete.** Source: Churchley and Huang (2014). -/
-public theorem_wanted polarityClawFree_npComplete :
-    polarityClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L polarityClawFreeDec
+/-- **POLARITY OF CLAW-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted polarityClawFree_mem_NP :
+    polarityClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POLARITY OF CLAW-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Churchley and Huang (2014). -/
+public theorem_wanted satDec_polyManyOneRed_polarityClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec polarityClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolarityClawFree

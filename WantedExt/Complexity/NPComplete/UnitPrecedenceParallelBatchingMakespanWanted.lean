@@ -24,6 +24,7 @@ J. D. Ullman, "NP-complete scheduling problems", Journal of Computer and System 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def unitPrecedenceParallelBatchingMakespanDec :
   | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingFeasible i)
   | none => false
 
-/-- **PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max` is NP-complete.** Source: Brucker and
-Knust's classification (reduction from `P|prec;p_i=1|C_max`, Ullman 1975). -/
-public theorem_wanted unitPrecedenceParallelBatchingMakespan_npComplete :
-    unitPrecedenceParallelBatchingMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitPrecedenceParallelBatchingMakespanDec
+/-- **PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitPrecedenceParallelBatchingMakespan_mem_NP :
+    unitPrecedenceParallelBatchingMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (reduction from
+`P|prec;p_i=1|C_max`, Ullman 1975). -/
+public theorem_wanted satDec_polyManyOneRed_unitPrecedenceParallelBatchingMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitPrecedenceParallelBatchingMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespan

@@ -20,6 +20,7 @@ Job/Shop Scheduling Theory*, John Wiley & Sons, New York (1976), 139-164.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,13 +113,20 @@ noncomputable def resourceConstrainedSchedulingPrecedenceZeroOrBoundDec :
   | some i => decide (WellFormed i ∧ PrecedenceFeasible i)
   | none => false
 
-/-- **RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r = 1` and
-every requirement `0` or `B_1` is NP-complete.** Source: Garey and Johnson (1979), [SS10],
-comment; Ullman (1976). -/
-public theorem_wanted resourceConstrainedSchedulingPrecedenceZeroOrBound_npComplete :
-    resourceConstrainedSchedulingPrecedenceZeroOrBoundDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L resourceConstrainedSchedulingPrecedenceZeroOrBoundDec
+/-- **RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r = 1` and every
+requirement `0` or `B_1` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted resourceConstrainedSchedulingPrecedenceZeroOrBound_mem_NP :
+    resourceConstrainedSchedulingPrecedenceZeroOrBoundDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r
+= 1` and every requirement `0` or `B_1`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS10], comment; Ullman (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_resourceConstrainedSchedulingPrecedenceZeroOrBound :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec resourceConstrainedSchedulingPrecedenceZeroOrBoundDec
 
 end MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBound

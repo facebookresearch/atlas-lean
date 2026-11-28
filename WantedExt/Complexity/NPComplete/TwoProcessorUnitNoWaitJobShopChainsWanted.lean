@@ -23,6 +23,7 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -128,12 +129,18 @@ noncomputable def twoProcessorUnitNoWaitJobShopChainsDec :
   | some i => decide (WellFormed i ∧ TwoProcessorUnitNoWaitJobShopChainsFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS is NP-complete.** Source:
-Timkovsky (1998); Brucker and Knust's classification (`J2|chains; pᵢⱼ = 1; no-wait|C_max`). -/
-public theorem_wanted twoProcessorUnitNoWaitJobShopChains_npComplete :
-    twoProcessorUnitNoWaitJobShopChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitNoWaitJobShopChainsDec
+/-- **TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitNoWaitJobShopChains_mem_NP :
+    twoProcessorUnitNoWaitJobShopChainsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING WITH CHAINS.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust's classification
+(`J2|chains; pᵢⱼ = 1; no-wait|C_max`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitNoWaitJobShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitNoWaitJobShopChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChains

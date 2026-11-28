@@ -17,6 +17,7 @@ credited there to S. Even and D. S. Johnson, 1977, unpublished; transformation f
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def minimumEdgeCostFlowDec :
   | some i => decide (WellFormed i ∧ MinimumEdgeCostFlowFeasible i)
   | none => false
 
-/-- **MINIMUM EDGE-COST FLOW is NP-complete.** Source: Garey and Johnson (1979), [ND32] (Even and
-Johnson, 1977, unpublished). -/
-public theorem_wanted minimumEdgeCostFlow_npComplete :
-    minimumEdgeCostFlowDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumEdgeCostFlowDec
+/-- **MINIMUM EDGE-COST FLOW belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumEdgeCostFlow_mem_NP :
+    minimumEdgeCostFlowDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM EDGE-COST FLOW.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND32] (Even and Johnson, 1977,
+unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_minimumEdgeCostFlow :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumEdgeCostFlowDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlow

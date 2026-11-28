@@ -21,6 +21,7 @@ the strong sense, Brucker et al.).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -126,13 +127,18 @@ noncomputable def multipurposeParallelOutTreeMaxLatenessDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelOutTreeMaxLatenessFeasible i)
   | none => false
 
-/-- **`PMPM|outtree; pᵢ = 1|L_max` is NP-complete.**
-Source: Brucker, Garey and Johnson (1977),
-via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Table 5.3. -/
-public theorem_wanted multipurposeParallelOutTreeMaxLateness_npComplete :
-    multipurposeParallelOutTreeMaxLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelOutTreeMaxLatenessDec
+/-- **`PMPM|outtree; pᵢ = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelOutTreeMaxLateness_mem_NP :
+    multipurposeParallelOutTreeMaxLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM|outtree; pᵢ = 1|L_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Garey and Johnson (1977), via the case `μᵢ = {M₁,
+…, M_m}`; Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelOutTreeMaxLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelOutTreeMaxLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelOutTreeMaxLateness

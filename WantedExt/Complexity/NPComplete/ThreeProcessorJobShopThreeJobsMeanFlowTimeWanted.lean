@@ -22,6 +22,7 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry `J3|
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,13 +82,18 @@ noncomputable def threeProcessorJobShopThreeJobsMeanFlowTimeDec :
       TwoProcessorJobShopMeanFlowTime.TwoProcessorJobShopMeanFlowTimeFeasible i)
   | none => false
 
-/-- **THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs (`J3|n=3|ΣC_i`) is
-NP-complete.** Source: Sotskov and Shakhlevich (1995); Brucker and Knust's classification;
-Garey and Johnson (1979), [SS18] (the parent problem). -/
-public theorem_wanted threeProcessorJobShopThreeJobsMeanFlowTime_npComplete :
-    threeProcessorJobShopThreeJobsMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorJobShopThreeJobsMeanFlowTimeDec
+/-- **THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs (`J3|n=3|ΣC_i`) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeProcessorJobShopThreeJobsMeanFlowTime_mem_NP :
+    threeProcessorJobShopThreeJobsMeanFlowTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs (`J3|n=3|ΣC_i`).**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995); Brucker and Knust's
+classification; Garey and Johnson (1979), [SS18] (the parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorJobShopThreeJobsMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorJobShopThreeJobsMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsMeanFlowTime

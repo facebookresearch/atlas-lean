@@ -21,6 +21,7 @@ credited to Tanaev et al. (1994).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,18 @@ noncomputable def twoProcessorOpenShopChainsDec :
   | some i => decide (WellFormed i ∧ TwoProcessorOpenShopChainsFeasible i)
   | none => false
 
-/-- **OPEN SHOP `O2|chains|C_max` is NP-complete.** Source: Tanaev, Sotskov and Strusevich
-(1994), as recorded in the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted twoProcessorOpenShopChains_npComplete :
-    twoProcessorOpenShopChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorOpenShopChainsDec
+/-- **OPEN SHOP `O2|chains|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorOpenShopChains_mem_NP :
+    twoProcessorOpenShopChainsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP `O2|chains|C_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Tanaev, Sotskov and Strusevich (1994), as recorded in the
+Brucker-Knust classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorOpenShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorOpenShopChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopChains

@@ -21,6 +21,7 @@ problem, there called CLIQUE COVER).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,12 +76,18 @@ noncomputable def partitionIntoCliquesK4FreeDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES is NP-complete for K₄-free graphs.** Source: Garey and Johnson
-(1979), [GT15], comment, and Theorem 3.7. -/
-public theorem_wanted partitionIntoCliquesK4Free_npComplete :
-    partitionIntoCliquesK4FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesK4FreeDec
+/-- **PARTITION INTO CLIQUES belongs to NP for K₄-free graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesK4Free_mem_NP :
+    partitionIntoCliquesK4FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES for K₄-free graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT15], comment, and Theorem 3.7.
+-/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesK4Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesK4FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesK4Free

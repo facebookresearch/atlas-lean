@@ -25,6 +25,7 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,13 +88,18 @@ noncomputable def partitionIntoCliquesMaxDegreeDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` is NP-complete for every
-fixed `k ≥ 3`.** Source: Johnson (1985), Table 1; Cerioli, Faria, Ferreira, Martinhon, Protti and
-Reed (2008); Garey and Johnson (1979), [GT15]. -/
-public theorem_wanted partitionIntoCliquesMaxDegree_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    partitionIntoCliquesMaxDegreeDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (partitionIntoCliquesMaxDegreeDec k)
+/-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed
+`k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES on graphs of maximum degree at most `k` for every
+fixed `k ≥ 3`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1985), Table 1; Cerioli, Faria, Ferreira,
+Martinhon, Protti and Reed (2008); Garey and Johnson (1979), [GT15]. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesMaxDegree (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (partitionIntoCliquesMaxDegreeDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegree

@@ -21,6 +21,7 @@ doi:10.1016/0304-3975(84)90092-6.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.SubsetSum
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,12 +87,18 @@ noncomputable def singleLetterCFLMembershipDec :
   | some i => decide (WellFormed i ∧ SingleLetterCFLMembershipFeasible i)
   | none => false
 
-/-- **SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP is NP-complete.** Source: Johnson,
-NP-completeness column (1983), problem [2]; Huynh (1982, 1984). -/
-public theorem_wanted singleLetterCFLMembership_npComplete :
-    singleLetterCFLMembershipDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L singleLetterCFLMembershipDec
+/-- **SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted singleLetterCFLMembership_mem_NP :
+    singleLetterCFLMembershipDec ∈ Cslib.Complexity.NP
+
+/-- **SUBSET SUM reduces to SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1983), problem [2]; Huynh
+(1982, 1984). -/
+public theorem_wanted subsetSumDec_polyManyOneRed_singleLetterCFLMembership :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.subsetSumDec singleLetterCFLMembershipDec
 
 end MetaMathlibExt.Complexity.NPComplete.SingleLetterCFLMembership

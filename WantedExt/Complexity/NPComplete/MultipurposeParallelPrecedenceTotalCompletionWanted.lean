@@ -20,6 +20,7 @@ the strong sense, Lenstra and Rinnooy Kan).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,13 +112,18 @@ noncomputable def multipurposeParallelPrecedenceTotalCompletionDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelPrecedenceTotalCompletionFeasible i)
   | none => false
 
-/-- **`PMPM|prec; pᵢ = 1|∑Cᵢ` is NP-complete.**
-Source: Lenstra and Rinnooy Kan (1978), via the case
-`μᵢ = {M₁, …, M_m}`; Brucker (2007), Table 5.3. -/
-public theorem_wanted multipurposeParallelPrecedenceTotalCompletion_npComplete :
-    multipurposeParallelPrecedenceTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelPrecedenceTotalCompletionDec
+/-- **`PMPM|prec; pᵢ = 1|∑Cᵢ` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelPrecedenceTotalCompletion_mem_NP :
+    multipurposeParallelPrecedenceTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM|prec; pᵢ = 1|∑Cᵢ`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1978), via the case `μᵢ = {M₁, …,
+M_m}`; Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelPrecedenceTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelPrecedenceTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelPrecedenceTotalCompletion

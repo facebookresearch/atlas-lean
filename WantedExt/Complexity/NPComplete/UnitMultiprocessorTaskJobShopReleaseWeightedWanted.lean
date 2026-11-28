@@ -23,6 +23,7 @@ Chapter 11 (the multiprocessor-task model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -110,13 +111,18 @@ noncomputable def unitMultiprocessorTaskJobShopReleaseWeightedDec :
   | some i => decide (WellFormed i ∧ UnitMultiprocessorTaskJobShopReleaseWeightedFeasible i)
   | none => false
 
-/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i` is NP-complete.** Source: Timkovsky
-(1998); Brucker and Knust, scheduling classification, class `mpt_shop`; Brucker (2007),
-Chapter 11. -/
-public theorem_wanted unitMultiprocessorTaskJobShopReleaseWeighted_npComplete :
-    unitMultiprocessorTaskJobShopReleaseWeightedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitMultiprocessorTaskJobShopReleaseWeightedDec
+/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i` belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitMultiprocessorTaskJobShopReleaseWeighted_mem_NP :
+    unitMultiprocessorTaskJobShopReleaseWeightedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, scheduling
+classification, class `mpt_shop`; Brucker (2007), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_unitMultiprocessorTaskJobShopReleaseWeighted :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitMultiprocessorTaskJobShopReleaseWeightedDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopReleaseWeighted

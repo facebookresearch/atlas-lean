@@ -20,6 +20,7 @@ doi:10.1007/3-540-57785-8_189; journal version Nordic Journal of Computing 7(1) 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
@@ -74,12 +75,18 @@ noncomputable def simpleMaxCutTripartiteDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on tripartite graphs is NP-complete.** Source: Bodlaender and Jansen (1991;
-STACS 1994; Nordic J. Computing 2000). -/
-public theorem_wanted simpleMaxCutTripartite_npComplete :
-    simpleMaxCutTripartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutTripartiteDec
+/-- **SIMPLE MAX CUT on tripartite graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutTripartite_mem_NP :
+    simpleMaxCutTripartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on tripartite graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender and Jansen (1991; STACS 1994; Nordic J.
+Computing 2000). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutTripartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutTripartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutTripartite

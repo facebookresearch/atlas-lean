@@ -17,6 +17,7 @@ problems" (1978).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,16 +86,19 @@ noncomputable def oneInThreeSatDec :
   | some i => decide (WellFormed i ∧ OneInThreeSatFeasible i)
   | none => false
 
-/-- **1-IN-3-SAT is NP-complete.** The 1-in-3-SAT decision problem belongs to NP, and every
-decision problem in NP reduces to it by a polynomial-time many-one reduction.
+/-- **1-IN-3-SAT belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted oneInThreeSat_mem_NP :
+    oneInThreeSatDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
-Intractability: A Guide to the Theory of NP-Completeness* (1979), ONE-IN-THREE 3-SAT; T.
-J. Schaefer, "The complexity of satisfiability problems" (1978). -/
-public theorem_wanted oneInThreeSat_npComplete :
-    oneInThreeSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L oneInThreeSatDec
+/-- **3SAT reduces to 1-IN-3-SAT.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability: A Guide to the Theory of NP-Completeness* (1979), ONE-IN-THREE 3-SAT; T. J.
+Schaefer, "The complexity of satisfiability problems" (1978). -/
+public theorem_wanted sat3Dec_polyManyOneRed_oneInThreeSat :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec oneInThreeSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.OneInThreeSat

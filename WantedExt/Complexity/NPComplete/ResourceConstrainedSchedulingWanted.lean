@@ -19,6 +19,7 @@ constraints", SIAM Journal on Computing 4 (1975), 397-411, doi:10.1137/0204035.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,18 @@ noncomputable def resourceConstrainedSchedulingDec :
   | some i => decide (WellFormed i ∧ ResourceConstrainedSchedulingFeasible i)
   | none => false
 
-/-- **RESOURCE CONSTRAINED SCHEDULING is NP-complete.** Source: Garey and Johnson (1979),
-[SS10]; Garey and Johnson (1975). -/
-public theorem_wanted resourceConstrainedScheduling_npComplete :
-    resourceConstrainedSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L resourceConstrainedSchedulingDec
+/-- **RESOURCE CONSTRAINED SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted resourceConstrainedScheduling_mem_NP :
+    resourceConstrainedSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS10]; Garey and Johnson (1975).
+-/
+public theorem_wanted satDec_polyManyOneRed_resourceConstrainedScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec resourceConstrainedSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling

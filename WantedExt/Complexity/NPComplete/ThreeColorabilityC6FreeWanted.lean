@@ -27,6 +27,7 @@ problem 3-Colourability: NP-complete [Král' et al. 2001].
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
@@ -89,12 +90,18 @@ noncomputable def threeColorabilityC6FreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF C6-FREE GRAPHS is NP-complete.** Source: Garey and Johnson (1979), [GT4];
-Kamiński and Lozin (2007), Theorem 2.3; Král', Kratochvíl, Tuza and Woeginger (2001). -/
-public theorem_wanted threeColorabilityC6Free_npComplete :
-    threeColorabilityC6FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityC6FreeDec
+/-- **3-COLORABILITY OF C6-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityC6Free_mem_NP :
+    threeColorabilityC6FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF C6-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Kamiński and Lozin (2007),
+Theorem 2.3; Král', Kratochvíl, Tuza and Woeginger (2001). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityC6Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityC6FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC6Free

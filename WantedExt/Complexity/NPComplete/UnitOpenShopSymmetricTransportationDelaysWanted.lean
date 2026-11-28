@@ -21,6 +21,7 @@ minimal strongly NP-hard, credited to Rayward-Smith and Rebaine (1992).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,13 +113,18 @@ noncomputable def unitOpenShopSymmetricTransportationDelaysDec :
   | some i => decide (WellFormed i ∧ UnitOpenShopSymmetricTransportationDelaysFeasible i)
   | none => false
 
-/-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O|p_ij=1;t_kl=t_lk|C_max` is NP-complete.** Source:
-Rayward-Smith and Rebaine (1992), Theorem 2; Brucker and Knust, scheduling classification,
-class `o_tra`. -/
-public theorem_wanted unitOpenShopSymmetricTransportationDelays_npComplete :
-    unitOpenShopSymmetricTransportationDelaysDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitOpenShopSymmetricTransportationDelaysDec
+/-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O|p_ij=1;t_kl=t_lk|C_max` belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitOpenShopSymmetricTransportationDelays_mem_NP :
+    unitOpenShopSymmetricTransportationDelaysDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP WITH TRANSPORTATION DELAYS `O|p_ij=1;t_kl=t_lk|C_max`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Rayward-Smith and Rebaine (1992), Theorem 2; Brucker and
+Knust, scheduling classification, class `o_tra`. -/
+public theorem_wanted satDec_polyManyOneRed_unitOpenShopSymmetricTransportationDelays :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitOpenShopSymmetricTransportationDelaysDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopSymmetricTransportationDelays

@@ -22,6 +22,7 @@ INTERCONNECTION ON A GRID (the parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Traversal
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -98,13 +99,18 @@ noncomputable def monotonePlanarInterconnectionGridDec :
   | some i => decide (WellFormed i ∧ MonotonePlanarInterconnectionGridFeasible i)
   | none => false
 
-/-- **PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths is NP-complete.**
-Source: Johnson, NP-completeness column (tenth edition, 1984), update to PLANAR INTERCONNECTION
-ON A GRID, crediting Karplus (1982). -/
-public theorem_wanted monotonePlanarInterconnectionGrid_npComplete :
-    monotonePlanarInterconnectionGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monotonePlanarInterconnectionGridDec
+/-- **PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted monotonePlanarInterconnectionGrid_mem_NP :
+    monotonePlanarInterconnectionGridDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (tenth edition, 1984),
+update to PLANAR INTERCONNECTION ON A GRID, crediting Karplus (1982). -/
+public theorem_wanted satDec_polyManyOneRed_monotonePlanarInterconnectionGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monotonePlanarInterconnectionGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGrid

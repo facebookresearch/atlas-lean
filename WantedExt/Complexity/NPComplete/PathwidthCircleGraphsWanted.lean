@@ -22,6 +22,7 @@ graphs and circle graphs, and that circle graphs contain all distance-hereditary
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted
@@ -96,12 +97,18 @@ noncomputable def pathwidthCircleGraphsDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH OF CIRCLE GRAPHS is NP-complete.** Source: Kloks, Bodlaender, Müller, and Kratsch
-(1993); Mihai and Todinca (2009). -/
-public theorem_wanted pathwidthCircleGraphs_npComplete :
-    pathwidthCircleGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathwidthCircleGraphsDec
+/-- **PATHWIDTH OF CIRCLE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pathwidthCircleGraphs_mem_NP :
+    pathwidthCircleGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATHWIDTH OF CIRCLE GRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Kloks, Bodlaender, Müller, and Kratsch (1993); Mihai and
+Todinca (2009). -/
+public theorem_wanted satDec_polyManyOneRed_pathwidthCircleGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathwidthCircleGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthCircleGraphs

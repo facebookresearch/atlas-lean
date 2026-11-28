@@ -19,6 +19,7 @@ in the strong sense, Timkovsky (1998)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -115,13 +116,18 @@ noncomputable def twoMachineUnitNoWaitJobShopWeightedTardinessDec :
   | some i => decide (WellFormed i ∧ TwoMachineUnitNoWaitJobShopWeightedTardinessFeasible i)
   | none => false
 
-/-- **TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP, TOTAL WEIGHTED TARDINESS, is
-NP-complete.** Source: Timkovsky (1998); Brucker and Knust, class table "Job-shop problems with
-nowait". -/
-public theorem_wanted twoMachineUnitNoWaitJobShopWeightedTardiness_npComplete :
-    twoMachineUnitNoWaitJobShopWeightedTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineUnitNoWaitJobShopWeightedTardinessDec
+/-- **TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP, TOTAL WEIGHTED TARDINESS, belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineUnitNoWaitJobShopWeightedTardiness_mem_NP :
+    twoMachineUnitNoWaitJobShopWeightedTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP, TOTAL WEIGHTED TARDINESS,.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, class table "Job-shop
+problems with nowait". -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineUnitNoWaitJobShopWeightedTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineUnitNoWaitJobShopWeightedTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedTardiness

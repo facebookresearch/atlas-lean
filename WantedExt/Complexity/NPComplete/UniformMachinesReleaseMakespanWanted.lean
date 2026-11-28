@@ -25,6 +25,7 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 1 (notati
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -133,14 +134,21 @@ noncomputable def uniformMachinesReleaseMakespanDec (m : ℕ) :
   | some i => decide (WellFormed m i ∧ UniformMachinesReleaseMakespanFeasible i)
   | none => false
 
-/-- **UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) is NP-complete
-for every fixed number `m ≥ 2` of machines.** Source: Brucker and Knust, class "Parallel
-machine problems without preemption"; Lenstra, Rinnooy Kan and Brucker (1977), Theorem 3(a);
-Garey and Johnson (1979), [SS8]. -/
-public theorem_wanted uniformMachinesReleaseMakespan_npComplete (m : ℕ) (hm : 2 ≤ m) :
-    uniformMachinesReleaseMakespanDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (uniformMachinesReleaseMakespanDec m)
+/-- **UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) belongs to NP for
+every fixed number `m ≥ 2` of machines.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted uniformMachinesReleaseMakespan_mem_NP (m : ℕ) (hm : 2 ≤ m) :
+    uniformMachinesReleaseMakespanDec m ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) for
+every fixed number `m ≥ 2` of machines.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust, class "Parallel machine problems without
+preemption"; Lenstra, Rinnooy Kan and Brucker (1977), Theorem 3(a); Garey and Johnson (1979),
+[SS8]. -/
+public theorem_wanted satDec_polyManyOneRed_uniformMachinesReleaseMakespan (m : ℕ) (hm : 2 ≤ m) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (uniformMachinesReleaseMakespanDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan

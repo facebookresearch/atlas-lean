@@ -27,6 +27,7 @@ graph planarity using PQ-tree algorithms", Journal of Computer and System Scienc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -96,13 +97,18 @@ noncomputable def simpleMaxCutCircularArcDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT for circular-arc graphs is NP-complete.**
-Source: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022);
-Adhikary, Bose, Mukherjee and Roy (2023). -/
-public theorem_wanted simpleMaxCutCircularArc_npComplete :
-    simpleMaxCutCircularArcDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutCircularArcDec
+/-- **SIMPLE MAX CUT for circular-arc graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutCircularArc_mem_NP :
+    simpleMaxCutCircularArcDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT for circular-arc graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and
+Silva (2022); Adhikary, Bose, Mukherjee and Roy (2023). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutCircularArc :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutCircularArcDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCircularArc

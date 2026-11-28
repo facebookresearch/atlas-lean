@@ -19,6 +19,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "triang
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,18 @@ noncomputable def polarityTriangleFreeDec :
   | some i => decide (WellFormed i ∧ PolarityTriangleFreeFeasible i)
   | none => false
 
-/-- **POLARITY ON TRIANGLE-FREE GRAPHS is NP-complete.** Source: Churchley and Huang (2014);
-ISGCI, class "triangle-free", problem Polarity. -/
-public theorem_wanted polarityTriangleFree_npComplete :
-    polarityTriangleFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L polarityTriangleFreeDec
+/-- **POLARITY ON TRIANGLE-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted polarityTriangleFree_mem_NP :
+    polarityTriangleFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POLARITY ON TRIANGLE-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Churchley and Huang (2014); ISGCI, class "triangle-free",
+problem Polarity. -/
+public theorem_wanted satDec_polyManyOneRed_polarityTriangleFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec polarityTriangleFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolarityTriangleFree

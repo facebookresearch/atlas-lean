@@ -22,6 +22,7 @@ MINIMUM 3-DEDICATED PROCESSOR SCHEDULING.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,18 @@ noncomputable def threeDedicatedProcessorSchedulingDec :
   | some i => decide (WellFormed i ∧ ThreeDedicatedProcessorSchedulingFeasible i)
   | none => false
 
-/-- **3-DEDICATED PROCESSOR SCHEDULING is NP-complete.** Source: Hoogeveen, van de Velde and
-Veltman (1994), Theorem 2.3; Błażewicz, Dell'Olmo, Drozdowski and Speranza (1992). -/
-public theorem_wanted threeDedicatedProcessorScheduling_npComplete :
-    threeDedicatedProcessorSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeDedicatedProcessorSchedulingDec
+/-- **3-DEDICATED PROCESSOR SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeDedicatedProcessorScheduling_mem_NP :
+    threeDedicatedProcessorSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-DEDICATED PROCESSOR SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.3;
+Błażewicz, Dell'Olmo, Drozdowski and Speranza (1992). -/
+public theorem_wanted satDec_polyManyOneRed_threeDedicatedProcessorScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeDedicatedProcessorSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDedicatedProcessorScheduling

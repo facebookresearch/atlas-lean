@@ -16,6 +16,7 @@ R. M. Karp, "Reducibility among combinatorial problems" (1972).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,17 +85,19 @@ noncomputable def zeroOneILPDec :
   | some i => decide (WellFormed i ∧ ZeroOneILPFeasible i)
   | none => false
 
-/-- **0-1 INTEGER PROGRAMMING FEASIBILITY is NP-complete.** The decision problem 0-1 INTEGER
-PROGRAMMING FEASIBILITY belongs to NP, and every decision problem in NP has a polynomial-time
-many-one reduction to it.
+/-- **0-1 INTEGER PROGRAMMING FEASIBILITY belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted zeroOneILP_mem_NP :
+    zeroOneILPDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S.
-Johnson, *Computers and Intractability* (1979), 0-1 INTEGER PROGRAMMING; R. M. Karp,
-"Reducibility among combinatorial problems" (1972). -/
-public theorem_wanted zeroOneILP_npComplete :
-    zeroOneILPDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L zeroOneILPDec
+/-- **SAT reduces to 0-1 INTEGER PROGRAMMING FEASIBILITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), 0-1 INTEGER PROGRAMMING; R. M. Karp, "Reducibility among combinatorial
+problems" (1972). -/
+public theorem_wanted satDec_polyManyOneRed_zeroOneILP :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec zeroOneILPDec
 
 end MetaMathlibExt.Complexity.NPComplete.ZeroOneILP

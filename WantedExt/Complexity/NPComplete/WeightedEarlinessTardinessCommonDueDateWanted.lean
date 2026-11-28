@@ -17,6 +17,7 @@ doi:10.1287/opre.39.5.836.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,17 @@ noncomputable def weightedEarlinessTardinessCommonDueDateDec :
   | some i => decide (WellFormed i ∧ WeightedEarlinessTardinessCommonDueDateFeasible i)
   | none => false
 
-/-- **WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE is NP-complete.** Source: Hall and
-Posner (1991). -/
-public theorem_wanted weightedEarlinessTardinessCommonDueDate_npComplete :
-    weightedEarlinessTardinessCommonDueDateDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L weightedEarlinessTardinessCommonDueDateDec
+/-- **WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted weightedEarlinessTardinessCommonDueDate_mem_NP :
+    weightedEarlinessTardinessCommonDueDateDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hall and Posner (1991). -/
+public theorem_wanted satDec_polyManyOneRed_weightedEarlinessTardinessCommonDueDate :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec weightedEarlinessTardinessCommonDueDateDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeightedEarlinessTardinessCommonDueDate

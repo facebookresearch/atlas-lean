@@ -19,6 +19,7 @@ problem*, PhD thesis, Technische Universiteit Eindhoven (1996).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,12 +104,17 @@ noncomputable def unitFlowShopTransportationDelaysDec :
   | some i => decide (WellFormed i ∧ UnitFlowShopTransportationDelaysFeasible i)
   | none => false
 
-/-- **FLOW SHOP WITH TRANSPORTATION DELAYS `F2|p_ij=1;t_i|C_max` is NP-complete.** Source:
-Yu, Hoogeveen and Lenstra (2004); Yu (1996). -/
-public theorem_wanted unitFlowShopTransportationDelays_npComplete :
-    unitFlowShopTransportationDelaysDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitFlowShopTransportationDelaysDec
+/-- **FLOW SHOP WITH TRANSPORTATION DELAYS `F2|p_ij=1;t_i|C_max` belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitFlowShopTransportationDelays_mem_NP :
+    unitFlowShopTransportationDelaysDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FLOW SHOP WITH TRANSPORTATION DELAYS `F2|p_ij=1;t_i|C_max`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yu, Hoogeveen and Lenstra (2004); Yu (1996). -/
+public theorem_wanted satDec_polyManyOneRed_unitFlowShopTransportationDelays :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitFlowShopTransportationDelaysDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopTransportationDelays

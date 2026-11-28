@@ -23,6 +23,7 @@ minimax approval voting", Proceedings of the 31st AAAI Conference on Artificial 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.InformationTheory.Hamming
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -85,12 +86,18 @@ noncomputable def minimaxApprovalVotingDec :
   | some i => decide (WellFormed i ∧ MinimaxApprovalVotingFeasible i)
   | none => false
 
-/-- **MINIMAX APPROVAL VOTING is NP-complete.** Source: LeGrand (2004); LeGrand, Markakis and
-Mehta (2007); problem as defined by Cygan, Kowalik, Socała and Sornat (2017). -/
-public theorem_wanted minimaxApprovalVoting_npComplete :
-    minimaxApprovalVotingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimaxApprovalVotingDec
+/-- **MINIMAX APPROVAL VOTING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimaxApprovalVoting_mem_NP :
+    minimaxApprovalVotingDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to MINIMAX APPROVAL VOTING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: LeGrand (2004); LeGrand, Markakis and Mehta (2007); problem
+as defined by Cygan, Kowalik, Socała and Sornat (2017). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_minimaxApprovalVoting :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec minimaxApprovalVotingDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimaxApprovalVoting

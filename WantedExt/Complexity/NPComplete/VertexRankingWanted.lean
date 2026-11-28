@@ -22,6 +22,7 @@ Discrete Mathematics 338(8) (2015), 1460-1467, doi:10.1016/j.disc.2015.03.008, a
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,17 @@ noncomputable def vertexRankingDec :
   | some i => decide (WellFormed i ∧ VertexRankingFeasible i)
   | none => false
 
-/-- **VERTEX RANKING (TREE-DEPTH) is NP-complete.** Source: Bodlaender et al. (1998);
-Pothen (1988). -/
-public theorem_wanted vertexRanking_npComplete :
-    vertexRankingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vertexRankingDec
+/-- **VERTEX RANKING (TREE-DEPTH) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted vertexRanking_mem_NP :
+    vertexRankingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to VERTEX RANKING (TREE-DEPTH).** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender et al. (1998); Pothen (1988). -/
+public theorem_wanted satDec_polyManyOneRed_vertexRanking :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec vertexRankingDec
 
 end MetaMathlibExt.Complexity.NPComplete.VertexRanking

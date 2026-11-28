@@ -24,6 +24,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1 and Section 2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -91,13 +92,18 @@ noncomputable def partitionIntoCliquesClawFreeDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES for claw-free graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT15]; Maffray and Preissmann (1996); de Figueiredo, de Melo, Sasaki and Silva (2022),
-Table 1. -/
-public theorem_wanted partitionIntoCliquesClawFree_npComplete :
-    partitionIntoCliquesClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesClawFreeDec
+/-- **PARTITION INTO CLIQUES for claw-free graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesClawFree_mem_NP :
+    partitionIntoCliquesClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES for claw-free graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT15]; Maffray and Preissmann
+(1996); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesClawFree

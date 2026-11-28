@@ -23,6 +23,7 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def multipurposeOpenShopTwoMachinesReleaseMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeOpenShopTwoMachinesReleaseMakespanFeasible i)
   | none => false
 
-/-- **`OMPM2|r_i|C_max` is NP-complete.** Source: Brucker and Knust's classification; Lawler,
-Lenstra, and Rinnooy Kan (1981; erratum 1982). -/
-public theorem_wanted multipurposeOpenShopTwoMachinesReleaseMakespan_npComplete :
-    multipurposeOpenShopTwoMachinesReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopTwoMachinesReleaseMakespanDec
+/-- **`OMPM2|r_i|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopTwoMachinesReleaseMakespan_mem_NP :
+    multipurposeOpenShopTwoMachinesReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM2|r_i|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification; Lawler, Lenstra, and
+Rinnooy Kan (1981; erratum 1982). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopTwoMachinesReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopTwoMachinesReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesReleaseMakespan

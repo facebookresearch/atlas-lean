@@ -23,6 +23,7 @@ doi:10.1017/S0963548398003678.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
@@ -89,13 +90,18 @@ noncomputable def threeColorabilityC4FreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF C4-FREE GRAPHS is NP-complete.** Source: Garey and Johnson (1979),
-[GT4]; Král', Kratochvíl, Tuza and Woeginger (2001); Emden-Weinert, Hougardy and Kreuter
-(1998). -/
-public theorem_wanted threeColorabilityC4Free_npComplete :
-    threeColorabilityC4FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityC4FreeDec
+/-- **3-COLORABILITY OF C4-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityC4Free_mem_NP :
+    threeColorabilityC4FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF C4-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Král', Kratochvíl, Tuza
+and Woeginger (2001); Emden-Weinert, Hougardy and Kreuter (1998). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityC4Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityC4FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC4Free

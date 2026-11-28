@@ -20,6 +20,7 @@ doi:10.1007/978-3-030-04414-5_22, Theorem 5 (arXiv:1803.03468).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Basic.Real.Basic
@@ -116,12 +117,18 @@ noncomputable def threeColorabilityB0CPGDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF B0-CPG GRAPHS is NP-complete.** Source: Garey and Johnson (1979), [GT4];
-Deniz, Galby, Munaro and Ries (2018), Theorem 5. -/
-public theorem_wanted threeColorabilityB0CPG_npComplete :
-    threeColorabilityB0CPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityB0CPGDec
+/-- **3-COLORABILITY OF B0-CPG GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityB0CPG_mem_NP :
+    threeColorabilityB0CPGDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF B0-CPG GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Deniz, Galby, Munaro and
+Ries (2018), Theorem 5. -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityB0CPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityB0CPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityB0CPG

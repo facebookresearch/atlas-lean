@@ -20,6 +20,7 @@ Section 4 (the test cover problem with at most two items per test, TCP2, is NP-h
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,13 +84,18 @@ noncomputable def minimumTestSetSizeTwoDec :
   | some i => decide (WellFormed i ∧ MinimumTestSetFeasible i)
   | none => false
 
-/-- **MINIMUM TEST SET with tests of size at most 2 is NP-complete.** Source: Garey and Johnson
-(1979), [SP6]; De Bontridder, Halldórsson, Halldórsson, Hurkens, Lenstra, Ravi and Stougie
-(2003). -/
-public theorem_wanted minimumTestSetSizeTwo_npComplete :
-    minimumTestSetSizeTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumTestSetSizeTwoDec
+/-- **MINIMUM TEST SET with tests of size at most 2 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumTestSetSizeTwo_mem_NP :
+    minimumTestSetSizeTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM TEST SET with tests of size at most 2.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP6]; De Bontridder,
+Halldórsson, Halldórsson, Hurkens, Lenstra, Ravi and Stougie (2003). -/
+public theorem_wanted satDec_polyManyOneRed_minimumTestSetSizeTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumTestSetSizeTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumTestSetSizeTwo

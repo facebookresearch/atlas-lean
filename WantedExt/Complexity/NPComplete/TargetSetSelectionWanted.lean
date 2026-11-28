@@ -22,6 +22,7 @@ doi:10.23638/DMTCS-19-3-5.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -110,12 +111,18 @@ noncomputable def targetSetSelectionDec :
   | some i => decide (WellFormed i ∧ TargetSetSelectionFeasible i)
   | none => false
 
-/-- **TARGET SET SELECTION is NP-complete.** Source: Dreyer and Roberts (2009); Chen (2009);
-Kynčl, Lidický and Vyskočil (2017). -/
-public theorem_wanted targetSetSelection_npComplete :
-    targetSetSelectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L targetSetSelectionDec
+/-- **TARGET SET SELECTION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted targetSetSelection_mem_NP :
+    targetSetSelectionDec ∈ Cslib.Complexity.NP
+
+/-- **INDEPENDENT SET reduces to TARGET SET SELECTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dreyer and Roberts (2009); Chen (2009); Kynčl, Lidický and
+Vyskočil (2017). -/
+public theorem_wanted indSetDec_polyManyOneRed_targetSetSelection :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec targetSetSelectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TargetSetSelection

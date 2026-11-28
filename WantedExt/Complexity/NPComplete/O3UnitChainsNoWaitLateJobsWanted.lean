@@ -21,6 +21,7 @@ doi:10.1016/S0377-2217(02)00767-1 (only the abstract and introduction were avail
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,13 +104,18 @@ noncomputable def o3UnitChainsNoWaitLateJobsDec :
   | some i => decide (WellFormed i ∧ O3UnitChainsNoWaitLateJobsFeasible i)
   | none => false
 
-/-- **NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|ΣU_i` is NP-complete.** Source: Brucker and
-Knust's classification (strongly NP-hard), citing Timkovsky (2003); membership in NP is the
-certificate argument in the module docstring. -/
-public theorem_wanted o3UnitChainsNoWaitLateJobs_npComplete :
-    o3UnitChainsNoWaitLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L o3UnitChainsNoWaitLateJobsDec
+/-- **NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|ΣU_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted o3UnitChainsNoWaitLateJobs_mem_NP :
+    o3UnitChainsNoWaitLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|ΣU_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Timkovsky (2003); membership in NP is the certificate argument in the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_o3UnitChainsNoWaitLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o3UnitChainsNoWaitLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobs

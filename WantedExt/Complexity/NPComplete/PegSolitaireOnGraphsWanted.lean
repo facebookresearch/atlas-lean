@@ -17,6 +17,7 @@ doi:10.1587/transinf.2022EDP7092.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Fintype.Basic
@@ -95,12 +96,17 @@ noncomputable def pegSolitaireOnGraphsDec :
   | some i => decide (WellFormed i ∧ PegSolitaireOnGraphsFeasible i)
   | none => false
 
-/-- **SOLVABILITY OF PEG SOLITAIRE ON GRAPHS is NP-complete.** Source: Ito and Takenaga (2023),
-Theorem 8. -/
-public theorem_wanted pegSolitaireOnGraphs_npComplete :
-    pegSolitaireOnGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pegSolitaireOnGraphsDec
+/-- **SOLVABILITY OF PEG SOLITAIRE ON GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted pegSolitaireOnGraphs_mem_NP :
+    pegSolitaireOnGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SOLVABILITY OF PEG SOLITAIRE ON GRAPHS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ito and Takenaga (2023), Theorem 8. -/
+public theorem_wanted satDec_polyManyOneRed_pegSolitaireOnGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pegSolitaireOnGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PegSolitaireOnGraphs

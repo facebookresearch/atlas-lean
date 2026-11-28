@@ -25,6 +25,7 @@ Mathematics 28 (1977), 417-420, doi:10.1093/qmath/28.4.417 (the graph class).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,17 @@ noncomputable def pathwidthBipartiteDistanceHereditaryDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS is NP-complete.** Source: Kloks,
-Bodlaender, Müller and Kratsch (1993). -/
-public theorem_wanted pathwidthBipartiteDistanceHereditary_npComplete :
-    pathwidthBipartiteDistanceHereditaryDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathwidthBipartiteDistanceHereditaryDec
+/-- **PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pathwidthBipartiteDistanceHereditary_mem_NP :
+    pathwidthBipartiteDistanceHereditaryDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kloks, Bodlaender, Müller and Kratsch (1993). -/
+public theorem_wanted satDec_polyManyOneRed_pathwidthBipartiteDistanceHereditary :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathwidthBipartiteDistanceHereditaryDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthBipartiteDistanceHereditary

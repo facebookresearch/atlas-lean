@@ -21,6 +21,7 @@ Osnabrück, http://www.mathematik.uni-osnabrueck.de/research/OR/class/), problem
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -104,12 +105,18 @@ noncomputable def unitOpenShopReleaseLateJobsDec :
   | some i => decide (WellFormed i ∧ UnitOpenShopReleaseLateJobsFeasible i)
   | none => false
 
-/-- **OPEN SHOP `O|p_ij=1;r_i|ΣU_i` is NP-complete.** Source: Kravchenko (2000), as recorded in
-the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted unitOpenShopReleaseLateJobs_npComplete :
-    unitOpenShopReleaseLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitOpenShopReleaseLateJobsDec
+/-- **OPEN SHOP `O|p_ij=1;r_i|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted unitOpenShopReleaseLateJobs_mem_NP :
+    unitOpenShopReleaseLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP `O|p_ij=1;r_i|ΣU_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kravchenko (2000), as recorded in the Brucker-Knust
+classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_unitOpenShopReleaseLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitOpenShopReleaseLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopReleaseLateJobs

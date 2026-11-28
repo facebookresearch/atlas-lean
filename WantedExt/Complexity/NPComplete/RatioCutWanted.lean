@@ -20,6 +20,7 @@ result).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -106,12 +107,18 @@ noncomputable def ratioCutDec :
   | some i => decide (WellFormed i ∧ RatioCutFeasible i)
   | none => false
 
-/-- **RATIO-CUT is NP-complete.** Source: Crescenzi and Kann, MINIMUM RATIO-CUT; Matula and
-Shahrokhi (1990); Gupta, Talwar and Witmer (2013). -/
-public theorem_wanted ratioCut_npComplete :
-    ratioCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ratioCutDec
+/-- **RATIO-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted ratioCut_mem_NP :
+    ratioCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RATIO-CUT.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM RATIO-CUT; Matula and Shahrokhi
+(1990); Gupta, Talwar and Witmer (2013). -/
+public theorem_wanted satDec_polyManyOneRed_ratioCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec ratioCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.RatioCut

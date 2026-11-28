@@ -25,6 +25,7 @@ Series B 82(1) (2001), 102-117, doi:10.1006/jctb.2000.2026, Theorem 4.1(a).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -98,13 +99,18 @@ noncomputable def vertexCoverPlanarMaxDegreeThreeDec :
   | some i => decide (WellFormed i ∧ VertexCoverPlanarMaxDegreeThreeFeasible i)
   | none => false
 
-/-- **VERTEX COVER on planar graphs of maximum degree 3 is NP-complete.** Source: Garey and
-Johnson (1979), [GT1] and [GT20], comments; Garey, Johnson and Stockmeyer (1976); Mohar (2001),
-Theorem 4.1(a). -/
-public theorem_wanted vertexCoverPlanarMaxDegreeThree_npComplete :
-    vertexCoverPlanarMaxDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vertexCoverPlanarMaxDegreeThreeDec
+/-- **VERTEX COVER on planar graphs of maximum degree 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted vertexCoverPlanarMaxDegreeThree_mem_NP :
+    vertexCoverPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT1] and [GT20], comments;
+Garey, Johnson and Stockmeyer (1976); Mohar (2001), Theorem 4.1(a). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_vertexCoverPlanarMaxDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec vertexCoverPlanarMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThree

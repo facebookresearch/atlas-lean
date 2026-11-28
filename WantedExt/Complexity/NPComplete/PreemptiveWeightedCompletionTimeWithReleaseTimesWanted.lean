@@ -25,6 +25,7 @@ reduction from PARTITION, and NP-hard in the strong sense, by a reduction from 3
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -118,13 +119,19 @@ noncomputable def preemptiveWeightedCompletionTimeWithReleaseTimesDec :
   | some i => decide (WellFormed i ∧ PreemptiveWeightedCompletionTimeWithReleaseTimesFeasible i)
   | none => false
 
-/-- **PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES is
-NP-complete.** Source: Garey and Johnson (1979), [SS4], comment; Labetoulle, Lawler, Lenstra,
-and Rinnooy Kan (1984), Section 4. -/
-public theorem_wanted preemptiveWeightedCompletionTimeWithReleaseTimes_npComplete :
-    preemptiveWeightedCompletionTimeWithReleaseTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L preemptiveWeightedCompletionTimeWithReleaseTimesDec
+/-- **PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted preemptiveWeightedCompletionTimeWithReleaseTimes_mem_NP :
+    preemptiveWeightedCompletionTimeWithReleaseTimesDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE
+TIMES.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS4], comment; Labetoulle,
+Lawler, Lenstra, and Rinnooy Kan (1984), Section 4. -/
+public theorem_wanted partitionDec_polyManyOneRed_preemptiveWeightedCompletionTimeWithReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
+      preemptiveWeightedCompletionTimeWithReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimes

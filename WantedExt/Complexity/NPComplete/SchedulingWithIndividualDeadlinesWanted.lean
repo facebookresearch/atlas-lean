@@ -20,6 +20,7 @@ precedence constraints to minimize maximum lateness", Mathematics of Operations 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,18 @@ noncomputable def schedulingWithIndividualDeadlinesDec :
   | some i => decide (WellFormed i ∧ SchedulingWithIndividualDeadlinesFeasible i)
   | none => false
 
-/-- **SCHEDULING WITH INDIVIDUAL DEADLINES is NP-complete.** Source: Garey and Johnson
-(1979), [SS11]; Brucker, Garey and Johnson (1977). -/
-public theorem_wanted schedulingWithIndividualDeadlines_npComplete :
-    schedulingWithIndividualDeadlinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L schedulingWithIndividualDeadlinesDec
+/-- **SCHEDULING WITH INDIVIDUAL DEADLINES belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted schedulingWithIndividualDeadlines_mem_NP :
+    schedulingWithIndividualDeadlinesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SCHEDULING WITH INDIVIDUAL DEADLINES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS11]; Brucker, Garey and
+Johnson (1977). -/
+public theorem_wanted satDec_polyManyOneRed_schedulingWithIndividualDeadlines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec schedulingWithIndividualDeadlinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.SchedulingWithIndividualDeadlines

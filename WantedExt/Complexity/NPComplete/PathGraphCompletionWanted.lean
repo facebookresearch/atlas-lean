@@ -19,6 +19,7 @@ Garey and Johnson's entry records the result and its attribution.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,18 @@ noncomputable def pathGraphCompletionDec :
   | some i => decide (WellFormed i ∧ PathGraphCompletionFeasible i)
   | none => false
 
-/-- **PATH GRAPH COMPLETION is NP-complete.** Source: Garey and Johnson (1979), [GT36],
-citing Gavril (1977b, private communication). -/
-public theorem_wanted pathGraphCompletion_npComplete :
-    pathGraphCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathGraphCompletionDec
+/-- **PATH GRAPH COMPLETION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted pathGraphCompletion_mem_NP :
+    pathGraphCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATH GRAPH COMPLETION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT36], citing Gavril (1977b,
+private communication). -/
+public theorem_wanted satDec_polyManyOneRed_pathGraphCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathGraphCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathGraphCompletion

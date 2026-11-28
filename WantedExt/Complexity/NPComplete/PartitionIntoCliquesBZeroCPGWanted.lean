@@ -22,6 +22,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT15] PARTITION INTO CLIQUES.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -104,13 +105,18 @@ noncomputable def partitionIntoCliquesBZeroCPGDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES on `B₀-CPG` graphs is NP-complete.** Source: Champseix, Galby,
-Munaro and Ries (2021), Theorem 11; Deniz, Galby, Munaro and Ries (2018) (the class); Garey and
-Johnson (1979), [GT15]. -/
-public theorem_wanted partitionIntoCliquesBZeroCPG_npComplete :
-    partitionIntoCliquesBZeroCPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesBZeroCPGDec
+/-- **PARTITION INTO CLIQUES on `B₀-CPG` graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesBZeroCPG_mem_NP :
+    partitionIntoCliquesBZeroCPGDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES on `B₀-CPG` graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Champseix, Galby, Munaro and Ries (2021), Theorem 11;
+Deniz, Galby, Munaro and Ries (2018) (the class); Garey and Johnson (1979), [GT15]. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesBZeroCPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesBZeroCPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPG

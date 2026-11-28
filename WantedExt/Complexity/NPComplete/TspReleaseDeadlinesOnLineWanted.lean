@@ -16,6 +16,7 @@ windows", Networks 22(3) (1992), 263-282, doi:10.1002/net.3230220305, Theorem 2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,17 @@ noncomputable def tspReleaseDeadlinesOnLineDec :
   | some i => decide (WellFormed i ∧ TspReleaseDeadlinesOnLineFeasible i)
   | none => false
 
-/-- **TSP WITH RELEASE TIMES AND DEADLINES ON A LINE is NP-complete.** Source: Tsitsiklis
-(1992), Theorem 2. -/
-public theorem_wanted tspReleaseDeadlinesOnLine_npComplete :
-    tspReleaseDeadlinesOnLineDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tspReleaseDeadlinesOnLineDec
+/-- **TSP WITH RELEASE TIMES AND DEADLINES ON A LINE belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted tspReleaseDeadlinesOnLine_mem_NP :
+    tspReleaseDeadlinesOnLineDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TSP WITH RELEASE TIMES AND DEADLINES ON A LINE.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Tsitsiklis (1992), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_tspReleaseDeadlinesOnLine :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tspReleaseDeadlinesOnLineDec
 
 end MetaMathlibExt.Complexity.NPComplete.TspReleaseDeadlinesOnLine

@@ -19,6 +19,7 @@ doi:10.1145/355984.355988.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -93,12 +94,18 @@ noncomputable def minimumCycleBasisSpanningTreeDec :
   | some i => decide (WellFormed i ∧ MinimumCycleBasisSpanningTreeFeasible i)
   | none => false
 
-/-- **MINIMUM CYCLE BASIS SPANNING TREE is NP-complete.** Source: Johnson (1985),
-NP-completeness column 14, problem [2]; Deo, Prabhu and Krishnamoorthy (1982). -/
-public theorem_wanted minimumCycleBasisSpanningTree_npComplete :
-    minimumCycleBasisSpanningTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCycleBasisSpanningTreeDec
+/-- **MINIMUM CYCLE BASIS SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumCycleBasisSpanningTree_mem_NP :
+    minimumCycleBasisSpanningTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM CYCLE BASIS SPANNING TREE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1985), NP-completeness column 14, problem [2];
+Deo, Prabhu and Krishnamoorthy (1982). -/
+public theorem_wanted satDec_polyManyOneRed_minimumCycleBasisSpanningTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumCycleBasisSpanningTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCycleBasisSpanningTree

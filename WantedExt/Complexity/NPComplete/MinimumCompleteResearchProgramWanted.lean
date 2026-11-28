@@ -20,6 +20,7 @@ doi:10.1145/358690.363066.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Order.Defs.Unbundled
@@ -113,12 +114,18 @@ noncomputable def minimumCompleteResearchProgramDec :
   | some i => decide (WellFormed i ∧ MinimumCompleteResearchProgramFeasible i)
   | none => false
 
-/-- **MINIMUM COMPLETE RESEARCH PROGRAM is NP-complete.** Source: Johnson (1983), problem [4];
-Lageweg, Lawler, Lenstra and Rinnooy Kan (1982). -/
-public theorem_wanted minimumCompleteResearchProgram_npComplete :
-    minimumCompleteResearchProgramDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCompleteResearchProgramDec
+/-- **MINIMUM COMPLETE RESEARCH PROGRAM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumCompleteResearchProgram_mem_NP :
+    minimumCompleteResearchProgramDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to MINIMUM COMPLETE RESEARCH PROGRAM.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983), problem [4]; Lageweg, Lawler, Lenstra and
+Rinnooy Kan (1982). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_minimumCompleteResearchProgram :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec minimumCompleteResearchProgramDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCompleteResearchProgram

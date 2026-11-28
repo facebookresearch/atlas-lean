@@ -25,6 +25,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS15] FLOW-SHOP SCHED
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -122,13 +123,18 @@ noncomputable def twoProcessorFlowShopChainsDec :
   | some i => decide (WellFormed i ∧ TwoProcessorFlowShopChainsFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS is NP-complete.**
-Source: Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(h); Brucker and Knust's
-classification (`F2|chains|Cmax`). -/
-public theorem_wanted twoProcessorFlowShopChains_npComplete :
-    twoProcessorFlowShopChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorFlowShopChainsDec
+/-- **TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorFlowShopChains_mem_NP :
+    twoProcessorFlowShopChainsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(h);
+Brucker and Knust's classification (`F2|chains|Cmax`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorFlowShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorFlowShopChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopChains

@@ -18,6 +18,7 @@ p. 219 (comment: "Remains NP-complete for any fixed `K ≥ 4`"; the entry's refe
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,12 +78,18 @@ noncomputable def minimumBroadcastTimeFixedKDec (K : ℕ) :
       MinimumBroadcastTime.MinimumBroadcastTimeFeasible (withBound K i))
   | none => false
 
-/-- **MINIMUM BROADCAST TIME is NP-complete for every fixed `K ≥ 4`.** Source: Garey and Johnson
-(1979), [ND49], comment (Garey and Johnson, unpublished). -/
-public theorem_wanted minimumBroadcastTimeFixedK_npComplete (K : ℕ) (hK : 4 ≤ K) :
-    minimumBroadcastTimeFixedKDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (minimumBroadcastTimeFixedKDec K)
+/-- **MINIMUM BROADCAST TIME belongs to NP for every fixed `K ≥ 4`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumBroadcastTimeFixedK_mem_NP (K : ℕ) (hK : 4 ≤ K) :
+    minimumBroadcastTimeFixedKDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM BROADCAST TIME for every fixed `K ≥ 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND49], comment (Garey and
+Johnson, unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_minimumBroadcastTimeFixedK (K : ℕ) (hK : 4 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (minimumBroadcastTimeFixedKDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumBroadcastTimeFixedK

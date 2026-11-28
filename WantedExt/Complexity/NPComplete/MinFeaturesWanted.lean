@@ -20,6 +20,7 @@ doi:10.1016/0004-3702(94)90084-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,11 +77,17 @@ noncomputable def minFeaturesDec :
   | some i => decide (WellFormed i ∧ MinFeaturesFeasible i)
   | none => false
 
-/-- **MIN-FEATURES is NP-complete.** Source: Davies and Russell (1994). -/
-public theorem_wanted minFeatures_npComplete :
-    minFeaturesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minFeaturesDec
+/-- **MIN-FEATURES belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted minFeatures_mem_NP :
+    minFeaturesDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to MIN-FEATURES.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Davies and Russell (1994). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_minFeatures :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec minFeaturesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinFeatures

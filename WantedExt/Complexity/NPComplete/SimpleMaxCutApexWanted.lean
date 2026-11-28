@@ -23,6 +23,7 @@ doi:10.1016/0167-6377(83)90016-0.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def simpleMaxCutApexDec :
   | some i => decide (WellFormed i ∧ SimpleMaxCutApexFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on apex graphs is NP-complete.** Source: Garey and Johnson (1979), [ND16];
-ISGCI gc_1181 (Kamiński 2010; Barahona 1983). -/
-public theorem_wanted simpleMaxCutApex_npComplete :
-    simpleMaxCutApexDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutApexDec
+/-- **SIMPLE MAX CUT on apex graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutApex_mem_NP :
+    simpleMaxCutApexDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on apex graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; ISGCI gc_1181 (Kamiński
+2010; Barahona 1983). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutApex :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutApexDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutApex

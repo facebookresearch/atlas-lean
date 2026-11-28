@@ -16,6 +16,7 @@ et al., "The complexity of multiterminal cuts" (1994).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,20 +86,19 @@ noncomputable def multiwayCutDec :
   | some i => decide (WellFormed i ∧ MultiwayCutFeasible i)
   | none => false
 
-/-- **MULTIWAY CUT is NP-complete.** Let MULTIWAY CUT be the decision problem that accepts exactly
-the bitstrings decoding to a well-formed, feasible multiway cut instance: a simple undirected graph
-on the vertices $0, \dots, n-1$, a list of distinct terminal vertices and a bound $K$ such that
-deleting at most $K$ edges of the graph leaves no two terminals connected. Then MULTIWAY CUT is in
-NP, and every decision problem in NP reduces to MULTIWAY CUT by a polynomial-time many-one
-reduction.
+/-- **MULTIWAY CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multiwayCut_mem_NP :
+    multiwayCutDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), MULTIWAY CUT; E. Dahlhaus et al., "The complexity of multiterminal
-cuts" (1994). -/
-public theorem_wanted multiwayCut_npComplete :
-    multiwayCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiwayCutDec
+/-- **SAT reduces to MULTIWAY CUT.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), MULTIWAY CUT; E. Dahlhaus et al., "The complexity of multiterminal cuts"
+(1994). -/
+public theorem_wanted satDec_polyManyOneRed_multiwayCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiwayCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiwayCut
