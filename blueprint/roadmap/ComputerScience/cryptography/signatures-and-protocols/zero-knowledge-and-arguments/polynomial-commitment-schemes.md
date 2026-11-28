@@ -1,43 +1,28 @@
 # Polynomial commitment schemes
 
-A polynomial commitment lets a committer open either a whole formal polynomial or its value at a single point. These are different promises: two full openings are compared as polynomials, whereas two evaluation claims are compared at **one and the same index**.
+Fix a security parameter $\kappa$ and a degree bound $t$. In a polynomial commitment scheme, $\mathrm{Setup}(1^\kappa,t)$ generates a public key $k$ specifying the algebraic parameters, including a prime $p$, and a secret key unused by the other operations. The messages are the formal polynomials $f\in\mathbb F_p[X]$ of degree at most $t$, including zero. $\mathrm{Commit}(k,f)$ produces a commitment $c$ and opening information $d$; $\mathrm{Open}(k,c,f,d)$ reveals $(f,d)$, and $\mathrm{VerifyPoly}(k,c,f,d)$ accepts or rejects that opening. For $i\in\mathbb F_p$, $\mathrm{CreateWitness}(k,f,i,d)$ produces $(i,f(i),w)$; $\mathrm{VerifyEval}(k,c,i,y,w)$ accepts or rejects the claim $f(i)=y$ for that commitment. **Correctness** requires, for every generated key, message and honest commitment outcome, that the full opening and every honest witness at every index be accepted. **Binding** requires two probabilities to be negligible for every probabilistic polynomial-time (PPT) adversary given the generated public key: the probability of reporting one commitment with accepted openings to two distinct formal polynomials, and the probability of reporting one commitment with two accepted, distinct values at the same index. **Hiding** concerns an honest commitment to a polynomial sampled uniformly from the bounded message space. Besides $k,c$, the observer sees accepted honest triples $(i,f(i),w_i)$ at disclosed indices: the source indexes this collection up to $\deg f$, not the setup bound (use zero disclosures for zero and constant polynomials). Computational hiding requires that for every PPT observer the probability of outputting $(j,y)$ with $j$ undisclosed and $y=f(j)$ be negligible. Alternatively, unconditional hiding requires that even an unbounded observer gain no information about the value at any undisclosed index from the commitment and witnesses beyond the public key and the disclosed indices and values, including their number. Probabilities include the random choices of setup, the experiment and the adversary; PPT is measured in $\kappa$. A probability $e(\kappa)$ is negligible if for every $a>0$ it is less than $1/\kappa^a$ for all sufficiently large $\kappa$.
 
-## Operations and correctness
+## What a fresh guess measures
 
-Kate, Zaverucha and Goldberg specify six algorithms. **Setup** on $(1^\kappa,t)$ generates a public key $k$ containing the algebraic parameters, including a prime $p$, and a secret key not needed afterwards. A message is a formal $f\in\mathbb F_p[X]$ of degree at most $t$, including zero. For generated keys:
+An [independent uniform field guess](batch-observations-and-hiding/polynomial-commitment-blind-guess.md) at a fresh index succeeds with probability $1/p$, whatever the target value. Computational hiding bounds **total success**, not the excess above this baseline. When the predictor class admits this guess at an always-fresh index, its success averaged over generated keys is the setup average of $1/p$. A fixed prime gives a positive constant; the report's pairing setting takes $p\ge 2^{2\kappa}$, which suffices for the baseline alone. The mathematical uniform law is not a claim about exact worst-case polynomial-time sampling from fair bits.
 
-- **Commit** on $(k,f)$ produces a commitment $c$ and decommitment information $d$.
-- **Open** on $(k,c,f,d)$ returns $(f,d)$. **VerifyPoly** checks this full opening against $k,c$.
-- **CreateWitness** on $(k,f,i,d)$ returns $(i,f(i),w_i)$. **VerifyEval** checks the claimed value and witness at $i$ against $k,c$.
+Information-theoretic hiding allows lucky guesses. For example, in the [fixed pre-commitment batch formulation](batch-observations-and-hiding/polynomial-commitment-unconditional-hidi.md), at a given key and batch the conditional law of the value at a fresh index is the same with the full observation as with just its list of disclosed indices and values, for observations of positive probability. The list length is visible and may itself reveal something about the degree. There is no requirement that the conditional law be uniform.
 
-Correctness requires the full opening and **every** honest evaluation opening at **every** index to verify for the same honest commitment outcome. This condition concerns which outputs can occur. It does not establish that the operations have uniform efficient implementations or that anything is hidden.
+## Request timing and computation
 
-## Binding and hiding
+Definition 3.1 gives the observation, not an oracle protocol for choosing its indices. Choosing a batch from the public key before commitment, choosing the entire batch after seeing the commitment, and choosing each index after seeing earlier replies are different experiments. In the [pre-commitment observation](batch-observations-and-hiding/polynomial-commitment-observation.md), answers use the prefix permitted by the actual degree; an unserved request is not a disclosure. In the [post-commitment experiment](batch-observations-and-hiding/polynomial-commitment-requested-trace.md), a request can depend on the commitment but not on the hidden polynomial or its opening information. Neither batch experiment asserts equivalence to sequential adaptive requests. Thaler's verifier-chosen opening point illustrates the use of a degree bound, not a hiding experiment.
 
-The report uses adversaries that are probabilistic polynomial-time (PPT) in $\kappa$, except where expressly unbounded. In each binding experiment a fresh key is generated and only its public part is given to the adversary. For **every** PPT algorithm the probability of the corresponding event must be negligible in $\kappa$:
-
-- **Polynomial binding:** it reports two accepted full openings of one commitment to *different formal polynomials*. Different decommitments alone do not count.
-- **Evaluation binding:** it reports two accepted evaluations of one commitment at a *single index*, with *different field values*. Different witnesses alone do not count.
-
-For hiding, draw $f$ uniformly from the $p^{t+1}$ bounded formal polynomials and commit honestly. The adversary sees $k,c$ and legitimately disclosed triples $(i,f(i),w_i)$ accepted by **VerifyEval**. The source describes a collection indexed up to $\deg f$, not up to the setup bound regardless of $f$. Interpret zero as having zero disclosure budget, as for constants. The number of disclosed points, their indices, values and witnesses are visible. The prediction index must be **unqueried**.
-
-- **Computational hiding:** every PPT algorithm has negligible absolute probability of correctly predicting such a value. This is not a negligible *excess* over blind guessing. Even with no disclosures, an [independent uniform field guess](polynomial-commitment-blind-guess.md) succeeds with probability $1/p$. Hence the setup average of $1/p$ must be negligible when blind guessing is available; for example $p\ge 2^\kappa$ suffices for this baseline, but a fixed prime does not.
-- **Unconditional hiding:** even an unbounded observer obtains no information about the fresh value beyond the legitimately public evaluation data. This is an information statement, not zero probability of a lucky guess. The comparison must retain the visible indices, values and count, which may themselves give information about the degree. In the [fixed pre-commitment batch formulation](polynomial-commitment-unconditional-hidi.md), adding the commitment and witnesses to that disclosed list leaves the conditional distribution of the fresh value unchanged.
-
-## Request timing and computational scope
-
-Definition 3.1 specifies what openings are given, not a protocol for choosing their indices. A precise experiment must specify who requests them and when. A batch selected from the public key before commitment, a batch selected **after seeing the commitment** but before any replies, and sequential requests depending on earlier replies give the requester different information. In all cases the request policy must not read the polynomial or decommitment directly. The [pre-commitment batch](polynomial-commitment-observation.md) and [post-commitment request law](polynomial-commitment-requested-trace.md) illustrate the distinction; neither asserts equivalence to an adaptive protocol. Thaler describes opening at a verifier-chosen point, not such an equivalence.
-
-A computational instantiation must account for the uniform algorithms, encodings of parameters and messages, randomness, running times, and treatment of malformed reports. A predicate on arbitrary probability laws, even one quantified over a nonempty chosen class, need not quantify over all PPT algorithms. The [class-relative pre-commitment batch condition](polynomial-commitment-relative-batch.md) is a separate mathematical specification, not a substitute for the general definition.
+A stochastic operation assigns a law to its outputs. The probability of success is the mass of the accepting outcomes after composing those laws. Neither a law nor a deterministic polynomial-time function on encoded inputs supplies a uniform randomized implementation with a polynomial time bound. A computational model must specify encodings, coins, time bounds and how malformed reports are treated. The [class-relative pre-commitment condition](batch-observations-and-hiding/polynomial-commitment-relative-batch.md) tests supplied families of reports and predictors; a finite or merely nonempty class need not contain all PPT adversaries. Its examples do not establish security for a construction.
 
 ## Depends on
 
-- [Distributional interface for honest operations](polynomial-commitment-scheme.md)
-- [Honest full and evaluation correctness](polynomial-commitment-honest.md)
-- [Polynomial binding conflict](polynomial-binding-conflict.md)
-- [Evaluation binding conflict](evaluation-binding-conflict.md)
-- [The commitment and disclosed evaluations at a given public key](polynomial-commitment-view.md)
-- [Correct prediction at an undisclosed index](polynomial-commitment-fresh-prediction.md)
+- [Distributional interface for honest operations](polynomial-commitment-interface/polynomial-commitment-scheme.md)
+- [Honest full and evaluation correctness](polynomial-commitment-interface/polynomial-commitment-honest.md)
+- [Polynomial binding conflict](polynomial-commitment-interface/polynomial-binding-conflict.md)
+- [Evaluation binding conflict](polynomial-commitment-interface/evaluation-binding-conflict.md)
+- [The commitment and disclosed evaluations at a given public key](batch-observations-and-hiding/polynomial-commitment-view.md)
+- [Correct prediction at an undisclosed index](batch-observations-and-hiding/polynomial-commitment-fresh-prediction.md)
+- [Probability of an accepting experiment](../../security-games/games-and-advantages/win-prob.md)
 - [Negligible advantage as a function of the security parameter](../../security-games/asymptotic-security/negligible-adv.md)
 - [Polynomial-time computable functions on encoded data](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 - [Uniform probabilistic polynomial-time adversaries](../../security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
