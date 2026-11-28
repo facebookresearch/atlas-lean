@@ -22,6 +22,7 @@ Economic Behavior 63 (2008), 621-641, doi:10.1016/j.geb.2008.02.015.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -106,12 +107,18 @@ noncomputable def nashEquilibriumLargeSupportDec :
   | some i => decide (WellFormed i ∧ NashEquilibriumLargeSupportFeasible i)
   | none => false
 
-/-- **NASH EQUILIBRIUM WITH LARGE SUPPORTS is NP-complete.** Source: Bilò and Mavronicolas
-(2021); Gilboa and Zemel (1989); Conitzer and Sandholm (2008). -/
-public theorem_wanted nashEquilibriumLargeSupport_npComplete :
-    nashEquilibriumLargeSupportDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nashEquilibriumLargeSupportDec
+/-- **NASH EQUILIBRIUM WITH LARGE SUPPORTS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted nashEquilibriumLargeSupport_mem_NP :
+    nashEquilibriumLargeSupportDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NASH EQUILIBRIUM WITH LARGE SUPPORTS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bilò and Mavronicolas (2021); Gilboa and Zemel (1989);
+Conitzer and Sandholm (2008). -/
+public theorem_wanted satDec_polyManyOneRed_nashEquilibriumLargeSupport :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nashEquilibriumLargeSupportDec
 
 end MetaMathlibExt.Complexity.NPComplete.NashEquilibriumLargeSupport

@@ -18,6 +18,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND34] PATH CONSTRAINE
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -72,12 +73,18 @@ noncomputable def pathConstrainedNetworkFlowUnitDec :
     decide (WellFormed i ∧ PathConstrainedNetworkFlow.PathConstrainedNetworkFlowFeasible i)
   | none => false
 
-/-- **PATH CONSTRAINED NETWORK FLOW is NP-complete with unit capacities.** Source: Garey and
-Johnson (1979), [ND34], comment (Prömel, 1978). -/
-public theorem_wanted pathConstrainedNetworkFlowUnit_npComplete :
-    pathConstrainedNetworkFlowUnitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathConstrainedNetworkFlowUnitDec
+/-- **PATH CONSTRAINED NETWORK FLOW belongs to NP with unit capacities.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pathConstrainedNetworkFlowUnit_mem_NP :
+    pathConstrainedNetworkFlowUnitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATH CONSTRAINED NETWORK FLOW with unit capacities.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND34], comment (Prömel, 1978).
+-/
+public theorem_wanted satDec_polyManyOneRed_pathConstrainedNetworkFlowUnit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathConstrainedNetworkFlowUnitDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathConstrainedNetworkFlowUnit

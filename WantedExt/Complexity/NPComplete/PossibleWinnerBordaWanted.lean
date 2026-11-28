@@ -21,6 +21,7 @@ doi:10.1016/j.jcss.2010.04.002.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,18 @@ noncomputable def possibleWinnerBordaDec : MetaMathlibExt.ComplexityTheory.Decis
     | some i => decide (WellFormed i ∧ PossibleWinnerBordaFeasible i)
     | none => false
 
-/-- **POSSIBLE WINNER for Borda is NP-complete.** Source: Xia and Conitzer (2011), Theorem 1;
-Betzler and Dorn (2010). -/
-public theorem_wanted possibleWinnerBorda_npComplete :
-    possibleWinnerBordaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L possibleWinnerBordaDec
+/-- **POSSIBLE WINNER for Borda belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted possibleWinnerBorda_mem_NP :
+    possibleWinnerBordaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POSSIBLE WINNER for Borda.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Xia and Conitzer (2011), Theorem 1; Betzler and Dorn
+(2010). -/
+public theorem_wanted satDec_polyManyOneRed_possibleWinnerBorda :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec possibleWinnerBordaDec
 
 end MetaMathlibExt.Complexity.NPComplete.PossibleWinnerBorda

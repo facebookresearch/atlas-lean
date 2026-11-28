@@ -63,3 +63,11 @@
 - [Feasible EMBEDDING BINARY TREES IN A DEFECTIVE GRID instances](binary-tree-defective-grid-embedding-fea.md)
 - [EMBEDDING BINARY TREES IN A DEFECTIVE GRID as a decision problem](binary-tree-defective-grid-embedding-dec.md)
 - [EMBEDDING BINARY TREES IN A DEFECTIVE GRID is NP-complete](binary-tree-defective-grid-embedding-np.md)
+## [Membership and hardness reductions](part-02/README.md)
+
+- [PLANAR HAMILTONIAN COMPLETION belongs to NP](part-02/planar-hamiltonian-completion-mem-np.md)
+- [SAT reduces to PLANAR HAMILTONIAN COMPLETION](part-02/sat-dec-poly-many-one-red-planar-hamilto.md)
+- [PLANAR INTERCONNECTION ON A GRID belongs to NP](part-02/planar-interconnection-grid-mem-np.md)
+- [SAT reduces to PLANAR INTERCONNECTION ON A GRID](part-02/sat-dec-poly-many-one-red-planar-interco.md)
+- [PLANAR SUBGRAPH belongs to NP](part-02/planar-subgraph-mem-np.md)
+- [SAT reduces to PLANAR SUBGRAPH](part-02/sat-dec-poly-many-one-red-planar-subgrap.md)

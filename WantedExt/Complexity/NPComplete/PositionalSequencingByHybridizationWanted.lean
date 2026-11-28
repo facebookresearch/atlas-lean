@@ -20,6 +20,7 @@ spectrum elements have multiplicity one.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,17 @@ noncomputable def positionalSequencingByHybridizationDec :
   | some i => decide (WellFormed i ∧ PositionalSequencingByHybridizationFeasible i)
   | none => false
 
-/-- **POSITIONAL SEQUENCING BY HYBRIDIZATION is NP-complete.** Source: Ben-Dor, Pe'er, Shamir and
-Sharan (2001). -/
-public theorem_wanted positionalSequencingByHybridization_npComplete :
-    positionalSequencingByHybridizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L positionalSequencingByHybridizationDec
+/-- **POSITIONAL SEQUENCING BY HYBRIDIZATION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted positionalSequencingByHybridization_mem_NP :
+    positionalSequencingByHybridizationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POSITIONAL SEQUENCING BY HYBRIDIZATION.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ben-Dor, Pe'er, Shamir and Sharan (2001). -/
+public theorem_wanted satDec_polyManyOneRed_positionalSequencingByHybridization :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec positionalSequencingByHybridizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.PositionalSequencingByHybridization

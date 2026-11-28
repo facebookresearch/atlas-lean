@@ -17,6 +17,7 @@ https://itn-web.it.liu.se/~chrsc91/papers/norinori-lits.pdf.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,11 +106,17 @@ noncomputable def norinoriDec :
   | some i => decide (WellFormed i ∧ NorinoriFeasible i)
   | none => false
 
-/-- **NORINORI is NP-complete.** Source: Biro and Schmidt (2017), Theorem 1. -/
-public theorem_wanted norinori_npComplete :
-    norinoriDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L norinoriDec
+/-- **NORINORI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted norinori_mem_NP :
+    norinoriDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NORINORI.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Biro and Schmidt (2017), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_norinori :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec norinoriDec
 
 end MetaMathlibExt.Complexity.NPComplete.Norinori

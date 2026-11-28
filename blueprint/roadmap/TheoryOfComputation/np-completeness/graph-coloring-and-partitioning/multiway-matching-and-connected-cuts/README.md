@@ -58,4 +58,6 @@
 - [Covers in OPTIMAL MORSE MATCHING](covers.md)
 - [Feasible instances of OPTIMAL MORSE MATCHING](optimal-morse-matching-feasible.md)
 - [OPTIMAL MORSE MATCHING as a decision problem](optimal-morse-matching-dec.md)
+- [OPTIMAL MORSE MATCHING belongs to NP](optimal-morse-matching-mem-np.md)
+- [SAT reduces to OPTIMAL MORSE MATCHING](sat-dec-poly-many-one-red-optimal-morse.md)
 - [OPTIMAL MORSE MATCHING is NP-complete](optimal-morse-matching-np-complete.md)

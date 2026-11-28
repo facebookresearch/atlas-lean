@@ -52,7 +52,28 @@
 - [Is routing tree of congestion in ROUTING TREE CONGESTION](part-03/is-routing-tree-of-congestion.md)
 - [Feasible instances of ROUTING TREE CONGESTION](part-03/routing-tree-congestion-feasible.md)
 - [ROUTING TREE CONGESTION as a decision problem](part-03/routing-tree-congestion-dec.md)
+- [ROUTING TREE CONGESTION belongs to NP](part-03/routing-tree-congestion-mem-np.md)
+- [SAT reduces to ROUTING TREE CONGESTION](part-03/sat-dec-poly-many-one-red-routing-tree-c.md)
 - [ROUTING TREE CONGESTION is NP-complete](part-03/routing-tree-congestion-np-complete.md)
+
+## [Membership and hardness reductions](part-04/README.md)
+
+- [OPTIMUM COMMUNICATION SPANNING TREE belongs to NP](part-04/optimum-communication-spanning-tree-mem.md)
+- [SAT reduces to OPTIMUM COMMUNICATION SPANNING TREE](part-04/sat-dec-poly-many-one-red-optimum-commun-2.md)
+- [OPTIMUM COMMUNICATION SPANNING TREE belongs to NP with equal requirements](part-04/optimum-communication-spanning-tree-equa-2-2.md)
+- [SAT reduces to OPTIMUM COMMUNICATION SPANNING TREE with equal requirements](part-04/sat-dec-poly-many-one-red-optimum-commun.md)
+- [ORIENTED DIAMETER belongs to NP](part-04/oriented-diameter-mem-np.md)
+- [SAT reduces to ORIENTED DIAMETER](part-04/sat-dec-poly-many-one-red-oriented-diame-2.md)
+- [ORIENTED DIAMETER belongs to NP for `K = 2`](part-04/oriented-diameter-two-mem-np.md)
+- [SAT reduces to ORIENTED DIAMETER for `K = 2`](part-04/sat-dec-poly-many-one-red-oriented-diame.md)
+- [PATH WITH FORBIDDEN PAIRS belongs to NP](part-04/path-with-forbidden-pairs-mem-np.md)
+- [SAT reduces to PATH WITH FORBIDDEN PAIRS](part-04/sat-dec-poly-many-one-red-path-with-forb-3.md)
+- [PATH WITH FORBIDDEN PAIRS OF ARCS belongs to NP](part-04/path-with-forbidden-pairs-of-arcs-mem-np.md)
+- [SAT reduces to PATH WITH FORBIDDEN PAIRS OF ARCS](part-04/sat-dec-poly-many-one-red-path-with-forb-2.md)
+- [PATH WITH FORBIDDEN PAIRS belongs to NP on acyclic digraphs with in- and out-degree at most 2](part-04/path-with-forbidden-pairs-acyclic-degree-2-2.md)
+- [SAT reduces to PATH WITH FORBIDDEN PAIRS on acyclic digraphs with in- and out-degree at most 2](part-04/sat-dec-poly-many-one-red-path-with-forb.md)
+- [PATH WITH FORBIDDEN PAIRS belongs to NP for pairwise disjoint pairs on acyclic digraphs with in- and out-degree at most 2](part-04/path-with-disjoint-forbidden-pairs-mem-n.md)
+- [SAT reduces to PATH WITH FORBIDDEN PAIRS for pairwise disjoint pairs on acyclic digraphs with in- and out-degree at most 2](part-04/sat-dec-poly-many-one-red-path-with-disj.md)
 
 ## A. OPTIMUM COMMUNICATION SPANNING TREE
 

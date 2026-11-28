@@ -20,6 +20,7 @@ doi:10.1145/800133.804355.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,12 +75,18 @@ noncomputable def fixedLDec (L : ℕ) :
       PartialFeedbackEdgeSetFeasible (withBound i L))
   | none => false
 
-/-- **PARTIAL FEEDBACK EDGE SET is NP-complete for every fixed `L ≥ 3`.** Source: Garey and
-Johnson (1979), [GT9], comment; Yannakakis (1978). -/
-public theorem_wanted partialFeedbackEdgeSetFixedL_npComplete (L : ℕ) (hL : 3 ≤ L) :
-    fixedLDec L ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L' : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L' ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L' (fixedLDec L)
+/-- **PARTIAL FEEDBACK EDGE SET belongs to NP for every fixed `L ≥ 3`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partialFeedbackEdgeSetFixedL_mem_NP (L : ℕ) (hL : 3 ≤ L) :
+    fixedLDec L ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL FEEDBACK EDGE SET for every fixed `L ≥ 3`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT9], comment; Yannakakis
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_partialFeedbackEdgeSetFixedL (L : ℕ) (hL : 3 ≤ L) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (fixedLDec L)
 
 end MetaMathlibExt.Complexity.NPComplete.PartialFeedbackEdgeSetFixedL

@@ -22,6 +22,7 @@ Proceedings of the IEEE 77 (1989), 541-580, doi:10.1109/5.24143.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,12 +106,18 @@ noncomputable def nonLivenessOfFreeChoicePetriNetsDec :
   | some i => decide (WellFormed i ∧ NonLivenessOfFreeChoicePetriNetsFeasible i)
   | none => false
 
-/-- **NON-LIVENESS OF FREE CHOICE PETRI NETS is NP-complete.** Source: Garey and Johnson
-(1979), [MS3]; Jones, Landweber, and Lien (1977). -/
-public theorem_wanted nonLivenessOfFreeChoicePetriNets_npComplete :
-    nonLivenessOfFreeChoicePetriNetsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonLivenessOfFreeChoicePetriNetsDec
+/-- **NON-LIVENESS OF FREE CHOICE PETRI NETS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted nonLivenessOfFreeChoicePetriNets_mem_NP :
+    nonLivenessOfFreeChoicePetriNetsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NON-LIVENESS OF FREE CHOICE PETRI NETS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MS3]; Jones, Landweber, and Lien
+(1977). -/
+public theorem_wanted satDec_polyManyOneRed_nonLivenessOfFreeChoicePetriNets :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonLivenessOfFreeChoicePetriNetsDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonLivenessOfFreeChoicePetriNets

@@ -18,6 +18,7 @@ and Theorem 3.2 (it is NP-complete, even for two candidates).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def pluralityWeightedPricedBriberyDec :
   | some i => decide (WellFormed i ∧ PluralityWeightedPricedBriberyFeasible i)
   | none => false
 
-/-- **PLURALITY-WEIGHTED-$BRIBERY is NP-complete.** Source: Faliszewski, Hemaspaandra and
-Hemaspaandra (2009), Theorem 3.2. -/
-public theorem_wanted pluralityWeightedPricedBribery_npComplete :
-    pluralityWeightedPricedBriberyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pluralityWeightedPricedBriberyDec
+/-- **PLURALITY-WEIGHTED-$BRIBERY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pluralityWeightedPricedBribery_mem_NP :
+    pluralityWeightedPricedBriberyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLURALITY-WEIGHTED-$BRIBERY.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Faliszewski, Hemaspaandra and Hemaspaandra (2009), Theorem
+3.2. -/
+public theorem_wanted satDec_polyManyOneRed_pluralityWeightedPricedBribery :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pluralityWeightedPricedBriberyDec
 
 end MetaMathlibExt.Complexity.NPComplete.PluralityWeightedPricedBribery

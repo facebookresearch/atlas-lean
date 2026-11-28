@@ -20,6 +20,7 @@ J. S. B. Mitchell, arXiv:2607.06251 (2026), Section 2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -154,12 +155,17 @@ noncomputable def planarMonotoneRectilinearThreeSatDec :
   | some i => decide (WellFormed i ∧ PlanarMonotoneRectilinearThreeSatFeasible i)
   | none => false
 
-/-- **PLANAR MONOTONE RECTILINEAR 3SAT is NP-complete.** Source: de Berg and Khosravi (2010,
-2012). -/
-public theorem_wanted planarMonotoneRectilinearThreeSat_npComplete :
-    planarMonotoneRectilinearThreeSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarMonotoneRectilinearThreeSatDec
+/-- **PLANAR MONOTONE RECTILINEAR 3SAT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarMonotoneRectilinearThreeSat_mem_NP :
+    planarMonotoneRectilinearThreeSatDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR MONOTONE RECTILINEAR 3SAT.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: de Berg and Khosravi (2010, 2012). -/
+public theorem_wanted satDec_polyManyOneRed_planarMonotoneRectilinearThreeSat :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarMonotoneRectilinearThreeSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarMonotoneRectilinearThreeSat

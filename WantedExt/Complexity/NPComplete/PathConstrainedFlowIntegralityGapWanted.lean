@@ -19,6 +19,7 @@ flow is NP-complete" (credited there to H. J. Prömel, 1978).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -108,12 +109,19 @@ noncomputable def pathConstrainedFlowIntegralityGapDec :
   | some i => decide (WellFormed i ∧ NoIntegralityGapFeasible i)
   | none => false
 
-/-- **Whether the best rational path-constrained flow fails to exceed the best integral one is
-NP-complete.** Source: Garey and Johnson (1979), [ND34], comment (Prömel, 1978). -/
-public theorem_wanted pathConstrainedFlowIntegralityGap_npComplete :
-    pathConstrainedFlowIntegralityGapDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathConstrainedFlowIntegralityGapDec
+/-- **Whether the best rational path-constrained flow fails to exceed the best integral one
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted pathConstrainedFlowIntegralityGap_mem_NP :
+    pathConstrainedFlowIntegralityGapDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to Whether the best rational path-constrained flow fails to exceed the best
+integral one.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND34], comment (Prömel, 1978).
+-/
+public theorem_wanted satDec_polyManyOneRed_pathConstrainedFlowIntegralityGap :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathConstrainedFlowIntegralityGapDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathConstrainedFlowIntegralityGap

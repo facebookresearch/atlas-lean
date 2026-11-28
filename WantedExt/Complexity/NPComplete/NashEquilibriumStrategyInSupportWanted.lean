@@ -23,6 +23,7 @@ arXiv:1907.10468, §2.3 (membership in NP of these decision problems for bimatri
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -106,12 +107,18 @@ noncomputable def nashEquilibriumStrategyInSupportDec :
   | some i => decide (WellFormed i ∧ NashEquilibriumStrategyInSupportFeasible i)
   | none => false
 
-/-- **NASH EQUILIBRIUM WITH A GIVEN STRATEGY IN THE SUPPORT is NP-complete.** Source: Conitzer and
-Sandholm (2008); Gilboa and Zemel (1989); Bilò and Mavronicolas (2021). -/
-public theorem_wanted nashEquilibriumStrategyInSupport_npComplete :
-    nashEquilibriumStrategyInSupportDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nashEquilibriumStrategyInSupportDec
+/-- **NASH EQUILIBRIUM WITH A GIVEN STRATEGY IN THE SUPPORT belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted nashEquilibriumStrategyInSupport_mem_NP :
+    nashEquilibriumStrategyInSupportDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NASH EQUILIBRIUM WITH A GIVEN STRATEGY IN THE SUPPORT.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer and Sandholm (2008); Gilboa and Zemel (1989); Bilò
+and Mavronicolas (2021). -/
+public theorem_wanted satDec_polyManyOneRed_nashEquilibriumStrategyInSupport :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nashEquilibriumStrategyInSupportDec
 
 end MetaMathlibExt.Complexity.NPComplete.NashEquilibriumStrategyInSupport

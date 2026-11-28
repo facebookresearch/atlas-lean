@@ -24,6 +24,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, classes PURE-
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,13 +106,18 @@ noncomputable def pureKDirGraphRecognitionDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ PureKDirGraphRecognitionFeasible k i)
   | none => false
 
-/-- **PURE-k-DIR GRAPH RECOGNITION is NP-complete for every fixed `k ≥ 2`.** Source:
-Kratochvíl and Matoušek (1989), Theorem 1; Kratochvíl (1994) for `k = 2`; membership in NP:
-Kratochvíl and Matoušek (1994). -/
-public theorem_wanted pureKDirGraphRecognition_npComplete (k : ℕ) (hk : 2 ≤ k) :
-    pureKDirGraphRecognitionDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (pureKDirGraphRecognitionDec k)
+/-- **PURE-k-DIR GRAPH RECOGNITION belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pureKDirGraphRecognition_mem_NP (k : ℕ) (hk : 2 ≤ k) :
+    pureKDirGraphRecognitionDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PURE-k-DIR GRAPH RECOGNITION for every fixed `k ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kratochvíl and Matoušek (1989), Theorem 1; Kratochvíl
+(1994) for `k = 2`; membership in NP: Kratochvíl and Matoušek (1994). -/
+public theorem_wanted satDec_polyManyOneRed_pureKDirGraphRecognition (k : ℕ) (hk : 2 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (pureKDirGraphRecognitionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.PureKDirGraphRecognition

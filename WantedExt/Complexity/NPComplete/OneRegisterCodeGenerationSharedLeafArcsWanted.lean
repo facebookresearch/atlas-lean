@@ -21,6 +21,7 @@ subexpressions", Journal of the ACM 24(1) (1977), 146-160, doi:10.1145/321992.32
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def oneRegisterCodeGenerationSharedLeafArcsDec :
   | some i => decide (WellFormed i ∧ OneRegisterCodeGenerationSharedLeafArcsFeasible i)
   | none => false
 
-/-- **CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is
-NP-complete.** Source: Garey and Johnson (1979), [PO4]; Aho, Johnson and Ullman (1977). -/
-public theorem_wanted oneRegisterCodeGenerationSharedLeafArcs_npComplete :
-    oneRegisterCodeGenerationSharedLeafArcsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L oneRegisterCodeGenerationSharedLeafArcsDec
+/-- **CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) belongs
+to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted oneRegisterCodeGenerationSharedLeafArcs_mem_NP :
+    oneRegisterCodeGenerationSharedLeafArcsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to
+leaves).** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO4]; Aho, Johnson and Ullman
+(1977). -/
+public theorem_wanted satDec_polyManyOneRed_oneRegisterCodeGenerationSharedLeafArcs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec oneRegisterCodeGenerationSharedLeafArcsDec
 
 end MetaMathlibExt.Complexity.NPComplete.OneRegisterCodeGenerationSharedLeafArcs

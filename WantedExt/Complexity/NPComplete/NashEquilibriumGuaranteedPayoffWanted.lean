@@ -24,6 +24,7 @@ arXiv:1907.10468, §2.3 (membership in NP of these decision problems for bimatri
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,18 @@ noncomputable def nashEquilibriumGuaranteedPayoffDec :
   | some i => decide (WellFormed i ∧ NashEquilibriumGuaranteedPayoffFeasible i)
   | none => false
 
-/-- **NASH EQUILIBRIUM WITH GUARANTEED PAYOFF is NP-complete.** Source: Conitzer and Sandholm
-(2008); Gilboa and Zemel (1989); Bilò and Mavronicolas (2021). -/
-public theorem_wanted nashEquilibriumGuaranteedPayoff_npComplete :
-    nashEquilibriumGuaranteedPayoffDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nashEquilibriumGuaranteedPayoffDec
+/-- **NASH EQUILIBRIUM WITH GUARANTEED PAYOFF belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted nashEquilibriumGuaranteedPayoff_mem_NP :
+    nashEquilibriumGuaranteedPayoffDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NASH EQUILIBRIUM WITH GUARANTEED PAYOFF.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer and Sandholm (2008); Gilboa and Zemel (1989); Bilò
+and Mavronicolas (2021). -/
+public theorem_wanted satDec_polyManyOneRed_nashEquilibriumGuaranteedPayoff :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nashEquilibriumGuaranteedPayoffDec
 
 end MetaMathlibExt.Complexity.NPComplete.NashEquilibriumGuaranteedPayoff

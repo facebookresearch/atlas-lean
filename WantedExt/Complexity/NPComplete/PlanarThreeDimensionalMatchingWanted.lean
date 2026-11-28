@@ -22,6 +22,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [SP1] 3-DIMENSIONAL MATCHING.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,11 +90,17 @@ noncomputable def planarThreeDimensionalMatchingDec :
   | some i => decide (WellFormed i ∧ PlanarThreeDimensionalMatchingFeasible i)
   | none => false
 
-/-- **PLANAR 3-DIMENSIONAL MATCHING is NP-complete.** Source: Dyer and Frieze (1986). -/
-public theorem_wanted planarThreeDimensionalMatching_npComplete :
-    planarThreeDimensionalMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarThreeDimensionalMatchingDec
+/-- **PLANAR 3-DIMENSIONAL MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarThreeDimensionalMatching_mem_NP :
+    planarThreeDimensionalMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR 3-DIMENSIONAL MATCHING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dyer and Frieze (1986). -/
+public theorem_wanted satDec_polyManyOneRed_planarThreeDimensionalMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarThreeDimensionalMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarThreeDimensionalMatching

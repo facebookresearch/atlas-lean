@@ -23,6 +23,7 @@ Section 5.2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -117,12 +118,18 @@ noncomputable def parallelMachinesInTreeReleaseMakespanDec :
   | some i => decide (WellFormed i ∧ ParallelMachinesInTreeReleaseMakespanFeasible i)
   | none => false
 
-/-- **`P|intree; r_i; p_i = 1|C_max` is NP-complete.** Source: Brucker, Garey and Johnson
-(1977); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted parallelMachinesInTreeReleaseMakespan_npComplete :
-    parallelMachinesInTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L parallelMachinesInTreeReleaseMakespanDec
+/-- **`P|intree; r_i; p_i = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted parallelMachinesInTreeReleaseMakespan_mem_NP :
+    parallelMachinesInTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `P|intree; r_i; p_i = 1|C_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Garey and Johnson (1977); Brucker and Knust,
+*Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_parallelMachinesInTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec parallelMachinesInTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelMachinesInTreeReleaseMakespan

@@ -18,6 +18,7 @@ Department of Computer Science, University of Colorado, Boulder (1976).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Finset.Card
@@ -97,12 +98,17 @@ noncomputable def pathDistinguishersDec :
   | some i => decide (WellFormed i ∧ PathDistinguishersFeasible i)
   | none => false
 
-/-- **PATH DISTINGUISHERS is NP-complete.** Source: Garey and Johnson (1979), [GT60];
-Maheshwari (1976). -/
-public theorem_wanted pathDistinguishers_npComplete :
-    pathDistinguishersDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathDistinguishersDec
+/-- **PATH DISTINGUISHERS belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted pathDistinguishers_mem_NP :
+    pathDistinguishersDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATH DISTINGUISHERS.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT60]; Maheshwari (1976). -/
+public theorem_wanted satDec_polyManyOneRed_pathDistinguishers :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathDistinguishersDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathDistinguishers

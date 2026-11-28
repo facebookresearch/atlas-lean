@@ -19,6 +19,7 @@ Discrete & Computational Geometry 50(3) (2013), 771-783, doi:10.1007/s00454-013-
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -108,14 +109,19 @@ noncomputable def rayIntersectionCliqueDec :
   | some i => decide (WellFormed i ∧ RayIntersectionCliqueFeasible i)
   | none => false
 
-/-- **CLIQUE in ray intersection graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT19]; NP-hardness, with the rays given by integer coordinates: Cabello, Cardinal and
-Langerman (2013), Lemma 2.8 and Theorem 2.10; membership: a clique is a polynomial-time
-checkable certificate. -/
-public theorem_wanted rayIntersectionClique_npComplete :
-    rayIntersectionCliqueDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rayIntersectionCliqueDec
+/-- **CLIQUE in ray intersection graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rayIntersectionClique_mem_NP :
+    rayIntersectionCliqueDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE in ray intersection graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT19]; NP-hardness, with the
+rays given by integer coordinates: Cabello, Cardinal and Langerman (2013), Lemma 2.8 and Theorem
+2.10; membership: a clique is a polynomial-time checkable certificate. -/
+public theorem_wanted satDec_polyManyOneRed_rayIntersectionClique :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rayIntersectionCliqueDec
 
 end MetaMathlibExt.Complexity.NPComplete.RayIntersectionClique

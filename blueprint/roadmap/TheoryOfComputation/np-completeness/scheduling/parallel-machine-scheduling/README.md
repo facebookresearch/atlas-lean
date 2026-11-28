@@ -89,4 +89,6 @@
 - [Well-formed instances of PARALLEL MACHINES WITH IN-TREE AND RELEASE DATES (P|intree; r_i; p_i = 1|C_max)](well-formed-18.md)
 - [Feasible instances of PARALLEL MACHINES WITH IN-TREE AND RELEASE DATES (P|intree; r_i; p_i = 1|C_max)](parallel-machines-in-tree-release-makesp-2.md)
 - [PARALLEL MACHINES WITH IN-TREE AND RELEASE DATES (P|intree; r_i; p_i = 1|C_max) as a decision problem](parallel-machines-in-tree-release-makesp-3.md)
+- [`P|intree; r_i; p_i = 1|C_max` belongs to NP](parallel-machines-in-tree-release-makesp-4-2.md)
+- [SAT reduces to `P|intree; r_i; p_i = 1|C_max`](sat-dec-poly-many-one-red-parallel-machi.md)
 - [`P|intree; r_i; p_i = 1|C_max` is NP-complete](parallel-machines-in-tree-release-makesp-4.md)

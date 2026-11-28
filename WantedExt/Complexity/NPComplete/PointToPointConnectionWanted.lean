@@ -20,6 +20,7 @@ connection problems are strongly NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,12 +91,18 @@ noncomputable def pointToPointConnectionDec :
   | some i => decide (WellFormed i ∧ PointToPointConnectionFeasible i)
   | none => false
 
-/-- **POINT-TO-POINT CONNECTION is NP-complete.** Source: Crescenzi and Kann, MINIMUM
-POINT-TO-POINT CONNECTION; Li, McCormick and Simchi-Levi (1992). -/
-public theorem_wanted pointToPointConnection_npComplete :
-    pointToPointConnectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pointToPointConnectionDec
+/-- **POINT-TO-POINT CONNECTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pointToPointConnection_mem_NP :
+    pointToPointConnectionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POINT-TO-POINT CONNECTION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM POINT-TO-POINT CONNECTION; Li,
+McCormick and Simchi-Levi (1992). -/
+public theorem_wanted satDec_polyManyOneRed_pointToPointConnection :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pointToPointConnectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PointToPointConnection

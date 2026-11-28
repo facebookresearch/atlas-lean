@@ -21,4 +21,6 @@
 - [In degree in KERNEL for planar digraphs with degree bounds](in-degree.md)
 - [Well-formed instances of KERNEL for planar digraphs with degree bounds](well-formed-3.md)
 - [KERNEL for planar digraphs with degree bounds as a decision problem](planar-kernel-degree-bounded-dec.md)
+- [KERNEL for planar digraphs with degree bounds belongs to NP](planar-kernel-degree-bounded-mem-np.md)
+- [SAT reduces to KERNEL for planar digraphs with degree bounds](sat-dec-poly-many-one-red-planar-kernel.md)
 - [KERNEL for planar digraphs with degree bounds is NP-complete](planar-kernel-degree-bounded-np-complete.md)

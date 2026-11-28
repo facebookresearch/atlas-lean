@@ -21,6 +21,7 @@ Waterloo (1977), 139-148 (original not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def reynoldsCoveringRegularGrammarsDec :
   | some i => decide (WellFormed i ∧ ReynoldsCovering.ReynoldsCoveringFeasible i)
   | none => false
 
-/-- **REYNOLDS COVERING FOR REGULAR GRAMMARS is NP-complete.** Source: Garey and Johnson
-(1979), [AL11], comment; Hunt and Rosenkrantz (1977). -/
-public theorem_wanted reynoldsCoveringRegularGrammars_npComplete :
-    reynoldsCoveringRegularGrammarsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L reynoldsCoveringRegularGrammarsDec
+/-- **REYNOLDS COVERING FOR REGULAR GRAMMARS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted reynoldsCoveringRegularGrammars_mem_NP :
+    reynoldsCoveringRegularGrammarsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REYNOLDS COVERING FOR REGULAR GRAMMARS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AL11], comment; Hunt and
+Rosenkrantz (1977). -/
+public theorem_wanted satDec_polyManyOneRed_reynoldsCoveringRegularGrammars :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec reynoldsCoveringRegularGrammarsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ReynoldsCoveringRegularGrammars

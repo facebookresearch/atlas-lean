@@ -23,6 +23,7 @@ doi:10.1109/TSE.1976.233819.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,13 +93,20 @@ noncomputable def pathWithDisjointForbiddenPairsDec :
   | some i => decide (WellFormed i ∧ PathWithForbiddenPairs.PathWithForbiddenPairsFeasible i)
   | none => false
 
-/-- **PATH WITH FORBIDDEN PAIRS is NP-complete for pairwise disjoint pairs on acyclic digraphs
-with in- and out-degree at most 2.** Source: Garey and Johnson (1979), [GT54], comment; Gabow,
+/-- **PATH WITH FORBIDDEN PAIRS belongs to NP for pairwise disjoint pairs on acyclic digraphs with
+in- and out-degree at most 2.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted pathWithDisjointForbiddenPairs_mem_NP :
+    pathWithDisjointForbiddenPairsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATH WITH FORBIDDEN PAIRS for pairwise disjoint pairs on acyclic digraphs
+with in- and out-degree at most 2.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT54], comment; Gabow,
 Maheshwari and Osterweil (1976). -/
-public theorem_wanted pathWithDisjointForbiddenPairs_npComplete :
-    pathWithDisjointForbiddenPairsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathWithDisjointForbiddenPairsDec
+public theorem_wanted satDec_polyManyOneRed_pathWithDisjointForbiddenPairs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathWithDisjointForbiddenPairsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathWithDisjointForbiddenPairs

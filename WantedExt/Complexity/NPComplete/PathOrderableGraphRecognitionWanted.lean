@@ -19,6 +19,7 @@ orderable graphs: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Paths
@@ -95,12 +96,17 @@ noncomputable def pathOrderableGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ PathOrderableGraphRecognitionFeasible i)
   | none => false
 
-/-- **PATH ORDERABLE GRAPH RECOGNITION is NP-complete.** Source: Corneil, Köhler, Olariu and
-Stewart (2006). -/
-public theorem_wanted pathOrderableGraphRecognition_npComplete :
-    pathOrderableGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathOrderableGraphRecognitionDec
+/-- **PATH ORDERABLE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pathOrderableGraphRecognition_mem_NP :
+    pathOrderableGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATH ORDERABLE GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Corneil, Köhler, Olariu and Stewart (2006). -/
+public theorem_wanted satDec_polyManyOneRed_pathOrderableGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathOrderableGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathOrderableGraphRecognition

@@ -57,4 +57,6 @@
 - [Is opposing forest in PRECEDENCE CONSTRAINED SCHEDULING for opposing forests](is-opposing-forest.md)
 - [Well-formed instances of PRECEDENCE CONSTRAINED SCHEDULING for opposing forests](well-formed-11.md)
 - [PRECEDENCE CONSTRAINED SCHEDULING for opposing forests as a decision problem](precedence-constrained-scheduling-opposi.md)
+- [PRECEDENCE CONSTRAINED SCHEDULING belongs to NP for opposing forests](precedence-constrained-scheduling-opposi-2-2.md)
+- [SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING for opposing forests](sat-dec-poly-many-one-red-precedence-con.md)
 - [PRECEDENCE CONSTRAINED SCHEDULING is NP-complete for opposing forests](precedence-constrained-scheduling-opposi-2.md)

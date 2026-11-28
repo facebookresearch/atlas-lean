@@ -16,6 +16,7 @@ G. Viglietta, "Gaming is a hard job, but someone has to do it!", Theory of Compu
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -151,11 +152,17 @@ noncomputable def pipeManiaDec :
   | some i => decide (WellFormed i ∧ PipeManiaFeasible i)
   | none => false
 
-/-- **PIPE MANIA is NP-complete.** Source: Viglietta (2014), Section 3.7. -/
-public theorem_wanted pipeMania_npComplete :
-    pipeManiaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pipeManiaDec
+/-- **PIPE MANIA belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted pipeMania_mem_NP :
+    pipeManiaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PIPE MANIA.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Viglietta (2014), Section 3.7. -/
+public theorem_wanted satDec_polyManyOneRed_pipeMania :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pipeManiaDec
 
 end MetaMathlibExt.Complexity.NPComplete.PipeMania

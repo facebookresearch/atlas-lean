@@ -1,5 +1,8 @@
 # Clique, independent set and vertex cover
 
+- [CLIQUE in ray intersection graphs belongs to NP](ray-intersection-clique-mem-np.md)
+- [SAT reduces to CLIQUE in ray intersection graphs](sat-dec-poly-many-one-red-ray-intersecti.md)
+
 ## [Vertex pairs in encoding order to The vertex pairs are listed without repetition](part-01/README.md)
 
 - [Vertex pairs in encoding order](part-01/pairs.md)

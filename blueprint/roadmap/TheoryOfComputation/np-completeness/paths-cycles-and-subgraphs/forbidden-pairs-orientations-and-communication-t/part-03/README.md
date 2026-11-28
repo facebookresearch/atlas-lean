@@ -7,4 +7,6 @@
 - [Is routing tree of congestion in ROUTING TREE CONGESTION](is-routing-tree-of-congestion.md)
 - [Feasible instances of ROUTING TREE CONGESTION](routing-tree-congestion-feasible.md)
 - [ROUTING TREE CONGESTION as a decision problem](routing-tree-congestion-dec.md)
+- [ROUTING TREE CONGESTION belongs to NP](routing-tree-congestion-mem-np.md)
+- [SAT reduces to ROUTING TREE CONGESTION](sat-dec-poly-many-one-red-routing-tree-c.md)
 - [ROUTING TREE CONGESTION is NP-complete](routing-tree-congestion-np-complete.md)

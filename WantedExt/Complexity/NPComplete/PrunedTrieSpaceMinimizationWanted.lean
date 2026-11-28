@@ -19,6 +19,7 @@ D. Comer and R. Sethi, "The complexity of trie index construction", Journal of t
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,17 @@ noncomputable def prunedTrieSpaceMinimizationDec :
   | some i => decide (WellFormed i ∧ PrunedTrieSpaceMinimizationFeasible i)
   | none => false
 
-/-- **PRUNED TRIE SPACE MINIMIZATION is NP-complete.** Source: Garey and Johnson (1979), [SR3];
-Comer and Sethi (1977). -/
-public theorem_wanted prunedTrieSpaceMinimization_npComplete :
-    prunedTrieSpaceMinimizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L prunedTrieSpaceMinimizationDec
+/-- **PRUNED TRIE SPACE MINIMIZATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted prunedTrieSpaceMinimization_mem_NP :
+    prunedTrieSpaceMinimizationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRUNED TRIE SPACE MINIMIZATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR3]; Comer and Sethi (1977). -/
+public theorem_wanted satDec_polyManyOneRed_prunedTrieSpaceMinimization :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec prunedTrieSpaceMinimizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrunedTrieSpaceMinimization

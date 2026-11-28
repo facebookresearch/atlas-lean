@@ -20,6 +20,7 @@ Journal of Classification 9 (1992), 91-116, doi:10.1007/BF02618470.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,18 @@ noncomputable def perfectPhylogenyDec :
   | some i => decide (WellFormed i ∧ PerfectPhylogenyFeasible i)
   | none => false
 
-/-- **PERFECT PHYLOGENY is NP-complete.** Source: Bodlaender, Fellows and Warnow (1992),
-Section 3; Steel (1992). -/
-public theorem_wanted perfectPhylogeny_npComplete :
-    perfectPhylogenyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L perfectPhylogenyDec
+/-- **PERFECT PHYLOGENY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted perfectPhylogeny_mem_NP :
+    perfectPhylogenyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PERFECT PHYLOGENY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender, Fellows and Warnow (1992), Section 3; Steel
+(1992). -/
+public theorem_wanted satDec_polyManyOneRed_perfectPhylogeny :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec perfectPhylogenyDec
 
 end MetaMathlibExt.Complexity.NPComplete.PerfectPhylogeny

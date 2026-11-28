@@ -17,6 +17,7 @@ Prefix Reversals is NP-hard, by a reduction from 3-SAT); preprint arXiv:1111.043
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def pancakeFlippingDec :
   | some i => decide (WellFormed i ∧ PancakeFlippingFeasible i)
   | none => false
 
-/-- **SORTING BY PREFIX REVERSALS (PANCAKE FLIPPING) is NP-complete.** Source: Bulteau, Fertin and
-Rusu (2015), Theorem 2. -/
-public theorem_wanted pancakeFlipping_npComplete :
-    pancakeFlippingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pancakeFlippingDec
+/-- **SORTING BY PREFIX REVERSALS (PANCAKE FLIPPING) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pancakeFlipping_mem_NP :
+    pancakeFlippingDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to SORTING BY PREFIX REVERSALS (PANCAKE FLIPPING).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bulteau, Fertin and Rusu (2015), Theorem 2. -/
+public theorem_wanted sat3Dec_polyManyOneRed_pancakeFlipping :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec pancakeFlippingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PancakeFlipping

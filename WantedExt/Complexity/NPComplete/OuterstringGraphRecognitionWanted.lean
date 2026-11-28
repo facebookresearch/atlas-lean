@@ -24,6 +24,7 @@ ISGCI (https://www.graphclasses.org/classes/gc_951.html), class outer-string, pr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -112,13 +113,18 @@ noncomputable def outerstringGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ OuterstringGraphRecognitionFeasible i)
   | none => false
 
-/-- **OUTERSTRING GRAPH RECOGNITION is NP-complete.** Source: Rok and Walczak (2019), Section 1,
-recording Kratochvíl (1991) and Schaefer, Sedgwick and Štefankovič (2003); ISGCI, class
-`gc_951`. -/
-public theorem_wanted outerstringGraphRecognition_npComplete :
-    outerstringGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L outerstringGraphRecognitionDec
+/-- **OUTERSTRING GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted outerstringGraphRecognition_mem_NP :
+    outerstringGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OUTERSTRING GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Rok and Walczak (2019), Section 1, recording Kratochvíl
+(1991) and Schaefer, Sedgwick and Štefankovič (2003); ISGCI, class `gc_951`. -/
+public theorem_wanted satDec_polyManyOneRed_outerstringGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec outerstringGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.OuterstringGraphRecognition

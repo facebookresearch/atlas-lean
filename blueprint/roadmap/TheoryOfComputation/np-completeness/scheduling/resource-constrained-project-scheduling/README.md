@@ -15,4 +15,6 @@
 - [In process in PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY](in-process.md)
 - [Feasible instances of PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY](rcpsp-time-windows-feasibility-feasible.md)
 - [PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY as a decision problem](rcpsp-time-windows-feasibility-dec.md)
+- [PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY belongs to NP](rcpsp-time-windows-feasibility-mem-np.md)
+- [SAT reduces to PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY](sat-dec-poly-many-one-red-rcpsp-time-win.md)
 - [PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY is NP-complete](rcpsp-time-windows-feasibility-np-comple.md)

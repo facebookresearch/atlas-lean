@@ -20,6 +20,7 @@ Waterloo (1977), 139-148.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.ContextFree.Encoded
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -109,12 +110,18 @@ noncomputable def reynoldsCoveringDec :
   | some i => decide (WellFormed i ∧ ReynoldsCoveringFeasible i)
   | none => false
 
-/-- **REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS is NP-complete.** Source: Garey and
-Johnson (1979), [AL11]; Hunt and Rosenkrantz (1977). -/
-public theorem_wanted reynoldsCovering_npComplete :
-    reynoldsCoveringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L reynoldsCoveringDec
+/-- **REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted reynoldsCovering_mem_NP :
+    reynoldsCoveringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AL11]; Hunt and Rosenkrantz
+(1977). -/
+public theorem_wanted satDec_polyManyOneRed_reynoldsCovering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec reynoldsCoveringDec
 
 end MetaMathlibExt.Complexity.NPComplete.ReynoldsCovering

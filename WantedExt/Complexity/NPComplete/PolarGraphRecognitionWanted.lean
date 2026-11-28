@@ -20,6 +20,7 @@ graphs: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -92,12 +93,17 @@ noncomputable def polarGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ PolarGraphRecognitionFeasible i)
   | none => false
 
-/-- **POLAR GRAPH RECOGNITION is NP-complete.** Source: Chernyak and Chernyak (1986); Le and
-Nevries (2014). -/
-public theorem_wanted polarGraphRecognition_npComplete :
-    polarGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L polarGraphRecognitionDec
+/-- **POLAR GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted polarGraphRecognition_mem_NP :
+    polarGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POLAR GRAPH RECOGNITION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Chernyak and Chernyak (1986); Le and Nevries (2014). -/
+public theorem_wanted satDec_polyManyOneRed_polarGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec polarGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolarGraphRecognition

@@ -19,6 +19,7 @@ D. J. Brueni and L. S. Heath, "The PMU placement problem", SIAM Journal on Discr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,17 @@ noncomputable def powerDominatingSetDec :
   | some i => decide (WellFormed i ∧ PowerDominatingSetFeasible i)
   | none => false
 
-/-- **POWER DOMINATING SET is NP-complete.** Source: Haynes, Hedetniemi, Hedetniemi, and
-Henning (2002). -/
-public theorem_wanted powerDominatingSet_npComplete :
-    powerDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L powerDominatingSetDec
+/-- **POWER DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted powerDominatingSet_mem_NP :
+    powerDominatingSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POWER DOMINATING SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Haynes, Hedetniemi, Hedetniemi, and Henning (2002). -/
+public theorem_wanted satDec_polyManyOneRed_powerDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec powerDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.PowerDominatingSet

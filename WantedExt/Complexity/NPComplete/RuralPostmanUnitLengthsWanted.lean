@@ -19,6 +19,7 @@ Networks 6 (1976), 273-280, doi:10.1002/net.3230060305 (the entry's reference).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,12 +72,18 @@ noncomputable def ruralPostmanUnitLengthsDec :
   | some i => decide (WellFormed i ∧ RuralPostmanFeasible i)
   | none => false
 
-/-- **RURAL POSTMAN is NP-complete with unit lengths.** Source: Garey and Johnson (1979),
-[ND27], comment; Lenstra and Rinnooy Kan (1976). -/
-public theorem_wanted ruralPostmanUnitLengths_npComplete :
-    ruralPostmanUnitLengthsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ruralPostmanUnitLengthsDec
+/-- **RURAL POSTMAN belongs to NP with unit lengths.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted ruralPostmanUnitLengths_mem_NP :
+    ruralPostmanUnitLengthsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RURAL POSTMAN with unit lengths.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND27], comment; Lenstra and
+Rinnooy Kan (1976). -/
+public theorem_wanted satDec_polyManyOneRed_ruralPostmanUnitLengths :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec ruralPostmanUnitLengthsDec
 
 end MetaMathlibExt.Complexity.NPComplete.RuralPostmanUnitLengths

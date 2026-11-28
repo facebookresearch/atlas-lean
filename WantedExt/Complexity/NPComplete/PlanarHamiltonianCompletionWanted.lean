@@ -19,6 +19,7 @@ Report No. 298, EECS Department, Princeton University (1982).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,17 @@ noncomputable def planarHamiltonianCompletionDec :
   | some i => decide (WellFormed i ∧ PlanarHamiltonianCompletionFeasible i)
   | none => false
 
-/-- **PLANAR HAMILTONIAN COMPLETION is NP-complete.** Source: Johnson (1982); Wigderson
-(1982). -/
-public theorem_wanted planarHamiltonianCompletion_npComplete :
-    planarHamiltonianCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarHamiltonianCompletionDec
+/-- **PLANAR HAMILTONIAN COMPLETION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarHamiltonianCompletion_mem_NP :
+    planarHamiltonianCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR HAMILTONIAN COMPLETION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1982); Wigderson (1982). -/
+public theorem_wanted satDec_polyManyOneRed_planarHamiltonianCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarHamiltonianCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarHamiltonianCompletion

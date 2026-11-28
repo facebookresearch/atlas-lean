@@ -10,4 +10,6 @@
 - [Solves in REMEMBERED LENGTH](solves.md)
 - [Feasible instances of REMEMBERED LENGTH](remembered-length-feasible.md)
 - [REMEMBERED LENGTH as a decision problem](remembered-length-dec.md)
+- [REMEMBERED LENGTH belongs to NP](remembered-length-mem-np.md)
+- [SAT reduces to REMEMBERED LENGTH](sat-dec-poly-many-one-red-remembered-len.md)
 - [REMEMBERED LENGTH is NP-complete](remembered-length-np-complete.md)

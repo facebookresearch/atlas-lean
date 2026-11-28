@@ -22,6 +22,7 @@ ISGCI (https://www.graphclasses.org/classes/gc_1269.html), problem "Recognition"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -110,12 +111,18 @@ noncomputable def probeTwoTwoGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ ProbeTwoTwoGraphRecognitionFeasible i)
   | none => false
 
-/-- **PROBE (2,2)-GRAPH RECOGNITION is NP-complete.** Source: Dantas, Faria, de Figueiredo and
-Teixeira (2016; announced 2013). -/
-public theorem_wanted probeTwoTwoGraphRecognition_npComplete :
-    probeTwoTwoGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L probeTwoTwoGraphRecognitionDec
+/-- **PROBE (2,2)-GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted probeTwoTwoGraphRecognition_mem_NP :
+    probeTwoTwoGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PROBE (2,2)-GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dantas, Faria, de Figueiredo and Teixeira (2016; announced
+2013). -/
+public theorem_wanted satDec_polyManyOneRed_probeTwoTwoGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec probeTwoTwoGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ProbeTwoTwoGraphRecognition

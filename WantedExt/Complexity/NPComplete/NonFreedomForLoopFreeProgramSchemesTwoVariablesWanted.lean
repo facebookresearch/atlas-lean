@@ -21,6 +21,7 @@ journal paper of that work.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,18 @@ noncomputable def nonFreedomForLoopFreeProgramSchemesTwoVariablesDec :
       NonFreedomForLoopFreeProgramSchemes.NonFreedomForLoopFreeProgramSchemesFeasible i)
   | none => false
 
-/-- **NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES is NP-complete with two variables.** Source:
-Garey and Johnson (1979), [PO19]; Constable, Hunt, and Sahni (1974; journal version 1980). -/
-public theorem_wanted nonFreedomForLoopFreeProgramSchemesTwoVariables_npComplete :
-    nonFreedomForLoopFreeProgramSchemesTwoVariablesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonFreedomForLoopFreeProgramSchemesTwoVariablesDec
+/-- **NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES belongs to NP with two variables.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted nonFreedomForLoopFreeProgramSchemesTwoVariables_mem_NP :
+    nonFreedomForLoopFreeProgramSchemesTwoVariablesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES with two variables.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO19]; Constable, Hunt, and
+Sahni (1974; journal version 1980). -/
+public theorem_wanted satDec_polyManyOneRed_nonFreedomForLoopFreeProgramSchemesTwoVariables :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonFreedomForLoopFreeProgramSchemesTwoVariablesDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemesTwoVariables

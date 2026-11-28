@@ -22,6 +22,7 @@ MINIMUM RING LOADING.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -105,12 +106,18 @@ noncomputable def ringLoadingDec :
   | some i => decide (WellFormed i ∧ RingLoadingFeasible i)
   | none => false
 
-/-- **RING LOADING is NP-complete.** Source: Schrijver, Seymour and Winkler (1998), Sections 2-3;
+/-- **RING LOADING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted ringLoading_mem_NP :
+    ringLoadingDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to RING LOADING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Schrijver, Seymour and Winkler (1998), Sections 2-3;
 Cosares and Saniee (1994); Crescenzi and Kann, MINIMUM RING LOADING. -/
-public theorem_wanted ringLoading_npComplete :
-    ringLoadingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ringLoadingDec
+public theorem_wanted partitionDec_polyManyOneRed_ringLoading :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec ringLoadingDec
 
 end MetaMathlibExt.Complexity.NPComplete.RingLoading

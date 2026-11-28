@@ -16,6 +16,7 @@ Computing 35 (2006), 729-740, doi:10.1137/S0097539704371353.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Basic.Real.Basic
@@ -132,11 +133,17 @@ noncomputable def rectilinearSteinerArborescenceDec :
   | some i => decide (WellFormed i ∧ RectilinearSteinerArborescenceFeasible i)
   | none => false
 
-/-- **RECTILINEAR STEINER ARBORESCENCE is NP-complete.** Source: Shi and Su (2006). -/
-public theorem_wanted rectilinearSteinerArborescence_npComplete :
-    rectilinearSteinerArborescenceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rectilinearSteinerArborescenceDec
+/-- **RECTILINEAR STEINER ARBORESCENCE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rectilinearSteinerArborescence_mem_NP :
+    rectilinearSteinerArborescenceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECTILINEAR STEINER ARBORESCENCE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Shi and Su (2006). -/
+public theorem_wanted satDec_polyManyOneRed_rectilinearSteinerArborescence :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rectilinearSteinerArborescenceDec
 
 end MetaMathlibExt.Complexity.NPComplete.RectilinearSteinerArborescence

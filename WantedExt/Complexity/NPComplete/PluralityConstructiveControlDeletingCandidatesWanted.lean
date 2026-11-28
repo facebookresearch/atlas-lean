@@ -21,6 +21,7 @@ the unique-winner model, due to Bartholdi, Tovey and Trick).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,13 +93,18 @@ noncomputable def pluralityConstructiveControlDeletingCandidatesDec :
   | some i => decide (WellFormed i ∧ PluralityConstructiveControlDeletingCandidatesFeasible i)
   | none => false
 
-/-- **PLURALITY CONSTRUCTIVE CONTROL BY DELETING CANDIDATES is NP-complete.** Source:
-Bartholdi, Tovey and Trick (1992); Faliszewski, Hemaspaandra, Hemaspaandra and Rothe (2009),
-Table 1. -/
-public theorem_wanted pluralityConstructiveControlDeletingCandidates_npComplete :
-    pluralityConstructiveControlDeletingCandidatesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pluralityConstructiveControlDeletingCandidatesDec
+/-- **PLURALITY CONSTRUCTIVE CONTROL BY DELETING CANDIDATES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pluralityConstructiveControlDeletingCandidates_mem_NP :
+    pluralityConstructiveControlDeletingCandidatesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLURALITY CONSTRUCTIVE CONTROL BY DELETING CANDIDATES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1992); Faliszewski,
+Hemaspaandra, Hemaspaandra and Rothe (2009), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_pluralityConstructiveControlDeletingCandidates :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pluralityConstructiveControlDeletingCandidatesDec
 
 end MetaMathlibExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidates

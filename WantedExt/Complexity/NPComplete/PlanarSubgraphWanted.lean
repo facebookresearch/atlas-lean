@@ -22,6 +22,7 @@ doi:10.1145/800133.804355 (Theorem 11).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def planarSubgraphDec :
   | some i => decide (WellFormed i ∧ PlanarSubgraphFeasible i)
   | none => false
 
-/-- **PLANAR SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979), [GT27];
-Liu and Geldmacher (1979); Yannakakis (1978), Theorem 11. -/
-public theorem_wanted planarSubgraph_npComplete :
-    planarSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarSubgraphDec
+/-- **PLANAR SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted planarSubgraph_mem_NP :
+    planarSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR SUBGRAPH.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT27]; Liu and Geldmacher
+(1979); Yannakakis (1978), Theorem 11. -/
+public theorem_wanted satDec_polyManyOneRed_planarSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarSubgraph
