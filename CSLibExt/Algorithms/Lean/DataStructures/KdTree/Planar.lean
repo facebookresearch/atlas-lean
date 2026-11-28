@@ -75,8 +75,8 @@ inductive MedianShape : Fin 2 → Nat → KdTree 2 → Prop where
       (hl : MedianShape (nextAxis a) (n / 2) l)
       (hr : MedianShape (nextAxis a) (n - n / 2) r) : MedianShape a n (.node a s l r)
 
-/-- **Exact storage of a median-shaped leaf kd-tree.** With $n>0$ points there are $2n-1$
-constructors: $n$ leaves and $n-1$ splits. The empty tree has one empty constructor. -/
+/-- **Exact storage of a median-shaped leaf kd-tree.** A median-shaped planar tree for $n$ points
+has one stored constructor when $n=0$ and $2n-1$ stored constructors otherwise. -/
 theorem MedianShape.storedNodes_eq {a n t} (h : MedianShape a n t) :
     t.storedNodes = if n = 0 then 1 else 2 * n - 1 := by
   induction h with
@@ -109,9 +109,11 @@ def fromOrders (a : Fin 2) (n : Nat) (xs ys : List (Fin 2 → Int)) : KdTree 2 �
 termination_by n
 decreasing_by all_goals omega
 
-/-- **Rank index for planar range reporting.** The kd-tree stores pairs of even coordinate
-ranks. An array of original points in x order decodes the leaves; an array of y coordinates
-in y order supplies the second dictionary for translating query endpoints. -/
+/-- **Rank index for planar range reporting.** An index consists of a planar kd-tree `tree`,
+an array of coordinate pairs `byX`, and a coordinate array `byY`, with no constraints on the
+three fields. In an index built by `preprocess`, the tree stores pairs of even coordinate
+ranks, `byX` holds the original points in x order, and `byY` holds their y coordinates in
+y order. -/
 structure Index (α : Type*) where
   tree : KdTree 2
   byX : Array (α × α)
