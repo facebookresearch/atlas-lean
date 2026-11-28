@@ -43,6 +43,7 @@ Topics added since this subject's fields were last revised.
 - [Kernel Causal Bayes Net](kernel-causal-bayes-net/README.md)
 - [Kleinberg](kleinberg/README.md)
 - [Knuth Moore](knuth-moore/README.md)
+- [Knuth Moore Critical](knuth-moore-critical/README.md)
 - [Latent Projection](latent-projection/README.md)
 - [Likelihood Weighting](likelihood-weighting/README.md)
 - [Local Convex Shortening](local-convex-shortening/README.md)
