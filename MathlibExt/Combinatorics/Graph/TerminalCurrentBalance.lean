@@ -21,8 +21,9 @@ continuity equation is part of this finite graph argument.
 
 ## References
 
-- Charles A. Desoer and Ernest S. Kuh, *Basic Circuit Theory*, McGraw-Hill, 1969
-  (Kirchhoff's current law and multiterminal elements).
+- Jan C. Willems, *Terminals and Ports*, Proceedings of the 2010 IEEE International Symposium
+  on Circuits and Systems, pp. 81–84, §§ II–III (pp. 81–82: multiterminal circuits,
+  Kirchhoff's current law and terminal interconnection).
 - John David Jackson, *Classical Electrodynamics*, 3rd ed., Wiley, 1999, §6.1, p. 238,
   equation (6.3) (local charge continuity, whose integrated form is the premise).
 -/
