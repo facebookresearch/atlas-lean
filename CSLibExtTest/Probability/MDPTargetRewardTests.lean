@@ -107,20 +107,24 @@ private theorem first_action_eq_true {r : ℝ≥0∞} (σ : (twoState false r).S
 
 private theorem oneStep_weight {r : ℝ≥0∞} (σ : (twoState false r).Scheduler) :
     oneStep.weight (twoState false r) σ = 1 := by
-  unfold FirstHitPath.weight
-  change (∏ i : Fin 1, _) = 1
-  rw [Fin.prod_univ_one]
-  let h := Fin.take 1 (by decide) oneStep.states
-  change (twoState false r).prob false (σ 0 h).val true = 1
-  rw [first_action_eq_true σ h rfl]
-  exact PMF.pure_apply_self true
+  rw [oneStep.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+  · simp
+  · intro i
+    change Fin 1 at i
+    rw [Subsingleton.elim i 0]
+    let h := Fin.take 1 (by decide) oneStep.states
+    change (twoState false r).prob false (σ 0 h).val true = 1
+    rw [first_action_eq_true σ h rfl]
+    exact PMF.pure_apply_self true
 
 private theorem oneStep_reward (allowLoop : Bool) (r : ℝ≥0∞) :
     oneStep.reward (twoState allowLoop r) = r := by
-  unfold FirstHitPath.reward
-  change (∑ i : Fin 1, _) = r
-  rw [Fin.sum_univ_one]
-  rfl
+  rw [oneStep.reward_eq_sum_of_step_rewards _ false (r := fun _ => r)]
+  · exact Fin.sum_univ_one _
+  · intro i
+    change Fin 1 at i
+    rw [Subsingleton.elim i 0]
+    rfl
 
 -- All other first-hit sequences either cannot have length zero or start with a
 -- transition from `false` to `false`, which has probability zero in this model.
@@ -133,8 +137,7 @@ private theorem weight_eq_zero_of_ne_oneStep {r : ℝ≥0∞} (σ : (twoState fa
     cases n with
     | zero => exact (hp (eq_oneStep_of_length _ rfl)).elim
     | succ n =>
-      unfold FirstHitPath.weight
-      refine Finset.prod_eq_zero (Finset.mem_univ (0 : Fin (n + 2))) ?_
+      refine FirstHitPath.weight_eq_zero_of_step_eq_zero _ _ σ (0 : Fin (n + 2)) ?_
       have hs : states (0 : Fin (n + 2)).succ = false := by
         have h := before (1 : Fin (n + 2))
         cases ht : states (0 : Fin (n + 2)).succ with
@@ -151,12 +154,14 @@ private theorem at_target_sums (σ : (twoState false 3).Scheduler) :
       (∑' p : FirstHitPath true target, p.weight (twoState false 3) σ *
         p.reward (twoState false 3)) = 0 := by
   constructor
-  · rw [tsum_eq_single atTarget (fun p hp => (hp (eq_atTarget p)).elim)]
-    exact Fin.prod_univ_zero _
+  · rw [tsum_eq_single atTarget (fun p hp => (hp (eq_atTarget p)).elim),
+      atTarget.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+    · simp
+    · intro i
+      exact Fin.elim0 i
   · exact tsum_eq_zero_iff.mpr fun p => by
-      rw [eq_atTarget p]
-      have hz : atTarget.reward (twoState false 3) = 0 := Fin.sum_univ_zero _
-      rw [hz, mul_zero]
+      rw [eq_atTarget p, atTarget.reward_eq_sum_of_step_rewards _ false
+        (r := fun _ => 0) (fun i => Fin.elim0 i), Finset.sum_const_zero, mul_zero]
 
 -- Compute the hit probability and the weighted reward without the expectation definition.
 private theorem immediate_sums (σ : (twoState false 3).Scheduler) :
@@ -176,8 +181,7 @@ private theorem loop_weight_zero (r : ℝ≥0∞) (p : FirstHitPath false target
   cases n with
   | zero => exact (Bool.false_ne_true (start.symm.trans ((mem_target _).mp last))).elim
   | succ n =>
-    unfold FirstHitPath.weight
-    refine Finset.prod_eq_zero (Finset.mem_univ (Fin.last n)) ?_
+    refine FirstHitPath.weight_eq_zero_of_step_eq_zero _ _ (loop r) (Fin.last n) ?_
     have hs : states (Fin.last n).castSucc = false := by
       cases ht : states (Fin.last n).castSucc with
       | false => rfl
@@ -188,10 +192,12 @@ example : (∑' p : FirstHitPath false target, p.weight (twoState true 3) (loop 
   tsum_eq_zero_iff.mpr (loop_weight_zero 3)
 
 example : oneStep.weight (twoState true 3) (hitNow true 3) = 1 := by
-  unfold FirstHitPath.weight
-  change (∏ i : Fin 1, _) = 1
-  rw [Fin.prod_univ_one]
-  exact PMF.pure_apply_self true
+  rw [oneStep.weight_eq_prod_of_step_weights _ _ (w := fun _ => 1)]
+  · simp
+  · intro i
+    change Fin 1 at i
+    rw [Subsingleton.elim i 0]
+    exact PMF.pure_apply_self true
 
 -- An impossible path does not contribute, even though its cumulative reward is infinite.
 example : oneStep.reward (twoState true ∞) = ∞ ∧
@@ -203,13 +209,15 @@ example : oneStep.reward (twoState true ∞) = ∞ ∧
 -- when a self-loop is also available, even though another scheduler can hit.
 example : (twoState false 3).expectedTargetReward false target target_nonempty = 3 := by
   let : Nonempty (twoState false 3).Scheduler := ⟨hitNow false 3⟩
-  simp [StateRewardMDP.expectedTargetReward, fun σ => (immediate_sums σ).1,
-    fun σ => (immediate_sums σ).2]
+  rw [StateRewardMDP.expectedTargetReward_eq_iSup_of_iInf_eq_one]
+  · simp [fun σ => (immediate_sums σ).2]
+  · simp [fun σ => (immediate_sums σ).1]
 
 example : (twoState false 3).expectedTargetReward true target target_nonempty = 0 := by
   let : Nonempty (twoState false 3).Scheduler := ⟨hitNow false 3⟩
-  simp [StateRewardMDP.expectedTargetReward, fun σ => (at_target_sums σ).1,
-    fun σ => (at_target_sums σ).2]
+  rw [StateRewardMDP.expectedTargetReward_eq_iSup_of_iInf_eq_one]
+  · simp [fun σ => (at_target_sums σ).2]
+  · simp [fun σ => (at_target_sums σ).1]
 
 example : (twoState true 3).expectedTargetReward false target target_nonempty = ∞ := by
   have hsum : (∑' p : FirstHitPath false target, p.weight (twoState true 3) (loop 3)) = 0 :=
@@ -217,7 +225,8 @@ example : (twoState true 3).expectedTargetReward false target target_nonempty = 
   have hmin : (⨅ σ : (twoState true 3).Scheduler,
       ∑' p : FirstHitPath false target, p.weight (twoState true 3) σ) = 0 :=
     le_antisymm (hsum ▸ iInf_le _ (loop 3)) bot_le
-  simp [StateRewardMDP.expectedTargetReward, hmin]
+  apply StateRewardMDP.expectedTargetReward_eq_top_of_iInf_ne_one
+  simp [hmin]
 
 -- A fair branch from `none` either hits immediately or goes through `some false`.
 -- At `some false`, only action `true` goes to the target.
@@ -258,33 +267,44 @@ private def detour : FirstHitPath (none : Option Bool) ({some true} : Set (Optio
 -- *initial* observation (`none`); without that choice the same path has weight zero.
 private theorem detour_weight (rememberOrigin : Bool) :
     detour.weight fork (takeDetour rememberOrigin) = if rememberOrigin then (2 : ℝ≥0∞)⁻¹ else 0 := by
-  unfold FirstHitPath.weight
-  change (∏ i : Fin 2, _) = _
-  rw [Fin.prod_univ_two]
   have h : forkRow none false (some false) = (2 : ℝ≥0∞)⁻¹ := by
     rw [forkRow, PMF.map_apply, tsum_eq_single false]
     · simp [Fintype.card_bool]
     · intro b hb
       cases b <;> simp_all
-  cases rememberOrigin with
-  | false =>
-    change forkRow none false (some false) * forkRow (some false) false (some true) = 0
-    simp [forkRow, PMF.pure_apply]
-  | true =>
-    change forkRow none false (some false) * forkRow (some false) true (some true) = (2 : ℝ≥0∞)⁻¹
-    rw [h]
-    simp [forkRow, PMF.pure_apply]
+  rw [detour.weight_eq_prod_of_step_weights _ _
+    (w := ![(2 : ℝ≥0∞)⁻¹, if rememberOrigin then 1 else 0])]
+  · change (∏ i : Fin 2, _) = _
+    rw [Fin.prod_univ_two]
+    cases rememberOrigin <;> simp
+  · intro i
+    change Fin 2 at i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · exact h
+    · rw [Subsingleton.elim j 0]
+      change forkRow (some false) (rememberOrigin && true && true) (some true) =
+        if rememberOrigin then 1 else 0
+      cases rememberOrigin <;> simp [forkRow, PMF.pure_apply]
 
 example : detour.weight fork (takeDetour true) = (2 : ℝ≥0∞)⁻¹ := detour_weight true
 
 example : detour.weight fork (takeDetour false) = 0 := detour_weight false
 
-example : detour.reward fork = 6 := by
-  unfold FirstHitPath.reward
-  change (∑ i : Fin 2, _) = 6
-  rw [Fin.sum_univ_two]
-  change (2 : ℝ≥0∞) + 4 = 6
-  norm_num
+private theorem detour_reward_of {M : StateRewardMDP (Option Bool) Bool}
+    (h₀ : M.reward none false = 2) (h₁ : M.reward (some false) false = 4) :
+    detour.reward M = 6 := by
+  rw [detour.reward_eq_sum_of_step_rewards M false (r := ![2, 4])]
+  · change (∑ i : Fin 2, _) = 6
+    rw [Fin.sum_univ_two]
+    change (2 : ℝ≥0∞) + 4 = 6
+    norm_num
+  · intro i
+    change Fin 2 at i
+    refine Fin.cases h₀ (fun j => ?_) i
+    rw [Subsingleton.elim j 0]
+    exact h₁
+
+example : detour.reward fork = 6 := detour_reward_of rfl rfl
 
 -- A deterministic choice: action `false` goes straight to the target;
 -- action `true` at the start visits one extra rewarding state before the target.
@@ -330,7 +350,7 @@ private theorem choice_path_step (σ : choice.Scheduler)
       (σ i.val (Fin.take (i.val + 1) (Nat.succ_le_succ i.isLt.le) p.states)).val := by
   by_contra h
   apply hp
-  exact Finset.prod_eq_zero (Finset.mem_univ i) (PMF.pure_apply_of_ne _ _ h)
+  exact p.weight_eq_zero_of_step_eq_zero choice σ i (PMF.pure_apply_of_ne _ _ h)
 
 -- For an arbitrary scheduler, each nonzero-weight path is the route selected by
 -- its first action. After the first transition, action choices are irrelevant.
@@ -391,37 +411,41 @@ private theorem route_weight (σ : choice.Scheduler) :
   cases ha : (σ 0 initialHistory).val with
   | false =>
     change direct.weight choice σ = 1
-    unfold FirstHitPath.weight
-    change (∏ i : Fin 1, _) = 1
-    rw [Fin.prod_univ_one]
-    change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) direct.states)).val) (some true) = 1
-    rw [initial_prefix direct.states rfl, ha]
-    exact PMF.pure_apply_self _
+    rw [direct.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+    · simp
+    · intro i
+      change Fin 1 at i
+      rw [Subsingleton.elim i 0]
+      change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) direct.states)).val)
+        (some true) = 1
+      rw [initial_prefix direct.states rfl, ha]
+      exact PMF.pure_apply_self _
   | true =>
     change detour.weight choice σ = 1
-    unfold FirstHitPath.weight
-    change (∏ i : Fin 2, _) = 1
-    rw [Fin.prod_univ_two]
-    change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) detour.states)).val) (some false) *
-      PMF.pure (branchNext (some false) _) (some true) = 1
-    rw [initial_prefix detour.states rfl, ha]
-    simp [branchNext]
+    rw [detour.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+    · simp
+    · intro i
+      change Fin 2 at i
+      refine Fin.cases ?_ (fun j => ?_) i
+      · change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) detour.states)).val)
+          (some false) = 1
+        rw [initial_prefix detour.states rfl, ha]
+        exact PMF.pure_apply_self _
+      · rw [Subsingleton.elim j 0]
+        change PMF.pure (branchNext (some false) _) (some true) = 1
+        exact PMF.pure_apply_self _
 
 private theorem route_reward (a : Bool) : (route a).reward choice = if a then 6 else 2 := by
   cases a with
   | false =>
     change direct.reward choice = 2
-    unfold FirstHitPath.reward
-    change (∑ i : Fin 1, _) = 2
-    rw [Fin.sum_univ_one]
-    rfl
-  | true =>
-    change detour.reward choice = 6
-    unfold FirstHitPath.reward
-    change (∑ i : Fin 2, _) = 6
-    rw [Fin.sum_univ_two]
-    change (2 : ℝ≥0∞) + 4 = 6
-    norm_num
+    rw [direct.reward_eq_sum_of_step_rewards _ false (r := fun _ => 2)]
+    · exact Fin.sum_univ_one _
+    · intro i
+      change Fin 1 at i
+      rw [Subsingleton.elim i 0]
+      rfl
+  | true => exact detour_reward_of rfl rfl
 
 -- Compute both sums for every scheduler, independently of expectedTargetReward.
 private theorem choice_sums (σ : choice.Scheduler) :
@@ -438,14 +462,18 @@ private theorem choice_sums (σ : choice.Scheduler) :
   · rw [tsum_eq_single p₀ hz, route_weight]
   · rw [tsum_eq_single p₀ (fun p hp => by rw [hz p hp, zero_mul]), route_weight, one_mul, route_reward]
 
+private theorem choiceTarget_nonempty : ({some true} : Set (Option Bool)).Nonempty :=
+  ⟨some true, by simp⟩
+
 -- Every scheduler hits with probability one; the two constant-action schedulers
 -- have rewards 2 and 6. The definition must choose the larger, not the smaller.
-example : choice.expectedTargetReward none {some true} ⟨some true, rfl⟩ = 6 := by
+example : choice.expectedTargetReward none {some true} choiceTarget_nonempty = 6 := by
   let : Nonempty choice.Scheduler := ⟨chooseAction false⟩
-  simp only [StateRewardMDP.expectedTargetReward, fun σ => (choice_sums σ).1, iInf_const,
-    ite_true, fun σ => (choice_sums σ).2]
-  apply le_antisymm
-  · exact iSup_le fun σ => by split <;> norm_num
-  · exact le_iSup_of_le (chooseAction true) le_rfl
+  rw [StateRewardMDP.expectedTargetReward_eq_iSup_of_iInf_eq_one]
+  · simp only [fun σ => (choice_sums σ).2]
+    apply le_antisymm
+    · exact iSup_le fun σ => by split <;> norm_num
+    · exact le_iSup_of_le (chooseAction true) le_rfl
+  · simp [fun σ => (choice_sums σ).1]
 
 end Cslib.Algorithms.Lean.MarkovDecision.Tests

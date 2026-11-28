@@ -101,6 +101,40 @@ exclude its final state. A length-zero path has reward `0`. -/
 noncomputable def reward (p : FirstHitPath s T) (M : StateRewardMDP S A) : ℝ≥0∞ :=
   ∑ i : Fin p.length, M.stateReward (p.states i.castSucc)
 
+/-- **Compute a first-hit path weight from its step weights.** In a state-reward MDP `M`
+with countable states and finite actions, if the transition probability under `σ` at
+step `i` of `p` is `w i` for every step, then the path weight is the product of `w`. -/
+theorem weight_eq_prod_of_step_weights (p : FirstHitPath s T) (M : StateRewardMDP S A)
+    (σ : M.Scheduler) {w : Fin p.length → ℝ≥0∞}
+    (hw : ∀ i : Fin p.length, M.prob (p.states i.castSucc)
+      (σ i.val (Fin.take (i.val + 1) (Nat.succ_le_succ i.isLt.le) p.states)).val
+      (p.states i.succ) = w i) :
+    p.weight M σ = ∏ i, w i := by
+  unfold weight
+  exact Finset.prod_congr rfl fun i _ => hw i
+
+/-- **A zero-probability step gives zero path weight.** In a state-reward MDP `M` with
+countable states and finite actions, if step `i` of the first-hit path `p` has probability
+zero under `σ`, the entire path has weight zero. -/
+theorem weight_eq_zero_of_step_eq_zero (p : FirstHitPath s T) (M : StateRewardMDP S A)
+    (σ : M.Scheduler) (i : Fin p.length)
+    (hi : M.prob (p.states i.castSucc)
+      (σ i.val (Fin.take (i.val + 1) (Nat.succ_le_succ i.isLt.le) p.states)).val
+      (p.states i.succ) = 0) :
+    p.weight M σ = 0 := by
+  exact Finset.prod_eq_zero (Finset.mem_univ i) hi
+
+/-- **Compute a first-hit path reward from its step rewards.** In a state-reward MDP `M`
+with countable states and finite actions, suppose `r i` is the reward at the source of
+step `i` for a fixed action `a`. Rewards are independent of the action, so the cumulative
+reward of `p` is the sum of `r i` over its steps, omitting the final state. -/
+theorem reward_eq_sum_of_step_rewards (p : FirstHitPath s T) (M : StateRewardMDP S A)
+    (a : A) {r : Fin p.length → ℝ≥0∞}
+    (hr : ∀ i : Fin p.length, M.reward (p.states i.castSucc) a = r i) :
+    p.reward M = ∑ i, r i := by
+  unfold reward
+  exact Finset.sum_congr rfl fun i _ => (M.reward_independent _ _ a).trans (hr i)
+
 end FirstHitPath
 
 end Cslib.Algorithms.Lean.MarkovDecision

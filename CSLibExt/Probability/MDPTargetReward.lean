@@ -58,4 +58,27 @@ noncomputable def expectedTargetReward {S A : Type*} [Countable S] [Finite A]
     ⨆ σ : M.Scheduler, ∑' p : FirstHitPath s T, p.weight M σ * p.reward M
   else ∞
 
+/-- **Expected target reward when the hit probabilities have infimum one.** For an MDP `M`
+with countable states, finite actions, and extended nonnegative state rewards, a start `s`,
+and a nonempty target `T`, if the infimum of the scheduler hit probabilities is `1`, the
+expected target reward is the supremum of the scheduler weighted reward sums. -/
+theorem expectedTargetReward_eq_iSup_of_iInf_eq_one {S A : Type*} [Countable S] [Finite A]
+    (M : StateRewardMDP S A) (s : S) (T : Set S) (hT : T.Nonempty)
+    (h : (⨅ σ : M.Scheduler, ∑' p : FirstHitPath s T, p.weight M σ) = 1) :
+    M.expectedTargetReward s T hT =
+      ⨆ σ : M.Scheduler, ∑' p : FirstHitPath s T, p.weight M σ * p.reward M := by
+  unfold expectedTargetReward
+  exact ite_eq_left h
+
+/-- **Expected target reward when the hit probabilities do not have infimum one.** For an MDP
+`M` with countable states, finite actions, and extended nonnegative state rewards, a start `s`,
+and a nonempty target `T`, if the infimum of the scheduler hit probabilities is not `1`, the
+expected target reward is `∞`. -/
+theorem expectedTargetReward_eq_top_of_iInf_ne_one {S A : Type*} [Countable S] [Finite A]
+    (M : StateRewardMDP S A) (s : S) (T : Set S) (hT : T.Nonempty)
+    (h : (⨅ σ : M.Scheduler, ∑' p : FirstHitPath s T, p.weight M σ) ≠ 1) :
+    M.expectedTargetReward s T hT = ∞ := by
+  unfold expectedTargetReward
+  exact ite_eq_right h
+
 end Cslib.Algorithms.Lean.MarkovDecision.StateRewardMDP
