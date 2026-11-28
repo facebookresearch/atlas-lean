@@ -524,6 +524,7 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
             (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
               (coefficientBar.{u, v', max u v v' z} k B N)) ≫
           diagonalChainMap.{u, v', max u v v' z} k B N := by
+            unfold HomologicalComplex.tensorHom
             rw [HomologicalComplex.mapBifunctorMap_comp]
             simp only [Category.assoc]
     _ = HomologicalComplex.tensorHom cR.hom cM.hom ≫
