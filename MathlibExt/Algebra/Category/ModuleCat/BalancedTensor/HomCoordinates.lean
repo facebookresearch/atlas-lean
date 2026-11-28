@@ -11,7 +11,6 @@ Author: @toskua
 -/
 module
 
-public import MathlibExt.Algebra.Category.ModuleCat.BalancedTensor.Bifunctor
 public import MathlibExt.Algebra.Homology.ChainComplex.ModuleHomCochainComplex
 public meta import Mathlib.Tactic.DSimpPercent
 
