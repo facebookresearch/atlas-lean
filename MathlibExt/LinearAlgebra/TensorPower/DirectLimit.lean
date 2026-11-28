@@ -42,7 +42,10 @@ variable {R : Type u} [CommSemiring R] {ι : Type v} [Preorder ι] [DecidableEq 
   {G : ι → Type w} [∀ i, AddCommMonoid (G i)] [∀ i, Module R (G i)]
   (f : ∀ i j, i ≤ j → G i →ₗ[R] G j)
 
-/-- The transition on the native positive tensor power acts in every factor. -/
+/-- Let `R` be a commutative semiring, `ι` a preorder, and `G i` an `R`-semimodule
+with an additive commutative monoid structure for each `i`. Given an `R`-linear map
+`f i j hij` for each `hij : i ≤ j`, this transition applies that map to every factor
+of the native positive tensor power. -/
 def directedTransition (n : ℕ) (i j : ι) (h : i ≤ j) :
     TensorPower R (n + 1) (G i) →ₗ[R] TensorPower R (n + 1) (G j) :=
   PiTensorProduct.map (fun _ : Fin (n + 1) => f i j h)
@@ -73,7 +76,11 @@ instance directedSystem (n : ℕ) :
 
 variable [IsDirectedOrder ι]
 
-/-- Native positive tensor powers commute with a directed module limit. -/
+/-- Let `R` be a commutative semiring and `ι` a directed preorder with decidable
+equality. Suppose the `R`-semimodules `G i` have additive commutative monoid structures,
+and their `R`-linear transition maps `f i j hij` satisfy identity and composition.
+Then the native positive tensor power of their direct limit is `R`-linearly equivalent
+to the direct limit of their positive tensor powers. -/
 def directLimit (n : ℕ) :
     TensorPower R (n + 1) (Module.DirectLimit G f) ≃ₗ[R]
       Module.DirectLimit (fun i => TensorPower R (n + 1) (G i)) (directedTransition f n) :=
@@ -82,7 +89,11 @@ def directLimit (n : ℕ) :
       Module.DirectLimit.congr (fun i => consEquiv R (G i) n)
         (fun i j h => consEquiv_naturality (f i j h) n)
 
-/-- The inverse comparison preserves every pure tensor represented at one stage. -/
+/-- Let `R` be a commutative semiring and `ι` a directed preorder with decidable
+equality. Suppose the `R`-semimodules `G i` have additive commutative monoid structures,
+and their `R`-linear transition maps satisfy identity and composition. On the class
+of a pure tensor in the positive tensor power of `G i`, the inverse comparison is
+the pure tensor of its factor classes in the direct limit. -/
 @[simp]
 theorem directLimit_symm_of_tprod (n : ℕ) (i : ι) (x : Fin (n + 1) → G i) :
     (directLimit f n).symm
@@ -100,7 +111,12 @@ theorem directLimit_symm_of_tprod (n : ℕ) (i : ι) (x : Fin (n + 1) → G i) :
     (PiTensorProduct.tprod R x)
   rw [h, consEquiv_symm_tprod, TensorProduct.directLimitFinite_symm_of_tprod]
   rfl
-/-- The comparison sends a pure tensor of same-stage classes to its stage tensor. -/
+
+/-- Let `R` be a commutative semiring and `ι` a directed preorder with decidable
+equality. Suppose the `R`-semimodules `G i` have additive commutative monoid structures,
+and their `R`-linear transition maps satisfy identity and composition. The comparison
+sends a pure tensor of classes represented at the same stage `i` to the class of the
+corresponding pure tensor in the positive tensor power of `G i`. -/
 @[simp]
 theorem directLimit_tprod_of (n : ℕ) (i : ι) (x : Fin (n + 1) → G i) :
     directLimit f n (PiTensorProduct.tprod R (fun a => Module.DirectLimit.of R ι G f i (x a))) =
@@ -108,7 +124,12 @@ theorem directLimit_tprod_of (n : ℕ) (i : ι) (x : Fin (n + 1) → G i) :
         (directedTransition f n) i (PiTensorProduct.tprod R x) := by
   rw [← directLimit_symm_of_tprod f n i x, LinearEquiv.apply_symm_apply]
 
-/-- A native positive-power tensor vanishing in the limit is killed at a later stage. -/
+/-- Let `R` be a commutative semiring and `ι` a directed preorder with decidable
+equality. Suppose the `R`-semimodules `G i` have additive commutative monoid structures,
+and their `R`-linear transition maps satisfy identity and composition. If a tensor
+`x` in the positive tensor power of the stage semimodule `G i` becomes zero when each
+factor is mapped to the direct limit, some transition `i ≤ j` sends `x` to zero in
+the positive tensor power of `G j`. -/
 theorem exists_eq_zero_of_map_to_directLimit_eq_zero (n : ℕ) {i : ι}
     (x : TensorPower R (n + 1) (G i))
     (hx : PiTensorProduct.map (fun _ : Fin (n + 1) => Module.DirectLimit.of R ι G f i) x = 0) :
