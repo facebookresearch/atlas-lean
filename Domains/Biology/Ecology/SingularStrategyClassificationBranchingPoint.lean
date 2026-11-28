@@ -52,9 +52,9 @@ invade `x*`, and nearby strategies on opposite sides of `x*` invade each other.
 * `branchingPoint`: convergence-stable but not ESS-stable singular strategies are
   evolutionary branching points.
 * `mutual_invasibility`: for a `C²` invasion fitness that vanishes on the diagonal and has
-  `D(x*) = 0`, a positive `s_xx + s_yy` at `(x*, x*)` gives mutual invasion for all
-  sufficiently close pairs symmetric about `x*`. A negative sum rules out mutual invasion
-  for all sufficiently close distinct pairs, including asymmetric ones.
+  `D(xs) = 0`, a positive `s_xx + s_yy` at `(xs, xs)` gives a radius `δ > 0` such that
+  `xs - e` and `xs + e` invade each other whenever `0 < e < δ`. A negative sum rules out
+  mutual invasion for all sufficiently close distinct pairs, including asymmetric ones.
 
 ## References
 
@@ -406,7 +406,8 @@ public theorem branchingPoint {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingul
   · intro e he0 heδ
     exact hmut e he0 (lt_of_lt_of_le heδ (le_trans (min_le_right _ _) (min_le_right _ _)))
 
-/-- A positive mixed partial makes the sum of the two invasion fitnesses negative nearby. -/
+/-- For `IsSingular s xs` with `0 < sxy s xs xs`, the sum `s x y + s y x` is negative for all
+`x < y` sufficiently close to `xs`. -/
 private lemma sum_neg_near_of_sxy_pos {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingular s xs)
     (hxy : 0 < sxy s xs xs) :
     ∃ δ > 0, ∀ x y, |x - xs| < δ → |y - xs| < δ → x < y → s x y + s y x < 0 := by
