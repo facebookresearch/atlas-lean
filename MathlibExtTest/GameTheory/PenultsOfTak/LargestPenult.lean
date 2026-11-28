@@ -42,6 +42,6 @@ example : ∃ a ∈ middleRow, ∃ b ∈ middleRow, a.2.val = 0 ∧ b.2.val = 2 
 
 -- The same board is a client of the full-row API, re-exported by LargestPenult.
 example : takHasRoad middleRow :=
-  impartialTak_isGreatest_penult_card.road_of_full_row 1 (by decide)
+  takHasRoad_of_full_row 1 (by decide)
 
 end MetaMathlibExt
