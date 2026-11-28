@@ -44,16 +44,17 @@ open UniqueFactorizationMonoid
 
 open scoped Classical in
 /-- **The splitting sign of a rational prime in a quadratic field.** For a number field $K$ with
-ring of integers $\mathcal{O}_K$ (`integralClosure ℤ K`) and a natural number $p$, let
-$p\mathcal{O}_K = \prod_{\mathfrak{p}} \mathfrak{p}^{e_{\mathfrak{p}}}$ be the prime factorization
-(`UniqueFactorizationMonoid.normalizedFactors`). The sign is
+ring of integers $\mathcal{O}_K$ (`integralClosure ℤ K`) and a natural number $p$, let $F$ be the
+multiset `normalizedFactors (Ideal.span {(p : integralClosure ℤ K)})` of normalized prime factors
+of $p\mathcal{O}_K$; when $p \neq 0$ its product is $p\mathcal{O}_K$. The sign is
 
-* $1$ if $p\mathcal{O}_K$ has exactly two distinct prime factors ($p$ splits);
-* $-1$ otherwise, if $p\mathcal{O}_K$ has exactly one prime factor counted with multiplicity, that
-  is, $p\mathcal{O}_K$ is prime ($p$ is inert);
-* $0$ in all remaining cases.
+* $1$ if $F$ has exactly two distinct elements;
+* $-1$ otherwise, if $F$ has exactly one element counted with multiplicity;
+* $0$ in all remaining cases (in particular for $p = 0$, where $F$ is empty).
 
-When $[K : \mathbb{Q}] = 2$ and $p$ is prime the remaining case is exactly
+For a rational prime $p$ in a quadratic field these are the split, inert and ramified cases: when
+$[K : \mathbb{Q}] = 2$ and $p$ is prime, the sign is $1$ exactly when $p$ splits, $-1$ exactly
+when $p$ is inert ($p\mathcal{O}_K$ prime), and $0$ exactly when
 $p\mathcal{O}_K = \mathfrak{p}^2$ ($p$ ramifies); see
 `NumberField.normalizedFactors_span_natCast_of_finrank_eq_two` and
 `NumberField.quadraticSplittingSign_eq_zero_iff`. The definition makes sense for every number
@@ -105,27 +106,6 @@ private theorem absNorm_span_natCast (hK : Module.finrank ℚ K = 2) (n : ℕ) :
   rw [Ideal.absNorm_span_singleton, ← map_natCast (algebraMap ℤ (integralClosure ℤ K)) n,
     Algebra.norm_algebraMap, finrank_eq_two hK, Int.natAbs_pow, Int.natAbs_natCast]
 
-omit [NumberField K] in
-/-- A prime of `𝒪_K` containing the prime `p` lies over `pℤ`. -/
-private theorem liesOver_of_natCast_mem {p : ℕ} (hp : p.Prime) {P : Ideal (integralClosure ℤ K)}
-    [P.IsPrime] (h : (p : integralClosure ℤ K) ∈ P) : P.LiesOver (Ideal.span {(p : ℤ)}) := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine (Ideal.liesOver_iff _ _).mpr ?_
-  refine (Int.ideal_span_isMaximal_of_prime p).eq_of_le (Ideal.IsPrime.under ℤ P).ne_top ?_
-  rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.under, Ideal.mem_comap,
-    map_natCast]
-  exact h
-
-omit [NumberField K] in
-/-- A prime of `𝒪_K` lying over `pℤ` contains `p`. -/
-private theorem natCast_mem_of_liesOver {p : ℕ} {P : Ideal (integralClosure ℤ K)}
-    [P.LiesOver (Ideal.span {(p : ℤ)})] : (p : integralClosure ℤ K) ∈ P := by
-  have h : (p : ℤ) ∈ Ideal.under ℤ P := by
-    rw [← Ideal.over_def P (Ideal.span {(p : ℤ)})]
-    exact Ideal.mem_span_singleton_self _
-  rw [Ideal.under, Ideal.mem_comap, map_natCast] at h
-  exact h
-
 /-- Positive integers `e x`, `f x` with `∑ e x * f x = 2` have one of three shapes. -/
 private theorem sum_mul_eq_two_cases {α : Type*} [DecidableEq α] (S : Finset α) (e f : α → ℕ)
     (he : ∀ x ∈ S, 0 < e x) (hf : ∀ x ∈ S, 0 < f x) (h : ∑ x ∈ S, e x * f x = 2) :
@@ -169,7 +149,8 @@ cardinalities or numbers of distinct elements.)
 
 This is the decomposition of $p$ in a quadratic field without the identification of the three
 cases by the Kronecker symbol of the discriminant. The proof uses Mathlib's identity
-$\sum_{\mathfrak{p} \mid p} e_{\mathfrak{p}} f_{\mathfrak{p}} = [\mathcal{O}_K : \mathbb{Z}] = 2$
+$\sum_{\mathfrak{p} \mid p} e_{\mathfrak{p}} f_{\mathfrak{p}} =
+\operatorname{rank}_{\mathbb{Z}}(\mathcal{O}_K) = 2$
 (`Ideal.sum_ramification_inertia_eq_finrank`), with $e_{\mathfrak{p}}$ the multiplicity of
 $\mathfrak{p}$ in $p\mathcal{O}_K$ and $N(\mathfrak{p}) = p^{f_{\mathfrak{p}}}$. -/
 theorem normalizedFactors_span_natCast_of_finrank_eq_two (hK : Module.finrank ℚ K = 2) {p : ℕ}
@@ -194,13 +175,11 @@ theorem normalizedFactors_span_natCast_of_finrank_eq_two (hK : Module.finrank �
   have hmem : ∀ P, P ∈ F.toFinset ↔
       P ∈ (Ideal.span {(p : ℤ)}).primesOver (integralClosure ℤ K) := by
     intro P
-    rw [Multiset.mem_toFinset, hF, Ideal.mem_normalizedFactors_iff hne,
-      Ideal.span_singleton_le_iff_mem]
-    constructor
-    · rintro ⟨hP, h⟩
-      exact ⟨hP, liesOver_of_natCast_mem hp h⟩
-    · rintro ⟨hP, hl⟩
-      exact ⟨hP, natCast_mem_of_liesOver⟩
+    have hp0 : Ideal.span {(p : ℤ)} ≠ ⊥ := by
+      rw [Ne, Ideal.span_singleton_eq_bot]
+      exact_mod_cast hp.ne_zero
+    rw [Multiset.mem_toFinset, hF, ← hmap,
+      Ideal.mem_primesOver_iff_mem_normalizedFactors _ hp0]
   let : Fintype ((Ideal.span {(p : ℤ)}).primesOver (integralClosure ℤ K)) :=
     Fintype.ofFinset F.toFinset hmem
   have hsum := Ideal.sum_ramification_inertia_eq_finrank (Ideal.span {(p : ℤ)})
@@ -381,7 +360,8 @@ private theorem exists_mem_primeFactors_natCast_mem {P : Ideal (integralClosure 
       exact ⟨p, Nat.mem_primeFactors.mpr ⟨hp.1, dvd_mul_of_dvd_right hp.2.1 a, hab⟩, hpP⟩
 
 open scoped Classical in
-/-- The prime factors of `n𝒪_K` are the prime factors of the `p𝒪_K` for `p ∣ n`. -/
+/-- For `n ≠ 0`, the distinct prime factors of `n𝒪_K` are the union of the prime factors of
+`p𝒪_K` over the rational prime divisors `p` of `n`. -/
 private theorem toFinset_normalizedFactors_span_natCast {n : ℕ} (hn : n ≠ 0) :
     (normalizedFactors (Ideal.span {(n : integralClosure ℤ K)})).toFinset =
       n.primeFactors.biUnion fun p =>
