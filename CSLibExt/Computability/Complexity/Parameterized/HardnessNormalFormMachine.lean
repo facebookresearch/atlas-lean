@@ -24,7 +24,7 @@ clauses of those alternatives with one traversal.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.NormalFormMachine
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.BitScan Cslib.Complexity.PolynomialEncoding.Comprehension
+open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.Comprehension
 
 local notation "Word" => List Bool
 local notation "frameWords" => frames id
@@ -151,10 +151,11 @@ private theorem manyAnd_correct (args : List Formula) :
   simp only [Function.comp_def, head, flatten]
   simp [encodeFamily, frames]
 
-/-- Combine framed child families by AND when `conjunction` is true and by OR otherwise. Zero
-children encode true for AND or false for OR. One child passes through. For two, combine each pair
-of alternatives by merging their clauses for AND or distributing their disjunction for OR. For
-three or more, AND merges the first alternatives and OR concatenates all alternatives. -/
+/-- The flag selects the AND or OR construction on framed child families. Zero children encode
+true for AND or false for OR. One child passes through. For two children, combine each pair of
+alternatives by merging their clauses for AND or distributing their disjunction for OR. For three
+or more children, AND concatenates the clauses of each child's first alternative, taking no clauses
+from an empty family. OR concatenates all alternatives. -/
 def combine (conjunction : Bool) (w : Word) : Word :=
   if w.isEmpty then encodeFamily (if conjunction then [[]] else [[[]]])
   else if (tl w).isEmpty then hd w

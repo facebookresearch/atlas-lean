@@ -81,7 +81,7 @@ theorem represented_exclusionCircuit {D : Type} {e : D → Bits} {m : D → ℕ}
     (fun x => encodeMap (ps x) (fun p => ((3, [p.1, p.2]) : WCGate)))
   let idx := Represented.numbered E
   have ix : Represented idx (fun p => unary p.2) :=
-    ⟨_, BitScan.polyField true false, by intro p; exact hd_pack (unary p.2) (E p.1)⟩
+    ⟨_, StreamScan.polyField true false, by intro p; exact hd_pack (unary p.2) (E p.1)⟩
   have off := (((hm.snd idx).append (ix.fst e)).after isPolyTime_encodeLength).transport
     (g := fun p : ((ℕ × ℕ) × ℕ) × D => N (m p.2 + p.1.2))
     (by simp)

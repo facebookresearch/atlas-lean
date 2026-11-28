@@ -18,7 +18,7 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.Represented
 
 namespace Cslib.Complexity.PolynomialEncoding
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Comprehension BitScan
+open MetaMathlibExt BitstringEncoding ComplexityTheory Comprehension StreamScan
 
 local notation "Bits" => List Bool
 

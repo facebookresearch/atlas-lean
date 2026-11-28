@@ -45,11 +45,11 @@ private theorem ltRep {D : Type} {e : D → Bits} {a b : D → ℕ}
   · simp [Computability.decode_encodeNat, h, Nat.le_of_not_gt h]
 
 private theorem valV : Represented V (fun p => N p.1) :=
-  ⟨_, BitScan.polyField false true, by intro p; exact tl_pack (unary p.2) (N p.1)⟩
+  ⟨_, StreamScan.polyField false true, by intro p; exact tl_pack (unary p.2) (N p.1)⟩
 
 private theorem indexV : Represented V (fun p => N p.2) := by
   have unaryIndex : Represented V (fun p => unary p.2) :=
-    ⟨_, BitScan.polyField true false, by intro p; exact hd_pack (unary p.2) (N p.1)⟩
+    ⟨_, StreamScan.polyField true false, by intro p; exact hd_pack (unary p.2) (N p.1)⟩
   exact (unaryIndex.after isPolyTime_encodeLength).transport (by simp)
 
 /-- Given polynomial-time encodings of the vertex count and edge list, the framed list of compact

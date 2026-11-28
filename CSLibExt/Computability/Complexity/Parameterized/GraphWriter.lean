@@ -24,7 +24,7 @@ allows the list to contain several representatives of the same graph vertex.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.GraphWriter
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.BitScan
+open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.Comprehension
 
 local notation "Word" => List Bool

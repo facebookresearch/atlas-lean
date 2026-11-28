@@ -25,7 +25,7 @@ length in binary and strips the final sentinel.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized
 
 open ComplexityTheory BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding.BitScan
+open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 local notation "Bits" => List Bool
 

@@ -28,7 +28,7 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized
 
 open BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.BitScan
+open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.Comprehension (polyConst)
 
 local notation "Bits" => List Bool

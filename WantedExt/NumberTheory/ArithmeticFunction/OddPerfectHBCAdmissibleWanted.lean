@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCCalibrating
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCFirstElementBounds
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCHalfPrimeProductBounds
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectDickson
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectMinFac
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectHBCAdmissible
 
@@ -30,14 +31,6 @@ Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*,
 (2024), Article A114, Lemma 1 (ii) (`integers-2024-A114-lem-1`). -/
 public theorem_wanted oddPerfect_five_le_card_primeFactors (N : ℕ) (hodd : Odd N)
     (hperf : N.Perfect) : 5 ≤ N.primeFactors.card
-
-/-- **Dickson's finiteness theorem for odd perfect numbers.** For every natural number $m$, there
-are only finitely many odd perfect numbers with exactly $m$ distinct prime divisors.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 1 (iii) (`integers-2024-A114-lem-1`). -/
-public theorem_wanted finite_setOf_oddPerfect_card_primeFactors_eq (m : ℕ) :
-    {N : ℕ | Odd N ∧ N.Perfect ∧ N.primeFactors.card = m}.Finite
 
 /-- **Steuerwald's theorem on odd perfect numbers.** If $N$ is an odd perfect number, then $N$ has
 a prime divisor whose exponent in the prime factorization of $N$ is even and different from $2$.
@@ -161,21 +154,6 @@ public theorem_wanted hbcAdmissible_seven_tenths_prod_le (k : ℕ) (hk : 3 ≤ k
     (hlt : 7 / 10 < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ))) :
     ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
       2 / 7 * (Real.sqrt 15 ^ 2 ^ k - Real.sqrt 15 ^ 2 ^ (k - 1))
-
-/-- **Product bound for prime tuples at $1/2$ starting at $5$.** Let $p_1 < p_2 < \dots < p_k$ be
-primes with $\prod_{i=1}^{k} (1 - 1/p_i) \le 1/2 < \prod_{i=1}^{k-1} (1 - 1/p_i)$ and $p_1 = 5$.
-Put $x = \sqrt{8/3^{31/32}}$. Then $\prod_{i=1}^{k} p_i \le x^{2^k} - x^{2^{k-1}}$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 8. -/
-public theorem_wanted hbcAdmissible_half_prime_prod_le_of_eq_five (k : ℕ) (y : ℕ → ℕ) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
-    (hprime : ∀ i ∈ Finset.Icc 1 k, (y i).Prime)
-    (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ 1 / 2)
-    (hlt : 1 / 2 < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ)))
-    (h5 : y 1 = 5) :
-    ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
-      Real.sqrt (8 / (3 : ℝ) ^ ((31 : ℝ) / 32)) ^ 2 ^ k -
-        Real.sqrt (8 / (3 : ℝ) ^ ((31 : ℝ) / 32)) ^ 2 ^ (k - 1)
 
 end
 

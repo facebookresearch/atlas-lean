@@ -20,7 +20,7 @@ $n$ has at most $n$ rows, so all written indices together have quadratic length.
 
 namespace Cslib.Complexity.PolynomialEncoding.Comprehension
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory BitScan Iteration
+open MetaMathlibExt BitstringEncoding ComplexityTheory StreamScan Iteration
 
 local notation "Bits" => List Bool
 

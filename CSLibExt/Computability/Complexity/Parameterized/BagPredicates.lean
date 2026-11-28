@@ -34,12 +34,12 @@ local notation "Cl" => (frames Lit)
 private theorem first {D A B : Type} {e : D → Bits} {a : A → Bits} {b : B → Bits}
     {f : D → A × B} (h : Represented e (fun x => pair a b (f x))) :
     Represented e (fun x => a (f x).1) :=
-  (h.after (BitScan.polyField true false)).transport (fun _ => hd_pack _ _)
+  (h.after (StreamScan.polyField true false)).transport (fun _ => hd_pack _ _)
 
 private theorem second {D A B : Type} {e : D → Bits} {a : A → Bits} {b : B → Bits}
     {f : D → A × B} (h : Represented e (fun x => pair a b (f x))) :
     Represented e (fun x => b (f x).2) :=
-  (h.after (BitScan.polyField false true)).transport (fun _ => tl_pack _ _)
+  (h.after (StreamScan.polyField false true)).transport (fun _ => tl_pack _ _)
 
 /-- If the binary encodings of two natural numbers are computable in polynomial time from the
 input, their non-strict comparison is computable in polynomial time as one bit. -/

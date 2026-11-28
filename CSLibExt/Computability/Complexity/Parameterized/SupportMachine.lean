@@ -29,7 +29,7 @@ input count and the weight without expanding them into enormous ranges.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.Support
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Cslib.Complexity
-open PolynomialEncoding Comprehension BitScan
+open PolynomialEncoding Comprehension StreamScan
 
 local notation "Bits" => List Bool
 local notation "N" => (bitEncode (α := ℕ))

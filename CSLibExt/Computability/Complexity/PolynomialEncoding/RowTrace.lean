@@ -21,7 +21,7 @@ suffices for a polynomial-time implementation, including malformed input.
 
 namespace Cslib.Complexity.PolynomialEncoding.RowTrace
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory BitScan Comprehension Iteration
+open MetaMathlibExt BitstringEncoding ComplexityTheory StreamScan Comprehension Iteration
 open TM2Composition
 
 local notation "Bits" => List Bool

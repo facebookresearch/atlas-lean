@@ -24,7 +24,7 @@ and every increment of the output length are bounded on the TM2 model.
 
 namespace Cslib.Complexity.PolynomialEncoding.Comprehension
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory TM2Composition BitScan Iteration
+open MetaMathlibExt BitstringEncoding ComplexityTheory TM2Composition StreamScan Iteration
 
 local notation "Bits" => List Bool
 

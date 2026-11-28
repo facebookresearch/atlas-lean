@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.Computability.Complexity.Parameterized.FPT
 public import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BitScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 
 /-!
@@ -24,7 +24,7 @@ enumerates the parameter.
 @[expose] public section
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
-open Cslib.Complexity.Preimage Cslib.Complexity.PolynomialEncoding.BitScan
+open Cslib.Complexity.Preimage Cslib.Complexity.PolynomialEncoding.StreamScan
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized
 

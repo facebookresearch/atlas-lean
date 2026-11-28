@@ -28,7 +28,7 @@ and gives all intermediate rows a fixed encoded width.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.NormalForm
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Cslib.Complexity
-open PolynomialEncoding Comprehension BitScan
+open PolynomialEncoding Comprehension StreamScan
 
 local notation "Bits" => List Bool
 local notation "N" => (bitEncode (α := ℕ))

@@ -24,7 +24,7 @@ original set of selected variables.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.CircuitNormalMachine
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.Comprehension BitScan
+open Cslib.Complexity.PolynomialEncoding.Comprehension StreamScan
 
 /-- Return the empty family if `validCircuit 1 d C` fails. Otherwise take the positive family of
 the final gate in round `d + 1` of the table on `n` inputs, using the positive family of

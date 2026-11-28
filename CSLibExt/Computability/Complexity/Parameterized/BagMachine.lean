@@ -39,12 +39,12 @@ private abbrev rowRep := pair branchRep (pair colorRep A)
 private theorem carried {T D : Type} {r : T → Bits} {e : D → Bits} {f : D → T × ℕ}
     (h : Represented e (fun x => Represented.numbered r (f x))) :
     Represented e (fun x => r (f x).1) :=
-  (h.after (BitScan.polyField false true)).transport (fun x => tl_pack (unary (f x).2) _)
+  (h.after (StreamScan.polyField false true)).transport (fun x => tl_pack (unary (f x).2) _)
 
 private theorem label {T D : Type} {r : T → Bits} {e : D → Bits} {f : D → T × ℕ}
     (h : Represented e (fun x => Represented.numbered r (f x))) :
     Represented e (fun x => N (f x).2) := by
-  have hidx := (h.after (BitScan.polyField true false)).transport
+  have hidx := (h.after (StreamScan.polyField true false)).transport
     (g := fun x => unary (f x).2) (fun x => hd_pack _ (r (f x).1))
   exact (hidx.after isPolyTime_encodeLength).transport (by simp)
 
@@ -129,14 +129,14 @@ theorem represented_query {D : Type} {e : D → Bits}
     (hf : Represented e (fun x => frames F (family x))) :
     Represented e (fun x => bitEncode (query d (slots x) (values x) (family x))) := by
   let write (_ : Unit) (b : Bool) : Unit × Bits := ((), [true, b, false])
-  have eqn (x : Bits) : BitScan.scan write (fun _ => []) () x = bitEncode x := by
+  have eqn (x : Bits) : StreamScan.scan write (fun _ => []) () x = bitEncode x := by
     induction x with
     | nil => rfl
     | cons b xs ih =>
-      change true :: b :: false :: BitScan.scan write (fun _ => []) () xs =
+      change true :: b :: false :: StreamScan.scan write (fun _ => []) () xs =
         true :: b :: false :: bitEncode xs
       rw [ih]
-  have graph := (represented_queryGraph d hs hv hf).after (BitScan.polyScan write (fun _ => []) ())
+  have graph := (represented_queryGraph d hs hv hf).after (StreamScan.polyScan write (fun _ => []) ())
   exact (graph.transport
     (g := fun x => bitEncode (query d (slots x) (values x) (family x)).1)
     (fun _ => eqn _)).packed (represented_queryParam d hs)

@@ -103,9 +103,9 @@ theorem dedup {D A : Type} [DecidableEq A] {enc : A → Bits} (inj : Function.In
   let v := numbered enc
   let p := pair v e
   have val : Represented v (fun a => enc a.1) :=
-    ⟨_, BitScan.polyField false true, by intro a; exact tl_pack (unary a.2) (enc a.1)⟩
+    ⟨_, StreamScan.polyField false true, by intro a; exact tl_pack (unary a.2) (enc a.1)⟩
   have pos : Represented v (fun a => unary a.2) :=
-    ⟨_, BitScan.polyField true false, by intro a; exact hd_pack (unary a.2) (enc a.1)⟩
+    ⟨_, StreamScan.polyField true false, by intro a; exact hd_pack (unary a.2) (enc a.1)⟩
   have ix := hr.enumerate
   have lt := ((pos.fst e).snd v).test₂ polyShorter (pos.fst p)
   have test := lt.both (equal inj ((val.fst e).snd v) (val.fst p))

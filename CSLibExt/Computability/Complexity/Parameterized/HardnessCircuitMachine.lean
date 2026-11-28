@@ -24,7 +24,7 @@ number of rounds is fixed by the depth bound, independently of the input size.
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.CircuitNormalMachine
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.Comprehension BitScan
+open Cslib.Complexity.PolynomialEncoding.Comprehension StreamScan
 
 local notation "Word" => List Bool
 

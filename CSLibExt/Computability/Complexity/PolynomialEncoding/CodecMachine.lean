@@ -24,7 +24,7 @@ malformed raw word, including a truncated outer or nested frame.
 
 namespace Cslib.Complexity.PolynomialEncoding
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory BitScan Comprehension
+open MetaMathlibExt BitstringEncoding ComplexityTheory StreamScan Comprehension
 
 local notation "Bits" => List Bool
 

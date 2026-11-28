@@ -25,7 +25,7 @@ and the accumulated output fit in the initial framed machine state.
 namespace Cslib.Complexity.PolynomialEncoding.BinaryAddition
 
 open MetaMathlibExt ComplexityTheory BitstringEncoding
-open BitScan Comprehension Iteration Karp.SSVerify
+open StreamScan Comprehension Iteration Karp.SSVerify
 
 local notation "Bits" => List Bool
 

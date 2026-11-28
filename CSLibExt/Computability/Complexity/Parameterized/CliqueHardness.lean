@@ -154,7 +154,7 @@ private theorem computable_bound (b : ℕ) : Computable (fun k : ℕ => (k+1)^b)
     simpa [pow_succ] using Primrec.nat_mul.to_comp.comp ih Computable.succ
 
 /-- For every depth bound `d`, word `x`, and weight `k`, weighted circuit satisfiability with weft
-at most one and depth at most `d` accepts exactly when Clique accepts the graph and target size
+at most one and depth at most `d` accepts `(x, k)` exactly when Clique accepts the graph and size
 returned by `reduce d (x, k)`. -/
 theorem correct (d : ℕ) (x : Bits) (k : ℕ) :
     WeightedCircuitSat 1 d x k ↔ CliqueParam (reduce d (x,k)).1 (reduce d (x,k)).2 := by

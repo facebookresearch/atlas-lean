@@ -10,13 +10,12 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BitOperations
-import Mathlib.Tactic.FinCases
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 
 /-!
@@ -56,41 +55,12 @@ noncomputable def cardinalitySubsetSumDec :
 
 open ComplexityTheory BitstringEncoding Computability Turing Function TM2Program
 open Cslib.Complexity Cslib.Complexity.Karp
+open Cslib.Complexity.PolynomialEncoding.StreamScan
+open SSVerify (count_pick ssCheck_encode)
 
 private abbrev Bits := List Bool
 
 /-! ### Polynomial-time streaming passes on the raw input -/
-
-open Cslib.Complexity.PolynomialEncoding.BitScan
-
-private def unframeBits := scan
-  (fun (payload b : Bool) => if payload then (false, [b]) else (b, [])) (fun _ => []) false
-
-private theorem unframeBits_encode (x : Bits) : unframeBits (bitEncode x) = x := by
-  rw [DenseSAT.Converter.bitEncode_list]
-  induction x with
-  | nil => rfl
-  | cons b x ih => simpa [unframeBits, DenseSAT.Converter.encSnd, scan] using ih
-
-private theorem polyCombinePair {f g : Bits × Bits → Bool} (hf : IsPolyTime f)
-    (hg : IsPolyTime g) : IsPolyTime (fun q => f q && g q) := by
-  let unpack (s : Bits) := (unframeBits (field true false s), unframeBits (field false true s))
-  have hu : IsPolyTime unframeBits := polyScan _ _ _
-  have hp : IsPolyTime unpack :=
-    polyPair ((polyField _ _).comp hu) ((polyField _ _).comp hu)
-  have hid (q : Bits × Bits) : unpack (bitEncode q) = q := by
-    rcases q with ⟨x, y⟩
-    change (unframeBits (field _ _ (delimit (bitEncode x) ++ bitEncode y)),
-      unframeBits (field _ _ (delimit (bitEncode x) ++ bitEncode y))) = _
-    simp [field_delimit, unframeBits_encode]
-  have hr := IsPolyTime.combine Bool.and (hp.comp hf) (hp.comp hg)
-  obtain ⟨m⟩ := hr
-  obtain ⟨mach⟩ := tm2ComputableInPolyTime_comp (f := id)
-    (g := fun s => f (unpack s) && g (unpack s)) DenseSAT.EncodeBits.computable m
-  refine ⟨{ mach with outputsFun := fun q => ?_ }⟩
-  have h := mach.outputsFun (bitEncode q)
-  simp only [comp_apply, id_eq, hid] at h
-  exact h
 
 private theorem polyFramedLength : IsPolyTime (fun x : Bits => delimit (encodeNat x.length)) := by
   let c := PolynomialEncoding.UnaryNat.component true
@@ -106,148 +76,29 @@ private theorem polyFramedLength : IsPolyTime (fun x : Bits => delimit (encodeNa
 
 /-! ### Reading framed lists and checking the instance syntax -/
 
-/-- The state records whether a payload bit is due and whether its last bit was zero.
-The latter determines whether the binary decoder supplies an implicit final one. -/
-private def blockStep (bit : Bool → Bits) (close : Bool → Bits)
-    (q : Bool × Bool) (b : Bool) : (Bool × Bool) × Bits :=
-  if q.1 then ((false, !b), bit b)
-  else if b then ((true, q.2), []) else ((false, false), close q.2)
-
-private def blocks (bit : Bool → Bits) (close : Bool → Bits) :=
-  scan (blockStep bit close) (fun _ => []) (false, false)
-
-private theorem blocks_frame (bit : Bool → Bits) (close : Bool → Bits) (p r : Bits)
-    (last : Bool) :
-    scan (blockStep bit close) (fun _ => []) (false, last) (delimit p ++ r) =
-      p.flatMap bit ++ close ((p.getLast?.map (!·)).getD last) ++ blocks bit close r := by
-  induction p generalizing last with
-  | nil => simp [scan, delimit, blocks, blockStep]
-  | cons b p ih =>
-    simp only [delimit, List.cons_append, scan, blockStep, Bool.false_eq_true, ↓reduceIte,
-      List.nil_append, List.flatMap_cons, List.append_assoc, ih]
-    cases p with
-    | nil => rfl
-    | cons c cs =>
-      obtain ⟨d, hd⟩ := Option.isSome_iff_exists.mp
-        (show (c :: cs).getLast?.isSome by simp)
-      simp [hd]
-
-private def normList := blocks (fun b => [true, b])
-  (fun extra => if extra then [true, true, false] else [false])
-
-private def marks (mark : Bits) := blocks (fun _ => []) (fun _ => mark)
+private def normList := blocks [] (fun b => [true, b])
+  (fun last => if last = some false then [true, true, false] else [false])
 
 private theorem normList_frames (ps : List Bits) :
     normList (ps.map delimit).flatten = bitEncode (ps.map decodeNat) := by
   rw [PolynomialEncoding.encode_decoded_nat_blocks]
   induction ps with
-  | nil => rfl
+  | nil => simp [normList]
   | cons p ps ih =>
     simp only [List.map_cons, List.flatten_cons]
-    unfold normList blocks at ih ⊢
-    rw [blocks_frame]
-    change _ ++ _ ++ scan _ _ _ _ = _
-    rw [← ih]
-    simp only [List.append_assoc]
-    rw [DenseSAT.Converter.delimit_eq, FramedCNF.normalizeNat]
-    cases hl : p.getLast? with
+    unfold normList at ih ⊢
+    rw [blocks_frame, ih, DenseSAT.Converter.delimit_eq, FramedCNF.normalizeNat]
+    cases h : p.getLast? with
     | none => simp
     | some b => cases b <;> simp [List.append_assoc]
-
-private theorem marks_frames (ps : List Bits) (mark : Bits) :
-    marks mark (ps.map delimit).flatten = (List.replicate ps.length mark).flatten := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons, List.length_cons, List.replicate_succ]
-    change scan _ _ _ (delimit p ++ _) = _
-    rw [blocks_frame]
-    have hempty : p.flatMap (fun _ => ([] : Bits)) = [] := by induction p <;> simp_all
-    simp [hempty, ← ih, marks]
-
-/-- State 0 begins a frame, 1 expects a marker inside a frame, and 2 expects a payload bit.
-State 3 skips the suffix after the first complete frame in single-frame mode. -/
-private def synStep (many : Bool) (q : Fin 4) (b : Bool) : Fin 4 × Bits :=
-  (if q = 3 then 3 else if q = 2 then 1 else if b then 2 else if many then 0 else 3, [])
-
-private def syntaxFlag (many : Bool) (q : Fin 4) :=
-  scan (synStep many) (fun s => [decide (s = if many then 0 else 3)]) q
-
-private theorem syntax_frame (many : Bool) (p r : Bits) (q : Fin 4) (hq : q < 2) :
-    syntaxFlag many q (delimit p ++ r) = syntaxFlag many (if many then 0 else 3) r := by
-  induction p generalizing q with
-  | nil => fin_cases q <;> simp_all [syntaxFlag, scan, synStep, delimit]
-  | cons b p ih =>
-    have h := ih 1 (by decide)
-    fin_cases q <;> simp_all [delimit, syntaxFlag, scan, synStep]
-
-private theorem syntax_bad (many : Bool) (x : Bits) (h : undelimit x = none)
-    (q : Fin 4) (hq : q < 2) (hne : many = true → q = 0 → x ≠ []) :
-    syntaxFlag many q x = [false] := by
-  induction x using undelimit.induct generalizing q with
-  | case1 r => simp [undelimit] at h
-  | case2 b r ih =>
-    have hr : undelimit r = none := by simpa [undelimit] using h
-    have hi := ih hr 1 (by decide) (by simp)
-    fin_cases q <;> simp_all [syntaxFlag, scan, synStep]
-  | case3 x h₁ h₂ =>
-    have hx : x = [] ∨ x = [true] := by
-      cases x with
-      | nil => simp
-      | cons b xs => cases b <;> cases xs <;> simp_all
-    rcases hx with rfl | rfl <;> fin_cases q <;> cases many <;>
-      simp_all [syntaxFlag, scan, synStep]
-
-private theorem syntax_one (x : Bits) : syntaxFlag false 0 x = [(undelimit x).isSome] := by
-  cases h : undelimit x with
-  | none => exact syntax_bad false x h 0 (by decide) (by simp)
-  | some pair =>
-    obtain ⟨p, r⟩ := pair
-    rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h, syntax_frame _ _ _ _ (by decide)]
-    clear h
-    induction r with
-    | nil => rfl
-    | cons b r ih => simpa [syntaxFlag, scan, synStep] using ih
-
-private theorem syntax_list_aux (fuel : ℕ) (x : Bits) (hx : x.length ≤ fuel) :
-    syntaxFlag true 0 x = [(undelimitBlocksAux fuel x).isSome] := by
-  induction fuel generalizing x with
-  | zero => obtain rfl : x = [] := List.eq_nil_of_length_eq_zero (by omega); rfl
-  | succ n ih =>
-    cases x with
-    | nil => rfl
-    | cons b x =>
-      unfold undelimitBlocksAux
-      cases h : undelimit (b :: x) with
-      | none => exact syntax_bad true _ h _ (by decide) (by simp)
-      | some pair =>
-        obtain ⟨p, r⟩ := pair
-        have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h
-        rw [he, syntax_frame _ _ _ _ (by decide)]
-        have hr : r.length ≤ n := by
-          rw [he, List.length_append, length_delimit] at hx
-          omega
-        simpa using ih r hr
 
 private def valid (x : Bits) :=
   (undelimit x).isSome && (undelimit (field false true x)).isSome &&
     (undelimitBlocks (field true false x)).isSome
 
-private theorem polyValid : IsPolyTime valid := by
-  have head : IsPolyTime (fun x : Bits => x.headD false) :=
-    isPolyTime_dup.comp (isPolyTime_heads fun a _ => a)
-  have h₁ : IsPolyTime (fun x : Bits => (undelimit x).isSome) := by
-    have h := (polyScan (synStep false) _ (0 : Fin 4)).comp head
-      (f := syntaxFlag false 0)
-    simpa [Function.comp_def, syntax_one] using h
-  have hl : IsPolyTime (fun x : Bits => (undelimitBlocks x).isSome) := by
-    have h := (polyScan (synStep true) _ (0 : Fin 4)).comp head
-      (f := syntaxFlag true 0)
-    have he (x : Bits) : syntaxFlag true 0 x = [(undelimitBlocks x).isSome] :=
-      syntax_list_aux x.length x le_rfl
-    simpa [Function.comp_def, he] using h
-  exact (h₁.combine Bool.and ((polyField false true).comp h₁)).combine Bool.and
-    ((polyField true false).comp hl)
+private theorem polyValid : IsPolyTime valid :=
+  (polyUndelimitIsSome.combine Bool.and ((polyField false true).comp polyUndelimitIsSome)).combine
+    Bool.and ((polyField true false).comp polyUndelimitBlocksIsSome)
 
 private def rawInstance (ps : List Bits) (k t : Bits) : Bits :=
   delimit (ps.map delimit).flatten ++ (delimit k ++ t)
@@ -305,7 +156,7 @@ private theorem polyCheckInput (count : Bool) : IsPolyTime (checkInput count) :=
   apply polyAppend
     ((((polyField false true).comp (polyField count (!count))).comp
       FramedCNF.NormalizeMachine.isPolyTime_normalizeNat).comp polyDelimit)
-  cases count <;> exact (polyField true false).comp (polyScan _ _ _)
+  cases count <;> exact (polyField true false).comp (polyBlocks _ _ _)
 
 private theorem checkInput_raw (count : Bool) (ps : List Bits) (k t : Bits) :
     checkInput count (rawInstance ps k t) =
@@ -324,18 +175,6 @@ private def verify (q : Bits × Bits) : Bool :=
 private theorem polyVerify : IsPolyTime verify := by
   have each (c : Bool) := (polyCheckInput c).map_fst.comp isPolyTime_ssCheck
   exact polyCombinePair (polyCombinePair (isPolyTime_fst.comp polyValid) (each false)) (each true)
-
-private theorem count_pick (as : List ℕ) (w : Bits) :
-    (SSVerify.pick (List.replicate as.length 1) w).sum = (SSVerify.pick as w).length := by
-  induction as generalizing w with
-  | nil => rfl
-  | cons a as ih =>
-    cases h : (w.head?).getD false <;>
-      simp [SSVerify.pick, List.replicate_succ, h, ih, Nat.add_comm]
-
-private theorem ssCheck_encode (as : List ℕ) (t : ℕ) (w : Bits) :
-    SSVerify.ssCheck (encodeSS as t) w = true ↔ (SSVerify.pick as w).sum = t := by
-  simp [SSVerify.ssCheck, SSVerify.decodeSS_eq_some.mpr (rfl : encodeSS as t = _)]
 
 private theorem membership : cardinalitySubsetSumDec ∈ NP := by
   refine ⟨Polynomial.X, verify, polyVerify, fun x => ?_⟩
@@ -385,7 +224,7 @@ private def pad (x : Bits) : Bits :=
 
 private theorem polyPad : IsPolyTime pad := by
   have hi := polyField false true
-  have hz : IsPolyTime (fun x => marks [false] (field false true x)) := hi.comp (polyScan _ _ _)
+  have hz : IsPolyTime (fun x => marks [false] (field false true x)) := hi.comp (polyBlocks _ _ _)
   exact polyAppend ((polyAppend hi hz).comp polyDelimit)
     (polyAppend (hz.comp polyFramedLength) (polyField true false))
 

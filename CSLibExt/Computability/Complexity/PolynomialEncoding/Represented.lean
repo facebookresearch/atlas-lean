@@ -22,7 +22,7 @@ only describe valid input representations. This permits nested scoped comprehens
 
 namespace Cslib.Complexity.PolynomialEncoding.Comprehension
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory BitScan
+open MetaMathlibExt BitstringEncoding ComplexityTheory StreamScan
 
 local notation "Bits" => List Bool
 
