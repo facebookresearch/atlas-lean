@@ -46,6 +46,7 @@ Definitions of persistence, P-semiflow, T-semiflow and siphon, Theorems 1 and 2
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Dynamics.SiphonPersistence
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -60,56 +61,6 @@ namespace WantedExt.Biology.Biophysics.SiphonPersistenceWanted
 open MathlibExt.Biology.Dynamics.ComplexBalanced Filter Topology
 
 variable {S ρ : Type*} (N : ReactionNetwork S ρ)
-
-/-- The stoichiometry matrix entry `Γ_{jr} = β_{rj} - α_{rj}`, where `α_{rj} = src r j` and
-`β_{rj} = prod r j` are the coefficients of the species `j` in the reactant and product complexes
-of the reaction `r` of `N`. -/
-def stoich (j : S) (r : ρ) : ℝ :=
-  (N.prod r j : ℝ) - N.src r j
-
-/-- Admissible reaction rates `R : ℝ^S → ℝ^ρ` in the sense of the source: each `R_r` is real
-analytic on an open set containing the closed nonnegative orthant `𝒪₊ = Set.Ici 0`, depends only
-on the reactants of `r`, is nondecreasing
-in each reactant concentration on `𝒪₊`, vanishes on `𝒪₊` when a reactant concentration is zero
-and is positive on `𝒪₊` when all reactant concentrations are positive. -/
-structure IsAdmissibleRate [Fintype S] [DecidableEq S] (R : (S → ℝ) → ρ → ℝ) : Prop where
-  analytic : ∃ U : Set (S → ℝ), IsOpen U ∧ Set.Ici 0 ⊆ U ∧
-    ∀ r, AnalyticOnNhd ℝ (fun x => R x r) U
-  reactants : ∀ r x y, (∀ j, 0 < N.src r j → x j = y j) → R x r = R y r
-  monotone : ∀ r, ∀ x ∈ Set.Ici (0 : S → ℝ), ∀ j, 0 < N.src r j →
-    0 ≤ fderiv ℝ (fun z => R z r) x (Pi.single j 1)
-  zero_of_reactant_zero : ∀ r, ∀ x ∈ Set.Ici (0 : S → ℝ), (∃ j, 0 < N.src r j ∧ x j = 0) →
-    R x r = 0
-  pos_of_reactants_pos : ∀ r, ∀ x ∈ Set.Ici (0 : S → ℝ), (∀ j, 0 < N.src r j → 0 < x j) →
-    0 < R x r
-
-/-- For finitely many reactions (`[Fintype ρ]`), the vector field `S ↦ Γ R(S)`, whose `j`-th
-coordinate is `∑_{r : ρ} Γ_{jr} R_r(S)`. -/
-noncomputable def field [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) (x : S → ℝ) : S → ℝ :=
-  fun j => ∑ r, stoich N j r * R x r
-
-/-- For finitely many reactions (`[Fintype ρ]`), `φ` is a solution of `Ṡ = Γ R(S)` on `[0, ∞)`
-in `𝒪₊` starting at `x₀`. -/
-def IsSolution [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) (x₀ : S → ℝ) (φ : ℝ → S → ℝ) : Prop :=
-  φ 0 = x₀ ∧ ∀ t, 0 ≤ t → φ t ∈ Set.Ici 0 ∧
-    HasDerivWithinAt φ (field N R (φ t)) (Set.Ici 0) t
-
-/-- The network with rates `R` is persistent: for every initial state with all concentrations
-positive, every `ω`-limit point of its solution (a limit of `φ t_n` along some `t_n → ∞`) has all
-concentrations positive, that is, lies off the boundary of `𝒪₊`. -/
-def IsPersistent [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) : Prop :=
-  ∀ x₀ : S → ℝ, (∀ j, 0 < x₀ j) → ∀ φ, IsSolution N R x₀ φ →
-    ∀ y, MapClusterPt y atTop φ → ∀ j, 0 < y j
-
-/-- For finitely many species (`[Fintype S]`), a P-semiflow: a nonzero nonnegative vector `c`
-with `c Γ = 0`, that is, `∑_{j : S} c_j Γ_{jr} = 0` for every reaction `r`. -/
-def IsPSemiflow [Fintype S] (c : S → ℝ) : Prop :=
-  (∀ j, 0 ≤ c j) ∧ c ≠ 0 ∧ ∀ r, ∑ j, c j * stoich N j r = 0
-
-/-- For finitely many species (`[Fintype S]`), the associated Petri net is conservative: there
-is a P-semiflow with all entries positive. -/
-def IsConservative [Fintype S] : Prop :=
-  ∃ c : S → ℝ, (∀ j, 0 < c j) ∧ ∀ r, ∑ j, c j * stoich N j r = 0
 
 /-- For finitely many reactions (`[Fintype ρ]`), the associated Petri net is consistent: there
 is a vector `v` with all entries positive and `Γ v = 0`, that is, `∑_{r : ρ} Γ_{jr} v_r = 0` for
@@ -127,17 +78,5 @@ theorem_wanted isConsistent_of_isPersistent [Fintype S] [DecidableEq S] [Fintype
     {R : (S → ℝ) → ρ → ℝ} (hR : IsAdmissibleRate N R) (hcons : IsConservative N)
     (hpers : IsPersistent N R) :
     IsConsistent N
-
-/-- **Siphon criterion for persistence** (Angeli–De Leenheer–Sontag 2007, Theorem 2). For
-admissible rates `R`, if the associated Petri net is conservative and each siphon contains the
-support of a P-semiflow, then the network is persistent.
-
-Source: D. Angeli, P. De Leenheer, E. D. Sontag, Math. Biosci. 210 (2007) 598–618,
-Theorem 2. -/
-theorem_wanted isPersistent_of_siphon [Fintype S] [DecidableEq S] [Fintype ρ]
-    {R : (S → ℝ) → ρ → ℝ} (hR : IsAdmissibleRate N R) (hcons : IsConservative N)
-    (hsiph : ∀ Z : Finset S, SiphonPrimeDecompositionWanted.IsSiphon N Z →
-      ∃ c : S → ℝ, IsPSemiflow N c ∧ ∀ j, 0 < c j → j ∈ Z) :
-    IsPersistent N R
 
 end WantedExt.Biology.Biophysics.SiphonPersistenceWanted

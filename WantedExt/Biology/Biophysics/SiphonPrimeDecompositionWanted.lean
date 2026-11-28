@@ -44,6 +44,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
+public import MathlibExt.Dynamics.PolynomialNetworks.Siphon
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.Algebra.MvPolynomial.CommRing
@@ -55,11 +56,6 @@ namespace WantedExt.Biology.Biophysics.SiphonPrimeDecompositionWanted
 open MathlibExt.Biology.Dynamics.ComplexBalanced MvPolynomial
 
 variable {S ρ : Type*} [Fintype S] [DecidableEq S]
-
-/-- `Z` is a **siphon** of `N`: `Z` is nonempty, and for every `z ∈ Z` and every reaction `r` whose
-product complex contains `z`, some `a ∈ Z` lies in the reactant complex of `r`. -/
-def IsSiphon (N : ReactionNetwork S ρ) (Z : Finset S) : Prop :=
-  Z.Nonempty ∧ ∀ z ∈ Z, ∀ r, 0 < N.prod r z → ∃ a ∈ Z, 0 < N.src r a
 
 /-- `Z` is a **minimal siphon**: a siphon with no siphon as a proper subset. -/
 def IsMinimalSiphon (N : ReactionNetwork S ρ) (Z : Finset S) : Prop :=
