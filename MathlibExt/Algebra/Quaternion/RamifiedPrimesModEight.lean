@@ -18,13 +18,14 @@ public import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 The Hilbert-symbol computations behind Proposition 10 of J. Koenigsmann, "Defining $\mathbb{Z}$
 in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93. For $x \in \mathbb{Q}$,
 `Rat.oddValuationPrimes x` is the set $\mathbb{P}(x)$ of primes $\ell$ with $v_\ell(x)$ odd and
-`Rat.oddValuationPrimesMod k x` is $\mathbb{P}^{[k]}(x)$, its primes congruent to $k$ modulo $8$;
+`Rat.oddValuationPrimesMod k x` is $\mathbb{P}^{[k]}(x)$, its primes congruent to $k$ modulo $8$
+(for every natural $k$);
 `Rat.ModEightTwoAdic x k` says $x \equiv k \pmod{8\mathbb{Z}_{(2)}}$, that is, $|x - k|_2 \le 1/8$.
 
 * $\Delta_{3,3} = \{2, 3\}$, $\Delta_{2,5} = \{2, 5\}$, so $\Delta_{3,3} \cap \Delta_{2,5} = \{2\}$.
-* For $k = 3, 5, 7$ and the pairs of Koenigsmann's rings $R^{[k]}_p$, the odd primes of
-  $\Delta_{a_1,b_1} \cap \Delta_{a_2,b_2}$ are exactly $\mathbb{P}^{[k]}(p)$, and $2$ is not in the
-  intersection when $p \equiv k \pmod{8\mathbb{Z}_{(2)}}$.
+* For $k = 3, 5, 7$, the pairs of Koenigsmann's rings $R^{[k]}_p$ and $p \neq 0$, the odd primes
+  of $\Delta_{a_1,b_1} \cap \Delta_{a_2,b_2}$ are exactly $\mathbb{P}^{[k]}(p)$, and $2$ is not in
+  the intersection when $p \equiv k \pmod{8\mathbb{Z}_{(2)}}$.
 * For primes $p \equiv 1$, $q \equiv 3 \pmod 8$ with $p$ not a square modulo $q$,
   $\Delta_{-2p,q} \cap \Delta_{2p,q} = \{p\}$; and $2 \notin \Delta_{-2p,q}$ whenever
   $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$.
@@ -58,7 +59,7 @@ preprint arXiv:1011.3424v2 (13 Nov 2013), Definition 9, p. 9: "$\mathbb{P}^{[k]}
 \{l \in \mathbb{P} \mid l \equiv k \bmod 8\}$" and "$\mathbb{P}^{[k]}(p) := \mathbb{P}(p) \cap
 \mathbb{P}^{[k]}$, where $k = 1, 3, 5$ or $7$". -/
 def oddValuationPrimesMod (k : ℕ) (x : ℚ) : Set Nat.Primes :=
-  {ℓ ∈ oddValuationPrimes x | (ℓ : ℕ) % 8 = k}
+  {ℓ ∈ oddValuationPrimes x | (ℓ : ℕ) % 8 = k % 8}
 
 /-- $x \equiv k \pmod{8\mathbb{Z}_{(2)}}$ for $x \in \mathbb{Q}$ and $k \in \mathbb{Z}$: the
 difference $x - k$ lies in $8\mathbb{Z}_{(2)}$, that is, $|x - k|_2 \le 1/8$.
@@ -72,7 +73,7 @@ def ModEightTwoAdic (x : ℚ) (k : ℤ) : Prop :=
 /-- Membership in $\mathbb{P}^{[k]}(x)$: $\ell \in \mathbb{P}^{[k]}(x)$ if and only if $v_\ell(x)$
 is odd and $\ell \equiv k \pmod 8$. -/
 theorem mem_oddValuationPrimesMod {k : ℕ} {x : ℚ} {ℓ : Nat.Primes} :
-    ℓ ∈ oddValuationPrimesMod k x ↔ Odd (padicValRat (ℓ : ℕ) x) ∧ (ℓ : ℕ) % 8 = k :=
+    ℓ ∈ oddValuationPrimesMod k x ↔ Odd (padicValRat (ℓ : ℕ) x) ∧ (ℓ : ℕ) % 8 = k % 8 :=
   Iff.rfl
 
 /-! ### Odd primes -/
@@ -105,8 +106,8 @@ private theorem padicHilbertSymbol_eq_legendreSym_pow {ℓ : ℕ} [Fact ℓ.Prim
     rw [hu, map_intCast, ZMod.val_intCast, ← legendreSym.mod]
     simp only [zero_mul, Int.natAbs_zero, pow_zero, one_mul, mul_one]
 
-/-- At an odd prime $\ell$ and an integer $c$ prime to $\ell$: $\ell \in \Delta_{c,y}$ if and only
-if $v_\ell(y)$ is odd and $(c/\ell) = -1$. -/
+/-- At an odd prime $\ell$, an integer $c$ prime to $\ell$ and $y \neq 0$:
+$\ell \in \Delta_{c,y}$ if and only if $v_\ell(y)$ is odd and $(c/\ell) = -1$. -/
 private theorem mem_iff_of_intCast_left (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2)
     {a : ℚ} {c : ℤ} (hac : a = c) (hc : ¬((ℓ : ℕ) : ℤ) ∣ c) {y : ℚ} (hy : y ≠ 0) :
     ℓ ∈ quaternionRamifiedPrimes a y ↔
@@ -134,7 +135,8 @@ private theorem not_dvd_of_natAbs_dvd_two {ℓ : ℕ} [Fact ℓ.Prime] (hℓ : �
 private theorem odd_prime {ℓ : ℕ} [Fact ℓ.Prime] (hℓ : ℓ ≠ 2) : ℓ % 2 = 1 :=
   (Fact.out : ℓ.Prime).eq_two_or_odd.resolve_left hℓ
 
-/-- $\ell \in \Delta_{-1,y}$ for odd $\ell$: $v_\ell(y)$ odd and $\ell \equiv 3, 7 \pmod 8$. -/
+/-- $\ell \in \Delta_{-1,y}$ for odd $\ell$ and $y \neq 0$: $v_\ell(y)$ odd and
+$\ell \equiv 3, 7 \pmod 8$. -/
 private theorem mem_neg_one_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
     (hy : y ≠ 0) : ℓ ∈ quaternionRamifiedPrimes (-1) y ↔
       Odd (padicValRat (ℓ : ℕ) y) ∧ ((ℓ : ℕ) % 8 = 3 ∨ (ℓ : ℕ) % 8 = 7) := by
@@ -147,7 +149,8 @@ private theorem mem_neg_one_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (h�
   have h8 : (ℓ : ℕ) % 8 = 1 ∨ (ℓ : ℕ) % 8 = 3 ∨ (ℓ : ℕ) % 8 = 5 ∨ (ℓ : ℕ) % 8 = 7 := by omega
   rcases h8 with h | h | h | h <;> simp [ho, h4, h]
 
-/-- $\ell \in \Delta_{2,y}$ for odd $\ell$: $v_\ell(y)$ odd and $\ell \equiv 3, 5 \pmod 8$. -/
+/-- $\ell \in \Delta_{2,y}$ for odd $\ell$ and $y \neq 0$: $v_\ell(y)$ odd and
+$\ell \equiv 3, 5 \pmod 8$. -/
 private theorem mem_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
     (hy : y ≠ 0) : ℓ ∈ quaternionRamifiedPrimes 2 y ↔
       Odd (padicValRat (ℓ : ℕ) y) ∧ ((ℓ : ℕ) % 8 = 3 ∨ (ℓ : ℕ) % 8 = 5) := by
@@ -159,7 +162,8 @@ private theorem mem_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : 
   have h8 : (ℓ : ℕ) % 8 = 1 ∨ (ℓ : ℕ) % 8 = 3 ∨ (ℓ : ℕ) % 8 = 5 ∨ (ℓ : ℕ) % 8 = 7 := by omega
   rcases h8 with h | h | h | h <;> simp [ho, h]
 
-/-- $\ell \in \Delta_{-2,y}$ for odd $\ell$: $v_\ell(y)$ odd and $\ell \equiv 5, 7 \pmod 8$. -/
+/-- $\ell \in \Delta_{-2,y}$ for odd $\ell$ and $y \neq 0$: $v_\ell(y)$ odd and
+$\ell \equiv 5, 7 \pmod 8$. -/
 private theorem mem_neg_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
     (hy : y ≠ 0) : ℓ ∈ quaternionRamifiedPrimes (-2) y ↔
       Odd (padicValRat (ℓ : ℕ) y) ∧ ((ℓ : ℕ) % 8 = 5 ∨ (ℓ : ℕ) % 8 = 7) := by
@@ -371,9 +375,10 @@ private theorem ne_two_primes {ℓ : Nat.Primes} (h2 : (ℓ : ℕ) ≠ 2) :
   fun h => h2 (congrArg Subtype.val h)
 
 /-- **Proposition 10(b), $k = 3$: odd primes.** For $p \in \mathbb{Q}^\times$, the odd primes of
-$\Delta_{-1,-p} \cap \Delta_{2,-p}$ are exactly $\mathbb{P}^{[3]}(p)$: an odd $\ell$ is in
-$\Delta_{-1,-p}$ iff $v_\ell(p)$ is odd and $\ell \equiv 3, 7 \pmod 8$, and in $\Delta_{2,-p}$
-iff $v_\ell(p)$ is odd and $\ell \equiv 3, 5 \pmod 8$.
+$\Delta_{-1,-p} \cap \Delta_{2,-p}$ are exactly $\mathbb{P}^{[3]}(p)$.
+
+Proof: an odd $\ell$ is in $\Delta_{-1,-p}$ iff $v_\ell(p)$ is odd and $\ell \equiv 3, 7 \pmod 8$,
+and in $\Delta_{2,-p}$ iff $v_\ell(p)$ is odd and $\ell \equiv 3, 5 \pmod 8$.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), Definition 7, p. 8 ("$R^{[3]}_p := T_{-1,-p} +
@@ -462,8 +467,10 @@ theorem quaternionRamifiedPrimes_modEight_seven_diff_two {p : ℚ} (hp : p ≠ 0
     exact ⟨⟨hA.2 ⟨hv, by omega⟩, hB.2 ⟨hv, by omega⟩⟩, ne_two_primes h2⟩
 
 /-- **Proposition 10(b), $k = 3$: the prime 2.** If $p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-1,-p}$, as $(-1, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p)} = 1$ with
-$-p \equiv 5 \pmod 8$; so $2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$.
+$2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$.
+
+The proof excludes $2$ from the first factor:
+$(-1, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p)} = 1$ with $-p \equiv 5 \pmod 8$.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "First assume
@@ -477,8 +484,10 @@ theorem two_notMem_quaternionRamifiedPrimes_modEight_three {p : ℚ} (h : ModEig
     (by decide)
 
 /-- **Proposition 10(b), $k = 5$: the prime 2.** If $p \equiv 5 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-2,-p}$, as $(-2, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p) + \omega(-p)} = 1$
-with $-p \equiv 3 \pmod 8$; so $2 \notin \Delta_{-2,-p} \cap \Delta_{2,-p}$.
+$2 \notin \Delta_{-2,-p} \cap \Delta_{2,-p}$.
+
+The proof excludes $2$ from the first factor:
+$(-2, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p) + \omega(-p)} = 1$ with $-p \equiv 3 \pmod 8$.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "If $p \equiv 5$ (
@@ -491,8 +500,9 @@ theorem two_notMem_quaternionRamifiedPrimes_modEight_five {p : ℚ} (h : ModEigh
     (by decide)
 
 /-- **Proposition 10(b), $k = 7$: the prime 2.** If $p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-1,-p}$, as $(-1, -p)_2 = 1$ with $-p \equiv 1 \pmod 8$; so
 $2 \notin \Delta_{-1,-p} \cap \Delta_{-2,p}$.
+
+The proof excludes $2$ from the first factor: $(-1, -p)_2 = 1$ with $-p \equiv 1 \pmod 8$.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "Finally, if
