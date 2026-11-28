@@ -184,7 +184,7 @@ $\Psi := \{(p, q) \in \Phi_1 \times \Phi_3 \mid p \in 2 \cdot (\mathbb{Q}^\times
 $\mathbb{P}^{[k]}(p) := \mathbb{P}(p) \cap \mathbb{P}^{[k]}$,
 $\mathbb{P}^{[k]} := \{l \in \mathbb{P} \mid l \equiv k \bmod 8\}$ (Definition 9, p. 9), and
 $J(R^{[3]}_q) = \bigcap_{l \in \mathbb{P}^{[3]}(q)} l\,\mathbb{Z}_{(l)}$ for
-$q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ (proof of Corollary 15(b), p. 14); and pp. 14–15, proof of
+$q \in \Phi_3$ (proof of Corollary 15(b), p. 14); and pp. 14–15, proof of
 Proposition 16(a): "there must also be an odd
 prime $l$ such that $(2p, q)_l = -1$. By definition of $\Psi$ and, again, by Observation 5, this
 implies that $l \in \{1, 3\} + 8\mathbb{Z}_{(2)}$ and $l \notin \mathbb{P}^{[3]}(q)$." -/
