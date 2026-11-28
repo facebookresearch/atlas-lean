@@ -45,11 +45,34 @@ private theorem step_terminate (s : Nat → Nat) :
 /-! ### Single steps and traces -/
 
 -- A marked high write really changes the high store, but has no visible event.
-example : (observationLTS policy).Tr
-    (.running (c := .assign 1 (.const 7)) (.assign true) (store 0 0)) none
-    (.running .skip (Function.update (store 0 0) 1 7)) := by
+private theorem high_write_step (s : Nat → Nat) : (observationLTS policy).Tr
+    (.running (c := .assign 1 (.const 7)) (.assign true) s) none
+    (.running .skip (Function.update s 1 7)) := by
   simpa only [IMP.AExp.eval_const, show policy 1 = true by decide, Bool.true_eq_false, ite_false]
-    using tr_assign policy (store 0 0) 1 (.const 7) true
+    using tr_assign policy s 1 (.const 7) true
+
+-- Check the complete trace directly rather than deriving existence from the singleton theorem.
+private theorem high_write_complete (s : Nat → Nat) :
+    Emits policy (.running (.assign (x := 1) (e := .const 7) true) s) [.terminate]
+      (.terminated (Function.update s 1 7)) := by
+  refine emits_iff.mpr ⟨[none, some .terminate], ?_, rfl⟩
+  exact LTS.MTr.stepL (high_write_step _) (LTS.MTr.single _ (step_terminate _))
+
+example : [.terminate] ∈ traceLanguage policy (.assign (x := 1) (e := .const 7) true) (store 4 0) :=
+  mem_traceLanguage_iff.mpr ⟨store 4 9, _, (lowEquiv_store _ _).mpr rfl, high_write_complete _⟩
+
+example : store 4 9 ∈ initialKnowledge policy (.assign (x := 1) (e := .const 7) true) (store 4 0) :=
+  mem_initialKnowledge_iff.mpr ⟨(lowEquiv_store _ _).mpr rfl, _, _, high_write_complete _⟩
+
+-- The complete language contains no other trace, and no further condition on the secret is needed.
+example : traceLanguage policy (.assign (x := 1) (e := .const 7) true) (store 4 0) =
+    {([.terminate] : List (LowEvent policy))} :=
+  traceLanguage_assign_high policy (by decide : policy 1 = true) (.const 7) true (store 4 0)
+
+example (s : Nat → Nat) :
+    s ∈ initialKnowledge policy (.assign (x := 1) (e := .const 7) true) (store 4 0) ↔ s 0 = 4 :=
+  (mem_initialKnowledge_assign_high_iff policy (by decide : policy 1 = true) (.const 7) true
+    (store 4 0) s).trans (lowEquiv_store s (store 4 0))
 
 -- The low assignment writes the existing value and still emits the low projection.
 private theorem same_write_step (s : Nat → Nat) : (observationLTS policy).Tr
@@ -114,33 +137,17 @@ example (s : Nat → Nat) (q : ObservationConfig) (event : LowEvent policy)
   | refl => cases htrace
   | stepL hstep _ => exact terminated_isTerminal policy s _ _ hstep
 
-private theorem skip_complete_trace {s t : Nat → Nat} {trace : List (LowEvent policy)}
-    (h : Emits policy (.running .skip s) trace (.terminated t)) : trace = [.terminate] := by
-  obtain ⟨_, hrun, rfl⟩ := emits_iff.mp h
-  cases hrun with
-  | stepL hstep hrest =>
-    rename_i event q rest
-    cases q with
-    | running m u =>
-      obtain ⟨himp, _⟩ := tr_running_iff.mp hstep
-      exact (IMP.Step.skip_not_step himp).elim
-    | terminated u =>
-      obtain ⟨_, rfl, _⟩ := tr_terminated_iff.mp hstep
-      cases hrest with
-      | refl => rfl
-      | stepL hnext _ => exact (terminated_isTerminal policy u _ _ hnext).elim
-
 -- The empty observation is a prefix, but not itself a complete trace of `skip`.
 example (s : Nat → Nat) : ([] : List (LowEvent policy)) ∉ traceLanguage policy .skip s := by
   intro h
   obtain ⟨_, _, _, hrun⟩ := mem_traceLanguage_iff.mp h
-  cases skip_complete_trace hrun
+  cases (emits_skip_terminated_iff.mp hrun).1
 
 example (s : Nat → Nat) : ¬ AdmissibleObservation policy .skip s [.write (publicValue 0)] := by
   intro h
   obtain ⟨_, hcomplete, ⟨_, hp⟩⟩ := admissibleObservation_iff.mp h
   obtain ⟨_, _, _, hrun⟩ := mem_traceLanguage_iff.mp hcomplete
-  rw [skip_complete_trace hrun] at hp
+  rw [(emits_skip_terminated_iff.mp hrun).1] at hp
   cases hp
 
 /-! ### Attacker knowledge with a silent divergent branch -/
