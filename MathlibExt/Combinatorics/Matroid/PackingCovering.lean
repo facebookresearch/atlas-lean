@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/InfiniteMatroid.lean` (OpenAI, `openai/math` at `3344da59`):
+Copyright (c) OpenAI.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (no individual authors are named in the source).
+Adapted portion: `Matroid.HasPackingCovering`.
+-/
+
 module
 
 public import Mathlib.Combinatorics.Matroid.Closure
@@ -58,9 +68,10 @@ def HasPackingCovering {α : Type*} (M₀ M₁ : Matroid α) : Prop :=
       (M₀.dual ↾ C).dual.Indep I₀ ∧ (M₁.dual ↾ C).dual.Indep I₁
 
 /-- **Packing-covering via one part.** For two matroids on the same ground set `E`,
-it suffices to choose the packing part `P ⊆ E`; the covering part is then `E \ P`.
-The spanning and independence predicates already enforce that the witnesses lie in their
-respective parts. Only the spanning sets must be disjoint. -/
+the choice of `P ⊆ E` determines the partition: its covering part is `E \ P`.
+The restrictions to `P` must have disjoint spanning sets, and the independent sets
+in the respective contractions onto `E \ P` must have union `E \ P` but need not be
+disjoint. Spanning and independence already enforce containment in the respective parts. -/
 lemma hasPackingCovering_iff {α : Type*} {M₀ M₁ : Matroid α} :
     M₀.HasPackingCovering M₁ ↔ M₀.E = M₁.E ∧ ∃ P ⊆ M₀.E,
       (∃ S₀ S₁, Disjoint S₀ S₁ ∧ (M₀ ↾ P).Spanning S₀ ∧ (M₁ ↾ P).Spanning S₁) ∧
