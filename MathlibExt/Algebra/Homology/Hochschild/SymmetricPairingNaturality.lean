@@ -10,6 +10,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.SymmetricNaturality
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.AlgebraicTopology.SimplicialObject.HomOfComponents
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 
@@ -510,7 +512,7 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
           (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
             (coefficientBar.{u, v', max u v v' z} k B N) ≫
             diagonalChainMap.{u, v', max u v v' z} k B N := by rw
-                [HomologicalComplex.tensorHom_comp_tensorHom]
+                [← HomologicalComplex.mapBifunctorMap_comp]
     _ = HomologicalComplex.tensorHom (cR.hom ≫ F.map bR) (cM.hom ≫ F.map bM) ≫
         AlgebraicTopology.EilenbergZilber.alternatingPairing
           (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
@@ -522,7 +524,7 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
             (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
               (coefficientBar.{u, v', max u v v' z} k B N)) ≫
           diagonalChainMap.{u, v', max u v v' z} k B N := by
-            rw [← HomologicalComplex.tensorHom_comp_tensorHom]
+            rw [HomologicalComplex.mapBifunctorMap_comp]
             simp only [Category.assoc]
     _ = HomologicalComplex.tensorHom cR.hom cM.hom ≫
         (AlgebraicTopology.EilenbergZilber.alternatingPairing
