@@ -44,7 +44,7 @@ variable {D : ℤ} [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)]
 
 /-- The class of a primitive Gauss-reduced form of discriminant $D < 0$, as an element of the
 positive definite subgroup. -/
-private noncomputable def ofReduced (hD : D < 0)
+noncomputable def ofReduced (hD : D < 0)
     (q : ((reducedFormsOfDiscriminant D).filter fun q =>
       Int.gcd (Int.gcd q.1 q.2.1 : ℤ) q.2.2 = 1)) : posDefSubgroup D hD :=
   ⟨mk q.1.1 q.1.2.1 q.1.2.2 ((Finset.mem_filter.mp (Finset.mem_filter.mp q.2).1).2.2)
@@ -56,7 +56,7 @@ bijection onto the positive definite classes: each class contains exactly one Ga
 
 Source: Dickson, *Introduction to the Theory of Numbers*, 1929, Chapter V, §40, Theorem 51, p. 68,
 and §42, Theorem 53, p. 71. -/
-private theorem ofReduced_bijective (hD : D < 0) : Function.Bijective (ofReduced hD) := by
+theorem ofReduced_bijective (hD : D < 0) : Function.Bijective (ofReduced hD) := by
   constructor
   · rintro ⟨q, hq⟩ ⟨q', hq'⟩ h
     have hr := (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).2.1
