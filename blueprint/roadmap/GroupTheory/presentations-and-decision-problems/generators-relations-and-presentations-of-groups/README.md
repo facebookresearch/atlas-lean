@@ -6,3 +6,5 @@
 ## Subtopics
 
 - [Finitely generated divisible groups](finitely-generated-divisible-groups/README.md)
+- [Finitely presented groups](finitely-presented-groups/README.md)
+- [SQ-universal groups](sq-universal-groups/README.md)
