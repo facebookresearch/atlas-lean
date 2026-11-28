@@ -17,3 +17,4 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Galvanic cells and the Nernst equation](galvanic-cells-and-the-nernst-equation/README.md)
 - [Lattice-gas models of intercalation electrodes](lattice-gas-models-of-intercalation-electrodes/README.md)
 - [Reaction Gibbs energy and equilibrium constants](reaction-gibbs-energy-and-equilibrium-constants/README.md)
+- [Biochemical thermodynamics at specified pH and pMg](biochemical-transformed-thermodynamics/README.md)
