@@ -23,7 +23,6 @@ open scoped Pointwise UpperHalfPlane MatrixGroups
 namespace PeriodPair
 
 #check @lattice_eq_of_g₂_eq_of_g₃_eq
-#check @discriminant_ne_zero
 #check @exists_g₂_eq_g₃_eq_of_jInvariant_eq
 #check @isHomothetic_of_jInvariant_eq
 #check @exists_eq_smul_of_jInvariant_ofTau_eq
