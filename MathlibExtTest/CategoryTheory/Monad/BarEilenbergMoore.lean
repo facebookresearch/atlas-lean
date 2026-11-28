@@ -91,9 +91,9 @@ example :
   rfl
 
 example :
-    (emLiteralResolutionIso alg).hom.left.app (Opposite.op (SimplexCategory.mk 1))
+    (emLiteralIso alg).hom.left.app (Opposite.op (SimplexCategory.mk 1))
       (some none : Option (Option Bool)) = some none := by
-  rw [emLiteralResolutionIso_hom_left_app]
+  rw [emLiteralIso_hom_left_app]
   rfl
 
 example : (emExtra alg).s' (false : Bool) = some false := by
