@@ -61,7 +61,13 @@ private theorem horizontalFilteredToPartialTotalComponent_toTotal (p n : ℕ) :
       horizontalFilteredTotalToTotal K p n := by
   apply Sigma.hom_ext
   intro x
-  change Sigma.ι _ x ≫ (Sigma.desc _ ≫ (K.partialTotalι p).f n) =
+  rw [Category.assoc]
+  change
+    Sigma.ι (fun y : DownNatHorizontalFilteredFiber n p =>
+      (K.X y.val.val.1).X y.val.val.2) x ≫
+      Sigma.desc (fun y : DownNatHorizontalFilteredFiber n p =>
+        K.partialTotalComponent p ⟨y.val.val.1, Nat.lt_succ_of_le y.property⟩
+          y.val.val.2 n y.val.property) ≫ (K.partialTotalι p).f n =
     horizontalFilteredTotalι K p n x ≫ horizontalFilteredTotalToTotal K p n
   rw [Sigma.ι_desc_assoc, K.partialTotalComponent_comp_partialTotalι,
     horizontalFilteredTotalι_toTotal]
@@ -76,9 +82,11 @@ private theorem partialTotalι_horizontalProjection (p n : ℕ) :
   intro a q h
   by_cases ha : a ≤ p
   · let i : Fin (p + 1) := ⟨a, Nat.lt_succ_of_le ha⟩
-    rw [K.ιTotal_partialTotalι_assoc p i q n h,
-      K.ιTotal_partialTotalι p i q n h]
-    rw [Category.assoc, ιTotal_horizontalProjection, dite_eq_left ha]
+    have hι := K.ιTotal_partialTotalι p i q n h
+    simp only [← Category.assoc]
+    rw [hι]
+    simp only [Category.assoc]
+    rw [ιTotal_horizontalProjection, dite_eq_left ha]
   · have hz : IsZero (((K.firstStupidTrunc p).X a).X q) :=
       (HomologicalComplex.eval C (ComplexShape.down ℕ) q).map_isZero
         (K.isZero_stupidTrunc_X (ComplexShape.embeddingDownNatInitialSegment p) a
@@ -93,75 +101,106 @@ private theorem partialTotalι_horizontalProjection (p n : ℕ) :
 partial total. Commutation with the differential is checked in the full total,
 where the native partial-total inclusion is monic. -/
 private noncomputable def horizontalFilteredToPartialTotal (p : ℕ) :
-    horizontalFilteredTotalComplex K p ⟶ K.partialTotal p where
-  f := horizontalFilteredToPartialTotalComponent K p
-  comm' n m _ := by
-    apply (cancel_mono ((K.partialTotalι p).f m)).1
-    calc
-      horizontalFilteredToPartialTotalComponent K p n ≫
-          (K.partialTotal p).d n m ≫ (K.partialTotalι p).f m =
-        horizontalFilteredToPartialTotalComponent K p n ≫
-          (K.partialTotalι p).f n ≫ (K.total (ComplexShape.down ℕ)).d n m := by
-            rw [← (K.partialTotalι p).comm n m]
-      _ = horizontalFilteredTotalToTotal K p n ≫
-          (K.total (ComplexShape.down ℕ)).d n m := by
-            rw [horizontalFilteredToPartialTotalComponent_toTotal]
-      _ = (horizontalFilteredTotalComplex K p).d n m ≫
-          horizontalFilteredTotalToTotal K p m :=
-            (horizontalFilteredTotalComplexToTotal K p).comm n m
-      _ = (horizontalFilteredTotalComplex K p).d n m ≫
-          horizontalFilteredToPartialTotalComponent K p m ≫
-          (K.partialTotalι p).f m := by
-            rw [Category.assoc, horizontalFilteredToPartialTotalComponent_toTotal]
+    horizontalFilteredTotalComplex K p ⟶ K.partialTotal p := by
+  refine
+    { f := horizontalFilteredToPartialTotalComponent K p
+      comm' := ?_ }
+  intro n m hnm
+  apply (cancel_mono ((K.partialTotalι p).f m)).1
+  change
+    (horizontalFilteredToPartialTotalComponent K p n ≫ (K.partialTotal p).d n m) ≫
+      (K.partialTotalι p).f m =
+    ((horizontalFilteredTotalComplex K p).d n m ≫
+      horizontalFilteredToPartialTotalComponent K p m) ≫ (K.partialTotalι p).f m
+  calc
+    _ = horizontalFilteredToPartialTotalComponent K p n ≫
+        (K.partialTotalι p).f n ≫ (K.total (ComplexShape.down ℕ)).d n m := by
+      simpa only [Category.assoc] using congrArg
+        (fun f => horizontalFilteredToPartialTotalComponent K p n ≫ f)
+        ((K.partialTotalι p).comm n m).symm
+    _ = horizontalFilteredTotalToTotal K p n ≫
+        (K.total (ComplexShape.down ℕ)).d n m := by
+      simpa only [Category.assoc] using congrArg
+        (fun f => f ≫ (K.total (ComplexShape.down ℕ)).d n m)
+        (horizontalFilteredToPartialTotalComponent_toTotal K p n)
+    _ = (horizontalFilteredTotalComplex K p).d n m ≫
+        horizontalFilteredTotalToTotal K p m := by
+      exact (horizontalFilteredTotalComplexToTotal K p).comm n m
+    _ = ((horizontalFilteredTotalComplex K p).d n m ≫
+        horizontalFilteredToPartialTotalComponent K p m) ≫ (K.partialTotalι p).f m := by
+      simpa only [Category.assoc] using congrArg
+        (fun f => (horizontalFilteredTotalComplex K p).d n m ≫ f)
+        (horizontalFilteredToPartialTotalComponent_toTotal K p m).symm
 
 /-- Project the native partial total onto the same retained horizontal
 coordinates. Its degreewise projection commutes with the differential because
 the native inclusion has retained-coordinate support. -/
 private noncomputable def partialTotalToHorizontalFiltered (p : ℕ) :
-    K.partialTotal p ⟶ horizontalFilteredTotalComplex K p where
-  f n := (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n
-  comm' n m _ := by
-    apply (cancel_mono (horizontalFilteredTotalToTotal K p m)).1
-    calc
-      ((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫
-          (horizontalFilteredTotalComplex K p).d n m ≫
-            horizontalFilteredTotalToTotal K p m =
-        ((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫
-          horizontalFilteredTotalToTotal K p n ≫
-            (K.total (ComplexShape.down ℕ)).d n m := by
-              rw [← (horizontalFilteredTotalComplexToTotal K p).comm n m]
-      _ = (K.partialTotalι p).f n ≫ (K.total (ComplexShape.down ℕ)).d n m := by
-            rw [Category.assoc, partialTotalι_horizontalProjection_assoc]
-      _ = (K.partialTotal p).d n m ≫ (K.partialTotalι p).f m :=
-            (K.partialTotalι p).comm n m
-      _ = (K.partialTotal p).d n m ≫
-          ((K.partialTotalι p).f m ≫ totalToHorizontalFilteredTotal K p m) ≫
-            horizontalFilteredTotalToTotal K p m := by
-              rw [Category.assoc, Category.assoc, partialTotalι_horizontalProjection]
+    K.partialTotal p ⟶ horizontalFilteredTotalComplex K p := by
+  refine
+    { f := fun n => (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n
+      comm' := ?_ }
+  intro n m hnm
+  apply (cancel_mono (horizontalFilteredTotalToTotal K p m)).1
+  change
+    (((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫
+      (horizontalFilteredTotalComplex K p).d n m) ≫
+        horizontalFilteredTotalToTotal K p m =
+    ((K.partialTotal p).d n m ≫
+      ((K.partialTotalι p).f m ≫ totalToHorizontalFilteredTotal K p m)) ≫
+        horizontalFilteredTotalToTotal K p m
+  calc
+    _ = (((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫
+        horizontalFilteredTotalToTotal K p n) ≫
+          (K.total (ComplexShape.down ℕ)).d n m := by
+      simpa only [Category.assoc] using congrArg
+        (fun f => ((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫ f)
+        ((horizontalFilteredTotalComplexToTotal K p).comm n m).symm
+    _ = (K.partialTotalι p).f n ≫ (K.total (ComplexShape.down ℕ)).d n m := by
+      rw [Category.assoc, partialTotalι_horizontalProjection]
+    _ = (K.partialTotal p).d n m ≫ (K.partialTotalι p).f m :=
+      (K.partialTotalι p).comm n m
+    _ = ((K.partialTotal p).d n m ≫
+        ((K.partialTotalι p).f m ≫ totalToHorizontalFilteredTotal K p m)) ≫
+          horizontalFilteredTotalToTotal K p m := by
+      simpa only [Category.assoc] using congrArg
+        (fun f => (K.partialTotal p).d n m ≫ f)
+        (partialTotalι_horizontalProjection K p m).symm
 
 /-- For a first-quadrant bicomplex K, the horizontal stage retaining a ≤ p is
 the native partial total of the first-coordinate stupid truncation through p.
 The isomorphism identifies both inclusions into Tot K. No exactness assumption
 on K is needed, and the category's object and morphism universes are arbitrary. -/
 noncomputable def horizontalFilteredTotalPartialTotalIso (p : ℕ) :
-    horizontalFilteredTotalComplex K p ≅ K.partialTotal p where
-  hom := horizontalFilteredToPartialTotal K p
-  inv := partialTotalToHorizontalFiltered K p
-  hom_inv_id := by
-    ext n
+    horizontalFilteredTotalComplex K p ≅ K.partialTotal p := by
+  refine
+    { hom :=
+        { f := fun n => Sigma.desc (fun x : DownNatHorizontalFilteredFiber n p =>
+            K.partialTotalComponent p ⟨x.val.val.1, Nat.lt_succ_of_le x.property⟩
+              x.val.val.2 n x.val.property)
+          comm' := by
+            intro n m hnm
+            exact (horizontalFilteredToPartialTotal K p).comm n m }
+      inv :=
+        { f := fun n => (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n
+          comm' := by
+            intro n m hnm
+            exact (partialTotalToHorizontalFiltered K p).comm n m }
+      hom_inv_id := ?_
+      inv_hom_id := ?_ }
+  · ext n
     change horizontalFilteredToPartialTotalComponent K p n ≫
         ((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) = 𝟙 _
     rw [← Category.assoc, horizontalFilteredToPartialTotalComponent_toTotal,
       horizontalFilteredTotalToTotal_comp_retraction]
-  inv_hom_id := by
-    ext n
+  · ext n
     apply (cancel_mono ((K.partialTotalι p).f n)).1
-    change ((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫
-        horizontalFilteredToPartialTotalComponent K p n ≫
-        (K.partialTotalι p).f n = (𝟙 _) ≫ (K.partialTotalι p).f n
-    rw [Category.assoc, horizontalFilteredToPartialTotalComponent_toTotal,
-      Category.assoc, partialTotalι_horizontalProjection, Category.id_comp]
-
+    change
+      (((K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n) ≫
+        horizontalFilteredToPartialTotalComponent K p n) ≫ (K.partialTotalι p).f n =
+      (𝟙 _) ≫ (K.partialTotalι p).f n
+    simp only [Category.assoc, horizontalFilteredToPartialTotalComponent_toTotal,
+      partialTotalι_horizontalProjection, Category.id_comp]
 
 /-- The finite-stage comparison sends a retained cell inclusion to the
 canonical partial-total cell coordinate with the same bidegree. -/
@@ -172,7 +211,12 @@ theorem horizontalFilteredTotalPartialTotalIso_ι
       (horizontalFilteredTotalPartialTotalIso K p).hom.f n =
     K.partialTotalComponent p ⟨x.val.val.1, Nat.lt_succ_of_le x.property⟩
       x.val.val.2 n x.val.property := by
-  change Sigma.ι _ x ≫ Sigma.desc _ = _
+  change
+    Sigma.ι (fun y : DownNatHorizontalFilteredFiber n p =>
+      (K.X y.val.val.1).X y.val.val.2) x ≫
+      Sigma.desc (fun y : DownNatHorizontalFilteredFiber n p =>
+        K.partialTotalComponent p ⟨y.val.val.1, Nat.lt_succ_of_le y.property⟩
+          y.val.val.2 n y.val.property) = _
   exact Sigma.ι_desc _ x
 
 /-- The finite-stage comparison commutes with the actual inclusions into the
@@ -182,6 +226,8 @@ theorem horizontalFilteredTotalPartialTotalIso_hom_toTotal (p : ℕ) :
     (horizontalFilteredTotalPartialTotalIso K p).hom ≫ K.partialTotalι p =
       horizontalFilteredTotalComplexToTotal K p := by
   ext n
+  change horizontalFilteredToPartialTotalComponent K p n ≫
+      (K.partialTotalι p).f n = horizontalFilteredTotalToTotal K p n
   exact horizontalFilteredToPartialTotalComponent_toTotal K p n
 
 /-- The comparison respects every horizontal stage inclusion p ≤ r and the
@@ -216,7 +262,14 @@ and the identity on the full total at top. -/
 private noncomputable def horizontalCompletePartialTotalComponent (i : EInt) :
     horizontalCompleteFilteredTotalComplex K i ≅ K.partialTotalEIntFiltration.obj i := by
   induction i using WithBotTop.rec with
-  | bot => exact Iso.refl _
+  | bot =>
+    have hsource : IsZero (horizontalCompleteFilteredTotalComplex K ⊥) := by
+      rw [horizontalCompleteFilteredTotalComplex_bot]
+      exact HomologicalComplex.isZero_zero
+    have htarget : IsZero (K.partialTotalEIntFiltration.obj ⊥) := by
+      rw [K.partialTotalEIntFiltration_obj_bot]
+      exact isZero_zero (ChainComplex C ℕ)
+    exact hsource.iso htarget
   | coe a =>
     by_cases ha : 0 ≤ a
     · exact eqToIso (horizontalCompleteFilteredTotalComplex_coe_of_nonneg K a ha) ≪≫
@@ -228,7 +281,7 @@ private noncomputable def horizontalCompletePartialTotalComponent (i : EInt) :
       exact hzero.iso
         (CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
           K.partialTotalFunctor a (by omega))
-  | top => exact Iso.refl _
+  | top => exact Iso.refl (K.total (ComplexShape.down ℕ))
 
 private theorem horizontalCompletePartialTotalComponent_hom_toTotal (i : EInt) :
     (horizontalCompletePartialTotalComponent K i).hom ≫
@@ -236,23 +289,33 @@ private theorem horizontalCompletePartialTotalComponent_hom_toTotal (i : EInt) :
     horizontalCompleteFilteredTotalToTotal K i := by
   induction i using WithBotTop.rec with
   | bot =>
-    exact HomologicalComplex.isZero_zero.eq_of_src _ _
+    have hzero : IsZero (horizontalCompleteFilteredTotalComplex K ⊥) := by
+      rw [horizontalCompleteFilteredTotalComplex_bot]
+      exact HomologicalComplex.isZero_zero
+    exact hzero.eq_of_src _ _
   | coe a =>
     by_cases ha : 0 ≤ a
     · have htransport :
           (eqToIso (horizontalCompleteFilteredTotalComplex_coe_of_nonneg K a ha)).hom ≫
             horizontalFilteredTotalComplexToTotal K a.toNat =
           horizontalCompleteFilteredTotalToTotal K (a : EInt) := by
-        simp [horizontalCompleteFilteredTotalComplex, horizontalCompleteFilteredTotalMonoOver,
-          horizontalCompleteFilteredTotalToTotal, horizontalTotalFiltration, ha]
-      change
-        ((eqToIso (horizontalCompleteFilteredTotalComplex_coe_of_nonneg K a ha) ≪≫
-          horizontalFilteredTotalPartialTotalIso K a.toNat ≪≫
-          (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).symm).hom) ≫
-            CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
-              (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a = _
-      rw [CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg
-        K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a ha]
+        dsimp only [horizontalCompleteFilteredTotalComplex,
+          horizontalCompleteFilteredTotalMonoOver, horizontalCompleteFilteredTotalToTotal]
+        rw [ite_eq_left ha]
+        simp [horizontalTotalFiltration]
+      have hcomponent : horizontalCompletePartialTotalComponent K (a : EInt) =
+          eqToIso (horizontalCompleteFilteredTotalComplex_coe_of_nonneg K a ha) ≪≫
+            horizontalFilteredTotalPartialTotalIso K a.toNat ≪≫
+            (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).symm := by
+        dsimp only [horizontalCompletePartialTotalComponent]
+        rw [dite_eq_left ha]
+      have hmap :
+          K.partialTotalEIntFiltration.map (homOfLE (le_top : (a : EInt) ≤ ⊤)) =
+          CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+            (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := rfl
+      rw [hcomponent, hmap,
+        CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg
+          K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a ha]
       simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc,
         Iso.inv_hom_id_assoc, K.partialTotalToTotal_app]
       rw [horizontalFilteredTotalPartialTotalIso_hom_toTotal]
@@ -261,12 +324,19 @@ private theorem horizontalCompletePartialTotalComponent_hom_toTotal (i : EInt) :
         rw [horizontalCompleteFilteredTotalComplex_coe_of_neg K a (by omega)]
         exact HomologicalComplex.isZero_zero
       exact hzero.eq_of_src _ _
-  | top => simp [horizontalCompletePartialTotalComponent]
+  | top =>
+    change (𝟙 (K.total (ComplexShape.down ℕ))) ≫
+        (𝟙 (K.total (ComplexShape.down ℕ))) = 𝟙 (K.total (ComplexShape.down ℕ))
+    exact Category.id_comp _
 
 private instance partialTotalEIntToTop_mono (i : EInt) :
     Mono (K.partialTotalEIntFiltration.map (homOfLE (le_top : i ≤ ⊤))) := by
   induction i using WithBotTop.rec with
-  | bot => exact HomologicalComplex.isZero_zero.mono _
+  | bot =>
+    have hzero : IsZero (K.partialTotalEIntFiltration.obj ⊥) := by
+      rw [K.partialTotalEIntFiltration_obj_bot]
+      exact isZero_zero (ChainComplex C ℕ)
+    exact hzero.mono _
   | coe a =>
     by_cases ha : 0 ≤ a
     · change Mono (CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
@@ -275,6 +345,7 @@ private instance partialTotalEIntToTop_mono (i : EInt) :
         K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a ha]
       change Mono ((CategoryTheory.Functor.nonnegativeIntObjIso
         K.partialTotalFunctor a ha).hom ≫ K.partialTotalι a.toNat)
+      haveI : Mono (K.partialTotalι a.toNat) := K.partialTotalι_mono a.toNat
       infer_instance
     · exact (CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
         K.partialTotalFunctor a (by omega)).mono _
@@ -285,23 +356,51 @@ canonical extended-integer partial-total filtration. The comparison fixes the
 full total at top, preserves the actual inclusions, and sends every negative
 cut and bottom to the same zero stage. -/
 noncomputable def horizontalCompletePartialTotalDiagramIso :
-    (horizontalCompleteTotalFiltration K).diagram ≅ K.partialTotalEIntFiltration :=
-  NatIso.ofComponents (horizontalCompletePartialTotalComponent K) (by
-    intro i j f
-    apply (cancel_mono
-      (K.partialTotalEIntFiltration.map (homOfLE (le_top : j ≤ ⊤)))).1
-    rw [Category.assoc, horizontalCompletePartialTotalComponent_hom_toTotal,
-      Category.assoc, ← K.partialTotalEIntFiltration.map_comp]
-    have hindex : f ≫ homOfLE (le_top : j ≤ ⊤) = homOfLE (le_top : i ≤ ⊤) :=
-      Subsingleton.elim _ _
-    rw [hindex, horizontalCompletePartialTotalComponent_hom_toTotal]
-    exact horizontalCompleteFilteredTotalMap_toTotal K (leOfHom f))
+    (horizontalCompleteTotalFiltration K).diagram ≅ K.partialTotalEIntFiltration := by
+  refine NatIso.ofComponents (fun i => by
+    induction i using WithBotTop.rec with
+    | bot =>
+      have hsource : IsZero (horizontalCompleteFilteredTotalComplex K ⊥) := by
+        rw [horizontalCompleteFilteredTotalComplex_bot]
+        exact HomologicalComplex.isZero_zero
+      have htarget : IsZero (K.partialTotalEIntFiltration.obj ⊥) := by
+        rw [K.partialTotalEIntFiltration_obj_bot]
+        exact isZero_zero (ChainComplex C ℕ)
+      exact hsource.iso htarget
+    | coe a =>
+      by_cases ha : 0 ≤ a
+      · exact eqToIso (horizontalCompleteFilteredTotalComplex_coe_of_nonneg K a ha) ≪≫
+          horizontalFilteredTotalPartialTotalIso K a.toNat ≪≫
+          (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).symm
+      · have hzero : IsZero (horizontalCompleteFilteredTotalComplex K (a : EInt)) := by
+          rw [horizontalCompleteFilteredTotalComplex_coe_of_neg K a (by omega)]
+          exact HomologicalComplex.isZero_zero
+        exact hzero.iso
+          (CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
+            K.partialTotalFunctor a (by omega))
+    | top => exact Iso.refl (K.total (ComplexShape.down ℕ))
+  ) ?_
+
+  intro i j f
+  change
+    (horizontalCompleteTotalFiltration K).diagram.map f ≫
+        (horizontalCompletePartialTotalComponent K j).hom =
+      (horizontalCompletePartialTotalComponent K i).hom ≫ K.partialTotalEIntFiltration.map f
+  apply (cancel_mono
+    (K.partialTotalEIntFiltration.map (homOfLE (le_top : j ≤ ⊤)))).1
+  rw [Category.assoc, horizontalCompletePartialTotalComponent_hom_toTotal,
+    Category.assoc, ← K.partialTotalEIntFiltration.map_comp]
+  have hindex : f ≫ homOfLE (le_top : j ≤ ⊤) = homOfLE (le_top : i ≤ ⊤) :=
+    Subsingleton.elim _ _
+  rw [hindex, horizontalCompletePartialTotalComponent_hom_toTotal]
+  exact horizontalCompleteFilteredTotalMap_toTotal K (leOfHom f)
 
 /-- Place chain degree n in cochain degree −n. The comparison of complete
 filtrations identifies the horizontal cochain diagram with the already-natural
 canonical partial-total cochain filtration, including its zero and top cuts. -/
 noncomputable def horizontalCompleteFiltrationPartialTotalIso :
-    horizontalCompleteFiltrationCochainDiagram K ≅ K.partialTotalCochainFiltration :=
+    horizontalCompleteFiltrationCochainDiagram K ≅
+      K.partialTotalEIntFiltration ⋙ ComplexShape.embeddingDownNat.extendFunctor C :=
   isoWhiskerRight (horizontalCompletePartialTotalDiagramIso K)
     (ComplexShape.embeddingDownNat.extendFunctor C)
 
