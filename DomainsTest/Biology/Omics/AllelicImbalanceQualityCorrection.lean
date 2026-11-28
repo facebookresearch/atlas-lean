@@ -16,8 +16,9 @@ import Mathlib.Tactic.NormNum
 /-! Tests for the quality correction constant for allelic imbalance.
 
 * **Bins.** With the source's base `b = 1.05`, `C̄_1 = C̄_14 = 2` and `C̄_15 = 3`, so bins `2` to
-  `14` are empty and bin `15` is `(2, 3]`, with `Ĉ_15 = √6` and `3` reads; with `b = 2` the bin
-  `(1, 2]` is bin `1`, with `Ĉ_1 = √2` and `2` reads.
+  `14` are empty and bin `15` is `(2, 3]`, with `Ĉ_15 = √6` and `3` reads; bin `81` is
+  `(50, 53]`, with `52` reads; with `b = 2` the bin `(1, 2]` is bin `1`, with `Ĉ_1 = √2` and `2`
+  reads.
 * **The pooled law.** For `ω₁ = 1/2`, `α₁ = 2`, `α₂ = 1/2` and one read per replicate,
   `BB(2; 2, 2)(1) = 2/5` and `BB(2; 1/2, 1/2)(1) = 1/4`, so the pooled count `1` has probability
   `13/40`.
@@ -32,11 +33,12 @@ import Mathlib.Tactic.NormNum
   quantiles at `1/5`, `1/2` and `19/20` are `0`, `1/2` and `1`. The pair `(0, 0)` has the
   probability `1/7` of the simulated law, `p ~ Beta(2, 2)` and two independent `Bin(2, p)`.
 * **An end-to-end QCC.** Four genes with two reads in each of two replicates, so mean coverage `2`
-  in bin `1` of base `2`: one with AIs `1/2` and `1` and three with AIs `1` and `0`. The observed
-  `ΔAI` is `1/2` once and `1` three times, with quantiles `1/2`, `1`, `1` at `1/5`, `1/2`,
-  `19/20`. The ratio at `1/5` is undefined (`Q^exp = 0`) and left out; the others are
-  `1 / (1/2) = 2` and `1 / 1 = 1`, so the QCC is `3/2`, and the effective coverage of a gene of
-  coverage `9` is `9 / (3/2) ^ 2 = 4`.
+  in bin `1` of base `2`: one with AIs `1/2` and `1`, two with AIs `1` and `0` and one with AIs
+  `0` and `1`. The observed `ΔAI` is `1/2` once and `1` three times, with quantiles `1/2`, `1`,
+  `1` at `1/5`, `1/2`, `19/20`. The ratio at `1/5` is undefined (`Q^exp = 0`) and left out, and
+  so is the one at level `1`, where `cdfQuantile` is `0` by convention although the expected cdf
+  reaches `1` at `ΔAI = 1`; the others are `1 / (1/2) = 2` and `1 / 1 = 1`, so the QCC is `3/2`,
+  and the effective coverage of a gene of coverage `9` is `9 / (3/2) ^ 2 = 4`.
 * **More replicates.** Three replicates have `3` pairs, and the QCC is the mean of the three
   pairwise QCCs, each with its own bins; with two, the QCC is the pair's; with one, it is `0`.
 * **Junk values.** A fit with no defined ratio is `0`, and an empty bin contributes nothing. -/
@@ -66,6 +68,24 @@ example : binReadCoverage (21 / 20) 15 = 3 := by
     norm_num
   · calc √(2 * 3) ≤ √(3 ^ 2) := Real.sqrt_le_sqrt (by norm_num)
       _ = 3 := Real.sqrt_sq (by norm_num)
+
+/-- With `b = 1.05`, bin `81` is `(50, 53]` and is modelled with `⌈√(50 · 53)⌉ = 52` reads (the
+reference implementation's `⌈1.05 ^ 80.5⌉` is `51`). -/
+example : coverageBinBoundary (21 / 20) 80 = 50 ∧ coverageBinBoundary (21 / 20) 81 = 53 ∧
+    binReadCoverage (21 / 20) 81 = 52 := by
+  have h80 : coverageBinBoundary (21 / 20) 80 = 50 := by
+    rw [coverageBinBoundary, Nat.ceil_eq_iff (by norm_num)]; norm_num
+  have h81 : coverageBinBoundary (21 / 20) 81 = 53 := by
+    rw [coverageBinBoundary, Nat.ceil_eq_iff (by norm_num)]; norm_num
+  refine ⟨h80, h81, ?_⟩
+  rw [binReadCoverage, representativeCoverage, Nat.ceil_eq_iff (by norm_num),
+    show 81 - 1 = 80 from rfl, h80, h81]
+  push_cast
+  constructor
+  · rw [Real.lt_sqrt (by norm_num)]
+    norm_num
+  · calc √(50 * 53) ≤ √(52 ^ 2) := Real.sqrt_le_sqrt (by norm_num)
+      _ = 52 := Real.sqrt_sq (by norm_num)
 
 /-- With `b = 2`, a mean coverage of `2` lies in bin `1 = (1, 2]` and in no other bin. -/
 example : InCoverageBin 2 1 2 ∧ ¬ InCoverageBin 2 2 2 := by
@@ -120,13 +140,19 @@ example : momentMatchingShape 0 0 = 0 := by
   simp [momentMatchingShape]
 
 /-- The M-step recovers the shape `2` from the exact law of `BetaBin(6, 2, 2)`. -/
-example : mStepShape 3 (range 7) (betaBinomialPMF 6 2 2) (fun k => k) = 2 :=
+example : mStepShape 3 (range 7) (betaBinomialPMF 6 2 2) (fun k => (k : ℝ)) = 2 :=
   mStepShape_betaBinomialPMF (c := 3) (by norm_num) (by norm_num)
 
 /-- A sample of counts weighted by responsibilities: counts `0` and `2` out of `2` reads, each with
 responsibility `1`, have weighted variance `1` about `c = 1`, which no shape matches
 (`8 · 1 - 4 = 4 ≠ 0`, shape `(4 - 4) / 4 = 0`). -/
-example : mStepShape 1 (range 2) (fun _ => 1) (fun n => 2 * n) = 0 := by
+example : mStepShape 1 (range 2) (fun _ => 1) (fun n => 2 * (n : ℝ)) = 0 := by
+  norm_num [mStepShape, momentMatchingShape, sum_range_succ]
+
+/-- Converted observations need not be whole numbers: `1/2` and `3/2` have weighted variance
+`1/4` about `c = 1`, and the update `(4 - 1) / (2 - 4) = -3/2` is no shape. -/
+example : mStepShape 1 (range 2) (fun _ => 1) (fun n => if n = 0 then 1 / 2 else 3 / 2) =
+    -3 / 2 := by
   norm_num [mStepShape, momentMatchingShape, sum_range_succ]
 
 /-! ### The expected law -/
@@ -288,11 +314,20 @@ theorem binReadCoverage_two_one : binReadCoverage 2 1 = 2 := by
   rw [Real.lt_sqrt (by norm_num)]
   norm_num
 
-/-- The quantile levels of the example. -/
-noncomputable def levels : Finset ℝ := {1 / 5, 1 / 2, 19 / 20}
+/-- The expected cdf reaches `1` at `ΔAI = 1`, but the lower quantile is defined only for levels in
+`(0, 1)`: at level `1`, `cdfQuantile` is `0`. -/
+example : (expectedDeltaAILaw θ₀ 2).real (Set.Iic 1) = 1 ∧
+    cdfQuantile (expectedDeltaAILaw θ₀ 2) 1 = 0 := by
+  refine ⟨?_, by simp [cdfQuantile]⟩
+  rw [expectedDeltaAILaw_real _ measurableSet_Iic]
+  norm_num
 
-/-- The QCC of the two replicates: the ratio at `1/5` is undefined and left out, those at `1/2`
-and `19/20` are `2` and `1`, so the QCC is `3/2`. Bin `2`, with no genes, contributes nothing. -/
+/-- The quantile levels of the example, with the level `1`, which is discarded. -/
+noncomputable def levels : Finset ℝ := {1 / 5, 1 / 2, 19 / 20, 1}
+
+/-- The QCC of the two replicates: the ratios at `1/5` and at `1` are undefined and left out, those
+at `1/2` and `19/20` are `2` and `1`, so the QCC is `3/2`. Bin `2`, with no genes, contributes
+nothing. -/
 theorem pairQualityCorrectionConstant_example :
     pairQualityCorrectionConstant 2 {1, 2} levels (fun _ => θ₀) mat pat 0 1 = 3 / 2 := by
   obtain ⟨e₁, e₂, e₃⟩ := cdfQuantile_expectedDeltaAILaw
@@ -316,10 +351,11 @@ theorem pairQualityCorrectionConstant_example :
     constructor
     · rintro ⟨⟨rfl, hq⟩, hne⟩
       rw [binReadCoverage_two_one] at hne
-      rcases hq with rfl | rfl | rfl
+      rcases hq with rfl | rfl | rfl | rfl
       · exact absurd e₁ hne
       · exact Or.inl ⟨rfl, rfl⟩
       · exact Or.inr ⟨rfl, rfl⟩
+      · exact absurd (by simp [cdfQuantile]) hne
     · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
         refine ⟨⟨rfl, by norm_num⟩, ?_⟩ <;> rw [binReadCoverage_two_one] <;> norm_num [e₂, e₃]
   unfold pairQualityCorrectionConstant quantileRatioFit
