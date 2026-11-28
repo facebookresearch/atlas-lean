@@ -33,22 +33,6 @@ namespace isUncommonOverIntegers_of_two
 
 open Finset Filter
 
-/-- **Integer solutions in a box.** The ordered solutions of the homogeneous equation with
-coefficients `a`, with every coordinate between `1` and `n` inclusive. -/
-public def solutions {k : ℕ} (a : Fin k → ℤ) (n : ℕ) : Finset (Fin k → ℤ) :=
-  (Fintype.piFinset fun _ => Icc (1 : ℤ) n).filter (fun x => ∑ i, a i * x i = 0)
-
-/-- **Membership in the integer solution box.** A tuple belongs to `solutions a n` exactly when
-its coordinates lie in `[1, n]` and its coefficient-weighted sum is zero. -/
-public lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
-    x ∈ solutions a n ↔ (∀ i, 1 ≤ x i ∧ x i ≤ n) ∧ ∑ i, a i * x i = 0 := by
-  simp [solutions]
-
-/-- **Monochromatic tuples.** A tuple is monochromatic for `χ` when every pair of its entries
-has the same colour. -/
-public abbrev mono {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
-  ∀ i j, χ (x i) = χ (x j)
-
 open Classical in
 /-- **Tuples with repeated entries.** Select the noninjective tuples in a finite family. -/
 public noncomputable def repeats {k : ℕ} (s : Finset (Fin k → ℤ)) : Finset (Fin k → ℤ) :=
@@ -340,14 +324,6 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
   have strict := sum_lt_sum_of_nonempty (univ_nonempty (α := W)) fun w _ => h (colour w)
   simp only [sum_const, card_univ, smul_eq_mul, ← mul_sum] at strict
   exact (not_lt_of_ge sum_point) strict
-
-/-- **Uncommonness via counts of solutions.** A fixed positive deficit must be achieved for
-arbitrarily large boxes, with a colouring that may depend on the box. -/
-public lemma uncommon_iff {k r : ℕ} (a : Fin k → ℤ) :
-    IsUncommonOverIntegers a r ↔ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ n : ℕ in atTop, ∃ χ : ℤ → Fin r,
-      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (mono χ)).card <
-        (1 - ε) * (solutions a n).card := by
-  simp only [IsUncommonOverIntegers, solutions, filter_filter, mono]
 
 private lemma uncommon_succ {k r : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0)
     (hr : 0 < r) (h : IsUncommonOverIntegers a r) : IsUncommonOverIntegers a (r + 1) := by
