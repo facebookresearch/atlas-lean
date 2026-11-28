@@ -105,8 +105,10 @@ example :
 example : horizontalFirstPageLowerIndex 0 = ((-1 : ℤ) : EInt) := rfl
 
 example : IsZero ((horizontalCompleteFiltrationCochainDiagram square).obj
-    (horizontalFirstPageLowerIndex 0)) :=
-  horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg square (-1) (by decide)
+    (horizontalFirstPageLowerIndex 0)) := by
+  rw [show horizontalFirstPageLowerIndex 0 = ((-1 : ℤ) : EInt) from rfl]
+  exact horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
+    square (-1) (by decide)
 
 example : IsIso ((horizontalCompleteFilteredTotalToTotal square ((1 : ℤ) : EInt)).f 1) :=
   horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg square 1 (by decide) 1 (by decide)
