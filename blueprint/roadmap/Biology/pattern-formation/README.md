@@ -26,7 +26,4 @@ Reaction–diffusion models of biological spread and spatial patterning, includi
 - [Nonlocal taxis and its local limit](nonlocal-taxis-and-its-local-limit/README.md)
 - [Wave-pinning and local perturbation analysis](wave-pinning-and-local-perturbation-analysis/README.md)
 - [Unstable principal subsystems enable diffusion-driven instability](unstable-principal-subsystems-enable-turing-instability.md)
-- [Bayesian parameter identification for Turing systems](bayesian-parameter-identification-for-turing-systems/README.md)
-- [Cellular Potts model](cellular-potts-model/README.md)
-- [Reaction–diffusion waves of blood coagulation](reaction-diffusion-waves-of-blood-coagulation/README.md)
-- [Reaction-diffusion waves of viral infection in tissue](reaction-diffusion-waves-of-viral-infection-in-tissue/README.md)
+- [Cellular Potts, Turing identification and tissue waves](cellular-potts-and-turing-waves/README.md)
