@@ -23,7 +23,7 @@ $$
 \exists \bar{x}\, \bigl(\varphi_{\Pi_1}(\bar{x}) \wedge \textstyle\bigwedge_i P_i(x_i)\bigr) \wedge \neg\exists \bar{x}\, \bigl(\varphi_{\Pi_2}(\bar{x}) \wedge \textstyle\bigwedge_i P_i(x_i)\bigr)
 $$
 
-is unsatisfiable, with fresh monadic predicates $P_i$. Negation is applied only to sentences.
+is unsatisfiable, with fresh monadic predicates $P_i$. Negation is applied only to sentences. The linked Datalog page states containment over finite databases, which gives the finite clause; the clause over arbitrary structures needs containment over arbitrary structures. A good expansion links a page for that case, or for the step that gives it from the finite one: a model of the sentence above contains a finite one, since a derivation of $\varphi_{\Pi_1}(\bar a)$ uses finitely many facts and Datalog queries are preserved under homomorphisms.
 
 ## Sources
 

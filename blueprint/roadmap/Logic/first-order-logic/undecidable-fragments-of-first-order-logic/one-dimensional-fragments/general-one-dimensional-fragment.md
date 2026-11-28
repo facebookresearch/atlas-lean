@@ -20,7 +20,7 @@ None.
 
 ## Expansion
 
-The equality-free two-variable fragment of first-order logic embeds into $\mathrm{UF}_1$, as do and the polyadic modal logics with Boolean combinations of accessibility relations; $\mathrm{GF}_1$ drops the uniformity condition and so can relate a variable to several others by different binary atoms in one quantified block, which is what tilings need.
+The equality-free two-variable fragment of first-order logic embeds into $\mathrm{UF}_1$, as do the polyadic modal logics with Boolean combinations of accessibility relations; $\mathrm{GF}_1$ drops the uniformity condition and so can relate a variable to several others by different binary atoms in one quantified block, which is what tilings need.
 
 ## Sources
 
