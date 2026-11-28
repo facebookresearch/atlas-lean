@@ -35,6 +35,9 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.CacheValid
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_valid
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_ret
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.reach
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_computed
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.not_mem_reach_of_mem_deps
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
