@@ -25,8 +25,9 @@ import Mathlib.Tactic.NormNum
 * eq. (2) on three elements in two clusters, eq. (3) on them, the `p` value `1` of an element
   without mutations, and the conservativeness theorem at half the estimated rate;
 * one element with fitted mean `1`: the exact null distribution function is not uniform,
-  `F(9/10) = 1 - e^{-1} < 9/10`; four simulated counts give `F_exp(9/10) = 1/2`, and the
-  expectation of the simulated distribution function is the exact one;
+  `F(9/10) = 1 - e^{-1} < 9/10`; four simulated counts give `F_exp(9/10) = 1/2`; with `100`
+  replicates the expectation of the simulated distribution function is the exact one, and with
+  none it is not;
 * the false discovery rate estimate of that element at `p* = 9/10` is `1/2`; for two elements
   with counts `0` and `2` and simulated counts `1` it is `2`, more than `1`. -/
 
@@ -233,12 +234,24 @@ theorem simulatedCDF_single {κ : Type*} [DecidableEq κ] (cl : Fin 1 → κ) :
   rw [h]
   norm_num
 
-/-- Simulated counts that all equal one `Po(1)` draw `ω` have the right marginal laws, so the
-expectation of the simulated distribution function is the exact one, `1 - e^{-1}`. -/
+/-- One hundred simulated counts that all equal one `Po(1)` draw `ω` have the right marginal
+laws, so the expectation of the simulated distribution function is the exact one,
+`1 - e^{-1}`. -/
 example : ∫ ω, simulatedCDF (fun _ : Fin 1 => ()) (fun _ => 1) (fun _ => 1)
     (fun (_ : Fin 100) _ => ω) (9 / 10) ∂(poissonMeasure 1) = 1 - exp (-1) := by
   rw [integral_simulatedCDF (fun _ i => by rw [fittedMean_single]; exact HasLaw.id),
     expectedCDF_single]
+
+/-- `integral_simulatedCDF` needs a replicate: with none, the simulated distribution function is
+`0 / 0 = 0` at `t = 1`, while the exact one is `1`. -/
+example : simulatedCDF (fun _ : Fin 1 => ()) (fun _ => 1) (fun _ => 1) (fun (_ : Fin 0) _ => 0) 1 =
+      0 ∧
+    expectedCDF (fun _ : Fin 1 => ()) (fun _ => 1) (fun _ => 1) 1 = 1 := by
+  refine ⟨by simp [simulatedCDF], ?_⟩
+  have hset : {k : ℕ | upperTail (poissonMeasure 1) k ≤ 1} = Set.univ :=
+    Set.eq_univ_of_forall fun _ => measureReal_le_one
+  rw [expectedCDF, Fin.sum_univ_one, fittedMean_single, hset]
+  simp
 
 /-- The observed `p` value `1 - e^{-1}` of that element is at most `9 / 10`, so `F_obs = 1`. -/
 theorem observedCDF_single {κ : Type*} [DecidableEq κ] (cl : Fin 1 → κ) :

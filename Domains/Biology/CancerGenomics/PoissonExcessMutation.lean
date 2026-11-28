@@ -72,9 +72,9 @@ at the threshold `p*` is estimated by
 * The simulated counts are an input `sim : ρ → ι → ℕ`. Each simulated count is scored by (3) at
   its element's fitted mean `λ̂ᵢ`, as the observed count is, and `F_exp(p*)` (`simulatedCDF`) is
   the fraction of the simulated `p` values at most `p*`. `expectedCDF` is the exact null
-  distribution function that it estimates: its expectation when each simulated count has law
-  `Po(λ̂ᵢ)` (`integral_simulatedCDF`). `F_obs(p*)` is the fraction of elements whose `p` is at
-  most `p*`.
+  distribution function that it estimates: its expectation when there is at least one replicate
+  and each simulated count has its element's fitted Poisson law `Po(λ̂ᵢ)`
+  (`integral_simulatedCDF`). `F_obs(p*)` is the fraction of elements whose `p` is at most `p*`.
 * The false discovery rate estimate (`fdrEstimate`) is `0` where `F_obs(p*) = 0`, by
   `x / 0 = 0`. It is a ratio of distribution functions, not a probability, and can exceed `1`.
 
@@ -98,7 +98,9 @@ at the threshold `p*` is estimated by
 * `upperTail_le_pValue`: if the estimate `μ̂` is at least a rate `μ`, the `p` value at `μ` is at
   most `p`: when the fitted rate overestimates the neutral rate, the reported `p` value is
   conservative.
-* `integral_simulatedCDF`: the simulated distribution function has expectation `expectedCDF`.
+* `integral_simulatedCDF`: when there is at least one replicate and each simulated count has its
+  element's fitted Poisson law, the simulated distribution function has expectation
+  `expectedCDF`.
 * `expectedCDF_le`: `F(p*) ≤ p*` on `[0, 1]` for the exact null distribution function: the null
   `p` values are super-uniform, so the uniform distribution function only bounds it from above.
 * `observedCDF_mono`, `simulatedCDF_mono`, `expectedCDF_mono`, `fdrEstimate_nonneg`.
@@ -245,8 +247,9 @@ noncomputable def observedCDF (cluster : ι → κ) (L n : ι → ℕ) (t : ℝ)
 in the source), drawn from the fitted neutral laws `Po(λ̂ᵢ)`, the fraction of the
 `card ρ * card ι` simulated `p` values `upperTail (Po(λ̂ᵢ)) (sim r i)` that are at most `t`. Each
 simulated count is scored at its element's fitted mean `λ̂ᵢ` (`fittedMean`), as the observed
-count is in `pValue`. It is `0` when there are no replicates or no elements. When each simulated
-count has law `Po(λ̂ᵢ)`, its expectation is `expectedCDF` (`integral_simulatedCDF`). -/
+count is in `pValue`. It is `0` when there are no replicates or no elements. When there is at
+least one replicate and each simulated count has its element's fitted Poisson law `Po(λ̂ᵢ)`, its
+expectation is `expectedCDF` (`integral_simulatedCDF`). -/
 noncomputable def simulatedCDF [Fintype ρ] (cluster : ι → κ) (L n : ι → ℕ) (sim : ρ → ι → ℕ)
     (t : ℝ) : ℝ :=
   (#{x : ρ × ι | upperTail (poissonMeasure (fittedMean cluster L n x.2)) (sim x.1 x.2) ≤ t} : ℝ) /
