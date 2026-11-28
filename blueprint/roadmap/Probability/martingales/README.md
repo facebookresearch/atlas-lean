@@ -8,6 +8,7 @@ Discrete-time martingales, sub- and supermartingales: convergence theorems (almo
 - [One-period fundamental theorem of asset pricing](fundamental-theorem-of-asset-pricing/README.md)
 - [Martingale convergence theorem](martingale-convergence-theorems/README.md)
 - [Optimal stopping and the Snell envelope](optimal-stopping-and-the-snell-envelope/README.md)
+- [Finite-horizon optimal stopping on a binomial tree](finite-horizon-optimal-stopping-on-a-binomial-tree/README.md)
 - [Optional stopping theorem](optional-stopping-theorem/README.md)
 - [Secretary problem: the $1/e$ law](secretary-problem/README.md)
 - [Orthogonality of martingale increments](square-integrable-martingales/README.md)
@@ -17,6 +18,7 @@ Discrete-time martingales, sub- and supermartingales: convergence theorems (almo
 - [Lévy's upward theorem](levy-s-upward-theorem/README.md)
 - [Uniform integrability](uniform-integrability/README.md)
 - [Self-normalized bounds for symmetric random walks](self-normalized-bounds-for-symmetric-random-walk/README.md)
+- [Prophet inequalities](prophet-inequalities/README.md)
 
 ## Related topics
 
