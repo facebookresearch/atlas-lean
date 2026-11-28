@@ -152,8 +152,8 @@
       "path": "MathlibExt/Algebra/Homology/CochainComplex/BoundedAdmissiblePushout.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "2eff4efd2c6450068f6fa39e5c9b4a1693ab21df136b8493555e024df118cb48",
-      "rationale": "General bounded-admissible pushout, lifted-cycle/tail transport and Waldhausen coproduct/exact/fibration APIs retained from the recorded immutable MathlibExt source. All declaration names, mathematical hypotheses, independent worlds, maps, signs, proof tokens, authors and license notices are preserved. Only required 100-column mathematical comment wraps were applied; hosted Native verification remains pending.",
+      "published_sha256": "3c9b8621871787332175ab7751585850e6685b2d089e6c453998f1f59684e491",
+      "rationale": "General admissible pushouts of bounded cochain complexes retained from the recorded immutable MathlibExt source. Public declarations, hypotheses, independent object and morphism universes, the original support window, maps, authorship and license remain unchanged. The two bounded support witnesses now use the canonical CochainComplex.bounded_iff characterization, compatible with the native plus/minus representation and its prior interval representation. Prior 100-column comment wraps remain; hosted verification of this repair is pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "399bed2d7cee65b57cf9aaf1df8be099531230ec34cfbc09530a3e5d3d58fb12"
     },
