@@ -15,6 +15,7 @@ module
 public import MathlibExt.Algebra.Homology.CartanEilenberg.Existence
 public import MathlibExt.Algebra.Homology.CartanEilenberg.RowHomologyPositive
 public import MathlibExt.Algebra.Homology.CartanEilenberg.RowHomologyZeroAugmentation
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Tactic.NormNum
 
