@@ -455,7 +455,6 @@ C, the maps c_n=R(h^n_{L(-)}) commute with every bar degeneracy. Thus c_n ≫ s_
 c_{n+1} for i ∈ Fin(n+1), where the source actions are restricted along h and s_i inserts a
 monad unit.
 -/
-
 theorem barChangeMap_barDegeneracy (h : T ⟶ S) (R : RightModule S D)
     (L : LeftModule A S) (n : ℕ) (i : Fin (n + 1)) :
     barChangeMap (D := D) (A := A) h R L n ≫ barDegeneracy (T := S) (R := R) (L := L) n i =
@@ -486,7 +485,6 @@ For h : T → S and S-modules R,L, the degreewise bar-change maps commute with e
 These faces multiply two adjacent monad factors, and the identity is the compatibility of h^n
 with the multiplication insertions of T and S.
 -/
-
 theorem barChangeMap_barFace_middle (h : T ⟶ S) (R : RightModule S D)
     (L : LeftModule A S) (n : ℕ) (k : Fin n) :
     let i : Fin (n + 2) := ⟨k.val + 1, by omega⟩
@@ -555,7 +553,6 @@ R(h^{n+1}_X) followed by the iterated S-action equals the iterated action of the
 T-module followed by R(h^n_X). This is the right-action compatibility used at the first bar
 face.
 -/
-
 theorem rightActionPow_restrictAlongHom {T S : Monad C} {D : Type u₂} [Category.{v₂} D]
     (h : T ⟶ S) (R : RightModule S D) (n : ℕ) (X : C) :
     R.functor.map ((monadPowHom h (n + 1)).app X) ≫ rightActionPow S R n X =
@@ -650,7 +647,6 @@ The bar-change map commutes with the right endpoint face d_0. For every n, c_{n+
 d_0^T ≫ c_n, where the source right-module action is restricted along the monad morphism and c
 is the degreewise map induced by h^n.
 -/
-
 theorem barChangeMap_barFace_zero (h : T ⟶ S) (R : RightModule S D)
     (L : LeftModule A S) (n : ℕ) :
     barChangeMap (D := D) (A := A) h R L (n + 1) ≫
@@ -668,7 +664,6 @@ The bar-change map commutes with the left endpoint face d_{n+1}. For every n, c_
 d_{n+1}^S = d_{n+1}^T ≫ c_n, using the left S-module action and its restriction along h : T →
 S.
 -/
-
 theorem barChangeMap_barFace_last (h : T ⟶ S) (R : RightModule S D)
     (L : LeftModule A S) (n : ℕ) :
     barChangeMap (D := D) (A := A) h R L (n + 1) ≫
@@ -715,7 +710,6 @@ For a monad morphism h : T → S and right and left S-modules R,L, the degreewis
 satisfy c_{n+1} ≫ d_j^S = d_j^T ≫ c_n for every n ∈ ℕ and j ∈ Fin(n+2). This includes the two
 endpoint faces and every middle multiplication face.
 -/
-
 theorem barChangeMap_barFace (h : T ⟶ S) (R : RightModule S D)
     (L : LeftModule A S) (n : ℕ) (j : Fin (n + 2)) :
     barChangeMap (D := D) (A := A) h R L (n + 1) ≫
@@ -750,7 +744,6 @@ The degree maps c_n=R(h^n_{L(-)}) and their face and degeneracy equations define
 two-sided bar simplicial data from the T-bar of the restricted modules to the S-bar of R,L.
 Passing to simplicial objects gives the same degreewise maps.
 -/
-
 noncomputable def barChangeDataHom {T S : Monad C} (h : T ⟶ S)
     (R : RightModule S D) (L : LeftModule A S) :
     barData T ((rightModuleRestrictAlongHom (D := D) h).obj R)
