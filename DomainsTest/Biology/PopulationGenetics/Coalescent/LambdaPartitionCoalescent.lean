@@ -14,10 +14,11 @@ public import Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoale
 # Tests for the partition-valued Λ-coalescent and its branch lengths
 
 Concrete rates for Kingman's coalescent (`Λ = δ₀`) and the Bolthausen–Sznitman coalescent
-(`Λ` uniform): the exit rates `b.choose 2` and `b - 1`, and the rates of the binary and triple
-mergers of two and three singletons. For the branch lengths: `I + E = L`, no branch at all for a
-single gene, and no internal branch for two genes. For the mutations: the genealogy keeps its law,
-and a zero mutation rate puts no mutation anywhere.
+(`Λ` uniform): the exit rates `b.choose 2` and `b - 1`, the rates of the binary and triple
+mergers of two and three singletons, and the four mergers of three singletons. For the branch
+lengths: `I + E = L`, no branch at all for a single gene, and no internal branch for two genes.
+For the mutations: the genealogy keeps its law, and a zero mutation rate puts no mutation
+anywhere.
 -/
 
 @[expose] public section
@@ -86,6 +87,21 @@ example : rateMatrix (Measure.dirac 0) 3 ⊥ (oneBlock 3) = 0 := by
   simp only [rateMatrix, Matrix.of_apply, hne, ite_false, isMultiMerge_three, ite_true]
   rw [mergerRate_dirac_zero]
   simp [oneBlock]
+
+/-- Merging two of the three singletons of a sample of three genes is a merger. -/
+example : IsMultiMerge (⊥ : SamplePartition 3)
+    (Finpartition.mergeParts ⊥ {{0}, {1}} (by decide) ⟨{0}, by simp⟩) :=
+  isMultiMerge_mergeParts _ _ _ (by decide)
+
+open scoped Classical in
+/-- Three singletons have `3.choose 2 + 3.choose 3 = 4` mergers: three binary mergers and one
+triple merger. -/
+example : #(univ.filter (IsMultiMerge (⊥ : SamplePartition 3))) = 4 := by
+  rw [card_eq_sum_ones, sum_isMultiMerge_eq_sum_mergeParts, sum_const, card_attach,
+    smul_eq_mul, mul_one, card_filter,
+    sum_powerset_apply_card (fun k => if 2 ≤ k then 1 else 0), Finpartition.card_bot, card_univ,
+    Fintype.card_fin]
+  decide
 
 /-! ### Branch lengths -/
 

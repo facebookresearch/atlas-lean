@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.LambdaCoalescent
 public import Domains.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
+public import MathlibExt.Combinatorics.Finpartition.MultiMerge
 public import MathlibExt.Probability.Distributions.PoissonKernel
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
@@ -50,7 +51,6 @@ with means `μ I` and `μ E` (`mutationKernel`, `mutationMeasure`).
 
 * `IsMultiMerge π π'`: `π'` arises from `π` by merging one set of blocks.
 * `rateMatrix Λ n`: the rate matrix of the Λ-coalescent on the partitions of the sample.
-* `mergeParts P K hK hne`: the partition `P` with the set `K` of its blocks merged into one.
 * `inputMeasure Λ n`: the law of the steps driving the chain.
 * `totalLength`, `externalLength`, `internalLength`: the branch lengths of the genealogy.
 * `mutationKernel Λ n μ`, `mutationMeasure Λ n μ`: the genealogy together with the numbers of
@@ -59,10 +59,9 @@ with means `μ I` and `μ E` (`mutationKernel`, `mutationMeasure`).
 ## Main results
 
 * `isRateMatrix_rateMatrix`: `rateMatrix Λ n` is a rate matrix.
-* `isMultiMerge_mergeParts`, `eq_mergeParts`, `subset_sup_iff`, `card_mergeParts`: merging a set
-  of at least two blocks of a partition (`mergeParts`) is a merger, every merger is of this form,
-  the merged set is recovered from its union, and merging `k` of `b` blocks leaves `b + 1 - k`
-  blocks.
+* `isMultiMerge_mergeParts`: merging a set of at least two blocks of a partition
+  (`Finpartition.mergeParts`) is a merger; by `Finpartition.eq_mergeParts` every merger is of
+  this form.
 * `sum_isMultiMerge_eq_sum_mergeParts`: a sum over the mergers of a partition is a sum over the
   sets of at least two of its blocks.
 * `rateMatrix_self`: the chain leaves a partition with `b` blocks at the total merger rate
@@ -92,6 +91,8 @@ noncomputable section
 namespace MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
 
 open LambdaCoalescent PartitionCoalescent
+open Finpartition (mergeParts le_mergeParts mergeParts_sdiff card_mergeParts subset_sup_iff_mem
+  eq_mergeParts)
 
 -- The steps that drive the path process of
 -- `MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path`.
@@ -137,135 +138,6 @@ theorem isRateMatrix_rateMatrix (n : ℕ) : IsRateMatrix (rateMatrix Λ n) := by
 
 /-! ### The exit rate: mergers of sets of blocks -/
 
-section MultiMerge
-
-variable {α : Type*} [DecidableEq α] {s : Finset α}
-
-/-- **Merging a set of blocks into one.** For a nonempty set `K` of parts of the partition `P`,
-the partition whose parts are the union `K.sup id` of the parts in `K` and the parts of `P` not in
-`K`. For `#K ≥ 2` it is a merger of `P` in the sense of `IsMultiMerge`: it coarsens `P`, and
-`K.sup id` is its only part that is not a part of `P`. It has `#P.parts + 1 - #K` parts
-(`card_mergeParts`), and every merger of `P` is of this form (`eq_mergeParts`). -/
-def mergeParts (P : Finpartition s) (K : Finset (Finset α)) (hK : K ⊆ P.parts)
-    (hne : K.Nonempty) : Finpartition s where
-  parts := insert (K.sup id) (P.parts \ K)
-  supIndep := by
-    refine Set.PairwiseDisjoint.supIndep ?_
-    rw [coe_insert]
-    refine (P.disjoint.subset (coe_subset.2 sdiff_subset)).insert fun j hj _ => ?_
-    obtain ⟨hjP, hjK⟩ := mem_sdiff.1 (mem_coe.1 hj)
-    exact Finset.disjoint_sup_left.2 fun A hA =>
-      P.disjoint (hK hA) hjP fun h => hjK (h ▸ hA)
-  sup_parts := by
-    rw [sup_insert, id_eq, ← sup_union, union_sdiff_of_subset hK, P.sup_parts]
-  bot_notMem := by
-    obtain ⟨A, hA⟩ := hne
-    rw [mem_insert, not_or]
-    refine ⟨fun h => P.ne_bot (hK hA) (le_bot_iff.1 (h ▸ le_sup (f := id) hA)), fun h => ?_⟩
-    exact P.bot_notMem (mem_sdiff.1 h).1
-
-/-- A part of `P` lies in the union of a set `K` of parts of `P` if and only if it belongs to
-`K`. So the merged set `K` is recovered from its union, and `mergeParts P K` determines `K`. -/
-theorem subset_sup_iff {P : Finpartition s} {K : Finset (Finset α)} (hK : K ⊆ P.parts)
-    {A : Finset α} (hA : A ∈ P.parts) : A ⊆ K.sup id ↔ A ∈ K := by
-  refine ⟨fun h => by_contra fun hAK => P.ne_bot hA ?_, fun h => le_sup (f := id) h⟩
-  have hd : Disjoint A (K.sup id) := Finset.disjoint_sup_right.2 fun B hB =>
-    P.disjoint hA (hK hB) fun hAB => hAK (hAB ▸ hB)
-  exact hd.eq_bot_of_le h
-
-/-- The union of at least two parts is not a part. -/
-private lemma sup_notMem {P : Finpartition s} {K : Finset (Finset α)} (hK : K ⊆ P.parts)
-    (h2 : 2 ≤ #K) : K.sup id ∉ P.parts := by
-  intro hS
-  have hall : ∀ A ∈ K, A = K.sup id := fun A hA =>
-    by_contra fun hne => P.ne_bot (hK hA)
-      ((P.disjoint (hK hA) hS hne).eq_bot_of_le (le_sup (f := id) hA))
-  have : #K ≤ 1 := card_le_one.2 fun A hA B hB => (hall A hA).trans (hall B hB).symm
-  omega
-
-private lemma mergeParts_sdiff {P : Finpartition s} {K : Finset (Finset α)} (hK : K ⊆ P.parts)
-    (hne : K.Nonempty) (h2 : 2 ≤ #K) : (mergeParts P K hK hne).parts \ P.parts = {K.sup id} := by
-  change insert (K.sup id) (P.parts \ K) \ P.parts = _
-  rw [insert_sdiff_of_notMem _ (sup_notMem hK h2), sdiff_eq_empty_iff_subset.2 sdiff_subset,
-    insert_empty]
-
-private lemma le_mergeParts {P : Finpartition s} {K : Finset (Finset α)} (hK : K ⊆ P.parts)
-    (hne : K.Nonempty) : P ≤ mergeParts P K hK hne := by
-  intro A hA
-  by_cases hAK : A ∈ K
-  · exact ⟨K.sup id, mem_insert_self _ _, le_sup (f := id) hAK⟩
-  · exact ⟨A, mem_insert_of_mem (mem_sdiff.2 ⟨hA, hAK⟩), le_rfl⟩
-
-/-- Merging `k ≥ 2` of the `b` parts of a partition leaves `b + 1 - k` parts:
-`#(mergeParts P K).parts + #K = #P.parts + 1`. -/
-theorem card_mergeParts {P : Finpartition s} {K : Finset (Finset α)} (hK : K ⊆ P.parts)
-    (hne : K.Nonempty) (h2 : 2 ≤ #K) :
-    #(mergeParts P K hK hne).parts + #K = #P.parts + 1 := by
-  change #(insert (K.sup id) (P.parts \ K)) + #K = _
-  rw [card_insert_of_notMem fun h => sup_notMem hK h2 (mem_sdiff.1 h).1,
-    card_sdiff_of_subset hK]
-  have := card_le_card hK
-  omega
-
-/-- **Every merger merges a set of blocks.** Let `P` refine `Q`, with exactly one part `C` of `Q`
-that is not a part of `P` (`Q.parts \ P.parts = {C}`). Then the parts of `P` inside `C` are at
-least two, `C` is their union, and `Q` is `P` with exactly these parts merged
-(`mergeParts`). -/
-theorem eq_mergeParts {P Q : Finpartition s} (hPQ : P ≤ Q) {C : Finset α}
-    (hC : Q.parts \ P.parts = {C}) :
-    ∃ (hK : P.parts.filter (· ⊆ C) ⊆ P.parts) (hne : (P.parts.filter (· ⊆ C)).Nonempty),
-      2 ≤ #(P.parts.filter (· ⊆ C)) ∧ (P.parts.filter (· ⊆ C)).sup id = C ∧
-        Q = mergeParts P (P.parts.filter (· ⊆ C)) hK hne := by
-  have hCQ : C ∈ Q.parts := (mem_sdiff.1 (hC ▸ mem_singleton_self C)).1
-  have hCP : C ∉ P.parts := (mem_sdiff.1 (hC ▸ mem_singleton_self C)).2
-  -- a part of `Q` other than `C` is a part of `P`
-  have hQP : ∀ D ∈ Q.parts, D ≠ C → D ∈ P.parts := fun D hD hDC => by
-    by_contra hDP
-    exact hDC (mem_singleton.1 (hC ▸ mem_sdiff.2 ⟨hD, hDP⟩))
-  -- a part of `P` meeting `C` lies in `C`
-  have hsub : ∀ A ∈ P.parts, ∀ x ∈ A, x ∈ C → A ⊆ C := fun A hA x hxA hxC => by
-    obtain ⟨D, hD, hAD⟩ := hPQ hA
-    by_cases hDC : D = C
-    · exact hDC ▸ hAD
-    · exact absurd hxC (Finset.disjoint_left.1 (Q.disjoint hD hCQ hDC) (hAD hxA))
-  set K := P.parts.filter (· ⊆ C)
-  have hK : K ⊆ P.parts := filter_subset _ _
-  have hsup : K.sup id = C := by
-    refine le_antisymm (Finset.sup_le fun A hA => (mem_filter.1 hA).2) fun x hxC => ?_
-    obtain ⟨A, hA, hxA⟩ := P.exists_mem (Q.le hCQ hxC)
-    exact mem_sup.2 ⟨A, mem_filter.2 ⟨hA, hsub A hA x hxA hxC⟩, hxA⟩
-  have hne : K.Nonempty := by
-    obtain ⟨x, hx⟩ := Q.nonempty_of_mem_parts hCQ
-    obtain ⟨A, hA, hxA⟩ := P.exists_mem (Q.le hCQ hx)
-    exact ⟨A, mem_filter.2 ⟨hA, hsub A hA x hxA hx⟩⟩
-  have h2 : 2 ≤ #K := by
-    by_contra h
-    obtain ⟨A, hKA⟩ := card_eq_one.1 (le_antisymm (by omega) (card_pos.2 hne))
-    have hAK : A ∈ K := hKA ▸ mem_singleton_self A
-    have hCA : C = A := by rw [← hsup, hKA, sup_singleton, id]
-    exact hCP (hCA ▸ (mem_filter.1 hAK).1)
-  refine ⟨hK, hne, h2, hsup, Finpartition.ext ?_⟩
-  change Q.parts = insert (K.sup id) (P.parts \ K)
-  rw [hsup]
-  ext D
-  rw [mem_insert, mem_sdiff, mem_filter]
-  constructor
-  · intro hD
-    by_cases hDC : D = C
-    · exact Or.inl hDC
-    · exact Or.inr ⟨hQP D hD hDC, fun ⟨_, hDsub⟩ =>
-        Q.ne_bot hD ((Q.disjoint hD hCQ hDC).eq_bot_of_le hDsub)⟩
-  · rintro (rfl | ⟨hDP, hDC⟩)
-    · exact hCQ
-    · obtain ⟨E, hE, hDE⟩ := hPQ hDP
-      have hEC : E ≠ C := fun h => hDC ⟨hDP, h ▸ hDE⟩
-      have hEP := hQP E hE hEC
-      by_cases hDE' : D = E
-      · exact hDE' ▸ hE
-      · exact absurd ((P.disjoint hDP hEP hDE').eq_bot_of_le hDE) (P.ne_bot hDP)
-
-end MultiMerge
-
 /-- Merging a set of at least two blocks of `π` is a merger of `π`: `π` refines the result, and
 the union of the merged blocks is its only block that is not a block of `π`. -/
 theorem isMultiMerge_mergeParts (π : SamplePartition n) {K : Finset (Finset (Fin n))}
@@ -303,8 +175,8 @@ theorem sum_isMultiMerge_eq_sum_mergeParts {M : Type*} [AddCommMonoid M] (π : S
     rw [mergeParts_sdiff _ _ h2, sup_singleton, id]
     ext A
     rw [mem_filter]
-    exact ⟨fun ⟨hA, hAs⟩ => (subset_sup_iff (mem_powerset.1 hKp) hA).1 hAs,
-      fun hA => ⟨mem_powerset.1 hKp hA, (subset_sup_iff (mem_powerset.1 hKp)
+    exact ⟨fun ⟨hA, hAs⟩ => (subset_sup_iff_mem (mem_powerset.1 hKp) hA).1 hAs,
+      fun hA => ⟨mem_powerset.1 hKp hA, (subset_sup_iff_mem (mem_powerset.1 hKp)
         (mem_powerset.1 hKp hA)).2 hA⟩⟩
   · intro ρ hρ
     obtain ⟨hle, hcard⟩ := (mem_filter.1 hρ).2
