@@ -116,7 +116,13 @@ private def doubling : K ⟶ K where
   naturality {_ _} f := by
     cases f with
     | id =>
-      simp only [K.map_id, Category.id_comp, Category.comp_id]
+      rename_i i
+      have hi : K.map (WidePullbackShape.Hom.id i) = 𝟙 (K.obj i) := K.map_id i
+      calc
+        _ = scalarAt 2 i := by
+          rw [hi] <;> exact Category.id_comp _
+        _ = _ := by
+          rw [hi] <;> exact (Category.comp_id _).symm
     | term j =>
       cases j <;> simp [K, scalarAt, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
         smul_smul, mul_comm]

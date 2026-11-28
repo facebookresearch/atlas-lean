@@ -75,12 +75,12 @@ example : (negation.alternatingIso.inv.f 0).hom (-3 : ℤ) = (3 : ℤ) := by
 example : K.d 0 1 = 0 := by
   dsimp only [K, AlternatingCofaceMapComplex.obj]
   erw [CochainComplex.of_d]
-  simp [AlternatingCofaceMapComplex.objD, A, Fin.sum_univ_succ]
+  simp [AlternatingCofaceMapComplex.objD, A, CosimplicialObject.δ, Fin.sum_univ_succ]
 
 example : K.d 1 2 = 𝟙 Z := by
   dsimp only [K, AlternatingCofaceMapComplex.obj]
   erw [CochainComplex.of_d]
-  simp [AlternatingCofaceMapComplex.objD, A, Fin.sum_univ_succ]
+  simp [AlternatingCofaceMapComplex.objD, A, CosimplicialObject.δ, Fin.sum_univ_succ]
 
 example : (awPair A A A productPiece 0 0 0 rfl).hom
     ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = (6 : ℤ) := by
@@ -90,10 +90,11 @@ example : (awPair A A A productPiece 0 0 0 rfl).hom
 private lemma productSquare (n : ℕ) :
     ((scalarComparison 2).app n ⊗ₘ (scalarComparison 3).app n) ≫ productPiece n =
       productPiece n ≫ (scalarComparison 6).app n := by
-  apply ModuleCat.Hom.ext
+  apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
-  simp [scalarComparison, productPiece, ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
+  simp [scalarComparison, productPiece, ModuleCat.hom_comp, ModuleCat.hom_smul,
+    ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
   ring
 
 example :
@@ -106,7 +107,6 @@ example :
 private abbrev U : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat
 
 example : ((alternatingFunctorIso U A).hom.f 1).hom (7 : ℤ) = (7 : ℤ) := by
-  change (𝟙 (U.obj Z)).hom (7 : ℤ) = (7 : ℤ)
   rfl
 
 private def forgetIdentityIso : U ≅ (𝟭 C) ⋙ U := (Functor.leftUnitor U).symm
