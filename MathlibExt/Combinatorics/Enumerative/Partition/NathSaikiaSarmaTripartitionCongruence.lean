@@ -80,7 +80,7 @@ Both fractions are integers under these hypotheses.
 
 Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
 and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Corollary 1
-(Conjecture conj.nss).
+(Conjecture 1).
 -/
 public theorem nathSaikiaSarma_conjecture (p t n j : ℕ) [Fact (Nat.Prime p)]
     (hp : 5 ≤ p) (hlegendre : legendreSym p (-2) = -1) (ht : 0 < t)
@@ -104,7 +104,7 @@ public theorem nathSaikiaSarma_conjecture (p t n j : ℕ) [Fact (Nat.Prime p)]
     omega
   have h₃ : Nat.ModEq 3 (tripleRegularPartitionCount 2 i) 0 := by
     have hi₃ : 3 * (i / 3) + 1 = i := by omega
-    rw [tripleRegularPartitionCount_eq_kTupleRegularPartitionCount, ← hi₃]
+    rw [tripleRegularPartitionCount, ← hi₃]
     simpa using kTupleRegularPartition_primePower_congruent 3 1 2 1 1 1 (i / 3)
       Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   exact (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 2 3)).mp ⟨h₂, h₃⟩

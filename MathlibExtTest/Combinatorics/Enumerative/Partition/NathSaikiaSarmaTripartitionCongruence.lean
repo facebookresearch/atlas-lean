@@ -34,7 +34,7 @@ example : Nat.ModEq 6 (tripleRegularPartitionCount 2 223) 0 := by
     · have hle : 21 * 22 ≤ m * (m + 1) := Nat.mul_le_mul (by omega) (by omega)
       omega
   have h₃ : Nat.ModEq 3 (tripleRegularPartitionCount 2 223) 0 := by
-    rw [tripleRegularPartitionCount_eq_kTupleRegularPartitionCount]
+    rw [tripleRegularPartitionCount]
     exact kTupleRegularPartition_primePower_congruent 3 1 2 1 1 1 74
       Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   exact (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 2 3)).mp ⟨h₂, h₃⟩
