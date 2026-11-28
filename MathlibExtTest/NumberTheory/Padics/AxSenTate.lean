@@ -54,12 +54,13 @@ example (hσ : ∀ (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (x : PadicAl
         (H : Subgroup Gal(PadicAlgCl p/ℚ_[p])) => ((a : PadicAlgCl p) : Completion (PadicAlgCl p))) :=
   AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField H hσ p (norm_natCast_p_lt_one p) x
 
-/-- `C_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`, with no hypothesis. -/
+/-- `C_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`, with no hypothesis: every `σ` preserves the spectral norm. -/
 example (x : ℂ_[p]) :
     (∀ σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p, Completion.map σ x = x) ↔
       x ∈ Set.range fun a : ℚ_[p] =>
         ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) :=
-  PadicComplex.forall_map_eq_iff_mem_range p x
+  AxSenTate.forall_map_eq_iff_mem_range (fun σ y => (spectralNorm_eq_of_equiv σ y).symm) p
+    (norm_natCast_p_lt_one p) x
 
 /-- The same statement for the action `σ • x` of `Gal(ℚ̄_p / ℚ_p)` on `ℂ_p`, which is
 `Completion.map σ x` by definition. -/
@@ -67,7 +68,8 @@ example (x : ℂ_[p]) :
     (∀ σ : PadicComplex.Gal p, σ • x = x) ↔
       x ∈ Set.range fun a : ℚ_[p] =>
         ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) :=
-  PadicComplex.forall_map_eq_iff_mem_range p x
+  AxSenTate.forall_map_eq_iff_mem_range (fun σ y => (spectralNorm_eq_of_equiv σ y).symm) p
+    (norm_natCast_p_lt_one p) x
 
 /-- `C_p ^ Gal(ℚ̄_p / K) = K` for a finite extension `K` of `ℚ_p` in `ℚ̄_p`, with no hypothesis,
 from `AxSenTate.forall_map_eq_iff_mem_range_of_isComplete`: every `σ` preserves the spectral norm,
