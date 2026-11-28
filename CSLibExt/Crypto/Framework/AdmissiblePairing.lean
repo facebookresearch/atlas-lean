@@ -73,8 +73,9 @@ theorem IsAdmissiblePairing.apply_pow_val {p : ι → ℕ} {e : (i : ι) → G i
   rw [map_pow, map_pow, MonoidHom.pow_apply, ← pow_mul, ZMod.val_mul]
   simpa only [h.card_target i] using (pow_mod_natCard (e i x y) (a.val * b.val)).symm
 
-/-- The pairing of any generators of the two source groups generates the target. In the
-symmetric case this applies in particular to a generator paired with itself. -/
+/-- For an admissible family of pairings $e$, fix any index $i$. If $g$ generates the first
+source group at $i$ and $h$ generates the second, then $e_i(g,h)$ generates the target at $i$.
+When the source groups coincide, one may take the same generator in both arguments. -/
 theorem IsAdmissiblePairing.zpowers_pairing_eq_top {p : ι → ℕ}
     {e : (i : ι) → G i →* H i →* T i} (h : IsAdmissiblePairing p e) (i : ι)
     {g : G i} {g' : H i} (hg : Subgroup.zpowers g = ⊤) (hg' : Subgroup.zpowers g' = ⊤) :
