@@ -25,12 +25,14 @@ Under the hypotheses of the model:
   is a line of equilibria of the full system;
 * the cemetery line consists of curable states.
 
-The model `b₀(u) = 4 - 2 cosh u`, `b₁(u) = e^{-u}`, `c ≡ 1`, `k(n) = n` satisfies the hypotheses
-H1–H4. Its critical dose is `a⋆(u) = e^{2u} - 1`, increasing, so the dose range `[0, 1]` is
-hyperbolic, its feasible traits form the single interval `[0, log 2 / 2]`, and both endpoints are
-stable nodes, at the doses `0` and `1`: a component of node type, at positive tumour sizes
-`h⋆(u) = 4 - 2 e^u`. So the hypotheses of the wanted controllable-sets theorem can all hold
-together, with a component to which its node-type part applies.
+The models `b₀(u) = K - 2 cosh u`, `b₁(u) = e^{-u}`, `c ≡ 1`, `k(n) = n` satisfy the hypotheses
+H1–H4 for every `K`. Their critical dose is `a⋆(u) = e^{2u} - 1`, increasing, so the dose range
+`[0, 1]` is hyperbolic, its feasible traits form the single interval `[0, log 2 / 2]`, and both
+endpoints are stable nodes, at the doses `0` and `1`: a component of node type, with equilibria at
+the tumour sizes `h⋆(u) = K - 2 e^u`. With `K = 4` they are positive, so the hypotheses of the
+wanted controllable-sets theorem can all hold together, with a component to which its node-type
+part applies. With `K = -1` they are below the cemetery line, which is why the theorem's
+full-system clauses ask the curve `Ω` to lie in `n > 0`.
 -/
 
 open Set Filter Topology
@@ -149,38 +151,44 @@ example (M : Model) (ε aMin aMax : ℝ) {x : ℝ × ℝ} (hx : x ∈ cemetery) 
     x ∈ M.curableSet ε aMin aMax :=
   ⟨x, MathlibExt.Analysis.Control.self_mem_reachableSet _ _ x, hx⟩
 
-/-- The model `b₀(u) = 4 - 2 cosh u`, `b₁(u) = e^{-u}`, `c ≡ 1`, `k(n) = n`. -/
-noncomputable def coshModel : Model where
-  b₀ u := 4 - 2 * Real.cosh u
+/-- The model `b₀(u) = K - 2 cosh u`, `b₁(u) = e^{-u}`, `c ≡ 1`, `k(n) = n`. -/
+noncomputable def coshModel (K : ℝ) : Model where
+  b₀ u := K - 2 * Real.cosh u
   b₁ u := Real.exp (-u)
   c _ := 1
   k n := n
 
-theorem coshModel_hasDerivAt_b₀ (u : ℝ) :
-    HasDerivAt coshModel.b₀ (-(2 * Real.sinh u)) u := by
-  show HasDerivAt (fun u => 4 - 2 * Real.cosh u) _ u
-  simpa using ((Real.hasDerivAt_cosh u).const_mul 2).const_sub 4
+variable (K : ℝ)
 
-theorem coshModel_hasDerivAt_b₁ (u : ℝ) : HasDerivAt coshModel.b₁ (-Real.exp (-u)) u := by
+theorem coshModel_hasDerivAt_b₀ (u : ℝ) :
+    HasDerivAt (coshModel K).b₀ (-(2 * Real.sinh u)) u := by
+  show HasDerivAt (fun u => K - 2 * Real.cosh u) _ u
+  simpa using ((Real.hasDerivAt_cosh u).const_mul 2).const_sub K
+
+theorem coshModel_hasDerivAt_b₁ (u : ℝ) :
+    HasDerivAt (coshModel K).b₁ (-Real.exp (-u)) u := by
   show HasDerivAt (fun u => Real.exp (-u)) _ u
   simpa using (hasDerivAt_neg u).exp
 
-theorem coshModel_deriv_c (u : ℝ) : deriv coshModel.c u = 0 := deriv_const u 1
+theorem coshModel_deriv_c (u : ℝ) : deriv (coshModel K).c u = 0 := deriv_const u 1
 
-/-- The landscape of `coshModel`: `h(u, a) = 4 - 2 cosh u - a e^{-u}`, with derivative
+/-- The landscape of `coshModel K`: `h(u, a) = K - 2 cosh u - a e^{-u}`, with derivative
 `-2 sinh u + a e^{-u}` in `u`. -/
 theorem coshModel_hasDerivAt_landscape (a u : ℝ) :
-    HasDerivAt (fun v => coshModel.landscape v a) (-(2 * Real.sinh u) - a * -Real.exp (-u)) u := by
-  have : (fun v => coshModel.landscape v a) = fun v => coshModel.b₀ v - a * coshModel.b₁ v := by
+    HasDerivAt (fun v => (coshModel K).landscape v a)
+      (-(2 * Real.sinh u) - a * -Real.exp (-u)) u := by
+  have : (fun v => (coshModel K).landscape v a) =
+      fun v => (coshModel K).b₀ v - a * (coshModel K).b₁ v := by
     funext v; simp [Model.landscape, Model.growth, coshModel]
   rw [this]
-  exact (coshModel_hasDerivAt_b₀ u).sub ((coshModel_hasDerivAt_b₁ u).const_mul a)
+  exact (coshModel_hasDerivAt_b₀ K u).sub ((coshModel_hasDerivAt_b₁ K u).const_mul a)
 
-/-- The critical dose of `coshModel` is `a⋆(u) = e^{2u} - 1`. -/
-theorem coshModel_criticalDose : coshModel.criticalDose = fun u => Real.exp (2 * u) - 1 := by
+/-- The critical dose of `coshModel K` is `a⋆(u) = e^{2u} - 1`, whatever `K`. -/
+theorem coshModel_criticalDose :
+    (coshModel K).criticalDose = fun u => Real.exp (2 * u) - 1 := by
   funext u
-  rw [Model.criticalDose, (coshModel_hasDerivAt_b₀ u).deriv, (coshModel_hasDerivAt_b₁ u).deriv,
-    coshModel_deriv_c]
+  rw [Model.criticalDose, (coshModel_hasDerivAt_b₀ K u).deriv,
+    (coshModel_hasDerivAt_b₁ K u).deriv, coshModel_deriv_c]
   have he : Real.exp (2 * u) = Real.exp u * Real.exp u := by rw [← Real.exp_add]; ring_nf
   have hneg : Real.exp (-u) = (Real.exp u)⁻¹ := Real.exp_neg u
   simp only [coshModel, Real.sinh_eq, hneg, he]
@@ -188,8 +196,8 @@ theorem coshModel_criticalDose : coshModel.criticalDose = fun u => Real.exp (2 *
   field_simp
   ring
 
-/-- `coshModel` satisfies the hypotheses H1–H4. -/
-theorem coshModel_hypotheses : coshModel.Hypotheses where
+/-- `coshModel K` satisfies the hypotheses H1–H4, for every `K`. -/
+theorem coshModel_hypotheses : (coshModel K).Hypotheses where
   contDiff_b₀ := contDiff_const.sub (contDiff_const.mul Real.contDiff_cosh)
   contDiff_b₁ := Real.contDiff_exp.comp contDiff_neg
   contDiff_c := contDiff_const
@@ -197,20 +205,21 @@ theorem coshModel_hypotheses : coshModel.Hypotheses where
   contDiff_k := contDiff_id
   k_preimage_zero := by ext n; simp [coshModel]
   deriv_k_zero_pos := by
-    have : deriv coshModel.k 0 = 1 := deriv_id 0
+    have : deriv (coshModel K).k 0 = 1 := deriv_id 0
     rw [this]; exact one_pos
   b₁_pos _ := Real.exp_pos _
-  deriv_b₁_neg u := by rw [(coshModel_hasDerivAt_b₁ u).deriv]; exact neg_neg_of_pos (Real.exp_pos _)
+  deriv_b₁_neg u := by
+    rw [(coshModel_hasDerivAt_b₁ K u).deriv]; exact neg_neg_of_pos (Real.exp_pos _)
   deriv_b₁_div_lt u := by
-    rw [(coshModel_hasDerivAt_b₁ u).deriv, coshModel_deriv_c]
+    rw [(coshModel_hasDerivAt_b₁ K u).deriv, coshModel_deriv_c]
     have := Real.exp_pos (-u)
     simp only [coshModel, neg_div, div_self this.ne', zero_div]
     norm_num
   finite_critical a := by
     refine Set.Subsingleton.finite fun u hu v hv => ?_
-    change deriv (fun v => coshModel.landscape v a) u = 0 at hu
-    change deriv (fun v => coshModel.landscape v a) v = 0 at hv
-    rw [(coshModel_hasDerivAt_landscape a _).deriv] at hu hv
+    change deriv (fun v => (coshModel K).landscape v a) u = 0 at hu
+    change deriv (fun v => (coshModel K).landscape v a) v = 0 at hv
+    rw [(coshModel_hasDerivAt_landscape K a _).deriv] at hu hv
     -- a critical point `u` has `a = e^{2u} - 1`
     have key : ∀ w, -(2 * Real.sinh w) - a * -Real.exp (-w) = 0 → Real.exp (2 * w) = a + 1 := by
       intro w hw
@@ -224,7 +233,7 @@ theorem coshModel_hypotheses : coshModel.Hypotheses where
     linarith
   tendsto_landscape a ha := by
     refine tendsto_atBot_mono (fun u => ?_)
-      (tendsto_atBot_add_const_left _ 3 (tendsto_neg_atTop_atBot.comp
+      (tendsto_atBot_add_const_left _ (K - 1) (tendsto_neg_atTop_atBot.comp
         tendsto_norm_cocompact_atTop))
     have hcosh : |u| + 1 ≤ 2 * Real.cosh u := by
       rw [← Real.cosh_abs, Real.cosh_eq]
@@ -236,16 +245,17 @@ theorem coshModel_hypotheses : coshModel.Hypotheses where
 
 /-- `a⋆(u) = e^{2u} - 1` has derivative `2 e^{2u}`. -/
 theorem coshModel_deriv_criticalDose (u : ℝ) :
-    deriv coshModel.criticalDose u = 2 * Real.exp (2 * u) := by
+    deriv (coshModel K).criticalDose u = 2 * Real.exp (2 * u) := by
   rw [coshModel_criticalDose]
   simp [mul_comm]
 
-/-- The dose range `[0, 1]` is hyperbolic for `coshModel`: `a⋆` is strictly increasing. -/
-theorem coshModel_isHyperbolicRange : coshModel.IsHyperbolicRange 0 1 := fun u _ => by
+/-- The dose range `[0, 1]` is hyperbolic for `coshModel K`: `a⋆` is strictly increasing. -/
+theorem coshModel_isHyperbolicRange : (coshModel K).IsHyperbolicRange 0 1 := fun u _ => by
   rw [coshModel_deriv_criticalDose]; positivity
 
 /-- The feasible traits of `[0, 1]` form the interval `[0, log 2 / 2]`. -/
-theorem coshModel_feasibleTraits : coshModel.feasibleTraits 0 1 = Icc 0 (Real.log 2 / 2) := by
+theorem coshModel_feasibleTraits :
+    (coshModel K).feasibleTraits 0 1 = Icc 0 (Real.log 2 / 2) := by
   ext u
   simp only [Model.feasibleTraits, coshModel_criticalDose, mem_preimage, mem_Icc,
     sub_nonneg, tsub_le_iff_right]
@@ -255,9 +265,10 @@ theorem coshModel_feasibleTraits : coshModel.feasibleTraits 0 1 = Icc 0 (Real.lo
 /-- The feasible traits of `[0, 1]` form one connected component, whose endpoints are stable
 nodes at the doses `0` and `1`: a component of node type, as in the node-type part of the wanted
 controllable-sets theorem. -/
-example : connectedComponentIn (coshModel.feasibleTraits 0 1) 0 = Icc 0 (Real.log 2 / 2) ∧
-    coshModel.criticalDose 0 = 0 ∧ coshModel.criticalDose (Real.log 2 / 2) = 1 ∧
-    0 < deriv coshModel.criticalDose 0 ∧ 0 < deriv coshModel.criticalDose (Real.log 2 / 2) := by
+example : connectedComponentIn ((coshModel K).feasibleTraits 0 1) 0 = Icc 0 (Real.log 2 / 2) ∧
+    (coshModel K).criticalDose 0 = 0 ∧ (coshModel K).criticalDose (Real.log 2 / 2) = 1 ∧
+    0 < deriv (coshModel K).criticalDose 0 ∧
+    0 < deriv (coshModel K).criticalDose (Real.log 2 / 2) := by
   have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [coshModel_feasibleTraits]
@@ -270,23 +281,42 @@ example : connectedComponentIn (coshModel.feasibleTraits 0 1) 0 = Icc 0 (Real.lo
   · rw [coshModel_deriv_criticalDose]; positivity
   · rw [coshModel_deriv_criticalDose]; positivity
 
-/-- The equilibria of `coshModel` have tumour size `h⋆(u) = 4 - 2 e^u`, positive on the feasible
-traits `[0, log 2 / 2]` of `[0, 1]`. -/
-example (u : ℝ) (hu : u ∈ coshModel.feasibleTraits 0 1) :
-    coshModel.criticalLevel u = 4 - 2 * Real.exp u ∧ 0 < coshModel.criticalLevel u := by
-  have hlevel : coshModel.criticalLevel u = 4 - 2 * Real.exp u := by
-    rw [Model.criticalLevel, coshModel_criticalDose]
-    have he : Real.exp (2 * u) = Real.exp u * Real.exp u := by rw [← Real.exp_add]; ring_nf
-    simp only [Model.landscape, Model.growth, coshModel, div_one, Real.cosh_eq, Real.exp_neg, he]
-    have := Real.exp_pos u
-    field_simp
-    ring
-  refine ⟨hlevel, ?_⟩
+/-- The equilibria of `coshModel K` have tumour size `h⋆(u) = K - 2 e^u`. -/
+theorem coshModel_criticalLevel (u : ℝ) :
+    (coshModel K).criticalLevel u = K - 2 * Real.exp u := by
+  rw [Model.criticalLevel, coshModel_criticalDose]
+  have he : Real.exp (2 * u) = Real.exp u * Real.exp u := by rw [← Real.exp_add]; ring_nf
+  simp only [Model.landscape, Model.growth, coshModel, div_one, Real.cosh_eq, Real.exp_neg, he]
+  have := Real.exp_pos u
+  field_simp
+  ring
+
+/-- On the feasible traits `[0, log 2 / 2]` of `[0, 1]`, `2 ≤ 2 e^u < 4`. -/
+theorem coshModel_exp_bounds {u : ℝ} (hu : u ∈ (coshModel K).feasibleTraits 0 1) :
+    2 ≤ 2 * Real.exp u ∧ 2 * Real.exp u < 4 := by
   rw [coshModel_feasibleTraits] at hu
-  rw [hlevel]
-  have : Real.exp u < Real.exp (Real.log 2) :=
+  have h1 : 1 ≤ Real.exp u := Real.one_le_exp_iff.2 hu.1
+  have h2 : Real.exp u < Real.exp (Real.log 2) :=
     Real.exp_lt_exp.2 (hu.2.trans_lt (by linarith [Real.log_pos one_lt_two]))
-  rw [Real.exp_log two_pos] at this
-  linarith
+  rw [Real.exp_log two_pos] at h2
+  constructor <;> linarith
+
+/-- With `K = 4`, the equilibria of the node-type component lie above the cemetery line, at the
+positive tumour sizes `h⋆(u) = 4 - 2 e^u`. -/
+example (u : ℝ) (hu : u ∈ (coshModel 4).feasibleTraits 0 1) :
+    0 < (coshModel 4).criticalLevel u := by
+  rw [coshModel_criticalLevel]
+  linarith [(coshModel_exp_bounds 4 hu).2]
+
+/-- With `K = -1`, the model still satisfies the hypotheses and has the same node-type component,
+but its equilibria lie below the cemetery line, at `h⋆(u) = -1 - 2 e^u ≤ -3`. For a small
+evolutionary rate its curve `Ω`, which follows the graphs of `h(·, 0)` and `h(·, 1)` over the
+component (both below `-3` there), lies in `n < 0`, where `k(n) < 0` reverses the full fields
+relative to the reduced ones. So the full-system clauses of the wanted theorem need `Ω` to lie in
+`n > 0`, not only to avoid the cemetery line. -/
+example (u : ℝ) (hu : u ∈ (coshModel (-1)).feasibleTraits 0 1) :
+    (coshModel (-1)).criticalLevel u ≤ -3 ∧ (coshModel (-1)).k (-1) < 0 := by
+  rw [coshModel_criticalLevel]
+  exact ⟨by linarith [(coshModel_exp_bounds (-1) hu).1], by norm_num [coshModel]⟩
 
 end DomainsTest.Biology.CancerGenomics.CoevolvingResistance
