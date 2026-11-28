@@ -9,11 +9,12 @@ $$
 V_p = n_p\,V_{m,\ell},
 $$
 
-total or specific accordingly. It is used in two settings: the micropore volume from the plateau of a Type I isotherm,
-where external surface area and mesopores make the plateau slope and obscure $n_p$; and the total pore volume of a
-mesoporous solid without macropores from the nearly horizontal upper part of its Type IV isotherm, at a relative
-pressure close to unity (for example $0.95$). If macropores are present the upper part is not horizontal and the total
-pore volume cannot be read this way. Confinement can make the adsorbate density differ from that of the bulk liquid.
+total or specific accordingly. It is used in two settings. The first is the micropore volume, read from the plateau of a
+Type I isotherm when that plateau is virtually horizontal; external surface area and mesopores usually tilt it, and then
+the rule does not apply straightforwardly. The second is the pore volume of a mesoporous solid free of macropores: its
+Type IV isotherm is then nearly flat at high relative pressure, and the uptake is taken close to $p/p^\circ = 1$ (for
+example at $0.95$). With macropores the isotherm does not level off near $p/p^\circ = 1$, and the total pore volume cannot
+be read this way. In confinement the adsorbate need not behave like the bulk liquid.
 
 ## Context
 
@@ -33,7 +34,10 @@ The rule is a stipulated conversion, not a derived result.
 
 ## Sources
 
-- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 6.2 (the Type I plateau, the Gurvich rule as filling "with the condensed
-  adsorptive in the normal liquid state", the plateau made non-horizontal by external surface and mesopores, and the caveat
-  that the adsorbate "cannot always have bulk-liquid like properties") and Section 7.1 (the nearly horizontal Type IV upper
-  range without macropores, $p/p^0 = 0.95$ as the example, and the composite isotherm when macropores are present).
+- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 6.2 (the limiting uptake on a virtually horizontal
+  Type I plateau as the micropore capacity; its conversion to a volume by assuming normal-liquid filling, which the report
+  calls the Gurvich rule; plateaus tilted by external surface and mesopores, so the rule "cannot always be applied in a
+  straightforward way"; and an adsorbate that "cannot always have bulk-liquid like properties") and Section 7.1 (for a
+  macropore-free mesoporous adsorbent with a Type IV isotherm that stays almost flat at high relative pressure, the pore
+  volume from the uptake near saturation, with 0.95 as the example relative pressure; with macropores the composite
+  Type IV + Type II isotherm gives no total pore volume this way).
