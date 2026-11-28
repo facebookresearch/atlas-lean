@@ -38,6 +38,46 @@ noncomputable section
 
 universe u
 
+namespace CochainComplex
+
+variable (R : Type u) [CommRing R]
+
+/-- Transport cycles across an equality of degrees, preserving addition. -/
+noncomputable def cyclesTransportAddHom
+    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q) :
+    K.cycles p →+ K.cycles q where
+  toFun x := cast (congrArg (fun n => ↥(K.cycles n)) h) x
+  map_zero' := by subst h; rfl
+  map_add' x y := by subst h; rfl
+
+/-- Transport homology classes across an equality of degrees, preserving addition. -/
+noncomputable def homologyTransportAddHom
+    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q) :
+    K.homology p →+ K.homology q where
+  toFun x := cast (congrArg (fun n => ↥(K.homology n)) h) x
+  map_zero' := by subst h; rfl
+  map_add' x y := by subst h; rfl
+
+/-- Taking a homology class commutes with transport across equal degrees. -/
+lemma homologyπ_transport
+    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q)
+    (x : K.cycles p) :
+    (CochainComplex.homologyTransportAddHom R (K := K) h) ((K.homologyπ p).hom x) =
+      (K.homologyπ q).hom ((CochainComplex.cyclesTransportAddHom R h) x) := by
+  cases h
+  rfl
+
+/-- Cycle inclusion commutes with transport across equal degrees. -/
+lemma iCycles_transport
+    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q)
+    (x : K.cycles p) :
+    (K.iCycles q).hom ((CochainComplex.cyclesTransportAddHom R (K := K) h) x) =
+      (K.XIsoOfEq h).hom.hom ((K.iCycles p).hom x) := by
+  subst h
+  simp [cyclesTransportAddHom]
+
+end CochainComplex
+
 namespace HomologicalComplex.CochainGradedPairing
 
 variable (R : Type u) [CommRing R]
@@ -93,40 +133,6 @@ lemma homologyUnitClass_map {K L : CochainComplex (ModuleCat.{u} R) ℕ}
     (L.homologyπ 0).hom ((cyclesMap f 0).hom e)
   exact ConcreteCategory.congr_hom (homologyπ_naturality f 0) e
 
-/-- Transport cycles across an equality of degrees, preserving addition. -/
-noncomputable def cyclesTransportAddHom
-    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q) :
-    K.cycles p →+ K.cycles q where
-  toFun x := cast (congrArg (fun n => ↥(K.cycles n)) h) x
-  map_zero' := by subst h; rfl
-  map_add' x y := by subst h; rfl
-
-/-- Transport homology classes across an equality of degrees, preserving addition. -/
-noncomputable def homologyTransportAddHom
-    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q) :
-    K.homology p →+ K.homology q where
-  toFun x := cast (congrArg (fun n => ↥(K.homology n)) h) x
-  map_zero' := by subst h; rfl
-  map_add' x y := by subst h; rfl
-
-/-- Taking a homology class commutes with transport across equal degrees. -/
-lemma homologyπ_transport
-    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q)
-    (x : K.cycles p) :
-    (homologyTransportAddHom R (K := K) h) ((K.homologyπ p).hom x) =
-      (K.homologyπ q).hom ((cyclesTransportAddHom R h) x) := by
-  cases h
-  rfl
-
-/-- Cycle inclusion commutes with transport across equal degrees. -/
-lemma iCycles_transport
-    {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q)
-    (x : K.cycles p) :
-    (K.iCycles q).hom ((cyclesTransportAddHom R (K := K) h) x) =
-      (K.XIsoOfEq h).hom.hom ((K.iCycles p).hom x) := by
-  subst h
-  simp [cyclesTransportAddHom]
-
 /-- Left cycle unit gives a left unit on graded homology classes.
 
 If a degree-zero cycle `e` is a left unit for the chain pairing on every cycle, after `0 + q =
@@ -152,17 +158,17 @@ lemma pairHomology_one_mul_mk
       (K.homologyπ (0 + q)).hom ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) := by
     unfold homologyUnitClass
     exact pairHomology_π_apply R P 0 q e y₀
-  have h_cyc : (cyclesTransportAddHom R h_eq)
+  have h_cyc : (CochainComplex.cyclesTransportAddHom R h_eq)
       ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) = y₀ := by
     apply (ModuleCat.mono_iff_injective (f := K.iCycles q)).mp inferInstance
-    rw [iCycles_transport R h_eq]
+    rw [CochainComplex.iCycles_transport R h_eq]
     rw [pairCycles_i_apply R]
     exact hleft q y₀
-  have h_hom : (homologyTransportAddHom R h_eq)
+  have h_hom : (CochainComplex.homologyTransportAddHom R h_eq)
       ((P.pairHomology 0 q).hom
         (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀)) =
       (K.homologyπ q).hom y₀ := by
-    rw [h_pair, homologyπ_transport R h_eq, h_cyc]
+    rw [h_pair, CochainComplex.homologyπ_transport R h_eq, h_cyc]
   have h_heq : HEq
       ((P.pairHomology 0 q).hom
         (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))
@@ -170,7 +176,7 @@ lemma pairHomology_one_mul_mk
     have h2 : HEq
         ((P.pairHomology 0 q).hom
           (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))
-        ((homologyTransportAddHom R h_eq)
+        ((CochainComplex.homologyTransportAddHom R h_eq)
           ((P.pairHomology 0 q).hom
             (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))) :=
       (cast_heq (congrArg (fun n => ↥(K.homology n)) h_eq)
@@ -204,17 +210,17 @@ lemma pairHomology_mul_one_mk
       (K.homologyπ (p + 0)).hom ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) := by
     unfold homologyUnitClass
     exact pairHomology_π_apply R P p 0 x₀ e
-  have h_cyc : (cyclesTransportAddHom R h_eq)
+  have h_cyc : (CochainComplex.cyclesTransportAddHom R h_eq)
       ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) = x₀ := by
     apply (ModuleCat.mono_iff_injective (f := K.iCycles p)).mp inferInstance
-    rw [iCycles_transport R h_eq]
+    rw [CochainComplex.iCycles_transport R h_eq]
     rw [pairCycles_i_apply R]
     exact hright p x₀
-  have h_hom : (homologyTransportAddHom R h_eq)
+  have h_hom : (CochainComplex.homologyTransportAddHom R h_eq)
       ((P.pairHomology p 0).hom
         ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e)) =
       (K.homologyπ p).hom x₀ := by
-    rw [h_pair, homologyπ_transport R h_eq, h_cyc]
+    rw [h_pair, CochainComplex.homologyπ_transport R h_eq, h_cyc]
   have h_heq : HEq
       ((P.pairHomology p 0).hom
         ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))
@@ -222,7 +228,7 @@ lemma pairHomology_mul_one_mk
     have h2 : HEq
         ((P.pairHomology p 0).hom
           ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))
-        ((homologyTransportAddHom R h_eq)
+        ((CochainComplex.homologyTransportAddHom R h_eq)
           ((P.pairHomology p 0).hom
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))) :=
       (cast_heq (congrArg (fun n => ↥(K.homology n)) h_eq)
@@ -235,7 +241,7 @@ private theorem pairHomology_assoc_mk
     {K : CochainComplex (ModuleCat.{u} R) ℕ}
     (P : CochainGradedPairing K K K)
     (h_assoc : ∀ (p q r : ℕ) (x : K.cycles p) (y : K.cycles q) (z : K.cycles r),
-      (cyclesTransportAddHom R (Nat.add_assoc p q r))
+      (CochainComplex.cyclesTransportAddHom R (Nat.add_assoc p q r))
           ((P.pairCycles (p + q) r).hom
             ((P.pairCycles p q).hom (x ⊗ₜ[R] y) ⊗ₜ[R] z)) =
         (P.pairCycles p (q + r)).hom
@@ -270,7 +276,7 @@ private theorem pairHomology_assoc_mk
           (x₀ ⊗ₜ[R] (P.pairCycles q r).hom (y₀ ⊗ₜ[R] z₀))) := by
     rw [pairHomology_π_apply R P q r y₀ z₀,
       pairHomology_π_apply R P p (q + r) x₀ ((P.pairCycles q r).hom (y₀ ⊗ₜ[R] z₀))]
-  have h_hom : (homologyTransportAddHom R h_eq)
+  have h_hom : (CochainComplex.homologyTransportAddHom R h_eq)
         ((P.pairHomology (p + q) r).hom
           ((P.pairHomology p q).hom
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
@@ -279,13 +285,13 @@ private theorem pairHomology_assoc_mk
         ((K.homologyπ p).hom x₀ ⊗ₜ[R]
           (P.pairHomology q r).hom
             ((K.homologyπ q).hom y₀ ⊗ₜ[R] (K.homologyπ r).hom z₀)) := by
-    rw [h_left, h_right, homologyπ_transport R h_eq, h_assoc p q r x₀ y₀ z₀]
+    rw [h_left, h_right, CochainComplex.homologyπ_transport R h_eq, h_assoc p q r x₀ y₀ z₀]
   have h2 : HEq
       ((P.pairHomology (p + q) r).hom
         ((P.pairHomology p q).hom
           ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
             (K.homologyπ r).hom z₀))
-      ((homologyTransportAddHom R h_eq)
+      ((CochainComplex.homologyTransportAddHom R h_eq)
         ((P.pairHomology (p + q) r).hom
           ((P.pairHomology p q).hom
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
@@ -321,7 +327,7 @@ theorem pairHomology_assoc_mk_of_pair
   apply pairHomology_assoc_mk R P
   intro p q r x y z
   apply (ModuleCat.mono_iff_injective (f := K.iCycles (p + (q + r)))).mp inferInstance
-  rw [iCycles_transport R]
+  rw [CochainComplex.iCycles_transport R]
   simp only [pairCycles_i_apply R]
   exact h_assoc p q r ((K.iCycles p).hom x) ((K.iCycles q).hom y) ((K.iCycles r).hom z)
 

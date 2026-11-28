@@ -58,18 +58,17 @@ protected def bounded : ObjectProperty (CochainComplex C ℤ) :=
 C K is equivalent to existence of integers a,b such that IsZero(K^j) for every j<a or j>b. No
 homology-support condition is substituted for this termwise condition. -/
 theorem bounded_iff (K : CochainComplex C ℤ) :
-    CochainComplex.bounded C K ↔ ∃ a b : ℤ, ∀ j : ℤ, j < a ∨ b < j → IsZero (K.X j) :=
-  by
-    constructor
-    · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-      refine ⟨a, b, ?_⟩
-      intro j hj
-      rcases hj with hj | hj
-      · exact (isStrictlyGE_iff K a).1 ha j hj
-      · exact (isStrictlyLE_iff K b).1 hb j hj
-    · rintro ⟨a, b, hK⟩
-      exact ⟨⟨a, (isStrictlyGE_iff K a).2 (fun j hj => hK j (Or.inl hj))⟩,
-        ⟨b, (isStrictlyLE_iff K b).2 (fun j hj => hK j (Or.inr hj))⟩⟩
+    CochainComplex.bounded C K ↔ ∃ a b : ℤ, ∀ j : ℤ, j < a ∨ b < j → IsZero (K.X j) := by
+  constructor
+  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+    refine ⟨a, b, ?_⟩
+    intro j hj
+    rcases hj with hj | hj
+    · exact (isStrictlyGE_iff K a).1 ha j hj
+    · exact (isStrictlyLE_iff K b).1 hb j hj
+  · rintro ⟨a, b, hK⟩
+    exact ⟨⟨a, (isStrictlyGE_iff K a).2 (fun j hj => hK j (Or.inl hj))⟩,
+      ⟨b, (isStrictlyLE_iff K b).2 (fun j hj => hK j (Or.inr hj))⟩⟩
 
 instance : (CochainComplex.bounded C).IsClosedUnderIsomorphisms := by
   dsimp only [CochainComplex.bounded]

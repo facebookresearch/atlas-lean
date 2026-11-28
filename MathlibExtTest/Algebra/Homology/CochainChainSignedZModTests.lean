@@ -51,12 +51,16 @@ private abbrev edge (n : ℕ) (r : R) : ChainComplex C ℕ where
   d i j := if i = n + 1 ∧ j = n then scale r else 0
   shape i j hn := by
     by_cases h : i = n + 1 ∧ j = n
-    · rcases h with ⟨rfl, rfl⟩
+    · rcases h with ⟨hi, hj⟩
+      subst i
+      subst j
       exact False.elim (hn rfl)
     · exact ite_eq_right h
   d_comp_d' i j k _ _ := by
     by_cases h : i = n + 1 ∧ j = n
-    · rcases h with ⟨rfl, rfl⟩
+    · rcases h with ⟨hi, hj⟩
+      subst i
+      subst j
       have hn : n ≠ n + 1 := by omega
       simp [hn]
     · simp [h]
@@ -78,6 +82,10 @@ private def cap : CochainChainGradedPairing K L M := by
       apply ModuleCat.hom_ext
       apply TensorProduct.ext'
       intro x y
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_zsmul, LinearMap.comp_apply,
+        LinearMap.smul_apply, neg_one_smul, map_neg,
+        ModuleCat.MonoidalCategory.tensorHom_tmul, product, scale,
+        ModuleCat.hom_ofHom, LinearMap.id_apply, TensorProduct.lid_tmul, smul_eq_mul]
       change (2 : R) * ((x : R) * (y : R)) =
         -((x : R) * ((-2 : R) * (y : R)))
       ring
@@ -89,7 +97,7 @@ private def cap : CochainChainGradedPairing K L M := by
           scale (-2 : R) else (0 : V ⟶ V)) = 0
         apply ite_eq_right
         omega
-      simp [hM, hL, MonoidalPreadditive.tensor_zero]
+      simp [hq, hM, hL, MonoidalPreadditive.tensor_zero]
   · simp [hp, K, MonoidalPreadditive.zero_tensor]
 
 private lemma scale_comp_zero (a b : R) (h : b * a = 0) :
@@ -164,7 +172,7 @@ private lemma homology_pair :
     ((cochainCycle ≫ K.homologyπ 1) ⊗ₘ (inputCycle ≫ L.homologyπ 2)) ≫
       cap.pairHomology 1 1 = product ≫ (outputCycle ≫ M.homologyπ 1) := by
   rw [← MonoidalCategory.tensorHom_comp_tensorHom, Category.assoc,
-    cap.tensor_homologyπ_comp_pairHomology, ← Category.assoc, cycle_pair, Category.assoc]
+    cap.tensor_homologyπ_comp_pairHomology 1 1, ← Category.assoc, cycle_pair, Category.assoc]
 
 /-- The output boundary has positive coordinate two on 1⊗1. -/
 example : (cap.pair 1 1 ≫ M.d 1 0).hom ((1 : R) ⊗ₜ[R] (1 : R)) = (2 : R) := rfl
