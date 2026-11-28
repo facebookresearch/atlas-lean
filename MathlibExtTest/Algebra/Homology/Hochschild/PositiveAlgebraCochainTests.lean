@@ -59,11 +59,25 @@ private lemma coboundary_value :
   letI := Module.oppositeOfCommutingAction_smulComm R R (R := R)
   letI := Module.oppositeOfCommutingAction_isScalarTower R R (R := R)
   rw [properAlgebraCochainComplex_d_tprod]
+  have hfirst : hochschildDropFirst (fun _ : Fin 2 => (1 : R)) =
+      fun _ : Fin 1 => (1 : R) := by funext i; rfl
+  have hlast : hochschildDropLast (fun _ : Fin 2 => (1 : R)) =
+      fun _ : Fin 1 => (1 : R) := by funext i; rfl
+  have hinner (k : Fin 1) : hochschildMulAdjacent k (fun _ : Fin 2 => (1 : R)) =
+      fun _ : Fin 1 => (1 : R) := by
+    funext i
+    unfold hochschildMulAdjacent
+    simp only [mul_one, ite_self]
   have hf (j : Fin 3) :
       faceValue R R R 1 j 1 (fun _ : Fin 2 => 1) =
         (1 : R) ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => 1) := by
-    fin_cases j <;>
-      simp [faceValue, hochschildDropFirst, hochschildDropLast, hochschildMulAdjacent]
+    refine Fin.cases ?_ (fun i => Fin.lastCases ?_ (fun k => ?_) i) j
+    · simp only [faceValue, Fin.cases_zero, MulOpposite.op_one, one_smul]
+      rw [hfirst]
+    · simp only [faceValue, Fin.cases_succ, Fin.lastCases_last, one_smul]
+      rw [hlast]
+    · simp only [faceValue, Fin.cases_succ, Fin.lastCases_castSucc]
+      rw [hinner]
   simp_rw [hf]
   simp only [LinearMap.liftBaseChange_tmul, one_smul, F_tprod]
   simp [Fin.sum_univ_succ]
@@ -80,7 +94,13 @@ example :
   exact (by decide : (1 : ZMod 6) ≠ 0) (congrArg ULift.down hz)
 
 example : (K.d 2 3).hom ((K.d 1 2).hom F) = 0 := by
-  have h := ConcreteCategory.congr_hom (K.d_comp_d 1 2 3) F
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-    LinearMap.zero_apply] using h
+  let d1 : K.X 1 →ₗ[R] K.X 2 := (K.d 1 2).hom
+  let d2 : K.X 2 →ₗ[R] K.X 3 := (K.d 2 3).hom
+  have hd : d2.comp d1 = 0 := by
+    have h := congrArg (fun f : K.X 1 ⟶ K.X 3 => f.hom) (K.d_comp_d 1 2 3)
+    change d2.comp d1 = 0 at h
+    exact h
+  have h := congrArg (fun f : K.X 1 →ₗ[R] K.X 3 => f F) hd
+  change d2 (d1 F) = 0 at h
+  exact h
 end PositiveAlgebraCochainTests
