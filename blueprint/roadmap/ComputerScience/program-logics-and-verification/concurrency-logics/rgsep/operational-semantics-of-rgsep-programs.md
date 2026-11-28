@@ -13,7 +13,7 @@ undefined if there are no such $s_1, s_0, s_2, l'$, where $s_1 \models_{SL} P$ m
 - *environment*: $(C, (l, s)) \xrightarrow{R}_{e} (C, (l, s'))$ whenever $(s, s') \in R$ and $l \uplus s'$ is defined;
 - *control*: $\mathbf{skip} ; C$ steps to $C$; $C ; C'$ steps to $C_1 ; C'$ when $C$ steps to $C_1$; $C_1 + C_2$ steps to $C_1$ and to $C_2$; $C^\ast$ steps to $\mathbf{skip} + (C ; C^\ast)$; $\mathbf{skip} \parallel \mathbf{skip}$ steps to $\mathbf{skip}$; $C_1 \parallel C_2$ steps when either component does; and a fault of $C$ makes $C ; C_2$, $C \parallel C_2$ and $C_2 \parallel C$ fault. These are program steps that leave the state unchanged, except those inherited from a component's step.
 
-An atomic block whose body has no terminating and no faulting run with the empty rely has no transition; in particular a diverging body is not a splitting fault.
+An atomic block whose body has no terminating and no faulting run with the empty rely has no program transition from that state; environment transitions permitted by the enclosing rely remain possible. In particular, a diverging body is not a splitting fault.
 
 ## Depends on
 
