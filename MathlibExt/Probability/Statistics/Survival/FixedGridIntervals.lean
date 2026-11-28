@@ -334,11 +334,12 @@ theorem tendsto_coverage_cumulativeIncidence_waldInterval (pTJ : PMF (Fin k × F
 
 /-- **Simultaneous fixed-grid Wald band for the estimand under independent censoring.** Let the
 observations `W i` be independent, each with law `indepCauseLaw pTJ pC`, let the cause `m` have
-nonzero at-risk mass under that law, and let every coordinate `g i` have `0 < asymVar (g i)`. The
+nonzero at-risk mass under that law, and let every coordinate `g i` of a finite family have
+`0 < asymVar (g i)`. The
 band of `tendsto_coverage_gridBand_estimator`, with almost everywhere measurable standard errors
 converging in probability, covers the estimand `target pTJ m (g i)` at all
-`i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which lies
-between `1 - card ι · (1 - nominalLevel z)` and `nominalLevel z`. -/
+`i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which is at
+least `1 - card ι · (1 - nominalLevel z)` and, for nonempty `ι`, at most `nominalLevel z`. -/
 theorem tendsto_coverage_gridBand_indepCauseLaw (pTJ : PMF (Fin k × Fin r))
     (pC : PMF (Fin k)) (hind : iIndepFun W P)
     (hlaw : ∀ i, HasLaw (W i) (indepCauseLaw pTJ pC) P) (m : Fin k)
