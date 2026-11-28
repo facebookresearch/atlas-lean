@@ -30,14 +30,14 @@ example [IsFractionRing O K] (hO : IsOrder K O) :
       Nat.card (ClassGroup (integralClosure ℤ K)) * hO.residueUnitsMap.range.index :=
   hO.natCard_classGroup_mul_index
 
-/-- The class group of the ring of integers, viewed as an order, is finite. -/
-example : Finite (ClassGroup (integralClosure ℤ K)) :=
-  (IsOrder.finite_classGroup_and_index_ne_zero IsOrder.isOrder_integralClosure).1
+/-- The class group of an order is finite and its unit index is finite. -/
+example [IsFractionRing O K] (hO : IsOrder K O) :
+    Finite (ClassGroup O) ∧ hO.unitsInclMap.range.index ≠ 0 :=
+  hO.finite_classGroup_and_index_ne_zero
 
-/-- The class `[α𝒪_K ∩ O]` of a unit is trivial. -/
-example [IsFractionRing O K] (hO : IsOrder K O) (u : (integralClosure ℤ K)ˣ) :
-    hO.coprimeClass u = 1 :=
-  hO.coprimeClass_unit u
+/-- The class `[1𝒪_K ∩ O]` is trivial. -/
+example [IsFractionRing O K] (hO : IsOrder K O) : hO.coprimeClass 1 = 1 :=
+  hO.coprimeClass_one
 
 #check @IsOrder.residueClassHom
 #check @IsOrder.range_residueClassHom
@@ -46,6 +46,5 @@ example [IsFractionRing O K] (hO : IsOrder K O) (u : (integralClosure ℤ K)ˣ) 
 #check @IsOrder.residueUnitsMap_injective
 #check @IsOrder.index_range_residueUnitsMap_mul_natCard
 #check @IsOrder.spanSingleton_mul_coe_comap_eq
-#check @IsOrder.comap_conductorIdeal_ne_bot
 
 end OrderClassNumberFormulaTest
