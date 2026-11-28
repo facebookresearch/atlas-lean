@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-Tameness is what makes infinite crease patterns tractable: a finite-length curve crosses only finitely many creases, so composing finitely many reflections propagates a local folding from one crease to any other, and, by König's lemma, a tame crease pattern with a local flat folding is flat-foldable exactly when the neighborhood of every finite set of its creases is.
+Tameness is what makes infinite crease patterns tractable: a finite-length curve crosses only finitely many creases, so composing finitely many reflections propagates a local folding from one crease to any other, and, by König's lemma, a tame crease pattern with a local flat folding is flat-foldable exactly when the nearby region of every finite set of its creases is (Lemma 17 of the source). The *nearby region* of a finite set $S$ of creases is the set of points that can be joined to $S$ by finitely creased curves meeting only creases in $S$ (Section 6.1).
 
 ## Sources
 

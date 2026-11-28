@@ -1,6 +1,6 @@
 # Timed opacity
 
-Opacity of timed systems against an attacker who observes only execution times, and the undecidability of its parametric emptiness problems for parametric timed automata.
+Opacity of timed systems against an attacker who observes execution times, final energy levels, or the observable actions with their time stamps, and the undecidability of its parametric, control and verification problems.
 
 - [Timed opacity of parametric timed automata](timed-opacity-of-parametric-timed-automata.md)
 - [Timed opacity emptiness is undecidable for parametric timed automata](timed-opacity-emptiness-is-undecidable.md)
