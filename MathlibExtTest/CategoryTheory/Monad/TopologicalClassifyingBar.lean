@@ -39,10 +39,15 @@ private instance : ContinuousMul G := inferInstance
 private def a : G := fun _ => 0
 private def b : G := fun i => if i = 0 then 1 else 0
 
-private lemma multiplication_order : a * b ≠ b * a := by decide
+private lemma multiplication_order : a * b ≠ b * a := by
+  intro h
+  have h0 := congrArg (fun f : G => f (0 : Fin 2)) h
+  change (0 : Fin 2) = 1 at h0
+  exact (by decide : (0 : Fin 2) ≠ 1) h0
 
 private lemma swap_square : b * b = 1 := by
-  ext i
+  change (fun i : Fin 2 => b (b i)) = (fun i => i)
+  funext i
   fin_cases i <;> rfl
 
 private def conjugate : ContinuousMonoidHom G G where
@@ -64,7 +69,8 @@ private def xE : (EBar G).obj (op (SimplexCategory.mk 1)) :=
 theorem classifying_inner_face :
     BBarDegreeHomeomorph G 1 ((BBar G).map (SimplexCategory.δ (1 : Fin 3)).op xB) =
       ![a * b] := by
-  rw [BBarDegreeHomeomorph_dInterior G 1 (0 : Fin 1)]
+  have hi : (0 : Fin 1).succ.castSucc = (1 : Fin 3) := by decide
+  rw [← hi, BBarDegreeHomeomorph_dInterior G 1 (0 : Fin 1)]
   simp only [xB, Homeomorph.apply_symm_apply]
   ext i
   fin_cases i <;> rfl
@@ -87,7 +93,8 @@ example :
 example :
     BBarDegreeHomeomorph G 1 ((BBar G).map (SimplexCategory.δ (2 : Fin 3)).op xB) =
       ![a] := by
-  rw [BBarDegreeHomeomorph_dLast]
+  have hi : Fin.last 2 = (2 : Fin 3) := by decide
+  rw [← hi, BBarDegreeHomeomorph_dLast G 1]
   simp only [xB, Homeomorph.apply_symm_apply]
   ext i
   fin_cases i <;> rfl
@@ -121,7 +128,8 @@ example :
 example :
     EBarDegreeHomeomorph G 0 ((EBar G).map (SimplexCategory.δ (1 : Fin 2)).op xE) =
       ![a] := by
-  rw [EBarDegreeHomeomorph_dLast]
+  have hi : Fin.last 1 = (1 : Fin 2) := by decide
+  rw [← hi, EBarDegreeHomeomorph_dLast G 0]
   simp only [xE, Homeomorph.apply_symm_apply]
   ext i
   fin_cases i <;> rfl
@@ -150,8 +158,25 @@ example : Subsingleton ((BBar PUnit).obj (op (SimplexCategory.mk 2))) :=
 theorem conjugation_coordinate :
     BBarDegreeHomeomorph G 1 ((BBarMap G conjugate).app (op (SimplexCategory.mk 1))
       ((BBarDegreeHomeomorph G 1).symm ![a])) = ![b * a * b] := by
-  rw [BBarMap_app_op_mk]
-  ext i
+  let y := (BBarDegreeHomeomorph G 1).symm ![a]
+  have hy : BBarDegreeHomeomorph G 1 y = ![a] :=
+    (BBarDegreeHomeomorph G 1).apply_symm_apply _
+  have hy0 : y.2.1 = a := by
+    have h0 := congrFun hy (Fin.last 0)
+    simpa only [BBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_succ_apply,
+      topMonadPowTupleHomeomorph_zero_apply, Fin.snoc_last] using h0
+  have hp : (monadPowHom (topTensorMonadHom G conjugate) 1).app topPoint =
+      (topTensorMonadHom G conjugate).app topPoint := by
+    rw [monadPowHom_succ_app, monadPowHom_zero_app]
+    change 𝟙 _ ≫ (topTensorMonadHom G conjugate).app topPoint = _
+    exact Category.id_comp _
+  rw [BBarMap_app_op_mk, hp]
+  change BBarDegreeHomeomorph G 1 (y.1, (conjugate y.2.1, y.2.2)) = ![b * a * b]
+  rw [BBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_succ_apply,
+    topMonadPowTupleHomeomorph_zero_apply]
+  change Fin.snoc (fun i : Fin 0 => Fin.elim0 i) (b * y.2.1 * b) = ![b * a * b]
+  rw [hy0]
+  funext i
   fin_cases i <;> rfl
 
 example :
