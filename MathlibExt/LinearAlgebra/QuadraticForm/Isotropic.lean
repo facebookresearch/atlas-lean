@@ -25,7 +25,8 @@ the proof of the Hasse–Minkowski theorem:
   invertible, a nondegenerate quadratic form with a nonzero zero represents every element.
 * `exists_sum_mul_sq_eq_of_isotropic` and its two-variable case
   `exists_mul_sq_add_mul_sq_eq_of_isotropic`: the same for diagonal forms `∑ aⱼ yⱼ²`, asking only
-  that the zero have a nonzero coordinate with a nonzero coefficient.
+  that the zero have a nonzero coordinate with a nonzero coefficient (the two-variable case takes
+  `a, b ≠ 0`).
 * `exists_ne_zero_mul_sq_add_mul_sq_eq_zero_iff`: the diagonal binary form `a x² + b y²` has a
   nonzero zero if and only if `-ab` is a square.
 
@@ -68,8 +69,9 @@ theorem Nondegenerate.exists_apply_eq_of_isotropic [Invertible (2 : K)]
 
 end QuadraticMap
 
-/-- **A diagonal form with a nonzero zero represents every element.** Let $K$ be a field in which
-$2 \neq 0$, let $\iota$ be a finite type and let $a, x \colon \iota \to K$ with
+/-- **Values represented by a diagonal form with an isotropic vector outside its radical.** Let
+$K$ be a field in which $2 \neq 0$, let $\iota$ be a finite type and let
+$a, x \colon \iota \to K$ with
 $\sum_j a_j x_j^2 = 0$. If $a_i \neq 0$ and $x_i \neq 0$ for some $i \in \iota$, then for every
 $t \in K$ there is $y \colon \iota \to K$ with $\sum_j a_j y_j^2 = t$.
 
@@ -130,7 +132,7 @@ theorem exists_ne_zero_mul_sq_add_mul_sq_eq_zero_iff {K : Type*} [Field K] (a b 
     refine ⟨c, a, by simp [ha], ?_⟩
     linear_combination a * hc.symm
 
-/-- **A diagonal binary form with a nonzero zero represents every element.** Let $K$ be a field in
+/-- **Values represented by a nondegenerate isotropic binary diagonal form.** Let $K$ be a field in
 which $2 \neq 0$ and let $a, b \in K$ be nonzero. If $a x_0^2 + b y_0^2 = 0$ for some
 $(x_0, y_0) \neq (0, 0)$ in $K^2$, then for every $t \in K$ there are $x, y \in K$ with
 $a x^2 + b y^2 = t$.
@@ -138,7 +140,8 @@ $a x^2 + b y^2 = t$.
 This is the case of two variables of `exists_sum_mul_sq_eq_of_isotropic`.
 
 Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 9, Theorem 9.9, p. 3, and Lecture 10, proof of Lemma 10.2, p. 1 ("the
+notes, Lecture 9, Theorem 9.9, p. 3, <https://math.mit.edu/classes/18.782/2013fa/LectureNotes9.pdf>,
+and Lecture 10, proof of Lemma 10.2, p. 1 ("the
 non-degenerate quadratic form $ax^2 + by^2$ represents 0, hence it represents every element"),
 <https://math.mit.edu/classes/18.782/2013fa/LectureNotes10.pdf>. -/
 theorem exists_mul_sq_add_mul_sq_eq_of_isotropic {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
