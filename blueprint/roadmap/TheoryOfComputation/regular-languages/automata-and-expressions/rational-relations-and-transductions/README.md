@@ -24,3 +24,4 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Subsequentiality of a rational function is decidable](subsequentiality-of-a-rational-function-is-decidable.md)
 - [Origin transducers and resynchronizers](origin-transducers-and-resynchronizers/README.md)
 - [Infinitary rational relations](infinitary-rational-relations/README.md)
+- [Regular and automatic relations](regular-and-automatic-relations/README.md)
