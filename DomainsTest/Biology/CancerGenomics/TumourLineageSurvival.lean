@@ -13,17 +13,19 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Tests for the survival probability of a tumour lineage: the offspring law encodes division
-and death probabilities whose difference is the growth coefficient, a concrete growth coefficient
-gives the closed forms, and the survival probability lies strictly between `0` and `2 a`. -/
+/-! Tests for the survival probability of a tumour lineage: the offspring law's masses at `0` and
+`2`, which for `-1 ≤ a ≤ 1` are the death and division probabilities, differ by the growth
+coefficient; a concrete growth coefficient gives the closed forms; and for `0 < a < 1` the survival
+probability lies strictly between `0` and `2 a`. -/
 
 namespace DomainsTest.Biology.CancerGenomics.TumourLineageSurvival
 
 open MeasureTheory MathlibExt.Probability.GaltonWatson
   Domains.Biology.CancerGenomics.TumourLineageSurvival
 
-/-- The offspring law `binaryOffspring ((1 + a) / 2)` lets a cell die with probability
-`(1 - a) / 2` and divide with probability `(1 + a) / 2`. -/
+/-- The offspring law `binaryOffspring ((1 + a) / 2)` puts mass `ENNReal.ofReal ((1 - a) / 2)` at
+`0` (death) and mass `ENNReal.ofReal ((1 + a) / 2)` at `2` (division), for every real `a`. These
+masses are probabilities only for `-1 ≤ a ≤ 1`: at `a = 3` they are `0` and `2`. -/
 example (a : ℝ) :
     binaryOffspring ((1 + a) / 2) {0} = ENNReal.ofReal ((1 - a) / 2) ∧
       binaryOffspring ((1 + a) / 2) {2} = ENNReal.ofReal ((1 + a) / 2) := by
@@ -32,7 +34,8 @@ example (a : ℝ) :
   congr 1
   ring
 
-/-- The growth coefficient is the division probability minus the death probability. -/
+/-- For `-1 ≤ a ≤ 1` the growth coefficient `a` is the division probability minus the death
+probability. -/
 example {a : ℝ} (ha0 : -1 ≤ a) (ha1 : a ≤ 1) :
     (binaryOffspring ((1 + a) / 2)).real {2} - (binaryOffspring ((1 + a) / 2)).real {0} = a := by
   rw [measureReal_def, measureReal_def, binaryOffspring_apply_two, binaryOffspring_apply_zero,
@@ -53,8 +56,8 @@ example :
   rw [hs, hq]
   norm_num
 
-/-- The survival probability is positive and less than `2 a`: the approximation `2 a` is a strict
-upper bound. -/
+/-- For `0 < a < 1` the survival probability is positive and less than `2 a`: the approximation
+`2 a` is a strict upper bound. -/
 example {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) :
     0 < 1 - extinctionProb (binaryOffspring ((1 + a) / 2)) ∧
       1 - extinctionProb (binaryOffspring ((1 + a) / 2)) < 2 * a := by
