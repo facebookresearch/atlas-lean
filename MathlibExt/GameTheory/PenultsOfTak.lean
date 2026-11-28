@@ -47,7 +47,7 @@ penults.
 * The road contraction adapts the former `road_after_reply` in
   `MathlibExt.GameTheory.PenultsOfTak.WeightedCrossBound`, in the proof of
   `impartialTak_penult_card_ge_weightedCross`.
-* `impartialTak_isGreatest_penult_card.road_of_full_row` was originally proved in
+* `takHasRoad_of_full_row` was originally proved in
   `MathlibExt.GameTheory.PenultsOfTak.LargestPenult`.
 -/
 
@@ -241,21 +241,11 @@ public theorem not_takHasRoad_empty {n : ℕ} : ¬ takHasRoad (∅ : Finset (Fin
   rintro ⟨a, ha, -⟩
   exact Finset.notMem_empty a ha
 
-/-- **Grid adjacency as unit distance.** On the $n \times n$ board, cells $p$ and $q$ are
-orthogonally adjacent if and only if $|p_1 - q_1| + |p_2 - q_2| = 1$, using the ordinary
-absolute differences of their natural-number coordinates. -/
-public theorem takAdjacent_iff_dist_eq_one {n : ℕ} {p q : Fin n × Fin n} :
-    takAdjacent p q ↔ Nat.dist p.1.val q.1.val + Nat.dist p.2.val q.2.val = 1 := by
-  simp only [takAdjacent, Fin.ext_iff, Nat.dist]
-  omega
-
-namespace impartialTak_isGreatest_penult_card
-
 /-- **A full row gives an Impartial Tak road.** Let $S \subseteq \{0,\ldots,n-1\}^2$ be the
 occupied cells of an $n \times n$ board, and let $r \in \{0,\ldots,n-1\}$. If $(r,c) \in S$ for
 all $c \in \{0,\ldots,n-1\}$, then $S$ contains a Tak road: the cells $(r,0),\ldots,(r,n-1)$
 form an orthogonal path from the first column to the last. -/
-public theorem road_of_full_row {n : ℕ} {S : Finset (Fin n × Fin n)} (r : Fin n)
+public theorem takHasRoad_of_full_row {n : ℕ} {S : Finset (Fin n × Fin n)} (r : Fin n)
     (h : ∀ c, (r, c) ∈ S) : takHasRoad S := by
   have hn := r.isLt
   let first : Fin n := ⟨0, by omega⟩
@@ -267,7 +257,13 @@ public theorem road_of_full_row {n : ℕ} {S : Finset (Fin n × Fin n)} (r : Fin
     | succ i ih => exact (ih (by omega)).tail ⟨Or.inl ⟨rfl, Or.inl rfl⟩, h _⟩
   exact ⟨(r, first), h _, (r, last), walk _ _, Or.inl ⟨rfl, by dsimp [last]; omega⟩⟩
 
-end impartialTak_isGreatest_penult_card
+/-- **Grid adjacency as unit distance.** On the $n \times n$ board, cells $p$ and $q$ are
+orthogonally adjacent if and only if $|p_1 - q_1| + |p_2 - q_2| = 1$, using the ordinary
+absolute differences of their natural-number coordinates. -/
+public theorem takAdjacent_iff_dist_eq_one {n : ℕ} {p q : Fin n × Fin n} :
+    takAdjacent p q ↔ Nat.dist p.1.val q.1.val + Nat.dist p.2.val q.2.val = 1 := by
+  simp only [takAdjacent, Fin.ext_iff, Nat.dist]
+  omega
 
 /-- **A cut obstructs an Impartial Tak penult.** Let $S$ be a position on the $n \times n$ board,
 let $p \notin S$ be an empty cell, and let $A$ be a set of board cells. If $p \notin A$, every
@@ -288,7 +284,7 @@ public theorem not_takPenult_of_cut {n : ℕ} {S : Finset (Fin n × Fin n)}
     rcases hterminal with h | h
     · exact h
     rw [h]
-    exact impartialTak_isGreatest_penult_card.road_of_full_row p.1 (fun _ => Finset.mem_univ _)
+    exact takHasRoad_of_full_row p.1 (fun _ => Finset.mem_univ _)
   -- Collapse the side containing p to the reply q; edges either survive or contract.
   let f (x : Fin n × Fin n) := if x ∈ A then x else q
   have hmem {x} (hx : x ∈ insert q (insert p S)) : f x ∈ insert q S := by
