@@ -126,7 +126,10 @@ lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
     rw [T.extend_comp_of_unit, Category.comp_id]
   exact congrArg (fun k : T.obj Y.of ⟶ T.obj Z.of => f.of ≫ k) (h g.of)
 
-/- The hom-equivalence form of `kleisli_comp_of`, usable without unfolding `toMonad`. -/
+/-- **Kleisli composition through the hom equivalence.** Transported along `kleisliHomEquiv`, a
+composite `f ≫ g` in `Kleisli T.toMonad` is the transported `f` followed by the extension of the
+transported `g`. This is `kleisli_comp_of` stated through the hom equivalence, so clients can
+compute Kleisli composites without unfolding `toMonad`. -/
 lemma kleisli_comp_hom_equiv {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
     T.kleisliHomEquiv X Z (f ≫ g) =
       T.kleisliHomEquiv X Y f ≫ T.extend (T.kleisliHomEquiv Y Z g) :=
