@@ -23,6 +23,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - Trevisan–Vadhan PSPACE-hard problem in $\mathrm{DSPACE}(n)$ with random and downward self-reducibility (journal Theorem 34, used to prove Theorem 33)
 - Impagliazzo–Wigderson (2001) uniform derandomization (journal Theorem 29, used to prove Theorem 33)
 - Babai–Fortnow–Nisan–Wigderson / Babai–Fortnow–Lund collapse from $\mathrm{EXP} \subseteq \mathrm{P}^L/\mathrm{poly}$ to $\mathrm{EXP} \subseteq \mathrm{MA}^L$ (journal Theorem 37)
+- Symmetry of information for Kolmogorov complexity, $K(zy)\ge K(z)+K(y\mid z)-O(\log|zy|)$ (Li–Vitányi, Section 2.8, used in the proof of Lemma 23 of the ECCC edition, which gives $\mathrm{PSPACE}\subseteq\mathrm{P}^{R_K}$)
 
 ## Depends on
 

@@ -36,7 +36,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-None.
+- [Adleman's theorem: BPP is contained in P/poly](../../../randomized-and-quantum-complexity/adleman.md)
 
 ## Sources
 
