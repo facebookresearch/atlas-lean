@@ -45,7 +45,7 @@ threshold is slower than saturation near `K`.
 
 ## Main results
 
-* `alleeRhs_linearisation`: the equilibrium values at `0`, `A` and `K`, the signed derivatives
+* `alleeRhs_linearization`: the equilibrium values at `0`, `A` and `K`, the signed derivatives
   at `A` and `K`, and the exact ratio of their magnitudes and its strict upper bound of `1`.
 
 ## References
@@ -93,7 +93,7 @@ private theorem one_sub_div_inv_sub_one {a : ℝ} (ha : 0 < a) (ha₁ : a < 1) :
 `A` is `rateA = ν * r * (1 - (A / K) ^ (1 / ν)) > 0` and its derivative at `K` is
 `rateK = -(ν * r * ((K / A) ^ (1 / ν) - 1)) < 0`. The magnitude of their ratio is
 `(A / K) ^ (1 / ν)`, strictly less than `1`. -/
-theorem alleeRhs_linearisation {ν r A K : ℝ}
+theorem alleeRhs_linearization {ν r A K : ℝ}
     (hν : 0 < ν) (hr : 0 < r) (hA : 0 < A) (hAK : A < K) :
     let f := alleeRhs ν r A K
     let rateA := ν * r * (1 - (A / K) ^ (1 / ν))
