@@ -26,3 +26,4 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Uniformization of relations](uniformization-of-relations/README.md)
 - [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](whether-a-finite-valued-transducer-has-an-equiva.md)
 - [Origin transducers and resynchronizers](origin-transducers-and-resynchronizers/README.md)
+- [Infinitary rational relations](infinitary-rational-relations/README.md)
