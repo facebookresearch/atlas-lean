@@ -163,9 +163,8 @@ lemma homologyIsoOfEq_inv_naturality
   subst h
   simp [homologyIsoOfEq]
 
-/-- In a concrete category, transport between equal homology degrees preserves the
-heterogeneous underlying element. The category, morphism, carrier and grading universes
-are independent. -/
+/-- Applying equal-degree homology transport gives an element heterogeneously equal to
+the original element. -/
 lemma homologyIsoOfEq_hom_apply_heq
     {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
     {FC : C → C → Type wF} {CC : C → Type wC}
@@ -173,9 +172,9 @@ lemma homologyIsoOfEq_hom_apply_heq
     {ι : Type w} {c : ComplexShape ι} (K : HomologicalComplex C c)
     {p q : ι} (h : p = q) [K.HasHomology p] [K.HasHomology q]
     (x : ToType (K.homology p)) :
-    HEq x ((K.homologyIsoOfEq h).hom x) := by
+    HEq ((K.homologyIsoOfEq h).hom x) x := by
   cases h
-  change HEq x (ConcreteCategory.hom (𝟙 (K.homology p)) x)
+  change HEq (ConcreteCategory.hom (𝟙 (K.homology p)) x) x
   rw [ConcreteCategory.id_apply]
 
 section EqualityTransportCoherence

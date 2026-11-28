@@ -222,4 +222,33 @@ example :
   exact (forget₂ (ModuleCat R) AddCommGrpCat).bounded_mapHomologicalComplex_obj_iff
     boundedSingle.obj
 
+private def singleOne : boundedSingle.obj.X 0 := singleIso.inv.hom (1 : R)
+
+private lemma singleOne_coordinate : singleIso.hom.hom singleOne = 1 :=
+  ConcreteCategory.congr_hom singleIso.inv_hom_id (1 : R)
+
+private lemma boundedOne_image :
+    singleIso.hom.hom
+      (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+        singleOne) = 3 := by
+  rw [CategoryTheory.Functor.mapCochainComplexBounded_map_f]
+  change singleIso.hom.hom ((3 : ℤ) • singleOne) = 3
+  rw [map_zsmul, singleOne_coordinate]
+  decide
+
+/-- The bounded-functor coordinate is moved from one to three. -/
+example :
+    singleIso.hom.hom
+      (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+        singleOne) = 3 := boundedOne_image
+
+/-- The selected bounded-complex point is not fixed by the actual mapped morphism. -/
+example :
+    (((((𝟭 (ModuleCat R)).mapCochainComplexBounded).map boundedTriple).hom.f 0).hom
+      singleOne) ≠ singleOne := by
+  intro h
+  have hx := congrArg singleIso.hom.hom h
+  rw [boundedOne_image, singleOne_coordinate] at hx
+  exact (by decide : (3 : R) ≠ 1) hx
+
 end CochainPairingBoundedZModTests
