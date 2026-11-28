@@ -97,22 +97,9 @@ theorem hj : (15 / 2 : ℚ) ∈ Rat.idealAtPrimes
 theorem hpj : (p₁₇ : ℚ) = 2 * 1 ^ 2 * (1 + 15 / 2) := by
   norm_num
 
-/-- $(2 \cdot 17, 3)_2 = -1$. -/
-example : padicHilbertSymbol 2
-    (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 2 two_ne_zero * p₁₇))
-    (Units.map (Rat.castHom ℚ_[2]).toMonoidHom q₃) = -1 :=
-  Rat.padicHilbertSymbol_two_two_mul_eq_neg_one hp8 hq8
-
-/-- $(-2 \cdot 17, 3)_2 = 1$. -/
-example : padicHilbertSymbol 2
-    (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 (-2) (by norm_num) * p₁₇))
-    (Units.map (Rat.castHom ℚ_[2]).toMonoidHom q₃) = 1 :=
-  Rat.padicHilbertSymbol_two_neg_two_mul_eq_one hp8 hq8
-
-/-- $(-1, 3)_{17} = 1$, as $17 \equiv 1 \pmod 8$. -/
-example : padicHilbertSymbol 17 (Units.map (Rat.castHom ℚ_[17]).toMonoidHom (-1))
-    (Units.map (Rat.castHom ℚ_[17]).toMonoidHom q₃) = 1 :=
-  Rat.padicHilbertSymbol_neg_one_eq_one q₃ (Or.inl (by decide)) (Or.inl (by decide))
+/-- $17 \equiv 1 \pmod{8\mathbb{Z}_{(2)}}$ in the form $17 = 1 + 8x$ with $x$ of odd denominator. -/
+example : ∃ x : ℚ, Odd x.den ∧ (p₁₇ : ℚ) = 1 + 8 * x :=
+  Rat.exists_odd_den_eq_add_eight_mul hp8
 
 /-- An odd prime where $(34, 3)_\ell = -1$ is $\equiv 1, 3 \pmod 8$ and not in
 $\mathbb{P}^{[3]}(3)$. -/
@@ -128,9 +115,7 @@ example : ∃ ℓ : Nat.Primes, (ℓ : ℕ) ≠ 2 ∧
     ℓ ∈ Rat.quaternionRamifiedPrimes (-2 * p₁₇) q₃ ∩ Rat.quaternionRamifiedPrimes (2 * p₁₇) q₃ :=
   Rat.exists_odd_prime_mem_quaternionRamifiedPrimes_inter (by norm_num) hp8 hq8 hp hq hpj hj
 
-#check @Rat.padicHilbertSymbol_two_two_mul_eq_neg_one
-#check @Rat.padicHilbertSymbol_two_neg_two_mul_eq_one
-#check @Rat.padicHilbertSymbol_neg_one_eq_one
+#check @Rat.exists_odd_den_eq_add_eight_mul
 #check @Rat.mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one
 #check @Rat.exists_odd_prime_mem_quaternionRamifiedPrimes_inter
 

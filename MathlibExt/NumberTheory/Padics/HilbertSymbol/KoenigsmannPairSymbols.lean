@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Padics.HilbertSymbol.OddPrimeFromReciprocity
+public import MathlibExt.NumberTheory.Padics.HilbertSymbol.KoenigsmannOneModEight
 public import MathlibExt.Algebra.Quaternion.RamifiedPrimes
 public import MathlibExt.NumberTheory.Rat.IntegralAtPrimes
 
@@ -21,11 +22,11 @@ $\mathbb{P}(p, q) = \Delta_{-2p,q} \cap \Delta_{2p,q}$ is shown to be nonempty. 
 Corollary 15 is not yet formalized, so the membership $(p, q) \in \Psi$ is replaced by the explicit
 consequences the proof uses:
 
-* $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ give $(2p, q)_2 = -1$ and
-  $(-2p, q)_2 = 1$ (`Rat.padicHilbertSymbol_two_two_mul_eq_neg_one`,
-  `Rat.padicHilbertSymbol_two_neg_two_mul_eq_one`);
-* at an odd prime $\ell \equiv 1, 3 \pmod 8$ with $\ell \equiv 1 \pmod 8$ or $v_\ell(q)$ even,
-  $(-1, q)_\ell = 1$ (`Rat.padicHilbertSymbol_neg_one_eq_one`);
+* $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ give $(2p, q)_2 = -1$
+  (`padicHilbertSymbol.two_mul_left_of_rat_one_three`, with the congruences turned into that
+  lemma's form by `Rat.exists_odd_den_eq_add_eight_mul`);
+* at an odd prime $\ell$ with $\ell \equiv 1 \pmod 8$ or $v_\ell(q)$ even, $(-1, q)_\ell = 1$
+  (`padicHilbertSymbol.neg_one_left_eq_one_of_rat`);
 * the conditions on $p$ and $q$ from $\Phi_1 \times \Phi_3$ and $p \in 2(\mathbb{Q}^\times)^2
   (1 + J(R^{[3]}_q))$ force an odd prime $\ell$ with $(2p, q)_\ell = -1$ to satisfy
   $\ell \equiv 1, 3 \pmod 8$ and $\ell \notin \mathbb{P}^{[3]}(q)$
@@ -58,31 +59,6 @@ private theorem padicNorm_add_of_lt_of_eq_one {ℓ : ℕ} [Fact ℓ.Prime] {z c 
     (hz : padicNorm ℓ z < 1) (hc : padicNorm ℓ c = 1) : padicNorm ℓ (z + c) = 1 := by
   rw [padicNorm.add_eq_max_of_ne (by rw [hc]; exact hz.ne), hc]
   exact max_eq_right hz.le
-
-/-- A rational $t$ with $|t - c|_2 \le 1/8$ for an odd integer $c$ is a unit of $\mathbb{Z}_2$ whose
-residue modulo $8$ is $c$. -/
-private theorem exists_unit_two_of_padicNorm_sub_le {t : ℚ} {c : ℤ} (hc : Odd c)
-    (ht : padicNorm 2 (t - c) ≤ 1 / 8) :
-    ∃ u : ℤ_[2]ˣ, ((u : ℤ_[2]) : ℚ_[2]) = t ∧ PadicInt.toZModPow 3 (u : ℤ_[2]) = c := by
-  have hc1 : padicNorm 2 (c : ℚ) = 1 := by
-    rw [padicNorm.int_eq_one_iff]
-    exact fun h => by
-      obtain ⟨k, hk⟩ := hc
-      omega
-  have h1 : padicNorm 2 t = 1 := by
-    have := padicNorm_add_of_lt_of_eq_one (ℓ := 2) (lt_of_le_of_lt ht (by norm_num)) hc1
-    rwa [sub_add_cancel] at this
-  obtain ⟨u, hu⟩ := exists_padicInt_unit_of_padicNorm_eq_one h1
-  refine ⟨u, hu, ?_⟩
-  have hnorm : ‖(u : ℤ_[2]) - (c : ℤ_[2])‖ ≤ (2 : ℝ) ^ (-((3 : ℕ) : ℤ)) := by
-    rw [PadicInt.norm_def, PadicInt.coe_sub, hu, PadicInt.coe_intCast, ← Rat.cast_intCast,
-      ← Rat.cast_sub, Padic.eq_padicNorm]
-    have : ((padicNorm 2 (t - c) : ℚ) : ℝ) ≤ ((1 / 8 : ℚ) : ℝ) := by exact_mod_cast ht
-    refine this.trans (le_of_eq ?_)
-    norm_num
-  have hmem := (PadicInt.norm_le_pow_iff_mem_span_pow _ 3).1 (by exact_mod_cast hnorm)
-  rw [← PadicInt.ker_toZModPow, RingHom.mem_ker, map_sub, sub_eq_zero, map_intCast] at hmem
-  exact hmem
 
 /-- The Legendre symbol of the representative of a residue is the quadratic character of the
 residue. -/
@@ -133,92 +109,43 @@ private theorem padicValRat_two {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)
   have := zpow_right_injective₀ (zero_lt_one.trans hℓ1) hℓ1.ne' (h1.trans (zpow_zero _).symm)
   omega
 
-/-- **The dyadic symbols of Koenigsmann's pair: $(2p, q)_2 = -1$.** Let $p, q$ be nonzero
-rationals with $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, stated as
-$|p - 1|_2 \le 1/8$ and $|q - 3|_2 \le 1/8$. Then the $2$-adic Hilbert symbol of the images of
-$2p$ and $q$ in $\mathbb{Q}_2$ is $(2p, q)_2 = -1$.
+/-- A rational $y$ with $|y|_2 \le 1$ has an odd denominator. -/
+private theorem odd_den_of_padicNorm_le_one {y : ℚ} (h : padicNorm 2 y ≤ 1) : Odd y.den := by
+  by_contra hd
+  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hd
+  have hnum : ¬(2 : ℤ) ∣ y.num := by
+    intro hn
+    have h2 : 2 ∣ Nat.gcd y.num.natAbs y.den := Nat.dvd_gcd (Int.natCast_dvd.1 hn) hd
+    rw [Nat.Coprime.gcd_eq_one y.reduced] at h2
+    exact absurd h2 (by decide)
+  have h1 : padicNorm 2 (y.num : ℚ) = 1 := (padicNorm.int_eq_one_iff _).2 (by exact_mod_cast hnum)
+  have h2 : padicNorm 2 ((y.den : ℤ) : ℚ) < 1 :=
+    (padicNorm.int_lt_one_iff _).2 (by exact_mod_cast hd)
+  have hd0 : ((y.den : ℤ) : ℚ) ≠ 0 := by exact_mod_cast y.den_nz
+  have hpos : 0 < padicNorm 2 ((y.den : ℤ) : ℚ) := (IsAbsoluteValue.abv_pos (padicNorm 2)).2 hd0
+  have hy : y = (y.num : ℚ) / ((y.den : ℤ) : ℚ) := by
+    rw [Int.cast_natCast]; exact (Rat.num_div_den y).symm
+  rw [hy, padicNorm.div, h1, div_le_one hpos] at h
+  linarith
 
-The proof: $p$ and $q$ are units of $\mathbb{Z}_2$ with residues $1$ and $3$ modulo $8$, so
-$\varepsilon(p) = 0$ and $\omega(q) = 1$; with $\alpha = 1$ and $\beta = 0$ the formula
-`padicHilbertSymbol.eq_formula_two` gives $(2p, q)_2 = (-1)^{0 + 1} = -1$.
-
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-p. 14, proof of Proposition 16(a): "Since $p \equiv 1 \pmod{8\mathbb{Z}_{(2)}}$ and
-$q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, we have, by Observation 5, $(2p, q)_2 = -1$." -/
-theorem padicHilbertSymbol_two_two_mul_eq_neg_one {p q : ℚˣ}
-    (hp : padicNorm 2 ((p : ℚ) - 1) ≤ 1 / 8) (hq : padicNorm 2 ((q : ℚ) - 3) ≤ 1 / 8) :
-    padicHilbertSymbol 2 (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 2 two_ne_zero * p))
-      (Units.map (Rat.castHom ℚ_[2]).toMonoidHom q) = -1 := by
-  obtain ⟨u, hu, hu8⟩ := exists_unit_two_of_padicNorm_sub_le (c := 1) odd_one (by simpa using hp)
-  obtain ⟨v, hv, hv8⟩ := exists_unit_two_of_padicNorm_sub_le (c := 3) (by decide)
-    (by simpa using hq)
-  rw [padicHilbertSymbol.eq_formula_two _ _ 1 0 u v (by simp [hu]) (by simp [hv])]
-  rw [hu8, hv8]
-  decide
-
-/-- **The dyadic symbols of Koenigsmann's pair: $(-2p, q)_2 = 1$.** Let $p, q$ be nonzero
-rationals with $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, stated as
-$|p - 1|_2 \le 1/8$ and $|q - 3|_2 \le 1/8$. Then the $2$-adic Hilbert symbol of the images of
-$-2p$ and $q$ in $\mathbb{Q}_2$ is $(-2p, q)_2 = 1$.
-
-The proof: $-p$ and $q$ are units of $\mathbb{Z}_2$ with residues $7$ and $3$ modulo $8$, so
-$\varepsilon(-p) = \varepsilon(q) = 1$ and $\omega(q) = 1$; with $\alpha = 1$ and $\beta = 0$ the
-formula `padicHilbertSymbol.eq_formula_two` gives $(-2p, q)_2 = (-1)^{1 + 1} = 1$.
-
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, pp. 14–15, proof of Proposition 16(a), where
-$(2p, q)_2 = -1$ is read off Observation 5 (p. 4) for $p \equiv 1$, $q \equiv 3
-\pmod{8\mathbb{Z}_{(2)}}$; the companion value $(-2p, q)_2 = 1$, meaning
-$2 \notin \Delta_{-2p,q}$, is the same computation with Serre's formula (J.-P. Serre,
-*A Course in Arithmetic*, Chapter III, §1.2, Theorem 1, p. 20, the case $p = 2$). -/
-theorem padicHilbertSymbol_two_neg_two_mul_eq_one {p q : ℚˣ}
-    (hp : padicNorm 2 ((p : ℚ) - 1) ≤ 1 / 8) (hq : padicNorm 2 ((q : ℚ) - 3) ≤ 1 / 8) :
-    padicHilbertSymbol 2
-      (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 (-2) (by norm_num) * p))
-      (Units.map (Rat.castHom ℚ_[2]).toMonoidHom q) = 1 := by
-  obtain ⟨u, hu, hu8⟩ := exists_unit_two_of_padicNorm_sub_le (c := 1) odd_one (by simpa using hp)
-  obtain ⟨v, hv, hv8⟩ := exists_unit_two_of_padicNorm_sub_le (c := 3) (by decide)
-    (by simpa using hq)
-  rw [padicHilbertSymbol.eq_formula_two _ _ 1 0 (-u) v (by simp [hu]) (by simp [hv])]
-  rw [Units.val_neg, map_neg, hu8, hv8]
-  decide
-
-/-- **$(-1, q)_\ell = 1$ at primes $\ell \equiv 1, 3 \pmod 8$ outside $\mathbb{P}^{[3]}(q)$.** Let
-$q$ be a nonzero rational and $\ell$ a prime with $\ell \equiv 1$ or $3 \pmod 8$. If
-$\ell \equiv 1 \pmod 8$ or $v_\ell(q)$ is even, the $\ell$-adic Hilbert symbol of the images of
-$-1$ and $q$ in $\mathbb{Q}_\ell$ is $(-1, q)_\ell = 1$.
-
-That $\ell$ is odd follows from $\ell \equiv 1, 3 \pmod 8$, so it is not a hypothesis.
-
-The proof: with $q = \ell^\beta v$, $\beta = v_\ell(q)$, the formula
-`padicHilbertSymbol.eq_formula_of_ne_two` gives $(-1, q)_\ell = \left(\frac{-1}{\ell}\right)^\beta$,
-and $\left(\frac{-1}{\ell}\right) = 1$ for $\ell \equiv 1 \pmod 4$ (`legendreSym.at_neg_one`).
-
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-read in the preprint arXiv:1011.3424v2, pp. 14–15, proof of Proposition 16(a): "this
-implies that $l \in \{1, 3\} + 8\mathbb{Z}_{(2)}$ and $l \notin \mathbb{P}^{[3]}(q)$. These two
-conditions imply $(-1, q)_l = 1$." Here $l \notin \mathbb{P}^{[3]}(q)$ for such $l$ means
-$l \equiv 1 \pmod 8$ or $v_l(q)$ even. -/
-theorem padicHilbertSymbol_neg_one_eq_one {ℓ : ℕ} [Fact ℓ.Prime] (q : ℚˣ)
-    (hℓ : ℓ % 8 = 1 ∨ ℓ % 8 = 3) (h : ℓ % 8 = 1 ∨ Even (padicValRat ℓ (q : ℚ))) :
-    padicHilbertSymbol ℓ (Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (-1))
-      (Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom q) = 1 := by
-  have hℓ2 : ℓ ≠ 2 := by omega
-  obtain ⟨v, hv⟩ := exists_eq_zpow_mul_unit (ℓ := ℓ) q
-  rw [padicHilbertSymbol.eq_formula_of_ne_two hℓ2 _ _ 0 _ (-1) v (by simp) hv]
-  simp only [zero_mul, Int.natAbs_zero, pow_zero, one_mul, mul_one, Units.val_neg,
-    Units.val_one, map_neg, map_one]
-  rw [legendreSym_val, ← legendreSym_val]
-  have hneg : legendreSym ℓ (((-1 : ZMod ℓ).val : ℕ) : ℤ) = legendreSym ℓ (-1) := by
-    rw [legendreSym_val, legendreSym, Int.cast_neg, Int.cast_one]
-  rw [hneg, legendreSym.at_neg_one hℓ2]
-  rcases h with h1 | he
-  · rw [ZMod.χ₄_nat_one_mod_four (by omega), one_pow]
-  · rcases hℓ with h1 | h3
-    · rw [ZMod.χ₄_nat_one_mod_four (by omega), one_pow]
-    · rw [ZMod.χ₄_nat_three_mod_four (by omega)]
-      exact (Int.natAbs_even.2 he).neg_one_pow
+/-- **Congruences modulo $8\mathbb{Z}_{(2)}$ as $t = c + 8x$ with $x \in \mathbb{Z}_{(2)}$.** A
+rational $t$ with $|t - c|_2 \le 1/8$, that is, $t \equiv c \pmod{8\mathbb{Z}_{(2)}}$, is
+$c + 8x$ for a rational $x$ with odd denominator, the form of the hypotheses of
+`padicHilbertSymbol.two_mul_left_of_rat_one_three`. -/
+theorem exists_odd_den_eq_add_eight_mul {t c : ℚ} (h : padicNorm 2 (t - c) ≤ 1 / 8) :
+    ∃ x : ℚ, Odd x.den ∧ t = c + 8 * x := by
+  refine ⟨(t - c) / 8, odd_den_of_padicNorm_le_one ?_, by ring⟩
+  have h8 : padicNorm 2 (8 : ℚ) = 1 / 8 := by
+    have h : padicNorm 2 (((2 : ℕ) : ℚ) ^ (3 : ℕ)) = 1 / 8 := by
+      rw [padicNorm.eq_zpow_of_ne_zero (by norm_num), padicValRat.pow,
+        padicValRat.self (by norm_num)]
+      norm_num
+    rw [← h]
+    norm_num
+  rw [padicNorm.div, h8]
+  have : padicNorm 2 (t - c) / (1 / 8) = 8 * padicNorm 2 (t - c) := by ring
+  rw [this]
+  linarith
 
 /-- A unit of $\mathbb{Z}_\ell$ within distance $< 1$ of $1$ has residue $1$. -/
 private theorem toZMod_eq_one_of_norm_sub_lt {ℓ : ℕ} [Fact ℓ.Prime] {w : ℤ_[ℓ]}
@@ -346,11 +273,12 @@ This is Proposition 16(a) with the membership $(p, q) \in \Psi$ replaced by the 
 consequences its proof uses; the definition of $\Psi$ (Corollary 15) is not yet formalized. The
 source also has $p > 0$ (from $p \in \Phi_1$); the proof does not use it.
 
-The proof: $(2p, q)_2 = -1$ (`Rat.padicHilbertSymbol_two_two_mul_eq_neg_one`); as $q > 0$, Hilbert
-reciprocity gives an odd prime $\ell$ with $(2p, q)_\ell = -1$
+The proof: $(2p, q)_2 = -1$ (`padicHilbertSymbol.two_mul_left_of_rat_one_three`, with the
+congruences in its form by `Rat.exists_odd_den_eq_add_eight_mul`); as $q > 0$, Hilbert reciprocity
+gives an odd prime $\ell$ with $(2p, q)_\ell = -1$
 (`Rat.exists_odd_prime_padicHilbertSymbol_eq_neg_one`); then $\ell \equiv 1, 3 \pmod 8$ and
 $\ell \notin \mathbb{P}^{[3]}(q)$ (`Rat.mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one`), so
-$(-1, q)_\ell = 1$ (`Rat.padicHilbertSymbol_neg_one_eq_one`), and by bilinearity
+$(-1, q)_\ell = 1$ (`padicHilbertSymbol.neg_one_left_eq_one_of_rat`), and by bilinearity
 (`padicHilbertSymbol.mul_left`) $(-2p, q)_\ell = (-1, q)_\ell (2p, q)_\ell = -1$. Both symbols
 being $-1$ means $\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}$
 (`Rat.mem_quaternionRamifiedPrimes_iff`).
@@ -372,14 +300,25 @@ theorem exists_odd_prime_mem_quaternionRamifiedPrimes_inter {p q : ℚˣ} (hq0 :
     (hj : j ∈ idealAtPrimes {r : Nat.Primes | Odd (padicValRat r (q : ℚ)) ∧ (r : ℕ) % 8 = 3}) :
     ∃ ℓ : Nat.Primes, (ℓ : ℕ) ≠ 2 ∧
       ℓ ∈ quaternionRamifiedPrimes (-2 * p) q ∩ quaternionRamifiedPrimes (2 * p) q := by
+  obtain ⟨xp, hxp, hp1⟩ := exists_odd_den_eq_add_eight_mul hp8
+  obtain ⟨xq, hxq, hq3⟩ := exists_odd_den_eq_add_eight_mul hq8
+  have h2 := (padicHilbertSymbol.two_mul_left_of_rat_one_three (p : ℚ) (q : ℚ) ⟨xp, hxp, hp1⟩
+    ⟨xq, hxq, hq3⟩ (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 2 two_ne_zero * p))
+    (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 (-2) (by norm_num) * p))
+    (Units.map (Rat.castHom ℚ_[2]).toMonoidHom q) (by simp) (by simp) rfl).1
   obtain ⟨ℓ, hℓ2, hℓ⟩ := exists_odd_prime_padicHilbertSymbol_eq_neg_one
-    (a := Units.mk0 2 two_ne_zero * p) hq0 (padicHilbertSymbol_two_two_mul_eq_neg_one hp8 hq8)
+    (a := Units.mk0 2 two_ne_zero * p) hq0 h2
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
   obtain ⟨h18, hn3⟩ := mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one hp hq hpj hj hℓ2 hℓ
-  have hneg1 := padicHilbertSymbol_neg_one_eq_one (ℓ := ℓ) q h18 (by
+  have hm1 : Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (-1 : ℚˣ) = -1 := by
+    ext; simp
+  have hneg1 : padicHilbertSymbol ℓ (Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (-1))
+      (Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom q) = 1 := by
+    rw [hm1]
+    refine padicHilbertSymbol.neg_one_left_eq_one_of_rat hℓ2 (q : ℚ) _ rfl ?_
     rcases h18 with h1 | h3
     · exact Or.inl h1
-    · exact Or.inr (Int.not_odd_iff_even.1 fun ho => hn3 ⟨ho, h3⟩))
+    · exact Or.inr (Int.not_odd_iff_even.1 fun ho => hn3 ⟨ho, h3⟩)
   have hmul : Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (Units.mk0 (-2) (by norm_num) * p) =
       Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (-1) *
         Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (Units.mk0 2 two_ne_zero * p) := by
