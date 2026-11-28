@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 import Mathlib.Tactic
 
 @[expose] public section
@@ -29,6 +30,11 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time_univ
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.isTopoOrder_of_pairwise
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.scanDeps
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.CacheValid
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_valid
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_ret
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
@@ -80,5 +86,15 @@ example : (P3.bottomUp order3 fun _ => none).ret 2 = some 2 ∧
     exact h
   · rw [P3.bottomUp_time]
     decide
+
+example : (P3.memo 2 fun _ => none).ret.1 = 2 := by
+  have hsol : ∀ j, P3.solution j = j.val := by
+    have h : (fun j : Fin 3 => j.val) = P3.solution :=
+      P3.eq_solution (g := fun j : Fin 3 => j.val) (fun x => by fin_cases x <;> decide)
+    intro j
+    rw [← h]
+  have h := P3.memo_ret 2 (C := fun _ => none) (fun x v hx => by simp at hx)
+  rw [hsol 2] at h
+  exact h
 
 end CslibTest
