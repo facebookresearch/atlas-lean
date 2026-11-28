@@ -13,7 +13,7 @@ $$
 
 The planner evaluates the objective at a point of small $\alpha_{\lambda}$, and a batch is obtained by using several values of $\lambda$ at once.
 
-The two displays are different functions, and they do not agree at $\lambda = 0$: with one observation of value $f_1 = 1$, $s \equiv 1$ while $\alpha_0 = p_1/(p_1 + p_{\mathrm{u}}) < 1$ everywhere. What holds is that $\alpha_0$ approaches $s$ wherever the kernel mass dominates the uniform term. Both denominators are positive, so both functions are defined everywhere on $\mathcal{X}$.
+The two displays are different functions, and they need not agree at $\lambda = 0$: with one observation of value $f_1 = 1$, $s \equiv 1$ while $\alpha_0 = p_1/(p_1 + p_{\mathrm{u}}) < 1$ everywhere. What holds is that $\alpha_0$ approaches $s$ wherever the kernel mass dominates the uniform term. Both denominators are positive, so both functions are defined everywhere on $\mathcal{X}$.
 
 The parameter acts pointwise and monotonically: $\alpha_{\lambda}(\boldsymbol{x})$ is increasing in $\lambda$ with derivative $p_{\mathrm{u}}/(\sum_k p_k + p_{\mathrm{u}}) \in (0,1]$, near zero where observations are dense and near one where they are sparse, so a large positive $\lambda$ raises the value of unexplored regions and a large negative $\lambda$ lowers it. This is an algebraic property of the family; where the minimizer moves is not determined by it. Existence of a minimizer needs more than positivity, for instance a compact domain with continuous densities; the source instead searches by uniform sampling with local refinement, which returns an approximate minimizer. The convention is minimization of the objective; for maximization, negate the objective values and the whole expression, not $\lambda$ alone.
 

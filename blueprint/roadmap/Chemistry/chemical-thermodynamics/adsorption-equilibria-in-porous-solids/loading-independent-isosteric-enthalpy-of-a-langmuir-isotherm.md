@@ -36,5 +36,6 @@ $-\Delta H/R$.
 ## Sources
 
 - L. Zhang, M. D. Allendorf, R. Balderas-Xicohténcatl, D. P. Broom, G. S. Fanourgakis, G. E. Froudakis, T. Gennett, K. E. Hurst, S. Ling, C. Milanese, P. A. Parilla, D. Pontiroli, M. Riccò, S. Shulda, V. Stavila, T. A. Steriotis, C. J. Webb, M. Witman and M. Hirscher, "Fundamentals of hydrogen storage in nanoporous materials", *Progress in Energy* 4, 042013 (2022), [doi.org](https://doi.org/10.1088/2516-1083/ac8d44), section 2.1 (the Langmuir case: energetically equivalent sites, no adsorbate–adsorbate interactions,
-$\Delta H_{st}$ constant as a function of loading).
+$\Delta H_{st}$ constant as a function of loading), stated qualitatively; the closed form is the computation in the
+  expansion from the definition of the isosteric enthalpy.
 - R. Nix, *Surface Science*, LibreTexts Chemistry (Queen Mary, University of London), Section 3.3, "Langmuir Isotherm from a Kinetics Consideration", Assumptions 1 and 2 and the displayed equations $P(1-\theta)/\theta = B(T)$ and $\theta = bP/(1+bP)$, [chem.libretexts.org](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Surface_Science_%28Nix%29/03:_The_Langmuir_Isotherm/3.03:_Langmuir_Isotherm_from_a_Kinetics_Consideration).

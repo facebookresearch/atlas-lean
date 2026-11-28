@@ -36,4 +36,4 @@ which gives the linear term without differentiating the square root at zero.
 
 ## Sources
 
-- A. H. Castro Neto, F. Guinea, N. M. R. Peres, K. S. Novoselov and A. K. Geim, "The electronic properties of graphene", *Reviews of Modern Physics* 81, 109–162 (2009), [doi.org](https://doi.org/10.1103/RevModPhys.81.109); equation numbers from arXiv:0709.1163v2, Eqs. (3), (6) and (7).
+- A. H. Castro Neto, F. Guinea, N. M. R. Peres, K. S. Novoselov and A. K. Geim, "The electronic properties of graphene", *Reviews of Modern Physics* 81, 109–162 (2009), [doi.org](https://doi.org/10.1103/RevModPhys.81.109); equation numbers from arXiv:0709.1163v2, Eqs. (3), (6) with $t' = 0$ (nearest-neighbour hopping only), and (7).

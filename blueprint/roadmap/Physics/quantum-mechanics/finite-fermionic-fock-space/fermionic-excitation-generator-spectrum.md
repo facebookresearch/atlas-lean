@@ -34,4 +34,4 @@ $A$ maps each occupation state with all $q_i$ occupied and all $p_i$ empty to $\
 
 ## Sources
 
-- Jakob S. Kottmann, Abhinav Anand and Alán Aspuru-Guzik, *A feasible approach for automatically differentiable unitary coupled-cluster on quantum computers*, Chem. Sci. 12 (2021) 3497–3508, <https://doi.org/10.1039/d0sc06627c> (PMC8179519), Eqs. (3)–(5), (8), (10)–(12) and (31)–(33), and ESI.
+- Jakob S. Kottmann, Abhinav Anand and Alán Aspuru-Guzik, *A feasible approach for automatically differentiable unitary coupled-cluster on quantum computers*, Chem. Sci. 12 (2021) 3497–3508, <https://doi.org/10.1039/d0sc06627c> (PMC8179519), Eqs. (3)–(5), (8) and (10)–(12), with Eq. (33) the fermionic formula for $P_0$ (Eqs. (31)–(32) its single and double cases), and ESI.

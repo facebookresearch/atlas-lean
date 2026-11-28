@@ -47,3 +47,4 @@ operator on $\ell^2(\Lambda;\mathbb{C}^m)$ to multiplication by its periodic Blo
 ## Sources
 
 - A. H. Castro Neto, F. Guinea, N. M. R. Peres, K. S. Novoselov and A. K. Geim, "The electronic properties of graphene", *Reviews of Modern Physics* 81, 109–162 (2009), [doi.org](https://doi.org/10.1103/RevModPhys.81.109); equation numbers from arXiv:0709.1163v2, Eq. (6) with $t' = 0$ and Eq. (16) (Fourier convention).
+- C. L. Fefferman, J. P. Lee-Thorp and M. I. Weinstein, "Honeycomb Schrödinger operators in the strong binding regime", *Communications on Pure and Applied Mathematics* 71, 1178–1270 (2018), [doi.org](https://doi.org/10.1002/cpa.21735); numbers from arXiv:1610.04930v2, Section 1.2, (1.1)–(1.4): the discrete nearest-neighbour equations on $\ell^2(\mathbb{Z}^2) \times \ell^2(\mathbb{Z}^2)$, their Fourier representation by the $2\times2$ Bloch matrix, and the bands $E_\pm(k) = \pm|t|\,|1 + e^{ik\cdot v_1} + e^{ik\cdot v_2}|$.

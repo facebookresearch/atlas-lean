@@ -35,4 +35,4 @@ With $V=\psi$ and $I=-\psi'$, $(V,I)$ is a [steady state of the passive cable](.
 
 ## Sources
 
-- M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare, Spring 2014, lecture notes, Lecture 25: Diffuse double layer structure, Sec. 1 and Sec. 1.1, Eqs. (5)–(6). [Lecture PDF](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec25.pdf); [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/)
+- M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare, Spring 2014, lecture notes, Lecture 25: Diffuse double layer structure, Sec. 1 and Sec. 1.1, Eqs. (2)–(6) (Eq. (5): $\lambda_D^2=\varepsilon k_BT/\sum_i(z_ie)^2\nu_ic_0$ for general species $i$ with bulk concentrations $\nu_ic_0$; Eq. (6): $C_D^{DH}=\varepsilon/\lambda_D$). [Lecture PDF](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec25.pdf); [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/)

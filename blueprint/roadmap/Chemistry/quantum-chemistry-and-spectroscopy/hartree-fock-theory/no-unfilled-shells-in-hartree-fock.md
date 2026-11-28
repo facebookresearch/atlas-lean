@@ -30,4 +30,4 @@ Replace $\varphi_k$ by $\varphi$ once. By the energy formula, $0\le E_R(\tilde\P
 
 ## Sources
 
-- Volker Bach, Elliott H. Lieb, Michael Loss and Jan Philip Solovej, *There are no unfilled shells in unrestricted Hartree-Fock theory*, Phys. Rev. Lett. 72 (1994) 2981–2983, <https://doi.org/10.1103/PhysRevLett.72.2981>; numbers from arXiv:cond-mat/9307066v1, Theorem, Eq. (5) and the proof following it. <https://arxiv.org/abs/cond-mat/9307066v1>
+- Volker Bach, Elliott H. Lieb, Michael Loss and Jan Philip Solovej, *There are no unfilled shells in unrestricted Hartree-Fock theory*, Phys. Rev. Lett. 72 (1994) 2981–2983, <https://doi.org/10.1103/PhysRevLett.72.2981>; numbers from arXiv:cond-mat/9307066v1, Theorem, Eq. (5) and the proof following it; the displayed inequality is that proof's step written for an arbitrary occupied orbital $\varphi_k$. <https://arxiv.org/abs/cond-mat/9307066v1>

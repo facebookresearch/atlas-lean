@@ -2,7 +2,7 @@
 
 In a zero-current equilibrium state with identical terminals, the molar Gibbs energy of the cell reaction is $\Delta_rG_{\mathrm{cell}}=-zFE_{\mathrm{cell,eq}}$; without a liquid junction this gives $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)$, and a junction of potential $E_j$ adds $E_j$.
 
-Consider a galvanic cell with electron number $z>0$ (positive, and non-integer if the reaction equation is rescaled) and cell reaction with stoichiometric numbers $\nu_i$,
+Consider a galvanic cell with electron number $z>0$ (positive, and possibly non-integer if the reaction equation is rescaled) and cell reaction with stoichiometric numbers $\nu_i$,
 as in [the cell reaction and its electron number](cell-reaction-and-its-electron-number.md), where each ion is
 indexed by the phase it occupies. Assume:
 

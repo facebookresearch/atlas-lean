@@ -31,6 +31,7 @@ Graduate level. IAST is the default prediction of CO2/N2, CO2/CH4 and hydrocarbo
 
 ## Depends on
 
+- [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
 - [Reduced spreading pressure](reduced-spreading-pressure.md)
 
 ## Proof depends on

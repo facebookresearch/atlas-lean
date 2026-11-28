@@ -16,10 +16,11 @@ $$
 
 ## Context
 
-Research. Expanding $G$ into Pauli strings and applying the two-term shift rule to each costs a number of evaluations growing exponentially with the excitation rank $n$; this rule needs four for any $n$ and any fermion-to-qubit encoding. The authors also give a two-term variant whose exactness requires real matrix elements of the surrounding circuit and observable (for example real $Y|0\rangle$, real circuits $X$ and real $X^\dagger HX$), not merely a real input state. The shift rule is circuit differentiation, with chemistry as its use.
+Research. Expanding $G$ into Pauli strings and applying the two-term shift rule to each costs a number of evaluations growing exponentially with the excitation rank $n$; this rule needs four for any $n$ and any fermion-to-qubit encoding. The authors also give a two-term variant, exact under reality conditions on the surrounding circuit and observable (for example real $Y|0\rangle$, real circuits $X$ and real $X^\dagger HX$); these conditions are sufficient, not necessary, and a real input state alone is not among them. The shift rule is circuit differentiation, with chemistry as its use.
 
 ## Depends on
 
+- [Expectation value of an observable](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/expectation-value.md)
 - [Spectrum of fermionic excitation generators](../../../Physics/quantum-mechanics/finite-fermionic-fock-space/fermionic-excitation-generator-spectrum.md)
 
 ## Proof depends on
@@ -33,4 +34,4 @@ Since $G_+$ and $G_-$ commute, $U(\theta)=e^{-i\theta G_+/4}e^{-i\theta G_-/4}$ 
 ## Sources
 
 - Jakob S. Kottmann, Abhinav Anand and Alán Aspuru-Guzik, *A feasible approach for automatically differentiable unitary coupled-cluster on quantum computers*, Chem. Sci. 12 (2021) 3497–3508, <https://doi.org/10.1039/d0sc06627c> (PMC8179519), Eqs. (6), (9)–(12) and (16)–(19), and Table 1.
-- Maria Schuld, Ville Bergholm, Christian Gogolin, Josh Izaac and Nathan Killoran, *Evaluating analytic gradients on quantum hardware*, Phys. Rev. A 99 (2019) 032331; arXiv:1811.11184v1, §II A (two-term shift rule). <https://arxiv.org/abs/1811.11184v1>
+- Maria Schuld, Ville Bergholm, Christian Gogolin, Josh Izaac and Nathan Killoran, *Evaluating analytic gradients on quantum hardware*, Phys. Rev. A 99 (2019) 032331; arXiv:1811.11184v1, §III, Theorem 1 and Eqs. (8)–(14) (two-term parameter-shift rule, Eqs. (13)–(14)). <https://arxiv.org/abs/1811.11184v1>

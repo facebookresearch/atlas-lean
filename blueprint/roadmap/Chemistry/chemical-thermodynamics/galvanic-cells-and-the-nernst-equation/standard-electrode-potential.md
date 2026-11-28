@@ -11,7 +11,7 @@ standard hydrogen electrode and whose right electrode is the electrode in questi
 reaction is the reduction at that electrode coupled with the oxidation of $\mathrm H_2$; for $\mathrm M^{z+}/\mathrm M$
 it refers to $\mathrm M^{z+}+\tfrac z2\mathrm H_2(\mathrm g)\to\mathrm M+z\,\mathrm H^+$ and is written $E^\circ(\mathrm M^{z+}/\mathrm M)$.
 By construction $E^\circ=0$ for the hydrogen electrode at all temperatures, and every $E^\circ$ is a
-function of temperature only. The definition is limited to aqueous solutions.
+function of temperature only. The standard hydrogen electrode as defined is limited to aqueous solutions.
 
 ## Context
 

@@ -14,7 +14,7 @@ $$
 |\Psi_{\mathrm{UCC}}(t)\rangle=e^{T-T^\dagger}|\Phi_0\rangle .
 $$
 
-Since $T-T^\dagger$ is anti-Hermitian, $e^{T-T^\dagger}$ is unitary and $\|\Psi_{\mathrm{UCC}}\|=1$; it commutes with the number operator, so $\Psi_{\mathrm{UCC}}$ has $N$ electrons, and therefore $\langle\Psi_{\mathrm{UCC}},\hat H\Psi_{\mathrm{UCC}}\rangle\ge E_{\mathrm{FCI}}$ in the same basis. Unlike traditional coupled cluster ($e^{T}|\Phi_0\rangle$ with projected equations), the energy is variational.
+Since $T-T^\dagger$ is anti-Hermitian, $e^{T-T^\dagger}$ is unitary and $\|\Psi_{\mathrm{UCC}}\|=1$; it commutes with the number operator, so $\Psi_{\mathrm{UCC}}$ has $N$ electrons (the construction allows $N=0$, the vacuum). If moreover $1\le N\le M$ and $\hat H$ is the second-quantized electronic Hamiltonian built from an orthonormal family of $M$ admissible spin-orbitals with finite pair integrals, the modes of $\mathcal F_M$, then $\langle\Psi_{\mathrm{UCC}},\hat H\Psi_{\mathrm{UCC}}\rangle\ge E_{\mathrm{FCI}}$, the full configuration interaction energy of that family. Unlike traditional coupled cluster ($e^{T}|\Phi_0\rangle$ with projected equations), the energy is variational.
 
 ## Context
 
@@ -23,6 +23,7 @@ Graduate/research. Proposed as a quantum-computing ansatz by Peruzzo and coautho
 ## Depends on
 
 - [Fermionic creation and annihilation operators](../../../Physics/quantum-mechanics/finite-fermionic-fock-space/fermionic-creation-and-annihilation-operators.md)
+- [Second-quantized electronic Hamiltonian](../slater-determinants-and-second-quantization/second-quantized-electronic-hamiltonian.md)
 - [Full configuration interaction energy](../electron-correlation/full-configuration-interaction-energy.md)
 
 ## Proof depends on
@@ -31,7 +32,7 @@ Graduate/research. Proposed as a quantum-computing ansatz by Peruzzo and coautho
 
 ## Expansion
 
-A definition. Unitarity: $(T-T^\dagger)^\dagger=-(T-T^\dagger)$. Number conservation: each excitation operator has equally many creation and annihilation operators, hence commutes with $\hat N$, and so does the exponential. The energy bound is the variational characterization of $E_{\mathrm{FCI}}$ on the $N$-particle sector.
+A definition. Unitarity: $(T-T^\dagger)^\dagger=-(T-T^\dagger)$. Number conservation: each excitation operator has equally many creation and annihilation operators, hence commutes with $\hat N$, and so does the exponential. The energy bound is the variational characterization of $E_{\mathrm{FCI}}$ on the $N$-particle sector, which is where the hypothesis $1\le N\le M$ and the choice of basis enter. Sign convention: Cao and coauthors' Eq. (34) sums over $i>j$ and $a>b$ with $a_a^\dagger a_b^\dagger a_ia_j$; their term for $(j,i,b,a)$ is $a_b^\dagger a_a^\dagger a_ja_i=-a_a^\dagger a_b^\dagger a_ja_i$, so the double amplitude $t_{ij}^{ab}$ here equals $-t^{ji}_{ba}$ in their labelling, while the singles of Eq. (33) agree.
 
 ## Sources
 

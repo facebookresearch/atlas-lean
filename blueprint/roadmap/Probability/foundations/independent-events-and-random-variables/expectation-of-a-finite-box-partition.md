@@ -42,4 +42,4 @@ Graduate. The computational core of Golem by Aldeghi, Häse, Hickman, Tamblyn an
 
 ## Sources
 
-- Matteo Aldeghi, Florian Häse, Riley J. Hickman, Isaac Tamblyn and Alán Aspuru-Guzik, *Golem: an algorithm for robust experiment and process optimization*, Chemical Science 12 (2021) 14792–14807, supplementary Section S.1 A, Eqs. 13–20. DOI [10.1039/d1sc01545a](https://doi.org/10.1039/d1sc01545a), arXiv:[2103.03716v2](https://arxiv.org/abs/2103.03716v2).
+- Matteo Aldeghi, Florian Häse, Riley J. Hickman, Isaac Tamblyn and Alán Aspuru-Guzik, *Golem: an algorithm for robust experiment and process optimization*, Chemical Science 12 (2021) 14792–14807, supplementary Section S.1 A: Eqs. 13–16 for the finite tile sum, which this page states for any probability law on $\mathbb{R}^{D}$; Eqs. 17–19 for the coordinate factorization, which needs a product law and which this page states with endpoints extended by $0$ and $1$; and Eq. 20 for the mean over an ensemble. DOI [10.1039/d1sc01545a](https://doi.org/10.1039/d1sc01545a), arXiv:[2103.03716v2](https://arxiv.org/abs/2103.03716v2).

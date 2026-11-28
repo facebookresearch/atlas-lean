@@ -36,3 +36,4 @@ Absolute convergence: $|\overline{\varphi_p(x_1)}\varphi_r(x_1)\overline{\varphi
 ## Sources
 
 - Krzysztof Szalewicz et al., *Advanced Molecular Science: Electronic Structure Theory*, lecture notes, University of Delaware (dated December 17, 2017), §IV.B, Eqs. (24) and (28)–(31) (pp. 21–22). [physics.udel.edu/~szalewic/teach/838-17/lectures.pdf](https://www.physics.udel.edu/~szalewic/teach/838-17/lectures.pdf)
+- Jack Simons and Jeff Nichols, *Quantum Mechanics in Chemistry* (Oxford University Press, 1997), open edition on LibreTexts, §11.3 'The Slater–Condon Rules', rules i–v. [LibreTexts §11.3](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Quantum_Mechanics__in_Chemistry_(Simons_and_Nichols)/11%3A_Evaluating_the_Matrix_Elements_of_N-electron_Wavefunctions/11.03%3A_The_Slater-Condon_Rules)

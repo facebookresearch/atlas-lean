@@ -3,7 +3,7 @@
 If the faradaic current after a potential step is $K/\sqrt{s}$ on a time window, its charge over the window is $2K(\sqrt{t} - \sqrt{t_0})$; for the Cottrell current from $s = 0$ the charge is $2nFAC\sqrt{D_{app}t/\pi}$.
 
 Let a faradaic current, counted positive when the responding species is consumed, satisfy $i(s) = K/\sqrt{s}$ for
-$t_0 \le s \le t$, with constants $K$ and $0 < t_0 < t$. Then
+$t_0 \le s \le t$, with constants $K$ and $0 < t_0 < t$. Then, by the elementary integral of $s^{-1/2}$,
 
 $$
 \int_{t_0}^{t} i(s)\,ds = 2K\left(\sqrt{t} - \sqrt{t_0}\right),
@@ -48,3 +48,4 @@ convention.
 ## Sources
 
 - S. Basak, L. Prince, Z. Du and A. J. Morris, "Tunable redox hopping charge transport and electrochromism in multivariate MOFs", *Chemical Science* (2026), [doi.org](https://doi.org/10.1039/d6sc02965e), PMC13322743, Eqs. (5) and (6).
+- *Analytical Electrochemistry: The Basic Concepts*, Analytical Sciences Digital Library courseware, Chemistry LibreTexts edition, Voltammetric Methods, Potential Step Methods, "Chronocoulometry" (the Anson equation $Q_d=2nFAC_0D_0^{1/2}t^{1/2}/\pi^{1/2}$ for diffusion only). [Chronocoulometry](https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Supplemental_Modules_(Analytical_Chemistry)/Analytical_Sciences_Digital_Library/Courseware/Analytical_Electrochemistry%3A_The_Basic_Concepts/04_Voltammetric_Methods/A._Basics_of_Voltammetry/01_Potential_Step_Methods/b)_Chronocoulometry)

@@ -25,7 +25,7 @@ Undergraduate physical chemistry. The activity form of the chemical potential is
 
 ## Depends on
 
-None.
+- [Molality of a solution](../../solutions-and-aqueous-equilibria/concentration-units-of-solutions/molality.md)
 
 ## Proof depends on
 

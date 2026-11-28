@@ -23,6 +23,7 @@ Undergraduate physical chemistry; $\gamma_\pm$ is what galvanic-cell measurement
 ## Depends on
 
 - [Chemical potential in terms of relative activity](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
+- [Molality of a solution](../concentration-units-of-solutions/molality.md)
 
 ## Proof depends on
 

@@ -32,13 +32,13 @@ None.
 
 ## Proof depends on
 
-None.
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Expansion
 
 The two-point form is the secant of $\ln p$ against $1/T$ at constant $n$; by the mean value theorem it equals the
-slope at some intermediate temperature. The Clausius–Clapeyron approximations make the value differ from calorimetry at
-high loading.
+slope at some intermediate temperature. Because of the two Clausius–Clapeyron approximations the value can differ from
+directly measured (calorimetric) values, especially at higher loadings.
 
 ## Sources
 

@@ -17,8 +17,9 @@ $$
 $$
 
 independent of temperature. As $n \to 0^+$ the model polynomial tends to $R\,a_0$; this is an extrapolation of the
-fitted model, not a measured value, and the source shows that fits with different lower loading bounds can give very
-different $a_0$. The sign of $\Delta H_{ads}(n)$ at a given loading is that of the whole sum, not of $a_0$ alone.
+fitted model, not a measured value, and depends on the lowest loading included in the fit: for SO2 isotherms of one
+framework at 273 and 293 K the source obtains $a_0 = -6511$ K from data starting at $0.16\,\mathrm{mmol\,g^{-1}}$ and
+$a_0 = -3971$ K when points down to $0.0002\,\mathrm{mmol\,g^{-1}}$ are added. The sign of $\Delta H_{ads}(n)$ at a given loading is that of the whole sum, not of $a_0$ alone.
 
 ## Context
 
@@ -39,4 +40,6 @@ $(\partial\ln p/\partial(1/T))_n = \sum_i a_in^i$; multiplying by $R$ gives the 
 
 ## Sources
 
-- A. Nuhnen and C. Janiak, "A practical guide to calculate the isosteric heat/enthalpy of adsorption via adsorption isotherms in metal–organic frameworks, MOFs", *Dalton Transactions* 49, 10295–10307 (2020), [doi.org](https://doi.org/10.1039/d0dt01784a), Eqns (2), (3), (7), (8) and (9), and the discussion of fits with additional low-uptake points.
+- A. Nuhnen and C. Janiak, "A practical guide to calculate the isosteric heat/enthalpy of adsorption via adsorption isotherms in metal–organic frameworks, MOFs", *Dalton Transactions* 49, 10295–10307 (2020), [doi.org](https://doi.org/10.1039/d0dt01784a), Eqns (7), (8) and (9), with Eqns (2) and (3) for the general virial form, and the comparison of the fits of Figs. 6 and 7
+  (with and without additional low-uptake points), where $\Delta H^0_{ads}$ is "strongly correlated with the value of the lowest
+  coverage which is included in the virial analysis".

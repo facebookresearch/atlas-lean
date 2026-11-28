@@ -24,7 +24,7 @@ $$
 \widehat{m}^{(t)}_{v,u,\ell} = M^{(t)}_{v,u} \cdot \mathbb{1}\big(\ell \le \min(b^{*}_v - b_v,\; b^{*}_u - b_u)\big) .
 $$
 
-If the generation starts from a $\nu$-admissible partial graph, in particular from the empty graph or from the source's seeded node set with no edges, then every graph reachable under $\widehat{m}$ is $\nu$-admissible. The restriction is local: it constrains one transition, and it cannot repair an inadmissible starting graph, which is reachable at step zero and may be returned unchanged.
+If the generation starts from a $\nu$-admissible partial graph, in particular from the empty graph or from the source's seeded node set with no edges, then every graph reachable under $\widehat{m}$ is $\nu$-admissible: an edge of order $\ell$ is drawn only when $b_v + \ell \le b^{*}_v$ and $b_u + \ell \le b^{*}_u$ hold after the update, at both endpoints at once. The restriction is local: it constrains one transition, and it cannot repair an inadmissible starting graph, which is reachable at step zero and may be returned unchanged.
 
 Two normalizers must be positive for the step to be defined. The neighbour softmax is positive whenever the always-available stop option carries positive weight. The order softmax is positive because a neighbour $u$ passing $M^{(t)}_{v,u}$ has $b_u < b^{*}_u$ and $b_v < b^{*}_v$, so $\ell = 1$ satisfies $\widehat{m}$, provided the sampling law gives positive weight to allowed choices. For termination, the current node is closed when the stop option is drawn and is not reopened, so each node is processed once and the finite node set bounds the run; leftover budget is then filled with hydrogen under a hydrogen convention.
 
@@ -46,4 +46,4 @@ Graduate. Liu, Allamanis, Brockschmidt and Gaunt introduce masking to keep a seq
 
 ## Sources
 
-- Qi Liu, Miltiadis Allamanis, Marc Brockschmidt and Alexander L. Gaunt, *Constrained Graph Variational Autoencoders for Molecule Design*, Advances in Neural Information Processing Systems 31 (2018), Section 3 for the seeded generation with separately normalized masked softmaxes, and the valency-masking section for both printed masks and the hydrogen-saturation convention. arXiv:[1805.09076v2](https://arxiv.org/abs/1805.09076v2).
+- Qi Liu, Miltiadis Allamanis, Marc Brockschmidt and Alexander L. Gaunt, *Constrained Graph Variational Autoencoders for Molecule Design*, Advances in Neural Information Processing Systems 31 (2018), Section 3 for the seeded generation with separately normalized masked softmaxes, and Section 5.2, “Valency masking”, for both printed masks and the hydrogen-saturation convention. arXiv:[1805.09076v2](https://arxiv.org/abs/1805.09076v2).

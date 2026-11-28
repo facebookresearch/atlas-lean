@@ -12,7 +12,7 @@ with maximal loading $a > 0$, affinity constant $b > 0$ in units of $\mathrm{kPa
 dimensionless) and heterogeneity exponent $c > 0$. For $c = 1$ it is the Langmuir isotherm. The function is strictly
 increasing on $p \ge 0$ and tends to $a$ as $p \to \infty$. For $c < 1$ its slope at $p = 0^+$ is infinite and for
 $c > 1$ it is zero, so it has a finite nonzero Henry constant only when $c = 1$. The literature also writes the term as
-$(bp)^c$, in which case $b$ has units $\mathrm{kPa}^{-1}$.
+$(b'p)^c$, with $b' = b^{1/c}$ in units of $\mathrm{kPa}^{-1}$.
 
 ## Context
 

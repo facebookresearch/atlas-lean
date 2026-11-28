@@ -28,4 +28,4 @@ From $G^3=G$: $G^{2k+1}=G$ and $G^{2k}=G^2=\mathbf 1-P_0$ for $k\ge1$. Summing t
 
 ## Sources
 
-- Jakob S. Kottmann, Abhinav Anand and Alán Aspuru-Guzik, *A feasible approach for automatically differentiable unitary coupled-cluster on quantum computers*, Chem. Sci. 12 (2021) 3497–3508, <https://doi.org/10.1039/d0sc06627c> (PMC8179519), Eqs. (2), (13)–(15), and ESI derivation.
+- Jakob S. Kottmann, Abhinav Anand and Alán Aspuru-Guzik, *A feasible approach for automatically differentiable unitary coupled-cluster on quantum computers*, Chem. Sci. 12 (2021) 3497–3508, <https://doi.org/10.1039/d0sc06627c> (PMC8179519), Eq. (14) (the closed form) and Eq. (15) (its action), with Eq. (2) for $U(\theta)$; Eq. (13) is the corresponding formula for the half-generators $G_\pm$ with angle $\theta/4$. ESI derivation of Eq. (14).

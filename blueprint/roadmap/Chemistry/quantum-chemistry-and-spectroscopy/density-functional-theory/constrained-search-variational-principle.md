@@ -30,9 +30,9 @@ None.
 
 ## Expansion
 
-The potential term $\int v\rho_\Psi$ and the admissibility condition $\int|v|\rho_\Psi<\infty$ depend on $\Psi$ only through $\rho_\Psi$, so the infimum over states splits over the fibres of the density map: $\inf_\Psi=\inf_\rho\inf_{\Psi\mapsto\rho}$. Every admissible state has a density in $\mathcal D_N$ by definition, so no state is missed. For the molecular potential, $\int|v|\rho_\Psi$ is the sum of the nuclear integrals of the energy form.
+The potential term $\int v\rho_\Psi$ and the admissibility condition $\int|v|\rho_\Psi<\infty$ depend on $\Psi$ only through $\rho_\Psi$, so the infimum over states splits over the fibres of the density map: $\inf_\Psi=\inf_\rho\inf_{\Psi\mapsto\rho}$. Every admissible state has a density in $\mathcal D_N$ by definition, so no state is missed. For the molecular potential, $\int|v|\rho_\Psi$ is the sum of the nuclear integrals of the energy form. The source states the two-step minimization for its class of external potentials; the version for an arbitrary measurable real $v$ with the stated admissibility condition is this page's elementary extension of the same fibre argument.
 
 ## Sources
 
-- Mathieu Lewin, Elliott H. Lieb and Robert Seiringer, *Universal Functionals in Density Functional Theory*, chapter in *Density Functional Theory — Modeling, Mathematical Analysis, Computational Methods, and Applications*; numbers from arXiv:1912.10424v4, §1, Eqs. (6)–(7) (two-step minimization and the Levy–Lieb functional). <https://arxiv.org/abs/1912.10424v4>
+- Mathieu Lewin, Elliott H. Lieb and Robert Seiringer, *Universal Functionals in Density Functional Theory*, chapter in *Density Functional Theory — Modeling, Mathematical Analysis, Computational Methods, and Applications*; numbers from arXiv:1912.10424v4, §2.1, Eqs. (6)–(8) (N-representable densities, two-step minimization and the Levy–Lieb functional). <https://arxiv.org/abs/1912.10424v4>
 - Krzysztof Szalewicz et al., *Advanced Molecular Science: Electronic Structure Theory*, lecture notes, University of Delaware (dated December 17, 2017), §VI.B 'Hohenberg-Kohn theorems' (Levy's proof, pp. 47–49). [physics.udel.edu/~szalewic/teach/838-17/lectures.pdf](https://www.physics.udel.edu/~szalewic/teach/838-17/lectures.pdf)

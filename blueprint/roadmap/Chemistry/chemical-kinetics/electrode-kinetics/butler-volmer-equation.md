@@ -34,7 +34,7 @@ None.
 
 ## Expansion
 
-A model definition. Bazant's Eq. (27) writes the same law for the net reduction current, $I=I_0(e^{-\alpha_cne\eta/k_BT}-e^{\alpha_ane\eta/k_BT})$; per mole $e/k_B=F/R$, and $j=-I/A$ for electrode area $A$.
+A model definition. Bazant's arXiv:1208.1587v5, PDF p. 5, Eq. (27), uses the net reduction current $I=neR$ per active site: $I=I_0(e^{-\alpha_cne\eta/k_BT}-e^{\alpha_ane\eta/k_BT})$. For a positive surface density $\sigma$ of active sites, the anodic current density and exchange current density are $j=-\sigma I$ and $j_0=\sigma I_0$; also $e/k_B=F/R$. If instead $I_{\mathrm{tot}}$ denotes the total reduction current through an electrode of area $A>0$, then $j=-I_{\mathrm{tot}}/A$ and $j_0=I_{0,\mathrm{tot}}/A$.
 
 ## Sources
 
