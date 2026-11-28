@@ -57,6 +57,12 @@ noncomputable def expenditure {ι : Type*} [Fintype ι] (u : (ι → ℝ) → �
     (X : Set (ι → ℝ)) (p : ι → ℝ) (ubar : ℝ) : ℝ :=
   sInf ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x})
 
+/- Definitional rewrite for comparing expenditure to a given cost. -/
+theorem expenditure_eq_iff {ι : Type*} [Fintype ι] {u : (ι → ℝ) → ℝ} {X : Set (ι → ℝ)}
+    {p : ι → ℝ} {ubar c : ℝ} :
+    expenditure u X p ubar = c ↔ sInf ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x}) = c :=
+  Iff.rfl
+
 /-- **Homogeneity of degree one.** Scaling all prices by `t ≥ 0` scales
 expenditure by `t`. -/
 theorem expenditure_smul {ι : Type*} [Fintype ι] (u : (ι → ℝ) → ℝ) (X : Set (ι → ℝ))
