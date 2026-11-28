@@ -13,7 +13,6 @@ module
 public import MathlibExt.Algebra.Category.ModuleCat.AlgebraBarResolution
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Matrix.CharP
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -41,6 +40,11 @@ abbrev GY : ModuleCat ℤ := (ModuleCat.restrictScalars (algebraMap ℤ A)).obj 
 def e12 : A := Matrix.single 0 1 1
 def e21 : A := Matrix.single 1 0 1
 
+local instance : Nontrivial A where
+  exists_pair_ne := ⟨0, Matrix.single 0 0 1, fun h =>
+    (by decide : (0 : ZMod 6) ≠ 1)
+      (by simpa [Matrix.single] using congrArg (fun z : A => z 0 0) h)⟩
+
 theorem product_forward : e12 * e21 = Matrix.single 0 0 1 := by
   simp [e12, e21]
 
@@ -51,17 +55,24 @@ theorem multiplication_not_commutative : e12 * e21 ≠ e21 * e12 := by
   intro h
   have h00 := congrArg (fun z : A => z 0 0) h
   rw [product_forward, product_reverse] at h00
-  exact one_ne_zero (by simpa [Matrix.single] using h00)
+  exact (by decide : (1 : ZMod 6) ≠ 0) (by simpa [Matrix.single] using h00)
 
 theorem ground_six_smul (y : GY) : (6 : ℤ) • y = 0 := by
-  have h6 : algebraMap ℤ A 6 = 0 := by
-    simpa only [map_ofNat] using (CharP.cast_eq_zero A 6)
-  rw [ModuleCat.restrictScalars.smul_def (algebraMap ℤ A) (M := Y), h6, zero_smul]
+  have h6 : ∀ x : ZMod 6, (6 : ℤ) • x = 0 := by decide
+  apply Matrix.ext
+  intro i j
+  let ev : GY →+ ZMod 6 :=
+    { toFun := fun z => (show A from z) i j
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  change ev ((6 : ℤ) • y) = 0
+  rw [map_zsmul]
+  exact h6 (ev y)
 
 theorem ground_not_free : ¬ Module.Free ℤ GY := by
   intro h
-  haveI : Nontrivial GY := inferInstanceAs (Nontrivial A)
-  haveI : Module.Free ℤ GY := h
+  have : Nontrivial GY := inferInstanceAs (Nontrivial A)
+  have : Module.Free ℤ GY := h
   have h6 : (6 : ℤ) = 0 := eq_of_smul_eq_smul fun y : GY => by
     rw [ground_six_smul, zero_smul]
   norm_num at h6
@@ -82,7 +93,7 @@ theorem augmentation_value :
       (e12 ⊗ₜ[ℤ] (show GY from e21)) = Matrix.single 0 0 1 := by
   rw [ModuleCat.AlgebraBar.augmentation_f_zero]
   simpa only [CategoryTheory.Functor.id_obj, ChainComplex.single₀_obj_zero,
-    ModuleCat.Hom.hom, smul_eq_mul, product_forward] using
+    ModuleCat.Hom.hom, smul_eq_mul, product_forward] using!
     (ModuleCat.AlgebraTensor.adjunction_counit_tmul ℤ A Y e12 e21)
 
 theorem augmentation_nonzero : (ModuleCat.AlgebraBar.augmentation ℤ A Y).f 0 ≠ 0 := by
@@ -91,14 +102,14 @@ theorem augmentation_nonzero : (ModuleCat.AlgebraBar.augmentation ℤ A Y).f 0 �
   rw [h] at hv
   change (0 : A) = Matrix.single 0 0 1 at hv
   have h00 := congrArg (fun z : A => z 0 0) hv
-  exact one_ne_zero (by simpa [Matrix.single] using h00.symm)
+  exact (by decide : (1 : ZMod 6) ≠ 0) (by simpa [Matrix.single] using h00.symm)
 
 example : QuasiIso (ModuleCat.AlgebraBar.augmentation ℤ A Y) :=
   ModuleCat.AlgebraBar.augmentation_quasiIso ℤ A Y
 
 example : IsIso (HomologicalComplex.homologyMap
     (ModuleCat.AlgebraBar.augmentation ℤ A Y) 0) := by
-  haveI : QuasiIso (ModuleCat.AlgebraBar.augmentation ℤ A Y) :=
+  have : QuasiIso (ModuleCat.AlgebraBar.augmentation ℤ A Y) :=
     ModuleCat.AlgebraBar.augmentation_quasiIso ℤ A Y
   infer_instance
 
