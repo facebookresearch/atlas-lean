@@ -20,6 +20,13 @@
     {"path": "MathlibExtTest/Algebra/ContinuedFractions/Computation/Approximations.lean", "disposition": "identical", "published_sha256": "992a2ec566415bfd32318ace6c97881d5f97b9a0b26ea754982ff9a4eb5d8e20", "upstream_sha256": "08aeaa740f2247e1cde5b3add58a77a8242e4ed07f27819a80fbe325c93481cb"},
     {"path": "MathlibExtTest/Algebra/Group/ProductFree.lean", "disposition": "identical", "published_sha256": "f32be8a904f948f5a1b77cc3147d39ee42f29840141724c052144339c8a2cdb0", "upstream_sha256": "98ee2fae2830df7ec1326f5a3e95848b248e55d2bc212fdafa693adc628abdb1"},
     {"path": "MathlibExtTest/Algebra/Group/Subgroup/Pointwise.lean", "disposition": "identical", "published_sha256": "34aecf96304ea1eeb0d57b77d5a8b2e3d6d0524e84ae647aabd3616687b2b515", "upstream_sha256": "47f7a71d74bcac23640c5933b9e6291a3eed3692946051bea3c6a0f1cfc532f4"},
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExtTest/Algebra/Homology/CochainComplex/BoundedAmbientAcyclicNonzeroTests.lean",
+      "published_sha256": "1d0ef23830c1dde22577fb46508a31a26b47240507234530556f6befc8a72dc3",
+      "rationale": "Retain the Atlas-header lifted ZMod4 regression client and all 19 original assertions for nonzero split acyclicity, positive truncation projection, cofiber descendants, filtration and the nonidentity coefficient chart. Native carrier dictionaries are exposed in the zero-middle and split-row proofs; lower disk projection and lifted negative differential use typed auxiliary morphism equalities and coherence proof terms. All mathematical statements, maps, support windows, signs and independent worlds are unchanged. Parenthesize and type the negated first morphism in the concrete negative-differential coherence comparison, preserving the actual negation-before-composition operation."
+    },
     {"path": "MathlibExtTest/Algebra/Homology/Embedding/RestrictionHomologyNaturalityTests.lean", "disposition": "identical", "published_sha256": "55670406ae7692e2e031ca478c0d6b322e5f13dae9dacd31c45afe1b41e7bea9", "upstream_sha256": "ee9e2277d6cdd10b75855a4d6d6df62ef57630b6dc6e5c94a8b5536267504d7a"},
     {"path": "MathlibExtTest/Algebra/Homology/FiniteResolutionTests.lean", "disposition": "identical", "published_sha256": "2685d4fda22709744146c6ff56cbdbb540cf22dc4ce9fe26e879772653fd0612", "upstream_sha256": "246d93b2e3d1ec53bfa9a9a56c252974e3e8b47eb69bb468fa3f5863694b28a7"},
     {"path": "MathlibExtTest/Algebra/Homology/SpectralObject/FunctorTests.lean", "disposition": "identical", "published_sha256": "bf202e8bfd725867033c66b9d51f9cf8b9a1711e0ec502ee1f339966b2d87b89", "upstream_sha256": "a8d2773065fee7bf3339d961897500d2f33b3f5d1ca38a42aa312b34df2190d9"},
