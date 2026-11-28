@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Algebra.Category.ModuleCat.Monoidal.Universe
 public import MathlibExt.CategoryTheory.Monoidal.TorLinearity
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Monoidal.Tor
 
