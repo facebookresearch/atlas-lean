@@ -402,17 +402,17 @@ theorem momentMatchingShape_eq_iff {c : ℕ} (hc : 1 ≤ c) {α v : ℝ} (hα : 
     field_simp
     ring
 
-/-- The **M-step for a shape parameter** (Mendelevich et al. 2021, Eqs. (5) and (7)): given the
+/-- The **M-step for a shape parameter** (Mendelevich et al. 2021, Eqs. (5)–(7)): given the
 responsibilities `γ n ≥ 0` of one mixture component for the observations `n ∈ s`, with converted
-observations `x n` on the scale of the `2 c` pooled reads (Eq. (5)), the new shape is the
-moment-matching update (`momentMatchingShape`) of the responsibility-weighted variance about the
-mean `c`,
+observations `x n` on the scale of the `2 c` pooled reads, the new shape is the moment-matching
+update (`momentMatchingShape`) of the responsibility-weighted variance about the mean `c`,
 
   `Σ = ∑ₙ γₙ (xₙ - c) ^ 2 / ∑ₙ γₙ`.
 
-The converted observations are real numbers: an AI estimate times a number of trials need not be
-a whole number. The reference implementation rounds the pooled AI times `2 c` to a whole
-number. -/
+Eq. (5) prints `xₙ = AIₙ · Ĉ_i`, but the `2 Ĉ_i` trials of Eq. (6) and the mean `Ĉ_i` of
+Eq. (7), like the reference implementation's `round(AI_merged * coverage * 2)`, put the converted
+observations on the `2 Ĉ_i` scale, as here. They are real numbers: an AI estimate times a number
+of trials need not be a whole number (the reference implementation rounds them). -/
 noncomputable def mStepShape {ι : Type*} (c : ℕ) (s : Finset ι) (γ : ι → ℝ) (x : ι → ℝ) : ℝ :=
   momentMatchingShape c ((∑ n ∈ s, γ n * (x n - c) ^ 2) / ∑ n ∈ s, γ n)
 
