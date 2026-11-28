@@ -34,7 +34,7 @@ private lemma low_coefficients :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals
     rw [coeff_bzQMZV_eq_coeff_partial _ (by decide) (M := 4) (by decide)]
-    norm_num [qMZVPartial.eq_1, qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo,
+    norm_num [qMZVPartial, ← Ico_add_one_left_eq_Ioo,
       sum_Ico_eq_sum_range, sum_range_succ, ← pow_mul, mul_assoc, coeff_X_pow_mul',
       coeff_one_pow, coeff_one_mul, coeff_zero_eq_constantCoeff, constantCoeff_inv,
       coeff_one_inv_one_sub_X_pow]
@@ -47,7 +47,7 @@ private lemma low_coefficients :
 -- Both interleavings contribute; the two merged letters have different weights.
 private lemma shuffle_two_two : quasiShuffle (fun a b : ℕ => [a + b, a + b - 1]) [2] [2] =
     [[2, 2], [2, 2], [4], [3]] := by
-  norm_num [quasiShuffle.eq_1, quasiShuffle.eq_2, quasiShuffle.eq_3]
+  cbv
 
 example : coeff 2 (bzQMZV [2] * bzQMZV [2]) = 1 ∧
     coeff 3 (bzQMZV [2] * bzQMZV [2]) = 6 := by
@@ -63,11 +63,12 @@ example : coeff 2 (bzQMZV [2, 2] + bzQMZV [2, 2] + bzQMZV [4] + bzQMZV [3]) = 1 
 example : bzQMZV [] = 1 := by
   ext N
   rw [coeff_bzQMZV_eq_coeff_partial [] (by simp) (Nat.lt_succ_self N)]
-  rw [List.map_nil, qMZVPartial.eq_1]
+  rw [List.map_nil]
+  rfl
 
 example : quasiShuffle (fun a b : ℕ => [a + b, a + b - 1]) [] [2] = [[2]] ∧
     quasiShuffle (fun a b : ℕ => [a + b, a + b - 1]) [2] [] = [[2]] := by
-  simp [quasiShuffle.eq_1, quasiShuffle.eq_2]
+  constructor <;> cbv
 
 -- The public theorem rewrites multiplication to the explicit list of summands.
 example : bzQMZV [2] * bzQMZV [2] = bzQMZV [2, 2] + bzQMZV [2, 2] + bzQMZV [4] + bzQMZV [3] := by
@@ -83,7 +84,8 @@ local notation "merge" =>
   (fun (b d : ℕ × Polynomial ℚ) => [(Prod.fst b + Prod.fst d, Prod.snd b * Prod.snd d)])
 
 private lemma singleton_shuffle : quasiShuffle merge [a] [a] = [[a, a], [a, a], [c]] := by
-  simp [quasiShuffle.eq_1, quasiShuffle.eq_2, quasiShuffle.eq_3, pow_two]
+  rw [pow_two]
+  cbv
 
 private lemma coeff_one_inv_one_sub_X : coeff 1 ((1 - X : ℚ⟦X⟧)⁻¹) = 1 := by
   simpa using coeff_one_inv_one_sub_X_pow (m := 1) (by decide)
@@ -96,7 +98,7 @@ private lemma general_low_coefficients :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals
     rw [coeff_qMZV_eq_coeff_partial _ (by simp [Polynomial.coeff_X_pow]) (M := 5) (by decide)]
-    norm_num [qMZVPartial.eq_1, qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo,
+    norm_num [qMZVPartial, ← Ico_add_one_left_eq_Ioo,
       sum_Ico_eq_sum_range, sum_range_succ, ← pow_mul, mul_assoc, coeff_X_pow_mul',
       coeff_one_pow, coeff_one_mul, coeff_zero_eq_constantCoeff, constantCoeff_inv,
       coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
@@ -117,7 +119,7 @@ example : coeff 2 ((quasiShuffle merge [a] [a]).map qMZV).sum = 1 ∧
 -- The two computations at cutoffs 3 and 5 retain the same degree-two terms.
 example : coeff 2 (qMZVPartial [a] 3) = 2 ∧ coeff 2 (qMZVPartial [a] 5) = 2 := by
   constructor <;>
-    norm_num [qMZVPartial.eq_1, qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo,
+    norm_num [qMZVPartial, ← Ico_add_one_left_eq_Ioo,
       sum_Ico_eq_sum_range, sum_range_succ, coeff_X_pow_mul', coeff_zero_eq_constantCoeff,
       constantCoeff_inv, coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
 
