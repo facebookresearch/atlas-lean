@@ -21,12 +21,23 @@ import Mathlib.Tactic.Ring
 section
 namespace MathlibExt.GameTheory.BondarevaShapleyWanted
 
-/-! # Bondareva-Shapley theorem -/
+/-! # Bondareva-Shapley theorem
+
+## References
+
+* Kamal Jain and Mohammad Mahdian, "Cost Sharing", in *Algorithmic Game Theory*, Cambridge
+  University Press (2007), pp. 385–410, Definitions 15.3 and 15.5 and Theorem 15.6, in the
+  cost convention rather than the worth convention used here.
+* O. N. Bondareva, "Some applications of linear programming methods to the theory of cooperative
+  games", *Problemy Kibernetiki* 10 (1963), pp. 119–139 (title translated).
+* Lloyd S. Shapley, "On balanced sets and cores", *Naval Research Logistics Quarterly* 14 (1967),
+  pp. 453–460.
+-/
 
 open Finset
 open MathlibExt.GameTheory.ShapleyValue
 
-variable {Player : Type*} [Fintype Player] [DecidableEq Player]
+variable {Player : Type*} [Fintype Player]
 
 /-- **Core allocation.** A payoff vector $x \colon N \to \mathbb{R}$ is a core allocation of a
 cooperative game $v$ on a finite set $N$ of players if it is efficient,
@@ -35,6 +46,15 @@ coalition $S \subseteq N$. -/
 def IsCoreAllocation (v : CoopGame Player) (x : Player → ℝ) : Prop :=
   (∑ i : Player, x i = v.charFun Set.univ) ∧
     ∀ S : Finset Player, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i
+
+/-- **Core allocation criterion.** In a cooperative game on a finite player type, a core
+allocation is exactly a payoff vector that distributes the grand coalition's worth and gives
+each coalition at least its own worth. -/
+theorem isCoreAllocation_iff (v : CoopGame Player) (x : Player → ℝ) :
+    IsCoreAllocation v x ↔ (∑ i : Player, x i = v.charFun Set.univ) ∧
+      ∀ S : Finset Player, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i := Iff.rfl
+
+variable [DecidableEq Player]
 
 /-- **Balanced cooperative game.** A cooperative game $v$ on a finite set $N$ of players is
 balanced if for every family of real weights $(\lambda_S)_{S \subseteq N}$ with $\lambda_S \ge 0$
@@ -45,6 +65,15 @@ def IsBalanced (v : CoopGame Player) : Prop :=
     (∀ S, 0 ≤ lam S) →
     (∀ i : Player, ∑ S ∈ (Finset.univ.filter fun S => i ∈ S), lam S = 1) →
     ∑ S : Finset Player, lam S * v.charFun (S : Set Player) ≤ v.charFun Set.univ
+
+/-- **Balanced game criterion.** A game on a finite player type is balanced exactly when every
+nonnegative family of weights on all coalitions covering each player with total weight one has
+weighted worth at most the grand coalition's worth. The empty coalition has no effect on either
+sum; its weight need only be nonnegative. -/
+theorem isBalanced_iff (v : CoopGame Player) :
+    IsBalanced v ↔ ∀ w : Finset Player → ℝ, (∀ S, 0 ≤ w S) →
+      (∀ i : Player, ∑ S ∈ Finset.univ.filter (fun S => i ∈ S), w S = 1) →
+      ∑ S : Finset Player, w S * v.charFun (S : Set Player) ≤ v.charFun Set.univ := Iff.rfl
 
 /-- ε-approximate core from balancedness, via Hahn–Banach separation. -/
 private theorem approx_core_exists
