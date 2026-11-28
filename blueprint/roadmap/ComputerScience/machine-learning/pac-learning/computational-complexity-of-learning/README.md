@@ -6,3 +6,4 @@ Efficient PAC learning of representation classes and cryptographic hardness of l
 - [Efficient PAC learning of representation classes](efficient-pac-learning-of-representation-classes.md)
 - [The neural network training problem](neural-network-training-problem.md)
 - [Training neural networks with sine activations is undecidable](training-with-sine-activations-is-undecidable.md)
+- [Computable PAC learning](computable-pac-learning/README.md)
