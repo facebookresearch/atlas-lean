@@ -12,20 +12,23 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.MinimalDiscriminant
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.AffineInvariantDifferential
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import Mathlib.RingTheory.FractionalIdeal.Norm
+public import MathlibExt.RingTheory.ClassGroup.FiniteIdeleContent
 
 /-!
 # The minimal integral structure on invariant differentials
 
 Let `L` be a number field and `W` a Weierstrass curve over `L` with `Δ_W ≠ 0`
-(`[W.IsElliptic]`). For a finite place `v` of `L` (a maximal ideal `𝔭` of `𝓞 L`), call a
-variable change `C = (u, r, s, t)` *`v`-minimal* if `ord_v(Δ(C • W)) = δ_v(W)`, the order of
-the minimal discriminant at `v` (`WeierstrassCurve.minimalDiscriminantOrd`). Since
-`Δ(C • W) = u⁻¹² Δ_W`, the order `ord_v(u)` is the same for all `v`-minimal `C`; we call it
-`m_v(W)` (`WeierstrassCurve.minimalScaleOrd`). The invariant differential of `C • W` is `u` times
-(the image of) the invariant differential `α_W` of `W`
+(`[W.IsElliptic]`). For a finite place `v` of `L` (a maximal ideal `𝔭` of `𝓞 L`), say that a
+variable change `C = (u, r, s, t)` *attains the minimal discriminant order at `v`* if
+`ord_v(Δ(C • W)) = δ_v(W)`, the order of the minimal discriminant at `v`
+(`WeierstrassCurve.minimalDiscriminantOrd`); a `v`-minimal equation in the usual sense is moreover
+integral at `v`, and some such `C` gives one (`WeierstrassCurve.exists_isIntegralAt_valuation_u`).
+Since `Δ(C • W) = u⁻¹² Δ_W`, the order `ord_v(u)` is the same for all `C` attaining the minimal
+discriminant order at `v`; we call it `m_v(W)` (`WeierstrassCurve.minimalScaleOrd`). The invariant
+differential of `C • W` is `u` times (the image of) the invariant differential `α_W` of `W`
 (`WeierstrassCurve.invariantDifferential_variableChange`), so the `𝓞_v`-line spanned by the
-invariant differential of a `v`-minimal equation is `𝔭 ^ m_v(W) α_W` and does not depend on the
-minimal equation chosen. These local lines glue to the *minimal integral structure*
+invariant differential of such an equation is `𝔭 ^ m_v(W) α_W` and does not depend on the
+equation chosen. These local lines glue to the *minimal integral structure*
 `ω_min = 𝔞_W · α_W` inside the line `L · α_W`, with coefficient fractional ideal
 `𝔞_W = ∏_𝔭 𝔭 ^ m_𝔭(W)` (`WeierstrassCurve.minimalLattice`). It exists whether or not `W` has a
 global minimal equation.
@@ -100,10 +103,10 @@ theorem log_valuation_Δ_variableChange [W.IsElliptic] (v : HeightOneSpectrum (�
   simp only [nsmul_eq_mul, Nat.cast_ofNat]
   ring
 
-/-- **The scaling of a minimal equation.** Let `L` be a number field, `W` a Weierstrass curve over
-`L` with `Δ_W ≠ 0`, `v` a finite place of `L` and `C = (u, r, s, t)` a variable change with
-`ord_v(Δ(C • W)) = δ_v(W)` (a `v`-minimal equation). Then `ord_v(u) = m_v(W)`, that is,
-`v(u) = exp(-m_v(W))`.
+/-- **The scaling of an equation attaining the minimal discriminant order.** Let `L` be a number
+field, `W` a Weierstrass curve over `L` with `Δ_W ≠ 0`, `v` a finite place of `L` and
+`C = (u, r, s, t)` a variable change with `ord_v(Δ(C • W)) = δ_v(W)` (`C • W` attains the minimal
+discriminant order at `v`). Then `ord_v(u) = m_v(W)`, that is, `v(u) = exp(-m_v(W))`.
 
 Source: B. Conrad, "Minimal models for elliptic curves", 21 November 2015, p. 6, and
 J. H. Silverman, "Heights and elliptic curves", 1986, p. 255. The integrality of `C • W` at `v`,
@@ -131,10 +134,11 @@ theorem exists_isIntegralAt_valuation_u [W.IsElliptic] (v : HeightOneSpectrum (�
   obtain ⟨C, hC, hΔ⟩ := W.exists_minimalDiscriminantOrd v
   exact ⟨C, hC, hΔ, W.valuation_u_of_valuation_Δ_eq_minimalDiscriminantOrd v C hΔ⟩
 
-/-- **Two minimal equations have the same scaling at `v`.** If `C₁ = (u₁, …)` and
-`C₂ = (u₂, …)` both satisfy `ord_v(Δ(C_i • W)) = δ_v(W)`, then `v(u₁) = v(u₂)` and `u₁ / u₂` is a
-`v`-adic unit. Hence the `𝓞_v`-line `𝓞_v α_{C • W} = 𝓞_v u α_W` spanned by the invariant
-differential of a `v`-minimal equation does not depend on the minimal equation chosen.
+/-- **Two equations attaining the minimal discriminant order have the same scaling at `v`.** For
+`Δ_W ≠ 0`, if `C₁ = (u₁, …)` and `C₂ = (u₂, …)` both satisfy `ord_v(Δ(C_i • W)) = δ_v(W)`, then
+`v(u₁) = v(u₂)` and `u₁ / u₂` is a `v`-adic unit. Hence the `𝓞_v`-line
+`𝓞_v α_{C • W} = 𝓞_v u α_W` spanned by the invariant differential of such an equation does not
+depend on the equation chosen.
 
 Source: J. H. Silverman, "Heights and elliptic curves", 1986, p. 255 (the generator `α_v` of the
 invariant differentials at `v` is well defined up to a `v`-adic unit). Integrality of `C_i • W` at
@@ -151,11 +155,12 @@ theorem valuation_u_eq_of_isMinimal [W.IsElliptic] (v : HeightOneSpectrum (𝓞 
   refine ⟨e, ?_⟩
   rw [map_div₀, e, div_self ((Valuation.ne_zero_iff _).mpr C₂.u.ne_zero)]
 
-/-- **The invariant differential and a minimal equation.** Let `C = (u, r, s, t)` be a variable
-change with `ord_v(Δ(C • W)) = δ_v(W)`. The isomorphism `A_W ≅ A_{C • W}` of affine coordinate
-rings induced by `C` (`WeierstrassCurve.variableChangeEquiv`) carries the invariant differential
-`ω_W` to `u⁻¹ ω_{C • W}`, and `v(u⁻¹) = exp(m_v(W))`, that is, `ord_v(u⁻¹) = -m_v(W)`. Thus
-`ω_W ∈ 𝔭 ^ (-m_v(W)) · 𝓞_v ω_{C • W}`, equivalently the minimal line at `v` is
+/-- **The invariant differential and an equation attaining the minimal discriminant order.** For
+`Δ_W ≠ 0`, let `C = (u, r, s, t)` be a variable change with `ord_v(Δ(C • W)) = δ_v(W)`. The
+isomorphism `A_W ≅ A_{C • W}` of affine coordinate rings induced by `C`
+(`WeierstrassCurve.variableChangeEquiv`) carries the invariant differential `ω_W` to
+`u⁻¹ ω_{C • W}`, and `v(u⁻¹) = exp(m_v(W))`, that is, `ord_v(u⁻¹) = -m_v(W)`. Thus `ω_W` generates
+`𝔭 ^ (-m_v(W)) · 𝓞_v ω_{C • W}`, equivalently the minimal line at `v` is
 `𝓞_v ω_{C • W} = 𝔭 ^ m_v(W) · 𝓞_v ω_W`.
 
 Source: B. Conrad, "Minimal models for elliptic curves", 21 November 2015, p. 6, and
@@ -209,53 +214,14 @@ theorem finite_minimalScaleOrd_ne_zero [W.IsElliptic] :
 
 /-! ### The global lattice -/
 
-/-- The fractional ideal `∏_𝔭 𝔭 ^ e(𝔭)` of a finitely supported exponent function is nonzero. -/
-private theorem finprod_zpow_ne_zero (e : HeightOneSpectrum (𝓞 L) → ℤ)
-    (he : {v | e v ≠ 0}.Finite) :
-    ∏ᶠ v : HeightOneSpectrum (𝓞 L), (v.asIdeal : FractionalIdeal (𝓞 L)⁰ L) ^ e v ≠ 0 := by
-  rw [finprod_eq_prod_of_mulSupport_subset _ (s := he.toFinset) ?_]
-  · exact Finset.prod_ne_zero_iff.mpr fun v _ ↦
-      zpow_ne_zero _ (FractionalIdeal.coeIdeal_ne_zero.mpr v.ne_bot)
-  · intro v hv
-    simp only [Set.Finite.coe_toFinset, Set.mem_ofPred_eq]
-    intro h0
-    exact hv (by simp [h0])
-
-/-- Two nonzero fractional ideals of `𝓞 L` with the same `𝔭`-adic orders are equal. -/
-private theorem eq_of_count_eq {I J : FractionalIdeal (𝓞 L)⁰ L} (hI : I ≠ 0) (hJ : J ≠ 0)
-    (h : ∀ v, FractionalIdeal.count L v I = FractionalIdeal.count L v J) : I = J := by
-  rw [← FractionalIdeal.finprod_heightOneSpectrum_factorization' L hI,
-    ← FractionalIdeal.finprod_heightOneSpectrum_factorization' L hJ]
-  simp only [h]
-
-/-- The `𝔭`-adic order of the principal fractional ideal `(x)` is `ord_v(x) = -log v(x)`. -/
-private theorem count_spanSingleton {x : L} (hx : x ≠ 0) (v : HeightOneSpectrum (𝓞 L)) :
-    FractionalIdeal.count L v (FractionalIdeal.spanSingleton (𝓞 L)⁰ x) =
-      -(v.valuation L x).log := by
-  obtain ⟨n, d, hd, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 L) x
-  have hd0 : d ≠ 0 := nonZeroDivisors.ne_zero hd
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    simp at hx
-  have hspan : FractionalIdeal.spanSingleton (𝓞 L)⁰ (algebraMap (𝓞 L) L n / algebraMap (𝓞 L) L d) =
-      FractionalIdeal.spanSingleton (𝓞 L)⁰ (algebraMap (𝓞 L) L d)⁻¹ *
-        ((Ideal.span {n} : Ideal (𝓞 L)) : FractionalIdeal (𝓞 L)⁰ L) := by
-    rw [FractionalIdeal.coeIdeal_span_singleton, ← map_mul, div_eq_mul_inv, mul_comm]
-  rw [FractionalIdeal.count_well_defined L v
-    ((FractionalIdeal.spanSingleton_ne_zero_iff).mpr hx) hspan, map_div₀,
-    HeightOneSpectrum.valuation_of_algebraMap, HeightOneSpectrum.valuation_of_algebraMap,
-    HeightOneSpectrum.intValuation_def, HeightOneSpectrum.intValuation_def]
-  simp only [hn0, hd0, ↓reduceIte]
-  rw [log_div exp_ne_zero exp_ne_zero, log_exp, log_exp]
-  ring
-
 /-- **The minimal integral structure on invariant differentials**, as a fractional ideal: the
 coefficient ideal `𝔞_W = ∏_𝔭 𝔭 ^ m_𝔭(W)` of `𝓞 L` (an integer power, possibly negative, of each
 maximal ideal `𝔭`), where `m_𝔭(W)` is `WeierstrassCurve.minimalScaleOrd`.
 
 Interpretation: inside the line `L · α_W` spanned by the invariant differential `α_W` of `W`, the
 `𝓞 L`-lattice `ω_min = 𝔞_W · α_W` is the integral structure whose localization at each finite
-place `v` is the `𝓞_v`-line spanned by the invariant differential of a `v`-minimal equation
+place `v` is the `𝓞_v`-line spanned by the invariant differential of an equation attaining the
+minimal discriminant order at `v`
 (`WeierstrassCurve.invariantDifferential_variableChange_of_minimal`). It exists without a global
 minimal equation. Only the coefficient ideal `𝔞_W` is defined here, not the module of
 differentials.
@@ -275,8 +241,8 @@ theorem count_minimalLattice [W.IsElliptic] (v : HeightOneSpectrum (𝓞 L)) :
     (Filter.eventually_cofinite.mpr (by simpa using W.finite_minimalScaleOrd_ne_zero))
 
 /-- **The minimal lattice is nonzero**, for `Δ_W ≠ 0`. -/
-theorem minimalLattice_ne_zero [W.IsElliptic] : W.minimalLattice ≠ 0 :=
-  finprod_zpow_ne_zero _ W.finite_minimalScaleOrd_ne_zero
+theorem minimalLattice_ne_zero : W.minimalLattice ≠ 0 :=
+  finprod_ne_zero fun v ↦ zpow_ne_zero _ (FractionalIdeal.coeIdeal_ne_zero.mpr v.ne_bot)
 
 /-- The minimal discriminant as a fractional ideal: `∏_𝔭 𝔭 ^ δ_𝔭(W)`. -/
 private theorem coe_minimalDiscriminant [W.IsElliptic] :
@@ -298,23 +264,29 @@ discriminant: in terms of the minimal integral structure, `Δ_W α_W ^ 12` gener
 `Δ_{W/L} · ω_min ^ 12`.
 
 Source: B. Conrad, "Minimal models for elliptic curves", 21 November 2015, p. 6 (the section
-`Δ ω ^ ⊗12` does not depend on the planar equation) and Corollary 2.10 (the line of invariant
-differentials of a model grows as `ord(Δ)` decreases), stated there over a discrete valuation ring;
-here the local statements are assembled over all finite places of a number field. See also
+`Δ ω ^ ⊗12` does not depend on the planar equation), stated there over a discrete valuation ring;
+here the local statements are assembled over all finite places of a number field. By the
+transformation laws `Δ' = u⁻¹² Δ` and `α' = u α`, an equation with smaller `ord(Δ)` has a smaller
+line of invariant differentials: the minimal line `𝔭 ^ m_v(W) α_W` is contained in `𝓞_v α_W` when
+`W` is integral at `v`. See also
 J. H. Silverman, "Heights and elliptic curves", 1986, p. 255. -/
 theorem spanSingleton_Δ_eq_minimalLattice_pow_mul [W.IsElliptic] :
     FractionalIdeal.spanSingleton (𝓞 L)⁰ W.Δ =
       W.minimalLattice ^ 12 * (W.minimalDiscriminant : FractionalIdeal (𝓞 L)⁰ L) := by
   have hD : (W.minimalDiscriminant : FractionalIdeal (𝓞 L)⁰ L) ≠ 0 := by
     rw [coe_minimalDiscriminant]
-    exact finprod_zpow_ne_zero _ (by simpa using W.finite_minimalDiscriminantOrd_ne_zero)
-  refine eq_of_count_eq ((FractionalIdeal.spanSingleton_ne_zero_iff).mpr W.isUnit_Δ.ne_zero)
+    exact finprod_ne_zero fun v ↦ zpow_ne_zero _ (FractionalIdeal.coeIdeal_ne_zero.mpr v.ne_bot)
+  refine FiniteAdeleRing.fractionalIdeal_eq_of_count_eq (𝓞 L) L
+    ((FractionalIdeal.spanSingleton_ne_zero_iff).mpr W.isUnit_Δ.ne_zero)
     (mul_ne_zero (pow_ne_zero _ W.minimalLattice_ne_zero) hD) fun v ↦ ?_
+  have hc := FiniteAdeleRing.count_spanSingleton_eq_neg_log_valuation (𝓞 L) L v
+    (Units.mk0 _ W.isUnit_Δ.ne_zero)
+  rw [Units.val_mk0] at hc
   rw [FractionalIdeal.count_mul L v (pow_ne_zero _ W.minimalLattice_ne_zero) hD,
     FractionalIdeal.count_pow, count_minimalLattice, coe_minimalDiscriminant,
     FractionalIdeal.count_finprod L v _
       (Filter.eventually_cofinite.mpr (by simpa using W.finite_minimalDiscriminantOrd_ne_zero)),
-    count_spanSingleton W.isUnit_Δ.ne_zero, valuation_Δ_eq_exp_minimalScaleOrd, log_exp]
+    hc, valuation_Δ_eq_exp_minimalScaleOrd, log_exp]
   push_cast
   ring
 
@@ -356,16 +328,18 @@ theorem minimalLattice_variableChange [W.IsElliptic] (C : VariableChange L) :
       FractionalIdeal.spanSingleton (𝓞 L)⁰ ((C.u⁻¹ : Lˣ) : L) * W.minimalLattice := by
   have hs : FractionalIdeal.spanSingleton (𝓞 L)⁰ ((C.u⁻¹ : Lˣ) : L) ≠ 0 :=
     (FractionalIdeal.spanSingleton_ne_zero_iff).mpr (C.u⁻¹).ne_zero
-  refine eq_of_count_eq (C • W).minimalLattice_ne_zero (mul_ne_zero hs W.minimalLattice_ne_zero)
-    fun v ↦ ?_
+  refine FiniteAdeleRing.fractionalIdeal_eq_of_count_eq (𝓞 L) L (C • W).minimalLattice_ne_zero
+    (mul_ne_zero hs W.minimalLattice_ne_zero) fun v ↦ ?_
   rw [FractionalIdeal.count_mul L v hs W.minimalLattice_ne_zero, count_minimalLattice,
-    count_minimalLattice, count_spanSingleton (C.u⁻¹).ne_zero, minimalScaleOrd_variableChange,
+    count_minimalLattice, FiniteAdeleRing.count_spanSingleton_eq_neg_log_valuation (𝓞 L) L v C.u⁻¹,
+    minimalScaleOrd_variableChange,
     Units.val_inv_eq_inv_val, map_inv₀, log_inv]
   ring
 
-/-- **A global minimal equation generates the minimal lattice.** If `C = (u, r, s, t)` is a
-variable change such that `ord_v(Δ(C • W)) = δ_v(W)` at every finite place `v`, then
-`𝔞_W = (u)`, so that `ω_min = 𝓞 L · u α_W` is spanned by the invariant differential of `C • W`.
+/-- **An equation attaining the minimal discriminant order everywhere generates the minimal
+lattice.** For `Δ_W ≠ 0`, if `C = (u, r, s, t)` is a variable change such that
+`ord_v(Δ(C • W)) = δ_v(W)` at every finite place `v`, then `𝔞_W = (u)`, so that
+`ω_min = 𝓞 L · u α_W` is spanned by the invariant differential of `C • W`.
 
 Source: J. H. Silverman, "Heights and elliptic curves", 1986, p. 255. Integrality of `C • W` is
 not needed. -/
@@ -373,9 +347,9 @@ theorem minimalLattice_eq_spanSingleton [W.IsElliptic] (C : VariableChange L)
     (hC : ∀ v : HeightOneSpectrum (𝓞 L),
       v.valuation L (C • W).Δ = exp (-(W.minimalDiscriminantOrd v : ℤ))) :
     W.minimalLattice = FractionalIdeal.spanSingleton (𝓞 L)⁰ (C.u : L) := by
-  refine eq_of_count_eq W.minimalLattice_ne_zero
+  refine FiniteAdeleRing.fractionalIdeal_eq_of_count_eq (𝓞 L) L W.minimalLattice_ne_zero
     ((FractionalIdeal.spanSingleton_ne_zero_iff).mpr C.u.ne_zero) fun v ↦ ?_
-  rw [count_minimalLattice, count_spanSingleton C.u.ne_zero,
+  rw [count_minimalLattice, FiniteAdeleRing.count_spanSingleton_eq_neg_log_valuation (𝓞 L) L v C.u,
     W.valuation_u_of_valuation_Δ_eq_minimalDiscriminantOrd v C (hC v), log_exp, neg_neg]
 
 end WeierstrassCurve
