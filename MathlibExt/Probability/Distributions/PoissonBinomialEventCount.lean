@@ -51,8 +51,8 @@ private lemma ncard_eq_sum_indicator (ω : Ω) :
   rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred, card_filter]
   simp [Set.indicator_apply]
 
-/-- The indicators of independent events with probabilities `p i` are independent Bernoulli
-variables with parameters `p i`. -/
+/-- Each indicator `(E i).indicator 1` has the Bernoulli law with parameter `p i`, the
+probability of `E i` (independence supplies only the probability measure here). -/
 private lemma isBernoulliRV_indicator (hE : ∀ i, MeasurableSet (E i)) (h : iIndepSet E μ)
     (hp : ∀ i, μ.real (E i) = p i) (i : Fin m) :
     IsBernoulliRV ((E i).indicator (1 : Ω → ℕ)) μ (p i) := by
