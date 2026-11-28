@@ -50,10 +50,11 @@ def unshuffleAlternating (p q : ℕ) :
   ((ιMulti R p).domCoprod (ιMulti R q)).domDomCongr
     (finSumFinEquiv : Fin p ⊕ Fin q ≃ Fin (p + q))
 
-/-- Let `R` be a commutative ring, `M` an `R`-module, and `p,q : ℕ`. The `R`-linear map `unshuffle
-R M p q : Λ^(p+q)_R M → Λ^p_R M ⊗[R] Λ^q_R M` sends `ιMulti_R(w)` to `∑ s : Shuffle p q,
-sign(s.perm) • (ιMulti_R(fun i ↦ w(s.perm(Fin.castAdd q i))) ⊗ ιMulti_R(fun j ↦
-w(s.perm(Fin.natAdd p j)))))`. The empty block has its unit wedge. -/
+/-- Let `R` be a commutative ring, `M` an `R`-module, and `p,q : ℕ`. The `R`-linear map
+`unshuffle R M p q` sends an exterior word to the sum over
+`Equiv.Perm.ModSumCongr (Fin p) (Fin q)`. A representative permutation `σ` contributes
+`sign(σ) • (ιMulti_R(fun i ↦ w(finSumFinEquiv(σ(Sum.inl i)))) ⊗
+ιMulti_R(fun j ↦ w(finSumFinEquiv(σ(Sum.inr j)))))`. The empty block has its unit wedge. -/
 def unshuffle (p q : ℕ) :
     (⋀[R]^(p + q) M) →ₗ[R] ((⋀[R]^p M) ⊗[R] (⋀[R]^q M)) :=
   alternatingMapLinearEquiv (R := R) (n := p + q) (M := M)
