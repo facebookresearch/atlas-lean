@@ -215,8 +215,10 @@ theorem positiveImageQuotientMap_comp
     positiveImageQuotientMap P h₁ h₂ Q g₁ g₂ f₁ f₂ f₃ hf ≫
         positiveImageQuotientMap Q g₁ g₂ S s₁ s₂ k₁ k₂ k₃ hk =
       positiveImageQuotientMap P h₁ h₂ S s₁ s₂ (f₁ ≫ k₁) (f₂ ≫ k₂) (f₃ ≫ k₃)
-        (by rw [HomologicalComplex.mapBifunctorMap_comp, Category.assoc, hk,
-          ← Category.assoc, hf, Category.assoc]) := by
+        (by
+          unfold HomologicalComplex.tensorHom at hf hk ⊢
+          rw [HomologicalComplex.mapBifunctorMap_comp, Category.assoc, hk,
+            ← Category.assoc, hf, Category.assoc]) := by
   ext n z
   refine Quotient.inductionOn' z ?_
   intro x
@@ -330,8 +332,13 @@ def positiveImageProjectionIsCokernel :
     (CokernelCofork.ofπ (positiveImageProjection P h₁ h₂)
       (strictPositivePairing_comp_positiveImageProjection P h₁ h₂))
     (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.down ℕ) n)).symm ?_
+  have hw : (strictPositivePairing P h₁ h₂).f n ≫
+      (positiveImageProjection P h₁ h₂).f n = 0 :=
+    (CokernelCofork.ofπ (positiveImageProjection P h₁ h₂)
+      (strictPositivePairing_comp_positiveImageProjection P h₁ h₂)).map_condition
+        (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.down ℕ) n)
   change IsColimit (CokernelCofork.ofπ (f := (strictPositivePairing P h₁ h₂).f n)
-    ((positiveImageProjection P h₁ h₂).f n) _)
+    ((positiveImageProjection P h₁ h₂).f n) hw)
   exact ModuleCat.isColimitCokernelCofork
     ((strictPositivePairing P h₁ h₂).f n) ((positiveImageProjection P h₁ h₂).f n)
     hExact hSurjective
