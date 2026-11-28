@@ -144,17 +144,7 @@ lemma boundary_chainSide (P : CochainChainGradedPairing K L M) (p q : ℕ) :
         ((K.d p (p + 1) ⊗ₘ
             (L.XIsoOfEq (show (p + 1) + q = p + (q + 1) by omega)).inv) ≫
           P.pair (p + 1) q)) := by
-  have h := P.boundary p q
-  have hs : ((-1 : ℤ) ^ p) * ((-1 : ℤ) ^ p) = 1 := by
-    rw [← pow_add, ← two_mul]
-    simp
-  have hkey : ((-1 : ℤ) ^ p) • (P.pair p (q + 1) ≫ M.d (q + 1) q) =
-      (((𝟙 (K.X p) ⊗ₘ L.d (p + (q + 1)) (p + q)) ≫ P.pair p q) -
-        ((K.d p (p + 1) ⊗ₘ
-            (L.XIsoOfEq (show (p + 1) + q = p + (q + 1) by omega)).inv) ≫
-          P.pair (p + 1) q)) := by
-    rw [h, smul_smul, hs, one_smul]
-  rw [hkey]
+  rw [P.boundary_cochainSide p q]
   abel
 
 end CochainChainGradedPairing

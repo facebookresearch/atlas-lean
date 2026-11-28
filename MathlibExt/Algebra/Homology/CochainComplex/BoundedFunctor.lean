@@ -20,7 +20,7 @@ degreewise cochain prolongation restricts to bounded complexes. Natural transfor
 isomorphisms between such functors restrict with the same component maps in each integer
 degree.
 
-The bounded lifts have the canonical identity and composition isomorphisms. A fully faithful
+The bounded lifts have the canonical identity and composition isomorphisms. A faithful
 zero-preserving functor reflects boundedness, and an equivalence whose forward functor
 preserves zero morphisms induces an equivalence of bounded cochain categories with degreewise
 unit and counit.
@@ -59,17 +59,18 @@ def mapCochainComplexBoundedCompιIso :
     F.mapCochainComplexBounded ⋙ CochainComplex.Bounded.ι D ≅
       CochainComplex.Bounded.ι C ⋙ F.mapHomologicalComplex (.up ℤ) := Iso.refl _
 
-/-- Let C,D have zero morphisms and F : C → D be full, faithful, and zero-preserving. An integer
+/-- Let C,D have zero morphisms and F : C → D be faithful and zero-preserving. An integer
 cochain complex F(K), obtained by applying F degreewise, is bounded if and only if K is
 bounded. Zero terms are preserved and reflected, so the same integer support windows apply. -/
-theorem bounded_mapHomologicalComplex_obj_iff [F.Full] [F.Faithful]
+theorem bounded_mapHomologicalComplex_obj_iff [F.Faithful]
     (K : CochainComplex C ℤ) :
     CochainComplex.bounded D ((F.mapHomologicalComplex (.up ℤ)).obj K) ↔
       CochainComplex.bounded C K := by
-  constructor
-  · rintro ⟨a, b, hK⟩
-    exact ⟨a, b, fun j hj => IsZero.of_full_of_faithful_of_isZero F (K.X j) (hK j hj)⟩
-  · exact bounded_mapHomologicalComplex_obj F K
+  change ((∃ n : ℤ, ((F.mapHomologicalComplex (.up ℤ)).obj K).IsStrictlyGE n) ∧
+    (∃ n : ℤ, ((F.mapHomologicalComplex (.up ℤ)).obj K).IsStrictlyLE n)) ↔
+      ((∃ n : ℤ, K.IsStrictlyGE n) ∧ (∃ n : ℤ, K.IsStrictlyLE n))
+  simp only [CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff,
+    CochainComplex.isStrictlyLE_mapHomologicalComplex_obj_iff]
 
 end Functor
 
