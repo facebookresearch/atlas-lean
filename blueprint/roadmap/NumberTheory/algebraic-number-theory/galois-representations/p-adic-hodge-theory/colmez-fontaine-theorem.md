@@ -25,7 +25,7 @@ filtration induced from $B_{\mathrm{dR}} \otimes_K D_K$, and $G_K$ acting on the
 
 - [Proofs of Fontaine's and Colmez–Fontaine's theorems](period-rings/proofs-of-fontaine-and-colmez-fontaine-theorems.md), for the proofs of Chapter 9, §§9.1–9.5
 - [Dieudonné–Manin classification of φ-modules over K_0](period-rings/dieudonne-manin-classification.md), for the splitting of $\varphi$-isocrystals (Corollary 8.26, used in §9.3.2)
-- [Slope filtration of φ-modules over K_0](period-rings/slope-filtration-of-phi-modules.md), for the slope (Harder–Narasimhan) filtration of the underlying $\varphi$-module
+- [Harder–Narasimhan filtration of a φ-module over K_0](period-rings/harder-narasimhan-filtration-of-a-phi-module.md), for the slope (Harder–Narasimhan) filtration of the underlying $\varphi$-module
 - [Colmez's Fundamental Lemma](period-rings/colmez-fundamental-lemma.md), used through Proposition 9.48 in §9.5.1
 - [Lubin–Tate elements in B_cris^+](period-rings/lubin-tate-elements.md), for the Lubin–Tate representations of §9.4.1 (Example 9.43)
 - [Fontaine's equivalence for étale φ-modules](period-rings/fontaine-etale-phi-module-equivalence.md), for Proposition 3.32 and Theorem 3.35, used in §9.1
