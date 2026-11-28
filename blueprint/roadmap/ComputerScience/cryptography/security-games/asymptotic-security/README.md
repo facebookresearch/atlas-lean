@@ -55,3 +55,9 @@
 - [Measurability of the output word](measurable-run-output.md)
 - [The distribution of the output word](output-law.md)
 - [Output probabilities at any valid time bound](output-law-apply.md)
+
+## Interactive running time and interfaces
+
+- [Efficient interactive machines](efficient-interactive-machines.md)
+- [Efficient interfaces](efficient-interfaces.md)
+- [Elementary wrappers](elementary-wrappers.md)
