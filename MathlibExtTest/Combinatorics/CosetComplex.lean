@@ -108,6 +108,43 @@ example (label : (Σ i, C₂ ⧸ botFamily i) ↪ ℕ) :
   · rintro ⟨v, hv⟩
     exact Nat.succ_ne_zero (label v) hv
 
+-- Give each type two consecutive labels, one for each element of its trivial-subgroup quotient.
+private def concreteLabel : (Σ i, C₂ ⧸ botFamily i) ↪ ℕ :=
+  let cosets : (Σ i, C₂ ⧸ botFamily i) ≃ Fin 2 × Fin 2 :=
+    (Equiv.sigmaCongrRight fun _ ↦ QuotientGroup.quotientEquivSelf C₂).trans
+      (Equiv.sigmaEquivProd (Fin 2) (Fin 2))
+  (cosets.trans finProdFinEquiv).toEmbedding.trans
+    ⟨fun i ↦ i.val.succ, fun _ _ h ↦ Fin.ext (Nat.succ.inj h)⟩
+
+-- Extend left multiplication by `flip` by swapping the two labels of each type.
+private def extendedFlip : Equiv.Perm ℕ :=
+  Equiv.swap (concreteLabel ⟨0, (1 : C₂)⟩) (concreteLabel ⟨0, flip⟩) *
+  Equiv.swap (concreteLabel ⟨1, (1 : C₂)⟩) (concreteLabel ⟨1, flip⟩)
+
+example (v : Σ i, C₂ ⧸ botFamily i) :
+    extendedFlip (concreteLabel v) = concreteLabel (flip • v) := by
+  obtain ⟨i, q⟩ := v
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
+  rcases group_cases g with rfl | rfl <;> fin_cases i <;> decide +kernel
+
+example (n : ℕ) (hn : n ∉ Set.range concreteLabel) : extendedFlip n = n := by
+  have different (i : Fin 2) (g : C₂) : n ≠ concreteLabel ⟨i, (g : C₂ ⧸ botFamily i)⟩ :=
+    fun h ↦ hn ⟨_, h.symm⟩
+  simp only [extendedFlip, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (different _ _)
+    (different _ _)]
+
+-- Compute the map of the entire identity edge and the fixed label independently of the API.
+example :
+    edge concreteLabel 1 = {1, 3} ∧
+    edge concreteLabel flip = {2, 4} ∧
+    (edge concreteLabel 1).map extendedFlip.toEmbedding = edge concreteLabel flip ∧
+    extendedFlip 0 = 0 := by
+  decide +kernel
+
+example : 0 ∉ Set.range concreteLabel := by
+  rintro ⟨v, hv⟩
+  exact Nat.succ_ne_zero _ hv
+
 private abbrev Klein := C₂ × C₂
 private def xCoord : Klein →* C₂ := MonoidHom.fst C₂ C₂
 private def yCoord : Klein →* C₂ := MonoidHom.snd C₂ C₂
