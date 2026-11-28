@@ -23,8 +23,9 @@ stores the value (the CLRS chapter 15 memoized method).
 
 This module proves cache-validity correctness: from a valid cache,
 memoized evaluation returns the solution and keeps the cache valid.
-It also characterizes the computed set as the reachable subproblems.
-The exact reachable-set cost statement is separate and not claimed here.
+It also characterizes the computed set as the reachable subproblems,
+and proves the exact reachable-set cost: from the empty cache, cost
+is the sum of transition costs over the reachable subproblems.
 -/
 
 namespace Cslib.Algorithms.Lean.DynamicProgramming
@@ -423,6 +424,151 @@ theorem not_mem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
     Relation.TransGen.single hy
   have hcycle := P.transGen_of_reflTransGen hx hstep
   exact P.not_transGen_self x hcycle
+
+/-- Reachability unfolds one step: `x` plus the reach of its deps. -/
+private theorem reach_insert [DecidableEq S] [Fintype S] (x : S) :
+    P.reach x = insert x ((P.deps x).toFinset.biUnion P.reach) := by
+  ext y
+  simp only [P.mem_reach, Finset.mem_insert, Finset.mem_biUnion,
+    List.mem_toFinset]
+  constructor
+  · intro h
+    cases h with
+    | refl => exact Or.inl rfl
+    | tail h1 h2 => exact Or.inr ⟨_, h2, h1⟩
+  · rintro (rfl | ⟨z, hz, h⟩)
+    · exact Relation.ReflTransGen.refl
+    · exact Relation.ReflTransGen.tail h hz
+
+/-- Scan time over a list is the reach-sum outside the cache. -/
+private theorem scanDeps_time_aux [DecidableEq S] [Inhabited V] [Fintype S]
+    (l : List S) {C : S → Option V} (hC : P.CacheValid C)
+    (hCl : P.CacheClosed C) (A : Finset S) (hA : ∀ y, (C y).isSome ↔ y ∈ A)
+    (ih : ∀ z ∈ l, ∀ (C₀ : S → Option V), P.CacheValid C₀ →
+      P.CacheClosed C₀ → ∀ (A₀ : Finset S),
+        (∀ y, (C₀ y).isSome ↔ y ∈ A₀) →
+          (P.memo z C₀).time = ∑ y ∈ P.reach z \ A₀, P.cost y) :
+    (scanDeps (fun y C => P.memo y C) l C).time =
+      ∑ y ∈ ((l.toFinset.biUnion P.reach) \ A), P.cost y := by
+  revert hA ih hC hCl A C
+  induction l with
+  | nil =>
+      intro C hC hCl A hA ih
+      simp only [scanDeps, TimeM.time_pure]
+      simp
+  | cons y ys ihl =>
+      intro C hC hCl A hA ih
+      have hmem : y ∈ y :: ys := List.mem_cons_self
+      have hC1 : P.CacheValid ((P.memo y C).ret.2) := (P.memo_all y hC).1
+      have hCl1 : P.CacheClosed ((P.memo y C).ret.2) :=
+        (P.memo_computed_aux y hC hCl).1
+      have hiff := (P.memo_computed_aux y hC hCl).2
+      have hA1 : ∀ w, (((P.memo y C).ret.2 w).isSome ↔
+          w ∈ A ∪ P.reach y) := by
+        intro w
+        rw [hiff w, hA w, Finset.mem_union, P.mem_reach]
+      have ihy := ih y hmem C hC hCl A hA
+      have ihtail : ∀ z ∈ ys, ∀ (C₀ : S → Option V), P.CacheValid C₀ →
+          P.CacheClosed C₀ → ∀ (A₀ : Finset S),
+            (∀ y, (C₀ y).isSome ↔ y ∈ A₀) →
+              (P.memo z C₀).time = ∑ y ∈ P.reach z \ A₀, P.cost y :=
+        fun z hz C₀ hC₀ hCl₀ A₀ hA₀ =>
+          ih z (List.mem_cons_of_mem y hz) C₀ hC₀ hCl₀ A₀ hA₀
+      have htail := ihl hC1 hCl1 (A ∪ P.reach y) hA1 ihtail
+      have hU : ((y :: ys).toFinset.biUnion P.reach) =
+          P.reach y ∪ (ys.toFinset.biUnion P.reach) := by
+        ext w
+        simp only [Finset.mem_biUnion, List.mem_toFinset, List.mem_cons,
+          Finset.mem_union]
+        constructor
+        · rintro ⟨b, rfl | hb, hw⟩
+          · exact Or.inl hw
+          · exact Or.inr ⟨b, hb, hw⟩
+        · rintro (hw | ⟨b, hb, hw⟩)
+          · exact ⟨y, Or.inl rfl, hw⟩
+          · exact ⟨b, Or.inr hb, hw⟩
+      have hunion : (((y :: ys).toFinset.biUnion P.reach) \ A) =
+          (P.reach y \ A) ∪ ((ys.toFinset.biUnion P.reach) \ (A ∪ P.reach y)) := by
+        rw [hU]
+        ext w
+        simp only [Finset.mem_sdiff, Finset.mem_union]
+        tauto
+      have hdisj : Disjoint (P.reach y \ A)
+          ((ys.toFinset.biUnion P.reach) \ (A ∪ P.reach y)) := by
+        rw [Finset.disjoint_left]
+        intro w hw1 hw2
+        simp only [Finset.mem_sdiff, Finset.mem_union] at hw1 hw2
+        exact hw2.2 (Or.inr hw1.1)
+      simp only [scanDeps, TimeM.time_bind]
+      rw [ihy, htail, hunion, Finset.sum_union hdisj]
+
+/-- Memoized evaluation from a closed cache costs the reach-sum outside. -/
+private theorem memo_time_aux [DecidableEq S] [Inhabited V] [Fintype S]
+    (x : S) {C : S → Option V} (hC : P.CacheValid C)
+    (hCl : P.CacheClosed C) (A : Finset S)
+    (hA : ∀ y, (C y).isSome ↔ y ∈ A) :
+    (P.memo x C).time = ∑ y ∈ P.reach x \ A, P.cost y := by
+  revert hA A hCl hC C
+  induction x using P.wf.induction with
+  | _ x ih =>
+      intro C hC hCl A hA
+      rw [memo_eq]
+      cases hCx : C x
+      · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure,
+          add_zero]
+        have hscan := scanDeps_time_aux P (P.deps x) hC hCl A hA
+          (fun z hz C₀ hC₀ hCl₀ A₀ hA₀ => ih z hz hC₀ hCl₀ A₀ hA₀)
+        rw [hscan]
+        have hxA : x ∉ A := by
+          rw [← hA x]
+          simp [hCx]
+        have hxU : x ∉ ((P.deps x).toFinset.biUnion P.reach) := by
+          intro h
+          rw [Finset.mem_biUnion] at h
+          obtain ⟨z, hz, hxz⟩ := h
+          rw [List.mem_toFinset] at hz
+          exact P.not_mem_reach_of_mem_deps hz hxz
+        have hxins : x ∉ (((P.deps x).toFinset.biUnion P.reach) \ A) := by
+          intro h
+          simp only [Finset.mem_sdiff] at h
+          exact hxU h.1
+        have hins : P.reach x \ A =
+            insert x (((P.deps x).toFinset.biUnion P.reach) \ A) := by
+          rw [reach_insert]
+          ext w
+          simp only [Finset.mem_sdiff, Finset.mem_insert]
+          constructor
+          · rintro ⟨rfl | hwU, hwA⟩
+            · exact Or.inl rfl
+            · exact Or.inr ⟨hwU, hwA⟩
+          · rintro (rfl | ⟨hwU, hwA⟩)
+            · exact ⟨Or.inl rfl, hxA⟩
+            · exact ⟨Or.inr hwU, hwA⟩
+        rw [hins, Finset.sum_insert hxins, add_comm]
+      · simp only [TimeM.time_pure]
+        have hsub : P.reach x ⊆ A := by
+          intro y hy
+          rw [← hA y]
+          have hx : (C x).isSome := by simp [hCx]
+          rw [P.mem_reach] at hy
+          exact P.closed_isSome_of_reflTransGen hCl hx hy
+        have hempty : P.reach x \ A = ∅ :=
+          Finset.sdiff_eq_empty_iff_subset.mpr hsub
+        rw [hempty, Finset.sum_empty]
+
+/-- Memoized evaluation from the empty cache costs exactly the sum of
+transition costs over the reachable subproblems: every reachable
+subproblem is computed and charged exactly once. -/
+theorem memo_time [DecidableEq S] [Inhabited V] [Fintype S] (q : S) :
+    (P.memo q fun _ => none).time = ∑ y ∈ P.reach q, P.cost y := by
+  have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx
+  have hclosed : P.CacheClosed (fun _ => none) := fun x v hx => by simp at hx
+  have hA : ∀ y, (((fun _ => none : S → Option V) y).isSome ↔
+      y ∈ (∅ : Finset S)) := by
+    intro y
+    simp
+  have h := P.memo_time_aux q hvalid hclosed ∅ hA
+  simpa using h
 
 end Problem
 
