@@ -18,9 +18,9 @@ public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 # Finite resolving additive functors
 
 Let `P` be a preadditive category, `A` an abelian category, and
-`i : P → A` an additive functor. Kernel-resolving data represent the
-kernel of each epimorphism between mapped source objects by a source
-object and inclusion. Projective-resolving data additionally require
+`i : P → A` an additive functor. For each source morphism f whose
+image i(f) is an epimorphism, kernel-resolving data represent the kernel
+of i(f) by a source object and inclusion. Projective-resolving data additionally require
 each `i(P₀)` to be projective in `A`; finite-resolving data require a
 finite resolution of every object of `A` by mapped objects of `P`.
 -/
