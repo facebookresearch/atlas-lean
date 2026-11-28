@@ -76,26 +76,26 @@ namespace Rule
 
 variable {V : Type*} [Finite V]
 
-/-- **Strategy-proofness on the single-peaked domain.** At any true profile `P`, no voter `i`
-strictly prefers the result of a profile `Q` that agrees with `P` off `i`, according to `P i`.
-Both profiles are on the ordinal single-peaked domain on `[a, b]`; tied outcomes are not a
-profitable deviation. With no voters the condition is vacuous. See Schummer and Vohra,
-§10.2, p. 245. -/
+/-- **Strategy-proofness on the single-peaked domain.** For a finite electorate `V`, at any true
+profile `P`, no voter `i` strictly prefers the result of a profile `Q` that agrees with `P` off `i`,
+according to `P i`. Both profiles are on the ordinal single-peaked domain on `[a, b]`; tied
+outcomes are not a profitable deviation. With no voters the condition is vacuous. See Schummer
+and Vohra, §10.2, p. 245. -/
 def IsStrategyProof (f : Rule V a b) : Prop :=
   ∀ (P : V → OrdinalSinglePeaked a b) (i : V) (Q : V → OrdinalSinglePeaked a b),
     Set.EqOn P Q {i}ᶜ → ¬ (P i).order.lt (f P) (f Q)
 
-/-- **Common-peak unanimity.** For every profile on `[a, b]` and every point `p` of the interval,
-if each voter has peak `p`, the rule chooses `p`. With no voters the premise holds for every `p`
-(Schummer and Vohra, §10.2, p. 245). -/
+/-- **Common-peak unanimity.** For a finite electorate `V`, at every profile on `[a, b]` and
+for every point `p` of the interval, if each voter has peak `p`, the rule chooses `p`. With no
+voters the premise holds for every `p` (Schummer and Vohra, §10.2, p. 245). -/
 def IsUnanimous (f : Rule V a b) : Prop :=
   ∀ P p, (∀ i, (P i).peak = p) → f P = p
 
-/-- **Pareto optimality on the single-peaked domain.** At every profile on `[a, b]`, there is no
-alternative in the interval that all voters weakly prefer to the chosen point and that at least one
-voter strictly prefers. With no voters there is no strict improver. This is the weak-for-all,
-strict-for-some improvement convention for the rule property discussed by Schummer and Vohra,
-§10.2, p. 245. -/
+/-- **Pareto optimality on the single-peaked domain.** For a finite electorate `V`, at every
+profile on `[a, b]` there is no alternative in the interval that all voters weakly prefer to the
+chosen point and that at least one voter strictly prefers. With no voters there is no strict
+improver. This is the weak-for-all, strict-for-some improvement convention for the rule property
+discussed by Schummer and Vohra, §10.2, p. 245. -/
 def IsParetoOptimal (f : Rule V a b) : Prop :=
   ∀ (P : V → OrdinalSinglePeaked a b),
     ¬ ∃ y, (∀ i, (P i).order.le (f P) y) ∧ (∃ i, (P i).order.lt (f P) y)
@@ -118,5 +118,23 @@ def SinglePeakedProfile.toOrdinalSinglePeaked {V : Type*} {a b : ℝ}
   lt_of_peak_le_of_lt := by
     intro x y hp h
     exact P.lt_of_peak_le_of_lt i x y hp h
+
+/-- **Weak preference and utility gains.** In voter `i`'s ordinal preference induced by a
+single-peaked utility profile `P` on `[a, b]`, moving from `x` to `y` is a weak improvement
+exactly when the utility gain is nonnegative. -/
+theorem SinglePeakedProfile.toOrdinalSinglePeaked_le_iff_sub_nonneg {V : Type*} {a b : ℝ}
+    (P : SinglePeakedProfile V (Set.Icc a b)) (i : V) (x y : Set.Icc a b) :
+    (P.toOrdinalSinglePeaked i).order.le x y ↔ 0 ≤ P.utility i y - P.utility i x := by
+  change P.utility i x ≤ P.utility i y ↔ 0 ≤ P.utility i y - P.utility i x
+  exact sub_nonneg.symm
+
+/-- **Strict preference and utility gains.** In voter `i`'s ordinal preference induced by a
+single-peaked utility profile `P` on `[a, b]`, moving from `x` to `y` is a strict improvement
+exactly when the utility gain is positive. -/
+theorem SinglePeakedProfile.toOrdinalSinglePeaked_lt_iff_sub_pos {V : Type*} {a b : ℝ}
+    (P : SinglePeakedProfile V (Set.Icc a b)) (i : V) (x y : Set.Icc a b) :
+    (P.toOrdinalSinglePeaked i).order.lt x y ↔ 0 < P.utility i y - P.utility i x := by
+  change P.utility i x < P.utility i y ↔ 0 < P.utility i y - P.utility i x
+  exact sub_pos.symm
 
 end MathlibExt.GameTheory.SocialChoice
