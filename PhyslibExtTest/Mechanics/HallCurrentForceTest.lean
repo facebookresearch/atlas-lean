@@ -7,12 +7,21 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Physics.Propulsion.HallCurrentForce
+public import PhyslibExt.Mechanics.HallCurrentForce
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-open Domains.Physics.Propulsion Matrix MeasureTheory
+/-!
+# Tests for `PhyslibExt.Mechanics.HallCurrentForce`
+
+Constant fields on a unit cube give nonzero thrust for crossed fields and zero thrust for
+parallel fields. A radial electric component distinguishes the axial identity from vector equality.
+-/
+
+namespace PhyslibExtTest.Mechanics.HallCurrentForce
+
+open _root_.PhyslibExt.Mechanics.ElectricPropulsion Matrix MeasureTheory
 
 noncomputable section
 
@@ -78,6 +87,37 @@ example : ion 5 ≠ current 5 ⨯₃ magnetic := by
   have h0 := congrFun (h.trans (hall_eq 5)) 0
   norm_num [ion] at h0
 
+private lemma transverse : axis ⬝ᵥ magnetic = 0 := by
+  norm_num [axis, magnetic, vec3_dotProduct]
+
+private lemma magnetic_ne_zero : magnetic ≠ 0 := by
+  intro h
+  have h0 := congrFun h 0
+  norm_num [magnetic] at h0
+
+-- With E = B = (2,0,0), both fields are nonzero, but the drift vanishes.
+-- The electric force is radial, so both axial integrals and the resulting axial thrust vanish.
+example :
+    let ve : Vec := (magnetic ⬝ᵥ magnetic)⁻¹ • (magnetic ⨯₃ magnetic)
+    let J : Vec := (-4 : ℝ) • ve
+    let Fion := ∫ _ : Vec, axis ⬝ᵥ ((4 : ℝ) • magnetic) ∂boxMeasure
+    let Fhall := ∫ _ : Vec, axis ⬝ᵥ (J ⨯₃ magnetic) ∂boxMeasure
+    let Fbody := -Fhall
+    magnetic ≠ 0 ∧ axis ⬝ᵥ magnetic = 0 ∧ ve = 0 ∧ J = 0 ∧ Fion = 0 ∧ Fhall = 0 ∧
+      Fbody = 0 ∧ |Fbody| = 0 := by
+  intro ve J Fion Fhall Fbody
+  have hDrift : ve = 0 := by simp [ve]
+  have hCurrent : J = 0 := by simp [J, hDrift]
+  have hIon : Fion = 0 := by
+    dsimp only [Fion]
+    rw [integral_box_const, dotProduct_smul, transverse, smul_zero]
+  have hHall : Fhall = 0 := by
+    dsimp only [Fhall]
+    rw [integral_box_const, hCurrent]
+    simp
+  have hBody : Fbody = 0 := by simp [Fbody, hHall]
+  exact ⟨magnetic_ne_zero, transverse, hDrift, hCurrent, hIon, hHall, hBody, by simp [hBody]⟩
+
 -- Public API client, including the same axial balance with any radial electric component r.
 example (r : ℝ) :
     let Fion := ∫ _ : Vec, axis ⬝ᵥ ion r ∂boxMeasure
@@ -86,11 +126,6 @@ example (r : ℝ) :
     Fion = Felectric ∧ Felectric = Fhall ∧ (-24 : ℝ) = -Fion ∧ (-24 : ℝ) = -Fhall ∧
       |(-24 : ℝ)| = |Fion| := by
   have hAxis : axis ⬝ᵥ axis = 1 := by norm_num [axis, vec3_dotProduct]
-  have hTransverse : axis ⬝ᵥ magnetic = 0 := by norm_num [axis, magnetic, vec3_dotProduct]
-  have hNonzero : magnetic ≠ 0 := by
-    intro h
-    have h0 := congrFun h 0
-    norm_num [magnetic] at h0
   have hIonCharge : (2 : ℝ) * 2 = 4 := by norm_num
   have hElectronCharge : (1 : ℝ) * 4 = 4 := one_mul _
   have hAzimuthal : axis ⬝ᵥ drift r = 0 := by
@@ -105,9 +140,13 @@ example (r : ℝ) :
   have h := hall_current_axial_force_eq boxMeasure (axis := axis) (E := fun _ => electric r)
     (B := fun _ => magnetic) (ni := fun _ => 2) (ne := fun _ => 4) (q := 2) (e := 1)
     (ionForceDensity := fun _ => ion r) (magnetForce := -24) (bodyForce := -24)
-    hAxis (fun _ => hTransverse) (fun _ => hNonzero)
+    hAxis (fun _ => transverse) (fun _ => magnetic_ne_zero)
     (fun _ => hIonCharge.trans hElectronCharge.symm)
     (fun _ => by rw [hIonCharge, electric_ion_eq]) (integrable_const _) (fun _ => hAzimuthal)
     (fun _ => by simpa only [hElectronCharge] using hBalance) (integrable_const _)
     (by simpa only [hElectronCharge] using hReaction) rfl
   simpa only [hIonCharge, hElectronCharge] using h
+
+end
+
+end PhyslibExtTest.Mechanics.HallCurrentForce
