@@ -24,11 +24,10 @@ so ordinary list induction does not apply (`splice_ind`).
 case costs one plus the recursive call. `Tsplice_le` bounds it by
 `|xs| + |ys| + 1`.
 
-## Provenance
+## Reference
 
-A Lean formalisation of Chapter 11, §11.3 of Tobias Nipkow (ed.),
-*Functional Data Structures and Algorithms* (ACM Books, 2025; text
-version of July 27, 2026).
+Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
+(ACM Books, 2025; text version of July 27, 2026).
 -/
 
 @[expose] public section
@@ -169,7 +168,7 @@ def Tsplice : List α → List α → ℕ
   termination_by xs ys => xs.length + ys.length
   decreasing_by simp only [List.length_cons]; omega
 
-/-- **(#33/§11.3.2)** `splice` costs proportionally to the list sizes:
+/-- **(§11.3.2)** `splice` costs proportionally to the list sizes:
 `Tsplice xs ys ≤ |xs| + |ys| + 1`. -/
 theorem Tsplice_le (xs ys : List α) : Tsplice xs ys ≤ xs.length + ys.length + 1 := by
   refine splice_ind (P := fun xs ys =>

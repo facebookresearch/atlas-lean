@@ -210,7 +210,7 @@ example {α : Type u} (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
     ((Array.ofList xs).update i x).toList = xs.set i x :=
   array_update_spec xs i x hi
 
-/-- (#10): Braunness is the index-set characterisation. -/
+/-- Braunness is the index-set characterisation. -/
 example {α : Type u} {t : Tree α} :
     braun t ↔ braun_indices t = Set.Icc 1 (size t) :=
   braun_iff_indices
@@ -231,39 +231,39 @@ example {α : Type u} {t : Tree α} {bs : List Bool} (x : α) (h : braun t)
 example (bs : List Bool) : 0 < nat_of bs :=
   nat_of_pos bs
 
-/-- (#33): `lookup1` descends along one branch. -/
+/-- (§11.3.2): `lookup1` descends along one branch. -/
 example (i : ℕ) (t : Tree Nat) : Tlookup1 i t ≤ height t + 1 :=
   Tlookup1_le i t
 
-/-- (#33): `update1` descends along one branch. -/
+/-- (§11.3.2): `update1` descends along one branch. -/
 example {α : Type u} (x : α) (i : ℕ) (t : Tree α) : Tupdate1 x i t ≤ height t + 1 :=
   Tupdate1_le x i t
 
-/-- (#33): `lookup1` is logarithmic on Braun trees. -/
+/-- (§11.3.2): `lookup1` is logarithmic on Braun trees. -/
 example {α : Type u} {i : ℕ} {t : Tree α} (h : braun t) :
     Tlookup1 i t ≤ Nat.log2 (size t) + 2 :=
   Tlookup1_le_braun h
 
-/-- (#33): `update1` is logarithmic on Braun trees. -/
+/-- (§11.3.2): `update1` is logarithmic on Braun trees. -/
 example {α : Type u} {x : α} {i : ℕ} {t : Tree α} (h : braun t) :
     Tupdate1 x i t ≤ Nat.log2 (size t) + 2 :=
   Tupdate1_le_braun h
 
-/-- (#34): `list` costs O(|t| · h t). -/
+/-- (§11.3.2): `list` costs O(|t| · h t). -/
 example {α : Type u} (t : Tree α) : Tlist t ≤ (size t + 1) * (height t + 1) :=
   Tlist_le t
 
-/-- (#34): `list` is O(n lg n) on Braun trees. -/
+/-- (§11.3.2): `list` is O(n lg n) on Braun trees. -/
 example {α : Type u} {t : Tree α} (h : braun t) :
     Tlist t ≤ (size t + 1) * (Nat.log2 (size t) + 2) :=
   Tlist_le_braun h
 
-/-- (#34): building an array costs O(n lg n) with `n ≤ |t|`. -/
+/-- (§11.3.2): building an array costs O(n lg n) with `n ≤ |t|`. -/
 example {α : Type u} (xs : List α) (n : ℕ) (t : Tree α) (h : braun t) (hn : n ≤ size t) :
     Tadds xs n t ≤ (xs.length + 1) * (Nat.log2 (size t + xs.length) + 3) :=
   Tadds_le xs n t h hn
 
-/-- (#34): building an array from a list costs O(n lg n). -/
+/-- (§11.3.2): building an array from a list costs O(n lg n). -/
 example {α : Type u} (xs : List α) :
     Tadds xs 0 (.Leaf : Tree α) ≤ (xs.length + 1) * (Nat.log2 xs.length + 3) :=
   Tadds_le_array xs
