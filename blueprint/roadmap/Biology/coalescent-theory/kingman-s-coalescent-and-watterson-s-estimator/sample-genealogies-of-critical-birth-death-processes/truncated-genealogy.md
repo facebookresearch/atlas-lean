@@ -1,6 +1,3 @@
 # Truncated Genealogy
 
-A rate-`r` critical birth–death genealogy observed after `h` units, with Bernoulli-`q`
-sampling of surviving leaves. The next event has exponential rate `2 * r` and is a birth or
-death with equal probability. Birth creates two independent ordered daughter branches.
-At the generation cutoff, unresolved branches are omitted.
+Generation-truncated sampled genealogy. For `r > 0`, `0 ≤ q ≤ 1` and `h ≥ 0`, the source interpretation is a critical birth–death tree observed for time `h`, with independent Bernoulli-`q` sampling of its extant leaves. A clock has exponential rate `2 * r`, the event is birth/death with equal probability, and a birth creates independent ordered daughter branches. At depth cutoff `0`, unresolved branches are omitted. The real logarithm and division remain totalized on endpoint noise and outside the source parameter domain.
