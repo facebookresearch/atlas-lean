@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.TensorPower.ShuffleCutDescents
+import MathlibExt.GroupTheory.Perm.OrderedDeletion
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Compatible cuts and signed two-cut convolution
@@ -35,7 +37,7 @@ private def σ : Equiv.Perm (Fin 4) where
 
 private theorem descents :
     descentPositions σ = {1} ∧ descentPositions σ.symm = {0, 2} := by
-  constructor <;> ext i <;> fin_cases i <;> simp [descentPositions, σ]
+  constructor <;> unfold descentPositions <;> decide
 
 private theorem boundary : descentBoundaries σ = {2} := by
   rw [descentBoundaries, descents.1]
@@ -43,9 +45,10 @@ private theorem boundary : descentBoundaries σ = {2} := by
 
 example : ∀ c : TensorPower.CompatibleTwoCuts σ, c.val = 2 := by
   intro c
-  have h := c.property
-  rw [boundary] at h
-  simpa using h (by simp : (2 : Fin 5) ∈ ({2} : Finset (Fin 5)))
+  have hm : (2 : Fin 5) ∈ descentBoundaries σ := by
+    rw [boundary]
+    simp
+  exact (Finset.mem_singleton.mp (c.property hm)).symm
 
 example : Fintype.card (TensorPower.CompatibleTwoCuts σ) = 1 ∧
     Fintype.card (TensorPower.CompatibleTwoCuts σ.symm) = 0 := by
@@ -62,7 +65,10 @@ private def fixture :
 example : (TensorPower.shuffleCutPermutationEquiv 4 fixture).1 = σ ∧
     (TensorPower.shuffleCutPermutationEquiv 4 fixture).2.val = 2 := by
   constructor
-  · simpa [fixture] using TensorPower.shuffleCutPermutationEquiv_perm fixture
+  · exact (TensorPower.shuffleCutPermutationEquiv_perm fixture).trans (by
+      apply Equiv.ext
+      intro i
+      rfl)
   · rfl
 
 private abbrev V := Fin 2 → ℤ
@@ -98,11 +104,13 @@ private theorem convolution_two :
     · simpa using orderedFirst_succ (1 : Fin 2) (1 : Equiv.Perm (Fin 1)) (0 : Fin 1)
   have hd : descentNumber (Equiv.swap (0 : Fin 2) 1) = 1 := by
     have hp : descentPositions (Equiv.swap (0 : Fin 2) 1) = {0} := by
-      ext i
-      fin_cases i <;> simp [descentPositions, Equiv.swap_apply_def]
+      unfold descentPositions
+      decide
     simp [descentNumber, hp]
   have hz : descentNumber (1 : Equiv.Perm (Fin 2)) = 0 :=
     (descentNumber_eq_zero_iff _).2 rfl
+  letI : Subsingleton (Equiv.Perm (Fin 1)) :=
+    ⟨fun a b => Equiv.ext (fun i => (Fin.eq_zero _).trans (Fin.eq_zero _).symm)⟩
   rw [TensorPower.shuffleConvolutionTwo_eq_descent_sum, sum_orderedFirst 1]
   simp_rw [Fintype.sum_subsingleton _ (1 : Equiv.Perm (Fin 1))]
   rw [Fin.sum_univ_two, h0, h1, hz, hd]

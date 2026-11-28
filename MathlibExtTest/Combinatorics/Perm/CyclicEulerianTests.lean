@@ -12,6 +12,7 @@ import MathlibExt.Combinatorics.Perm.CyclicDescentDeletion
 import MathlibExt.Combinatorics.Perm.EulerianCyclicAverage
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Closing edges and polynomial endpoint values
@@ -30,6 +31,8 @@ open scoped BigOperators
 
 private theorem fixed_tail :
     headFixingHom 2 (Equiv.swap (0 : Fin 2) 1) = Equiv.swap (1 : Fin 3) 2 := by
+  change headFixingPermutation 2 (Equiv.swap (0 : Fin 2) 1) =
+    Equiv.swap (1 : Fin 3) 2
   apply Equiv.ext
   intro i
   fin_cases i
@@ -63,7 +66,7 @@ example : ¬closingDescent (1 : Equiv.Perm (Fin 1)) 0 := by
 example : (descentBinomialPolynomial 3 1).eval 2 = 1 ∧
     (descentBinomialPolynomial 3 1).eval 4 = 10 := by
   constructor <;>
-    norm_num [descentBinomialPolynomial_eq_prod, Finset.prod_range_succ]
+    norm_num [descentBinomialPolynomial_eq_prod, Finset.prod_range_succ, Nat.factorial]
 
 example : descentBinomialPolynomial 0 0 = 1 := by
   simp [descentBinomialPolynomial]
@@ -74,6 +77,9 @@ example : (∑ r : Fin 2, (descentBinomialPolynomial 2
     (1 : Equiv.Perm (Fin 1))
   have hd : descentNumber (1 : Equiv.Perm (Fin 1)) = 0 :=
     (descentNumber_eq_zero_iff _).2 rfl
-  simpa [hd, descentBinomialPolynomial_eq_prod, Finset.prod_range_succ] using h
+  have hv : (descentBinomialPolynomial 1 0).eval 2 = 2 := by
+    norm_num [descentBinomialPolynomial_eq_prod, Finset.prod_range_succ, Nat.factorial]
+  simpa only [Fin.val_zero, pow_zero, map_one, one_mul, hd, hv,
+    show (2 : ℚ) * 2 = 4 by decide] using h
 
 end CyclicEulerianTests
