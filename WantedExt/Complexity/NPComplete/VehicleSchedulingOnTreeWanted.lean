@@ -27,6 +27,7 @@ on trees even if all handling times are zero).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -136,13 +137,19 @@ noncomputable def vehicleSchedulingOnTreeDec :
   | some i => decide (WellFormed i ∧ VehicleSchedulingOnTreeFeasible i)
   | none => false
 
-/-- **VEHICLE SCHEDULING ON TREE is NP-complete.** Source: Crescenzi and Kann, MINIMUM VEHICLE
-SCHEDULING ON TREE, citing Karuno, Nagamochi and Ibaraki (1993); strongly NP-hard already with
-symmetric travel times and zero handling times, Nagamochi, Mochizuki and Ibaraki (1997). -/
-public theorem_wanted vehicleSchedulingOnTree_npComplete :
-    vehicleSchedulingOnTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vehicleSchedulingOnTreeDec
+/-- **VEHICLE SCHEDULING ON TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted vehicleSchedulingOnTree_mem_NP :
+    vehicleSchedulingOnTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to VEHICLE SCHEDULING ON TREE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM VEHICLE SCHEDULING ON TREE,
+citing Karuno, Nagamochi and Ibaraki (1993); strongly NP-hard already with symmetric travel times
+and zero handling times, Nagamochi, Mochizuki and Ibaraki (1997). -/
+public theorem_wanted satDec_polyManyOneRed_vehicleSchedulingOnTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec vehicleSchedulingOnTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree
