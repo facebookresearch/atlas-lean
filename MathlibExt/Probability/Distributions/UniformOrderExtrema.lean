@@ -16,9 +16,9 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # Extrema of uniform random orders
 
-Precomposing a rank bijection with a transposition exchanges the elements that
-attain the minimum. The minimum fibers have equal size and partition the
-bijections. Reversing the rank order gives the corresponding maximum law.
+For a nonempty finite subset `s`, precomposing a rank bijection with a transposition of
+members of `s` exchanges their minimum fibers. The fibers indexed by `s` have equal size
+and partition the rank bijections. Reversing the rank order gives the maximum law.
 -/
 
 open MeasureTheory MeasureTheory.Measure
@@ -41,9 +41,9 @@ private lemma orderMin_swap {s : Finset α} {x y : α} (hy : y ∈ s) {σ : α �
   · intro he
     exact hzy ((Equiv.swap x y).injective (he.trans (Equiv.swap_apply_right x y).symm))
 
-/-- For two elements of a finite set, precomposition with their transposition
-is a bijection between the fibers of rank bijections making each element the
-strict minimum. The inverse precomposes with the same transposition. -/
+/-- For two members of a finite subset, precomposition with their transposition exchanges
+the fibers of bijections to the linearly ordered rank type `β` that make the respective member
+the strict minimum. The inverse precomposes with the same transposition. -/
 @[expose] public def orderMinFibersEquiv {s : Finset α} {x y : α} (hx : x ∈ s) (hy : y ∈ s) :
     {σ : α ≃ β // ∀ z ∈ s, z ≠ x → σ x < σ z} ≃
       {σ : α ≃ β // ∀ z ∈ s, z ≠ y → σ y < σ z} where
@@ -94,9 +94,9 @@ private lemma card_equiv_eq_card_mul {s : Finset α} {x : α} (hx : x ∈ s) :
 
 variable [m : MeasurableSpace (α ≃ β)] [ms : MeasurableSingletonClass (α ≃ β)]
 
-/-- Under the uniform measure on all bijections to an equally large finite
-linear order, an element of `s` has probability `1 / s.card` of attaining the
-minimum in `s`. Bijections rule out ties between distinct elements.
+/-- Choose a bijection from a finite type to an equally large finite linear order uniformly,
+with every singleton bijection measurable. For each member of the nonempty subset `s`,
+the probability of attaining the minimum in `s` is `1 / s.card`. Bijections rule out ties.
 
 Source: Broder, Charikar, Frieze and Mitzenmacher, *Min-Wise Independent
 Permutations*, J. Comput. System Sci. 60 (2000), §1, (4) (the full symmetric group).
@@ -120,9 +120,10 @@ public theorem uniformOfFinset_orderMin_eq (hcard : Fintype.card α = Fintype.ca
   exact ENNReal.div_self (by exact_mod_cast Nat.mul_ne_zero (Finset.card_ne_zero_of_mem hx) hn)
     (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) (ENNReal.natCast_ne_top _))
 
-/-- Under the uniform measure on all bijections to an equally large finite
-linear order, an element of `s` has probability `1 / s.card` of attaining the
-maximum in `s`. This is the minimum law for the reverse rank order. -/
+/-- Choose a bijection from a finite type to an equally large finite linear order uniformly,
+with every singleton bijection measurable. For each member of the nonempty subset `s`,
+the probability of attaining the maximum in `s` is `1 / s.card`. This is the minimum law
+for the reverse rank order. -/
 public theorem uniformOfFinset_orderMax_eq (hcard : Fintype.card α = Fintype.card β)
     {s : Finset α} {x : α} (hx : x ∈ s) :
     uniformOfFinset (Finset.univ : Finset (α ≃ β)) {σ | ∀ y ∈ s, y ≠ x → σ y < σ x} =
