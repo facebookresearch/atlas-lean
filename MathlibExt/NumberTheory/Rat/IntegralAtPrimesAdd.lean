@@ -22,8 +22,10 @@ For sets $\Delta_1, \Delta_2$ of primes, the pointwise sum of
 $\bigcap_{\ell \in \Delta_1} \mathbb{Z}_{(\ell)}$ and
 $\bigcap_{\ell \in \Delta_2} \mathbb{Z}_{(\ell)}$
 is $\bigcap_{\ell \in \Delta_1 \cap \Delta_2} \mathbb{Z}_{(\ell)}$
-(`Rat.integralAtPrimes_add_integralAtPrimes`). This is the second equality of Remark 8(a) in
-J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93.
+(`Rat.integralAtPrimes_add_integralAtPrimes`). This is the finite-place case of the second equality
+of Remark 8(a) in J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016),
+73–93, extended to arbitrary sets of rational primes; the real place of the source's ramification
+sets is not modelled.
 
 The inclusion $\subseteq$ is the ultrametric inequality. For $\supseteq$, the source uses
 approximation; here a rational $n/d$ on the right is split by induction on $d$ through its
@@ -123,8 +125,8 @@ private theorem not_padicNorm_le_one_of_dvd_den {x : ℚ} {ℓ : Nat.Primes} (h 
   rw [x.reduced.gcd_eq_one] at hg
   exact ℓ.prop.one_lt.ne' (Nat.dvd_one.1 hg)
 
-/-- **Sum of two semilocal subrings of $\mathbb{Q}$.** For any sets $\Delta_1, \Delta_2$ of
-primes,
+/-- **Sum of two rings of rationals integral at sets of primes.** For any sets
+$\Delta_1, \Delta_2$ of primes (for finite sets these rings are semilocal),
 
 $$\bigcap_{\ell \in \Delta_1} \mathbb{Z}_{(\ell)} + \bigcap_{\ell \in \Delta_2} \mathbb{Z}_{(\ell)}
   = \bigcap_{\ell \in \Delta_1 \cap \Delta_2} \mathbb{Z}_{(\ell)},$$
@@ -132,8 +134,11 @@ $$\bigcap_{\ell \in \Delta_1} \mathbb{Z}_{(\ell)} + \bigcap_{\ell \in \Delta_2} 
 with the pointwise sum of sets on the left: `integralAtPrimes Δ₁ + integralAtPrimes Δ₂` equals
 `integralAtPrimes (Δ₁ ∩ Δ₂)`.
 
-The source states this for the finite sets $\Delta_{a,b}$ and $\Delta_{c,d}$; no finiteness is
-needed here, as the proof splits the denominator by Bézout's identity instead of using
+This is the finite-place case of the second equality of the source, extended to arbitrary sets
+of rational primes. The source states it for the finite ramification sets $\Delta_{a,b}$ and
+$\Delta_{c,d}$, which may contain the real place: when $\infty \in \Delta_{a,b}$, its summand
+$T_{a,b}$ is also bounded at the real place, which `integralAtPrimes` does not model. No finiteness
+is needed here, as the proof splits the denominator by Bézout's identity instead of using
 approximation.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;

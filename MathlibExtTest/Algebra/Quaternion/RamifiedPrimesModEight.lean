@@ -53,6 +53,14 @@ example : Rat.quaternionRamifiedPrimes (-2 * 17) 3 ∩ Rat.quaternionRamifiedPri
     ⟨3, Nat.prime_three⟩ (by decide) (by decide) (by unfold IsSquare; decide)
   exact_mod_cast h
 
+/-- $3 \in \mathbb{P}^{[11]}(3)$: membership tests the class modulo $8$, and
+$3 \equiv 11 \pmod 8$. -/
+example : (⟨3, Nat.prime_three⟩ : Nat.Primes) ∈ Rat.oddValuationPrimesMod 11 3 := by
+  refine Rat.mem_oddValuationPrimesMod.2 ⟨?_, by decide⟩
+  change Odd (padicValRat 3 3)
+  rw [show (3 : ℚ) = ((3 : ℕ) : ℚ) by norm_num, padicValRat.self (by norm_num)]
+  exact odd_one
+
 #check @Rat.oddValuationPrimes
 #check @Rat.oddValuationPrimesMod
 #check @Rat.ModEightTwoAdic
