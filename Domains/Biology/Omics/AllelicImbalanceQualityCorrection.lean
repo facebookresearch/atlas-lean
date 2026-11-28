@@ -44,27 +44,34 @@ treat the AI of a gene of coverage `C` as a binomial proportion of effective cov
   one of the two replicates has no AI estimate there and is left out.
 * **Whole reads.** Beta-binomial and binomial laws need a whole number of trials, while `Ĉ_i` is
   in general irrational. Bin `i` is modelled with `c_i = ⌈Ĉ_i⌉` reads per replicate
-  (`binReadCoverage`), so `2 c_i` pooled reads. The reference implementation (Qllelic) likewise
-  models a bin with a whole number of reads, `⌈b ^ (i - 1/2)⌉`, the geometric mean of the
-  unrounded boundaries rounded up.
+  (`binReadCoverage`), so `2 c_i` pooled reads. This rounding is a modelling choice: the
+  reference implementation (Qllelic) also uses a whole number of reads, but a different one,
+  `⌈b ^ (i - 1/2)⌉`, the geometric mean of the unrounded boundaries rounded up. The two can differ:
+  for `b = 1.05`, bin `81` is `(50, 53]`, with `⌈√(50 · 53)⌉ = 52` reads here and
+  `⌈1.05 ^ 80.5⌉ = 51` there.
 * **Fitted parameters.** The mixture of each bin is the output of the source's EM fit, which
   depends on starting values and a stopping rule; it is an input here (`AIMixture`), with the
   source's constraints `0 ≤ ω₁ ≤ 1`, `α₁ > 1` and `α₂ ∈ (0, 1)`. The M-step's shape update
-  (`mStepShape`, `momentMatchingShape`) is defined, and shown to match the variance of the
-  symmetric beta-binomial law.
+  (`mStepShape`, `momentMatchingShape`) is defined on real converted observations, and shown to
+  recover the shape of a symmetric beta-binomial law from its variance.
+* **Absolute differences.** The Methods text forms the replicate difference by subtraction,
+  `ξ₁ - ξ₂` (after Eq. (9)). The QCC here is the **absolute-difference** variant: `ΔAI` is
+  `|AI₁ - AI₂|`, for the observed and the expected differences alike, as in the reference
+  implementation, Qllelic v0.3.2 (the version the paper uses), `R/ComputeCorrConstantFor2Reps.R`,
+  lines 118–128 (`abs(df[1, ] - df[2, ])` and `abs(df$AI_1 - df$AI_2)`). The two observables have
+  different quantiles: the signed difference is symmetric about `0`, so its median is about `0`.
 * **Expected law.** Instead of simulating `5000` genes, the expected law of `ΔAI` is the exact
-  law that the simulation samples: a success probability `p` drawn from the mixture of
-  `Beta(α_k, α_k)` laws, then two independent `Bin(c_i, p)` read counts `X₁, X₂`
-  (`replicatePairMass_eq_integral`), and `ΔAI = |X₁ - X₂| / c_i` (`expectedDeltaAILaw`). It is
-  defined from the fitted mixture of `BetaBin(2 c_i, α_k, α_k)` laws, which the pooled count
-  `X₁ + X₂` follows (`sum_antidiagonal_replicatePairMass`), split hypergeometrically between the
-  replicates (`replicatePairMass`).
-* **Absolute differences.** `ΔAI` is the absolute difference `|AI₁ - AI₂|` of the two replicates'
-  AI estimates, as in the reference implementation; the source's quantile levels are
-  `0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95`.
+  law of `|X₁ - X₂| / c_i` for the replicate pair that the simulation samples: a success
+  probability `p` drawn from the mixture of `Beta(α_k, α_k)` laws, then two independent
+  `Bin(c_i, p)` read counts `X₁, X₂` (`replicatePairMass_eq_integral`, `expectedDeltaAILaw`). The
+  pair law is defined from the fitted mixture of `BetaBin(2 c_i, α_k, α_k)` laws, which the
+  pooled count `X₁ + X₂` follows (`sum_antidiagonal_replicatePairMass`), split hypergeometrically
+  between the replicates (`replicatePairMass`).
 * **Quantiles.** Both quantiles are the lower quantile `inf {x | q ≤ F(x)}` of the law
   (`ProbabilityTheory.cdfQuantile`): of the empirical law of the bin's genes for `Q^obs`, and of
-  the expected law for `Q^exp`.
+  the expected law for `Q^exp`. This holds for levels `0 < q < 1`; `cdfQuantile` is `0` at every
+  other level, so such a level gives `Q^exp = 0` and is discarded. The source's levels are
+  `0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95`.
 * **The fit.** "Linearly fitted with a constant" is the least-squares constant, the mean of the
   ratios (`sum_sq_sub_quantileRatioFit`). A ratio with `Q^exp_{q,i} = 0`, or in a bin with no
   genes, is undefined and left out of the fit, as the reference implementation drops non-finite
@@ -96,17 +103,18 @@ treat the AI of a gene of coverage `C` as a binomial proportion of effective cov
   the coverages above `1`, and `Ĉ_i` lies in `[C̄_{i-1}, C̄_i]`.
 * `sum_pooledMass`, `pooledMass_symm`, `sum_mul_pooledMass`: the pooled AI law is a symmetric
   probability law with mean count `c`.
-* `momentMatchingShape_eq_iff`: the moment-matching shape inverts the variance
-  `n (2 α + n) / (4 (2 α + 1))` of `BetaBin(n, α, α)`, `n = 2 c`, for `α`; and
-  `mStepShape_betaBinomialPMF`: the M-step recovers `α` from the exact law.
+* `momentMatchingShape_eq_iff`: for `c ≥ 1` and `α > 0`, the moment-matching update of `v` is
+  `α` exactly when `v` is the variance `n (2 α + n) / (4 (2 α + 1))` of `BetaBin(n, α, α)`,
+  `n = 2 c`; and `mStepShape_betaBinomialPMF`: the M-step recovers `α` from the exact law.
 * `replicatePairMass_eq_integral`: the replicate-pair law is that of two independent `Bin(c, p)`
   counts with `p` drawn from the mixture of `Beta(α_k, α_k)` laws;
   `sum_antidiagonal_replicatePairMass`: the pooled count follows the fitted mixture;
   `isProbabilityMeasure_expectedDeltaAILaw`.
 * `sum_sq_sub_quantileRatioFit`, `quantileRatioFit_eq_of_forall`: the fit is the least-squares
-  constant, and it is `κ` when every observed quantile is `κ` times the expected one.
-* `sqrt_div_effectiveCoverage`: deflating the coverage to `C / QCC ^ 2` widens the standard
-  deviation of a binomial proportion by the factor `QCC`.
+  constant, and it is `κ` when every observed quantile is `κ` times the expected one and some
+  ratio is defined.
+* `sqrt_div_effectiveCoverage`: for `QCC ≥ 0`, deflating the coverage to `C / QCC ^ 2` multiplies
+  the standard deviation `√(a (1 - a) / C)` of a binomial proportion by `QCC`.
 
 ## References
 
@@ -114,8 +122,8 @@ treat the AI of a gene of coverage `C` as a binomial proportion of effective cov
   "Replicate sequencing libraries are important for quantification of allelic imbalance",
   Nat. Commun. 12 (2021), 3370, <https://doi.org/10.1038/s41467-021-23544-8>: Methods,
   "Calculation of quality correction constant for 2 replicates" to "Adjusting AI confidence
-  intervals", Eqs. (3)–(11); reference implementation Qllelic,
-  <https://github.com/gimelbrantlab/Qllelic> (`ComputeCorrConstantFor2Reps`).
+  intervals", Eqs. (3)–(11); reference implementation Qllelic v0.3.2,
+  <https://github.com/gimelbrantlab/Qllelic/blob/v0.3.2/R/ComputeCorrConstantFor2Reps.R>.
 -/
 
 @[expose] public section
@@ -151,8 +159,10 @@ noncomputable def representativeCoverage (b : ℝ) (i : ℕ) : ℝ :=
 /-- The **read coverage of a bin**: the number `c_i = ⌈Ĉ_i⌉` of reads per replicate with which the
 bin `B_i` of base `b` is modelled, the representative coverage `Ĉ_i = √(C̄_{i-1} C̄_i)`
 (`representativeCoverage`) rounded up to a whole number of reads, as binomial and beta-binomial
-laws need. The pooled replicate then has `2 c_i` reads. The reference implementation (Qllelic)
-likewise uses a whole number of reads, `⌈b ^ (i - 1/2)⌉`. -/
+laws need. The pooled replicate then has `2 c_i` reads. This rounding is a modelling choice: the
+reference implementation (Qllelic) uses another whole number, `⌈b ^ (i - 1/2)⌉`, which can
+differ; for `b = 1.05`, bin `81` is `(50, 53]`, with `⌈√(50 · 53)⌉ = 52` here and
+`⌈1.05 ^ 80.5⌉ = 51` there. -/
 noncomputable def binReadCoverage (b : ℝ) (i : ℕ) : ℕ :=
   ⌈representativeCoverage b i⌉₊
 
@@ -279,20 +289,22 @@ theorem sum_pooledMass (θ : AIMixture) (c : ℕ) :
     sum_betaBinomialPMF _ θ.shape₂_pos θ.shape₂_pos]
   ring
 
-/-- A symmetric beta-binomial mass is symmetric: `BB(n; α, α)(n - k) = BB(n; α, α)(k)`. -/
+/-- A symmetric beta-binomial mass is symmetric on its support: for counts `k ≤ n`,
+`BB(n; α, α)(n - k) = BB(n; α, α)(k)`. -/
 private theorem betaBinomialPMF_self_symm {n k : ℕ} (hk : k ≤ n) (α : ℝ) :
     betaBinomialPMF n α α (n - k) = betaBinomialPMF n α α k := by
   unfold betaBinomialPMF
   rw [Nat.choose_symm hk, Nat.sub_sub_self hk]
   ring
 
-/-- The pooled AI law of a bin is symmetric about `c`: the counts `k` and `2 c - k` are equally
-likely. -/
+/-- The pooled AI law of a bin is symmetric about `c`: for counts `k ≤ 2 c`, the counts `k` and
+`2 c - k` are equally likely. -/
 theorem pooledMass_symm (θ : AIMixture) {c k : ℕ} (hk : k ≤ 2 * c) :
     pooledMass θ c (2 * c - k) = pooledMass θ c k := by
   simp only [pooledMass, betaBinomialPMF_self_symm hk]
 
-/-- The mean maternal count of the pooled replicate is `c`, so the mean pooled AI is `1 / 2`. -/
+/-- The mean maternal count of the pooled replicate is `c`, for every `c`; so for `c > 0` the mean
+pooled AI `k / (2 c)` is `1 / 2`. -/
 theorem sum_mul_pooledMass (θ : AIMixture) (c : ℕ) :
     ∑ k ∈ range (2 * c + 1), (k : ℝ) * pooledMass θ c k = c := by
   have h₁ := sum_mul_betaBinomialPMF (n := 2 * c) θ.shape₁_pos θ.shape₁_pos
@@ -346,17 +358,19 @@ private theorem sum_sub_sq_mul_betaBinomialPMF_self (n : ℕ) {α : ℝ} (hα : 
   field_simp
   ring
 
-/-- The **moment-matching shape** of the M-step (Mendelevich et al. 2021, Eq. (7)): the shape `α`
-for which `BetaBin(2 c, α, α)` has variance `v`,
+/-- The **moment-matching update** of the M-step (Mendelevich et al. 2021, Eq. (7)): the algebraic
+update of the shape from a variance `v`,
 
   `α = ((2 c) ^ 2 - 4 v) / (8 v - 4 c)`,
 
-obtained by inverting `v = 2 c (2 α + 2 c) / (4 (2 α + 1))` (`momentMatchingShape_eq_iff`); it
-is `0` when `8 v = 4 c`. -/
+obtained by solving `v = 2 c (2 α + 2 c) / (4 (2 α + 1))`, the variance of `BetaBin(2 c, α, α)`,
+for `α`. When `c ≥ 1` and `v` is that variance for some `α > 0`, it returns that `α`
+(`momentMatchingShape_eq_iff`). For other `v` it need not be a positive shape: for `c = 1` and
+`v = 1/4` it is `-3/2`. At a zero denominator, `8 v = 4 c`, it is the junk value `0`. -/
 noncomputable def momentMatchingShape (c : ℕ) (v : ℝ) : ℝ :=
   ((2 * c) ^ 2 - 4 * v) / (8 * v - 4 * c)
 
-/-- For `c ≥ 1` and `α > 0`, the moment-matching shape of `v` is `α` exactly when `v` is the
+/-- For `c ≥ 1` and `α > 0`, the moment-matching update of `v` is `α` exactly when `v` is the
 variance `2 c (2 α + 2 c) / (4 (2 α + 1))` of `BetaBin(2 c, α, α)`. -/
 theorem momentMatchingShape_eq_iff {c : ℕ} (hc : 1 ≤ c) {α v : ℝ} (hα : 0 < α) :
     momentMatchingShape c v = α ↔
@@ -388,19 +402,24 @@ theorem momentMatchingShape_eq_iff {c : ℕ} (hc : 1 ≤ c) {α v : ℝ} (hα : 
     field_simp
     ring
 
-/-- The **M-step for a shape parameter** (Mendelevich et al. 2021, Eq. (7)): given the
-responsibilities `γ n ≥ 0` of one mixture component for the observations `n ∈ s`, whose maternal
-counts out of the `2 c` pooled reads are `x n`, the new shape is the moment-matching shape
-(`momentMatchingShape`) of the responsibility-weighted variance about the mean count `c`,
+/-- The **M-step for a shape parameter** (Mendelevich et al. 2021, Eqs. (5) and (7)): given the
+responsibilities `γ n ≥ 0` of one mixture component for the observations `n ∈ s`, with converted
+observations `x n` on the scale of the `2 c` pooled reads (Eq. (5)), the new shape is the
+moment-matching update (`momentMatchingShape`) of the responsibility-weighted variance about the
+mean `c`,
 
-  `Σ = ∑ₙ γₙ (xₙ - c) ^ 2 / ∑ₙ γₙ`. -/
-noncomputable def mStepShape {ι : Type*} (c : ℕ) (s : Finset ι) (γ : ι → ℝ) (x : ι → ℕ) : ℝ :=
-  momentMatchingShape c ((∑ n ∈ s, γ n * ((x n : ℝ) - c) ^ 2) / ∑ n ∈ s, γ n)
+  `Σ = ∑ₙ γₙ (xₙ - c) ^ 2 / ∑ₙ γₙ`.
+
+The converted observations are real numbers: an AI estimate times a number of trials need not be
+a whole number. The reference implementation rounds the pooled AI times `2 c` to a whole
+number. -/
+noncomputable def mStepShape {ι : Type*} (c : ℕ) (s : Finset ι) (γ : ι → ℝ) (x : ι → ℝ) : ℝ :=
+  momentMatchingShape c ((∑ n ∈ s, γ n * (x n - c) ^ 2) / ∑ n ∈ s, γ n)
 
 /-- The M-step is consistent: for `c ≥ 1` and `α > 0`, weighting each count `k ∈ {0, …, 2 c}` by
 its probability under `BetaBin(2 c, α, α)` returns the shape `α`. -/
 theorem mStepShape_betaBinomialPMF {c : ℕ} (hc : 1 ≤ c) {α : ℝ} (hα : 0 < α) :
-    mStepShape c (range (2 * c + 1)) (betaBinomialPMF (2 * c) α α) (fun k => k) = α := by
+    mStepShape c (range (2 * c + 1)) (betaBinomialPMF (2 * c) α α) (fun k => (k : ℝ)) = α := by
   unfold mStepShape
   rw [momentMatchingShape_eq_iff hc hα, sum_betaBinomialPMF _ hα hα, div_one]
   have h := sum_sub_sq_mul_betaBinomialPMF_self (2 * c) hα
@@ -539,11 +558,14 @@ theorem sum_replicatePairMass (θ : AIMixture) (c : ℕ) :
     · simp [Nat.choose_eq_zero_of_lt h]
     · simp [Nat.choose_eq_zero_of_lt h]
 
-/-- The **expected law of the AI difference** `ΔAI` of a bin with `c` reads per replicate and
-fitted mixture `θ` (Mendelevich et al. 2021, Eqs. (8)–(9)): the law of `|X₁ - X₂| / c` when the
-maternal counts `(X₁, X₂)` of the two replicates follow the replicate-pair law
-`replicatePairMass θ c`, so that the replicates' AIs are `X₁ / c` and `X₂ / c`. It is a
-probability measure (`isProbabilityMeasure_expectedDeltaAILaw`). -/
+/-- The **expected law of the absolute AI difference** `ΔAI` of a bin with `c` reads per replicate
+and fitted mixture `θ` (Mendelevich et al. 2021, Eqs. (8)–(9)): the law of `|X₁ - X₂| / c` when
+the maternal counts `(X₁, X₂)` of the two replicates follow the replicate-pair law
+`replicatePairMass θ c`, so that the replicates' AIs are `X₁ / c` and `X₂ / c`. This is the
+absolute value of the difference `ξ₁ - ξ₂` that the Methods text forms after Eq. (9), as in the
+reference implementation (Qllelic v0.3.2, `R/ComputeCorrConstantFor2Reps.R`, lines 118–120);
+the signed difference has another law and other quantiles. It is a probability measure
+(`isProbabilityMeasure_expectedDeltaAILaw`). -/
 noncomputable def expectedDeltaAILaw (θ : AIMixture) (c : ℕ) : Measure ℝ :=
   ∑ j ∈ range (c + 1) ×ˢ range (c + 1),
     ENNReal.ofReal (replicatePairMass θ c j.1 j.2) • Measure.dirac (|(j.1 : ℝ) - j.2| / c)
@@ -574,10 +596,11 @@ noncomputable def binGenes (b : ℝ) (i : ℕ) (mat pat : ρ → γ → ℕ) (r 
   univ.filter fun g => 0 < mat r g + pat r g ∧ 0 < mat r' g + pat r' g ∧
     InCoverageBin b i (((mat r g + pat r g : ℕ) + (mat r' g + pat r' g : ℕ) : ℝ) / 2)
 
-/-- The **observed law of the AI difference** `ΔAI` in the coverage bin `B_i` of base `b` for the
-replicates `r` and `r'`: the empirical law, over the genes `g` of the bin (`binGenes`), of
-`|AI_{r g} - AI_{r' g}|`, where `AI_{r g} = mat r g / (mat r g + pat r g)` (`allelicImbalance`).
-It is a probability measure when the bin has genes
+/-- The **observed law of the absolute AI difference** `ΔAI` in the coverage bin `B_i` of base `b`
+for the replicates `r` and `r'`: the empirical law, over the genes `g` of the bin (`binGenes`), of
+`|AI_{r g} - AI_{r' g}|`, where `AI_{r g} = mat r g / (mat r g + pat r g)` (`allelicImbalance`),
+as in the reference implementation (Qllelic v0.3.2, `R/ComputeCorrConstantFor2Reps.R`,
+lines 125–128). It is a probability measure when the bin has genes
 (`isProbabilityMeasure_observedDeltaAILaw`). -/
 noncomputable def observedDeltaAILaw (b : ℝ) (i : ℕ) (mat pat : ρ → γ → ℕ) (r r' : ρ) :
     Measure ℝ :=
@@ -662,15 +685,18 @@ theorem quantileRatioFit_eq_of_forall {κ : ℝ}
 end quantileRatioFit
 
 /-- The **quality correction constant of two replicates** `r` and `r'` (Mendelevich et al. 2021,
-"Calculation of quality correction constant for 2 replicates" to "Quantile analysis and QCC
-value"). The data are the maternal and paternal read counts `mat r g` and `pat r g` of each gene
-`g` in each replicate `r`; `b` is the base of the coverage bins, `bins` the bins used for this
-pair (the source keeps the bins above a coverage threshold with at least 40 of the pair's genes,
-more than 40 in the reference implementation), `levels` the quantile levels (the source's are
-`0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95`), and `fit i` the two-component symmetric beta-binomial
-mixture fitted to the pooled AI of the pair's genes in bin `i` (the output of the source's EM
-algorithm). The QCC is the least-squares constant (`quantileRatioFit`) fitted to the ratios
-`Q^obs_{q,i} / Q^exp_{q,i}`, over the bins of `bins` that have genes and the levels `q` with
+"Calculation of quality correction constant for 2 replicates" to "Quantile analysis and QCC value"),
+in its **absolute-difference, exact-law** form: `ΔAI` is the absolute difference of the replicates'
+AIs, as in the reference implementation (Qllelic v0.3.2), where the Methods text writes the
+difference `ξ₁ - ξ₂`, and its expected law is the exact law of that absolute difference for the
+replicate pairs the source simulates. The data are the maternal and paternal read counts `mat r g`
+and `pat r g` of each gene `g` in each replicate `r`; `b` is the base of the coverage bins, `bins`
+the bins used for this pair (the source keeps the bins above a coverage threshold with at least 40
+of the pair's genes, more than 40 in the reference implementation), `levels` the quantile levels
+(the source's are `0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95`), and `fit i` the two-component symmetric
+beta-binomial mixture fitted to the pooled AI of the pair's genes in bin `i` (the output of the
+source's EM algorithm). The QCC is the least-squares constant (`quantileRatioFit`) fitted to the
+ratios `Q^obs_{q,i} / Q^exp_{q,i}`, over the bins of `bins` that have genes and the levels `q` with
 `Q^exp_{q,i} ≠ 0`, of
 
 * the observed quantile `Q^obs_{q,i}`: the lower `q`-quantile (`cdfQuantile`) of the empirical
@@ -679,7 +705,9 @@ algorithm). The QCC is the least-squares constant (`quantileRatioFit`) fitted to
   replicates of `c_i = ⌈Ĉ_i⌉` reads (`binReadCoverage`) are drawn from the fitted mixture with
   pure binomial sampling of reads (`expectedDeltaAILaw`).
 
-A QCC of `1` means the replicates agree as well as binomial sampling of reads predicts. -/
+These are lower quantiles for levels `0 < q < 1`; `cdfQuantile` is `0` at every other level, so
+such a level gives `Q^exp_{q,i} = 0` and is discarded. A QCC of `1` means that the observed
+quantiles match the expected ones on average over the defined ratios. -/
 noncomputable def pairQualityCorrectionConstant (b : ℝ) (bins : Finset ℕ) (levels : Finset ℝ)
     (fit : ℕ → AIMixture) (mat pat : ρ → γ → ℕ) (r r' : ρ) : ℝ :=
   quantileRatioFit (bins.filter fun i => (binGenes b i mat pat r r').Nonempty) levels
@@ -715,16 +743,16 @@ theorem card_replicatePairs (M : ℕ) : (replicatePairs M).card = M.choose 2 := 
 
 /-- The **quality correction constant** (QCC) of `M` replicates `0, …, M - 1` (Mendelevich et al.
 2021, Methods, Eqs. (3)–(10)): the mean, over the `C(M, 2)` pairs of replicates `r < r'`
-(`replicatePairs`), of the pairwise constants `pairQualityCorrectionConstant` of `r` and `r'`.
-Each pair has its own bins `bins r r'`, as the source bins the genes by the pair's mean coverage
-and keeps the bins above a coverage threshold with at least 40 of the pair's genes (more than 40
-in the reference implementation), and its own mixtures `fit r r' i`, fitted to the pooled AI of
-the pair's genes in bin `i`. The data are the maternal and paternal read counts `mat r g` and
-`pat r g` of each gene `g` in each replicate `r`, `b` is the base of the coverage bins and
-`levels` the quantile levels. With two replicates it is the QCC of the one pair
-(`qualityCorrectionConstant_two`); with fewer than two there is no pair, and it is `0`
-(`qualityCorrectionConstant_of_lt_two`). Confidence intervals for the AI of a gene of coverage
-`C` then treat it as a binomial proportion of effective coverage `C / QCC ^ 2`
+(`replicatePairs`), of the pairwise constants `pairQualityCorrectionConstant` of `r` and `r'`, in
+their absolute-difference, exact-law form. Each pair has its own bins `bins r r'`, as the source
+bins the genes by the pair's mean coverage and keeps the bins above a coverage threshold with at
+least 40 of the pair's genes (more than 40 in the reference implementation), and its own mixtures
+`fit r r' i`, fitted to the pooled AI of the pair's genes in bin `i`. The data are the maternal and
+paternal read counts `mat r g` and `pat r g` of each gene `g` in each replicate `r`, `b` is the base
+of the coverage bins and `levels` the quantile levels, of which only those in `(0, 1)` count. With
+two replicates it is the QCC of the one pair (`qualityCorrectionConstant_two`); with fewer than two
+there is no pair, and it is `0` (`qualityCorrectionConstant_of_lt_two`). Confidence intervals for
+the AI of a gene of coverage `C` then treat it as a proportion of effective coverage `C / QCC ^ 2`
 (`effectiveCoverage`). -/
 noncomputable def qualityCorrectionConstant {M : ℕ} (b : ℝ) (bins : Fin M → Fin M → Finset ℕ)
     (levels : Finset ℝ) (fit : Fin M → Fin M → ℕ → AIMixture) (mat pat : Fin M → γ → ℕ) : ℝ :=
@@ -751,9 +779,11 @@ theorem qualityCorrectionConstant_of_lt_two {M : ℕ} (hM : M < 2) (b : ℝ)
 /-! ### Corrected confidence intervals -/
 
 /-- The **effective coverage** `C / QCC ^ 2` of a gene of coverage `C` after quality correction
-(Mendelevich et al. 2021, Eq. (11)): confidence intervals treat the gene's AI as a binomial
-proportion with this many trials, so that its standard deviation is `QCC` times the uncorrected
-one (`sqrt_div_effectiveCoverage`). -/
+(Mendelevich et al. 2021, Eq. (11)), read statistically for `C > 0` and `QCC > 0`: confidence
+intervals treat the gene's AI as a proportion of this effective coverage, so that for `QCC ≥ 0`
+its standard deviation is `QCC` times the uncorrected one (`sqrt_div_effectiveCoverage`). As the
+source notes, the effective coverage need not be a whole number, so it enters a proportion
+interval (Wilson's score interval) rather than serving as a number of binomial trials. -/
 noncomputable def effectiveCoverage (C : ℕ) (qcc : ℝ) : ℝ :=
   C / qcc ^ 2
 
@@ -761,8 +791,8 @@ noncomputable def effectiveCoverage (C : ℕ) (qcc : ℝ) : ℝ :=
 theorem effectiveCoverage_one (C : ℕ) : effectiveCoverage C 1 = C := by
   simp [effectiveCoverage]
 
-/-- Deflating the coverage to `C / QCC ^ 2` multiplies the standard deviation
-`√(a (1 - a) / C)` of a binomial proportion `a` by `QCC`. -/
+/-- For `QCC ≥ 0`, deflating the coverage to `C / QCC ^ 2` multiplies the standard deviation
+`√(a (1 - a) / C)` of a binomial proportion `a` by `QCC` (by `|QCC|` for a general real `QCC`). -/
 theorem sqrt_div_effectiveCoverage (C : ℕ) {qcc : ℝ} (hq : 0 ≤ qcc) (a : ℝ) :
     √(a * (1 - a) / effectiveCoverage C qcc) = qcc * √(a * (1 - a) / C) := by
   unfold effectiveCoverage
