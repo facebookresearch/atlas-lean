@@ -104,8 +104,9 @@ lemma reduceColumn_kills_two : B.d 1 0 ≫ reduceColumn = 0 := by
   cases n with
   | zero =>
       change ((2 : ℤ) • 𝟙 Z) ≫ reduce = 0
-      ext x
-      rw [CategoryTheory.comp_apply]
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro x
       change reduce.hom ((2 : ℤ) • x) = 0
       rw [map_smul]
       simp [Int.smul_eq_mul]
@@ -113,8 +114,9 @@ lemma reduceColumn_kills_two : B.d 1 0 ≫ reduceColumn = 0 := by
       cases n with
       | zero =>
           change ((2 : ℤ) • 𝟙 Z) ≫ reduce = 0
-          ext x
-          rw [CategoryTheory.comp_apply]
+          apply ModuleCat.hom_ext
+          apply LinearMap.ext
+          intro x
           change reduce.hom ((2 : ℤ) • x) = 0
           rw [map_smul]
           simp [Int.smul_eq_mul]
