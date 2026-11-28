@@ -52,7 +52,9 @@ noncomputable def valueLaw {ι : Type*} (f : ι → ℝ → ℝ) (a b : ι → �
 written as an integral over the whole profile law `μ`, whose `i`-th coordinate is
 overwritten by `s`. When `μ` is the product of the bidders' value laws, the overwritten
 `i`-th factor has mass `1` and integrates out, leaving (4.1); for a general `μ` this is
-just the displayed integral. -/
+just the displayed integral. It is an allocation probability when `p` is a measurable rule
+with values in `[0, 1]`; for a general real-valued `p` it is a Bochner integral, zero on a
+nonintegrable slice. -/
 noncomputable def interimAlloc {ι : Type*} [DecidableEq ι] (μ : Measure (ι → ℝ))
     (p : (ι → ℝ) → ι → ℝ) (i : ι) (s : ℝ) : ℝ :=
   ∫ t, p (Function.update t i s) i ∂μ
@@ -66,8 +68,8 @@ noncomputable def interimPayment {ι : Type*} [DecidableEq ι] (μ : Measure (ι
     (x : (ι → ℝ) → ι → ℝ) (i : ι) (s : ℝ) : ℝ :=
   ∫ t, x (Function.update t i s) i ∂μ
 
-/-- **The value law is a probability measure** when the density is continuous,
-positive, and integrates to `1` on its interval. -/
+/-- **The value law is a probability measure** when `a i < b i` and the density is
+continuous and positive on `[a i, b i]` and integrates to `1` there. -/
 theorem isProbabilityMeasure_valueLaw {ι : Type*} {f : ι → ℝ → ℝ} {a b : ι → ℝ}
     {i : ι} (hab : a i < b i) (hfc : ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∫ t in a i..b i, f i t = 1) :
@@ -85,13 +87,25 @@ theorem isProbabilityMeasure_valueLaw {ι : Type*} {f : ι → ℝ → ℝ} {a b
   rw [hIcc, hf1, ENNReal.ofReal_one]
 
 /-- Overwriting coordinate `i` of an independent profile with an independent
-draw from the `i`-th law preserves the product law. -/
+draw from the `i`-th law preserves a finite product of probability measures on `ℝ`. -/
 private theorem measurePreserving_update_pi {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
     MeasurePreserving (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)
       ((Measure.pi ν).prod (ν i)) (Measure.pi ν) := by
-  have hMeas : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) :=
-    measurable_update'
+  have hMeas : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) := by
+    rw [measurable_pi_iff]
+    intro j
+    by_cases hj : j = i
+    · have heq : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2 j) = Prod.snd := by
+        ext p
+        simp [Function.update, hj]
+      rw [heq]
+      exact measurable_snd
+    · have heq : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2 j) = fun p => p.1 j := by
+        ext p
+        simp [Function.update, hj]
+      rw [heq]
+      exact (measurable_pi_apply j).comp measurable_fst
   refine ⟨hMeas, ?_⟩
   symm
   apply Measure.pi_eq
@@ -127,9 +141,9 @@ private theorem measurePreserving_update_pi {ι : Type*} [Fintype ι] [Decidable
   rw [hprod]
   exact Finset.prod_erase_mul _ _ (Finset.mem_univ i)
 
-/-- **Marginalization.** Under independent laws, integrating an integrable profile
-function equals first integrating out the other coordinates at a fixed
-`i`-th value `s`, then integrating `s` against the `i`-th law. -/
+/-- **Marginalization.** Under a finite product of probability measures on `ℝ`,
+integrating an integrable profile function equals first integrating out the other
+coordinates at a fixed `i`-th value `s`, then integrating `s` against the `i`-th law. -/
 private theorem integral_eq_integral_integral_update {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : ι)
     {g : (ι → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
@@ -147,7 +161,9 @@ private theorem integral_eq_integral_integral_update {ι : Type*} [Fintype ι] [
   rw [integral_map hmp.measurable.aemeasurable hfm]
   exact integral_prod_symm _ hF
 
-/-- Bridge between a bidder's value law and interval integrals against its density. -/
+/-- For `a i < b i` and `f i` continuous and positive on `[a i, b i]` (no normalization
+assumed), integrating `h` against the `f i`-weighted measure on that interval equals the
+interval integral of `h * f i`. -/
 private theorem integral_valueLaw_eq_interval {ι : Type*} (f : ι → ℝ → ℝ) (a b : ι → ℝ) (i : ι)
     (hab : a i < b i) (hfc : ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t) (h : ℝ → ℝ) :
@@ -167,12 +183,13 @@ private theorem integral_valueLaw_eq_interval {ι : Type*} (f : ι → ℝ → �
     rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab.le]
   exact (integral_congr_ae hae).trans hIcc
 
-/-- **Myerson's revenue identity (4.12).** Let the bidders' values be independent,
-bidder `i`'s value having a continuous positive density `f i` on `[a i, b i]` that
-integrates to `1`. Let `(p, x)` be a mechanism whose interim allocation and payment
-rules are Bayesian incentive-compatible on each `[a i, b i]`, with measurable
-allocations taking values in `[0, 1]` and payments integrable jointly and in every
-fixed-report slice `t ↦ x (update t i s) i`, so that interim payments are genuine
+/-- **Myerson's revenue identity (4.12).** Let finitely many bidders have independent
+values, bidder `i`'s value having a continuous positive density `f i` on `[a i, b i]` with
+`a i < b i`, integrating to `1`. Let `(p, x)` be a mechanism whose interim allocation and
+payment rules are Bayesian incentive-compatible on each `[a i, b i]`, with measurable
+allocations taking values in `[0, 1]` and payments integrable jointly and, for each `i`, in
+every fixed-report slice `t ↦ x (update t i s) i` with `s ∈ [a i, b i]`, so that interim
+payments are genuine
 expectations. With seller value `t₀ = 0` and no revision effects, expected revenue is
 expected virtual surplus minus the utilities of the lowest types:
 `∫ t, ∑ i, x t i = ∫ t, ∑ i, φᵢ(t i) * p t i - ∑ i, Uᵢ(a i)`, all integrals against
@@ -334,9 +351,13 @@ theorem integral_sum_payment_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
           (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i) :=
         Finset.sum_sub_distrib _ _
 
-/-- **Revenue equivalence** (Myerson 1981, Corollary): two Bayesian
-incentive-compatible mechanisms with the same allocation rule and the same
-utilities of the lowest types raise the same expected revenue. -/
+/-- **Revenue equivalence** (Myerson 1981, Corollary). In the setting of
+`integral_sum_payment_eq` (finitely many bidders, one common product of independent real
+value laws with continuous strictly positive densities on `[a i, b i]`, `a i < b i`,
+integrating to `1`; a common measurable allocation rule with values in `[0, 1]`; each
+payment rule integrable jointly and, for each `i`, at every legal report `s ∈ [a i, b i]`),
+two Bayesian incentive-compatible mechanisms with the same allocation rule and the same
+utilities of the lowest types raise the same expected revenue under that common law. -/
 theorem integral_sum_payment_eq_of_truthfulUtility_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : ι → ℝ → ℝ) (a b : ι → ℝ) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
