@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
 import Mathlib.Tactic
 
 @[expose] public section
@@ -22,6 +23,12 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.solution_eq
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.eq_solution
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.existsUnique_solution
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsTopoOrder
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_ret
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time_univ
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.isTopoOrder_of_pairwise
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
@@ -51,5 +58,27 @@ example : ∀ j, P3.solution j = j.val := by
     P3.eq_solution (g := fun j : Fin 3 => j.val) (fun x => by fin_cases x <;> decide)
   intro j
   rw [← h]
+
+/-- The chain order for `P3`. -/
+def order3 : List (Fin 3) := [0, 1, 2]
+
+/-- The chain order is topological for `P3`. -/
+theorem order3_topo :
+    Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsTopoOrder P3.deps order3 :=
+  P3.isTopoOrder_of_pairwise (order := order3) (by decide) (by decide)
+
+example : (P3.bottomUp order3 fun _ => none).ret 2 = some 2 ∧
+    (P3.bottomUp order3 fun _ => none).time = 3 := by
+  have hsol : ∀ j, P3.solution j = j.val := by
+    have h : (fun j : Fin 3 => j.val) = P3.solution :=
+      P3.eq_solution (g := fun j : Fin 3 => j.val) (fun x => by fin_cases x <;> decide)
+    intro j
+    rw [← h]
+  constructor
+  · have h := P3.bottomUp_ret (order := order3) order3_topo 2 (by decide)
+    rw [hsol 2] at h
+    exact h
+  · rw [P3.bottomUp_time]
+    decide
 
 end CslibTest
