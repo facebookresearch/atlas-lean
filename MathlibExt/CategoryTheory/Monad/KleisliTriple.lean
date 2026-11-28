@@ -115,16 +115,22 @@ def kleisliHomEquiv (X Y : Kleisli T.toMonad) : (X ⟶ Y) ≃ (X.of ⟶ T.obj Y.
 lemma kleisli_id_of (X : Kleisli T.toMonad) :
     T.kleisliHomEquiv X X (𝟙 X) = T.unit X.of := rfl
 
-/-- **Composition in the Kleisli category of a triple.** The hom equivalence sends a composite
-`f ≫ g` in `Kleisli T.toMonad` to the underlying arrow of `f` followed by the extension of the
-underlying arrow of `g`, as in Moggi, *Notions of computation and monads*, Definition 1.3. -/
+/-- **Composition in the Kleisli category of a triple.** The underlying arrow in `C` of a
+composite `f ≫ g` in `Kleisli T.toMonad` is the underlying arrow of `f` followed by the
+extension of the underlying arrow of `g`, as in Moggi, *Notions of computation and monads*,
+Definition 1.3. -/
 lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    T.kleisliHomEquiv X Z (f ≫ g) =
-      T.kleisliHomEquiv X Y f ≫ T.extend (T.kleisliHomEquiv Y Z g) := by
+    (f ≫ g).of = f.of ≫ T.extend g.of := by
   have h (k : Y.of ⟶ T.obj Z.of) :
       T.extend (k ≫ T.unit (T.obj Z.of)) ≫ T.extend (𝟙 (T.obj Z.of)) = T.extend k := by
     rw [T.extend_comp_of_unit, Category.comp_id]
   exact congrArg (fun k : T.obj Y.of ⟶ T.obj Z.of => f.of ≫ k) (h g.of)
+
+/- The hom-equivalence form of `kleisli_comp_of`, usable without unfolding `toMonad`. -/
+lemma kleisli_comp_hom_equiv {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    T.kleisliHomEquiv X Z (f ≫ g) =
+      T.kleisliHomEquiv X Y f ≫ T.extend (T.kleisliHomEquiv Y Z g) :=
+  T.kleisli_comp_of f g
 
 end KleisliTriple
 
