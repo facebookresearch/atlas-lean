@@ -40,8 +40,9 @@ negative binomial laws.
 ## Main definitions
 
 * `rateLaw μ σsq`: the gamma law with shape `μ² / σsq` and scale `σsq / μ` of the regional rate.
-* `countPMF μ σsq C p I`: the gamma-Poisson mixture with the thinned rate of `I`, for
-  `μ, σsq > 0` the mass function of the number of mutations in `I`.
+* `countPMF μ σsq C p I`: the gamma-Poisson mixture with exposure `C ∑_{i ∈ I} p i`; for
+  `μ, σsq > 0` and nonnegative weights a mass function, and when moreover `∑_{i ∈ I} p i ∈ [0, 1]`
+  the mass function of the number of mutations in `I`.
 * `unionCountPMF μ σsq C p I`: the same for the total over the sets `I r` of finitely many
   regions `r` whose rates are independent.
 
@@ -125,16 +126,17 @@ theorem variance_id_rateLaw {μ σsq : ℝ} (hμ : 0 < μ) (hσ : 0 < σsq) :
 
 /-- **Gamma-Poisson model of mutation counts in a region** (Dig). A region has a neutral
 mutation rate `λ ~ rateLaw μ σsq`, gamma with mean `μ` and variance `σsq`. Each possible mutation
-`i : ι` of the region, a position and a change of its base in context, has probability `p i`,
-and `C` scales the rates to the cohort under study. Given `λ`, the number of observed mutations
-in a set `I` of candidate mutations is Poisson with mean `C (∑_{i ∈ I} p i) λ`, the regional rate
-thinned by the context probabilities of `I`: it is the number that a Poisson regional total
-`Po(C λ)` allocates to `I` by binomial thinning (`integral_poissonBinomialSplit_eq_countPMF`).
-`countPMF μ σsq C p I k` is the Poisson mixture formula over the law of `C (∑_{i ∈ I} p i) λ` at
-`k`. For `μ, σsq > 0`, `C ≥ 0` and `p ≥ 0` on `I` it is the marginal probability that this count
-is `k`, a probability mass function (`hasSum_countPMF`), negative binomial with shape
-`μ² / σsq` and success probability `1 / (1 + C (σsq / μ) ∑_{i ∈ I} p i)`
-(`countPMF_eq_negBinomialPMF`). -/
+`i : ι` of the region, a position and a change of its base in context, has a weight `p i`, and
+`C` scales the rates to the cohort under study. `countPMF μ σsq C p I k` is the Poisson mixture
+formula at `k` over the law of `C (∑_{i ∈ I} p i) λ`: given `λ`, the count is Poisson with exposure
+`C ∑_{i ∈ I} p i`. For `μ, σsq > 0`, `C ≥ 0` and `p ≥ 0` on `I` it is the marginal probability
+that this count is `k`, a probability mass function (`hasSum_countPMF`), negative binomial with
+shape `μ² / σsq` and success probability `1 / (1 + C (σsq / μ) ∑_{i ∈ I} p i)`
+(`countPMF_eq_negBinomialPMF`). When moreover `∑_{i ∈ I} p i ∈ [0, 1]`, as it is when `p` is a
+probability distribution over the possible mutations of the region (`sum_mem_unitInterval`), the
+count is the number of mutations in `I`: the number that binomial thinning of a Poisson regional
+total `Po(C λ)` with probability `∑_{i ∈ I} p i` allocates to `I`
+(`integral_poissonBinomialSplit_eq_countPMF`). -/
 noncomputable def countPMF (μ σsq C : ℝ) (p : ι → ℝ) (I : Finset ι) (k : ℕ) : ℝ :=
   poissonMixtureReal ((rateLaw μ σsq).map fun x => C * (∑ i ∈ I, p i) * x) k
 
@@ -154,7 +156,7 @@ private lemma ae_nonneg_map_rate {μ σsq C : ℝ} {p : ι → ℝ} {I : Finset 
     (ae_nonneg_gammaMeasure _ _).mono fun _ hx => mul_nonneg (mul_nonneg hC (sum_nonneg hp)) hx
 
 /-- **The marginal law of the count is negative binomial.** For `μ, σsq > 0`, `C ≥ 0` and `p ≥ 0`
-on `I`, the number of mutations in `I` has law
+on `I`, the count of `countPMF`, Poisson with exposure `C ∑_{i ∈ I} p i` given the rate, has law
 `NB(α, 1 / (1 + C θ ∑_{i ∈ I} p i))`, with shape `α = μ² / σsq` and scale `θ = σsq / μ`:
 `P(N = k) = α⁽ᵏ⁾ / k! · q ^ α (1 - q) ^ k` at `q = 1 / (1 + C θ ∑_{i ∈ I} p i)`. -/
 theorem countPMF_eq_negBinomialPMF {μ σsq C : ℝ} {p : ι → ℝ} {I : Finset ι} (hμ : 0 < μ)
@@ -245,15 +247,18 @@ theorem integral_poissonBinomialSplit_eq_negBinomialPMF [Fintype ι] {μ σsq C 
     countPMF_eq_negBinomialPMF hμ hσ hC.le fun i _ => hp i]
 
 /-- **Mutation counts over a union of regions.** Finitely many regions `r : ρ` have predicted
-means `μ r` and variances `σsq r` of their neutral mutation rates, mutation probabilities `p r`
-and sets `I r` of candidate mutations, in a cohort with scaling `C`. Their rates are independent,
+means `μ r` and variances `σsq r` of their neutral mutation rates, mutation weights `p r` and sets
+`I r` of candidate mutations, in a cohort with scaling `C`. Their rates are independent,
 `λ_r ~ rateLaw (μ r) (σsq r)`, and given the rates the counts of the regions are independent and
-Poisson with means `C (∑_{i ∈ I r} p r i) λ_r`, so that the total count is Poisson with mean
+Poisson with exposures `C ∑_{i ∈ I r} p r i`, so that the total count is Poisson with mean
 `∑_r C (∑_{i ∈ I r} p r i) λ_r`. `unionCountPMF μ σsq C p I k` is the Poisson mixture formula over
 the law of that sum under the product of the rate laws, at `k`. For `μ r, σsq r > 0`, `C ≥ 0` and
 `p r ≥ 0` on `I r` it is the marginal probability that the total count is `k`, a probability mass
 function (`hasSum_unionCountPMF`), the convolution of the regions' negative binomial mass
-functions (`unionCountPMF_eq_sum_prod_negBinomialPMF`). -/
+functions (`unionCountPMF_eq_sum_prod_negBinomialPMF`). When moreover each `p r` is a probability
+distribution over the possible mutations and `C > 0`, the regions' counts are those that binomial
+thinning of their Poisson totals allocates to their sets
+(`unionCountPMF_eq_sum_prod_integral_poissonBinomialSplit`). -/
 noncomputable def unionCountPMF [Fintype ρ] (μ σsq : ρ → ℝ) (C : ℝ) (p : ρ → ι → ℝ)
     (I : ρ → Finset ι) (k : ℕ) : ℝ :=
   poissonMixtureReal ((Measure.pi fun r => rateLaw (μ r) (σsq r)).map
