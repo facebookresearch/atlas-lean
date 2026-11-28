@@ -22,8 +22,9 @@ additive commutative group. The group of additive maps `N → I` carries a right
 
 An additive map `M ⊗_R N → I` therefore curries to an `Rᵐᵒᵖ`-linear map `M → Hom_ℤ(N, I)`,
 with `m ↦ (n ↦ f([m ⊗ n]))`. Uncurrying gives the inverse, and these maps form an additive
-equivalence. The tensor and target carriers share universe `v`, independently of the ring
-universe.
+equivalence, natural in the source, coefficient and target. For each fixed left module this
+is the tensor–Hom adjunction between right modules and additive groups. The tensor and target
+carriers share universe `v`, independently of the ring universe.
 -/
 
 @[expose] public section
@@ -47,40 +48,31 @@ def groupCurry (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R) (I : AddComm
     (f : ((groupBifunctor R).obj M).obj N ⟶ I) :
     letI := ChainComplex.homGroupModule R N I
     M →ₗ[Rᵐᵒᵖ] ((forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I) := by
-  letI : Module ℤ N := AddCommGroup.toIntModule N
-  letI : Module ℤᵐᵒᵖᵐᵒᵖ N :=
-    Module.compHom N (RingEquiv.opOp ℤ).symm.toRingHom
-  letI : SMulCommClass R ℤᵐᵒᵖᵐᵒᵖ N := by
-    refine ⟨?_⟩
-    intro r z x
-    change r • (z.unop.unop • x) = z.unop.unop • (r • x)
-    exact map_zsmul (DistribSMul.toAddMonoidHom N r) z.unop.unop x
-  letI : Module ℤ I := AddCommGroup.toIntModule I
-  letI : Module ℤᵐᵒᵖᵐᵒᵖ I :=
-    Module.compHom I (RingEquiv.opOp ℤ).symm.toRingHom
-  letI := TensorProduct.Balanced.CoefficientHom.homModule R ℤᵐᵒᵖ N I
+  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   letI := ChainComplex.homGroupModule R N I
-  let T := ModuleCat.BalancedTensorRight.tensorObj R ℤᵐᵒᵖ N M
-  let C := ModuleCat.of ℤᵐᵒᵖᵐᵒᵖ I
-  let U := forget₂ (ModuleCat.{v} ℤᵐᵒᵖᵐᵒᵖ) AddCommGrpCat.{v}
-  let e := coefficientCoordinates R M N
-  let φ : U.obj T ⟶ U.obj C := e.inv ≫ f
-  letI : Module ℤᵐᵒᵖᵐᵒᵖ (U.obj T) := T.isModule
-  letI : Module ℤᵐᵒᵖᵐᵒᵖ (U.obj C) := C.isModule
-  let L : T.carrier →ₗ[ℤᵐᵒᵖᵐᵒᵖ] C.carrier :=
-    { toFun := φ.hom
-      map_add' := φ.hom.map_add
-      map_smul' := by
-        intro z x
-        have hz : (z.unop.unop : ℤᵐᵒᵖᵐᵒᵖ) = z := by
-          change op (op z.unop.unop) = z
-          rfl
-        simpa only [hz, RingHom.id_apply] using
-          map_intCast_smul φ.hom ℤᵐᵒᵖᵐᵒᵖ ℤᵐᵒᵖᵐᵒᵖ z.unop.unop x }
-  let a : T ⟶ C := @ModuleCat.ofHom ℤᵐᵒᵖᵐᵒᵖ _ T.carrier C.carrier
-    T.isAddCommGroup T.isModule C.isAddCommGroup C.isModule L
-  exact (homCoordinates R N I).toLinearMap.comp
-    ((ModuleCat.BalancedTensorRight.tensorHomEquiv R ℤᵐᵒᵖ N M C) a).hom
+  refine { toFun := fun m => AddCommGrpCat.ofHom ?_, map_add' := ?_, map_smul' := ?_ }
+  · refine { toFun := fun n => f.hom (TensorProduct.Balanced.mk ℤ R M N m n),
+      map_zero' := ?_, map_add' := ?_ }
+    · rw [map_zero, map_zero]
+    · intro n n'
+      rw [map_add, f.hom.map_add]
+  · intro m m'
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    change f.hom (TensorProduct.Balanced.mk ℤ R M N (m + m') n) =
+      f.hom (TensorProduct.Balanced.mk ℤ R M N m n) +
+        f.hom (TensorProduct.Balanced.mk ℤ R M N m' n)
+    rw [map_add, LinearMap.add_apply, f.hom.map_add]
+  · intro t m
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    rw [ChainComplex.homGroupModule_smul_apply]
+    change f.hom (TensorProduct.Balanced.mk ℤ R M N (t • m) n) =
+      f.hom (TensorProduct.Balanced.mk ℤ R M N m (t.unop • n))
+    exact congrArg f.hom (by
+      simpa only [op_unop] using TensorProduct.Balanced.balance ℤ R M N t.unop m n)
 
 /-- Uncurrying a right-linear map to an additive Hom group.
 
@@ -90,25 +82,32 @@ def groupUncurry (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R) (I : AddCo
     (g : letI := ChainComplex.homGroupModule R N I
       M →ₗ[Rᵐᵒᵖ] ((forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I)) :
     ((groupBifunctor R).obj M).obj N ⟶ I := by
-  letI : Module ℤ N := AddCommGroup.toIntModule N
-  letI : Module ℤᵐᵒᵖᵐᵒᵖ N :=
-    Module.compHom N (RingEquiv.opOp ℤ).symm.toRingHom
-  letI : SMulCommClass R ℤᵐᵒᵖᵐᵒᵖ N := by
-    refine ⟨?_⟩
-    intro r z x
-    change r • (z.unop.unop • x) = z.unop.unop • (r • x)
-    exact map_zsmul (DistribSMul.toAddMonoidHom N r) z.unop.unop x
-  letI : Module ℤ I := AddCommGroup.toIntModule I
-  letI : Module ℤᵐᵒᵖᵐᵒᵖ I :=
-    Module.compHom I (RingEquiv.opOp ℤ).symm.toRingHom
-  letI := TensorProduct.Balanced.CoefficientHom.homModule R ℤᵐᵒᵖ N I
+  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   letI := ChainComplex.homGroupModule R N I
-  let C := ModuleCat.of ℤᵐᵒᵖᵐᵒᵖ I
-  let a : M ⟶ ModuleCat.BalancedTensorRight.homObj R ℤᵐᵒᵖ N C :=
-    ModuleCat.ofHom ((homCoordinates R N I).symm.toLinearMap.comp g)
-  exact (coefficientCoordinates R M N).hom ≫
-    (forget₂ (ModuleCat.{v} ℤᵐᵒᵖᵐᵒᵖ) AddCommGrpCat.{v}).map
-      ((ModuleCat.BalancedTensorRight.tensorHomEquiv R ℤᵐᵒᵖ N M C).symm a)
+  let p : M →ₗ[ℤ] N →ₗ[ℤ] I :=
+    { toFun := fun m => (g m).hom.toIntLinearMap
+      map_add' := by
+        intro m m'
+        apply LinearMap.ext
+        intro n
+        change (g (m + m')).hom n = (g m).hom n + (g m').hom n
+        exact (congrArg (fun h : (forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I =>
+          h.hom n) (g.map_add m m')).trans (by
+            simp only [AddCommGrpCat.hom_add, AddMonoidHom.add_apply])
+      map_smul' := by
+        intro z m
+        apply LinearMap.ext
+        intro n
+        change (g (z • m)).hom n = z • (g m).hom n
+        have h := congrArg
+          (fun h : (forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I => h.hom n)
+          (map_intCast_smul g ℤ ℤ z m)
+        simpa only [Int.cast_id, RingHom.id_apply, AddCommGrpCat.hom_zsmul,
+          AddMonoidHom.zsmul_apply] using h }
+  have hp (r : R) (m : M) (n : N) : p (op r • m) n = p m (r • n) := by
+    change (g (op r • m)).hom n = (g m).hom (r • n)
+    rw [g.map_smul, ChainComplex.homGroupModule_smul_apply, unop_op]
+  exact AddCommGrpCat.ofHom (TensorProduct.Balanced.lift p hp).toAddMonoidHom
 
 /-- Right-variable uncurrying on pure balanced classes.
 
@@ -119,104 +118,19 @@ theorem groupUncurry_mk (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R)
     (g : letI := ChainComplex.homGroupModule R N I
       M →ₗ[Rᵐᵒᵖ] ((forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I)) (m : M) (n : N) :
     letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-    (groupUncurry R M N I g).hom (TensorProduct.Balanced.mk ℤ R M N m n) = (g m).hom n := by
-  let x : ((groupBifunctor R).obj M).obj N := by
-    letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-    exact TensorProduct.Balanced.mk ℤ R M N m n
-  change (groupUncurry R M N I g).hom x = _
-  let : Module ℤ N := AddCommGroup.toIntModule N
-  let : Module ℤᵐᵒᵖᵐᵒᵖ N :=
-    Module.compHom N (RingEquiv.opOp ℤ).symm.toRingHom
-  let : SMulCommClass R ℤᵐᵒᵖᵐᵒᵖ N := by
-    refine ⟨?_⟩
-    intro r z x
-    change r • (z.unop.unop • x) = z.unop.unop • (r • x)
-    exact map_zsmul (DistribSMul.toAddMonoidHom N r) z.unop.unop x
-  let : Module ℤ I := AddCommGroup.toIntModule I
-  let : Module ℤᵐᵒᵖᵐᵒᵖ I :=
-    Module.compHom I (RingEquiv.opOp ℤ).symm.toRingHom
-  let := TensorProduct.Balanced.CoefficientHom.homModule R ℤᵐᵒᵖ N I
-  let := ChainComplex.homGroupModule R N I
-  let C := ModuleCat.of ℤᵐᵒᵖᵐᵒᵖ I
-  let a : M ⟶ ModuleCat.BalancedTensorRight.homObj R ℤᵐᵒᵖ N C :=
-    ModuleCat.ofHom ((homCoordinates R N I).symm.toLinearMap.comp g)
-  let e := coefficientCoordinates R M N
-  change ((forget₂ (ModuleCat.{v} ℤᵐᵒᵖᵐᵒᵖ) AddCommGrpCat.{v}).map
-    ((ModuleCat.BalancedTensorRight.tensorHomEquiv R ℤᵐᵒᵖ N M C).symm a)).hom
-      (e.hom.hom x) = _
-  have hx : e.hom.hom x = coefficientMk R M N m n := coefficientCoordinates_mk R M N m n
-  rw [hx]
-  change ((ModuleCat.BalancedTensorRight.tensorHomEquiv R ℤᵐᵒᵖ N M C).symm a).hom
-    (TensorProduct.Balanced.mk ℤ R M N m n) = _
-  rw [ModuleCat.BalancedTensorRight.tensorHomEquiv_symm_mk]
-  change (homCoordinates R N I).symm (g m) n = _
-  exact homCoordinates_symm_apply R N I (g m) n
+    (groupUncurry R M N I g).hom (TensorProduct.Balanced.mk ℤ R M N m n) =
+      (g m).hom n := rfl
 
 /-- Right-variable currying evaluates on pure balanced classes.
 
-For an additive balanced tensor map `f`, the curried value at `m` evaluated at `n` is `f([m ⊗
-n])`. -/
+For an additive balanced tensor map `f`, evaluation of its curried map at `m` and `n` gives
+`f([m ⊗ n])`. -/
 theorem groupCurry_mk (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R)
     (I : AddCommGrpCat.{v}) (f : ((groupBifunctor R).obj M).obj N ⟶ I) (m : M) (n : N) :
     letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
     letI := ChainComplex.homGroupModule R N I
-    (groupCurry R M N I f m).hom n = f.hom (TensorProduct.Balanced.mk ℤ R M N m n) := by
-  let x : ((groupBifunctor R).obj M).obj N := by
-    letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-    exact TensorProduct.Balanced.mk ℤ R M N m n
-  change (groupCurry R M N I f m).hom n = f.hom x
-  let : Module ℤ N := AddCommGroup.toIntModule N
-  let : Module ℤᵐᵒᵖᵐᵒᵖ N :=
-    Module.compHom N (RingEquiv.opOp ℤ).symm.toRingHom
-  let : SMulCommClass R ℤᵐᵒᵖᵐᵒᵖ N := by
-    refine ⟨?_⟩
-    intro r z x
-    change r • (z.unop.unop • x) = z.unop.unop • (r • x)
-    exact map_zsmul (DistribSMul.toAddMonoidHom N r) z.unop.unop x
-  let : Module ℤ I := AddCommGroup.toIntModule I
-  let : Module ℤᵐᵒᵖᵐᵒᵖ I :=
-    Module.compHom I (RingEquiv.opOp ℤ).symm.toRingHom
-  let := TensorProduct.Balanced.CoefficientHom.homModule R ℤᵐᵒᵖ N I
-  let := ChainComplex.homGroupModule R N I
-  let T := ModuleCat.BalancedTensorRight.tensorObj R ℤᵐᵒᵖ N M
-  let C := ModuleCat.of ℤᵐᵒᵖᵐᵒᵖ I
-  let U := forget₂ (ModuleCat.{v} ℤᵐᵒᵖᵐᵒᵖ) AddCommGrpCat.{v}
-  let e := coefficientCoordinates R M N
-  let φ : U.obj T ⟶ U.obj C := e.inv ≫ f
-  let : Module ℤᵐᵒᵖᵐᵒᵖ (U.obj T) := T.isModule
-  let : Module ℤᵐᵒᵖᵐᵒᵖ (U.obj C) := C.isModule
-  let L : T.carrier →ₗ[ℤᵐᵒᵖᵐᵒᵖ] C.carrier :=
-    { toFun := φ.hom
-      map_add' := φ.hom.map_add
-      map_smul' := by
-        intro z x
-        have hz : (z.unop.unop : ℤᵐᵒᵖᵐᵒᵖ) = z := by
-          change op (op z.unop.unop) = z
-          rfl
-        simpa only [hz, RingHom.id_apply] using
-          map_intCast_smul φ.hom ℤᵐᵒᵖᵐᵒᵖ ℤᵐᵒᵖᵐᵒᵖ z.unop.unop x }
-  let a : T ⟶ C := @ModuleCat.ofHom ℤᵐᵒᵖᵐᵒᵖ _ T.carrier C.carrier
-    T.isAddCommGroup T.isModule C.isAddCommGroup C.isModule L
-  have he : e.hom.hom x = coefficientMk R M N m n := coefficientCoordinates_mk R M N m n
-  have hi : e.inv.hom (coefficientMk R M N m n) = x := by
-    have h := congrArg (fun q : ((groupBifunctor R).obj M).obj N ⟶
-      ((groupBifunctor R).obj M).obj N => q.hom x) e.hom_inv_id
-    have h' : e.inv.hom (e.hom.hom x) = x := by
-      simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-        AddCommGrpCat.hom_id, AddMonoidHom.id_apply] using h
-    exact (congrArg e.inv.hom he).symm.trans h'
-  have hForget : U.map a = φ := rfl
-  have ha := congrArg (fun q : U.obj T ⟶ U.obj C => q.hom (coefficientMk R M N m n))
-    hForget
-  have hav : a.hom (TensorProduct.Balanced.mk ℤ R M N m n) = f.hom x := by
-    change (U.map a).hom (coefficientMk R M N m n) = f.hom x
-    exact ha.trans (by
-      change f.hom (e.inv.hom (coefficientMk R M N m n)) = f.hom x
-      exact congrArg f.hom hi)
-  change (homCoordinates R N I
-    (((ModuleCat.BalancedTensorRight.tensorHomEquiv R ℤᵐᵒᵖ N M C) a).hom m)).hom n = f.hom x
-  rw [homCoordinates_apply, ModuleCat.BalancedTensorRight.tensorHomEquiv_apply]
-  exact hav
+    (groupCurry R M N I f m).hom n =
+      f.hom (TensorProduct.Balanced.mk ℤ R M N m n) := rfl
 
 /-- Pure balanced classes determine an additive tensor map.
 
@@ -275,5 +189,173 @@ def groupTensorHomEquiv (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R)
     let z : ((groupBifunctor R).obj M).obj N :=
       TensorProduct.Balanced.mk ℤ R M N m n
     exact AddMonoidHom.add_apply f.hom g.hom z
+
+/-- Currying is contravariant in the right-module source.
+
+For a ring `R`, right-module map `a : M' ⟶ M`, left module `N` and additive target `I`,
+currying after the balanced tensor image of `a` equals precomposition by `a`. The ring and
+common carrier universes are independent. -/
+theorem groupCurry_naturality_source {M M' : ModuleCat.{v} Rᵐᵒᵖ}
+    (N : ModuleCat.{v} R) (I : AddCommGrpCat.{v}) (a : M' ⟶ M)
+    (f : ((groupBifunctor R).obj M).obj N ⟶ I) :
+    letI := ChainComplex.homGroupModule R N I
+    groupCurry R M' N I (((groupBifunctor R).map a).app N ≫ f) =
+      (groupCurry R M N I f).comp a.hom := by
+  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+  letI := ChainComplex.homGroupModule R N I
+  apply LinearMap.ext
+  intro m
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro n
+  rw [groupCurry_mk]
+  change f.hom ((((groupBifunctor R).map a).app N).hom
+    (TensorProduct.Balanced.mk ℤ R M' N m n)) =
+      (groupCurry R M N I f (a.hom m)).hom n
+  rw [groupBifunctor_map_mk, groupCurry_mk]
+
+/-- Currying is contravariant in the left-module coefficient.
+
+For an `R`-linear map `a : N' ⟶ N`, currying after `id_M ⊗ a` equals precomposition by `a`
+in the additive Hom group. No action on the target group is required. -/
+theorem groupCurry_naturality_coefficient (M : ModuleCat.{v} Rᵐᵒᵖ)
+    {N N' : ModuleCat.{v} R} (I : AddCommGrpCat.{v}) (a : N' ⟶ N)
+    (f : ((groupBifunctor R).obj M).obj N ⟶ I) :
+    letI := ChainComplex.homGroupModule R N I
+    letI := ChainComplex.homGroupModule R N' I
+    groupCurry R M N' I (((groupBifunctor R).obj M).map a ≫ f) =
+      (homGroupPrecomp R a I).comp (groupCurry R M N I f) := by
+  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+  letI : Module ℤ N' := Module.compHom N' (algebraMap ℤ R)
+  letI := ChainComplex.homGroupModule R N I
+  letI := ChainComplex.homGroupModule R N' I
+  apply LinearMap.ext
+  intro m
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro n
+  rw [groupCurry_mk]
+  change f.hom ((((groupBifunctor R).obj M).map a).hom
+    (TensorProduct.Balanced.mk ℤ R M N' m n)) =
+      (homGroupPrecomp R a I (groupCurry R M N I f m)).hom n
+  rw [groupBifunctor_obj_map_mk, homGroupPrecomp_apply, groupCurry_mk]
+
+/-- Additive maps out of a left `R`-module form a right `R`-module.
+
+For a ring `R`, left module `N` and additive group `I`, the object `Hom_ℤ(N, I)` has action
+`(h r)(n) = h(r n)`. The target needs no `R`-module structure. -/
+def groupHomObj (N : ModuleCat.{v} R) (I : AddCommGrpCat.{v}) : ModuleCat.{v} Rᵐᵒᵖ :=
+  letI := ChainComplex.homGroupModule R N I
+  ModuleCat.of Rᵐᵒᵖ ((forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I)
+
+/-- Postcomposition is right-linear on the additive Hom module.
+
+For `a : I ⟶ I'` of additive groups, send `h : N → I` to `a ∘ h`. This commutes with the
+right `R`-action obtained from the left action on `N`. -/
+def groupHomMap (N : ModuleCat.{v} R) {I I' : AddCommGrpCat.{v}} (a : I ⟶ I') :
+    groupHomObj R N I ⟶ groupHomObj R N I' := by
+  letI := ChainComplex.homGroupModule R N I
+  letI := ChainComplex.homGroupModule R N I'
+  apply ModuleCat.ofHom
+  refine { toFun := fun h => h ≫ a, map_add' := ?_, map_smul' := ?_ }
+  · intro h h'
+    exact Preadditive.add_comp _ _ _ h h' a
+  · intro t h
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    change a.hom ((t • h).hom n) = (t • (h ≫ a)).hom n
+    rw [ChainComplex.homGroupModule_smul_apply, ChainComplex.homGroupModule_smul_apply]
+    rfl
+
+/-- Postcomposition in additive Hom evaluates as composition of functions. -/
+@[simp]
+theorem groupHomMap_apply (N : ModuleCat.{v} R) {I I' : AddCommGrpCat.{v}}
+    (a : I ⟶ I') (h : groupHomObj R N I) (n : N) :
+    ((groupHomMap R N a).hom h).hom n = a.hom (h.hom n) := rfl
+
+/-- Additive Hom out of a fixed left module as a right-module-valued functor.
+
+For a ring `R` and left module `N`, the functor from additive groups to right `R`-modules
+sends `I` to `Hom_ℤ(N, I)` and target maps to postcomposition. -/
+def groupHomFunctor (N : ModuleCat.{v} R) : AddCommGrpCat.{v} ⥤ ModuleCat.{v} Rᵐᵒᵖ where
+  obj := groupHomObj R N
+  map := groupHomMap R N
+  map_id I := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro h
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    change (𝟙 I : I ⟶ I).hom (h.hom n) = h.hom n
+    rfl
+  map_comp a b := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro h
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    change (a ≫ b).hom (h.hom n) = b.hom (a.hom (h.hom n))
+    rfl
+
+/-- Additive Hom out of a fixed left module preserves addition of target maps. -/
+instance groupHomFunctor_additive (N : ModuleCat.{v} R) : (groupHomFunctor R N).Additive where
+  map_add := by
+    intro I I' a b
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro h
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    change (a + b).hom (h.hom n) = a.hom (h.hom n) + b.hom (h.hom n)
+    simp only [AddCommGrpCat.hom_add, AddMonoidHom.add_apply]
+
+/-- Balanced tensor with a fixed left module is left adjoint to additive Hom.
+
+For a ring `R` and left `R`-module `N`, the functor `M ↦ M ⊗_R N` from right `R`-modules to
+additive groups is left adjoint to `I ↦ Hom_ℤ(N, I)`, with the right action on Hom given by
+precomposition. All carriers share universe `v`, independently of the ring universe. -/
+def groupTensorAdjunction (N : ModuleCat.{v} R) :
+    (groupBifunctor R).flip.obj N ⊣ groupHomFunctor R N :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := fun M I =>
+        ((groupTensorHomEquiv R M N I).trans
+          (ModuleCat.homAddEquiv (M := M) (N := groupHomObj R N I)).symm).toEquiv
+      homEquiv_naturality_left_symm := by
+        intro M' M I a g
+        letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+        letI := ChainComplex.homGroupModule R N I
+        apply groupHom_ext R M' N I
+        intro m n
+        rw [groupUncurry_mk]
+        change (g.hom.comp a.hom m).hom n =
+          (groupUncurry R M N I g.hom).hom
+            ((((groupBifunctor R).map a).app N).hom
+              (TensorProduct.Balanced.mk ℤ R M' N m n))
+        rw [groupBifunctor_map_mk, groupUncurry_mk]
+        rfl
+      homEquiv_naturality_right := by
+        intro M I I' f a
+        letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+        letI := ChainComplex.homGroupModule R N I
+        letI := ChainComplex.homGroupModule R N I'
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro m
+        apply AddCommGrpCat.hom_ext
+        apply AddMonoidHom.ext
+        intro n
+        rw [groupCurry_mk]
+        change a.hom (f.hom (TensorProduct.Balanced.mk ℤ R M N m n)) =
+          ((groupHomMap R N a).hom (groupCurry R M N I f m)).hom n
+        rw [groupHomMap_apply, groupCurry_mk] }
+
+/-- Balanced tensor with a fixed left module is a left adjoint. -/
+instance groupTensor_isLeftAdjoint (N : ModuleCat.{v} R) :
+    ((groupBifunctor R).flip.obj N).IsLeftAdjoint :=
+  ⟨groupHomFunctor R N, ⟨groupTensorAdjunction R N⟩⟩
 
 end ModuleCat.BalancedTensor
