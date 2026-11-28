@@ -11,25 +11,28 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.RingTheory.FractionalIdeal.Basic
-public import MathlibExt.NumberTheory.NumberField.Order
+public import MathlibExt.NumberTheory.NumberField.OrderOfConductor
 
 import Mathlib.RingTheory.DedekindDomain.Ideal.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# The ideal of index `N` in the order of conductor `n`
+# The ideal of index `N` in the subalgebra `ℤ + n 𝓞_K`
 
-Let `K` be a number field with ring of integers `𝓞 K`, and let `n` be a natural number. The order
-of conductor `n` is `𝒪_n = ℤ + n 𝓞 K` (`NumberField.orderOfConductor`); for `n ≠ 0` it is an order
-of `K` in the sense of `NumberField.IsOrder` (`NumberField.isOrder_orderOfConductor`).
+Let `K` be a number field with ring of integers `𝓞 K`, let `n` be a natural number, and let
+`𝒪_n = ℤ + n 𝓞 K` be the subalgebra `NumberField.orderOfConductor K n` of `K`. For `n > 0` it is
+an order of `K` (`NumberField.isOrder_orderOfConductor`); if moreover `[K : ℚ] ≥ 2`, its
+conductor is `n 𝓞 K` (`NumberField.conductorIdeal_orderOfConductor`). For `n = 0` it is `ℤ`.
 
-Let `𝒩` be an ideal of `𝓞 K` such that `𝓞 K ⧸ 𝒩` is cyclic of order `N`, as produced under the
+Let `𝒩` be an ideal of `𝓞 K` such that `𝓞 K ⧸ 𝒩` is additively cyclic, with
+`N = Nat.card (𝓞 K ⧸ 𝒩)` (so `N = 0` in the infinite cyclic case), as produced under the
 Heegner hypothesis by
 `NumberField.RingOfIntegers.exists_ideal_isAddCyclic_quotient_of_heegnerHypothesis`, and let
 `𝒩_n = 𝒩 ∩ 𝒪_n` be its preimage in `𝒪_n`. Then `𝒪_n ⧸ 𝒩_n ≃+* ZMod N`
-(`NumberField.orderOfConductor.nonempty_quotient_ringEquiv_zmod`, for any field `K`), and if
-`N ≥ 1` and `n` is prime to `N` then `𝒩_n` is an invertible fractional ideal of `𝒪_n`
+(`NumberField.orderOfConductor.nonempty_quotient_ringEquiv_zmod`, an instance of
+`Ideal.nonempty_quotient_comap_ringEquiv_zmod` for any ring map). If `N ≥ 1` and `n` is prime to
+`N`, then `𝒩_n` is an invertible fractional ideal of `𝒪_n`
 (`NumberField.orderOfConductor.nonempty_ringEquiv_zmod_and_isUnit`). This is the statement of
 Gross, *Kolyvagin's work on modular elliptic curves*, 1991, §3, p. 238, for every number field `K`
 rather than only imaginary quadratic fields.
@@ -37,7 +40,8 @@ rather than only imaginary quadratic fields.
 ## Proof
 
 A ring whose additive group is cyclic is the image of `ℤ` (`IsAddCyclic.intCast_surjective`), so
-`𝒪_n → 𝓞 K ⧸ 𝒩` is onto with kernel `𝒩_n`, and a cyclic ring of order `N` is `ZMod N`.
+`𝒪_n → 𝓞 K ⧸ 𝒩` is onto with kernel `𝒩_n`, and a ring with cyclic additive group is `ZMod` of its
+cardinality.
 
 For invertibility, `N ∈ 𝒩_n` and `n 𝒩 ⊆ 𝒩_n`. For `z ∈ 𝒩⁻¹` (inverse in `𝓞 K`) the element
 `n z` lies in the inverse of `𝒩_n` over `𝒪_n`, because `n z 𝒩 ⊆ n 𝓞 K ⊆ 𝒪_n`. Writing
@@ -80,8 +84,11 @@ private theorem nonempty_ringEquiv_zmod_natCard (R : Type*) [Ring R] [IsAddCycli
   rw [this]
   exact ⟨e.symm⟩
 
--- The preimage of an ideal with cyclic quotient of order `N` has quotient `ZMod N`.
-private theorem nonempty_quotient_comap_ringEquiv_zmod {S R : Type*} [CommRing S] [CommRing R]
+/-- **The preimage of an ideal with cyclic quotient.** Let `φ : S →+* R` be a map of commutative
+rings and `I` an ideal of `R` such that `R ⧸ I` is additively cyclic, with `N = Nat.card (R ⧸ I)`
+(so `N = 0` in the infinite cyclic case). Then `S ⧸ φ⁻¹(I) ≃+* ZMod N`. No hypothesis on `φ`
+is needed: `S → R ⧸ I` is onto because `ℤ → R ⧸ I` is. -/
+theorem Ideal.nonempty_quotient_comap_ringEquiv_zmod {S R : Type*} [CommRing S] [CommRing R]
     (φ : S →+* R) {I : Ideal R} (hcyc : IsAddCyclic (R ⧸ I)) {N : ℕ}
     (hcard : Nat.card (R ⧸ I) = N) : Nonempty (S ⧸ I.comap φ ≃+* ZMod N) := by
   subst hcard
@@ -95,84 +102,42 @@ private theorem nonempty_quotient_comap_ringEquiv_zmod {S R : Type*} [CommRing S
 
 namespace NumberField
 
-variable (K : Type*) [Field K]
+variable {K : Type*} [Field K] [NumberField K]
 
-/-- **The order of conductor `n`.** For a field `K` and a natural number `n`, the `ℤ`-subalgebra
-`ℤ + n 𝓞 K` of `K`, consisting of the elements `a + n y` with `a ∈ ℤ` and `y` in the ring of
-integers `𝓞 K = integralClosure ℤ K`. When `K` is a number field and `n ≠ 0` it is an order of `K`
-(`NumberField.isOrder_orderOfConductor`); for `n = 1` it is `𝓞 K`
-(`NumberField.orderOfConductor_one`). -/
-def orderOfConductor (n : ℕ) : Subalgebra ℤ K where
-  carrier := {x | ∃ a : ℤ, ∃ y ∈ integralClosure ℤ K, x = a + n * y}
-  mul_mem' := by
-    rintro _ _ ⟨a, y, hy, rfl⟩ ⟨b, z, hz, rfl⟩
-    refine ⟨a * b, a * z + b * y + n * (y * z), ?_, by push_cast; ring⟩
-    have := (integralClosure ℤ K).intCast_mem a
-    have := (integralClosure ℤ K).intCast_mem b
-    have := (integralClosure ℤ K).natCast_mem n
-    exact add_mem (add_mem (mul_mem ‹_› hz) (mul_mem ‹_› hy)) (mul_mem ‹_› (mul_mem hy hz))
-  add_mem' := by
-    rintro _ _ ⟨a, y, hy, rfl⟩ ⟨b, z, hz, rfl⟩
-    exact ⟨a + b, y + z, add_mem hy hz, by push_cast; ring⟩
-  algebraMap_mem' r := ⟨r, 0, zero_mem _, by simp⟩
-
-variable {K}
-
-theorem mem_orderOfConductor {n : ℕ} {x : K} :
-    x ∈ orderOfConductor K n ↔ ∃ a : ℤ, ∃ y ∈ integralClosure ℤ K, x = a + n * y :=
-  Iff.rfl
-
+/-- **`n y` lies in `ℤ + n 𝓞_K`.** For a number field `K`, a natural number `n` and an algebraic
+integer `y ∈ 𝓞 K`, the product `n y` lies in the subalgebra `ℤ + n 𝓞 K`
+(`NumberField.orderOfConductor`). -/
 theorem natCast_mul_mem_orderOfConductor (n : ℕ) {y : K} (hy : y ∈ integralClosure ℤ K) :
     (n : K) * y ∈ orderOfConductor K n :=
   ⟨0, y, hy, by simp⟩
 
-variable (K)
-
-theorem orderOfConductor_le_integralClosure (n : ℕ) :
-    orderOfConductor K n ≤ integralClosure ℤ K := by
-  rintro _ ⟨a, y, hy, rfl⟩
-  exact add_mem ((integralClosure ℤ K).intCast_mem a)
-    (mul_mem ((integralClosure ℤ K).natCast_mem n) hy)
-
-theorem orderOfConductor_one : orderOfConductor K 1 = integralClosure ℤ K := by
-  refine le_antisymm (orderOfConductor_le_integralClosure K 1) fun y hy => ?_
-  exact ⟨0, y, hy, by simp⟩
-
-/-- The inclusion `ℤ + n 𝓞 K → 𝓞 K` of the order of conductor `n` into the ring of integers, as a
-ring homomorphism. -/
+variable (K) in
+/-- The inclusion `ℤ + n 𝓞 K → 𝓞 K` of the subalgebra `NumberField.orderOfConductor K n` into the
+ring of integers, as a ring homomorphism. -/
 def orderOfConductor.toRingOfIntegers (n : ℕ) : orderOfConductor K n →+* 𝓞 K where
-  toFun x := ⟨x, orderOfConductor_le_integralClosure K n x.2⟩
+  toFun x := ⟨x, orderOfConductor_le_integralClosure n x.2⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
   map_add' _ _ := rfl
 
-variable {K}
-
-/-- **The quotient of the order of conductor `n` by `𝒩 ∩ 𝒪_n`.** Let `K` be a field, `n` a natural
-number and `𝒩` an ideal of `𝓞 K` such that `𝓞 K ⧸ 𝒩` is cyclic of order `N`. Then the preimage
-`𝒩_n` of `𝒩` in the order of conductor `n` satisfies `𝒪_n ⧸ 𝒩_n ≃+* ZMod N`. No hypothesis on
-`n` or `N` is needed. -/
+/-- **The quotient of `ℤ + n 𝓞_K` by `𝒩 ∩ (ℤ + n 𝓞_K)`.** Let `K` be a number field, `n` a natural
+number and `𝒩` an ideal of `𝓞 K` such that `𝓞 K ⧸ 𝒩` is additively cyclic, with
+`N = Nat.card (𝓞 K ⧸ 𝒩)` (so `N = 0` in the infinite cyclic case). Then the preimage `𝒩_n` of `𝒩`
+in the subalgebra `𝒪_n = ℤ + n 𝓞 K` (`NumberField.orderOfConductor`) satisfies
+`𝒪_n ⧸ 𝒩_n ≃+* ZMod N`. No hypothesis on `n` or `N` is needed; this is
+`Ideal.nonempty_quotient_comap_ringEquiv_zmod` for the inclusion `𝒪_n → 𝓞 K`. -/
 theorem orderOfConductor.nonempty_quotient_ringEquiv_zmod (n : ℕ) {𝒩 : Ideal (𝓞 K)} {N : ℕ}
     (hcyc : IsAddCyclic (𝓞 K ⧸ 𝒩)) (hcard : Nat.card (𝓞 K ⧸ 𝒩) = N) :
     Nonempty (orderOfConductor K n ⧸ 𝒩.comap (orderOfConductor.toRingOfIntegers K n) ≃+*
       ZMod N) :=
-  nonempty_quotient_comap_ringEquiv_zmod _ hcyc hcard
+  Ideal.nonempty_quotient_comap_ringEquiv_zmod _ hcyc hcard
 
-variable [NumberField K]
-
-variable (K) in
-theorem isOrder_orderOfConductor {n : ℕ} (hn : n ≠ 0) :
-    NumberField.IsOrder K (orderOfConductor K n) := by
-  refine ⟨orderOfConductor_le_integralClosure K n, IsFractionRing.of_field _ K fun z => ?_⟩
-  have := integralClosure.isFractionRing_of_finite_extension (A := ℤ) ℚ K
-  obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := integralClosure ℤ K) z
-  refine ⟨⟨_, natCast_mul_mem_orderOfConductor n a.2⟩,
-    ⟨_, natCast_mul_mem_orderOfConductor n b.2⟩, ?_⟩
-  have : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  change (a : K) / b = ((n : K) * a) / (n * b)
-  rw [mul_div_mul_left _ _ this]
-
+/-- **`𝒩 ∩ (ℤ + n 𝓞_K)` is invertible.** Let `K` be a number field, `N ≥ 1` and `𝒩` an ideal of
+`𝓞 K` with `Nat.card (𝓞 K ⧸ 𝒩) = N`, and let `n` be a natural number prime to `N`. Then the
+preimage `𝒩_n` of `𝒩` in the subalgebra `𝒪_n = ℤ + n 𝓞 K` (`NumberField.orderOfConductor`) is a
+unit in the monoid of fractional ideals of `𝒪_n` in `K`. No cyclicity is needed. For `n = 0`
+coprimality forces `N = 1`, so `𝒩 = 𝓞 K` and `𝒩_n = 𝒪_n`. -/
 theorem orderOfConductor.isUnit_coeIdeal_comap {n N : ℕ} {𝒩 : Ideal (𝓞 K)}
     (hcard : Nat.card (𝓞 K ⧸ 𝒩) = N) (hN : 1 ≤ N) (hcop : n.Coprime N) :
     IsUnit ((𝒩.comap (orderOfConductor.toRingOfIntegers K n) : Ideal (orderOfConductor K n)) :
@@ -186,7 +151,7 @@ theorem orderOfConductor.isUnit_coeIdeal_comap {n N : ℕ} {𝒩 : Ideal (𝓞 K
       Ideal.Quotient.subsingleton_iff.mp (Nat.card_eq_one_iff_unique.mp hcard).1
     rw [Ideal.comap_top, FractionalIdeal.coeIdeal_top]
     exact isUnit_one
-  have := (isOrder_orderOfConductor K hn).isFractionRing
+  have := (isOrder_orderOfConductor (K := K) n (Nat.pos_of_ne_zero hn)).isFractionRing
   set O := orderOfConductor K n
   set ι := orderOfConductor.toRingOfIntegers K n
   set I := 𝒩.comap ι
@@ -277,11 +242,13 @@ theorem orderOfConductor.isUnit_coeIdeal_comap {n N : ℕ} {𝒩 : Ideal (𝓞 K
   rw [mul_comm]
   exact (FractionalIdeal.mem_inv_iff hI0).mp hj i hi
 
-/-- **The ideal of index `N` in the order of conductor `n`.** Let `K` be a number field, `N ≥ 1`
-and `𝒩` an ideal of `𝓞 K` such that `𝓞 K ⧸ 𝒩` is cyclic of order `N`. Let `n` be a natural number
-prime to `N`, let `𝒪_n = ℤ + n 𝓞 K` be the order of conductor `n` and let `𝒩_n = 𝒩 ∩ 𝒪_n` be the
-preimage of `𝒩` in `𝒪_n`. Then `𝒪_n ⧸ 𝒩_n ≃+* ZMod N`, and `𝒩_n` is invertible: it is a unit in
-the monoid of fractional ideals of `𝒪_n` in `K`.
+/-- **The ideal of index `N` in `ℤ + n 𝓞_K`.** Let `K` be a number field, `N ≥ 1` and `𝒩` an
+ideal of `𝓞 K` such that `𝓞 K ⧸ 𝒩` is cyclic of order `N`. Let `n` be a natural number prime to
+`N`, let `𝒪_n = ℤ + n 𝓞 K` be the subalgebra `NumberField.orderOfConductor K n` and let
+`𝒩_n = 𝒩 ∩ 𝒪_n` be the preimage of `𝒩` in `𝒪_n`. Then `𝒪_n ⧸ 𝒩_n ≃+* ZMod N`, and `𝒩_n` is
+invertible: it is a unit in the monoid of fractional ideals of `𝒪_n` in `K`. For `n ≥ 1`, `𝒪_n`
+is an order of `K` (`NumberField.isOrder_orderOfConductor`), of conductor `n 𝓞 K` when
+`[K : ℚ] ≥ 2` (`NumberField.conductorIdeal_orderOfConductor`), the source's order of conductor `n`.
 
 The source states this for an imaginary quadratic field `K` and `n ≥ 1`; neither hypothesis is
 used here (for `n = 0` coprimality forces `N = 1`, so `𝒩_n = 𝒪_n`). Neither `N ≥ 1` nor
