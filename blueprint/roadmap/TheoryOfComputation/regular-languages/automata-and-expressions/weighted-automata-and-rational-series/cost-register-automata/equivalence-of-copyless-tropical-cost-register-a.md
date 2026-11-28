@@ -4,20 +4,20 @@ No algorithm decides whether two copyless cost register automata over the natura
 same function, nor whether the image of one is semilinear; and no algorithm decides whether a min-plus weighted automaton over the integers is
 bounded from above.
 
-**Theorem.** For [copyless cost register automata over the tropical semirings](copyless-cost-register-automata-over-the-tropica.md):
+**Theorem.** For [copyless linear cost register automata over the tropical semirings](copyless-cost-register-automata-over-the-tropica.md):
 
 1. (*equivalence*) given two $\mathbb{N}_\infty$-CCRA $\mathcal{C}, \mathcal{C}'$ over $A^*$, it is undecidable whether $\mathcal{C}(w) = \mathcal{C}'(w)$ for all $w \in A^*$;
 2. (*semilinearity*) given an $\mathbb{N}_\infty$-CCRA $\mathcal{C}$, it is undecidable whether its image $\mathcal{C}(A^*)$ is semilinear, that is, eventually periodic;
 3. (*upper boundedness*) given a weighted automaton $\mathcal{A}$ over $(\mathbb{Z}_\infty, \min, +)$, it is undecidable whether some $c \in \mathbb{Z}$ satisfies $\mathcal{A}(w) \le c$ for all
    $w \in A^*$; here $\infty \le c$ is false, so a word with no accepting run violates every bound, as in the source's statement.
 
-Copyless cost register automata are a weak model, contained in the linearly ambiguous weighted automata. Since these problems are decidable for finitely
+Copyless linear cost register automata over the tropical semirings are a weak model, contained in the linearly ambiguous weighted automata (Corollary 1 of the source). Since these problems are decidable for finitely
 ambiguous weighted automata, the source presents them as arguably the simplest generalization of deterministic weighted automata with undecidable
 equivalence.
 
 ## Depends on
 
-- [Copyless cost register automata over the tropical semirings](copyless-cost-register-automata-over-the-tropica.md)
+- [Copyless linear cost register automata over the tropical semirings](copyless-cost-register-automata-over-the-tropica.md)
 - [Semilinear set of vectors](../../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
 - [Weighted automata over a semiring](../weighted-automata-over-a-semiring.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
