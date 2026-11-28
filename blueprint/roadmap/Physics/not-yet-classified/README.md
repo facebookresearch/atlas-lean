@@ -32,7 +32,6 @@ Topics added since this subject's fields were last revised.
 ## [Part 4 of 10](part-04/README.md)
 
 - [Exit Time](part-04/exit-time/README.md)
-- [Finite State](part-04/finite-state/README.md)
 - [Flowsheets](part-04/flowsheets/README.md)
 - [Fundamental Diagram](part-04/fundamental-diagram/README.md)
 - [Humidity Ratio](part-04/humidity-ratio/README.md)
@@ -50,7 +49,6 @@ Topics added since this subject's fields were last revised.
 - [Moving Front](part-06/moving-front/README.md)
 - [Physical Error Budgets](part-06/physical-error-budgets/README.md)
 - [Physical Failure Events](part-06/physical-failure-events/README.md)
-- [Physical Galerkin Error](part-06/physical-galerkin-error/README.md)
 
 ## [Part 7 of 10](part-07/README.md)
 

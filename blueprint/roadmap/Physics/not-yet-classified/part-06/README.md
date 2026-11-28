@@ -5,4 +5,3 @@
 - [Moving Front](moving-front/README.md)
 - [Physical Error Budgets](physical-error-budgets/README.md)
 - [Physical Failure Events](physical-failure-events/README.md)
-- [Physical Galerkin Error](physical-galerkin-error/README.md)
