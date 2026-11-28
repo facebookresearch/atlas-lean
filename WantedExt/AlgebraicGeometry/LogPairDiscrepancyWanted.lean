@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.LogPairs
 public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyCanonicalFrameIndependence
 public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyAdjointIndependence
+public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyModelIndependence
 
 /-!
 # General canonical and discrepancy proof contracts
@@ -59,15 +60,5 @@ fields is a $k$-isomorphism, and $W$ has canonical data whose rational top form 
 that of $P$. -/
 public def_wanted model_calculus (k : Type u) [Field k] [CharZero k]
     (n : ℕ) (P : LogPair k n) : HasModelCalculus P
-
-/-- The log discrepancy depends only on the divisorial valuation: for a field $k$ of characteristic
-zero and a log pair $P$ over $k$, if prime divisors $p$ and $q$ on two proper birational models of
-$P$ induce the same valuation on the function field of the variety of $P$, their log discrepancies
-are equal. -/
-public theorem_wanted discrepancy_model_independence (k : Type u) [Field k] [CharZero k]
-    (n : ℕ) (P : LogPair k n) (M N : BirationalModel P)
-    (p : PrimePoint M.variety) (q : PrimePoint N.variety)
-    (same : ∀ a, valuationOnBase M p a = valuationOnBase N q a) :
-    logDiscrepancy M p = logDiscrepancy N q
 
 end WantedExt.AlgebraicGeometry.LogPairDiscrepancyWanted
