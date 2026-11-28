@@ -33,7 +33,8 @@ namespace CochainComplex
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
 
-/-- Degree reflection of a bounded-above complex, viewed oppositely. -/
+/-- For an abelian category `C`, degree reflection from bounded-above `C`-complexes
+to the opposite category of bounded-below `Cᵒᵖ`-complexes. -/
 def minusToOppositePlus : Minus C ⥤ (Plus Cᵒᵖ)ᵒᵖ where
   obj K := op
     { obj := (opEquivalence C).functor.obj (op K.obj)
@@ -51,7 +52,8 @@ def minusToOppositePlus : Minus C ⥤ (Plus Cᵒᵖ)ᵒᵖ where
     apply ObjectProperty.hom_ext
     exact (opEquivalence C).functor.map_comp g.hom.op f.hom.op
 
-/-- Inverse degree reflection of an opposite bounded-below complex. -/
+/-- For an abelian category `C`, inverse degree reflection from opposite bounded-below
+`Cᵒᵖ`-complexes to bounded-above `C`-complexes. -/
 def oppositePlusToMinus : (Plus Cᵒᵖ)ᵒᵖ ⥤ Minus C where
   obj K :=
     { obj := unop ((opEquivalence C).inverse.obj (unop K).obj)
@@ -68,7 +70,9 @@ def oppositePlusToMinus : (Plus Cᵒᵖ)ᵒᵖ ⥤ Minus C where
     exact congrArg Quiver.Hom.unop
       ((opEquivalence C).inverse.map_comp g.unop.hom f.unop.hom)
 
-/-- Reflection restricts to the native bounded-complex categories. -/
+/-- For an abelian category `C`, reflection gives the native equivalence
+`CochainComplex.Minus C ≌ (CochainComplex.Plus Cᵒᵖ)ᵒᵖ`, from bounded-above complexes
+to opposite bounded-below complexes. -/
 def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
   let unit : 𝟭 (Minus C) ≅ minusToOppositePlus C ⋙ oppositePlusToMinus C :=
     NatIso.ofComponents
@@ -90,13 +94,15 @@ def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
         exact ((opEquivalence C).counitIso.inv.naturality f.unop.hom).symm)
   exact CategoryTheory.Equivalence.mk (minusToOppositePlus C) (oppositePlusToMinus C) unit counit
 
-/-- Bounded reflection preserves and reflects quasi-isomorphisms. -/
+/-- Over an abelian category `C`, bounded-above reflection preserves and reflects
+quasi-isomorphisms in the opposite bounded-below category. -/
 theorem minusOppositePlusEquivalence_map_quasiIso_iff {K L : Minus C} (f : K ⟶ L) :
     (Plus.quasiIso Cᵒᵖ).op ((minusOppositePlusEquivalence C).functor.map f) ↔
       Minus.quasiIso C f :=
   DerivedCategory.Opposite.cochain_map_quasiIso_iff C f.hom.op
 
-/-- Inverse bounded reflection preserves quasi-isomorphisms. -/
+/-- Over an abelian category `C`, inverse reflection from opposite bounded-below complexes
+to bounded-above complexes preserves quasi-isomorphisms. -/
 theorem quasiIso_minusOppositePlusEquivalence_inverse_map {K L : (Plus Cᵒᵖ)ᵒᵖ}
     (f : K ⟶ L) (hf : (Plus.quasiIso Cᵒᵖ).op f) :
     Minus.quasiIso C ((minusOppositePlusEquivalence C).inverse.map f) :=
@@ -109,8 +115,8 @@ namespace DerivedCategory
 variable (C : Type u) [Category.{v} C] [Abelian C]
   [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
 
-/-- Reflection restricts to the functor D⁻(C) → D⁺(Cᵒᵖ)ᵒᵖ, sending a cohomologically bounded-above
-object to its reflected bounded-below object, viewed oppositely. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, reflection restricts
+to `D⁻(C) ⥤ D⁺(Cᵒᵖ)ᵒᵖ`, sending bounded-above derived objects to opposite bounded-below objects. -/
 def minusToOppositePlus : Minus C ⥤ (Plus Cᵒᵖ)ᵒᵖ where
   obj X := op
     { obj := Opposite.reflect C X.obj
@@ -128,8 +134,8 @@ def minusToOppositePlus : Minus C ⥤ (Plus Cᵒᵖ)ᵒᵖ where
     apply ObjectProperty.hom_ext
     exact (Opposite.equivalence C).functor.map_comp g.hom.op f.hom.op
 
-/-- Inverse reflection gives `D⁺(Cᵒᵖ)ᵒᵖ → D⁻(C)`, sending lower bound `n`
-to upper bound `-n`. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, inverse reflection
+gives `D⁺(Cᵒᵖ)ᵒᵖ ⥤ D⁻(C)`, sending lower bound `n` to upper bound `-n`. -/
 def oppositePlusToMinus : (Plus Cᵒᵖ)ᵒᵖ ⥤ Minus C where
   obj X :=
     { obj := unop ((Opposite.equivalence C).inverse.obj (unop X).obj)
@@ -147,8 +153,9 @@ def oppositePlusToMinus : (Plus Cᵒᵖ)ᵒᵖ ⥤ Minus C where
     exact congrArg Quiver.Hom.unop
       ((Opposite.equivalence C).inverse.map_comp g.unop.hom f.unop.hom)
 
-/-- The canonical equivalence D⁻(C) ≃ D⁺(Cᵒᵖ)ᵒᵖ obtained by restricting derived reflection and its
-inverse. -/
+/-- For abelian `C` with independently chosen derived categories of `C` and `Cᵒᵖ`,
+the equivalence `D⁻(C) ≌ D⁺(Cᵒᵖ)ᵒᵖ` from bounded-above derived objects
+to opposite bounded-below derived objects. -/
 def minusOppositeEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
   let unit : 𝟭 (Minus C) ≅ minusToOppositePlus C ⋙ oppositePlusToMinus C :=
     NatIso.ofComponents

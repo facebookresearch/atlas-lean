@@ -35,7 +35,8 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
   {F₁ F₂ : C ⥤ D} [F₁.Additive] [F₂.Additive]
 
-/-- Termwise transformation of native bounded-above complexes followed by localization. -/
+/-- For additive functors between abelian `C,D` and a chosen derived category of `D`,
+the induced termwise transformation of native bounded-above complexes followed by localization. -/
 @[implicit_reducible]
 def underivedMap (τ : F₁ ⟶ F₂) : underived F₁ ⟶ underived F₂ :=
   Functor.whiskerRight τ.mapCochainComplexMinus (DerivedCategory.Minus.Q D)
@@ -50,7 +51,9 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
   [EnoughProjectives C] {F₁ F₂ : C ⥤ D} [F₁.Additive] [F₂.Additive]
 
-/-- The native derived transformation induced by a transformation of additive functors. -/
+/-- For additive functors between abelian `C,D` with enough projectives in `C`, and chosen
+derived categories of both categories and their opposites, the induced native left derived
+transformation. -/
 @[implicit_reducible]
 def leftDerivedFunctorMinus (τ : F₁ ⟶ F₂) :
     F₁.leftDerivedFunctorMinus ⟶ F₂.leftDerivedFunctorMinus :=

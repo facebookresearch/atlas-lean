@@ -16,11 +16,13 @@ public import Mathlib.CategoryTheory.Localization.Opposite
 # Opposite categories and derived-functor universal properties
 
 Let L : C ⥤ D, F : C ⥤ H and RF : D ⥤ H, with α : F → L ⋙ RF. If RF is a left Kan extension
-along α, taking opposites gives β : L.op ⋙ RF.op → F.op, using the inverse composition
+along L with comparison α, taking opposites gives β : L.op ⋙ RF.op → F.op, using the inverse
+composition
 comparison followed by α.op. The initial left-extension universal property becomes a terminal
 right-extension universal property.
 
-Thus RF.op is a right Kan extension along β. When L localizes a morphism property W and RF is
+Thus RF.op is a right Kan extension along L.op with comparison β. When L localizes a morphism
+property W and RF is
 a right derived functor of F, opposite localization makes RF.op a left derived functor of F.op
 along W.op. All three category object and morphism universes are independent.
 -/
@@ -41,7 +43,8 @@ variable {C : Type uC} [Category.{vC} C]
 
 /-- Terminal opposite extension of an initial left Kan extension.
 
-For α : F → L ⋙ RF with RF a left Kan extension, the right extension with functor RF.op and
+For α : F → L ⋙ RF exhibiting RF as a left Kan extension along L, the right extension
+along L.op with functor RF.op and
 map β = (Functor.opComp L RF).inv ≫ NatTrans.op α is universal. Opposites turn its original
 unique extension morphisms into unique maps to this terminal right extension. -/
 def isUniversal_op_of_isLeftKanExtension [RF.IsLeftKanExtension α] :
@@ -96,9 +99,9 @@ def isUniversal_op_of_isLeftKanExtension [RF.IsLeftKanExtension α] :
 
 /-- Right Kan extension obtained by taking opposites.
 
-If RF is a left Kan extension of F along α : F → L ⋙ RF, then RF.op is a right Kan extension
-of F.op along β : L.op ⋙ RF.op → F.op, with β the opposite of α after the composition
-identification. -/
+If RF is a left Kan extension of F along L with comparison α : F → L ⋙ RF, then RF.op is
+a right Kan extension of F.op along L.op with comparison β : L.op ⋙ RF.op → F.op,
+where β is the opposite of α after the composition identification. -/
 theorem isRightKanExtension_op [RF.IsLeftKanExtension α] :
     RF.op.IsRightKanExtension ((Functor.opComp L RF).inv ≫ NatTrans.op α) :=
   ⟨⟨isUniversal_op_of_isLeftKanExtension RF α⟩⟩

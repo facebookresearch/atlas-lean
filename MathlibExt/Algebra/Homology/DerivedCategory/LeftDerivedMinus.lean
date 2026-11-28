@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The definitions `DerivedCategory.Minus.Q`, `DerivedCategory.Minus.QCompιIso`, and the
+additive instance are adapted from Mathlib/Algebra/Homology/DerivedCategory/Plus.lean.
+
+Copyright (c) 2026 Joël Riou. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joël Riou
+-/
+
 module
 
 public import MathlibExt.Algebra.Homology.DerivedCategory.MinusOppositeEquivalence
@@ -36,13 +45,15 @@ namespace DerivedCategory.Minus
 
 variable (C : Type uC) [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
 
-/-- Localization of native bounded-above complexes into the bounded-above derived category. -/
+/-- For abelian `C` with a chosen derived category, localization of native bounded-above
+cochain complexes into `DerivedCategory.Minus C`. -/
 @[implicit_reducible]
 def Q : CochainComplex.Minus C ⥤ DerivedCategory.Minus C :=
   ObjectProperty.lift _ (CochainComplex.Minus.ι C ⋙ DerivedCategory.Q)
     (fun ⟨K, n, hn⟩ => ⟨n, by dsimp; infer_instance⟩)
 
-/-- Bounded-above localization agrees with localization of the underlying complex. -/
+/-- For abelian `C` with a chosen derived category, bounded-above localization agrees
+with localization of the underlying cochain complex. -/
 def QCompιIso : Q C ⋙ DerivedCategory.Minus.ι ≅
     CochainComplex.Minus.ι C ⋙ DerivedCategory.Q :=
   ObjectProperty.liftCompιIso ..
@@ -53,7 +64,8 @@ instance : (Q C).Additive :=
 
 variable [HasDerivedCategory.{wCo} Cᵒᵖ]
 
-/-- Bounded-above localization commutes with the opposite bounded-below equivalences. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, bounded-above localization
+commutes with the opposite bounded-below equivalences. -/
 def QCompMinusOppositeEquivalenceIso :
     Q C ⋙ (DerivedCategory.minusOppositeEquivalence C).functor ≅
       (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ BoundedAboveDual.Q C :=
@@ -128,7 +140,8 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
   (F : C ⥤ D) [F.Additive]
 
-/-- Termwise application of `F` to native bounded-above complexes followed by localization. -/
+/-- For additive `F : C ⥤ D` between abelian categories and a chosen derived category of `D`,
+termwise application to native bounded-above complexes followed by localization. -/
 def underived : CochainComplex.Minus C ⥤ DerivedCategory.Minus D :=
   F.mapCochainComplexMinus ⋙ DerivedCategory.Minus.Q D
 
@@ -185,12 +198,16 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
   [EnoughProjectives C] (F : C ⥤ D) [F.Additive]
 
-/-- Left derivation on bounded-above derived categories, obtained by opposite right derivation. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of both categories and their opposites, left derivation
+`D⁻(C) ⥤ D⁻(D)` obtained by opposite right derivation. -/
 @[no_expose]
 def leftDerivedFunctorMinus : DerivedCategory.Minus C ⥤ DerivedCategory.Minus D :=
   (DerivedCategory.minusOppositeEquivalence C).functor ⋙ postDerived F
 
-/-- The counit `Q C ⋙ LF ⟶ F.mapCochainComplexMinus ⋙ Q D` of bounded-above left derivation. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of both categories and their opposites, the counit
+`Q C ⋙ LF ⟶ F.mapCochainComplexMinus ⋙ Q D` of bounded-above left derivation. -/
 @[no_expose]
 def leftDerivedFunctorMinusCounit :
     DerivedCategory.Minus.Q C ⋙ F.leftDerivedFunctorMinus ⟶ underived F :=
@@ -234,7 +251,9 @@ instance leftDerivedFunctorMinus_isLeftDerived :
       dsimp only [leftDerivedFunctorMinusCounit]
       cat_disch)).1 hPost
 
-/-- The counit is invertible on every native bounded-above complex of projectives. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of both categories and their opposites, the counit
+is invertible on a native bounded-above complex `K` whose every term is projective. -/
 theorem leftDerivedFunctorMinusCounit_isIso_of_projective (K : CochainComplex.Minus C)
     [∀ n : ℤ, Projective (K.obj.X n)] :
     IsIso (F.leftDerivedFunctorMinusCounit.app K) := by
@@ -249,7 +268,9 @@ theorem leftDerivedFunctorMinusCounit_isIso_of_projective (K : CochainComplex.Mi
     (underivedComparisonIso F).hom.app K)
   infer_instance
 
-/-- On a bounded-above projective complex, left derivation is termwise application of `F`. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of both categories and their opposites, a bounded-above
+complex `K` of projective terms has the computation isomorphism `LF(Q_C K) ≅ Q_D(FK)`. -/
 def leftDerivedFunctorMinusObjIso (K : CochainComplex.Minus C)
     [∀ n : ℤ, Projective (K.obj.X n)] :
     F.leftDerivedFunctorMinus.obj ((DerivedCategory.Minus.Q C).obj K) ≅

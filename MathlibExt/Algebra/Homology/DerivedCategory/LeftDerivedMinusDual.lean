@@ -37,7 +37,8 @@ namespace DerivedCategory.BoundedAboveDual
 
 variable (C : Type uC) [Category.{vC} C] [Abelian C] [HasDerivedCategory Cᵒᵖ]
 
-/-- Opposite bounded-below localization, used in the dual construction. -/
+/-- For abelian `C` with a chosen derived category of `Cᵒᵖ`, opposite bounded-below localization
+used in the dual construction. -/
 def Q : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ :=
   (DerivedCategory.Plus.Q (C := Cᵒᵖ)).op
 
@@ -48,17 +49,20 @@ instance localization : (Q C).IsLocalization (CochainComplex.Plus.quasiIso Cᵒ�
 variable {C} {D : Type uD} [Category.{vD} D] [Abelian D]
   [HasDerivedCategory Dᵒᵖ] (F : C ⥤ D) [F.Additive]
 
-/-- Termwise application of `F.op`, followed by passage to the opposite category. -/
+/-- For additive `F : C ⥤ D` between abelian categories, termwise application of `F.op`
+followed by passage to the opposite category. -/
 def mapComplex : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ (CochainComplex.Plus Dᵒᵖ)ᵒᵖ :=
   F.op.mapCochainComplexPlus.op
 
 variable [EnoughProjectives C]
 
-/-- Opposite of the bounded-below right derived functor of `F.op`. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, the opposite bounded-below right derived functor. -/
 def leftDerived : (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ ⥤ (DerivedCategory.Plus Dᵒᵖ)ᵒᵖ :=
   F.op.rightDerivedFunctorPlus.op
 
-/-- The opposite right-derived unit is a left-derived counit. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, the opposite right-derived unit is a left counit. -/
 def counit : Q C ⋙ leftDerived F ⟶ mapComplex F ⋙ Q D :=
   NatTrans.op F.op.rightDerivedFunctorPlusUnit
 
@@ -81,7 +85,9 @@ instance leftDerived_isLeftDerived :
   exact Functor.isLeftDerivedFunctor_op_of_isRightDerived (L := L) (F := G)
     RF U (CochainComplex.Plus.quasiIso Cᵒᵖ)
 
-/-- A bounded-above complex of projectives has an invertible dual counit. -/
+/-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
+and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, a bounded-above complex of projective terms
+has an invertible dual counit. -/
 theorem counit_isIso_of_projective (K : CochainComplex.Minus C)
     [∀ n : ℤ, Projective (K.obj.X n)] :
     IsIso ((counit F).app ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K)) := by
