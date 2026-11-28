@@ -71,8 +71,8 @@ theorem ground_six_smul (y : GY) : (6 : ℤ) • y = 0 := by
 
 theorem ground_not_free : ¬ Module.Free ℤ GY := by
   intro h
-  have : Nontrivial GY := inferInstanceAs (Nontrivial A)
-  have : Module.Free ℤ GY := h
+  letI : Nontrivial GY := inferInstanceAs (Nontrivial A)
+  letI : Module.Free ℤ GY := h
   have h6 : (6 : ℤ) = 0 := eq_of_smul_eq_smul fun y : GY => by
     rw [ground_six_smul, zero_smul]
   norm_num at h6
