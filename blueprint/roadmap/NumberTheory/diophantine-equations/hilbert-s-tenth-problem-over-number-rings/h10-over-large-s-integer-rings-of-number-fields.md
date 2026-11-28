@@ -1,6 +1,6 @@
 # Hilbert's tenth problem is undecidable over large rings of S-integers in totally real fields and their quadratic extensions
 
-Let $K$ be a totally real number field, a quadratic extension of one, or a number field over which some elliptic curve over $\mathbb{Q}$ gains no rank. For every $\varepsilon > 0$ there is a set $\mathcal{S}$ of primes of $K$ of natural density above $1 - 1/[K:\mathbb{Q}] - \varepsilon$ such that $\mathbb{Z}$ is Diophantine and Hilbert's tenth problem is undecidable over $\mathcal{O}_{K,\mathcal{S}}$.
+Let $K$ be a totally real number field, a quadratic extension of one, or a number field over which some elliptic curve over $\mathbb{Q}$ of positive rank gains no rank. For every $\varepsilon > 0$ there is a set $\mathcal{S}$ of primes of $K$ of natural density above $1 - 1/[K:\mathbb{Q}] - \varepsilon$ such that $\mathbb{Z}$ is Diophantine and Hilbert's tenth problem is undecidable over $\mathcal{O}_{K,\mathcal{S}}$.
 
 For a number field $K$ and a set $\mathcal{S}$ of non-archimedean primes of $K$, let
 
@@ -14,7 +14,7 @@ so $\mathcal{O}_{K,\emptyset} = \mathcal{O}_K$ and $\mathcal{O}_{K,\mathcal{S}} 
 
 - $K$ is totally real;
 - $K$ is an extension of degree $2$ of a totally real number field;
-- there is an elliptic curve $E$ defined over $\mathbb{Q}$ with $[E(K) : E(\mathbb{Q})] < \infty$.
+- there is an elliptic curve $E$ defined over $\mathbb{Q}$ of positive rank with $[E(K) : E(\mathbb{Q})] < \infty$.
 
 Let $\varepsilon > 0$. Then there is a set $\mathcal{S}$ of non-archimedean primes of $K$ such that
 
@@ -23,6 +23,8 @@ Let $\varepsilon > 0$. Then there is a set $\mathcal{S}$ of non-archimedean prim
 3. Hilbert's tenth problem over $\mathcal{O}_{K,\mathcal{S}}$ is undecidable.
 
 Conventions: for $K = \mathbb{Q}$ the density bound is vacuous. The set $\mathcal{S}$ need not be computable, so Hilbert's tenth problem over $\mathcal{O}_{K,\mathcal{S}}$ is meant for rings of algebraic numbers, as on the linked definition page: coefficients are elements of $\mathcal{O}_{K,\mathcal{S}}$ given by their codes as algebraic numbers, with the promise that they lie in the ring.
+
+Theorem 7.2 of the source lists the third case without a rank condition; the positive rank is assumed here as in the corresponding case of Theorem 7.1 of the same survey, which concerns rings of integers, so the statement above is a special case of Theorem 7.2.
 
 ## Depends on
 
@@ -44,4 +46,4 @@ The primes allowed in denominators are, roughly, those without degree-one factor
 ## Sources
 
 - Alexandra Shlapentokh, *Diophantine definability and decidability in extensions of degree 2 of totally real fields*, J. Algebra 313 (2007), no. 2, 846–896, https://doi.org/10.1016/j.jalgebra.2006.11.007; the first theorem stated at the end of the introduction of arXiv:math/0606368v1 gives the case of degree-2 extensions of totally real fields.
-- Alexandra Shlapentokh, *Defining integers*, Bull. Symbolic Logic 17 (2011), no. 2, 230–251, https://doi.org/10.2178/bsl/1305810912; Theorem 7.2 of arXiv:1008.0809v1 states the result for all three types of fields, with references to the original papers.
+- Alexandra Shlapentokh, *Defining integers*, Bull. Symbolic Logic 17 (2011), no. 2, 230–251, https://doi.org/10.2178/bsl/1305810912; Theorem 7.1 (the positive-rank case) and Theorem 7.2 of arXiv:1008.0809v1; Theorem 7.2 states the result for all three types of fields, with references to the original papers.
