@@ -256,6 +256,19 @@ theorem run_append_singleton {Req Ans : Type*} (A : Strategy Req Ans)
   unfold run
   rw [h, h1]
 
+/-- **Strategy from a prefix rule.** A function from finite request prefixes to answers gives
+an online strategy. Its value at the empty prefix is not used when running the strategy. -/
+def Strategy.ofFunction {Req Ans : Type*} (rule : List Req → Ans) : Strategy Req Ans := rule
+
+/-- **Apply a prefix rule on the next request.** Running the strategy from a rule on a list
+extended by one request keeps the previous trace and appends that request paired with the rule's
+answer on the extended prefix. -/
+theorem run_ofFunction_append_singleton {Req Ans : Type*} (rule : List Req → Ans)
+    (σ : List Req) (r : Req) :
+    run (Strategy.ofFunction rule) (σ ++ [r]) =
+      run (Strategy.ofFunction rule) σ ++ [(r, rule (σ ++ [r]))] :=
+  run_append_singleton (Strategy.ofFunction rule) σ r
+
 open Classical in
 private noncomputable def pickAnswer {Req Ans : Type*} [Nonempty Ans]
     (P : OnlineProblem Req Ans) (τ : List (Req × Ans)) (r : Req) : Ans :=

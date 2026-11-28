@@ -151,6 +151,19 @@ private theorem feasibleFractions : twoBids.PrimalFeasible fractions := by
   · intro t
     fin_cases t <;> norm_num [Fin.sum_univ_one, fractions]
 
+-- The flattened primal must enforce the budget rows and the query rows separately.
+-- Allocating both queries in full fits each query row but overspends the bidder.
+example : ¬ twoBids.PrimalFeasible (fun _ _ => 1) := by
+  intro h
+  have hb := ((Instance.primalFeasible_iff twoBids).mp h).2.1 0
+  norm_num [twoBids, Fin.sum_univ_two] at hb
+
+-- Allocating 3/2 of just the first query fits the bidder's budget but not that query row.
+example : ¬ twoBids.PrimalFeasible (fun t _ => if t = 0 then 3 / 2 else 0) := by
+  intro h
+  have hq := ((Instance.primalFeasible_iff twoBids).mp h).2.2 0
+  norm_num [Fin.sum_univ_one] at hq
+
 private theorem feasiblePrices : twoBids.DualFeasible (fun _ => 1) (fun _ => 0) := by
   refine (Instance.dualFeasible_iff twoBids).2 ⟨?_, ?_, ?_⟩
   · intro j; norm_num

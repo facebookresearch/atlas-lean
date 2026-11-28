@@ -135,6 +135,14 @@ $f \colon \mathbb{R}^m \to \mathbb{R}$ given by $f(x) = c \cdot x = \sum_i c_i x
 def objective (lp : LinearProgram m n) (x : Fin m → ℝ) : ℝ :=
   lp.c ⬝ᵥ x
 
+/-- **Reindex the objective of a linear program.** For an equivalence `e : ι ≃ Fin m` from a
+finite coordinate type to the variables of a real linear program, the value at `x` is the dot
+product of the objective coefficients and `x` reindexed along `e`. -/
+theorem objective_eq_reindexed_dotProduct {ι : Type*} [Fintype ι] (lp : LinearProgram m n)
+    (e : ι ≃ Fin m) (x : Fin m → ℝ) :
+    lp.objective x = (lp.c ∘ e) ⬝ᵥ (x ∘ e) :=
+  (e.sum_comp (fun i => lp.c i * x i)).symm
+
 /-- The feasible region of a linear program is closed: it is cut out by the non-strict
 inequalities `A *ᵥ x ≤ b` and `0 ≤ x` between continuous functions of `x`. -/
 theorem isClosed_feasible (lp : LinearProgram m n) : IsClosed lp.feasible :=
