@@ -13,6 +13,7 @@ Author: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.Algebra.Homology.ChainGradedPairingHomologyAdapter
 public import MathlibExt.Algebra.Homology.GradedPairingHomology
 import MathlibExt.Algebra.Homology.CochainChainPairingDinaturality
@@ -248,7 +249,7 @@ public theorem linearHomCochainCrossEvaluation_of_homotopy
   have hDelta : _root_.Homotopy
       (s ≫ a) ((𝟙 T) ≫ tensorHom (𝟙 K₁) (𝟙 K₂)) := by
     simpa only [T, s, Category.id_comp,
-      HomologicalComplex.tensorHom_id_id] using h
+      HomologicalComplex.mapBifunctorMap_id] using h
   have hCup :
       cupId.pairHomology p q =
         cupA.pairHomology p q ≫ HomologicalComplex.homologyMap fK (p + q) := by
