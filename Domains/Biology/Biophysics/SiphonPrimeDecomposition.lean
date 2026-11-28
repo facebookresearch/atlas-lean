@@ -26,7 +26,8 @@ included: there is no nonempty siphon and the product generator is `1`.
 ## References
 
 * Anne Shiu and Bernd Sturmfels, *Siphons in Chemical Reaction Networks*, Bulletin of
-  Mathematical Biology 72 (2010), 1448–1463, Theorem 3.1 (third clause).
+  Mathematical Biology 72 (2010), 1448–1463, §2, p. 1450 (siphon definition), and
+  Theorem 3.1 (third clause).
 -/
 
 @[expose] public section
@@ -85,7 +86,9 @@ path of reactions. -/
 def IsStronglyConnected (N : ReactionNetwork S ρ) : Prop :=
   ∀ y ∈ N.complexes, ∀ y' ∈ N.complexes, Relation.ReflTransGen N.Reacts y y'
 
-private theorem isSiphon_iff_reaction_closed {N : ReactionNetwork S ρ} {Z : Finset S} :
+/-- **Siphons by reaction closure.** A set is a siphon if and only if it is nonempty and meets
+the reactant of every reaction whose product it meets. -/
+theorem isSiphon_iff_reaction_closed {N : ReactionNetwork S ρ} {Z : Finset S} :
     IsSiphon N Z ↔ Z.Nonempty ∧ ∀ r,
       (∃ i ∈ Z, 0 < N.prod r i) → ∃ i ∈ Z, 0 < N.src r i := by
   constructor
