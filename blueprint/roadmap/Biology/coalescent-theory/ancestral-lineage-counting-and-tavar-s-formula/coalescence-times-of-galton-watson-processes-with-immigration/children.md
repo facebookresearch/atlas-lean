@@ -1,3 +1,3 @@
 # Children
 
-The children of one individual, with distinct child indices.
+The `count` children of `a`, with distinct child indices `0, …, count - 1`.
