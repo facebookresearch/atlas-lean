@@ -68,7 +68,7 @@ private def scalarSquare (a : ℤ) :
 private theorem scalarSquare_coefficient (a b : ℤ) :
     scalarSquare a ≫ Functor.whiskerRight (coefficient b) restriction = scalarSquare (b * a) := by
   apply NatTrans.ext
-  intro X
+  funext X
   change (scalarSquare a).app X ≫ restriction.map ((coefficient b).app X) =
     (scalarSquare (b * a)).app X
   simp only [scalarSquare, coefficient, Functor.map_zsmul, Functor.map_id,
@@ -114,10 +114,11 @@ private def transportedValue (a : ℤ) : ZMod 6 :=
 
 private theorem transportedTwo_value : transportedValue 2 = (2 : ZMod 6) := by
   dsimp only [transportedValue]
-  rw [coordinateSquare_eq, ModuleCat.hom_zsmul, ModuleCat.hom_id]
-  simp only [LinearMap.smul_apply, LinearMap.id_apply]
+  rw [coordinateSquare_eq]
   dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
     ModuleCat.RestrictScalars.obj']
+  rw [ModuleCat.hom_zsmul, ModuleCat.hom_id]
+  simp only [LinearMap.smul_apply, LinearMap.id_apply]
   change (2 : ZMod 6) = 2
   rfl
 
@@ -138,10 +139,11 @@ example : (3 : ℤ) • transportedValue 2 = 0 := by
 
 example : transportedValue 6 = 0 := by
   dsimp only [transportedValue]
-  rw [coordinateSquare_eq, ModuleCat.hom_zsmul, ModuleCat.hom_id]
-  simp only [LinearMap.smul_apply, LinearMap.id_apply]
+  rw [coordinateSquare_eq]
   dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
     ModuleCat.RestrictScalars.obj']
+  rw [ModuleCat.hom_zsmul, ModuleCat.hom_id]
+  simp only [LinearMap.smul_apply, LinearMap.id_apply]
   change (6 : ZMod 6) = 0
   exact (by decide : (6 : ZMod 6) = 0)
 
