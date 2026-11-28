@@ -128,6 +128,44 @@ example : qMZV [a] * qMZV [a] = qMZV [a, a] + qMZV [a, a] + qMZV [c] := by
     singleton_shuffle]
   simp [add_assoc]
 
+-- A zero-weight letter may have a nonzero constant numerator in the interior of a word.
+local notation "e" => ((0, 1) : ℕ × Polynomial ℚ)
+
+private lemma zero_tail_shuffle : quasiShuffle merge [a, e] [a] =
+    [[a, e, a], [a, a, e], [a, a], [a, a, e], [c, e]] := by
+  have h : quasiShuffle merge [a, e] [a] =
+      [[a, e, a], [a, a, e], [a, (1, 1 * Polynomial.X)], [a, a, e],
+        [(2, Polynomial.X * Polynomial.X), e]] := by cbv
+  simpa only [one_mul, pow_two] using h
+
+-- At degree two the only contributing index pair for [a, e] is (2, 1). At degree three,
+-- [a, e, a], [a, a, e], and [c, e] all have too large a minimum degree.
+private lemma zero_tail_coefficients :
+    coeff 0 (qMZV [a, e]) = 0 ∧ coeff 1 (qMZV [a, e]) = 0 ∧ coeff 2 (qMZV [a, e]) = 1 ∧
+    coeff 3 (qMZV [a, e, a]) = 0 ∧ coeff 3 (qMZV [a, a, e]) = 0 ∧ coeff 3 (qMZV [c, e]) = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    rw [coeff_qMZV_eq_coeff_partial _ (by simp [Polynomial.coeff_X_pow]) (M := 4) (by decide)]
+    norm_num [qMZVPartial, ← Ico_add_one_left_eq_Ioo,
+      sum_Ico_eq_sum_range, sum_range_succ, ← pow_mul, mul_assoc, coeff_X_pow_mul',
+      coeff_one_pow, coeff_one_mul, coeff_zero_eq_constantCoeff, constantCoeff_inv,
+      coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
+
+example : coeff 3 (qMZV [a, e] * qMZV [a]) = 1 := by
+  obtain ⟨hu₀, hu₁, hu₂, _⟩ := zero_tail_coefficients
+  obtain ⟨ha₀, ha₁, _⟩ := general_low_coefficients
+  rw [coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  norm_num [sum_range_succ, hu₀, hu₁, hu₂, ha₀, ha₁]
+
+-- Only the word [a, a] formed by merging the interior letter with a contributes.
+example : coeff 3 ((quasiShuffle merge [a, e] [a]).map qMZV).sum = 1 := by
+  obtain ⟨_, _, _, h₁, h₂, h₃⟩ := zero_tail_coefficients
+  obtain ⟨_, _, _, _, haa, _⟩ := general_low_coefficients
+  norm_num [zero_tail_shuffle, h₁, h₂, h₃, haa]
+
+example : qMZV [a, e] * qMZV [a] = ((quasiShuffle merge [a, e] [a]).map qMZV).sum :=
+  qMZV_mul_eq_sum_quasiShuffle [a, e] [a] (by simp) (by simp) (by simp) (by simp)
+
 end GeneralQuasiShuffle
 
 end MetaMathlibExt
