@@ -67,11 +67,12 @@ private def scalarSquare (a : ℤ) :
 
 private theorem scalarSquare_coefficient (a b : ℤ) :
     scalarSquare a ≫ Functor.whiskerRight (coefficient b) restriction = scalarSquare (b * a) := by
-  ext X
-  change (a • 𝟙 (restriction.obj X)) ≫ restriction.map (b • 𝟙 X) =
-    (b * a) • 𝟙 (restriction.obj X)
-  simp only [Functor.map_zsmul, Functor.map_id, Preadditive.comp_zsmul,
-    Category.comp_id, smul_smul]
+  apply NatTrans.ext
+  intro X
+  change (scalarSquare a).app X ≫ restriction.map ((coefficient b).app X) =
+    (scalarSquare (b * a)).app X
+  simp only [scalarSquare, coefficient, Functor.map_zsmul, Functor.map_id,
+    Preadditive.comp_zsmul, Category.comp_id, smul_smul]
 
 private abbrev derivedSquare (a : ℤ) (n : ℕ) :
     restriction ⋙ integerIdentity.leftDerived n ⟶ residueIdentity.leftDerived n ⋙ restriction :=
@@ -99,7 +100,7 @@ private theorem coordinateSquare_eq (a : ℤ) (X : ResidueModules) :
       integerIdentity residueIdentity (scalarSquare a))
   change (derivedSquare a 0).app X ≫ (targetAugmentation X).hom =
     (sourceAugmentation X).hom ≫ (scalarSquare a).app X at h
-  simpa only [coordinateSquare, Category.assoc, Iso.inv_hom_id_assoc] using
+  simpa only [coordinateSquare, scalarSquare, Category.assoc, Iso.inv_hom_id_assoc] using
     congrArg (fun f => (sourceAugmentation X).inv ≫ f) h
 
 private abbrev residueObject : ResidueModules := ModuleCat.of (ZMod 6) (ZMod 6)
@@ -113,8 +114,12 @@ private def transportedValue (a : ℤ) : ZMod 6 :=
 
 private theorem transportedTwo_value : transportedValue 2 = (2 : ZMod 6) := by
   dsimp only [transportedValue]
-  rw [coordinateSquare_eq]
-  norm_num
+  rw [coordinateSquare_eq, ModuleCat.hom_zsmul, ModuleCat.hom_id]
+  simp only [LinearMap.smul_apply, LinearMap.id_apply]
+  dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
+    ModuleCat.RestrictScalars.obj']
+  change (2 : ZMod 6) = 2
+  rfl
 
 private theorem transportedValue_description (a : ℤ) :
     (targetAugmentation residueObject).hom.hom
@@ -123,18 +128,22 @@ private theorem transportedValue_description (a : ℤ) :
 
 private theorem transportedTwo_ne_zero : transportedValue 2 ≠ 0 := by
   rw [transportedTwo_value]
-  norm_num
+  exact (by decide : (2 : ZMod 6) ≠ 0)
 
 example : transportedValue 2 = (2 : ZMod 6) := transportedTwo_value
 
 example : (3 : ℤ) • transportedValue 2 = 0 := by
   rw [transportedTwo_value]
-  norm_num
+  exact (by decide : (3 : ℤ) • (2 : ZMod 6) = 0)
 
 example : transportedValue 6 = 0 := by
   dsimp only [transportedValue]
-  rw [coordinateSquare_eq]
-  norm_num
+  rw [coordinateSquare_eq, ModuleCat.hom_zsmul, ModuleCat.hom_id]
+  simp only [LinearMap.smul_apply, LinearMap.id_apply]
+  dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
+    ModuleCat.RestrictScalars.obj']
+  change (6 : ZMod 6) = 0
+  exact (by decide : (6 : ZMod 6) = 0)
 
 private theorem derivedImage_ne_zero :
     ((derivedSquare 2 0).app residueObject).hom unitClass ≠ 0 := by
@@ -151,11 +160,11 @@ example : unitClass ≠ 0 := by
 example : coordinateSquare 2 residueObject ≠ 𝟙 (restriction.obj residueObject) := by
   intro hId
   have h : transportedValue 2 = (1 : ZMod 6) := by
-    change (coordinateSquare 2 residueObject).hom (1 : ZMod 6) = 1
-    rw [hId]
-    simp only [ModuleCat.hom_id, LinearMap.id_apply]
+    change (coordinateSquare 2 residueObject).hom (1 : ZMod 6) = (1 : ZMod 6)
+    rw [hId, ModuleCat.hom_id]
+    rfl
   rw [transportedTwo_value] at h
-  norm_num at h
+  exact (by decide : (2 : ZMod 6) ≠ (1 : ZMod 6)) h
 
 example (n : ℕ) :
     derivedSquare 2 n ≫ Functor.whiskerRight (NatTrans.leftDerived (coefficient 3) n) restriction =
