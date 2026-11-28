@@ -36,6 +36,11 @@ open Cslib.Algorithms.Lean.Online.KServer.RatMetric
 #check Cslib.Algorithms.Lean.Online.KServer.RatMetric.wfStep_le_add_matchDist
 #check Cslib.Algorithms.Lean.Online.KServer.RatMetric.workFn_le_add_matchDist
 #check Cslib.Algorithms.Lean.Online.KServer.RatMetric.abs_workFn_sub_le_matchDist
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.wfaMachine
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.wfa
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.strategyFeasible_wfa
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.optCost_eq_algCost_wfa_one
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.strictCompetitive_wfa_one
 
 example : matchDist (⟨fun x y => if x = y then (0 : ℚ) else 1, by decide,
     by decide, by intro x y z; by_cases hxz : x = z
@@ -162,5 +167,13 @@ example (M : RatMetric (Fin 2)) (w : (Fin 1 → Fin 2) → ℚ)
   workFn_le_of_feasible M
     ([(1, fun _ => (1 : Fin 2))] : List (Fin 2 × (Fin 1 → Fin 2)))
     (by decide) w C X hLip
+
+example (M : RatMetric (Fin 2)) :
+    Cslib.Algorithms.Lean.Online.CompetitiveFramework.optCost
+        (kServer M (fun _ : Fin 1 => (0 : Fin 2))) [(1 : Fin 2), 0, 1]
+      = ENNReal.ofReal (Cslib.Algorithms.Lean.Online.CompetitiveFramework.algCost
+        (kServer M (fun _ : Fin 1 => (0 : Fin 2)))
+        (wfa M (fun _ : Fin 1 => (0 : Fin 2))) [(1 : Fin 2), 0, 1]) :=
+  optCost_eq_algCost_wfa_one M _ _
 
 end CslibTest

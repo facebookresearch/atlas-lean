@@ -27,8 +27,9 @@ optimum is the framework infimum `optCost`.
 
 `workFn` and `wfStep` define the work function `w_t`; this file proves
 `OPT = min w_t`, attained by a feasible trace, and that the work
-function is 1-Lipschitz, while the work function algorithm is deferred
-to a later stage.
+function is 1-Lipschitz. The work function algorithm `wfa` is defined
+here as a state machine, and shown optimal for `k = 1`; its
+`(2k-1)`-competitiveness in general is not claimed.
 
 References: Borodin–El-Yaniv 1998; Koutsoupias–Papadimitriou 1995.
 -/
@@ -570,6 +571,146 @@ theorem abs_workFn_sub_le_matchDist [Fintype P] [DecidableEq P] [NeZero k] (C₀
   have hcomm := M.matchDist_comm A B
   rw [abs_le]
   constructor <;> linarith
+
+/-- A work-function step's minimizing covering configuration. -/
+noncomputable def argMinCover [Fintype P] [DecidableEq P] [NeZero k]
+    (_M : RatMetric P) (r : P) (g : (Fin k → P) → ℚ) : Fin k → P :=
+  Classical.choose (Finset.exists_min_image (Finset.univ.filter fun Y => ∃ i, Y i = r) g
+    ⟨fun _ => r, by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨(0 : Fin k), trivial⟩⟩)
+
+private theorem argMinCover_covers [Fintype P] [DecidableEq P] [NeZero k]
+    (r : P) (g : (Fin k → P) → ℚ) : ∃ i, argMinCover M r g i = r := by
+  have h := Classical.choose_spec (Finset.exists_min_image
+    (Finset.univ.filter fun Y => ∃ i, Y i = r) g
+    ⟨fun _ => r, by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨(0 : Fin k), trivial⟩⟩)
+  obtain ⟨hmem, -⟩ := h
+  have hmem2 := Finset.mem_filter.mp hmem
+  obtain ⟨-, hcov⟩ := hmem2
+  exact hcov
+
+private theorem argMinCover_le [Fintype P] [DecidableEq P] [NeZero k]
+    (r : P) (g : (Fin k → P) → ℚ) {Y : Fin k → P} (hY : ∃ i, Y i = r) :
+    g (argMinCover M r g) ≤ g Y := by
+  have h := Classical.choose_spec (Finset.exists_min_image
+    (Finset.univ.filter fun Y => ∃ i, Y i = r) g
+    ⟨fun _ => r, by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨(0 : Fin k), trivial⟩⟩)
+  obtain ⟨-, hle⟩ := h
+  have hYmem : Y ∈ Finset.univ.filter (fun Y => ∃ i, Y i = r) := by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact hY
+  exact hle Y hYmem
+
+/-- The work function algorithm as a state machine: the state carries the
+current work function and configuration; each step moves to the covering
+configuration minimizing the new work value plus the move distance. -/
+noncomputable def wfaMachine [Fintype P] [DecidableEq P] [NeZero k] (C₀ : Fin k → P) :
+    StateMachine P (Fin k → P) (((Fin k → P) → ℚ) × (Fin k → P)) where
+  init := (matchDist M C₀, C₀)
+  step s r :=
+    let w' := wfStep M r s.1
+    let C' := argMinCover M r (fun Y => w' Y + matchDist M s.2 Y)
+    (C', (w', C'))
+
+/-- The work function algorithm (Koutsoupias–Papadimitriou 1995). -/
+noncomputable def wfa [Fintype P] [DecidableEq P] [NeZero k] (C₀ : Fin k → P) :
+    Strategy P (Fin k → P) :=
+  haveI : Nonempty (Fin k → P) := ⟨C₀⟩
+  (wfaMachine M C₀).toStrategy
+
+theorem strategyFeasible_wfa [Fintype P] [DecidableEq P] [NeZero k] (C₀ : Fin k → P) :
+    CompetitiveFramework.StrategyFeasible (kServer M C₀) (wfa M C₀) := by
+  have : Nonempty (Fin k → P) := ⟨C₀⟩
+  show StrategyFeasible (kServer M C₀) ((wfaMachine M C₀).toStrategy)
+  apply StateMachine.strategyFeasible_toStrategy
+  intro σ _
+  have hgen : ∀ (σ : List P) (s : ((Fin k → P) → ℚ) × (Fin k → P)),
+      ∀ p ∈ StateMachine.traceFrom (wfaMachine M C₀) s σ, ∃ i, p.2 i = p.1 := by
+    intro σ s
+    induction σ generalizing s with
+    | nil =>
+      intro p hp
+      simp [StateMachine.traceFrom] at hp
+    | cons r σ ih =>
+      intro p hp
+      simp only [StateMachine.traceFrom, List.mem_cons] at hp
+      cases hp with
+      | inl hp =>
+        obtain rfl := hp
+        show ∃ i, argMinCover M r
+          (fun Y => wfStep M r s.1 Y + matchDist M s.2 Y) i = r
+        exact argMinCover_covers M r _
+      | inr hp => exact ih _ p hp
+  show ∀ p ∈ StateMachine.traceFrom (wfaMachine M C₀) (wfaMachine M C₀).init σ,
+    ∃ i, p.2 i = p.1
+  intro p hp
+  exact hgen σ _ p hp
+
+/-- With one server, the work function algorithm is optimal. -/
+theorem optCost_eq_algCost_wfa_one [Fintype P] [DecidableEq P] (C₀ : Fin 1 → P)
+    (σ : List P) :
+    optCost (kServer M C₀) σ
+      = ENNReal.ofReal (algCost (kServer M C₀) (wfa M C₀) σ) := by
+  have : Nonempty (Fin 1 → P) := ⟨C₀⟩
+  have huniq : ∀ (r : P) (Y : Fin 1 → P), (∃ i, Y i = r) → Y = fun _ => r := by
+    intro r Y hY
+    obtain ⟨i, hi⟩ := hY
+    funext j
+    rw [Subsingleton.elim j i]
+    exact hi
+  have htrace : ∀ (τ : List (P × (Fin 1 → P))) (σ : List P),
+      (∀ p ∈ τ, ∃ i, p.2 i = p.1) → τ.map Prod.fst = σ →
+      τ = σ.map fun r => (r, fun _ => r) := by
+    intro τ σ hfeas hmap
+    induction τ generalizing σ with
+    | nil =>
+      simp only [List.map_nil] at hmap
+      subst hmap
+      rfl
+    | cons hd tl ih =>
+      obtain ⟨r, C⟩ := hd
+      have hC : ∃ i, C i = r := hfeas (r, C) (by simp)
+      have htl : ∀ p ∈ tl, ∃ i, p.2 i = p.1 :=
+        fun p hp => hfeas p (List.mem_cons_of_mem _ hp)
+      simp only [List.map_cons] at hmap
+      subst hmap
+      have hY := huniq r C hC
+      simp only [List.map_cons]
+      rw [hY]
+      congr 1
+      exact ih _ htl rfl
+  have hfeas_run : (kServer M C₀).feasible (run (wfa M C₀) σ) :=
+    strategyFeasible_wfa M C₀ σ trivial
+  have hmap_run : (run (wfa M C₀) σ).map Prod.fst = σ := run_map_fst _ _
+  have hcanon_run : run (wfa M C₀) σ = σ.map fun r => (r, fun _ => r) :=
+    htrace _ σ hfeas_run hmap_run
+  have halg : algCost (kServer M C₀) (wfa M C₀) σ
+      = (kServer M C₀).cost (σ.map fun r => (r, fun _ => r)) := by
+    unfold algCost
+    rw [hcanon_run]
+  apply le_antisymm
+  · show optCost (kServer M C₀) σ
+        ≤ ENNReal.ofReal ((kServer M C₀).cost (run (wfa M C₀) σ))
+    exact optCost_le _ hfeas_run hmap_run
+  · unfold optCost
+    apply le_iInf₂
+    intro τ hτ
+    obtain ⟨hfeas, hmap⟩ := hτ
+    have hcanon : τ = σ.map fun r => (r, fun _ => r) := htrace τ σ hfeas hmap
+    rw [halg, hcanon]
+
+/-- With one server, the work function algorithm is strictly 1-competitive. -/
+theorem strictCompetitive_wfa_one [Fintype P] [DecidableEq P] (C₀ : Fin 1 → P) :
+    CompetitiveFramework.StrictCompetitive (kServer M C₀) (wfa M C₀) 1 := by
+  have : Nonempty (Fin 1 → P) := ⟨C₀⟩
+  refine ⟨zero_le_one, le_refl 0, strategyFeasible_wfa M C₀, fun σ _ => ?_⟩
+  rw [optCost_eq_algCost_wfa_one M C₀ σ]
+  simp
 
 end RatMetric
 
