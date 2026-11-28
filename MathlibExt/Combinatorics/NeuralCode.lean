@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fintype.Powerset
+import Mathlib.Order.SuccPred.IntervalSucc
 
 /-!
 # Neural codes and their realizations
@@ -80,7 +81,7 @@ theorem realizes_iff {C : NeuralCode n} {X : Set (EuclideanSpace ℝ (Fin d))}
 /-- **Open realizations of neural codes.** For any code `C` and any positive dimension `d`, there
 exist an open stimulus space `X ⊆ ℝ^d` and sets `U i` open in `X` that realize `C`. Since `X` is
 open in the ambient space, so are the corresponding subsets of `ℝ^d`. An empty code may use
-`X = ∅`; a present empty word gets an open region of `X` disjoint from every `U i`.
+`X = ∅`. In this construction, if the empty word is present, its slab is disjoint from every `U i`.
 See Curto, Itskov, Veliz-Cuba and Youngs, Lemma 2.1, p. 1576, and the sentence after Chen, Frick
 and Shiu, Remark 2.2, p. 46. -/
 theorem exists_open_realization (C : NeuralCode n) (hd : 0 < d) :
@@ -99,12 +100,11 @@ theorem exists_open_realization (C : NeuralCode n) (hd : 0 < d) :
     isOpen_Ioo.preimage (EuclideanSpace.proj coordinate).continuous
   have uniqueRegion {k l : ℕ} {x : EuclideanSpace ℝ (Fin d)}
       (hk : x ∈ region k) (hl : x ∈ region l) : k = l := by
-    have le_cast {a b : ℕ} (hab : a < b) : (a : ℝ) + 1 ≤ (b : ℝ) := by
-      exact_mod_cast Nat.succ_le_of_lt hab
-    rcases lt_trichotomy k l with h | h | h
-    · exact False.elim ((not_lt_of_ge (le_cast h)) (hl.1.trans hk.2))
-    · exact h
-    · exact False.elim ((not_lt_of_ge (le_cast h)) (hk.1.trans hl.2))
+    by_contra hkl
+    have hdisj : Disjoint (Ioo (k : ℝ) ((k : ℝ) + 1)) (Ioo (l : ℝ) ((l : ℝ) + 1)) := by
+      simpa only [Function.onFun, Nat.succ_eq_succ, Nat.cast_succ] using
+        (Nat.mono_cast (α := ℝ)).pairwise_disjoint_on_Ioo_succ hkl
+    exact Set.disjoint_left.mp hdisj hk hl
   have pattern {w : C} {x : X} (hx : x.val ∈ region (e w.val)) (i : Fin n) :
       x ∈ U i ↔ i ∈ w.val := by
     change x.val ∈ (⋃ v : {v : C // i ∈ v.val}, region (e v.val.val)) ↔ _
