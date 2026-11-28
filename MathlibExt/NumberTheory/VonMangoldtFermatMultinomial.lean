@@ -31,7 +31,7 @@ of that recurrence, with the admissible exponent-vector model from `MobiusFermat
   zeta function*, Rev. R. Acad. Cienc. Exactas Fís. Nat. Ser. A Mat. RACSAM **119** (2025),
   Article 126, pp. 1–19, Proposition 2, the predecessor of the recurrence argument.
 * R. D. Carmichael, *On the numerical factors of the arithmetic forms αⁿ ± βⁿ*, Ann. of Math.
-  (2) **15** (1913–1914), pp. 30–48 and 49–80. Varona cites this primitive-divisor result as
+  (2) **15** (1913–1914), pp. 30–48 and 49–70. Varona cites this primitive-divisor result as
   Theorem 1. The Lean proof instead uses Bang–Zsigmondy for uniqueness of exponent vectors.
 * G. D. Birkhoff and H. S. Vandiver, *On the integral divisors of aⁿ − bⁿ*, Ann. of Math.
   (2) **5** (1904), pp. 173–180, Theorem V: for coprime positive integers `a > b` and `n > 2`,
