@@ -42,9 +42,10 @@ valuation is an upper bound on `v`.
   is `a ∈ E` with `v (α - a) < v p ^ (-p / (p - 1) ^ 2) * r` as soon as `r > 0`, in particular
   whenever `α ∉ E`.
 
-Taking for `r` the largest `v (α' - α)` over the conjugates `α'` of `α` gives the statement
+For `α ∉ E`, taking for `r` the largest `v (α' - α)` over the conjugates `α'` of `α` (then
+`r > 0`) gives the statement
 `v(α - a) > Δ_E(α) - p / (p - 1)² · v(p)` of the source, with `Δ_E(α)` the smallest additive
-valuation of `α' - α`.
+valuation of `α' - α`; for `α ∈ E` the source takes `a = α` by convention.
 
 ## Main results
 
@@ -210,9 +211,10 @@ end Valuation
 namespace AxSen
 
 /-- The function `ε(d) = ∑_{i ≥ 1, p ^ i ≤ d} 1 / (p ^ i - p ^ (i - 1))` of the proof of
-Fontaine–Ouyang, Proposition 4.3, pp. 89–90, written as a sum over `0 ≤ i < log_p d` of
-`1 / (p ^ (i + 1) - p ^ i)` (for `p > 1`, `p ^ (i + 1) ≤ d` if and only if `i < log_p d`);
-`AxSen.epsilon_eq_sum_filter` recovers the source's formula. -/
+Fontaine–Ouyang, Proposition 4.3, pp. 89–90, written as a sum over `0 ≤ i < Nat.log p d` of
+`1 / (p ^ (i + 1) - p ^ i)`, where `Nat.log p d` is the natural-number floor logarithm (for
+`p > 1`, `p ^ (i + 1) ≤ d` if and only if `i < Nat.log p d`); `AxSen.epsilon_eq_sum_filter`
+recovers the source's formula. -/
 def epsilon (p d : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (Nat.log p d), 1 / ((p : ℝ) ^ (i + 1) - (p : ℝ) ^ i)
 
@@ -293,19 +295,7 @@ theorem epsilon_lt (hp : 1 < p) (d : ℕ) : epsilon p d < p / (p - 1) ^ 2 := by
 
 private theorem choose_pow_mul_modEq [hp : Fact p.Prime] (n s : ℕ) :
     (p ^ s * n).choose (p ^ s) ≡ n [MOD p] := by
-  induction s with
-  | zero => simp [Nat.ModEq]
-  | succ s ih =>
-    refine Choose.choose_modEq_choose_mod_mul_choose_div_nat.trans ?_
-    have hp0 : 0 < p := hp.out.pos
-    have e1 : p ^ (s + 1) * n % p = 0 := by
-      rw [show p ^ (s + 1) * n = p * (p ^ s * n) by ring]; exact Nat.mul_mod_right _ _
-    have e2 : p ^ (s + 1) % p = 0 := by rw [pow_succ']; exact Nat.mul_mod_right _ _
-    have e3 : p ^ (s + 1) * n / p = p ^ s * n := by
-      rw [show p ^ (s + 1) * n = p * (p ^ s * n) by ring, Nat.mul_div_cancel_left _ hp0]
-    have e4 : p ^ (s + 1) / p = p ^ s := by rw [pow_succ', Nat.mul_div_cancel_left _ hp0]
-    rw [e1, e2, e3, e4, Nat.choose_self, one_mul]
-    exact ih
+  simpa using Choose.choose_pow_mul_pow_mul_modEq_choose_nat (p := p) (a := n) (b := 1) (k := s)
 
 private theorem not_dvd_choose_pow_mul [Fact p.Prime] {n : ℕ} (hn : ¬ p ∣ n) (s : ℕ) :
     ¬ p ∣ (p ^ s * n).choose (p ^ s) := by
@@ -549,9 +539,10 @@ theorem exists_sub_lt_rpow_neg_mul [hp : Fact p.Prime]
   exact NNReal.rpow_lt_rpow_of_exponent_gt hvp0 hp1
     (neg_lt_neg (AxSen.epsilon_lt hp.out.one_lt _))
 
-/-- If `α ∈ L` is not in `E` and `v (α' - α) ≤ r` for every root `α'` of `minpoly E α` in `L`,
-then `r > 0`: in characteristic `0`, `α` has a conjugate `α' ≠ α`. This is the finiteness of
-`Δ_E(α)` for `α ∉ E` in (4.2) of Fontaine–Ouyang, p. 88. -/
+/-- Let `L` be an algebraically closed field of characteristic zero, algebraic over `E`, and let
+`v : Valuation L ℝ≥0`. If `α ∈ L` is not in `E` and `v (α' - α) ≤ r` for every root `α'` of
+`minpoly E α` in `L`, then `r > 0`: in characteristic `0`, `α` has a conjugate `α' ≠ α`. This is
+the finiteness of `Δ_E(α)` for `α ∉ E` in (4.2) of Fontaine–Ouyang, p. 88. -/
 theorem pos_of_forall_conj_le (α : L) (hα : α ∉ (algebraMap E L).range) {r : ℝ≥0}
     (hr : ∀ x : L, aeval x (minpoly E α) = 0 → v (x - α) ≤ r) : 0 < r := by
   classical

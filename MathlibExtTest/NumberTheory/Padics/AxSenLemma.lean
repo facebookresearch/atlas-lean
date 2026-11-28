@@ -72,7 +72,8 @@ section AxSen
 variable {E L : Type*} [Field E] [Field L] [Algebra E L] [IsAlgClosed L]
   [Algebra.IsAlgebraic E L] [CharZero L] (v : Valuation L ℝ≥0)
 
-/-- For `α` of degree less than `p` over `E`, there is `a ∈ E` with `v (α - a) ≤ r`: no loss. -/
+/-- Under the Ax–Sen hypotheses, with all conjugate displacements `v (α' - α)` bounded by `r`, an
+`α` of degree less than `p` over `E` has some `a ∈ E` with `v (α - a) ≤ r`: no loss. -/
 example (hv : ∀ (σ : L ≃ₐ[E] L) (x : L), v (σ x) = v x) (hp1 : v (p : L) < 1) (α : L)
     (hdeg : (minpoly E α).natDegree < p) (r : ℝ≥0)
     (hr : ∀ x : L, aeval x (minpoly E α) = 0 → v (x - α) ≤ r) :
