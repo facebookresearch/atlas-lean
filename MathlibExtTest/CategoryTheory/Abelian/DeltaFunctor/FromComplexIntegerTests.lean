@@ -195,7 +195,7 @@ private def sequenceShortExact : sequence.ShortExact := by
         f_r := Subsingleton.elim _ _
         s_g := by simp [S]
         id := by simp [S] }
-    simpa [S, sequence, ShortComplex.map, HomologicalComplex.eval, inclusion, quotient,
+    simpa [S, X, Y, sequence, ShortComplex.map, HomologicalComplex.eval, inclusion, quotient,
       subComponent, quotientComponent, HomologicalComplex.single, CochainComplex.single₀,
       middle, middleObjects] using s.shortExact
   · let S : ShortComplex C := ShortComplex.mk (𝟙 Z) (0 : Z ⟶ 0) (by simp)
@@ -205,7 +205,7 @@ private def sequenceShortExact : sequence.ShortExact := by
         f_r := by simp [S]
         s_g := Subsingleton.elim _ _
         id := by simp [S] }
-    simpa [S, sequence, ShortComplex.map, HomologicalComplex.eval, inclusion, quotient,
+    simpa [S, X, Y, sequence, ShortComplex.map, HomologicalComplex.eval, inclusion, quotient,
       subComponent, quotientComponent, HomologicalComplex.single, CochainComplex.single₀,
       middle, middleObjects] using s.shortExact
   · let S : ShortComplex C :=
@@ -216,7 +216,7 @@ private def sequenceShortExact : sequence.ShortExact := by
         f_r := Subsingleton.elim _ _
         s_g := Subsingleton.elim _ _
         id := Subsingleton.elim _ _ }
-    simpa [S, sequence, ShortComplex.map, HomologicalComplex.eval, inclusion, quotient,
+    simpa [S, X, Y, sequence, ShortComplex.map, HomologicalComplex.eval, inclusion, quotient,
       subComponent, quotientComponent, HomologicalComplex.single, CochainComplex.single₀,
       middle, middleObjects] using s.shortExact
 
