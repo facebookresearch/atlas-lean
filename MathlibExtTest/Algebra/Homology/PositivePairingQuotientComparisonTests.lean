@@ -109,7 +109,7 @@ private lemma targetValue_injective : Function.Injective targetValue := by
 private lemma tensor_d (n : ℕ) :
     (HomologicalComplex.tensorObj source source).d (n + 1) n = 0 := by
   apply HomologicalComplex.mapBifunctor.hom_ext
-    (K₁ := source) (K₂ := source) (F := curriedTensor C) (c := shape)
+    (K₁ := source) (K₂ := source) (F := MonoidalCategory.curriedTensor C) (c := shape)
   intro p q h
   change ιTensorObj source source p q (n + 1) h ≫
       (HomologicalComplex.tensorObj source source).d (n + 1) n =
@@ -141,7 +141,7 @@ private def component (c : R) (p q : ℕ) (_h : p + q = 2) :
 private def totalComponent (c : R) :
     (HomologicalComplex.tensorObj source source).X 2 ⟶ coefficient :=
   HomologicalComplex.mapBifunctorDesc
-    (K₁ := source) (K₂ := source) (F := curriedTensor C) (c := shape) (component c)
+    (K₁ := source) (K₂ := source) (F := MonoidalCategory.curriedTensor C) (c := shape) (component c)
 
 private def pairing (c : R) : ChainGradedPairing source source target :=
   HomologicalComplex.mkHomToSingle (totalComponent c) (by
@@ -153,7 +153,7 @@ private def pairing (c : R) : ChainGradedPairing source source target :=
 private lemma pairing_pairAt (c : R) (p q : ℕ) (h : p + q = 2) :
     pairAt (pairing c) p q 2 h = component c p q h ≫ targetCoordinate.inv := by
   rw [pairAt, pairing, HomologicalComplex.mkHomToSingle_f]
-  change ιMapBifunctor source source (curriedTensor C) shape p q 2 h ≫
+  change ιMapBifunctor source source (MonoidalCategory.curriedTensor C) shape p q 2 h ≫
       (totalComponent c ≫ targetCoordinate.inv) = _
   rw [← Category.assoc, totalComponent, HomologicalComplex.ι_mapBifunctorDesc]
 
@@ -393,7 +393,7 @@ private lemma pairing_five :
     tensorHom sourceFive (𝟙 source) ≫ pairing 2 = pairing 2 ≫ targetFive := by
   apply HomologicalComplex.to_single_hom_ext
   apply HomologicalComplex.mapBifunctor.hom_ext
-    (K₁ := source) (K₂ := source) (F := curriedTensor C) (c := shape)
+    (K₁ := source) (K₂ := source) (F := MonoidalCategory.curriedTensor C) (c := shape)
   intro p q h
   change ιTensorObj source source p q 2 h ≫
       ((tensorHom sourceFive (𝟙 source)).f 2 ≫ (pairing 2).f 2) =
@@ -480,7 +480,8 @@ example :
     exact targetValue_ne_zero (by decide : (3 : R) ≠ 0) hh
   · have h : (2 : R) * (3 * 1) = 0 := by decide
     rw [pairing_value, h]
-    simp [targetValue]
+    change targetCoordinate.inv.hom (0 : U) = 0
+    exact map_zero _
 
 example :
     LinearMap.range ((strictPositivePairing (pairing 2)
