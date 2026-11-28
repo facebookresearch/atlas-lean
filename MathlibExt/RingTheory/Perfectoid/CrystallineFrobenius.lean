@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRingGalois
 public import MathlibExt.RingTheory.Perfectoid.LogTeichmullerMultiple
+public import MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller
 
 /-!
 # The Frobenius of Fontaine's crystalline period ring `A_cris`
@@ -63,12 +64,6 @@ theorem map_frobenius (f : R →+* S) (x : WittVector p R) :
     map f (frobenius x) = frobenius (map f x) :=
   (frobenius_isPoly p).map f x
 
-/-- For a ring of characteristic `p`, the Witt vector Frobenius maps the Teichmüller
-representative `[x]` to `[x ^ p]`. -/
-theorem frobenius_teichmuller [CharP R p] (x : R) :
-    frobenius (teichmuller p x) = teichmuller p (x ^ p) := by
-  rw [frobenius_eq_map_frobenius, map_teichmuller, frobenius_def]
-
 /-- For a perfect ring `R` of characteristic `p`, the Witt vector Frobenius lifts the Frobenius
 of `R`: `φ(x) ≡ x ^ p` modulo `p` in `W(R)`. -/
 theorem frobenius_sub_pow_mem_span [CharP R p] [PerfectRing R p] (x : WittVector p R) :
@@ -99,7 +94,7 @@ theorem exists_frobenius_eq_pow_add (w : 𝔸) :
 /-- **`φ(ξ) = p - [p♭ ^ p]`** for `ξ = p - [p♭]`, the generator of the kernel of `θ`. -/
 theorem frobenius_xi :
     WittVector.frobenius (xi p) = (p : 𝔸) - WittVector.teichmuller p (pFlat p ^ p) := by
-  rw [xi, map_sub, map_natCast, WittVector.frobenius_teichmuller]
+  rw [xi, map_sub, map_natCast, WittVector.frobenius_teichmuller_eq]
 
 /-! ### The Frobenius of `A_inf[1/p]` -/
 
@@ -407,7 +402,7 @@ theorem frobeniusCrystallineCompletion_logTeichmullerCrystalline_eq {ε : PreTil
   rw [dividedPowerSum_logSeriesCoeff, dividedPowerSum_logSeriesCoeff, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [frobeniusLocalization_logTerm, frobeniusLocalization_algebraMap, hc, hc', map_sub, map_one,
-    WittVector.frobenius_teichmuller]
+    WittVector.frobenius_teichmuller_eq]
 
 /-- `log [εⁿ] = n log [ε]` in `A_cris`, for `ε♯ = 1`. -/
 theorem logTeichmullerCrystalline_pow {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 1) (n : ℕ)
