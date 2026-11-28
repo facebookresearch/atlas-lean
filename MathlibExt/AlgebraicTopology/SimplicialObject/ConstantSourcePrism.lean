@@ -163,20 +163,23 @@ def homotopy : SimplicialObject.Homotopy f g where
   h_succ_comp_δ_castSucc_of_lt i j hij := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
     rw [Category.assoc, ← X.map_comp, ← op_comp, early_face i j hij]
+    exact (Category.id_comp _).symm
   h_succ_comp_δ_castSucc_succ j := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    simp only [Category.id_comp]
     simp only [Category.assoc, ← X.map_comp, ← op_comp]
     rw [middle_face]
   h_castSucc_comp_δ_succ_of_lt i j hji := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
     rw [Category.assoc, ← X.map_comp, ← op_comp, late_face i j hji]
+    exact (Category.id_comp _).symm
   h_comp_σ_castSucc_of_le i j hij := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
     rw [Category.assoc, ← X.map_comp, ← op_comp, early_degeneracy i j hij]
+    exact (Category.id_comp _).symm
   h_comp_σ_succ_of_lt i j hji := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
     rw [Category.assoc, ← X.map_comp, ← op_comp, late_degeneracy i j hji]
+    exact (Category.id_comp _).symm
 
 end CategoryTheory.SimplicialObject.ConstantSourcePrism
 
