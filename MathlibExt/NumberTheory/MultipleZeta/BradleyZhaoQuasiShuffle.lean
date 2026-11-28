@@ -21,7 +21,9 @@ For two words in letters $(k, Q)$ with $k$ a natural number, $Q$ a rational poly
 $\deg Q \le k$ in each letter and $Q(0) = 0$ in each nonempty word's first letter, the product
 of their general q-multiple zeta values is the sum over the quasi-shuffle with letter product
 $(k,Q) \diamond (l,R) = (k+l, QR)$. The degree bounds specify the alphabet; coefficient
-stabilization uses only the vanishing at zero of the first numerator.
+stabilization uses only the vanishing at zero of the first numerator. The positive-weight
+case is Brindle's Proposition 2; the formal identity also allows zero weights with the same
+degree and vanishing conditions.
 
 For two lists of positive integers whose first entry, when present, is at least $2$,
 the product of their Bradley–Zhao q-multiple zeta values is the sum over the
@@ -129,24 +131,7 @@ public def quasiShuffle {α : Type*} (d : α → α → List α) : List α → L
         (d a b).flatMap fun c => (quasiShuffle d u v).map (c :: ·)
 termination_by u v => u.length + v.length
 
-/-- **Quasi-shuffle of two one-letter words.** For any letter product $d$, the quasi-shuffle
- of the words $[a]$ and $[b]$ consists of $[a,b]$ and $[b,a]$, followed by a one-letter word
- for each letter in $d(a,b)$, in its given order and with its multiplicities. -/
-public theorem quasiShuffle_singletons {α : Type*} (d : α → α → List α) (a b : α) :
-    quasiShuffle d [a] [b] = [[a, b], [b, a]] ++ (d a b).map (fun c => [c]) := by
-  simp [quasiShuffle, ← List.map_eq_flatMap]
-
 open Finset
-
-/-- **Partial qMZV of the empty word.** At any cutoff $M$, the empty word evaluates to $1$. -/
-public theorem qMZVPartial_nil (M : ℕ) : qMZVPartial [] M = 1 := rfl
-
-/-- **Partial qMZV with a first letter.** At cutoff $M$, a word beginning with $(k,Q)$ is
- evaluated by summing over $0 < m < M$: multiply the tail's partial sum at cutoff $m$ by
- $Q(q^m)/(1-q^m)^k$. -/
-public theorem qMZVPartial_cons (k : ℕ) (Q : Polynomial ℚ) (u : List (ℕ × Polynomial ℚ)) (M : ℕ) :
-    qMZVPartial ((k, Q) :: u) M = ∑ m ∈ Ioo 0 M,
-      Polynomial.aeval (X ^ m : ℚ⟦X⟧) Q * ((1 - X ^ m)⁻¹) ^ k * qMZVPartial u m := rfl
 
 local notation "weight" => (fun (a : ℕ × Polynomial ℚ) (m : ℕ) =>
   Polynomial.aeval (X ^ m : ℚ⟦X⟧) (Prod.snd a) * ((1 - X ^ m)⁻¹) ^ Prod.fst a)
@@ -156,7 +141,7 @@ private lemma qMZVPartial_cons_succ {m : ℕ} (hm : 0 < m) (a : ℕ × Polynomia
     (u : List (ℕ × Polynomial ℚ)) :
     qMZVPartial (a :: u) (m + 1) = qMZVPartial (a :: u) m + weight a m * qMZVPartial u m := by
   rcases a with ⟨k, Q⟩
-  simp only [qMZVPartial_cons, ← Ico_add_one_left_eq_Ioo, zero_add]
+  simp only [qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo, zero_add]
   exact sum_Ico_succ_top (a := 1) (b := m) hm (fun i => weight (k, Q) i * qMZVPartial u i)
 
 /-- **Coefficients of general qMZVs at a finite cutoff.** If the first numerator of a word `w`,
@@ -171,7 +156,7 @@ public theorem coeff_qMZV_eq_coeff_partial (w : List (ℕ × Polynomial ℚ))
   clear h
   obtain ⟨R, hR⟩ := Polynomial.X_dvd_iff.mpr hQ
   have hstart : coeff N (qMZV ((k, Q) :: u)) = coeff N (qMZVPartial ((k, Q) :: u) (N + 1)) := by
-    simp only [qMZV, qMZVPartial_cons, coeff_mk]
+    simp only [qMZV, qMZVPartial.eq_2, coeff_mk]
   rw [hstart]
   induction M, hNM using Nat.le_induction with
   | base => rfl
@@ -347,12 +332,12 @@ private lemma qMZVPartial_mul (M : ℕ) (u v : List (ℕ × Polynomial ℚ)) :
   | zero =>
     have hempty : Ioo 0 1 = ∅ := by decide
     rcases u with _ | ⟨⟨k, Q⟩, u⟩ <;> rcases v with _ | ⟨⟨l, R⟩, v⟩ <;>
-      simp [quasiShuffle, qMZVPartial_cons, qMZVPartial_nil, hempty, Function.comp_def]
+      simp [quasiShuffle, qMZVPartial, hempty, Function.comp_def]
   | succ M ih =>
     rcases u with _ | ⟨a, u⟩
-    · simp [quasiShuffle, qMZVPartial_nil]
+    · simp [quasiShuffle, qMZVPartial]
     rcases v with _ | ⟨b, v⟩
-    · simp [quasiShuffle, qMZVPartial_nil]
+    · simp [quasiShuffle, qMZVPartial]
     have hm : 0 < M + 1 := Nat.succ_pos _
     rw [qMZVPartial_cons_succ hm a u, qMZVPartial_cons_succ hm b v]
     calc
@@ -423,6 +408,10 @@ $(k_1, Q_1) \diamond (k_2, Q_2) = (k_1 + k_2, Q_1 Q_2)$, a formal sum of words. 
 $\zeta_q(u)\,\zeta_q(v) = \zeta_q(u \ast v)$, where $\zeta_q$ sends a word
 $(k_1, Q_1) \cdots (k_r, Q_r)$ to the general qMZV $\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$
 and is extended linearly to formal sums of words.
+
+Brindle's Proposition 2 uses the positive weights of Definition 3. The formal identity here
+also allows $k = 0$: such a letter has a constant numerator, which must be zero if the letter
+is first but may be nonzero later, as in $[(1, X), (0, 1)]$.
 
 Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Proposition 2 (`integers-2024-A6-prop-2`). -/
