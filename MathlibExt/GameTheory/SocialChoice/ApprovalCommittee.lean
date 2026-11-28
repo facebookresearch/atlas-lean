@@ -160,7 +160,8 @@ def checkJR [Fintype C] (A : V → Finset C) (k : ℕ) (W : Finset C) : Bool :=
 
 /-- **The JR criterion.** For every natural `k`, `W` provides justified representation for
 `(A, k)` if and only if `k * s_W(c) < n` for every candidate `c`, where `n` is the number of
-voters. For positive `k` this is the source's `s_W(c) < n / k`. -/
+voters and `s_W(c)` is the number of voters who approve `c` but no member of `W`. For
+positive `k` this is the source's `s_W(c) < n / k`. -/
 theorem providesJR_iff_forall_mul_uncoveredSupport_lt (A : V → Finset C) (k : ℕ)
     (W : Finset C) :
     ProvidesJR A k W ↔ ∀ c, k * uncoveredSupport A W c < Fintype.card V := by

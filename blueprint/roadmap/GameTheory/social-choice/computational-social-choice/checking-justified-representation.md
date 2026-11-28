@@ -2,7 +2,8 @@
 
 For every natural `k`, `W` provides justified representation for
 `(A, k)` if and only if `k * s_W(c) < n` for every candidate `c`, where `n` is the number of
-voters. For positive `k` this is the source's `s_W(c) < n / k`.
+voters and `s_W(c)` is the number of voters who approve `c` but no member of `W`. For
+positive `k` this is the source's `s_W(c) < n / k`.
 
 ## Related topics
 
