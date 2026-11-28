@@ -21,6 +21,7 @@ unpublished).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,12 +87,18 @@ noncomputable def haplotypeInferencePureParsimonyDec :
   | some i => decide (WellFormed i ∧ HaplotypeInferencePureParsimonyFeasible i)
   | none => false
 
-/-- **HAPLOTYPE INFERENCE BY PURE PARSIMONY is NP-complete.** Source: Lancia, Pinotti, and Rizzi
-(2004); Sharan, Halldórsson, and Istrail (2006). -/
-public theorem_wanted haplotypeInferencePureParsimony_npComplete :
-    haplotypeInferencePureParsimonyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L haplotypeInferencePureParsimonyDec
+/-- **HAPLOTYPE INFERENCE BY PURE PARSIMONY belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted haplotypeInferencePureParsimony_mem_NP :
+    haplotypeInferencePureParsimonyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAPLOTYPE INFERENCE BY PURE PARSIMONY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lancia, Pinotti, and Rizzi (2004); Sharan, Halldórsson, and
+Istrail (2006). -/
+public theorem_wanted satDec_polyManyOneRed_haplotypeInferencePureParsimony :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec haplotypeInferencePureParsimonyDec
 
 end MetaMathlibExt.Complexity.NPComplete.HaplotypeInferencePureParsimony

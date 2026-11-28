@@ -20,6 +20,7 @@ doi:10.1109/81.414831.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import WantedExt.Complexity.NPComplete.BoxicityTwoWanted
@@ -97,13 +98,18 @@ noncomputable def independentSetBoxicityTwoDec :
   | some i => decide (WellFormed i ∧ IndependentSetBoxicityTwoFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on boxicity-2 graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT20];
-Rim and Nakajima (1995). -/
-public theorem_wanted independentSetBoxicityTwo_npComplete :
-    independentSetBoxicityTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetBoxicityTwoDec
+/-- **INDEPENDENT SET on boxicity-2 graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetBoxicityTwo_mem_NP :
+    independentSetBoxicityTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on boxicity-2 graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Rim and Nakajima (1995).
+-/
+public theorem_wanted satDec_polyManyOneRed_independentSetBoxicityTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetBoxicityTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetBoxicityTwo

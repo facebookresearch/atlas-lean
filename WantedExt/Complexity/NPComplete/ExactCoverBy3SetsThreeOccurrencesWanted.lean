@@ -21,6 +21,7 @@ every element occurs in exactly three subsets).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,17 @@ noncomputable def exactCoverBy3SetsThreeOccurrencesDec :
   | some i => decide (WellFormed i ∧ ExactCoverBy3SetsFeasible i)
   | none => false
 
-/-- **EXACT COVER BY 3-SETS with at most three occurrences per element is NP-complete.**
-Source: Garey and Johnson (1979), [SP2]; Gonzalez (1985). -/
-public theorem_wanted exactCoverBy3SetsThreeOccurrences_npComplete :
-    exactCoverBy3SetsThreeOccurrencesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L exactCoverBy3SetsThreeOccurrencesDec
+/-- **EXACT COVER BY 3-SETS with at most three occurrences per element belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted exactCoverBy3SetsThreeOccurrences_mem_NP :
+    exactCoverBy3SetsThreeOccurrencesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EXACT COVER BY 3-SETS with at most three occurrences per element.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP2]; Gonzalez (1985). -/
+public theorem_wanted satDec_polyManyOneRed_exactCoverBy3SetsThreeOccurrences :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec exactCoverBy3SetsThreeOccurrencesDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExactCoverBy3SetsThreeOccurrences

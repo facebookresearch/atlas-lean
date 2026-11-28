@@ -21,6 +21,7 @@ Hamiltonicity", Computational Geometry 42 (2009), 582-605, doi:10.1016/j.comgeo.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -85,12 +86,18 @@ noncomputable def hamiltonianCircuitGridGraphsMaxDegreeThreeDec :
       (toHamiltonianInstance i))
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 is NP-complete.** Source: Papadimitriou
-and Vazirani (1984); Itai, Papadimitriou and Szwarcfiter (1982). -/
-public theorem_wanted hamiltonianCircuitGridGraphsMaxDegreeThree_npComplete :
-    hamiltonianCircuitGridGraphsMaxDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitGridGraphsMaxDegreeThreeDec
+/-- **HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitGridGraphsMaxDegreeThree_mem_NP :
+    hamiltonianCircuitGridGraphsMaxDegreeThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Papadimitriou and Vazirani (1984); Itai, Papadimitriou and
+Szwarcfiter (1982). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitGridGraphsMaxDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitGridGraphsMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitGridGraphsMaxDegreeThree

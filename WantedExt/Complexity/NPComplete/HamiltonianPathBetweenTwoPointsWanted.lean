@@ -21,6 +21,7 @@ doi:10.1007/978-1-4684-2001-2_9.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -94,12 +95,18 @@ noncomputable def hamiltonianPathBetweenTwoPointsDec :
   | some i => decide (WellFormed i ∧ HamiltonianPathBetweenTwoPointsFeasible i)
   | none => false
 
-/-- **HAMILTONIAN PATH BETWEEN TWO POINTS is NP-complete.** Source: Garey and Johnson (1979),
-[GT39] and Section 3.1.4; Karp (1972). -/
-public theorem_wanted hamiltonianPathBetweenTwoPoints_npComplete :
-    hamiltonianPathBetweenTwoPointsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianPathBetweenTwoPointsDec
+/-- **HAMILTONIAN PATH BETWEEN TWO POINTS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianPathBetweenTwoPoints_mem_NP :
+    hamiltonianPathBetweenTwoPointsDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to HAMILTONIAN PATH BETWEEN TWO POINTS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT39] and Section 3.1.4; Karp
+(1972). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_hamiltonianPathBetweenTwoPoints :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec hamiltonianPathBetweenTwoPointsDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPoints

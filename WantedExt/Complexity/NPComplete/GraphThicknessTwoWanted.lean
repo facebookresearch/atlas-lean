@@ -18,6 +18,7 @@ Cambridge Philosophical Society 93 (1983), 9-23, doi:10.1017/S030500410006028X.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,12 +67,17 @@ noncomputable def graphThicknessTwoDec :
       GraphThickness.GraphThicknessFeasible (withBound i))
   | none => false
 
-/-- **GRAPH THICKNESS 2 is NP-complete.** Source: Garey and Johnson (1979), [OPEN3];
-Mansfield (1983). -/
-public theorem_wanted graphThicknessTwo_npComplete :
-    graphThicknessTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphThicknessTwoDec
+/-- **GRAPH THICKNESS 2 belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted graphThicknessTwo_mem_NP :
+    graphThicknessTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH THICKNESS 2.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN3]; Mansfield (1983). -/
+public theorem_wanted satDec_polyManyOneRed_graphThicknessTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphThicknessTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphThicknessTwo

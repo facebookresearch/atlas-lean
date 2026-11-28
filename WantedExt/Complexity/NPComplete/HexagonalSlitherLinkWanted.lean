@@ -16,6 +16,7 @@ Processing 20(3) (2012), 709-712, doi:10.2197/ipsjjip.20.709, Theorem 3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -122,11 +123,17 @@ noncomputable def hexagonalSlitherLinkDec :
   | some i => decide (WellFormed i ∧ HexagonalSlitherLinkFeasible i)
   | none => false
 
-/-- **HEXAGONAL SLITHER LINK is NP-complete.** Source: Kölker (2012), Theorem 3. -/
-public theorem_wanted hexagonalSlitherLink_npComplete :
-    hexagonalSlitherLinkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hexagonalSlitherLinkDec
+/-- **HEXAGONAL SLITHER LINK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted hexagonalSlitherLink_mem_NP :
+    hexagonalSlitherLinkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HEXAGONAL SLITHER LINK.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Kölker (2012), Theorem 3. -/
+public theorem_wanted satDec_polyManyOneRed_hexagonalSlitherLink :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hexagonalSlitherLinkDec
 
 end MetaMathlibExt.Complexity.NPComplete.HexagonalSlitherLink

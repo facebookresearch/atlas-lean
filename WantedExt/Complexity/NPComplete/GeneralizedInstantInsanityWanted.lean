@@ -19,6 +19,7 @@ Mathematica 13 (1978), 99-116.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def generalizedInstantInsanityDec :
   | some i => decide (WellFormed i ∧ GeneralizedInstantInsanityFeasible i)
   | none => false
 
-/-- **GENERALIZED INSTANT INSANITY is NP-complete.** Source: Garey and Johnson (1979), [GP15];
-Robertson and Munro (1978). -/
-public theorem_wanted generalizedInstantInsanity_npComplete :
-    generalizedInstantInsanityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L generalizedInstantInsanityDec
+/-- **GENERALIZED INSTANT INSANITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted generalizedInstantInsanity_mem_NP :
+    generalizedInstantInsanityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED INSTANT INSANITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GP15]; Robertson and Munro
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_generalizedInstantInsanity :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec generalizedInstantInsanityDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedInstantInsanity

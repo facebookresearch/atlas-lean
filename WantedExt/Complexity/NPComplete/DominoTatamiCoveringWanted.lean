@@ -17,6 +17,7 @@ doi:10.1007/978-3-642-45278-9_13 (arXiv:1305.6669), Definition 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,11 +108,17 @@ noncomputable def dominoTatamiCoveringDec :
   | some i => decide (WellFormed i ∧ DominoTatamiCoveringFeasible i)
   | none => false
 
-/-- **DOMINO TATAMI COVERING is NP-complete.** Source: Erickson and Ruskey (2013). -/
-public theorem_wanted dominoTatamiCovering_npComplete :
-    dominoTatamiCoveringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominoTatamiCoveringDec
+/-- **DOMINO TATAMI COVERING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted dominoTatamiCovering_mem_NP :
+    dominoTatamiCoveringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINO TATAMI COVERING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Erickson and Ruskey (2013). -/
+public theorem_wanted satDec_polyManyOneRed_dominoTatamiCovering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominoTatamiCoveringDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominoTatamiCovering

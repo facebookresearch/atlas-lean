@@ -20,6 +20,7 @@ networks", IEEE/ACM Transactions on Computational Biology and Bioinformatics 3(4
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -89,12 +90,18 @@ noncomputable def graphMotifDec :
   | some i => decide (WellFormed i ∧ GraphMotifFeasible i)
   | none => false
 
-/-- **GRAPH MOTIF is NP-complete.** Source: Fellows, Fertin, Hermelin and Vialette (2011);
-Lacroix, Fernandes and Sagot (2006). -/
-public theorem_wanted graphMotif_npComplete :
-    graphMotifDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphMotifDec
+/-- **GRAPH MOTIF belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted graphMotif_mem_NP :
+    graphMotifDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH MOTIF.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Fellows, Fertin, Hermelin and Vialette (2011); Lacroix,
+Fernandes and Sagot (2006). -/
+public theorem_wanted satDec_polyManyOneRed_graphMotif :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphMotifDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMotif

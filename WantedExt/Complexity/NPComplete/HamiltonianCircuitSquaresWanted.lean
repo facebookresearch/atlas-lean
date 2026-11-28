@@ -21,6 +21,7 @@ NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def hamiltonianCircuitSquaresDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT for squares of graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT37], comment (3); Underground (1978). -/
-public theorem_wanted hamiltonianCircuitSquares_npComplete :
-    hamiltonianCircuitSquaresDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitSquaresDec
+/-- **HAMILTONIAN CIRCUIT for squares of graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitSquares_mem_NP :
+    hamiltonianCircuitSquaresDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT for squares of graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37], comment (3); Underground
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitSquares :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitSquaresDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitSquares

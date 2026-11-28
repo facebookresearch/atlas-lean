@@ -25,6 +25,7 @@ has a planar support.").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,12 +91,17 @@ noncomputable def hypergraphPlanarSupportDec :
   | some i => decide (WellFormed i ∧ HypergraphPlanarSupportFeasible i)
   | none => false
 
-/-- **PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) is NP-complete.** Source: Johnson
-and Pollak (1987); Buchin et al. (2011). -/
-public theorem_wanted hypergraphPlanarSupport_npComplete :
-    hypergraphPlanarSupportDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hypergraphPlanarSupportDec
+/-- **PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hypergraphPlanarSupport_mem_NP :
+    hypergraphPlanarSupportDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson and Pollak (1987); Buchin et al. (2011). -/
+public theorem_wanted satDec_polyManyOneRed_hypergraphPlanarSupport :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hypergraphPlanarSupportDec
 
 end MetaMathlibExt.Complexity.NPComplete.HypergraphPlanarSupport

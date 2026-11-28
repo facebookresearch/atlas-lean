@@ -23,6 +23,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,13 +97,18 @@ noncomputable def hamiltonianCircuitPerfectDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT for perfect graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37]; Akiyama, Nishizeki and Saito (1980); de Figueiredo, de Melo, Sasaki and Silva (2022),
-Table 1. -/
-public theorem_wanted hamiltonianCircuitPerfect_npComplete :
-    hamiltonianCircuitPerfectDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitPerfectDec
+/-- **HAMILTONIAN CIRCUIT for perfect graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitPerfect_mem_NP :
+    hamiltonianCircuitPerfectDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT for perfect graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Akiyama, Nishizeki and
+Saito (1980); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitPerfect :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitPerfectDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPerfect

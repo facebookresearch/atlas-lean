@@ -17,6 +17,7 @@ doi:10.1089/cmb.1998.5.423.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def hpFoldingDec (d : ℕ) :
   | some i => decide (HPFoldingFeasible d i)
   | none => false
 
-/-- **PROTEIN FOLDING IN THE 2D HP MODEL is NP-complete.** Source: Crescenzi, Goldman,
-Papadimitriou, Piccolboni, and Yannakakis (1998). -/
-public theorem_wanted hpFolding2D_npComplete :
-    hpFoldingDec 2 ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (hpFoldingDec 2)
+/-- **PROTEIN FOLDING IN THE 2D HP MODEL belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hpFolding2D_mem_NP :
+    hpFoldingDec 2 ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PROTEIN FOLDING IN THE 2D HP MODEL.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi, Goldman, Papadimitriou, Piccolboni, and
+Yannakakis (1998). -/
+public theorem_wanted satDec_polyManyOneRed_hpFolding2D :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (hpFoldingDec 2)
 
 end MetaMathlibExt.Complexity.NPComplete.HPFolding

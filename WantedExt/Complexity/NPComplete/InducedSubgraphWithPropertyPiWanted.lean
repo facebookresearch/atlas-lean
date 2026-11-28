@@ -25,6 +25,7 @@ can moreover be tested in polynomial time).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -122,15 +123,24 @@ noncomputable def inducedSubgraphWithPropertyPiDec (Φ : GraphProperty) :
   | some i => decide (WellFormed i ∧ InducedSubgraphWithPropertyPiFeasible Φ i)
   | none => false
 
-/-- **INDUCED SUBGRAPH WITH PROPERTY Π is NP-complete** for every hereditary, nontrivial
-property `Π` that can be tested in polynomial time. Source: Garey and Johnson (1979), [GT21];
-Lewis and Yannakakis (1980). -/
-public theorem_wanted inducedSubgraphWithPropertyPi_npComplete (Φ : GraphProperty)
+/-- **INDUCED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary, nontrivial property `Π`
+that can be tested in polynomial time.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted inducedSubgraphWithPropertyPi_mem_NP (Φ : GraphProperty)
     (hHer : IsHereditary Φ) (hNontriv : IsNontrivial Φ)
     (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
-    inducedSubgraphWithPropertyPiDec Φ ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (inducedSubgraphWithPropertyPiDec Φ)
+    inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDUCED SUBGRAPH WITH PROPERTY Π for every hereditary, nontrivial property
+`Π` that can be tested in polynomial time.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT21]; Lewis and Yannakakis
+(1980). -/
+public theorem_wanted satDec_polyManyOneRed_inducedSubgraphWithPropertyPi (Φ : GraphProperty)
+    (hHer : IsHereditary Φ) (hNontriv : IsNontrivial Φ)
+    (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (inducedSubgraphWithPropertyPiDec Φ)
 
 end MetaMathlibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPi

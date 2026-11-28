@@ -20,6 +20,7 @@ VERTEX COVER).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Group.Int
@@ -111,12 +112,18 @@ noncomputable def envyFreePricingDec :
   | some i => decide (WellFormed i ∧ EnvyFreePricingFeasible i)
   | none => false
 
-/-- **ENVY-FREE PRICING for unit-demand consumers with unlimited supply is NP-complete.**
-Source: Guruswami et al. (2005), Section 1 and Theorem 3.1 (hardness with unlimited supply). -/
-public theorem_wanted envyFreePricing_npComplete :
-    envyFreePricingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L envyFreePricingDec
+/-- **ENVY-FREE PRICING for unit-demand consumers with unlimited supply belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted envyFreePricing_mem_NP :
+    envyFreePricingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ENVY-FREE PRICING for unit-demand consumers with unlimited supply.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Guruswami et al. (2005), Section 1 and Theorem 3.1
+(hardness with unlimited supply). -/
+public theorem_wanted satDec_polyManyOneRed_envyFreePricing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec envyFreePricingDec
 
 end MetaMathlibExt.Complexity.NPComplete.EnvyFreePricingUnitDemand
