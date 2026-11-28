@@ -19,8 +19,17 @@ The security policy `Γ : ℕ → Bool` assigns each IMP variable a level (`fals
 for high). Release marks distinguish declassifying assignments from ordinary assignments in the
 underlying IMP syntax. The marks follow existing IMP small steps, including loop unfolding.
 Assignments to low variables emit their updated low projection, tagged as a release for a
-marked assignment. High writes (including marked ones) and control steps are silent. A
-whole program at `skip` emits a final termination event and moves to a state with no next step.
+marked assignment. High writes and control steps are silent. A whole program at `skip` emits a
+final termination event and moves to a state with no next step.
+
+**High-target convention.** If `Γ x = true`, `x := declassify(e)` evaluates `e` and updates `x`
+in one silent step to `skip`, just like an ordinary high assignment. Figure 11's (S-DECL)
+requires a low target, and its expression rules do not explicitly let (S-ASGN) evaluate
+`declassify(e)`. The silent-write convention resolves that gap, as suggested by the (T-DECL)
+case of the technical report's proof of Theorem 1 (Appendix A). A standalone high-target
+`declassify` assignment therefore has the sole complete trace `[.terminate]`, and its initial
+knowledge is the entire initial low class (all stores when every variable is high).
+
 The IMP instance uses natural numbers, truncated subtraction, and Boolean guards; an arithmetic
 guard from the source can be expressed as a Boolean test for nonzero. IMP's extra step when
 unfolding a loop is silent. Timing and cryptographic primitives are not modelled.
@@ -60,11 +69,12 @@ inductive CommandMarks : IMP.Cmd → Type where
       CommandMarks c → CommandMarks d → CommandMarks (.ite b c d)
   | while {b : IMP.BExp} {c : IMP.Cmd} : CommandMarks c → CommandMarks (.while b c)
 
-/-- **Low events.** For an IMP security policy `Γ`, a low assignment records the new values of
-all variables with `Γ x = false`. An ordinary assignment produces `.write`, a declassifying
-assignment produces `.release`, and termination produces `.terminate` with no store payload.
-See Askarov and Sabelfeld (2007), §2, “Semantics and low events”, and the technical report,
-Appendix, Figure 11. -/
+/-- **Low events.** For an IMP security policy `Γ`, an assignment to a low variable records the
+new values of all variables with `Γ x = false`: `.write` for an ordinary low write and `.release`
+for a declassifying low write. High writes, including declassifying ones under the IMP
+high-target convention, do not produce a low event. Termination produces `.terminate` with no
+store payload. See Askarov and Sabelfeld (2007), §2, “Semantics and low events”, and the technical
+report, Appendix, Figure 11. -/
 inductive LowEvent (Γ : Nat → Bool) where
   | write (low : {x : Nat // Γ x = false} → Nat)
   | release (low : {x : Nat // Γ x = false} → Nat)
@@ -73,10 +83,13 @@ inductive LowEvent (Γ : Nat → Bool) where
 /-- **Low events along an IMP step.** `MarkedStep Γ h marks event marks'` refines an IMP step
 `h` with source and target release marks and an optional low event. A low write emits the
 updated low projection even if the value is unchanged, tagged according to the assignment's
-mark. A high write emits no event even when marked. A step in the first command of a sequence
-propagates its event; every other control step is silent. Unfolding a loop copies its marks to
-the unrolled body and the residual loop. A finishing `skip` is handled separately, not by an
-IMP command step. See Askarov and Sabelfeld's technical report (2007), Appendix, Figure 11. -/
+mark. By the IMP high-target convention, a marked assignment to a high variable evaluates
+its expression, updates the variable, and steps silently to `skip`, just like an ordinary high
+assignment. This resolves the missing high-target `declassify` case in Figure 11 of Askarov and
+Sabelfeld's technical report (2007); see also Appendix A, Theorem 1, case (T-DECL).
+A step in the first command of a sequence propagates its event; every other control step is
+silent. Unfolding a loop copies its marks to the unrolled body and the residual loop. A finishing
+`skip` is handled separately, not by an IMP command step. -/
 inductive MarkedStep (Γ : Nat → Bool) :
     {c d : IMP.Cmd} → {s t : IMP.State} → IMP.Step (c, s) (d, t) →
       CommandMarks c → Option (LowEvent Γ) → CommandMarks d → Prop where
@@ -133,7 +146,9 @@ variable {c : IMP.Cmd}
 /-- **Terminating trace language.** For policy `Γ`, marked command `marks` and representative
 store `low₀`, $L(c, M^0_L)$ consists of the low traces of finite runs from initial stores agreeing
 with `low₀` at every low variable to any terminated store. Every such trace includes a final
-termination event. See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
+termination event. Under the IMP high-target convention, a standalone declassifying assignment
+to a high variable has the singleton trace `[.terminate]` as its only complete trace, not an
+empty trace language from a stuck command. See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
 def traceLanguage (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State) :
     Set (List (LowEvent Γ)) :=
   {trace | ∃ initial final, LowEquiv Γ false initial low₀ ∧
@@ -164,6 +179,8 @@ def attackerKnowledge (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP
 /-- **Initial knowledge.** For policy `Γ`, marked command `marks` and an initial low projection
 represented by `low₀`, $k(c,M^0_L)$ consists of initial stores agreeing with `low₀` on every low
 variable from which the command has a finite run to some terminated store, with any low trace.
+Under the IMP high-target convention, a standalone declassifying assignment to a high variable
+terminates from every store, so its initial knowledge is the whole initial low class.
 See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
 def initialKnowledge (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State) : Set IMP.State :=
   {initial | LowEquiv Γ false initial low₀ ∧ ∃ final trace,
