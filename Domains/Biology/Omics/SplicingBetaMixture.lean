@@ -102,7 +102,8 @@ theorem betaMixture_eq_sum_erase {γ : Fin 3 → ℝ≥0} (α β : Fin 3 → ℝ
     betaMixture γ α β = ∑ i ∈ Finset.univ.erase j, γ i • betaMeasure (α i) (β i) := by
   rw [betaMixture, ← Finset.sum_erase_add _ _ (Finset.mem_univ j), hj, zero_smul, add_zero]
 
-/-- If all the weight is on component `j`, the mixture is that component's beta measure. -/
+/-- If component `j` has weight one and the other two have weight zero, the mixture equals
+component `j`'s beta measure. -/
 theorem betaMixture_single (j : Fin 3) (α β : Fin 3 → ℝ) :
     betaMixture (Pi.single j 1) α β = betaMeasure (α j) (β j) := by
   unfold betaMixture
@@ -124,10 +125,11 @@ theorem exonFrequency_eq_sum {α β : Fin 3 → ℝ} (γ : Fin 3 → ℝ≥0) (�
   rw [ENNReal.toReal_sum fun i _ => ENNReal.mul_ne_top ENNReal.coe_ne_top (measure_ne_top _ _)]
   simp only [ENNReal.toReal_mul, ENNReal.coe_toReal]
 
-/-- The mass of `k` event reads out of `n` total event and cognate junction reads under the
-binomial observation kernel (Jacobs et al., equation (2)) composed with the population inclusion
-measure is the weighted sum of the component beta-binomial masses. With weights summing to one,
-this is the marginal probability of `k` event reads. -/
+/-- Suppose every component has positive shape parameters. The mass of `k` event reads out of `n`
+total event and cognate junction reads under the binomial observation kernel (Jacobs et al.,
+equation (2)) composed with the population inclusion measure is then the weighted sum of the
+component beta-binomial masses. If moreover the weights sum to one, this is the marginal
+probability of `k` event reads. -/
 theorem binomialKernel_comp_betaMixture {α β : Fin 3 → ℝ} (γ : Fin 3 → ℝ≥0) (n k : ℕ)
     (hα : ∀ i, 0 < α i) (hβ : ∀ i, 0 < β i) :
     (binomialKernel n ∘ₘ betaMixture γ α β) {k} =
