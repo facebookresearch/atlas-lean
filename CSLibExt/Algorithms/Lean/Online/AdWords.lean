@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.Online.MatchingLowerBound
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
+public import MathlibExt.Geometry.LinearProgramming
 import CSLibExt.Algorithms.Lean.Online.CompetitiveFramework
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -146,10 +147,6 @@ theorem Ledger.step_of_accepted (L : Ledger b) (mode : SpendMode) (row : Fin b �
   · simp [Ledger.step]
   · simp [Ledger.step, not_lt.mpr hfit]
 
--- Keep the generic framework's strategy representation behind the AdWords interface.
-private def asStrategy (A : List (Fin b → ℝ) → Option (Fin b)) :
-    CompetitiveFramework.Strategy (Fin b → ℝ) (Option (Fin b)) := A
-
 /-- **Run a deterministic AdWords policy.** Fix a spending mode and the initial budgets (positive
 on a valid instance). For each bid row in the finite list, `A` sees the whole prefix through that
 row and proposes one bidder or none. Settle the proposal before seeing the next row; neither later
@@ -157,7 +154,7 @@ bids nor later proposals change an earlier assignment. With no rows the initial 
 unchanged, revenue is zero and there are no assignments. -/
 noncomputable def run (mode : SpendMode) (A : List (Fin b → ℝ) → Option (Fin b))
     (budget : Fin b → ℝ) (rows : List (Fin b → ℝ)) : Ledger b :=
-  (CompetitiveFramework.run (asStrategy A) rows).foldl
+  (CompetitiveFramework.run (CompetitiveFramework.Strategy.ofFunction A) rows).foldl
     (fun L (row, j) => L.step mode row j) ⟨budget, 0, []⟩
 
 /-- **Empty AdWords run.** With no queries, no proposal is settled and the entire initial budget
@@ -172,9 +169,8 @@ theorem run_append_singleton (mode : SpendMode) (A : List (Fin b → ℝ) → Op
     (budget : Fin b → ℝ) (rows : List (Fin b → ℝ)) (row : Fin b → ℝ) :
     run mode A budget (rows ++ [row]) =
       (run mode A budget rows).step mode row (A (rows ++ [row])) := by
-  rw [run, CompetitiveFramework.run_append_singleton (asStrategy A), List.foldl_append,
+  rw [run, CompetitiveFramework.run_ofFunction_append_singleton, List.foldl_append,
     List.foldl_cons, List.foldl_nil, run]
-  rfl
 
 /-- **Use an online matcher as an AdWords policy.** The neighbor list of a bid row consists of
 its strictly positive bidders, sorted by increasing index. Apply the matcher's proposal rule to
@@ -202,18 +198,64 @@ theorem strategyOfMatcher_append_singleton (A : MatchingLowerBound.OnlineMatcher
 
 namespace Instance
 
+open MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry (LinearProgram)
+
 variable (I : Instance q b)
+
+private abbrev rowIndex : Fin b ⊕ Fin q ≃ Fin (b + q) := finSumFinEquiv
+private abbrev columnIndex : Fin q × Fin b ≃ Fin (q * b) := finProdFinEquiv
+
+private def fractionVector (x : Fin q → Fin b → ℝ) : Fin (q * b) → ℝ :=
+  Function.uncurry x ∘ columnIndex.symm
+
+private def priceVector (α : Fin b → ℝ) (β : Fin q → ℝ) : Fin (b + q) → ℝ :=
+  Sum.elim α β ∘ rowIndex.symm
+
+/-- Budget rows have the bid as coefficient in the corresponding bidder's columns; query rows
+have coefficient one in the corresponding query's columns. The two sorts of row are disjoint. -/
+private def lpMatrix : Matrix (Fin b ⊕ Fin q) (Fin q × Fin b) ℝ :=
+  fun row (t, j) => match row with
+    | .inl k => if j = k then I.bid t j else 0
+    | .inr s => if t = s then 1 else 0
+
+/-- **The AdWords primal as an inequality-form linear program.** Index one variable per
+query–bidder pair by `finProdFinEquiv`, in query-major order. The objective coefficient is
+that pair's bid. Constraints are the bidder rows (bounded by their budgets), followed by the
+query rows (bounded by one), with indices given by `finSumFinEquiv`. Empty index types are
+allowed. The program maximizes its objective over nonnegative vectors satisfying these rows. -/
+def primalLP : LinearProgram (q * b) (b + q) where
+  c := fun k => I.bid (columnIndex.symm k).1 (columnIndex.symm k).2
+  b := Sum.elim I.budget (fun _ => 1) ∘ rowIndex.symm
+  A := fun r k => I.lpMatrix (rowIndex.symm r) (columnIndex.symm k)
+
+private theorem primalLP_mulVec (x : Fin q → Fin b → ℝ) (r : Fin b ⊕ Fin q) :
+    (I.primalLP.A.mulVec (fractionVector x)) (rowIndex r) =
+      Sum.elim (fun j => ∑ t, I.bid t j * x t j) (fun t => ∑ j, x t j) r := by
+  rw [Matrix.mulVec, dotProduct, ← (columnIndex (q := q) (b := b)).sum_comp]
+  simp only [primalLP, fractionVector, Function.comp_apply, Equiv.symm_apply_apply]
+  cases r with
+  | inl j => simp [lpMatrix, Fintype.sum_prod_type, ite_mul]
+  | inr t =>
+    simp only [lpMatrix, Sum.elim_inr, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul,
+      Function.uncurry_apply_pair]
+    rw [Finset.sum_eq_single t]
+    · simp
+    · intro s _ hst
+      simp [hst]
+    · simp
+
+private theorem primalLP_transpose_mulVec (α : Fin b → ℝ) (β : Fin q → ℝ) (t : Fin q) (j : Fin b) :
+    (I.primalLP.Aᵀ.mulVec (priceVector α β)) (columnIndex (t, j)) = I.bid t j * α j + β t := by
+  change (∑ i : Fin (b + q), I.primalLP.A i (columnIndex (t, j)) * priceVector α β i) = _
+  rw [← (rowIndex (q := q) (b := b)).sum_comp]
+  simp only [primalLP, priceVector, Function.comp_apply, Equiv.symm_apply_apply]
+  simp [lpMatrix, Fintype.sum_sum_type, ite_mul]
 
 /-- **Feasible fractions in the AdWords primal LP.** Fractions `x t j` are nonnegative, the total
 fraction of any query assigned is at most one, and the sum of bid times fraction for each bidder
-is at most that bidder's budget. -/
-structure PrimalFeasible (x : Fin q → Fin b → ℝ) : Prop where
-  /-- Each query–bidder fraction is nonnegative. -/
-  nonneg : ∀ t j, 0 ≤ x t j
-  /-- The total bid-weighted allocation to a bidder does not exceed its budget. -/
-  budget : ∀ j, ∑ t, I.bid t j * x t j ≤ I.budget j
-  /-- At most one unit of each query is allocated. -/
-  query : ∀ t, ∑ j, x t j ≤ 1
+is at most that bidder's budget. Equivalently the flattened vector belongs to `primalLP.feasible`.
+-/
+def PrimalFeasible (x : Fin q → Fin b → ℝ) : Prop := fractionVector x ∈ I.primalLP.feasible
 
 /-- **Feasible prices in the AdWords dual LP.** The bidder prices `α` and query prices `β` are
 nonnegative, and each query price bounds every bid discounted by its bidder price:
@@ -231,8 +273,28 @@ exactly when all its entries are nonnegative, its budget rows fit, and its query
 theorem primalFeasible_iff {x : Fin q → Fin b → ℝ} :
     I.PrimalFeasible x ↔
       (∀ t j, 0 ≤ x t j) ∧ (∀ j, ∑ t, I.bid t j * x t j ≤ I.budget j) ∧
-        (∀ t, ∑ j, x t j ≤ 1) :=
-  ⟨fun h => ⟨h.nonneg, h.budget, h.query⟩, fun ⟨h₀, hb, hq⟩ => ⟨h₀, hb, hq⟩⟩
+        (∀ t, ∑ j, x t j ≤ 1) := by
+  rw [PrimalFeasible, LinearProgram.mem_feasible_iff]
+  simp only [Pi.le_def, Pi.zero_apply]
+  constructor
+  · rintro ⟨hAx, hx⟩
+    refine ⟨fun t j => ?_, fun j => ?_, fun t => ?_⟩
+    · simpa [fractionVector] using hx (columnIndex (t, j))
+    · have h := hAx (rowIndex (Sum.inl j))
+      rw [primalLP_mulVec] at h
+      simpa [primalLP] using h
+    · have h := hAx (rowIndex (Sum.inr t))
+      rw [primalLP_mulVec] at h
+      simpa [primalLP] using h
+  · rintro ⟨hx, hb, hq⟩
+    refine ⟨fun i => ?_, fun k => ?_⟩
+    · obtain ⟨r, rfl⟩ := rowIndex.surjective i
+      rw [primalLP_mulVec]
+      cases r with
+      | inl j => simpa [primalLP] using hb j
+      | inr t => simpa [primalLP] using hq t
+    · obtain ⟨⟨t, j⟩, rfl⟩ := columnIndex.surjective k
+      simpa [fractionVector] using hx t j
 
 /-- **Check dual feasibility constraint by constraint.** Bidder and query prices are feasible
 exactly when each price is nonnegative and every discounted bid is bounded by its query price. -/
@@ -241,87 +303,52 @@ theorem dualFeasible_iff {α : Fin b → ℝ} {β : Fin q → ℝ} :
       (∀ j, 0 ≤ α j) ∧ (∀ t, 0 ≤ β t) ∧ (∀ t j, I.bid t j * (1 - α j) ≤ β t) :=
   ⟨fun h => ⟨h.bidder_nonneg, h.query_nonneg, h.bid_bound⟩, fun ⟨ha, hb, hc⟩ => ⟨ha, hb, hc⟩⟩
 
-/-- **Primal AdWords objective.** Maximize the dot product of the bids and fractions, indexed by
-query–bidder pairs. -/
+/-- **Primal AdWords objective.** Maximize the objective of `primalLP` on the flattened vector
+of fractions, the dot product of bids and fractions over query–bidder pairs. -/
 noncomputable def primalObjective (x : Fin q → Fin b → ℝ) : ℝ :=
-  (fun p : Fin q × Fin b => I.bid p.1 p.2) ⬝ᵥ (fun p => x p.1 p.2)
+  I.primalLP.objective (fractionVector x)
 
 /-- **Dual AdWords objective.** Minimize the dot product of the right-hand sides (budgets and
 unit query capacities) and their respective prices. -/
 noncomputable def dualObjective (α : Fin b → ℝ) (β : Fin q → ℝ) : ℝ :=
-  Sum.elim I.budget (fun _ => 1) ⬝ᵥ Sum.elim α β
+  I.primalLP.b ⬝ᵥ priceVector α β
 
 /-- **Primal objective by query.** The pair-indexed dot product is the sum of the bid-weighted
 fractions over bidders within each query and then over queries. -/
 theorem primalObjective_eq_sum (x : Fin q → Fin b → ℝ) :
     I.primalObjective x = ∑ t, ∑ j, I.bid t j * x t j := by
-  simp only [primalObjective, dotProduct, Fintype.sum_prod_type]
+  rw [primalObjective, LinearProgram.objective_eq_reindexed_dotProduct _
+    (columnIndex (q := q) (b := b))]
+  simp only [dotProduct, Fintype.sum_prod_type, primalLP, fractionVector, Function.comp_apply,
+    Equiv.symm_apply_apply, Function.uncurry_apply_pair]
 
 /-- **Dual objective by row type.** The dual value is the sum of budget times price over all
 bidders, plus the sum of the query prices. -/
 theorem dualObjective_eq_sum (α : Fin b → ℝ) (β : Fin q → ℝ) :
     I.dualObjective α β = (∑ j, I.budget j * α j) + ∑ t, β t := by
-  simp only [dualObjective, dotProduct, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, one_mul]
-
-/-- Budget rows have the bid as coefficient in the corresponding bidder's columns; query rows
-have coefficient one in the corresponding query's columns. The two sorts of row are disjoint. -/
-private def lpMatrix : Matrix (Fin b ⊕ Fin q) (Fin q × Fin b) ℝ :=
-  fun row (t, j) => match row with
-    | .inl k => if j = k then I.bid t j else 0
-    | .inr s => if t = s then 1 else 0
-
-private theorem lpMatrix_mulVec (x : Fin q → Fin b → ℝ) (r : Fin b ⊕ Fin q) :
-    (I.lpMatrix.mulVec (fun p => x p.1 p.2)) r =
-      Sum.elim (fun j => ∑ t, I.bid t j * x t j) (fun t => ∑ j, x t j) r := by
-  cases r with
-  | inl j =>
-    simp [Matrix.mulVec, dotProduct, lpMatrix, Fintype.sum_prod_type, ite_mul]
-  | inr t =>
-    simp [Matrix.mulVec, dotProduct, lpMatrix, Fintype.sum_prod_type, ite_mul]
-
-private theorem lpMatrix_transpose_mulVec (α : Fin b → ℝ) (β : Fin q → ℝ) (t : Fin q) (j : Fin b) :
-    (I.lpMatrixᵀ.mulVec (Sum.elim α β)) (t, j) = I.bid t j * α j + β t := by
-  simp [Matrix.mulVec, dotProduct, lpMatrix, Fintype.sum_sum_type, ite_mul]
+  rw [dualObjective, dotProduct, ← (rowIndex (q := q) (b := b)).sum_comp]
+  simp only [primalLP, priceVector, Function.comp_apply, Equiv.symm_apply_apply,
+    Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, one_mul]
 
 /-- **Weak duality for AdWords.** For any primal feasible fractions and dual feasible bidder and
 query prices, the primal objective is at most the dual objective. -/
 theorem primalObjective_le_dualObjective {x : Fin q → Fin b → ℝ} {α : Fin b → ℝ} {β : Fin q → ℝ}
     (hx : I.PrimalFeasible x) (hy : I.DualFeasible α β) :
     I.primalObjective x ≤ I.dualObjective α β := by
-  let er : Fin b ⊕ Fin q ≃ Fin (b + q) := finSumFinEquiv
-  let ec : Fin q × Fin b ≃ Fin (q * b) := finProdFinEquiv
-  let A : Matrix (Fin (b + q)) (Fin (q * b)) ℝ := fun r p => I.lpMatrix (er.symm r) (ec.symm p)
-  let B : (Fin b ⊕ Fin q) → ℝ := Sum.elim I.budget (fun _ => 1)
-  let c : Fin q × Fin b → ℝ := fun p => I.bid p.1 p.2
-  let X : Fin q × Fin b → ℝ := fun p => x p.1 p.2
-  let Y : (Fin b ⊕ Fin q) → ℝ := Sum.elim α β
-  have hAx (r : Fin (b + q)) : (A.mulVec (X ∘ ec.symm)) r ≤ B (er.symm r) := by
-    have heq : (A.mulVec (X ∘ ec.symm)) r = (I.lpMatrix.mulVec X) (er.symm r) :=
-      ec.symm.sum_comp (fun p => I.lpMatrix (er.symm r) p * X p)
-    rw [heq, lpMatrix_mulVec]
-    cases er.symm r with
-    | inl j => exact hx.budget j
-    | inr t => exact hx.query t
-  have hAy (k : Fin (q * b)) : c (ec.symm k) ≤ (Aᵀ.mulVec (Y ∘ er.symm)) k := by
-    have heq : (Aᵀ.mulVec (Y ∘ er.symm)) k = (I.lpMatrixᵀ.mulVec Y) (ec.symm k) :=
-      er.symm.sum_comp (fun r => I.lpMatrix r (ec.symm k) * Y r)
-    rw [heq]
-    obtain ⟨t, j⟩ := ec.symm k
-    rw [lpMatrix_transpose_mulVec]
-    change I.bid t j ≤ _
+  have hx' := (LinearProgram.mem_feasible_iff I.primalLP).mp hx
+  have hAy (k : Fin (q * b)) : I.primalLP.c k ≤ (I.primalLP.Aᵀ.mulVec (priceVector α β)) k := by
+    obtain ⟨⟨t, j⟩, rfl⟩ := columnIndex.surjective k
+    rw [primalLP_transpose_mulVec]
+    simp only [primalLP, Equiv.symm_apply_apply]
     linarith only [hy.bid_bound t j]
-  have hY (r : Fin (b + q)) : 0 ≤ Y (er.symm r) := by
-    cases er.symm r with
-    | inl j => exact hy.bidder_nonneg j
-    | inr t => exact hy.query_nonneg t
-  have h := MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality A
-    (B ∘ er.symm) (c ∘ ec.symm) (x := X ∘ ec.symm) (y := Y ∘ er.symm)
-    (fun k => hx.nonneg (ec.symm k).1 (ec.symm k).2) hAx hY hAy
-  have hp : (c ∘ ec.symm) ⬝ᵥ (X ∘ ec.symm) = I.primalObjective x :=
-    ec.symm.sum_comp (fun p => c p * X p)
-  have hd : (B ∘ er.symm) ⬝ᵥ (Y ∘ er.symm) = I.dualObjective α β :=
-    er.symm.sum_comp (fun r => B r * Y r)
-  rwa [hp, hd] at h
+  have hY (i : Fin (b + q)) : 0 ≤ priceVector α β i := by
+    obtain ⟨r, rfl⟩ := rowIndex.surjective i
+    cases r with
+    | inl j => simpa [priceVector] using hy.bidder_nonneg j
+    | inr t => simpa [priceVector] using hy.query_nonneg t
+  rw [primalObjective, LinearProgram.objective_eq_reindexed_dotProduct _ (Equiv.refl _)]
+  exact MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality
+    I.primalLP.A I.primalLP.b I.primalLP.c (fun k => hx'.2 k) (fun i => hx'.1 i) hY hAy
 
 private theorem duality_gap (x : Fin q → Fin b → ℝ) (α : Fin b → ℝ) (β : Fin q → ℝ) :
     I.dualObjective α β - I.primalObjective x =
@@ -348,9 +375,10 @@ theorem primalObjective_eq_dualObjective_iff {x : Fin q → Fin b → ℝ} {α :
       (∀ j, α j * (I.budget j - ∑ t, I.bid t j * x t j) = 0) ∧
       (∀ t, β t * (1 - ∑ j, x t j) = 0) ∧
       (∀ t j, (β t - I.bid t j * (1 - α j)) * x t j = 0) := by
-  have hb j := mul_nonneg (hy.bidder_nonneg j) (sub_nonneg.mpr (hx.budget j))
-  have hq t := mul_nonneg (hy.query_nonneg t) (sub_nonneg.mpr (hx.query t))
-  have hc t j := mul_nonneg (sub_nonneg.mpr (hy.bid_bound t j)) (hx.nonneg t j)
+  obtain ⟨hx₀, hxB, hxQ⟩ := (I.primalFeasible_iff).mp hx
+  have hb j := mul_nonneg (hy.bidder_nonneg j) (sub_nonneg.mpr (hxB j))
+  have hq t := mul_nonneg (hy.query_nonneg t) (sub_nonneg.mpr (hxQ t))
+  have hc t j := mul_nonneg (sub_nonneg.mpr (hy.bid_bound t j)) (hx₀ t j)
   rw [eq_comm, ← sub_eq_zero, duality_gap]
   rw [add_eq_zero_iff_of_nonneg (add_nonneg (Finset.sum_nonneg fun j _ => hb j)
     (Finset.sum_nonneg fun t _ => hq t)) (Finset.sum_nonneg fun t _ =>
