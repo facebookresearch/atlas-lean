@@ -49,8 +49,10 @@ The row-selection technique now called point-and-permute originates with Beaver,
 Rogaway, *The Round Complexity of Secure Protocols* (STOC 1990, pp. 503–513). The
 complementary pointers and direct row lookup here follow the later presentation in Evans,
 Kolesnikov and Rosulek, *A Pragmatic Introduction to Secure Multi-Party Computation* (2018),
-§3.1.1. We decode with each designated output's zero-label pointer rather than an
-encrypted output table. We assume only right-key decryption, not privacy or wrong-key rejection.
+§3.1.1 (version of 11 June 2022). In §3.1.2, “Yao’s Garbled Circuit protocol: GC generation”,
+step 3 (“Output Decoding Table”) builds an encrypted table. Here the decoder instead uses each
+designated output's zero-label pointer. We assume only right-key decryption, not privacy or
+wrong-key rejection.
 There is no time bound, key-transfer protocol or security assertion.
 -/
 
@@ -94,8 +96,8 @@ def Scheme.Correct {Clear Public Label Encoded Decoder : Type*}
     S.decode d.decoder (S.eval d.circuit (select d.labels x)) = sem c x
 
 /-- **Binary circuit basis.** For a given type of operation symbols, each operation takes exactly
- two ordered wires. Clear circuits use Boolean functions as symbols; garbled circuits use tables
- of four ciphertexts instead. -/
+two ordered wires. Clear circuits use Boolean functions as symbols; garbled circuits use tables
+of four ciphertexts instead. -/
 abbrev binaryBasis (Op : Type*) : Signature where
   Op := Op
   Arity _ := 2
@@ -222,9 +224,10 @@ noncomputable def yao [Fintype K] [Nonempty K] (n m : ℕ) :
   eval c := c.eval (evalGate E.dec)
   decode d y j := (y j).2 ^^ d j
 
-/-- **Support of four-row garbling.** A garbling of a given circuit has positive probability
-exactly when it is obtained by some assignment of wire coins. No distinctness conditions on the
-key payloads, and no additional restrictions on the pointer masks, are needed. -/
+/-- **Support of four-row garbling.** With a finite nonempty key type and uniformly sampled
+wire coins, a garbling of a given circuit has positive probability exactly when some assignment
+of wire coins produces it. The two key payloads on a wire may coincide, and any assignment of
+pointer masks is allowed. -/
 theorem mem_support_yao_iff [Fintype K] [Nonempty K]
     (c : Circuit (binaryBasis (Bool → Bool → Bool)) n m) (d) :
     d ∈ ((yao E n m).garble c).support ↔ ∃ coins, fromCoins E c coins = d := by
@@ -232,10 +235,10 @@ theorem mem_support_yao_iff [Fintype K] [Nonempty K]
   simp only [PMF.mem_support_map_iff, Cslib.Probability.PMF.uniformOfFintype,
     Cslib.Probability.PMF.mem_support_uniformOfFinset_iff, Finset.mem_univ, true_and]
 
-/-- **Correctness of Yao's four-row construction.** For every binary Boolean circuit, every
-garbling in the support of its uniform wire-coin construction, and every input, decoding the
-result of evaluating on the projectively selected labels gives exactly all the designated clear
-output bits. This is a functional result, not a security claim. -/
+/-- **Correctness of Yao's four-row construction.** Take a finite nonempty key type and sample the
+wire coins uniformly. For every binary Boolean circuit, every supported garbling and every
+input, evaluating on the projectively selected labels and decoding gives all the designated
+clear output bits, provided decryption under the encryption keys recovers the label. -/
 theorem yao_correct [Fintype K] [Nonempty K] :
     (yao E n m).Correct (fun c => c.eval clearEval) := by
   intro c d hd x
