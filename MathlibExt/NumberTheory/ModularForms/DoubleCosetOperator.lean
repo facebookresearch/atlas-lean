@@ -73,9 +73,9 @@ $(f \mid [\alpha]_2)(z) = \det(\alpha)\,(cz + d)^{-2} f(\alpha z)$, so on a grou
 the map recovers Shimura's double coset operator $[\Gamma \alpha \Gamma]_2$; for other $k$ the
 factor $\det(g)^{k-1}$ differs from Shimura's $\det(g)^{k/2}$, and for $\det \alpha < 0$ Mathlib's
 slash involves complex conjugation. Milne's (9) for weight $2r$ carries an outer factor
-$\det(\alpha)^{r-1}$; as every representative has determinant $\det \alpha$, it combines with the
-power $\det^{r}$ of his slash into the power $\det^{2r-1}$ of Mathlib's, so the sum here needs no
-extra factor.
+$\det(\alpha)^{r-1}$; in his setting, a group of determinant one and $\det \alpha > 0$, every
+representative has determinant $\det \alpha$, so that factor combines with the power $\det^{r}$
+of his slash into the power $\det^{2r-1}$ of Mathlib's, and the sum here needs no extra factor.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
 Soc. Japan 25 (1973), 523–544, §1, p. 525 ($[\Gamma' \alpha \Gamma]_k$) and §2, p. 527 (the
@@ -101,8 +101,9 @@ $$f \mid [\Gamma \alpha \Gamma]_k = \sum_{a \in t} f \mid_k a.$$
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, course notes, version 1.31 (2017),
 <https://www.jmilne.org/math/CourseNotes/MF.pdf>, Chapter I, §5, Lemma 5.30 and its proof, p. 80,
-and p. 83, the action (9), whose outer factor $\det(\alpha)^{r-1}$ for weight $2r$ is absorbed by
-Mathlib's slash, as every $a \in t$ has determinant $\det \alpha$. -/
+and p. 83, the action (9). In Milne's setting, a group of determinant one and $\det \alpha > 0$,
+every $a \in t$ has determinant $\det \alpha$, so his outer factor $\det(\alpha)^{r-1}$ for weight
+$2r$ is absorbed by Mathlib's slash. -/
 theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) (f : CuspForm Γ k) {t : Finset (GL (Fin 2) ℝ)}
     (ht : (Γ : Set (GL (Fin 2) ℝ)) * {GeneralLinearGroup.map (Rat.castHom ℝ) α} *
