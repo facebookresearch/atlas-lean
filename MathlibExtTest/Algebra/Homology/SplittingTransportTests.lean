@@ -62,11 +62,14 @@ private def family (n : ℤ) : K.X n ⟶ K.X (n + 1) :=
 private lemma family_zero : family 0 = inverseEdge := by
   simp only [family, dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl,
     Iso.refl_hom, Iso.refl_inv, Category.id_comp, Category.comp_id]
+  change inverseEdge ≫ 𝟙 (K.X 1) = inverseEdge
+  exact Category.comp_id inverseEdge
 
 private lemma family_law (n : ℤ) :
     K.d (n + 1) n = K.d (n + 1) n ≫ family n ≫ K.d (n + 1) n := by
   by_cases hn : n = 0
   · subst n
+    change K.d 1 0 = K.d 1 0 ≫ family 0 ≫ K.d 1 0
     rw [family_zero, differential_edge]
     simp only [inverseEdge, Category.assoc, Iso.inv_hom_id_assoc]
   · rw [HomologicalComplex.double_d_eq_zero₁ (𝟙 Z) edge (n + 1) n hn]
@@ -107,7 +110,9 @@ private def contraction : Homotopy (𝟙 K) 0 where
           s.hom ((ComplexShape.down ℤ).next 0) 0) +
         (s.hom 0 ((ComplexShape.down ℤ).prev 0) ≫
           K.d ((ComplexShape.down ℤ).prev 0) 0)
-      rw [next_int, prev_int, splitting_minus, splitting_edge, differential_edge]
+      rw [next_int, prev_int]
+      change 𝟙 (K.X 0) = K.d 0 (-1) ≫ s.hom (-1) 0 + s.hom 0 1 ≫ K.d 1 0
+      rw [splitting_minus, splitting_edge, differential_edge]
       simp only [inverseEdge, comp_zero, zero_add, Category.assoc,
         Iso.inv_hom_id_assoc, Iso.hom_inv_id]
     · by_cases hn1 : n = 1
@@ -117,7 +122,9 @@ private def contraction : Homotopy (𝟙 K) 0 where
             s.hom ((ComplexShape.down ℤ).next 1) 1) +
           (s.hom 1 ((ComplexShape.down ℤ).prev 1) ≫
             K.d ((ComplexShape.down ℤ).prev 1) 1)
-        rw [next_int, prev_int, splitting_above, splitting_edge, differential_edge]
+        rw [next_int, prev_int]
+        change 𝟙 (K.X 1) = K.d 1 0 ≫ s.hom 0 1 + s.hom 1 2 ≫ K.d 2 1
+        rw [splitting_above, splitting_edge, differential_edge]
         simp only [inverseEdge, zero_comp, add_zero, zero_add, Category.assoc,
           Iso.inv_hom_id_assoc, Iso.hom_inv_id]
       · exact (HomologicalComplex.isZero_double_X (𝟙 Z) edge n hn1 hn0).eq_of_src _ _
@@ -172,9 +179,14 @@ example : (high.inv ≫ shifted.d 2 1 ≫ low.hom).hom (7 : ℤ) = -7 := by
 
 example : shifted.d 2 1 ≫ s.hom 0 1 ≫ shifted.d 2 1 ≠ shifted.d 2 1 := by
   intro h
-  have hc := congrArg (fun f : K.X 1 ⟶ K.X 0 => high.inv ≫ f ≫ low.hom) h
-  rw [unsigned_edge, differential_coordinate, shifted_differential_coordinate] at hc
-  have hv := congrArg (fun f : Z ⟶ Z => f.hom (7 : ℤ)) hc
+  have hc : high.inv ≫ (shifted.d 2 1 ≫ s.hom 0 1 ≫ shifted.d 2 1) ≫ low.hom =
+      high.inv ≫ shifted.d 2 1 ≫ low.hom :=
+    congrArg (fun f : K.X 1 ⟶ K.X 0 => high.inv ≫ f ≫ low.hom) h
+  have hu : high.inv ≫ (shifted.d 2 1 ≫ s.hom 0 1 ≫ shifted.d 2 1) ≫ low.hom = 𝟙 Z :=
+    (congrArg (fun f : K.X 1 ⟶ K.X 0 => high.inv ≫ f ≫ low.hom)
+      unsigned_edge).trans differential_coordinate
+  have hi : (𝟙 Z) = -(𝟙 Z) := hu.symm.trans (hc.trans shifted_differential_coordinate)
+  have hv := congrArg (fun f : Z ⟶ Z => f.hom (7 : ℤ)) hi
   norm_num at hv
 
 example : IsSplitExact K := ⟨⟨s⟩, acyclic⟩
@@ -248,6 +260,12 @@ private def plain : ChainComplex C ℤ where
   shape _ _ _ := rfl
   d_comp_d' _ _ _ _ _ := zero_comp
 
+private def plainXIso (n : ℤ) : plain.X n ≅ Z := eqToIso (by rfl)
+
+private abbrev plainShift := (ChainComplex.nativeShift C 1).obj plain
+private def plainShiftXIso : plainShift.X 1 ≅ Z :=
+  ChainComplex.nativeShiftObjXIso plain 1 1 ≪≫ plainXIso ((1 : ℤ) - 1)
+
 private def plainSplit : Splitting plain where
   hom _ _ := 0
   zero _ _ _ := rfl
@@ -256,30 +274,46 @@ private def plainSplit : Splitting plain where
 private lemma plain_normalize (i j : ℤ) : plainSplit.normalize.hom i j = 0 := by
   simp [Splitting.normalize_hom, Splitting.reflexive_hom, plainSplit]
 
-private lemma plain_projector : plainSplit.normalizedHomologyProjector.f 0 = 𝟙 Z := by
+private lemma plain_projector :
+    plainSplit.normalizedHomologyProjector.f 0 = 𝟙 (plain.X 0) := by
   rw [Splitting.normalizedHomologyProjector_f]
-  change 𝟙 Z - (plain.d 0 ((ComplexShape.down ℤ).next 0) ≫
+  change 𝟙 (plain.X 0) - (plain.d 0 ((ComplexShape.down ℤ).next 0) ≫
     plainSplit.normalize.hom ((ComplexShape.down ℤ).next 0) 0 +
     plainSplit.normalize.hom 0 ((ComplexShape.down ℤ).prev 0) ≫
-      plain.d ((ComplexShape.down ℤ).prev 0) 0) = 𝟙 Z
+      plain.d ((ComplexShape.down ℤ).prev 0) 0) = 𝟙 (plain.X 0)
   rw [plain_normalize, plain_normalize]
   simp
 
-example : (plainSplit.normalizedHomologyProjector.f 0).hom (7 : ℤ) = 7 := by
+private lemma plain_coordinate :
+    (plainXIso 0).inv ≫ plainSplit.normalizedHomologyProjector.f 0 ≫
+      (plainXIso 0).hom = 𝟙 Z := by
   rw [plain_projector]
+  simp only [Category.id_comp, Iso.inv_hom_id]
+
+example : ((plainXIso 0).inv ≫ plainSplit.normalizedHomologyProjector.f 0 ≫
+    (plainXIso 0).hom).hom (7 : ℤ) = 7 := by
+  rw [plain_coordinate]
   rfl
 
 example : plainSplit.normalizedHomologyProjector ≠ 0 := by
   intro h
-  have hv := congrArg (fun f : plain ⟶ plain => (f.f 0).hom (7 : ℤ)) h
-  rw [plain_projector] at hv
+  have hc : (𝟙 Z) = 0 := plain_coordinate.symm.trans
+    ((congrArg (fun f : plain ⟶ plain =>
+      (plainXIso 0).inv ≫ f.f 0 ≫ (plainXIso 0).hom) h).trans (by simp))
+  have hv := congrArg (fun f : Z ⟶ Z => f.hom (7 : ℤ)) hc
   norm_num at hv
 
-example : ((plainSplit.chainShift 1).normalizedHomologyProjector.f 1).hom (7 : ℤ) = 7 := by
+private lemma plain_shift_projector :
+    (plainSplit.chainShift 1).normalizedHomologyProjector.f 1 = 𝟙 (plainShift.X 1) := by
   rw [← plainSplit.normalizedHomologyProjector_chainShift 1]
   simp only [ChainComplex.nativeShift_map_f]
-  change (plainSplit.normalizedHomologyProjector.f 0).hom (7 : ℤ) = 7
-  rw [plain_projector]
+  change plainSplit.normalizedHomologyProjector.f 0 = 𝟙 (plain.X 0)
+  exact plain_projector
+
+example : (plainShiftXIso.inv ≫ (plainSplit.chainShift 1).normalizedHomologyProjector.f 1 ≫
+    plainShiftXIso.hom).hom (7 : ℤ) = 7 := by
+  rw [plain_shift_projector]
+  simp only [Category.id_comp, Iso.inv_hom_id]
   rfl
 
 private abbrev F := ModuleCat.uliftFunctor.{1, 0} ℤ
