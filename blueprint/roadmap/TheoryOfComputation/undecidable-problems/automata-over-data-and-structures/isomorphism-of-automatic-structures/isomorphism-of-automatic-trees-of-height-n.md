@@ -31,4 +31,4 @@ For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursiv
 
 ## Sources
 
-- D. Kuske, J. Liu and M. Lohrey, "The Isomorphism Problem on Classes of Automatic Structures", in *Proceedings of the 25th Annual IEEE Symposium on Logic in Computer Science (LICS 2010)*, IEEE Computer Society, 2010, pp. 160–169, doi:[10.1109/LICS.2010.10](https://doi.org/10.1109/LICS.2010.10); read as arXiv:1001.2086v1, whose numbering is used here: Section 4 (trees, Corollary 6, Proposition 7, Lemma 8, Proposition 14, Theorem 18 with its proof) and Theorem 19.
+- D. Kuske, J. Liu and M. Lohrey, "The Isomorphism Problem on Classes of Automatic Structures", in *Proceedings of the 25th Annual IEEE Symposium on Logic in Computer Science (LICS 2010)*, IEEE Computer Society, 2010, pp. 160–169, doi:[10.1109/LICS.2010.10](https://doi.org/10.1109/LICS.2010.10); read as arXiv:1001.2086v1, whose numbering is used here: Section 4 (trees, Corollary 6, Proposition 7, Lemma 8, Propositions 14 and 16, Theorem 18 with its proof) and Theorem 19.

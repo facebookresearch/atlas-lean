@@ -7,8 +7,7 @@ pointed graph is accepted if its distinguished node ever reaches an accepting st
 **Graphs.** Let $\Sigma$ be a finite alphabet and $r \ge 1$. A *$\Sigma$-labeled, $r$-relational directed graph* is a structure
 $G = (V, (E_k)_{1 \le k \le r}, \lambda)$ with a finite nonempty set $V$ of nodes, edge relations $E_k \subseteq V \times V$ and a
 labeling $\lambda : V \to \Sigma$; isomorphic graphs are identified. A *pointed* graph $(G, v)$ has a distinguished node $v$. A
-*directed path* is a pointed graph that is $1$-relational, in which every node has at most one incoming neighbor, and in which
-every node reaches the distinguished node, the root, by exactly one directed path.
+*directed path* is a $1$-relational pointed graph with nodes $v_1, \dots, v_n$ ($n \ge 1$), edges $E_1 = \{(v_i, v_{i+1}) : i < n\}$ and distinguished node $v_n$, the root; equivalently, as in Section 2 of the source, an ordered $1$-relational directed tree, in which every node reaches the root by exactly one walk (sequence of edges), so directed cycles are excluded.
 
 **Automata and runs.** A *distributed automaton* over $\Sigma$-labeled $r$-relational graphs is a tuple
 $\mathcal{A} = (Q, q_0, (\delta_a)_{a \in \Sigma}, F)$ with a finite nonempty set $Q$ of states, an initial state $q_0$, local

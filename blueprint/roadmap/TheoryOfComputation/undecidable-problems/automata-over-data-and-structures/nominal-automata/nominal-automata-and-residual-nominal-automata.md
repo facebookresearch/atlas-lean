@@ -15,6 +15,7 @@ $\Sigma$, an orbit-finite nominal set $Q$ of states, and equivariant subsets $I 
 states and $\delta \subseteq Q \times \Sigma \times Q$ of transitions. Acceptance is defined as for finite automata; $\mathcal{L}(\mathcal{A})$ is
 the language of $\mathcal{A}$ and $\mathcal{L}(q)$ the language accepted from a state $q$. For a language $L$ and a word $u$, the
 *derivative* is $u^{-1} L = \{ w : uw \in L \}$. The *empty* automaton ($I = \emptyset$) accepts the empty language. The automaton is
+
 - *deterministic* if $I = \{q_0\}$ and every pair $(q, a)$ admits a unique successor;
 - *residual* if for each state $q$ there is a word $w \in \Sigma^*$ with $\mathcal{L}(q) = w^{-1} \mathcal{L}(\mathcal{A})$;
 - *non-guessing* if $\mathrm{supp}(q_0) = \emptyset$ for every initial state $q_0$ and $\mathrm{supp}(q') \subseteq \mathrm{supp}(q) \cup \mathrm{supp}(a)$

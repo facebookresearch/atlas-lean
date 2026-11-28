@@ -15,7 +15,7 @@ For level-$1$ leafy automata, emptiness is interreducible with reachability in v
 
 ## Proof sketch
 
-Both items reduce the halting problem for two-counter machines, undecidable because such machines simulate Turing machines. For item 1, the root holds the state of the machine, two level-$1$ nodes stand for the counters, and the number of level-$2$ children of a counter node is its value; a zero test removes the counter node and creates a new one, which is possible only when it has no children. For item 2, one level-$1$ automaton accepts the encodings of pseudo-runs of a deterministic machine started and ended with zero counters, with matched increments and decrements, and a second accepts those that in addition contain an incorrect zero test; the two languages are equal exactly when the machine does not halt.
+Both items reduce the halting problem for two-counter machines, undecidable because such machines simulate Turing machines. For item 1, the root holds the state of the machine, two level-$1$ nodes stand for the counters, and the number of level-$2$ children of a counter node is its value; a zero test removes the counter node and creates a new one, which is possible only when it has no children. For item 2, one level-$1$ automaton accepts the encodings of pseudo-runs of a deterministic machine from its initial state to its final state, started and ended with zero counters, with matched increments and decrements, and a second accepts those that in addition contain an incorrect zero test; the two languages are equal exactly when the machine does not halt.
 
 ## Depends on
 
