@@ -130,8 +130,11 @@ private lemma comparison_xi : comparison.hom.hom xi = idH :=
 private lemma xi_ne_zero : xi ≠ 0 := by
   intro h
   have he := (congrArg comparison.hom.hom h).trans comparison.hom.hom.map_zero
-  have hv := congrArg (fun f : H => f e01 0 1) (comparison_xi.symm.trans he)
-  norm_num [idH, unit] at hv
+  have hz : idH = 0 := comparison_xi.symm.trans he
+  have hv := congrArg (fun f : H => f e01) hz
+  change e01 = (0 : M) at hv
+  have hcoord := congrArg (fun x : M => x 0 1) hv
+  norm_num [unit] at hcoord
 
 private def extIncl : E2 ⟶ E :=
   ModuleCat.BalancedTensorRight.extCoefficientMap M M M (M × M) incl incl_left 0 MR
@@ -183,7 +186,7 @@ private lemma counit_pure (B : Type) [AddCommGroup B] [Module M B] [Module Mᵐ�
   have he : e.symm (𝟙 A) =
       (ModuleCat.BalancedTensorRight.tensorAdjunction M M B).counit.app MR := by
     simpa only [e, A, ModuleCat.BalancedTensorRight.tensorAdjunction,
-      Adjunction.mkOfHomEquiv_homEquiv] using
+      ModuleCat.BalancedTensorRight.tensorFunctor, Adjunction.mkOfHomEquiv_homEquiv] using!
       (ModuleCat.BalancedTensorRight.tensorAdjunction M M B).homEquiv_symm_id MR
   have hv := ModuleCat.BalancedTensorRight.tensorHomEquiv_symm_mk M M B A MR (𝟙 A) h b
   have hc := congrArg (fun f : ModuleCat.BalancedTensorRight.tensorObj M M B A ⟶ MR =>
