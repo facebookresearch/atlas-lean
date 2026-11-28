@@ -119,4 +119,39 @@ example : IsMaxOn (penalizedLogLikelihood genome observed (fun _ => 1) 1) Set.un
 example : rate genome ((0, 1) : Parameters 1 0) 0 = Real.exp (-1) := by
   simp [rate, logRate]
 
+private def genomeTwo (i : ℤ) : Fin 4 :=
+  if i = -2 ∨ i = 1 then 0 else if i = -1 ∨ i = 2 then 1 else 2
+
+private def word01 : Fin 2 → Fin 4 := fun a => if a = 0 then 0 else 1
+
+private def word10 : Fin 2 → Fin 4 := fun a => if a = 0 then 1 else 0
+
+private theorem twoBaseEffect (s : Fin 2 → Fin 4) (d : Fin (2 * 2)) :
+    logRate (K := 2) (M := 2) genomeTwo 0 (Pi.single (⟨1, s⟩, d) 1, 0) =
+      if wordAt genomeTwo 2 (-offset d) = s then 1 else 0 := by
+  let p : Coordinate 2 2 → ℝ := Pi.single (⟨1, s⟩, d) 1
+  change (∑ k : Fin 2, ∑ e : Fin (2 * 2),
+    p (⟨k, wordAt genomeTwo (k.val + 1) (0 - offset e)⟩, e)) - 0 = _
+  rw [sub_zero, Finset.sum_eq_single (1 : Fin 2)]
+  · rw [Finset.sum_eq_single d]
+    · simp [p, Pi.single_apply]
+    · intro e _ he
+      simp [p, he]
+    · simp
+  · intro k _ hk
+    simp [p, hk]
+  · simp
+
+/-- The word `01` starts at `1` and `-2`, so both window endpoints affect base `0`. The reversed
+word `10` does not match at the far positive offset. -/
+example : offset (M := 2) 0 = -1 ∧ offset (M := 2) 3 = 2 ∧
+    logRate (K := 2) (M := 2) genomeTwo 0 (Pi.single (⟨1, word01⟩, 0) 1, 0) = 1 ∧
+    logRate (K := 2) (M := 2) genomeTwo 0 (Pi.single (⟨1, word01⟩, 3) 1, 0) = 1 ∧
+    logRate (K := 2) (M := 2) genomeTwo 0 (Pi.single (⟨1, word10⟩, 3) 1, 0) = 0 := by
+  have hLeft : wordAt genomeTwo 2 (-offset (M := 2) 0) = word01 := by decide
+  have hRight : wordAt genomeTwo 2 (-offset (M := 2) 3) = word01 := by decide
+  have hOrder : wordAt genomeTwo 2 (-offset (M := 2) 3) ≠ word10 := by decide
+  exact ⟨by decide, by decide, by rw [twoBaseEffect, ite_eq_left hLeft],
+    by rw [twoBaseEffect, ite_eq_left hRight], by rw [twoBaseEffect, ite_eq_right hOrder]⟩
+
 end DomainsTest.Biology.Omics.KmerPositionalAccessibility
