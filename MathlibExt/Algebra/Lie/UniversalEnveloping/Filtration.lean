@@ -168,14 +168,16 @@ theorem degreeFiltration_exhaustive (a : UniversalEnvelopingAlgebra R L) :
         (degreeFiltration_mono R L (le_max_right p q) hq)⟩
 
 /-- For a commutative ring R, an R-Lie algebra L and x,y ∈ L,
-the identity ι(x)ι(y)−ι(y)ι(x) = ι([x,y]) holds in U_R(L).
-In particular this commutator belongs to the first stage F_1
-of the word-length filtration. -/
+the identity ι(x)ι(y)−ι(y)ι(x) = ι([x,y]) holds in U_R(L). -/
 theorem ι_mul_sub_mul_ι (x y : L) :
     ι R x * ι R y - ι R y * ι R x = ι R ⁅x, y⁆ := by
   simpa only [LieRing.of_associative_ring_bracket] using
     ((ι R (L := L)).map_lie x y).symm
 
+/-- For a commutative ring R, an R-Lie algebra L and x,y ∈ L,
+the commutator ι(x)ι(y)−ι(y)ι(x) belongs to the word-length
+filtration stage F_1 ⊆ U_R(L). This is the membership conclusion
+associated with the Lie relation ι(x)ι(y)−ι(y)ι(x) = ι([x,y]). -/
 theorem ι_commutator_mem_degreeFiltration (x y : L) :
     ι R x * ι R y - ι R y * ι R x ∈ degreeFiltration R L 1 := by
   rw [ι_mul_sub_mul_ι]

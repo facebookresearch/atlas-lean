@@ -203,15 +203,6 @@ theorem tensorContext_overlap_difference_mem_span {I : Type w}
       (tensorContext_relationError_mem_span R L b p s y ⁅x, z⁆))
     (tensorContext_relationError_mem_span R L b p s ⁅x, y⁆ z)
 
-/-- Let R be a commutative ring, L an R-Lie algebra, and T = TensorAlgebra R L.
-For arbitrary a, b, c, d, m ∈ T,
-(a*m*c + a*m*d) + (b*m*c + b*m*d) = (a*m*c + b*m*c) + (a*m*d + b*m*d).
-Both sides regroup the same four products by commutativity of addition. -/
-theorem disjoint_reductions_commute (a b c d m : T) :
-    ((a * m * c + a * m * d) + (b * m * c + b * m * d)) =
-      ((a * m * c + b * m * c) + (a * m * d + b * m * d)) := by
-  noncomm_ring
-
 /-- The defining relation error in the enveloping quotient.
 
 The tensor-algebra quotient map to `U_R(L)` sends every error `r(x,y)` to zero. -/
