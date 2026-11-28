@@ -90,6 +90,6 @@ example :
     decide
   rw [hz]
   change (0 : U) ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => (1 : R)) = 0
-  exact TensorProduct.zero_tmul _
+  simp only [TensorProduct.zero_tmul]
 
 end ProperShuffleCoefficientActionTests
