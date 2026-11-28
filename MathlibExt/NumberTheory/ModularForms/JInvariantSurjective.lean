@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.SpecialFunctions.Elliptic.JInvariantDeterminesHomothety
 public import MathlibExt.NumberTheory.ModularForms.LevelNAlgebra
+public import MathlibExt.NumberTheory.ModularForms.ModularPolynomial.JExpansion
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
 public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
@@ -42,7 +43,6 @@ domain `ModularGroup.fd` (`WLight.jFunction_image_fd`).
   level-one $j$-function `WLight.jFunction`.
 * `WLight.mdifferentiable_jFunction`, `PeriodPair.mdifferentiable_jInvariant_ofTau`: the
   $j$-function is holomorphic on $\mathbb{H}$.
-* `WLight.jFunction_smul`: $j(\gamma\tau) = j(\tau)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$.
 * `WLight.tendsto_norm_jFunction_atImInfty`: $|j(\tau)| \to \infty$ as
   $\operatorname{Im}\tau \to \infty$, uniformly in $\operatorname{Re}\tau$.
 * `WLight.isOpen_range_jFunction`, `WLight.isClosed_range_jFunction`: the image is open and
@@ -262,18 +262,6 @@ theorem analyticOnNhd_jFunction_comp_ofComplex :
 theorem continuous_jFunction : Continuous jFunction :=
   mdifferentiable_jFunction.continuous
 
-/-- **The $j$-function is $\mathrm{SL}_2(\mathbb{Z})$-invariant.** For
-$\gamma \in \mathrm{SL}_2(\mathbb{Z})$ and $\tau \in \mathbb{H}$, $j(\gamma\tau) = j(\tau)$ for
-`WLight.jFunction`.
-
-Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
-Lecture 15, Lemma 15.9, p. 6 (the implication from $\tau' = \gamma\tau$ to $j(\tau') = j(\tau)$);
-here deduced from `PeriodPair.jInvariant_ofTau_smul` and
-`PeriodPair.jInvariant_ofTau_eq_jFunction`. -/
-theorem jFunction_smul (γ : SL(2, ℤ)) (τ : ℍ) : jFunction (γ • τ) = jFunction τ := by
-  rw [← PeriodPair.jInvariant_ofTau_eq_jFunction, ← PeriodPair.jInvariant_ofTau_eq_jFunction]
-  exact PeriodPair.jInvariant_ofTau_smul τ γ
-
 /-- **$|j(\tau)| \to \infty$ as $\operatorname{Im}\tau \to \infty$.** The modulus of
 `WLight.jFunction` tends to $+\infty$ along `UpperHalfPlane.atImInfty`, that is: for every $M$
 there is $A$ with $|j(\tau)| > M$ whenever $\operatorname{Im}\tau \geq A$, uniformly in
@@ -343,7 +331,8 @@ theorem isClosed_range_jFunction : IsClosed (Set.range jFunction) := by
   have hsub : Set.range jFunction ⊆ jFunction '' K ∪ {z : ℂ | ‖w‖ + 1 ≤ ‖z‖} := by
     rintro _ ⟨τ, rfl⟩
     obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ
-    rw [← jFunction_smul g τ]
+    have hj : jFunction (g • τ) = jFunction τ := ModularCurve.E4_cube_div_discriminant_smul g τ
+    rw [← hj]
     by_cases him : (g • τ).im ≤ A
     · exact Or.inl ⟨g • τ, ⟨hg, him⟩, rfl⟩
     · exact Or.inr (hA _ (le_of_not_ge him))
@@ -377,7 +366,7 @@ theorem jFunction_image_fd : jFunction '' ModularGroup.fd = Set.univ := by
   refine Set.eq_univ_of_forall fun w ↦ ?_
   obtain ⟨τ, rfl⟩ := surjective_jFunction w
   obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ
-  exact ⟨g • τ, hg, jFunction_smul g τ⟩
+  exact ⟨g • τ, hg, ModularCurve.E4_cube_div_discriminant_smul g τ⟩
 
 end WLight
 
