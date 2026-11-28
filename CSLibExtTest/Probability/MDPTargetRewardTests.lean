@@ -286,4 +286,166 @@ example : detour.reward fork = 6 := by
   change (2 : ℝ≥0∞) + 4 = 6
   norm_num
 
+-- A deterministic choice: action `false` goes straight to the target;
+-- action `true` at the start visits one extra rewarding state before the target.
+private def branchNext (s : Option Bool) (a : Bool) : Option Bool :=
+  if s.isNone && a then some false else some true
+
+private noncomputable def choice : StateRewardMDP (Option Bool) Bool where
+  prob s a := ⇑(PMF.pure (branchNext s a))
+  reward := fork.reward
+  initialState := none
+  reward_independent := fork.reward_independent
+  prob_zero_or_pmf := fun s a => Or.inr ⟨PMF.pure (branchNext s a), rfl⟩
+  exists_enabled := fun s => ⟨false, PMF.pure (branchNext s false), rfl⟩
+
+private def chooseAction (a : Bool) : choice.Scheduler :=
+  fun n h => ⟨a, PMF.pure (branchNext (h (Fin.last n)) a), rfl⟩
+
+private def direct : FirstHitPath (none : Option Bool) ({some true} : Set (Option Bool)) where
+  length := 1
+  states := ![none, some true]
+  start_eq := rfl
+  last_mem := rfl
+  before_notMem := by
+    intro i
+    rw [Subsingleton.elim i 0]
+    simp
+
+private def route (a : Bool) : FirstHitPath (none : Option Bool) ({some true} : Set (Option Bool)) :=
+  if a then detour else direct
+
+private def initialHistory : Fin 1 → Option Bool := fun _ => none
+
+private theorem initial_prefix {n : ℕ} (states : Fin (n + 1) → Option Bool)
+    (h₀ : states 0 = none) : Fin.take 1 (by omega) states = initialHistory := by
+  funext i
+  rw [Subsingleton.elim i 0]
+  exact h₀
+
+private theorem choice_path_step (σ : choice.Scheduler)
+    (p : FirstHitPath (none : Option Bool) ({some true} : Set (Option Bool)))
+    (hp : p.weight choice σ ≠ 0) (i : Fin p.length) :
+    p.states i.succ = branchNext (p.states i.castSucc)
+      (σ i.val (Fin.take (i.val + 1) (Nat.succ_le_succ i.isLt.le) p.states)).val := by
+  by_contra h
+  apply hp
+  exact Finset.prod_eq_zero (Finset.mem_univ i) (PMF.pure_apply_of_ne _ _ h)
+
+-- For an arbitrary scheduler, each nonzero-weight path is the route selected by
+-- its first action. After the first transition, action choices are irrelevant.
+private theorem eq_route_of_weight_ne_zero (σ : choice.Scheduler)
+    (p : FirstHitPath (none : Option Bool) ({some true} : Set (Option Bool)))
+    (hp : p.weight choice σ ≠ 0) : p = route (σ 0 initialHistory).val := by
+  obtain ⟨n, states, start, last, before⟩ := p
+  cases n with
+  | zero => simp [start] at last
+  | succ n =>
+    have h₁ := choice_path_step σ ⟨n + 1, states, start, last, before⟩ hp 0
+    change states (Fin.succ (0 : Fin (n + 1))) =
+      branchNext (states 0) (σ 0 (Fin.take 1 (by omega) states)).val at h₁
+    rw [initial_prefix states start, start] at h₁
+    cases ha : (σ 0 initialHistory).val with
+    | false =>
+      have ht : states (Fin.succ (0 : Fin (n + 1))) = some true := by
+        simpa [branchNext, ha] using h₁
+      cases n with
+      | zero =>
+        have hs : states = direct.states := by
+          funext i
+          refine Fin.cases start (fun j => ?_) i
+          rw [Subsingleton.elim j 0]
+          exact ht
+        subst states
+        rfl
+      | succ n => exact (before 1 (show states (Fin.succ (0 : Fin (n + 2))) ∈ _ from ht)).elim
+    | true =>
+      have hm : states (Fin.succ (0 : Fin (n + 1))) = some false := by
+        simpa [branchNext, ha] using h₁
+      cases n with
+      | zero =>
+        change states (Fin.succ (0 : Fin 1)) = some true at last
+        rw [hm] at last
+        cases last
+      | succ n =>
+        have h₂ := choice_path_step σ ⟨n + 2, states, start, last, before⟩ hp 1
+        change states (Fin.succ (1 : Fin (n + 2))) =
+          branchNext (states (Fin.succ (0 : Fin (n + 2)))) _ at h₂
+        rw [hm] at h₂
+        have ht : states (Fin.succ (1 : Fin (n + 2))) = some true := by
+          simpa [branchNext] using h₂
+        cases n with
+        | zero =>
+          have hs : states = detour.states := by
+            funext i
+            refine Fin.cases start (fun j => ?_) i
+            refine Fin.cases hm (fun k => ?_) j
+            rw [Subsingleton.elim k 0]
+            exact ht
+          subst states
+          rfl
+        | succ n => exact (before 2 (show states (Fin.succ (1 : Fin (n + 3))) ∈ _ from ht)).elim
+
+private theorem route_weight (σ : choice.Scheduler) :
+    (route (σ 0 initialHistory).val).weight choice σ = 1 := by
+  cases ha : (σ 0 initialHistory).val with
+  | false =>
+    change direct.weight choice σ = 1
+    unfold FirstHitPath.weight
+    change (∏ i : Fin 1, _) = 1
+    rw [Fin.prod_univ_one]
+    change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) direct.states)).val) (some true) = 1
+    rw [initial_prefix direct.states rfl, ha]
+    exact PMF.pure_apply_self _
+  | true =>
+    change detour.weight choice σ = 1
+    unfold FirstHitPath.weight
+    change (∏ i : Fin 2, _) = 1
+    rw [Fin.prod_univ_two]
+    change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) detour.states)).val) (some false) *
+      PMF.pure (branchNext (some false) _) (some true) = 1
+    rw [initial_prefix detour.states rfl, ha]
+    simp [branchNext]
+
+private theorem route_reward (a : Bool) : (route a).reward choice = if a then 6 else 2 := by
+  cases a with
+  | false =>
+    change direct.reward choice = 2
+    unfold FirstHitPath.reward
+    change (∑ i : Fin 1, _) = 2
+    rw [Fin.sum_univ_one]
+    rfl
+  | true =>
+    change detour.reward choice = 6
+    unfold FirstHitPath.reward
+    change (∑ i : Fin 2, _) = 6
+    rw [Fin.sum_univ_two]
+    change (2 : ℝ≥0∞) + 4 = 6
+    norm_num
+
+-- Compute both sums for every scheduler, independently of expectedTargetReward.
+private theorem choice_sums (σ : choice.Scheduler) :
+    (∑' p : FirstHitPath none ({some true} : Set (Option Bool)), p.weight choice σ) = 1 ∧
+      (∑' p : FirstHitPath none ({some true} : Set (Option Bool)),
+        p.weight choice σ * p.reward choice) = if (σ 0 initialHistory).val then 6 else 2 := by
+  classical
+  let p₀ := route (σ 0 initialHistory).val
+  have hz (p : FirstHitPath none ({some true} : Set (Option Bool))) (hp : p ≠ p₀) :
+      p.weight choice σ = 0 := by
+    by_contra h
+    exact hp (eq_route_of_weight_ne_zero σ p h)
+  constructor
+  · rw [tsum_eq_single p₀ hz, route_weight]
+  · rw [tsum_eq_single p₀ (fun p hp => by rw [hz p hp, zero_mul]), route_weight, one_mul, route_reward]
+
+-- Every scheduler hits with probability one; the two constant-action schedulers
+-- have rewards 2 and 6. The definition must choose the larger, not the smaller.
+example : choice.expectedTargetReward none {some true} ⟨some true, rfl⟩ = 6 := by
+  let : Nonempty choice.Scheduler := ⟨chooseAction false⟩
+  simp only [StateRewardMDP.expectedTargetReward, fun σ => (choice_sums σ).1, iInf_const,
+    ite_true, fun σ => (choice_sums σ).2]
+  apply le_antisymm
+  · exact iSup_le fun σ => by split <;> norm_num
+  · exact le_iSup_of_le (chooseAction true) le_rfl
+
 end Cslib.Algorithms.Lean.MarkovDecision.Tests

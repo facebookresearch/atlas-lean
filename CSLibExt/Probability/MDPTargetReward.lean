@@ -13,11 +13,16 @@ public import CSLibExt.Algorithms.Lean.MDP.StateReward
 /-!
 # Expected reward of reaching a target in a Markov decision process
 
-For a Markov decision process with countable states, finite actions, and extended nonnegative
-state rewards, and a nonempty target, we sum weights of finite first-hit paths. This gives the
-reward up to but excluding the first visit, maximized over deterministic state-history schedulers
-if the infimum of their hit probabilities is one, with value `∞` otherwise. The formula only
-uses finite paths; it does not construct a measure on infinite trajectories.
+Consider a Markov decision process with countable states, finite actions, and extended
+nonnegative state rewards, and a nonempty target. For each deterministic state-history
+scheduler, summing the weights of finite first-hit paths gives the hit probability; summing
+those weights times the cumulative rewards gives the weighted reward sum. The cumulative
+reward excludes the first target state. If the infimum of hit probabilities over schedulers
+is `1`, the expected target reward is the supremum of the weighted reward sums over those
+schedulers. Otherwise it is `∞`. No measure on infinite trajectories is needed.
+
+Following the roadmap, this extends the finite nonnegative state rewards in ESOP 2016, §4,
+to allow `∞` as a state reward.
 
 ## References
 
