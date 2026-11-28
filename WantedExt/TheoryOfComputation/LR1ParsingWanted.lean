@@ -19,9 +19,19 @@ condition is stated as conflict-freedom of the LR(1) action table of
 the augmented grammar (a fresh start symbol `S'` with the production
 `S' → S`), indexed by viable prefix and one-letter lookahead: for
 every viable prefix `π` and lookahead `ℓ`, at most one reduce handle
-applies, a reduce handle and a shift on `ℓ` never both apply, and no
-reduce handle applies at viable prefix `[S]` with lookahead `none`,
-where the augmented grammar accepts. Comparing only
+applies, and a reduce handle and a shift on `ℓ` never both apply. At
+`[S]` with end of input the augmented grammar accepts; no reduction
+by an original production may compete with that action. The actions
+are read off rightmost derivations: a reduce action counts only when
+a rightmost derivation reaches its handle with a terminal word after
+it. When every nonterminal reachable from `S` derives a terminal
+word, this is conflict-freedom of the canonical LR(1) table of the
+augmented grammar. Without that restriction the canonical table can
+have a conflict that no rightmost derivation reaches: for
+`S → a | A a U` with `A → ε` and no production for `U`, its initial
+state both shifts `a` and reduces by `A → ε` on lookahead `a`, yet
+`IsLR1` holds, since `A a U` derives no terminal word, so `A` is
+never rewritten in a rightmost derivation. Comparing only
 two reductions with the same viable prefix would miss shift/reduce
 conflicts: the even-palindrome grammar `S → 0 S 0 | 1 S 1 | ε` has a
 shift/reduce conflict at viable prefix `[0]` with lookahead `0`
@@ -132,12 +142,22 @@ reduce action at viable prefix `[S]` with lookahead `none` is the
 accept action, and it adds no other shift or reduce action. So for
 every viable prefix `π` and lookahead `ℓ`, any two reduce actions with
 that prefix and lookahead have the same handle (the same left
-context, nonterminal, and production output), no reduce action
-coexists with a shift action on `ℓ`, and no reduce action has prefix
-`[S]` and lookahead `none`. The first clause rules out reduce/reduce
-conflicts, the second shift/reduce conflicts, and the third conflicts
-with the accept action; without it, the ambiguous grammar `S → S | a`
-would count as LR(1).
+context, nonterminal, and production output), and no reduce action
+coexists with a shift action on `ℓ`. At `[S]` with end of input the
+augmented grammar accepts; no reduction by an original production
+(`IsReduceAction g`) may compete with that action. The first clause
+rules out reduce/reduce conflicts, the second shift/reduce conflicts,
+and the third conflicts with the accept action; without it, the
+ambiguous grammar `S → S | a` would count as LR(1). The actions are
+read off rightmost derivations (`IsReduceAction`, `IsShiftAction`):
+a reduce action counts only when a rightmost derivation reaches its
+handle with a terminal word after it. When every nonterminal
+reachable from `S` derives a terminal word, this is conflict-freedom
+of the canonical LR(1) table of the augmented grammar; otherwise that
+table can have a conflict no rightmost derivation reaches, as for
+`S → a | A a U` with `A → ε` and no production for `U`, which
+satisfies `IsLR1` although the canonical initial state both shifts
+`a` and reduces by `A → ε` on lookahead `a`.
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
