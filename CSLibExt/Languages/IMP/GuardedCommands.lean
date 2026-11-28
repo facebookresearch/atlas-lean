@@ -34,22 +34,22 @@ namespace Cslib.IMP.Guarded
 
 variable {Basic : Type*}
 
+/-- **Guarded command.** An arm `B → SL` consists of an IMP Boolean expression `B` and a
+nonempty sequence `SL` of statements. Its body executes `head` first, followed by the statements
+of `tail` in list order. -/
+structure Arm (Statement : Type*) where
+  guard : BExp
+  head : Statement
+  tail : List Statement
+
 /-- **Statements of the guarded-command language.** A statement is a basic statement from the
 chosen type `Basic`, an alternative (`if … fi`), or a repetition (`do … od`). Each construct
-has a nonempty finite collection of arms, represented by a first arm and the remaining arms.
-An arm pairs an IMP Boolean guard with a nonempty body, given by its first statement and the
-list of remaining statements in execution order. -/
+has a nonempty finite collection of arms over `Stmt Basic`, represented by a first arm and the
+remaining arms. -/
 inductive Stmt (Basic : Type*) where
   | basic (stmt : Basic)
-  | alternative (first : BExp × Stmt Basic × List (Stmt Basic))
-      (rest : List (BExp × Stmt Basic × List (Stmt Basic)))
-  | repetition (first : BExp × Stmt Basic × List (Stmt Basic))
-      (rest : List (BExp × Stmt Basic × List (Stmt Basic)))
-
-/-- **Guarded command.** An arm `B → SL` consists of an IMP Boolean expression `B` and a
-nonempty sequence `SL` of guarded-language statements over `Basic`, represented by its head
-and tail. -/
-abbrev Arm (Basic : Type*) := BExp × Stmt Basic × List (Stmt Basic)
+  | alternative (first : Arm (Stmt Basic)) (rest : List (Arm (Stmt Basic)))
+  | repetition (first : Arm (Stmt Basic)) (rest : List (Arm (Stmt Basic)))
 
 /-- **Guarded-command configurations.** A running configuration holds its pending statements
 in execution order and the current IMP state. Proper termination returns a final IMP state;
@@ -82,19 +82,19 @@ inductive Step (execBasic : Basic → State → State → Prop) : Config Basic �
   | finish (state) : Step execBasic (.run [] state) (.done state)
   | basic {stmt pending state next} (exec : execBasic stmt state next) :
       Step execBasic (.run (.basic stmt :: pending) state) (.run pending next)
-  | alternativeChoose {first rest pending state guard head tail}
-      (member : (guard, head, tail) ∈ first :: rest) (enabled : guard.eval state = true) :
+  | alternativeChoose {first rest pending state} {arm : Arm (Stmt Basic)}
+      (member : arm ∈ first :: rest) (enabled : arm.guard.eval state = true) :
       Step execBasic (.run (.alternative first rest :: pending) state)
-        (.run (head :: (tail ++ pending)) state)
+        (.run (arm.head :: (arm.tail ++ pending)) state)
   | alternativeAbort {first rest pending state}
-      (disabled : ∀ arm : Arm Basic, arm ∈ first :: rest → arm.1.eval state = false) :
+      (disabled : ∀ arm : Arm (Stmt Basic), arm ∈ first :: rest → arm.guard.eval state = false) :
       Step execBasic (.run (.alternative first rest :: pending) state) .abort
-  | repetitionChoose {first rest pending state guard head tail}
-      (member : (guard, head, tail) ∈ first :: rest) (enabled : guard.eval state = true) :
+  | repetitionChoose {first rest pending state} {arm : Arm (Stmt Basic)}
+      (member : arm ∈ first :: rest) (enabled : arm.guard.eval state = true) :
       Step execBasic (.run (.repetition first rest :: pending) state)
-        (.run (head :: (tail ++ (.repetition first rest :: pending))) state)
+        (.run (arm.head :: (arm.tail ++ (.repetition first rest :: pending))) state)
   | repetitionExit {first rest pending state}
-      (disabled : ∀ arm : Arm Basic, arm ∈ first :: rest → arm.1.eval state = false) :
+      (disabled : ∀ arm : Arm (Stmt Basic), arm ∈ first :: rest → arm.guard.eval state = false) :
       Step execBasic (.run (.repetition first rest :: pending) state) (.run pending state)
 
 end Cslib.IMP.Guarded

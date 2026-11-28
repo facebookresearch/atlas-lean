@@ -19,7 +19,7 @@ local notation "ImpSteps" => Relation.ReflTransGen ImpStep
 
 private def zero : State := fun _ => 0
 
-private def disabled : Arm Cmd := (.truth false, .basic .skip, [])
+private def disabled : Arm (Stmt Cmd) := Arm.mk (.truth false) (.basic .skip) []
 
 -- The same false guard aborts an alternative but lets a repetition continue in the same state.
 example (next : Config Cmd) :
@@ -29,7 +29,7 @@ example (next : Config Cmd) :
     cases step with
     | alternativeChoose member enabled =>
       cases List.mem_singleton.mp member
-      simp at enabled
+      simp [disabled] at enabled
     | alternativeAbort => rfl
   · rintro rfl
     exact .alternativeAbort (by simp [disabled])
@@ -42,7 +42,7 @@ example (next : Config Cmd) :
     cases step with
     | repetitionChoose member enabled =>
       cases List.mem_singleton.mp member
-      simp at enabled
+      simp [disabled] at enabled
     | repetitionExit => rfl
   · rintro rfl
     exact .repetitionExit (by simp [disabled])
@@ -63,12 +63,12 @@ example (next : Config Unit) : ¬ Step (fun _ _ _ => False) (.run [.basic ()] ze
 
 private def put (n : Nat) : Stmt Cmd := .basic (.assign 0 (.const n))
 
-private def one : Arm Cmd := (.truth true, put 1, [])
-private def two : Arm Cmd := (.truth true, put 2, [])
+private def one : Arm (Stmt Cmd) := Arm.mk (.truth true) (put 1) []
+private def two : Arm (Stmt Cmd) := Arm.mk (.truth true) (put 2) []
 
 -- A false first guard does not prevent either later arm from running. Reordering the later arms
 -- and repeating one of them gives the same two next configurations and no abort.
-private theorem alternative_results (rest : List (Arm Cmd))
+private theorem alternative_results (rest : List (Arm (Stmt Cmd)))
     (members : ∀ arm, arm ∈ rest ↔ arm = one ∨ arm = two) (next : Config Cmd) :
     ImpStep (.run [.alternative disabled rest] zero) next ↔
       next = .run [put 1] zero ∨ next = .run [put 2] zero := by
@@ -80,7 +80,7 @@ private theorem alternative_results (rest : List (Arm Cmd))
     | alternativeChoose member enabled =>
       rcases List.mem_cons.mp member with h | h
       · cases h
-        simp at enabled
+        simp [disabled] at enabled
       · rcases (members _).mp h with h | h
         · cases h
           exact Or.inl rfl
@@ -90,10 +90,8 @@ private theorem alternative_results (rest : List (Arm Cmd))
       have disabledOne := allFalse one oneMember
       simp [one] at disabledOne
   · rintro (rfl | rfl)
-    · exact .alternativeChoose (guard := .truth true) (head := put 1) (tail := []) oneMember
-        (BExp.eval_truth true zero)
-    · exact .alternativeChoose (guard := .truth true) (head := put 2) (tail := []) twoMember
-        (BExp.eval_truth true zero)
+    · exact .alternativeChoose oneMember (BExp.eval_truth true zero)
+    · exact .alternativeChoose twoMember (BExp.eval_truth true zero)
 
 example (next : Config Cmd) :
     (ImpStep (.run [.alternative disabled [one, two]] zero) next ↔
@@ -120,21 +118,24 @@ example :
     ImpStep (.run [.repetition disabled [one, two]] zero)
       (.run [put 2, .repetition disabled [one, two]] zero) := by
   constructor
-  · exact .repetitionChoose (guard := .truth true) (head := put 1) (tail := [])
-      (List.mem_cons_of_mem _ (List.mem_cons_self ..)) (BExp.eval_truth true zero)
-  · exact .repetitionChoose (guard := .truth true) (head := put 2) (tail := [])
+  · exact .repetitionChoose (arm := one) (List.mem_cons_of_mem _ (List.mem_cons_self ..))
+      (BExp.eval_truth true zero)
+  · exact .repetitionChoose (arm := two)
       (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)))
       (BExp.eval_truth true zero)
 
-private def maxLeft : Arm Cmd := (.le (.var 1) (.var 0), .basic (.assign 2 (.var 0)), [])
-private def maxRight : Arm Cmd := (.le (.var 0) (.var 1), .basic (.assign 2 (.var 1)), [])
+private def maxLeft : Arm (Stmt Cmd) :=
+  Arm.mk (.le (.var 1) (.var 0)) (.basic (.assign 2 (.var 0))) []
+
+private def maxRight : Arm (Stmt Cmd) :=
+  Arm.mk (.le (.var 0) (.var 1)) (.basic (.assign 2 (.var 1))) []
 
 -- The enabled assignments in Dijkstra's maximum example are checked directly with IMP semantics.
 example (s : State) :
-    (maxLeft.1.eval s = true ∨ maxRight.1.eval s = true) ∧
-    (maxLeft.1.eval s = true → ∀ final, BigStep (.assign 2 (.var 0)) s final →
+    (maxLeft.guard.eval s = true ∨ maxRight.guard.eval s = true) ∧
+    (maxLeft.guard.eval s = true → ∀ final, BigStep (.assign 2 (.var 0)) s final →
       final 2 = max (s 0) (s 1)) ∧
-    (maxRight.1.eval s = true → ∀ final, BigStep (.assign 2 (.var 1)) s final →
+    (maxRight.guard.eval s = true → ∀ final, BigStep (.assign 2 (.var 1)) s final →
       final 2 = max (s 0) (s 1)) := by
   simp only [maxLeft, maxRight, BExp.eval_le_eq_true, AExp.eval_var, BigStep.assign_iff]
   refine ⟨Nat.le_total _ _, ?_, ?_⟩
@@ -146,24 +147,25 @@ example (s : State) :
 -- Client: at a tie, the second arm can run even though the first arm is also enabled.
 example :
     ImpSteps (.run [.alternative maxLeft [maxRight]] zero) (.done (Function.update zero 2 0)) := by
-  have enabled : maxRight.1.eval zero = true := by simp [maxRight, zero]
+  have enabled : maxRight.guard.eval zero = true := by simp [maxRight, zero]
   have assign : BigStep (.assign 2 (.var 1)) zero (Function.update zero 2 0) :=
     BigStep.assign_iff.mpr (by simp [zero])
-  refine .head (Step.alternativeChoose (guard := maxRight.1) (head := maxRight.2.1)
-    (tail := maxRight.2.2) (List.mem_cons_of_mem _ (List.mem_singleton_self _)) enabled) ?_
+  refine .head (Step.alternativeChoose (List.mem_cons_of_mem _ (List.mem_singleton_self _))
+    enabled) ?_
   exact .head (Step.basic assign) (.single (.finish _))
 
 private def positive : BExp := .le (.const 1) (.var 0)
 private def snapshot : Cmd := .assign 1 (.var 0)
 private def decrement : Cmd := .assign 0 (.sub (.var 0) (.const 1))
-private def countdownArm : Arm Cmd := (positive, .basic snapshot, [.basic decrement])
+private def countdownArm : Arm (Stmt Cmd) := Arm.mk positive (.basic snapshot) [.basic decrement]
 private def countdown : Stmt Cmd := .repetition countdownArm []
 
 -- An enabled repetition cannot exit early. Its body precedes the rescheduled repetition.
 example (next : Config Cmd) :
     ImpStep (.run [countdown] (Function.update zero 0 2)) next ↔
       next = .run [.basic snapshot, .basic decrement, countdown] (Function.update zero 0 2) := by
-  have enabled : positive.eval (Function.update zero 0 2) = true := by simp [positive]
+  have enabled : countdownArm.guard.eval (Function.update zero 0 2) = true := by
+    simp [countdownArm, positive]
   constructor
   · intro step
     cases step with
@@ -174,10 +176,9 @@ example (next : Config Cmd) :
       have disabledGuard := allFalse countdownArm (List.mem_singleton_self _)
       exact (Bool.eq_false_iff.mp disabledGuard enabled).elim
   · rintro rfl
-    exact .repetitionChoose (guard := positive) (head := .basic snapshot) (tail := [.basic decrement])
-      (List.mem_singleton_self _) enabled
+    exact .repetitionChoose (arm := countdownArm) (List.mem_singleton_self _) enabled
 
-private theorem countdown_iteration (s : State) (enabled : positive.eval s = true) :
+private theorem countdown_iteration (s : State) (enabled : countdownArm.guard.eval s = true) :
     ImpSteps (.run [countdown] s)
       (.run [countdown] (Function.update (Function.update s 1 (s 0)) 0 (s 0 - 1))) := by
   let middle := Function.update s 1 (s 0)
@@ -185,8 +186,8 @@ private theorem countdown_iteration (s : State) (enabled : positive.eval s = tru
     BigStep.assign_iff.mpr (by simp [middle])
   have takeDecrement : BigStep decrement middle (Function.update middle 0 (s 0 - 1)) :=
     BigStep.assign_iff.mpr (by simp [middle])
-  refine .head (Step.repetitionChoose (first := countdownArm) (guard := positive)
-    (head := .basic snapshot) (tail := [.basic decrement]) (List.mem_singleton_self _) enabled) ?_
+  refine .head (Step.repetitionChoose (first := countdownArm) (arm := countdownArm)
+    (List.mem_singleton_self _) enabled) ?_
   exact .head (Step.basic takeSnapshot) (.single (Step.basic takeDecrement))
 
 -- Two iterations: the loop tests the guard again after both assignments, and the final
@@ -198,9 +199,9 @@ example : ∃ final, ImpSteps (.run [countdown] (Function.update zero 0 2)) (.do
   let s2 := Function.update (Function.update s1 1 1) 0 0
   refine ⟨s2, ?_, by simp [s2], by simp [s2]⟩
   have first : ImpSteps (.run [countdown] s0) (.run [countdown] s1) :=
-    countdown_iteration s0 (by simp [positive, s0])
+    countdown_iteration s0 (by simp [countdownArm, positive, s0])
   have second : ImpSteps (.run [countdown] s1) (.run [countdown] s2) :=
-    countdown_iteration s1 (by simp [positive, s1])
+    countdown_iteration s1 (by simp [countdownArm, positive, s1])
   have exit : ImpStep (.run [countdown] s2) (.run [] s2) := by
     apply Step.repetitionExit
     simp only [List.mem_singleton]
