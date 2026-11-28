@@ -1,6 +1,6 @@
 # Bludov's theorem on right-orderable Frobenius complements
 
-For every group $K$ and every a nontrivial right-orderable group $R$, one carrying a linear order with $a \le b \Rightarrow ac \le bc$, there is a Frobenius group $G$ with kernel $F$ and complement $H$ isomorphic to $R$ such that $K$ embeds in $F$. In particular every nontrivial right-orderable group is a Frobenius complement, and every group embeds in a Frobenius kernel. Here $G$ is a Frobenius group with kernel $F$ and complement $H$ when $F$ is a normal subgroup, $F \cap H = 1$, $FH = G$, $F \ne 1$, $H \ne 1$, $H \cap gHg^{-1} = 1$ for every $g \in G \setminus H$, and the nonidentity elements of $F$ are exactly the elements of $G$ lying in no conjugate of $H$.
+For every group $K$ and every nontrivial right-orderable group $R$, one carrying a linear order with $a \le b \Rightarrow ac \le bc$, there is a Frobenius group $G$ with kernel $F$ and complement $H$ isomorphic to $R$ such that $K$ embeds in $F$. In particular every nontrivial right-orderable group is a Frobenius complement, and every group embeds in a Frobenius kernel. Here $G$ is a Frobenius group with kernel $F$ and complement $H$ when $F$ is a normal subgroup, $F \cap H = 1$, $FH = G$, $F \ne 1$, $H \ne 1$, $H \cap gHg^{-1} = 1$ for every $g \in G \setminus H$, and the nonidentity elements of $F$ are exactly the elements of $G$ lying in no conjugate of $H$.
 
 ## Sources
 
