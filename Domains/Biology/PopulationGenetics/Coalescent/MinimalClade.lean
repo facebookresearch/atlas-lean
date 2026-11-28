@@ -40,11 +40,12 @@ in the first state of the jump chain in which `I` is not alone (`minimalClade`).
 `X_n = |C_I(Π_{E_n})|`, for `I` uniform and independent of the coalescent, is the **minimal
 clade size** (`minimalCladeSize I ω`, on the probability space `individualMeasure Λ n`).
 
-**Theorem** (Freund and Siri-Jégousse 2014, Theorem 2.2). In the Bolthausen–Sznitman
-`n`-coalescent, `n ≥ 2`, `X_n` takes values in `{2, …, n}`, `X_n - 1` has the law of the size of
-a uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers
-(`ChineseRestaurant.uniformTableSize`), and `log X_n / log n` converges in distribution to the
-uniform law on `[0, 1]`.
+**Theorem** (Freund and Siri-Jégousse 2014, Theorem 1; Theorem 2.2 of the preprint
+arXiv:1301.2908v2). In the Bolthausen–Sznitman `n`-coalescent, `n ≥ 2`, `X_n - 1` has the law of
+the size of a uniformly chosen table of the standard Chinese restaurant process with `n - 1`
+customers (`ChineseRestaurant.uniformTableSize`), and `log X_n / log n` converges in distribution
+to the uniform law on `[0, 1]`. In particular `X_n` takes values in `{2, …, n}`, which the
+preprint's Theorem 2.2 also states.
 
 Freund and Siri-Jégousse deduce the law from the construction of the jump chain by cutting a
 random recursive tree (Goldschmidt and Martin 2005). Here it is proved from the first-jump
@@ -89,7 +90,11 @@ convergence in distribution (inverse transform sampling,
 ## References
 
 * F. Freund and A. Siri-Jégousse, *Minimal clade size in the Bolthausen–Sznitman coalescent*,
-  J. Appl. Probab. 51 (2014), 657–668, Theorem 2.2 and Lemma 2.3.
+  J. Appl. Probab. 51 (2014), 657–668, doi:10.1239/jap/1409932665, Theorem 1 (p. 661) and
+  Lemma 2(c) with the remark after it (p. 662); in the preprint arXiv:1301.2908v2 these are
+  Theorem 2.2 and Lemma 2.3 c).
+* S. Sagitov, *The general coalescent with asynchronous mergers of ancestral lines*,
+  J. Appl. Probab. 36 (1999), 1116–1125.
 * C. Goldschmidt and J. B. Martin, *Random recursive trees and the Bolthausen–Sznitman
   coalescent*, Electron. J. Probab. 10 (2005), 718–745.
 * J. Pitman, *Coalescents with multiple collisions*, Ann. Probab. 27 (1999), 1870–1902.
@@ -369,20 +374,6 @@ private lemma cladeWeight_rec {a r : ℕ} (hm : 1 ≤ a + r) :
 
 /-! ### The minimal clade, one jump at a time -/
 
-private lemma toReal_map_apply {α β : Type*} [Fintype α] [DecidableEq β] (p : PMF α)
-    (f : α → β) (b : β) :
-    ((p.map f) b).toReal = ∑ a, (p a).toReal * if f a = b then 1 else 0 := by
-  rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦ by
-    split_ifs <;> simp [PMF.apply_ne_top]]
-  refine sum_congr rfl fun a _ ↦ ?_
-  by_cases h : f a = b <;> simp [h, Ne.symm]
-
-private lemma toReal_bind_apply {α β : Type*} [Fintype α] (p : PMF α) (g : α → PMF β)
-    (b : β) : ((p.bind g) b).toReal = ∑ a, (p a).toReal * ((g a) b).toReal := by
-  rw [PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦
-    ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
-  simp_rw [ENNReal.toReal_mul]
-
 /-- An expectation over one jump of the Bolthausen–Sznitman coalescent with at least two
 blocks: a set `s` of blocks merges with probability `λ_{b, |s|} / λ_b`. -/
 private lemma sum_ctmcJumpPMF_volume {π : SamplePartition n} (hb : 2 ≤ #π.parts)
@@ -559,7 +550,7 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
   have hcardO : #(π.parts.erase {i}) = #π.parts - 1 := card_erase_of_mem hmem
   have hOp : π.parts.erase {i} ⊆ π.parts := erase_subset _ _
   have hiO : {i} ∉ π.parts.erase {i} := notMem_erase _ _
-  rw [map_ctmcJumpPath_minimalClade_succ_of_eq _ hi, toReal_bind_apply,
+  rw [map_ctmcJumpPath_minimalClade_succ_of_eq _ hi, PMF.toReal_bind_apply_of_fintype,
     sum_ctmcJumpPMF_volume h2 fun π' ↦
       (((ctmcJumpPath (isRateMatrix_rateMatrix volume n) k π').map (minimalClade i)) T).toReal]
   have hpw : π.parts.powerset = (insert {i} (π.parts.erase {i})).powerset := by
@@ -727,7 +718,7 @@ private lemma map_ctmcJumpPath_card_minimalClade {n : ℕ} (hn : 2 ≤ n) (i : F
   rw [← ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
   have hcomp : (fun ps : List (SamplePartition n) ↦ #(minimalClade i ps)) =
       Finset.card ∘ minimalClade i := rfl
-  rw [hcomp, ← PMF.map_comp, toReal_map_apply]
+  rw [hcomp, ← PMF.map_comp, PMF.toReal_map_apply_of_fintype]
   simp_rw [toReal_cladeLaw i (n - 1) ⊥ (by omega) (by omega) hpart, hbot, sum_mul]
   rw [sum_comm]
   have hinner : ∀ A ∈ ((⊥ : SamplePartition n).parts.erase {i}).powerset,
@@ -801,8 +792,8 @@ theorem measurable_minimalCladeSize_prod (n : ℕ) :
       minimalCladeSize p.1 p.2 :=
   measurable_from_prod_countable_right fun i ↦ measurable_minimalCladeSize i
 
-/-- **The minimal clade size of the Bolthausen–Sznitman coalescent is a uniform Chinese
-restaurant table** (Freund–Siri-Jégousse 2014, Theorem 2.2): for `n ≥ 2`, the minimal clade
+/-- **The minimal clade size of the Bolthausen–Sznitman coalescent is a uniform Chinese restaurant
+table** (Freund–Siri-Jégousse 2014, Theorem 1; preprint Theorem 2.2): for `n ≥ 2`, the minimal clade
 size `X_n` of a uniformly chosen individual is `j + 1`, where `j` has the law of the size of a
 uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers. -/
 theorem map_individualMeasure_minimalCladeSize {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
@@ -1160,11 +1151,12 @@ private lemma tendstoInDistribution_log_cladeSizeLaw :
   exact hlim.congr fun n ↦ Subtype.ext (h1 n)
 
 /-- **The minimal clade size of the Bolthausen–Sznitman coalescent is of order `n ^ U`**
-(Freund–Siri-Jégousse 2014, Theorem 2.2; Goldschmidt–Martin 2005): `log X_n / log n` converges
-in distribution, as `n → ∞`, to a uniform random variable on `[0, 1]`. Here `X_n` is the minimal
-clade size of a uniformly chosen individual of the Bolthausen–Sznitman `n`-coalescent, on the
-probability space `individualMeasure volume n`; the sequence is indexed by `n + 1`, so that the
-sample is never empty. The limit is the identity of `unitInterval` under its Lebesgue measure. -/
+(Freund–Siri-Jégousse 2014, Theorem 1; preprint Theorem 2.2; Goldschmidt–Martin 2005):
+`log X_n / log n` converges in distribution, as `n → ∞`, to a uniform random variable on `[0, 1]`.
+Here `X_n` is the minimal clade size of a uniformly chosen individual of the Bolthausen–Sznitman
+`n`-coalescent, on the probability space `individualMeasure volume n`; the sequence is indexed by
+`n + 1`, so that the sample is never empty. The limit is the identity of `unitInterval` under its
+Lebesgue measure. -/
 theorem tendstoInDistribution_log_minimalCladeSize :
     TendstoInDistribution
       (fun (n : ℕ) (p : Fin (n + 1) × (ℕ → (SamplePartition (n + 1) →
@@ -1186,15 +1178,16 @@ theorem tendstoInDistribution_log_minimalCladeSize :
   rfl
 
 /-- **Minimal clade size is a uniform Chinese restaurant table** (Freund–Siri-Jégousse 2014,
-Theorem 2.2). Let `X_n` be the minimal clade size of an individual `I` chosen uniformly from the
-sample of the Bolthausen–Sznitman `n`-coalescent (`Λ` = Lebesgue measure on `[0, 1]`): the size
-of the block of `I` right after the first merger in which `I` takes part
-(`minimalCladeSize I ω`, on the probability space `individualMeasure volume n`). For every
-`n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely and `X_n - 1` has the law of the size of
-a uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers
-(`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n` converges in distribution, as
-`n → ∞`, to a uniform random variable on `[0, 1]` (the identity of `unitInterval` under its
-Lebesgue measure). -/
+Theorem 1; Theorem 2.2 of the preprint arXiv:1301.2908v2). Let `X_n` be the minimal clade size of an
+individual `I` chosen uniformly from the sample of the Bolthausen–Sznitman `n`-coalescent (`Λ` =
+Lebesgue measure on `[0, 1]`): the size of the block of `I` right after the first merger in which
+`I` takes part (`minimalCladeSize I ω`, on the probability space `individualMeasure volume n`). For
+every `n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely (which the preprint's Theorem 2.2
+states and the published Theorem 1 leaves to the law) and `X_n - 1` has the law of the size of a
+uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers
+(`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n` converges in distribution, as `n → ∞`,
+to a uniform random variable on `[0, 1]` (the identity of `unitInterval` under its Lebesgue
+measure). -/
 theorem minimalClade_bolthausenSznitman :
     (∀ (n : ℕ) [NeZero n], 2 ≤ n →
       (∀ᵐ p ∂individualMeasure volume n, minimalCladeSize p.1 p.2 ∈ Set.Icc 2 n) ∧
