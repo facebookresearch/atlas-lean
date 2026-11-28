@@ -95,10 +95,15 @@ private def moduleAction : T →* End V where
   toFun a := if a = 0 then End.of e else 1
   map_one' := by simp
   map_mul' a b := by
+    change (if a * b = (0 : T) then End.of e else 1) =
+      (if a = (0 : T) then End.of e else 1) *
+        (if b = (0 : T) then End.of e else 1)
     fin_cases a <;> fin_cases b
     all_goals
-      apply End.ext
-      simp [End.mul_asHom, e_square]
+      simp only [zero_mul, mul_zero, one_mul, mul_one, if_pos rfl,
+        if_neg (one_ne_zero : (1 : T) ≠ 0)]
+    apply End.ext
+    exact e_square.symm
 
 private abbrev moduleDiagram : J ⥤ C := SingleObj.functor moduleAction
 
@@ -165,18 +170,29 @@ private def cochainAction : T →* End K where
   toFun a := if a = 0 then End.of ke else 1
   map_one' := by simp
   map_mul' a b := by
+    change (if a * b = (0 : T) then End.of ke else 1) =
+      (if a = (0 : T) then End.of ke else 1) *
+        (if b = (0 : T) then End.of ke else 1)
     fin_cases a <;> fin_cases b
     all_goals
-      apply End.ext
-      simp [End.mul_asHom, ke_square]
+      simp only [zero_mul, mul_zero, one_mul, mul_one, if_pos rfl,
+        if_neg (one_ne_zero : (1 : T) ≠ 0)]
+    apply End.ext
+    exact ke_square.symm
 
 private abbrev diagram : J ⥤ CochainComplex C ℤ := SingleObj.functor cochainAction
 
 private lemma diagram_map_f {X Y : J} (a : X ⟶ Y) (n : ℤ) :
     (diagram.map a).f n = moduleDiagram.map a := by
-  by_cases ha : (a : T) = 0
-  · simp [diagram, moduleDiagram, SingleObj.functor, cochainAction, moduleAction, ha, ke]
-  · simp [diagram, moduleDiagram, SingleObj.functor, cochainAction, moduleAction, ha]
+  cases X
+  cases Y
+  change (if a = (0 : T) then End.of ke else 1).asHom.f n =
+    (if a = (0 : T) then End.of e else 1).asHom
+  by_cases ha : a = (0 : T)
+  · rw [if_pos ha, if_pos ha]
+    rfl
+  · rw [if_neg ha, if_neg ha]
+    rfl
 
 private abbrev cocone : Cocone diagram where
   pt := L
@@ -185,7 +201,9 @@ private abbrev cocone : Cocone diagram where
     naturality X Y a := by
       apply HomologicalComplex.hom_ext
       intro n
-      simpa only [HomologicalComplex.comp_f, diagram_map_f] using moduleCocone.w a
+      change (diagram.map a).f n ≫ π = π
+      rw [diagram_map_f]
+      exact moduleCocone.w a
   }
 
 private abbrev evaluated (s : Cocone diagram) (n : ℤ) : Cocone moduleDiagram where
@@ -193,8 +211,11 @@ private abbrev evaluated (s : Cocone diagram) (n : ℤ) : Cocone moduleDiagram w
   ι := {
     app j := (s.ι.app j).f n
     naturality X Y a := by
+      change moduleDiagram.map a ≫ (s.ι.app Y).f n = (s.ι.app X).f n
       have h := congrArg (fun f : K ⟶ s.pt => f.f n) (s.w a)
-      simpa only [HomologicalComplex.comp_f, diagram_map_f] using h
+      change (diagram.map a).f n ≫ (s.ι.app Y).f n = (s.ι.app X).f n at h
+      rw [diagram_map_f] at h
+      exact h
   }
 
 private def desc (s : Cocone diagram) : L ⟶ s.pt where
