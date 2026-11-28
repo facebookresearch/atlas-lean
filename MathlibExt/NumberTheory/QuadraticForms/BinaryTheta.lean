@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.RCLike.Sqrt
 
 /-!
 # The theta function of a positive definite binary form
@@ -27,8 +28,9 @@ For `z` in the upper half-plane, with the binary form `Q_z(m, n) = |m + nz|² / 
 * `MetaMathlibExt.continuousOn_binaryTheta`: `Θ_z` is continuous on `(0, ∞)`.
 
 Together they make `Θ_z` a functional-equation pair in Mathlib's sense
-(`MetaMathlibExt.binaryThetaFEPair : WeakFEPair ℂ`), whose Mellin transform is the completed
-Epstein zeta function of `Q_z`.
+(`MetaMathlibExt.binaryThetaFEPair : WeakFEPair ℂ`). For `Re s > 1`, the pair's `Λ(s)` is the Mellin
+transform of `Θ_z - 1`; this supplies the theta input for the functional equation of the Epstein
+zeta function of `Q_z`.
 -/
 
 @[expose] public section
@@ -39,9 +41,9 @@ open Complex Real
 
 namespace MetaMathlibExt
 
-/-- **The positive definite binary form of $z$.** For $z$ in the upper half-plane,
-$Q_z(m, n) = |m + nz|^2 / \operatorname{Im} z$, a positive definite binary quadratic form of
-determinant $1$. -/
+/-- **The positive definite binary form of $z$.** The function
+$Q_z(m, n) = |m + nz|^2 / \operatorname{Im} z$; for $z$ in the upper half-plane it is a positive
+definite binary quadratic form of determinant $1$ (`le_binaryQuadForm`). -/
 noncomputable def binaryQuadForm (z : ℂ) (p : ℤ × ℤ) : ℝ :=
   Complex.normSq ((p.1 : ℂ) + (p.2 : ℂ) * z) / z.im
 
@@ -52,13 +54,13 @@ theorem binaryQuadForm_eq (z : ℂ) (p : ℤ × ℤ) :
   simp
   ring
 
-/-- $Q_z \ge 0$ for $\operatorname{Im} z > 0$. -/
+/-- For $\operatorname{Im} z > 0$, $Q_z \ge 0$. -/
 theorem binaryQuadForm_nonneg {z : ℂ} (hz : 0 < z.im) (p : ℤ × ℤ) : 0 ≤ binaryQuadForm z p :=
   div_nonneg (Complex.normSq_nonneg _) hz.le
 
-/-- **$Q_z$ is positive definite.** $Q_z(m, n) \ge \frac{r(z)^2}{2y}(m^2 + n^2)$, with $r(z) > 0$
-from
-Mathlib's `EisensteinSeries.r_mul_max_le`. -/
+/-- **$Q_z$ is positive definite.** For $z = x + iy$ with $y > 0$,
+$Q_z(m, n) \ge \frac{r(z)^2}{2y}(m^2 + n^2)$, where $r(z) > 0$ by Mathlib's
+`EisensteinSeries.r_pos`, and the bound comes from Mathlib's `EisensteinSeries.r_mul_max_le`. -/
 theorem le_binaryQuadForm {z : ℂ} (hz : 0 < z.im) (p : ℤ × ℤ) :
     EisensteinSeries.r ⟨z, hz⟩ ^ 2 / (2 * z.im) * ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤
       binaryQuadForm z p := by
@@ -114,17 +116,17 @@ theorem summable_exp_neg_mul_sq {a : ℝ} (ha : 0 < a) :
   rw [Complex.I_sq]
   ring
 
-/-- The constant $r(z)^2 / (2y)$ of `le_binaryQuadForm`. -/
+/-- The constant $c = r(z)^2 / (2y)$ of `le_binaryQuadForm`, for $y = \operatorname{Im} z > 0$. -/
 noncomputable def binaryQuadFormConst (z : ℂ) (hz : 0 < z.im) : ℝ :=
   EisensteinSeries.r ⟨z, hz⟩ ^ 2 / (2 * z.im)
 
-/-- The constant of `le_binaryQuadForm` is positive. -/
+/-- For $\operatorname{Im} z > 0$, the constant $c$ of `le_binaryQuadForm` is positive. -/
 theorem binaryQuadFormConst_pos {z : ℂ} (hz : 0 < z.im) : 0 < binaryQuadFormConst z hz :=
   div_pos (pow_pos (EisensteinSeries.r_pos _) 2) (by linarith)
 
-/-- $e^{-\pi t Q_z(m, n)} \le e^{-\pi t c m^2} e^{-\pi t c n^2}$ for $t \ge 0$, with $c$ the
-constant of
-`le_binaryQuadForm`. -/
+/-- For $\operatorname{Im} z > 0$ and $t \ge 0$,
+$e^{-\pi t Q_z(m, n)} \le e^{-\pi t c m^2} e^{-\pi t c n^2}$, with $c = r(z)^2/(2y) > 0$ the
+constant of `le_binaryQuadForm`. -/
 theorem exp_neg_binaryQuadForm_le {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 ≤ t) (p : ℤ × ℤ) :
     Real.exp (-π * t * binaryQuadForm z p) ≤
       Real.exp (-(π * t * binaryQuadFormConst z hz) * (p.1 : ℝ) ^ 2) *
@@ -136,7 +138,8 @@ theorem exp_neg_binaryQuadForm_le {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 �
   rw [binaryQuadFormConst]
   nlinarith
 
-/-- The product Gaussian bound is summable over $\mathbb{Z}^2$ for $t > 0$. -/
+/-- For $\operatorname{Im} z > 0$ and $t > 0$, the product Gaussian bound
+$e^{-\pi t c m^2} e^{-\pi t c n^2}$ is summable over $\mathbb{Z}^2$. -/
 theorem summable_exp_bound {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 < t) :
     Summable fun p : ℤ × ℤ => Real.exp (-(π * t * binaryQuadFormConst z hz) * (p.1 : ℝ) ^ 2) *
         Real.exp (-(π * t * binaryQuadFormConst z hz) * (p.2 : ℝ) ^ 2) := by
@@ -145,27 +148,22 @@ theorem summable_exp_bound {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 < t) :
   exact (summable_exp_neg_mul_sq ha).mul_of_nonneg (summable_exp_neg_mul_sq ha)
     (fun _ => (Real.exp_pos _).le) (fun _ => (Real.exp_pos _).le)
 
-/-- $\sum_{(m, n)} e^{-\pi t Q_z(m, n)}$ converges for $t > 0$. -/
+/-- For $\operatorname{Im} z > 0$ and $t > 0$, $\sum_{(m, n) \in \mathbb{Z}^2} e^{-\pi t Q_z(m, n)}$
+converges. -/
 theorem summable_exp_neg_binaryQuadForm {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 < t) :
     Summable fun p : ℤ × ℤ => Real.exp (-π * t * binaryQuadForm z p) :=
   Summable.of_nonneg_of_le (fun _ => (Real.exp_pos _).le) (exp_neg_binaryQuadForm_le hz ht.le)
     (summable_exp_bound hz ht)
 
-/-- **The theta function of $Q_z$.** $\Theta_z(t) = \sum_{(m, n) \in \mathbb{Z}^2} e^{-\pi t Q_z(m,
-n)}$,
-for $t > 0$. -/
+/-- **The theta function of $Q_z$.** The sum
+$\Theta_z(t) = \sum_{(m, n) \in \mathbb{Z}^2} e^{-\pi t Q_z(m, n)}$, as a `tsum`; it converges for
+$\operatorname{Im} z > 0$ and $t > 0$ (`summable_exp_neg_binaryQuadForm`). -/
 noncomputable def binaryTheta (z : ℂ) (t : ℝ) : ℂ :=
   ∑' p : ℤ × ℤ, (Real.exp (-π * t * binaryQuadForm z p) : ℂ)
 
-/-- $a^{1/2} = \sqrt a$ for real $a \ge 0$. -/
-theorem cpow_one_half_eq_sqrt {a : ℝ} (ha : 0 ≤ a) : (a : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt a : ℂ) := by
-  rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow ha]
-  push_cast
-  rfl
-
 /-- **Poisson summation for a shifted Gaussian.** For $a > 0$ and real $b$,
-$$\sum_{m \in \mathbb{Z}} e^{-\pi a (m + b)^2} = \frac{1}{\sqrt a} \sum_{k \in \mathbb{Z}} e^{-\pi
-k^2 / a + 2\pi i k b},$$
+$$\sum_{m \in \mathbb{Z}} e^{-\pi a (m + b)^2} =
+\frac{1}{\sqrt a} \sum_{k \in \mathbb{Z}} e^{-\pi k^2 / a + 2\pi i k b},$$
 from Mathlib's `Complex.tsum_exp_neg_quadratic`. -/
 theorem tsum_exp_neg_mul_add_sq {a : ℝ} (ha : 0 < a) (b : ℝ) :
     ∑' m : ℤ, (Real.exp (-π * a * ((m : ℝ) + b) ^ 2) : ℂ) =
@@ -192,7 +190,10 @@ theorem tsum_exp_neg_mul_add_sq {a : ℝ} (ha : 0 < a) (b : ℝ) :
     ring_nf
     rw [Complex.I_sq]
     ring
-  rw [tsum_congr hL, tsum_mul_left, h, tsum_congr hR, tsum_mul_left, cpow_one_half_eq_sqrt ha.le]
+  have hsqrt : (a : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt a : ℂ) := by
+    rw [one_div]
+    exact (Complex.sqrt_of_nonneg (Complex.zero_le_real.2 ha.le)).trans (by simp)
+  rw [tsum_congr hL, tsum_mul_left, h, tsum_congr hR, tsum_mul_left, hsqrt]
   have hexp : Complex.exp (-(π * a * b ^ 2 : ℝ)) * Complex.exp ((π * a * b ^ 2 : ℝ)) = 1 := by
     rw [← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
   rw [Complex.ofReal_inv, one_div]
@@ -200,14 +201,15 @@ theorem tsum_exp_neg_mul_add_sq {a : ℝ} (ha : 0 < a) (b : ℝ) :
     Complex.exp (-(π : ℂ) * (k : ℂ) ^ 2 / a + 2 * π * I * k * b)) * hexp
 
 /-- The term $e^{-\pi t y n^2} e^{-\pi y k^2 / t + 2 \pi i k n x}$, $z = x + iy$, of the theta
-function
-after Poisson summation in $m$. -/
+function after Poisson summation in $m$, as a formula; the transformation lemmas below take
+$t > 0$ and $y > 0$. -/
 noncomputable def thetaDualTerm (z : ℂ) (t : ℝ) (q : ℤ × ℤ) : ℂ :=
   (Real.exp (-π * t * z.im * (q.1 : ℝ) ^ 2) : ℂ) *
     Complex.exp (-(π : ℂ) * (q.2 : ℂ) ^ 2 / ((t / z.im : ℝ) : ℂ) +
       2 * π * I * q.2 * ((q.1 * z.re : ℝ) : ℂ))
 
-/-- The transformed term as one exponential. -/
+/-- For $t > 0$ and $y = \operatorname{Im} z > 0$, the transformed term is the single exponential
+$\exp\left(-\pi t y n^2 - \pi y k^2 / t + 2\pi i n k x\right)$, $z = x + iy$. -/
 theorem thetaDualTerm_eq (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) (q : ℤ × ℤ) :
     thetaDualTerm z t q = Complex.exp ((-(π * t * z.im * (q.1 : ℝ) ^ 2) -
       π * z.im * (q.2 : ℝ) ^ 2 / t : ℝ) + 2 * π * I * q.1 * q.2 * z.re) := by
@@ -219,7 +221,8 @@ theorem thetaDualTerm_eq (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) (q : �
   field_simp
   ring
 
-/-- The absolute value of the transformed term is $e^{-\pi t y n^2} e^{-\pi y k^2 / t}$. -/
+/-- For $t > 0$ and $y = \operatorname{Im} z > 0$, the absolute value of the transformed term is
+$e^{-\pi t y n^2} e^{-\pi y k^2 / t}$. -/
 theorem norm_thetaDualTerm (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) (q : ℤ × ℤ) :
     ‖thetaDualTerm z t q‖ = Real.exp (-(π * t * z.im) * (q.1 : ℝ) ^ 2) *
       Real.exp (-(π * z.im / t) * (q.2 : ℝ) ^ 2) := by
@@ -230,7 +233,7 @@ theorem norm_thetaDualTerm (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) (q :
   simp
   ring
 
-/-- The transformed terms are absolutely summable for $t > 0$. -/
+/-- For $t > 0$ and $\operatorname{Im} z > 0$, the transformed terms are absolutely summable. -/
 theorem summable_norm_thetaDualTerm (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
     Summable fun q => ‖thetaDualTerm z t q‖ := by
   simp only [norm_thetaDualTerm z ht hz]
@@ -238,7 +241,8 @@ theorem summable_norm_thetaDualTerm (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z
     (summable_exp_neg_mul_sq (by positivity)) (fun _ => (Real.exp_pos _).le)
     (fun _ => (Real.exp_pos _).le)
 
-/-- The transformed term at $1/t$ and $(n, k)$ is the term at $t$ and $(k, n)$. -/
+/-- For $t > 0$ and $\operatorname{Im} z > 0$, the transformed term at $1/t$ and $(n, k)$ is the
+term at $t$ and $(k, n)$. -/
 theorem thetaDualTerm_inv (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) (q : ℤ × ℤ) :
     thetaDualTerm z (1 / t) q = thetaDualTerm z t q.swap := by
   rw [thetaDualTerm_eq z (by positivity) hz, thetaDualTerm_eq z ht hz]
@@ -249,8 +253,8 @@ theorem thetaDualTerm_inv (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) (q : 
   field_simp
   ring
 
-/-- **Poisson summation in $m$.** $\Theta_z(t) = \sqrt{y/t} \sum_{(n, k)} e^{-\pi t y n^2}
-e^{-\pi y k^2/t + 2\pi i k n x}$ for $t > 0$, $z = x + iy$. -/
+/-- **Poisson summation in $m$.** For $t > 0$ and $z = x + iy$ with $y > 0$,
+$\Theta_z(t) = \sqrt{y/t} \sum_{(n, k)} e^{-\pi t y n^2} e^{-\pi y k^2/t + 2\pi i k n x}$. -/
 theorem binaryTheta_eq (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
     binaryTheta z t = ((Real.sqrt (t / z.im))⁻¹ : ℝ) * ∑' q, thetaDualTerm z t q := by
   have hs := summable_exp_neg_binaryQuadForm hz ht
@@ -276,7 +280,8 @@ theorem binaryTheta_eq (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
   rw [tsum_mul_left]
   ring
 
-/-- **The functional equation of $\Theta_z$.** For $t > 0$, $\Theta_z(1/t) = t\, \Theta_z(t)$. The
+/-- **The functional equation of $\Theta_z$.** For $\operatorname{Im} z > 0$ and $t > 0$,
+$\Theta_z(1/t) = t\, \Theta_z(t)$. The
 transformed double sum of `binaryTheta_eq` is invariant under $t \mapsto 1/t$ together with
 $(n, k) \mapsto (k, n)$, and $\sqrt{y t} = t \sqrt{y / t}$. -/
 theorem binaryTheta_one_div (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
@@ -295,8 +300,8 @@ theorem binaryTheta_one_div (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
   push_cast
   field_simp
 
-/-- $\Theta_z$ is continuous on $(0, \infty)$: the series converges uniformly on $[t_0, \infty)$ for
-$t_0 > 0$. -/
+/-- For $\operatorname{Im} z > 0$, $\Theta_z$ is continuous on $(0, \infty)$: the series converges
+uniformly on $[t_0, \infty)$ for $t_0 > 0$. -/
 theorem continuousOn_binaryTheta {z : ℂ} (hz : 0 < z.im) :
     ContinuousOn (binaryTheta z) (Set.Ioi 0) := by
   refine continuousOn_of_forall_continuousAt fun t ht => ?_
@@ -313,7 +318,7 @@ theorem continuousOn_binaryTheta {z : ℂ} (hz : 0 < z.im) :
       nlinarith [h]
   exact hon.continuousAt (Ioi_mem_nhds (by simp only [Set.mem_Ioi] at ht; linarith))
 
-/-- $m^2 + n^2 \ge 1$ for $(m, n) \neq (0, 0)$. -/
+/-- For integers $m, n$, not both zero, $m^2 + n^2 \ge 1$. -/
 theorem one_le_sq_add_sq {p : ℤ × ℤ} (hp : p ≠ (0, 0)) : (1 : ℝ) ≤ (p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 :=
 by
   have : (1 : ℤ) ≤ p.1 ^ 2 + p.2 ^ 2 := by
@@ -324,9 +329,9 @@ by
       (by nlinarith [sq_nonneg p.1, sq_nonneg p.2])
   exact_mod_cast this
 
-/-- **Decay of $\Theta_z - 1$.** $\Theta_z(t) - 1 = O(t^r)$ as $t \to \infty$ for every real $r$;
-indeed
-$|\Theta_z(t) - 1| \le K e^{-\pi c t}$ for $t \ge 1$. -/
+/-- **Decay of $\Theta_z - 1$.** For $\operatorname{Im} z > 0$, $\Theta_z(t) - 1 = O(t^r)$ as
+$t \to \infty$ for every real $r$; indeed $|\Theta_z(t) - 1| \le K e^{-\pi c t}$ for $t \ge 1$, with
+$c = r(z)^2/(2y)$ and a constant $K$ that depends on $z$ but not on $t$. -/
 theorem binaryTheta_sub_one_isBigO {z : ℂ} (hz : 0 < z.im) (r : ℝ) :
     (fun t => binaryTheta z t - 1) =O[Filter.atTop] fun t => t ^ r := by
   set c := binaryQuadFormConst z hz
@@ -374,13 +379,13 @@ theorem binaryTheta_sub_one_isBigO {z : ℂ} (hz : 0 < z.im) (r : ℝ) :
     _ = K * Real.exp (π * c) * Real.exp (-(π * c) * t) := by
         rw [tsum_mul_left]; ring
 
-/-- **$\Theta_z$ as a functional-equation pair.** Mathlib's `WeakFEPair` with $f = g = \Theta_z$,
-weight
-$k = 1$, root number $\varepsilon = 1$ and constant terms $f_0 = g_0 = 1$: the functional equation
-is
-`binaryTheta_one_div`, and $\Theta_z - 1$ decays faster than any power. Its completed Mellin
-transform
-`WeakFEPair.Λ` is the completed Epstein zeta function of $Q_z$. -/
+/-- **$\Theta_z$ as a functional-equation pair.** For $\operatorname{Im} z > 0$, Mathlib's
+`WeakFEPair` with $f = g = \Theta_z$, weight $k = 1$, root number $\varepsilon = 1$ and constant
+terms
+$f_0 = g_0 = 1$: the functional equation is `binaryTheta_one_div`, and $\Theta_z - 1$ decays faster
+than any power. For $\operatorname{Re} s > 1$, the pair's $\Lambda(s)$ is the Mellin transform of
+$\Theta_z - 1$ (`WeakFEPair.hasMellin`); this supplies the theta input for the functional equation
+of the Epstein zeta function. -/
 noncomputable def binaryThetaFEPair (z : ℂ) (hz : 0 < z.im) : WeakFEPair ℂ where
   f := binaryTheta z
   g := binaryTheta z

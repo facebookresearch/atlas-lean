@@ -21,6 +21,15 @@ example (p : ℤ × ℤ) : binaryQuadForm Complex.I p = (p.1 : ℝ) ^ 2 + (p.2 :
   rw [binaryQuadForm_eq]
   simp
 
--- At `t = 1` the functional equation is a tautology.
-example (z : ℂ) (hz : 0 < z.im) : binaryTheta z (1 / 1) = (1 : ℝ) * binaryTheta z 1 :=
-  binaryTheta_one_div z one_pos hz
+-- The functional equation away from `t = 1`: `Θ_z(1/2) = 2 Θ_z(2)`.
+example (z : ℂ) (hz : 0 < z.im) : binaryTheta z (1 / 2) = 2 * binaryTheta z 2 := by
+  have h := binaryTheta_one_div z (t := 2) two_pos hz
+  push_cast at h
+  exact h
+
+-- The projections of the functional-equation pair.
+example (z : ℂ) (hz : 0 < z.im) :
+    (binaryThetaFEPair z hz).f = binaryTheta z ∧ (binaryThetaFEPair z hz).g = binaryTheta z ∧
+      (binaryThetaFEPair z hz).k = 1 ∧ (binaryThetaFEPair z hz).ε = 1 ∧
+      (binaryThetaFEPair z hz).f₀ = 1 ∧ (binaryThetaFEPair z hz).g₀ = 1 :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
