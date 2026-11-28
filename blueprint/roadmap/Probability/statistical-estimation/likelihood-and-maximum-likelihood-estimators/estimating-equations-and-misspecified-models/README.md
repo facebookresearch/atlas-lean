@@ -12,7 +12,6 @@
 - [Expected log-likelihood of a misspecified model](pop-crit-eq-integral-sub-to-real-kl-div.md)
 - [Expected log-likelihood ranks parameters by Kullback–Leibler divergence](pop-crit-lt-pop-crit-iff.md)
 - [The pseudo-true value is the Kullback–Leibler projection](is-identified-on-pop-crit-iff-is-klproje.md)
-- [Log-likelihood ratio of a true density against a model density](llr-with-density-density-model-ae-eq.md)
 - [The pseudo-true value is the Kullback–Leibler projection, density form](is-identified-on-pop-crit-iff-is-klproje-2.md)
 - [The expected score vanishes at an interior maximum](integral-eq-zero-of-is-local-max.md)
 - [An interior maximum-likelihood estimate solves the likelihood equation](sum-eq-zero-of-is-mleon.md)

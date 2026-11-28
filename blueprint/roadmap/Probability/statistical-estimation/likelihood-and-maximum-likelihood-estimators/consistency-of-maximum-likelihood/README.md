@@ -26,7 +26,6 @@
 - [Existence of a maximum-likelihood estimator](exists-is-mleon.md)
 - [Continuity of the population criterion from a uniform law of large numbers](continuous-on-pop-crit-of-tendsto-unifor.md)
 - [Strong consistency of maximum likelihood with an upper semicontinuous criterion](ae-tendsto-of-is-mleon-of-upper-semicont.md)
-- [Wald's formulation of maximum-likelihood consistency](ae-eventually-mem-of-is-mleon.md)
 - [Strong consistency of maximum likelihood on a closed bounded set](ae-tendsto-of-is-mleon-of-is-closed-of-i.md)
 - [Consistency in probability of maximum likelihood](tendsto-in-measure-of-is-mleon.md)
 - [Average log-likelihood of a finite-rank model](avg-log-lik-eq-sum-of-finite-rank.md)

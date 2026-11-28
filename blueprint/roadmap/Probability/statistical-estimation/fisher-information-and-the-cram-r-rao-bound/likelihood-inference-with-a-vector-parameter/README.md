@@ -2,7 +2,6 @@
 
 - [Measurability of the inverse in a complete normed ring](measurable-ring-inverse.md)
 - [Observed information](observed-information.md)
-- [Observed information of the empty sample](observed-information-zero.md)
 - [Measurability of the observed information at a fixed parameter](aestrongly-measurable-observed-informati.md)
 - [Measurability of the observed information at a random parameter](aemeasurable-observed-information-comp.md)
 - [Consistency of the observed information at the true parameter](tendsto-in-measure-observed-information.md)
