@@ -72,6 +72,14 @@ spanning `j`, and each candidate's site score adds `|R_j|` terms (Section 4.3.3 
 `(|R_j| + 1) 2^(|R_j| + 1) + 2^|R_j ∩ R_{j+1}| + 1` units (`maxSumTimed_time`). With at least one
 read the coverage `κ` is at least `1` and the total is at most `3 m κ 2^(κ + 1)`; with no reads
 each site still costs `4` units, so the bound needs a read.
+
+The sets `R_j`, `R_j ∩ R_{j+1}` and `R_j \ R_{j+1}`, and the positions of the reads of
+`R_{j-1} ∩ R_j` and `R_j ∩ R_{j+1}` among those of `R_j`, which map an entry of one table to the
+entry it reads in the previous one, are taken as given and not charged, as in the source's count.
+From the first and last site that each read covers they can be computed in
+`O(n + m + ∑_j |R_j|)` steps, which is `O(m κ)` when there is a read (each read spans a site, so
+`n ≤ ∑_j |R_j| ≤ m κ`), within the bound; finding those sites in the dense matrix `M` takes
+`O(n m)` steps.
 -/
 
 @[expose] public section
@@ -1059,7 +1067,10 @@ Then:
    one unit for each evaluation of a term $\log P(o_{ij} \mid r_i, h_j)$, for each candidate
    $(h_j, U)$ of a message value (reading the previous message, one addition and one
    comparison), for each stored message value and for each site, table access taking constant
-   time.
+   time. The sets $R_j$, $R_j \cap R_{j+1}$ and $R_j \setminus R_{j+1}$ and the maps between the
+   entries of consecutive tables are taken as given, as in the source; from the first and last
+   site that each read covers they can be computed in $O(n + m + \sum_j |R_j|) = O(m \kappa)$
+   steps, within the bound.
 6. **Minimum error correction.** If $Q_{ij} = q$ for all $i, j$, with $0 < q < 1/2$, then
    $\log P(o = M \mid r, h) = N \log(1 - q) - \log\frac{1 - q}{q} \cdot
    \#\{(i, j) : j \in \mathrm{Po}(i),\ M_{ij} \ne h_j(r_i)\}$, where

@@ -29,7 +29,8 @@ namespace Cslib.Bioinformatics.Haplotyping.Tests
 open Finset Cslib.Bioinformatics.Haplotyping.ReadData
 
 private noncomputable def table3 : ReadData 2 4 where
-  allele := ![![some false, some true, some false, none], ![none, some true, some false, some false]]
+  allele := ![![some false, some true, some false, none],
+    ![none, some true, some false, some false]]
   err _ _ := 1 / 10
   err_nonneg _ _ := by norm_num
   err_lt_one _ _ := by norm_num
@@ -71,7 +72,8 @@ private theorem err_eq (i : Fin 2) (j : Fin 4) : table3.err i j = 1 / 10 := rfl
 -- With the constant error probability `1/10`, `h₀` and its reads maximize the likelihood.
 private theorem isMax_h₀ (h' : Fin 4 → Bool) (r' : Fin 2 → Bool) :
     table3.logLikelihood h' r' ≤ table3.logLikelihood h₀ r₀ :=
-  (table3.forall_logLikelihood_le_iff_isMEC (by norm_num) (by norm_num) err_eq h₀ _).2 isMEC_h₀ h' r'
+  (table3.forall_logLikelihood_le_iff_isMEC (by norm_num) (by norm_num) err_eq h₀ _).2 isMEC_h₀
+    h' r'
 
 private theorem logLikelihood_h₀ :
     table3.logLikelihood h₀ r₀ = ((6 * Real.log (9 / 10) : ℝ) : EReal) := by
