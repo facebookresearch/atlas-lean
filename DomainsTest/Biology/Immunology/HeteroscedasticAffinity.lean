@@ -19,12 +19,14 @@ import Mathlib.Tactic.Positivity
 
 * one example: the term of a measurement, a violated and a satisfied bound of each direction, a
   mean on the bound, and the convention at a zero variance;
+* a single upper bound, scored with its whole Gaussian negative log-likelihood: the parameters that
+  satisfy the bound minimise the loss;
 * a training set of three examples under an intercept model `μ_θ(x) = θ` with the
   input-dependent variances `1`, `4` and `9`: a measurement `2`; an upper bound `0` and the
   presentation label `false`; and an unobserved affinity with the presentation label `true`. At
-  `θ = 1` the bound is violated and the affinity loss is `5/8 + log 2`; with a predicted
-  presentation probability `1/2` the joint loss adds `log 2` for each presentation label. At
-  `θ = 0` the bound is satisfied and only the measurement counts;
+  `θ = 1` the bound is violated and the affinity loss is `5/8 + (log (2π) + log (8π)) / 2`; with a
+  predicted presentation probability `1/2` the joint loss adds `log 2` for each presentation label.
+  At `θ = 0` the bound is satisfied and only the measurement counts;
 * the results on these data: the Gaussian negative log-likelihood, maximum likelihood as minimum
   loss (whose variance hypothesis these data satisfy), the least-squares reduction under a constant
   variance, and the stationary variance `(a - m) ^ 2`. -/
@@ -37,21 +39,25 @@ namespace DomainsTest.Biology.Immunology.HeteroscedasticAffinity
 
 /-! ### One example -/
 
-/-- A measurement `3` under the mean `1` and the variance `4`: `((3 - 1) ^ 2 / 4 + log 4) / 2`. -/
-example : affinityTerm 1 4 (.exact 3) = (1 + log 4) / 2 := by
+/-- A measurement `3` under the mean `1` and the variance `4`:
+`((3 - 1) ^ 2 / 4 + log (2π · 4)) / 2`. -/
+example : affinityTerm 1 4 (.exact 3) = (1 + log (8 * π)) / 2 := by
   norm_num [affinityTerm]
+  ring_nf
 
 /-- An upper bound `0` that the mean `1` violates counts as a measurement at the bound. -/
-example : affinityTerm 1 4 (.atMost 0) = (1 / 4 + log 4) / 2 := by
+example : affinityTerm 1 4 (.atMost 0) = (1 / 4 + log (8 * π)) / 2 := by
   norm_num [affinityTerm]
+  ring_nf
 
 /-- An upper bound `2` that the mean `1` satisfies contributes nothing. -/
 example : affinityTerm 1 4 (.atMost 2) = 0 := by
   norm_num [affinityTerm]
 
 /-- A lower bound `3` that the mean `1` violates counts as a measurement at the bound. -/
-example : affinityTerm 1 4 (.atLeast 3) = (1 + log 4) / 2 := by
+example : affinityTerm 1 4 (.atLeast 3) = (1 + log (8 * π)) / 2 := by
   norm_num [affinityTerm]
+  ring_nf
 
 /-- A lower bound `0` that the mean `1` satisfies contributes nothing. -/
 example : affinityTerm 1 4 (.atLeast 0) = 0 := by
@@ -70,12 +76,46 @@ example : affinityTerm 1 4 (.atMost 0) = affinityTerm 1 4 (.exact 0) ∧
 example (m a : ℝ) : affinityTerm m 0 (.exact a) = 0 := by
   simp [affinityTerm]
 
-/-- The term of a measurement is its Gaussian negative log-likelihood less `log (2π) / 2`: for the
-standard Gaussian at its mean the term is `0`, so the density there is `(2π)^(-1/2)`. -/
+/-- The term of a measurement is its Gaussian negative log-likelihood: for the standard Gaussian
+at its mean the term is `log (2π) / 2`, so the density there is `(2π)^(-1/2)`. -/
 example : -log (gaussianPDFReal 0 1 0) = log (2 * π) / 2 := by
-  have h := affinityTerm_exact_eq_neg_log_gaussianPDFReal 0 one_ne_zero 0
-  norm_num [affinityTerm] at h
-  linarith
+  rw [← affinityTerm_exact_eq_neg_log_gaussianPDFReal]
+  norm_num [affinityTerm]
+
+/-- At a zero variance both sides of the negative log-likelihood identity are `0`. -/
+example (m a : ℝ) : affinityTerm m 0 (.exact a) = -log (gaussianPDFReal m 0 a) :=
+  affinityTerm_exact_eq_neg_log_gaussianPDFReal m 0 a
+
+/-! ### A single upper bound
+
+One example whose label is the upper bound `0`, under the intercept model `μ_θ = θ` and the
+variance `1/2`. The loss is `0` for `θ ≤ 0` and `θ ^ 2 + log π / 2` for `θ > 0`, which is positive
+as `π > 1`: the parameters that satisfy the bound are the minimisers, as for the source's loss. -/
+
+/-- The loss of the single bound at a parameter that violates it. -/
+example (θ : ℝ) (hθ : 0 < θ) :
+    affinityLoss (fun θ (_ : Unit) => θ) (fun _ _ => 1 / 2) id (fun _ => some (.atMost 0)) θ =
+      θ ^ 2 + log π / 2 := by
+  simp [affinityLoss, affinityTerm, hθ]
+  ring_nf
+
+/-- A parameter that satisfies the bound minimises the loss. -/
+example : IsMinOn
+    (affinityLoss (fun θ (_ : Unit) => θ) (fun _ _ => 1 / 2) id (fun _ => some (.atMost 0)))
+    Set.univ 0 := by
+  intro θ _
+  have hπ : 0 < log π := log_pos (by linarith [two_le_pi])
+  simp only [Set.mem_ofPred_eq, affinityLoss, Finset.univ_unique, Finset.sum_singleton,
+    Option.elim]
+  rw [affinityTerm_atMost_of_le _ le_rfl]
+  rcases le_or_gt θ 0 with h | h
+  · rw [affinityTerm_atMost_of_le _ h]
+  · simp only [affinityTerm, h, ite_true]
+    have h1 : log (2 * π * ((1 / 2 : ℝ≥0) : ℝ)) = log π := by
+      rw [show ((1 / 2 : ℝ≥0) : ℝ) = 1 / 2 by norm_num, show 2 * π * (1 / 2 : ℝ) = π by ring]
+    have h2 : 0 ≤ (0 - θ) ^ 2 / ((1 / 2 : ℝ≥0) : ℝ) := by positivity
+    rw [h1]
+    linarith
 
 /-- The cross-entropy of a presentation label is the textbook `-(y log p + (1 - y) log (1 - p))`
 with `y ∈ {0, 1}`. -/
@@ -106,9 +146,11 @@ example : affinityTerm 1 4 (.exact 3) ≤ affinityTerm 1 1 (.exact 3) := by
   rw [h4] at h
   exact h (show (1 : ℝ≥0) ≠ 0 from one_ne_zero)
 
-/-- At the variance `1` the term is `2`, and at the variance `4` it is `(1 + log 4) / 2`. -/
-example : affinityTerm 1 1 (.exact 3) = 2 := by
+/-- At the variance `1` the term is `2 + log (2π) / 2`, and at the variance `4` it is
+`(1 + log (8π)) / 2`, less by `(3 - log 4) / 2`. -/
+example : affinityTerm 1 1 (.exact 3) = 2 + log (2 * π) / 2 := by
   norm_num [affinityTerm]
+  ring
 
 /-! ### A training set of three examples -/
 
@@ -127,28 +169,26 @@ noncomputable def labels : Fin 3 → Option AffinityLabel := ![some (.exact 2), 
 /-- The presentation labels: unobserved, not a ligand, a ligand. -/
 def presented : Fin 3 → Option Bool := ![none, some false, some true]
 
-/-- At `θ = 1` the bound `0` is violated: `1/2 + (1/4 + log 4) / 2 = 5/8 + log 2`. -/
-example : affinityLoss mean var id labels 1 = 5 / 8 + log 2 := by
-  have h4 : log 4 = 2 * log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]
-    norm_num
-  simp [affinityLoss, Fin.sum_univ_three, labels, mean, var, affinityTerm, h4]
-  ring
-
-/-- At `θ = 0` the bound `0` is satisfied, and only the measurement counts: `(4 + log 1) / 2`. -/
-example : affinityLoss mean var id labels 0 = 2 := by
+/-- At `θ = 1` the bound `0` is violated:
+`(1 + log (2π)) / 2 + (1/4 + log (8π)) / 2 = 5/8 + (log (2π) + log (8π)) / 2`. -/
+example : affinityLoss mean var id labels 1 = 5 / 8 + (log (2 * π) + log (8 * π)) / 2 := by
   norm_num [affinityLoss, Fin.sum_univ_three, labels, mean, var, affinityTerm]
+  ring_nf
+
+/-- At `θ = 0` the bound `0` is satisfied, and only the measurement counts:
+`(4 + log (2π)) / 2`. -/
+example : affinityLoss mean var id labels 0 = 2 + log (2 * π) / 2 := by
+  norm_num [affinityLoss, Fin.sum_univ_three, labels, mean, var, affinityTerm]
+  ring
 
 /-- The joint loss at `θ = 1` adds `-log (1 - 1/2) = log 2` for the label `false` and
 `-log (1/2) = log 2` for the label `true`. -/
-example : jointLoss mean var prob id labels presented 1 = 5 / 8 + 3 * log 2 := by
-  have h4 : log 4 = 2 * log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]
-    norm_num
+example : jointLoss mean var prob id labels presented 1 =
+    5 / 8 + (log (2 * π) + log (8 * π)) / 2 + 2 * log 2 := by
   simp [jointLoss, affinityLoss, Fin.sum_univ_three, labels, presented, mean, var, prob,
-    affinityTerm, h4]
+    affinityTerm]
   rw [show (1 - 2⁻¹ : ℝ) = 2⁻¹ by norm_num, log_inv]
-  ring
+  ring_nf
 
 /-- Without presentation labels the joint loss is the affinity loss. -/
 example (θ : ℝ) :
@@ -164,13 +204,21 @@ theorem var_ne_zero (θ : ℝ) (i : Fin 3) : var θ i ≠ 0 := by
 /-- The measured affinities `2`, `0` and `5`. -/
 def measured : Fin 3 → ℝ := ![2, 0, 5]
 
-/-- On measurements, the affinity loss is the Gaussian negative log-likelihood less
-`3 log (2π) / 2`. -/
+/-- On measurements, the affinity loss is the Gaussian negative log-likelihood. -/
 example (θ : ℝ) :
     affinityLoss mean var id (fun i => some (.exact (measured i))) θ =
-      -log (∏ i, gaussianPDFReal (mean θ i) (var θ i) (measured i)) - 3 * log (2 * π) / 2 := by
-  simpa using affinityLoss_exact_eq_neg_log_prod_gaussianPDFReal (x := id) measured
-    (var_ne_zero θ)
+      -log (∏ i, gaussianPDFReal (mean θ i) (var θ i) (measured i)) :=
+  affinityLoss_exact_eq_neg_log_prod_gaussianPDFReal (x := id) measured (var_ne_zero θ)
+
+/-- On measurements, the affinity loss is the precision-weighted squared residuals and the
+log-variances, halved, plus `3 log (2π) / 2`. -/
+example (θ : ℝ) :
+    affinityLoss mean var id (fun i => some (.exact (measured i))) θ =
+      ((2 - θ) ^ 2 / 1 + log 1 + (0 - θ) ^ 2 / 4 + log 4 + (5 - θ) ^ 2 / 9 + log 9) / 2 +
+        3 * log (2 * π) / 2 := by
+  rw [affinityLoss_exact_of_ne_zero (x := id) measured (var_ne_zero θ)]
+  norm_num [Fin.sum_univ_three, measured, mean, var]
+  ring
 
 /-- Maximum likelihood over all parameters is minimum affinity loss. -/
 example (θ₀ : ℝ) :
@@ -180,12 +228,13 @@ example (θ₀ : ℝ) :
     fun θ _ => var_ne_zero θ
 
 /-- Under the constant variance `4`, the affinity loss is the sum of squared residuals over `8`
-plus `3 log 4 / 2`. -/
+plus `3 log (8π) / 2`. -/
 example (θ : ℝ) :
     affinityLoss mean (fun _ _ => 4) id (fun i => some (.exact (measured i))) θ =
-      ((2 - θ) ^ 2 + (0 - θ) ^ 2 + (5 - θ) ^ 2) / 8 + 3 * log 4 / 2 := by
+      ((2 - θ) ^ 2 + (0 - θ) ^ 2 + (5 - θ) ^ 2) / 8 + 3 * log (8 * π) / 2 := by
   rw [affinityLoss_const_var]
   norm_num [Fin.sum_univ_three, measured, mean]
+  ring_nf
 
 /-- Under the constant variance `4`, the affinity loss of the intercept model is minimised at the
 mean `7/3` of the measurements, the least-squares estimate. -/
