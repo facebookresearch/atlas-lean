@@ -24,6 +24,8 @@ stage `(1,1)`. The semiring is the natural numbers and the modules are additive 
 A second system has a nonzero tensor at `(0,0)` and kills it when the first coordinate
 becomes positive. Finite-family and tensor-power vanishing are earned from that actual
 transition, and the empty factor family retains its coefficient class.
+A nonempty two-factor family has carriers `ℕ` and `ℕ × ℕ`; its prefix value is `2`,
+its last value is `(3, 5)`, and the coefficient-first tensor has coefficient `7`.
 -/
 
 @[expose] public section
@@ -43,8 +45,8 @@ private abbrev G (_ : I) := ℕ
 private def constantMap (_i _j : I) (_h : _i ≤ _j) : ℕ →ₗ[ℕ] ℕ := LinearMap.id
 
 private instance : DirectedSystem G (constantMap · · ·) where
-  map_self {i} x := rfl
-  map_map {k j i} hij hjk x := rfl
+  map_self {_i} _x := rfl
+  map_map {_k _j _i} _hij _hjk _x := rfl
 
 example : DirectedSystem (fun i : I => G i ⊗[ℕ] G i)
     (TensorProduct.diagonalTransition constantMap constantMap · · ·) := inferInstance
@@ -120,7 +122,7 @@ private theorem tensor_class_zero :
 
 example : TensorProduct.map (killedMap start later (by decide))
     (killedMap start later (by decide)) stageTensor = 0 := by
-  simp [stageTensor, killedMap, start, later]
+  simp [stageTensor, killedMap, start]
 
 example : ∃ j : I, ∃ h : start ≤ j,
     TensorProduct.map (killedMap start j h) (killedMap start j h) stageTensor = 0 :=
@@ -169,6 +171,7 @@ example :
     nomatch q
   rw [hv] at h
   exact h
+
 private def constantLimitValue : Module.DirectLimit G constantMap →ₗ[ℕ] ℕ :=
   Module.DirectLimit.lift ℕ I G constantMap (fun _ => LinearMap.id)
     (fun _ _ _ _ => rfl)
@@ -245,5 +248,87 @@ example : ∃ j : I, ∃ h : start ≤ j,
     exact stage_class_zero
   rw [hzero]
   exact (PiTensorProduct.tprod ℕ).map_coord_zero (0 : Fin 2) rfl
+
+-- The two slots have different carriers, so their order is visible in their types.
+private abbrev heterogeneousCarrier : Fin 2 → Type :=
+  Fin.cases ℕ (fun _ : Fin 1 => ℕ × ℕ)
+
+private instance (j : Fin 2) : AddCommMonoid (heterogeneousCarrier j) := by
+  refine Fin.cases ?_ (fun _ => ?_) j
+  · change AddCommMonoid ℕ
+    infer_instance
+  · change AddCommMonoid (ℕ × ℕ)
+    infer_instance
+
+private instance (j : Fin 2) : Module ℕ (heterogeneousCarrier j) := by
+  refine Fin.cases ?_ (fun _ => ?_) j
+  · change Module ℕ ℕ
+    infer_instance
+  · change Module ℕ (ℕ × ℕ)
+    infer_instance
+
+private abbrev heterogeneousFamily (j : Fin 2) (_ : I) := heterogeneousCarrier j
+
+private def heterogeneousTransition (q : Fin 2) (_i _j : I) (_h : _i ≤ _j) :
+    heterogeneousFamily q _i →ₗ[ℕ] heterogeneousFamily q _j := LinearMap.id
+
+private instance (q : Fin 2) :
+    DirectedSystem (heterogeneousFamily q) (heterogeneousTransition q · · ·) where
+  map_self {_i} _x := rfl
+  map_map {_k _j _i} _hij _hjk _x := rfl
+
+private def heterogeneousVector : ∀ j : Fin 2, heterogeneousFamily j a :=
+  Fin.cases (2 : ℕ) (fun _ : Fin 1 => ((3, 5) : ℕ × ℕ))
+
+-- The castSucc prefix is 2 and the last factor is the distinct pair (3,5).
+example : heterogeneousVector (0 : Fin 1).castSucc = (2 : ℕ) ∧
+    heterogeneousVector (Fin.last 1) = ((3, 5) : ℕ × ℕ) := ⟨rfl, rfl⟩
+
+example :
+    PiTensorProduct.finSnocEquiv ℕ 1 (fun j => heterogeneousFamily j a)
+        (PiTensorProduct.tprod ℕ heterogeneousVector) =
+      PiTensorProduct.tprod ℕ (fun j : Fin 1 => heterogeneousVector j.castSucc) ⊗ₜ[ℕ]
+        ((3, 5) : ℕ × ℕ) := by
+  rw [PiTensorProduct.finSnocEquiv_tprod]
+  rfl
+
+-- The coefficient stays first, before the castSucc prefix and the last pair.
+example :
+    TensorProduct.finiteSnocStageEquiv (R := ℕ) (M := G) 1 heterogeneousFamily a
+        ((7 : ℕ) ⊗ₜ[ℕ] PiTensorProduct.tprod ℕ heterogeneousVector) =
+      ((7 : ℕ) ⊗ₜ[ℕ]
+        PiTensorProduct.tprod ℕ (fun j : Fin 1 => heterogeneousVector j.castSucc)) ⊗ₜ[ℕ]
+          ((3, 5) : ℕ × ℕ) := by
+  rw [TensorProduct.finiteSnocStageEquiv_tprod]
+  rfl
+
+-- Each factor's class uses the canonical map for its own carrier.
+example :
+    TensorProduct.directLimitFinite (M := G) (V := heterogeneousFamily)
+        constantMap heterogeneousTransition
+        (Module.DirectLimit.of ℕ I G constantMap a 7 ⊗ₜ[ℕ]
+          PiTensorProduct.tprod ℕ (fun j =>
+            Module.DirectLimit.of ℕ I (heterogeneousFamily j)
+              (heterogeneousTransition j) a (heterogeneousVector j))) =
+      Module.DirectLimit.of ℕ I
+        (fun i => G i ⊗[ℕ] (⨂[ℕ] j : Fin 2, heterogeneousFamily j i))
+        (TensorProduct.finiteDiagonalTransition constantMap heterogeneousTransition) a
+        ((7 : ℕ) ⊗ₜ[ℕ] PiTensorProduct.tprod ℕ heterogeneousVector) :=
+  TensorProduct.directLimitFinite_of_tprod constantMap heterogeneousTransition a 7
+    heterogeneousVector
+
+example :
+    (TensorProduct.directLimitFinite (M := G) (V := heterogeneousFamily)
+        constantMap heterogeneousTransition).symm
+        (Module.DirectLimit.of ℕ I
+          (fun i => G i ⊗[ℕ] (⨂[ℕ] j : Fin 2, heterogeneousFamily j i))
+          (TensorProduct.finiteDiagonalTransition constantMap heterogeneousTransition) a
+          ((7 : ℕ) ⊗ₜ[ℕ] PiTensorProduct.tprod ℕ heterogeneousVector)) =
+      Module.DirectLimit.of ℕ I G constantMap a 7 ⊗ₜ[ℕ]
+        PiTensorProduct.tprod ℕ (fun j =>
+          Module.DirectLimit.of ℕ I (heterogeneousFamily j)
+            (heterogeneousTransition j) a (heterogeneousVector j)) :=
+  TensorProduct.directLimitFinite_symm_of_tprod constantMap heterogeneousTransition a 7
+    heterogeneousVector
 
 end DirectedStagesTests
