@@ -41,8 +41,7 @@ $\sigma \in K$ and every $\tau \subseteq \sigma$, we have $\tau \in K$. -/
 def IsSimplicialComplex (K : Finset (Finset ℕ)) : Prop :=
   ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K
 
-/-- **Downward-closure criterion.** A finite family of finite sets of natural numbers is a
-simplicial complex exactly when every subset of each member also belongs to the family. -/
+/- The downward-closure criterion, for use without unfolding `IsSimplicialComplex`. -/
 theorem isSimplicialComplex_iff {K : Finset (Finset ℕ)} :
     IsSimplicialComplex K ↔ ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K :=
   Iff.rfl
