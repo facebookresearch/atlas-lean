@@ -89,6 +89,6 @@ example : ∃ u : W ⊗[R] TensorPower R 1 A,
   rw [h, map_zero] at hu
   have e : (0 : R) = 1 := by
     simpa only [map_zero, read_form] using congrArg readForm hu
-  exact zero_ne_one e
+  exact (by decide : (0 : ZMod 6) ≠ 1) e
 
 end CoefficientFormNaturalityTests
