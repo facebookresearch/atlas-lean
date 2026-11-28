@@ -53,6 +53,20 @@ which the net present value is zero. -/
 def IsIRR (c : ℕ → ℝ) (N : ℕ) (r : ℝ) : Prop :=
   -1 < r ∧ npv c N r = 0
 
+/-- **NPV split at the initial date.** Through date `N`, the net present value at any real rate
+`r` is the initial flow `c 0` plus the sum of `c k / (1 + r) ^ k` for `1 ≤ k ≤ N`. Division by
+zero is zero, and the sum of later flows is zero if `N = 0`. -/
+theorem npv_eq_initial_add (c : ℕ → ℝ) (N : ℕ) (r : ℝ) :
+    npv c N r = c 0 + ∑ k ∈ Finset.range N, c (k + 1) / (1 + r) ^ (k + 1) := by
+  unfold npv
+  simp only [Finset.sum_range_succ', pow_zero, div_one]
+  exact add_comm _ _
+
+/-- **Internal rate of return criterion.** A real rate `r` is an internal rate of return through
+date `N` if and only if `r > -1` and the net present value through that date is zero. -/
+theorem isIRR_iff (c : ℕ → ℝ) (N : ℕ) (r : ℝ) :
+    IsIRR c N r ↔ -1 < r ∧ npv c N r = 0 := Iff.rfl
+
 /-- With nonnegative later cash flows, at least one positive, the NPV is strictly decreasing in
 the rate on `(-1, ∞)`. -/
 theorem strictAntiOn_npv {c : ℕ → ℝ} {N : ℕ} (hnn : ∀ k ∈ Finset.Icc 1 N, 0 ≤ c k)
@@ -99,12 +113,6 @@ theorem existsUnique_isIRR {c : ℕ → ℝ} {N : ℕ} (h0 : c 0 < 0)
   rw [Finset.mem_Icc] at hjmem
   obtain ⟨hj1, hjN⟩ := hjmem
   have hc0 : (0 : ℝ) < -c 0 := by linarith
-  have hnpv : ∀ r : ℝ, npv c N r
-      = c 0 + ∑ k ∈ Finset.range N, c (k + 1) / (1 + r) ^ (k + 1) := by
-    intro r
-    unfold npv
-    simp only [Finset.sum_range_succ', pow_zero, div_one]
-    exact add_comm _ _
   have htermnn : ∀ r : ℝ, -1 < r → ∀ i ∈ Finset.range N,
       0 ≤ c (i + 1) / (1 + r) ^ (i + 1) := by
     intro r hr i hi
@@ -154,7 +162,7 @@ theorem existsUnique_isIRR {c : ℕ → ℝ} {N : ℕ} (h0 : c 0 < 0)
         simp only [div_eq_mul_inv, ← Finset.sum_mul]
       rw [h2] at h1
       exact h1
-    rw [hnpv r]
+    rw [npv_eq_initial_add]
     exact add_le_add_right hS (c 0)
   obtain ⟨b, hb0, hblt⟩ : ∃ b : ℝ, 0 ≤ b ∧ npv c N b < 0 := by
     have hM : 0 ≤ ∑ k ∈ Finset.range N, c (k + 1) := by
@@ -208,7 +216,7 @@ theorem existsUnique_isIRR {c : ℕ → ℝ} {N : ℕ} (h0 : c 0 < 0)
     have hsingle := Finset.single_le_sum
       (htermnn (-1 + min (c j / (-c 0) / 2) (1 / 2)) ha1) hjm
     rw [Nat.sub_add_cancel hj1, h1a] at hsingle
-    rw [hnpv, h1a]
+    rw [npv_eq_initial_add, h1a]
     linarith [hsingle, hblow]
   have hab : a ≤ b := by linarith
   have hmem : (0 : ℝ) ∈ Set.Icc (npv c N b) (npv c N a) := ⟨le_of_lt hblt, le_of_lt hapos⟩
