@@ -44,8 +44,8 @@ theorem isGraphicalLassoEstimate_diagonal {ρ : ℝ} (hρ : 0 < ρ) {d : ι → 
       simp
     · simp [hij]
 
-/-- Every graphical lasso estimate of a diagonal `S ≥ 0` is that diagonal matrix
-(uniqueness). -/
+/-- For `ρ > 0`, every graphical lasso estimate of a diagonal `S = diag d` with `d ≥ 0` is
+`diag ((dᵢ + ρ)⁻¹)` (uniqueness). -/
 example {ρ : ℝ} (hρ : 0 < ρ) {d : ι → ℝ} (hd : ∀ i, 0 ≤ d i) {Θ : Matrix ι ι ℝ}
     (h : IsGraphicalLassoEstimate (of fun _ _ => ρ) (diagonal d) Θ) :
     Θ = diagonal fun i => (d i + ρ)⁻¹ :=
@@ -135,6 +135,13 @@ theorem isGraphicalLassoEstimate_zero_weights :
   · fin_cases i <;> fin_cases j <;> simp_all
   · ext i j
     fin_cases i <;> fin_cases j <;> simp
+
+/-- Uniqueness without the hypotheses of the existence theorem: `P = diag (0, 1)` has a zero
+diagonal weight and `S = diag (1, 0)` is singular, yet every estimate is `I`. -/
+example {Θ : Matrix (Fin 2) (Fin 2) ℝ}
+    (h : IsGraphicalLassoEstimate (diagonal ![0, 1]) (diagonal ![1, 0]) Θ) : Θ = 1 :=
+  h.unique (fun i j => by fin_cases i <;> fin_cases j <;> simp)
+    isGraphicalLassoEstimate_zero_weights
 
 /-- The weight at an off-diagonal entry matters. With `P = diag (0, 1)`, `Θ = I` is not the
 estimate for `S = [[1, 1/2], [1/2, 0]]`: the optimality conditions fail at `(0, 1)`, where

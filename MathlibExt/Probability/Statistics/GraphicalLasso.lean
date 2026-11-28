@@ -43,7 +43,8 @@ matrix `Matrix.of fun _ _ => ρ` is the original problem.
 * `existsUnique_isGraphicalLassoEstimate_const`: for `ρ > 0` and positive semidefinite `S` the
   estimate exists and is unique (Banerjee, El Ghaoui and d'Aspremont, Theorem 1);
   `existsUnique_isGraphicalLassoEstimate` allows nonnegative penalties `Pᵢⱼ` with positive
-  diagonal.
+  diagonal, and `IsGraphicalLassoEstimate.unique` gives uniqueness alone for any nonnegative
+  penalties and any `S`.
 * `isGraphicalLassoEstimate_const_iff`: **optimality conditions**: for `ρ ≥ 0`, symmetric `S` and
   positive definite `Θ`, `Θ` is the estimate iff `Θ⁻¹ - S - ρ Γ = 0` for some `Γ` with
   `Γᵢⱼ = sign Θᵢⱼ` where `Θᵢⱼ ≠ 0` and `Γᵢⱼ ∈ [-1, 1]` where `Θᵢⱼ = 0`.
@@ -56,12 +57,13 @@ matrix `Matrix.of fun _ _ => ρ` is the original problem.
 
 ## Implementation notes
 
-The objective is strictly concave: for positive definite `A ≠ B`,
-`log det B < log det A + tr (A⁻¹ (B - A))` (`Matrix.PosDef.log_det_mul_le_trace` and its equality
-case), which gives uniqueness, and with the subgradient inequality of `|·|` the sufficiency of the
-optimality conditions. For existence, a positive definite `Θ` at least as good as `1` has
-`tr (S Θ) ≥ 0`, so `log det Θ` is bounded below, while `log det Θ ≤ ∑ᵢ Pᵢᵢ Θᵢᵢ / 2 + c` bounds its
-diagonal and hence, by `|Θᵢⱼ| ≤ (Θᵢᵢ + Θⱼⱼ) / 2`, all its entries: such matrices form a compact
+For entrywise nonnegative `P` the objective is strictly concave on positive definite matrices: for
+positive definite `A ≠ B`, `log det B < log det A + tr (A⁻¹ (B - A))`
+(`Matrix.PosDef.log_det_mul_le_trace` and its equality case), which gives uniqueness, and with the
+subgradient inequality of `|·|` the sufficiency of the optimality conditions. For existence, with
+`Pᵢⱼ ≥ 0`, `Pᵢᵢ > 0` and positive semidefinite `S`, a positive definite `Θ` at least as good as `1`
+has `tr (S Θ) ≥ 0`, so `log det Θ` is bounded below, while `log det Θ ≤ ∑ᵢ Pᵢᵢ Θᵢᵢ / 2 + c` bounds
+its diagonal and hence, by `|Θᵢⱼ| ≤ (Θᵢᵢ + Θⱼⱼ) / 2`, all its entries: such matrices form a compact
 set on which the objective is continuous. For necessity, and for the diagonal identities, the
 objective is differentiated at the estimate along the symmetric directions `Eₖₗ + Eₗₖ` and `Eₖₖ`,
 using `d/dt log det (Θ + t H) = tr (Θ⁻¹ H)` at `t = 0` (`Matrix.hasDerivAt_det_one_add_smul`).
@@ -105,8 +107,9 @@ def IsGraphicalLassoEstimate (P S Θ : Matrix ι ι ℝ) : Prop :=
 private noncomputable def obj (P S Θ : Matrix ι ι ℝ) : ℝ :=
   gaussLogLik S Θ - ∑ i, ∑ j, P i j * |Θ i j|
 
-/-- The concavity inequality of `log det` at a positive definite `A`, from
-`Matrix.PosDef.log_det_mul_le_trace` applied to `B` and `A⁻¹`. -/
+/-- The concavity inequality of `log det` for positive definite `A` and `B`:
+`log det B ≤ log det A + tr (A⁻¹ (B - A))`, from `Matrix.PosDef.log_det_mul_le_trace` applied to
+`B` and `A⁻¹`. -/
 private theorem log_det_le_add_trace {A B : Matrix ι ι ℝ} (hA : A.PosDef) (hB : B.PosDef) :
     log B.det ≤ log A.det + (A⁻¹ * (B - A)).trace := by
   have h := hB.log_det_mul_le_trace hA.inv
@@ -116,7 +119,8 @@ private theorem log_det_le_add_trace {A B : Matrix ι ι ℝ} (hA : A.PosDef) (h
   rw [Matrix.mul_sub, nonsing_inv_mul _ hAu, trace_sub, trace_one]
   linarith
 
-/-- The equality case of `log_det_le_add_trace`. -/
+/-- The equality case of `log_det_le_add_trace`: for positive definite `A` and `B`, equality forces
+`B = A`. -/
 private theorem eq_of_log_det_eq_add_trace {A B : Matrix ι ι ℝ} (hA : A.PosDef) (hB : B.PosDef)
     (heq : log B.det = log A.det + (A⁻¹ * (B - A)).trace) : B = A := by
   have hAu : IsUnit A.det := isUnit_iff_ne_zero.2 hA.det_pos.ne'
@@ -129,7 +133,8 @@ private theorem eq_of_log_det_eq_add_trace {A B : Matrix ι ι ℝ} (hA : A.PosD
   calc B = A * (A⁻¹ * B) := by rw [← Matrix.mul_assoc, mul_nonsing_inv _ hAu, Matrix.one_mul]
     _ = A := by rw [hmul, Matrix.mul_one]
 
-/-- Strict midpoint concavity of the objective on positive definite matrices. -/
+/-- Strict midpoint concavity of the objective on positive definite matrices, for an entrywise
+nonnegative penalty matrix `P`. -/
 private theorem obj_midpoint {P S A B : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j) (hA : A.PosDef)
     (hB : B.PosDef) (hne : A ≠ B) :
     obj P S A + obj P S B < 2 * obj P S ((1 / 2 : ℝ) • (A + B)) := by
@@ -164,7 +169,13 @@ private theorem obj_midpoint {P S A B : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P
   unfold obj gaussLogLik
   linarith
 
-private theorem eq_of_isGraphicalLassoEstimate {P S Θ₁ Θ₂ : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j)
+/-- **Uniqueness of the graphical lasso estimate**: for a penalty matrix `P` with nonnegative
+entries and any `S`, there is at most one estimate, as the objective is strictly concave on
+positive definite matrices. This extends the uniqueness half of Theorem 1 of Banerjee, El Ghaoui
+and d'Aspremont (constant penalty `ρ > 0`) to nonnegative weights, so it also covers an unpenalized
+diagonal, zero weights and `ρ = 0`, where `existsUnique_isGraphicalLassoEstimate` does not
+apply. -/
+theorem IsGraphicalLassoEstimate.unique {P S Θ₁ Θ₂ : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j)
     (h₁ : IsGraphicalLassoEstimate P S Θ₁) (h₂ : IsGraphicalLassoEstimate P S Θ₂) : Θ₁ = Θ₂ := by
   by_contra hne
   have hM : ((1 / 2 : ℝ) • (Θ₁ + Θ₂)).PosDef := (h₁.1.add h₂.1).smul (by norm_num)
@@ -190,7 +201,7 @@ private theorem trace_mul_nonneg {S Θ : Matrix ι ι ℝ} (hS : S.PosSemidef) (
   exact (hS.conjTranspose_mul_mul_same R).trace_nonneg
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- The entries of a positive semidefinite matrix are bounded by its diagonal:
+/-- The entries of a finite-indexed real positive semidefinite matrix are bounded by its diagonal:
 `|Θᵢⱼ| ≤ (Θᵢᵢ + Θⱼⱼ) / 2`, from the quadratic form at `eᵢ ± eⱼ`. -/
 private theorem abs_apply_le [Finite ι] {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosSemidef) (i j : ι) :
     |Θ i j| ≤ (Θ i i + Θ j j) / 2 := by
@@ -209,8 +220,9 @@ private theorem abs_apply_le [Finite ι] {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosSe
   rw [abs_le]
   constructor <;> nlinarith
 
-/-- A positive definite `Θ` whose objective is at least `c` has `exp c ≤ det Θ` and entries bounded
-by a constant depending only on `c`, `P` and the dimension. -/
+/-- For a penalty matrix with `Pᵢⱼ ≥ 0` and `Pᵢᵢ > 0` and a positive semidefinite `S`, a positive
+definite `Θ` whose objective is at least `c` has `exp c ≤ det Θ` and entries bounded by a constant
+depending only on `c`, `P` and the dimension. -/
 private theorem bound_of_le_obj {P S : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j) (hPd : ∀ i, 0 < P i i)
     (hS : S.PosSemidef) (c : ℝ) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ Θ : Matrix ι ι ℝ, Θ.PosDef → c ≤ obj P S Θ →
@@ -310,8 +322,8 @@ private theorem exists_isGraphicalLassoEstimate {P S : Matrix ι ι ℝ} (hP : �
 
 omit [Fintype ι] [DecidableEq ι] in
 open scoped MatrixOrder in
-/-- A positive definite matrix stays positive definite under small symmetric perturbations:
-`r ≤ A` and `-C ≤ H ≤ C` in the Loewner order give `A + t H ≥ r - |t| C`. -/
+/-- A finite-indexed real positive definite matrix stays positive definite under small symmetric
+perturbations: `r ≤ A` and `-C ≤ H ≤ C` in the Loewner order give `A + t H ≥ r - |t| C`. -/
 private theorem eventually_posDef_add_smul [Finite ι] {A H : Matrix ι ι ℝ} (hA : A.PosDef)
     (hH : H.IsHermitian) : ∀ᶠ t in 𝓝 (0 : ℝ), (A + t • H).PosDef := by
   have := Fintype.ofFinite ι
@@ -356,8 +368,8 @@ private theorem eventually_posDef_add_smul [Finite ι] {A H : Matrix ι ι ℝ} 
     exact PosDef.posSemidef_add (hrA'.add (hhi.smul (a := -t) (by linarith)))
       (PosDef.one.smul (by linarith))
 
-/-- The derivative of `t ↦ log det (Θ + t H) - tr (S (Θ + t H))` at `0` is
-`tr (Θ⁻¹ H) - tr (S H)`. -/
+/-- For positive definite `Θ`, the derivative of `t ↦ log det (Θ + t H) - tr (S (Θ + t H))` at `0`
+is `tr (Θ⁻¹ H) - tr (S H)`. -/
 private theorem hasDerivAt_gaussLogLik {S Θ H : Matrix ι ι ℝ} (hΘ : Θ.PosDef) :
     HasDerivAt (fun t : ℝ => gaussLogLik S (Θ + t • H))
       ((Θ⁻¹ * H).trace - (S * H).trace) 0 := by
@@ -382,7 +394,7 @@ private theorem hasDerivAt_gaussLogLik {S Θ H : Matrix ι ι ℝ} (hΘ : Θ.Pos
   · rw [zero_smul, add_zero]
     field_simp [hΘ.det_pos.ne']
 
-/-- If `h t ≤ h 0 + t c` for small `t > 0`, then `h' 0 ≤ c`. -/
+/-- If `h` has derivative `d` at `0` and `h t ≤ h 0 + t c` for small `t > 0`, then `d ≤ c`. -/
 private theorem le_of_hasDerivAt_of_eventually_le {h : ℝ → ℝ} {d c : ℝ} (hd : HasDerivAt h d 0)
     (hle : ∀ᶠ t in 𝓝[>] 0, h t ≤ h 0 + t * c) : d ≤ c := by
   refine le_of_tendsto hd.tendsto_slope_zero_right ?_
@@ -469,8 +481,9 @@ private theorem inv_apply_self_eq {P S Θ : Matrix ι ι ℝ} (hest : IsGraphica
   have h₂ := key (-1)
   linarith
 
-/-- The entrywise consequence of `trace_sub_le`, along the symmetric direction `s (Eₖₗ + Eₗₖ)`
-(`s Eₖₖ` when `k = l`). -/
+/-- The entrywise consequence of `trace_sub_le` for symmetric `P` and `S`, along the symmetric
+direction `s (Eₖₗ + Eₗₖ)` (`s Eₖₖ` when `k = l`): the direction controls the sum of the `(k, l)`
+and `(l, k)` terms, which symmetry makes equal. -/
 private theorem mul_apply_le {P S Θ : Matrix ι ι ℝ} (hP : P.IsSymm) (hS : S.IsSymm)
     (hest : IsGraphicalLassoEstimate P S Θ) (k l : ι) (s : ℝ) :
     s * (Θ⁻¹ - S) k l ≤ P k l * dirAbs (Θ k l) s := by
@@ -522,7 +535,8 @@ private theorem mul_apply_le {P S Θ : Matrix ι ι ℝ} (hP : P.IsSymm) (hS : S
           (fun i _ => sum_nonneg fun j _ => hnonneg i j) (mem_univ k)
   linarith
 
-/-- Necessity of the optimality conditions. -/
+/-- Necessity of the optimality conditions, for a symmetric penalty matrix `P` with nonnegative
+entries and a symmetric `S`. -/
 private theorem exists_subgradient {P S Θ : Matrix ι ι ℝ} (hP0 : ∀ i j, 0 ≤ P i j)
     (hP : P.IsSymm) (hS : S.IsSymm) (hest : IsGraphicalLassoEstimate P S Θ) :
     ∃ Γ : Matrix ι ι ℝ, (∀ i j, Θ i j ≠ 0 → Γ i j = Real.sign (Θ i j)) ∧
@@ -557,7 +571,8 @@ private theorem exists_subgradient {P S Θ : Matrix ι ι ℝ} (hP0 : ∀ i j, 0
       simp only [h, ↓reduceIte]
       linarith
 
-/-- Sufficiency of the optimality conditions. -/
+/-- Sufficiency of the optimality conditions, for a penalty matrix `P` with nonnegative entries and
+a positive definite `Θ`. -/
 private theorem of_subgradient {P S Θ Γ : Matrix ι ι ℝ} (hP0 : ∀ i j, 0 ≤ P i j)
     (hΘ : Θ.PosDef) (hsign : ∀ i j, Θ i j ≠ 0 → Γ i j = Real.sign (Θ i j))
     (hbox : ∀ i j, Θ i j = 0 → Γ i j ∈ Set.Icc (-1) 1) (hkkt : Θ⁻¹ - S - P ⊙ Γ = 0) :
@@ -614,7 +629,7 @@ penalty (`existsUnique_isGraphicalLassoEstimate_const`). -/
 theorem existsUnique_isGraphicalLassoEstimate {P S : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j)
     (hPd : ∀ i, 0 < P i i) (hS : S.PosSemidef) : ∃! Θ, IsGraphicalLassoEstimate P S Θ := by
   obtain ⟨Θ, hΘ⟩ := exists_isGraphicalLassoEstimate hP hPd hS
-  exact ⟨Θ, hΘ, fun Θ' hΘ' => eq_of_isGraphicalLassoEstimate hP hΘ' hΘ⟩
+  exact ⟨Θ, hΘ, fun Θ' hΘ' => hΘ'.unique hP hΘ⟩
 
 /-- **Optimality conditions for the weighted graphical lasso** (Friedman, Hastie and Tibshirani,
 equation (2.6) and Remark 2.1): let the penalty matrix `P` be symmetric with nonnegative entries
