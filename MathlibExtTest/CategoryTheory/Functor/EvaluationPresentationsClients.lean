@@ -104,9 +104,12 @@ example : φ ≫ productMap = productMap ≫
 
 example : CategoryTheory.Limits.Sigma.map
     (fun k => (evaluationLeftAdjoint Type k).map (a k)) ≫ coproductMap =
-    coproductMap ≫ φ :=
-  CategoryTheory.Functor.evaluationCoproductMap_naturality e e φ a
-    (fun k => coordinate_square k)
+    coproductMap ≫ φ := by
+  have hw (k : I) : a k ≫ e k = e k ≫ φ.app k := by
+    change φ.app k ≫ e k = e k ≫ a k
+    exact coordinate_square k
+  exact CategoryTheory.Functor.evaluationCoproductMap_naturality
+    (I := I) (C := Type) (F := F) (G := F) (A := A) (B := A) e e φ a hw
 
 example : φ.app (0 : I) true ≠ true := by
   change false ≠ true
