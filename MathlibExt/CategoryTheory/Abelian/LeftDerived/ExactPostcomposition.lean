@@ -13,6 +13,7 @@ public import MathlibExt.CategoryTheory.Abelian.LeftDerived.CompositionNaturalit
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.ZeroNaturality
 public import MathlibExt.Algebra.Homology.ShortComplex.MapHomologyOpcycles
 public import MathlibExt.Algebra.Homology.HomologySequenceMap
+public import MathlibExt.Algebra.Homology.ExactFunctorConnecting
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.LongExact
 public import Mathlib.CategoryTheory.Preadditive.LeftExact
 
@@ -313,10 +314,6 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_LDdelta
     (c := ComplexShape.down ℕ) n U).app K₁
   let hF := LeftDerivedDelta.LDhorseshoeF_shortExact F S hS
   let hFU := LeftDerivedDelta.LDhorseshoeF_shortExact (F ⋙ U) S hS
-  have hMU : ((LeftDerivedDelta.LDhorseshoeF F S hS).map
-      (U.mapHomologicalComplex (ComplexShape.down ℕ))).ShortExact := by
-    change (LeftDerivedDelta.LDhorseshoeF (F ⋙ U) S hS).ShortExact
-    exact hFU
   let dF := LeftDerivedDelta.LDdelta F n S hS
   let dFU := LeftDerivedDelta.LDdelta (F ⋙ U) n S hS
   let dH := hF.δ (n + 1) n (ComplexShape.down_mk _ _ rfl)
@@ -329,9 +326,10 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_LDdelta
     (U.map_comp dF a₁.hom).symm.trans
       ((congrArg U.map hFaug).trans (U.map_comp a₃.hom dH))
   have hMiddle : e₃.inv ≫ dHU = U.map dH ≫ e₁.inv := by
-    have h := ShortComplex.ShortExact.mapHomologyFunctorIso_inv_δ U hF hMU
-      (n + 1) n (ComplexShape.down_mk _ _ rfl)
-    exact h
+    have h := hF.delta_mapFunctor U (n + 1) n (ComplexShape.down_mk _ _ rfl)
+    change e₃.inv ≫ dHU ≫ e₁.hom = U.map dH at h
+    apply (cancel_mono e₁.hom).mp
+    simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using h
   have hLast : b₃.inv ≫ dFU = dHU ≫ b₁.inv :=
     (Iso.inv_comp_eq b₃).2 (LeftDerivedDelta.LDdelta_eq (F ⋙ U) n S hS hFU)
   have sa : CommSq (U.map a₃.hom) (U.map dF) (U.map dH) (U.map a₁.hom) :=
