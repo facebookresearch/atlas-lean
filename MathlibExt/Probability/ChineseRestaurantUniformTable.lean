@@ -27,7 +27,8 @@ a uniform random permutation), write `K_k` for the number of tables of `CRP(k)` 
 
 `P(the uniformly chosen table of CRP(n) has s customers) = e_{n - s} / s`
 
-(Freund and Siri-Jégousse 2014, Lemma 2.3 c), and the probability is `0` for every other `s`.
+(Freund and Siri-Jégousse 2014, Lemma 2(c) with the remark after it; Lemma 2.3 c) of the preprint
+arXiv:1301.2908v2), and the probability is `0` for every other `s`.
 The proof fixes the set `T` of the last `s` customers: they form one table exactly when
 customer `n - s` opens a new table and the next `s - 1` customers all join it, which has
 probability `(s - 1)! (n - s)! / n!` whatever the first `n - s` customers did, and then there
@@ -41,6 +42,8 @@ is one more table than among the first `n - s` customers. Exchangeability
 
 ## Main results
 
+* `PMF.toReal_map_apply_of_fintype`, `PMF.toReal_bind_apply_of_fintype`: the probabilities of
+  `map` and `bind` on a finite type, as real numbers.
 * `ChineseRestaurant.uniformTableSize_one_apply`: the law `e_{n - s} / s` for `θ = 1`.
 * `ChineseRestaurant.sum_meanInvTablesAddOne_div`: `∑_{s = 1}^{n} e_{n - s} / s = 1`
   for `n ≥ 1`.
@@ -48,7 +51,8 @@ is one more table than among the first `n - s` customers. Exchangeability
 ## References
 
 * F. Freund and A. Siri-Jégousse, *Minimal clade size in the Bolthausen–Sznitman coalescent*,
-  J. Appl. Probab. 51 (2014), 657–668, Lemma 2.3.
+  J. Appl. Probab. 51 (2014), 657–668, doi:10.1239/jap/1409932665, Lemma 2(c) and the remark
+  after it (p. 662); Lemma 2.3 c) of the preprint arXiv:1301.2908v2.
 * J. Pitman, *Combinatorial Stochastic Processes*, Lecture Notes in Math. 1875 (2006), ch. 3.
 -/
 
@@ -58,6 +62,30 @@ noncomputable section
 
 open Finset
 open scoped ENNReal
+
+/-! ### Probabilities of `map` and `bind` on a finite type, as real numbers -/
+
+namespace PMF
+
+/-- The probability that the image of `p` under `f` is `b`, as a real number, is the sum of the
+probabilities of the points of the finite type `α` that `f` sends to `b`. -/
+theorem toReal_map_apply_of_fintype {α β : Type*} [Fintype α] [DecidableEq β] (p : PMF α)
+    (f : α → β) (b : β) :
+    ((p.map f) b).toReal = ∑ a, (p a).toReal * if f a = b then 1 else 0 := by
+  rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦ by
+    split_ifs <;> simp [PMF.apply_ne_top]]
+  refine sum_congr rfl fun a _ ↦ ?_
+  by_cases h : f a = b <;> simp [h, Ne.symm]
+
+/-- The probability of `b` under `p.bind g`, as a real number, is the average over the finite type
+`α`, weighted by `p`, of the probabilities of `b` under `g a`. -/
+theorem toReal_bind_apply_of_fintype {α β : Type*} [Fintype α] (p : PMF α) (g : α → PMF β)
+    (b : β) : ((p.bind g) b).toReal = ∑ a, (p a).toReal * ((g a) b).toReal := by
+  rw [PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦
+    ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
+  simp_rw [ENNReal.toReal_mul]
+
+end PMF
 
 namespace MathlibExt.Biology.PopulationGenetics.ChineseRestaurant
 
@@ -357,29 +385,16 @@ private lemma tableMass_of_card {k s : ℕ} (hs : 1 ≤ s) {T : Finset (Fin (k +
 
 /-! ### The law of the size of a uniformly chosen table -/
 
-private lemma toReal_map_apply {α β : Type*} [Fintype α] [DecidableEq β] (p : PMF α)
-    (f : α → β) (b : β) :
-    ((p.map f) b).toReal = ∑ a, (p a).toReal * if f a = b then 1 else 0 := by
-  rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦ by
-    split_ifs <;> simp [PMF.apply_ne_top]]
-  refine sum_congr rfl fun a _ ↦ ?_
-  by_cases h : f a = b <;> simp [h, Ne.symm]
-
-private lemma toReal_bind_apply {α β : Type*} [Fintype α] (p : PMF α) (g : α → PMF β)
-    (b : β) : ((p.bind g) b).toReal = ∑ a, (p a).toReal * ((g a) b).toReal := by
-  rw [PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦
-    ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
-  simp_rw [ENNReal.toReal_mul]
-
 /-- The size law as a sum over sets of customers. -/
 private lemma uniformTableSize_one_toReal_eq_sum {n : ℕ} (hn : 1 ≤ n) (s : ℕ) :
     (uniformTableSize 1 one_pos n s).toReal =
       ∑ T : Finset (Fin n), if #T = s then tableMass T else 0 := by
   have hne : ∀ π : Finpartition (univ : Finset (Fin n)), π.parts.Nonempty := fun π ↦
     π.parts_nonempty (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩).ne_empty
-  rw [uniformTableSize, toReal_bind_apply]
+  rw [uniformTableSize, PMF.toReal_bind_apply_of_fintype]
   classical
-  simp_rw [dite_eq_left (hne _), toReal_map_apply, PMF.uniformFinset_apply, tableMass]
+  simp_rw [dite_eq_left (hne _), PMF.toReal_map_apply_of_fintype, PMF.uniformFinset_apply,
+    tableMass]
   simp_rw [mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun T _ ↦ ?_
@@ -390,9 +405,9 @@ private lemma uniformTableSize_one_toReal_eq_sum {n : ℕ} (hn : 1 ≤ n) (s : �
     simp
 
 /-- **Size of a uniformly chosen table of the standard Chinese restaurant process**
-(Freund–Siri-Jégousse 2014, Lemma 2.3 c): for `1 ≤ s ≤ n`, the probability that a uniformly
-chosen table of `CRP(n)` (`θ = 1`) has `s` customers is `E[1 / (K_{n - s} + 1)] / s`, where
-`K_k` is the number of tables of `CRP(k)`. -/
+(Freund–Siri-Jégousse 2014, Lemma 2(c) and the remark after it; preprint Lemma 2.3 c)): for
+`1 ≤ s ≤ n`, the probability that a uniformly chosen table of `CRP(n)` (`θ = 1`) has `s` customers
+is `E[1 / (K_{n - s} + 1)] / s`, where `K_k` is the number of tables of `CRP(k)`. -/
 theorem uniformTableSize_one_apply {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
     (uniformTableSize 1 one_pos n s).toReal = meanInvTablesAddOne (n - s) / s := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + s := ⟨n - s, by omega⟩
