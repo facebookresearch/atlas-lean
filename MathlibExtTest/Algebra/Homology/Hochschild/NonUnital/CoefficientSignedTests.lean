@@ -97,7 +97,9 @@ private lemma boundaryCoordinate_tmul (m a : A) :
       (0 : Fin 1)).toLinearMap
   have h := TensorProduct.lift.tmul (f' := (entry 0 0).smulRight tail) m (tailWord a)
   change boundaryCoordinate (m ⊗ₜ[ℤ] tailWord a) = (entry 0 0 m) • tail (tailWord a) at h
-  exact h.trans (by simp [tail, tailWord, entry, LinearMap.comp_apply, LinearMap.proj_apply])
+  exact h.trans (by
+    simp [tail, tailWord, entry]
+    rfl)
 
 private lemma signed_boundary_coordinate : boundaryCoordinate signedBoundary = -1 := by
   rw [signedBoundary, map_add, map_sub]
@@ -148,6 +150,30 @@ example : ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom
   have hsign : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, hsign,
     one_smul, neg_one_smul]
+  have hfirstIndex : (1 : Fin 3) = (0 : Fin 1).castSucc.succ := rfl
+  have hlastIndex : (2 : Fin 3) = (Fin.last 1).succ := rfl
+  rw [hfirstIndex, hlastIndex]
+  simp only [ModuleCat.Algebra.Hochschild.faceValue, Fin.cases_zero, Fin.cases_succ,
+    Fin.lastCases_last, Fin.lastCases_castSucc]
+  have hdropFirst :
+      ModuleCat.Algebra.Hochschild.hochschildDropFirst
+        (![E 0 1, E 1 0] : Fin 2 → A) = (fun _ : Fin 1 => E 1 0) := by
+    funext i
+    fin_cases i
+    rfl
+  have hdropLast :
+      ModuleCat.Algebra.Hochschild.hochschildDropLast
+        (![E 0 1, E 1 0] : Fin 2 → A) = (fun _ : Fin 1 => E 0 1) := by
+    funext i
+    fin_cases i
+    rfl
+  have hmiddleTuple :
+      ModuleCat.Algebra.Hochschild.hochschildMulAdjacent (0 : Fin 1)
+        (![E 0 1, E 1 0] : Fin 2 → A) = (fun _ : Fin 1 => E 0 1 * E 1 0) := by
+    funext i
+    fin_cases i
+    rfl
+  rw [hdropFirst, hmiddleTuple, hdropLast]
   change (E 0 0 * E 0 1) ⊗ₜ[ℤ] tailWord (E 1 0) +
       -(E 0 0 ⊗ₜ[ℤ] tailWord (E 0 1 * E 1 0)) +
       (E 1 0 * E 0 0) ⊗ₜ[ℤ] tailWord (E 0 1) = signedBoundary
