@@ -35,7 +35,8 @@ sequence (`ctmc_map_first`), whose random map sends `i` to `j` with probability 
 * `ProbabilityTheory.ctmcInputMeasure_ctmcJumpPrefix_eq`: `P(ctmcJumpPrefix i · k = l)` is the
   mass of `l` under `ctmcJumpPath hQ k i`.
 * `ProbabilityTheory.map_ctmcInputMeasure_comp_ctmcJumpPrefix`: the law of any function, with
-  values in a countable discrete space, of the first `k + 1` states of the jump chain.
+  values in a countable discrete space, of the first `k + 1` states of the jump chain, which is
+  measurable (`ProbabilityTheory.measurable_comp_ctmcJumpPrefix`).
 
 ## References
 
@@ -196,6 +197,20 @@ theorem ctmcInputMeasure_ctmcJumpPrefix_eq (hQ : IsRateMatrix Q) (k : ℕ) (i : 
         exact hl _ (by rw [← h, ctmcJumpPrefix_succ])
       rw [this, measure_empty, hzero l hl]
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- Any function, with values in a countable space with measurable singletons, of the first
+`k + 1` states of the jump chain is measurable. -/
+theorem measurable_comp_ctmcJumpPrefix [Finite ι] (i : ι) (k : ℕ) {β : Type*} [MeasurableSpace β]
+    [MeasurableSingletonClass β] [Countable β] (F : List ι → β) :
+    Measurable fun ω ↦ F (ctmcJumpPrefix i ω k) := by
+  refine measurable_to_countable' fun b ↦ ?_
+  have : (fun ω ↦ F (ctmcJumpPrefix i ω k)) ⁻¹' {b} =
+      ⋃ l ∈ {l : List ι | F l = b}, {ω | ctmcJumpPrefix i ω k = l} := by
+    ext ω
+    simp
+  rw [this]
+  exact MeasurableSet.biUnion (Set.to_countable _) fun l _ ↦ measurableSet_ctmcJumpPrefix_eq i k l
+
 /-- **The law of a function of the jump chain**: for any map `F` from lists of states to a
 countable space with measurable singletons, `F [Y 0, …, Y k]` has the law of `F` under
 `ctmcJumpPath hQ k i`. -/
@@ -220,12 +235,8 @@ theorem map_ctmcInputMeasure_comp_ctmcJumpPrefix (hQ : IsRateMatrix Q) (k : ℕ)
     intro b l l' hll'
     refine Set.disjoint_left.2 fun ω h h' ↦ hll' ?_
     exact h.1.symm.trans h'.1
-  have hmeas : Measurable fun ω ↦ F (ctmcJumpPrefix i ω k) :=
-    measurable_to_countable' fun b ↦ by
-      rw [hfib]
-      exact MeasurableSet.iUnion (hm b)
   refine Measure.ext_iff_singleton.2 fun b ↦ ?_
-  rw [Measure.map_apply hmeas (measurableSet_singleton b), hfib,
+  rw [Measure.map_apply (measurable_comp_ctmcJumpPrefix i k F) (measurableSet_singleton b), hfib,
     measure_iUnion (hdisj b) (hm b), PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton b),
     PMF.map_apply]
   refine tsum_congr fun l ↦ ?_

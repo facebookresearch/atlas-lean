@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PopulationGenetics.Coalescent.LambdaCoalescent
-public import Domains.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
+public import Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
 public import MathlibExt.Probability.ChineseRestaurantUniformTable
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.JumpChainLaw
 public import MathlibExt.Probability.Quantile
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Domains.Biology.PopulationGenetics.ChineseRestaurant
@@ -21,22 +21,24 @@ import Mathlib.Tactic.Positivity
 /-!
 # Minimal clade size in the Bolthausen–Sznitman coalescent
 
-A Λ-coalescent on the partitions of a sample `Fin n` (Pitman 1999; Sagitov 1999) only merges
-blocks: while there are `b` blocks, each given set of `k ≥ 2` of them merges into one block at
-Pitman's rate `λ_{b,k}` (`LambdaCoalescent.mergerRate`), and some merger happens at the total
-rate `λ_b`. Its jump chain (`jumpKernel`) therefore merges a given set of `k` blocks with
-probability `λ_{b,k} / λ_b` and stays put once no merger can happen; `jumpPath Λ k π` is the law
-of its first `k` jumps from `π`. No path space or holding times are constructed: the statistic
-studied here depends on the jump chain only. The **Bolthausen–Sznitman coalescent** is the
-Λ-coalescent with `Λ` uniform on `[0, 1]` (`volume`), for which
-`λ_{b,k} = (k - 2)! (b - k)! / (b - 1)!` and `λ_b = b - 1` (`LambdaCoalescent.mergerRate_volume`,
-`LambdaCoalescent.totalMergerRate_volume`).
+The Λ-coalescent `(Π_t)` of a sample of `n` genes (Pitman 1999; Sagitov 1999) is the
+continuous-time Markov chain on the partitions of the sample `Fin n` of
+`Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent`: while there are `b`
+blocks, each given set of `k ≥ 2` of them merges into one block at Pitman's rate `λ_{b,k}`
+(`LambdaCoalescent.mergerRate`). It is the path process started from the partition into
+singletons and driven by i.i.d. steps `ω` of law `LambdaPartitionCoalescent.inputMeasure Λ n`;
+its states are those of its jump chain (`ProbabilityTheory.ctmcJumpChain`), which merges a given
+set of `k` of the `b` blocks with probability `λ_{b,k} / λ_b`, where `λ_b` is the total merger
+rate. The **Bolthausen–Sznitman coalescent** is the Λ-coalescent with `Λ` uniform on `[0, 1]`
+(`volume`), for which `λ_{b,k} = (k - 2)! (b - k)! / (b - 1)!` and `λ_b = b - 1`
+(`LambdaCoalescent.mergerRate_volume`, `LambdaCoalescent.totalMergerRate_volume`).
 
 For an individual `I` of the sample let `E_n = inf {t ≥ 0 : C_I(Π_t) ≠ {I}}` be the length of
 its external branch, where `C_I(η)` is the block of `I` in `η`. The **minimal clade** of `I` is
-`C_I(Π_{E_n})`, its block right after the first merger in which it takes part
-(`minimalClade`), and `X_n = |C_I(Π_{E_n})|` for `I` uniform and independent of the coalescent
-is the **minimal clade size** (`minimalCladeLaw`).
+`C_I(Π_{E_n})`, its block right after the first merger in which it takes part, the block of `I`
+in the first state of the jump chain in which `I` is not alone (`minimalClade`). Its size
+`X_n = |C_I(Π_{E_n})|`, for `I` uniform and independent of the coalescent, is the **minimal
+clade size** (`minimalCladeSize I ω`, on the probability space `individualMeasure Λ n`).
 
 **Theorem** (Freund and Siri-Jégousse 2014, Theorem 2.2). In the Bolthausen–Sznitman
 `n`-coalescent, `n ≥ 2`, `X_n` takes values in `{2, …, n}`, `X_n - 1` has the law of the size of
@@ -46,40 +48,41 @@ uniform law on `[0, 1]`.
 
 Freund and Siri-Jégousse deduce the law from the construction of the jump chain by cutting a
 random recursive tree (Goldschmidt and Martin 2005). Here it is proved from the first-jump
-recursion of the chain instead. Let `e_r = E[1 / (K_r + 1)]`, where `K_r` is the number of
-tables of the standard Chinese restaurant process with `r` customers
-(`ChineseRestaurant.meanInvTablesAddOne`). If `i` is alone in a partition with `m` other blocks,
-the minimal clade of `i` is `i` together with a given set of `a ≥ 1` of these blocks with
-probability `(a - 1)! r! / (a + r)! · e_r`, where `r = m - a`. This solves the first-jump
-recursion because `(r + 1) e_r = 1 + ∑_{k = 2}^{r} (r + 1 - k) / (k (k - 1)) · e_{r + 1 - k}`,
-which follows from `∑_{s = 1}^{n} e_{n - s} / s = 1`, the total mass of the law of a uniformly
-chosen table (`ChineseRestaurant.sum_meanInvTablesAddOne_div`). From the partition into
-singletons it gives `P(X_n = j + 1) = e_{n - 1 - j} / j`, the probability that a uniformly
-chosen table of `CRP(n - 1)` has `j` customers (`ChineseRestaurant.uniformTableSize_one_apply`).
-For the limit, `e_r ≥ 1 / (H_r + 1)` since `E[K_r] = H_r`, the harmonic number; with the same
-normalisation this squeezes the cumulative distribution function of `log X_n / log n` at
-`x ∈ (0, 1)` between `H_L / (H_{n - 1} + 1)` and `(H_L + 1) / (H_{n - 1} + 1)`, where
-`L = ⌊n ^ x⌋ - 1`, and both bounds tend to `x`. The quantile functions then converge almost
-everywhere on `[0, 1]`, which gives convergence in distribution (inverse transform sampling,
+recursion of the jump chain instead, whose law is that of the discrete-time chain with the
+probabilities above (`ProbabilityTheory.ctmcInputMeasure_ctmcJumpPrefix_eq`). Let
+`e_r = E[1 / (K_r + 1)]`, where `K_r` is the number of tables of the standard Chinese restaurant
+process with `r` customers (`ChineseRestaurant.meanInvTablesAddOne`). If `i` is alone in a partition
+with `m` other blocks, the minimal clade of `i` is `i` together with a given set of `a ≥ 1` of these
+blocks with probability `(a - 1)! r! / (a + r)! · e_r`, where `r = m - a`. This solves the
+first-jump recursion because
+`(r + 1) e_r = 1 + ∑_{k = 2}^{r} (r + 1 - k) / (k (k - 1)) · e_{r + 1 - k}`, which follows from
+`∑_{s = 1}^{n} e_{n - s} / s = 1`, the total mass of the law of a uniformly chosen table
+(`ChineseRestaurant.sum_meanInvTablesAddOne_div`). From the partition into singletons it gives
+`P(X_n = j + 1) = e_{n - 1 - j} / j`, the probability that a uniformly chosen table of `CRP(n - 1)`
+has `j` customers (`ChineseRestaurant.uniformTableSize_one_apply`). For the limit,
+`e_r ≥ 1 / (H_r + 1)` since `E[K_r] = H_r`, the harmonic number; with the same normalisation this
+squeezes the cumulative distribution function of `log X_n / log n` at `x ∈ (0, 1)` between
+`H_L / (H_{n - 1} + 1)` and `(H_L + 1) / (H_{n - 1} + 1)`, where `L = ⌊n ^ x⌋ - 1`, and both bounds
+tend to `x`. The quantile functions then converge almost everywhere on `[0, 1]`, which gives
+convergence in distribution (inverse transform sampling,
 `ProbabilityTheory.map_cdfQuantile_restrict_Icc`).
 
 ## Main definitions
 
-* `MinimalClade.mergeBlocks π s`: merge the blocks of `π` in `s` into one block.
-* `MinimalClade.jumpKernel Λ π`: one jump of the jump chain of the Λ-coalescent.
-* `MinimalClade.jumpPath Λ k π`: the law of the first `k` jumps from `π`.
 * `MinimalClade.minimalClade i ps`: the minimal clade of `i` along a list of partitions.
-* `MinimalClade.minimalCladeLaw Λ n`: the law of the minimal clade size of a uniformly chosen
-  individual.
+* `MinimalClade.minimalCladeSize i ω`: the minimal clade size of `i` in the coalescent driven by
+  the steps `ω`.
+* `MinimalClade.individualMeasure Λ n`: a uniformly chosen individual and, independently, the
+  steps driving the Λ-coalescent.
 
 ## Main results
 
-* `MinimalClade.map_jumpPath_card_minimalClade_volume`: for every individual `i`, the minimal
-  clade size of `i` in the Bolthausen–Sznitman `n`-coalescent is one more than the size of a
-  uniformly chosen table of `CRP(n - 1)`.
-* `MinimalClade.minimalCladeLaw_volume`, `MinimalClade.support_minimalCladeLaw_volume`: the same
-  for a uniformly chosen individual, and `X_n ∈ {2, …, n}`.
-* `MinimalClade.tendstoInDistribution_log_minimalClade`: `log X_n / log n → U[0, 1]` in
+* `MinimalClade.map_inputMeasure_minimalCladeSize`: for every individual `i`, the minimal clade
+  size of `i` in the Bolthausen–Sznitman `n`-coalescent is one more than the size of a uniformly
+  chosen table of `CRP(n - 1)`.
+* `MinimalClade.map_individualMeasure_minimalCladeSize`: the same for a uniformly chosen
+  individual.
+* `MinimalClade.tendstoInDistribution_log_minimalCladeSize`: `log X_n / log n → U[0, 1]` in
   distribution.
 * `MinimalClade.minimalClade_bolthausenSznitman`: the theorem above.
 
@@ -103,9 +106,9 @@ open scoped ENNReal
 
 namespace MathlibExt.Biology.PopulationGenetics.Coalescent.MinimalClade
 
-open LambdaCoalescent PartitionCoalescent ChineseRestaurant
+open LambdaCoalescent PartitionCoalescent LambdaPartitionCoalescent ChineseRestaurant
 
-/-! ### The jump chain of a Λ-coalescent on partitions -/
+/-! ### The minimal clade along the jump chain -/
 
 variable {n : ℕ}
 
@@ -120,38 +123,45 @@ private lemma sum_range_succ_eq_sum_Icc_two {x : ℕ} (f : ℕ → ℝ) (h0 : f 
     · exact h0
     · exact h1
 
-/-- Merge the blocks of `π` that lie in `s` into one block. When `s` is not a nonempty set of
-blocks of `π`, nothing changes. -/
-def mergeBlocks (π : SamplePartition n) (s : Finset (Finset (Fin n))) : SamplePartition n :=
-  if h : s ⊆ π.parts ∧ s.Nonempty then
-    { parts := insert (s.sup id) (π.parts \ s)
-      supIndep := by
-        rw [Finset.supIndep_iff_pairwiseDisjoint, coe_insert]
-        refine (π.disjoint.subset (by simp)).insert ?_
-        intro C hC _
-        simp only [mem_coe, mem_sdiff] at hC
-        rw [id, id, Finset.disjoint_sup_left]
-        intro A hA
-        exact π.disjoint (h.1 hA) hC.1 (fun h' ↦ hC.2 (h' ▸ hA))
-      sup_parts := by
-        rw [sup_insert, id, ← Finset.sup_union, union_sdiff_of_subset h.1, π.sup_parts]
-      bot_notMem := by
-        intro hb
-        rcases mem_insert.1 hb with hb | hb
-        · obtain ⟨A, hA⟩ := h.2
-          have hle : A ≤ s.sup id := le_sup (f := id) hA
-          rw [← hb] at hle
-          exact π.ne_bot (h.1 hA) (le_bot_iff.1 hle)
-        · exact π.bot_notMem (mem_sdiff.1 hb).1 }
-  else π
+/-- The **minimal clade** of the individual `i` along a list of partitions: the block of `i` in
+the first partition of the list in which it is not the singleton `{i}`, that is, right after
+the first merger in which `i` takes part; `{i}` if there is none. -/
+def minimalClade (i : Fin n) (ps : List (SamplePartition n)) : Finset (Fin n) :=
+  match ps.find? fun π ↦ π.part i ≠ {i} with
+  | some π => π.part i
+  | none => {i}
 
-theorem parts_mergeBlocks {π : SamplePartition n} {s : Finset (Finset (Fin n))}
+/-- The **minimal clade size** of the individual `i` in the coalescent of a sample of `n` genes
+driven by the steps `ω`. The coalescent is the path process (`ProbabilityTheory.ctmcPath`)
+started from the partition into singletons `⊥`; under the law
+`LambdaPartitionCoalescent.inputMeasure Λ n` of the steps it is the Λ-coalescent. Its states are
+those of its jump chain (`ProbabilityTheory.ctmcJumpChain`), so the block of `i` right after the
+first merger in which `i` takes part is the block of `i` in the first state of the jump chain in
+which `i` is not alone. Each jump of the Λ-coalescent merges at least two blocks, and once no
+merger can happen the partition no longer changes, so every merger happens within the first
+`n - 1` jumps (`ProbabilityTheory.ctmcJumpPrefix`). If `i` takes part in no merger, the value is
+`1`. -/
+def minimalCladeSize (i : Fin n) (ω : ℕ → (SamplePartition n → SamplePartition n) × ℝ) : ℕ :=
+  #(minimalClade i (ctmcJumpPrefix ⊥ ω (n - 1)))
+
+theorem measurable_minimalCladeSize (i : Fin n) : Measurable (minimalCladeSize (n := n) i) :=
+  measurable_comp_ctmcJumpPrefix ⊥ (n - 1) fun ps ↦ #(minimalClade i ps)
+
+/-! ### Merging a set of blocks -/
+
+/-- Merge the blocks of `π` in `s` into one (`LambdaPartitionCoalescent.mergeParts`); nothing
+changes when `s` is not a nonempty set of blocks of `π`. -/
+private def merge (π : SamplePartition n) (s : Finset (Finset (Fin n))) : SamplePartition n :=
+  if h : s ⊆ π.parts ∧ s.Nonempty then mergeParts π s h.1 h.2 else π
+
+private lemma parts_merge {π : SamplePartition n} {s : Finset (Finset (Fin n))}
     (hs : s ⊆ π.parts) (hne : s.Nonempty) :
-    (mergeBlocks π s).parts = insert (s.sup id) (π.parts \ s) := by
-  rw [mergeBlocks, dite_eq_left ⟨hs, hne⟩]
+    (merge π s).parts = insert (s.sup id) (π.parts \ s) := by
+  rw [merge, dite_eq_left ⟨hs, hne⟩]
+  rfl
 
 /-- The union of two or more blocks is not a block. -/
-theorem sup_notMem_parts {π : SamplePartition n} {s : Finset (Finset (Fin n))}
+private lemma sup_notMem_parts {π : SamplePartition n} {s : Finset (Finset (Fin n))}
     (hs : s ⊆ π.parts) (h2 : 2 ≤ #s) : s.sup id ∉ π.parts := by
   intro hmem
   obtain ⟨A, hA, B, hB, hAB⟩ := one_lt_card.1 h2
@@ -163,73 +173,23 @@ theorem sup_notMem_parts {π : SamplePartition n} {s : Finset (Finset (Fin n))}
     exact π.eq_of_mem_parts (hs hB) hmem hx (le_sup (f := id) hB hx)
   exact hAB (eA.trans eB.symm)
 
-theorem card_parts_mergeBlocks {π : SamplePartition n} {s : Finset (Finset (Fin n))}
+private lemma card_parts_merge {π : SamplePartition n} {s : Finset (Finset (Fin n))}
     (hs : s ⊆ π.parts) (h2 : 2 ≤ #s) :
-    #(mergeBlocks π s).parts + #s = #π.parts + 1 := by
-  rw [parts_mergeBlocks hs (card_pos.1 (by omega)), card_insert_of_notMem
-    (fun h ↦ sup_notMem_parts hs h2 (mem_sdiff.1 h).1), card_sdiff_of_subset hs]
-  have := card_le_card hs
-  omega
+    #(merge π s).parts + #s = #π.parts + 1 := by
+  have hne : s.Nonempty := card_pos.1 (by omega)
+  rw [merge, dite_eq_left ⟨hs, hne⟩]
+  exact card_mergeParts hs hne h2
 
-variable (Λ : Measure unitInterval) [IsFiniteMeasure Λ]
-
-/-- The law of the set of blocks that merge at the next jump of the Λ-coalescent from `π`, when
-some merger can happen: a set `s` of blocks has probability `λ_{b, |s|} / λ_b`, where `b` is the
-number of blocks, `λ_{b,k}` is Pitman's merger rate (`LambdaCoalescent.mergerRate`, which is `0`
-for `k < 2`) and `λ_b` the total merger rate. -/
-def mergerSetLaw (π : SamplePartition n) (h : totalMergerRate Λ #π.parts ≠ 0) :
-    PMF (Finset (Finset (Fin n))) :=
-  PMF.ofFinset (fun s ↦ if s ⊆ π.parts then
-      ENNReal.ofReal (mergerRate Λ #π.parts #s / totalMergerRate Λ #π.parts) else 0)
-    π.parts.powerset
-    (by
-      rw [sum_congr rfl fun s hs ↦ ite_eq_left (mem_powerset.1 hs),
-        ← ENNReal.ofReal_sum_of_nonneg fun s _ ↦
-          div_nonneg (mergerRate_nonneg Λ _ _) (totalMergerRate_nonneg Λ _),
-        ← sum_div, sum_powerset_apply_card (fun k ↦ mergerRate Λ #π.parts k),
-        sum_range_succ_eq_sum_Icc_two _ (by simp [mergerRate]) (by simp [mergerRate])]
-      simp_rw [nsmul_eq_mul]
-      rw [← totalMergerRate, div_self h, ENNReal.ofReal_one])
-    (fun s hs ↦ ite_eq_right (fun h' ↦ hs (mem_powerset.2 h')))
-
-/-- One jump of the **jump chain of the Λ-coalescent** on the partitions of the sample: from a
-partition `π` with `b` blocks, a set of `k` blocks merges into one block with probability
-`λ_{b,k} / λ_b`, the ratio of its merger rate to the total merger rate (Pitman 1999). When no
-merger can happen (`λ_b = 0`, as with one block), the chain stays at `π`. -/
-def jumpKernel (π : SamplePartition n) : PMF (SamplePartition n) :=
-  if h : totalMergerRate Λ #π.parts = 0 then PMF.pure π
-  else (mergerSetLaw Λ π h).map (mergeBlocks π)
-
-/-- The first `k` jumps of the jump chain of the Λ-coalescent started at `π`: the law of the
-list `[π, π₁, …, π_k]` of the states it visits. -/
-def jumpPath : ℕ → SamplePartition n → PMF (List (SamplePartition n))
-  | 0, π => PMF.pure [π]
-  | k + 1, π => (jumpKernel Λ π).bind fun π' ↦ (jumpPath k π').map (List.cons π)
-
-/-- The **minimal clade** of the individual `i` along a list of partitions: the block of `i` in
-the first partition of the list in which it is not the singleton `{i}`, that is, right after
-the first merger in which `i` takes part; `{i}` if there is none. -/
-def minimalClade (i : Fin n) (ps : List (SamplePartition n)) : Finset (Fin n) :=
-  match ps.find? fun π ↦ π.part i ≠ {i} with
-  | some π => π.part i
-  | none => {i}
-
-/-! ### The minimal clade size of a uniformly chosen individual -/
-
-/-- The law of the **minimal clade size** `X_n` in the Λ-`n`-coalescent: choose an individual
-`I` uniformly from the sample `Fin n`, independently of the coalescent, run the jump chain from
-the partition into singletons for `n - 1` jumps (at most `n - 1` mergers can happen), and record
-the size of the block of `I` right after the first merger in which `I` takes part
-(`minimalClade`). The size of the minimal clade is a function of the jump chain: the block of
-`I` changes only at jumps. With no individuals (`n = 0`) the law is the point mass at `0`.
-
-The individual is drawn by `PMF.uniformFintype`. -/
-def minimalCladeLaw (n : ℕ) : PMF ℕ :=
-  if h : n = 0 then PMF.pure 0
-  else
-    haveI : NeZero n := ⟨h⟩
-    (PMF.uniformFintype (Fin n)).bind fun i ↦
-      (jumpPath Λ (n - 1) ⊥).map fun ps ↦ #(minimalClade i ps)
+open scoped Classical in
+/-- The mergers of `π` are the partitions that merge a set of at least two of its blocks
+(`LambdaPartitionCoalescent.sum_isMultiMerge_eq_sum_mergeParts`). -/
+private lemma sum_isMultiMerge (π : SamplePartition n) (f : SamplePartition n → ℝ) :
+    ∑ ρ ∈ univ.filter (IsMultiMerge π), f ρ =
+      ∑ s ∈ π.parts.powerset.filter (2 ≤ #·), f (merge π s) := by
+  rw [sum_isMultiMerge_eq_sum_mergeParts, ← sum_attach (π.parts.powerset.filter (2 ≤ #·))]
+  refine sum_congr rfl fun s _ ↦ ?_
+  rw [merge, dite_eq_left ⟨mem_powerset.1 (mem_filter.1 s.2).1,
+    card_pos.1 (zero_lt_two.trans_le (mem_filter.1 s.2).2)⟩]
 
 /-! ### Identities for `e_r = E[1 / (K_r + 1)]` and the first-jump weights -/
 
@@ -317,7 +277,7 @@ private lemma succ_mul_meanInv (r : ℕ) :
 
 /-- `(a - 1)! r! / (a + r)! · e_r` for `a ≥ 1`, and `0` for `a = 0`: the probability that the
 minimal clade of an individual is the individual together with `a` given blocks, while `r`
-other blocks remain (`cladeLaw_eq`). -/
+other blocks remain (`toReal_cladeLaw`). -/
 private def cladeWeight (a r : ℕ) : ℝ :=
   if a = 0 then 0 else ((a - 1).factorial * r.factorial / (a + r).factorial : ℝ) * e r
 
@@ -436,33 +396,45 @@ private lemma toReal_bind_apply {α β : Type*} [Fintype α] (p : PMF α) (g : �
     ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
   simp_rw [ENNReal.toReal_mul]
 
-private lemma sum_toReal_map {α β : Type*} [Fintype α] [Fintype β] (p : PMF α)
-    (f : α → β) (h : β → ℝ) :
-    ∑ b, ((p.map f) b).toReal * h b = ∑ a, (p a).toReal * h (f a) := by
-  classical
-  simp_rw [toReal_map_apply, sum_mul]
-  rw [sum_comm]
-  refine sum_congr rfl fun a _ ↦ ?_
-  simp_rw [mul_assoc, ← mul_sum]
-  simp
-
 /-- An expectation over one jump of the Bolthausen–Sznitman coalescent with at least two
-blocks. -/
-private lemma sum_jumpKernel_volume {π : SamplePartition n} (hb : 2 ≤ #π.parts)
+blocks: a set `s` of blocks merges with probability `λ_{b, |s|} / λ_b`. -/
+private lemma sum_ctmcJumpPMF_volume {π : SamplePartition n} (hb : 2 ≤ #π.parts)
     (h : SamplePartition n → ℝ) :
-    ∑ π', (jumpKernel volume π π').toReal * h π' =
-      ∑ s ∈ π.parts.powerset, bsWeight (#π.parts - 1) #s * h (mergeBlocks π s) := by
-  have hT : totalMergerRate volume #π.parts ≠ 0 := by
+    ∑ π', ((isRateMatrix_rateMatrix volume n).ctmcJumpPMF π π').toReal * h π' =
+      ∑ s ∈ π.parts.powerset, bsWeight (#π.parts - 1) #s * h (merge π s) := by
+  classical
+  set b := #π.parts with hb_def
+  have hT : totalMergerRate volume b ≠ 0 := by
     rw [totalMergerRate_volume (by omega)]
-    have : (2 : ℝ) ≤ #π.parts := by exact_mod_cast hb
+    have : (2 : ℝ) ≤ b := by exact_mod_cast hb
     linarith
-  rw [jumpKernel, dite_eq_right hT, sum_toReal_map]
-  simp_rw [mergerSetLaw, PMF.ofFinset_apply, apply_ite ENNReal.toReal, ENNReal.toReal_zero,
-    ite_mul, zero_mul]
-  rw [← sum_filter, show univ.filter (· ⊆ π.parts) = π.parts.powerset by ext; simp]
-  refine sum_congr rfl fun s _ ↦ ?_
-  rw [ENNReal.toReal_ofReal (div_nonneg (mergerRate_nonneg _ _ _)
-    (totalMergerRate_nonneg _ _)), bsWeight, Nat.sub_add_cancel (by omega)]
+  have hself : ¬ IsMultiMerge π π := fun h ↦ by simp [IsMultiMerge] at h
+  have hjump : ∀ π', ctmcJumpMatrix (rateMatrix volume n) π π' =
+      if IsMultiMerge π π' then
+        mergerRate volume b (b + 1 - #π'.parts) / totalMergerRate volume b else 0 := by
+    intro π'
+    have hQ : rateMatrix volume n π π ≠ 0 := by
+      rw [rateMatrix_self]
+      exact neg_ne_zero.2 hT
+    rw [ctmcJumpMatrix, ite_eq_right hQ, rateMatrix_self, neg_neg]
+    by_cases hπ : π = π'
+    · subst hπ
+      rw [ite_eq_left rfl, ite_eq_right hself]
+    · rw [ite_eq_right hπ]
+      simp only [rateMatrix, Matrix.of_apply, hπ, ite_false]
+      split_ifs <;> first | rfl | exact zero_div _
+  have hpmf : ∀ π', ((isRateMatrix_rateMatrix volume n).ctmcJumpPMF π π').toReal =
+      ctmcJumpMatrix (rateMatrix volume n) π π' := fun π' ↦
+    ENNReal.toReal_ofReal ((isRateMatrix_rateMatrix volume n).ctmcJumpMatrix_nonneg π π')
+  simp_rw [hpmf, hjump, ite_mul, zero_mul]
+  rw [← sum_filter, sum_isMultiMerge]
+  rw [← sum_filter_add_sum_filter_not π.parts.powerset (2 ≤ #·)]
+  rw [sum_eq_zero (s := π.parts.powerset.filter fun s ↦ ¬ 2 ≤ #s) fun s hs ↦ by
+    rw [bsWeight_of_lt_two (by simpa using (mem_filter.1 hs).2), zero_mul], add_zero]
+  refine sum_congr rfl fun s hs ↦ ?_
+  obtain ⟨hs, h2⟩ := mem_filter.1 hs
+  have hc := card_parts_merge (mem_powerset.1 hs) h2
+  rw [bsWeight, show b + 1 - #(merge π s).parts = #s by omega, Nat.sub_add_cancel (by omega)]
 
 private lemma minimalClade_cons_of_eq {i : Fin n} {π : SamplePartition n}
     (h : π.part i = {i}) (ps : List (SamplePartition n)) :
@@ -474,13 +446,15 @@ private lemma minimalClade_cons_of_ne {i : Fin n} {π : SamplePartition n}
     minimalClade i (π :: ps) = π.part i := by
   simp [minimalClade, h]
 
+variable {Q : Matrix (SamplePartition n) (SamplePartition n) ℝ} (hQ : IsRateMatrix Q)
+
 /-- Once the block of `i` is not `{i}`, the minimal clade is that block. -/
-private lemma map_jumpPath_minimalClade_of_ne {i : Fin n} {π : SamplePartition n}
+private lemma map_ctmcJumpPath_minimalClade_of_ne {i : Fin n} {π : SamplePartition n}
     (h : π.part i ≠ {i}) (k : ℕ) :
-    (jumpPath Λ k π).map (minimalClade i) = PMF.pure (π.part i) := by
+    (ctmcJumpPath hQ k π).map (minimalClade i) = PMF.pure (π.part i) := by
   rcases k with _ | k
-  · rw [jumpPath, PMF.pure_map, minimalClade_cons_of_ne h]
-  · rw [jumpPath, PMF.map_bind]
+  · rw [ctmcJumpPath, PMF.pure_map, minimalClade_cons_of_ne h]
+  · rw [ctmcJumpPath_succ, PMF.map_bind]
     simp_rw [PMF.map_comp]
     have : (minimalClade i ∘ List.cons π) = Function.const _ (π.part i) := by
       funext ps
@@ -488,33 +462,33 @@ private lemma map_jumpPath_minimalClade_of_ne {i : Fin n} {π : SamplePartition 
     simp_rw [this, PMF.map_const, PMF.bind_const]
 
 /-- While `i` is alone, its minimal clade is that of the path after the next jump. -/
-private lemma map_jumpPath_minimalClade_succ_of_eq {i : Fin n} {π : SamplePartition n}
+private lemma map_ctmcJumpPath_minimalClade_succ_of_eq {i : Fin n} {π : SamplePartition n}
     (h : π.part i = {i}) (k : ℕ) :
-    (jumpPath Λ (k + 1) π).map (minimalClade i) =
-      (jumpKernel Λ π).bind fun π' ↦ (jumpPath Λ k π').map (minimalClade i) := by
-  rw [jumpPath, PMF.map_bind]
+    (ctmcJumpPath hQ (k + 1) π).map (minimalClade i) =
+      (hQ.ctmcJumpPMF π).bind fun π' ↦ (ctmcJumpPath hQ k π').map (minimalClade i) := by
+  rw [ctmcJumpPath_succ, PMF.map_bind]
   simp_rw [PMF.map_comp]
   have : (minimalClade i ∘ List.cons π) = minimalClade i := by
     funext ps
     exact minimalClade_cons_of_eq h ps
   rw [this]
 
-private lemma part_mergeBlocks_of_mem {i : Fin n} {π : SamplePartition n}
+private lemma part_merge_of_mem {i : Fin n} {π : SamplePartition n}
     {s : Finset (Finset (Fin n))} (hs : s ⊆ π.parts) {B : Finset (Fin n)} (hB : B ∈ s)
-    (hiB : i ∈ B) : (mergeBlocks π s).part i = s.sup id := by
+    (hiB : i ∈ B) : (merge π s).part i = s.sup id := by
   refine Finpartition.part_eq_of_mem _ ?_ ?_
-  · rw [parts_mergeBlocks hs ⟨B, hB⟩]
+  · rw [parts_merge hs ⟨B, hB⟩]
     exact mem_insert_self _ _
   · exact mem_sup.2 ⟨B, hB, hiB⟩
 
-private lemma part_mergeBlocks_of_notMem {i : Fin n} {π : SamplePartition n}
+private lemma part_merge_of_notMem {i : Fin n} {π : SamplePartition n}
     {s : Finset (Finset (Fin n))} (hs : s ⊆ π.parts) (hi : {i} ∈ π.parts) (his : {i} ∉ s) :
-    (mergeBlocks π s).part i = {i} := by
+    (merge π s).part i = {i} := by
   rcases s.eq_empty_or_nonempty with rfl | hne
-  · rw [mergeBlocks, dite_eq_right (by simp)]
+  · rw [merge, dite_eq_right (by simp)]
     exact Finpartition.part_eq_of_mem _ hi (mem_singleton_self _)
   refine Finpartition.part_eq_of_mem _ ?_ (mem_singleton_self _)
-  rw [parts_mergeBlocks hs hne]
+  rw [parts_merge hs hne]
   exact mem_insert_of_mem (mem_sdiff.2 ⟨hi, his⟩)
 
 /-! ### Sums over pairs of disjoint sets of blocks -/
@@ -584,7 +558,7 @@ together with the blocks of a set `A` of the other `m = b - 1` blocks with proba
 `cladeWeight |A| (m - |A|)`. -/
 private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition n),
     2 ≤ #π.parts → #π.parts ≤ k + 1 → π.part i = {i} → ∀ T : Finset (Fin n),
-    (((jumpPath volume k π).map (minimalClade i)) T).toReal =
+    (((ctmcJumpPath (isRateMatrix_rateMatrix volume n) k π).map (minimalClade i)) T).toReal =
       ∑ A ∈ (π.parts.erase {i}).powerset,
         cladeWeight #A (#π.parts - 1 - #A) * if insert i (A.sup id) = T then 1 else 0 := by
   intro k
@@ -598,15 +572,17 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
   have hcardO : #(π.parts.erase {i}) = #π.parts - 1 := card_erase_of_mem hmem
   have hOp : π.parts.erase {i} ⊆ π.parts := erase_subset _ _
   have hiO : {i} ∉ π.parts.erase {i} := notMem_erase _ _
-  rw [map_jumpPath_minimalClade_succ_of_eq volume hi, toReal_bind_apply,
-    sum_jumpKernel_volume h2 fun π' ↦ (((jumpPath volume k π').map (minimalClade i)) T).toReal]
+  rw [map_ctmcJumpPath_minimalClade_succ_of_eq _ hi, toReal_bind_apply,
+    sum_ctmcJumpPMF_volume h2 fun π' ↦
+      (((ctmcJumpPath (isRateMatrix_rateMatrix volume n) k π').map (minimalClade i)) T).toReal]
   have hpw : π.parts.powerset = (insert {i} (π.parts.erase {i})).powerset := by
     rw [insert_erase hmem]
   rw [hpw, sum_powerset_insert hiO]
   -- the mergers that involve `{i}`
   have hsecond : ∀ A ∈ (π.parts.erase {i}).powerset,
       bsWeight (#π.parts - 1) #(insert {i} A) *
-        (((jumpPath volume k (mergeBlocks π (insert {i} A))).map (minimalClade i)) T).toReal =
+        (((ctmcJumpPath (isRateMatrix_rateMatrix volume n) k (merge π (insert {i} A))).map
+          (minimalClade i)) T).toReal =
       bsWeight (#π.parts - 1) (#A + 1) *
         if insert i (A.sup id) = T then 1 else 0 := by
     intro A hA
@@ -615,9 +591,9 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
     rcases A.eq_empty_or_nonempty with rfl | hne
     · simp [bsWeight_of_lt_two]
     have hs : insert {i} A ⊆ π.parts := insert_subset hmem (hA.trans hOp)
-    have hpart := part_mergeBlocks_of_mem hs (mem_insert_self _ _) (mem_singleton_self i)
+    have hpart := part_merge_of_mem hs (mem_insert_self _ _) (mem_singleton_self i)
     rw [sup_insert_singleton] at hpart
-    rw [map_jumpPath_minimalClade_of_ne volume
+    rw [map_ctmcJumpPath_minimalClade_of_ne _
       (hpart ▸ insert_sup_ne_singleton hmem hA hne), hpart, PMF.pure_apply]
     rcases eq_or_ne (insert i (A.sup id)) T with h | h
     · simp [h]
@@ -626,7 +602,8 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
   -- the mergers that do not involve `{i}`
   have hfirst : ∀ s ∈ (π.parts.erase {i}).powerset,
       bsWeight (#π.parts - 1) #s *
-        (((jumpPath volume k (mergeBlocks π s)).map (minimalClade i)) T).toReal =
+        (((ctmcJumpPath (isRateMatrix_rateMatrix volume n) k (merge π s)).map
+          (minimalClade i)) T).toReal =
       ∑ A ∈ ((π.parts.erase {i}) \ s).powerset, bsWeight (#π.parts - 1) #s *
           (cladeWeight #A (#π.parts - 1 + 1 - #s - #A) *
             if insert i (A.sup id) = T then 1 else 0) +
@@ -641,11 +618,11 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
     congr 1
     have hsp : s ⊆ π.parts := hs.trans hOp
     have his : {i} ∉ s := fun h ↦ hiO (hs h)
-    have hcard := card_parts_mergeBlocks hsp hs2
+    have hcard := card_parts_merge hsp hs2
     have hsO := card_le_card hs
     rw [hcardO] at hsO
-    rw [ih (mergeBlocks π s) (by omega) (by omega)
-      (part_mergeBlocks_of_notMem hsp hmem his) T]
+    rw [ih (merge π s) (by omega) (by omega)
+      (part_merge_of_notMem hsp hmem his) T]
     have hC : s.sup id ≠ {i} := by
       intro h
       obtain ⟨B, hB⟩ := card_pos.1 (show 0 < #s by omega)
@@ -655,12 +632,12 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
       simp
     have hCO : s.sup id ∉ (π.parts.erase {i}) \ s :=
       fun h ↦ sup_notMem_parts hsp hs2 ((mem_sdiff.1 h).1 |> mem_of_mem_erase)
-    have herase : (mergeBlocks π s).parts.erase {i} =
+    have herase : (merge π s).parts.erase {i} =
         insert (s.sup id) ((π.parts.erase {i}) \ s) := by
-      rw [parts_mergeBlocks hsp (card_pos.1 (by omega)), erase_insert_of_ne hC,
+      rw [parts_merge hsp (card_pos.1 (by omega)), erase_insert_of_ne hC,
         erase_sdiff_comm]
     rw [herase, sum_powerset_insert hCO]
-    have hb' : #(mergeBlocks π s).parts - 1 = #π.parts - 1 + 1 - #s := by omega
+    have hb' : #(merge π s).parts - 1 = #π.parts - 1 + 1 - #s := by omega
     congr 1
     · refine sum_congr rfl fun A _ ↦ ?_
       rw [hb']
@@ -742,12 +719,13 @@ private lemma card_insert_sup_bot {i : Fin n} {A : Finset (Finset (Fin n))}
   obtain ⟨j, -, rfl⟩ := hsing B hB
   rfl
 
-/-- **Minimal clade size of one individual** in the Bolthausen–Sznitman `n`-coalescent
-(`n ≥ 2`): after the first merger in which `i` takes part, the block of `i` has `j + 1`
-elements, where `j` has the law of the size of a uniformly chosen table of the standard Chinese
-restaurant process on `n - 1` customers. -/
-theorem map_jumpPath_card_minimalClade_volume {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
-    (jumpPath volume (n - 1) ⊥).map (fun ps ↦ #(minimalClade i ps)) =
+/-- Along the jump chain of the Bolthausen–Sznitman `n`-coalescent (`n ≥ 2`) from the partition
+into singletons, the minimal clade of `i` has `j + 1` elements, where `j` has the law of the
+size of a uniformly chosen table of the standard Chinese restaurant process on `n - 1`
+customers. -/
+private lemma map_ctmcJumpPath_card_minimalClade {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
+    (ctmcJumpPath (isRateMatrix_rateMatrix volume n) (n - 1) ⊥).map
+        (fun ps ↦ #(minimalClade i ps)) =
       (uniformTableSize 1 one_pos (n - 1)).map (· + 1) := by
   have hbot : #(⊥ : SamplePartition n).parts = n := by
     rw [Finpartition.card_bot, card_univ, Fintype.card_fin]
@@ -809,27 +787,73 @@ theorem map_jumpPath_card_minimalClade_volume {n : ℕ} (hn : 2 ≤ n) (i : Fin 
 
 /-! ### Main results: the law -/
 
+/-- **Minimal clade size of one individual** in the Bolthausen–Sznitman `n`-coalescent
+(`n ≥ 2`): the minimal clade size of `i` is `j + 1`, where `j` has the law of the size of a
+uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers. -/
+theorem map_inputMeasure_minimalCladeSize {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
+    (inputMeasure volume n).map (minimalCladeSize i) =
+      ((uniformTableSize 1 one_pos (n - 1)).map (· + 1)).toMeasure := by
+  rw [← map_ctmcJumpPath_card_minimalClade hn i]
+  exact map_ctmcInputMeasure_comp_ctmcJumpPrefix _ (n - 1) ⊥ fun ps ↦ #(minimalClade i ps)
+
+/-- The probability space of the minimal clade size `X_n` of the Λ-`n`-coalescent: an
+individual `I` drawn uniformly from the sample `Fin n` (`PMF.uniformFintype`) and,
+independently, the steps driving the coalescent (`LambdaPartitionCoalescent.inputMeasure`).
+`X_n` is `minimalCladeSize I ω`. -/
+def individualMeasure (Λ : Measure unitInterval) [IsFiniteMeasure Λ] (n : ℕ) [NeZero n] :
+    Measure (Fin n × (ℕ → (SamplePartition n → SamplePartition n) × ℝ)) :=
+  (PMF.uniformFintype (Fin n)).toMeasure.prod (inputMeasure Λ n)
+
+instance (Λ : Measure unitInterval) [IsFiniteMeasure Λ] (n : ℕ) [NeZero n] :
+    IsProbabilityMeasure (individualMeasure Λ n) := by
+  unfold individualMeasure
+  infer_instance
+
+theorem measurable_minimalCladeSize_prod (n : ℕ) :
+    Measurable fun p : Fin n × (ℕ → (SamplePartition n → SamplePartition n) × ℝ) ↦
+      minimalCladeSize p.1 p.2 :=
+  measurable_from_prod_countable_right fun i ↦ measurable_minimalCladeSize i
+
 /-- **The minimal clade size of the Bolthausen–Sznitman coalescent is a uniform Chinese
-restaurant table** (Freund–Siri-Jégousse 2014, Theorem 2.2): for `n ≥ 2`, `X_n - 1` has the law
-of the size of a uniformly chosen table of the standard Chinese restaurant process with `n - 1`
-customers. -/
-theorem minimalCladeLaw_volume {n : ℕ} (hn : 2 ≤ n) :
-    minimalCladeLaw volume n = (uniformTableSize 1 one_pos (n - 1)).map (· + 1) := by
-  rw [minimalCladeLaw, dite_eq_right (by omega)]
-  simp_rw [map_jumpPath_card_minimalClade_volume hn]
-  exact PMF.bind_const _ _
+restaurant table** (Freund–Siri-Jégousse 2014, Theorem 2.2): for `n ≥ 2`, the minimal clade
+size `X_n` of a uniformly chosen individual is `j + 1`, where `j` has the law of the size of a
+uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers. -/
+theorem map_individualMeasure_minimalCladeSize {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
+    (individualMeasure volume n).map (fun p ↦ minimalCladeSize p.1 p.2) =
+      ((uniformTableSize 1 one_pos (n - 1)).map (· + 1)).toMeasure := by
+  ext t ht
+  rw [Measure.map_apply (measurable_minimalCladeSize_prod n) ht, individualMeasure,
+    Measure.prod_apply (measurable_minimalCladeSize_prod n ht)]
+  have h : ∀ i : Fin n, inputMeasure volume n
+      (Prod.mk i ⁻¹' ((fun p ↦ minimalCladeSize p.1 p.2) ⁻¹' t)) =
+      ((uniformTableSize 1 one_pos (n - 1)).map (· + 1)).toMeasure t := fun i ↦ by
+    rw [← map_inputMeasure_minimalCladeSize hn i,
+      Measure.map_apply (measurable_minimalCladeSize i) ht]
+    rfl
+  simp_rw [h, lintegral_const, measure_univ, mul_one]
 
 /-- In the Bolthausen–Sznitman `n`-coalescent (`n ≥ 2`), the minimal clade size takes values in
 `{2, …, n}`. -/
-theorem support_minimalCladeLaw_volume {n : ℕ} (hn : 2 ≤ n) :
-    (minimalCladeLaw volume n).support ⊆ Set.Icc 2 n := by
-  rw [minimalCladeLaw_volume hn, PMF.support_map]
-  rintro _ ⟨j, hj, rfl⟩
+private lemma toMeasure_compl_Icc {n : ℕ} (hn : 2 ≤ n) :
+    ((uniformTableSize 1 one_pos (n - 1)).map (· + 1)).toMeasure (Set.Icc 2 n)ᶜ = 0 := by
+  refine (PMF.toMeasure_apply_eq_zero_iff _ MeasurableSet.of_discrete).2
+    (Set.disjoint_left.2 fun k hk hk' ↦ hk' ?_)
+  rw [PMF.support_map] at hk
+  obtain ⟨j, hj, rfl⟩ := hk
   rw [PMF.mem_support_iff] at hj
   by_contra h
   refine hj (uniformTableSize_one_apply_eq_zero (by omega) ?_)
   simp only [Set.mem_Icc, not_and_or, not_le] at h
   omega
+
+private lemma map_sub_one (n : ℕ) :
+    (((uniformTableSize 1 one_pos (n - 1)).map (· + 1)).toMeasure).map (· - 1) =
+      (uniformTableSize 1 one_pos (n - 1)).toMeasure := by
+  rw [PMF.toMeasure_map _ (f := (· - 1)) Measurable.of_discrete, PMF.map_comp]
+  have : ((· - 1) ∘ (· + 1) : ℕ → ℕ) = id := by
+    funext k
+    simp
+  rw [this, PMF.map_id]
 
 /-! ### Main results: the limit of `log X_n / log n` -/
 
@@ -880,9 +904,13 @@ private lemma inv_harmonic_add_one_le (r : ℕ) : ((harmonic r : ℝ) + 1)⁻¹ 
   field_simp
   ring
 
-/-- The law of `log X_n / log n` in the Bolthausen–Sznitman `n`-coalescent. -/
+/-- The law of `X_n` in the Bolthausen–Sznitman `n`-coalescent, for `n ≥ 2`
+(`map_individualMeasure_minimalCladeSize`). -/
+private def cladeSizeLaw (n : ℕ) : PMF ℕ := (uniformTableSize 1 one_pos (n - 1)).map (· + 1)
+
+/-- The law of `log X_n / log n` in the Bolthausen–Sznitman `n`-coalescent, for `n ≥ 2`. -/
 private def logRatioLaw (n : ℕ) : Measure ℝ :=
-  (minimalCladeLaw volume n).toMeasure.map fun k : ℕ ↦ Real.log k / Real.log n
+  (cladeSizeLaw n).toMeasure.map fun k : ℕ ↦ Real.log k / Real.log n
 
 private instance (n : ℕ) : IsProbabilityMeasure (logRatioLaw n) :=
   (Measure.isProbabilityMeasure_map_iff (Measurable.of_discrete).aemeasurable).2 inferInstance
@@ -902,7 +930,7 @@ private lemma cdf_logRatioLaw {n : ℕ} (hn : 2 ≤ n) {x : ℝ} (hx : x ∈ Set
             Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ n by omega)) hx.2.le
         _ = n := Real.rpow_one _
     omega
-  rw [cdf_eq_real, logRatioLaw, measureReal_def, minimalCladeLaw_volume hn,
+  rw [cdf_eq_real, logRatioLaw, measureReal_def, cladeSizeLaw,
     ← PMF.toMeasure_map _ (f := (· + 1)) Measurable.of_discrete,
     Measure.map_map Measurable.of_discrete Measurable.of_discrete,
     Measure.map_apply Measurable.of_discrete measurableSet_Iic,
@@ -1115,14 +1143,10 @@ private lemma tendsto_cdfQuantile_logRatioLaw {u : ℝ} (hu : u ∈ Set.Ioo (0 :
     have : cdfQuantile (logRatioLaw n) u ≤ x := (cdfQuantile_le_iff _ hu).2 hn.le
     exact lt_of_le_of_lt this (lt_of_le_of_lt (min_le_left _ _) (by linarith))
 
-/-- **The minimal clade size of the Bolthausen–Sznitman coalescent is of order `n ^ U`**
-(Freund–Siri-Jégousse 2014, Theorem 2.2; Goldschmidt–Martin 2005): `log X_n / log n` converges
-in distribution to a uniform random variable on `[0, 1]` as `n → ∞`. Here `X_n` has the law
-`minimalCladeLaw volume n`, and the limit is the identity of `unitInterval` under its Lebesgue
-measure. -/
-theorem tendstoInDistribution_log_minimalClade :
+/-- `log k / log n` under `cladeSizeLaw n` converges in distribution to the uniform law. -/
+private lemma tendstoInDistribution_log_cladeSizeLaw :
     TendstoInDistribution (fun (n : ℕ) (k : ℕ) ↦ Real.log k / Real.log n) Filter.atTop
-      (fun u : unitInterval ↦ (u : ℝ)) (fun n ↦ (minimalCladeLaw volume n).toMeasure) volume := by
+      (fun u : unitInterval ↦ (u : ℝ)) (fun n ↦ (cladeSizeLaw n).toMeasure) volume := by
   have : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_one]⟩
   have hae : ∀ᵐ u ∂(volume.restrict (Set.Icc (0 : ℝ) 1)),
@@ -1134,7 +1158,7 @@ theorem tendstoInDistribution_log_minimalClade :
     (fun n ↦ (measurable_cdfQuantile (logRatioLaw n)).aemeasurable) aemeasurable_id hae
   refine ⟨fun n ↦ Measurable.of_discrete.aemeasurable, by fun_prop, ?_⟩
   have h1 : ∀ n, (volume.restrict (Set.Icc (0 : ℝ) 1)).map (cdfQuantile (logRatioLaw n)) =
-      (minimalCladeLaw volume n).toMeasure.map fun k : ℕ ↦ Real.log k / Real.log n :=
+      (cladeSizeLaw n).toMeasure.map fun k : ℕ ↦ Real.log k / Real.log n :=
     fun n ↦ map_cdfQuantile_restrict_Icc _
   have h2 : (volume.restrict (Set.Icc (0 : ℝ) 1)).map id =
       (volume : Measure unitInterval).map fun u : unitInterval ↦ (u : ℝ) := by
@@ -1148,26 +1172,61 @@ theorem tendstoInDistribution_log_minimalClade :
   rw [e2] at hlim
   exact hlim.congr fun n ↦ Subtype.ext (h1 n)
 
+/-- **The minimal clade size of the Bolthausen–Sznitman coalescent is of order `n ^ U`**
+(Freund–Siri-Jégousse 2014, Theorem 2.2; Goldschmidt–Martin 2005): `log X_n / log n` converges
+in distribution, as `n → ∞`, to a uniform random variable on `[0, 1]`. Here `X_n` is the minimal
+clade size of a uniformly chosen individual of the Bolthausen–Sznitman `n`-coalescent, on the
+probability space `individualMeasure volume n`; the sequence is indexed by `n + 1`, so that the
+sample is never empty. The limit is the identity of `unitInterval` under its Lebesgue measure. -/
+theorem tendstoInDistribution_log_minimalCladeSize :
+    TendstoInDistribution
+      (fun (n : ℕ) (p : Fin (n + 1) × (ℕ → (SamplePartition (n + 1) →
+          SamplePartition (n + 1)) × ℝ)) ↦
+        Real.log (minimalCladeSize p.1 p.2) / Real.log ((n + 1 : ℕ) : ℝ))
+      Filter.atTop (fun u : unitInterval ↦ (u : ℝ)) (fun n ↦ individualMeasure volume (n + 1))
+      volume := by
+  have hT := tendstoInDistribution_log_cladeSizeLaw
+  refine ⟨fun n ↦ ((Measurable.of_discrete :
+    Measurable fun k : ℕ ↦ Real.log k / Real.log ((n + 1 : ℕ) : ℝ)).comp
+      (measurable_minimalCladeSize_prod (n + 1))).aemeasurable, by fun_prop, ?_⟩
+  refine (hT.tendsto.comp (Filter.tendsto_add_atTop_nat 1)).congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  refine Subtype.ext ?_
+  change ((cladeSizeLaw (n + 1)).toMeasure.map fun k : ℕ ↦
+      Real.log k / Real.log ((n + 1 : ℕ) : ℝ)) = (individualMeasure volume (n + 1)).map _
+  rw [cladeSizeLaw, ← map_individualMeasure_minimalCladeSize (by omega),
+    Measure.map_map Measurable.of_discrete (measurable_minimalCladeSize_prod (n + 1))]
+  rfl
+
 /-- **Minimal clade size is a uniform Chinese restaurant table** (Freund–Siri-Jégousse 2014,
-Theorem 2.2). Let `X_n` be the minimal clade size of an individual chosen uniformly from the
-Bolthausen–Sznitman `n`-coalescent (`Λ` = Lebesgue measure on `[0, 1]`), the size of its block
-right after the first merger in which it takes part (`minimalCladeLaw volume n`). For every
-`n ≥ 2`, `X_n` takes values in `{2, …, n}` and `X_n - 1` has the law of the size of a uniformly
-chosen table of the standard Chinese restaurant process with `n - 1` customers
+Theorem 2.2). Let `X_n` be the minimal clade size of an individual `I` chosen uniformly from the
+sample of the Bolthausen–Sznitman `n`-coalescent (`Λ` = Lebesgue measure on `[0, 1]`): the size
+of the block of `I` right after the first merger in which `I` takes part
+(`minimalCladeSize I ω`, on the probability space `individualMeasure volume n`). For every
+`n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely and `X_n - 1` has the law of the size of
+a uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers
 (`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n` converges in distribution, as
 `n → ∞`, to a uniform random variable on `[0, 1]` (the identity of `unitInterval` under its
 Lebesgue measure). -/
 theorem minimalClade_bolthausenSznitman :
-    (∀ n, 2 ≤ n → (minimalCladeLaw volume n).support ⊆ Set.Icc 2 n ∧
-      (minimalCladeLaw volume n).map (· - 1) = uniformTableSize 1 one_pos (n - 1)) ∧
-    TendstoInDistribution (fun (n : ℕ) (k : ℕ) ↦ Real.log k / Real.log n) Filter.atTop
-      (fun u : unitInterval ↦ (u : ℝ)) (fun n ↦ (minimalCladeLaw volume n).toMeasure) volume := by
-  refine ⟨fun n hn ↦ ⟨support_minimalCladeLaw_volume hn, ?_⟩,
-    tendstoInDistribution_log_minimalClade⟩
-  rw [minimalCladeLaw_volume hn, PMF.map_comp]
-  have : ((· - 1) ∘ (· + 1) : ℕ → ℕ) = id := by
-    funext k
-    simp
-  rw [this, PMF.map_id]
+    (∀ (n : ℕ) [NeZero n], 2 ≤ n →
+      (∀ᵐ p ∂individualMeasure volume n, minimalCladeSize p.1 p.2 ∈ Set.Icc 2 n) ∧
+      (individualMeasure volume n).map (fun p ↦ minimalCladeSize p.1 p.2 - 1) =
+        (uniformTableSize 1 one_pos (n - 1)).toMeasure) ∧
+    TendstoInDistribution
+      (fun (n : ℕ) (p : Fin (n + 1) × (ℕ → (SamplePartition (n + 1) →
+          SamplePartition (n + 1)) × ℝ)) ↦
+        Real.log (minimalCladeSize p.1 p.2) / Real.log ((n + 1 : ℕ) : ℝ))
+      Filter.atTop (fun u : unitInterval ↦ (u : ℝ)) (fun n ↦ individualMeasure volume (n + 1))
+      volume := by
+  refine ⟨fun n _ hn ↦ ⟨?_, ?_⟩, tendstoInDistribution_log_minimalCladeSize⟩
+  · rw [ae_iff]
+    change individualMeasure volume n
+      ((fun p ↦ minimalCladeSize p.1 p.2) ⁻¹' (Set.Icc 2 n)ᶜ) = 0
+    rw [← Measure.map_apply (measurable_minimalCladeSize_prod n) MeasurableSet.of_discrete,
+      map_individualMeasure_minimalCladeSize hn, toMeasure_compl_Icc hn]
+  · rw [← map_sub_one n, ← map_individualMeasure_minimalCladeSize hn,
+      Measure.map_map Measurable.of_discrete (measurable_minimalCladeSize_prod n)]
+    rfl
 
 end MathlibExt.Biology.PopulationGenetics.Coalescent.MinimalClade
