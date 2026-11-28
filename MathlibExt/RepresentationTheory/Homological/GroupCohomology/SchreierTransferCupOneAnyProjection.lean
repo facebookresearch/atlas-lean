@@ -171,8 +171,8 @@ theorem inhomogeneousCupPairing_one_any_cast_apply
       ((fun h : Fin 1 → G ↦ x (h 0)) ⊗ₜ[k] y)
   calc
     _ = c (fun i ↦ g (Fin.cast (Nat.one_add q) i)) :=
-      inhomogeneousCochains_XIsoOfEq_apply (k := k) (G := G)
-        (A ⊗ B) (Nat.one_add q) c g
+      inhomogeneousCochains_XIsoOfEq_apply (k := k) (G := G) (A ⊗ B)
+        (m := 1 + q) (n := q + 1) (Nat.one_add q) c g
     _ = cupCochainOneAny A B q x y g :=
       inhomogeneousCupPairing_one_any_apply (k := k) (G := G) A B q x y g
 
