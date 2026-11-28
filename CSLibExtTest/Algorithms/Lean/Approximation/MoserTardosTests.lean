@@ -87,6 +87,30 @@ example : ¬model.dependencyGraph.Adj 0 2 ∧ ¬model.dependencyGraph.Adj 0 0 :=
     decide
   · exact model.dependencyGraph.loopless.irrefl _
 
+-- The single event is always bad and resamples the two outer variables.
+private def twoVariableModel : VariableModel (Fin 3) Unit (fun _ ↦ ℕ) where
+  vbl _ := {0, 2}
+  bad _ := Set.univ
+  measurableSet_bad _ := MeasurableSet.univ
+
+private def twoVariableRule : SelectionRule twoVariableModel Unit where
+  choose _ _ _ _ := some ()
+  valid _ _ _ _ := Set.mem_univ _
+
+-- Distinct rows and columns let the test detect both a missed and a spurious update.
+private def numberedTable : ResamplingTable (fun _ : Fin 3 ↦ ℕ) :=
+  fun (v, k) ↦ 10 * v.val + k
+
+private def twoVariablePrefix (n : ℕ) : RunPrefix (Fin 3) Unit :=
+  twoVariableModel.run twoVariableRule () numberedTable n
+
+#guard List.ofFn (twoVariablePrefix 0).count == [0, 0, 0]
+#guard List.ofFn (twoVariablePrefix 1).count == [1, 0, 1]
+#guard (List.ofFn fun v ↦ numberedTable (v, (twoVariablePrefix 0).count v)) == [0, 10, 20]
+#guard (List.ofFn fun v ↦ numberedTable (v, (twoVariablePrefix 1).count v)) == [1, 10, 21]
+#guard (twoVariablePrefix 0).log == []
+#guard (twoVariablePrefix 1).log == [()]
+
 -- A perpetually true event on an empty variable set logs a resampling but changes no count.
 private def loopingModel : VariableModel Bool Unit Values where
   vbl _ := ∅
