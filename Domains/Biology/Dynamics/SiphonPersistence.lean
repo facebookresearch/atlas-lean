@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Dynamics.PolynomialNetworks.Siphon
+public import Domains.Biology.Biophysics.SiphonPrimeDecomposition
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
@@ -113,8 +113,9 @@ theorem isSolution_iff [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) (x₀ : S �
     IsSolution N R x₀ φ ↔ φ 0 = x₀ ∧ ∀ t, 0 ≤ t → φ t ∈ Set.Ici 0 ∧
       HasDerivWithinAt φ (field N R (φ t)) (Set.Ici 0) t := Iff.rfl
 
-/-- **Persistence characterization.** Every cluster point at infinite time of any solution
-starting at a strictly positive state is strictly positive in every coordinate. -/
+/-- **Persistence characterization.** A network with rates `R` is persistent if and only if
+every infinite-time cluster point of every global nonnegative solution starting at a strictly
+positive state is strictly positive in every coordinate. -/
 theorem isPersistent_iff [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) :
     IsPersistent N R ↔ ∀ x₀ : S → ℝ, (∀ j, 0 < x₀ j) → ∀ φ, IsSolution N R x₀ φ →
       ∀ y, MapClusterPt y atTop φ → ∀ j, 0 < y j := Iff.rfl
@@ -247,9 +248,9 @@ theorem isPersistent_of_siphon [Fintype S] [DecidableEq S] [Fintype ρ]
   let Z := Finset.univ.filter fun i => y i = 0
   have hmem (i : S) : i ∈ Z ↔ y i = 0 := by simp [Z]
   have hz : SiphonPrimeDecompositionWanted.IsSiphon N Z := by
-    apply (SiphonPrimeDecompositionWanted.isSiphon_iff N Z).mpr
+    apply SiphonPrimeDecompositionWanted.isSiphon_iff_reaction_closed.mpr
     refine ⟨⟨j, (hmem j).mpr hjzero⟩, ?_⟩
-    intro i hi r hr
+    rintro r ⟨i, hi, hr⟩
     by_contra! hnone
     have hrate : 0 < R y r := hR.pos_of_reactants_pos r y hy₀ fun k hk =>
       lt_of_le_of_ne (hy₀ k) fun h => (not_lt_of_ge (hnone k ((hmem k).mpr h.symm))) hk
