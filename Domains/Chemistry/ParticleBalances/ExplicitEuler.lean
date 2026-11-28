@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Basic
+public import Domains.Chemistry.ParticleBalances.AggregationBreakage
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -32,32 +30,13 @@ same right-hand side, not the step-size bound, determines mass conservation for 
   1311–1332, §§3.3–3.5, especially the combined balance (43), p. 1319. This module uses the
   integer-mass model without pivot remapping and derives the Euler bound by factoring one step;
   it does not attribute the time-step bound to the paper.
-* `Domains.Chemistry.ParticleBalances.AggregationBreakage`,
-  `Chemistry.ParticleBalances.mass_conservation_and_particle_count_monotonicity`: the finite
-  model's right-hand side, split here into gain and per-particle loss.
+* `Domains.Chemistry.ParticleBalances.AggregationBreakage` provides the shared statewise
+  gain and per-particle loss used for both the continuous balance and the Euler step.
 -/
 
 open scoped BigOperators
 
 namespace Chemistry.ParticleBalances
-
-/-- **Aggregation and breakage gain.** For real populations `n`, kernel `K`, breakage rates `b`
-and daughter coefficients `d` on `Fin M` (bin mass `k.val + 1`), the gain in bin `k` is half the
-sum over ordered pairs whose masses add to `k.val + 1`, plus `∑ i, d k i * (b i * n i)`.
-The factor of one half also applies to diagonal pairs. A daughter coefficient `d k i` counts
-bin-`k` daughters from a parent in bin `i`; its contribution vanishes if `b i = 0`. -/
-@[expose] public noncomputable def aggregationBreakageGain {M : ℕ} (n : Fin M → ℝ)
-    (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (d : Fin M → Fin M → ℝ) (k : Fin M) : ℝ :=
-  (∑ i : Fin M, ∑ j : Fin M,
-    if (i.val + 1) + (j.val + 1) = k.val + 1 then K i j * n i * n j else 0) / 2 +
-    ∑ i, d k i * (b i * n i)
-
-/-- **Aggregation and breakage loss rate.** The per-particle loss in bin `k : Fin M` at
-real state `n`, with kernel `K` and breakage rates `b`, is `∑ j, K k j * n j` plus `b k`.
-Multiplying by `n k` gives the total loss from that bin. -/
-@[expose] public noncomputable def aggregationBreakageLoss {M : ℕ} (n : Fin M → ℝ)
-    (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (k : Fin M) : ℝ :=
-  (∑ j, K k j * n j) + b k
 
 /-- **Positivity of an explicit Euler step.** Take real populations `n`, kernel `K`, and
 breakage rates `b` on the finite bins `Fin M` of masses `k.val + 1`, all nonnegative.
