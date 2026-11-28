@@ -13,6 +13,7 @@ module
 public import MathlibExt.Algebra.Homology.CochainChainGradedPairingHomology
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
@@ -112,11 +113,12 @@ private def cochainUnit : V ⟶ K.cycles 1 :=
 private def chainUnit : V ⟶ L.cycles 1 :=
   L.liftCycles (𝟙 V) 0 ((ComplexShape.down ℕ).next_eq' rfl) (by simp)
 private def outputUnit : V ⟶ M.cycles 0 :=
-  M.liftCycles (i := 0) (𝟙 V) 0 rfl (by simp)
+  M.liftCycles (i := 0) (𝟙 V) 0 (by simp) (by simp)
 
 private lemma cochainUnit_i : cochainUnit ≫ K.iCycles 1 = 𝟙 V := K.liftCycles_i _ _ _ _
 private lemma chainUnit_i : chainUnit ≫ L.iCycles 1 = 𝟙 V := L.liftCycles_i _ _ _ _
-private lemma outputUnit_i : outputUnit ≫ M.iCycles 0 = 𝟙 V := M.liftCycles_i _ _ _ _
+private lemma outputUnit_i : outputUnit ≫ M.iCycles 0 = 𝟙 V :=
+  M.liftCycles_i (i := 0) (𝟙 V) 0 (by simp) (by simp)
 
 private lemma cycles_pair_unit :
     (cochainUnit ⊗ₘ chainUnit) ≫ cap.pairCycles 1 0 = product ≫ outputUnit := by
@@ -125,7 +127,8 @@ private lemma cycles_pair_unit :
     MonoidalCategory.tensorHom_comp_tensorHom, cochainUnit_i, chainUnit_i]
   change (𝟙 V ⊗ₘ 𝟙 V) ≫ product = (product ≫ outputUnit) ≫ M.iCycles 0
   rw [Category.assoc, outputUnit_i]
-  simp only [MonoidalCategory.tensorHom_id, Category.id_comp, Category.comp_id]
+  simp only [MonoidalCategory.tensorHom_id, MonoidalCategory.id_whiskerRight,
+    Category.id_comp, Category.comp_id]
 
 private lemma cycles_pair_boundary :
     (K.toCycles 0 1 ⊗ₘ chainUnit) ≫ cap.pairCycles 1 0 =
@@ -216,7 +219,8 @@ private lemma descended_unit_map :
 
 private lemma descended_unit :
     (cap.pairHomology 1 0).hom (cochainClass ⊗ₜ[R] chainClass) = outputClass := by
-  have h := congrArg (fun f : V ⊗ V ⟶ M.homology 0 => f.hom ((1 : R) ⊗ₜ[R] (1 : R)))
+  have h := congrArg
+    (fun f : (V ⊗ V : C) ⟶ M.homology 0 => f.hom ((1 : R) ⊗ₜ[R] (1 : R)))
     descended_unit_map
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul, product, ModuleCat.hom_ofHom,
