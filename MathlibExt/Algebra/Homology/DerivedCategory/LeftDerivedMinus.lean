@@ -114,7 +114,7 @@ instance localization : (Q C).IsLocalization (CochainComplex.Minus.quasiIso C) :
   · intro K L f hf
     let _ : QuasiIso f.hom := hf
     have hIso : IsIso (DerivedCategory.Q.map f.hom) := by infer_instance
-    haveI : IsIso (DerivedCategory.Minus.ι.map ((Q C).map f)) := by
+    have : IsIso (DerivedCategory.Minus.ι.map ((Q C).map f)) := by
       change IsIso (DerivedCategory.Q.map f.hom)
       exact hIso
     exact isIso_of_fully_faithful DerivedCategory.Minus.ι ((Q C).map f)
@@ -256,7 +256,7 @@ private theorem dualTransportCounit_isIso_of_projective (K : CochainComplex.Minu
     simp only [dualTransportCounit, dualTransport, postCounit, postDerived, postUnderived,
       e, Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Iso.app_hom, NatTrans.comp_app,
       Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
-      Functor.associator_hom_app, Category.id_comp, Category.assoc]
+      Functor.associator_hom_app, Category.id_comp]
     rfl
   exact he.symm ▸ (inferInstance : IsIso e.hom)
 
