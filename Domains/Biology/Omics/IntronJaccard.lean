@@ -32,7 +32,9 @@ non-split read spans the exon–intron boundaries at a finite set of splice site
 counted in *evidence units*, of type `ι ⊕ κ × Site`: a split read `r : ι` gives one junction
 observation `Sum.inl r`, and a non-split read `r : κ` gives one boundary observation
 `Sum.inr (r, t)` at each splice site `t` whose boundary it spans. So a non-split read that spans
-both boundaries of a short intron gives two distinct units.
+both boundaries of a short intron gives two distinct units. The indices `r : ι` are junction
+observations rather than distinct physical reads: a read aligned across several junctions gives
+one index for each.
 
 At a splice site `d`, the donor-associated observations (`donorObservations`) are the junction
 observations of the introns with donor `d` and the boundary observations at `d`; the
@@ -50,11 +52,12 @@ number of non-split reads spanning the boundary at the splice site `t`.
 * `donorObservations_inter_acceptorObservations`: for `d ≠ a`, the units common to `D` and `A`
   are exactly the junction observations of `j = (d, a)` itself, so `|D ∩ A| = s j`
   (`card_donorObservations_inter_acceptorObservations`).
-* `intronJaccard_eq`: the closed form
+* `intronJaccard_eq`: for `d ≠ a`, the closed form
   `J = s j / (∑_{j' ∈ L} s j' + ∑_{j' ∈ R} s j' + ∑_{t ∈ {d, a}} u t - s j)`, where `L` and `R`
   are the introns with donor `d` and with acceptor `a` among any finite set of introns that
   contains the intron of every split read;
-  `cast_card_donorObservations_union_acceptorObservations` is the closed form of the denominator.
+  `cast_card_donorObservations_union_acceptorObservations` is the closed form of the denominator,
+  under the same hypotheses.
 * `card_donorObservations_union_acceptorObservations_pos_iff`: the denominator `|D ∪ A|` is
   positive exactly when some read gives evidence at `d` or `a`; otherwise `intronJaccard` is `0`
   (`intronJaccard_eq_zero_of_no_evidence`).
@@ -79,7 +82,9 @@ open Finset
 /-- **Aligned reads of one RNA-seq sample.** An intron is its donor–acceptor pair `(d, a)` of
 splice sites of type `Site`, so introns with the same donor and the same acceptor are equal. Each
 split read `r ∈ split` maps exactly to the intron `intron r`; each non-split read `r ∈ nonSplit`
-spans the exon–intron boundaries at the splice sites `spans r`. -/
+spans the exon–intron boundaries at the splice sites `spans r`. An index `r : ι` is a junction
+observation rather than a distinct physical read: a read aligned across several junctions gives
+one index for each. -/
 structure AlignedReads (Site ι κ : Type*) where
   /-- The split reads of the sample. -/
   split : Finset ι
@@ -151,17 +156,10 @@ private theorem card_filter_eq_sum (I : Finset (Site × Site)) (hI : ∀ r ∈ x
     (f : Site × Site → Site) (t : Site) :
     #{r ∈ x.split | f (x.intron r) = t} =
       ∑ j' ∈ I with f j' = t, #{r ∈ x.split | x.intron r = j'} := by
-  rw [card_eq_sum_card_fiberwise (f := x.intron) (t := {j' ∈ I | f j' = t})]
-  · refine sum_congr rfl fun j' hj' => ?_
-    rw [filter_filter]
-    refine congrArg card (filter_congr fun r _ => ?_)
-    constructor
-    · exact fun h => h.2
-    · rintro rfl
-      exact ⟨(mem_filter.1 hj').2, rfl⟩
-  · intro r hr
-    simp only [coe_filter, Set.mem_ofPred_eq] at hr ⊢
-    exact ⟨hI r hr.1, hr.2⟩
+  rw [sum_card_fiberwise_eq_card_filter]
+  refine congrArg card (filter_congr fun r hr => ?_)
+  rw [mem_filter]
+  exact ⟨fun h => ⟨hI r hr, h⟩, And.right⟩
 
 variable [DecidableEq ι] [DecidableEq κ]
 

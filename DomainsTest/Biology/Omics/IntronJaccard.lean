@@ -94,10 +94,13 @@ example : ¬ 0 < #(sample.donorObservations 50 ∪ sample.acceptorObservations 6
 example : sample.intronJaccard (50, 60) = 0 :=
   sample.intronJaccard_eq_zero_of_no_evidence (by decide) (by decide)
 
--- A boundary read at `30` alone makes the denominator of `(30, 35)` positive.
-example : 0 < #(sample.donorObservations 30 ∪ sample.acceptorObservations 35) :=
-  (sample.card_donorObservations_union_acceptorObservations_pos_iff (j := (30, 35))).2
-    (.inr ⟨2, by decide, .inl (by decide)⟩)
+-- A boundary read alone makes a denominator positive: no split read maps to an intron with
+-- donor `50` or acceptor `30`, and the one read spanning `30` gives the only unit.
+example : 0 < #(sample.donorObservations 50 ∪ sample.acceptorObservations 30) :=
+  (sample.card_donorObservations_union_acceptorObservations_pos_iff (j := (50, 30))).2
+    (.inr ⟨2, by decide, .inr (by decide)⟩)
+
+example : #(sample.donorObservations 50 ∪ sample.acceptorObservations 30) = 1 := by decide
 
 -- The pseudocount ratio is `1 / 2` when there is no evidence, inside `(0, 1)`.
 example : ((#(sample.donorObservations 50 ∩ sample.acceptorObservations 60) : ℝ) + 1) /
