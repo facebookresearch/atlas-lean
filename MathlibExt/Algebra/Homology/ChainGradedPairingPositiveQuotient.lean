@@ -15,6 +15,7 @@ public import MathlibExt.Algebra.Homology.TensorUnitor
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-!
 # Positive image quotients and truncation comparisons
@@ -243,7 +244,7 @@ theorem strictPositivePairing_comp_positiveImageProjection :
   apply HomologicalComplex.mapBifunctor.hom_ext
     (K₁ := K₁.stupidTrunc ChainComplex.kernelTailEmbedding)
     (K₂ := K₂.stupidTrunc ChainComplex.kernelTailEmbedding)
-    (F := curriedTensor (ModuleCat.{v} R)) (c := ComplexShape.down ℕ)
+    (F := MonoidalCategory.curriedTensor (ModuleCat.{v} R)) (c := ComplexShape.down ℕ)
   intro p q h
   simp only [comp_zero]
   rw [← Category.assoc]
@@ -323,6 +324,10 @@ def positiveImageProjectionIsCokernel :
   have hSurjective : Function.Surjective ((positiveImageProjection P h₁ h₂).f n).hom := by
     change Function.Surjective (positiveImages P n).mkQ
     exact (positiveImages P n).mkQ_surjective
+  apply (CokernelCofork.isColimitMapCoconeEquiv
+    (CokernelCofork.ofπ (positiveImageProjection P h₁ h₂)
+      (strictPositivePairing_comp_positiveImageProjection P h₁ h₂))
+    (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.down ℕ) n)).symm
   change IsColimit (CokernelCofork.ofπ (f := (strictPositivePairing P h₁ h₂).f n)
     ((positiveImageProjection P h₁ h₂).f n) _)
   exact ModuleCat.isColimitCokernelCofork
