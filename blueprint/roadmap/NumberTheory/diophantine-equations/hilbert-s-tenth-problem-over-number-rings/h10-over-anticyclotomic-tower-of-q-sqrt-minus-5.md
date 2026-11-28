@@ -6,7 +6,7 @@ Let $K$ be an imaginary quadratic field and $p$ an odd prime. A $\mathbb{Z}_p$-*
 
 **Theorem (Ray–Weston).** Let $K = \mathbb{Q}(\sqrt{-5})$ and, for $n \ge 0$, let $K_n$ be the $n$-th layer of the anticyclotomic $\mathbb{Z}_3$-extension of $K$. Then for every $n \ge 0$, the extension $K_n / \mathbb{Q}$ is integrally Diophantine: $\mathbb{Z}$ is a Diophantine subset of $\mathcal{O}_{K_n}$. Consequently Hilbert's tenth problem over $\mathcal{O}_{K_n}$ is undecidable.
 
-Conventions: the fields $K_n$ for $n > 0$ are totally imaginary, not abelian over $\mathbb{Q}$, with $3^n$ complex places, so earlier criteria do not cover them. The source proves a general theorem for an imaginary quadratic field $K$ and an odd prime $p$ split in $K$, under explicit conditions on a pair of $p$-congruent elliptic curves over $K$, and obtains this case from the curve $56b1$, which has rank $0$ over $K$.
+Conventions: the fields $K_n$ for $n > 0$ are totally imaginary, not abelian over $\mathbb{Q}$, with $3^n$ complex places, so earlier criteria do not cover them. The source proves a general theorem for an imaginary quadratic field $K$ and an odd prime $p$ split in $K$, under explicit conditions on a pair of $p$-congruent elliptic curves over $K$, and obtains this case from the curve $56b1$, which has rank $0$ over $K$, with the positive-rank partner $392c1$ (Section 5 of the source).
 
 ## Depends on
 
@@ -15,6 +15,8 @@ Conventions: the fields $K_n$ for $n > 0$ are totally imaginary, not abelian ove
 - [Diophantine subsets of a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The ring of p-adic integers](../../p-adic-numbers/p-adic-integers.md)
+- [Topological group](../../../Topology/topological-groups/topological-group.md)
 
 ## Proof depends on
 
