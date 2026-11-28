@@ -306,8 +306,8 @@ private theorem lifted_negative_differential : liftedRaw.d (-1) 0 = -inl := by
   change liftedRaw.d (-1) 0 = (componentChart (-1)).hom ≫ raw.d (-1) 0 ≫
     (componentChart 0).inv at h
   rw [chart_neg_one_hom, chart_zero_inv, d_neg_one_zero] at h
-  have hn : (-(𝟙 N) ≫ inl ≫ 𝟙 P) = -inl := by
-    simp only [Category.assoc, Category.comp_id, Preadditive.neg_comp, Category.id_comp]
+  have hn : ((-(𝟙 N) : N ⟶ N) ≫ inl ≫ 𝟙 P) = -inl := by
+    simp only [Category.comp_id, Preadditive.neg_comp, Category.id_comp]
   exact h.trans hn
 
 example : raw.Acyclic := raw_acyclic
