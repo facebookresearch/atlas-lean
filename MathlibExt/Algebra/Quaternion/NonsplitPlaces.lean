@@ -49,10 +49,10 @@ section UnitPart
 variable {p : ℕ} [hp : Fact p.Prime]
 
 /-- **The residue of the unit part of a rational number.** For a natural number $p$ and
-$x \in \mathbb{Q}$, `residueUnitPart p x` is the class in $\mathbb{Z}/p\mathbb{Z}$ of the unit part
-$y = x p^{-v_p(x)}$ of $x$, computed as $\bar n \cdot \bar d^{-1}$ for $y = n / d$ in lowest terms.
-
-For a prime $p$ and $x \neq 0$ it is nonzero (`Rat.residueUnitPart_ne_zero`) and equals the
+$x \in \mathbb{Q}$, write $y = x p^{-v_p(x)} = n / d$ in lowest terms; `residueUnitPart p x` is
+$\bar n \cdot \bar d^{-1}$ in $\mathbb{Z}/p\mathbb{Z}$, a total formula (the inverse in
+$\mathbb{Z}/p\mathbb{Z}$ is total). For a prime $p$ and $x \neq 0$ it is the residue of the unit
+part $y$ of $x$: it is nonzero (`Rat.residueUnitPart_ne_zero`) and equals the
 residue `PadicInt.toZMod u` of the unit $u \in \mathbb{Z}_p^\times$ with $x = p^{v_p(x)} u$ in
 $\mathbb{Q}_p$ (`Rat.residueUnitPart_eq_toZMod`). For an odd prime $p$, a nonzero residue is a
 non-square in $\mathbb{Z}/p\mathbb{Z}$ exactly when its Legendre symbol is $-1$
@@ -69,12 +69,12 @@ noncomputable def residueUnitPart (p : ℕ) (x : ℚ) : ZMod p :=
   ((x / (p : ℚ) ^ padicValRat p x).num : ZMod p) *
     ((x / (p : ℚ) ^ padicValRat p x).den : ZMod p)⁻¹
 
-/-- **The residue modulo $8$ of the odd part of a rational number.** For $x \in \mathbb{Q}$,
-`residueUnitPartModEight x` is the class in $\mathbb{Z}/8\mathbb{Z}$ of the odd part
-$y = x 2^{-v_2(x)}$ of $x$, computed as $\bar n \cdot \bar d^{-1}$ for $y = n / d$ in lowest terms.
-
-For $x \neq 0$ it equals `PadicInt.toZModPow 3 u` for the unit $u \in \mathbb{Z}_2^\times$ with
-$x = 2^{v_2(x)} u$ in $\mathbb{Q}_2$ (`Rat.residueUnitPartModEight_eq_toZModPow`).
+/-- **The residue modulo $8$ of the odd part of a rational number.** For $x \in \mathbb{Q}$, write
+$x 2^{-v_2(x)} = n / d$ in lowest terms; `residueUnitPartModEight x` is
+$\bar n \cdot \bar d^{-1}$ in $\mathbb{Z}/8\mathbb{Z}$. For $x \neq 0$ this is the class of the odd
+part $x 2^{-v_2(x)}$ of $x$, and it equals `PadicInt.toZModPow 3 u` for the unit
+$u \in \mathbb{Z}_2^\times$ with $x = 2^{v_2(x)} u$ in $\mathbb{Q}_2$
+(`Rat.residueUnitPartModEight_eq_toZModPow`); $x = 0$ is sent to $0$ by convention.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
 read in the preprint arXiv:1011.3424v2 [math.NT] (13 Nov 2013), proof of Observation 5, p. 5, where

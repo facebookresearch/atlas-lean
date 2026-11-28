@@ -19,9 +19,10 @@ $\bigcap_{p \in \Delta} \mathbb{Z}_{(p)}$ of rationals $t$ with $|t|_p \le 1$ fo
 $p \in \Delta$, the intersection of the empty family being $\mathbb{Q}$; and
 `Rat.idealAtPrimes Δ` is $\bigcap_{p \in \Delta} p\,\mathbb{Z}_{(p)}$, the rationals with
 $|t|_p < 1$ for every $p \in \Delta$.
-`Rat.integralAtPrimesSubring Δ` is the first as a subring of $\mathbb{Q}$. These are the semilocal
-rings and their radicals in J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math.
-183 (2016), 73–93.
+`Rat.integralAtPrimesSubring Δ` is the first as a subring of $\mathbb{Q}$. For finite nonempty
+$\Delta$, the first is a semilocal ring and the second is its Jacobson radical; these are the
+semilocal rings and their radicals in J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann.
+of Math. 183 (2016), 73–93.
 -/
 
 set_option autoImplicit false

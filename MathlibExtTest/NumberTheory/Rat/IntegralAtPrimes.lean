@@ -33,4 +33,20 @@ example (Δ : Set Nat.Primes) (x y : ℚ) (hx : x ∈ Rat.integralAtPrimes Δ)
 #check @Rat.idealAtPrimes
 #check @Rat.integralAtPrimesSubring
 
+/-- For $\Delta = \{2\}$: $1 \in \mathbb{Z}_{(2)}$ but $1 \notin 2\mathbb{Z}_{(2)}$, and
+$2 \in 2\mathbb{Z}_{(2)}$; the ideal is cut out by the strict inequality $|t|_2 < 1$. -/
+example : (1 : ℚ) ∈ Rat.integralAtPrimes {⟨2, Nat.prime_two⟩} ∧
+    (1 : ℚ) ∉ Rat.idealAtPrimes {⟨2, Nat.prime_two⟩} ∧
+    (2 : ℚ) ∈ Rat.idealAtPrimes {⟨2, Nat.prime_two⟩} := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine ⟨fun p hp => ?_, fun h => ?_, fun p hp => ?_⟩
+  · obtain rfl : p = ⟨2, Nat.prime_two⟩ := hp
+    simp
+  · have h2 := h ⟨2, Nat.prime_two⟩ rfl
+    simp at h2
+  · obtain rfl : p = ⟨2, Nat.prime_two⟩ := hp
+    change padicNorm 2 ((2 : ℕ) : ℚ) < 1
+    rw [padicNorm.padicNorm_p_of_prime]
+    norm_num
+
 end IntegralAtPrimesTest
