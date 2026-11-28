@@ -64,7 +64,9 @@ in which one of them occurs has the Poisson-binomial law
 ## References
 
 * R. I. Corona et al., *Non-coding somatic mutations converge on the PAX8 pathway in ovarian
-  cancer*, Nature Communications 11 (2020), 2020, Methods, "Identifying FMREs".
+  cancer*, Nature Communications 11 (2020), 2020, Methods, "Identifying FMREs" (the test and the
+  Benjamini–Hochberg adjustment), and Results, "Somatically mutated REs in OCs" (25 frequently
+  mutated elements called at a false discovery rate of 0.25).
   <https://doi.org/10.1038/s41467-020-15951-0>
 -/
 
@@ -117,19 +119,13 @@ noncomputable def frequentlyMutatedElements {S E : ℕ} (nSNV : Fin S → ℕ) (
 /-- **A frequently mutated element has p-value at most the level.** In the setting of
 `frequentlyMutatedElements`, at a false discovery rate level $q \ge 0$, every element $i$ called
 frequently mutated has p-value `elementPValue` at most $q$: the Benjamini–Hochberg correction
-calls a subset of the elements whose uncorrected p-values are at most $q$. -/
+calls a subset of the elements whose uncorrected p-values are at most $q$
+(`MathlibExt.Probability.Statistics.MultipleTesting.le_of_mem_bhRejections`). -/
 theorem elementPValue_le_of_mem_frequentlyMutatedElements {S E : ℕ} {nSNV : Fin S → ℕ}
     {nCov : ℕ} {len obs : Fin E → ℕ} {q : ℝ} (hq : 0 ≤ q) {i : Fin E}
     (hi : i ∈ frequentlyMutatedElements nSNV nCov len obs q) :
-    elementPValue nSNV nCov (len i) (obs i) ≤ q := by
-  have hE : (0 : ℝ) < E := by exact_mod_cast i.pos
-  have hk : (bhIndex q fun i => elementPValue nSNV nCov (len i) (obs i) : ℝ) ≤ E := by
-    exact_mod_cast bhIndex_le q _
-  simp only [frequentlyMutatedElements, bhRejections, Finset.mem_filter, Finset.mem_univ,
-    true_and] at hi
-  refine hi.trans ?_
-  rw [div_le_iff₀ hE]
-  exact mul_le_mul_of_nonneg_left hk hq
+    elementPValue nSNV nCov (len i) (obs i) ≤ q :=
+  le_of_mem_bhRejections hq hi
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {S n : ℕ}
   {M : Fin S → Fin n → Set Ω} {p : Fin S → ℝ}
