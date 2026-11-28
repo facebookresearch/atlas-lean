@@ -100,7 +100,7 @@ theorem traceCost_nonneg : ∀ (C : Fin k → P) (τ : List (P × (Fin k → P))
 def kServer [NeZero k] (C₀ : Fin k → P) : OnlineProblem P (Fin k → P) where
   legal _ := True
   legal_nil := trivial
-  legal_prefix h := trivial
+  legal_prefix _h := trivial
   feasible τ := ∀ p ∈ τ, ∃ i, p.2 i = p.1
   feasible_nil := by simp
   feasible_prefix h := by
@@ -486,10 +486,11 @@ theorem optCost_eq_ofReal_min_workFn [Fintype P] [DecidableEq P] [NeZero k]
   · exact M.ofReal_min_workFn_le_optCost C₀ σ
 
 /-- Some feasible trace attains the offline optimum. -/
-theorem exists_feasible_trace_attains_optCost [Fintype P] [DecidableEq P] [NeZero k]
+theorem exists_feasible_trace_attains_optCost [Fintype P] [NeZero k]
     (C₀ : Fin k → P) (σ : List P) :
     ∃ τ : List (P × (Fin k → P)), (∀ p ∈ τ, ∃ i, p.2 i = p.1) ∧ τ.map Prod.fst = σ ∧
       ENNReal.ofReal (traceCost M C₀ τ : ℝ) = optCost (kServer M C₀) σ := by
+  classical
   obtain ⟨X₀, _, hX₀⟩ := Finset.exists_mem_eq_inf'
     ⟨C₀, Finset.mem_univ C₀⟩ (workFn M C₀ σ)
   obtain ⟨τ, C, hmap, hfeas, hfold⟩ :=

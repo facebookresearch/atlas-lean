@@ -255,7 +255,7 @@ theorem matchDist_update_uniform [NeZero k] (C : Fin k → Fin (k + 1)) (i : Fin
   apply le_antisymm
   · have hle :=
       RatMetric.matchDist_le (uniform (k + 1)) C (Function.update C i r) 1
-    have h1 : ∀ j, (1 : Equiv.Perm (Fin k)) j = j := fun j => rfl
+    have h1 : ∀ j, (1 : Equiv.Perm (Fin k)) j = j := fun _j => rfl
     simp only [h1] at hle
     have hsum : (∑ j, (uniform (k + 1)).d (C j) (Function.update C i r j))
         = (uniform (k + 1)).d (C i) r := by
@@ -325,7 +325,7 @@ theorem exists_step_of_Tr [NeZero k] {before after : List (Fin (k + 1))}
     {event : OfflineCaching.CacheEvent (Fin (k + 1))}
     (hTr : (OfflineCaching.cacheLTS k).Tr before event after)
     {C : Fin k → Fin (k + 1)} (hC : ∀ x ∈ before, ∃ i, C i = x)
-    (hlen : before.length ≤ k) (hNodup : before.Nodup) :
+    (_hlen : before.length ≤ k) (hNodup : before.Nodup) :
     ∃ (r : Fin (k + 1)) (C' : Fin k → Fin (k + 1)),
       (∃ i, C' i = r) ∧
         RatMetric.matchDist (uniform (k + 1)) C C'
