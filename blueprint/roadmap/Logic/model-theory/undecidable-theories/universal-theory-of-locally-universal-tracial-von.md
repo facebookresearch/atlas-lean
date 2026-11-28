@@ -15,10 +15,11 @@ By the Pavelka-style completeness theorem of continuous logic, $\sup_{\mathcal N
 ## Proof depends on
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Deciding whether the commuting-operator value of a nonlocal game is 1 or at most 1/2 is coRE-complete](../../../QuantumInformation/quantum-foundations/tsirelson-problem-and-connes-embedding/commuting-operator-value-gap-problem-is-core-complete.md)
 
 ## Expansion
 
-The proof combines Lin's theorem $\mathrm{MIP}^{\mathrm{co}}=\mathrm{coRE}$ (a preprint, as the source cites it) with an encoding of non-local games as universal sentences: for each Turing machine $M$ there is an effectively computable universal sentence $\sigma_M$ such that $\sup_{\mathcal N}\sigma_M^{\mathcal N}=1$ when $M$ does not halt, and $\sup_{\mathcal N}\sigma_M^{\mathcal N}$ is at most $1/2$ when $M$ halts. If the universal theory of a locally universal $\mathcal S$ were computable, one could compute an interval of length less than $1/8$ containing $\sigma_M^{\mathcal S}=\sup_{\mathcal N}\sigma_M^{\mathcal N}$ and decide from it whether $M$ halts, contradicting the undecidability of the halting problem. Since $\mathcal S$ has a weakly effectively enumerable universal theory, a computable presentation would make that theory computable. A good expansion links pages for $\mathrm{MIP}^{\mathrm{co}}=\mathrm{coRE}$ and for the encoding of non-local games as universal sentences.
+The proof combines Lin's theorem $\mathrm{MIP}^{\mathrm{co}}=\mathrm{coRE}$ (a preprint, as the source cites it) with an encoding of non-local games as universal sentences: for each Turing machine $M$ there is an effectively computable universal sentence $\sigma_M$ such that $\sup_{\mathcal N}\sigma_M^{\mathcal N}=1$ when $M$ does not halt, and $\sup_{\mathcal N}\sigma_M^{\mathcal N}$ is at most $1/2$ when $M$ halts. If the universal theory of a locally universal $\mathcal S$ were computable, one could compute an interval of length less than $1/8$ containing $\sigma_M^{\mathcal S}=\sup_{\mathcal N}\sigma_M^{\mathcal N}$ and decide from it whether $M$ halts, contradicting the undecidability of the halting problem. Since $\mathcal S$ has a weakly effectively enumerable universal theory, a computable presentation would make that theory computable. A good expansion links a page for the encoding of non-local games as universal sentences.
 
 ## Sources
 
