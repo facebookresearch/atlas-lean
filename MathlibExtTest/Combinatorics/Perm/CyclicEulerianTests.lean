@@ -80,6 +80,6 @@ example : (∑ r : Fin 2, (descentBinomialPolynomial 2
   have hv : (descentBinomialPolynomial 1 0).eval 2 = 2 := by
     norm_num [descentBinomialPolynomial_eq_prod, Finset.prod_range_succ, Nat.factorial]
   simpa only [Fin.val_zero, pow_zero, map_one, one_mul, hd, hv,
-    show (2 : ℚ) * 2 = 4 by decide] using h
+    show (2 : ℚ) * 2 = 4 by norm_num] using h
 
 end CyclicEulerianTests
