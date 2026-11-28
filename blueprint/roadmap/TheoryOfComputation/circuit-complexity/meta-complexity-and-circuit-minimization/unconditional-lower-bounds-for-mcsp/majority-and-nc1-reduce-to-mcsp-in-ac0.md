@@ -19,6 +19,9 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 - Shaltiel–Viola reduction from Majority to the coin problem in AC0 (Golovnev et al. Theorem 2.5)
 - Oliveira–Santhanam inclusion $\mathrm{NC}^1 \subseteq (\mathrm{TC}^0)^{\mathrm{MCSP}}$ (Golovnev et al., before Corollary 5.2)
+- Every function in $\mathrm{P/poly}$ agrees on all but an inverse-polynomial fraction of inputs with a polynomial-size non-uniform $(\mathrm{TC}^0)^{\mathrm{MCSP}}$ circuit (Carmosino–Impagliazzo–Kabanets–Kolokolova, CCC 2016, used in the proof of Golovnev et al. Theorem 5.3)
+- Determinant is complete for $\mathrm{GapL}$ under $\mathrm{AC}^0$ reductions (Golovnev et al., before Corollary 5.4, citing Allender's survey "Arithmetic Circuits and Counting Complexity Classes")
+- An $\mathrm{EXP}$-complete language that is random-self-reducible via a $\mathrm{TC}^0$-computable reduction, from the $\mathrm{TC}^0$-computable locally list-decodable binary codes of Goldwasser–Gutfreund–Healy–Kaufman–Rothblum, STOC 2007 (Golovnev et al., proof of Theorem 5.5)
 
 ## Depends on
 

@@ -18,6 +18,7 @@ Nečiporuk's method bounds deterministic branching program size by $\Omega(\sum_
 Known unstated proof prerequisites needed before this node is ready for formalization:
 
 - Nečiporuk's method for deterministic, nondeterministic and parity branching programs (Cheraghchi et al. Theorem 25)
+- Symmetry of information for Kolmogorov complexity, $K(xy)\ge K(x)+K(y\mid x)-c\log K(xy)$ (Cheraghchi et al. Lemma 27, used in the proof of Lemma 28)
 
 ## Depends on
 
