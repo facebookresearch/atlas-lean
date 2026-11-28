@@ -59,7 +59,7 @@ private lemma e10_e11 : e10 * e11 = 0 := by
 private lemma e01_ne_zero : e01 ≠ 0 := by
   intro h
   have hh := congrArg (fun m : R => m 0 1) h
-  simpa [e01] using hh
+  simp [e01] at hh
 
 private def rightMul (a : R) : V ⟶ V := ModuleCat.ofHom {
   toFun := fun x => x * a
@@ -86,16 +86,18 @@ private lemma π_surjective : Function.Surjective π.hom := by
 
 local instance : IsFiltered J where
   cocone_objs X Y := ⟨star, (0 : T), (0 : T), trivial⟩
-  cocone_maps f g := ⟨star, (0 : T), by simp [SingleObj.comp_as_mul]⟩
+  cocone_maps {X Y} f g := ⟨star, (0 : T), by simp [SingleObj.comp_as_mul]⟩
   nonempty := ⟨star⟩
 
 private def moduleDiagram : J ⥤ C where
   obj _ := V
-  map a := if a = (0 : T) then e else 𝟙 V
-  map_id _ := by simp [SingleObj.id_as_one]
-  map_comp a b := by
-    change (if b * a = (0 : T) then e else 𝟙 V) =
-      (if a = (0 : T) then e else 𝟙 V) ≫ (if b = (0 : T) then e else 𝟙 V)
+  map {X Y} a := if (a : T) = (0 : T) then e else 𝟙 V
+  map_id X := by
+    change (if (1 : T) = 0 then e else 𝟙 V) = 𝟙 V
+    simp
+  map_comp {X Y Z} a b := by
+    change (if (b : T) * (a : T) = (0 : T) then e else 𝟙 V) =
+      (if (a : T) = (0 : T) then e else 𝟙 V) ≫ (if (b : T) = (0 : T) then e else 𝟙 V)
     fin_cases a <;> fin_cases b <;> simp [e_square]
 
 private lemma invariant (s : Cocone moduleDiagram) :
@@ -107,16 +109,16 @@ private def moduleCocone : Cocone moduleDiagram where
   ι := {
     app _ := π
     naturality X Y a := by
-      change (if a = (0 : T) then e else 𝟙 V) ≫ π = π
-      by_cases ha : a = (0 : T)
-      · rw [if_pos ha]
+      change (if (a : T) = (0 : T) then e else 𝟙 V) ≫ π = π
+      by_cases ha : (a : T) = (0 : T)
+      · rw [ite_eq_left ha]
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
         apply Subtype.ext
         change (x * e11) * e11 = x * e11
         rw [mul_assoc, e11_square]
-      · rw [if_neg ha, Category.id_comp]
+      · rw [ite_eq_right ha, Category.id_comp]
   }
 
 private def moduleDesc (s : Cocone moduleDiagram) : W ⟶ s.pt :=
@@ -154,15 +156,17 @@ private def kπ : K ⟶ L := { f := fun _ => π }
 
 private def diagram : J ⥤ CochainComplex C ℤ where
   obj _ := K
-  map a := if a = (0 : T) then ke else 𝟙 K
-  map_id _ := by simp [SingleObj.id_as_one]
-  map_comp a b := by
+  map {X Y} a := if (a : T) = (0 : T) then ke else 𝟙 K
+  map_id X := by
+    change (if (1 : T) = 0 then ke else 𝟙 K) = 𝟙 K
+    simp
+  map_comp {X Y Z} a b := by
     have hh : ke ≫ ke = ke := by
       apply HomologicalComplex.hom_ext
       intro n
       exact e_square
-    change (if b * a = (0 : T) then ke else 𝟙 K) =
-      (if a = (0 : T) then ke else 𝟙 K) ≫ (if b = (0 : T) then ke else 𝟙 K)
+    change (if (b : T) * (a : T) = (0 : T) then ke else 𝟙 K) =
+      (if (a : T) = (0 : T) then ke else 𝟙 K) ≫ (if (b : T) = (0 : T) then ke else 𝟙 K)
     fin_cases a <;> fin_cases b <;> simp [hh]
 
 private def cocone : Cocone diagram where
@@ -172,7 +176,7 @@ private def cocone : Cocone diagram where
     naturality X Y a := by
       apply HomologicalComplex.hom_ext
       intro n
-      by_cases ha : a = (0 : T)
+      by_cases ha : (a : T) = (0 : T)
       · simpa [diagram, moduleDiagram, ha, ke, kπ] using moduleCocone.w a
       · simpa [diagram, moduleDiagram, ha, kπ] using moduleCocone.w a
   }
@@ -183,7 +187,7 @@ private def evaluated (s : Cocone diagram) (n : ℤ) : Cocone moduleDiagram wher
     app j := (s.ι.app j).f n
     naturality X Y a := by
       have h := congrArg (fun f : K ⟶ s.pt => f.f n) (s.w a)
-      by_cases ha : a = (0 : T)
+      by_cases ha : (a : T) = (0 : T)
       · simpa [diagram, moduleDiagram, ha, ke] using h
       · simpa [diagram, moduleDiagram, ha] using h
   }
@@ -193,8 +197,20 @@ private def desc (s : Cocone diagram) : L ⟶ s.pt where
   comm' n m _ := by
     apply moduleIsColimit.hom_ext
     intro j
-    simpa only [← Category.assoc, moduleIsColimit.fac, comp_zero, zero_comp] using
-      (s.ι.app j).comm n m
+    have hfac : π ≫ moduleIsColimit.desc (evaluated s n) = (s.ι.app j).f n :=
+      moduleIsColimit.fac (evaluated s n) j
+    have hcomm : (s.ι.app j).f n ≫ s.pt.d n m = 0 := by
+      have h := (s.ι.app j).comm n m
+      change (s.ι.app j).f n ≫ s.pt.d n m = (0 : V ⟶ V) ≫ (s.ι.app j).f m at h
+      exact h.trans (zero_comp _)
+    change π ≫ (moduleIsColimit.desc (evaluated s n) ≫ s.pt.d n m) =
+      π ≫ ((0 : W ⟶ W) ≫ moduleIsColimit.desc (evaluated s m))
+    calc
+      _ = (π ≫ moduleIsColimit.desc (evaluated s n)) ≫ s.pt.d n m :=
+        (Category.assoc _ _ _).symm
+      _ = (s.ι.app j).f n ≫ s.pt.d n m := congrArg (fun a => a ≫ s.pt.d n m) hfac
+      _ = 0 := hcomm
+      _ = _ := by rw [zero_comp, comp_zero]
 
 private def isColimit : IsColimit cocone where
   desc := desc
@@ -225,7 +241,9 @@ private lemma outside (n : ℤ) (hn : n ∉ support) : IsZero (A.X n) :=
 private def f : A ⟶ L :=
   HomologicalComplex.mkHomFromSingle π (fun n _ => by simp)
 
-example : (⨆ j : J, LinearMap.range (moduleCocone.ι.app j).hom) = ⊤ :=
+example : (⨆ j : J, LinearMap.range
+    ((moduleCocone.ι.app j).hom : moduleDiagram.obj j →ₗ[R] moduleCocone.pt)) =
+      (⊤ : Submodule R moduleCocone.pt) :=
   ModuleCat.IsColimit.iSup_range_eq_top moduleIsColimit
 
 example : ((cocone.ι.app star).f 0).hom e01 ≠ 0 := by
@@ -237,13 +255,15 @@ example : ((cocone.ι.app star).f 0).hom e01 ≠ 0 := by
 example : ((cocone.ι.app star).f 0).hom e10 =
     ((cocone.ι.app star).f 0).hom 0 := by
   apply Subtype.ext
-  exact e10_e11
+  change e10 * e11 = 0 * e11
+  rw [e10_e11, zero_mul]
 
 example : ∃ (j : J) (a : star ⟶ j),
     ((diagram.map a).f 0).hom e10 = ((diagram.map a).f 0).hom 0 :=
   CochainComplex.exists_stage_eq_of_filtered_colimit_element isColimit e10 0 (by
     apply Subtype.ext
-    exact e10_e11)
+    change e10 * e11 = 0 * e11
+    rw [e10_e11, zero_mul])
 
 example : ∃ (j : J) (g : A ⟶ diagram.obj j), g ≫ cocone.ι.app j = f :=
   CochainComplex.exists_stage_cochain_factor_of_filtered_colimit_finite_bases
@@ -252,7 +272,7 @@ example : ∃ (j : J) (g : A ⟶ diagram.obj j), g ≫ cocone.ι.app j = f :=
 example : e01 * e10 ≠ e10 * e01 := by
   intro h
   have hh := congrArg (fun m : R => m 0 0) h
-  simpa [e01, e10] using hh
+  simp [e01, e10] at hh
 
 example : e01 * e01 = 0 := by
   simp [e01, Matrix.single_mul_single_of_ne]
