@@ -1,6 +1,6 @@
 # Hilbert's tenth problem is undecidable over large rings of S-integers in totally real fields and their quadratic extensions
 
-Let $K$ be a totally real number field, a quadratic extension of one, or a number field over which some elliptic curve over $\mathbb{Q}$ of positive rank gains no rank. For every $\varepsilon > 0$ there is a set $\mathcal{S}$ of primes of $K$ of natural density above $1 - 1/[K:\mathbb{Q}] - \varepsilon$ such that $\mathbb{Z}$ is Diophantine and Hilbert's tenth problem is undecidable over $\mathcal{O}_{K,\mathcal{S}}$.
+Let $K$ be a totally real number field, a quadratic extension of one, or a number field over which an elliptic curve over $\mathbb{Q}$ of positive rank gains no rank. For every $\varepsilon > 0$ there is a set $\mathcal{S}$ of primes of $K$ of natural density above $1 - 1/[K:\mathbb{Q}] - \varepsilon$ such that $\mathbb{Z}$ is Diophantine and Hilbert's tenth problem is undecidable over $\mathcal{O}_{K,\mathcal{S}}$.
 
 For a number field $K$ and a set $\mathcal{S}$ of non-archimedean primes of $K$, let
 
