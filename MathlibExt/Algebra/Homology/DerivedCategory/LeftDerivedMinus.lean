@@ -12,230 +12,252 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.MinusOppositeEquivalen
 public import MathlibExt.Algebra.Homology.DerivedCategory.LeftDerivedMinusDual
 
 /-!
-# Left derivation on the bounded-above derived category
+# Left derived functors on bounded-above derived categories
 
-Let C,D be abelian with chosen derived categories for both categories and
-their opposites. The opposite of bounded-below cochain complexes over Cᵒᵖ
-is a bounded-above complex model, with localization Q_C into D⁻(C).
+Let `C,D` be abelian, with independently chosen derived categories for both categories
+and their opposites. The native category `CochainComplex.Minus C` localizes at its
+quasi-isomorphisms to `DerivedCategory.Minus C` through `DerivedCategory.Minus.Q`.
 
-For additive F:C → D and enough projectives in C, opposite right derivation
-and the bounded-above/opposite-bounded-below equivalences give
-LF:D⁻(C) → D⁻(D), with counit Q_C∘LF → U_F, where U_F is the mapped
-complex followed by localization. This counit has the left-derived
-universal property.
-
-For a complex K zero above d and projective in every degree,
-LF([K]) is canonically the derived object of the termwise mapped
-complex F(K). Category and derived-category universes remain independent.
+For additive `F : C ⥤ D` and enough projectives in `C`, opposite right derivation gives
+`F.leftDerivedFunctorMinus : DerivedCategory.Minus C ⥤ DerivedCategory.Minus D`.
+Its counit is `Q C ⋙ F.leftDerivedFunctorMinus ⟶ F.mapCochainComplexMinus ⋙ Q D`.
+For a bounded-above complex with projective terms, the counit computes the derived
+value by the termwise mapped complex, with no exactness assumption on `F`.
 -/
 
 @[expose] public section
-
 noncomputable section
 
-open CategoryTheory CategoryTheory.DerivedCategory Opposite
+open CategoryTheory CategoryTheory.Limits Opposite
 
 universe uC vC uD vD wC wCo wD wDo
 
-namespace DerivedCategory.CanonicalLeft
+namespace DerivedCategory.Minus
 
-variable (C : Type uC) [Category.{vC} C] [Abelian C]
+variable (C : Type uC) [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
+
+/-- Localization of native bounded-above complexes into the bounded-above derived category. -/
+@[implicit_reducible]
+def Q : CochainComplex.Minus C ⥤ DerivedCategory.Minus C :=
+  ObjectProperty.lift _ (CochainComplex.Minus.ι C ⋙ DerivedCategory.Q)
+    (fun ⟨K, n, hn⟩ => ⟨n, by dsimp; infer_instance⟩)
+
+/-- Bounded-above localization agrees with localization of the underlying complex. -/
+def QCompιIso : Q C ⋙ DerivedCategory.Minus.ι ≅
+    CochainComplex.Minus.ι C ⋙ DerivedCategory.Q :=
+  ObjectProperty.liftCompιIso ..
+
+instance : (Q C).Additive :=
+  have := Functor.additive_of_iso (QCompιIso C).symm
+  Functor.additive_of_comp_faithful _ DerivedCategory.Minus.ι
+
+variable [HasDerivedCategory.{wCo} Cᵒᵖ]
+
+/-- Bounded-above localization commutes with the opposite bounded-below equivalences. -/
+def QCompMinusOppositeEquivalenceIso :
+    Q C ⋙ (DerivedCategory.minusOppositeEquivalence C).functor ≅
+      (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ BoundedAboveDual.Q C :=
+  NatIso.ofComponents
+    (fun K =>
+      let P := unop ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K)
+      let e := (DerivedCategory.Opposite.forwardFac C).app (op K.obj) ≪≫
+        ((DerivedCategory.Plus.QCompιIso Cᵒᵖ).app P).symm
+      (ObjectProperty.isoMk (DerivedCategory.TStructure.t (C := Cᵒᵖ)).plus e).op.symm)
+    (by
+      intro K L f
+      apply Quiver.Hom.unop_inj
+      apply ObjectProperty.hom_ext
+      let PK := unop ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K)
+      let PL := unop ((CochainComplex.minusOppositePlusEquivalence C).functor.obj L)
+      let g := ((CochainComplex.minusOppositePlusEquivalence C).functor.map f).unop
+      have hRaw := (DerivedCategory.Opposite.forwardFac C).inv.naturality f.hom.op
+      have hPlus := (DerivedCategory.Plus.QCompιIso Cᵒᵖ).hom.naturality g
+      change (DerivedCategory.Plus.QCompιIso Cᵒᵖ).hom.app PL ≫
+          (DerivedCategory.Opposite.forwardFac C).inv.app (op L.obj) ≫
+          (DerivedCategory.Opposite.forward C).map (DerivedCategory.Q.map f.hom).op =
+        (DerivedCategory.Plus.Q.map g).hom ≫
+          ((DerivedCategory.Plus.QCompιIso Cᵒᵖ).hom.app PK ≫
+            (DerivedCategory.Opposite.forwardFac C).inv.app (op K.obj))
+      change DerivedCategory.Q.map ((CochainComplex.opEquivalence C).functor.map f.hom.op) ≫
+          (DerivedCategory.Opposite.forwardFac C).inv.app (op K.obj) =
+        (DerivedCategory.Opposite.forwardFac C).inv.app (op L.obj) ≫
+          (DerivedCategory.Opposite.forward C).map (DerivedCategory.Q.map f.hom).op at hRaw
+      change (DerivedCategory.Plus.Q.map g).hom ≫
+          (DerivedCategory.Plus.QCompιIso Cᵒᵖ).hom.app PK =
+        (DerivedCategory.Plus.QCompιIso Cᵒᵖ).hom.app PL ≫
+          DerivedCategory.Q.map ((CochainComplex.opEquivalence C).functor.map f.hom.op) at hPlus
+      rw [Category.assoc, ← hRaw, ← Category.assoc, ← hPlus, Category.assoc])
+
+instance localization : (Q C).IsLocalization (CochainComplex.Minus.quasiIso C) := by
+  let Ec := CochainComplex.minusOppositePlusEquivalence C
+  let Ed := DerivedCategory.minusOppositeEquivalence C
+  let L := BoundedAboveDual.Q C ⋙ Ed.inverse
+  let _ : L.IsLocalization (CochainComplex.Plus.quasiIso Cᵒᵖ).op :=
+    Functor.IsLocalization.of_equivalence_target (BoundedAboveDual.Q C)
+      (CochainComplex.Plus.quasiIso Cᵒᵖ).op L Ed.symm (Iso.refl _)
+  let e : Ec.inverse ⋙ Q C ≅ L :=
+    (Functor.rightUnitor _).symm ≪≫
+      Functor.isoWhiskerLeft (Ec.inverse ⋙ Q C) Ed.unitIso ≪≫
+      (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight (Functor.associator _ _ _) Ed.inverse ≪≫
+      Functor.isoWhiskerRight
+        (Functor.isoWhiskerLeft Ec.inverse (QCompMinusOppositeEquivalenceIso C)) Ed.inverse ≪≫
+      Functor.isoWhiskerRight (Functor.associator _ _ _).symm Ed.inverse ≪≫
+      Functor.isoWhiskerRight (Functor.isoWhiskerRight Ec.counitIso (BoundedAboveDual.Q C))
+        Ed.inverse ≪≫
+      Functor.isoWhiskerRight (Functor.leftUnitor _) Ed.inverse
+  refine Functor.IsLocalization.of_equivalence_source L
+    (CochainComplex.Plus.quasiIso Cᵒᵖ).op (Q C) (CochainComplex.Minus.quasiIso C)
+    Ec.symm ?_ ?_ e
+  · intro K L f hf
+    exact MorphismProperty.le_isoClosure _ _
+      (CochainComplex.quasiIso_minusOppositePlusEquivalence_inverse_map C f hf)
+  · intro K L f hf
+    let _ : QuasiIso f.hom := hf
+    apply isIso_of_fully_faithful DerivedCategory.Minus.ι
+    change IsIso (DerivedCategory.Q.map f.hom)
+    infer_instance
+
+end DerivedCategory.Minus
+
+namespace DerivedCategory.LeftDerivedMinus
+
+variable {C : Type uC} [Category.{vC} C] [Abelian C]
+  {D : Type uD} [Category.{vD} D] [Abelian D]
   [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ]
-
-/-- Let C be abelian with chosen derived categories for C and Cᵒᵖ.
-The localization from C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ to D⁻(C),
-obtained from opposite bounded-below localization and the inverse
-bounded-above/opposite-plus equivalence. -/
-def Q : BoundedAboveDual.Complex C ⥤ DerivedCategory.Minus C :=
-  BoundedAboveDual.Q C ⋙ (DerivedCategory.minusOppositeEquivalence C).inverse
-
-/-- For an abelian category C with chosen derived categories for C and Cᵒᵖ,
-Q_C:C_- → D⁻(C) is a localization at the quasi-isomorphisms of the
-bounded-above complex model. -/
-instance localization : (Q C).IsLocalization (BoundedAboveDual.quasiIso C) :=
-  Functor.IsLocalization.of_equivalence_target (BoundedAboveDual.Q C)
-    (BoundedAboveDual.quasiIso C) (Q C)
-      (DerivedCategory.minusOppositeEquivalence C).symm (Iso.refl _)
-
-variable {C} {D : Type uD} [Category.{vD} D] [Abelian D]
   [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
-  [EnoughProjectives C] (F : C ⥤ D) [F.Additive]
+  (F : C ⥤ D) [F.Additive]
 
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization.
+/-- Termwise application of `F` to native bounded-above complexes followed by localization. -/
+def underived : CochainComplex.Minus C ⥤ DerivedCategory.Minus D :=
+  F.mapCochainComplexMinus ⋙ DerivedCategory.Minus.Q D
 
-The underived functor U_F:C_- → D⁻(D) maps the bounded-above complex model by F and then applies
-Q_D. -/
-def underived : BoundedAboveDual.Complex C ⥤ DerivedCategory.Minus D :=
-  BoundedAboveDual.mapComplex F ⋙ Q D
+private def mapReflectionIso :
+    (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ BoundedAboveDual.mapComplex F ≅
+      F.mapCochainComplexMinus ⋙ (CochainComplex.minusOppositePlusEquivalence D).functor :=
+  Iso.refl _
 
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization. Assume C has enough projectives.
+private def targetComparisonIso :
+    ((CochainComplex.minusOppositePlusEquivalence D).functor ⋙ BoundedAboveDual.Q D) ⋙
+        (DerivedCategory.minusOppositeEquivalence D).inverse ≅ DerivedCategory.Minus.Q D :=
+  Functor.isoWhiskerRight (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso D).symm
+      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (DerivedCategory.Minus.Q D)
+      (DerivedCategory.minusOppositeEquivalence D).unitIso.symm ≪≫ Functor.rightUnitor _
 
-The left-derived functor LF:D⁻(C) → D⁻(D), obtained from opposite right derivation through the
-bounded-above/opposite-plus equivalences. -/
-def leftDerived : DerivedCategory.Minus C ⥤ DerivedCategory.Minus D :=
-  (DerivedCategory.minusOppositeEquivalence C).functor ⋙
-    (BoundedAboveDual.leftDerived F ⋙ (DerivedCategory.minusOppositeEquivalence D).inverse)
+variable [EnoughProjectives C]
 
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization. Assume C has enough projectives.
-
-The opposite-plus left-derived functor followed by the target equivalence into D⁻(D), with domain
-D⁺(Cᵒᵖ)ᵒᵖ. -/
-abbrev postDerived : BoundedAboveDual.Derived C ⥤ DerivedCategory.Minus D :=
+private def postDerived : (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ ⥤ DerivedCategory.Minus D :=
   BoundedAboveDual.leftDerived F ⋙ (DerivedCategory.minusOppositeEquivalence D).inverse
 
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization. Assume C has enough projectives.
+private def postUnderived : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ DerivedCategory.Minus D :=
+  (BoundedAboveDual.mapComplex F ⋙ BoundedAboveDual.Q D) ⋙
+    (DerivedCategory.minusOppositeEquivalence D).inverse
 
-Precomposing LF by the inverse equivalence D⁺(Cᵒᵖ)ᵒᵖ → D⁻(C) is naturally isomorphic to the
-opposite-plus derived functor followed by the target equivalence. -/
-def localizationComputationIso :
-    (DerivedCategory.minusOppositeEquivalence C).inverse ⋙ leftDerived F ≅ postDerived F :=
-  (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (DerivedCategory.minusOppositeEquivalence C).counitIso
-      (postDerived F) ≪≫
-    Functor.leftUnitor _
-
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization. Assume C has enough projectives.
-
-The canonical counit Q_C∘LF → U_F, induced by the opposite right-derived unit and the model
-equivalences. -/
-def counit : Q C ⋙ leftDerived F ⟶ underived F :=
-  (Functor.associator _ _ _).hom ≫
-    (Functor.isoWhiskerLeft (BoundedAboveDual.Q C) (localizationComputationIso F)).hom ≫
-    (Functor.associator _ _ _).inv ≫
+private def postCounit : BoundedAboveDual.Q C ⋙ postDerived F ⟶ postUnderived F :=
+  (Functor.associator _ _ _).inv ≫
     Functor.whiskerRight (BoundedAboveDual.counit F)
       (DerivedCategory.minusOppositeEquivalence D).inverse
 
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization. Assume C has enough projectives.
+private def underivedComparisonIso :
+    (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ postUnderived F ≅ underived F :=
+  (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (Functor.associator _ _ _).symm
+      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
+    Functor.isoWhiskerRight
+      (Functor.isoWhiskerRight (mapReflectionIso F) (BoundedAboveDual.Q D))
+      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
+    Functor.isoWhiskerRight (Functor.associator _ _ _)
+      (DerivedCategory.minusOppositeEquivalence D).inverse ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft F.mapCochainComplexMinus (targetComparisonIso (D := D))
 
-LF with its counit Q_C∘LF → U_F is a left-derived functor of U_F relative to the quasi-isomorphisms
-of C_-. -/
-theorem leftDerived_isLeftDerived :
-    (leftDerived F).IsLeftDerivedFunctor (counit F) (BoundedAboveDual.quasiIso C) := by
-  let _ : Functor.IsLeftDerivedFunctor (L := BoundedAboveDual.Q C)
-      (F := BoundedAboveDual.mapComplex F ⋙ BoundedAboveDual.Q D)
-      (BoundedAboveDual.leftDerived F) (BoundedAboveDual.counit F) (BoundedAboveDual.quasiIso C) :=
-    BoundedAboveDual.leftDerived_isLeftDerived F
+end DerivedCategory.LeftDerivedMinus
+
+namespace CategoryTheory.Functor
+
+open DerivedCategory.LeftDerivedMinus
+
+variable {C : Type uC} [Category.{vC} C] [Abelian C]
+  {D : Type uD} [Category.{vD} D] [Abelian D]
+  [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ]
+  [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
+  [EnoughProjectives C] (F : C ⥤ D) [F.Additive]
+
+/-- Left derivation on bounded-above derived categories, obtained by opposite right derivation. -/
+@[no_expose]
+def leftDerivedFunctorMinus : DerivedCategory.Minus C ⥤ DerivedCategory.Minus D :=
+  (DerivedCategory.minusOppositeEquivalence C).functor ⋙ postDerived F
+
+/-- The counit `Q C ⋙ LF ⟶ F.mapCochainComplexMinus ⋙ Q D` of bounded-above left derivation. -/
+@[no_expose]
+def leftDerivedFunctorMinusCounit :
+    DerivedCategory.Minus.Q C ⋙ F.leftDerivedFunctorMinus ⟶ underived F :=
+  (Functor.associator _ _ _).inv ≫
+    Functor.whiskerRight (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).hom
+      (postDerived F) ≫
+    (Functor.associator _ _ _).hom ≫
+    Functor.whiskerLeft (CochainComplex.minusOppositePlusEquivalence C).functor (postCounit F) ≫
+    (underivedComparisonIso F).hom
+
+instance leftDerivedFunctorMinus_isLeftDerived :
+    F.leftDerivedFunctorMinus.IsLeftDerivedFunctor F.leftDerivedFunctorMinusCounit
+      (CochainComplex.Minus.quasiIso C) := by
   let _ : (DerivedCategory.minusOppositeEquivalence D).inverse.IsRightAdjoint :=
     (DerivedCategory.minusOppositeEquivalence D).isRightAdjoint_inverse
-  let τ : BoundedAboveDual.Q C ⋙ postDerived F ⟶ underived F :=
-    (Functor.associator _ _ _).inv ≫
-      Functor.whiskerRight (BoundedAboveDual.counit F)
-        (DerivedCategory.minusOppositeEquivalence D).inverse
-  have h : Functor.IsLeftDerivedFunctor (L := BoundedAboveDual.Q C) (F := underived F)
-      (postDerived F) τ (BoundedAboveDual.quasiIso C) := by
-    change Functor.IsLeftDerivedFunctor (L := BoundedAboveDual.Q C)
-      (F := (BoundedAboveDual.mapComplex F ⋙ BoundedAboveDual.Q D) ⋙
-        (DerivedCategory.minusOppositeEquivalence D).inverse)
-      (BoundedAboveDual.leftDerived F ⋙ (DerivedCategory.minusOppositeEquivalence D).inverse)
-      ((Functor.associator _ _ _).inv ≫ Functor.whiskerRight (BoundedAboveDual.counit F)
-        (DerivedCategory.minusOppositeEquivalence D).inverse) (BoundedAboveDual.quasiIso C)
+  have hPost : (postDerived F).IsLeftDerivedFunctor (postCounit F)
+      (CochainComplex.Plus.quasiIso Cᵒᵖ).op := by
+    dsimp only [postDerived, postCounit, postUnderived]
     infer_instance
-  exact (LocalizerMorphism.isLeftDerivedFunctor_iff_precomp
-    (LocalizerMorphism.id (BoundedAboveDual.quasiIso C))
-    (BoundedAboveDual.Q C) (Q C) (DerivedCategory.minusOppositeEquivalence C).inverse
-    (Functor.leftUnitor _) τ (counit F)
-    (Functor.leftUnitor _) (localizationComputationIso F) (by
-      apply NatTrans.ext
-      funext K
-      have hCu : (counit F).app K =
-          (localizationComputationIso F).hom.app ((BoundedAboveDual.Q C).obj K) ≫ τ.app K := by
-        change 𝟙 _ ≫ (localizationComputationIso F).hom.app ((BoundedAboveDual.Q C).obj K) ≫
-            𝟙 _ ≫ (DerivedCategory.minusOppositeEquivalence D).inverse.map
-              ((BoundedAboveDual.counit F).app K) =
-          (localizationComputationIso F).hom.app ((BoundedAboveDual.Q C).obj K) ≫
-            𝟙 _ ≫ (DerivedCategory.minusOppositeEquivalence D).inverse.map
-              ((BoundedAboveDual.counit F).app K)
-        simp only [Category.id_comp]
-      change τ.app K = (localizationComputationIso F).inv.app ((BoundedAboveDual.Q C).obj K) ≫
-        𝟙 _ ≫ (leftDerived F).map (𝟙 ((Q C).obj K)) ≫ 𝟙 _ ≫ (counit F).app K ≫ 𝟙 _
-      have hMapId : (leftDerived F).map (𝟙 ((Q C).obj K)) = 𝟙 _ := (leftDerived F).map_id _
-      dsimp only [Q, Functor.comp_obj] at hMapId hCu ⊢
-      rw [hMapId, hCu]
-      simp only [Category.id_comp, Category.comp_id, Category.assoc,
-        Iso.inv_hom_id_app_assoc])).2 h
+  let Φ : LocalizerMorphism (CochainComplex.Minus.quasiIso C)
+      (CochainComplex.Plus.quasiIso Cᵒᵖ).op :=
+    { functor := (CochainComplex.minusOppositePlusEquivalence C).functor
+      map := fun _ _ f hf =>
+        (CochainComplex.minusOppositePlusEquivalence_map_quasiIso_iff C f).2 hf }
+  let _ : Φ.functor.IsEquivalence :=
+    (CochainComplex.minusOppositePlusEquivalence C).isEquivalence_functor
+  let _ : (Φ.functor ⋙ DerivedCategory.BoundedAboveDual.Q C).IsLocalization
+      (CochainComplex.Minus.quasiIso C) :=
+    Functor.IsLocalization.of_equivalence_target (DerivedCategory.Minus.Q C)
+      (CochainComplex.Minus.quasiIso C) _ (DerivedCategory.minusOppositeEquivalence C)
+      (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).symm
+  let _ : Φ.IsLocalizedEquivalence :=
+    LocalizerMorphism.IsLocalizedEquivalence.of_isLocalization_of_isLocalization Φ
+      (DerivedCategory.BoundedAboveDual.Q C)
+  exact (LocalizerMorphism.isLeftDerivedFunctor_iff_precomp Φ
+    (DerivedCategory.Minus.Q C) (DerivedCategory.BoundedAboveDual.Q C)
+    (DerivedCategory.minusOppositeEquivalence C).functor
+    (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).symm
+    F.leftDerivedFunctorMinusCounit (postCounit F)
+    (underivedComparisonIso F) (Iso.refl _) (by
+      dsimp only [leftDerivedFunctorMinusCounit]
+      cat_disch)).1 hPost
 
-/-- Let C be abelian with a chosen derived category and K an integer
-cochain complex whose terms are zero in degrees above d∈ℤ.
-Its localization [K] is an object of the cohomologically bounded-above
-subcategory D⁻(C). -/
-def objectOfBoundedAbove (K : CochainComplex C ℤ) (d : ℤ) [K.IsStrictlyLE d] :
-    DerivedCategory.Minus C :=
-  { obj := DerivedCategory.Q.obj K
-    property := ⟨d, inferInstance⟩ }
+/-- The counit is invertible on every native bounded-above complex of projectives. -/
+theorem leftDerivedFunctorMinusCounit_isIso_of_projective (K : CochainComplex.Minus C)
+    [∀ n : ℤ, Projective (K.obj.X n)] :
+    IsIso (F.leftDerivedFunctorMinusCounit.app K) := by
+  let _ : IsIso ((DerivedCategory.BoundedAboveDual.counit F).app
+      ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K)) :=
+    DerivedCategory.BoundedAboveDual.counit_isIso_of_projective F K
+  change IsIso (𝟙 _ ≫
+    (postDerived F).map ((DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).hom.app K) ≫
+    𝟙 _ ≫ (𝟙 _ ≫ (DerivedCategory.minusOppositeEquivalence D).inverse.map
+      ((DerivedCategory.BoundedAboveDual.counit F).app
+        ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K))) ≫
+    (underivedComparisonIso F).hom.app K)
+  infer_instance
 
-/-- Let C be abelian with chosen derived categories for C,Cᵒᵖ and let
-K be zero in degrees above d. The canonical isomorphism between
-Q_C applied to K's bounded-above complex model and its original
-derived object [K] in D⁻(C). -/
-def nativeLocalizationIso (K : CochainComplex C ℤ) (d : ℤ) [K.IsStrictlyLE d] :
-    (Q C).obj (BoundedAboveDual.ofBoundedAbove K d) ≅ objectOfBoundedAbove (C := C) K d := by
-  let E := DerivedCategory.minusOppositeEquivalence C
-  let P := CochainComplex.opPlusOfBoundedAbove K d
-  have hRaw : OppositeTransport.reflect C (DerivedCategory.Q.obj K) ≅
-      (DerivedCategory.Q (C := Cᵒᵖ)).obj P.obj := by
-    change (OppositeTransport.equivalence C).functor.obj (op (DerivedCategory.Q.obj K)) ≅ _
-    rw [OppositeTransport.equivalence_functor_eq]
-    have hPobj : P.obj = (OppositeTransport.cochainEquivalence C).functor.obj (op K) := rfl
-    rw [hPobj]
-    simpa only [Functor.comp_obj, Functor.op_obj] using (OppositeTransport.forwardFac C).app (op K)
-  have hPlus : ((DerivedCategory.Plus.Q (C := Cᵒᵖ)).obj P).obj ≅
-      (DerivedCategory.Q (C := Cᵒᵖ)).obj P.obj := by
-    simpa only [Functor.comp_obj, ObjectProperty.ι_obj] using
-      (DerivedCategory.Plus.QCompιIso Cᵒᵖ).app P
-  let e : E.functor.obj (objectOfBoundedAbove (C := C) K d) ≅
-      (BoundedAboveDual.Q C).obj (BoundedAboveDual.ofBoundedAbove K d) :=
-    (ObjectProperty.isoMk (DerivedCategory.TStructure.t (C := Cᵒᵖ)).plus
-      (hRaw ≪≫ hPlus.symm)).op.symm
-  exact E.inverse.mapIso e.symm ≪≫ (E.unitIso.app (objectOfBoundedAbove (C := C) K d)).symm
+/-- On a bounded-above projective complex, left derivation is termwise application of `F`. -/
+def leftDerivedFunctorMinusObjIso (K : CochainComplex.Minus C)
+    [∀ n : ℤ, Projective (K.obj.X n)] :
+    F.leftDerivedFunctorMinus.obj ((DerivedCategory.Minus.Q C).obj K) ≅
+      (DerivedCategory.Minus.Q D).obj (F.mapCochainComplexMinus.obj K) := by
+  let _ : IsIso (F.leftDerivedFunctorMinusCounit.app K) :=
+    F.leftDerivedFunctorMinusCounit_isIso_of_projective K
+  exact asIso (F.leftDerivedFunctorMinusCounit.app K)
 
-/-- Let C,D be abelian, F:C → D additive and D have a chosen derived
-category. If K is zero above d, the derived object of the termwise
-mapped complex F(K) lies in D⁻(D), with the same upper term bound. -/
-def actualMappedObject (K : CochainComplex C ℤ) (d : ℤ) [K.IsStrictlyLE d] :
-    DerivedCategory.Minus D := by
-  let _ : CochainComplex.IsStrictlyLE
-      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) d := by infer_instance
-  exact objectOfBoundedAbove (C := D) ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) d
-
-/-- Let C,D be abelian with independently chosen derived categories
-for C,Cᵒᵖ,D,Dᵒᵖ, and F:C → D additive.
-Write C_-=(CochainComplex.Plus(Cᵒᵖ))ᵒᵖ for the bounded-above
-complex model, and Q_C:C_- → D⁻(C) for its localization. Assume C has enough projectives.
-For K zero above d and with every K^n projective, the canonical
-isomorphism LF([K]) ≅ [F(K)] in D⁻(D), retaining the original
-termwise mapped complex. -/
-def projectiveNativeComputationIso (K : CochainComplex C ℤ) (d : ℤ)
-    [K.IsStrictlyLE d] [∀ n : ℤ, Projective (K.X n)] :
-    (leftDerived F).obj (objectOfBoundedAbove (C := C) K d) ≅ actualMappedObject F K d := by
-  let K' : CochainComplex D ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K
-  let _ : CochainComplex.IsStrictlyLE K' d := by infer_instance
-  let e : BoundedAboveDual.actualMappedComplex F K d ≅ BoundedAboveDual.ofBoundedAbove K' d :=
-    eqToIso (by rfl)
-  exact (leftDerived F).mapIso (nativeLocalizationIso (C := C) K d).symm ≪≫
-    (localizationComputationIso F).app
-      ((BoundedAboveDual.Q C).obj (BoundedAboveDual.ofBoundedAbove K d)) ≪≫
-    (DerivedCategory.minusOppositeEquivalence D).inverse.mapIso
-      (BoundedAboveDual.projectiveActualComplexIso F K d) ≪≫
-    (Q D).mapIso e ≪≫ nativeLocalizationIso (C := D) K' d
-
-end DerivedCategory.CanonicalLeft
+end CategoryTheory.Functor
 
 end

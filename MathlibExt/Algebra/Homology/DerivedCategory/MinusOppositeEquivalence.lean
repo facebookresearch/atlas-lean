@@ -9,105 +9,165 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.DerivedCategory.Opposite
+public import Mathlib.Algebra.Homology.CochainComplexMinus
 
 /-!
-# Bounded-above derived objects and opposite bounded-below objects
+# Opposite equivalences for bounded-above complexes and derived objects
 
-For an abelian category C with chosen derived categories for C and Cᵒᵖ,
-degree-negating cochain reflection induces a derived equivalence
-D(C)ᵒᵖ ≃ D(Cᵒᵖ). A cohomological upper bound n corresponds to a
-lower bound −n after reflection.
+For an abelian category `C`, degree-negating reflection sends upper term bound `n`
+to lower term bound `-n`. It restricts to the native bounded-complex categories as
+`CochainComplex.Minus C ≌ (CochainComplex.Plus Cᵒᵖ)ᵒᵖ` and preserves quasi-isomorphisms.
 
-Restricting this equivalence gives
-D⁻(C) ≃ D⁺(Cᵒᵖ)ᵒᵖ,
-with the reflected derived objects and their inverse reflections as
-the two functors. The chosen derived-category universes are independent.
+With independently chosen derived categories for `C` and `Cᵒᵖ`, the corresponding
+cohomological reflection restricts to `DerivedCategory.Minus C ≌ (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ`.
 -/
 
 @[expose] public section
-
 noncomputable section
 
 open CategoryTheory Opposite
 
 universe u v w w'
 
+namespace CochainComplex
+
+variable (C : Type u) [Category.{v} C] [Abelian C]
+
+/-- Degree reflection of a bounded-above complex, viewed oppositely. -/
+def minusToOppositePlus : Minus C ⥤ (Plus Cᵒᵖ)ᵒᵖ where
+  obj K := op
+    { obj := (opEquivalence C).functor.obj (op K.obj)
+      property := by
+        obtain ⟨n, hn⟩ := K.property
+        let _ : K.obj.IsStrictlyLE n := hn
+        exact ⟨-n, isStrictlyGE_opEquivalence_obj C K.obj n⟩ }
+  map f := (ObjectProperty.homMk ((opEquivalence C).functor.map f.hom.op)).op
+  map_id K := by
+    apply Quiver.Hom.unop_inj
+    apply ObjectProperty.hom_ext
+    exact (opEquivalence C).functor.map_id (op K.obj)
+  map_comp f g := by
+    apply Quiver.Hom.unop_inj
+    apply ObjectProperty.hom_ext
+    exact (opEquivalence C).functor.map_comp g.hom.op f.hom.op
+
+/-- Inverse degree reflection of an opposite bounded-below complex. -/
+def oppositePlusToMinus : (Plus Cᵒᵖ)ᵒᵖ ⥤ Minus C where
+  obj K :=
+    { obj := unop ((opEquivalence C).inverse.obj (unop K).obj)
+      property := by
+        obtain ⟨n, hn⟩ := (unop K).property
+        let _ : (unop K).obj.IsStrictlyGE (-(-n)) := by simpa only [neg_neg] using hn
+        exact ⟨-n, isStrictlyLE_opEquivalence_inverse_obj C (unop K).obj (-n)⟩ }
+  map f := ObjectProperty.homMk ((opEquivalence C).inverse.map f.unop.hom).unop
+  map_id K := by
+    apply ObjectProperty.hom_ext
+    exact congrArg Quiver.Hom.unop ((opEquivalence C).inverse.map_id (unop K).obj)
+  map_comp f g := by
+    apply ObjectProperty.hom_ext
+    exact congrArg Quiver.Hom.unop
+      ((opEquivalence C).inverse.map_comp g.unop.hom f.unop.hom)
+
+/-- Reflection restricts to the native bounded-complex categories. -/
+def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
+  let unit : 𝟭 (Minus C) ≅ minusToOppositePlus C ⋙ oppositePlusToMinus C :=
+    NatIso.ofComponents
+      (fun K => ObjectProperty.isoMk (CochainComplex.minus C)
+        ((opEquivalence C).unitIso.app (op K.obj)).unop.symm)
+      (by
+        intro K L f
+        apply ObjectProperty.hom_ext
+        apply Quiver.Hom.op_inj
+        exact ((opEquivalence C).unitIso.inv.naturality f.hom.op).symm)
+  let counit : oppositePlusToMinus C ⋙ minusToOppositePlus C ≅ 𝟭 ((Plus Cᵒᵖ)ᵒᵖ) :=
+    NatIso.ofComponents
+      (fun K => (ObjectProperty.isoMk (CochainComplex.plus Cᵒᵖ)
+        ((opEquivalence C).counitIso.app (unop K).obj).symm).op)
+      (by
+        intro K L f
+        apply Quiver.Hom.unop_inj
+        apply ObjectProperty.hom_ext
+        exact ((opEquivalence C).counitIso.inv.naturality f.unop.hom).symm)
+  exact Equivalence.mk (minusToOppositePlus C) (oppositePlusToMinus C) unit counit
+
+/-- Bounded reflection preserves and reflects quasi-isomorphisms. -/
+theorem minusOppositePlusEquivalence_map_quasiIso_iff {K L : Minus C} (f : K ⟶ L) :
+    (Plus.quasiIso Cᵒᵖ).op ((minusOppositePlusEquivalence C).functor.map f) ↔
+      Minus.quasiIso C f :=
+  DerivedCategory.Opposite.cochain_map_quasiIso_iff C f.hom.op
+
+/-- Inverse bounded reflection preserves quasi-isomorphisms. -/
+theorem quasiIso_minusOppositePlusEquivalence_inverse_map {K L : (Plus Cᵒᵖ)ᵒᵖ}
+    (f : K ⟶ L) (hf : (Plus.quasiIso Cᵒᵖ).op f) :
+    Minus.quasiIso C ((minusOppositePlusEquivalence C).inverse.map f) :=
+  DerivedCategory.Opposite.cochain_inverse_map_quasiIso C f.unop.hom hf
+
+end CochainComplex
+
 namespace DerivedCategory
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
   [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
 
-/-- Let C be abelian with chosen derived categories D(C) and D(Cᵒᵖ).
-Their category object, morphism and derived-category universes are
-independent. Write R_op for degree-negating cochain reflection.
-
-Reflection restricts to the functor D⁻(C) → D⁺(Cᵒᵖ)ᵒᵖ, sending a cohomologically bounded-above
+/-- Reflection restricts to the functor D⁻(C) → D⁺(Cᵒᵖ)ᵒᵖ, sending a cohomologically bounded-above
 object to its reflected bounded-below object, viewed oppositely. -/
 def minusToOppositePlus : Minus C ⥤ (Plus Cᵒᵖ)ᵒᵖ where
   obj X := op
-    { obj := OppositeTransport.reflect C X.obj
+    { obj := Opposite.reflect C X.obj
       property := by
         obtain ⟨n, hn⟩ := X.property
-        exact ⟨-n, (OppositeTransport.isLE_iff_reflect_isGE C X.obj n).1 hn⟩ }
+        exact ⟨-n, (Opposite.isLE_iff_reflect_isGE C X.obj n).1 hn⟩ }
   map f := (ObjectProperty.homMk
-    ((OppositeTransport.equivalence C).functor.map f.hom.op)).op
+    ((Opposite.equivalence C).functor.map f.hom.op)).op
   map_id X := by
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    exact (OppositeTransport.equivalence C).functor.map_id (op X.obj)
+    exact (Opposite.equivalence C).functor.map_id (op X.obj)
   map_comp f g := by
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    exact (OppositeTransport.equivalence C).functor.map_comp g.hom.op f.hom.op
+    exact (Opposite.equivalence C).functor.map_comp g.hom.op f.hom.op
 
-/-- Let C be abelian with chosen derived categories D(C) and D(Cᵒᵖ).
-Their category object, morphism and derived-category universes are
-independent. Write R_op for degree-negating cochain reflection.
-
-Inverse reflection gives the functor D⁺(Cᵒᵖ)ᵒᵖ → D⁻(C), sending a bounded-below object with bound n
-to an upper-bounded object with bound −n. -/
+/-- Inverse reflection gives `D⁺(Cᵒᵖ)ᵒᵖ → D⁻(C)`, sending lower bound `n`
+to upper bound `-n`. -/
 def oppositePlusToMinus : (Plus Cᵒᵖ)ᵒᵖ ⥤ Minus C where
   obj X :=
-    { obj := unop ((OppositeTransport.equivalence C).inverse.obj (unop X).obj)
+    { obj := unop ((Opposite.equivalence C).inverse.obj (unop X).obj)
       property := by
         obtain ⟨n, hn⟩ := (unop X).property
-        exact ⟨-n, OppositeTransport.inverse_isLE_of_isGE C (unop X).obj (-n)
+        exact ⟨-n, Opposite.inverse_isLE_of_isGE C (unop X).obj (-n)
           (by simpa only [neg_neg] using hn)⟩ }
   map f := ObjectProperty.homMk
-    ((OppositeTransport.equivalence C).inverse.map f.unop.hom).unop
+    ((Opposite.equivalence C).inverse.map f.unop.hom).unop
   map_id X := by
     apply ObjectProperty.hom_ext
-    exact congrArg Quiver.Hom.unop ((OppositeTransport.equivalence C).inverse.map_id (unop X).obj)
+    exact congrArg Quiver.Hom.unop ((Opposite.equivalence C).inverse.map_id (unop X).obj)
   map_comp f g := by
     apply ObjectProperty.hom_ext
     exact congrArg Quiver.Hom.unop
-      ((OppositeTransport.equivalence C).inverse.map_comp g.unop.hom f.unop.hom)
+      ((Opposite.equivalence C).inverse.map_comp g.unop.hom f.unop.hom)
 
-/-- Let C be abelian with chosen derived categories D(C) and D(Cᵒᵖ).
-Their category object, morphism and derived-category universes are
-independent. Write R_op for degree-negating cochain reflection.
-
-The canonical equivalence D⁻(C) ≃ D⁺(Cᵒᵖ)ᵒᵖ obtained by restricting derived reflection and its
+/-- The canonical equivalence D⁻(C) ≃ D⁺(Cᵒᵖ)ᵒᵖ obtained by restricting derived reflection and its
 inverse. -/
 def minusOppositeEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
   let unit : 𝟭 (Minus C) ≅ minusToOppositePlus C ⋙ oppositePlusToMinus C :=
     NatIso.ofComponents
       (fun X => ObjectProperty.isoMk (DerivedCategory.TStructure.t (C := C)).minus
-        ((OppositeTransport.equivalence C).unitIso.app (op X.obj)).unop.symm)
+        ((Opposite.equivalence C).unitIso.app (op X.obj)).unop.symm)
       (by
         intro X Y f
         apply ObjectProperty.hom_ext
         apply Quiver.Hom.op_inj
-        exact ((OppositeTransport.equivalence C).unitIso.inv.naturality f.hom.op).symm)
+        exact ((Opposite.equivalence C).unitIso.inv.naturality f.hom.op).symm)
   let counit : oppositePlusToMinus C ⋙ minusToOppositePlus C ≅ 𝟭 ((Plus Cᵒᵖ)ᵒᵖ) :=
     NatIso.ofComponents
       (fun X => (ObjectProperty.isoMk (DerivedCategory.TStructure.t (C := Cᵒᵖ)).plus
-        ((OppositeTransport.equivalence C).counitIso.app (unop X).obj).symm).op)
+        ((Opposite.equivalence C).counitIso.app (unop X).obj).symm).op)
       (by
         intro X Y f
         apply Quiver.Hom.unop_inj
         apply ObjectProperty.hom_ext
-        exact ((OppositeTransport.equivalence C).counitIso.inv.naturality f.unop.hom).symm)
+        exact ((Opposite.equivalence C).counitIso.inv.naturality f.unop.hom).symm)
   exact CategoryTheory.Equivalence.mk (minusToOppositePlus C) (oppositePlusToMinus C) unit counit
 
 end DerivedCategory
