@@ -106,6 +106,23 @@ example (R A : Type) [CommRing R] [CommRing A] [Algebra R A] (g : A) (x : Ω[A�
   rw [KaehlerDifferential.linearEquivOfIsLocalizedModuleAway_map]
   rfl
 
+/-- On the standard models `S = A_g`, `N = (Ω[A⁄R])_g` and the canonical map
+`t : Ω[A⁄R] → N`, the localization equivalence sends `d (a / 1)` to `t (d a) = (d a) / 1`. -/
+example (R A : Type) [CommRing R] [CommRing A] [Algebra R A] (g a : A) :
+    KaehlerDifferential.linearEquivOfIsLocalizedModuleAway g
+        (LocalizedModule.mkLinearMap (.powers g) Ω[A⁄R])
+        (KaehlerDifferential.D R (Localization.Away g) (algebraMap A (Localization.Away g) a)) =
+      LocalizedModule.mk (KaehlerDifferential.D R A a) 1 :=
+  KaehlerDifferential.linearEquivOfIsLocalizedModuleAway_D_algebraMap g _ a
+
+/-- On the same models, `dOfLocalization` sends `a / 1` to `(d a) / 1`. -/
+example (R A : Type) [CommRing R] [CommRing A] [Algebra R A] (g a : A) :
+    KaehlerDifferential.dOfLocalization (R := R) g
+        (LocalizedModule.mkLinearMap (.powers g) Ω[A⁄R])
+        (algebraMap A (Localization.Away g) a) =
+      LocalizedModule.mk (KaehlerDifferential.D R A a) 1 :=
+  KaehlerDifferential.dOfLocalization_algebraMap g _ a
+
 /-- The universal derivation is the sheafification unit applied to Kähler differentials. -/
 example {R : Type} [CommRing R] {X : AlgebraicGeometry.Scheme.{0}}
     (f : X ⟶ AlgebraicGeometry.Spec (CommRingCat.of R)) (U : X.Opens) (s : Γ(X, U)) :
