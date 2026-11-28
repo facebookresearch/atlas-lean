@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.Padics.AxSenLemma
 public import Mathlib.Analysis.Normed.Group.Uniform
 public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 public import Mathlib.Topology.MetricSpace.Completion
 
@@ -38,17 +39,25 @@ B. Conrad for Proposition 2.1.2: approximate `x ∈ C` by `y ∈ L`; if `x` is f
   `K`-algebra, `C ^ Gal(L / K) = K`.
 * `AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField`: for a closed subgroup `H` of
   `Gal(L / K)`, `C ^ H` is the closure of the fixed field `L ^ H`.
+* `PadicComplex.forall_map_eq_iff_mem_range`: `ℂ_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`, with no hypothesis.
+* `PadicComplex.forall_map_eq_iff_mem_intermediateField`: `ℂ_p ^ Gal(ℚ̄_p / K) = K` for an
+  intermediate field `K` of `ℚ̄_p / ℚ_p` finite over `ℚ_p`, with no hypothesis.
 
 ## Scope
 
-The invariance of the norm under `Gal(L / E)` is a hypothesis. For `L` an algebraic closure of a
-complete nonarchimedean field `K` with the norm extending that of `K`, it follows from the
-uniqueness of that extension; that step is not part of this file. The source states the result for
-a `p`-adic field `K` (complete, discretely valued, of characteristic `0`, with perfect residue
-field of characteristic `p`); here `K` may be any field over which `L` is algebraic, and only
-`‖p‖ < 1` is used. The case of an open subgroup `H`, where `L ^ H` is finite over `K` and so
+In the general statements the invariance of the norm under `Gal(L / E)` is a hypothesis. For
+`L = PadicAlgCl p`, whose norm is the spectral norm of `ℚ_[p]`, it holds by
+`spectralNorm_eq_of_equiv`; the statements in the namespace `PadicComplex` discharge it, for
+`K = ℚ_p` and for every finite extension `K` of `ℚ_p` inside `PadicAlgCl p`. For a general
+complete nonarchimedean field `K` and an algebraic closure `L`, the invariance is not proved here.
+The source states the result for a `p`-adic field `K` (complete, discretely valued, of
+characteristic `0`, with perfect residue field of characteristic `p`); here `K` may be any field
+over which `L` is algebraic, and only `‖p‖ < 1` is used, while the hypothesis-free statements
+cover only the finite extensions of `ℚ_p` in `PadicAlgCl p` (not a `p`-adic field with infinite
+residue field). The case of an open subgroup `H`, where `L ^ H` is finite over `K` and so
 complete, is not stated separately. No action of `Gal(L / E)` on `C` is defined: the statements
-speak of the extensions `UniformSpace.Completion.map σ` directly.
+speak of the extensions `UniformSpace.Completion.map σ` directly. For `ℂ_[p]`, the action
+`σ • x` of `PadicComplex.mulSemiringAction` is `Completion.map σ x` by definition.
 
 ## References
 
@@ -156,7 +165,7 @@ theorem forall_map_eq_iff_mem_closure (hσ : ∀ (σ : L ≃ₐ[E] L) (x : L), �
       ≤ dist x (y : Completion L) + dist (y : Completion L) ((algebraMap E L a : L) :
           Completion L) := dist_triangle _ _ _
     _ = dist x (y : Completion L) + ‖y - algebraMap E L a‖ := by
-        rw [Completion.dist_eq, dist_eq_norm]
+        rw [Completion.dist_eq, dist_eq_norm y]
     _ < δ + M * (2 * δ) := add_lt_add hy ha'
     _ = ε := by
         rw [hδ]
@@ -165,7 +174,9 @@ theorem forall_map_eq_iff_mem_closure (hσ : ∀ (σ : L ≃ₐ[E] L) (x : L), �
 /-- **The Ax–Sen–Tate theorem for a complete subfield.** Under the hypotheses of
 `AxSenTate.forall_map_eq_iff_mem_closure`, if moreover the image of `E` in `L` is complete, then
 an element `x` of the completion `C` of `L` is fixed by the extension of every `σ ∈ Gal(L / E)`
-if and only if `x` is the image of an element of `E`. -/
+if and only if `x` is the image of an element of `E`. For `L = PadicAlgCl p` and `E` a finite
+extension of `ℚ_[p]` in `L`, `PadicComplex.forall_map_eq_iff_mem_intermediateField` states the
+result without the norm and completeness hypotheses. -/
 theorem forall_map_eq_iff_mem_range_of_isComplete
     (hσ : ∀ (σ : L ≃ₐ[E] L) (x : L), ‖σ x‖ = ‖x‖) (p : ℕ) [Fact p.Prime] (hp1 : ‖(p : L)‖ < 1)
     (hE : IsComplete (Set.range (algebraMap E L))) (x : Completion L) :
@@ -184,7 +195,9 @@ Brinon–Conrad, Proposition 2.1.2). Let `K` be a complete normed field and `L` 
 closed field of characteristic `0` with a nonarchimedean norm, algebraic over `K`, a normed
 `K`-algebra, such that every `σ ∈ Gal(L / K)` preserves the norm, and let `p` be a prime with
 `‖p‖ < 1` in `L`. An element `x` of the completion `C` of `L` is fixed by the extension of every
-`σ ∈ Gal(L / K)` if and only if `x` is the image of an element of `K`. -/
+`σ ∈ Gal(L / K)` if and only if `x` is the image of an element of `K`. For `K = ℚ_[p]` and
+`L = PadicAlgCl p` the norm hypothesis holds, and `PadicComplex.forall_map_eq_iff_mem_range` states
+the result without it. -/
 theorem forall_map_eq_iff_mem_range {K : Type*} [NormedField K] [CompleteSpace K]
     [NormedAlgebra K L] [Algebra.IsAlgebraic K L]
     (hσ : ∀ (σ : L ≃ₐ[K] L) (x : L), ‖σ x‖ = ‖x‖) (p : ℕ) [Fact p.Prime] (hp1 : ‖(p : L)‖ < 1)
@@ -235,3 +248,45 @@ theorem forall_mem_map_eq_iff_mem_closure_fixedField {K : Type*} [Field K] [Alge
 end Main
 
 end AxSenTate
+
+namespace PadicComplex
+
+variable (p : ℕ) [Fact p.Prime]
+
+/-- **`ℂ_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`.** An element `x` of `ℂ_[p]`, the completion of
+`PadicAlgCl p`, is fixed by the extension `Completion.map σ` of every
+`σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p` if and only if `x` is the image of an element of
+`ℚ_[p]`. This is `AxSenTate.forall_map_eq_iff_mem_range` for `K = ℚ_[p]` and `L = PadicAlgCl p`,
+with no further hypothesis: every such `σ` preserves the spectral norm of `PadicAlgCl p`
+(`spectralNorm_eq_of_equiv`), and `‖p‖ < 1`. -/
+theorem forall_map_eq_iff_mem_range (x : ℂ_[p]) :
+    (∀ σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p, Completion.map σ x = x) ↔
+      x ∈ Set.range fun a : ℚ_[p] =>
+        ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) := by
+  refine AxSenTate.forall_map_eq_iff_mem_range (fun σ y => (spectralNorm_eq_of_equiv σ y).symm)
+    p ?_ x
+  rw [← map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)), norm_algebraMap']
+  exact Padic.norm_p_lt_one
+
+/-- **`ℂ_p ^ Gal(ℚ̄_p / K) = K` for a finite extension `K` of `ℚ_p` in `ℚ̄_p`.** Let `K` be an
+intermediate field of `PadicAlgCl p / ℚ_[p]`, finite-dimensional over `ℚ_[p]`. An element `x` of
+`ℂ_[p]` is fixed by the extension `Completion.map σ` of every
+`σ : PadicAlgCl p ≃ₐ[K] PadicAlgCl p` if and only if `x` is the image of an element of `K`. This
+is `AxSenTate.forall_map_eq_iff_mem_range_of_isComplete` for `E = K`, with no further
+hypothesis: every such `σ` preserves the spectral norm, `‖p‖ < 1`, and `K` is complete, being
+finite-dimensional over the complete field `ℚ_[p]`. -/
+theorem forall_map_eq_iff_mem_intermediateField (K : IntermediateField ℚ_[p] (PadicAlgCl p))
+    [FiniteDimensional ℚ_[p] K] (x : ℂ_[p]) :
+    (∀ σ : PadicAlgCl p ≃ₐ[K] PadicAlgCl p, Completion.map σ x = x) ↔
+      x ∈ Set.range fun a : K => ((a : PadicAlgCl p) : ℂ_[p]) := by
+  have : Algebra.IsAlgebraic K (PadicAlgCl p) := Algebra.IsAlgebraic.tower_top (K := ℚ_[p]) K
+  refine AxSenTate.forall_map_eq_iff_mem_range_of_isComplete
+    (fun σ y => (spectralNorm_eq_of_equiv (σ.restrictScalars ℚ_[p]) y).symm) p ?_ ?_ x
+  · rw [← map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)), norm_algebraMap']
+    exact Padic.norm_p_lt_one
+  · have : CompleteSpace K := FiniteDimensional.completeSpace ℚ_[p] K
+    rw [show Set.range (algebraMap K (PadicAlgCl p)) = (K : Set (PadicAlgCl p)) from
+      Subtype.range_coe]
+    exact completeSpace_coe_iff_isComplete.mp this
+
+end PadicComplex

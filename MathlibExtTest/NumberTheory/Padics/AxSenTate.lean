@@ -8,13 +8,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.Padics.AxSenTate
+import MathlibExt.NumberTheory.Padics.CyclotomicEigenspaceVanishing
 import Mathlib.NumberTheory.Padics.Complex
 
 /-!
 # Tests for the Ax–Sen–Tate theorem
 
 The image of an element of `E` is fixed; `C_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p` for the completion of
-`ℚ̄_p`, given that `Gal(ℚ̄_p / ℚ_p)` preserves the norm; and the form for a closed subgroup.
+`ℚ̄_p`, first given that `Gal(ℚ̄_p / ℚ_p)` preserves the norm and then with no hypothesis (also
+for the Galois action on `ℂ_p`); the form for a closed subgroup; and `C_p ^ Gal(ℚ̄_p / K) = K` for
+a finite extension `K` of `ℚ_p`.
 -/
 
 open UniformSpace
@@ -50,3 +53,24 @@ example (hσ : ∀ (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (x : PadicAl
       x ∈ closure (Set.range fun a : IntermediateField.fixedField
         (H : Subgroup Gal(PadicAlgCl p/ℚ_[p])) => ((a : PadicAlgCl p) : Completion (PadicAlgCl p))) :=
   AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField H hσ p (norm_natCast_p_lt_one p) x
+
+/-- `C_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`, with no hypothesis. -/
+example (x : ℂ_[p]) :
+    (∀ σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p, Completion.map σ x = x) ↔
+      x ∈ Set.range fun a : ℚ_[p] =>
+        ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) :=
+  PadicComplex.forall_map_eq_iff_mem_range p x
+
+/-- The same statement for the action `σ • x` of `Gal(ℚ̄_p / ℚ_p)` on `ℂ_p`, which is
+`Completion.map σ x` by definition. -/
+example (x : ℂ_[p]) :
+    (∀ σ : PadicComplex.Gal p, σ • x = x) ↔
+      x ∈ Set.range fun a : ℚ_[p] =>
+        ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) :=
+  PadicComplex.forall_map_eq_iff_mem_range p x
+
+/-- `C_p ^ Gal(ℚ̄_p / K) = K` for a finite extension `K` of `ℚ_p` in `ℚ̄_p`, with no hypothesis. -/
+example (K : IntermediateField ℚ_[p] (PadicAlgCl p)) [FiniteDimensional ℚ_[p] K] (x : ℂ_[p]) :
+    (∀ σ : PadicAlgCl p ≃ₐ[K] PadicAlgCl p, Completion.map σ x = x) ↔
+      x ∈ Set.range fun a : K => ((a : PadicAlgCl p) : ℂ_[p]) :=
+  PadicComplex.forall_map_eq_iff_mem_intermediateField p K x
