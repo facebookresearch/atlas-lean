@@ -39,9 +39,9 @@ are equivalent to exact Nash equilibrium, with costs negated in the first case.
 namespace MathlibExt.GameTheory
 
 open Convexity
-open MixedNashExistence (expectedPayoff pureExpectedPayoff IsMixedNash
-  isMixedNash_iff_forall_pureExpectedPayoff_le)
-open LemkeHowsonWanted (bilinPayoff IsBimatrixNash)
+open MixedNashExistence (expectedPayoff pureExpectedPayoff IsMixedNash expectedPayoff_neg
+  pureExpectedPayoff_neg isMixedNash_iff_forall_pureExpectedPayoff_le)
+open LemkeHowsonWanted (bilinPayoff IsBimatrixNash isBimatrixNash_iff_forall_pure_deviation_le)
 
 /-- **Additive approximate Nash equilibrium for costs.** For finitely many players with
 finite action sets and real costs `c`, an independent mixed profile `σ` is an additive
@@ -64,8 +64,8 @@ theorem isAdditiveApproxNashCost_zero_iff_isMixedNash {ι : Type*} [Fintype ι] 
     (σ : ∀ i, StdSimplex ℝ (S i)) :
     IsAdditiveApproxNashCost 0 c σ ↔ IsMixedNash (fun i s => -c i s) σ := by
   simp only [IsAdditiveApproxNashCost, le_refl, true_and, add_zero,
-    isMixedNash_iff_forall_pureExpectedPayoff_le, pureExpectedPayoff, expectedPayoff,
-    mul_neg, Finset.sum_neg_distrib, neg_le_neg_iff]
+    isMixedNash_iff_forall_pureExpectedPayoff_le, pureExpectedPayoff_neg, expectedPayoff_neg,
+    neg_le_neg_iff]
 
 section Bimatrix
 
@@ -90,28 +90,8 @@ if and only if it is a bimatrix Nash equilibrium against all mixed unilateral de
 theorem isAdditiveApproxBimatrixNash_zero_iff_isBimatrixNash (A B : M → N → ℝ)
     (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
     IsAdditiveApproxBimatrixNash 0 A B x y ↔ IsBimatrixNash A B x y := by
-  classical
-  simp only [IsAdditiveApproxBimatrixNash, le_refl, true_and, add_zero, IsBimatrixNash]
-  constructor
-  · rintro ⟨hrow, hcol⟩
-    refine ⟨fun x' => ?_, fun y' => ?_⟩
-    · calc
-        bilinPayoff A x' y = ∑ i, x'.weights i * ∑ j, A i j * y.weights j := by
-          simp only [bilinPayoff, Finset.mul_sum, mul_assoc]
-        _ ≤ ∑ i, x'.weights i * bilinPayoff A x y := by
-          refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (x'.nonneg i)
-          simpa [bilinPayoff, Finsupp.single_apply, ite_mul] using hrow i
-        _ = bilinPayoff A x y := by rw [← Finset.sum_mul, x'.total_of_fintype, one_mul]
-    · calc
-        bilinPayoff B x y' = ∑ j, (∑ i, x.weights i * B i j) * y'.weights j := by
-          rw [bilinPayoff, Finset.sum_comm]
-          simp only [Finset.sum_mul]
-        _ ≤ ∑ j, bilinPayoff B x y * y'.weights j := by
-          refine Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right ?_ (y'.nonneg j)
-          simpa [bilinPayoff, Finsupp.single_apply, mul_ite] using hcol j
-        _ = bilinPayoff B x y := by rw [← Finset.mul_sum, y'.total_of_fintype, mul_one]
-  · exact fun ⟨hrow, hcol⟩ => ⟨fun i => hrow (StdSimplex.single i),
-      fun j => hcol (StdSimplex.single j)⟩
+  simp only [IsAdditiveApproxBimatrixNash, le_refl, true_and, add_zero,
+    isBimatrixNash_iff_forall_pure_deviation_le]
 
 end Bimatrix
 
