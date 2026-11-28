@@ -13,6 +13,7 @@ public import MathlibExt.Algebra.Homology.FiniteResolution
 public import MathlibExt.Algebra.Homology.ShortComplex.ShortExactSequences
 public import MathlibExt.CategoryTheory.Abelian.Projective.PresentationComplex
 public import Mathlib.Algebra.Category.ModuleCat.Kernels
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
 public import Mathlib.LinearAlgebra.FreeModule.Basic
