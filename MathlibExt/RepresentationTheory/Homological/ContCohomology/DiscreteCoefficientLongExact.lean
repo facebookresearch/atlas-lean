@@ -26,7 +26,7 @@ public import Mathlib.Topology.Algebra.Module.Equiv.Basic
 public import Mathlib.Topology.Algebra.Group.Basic
 public import Mathlib.Topology.Algebra.MulAction
 public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Omega
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Continuous coefficient cochains and long exact sequences
