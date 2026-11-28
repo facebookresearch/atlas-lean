@@ -47,9 +47,11 @@ lemma coordinate_ι (i : Fin 2) (v : V) :
   congrArg (fun z : V => z i) (ExteriorAlgebra.ι_leftInverse v)
 
 lemma coordinate_one (i : Fin 2) : coordinate i (1 : E) = 0 := by
-  simp [coordinate, ExteriorAlgebra.ιInv]
-  rw [map_one]
-  rfl
+  letI : Module ℤᵐᵒᵖ V := Module.compHom _ ((RingHom.id ℤ).fromOpposite mul_comm)
+  letI : IsCentralScalar ℤ V := ⟨fun r v => rfl⟩
+  change ((ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)) (1 : E)).snd i = 0
+  exact congrArg (fun z : TrivSqZeroExt ℤ V => z.snd i)
+    (ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)).toRingHom.map_one'
 
 def crossCoordinate : E ⊗[ℤ] E →ₗ[ℤ] ℤ :=
   (TensorProduct.lid ℤ ℤ).toLinearMap.comp (TensorProduct.map (coordinate 1) (coordinate 0))
@@ -130,9 +132,12 @@ lemma minorOne : Matrix.minorIdeal 1 matrix = Ideal.span ({2} : Set ℤ) := by
       Subsingleton.elim _ _
     change matrix (Set.powersetCard.ofFinEmbEquiv.symm sr 0) j ∈ _
     rw [hr]
-    fin_cases j
-    · exact Ideal.subset_span (Set.mem_singleton 2)
-    · exact (Ideal.span ({2} : Set ℤ)).zero_mem
+    have hm : ∀ k : Fin 2, matrix 0 k ∈ Ideal.span ({2} : Set ℤ) := by
+      intro k
+      fin_cases k
+      · exact Ideal.subset_span (Set.mem_singleton (2 : ℤ))
+      · exact (Ideal.span ({2} : Set ℤ)).zero_mem
+    exact hm j
   · rw [Ideal.span_le]
     intro a ha
     rcases Set.mem_singleton_iff.mp ha with rfl
