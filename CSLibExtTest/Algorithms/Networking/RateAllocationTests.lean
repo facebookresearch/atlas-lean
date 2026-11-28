@@ -57,6 +57,12 @@ example : shared.feasible ⊆ Set.Icc (0 : Fin 2 → ℝ) (fun _ => 2) := by
   have h₁' : x 1 ≤ 2 := (le_add_of_nonneg_left h₀).trans hsum
   exact ⟨fun i => by fin_cases i <;> assumption, fun i => by fin_cases i <;> assumption⟩
 
+-- Both sources use the shared link, so the public criterion gives boundedness.
+example : Bornology.IsBounded shared.feasible := by
+  apply shared.isBounded_feasible_iff.mpr
+  intro s
+  exact ⟨0, by norm_num [RateNetwork.mem_route_iff, shared]⟩
+
 private noncomputable def fractional : RateNetwork 1 2 where
   capacity := fun _ => 2
   routing := Matrix.of fun _ => ![1 / 2, 0]
@@ -81,6 +87,12 @@ example (r : ℝ) (hr : 0 ≤ r) : ![4, r] ∈ fractional.feasible ∧ fractiona
   norm_num [RateNetwork.mem_feasible_iff, RateNetwork.saturated_iff, fractional,
     Fin.forall_fin_two, Fin.sum_univ_two, hr]
 
+-- Boundedness would force source 1 to use a link, but its routing coefficient is zero.
+example : ¬ Bornology.IsBounded fractional.feasible := by
+  intro hb
+  obtain ⟨l, hl⟩ := fractional.isBounded_feasible_iff.mp hb 1
+  norm_num [RateNetwork.mem_route_iff, fractional] at hl
+
 -- A routing coefficient above one is allowed and multiplies the load accordingly.
 private def duplicated : RateNetwork 1 1 where
   capacity := fun _ => 2
@@ -99,6 +111,9 @@ private def noLinks : RateNetwork 0 1 where
 
 example (r : ℝ) : ![r] ∈ noLinks.feasible ↔ 0 ≤ r := by
   simp [RateNetwork.mem_feasible_iff]
+
+example : ∃ r : ℝ, 0 < r ∧ (fun _ => r) ∈ noLinks.feasible :=
+  noLinks.exists_pos_const_mem_feasible
 
 private def noSources : RateNetwork 1 0 where
   capacity := fun _ => 2
