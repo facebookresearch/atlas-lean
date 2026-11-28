@@ -16,11 +16,12 @@ import Mathlib.Tactic.NormNum
 
 open Matrix Convexity MathlibExt.GameTheory
 
-private def payoffMatrix : Matrix (Fin 2) (Fin 2) ℚ := !![0, 1; -1, 0]
+private def payoffMatrix {K : Type*} [Ring K] : Matrix (Fin 2) (Fin 2) K := !![0, 1; -1, 0]
 
-private theorem payoffMatrix_skew : payoffMatrixᵀ = -payoffMatrix := by
+private theorem payoffMatrix_skew {K : Type*} [Ring K] :
+    (payoffMatrix : Matrix (Fin 2) (Fin 2) K)ᵀ = -payoffMatrix := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [payoffMatrix]
+  fin_cases i <;> fin_cases j <;> simp [payoffMatrix]
 
 private noncomputable def first : StdSimplex ℚ (Fin 2) := .single 0
 private noncomputable def second : StdSimplex ℚ (Fin 2) := .single 1
@@ -33,34 +34,38 @@ private theorem mulVec_second : payoffMatrix *ᵥ second.weights = ![1, 0] := by
   funext i
   fin_cases i <;> simp [payoffMatrix, second, Finsupp.single_eq_pi_single, col]
 
--- The first pure strategy fails because the second row pays −1.
+-- The first pure strategy cannot solve the game: the column can gain by deviating to the second.
 example : ¬ IsSymmetricZeroSumSolution payoffMatrix first := by
   intro h
-  have h₁ := h.2 (1 : Fin 2)
-  rw [mulVec_first] at h₁
-  norm_num at h₁
+  have hdev := h.isSaddlePointOn first (Set.mem_univ _) second (Set.mem_univ _)
+  change first.weights ⬝ᵥ (payoffMatrix *ᵥ second.weights) ≤
+    first.weights ⬝ᵥ (payoffMatrix *ᵥ first.weights) at hdev
+  rw [mulVec_second, mulVec_first] at hdev
+  norm_num [first, dotProduct, Fin.sum_univ_two] at hdev
 
--- The second pure strategy passes: its two row payoffs are 1 and 0.
-private theorem second_solves : IsSymmetricZeroSumSolution payoffMatrix second := by
+-- Check the solution conditions for the second pure strategy independently.
+example : (payoffMatrix (K := ℚ))ᵀ = -payoffMatrix ∧ 0 ≤ payoffMatrix *ᵥ second.weights := by
   refine ⟨payoffMatrix_skew, ?_⟩
   rw [mulVec_second]
   intro i
   fin_cases i <;> norm_num
 
--- The skew condition cannot be dropped even if the payoff vector is nonnegative.
+-- Nonnegative payoffs alone do not make a matrix skew-symmetric.
 example :
     0 ≤ (1 : Matrix (Fin 2) (Fin 2) ℚ) *ᵥ first.weights ∧
-      ¬ IsSymmetricZeroSumSolution (1 : Matrix (Fin 2) (Fin 2) ℚ) first := by
+      (1 : Matrix (Fin 2) (Fin 2) ℚ)ᵀ ≠ -1 := by
   constructor
   · rw [one_mulVec]
     exact first.weights_nonneg
   · intro h
-    have h₀ := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℚ => A 0 0) h.1
+    have h₀ := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℚ => A 0 0) h
     norm_num at h₀
 
--- Every mixed strategy solves the all-zero game.
-example (z : StdSimplex ℚ (Fin 2)) : IsSymmetricZeroSumSolution 0 z := by
-  simp [IsSymmetricZeroSumSolution]
+-- The all-zero matrix is skew-symmetric and gives a nonnegative payoff vector for every strategy.
+example (z : StdSimplex ℚ (Fin 2)) :
+    (0 : Matrix (Fin 2) (Fin 2) ℚ)ᵀ = -0 ∧
+      0 ≤ (0 : Matrix (Fin 2) (Fin 2) ℚ) *ᵥ z.weights := by
+  simp
 
 -- The empty matrix has no mixed strategy, since the empty sum is not 1.
 example (z : StdSimplex ℚ (Fin 0)) : False := by
@@ -95,9 +100,47 @@ example :
       p.weights ⬝ᵥ ((0 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ q.weights)) = 0 := by
   simp
 
--- Client: turn the computed rational solution into a zero-payoff saddle.
-example : second.weights ⬝ᵥ (payoffMatrix *ᵥ second.weights) = 0 :=
-  symmetric_zero_sum_saddle_payoff_eq_zero payoffMatrix_skew second_solves.isSaddlePointOn
+private noncomputable def realPure (i : Fin 2) : StdSimplex ℝ (Fin 2) := .single i
+
+private theorem real_first_row_payoff (q : StdSimplex ℝ (Fin 2)) :
+    (realPure 0).weights ⬝ᵥ (payoffMatrix *ᵥ q.weights) = q.weights 1 := by
+  simp [realPure, payoffMatrix, Finsupp.single_eq_pi_single, mulVec, dotProduct, Fin.sum_univ_two]
+
+private theorem real_first_column_payoff (p : StdSimplex ℝ (Fin 2)) :
+    p.weights ⬝ᵥ (payoffMatrix *ᵥ (realPure 0).weights) = -p.weights 1 := by
+  simp [realPure, payoffMatrix, Finsupp.single_eq_pi_single, mulVec, dotProduct, Fin.sum_univ_two]
+
+-- In the row-receives convention, the first row gives (0, 1) and the first column gives (0, −1).
+example :
+    (fun j => (realPure 0).weights ⬝ᵥ (payoffMatrix *ᵥ (realPure j).weights)) = ![0, 1] ∧
+    (fun i => (realPure i).weights ⬝ᵥ (payoffMatrix *ᵥ (realPure 0).weights)) = ![0, -1] := by
+  constructor
+  · funext j
+    rw [real_first_row_payoff]
+    fin_cases j <;> simp [realPure]
+  · funext i
+    rw [real_first_column_payoff]
+    fin_cases i <;> simp [realPure]
+
+-- The first row guarantees at least zero and the first column concedes at most zero.
+example (p q : StdSimplex ℝ (Fin 2)) :
+    0 ≤ (realPure 0).weights ⬝ᵥ (payoffMatrix *ᵥ q.weights) ∧
+    p.weights ⬝ᵥ (payoffMatrix *ᵥ (realPure 0).weights) ≤ 0 := by
+  rw [real_first_row_payoff, real_first_column_payoff]
+  exact ⟨q.weights_nonneg 1, neg_nonpos.mpr (p.weights_nonneg 1)⟩
+
+-- Client: apply the real minimax theorem to a nonzero skew-symmetric matrix.
+example :
+    (⨆ p : StdSimplex ℝ (Fin 2), ⨅ q : StdSimplex ℝ (Fin 2),
+      p.weights ⬝ᵥ (payoffMatrix *ᵥ q.weights)) = 0 ∧
+    (⨅ q : StdSimplex ℝ (Fin 2), ⨆ p : StdSimplex ℝ (Fin 2),
+      p.weights ⬝ᵥ (payoffMatrix *ᵥ q.weights)) = 0 :=
+  symmetric_zero_sum_real_value_eq_zero (by decide) payoffMatrix_skew
+
+-- Client: a rational solution yields a zero-payoff saddle through the public API.
+example (h : IsSymmetricZeroSumSolution payoffMatrix second) :
+    second.weights ⬝ᵥ (payoffMatrix *ᵥ second.weights) = 0 :=
+  symmetric_zero_sum_saddle_payoff_eq_zero payoffMatrix_skew h.isSaddlePointOn
 
 #print axioms IsSymmetricZeroSumSolution
 #print axioms IsSymmetricZeroSumSolution.isSaddlePointOn
