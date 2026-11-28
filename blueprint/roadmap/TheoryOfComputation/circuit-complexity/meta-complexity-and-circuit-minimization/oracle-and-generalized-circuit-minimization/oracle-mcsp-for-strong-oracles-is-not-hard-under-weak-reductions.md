@@ -19,6 +19,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - EXPSPACE-completeness of succinct QBF (Allender–Holden–Kabanets Section 1.3 and Corollary 19)
 - Agrawal's theorem that sets hard under uniform $\mathrm{AC}^0$ reductions for a class closed under $\mathrm{TC}^0$ reductions are hard under length-increasing (uniform $\mathrm{AC}^0$)-uniform $\mathrm{NC}^0$ reductions (M. Agrawal, *J. Comput. Syst. Sci.* 77(1), 2011, Theorems 5.1 and 6.2, extended to hard sets in Allender–Holden–Kabanets Lemma 21)
 - Non-uniform inclusion $\mathrm{PH} \subseteq \mathrm{SIZE}^{\oplus\mathrm{P}}[\mathrm{poly}]$ (fixing the random bits of Toda's first step, used in Corollary 23)
+- Allender–Gore: a language is in the linear-time hierarchy if and only if its unary encoding is in Dlogtime-uniform $\mathrm{AC}^0$ (DIMACS Series 13, 1993, Proposition 5; cited in the proof of Allender–Holden–Kabanets Proposition 10 and used at the end of the proof of Lemma 21)
 
 ## Depends on
 

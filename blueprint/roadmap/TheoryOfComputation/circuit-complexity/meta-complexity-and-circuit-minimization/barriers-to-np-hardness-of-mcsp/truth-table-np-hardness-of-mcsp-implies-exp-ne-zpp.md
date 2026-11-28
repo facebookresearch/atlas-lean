@@ -24,6 +24,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - Infinitely-often Impagliazzo–Wigderson derandomization (Hitchcock–Pavan, proof of Corollary 4.2)
 - Existence of tally languages in $\mathrm{EXP}$ not solvable in deterministic time $2^{n^{\varepsilon}}$ (time hierarchy, Hitchcock–Pavan proof of Corollary 4.2, case 1)
 - Infinitely-often time hierarchy separation: a language in $\mathrm{EXP}$ that no polynomial-time algorithm decides on infinitely many input lengths (Hitchcock–Pavan proof of Corollary 4.2, case 2)
+- Hitchcock–Pavan Observation 2.8: if a $\mathrm{P}/O(\log n)$ algorithm outputs on $1^n$ a string of circuit complexity greater than $n^{\varepsilon}$ for infinitely many $n$, then $\mathrm{E}$ contains a language whose circuit complexity is at least $2^{\delta n}$ at infinitely many lengths (stated without proof, used in the proof of Theorem 4.3)
 
 ## Depends on
 
