@@ -49,13 +49,12 @@ R₁.complex → R₂.complex whose image under i commutes with the augmentation
 structure Hom {X₁ X₂ : A}
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (f : X₁ ⟶ X₂) where
-    /-- Let P be preadditive, A abelian and i:P→A additive. For finite
-  resolutions R₁,R₂ over f:X₁→X₂, the comparison's chain map is
-  R₁.complex→R₂.complex in the resolving category P. -/
+  /-- Let P be preadditive, A abelian and i : P → A additive. For finite resolutions R₁, R₂
+  over f : X₁ → X₂, the comparison's chain map is R₁.complex → R₂.complex in the resolving
+  category P. -/
   map : R₁.complex ⟶ R₂.complex
-    /-- Let P be preadditive, A abelian and i:P→A additive. An augmented
-  comparison φ over f:X₁→X₂ satisfies ε₂∘i(φ)=f[0]∘ε₁ on the mapped
-  resolution complexes. -/
+  /-- Let P be preadditive, A abelian and i : P → A additive. An augmented comparison φ
+  over f : X₁ → X₂ satisfies ε₂ ∘ i(φ) = f[0] ∘ ε₁ on the mapped resolution complexes. -/
   augmentation_comm :
     (i.mapHomologicalComplex (ComplexShape.down ℕ)).map map ≫
         R₂.augmentation =

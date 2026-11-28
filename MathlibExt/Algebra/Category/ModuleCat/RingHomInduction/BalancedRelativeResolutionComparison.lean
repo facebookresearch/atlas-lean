@@ -57,12 +57,10 @@ abbrev balancedFreeBarChain (M : ModuleCat.{m} Rᵐᵒᵖ) (N : ModuleCat.{max u
     (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
     (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N
 
-/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
-homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For an original
-`N : ModuleCat_w(R)` , first lifting `N`
-to `T` and then forming its balanced bar chain gives a complex in
-`ModuleCat_max(T,m)(ℤ)`. -/
+/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring homomorphism, and `M` a right
+`R`-module in universe `m`. Put `T=max(u,v,w)` for the left-module resolution carrier world. For
+an original `N : ModuleCat_w(R)`, first lifting `N` to `T` and then forming its balanced bar
+chain gives a complex in `ModuleCat_max(T,m)(ℤ)`. -/
 abbrev balancedOriginalFreeBarChain (M : ModuleCat.{m} Rᵐᵒᵖ) (N : ModuleCat.{w} R) :
     ChainComplex (ModuleCat.{max u v w m} ℤ) ℕ :=
   balancedFreeBarChain.{u, v, w, m} φ M ((ModuleCat.uliftFunctor.{max u v, w} R).obj N)
