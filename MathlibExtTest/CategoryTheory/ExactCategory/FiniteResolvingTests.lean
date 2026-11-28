@@ -65,7 +65,7 @@ private def π : Z2 ⟶ Z := ModuleCat.ofHom (LinearMap.fst ℤ ℤ ℤ)
 private def j : Z ⟶ Z2 := ModuleCat.ofHom (LinearMap.inr ℤ ℤ ℤ)
 private lemma j_π : j ≫ π = 0 := by
   apply ModuleCat.hom_ext
-  ext z
+  ext
   rfl
 private instance : Epi π :=
   (ModuleCat.epi_iff_surjective π).mpr (fun z => ⟨(z, 0), rfl⟩)
@@ -74,7 +74,7 @@ private def sectionData : SplitEpi π where
   section_ := ModuleCat.ofHom (LinearMap.inl ℤ ℤ ℤ)
   id := by
     apply ModuleCat.hom_ext
-    ext z
+    ext
     rfl
 
 private lemma relativeIdentity (X : A) : (𝟭 A).IsRelativeProjective X := by
