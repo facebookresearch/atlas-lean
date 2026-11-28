@@ -68,9 +68,13 @@ def zeroNormalizedMapComplexIso {Z : C} (P : ProjectiveResolution Z) :
     exact (HomologicalComplex.singleMapHomologicalComplex F
       (ComplexShape.down ℕ) 0).app Z
   · have hFZ : ¬ IsZero (F.obj Z) := fun h => hZ (F.isZero_of_obj_isZero h)
-    exact eqToIso (by
-      rw [P.zeroNormalized_of_not_isZero hZ,
-        (F.mapProjectiveResolution P).zeroNormalized_of_not_isZero hFZ])
+    have hsource : F.mapProjectiveResolution P.zeroNormalized = F.mapProjectiveResolution P :=
+      congrArg (fun Q : ProjectiveResolution Z => F.mapProjectiveResolution Q)
+        (P.zeroNormalized_of_not_isZero hZ)
+    have htarget : (F.mapProjectiveResolution P).zeroNormalized = F.mapProjectiveResolution P :=
+      (F.mapProjectiveResolution P).zeroNormalized_of_not_isZero hFZ
+    exact eqToIso (congrArg (fun Q : ProjectiveResolution (F.obj Z) => Q.complex)
+      (hsource.trans htarget.symm))
 
 /-- For the normalization transport comparison E, E.hom followed by the
 augmentation of (F(P)).zeroNormalized equals the augmentation of
@@ -86,7 +90,23 @@ theorem zeroNormalizedMapComplexIso_hom_π {Z : C} (P : ProjectiveResolution Z) 
     apply HomologicalComplex.to_single_hom_ext
     exact hFZ.eq_of_tgt _ _
   · have hFZ : ¬ IsZero (F.obj Z) := fun h => hZ (F.isZero_of_obj_isZero h)
-    simp [zeroNormalizedMapComplexIso, zeroNormalized, hZ, hFZ]
+    have hsource : F.mapProjectiveResolution P.zeroNormalized = F.mapProjectiveResolution P :=
+      congrArg (fun Q : ProjectiveResolution Z => F.mapProjectiveResolution Q)
+        (P.zeroNormalized_of_not_isZero hZ)
+    have htarget : (F.mapProjectiveResolution P).zeroNormalized = F.mapProjectiveResolution P :=
+      (F.mapProjectiveResolution P).zeroNormalized_of_not_isZero hFZ
+    let hres := hsource.trans htarget.symm
+    have hiso : zeroNormalizedMapComplexIso F P =
+        eqToIso (congrArg (fun Q : ProjectiveResolution (F.obj Z) => Q.complex) hres) := by
+      simp only [zeroNormalizedMapComplexIso, dif_neg hZ]
+    have hnatural {A B : ProjectiveResolution (F.obj Z)} (h : A = B) :
+        (eqToIso (congrArg (fun Q : ProjectiveResolution (F.obj Z) => Q.complex) h)).hom ≫
+          B.π = A.π := by
+      cases h
+      change (𝟙 A.complex) ≫ A.π = A.π
+      exact Category.id_comp _
+    rw [hiso]
+    exact hnatural hres
 
 /-- The inverse normalization transport comparison followed by the mapped
 source augmentation is the augmentation of the normalized target resolution. -/
@@ -145,14 +165,26 @@ def zeroNormalizedMapComparisonHomotopy {Z : C} (P : ProjectiveResolution Z) :
         P.zeroNormalizedHomotopyEquiv.hom)
       ((zeroNormalizedMapComplexIso F P).hom ≫
         (F.mapProjectiveResolution P).zeroNormalizedHomotopyEquiv.hom) := by
-  apply ProjectiveResolution.liftHomotopy (𝟙 (F.obj Z))
-    (P := F.mapProjectiveResolution P.zeroNormalized)
-    (Q := F.mapProjectiveResolution P) _ _
-  · simpa only [Functor.map_id, Category.comp_id] using
-      map_zeroNormalizedHomotopyEquiv_hom_π F P
-  · rw [Category.assoc, zeroNormalizedHomotopyEquiv_hom_π,
-      zeroNormalizedMapComplexIso_hom_π]
-    simp only [Functor.map_id, Category.comp_id]
+  let P' : ProjectiveResolution (F.obj Z) := F.mapProjectiveResolution P.zeroNormalized
+  let Q' : ProjectiveResolution (F.obj Z) := F.mapProjectiveResolution P
+  let g : P'.complex ⟶ Q'.complex :=
+    (F.mapHomologicalComplex (ComplexShape.down ℕ)).map P.zeroNormalizedHomotopyEquiv.hom
+  let h : P'.complex ⟶ Q'.complex :=
+    (zeroNormalizedMapComplexIso F P).hom ≫ Q'.zeroNormalizedHomotopyEquiv.hom
+  have hg : g ≫ Q'.π = P'.π := map_zeroNormalizedHomotopyEquiv_hom_π F P
+  have hh : h ≫ Q'.π = P'.π := by
+    change ((zeroNormalizedMapComplexIso F P).hom ≫
+      Q'.zeroNormalizedHomotopyEquiv.hom) ≫ Q'.π = P'.π
+    calc
+      _ = (zeroNormalizedMapComplexIso F P).hom ≫
+          (Q'.zeroNormalizedHomotopyEquiv.hom ≫ Q'.π) := Category.assoc _ _ _
+      _ = (zeroNormalizedMapComplexIso F P).hom ≫ Q'.zeroNormalized.π :=
+        congrArg (fun f => (zeroNormalizedMapComplexIso F P).hom ≫ f)
+          Q'.zeroNormalizedHomotopyEquiv_hom_π
+      _ = P'.π := zeroNormalizedMapComplexIso_hom_π F P
+  exact ProjectiveResolution.liftHomotopy (𝟙 (F.obj Z)) (P := P') (Q := Q') g h
+    (by simpa only [Functor.map_id, Category.comp_id] using hg)
+    (by simpa only [Functor.map_id, Category.comp_id] using hh)
 
 end Abelian
 

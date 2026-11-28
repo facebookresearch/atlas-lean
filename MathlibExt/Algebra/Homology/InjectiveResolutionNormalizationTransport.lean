@@ -109,9 +109,13 @@ def zeroNormalizedMapComplexIso {Z : C} (I : InjectiveResolution Z) :
     exact (HomologicalComplex.singleMapHomologicalComplex F
       (ComplexShape.up ℕ) 0).app Z
   · have hFZ : ¬ IsZero (F.obj Z) := fun h => hZ (F.isZero_of_obj_isZero h)
-    exact eqToIso (by
-      rw [I.zeroNormalized_of_not_isZero hZ,
-        (F.mapInjectiveResolution I).zeroNormalized_of_not_isZero hFZ])
+    have hsource : F.mapInjectiveResolution I.zeroNormalized = F.mapInjectiveResolution I :=
+      congrArg (fun Q : InjectiveResolution Z => F.mapInjectiveResolution Q)
+        (I.zeroNormalized_of_not_isZero hZ)
+    have htarget : (F.mapInjectiveResolution I).zeroNormalized = F.mapInjectiveResolution I :=
+      (F.mapInjectiveResolution I).zeroNormalized_of_not_isZero hFZ
+    exact eqToIso (congrArg (fun Q : InjectiveResolution (F.obj Z) => Q.cocomplex)
+      (hsource.trans htarget.symm))
 
 /-- The mapped normalized inclusion followed by the normalization transport
 isomorphism equals the inclusion of the normalized target resolution. -/
@@ -126,7 +130,24 @@ theorem zeroNormalizedMapComplexIso_ι_hom {Z : C} (I : InjectiveResolution Z) :
     apply HomologicalComplex.from_single_hom_ext
     exact hFZ.eq_of_src _ _
   · have hFZ : ¬ IsZero (F.obj Z) := fun h => hZ (F.isZero_of_obj_isZero h)
-    simp [zeroNormalizedMapComplexIso, zeroNormalized, hZ, hFZ]
+    have hsource : F.mapInjectiveResolution I.zeroNormalized = F.mapInjectiveResolution I :=
+      congrArg (fun Q : InjectiveResolution Z => F.mapInjectiveResolution Q)
+        (I.zeroNormalized_of_not_isZero hZ)
+    have htarget : (F.mapInjectiveResolution I).zeroNormalized = F.mapInjectiveResolution I :=
+      (F.mapInjectiveResolution I).zeroNormalized_of_not_isZero hFZ
+    let hres := hsource.trans htarget.symm
+    have hiso : zeroNormalizedMapComplexIso F I =
+        eqToIso (congrArg (fun Q : InjectiveResolution (F.obj Z) => Q.cocomplex) hres) := by
+      simp only [zeroNormalizedMapComplexIso, dif_neg hZ]
+    have hnatural {A B : InjectiveResolution (F.obj Z)} (h : A = B) :
+        A.ι ≫
+          (eqToIso (congrArg (fun Q : InjectiveResolution (F.obj Z) => Q.cocomplex) h)).hom =
+            B.ι := by
+      cases h
+      change A.ι ≫ (𝟙 A.cocomplex) = A.ι
+      exact Category.comp_id _
+    rw [hiso]
+    exact hnatural hres
 
 /-- Composing the normalized target inclusion with the inverse transport
 comparison recovers the mapped normalized source inclusion. -/
@@ -203,14 +224,26 @@ def zeroNormalizedMapComparisonHomotopy {Z : C} (I : InjectiveResolution Z) :
         I.zeroNormalizedHomotopyEquiv.hom)
       ((zeroNormalizedMapComplexIso F I).hom ≫
         (F.mapInjectiveResolution I).zeroNormalizedHomotopyEquiv.hom) := by
-  apply InjectiveResolution.descHomotopy (𝟙 (F.obj Z))
-    (I := F.mapInjectiveResolution I.zeroNormalized)
-    (J := F.mapInjectiveResolution I) _ _
-  · simpa only [Functor.map_id, Category.id_comp] using
-      map_zeroNormalizedHomotopyEquiv_hom_ι F I
-  · rw [← Category.assoc, zeroNormalizedMapComplexIso_ι_hom,
-      zeroNormalizedHomotopyEquiv_hom_ι]
-    simp only [Functor.map_id, Category.id_comp]
+  let I' : InjectiveResolution (F.obj Z) := F.mapInjectiveResolution I.zeroNormalized
+  let J' : InjectiveResolution (F.obj Z) := F.mapInjectiveResolution I
+  let g : I'.cocomplex ⟶ J'.cocomplex :=
+    (F.mapHomologicalComplex (ComplexShape.up ℕ)).map I.zeroNormalizedHomotopyEquiv.hom
+  let h : I'.cocomplex ⟶ J'.cocomplex :=
+    (zeroNormalizedMapComplexIso F I).hom ≫ J'.zeroNormalizedHomotopyEquiv.hom
+  have hg : I'.ι ≫ g = J'.ι := map_zeroNormalizedHomotopyEquiv_hom_ι F I
+  have hh : I'.ι ≫ h = J'.ι := by
+    change I'.ι ≫ ((zeroNormalizedMapComplexIso F I).hom ≫
+      J'.zeroNormalizedHomotopyEquiv.hom) = J'.ι
+    calc
+      _ = (I'.ι ≫ (zeroNormalizedMapComplexIso F I).hom) ≫
+          J'.zeroNormalizedHomotopyEquiv.hom := (Category.assoc _ _ _).symm
+      _ = J'.zeroNormalized.ι ≫ J'.zeroNormalizedHomotopyEquiv.hom :=
+        congrArg (fun f => f ≫ J'.zeroNormalizedHomotopyEquiv.hom)
+          (zeroNormalizedMapComplexIso_ι_hom F I)
+      _ = J'.ι := J'.zeroNormalizedHomotopyEquiv_hom_ι
+  exact InjectiveResolution.descHomotopy (𝟙 (F.obj Z)) (I := I') (J := J') g h
+    (by simpa only [Functor.map_id, Category.id_comp] using hg)
+    (by simpa only [Functor.map_id, Category.id_comp] using hh)
 
 end Abelian
 
