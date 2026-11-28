@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public meta import MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
 import MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Finset.Sort
+import Mathlib.Tactic.NormNum
 
 open MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
 
@@ -44,22 +46,36 @@ example : uncoveredSupport twoBlocs {0, 2} 1 = 2 := by decide
 
 -- Tie-breaking is toward the least candidate: `0` and `1` tie at two
 -- uncovered approvers each, and the pick is `0`.
-example : greedyAVPick twoBlocs ∅ = some 0 := by native_decide
+example : greedyAVPick twoBlocs ∅ = some 0 := by
+  unfold greedyAVPick
+  rw [show (Finset.univ \ (∅ : Finset (Fin 3))) = Finset.univ by simp, Fin.sort_univ]
+  decide
 
 -- Picking from a full committee gives `none`.
-example : greedyAVPick twoBlocs {0, 1, 2} = none := by native_decide
+example : greedyAVPick twoBlocs {0, 1, 2} = none := by
+  unfold greedyAVPick
+  rw [show (Finset.univ \ ({0, 1, 2} : Finset (Fin 3))) = ∅ by decide, Finset.sort_empty]
+  rfl
 
 -- SAV: ballots `{0, 1}` and `∅`, committee `{0}`: `1/2 + 0 = 1/2`
 -- (the empty ballot contributes `0`).
 example : savScore (![{0, 1}, ∅] : Fin 2 → Finset (Fin 3)) {0} = 1 / 2 := by
-  native_decide
+  simp [savScore, Fin.sum_univ_succ]
 
 -- PAV: one ballot `{0, 1}`, committee `{0, 1}`: `H(2) = 1 + 1/2 = 3/2`.
 example : pavScore (![{0, 1}] : Fin 1 → Finset (Fin 3)) {0, 1} = 3 / 2 := by
-  native_decide
+  simp [pavScore, harmonic, Finset.sum_range_succ]
+  norm_num
 
 -- MAV with no voters is `0`.
 example : mavScore (Fin.elim0 : Fin 0 → Finset (Fin 3)) {0} = 0 := by decide
 
 -- Deterministic GreedyAV on `twoBlocs` seats `0` first.
-example : greedyAV twoBlocs 1 = {0} := by native_decide
+example : greedyAV twoBlocs 1 = {0} := by
+  have hpick : greedyAVPick twoBlocs ∅ = some 0 := by
+    unfold greedyAVPick
+    rw [show (Finset.univ \ (∅ : Finset (Fin 3))) = Finset.univ by simp, Fin.sort_univ]
+    decide
+  simp only [greedyAV]
+  rw [hpick]
+  rfl
