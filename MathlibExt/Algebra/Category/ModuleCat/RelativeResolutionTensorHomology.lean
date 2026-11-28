@@ -23,8 +23,8 @@ contracting family after applying `U`, together with preservation of
 its augmentation and differential kernels, admits comparisons from
 complexes with `U`-relative-projective terms. Tensoring these comparisons
 with any `M : ModuleCat_w(R)` gives homology maps in `max(v,w)`.
-Two split relative resolutions have canonically isomorphic tensor
-homology. The coefficient and resolution carrier worlds are independent.
+Two split relative resolutions of the same module have canonically
+isomorphic tensor homology. The coefficient and resolution carrier worlds are independent.
 -/
 
 @[expose] public section
