@@ -59,4 +59,11 @@ example {τ : Matrix (Fin 3) (Fin 3) ℂ} (hτ : τ ∈ fundamentalDomain 3) : �
 example {τ : Matrix (Fin 1) (Fin 1) ℂ} (hτ : τ ∈ fundamentalDomain 1) : √3 / 2 ≤ (τ 0 0).im :=
   sqrt_three_div_two_le_im_zero_zero hτ
 
+-- The bound for the first diagonal entry, the monotone diagonal and the bound for every
+-- diagonal entry, in one statement; in genus two, `Im τ₀₀ ≤ Im τ₁₁`.
+example {τ : Matrix (Fin 2) (Fin 2) ℂ} (hτ : τ ∈ fundamentalDomain 2) :
+    √3 / 2 ≤ (τ 0 0).im ∧ (τ 0 0).im ≤ (τ 1 1).im ∧ √3 / 2 ≤ (τ 1 1).im := by
+  obtain ⟨h0, hmono, hall⟩ := sqrt_three_div_two_le_im_zero_zero_and_monotone_im_diag hτ
+  exact ⟨h0, hmono (Fin.zero_le 1), hall 1⟩
+
 end Siegel
