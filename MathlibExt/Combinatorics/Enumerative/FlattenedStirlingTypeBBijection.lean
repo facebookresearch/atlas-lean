@@ -21,10 +21,11 @@ is included: the only block is `{0}` and its word is `11`.
 
 Read a flattened Stirling word from right to left. Its last letter delimits a wrapped positive
 part; the maximal segment of larger letters immediately to its left comes from the negative
-part. These segments are sorted pairs, because an internal descent would start a run with a
-larger leader than the later descent to the label. The Stirling condition prevents a pair from
-straddling either cut. Removing the block leaves a shorter prefix, whose last letter is
-strictly smaller. The cuts are unique, and unshifting the letters reconstructs the partition.
+part. Both the negative segment and the interior of the wrapped positive part consist of sorted
+pairs. An internal descent would start a run whose leader exceeds the label, which is a later
+run leader. The Stirling condition prevents a pair from straddling either cut. Removing the
+block leaves a shorter prefix, whose last letter is strictly smaller. The cuts are unique,
+and unshifting the letters reconstructs the partition.
 
 ## References
 
