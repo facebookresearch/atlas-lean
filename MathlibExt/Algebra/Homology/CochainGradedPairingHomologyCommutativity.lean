@@ -109,7 +109,7 @@ theorem pairHomology_comm_mk_of_pair
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀))) :=
       (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
         ((P.pairHomology p q).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀)))
+          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀))).symm
     exact HEq.trans ht (heq_of_eq h_hom)
   exact Sigma.ext h_eq h_heq
 

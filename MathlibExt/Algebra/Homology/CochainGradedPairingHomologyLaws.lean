@@ -149,7 +149,7 @@ lemma pairHomology_one_mul_mk
             (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))) :=
       (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
         ((P.pairHomology 0 q).hom
-          (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀)))
+          (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))).symm
     exact HEq.trans h2 (heq_of_eq h_hom)
   exact Sigma.ext h_eq h_heq
 
@@ -208,7 +208,7 @@ lemma pairHomology_mul_one_mk
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))) :=
       (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
         ((P.pairHomology p 0).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e)))
+          ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))).symm
     exact HEq.trans h2 (heq_of_eq h_hom)
   exact Sigma.ext h_eq h_heq
 
@@ -280,7 +280,7 @@ private theorem pairHomology_assoc_mk
       ((P.pairHomology (p + q) r).hom
         ((P.pairHomology p q).hom
           ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
-            (K.homologyπ r).hom z₀)))
+            (K.homologyπ r).hom z₀))).symm
   have h_heq := HEq.trans h2 (heq_of_eq h_hom)
   exact Sigma.ext h_eq h_heq
 

@@ -73,8 +73,7 @@ private def cap : CochainChainGradedPairing K L M := by
   intro p q
   by_cases hp : p = 1
   · subst p
-    have hK : K.d 1 2 = 0 := rfl
-    simp only [hK, MonoidalPreadditive.zero_tensor, zero_comp, sub_zero]
+    simp only [MonoidalPreadditive.zero_tensor, zero_comp, sub_zero]
     by_cases hq : q = 0
     · subst q
       change product ≫ scale (2 : R) =
@@ -82,22 +81,12 @@ private def cap : CochainChainGradedPairing K L M := by
       apply ModuleCat.hom_ext
       apply TensorProduct.ext'
       intro x y
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_zsmul, LinearMap.comp_apply,
-        LinearMap.smul_apply, neg_one_smul, map_neg,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, product, scale,
-        ModuleCat.hom_ofHom, LinearMap.id_apply, TensorProduct.lid_tmul, smul_eq_mul]
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.smul_apply,
+        neg_one_smul, product, scale, ModuleCat.hom_ofHom, LinearMap.id_apply, smul_eq_mul]
       change (2 : R) * ((x : R) * (y : R)) =
         -((x : R) * ((-2 : R) * (y : R)))
       ring
-    · have hM : M.d (q + 1) q = 0 := by
-        change (if q + 1 = 1 ∧ q = 0 then scale (2 : R) else (0 : V ⟶ V)) = 0
-        exact ite_eq_right (fun h => hq h.2)
-      have hL : L.d (1 + (q + 1)) (1 + q) = 0 := by
-        change (if 1 + (q + 1) = 2 ∧ 1 + q = 1 then
-          scale (-2 : R) else (0 : V ⟶ V)) = 0
-        apply ite_eq_right
-        omega
-      simp [hq, hM, hL, MonoidalPreadditive.tensor_zero]
+    · simp [hq, MonoidalPreadditive.tensor_zero]
   · simp [hp, K, MonoidalPreadditive.zero_tensor]
 
 private lemma scale_comp_zero (a b : R) (h : b * a = 0) :
@@ -325,5 +314,84 @@ example : cochainRoute ≠ 0 ∧ chainRoute ≠ 0 := by
     exact represented_class_nonzero (chainRoute_class.symm.trans h)
 
 end ScalarFiveDinaturality
+
+section ScalarTwoDinaturality
+
+private def cochainTwo : K ⟶ K where
+  f _ := scale (2 : R)
+  comm' i j _ := scale_comm 2 (K.d i j)
+
+private def sourceChainTwo : L ⟶ L where
+  f _ := scale (2 : R)
+  comm' i j _ := scale_comm 2 (L.d i j)
+
+private lemma two_compatible (p q : ℕ) :
+    (cochainTwo.f p ⊗ₘ 𝟙 (L.X (p + q))) ≫ cap.pair p q =
+      (𝟙 (K.X p) ⊗ₘ sourceChainTwo.f (p + q)) ≫ cap.pair p q := by
+  by_cases hp : p = 1
+  · subst p
+    change (scale (2 : R) ⊗ₘ 𝟙 V) ≫ product =
+      (𝟙 V ⊗ₘ scale (2 : R)) ≫ product
+    apply ModuleCat.hom_ext
+    apply TensorProduct.ext'
+    intro x y
+    change ((2 : R) * (x : R)) * (y : R) = (x : R) * ((2 : R) * (y : R))
+    ring
+  · simp [cap, hp]
+
+private lemma inputCycle_two_zero : inputCycle ≫ L.cyclesMap sourceChainTwo 2 = 0 := by
+  apply (cancel_mono (L.iCycles 2)).1
+  rw [Category.assoc, HomologicalComplex.cyclesMap_i, ← Category.assoc, inputCycle_i,
+    zero_comp]
+  change scale (3 : R) ≫ scale (2 : R) = 0
+  exact scale_comp_zero 3 2 (by decide)
+
+private lemma inputClass_two_zero :
+    (inputCycle ≫ L.homologyπ 2) ≫ L.homologyMap sourceChainTwo 2 = 0 := by
+  rw [Category.assoc, HomologicalComplex.homologyπ_naturality, ← Category.assoc,
+    inputCycle_two_zero, zero_comp]
+
+private lemma inputClass_nonzero : inputCycle ≫ L.homologyπ 2 ≠ 0 := by
+  intro h
+  apply represented_class_nonzero
+  rw [← homology_pair, h, MonoidalPreadditive.tensor_zero, zero_comp]
+
+private def cochainTwoRoute : V ⊗ V ⟶ M.homology 1 :=
+  ((cochainCycle ≫ K.homologyπ 1) ⊗ₘ (inputCycle ≫ L.homologyπ 2)) ≫
+    (K.homologyMap cochainTwo 1 ⊗ₘ 𝟙 (L.homology 2)) ≫ cap.pairHomology 1 1
+
+private def chainTwoRoute : V ⊗ V ⟶ M.homology 1 :=
+  ((cochainCycle ≫ K.homologyπ 1) ⊗ₘ (inputCycle ≫ L.homologyπ 2)) ≫
+    (𝟙 (K.homology 1) ⊗ₘ L.homologyMap sourceChainTwo 2) ≫ cap.pairHomology 1 1
+
+private lemma two_routes_equal : cochainTwoRoute = chainTwoRoute := by
+  have h := HomologicalComplex.CochainChainGradedPairing.pairHomology_dinaturality
+    R cap cap cochainTwo sourceChainTwo two_compatible 1 1
+  have hp := congrArg
+    (fun f : K.homology 1 ⊗ L.homology 2 ⟶ M.homology 1 =>
+      ((cochainCycle ≫ K.homologyπ 1) ⊗ₘ (inputCycle ≫ L.homologyπ 2)) ≫ f) h
+  simpa only [cochainTwoRoute, chainTwoRoute, Category.assoc] using hp
+
+private lemma chainTwoRoute_zero : chainTwoRoute = 0 := by
+  unfold chainTwoRoute
+  rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id,
+    inputClass_two_zero, MonoidalPreadditive.tensor_zero, zero_comp]
+
+/-- The selected coefficient is moved by the source map, from nonzero three to zero. -/
+example : (sourceChainTwo.f 2).hom (3 : R) = 0 ∧ (3 : R) ≠ 0 :=
+  ⟨rfl, by decide⟩
+
+/-- The same actual nonzero homology class is killed, so the induced map is detected. -/
+example :
+    (inputCycle ≫ L.homologyπ 2) ≫ L.homologyMap sourceChainTwo 2 = 0 ∧
+      inputCycle ≫ L.homologyπ 2 ≠ 0 :=
+  ⟨inputClass_two_zero, inputClass_nonzero⟩
+
+/-- Both native dinaturality routes give zero, unlike the original nonzero pairing. -/
+example : cochainTwoRoute = 0 ∧ chainTwoRoute = 0 ∧
+    product ≫ (outputCycle ≫ M.homologyπ 1) ≠ 0 :=
+  ⟨two_routes_equal.trans chainTwoRoute_zero, chainTwoRoute_zero, represented_class_nonzero⟩
+
+end ScalarTwoDinaturality
 
 end CochainChainSignedZModTests
