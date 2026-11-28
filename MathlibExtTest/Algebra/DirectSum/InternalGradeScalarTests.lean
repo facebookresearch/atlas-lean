@@ -38,23 +38,19 @@ local instance : Module (DirectSum ℕ (fun _ : ℕ => ℤ))
     (DirectSum ℕ (fun _ : ℕ => ℤ)) :=
   DirectSum.Gmodule.module (fun _ : ℕ => ℤ) (fun _ : ℕ => ℤ)
 
-example : GradedAlgebra (DirectSum.algebraInternalGrade ℤ GF) := inferInstance
+example : GradedAlgebra (DirectSum.internalGrade ℤ ℕ GF) := inferInstance
 
-example : SetLike.GradedSMul (DirectSum.algebraInternalGrade ℤ GF)
-    (DirectSum.internalGrade ℤ ℕ GF) := by
-  exact DirectSum.algebraInternalGradeGradedSMul ℤ GF GF
+example : SetLike.GradedSMul (DirectSum.internalGrade ℤ ℕ GF)
+    (DirectSum.internalGrade ℤ ℕ GF) := inferInstance
 
 example :
     DirectSum.of GF 1 (3 : ℤ) • DirectSum.of GF 2 (2 : ℤ) ∈
         DirectSum.internalGrade ℤ ℕ GF 3 ∧
       DirectSum.of GF 1 (3 : ℤ) • DirectSum.of GF 2 (2 : ℤ) =
         DirectSum.of GF 3 (6 : ℤ) := by
-  letI : SetLike.GradedSMul (DirectSum.algebraInternalGrade ℤ GF)
-      (DirectSum.internalGrade ℤ ℕ GF) :=
-    DirectSum.algebraInternalGradeGradedSMul ℤ GF GF
   constructor
-  · have hx : DirectSum.of GF 1 (3 : ℤ) ∈ DirectSum.algebraInternalGrade ℤ GF 1 :=
-      (DirectSum.mem_algebraInternalGrade_iff ℤ GF _ 1).mpr ⟨3, rfl⟩
+  · have hx : DirectSum.of GF 1 (3 : ℤ) ∈ DirectSum.internalGrade ℤ ℕ GF 1 :=
+      (DirectSum.mem_internalGrade_iff ℤ ℕ GF _ 1).mpr ⟨3, rfl⟩
     have hy : DirectSum.of GF 2 (2 : ℤ) ∈ DirectSum.internalGrade ℤ ℕ GF 2 :=
       (DirectSum.mem_internalGrade_iff ℤ ℕ GF _ 2).mpr ⟨2, rfl⟩
     exact SetLike.GradedSMul.smul_mem hx hy

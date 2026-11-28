@@ -84,7 +84,7 @@ example {R : Type u} [CommRing R] (I : Ideal R) (m n : ℕ)
       I.adicSymbol (m + n) ⟨(x : R) * y, by
         rw [pow_add]
         exact Ideal.mul_mem_mul x.2 y.2⟩ := by
-  exact I.adicGradedMul_symbol m n x y
+  simp
 
 example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
@@ -92,7 +92,7 @@ example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
       (I.map (e : R →+* S)).adicSymbol n ⟨e x, by
         rw [← Ideal.map_pow]
         exact Ideal.mem_map_of_mem e x.2⟩ := by
-  exact Ideal.adicGradedPieceMapEquiv_symbol e I n x
+  simp
 
 example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
@@ -102,6 +102,6 @@ example {R : Type u} {S : Type v} [CommRing R] [CommRing S]
         ((I.map (e : R →+* S)).adicSymbol n ⟨e x, by
           rw [← Ideal.map_pow]
           exact Ideal.mem_map_of_mem e x.2⟩) := by
-  exact Ideal.adicAssociatedGradedMapEquiv_of_symbol e I n x
+  simp
 
 end AdicSymbolExamples
