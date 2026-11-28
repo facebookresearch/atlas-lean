@@ -33,3 +33,10 @@ example {O A M : Type*} [CommRing O] [CommRing A] [Algebra O A] [AddCommGroup M]
     [Module O M] [IsScalarTower O A M] (φ : Module.ODual O A M) (m : M) :
     Module.ODual.homEquiv M ((Module.ODual.homEquiv M).symm φ) m = φ m := by
   simp
+
+-- `Φ` turns precomposition with `f : M → M'` into evaluation: `Φ_M (ψ ∘ f) m = ψ (f m) 1`.
+example {O A M M' : Type*} [CommRing O] [CommRing A] [Algebra O A] [AddCommGroup M] [Module A M]
+    [Module O M] [IsScalarTower O A M] [AddCommGroup M'] [Module A M'] [Module O M']
+    [IsScalarTower O A M'] (ψ : M' →ₗ[A] Module.ODual O A A) (f : M →ₗ[A] M') (m : M) :
+    Module.ODual.homEquiv M (ψ ∘ₗ f) m = ψ (f m) 1 := by
+  simp

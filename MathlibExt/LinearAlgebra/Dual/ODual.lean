@@ -25,8 +25,8 @@ compatible `O`-module structure), `Module.ODual O A N` is the `O`-linear dual
   `Module.ODual.homEquiv_symm_apply_apply`);
 * for an `A`-linear `f : M → M'`, the `O`-dual `f^* : φ ↦ φ ∘ f` is `A`-linear
   (`Module.ODual.dualMap`), and `Φ` is natural: `Φ_M (ψ ∘ f) = f^* (Φ_{M'} ψ)`
-  (`Module.ODual.homEquiv_comp`); in particular `Φ_M` carries `ψ ↦ ψ ∘ f` on `Hom_A(M, ω_A)` to
-  `f^*` on `M^*`;
+  (`Module.ODual.homEquiv_comp`); in particular, when `M' = M`, `Φ_M` carries `ψ ↦ ψ ∘ f` on
+  `Hom_A(M, ω_A)` to `f^*` on `M^*`;
 * for an isomorphism of `A`-modules `h : A ≃ ω_A`, `ψ ↦ Φ_M (h ∘ ψ) = h(1) ∘ ψ` is an isomorphism
   of `A`-modules `Hom_A(M, A) ≃ M^*` (`Module.ODual.homEquivOfLinearEquiv`,
   `Module.ODual.homEquivOfLinearEquiv_apply`).
@@ -91,17 +91,15 @@ end Basic
 variable (O A : Type*) [CommRing O] [CommRing A] [Algebra O A]
 variable (N : Type*) [AddCommGroup N] [Module A N] [Module O N] [IsScalarTower O A N]
 
-instance : Module A (ODual O A N) where
-  smul a φ := ofLinearMap (toLinearMap φ ∘ₗ (LinearMap.lsmul A N a).restrictScalars O)
-  one_smul φ := by ext n; change φ ((1 : A) • n) = φ n; rw [one_smul]
-  mul_smul a b φ := by ext n; change φ ((a * b) • n) = φ (b • a • n); rw [smul_smul, mul_comm]
-  smul_zero a := by ext; rfl
-  smul_add a φ ψ := by ext; rfl
-  add_smul a b φ := by ext n; change φ ((a + b) • n) = φ (a • n) + φ (b • n); rw [add_smul, map_add]
-  zero_smul φ := by ext n; change φ ((0 : A) • n) = 0; rw [zero_smul, map_zero]
+/-- The $A$-module structure $(a \cdot \varphi)(n) = \varphi(a n)$ on `ODual O A N`: Mathlib's
+domain action of `DomMulAct A` on `N →ₗ[O] O`, pulled back along the ring isomorphism
+$A \to A^{\mathrm{op}}$, which exists as $A$ is commutative. -/
+instance : Module A (ODual O A N) :=
+  Module.compHom (R := DomMulAct A) (N →ₗ[O] O) (RingEquiv.toOpposite A).toRingHom
 
 variable {O A N} in
-@[simp] theorem smul_apply (a : A) (φ : ODual O A N) (n : N) : (a • φ) n = φ (a • n) := rfl
+@[simp] theorem smul_apply (a : A) (φ : ODual O A N) (n : N) : (a • φ) n = φ (a • n) :=
+  DomMulAct.mk_smul_linearMap_apply a (toLinearMap φ) n
 
 variable {O A}
 variable (M : Type*) [AddCommGroup M] [Module A M] [Module O M] [IsScalarTower O A M]
@@ -118,6 +116,10 @@ $$\Phi_M \colon \operatorname{Hom}_A(M, \omega_A) \to M^*, \qquad \Phi_M(\psi)(m
 is an isomorphism of $A$-modules, with inverse sending $\varphi$ to
 $m \mapsto (a \mapsto \varphi(am))$. Here $\omega_A$ is `Module.ODual O A A` and $M^*$ is
 `Module.ODual O A M`.
+
+Related Mathlib API: the adjunction `ModuleCat.restrictCoextendScalarsAdj` gives, for $O \to A$
+and target $O$, a bijection with the same evaluation-at-$1$ and scalar-action formulas; the
+statement here is the $A$-linear equivalence.
 
 Source: the identification is applied in B. Conrad, *The Shimura construction in weight 2*,
 appendix to K. A. Ribet and W. A. Stein, *Lectures on Serre's conjectures*, §5.3, proof of
