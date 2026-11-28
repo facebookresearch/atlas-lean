@@ -69,16 +69,36 @@ abbrev T : Monad Type := ofTypeMonad Option
 def e : T.toFunctor ⋙ 𝟭 Type ≅ 𝟭 Type ⋙ T.toFunctor :=
   Functor.rightUnitor T.toFunctor ≪≫ (Functor.leftUnitor T.toFunctor).symm
 
+private lemma e_hom_app (X : Type) : e.hom.app X = 𝟙 (T.obj X) := by
+  change 𝟙 (T.obj X) ≫ 𝟙 (T.obj X) = 𝟙 (T.obj X)
+  exact Category.id_comp _
+
+private lemma cross_identity_hom (n : ℕ) (X : Type) :
+    (Monad.crossMonadPowerIso T T (𝟭 Type) e n X).hom =
+      𝟙 ((Monad.monadPow T n).obj X) := by
+  induction n generalizing X with
+  | zero => rfl
+  | succ n ih =>
+      change (Monad.crossMonadPowerIso T T (𝟭 Type) e n (T.obj X)).hom ≫
+        (Monad.monadPow T n).map (e.hom.app X) = 𝟙 _
+      rw [ih, e_hom_app, Functor.map_id, Category.comp_id]
+
 example : (Monad.crossMonadPowerIso T T (𝟭 Type) e 2 Bool).hom
     (some none : Option (Option Bool)) = some none := by
-  simp [Monad.crossMonadPowerIso, e]
+  have h := congrArg
+    (fun f : Option (Option Bool) ⟶ Option (Option Bool) => f (some none))
+    (cross_identity_hom 2 Bool)
+  exact h.trans (CategoryTheory.id_apply _)
 
 example : (𝟭 Type).map (Monad.etaAtPos T 1 0 Bool) ≫
       (Monad.crossMonadPowerIso T T (𝟭 Type) e 2 Bool).hom =
     (Monad.crossMonadPowerIso T T (𝟭 Type) e 1 Bool).hom ≫
       Monad.etaAtPos T 1 0 Bool :=
   Monad.crossMonadPowerIso_etaAtPos T T (𝟭 Type) e
-    (fun X => by simp [e]) 1 0 Bool
+    (fun X => by
+      change T.η.app X ≫ e.hom.app X = T.η.app X
+      rw [e_hom_app]
+      exact Category.comp_id _) 1 0 Bool
 
 example : (mapTensorPowObjIso (ModuleCat.free ℚ) Bool 0).hom
     (ModuleCat.freeMk PUnit.unit) = (1 : ℚ) := by
