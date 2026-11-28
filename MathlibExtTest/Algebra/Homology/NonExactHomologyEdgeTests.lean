@@ -59,10 +59,10 @@ private theorem exact_twice_reduction : Function.Exact twice.hom reduction.hom :
   constructor
   · intro hx
     obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 2).mp hx
-    exact ⟨y, by simpa only [smul_eq_mul, eq_comm] using hy⟩
+    exact ⟨y, by simpa [smul_eq_mul, eq_comm] using hy⟩
   · rintro ⟨y, hy⟩
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd x 2).mpr
-    exact ⟨y, by simpa only [smul_eq_mul, eq_comm] using hy⟩
+    exact ⟨y, by simpa [smul_eq_mul, eq_comm] using hy⟩
 
 private theorem reduction_surjective : Function.Surjective reduction.hom := by
   change Function.Surjective (fun x : ℤ => (x : ZMod 2))
@@ -90,13 +90,14 @@ private theorem hom_to_integer_zero (f : T ⟶ N) : f = 0 := by
   intro x
   change (f.hom x : ℤ) = 0
   have hx : (2 : ℤ) • x = 0 := by
-    change (2 : ZMod 2) * (x : ZMod 2) = 0
+    change (2 : ℤ) • (x : ZMod 2) = 0
+    rw [zsmul_eq_mul]
     norm_num
   have hfx : (2 : ℤ) • f.hom x = 0 := by
     rw [← f.hom.map_smul, hx, map_zero]
   have hmul : 2 * f.hom x = 0 := by simpa only [smul_eq_mul] using hfx
   change (2 : ℤ) * (f.hom x : ℤ) = 0 at hmul
-  omega
+  exact (mul_eq_zero.mp hmul).resolve_left (by norm_num)
 
 private theorem mapped_middle_isZero : IsZero (F.obj N) := by
   let _ : Subsingleton (T ⟶ N) := ⟨fun f g =>
