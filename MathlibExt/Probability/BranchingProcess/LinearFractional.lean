@@ -11,11 +11,9 @@ module
 public import MathlibExt.Probability.BranchingProcess.Genealogy
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 
-import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.TakeWhile
 public import Mathlib.Probability.Independence.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 
