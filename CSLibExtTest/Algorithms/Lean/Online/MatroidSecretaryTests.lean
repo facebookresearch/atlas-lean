@@ -48,10 +48,19 @@ private theorem forward_arrivals : two.arrivals forward = [(0, 1), (1, 3)] := by
   change [(0, two.weight 0), (1, two.weight 1)] = _
   simp [two]
 
+private theorem trace_singleton {Req Ans : Type*} (A : Strategy Req Ans) (r : Req) :
+    CompetitiveFramework.run A [r] = [(r, A [r])] := by
+  simpa only [List.nil_append, CompetitiveFramework.run_nil] using
+    CompetitiveFramework.run_append_singleton A [] r
+
+private theorem trace_pair {Req Ans : Type*} (A : Strategy Req Ans) (r s : Req) :
+    CompetitiveFramework.run A [r, s] = [(r, A [r]), (s, A [r, s])] := by
+  simpa only [List.cons_append, List.nil_append, trace_singleton] using
+    CompetitiveFramework.run_append_singleton A [r] s
+
 private theorem first_accepted (P : Instance (Fin 2)) (σ : ArrivalOrder (Fin 2)) :
     accepted first (P.arrivals σ) = {σ 0} := by
-  simp [accepted, first, Instance.arrivals, List.ofFn_succ, CompetitiveFramework.run,
-    CompetitiveFramework.runFrom]
+  simp [accepted, first, Instance.arrivals, List.ofFn_succ, trace_pair]
 
 example : accepted first (two.arrivals forward) = {0} := first_accepted two forward
 
@@ -60,8 +69,7 @@ example : Feasible rankOne first := by
   intro P _ σ k
   rcases k with _ | _ | k
   · simp [accepted, CompetitiveFramework.run_nil, rankOne_indep]
-  · simp [accepted, first, Instance.arrivals, List.ofFn_succ, CompetitiveFramework.run,
-      CompetitiveFramework.runFrom, rankOne_indep]
+  · simp [accepted, first, Instance.arrivals, List.ofFn_succ, trace_singleton, rankOne_indep]
   · rw [List.take_of_length_le (by simp [Instance.arrivals]), first_accepted]
     simp [rankOne_indep]
 
@@ -71,8 +79,11 @@ example : ¬ Feasible rankOne (fun _ ↦ true) := by
   have hboth := (rankOne_indep _).1 hfull
   have hkept : accepted (fun _ ↦ true) ((two.arrivals forward).take 2) = {0, 1} := by
     rw [forward_arrivals]
+    change accepted (fun _ ↦ true) [(0, 1), (1, 3)] = _
+    unfold accepted
+    rw [trace_pair (Req := Fin 2 × ℝ≥0) (Ans := Bool) (fun _ ↦ true) (0, 1) (1, 3)]
     ext e
-    simp [accepted, CompetitiveFramework.run, CompetitiveFramework.runFrom]
+    simp
   rw [hkept] at hboth
   exact (by decide : (0 : Fin 2) ≠ 1) (hboth (by simp) (by simp))
 
@@ -203,8 +214,13 @@ example : empty.opt = 0 := by
   simp [Finset.eq_empty_of_isEmpty I]
 
 example : empty.expectedWeight (fun _ ↦ true) = 0 := by
-  simp [Instance.expectedWeight, Instance.arrivals, accepted, CompetitiveFramework.run,
-    CompetitiveFramework.runFrom, PMF.expect_const]
+  have noArrivals (σ : ArrivalOrder (Fin 0)) : empty.arrivals σ = [] := by
+    simp [Instance.arrivals]
+  have noAccepts : accepted (E := Fin 0) (fun _ ↦ true) [] = ∅ := by
+    unfold accepted
+    rw [CompetitiveFramework.run_nil (Req := Fin 0 × ℝ≥0) (Ans := Bool) (fun _ ↦ true)]
+    simp
+  simp [Instance.expectedWeight, noArrivals, noAccepts, PMF.expect_const]
 
 -- Client of the public order-mass formula at the empty order.
 example : arrivalLaw (Fin 0) emptyOrder = 1 := by
