@@ -16,7 +16,7 @@ public import Mathlib.Tactic.FieldSimp
 
 noncomputable section
 
-open scoped ComplexOrder CStarModule RightActions InnerProductSpace
+open scoped ComplexOrder CStarModule CStarModule.Right RightActions InnerProductSpace
 open CStarModule
 
 namespace PartialAdjointRectangularSmoke
@@ -34,7 +34,7 @@ private def boundedPartial
     (A : AdjointableOperator ℂ E F) : DenselyDefinedRightPartialOperator ℂ E F where
   toPartial := ⟨⊤, A.toContinuousLinearMap.toLinearMap.comp (⊤ : Submodule ℂ E).subtype⟩
   dense_domain := by simp
-  domain_right_smul := by intro x hx b; exact Submodule.mem_top _
+  domain_right_smul := by intro x hx b; exact Submodule.mem_top
   map_right_smul := by
     intro x b
     change A ((x : E) <• b) = A (x : E) <• b
@@ -71,20 +71,20 @@ example : DenselyDefinedRightPartialOperator.adjoint (boundedPartial rectangular
     ContinuousLinearMap.add_apply, smul_apply, Product.inl_adjoint_apply,
     Product.inr_adjoint_apply, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
-example : IsClosed ((DenselyDefinedRightPartialOperator.adjoint
-    (boundedPartial rectangular)).graph : Set (Pair × ℂ)) :=
+example : IsClosed (↑((DenselyDefinedRightPartialOperator.adjoint
+    (boundedPartial rectangular)).graph) : Set (Pair × ℂ)) :=
   DenselyDefinedRightPartialOperator.isClosed_adjoint_graph _
 
 example : ‖rectangular 1‖ ^ 2 = 3 := by
   have h1 : inner ℂᵐᵒᵖ (Complex.I : ℂ) Complex.I = MulOpposite.op (1 : ℂ) := by
     apply MulOpposite.unop_injective
     change rightInner (B := ℂ) Complex.I Complex.I = 1
-    norm_num [rightInner_self]
+    norm_num [CStarModule.Right.rightInner_self]
   have h2 : inner ℂᵐᵒᵖ (1 + Complex.I : ℂ) (1 + Complex.I) =
       MulOpposite.op (2 : ℂ) := by
     apply MulOpposite.unop_injective
     change rightInner (B := ℂ) (1 + Complex.I) (1 + Complex.I) = 2
-    norm_num [rightInner_self, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+    norm_num [CStarModule.Right.rightInner_self, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
   have hv : rectangular 1 = ((Complex.I, 1 + Complex.I) : Pair) := by
     simp [rectangular, AdjointableOperator.add_apply, Product.inl_apply, Product.inr_apply]
   rw [hv, WithCStarModule.prod_norm_sq, h1, h2]
@@ -105,7 +105,7 @@ private theorem maximal (A : AdjointableOperator.End ℂ ℂ) :
       exact DenselyDefinedRightPartialOperator.adjointWitness_unique
         (boundedPartial A) hz (pairing A y)
     · intro _
-      exact Submodule.mem_top _
+      exact Submodule.mem_top
   · intro y x
     exact A.adjoint_inner_toContinuousLinearMap (x : ℂ) (y : ℂ)
 
@@ -126,7 +126,7 @@ private def regular : RegularOperator (B := ℂ) (E := ℂ) where
       constructor
       · intro hz; trivial
       · intro hz
-        refine ⟨z / 3, Submodule.mem_top _, Submodule.mem_top _, ?_⟩
+        refine ⟨z / 3, Submodule.mem_top, Submodule.mem_top, ?_⟩
         change z = z / 3 + star (1 + Complex.I) * ((1 + Complex.I) * (z / 3))
         have hc : star (1 + Complex.I : ℂ) * (1 + Complex.I) = 2 := by
           norm_num [Complex.ext_iff, Complex.mul_re, Complex.mul_im]
@@ -138,13 +138,13 @@ private def regular : RegularOperator (B := ℂ) (E := ℂ) where
 example : DenselyDefinedRightPartialOperator.adjoint regular.toDenselyDefined =
     (boundedPartial scalar.adjointOperator).toPartial := regular.computedAdjoint_eq
 
-example : regular.adjoint ⟨Complex.I, Submodule.mem_top _⟩ = 1 + Complex.I := by
+example : regular.adjoint ⟨Complex.I, Submodule.mem_top⟩ = 1 + Complex.I := by
   change star (1 + Complex.I : ℂ) * Complex.I = 1 + Complex.I
   norm_num [Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 example : DenselyDefinedRightPartialOperator.adjoint regular.toDenselyDefinedAdjoint =
     (boundedPartial scalar).toPartial := regular.computedDoubleAdjoint_eq
 
-example : IsClosed (regular.toPartial.graph : Set (ℂ × ℂ)) := regular.isClosed_graph
+example : IsClosed (↑(regular.toPartial.graph) : Set (ℂ × ℂ)) := regular.isClosed_graph
 
 end PartialAdjointRectangularSmoke
