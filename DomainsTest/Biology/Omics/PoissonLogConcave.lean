@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 * a Gaussian latent log-rate, `φ η = -η²`, is log-concave with integrable `e^{φ}`, so the
   hypotheses of the normalization results hold and `P_φ` is a probability mass function;
-* the compound law over that latent law gives each count the probability `P_φ(x)`;
+* the compound law over that latent law gives the count `3` the probability `P_φ(3)`;
 * on a one-point grid, the quadrature model is the Poisson law at that rate and the quadrature
   log-likelihood is the Poisson log-likelihood, whatever `φ`, and its derivative vanishes;
 * on a three-point grid the quadrature masses sum to one;
