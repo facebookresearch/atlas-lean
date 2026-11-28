@@ -212,10 +212,19 @@ def make_site(root: Path) -> Path:
 
 
 def copy_site(out: Path, copy: Path) -> Path:
-    """A copy of a built site with the receipt of its notices next to it, as build leaves them."""
+    """A copy of a built site with the receipt of its notices and the build's report next to it, as build leaves
+    them."""
     shutil.copytree(out, copy)
     shutil.copy(pages.receipt_path(out), pages.receipt_path(copy))
+    shutil.copy(pages.report_path(out), pages.report_path(copy))
     return copy
+
+
+def name_receipt(out: Path) -> None:
+    """Make the build's report next to ``out`` name the receipt next to it, as a build that wrote that receipt would."""
+    report = json.loads(pages.report_path(out).read_text())
+    report["moves"]["notice_receipt_sha256"] = hashlib.sha256(pages.receipt_path(out).read_bytes()).hexdigest()
+    pages.report_path(out).write_text(pages.report_text(report))
 
 
 def quiet_build(*args, **kwargs):
@@ -1810,6 +1819,54 @@ class ReceiptTests(unittest.TestCase):
                                       ("not certified: unresolved: ", "not certified: prior record unresolved: "))],
                                  text)
 
+    @staticmethod
+    def spent_after_the_walk():
+        """History.walk as when the history budget runs out right after main's chain is read: the producer and the
+        chain are established, and every later git command of the history is refused."""
+        walk = pages.History.walk
+
+        def walk_then_spend(history):
+            walk(history)
+            history.spent = pages.HISTORY_BUDGET
+
+        return mock.patch.object(pages.History, "walk", walk_then_spend)
+
+    def test_a_budget_spent_after_the_producer_and_the_chain_are_read_is_unresolved_never_off_chain(self):
+        # Certified with the whole budget. With the budget spent once the producer is resolved and main's chain read,
+        # what is left unread is unresolved (exit 4): the producer, a commit of the chain, is never reported as off it,
+        # and a base whose ancestry cannot be read is unknown, never "not an ancestor".
+        (self.repo.root / self.path).write_text(json.dumps({**self.row, "modules": self.MODULES}) + "\n")
+        self.repo.commit(self.sample("g"))
+        graph = graph_inputs(self.work / "late-graph", self.MODULES, self.base)
+        status, text = self.check_moves("--base", self.base, "--graph", str(graph))
+        self.assertEqual(status, pages.CERTIFIED, text)
+        with self.spent_after_the_walk():
+            status, text = self.check_moves("--base", self.base, "--graph", str(graph))
+        lines = text.splitlines()
+        self.assertEqual(status, pages.UNRESOLVED, text)
+        self.assertIn("result: not certified: prior record unresolved", lines)
+        self.assertNotIn("neither the head nor a commit of main's first-parent chain", text)
+        self.assertNotIn("is not an ancestor of the head", text)
+        self.assertTrue(any(line.startswith(f"  producer: ATLAS {self.base} (main's first-parent chain, position ")
+                            for line in lines), text)
+        self.assertTrue(any("may take in all are spent" in line for line in lines), text)
+
+    def test_an_error_established_before_the_budget_runs_out_still_refuses(self):
+        # A published fragment edited beside a right new row: the edit is established from the trees read before main's
+        # chain, so a budget spent after the chain still gives a refusal (exit 1), not "not certified".
+        repo, c0, c1, base = self.witnesses()
+        wrong = move("S/f/three-modules", c0, "topic", "Three modules", self.MODULES[:2], "S/g/three-modules")
+        bad = repo.commit(self.sample("g"), [wrong])
+        published = repo.root / f"{pages.MOVES}/20261101T000001Z-moves.jsonl"
+        published.write_text(published.read_text() + "\n")
+        repo.commit(self.sample("g"), [{**wrong, "existed_at": c1, "modules": self.MODULES}])
+        graph = graph_inputs(self.work / "late-edit-graph", self.MODULES, base)
+        with self.spent_after_the_walk():
+            status, text = run_main(repo, c0, ["check-moves", "--base", bad, "--graph", str(graph)])
+        self.assertEqual(status, pages.REFUSED, text)
+        self.assertIn("result: refused: 1 error beyond the new rows", text.splitlines())
+        self.assertNotIn("neither the head nor a commit of main's first-parent chain", text)
+
     def modes(self, repo: Repo, since: str, base: str, graph: Path) -> tuple[int, str, list[pages.MoveRecord]]:
         """The receipt's exit and text for the checked-out head, and its record as the receipt, the pull request's gate
         on the working tree and main's replay of the same head judge it."""
@@ -2193,7 +2250,8 @@ class MoveNoticeSiteTests(unittest.TestCase):
         self.assertTrue(any("stray/index.html: a notice that the build's receipt does not list" in e for e in errors),
                         errors)
         errors = self.tampered(disagreeing)
-        self.assertTrue(any(e == f"{notice}: not the notice of the build's receipt" for e in errors), errors)
+        self.assertTrue(any(e == f"{notice}: not the notice of the build's receipt, byte for byte" for e in errors),
+                        errors)
         self.assertTrue(any(e.startswith(f"{notice}: its script is ['../index.html']") for e in errors), errors)
         errors = self.tampered(searched)
         self.assertTrue(any("is a notice, which stays out of search" in e for e in errors), errors)
@@ -2209,14 +2267,15 @@ class MoveNoticeSiteTests(unittest.TestCase):
 
     def test_a_pull_request_s_check_takes_only_its_own_run_s_graph(self):
         # CI's same-run artifact: its producer is the checkout's HEAD. On a pull request, whether or not it changes the
-        # record, a graph of another commit is refused, whatever it holds; so is it with same_run, as on main's CI runs.
-        # Only an offline replay takes it, labelled, and certifies nothing.
+        # record, a graph of another commit is refused, whatever it holds; so is it with same_run, as on main's CI runs,
+        # and in a local run on main. Only an offline replay takes it, labelled, and certifies nothing.
         with tempfile.TemporaryDirectory() as directory:
             graph = self.foreign(directory)
             runs = {"changes the record": pages.check(self.site, graph, self.built(self.later),
                                                       pull_request=self.later),
                     "unrelated": pages.check(self.site, graph, self.built(self.head), pull_request=self.head),
-                    "main's CI run": pages.check(self.site, graph, self.out, same_run=True)}
+                    "main's CI run": pages.check(self.site, graph, self.out, same_run=True),
+                    "a local run on main": pages.check(self.site, graph, self.out)}
             notes: list[str] = []
             replay = pages.check(self.site, graph, self.out, offline=True, notes=notes)
         for name, errors in runs.items():
@@ -2277,8 +2336,7 @@ class MoveNoticeSiteTests(unittest.TestCase):
         self.assertIn("warning: moved index pages: unresolved: main's history cannot be read here: which paths main's "
                       "record has had cannot be established", lines)
         self.assertTrue(any(line.startswith("warning: moved index pages: judged again on what this check can read, "
-                                            "the record gives other rows or notices than the build") for line in lines),
-                        text)
+                                            "the record differs from the build's receipt") for line in lines), text)
         self.assertNotIn("not certified", text)
         self.assertIn("Every page of the site is unchanged apart from its Mathlib links and additions", text)
         status, text = self.run_check(self.later, history, ci=True)
@@ -2313,6 +2371,11 @@ class MoveNoticeSiteTests(unittest.TestCase):
             wrong = pages.Notice(OLD_TOPIC, "topic", True, "mathlib/NumberTheory/index.html", "Number theory")
             (copy / notice).write_text(pages.notice_page(wrong), encoding="utf-8")
 
+        def crlf(copy):
+            # The same page with CRLF line ends, which reading it as text would not tell apart.
+            page = copy / notice
+            page.write_bytes(page.read_bytes().replace(b"\n", b"\r\n"))
+
         history = mock.patch.object(pages.History, "introductions",
                                     side_effect=pages.Unavailable("main's history cannot be read here"))
         # A check that tries a fetch before it reads main's chain (its origin is none, so the fetch fails).
@@ -2326,7 +2389,8 @@ class MoveNoticeSiteTests(unittest.TestCase):
         fetching = mock.patch.object(pages.History, "walk", walk_after_a_fetch)
         expected = {deleted: f"{notice}: missing, a notice of the build's receipt",
                     extra: "mathlib/NumberTheory/stray/index.html: a notice that the build's receipt does not list",
-                    misdirected: f"{notice}: not the notice of the build's receipt"}
+                    misdirected: f"{notice}: not the notice of the build's receipt, byte for byte",
+                    crlf: f"{notice}: not the notice of the build's receipt, byte for byte"}
         for base in (None, self.head, self.later):
             for edit, error in expected.items():
                 for name, patches in (("read", ()), ("unreadable", (history,)), ("after a fetch", (fetching,))):
@@ -2335,15 +2399,19 @@ class MoveNoticeSiteTests(unittest.TestCase):
                         self.assertIn(error, errors)
                         self.assertFalse(error.startswith(pages.NOT_CERTIFIED))
         self.assertTrue(tried)
-        # The misdirected page is consistent in itself: only the receipt refuses it.
+        # The misdirected page is consistent in itself, and the CRLF one reads as the notice: only the receipt refuses
+        # them.
         with tempfile.TemporaryDirectory() as directory:
             copy = copy_site(self.out, Path(directory) / "out")
             misdirected(copy)
             self.assertEqual(pages.notice_problems(notice, (copy / notice).read_text()), [])
+            crlf(copy := copy_site(self.out, Path(directory) / "crlf"))
+            self.assertEqual((copy / notice).read_text(), (self.out / notice).read_text())
 
     def test_a_receipt_that_is_not_this_build_s_certifies_no_notice(self):
-        # No receipt, another build's receipt, and a receipt whose notice was changed together with the site (target,
-        # title and digest consistent): each fails, the last because its verified rows do not give that notice.
+        # No receipt, a receipt of another head, and a receipt whose notice was changed together with the site's page
+        # (target, title and digest consistent), each named by the report: each fails, the last because its verified
+        # rows do not give that notice.
         notice = pages.route_path(OLD_TOPIC)
         receipt = json.loads(pages.receipt_path(self.out).read_text())
 
@@ -2353,6 +2421,7 @@ class MoveNoticeSiteTests(unittest.TestCase):
         def other_head(copy):
             data = {**receipt, "inputs": {**receipt["inputs"], "head": "d" * 40}}
             pages.receipt_path(copy).write_text(json.dumps(data))
+            name_receipt(copy)
 
         def doctored(copy):
             wrong = pages.Notice(OLD_TOPIC, "topic", True, "mathlib/NumberTheory/index.html", "Number theory")
@@ -2362,6 +2431,7 @@ class MoveNoticeSiteTests(unittest.TestCase):
             item = next(item for item in data["notices"] if item["index"] == OLD_TOPIC)
             item.update(pages.notice_fields(wrong), sha256=hashlib.sha256(page.encode()).hexdigest())
             pages.receipt_path(copy).write_text(json.dumps(data))
+            name_receipt(copy)
 
         errors = self.tampered(no_receipt)
         self.assertTrue(any("the build's receipt of its notices cannot be read" in e for e in errors), errors)
@@ -2373,6 +2443,148 @@ class MoveNoticeSiteTests(unittest.TestCase):
                             for e in errors), errors)
         self.assertFalse([e for e in errors if "not the notice of the build's receipt" in e], errors)
 
+    def doctored(self, base: str | None, directory: str, edit) -> Path:
+        """A copy of the site built for ``base`` whose receipt ``edit`` changes (``edit(data, out)``, which keeps the
+        site's pages in step where it means to), named by the build's report as the build's own receipt would be."""
+        out = copy_site(self.built(base), Path(directory) / f"doctored-{base or 'main'}")
+        data = json.loads(pages.receipt_path(out).read_text())
+        edit(data, out)
+        pages.receipt_path(out).write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        name_receipt(out)
+        return out
+
+    @staticmethod
+    def omit(index: str):
+        """An edit that leaves out of the receipt the verified row of ``index`` and its notice, and the notice's page
+        out of the site, keeping the receipt consistent: its reservations follow, and its live plan's routes do not
+        change, as the route is vacant."""
+        def edit(data: dict, out: Path) -> None:
+            data["rows"] = [item for item in data["rows"] if item["index"] != index]
+            data["notices"] = [item for item in data["notices"] if item["index"] != index]
+            data["reservations"]["strong"] = [route for route in data["reservations"]["strong"] if route != index]
+            (out / pages.route_path(index)).unlink()
+        return edit
+
+    def test_a_receipt_that_omits_a_verified_row_with_its_notice_fails_where_the_record_can_be_read(self):
+        # The receipt leaves out a verified row and its notice, and the site the notice: consistent in itself, named by
+        # the report. Where this check reads the record in full, it judges that row verified, and the omission is a
+        # definite contradiction: an error in every mode, never a warning or "not certified". Where it cannot read
+        # main's history, it cannot tell the omission from a loss of evidence: a warning on main and on a pull request
+        # that does not change the record, "not certified" on one that does (the trust boundary).
+        history = mock.patch.object(pages.History, "introductions",
+                                    side_effect=pages.Unavailable("main's history cannot be read here"))
+        row = next(item for item in json.loads(pages.receipt_path(self.out).read_text())["rows"]
+                   if item["index"] == OLD_TOPIC)
+        contradiction = (f"the build's receipt contradicts the record as this check reads it: {row['path']}:"
+                         f"{row['number']}, verified here, is not in the build's receipt")
+        with tempfile.TemporaryDirectory() as directory:
+            for base, unreadable in ((None, 0), (self.head, 0), (self.later, pages.UNRESOLVED)):
+                out = self.doctored(base, directory, self.omit(OLD_TOPIC))
+                with self.subTest(base=base, history="read"):
+                    status, text = self.run_check(base, ci=True, out=out)
+                    self.assertEqual(status, pages.REFUSED, text)
+                    self.assertIn(contradiction, text.splitlines())
+                    self.assertFalse([line for line in text.splitlines() if "receipt does not list" in line
+                                      or line.startswith(pages.NOT_CERTIFIED)], text)
+                with self.subTest(base=base, history="unreadable"):
+                    status, text = self.run_check(base, history, ci=True, out=out)
+                    self.assertEqual(status, unreadable, text)
+                    self.assertNotIn("contradicts the record", text)
+                    self.assertIn("in ways that a change of evidence explains", text)
+
+    def test_a_receipt_that_misassociates_a_decision_fails(self):
+        # A verified row recorded as refused, with its notice gone from the receipt and the site; a row whose content is
+        # not its line's; and a row the record does not have: each a definite contradiction where the record is read.
+        def refused(data, out):
+            item = next(item for item in data["rows"] if item["index"] == "NumberTheory/elliptic")
+            item.update(state="refused", witness_position=None)
+            data["notices"] = [notice for notice in data["notices"] if notice["index"] != "NumberTheory/elliptic"]
+            data["reservations"]["strong"].remove("NumberTheory/elliptic")
+            (out / pages.route_path("NumberTheory/elliptic")).unlink()
+
+        def retitled(data, out):
+            next(item for item in data["rows"] if item["index"] == OLD_TOPIC)["title"] = "Another title"
+
+        def invented(data, out):
+            first = data["rows"][0]
+            data["rows"].append({**first, "number": 3, "index": "NumberTheory/invented", "state": "refused",
+                                 "witness_position": None})
+
+        rows = {item["index"]: f"{item['path']}:{item['number']}"
+                for item in json.loads(pages.receipt_path(self.out).read_text())["rows"]}
+        path = rows[OLD_TOPIC].rsplit(":", 1)[0]
+        expected = {refused: f"{rows['NumberTheory/elliptic']} is refused in the build's receipt and verified here",
+                    retitled: f"{rows[OLD_TOPIC]} reads otherwise in the build's receipt than here",
+                    invented: f"{path}:3, refused in the build's receipt, is no row of the record as read here"}
+        with tempfile.TemporaryDirectory() as directory:
+            for edit, line in expected.items():
+                for base in (None, self.head):
+                    with self.subTest(edit=edit.__name__, base=base):
+                        out = self.doctored(base, directory, edit)
+                        errors = pages.check(self.site, self.graph, out, pull_request=base)
+                        self.assertIn(f"the build's receipt contradicts the record as this check reads it: {line}",
+                                      errors)
+                        shutil.rmtree(out)
+
+    def test_the_receipt_must_be_the_one_the_build_s_report_names(self):
+        # The report next to OUT names the receipt by its SHA-256: a receipt written again (the same content, other
+        # bytes), a report of another head, or no report fails; check --report takes the report from elsewhere.
+        receipt = json.loads(pages.receipt_path(self.out).read_text())
+
+        def rewritten(copy):
+            pages.receipt_path(copy).write_text(json.dumps(receipt))
+
+        def other_report(copy):
+            report = json.loads(pages.report_path(copy).read_text())
+            report["moves"]["head"] = "d" * 40
+            pages.report_path(copy).write_text(pages.report_text(report))
+
+        def no_report(copy):
+            pages.report_path(copy).unlink()
+
+        errors = self.tampered(rewritten)
+        self.assertTrue(any("the receipt of the notices is not the one the build's report names" in e for e in errors),
+                        errors)
+        errors = self.tampered(other_report)
+        self.assertTrue(any("the build's report is of head 'dddddddddddd" in e for e in errors), errors)
+        errors = self.tampered(no_report)
+        self.assertTrue(any("the build's report, which names the receipt of its notices by its SHA-256, cannot be read"
+                            in e for e in errors), errors)
+        with tempfile.TemporaryDirectory() as directory:
+            copy = copy_site(self.out, Path(directory) / "out")
+            elsewhere = Path(directory) / "mathlib-pages-report.json"
+            pages.report_path(copy).rename(elsewhere)
+            self.assertEqual(pages.check(self.site, self.graph, copy, report=elsewhere), [])
+
+    def test_a_malformed_receipt_is_refused_before_it_is_used(self):
+        # A row listed twice, a state that is none, and a notice whose route would leave mathlib/: refused as no
+        # receipt, before any path it names is read; every notice in the site is then refused.
+        receipt = json.loads(pages.receipt_path(self.out).read_text())
+        cases = {
+            "listed twice": ({**receipt, "rows": receipt["rows"] + receipt["rows"][:1]}, "is listed twice"),
+            "no state": ({**receipt, "rows": [{**receipt["rows"][0], "state": "honoured"}] + receipt["rows"][1:]},
+                         "'honoured' is no state of a row"),
+            "a route out": ({**receipt, "notices": [{**receipt["notices"][0], "index": "../../outside",
+                                                     "path": "mathlib/../../outside/index.html"}]},
+                            "'../../outside' is no route of its own"),
+        }
+        for name, (data, reason) in cases.items():
+            def edit(copy, data=data):
+                pages.receipt_path(copy).write_text(json.dumps(data))
+                name_receipt(copy)
+
+            with self.subTest(case=name):
+                errors = self.tampered(edit)
+                self.assertTrue(any("the build's receipt of its notices cannot be read" in e and reason in e
+                                    for e in errors), errors)
+                self.assertTrue(any(e.endswith("a notice that the build's receipt does not list") for e in errors),
+                                errors)
+        # Every kind of target a notice can have is well formed: an index route, the root and a module page.
+        for target in (pages.route_path("NumberTheory"), pages.route_path(""), pages.module_path("Mathlib.Foo.Basic")):
+            with self.subTest(target=target):
+                item = {**receipt["notices"][0], "target": target}
+                self.assertIsNone(pages.receipt_shape({**receipt, "notices": [item]}))
+
     def test_a_change_of_evidence_between_build_and_check_with_the_site_intact(self):
         # The build read main's history and the check cannot (loss), or the build could not and the check can
         # (recovery): the site is the build's, so main and a pull request that does not change the record pass with a
@@ -2383,9 +2595,10 @@ class MoveNoticeSiteTests(unittest.TestCase):
             with self.subTest(change="loss", base=base):
                 found, text = self.run_check(base, history, ci=True)
                 self.assertEqual(found, status, text)
-                self.assertIn("judged again on what this check can read, the record gives other rows or notices than "
-                              "the build", text)
+                self.assertIn("judged again on what this check can read, the record differs from the build's receipt "
+                              "in ways that a change of evidence explains", text)
                 self.assertNotIn("receipt does not list", text)
+                self.assertNotIn("contradicts the record", text)
         with tempfile.TemporaryDirectory() as directory:
             for base, status in ((None, 0), (self.head, 0), (self.later, pages.UNRESOLVED)):
                 with self.subTest(change="recovery", base=base):
@@ -2396,8 +2609,9 @@ class MoveNoticeSiteTests(unittest.TestCase):
                                      (0, {"unresolved"}))
                     found, text = self.run_check(base, ci=True, out=out)
                     self.assertEqual(found, status, text)
-                    self.assertIn("judged again on what this check can read, the record gives other rows or notices "
-                                  "than the build", text)
+                    self.assertIn("judged again on what this check can read, the record differs from the build's "
+                                  "receipt in ways that a change of evidence explains", text)
+                    self.assertNotIn("contradicts the record", text)
 
     def test_an_offline_replay_is_labelled_and_refused_in_ci(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -2406,6 +2620,11 @@ class MoveNoticeSiteTests(unittest.TestCase):
             shutil.copytree(self.site, site)
             (site / "publication.json").write_text(json.dumps({"git_ref": "c" * 40}))
             out = Path(directory) / "out"
+            # A known foreign graph without --offline-replay: build refuses it, outside CI as in it.
+            with self.assertRaises(SystemExit) as refused:
+                quiet_build(site, graph, Path(directory) / "refused", MKDOCS)
+            self.assertIn("the graph is of cccccccccccc, not of this checkout's HEAD", str(refused.exception))
+            self.assertIn("--offline-replay", str(refused.exception))
             quiet_build(site, graph, out, MKDOCS, offline=True)
             receipt = json.loads(pages.receipt_path(out).read_text())
             self.assertEqual((receipt["inputs"]["offline_replay"], receipt["inputs"]["graph_producer"]),
@@ -2417,6 +2636,18 @@ class MoveNoticeSiteTests(unittest.TestCase):
                         contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
                     self.assertEqual(pages.main(["check", "--offline-replay", str(site), str(graph), str(out)]),
                                      expected, printed.getvalue())
+            # The same site checked locally, on main, without the flag: refused (exit 1), never a pass with a warning.
+            local = io.StringIO()
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "false",
+                                                                 "GITHUB_EVENT_NAME": "schedule"}))
+                stack.enter_context(contextlib.redirect_stdout(local))
+                stack.enter_context(contextlib.redirect_stderr(local))
+                status = pages.main(["check", str(site), str(graph), str(out)])
+            self.assertEqual(status, pages.REFUSED, local.getvalue())
+            # The refusal is the graph's own, an error line, not a warning beside the receipt's other inputs.
+            self.assertTrue(any(line.startswith("the graph is of cccccccccccc, not of this checkout's HEAD")
+                                for line in local.getvalue().splitlines()), local.getvalue())
             self.assertIn("offline replay: the graph is of cccccccccccc", printed.getvalue())
             self.assertIn("this check certifies nothing (exit 3)", printed.getvalue())
             self.assertIn("--offline-replay compares other inputs and certifies nothing: it is not for CI",

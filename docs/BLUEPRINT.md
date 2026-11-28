@@ -491,6 +491,10 @@ python scripts/build_mathlib_pages.py build site mathlib-graph site-full
 python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 ```
 
+Both take a site and a layer of the checkout's own commit. To compare artifacts
+of another commit, CI's say, pass `--offline-replay` to both, outside CI: the
+check then certifies nothing and exits with status 3.
+
 Module pages never move, but a taxonomy change can move an index page. A row
 of `scripts/mathlib-moves.d/`, verified on the run's graph where it was
 introduced, keeps a notice at the old address; a row that cannot be verified

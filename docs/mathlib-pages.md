@@ -300,13 +300,14 @@ was first used and whether each witness is on the chain, is established down to
 the floor or not at all: a chain that cannot be read down to it leaves the
 rows unresolved, never new or unchanged.
 
-In CI the graph is the run's own artifact: a pull request's check, whether or
-not the pull request changes the record, and any check run in GitHub Actions
-require the graph's producer to be the checkout's HEAD, and fail otherwise.
-Outside CI, `build --offline-replay` and `check --offline-replay` take a graph
-of another commit to compare older artifacts: the build's report and receipt
-say so, and the check says it certifies nothing and exits with status 3; in
-GitHub Actions, `--offline-replay` is refused.
+A site is built and checked on its own commit's graph: `build` and `check`
+refuse a graph whose producer is known to be another commit than the checkout's
+HEAD, on `main` and on any pull request, in CI and outside it; in CI, and on a
+pull request, a checkout with no commit fails the check too. Outside CI,
+`build --offline-replay` and `check --offline-replay` take a graph of another
+commit to compare older artifacts: the build's report and receipt say so, and
+the check says it certifies nothing and exits with status 3; in GitHub Actions,
+`--offline-replay` is refused.
 
 A shallow checkout, as CI's, reads first what it holds, the merge commit with
 its parents when the checkout keeps them, and fetches from `origin` without a
@@ -318,8 +319,11 @@ history since a date would not do: Git stops such a walk at any commit that a
 merged branch with an older commit forked from, however recent, so the chain it
 gives can stop short of the floor. Each git command, a fetch included, may take
 up to 10 minutes, and the commands that read `main`'s history for one
-judgement, a build's or a check's, 15 minutes in all; one that fails, or that
-the budget leaves unrun, leaves the rows unresolved, never new or unchanged.
+judgement, a build's or a check's, 15 minutes in all; that budget covers those
+git commands alone, not the rendering of the pages. A command that fails, or
+that the budget leaves unrun, leaves the rows unresolved, never new or
+unchanged, and is never read as an answer: a commit already found stays found,
+and an ancestry that cannot be read is unknown, not denied.
 
 ### Notices
 
@@ -346,27 +350,40 @@ report every row with its state, its reservation and its reason, the strong,
 weak and turned-away routes, and what each route shows in the built site, the
 head, the base and the graph.
 
-`build` also writes the receipt of its notices next to OUT, outside the
-published tree, as `OUT.notices.json` (`site-full.notices.json` in CI). It
-binds them to their inputs: the checkout's HEAD, the pull request's base,
-whether it is an offline replay, the site's commit, the graph's producer, pin
-and file digests, the taxonomy, the script, the modules with a page and the
-record's entries. It lists every row with its state, the live plan's
-reservations and index routes, and each notice with the SHA-256 of its page.
-`check` holds OUT to that receipt in every mode, on `main` as on any pull
-request: it refuses a receipt of other inputs, or one whose notices are not
-what its own verified rows give on its own live plan, and it requires each
-notice of the receipt, byte for byte, no other notice, every index page of
-that plan, no notice where the plan has a page, no notice in the search index,
-and each notice's link, refresh, canonical and script naming one address. A
-missing, extra or wrong notice always fails the check, whatever it can or
-cannot read of the record's history.
+`build` also writes, next to OUT and outside the published tree, the receipt
+of its notices, `OUT.notices.json`, and its report, `OUT.report.json`
+(`site-full.notices.json` and `site-full.report.json` in CI); `--report` writes
+the same report elsewhere too. The receipt lists every row with its state, the
+live plan's reservations and index routes, and each notice with the SHA-256 of
+its page, and records the build's inputs: the checkout's HEAD, the pull
+request's base, whether it is an offline replay, the site's commit, the graph's
+producer, pin and file digests, the taxonomy, the script, the modules with a
+page and the record's entries. The report names the receipt by its SHA-256.
 
-`check` also judges the record again, on what it can read, and compares that
-with the receipt. A difference there is a change of evidence, not of the site:
-on `main` and on a pull request that does not change the record it is a
-warning; on one that changes it, or whose change cannot be told, a line marked
-"not certified" (exit status 4). On a pull request, with `GITHUB_EVENT_NAME`
+`check` holds OUT to that receipt in every mode, on `main` as on any pull
+request. It takes the receipt only when it is the one the build's report names
+(`check --report` takes the report from elsewhere), well formed, of the same
+inputs, and consistent: its notices are what its verified rows give on its
+live plan. It requires each notice of the receipt, byte for byte, no other
+notice, every index page of that plan, no notice where the plan has a page, no
+notice in the search index, and each notice's link, refresh, canonical and
+script naming one address. A missing, extra or changed notice always fails
+the check, whatever it can or cannot read of the record's history.
+
+A receipt consistent in itself is not thereby the build's right decisions, and
+its inputs do not authenticate them: `check` also judges the record again, on
+what it can read, and reconciles the receipt's rows with it, row by row, by
+fragment and line. A definite contradiction fails the check in every mode: a
+row that this check judges from complete evidence, verified, refused or stored,
+and that the receipt leaves out, lists in another state or reads otherwise, or
+a row the receipt judged that the record, read in full here, does not have.
+Where the build or the check could not read what a row's judgement needs, the
+difference is a change of evidence: a warning on `main` and on a pull request
+that does not change the record, and a line marked "not certified" (exit
+status 4) on one that changes it, or whose change cannot be told. That is the
+limit of what `check` can tell: when it cannot read the record's history, it
+cannot tell a row the receipt left out from evidence it lost, and the site is
+then held to the receipt alone. On a pull request, with `GITHUB_EVENT_NAME`
 `pull_request` and its base read from `GITHUB_EVENT_PATH`, `check` fails on a
 new row that does not pass and, with exit status 4, on a record it cannot
 establish, when the pull request changes the record; a base it cannot read
@@ -398,7 +415,8 @@ record never fails `build`.
   `main`'s whole first-parent chain down to the floor, without blobs: about
   33,000 commits, 55 MB and a quarter of a minute when this was written, and
   about 3,000 commits more a day. It is bounded per judgement (15 minutes of
-  git commands, 10 for any one), and beyond that the rows are unresolved. A
+  the git commands that read it, 10 for any one; the rendering of the pages is
+  not counted), and beyond that the rows are unresolved. A
   trusted checkpoint would bound it by the history since then, as a follow-up:
   a commit of `main`'s first-parent chain recorded with the record's complete
   earlier state, every path occupied before it and how, the rows admitted
@@ -417,8 +435,10 @@ python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 
 `build` needs the site's MkDocs environment, since MkDocs renders each page's
 chrome with the site's theme, and refuses a layer of another ATLAS revision
-than the site's. The workflow's `build the Mathlib pages` job runs the tests,
-builds and checks the full site, keeping `main`'s for three days as the
+than the site's, or, without `--offline-replay`, of another commit than the
+checkout's ([Judging rows](#judging-rows)). The workflow's
+`build the Mathlib pages` job runs the tests, builds and checks the full site,
+keeping `main`'s for three days as the
 `blueprint-site-full` artifact, then packs and checks the GitHub Pages copy
 ([BLUEPRINT.md](BLUEPRINT.md#the-github-pages-copy)) and uploads it as a second
 Pages artifact, `github-pages-full`, once `scripts/pages_size.sh` has measured
