@@ -12,6 +12,7 @@ import
   MathlibExt.RepresentationTheory.Homological.GroupCohomology.SchreierTransferArbitraryLowDegree
 import
   MathlibExt.RepresentationTheory.Homological.GroupCohomology.SchreierTransferDegreeThreeNaturality
+import MathlibExt.RepresentationTheory.Homological.GroupCohomology.SchreierTransferNorm
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Prod
