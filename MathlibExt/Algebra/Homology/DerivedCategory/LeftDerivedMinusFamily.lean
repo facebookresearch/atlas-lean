@@ -50,7 +50,7 @@ def derived : I ⥤ (DerivedCategory.Minus C ⥤ DerivedCategory.Minus D) where
     rw [F.map_id]
     simp only [NatTrans.leftDerivedFunctorMinus, LeftDerivedMinus.underivedMap,
       LeftDerivedMinus.underived,
-      NatTrans.mapCochainComplexMinus_id, Functor.whiskerRight_id, Functor.leftDerivedNatTrans_id]
+      NatTrans.mapCochainComplexMinus_id, Functor.whiskerRight_id', Functor.leftDerivedNatTrans_id]
   map_comp f g := by
     rw [F.map_comp]
     dsimp only [NatTrans.leftDerivedFunctorMinus, LeftDerivedMinus.underivedMap]
@@ -74,7 +74,7 @@ def underived : I ⥤ (CochainComplex.Minus C ⥤ DerivedCategory.Minus D) where
     rw [F.map_id]
     simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
       NatTrans.mapCochainComplexMinus_id,
-      Functor.whiskerRight_id]
+      Functor.whiskerRight_id']
   map_comp f g := by
     rw [F.map_comp]
     simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
