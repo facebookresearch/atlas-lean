@@ -15,7 +15,6 @@
 - [Immigration Ratio](immigration-ratio.md)
 - [Family Intensity](family-intensity.md)
 - [Is Family Poisson Measure](is-family-poisson-measure.md)
-- [Poisson Mixture family Count](poisson-mixture-family-count.md)
 - [Poisson Family Ratio](poisson-family-ratio.md)
 - [Phi](phi.md)
 - [Coalescence times of a critical Galton–Watson process with immigration](coalescence-times-of-a-critical-galton-watson-process-with-immigration.md)
