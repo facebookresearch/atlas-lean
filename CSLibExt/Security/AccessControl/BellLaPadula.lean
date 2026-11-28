@@ -18,8 +18,9 @@ levels, and object classifications. Levels are partially ordered by dominance. S
 requires that every observation be within the subject's clearance, every access be permitted
 by the matrix, and for each untrusted subject every object it alters dominate every object it
 observes at the same time. We use the pairwise $*$-property from the exposition, not the
-refinement that compares each access to the subject's current level. No object hierarchy is
-needed, and the current level is recorded but not tested by these conditions.
+refinement that compares each access to the subject's current level. `State` records current
+levels but does not enforce the report's bound `currentLevel s ≤ clearance s`; these security
+conditions do not inspect the current level. No object hierarchy is needed.
 
 Actions are request–decision labelled transitions of `W`. Only steps occurring on a finite
 run from the initial state count as actions of the generated system. All states reachable
@@ -43,7 +44,8 @@ namespace Cslib.Security.AccessControl.BellLaPadula
 
 /-- **Bell–LaPadula state.** The set $b$ records triples (subject, object, attribute),
 $M(s,o)$ is the set of attributes permitted for subject $s$ and object $o$, and the level
-function gives each subject a clearance and current level and each object a classification. -/
+function gives each subject a clearance and current level and each object a classification.
+No inequality between the current level and clearance is imposed by the state type. -/
 structure State (Subject Object Attribute Level : Type*) where
   /-- The current access set $b$. -/
   accesses : Set (Subject × Object × Attribute)
@@ -81,6 +83,30 @@ secure, and trust exempts subjects only from the $*$-property. -/
 def Secure (observes alters : Set Attribute) (trusted : Set Subject)
     (z : State Subject Object Attribute Level) : Prop :=
   ∀ x ∈ z.accesses, AccessOK observes alters trusted z x
+
+variable {observes alters : Set Attribute} {trusted : Set Subject}
+  {z : State Subject Object Attribute Level}
+
+/-- **Access validity criterion.** A triple $(s,o,a)$ is valid exactly when $a$ is permitted
+by the matrix, observation is within clearance, and for an untrusted subject the classification
+of $o$ is at most that of every simultaneously altered object if $a$ observes and at least
+that of every simultaneously observed object if $a$ alters. -/
+lemma accessOK_iff {s : Subject} {o : Object} {a : Attribute} :
+    AccessOK observes alters trusted z (s, o, a) ↔
+      (a ∈ observes → z.classification o ≤ z.clearance s) ∧
+      a ∈ z.matrix s o ∧
+      (s ∉ trusted →
+        (a ∈ observes → ∀ p b, (s, p, b) ∈ z.accesses → b ∈ alters →
+          z.classification o ≤ z.classification p) ∧
+        (a ∈ alters → ∀ p b, (s, p, b) ∈ z.accesses → b ∈ observes →
+          z.classification p ≤ z.classification o)) :=
+  Iff.rfl
+
+/-- **State security criterion.** A state is secure exactly when each triple in its current
+access set passes the access validity test for that state. -/
+lemma secure_iff :
+    Secure observes alters trusted z ↔ ∀ x ∈ z.accesses, AccessOK observes alters trusted z x :=
+  Iff.rfl
 
 /-- **Basic security theorem of Bell and LaPadula.** Take partially ordered levels, sets of
 observing and altering attributes, a fixed set of trusted subjects, and a request–decision
