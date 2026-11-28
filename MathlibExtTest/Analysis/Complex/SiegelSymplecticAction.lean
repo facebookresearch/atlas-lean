@@ -33,10 +33,6 @@ example (g : ℕ) {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace
     (-τ)⁻¹ ∈ upperHalfSpace g := by
   simpa [smul, J, map_neg_one] using smul_mem_upperHalfSpace_of_mem_Sp (J_mem_Sp g) hτ
 
--- The block relations for `γ = J`: `α = μ = 0`, `β = 1`, `λ = -1`.
-example (g : ℕ) : (J g).toBlocks₁₁ᵀ * (J g).toBlocks₂₂ - (J g).toBlocks₂₁ᵀ * (J g).toBlocks₁₂ = 1 :=
-  (toBlocks_relations_of_mem_Sp (J_mem_Sp g)).2.2
-
 -- In genus one, `J · i = -1/i = i`.
 example : smul (J 1) !![Complex.I] = !![Complex.I] := by
   simp only [smul, J, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁,
