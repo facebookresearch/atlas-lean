@@ -25,7 +25,10 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Verification theorem for average-cost Markov decision processes](average-cost-optimality-inequality.md)
 - [Single-cue error-correction learning and zero-discount TD(0)](td0-with-zero-discount-is-error-correction-learning.md)
 - [Return-based off-policy learning](return-based-off-policy-learning/README.md)
+- [AIXI is incomputable, and its optimal policies are arithmetically hard](aixi-is-incomputable-and-arithmetically-hard.md)
 
+
+- [PAC exploration and generative planning](pac-and-generative-planning/README.md)
 
 - [Preference and group-relative policy optimization](preference-and-group-relative-optimization/README.md)
 
