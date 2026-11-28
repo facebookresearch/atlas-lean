@@ -10,6 +10,7 @@ ancestor probability, with replacement, when survival has positive probability.
 The event is $|\operatorname{range}(a)|=j$ for `a : Fin n → ℝ`, where `n` and `j`
 are arbitrary natural numbers. The definition uses extended nonnegative measure values;
 it assumes neither normalization of `P` nor measurability of `F` in its signature.
-Conditioning on a null event gives the zero measure. Normalizing a zero family measure
+If the conditioning event has measure zero or infinity, `cond` gives the zero measure.
+Normalizing a zero family measure
 also gives the zero measure; for $n=0$, the empty product is the point mass on the empty
 tuple and its label count is zero.

@@ -119,8 +119,10 @@ geometric variables $M_i$ with
 $\mathbb P(M_i=m)=(1-p)p^{m-1}$ for $m\ge1$, and form $\sum_{i=1}^N M_i$.
 The empty sum is zero. The construction mixes the finite product measures over $N$;
 `unitInterval.symm p` supplies Mathlib's success probability $1-p$, and each geometric
-variable is shifted by one. The definition also accepts $p=1$ with Mathlib's
-`geometricMeasure 0` convention; the Feller ancestor theorem only uses $p<1$. -/
+variable is shifted by one. At $p=1$, Mathlib uses a point mass at zero for
+`geometricMeasure 0`, so each shifted variable is one and the compound measure is
+$\operatorname{Poisson}(\nu)$. This library boundary convention is outside the Feller
+ancestor theorem's range $p<1$. -/
 noncomputable def polyaAeppliMeasure (ν : ℝ≥0) (p : unitInterval) : Measure ℕ :=
   Measure.sum fun l : ℕ => (poissonMeasure ν {l}) •
     Measure.map (fun m : Fin l → ℕ => ∑ i, (m i + 1))
@@ -136,7 +138,8 @@ ancestor probability, with replacement, when survival has positive probability.
 The event is $|\operatorname{range}(a)|=j$ for `a : Fin n → ℝ`, where `n` and `j`
 are arbitrary natural numbers. The definition uses extended nonnegative measure values;
 it assumes neither normalization of `P` nor measurability of `F` in its signature.
-Conditioning on a null event gives the zero measure. Normalizing a zero family measure
+If the conditioning event has measure zero or infinity, `cond` gives the zero measure.
+Normalizing a zero family measure
 also gives the zero measure; for $n=0$, the empty product is the point mass on the empty
 tuple and its label count is zero. -/
 noncomputable def sampleAncestorProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
