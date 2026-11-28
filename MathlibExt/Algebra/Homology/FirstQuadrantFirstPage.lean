@@ -21,7 +21,7 @@ by EInt = ℤ ∪ {−∞,+∞}. The pth consecutive interval has lower index
 p−1 and upper index p.
 
 Its relative homology in cochain degree −p−q is the first-page object:
-E¹_(p,q) ≅ H_(−p−q)(Cone(F_(p−1) → F_p)).
+E¹_(p,q) ≅ H^{−p−q}(Cone(F_(p−1) → F_p)).
 The chain-to-cochain extension places total degree n at degree −n.
 At p=0 the lower filtration stage is F_(−1)=0, so the formula
 includes the zeroth column. The category object and morphism
@@ -63,7 +63,7 @@ theorem horizontalFirstPageIndex_le (p : ℕ) :
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category, the relative first-page object is
-H_(−p−q)(Cone(F_(p−1) → F_p)), for p,q ≥ 0.
+H^{−p−q}(Cone(F_(p−1) → F_p)), for p,q ≥ 0.
 It is the complete spectral object's interval homology after total
 chain degree n is reindexed as cochain degree −n. -/
 abbrev horizontalFirstPageRelativeHomology (p q : ℕ) : C :=
@@ -72,14 +72,14 @@ abbrev horizontalFirstPageRelativeHomology (p q : ℕ) : C :=
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category C and p,q ≥ 0, the horizontal spectral sequence has
-E¹_(p,q) ≅ H_(−p−q)(Cone(F_(p−1) → F_p)).
+E¹_(p,q) ≅ H^{−p−q}(Cone(F_(p−1) → F_p)).
 The finite indices are p−1 and p in EInt, so p=0 uses the zero
 lower filtration stage. -/
 noncomputable def horizontalFirstPageXIso (p q : ℕ) :
     ((horizontalFirstQuadrantSpectralSequence K).page 1).X (p, q) ≅
       horizontalFirstPageRelativeHomology K p q :=
   (horizontalCompleteFiltrationSpectralObject K).spectralSequenceFirstPageXIso
-    CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological
+    CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
     (p, q)
     (horizontalFirstPageLowerIndex p)
     (horizontalFirstPageUpperIndex p)
