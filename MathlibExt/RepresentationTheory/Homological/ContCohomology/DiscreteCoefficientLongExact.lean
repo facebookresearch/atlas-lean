@@ -2002,15 +2002,13 @@ def discreteCoefficientGroupLongSequenceMap
   let XT : ComposableArrows C 5 :=
     ComposableArrows.mk₅ (HT₀.map T.f) (HT₀.map T.g)
       (discreteCoefficientConnecting.{z, max v w} T hT n) (HT₁.map T.f) (HT₁.map T.g)
-  let app : ∀ i : Fin 6, XS.obj i ⟶ XT.obj i := by
-    intro i
-    fin_cases i
-    · exact a₀
-    · exact a₁
-    · exact a₂
-    · exact a₃
-    · exact a₄
-    · exact a₅
+  let app : ∀ i : Fin 6, XS.obj i ⟶ XT.obj i := fun
+    | ⟨0, _⟩ => a₀
+    | ⟨1, _⟩ => a₁
+    | ⟨2, _⟩ => a₂
+    | ⟨3, _⟩ => a₃
+    | ⟨4, _⟩ => a₄
+    | ⟨5, _⟩ => a₅
   exact ComposableArrows.homMk (F := XS) (G := XT) app (by
     intro i hi
     have h : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
