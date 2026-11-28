@@ -54,13 +54,17 @@ example : HasSquareElementarySymmetricFunctions 144448644096 19200259225 1191258
   norm_num only at h
   exact h
 
--- A special case of the two-check criterion, using the independently proved family (3.3).
-example : HasSquareElementarySymmetricFunctions 0 1 0 ↔
-    IsSquare (0 + 1 + 0 : ℤ) ∧ IsSquare (0 * 1 + 1 * 0 + 0 * 0 : ℤ) := by
-  constructor
-  · intro _
-    exact ⟨⟨1, by decide⟩, ⟨0, by decide⟩⟩
-  · intro _
-    exact hasSquareElementarySymmetricFunctions_family33 1 0
+-- The public theorem also covers the equal-absolute-value and zero-parameter cases.
+example : HasSquareElementarySymmetricFunctions 0 262144 0 ∧
+    IsSquare (0 : ℤ) ∧ IsSquare (262144 : ℤ) ∧ IsSquare (0 : ℤ) := by
+  have h := hasSquareElementarySymmetricFunctions_family332_and_entries_square 1 (-1)
+  norm_num only at h
+  exact h
+
+example : HasSquareElementarySymmetricFunctions 0 1 0 ∧
+    IsSquare (0 : ℤ) ∧ IsSquare (1 : ℤ) ∧ IsSquare (0 : ℤ) := by
+  have h := hasSquareElementarySymmetricFunctions_family332_and_entries_square 0 1
+  norm_num only at h
+  exact h
 
 end MathlibExtTest.NumberTheory.ThreeIntegersSymmetricSquaresFamily332
