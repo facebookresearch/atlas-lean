@@ -54,7 +54,9 @@ private lemma perm_cases (σ : Equiv.Perm (Fin 2)) :
         rw [he, Equiv.Perm.decomposeFin_symm_of_one]
   fin_cases i
   · left
-    simpa using hσ
+    apply Equiv.ext
+    intro j
+    simpa using congrArg (fun e : Equiv.Perm (Fin 2) => e j) hσ
   · right
     exact hσ
 
@@ -77,7 +79,7 @@ private lemma native_signed_word :
   classical
   rw [exteriorPower.toTensorPower_apply_ιMulti, perms_univ,
     Finset.sum_insert (by simpa using one_ne_swap), Finset.sum_singleton]
-  simp [Function.comp_def]
+  simp [Function.comp_def, sub_eq_add_neg]
 
 example : tensorCoordinate
     (exteriorPower.toTensorPower ℤ V 2 (exteriorPower.ιMulti ℤ 2 basisWord)) = 1 := by
@@ -104,7 +106,7 @@ private lemma twiceTensor_in_kernel :
     twiceTensor ∈ LinearMap.ker (TensorPower.quotientMap evenSubmodule 1) := by
   rw [TensorPower.quotientMap_ker]
   exact Submodule.subset_span
-    ⟨fun _ : Fin 1 => (2 : ℤ), ⟨0, Submodule.subset_span (by simp [evenSubmodule])⟩, rfl⟩
+    ⟨fun _ : Fin 1 => (2 : ℤ), ⟨0, Submodule.subset_span (by simp)⟩, rfl⟩
 
 example : TensorPower.quotientMap evenSubmodule 1 twiceTensor = 0 :=
   twiceTensor_in_kernel
@@ -149,7 +151,7 @@ private lemma projectors_orthogonal (i j : ℕ) :
     (projectors i).comp (projectors j) = if i = j then projectors i else 0 := by
   classical
   unfold projectors
-  split_ifs <;> subst_vars <;> ext x <;>
+  split_ifs <;> subst_vars <;> ext <;>
     simp_all [firstProjector, secondProjector, LinearMap.comp_apply]
 
 private lemma projectors_support (i : ℕ) (hi : 1 < i) : projectors i = 0 := by
