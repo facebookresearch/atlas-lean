@@ -225,7 +225,7 @@ private lemma includeSecond_left (r x : M) : includeSecond (r • x) = r • inc
 
 private instance : SMulCommClass M Mᵐᵒᵖ (M × M) where
   smul_comm r s x := by
-    ext
+    apply Prod.ext
     · exact (mul_assoc r x.1 s.unop).symm
     · exact (mul_assoc r x.2 s.unop).symm
 
@@ -372,6 +372,10 @@ private def groupProductCurry :
     change (m * r.unop) * n = m * (r.unop * n)
     exact mul_assoc m r.unop n
 
+private def groupProductCurryCat : MR ⟶ ModuleCat.BalancedTensor.groupHomObj M ML IG := by
+  letI := ChainComplex.homGroupModule M ML IG
+  exact ModuleCat.ofHom groupProductCurry
+
 private def productGroup : ((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).obj ML ⟶ IG :=
   ModuleCat.BalancedTensor.groupUncurry M MR ML IG groupProductCurry
 
@@ -456,8 +460,10 @@ example :
   simp only [ModuleCat.BalancedTensorRight.tensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   change ((ModuleCat.BalancedTensorRight.tensorHomEquiv M M M MR MR).symm
     (ModuleCat.ofHom productCurry)).hom (mk ℤ M M M e01 e10) = e00
-  rw [ModuleCat.BalancedTensorRight.tensorHomEquiv_symm_mk]
-  exact e01_mul_e10
+  let g : MR ⟶ ModuleCat.BalancedTensorRight.homObj M M M MR :=
+    ModuleCat.ofHom productCurry
+  exact (ModuleCat.BalancedTensorRight.tensorHomEquiv_symm_mk M M M MR MR
+    g e01 e10).trans e01_mul_e10
 
 example :
     ((ModuleCat.BalancedTensor.groupTensorHomEquiv M MR ML IG).symm groupProductCurry).hom
@@ -471,14 +477,14 @@ example :
 
 example :
     (((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG).symm
-      (ModuleCat.ofHom groupProductCurry)).hom (bifunctorPure M MR ML e01 e10) = e00 := by
+      groupProductCurryCat).hom (bifunctorPure M MR ML e01 e10) = e00 := by
   simp only [ModuleCat.BalancedTensor.groupTensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   change productGroup.hom (bifunctorPure M MR ML e01 e10) = e00
   exact (productGroup_pure e01 e10).trans e01_mul_e10
 
 example :
     (((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG).symm
-      (ModuleCat.ofHom groupProductCurry)).hom (bifunctorPure M MR ML e10 e01) = e11 := by
+      groupProductCurryCat).hom (bifunctorPure M MR ML e10 e01) = e11 := by
   simp only [ModuleCat.BalancedTensor.groupTensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   change productGroup.hom (bifunctorPure M MR ML e10 e01) = e11
   exact (productGroup_pure e10 e01).trans e10_mul_e01
