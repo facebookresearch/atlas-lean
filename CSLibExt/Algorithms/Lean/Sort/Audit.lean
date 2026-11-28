@@ -20,9 +20,7 @@ public import Cslib.Algorithms.Lean.Query.Sort.Merge.Bounds
 Lane-facing restatements of the library sorting and selection results.
 For each algorithm the adapter records the correctness statement and
 the per-input cost bound the library proves, with one selection: the
-radix adapter leaves out the provider's numeric-order conjunct. The
-charged
-primitive named in each module's own `Cost model` note. No new sorting
+radix adapter leaves out the provider's numeric-order conjunct. No new sorting
 proofs are added here.
 
 ## Cost model
@@ -36,7 +34,7 @@ no worst-case functional and no machine-time claim.
 
 ## Gate report
 
-The library proves the upper bounds adapted above. A matching
+The library proves the upper bounds adapted below. A matching
 lower bound exists in cslib's query model:
 `Cslib.Query.mergeSort_lowerBound` gives worst-case query complexity
 at least `⌈log₂(n!)⌉` (over infinite element types) for the same underlying
@@ -44,7 +42,9 @@ at least `⌈log₂(n!)⌉` (over infinite element types) for the same underlyin
 which is `Ω(n log n)`. It is stated in the `FreeM` query-cost
 model, not in `TimeM` ticks, and no bridge between the two charge
 models is claimed here. No expected-cost refinement of these
-per-input bounds is claimed.
+per-input bounds is claimed. Median-of-medians existence in range is the
+library's own `medianOfMedians_exists`, already public in this namespace,
+so it is cited here rather than restated.
 
 ## References
 
@@ -109,7 +109,7 @@ theorem radixSort_linear_time {α : Type u} {b d : Nat} (digits : α → _root_.
     (radixSort digits input hb).time ≤ d * (7 * input.size + 3 * b) := by
   exact radixSort_time digits input hb
 
-/-- **Median-of-medians rank.** `medianOfMedians` returns an element of rank `k`. -/
+/-- **Median-of-medians rank.** If `medianOfMedians` returns an element, it has rank `k`. -/
 theorem medianOfMedians_rank {α : Type u} [LinearOrder α] {xs : List α} {k : Nat}
     {x : α} (hresult : (medianOfMedians xs k).ret = some x) :
     x ∈ xs ∧ xs.countP (fun y => decide (y < x)) ≤ k ∧
