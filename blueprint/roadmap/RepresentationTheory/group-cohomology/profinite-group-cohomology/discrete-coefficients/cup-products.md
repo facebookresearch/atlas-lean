@@ -48,3 +48,7 @@ This node is still to be broken down. A good expansion states and links:
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §4, pp. 36–44, Propositions
   (1.4.1)–(1.4.5) and Corollary (1.4.6); Chapter I, §5, Proposition (1.5.3); Chapter II, §7, the cup product of
   continuous cochains, pp. 137–138.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Definition 1.9.1.
+- J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
+  Chapter II, §4.

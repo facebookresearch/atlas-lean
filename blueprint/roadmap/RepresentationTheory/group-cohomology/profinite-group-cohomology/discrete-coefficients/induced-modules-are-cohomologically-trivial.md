@@ -31,4 +31,13 @@ This node is still to be broken down. A good expansion states and links:
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §3, Definition (1.3.5) and
   Proposition (1.3.6), p. 31, and Proposition (1.3.7) with its proof, p. 32; Chapter I, §1, Exercise 4 is cited
-  as Neukirch–Schmidt–Wingberg cite it in the proof of (1.3.6), not read here.
+  as Neukirch–Schmidt–Wingberg cite it in the proof of (1.3.6), not read here. The statements, pp. 31–32:
+
+  > (1.3.6) Proposition. … (ii) An induced $G$-module $A$ is also an induced $H$-module for every closed subgroup
+  > $H$ of $G$, and if $H$ is normal, then $A^H$ is an induced $G/H$-module.
+  >
+  > (1.3.7) Proposition. The induced $G$-modules $M = \operatorname{Ind}_G(A)$ are cohomologically trivial. If $G$ is
+  > finite, we have moreover $\hat H^n(G, M) = 0$ for all $n \in \mathbb{Z}$.
+  >
+  > (from the proof of (1.3.7)) If $H$ is a closed subgroup of $G$, then by (1.3.6) we may write
+  > $\operatorname{Ind}_G(A) = \operatorname{Ind}_H(B)$ and get $H^n(H, \operatorname{Ind}_G(A)) = 0$.

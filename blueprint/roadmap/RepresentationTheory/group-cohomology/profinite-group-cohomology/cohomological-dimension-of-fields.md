@@ -32,4 +32,10 @@ equivalent:
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter VI, §5, Proposition (6.5.11) and its
-  proof, p. 365.
+  proof, p. 366, where $\overline{K} = \bar k$ for $K$ inside $\bar k$:
+
+  > (6.5.11) Proposition. For a field $k$ such that $\operatorname{char}(k) \ne p$, and for a natural number
+  > $n \in \mathbb{N}$, the following conditions are equivalent. (i) $\operatorname{cd}_p(k) \le n$, (ii)
+  > $H^{n+1}(K, \overline{K}^\times)(p) = 0$ and $H^n(K, \overline{K}^\times)$ is $p$-divisible for every algebraic
+  > extension $K|k$, (iii) $H^{n+1}(K, \overline{K}^\times)(p) = 0$ and $H^n(K, \overline{K}^\times)$ is $p$-divisible
+  > for every finite separable extension $K|k$.

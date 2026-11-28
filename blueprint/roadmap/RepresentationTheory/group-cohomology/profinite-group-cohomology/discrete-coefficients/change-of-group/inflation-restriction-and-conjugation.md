@@ -32,3 +32,5 @@ representation.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §5, the compatible pairs, p. 45, and
   1. Conjugation, 2. Inflation and 3. Restriction, pp. 46–47.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Definition 2.2.17 and the remarks after it, with Definition 1.8.6 and Proposition 1.8.12.

@@ -27,6 +27,11 @@ $$
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §5, Corollary (1.5.7), first formula,
-  p. 51.
+  p. 51:
+
+  > (1.5.7) Corollary. If $U$ is an open subgroup of $G$, then $\operatorname{cor}^U_G \circ \operatorname{res}^G_U = (G : U)$.
+  > …
+  > The first formula is trivial in dimension zero and follows for arbitrary dimension by dimension shifting.
+
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
-  Chapter II, proof of Proposition 1.30, p. 70, for the argument through Shapiro's lemma.
+  Chapter II, Proposition 1.30 and its proof, p. 70, for the argument through Shapiro's lemma.

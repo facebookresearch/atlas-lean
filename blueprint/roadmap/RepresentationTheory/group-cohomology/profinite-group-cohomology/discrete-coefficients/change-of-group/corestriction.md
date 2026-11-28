@@ -39,4 +39,4 @@ For abstract groups and a subgroup of finite index, the same construction is
   p. 47.
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
   Chapter II, Example 1.29, p. 70 (corestriction as the map induced by $\varphi \mapsto \sum_s s\varphi(s^{-1})$
-  composed with Shapiro's isomorphism).
+  composed with Shapiro's isomorphism), with Chapter II, §4, for profinite groups.

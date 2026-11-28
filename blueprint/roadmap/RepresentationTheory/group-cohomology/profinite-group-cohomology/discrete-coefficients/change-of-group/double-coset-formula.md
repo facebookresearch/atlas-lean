@@ -37,4 +37,12 @@ $N_{G/V} a = \sum_\sigma N_{U/U \cap \sigma V\sigma^{-1}}(\sigma a)$ for $a \in 
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §5, Proposition (1.5.6) with its
-  proof, p. 51.
+  proof, p. 51:
+
+  > (1.5.6) Proposition. If $U$, $V$ are closed subgroups of $G$, with $V$ open, and if $\sigma$ runs through a
+  > system of representatives of the (finite) double coset decomposition $G = \dot\bigcup_\sigma U \sigma V$, then we
+  > have the double coset formula
+  > $\operatorname{res}^G_U \circ \operatorname{cor}^V_G = \sum_\sigma \operatorname{cor}^{U \cap \sigma V \sigma^{-1}}_U \circ \sigma_* \circ \operatorname{res}^V_{V \cap \sigma^{-1} U \sigma}$.
+  >
+  > (from the proof) Therefore we have to prove the formula
+  > $N_{G/V} a = \sum_\sigma N_{U/U \cap \sigma V \sigma^{-1}}(\sigma a)$.

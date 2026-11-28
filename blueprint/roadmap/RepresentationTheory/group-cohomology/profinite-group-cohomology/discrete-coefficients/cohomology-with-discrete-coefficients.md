@@ -45,3 +45,7 @@ form $C(G, C(G, \dots, C(G, A)))$, which for the compact group $G$ is $C(G^{n+1}
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §2, pp. 12–14 (the standard
   resolution, homogeneous cochains, Definition (1.2.2) and the inhomogeneous cochains); Chapter II, §7, (2.7.1)
   and the remark after it, p. 137.
+- J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
+  Chapter II, §1 and §4.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Definition 2.2.11.

@@ -40,3 +40,5 @@ This node is still to be broken down. A good expansion states and links:
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §4, Theorem (2.4.1) and its
   proof, pp. 111–112; Chapter II, §§1–3 (table of contents, pp. 97–110).
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, Theorem 0.3, p. 5, and Example 0.7, p. 7.

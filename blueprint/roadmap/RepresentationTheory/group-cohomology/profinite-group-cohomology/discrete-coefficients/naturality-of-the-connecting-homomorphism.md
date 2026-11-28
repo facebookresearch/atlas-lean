@@ -35,3 +35,5 @@ $G$-modules.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §3, Proposition (1.3.3) and its
   proof, and the definition of an exact $\delta$-functor that follows it, pp. 28–29.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Theorem 2.2.13 (with Theorem 1.2.13) and Remark 1.2.15.
