@@ -16,6 +16,7 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Multi-armed bandits](multi-armed-bandits/README.md)
 - [Sample complexity and exploration](sample-complexity-and-exploration/README.md)
 - [Stochastic approximation and temporal-difference learning](temporal-difference-learning/README.md)
+- [Online regret and exploration](online-regret-and-exploration/README.md)
 - [Policy gradient theorem](policy-gradient-theorem.md)
 
 - [Bellman values are expected discounted returns](bellman-values-are-expected-discounted-returns.md)
