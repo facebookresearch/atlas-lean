@@ -16,6 +16,7 @@ public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.Tactic
 
 /-!
@@ -43,6 +44,9 @@ private abbrev i : I := Discrete.mk ()
 private abbrev M : I ⥤ C := (Functor.const I).obj N
 private abbrev Γ : (I ⥤ C) ⥤ C := lim
 
+private instance : Γ.PreservesZeroMorphisms := inferInstance
+private instance : Γ.Additive := Functor.additive_of_preserves_binary_products Γ
+
 private instance : EnoughInjectives (I ⥤ C) :=
   enoughInjectives_functorCategory_of_products (I := I) (C := C)
 
@@ -57,7 +61,7 @@ private def cone : Cone M where
 
 private def intoLimit : N ⟶ limit M := limit.lift M cone
 private lemma intoLimit_π : intoLimit ≫ limit.π M i = 𝟙 N := limit.lift_π _ _
-private def limitThree : limit M := intoLimit.hom 3
+private def limitThree : (limit (C := C) M : C) := intoLimit.hom 3
 
 private lemma limit_value : (limit.π M i).hom limitThree = (3 : ℤ) :=
   congrArg (fun f : N ⟶ N => f.hom (3 : ℤ)) intoLimit_π
