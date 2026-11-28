@@ -27,15 +27,16 @@ Graduate electrochemistry. Chronoamperometry (and the related potentiostatic int
 
 ## Depends on
 
-None.
+- [Error function](../../../Biology/mathematical-neuroscience/siegert-mean-first-passage-formula/erf.md)
 
 ## Proof depends on
 
 - [Fundamental solution of the heat equation](../../../Analysis/partial-differential-equations/heat-equation/heat-kernel.md)
+- [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md)
 
 ## Expansion
 
-Proof idea (Lecture 19, Sec. 2.1, which calls the profile the exact solution): $\partial_xc=2(c_0-c_1)\Phi(Dt,x)$ with $\Phi$ the one-dimensional heat kernel, so $c$ solves the heat equation, $\operatorname{erf}(z)\to1$ as $z\to+\infty$ and $\operatorname{erf}(0)=0$ give the two limits, and $\partial_x\operatorname{erf}(x/2\sqrt{Dt})|_{x=0}=1/\sqrt{\pi Dt}$ gives the current. Missing prerequisite in the graph: the error function, with its derivative $\frac{2}{\sqrt\pi}e^{-z^2}$ and its limit $1$ at $+\infty$. That the profile is the only bounded solution with these pointwise data is not part of this page: it would need a uniqueness theorem for the heat equation on the half-line with Dirichlet data that are discontinuous at the corner, which the graph does not have (the existing whole-line results assume continuous initial data, and the odd reflection of $c-c_1$ has a jump at $x=0$ when $c_1\ne c_0$).
+Proof idea (Lecture 19, Sec. 2.1, which calls the profile the exact solution): $\partial_xc=2(c_0-c_1)\Phi(Dt,x)$ with $\Phi$ the one-dimensional heat kernel, so $c$ solves the heat equation, $\operatorname{erf}(z)\to1$ as $z\to+\infty$ and $\operatorname{erf}(0)=0$ give the two limits, and $\partial_x\operatorname{erf}(x/2\sqrt{Dt})|_{x=0}=1/\sqrt{\pi Dt}$ gives the current. Remaining decomposition: record reusable prerequisites for the error-function derivative $\frac{2}{\sqrt\pi}e^{-z^2}$ and its normalized half-line limit $1$ at $+\infty$. The derivative follows from the fundamental theorem of calculus applied to the linked error-function integral; the limit follows from convergence of the truncated Gaussian integral, evenness and the linked full-line Gaussian normalization. These are routine proof steps, not an additional uniqueness claim. That the profile is the only bounded solution with these pointwise data is not part of this page: it would need a uniqueness theorem for the heat equation on the half-line with Dirichlet data that are discontinuous at the corner, which the graph does not have (the existing whole-line results assume continuous initial data, and the odd reflection of $c-c_1$ has a jump at $x=0$ when $c_1\ne c_0$).
 
 ## Sources
 
