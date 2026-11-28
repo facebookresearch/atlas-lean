@@ -1,12 +1,12 @@
 # The future distribution coefficient
 
-Let $X$ and $A$ be the finite nonempty state and action sets of a Markov
-decision process. Write $p(x,a,y)$ for the real probability of moving from
-$x$ to $y$ under action $a$, with $p(x,a,y)\ge 0$ for every $x,y\in X$ and
-$a\in A$ and $\sum_{y\in X}p(x,a,y)=1$ for each $(x,a)$. Let $\nu$ and $\mu$
-be probability mass functions on $X$, each with nonnegative entries summing
-to $1$. Regard them as row vectors indexed by $X$, with $\nu$ the initial
-law and $\mu$ the reference law.
+Let $X$ be a finite set of states and $A$ a set of actions of a Markov
+decision process. Write $p(x,a,y)$ for its real transition weight from $x$
+to $y$ under action $a$, for $x,y\in X$ and $a\in A$. No sign or
+normalization condition is imposed on these weights, and the rewards of the
+process play no role. Let $\nu$ and $\mu$ be probability vectors on $X$,
+each with nonnegative entries summing to $1$. Regard them as row vectors
+indexed by $X$, with $\nu$ the initial law and $\mu$ the reference law.
 
 For a deterministic decision rule $\pi:X\to A$, use the transition matrix
 $P^\pi$ with entries $P^\pi(x,y)=p(x,\pi(x),y)$. For an integer $m\ge 1$,
@@ -17,25 +17,29 @@ The future distribution concentration coefficient at time $m$ is the
 extended nonnegative real
 
 $$
-c(m)=\max_{\pi_1,\ldots,\pi_m:X\to A,\ y\in X}
-\frac{(\nu P^{\pi_1}P^{\pi_2}\cdots P^{\pi_m})(y)}{\mu(y)}.
+c(m)=\sup_{\pi_1,\ldots,\pi_m:X\to A,\ y\in X}
+\frac{\big[(\nu P^{\pi_1}P^{\pi_2}\cdots P^{\pi_m})(y)\big]_+}{\mu(y)},
 $$
 
-When $\mu(y)>0$ the ratio is the ordinary quotient. At $\mu(y)=0$, use
+where $[u]_+=\max(u,0)$ and the supremum is taken in $[0,\infty]$; it is
+$0$ when there is no decision rule, that is, when $A$ is empty. When
+$\mu(y)>0$ the ratio is the ordinary quotient. At $\mu(y)=0$, use
 $0/0=0$ and $u/0=+\infty$ for every positive numerator $u$.
 
 Separately, set $c(0)=1$ by convention, independently of $\nu$ and $\mu$.
 The ratio formula is only for positive times.
 
-## Depends on
+## Remarks
 
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Transition matrix of a stationary policy](../../../heuristic-search-and-planning/stochastic-shortest-path-problems/transition-matrix.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites; this page is a definition.
+Munos's Definition 5.1 takes $X$ and $A$ finite and nonempty and the
+weights stochastic: $p(x,a,y)\ge 0$ for every $x,y\in X$ and $a\in A$, and
+$\sum_{y\in X}p(x,a,y)=1$ for each $(x,a)$, so that $p(x,a,y)$ is the
+probability of moving from $x$ to $y$ under action $a$. Then the weights
+$\nu P^{\pi_1}\cdots P^{\pi_m}$ form a probability vector
+([Future State Weights stochastic](future-state-weights-stochastic.md)), so
+the positive part changes nothing, and the supremum is attained
+([Exists future Weight Ratio eq coefficient](exists-future-weight-ratio-eq-coefficien.md)):
+it is the maximum that the source writes.
 
 ## Sources
 
