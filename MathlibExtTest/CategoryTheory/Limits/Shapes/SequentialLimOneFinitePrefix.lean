@@ -45,7 +45,7 @@ private theorem transition_tail (n : ℕ) (hn : 1 ≤ n) :
     A.map (homOfLE (Nat.le_succ n)).op = 𝟙 V := by
   have h : n ≠ 0 := by omega
   have ht : A.map (homOfLE (Nat.le_succ n)).op = transition n :=
-    Functor.ofOpSequence_map_homOfLE_succ transition n
+    Functor.ofOpSequence_map_homOfLE_succ (C := C) (X := fun _ => V) transition n
   exact ht.trans (by simp [transition, h])
 
 private theorem tail_section_law (n : ℕ) (hn : 1 ≤ n) :
@@ -61,6 +61,7 @@ private def candidate (n : ℕ) : sequentialProduct A ⟶ V :=
 example : candidate 0 = π 0 := by
   simp only [candidate, sequentialDifferenceEventuallySectionCoordinate, Nat.reduceLT,
     ite_true, Nat.reduceSub, prefixDifferenceCoordinate, zero_comp, add_zero, π]
+  rfl
 
 example : candidate 1 = 0 := by
   change sequentialDifferenceEventuallySectionCoordinate A 1 tailSection 1 = 0
@@ -76,6 +77,7 @@ example : candidate 2 = -π 1 := by
   rw [sequentialDifferenceSectionCoordinate_succ, hc]
   have he : extendedTransitionSection A 1 tailSection 1 = (𝟙 V) := by
     simp [extendedTransitionSection, tailSection]
+    rfl
   rw [he]
   exact (Category.comp_id _).trans (zero_sub (π 1))
 
@@ -94,7 +96,7 @@ private theorem tail_surjective (n : ℕ) (hn : 1 ≤ n) :
 private theorem first_transition_zero :
     A.map (homOfLE (Nat.le_succ 0)).op = (0 : V ⟶ V) := by
   have ht : A.map (homOfLE (Nat.le_succ 0)).op = transition 0 :=
-    Functor.ofOpSequence_map_homOfLE_succ transition 0
+    Functor.ofOpSequence_map_homOfLE_succ (C := C) (X := fun _ => V) transition 0
   exact ht.trans (by simp [transition])
 
 example : ¬ Function.Surjective (U.map (homOfLE (Nat.le_succ 0)).op) := by
@@ -129,7 +131,7 @@ private theorem leg_successor (n : ℕ) :
   | zero =>
       have ht := first_transition_zero
       change three ≫ A.map (homOfLE (Nat.le_succ 0)).op = (0 : V ⟶ V)
-      exact (congrArg (fun f : V ⟶ V => three ≫ f) ht).trans (comp_zero _)
+      exact (congrArg (fun f : V ⟶ V => three ≫ f) ht).trans comp_zero
   | succ n =>
       have ht := transition_tail (n + 1) (by omega)
       change three ≫ A.map (homOfLE (Nat.le_succ (n + 1))).op = three
@@ -150,20 +152,20 @@ private def kernelCoordinate (n : ℕ) : V ⟶ V :=
   liftThree ≫ (sequentialLimitKernelIso A).hom ≫ kernel.ι (sequentialDifference A) ≫ π n
 
 private theorem kernel_coordinate (n : ℕ) : kernelCoordinate n = leg n := by
-  change liftThree ≫ (sequentialLimitKernelIso A).hom ≫
-    kernel.ι (sequentialDifference A) ≫ π n = leg n
-  have he : (sequentialLimitKernelIso A).hom ≫ kernel.ι (sequentialDifference A) =
-      sequentialLimitToProduct A := sequentialLimitKernelIso_hom_ι A
-  have hp : sequentialLimitToProduct A ≫ π n = limit.π A (op n) :=
-    sequentialLimitToProduct_π A n
-  calc
-    _ = liftThree ≫ ((sequentialLimitKernelIso A).hom ≫
-        kernel.ι (sequentialDifference A)) ≫ π n := by simp only [Category.assoc]
-    _ = liftThree ≫ sequentialLimitToProduct A ≫ π n :=
-      congrArg (fun f : limit A ⟶ sequentialProduct A => liftThree ≫ f ≫ π n) he
-    _ = liftThree ≫ limit.π A (op n) :=
-      congrArg (fun f : limit A ⟶ V => liftThree ≫ f) hp
-    _ = leg n := lift_projection n
+  let e : limit A ≅ kernel (sequentialDifference A) := sequentialLimitKernelIso A
+  let k : kernel (sequentialDifference A) ⟶ sequentialProduct A :=
+    kernel.ι (sequentialDifference A)
+  let L : limit A ⟶ sequentialProduct A := sequentialLimitToProduct A
+  let p : sequentialProduct A ⟶ V := π n
+  let l : limit A ⟶ V := limit.π A (op n)
+  have he : e.hom ≫ k = L := sequentialLimitKernelIso_hom_ι A
+  have hp : L ≫ p = l := sequentialLimitToProduct_π A n
+  have hs : e.hom ≫ k ≫ p = l :=
+    (Category.assoc e.hom k p).symm.trans
+      ((congrArg (fun f : limit A ⟶ sequentialProduct A => f ≫ p) he).trans hp)
+  have h : liftThree ≫ e.hom ≫ k ≫ p = liftThree ≫ l :=
+    congrArg (fun f : limit A ⟶ V => liftThree ≫ f) hs
+  exact h.trans (lift_projection n)
 
 example : (kernelCoordinate 0).hom 1 = 0 := by
   rw [kernel_coordinate]
