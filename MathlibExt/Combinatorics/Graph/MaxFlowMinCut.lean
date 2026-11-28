@@ -50,6 +50,10 @@ def IsSTCut {V : Type*} [Fintype V] [DecidableEq V]
     (s t : V) (S : Finset V) : Prop :=
   s ∈ S ∧ t ∉ S
 
+/- The endpoint membership test for clients of `IsSTCut`. -/
+theorem isSTCut_iff {V : Type*} [Fintype V] [DecidableEq V] {s t : V} {S : Finset V} :
+    IsSTCut s t S ↔ s ∈ S ∧ t ∉ S := Iff.rfl
+
 /-- **Cut capacity.** Let $V$ be a finite set and $c : V \times V \to \mathbb{R}$ a capacity
 function. The capacity of a subset $S \subseteq V$ is the total capacity of the arcs leaving $S$,
 $\sum_{u \in S} \sum_{v \in V \setminus S} c(u, v)$. -/
