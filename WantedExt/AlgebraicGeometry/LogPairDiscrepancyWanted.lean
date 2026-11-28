@@ -20,8 +20,9 @@ public import MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyModelInd
 These requests use actual normal finite-type schemes, rational differentials,
 codimension-one orders, Cartier cocycles and line bundles. The computed
 discrepancy is `1 + canonical order - pulled adjoint order`. Source/model
-invariance is an explicit proof obligation; adjoint-presentation invariance
-is proved in
+invariance is proved in
+`MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyModelIndependence`;
+adjoint-presentation invariance is proved in
 `MathlibExt.AlgebraicGeometry.LogPairDiscrepancyDiscrepancyAdjointIndependence`.
 A klt or discrepancy value is not supplied as an uninterpreted predicate or
 field.
