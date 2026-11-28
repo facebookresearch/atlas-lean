@@ -16,9 +16,9 @@ import Mathlib.Tactic
 /-!
 Deterministic k-server lower bound on the uniform metric by reduction to paging
 (Borodin–El-Yaniv, ch. 10). This file has the uniform metric, the per-miss
-move bound, the strategy-to-pager bridge, and the ratio step (conditional on
-the optimum-side bound); the optimum-side conversion from legal cache runs
-to k-server traces is now included.
+move bound, the strategy-to-pager bridge, the ratio step, the optimum-side
+conversion from legal cache runs to k-server traces, and the unconditional
+k-competitive lower bound.
 -/
 
 namespace Cslib.Algorithms.Lean.Online.KServer
@@ -496,5 +496,33 @@ theorem exists_trace_of_MTr [NeZero k]
   intro C₀
   exact exists_trace_of_MTr_aux events [] List.nodup_nil (Nat.zero_le _) finalCache
     hMTr C₀ (by simp)
+
+/-- The framework optimum on the uniform metric is at most the
+furthest-in-future miss count from the empty cache. -/
+theorem optCost_uniform_le_furthest [NeZero k] (C₀ : Fin k → Fin (k + 1))
+    (σ : List (Fin (k + 1))) :
+    CompetitiveFramework.optCost ((uniform (k + 1)).kServer C₀) σ
+      ≤ ENNReal.ofReal ((Cslib.Algorithms.Lean.OfflineCaching.misses
+        (Cslib.Algorithms.Lean.OfflineCaching.furthestInFuture k σ []).1 : ℕ) : ℝ) := by
+  have hMTr := (OfflineCaching.furthestInFuture_legal k σ [] List.nodup_nil
+    (Nat.zero_le k)).1
+  obtain ⟨τ, hfeas, hmapτ, hcost⟩ := exists_trace_of_MTr hMTr C₀
+  have hreq := OfflineCaching.furthestInFuture_requests k σ [] List.nodup_nil
+    (Nat.zero_le k)
+  have hmap : τ.map Prod.fst = σ := by rw [hmapτ, hreq]
+  have hcast : ((RatMetric.traceCost (uniform (k + 1)) C₀ τ : ℚ) : ℝ)
+      ≤ (((OfflineCaching.misses
+        (OfflineCaching.furthestInFuture k σ []).1 : ℕ)) : ℝ) := by
+    exact_mod_cast hcost
+  refine (optCost_le ((uniform (k + 1)).kServer C₀) hfeas hmap).trans ?_
+  exact ENNReal.ofReal_le_ofReal hcast
+
+/-- No deterministic online algorithm is better than k-competitive on
+the (k+1)-point uniform metric (Borodin–El-Yaniv, ch. 10). -/
+theorem additiveLowerBound_uniform [NeZero k] (hk : 1 ≤ k)
+    (C₀ : Fin k → Fin (k + 1)) :
+    CompetitiveFramework.AdditiveLowerBound ((uniform (k + 1)).kServer C₀) k := by
+  exact additiveLowerBound_uniform_of_optCost_le_misses hk C₀
+    (fun σ => optCost_uniform_le_furthest C₀ σ)
 
 end Cslib.Algorithms.Lean.Online.KServer

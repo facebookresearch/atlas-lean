@@ -23,6 +23,8 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.Online.KServer.matchDist_update_uniform
 #check Cslib.Algorithms.Lean.Online.KServer.exists_step_of_Tr
 #check Cslib.Algorithms.Lean.Online.KServer.exists_trace_of_MTr
+#check Cslib.Algorithms.Lean.Online.KServer.optCost_uniform_le_furthest
+#check Cslib.Algorithms.Lean.Online.KServer.additiveLowerBound_uniform
 
 example : (Cslib.Algorithms.Lean.Online.KServer.uniform 3).d 0 1 = (1 : ℚ) := by decide
 
