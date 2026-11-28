@@ -36,7 +36,7 @@ example : repeatedSchur ∈ repeats (solutions schur 2) ∧ repeatedSchur ∉ so
 -- In the two-point box the only Schur solution is (1, 1, 2), and it is not monochromatic.
 example :
     9 * ((schurSolutions 2).filter
-      (IsMonochromaticSolution (fun z => if z = 1 then 0 else (1 : Fin 3)))).card <
+      (IsMonochromaticTuple (fun z => if z = 1 then 0 else (1 : Fin 3)))).card <
     (schurSolutions 2).card := by
   decide
 

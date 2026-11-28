@@ -246,8 +246,8 @@ private lemma count_labels {V : Type*} [Fintype V] [DecidableEq V] {k R : ℕ} (
 
 -- Average over independent uniform labels. Label zero introduces the new colour.
 private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
-    ∃ ψ : ℤ → Fin (r + 1), (r + 1) ^ k * ((solutions a n).filter (IsMonochromaticSolution ψ)).card ≤
-      r ^ k * ((solutions a n).filter (IsMonochromaticSolution χ)).card + (solutions a n).card +
+    ∃ ψ : ℤ → Fin (r + 1), (r + 1) ^ k * ((solutions a n).filter (IsMonochromaticTuple ψ)).card ≤
+      r ^ k * ((solutions a n).filter (IsMonochromaticTuple χ)).card + (solutions a n).card +
         (r + 1) ^ k * (repeats (solutions a n)).card := by
   classical
   let V := ↥(Icc (1 : ℤ) n)
@@ -258,12 +258,12 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
     if h : z ∈ Icc (1 : ℤ) n then
       if w ⟨z, h⟩ = 0 then Fin.last r else (χ z).castSucc
     else Fin.last r
-  let bound (x : Fin k → ℤ) := (if IsMonochromaticSolution χ x then r ^ k else 0) + 1 +
+  let bound (x : Fin k → ℤ) := (if IsMonochromaticTuple χ x then r ^ k else 0) + 1 +
     (if Function.Injective x then 0 else R ^ k)
   -- A tuple of distinct points is monochromatic if all labels are zero, or if
   -- the tuple was already monochromatic and all labels are nonzero.
   have point (x) (hx : x ∈ s) :
-      R ^ k * (univ.filter fun w : W => IsMonochromaticSolution (colour w) x).card ≤
+      R ^ k * (univ.filter fun w : W => IsMonochromaticTuple (colour w) x).card ≤
         Fintype.card W * bound x := by
     by_cases hi : Function.Injective x
     · have hx' (i) : x i ∈ Icc (1 : ℤ) n := mem_Icc.mpr ((mem_solutions.mp hx).1 i)
@@ -277,8 +277,8 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
       have ho : R ^ k * old.card = Fintype.card W * r ^ k := by
         have hcard : (univ.erase (0 : Fin (r + 1))).card = r := by simp
         simpa only [R, old, hcard] using count_labels y hy (univ.erase (0 : Fin (r + 1)))
-      have cover : (univ.filter fun w : W => IsMonochromaticSolution (colour w) x) ⊆
-          fresh ∪ (if IsMonochromaticSolution χ x then old else ∅) := by
+      have cover : (univ.filter fun w : W => IsMonochromaticTuple (colour w) x) ⊆
+          fresh ∪ (if IsMonochromaticTuple χ x then old else ∅) := by
         intro w hw
         have h := (mem_filter.mp hw).2
         by_cases hz : ∀ i, w (y i) = 0
@@ -291,7 +291,7 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
             have hij := h i j
             rw [hc, hc, ite_eq_left he, ite_eq_right hj] at hij
             exact Fin.castSucc_ne_last _ hij.symm
-          have hm : IsMonochromaticSolution χ x := by
+          have hm : IsMonochromaticTuple χ x := by
             intro i l
             have hil := h i l
             rw [hc, hc, ite_eq_right (hn i), ite_eq_right (hn l)] at hil
@@ -302,24 +302,24 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
       have hle := Nat.mul_le_mul_left (R ^ k) ((card_le_card cover).trans (card_union_le _ _))
       dsimp only [bound]
       rw [ite_eq_left hi]
-      by_cases hm : IsMonochromaticSolution χ x
+      by_cases hm : IsMonochromaticTuple χ x
       · rw [ite_eq_left hm] at hle ⊢
         simpa [mul_add, hf, ho, add_comm] using hle
       · rw [ite_eq_right hm] at hle ⊢
         simpa [hf] using hle
-    · have hle : (univ.filter fun w : W => IsMonochromaticSolution (colour w) x).card ≤
+    · have hle : (univ.filter fun w : W => IsMonochromaticTuple (colour w) x).card ≤
           Fintype.card W :=
         card_le_univ _
       calc
         _ ≤ R ^ k * Fintype.card W := Nat.mul_le_mul_left _ hle
         _ ≤ _ := by rw [mul_comm]; apply Nat.mul_le_mul_left; simp [bound, hi]
   have sum_point := sum_le_sum point
-  have swap : ∑ x ∈ s, (univ.filter fun w : W => IsMonochromaticSolution (colour w) x).card =
-      ∑ w : W, (s.filter (IsMonochromaticSolution (colour w))).card := by
+  have swap : ∑ x ∈ s, (univ.filter fun w : W => IsMonochromaticTuple (colour w) x).card =
+      ∑ w : W, (s.filter (IsMonochromaticTuple (colour w))).card := by
     simp_rw [card_filter]
     rw [sum_comm]
   have hsum : ∑ x ∈ s, bound x =
-      r ^ k * (s.filter (IsMonochromaticSolution χ)).card + s.card + R ^ k * (repeats s).card := by
+      r ^ k * (s.filter (IsMonochromaticTuple χ)).card + s.card + R ^ k * (repeats s).card := by
     simp [bound, sum_add_distrib, sum_ite, repeats, mul_comm]
   rw [← mul_sum, swap, ← mul_sum, hsum] at sum_point
   by_contra! h
@@ -351,7 +351,7 @@ private lemma uncommon_succ {k r : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha :
   refine ⟨ψ, ?_⟩
   let S : ℝ := (solutions a n).card
   let D : ℝ := (repeats (solutions a n)).card
-  let M (s : ℕ) (c : ℤ → Fin s) : ℝ := ((solutions a n).filter (IsMonochromaticSolution c)).card
+  let M (s : ℕ) (c : ℤ → Fin s) : ℝ := ((solutions a n).filter (IsMonochromaticTuple c)).card
   have hs' : q * D ≤ S := by dsimp [D, S]; exact_mod_cast hs
   have hψ' : R ^ k * M _ ψ ≤ (r : ℝ) ^ k * M _ χ + S + R ^ k * D := by
     dsimp only [R, M, S, D]

@@ -70,7 +70,7 @@ public lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
 
 /-- **Monochromatic tuples.** A tuple is monochromatic for `χ` when every pair of its entries
 has the same colour. -/
-public abbrev IsMonochromaticSolution {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
+public abbrev IsMonochromaticTuple {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
   ∀ i j, χ (x i) = χ (x j)
 
 end
@@ -183,9 +183,9 @@ some colouring of `[1, n]` has $r^{k-1} M < (1-\varepsilon)|S|$, where `M` count
 monochromatic solutions and `S` is the set of all solutions in `[1, n]^k`. -/
 public lemma isUncommonOverIntegers_iff {k r : ℕ} (a : Fin k → ℤ) :
     IsUncommonOverIntegers a r ↔ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ n : ℕ in atTop, ∃ χ : ℤ → Fin r,
-      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (IsMonochromaticSolution χ)).card <
+      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (IsMonochromaticTuple χ)).card <
         (1 - ε) * (solutions a n).card := by
-  simp only [IsUncommonOverIntegers, solutions, filter_filter, IsMonochromaticSolution]
+  simp only [IsUncommonOverIntegers, solutions, filter_filter, IsMonochromaticTuple]
 
 end MonochromaticLinearEquations
 
