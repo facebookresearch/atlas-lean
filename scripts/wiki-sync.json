@@ -68389,7 +68389,7 @@
 "MathlibExt.InformationTheory.ScalarGaussianKernelKL.not_memLp_two_of_lintegral_sq_eq_top": "8c884af612d03d83",
 "MathlibExt.InformationTheory.ScalarGaussianKernelKL.not_scalarPowerBound_of_lintegral_sq_eq_top": "0500bd502fb8ed57",
 "MathlibExt.InformationTheory.ScalarGaussianKernelKL.scalarGaussianKernelKLReal": "9a23711fae02c619",
-"MathlibExt.InformationTheory.ScalarGaussianKernelKL.scalarGaussianKernelKLReal_dirac": "4f6e6d5db6c460bb",
+"MathlibExt.InformationTheory.ScalarGaussianKernelKL.scalarGaussianKernelKLReal_dirac": "623c11fe94c7c61f",
 "MathlibExt.InformationTheory.ScalarGaussianKernelKL.scalarGaussianKernelKLReal_gaussianReal": "2697768e78bc0678",
 "MathlibExt.InformationTheory.ShannonSourceCodingWanted.IsPrefixFree": "0738283c940f4991",
 "MathlibExt.InformationTheory.ShannonSourceCodingWanted.shannon_source_coding_lower_bound": "219f55dcafa7e79c",
