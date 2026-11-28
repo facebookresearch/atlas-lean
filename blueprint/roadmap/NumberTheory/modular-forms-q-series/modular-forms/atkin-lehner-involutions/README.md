@@ -6,7 +6,6 @@
 
 ## Atkin Lehner Datum
 
-- [Factorization of the level in an Atkin–Lehner datum](h-m-int.md)
 - [The divisor in an Atkin–Lehner datum is positive](q-pos.md)
 - [Atkin–Lehner matrices](mat.md)
 - [Determinant of an Atkin–Lehner matrix](det-mat.md)
@@ -16,5 +15,4 @@
 ## Modular Form
 
 - [Atkin–Lehner slash operator](al-slash.md)
-- [The Atkin–Lehner slash operator is a slash action](al-slash-def.md)
 - [Product rule for the Atkin–Lehner slash operator](al-slash-mul.md)

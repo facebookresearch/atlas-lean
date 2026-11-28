@@ -1,7 +1,6 @@
 # Fourier expansions of modular forms
 
 - [q-expansion coefficients](q-coeff.md)
-- [q-expansion coefficients are power series coefficients](q-coeff-eq.md)
 - [Cusp form with conjugated coefficients](conj-form.md)
 - [Coefficients of the conjugated cusp form](q-coeff-conj-form.md)
 - [Complex conjugation of q-coefficients preserves cusp forms](exists-q-coeff-conj.md)
