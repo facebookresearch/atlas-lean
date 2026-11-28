@@ -1,14 +1,14 @@
 # Finitely many double cosets in the Hecke operator $T_q$
 
-Let $N$ be a positive integer, $\Gamma$ a group of level $N$, that is, a subgroup of
-$\mathrm{SL}_2(\mathbb{Z})$ with $\Gamma_1(N) \subset \Gamma \subset \Gamma_0(N)$, and $q$ a positive integer
-with $\gcd(q, N) = 1$. Then the matrices $\beta \in M_2(\mathbb{Z})$ with
+Let $N$ be a positive integer, $\Gamma$ a subgroup of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$, and $q$ a
+positive integer. Then the matrices $\beta \in M_2(\mathbb{Z})$ with
 
 $$\det \beta = q, \qquad \beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pmod N$$
 
-lie in finitely many double cosets $\Gamma \beta \Gamma$. These double cosets form the finite index set of
-Shimura's sum defining the Hecke operator $T_q$, which runs over all distinct $\Gamma \beta \Gamma$ with
-these two conditions.
+lie in finitely many double cosets $\Gamma \beta \Gamma$, as sets of integral matrices. When moreover
+$\Gamma \subset \Gamma_0(N)$, so that $\Gamma$ is a group of level $N$, and $\gcd(q, N) = 1$, these double cosets form the
+finite index set of Shimura's sum defining the Hecke operator $T_q$, which runs over all distinct $\Gamma \beta \Gamma$
+with these two conditions.
 
 Proof sketch. Each such $\beta$ lies in the set $\Delta_q$ of $\beta \in M_2(\mathbb{Z})$ with $\det \beta = q$ and
 $\beta \equiv \begin{pmatrix} 1 & * \\ 0 & q \end{pmatrix} \pmod N$, which is a finite union of right cosets
@@ -18,15 +18,6 @@ $a \mid q$ and $0 \le b < q/a$, up to a fixed element of $\Gamma_1(N) \backslash
 for each $a$. Distinct double cosets $\Gamma \beta \Gamma$ are disjoint and each contains the right coset
 $\Gamma_1(N) \beta$ of a $\beta \in \Delta_q$, so there are at most as many as right cosets of
 $\Gamma_1(N)$ in $\Delta_q$.
-
-## Depends on
-
-- [Congruence subgroup $\Gamma_0(N)$](../congruence-subgroup-gamma0.md)
-- [Congruence subgroup $\Gamma_1(N)$](../congruence-subgroup-gamma1.md)
-
-## Proof depends on
-
-This node has no prerequisites.
 
 ## Sources
 
