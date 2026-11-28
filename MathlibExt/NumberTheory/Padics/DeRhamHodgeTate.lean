@@ -282,7 +282,7 @@ theorem isDeRham_cyclotomic : (cyclotomic p).IsDeRham K := by
     exact zpow_ne_zero _ (algebraMap_logTeichmuller_epsilon_ne_zero p) h1
   refine ⟨inferInstance, le_antisymm (hS.finrank_periods_le (cyclotomic p)) ?_⟩
   rw [Module.finrank_self]
-  exact (cyclotomic p).one_le_finrank_periods hS (zpow_neg_one_tmul_mem_periods_cyclotomic K) hne
+  exact hS.one_le_finrank_periods (cyclotomic p) (zpow_neg_one_tmul_mem_periods_cyclotomic K) hne
 
 variable (K) in
 /-- **The filtration of `D_dR(ℚ_p(1))` jumps at `-1`**: for `K` finite over `ℚ_p` inside `ℚ̄_p`,

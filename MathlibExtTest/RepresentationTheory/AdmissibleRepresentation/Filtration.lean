@@ -72,10 +72,3 @@ example [IsDomain S] (act : G →* (S →ₐ[F] S)) (H : Subgroup G) (hS : IsReg
   ⟨ρ.exists_periodsFiltration_eq_periods hS hfil hanti hexh,
     ρ.exists_periodsFiltration_eq_bot hS hfil hanti hsep,
     ρ.finrank_periods_eq_finsum_finrank_periodsGraded hS hfil hanti hexh hsep⟩
-
--- Over a regular ring, a nonzero invariant gives `dim_{S^H} D_S(V) ≥ 1`.
-example [IsDomain S] (act : G →* (S →ₐ[F] S)) (H : Subgroup G) (hS : IsRegularPeriodRing act H)
-    (ρ : Representation F G V) [FiniteDimensional F V] {x : S ⊗[F] V}
-    (hx : x ∈ ρ.periods act H) (hx0 : x ≠ 0) :
-    1 ≤ Module.finrank (fixedSubalgebra S act H) (ρ.periods act H) :=
-  ρ.one_le_finrank_periods hS hx hx0

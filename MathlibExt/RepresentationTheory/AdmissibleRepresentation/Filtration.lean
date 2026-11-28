@@ -309,16 +309,6 @@ variable [IsDomain S] {act : G →* (S →ₐ[F] S)} {H : Subgroup G} (hS : IsRe
 
 include hS
 
-/-- For a regular ring `S` and a finite-dimensional `V`, a nonzero element of `D_S(V)` gives
-`dim_{S^H} D_S(V) ≥ 1`. -/
-theorem one_le_finrank_periods [FiniteDimensional F V] {x : S ⊗[F] V} (hx : x ∈ ρ.periods act H)
-    (hx0 : x ≠ 0) : 1 ≤ Module.finrank (fixedSubalgebra S act H) (ρ.periods act H) := by
-  have := hS.finite_periods ρ
-  have := hS.free_periods ρ
-  have : Nontrivial (ρ.periods act H) :=
-    ⟨⟨⟨x, hx⟩, 0, fun h => hx0 (congrArg Subtype.val h)⟩⟩
-  exact Module.finrank_pos (R := fixedSubalgebra S act H) (M := ρ.periods act H)
-
 /-- **The filtration of `D_S(V)` is exhaustive** (Fontaine, *Représentations p-adiques
 semi-stables*, Exposé III, §3.7 p. 141, for `S = B_dR`): for a decreasing exhaustive filtration of
 a regular ring `S` and a finite-dimensional `V`, `Fil^i D_S(V) = D_S(V)` for `i` small enough,
