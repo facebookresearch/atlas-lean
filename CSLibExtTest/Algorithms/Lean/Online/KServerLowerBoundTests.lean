@@ -19,6 +19,7 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.Online.KServer.matchDist_ge_one_of_not_cover
 #check Cslib.Algorithms.Lean.Online.KServer.pagerOf
 #check Cslib.Algorithms.Lean.Online.KServer.pagerOf_misses_le_algCost
+#check Cslib.Algorithms.Lean.Online.KServer.additiveLowerBound_uniform_of_optCost_le_misses
 
 example : (Cslib.Algorithms.Lean.Online.KServer.uniform 3).d 0 1 = (1 : ℚ) := by decide
 
