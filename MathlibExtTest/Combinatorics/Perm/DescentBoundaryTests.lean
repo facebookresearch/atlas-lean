@@ -25,15 +25,35 @@ namespace PermutationDescentBoundaryTests
 
 open Equiv.Perm
 
-example : descentPositions (Equiv.swap (0 : Fin 3) 2) = {0, 1} := by
+private theorem reversal_positions :
+    descentPositions (Equiv.swap (0 : Fin 3) 2) = {0, 1} := by
   ext i
-  fin_cases i <;> simp [descentPositions, Equiv.swap_apply_def]
+  simp only [descentPositions, Finset.mem_filter, Finset.mem_univ, true_and,
+    Finset.mem_insert, Finset.mem_singleton]
+  fin_cases i
+  · constructor
+    · intro _
+      exact Or.inl rfl
+    · intro _
+      exact ⟨by decide, by decide⟩
+  · constructor
+    · intro _
+      exact Or.inr rfl
+    · intro _
+      exact ⟨by decide, by decide⟩
+  · constructor
+    · rintro ⟨h, _⟩
+      exact False.elim ((by decide : ¬(2 : Fin 3).val + 1 < 3) h)
+    · intro h
+      rcases h with h | h
+      · exact False.elim ((by decide : (2 : Fin 3) ≠ 0) h)
+      · exact False.elim ((by decide : (2 : Fin 3) ≠ 1) h)
+
+example : descentPositions (Equiv.swap (0 : Fin 3) 2) = {0, 1} := by
+  exact reversal_positions
 
 example : descentNumber (Equiv.swap (0 : Fin 3) 2) = 2 := by
-  have h : descentPositions (Equiv.swap (0 : Fin 3) 2) = {0, 1} := by
-    ext i
-    fin_cases i <;> simp [descentPositions, Equiv.swap_apply_def]
-  simp [descentNumber, h]
+  simp [descentNumber, reversal_positions]
 
 example : descentNumber (1 : Equiv.Perm (Fin 0)) = 0 := by
   exact (descentNumber_eq_zero_iff _).2 rfl

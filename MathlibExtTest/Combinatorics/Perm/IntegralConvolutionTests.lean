@@ -34,7 +34,10 @@ private theorem binary_sort (a b : Fin 2) :
   all_goals
     apply Eq.symm
     apply Tuple.eq_sort_iff.mpr
-    constructor <;> decide
+    constructor
+    · decide
+    · unfold IsStable
+      decide
 
 private theorem binary_convolution :
     integralConvolutionElement ℤ 2 2 =
@@ -50,8 +53,10 @@ private theorem binary_convolution :
           MonoidAlgebra.single (Tuple.sort f) ((Tuple.sort f).sign : ℤ))).symm
     _ = _ := by
       ext σ
-      simp [Fintype.sum_prod_type, Fin.sum_univ_two, binary_sort, Finsupp.single_apply]
-      <;> ring
+      by_cases hi : (1 : Equiv.Perm (Fin 2)) = σ <;>
+        by_cases hs : Equiv.swap (0 : Fin 2) 1 = σ <;>
+        simp [Fintype.sum_prod_type, Fin.sum_univ_two, binary_sort,
+          Finsupp.single_apply, hi, hs] <;> ring
 
 example : (integralConvolutionElement ℤ 2 2).coeff 1 = 3 ∧
     (integralConvolutionElement ℤ 2 2).coeff (Equiv.swap (0 : Fin 2) 1) = -1 := by

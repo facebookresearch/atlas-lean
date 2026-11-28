@@ -29,17 +29,24 @@ private theorem sort_first :
     Tuple.sort (![1, 0, 1] : Fin 3 → ℕ) = Equiv.swap (0 : Fin 3) 1 := by
   apply Eq.symm
   apply Tuple.eq_sort_iff.mpr
-  constructor <;> decide
+  constructor
+  · decide
+  · unfold IsStable
+    decide
 
 private theorem sort_second :
     Tuple.sort (![0, 1, 0] : Fin 3 → ℕ) = Equiv.swap (1 : Fin 3) 2 := by
   apply Eq.symm
   apply Tuple.eq_sort_iff.mpr
-  constructor <;> decide
+  constructor
+  · decide
+  · unfold IsStable
+    decide
 
 example : Tuple.successiveStableLabels (![1, 0, 1] : Fin 3 → ℕ) ![0, 1, 0] =
     ![toLex (1, 1), toLex (0, 0), toLex (0, 1)] := by
-  rw [Tuple.successiveStableLabels, sort_first]
+  unfold Tuple.successiveStableLabels
+  rw [sort_first]
   funext i
   fin_cases i <;> rfl
 
@@ -59,8 +66,10 @@ private theorem empty_left_block (β : Equiv.Perm (Fin 3)) :
   simpa using blockPermutation_natAdd 0 3 1 β i
 
 example : (sortedBlockShuffle 0 3 (Equiv.swap (0 : Fin 3) 2)).perm = 1 := by
-  have hl : blockRankLeft 0 3 (Equiv.swap (0 : Fin 3) 2) = 1 :=
-    Subsingleton.elim _ _
+  have hl : blockRankLeft 0 3 (Equiv.swap (0 : Fin 3) 2) = 1 := by
+    apply Equiv.ext
+    intro i
+    exact Fin.elim0 i
   have hr : blockRankRight 0 3 (Equiv.swap (0 : Fin 3) 2) =
       Equiv.swap (0 : Fin 3) 2 := by
     unfold blockRankRight
@@ -74,10 +83,14 @@ example : (sortedBlockShuffle 0 3 (Equiv.swap (0 : Fin 3) 2)).perm = 1 := by
     rfl
   change Equiv.swap (0 : Fin 3) 2 *
     blockPermutation 0 3 (blockRankLeft 0 3 _).symm (blockRankRight 0 3 _).symm = 1
-  rw [hl, hr]
-  simpa [empty_left_block] using mul_inv_cancel (Equiv.swap (0 : Fin 3) 2)
+  have hone : (1 : Equiv.Perm (Fin 0)).symm = 1 := rfl
+  rw [hl, hr, hone, empty_left_block]
+  change Equiv.swap (0 : Fin 3) 2 * (Equiv.swap (0 : Fin 3) 2)⁻¹ = 1
+  exact mul_inv_cancel _
 
 example : (sortedBlockShuffle 0 0 (1 : Equiv.Perm (Fin 0))).perm = 1 := by
-  exact Subsingleton.elim _ _
+  apply Equiv.ext
+  intro i
+  exact Fin.elim0 i
 
 end StableShuffleBoundaryTests
