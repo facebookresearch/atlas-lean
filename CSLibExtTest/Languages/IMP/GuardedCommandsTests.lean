@@ -86,10 +86,14 @@ private theorem alternative_results (rest : List (Arm Cmd))
           exact Or.inl rfl
         · cases h
           exact Or.inr rfl
-    | alternativeAbort allFalse => exact Bool.noConfusion (allFalse one oneMember)
+    | alternativeAbort allFalse =>
+      have disabledOne := allFalse one oneMember
+      simp [one] at disabledOne
   · rintro (rfl | rfl)
-    · exact .alternativeChoose (guard := .truth true) (head := put 1) (tail := []) oneMember rfl
-    · exact .alternativeChoose (guard := .truth true) (head := put 2) (tail := []) twoMember rfl
+    · exact .alternativeChoose (guard := .truth true) (head := put 1) (tail := []) oneMember
+        (BExp.eval_truth true zero)
+    · exact .alternativeChoose (guard := .truth true) (head := put 2) (tail := []) twoMember
+        (BExp.eval_truth true zero)
 
 example (next : Config Cmd) :
     (ImpStep (.run [.alternative disabled [one, two]] zero) next ↔
@@ -103,8 +107,9 @@ example (next : Config Cmd) :
 example (n : Nat) (h : n = 1 ∨ n = 2) :
     ImpSteps (.run [.alternative disabled [one, two]] zero) (.done (Function.update zero 0 n)) := by
   have choose := alternative_results [one, two] (by simp) (.run [put n] zero)
-  refine .head (choose.mpr ?_) (.head (Step.basic (BigStep.assign zero 0 (.const n)))
-    (.single (.finish _)))
+  have assign : BigStep (.assign 0 (.const n)) zero (Function.update zero 0 n) :=
+    BigStep.assign_iff.mpr (by rw [AExp.eval_const])
+  refine .head (choose.mpr ?_) (.head (Step.basic assign) (.single (.finish _)))
   rcases h with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr rfl
@@ -116,9 +121,10 @@ example :
       (.run [put 2, .repetition disabled [one, two]] zero) := by
   constructor
   · exact .repetitionChoose (guard := .truth true) (head := put 1) (tail := [])
-      (List.mem_cons_of_mem _ (List.mem_cons_self ..)) rfl
+      (List.mem_cons_of_mem _ (List.mem_cons_self ..)) (BExp.eval_truth true zero)
   · exact .repetitionChoose (guard := .truth true) (head := put 2) (tail := [])
-      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _))) rfl
+      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_singleton_self _)))
+      (BExp.eval_truth true zero)
 
 private def maxLeft : Arm Cmd := (.le (.var 1) (.var 0), .basic (.assign 2 (.var 0)), [])
 private def maxRight : Arm Cmd := (.le (.var 0) (.var 1), .basic (.assign 2 (.var 1)), [])
@@ -140,9 +146,12 @@ example (s : State) :
 -- Client: at a tie, the second arm can run even though the first arm is also enabled.
 example :
     ImpSteps (.run [.alternative maxLeft [maxRight]] zero) (.done (Function.update zero 2 0)) := by
+  have enabled : maxRight.1.eval zero = true := by simp [maxRight, zero]
+  have assign : BigStep (.assign 2 (.var 1)) zero (Function.update zero 2 0) :=
+    BigStep.assign_iff.mpr (by simp [zero])
   refine .head (Step.alternativeChoose (guard := maxRight.1) (head := maxRight.2.1)
-    (tail := maxRight.2.2) (List.mem_cons_of_mem _ (List.mem_singleton_self _)) rfl) ?_
-  exact .head (Step.basic (BigStep.assign zero 2 (.var 1))) (.single (.finish _))
+    (tail := maxRight.2.2) (List.mem_cons_of_mem _ (List.mem_singleton_self _)) enabled) ?_
+  exact .head (Step.basic assign) (.single (.finish _))
 
 private def positive : BExp := .le (.const 1) (.var 0)
 private def snapshot : Cmd := .assign 1 (.var 0)
@@ -154,6 +163,7 @@ private def countdown : Stmt Cmd := .repetition countdownArm []
 example (next : Config Cmd) :
     ImpStep (.run [countdown] (Function.update zero 0 2)) next ↔
       next = .run [.basic snapshot, .basic decrement, countdown] (Function.update zero 0 2) := by
+  have enabled : positive.eval (Function.update zero 0 2) = true := by simp [positive]
   constructor
   · intro step
     cases step with
@@ -162,18 +172,22 @@ example (next : Config Cmd) :
       rfl
     | repetitionExit allFalse =>
       have disabledGuard := allFalse countdownArm (List.mem_singleton_self _)
-      exact Bool.noConfusion disabledGuard
+      exact (Bool.eq_false_iff.mp disabledGuard enabled).elim
   · rintro rfl
     exact .repetitionChoose (guard := positive) (head := .basic snapshot) (tail := [.basic decrement])
-      (List.mem_singleton_self _) rfl
+      (List.mem_singleton_self _) enabled
 
 private theorem countdown_iteration (s : State) (enabled : positive.eval s = true) :
     ImpSteps (.run [countdown] s)
       (.run [countdown] (Function.update (Function.update s 1 (s 0)) 0 (s 0 - 1))) := by
+  let middle := Function.update s 1 (s 0)
+  have takeSnapshot : BigStep snapshot s middle :=
+    BigStep.assign_iff.mpr (by simp [middle])
+  have takeDecrement : BigStep decrement middle (Function.update middle 0 (s 0 - 1)) :=
+    BigStep.assign_iff.mpr (by simp [middle])
   refine .head (Step.repetitionChoose (first := countdownArm) (guard := positive)
-    (head := .basic snapshot) (tail := [.basic decrement]) (by simp [countdownArm]) enabled) ?_
-  exact .head (Step.basic (BigStep.assign s 1 (.var 0)))
-    (.single (Step.basic (BigStep.assign _ 0 (.sub (.var 0) (.const 1)))))
+    (head := .basic snapshot) (tail := [.basic decrement]) (List.mem_singleton_self _) enabled) ?_
+  exact .head (Step.basic takeSnapshot) (.single (Step.basic takeDecrement))
 
 -- Two iterations: the loop tests the guard again after both assignments, and the final
 -- snapshot is 1 rather than 0 because taking it precedes the decrement.
@@ -182,16 +196,16 @@ example : ∃ final, ImpSteps (.run [countdown] (Function.update zero 0 2)) (.do
   let s0 := Function.update zero 0 2
   let s1 := Function.update (Function.update s0 1 2) 0 1
   let s2 := Function.update (Function.update s1 1 1) 0 0
-  refine ⟨s2, ?_, by decide, by decide⟩
+  refine ⟨s2, ?_, by simp [s2], by simp [s2]⟩
   have first : ImpSteps (.run [countdown] s0) (.run [countdown] s1) :=
-    countdown_iteration s0 (by decide)
+    countdown_iteration s0 (by simp [positive, s0])
   have second : ImpSteps (.run [countdown] s1) (.run [countdown] s2) :=
-    countdown_iteration s1 (by decide)
+    countdown_iteration s1 (by simp [positive, s1])
   have exit : ImpStep (.run [countdown] s2) (.run [] s2) := by
     apply Step.repetitionExit
     simp only [List.mem_singleton]
     rintro _ rfl
-    decide
+    simp [countdownArm, positive, Bool.eq_false_iff, s2]
   exact ((first.trans second).tail exit).tail (.finish s2)
 
 #print axioms Cslib.IMP.Guarded.Stmt
