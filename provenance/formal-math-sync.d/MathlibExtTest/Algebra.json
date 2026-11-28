@@ -24,8 +24,8 @@
       "backport": "pending",
       "disposition": "diverged",
       "path": "MathlibExtTest/Algebra/Homology/CochainComplex/BoundedAmbientAcyclicNonzeroTests.lean",
-      "published_sha256": "aad389d2339e0c825fb4043d3307e6ac7b7e08b95e7242b707d72ebe00f4de81",
-      "rationale": "Retain all 19 original lifted ZMod4 assertions, the nonzero split-acyclic model, positive top-projection sign, cofiber descendant, filtration and nonidentity coefficient chart. Repair the exact current compiler boundaries by exposing raw/scalar carriers, using the native disk-projection comparison without ambiguous calc inference, reducing the negative linear-equivalence chart and its zero-degree identity, and normalizing the lifted negative differential. All statement hypotheses, support windows, signs and independent worlds are unchanged; fresh hosted compilation is pending."
+      "published_sha256": "4de9c2bf907d6636eedc078e8cddfa49d0f8b770ab7c6c40ed0bf4fc391a39c5",
+      "rationale": "Retain the Atlas-header lifted ZMod4 regression client and all 19 original assertions for nonzero split acyclicity, positive truncation projection, cofiber descendants, filtration and the nonidentity coefficient chart. Native carrier dictionaries are exposed in the zero-middle and split-row proofs; lower disk projection and lifted negative differential use typed auxiliary morphism equalities and coherence proof terms. All mathematical statements, maps, support windows, signs and independent worlds are unchanged."
     },
     {"path": "MathlibExtTest/Algebra/Homology/Embedding/RestrictionHomologyNaturalityTests.lean", "disposition": "identical", "published_sha256": "55670406ae7692e2e031ca478c0d6b322e5f13dae9dacd31c45afe1b41e7bea9", "upstream_sha256": "ee9e2277d6cdd10b75855a4d6d6df62ef57630b6dc6e5c94a8b5536267504d7a"},
     {"path": "MathlibExtTest/Algebra/Homology/FiniteResolutionTests.lean", "disposition": "identical", "published_sha256": "2685d4fda22709744146c6ff56cbdbb540cf22dc4ce9fe26e879772653fd0612", "upstream_sha256": "246d93b2e3d1ec53bfa9a9a56c252974e3e8b47eb69bb468fa3f5863694b28a7"},

@@ -242,8 +242,14 @@ private abbrev lowerIso := CochainComplex.Bounded.TruncationAt.topDiskLowerIso (
 private abbrev upperIso := CochainComplex.Bounded.TruncationAt.topDiskUpperIso (b := 1) K
 
 private theorem projection_lower_positive : projection.f 0 ≫ lowerIso.inv = snd := by
-  rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
-  simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using d_zero_one
+  have hp : projection.f 0 = K.obj.d 0 1 ≫ lowerIso.hom :=
+    CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower (b := 1) K
+  have hc : projection.f 0 ≫ lowerIso.inv =
+      (K.obj.d 0 1 ≫ lowerIso.hom) ≫ lowerIso.inv :=
+    congrArg (fun f : K.obj.X 0 ⟶ disk.X 0 => f ≫ lowerIso.inv) hp
+  have hi : (K.obj.d 0 1 ≫ lowerIso.hom) ≫ lowerIso.inv = K.obj.d 0 1 := by
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  exact hc.trans (hi.trans d_zero_one)
 
 private theorem projection_upper_identity : projection.f 1 ≫ upperIso.inv = 𝟙 N := by
   rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_upper]
@@ -300,7 +306,9 @@ private theorem lifted_negative_differential : liftedRaw.d (-1) 0 = -inl := by
   change liftedRaw.d (-1) 0 = (componentChart (-1)).hom ≫ raw.d (-1) 0 ≫
     (componentChart 0).inv at h
   rw [chart_neg_one_hom, chart_zero_inv, d_neg_one_zero] at h
-  simpa only [Category.assoc, Category.comp_id, Preadditive.neg_comp, Category.id_comp] using h
+  have hn : (-(𝟙 N) ≫ inl ≫ 𝟙 P) = -inl := by
+    simp only [Category.assoc, Category.comp_id, Preadditive.neg_comp, Category.id_comp]
+  exact h.trans hn
 
 example : raw.Acyclic := raw_acyclic
 
