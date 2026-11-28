@@ -105,7 +105,7 @@ private lemma representative_closed : representative ≫ K.d 1 0 = 0 := by
   exact (congrArg (K.d 1 0).hom representative_one).trans tau_cycle
 
 private def cycleLift : U ⟶ K.cycles 1 :=
-  K.liftCycles representative 0 rfl representative_closed
+  K.liftCycles representative 0 (ChainComplex.next_nat_succ 0) representative_closed
 
 private lemma higher_d_zero : K.d 2 1 = 0 := by
   have h : IsZero (K.X 2) :=
@@ -114,7 +114,7 @@ private lemma higher_d_zero : K.d 2 1 = 0 := by
   exact h.eq_of_src _ _
 
 private def cyclesIso : K.cycles 1 ≅ K.homology 1 :=
-  K.isoHomologyπ 2 1 rfl higher_d_zero
+  K.isoHomologyπ 2 1 (ChainComplex.prev ℕ 1) higher_d_zero
 
 private def comparison : T ≅ K.homology 1 := P.isoLeftDerivedObj F 1
 private def classMap : U ⟶ T := cycleLift ≫ K.homologyπ 1 ≫ comparison.inv
@@ -127,9 +127,9 @@ private lemma classMap_detector : classMap ≫ detector = representative ≫ (ρ
     (comparison.hom ≫ cyclesIso.inv ≫ K.iCycles 1 ≫ (ρ_ X).hom) = _
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   have hπ : K.homologyπ 1 ≫ cyclesIso.inv = 𝟙 (K.cycles 1) :=
-    K.isoHomologyπ_hom_inv_id 2 1 rfl higher_d_zero
+    K.isoHomologyπ_hom_inv_id 2 1 (ChainComplex.prev ℕ 1) higher_d_zero
   rw [hπ, Category.id_comp, ← Category.assoc,
-    K.liftCycles_i representative 0 rfl representative_closed]
+    K.liftCycles_i representative 0 (ChainComplex.next_nat_succ 0) representative_closed]
 
 private lemma detector_xi : detector.hom xi = three := by
   have h := congrArg (fun f : U ⟶ X => f.hom oneU) classMap_detector
