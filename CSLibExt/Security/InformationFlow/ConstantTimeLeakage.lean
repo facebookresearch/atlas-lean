@@ -18,9 +18,10 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 The small-step semantics is supplied as a labelled transition system with a store projection,
 program entry configurations, successful exit configurations, and evaluated guard values. For the
 structured language, the entries are all configurations with a store and the given program to
-execute; exits are non-error `skip` configurations with no outgoing step. The predicate is also
-usable with other transition systems that supply these data; it does not enforce the operational
-rules or require determinism. It does not assume that every execution is safe or terminates.
+execute. Exits are non-error `skip` configurations with no outgoing step: this specializes the
+source's `skip` criterion to successful exits, where array equality is defined. The predicate is
+also usable with other transition systems that supply these data; it does not enforce the
+operational rules or require determinism, safety or termination.
 
 ## References
 
@@ -50,6 +51,28 @@ structure BranchObservingLeakage (branchValue : Config → Option Bool) (Obs : T
   branch_tags (c : Config) : (observe c).filterMap (Sum.elim some (fun _ => none)) =
     (branchValue c).toList
 
+namespace BranchObservingLeakage
+
+/-- **Leakage with extra events.** Construct a branch-observing model that emits the available
+Boolean guard value first, followed by the given list of extra events. At a configuration without
+a guard, only the extra events are emitted. -/
+def ofExtras (branchValue : Config → Option Bool) (extras : Config → List Obs) :
+    BranchObservingLeakage branchValue Obs where
+  observe c := (branchValue c).toList.map Sum.inl ++ (extras c).map Sum.inr
+  branch_tags c := by cases branchValue c <;> simp [List.filterMap_map, Function.comp_def]
+
+/-- **Observations of a model with extra events.** If the configuration has no guard value, its
+observations are exactly the right-tagged extra events; otherwise the left-tagged guard value
+precedes those events. -/
+theorem observe_of_extras (branchValue : Config → Option Bool) (extras : Config → List Obs)
+    (c : Config) : (ofExtras branchValue extras).observe c =
+      match branchValue c with
+      | none => (extras c).map Sum.inr
+      | some b => Sum.inl b :: (extras c).map Sum.inr := by
+  cases h : branchValue c <;> simp [ofExtras, h]
+
+end BranchObservingLeakage
+
 private noncomputable def publicPolicy (X : Set Var) (x : Var) : Bool :=
   open Classical in if x ∈ X then false else true
 
@@ -65,20 +88,24 @@ is `LowEquiv` at the low Boolean level, with exactly that set public and whole a
 For each pair of finite runs starting in `initial p` and ending in `final`, agreement on `Xᵢ` at
 entry and on `Xₒ` at exit requires equal concatenations of the lists emitted by `L`. A run of `n`
 steps contributes the observations of configurations `0` through `n` inclusive, even when
-`n = 0`; the sequence beyond `n` is ignored. The two lengths may differ. A stuck non-exit
-(including a failed assertion or blocked assumption in the structured semantics) does not count
-as a complete run. Empty observations contribute no event to a finite trace.
+`n = 0`; the sequence beyond `n` is ignored. The two lengths may differ. Figure 6 sends a failed
+assertion to `⟨⊥, skip⟩`, which §3 counts as complete but unsafe. Here only successful exits are
+compared: the source does not specify array agreement at `⊥`. A blocked assumption takes no step
+and is a stuck non-exit, not a complete run. Empty observations contribute no event to a finite
+trace.
 
 For each pair of infinite runs starting in `initial p`, agreement on `Xᵢ` requires that the
 observation lists agree at every position, including empty lists at their respective positions.
+This follows the structured while-program specification here and is stronger than the infinite
+clause of the source's Definition 3, which compares concatenated traces with silence as the
+identity. Inserting an empty frame can preserve the concatenation but break positionwise equality.
 There is no output condition in this clause and no comparison between a finite and an infinite
 run. The transition labels witness steps but do not themselves constitute leakage. The supplied
 semantics and its entry, exit and guard designations specify which program executions are tested.
 
-This follows Definition 1 of Almeida, Barbosa, Barthe, Dupressoir and Emmi,
-*Verifying Constant-Time Implementations*, §3, pp. 57–58. It adds the separate infinite-run clause
-from Appendix A, Definition 3, pp. 69–70, comparing per-configuration observations pointwise for the
-structured language. -/
+See Almeida, Barbosa, Barthe, Dupressoir and Emmi, *Verifying Constant-Time Implementations*,
+§3, Definition 1 (pp. 57–58) for the finite policy, and Appendix A, §§A.2–A.3, Definition 3
+(pp. 69–70) for the separate comparison of infinite runs. -/
 def ConstantTimeSecure : Prop :=
   (∀ (α β : ℕ → Config) (m n : ℕ),
     α 0 ∈ initial p → β 0 ∈ initial p → lts.FiniteRun α m → lts.FiniteRun β n →
