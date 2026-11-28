@@ -15,7 +15,8 @@ import Mathlib.Tactic
 # Tests for Hasse paths and maximal chains
 
 On the chain `Fin 3`: `[0, 1, 2]` is its only Hasse path, as it has a single maximal chain; a list
-that skips an element is not a Hasse path.
+that skips an element is not a Hasse path. On the square `Bool × Bool`, which is not a chain, the
+two Hasse paths give two different maximal chains.
 -/
 
 @[expose] public section
@@ -39,5 +40,20 @@ example : Nat.card (hassePaths (Fin 3)) = 1 := by
 /-- The vertices of the Hasse path of a maximal chain are its elements. -/
 example (s : Flag (Fin 3)) (x : Fin 3) : x ∈ (Flag.equivHassePaths s).1 ↔ x ∈ s :=
   Flag.mem_equivHassePaths
+
+/-- A square `Bool × Bool`, not a chain: going up the first coordinate first or the second first
+gives two Hasse paths, whose maximal chains differ. -/
+example : [((false, false) : Bool × Bool), (true, false), (true, true)] ∈ hassePaths (Bool × Bool) ∧
+    [((false, false) : Bool × Bool), (false, true), (true, true)] ∈ hassePaths (Bool × Bool) := by
+  refine ⟨⟨?_, rfl, rfl⟩, ⟨?_, rfl, rfl⟩⟩ <;> simp [Prod.mk_covBy_mk_iff]
+
+example (h₁ : [((false, false) : Bool × Bool), (true, false), (true, true)] ∈ hassePaths (Bool × Bool))
+    (h₂ : [((false, false) : Bool × Bool), (false, true), (true, true)] ∈ hassePaths (Bool × Bool)) :
+    Flag.ofHassePath ⟨_, h₁⟩ ≠ Flag.ofHassePath ⟨_, h₂⟩ := by
+  intro h
+  have : ((false, true) : Bool × Bool) ∈ Flag.ofHassePath ⟨_, h₂⟩ := by
+    simp [Flag.mem_ofHassePath]
+  rw [← h, Flag.mem_ofHassePath] at this
+  simp at this
 
 end MathlibExtTest.Order.HassePath

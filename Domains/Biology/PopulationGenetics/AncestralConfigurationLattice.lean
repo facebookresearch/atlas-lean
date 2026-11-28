@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
+public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 public import MathlibExt.Combinatorics.Poset.LinearExtensionHassePath
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Set.Finite.Basic
@@ -29,10 +29,12 @@ the preprint).
 
 * A labeled topology is given by one of its planar drawings, a `PlaneTree α`, as in
   `MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount`. A node is addressed by its path
-  from the root, a list of directions (`false` for the left child, `true` for the right child):
-  `nodes`, `internalNodes`, `leafNodes`. The gene tree has the same labeled topology as the species
-  tree, so its nodes carry the same addresses, and a gene lineage is named by the address of its
-  immediate descendant node. The leaf labels play no further role.
+  from the root, a list of directions (`false` for the left child, `true` for the right child), as
+  in `MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress`: `PlaneTree.nodes`,
+  `PlaneTree.internalNodes`, `PlaneTree.leafNodes`, and the internal nodes ordered by descent,
+  `PlaneTree.InternalNode`. The gene tree has the same labeled topology as the species tree, so its
+  nodes carry the same addresses, and a gene lineage is named by the address of its immediate
+  descendant node. The leaf labels play no further role.
 * A realization of `G` in `S` (`Realization`) is a coalescent history in the sense of Degnan and
   Salter: each internal node `u` of `G` is placed on a branch of `S`, named by the species node at
   its lower end (`[]` names the root branch, above the root), so that the branch lies at or above
@@ -82,192 +84,10 @@ at a leaf.)
 
 namespace Domains.Biology.PopulationGenetics.AncestralConfiguration
 
-open MathlibExt.Biology.Phylogenetics.TreeCount
+open MathlibExt.Biology.Phylogenetics.TreeCount MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
 open List
 
 variable {α : Type*}
-
-/-! ### Addresses of the nodes of a tree -/
-
-/-- **The subtree at an address.** Let $t$ be a planar rooted binary tree. A node of $t$ is
-addressed by its path from the root, a list of directions (`false` for the left child, `true` for
-the right child). This is the subtree of $t$ rooted at the node with address $p$, or nothing when
-$t$ has no node with address $p$. -/
-def subtreeAt : PlaneTree α → List Bool → Option (PlaneTree α)
-  | t, [] => some t
-  | .leaf _, _ :: _ => none
-  | .node l _, false :: p => subtreeAt l p
-  | .node _ r, true :: p => subtreeAt r p
-
-/-- **The nodes of a tree.** Let $t$ be a planar rooted binary tree. This is the finite set of
-addresses of its nodes (paths from the root, `false` for left and `true` for right). -/
-def nodes : PlaneTree α → Finset (List Bool)
-  | .leaf _ => {[]}
-  | .node l r => insert [] ((nodes l).image (false :: ·) ∪ (nodes r).image (true :: ·))
-
-/-- **The internal nodes of a tree.** Let $t$ be a planar rooted binary tree. This is the finite
-set of addresses of its internal nodes, those with two children. -/
-def internalNodes : PlaneTree α → Finset (List Bool)
-  | .leaf _ => ∅
-  | .node l r =>
-    insert [] ((internalNodes l).image (false :: ·) ∪ (internalNodes r).image (true :: ·))
-
-/-- **The leaves of a tree.** Let $t$ be a planar rooted binary tree. This is the finite set of
-addresses of its leaves. -/
-def leafNodes : PlaneTree α → Finset (List Bool)
-  | .leaf _ => {[]}
-  | .node l r => (leafNodes l).image (false :: ·) ∪ (leafNodes r).image (true :: ·)
-
-theorem mem_nodes_iff : ∀ {t : PlaneTree α} {p : List Bool}, p ∈ nodes t ↔ (subtreeAt t p).isSome
-  | .leaf _, [] => by simp [nodes, subtreeAt]
-  | .leaf _, _ :: _ => by simp [nodes, subtreeAt]
-  | .node l r, [] => by simp [nodes, subtreeAt]
-  | .node l r, false :: p => by simp [nodes, subtreeAt, mem_nodes_iff]
-  | .node l r, true :: p => by simp [nodes, subtreeAt, mem_nodes_iff]
-
-theorem mem_internalNodes_iff : ∀ {t : PlaneTree α} {p : List Bool},
-    p ∈ internalNodes t ↔ ∃ l r, subtreeAt t p = some (.node l r)
-  | .leaf _, [] => by simp [internalNodes, subtreeAt]
-  | .leaf _, _ :: _ => by simp [internalNodes, subtreeAt]
-  | .node l r, [] => by simp [internalNodes, subtreeAt]
-  | .node l r, false :: p => by simp [internalNodes, subtreeAt, mem_internalNodes_iff]
-  | .node l r, true :: p => by simp [internalNodes, subtreeAt, mem_internalNodes_iff]
-
-theorem mem_leafNodes_iff : ∀ {t : PlaneTree α} {p : List Bool},
-    p ∈ leafNodes t ↔ ∃ a, subtreeAt t p = some (.leaf a)
-  | .leaf _, [] => by simp [leafNodes, subtreeAt]
-  | .leaf _, _ :: _ => by simp [leafNodes, subtreeAt]
-  | .node l r, [] => by simp [leafNodes, subtreeAt]
-  | .node l r, false :: p => by simp [leafNodes, subtreeAt, mem_leafNodes_iff]
-  | .node l r, true :: p => by simp [leafNodes, subtreeAt, mem_leafNodes_iff]
-
-theorem subtreeAt_append : ∀ (t : PlaneTree α) (p q : List Bool),
-    subtreeAt t (p ++ q) = (subtreeAt t p).bind fun s => subtreeAt s q
-  | .leaf _, [], _ => rfl
-  | .node _ _, [], _ => rfl
-  | .leaf _, _ :: _, _ => rfl
-  | .node l _, false :: p, q => subtreeAt_append l p q
-  | .node _ r, true :: p, q => subtreeAt_append r p q
-
-
-section Addresses
-
-variable {t : PlaneTree α} {p q : List Bool}
-
-theorem mem_nodes_iff_or : p ∈ nodes t ↔ p ∈ internalNodes t ∨ p ∈ leafNodes t := by
-  rw [mem_nodes_iff, mem_internalNodes_iff, mem_leafNodes_iff]
-  cases subtreeAt t p with
-  | none => simp
-  | some s => cases s <;> simp
-
-theorem mem_nodes_of_mem_internalNodes (h : p ∈ internalNodes t) : p ∈ nodes t :=
-  mem_nodes_iff_or.2 (Or.inl h)
-
-theorem mem_nodes_of_mem_leafNodes (h : p ∈ leafNodes t) : p ∈ nodes t :=
-  mem_nodes_iff_or.2 (Or.inr h)
-
-theorem notMem_leafNodes_of_mem_internalNodes (h : p ∈ internalNodes t) : p ∉ leafNodes t := by
-  obtain ⟨l, r, h⟩ := mem_internalNodes_iff.1 h
-  rw [mem_leafNodes_iff]
-  rintro ⟨a, ha⟩
-  rw [h] at ha
-  cases ha
-
-theorem append_singleton_mem_nodes (h : p ∈ internalNodes t) (b : Bool) : p ++ [b] ∈ nodes t := by
-  obtain ⟨l, r, h⟩ := mem_internalNodes_iff.1 h
-  rw [mem_nodes_iff, subtreeAt_append, h]
-  cases b <;> cases l <;> cases r <;> rfl
-
-theorem mem_internalNodes_of_append_cons_mem_nodes {b : Bool} (h : p ++ b :: q ∈ nodes t) :
-    p ∈ internalNodes t := by
-  rw [mem_nodes_iff, subtreeAt_append] at h
-  rw [mem_internalNodes_iff]
-  cases hs : subtreeAt t p with
-  | none => simp [hs] at h
-  | some s =>
-    cases s with
-    | leaf a => simp [hs, subtreeAt] at h
-    | node l r => exact ⟨l, r, rfl⟩
-
-theorem dropLast_mem_internalNodes (h : p ∈ nodes t) (hp : p ≠ []) :
-    p.dropLast ∈ internalNodes t := by
-  rw [← dropLast_append_getLast hp] at h
-  exact mem_internalNodes_of_append_cons_mem_nodes h
-
-theorem mem_nodes_of_prefix (h : q ∈ nodes t) (hpq : p <+: q) : p ∈ nodes t := by
-  obtain ⟨r, rfl⟩ := hpq
-  rw [mem_nodes_iff, subtreeAt_append] at h
-  rw [mem_nodes_iff]
-  cases hs : subtreeAt t p <;> simp_all
-
-theorem mem_internalNodes_of_prefix_of_ne (h : q ∈ nodes t) (hpq : p <+: q) (hne : p ≠ q) :
-    p ∈ internalNodes t := by
-  obtain ⟨r, rfl⟩ := hpq
-  cases r with
-  | nil => simp at hne
-  | cons b r => exact mem_internalNodes_of_append_cons_mem_nodes h
-
-theorem eq_of_mem_leafNodes_of_prefix (hp : p ∈ leafNodes t) (hq : q ∈ nodes t)
-    (hpq : p <+: q) : p = q := by
-  by_contra hne
-  exact notMem_leafNodes_of_mem_internalNodes (mem_internalNodes_of_prefix_of_ne hq hpq hne) hp
-
-theorem nil_mem_internalNodes_node (l r : PlaneTree α) : [] ∈ internalNodes (.node l r) := by
-  simp [internalNodes]
-
-theorem nil_notMem_leafNodes_node (l r : PlaneTree α) : [] ∉ leafNodes (.node l r) := by
-  simp [leafNodes]
-
-theorem singleton_mem_nodes_node (l r : PlaneTree α) (b : Bool) : [b] ∈ nodes (.node l r) :=
-  append_singleton_mem_nodes (p := []) (nil_mem_internalNodes_node l r) b
-
-end Addresses
-
-/-! ### Internal nodes ordered by descent -/
-
-/-- **The internal nodes of a tree, ordered by descent.** Let $t$ be a planar rooted binary tree.
-This is the type of its internal nodes (given by their addresses), with $u \le v$ when $u$ is a
-descendant of $v$ or $u = v$, that is, when the address of $v$ is a prefix of the address of
-$u$. -/
-def InternalNode (t : PlaneTree α) : Type := {u : List Bool // u ∈ internalNodes t}
-
-namespace InternalNode
-
-variable {t : PlaneTree α}
-
-instance : PartialOrder (InternalNode t) where
-  le u v := v.1 <+: u.1
-  le_refl u := prefix_refl u.1
-  le_trans _ _ _ huv hvw := hvw.trans huv
-  le_antisymm u v huv hvu :=
-    Subtype.ext (hvu.eq_of_length (le_antisymm hvu.length_le huv.length_le))
-
-instance : Fintype (InternalNode t) := inferInstanceAs (Fintype {u // u ∈ internalNodes t})
-
-instance : DecidableEq (InternalNode t) := inferInstanceAs (DecidableEq {u // u ∈ internalNodes t})
-
-instance : DecidableLE (InternalNode t) := fun u v => inferInstanceAs (Decidable (v.1 <+: u.1))
-
-instance : DecidableLT (InternalNode t) := decidableLTOfDecidableLE
-
-theorem le_iff {u v : InternalNode t} : u ≤ v ↔ v.1 <+: u.1 :=
-  Iff.rfl
-
-theorem ext {u v : InternalNode t} (h : u.1 = v.1) : u = v :=
-  Subtype.ext h
-
-end InternalNode
-
-/-- **The non-root internal nodes of a tree, ordered by descent.** Let $t$ be a planar rooted
-binary tree. This is the type of its internal nodes other than the root, with $u \le v$ when $u$
-is a descendant of $v$ or $u = v$. -/
-abbrev NonRootNode (t : PlaneTree α) : Type := {u : InternalNode t // u.1 ≠ []}
-
-theorem NonRootNode.le_iff {t : PlaneTree α} {u v : NonRootNode t} : u ≤ v ↔ v.1.1 <+: u.1.1 :=
-  Iff.rfl
-
-theorem NonRootNode.ext {t : PlaneTree α} {u v : NonRootNode t} (h : u.1.1 = v.1.1) : u = v :=
-  Subtype.ext (Subtype.ext h)
 
 /-! ### Realizations and root ancestral configurations -/
 
@@ -537,7 +357,8 @@ theorem lowerSetOf_le_of_reflTransGen {a b : Finset (List Bool)}
 
 theorem coalescenceStep_cutOf_of_covBy {A B : LowerSet (NonRootNode t)} (h : A ⋖ B) :
     CoalescenceStep t (cutOf A) (cutOf B) := by
-  obtain ⟨w, hwA, hB⟩ := LowerSet.exists_coe_eq_insert_of_covBy h
+  obtain ⟨w, hwA, hB⟩ := LowerSet.covBy_iff_exists_insert.1 h
+  replace hB := hB.symm
   have hqi : w.1.1 ∈ internalNodes t := w.1.2
   have hq0 : w.1.1 ≠ [] := w.2
   have haddrB : addrSet B = insert w.1.1 (addrSet A) := by
@@ -735,27 +556,15 @@ end RootConfig
 linear ordering of its internal nodes compatible with ancestry: a list of the internal nodes of
 $t$ in which every internal node occurs exactly once and no node occurs before one of its proper
 descendants (if $u$ comes before $v$, then $v$ is not a proper descendant of $u$). The list
-records the order of the coalescences forward from the leaves, so the root comes last. -/
-def labeledHistories (t : PlaneTree α) : Set (List (InternalNode t)) :=
-  {h | h.Nodup ∧ (∀ u, u ∈ h) ∧ h.Pairwise fun u v => ¬ v < u}
+records the order of the coalescences forward from the leaves, so the root comes last. These
+lists are the linear extensions (`linearExtensionLists`) of the internal nodes ordered by descent
+(`PlaneTree.InternalNode`). -/
+abbrev labeledHistories (t : PlaneTree α) : Set (List (InternalNode t)) :=
+  linearExtensionLists (InternalNode t)
 
-instance {t : PlaneTree α} : DecidablePred (· ∈ labeledHistories t) := fun h =>
-  inferInstanceAs (Decidable (h.Nodup ∧ (∀ u, u ∈ h) ∧ h.Pairwise fun u v => ¬ v < u))
-
-theorem labeledHistories_eq_linearExtensionLists (t : PlaneTree α) :
-    labeledHistories t = linearExtensionLists (InternalNode t) :=
-  rfl
-
-/-- The root of a tree with at least two leaves, as an internal node. -/
-def InternalNode.root (l r : PlaneTree α) : InternalNode (.node l r) :=
-  ⟨[], nil_mem_internalNodes_node l r⟩
-
-theorem InternalNode.isTop_root (l r : PlaneTree α) : IsTop (InternalNode.root l r) :=
-  fun _ => nil_prefix
-
-theorem InternalNode.ne_nil_iff_ne_root {l r : PlaneTree α} (u : InternalNode (.node l r)) :
-    u.1 ≠ [] ↔ u ≠ InternalNode.root l r :=
-  ⟨fun h hu => h (hu ▸ rfl), fun h hu => h (InternalNode.ext hu)⟩
+theorem mem_labeledHistories {t : PlaneTree α} {h : List (InternalNode t)} :
+    h ∈ labeledHistories t ↔ h.Nodup ∧ (∀ u, u ∈ h) ∧ h.Pairwise fun u v => ¬ v < u :=
+  Iff.rfl
 
 namespace RootConfig
 
