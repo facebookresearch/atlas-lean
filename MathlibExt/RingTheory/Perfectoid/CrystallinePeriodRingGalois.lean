@@ -52,7 +52,8 @@ its `p`-adic completion (`PadicComplexInt.galoisCrystallineCompletion`). We show
 The equivariance is proved on representatives: every element of `A_cris` is the limit of a
 restricted series `Σ aₙ w^n/n!` (`PadicComplexInt.exists_ofRestricted_eq`), `σ` sends it to the
 limit of `Σ σ(aₙ) cⁿ w^n/n!` where `σ(w) = w c`, and the map to `B_dR^+` sends both series to
-their values.
+their values. The first step holds for every endomorphism of `W(𝓞_ℂ_[p]♭)[1/p]` that preserves
+`W(𝓞_ℂ_[p]♭)[w^n/n!]` (`PadicComplexInt.mapRingHom_restrict_ofRestricted`).
 
 `MathlibExt.RingTheory.SemiperfectCrystallinePeriodRings` constructs `A_cris` and
 `B_cris^+ = A_cris[1/p]` of a semiperfect ring of characteristic `p` from its universal divided
@@ -185,6 +186,34 @@ private theorem galoisLocalization_dividedPowerSum (σ : Gal(PadicAlgCl p/ℚ_[p
     dividedPower_mul_right, PowerSeries.coeff_rescale, PowerSeries.coeff_map, map_mul]
   ring
 
+/-- For a prime `p`, `w ∈ W(𝓞_ℂ_[p]♭)` and a ring endomorphism `F` of `W(𝓞_ℂ_[p]♭)[1/p]` that maps
+`D = W(𝓞_ℂ_[p]♭)[w^n/n!]` into itself (`hF`), let `F|_D` be its restriction to `D`, which maps
+the ideal `(p)` of `D` into itself (`hFp`). If `F` maps the partial sums `Σ_{n<N} aₙ w^n/n!` of a
+restricted series `f = Σ aₙ Xⁿ` to the partial sums of a restricted series `g`, then the map of
+`p`-adic completions induced by `F|_D` sends the element of `A_cris = CrystallineCompletion p w`
+defined by `f` to the element defined by `g`. -/
+theorem mapRingHom_restrict_ofRestricted (F : 𝔸ₚ →+* 𝔸ₚ)
+    (hF : ∀ x ∈ finiteDividedPowers p w, F x ∈ finiteDividedPowers p w)
+    (hFp : (pIdeal w).map (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) ≤
+      pIdeal w)
+    {f g : 𝔸⟦X⟧} (hf : f ∈ restrictedPowerSeries p) (hg : g ∈ restrictedPowerSeries p)
+    (h : ∀ N, F (dividedPowerSum w f N) = dividedPowerSum w g N) :
+    AdicCompletion.mapRingHom (pIdeal w) (pIdeal w)
+        (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp
+        (ofRestricted w hf) =
+      ofRestricted w hg := by
+  refine AdicCompletion.ext_evalₐ fun k => ?_
+  -- Rewriting with these equations is very slow at this ring, so they are chained by
+  -- transitivity.
+  have h₁ := AdicCompletion.evalₐ_mapRingHom (pIdeal w) (pIdeal w)
+    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp k (ofRestricted w hf)
+  have h₂ := congrArg (MathlibExt.RingTheory.AdicCompletionMaps.quotientMap (pIdeal w) (pIdeal w)
+    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp k)
+    (evalₐ_ofRestricted w hf k _ (le_max_left (decayBound hf k) (decayBound hg k)))
+  have h₃ := evalₐ_ofRestricted w hg k _ (le_max_right (decayBound hf k) (decayBound hg k))
+  refine h₁.trans (h₂.trans (Eq.trans ?_ h₃.symm))
+  exact congrArg _ (Subtype.ext (h _))
+
 /-- If `σ(w) = w c`, then `σ` maps the element of `A_cris` defined by a restricted series
 `Σ aₙ Xⁿ` to the element defined by `Σ σ(aₙ) cⁿ Xⁿ`. -/
 private theorem galoisCrystallineCompletion_ofRestricted
@@ -193,19 +222,11 @@ private theorem galoisCrystallineCompletion_ofRestricted
     {f : 𝔸⟦X⟧} (hf : f ∈ restrictedPowerSeries p)
     (hf' : rescale c (PowerSeries.map (WittVector.map
       (PreTilt.map p (integralGalois p σ).toRingHom)) f) ∈ restrictedPowerSeries p) :
-    galoisCrystallineCompletion p hgen σ (ofRestricted w hf) = ofRestricted w hf' := by
-  refine AdicCompletion.ext_evalₐ fun k => ?_
-  -- Rewriting with these equations is very slow at this ring, so they are chained by
-  -- transitivity.
-  have h₁ := AdicCompletion.evalₐ_mapRingHom (pIdeal w) (pIdeal w)
-    (galoisFiniteDividedPowers p hgen σ) (map_pIdeal_galoisFiniteDividedPowers_le hgen σ) k
-    (ofRestricted w hf)
-  have h₂ := congrArg (MathlibExt.RingTheory.AdicCompletionMaps.quotientMap (pIdeal w) (pIdeal w)
-    (galoisFiniteDividedPowers p hgen σ) (map_pIdeal_galoisFiniteDividedPowers_le hgen σ) k)
-    (evalₐ_ofRestricted w hf k _ (le_max_left (decayBound hf k) (decayBound hf' k)))
-  have h₃ := evalₐ_ofRestricted w hf' k _ (le_max_right (decayBound hf k) (decayBound hf' k))
-  refine h₁.trans (h₂.trans (Eq.trans ?_ h₃.symm))
-  exact congrArg _ (Subtype.ext (galoisLocalization_dividedPowerSum σ hc f _))
+    galoisCrystallineCompletion p hgen σ (ofRestricted w hf) = ofRestricted w hf' :=
+  mapRingHom_restrict_ofRestricted (galoisLocalization p σ)
+    (fun _ hx => awayMapNatCast_mem_finiteDividedPowers hgen σ hx)
+    (map_pIdeal_galoisFiniteDividedPowers_le hgen σ) hf hf'
+    (galoisLocalization_dividedPowerSum σ hc f)
 
 /-- For a prime `p`, a series `f = Σ aₖ Xᵏ` over `W(𝓞_ℂ_[p]♭)`, `w ∈ W(𝓞_ℂ_[p]♭)` and `n : ℕ`, the
 `n`-th term of the divided-power series of `f` at `w` is `aₙ w^n/n!`: `(aₙ/n!) wⁿ = aₙ (w^n/n!)`
