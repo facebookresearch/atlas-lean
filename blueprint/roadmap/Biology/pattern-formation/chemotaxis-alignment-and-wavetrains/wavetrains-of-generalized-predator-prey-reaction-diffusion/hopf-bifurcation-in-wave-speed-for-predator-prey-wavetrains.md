@@ -24,7 +24,7 @@ For five specific choices of the nonlinearities (systems A–E), supercritical b
 
 ## Proof depends on
 
-- [Routh–Hurwitz criterion](../../../Analysis/numerical-analysis/linear-multistep-methods/absolute-stability-and-a-stability/routh-hurwitz-criterion.md)
+- [Routh–Hurwitz criterion](../../../../Analysis/numerical-analysis/linear-multistep-methods/absolute-stability-and-a-stability/routh-hurwitz-criterion.md)
 
 ## Expansion
 
