@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.Algebra.Homology.CochainChainGradedPairingHomology
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
@@ -81,8 +82,7 @@ private def component (p q : ℕ) : K.X p ⊗ L.X (p + q) ⟶ M.X q :=
 private def cap : CochainChainGradedPairing K L M := by
   refine { pair := component, boundary := ?_ }
   intro p q
-  have hL : L.d (p + (q + 1)) (p + q) = 0 := rfl
-  simp only [hL, MonoidalPreadditive.tensor_zero, zero_comp, zero_sub]
+  simp only [MonoidalPreadditive.tensor_zero, zero_comp, zero_sub]
   by_cases hp : p = 0
   · subst p
     simp only [pow_zero, one_smul]
@@ -94,19 +94,17 @@ private def cap : CochainChainGradedPairing K L M := by
       apply TensorProduct.ext'
       intro x y
       simp only [ModuleCat.hom_comp, ModuleCat.hom_neg, LinearMap.comp_apply,
-        LinearMap.neg_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+        LinearMap.neg_apply,
         product, scale, ModuleCat.hom_ofHom, LinearMap.id_apply,
-        LinearMap.smul_apply, TensorProduct.lid_tmul, smul_eq_mul]
+        LinearMap.smul_apply, smul_eq_mul]
       change (2 : R) * (-((x : R) * (y : R))) = -((2 * x) * y)
       ring
     · have hpq : component 0 (q + 1) = 0 := by simp [component, hq]
       have hpq' : component 1 q = 0 := by simp [component, hq]
-      simp only [hpq, hpq', comp_zero, zero_comp, neg_zero, smul_zero]
-  · have hK : K.d p (p + 1) = 0 := by
-      change (if p = 0 ∧ p + 1 = 1 then scale (2 : R) else 0) = 0
-      exact ite_eq_right (fun h => hp h.1)
+      simp only [hpq, hpq', comp_zero, zero_comp, neg_zero]
+  · have hpif : ¬ (p = 0 ∧ p + 1 = 1) := fun h => hp h.1
     have hpq : component p (q + 1) = 0 := by simp [component, hp]
-    simp only [hK, hpq, MonoidalPreadditive.zero_tensor, comp_zero,
+    simp only [hpq, if_neg hpif, MonoidalPreadditive.zero_tensor,
       zero_comp, neg_zero, smul_zero]
 
 private def cochainUnit : V ⟶ K.cycles 1 :=
@@ -114,11 +112,11 @@ private def cochainUnit : V ⟶ K.cycles 1 :=
 private def chainUnit : V ⟶ L.cycles 1 :=
   L.liftCycles (𝟙 V) 0 ((ComplexShape.down ℕ).next_eq' rfl) (by simp)
 private def outputUnit : V ⟶ M.cycles 0 :=
-  M.liftCycles (𝟙 V) 0 rfl (by simp)
+  M.liftCycles (i := 0) (𝟙 V) 0 rfl (by simp)
 
-private lemma cochainUnit_i : cochainUnit ≫ K.iCycles 1 = 𝟙 V := K.liftCycles_i _ _ _ _ _
-private lemma chainUnit_i : chainUnit ≫ L.iCycles 1 = 𝟙 V := L.liftCycles_i _ _ _ _ _
-private lemma outputUnit_i : outputUnit ≫ M.iCycles 0 = 𝟙 V := M.liftCycles_i _ _ _ _ _
+private lemma cochainUnit_i : cochainUnit ≫ K.iCycles 1 = 𝟙 V := K.liftCycles_i _ _ _ _
+private lemma chainUnit_i : chainUnit ≫ L.iCycles 1 = 𝟙 V := L.liftCycles_i _ _ _ _
+private lemma outputUnit_i : outputUnit ≫ M.iCycles 0 = 𝟙 V := M.liftCycles_i _ _ _ _
 
 private lemma cycles_pair_unit :
     (cochainUnit ⊗ₘ chainUnit) ≫ cap.pairCycles 1 0 = product ≫ outputUnit := by
