@@ -1,6 +1,6 @@
 # Inverse probability weighting equals standardization
 
-Let $\mu$ be a probability measure, $T$ a measurable event, $X$ a measurable covariate with values in a finite set, and $Y$ an integrable observed outcome. Let $e(x)=\mu(T\mid X=x)$ be the [propensity score](propensity.md) and suppose $e(x)>0$ whenever $\mu(X=x)>0$. Then the weighted outcome $\mathbf 1_T\,Y/e(X)$ is integrable and
+Let $\mu$ be a probability measure, $T$ a measurable event, $X$ a measurable covariate taking values in a finite set with measurable singletons, and $Y$ an integrable observed outcome. Let $e(x)=\mu(T\mid X=x)$ be the [propensity score](propensity.md) and suppose $e(x)>0$ whenever $\mu(X=x)>0$. Then the weighted outcome $\mathbf 1_T\,Y/e(X)$ is integrable and
 
 $$\mathbb E[\mathbf 1_T\,Y/e(X)] = \sum_{x:\,\mu(X=x)>0} \mu(X=x)\,\mathbb E[Y\mid T,X=x].$$
 
