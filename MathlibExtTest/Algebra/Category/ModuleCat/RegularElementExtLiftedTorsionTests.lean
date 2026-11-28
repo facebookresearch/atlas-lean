@@ -44,8 +44,9 @@ private abbrev L := ModuleCat.uliftFunctor.{2, 0} ℤᵐᵒᵖ
 private abbrev M6 : ModuleCat.{2} ℤᵐᵒᵖ := L.obj N6
 private abbrev M2 : ModuleCat.{2} ℤᵐᵒᵖ := L.obj N2
 
-private lemma regular_two : IsLeftRegular (2 : ℤ) :=
-  mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0)
+private lemma regular_two : IsLeftRegular (2 : ℤ) := by
+  intro x y h
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h
 
 private def reduceRing : ZMod 6 →+* ZMod 2 := ZMod.castHom (by decide : 2 ∣ 6) _
 
@@ -152,10 +153,19 @@ private lemma coefficient_value : (L.map reduceCoefficient).hom one6 = one2 := b
 example : (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).hom.hom
     (((extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient)).hom α) =
       (coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom
-        ((quotientExtOneIso.{0, 2} ℤ M6 2 regular_two).hom.hom α) :=
-  ConcreteCategory.congr_hom
-    ((quotientExtOneFunctorIsoAt.{0, 2, 0} ℤ 2 regular_two).hom.naturality
-      reduceCoefficient) α
+        ((quotientExtOneIso.{0, 2} ℤ M6 2 regular_two).hom.hom α) := by
+  have hn := (quotientExtOneFunctorIsoAt.{0, 2, 0} ℤ 2 regular_two).hom.naturality
+    reduceCoefficient
+  change (extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient) ≫
+      (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).hom =
+    (quotientExtOneIso.{0, 2} ℤ M6 2 regular_two).hom ≫
+      coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient) at hn
+  have hx := DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom hn) α
+  change (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).hom.hom
+      (((extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient)).hom α) =
+    (coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom
+      ((quotientExtOneIso.{0, 2} ℤ M6 2 regular_two).hom.hom α) at hx
+  exact hx
 
 private lemma mapped_class :
     ((extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient)).hom α = β := by
@@ -171,10 +181,11 @@ private lemma mapped_class :
   have hβ := quotientExtOneIso_class ℤ M2 2 regular_two one2
   have hp := ConcreteCategory.congr_hom
     (coefficientRightCokernelMap_π ℤ 2 (L.map reduceCoefficient)) one6
-  exact hn.trans ((congrArg (coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom hα)
-    .trans (hp.trans ((congrArg
-      (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M2))).hom coefficient_value)
-        .trans hβ.symm)))
+  have hm := congrArg (coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom hα
+  have he := congrArg
+    (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M2))).hom coefficient_value
+  have hv := hp.trans (he.trans hβ.symm)
+  exact hn.trans (hm.trans hv)
 
 example :
     (detector2.hom ((quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).hom.hom
@@ -184,14 +195,27 @@ example :
 example : (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).inv.hom
     ((coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom
       ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M6))).hom one6)) = β := by
-  have h := ConcreteCategory.congr_hom
-    ((quotientExtOneFunctorIsoAt.{0, 2, 0} ℤ 2 regular_two).inv.naturality reduceCoefficient)
+  have hn := (quotientExtOneFunctorIsoAt.{0, 2, 0} ℤ 2 regular_two).inv.naturality
+    reduceCoefficient
+  change coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient) ≫
+      (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).inv =
+    (quotientExtOneIso.{0, 2} ℤ M6 2 regular_two).inv ≫
+      (extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient) at hn
+  have h := DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom hn)
     ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M6))).hom one6)
   have he : (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).inv.hom
       ((coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom
         ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M6))).hom one6)) =
       ((extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient)).hom α := by
-    simpa only [quotientExtOneIso_inv_mk] using! h
+    change (quotientExtOneIso.{0, 2} ℤ M2 2 regular_two).inv.hom
+        ((coefficientRightCokernelMap ℤ 2 (L.map reduceCoefficient)).hom
+          ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M6))).hom one6)) =
+      ((extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient)).hom
+        ((quotientExtOneIso.{0, 2} ℤ M6 2 regular_two).inv.hom
+          ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M6))).hom one6)) at h
+    exact h.trans (congrArg
+      ((extFunctorObj (quotient.{0, 2} ℤ 2) 1).map (L.map reduceCoefficient)).hom
+      (quotientExtOneIso_inv_mk ℤ M6 2 regular_two one6))
   exact he.trans mapped_class
 
 example : ∀ e : Ext.{2} (quotient.{0, 2} ℤ 2) M6 2, e = 0 := by

@@ -65,12 +65,14 @@ private lemma a_left_regular : IsLeftRegular a := by
     exact hij
 
 private lemma a_e10_coordinate : (a * e10) 1 0 = 1 := by
-  change (Matrix.diagonal diagonalEntries * Matrix.single 1 0 (1 : ℤ)) 1 0 = 1
+  change ((Matrix.diagonal diagonalEntries * Matrix.single (1 : Fin 2) (0 : Fin 2)
+    (1 : ℤ) : R) (1 : Fin 2) (0 : Fin 2)) = 1
   rw [Matrix.diagonal_mul]
   norm_num [diagonalEntries, Matrix.single]
 
 private lemma e10_a_coordinate : (e10 * a) 1 0 = 2 := by
-  change (Matrix.single 1 0 (1 : ℤ) * Matrix.diagonal diagonalEntries) 1 0 = 2
+  change ((Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℤ) *
+    Matrix.diagonal diagonalEntries : R) (1 : Fin 2) (0 : Fin 2)) = 2
   rw [Matrix.mul_diagonal]
   norm_num [diagonalEntries, Matrix.single]
 
@@ -97,10 +99,14 @@ private lemma detectorAdd_action :
       AddCommGrpCat.ofHom detectorAdd = 0 := by
   apply AddCommGrpCat.ext
   intro m
-  change ((m.unop * Matrix.diagonal diagonalEntries) (1 : Fin 2) 0 : ZMod 2) = 0
+  let m' : Rᵐᵒᵖ := m
+  change ((m'.unop * Matrix.diagonal diagonalEntries) (1 : Fin 2) 0 : ZMod 2) = 0
   rw [Matrix.mul_diagonal]
-  change ((m.unop (1 : Fin 2) 0 * 2 : ℤ) : ZMod 2) = 0
-  rw [Int.cast_mul, show (2 : ZMod 2) = 0 by decide, mul_zero]
+  change ((m'.unop (1 : Fin 2) 0 * 2 : ℤ) : ZMod 2) = 0
+  have htwo : ((2 : ℤ) : ZMod 2) = 0 := by decide
+  exact (Int.cast_mul (m'.unop (1 : Fin 2) 0) 2).trans
+    ((congrArg (fun z : ZMod 2 => (m'.unop (1 : Fin 2) 0 : ZMod 2) * z) htwo).trans
+      (mul_zero _))
 
 private def cokernelDetector : coefficientRightCokernel R a M ⟶ AddCommGrpCat.of (ZMod 2) :=
   cokernel.desc (AddCommGrpCat.ofHom (coefficientRightAction R a M))
@@ -174,10 +180,13 @@ private lemma rowDetector_action (i : Fin 2) :
       AddCommGrpCat.ofHom (rowDetectorAdd i) = 0 := by
   apply AddCommGrpCat.ext
   intro m
-  change ((m.unop * Matrix.diagonal diagonalEntries) i 0 : ZMod 2) = 0
+  let m' : Rᵐᵒᵖ := m
+  change ((m'.unop * Matrix.diagonal diagonalEntries) i 0 : ZMod 2) = 0
   rw [Matrix.mul_diagonal]
-  change ((m.unop i 0 * 2 : ℤ) : ZMod 2) = 0
-  rw [Int.cast_mul, show (2 : ZMod 2) = 0 by decide, mul_zero]
+  change ((m'.unop i 0 * 2 : ℤ) : ZMod 2) = 0
+  have htwo : ((2 : ℤ) : ZMod 2) = 0 := by decide
+  exact (Int.cast_mul (m'.unop i 0) 2).trans
+    ((congrArg (fun z : ZMod 2 => (m'.unop i 0 : ZMod 2) * z) htwo).trans (mul_zero _))
 
 private def rowDetector (i : Fin 2) :
     coefficientRightCokernel R a M ⟶ AddCommGrpCat.of (ZMod 2) :=
@@ -189,13 +198,19 @@ private lemma transported_coordinate (g : M ⟶ M) (i : Fin 2) :
       ((quotientExtOneIso.{0, 0} R M a a_left_regular).hom.hom
         (((extFunctorObj (quotient.{0, 0} R a) 1).map g).hom ξ)) =
       rowDetectorAdd i (g.hom m10) := by
+  let F : ModuleCat.{0} Rᵐᵒᵖ ⥤ AddCommGrpCat.{0} :=
+    extFunctorObj (quotient.{0, 0} R a) 1
   let π := cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))
+  have hn : F.map g ≫ (quotientExtOneIso.{0, 0} R M a a_left_regular).hom =
+      (quotientExtOneIso.{0, 0} R M a a_left_regular).hom ≫
+        coefficientRightCokernelMap R a g :=
+    quotientExtOneIso_naturality.{0, 0} R a a_left_regular g
   have h :
       (quotientExtOneIso.{0, 0} R M a a_left_regular).hom.hom
           (((extFunctorObj (quotient.{0, 0} R a) 1).map g).hom ξ) =
         (coefficientRightCokernelMap R a g).hom
           ((quotientExtOneIso.{0, 0} R M a a_left_regular).hom.hom ξ) :=
-    ConcreteCategory.congr_hom (quotientExtOneIso_naturality R a a_left_regular g) ξ
+    congrArg (fun f : F.obj M ⟶ coefficientRightCokernel R a M => f.hom (ξ : F.obj M)) hn
   have hx : (quotientExtOneIso.{0, 0} R M a a_left_regular).hom.hom ξ = π.hom m10 :=
     quotientExtOneIso_class R M a a_left_regular m10
   have hp : (coefficientRightCokernelMap R a g).hom (π.hom m10) = π.hom (g.hom m10) :=
@@ -269,25 +284,44 @@ private def pairClass : Ext.{0} (quotient.{0, 0} R a) MM 1 :=
 
 example : (quotientExtOneIso.{0, 0} R MM a a_left_regular).hom.hom pairClass =
     (coefficientRightCokernelMap R a pairCoefficient).hom
-      ((quotientExtOneIso.{0, 0} R M a a_left_regular).hom.hom ξ) :=
-  ConcreteCategory.congr_hom
-    (quotientExtOneIso_naturality R a a_left_regular pairCoefficient) ξ
+      ((quotientExtOneIso.{0, 0} R M a a_left_regular).hom.hom ξ) := by
+  let F : ModuleCat.{0} Rᵐᵒᵖ ⥤ AddCommGrpCat.{0} :=
+    extFunctorObj (quotient.{0, 0} R a) 1
+  have hn : F.map pairCoefficient ≫ (quotientExtOneIso.{0, 0} R MM a a_left_regular).hom =
+      (quotientExtOneIso.{0, 0} R M a a_left_regular).hom ≫
+        coefficientRightCokernelMap R a pairCoefficient :=
+    quotientExtOneIso_naturality.{0, 0} R a a_left_regular pairCoefficient
+  exact congrArg
+    (fun f : F.obj M ⟶ coefficientRightCokernel R a MM => f.hom (ξ : F.obj M)) hn
 
 example : (quotientExtOneIso.{0, 0} R MM a a_left_regular).inv.hom
     ((coefficientRightCokernelMap R a pairCoefficient).hom
       ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))).hom m10)) =
       pairClass := by
-  have h := ConcreteCategory.congr_hom
-    ((quotientExtOneFunctorIso.{0, 0} R a a_left_regular).inv.naturality pairCoefficient)
-    ((cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))).hom m10)
-  simpa only [quotientExtOneIso_inv_mk] using! h
+  let F : ModuleCat.{0} Rᵐᵒᵖ ⥤ AddCommGrpCat.{0} :=
+    extFunctorObj (quotient.{0, 0} R a) 1
+  let π := cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))
+  have hn : coefficientRightCokernelMap R a pairCoefficient ≫
+      (quotientExtOneIso.{0, 0} R MM a a_left_regular).inv =
+    (quotientExtOneIso.{0, 0} R M a a_left_regular).inv ≫ F.map pairCoefficient :=
+    (quotientExtOneFunctorIso.{0, 0} R a a_left_regular).inv.naturality pairCoefficient
+  have h : (quotientExtOneIso.{0, 0} R MM a a_left_regular).inv.hom
+      ((coefficientRightCokernelMap R a pairCoefficient).hom (π.hom m10)) =
+    (F.map pairCoefficient).hom
+      ((quotientExtOneIso.{0, 0} R M a a_left_regular).inv.hom (π.hom m10)) :=
+    congrArg (fun f : coefficientRightCokernel R a M ⟶ F.obj MM => f.hom (π.hom m10)) hn
+  have hx := quotientExtOneIso_inv_mk.{0, 0} R M a a_left_regular m10
+  exact h.trans (congrArg (F.map pairCoefficient).hom hx)
 
 private lemma pair_return :
     ((extFunctorObj (quotient.{0, 0} R a) 1).map secondCoefficient).hom pairClass = ξ := by
-  have h := ConcreteCategory.congr_hom
-    ((extFunctorObj (quotient.{0, 0} R a) 1).map_comp pairCoefficient secondCoefficient) ξ
-  rw [pair_second, Functor.map_id] at h
-  exact h.symm
+  let F : ModuleCat.{0} Rᵐᵒᵖ ⥤ AddCommGrpCat.{0} :=
+    extFunctorObj (quotient.{0, 0} R a) 1
+  have hm : F.map (pairCoefficient ≫ secondCoefficient) = 𝟙 (F.obj M) :=
+    (congrArg (fun g : M ⟶ M => F.map g) pair_second).trans (F.map_id M)
+  have hp : F.map pairCoefficient ≫ F.map secondCoefficient = 𝟙 (F.obj M) :=
+    (F.map_comp pairCoefficient secondCoefficient).symm.trans hm
+  exact congrArg (fun f : F.obj M ⟶ F.obj M => f.hom (ξ : F.obj M)) hp
 
 example : pairClass ≠ 0 := by
   intro h
