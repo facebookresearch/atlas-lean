@@ -39,7 +39,7 @@ variable (R : Type r) [Semiring R]
 section Resolutions
 
 variable (C : Type u₁) [Category.{v₁} C] [Abelian C] [HasProjectiveResolutions C]
-  [Linear R C]
+  [CategoryTheory.Linear R C]
 
 /-- For a semiring `R` and an `R`-linear abelian category `C` with projective resolutions, the
 resolution functor to the homotopy category preserves scalar multiples of morphisms. Lifts of
@@ -65,7 +65,8 @@ end Resolutions
 section Functors
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasProjectiveResolutions C]
-  [Linear R C] {D : Type u₂} [Category.{v₂} D] [Abelian D] [Linear R D]
+  [CategoryTheory.Linear R C]
+  {D : Type u₂} [Category.{v₂} D] [Abelian D] [CategoryTheory.Linear R D]
 
 /-- Every degree of the left-derived functors of an additive scalar-linear functor between
 `R`-linear abelian categories is `R`-linear, provided the source has projective resolutions.
@@ -80,7 +81,7 @@ end Functors
 namespace NatTrans
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasProjectiveResolutions C]
-  {D : Type u₂} [Category.{v₂} D] [Abelian D] [Linear R D]
+  {D : Type u₂} [Category.{v₂} D] [Abelian D] [CategoryTheory.Linear R D]
   {F G : C ⥤ D} [F.Additive] [G.Additive]
 
 /-- Over a semiring `R`, left derivation preserves scalar multiples of natural transformations
