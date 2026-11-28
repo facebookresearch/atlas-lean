@@ -18,6 +18,7 @@ ISGCI, class "PI*" (gc_290), problem Recognition.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -103,12 +104,17 @@ noncomputable def triangleGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ TriangleGraphRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS) is NP-complete.** Source: Mertzios (2012);
-ISGCI gc_290. -/
-public theorem_wanted triangleGraphRecognition_npComplete :
-    triangleGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L triangleGraphRecognitionDec
+/-- **RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted triangleGraphRecognition_mem_NP :
+    triangleGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF TRIANGLE GRAPHS (PI* GRAPHS).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Mertzios (2012); ISGCI gc_290. -/
+public theorem_wanted satDec_polyManyOneRed_triangleGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec triangleGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangleGraphRecognition

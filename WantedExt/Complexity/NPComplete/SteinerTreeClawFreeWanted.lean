@@ -22,6 +22,7 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -89,12 +90,18 @@ noncomputable def steinerTreeClawFreeDec :
   | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
   | none => false
 
-/-- **STEINER TREE IN GRAPHS (unit weights) for claw-free graphs is NP-complete.**
-Source: Bodlaender, Brettell, Johnson, Paesani, Paulusma and van Leeuwen (2021), Lemma 8. -/
-public theorem_wanted steinerTreeClawFree_npComplete :
-    steinerTreeClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L steinerTreeClawFreeDec
+/-- **STEINER TREE IN GRAPHS (unit weights) for claw-free graphs belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted steinerTreeClawFree_mem_NP :
+    steinerTreeClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STEINER TREE IN GRAPHS (unit weights) for claw-free graphs.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender, Brettell, Johnson, Paesani, Paulusma and van
+Leeuwen (2021), Lemma 8. -/
+public theorem_wanted satDec_polyManyOneRed_steinerTreeClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec steinerTreeClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeClawFree

@@ -17,6 +17,7 @@ doi:10.1007/978-3-642-04645-2_27 (arXiv:0905.3885), Definition 3.7 and Theorem 5
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,17 @@ noncomputable def shiftBriberyBordaDec :
   | some i => decide (WellFormed i ∧ ShiftBriberyBordaFeasible i)
   | none => false
 
-/-- **SHIFT BRIBERY for Borda is NP-complete.** Source: Elkind, Faliszewski and Slinko (2009),
-Theorem 5.1. -/
-public theorem_wanted shiftBriberyBorda_npComplete :
-    shiftBriberyBordaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L shiftBriberyBordaDec
+/-- **SHIFT BRIBERY for Borda belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted shiftBriberyBorda_mem_NP :
+    shiftBriberyBordaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SHIFT BRIBERY for Borda.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Elkind, Faliszewski and Slinko (2009), Theorem 5.1. -/
+public theorem_wanted satDec_polyManyOneRed_shiftBriberyBorda :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec shiftBriberyBordaDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShiftBriberyBorda

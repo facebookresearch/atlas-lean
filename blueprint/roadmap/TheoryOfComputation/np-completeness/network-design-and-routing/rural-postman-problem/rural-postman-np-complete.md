@@ -6,6 +6,22 @@ The decision problem accepts exactly the encodings of the following yes-instance
 
 The exact conditions are those of [well-formedness](well-formed.md) and [feasibility](rural-postman-feasible.md). Numbers are encoded in binary, the edges as a list of endpoint pairs with lengths and the required edges as a list of endpoint pairs.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [RURAL POSTMAN belongs to NP](rural-postman-mem-np.md), and [SAT reduces to RURAL POSTMAN](sat-dec-poly-many-one-red-rural-postman.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [The RURAL POSTMAN decision problem](rural-postman-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [RURAL POSTMAN belongs to NP](rural-postman-mem-np.md)
+- [SAT reduces to RURAL POSTMAN](sat-dec-poly-many-one-red-rural-postman.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND27] RURAL POSTMAN.

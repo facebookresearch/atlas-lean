@@ -23,6 +23,7 @@ Research Letters 1 (1982), 56-58, doi:10.1016/0167-6377(82)90046-3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,18 @@ noncomputable def simpleAssemblyLineBalancingDec :
   | some i => decide (WellFormed i ∧ SimpleAssemblyLineBalancingFeasible i)
   | none => false
 
-/-- **SIMPLE ASSEMBLY LINE BALANCING is NP-complete.** Source: Garey and Johnson (1979), [SR1]
-(special case); Ritt and Costa (2018); Wee and Magazine (1982). -/
-public theorem_wanted simpleAssemblyLineBalancing_npComplete :
-    simpleAssemblyLineBalancingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleAssemblyLineBalancingDec
+/-- **SIMPLE ASSEMBLY LINE BALANCING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simpleAssemblyLineBalancing_mem_NP :
+    simpleAssemblyLineBalancingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE ASSEMBLY LINE BALANCING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR1] (special case); Ritt and
+Costa (2018); Wee and Magazine (1982). -/
+public theorem_wanted satDec_polyManyOneRed_simpleAssemblyLineBalancing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleAssemblyLineBalancingDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleAssemblyLineBalancing

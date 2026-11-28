@@ -22,6 +22,7 @@ graphs: N Thm. 4).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,18 @@ noncomputable def steinerTreeUndirectedPathGraphsDec :
   | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
   | none => false
 
-/-- **STEINER TREE IN GRAPHS (unit weights) for undirected path graphs is NP-complete.**
-Source: de Figueiredo, de Melo, Sasaki and Silva (2022), Corollary 5. -/
-public theorem_wanted steinerTreeUndirectedPathGraphs_npComplete :
-    steinerTreeUndirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L steinerTreeUndirectedPathGraphsDec
+/-- **STEINER TREE IN GRAPHS (unit weights) for undirected path graphs belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted steinerTreeUndirectedPathGraphs_mem_NP :
+    steinerTreeUndirectedPathGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STEINER TREE IN GRAPHS (unit weights) for undirected path graphs.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: de Figueiredo, de Melo, Sasaki and Silva (2022), Corollary
+5. -/
+public theorem_wanted satDec_polyManyOneRed_steinerTreeUndirectedPathGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec steinerTreeUndirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphs

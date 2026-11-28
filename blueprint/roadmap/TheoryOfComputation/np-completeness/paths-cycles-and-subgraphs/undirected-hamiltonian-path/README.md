@@ -9,6 +9,8 @@
 - [Odd chord of a closed walk in HAMILTONIAN PATH on strongly chordal split graphs](has-odd-chord.md)
 - [HAMILTONIAN PATH on strongly chordal split graphs: `G` is strongly chordal](is-strongly-chordal.md)
 - [The HAMILTONIAN PATH on strongly chordal split graphs decision problem](strongly-chordal-split-hamiltonian-path.md)
+- [HAMILTONIAN PATH on strongly chordal split graphs belongs to NP](strongly-chordal-split-hamiltonian-path-2-2.md)
+- [SAT reduces to HAMILTONIAN PATH on strongly chordal split graphs](sat-dec-poly-many-one-red-strongly-chord.md)
 - [HAMILTONIAN PATH on strongly chordal split graphs is NP-complete](strongly-chordal-split-hamiltonian-path-2.md)
 - [Well-formed instances of HAMILTONIAN PATH on strongly chordal split graphs](well-formed-3.md)
 - [Line graphs of bipartite graphs](is-bipartite-line-graph.md)

@@ -16,6 +16,7 @@ Y. Takenaga and T. Walsh, "Tetravex is NP-complete", Information Processing Lett
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,11 +79,17 @@ noncomputable def tetravexDec :
   | some i => decide (WellFormed i ∧ TetravexFeasible i)
   | none => false
 
-/-- **TETRAVEX is NP-complete.** Source: Takenaga and Walsh (2006). -/
-public theorem_wanted tetravex_npComplete :
-    tetravexDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tetravexDec
+/-- **TETRAVEX belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted tetravex_mem_NP :
+    tetravexDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TETRAVEX.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Takenaga and Walsh (2006). -/
+public theorem_wanted satDec_polyManyOneRed_tetravex :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tetravexDec
 
 end MetaMathlibExt.Complexity.NPComplete.Tetravex

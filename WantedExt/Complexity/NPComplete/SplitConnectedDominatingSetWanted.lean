@@ -20,6 +20,7 @@ Domination and its variants").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,18 @@ noncomputable def splitConnectedDominatingSetDec :
   | some i => decide (WellFormed i ∧ SplitConnectedDominatingSetFeasible i)
   | none => false
 
-/-- **CONNECTED DOMINATING SET ON SPLIT GRAPHS is NP-complete.** Source: White, Farber and
-Pulleyblank (1985); Mohanapriya, Renjith and Sadagopan (2024). -/
-public theorem_wanted splitConnectedDominatingSet_npComplete :
-    splitConnectedDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L splitConnectedDominatingSetDec
+/-- **CONNECTED DOMINATING SET ON SPLIT GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted splitConnectedDominatingSet_mem_NP :
+    splitConnectedDominatingSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONNECTED DOMINATING SET ON SPLIT GRAPHS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: White, Farber and Pulleyblank (1985); Mohanapriya, Renjith
+and Sadagopan (2024). -/
+public theorem_wanted satDec_polyManyOneRed_splitConnectedDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec splitConnectedDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.SplitConnectedDominatingSet

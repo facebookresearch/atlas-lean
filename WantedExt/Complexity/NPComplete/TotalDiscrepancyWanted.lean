@@ -19,6 +19,7 @@ starting times", Princeton University CS-TR-049-86 (1986).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,17 @@ noncomputable def totalDiscrepancyDec :
   | some i => decide (WellFormed i ∧ TotalDiscrepancyFeasible i)
   | none => false
 
-/-- **TOTAL DISCREPANCY is NP-complete.** Source: Garey, Tarjan, and Wilfong (1988),
-Section 2.1. -/
-public theorem_wanted totalDiscrepancy_npComplete :
-    totalDiscrepancyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L totalDiscrepancyDec
+/-- **TOTAL DISCREPANCY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted totalDiscrepancy_mem_NP :
+    totalDiscrepancyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TOTAL DISCREPANCY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey, Tarjan, and Wilfong (1988), Section 2.1. -/
+public theorem_wanted satDec_polyManyOneRed_totalDiscrepancy :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec totalDiscrepancyDec
 
 end MetaMathlibExt.Complexity.NPComplete.TotalDiscrepancy

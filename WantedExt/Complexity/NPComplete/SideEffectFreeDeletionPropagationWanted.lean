@@ -19,6 +19,7 @@ whether there is a side-effect-free deletion is NP-hard for the project-join que
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Databases.RelationalAlgebra
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -109,12 +110,17 @@ noncomputable def sideEffectFreeDeletionPropagationDec :
   | some i => decide (WellFormed i ∧ SideEffectFreeDeletionPropagationFeasible i)
   | none => false
 
-/-- **SIDE-EFFECT-FREE DELETION PROPAGATION for the project-join view `Π_{A,C}(R₁ ⋈ R₂)` is
-NP-complete.** Source: Buneman, Khanna and Tan (2002), Theorem 2.1. -/
-public theorem_wanted sideEffectFreeDeletionPropagation_npComplete :
-    sideEffectFreeDeletionPropagationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sideEffectFreeDeletionPropagationDec
+/-- **SIDE-EFFECT-FREE DELETION PROPAGATION for the project-join view `Π_{A,C}(R₁ ⋈ R₂)` belongs
+to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted sideEffectFreeDeletionPropagation_mem_NP :
+    sideEffectFreeDeletionPropagationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIDE-EFFECT-FREE DELETION PROPAGATION for the project-join view `Π_{A,C}(R₁ ⋈
+R₂)`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Buneman, Khanna and Tan (2002), Theorem 2.1. -/
+public theorem_wanted satDec_polyManyOneRed_sideEffectFreeDeletionPropagation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sideEffectFreeDeletionPropagationDec
 
 end MetaMathlibExt.Complexity.NPComplete.SideEffectFreeDeletionPropagation

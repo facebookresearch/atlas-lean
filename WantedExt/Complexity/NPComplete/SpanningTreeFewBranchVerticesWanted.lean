@@ -17,6 +17,7 @@ doi:10.1016/j.disc.2004.04.005 (Section 2).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -84,12 +85,17 @@ noncomputable def spanningTreeFewBranchVerticesDec :
   | some i => decide (WellFormed i ∧ SpanningTreeFewBranchVerticesFeasible i)
   | none => false
 
-/-- **SPANNING TREE WITH AT MOST K BRANCH VERTICES is NP-complete.** Source: Gargano, Hammar,
-Hell, Stacho and Vaccaro (2004). -/
-public theorem_wanted spanningTreeFewBranchVertices_npComplete :
-    spanningTreeFewBranchVerticesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L spanningTreeFewBranchVerticesDec
+/-- **SPANNING TREE WITH AT MOST K BRANCH VERTICES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted spanningTreeFewBranchVertices_mem_NP :
+    spanningTreeFewBranchVerticesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SPANNING TREE WITH AT MOST K BRANCH VERTICES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Gargano, Hammar, Hell, Stacho and Vaccaro (2004). -/
+public theorem_wanted satDec_polyManyOneRed_spanningTreeFewBranchVertices :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec spanningTreeFewBranchVerticesDec
 
 end MetaMathlibExt.Complexity.NPComplete.SpanningTreeFewBranchVertices
