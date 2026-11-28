@@ -53,7 +53,9 @@ namespace Represented
 
 variable {α β γ : Type} {e : α → Word} {r : β → Word} {t : γ → Word}
 
-/-- Concatenate the represented row lists produced by a comprehension. -/
+/-- If the framed input rows are polynomial-time computable and the body computes a framed output
+list in polynomial time from each row paired with the original input, their concatenated row list
+has a polynomial-time encoding. -/
 theorem flatMapRows {rows : α → List β} {body : β × α → List γ}
     (rs : Represented e (fun x => frames r (rows x)))
     (bs : Represented (pair r e) (fun p => frames t (body p))) :
@@ -62,7 +64,9 @@ theorem flatMapRows {rows : α → List β} {body : β × α → List γ}
   intro a
   simp only [frames, List.map_flatMap, List.flatMap_assoc, List.flatMap_map]
 
-/-- Build all bounded-length tuples on the encoded list of choices. -/
+/-- For each fixed bound `d`, a polynomial-time encoding of a list of choices yields a
+polynomial-time framed enumeration of all tuples of at most `d` choices, including the empty
+tuple. -/
 theorem boundedTuples {rows : α → List β} (rs : Represented e (fun x => frames r (rows x)))
     (d : ℕ) : Represented e (fun x => frames (frames r) (tuples (rows x) d)) := by
   induction d with

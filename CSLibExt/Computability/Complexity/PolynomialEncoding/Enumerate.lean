@@ -94,7 +94,8 @@ private theorem enum_run (N : ℕ) (rs : List Bits) (i : ℕ) (acc : Bits)
     simpa only [indexed, List.zipIdx_cons, List.map_cons, List.flatMap_cons, List.length_cons,
       List.append_assoc] using ih (i + 1) _ hr' hi' ha' hb
 
-/-- Attach the zero-based unary index to each complete input row. -/
+/-- Given a polynomial-time source of framed rows, emitting the indexed rows with zero-based unary
+indices is polynomial-time computable. -/
 theorem polyEnumerate {rows : Bits → Bits} (hr : IsPolyTime rows) :
     IsPolyTime (fun x => (indexed (rowsOf (rows x)) 0).flatMap delimit) := by
   have hs : IsPolyTime (fun x => enumState (rowsOf (rows x)) 0 []) :=

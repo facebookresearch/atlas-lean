@@ -62,14 +62,16 @@ private theorem select_tag (b : Bool) (y n : Bits) :
   rw [field_delimit]
   cases b <;> simp
 
-/-- Select between two computed bitstrings on a computed one-bit test. -/
+/-- Choosing between two polynomial-time bitstring functions using a polynomial-time one-bit
+predicate is polynomial-time computable. -/
 theorem polyIf {pred : Bits → Bool} {yes no : Bits → Bits}
     (ht : IsPolyTime (fun x => [pred x])) (hy : IsPolyTime yes) (hn : IsPolyTime no) :
     IsPolyTime (fun x => if pred x then yes x else no x) := by
   have h := (polyAppend ht (polyPack hy hn)).comp (polyScan selectStep (fun _ => []) none)
   simpa only [Function.comp_def, List.singleton_append, select_tag] using h
 
-/-- The Boolean test for an empty bitstring, written as one output bit. -/
+/-- Testing a bitstring for emptiness and returning the result as one bit is computable in
+polynomial time. -/
 theorem polyEmpty : IsPolyTime (fun x : Bits => [x.isEmpty]) := by
   let step (_ : Bool) (_ : Bool) : Bool × Bits := (false, [])
   have h (x : Bits) (q : Bool) : scan step (fun b => [b]) q x = [q && x.isEmpty] := by
@@ -245,7 +247,8 @@ private theorem scan_complete (x : Bits) :
       simpa using scan_complete r
 termination_by x.length
 
-/-- Test whether every row of a bitstring is a complete frame, accepting the empty list. -/
+/-- Testing whether a bitstring is a concatenation of complete frames is polynomial-time
+computable. The empty string passes. -/
 theorem polyFramesValid : IsPolyTime (fun x : Bits => [(undelimitBlocks x).isSome]) :=
   (funext scan_complete) ▸ polyScan frameStep frameFinish none
 
@@ -283,8 +286,9 @@ theorem polyNormalizeRows {rows : Bits → Bits} (hrows : IsPolyTime rows) :
     | some r => simpa [rowsOf, hu] using (rows_reencode _ r hu).symm
   exact hh ▸ normal
 
-/-- The flat-map rule on raw bitstrings can be nested. The row function receives a framed row
-followed by the environment. An incomplete sequence of outer frames yields an empty output. -/
+/-- If the framed rows, environment and row emitter are polynomial-time computable, concatenating
+the emitter outputs on each row paired with the environment is polynomial-time computable. Invalid
+framing gives empty output. -/
 theorem polyFlatMap {rows ctx emit : Bits → Bits} (hrows : IsPolyTime rows)
     (hctx : IsPolyTime ctx) (he : IsPolyTime emit) :
     IsPolyTime (fun x => (rowsOf (rows x)).flatMap (fun r => emit (pack r (ctx x)))) := by

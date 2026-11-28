@@ -92,8 +92,8 @@ theorem isPolyTime_of_encodedSnd {α β : Type} [BitstringEncoding α] [Bitstrin
     { m with outputsFun := fun x => m.outputsFun x }
   exact tm2ComputableInPolyTime_comp (f := f) (g := id) before stripSecondFrame
 
-/-- Apply a polynomial-time map to the bit-list component of a canonical product.
-The second component keeps its original encoding, including when it is a binary natural. -/
+/-- For any bitstring-encoded second component, applying a polynomial-time bitstring map to the
+first component and preserving the second is polynomial-time computable. -/
 theorem isPolyTime_mapFirst {β : Type} [BitstringEncoding β] {g : List Bool → List Bool}
     (hg : IsPolyTime g) : IsPolyTime (fun p : List Bool × β => (g p.1, p.2)) := by
   have frame (p : List Bool × β) : reframe true .marker (bitEncode p) = framedPair p := by

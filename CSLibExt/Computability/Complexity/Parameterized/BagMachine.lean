@@ -111,7 +111,8 @@ theorem represented_queryGraph {D : Type} {e : D → Bits}
   GraphWriter.represented_writeGraph (represented_vertices (max 2 (2 * d)) hs hv hf)
     (represented_adjacent e)
 
-/-- The parameter is written in binary from the number of generated colors. -/
+/-- For fixed `d`, a polynomial-time encoding of the slots suffices to compute the query parameter
+in binary in polynomial time: it counts the slot tuples of length at most `max 2 (2 * d)`. -/
 theorem represented_queryParam {D : Type} {e : D → Bits}
     {slots values : D → List ℕ} {family : D → List Formula} (d : ℕ)
     (hs : Represented e (fun x => S (slots x))) :
@@ -119,7 +120,8 @@ theorem represented_queryParam {D : Type} {e : D → Bits}
   (((hs.boundedTuples (max 2 (2 * d))).count).after isPolyTime_encodeLength).transport
     (by simp [query])
 
-/-- Both fields together, with the graph word explicitly framed as a list of bits. -/
+/-- For fixed `d`, polynomial-time encodings of the slots, values and formula family give a
+polynomial-time encoding of the pair consisting of the query graph word and target size. -/
 theorem represented_query {D : Type} {e : D → Bits}
     {slots values : D → List ℕ} {family : D → List Formula} (d : ℕ)
     (hs : Represented e (fun x => S (slots x))) (hv : Represented e (fun x => S (values x)))

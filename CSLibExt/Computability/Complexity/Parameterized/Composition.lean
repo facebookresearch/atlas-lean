@@ -73,7 +73,7 @@ private theorem scan_delay (b : Bool) (w : Bits) :
   | nil => rfl
   | cons a w ih => exact congrArg (b :: ·) (ih a)
 
-/-- A finite-state transducer can drop the last bit using a one-bit delay. -/
+/-- Dropping the last bit of a bitstring is computable in polynomial time. -/
 theorem isPolyTime_dropLast : IsPolyTime (fun w : Bits => w.dropLast) := by
   have h : scan delay (fun _ => []) none = fun w => w.dropLast := by
     funext w

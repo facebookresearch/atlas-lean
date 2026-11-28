@@ -41,7 +41,8 @@ private theorem second {D A B : Type} {e : D → Bits} {a : A → Bits} {b : B �
     Represented e (fun x => b (f x).2) :=
   (h.after (BitScan.polyField false true)).transport (fun _ => tl_pack _ _)
 
-/-- Compare two canonical binary naturals. -/
+/-- If the binary encodings of two natural numbers are computable in polynomial time from the
+input, their non-strict comparison is computable in polynomial time as one bit. -/
 theorem represented_natLE {D : Type} {e : D → Bits} {a b : D → ℕ}
     (h : Represented e (fun x => N (a x))) (k : Represented e (fun x => N (b x))) :
     Represented e (fun x => [decide (a x ≤ b x)]) :=
@@ -51,7 +52,8 @@ theorem represented_natLE {D : Type} {e : D → Bits} {a b : D → ℕ}
       Computability.decodeNat (Computability.encodeNat _))] = _
     rw [Computability.decode_encodeNat, Computability.decode_encodeNat])
 
-/-- Strict comparison of canonical binary naturals. -/
+/-- If the binary encodings of two natural numbers are computable in polynomial time from the
+input, their strict comparison is computable in polynomial time as one bit. -/
 theorem represented_natLT {D : Type} {e : D → Bits} {a b : D → ℕ}
     (h : Represented e (fun x => N (a x))) (k : Represented e (fun x => N (b x))) :
     Represented e (fun x => [decide (a x < b x)]) :=
@@ -61,7 +63,8 @@ theorem represented_natLT {D : Type} {e : D → Bits} {a b : D → ℕ}
     · simp [p, Nat.not_le_of_gt p]
     · simp [p, Nat.le_of_not_gt p])
 
-/-- Equality of canonical binary naturals. -/
+/-- If the binary encodings of two natural numbers are computable in polynomial time from the
+input, their equality is decidable in polynomial time. -/
 theorem represented_natEq {D : Type} {e : D → Bits} {a b : D → ℕ}
     (h : Represented e (fun x => N (a x))) (k : Represented e (fun x => N (b x))) :
     Represented e (fun x => [decide (a x = b x)]) := by

@@ -130,8 +130,9 @@ private theorem comap_clique_iff {I V : Type*} (G : SimpleGraph V) (f : I → V)
     rw [right, right]
     exact hs.isClique hu hv (fun h => hne (congrArg emb h))
 
-/-- Reading a graph with an explicitly listed vertex set is equivalent to
-choosing positions in that list. -/
+/-- For a list of vertices in a simple graph with decidable adjacency, the serialized graph admits
+a clique of size `k` exactly when the graph on list positions, with adjacency inherited from their
+entries, has a clique of size `k`. -/
 theorem writeGraph_iff_indices {V : Type} (vs : List V) (G : SimpleGraph V)
     [DecidableRel G.Adj] (k : ℕ) :
     CliqueParam (writeGraph vs fun x y => decide (G.Adj x y)) k ↔

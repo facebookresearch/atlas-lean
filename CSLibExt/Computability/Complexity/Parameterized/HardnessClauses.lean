@@ -30,7 +30,8 @@ abbrev Bag (k width : ℕ) := {s : Finset (Fin k) // s.card ≤ max 2 width}
 
 variable {V : Type*} [LinearOrder V] {k : ℕ}
 
-/-- A pair records a variable and its polarity; `true` denotes a positive literal. -/
+/-- A positive literal is true when its variable is selected, and a negative literal is true when
+its variable is absent from the selection. -/
 def literalTrue (selected : Set V) (lit : V × Bool) : Prop :=
   if lit.2 then lit.1 ∈ selected else lit.1 ∉ selected
 

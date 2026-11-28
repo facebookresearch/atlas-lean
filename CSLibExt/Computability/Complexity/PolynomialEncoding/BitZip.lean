@@ -140,7 +140,7 @@ private theorem fold_eq (q : Bool) (x y : Bits) : fold eqStep q x y = (q && x ==
     cases q <;> cases a <;> cases b <;> simp [eqStep]
 termination_by x.length + y.length
 
-/-- Equality of two complete raw bitstrings. -/
+/-- Equality of two raw bitstrings is decidable in polynomial time. -/
 theorem polyEq : IsPolyTime (fun p : Bits × Bits => p.1 == p.2) := by
   simpa only [fold_eq, id_eq, Bool.true_and] using polyFold eqStep id true
 
@@ -171,8 +171,8 @@ private theorem fold_order (tie : Bool) (x y : Bits) : fold orderStep tie x y =
       (answer_bit tie a b (TM2Recursive.bitsVal xs) (TM2Recursive.bitsVal ys)).symm
 termination_by x.length + y.length
 
-/-- Compare binary integers represented by raw little-endian words. High
-zero bits are allowed, and an empty word represents zero. -/
+/-- Non-strict comparison of the values of two little-endian binary words is decidable in
+polynomial time, including words with high zero bits and the empty word. -/
 theorem polyBitsLE : IsPolyTime
     (fun p : Bits × Bits => decide (TM2Recursive.bitsVal p.1 ≤ TM2Recursive.bitsVal p.2)) := by
   have e (x y : Bits) : fold orderStep true x y =
@@ -181,8 +181,8 @@ theorem polyBitsLE : IsPolyTime
     simp [answer, le_iff_lt_or_eq]
   simpa only [id_eq, e] using polyFold orderStep id true
 
-/-- Compare arbitrary natural-number payloads as decoded by the repository's
-total decoder, including the implicit high one on noncanonical inputs. -/
+/-- Non-strict comparison of the natural numbers returned by the total decoder on two arbitrary
+bitstrings is decidable in polynomial time. -/
 theorem polyDecodedLE : IsPolyTime
     (fun p : Bits × Bits =>
       decide (Computability.decodeNat p.1 ≤ Computability.decodeNat p.2)) := by

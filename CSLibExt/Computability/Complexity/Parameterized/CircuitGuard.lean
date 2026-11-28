@@ -317,7 +317,8 @@ theorem represented_validCircuit (t d : ℕ) :
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, validCircuit_iff,
     wcCircuitWefts, wcCircuitDepths, and_assoc]
 
-/-- Run the guard on any gate table produced by a represented computation. -/
+/-- Given a polynomial-time encoding of the framed gate table, the one-bit circuit validity test
+for fixed weft and depth bounds is computable in polynomial time. -/
 theorem represented_validCircuit_of_table {A : Type} {e : A → Bits} {C : A → List WCGate}
     (hC : Represented e (fun a => frames G (C a))) (t d : ℕ) :
     Represented e (fun a => [validCircuit t d (C a)]) := by

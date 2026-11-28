@@ -59,7 +59,8 @@ theorem getD_history_prefix {A B : Type*} (f : List A → B → A) (xs : List B)
     (history f (xs.take k)).getD i d = (history f xs).getD i d :=
   getD_take_history f xs d k i (by omega)
 
-/-- Retrieve the equation defining one sequential entry. -/
+/-- For an in-range index `i`, entry `i` of the history equals the result of applying the step
+function to the history of the first `i` inputs and input `i`. -/
 theorem getD_history_gate {A B : Type*} (f : List A → B → A) (xs : List B) (d : A)
     (i : ℕ) (hi : i < xs.length) :
     (history f xs).getD i d = f (history f (xs.take i)) xs[i] := by
@@ -70,7 +71,8 @@ theorem getD_history_gate {A B : Type*} (f : List A → B → A) (xs : List B) (
   rw [List.foldl_append]; change ((history f (xs.take i)) ++ [_]).getD i d = _
   simp [List.getD_eq_getElem?_getD, hlen]; rfl
 
-/-- The history of gate values in the circuit evaluator. -/
+/-- The list returned by circuit evaluation is the sequential history obtained by evaluating each
+encoded gate on the preceding gate values and the given input assignment. -/
 theorem eval_history (C : List WCGate) (a : List Bool) :
     wcCircuitEval C a = history
       (fun vs g => gateValue vs (fun i : Fin a.length => a.getD i.val false) (acGateOfPair g))
@@ -81,7 +83,8 @@ theorem eval_history (C : List WCGate) (a : List Bool) :
 @[simp] theorem table_length (n : ℕ) (C : List WCGate) (d : ℕ) :
     (table n C (d+1)).length = C.length := by simp [table]
 
-/-- Read a specified polarity of an entry after one more round. -/
+/-- For an in-range gate index `i`, its entry at polarity `p` after `d + 1` rounds equals the
+result of applying the gate operation at polarity `p` to gate `i` and the round-`d` table. -/
 theorem table_getD (n : ℕ) (C : List WCGate) (d i : ℕ) (hi : i < C.length) (p : Bool) :
     atPolarity p ((table n C (d+1)).getD i falseNode) = gate n (table n C d) C[i] p := by
   cases p <;> simp [table, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, atPolarity]

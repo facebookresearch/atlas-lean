@@ -343,7 +343,8 @@ theorem mapFamily_combine {L T : Type*} (f : L → T) (b : Bool) (args : List (F
         [((xs.map (mapFamily f)).map (·.headD [])).flatten]
       simp only [List.map_flatten, List.map_map, Function.comp_def, h]
 
-/-- An operator acting on any literal type has the same machine certificate after serialization. -/
+/-- For any encoding of literals and either gate operation, combining the framed encodings of the
+child families yields the encoding of their combination by `combineFamilies`. -/
 theorem combine_encoded {L : Type*} (f : L → Word) (b : Bool) (args : List (FamilyOf L)) :
     combine b (frames (fun a => encodeFamily (mapFamily f a)) args) =
       encodeFamily (mapFamily f (combineFamilies b args)) := by

@@ -52,7 +52,8 @@ theorem represented_family {α : Type} {repr : α → List Bool} {n : α → ℕ
   unfold family
   split <;> rfl
 
-/-- The literal bounds hold on the machine's emitted literal lists, including duplicates. -/
+/-- For every circuit on `n` inputs, each clause emitted by `family d n C` has length at most
+`2^d`, counting repetitions, and every literal has variable index less than `n`. -/
 theorem family_fits (d n : ℕ) (C : List WCGate) : Fits n (2^d) (family d n C) := by
   unfold family
   split

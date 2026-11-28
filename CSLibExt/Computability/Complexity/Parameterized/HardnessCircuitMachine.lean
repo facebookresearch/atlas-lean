@@ -68,8 +68,9 @@ private theorem indexed_hit (r : β → Word) (xs : List β) (i s : ℕ) :
       simp only [show s + (i+1) = s+1+i by omega, show ¬s = s+1+i by omega, ite_false,
         List.nil_append, ih]
 
-/-- Read a binary-indexed entry of a framed table and use a chosen default when
-out of range. Each comparison is between the canonical encodings of the indices. -/
+/-- Given polynomial-time encodings of a framed table and a binary index, the encoded entry at
+that index is computable in polynomial time, using the encoded default for an out-of-range index.
+-/
 theorem represented_getD (r : β → Word) (d : β) {xs : α → List β} {idx : α → ℕ}
     (rs : Represented repr (fun a => frames r (xs a)))
     (hi : Represented repr (fun a => bitEncode (idx a))) :
@@ -180,7 +181,8 @@ private theorem reprCombine (p : Bool) {a : α → List Family}
   intro x
   exact NormalFormMachine.combine_encoded literal _ _
 
-/-- Normalize one gate given a represented table of preceding-round results. -/
+/-- Given polynomial-time encodings of the input count, previous-round table and gate, the
+normalized family for either fixed polarity is computable in polynomial time. -/
 theorem represented_gate {n : α → ℕ} {prev : α → List Node} {g : α → WCGate}
     (hn : Represented repr (fun x => bitEncode (n x)))
     (hp : Represented repr (fun x => frames nodeWord (prev x)))
@@ -231,7 +233,8 @@ theorem represented_gate {n : α → ℕ} {prev : α → List Node} {g : α → 
   simp only [decide_eq_true_eq, gate, kind, refs, first]
   split_ifs <;> simp_all
 
-/-- For each fixed round bound, a TM2 evaluator writes both polarities of every gate. -/
+/-- For a fixed number of rounds, polynomial-time encodings of the input count and gate list yield
+a polynomial-time encoding of the table of gate results for both polarities. -/
 theorem represented_table {n : α → ℕ} {C : α → List WCGate}
     (hn : Represented repr (fun x => bitEncode (n x)))
     (hc : Represented repr (fun x => frames bitEncode (C x))) (d : ℕ) :

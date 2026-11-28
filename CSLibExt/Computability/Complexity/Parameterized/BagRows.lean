@@ -51,13 +51,15 @@ def agrees (a b : Local) : Bool :=
 
 abbrev Row := (Formula × ℕ) × (List ℕ × ℕ) × Local
 
-/-- All candidates before the local admissibility test. -/
+/-- Enumerate triples of an indexed formula, an indexed color from the slot tuples, and a tuple of
+slot-value pairs. Both tuple lengths are at most `B`. -/
 def candidates (B : ℕ) (slots values : List ℕ) (family : List Formula) : List Row :=
   family.zipIdx.flatMap fun p =>
     (tuples slots B).zipIdx.flatMap fun color =>
       (tuples (slots.product values) B).map fun a => (p, color, a)
 
-/-- Vertices keep their branch, color and local assignment. -/
+/-- The vertex list consists of the candidate rows whose local assignment passes the admissibility
+test for that row's formula and color. -/
 def vertices (B : ℕ) (slots values : List ℕ) (family : List Formula) : List Row :=
   (candidates B slots values family).filter fun row =>
     allowed slots row.2.1.1 row.1.1 row.2.2
@@ -66,7 +68,9 @@ def vertices (B : ℕ) (slots values : List ℕ) (family : List Formula) : List 
 def adjacent (v w : Row) : Bool :=
   (v.1.2 == w.1.2) && !(v.2.1.2 == w.2.1.2) && agrees v.2.2 w.2.2
 
-/-- Emit a single ordinary clique query for all alternatives. -/
+/-- The query pairs the encoded graph of admissible rows with the number of colors. Colors are
+slot tuples of length at most `max 2 (2 * d)`, and edges join agreeing rows of distinct colors
+from one formula. -/
 def query (d : ℕ) (slots values : List ℕ) (family : List Formula) : List Bool × ℕ :=
   let B := max 2 (2 * d)
   (GraphWriter.writeGraph (vertices B slots values family) adjacent, (tuples slots B).length)

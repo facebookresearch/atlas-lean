@@ -24,8 +24,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.Support
 
 open MetaMathlibExt.BitstringEncoding
 
-/-- Preprocess a serialized instance. An excessive weight or a malformed
-encoding maps to the empty string, which the circuit decoder rejects. -/
+/-- On a decoded circuit with weight `k ≤ n`, reindex its gates on the compact labels and replace
+the weight by the smaller of `k` and the active input count. A failed decode or an excessive
+weight gives the empty word and parameter zero. -/
 def compact (p : List Bool × ℕ) : List Bool × ℕ :=
   match bitDecode (α := ℕ × List WCGate) p.1 with
   | none => ([], 0)

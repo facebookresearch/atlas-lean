@@ -108,7 +108,8 @@ private theorem isPolyTime_stage (d : ℕ) : IsPolyTime (stage d) := by
   unfold stage
   cases bitDecode (α := Circuit) p.1 <;> rfl
 
-/-- The concrete map on every raw input word and parameter. -/
+/-- The reduction first compresses the input circuit and weight with `Support.compact`, then
+applies the circuit-to-clique map `stage d` to the compressed instance. -/
 def reduce (d : ℕ) (p : Bits × ℕ) : Bits × ℕ := stage d (Support.compact p)
 
 /-- A canonical polynomial-time TM2 computes the entire reduction for each fixed depth. -/

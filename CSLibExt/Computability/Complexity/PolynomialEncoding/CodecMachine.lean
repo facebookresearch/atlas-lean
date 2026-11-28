@@ -39,7 +39,8 @@ structure CodecMachine (α : Type) [BitstringEncoding α] where
 
 namespace CodecMachine
 
-/-- The first complete delimiter may be followed by arbitrary raw bits. -/
+/-- Testing whether a bitstring begins with a complete frame is polynomial-time computable,
+regardless of the suffix. -/
 theorem polyFirstValid : IsPolyTime (fun x : Bits => [(undelimit x).isSome]) := by
   let finish (q : Option Bool) := [q.isNone]
   have rest (x : Bits) : scan (splitStep false false) finish none x = [true] := by

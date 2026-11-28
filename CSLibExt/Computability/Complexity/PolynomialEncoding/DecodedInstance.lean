@@ -36,9 +36,9 @@ private theorem unbits_encode (a : Bits) : unbits (bitEncode a) = a := by
   | nil => rfl
   | cons b a ih => exact congrArg (b :: ·) ih
 
-/-- Run a represented algorithm on the decoded first field of a product. Invalid
-serializations take the supplied default. The product's second field is preserved
-as canonical input for the algorithm, and both input and output I/O are charged. -/
+/-- Given a codec machine for the first type and a polynomial-time representation of the function
+on encoded pairs, decoding the first field and then applying the function with the original second
+field is polynomial-time computable. A failed decode returns the specified default. -/
 theorem CodecMachine.isPolyTime_decodeFirst {α β γ : Type}
     [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ] (cm : CodecMachine α)
     (f : α × β → γ) (bad : γ) (hf : Represented (pair bitEncode bitEncode)

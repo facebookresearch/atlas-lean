@@ -32,7 +32,8 @@ open Cslib.Complexity.Classes
 
 namespace CliqueMembership
 
-/-- The compact input-variable alphabet for the clique circuit. -/
+/-- The compact vertex list contains the in-range endpoints of the edges and also vertex zero when
+the graph is nonempty, with duplicates removed. -/
 def vertices (n : ℕ) (edges : List (ℕ × ℕ)) : List ℕ :=
   ((List.range (min 1 n)) ++
     ((edges.map Prod.fst ++ edges.map Prod.snd).filter (· < n))).dedup
@@ -401,8 +402,9 @@ private theorem compact_iff_assignment (vs : List ℕ) (edges : List (ℕ × ℕ
       exact (noViolation_iff ..).mp hOK i j (fun h => hne (congrArg vs.get h))
         (List.mem_filter.mp hi).2 (List.mem_filter.mp hj).2
 
-/-- Total map on encoded inputs. Decode failures are sent to an empty circuit (no output);
-the weight parameter is carried through unchanged. -/
+/-- On a decoded graph, encode the exclusion circuit on its compact vertex list, forbidding pairs
+of indices for missing edges. A decoding failure gives the encoding of a zero-input circuit with
+no gates. -/
 def reduce (x : List Bool) : List Bool :=
   match MetaMathlibExt.BitstringEncoding.bitDecode (α := ℕ × List (ℕ × ℕ)) x with
   | none => MetaMathlibExt.BitstringEncoding.bitEncode ((0, []) : ℕ × List WCGate)

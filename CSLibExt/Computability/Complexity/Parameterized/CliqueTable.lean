@@ -52,8 +52,8 @@ private theorem indexV : Represented V (fun p => N p.2) := by
     ⟨_, BitScan.polyField true false, by intro p; exact hd_pack (unary p.2) (N p.1)⟩
   exact (unaryIndex.after isPolyTime_encodeLength).transport (by simp)
 
-/-- Build the compact vertex table, discarding out-of-range endpoints and keeping a representative
-for singleton cliques in nonempty graphs. Index comparisons use normalized binary naturals. -/
+/-- Given polynomial-time encodings of the vertex count and edge list, the framed list of compact
+vertices is computable in polynomial time. -/
 theorem represented_vertices {D : Type} {e : D → Bits} {n : D → ℕ} {edges : D → List (ℕ × ℕ)}
     (hn : Represented e (fun x => N (n x))) (he : Represented e (fun x => frames E (edges x))) :
     Represented e (fun x => frames N (vertices (n x) (edges x))) := by
@@ -87,8 +87,8 @@ private theorem forbiddenRows (vs : List ℕ) (es : List (ℕ × ℕ)) :
   simp only [forbiddenPairs, forbidden, List.product, List.flatMap_map,
     List.filter_flatMap, List.filter_map, List.map_map, Function.comp_def]
 
-/-- Enumerate the Cartesian square of the compact vertices and emit precisely the missing edges
-between different indices, checking both orientations of each listed input edge. -/
+/-- Given polynomial-time encodings of the vertex and edge lists, the framed list of forbidden
+index pairs is computable in polynomial time. -/
 theorem represented_forbiddenPairs {D : Type} {e : D → Bits}
     {vs : D → List ℕ} {es : D → List (ℕ × ℕ)}
     (hv : Represented e (fun x => frames N (vs x)))

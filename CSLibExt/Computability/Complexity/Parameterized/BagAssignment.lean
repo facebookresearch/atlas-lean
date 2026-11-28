@@ -189,8 +189,9 @@ private theorem assignment_to_selection (d k n : ℕ) (family : List Formula)
     rintro ⟨i, v⟩ hv ⟨q, w⟩ hw rfl
     exact ((mem c _ _).mp hv).2.symm.trans ((mem j _ _).mp hw).2
 
-/-- The explicit table graph is correct for every signed bounded-width
-instance, including empty families, color domains, and variable domains. -/
+/-- If each clause in each alternative contains at most `d` distinct literals, the query graph on
+slots below `k` and values below `n` has a clique of the target size exactly when some alternative
+has a satisfying assignment of weight `k` over those values. -/
 theorem query_correct (d k n : ℕ) (family : List Formula)
     (width : ∀ p ∈ family, ∀ c ∈ p, c.toFinset.card ≤ d) :
     let result := query d (List.range k) (List.range n) family

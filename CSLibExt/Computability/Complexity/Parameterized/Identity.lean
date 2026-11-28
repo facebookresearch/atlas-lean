@@ -41,7 +41,8 @@ theorem isPolyTime_encodeLength :
   exact ⟨w, U, by simpa [c, S, PolynomialEncoding.UnaryNat.component] using hr,
     by change U .O = List.map id _; simpa using ho⟩
 
-/-- The padded parameter can be reconstructed in binary while retaining the instance bits. -/
+/-- The identity on pairs of an instance bitstring and a natural-number parameter is computable in
+FPT time. -/
 theorem FPTTime.id : FPTTime (id : List Bool × ℕ → List Bool × ℕ) := by
   let read (p : List Bool × List Bool) := (p.1, p.2.length)
   have hr : IsPolyTime read := by

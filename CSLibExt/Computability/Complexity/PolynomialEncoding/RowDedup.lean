@@ -26,7 +26,8 @@ open MetaMathlibExt BitstringEncoding ComplexityTheory
 
 local notation "Bits" => List Bool
 
-/-- Equality of values in an injective representation is decided by comparing their words. -/
+/-- If two values have polynomial-time encodings under the same injective representation, their
+equality is decidable in polynomial time. -/
 theorem equal {D A : Type} [DecidableEq A] {e : D → Bits} {enc : A → Bits}
     (inj : Function.Injective enc) {a b : D → A}
     (ha : Represented e (fun x => enc (a x))) (hb : Represented e (fun x => enc (b x))) :
@@ -55,7 +56,8 @@ private theorem foldLength (q : Bool) (x y : Bits) : BitZip.fold cmpLength q x y
     simp [cmpLength]
 termination_by x.length + y.length
 
-/-- Strict length comparison of two raw words. -/
+/-- Testing whether the first bitstring of a pair is strictly shorter than the second is
+polynomial-time computable. -/
 theorem polyShorter : IsPolyTime (fun p : Bits × Bits => decide (p.1.length < p.2.length)) := by
   simpa [foldLength] using BitZip.polyFold cmpLength id false
 
