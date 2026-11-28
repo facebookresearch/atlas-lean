@@ -11,6 +11,8 @@ Author: @toskua
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.Basic
+
 public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorQuotient
 public import MathlibExt.LinearAlgebra.TensorProduct.PiFiniteFactorScalar
 
@@ -68,10 +70,13 @@ theorem tensorIntegerProductFiniteFactor_bijective (N : ℤ → ModuleCat.{v} R)
     have hi := congrArg (fun y : ∀ j : ℤ, N j => y i) hp
     change r • ((Pi.single i x : ∀ j : ℤ, N j) i) = 0 at hi
     simpa only [Pi.single_eq_same] using hi
-  letI (i : ℤ) : Module S (N i) := annihilatorQuotientModule R I (N i) (hN i)
-  letI : Module S U := annihilatorQuotientModule R I U hU
-  letI (i : ℤ) : IsScalarTower R S (N i) := annihilatorQuotientTower R I (N i) (hN i)
-  letI : IsScalarTower R S U := annihilatorQuotientTower R I U hU
+  letI (i : ℤ) : Module S (N i) :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R (N i)).mpr (hN i)).module
+  letI : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
+  letI (i : ℤ) : IsScalarTower R S (N i) :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R (N i)).mpr (hN i)).isScalarTower
+  letI : IsScalarTower R S U :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).isScalarTower
   letI : Small.{v} S := small_annihilatorQuotient R (P × P × U)
   letI : CategoryTheory.Projective (ModuleCat.of S U) := annihilatorQuotient_projective R I U hU
   letI : Module.Projective S U := ModuleCat.projective_of_module_projective (ModuleCat.of S U)
