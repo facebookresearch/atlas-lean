@@ -132,16 +132,10 @@ private theorem bisect_spec (n b : ℕ) (hb : b ≠ 0) (k lo hi : ℕ)
       rw [ih _ _ rfl hlo (Nat.lt_of_not_ge h)]
       simp [Nat.mul_succ, Nat.add_comm]
 
-private theorem input_lt_upper (n : ℕ) : n < 2 ^ (n.log2 + 1) := by
-  by_cases hn : n = 0
-  · subst n
-    exact Nat.two_pow_pos _
-  · exact (Nat.log2_lt hn).mp (Nat.lt_succ_self _)
-
 private theorem root_lt_upper (n b : ℕ) (hb : b ≠ 0) :
     Nat.nthRoot b n < 2 ^ (n.log2 + 1) := by
   rw [Nat.nthRoot_lt_iff hb]
-  exact (input_lt_upper n).trans_le (Nat.le_self_pow hb _)
+  exact Nat.lt_log2_self.trans_le (Nat.le_self_pow hb _)
 
 /-- **Binary search for an integer root.** `bisectRoot n b` returns the floor of the `b`-th root
 of the natural number `n` for `b > 0`; at `b = 0` it returns `1` without a search. Its first cost
@@ -157,17 +151,21 @@ public def bisectRoot (n b : ℕ) : TimeM (ℕ × ℕ) ℕ := do
 private def scan (n k upper : ℕ) : ℕ → TimeM (ℕ × ℕ) Bool
   | 0 | 1 => pure false
   | b + 2 => do
+    let exponent := b + 2
     let cap := n + 1
-    let r := bisect cap (b + 2) k 0 upper
-    let p := cappedPow cap r.ret (b + 2)
-    tick (1, r.time.2 + p.time + 2) -- form the cap and compare for equality
-    if p.ret = n then pure true else scan n k upper (b + 1)
+    let r := bisect cap exponent k 0 upper
+    let p := cappedPow cap r.ret exponent
+    tick (1, r.time.2 + p.time + 3) -- form the exponent and cap, and compare for equality
+    if p.ret = n then pure true else
+      tick (0, 1) -- form the next exponent
+      scan n k upper (b + 1)
 
 /-- **Perfect-power detector.** On a natural number `n`, scan exponents from `n.log2` down to `2`.
 Return `true` at the first floor root whose power is exactly `n`, and `false` if none is found
 (in particular, if the exponent range is empty). The first cost counts root computations; the
 second counts arithmetic and comparison operations, including computing the exponent limit,
-setting up the search interval and testing the final power for each root. -/
+setting up the search interval, forming each tested exponent and testing the final power for each
+root. When a test fails, it also charges for forming the next exponent. -/
 public def detect (n : ℕ) : TimeM (ℕ × ℕ) Bool := do
   let p := setup n
   tick (0, p.time + 1) -- the number of bisections
@@ -190,7 +188,7 @@ private theorem scan_spec (n m : ℕ) :
     · rename_i h
       exact ⟨fun _ => ⟨b + 2, by omega, le_rfl, heq.mp h⟩, fun _ => rfl⟩
     · rename_i h
-      rw [ih]
+      rw [TimeM.ret_bind, ih]
       constructor
       · rintro ⟨j, hj, hjb, hp⟩
         exact ⟨j, hj, by omega, hp⟩
@@ -203,7 +201,7 @@ private theorem scan_spec (n m : ℕ) :
 private theorem scan_cost (n m limit : ℕ) (hm : m ≤ limit) :
     let ℓ := n.log2 + 1
     let r := scan n ℓ (2 ^ ℓ) m
-    r.time.1 ≤ m ∧ r.time.2 ≤ ((2 * limit + 4) * ℓ + 2 * limit + 2) * m := by
+    r.time.1 ≤ m ∧ r.time.2 ≤ ((2 * limit + 4) * ℓ + 2 * limit + 4) * m := by
   induction m using Nat.twoStepInduction with
   | zero => simp [scan]
   | one => simp [scan]
@@ -212,17 +210,18 @@ private theorem scan_cost (n m limit : ℕ) (hm : m ≤ limit) :
     have hb : b + 2 ≠ 0 := by omega
     rw [scan, bisect_spec n (b + 2) hb _ _ _ (Nat.zero_add _).symm (Nat.zero_le _)
       (root_lt_upper n _ hb), cappedPow_spec (Nat.succ_pos n)]
-    have hstep : (2 * (b + 2) + 4) * (n.log2 + 1) + 2 * (b + 2) + 2 ≤
-        (2 * limit + 4) * (n.log2 + 1) + 2 * limit + 2 := by
+    have hstep : (2 * (b + 2) + 4) * (n.log2 + 1) + 2 * (b + 2) + 4 ≤
+        (2 * limit + 4) * (n.log2 + 1) + 2 * limit + 4 := by
       have := Nat.mul_le_mul_right (n.log2 + 1) (show 2 * (b + 2) + 4 ≤ 2 * limit + 4 by omega)
       omega
     have hrec := ih (show b + 1 ≤ limit by omega)
     simp only [TimeM.time_bind, TimeM.time_tick, Prod.fst_add, Prod.snd_add]
-    rw [Nat.mul_succ ((2 * limit + 4) * (n.log2 + 1) + 2 * limit + 2) (b + 1)]
+    rw [Nat.mul_succ ((2 * limit + 4) * (n.log2 + 1) + 2 * limit + 4) (b + 1)]
     split
     · simp only [TimeM.time_pure, Prod.fst_zero, Prod.snd_zero, Nat.add_zero]
       omega
-    · exact ⟨by omega, by omega⟩
+    · simp only [TimeM.time_bind, TimeM.time_tick, Prod.fst_add, Prod.snd_add, Nat.zero_add]
+      exact ⟨by omega, by omega⟩
 
 /-- **Perfect-power detection by integer roots.** For a natural number `n ≥ 2`, every
 representation `a ^ b = n` with natural `a, b ≥ 2` has `b ≤ n.log2 = ⌊log₂ n⌋`. Such a
@@ -231,7 +230,8 @@ where `Nat.nthRoot b n` is the floor root. An empty exponent range has no witnes
 
 `detect n` returns `true` exactly when the bounded root test succeeds. With `ℓ = n.log2 + 1`
 and `m = n.log2`, it computes at most `m` roots and charges at most
-`4 * m + 2 + ((2 * m + 4) * ℓ + 2 * m + 2) * m` arithmetic and comparison operations.
+`4 * m + 2 + ((2 * m + 4) * ℓ + 2 * m + 4) * m` arithmetic and comparison operations,
+including forming each tested exponent and, after a failed test, the next exponent.
 For each exponent in range, `bisectRoot n b` returns the floor root after exactly `ℓ` trial
 powers, not counting the subsequent equality test. For any trial or final base `a < 2 ^ ℓ`,
 even the product `min (n + 1) (a ^ j) * a` before capping fits in `2 * ℓ` bits, for every
@@ -247,7 +247,7 @@ public theorem perfectPower_detection {n : ℕ} (hn : 2 ≤ n) :
       ∃ b : ℕ, 2 ≤ b ∧ b ≤ m ∧ (Nat.nthRoot b n) ^ b = n) ∧
     ((detect n).ret = true ↔ ∃ b : ℕ, 2 ≤ b ∧ b ≤ m ∧ (Nat.nthRoot b n) ^ b = n) ∧
     (detect n).time.1 ≤ m ∧
-    (detect n).time.2 ≤ 4 * m + 2 + ((2 * m + 4) * ℓ + 2 * m + 2) * m ∧
+    (detect n).time.2 ≤ 4 * m + 2 + ((2 * m + 4) * ℓ + 2 * m + 4) * m ∧
     (∀ b : ℕ, 2 ≤ b → b ≤ m →
       (bisectRoot n b).ret = Nat.nthRoot b n ∧ (bisectRoot n b).time.1 = ℓ) ∧
     (∀ a : ℕ, a < 2 ^ ℓ → ∀ j : ℕ, min (n + 1) (a ^ j) * a < 2 ^ (2 * ℓ)) := by
@@ -290,7 +290,7 @@ public theorem perfectPower_detection {n : ℕ} (hn : 2 ≤ n) :
     rw [bisect_spec n b hb' _ _ _ (Nat.zero_add _).symm (Nat.zero_le _) (root_lt_upper n b hb')]
     exact ⟨rfl, rfl⟩
   · intro a ha j
-    have hn' : n + 1 ≤ 2 ^ (n.log2 + 1) := input_lt_upper n
+    have hn' : n + 1 ≤ 2 ^ (n.log2 + 1) := Nat.lt_log2_self
     calc
       min (n + 1) (a ^ j) * a ≤ 2 ^ (n.log2 + 1) * a :=
         Nat.mul_le_mul_right _ ((min_le_left _ _).trans hn')
