@@ -50,4 +50,4 @@ private def fallback : List Nat := [0, 0, 1, 0, 0, 0]
 
 -- A client can turn a directly verified proper border into a period.
 example : alternating.HasPeriod 2 :=
-  ((bordersAndPeriods alternating).1 4 (by decide)).mp (by decide)
+  ((borders_and_periods alternating).1 4 (by decide)).mp (by decide)
