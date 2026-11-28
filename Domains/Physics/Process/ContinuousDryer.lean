@@ -16,9 +16,11 @@ import Mathlib.Tactic.Linarith
 /-!
 # Continuous dryer water balance and humidity ratio
 
-The steady water balance of a continuous dryer and the pressure formula for humidity ratio
-are separate results: the balance does not assume ideal gases, and the humidity formula
-applies to any sample of the two-component gas, in particular at either dryer port.
+The steady water balance of a continuous dryer does not require an ideal-gas model. The
+separate humidity formula applies to a sample of dry air and water vapor at either port if
+both components obey the ideal-gas law at the same positive volume, temperature, and gas
+constant. It also assumes Dalton's law `P = pa + pv`, positive molar masses for both
+components, and `0 ≤ pv < P`.
 All quantities are real numbers in consistent units. The mass flows use the same time basis,
 as must any latent and sensible duties in a separate open-system energy balance. Neither
 that energy balance nor a drying kinetics law is stated here.
