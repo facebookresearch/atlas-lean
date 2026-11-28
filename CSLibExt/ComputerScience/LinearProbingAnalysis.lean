@@ -39,8 +39,7 @@ public theorem tendsto_successfulSearchCost (α : ℝ) (hα₀ : 0 ≤ α) (hα�
     (hn : ∀ᶠ N in atTop, 1 ≤ n N ∧ n N ≤ N)
     (hlim : Tendsto (fun N : ℕ => (n N : ℝ) / N) atTop (𝓝 α)) :
     Tendsto (fun N : ℕ => (successfulSearchCost N (n N) : ℝ)) atTop
-      (𝓝 ((1 + 1 / (1 - α)) / 2))
-    := by
+      (𝓝 ((1 + 1 / (1 - α)) / 2)) := by
   have hshift : Tendsto (fun N : ℕ => ((n N - 1 : ℕ) : ℝ) / N) atTop (𝓝 α) := by
     have hsub : Tendsto (fun N : ℕ => (n N : ℝ) / N - 1 / N) atTop (𝓝 α) := by
       simpa using hlim.sub (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ))
