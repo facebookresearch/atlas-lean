@@ -38,13 +38,14 @@ private abbrev Ah := ChainComplex C ℕ
 private abbrev Fup := ComplexShape.embeddingUpNat.extendFunctor C
 private abbrev Fdown := ComplexShape.embeddingDownNat.extendFunctor C
 
-private def upExact (S : ShortComplex.ShortExactSequences A) : (S.obj.map Fup).ShortExact :=
+private theorem upExact (S : ShortComplex.ShortExactSequences A) : (S.obj.map Fup).ShortExact :=
   ShortComplex.ShortExact.map_extendFunctor ComplexShape.embeddingUpNat S.obj S.property
 
-private def downExact (S : ShortComplex.ShortExactSequences Ah) : (S.obj.map Fdown).ShortExact :=
+private theorem downExact (S : ShortComplex.ShortExactSequences Ah) :
+    (S.obj.map Fdown).ShortExact :=
   ShortComplex.ShortExact.map_extendFunctor ComplexShape.embeddingDownNat S.obj S.property
 
-private def upNegativeZero (K : A) : IsZero ((Fup.obj K).homology (-1)) := by
+private theorem upNegativeZero (K : A) : IsZero ((Fup.obj K).homology (-1)) := by
   have hX : IsZero ((Fup.obj K).X (-1)) :=
     K.isZero_extend_X ComplexShape.embeddingUpNat (-1) (fun n hn => by
       change (n : ℤ) = -1 at hn
@@ -52,12 +53,12 @@ private def upNegativeZero (K : A) : IsZero ((Fup.obj K).homology (-1)) := by
   have h : (Fup.obj K).ExactAt (-1) := ShortComplex.exact_of_isZero_X₂ _ hX
   exact h.isZero_homology
 
-private def downNegativeZero (K : Ah) : IsZero ((Fdown.obj K).homology (-1)) := by
-  have hX : IsZero ((Fdown.obj K).X (-1)) :=
-    K.isZero_extend_X ComplexShape.embeddingDownNat (-1) (fun n hn => by
-      change (n : ℤ) = -1 at hn
+private theorem downPositiveZero (K : Ah) : IsZero ((Fdown.obj K).homology 1) := by
+  have hX : IsZero ((Fdown.obj K).X 1) :=
+    K.isZero_extend_X ComplexShape.embeddingDownNat 1 (fun n hn => by
+      change -(n : ℤ) = 1 at hn
       omega)
-  have h : (Fdown.obj K).ExactAt (-1) := ShortComplex.exact_of_isZero_X₂ _ hX
+  have h : (Fdown.obj K).ExactAt 1 := ShortComplex.exact_of_isZero_X₂ _ hX
   exact h.isZero_homology
 
 private def cohomological := CohomologicalDeltaFunctor.ofHomology A C Fup upExact
@@ -65,10 +66,13 @@ private def cohomological := CohomologicalDeltaFunctor.ofHomology A C Fup upExac
   (-1 : ℤ) (by change (-1 : ℤ) + 1 = 0; norm_num) upNegativeZero
 
 private def homological := HomologicalDeltaFunctor.ofHomology Ah C Fdown downExact
-  (fun n => (n : ℤ)) (fun n => by change (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ); simp)
-  (-1 : ℤ) (by change (-1 : ℤ) + 1 = 0; norm_num) downNegativeZero
+  (fun n => -(n : ℤ)) (fun n => by
+    change -((n + 1 : ℕ) : ℤ) + 1 = -(n : ℤ)
+    push_cast
+    omega)
+  (1 : ℤ) (by change -(0 : ℤ) + 1 = 1; norm_num) downPositiveZero
 
-private def identityExact (S : ShortComplex.ShortExactSequences A) :
+private theorem identityExact (S : ShortComplex.ShortExactSequences A) :
     (S.obj.map (𝟭 A)).ShortExact := by
   change S.obj.ShortExact
   exact S.property
@@ -95,7 +99,7 @@ private def nonnegativeZeroFunctorIso :
 private def nonnegativeClass : (nonnegative.T 0).obj X :=
   (nonnegativeZeroFunctorIso.app Z).inv.hom (7 : ℤ)
 
-example : (nonnegativeZeroFunctorIso.app Z).hom.hom nonnegativeClass = 7 :=
+example : (nonnegativeZeroFunctorIso.app Z).hom.hom nonnegativeClass = (7 : ℤ) :=
   ModuleCat.hom_inv_apply (nonnegativeZeroFunctorIso.app Z) (7 : ℤ)
 
 example : nonnegativeClass ≠ 0 := by
@@ -103,7 +107,7 @@ example : nonnegativeClass ≠ 0 := by
   have hValue := congrArg (nonnegativeZeroFunctorIso.app Z).hom.hom h
   rw [map_zero] at hValue
   have hSeven := ModuleCat.hom_inv_apply (nonnegativeZeroFunctorIso.app Z) (7 : ℤ)
-  change (nonnegativeZeroFunctorIso.app Z).hom.hom nonnegativeClass = 7 at hSeven
+  change (nonnegativeZeroFunctorIso.app Z).hom.hom nonnegativeClass = (7 : ℤ) at hSeven
   rw [hSeven] at hValue
   norm_num at hValue
 
@@ -157,15 +161,22 @@ private def quotientComponent : ∀ n, middle.X n ⟶ X.X n
 private def inclusion : Y ⟶ middle := CochainComplex.ofHom subComponent (by
   intro n
   cases n with
-  | zero => simp [subComponent, middle, CochainComplex.of_d, middleD]
-  | succ n => simp [middle, CochainComplex.of_d, middleD])
+  | zero =>
+    change (0 : (0 : C) ⟶ Z) ≫ ((2 : ℤ) • 𝟙 Z) = (0 : (0 : C) ⟶ Z) ≫ 𝟙 Z
+    simp only [zero_comp]
+  | succ n =>
+    change subComponent (n + 1) ≫ (0 : middle.X (n + 1) ⟶ middle.X (n + 2)) =
+      (0 : Y.X (n + 1) ⟶ Y.X (n + 2)) ≫ subComponent (n + 2)
+    simp only [zero_comp, comp_zero])
 
 private def quotient : middle ⟶ X := CochainComplex.ofHom quotientComponent (by
   intro n
   simp [quotientComponent, HomologicalComplex.single_obj_d])
 
 private lemma inclusion_quotient : inclusion ≫ quotient = 0 := by
-  ext n
+  apply HomologicalComplex.Hom.ext
+  funext n
+  change inclusion.f n ≫ quotient.f n = (0 : Y.X n ⟶ X.X n)
   cases n with
   | zero => simp [inclusion, quotient, subComponent, quotientComponent]
   | succ n => simp [inclusion, quotient, quotientComponent]
@@ -181,20 +192,21 @@ private def sequenceShortExact : sequence.ShortExact := by
       { r := 0
         s := 𝟙 Z
         f_r := Subsingleton.elim _ _
-        s_g := by simp
-        id := by simp }
+        s_g := by simp [S]
+        id := by simp [S] }
     simpa [sequence, inclusion, quotient, subComponent, quotientComponent,
       HomologicalComplex.single, CochainComplex.single₀, middle, middleObjects] using s.shortExact
   · let S : ShortComplex C := ShortComplex.mk (𝟙 Z) (0 : Z ⟶ 0) (by simp)
     let s : S.Splitting :=
       { r := 𝟙 Z
         s := 0
-        f_r := by simp
+        f_r := by simp [S]
         s_g := Subsingleton.elim _ _
-        id := by simp }
+        id := by simp [S] }
     simpa [sequence, inclusion, quotient, subComponent, quotientComponent,
       HomologicalComplex.single, CochainComplex.single₀, middle, middleObjects] using s.shortExact
-  · let S : ShortComplex C := ShortComplex.mk (0 : 0 ⟶ 0) (0 : 0 ⟶ 0) (by simp)
+  · let S : ShortComplex C :=
+      ShortComplex.mk (0 : (0 : C) ⟶ (0 : C)) (0 : (0 : C) ⟶ (0 : C)) (by simp)
     let s : S.Splitting :=
       { r := 0
         s := 0
@@ -206,8 +218,8 @@ private def sequenceShortExact : sequence.ShortExact := by
 
 private def S : ShortComplex.ShortExactSequences A := ⟨sequence, sequenceShortExact⟩
 
-example : (middle.d 0 1).hom (1 : ℤ) = 2 := by
-  rw [CochainComplex.of_d]
+example : (middle.d 0 1).hom (1 : ℤ) = (2 : ℤ) := by
+  erw [CochainComplex.of_d]
   change (2 : ℤ) • (1 : ℤ) = 2
   norm_num
 

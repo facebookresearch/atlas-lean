@@ -74,17 +74,6 @@ def alternatingFunctorIso (F : C ⥤ D) [F.Additive] (A : CosimplicialObject C) 
   intro i j hij
   exact alternatingFunctorComm F A i j hij
 
-/-- Let C,D,E be preadditive, J : C → D, P : C → E and Q : D → E additive functors, and α : P ≅ QJ a
-natural isomorphism. For a nonnegative cochain complex K in C, complexPrecompositionIso gives
-P(K) ≅ Q(J(K)), with degree-n component α_{K^n}. -/
-def complexPrecompositionIso (J : C ⥤ D) [J.Additive] (P : C ⥤ E) [P.Additive]
-    (Q : D ⥤ E) [Q.Additive] (α : P ≅ J ⋙ Q) (K : CochainComplex C ℕ) :
-    ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj K) ≅
-      ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).obj
-        ((J.mapHomologicalComplex (ComplexShape.up ℕ)).obj K)) :=
-  (NatIso.mapHomologicalComplex α (ComplexShape.up ℕ)).app K ≪≫
-    ((Functor.mapHomologicalComplexCompIso (Iso.refl (J ⋙ Q)) (ComplexShape.up ℕ)).app K).symm
-
 /-- Let C,D be preadditive, J : C → D additive, A and B cosimplicial objects in C and D, and e :
 J(A) ≅ B a coface-compatible degreewise isomorphism. The canonical isomorphism J(Alt(A)) ≅
 Alt(B) is β_J,A⁻¹ followed by the alternating-complex isomorphism induced by e. -/
@@ -98,20 +87,23 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C,D,E be preadditive, A and B cosimplicial objects in C,D, J : C → D, P : C → E, Q : D → E
 additive, α : P ≅ QJ natural, and e : J(A) ≅ B coface compatible. Write β_F,A : Alt(F(A)) ≅
 F(Alt(A)), a : P(A) ≅ Q(B) for the coface isomorphism induced by α and e, and φ : P(Alt(A)) ≅
-Q(J(Alt(A))) for complexPrecompositionIso. Then β_P,A⁻¹ ≪≫ Alt(a) ≪≫ β_Q,B = φ ≪≫ Q(β_J,A⁻¹ ≪≫
+Q(J(Alt(A))) for the existing mapped-composition comparison. Then β_P,A⁻¹ ≪≫ Alt(a) ≪≫ β_Q,B =
+φ ≪≫ Q(β_J,A⁻¹ ≪≫
 Alt(e)), as isomorphisms P(Alt(A)) ≅ Q(Alt(B)). -/
 theorem coface_precomposition_complexIso (A : CosimplicialObject C) (B : CosimplicialObject D)
     (J : C ⥤ D) [J.Additive] (P : C ⥤ E) [P.Additive]
     (Q : D ⥤ E) [Q.Additive] (α : P ≅ J ⋙ Q) (e : CofaceIso (A ⋙ J) B) :
     (alternatingFunctorIso P A).symm ≪≫
         (cofaceIsoWhiskerNatIso A B J P Q α e).alternatingIso ≪≫ alternatingFunctorIso Q B =
-      complexPrecompositionIso J P Q α (AlternatingCofaceMapComplex.obj A) ≪≫
+      ((Functor.mapHomologicalComplexCompIso α.symm (ComplexShape.up ℕ)).app
+        (AlternatingCofaceMapComplex.obj A)).symm ≪≫
         (Q.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso (mappedCofaceComplexIso A B J e) := by
   apply Iso.ext
   apply HomologicalComplex.Hom.ext
   funext n
-  simp only [complexPrecompositionIso, mappedCofaceComplexIso, Iso.trans_hom,
-    Functor.mapIso_hom, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
+  simp only [mappedCofaceComplexIso, Iso.trans_hom, Functor.mapIso_hom,
+    HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
+  dsimp only [Functor.mapHomologicalComplexCompIso, NatIso.mapHomologicalComplex]
   change 𝟙 _ ≫ ((α.hom.app (A.obj (SimplexCategory.mk n)) ≫ Q.map (e.app n).hom) ≫ 𝟙 _) =
     (α.hom.app (A.obj (SimplexCategory.mk n)) ≫ 𝟙 _) ≫ Q.map (𝟙 _ ≫ (e.app n).hom)
   simp only [Category.id_comp, Category.comp_id]
