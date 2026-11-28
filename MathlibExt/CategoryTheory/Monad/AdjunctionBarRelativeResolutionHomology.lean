@@ -65,8 +65,9 @@ def freeBarResolutionComparisonHomologyMap (adj : F ⊣ U) (M Y : D) (P : ChainC
   homologyMap (mappedFreeBarResolutionComparison T adj M Y P β σ f) n
 
 omit [HasZeroObject C] in
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`.
+ Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Any two chain maps `Bar(M) → P` over `f` induce the
 same homology map after applying `T`. -/
@@ -84,8 +85,9 @@ theorem freeBarResolution_mappedHomologyMap_independent (adj : F ⊣ U)
     (freeBarResolutionComparisonHomotopy adj M Y P β σ f g h hg hh)).homologyMap_eq n
 
 omit [HasZeroObject C] in
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`.
+ Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Any augmentation-compatible chain map
 `g : Bar(M) → P` over `f` computes the canonical comparison homology map as `H_n(T(g))`. -/
@@ -102,8 +104,9 @@ theorem freeBarResolutionComparisonHomologyMap_eq_of_augmentation (adj : F ⊣ U
     (freeBarResolutionComparison_augmentation adj M Y P β σ f) hg n
 
 omit [HasZeroObject C] in
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`.
+ Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. The mapped comparison
 satisfies `T(comparison_f) ≫ T(β) = T(ε_M) ≫ T(f[0])` for the target augmentation `β` and bar
 counit augmentation `ε_M`. -/
@@ -122,8 +125,9 @@ theorem mappedFreeBarResolutionComparison_augmentation (adj : F ⊣ U)
   simpa only [Functor.map_comp] using h
 
 omit [HasZeroObject C] in
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`.
+ Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Suppose also the degree-`n` homologies of
 `T(M[0]),T(Y[0])` exist. Taking homology of the comparison augmentation square gives
@@ -173,9 +177,9 @@ theorem freeBarResolutionComparisonHomologyMap_id (adj : F ⊣ U) (M : D) (n : �
 
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
 adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. For
-`f : M → N`, `g : N → Z`, with the three displayed mapped bar homologies existing in degree `n`,
-On degree-`n` homology, comparison over `f ≫ g` equals the composite comparison maps
-over `f` and `g`. -/
+For `f : M → N` and `g : N → Z`, if the three displayed mapped bar homologies
+exist in degree `n`, then on degree-`n` homology the comparison over `f ≫ g`
+is the composite of the comparisons over `f` and `g`. -/
 theorem freeBarResolutionComparisonHomologyMap_comp (adj : F ⊣ U)
     (M N Z : D) (f : M ⟶ N) (g : N ⟶ Z) (n : ℕ)
     [(mappedFreeBarResolution T adj M).HasHomology n]
