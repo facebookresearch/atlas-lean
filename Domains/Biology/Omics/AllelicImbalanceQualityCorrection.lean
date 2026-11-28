@@ -58,8 +58,9 @@ treat the AI of a gene of coverage `C` as a binomial proportion of effective cov
   `ξ₁ - ξ₂` (after Eq. (9)). The QCC here is the **absolute-difference** variant: `ΔAI` is
   `|AI₁ - AI₂|`, for the observed and the expected differences alike, as in the reference
   implementation, Qllelic v0.3.2 (the version the paper uses), `R/ComputeCorrConstantFor2Reps.R`,
-  lines 118–128 (`abs(df[1, ] - df[2, ])` and `abs(df$AI_1 - df$AI_2)`). The two observables have
-  different quantiles: the signed difference is symmetric about `0`, so its median is about `0`.
+  sections 2.3 and 2.4, lines 115–128 (`abs(df[1, ] - df[2, ])` and `abs(df$AI_1 - df$AI_2)`).
+  The two observables have different quantiles: the signed difference is symmetric about `0`, so
+  its median is about `0`.
 * **Expected law.** Instead of simulating `5000` genes, the expected law of `ΔAI` is the exact
   law of `|X₁ - X₂| / c_i` for the replicate pair that the simulation samples: a success
   probability `p` drawn from the mixture of `Beta(α_k, α_k)` laws, then two independent
@@ -559,13 +560,13 @@ theorem sum_replicatePairMass (θ : AIMixture) (c : ℕ) :
     · simp [Nat.choose_eq_zero_of_lt h]
 
 /-- The **expected law of the absolute AI difference** `ΔAI` of a bin with `c` reads per replicate
-and fitted mixture `θ` (Mendelevich et al. 2021, Eqs. (8)–(9)): the law of `|X₁ - X₂| / c` when
-the maternal counts `(X₁, X₂)` of the two replicates follow the replicate-pair law
+and fitted mixture `θ` (Mendelevich et al. 2021, Eqs. (8)–(9)): the law of `|X₁ - X₂| / c` when the
+maternal counts `(X₁, X₂)` of the two replicates follow the replicate-pair law
 `replicatePairMass θ c`, so that the replicates' AIs are `X₁ / c` and `X₂ / c`. This is the
 absolute value of the difference `ξ₁ - ξ₂` that the Methods text forms after Eq. (9), as in the
-reference implementation (Qllelic v0.3.2, `R/ComputeCorrConstantFor2Reps.R`, lines 118–120);
-the signed difference has another law and other quantiles. It is a probability measure
-(`isProbabilityMeasure_expectedDeltaAILaw`). -/
+reference implementation (Qllelic v0.3.2, `R/ComputeCorrConstantFor2Reps.R`, section 2.3,
+lines 115–120); the signed difference has another law and other quantiles. It is a probability
+measure (`isProbabilityMeasure_expectedDeltaAILaw`). -/
 noncomputable def expectedDeltaAILaw (θ : AIMixture) (c : ℕ) : Measure ℝ :=
   ∑ j ∈ range (c + 1) ×ˢ range (c + 1),
     ENNReal.ofReal (replicatePairMass θ c j.1 j.2) • Measure.dirac (|(j.1 : ℝ) - j.2| / c)
@@ -600,7 +601,7 @@ noncomputable def binGenes (b : ℝ) (i : ℕ) (mat pat : ρ → γ → ℕ) (r 
 for the replicates `r` and `r'`: the empirical law, over the genes `g` of the bin (`binGenes`), of
 `|AI_{r g} - AI_{r' g}|`, where `AI_{r g} = mat r g / (mat r g + pat r g)` (`allelicImbalance`),
 as in the reference implementation (Qllelic v0.3.2, `R/ComputeCorrConstantFor2Reps.R`,
-lines 125–128). It is a probability measure when the bin has genes
+section 2.4, lines 122–128). It is a probability measure when the bin has genes
 (`isProbabilityMeasure_observedDeltaAILaw`). -/
 noncomputable def observedDeltaAILaw (b : ℝ) (i : ℕ) (mat pat : ρ → γ → ℕ) (r r' : ρ) :
     Measure ℝ :=
@@ -792,7 +793,7 @@ theorem effectiveCoverage_one (C : ℕ) : effectiveCoverage C 1 = C := by
   simp [effectiveCoverage]
 
 /-- For `QCC ≥ 0`, deflating the coverage to `C / QCC ^ 2` multiplies the standard deviation
-`√(a (1 - a) / C)` of a binomial proportion `a` by `QCC` (by `|QCC|` for a general real `QCC`). -/
+`√(a (1 - a) / C)` of a binomial proportion `a` by `QCC`. -/
 theorem sqrt_div_effectiveCoverage (C : ℕ) {qcc : ℝ} (hq : 0 ≤ qcc) (a : ℝ) :
     √(a * (1 - a) / effectiveCoverage C qcc) = qcc * √(a * (1 - a) / C) := by
   unfold effectiveCoverage
