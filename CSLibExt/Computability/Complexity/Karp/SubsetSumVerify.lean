@@ -213,7 +213,7 @@ def ssCheck (x w : List Bool) : Bool :=
   | none => false
 
 /-- The sum selected by a mask from a list of ones is the number of entries selected by the
-same mask from any list of that length. -/
+same mask from any list of natural numbers of that length. -/
 theorem count_pick (as : List ℕ) (w : List Bool) :
     (pick (List.replicate as.length 1) w).sum = (pick as w).length := by
   induction as generalizing w with
