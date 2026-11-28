@@ -83,9 +83,32 @@ example : ∃ ι : Type, Cardinal.mk ι = 1 ∧
       SheafOfModules.free ι) :=
   exists_iso_free_kaehler_of_isStandardSmoothOfRelativeDimension 1
 
-/-- The same over the rationals, applied to the algebra structure of `MvPolynomial (Fin 1) ℚ`
-with no cast. -/
-example : ∃ ι : Type, Cardinal.mk ι = 1 ∧
-    Nonempty ((Spec.map (CommRingCat.ofHom (algebraMap ℚ (MvPolynomial (Fin 1) ℚ)))).kaehler ≅
+/-- The same over any nontrivial commutative base `R`, with the caller's algebra structure on
+`MvPolynomial (Fin 1) R`. -/
+example (R : Type) [CommRing R] [Nontrivial R] : ∃ ι : Type, Cardinal.mk ι = 1 ∧
+    Nonempty ((Spec.map (CommRingCat.ofHom (algebraMap R (MvPolynomial (Fin 1) R)))).kaehler ≅
       SheafOfModules.free ι) :=
   exists_iso_free_kaehler_of_isStandardSmoothOfRelativeDimension 1
+
+/-- The localization equivalence on the standard models: `Ω[A_g⁄R]` is the localization of
+`Ω[A⁄R]` away from `g`, as a module over `A_g`. -/
+noncomputable example (R A : Type) [CommRing R] [CommRing A] [Algebra R A] (g : A) :
+    Ω[Localization.Away g⁄R] ≃ₗ[Localization.Away g] LocalizedModule (.powers g) Ω[A⁄R] :=
+  KaehlerDifferential.linearEquivOfIsLocalizedModuleAway g
+    (LocalizedModule.mkLinearMap (.powers g) Ω[A⁄R])
+
+/-- The equivalence sends the image of `x ∈ Ω[A⁄R]` to the fraction `x / 1`. -/
+example (R A : Type) [CommRing R] [CommRing A] [Algebra R A] (g : A) (x : Ω[A⁄R]) :
+    KaehlerDifferential.linearEquivOfIsLocalizedModuleAway g
+        (LocalizedModule.mkLinearMap (.powers g) Ω[A⁄R])
+        (KaehlerDifferential.map R R A (Localization.Away g) x) =
+      LocalizedModule.mk x 1 := by
+  rw [KaehlerDifferential.linearEquivOfIsLocalizedModuleAway_map]
+  rfl
+
+/-- The universal derivation is the sheafification unit applied to Kähler differentials. -/
+example {R : Type} [CommRing R] {X : AlgebraicGeometry.Scheme.{0}}
+    (f : X ⟶ AlgebraicGeometry.Spec (CommRingCat.of R)) (U : X.Opens) (s : Γ(X, U)) :
+    (AlgebraicGeometry.Scheme.Hom.kaehlerDerivation f).d (X := Opposite.op U) s =
+      f.kaehlerToSections U (CommRingCat.KaehlerDifferential.d s) :=
+  AlgebraicGeometry.Scheme.Hom.kaehlerDerivation_d f U s
