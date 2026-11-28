@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import CSLibExt.MachineLearning.KMeans
 public import MathlibExt.Probability.FiniteProbability
 public import MathlibExt.Probability.Statistics.ExactTests.TailPValue
 public import Domains.Biology.Omics.HierarchicalCountMLEVarying
@@ -20,17 +22,18 @@ import MathlibExt.Probability.Distributions.PoissonGamma
 
 D'Antonio et al. (2017) test candidate regulatory elements, DNase I hypersensitive sites (DHSs),
 for an excess of somatic point mutations over the local neutral expectation. The elements are
-first clustered, per chromosome, by `k`-means on five standardized covariates of local mutation
-rate: replication timing, open or closed chromatin status, GC content, local gene density, and
-the trinucleotide-content expectation
+first clustered, separately on each chromosome, by `k`-means on five standardized covariates of
+local mutation rate: replication timing, open or closed chromatin status, GC content, local gene
+density, and the trinucleotide-content expectation
 
   `μᵢ = ∑ₜ n_{i,t} M_t / N_t`                                                         (1)
 
 of element `i`, where `n_{i,t}` counts the occurrences of the trinucleotide `t` in the element,
-and `M_t` and `N_t` count the mutations at `t` and the occurrences of `t` in the genome. Within
-a cluster the per-nucleotide neutral mutation probability `μ` is taken to be constant, so that an
-element of repeat-masked length `L` carries `n ~ Po(μ L)` mutations under neutrality. The rate is
-estimated from the `N` elements of the cluster,
+and `M_t` and `N_t` count the mutations at `t` and the occurrences of `t` in the genome
+(centromeric regions excluded). Within a cluster the per-nucleotide neutral mutation probability
+`μ` is taken to be constant, so that an element of repeat-masked length `L` carries
+`n ~ Po(μ L)` mutations under neutrality. The rate is estimated from the `N` elements of the
+cluster,
 
   `μ̂ = (∑ᵢ nᵢ) / (∑ᵢ Lᵢ)`,                                                          (2)
 
@@ -38,54 +41,67 @@ and an element with `n` mutations gets the upper Poisson tail
 
   `p = 1 - ∑_{k < n} λ̂^k / k! e^{-λ̂}`, `λ̂ = μ̂ L`.                                (3)
 
-As `n` is discrete, the null distribution of `p` is not uniform: it is that of the `p` value of
-counts `nᵢ ~ Po(μ̂ᵢ Lᵢ)`, which the source samples by simulation. With `F_exp` and `F_obs` the
-distribution functions of these null `p` values and of the observed ones, the false discovery
-rate at the threshold `p*` is
+As `n` is discrete, the null distribution of `p` is not uniform; the source obtains it by
+simulating counts `nᵢ ~ Po(μ̂ᵢ Lᵢ)` for every element. With `F_exp` and `F_obs` the
+distribution functions of the simulated and of the observed `p` values, the false discovery rate
+at the threshold `p*` is estimated by
 
   `FDR(p*) = F_exp(p*) / F_obs(p*)`.                                                 (4)
 
 ## Conventions
 
-* The elements form a finite type `ι`, the trinucleotides a finite type `τ` (the 64 from `AAA`
-  to `TTT` in the source), and the clusters a type `κ`. Lengths `L` (base pairs left after
-  repeat masking) and mutation counts `n` are natural numbers.
-* A covariate is standardized over all the elements, with its mean and its standard deviation
-  with divisor `card ι` (`MathlibExt.Probability.FiniteProbability.sampleMean`, `sampleVar`).
-* The clustering is a parameter `clustering : (ι → Fin 5 → ℝ) → ι → κ`, applied to the table of
-  standardized covariates. The source's rule is `k`-means run on each chromosome's elements, an
-  iterative procedure whose result depends on its start and on the number of clusters; (2)–(4)
-  are stated for whatever clustering it returns.
+* The elements form a finite type `ι`, on chromosomes `chrom i : C`, the trinucleotides a finite
+  type `τ` (the 64 from `AAA` to `TTT` in the source), and the simulation replicates a finite
+  type `ρ` (100 in the source). Lengths `L` (base pairs left after repeat masking), mutation
+  counts `n` and simulated counts are natural numbers.
+* A covariate is standardized over all the elements
+  (`MathlibExt.Probability.FiniteProbability.standardize`: mean `0`, standard deviation with
+  divisor `card ι`), and the five form a vector of `EuclideanSpace ℝ (Fin 5)`.
+* The clustering (`ChromosomeKMeans`) splits the elements of each chromosome into clusters, each
+  holding an element, such that every element is nearest to the centroid of its own cluster
+  among the centroids of its chromosome's clusters (`Cslib.MachineLearning.KMeans.Nearest`): the
+  assignment at which Lloyd's algorithm stops. Its start and the number of clusters are not fixed
+  by the source, and the clustering need not be unique. A cluster is labelled by its chromosome
+  and its index there, so that clusters on different chromosomes are distinct.
+* The general calculation (`clusterRate`, `pValue`, `observedCDF`, `simulatedCDF`,
+  `expectedCDF`) takes any labelling `cluster : ι → κ` of the elements.
 * The rate of a cluster is `MathlibExt.Biology.Omics.HierarchicalCount.pooledMean` of its
   elements, which is `0` when their total length is `0`.
 * `p` is `MathlibExt.Probability.Statistics.ExactTests.upperTail` of Mathlib's
   `poissonMeasure λ̂`, the probability that a `Po(λ̂)` count is at least `n`; `pValue_eq` is (3).
-* `F_exp` is the exact distribution function that the simulation estimates: the average over the
-  elements of the probability that the `p` value of a count drawn from `Po(λ̂ᵢ)`, scored with the
-  same `λ̂ᵢ`, is at most `p*`. `F_obs(p*)` is the fraction of elements whose `p` is at most `p*`.
-  The false discovery rate is `0` where `F_obs(p*) = 0`, by `x / 0 = 0`.
+* The simulated counts are an input `sim : ρ → ι → ℕ`. Each simulated count is scored by (3) at
+  its element's fitted mean `λ̂ᵢ`, as the observed count is, and `F_exp(p*)` (`simulatedCDF`) is
+  the fraction of the simulated `p` values at most `p*`. `expectedCDF` is the exact null
+  distribution function that it estimates: its expectation when each simulated count has law
+  `Po(λ̂ᵢ)` (`integral_simulatedCDF`). `F_obs(p*)` is the fraction of elements whose `p` is at
+  most `p*`.
+* The false discovery rate estimate (`fdrEstimate`) is `0` where `F_obs(p*) = 0`, by
+  `x / 0 = 0`. It is a ratio of distribution functions, not a probability, and can exceed `1`.
 
 ## Main definitions
 
-* `trinucleotideExpectation`: the covariate (1).
-* `standardize`, `covariates`: the standardized covariate vector of an element.
+* `trinucleotideExpectation`: the covariate (1); `covariates`: the standardized covariate vector.
+* `ChromosomeKMeans`: a `k`-means clustering on each chromosome; `ChromosomeKMeans.cluster`: the
+  cluster of an element.
 * `clusterRate`: the rate estimate (2) of a cluster; `fittedMean`: the fitted mean `λ̂ = μ̂ L`.
 * `pValue`: the test statistic (3).
-* `observedCDF`, `expectedCDF`: `F_obs` and `F_exp`.
-* `falseDiscoveryRate`: the false discovery rate (4) of the test, from the covariates, the
-  clustering rule, the lengths and the counts.
+* `observedCDF`, `simulatedCDF`: `F_obs` and `F_exp`; `expectedCDF`: the exact null
+  distribution function.
+* `fdrEstimate`: the test's false discovery rate estimate (4), from the chromosomes, the
+  covariates, a `k`-means clustering on each chromosome, the lengths, the counts and the
+  simulated counts.
 
 ## Main results
 
-* `sampleMean_standardize`, `sampleVar_standardize`: a standardized covariate has mean `0` and,
-  unless the covariate is constant, variance `1`.
 * `clusterRate_eq`: (2) as a sum over the elements of the cluster.
 * `pValue_eq`: (3).
-* `upperTail_le_pValue`: the test is conservative: the `p` value at any rate `μ ≤ μ̂`, such as
-  the neutral rate of a cluster that also holds elements under selection, is at most `p`.
-* `expectedCDF_le`: `F_exp(p*) ≤ p*` on `[0, 1]`: the null `p` values are super-uniform, so the
-  uniform distribution function only bounds `F_exp` from above.
-* `observedCDF_mono`, `expectedCDF_mono`, `falseDiscoveryRate_nonneg`.
+* `upperTail_le_pValue`: if the estimate `μ̂` is at least a rate `μ`, the `p` value at `μ` is at
+  most `p`: when the fitted rate overestimates the neutral rate, the reported `p` value is
+  conservative.
+* `integral_simulatedCDF`: the simulated distribution function has expectation `expectedCDF`.
+* `expectedCDF_le`: `F(p*) ≤ p*` on `[0, 1]` for the exact null distribution function: the null
+  `p` values are super-uniform, so the uniform distribution function only bounds it from above.
+* `observedCDF_mono`, `simulatedCDF_mono`, `expectedCDF_mono`, `fdrEstimate_nonneg`.
 
 ## References
 
@@ -101,13 +117,13 @@ rate at the threshold `p*` is
 open MeasureTheory ProbabilityTheory Real Finset
 open MathlibExt.Biology.Omics.HierarchicalCount (pooledMean)
 open MathlibExt.Probability.Statistics.ExactTests (upperTail isValidPValue_upperTailPValue)
-open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sum_sub_sampleMean
-  sampleMean_eq_sum_div)
+open MathlibExt.Probability.FiniteProbability (standardize)
+open Cslib.MachineLearning.KMeans (Nearest centers)
 open scoped NNReal Nat
 
 namespace Domains.Biology.CancerGenomics.PoissonExcessMutation
 
-variable {ι κ τ : Type*}
+variable {ι κ τ ρ C : Type*}
 
 /-! ### Covariates and clustering -/
 
@@ -121,9 +137,10 @@ variable [Fintype τ]
 
 where `occ i t = n_{i,t}` is the number of occurrences of the trinucleotide `t` in element `i`,
 `M t` the number of mutations observed at `t` and `N t` the number of occurrences of `t` in the
-genome. It is the context-dependent mutation expectation of the element up to a constant factor,
-and the fifth covariate of local mutation rate on which the elements are clustered. A
-trinucleotide absent from the genome (`N t = 0`) contributes `0`, by `x / 0 = 0`. -/
+genome, both counted with the centromeric regions excluded in the source. It is the
+context-dependent mutation expectation of the element up to a constant factor, and the fifth
+covariate of local mutation rate on which the elements are clustered. A trinucleotide absent from
+the genome (`N t = 0`) contributes `0`, by `x / 0 = 0`. -/
 noncomputable def trinucleotideExpectation (occ : ι → τ → ℕ) (M N : τ → ℕ) (i : ι) : ℝ :=
   ∑ t, (occ i t : ℝ) * (M t : ℝ) / (N t : ℝ)
 
@@ -135,51 +152,58 @@ theorem trinucleotideExpectation_nonneg (occ : ι → τ → ℕ) (M N : τ → 
 
 variable [Fintype ι]
 
-/-- The standardization `(xᵢ - x̄) / s` of a covariate `x` over the elements, with `x̄` its mean
-and `s` its standard deviation with divisor `card ι` (the square root of `sampleVar x`). The
-standardized covariate has mean `0` (`sampleMean_standardize`) and, unless `x` is constant,
-variance `1` (`sampleVar_standardize`); a constant covariate standardizes to `0`, by
-`x / 0 = 0`. -/
-noncomputable def standardize (x : ι → ℝ) (i : ι) : ℝ :=
-  (x i - sampleMean x) / √(sampleVar x)
-
 /-- The five standardized covariates of local mutation rate of element `i`, on which the
 elements are clustered (D'Antonio et al. 2017): in this order, replication timing, open or closed
 chromatin status, GC content, local gene density and the trinucleotide-content expectation
 `trinucleotideExpectation occ M N` (eq. (1)), each standardized over the elements
-(`standardize`). The first four are given as real values per element. -/
+(`MathlibExt.Probability.FiniteProbability.standardize`), as a vector of the Euclidean space
+`ℝ⁵` in which `k`-means measures distances. The first four are given as real values per
+element. -/
 noncomputable def covariates (replicationTiming chromatin gcContent geneDensity : ι → ℝ)
-    (occ : ι → τ → ℕ) (M N : τ → ℕ) (i : ι) : Fin 5 → ℝ :=
-  ![standardize replicationTiming i, standardize chromatin i, standardize gcContent i,
+    (occ : ι → τ → ℕ) (M N : τ → ℕ) (i : ι) : EuclideanSpace ℝ (Fin 5) :=
+  !₂[standardize replicationTiming i, standardize chromatin i, standardize gcContent i,
     standardize geneDensity i, standardize (trinucleotideExpectation occ M N) i]
 
 end Covariates
 
-variable [Fintype ι]
+section KMeans
 
-/-- A standardized covariate has mean `0`. -/
-theorem sampleMean_standardize (x : ι → ℝ) : sampleMean (standardize x) = 0 := by
-  rw [sampleMean_eq_sum_div]
-  simp only [standardize, ← Finset.sum_div, sum_sub_sampleMean, zero_div]
+variable [Fintype ι] [DecidableEq C]
 
-/-- A standardized covariate has variance `1` (with divisor `card ι`), unless the covariate is
-constant, that is, unless its variance is `0`. -/
-theorem sampleVar_standardize {x : ι → ℝ} (hx : sampleVar x ≠ 0) :
-    sampleVar (standardize x) = 1 := by
-  have hv : 0 ≤ sampleVar x := by
-    unfold sampleVar
-    positivity
-  have hs : √(sampleVar x) ^ 2 = sampleVar x := sq_sqrt hv
-  unfold sampleVar
-  simp only [sampleMean_standardize, sub_zero, standardize, div_pow, hs, ← Finset.sum_div]
-  rw [div_right_comm]
-  exact div_self hx
+/-- A `k`-means clustering of the elements of each chromosome on their covariate vectors, as
+D'Antonio et al. (2017) cluster the elements before the test. The elements `i` on chromosome `c`
+(`chrom i = c`) are split into `k c` clusters, each holding an element, and every element is at
+least as close, in the Euclidean norm of `ℝ⁵`, to the centroid of its own cluster as to the
+centroid of any other cluster of its chromosome (`Cslib.MachineLearning.KMeans.Nearest`, with the
+centroids `Cslib.MachineLearning.KMeans.centers`). This is the assignment at which a run of
+Lloyd's algorithm stops: when a run repeats its assignment, that assignment is nearest to the
+centroids it gives. The start of the run and the number of clusters, which the source does not
+fix, are free, and different runs may stop at different clusterings. -/
+structure ChromosomeKMeans (chrom : ι → C) (x : ι → EuclideanSpace ℝ (Fin 5)) where
+  /-- The number of clusters on chromosome `c`. -/
+  k : C → ℕ
+  /-- The cluster, among those of chromosome `c`, of each element on `c`. -/
+  assign : (c : C) → {i // chrom i = c} → Fin (k c)
+  /-- Every cluster holds an element. -/
+  nonempty : ∀ c j, ∃ i, assign c i = j
+  /-- Every element is nearest to the centroid of its own cluster among the centroids of the
+  clusters of its chromosome. -/
+  nearest : ∀ c, Nearest (fun i : {i // chrom i = c} => x i)
+    (centers (fun i : {i // chrom i = c} => x i) (assign c)) (assign c)
+
+/-- The cluster of element `i` in a `k`-means clustering on each chromosome: its chromosome and
+its cluster there, so that clusters on different chromosomes are distinct. -/
+def ChromosomeKMeans.cluster {chrom : ι → C} {x : ι → EuclideanSpace ℝ (Fin 5)}
+    (K : ChromosomeKMeans chrom x) (i : ι) : Σ c : C, Fin (K.k c) :=
+  ⟨chrom i, K.assign (chrom i) ⟨i, rfl⟩⟩
+
+end KMeans
 
 /-! ### The test -/
 
 section Test
 
-variable [DecidableEq κ]
+variable [Fintype ι] [DecidableEq κ]
 
 /-- The estimated per-nucleotide neutral mutation probability of the cluster `c`
 (D'Antonio et al. 2017, eq. (2)):
@@ -190,7 +214,8 @@ the sums running over the elements `i` with `cluster i = c`, of repeat-masked le
 mutation counts `n i`: the pooled Poisson rate `pooledMean` of the cluster's elements, with the
 lengths as size factors (`clusterRate_eq`). For positive lengths it is the maximum-likelihood
 estimate of `μ` in the model `nᵢ ~ Po(μ Lᵢ)`; it is `0` when the cluster's total length is `0`.
-It pools every element of the cluster, including any under selection. -/
+It is a fitted Poisson rate, which for arbitrary counts can exceed `1`. It pools every element of
+the cluster, including any under selection. -/
 noncomputable def clusterRate (cluster : ι → κ) (L n : ι → ℕ) (c : κ) : ℝ :=
   pooledMean (fun i : {i // cluster i = c} => (L i : ℝ)) fun i => n i
 
@@ -215,36 +240,52 @@ noncomputable def pValue (cluster : ι → κ) (L n : ι → ℕ) (i : ι) : ℝ
 noncomputable def observedCDF (cluster : ι → κ) (L n : ι → ℕ) (t : ℝ) : ℝ :=
   (#{i | pValue cluster L n i ≤ t} : ℝ) / Fintype.card ι
 
-/-- The null distribution function `F_exp(t)` of the `p` values: the average over the elements
-`i` of the probability that a count `K ~ Po(λ̂ᵢ)`, drawn from the element's fitted neutral law
-(`fittedMean`), has `p` value `upperTail (Po(λ̂ᵢ)) K`, scored with the same `λ̂ᵢ` as in
-`pValue`, at most `t`. It is the distribution function that D'Antonio et al. (2017) estimate by
-simulating counts `nᵢ ~ Po(μ̂ᵢ Lᵢ)` for every element; it is `0` when there are no elements. -/
+/-- The distribution function `F_exp(t)` of the simulated `p` values (D'Antonio et al. 2017,
+"Test statistic p"): given simulated counts `sim r i` for the replicates `r : ρ` (100 per element
+in the source), drawn from the fitted neutral laws `Po(λ̂ᵢ)`, the fraction of the
+`card ρ * card ι` simulated `p` values `upperTail (Po(λ̂ᵢ)) (sim r i)` that are at most `t`. Each
+simulated count is scored at its element's fitted mean `λ̂ᵢ` (`fittedMean`), as the observed
+count is in `pValue`. It is `0` when there are no replicates or no elements. When each simulated
+count has law `Po(λ̂ᵢ)`, its expectation is `expectedCDF` (`integral_simulatedCDF`). -/
+noncomputable def simulatedCDF [Fintype ρ] (cluster : ι → κ) (L n : ι → ℕ) (sim : ρ → ι → ℕ)
+    (t : ℝ) : ℝ :=
+  (#{x : ρ × ι | upperTail (poissonMeasure (fittedMean cluster L n x.2)) (sim x.1 x.2) ≤ t} : ℝ) /
+    (Fintype.card ρ * Fintype.card ι)
+
+/-- The exact null distribution function of the `p` values, which the simulated one
+`simulatedCDF` estimates: the average over the elements `i` of the probability that a count
+`K ~ Po(λ̂ᵢ)`, drawn from the element's fitted neutral law (`fittedMean`), has `p` value
+`upperTail (Po(λ̂ᵢ)) K`, scored with the same `λ̂ᵢ` as in `pValue`, at most `t`. It is `0` when
+there are no elements. -/
 noncomputable def expectedCDF (cluster : ι → κ) (L n : ι → ℕ) (t : ℝ) : ℝ :=
   (∑ i, (poissonMeasure (fittedMean cluster L n i)).real
     {k | upperTail (poissonMeasure (fittedMean cluster L n i)) k ≤ t}) / Fintype.card ι
 
-/-- **The Poisson excess-mutation test** of D'Antonio et al. (2017), through its false discovery
-rate at the threshold `t = p*` (eq. (4)):
+/-- **The Poisson excess-mutation test** of D'Antonio et al. (2017), through its estimate of the
+false discovery rate at the threshold `t = p*` (eq. (4)):
 
   `FDR(p*) = F_exp(p*) / F_obs(p*)`.
 
-The elements are clustered by the rule `clustering`, applied to their five standardized
-covariates of local mutation rate (`covariates`: replication timing, chromatin status, GC
-content, gene density and the trinucleotide-content expectation `μᵢ = ∑ₜ n_{i,t} M_t / N_t` of
-eq. (1), from `occ`, `M` and `N`). The source's rule is `k`-means on the elements of each
-chromosome. Within each cluster the neutral mutation probability is estimated by
-`μ̂ = (∑ᵢ nᵢ) / (∑ᵢ Lᵢ)` (`clusterRate`, eq. (2)), and element `i`, of length `L i` with `n i`
-mutations, gets the upper Poisson tail `p = 1 - ∑_{k < n} λ̂^k / k! e^{-λ̂}` at `λ̂ = μ̂ L`
-(`pValue`, eq. (3)). `F_obs` is the distribution function of these `p` values (`observedCDF`),
-and `F_exp` that of the `p` values of counts `nᵢ ~ Po(μ̂ᵢ Lᵢ)` (`expectedCDF`), which the source
-estimates by simulation. The rate of a cluster of total length `0` is `0`, and the false
-discovery rate is `0` where `F_obs(p*) = 0`, by `x / 0 = 0`. -/
-noncomputable def falseDiscoveryRate [Fintype τ] (clustering : (ι → Fin 5 → ℝ) → ι → κ)
+The elements `i`, on the chromosomes `chrom i`, are clustered by `K`, a `k`-means clustering of
+the elements of each chromosome on their five standardized covariates of local mutation rate
+(`covariates`: replication timing, chromatin status, GC content, gene density and the
+trinucleotide-content expectation `μᵢ = ∑ₜ n_{i,t} M_t / N_t` of eq. (1), from `occ`, `M` and
+`N`); clusters on different chromosomes are distinct (`ChromosomeKMeans.cluster`). Within each
+cluster the neutral mutation probability is estimated by `μ̂ = (∑ᵢ nᵢ) / (∑ᵢ Lᵢ)`
+(`clusterRate`, eq. (2)), and element `i`, of length `L i` with `n i` mutations, gets the upper
+Poisson tail `p = 1 - ∑_{k < n} λ̂^k / k! e^{-λ̂}` at `λ̂ = μ̂ L` (`pValue`, eq. (3)). `F_obs` is
+the distribution function of these `p` values (`observedCDF`), and `F_exp` that of the `p` values
+of the simulated counts `sim r i`, drawn from `Po(μ̂ᵢ Lᵢ)` and scored the same way
+(`simulatedCDF`). The rate of a cluster of total length `0` is `0`, and the estimate is `0` where
+`F_obs(p*) = 0`, by `x / 0 = 0`. It is a ratio of distribution functions, not a probability, and
+can exceed `1`. -/
+noncomputable def fdrEstimate [Fintype τ] [Fintype ρ] [DecidableEq C] (chrom : ι → C)
     (replicationTiming chromatin gcContent geneDensity : ι → ℝ) (occ : ι → τ → ℕ)
-    (M N : τ → ℕ) (L n : ι → ℕ) (t : ℝ) : ℝ :=
-  let cluster := clustering (covariates replicationTiming chromatin gcContent geneDensity occ M N)
-  expectedCDF cluster L n t / observedCDF cluster L n t
+    (M N : τ → ℕ)
+    (K : ChromosomeKMeans chrom
+      (covariates replicationTiming chromatin gcContent geneDensity occ M N))
+    (L n : ι → ℕ) (sim : ρ → ι → ℕ) (t : ℝ) : ℝ :=
+  simulatedCDF K.cluster L n sim t / observedCDF K.cluster L n t
 
 variable {cluster : ι → κ} {L n : ι → ℕ}
 
@@ -286,10 +327,11 @@ theorem pValue_mem_Icc (cluster : ι → κ) (L n : ι → ℕ) (i : ι) :
     pValue cluster L n i ∈ Set.Icc 0 1 :=
   ⟨measureReal_nonneg, measureReal_le_one⟩
 
-/-- **The test is conservative.** For a per-nucleotide rate `μ` at most the estimate `μ̂` of the
-cluster of element `i`, such as its neutral rate when the cluster also holds elements under
-selection, which raise `μ̂`, the `p` value of the element's count at the mean `μ L` is at most
-the reported `p` value at `λ̂ = μ̂ L`. -/
+/-- **When the fitted rate overestimates the neutral rate, the `p` value is conservative.** For
+a per-nucleotide rate `μ` at most the estimate `μ̂` of the cluster of element `i`, the `p` value
+of the element's count at the mean `μ L` is at most the reported `p` value at `λ̂ = μ̂ L`. The
+source argues that elements under selection bias `μ̂` upwards from the neutral rate; on given
+counts, though, `μ̂` can fall below it, and then the hypothesis fails. -/
 theorem upperTail_le_pValue {i : ι} {μ : ℝ≥0}
     (hμ : (μ : ℝ) ≤ clusterRate cluster L n (cluster i)) :
     upperTail (poissonMeasure (μ * L i)) (n i) ≤ pValue cluster L n i := by
@@ -311,13 +353,26 @@ theorem observedCDF_mono (cluster : ι → κ) (L n : ι → ℕ) :
   unfold observedCDF
   gcongr with i
 
-/-- `F_exp` is nonnegative. -/
+/-- The simulated distribution function is nonnegative. -/
+theorem simulatedCDF_nonneg [Fintype ρ] (cluster : ι → κ) (L n : ι → ℕ) (sim : ρ → ι → ℕ)
+    (t : ℝ) : 0 ≤ simulatedCDF cluster L n sim t := by
+  unfold simulatedCDF
+  positivity
+
+/-- The simulated distribution function is monotone. -/
+theorem simulatedCDF_mono [Fintype ρ] (cluster : ι → κ) (L n : ι → ℕ) (sim : ρ → ι → ℕ) :
+    Monotone (simulatedCDF cluster L n sim) := by
+  intro s t hst
+  unfold simulatedCDF
+  gcongr with x
+
+/-- The exact null distribution function is nonnegative. -/
 theorem expectedCDF_nonneg (cluster : ι → κ) (L n : ι → ℕ) (t : ℝ) :
     0 ≤ expectedCDF cluster L n t := by
   unfold expectedCDF
   exact div_nonneg (Finset.sum_nonneg fun _ _ => measureReal_nonneg) (Nat.cast_nonneg _)
 
-/-- `F_exp` is monotone. -/
+/-- The exact null distribution function is monotone. -/
 theorem expectedCDF_mono (cluster : ι → κ) (L n : ι → ℕ) :
     Monotone (expectedCDF cluster L n) := by
   intro s t hst
@@ -326,8 +381,45 @@ theorem expectedCDF_mono (cluster : ι → κ) (L n : ι → ℕ) :
     (Nat.cast_nonneg _)
   exact fun k (hk : _ ≤ s) => show _ ≤ t from hk.trans hst
 
-/-- **The null `p` values are super-uniform:** `F_exp(t) ≤ t` for `t ∈ [0, 1]`. A count with a
-Poisson law has an upper-tail `p` value with `P(p ≤ t) ≤ t`
+/-- **The simulated distribution function estimates the exact one without bias.** If, under a
+probability measure `P`, every simulated count `S ω r i` has the fitted neutral law `Po(λ̂ᵢ)` of
+its element, then the expectation of the simulated distribution function is `expectedCDF`,
+provided there is at least one replicate (`Nonempty ρ`). Only the laws of the single counts
+enter, not their joint law. -/
+theorem integral_simulatedCDF [Fintype ρ] [Nonempty ρ] {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {S : Ω → ρ → ι → ℕ}
+    (hS : ∀ r i, HasLaw (fun ω => S ω r i) (poissonMeasure (fittedMean cluster L n i)) P)
+    (t : ℝ) :
+    ∫ ω, simulatedCDF cluster L n (S ω) t ∂P = expectedCDF cluster L n t := by
+  set f : ι → ℕ → ℝ := fun i k =>
+    if upperTail (poissonMeasure (fittedMean cluster L n i)) k ≤ t then 1 else 0 with hf
+  have hint : ∀ r i, Integrable (fun ω => f i (S ω r i)) P := fun r i =>
+    (hS r i).integrable_comp (f := f i) ((integrable_const (1 : ℝ)).mono'
+      Measurable.of_discrete.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun k => by simp only [hf]; split_ifs <;> simp))
+  have hterm : ∀ r i, ∫ ω, f i (S ω r i) ∂P =
+      (poissonMeasure (fittedMean cluster L n i)).real
+        {k | upperTail (poissonMeasure (fittedMean cluster L n i)) k ≤ t} := by
+    intro r i
+    rw [show (fun ω => f i (S ω r i)) = f i ∘ fun ω => S ω r i from rfl,
+      (hS r i).integral_comp Measurable.of_discrete.aestronglyMeasurable,
+      ← integral_indicator_one (MeasurableSet.of_discrete)]
+    rfl
+  have hsim : ∀ ω, simulatedCDF cluster L n (S ω) t =
+      (∑ r, ∑ i, f i (S ω r i)) / (Fintype.card ρ * Fintype.card ι) := by
+    intro ω
+    rw [simulatedCDF, Finset.natCast_card_filter, ← Finset.univ_product_univ,
+      Finset.sum_product]
+  have hR : (Fintype.card ρ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  simp_rw [hsim]
+  rw [integral_div, integral_finsetSum _ fun r _ => integrable_finsetSum _ fun i _ => hint r i]
+  simp_rw [integral_finsetSum _ fun i _ => hint _ i, hterm, Finset.sum_const, Finset.card_univ,
+    nsmul_eq_mul, expectedCDF]
+  rw [mul_div_mul_left _ _ hR]
+
+/-- **The null `p` values are super-uniform:** `F(t) ≤ t` for `t ∈ [0, 1]` for the exact null
+distribution function `F = expectedCDF`. A count with a Poisson law has an upper-tail `p` value
+with `P(p ≤ t) ≤ t`
 (`MathlibExt.Probability.Statistics.ExactTests.isValidPValue_upperTailPValue`), with equality
 exactly at `t = 0` and at the attainable values of `p`; between them the inequality is strict, as
 the law has atoms. -/
@@ -346,13 +438,15 @@ theorem expectedCDF_le (cluster : ι → κ) (L n : ι → ℕ) {t : ℝ} (ht0 :
         ≤ ∑ _i : ι, t := Finset.sum_le_sum fun i _ => hterm _
       _ = t * Fintype.card ι := by simp [mul_comm]
 
-/-- The false discovery rate is nonnegative. -/
-theorem falseDiscoveryRate_nonneg [Fintype τ] (clustering : (ι → Fin 5 → ℝ) → ι → κ)
+/-- The false discovery rate estimate is nonnegative. -/
+theorem fdrEstimate_nonneg [Fintype τ] [Fintype ρ] [DecidableEq C] (chrom : ι → C)
     (replicationTiming chromatin gcContent geneDensity : ι → ℝ) (occ : ι → τ → ℕ)
-    (M N : τ → ℕ) (L n : ι → ℕ) (t : ℝ) :
-    0 ≤ falseDiscoveryRate clustering replicationTiming chromatin gcContent geneDensity occ M N
-      L n t :=
-  div_nonneg (expectedCDF_nonneg _ _ _ _) (observedCDF_nonneg _ _ _ _)
+    (M N : τ → ℕ)
+    (K : ChromosomeKMeans chrom
+      (covariates replicationTiming chromatin gcContent geneDensity occ M N))
+    (L n : ι → ℕ) (sim : ρ → ι → ℕ) (t : ℝ) :
+    0 ≤ fdrEstimate chrom replicationTiming chromatin gcContent geneDensity occ M N K L n sim t :=
+  div_nonneg (simulatedCDF_nonneg _ _ _ _ _) (observedCDF_nonneg _ _ _ _)
 
 end Test
 
