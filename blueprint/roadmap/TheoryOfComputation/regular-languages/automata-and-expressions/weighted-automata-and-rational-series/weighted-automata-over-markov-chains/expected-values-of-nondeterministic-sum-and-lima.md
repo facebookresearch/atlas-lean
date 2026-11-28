@@ -33,8 +33,8 @@ $\mathcal{A}(w) \le 0$ for every word $w$, which is undecidable (Krob; Almagor, 
 finite word has positive probability, so $\mathcal{A}$ is universal exactly when $\mathbb{D}_{\mathcal{A}}(0) = 1$. For the expected
 value, build $\mathcal{A}'$ with $\mathcal{A}'(w) = \min(\mathcal{A}(w), 0)$; then $\mathcal{A}$ is universal exactly when
 $\mathbb{E}(\mathcal{A}) = \mathbb{E}(\mathcal{A}')$. For LimAvg, connect the accepting states of $\mathcal{A}$ and $\mathcal{A}'$ back to
-their initial states by weight-$0$ transitions on a new letter; almost every infinite word then has value $\mathbb{E}(\mathcal{A})$,
-respectively $\mathbb{E}(\mathcal{A}')$, and the same comparison applies. The linked universality result is this problem: with integer values, $\mathcal{A}(w) < 1$ means $\mathcal{A}(w) \le 0$, and its automata are Sum-automata with every state final. A good expansion links a page for the almost-sure value used in the LimAvg step: under the uniform measure, almost every infinite word of the iterated automaton has limit-average value equal to the expected value of the original automaton.
+their initial states by weight-$0$ transitions on a new letter; almost every infinite word then has value $\mathbb{E}(\mathcal{A})/(|\Sigma|+1)$,
+respectively $\mathbb{E}(\mathcal{A}')/(|\Sigma|+1)$: the blocks between new letters are independent and distributed as the uniform measure on finite words, with mean length $|\Sigma|+1$ counting their new letter, so the strong law of large numbers applies to the sums of the blocks' values. The source's proof writes $\mathbb{E}(\mathcal{A})$, but the factor does not change the comparison. The linked universality result is this problem: with integer values, $\mathcal{A}(w) < 1$ means $\mathcal{A}(w) \le 0$, and its automata are Sum-automata with every state final. A good expansion links a page for the almost-sure value used in the LimAvg step: under the uniform measure, almost every infinite word has value $\mathbb{E}(\mathcal{A})/(|\Sigma|+1)$ under the iterated automaton.
 
 ## Sources
 
