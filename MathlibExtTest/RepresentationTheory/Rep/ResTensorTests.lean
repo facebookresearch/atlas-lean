@@ -48,17 +48,23 @@ private abbrev double : Rep.res inclusion A ⟶ B :=
 private lemma positiveTwo (X : Rep ℤ G) (r : ℤ) (a b : X) :
     Rep.tensorPowObjPositiveCarrierEquiv X 1 ((r ⊗ₜ[ℤ] a) ⊗ₜ[ℤ] b) =
       PiTensorProduct.tprod ℤ (Fin.cases (r • a) (fun _ : Fin 1 => b)) := by
-  rw [Rep.tensorPowObjPositiveCarrierEquiv_succ_tmul,
-    Rep.tensorPowObjPositiveCarrierEquiv_zero_tmul]
-  apply (PiTensorProduct.finSnocEquiv ℤ 1 (fun _ : Fin 2 => X.V)).symm_apply_eq.mpr
-  rw [PiTensorProduct.finSnocEquiv_tprod]
-  have h : (fun j : Fin 1 => (Fin.cases (r • a) (fun _ : Fin 1 => b)) j.castSucc) =
-      (fun _ => r • a) := by
-    funext j
-    fin_cases j
-    rfl
-  rw [h]
-  rfl
+  let e := PiTensorProduct.finSnocEquiv ℤ 1 (fun _ : Fin 2 => X.V)
+  calc
+    _ = e.symm (Rep.tensorPowObjPositiveCarrierEquiv X 0 (r ⊗ₜ[ℤ] a) ⊗ₜ[ℤ] b) :=
+      Rep.tensorPowObjPositiveCarrierEquiv_succ_tmul X 0 (r ⊗ₜ[ℤ] a) b
+    _ = e.symm (PiTensorProduct.tprod ℤ (fun _ : Fin 1 => r • a) ⊗ₜ[ℤ] b) :=
+      congrArg (fun z : (⨂[ℤ] _ : Fin 1, X.V) => e.symm (z ⊗ₜ[ℤ] b))
+        (Rep.tensorPowObjPositiveCarrierEquiv_zero_tmul X r a)
+    _ = _ := by
+      apply e.symm_apply_eq.mpr
+      rw [PiTensorProduct.finSnocEquiv_tprod]
+      have h : (fun j : Fin 1 => (Fin.cases (r • a) (fun _ : Fin 1 => b)) j.castSucc) =
+          (fun _ => r • a) := by
+        funext j
+        fin_cases j
+        rfl
+      rw [h]
+      rfl
 
 private def detector : (⨂[ℤ] _ : Fin 2, V) →ₗ[ℤ] ℤ :=
   (TensorProduct.lid ℤ ℤ).toLinearMap.comp
@@ -84,9 +90,9 @@ private lemma detector_tprod (x y : V) :
 
 example : (Rep.resFunctor (k := ℤ) inclusion).Monoidal := inferInstance
 
-example : (Functor.Monoidal.ε (Rep.resFunctor (k := ℤ) inclusion)).hom (3 : ℤ) = 3 := rfl
+example : (Functor.LaxMonoidal.ε (Rep.resFunctor (k := ℤ) inclusion)).hom (3 : ℤ) = 3 := rfl
 
-example : (Functor.Monoidal.μ (Rep.resFunctor (k := ℤ) inclusion) A A).hom
+example : (Functor.LaxMonoidal.μ (Rep.resFunctor (k := ℤ) inclusion) A A).hom
     (v 0 ⊗ₜ[ℤ] v 1) = v 0 ⊗ₜ[ℤ] v 1 := rfl
 
 example : (TensorPower.leadingUnitEquiv (R := ℤ) V).symm ((3 : ℤ) ⊗ₜ[ℤ] v 0) =
@@ -106,12 +112,27 @@ example : PiTensorProduct.tprod ℤ (two (v 0) (v 1)) ≠
 example : detector (Rep.tensorPowObjPositiveCarrierEquiv B 1
     ((Rep.resTensorPowMapSucc inclusion double 1).hom
       (((3 : ℤ) ⊗ₜ[ℤ] v 0) ⊗ₜ[ℤ] v 1))) = (12 : ℤ) := by
-  rw [Rep.tensorPowObjPositiveCarrierEquiv_resTensorPowMapSucc,
-    positiveTwo, PiTensorProduct.map_tprod]
-  change detector (PiTensorProduct.tprod ℤ
-    (two ((2 : ℤ) • ((3 : ℤ) • v 0)) ((2 : ℤ) • v 1))) = 12
-  rw [detector_tprod]
-  norm_num [v]
+  let x : Rep.res inclusion (TensorPower.tensorPowObj A 2) :=
+    ((3 : ℤ) ⊗ₜ[ℤ] v 0) ⊗ₜ[ℤ] v 1
+  let f : ∀ _ : Fin 2, V →ₗ[ℤ] V := fun _ => double.hom.toLinearMap
+  calc
+    _ = detector (PiTensorProduct.map f (Rep.tensorPowObjPositiveCarrierEquiv A 1 x)) :=
+      congrArg detector
+        (Rep.tensorPowObjPositiveCarrierEquiv_resTensorPowMapSucc inclusion double 1 x)
+    _ = detector (PiTensorProduct.map f
+        (PiTensorProduct.tprod ℤ (two ((3 : ℤ) • v 0) (v 1)))) :=
+      congrArg (fun z : (⨂[ℤ] _ : Fin 2, V) => detector (PiTensorProduct.map f z))
+        (positiveTwo A 3 (v 0) (v 1))
+    _ = detector (PiTensorProduct.tprod ℤ
+        (fun i => f i (two ((3 : ℤ) • v 0) (v 1) i))) :=
+      congrArg detector (PiTensorProduct.map_tprod f (two ((3 : ℤ) • v 0) (v 1)))
+    _ = 12 := by
+      have h : (fun i => f i (two ((3 : ℤ) • v 0) (v 1) i)) =
+          two ((2 : ℤ) • ((3 : ℤ) • v 0)) ((2 : ℤ) • v 1) := by
+        funext i
+        fin_cases i <;> rfl
+      rw [h, detector_tprod]
+      norm_num [v]
 
 example : PiTensorProduct.finSnocEquiv ℤ 1 (fun _ : Fin 2 => ℤ)
       (PiTensorProduct.map coord (PiTensorProduct.tprod ℤ (two (v 0) (v 1)))) =
