@@ -158,9 +158,14 @@ example : b ≠ 0 := by
   exact (by decide : (2 : T) ≠ 0) hv
 
 example : evaluate (K (HopfAlgebra.antipode S b)) = 1 := by
-  rw [K.toBialgHom.map_antipode, K_b, UniversalEnvelopingAlgebra.antipode_ι,
-    map_neg, evaluate_generator]
-  norm_num
+  have hk : K (HopfAlgebra.antipode S b) = HopfAlgebra.antipode S (K b) :=
+    @BialgHom.map_antipode S (inferInstance : CommSemiring S) B (inferInstance : Semiring B)
+      (inferInstance : HopfAlgebra S B) V (inferInstance : Semiring V)
+      (inferInstance : HopfAlgebra S V) (K.toBialgHom : B →ₐc[S] V) b
+  have hvalue : evaluate (HopfAlgebra.antipode S (K b)) = 1 := by
+    rw [K_b, UniversalEnvelopingAlgebra.antipode_ι, map_neg, evaluate_generator]
+    decide
+  exact (congrArg evaluate hk).trans hvalue
 
 example : (LieHom.baseChange ℤ S first).comp (LieHom.baseChange ℤ S diagonal) =
     (LieHom.id : SL →ₗ⁅S⁆ SL) := by
