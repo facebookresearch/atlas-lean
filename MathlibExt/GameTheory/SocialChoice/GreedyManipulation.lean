@@ -31,8 +31,8 @@ ask whether the target wins the whole trial completion.
 
 ## Main results
 
-* `greedyManipulation_sound`: a returned list is a complete ballot making the target a
-  co-winner.
+* `greedyManipulation_sound`: when `enum` lists every candidate exactly once and the score
+  is BTT-monotone, a returned list is a complete ballot making the target a co-winner.
 * `greedyManipulation_isSome_iff`: for a BTT-monotone score with values in any linear order,
   greedy succeeds iff some complete ballot makes the target a co-winner;
   `greedyManipulation_isSome_iff_real` is the real-valued source statement.
@@ -514,7 +514,8 @@ private theorem greedyFill_complete_core {Alt Γ : Type*} [DecidableEq Alt] [Lin
 
 /-! ### Correctness -/
 
-/-- **Soundness.** A ballot returned by greedy manipulation is complete and makes the target a
+/-- **Soundness.** When `enum` lists every candidate exactly once and the score is
+BTT-monotone, a ballot returned by greedy manipulation is complete and makes the target a
 co-winner. -/
 theorem greedyManipulation_sound {Alt Γ : Type*} [DecidableEq Alt] [LinearOrder Γ]
     {enum : List Alt} (henum : IsRanking enum) {p : Alt} {score : List Alt → Alt → Γ}
@@ -577,7 +578,8 @@ theorem greedyManipulation_isSome_iff {Alt Γ : Type*} [DecidableEq Alt] [Linear
     exact greedyFill_complete_core hmono hrank_star hwin_star hle_star _
       [p] (enum.erase p) (nodup_cons_erase_append henum p) (mem_cons_erase henum p) rfl rfl
 
-/-- **Bartholdi–Tovey–Trick, Theorem 1**, for real-valued scores as in the source. -/
+/-- **Bartholdi–Tovey–Trick, Theorem 1**, for a BTT-monotone real-valued score and an
+`enum` listing every candidate exactly once, as in the source. -/
 theorem greedyManipulation_isSome_iff_real {Alt : Type*} [DecidableEq Alt]
     {enum : List Alt} (henum : IsRanking enum) (p : Alt) {score : List Alt → Alt → ℝ}
     (hmono : BTTMonotone score) :
@@ -622,7 +624,8 @@ theorem rankAbove_ballotOfRanking {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
   rw [hfilter, List.toFinset_card_of_nodup ((List.take_sublist _ _).nodup hnd),
     List.length_take, Nat.min_eq_left (Nat.le_of_lt (List.idxOf_lt_length_of_mem (hmem a)))]
 
-/-- Every strict ballot is the ballot of some complete ranking. -/
+/-- On a finite candidate type, every strict ballot is induced by a list that contains each
+candidate exactly once. -/
 theorem exists_ballotOfRanking_eq {Alt : Type*} [Finite Alt] [DecidableEq Alt]
     (b : MathlibExt.Order.StrictTotalOrder Alt) :
     ∃ r : {l : List Alt // IsRanking l}, ballotOfRanking r = b := by
@@ -798,8 +801,9 @@ theorem bttMonotone_plurality {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     · simp only [ha, ↓reduceIte]
       exact le_rfl
 
-/-- For an antitone positional vector, a ballot returned by greedy manipulation makes the
-target a co-winner of the landed scoring rule with that ballot added. -/
+/-- For an antitone positional vector and an `enum` listing every candidate exactly once, a
+ballot returned by greedy manipulation makes the target a co-winner of the landed scoring
+rule with that ballot added. -/
 theorem greedyManipulation_positional_sound {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) {w : ℕ → ℤ}
     (hw : Antitone w) (P : Profile Alt Voter) {p : Alt} {r : List Alt}
@@ -810,8 +814,9 @@ theorem greedyManipulation_positional_sound {Alt Voter : Type*} [Fintype Alt] [F
     greedyManipulation_sound henum (bttMonotone_positionalTrialScore hw P) hr
   exact ⟨hrank, (scoreWinner_positionalTrialScore_iff w P ⟨r, hrank⟩ p).mp hwin⟩
 
-/-- For an antitone positional vector, greedy manipulation succeeds iff some strict ballot of
-the added voter makes the target a co-winner of the landed scoring rule. -/
+/-- For an antitone positional vector and an `enum` listing every candidate exactly once,
+greedy manipulation succeeds if and only if some strict ballot of the added voter makes the
+target a co-winner of the landed scoring rule. -/
 theorem greedyManipulation_positional_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) {w : ℕ → ℤ}
     (hw : Antitone w) (P : Profile Alt Voter) (p : Alt) :
@@ -836,8 +841,9 @@ theorem greedyManipulation_positional_iff {Alt Voter : Type*} [Fintype Alt] [Fin
       (bttMonotone_positionalTrialScore hw P)).mpr ⟨r.1, r.2, hwin⟩
     exact h
 
-/-- **Borda.** Greedy manipulation succeeds iff some strict ballot of the added voter makes the
-target a co-winner by the landed `bordaScore`. -/
+/-- **Borda.** When `enum` lists every candidate exactly once, greedy manipulation succeeds
+if and only if some strict ballot of the added voter makes the target a co-winner by the
+landed `bordaScore`. -/
 theorem greedyManipulation_borda_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) (P : Profile Alt Voter)
     (p : Alt) :
@@ -869,8 +875,9 @@ theorem greedyManipulation_borda_iff {Alt Voter : Type*} [Fintype Alt] [Fintype 
     rw [hfun]
     exact hb
 
-/-- **Plurality.** Greedy manipulation succeeds iff some strict ballot of the added voter makes
-the target a co-winner by plurality score. -/
+/-- **Plurality.** When `enum` lists every candidate exactly once, greedy manipulation
+succeeds if and only if some strict ballot of the added voter makes the target a co-winner by
+plurality score. -/
 theorem greedyManipulation_plurality_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
     [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) (P : Profile Alt Voter)
     (p : Alt) :

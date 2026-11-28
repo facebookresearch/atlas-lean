@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.SocialChoice.GreedyManipulation
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Card
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -31,6 +33,7 @@ six complete ballots; none uses a frozen `sorry`.
 namespace MathlibExtTest.GameTheory.SocialChoice.GreedyManipulation
 
 open MathlibExt.GameTheory.SocialChoice
+open MathlibExt.GameTheory.SocialChoice.ArrowWanted (Profile)
 
 /-- The six complete ballots on three candidates. -/
 def rankings3 : List (List (Fin 3)) :=
@@ -82,7 +85,7 @@ theorem borda_success : greedyManipulation [0, 1, 2] (0 : Fin 3) (bordaTrial fix
     some [0, 2, 1] := by
   decide
 
-/-- The returned ballot is complete and the target is a co-winner (all three score `3`). -/
+/-- The returned ballot is complete and the target is a co-winner. -/
 theorem borda_success_spec :
     IsRanking ([0, 2, 1] : List (Fin 3)) ∧ ScoreWinner (bordaTrial fixedA) 0 [0, 2, 1] := by
   unfold IsRanking ScoreWinner
@@ -96,12 +99,36 @@ theorem borda_success_not_unique :
       ¬ ∀ a : Fin 3, a ≠ 0 → bordaTrial fixedA r a < bordaTrial fixedA r 0 := by decide
   exact key r (mem_rankings3 hr) hw
 
+/-- On the returned ballot all three candidates score `3` under `bordaTrial fixedA`. -/
+theorem borda_success_scores :
+    bordaTrial fixedA [0, 2, 1] 0 = 3 ∧ bordaTrial fixedA [0, 2, 1] 1 = 3 ∧
+    bordaTrial fixedA [0, 2, 1] 2 = 3 := by
+  decide
+
+
+/-- The two fixed ballots of `fixedA` as a native profile. -/
+def nativeFixedA : Profile (Fin 3) (Fin 2) :=
+  ![ballotOfRanking ⟨[1, 0, 2], by unfold IsRanking; decide⟩,
+    ballotOfRanking ⟨[2, 1, 0], by unfold IsRanking; decide⟩]
+
+/-- On the native profile, adding the returned ballot `0 ≻ 2 ≻ 1` gives every candidate
+Borda score `3` under the public positional API. -/
+theorem native_borda_returned (a : Fin 3) :
+    scoringScore (fun k => (2 : ℤ) - k)
+      (addBallot nativeFixedA (ballotOfRanking ⟨[0, 2, 1], by unfold IsRanking; decide⟩)) a
+      = 3 := by
+  rw [← positionalTrialScore_eq_scoringScore]
+  fin_cases a <;> simp [positionalTrialScore, scoringScore, nativeFixedA,
+    Fin.sum_univ_succ, rankAbove_ballotOfRanking]
+
 /-! ### Correct failure -/
 
 /-- Fixed ballots `1 ≻ 2 ≻ 0` and `2 ≻ 1 ≻ 0`: scores `0 ↦ 0`, `1 ↦ 3`, `2 ↦ 3`. -/
 def fixedB : List (List (Fin 3)) := [[1, 2, 0], [2, 1, 0]]
 
-/-- Greedy fails at the second slot. -/
+-- Greedy fails at the second slot: both remaining candidates score `4` on their trial
+-- completions, above the target's threshold `2`.
+/-- Greedy fails. -/
 theorem borda_failure : greedyManipulation [0, 1, 2] (0 : Fin 3) (bordaTrial fixedB) = none := by
   decide
 
@@ -123,10 +150,15 @@ def revScore (r : List (Fin 3)) (a : Fin 3) : ℤ := r.idxOf a
 theorem revScore_greedy : greedyManipulation [0, 1, 2] (0 : Fin 3) revScore = none := by
   decide
 
-/-- Yet the ballot `1 ≻ 2 ≻ 0` makes the target the (unique) winner. -/
+/-- Yet the ballot `1 ≻ 2 ≻ 0` makes the target a winner. -/
 theorem revScore_manip :
     IsRanking ([1, 2, 0] : List (Fin 3)) ∧ ScoreWinner revScore 0 [1, 2, 0] := by
   unfold IsRanking ScoreWinner
+  decide
+
+/-- Under the reverse-position score the target strictly beats both rivals on `1 ≻ 2 ≻ 0`. -/
+theorem revScore_manip_strict :
+    revScore [1, 2, 0] 1 < revScore [1, 2, 0] 0 ∧ revScore [1, 2, 0] 2 < revScore [1, 2, 0] 0 := by
   decide
 
 /-- The reverse-position score is not BTT monotone: the target's below-set grows from `∅`
