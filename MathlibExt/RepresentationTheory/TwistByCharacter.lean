@@ -34,8 +34,9 @@ namespace Representation
 
 variable {R G A : Type*} [CommRing R] [Monoid G] [AddCommGroup A] [Module R A]
 
-/-- The `i`-th twist of a linear representation `ρ` of a monoid `G` on an `R`-module `A` by a
-character `χ : G →* Rˣ`: the same module, with `g` acting by `χ(g) ^ i • ρ(g)`.
+/-- For a commutative ring `R`, the `i`-th twist of a linear representation `ρ` of a monoid `G`
+on an `R`-module `A` by a character `χ : G →* Rˣ`: the same module, with `g` acting by
+`χ(g) ^ i • ρ(g)`.
 
 For the absolute Galois group `G_k` of a field and `χ` the cyclotomic character, this is the
 twisted action `σ(a) := χ_cycl(σ)^i · σa` of the `i`-th Tate twist `A(i)`
