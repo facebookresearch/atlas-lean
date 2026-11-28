@@ -118,9 +118,14 @@ example : (biprod.snd : cofork.pt ⟶ Z) (cofork.π ((1, 2), 3)) = 3 := by
 
 example : cofork.π ((1, 2), 3) ≠ 0 := by
   intro h
-  have hx := congrArg (biprod.fst : cofork.pt ⟶ Z).hom h
-  rw [quotient_first, map_zero] at hx
-  norm_num at hx
+  have hx : (2 : ℤ) = 0 := by
+    calc
+      (2 : ℤ) = (biprod.fst : cofork.pt ⟶ Z).hom (cofork.π ((1, 2), 3)) :=
+        quotient_first.symm
+      _ = (biprod.fst : cofork.pt ⟶ Z).hom (0 : cofork.pt) :=
+        congrArg (biprod.fst : cofork.pt ⟶ Z).hom h
+      _ = 0 := map_zero (biprod.fst : cofork.pt ⟶ Z).hom
+  exact (by decide : (2 : ℤ) ≠ 0) hx
 
 private def linearForm : T ⟶ Z := ModuleCat.ofHom
   ((LinearMap.snd ℤ ℤ ℤ).comp (LinearMap.fst ℤ (ℤ × ℤ) ℤ) +
@@ -132,11 +137,13 @@ private lemma linearForm_zero : (f₁ ≫ f₂) ≫ linearForm = 0 := by
 
 private abbrev testCofork := CokernelCofork.ofπ linearForm linearForm_zero
 
-example : universal.desc testCofork (cofork.π ((0, 7), 11)) = 29 := by
+example : universal.desc testCofork (cofork.π ((0, 7), 11)) = (29 : ℤ) := by
   have h := universal.fac testCofork WalkingParallelPair.one
   change cofork.π ≫ universal.desc testCofork = linearForm at h
   have hx := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) ((0, 7), 11)
   change universal.desc testCofork (cofork.π ((0, 7), 11)) = linearForm ((0, 7), 11) at hx
-  exact hx.trans (by norm_num [linearForm])
+  exact hx.trans (by
+    change (7 : ℤ) + 2 * 11 = 29
+    norm_num)
 
 end ComposedSplittingIntegerTests
