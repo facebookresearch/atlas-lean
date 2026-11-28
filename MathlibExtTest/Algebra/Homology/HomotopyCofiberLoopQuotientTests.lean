@@ -99,23 +99,27 @@ private lemma homotopy_block : mapCoordinates =
     inrX_mapOfHomotopy phi phi predecessor minus minus H u
   apply biprod.hom_ext _ _
   · apply biprod.hom_ext'
-    · change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst =
+    · erw [biprod.inl_desc_assoc, biprod.lift_fst]
+      change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst =
         scale (-1)
       erw [inl_XIsoBiprod_inv phi u u rfl, hL, add_comp, add_comp]
       erw [Category.assoc, Category.assoc, inrX_XIsoBiprod_hom_assoc,
         Category.assoc, Category.assoc, inlX_XIsoBiprod_hom_assoc]
       erw [biprod.inr_fst, biprod.inl_fst, comp_zero, Category.comp_id, zero_add]
-    · change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst = 0
+    · erw [biprod.inr_desc_assoc, biprod.lift_fst]
+      change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst = 0
       erw [inr_XIsoBiprod_inv phi u u rfl, hR, Category.assoc, Category.assoc,
         inrX_XIsoBiprod_hom_assoc, biprod.inr_fst, comp_zero]
   · apply biprod.hom_ext'
-    · change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
+    · erw [biprod.inl_desc_assoc, biprod.lift_snd]
+      change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
         scale 2
       erw [inl_XIsoBiprod_inv phi u u rfl, hL, add_comp, add_comp]
       erw [Category.assoc, Category.assoc, inrX_XIsoBiprod_hom_assoc,
         Category.assoc, Category.assoc, inlX_XIsoBiprod_hom_assoc]
       erw [biprod.inr_snd, biprod.inl_snd, Category.comp_id, comp_zero, add_zero]
-    · change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
+    · erw [biprod.inr_desc_assoc, biprod.lift_snd]
+      change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
         scale (-1)
       erw [inr_XIsoBiprod_inv phi u u rfl, hR, Category.assoc, Category.assoc,
         inrX_XIsoBiprod_hom_assoc, biprod.inr_snd, Category.comp_id]
@@ -178,6 +182,7 @@ example : induced ≠ 𝟙 Cof := by
   have h : mapCoordinates = 𝟙 (M ⊞ M) := by
     change chart.inv ≫ induced.f u ≫ chart.hom = 𝟙 (M ⊞ M)
     erw [hz, HomologicalComplex.id_f, Category.id_comp, chart.inv_hom_id]
+    rfl
   have h1 : firstValue (𝟙 (M ⊞ M)) = 1 := by simp [firstValue, diagonalInput]
   exact (by decide : (15 : R) ≠ 1)
     (map_first.symm.trans ((congrArg firstValue h).trans h1))
