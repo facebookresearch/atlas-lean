@@ -4,7 +4,7 @@ For a diffusion on $[0, 1]$ with drift $b$ and infinitesimal variance $a$ whose 
 
 $$\frac{d}{dt}\int_c^dp(t, x)\,dx = J(t, c) - J(t, d),$$
 
-so the interior mass changes only through the currents at the ends of the interval. Letting $c \downarrow 0$ and $d \uparrow 1$ where the limits exist, the mass of the fixation atom grows at rate $J(t, 1^-)$ and that of the loss atom at rate $-J(t, 0^+)$. A stationary density with zero current solves $\frac12(a\pi)' = b\pi$, the equilibrium condition of zero flux; Wright's stationary density of the Wright–Fisher diffusion with mutation solves this equation. In the Poisson random field the mutational input enters through the boundary condition $\lim_{x \downarrow 0}xf(x, t) = \theta\rho(t)$ of Evans, Shvets and Slatkin (2007, Section 3), and the stationary Sawyer–Hartl density has the constant nonzero current $\theta\sigma/(1 - e^{-2\sigma})$, the rate at which input is carried through $(0, 1)$ to fixation.
+so the interior mass changes only through the currents at the ends of the interval. A stationary density with zero current solves $\frac12(a\pi)' = b\pi$, the equilibrium condition of zero flux; Wright's stationary density of the Wright–Fisher diffusion with mutation solves this equation. In the Poisson random field the mutational input enters through the boundary condition $\lim_{x \downarrow 0}xf(x, t) = \theta\rho(t)$ of Evans, Shvets and Slatkin (2007, Section 3), and the stationary Sawyer–Hartl density has the constant nonzero current $\theta\sigma/(1 - e^{-2\sigma})$, the rate at which input is carried through $(0, 1)$ to fixation.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ so the interior mass changes only through the currents at the ends of the interv
 ## Expansion
 
 1. The current, the conservation form of the forward equation, and interior mass balance on subintervals.
-2. The boundary limits of the current and the growth rates of the loss and fixation atoms.
+2. A separate target, not stated in the cited sources: when $0$ and $1$ are absorbing and $J(t, x)$ tends to $J(t, 1^-)$ as $x \uparrow 1$ and to $J(t, 0^+)$ as $x \downarrow 0$ uniformly for $t$ in compact intervals, with limits continuous in $t$, the mass of the fixation atom grows at rate $J(t, 1^-)$ and that of the loss atom at rate $-J(t, 0^+)$.
 3. Zero-current stationary densities as the reversible stationary solutions.
 4. Influx boundary conditions and constant nonzero currents in the Poisson random field.
 
