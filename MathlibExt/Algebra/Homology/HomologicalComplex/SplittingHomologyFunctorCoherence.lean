@@ -142,7 +142,7 @@ lemma homologyInclusionComponent_map (s : Splitting K) (F : C ⥤ D) [F.Additive
   have hH : mπ ≫ ((K.sc i).mapHomologyIso F).hom =
       ((K.sc i).mapCyclesIso F).hom ≫ F.map π :=
     mapHomologyIso_homologyπ (K.sc i) F
-  letI : Epi mπ := by
+  let : Epi mπ := by
     change Epi (((F.mapHomologicalComplex c).obj K).homologyπ i)
     infer_instance
   change ((K.sc i).mapHomologyIso F).inv ≫ mI = F.map I

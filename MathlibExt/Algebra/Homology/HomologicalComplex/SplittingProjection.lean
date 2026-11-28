@@ -249,8 +249,8 @@ lemma normalizedHomologyProjectorComponent_ofIso (s : Splitting K) (e : K ≅ L)
       congrArg (fun f : L ⟶ L => f.f i) e.inv_hom_id
   simp only [normalizedHomologyProjectorComponent, ofIso_normalize,
     ofIso_dNext_hom, ofIso_prevD_hom, Preadditive.comp_sub, Preadditive.sub_comp,
-    Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-    Category.comp_id, Category.id_comp, hi]
+    Preadditive.comp_add, Preadditive.add_comp,
+    Category.id_comp, hi]
 
 /--
 Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
