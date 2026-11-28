@@ -10,6 +10,7 @@ module
 
 import MathlibExt.GroupTheory.SchreierTransversal
 import Mathlib.GroupTheory.Perm.Finite
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Data.ZMod.Basic
 meta import Mathlib.Tactic.FinCases
@@ -31,6 +32,7 @@ set_option autoImplicit false
 namespace SchreierTransversalTests
 
 private abbrev G := Equiv.Perm (Fin 3)
+private instance : Fintype G := fintypePerm (α := Fin 3)
 private def s : G := Equiv.swap 0 1
 private def u : G := Equiv.swap 0 2
 private def v : G := Equiv.swap 1 2
@@ -43,7 +45,7 @@ private instance : Fintype H := Subtype.fintype (fun g : G => g ∈ H)
 private abbrev rightSet : Set G := {1, u, v}
 private abbrev leftSet : Set G := {1, u, v * s}
 private def T : H.RightTransversal := ⟨rightSet, by
-  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  unfold Subgroup.IsComplement
   decide⟩
 private def t0 : (T : Set G) := ⟨1, by
   change 1 ∈ rightSet
@@ -117,10 +119,10 @@ example : ¬ H.Normal := by
 
 example : IsComplement (H : Set G) rightSet := T.2
 example : IsComplement leftSet (H : Set G) := by
-  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  unfold Subgroup.IsComplement
   decide
 example : ¬ IsComplement (H : Set G) leftSet := by
-  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  unfold Subgroup.IsComplement
   decide
 
 example : (T.schreierRep t0 (u * v) : G) = u := congrArg Subtype.val rep_word
@@ -164,10 +166,10 @@ example : Fin.partialProd (T.schreierFactorTuple t0 ![u, v]) (2 : Fin 3) =
 
 private abbrev C := Multiplicative (ZMod 2)
 private def topT : (⊤ : Subgroup C).RightTransversal := ⟨{1}, by
-  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  unfold Subgroup.IsComplement
   decide⟩
 private def botT : (⊥ : Subgroup C).RightTransversal := ⟨Set.univ, by
-  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  unfold Subgroup.IsComplement
   decide⟩
 private def top0 : (topT : Set C) := ⟨1, by
   change (1 : C) ∈ ({1} : Set C)
