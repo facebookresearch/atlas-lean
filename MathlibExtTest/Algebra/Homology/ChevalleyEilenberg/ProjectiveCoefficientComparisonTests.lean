@@ -65,7 +65,7 @@ private instance : Module.Projective R ℤ :=
 
 private lemma notFree : ¬ Module.Free R ℤ := by
   intro h
-  letI : Module.Free R ℤ := h
+  let : Module.Free R ℤ := h
   have h0 : ((0, 1) : R) = 0 :=
     eq_of_smul_eq_smul (α := ℤ) (fun z => by
       change (0 : ℤ) * z = 0 * z

@@ -31,6 +31,7 @@ coefficient carrier worlds remain independent.
 noncomputable section
 
 open CategoryTheory
+open scoped ModuleCat.Algebra
 universe u v w
 
 namespace ChevalleyEilenberg
@@ -48,7 +49,7 @@ def rightCoefficientHomologyIsoTor_ofProjective
     (N : ModuleCat.{w} Uᵐᵒᵖ) (n : ℕ) :
     (rightEnvelopingCoefficientComplex R L N).homology n ≅
       rightEnvelopingTor R L N n := by
-  letI := ModuleCat.BalancedTensor.additive R U N
+  let := ModuleCat.BalancedTensor.additive R U N
   exact (HomologicalComplex.homologyFunctor
     (ModuleCat.{max u v w} R) (ComplexShape.down ℕ) n).mapIso
       (rightTensorCoefficientIso R L N).symm ≪≫
@@ -67,8 +68,8 @@ theorem rightCoefficientHomologyIsoTor_ofProjective_naturality
       (rightCoefficientHomologyIsoTor_ofProjective R L N' n).hom =
     (rightCoefficientHomologyIsoTor_ofProjective R L N n).hom ≫
       rightEnvelopingTorCoefficientMap R L g n := by
-  letI := ModuleCat.BalancedTensor.additive R U N
-  letI := ModuleCat.BalancedTensor.additive R U N'
+  let := ModuleCat.BalancedTensor.additive R U N
+  let := ModuleCat.BalancedTensor.additive R U N'
   let e := rightTensorCoefficientIso R L N
   let e' := rightTensorCoefficientIso R L N'
   let a := rightTensorCoefficientComplexMap R L g

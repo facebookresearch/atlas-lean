@@ -58,8 +58,11 @@ private def oneWord (x : Mat) : ⋀[R]^1 Mat :=
 private def zeroCochain : (⋀[R]^0 Mat) →ₗ[R] N :=
   (leftCochainZeroEquiv R Mat N).symm (show N from e10)
 
+private def evaluateOne (f : K.X 1) (w : ⋀[R]^1 Mat) : N :=
+  (show (⋀[R]^1 Mat) →ₗ[R] N from f) w
+
 private lemma positiveBoundary :
-    ((K.d 0 1).hom zeroCochain) (oneWord e01) = (show N from diagonal) := by
+    evaluateOne ((K.d 0 1).hom zeroCochain) (oneWord e01) = (show N from diagonal) := by
   rw [leftCoefficientCochainComplex_d_succ]
   change leftCochainDifferential R Mat N 0 zeroCochain
     (exteriorPower.ιMulti R 1 (fun _ => e01)) = (show N from diagonal)
@@ -72,18 +75,14 @@ private lemma positiveBoundary :
   change e01 * e10 - e10 * e01 = diagonal
   decide
 
-private def unitInvariant : leftCoefficientInvariants R Mat N :=
-  ⟨(show N from (1 : Mat)), by
+private def identityInvariant : LieModule.maxTrivSubmodule R Mat X :=
+  ⟨(show X from (1 : Mat)), by
     intro x
-    change @Bracket.bracket Mat
-      (LieModuleCat.UniversalEnveloping.restrictObj R Mat N)
-      (LieModuleCat.UniversalEnveloping.restrictObj R Mat N).lieRingModule.toBracket
-      x (show N from (1 : Mat)) = 0
-    rw [LieModuleCat.UniversalEnveloping.restrictObj_lie,
-      LieModuleCat.UniversalEnveloping.representObj_smul,
-      LieModuleCat.UniversalEnveloping.representation_ι]
     change x * (1 : Mat) - (1 : Mat) * x = 0
     rw [mul_one, one_mul, sub_self]⟩
+
+private def unitInvariant : leftCoefficientInvariants R Mat N :=
+  (representedCoefficientInvariantsEquiv R Mat X).symm identityInvariant
 
 private def unitClass : H :=
   leftCoefficientCohomologyZeroClass R Mat N unitInvariant
@@ -120,15 +119,15 @@ private lemma triple_double_invariant :
   fin_cases i <;> fin_cases j <;> decide
 
 example :
-    ((K.d 0 1).hom zeroCochain) (oneWord e01) = (show N from diagonal) :=
+    evaluateOne ((K.d 0 1).hom zeroCochain) (oneWord e01) = (show N from diagonal) :=
   positiveBoundary
 
 example : (K.d 0 1).hom zeroCochain ≠ (0 : K.X 1) := by
   intro h
-  have hz := congrArg (fun f : K.X 1 => (show Mat from f (oneWord e01)) 0 0) h
-  change (show Mat from ((K.d 0 1).hom zeroCochain) (oneWord e01)) 0 0 = 0 at hz
+  have hz := congrArg (fun f : K.X 1 => (show Mat from evaluateOne f (oneWord e01)) 0 0) h
+  change (show Mat from evaluateOne ((K.d 0 1).hom zeroCochain) (oneWord e01)) 0 0 = 0 at hz
   have hv := congrArg (fun m : N => (show Mat from m) 0 0) positiveBoundary
-  change (show Mat from ((K.d 0 1).hom zeroCochain) (oneWord e01)) 0 0 = 1 at hv
+  change (show Mat from evaluateOne ((K.d 0 1).hom zeroCochain) (oneWord e01)) 0 0 = 1 at hv
   exact one_ne_zero (hv.symm.trans hz)
 
 example :
