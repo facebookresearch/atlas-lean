@@ -75,20 +75,22 @@ theorem pairHomology_comm_mk_of_pair
         (K.homologyπ (q + p)).hom ((Q.pairCycles q p).hom (y₀ ⊗ₜ[R] x₀)) :=
     pairHomology_π_apply R Q q p y₀ x₀
   have h_cyc :
-      (CochainComplex.cyclesTransportAddHom R h_eq)
+      ((K.cyclesIsoOfEq h_eq).hom.hom)
           ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀)) =
         z • (Q.pairCycles q p).hom (y₀ ⊗ₜ[R] x₀) := by
     apply (ModuleCat.mono_iff_injective (f := K.iCycles (q + p))).mp inferInstance
-    rw [CochainComplex.iCycles_transport R h_eq]
+    rw [ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
+      ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀))]
     simp only [pairCycles_i_apply R, map_zsmul]
     exact hpair ((K.iCycles p).hom x₀) ((K.iCycles q).hom y₀)
   have h_hom :
-      (CochainComplex.homologyTransportAddHom R h_eq)
+      ((K.homologyIsoOfEq h_eq).hom.hom)
           ((P.pairHomology p q).hom
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀)) =
         z • (Q.pairHomology q p).hom
           ((K.homologyπ q).hom y₀ ⊗ₜ[R] (K.homologyπ p).hom x₀) := by
-    rw [h_left, CochainComplex.homologyπ_transport R h_eq, h_cyc, map_zsmul, h_right]
+    rw [h_left, ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
+      ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀)), h_cyc, map_zsmul, h_right]
   have h_heq : HEq
       ((P.pairHomology p q).hom
         ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀))
@@ -97,12 +99,12 @@ theorem pairHomology_comm_mk_of_pair
     have ht : HEq
         ((P.pairHomology p q).hom
           ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀))
-        ((CochainComplex.homologyTransportAddHom R h_eq)
+        (((K.homologyIsoOfEq h_eq).hom.hom)
           ((P.pairHomology p q).hom
             ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀))) :=
-      (cast_heq (congrArg (fun n => ↥(K.homology n)) h_eq)
+      (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
         ((P.pairHomology p q).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀))).symm
+          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀)))
     exact HEq.trans ht (heq_of_eq h_hom)
   exact Sigma.ext h_eq h_heq
 
