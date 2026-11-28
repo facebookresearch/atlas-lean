@@ -40,7 +40,7 @@ of this page.
 Pazuki's proof (§5.2.1, pp. 42–43): item (2) follows from item (1) in the form of Remark 1.5,
 $|H_\Theta - \frac{1}{2} H_F| \le C_1(g, r) \log(H_\Theta + 2)$ with $C_1(g, r) = 6 r^{2g}
 \log(r^{2g})$, and [Pazuki's lemma on logarithmic errors](pazuki-comparison/logarithmic-error-with-the-minimum.md),
-which bounds $|a - b|$ by $\tilde c \log(2 + \min\{a, b\})$ when $a, b \ge 1$ and $|a - b| \le c
+which bounds $|a - b|$ by $\tilde c \log(2 + \min\{a, b\})$ when $b \ge 1$ and $|a - b| \le c
 \log(2 + a)$ with $c \ge 2$. Pazuki leaves the choice of $a$ and $b$ implicit; the lemma needs
 $b \ge 1$, which holds for $a = 2H_\Theta$, $b = H_F$ and $c = 2 C_1(g, r)$, and then $|H_\Theta -
 \frac{1}{2} H_F| \le \frac{\tilde c}{2} \log(2 + 2\min\{H_\Theta, H_F\}) \le \frac{\tilde c}{2}
