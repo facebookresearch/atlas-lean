@@ -19,6 +19,9 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 - Meyer's Karp–Lipton theorem for E (Saks–Santhanam, proof of Lemma 9)
 - Gutfreund–Shaltiel–Ta-Shma refuter construction
+- A tally set in $\mathrm{E}$ but not in $\mathrm{P}$ (standard diagonalization; Saks–Santhanam, proof of Theorem 7)
+- Saks–Santhanam Propositions 3 and 4, used in the proof of Lemma 9: robustly-often simulation of $\Sigma_2^p$ from SAT (a parameterized form of Fortnow–Santhanam Theorem 12), and $\mathrm{E}$ is not robustly often in $\mathrm{DTIME}(T)$ for time-constructible $T = o(2^n)$
+- Circuit size of substrings of a truth table (Murray–Williams, *Theory of Computing* Lemma 2.3, used in the proof of Saks–Santhanam Theorem 8)
 
 ## Depends on
 

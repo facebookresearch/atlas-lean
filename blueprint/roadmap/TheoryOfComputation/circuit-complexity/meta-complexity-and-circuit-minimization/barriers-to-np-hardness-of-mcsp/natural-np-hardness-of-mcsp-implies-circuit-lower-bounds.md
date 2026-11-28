@@ -21,6 +21,8 @@ A natural reduction maps formulas of size $n$ to truth tables on $k=O(\log n)$ v
 Known unstated proof prerequisites needed before this node is ready for formalization:
 
 - Infinitely-often Impagliazzo–Wigderson and Babai–Fortnow–Nisan–Wigderson derandomization (Kabanets–Cai Theorems 16 and 17)
+- A language of superpolynomial circuit complexity in $\mathrm{QP}^{\Sigma_k^p}$ for some $k$ (Kabanets–Cai, proof of Theorem 15, statement 1)
+- A language in $\mathrm{E}$ that differs from each $\mathrm{SUBEXP}$ language at all sufficiently large input lengths (diagonalization; Kabanets–Cai, proof of Corollary 19)
 
 ## Depends on
 
