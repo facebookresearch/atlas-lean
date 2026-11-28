@@ -43,11 +43,11 @@ private lemma s_ne_one : s ≠ 1 := by decide
 
 private def unitThree : underlying C0 := homToAdd (adj.unit.app A) (3 : ℤ)
 
-private lemma unit_value (g : G) : coindFunction (trivialObject G M) unitThree g = 3 :=
+private lemma unit_value (g : G) : coindFunction (trivialObject G M) unitThree g = (3 : ℤ) :=
   (forgetCoindAdjunction_unit_apply G A (3 : ℤ) g).trans
     (trivialObject_smul G M g⁻¹ (3 : ℤ))
 
-example : coindFunction (trivialObject G M) unitThree s = 3 := unit_value s
+example : coindFunction (trivialObject G M) unitThree s = (3 : ℤ) := unit_value s
 
 example : (adj.counit.app M).hom unitThree = (3 : ℤ) := by
   rw [forgetCoindAdjunction_counit_apply]
@@ -61,10 +61,12 @@ private def double : (forget G).obj A ⟶ M :=
 
 private def transposed : A ⟶ C0 := forgetCoindTranspose G A M double
 
-example : coindFunction (trivialObject G M) (homToAdd transposed (3 : ℤ)) s = 6 := by
-  rw [forgetCoindTranspose_apply G A M double (3 : ℤ) s,
-    trivialObject_smul G M s⁻¹ (3 : ℤ)]
-  rfl
+example : coindFunction (trivialObject G M) (homToAdd transposed (3 : ℤ)) s = (6 : ℤ) := by
+  have h := forgetCoindTranspose_apply G A M double (3 : ℤ) s
+  have ht : double.hom (s⁻¹ • (show underlying A from (3 : ℤ))) = (6 : ℤ) := by
+    rw [trivialObject_smul G M s⁻¹ (3 : ℤ)]
+    rfl
+  exact h.trans ht
 
 example : (forgetCoindEvaluate G A M transposed).hom (3 : ℤ) = 6 := by
   have h := congrArg (fun f : (forget G).obj A ⟶ M => f.hom (3 : ℤ))
@@ -80,11 +82,11 @@ example : (adj.counit.app M).hom varying = (4 : ℤ) := by
   change (if (1 : G) = 1 then (4 : ℤ) else 7) = 4
   rw [if_pos rfl]
 
-private lemma varying_value : coindFunction (trivialObject G M) varying s = 7 := by
+private lemma varying_value : coindFunction (trivialObject G M) varying s = (7 : ℤ) := by
   change (if s = 1 then (4 : ℤ) else 7) = 7
   rw [if_neg s_ne_one]
 
-example : coindFunction (trivialObject G M) varying s = 7 := varying_value
+example : coindFunction (trivialObject G M) varying s = (7 : ℤ) := varying_value
 
 example : varying ≠ 0 := by
   intro h
