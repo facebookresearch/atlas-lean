@@ -65,9 +65,19 @@ private theorem total_d_zero (i j : ℕ) : T.d i j = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_smul,
-    ModuleCat.hom_zero, LinearMap.add_apply, LinearMap.comp_apply,
-    LinearMap.smul_apply, LinearMap.zero_apply, map_zero, smul_zero, add_zero]
+  let u : N ⟶ T.X j :=
+    B.ιTotalOrZero (ComplexShape.down ℕ) ((ComplexShape.down ℕ).next a) b j
+  let v : N ⟶ T.X j :=
+    B.ιTotalOrZero (ComplexShape.down ℕ) a ((ComplexShape.down ℕ).next b) j
+  have hu : (0 : N ⟶ N) ≫ u = 0 := zero_comp
+  have hv : (ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ) (a, b)) • ((0 : N ⟶ N) ≫ v) = 0 := by
+    rw [zero_comp, smul_zero]
+  change ((0 : N ⟶ N) ≫ u).hom x +
+    ((ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ) (a, b)) • ((0 : N ⟶ N) ≫ v)).hom x = 0
+  rw [hu, hv]
+  rfl
 
 private def totalDetector : T.X 0 ⟶ N :=
   B.totalDesc (c₁₂ := ComplexShape.down ℕ) (i₁₂ := 0) (fun _ _ _ => 𝟙 N)
