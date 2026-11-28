@@ -16,7 +16,8 @@ the sum over the $s \in G$ with image $\delta$, where $e' = e_{L/K'}$ is the ram
 
 ## Proof depends on
 
-- [The function i_G of a finite Galois extension of local fields](the-function-i-g.md), for $i_G(s) = v_L(s(x) - x)$ and $i_{G/H}(\delta) = v_{K'}(\delta(y) - y)$ with generators $x$ of $\mathcal{O}_L$ and $y$ of $\mathcal{O}_{K'}$ over $\mathcal{O}_K$, and $e' v_{K'} = v_L$ on $K'$
+- [The function i_G of a finite Galois extension of local fields](the-function-i-g.md), for $i_G(s) = v_L(s(x) - x)$ and $i_{G/H}(\delta) = v_{K'}(\delta(y) - y)$ with generators $x$ of $\mathcal{O}_L$ and $y$ of $\mathcal{O}_{K'}$ over $\mathcal{O}_K$
+- [Additive valuations scale by the ramification index](../../../../RingTheory/ramification/ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), for $v_L(\delta(y) - y) = e'\, v_{K'}(\delta(y) - y)$
 - [Monogenicity of extensions with separable residue field extension](../../../../RingTheory/ramification/monogenic-extensions-of-discrete-valuation-rings/exists-adjoin-eq-top-of-separable-residu.md), for the generators $x$ and $y$, and $y = g(x)$ with $g \in \mathcal{O}_K[X]$
 
 ## Sources

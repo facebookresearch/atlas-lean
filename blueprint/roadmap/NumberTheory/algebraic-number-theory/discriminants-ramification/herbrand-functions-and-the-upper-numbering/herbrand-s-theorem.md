@@ -8,6 +8,9 @@ $K'/K$ and the Herbrand function $\varphi_{L/K'}$ of $L/K'$, as on
 
 $$G_u H / H = (G/H)_v, \qquad v = \varphi_{L/K'}(u).$$
 
+In the proof the identity $\delta = 1$ of $G/H$ is treated apart, as it lies in both groups; for $\delta \ne 1$ a preimage
+$s$ of $\delta$ with $m = i_G(s)$ maximal has $m < \infty$, which makes $H_{m-1}$ and (1.42) meaningful.
+
 ## Depends on
 
 - [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md), for $G_u$, $(G/H)_v$ and $\varphi_{L/K'}$
@@ -15,7 +18,7 @@ $$G_u H / H = (G/H)_v, \qquad v = \varphi_{L/K'}(u).$$
 ## Proof depends on
 
 - [The function i_G of a quotient](the-function-i-g-of-a-quotient.md), for $i_{G/H}(\delta) = \frac{1}{e'} \sum_{s \mapsto \delta} i_G(s)$
-- [Ramification groups of a subgroup](../lower-numbering-of-ramification-groups/ramification-groups-of-a-subgroup.md), for $H_{m-1} = G_{m-1} \cap H$, which gives $i_G(st) = \min\{i_G(t), m\}$ for $t \in H$ when $s$ is a preimage of $\delta$ with $m = i_G(s)$ maximal, and $i_H = i_G$ on $H$
+- [Ramification groups of a subgroup](../lower-numbering-of-ramification-groups/ramification-groups-of-a-subgroup.md), for $H_{m-1} = G_{m-1} \cap H$, which gives $i_G(st) = \min\{i_G(t), m\}$ for $t \in H$ when $\delta \ne 1$ and $s$ is a preimage of $\delta$ with $m = i_G(s)$ maximal, and $i_H = i_G$ on $H$
 - [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $e' = e_{L/K'} = |H_0|$, the residue extension being separable
 - [The Herbrand function through i_G](the-herbrand-function-through-i-g.md), for $\varphi_{L/K'}$ through $i_H$, which gives $i_{G/H}(\delta) - 1 = \varphi_{L/K'}(i_G(s) - 1)$ (1.42)
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\varphi_{L/K'}$ increasing, in the last equivalences of the proof

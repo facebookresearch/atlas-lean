@@ -1,26 +1,26 @@
 # Ramification groups of a finite Galois extension of local fields
 
-Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields are perfect of
-characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $v_L$ the normalized valuation of $L$, $\mathcal{O}_L$ its
-ring of integers and $\mathfrak{m}_L$ its maximal ideal. For an integer $i \ge -1$, the **$i$-th ramification
-group** of $G$ (or of $L/K$) is
+Let a group $G$ act on a commutative ring $B$ by ring automorphisms, and let $P$ be an ideal of $B$. For an integer
+$i$, the **$i$-th (lower) ramification group** of $G$ at $P$ is the subgroup
 
-$$G_i = \{ s \in G : v_L(s(a) - a) \ge i + 1 \text{ for all } a \in \mathcal{O}_L \},$$
+$$G_i = \{ \sigma \in G : \sigma(b) - b \in P^{\max(i + 1,\, 0)} \text{ for all } b \in B \},$$
 
-the set of $s \in G$ that act trivially on the quotient ring $\mathcal{O}_L/\mathfrak{m}_L^{i+1}$. The group $G_0$
-is the **inertia subgroup** $I(L/K)$, with fixed field $L_0 = (L/K)^{\mathrm{ur}}$, and $G_1$ is the **wild inertia
-subgroup** $P(L/K)$, with fixed field $L_1 = (L/K)^{\mathrm{tame}}$.
+Mathlib's inertia subgroup `Ideal.inertia G (P ^ (i + 1).toNat)` of the ideal $P^{\max(i+1, 0)}$; every $i \le -1$ gives
+the whole group.
 
-For the maximal ideal $\mathfrak{m}_L$, the group $G_0$ is Mathlib's `Ideal.inertia G 𝔪_L`, the set of $s$ with
-$s(a) - a \in \mathfrak{m}_L$ for all $a$ (`Ideal.mem_inertia`).
+For a finite Galois extension $L/K$ of complete discretely valued fields whose residue fields are perfect of
+characteristic $p > 0$, with $G = \operatorname{Gal}(L/K)$ acting on $B = \mathcal{O}_L$ and $P = \mathfrak{m}_L$, and
+for $i \ge -1$, this is the group
 
-## Depends on
+$$G_i = \{ s \in G : v_L(s(a) - a) \ge i + 1 \text{ for all } a \in \mathcal{O}_L \}$$
 
-This page has no prerequisites.
-
-## Proof depends on
-
-This page has no prerequisites.
+of Fontaine–Ouyang, $v_L$ being the normalized valuation of $L$: in a discrete valuation ring, $y \in \mathfrak{m}^n$
+if and only if $v(y) \ge n$ (`IsDiscreteValuationRing.mem_maximalIdeal_pow_iff_le_addVal`). Following them, $G_0$ is
+called the **inertia subgroup** $I(L/K)$, with fixed field $L_0 = (L/K)^{\mathrm{ur}}$, and $G_1$ the **wild inertia
+subgroup** $P(L/K)$, with fixed field $L_1 = (L/K)^{\mathrm{tame}}$. The equality $G_{-1} = G$ and the equality of
+$G_0$ with `Ideal.inertia G P` are `Ideal.ramificationGroup_neg_one` and `Ideal.ramificationGroup_zero`, and
+`Ideal.mem_ramificationGroup` and `Ideal.mem_ramificationGroup_iff_mk_eq` say that $\sigma \in G_i$ exactly when
+$\sigma$ acts trivially on the quotient ring $B/P^{i+1}$.
 
 ## Sources
 
