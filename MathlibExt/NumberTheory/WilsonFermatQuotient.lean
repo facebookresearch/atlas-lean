@@ -43,8 +43,8 @@ theorem isCoprime_intCast_of_mem_Icc {p k : ℕ} (hp : p.Prime)
     ((hp.coprime_iff_not_dvd.mpr
       (Nat.not_dvd_of_pos_of_lt h.1 hlt)).symm)
 
-/-- If `x * x = 0`, only the constant and linear terms survive in the product of
-`1 + x * f i` over a finite set. -/
+/-- In a commutative ring, if `x * x = 0`, only the constant and linear terms survive
+in the product of `1 + x * f i` over a finite set. -/
 theorem prod_one_add_mul_of_square_zero {R ι : Type*} [CommRing R]
     (x : R) (hx : x * x = 0) (s : Finset ι) (f : ι → R) :
     ∏ i ∈ s, (1 + x * f i) = 1 + x * ∑ i ∈ s, f i := by
