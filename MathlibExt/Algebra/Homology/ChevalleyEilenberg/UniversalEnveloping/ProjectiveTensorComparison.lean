@@ -76,6 +76,14 @@ theorem rightCoefficientHomologyIsoTor_ofProjective_naturality
   let b := coefficientComplexMap R L (rightCoefficients R L N)
     (rightCoefficientsMap R L g)
   let P := envelopingProjectiveResolutionOfProjective R L
+  let i : rightEnvelopingTor R L N n ≅
+      (rightTensorEnvelopingComplex R L N).homology n :=
+    (envelopingHomologyIsoLeftDerivedOfProjective R L
+      (ModuleCat.BalancedTensor.functor R U N) n).symm
+  let i' : rightEnvelopingTor R L N' n ≅
+      (rightTensorEnvelopingComplex R L N').homology n :=
+    (envelopingHomologyIsoLeftDerivedOfProjective R L
+      (ModuleCat.BalancedTensor.functor R U N') n).symm
   have h : b ≫ e'.inv = e.inv ≫ a := by
     apply (cancel_epi e.hom).1
     rw [Iso.hom_inv_id_assoc, ← Category.assoc, ← rightTensorCoefficientIso_naturality,
@@ -85,19 +93,17 @@ theorem rightCoefficientHomologyIsoTor_ofProjective_naturality
       HomologicalComplex.homologyMap e.inv n ≫ HomologicalComplex.homologyMap a n := by
     simpa only [HomologicalComplex.homologyMap_comp] using
       congrArg (fun f => HomologicalComplex.homologyMap f n) h
-  rw [rightEnvelopingTorCoefficientMap, ProjectiveResolution.leftDerived_app_eq
-    (rightTensorCoefficientTransformation R L g) P n]
+  have hD : rightEnvelopingTorCoefficientMap R L g n =
+      i.hom ≫ HomologicalComplex.homologyMap a n ≫ i'.inv :=
+    ProjectiveResolution.leftDerived_app_eq
+      (rightTensorCoefficientTransformation R L g) P n
+  rw [hD]
   change HomologicalComplex.homologyMap b n ≫
-      (HomologicalComplex.homologyMap e'.inv n ≫
-        (P.isoLeftDerivedObj (ModuleCat.BalancedTensor.functor R U N') n).inv) =
-    (HomologicalComplex.homologyMap e.inv n ≫
-      (P.isoLeftDerivedObj (ModuleCat.BalancedTensor.functor R U N) n).inv) ≫
-    ((P.isoLeftDerivedObj (ModuleCat.BalancedTensor.functor R U N) n).hom ≫
-      HomologicalComplex.homologyMap a n ≫
-      (P.isoLeftDerivedObj (ModuleCat.BalancedTensor.functor R U N') n).inv)
+      (HomologicalComplex.homologyMap e'.inv n ≫ i'.inv) =
+    (HomologicalComplex.homologyMap e.inv n ≫ i.inv) ≫
+      (i.hom ≫ HomologicalComplex.homologyMap a n ≫ i'.inv)
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  simpa only [Category.assoc] using congrArg
-    (fun z => z ≫ (P.isoLeftDerivedObj
-      (ModuleCat.BalancedTensor.functor R U N') n).inv) hH
+  simpa only [Category.assoc] using
+    congrArg (fun z => z ≫ i'.inv) hH
 
 end ChevalleyEilenberg
