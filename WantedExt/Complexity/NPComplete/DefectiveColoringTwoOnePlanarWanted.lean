@@ -18,6 +18,7 @@ planar graphs").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -89,12 +90,17 @@ noncomputable def defectiveColoringTwoOnePlanarDec :
   | some i => decide (WellFormed i ∧ DefectiveColoringTwoOnePlanarFeasible i)
   | none => false
 
-/-- **(2,1)-DEFECTIVE COLORING of planar graphs is NP-complete.** Source: Cowen, Goddard and
-Jesurum (1997). -/
-public theorem_wanted defectiveColoringTwoOnePlanar_npComplete :
-    defectiveColoringTwoOnePlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L defectiveColoringTwoOnePlanarDec
+/-- **(2,1)-DEFECTIVE COLORING of planar graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted defectiveColoringTwoOnePlanar_mem_NP :
+    defectiveColoringTwoOnePlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to (2,1)-DEFECTIVE COLORING of planar graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cowen, Goddard and Jesurum (1997). -/
+public theorem_wanted satDec_polyManyOneRed_defectiveColoringTwoOnePlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec defectiveColoringTwoOnePlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.DefectiveColoringTwoOnePlanar

@@ -95,12 +95,17 @@ noncomputable def anotherThreeColoringDec :
   | some i => decide (WellFormed i ∧ AnotherThreeColoringFeasible i)
   | none => false
 
-/-- **ANOTHER 3-COLORING is NP-complete.** Source: Dailey (1980), as recorded by Shalu and
-Antony (2024). -/
-public theorem_wanted anotherThreeColoring_npComplete :
-    anotherThreeColoringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L anotherThreeColoringDec
+/-- **ANOTHER 3-COLORING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted anotherThreeColoring_mem_NP :
+    anotherThreeColoringDec ∈ Cslib.Complexity.NP
+
+/-- **3-COLOR reduces to ANOTHER 3-COLORING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Dailey (1980), as recorded by Shalu and Antony (2024). -/
+public theorem_wanted col3Dec_polyManyOneRed_anotherThreeColoring :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.col3Dec anotherThreeColoringDec
 
 end MetaMathlibExt.Complexity.NPComplete.AnotherThreeColoring

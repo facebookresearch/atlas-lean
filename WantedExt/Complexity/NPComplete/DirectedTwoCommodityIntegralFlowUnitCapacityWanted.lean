@@ -21,6 +21,7 @@ doi:10.1137/0205048 (the reference Garey and Johnson give for [ND38]).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,12 +74,18 @@ noncomputable def unitCapacityDec :
   | some i => decide (UnitWellFormed i ∧ DirectedTwoCommodityIntegralFlowFeasible i)
   | none => false
 
-/-- **DIRECTED TWO-COMMODITY INTEGRAL FLOW remains NP-complete when every capacity is `1` and
-`R₁ = 1`.** Source: Garey and Johnson (1979), [ND38], comment; Even, Itai, and Shamir (1976). -/
-public theorem_wanted directedTwoCommodityIntegralFlowUnitCapacity_npComplete :
-    unitCapacityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitCapacityDec
+/-- **DIRECTED TWO-COMMODITY INTEGRAL FLOW belongs to NP when every capacity is `1` and `R₁ =
+1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted directedTwoCommodityIntegralFlowUnitCapacity_mem_NP :
+    unitCapacityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DIRECTED TWO-COMMODITY INTEGRAL FLOW when every capacity is `1` and `R₁ =
+1`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND38], comment; Even, Itai, and
+Shamir (1976). -/
+public theorem_wanted satDec_polyManyOneRed_directedTwoCommodityIntegralFlowUnitCapacity :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitCapacityDec
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowUnitCapacity

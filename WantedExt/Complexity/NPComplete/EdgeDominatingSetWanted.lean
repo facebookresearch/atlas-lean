@@ -16,6 +16,7 @@ Yannakakis and F. Gavril, "Edge dominating sets in graphs" (1980).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,16 +84,19 @@ noncomputable def edgeDominatingSetDec :
   | some i => decide (WellFormed i ∧ EdgeDominatingSetFeasible i)
   | none => false
 
-/-- **EDGE DOMINATING SET is NP-complete.** The EDGE DOMINATING SET decision problem belongs to
-NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+/-- **EDGE DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted edgeDominatingSet_mem_NP :
+    edgeDominatingSetDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers
-and Intractability* (1979), EDGE DOMINATING SET; M. Yannakakis and F. Gavril, "Edge
-dominating sets in graphs" (1980). -/
-public theorem_wanted edgeDominatingSet_npComplete :
-    edgeDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L edgeDominatingSetDec
+/-- **SAT reduces to EDGE DOMINATING SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), EDGE DOMINATING SET; M. Yannakakis and F. Gavril, "Edge dominating sets in
+graphs" (1980). -/
+public theorem_wanted satDec_polyManyOneRed_edgeDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec edgeDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.EdgeDominatingSet

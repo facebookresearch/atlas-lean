@@ -23,6 +23,7 @@ doi:10.1016/1385-7258(77)90055-5.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,18 @@ noncomputable def coveringByCliquesDec :
   | some i => decide (WellFormed i ∧ CoveringByCliquesFeasible i)
   | none => false
 
-/-- **COVERING BY CLIQUES is NP-complete.** Source: Garey and Johnson (1979), [GT17];
-Kou, Stockmeyer, and Wong (1978); Orlin (1977). -/
-public theorem_wanted coveringByCliques_npComplete :
-    coveringByCliquesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L coveringByCliquesDec
+/-- **COVERING BY CLIQUES belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted coveringByCliques_mem_NP :
+    coveringByCliquesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COVERING BY CLIQUES.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT17]; Kou, Stockmeyer, and Wong
+(1978); Orlin (1977). -/
+public theorem_wanted satDec_polyManyOneRed_coveringByCliques :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec coveringByCliquesDec
 
 end MetaMathlibExt.Complexity.NPComplete.CoveringByCliques

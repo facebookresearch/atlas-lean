@@ -16,6 +16,7 @@ conjecture", SIAM Journal on Computing 26 (1997), 1166-1187, doi:10.1137/S009753
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,13 +97,19 @@ noncomputable def hDecompositionDec (m : ℕ) (hs : List (ℕ × ℕ)) :
   | some i => decide (WellFormed i ∧ HDecompositionFeasible m hs i)
   | none => false
 
-/-- **H-DECOMPOSITION is NP-complete for every fixed `H` with a connected component of at least
-three edges.** Source: Dor and Tarsi (1997). -/
-public theorem_wanted hDecomposition_npComplete (m : ℕ) (hs : List (ℕ × ℕ))
+/-- **H-DECOMPOSITION belongs to NP for every fixed `H` with a connected component of at least
+three edges.** A yes-instance has a polynomially bounded certificate checkable in polynomial time.
+-/
+public theorem_wanted hDecomposition_mem_NP (m : ℕ) (hs : List (ℕ × ℕ)) (hH : ValidPattern m hs) :
+    hDecompositionDec m hs ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to H-DECOMPOSITION for every fixed `H` with a connected component of at least
+three edges.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dor and Tarsi (1997). -/
+public theorem_wanted satDec_polyManyOneRed_hDecomposition (m : ℕ) (hs : List (ℕ × ℕ))
     (hH : ValidPattern m hs) :
-    hDecompositionDec m hs ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (hDecompositionDec m hs)
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (hDecompositionDec m hs)
 
 end MetaMathlibExt.Complexity.NPComplete.HDecomposition

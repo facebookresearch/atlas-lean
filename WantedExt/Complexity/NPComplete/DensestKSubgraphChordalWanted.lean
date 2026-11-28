@@ -17,6 +17,7 @@ the k-cluster problem is NP-complete for both bipartite and chordal graphs").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -81,12 +82,17 @@ noncomputable def densestKSubgraphChordalDec :
   | some i => decide (WellFormed i ∧ DensestKSubgraphFeasible i)
   | none => false
 
-/-- **K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs is NP-complete.** Source: Corneil and
-Perl (1984). -/
-public theorem_wanted densestKSubgraphChordal_npComplete :
-    densestKSubgraphChordalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L densestKSubgraphChordalDec
+/-- **K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted densestKSubgraphChordal_mem_NP :
+    densestKSubgraphChordalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Corneil and Perl (1984). -/
+public theorem_wanted satDec_polyManyOneRed_densestKSubgraphChordal :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec densestKSubgraphChordalDec
 
 end MetaMathlibExt.Complexity.NPComplete.DensestKSubgraphChordal

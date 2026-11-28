@@ -22,6 +22,7 @@ remains NP-complete and APX-hard in tournaments").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def feedbackVertexSetTournamentsDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetDirectedFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET is NP-complete on tournaments.** Source: Garey and Johnson (1979),
-[GT7]; Speckenmeyer (1990); Mnich, Vassilevska Williams and Végh (2015). -/
-public theorem_wanted feedbackVertexSetTournaments_npComplete :
-    feedbackVertexSetTournamentsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetTournamentsDec
+/-- **FEEDBACK VERTEX SET belongs to NP on tournaments.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetTournaments_mem_NP :
+    feedbackVertexSetTournamentsDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to FEEDBACK VERTEX SET on tournaments.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Speckenmeyer (1990);
+Mnich, Vassilevska Williams and Végh (2015). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_feedbackVertexSetTournaments :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec feedbackVertexSetTournamentsDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTournaments

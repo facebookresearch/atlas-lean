@@ -1,5 +1,10 @@
 # Clique, independent set and vertex cover
 
+- [CLIQUE of linear size belongs to NP for every fixed fraction `r = p / q`, `0 < r < 1`](clique-fixed-fraction-mem-np.md)
+- [SAT reduces to CLIQUE of linear size for every fixed fraction `r = p / q`, `0 < r < 1`](sat-dec-poly-many-one-red-clique-fixed-f.md)
+- [COVERING BY CLIQUES belongs to NP](covering-by-cliques-mem-np.md)
+- [SAT reduces to COVERING BY CLIQUES](sat-dec-poly-many-one-red-covering-by-cl.md)
+
 ## [Vertex pairs in encoding order to The vertex pairs are listed without repetition](part-01/README.md)
 
 - [Vertex pairs in encoding order](part-01/pairs.md)
@@ -176,10 +181,14 @@
 - [VERTEX-COVER (exact size $k$) is NP-complete](part-08/vertex-cover-dec-np-complete.md)
 - [Well-formed instances of CLIQUE ON HAMILTONIAN GRAPHS](part-08/well-formed.md)
 - [CLIQUE ON HAMILTONIAN GRAPHS as a decision problem](part-08/clique-hamiltonian-dec.md)
+- [CLIQUE on Hamiltonian graphs belongs to NP](part-08/clique-hamiltonian-mem-np.md)
+- [CLIQUE reduces to CLIQUE on Hamiltonian graphs](part-08/clique-dec-poly-many-one-red-clique-hami.md)
 - [CLIQUE ON HAMILTONIAN GRAPHS is NP-complete](part-08/clique-hamiltonian-np-complete.md)
 - [Well-formed instances of CONNECTED VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 4](part-08/well-formed-2.md)
 - [Feasible instances of CONNECTED VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 4](part-08/connected-vertex-cover-planar-max-degree-2.md)
 - [CONNECTED VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 4 as a decision problem](part-08/connected-vertex-cover-planar-max-degree-3.md)
+- [CONNECTED VERTEX COVER on planar graphs of maximum degree 4 belongs to NP](part-08/connected-vertex-cover-planar-max-degree-4.md)
+- [SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](part-08/sat-dec-poly-many-one-red-connected-vert.md)
 - [CONNECTED VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 4 is NP-complete](part-08/connected-vertex-cover-planar-max-degree.md)
 - [Well-formed instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](part-08/well-formed-3.md)
 - [Feasible instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](part-08/vertex-cover-planar-max-degree-three-fea.md)

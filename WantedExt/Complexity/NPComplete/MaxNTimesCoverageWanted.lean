@@ -16,6 +16,7 @@ G. Liu, A. Dimitrakakis, B. Carter and D. Gifford, "Maximum n-times coverage for
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -63,11 +64,15 @@ noncomputable def maxNTimesCoverageDec :
   | some i => decide (WellFormed i ∧ Feasible i)
   | none => false
 
-/-- **MAXIMUM n-TIMES COVERAGE is NP-complete** (Liu, Dimitrakakis, Carter and Gifford 2022). -/
-public theorem_wanted maxNTimesCoverage_npComplete :
-    maxNTimesCoverageDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxNTimesCoverageDec
+/-- **MAXIMUM n-TIMES COVERAGE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maxNTimesCoverage_mem_NP :
+    maxNTimesCoverageDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM n-TIMES COVERAGE.** The reduction is polynomial-time and preserves
+the decision on every bit string. -/
+public theorem_wanted satDec_polyManyOneRed_maxNTimesCoverage :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxNTimesCoverageDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxNTimesCoverage

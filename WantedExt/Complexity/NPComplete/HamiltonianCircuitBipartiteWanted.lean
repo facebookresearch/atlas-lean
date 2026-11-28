@@ -20,6 +20,7 @@ bipartite graphs", Journal of Information Processing 3 (1980), 73-76.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def hamiltonianCircuitBipartiteDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT for bipartite graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT37]; Krishnamoorthy (1975); Akiyama, Nishizeki and Saito (1980). -/
-public theorem_wanted hamiltonianCircuitBipartite_npComplete :
-    hamiltonianCircuitBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitBipartiteDec
+/-- **HAMILTONIAN CIRCUIT for bipartite graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitBipartite_mem_NP :
+    hamiltonianCircuitBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT for bipartite graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Krishnamoorthy (1975);
+Akiyama, Nishizeki and Saito (1980). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitBipartite

@@ -17,6 +17,7 @@ arXiv:cs/0609128).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
@@ -90,11 +91,17 @@ noncomputable def maxCutUnitDiskGraphsDec :
   | some i => decide (WellFormed i ∧ MaxCutUnitDiskGraphsFeasible i)
   | none => false
 
-/-- **MAX CUT on unit disk graphs is NP-complete.** Source: Díaz and Kamiński (2007). -/
-public theorem_wanted maxCutUnitDiskGraphs_npComplete :
-    maxCutUnitDiskGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCutUnitDiskGraphsDec
+/-- **MAX CUT on unit disk graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maxCutUnitDiskGraphs_mem_NP :
+    maxCutUnitDiskGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CUT on unit disk graphs.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Díaz and Kamiński (2007). -/
+public theorem_wanted satDec_polyManyOneRed_maxCutUnitDiskGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCutUnitDiskGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutUnitDiskGraphs

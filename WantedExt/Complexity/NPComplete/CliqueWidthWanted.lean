@@ -19,6 +19,7 @@ doi:10.1016/S0166-218X(99)00184-5.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -111,11 +112,17 @@ noncomputable def cliqueWidthDec :
   | some i => decide (WellFormed i ∧ CliqueWidthFeasible i)
   | none => false
 
-/-- **CLIQUE-WIDTH is NP-complete.** Source: Fellows, Rosamond, Rotics and Szeider (2009). -/
-public theorem_wanted cliqueWidth_npComplete :
-    cliqueWidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueWidthDec
+/-- **CLIQUE-WIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted cliqueWidth_mem_NP :
+    cliqueWidthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE-WIDTH.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Fellows, Rosamond, Rotics and Szeider (2009). -/
+public theorem_wanted satDec_polyManyOneRed_cliqueWidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueWidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueWidth

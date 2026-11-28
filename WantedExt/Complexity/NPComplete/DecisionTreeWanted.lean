@@ -19,6 +19,7 @@ doi:10.1016/0020-0190(76)90095-8.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,12 +106,18 @@ noncomputable def decisionTreeDec :
   | some i => decide (WellFormed i ∧ DecisionTreeFeasible i)
   | none => false
 
-/-- **DECISION TREE is NP-complete.** Source: Garey and Johnson (1979), [MS15]; Hyafil and
-Rivest (1976). -/
-public theorem_wanted decisionTree_npComplete :
-    decisionTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L decisionTreeDec
+/-- **DECISION TREE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted decisionTree_mem_NP :
+    decisionTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DECISION TREE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MS15]; Hyafil and Rivest (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_decisionTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec decisionTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DecisionTree

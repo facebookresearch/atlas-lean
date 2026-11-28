@@ -25,6 +25,7 @@ chordal), problem Colourability: NP-complete (note `ref_1504`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,13 +95,18 @@ noncomputable def graphColoringDuallyChordalDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY on dually chordal graphs is NP-complete.** Source: Leitert (2012),
-Theorem 1; Brandstädt, Chepoi and Dragan (1998); ISGCI (`gc_185`); Garey and Johnson (1979),
-[GT4] (parent problem). -/
-public theorem_wanted graphColoringDuallyChordal_npComplete :
-    graphColoringDuallyChordalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphColoringDuallyChordalDec
+/-- **GRAPH K-COLORABILITY on dually chordal graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted graphColoringDuallyChordal_mem_NP :
+    graphColoringDuallyChordalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY on dually chordal graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Leitert (2012), Theorem 1; Brandstädt, Chepoi and Dragan
+(1998); ISGCI (`gc_185`); Garey and Johnson (1979), [GT4] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_graphColoringDuallyChordal :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphColoringDuallyChordalDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphColoringDuallyChordal

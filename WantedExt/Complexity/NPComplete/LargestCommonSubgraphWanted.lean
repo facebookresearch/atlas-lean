@@ -17,6 +17,7 @@ COMMON SUBGRAPH (transformation from CLIQUE; no other reference given there).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,11 +89,17 @@ noncomputable def largestCommonSubgraphDec :
   | some i => decide (WellFormed i ∧ LargestCommonSubgraphFeasible i)
   | none => false
 
-/-- **LARGEST COMMON SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979), [GT49]. -/
-public theorem_wanted largestCommonSubgraph_npComplete :
-    largestCommonSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L largestCommonSubgraphDec
+/-- **LARGEST COMMON SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted largestCommonSubgraph_mem_NP :
+    largestCommonSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **CLIQUE reduces to LARGEST COMMON SUBGRAPH.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT49]. -/
+public theorem_wanted cliqueDec_polyManyOneRed_largestCommonSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec largestCommonSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.LargestCommonSubgraph

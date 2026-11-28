@@ -16,6 +16,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), LINEAR ORD
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,17 +84,19 @@ noncomputable def linearOrderingTournamentDec :
   | some i => decide (WellFormed i ∧ LinearOrderingTournamentFeasible i)
   | none => false
 
-/-- **LINEAR ORDERING (TOURNAMENTS) is NP-complete.** The decision problem LINEAR ORDERING
-(TOURNAMENTS) on bitstrings lies in NP, and every decision problem in NP reduces to it by a
-polynomial-time many-one reduction.
+/-- **LINEAR ORDERING (TOURNAMENTS) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted linearOrderingTournament_mem_NP :
+    linearOrderingTournamentDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), LINEAR ORDERING; N. Alon, "Ranking tournaments"
-(2006) and the feedback arc set literature. -/
-public theorem_wanted linearOrderingTournament_npComplete :
-    linearOrderingTournamentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L linearOrderingTournamentDec
+/-- **SAT reduces to LINEAR ORDERING (TOURNAMENTS).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), LINEAR ORDERING; N. Alon, "Ranking tournaments" (2006) and the feedback
+arc set literature. -/
+public theorem_wanted satDec_polyManyOneRed_linearOrderingTournament :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec linearOrderingTournamentDec
 
 end MetaMathlibExt.Complexity.NPComplete.LinearOrderingTournament

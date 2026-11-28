@@ -22,6 +22,7 @@ MINIMUM GRAPH MOTION PLANNING.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,12 +112,18 @@ noncomputable def graphMotionPlanningDec :
   | some i => decide (WellFormed i ∧ GraphMotionPlanningFeasible i)
   | none => false
 
-/-- **GRAPH MOTION PLANNING is NP-complete.** Source: Papadimitriou, Raghavan, Sudan and Tamaki
-(1994); Călinescu, Dumitrescu and Pach (2008); Crescenzi and Kann, MINIMUM GRAPH MOTION PLANNING. -/
-public theorem_wanted graphMotionPlanning_npComplete :
-    graphMotionPlanningDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphMotionPlanningDec
+/-- **GRAPH MOTION PLANNING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted graphMotionPlanning_mem_NP :
+    graphMotionPlanningDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH MOTION PLANNING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Papadimitriou, Raghavan, Sudan and Tamaki (1994);
+Călinescu, Dumitrescu and Pach (2008); Crescenzi and Kann, MINIMUM GRAPH MOTION PLANNING. -/
+public theorem_wanted satDec_polyManyOneRed_graphMotionPlanning :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphMotionPlanningDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMotionPlanning

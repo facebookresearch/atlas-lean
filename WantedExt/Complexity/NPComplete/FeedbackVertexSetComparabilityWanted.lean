@@ -20,6 +20,7 @@ doi:10.1016/j.tcs.2012.10.030.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,12 +87,18 @@ noncomputable def feedbackVertexSetComparabilityDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET on comparability graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT7]; Brandstädt, Brito, Klein, Nogueira and Protti (2013). -/
-public theorem_wanted feedbackVertexSetComparability_npComplete :
-    feedbackVertexSetComparabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetComparabilityDec
+/-- **FEEDBACK VERTEX SET on comparability graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetComparability_mem_NP :
+    feedbackVertexSetComparabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on comparability graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Brandstädt, Brito, Klein,
+Nogueira and Protti (2013). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetComparability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetComparabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetComparability

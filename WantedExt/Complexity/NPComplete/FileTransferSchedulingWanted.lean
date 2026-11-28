@@ -21,6 +21,7 @@ doi:10.1007/3-540-54945-5_48, Section 1 (restating the model of Coffman et al.).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Fintype.Card
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -94,12 +95,18 @@ noncomputable def fileTransferSchedulingDec :
   | some i => decide (WellFormed i ∧ FileTransferSchedulingFeasible i)
   | none => false
 
-/-- **FILE TRANSFER SCHEDULING is NP-complete.** Source: Coffman, Garey, Johnson and LaPaugh
-(1985); Crescenzi and Kann, MINIMUM FILE TRANSFER SCHEDULING. -/
-public theorem_wanted fileTransferScheduling_npComplete :
-    fileTransferSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fileTransferSchedulingDec
+/-- **FILE TRANSFER SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted fileTransferScheduling_mem_NP :
+    fileTransferSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FILE TRANSFER SCHEDULING.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Coffman, Garey, Johnson and LaPaugh (1985); Crescenzi and
+Kann, MINIMUM FILE TRANSFER SCHEDULING. -/
+public theorem_wanted satDec_polyManyOneRed_fileTransferScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fileTransferSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.FileTransferScheduling

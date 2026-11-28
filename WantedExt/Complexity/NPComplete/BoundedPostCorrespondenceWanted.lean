@@ -20,6 +20,7 @@ equivalence", Technical Report 74-201, Department of Computer Science, Cornell U
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Decidability.PCP
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -81,12 +82,18 @@ noncomputable def boundedPostCorrespondenceDec :
   | some i => decide (WellFormed i ∧ BoundedPostCorrespondenceFeasible i)
   | none => false
 
-/-- **BOUNDED POST CORRESPONDENCE PROBLEM is NP-complete.** Source: Garey and Johnson (1979),
-[SR11]; Constable, Hunt and Sahni (1974). -/
-public theorem_wanted boundedPostCorrespondence_npComplete :
-    boundedPostCorrespondenceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedPostCorrespondenceDec
+/-- **BOUNDED POST CORRESPONDENCE PROBLEM belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedPostCorrespondence_mem_NP :
+    boundedPostCorrespondenceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOUNDED POST CORRESPONDENCE PROBLEM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR11]; Constable, Hunt and Sahni
+(1974). -/
+public theorem_wanted satDec_polyManyOneRed_boundedPostCorrespondence :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedPostCorrespondenceDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedPostCorrespondence

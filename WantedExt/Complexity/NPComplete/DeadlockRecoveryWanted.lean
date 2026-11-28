@@ -19,6 +19,7 @@ on Computers C-28(9) (1979), 671-677, doi:10.1109/TC.1979.1675435.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -133,12 +134,18 @@ noncomputable def deadlockRecoveryDec :
   | some i => decide (WellFormed i ∧ DeadlockRecoveryFeasible i)
   | none => false
 
-/-- **DEADLOCK RECOVERY is NP-complete.** Source: Johnson (1983, 1984), NP-completeness column;
-Leung and Lai (1979). -/
-public theorem_wanted deadlockRecovery_npComplete :
-    deadlockRecoveryDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L deadlockRecoveryDec
+/-- **DEADLOCK RECOVERY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted deadlockRecovery_mem_NP :
+    deadlockRecoveryDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEADLOCK RECOVERY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983, 1984), NP-completeness column; Leung and Lai
+(1979). -/
+public theorem_wanted satDec_polyManyOneRed_deadlockRecovery :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec deadlockRecoveryDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeadlockRecovery

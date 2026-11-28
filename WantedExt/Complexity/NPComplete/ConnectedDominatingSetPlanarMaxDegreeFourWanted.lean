@@ -22,6 +22,7 @@ degree 4"; the original proof was not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -89,12 +90,18 @@ noncomputable def connectedDominatingSetPlanarMaxDegreeFourDec :
   | some i => decide (WellFormed i ∧ ConnectedDominatingSetFeasible i)
   | none => false
 
-/-- **CONNECTED DOMINATING SET on planar graphs of maximum degree 4 is NP-complete.** Source:
-Garey and Johnson (1979), [GT2], comment, as corrected by Johnson (1984). -/
-public theorem_wanted connectedDominatingSetPlanarMaxDegreeFour_npComplete :
-    connectedDominatingSetPlanarMaxDegreeFourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedDominatingSetPlanarMaxDegreeFourDec
+/-- **CONNECTED DOMINATING SET on planar graphs of maximum degree 4 belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted connectedDominatingSetPlanarMaxDegreeFour_mem_NP :
+    connectedDominatingSetPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONNECTED DOMINATING SET on planar graphs of maximum degree 4.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment, as corrected by
+Johnson (1984). -/
+public theorem_wanted satDec_polyManyOneRed_connectedDominatingSetPlanarMaxDegreeFour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedDominatingSetPlanarMaxDegreeFourDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeFour

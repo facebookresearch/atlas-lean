@@ -32,6 +32,7 @@ https://www.graphclasses.org/smallgraphs.html.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,12 +106,18 @@ noncomputable def independentSetBannerFreeDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on `P`-free (banner-free) graphs is NP-complete.** Source: Garey and
-Johnson (1979), [GT20], comment; Poljak (1974); Alekseev (1983); ISGCI (`gc_814`). -/
-public theorem_wanted independentSetBannerFree_npComplete :
-    independentSetBannerFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetBannerFreeDec
+/-- **INDEPENDENT SET on `P`-free (banner-free) graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetBannerFree_mem_NP :
+    independentSetBannerFreeDec ∈ Cslib.Complexity.NP
+
+/-- **INDEPENDENT SET reduces to INDEPENDENT SET on `P`-free (banner-free) graphs.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20], comment; Poljak (1974);
+Alekseev (1983); ISGCI (`gc_814`). -/
+public theorem_wanted indSetDec_polyManyOneRed_independentSetBannerFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec independentSetBannerFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetBannerFree

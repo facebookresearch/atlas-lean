@@ -18,6 +18,7 @@ doi:10.23943/princeton/9780691171920.003.0018, Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -70,12 +71,18 @@ noncomputable def clickomaniaTwoColorsTwoColumnsDec :
   | some i => decide (WellFormed i ∧ ClickomaniaFeasible i)
   | none => false
 
-/-- **CLICKOMANIA with two colors and two columns is NP-complete.** Source: Adler, Demaine,
-Hesterberg, Liu and Rudoy (2017), Theorem 1. -/
-public theorem_wanted clickomaniaTwoColorsTwoColumns_npComplete :
-    clickomaniaTwoColorsTwoColumnsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L clickomaniaTwoColorsTwoColumnsDec
+/-- **CLICKOMANIA with two colors and two columns belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted clickomaniaTwoColorsTwoColumns_mem_NP :
+    clickomaniaTwoColorsTwoColumnsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLICKOMANIA with two colors and two columns.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Adler, Demaine, Hesterberg, Liu and Rudoy (2017), Theorem
+1. -/
+public theorem_wanted satDec_polyManyOneRed_clickomaniaTwoColorsTwoColumns :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec clickomaniaTwoColorsTwoColumnsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ClickomaniaTwoColorsTwoColumns

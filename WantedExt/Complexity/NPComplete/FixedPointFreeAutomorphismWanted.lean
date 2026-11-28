@@ -20,6 +20,7 @@ below, attributed to Lubiw).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -86,11 +87,17 @@ noncomputable def fixedPointFreeAutomorphismDec :
   | some i => decide (WellFormed i ∧ FixedPointFreeAutomorphismFeasible i)
   | none => false
 
-/-- **FIXED-POINT-FREE AUTOMORPHISM is NP-complete.** Source: Lubiw (1981). -/
-public theorem_wanted fixedPointFreeAutomorphism_npComplete :
-    fixedPointFreeAutomorphismDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fixedPointFreeAutomorphismDec
+/-- **FIXED-POINT-FREE AUTOMORPHISM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted fixedPointFreeAutomorphism_mem_NP :
+    fixedPointFreeAutomorphismDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FIXED-POINT-FREE AUTOMORPHISM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lubiw (1981). -/
+public theorem_wanted satDec_polyManyOneRed_fixedPointFreeAutomorphism :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fixedPointFreeAutomorphismDec
 
 end MetaMathlibExt.Complexity.NPComplete.FixedPointFreeAutomorphism

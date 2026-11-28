@@ -15,6 +15,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BICLIQUE C
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,15 +80,18 @@ noncomputable def bicliqueEdgeCoverDec :
   | some i => decide (WellFormed i ∧ BicliqueEdgeCoverFeasible i)
   | none => false
 
-/-- **BICLIQUE EDGE COVER is NP-complete.** The biclique edge cover decision problem belongs to
-NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+/-- **BICLIQUE EDGE COVER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted bicliqueEdgeCover_mem_NP :
+    bicliqueEdgeCoverDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers
-and Intractability* (1979), BICLIQUE COVER. -/
-public theorem_wanted bicliqueEdgeCover_npComplete :
-    bicliqueEdgeCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bicliqueEdgeCoverDec
+/-- **SAT reduces to BICLIQUE EDGE COVER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), BICLIQUE COVER. -/
+public theorem_wanted satDec_polyManyOneRed_bicliqueEdgeCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bicliqueEdgeCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.BicliqueEdgeCover

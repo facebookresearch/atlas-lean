@@ -17,6 +17,7 @@ TREE, p. 206 (comment: "Remains NP-complete for any fixed K ≥ 2").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def degreeConstrainedSpanningTreeFixedKDec (K : ℕ) :
       DegreeConstrainedSpanningTree.DegreeConstrainedSpanningTreeFeasible (withBound K i))
   | none => false
 
-/-- **DEGREE CONSTRAINED SPANNING TREE is NP-complete for every fixed `K ≥ 2`.** Source: Garey
-and Johnson (1979), [ND1], comment. -/
-public theorem_wanted degreeConstrainedSpanningTreeFixedK_npComplete (K : ℕ) (hK : 2 ≤ K) :
-    degreeConstrainedSpanningTreeFixedKDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (degreeConstrainedSpanningTreeFixedKDec K)
+/-- **DEGREE CONSTRAINED SPANNING TREE belongs to NP for every fixed `K ≥ 2`.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted degreeConstrainedSpanningTreeFixedK_mem_NP (K : ℕ) (hK : 2 ≤ K) :
+    degreeConstrainedSpanningTreeFixedKDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEGREE CONSTRAINED SPANNING TREE for every fixed `K ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND1], comment. -/
+public theorem_wanted satDec_polyManyOneRed_degreeConstrainedSpanningTreeFixedK (K : ℕ)
+    (hK : 2 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (degreeConstrainedSpanningTreeFixedKDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.DegreeConstrainedSpanningTreeFixedK

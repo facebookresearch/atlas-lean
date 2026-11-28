@@ -20,6 +20,7 @@ queries without constants; credited there to Chandra and Merlin).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def conjunctiveQueryContainmentDec :
   | some i => decide (WellFormed i ∧ ConjunctiveQueryContainmentFeasible i)
   | none => false
 
-/-- **CONJUNCTIVE QUERY CONTAINMENT is NP-complete.** Source: Chandra and Merlin (1977);
-Abiteboul, Hull and Vianu (1995), Theorem 6.2.10(a). -/
-public theorem_wanted conjunctiveQueryContainment_npComplete :
-    conjunctiveQueryContainmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L conjunctiveQueryContainmentDec
+/-- **CONJUNCTIVE QUERY CONTAINMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted conjunctiveQueryContainment_mem_NP :
+    conjunctiveQueryContainmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONJUNCTIVE QUERY CONTAINMENT.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Chandra and Merlin (1977); Abiteboul, Hull and Vianu
+(1995), Theorem 6.2.10(a). -/
+public theorem_wanted satDec_polyManyOneRed_conjunctiveQueryContainment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec conjunctiveQueryContainmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConjunctiveQueryContainment

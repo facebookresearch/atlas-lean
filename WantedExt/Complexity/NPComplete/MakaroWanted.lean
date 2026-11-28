@@ -19,6 +19,7 @@ E102-A(9) (2019), 1118-1125, doi:10.1587/transfun.E102.A.1118; conference versio
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -125,11 +126,17 @@ noncomputable def makaroDec :
   | some i => decide (WellFormed i ∧ MakaroFeasible i)
   | none => false
 
-/-- **MAKARO is NP-complete.** Source: Iwamoto, Haruishi and Ibusuki (2019). -/
-public theorem_wanted makaro_npComplete :
-    makaroDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L makaroDec
+/-- **MAKARO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted makaro_mem_NP :
+    makaroDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAKARO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Iwamoto, Haruishi and Ibusuki (2019). -/
+public theorem_wanted satDec_polyManyOneRed_makaro :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec makaroDec
 
 end MetaMathlibExt.Complexity.NPComplete.Makaro

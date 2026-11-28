@@ -23,6 +23,7 @@ bipartite (gc_122), problem Feedback vertex set: NP-complete [Liu 2014].
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
@@ -118,13 +119,17 @@ noncomputable def feedbackVertexSetPerfectEliminationBipartiteDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSet.FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS is NP-complete.**
-Source: Garey and Johnson (1979), [GT7];
-Liu (2014). -/
-public theorem_wanted feedbackVertexSetPerfectEliminationBipartite_npComplete :
-    feedbackVertexSetPerfectEliminationBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetPerfectEliminationBipartiteDec
+/-- **FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetPerfectEliminationBipartite_mem_NP :
+    feedbackVertexSetPerfectEliminationBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Liu (2014). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetPerfectEliminationBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetPerfectEliminationBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartite

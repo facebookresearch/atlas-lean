@@ -18,6 +18,7 @@ and 8 (adapted below for membership in NP).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -128,14 +129,17 @@ noncomputable def bayesianStackelbergCommitmentDec :
   | some i => decide (WellFormed i ∧ BayesianStackelbergCommitmentFeasible i)
   | none => false
 
-/-- **The threshold decision version of OPTIMAL MIXED STRATEGY TO COMMIT TO in two-player
-Bayesian games is NP-complete.** NP-hardness: Conitzer and Sandholm (2006), Theorem 7; membership
-in NP: one linear program per guessed pure follower strategy, adapted from their Theorems 2 and 8
-(see the module docstring). -/
-public theorem_wanted bayesianStackelbergCommitment_npComplete :
-    bayesianStackelbergCommitmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bayesianStackelbergCommitmentDec
+/-- **The threshold decision version of OPTIMAL MIXED STRATEGY TO COMMIT TO in two-player Bayesian
+games belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted bayesianStackelbergCommitment_mem_NP :
+    bayesianStackelbergCommitmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to The threshold decision version of OPTIMAL MIXED STRATEGY TO COMMIT TO in
+two-player Bayesian games.** The reduction is polynomial-time and preserves the decision on every
+bit string. -/
+public theorem_wanted satDec_polyManyOneRed_bayesianStackelbergCommitment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bayesianStackelbergCommitmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.BayesianStackelbergCommitment

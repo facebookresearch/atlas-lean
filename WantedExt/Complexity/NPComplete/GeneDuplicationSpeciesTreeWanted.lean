@@ -21,6 +21,7 @@ Problem 1) and Section 1 ("The decision version of the gene-duplication problem 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -122,12 +123,18 @@ noncomputable def geneDuplicationSpeciesTreeDec :
   | some i => decide (WellFormed i ∧ GeneDuplicationSpeciesTreeFeasible i)
   | none => false
 
-/-- **GENE DUPLICATION (species tree inference) is NP-complete.** Source: Ma, Li, and Zhang
-(2000); Bansal, Eulenstein, and Wehe (2009), Sections 1-2. -/
-public theorem_wanted geneDuplicationSpeciesTree_npComplete :
-    geneDuplicationSpeciesTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L geneDuplicationSpeciesTreeDec
+/-- **GENE DUPLICATION (species tree inference) belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted geneDuplicationSpeciesTree_mem_NP :
+    geneDuplicationSpeciesTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENE DUPLICATION (species tree inference).** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ma, Li, and Zhang (2000); Bansal, Eulenstein, and Wehe
+(2009), Sections 1-2. -/
+public theorem_wanted satDec_polyManyOneRed_geneDuplicationSpeciesTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec geneDuplicationSpeciesTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneDuplicationSpeciesTree

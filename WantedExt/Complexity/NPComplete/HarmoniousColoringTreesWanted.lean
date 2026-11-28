@@ -16,6 +16,7 @@ Applied Mathematics 57 (1995), 133-144, doi:10.1016/0166-218X(94)00100-R.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,11 +67,17 @@ noncomputable def harmoniousColoringTreesDec :
   | some i => decide (WellFormed i ∧ HarmoniousColoringFeasible i)
   | none => false
 
-/-- **HARMONIOUS COLORING OF TREES is NP-complete.** Source: Edwards and McDiarmid (1995). -/
-public theorem_wanted harmoniousColoringTrees_npComplete :
-    harmoniousColoringTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L harmoniousColoringTreesDec
+/-- **HARMONIOUS COLORING OF TREES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted harmoniousColoringTrees_mem_NP :
+    harmoniousColoringTreesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HARMONIOUS COLORING OF TREES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Edwards and McDiarmid (1995). -/
+public theorem_wanted satDec_polyManyOneRed_harmoniousColoringTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec harmoniousColoringTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.HarmoniousColoringTrees

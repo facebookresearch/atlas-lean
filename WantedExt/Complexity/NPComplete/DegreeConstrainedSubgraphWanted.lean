@@ -23,6 +23,7 @@ problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -93,12 +94,18 @@ noncomputable def degreeConstrainedSubgraphDec :
   | some i => decide (WellFormed i ∧ DegreeConstrainedSubgraphFeasible i)
   | none => false
 
-/-- **DEGREE CONSTRAINED SUBGRAPH is NP-complete.** Source: Johnson, NP-completeness column
-(1985), problem [4]; Plesník and Wawruch (1982); Gutin et al. (2012). -/
-public theorem_wanted degreeConstrainedSubgraph_npComplete :
-    degreeConstrainedSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L degreeConstrainedSubgraphDec
+/-- **DEGREE CONSTRAINED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted degreeConstrainedSubgraph_mem_NP :
+    degreeConstrainedSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEGREE CONSTRAINED SUBGRAPH.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1985), problem [4];
+Plesník and Wawruch (1982); Gutin et al. (2012). -/
+public theorem_wanted satDec_polyManyOneRed_degreeConstrainedSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec degreeConstrainedSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.DegreeConstrainedSubgraph

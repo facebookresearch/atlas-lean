@@ -23,6 +23,7 @@ Theoretical Computer Science 1(3) (1976), 237-267, doi:10.1016/0304-3975(76)9005
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.Digraph.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -98,12 +99,18 @@ noncomputable def maxDirectedCutDec :
   | some i => decide (WellFormed i ∧ MaxDirectedCutFeasible i)
   | none => false
 
-/-- **MAX DIRECTED CUT is NP-complete.** Source: Crescenzi and Kann, MAXIMUM DIRECTED CUT; Håstad
-(2001); Garey, Johnson and Stockmeyer (1976). -/
-public theorem_wanted maxDirectedCut_npComplete :
-    maxDirectedCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxDirectedCutDec
+/-- **MAX DIRECTED CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maxDirectedCut_mem_NP :
+    maxDirectedCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX DIRECTED CUT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM DIRECTED CUT; Håstad (2001);
+Garey, Johnson and Stockmeyer (1976). -/
+public theorem_wanted satDec_polyManyOneRed_maxDirectedCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxDirectedCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxDirectedCut

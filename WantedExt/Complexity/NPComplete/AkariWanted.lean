@@ -15,6 +15,7 @@ Brandon McPhail, "Light Up is NP-complete", unpublished manuscript, 2005.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,15 +101,18 @@ noncomputable def akariDec :
   | some i => decide (WellFormed i ∧ AkariFeasible i)
   | none => false
 
-/-- **AKARI (LIGHT UP) is NP-complete.** The Akari decision problem belongs to NP, and every
-decision problem in NP reduces to it by a polynomial-time many-one reduction.
+/-- **AKARI (LIGHT UP) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted akari_mem_NP :
+    akariDec ∈ Cslib.Complexity.NP
 
-Source: Brandon McPhail, "Light Up is NP-complete",
-unpublished manuscript, 2005. -/
-public theorem_wanted akari_npComplete :
-    akariDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L akariDec
+/-- **SAT reduces to AKARI (LIGHT UP).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brandon McPhail, "Light Up is NP-complete", unpublished
+manuscript, 2005. -/
+public theorem_wanted satDec_polyManyOneRed_akari :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec akariDec
 
 end MetaMathlibExt.Complexity.NPComplete.Akari

@@ -20,6 +20,7 @@ doi:10.1145/371920.372165, Appendix B, Theorem 11.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Algorithms.Lean.Online.ListUpdate
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -83,12 +84,18 @@ noncomputable def kemenyScoreDec :
   | some i => decide (WellFormed i ∧ KemenyScoreFeasible i)
   | none => false
 
-/-- **KEMENY SCORE is NP-complete.** Source: Bartholdi, Tovey and Trick (1989); Dwork, Kumar,
-Naor and Sivakumar (2001), Theorem 11. -/
-public theorem_wanted kemenyScore_npComplete :
-    kemenyScoreDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kemenyScoreDec
+/-- **KEMENY SCORE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kemenyScore_mem_NP :
+    kemenyScoreDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KEMENY SCORE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1989); Dwork, Kumar, Naor and
+Sivakumar (2001), Theorem 11. -/
+public theorem_wanted satDec_polyManyOneRed_kemenyScore :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kemenyScoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.KemenyScore

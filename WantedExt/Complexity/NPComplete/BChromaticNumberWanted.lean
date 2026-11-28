@@ -16,6 +16,7 @@ Mathematics 91 (1999), 127-141, doi:10.1016/S0166-218X(98)00146-2 (Theorem 3.3).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,11 +86,17 @@ noncomputable def bChromaticNumberDec :
   | some i => decide (WellFormed i ∧ BChromaticNumberFeasible i)
   | none => false
 
-/-- **B-CHROMATIC NUMBER is NP-complete.** Source: Irving and Manlove (1999), Theorem 3.3. -/
-public theorem_wanted bChromaticNumber_npComplete :
-    bChromaticNumberDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bChromaticNumberDec
+/-- **B-CHROMATIC NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted bChromaticNumber_mem_NP :
+    bChromaticNumberDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to B-CHROMATIC NUMBER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Irving and Manlove (1999), Theorem 3.3. -/
+public theorem_wanted satDec_polyManyOneRed_bChromaticNumber :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bChromaticNumberDec
 
 end MetaMathlibExt.Complexity.NPComplete.BChromaticNumber

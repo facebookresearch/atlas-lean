@@ -20,6 +20,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,12 +79,17 @@ noncomputable def independentDominatingSetTwoP3FreeDec :
   | some i => decide (WellFormed i ∧ IndependentDominatingSet.IndependentDominatingSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT DOMINATING SET for 2P₃-free graphs is NP-complete.** Source: Zverovich (2006);
-ISGCI (gc_931). -/
-public theorem_wanted independentDominatingSetTwoP3Free_npComplete :
-    independentDominatingSetTwoP3FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentDominatingSetTwoP3FreeDec
+/-- **INDEPENDENT DOMINATING SET for 2P₃-free graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentDominatingSetTwoP3Free_mem_NP :
+    independentDominatingSetTwoP3FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT DOMINATING SET for 2P₃-free graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Zverovich (2006); ISGCI (gc_931). -/
+public theorem_wanted satDec_polyManyOneRed_independentDominatingSetTwoP3Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentDominatingSetTwoP3FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSetTwoP3Free

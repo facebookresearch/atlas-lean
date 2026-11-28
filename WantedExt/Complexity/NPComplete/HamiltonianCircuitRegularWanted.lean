@@ -24,6 +24,7 @@ Picouleau (1994).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def hamiltonianCircuitRegularDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on `k`-regular graphs is NP-complete for every fixed `k ≥ 4`.**
-Source: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent problem). -/
-public theorem_wanted hamiltonianCircuitRegular_npComplete (k : ℕ) (_hk : 4 ≤ k) :
-    hamiltonianCircuitRegularDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (hamiltonianCircuitRegularDec k)
+/-- **HAMILTONIAN CIRCUIT on `k`-regular graphs belongs to NP for every fixed `k ≥ 4`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitRegular_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    hamiltonianCircuitRegularDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on `k`-regular graphs for every fixed `k ≥ 4`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent
+problem). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitRegular (k : ℕ) (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (hamiltonianCircuitRegularDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitRegular

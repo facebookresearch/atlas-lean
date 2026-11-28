@@ -20,6 +20,7 @@ S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,17 @@ noncomputable def integralFlowBundlesUnitCapacitiesDec :
   | some i => decide (WellFormed i ∧ IntegralFlowBundlesFeasible i)
   | none => false
 
-/-- **INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles is NP-complete.**
-Source: Garey and Johnson (1979), [ND36], comment; Sahni (1974). -/
-public theorem_wanted integralFlowBundlesUnitCapacities_npComplete :
-    integralFlowBundlesUnitCapacitiesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integralFlowBundlesUnitCapacitiesDec
+/-- **INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted integralFlowBundlesUnitCapacities_mem_NP :
+    integralFlowBundlesUnitCapacitiesDec ∈ Cslib.Complexity.NP
+
+/-- **INDEPENDENT SET reduces to INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc
+bundles.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND36], comment; Sahni (1974). -/
+public theorem_wanted indSetDec_polyManyOneRed_integralFlowBundlesUnitCapacities :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec integralFlowBundlesUnitCapacitiesDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacities

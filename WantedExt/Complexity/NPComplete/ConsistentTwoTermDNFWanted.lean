@@ -20,6 +20,7 @@ S. Ghoshal and R. Saket, "Hardness of learning DNFs using halfspaces", arXiv:191
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,11 +82,17 @@ noncomputable def consistentTwoTermDNFDec :
   | some i => decide (WellFormed i ∧ ConsistentTwoTermDNFFeasible i)
   | none => false
 
-/-- **CONSISTENT 2-TERM DNF is NP-complete.** Source: Pitt and Valiant (1988). -/
-public theorem_wanted consistentTwoTermDNF_npComplete :
-    consistentTwoTermDNFDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L consistentTwoTermDNFDec
+/-- **CONSISTENT 2-TERM DNF belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted consistentTwoTermDNF_mem_NP :
+    consistentTwoTermDNFDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONSISTENT 2-TERM DNF.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Pitt and Valiant (1988). -/
+public theorem_wanted satDec_polyManyOneRed_consistentTwoTermDNF :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec consistentTwoTermDNFDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentTwoTermDNF

@@ -20,6 +20,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [ND26] STACKER-CRANE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,12 +104,18 @@ noncomputable def kStackerCraneDec :
   | some i => decide (WellFormed i ∧ KStackerCraneFeasible i)
   | none => false
 
-/-- **K-STACKER CRANE PROBLEM is NP-complete.** Source: Crescenzi and Kann, MINIMUM K-STACKER CRANE
-PROBLEM; Frederickson, Hecht, and Kim (1978); Garey and Johnson (1979), [ND26]. -/
-public theorem_wanted kStackerCrane_npComplete :
-    kStackerCraneDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kStackerCraneDec
+/-- **K-STACKER CRANE PROBLEM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted kStackerCrane_mem_NP :
+    kStackerCraneDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-STACKER CRANE PROBLEM.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-STACKER CRANE PROBLEM;
+Frederickson, Hecht, and Kim (1978); Garey and Johnson (1979), [ND26]. -/
+public theorem_wanted satDec_polyManyOneRed_kStackerCrane :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kStackerCraneDec
 
 end MetaMathlibExt.Complexity.NPComplete.KStackerCrane

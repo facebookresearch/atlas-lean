@@ -20,6 +20,7 @@ problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def bandwidthCaterpillarsHairLengthThreeDec :
   | some i => decide (WellFormed i ∧ Bandwidth.BandwidthFeasible i)
   | none => false
 
-/-- **BANDWIDTH for caterpillars with hairs of length at most 3 is NP-complete.** Source:
-Monien (1986); Garey and Johnson (1979), [GT40] (parent problem). -/
-public theorem_wanted bandwidthCaterpillarsHairLengthThree_npComplete :
-    bandwidthCaterpillarsHairLengthThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bandwidthCaterpillarsHairLengthThreeDec
+/-- **BANDWIDTH for caterpillars with hairs of length at most 3 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted bandwidthCaterpillarsHairLengthThree_mem_NP :
+    bandwidthCaterpillarsHairLengthThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BANDWIDTH for caterpillars with hairs of length at most 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Monien (1986); Garey and Johnson (1979), [GT40] (parent
+problem). -/
+public theorem_wanted satDec_polyManyOneRed_bandwidthCaterpillarsHairLengthThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bandwidthCaterpillarsHairLengthThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.BandwidthCaterpillarsHairLengthThree

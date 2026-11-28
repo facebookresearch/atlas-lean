@@ -21,6 +21,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [ND12] STEINER TREE IN GRAPHS.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -103,12 +104,18 @@ noncomputable def directedSteinerTreePlanarAcyclicDec :
   | some i => decide (WellFormed i ∧ DirectedSteinerTreePlanarAcyclicFeasible i)
   | none => false
 
-/-- **DIRECTED STEINER TREE in planar acyclic graphs with equal weights is NP-complete.**
-Source: Johnson (1984), STEINER TREE IN GRAPHS [ND12] (Provan, 1983). -/
-public theorem_wanted directedSteinerTreePlanarAcyclic_npComplete :
-    directedSteinerTreePlanarAcyclicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L directedSteinerTreePlanarAcyclicDec
+/-- **DIRECTED STEINER TREE in planar acyclic graphs with equal weights belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted directedSteinerTreePlanarAcyclic_mem_NP :
+    directedSteinerTreePlanarAcyclicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DIRECTED STEINER TREE in planar acyclic graphs with equal weights.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1984), STEINER TREE IN GRAPHS [ND12] (Provan,
+1983). -/
+public theorem_wanted satDec_polyManyOneRed_directedSteinerTreePlanarAcyclic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec directedSteinerTreePlanarAcyclicDec
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclic

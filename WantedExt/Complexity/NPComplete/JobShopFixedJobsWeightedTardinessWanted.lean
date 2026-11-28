@@ -24,6 +24,7 @@ Timkovsky 1999), `J3|n=3|C_max` minimal NP-hard (Sotskov and Shakhlevich 1995).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -151,13 +152,21 @@ noncomputable def jobShopFixedJobsWeightedTardinessDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ JobShopFixedJobsWeightedTardinessFeasible i)
   | none => false
 
-/-- **JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` is NP-complete
-for every fixed `k ≥ 3`.** Source: Sotskov and Shakhlevich (1995) (`J3|n=3|C_max`); Middendorf
+/-- **JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` belongs to NP for
+every fixed `k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted jobShopFixedJobsWeightedTardiness_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    jobShopFixedJobsWeightedTardinessDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` for
+every fixed `k ≥ 3`.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995) (`J3|n=3|C_max`); Middendorf
 and Timkovsky (1999); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted jobShopFixedJobsWeightedTardiness_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    jobShopFixedJobsWeightedTardinessDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (jobShopFixedJobsWeightedTardinessDec k)
+public theorem_wanted satDec_polyManyOneRed_jobShopFixedJobsWeightedTardiness (k : ℕ)
+    (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (jobShopFixedJobsWeightedTardinessDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.JobShopFixedJobsWeightedTardiness

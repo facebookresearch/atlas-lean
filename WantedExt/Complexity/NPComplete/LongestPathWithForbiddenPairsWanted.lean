@@ -23,6 +23,7 @@ Garey and Johnson (1979), [GT39] HAMILTONIAN PATH (the case with no pairs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def longestPathWithForbiddenPairsDec :
   | some i => decide (WellFormed i ∧ LongestPathWithForbiddenPairsFeasible i)
   | none => false
 
-/-- **LONGEST PATH WITH FORBIDDEN PAIRS is NP-complete.** Source: Crescenzi and Kann, LONGEST
-PATH WITH FORBIDDEN PAIRS; Garey and Johnson (1979), [GT54], [GT39]. -/
-public theorem_wanted longestPathWithForbiddenPairs_npComplete :
-    longestPathWithForbiddenPairsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L longestPathWithForbiddenPairsDec
+/-- **LONGEST PATH WITH FORBIDDEN PAIRS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted longestPathWithForbiddenPairs_mem_NP :
+    longestPathWithForbiddenPairsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LONGEST PATH WITH FORBIDDEN PAIRS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, LONGEST PATH WITH FORBIDDEN PAIRS;
+Garey and Johnson (1979), [GT54], [GT39]. -/
+public theorem_wanted satDec_polyManyOneRed_longestPathWithForbiddenPairs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec longestPathWithForbiddenPairsDec
 
 end MetaMathlibExt.Complexity.NPComplete.LongestPathWithForbiddenPairs

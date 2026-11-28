@@ -17,6 +17,7 @@ Definition 1, Theorem 6 and Corollary 1 (reduction from PARTITION).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def coalitionalManipulationVetoDec :
   | some i => decide (WellFormed i ∧ CoalitionalManipulationVetoFeasible i)
   | none => false
 
-/-- **CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for veto with three candidates is
-NP-complete.** Source: Conitzer, Sandholm and Lang (2007), Corollary 1. -/
-public theorem_wanted coalitionalManipulationVeto_npComplete :
-    coalitionalManipulationVetoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L coalitionalManipulationVetoDec
+/-- **CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for veto with three candidates belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted coalitionalManipulationVeto_mem_NP :
+    coalitionalManipulationVetoDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for veto with three
+candidates.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer, Sandholm and Lang (2007), Corollary 1. -/
+public theorem_wanted partitionDec_polyManyOneRed_coalitionalManipulationVeto :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec coalitionalManipulationVetoDec
 
 end MetaMathlibExt.Complexity.NPComplete.CoalitionalManipulationVeto

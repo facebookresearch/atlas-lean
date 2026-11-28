@@ -83,4 +83,11 @@
 - [Well-formed instances of UNIT-TIME PARALLEL BATCHING WITH CHAINS, TOTAL TARDINESS](well-formed-17.md)
 - [Feasible instances of UNIT-TIME PARALLEL BATCHING WITH CHAINS, TOTAL TARDINESS](chains-unit-parallel-batching-total-tard-2.md)
 - [UNIT-TIME PARALLEL BATCHING WITH CHAINS, TOTAL TARDINESS as a decision problem](chains-unit-parallel-batching-total-tard-3.md)
+- [PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i` belongs to NP](chains-unit-parallel-batching-total-tard-4-2.md)
 - [UNIT-TIME PARALLEL BATCHING WITH CHAINS, TOTAL TARDINESS is NP-complete](chains-unit-parallel-batching-total-tard-4.md)
+
+- [SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i`](sat-dec-poly-many-one-red-chains-unit-pa.md)
+
+- [PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` belongs to NP](chains-unit-parallel-batching-weighted-c-2-2.md)
+
+- [SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i`](sat-dec-poly-many-one-red-chains-unit-pa-2.md)

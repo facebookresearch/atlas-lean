@@ -21,6 +21,7 @@ problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -82,12 +83,18 @@ noncomputable def hamiltonianCircuitThreeConnectedCubicBipartiteDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs is NP-complete.** Source:
-Akiyama, Nishizeki and Saito (1980); Garey and Johnson (1979), [GT37]. -/
-public theorem_wanted hamiltonianCircuitThreeConnectedCubicBipartite_npComplete :
-    hamiltonianCircuitThreeConnectedCubicBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitThreeConnectedCubicBipartiteDec
+/-- **HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitThreeConnectedCubicBipartite_mem_NP :
+    hamiltonianCircuitThreeConnectedCubicBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Akiyama, Nishizeki and Saito (1980); Garey and Johnson
+(1979), [GT37]. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitThreeConnectedCubicBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitThreeConnectedCubicBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartite

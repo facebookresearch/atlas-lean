@@ -20,6 +20,7 @@ its NP-completeness, already for bipartite graphs, credited to Charon, Hudry and
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Domination
@@ -84,11 +85,17 @@ noncomputable def locatingDominatingSetDec :
   | some i => decide (WellFormed i ∧ LocatingDominatingSetFeasible i)
   | none => false
 
-/-- **LOCATING-DOMINATING SET is NP-complete.** Source: Charon, Hudry and Lobstein (2003). -/
-public theorem_wanted locatingDominatingSet_npComplete :
-    locatingDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L locatingDominatingSetDec
+/-- **LOCATING-DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted locatingDominatingSet_mem_NP :
+    locatingDominatingSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LOCATING-DOMINATING SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Charon, Hudry and Lobstein (2003). -/
+public theorem_wanted satDec_polyManyOneRed_locatingDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec locatingDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.LocatingDominatingSet

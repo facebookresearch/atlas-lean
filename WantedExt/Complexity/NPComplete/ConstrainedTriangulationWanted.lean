@@ -18,6 +18,7 @@ on Foundations of Computer Science (FOCS 1977), 228-240, doi:10.1109/SFCS.1977.2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -106,12 +107,17 @@ noncomputable def constrainedTriangulationDec :
   | some i => decide (WellFormed i ∧ ConstrainedTriangulationFeasible i)
   | none => false
 
-/-- **CONSTRAINED TRIANGULATION is NP-complete.** Source: Garey and Johnson (1979), [ND45];
-Lloyd (1977). -/
-public theorem_wanted constrainedTriangulation_npComplete :
-    constrainedTriangulationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L constrainedTriangulationDec
+/-- **CONSTRAINED TRIANGULATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted constrainedTriangulation_mem_NP :
+    constrainedTriangulationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONSTRAINED TRIANGULATION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND45]; Lloyd (1977). -/
+public theorem_wanted satDec_polyManyOneRed_constrainedTriangulation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec constrainedTriangulationDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConstrainedTriangulation

@@ -19,6 +19,7 @@ doi:10.1109/ISTCS.1993.253462.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -93,12 +94,18 @@ noncomputable def capacityRepresentativesDec :
   | some i => decide (WellFormed i ∧ CapacityRepresentativesFeasible i)
   | none => false
 
-/-- **CAPACITY REPRESENTATIVES is NP-complete.** Source: Crescenzi and Kann, MAXIMUM CAPACITY
-REPRESENTATIVES; Bellare (1993). -/
-public theorem_wanted capacityRepresentatives_npComplete :
-    capacityRepresentativesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L capacityRepresentativesDec
+/-- **CAPACITY REPRESENTATIVES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted capacityRepresentatives_mem_NP :
+    capacityRepresentativesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CAPACITY REPRESENTATIVES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM CAPACITY REPRESENTATIVES;
+Bellare (1993). -/
+public theorem_wanted satDec_polyManyOneRed_capacityRepresentatives :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec capacityRepresentativesDec
 
 end MetaMathlibExt.Complexity.NPComplete.CapacityRepresentatives

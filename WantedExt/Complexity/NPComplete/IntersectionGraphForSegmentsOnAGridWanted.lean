@@ -19,6 +19,7 @@ GRID, p. 219, crediting F. Gavril, "Some NP-complete problems on graphs", Procee
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -106,12 +107,17 @@ noncomputable def intersectionGraphForSegmentsOnAGridDec :
   | some i => decide (WellFormed i ∧ IntersectionGraphForSegmentsOnAGridFeasible i)
   | none => false
 
-/-- **INTERSECTION GRAPH FOR SEGMENTS ON A GRID is NP-complete.** Source: Garey and Johnson
-(1979), [ND46]; Gavril (1977). -/
-public theorem_wanted intersectionGraphForSegmentsOnAGrid_npComplete :
-    intersectionGraphForSegmentsOnAGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L intersectionGraphForSegmentsOnAGridDec
+/-- **INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted intersectionGraphForSegmentsOnAGrid_mem_NP :
+    intersectionGraphForSegmentsOnAGridDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND46]; Gavril (1977). -/
+public theorem_wanted satDec_polyManyOneRed_intersectionGraphForSegmentsOnAGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec intersectionGraphForSegmentsOnAGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntersectionGraphForSegmentsOnAGrid

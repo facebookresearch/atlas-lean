@@ -19,6 +19,7 @@ length constraints", Networks 12 (1982), 277-286, doi:10.1002/net.3230120306.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,18 @@ noncomputable def maximumFixedLengthDisjointPathsDec :
   | some i => decide (WellFormed i ∧ MaximumFixedLengthDisjointPathsFeasible i)
   | none => false
 
-/-- **MAXIMUM FIXED-LENGTH DISJOINT PATHS is NP-complete.** Source: Garey and Johnson (1979),
-[ND42]; Itai, Perl and Shiloach (1982). -/
-public theorem_wanted maximumFixedLengthDisjointPaths_npComplete :
-    maximumFixedLengthDisjointPathsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumFixedLengthDisjointPathsDec
+/-- **MAXIMUM FIXED-LENGTH DISJOINT PATHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumFixedLengthDisjointPaths_mem_NP :
+    maximumFixedLengthDisjointPathsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM FIXED-LENGTH DISJOINT PATHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND42]; Itai, Perl and Shiloach
+(1982). -/
+public theorem_wanted satDec_polyManyOneRed_maximumFixedLengthDisjointPaths :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumFixedLengthDisjointPathsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPaths

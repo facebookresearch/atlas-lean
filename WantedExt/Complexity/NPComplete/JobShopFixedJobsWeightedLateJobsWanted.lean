@@ -24,6 +24,7 @@ Timkovsky 1999), `J3|n=3|C_max` minimal NP-hard (Sotskov and Shakhlevich 1995).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,14 +95,20 @@ noncomputable def jobShopFixedJobsWeightedLateJobsDec (k : ℕ) :
       JobShopFixedJobsWeightedLateJobsFeasible i)
   | none => false
 
-/-- **JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` is
-NP-complete for every fixed `k ≥ 3`.** Source: Sotskov and Shakhlevich (1995)
-(`J3|n=3|C_max`); Middendorf and Timkovsky (1999); Brucker and Knust, *Complexity results for
-scheduling problems*. -/
-public theorem_wanted jobShopFixedJobsWeightedLateJobs_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    jobShopFixedJobsWeightedLateJobsDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (jobShopFixedJobsWeightedLateJobsDec k)
+/-- **JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` belongs to NP
+for every fixed `k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted jobShopFixedJobsWeightedLateJobs_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    jobShopFixedJobsWeightedLateJobsDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i`
+for every fixed `k ≥ 3`.** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995) (`J3|n=3|C_max`); Middendorf
+and Timkovsky (1999); Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_jobShopFixedJobsWeightedLateJobs (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (jobShopFixedJobsWeightedLateJobsDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobs

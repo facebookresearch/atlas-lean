@@ -4,6 +4,8 @@
 - [Well-formed instances of CYCLIC BANDWIDTH](well-formed.md)
 - [Feasible instances of CYCLIC BANDWIDTH](cyclic-bandwidth-feasible.md)
 - [CYCLIC BANDWIDTH as a decision problem](cyclic-bandwidth-dec.md)
+- [CYCLIC BANDWIDTH belongs to NP](cyclic-bandwidth-mem-np.md)
+- [SAT reduces to CYCLIC BANDWIDTH](sat-dec-poly-many-one-red-cyclic-bandwid.md)
 - [CYCLIC BANDWIDTH is NP-complete](cyclic-bandwidth-np-complete.md)
 - [Well-formed instances of SEPARATION](well-formed-2.md)
 - [Feasible instances of SEPARATION](separation-feasible.md)

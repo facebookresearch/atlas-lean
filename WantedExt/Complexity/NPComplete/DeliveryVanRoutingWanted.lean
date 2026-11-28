@@ -18,6 +18,7 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def deliveryVanRoutingDec :
   | some i => decide (WellFormed i ∧ DeliveryVanRoutingFeasible i)
   | none => false
 
-/-- **DELIVERY VAN ROUTING is NP-complete.** Source: Johnson (1982), NP-completeness column,
-problem [4] (Boers). -/
-public theorem_wanted deliveryVanRouting_npComplete :
-    deliveryVanRoutingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L deliveryVanRoutingDec
+/-- **DELIVERY VAN ROUTING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted deliveryVanRouting_mem_NP :
+    deliveryVanRoutingDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to DELIVERY VAN ROUTING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1982), NP-completeness column, problem [4]
+(Boers). -/
+public theorem_wanted sat3Dec_polyManyOneRed_deliveryVanRouting :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec deliveryVanRoutingDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeliveryVanRouting

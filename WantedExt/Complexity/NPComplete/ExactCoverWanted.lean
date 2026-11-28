@@ -16,6 +16,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EXACT COVE
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -72,16 +73,19 @@ noncomputable def exactCoverDec :
   | some i => decide (WellFormed i ∧ ExactCoverFeasible i)
   | none => false
 
-/-- **EXACT COVER is NP-complete.** The decision problem EXACT COVER is in NP, and every decision
-problem in NP has a polynomial-time many-one reduction to it.
+/-- **EXACT COVER belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted exactCover_mem_NP :
+    exactCoverDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), EXACT COVER; R. M. Karp, "Reducibility among combinatorial
-problems" (1972). -/
-public theorem_wanted exactCover_npComplete :
-    exactCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L exactCoverDec
+/-- **SAT reduces to EXACT COVER.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), EXACT COVER; R. M. Karp, "Reducibility among combinatorial problems"
+(1972). -/
+public theorem_wanted satDec_polyManyOneRed_exactCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec exactCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExactCover

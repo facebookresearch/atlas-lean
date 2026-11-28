@@ -16,6 +16,7 @@ SPANNING TREE (the `K = 2` slice is Hamiltonian path).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,17 +85,19 @@ noncomputable def degreeConstrainedSpanningTreeDec :
   | some i => decide (WellFormed i ∧ DegreeConstrainedSpanningTreeFeasible i)
   | none => false
 
-/-- **DEGREE-CONSTRAINED SPANNING TREE is NP-complete.** The decision problem
-DEGREE-CONSTRAINED SPANNING TREE belongs to the class NP, and every decision problem in NP has a
-polynomial-time many-one reduction to it.
+/-- **DEGREE-CONSTRAINED SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted degreeConstrainedSpanningTree_mem_NP :
+    degreeConstrainedSpanningTreeDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S.
-Johnson, *Computers and Intractability* (1979), DEGREE-CONSTRAINED SPANNING TREE (the `K =
-2` slice is Hamiltonian path). -/
-public theorem_wanted degreeConstrainedSpanningTree_npComplete :
-    degreeConstrainedSpanningTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L degreeConstrainedSpanningTreeDec
+/-- **SAT reduces to DEGREE-CONSTRAINED SPANNING TREE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), DEGREE-CONSTRAINED SPANNING TREE (the `K = 2` slice is Hamiltonian path).
+-/
+public theorem_wanted satDec_polyManyOneRed_degreeConstrainedSpanningTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec degreeConstrainedSpanningTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DegreeConstrainedSpanningTree

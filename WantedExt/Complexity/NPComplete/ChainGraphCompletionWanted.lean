@@ -19,6 +19,7 @@ doi:10.1016/S0166-218X(00)00391-7, Section 3.1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,12 +91,18 @@ noncomputable def chainGraphCompletionDec :
   | some i => decide (WellFormed i ∧ ChainGraphCompletionFeasible i)
   | none => false
 
-/-- **CHAIN GRAPH COMPLETION is NP-complete.** Source: Yannakakis (1981); Natanzon, Shamir and
-Sharan (2001), Section 3.1. -/
-public theorem_wanted chainGraphCompletion_npComplete :
-    chainGraphCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainGraphCompletionDec
+/-- **CHAIN GRAPH COMPLETION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted chainGraphCompletion_mem_NP :
+    chainGraphCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHAIN GRAPH COMPLETION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Yannakakis (1981); Natanzon, Shamir and Sharan (2001),
+Section 3.1. -/
+public theorem_wanted satDec_polyManyOneRed_chainGraphCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainGraphCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainGraphCompletion

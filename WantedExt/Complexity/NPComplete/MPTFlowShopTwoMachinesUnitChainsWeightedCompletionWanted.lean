@@ -25,6 +25,7 @@ case `F2|p_ij=1;chains|Σw_iC_i` as minimal NP-hard in the strong sense, citing 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,13 +113,19 @@ noncomputable def mptFlowShopTwoMachinesUnitChainsWeightedCompletionDec :
     decide (WellFormed i ∧ MPTFlowShopTwoMachinesUnitChainsWeightedCompletionFeasible i)
   | none => false
 
-/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|Σw_iC_i is NP-complete.** Source: Tanaev, Sotskov and
-Strusevich (1994), as recorded in the Brucker-Knust classification (with the special case
-`F2|p_ij=1;chains|Σw_iC_i`); Brucker (2007), Chapter 11 (model). -/
-public theorem_wanted mptFlowShopTwoMachinesUnitChainsWeightedCompletion_npComplete :
-    mptFlowShopTwoMachinesUnitChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mptFlowShopTwoMachinesUnitChainsWeightedCompletionDec
+/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|Σw_iC_i belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted mptFlowShopTwoMachinesUnitChainsWeightedCompletion_mem_NP :
+    mptFlowShopTwoMachinesUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPT FLOW SHOP FMPT2|chains;p_ij=1|Σw_iC_i.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Tanaev, Sotskov and Strusevich (1994), as recorded in the
+Brucker-Knust classification (with the special case `F2|p_ij=1;chains|Σw_iC_i`); Brucker (2007),
+Chapter 11 (model). -/
+public theorem_wanted satDec_polyManyOneRed_mptFlowShopTwoMachinesUnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mptFlowShopTwoMachinesUnitChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsWeightedCompletion

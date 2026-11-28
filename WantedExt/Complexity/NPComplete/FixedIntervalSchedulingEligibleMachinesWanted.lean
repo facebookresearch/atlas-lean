@@ -19,6 +19,7 @@ statement that Arkin and Silverberg proved the problem strongly NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -93,12 +94,18 @@ noncomputable def fixedIntervalSchedulingEligibleMachinesDec :
   | some i => decide (WellFormed i ∧ FixedIntervalSchedulingEligibleMachinesFeasible i)
   | none => false
 
-/-- **FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES is NP-complete.** Source: Arkin and
-Silverberg (1987); Hermelin, Itzhaki, Molter, and Shabtay (2022). -/
-public theorem_wanted fixedIntervalSchedulingEligibleMachines_npComplete :
-    fixedIntervalSchedulingEligibleMachinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fixedIntervalSchedulingEligibleMachinesDec
+/-- **FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted fixedIntervalSchedulingEligibleMachines_mem_NP :
+    fixedIntervalSchedulingEligibleMachinesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Arkin and Silverberg (1987); Hermelin, Itzhaki, Molter, and
+Shabtay (2022). -/
+public theorem_wanted satDec_polyManyOneRed_fixedIntervalSchedulingEligibleMachines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fixedIntervalSchedulingEligibleMachinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.FixedIntervalSchedulingEligibleMachines

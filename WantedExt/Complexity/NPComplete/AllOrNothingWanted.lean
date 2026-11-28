@@ -17,6 +17,7 @@ T-Metacell Framework", arXiv:2510.21938 (2025), Section 2.1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -116,12 +117,18 @@ noncomputable def allOrNothingDec :
   | some i => decide (WellFormed i ∧ AllOrNothingFeasible i)
   | none => false
 
-/-- **ALL OR NOTHING is NP-complete.** Source: Eua-anant, Apinyanon, Jirachaisri,
-Ruangsuksriwong and Ruangwises (2025), Section 2.1. -/
-public theorem_wanted allOrNothing_npComplete :
-    allOrNothingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L allOrNothingDec
+/-- **ALL OR NOTHING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted allOrNothing_mem_NP :
+    allOrNothingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ALL OR NOTHING.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Eua-anant, Apinyanon, Jirachaisri, Ruangsuksriwong and
+Ruangwises (2025), Section 2.1. -/
+public theorem_wanted satDec_polyManyOneRed_allOrNothing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec allOrNothingDec
 
 end MetaMathlibExt.Complexity.NPComplete.AllOrNothing

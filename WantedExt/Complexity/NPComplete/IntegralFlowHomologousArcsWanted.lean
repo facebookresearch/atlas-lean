@@ -19,6 +19,7 @@ S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -104,12 +105,17 @@ noncomputable def integralFlowHomologousArcsDec :
   | some i => decide (WellFormed i ∧ IntegralFlowHomologousArcsFeasible i)
   | none => false
 
-/-- **INTEGRAL FLOW WITH HOMOLOGOUS ARCS is NP-complete.** Source: Garey and Johnson (1979),
-[ND35]; Sahni (1974). -/
-public theorem_wanted integralFlowHomologousArcs_npComplete :
-    integralFlowHomologousArcsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integralFlowHomologousArcsDec
+/-- **INTEGRAL FLOW WITH HOMOLOGOUS ARCS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted integralFlowHomologousArcs_mem_NP :
+    integralFlowHomologousArcsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTEGRAL FLOW WITH HOMOLOGOUS ARCS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND35]; Sahni (1974). -/
+public theorem_wanted satDec_polyManyOneRed_integralFlowHomologousArcs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec integralFlowHomologousArcsDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegralFlowHomologousArcs

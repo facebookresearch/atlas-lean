@@ -18,6 +18,7 @@ transformation from CLIQUE).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,11 +88,17 @@ noncomputable def maximumSubgraphMatchingDec :
   | some i => decide (WellFormed i ∧ MaximumSubgraphMatchingFeasible i)
   | none => false
 
-/-- **MAXIMUM SUBGRAPH MATCHING is NP-complete.** Source: Garey and Johnson (1979), [GT50]. -/
-public theorem_wanted maximumSubgraphMatching_npComplete :
-    maximumSubgraphMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumSubgraphMatchingDec
+/-- **MAXIMUM SUBGRAPH MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maximumSubgraphMatching_mem_NP :
+    maximumSubgraphMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **CLIQUE reduces to MAXIMUM SUBGRAPH MATCHING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT50]. -/
+public theorem_wanted cliqueDec_polyManyOneRed_maximumSubgraphMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec maximumSubgraphMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumSubgraphMatching

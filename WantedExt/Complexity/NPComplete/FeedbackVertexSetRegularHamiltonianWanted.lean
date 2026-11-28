@@ -23,6 +23,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,13 +100,19 @@ noncomputable def feedbackVertexSetRegularHamiltonianDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs is NP-complete for every fixed
-`k ≥ 4`.** Source: Cavallaro (2019), Theorem 3.29; Garey and Johnson (1979), [GT7] (parent
-problem). -/
-public theorem_wanted feedbackVertexSetRegularHamiltonian_npComplete (k : ℕ) (_hk : 4 ≤ k) :
-    feedbackVertexSetRegularHamiltonianDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (feedbackVertexSetRegularHamiltonianDec k)
+/-- **FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs belongs to NP for every fixed `k ≥
+4`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetRegularHamiltonian_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    feedbackVertexSetRegularHamiltonianDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs for every fixed `k ≥
+4`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cavallaro (2019), Theorem 3.29; Garey and Johnson (1979),
+[GT7] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetRegularHamiltonian (k : ℕ)
+    (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (feedbackVertexSetRegularHamiltonianDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetRegularHamiltonian

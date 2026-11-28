@@ -20,6 +20,7 @@ doi:10.1016/0196-6774(81)90037-7, problem [5] CHROMATIC INDEX (the base problem)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
@@ -106,12 +107,18 @@ noncomputable def bipartiteEdgeColoringConflictPartitionDec :
   | some i => decide (WellFormed i ∧ BipartiteEdgeColoringConflictPartitionFeasible i)
   | none => false
 
-/-- **BIPARTITE EDGE COLORING WITH CONFLICT PARTITION is NP-complete.** Source: Johnson (1984),
-Section 2, CHROMATIC INDEX (Bertossi 1983). -/
-public theorem_wanted bipartiteEdgeColoringConflictPartition_npComplete :
-    bipartiteEdgeColoringConflictPartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bipartiteEdgeColoringConflictPartitionDec
+/-- **BIPARTITE EDGE COLORING WITH CONFLICT PARTITION belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted bipartiteEdgeColoringConflictPartition_mem_NP :
+    bipartiteEdgeColoringConflictPartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BIPARTITE EDGE COLORING WITH CONFLICT PARTITION.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1984), Section 2, CHROMATIC INDEX (Bertossi 1983).
+-/
+public theorem_wanted satDec_polyManyOneRed_bipartiteEdgeColoringConflictPartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bipartiteEdgeColoringConflictPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartition

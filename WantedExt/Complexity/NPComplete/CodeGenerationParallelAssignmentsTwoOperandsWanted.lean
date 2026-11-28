@@ -19,6 +19,7 @@ Letters 2 (1973), 91-95, doi:10.1016/0020-0190(73)90024-0.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -72,11 +73,17 @@ noncomputable def codeGenerationParallelAssignmentsTwoOperandsDec :
   | some i => decide (WellFormed i ∧ CodeGenerationParallelAssignmentsFeasible i)
   | none => false
 
-/-- **CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands is NP-complete.** Source: Garey and Johnson (1979), [PO6], comment; Sethi (1973). -/
-public theorem_wanted codeGenerationParallelAssignmentsTwoOperands_npComplete :
-    codeGenerationParallelAssignmentsTwoOperandsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L codeGenerationParallelAssignmentsTwoOperandsDec
+/-- **CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted codeGenerationParallelAssignmentsTwoOperands_mem_NP :
+    codeGenerationParallelAssignmentsTwoOperandsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO6], comment; Sethi (1973). -/
+public theorem_wanted satDec_polyManyOneRed_codeGenerationParallelAssignmentsTwoOperands :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec codeGenerationParallelAssignmentsTwoOperandsDec
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsTwoOperands

@@ -20,6 +20,7 @@ ACM 29 (1982), 928-951, doi:10.1145/322344.322346.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -109,12 +110,18 @@ noncomputable def externalMacroDataCompressionDec :
   | some i => decide (WellFormed i ∧ ExternalMacroDataCompressionFeasible i)
   | none => false
 
-/-- **EXTERNAL MACRO DATA COMPRESSION is NP-complete.** Source: Garey and Johnson (1979),
-[SR22]; Storer and Szymanski (1982). -/
-public theorem_wanted externalMacroDataCompression_npComplete :
-    externalMacroDataCompressionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L externalMacroDataCompressionDec
+/-- **EXTERNAL MACRO DATA COMPRESSION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted externalMacroDataCompression_mem_NP :
+    externalMacroDataCompressionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EXTERNAL MACRO DATA COMPRESSION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR22]; Storer and Szymanski
+(1982). -/
+public theorem_wanted satDec_polyManyOneRed_externalMacroDataCompression :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec externalMacroDataCompressionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExternalMacroDataCompression

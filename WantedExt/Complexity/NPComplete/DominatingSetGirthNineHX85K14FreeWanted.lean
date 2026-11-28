@@ -24,6 +24,7 @@ https://www.graphclasses.org/smallgraphs.html.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,13 +108,20 @@ noncomputable def dominatingSetGirthNineHX85K14FreeDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs is
-NP-complete.** Source: Garey and Johnson (1979), [GT2], comment, with edge subdivision;
-Zverovich and Zverovich (2006); ISGCI (`gc_529`). -/
-public theorem_wanted dominatingSetGirthNineHX85K14Free_npComplete :
-    dominatingSetGirthNineHX85K14FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetGirthNineHX85K14FreeDec
+/-- **DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted dominatingSetGirthNineHX85K14Free_mem_NP :
+    dominatingSetGirthNineHX85K14FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩
+K_1,4-free graphs.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment, with edge
+subdivision; Zverovich and Zverovich (2006); ISGCI (`gc_529`). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetGirthNineHX85K14Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetGirthNineHX85K14FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14Free

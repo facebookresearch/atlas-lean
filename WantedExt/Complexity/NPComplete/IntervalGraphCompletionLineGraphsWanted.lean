@@ -18,6 +18,7 @@ credited there to Garey, Gavril, and Johnson, 1977, unpublished; not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def intervalGraphCompletionLineGraphsDec :
   | some i => decide (WellFormed i ∧ IntervalGraphCompletionFeasible i)
   | none => false
 
-/-- **INTERVAL GRAPH COMPLETION for edge graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT35], comment. -/
-public theorem_wanted intervalGraphCompletionLineGraphs_npComplete :
-    intervalGraphCompletionLineGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L intervalGraphCompletionLineGraphsDec
+/-- **INTERVAL GRAPH COMPLETION for edge graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted intervalGraphCompletionLineGraphs_mem_NP :
+    intervalGraphCompletionLineGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTERVAL GRAPH COMPLETION for edge graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT35], comment. -/
+public theorem_wanted satDec_polyManyOneRed_intervalGraphCompletionLineGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec intervalGraphCompletionLineGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalGraphCompletionLineGraphs

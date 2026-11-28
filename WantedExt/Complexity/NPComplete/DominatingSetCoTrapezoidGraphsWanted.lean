@@ -21,6 +21,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def dominatingSetCoTrapezoidGraphsDec :
   | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET for co-trapezoid graphs is NP-complete.** Source: Keil and Belleville
-(2004); Garey and Johnson (1979), [GT2]. -/
-public theorem_wanted dominatingSetCoTrapezoidGraphs_npComplete :
-    dominatingSetCoTrapezoidGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetCoTrapezoidGraphsDec
+/-- **DOMINATING SET for co-trapezoid graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetCoTrapezoidGraphs_mem_NP :
+    dominatingSetCoTrapezoidGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET for co-trapezoid graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Keil and Belleville (2004); Garey and Johnson (1979),
+[GT2]. -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetCoTrapezoidGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetCoTrapezoidGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphs

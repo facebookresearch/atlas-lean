@@ -20,6 +20,7 @@ clique by exactly one; communicated by P. Irzhavski). No published proof was fou
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -88,12 +89,18 @@ noncomputable def cliqueLocallyConnectedDec :
   | some i => decide (WellFormed i ∧ CliqueClawFreeFeasible i)
   | none => false
 
-/-- **CLIQUE on locally connected graphs is NP-complete.** Source: ISGCI (`gc_932`, note
-`ref_1506`); Garey and Johnson (1979), [GT19] (parent problem). -/
-public theorem_wanted cliqueLocallyConnected_npComplete :
-    cliqueLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueLocallyConnectedDec
+/-- **CLIQUE on locally connected graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted cliqueLocallyConnected_mem_NP :
+    cliqueLocallyConnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE on locally connected graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI (`gc_932`, note `ref_1506`); Garey and Johnson
+(1979), [GT19] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_cliqueLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueLocallyConnected

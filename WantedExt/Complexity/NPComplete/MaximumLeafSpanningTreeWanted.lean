@@ -16,6 +16,7 @@ TREE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,16 +83,18 @@ noncomputable def maximumLeafSpanningTreeDec :
   | some i => decide (WellFormed i ∧ MaximumLeafSpanningTreeFeasible i)
   | none => false
 
-/-- **MAXIMUM LEAF SPANNING TREE is NP-complete.** The decision problem MAXIMUM LEAF SPANNING TREE
-belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one
-reduction.
+/-- **MAXIMUM LEAF SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maximumLeafSpanningTree_mem_NP :
+    maximumLeafSpanningTreeDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), MAXIMUM LEAF SPANNING TREE. -/
-public theorem_wanted maximumLeafSpanningTree_npComplete :
-    maximumLeafSpanningTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumLeafSpanningTreeDec
+/-- **SAT reduces to MAXIMUM LEAF SPANNING TREE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), MAXIMUM LEAF SPANNING TREE. -/
+public theorem_wanted satDec_polyManyOneRed_maximumLeafSpanningTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumLeafSpanningTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLeafSpanningTree

@@ -22,6 +22,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,18 @@ noncomputable def dominatingSetPlanarCubicDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET on planar cubic graphs is NP-complete.** Source: Johnson (1984),
-DOMINATING SET [GT2] (Garey and Johnson, unpublished; Kikuno and Kakuda, manuscript). -/
-public theorem_wanted dominatingSetPlanarCubic_npComplete :
-    dominatingSetPlanarCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetPlanarCubicDec
+/-- **DOMINATING SET on planar cubic graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetPlanarCubic_mem_NP :
+    dominatingSetPlanarCubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET on planar cubic graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1984), DOMINATING SET [GT2] (Garey and Johnson,
+unpublished; Kikuno and Kakuda, manuscript). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetPlanarCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetPlanarCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarCubic

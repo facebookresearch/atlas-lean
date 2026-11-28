@@ -21,6 +21,7 @@ FPF automorphisms of order two. The problem of finding involutions without fixed
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Algebra.Order.Group.End
@@ -91,11 +92,17 @@ noncomputable def fixedPointFreeInvolutionDec :
   | some i => decide (WellFormed i ∧ FixedPointFreeInvolutionFeasible i)
   | none => false
 
-/-- **FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2 is NP-complete.** Source: Lubiw (1981). -/
-public theorem_wanted fixedPointFreeInvolution_npComplete :
-    fixedPointFreeInvolutionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fixedPointFreeInvolutionDec
+/-- **FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2 belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted fixedPointFreeInvolution_mem_NP :
+    fixedPointFreeInvolutionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lubiw (1981). -/
+public theorem_wanted satDec_polyManyOneRed_fixedPointFreeInvolution :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fixedPointFreeInvolutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.FixedPointFreeInvolution

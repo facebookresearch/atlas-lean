@@ -20,6 +20,7 @@ batching), entry `1|p-batch;b<n|L_max`: minimal NP-hard in the strong sense.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,17 @@ noncomputable def boundedParallelBatchingMaxLatenessDec :
   | some i => decide (WellFormed i ∧ BoundedParallelBatchingMaxLatenessFeasible i)
   | none => false
 
-/-- **BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`) is NP-complete.**
-Source: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
-public theorem_wanted boundedParallelBatchingMaxLateness_npComplete :
-    boundedParallelBatchingMaxLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedParallelBatchingMaxLatenessDec
+/-- **BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedParallelBatchingMaxLateness_mem_NP :
+    boundedParallelBatchingMaxLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
+public theorem_wanted satDec_polyManyOneRed_boundedParallelBatchingMaxLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedParallelBatchingMaxLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLateness

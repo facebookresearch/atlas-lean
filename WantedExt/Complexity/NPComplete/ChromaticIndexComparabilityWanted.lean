@@ -20,6 +20,7 @@ NP-complete even for COMPARABILITY graphs and for LINE graphs").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def chromaticIndexComparabilityDec :
   | some i => decide (WellFormed i ∧ EdgeColoringFeasible i)
   | none => false
 
-/-- **CHROMATIC INDEX for comparability graphs is NP-complete.**
-Source: Cai and Ellis (1991); de Figueiredo, de Melo, Sasaki and Silva (2022). -/
-public theorem_wanted chromaticIndexComparability_npComplete :
-    chromaticIndexComparabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chromaticIndexComparabilityDec
+/-- **CHROMATIC INDEX for comparability graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted chromaticIndexComparability_mem_NP :
+    chromaticIndexComparabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHROMATIC INDEX for comparability graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cai and Ellis (1991); de Figueiredo, de Melo, Sasaki and
+Silva (2022). -/
+public theorem_wanted satDec_polyManyOneRed_chromaticIndexComparability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chromaticIndexComparabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticIndexComparability

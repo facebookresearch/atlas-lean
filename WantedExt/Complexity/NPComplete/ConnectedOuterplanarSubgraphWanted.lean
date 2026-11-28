@@ -21,6 +21,7 @@ doi:10.1145/800133.804355 (Theorem 10 and the closing remark of Section 4).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -99,12 +100,18 @@ noncomputable def connectedOuterplanarSubgraphDec :
   | some i => decide (WellFormed i ∧ ConnectedOuterplanarSubgraphFeasible i)
   | none => false
 
-/-- **CONNECTED OUTERPLANAR SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979), [GT27],
-comment; Yannakakis (1978), Theorem 10. -/
-public theorem_wanted connectedOuterplanarSubgraph_npComplete :
-    connectedOuterplanarSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedOuterplanarSubgraphDec
+/-- **CONNECTED OUTERPLANAR SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted connectedOuterplanarSubgraph_mem_NP :
+    connectedOuterplanarSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONNECTED OUTERPLANAR SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT27], comment; Yannakakis
+(1978), Theorem 10. -/
+public theorem_wanted satDec_polyManyOneRed_connectedOuterplanarSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedOuterplanarSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedOuterplanarSubgraph

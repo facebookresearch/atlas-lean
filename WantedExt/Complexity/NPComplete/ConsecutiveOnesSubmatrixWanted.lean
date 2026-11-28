@@ -21,6 +21,7 @@ J. Tan and L. Zhang, "The Consecutive Ones Submatrix problem for sparse matrices
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,12 +79,18 @@ noncomputable def consecutiveOnesSubmatrixDec :
       ConsecutiveOnesSubmatrixFeasible i)
   | none => false
 
-/-- **CONSECUTIVE ONES SUBMATRIX is NP-complete.** Source: Garey and Johnson (1979), [SR14];
-Hajiaghayi and Ganjali (2002). -/
-public theorem_wanted consecutiveOnesSubmatrix_npComplete :
-    consecutiveOnesSubmatrixDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L consecutiveOnesSubmatrixDec
+/-- **CONSECUTIVE ONES SUBMATRIX belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted consecutiveOnesSubmatrix_mem_NP :
+    consecutiveOnesSubmatrixDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONSECUTIVE ONES SUBMATRIX.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR14]; Hajiaghayi and Ganjali
+(2002). -/
+public theorem_wanted satDec_polyManyOneRed_consecutiveOnesSubmatrix :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec consecutiveOnesSubmatrixDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsecutiveOnesSubmatrix

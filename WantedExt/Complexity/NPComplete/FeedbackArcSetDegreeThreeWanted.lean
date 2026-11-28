@@ -20,6 +20,7 @@ and Systems, Johns Hopkins University, Baltimore, MD (1977), 91-95.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,17 @@ noncomputable def feedbackArcSetDegreeThreeDec :
   | some i => decide (WellFormed i ∧ FeedbackArcSetFeasible i)
   | none => false
 
-/-- **FEEDBACK ARC SET with total degree at most 3 is NP-complete.** Source: Garey and Johnson
-(1979), [GT8]; Gavril (1977). -/
-public theorem_wanted feedbackArcSetDegreeThree_npComplete :
-    feedbackArcSetDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackArcSetDegreeThreeDec
+/-- **FEEDBACK ARC SET with total degree at most 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackArcSetDegreeThree_mem_NP :
+    feedbackArcSetDegreeThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK ARC SET with total degree at most 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT8]; Gavril (1977). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackArcSetDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackArcSetDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackArcSetDegreeThree

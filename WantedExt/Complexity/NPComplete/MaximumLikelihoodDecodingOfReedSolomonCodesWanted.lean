@@ -17,6 +17,7 @@ IEEE Transactions on Information Theory 51 (2005), 2249-2256, doi:10.1109/TIT.20
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Coding.ReedSolomon
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.Field.ZMod
@@ -132,12 +133,17 @@ noncomputable def maximumLikelihoodDecodingOfReedSolomonCodesDec :
   | some i => decide (WellFormed i ∧ MaximumLikelihoodDecodingOfReedSolomonCodesFeasible i)
   | none => false
 
-/-- **MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES is NP-complete.** Source: Guruswami and
-Vardy (2005). -/
-public theorem_wanted maximumLikelihoodDecodingOfReedSolomonCodes_npComplete :
-    maximumLikelihoodDecodingOfReedSolomonCodesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumLikelihoodDecodingOfReedSolomonCodesDec
+/-- **MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumLikelihoodDecodingOfReedSolomonCodes_mem_NP :
+    maximumLikelihoodDecodingOfReedSolomonCodesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Guruswami and Vardy (2005). -/
+public theorem_wanted satDec_polyManyOneRed_maximumLikelihoodDecodingOfReedSolomonCodes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumLikelihoodDecodingOfReedSolomonCodesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodes

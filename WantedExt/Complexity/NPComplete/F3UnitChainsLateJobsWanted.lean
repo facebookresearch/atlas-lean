@@ -20,6 +20,7 @@ to Brucker and Knust (1999).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,18 @@ noncomputable def f3UnitChainsLateJobsDec :
   | some i => decide (WellFormed i ∧ F3UnitChainsLateJobsFeasible i)
   | none => false
 
-/-- **FLOW SHOP `F3|p_ij=1;chains|ΣU_i` is NP-complete.** Source: Brucker and Knust (1999),
-as recorded in the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted f3UnitChainsLateJobs_npComplete :
-    f3UnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L f3UnitChainsLateJobsDec
+/-- **FLOW SHOP `F3|p_ij=1;chains|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted f3UnitChainsLateJobs_mem_NP :
+    f3UnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FLOW SHOP `F3|p_ij=1;chains|ΣU_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust (1999), as recorded in the Brucker-Knust
+classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_f3UnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec f3UnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.F3UnitChainsLateJobs

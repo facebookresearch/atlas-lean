@@ -23,6 +23,7 @@ machines: `FMPM2||∑ Cᵢ`, minimal NP-hard in the strong sense, Garey et al. (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,12 +103,19 @@ noncomputable def mpmFlowShopTwoMachinesMeanFlowTimeDec :
   | none => false
 
 /-- **MULTI-PURPOSE MACHINE FLOW SHOP WITH TWO MACHINES TO MINIMIZE TOTAL COMPLETION TIME
-(`FMPM2||∑ Cᵢ`) is NP-complete.** Source: Garey, Johnson and Sethi (1976) (`F2||∑ Cᵢ`, the
-special case `μⱼ = {Mⱼ}`); Brucker (2004) (model). -/
-public theorem_wanted mpmFlowShopTwoMachinesMeanFlowTime_npComplete :
-    mpmFlowShopTwoMachinesMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmFlowShopTwoMachinesMeanFlowTimeDec
+(`FMPM2||∑ Cᵢ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted mpmFlowShopTwoMachinesMeanFlowTime_mem_NP :
+    mpmFlowShopTwoMachinesMeanFlowTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTI-PURPOSE MACHINE FLOW SHOP WITH TWO MACHINES TO MINIMIZE TOTAL
+COMPLETION TIME (`FMPM2||∑ Cᵢ`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Garey, Johnson and Sethi (1976) (`F2||∑ Cᵢ`, the special
+case `μⱼ = {Mⱼ}`); Brucker (2004) (model). -/
+public theorem_wanted satDec_polyManyOneRed_mpmFlowShopTwoMachinesMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmFlowShopTwoMachinesMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTime

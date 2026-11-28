@@ -19,6 +19,7 @@ S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,17 @@ noncomputable def integralFlowBundlesDec :
   | some i => decide (WellFormed i ∧ IntegralFlowBundlesFeasible i)
   | none => false
 
-/-- **INTEGRAL FLOW WITH BUNDLES is NP-complete.** Source: Garey and Johnson (1979), [ND36];
-Sahni (1974). -/
-public theorem_wanted integralFlowBundles_npComplete :
-    integralFlowBundlesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integralFlowBundlesDec
+/-- **INTEGRAL FLOW WITH BUNDLES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted integralFlowBundles_mem_NP :
+    integralFlowBundlesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTEGRAL FLOW WITH BUNDLES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND36]; Sahni (1974). -/
+public theorem_wanted satDec_polyManyOneRed_integralFlowBundles :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec integralFlowBundlesDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegralFlowBundles

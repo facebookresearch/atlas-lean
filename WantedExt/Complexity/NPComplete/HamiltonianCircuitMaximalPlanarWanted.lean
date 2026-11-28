@@ -25,6 +25,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIRCUIT.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,13 +88,18 @@ noncomputable def hamiltonianCircuitMaximalPlanarDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on maximal planar graphs is NP-complete.** Source: Wigderson (1982), as
-recorded by Chen (2003) and Chung, Leighton and Rosenberg (1987); Garey and Johnson (1979),
-[GT37]. -/
-public theorem_wanted hamiltonianCircuitMaximalPlanar_npComplete :
-    hamiltonianCircuitMaximalPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitMaximalPlanarDec
+/-- **HAMILTONIAN CIRCUIT on maximal planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitMaximalPlanar_mem_NP :
+    hamiltonianCircuitMaximalPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on maximal planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Wigderson (1982), as recorded by Chen (2003) and Chung,
+Leighton and Rosenberg (1987); Garey and Johnson (1979), [GT37]. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitMaximalPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitMaximalPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitMaximalPlanar

@@ -16,6 +16,7 @@ p-centers", SIAM Journal on Applied Mathematics 37 (1979), 513-538.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,17 +85,19 @@ noncomputable def kCenterDec :
   | some i => decide (WellFormed i ∧ KCenterFeasible i)
   | none => false
 
-/-- **k-CENTER (GENERALIZED, NONMETRIC) is NP-complete.** The decision problem of generalized
-nonmetric k-center on bitstrings is NP-complete: it belongs to NP, and every decision problem in
-NP has a polynomial-time many-one reduction to it.
+/-- **k-CENTER (GENERALIZED, NONMETRIC) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted kCenter_mem_NP :
+    kCenterDec ∈ Cslib.Complexity.NP
 
-Source: O. Kariv and S. L. Hakimi,
-"An algorithmic approach to network location problems. I: The p-centers", SIAM Journal on
-Applied Mathematics 37 (1979), 513-538. -/
-public theorem_wanted kCenter_npComplete :
-    kCenterDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kCenterDec
+/-- **SAT reduces to k-CENTER (GENERALIZED, NONMETRIC).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: O. Kariv and S. L. Hakimi, "An algorithmic approach to
+network location problems. I: The p-centers", SIAM Journal on Applied Mathematics 37 (1979),
+513-538. -/
+public theorem_wanted satDec_polyManyOneRed_kCenter :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kCenterDec
 
 end MetaMathlibExt.Complexity.NPComplete.KCenter

@@ -19,6 +19,7 @@ Theorem 3.2, restating Ballester's result under the individually rational encodi
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -104,12 +105,17 @@ noncomputable def hedonicCoreStablePartitionDec :
   | some i => decide (WellFormed i ∧ HedonicCoreStablePartitionFeasible i)
   | none => false
 
-/-- **CORE STABLE PARTITION EXISTENCE in hedonic games (individually rational encoding) is
-NP-complete.** Source: Ballester (2004); Woeginger (2013), Theorem 3.2. -/
-public theorem_wanted hedonicCoreStablePartition_npComplete :
-    hedonicCoreStablePartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hedonicCoreStablePartitionDec
+/-- **CORE STABLE PARTITION EXISTENCE in hedonic games (individually rational encoding) belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hedonicCoreStablePartition_mem_NP :
+    hedonicCoreStablePartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CORE STABLE PARTITION EXISTENCE in hedonic games (individually rational
+encoding).** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ballester (2004); Woeginger (2013), Theorem 3.2. -/
+public theorem_wanted satDec_polyManyOneRed_hedonicCoreStablePartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hedonicCoreStablePartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.HedonicCoreStablePartition

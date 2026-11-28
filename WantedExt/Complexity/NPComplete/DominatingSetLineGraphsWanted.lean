@@ -21,6 +21,7 @@ in graphs", SIAM Journal on Applied Mathematics 38 (1980), 364-372, doi:10.1137/
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,12 +78,18 @@ noncomputable def dominatingSetLineGraphsDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET is NP-complete for line graphs.** Source: Garey and Johnson (1979), [GT2],
-comment; Johnson, NP-completeness column (1985), Table 1; Yannakakis and Gavril (1980). -/
-public theorem_wanted dominatingSetLineGraphs_npComplete :
-    dominatingSetLineGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetLineGraphsDec
+/-- **DOMINATING SET belongs to NP for line graphs.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetLineGraphs_mem_NP :
+    dominatingSetLineGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET for line graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment; Johnson,
+NP-completeness column (1985), Table 1; Yannakakis and Gavril (1980). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetLineGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetLineGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetLineGraphs

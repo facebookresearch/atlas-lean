@@ -19,6 +19,7 @@ switching networks", SIAM Journal on Computing 10(4) (1981), 702-712, doi:10.113
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -151,12 +152,18 @@ noncomputable def deadlockExposurePacketSwitchingDec :
   | some i => decide (WellFormed i ∧ DeadlockExposurePacketSwitchingFeasible i)
   | none => false
 
-/-- **DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS is NP-complete.** Source: Johnson (1984),
-NP-completeness column; Toueg and Steiglitz (1981). -/
-public theorem_wanted deadlockExposurePacketSwitching_npComplete :
-    deadlockExposurePacketSwitchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L deadlockExposurePacketSwitchingDec
+/-- **DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted deadlockExposurePacketSwitching_mem_NP :
+    deadlockExposurePacketSwitchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEADLOCK EXPOSURE IN PACKET SWITCHING NETWORKS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1984), NP-completeness column; Toueg and Steiglitz
+(1981). -/
+public theorem_wanted satDec_polyManyOneRed_deadlockExposurePacketSwitching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec deadlockExposurePacketSwitchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeadlockExposurePacketSwitching

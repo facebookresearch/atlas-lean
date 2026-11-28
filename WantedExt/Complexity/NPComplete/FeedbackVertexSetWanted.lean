@@ -15,6 +15,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), FEEDBACK V
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,16 +82,18 @@ noncomputable def feedbackVertexSetDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET is NP-complete.** The decision problem FEEDBACK VERTEX SET belongs to
-NP, and every decision problem in NP reduces to FEEDBACK VERTEX SET by a polynomial-time
-many-one reduction.
+/-- **FEEDBACK VERTEX SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSet_mem_NP :
+    feedbackVertexSetDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers
-and Intractability* (1979), FEEDBACK VERTEX SET. -/
-public theorem_wanted feedbackVertexSet_npComplete :
-    feedbackVertexSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetDec
+/-- **SAT reduces to FEEDBACK VERTEX SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), FEEDBACK VERTEX SET. -/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet

@@ -16,6 +16,7 @@ Mathematics 79(5) (2002), 587-591, doi:10.1080/00207160210954.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Metric
@@ -79,11 +80,17 @@ noncomputable def geodeticSetDec :
   | some i => decide (WellFormed i ∧ GeodeticSetFeasible i)
   | none => false
 
-/-- **GEODETIC SET is NP-complete.** Source: Atici (2002). -/
-public theorem_wanted geodeticSet_npComplete :
-    geodeticSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L geodeticSetDec
+/-- **GEODETIC SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted geodeticSet_mem_NP :
+    geodeticSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GEODETIC SET.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Atici (2002). -/
+public theorem_wanted satDec_polyManyOneRed_geodeticSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec geodeticSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeodeticSet

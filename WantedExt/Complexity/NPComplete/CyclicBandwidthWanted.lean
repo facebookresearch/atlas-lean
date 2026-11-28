@@ -21,6 +21,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT40] BANDWIDTH (the linear ver
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def cyclicBandwidthDec :
   | some i => decide (WellFormed i ∧ CyclicBandwidthFeasible i)
   | none => false
 
-/-- **CYCLIC BANDWIDTH is NP-complete.** Source: Leung, Vornberger and Witthoff (1984); Garey and
-Johnson (1979), [GT40] (linear version). -/
-public theorem_wanted cyclicBandwidth_npComplete :
-    cyclicBandwidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cyclicBandwidthDec
+/-- **CYCLIC BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted cyclicBandwidth_mem_NP :
+    cyclicBandwidthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CYCLIC BANDWIDTH.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Leung, Vornberger and Witthoff (1984); Garey and Johnson
+(1979), [GT40] (linear version). -/
+public theorem_wanted satDec_polyManyOneRed_cyclicBandwidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cyclicBandwidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.CyclicBandwidth

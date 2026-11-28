@@ -16,6 +16,7 @@ Research 39 (1991), 616-622, doi:10.1287/opre.39.4.616.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -108,12 +109,17 @@ noncomputable def capacitatedVehicleRoutingTreesDec :
   | some i => decide (WellFormed i ∧ CapacitatedVehicleRoutingTreesFeasible i)
   | none => false
 
-/-- **CAPACITATED VEHICLE ROUTING ON TREES is NP-complete.** Source: Labbé, Laporte and
-Mercure (1991). -/
-public theorem_wanted capacitatedVehicleRoutingTrees_npComplete :
-    capacitatedVehicleRoutingTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L capacitatedVehicleRoutingTreesDec
+/-- **CAPACITATED VEHICLE ROUTING ON TREES belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted capacitatedVehicleRoutingTrees_mem_NP :
+    capacitatedVehicleRoutingTreesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CAPACITATED VEHICLE ROUTING ON TREES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Labbé, Laporte and Mercure (1991). -/
+public theorem_wanted satDec_polyManyOneRed_capacitatedVehicleRoutingTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec capacitatedVehicleRoutingTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedVehicleRoutingTrees

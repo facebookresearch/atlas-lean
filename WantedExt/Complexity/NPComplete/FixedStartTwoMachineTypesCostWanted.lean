@@ -17,6 +17,7 @@ doi:10.1137/0211040, Theorem 2 ("The FST problem is NP-hard in the strong sense"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,12 +102,17 @@ noncomputable def fixedStartTwoMachineTypesCostDec :
   | some i => decide (WellFormed i ∧ FixedStartTwoMachineTypesCostFeasible i)
   | none => false
 
-/-- **SCHEDULING TO MINIMIZE MACHINE COST (two machine types, fixed start times) is
-NP-complete.** Source: Nakajima, Hakimi and Lenstra (1982), Theorem 2. -/
-public theorem_wanted fixedStartTwoMachineTypesCost_npComplete :
-    fixedStartTwoMachineTypesCostDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fixedStartTwoMachineTypesCostDec
+/-- **SCHEDULING TO MINIMIZE MACHINE COST (two machine types, fixed start times) belongs to NP.**
+A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted fixedStartTwoMachineTypesCost_mem_NP :
+    fixedStartTwoMachineTypesCostDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SCHEDULING TO MINIMIZE MACHINE COST (two machine types, fixed start times).**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Nakajima, Hakimi and Lenstra (1982), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_fixedStartTwoMachineTypesCost :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fixedStartTwoMachineTypesCostDec
 
 end MetaMathlibExt.Complexity.NPComplete.FixedStartTwoMachineTypesCost

@@ -16,6 +16,7 @@ Completeness* (1979), CONSTRAINT SATISFACTION; R. Dechter, *Constraint Processin
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,17 +78,19 @@ noncomputable def binaryCspDec :
   | some i => decide (WellFormed i ∧ BinaryCspFeasible i)
   | none => false
 
-/-- **BINARY CONSTRAINT SATISFACTION is NP-complete.** The decision problem BINARY CONSTRAINT
-SATISFACTION over bitstrings belongs to NP, and every decision problem in NP has a
-polynomial-time many-one reduction to it.
+/-- **BINARY CONSTRAINT SATISFACTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted binaryCsp_mem_NP :
+    binaryCspDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability: A Guide to the Theory of NP-Completeness* (1979),
-CONSTRAINT SATISFACTION; R. Dechter, *Constraint Processing* (2003). -/
-public theorem_wanted binaryCsp_npComplete :
-    binaryCspDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L binaryCspDec
+/-- **SAT reduces to BINARY CONSTRAINT SATISFACTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability: A Guide to the Theory of NP-Completeness* (1979), CONSTRAINT SATISFACTION; R.
+Dechter, *Constraint Processing* (2003). -/
+public theorem_wanted satDec_polyManyOneRed_binaryCsp :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec binaryCspDec
 
 end MetaMathlibExt.Complexity.NPComplete.BinaryCsp

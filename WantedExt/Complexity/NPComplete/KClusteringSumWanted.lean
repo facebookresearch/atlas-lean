@@ -24,6 +24,7 @@ and Kenyon).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def kClusteringSumDec :
       ClusteringSumOfDistances.ClusteringSumOfDistancesFeasible i)
   | none => false
 
-/-- **K-CLUSTERING SUM is NP-complete.** Source: Crescenzi and Kann, MINIMUM K-CLUSTERING SUM;
-Fernandez de la Vega and Kenyon (2001). -/
-public theorem_wanted kClusteringSum_npComplete :
-    kClusteringSumDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kClusteringSumDec
+/-- **K-CLUSTERING SUM belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kClusteringSum_mem_NP :
+    kClusteringSumDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-CLUSTERING SUM.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-CLUSTERING SUM; Fernandez de
+la Vega and Kenyon (2001). -/
+public theorem_wanted satDec_polyManyOneRed_kClusteringSum :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kClusteringSumDec
 
 end MetaMathlibExt.Complexity.NPComplete.KClusteringSum

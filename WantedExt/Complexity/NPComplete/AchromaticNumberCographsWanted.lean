@@ -18,6 +18,7 @@ Information Processing Letters 31 (1989), 135-138, doi:10.1016/0020-0190(89)9022
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -80,12 +81,17 @@ noncomputable def achromaticNumberCographsDec :
   | some i => decide (WellFormed i ∧ AchromaticNumber.AchromaticNumberFeasible i)
   | none => false
 
-/-- **ACHROMATIC NUMBER OF COGRAPHS is NP-complete.** Source: Garey and Johnson (1979), [GT5];
-Bodlaender (1989). -/
-public theorem_wanted achromaticNumberCographs_npComplete :
-    achromaticNumberCographsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L achromaticNumberCographsDec
+/-- **ACHROMATIC NUMBER OF COGRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted achromaticNumberCographs_mem_NP :
+    achromaticNumberCographsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ACHROMATIC NUMBER OF COGRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT5]; Bodlaender (1989). -/
+public theorem_wanted satDec_polyManyOneRed_achromaticNumberCographs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec achromaticNumberCographsDec
 
 end MetaMathlibExt.Complexity.NPComplete.AchromaticNumberCographs

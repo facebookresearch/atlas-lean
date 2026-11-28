@@ -18,6 +18,7 @@ doi:10.1145/322344.322351.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -129,12 +130,17 @@ noncomputable def deadlockPotentialDec :
   | some i => decide (WellFormed i ∧ DeadlockPotentialFeasible i)
   | none => false
 
-/-- **DEADLOCK POTENTIAL is NP-complete.** Source: Johnson (1983), NP-completeness column;
-Minoura (1982). -/
-public theorem_wanted deadlockPotential_npComplete :
-    deadlockPotentialDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L deadlockPotentialDec
+/-- **DEADLOCK POTENTIAL belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted deadlockPotential_mem_NP :
+    deadlockPotentialDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEADLOCK POTENTIAL.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983), NP-completeness column; Minoura (1982). -/
+public theorem_wanted satDec_polyManyOneRed_deadlockPotential :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec deadlockPotentialDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeadlockPotential

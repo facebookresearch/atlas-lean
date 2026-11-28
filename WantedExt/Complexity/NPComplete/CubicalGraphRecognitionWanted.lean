@@ -16,6 +16,7 @@ Information and Control 66 (1985), 53-60, doi:10.1016/S0019-9958(85)80012-7.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,12 +76,17 @@ noncomputable def cubicalGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ CubicalGraphRecognitionFeasible i)
   | none => false
 
-/-- **CUBICAL GRAPH RECOGNITION is NP-complete.** Source: Afrati, Papadimitriou and
-Papageorgiou (1985). -/
-public theorem_wanted cubicalGraphRecognition_npComplete :
-    cubicalGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cubicalGraphRecognitionDec
+/-- **CUBICAL GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cubicalGraphRecognition_mem_NP :
+    cubicalGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CUBICAL GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Afrati, Papadimitriou and Papageorgiou (1985). -/
+public theorem_wanted satDec_polyManyOneRed_cubicalGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cubicalGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.CubicalGraphRecognition

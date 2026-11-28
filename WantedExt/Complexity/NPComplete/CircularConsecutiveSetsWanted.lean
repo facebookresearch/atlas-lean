@@ -20,6 +20,7 @@ K. S. Booth, *PQ-Tree Algorithms*, Ph.D. thesis, University of California, Berke
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def circularConsecutiveSetsDec :
   | some i => decide (WellFormed i ∧ CircularConsecutiveSetsFeasible i)
   | none => false
 
-/-- **CIRCULAR CONSECUTIVE SETS is NP-complete.** Source: Garey and Johnson (1979), [SR18],
-comment; Booth (1975). -/
-public theorem_wanted circularConsecutiveSets_npComplete :
-    circularConsecutiveSetsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L circularConsecutiveSetsDec
+/-- **CIRCULAR CONSECUTIVE SETS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted circularConsecutiveSets_mem_NP :
+    circularConsecutiveSetsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CIRCULAR CONSECUTIVE SETS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR18], comment; Booth (1975). -/
+public theorem_wanted satDec_polyManyOneRed_circularConsecutiveSets :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec circularConsecutiveSetsDec
 
 end MetaMathlibExt.Complexity.NPComplete.CircularConsecutiveSets

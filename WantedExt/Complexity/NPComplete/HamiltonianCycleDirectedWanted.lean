@@ -16,6 +16,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), HAMILTONIA
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,17 +90,19 @@ noncomputable def hamiltonianCycleDirectedDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleDirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CYCLE (DIRECTED) is NP-complete.** The decision problem HAMILTONIAN CYCLE
-(DIRECTED) belongs to NP, and every decision problem $L$ in NP has a polynomial-time many-one
-reduction to it.
+/-- **HAMILTONIAN CYCLE (DIRECTED) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCycleDirected_mem_NP :
+    hamiltonianCycleDirectedDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), HAMILTONIAN CIRCUIT (directed); R. M. Karp,
-"Reducibility among combinatorial problems" (1972). -/
-public theorem_wanted hamiltonianCycleDirected_npComplete :
-    hamiltonianCycleDirectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCycleDirectedDec
+/-- **SAT reduces to HAMILTONIAN CYCLE (DIRECTED).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), HAMILTONIAN CIRCUIT (directed); R. M. Karp, "Reducibility among
+combinatorial problems" (1972). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCycleDirected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCycleDirectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleDirected

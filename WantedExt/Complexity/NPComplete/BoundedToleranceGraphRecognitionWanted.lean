@@ -18,6 +18,7 @@ recognition problems are NP-complete", membership in NP citing Hayward and Shami
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def boundedToleranceGraphRecognitionDec :
     decide (ToleranceGraphRecognition.WellFormed i ∧ BoundedToleranceGraphRecognitionFeasible i)
   | none => false
 
-/-- **BOUNDED TOLERANCE GRAPH RECOGNITION is NP-complete.** Source: Mertzios, Sau and Zaks
-(2011). -/
-public theorem_wanted boundedToleranceGraphRecognition_npComplete :
-    boundedToleranceGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedToleranceGraphRecognitionDec
+/-- **BOUNDED TOLERANCE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedToleranceGraphRecognition_mem_NP :
+    boundedToleranceGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOUNDED TOLERANCE GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Mertzios, Sau and Zaks (2011). -/
+public theorem_wanted satDec_polyManyOneRed_boundedToleranceGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedToleranceGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedToleranceGraphRecognition

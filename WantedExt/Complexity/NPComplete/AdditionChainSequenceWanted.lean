@@ -16,6 +16,7 @@ Computing 10 (1981), 638-646, doi:10.1137/0210047.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,17 @@ noncomputable def additionChainSequenceDec :
   | some i => decide (WellFormed i ∧ AdditionChainSequenceFeasible i)
   | none => false
 
-/-- **ADDITION CHAIN FOR A SEQUENCE is NP-complete.** Source: Downey, Leong and Sethi
-(1981). -/
-public theorem_wanted additionChainSequence_npComplete :
-    additionChainSequenceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L additionChainSequenceDec
+/-- **ADDITION CHAIN FOR A SEQUENCE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted additionChainSequence_mem_NP :
+    additionChainSequenceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ADDITION CHAIN FOR A SEQUENCE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Downey, Leong and Sethi (1981). -/
+public theorem_wanted satDec_polyManyOneRed_additionChainSequence :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec additionChainSequenceDec
 
 end MetaMathlibExt.Complexity.NPComplete.AdditionChainSequence

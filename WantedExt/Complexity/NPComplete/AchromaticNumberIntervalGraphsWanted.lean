@@ -18,6 +18,7 @@ Information Processing Letters 31 (1989), 135-138, doi:10.1016/0020-0190(89)9022
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted
@@ -78,12 +79,17 @@ noncomputable def achromaticNumberIntervalGraphsDec :
   | some i => decide (WellFormed i ∧ AchromaticNumber.AchromaticNumberFeasible i)
   | none => false
 
-/-- **ACHROMATIC NUMBER OF INTERVAL GRAPHS is NP-complete.** Source: Garey and Johnson (1979),
-[GT5]; Bodlaender (1989). -/
-public theorem_wanted achromaticNumberIntervalGraphs_npComplete :
-    achromaticNumberIntervalGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L achromaticNumberIntervalGraphsDec
+/-- **ACHROMATIC NUMBER OF INTERVAL GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted achromaticNumberIntervalGraphs_mem_NP :
+    achromaticNumberIntervalGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ACHROMATIC NUMBER OF INTERVAL GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT5]; Bodlaender (1989). -/
+public theorem_wanted satDec_polyManyOneRed_achromaticNumberIntervalGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec achromaticNumberIntervalGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.AchromaticNumberIntervalGraphs

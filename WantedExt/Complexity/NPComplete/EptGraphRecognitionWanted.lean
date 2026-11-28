@@ -22,6 +22,7 @@ definition of an EPT representation used below).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -98,12 +99,18 @@ noncomputable def eptGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ EptGraphRecognitionFeasible i)
   | none => false
 
-/-- **EPT GRAPH RECOGNITION is NP-complete.** Source: Golumbic and Jamison (1985); Boyacı, Ekim,
-Shalom and Zaks, Section 1.2. -/
-public theorem_wanted eptGraphRecognition_npComplete :
-    eptGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L eptGraphRecognitionDec
+/-- **EPT GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted eptGraphRecognition_mem_NP :
+    eptGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EPT GRAPH RECOGNITION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Golumbic and Jamison (1985); Boyacı, Ekim, Shalom and Zaks,
+Section 1.2. -/
+public theorem_wanted satDec_polyManyOneRed_eptGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec eptGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.EptGraphRecognition

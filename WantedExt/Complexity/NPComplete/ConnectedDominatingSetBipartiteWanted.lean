@@ -25,6 +25,7 @@ NP-Completeness*, W. H. Freeman (1979), CONNECTED DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,18 @@ noncomputable def connectedDominatingSetBipartiteDec :
   | some i => decide (WellFormed i ∧ ConnectedDominatingSetFeasible i)
   | none => false
 
-/-- **CONNECTED DOMINATING SET on bipartite graphs is NP-complete.** Source: Müller and
-Brandstädt (1987); Pfaff, Laskar and Hedetniemi (1983). -/
-public theorem_wanted connectedDominatingSetBipartite_npComplete :
-    connectedDominatingSetBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedDominatingSetBipartiteDec
+/-- **CONNECTED DOMINATING SET on bipartite graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted connectedDominatingSetBipartite_mem_NP :
+    connectedDominatingSetBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONNECTED DOMINATING SET on bipartite graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Müller and Brandstädt (1987); Pfaff, Laskar and Hedetniemi
+(1983). -/
+public theorem_wanted satDec_polyManyOneRed_connectedDominatingSetBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedDominatingSetBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSetBipartite

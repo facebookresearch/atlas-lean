@@ -20,6 +20,7 @@ doi:10.1137/0134014.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,18 @@ noncomputable def directedEliminationOrderingDec :
   | some i => decide (WellFormed i ∧ DirectedEliminationOrderingFeasible i)
   | none => false
 
-/-- **DIRECTED ELIMINATION ORDERING is NP-complete.** Source: Garey and Johnson (1979),
-[GT46]; Rose and Tarjan (1978). -/
-public theorem_wanted directedEliminationOrdering_npComplete :
-    directedEliminationOrderingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L directedEliminationOrderingDec
+/-- **DIRECTED ELIMINATION ORDERING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted directedEliminationOrdering_mem_NP :
+    directedEliminationOrderingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DIRECTED ELIMINATION ORDERING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT46]; Rose and Tarjan (1978).
+-/
+public theorem_wanted satDec_polyManyOneRed_directedEliminationOrdering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec directedEliminationOrderingDec
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedEliminationOrdering

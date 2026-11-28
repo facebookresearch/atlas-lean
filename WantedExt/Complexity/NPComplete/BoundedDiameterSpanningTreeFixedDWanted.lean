@@ -19,6 +19,7 @@ EXACT COVER BY 3-SETS).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,13 +83,18 @@ noncomputable def boundedDiameterSpanningTreeFixedDDec (D : ℕ) :
   | some i => decide (WellFormed D i ∧ BoundedDiameterSpanningTreeFeasible i)
   | none => false
 
-/-- **BOUNDED DIAMETER SPANNING TREE is NP-complete for every fixed `D ≥ 4`, even with edge
-weights 1 or 2.** Source: Garey and Johnson (1979), [ND4], comment (Garey and Johnson,
-unpublished). -/
-public theorem_wanted boundedDiameterSpanningTreeFixedD_npComplete (D : ℕ) (hD : 4 ≤ D) :
-    boundedDiameterSpanningTreeFixedDDec D ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (boundedDiameterSpanningTreeFixedDDec D)
+/-- **BOUNDED DIAMETER SPANNING TREE belongs to NP for every fixed `D ≥ 4`, even with edge weights
+1 or 2.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedDiameterSpanningTreeFixedD_mem_NP (D : ℕ) (hD : 4 ≤ D) :
+    boundedDiameterSpanningTreeFixedDDec D ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOUNDED DIAMETER SPANNING TREE for every fixed `D ≥ 4`, even with edge
+weights 1 or 2.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND4], comment (Garey and
+Johnson, unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_boundedDiameterSpanningTreeFixedD (D : ℕ) (hD : 4 ≤ D) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (boundedDiameterSpanningTreeFixedDDec D)
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedDiameterSpanningTreeFixedD

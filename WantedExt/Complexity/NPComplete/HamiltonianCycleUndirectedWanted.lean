@@ -16,6 +16,7 @@ M. Karp, "Reducibility among combinatorial problems" (1972).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -47,17 +48,19 @@ reduction from every language in `NP`
 -/
 
 
-/-- **HAMILTONIAN CYCLE (UNDIRECTED) is NP-complete.** The decision problem HAMILTONIAN CYCLE
-(UNDIRECTED) belongs to NP, and every decision problem in NP has a polynomial-time many-one
-reduction to it.
+/-- **HAMILTONIAN CYCLE (UNDIRECTED) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCycleUndirected_mem_NP :
+    hamiltonianCycleUndirectedDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), HAMILTONIAN CIRCUIT; R. M. Karp, "Reducibility
-among combinatorial problems" (1972). -/
-public theorem_wanted hamiltonianCycleUndirected_npComplete :
-    hamiltonianCycleUndirectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCycleUndirectedDec
+/-- **SAT reduces to HAMILTONIAN CYCLE (UNDIRECTED).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), HAMILTONIAN CIRCUIT; R. M. Karp, "Reducibility among combinatorial
+problems" (1972). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCycleUndirected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCycleUndirectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected

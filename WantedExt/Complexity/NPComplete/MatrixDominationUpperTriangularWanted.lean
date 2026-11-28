@@ -20,6 +20,7 @@ Mathematics 38 (1980), 364-372, doi:10.1137/0138030 (the reference Garey and Joh
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,12 +72,18 @@ noncomputable def matrixDominationUpperTriangularDec :
   | some i => decide (WellFormed i ∧ UpperTriangular i ∧ MatrixDominationFeasible i)
   | none => false
 
-/-- **MATRIX DOMINATION is NP-complete for upper triangular matrices.** Source: Garey and
-Johnson (1979), [MS12], comment; Yannakakis and Gavril (1980). -/
-public theorem_wanted matrixDominationUpperTriangular_npComplete :
-    matrixDominationUpperTriangularDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L matrixDominationUpperTriangularDec
+/-- **MATRIX DOMINATION belongs to NP for upper triangular matrices.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted matrixDominationUpperTriangular_mem_NP :
+    matrixDominationUpperTriangularDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MATRIX DOMINATION for upper triangular matrices.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MS12], comment; Yannakakis and
+Gavril (1980). -/
+public theorem_wanted satDec_polyManyOneRed_matrixDominationUpperTriangular :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec matrixDominationUpperTriangularDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatrixDominationUpperTriangular

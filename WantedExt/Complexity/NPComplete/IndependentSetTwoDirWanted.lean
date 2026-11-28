@@ -22,6 +22,7 @@ set": NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,18 @@ noncomputable def independentSetTwoDirDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on 2-DIR graphs is NP-complete.** Source: Kratochvíl and Nešetřil (1990),
-Theorem 1; ISGCI (`gc_864`); Garey and Johnson (1979), [GT20] (parent problem). -/
-public theorem_wanted independentSetTwoDir_npComplete :
-    independentSetTwoDirDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetTwoDirDec
+/-- **INDEPENDENT SET on 2-DIR graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted independentSetTwoDir_mem_NP :
+    independentSetTwoDirDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on 2-DIR graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kratochvíl and Nešetřil (1990), Theorem 1; ISGCI
+(`gc_864`); Garey and Johnson (1979), [GT20] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetTwoDir :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetTwoDirDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetTwoDir

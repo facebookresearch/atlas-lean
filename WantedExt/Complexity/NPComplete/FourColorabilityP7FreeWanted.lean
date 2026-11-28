@@ -18,6 +18,7 @@ Combinatorics 51 (2016), 336-346, doi:10.1016/j.ejc.2015.06.005.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -73,12 +74,17 @@ noncomputable def fourColorabilityP7FreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **4-COLORABILITY OF P7-FREE GRAPHS is NP-complete.** Source: Garey and Johnson (1979), [GT4];
-Huang (2016). -/
-public theorem_wanted fourColorabilityP7Free_npComplete :
-    fourColorabilityP7FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fourColorabilityP7FreeDec
+/-- **4-COLORABILITY OF P7-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted fourColorabilityP7Free_mem_NP :
+    fourColorabilityP7FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 4-COLORABILITY OF P7-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Huang (2016). -/
+public theorem_wanted satDec_polyManyOneRed_fourColorabilityP7Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fourColorabilityP7FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.FourColorabilityP7Free
