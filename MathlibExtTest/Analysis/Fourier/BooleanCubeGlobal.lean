@@ -9,13 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Fourier.BooleanCubeGlobal
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Regression tests for global functions on the p-biased cube -/
 
 namespace BooleanCube
 
+open MeasureTheory StatMech
 open scoped BigOperators
+
+local notation "biasedLaw(" p ")" =>
+  bernoulliProductMeasure (Subtype.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
+    (le_of_lt (And.right (Subtype.property p)))
 
 private noncomputable def quarter : Set.Ioo (0 : ℝ) 1 := ⟨1 / 4, by norm_num⟩
 private noncomputable def half : Set.Ioo (0 : ℝ) 1 := ⟨1 / 2, by norm_num⟩
@@ -24,10 +30,14 @@ private def bit (x : BoolCube 1) : Bool := x 0
 private def notBit (x : BoolCube 1) : Bool := !x 0
 private def score (b : Bool) : ℝ := if b then 1 else 0
 
--- Compute the one-bit law by enumerating both assignments, independently of globalness.
-private theorem biasedExpect_one (p : Set.Ioo (0 : ℝ) 1) (f : BoolCube 1 → ℝ) :
-    biasedExpect p f = p * f (fun _ => true) + (1 - p) * f (fun _ => false) := by
-  rw [biasedExpect_eq_sum]
+-- Enumerate both one-bit configurations directly using the existing law's singleton masses.
+private theorem integral_one_bit (p : Set.Ioo (0 : ℝ) 1) (f : BoolCube 1 → ℝ) :
+    (∫ y : BoolCube 1, f y ∂biasedLaw(p)) = p * f (fun _ => true) + (1 - p) * f (fun _ => false) := by
+  let q : NNReal := ⟨p, p.property.1.le⟩
+  have hq : q ≤ 1 := p.property.2.le
+  change (∫ y : BoolCube 1, f y ∂bernoulliProductMeasure q hq) = _
+  have hf : Integrable f (bernoulliProductMeasure q hq) := Integrable.of_finite
+  rw [integral_fintype hf]
   let e : BoolCube 1 ≃ Bool := Equiv.funUnique _ _
   calc
     _ = ∑ b : Bool, (if b then (p : ℝ) else 1 - p) * f (fun _ => b) := by
@@ -35,10 +45,20 @@ private theorem biasedExpect_one (p : Set.Ioo (0 : ℝ) 1) (f : BoolCube 1 → �
       have hy : (fun _ : Fin 1 => y 0) = y := by
         funext j
         rw [Subsingleton.elim j (0 : Fin 1)]
-      change _ = (if y 0 then (p : ℝ) else 1 - p) * f (fun _ => y 0)
-      rw [hy]
-      simp
+      change (bernoulliProductMeasure q hq).real {y} • f y =
+        (if y 0 then (p : ℝ) else 1 - p) * f (fun _ => y 0)
+      rw [hy, bernoulliProductMeasure.real_singleton (p := q) (hp := hq) y,
+        Fin.prod_univ_one, bernoulliMeasure_real_singleton q hq (y 0), smul_eq_mul]
+      rfl
     _ = _ := by simp [Fintype.univ_bool]
+
+private theorem integral_biased_const {n : ℕ} (p : Set.Ioo (0 : ℝ) 1) (c : ℝ) :
+    (∫ _ : BoolCube n, c ∂biasedLaw(p)) = c := by
+  let q : NNReal := ⟨p, p.property.1.le⟩
+  have hq : q ≤ 1 := p.property.2.le
+  change (∫ _ : BoolCube n, c ∂bernoulliProductMeasure q hq) = c
+  let _ : IsProbabilityMeasure (bernoulliProductMeasure (E := Fin n) q hq) := inferInstance
+  simp
 
 private theorem one_finset_cases (S : Finset (Fin 1)) : S = ∅ ∨ S = {0} := by
   by_cases h : (0 : Fin 1) ∈ S
@@ -50,11 +70,16 @@ private theorem one_finset_cases (S : Finset (Fin 1)) : S = ∅ ∨ S = {0} := b
     intro j
     simpa [Subsingleton.elim j (0 : Fin 1)] using h
 
-private theorem singleton_assignment (a : (↑({0} : Finset (Fin 1)) : Set (Fin 1)) → Bool) :
-    a = fun _ => a ⟨0, by simp⟩ := by
+@[simp] private theorem extendOff_empty_test {n : ℕ} (y : BoolCube n)
+    (a : (∅ : Finset (Fin n)) → Bool) : extendOff ∅ y a = y := by
   funext j
-  congr 1
-  exact Subsingleton.elim _ _
+  simp [extendOff_apply]
+
+-- The specified bit is overwritten, and the other bit is left alone.
+example (y : BoolCube 2) :
+    extendOff ({0} : Finset (Fin 2)) y (fun _ => true) 0 = true ∧
+      extendOff ({0} : Finset (Fin 2)) y (fun _ => true) 1 = y 1 := by
+  simp [extendOff_apply]
 
 -- Fixing `true` decreases the negated bit's measure from 3/4 to zero.
 example : IsMeasureGlobal quarter 1 0 notBit := by
@@ -62,30 +87,24 @@ example : IsMeasureGlobal quarter 1 0 notBit := by
   intro S _
   rcases one_finset_cases S with rfl | rfl
   · simp
-  · simp [biasedExpect_one, notBit, quarter, Function.update_self]
-    exact inv_le_one_of_one_le₀ (by norm_num)
+  · simp only [integral_one_bit quarter]
+    norm_num [notBit, extendOff_apply, quarter]
 
 -- For the bit itself the exact additive threshold is 3/4, not zero.
 example : IsMeasureGlobal quarter 1 (3 / 4) bit := by
   constructor
   intro S _
   rcases one_finset_cases S with rfl | rfl
-  · simp [bit, biasedExpect_one, quarter]
+  · simp only [extendOff_empty_test, le_add_iff_nonneg_right]
     norm_num
-  · have hr (y : BoolCube 1) :
-        restrict (fun z => if bit z then (1 : ℝ) else 0) {0} (fun _ => true) y = 1 := by
-      rw [restrict_singleton]
-      simp [bit]
-    have hb : biasedExpect quarter (fun y => if bit y then (1 : ℝ) else 0) = 1 / 4 := by
-      rw [biasedExpect_one]
-      norm_num [quarter, bit]
-    rw [funext hr, biasedExpect_const, hb]
-    norm_num
+  · simp only [integral_one_bit quarter]
+    norm_num [bit, extendOff_apply, quarter]
 
 example : ¬ IsMeasureGlobal quarter 1 0 bit := by
   intro h
   have H := h.le_of_card_le {0} (by simp)
-  norm_num [bit, biasedExpect_one, quarter, Function.update_self] at H
+  simp only [integral_one_bit quarter] at H
+  norm_num [bit, extendOff_apply, quarter] at H
 
 -- Even when r = 0 the empty restriction is checked.
 example : ¬ IsMeasureGlobal quarter 0 (-1) (fun _ : BoolCube 0 => false) := by
@@ -98,14 +117,15 @@ example : IsRestrictionNormGlobal quarter 0 (1 / 2) (score ∘ bit) := by
   constructor
   intro S hS a
   obtain rfl := Finset.card_eq_zero.mp (Nat.le_zero.mp hS)
-  simp only [restrict_empty, biasedExpect_one, Function.comp_apply, bit, score, quarter]
-  norm_num
+  simp only [extendOff_empty_test, integral_one_bit quarter, Function.comp_apply, bit, score]
+  norm_num [quarter]
 
 -- Fixing `false` makes the negated bit the constant 1, which fails the norm bound.
 example : ¬ IsRestrictionNormGlobal quarter 1 (9 / 10) (score ∘ notBit) := by
   intro h
   have H := h.le_of_card_le {0} (by simp) (fun _ => false)
-  norm_num [biasedExpect_one, notBit, score, Function.update_self, quarter] at H
+  simp only [integral_one_bit quarter] at H
+  norm_num [notBit, score, extendOff_apply, quarter] at H
 
 -- At the boundary ε = 1 both singleton assignments satisfy the norm bound.
 example : IsRestrictionNormGlobal quarter 1 1 (score ∘ notBit) := by
@@ -113,17 +133,13 @@ example : IsRestrictionNormGlobal quarter 1 1 (score ∘ notBit) := by
   intro S _ a
   rcases one_finset_cases S with rfl | rfl
   · rw [Real.sqrt_le_iff]
-    norm_num [biasedExpect_one, notBit, score, quarter]
-  · let b := a ⟨0, by simp⟩
-    have ha : a = fun _ => b := singleton_assignment a
-    have hr : restrict (score ∘ notBit) ({0} : Finset (Fin 1)) a = fun _ => score (!b) := by
-      rw [ha]
-      funext y
-      rw [restrict_singleton]
-      simp [notBit]
-    change Real.sqrt (biasedExpect quarter
-      (fun y => restrict (score ∘ notBit) ({0} : Finset (Fin 1)) a y ^ 2)) ≤ 1
-    rw [hr, biasedExpect_const]
+    simp only [extendOff_empty_test, integral_one_bit quarter]
+    norm_num [notBit, score, quarter]
+  · rw [Real.sqrt_le_iff]
+    let b := a ⟨0, by simp⟩
+    have hbit (y : BoolCube 1) : notBit (extendOff {0} y a) = !b := by
+      simp [notBit, extendOff_apply, b]
+    simp only [Function.comp_apply, hbit, integral_biased_const quarter]
     cases b <;> norm_num [score]
 
 example : ¬ IsRestrictionNormGlobal quarter 0 (-1) (fun _ : BoolCube 0 => 0) := by
@@ -132,27 +148,32 @@ example : ¬ IsRestrictionNormGlobal quarter 0 (-1) (fun _ : BoolCube 0 => 0) :=
   norm_num at H
 
 -- Compute the squared indicator moment from the two masses.
-example : Real.sqrt (biasedExpect quarter (fun x => (score (bit x)) ^ 2)) ^ 2 = 1 / 4 := by
-  rw [biasedExpect_one]
+example : Real.sqrt (∫ x : BoolCube 1, (score (bit x)) ^ 2 ∂biasedLaw(quarter)) ^ 2 = 1 / 4 := by
+  rw [integral_one_bit]
   norm_num [bit, score, quarter]
 
 -- The empty influence is the original second moment, even on a zero-dimensional cube.
 example : generalizedInfluence quarter (fun _ : BoolCube 0 => 2) ∅ = 4 := by
+  rw [generalizedInfluence_empty, integral_biased_const quarter]
   norm_num
 
 example : generalizedInfluence quarter (score ∘ bit) ∅ = 1 / 4 := by
-  norm_num [biasedExpect_one, bit, score, quarter]
+  rw [generalizedInfluence_empty, integral_one_bit quarter]
+  norm_num [bit, score, quarter]
 
 -- A coordinate has its own singleton influence 1 and a different singleton influence 0.
 example : generalizedInfluence quarter (fun x : BoolCube 2 => score (x 0)) {0} = 1 := by
-  simp [generalizedInfluence_singleton, score, Function.update_self]
+  simp only [generalizedInfluence_singleton, Function.update_self, integral_biased_const quarter]
+  norm_num [score]
 
 example : generalizedInfluence quarter (fun x : BoolCube 2 => score (x 0)) {1} = 0 := by
   simp [generalizedInfluence_singleton]
 
 -- Check the uniform normalization independently by computing both influences.
 example : generalizedInfluence half (score ∘ bit) {0} = 1 := by
-  simp [generalizedInfluence_singleton, score, bit, Function.update_self]
+  simp only [generalizedInfluence_singleton, Function.comp_apply, bit, Function.update_self,
+    integral_biased_const half]
+  norm_num [score]
 
 example : boolInfluence (score ∘ bit) 0 = 1 / 4 := by
   rw [boolInfluence_eq_sum_sq]
@@ -172,7 +193,7 @@ example : boolInfluence (score ∘ bit) 0 = 1 / 4 := by
     cases x 0 <;> norm_num
   simp only [hsq, Fintype.expect_const]
 
--- A two-coordinate XOR has signed alternating difference -2, so D_{\u007b0,1\u007d} is -1/2 at p = 1/2.
+-- A two-coordinate XOR has signed alternating difference -2, so D_{0,1} is -1/2 at p = 1/2.
 private def xorScore (x : BoolCube 2) : ℝ := score (xor (x 0) (x 1))
 
 example (y : BoolCube 2) : biasedDerivative half xorScore {0, 1} y = -1 / 2 := by
@@ -188,7 +209,7 @@ example : generalizedInfluence half (score ∘ bit) {0} = 4 * boolInfluence (sco
   generalizedInfluence_singleton_half half rfl _ _
 
 example (h : IsRestrictionNormGlobal quarter 1 1 (score ∘ notBit)) :
-    biasedExpect quarter (restrict (score ∘ notBit) {0} (fun _ => false)) ≤ 1 := by
+    (∫ y : BoolCube 1, score (notBit (extendOff {0} y (fun _ => false))) ∂biasedLaw(quarter)) ≤ 1 := by
   simpa [score, Function.comp_def] using
     (isRestrictionNormGlobal_indicator_iff quarter 1 (by norm_num : (0 : ℝ) ≤ 1) notBit).1
       h {0} (by simp) (fun _ => false)
