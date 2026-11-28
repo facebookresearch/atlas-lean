@@ -114,6 +114,16 @@ public def IsUncommonOverFiniteGroup (G : Type*) [AddCommGroup G] [Fintype G]
         ∑ c, ∑ x ∈ univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0), ∏ i, w c (x i) <
       ((univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0)).card : ℝ)
 
+/-- **Weights witnessing finite-group uncommonness.** An uncommon equation over `G` has
+nonnegative colour weights summing to one at every point, with a weighted monochromatic count
+strictly below the uniform baseline. -/
+public lemma IsUncommonOverFiniteGroup.exists_weights {G : Type*} [AddCommGroup G] [Fintype G]
+    [DecidableEq G] {k : ℕ} {a : Fin k → ℤ} {r : ℕ} (h : IsUncommonOverFiniteGroup G a r) :
+    ∃ w : Fin r → G → ℝ, (∀ c x, 0 ≤ w c x) ∧ (∀ x, ∑ c, w c x = 1) ∧
+      (r : ℝ) ^ (k - 1) *
+          ∑ c, ∑ x ∈ univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0), ∏ i, w c (x i) <
+        ((univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0)).card : ℝ) := h
+
 /-- **No equation is 1-uncommon over a finite abelian group.** For every finite abelian group
 $G$, every $k \ge 0$ and all integers $a_1, \dots, a_k$, the equation
 $a_1 x_1 + \dots + a_k x_k = 0$ is not $1$-uncommon over $G$.

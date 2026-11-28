@@ -42,19 +42,22 @@ example : 9 * ((schurSolutions 2).filter (mono (fun z => if z = 1 then 0 else (1
 example (N : ℕ) : ∃ n ≥ N, ∃ χ : ℤ → Fin 3,
     9 * ((schurSolutions n).filter (fun x => ∀ i j, χ (x i) = χ (x j))).card <
       (schurSolutions n).card := by
-  obtain ⟨ε, hε, hf⟩ := isUncommonOverIntegers_of_odd 1 (by decide) schur (by decide)
-    ⟨2, 0, by decide, by decide⟩ 3 (by decide)
+  obtain ⟨ε, hε, hf⟩ := (uncommon_iff schur).mp
+    (isUncommonOverIntegers_of_odd 1 (by decide) schur (by decide)
+      ⟨2, 0, by decide, by decide⟩ 3 (by decide))
   obtain ⟨n, hn, χ, hχ⟩ := frequently_atTop.mp hf N
   refine ⟨n, hn, χ, ?_⟩
   have eqn (x : Fin 3 → ℤ) : (∑ i, schur i * x i = 0) ↔ x 0 + x 1 = x 2 := by
     simp [schur, Fin.sum_univ_succ]
     omega
-  simp only [eqn] at hχ
+  have hsol : solutions schur n = schurSolutions n := by
+    ext x
+    simp [mem_solutions, schurSolutions, eqn]
+  rw [hsol] at hχ
   have bound : (1 - ε) * (schurSolutions n).card ≤ (schurSolutions n).card :=
     mul_le_of_le_one_left (Nat.cast_nonneg _) (sub_le_self _ hε.le)
   have h := hχ.trans_le bound
   norm_num at h
-  simp only [schurSolutions, filter_filter]
   exact_mod_cast h
 
 -- A nonprimitive equation with a negative pivot; every constant tuple is a solution.

@@ -318,7 +318,8 @@ public theorem isUncommonOverIntegers_of_odd (m : ℕ) (hm : 1 ≤ m)
     intro hz
     exact ha 0 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
       ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hz) (by simpa using hlt 0))
-  obtain ⟨w, hw, hsum, hdeficit⟩ := isUncommonOverFiniteGroup_of_odd (ZMod p) m hm a hcop r hr
+  obtain ⟨w, hw, hsum, hdeficit⟩ :=
+    (isUncommonOverFiniteGroup_of_odd (ZMod p) m hm a hcop r hr).exists_weights
   let T := modularSolutions a p
   let R : ℝ := (r : ℝ) ^ (k - 1)
   let W (u : Fin k → ZMod p) := ∑ c, ∏ i, w c (u i)

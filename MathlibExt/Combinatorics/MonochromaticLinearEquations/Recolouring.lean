@@ -61,8 +61,11 @@ public lemma mem_repeats {k : ℕ} {s : Finset (Fin k → ℤ)} {x : Fin k → �
   classical
   simp [repeats]
 
--- When two entries coincide, dropping one of them and any third entry determines the tuple.
-private lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0) (n : ℕ) :
+/-- **Upper bound for solutions with repeated entries.** For `k ≥ 3` and nonzero coefficients,
+there are at most `k ^ 2 * n ^ (k - 2)` solutions in `[1, n]` with two equal coordinates.
+Once a coincident pair is fixed, omitting one of its indices and any third index leaves
+coordinates that determine the whole tuple. -/
+public lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0) (n : ℕ) :
     (repeats (solutions a n)).card ≤ k ^ 2 * n ^ (k - 2) := by
   classical
   let s := solutions a n
