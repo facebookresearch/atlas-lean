@@ -39,14 +39,16 @@ import Mathlib.Tactic.Measurability.Init
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
-# Regular real frame from half-circle directions
+# Real two-row matrices from half-circle directions
 
 For `j∈Fin n`, the two real frame entries are `F_n(0,j)=cos(πj/n)/√n` and
 `F_n(1,j)=sin(πj/n)/√n`. For `n≥2`, the row Gram matrix is `(1/2)I₂`. For `n>0`, each column has
 squared Euclidean norm `1/n`.
 
-The case `n=0` is the empty-column frame. These are the half-circle equal-norm tight-frame
-formulas in arXiv 2608.08836, equations (21)–(23).
+The formula defines a total two-row matrix for every n. The case `n=0` has no columns,
+and `n=1` has only the column `(1,0)`; neither is a frame for ℝ². For `n≥2`, the columns
+form an equal-norm tight frame for ℝ². The half-circle tight-frame formulas in this range
+are stated in arXiv 2608.08836, equations (21)–(23).
 -/
 
 @[expose] public section
@@ -55,9 +57,11 @@ namespace Real
 
 open Finset
 
-/-- **Real two-row frame of equally spaced half-circle directions.** For `n∈ℕ`,
+/-- **Real two-row matrix of equally spaced half-circle directions.** For every `n∈ℕ`,
 `regularTwoFrame n` has entries `cos(πj/n)/√n` in row zero and `sin(πj/n)/√n` in row one,
-for `j∈Fin n`. The empty-column case `n=0` is included. -/
+for `j∈Fin n`. Its columns form a tight frame for ℝ² when `n≥2`. The total definition also
+includes the empty matrix at `n=0` and the single column `(1,0)` at `n=1`, which are not
+frames for ℝ². -/
 public noncomputable def regularTwoFrame (n : ℕ) : Fin 2 → Fin n → ℝ :=
   fun r j =>
     if r.val = 0 then
@@ -496,8 +500,9 @@ public theorem regularTwoFrame_gram (n : ℕ) (hn : 2 ≤ n) (r s : Fin 2) :
         _ = 0 := by simp
     · exact absurd rfl hrs
 
-/-- **Reciprocal column squared norm of the regular real two-frame.** For `n>0`, each column
-`j∈Fin n` satisfies `Σ_r∈Fin 2 (regularTwoFrame n r j)²=1/n`. -/
+/-- **Reciprocal column squared norm of the regular real two-row matrix.** For `n>0`, each
+column `j∈Fin n` satisfies `Σ_r∈Fin 2 (regularTwoFrame n r j)²=1/n`. This includes `n=1`;
+the columns form a tight frame for ℝ² only when `n≥2`. -/
 public theorem regularTwoFrame_row_norm (n : ℕ) (hn : 0 < n) (j : Fin n) :
     (∑ r : Fin 2, (regularTwoFrame n r j) ^ 2) = 1 / (n : ℝ) := by
   have _hn0 : 0 < n := hn
