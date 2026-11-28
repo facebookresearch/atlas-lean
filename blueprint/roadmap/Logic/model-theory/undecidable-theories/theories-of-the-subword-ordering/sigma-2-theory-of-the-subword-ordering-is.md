@@ -8,7 +8,7 @@ Whether an $\exists^*\forall^*$ sentence about words ordered by the subsequence 
 2. the truth problem for the pure logic (with $\sqsubseteq$ only) is undecidable even for $\Sigma_2$ sentences, with the alphabet part of the input (Theorem 4.1);
 3. there is a fixed alphabet $A$ such that the truth problem for $\Sigma_2$ sentences of the pure logic over $A^*$ is undecidable (Theorem 4.6).
 
-In particular the $\mathrm{FO}^3$ theory is undecidable, whereas the $\Sigma_1$ theory (NP-complete) and the $\mathrm{FO}^2$ theory are decidable, so these thresholds are sharp.
+In particular the $\mathrm{FO}^3$ theory of the basic logic is undecidable, whereas its $\mathrm{FO}^2$ theory is decidable; the $\Sigma_1$ theory of the pure logic is decidable (NP-complete), so clauses 2 and 3 are sharp, while with constants already the $\Sigma_1$ theory is [undecidable](sigma-1-theory-of-the-subword-ordering-is.md).
 
 ## Depends on
 
