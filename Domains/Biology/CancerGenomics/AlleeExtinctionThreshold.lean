@@ -50,7 +50,7 @@ threshold is slower than saturation near `K`.
 
 ## References
 
-* F. Bastian, H. Alkhayuon, K. Mulchrone, M. O'Riordain,
+* F. Bastian, H. Alkhayuon, K. Mulchrone, M. O'Riordain, S. M. Wieczorek,
   "Cancer model with moving extinction threshold reproduces real cancer data",
   Journal of The Royal Society Interface 22(231) (2025), 20240844,
   <https://doi.org/10.1098/rsif.2024.0844>. Preprint arXiv:2506.05992, Section 2.2.2,
