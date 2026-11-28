@@ -13,7 +13,7 @@ evaluated on $(T, \tau, i)$ for a *stuttering temporal team* $(T, \tau)$, that i
 ## Depends on
 
 - [Formulas of linear temporal logic](../../linear-temporal-logic/formula.md)
-- [Hyperproperties, hypersafety and k-safety](../hyperproperties-hypersafety-and-k-safety.md)
+- [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
 - [CTL formulas](../../computation-tree-logic/formula.md)
 
 ## Proof depends on
