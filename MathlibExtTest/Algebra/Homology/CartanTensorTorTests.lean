@@ -118,7 +118,8 @@ private def sumDetector : (kunnethTorResolutionComplex (R := ℤ) L P 0).X 0 ⟶
   (biproduct.π family pairZero).f 0 ≫ detector
 
 private theorem sum_value : sumDetector.hom sumTerm = 6 := by
-  have h : biproduct.ι family pairZero ≫ biproduct.π family pairZero = 𝟙 S := by simp
+  have h : biproduct.ι family pairZero ≫ biproduct.π family pairZero = 𝟙 S :=
+    biproduct.ι_π_self family pairZero
   have hf := congrArg (fun f : S ⟶ S => f.f 0) h
   have hv := ConcreteCategory.congr_hom hf tensorTerm
   change ((biproduct.π family pairZero).f 0).hom

@@ -73,11 +73,14 @@ private theorem totalGenerator_value : (P.totalAugmentation.f 0).hom totalGenera
 private def twice : L ⟶ L :=
   ChainComplex.ofHom (fun _ => ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)) (by
     intro n
-    rw [ChainComplex.of_d, ChainComplex.of_d]
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    simp [smul_eq_mul])
+    let f : N ⟶ N := ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)
+    calc
+      f ≫ L.d (n + 1) n = f ≫ (0 : N ⟶ N) :=
+        congrArg (fun d : N ⟶ N => f ≫ d) (differential_zero (n + 1) n)
+      _ = 0 := comp_zero
+      _ = (0 : N ⟶ N) ≫ f := zero_comp.symm
+      _ = L.d (n + 1) n ≫ f :=
+        congrArg (fun d : N ⟶ N => d ≫ f) (differential_zero (n + 1) n).symm)
 
 private def comparison : CartanEilenbergResolution.Hom P P twice :=
   Classical.choice (CartanEilenbergResolution.nonempty_hom P P twice)
