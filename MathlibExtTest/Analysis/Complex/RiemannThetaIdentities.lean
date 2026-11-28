@@ -88,3 +88,14 @@ example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.upperHalfSpace g)
     0 m₂
   have h0 : (ofReal ∘ (0 : Fin g → ℝ) : Fin g → ℂ) = 0 := funext fun _ ↦ by simp
   simpa [h0] using h
+
+-- The translate formula at `z = 0` with both characteristic vectors, whose phase
+-- `exp(iπ ᵗm₁ τ m₁ + 2iπ ᵗm₁ m₂)` has the mixed term `2iπ ᵗm₁ m₂`.
+example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.upperHalfSpace g) (m₁ m₂ : Fin g → ℝ) :
+    Siegel.riemannThetaChar m₁ m₂ τ 0 =
+      cexp (Real.pi * I * ((ofReal ∘ m₁) ⬝ᵥ τ *ᵥ (ofReal ∘ m₁)) +
+          2 * Real.pi * I * ((ofReal ∘ m₁) ⬝ᵥ (ofReal ∘ m₂))) *
+        Javanpeykar.riemannTheta (τ *ᵥ (ofReal ∘ m₁) + ofReal ∘ m₂) τ := by
+  have h := Siegel.riemannThetaChar_eq_exp_mul_riemannTheta hτ m₁ m₂ 0
+  simp only [zero_add] at h
+  exact h
