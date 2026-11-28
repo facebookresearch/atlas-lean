@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.CategoryTheory.Comonad.BarResolution
 public import MathlibExt.CategoryTheory.Monad.Coresolution
+public import MathlibExt.CategoryTheory.Monad.BarSimplicial
 public import MathlibExt.AlgebraicTopology.SimplicialObject.DataEvaluation
 public import MathlibExtTest.CategoryTheory.Comonad.CobarClients
 
