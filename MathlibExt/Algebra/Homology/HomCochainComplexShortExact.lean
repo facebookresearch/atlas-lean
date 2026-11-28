@@ -92,8 +92,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 /-- Degreewise split first arrow gives reversed Hom short exactness.
 
-If a chain-complex short sequence is short exact and its first arrow is split monic in every
-natural degree, its reversed Hom cochain sequence into any `G` is short exact. -/
+In an abelian category, if a chain-complex short sequence is short exact and its first arrow
+is split monic in every natural degree, its reversed Hom cochain sequence into any `G` is
+short exact. -/
 theorem homCochainShortComplex_shortExact_of_degreewise_splitMono
     (S : ShortComplex (ChainComplex C ℕ)) (hS : S.ShortExact)
     (hsplit : ∀ n, SplitMono ((S.map
@@ -148,8 +149,8 @@ private noncomputable instance
 
 /-- Projective chain terms give coefficient Hom short exactness.
 
-If every `K.X n` is projective, applying the coefficient Hom cochain functor to a short exact
-coefficient sequence gives a short exact sequence of cochain complexes. -/
+In an abelian category, if every `K.X n` is projective, applying the coefficient Hom cochain
+functor to a short exact coefficient sequence gives a short exact sequence of cochain complexes. -/
 theorem homCochainComplexCoefficientFunctor_map_shortExact_of_projective
     (K : ChainComplex C ℕ) [∀ n, Projective (K.X n)]
     (S : ShortComplex C) (hS : S.ShortExact) :
