@@ -47,8 +47,11 @@ lemma coordinate_ι (i : Fin 2) (v : V) :
   congrArg (fun z : V => z i) (ExteriorAlgebra.ι_leftInverse v)
 
 lemma coordinate_one (i : Fin 2) : coordinate i (1 : E) = 0 := by
-  letI : Module ℤᵐᵒᵖ V := Module.compHom _ ((RingHom.id ℤ).fromOpposite mul_comm)
-  letI : IsCentralScalar ℤ V := inferInstance
+  let moduleOp : Module ℤᵐᵒᵖ V :=
+    Module.compHom _ ((RingHom.id ℤ).fromOpposite mul_comm)
+  letI : SMul ℤᵐᵒᵖ V := moduleOp.toDistribMulAction.toMulAction.toSMul
+  letI : Module ℤᵐᵒᵖ V := moduleOp
+  letI : IsCentralScalar ℤ V := ⟨fun r v => rfl⟩
   change ((ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)) (1 : E)).snd i = 0
   exact congrArg (fun z : TrivSqZeroExt ℤ V => z.snd i)
     (ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)).toRingHom.map_one'
