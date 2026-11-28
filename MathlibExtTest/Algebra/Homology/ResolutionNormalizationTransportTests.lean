@@ -14,7 +14,7 @@ public import MathlibExt.Algebra.Homology.ProjectiveResolutionNormalizationTrans
 public import MathlibExt.Algebra.Homology.InjectiveResolutionNormalizationTransport
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
-public import Mathlib.Algebra.Category.ModuleCat.EnoughProjectives
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Data.ZMod.Basic
 
 /-!
