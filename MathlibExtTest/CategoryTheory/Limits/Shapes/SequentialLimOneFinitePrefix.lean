@@ -46,7 +46,9 @@ private theorem transition_tail (n : ℕ) (hn : 1 ≤ n) :
   have h : n ≠ 0 := by omega
   have ht : A.map (homOfLE (Nat.le_succ n)).op = transition n :=
     Functor.ofOpSequence_map_homOfLE_succ (C := C) (X := fun _ => V) transition n
-  exact ht.trans (by simp [transition, h])
+  exact ht.trans (by
+    simp [transition, h]
+    rfl)
 
 private theorem tail_section_law (n : ℕ) (hn : 1 ≤ n) :
     tailSection n hn ≫ A.map (homOfLE (Nat.le_succ n)).op = 𝟙 V := by
@@ -97,7 +99,9 @@ private theorem first_transition_zero :
     A.map (homOfLE (Nat.le_succ 0)).op = (0 : V ⟶ V) := by
   have ht : A.map (homOfLE (Nat.le_succ 0)).op = transition 0 :=
     Functor.ofOpSequence_map_homOfLE_succ (C := C) (X := fun _ => V) transition 0
-  exact ht.trans (by simp [transition])
+  exact ht.trans (by
+    simp [transition]
+    rfl)
 
 example : ¬ Function.Surjective (U.map (homOfLE (Nat.le_succ 0)).op) := by
   intro h
