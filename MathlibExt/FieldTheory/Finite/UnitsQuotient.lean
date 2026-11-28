@@ -19,8 +19,11 @@ import Mathlib.GroupTheory.Index
 
 Let `K ⊆ F` be finite fields with `#K = q` and `#F = q²`. Then `Fˣ / Kˣ` is cyclic of order
 `q + 1` (`FiniteField.isCyclic_units_quotient_and_natCard_eq`). For `K = ℤ/ℓℤ` and `F` the
-residue field of an imaginary quadratic field at an inert prime `ℓ`, this is Gross's description
-of the Galois groups `G_ℓ ≃ F_λˣ / F_ℓˣ` in the ring class field tower.
+residue field of an imaginary quadratic field `K₀` at an inert prime `ℓ`, this is the group
+`F_λˣ / F_ℓˣ` that Gross identifies with the Galois group `G_ℓ` in the ring class field tower;
+that identification uses Gross's hypothesis `𝓞_{K₀}ˣ = {±1}`, and in general `G_ℓ` is the further
+quotient of `F_λˣ / F_ℓˣ` by the image of the global units (for `ℚ(i)` and `ℓ = 3` it has order
+`2`, not `4`). Only the finite-field statement is proved here.
 
 ## Proof
 

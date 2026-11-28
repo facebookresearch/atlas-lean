@@ -81,9 +81,9 @@ namespace groupCohomology
 unit in `k`. Then for every `A : Rep k G` and every `n : ℕ`, the group cohomology
 `Hⁿ⁺¹(G, A)` is zero.
 
-This is the vanishing `Hⁿ(Z, M) = 0` for `n ≥ 1` used in B. H. Gross, *Kolyvagin's work on
-modular elliptic curves*, §9, p. 249, stated for representations over a commutative ring in
-which the group order is a unit. -/
+B. H. Gross, *Kolyvagin's work on modular elliptic curves*, §9, p. 249, uses this vanishing in
+positive degrees for a group of order `p - 1` acting on a module over `ℤ/pℤ`; here it is stated
+for representations over a commutative ring in which the group order is a unit. -/
 theorem isZero_succ_of_isUnit_natCard {k G : Type u} [CommRing k] [Group G] [Finite G]
     (h : IsUnit (Nat.card G : k)) (A : Rep.{u} k G) (n : ℕ) :
     Limits.IsZero (groupCohomology A (n + 1)) :=

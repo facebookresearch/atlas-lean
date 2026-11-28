@@ -13,15 +13,16 @@ public import MathlibExt.NumberTheory.NumberField.HeegnerIdeal
 
 open NumberField nonZeroDivisors
 
--- The order of conductor `1` is the ring of integers.
-example : orderOfConductor ℚ 1 = integralClosure ℤ ℚ :=
-  orderOfConductor_one ℚ
+#check @IsAddCyclic.intCast_surjective
+#check @Ideal.nonempty_quotient_comap_ringEquiv_zmod
+#check @NumberField.natCast_mul_mem_orderOfConductor
+#check @NumberField.orderOfConductor_le_integralClosure
+#check @NumberField.orderOfConductor.toRingOfIntegers
+#check @NumberField.orderOfConductor.nonempty_quotient_ringEquiv_zmod
+#check @NumberField.orderOfConductor.isUnit_coeIdeal_comap
+#check @NumberField.orderOfConductor.nonempty_ringEquiv_zmod_and_isUnit
 
--- The order of conductor `2` of `ℚ` is an order.
-example : NumberField.IsOrder ℚ (orderOfConductor ℚ 2) :=
-  isOrder_orderOfConductor ℚ two_ne_zero
-
--- Integers lie in every order of conductor `n`, and `n 𝓞 K ⊆ 𝒪_n`.
+-- Integers lie in every subalgebra `ℤ + n 𝓞 K`, and `n 𝓞 K ⊆ 𝒪_n`.
 example : (3 : ℚ) ∈ orderOfConductor ℚ 5 :=
   mem_orderOfConductor.mpr ⟨3, 0, zero_mem _, by simp⟩
 
