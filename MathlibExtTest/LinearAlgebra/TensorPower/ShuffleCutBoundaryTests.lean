@@ -89,6 +89,14 @@ private theorem convolution_two :
         (PiTensorProduct.reindex ℤ (fun _ : Fin 2 => V)
           (Equiv.swap (0 : Fin 2) 1)).toLinearMap := by
   classical
+  have hr :
+      (PiTensorProduct.reindex ℤ (fun _ : Fin 2 => V)
+        (1 : Equiv.Perm (Fin 2))).toLinearMap =
+          (LinearMap.id : Module.End ℤ (TensorPower ℤ 2 V)) := by
+    change (PiTensorProduct.reindex ℤ (fun _ : Fin 2 => V)
+      (Equiv.refl (Fin 2))).toLinearMap = _
+    rw [PiTensorProduct.reindex_refl]
+    rfl
   have h0 : orderedFirst (0 : Fin 2) (1 : Equiv.Perm (Fin 1)) = 1 := by
     apply Equiv.ext
     intro i
@@ -114,7 +122,7 @@ private theorem convolution_two :
   rw [TensorPower.shuffleConvolutionTwo_eq_descent_sum, sum_orderedFirst 1]
   simp_rw [Fintype.sum_subsingleton _ (1 : Equiv.Perm (Fin 1))]
   rw [Fin.sum_univ_two, h0, h1, hz, hd]
-  norm_num [Equiv.Perm.one_def, PiTensorProduct.reindex_refl]
+  norm_num [hr, sub_eq_add_neg]
 
 example : read ![0, 1] (TensorPower.shuffleConvolutionTwo (k := ℤ) (V := V) 2
     (PiTensorProduct.tprod ℤ ![e 0, e 1])) = 3 ∧
