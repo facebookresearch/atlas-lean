@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Data.Sym.SortedTuple
 import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Symmetric words with ties and an empty alphabet

@@ -91,7 +91,8 @@ example : ((complex left right commute).d 2 1).hom sourceWord =
   signed_boundary
 
 private lemma signed_boundary_coordinate : boundaryCoordinate signedBoundary = -1 := by
-  simp [boundaryCoordinate, signedBoundary, tailWord, entry, E]
+  rw [signedBoundary, map_add, map_sub]
+  simp [boundaryCoordinate, tailWord, entry, E]
 
 example : boundaryCoordinate (((complex left right commute).d 2 1).hom sourceWord) = -1 := by
   rw [signed_boundary]
@@ -118,13 +119,13 @@ example : unitizationLeft left (Unitization.mk (3, E 1 0)) (E 0 0) =
 example : ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom
     (((complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.f 2).hom sourceWord) =
       signedBoundary := by
-  have h := (complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.comm 2 1
-  rw [complexIsoUnital_hom_f, complexIsoUnital_hom_f] at h
-  simp only [Category.id_comp, Category.comp_id] at h
-  have hx := congrArg (fun f => f.hom sourceWord) h
+  have hx := LinearMap.congr_fun
+    (congrArg ModuleCat.Hom.hom
+      ((complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.comm 2 1)) sourceWord
   change ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom sourceWord =
       ((complex left right commute).d 2 1).hom sourceWord at hx
-  rw [complexIsoUnital_hom_f]
+  change ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom sourceWord =
+    signedBoundary
   exact hx.trans signed_boundary
 
 end NonUnitalCoefficientSignedTests

@@ -53,10 +53,21 @@ private theorem binary_convolution :
           MonoidAlgebra.single (Tuple.sort f) ((Tuple.sort f).sign : ℤ))).symm
     _ = _ := by
       ext σ
-      by_cases hi : (1 : Equiv.Perm (Fin 2)) = σ <;>
-        by_cases hs : Equiv.swap (0 : Fin 2) 1 = σ <;>
+      have ht : Equiv.swap (0 : Fin 2) 1 ≠ (1 : Equiv.Perm (Fin 2)) := by
+        intro h
+        have e := congrArg (fun π : Equiv.Perm (Fin 2) => π 0) h
+        change (1 : Fin 2) = 0 at e
+        exact (by decide : (1 : Fin 2) ≠ 0) e
+      by_cases hi : σ = 1
+      · subst σ
         simp [Fintype.sum_prod_type, Fin.sum_univ_two, binary_sort,
-          Finsupp.single_apply, hi, hs] <;> ring
+          Finsupp.single_apply, ht, Ne.symm ht]
+      · by_cases hs : σ = Equiv.swap (0 : Fin 2) 1
+        · subst σ
+          simp [Fintype.sum_prod_type, Fin.sum_univ_two, binary_sort,
+            Finsupp.single_apply, ht, Ne.symm ht]
+        · simp [Fintype.sum_prod_type, Fin.sum_univ_two, binary_sort,
+            Finsupp.single_apply, hi, hs, Ne.symm hi, Ne.symm hs]
 
 example : (integralConvolutionElement ℤ 2 2).coeff 1 = 3 ∧
     (integralConvolutionElement ℤ 2 2).coeff (Equiv.swap (0 : Fin 2) 1) = -1 := by
