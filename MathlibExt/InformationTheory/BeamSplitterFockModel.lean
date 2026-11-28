@@ -6,6 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/EntropyPhotonNumber.lean` (OpenAI, `openai/math` at `3344da59`):
+Copyright (c) OpenAI.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (no individual authors are named in the source).
+Adapted portion: `NumberIndex`, `Fock`, `numberKet`, `entry`, `State`, `State.FiniteEnergy`,
+`State.entropy`, `oneModeCoefficient`, `coefficient`, `outputBlock`, and `IsBeamSplitterOutput`.
+-/
+
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
@@ -134,5 +145,68 @@ Source: OpenAI, [`EntropyPhotonNumber.lean`, lines 51–95][comparator-output].
 -/
 def IsBeamSplitterOutput {n : ℕ} (η : ℝ) (A B C : State n) : Prop :=
   ∀ k l, HasSum (outputBlock η A B k l) (entry C.op k l)
+
+/-- **Number ket orthogonality.** Distinct occupations give orthogonal kets, and each ket has
+inner product `1` with itself. -/
+lemma inner_numberKet {n : ℕ} (k l : NumberIndex n) :
+    inner ℂ (numberKet k) (numberKet l) = if k = l then 1 else 0 := by
+  rw [numberKet, lp.inner_single_left, numberKet, lp.single_apply, Pi.single_apply]
+  split <;> simp
+
+/-- **Number ket normalization.** Every number ket is a unit vector. -/
+lemma norm_numberKet {n : ℕ} (k : NumberIndex n) : ‖numberKet k‖ = 1 := by
+  rw [numberKet, lp.norm_single (by norm_num)]
+  simp
+
+/- Unpack the number-basis matrix entry as an inner product. -/
+lemma entry_eq_inner {n : ℕ} (T : Fock n →L[ℂ] Fock n) (k l : NumberIndex n) :
+    entry T k l = inner ℂ (numberKet k) (T (numberKet l)) := rfl
+
+/- Unpack finite energy as summability of the number-weighted diagonal. -/
+lemma State.finiteEnergy_iff {n : ℕ} (ρ : State n) :
+    ρ.FiniteEnergy ↔ Summable (fun k => (∑ j, (k j : ℝ)) * (entry ρ.op k k).re) := Iff.rfl
+
+/- Unpack spectral entropy as a totalized sum. -/
+lemma State.entropy_eq_tsum {n : ℕ} (ρ : State n) :
+    ρ.entropy = ∑' k, (entry (cfc (fun z : ℂ => (Real.negMulLog z.re : ℂ)) ρ.op) k k).re := rfl
+
+/-- **Vanishing off the number-conserving sector.** The one-mode amplitude is zero if the total
+input number `a + b` differs from the total output number `k + e`. -/
+lemma oneModeCoefficient_of_add_ne (η : ℝ) {k e a b : ℕ} (h : k + e ≠ a + b) :
+    oneModeCoefficient η k e a b = 0 := by
+  simp [oneModeCoefficient, h]
+
+/-- **Amplitude in a number-conserving sector.** When `k + e = a + b`, sum the normalized
+binomial terms over splits `p + q = k` with `p ≤ a` and `q ≤ b`, using the minus sign for the
+photons from port A going to the discarded port. -/
+lemma oneModeCoefficient_of_add_eq (η : ℝ) {k e a b : ℕ} (h : k + e = a + b) :
+    oneModeCoefficient η k e a b =
+      let t := Real.sqrt η
+      let r := Real.sqrt (1 - η)
+      Real.sqrt (((k.factorial : ℝ) * e.factorial) / ((a.factorial : ℝ) * b.factorial)) *
+        ∑ pq ∈ (Finset.antidiagonal k).filter (fun pq => pq.1 ≤ a ∧ pq.2 ≤ b),
+          ((a.choose pq.1 : ℝ) * t ^ pq.1 * (-r) ^ (a - pq.1)) *
+            ((b.choose pq.2 : ℝ) * r ^ pq.2 * t ^ (b - pq.2)) := by
+  simp [oneModeCoefficient, h]
+
+/- Unpack the amplitude as a product over modes. -/
+lemma coefficient_eq_prod {n : ℕ} (η : ℝ) (k e a b : NumberIndex n) :
+    coefficient η k e a b = ∏ j, oneModeCoefficient η (k j) (e j) (a j) (b j) := rfl
+
+/- Unpack the two finite split sums at one discarded occupation. -/
+lemma outputBlock_eq_sum {n : ℕ} (η : ℝ) (A B : State n) (k l e : NumberIndex n) :
+    outputBlock η A B k l e =
+      ∑ a : (∀ j, Fin (k j + e j + 1)), ∑ b : (∀ j, Fin (l j + e j + 1)),
+        let ak : NumberIndex n := fun j => a j
+        let al : NumberIndex n := fun j => b j
+        let bk := k + e - ak
+        let bl := l + e - al
+        (coefficient η k e ak bk : ℂ) * entry A.op ak al * entry B.op bk bl *
+          (coefficient η l e al bl : ℂ) := rfl
+
+/- Introduce or eliminate the entrywise HasSum condition. -/
+lemma isBeamSplitterOutput_iff {n : ℕ} (η : ℝ) (A B C : State n) :
+    IsBeamSplitterOutput η A B C ↔
+      ∀ k l, HasSum (outputBlock η A B k l) (entry C.op k l) := Iff.rfl
 
 end InformationTheory.BeamSplitterFock
