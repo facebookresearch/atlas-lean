@@ -171,6 +171,16 @@ theorem likelihood_par₂_true : likelihood X₁ (par₂ true) = ENNReal.ofReal 
 theorem likelihood_par₂_false : likelihood X₁ (par₂ false) = 0 := by
   simp [par₂, likelihood_eq, θ₀, X₁, ARDNMF.recon]
 
+/-- Every map on `Bool` is measurable, so the power posterior here is measurable. -/
+example (ξ : unitInterval) : Measurable (powerPosterior Measure.count (fun _ ↦ 2⁻¹) par₂ X₁ ξ) :=
+  measurable_powerPosterior (Measurable.of_discrete) measurable_const
+
+/-- Zero evidence: on one point with mean `0` and the count `1`, the formula at power one is
+`0 / 0 = 0`, which integrates to zero and so is no posterior density. -/
+example : powerPosterior (Measure.dirac ()) 1 (fun _ ↦ θ₀) X₁ 1 = 0 := by
+  funext θ
+  simp [powerPosterior, likelihood_eq, θ₀, X₁, ARDNMF.recon]
+
 /-- At `ξ = 0` the power posterior is the uniform prior, even at `θ₀`, which cannot have produced
 the count. -/
 example : powerPosterior Measure.count (fun _ ↦ 2⁻¹) par₂ X₁ 0 false = 2⁻¹ := by

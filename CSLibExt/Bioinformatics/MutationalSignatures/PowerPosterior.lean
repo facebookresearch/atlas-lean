@@ -33,9 +33,11 @@ does not depend. Densities, the likelihood and the normalizing constant take val
 
 ## Main definitions
 
-* `Params J K I`: loadings `L ≥ 0` and signatures `R ≥ 0` whose rows sum to `1`, a standard Borel
-  space for countable `J` and `K`, so that Bayes' rule applies with `Θ = Params J K I`, or with
-  `Θ = Params J K I × H` for a standard Borel space `H` of further parameters.
+* `Params J K I`: loadings `L ≥ 0` and signatures `R ≥ 0` whose rows sum to `1`, for a finite
+  type `I`. It is a standard Borel space when `J` and `K` are countable and nonempty when `I` is;
+  the model, its kernel and the power posterior take `J`, `K` and `I` finite. So for nonempty
+  `I`, Bayes' rule applies with `Θ = Params J K I`, or with `Θ = Params J K I × H` for a nonempty
+  standard Borel space `H` of further parameters.
 * `Params.rate`: the Poisson means `(L R)_ji`, the reconstruction `ARDNMF.recon L R`.
 * `model θ`: the law of the counts (Eq. 1), with independent Poisson entries; `modelKernel` is
   the corresponding Markov kernel.
@@ -47,14 +49,20 @@ does not depend. Densities, the likelihood and the normalizing constant take val
 
 * `model_singleton`: the likelihood is the probability that the model gives the counts `X`.
 * `lintegral_powerPosterior`, `isProbabilityMeasure_withDensity_powerPosterior`: when
-  `0 < Z_ξ(X) < ∞`, the power posterior is a probability density. `normConst_le` bounds
-  `Z_ξ(X)` by the total mass of the prior, so a proper prior gives `Z_ξ(X) < ∞`.
+  `0 < Z_ξ(X) < ∞`, the power posterior has Lebesgue integral `1` with respect to `ν`, for any
+  `par` and `π₀`; for non-measurable ones this is only a lower integral.
+  `measurable_powerPosterior`: when `par` and `π₀` are measurable, so is the power posterior, which
+  is then a probability density. `normConst_le` bounds `Z_ξ(X)` by the total mass of the prior,
+  so a proper prior gives `Z_ξ(X) < ∞`.
 * `powerPosterior_zero`: for `ξ = 0` and a prior with `∫ π₀ dν = 1`, the power posterior is the
   prior density.
-* `powerPosterior_one`: for `ξ = 1` it is the standard posterior `p(X | θ) π₀(θ) / Z(X)`
-  (Eq. 6); `withDensity_powerPosterior_one` identifies it with the Bayes posterior of the model
-  (`Cslib.MachineLearning.Bayesian.bayesPosterior`), and
-  `posterior_eq_withDensity_powerPosterior_one` with Mathlib's posterior kernel.
+* `powerPosterior_one`: for `ξ = 1` it is the quotient `p(X | θ) π₀(θ) / Z(X)` of the standard
+  posterior (Eq. 6), for every `X`. For `0 < Z(X) < ∞`, with `par` and `π₀` measurable, this is
+  the usual posterior density; otherwise it is only that quotient, with the conventions of
+  `[0, ∞]`. `withDensity_powerPosterior_one` identifies the measure it defines with
+  the Bayes posterior of the model (`Cslib.MachineLearning.Bayesian.bayesPosterior`), with that
+  definition's conventions, and `posterior_eq_withDensity_powerPosterior_one` with Mathlib's
+  posterior kernel at every `X` of nonzero evidence.
 * `log_powerPosterior`: the log density (Eq. 8), in `[-∞, ∞]`, with constant `-log Z_ξ(X)`.
 
 Out of scope: the paper's prior (Eqs. 3–5), its MCMC sampler and its simulation-based choice of
@@ -277,8 +285,8 @@ with respect to $\nu$, and let each $\theta \in \Theta$ determine Poisson NMF pa
 $\mathrm{par}(\theta)$, loadings and signatures for finite index types $J$, $K$ and $I$. For a
 count matrix $X \in \mathbb{N}^{J \times I}$ and a power $\xi \in [0, 1]$,
 $$Z_\xi(X) = \int_\Theta p(X \mid \theta)^\xi \, \pi_0(\theta) \, d\nu(\theta) \in [0, \infty],$$
-the Lebesgue integral, where $p(X \mid \theta)$ is the Poisson NMF likelihood of
-$\mathrm{par}(\theta)$ and $0^0 = 1$. -/
+the Lebesgue integral (the lower integral when the integrand is not measurable), where
+$p(X \mid \theta)$ is the Poisson NMF likelihood of $\mathrm{par}(\theta)$ and $0^0 = 1$. -/
 noncomputable def normConst (ν : Measure Θ) (π₀ : Θ → ℝ≥0∞) (par : Θ → Params J K I)
     (X : J → I → ℕ) (ξ : unitInterval) : ℝ≥0∞ :=
   ∫⁻ θ, likelihood X (par θ) ^ (ξ : ℝ) * π₀ θ ∂ν
@@ -294,9 +302,13 @@ $$\pi_\xi(\theta \mid X) = \frac{p(X \mid \theta)^\xi \, \pi_0(\theta)}{Z_\xi(X)
   Z_\xi(X) = \int_\Theta p(X \mid \theta')^\xi \, \pi_0(\theta') \, d\nu(\theta'),$$
 where $p(X \mid \theta) = \prod_{j \in J} \prod_{i \in I}
 \mathrm{Poisson}(X_{ji} \mid \sum_{k \in K} L_{jk} R_{ki})$ is the Poisson NMF likelihood of
-$\mathrm{par}(\theta)$ and $0^0 = 1$. It is a probability density when
-$0 < Z_\xi(X) < \infty$. The quotient is taken in $[0, \infty]$, so otherwise its values are
-conventions: $a / 0 = \infty$ for $a \ne 0$, $0 / 0 = 0$ and $a / \infty = 0$. -/
+$\mathrm{par}(\theta)$ and $0^0 = 1$. When $\mathrm{par}$ and $\pi_0$ are measurable and
+$0 < Z_\xi(X) < \infty$, it is a probability density with respect to $\nu$: a measurable function
+with integral $1$. For arbitrary $\mathrm{par}$ and $\pi_0$ the integrals are lower Lebesgue
+integrals; when $0 < Z_\xi(X) < \infty$ the lower integral of $\pi_\xi(\cdot \mid X)$ is still
+$1$, but $\pi_\xi(\cdot \mid X)$ need not be measurable. The quotient is taken in
+$[0, \infty]$, so outside $0 < Z_\xi(X) < \infty$ its values are conventions: $a / 0 = \infty$
+for $a \ne 0$, $0 / 0 = 0$ and $a / \infty = 0$. -/
 noncomputable def powerPosterior (ν : Measure Θ) (π₀ : Θ → ℝ≥0∞) (par : Θ → Params J K I)
     (X : J → I → ℕ) (ξ : unitInterval) (θ : Θ) : ℝ≥0∞ :=
   likelihood X (par θ) ^ (ξ : ℝ) * π₀ θ / normConst ν π₀ par X ξ
@@ -316,12 +328,15 @@ theorem normConst_le (ν : Measure Θ) (π₀ : Θ → ℝ≥0∞) (par : Θ →
 variable {ν : Measure Θ} {π₀ : Θ → ℝ≥0∞} {par : Θ → Params J K I} {X : J → I → ℕ}
   {ξ : unitInterval}
 
-/-- **The power posterior is a probability density.** Let $\Theta$ be a measurable space with a
-measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with respect to $\nu$, and let
-each $\theta \in \Theta$ determine Poisson NMF parameters. For a count matrix $X$ and a power
-$\xi \in [0, 1]$ whose normalizing constant satisfies $0 < Z_\xi(X) < \infty$, the power
-posterior density integrates to one:
-$\int_\Theta \pi_\xi(\theta \mid X) \, d\nu(\theta) = 1$. -/
+/-- **The power posterior has integral one.** Let $\Theta$ be a measurable space with a measure
+$\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with respect to $\nu$, and let each
+$\theta \in \Theta$ determine Poisson NMF parameters, through an arbitrary map. For a count
+matrix $X$ and a power $\xi \in [0, 1]$ whose normalizing constant satisfies
+$0 < Z_\xi(X) < \infty$, the power posterior integrates to one:
+$\int_\Theta \pi_\xi(\theta \mid X) \, d\nu(\theta) = 1$, where the integrals, here and in
+$Z_\xi(X)$, are Lebesgue integrals of $[0, \infty]$-valued functions, lower integrals for
+non-measurable ones. This makes $\pi_\xi(\cdot \mid X)$ a probability density only when it is
+measurable, as it is when the prior density and the map to the parameters are measurable. -/
 theorem lintegral_powerPosterior (h0 : normConst ν π₀ par X ξ ≠ 0)
     (htop : normConst ν π₀ par X ξ ≠ ∞) :
     ∫⁻ θ, powerPosterior ν π₀ par X ξ θ ∂ν = 1 := by
@@ -335,22 +350,37 @@ theorem isProbabilityMeasure_withDensity_powerPosterior (h0 : normConst ν π₀
   ⟨by rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     lintegral_powerPosterior h0 htop]⟩
 
+/-- **The power posterior density is measurable.** Let $\Theta$ be a measurable space with a
+measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a measurable prior density with respect to
+$\nu$, and $\mathrm{par}$ a measurable map giving each $\theta \in \Theta$ its Poisson NMF
+parameters. For every count matrix $X$ and power $\xi \in [0, 1]$, the power posterior
+$\theta \mapsto \pi_\xi(\theta \mid X)$ is a measurable function from $\Theta$ to
+$[0, \infty]$. -/
+theorem measurable_powerPosterior (hpar : Measurable par) (hπ₀ : Measurable π₀) :
+    Measurable (powerPosterior ν π₀ par X ξ) :=
+  ((((measurable_likelihood X).comp hpar).pow_const _).mul hπ₀).div_const _
+
 /-- **At power zero the power posterior is the prior.** Let $\Theta$ be a measurable space with a
-measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a probability density with respect to $\nu$
-($\int_\Theta \pi_0 \, d\nu = 1$), and let each $\theta \in \Theta$ determine Poisson NMF
+measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with respect to $\nu$ with
+$\int_\Theta \pi_0 \, d\nu = 1$, and let each $\theta \in \Theta$ determine Poisson NMF
 parameters. For every count matrix $X$, the power posterior with power $\xi = 0$ is the prior:
 $\pi_{\xi = 0}(\theta \mid X) = \pi_0(\theta)$ for every $\theta \in \Theta$. -/
 theorem powerPosterior_zero (h : ∫⁻ θ, π₀ θ ∂ν = 1) : powerPosterior ν π₀ par X 0 = π₀ := by
   funext θ
   simp [powerPosterior, normConst, h]
 
-/-- **At power one the power posterior is the standard posterior.** Let $\Theta$ be a measurable
-space with a measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with respect to
-$\nu$, and let each $\theta \in \Theta$ determine Poisson NMF parameters. For every count matrix
-$X$, the power posterior with power $\xi = 1$ is the standard posterior density
-$$\pi(\theta \mid X) = \frac{p(X \mid \theta) \, \pi_0(\theta)}{Z(X)}, \qquad
+/-- **At power one the power posterior is the standard posterior formula.** Let $\Theta$ be a
+measurable space with a measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with
+respect to $\nu$, and let each $\theta \in \Theta$ determine Poisson NMF parameters. For every
+count matrix $X$, the power posterior with power $\xi = 1$ is the quotient of the standard
+posterior,
+$$\pi_{\xi = 1}(\theta \mid X) = \frac{p(X \mid \theta) \, \pi_0(\theta)}{Z(X)}, \qquad
   Z(X) = \int_\Theta p(X \mid \theta') \, \pi_0(\theta') \, d\nu(\theta'),$$
-with $p(X \mid \theta)$ the Poisson NMF likelihood, the quotient taken in $[0, \infty]$. -/
+with $p(X \mid \theta)$ the Poisson NMF likelihood and the quotient taken in $[0, \infty]$. For
+$0 < Z(X) < \infty$, with a measurable prior density and a measurable map to the parameters, this
+is the usual posterior density; otherwise the identity is one of quotients with the conventions of
+$[0, \infty]$ ($a / 0 = \infty$ for $a \ne 0$, $0 / 0 = 0$, $a / \infty = 0$), and the quotient
+need not be a posterior density. -/
 theorem powerPosterior_one (ν : Measure Θ) (π₀ : Θ → ℝ≥0∞) (par : Θ → Params J K I)
     (X : J → I → ℕ) :
     powerPosterior ν π₀ par X 1 =
@@ -383,7 +413,8 @@ $\pi_{\xi = 1}(\cdot \mid X)$ with respect to $\nu$, the power posterior with po
 Bayes posterior after observing $X$ for the prior $\pi_0 \nu$ and the
 likelihood kernel $\theta \mapsto P_{\mathrm{par}(\theta)}$, the Poisson NMF model: the prior
 reweighted by $\theta \mapsto P_{\mathrm{par}(\theta)}(\{X\})$ and divided by the evidence of
-$X$. -/
+$X$, the inverse taken in $[0, \infty]$. When the evidence of $X$ is zero, both sides are the zero
+measure. -/
 theorem withDensity_powerPosterior_one (hpar : Measurable par) (hπ₀ : Measurable π₀) :
     ν.withDensity (powerPosterior ν π₀ par X 1) =
       MachineLearning.Bayesian.bayesPosterior (modelKernel.comap par hpar)
