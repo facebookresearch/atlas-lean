@@ -39,10 +39,10 @@ namespace MathlibExtTest.CoefficientCohomologyZero
 private abbrev R := ZMod 6
 private abbrev Mat := Matrix (Fin 2) (Fin 2) R
 local instance : Fact (1 < 6) := ⟨by decide⟩
-local instance : LieRing Mat := LieRing.ofAssociativeRing
-local instance : LieAlgebra R Mat := LieAlgebra.ofAssociativeAlgebra
-local instance : LieRingModule Mat Mat := lieRingSelfModule
-local instance : LieModule R Mat Mat := lieAlgebraSelfModule
+private instance : LieRing Mat := LieRing.ofAssociativeRing
+private instance : LieAlgebra R Mat := LieAlgebra.ofAssociativeAlgebra
+private instance : LieRingModule Mat Mat := lieRingSelfModule
+private instance : LieModule R Mat Mat := lieAlgebraSelfModule
 
 private abbrev X : LieModuleCat R Mat := LieModuleCat.of R Mat Mat
 private abbrev U := UniversalEnvelopingAlgebra R Mat
