@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.CategoryTheory.Monad.Coresolution
+public import MathlibExt.CategoryTheory.Monad.Bar
 
 /-!
 # Monad power comparisons across a functor
@@ -26,7 +26,7 @@ square, including reversal of the last isomorphism.
 noncomputable section
 set_option autoImplicit false
 universe uC vC uD vD
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory
 
 namespace CategoryTheory.Monad
 
@@ -112,6 +112,10 @@ theorem crossMonadPowerIso_etaAtPos {C : Type uC} [Category.{vC} C]
             Monad.etaAtPos_naturality S n j (e.hom.app F)
           rw [← Category.assoc, ih j (T.obj F), Category.assoc, ← hn, ← Category.assoc]
 
+end CategoryTheory.Monad
+
+namespace CategoryTheory
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Three compatible coordinate squares compose.
 
@@ -135,4 +139,4 @@ theorem threeCoordinateSquares {C : Type uC} [Category.{vC} C]
   simp only [← Category.assoc, Iso.inv_hom_id, Category.comp_id]
   simpa only [Category.assoc] using hab
 
-end CategoryTheory.Monad
+end CategoryTheory
