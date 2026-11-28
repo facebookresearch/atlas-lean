@@ -61,8 +61,8 @@ private abbrev edge (n : ℕ) (r : R) : ChainComplex C ℕ where
     · rcases h with ⟨hi, hj⟩
       subst i
       subst j
-      have hn : n ≠ n + 1 := by omega
-      simp [hn]
+      have hkn : k ≠ n := by omega
+      simp [hkn]
     · simp [h]
 
 private abbrev L := edge 1 (-2 : R)

@@ -208,7 +208,8 @@ example :
       (((biprod.fst : boundedSingle ⊞ boundedSingle ⟶ boundedSingle).hom.f 0).hom
         biprodPoint) = 3 := by
   have h := congrArg (fun f : boundedSingle ⟶ boundedSingle => f.hom.f 0)
-    (biprod.inl_fst boundedSingle boundedSingle)
+    (show (biprod.inl : boundedSingle ⟶ boundedSingle ⊞ boundedSingle) ≫ biprod.fst =
+      𝟙 boundedSingle from biprod.inl_fst)
   have hv := ConcreteCategory.congr_hom h singleValue
   change ((biprod.fst : boundedSingle ⊞ boundedSingle ⟶ boundedSingle).hom.f 0).hom
       biprodPoint = singleValue at hv
