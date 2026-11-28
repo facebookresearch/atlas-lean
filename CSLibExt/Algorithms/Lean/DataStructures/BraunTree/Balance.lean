@@ -32,13 +32,12 @@ calls at `(n+1)/2` and `n - (n+1)/2`, whose parameters sum to `n`.
 The counter measures calls of this function, not allocation,
 traversal, or total runtime.
 
-## Provenance
+## Reference
 
-A Lean formalisation of the Chapter 11 Isabelle development in the
-Isabelle distribution's `HOL-Data_Structures` theory (`Balance.thy`).
-The book is Tobias Nipkow (ed.), *Functional Data Structures and
-Algorithms* (ACM Books, 2025; text version of July 27, 2026),
-Chapter 4, §4.3.1, and Chapter 11, Exercise 11.4.
+Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
+(ACM Books, 2025; text version of July 27, 2026). The same
+development is formalised in Isabelle in the Isabelle
+distribution's `HOL-Data_Structures` theory (`Balance.thy`).
 -/
 
 @[expose] public section

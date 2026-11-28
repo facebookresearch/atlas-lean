@@ -26,14 +26,10 @@ invariant (`braun`), almost-completeness (`acomplete`), and completeness
 (`complete`), with the height / size / logarithm bounds that the array
 implementation rests on.
 
-Covered book content: §11.2 (`braun`, `acomplete`, Lemma 11.1 via
-`acomplete_node_of_size`, Lemma 11.2 via `braun_acomplete`, Exercise 11.1
-via `braun_height_bound` / `braun_height_log`, Exercise 11.2 via `lh`,
-Exercise 11.3 via `braun_height_children`), Chapter 4 (`complete`:
-Lemmas 4.1–4.4, Corollary 4.5; Lemmas 4.7–4.8 via
-`acomplete_height_log` / `acomplete_minHeight_log`; Lemma 4.6 via
-`acomplete_height_optimal`; Exercise 4.8 via `acomplete_node_iff`),
-and `inorder` (used by `Balance`).
+Contents: the `braun` and `acomplete` predicates, their height /
+size / logarithm bounds, `complete` with its characterisations and
+optimality result, `lh`, `braun_height_children`, and `inorder`
+(used by `Balance`).
 
 ## Carrier
 
@@ -49,14 +45,13 @@ Mathlib tree lemmas, and `size` / `height` are the book's recursions
 which likewise carry their own types (Chapter 13 quadtrees,
 Chapter 15 leftist heaps).
 
-## Provenance
+## Reference
 
-A Lean formalisation of the Chapter 11 Isabelle development in the
-Isabelle distribution's `HOL-Data_Structures` theories
-(`Braun_Tree.thy`, `Balance.thy`). The book is Tobias Nipkow (ed.),
-*Functional Data Structures and Algorithms* (ACM Books, 2025; text
-version of July 27, 2026), Chapter 11 (Arrays via Braun Trees) and
-Chapter 4.
+Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
+(ACM Books, 2025; text version of July 27, 2026). The same
+development is formalised in Isabelle in the Isabelle
+distribution's `HOL-Data_Structures` theories (`Braun_Tree.thy`,
+`Balance.thy`).
 
 ## Deviations
 

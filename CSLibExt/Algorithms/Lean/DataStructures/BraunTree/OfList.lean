@@ -43,13 +43,12 @@ not allocation, traversal, or total runtime.
 All `min … (2 ^ k)` bounds are written with explicit parentheses:
 `min xs.length 2 ^ k` would parse as `(min xs.length 2) ^ k`.
 
-## Provenance
+## Reference
 
-A Lean formalisation of the Chapter 11 Isabelle development in the
-Isabelle distribution's `HOL-Data_Structures` theory
-(`Braun_Tree.thy`). The book is Tobias Nipkow (ed.), *Functional
-Data Structures and Algorithms* (ACM Books, 2025; text version of
-July 27, 2026), Chapter 11, §11.5.3 and §11.5.3.2.
+Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
+(ACM Books, 2025; text version of July 27, 2026). The same
+development is formalised in Isabelle in the Isabelle
+distribution's `HOL-Data_Structures` theory (`Braun_Tree.thy`).
 -/
 
 @[expose] public section

@@ -106,7 +106,7 @@ example {α : Type u} {a : BraunTree.Array α} (h : a.invar) :
 example {α : Type u} (t : Tree α) : del_lo2 t = del_lo t :=
   del_lo2_eq t
 
-/-- (#10): Braunness is the index-set characterisation. -/
+/-- Braunness is the index-set characterisation. -/
 example {α : Type u} {t : Tree α} :
     braun t ↔ braun_indices t = Set.Icc 1 (size t) :=
   braun_iff_indices
@@ -143,12 +143,12 @@ example {α : Type u} (ts : List (Tree α)) :
     Tlist_fast_rec ts ≤ 14 * (ts.map size).sum + ts.length + 2 :=
   Tlist_fast_rec_le ts
 
-/-- (#34): `list` is O(n lg n) on Braun trees. -/
+/-- (§11.3.2): `list` is O(n lg n) on Braun trees. -/
 example {α : Type u} {t : Tree α} (h : braun t) :
     Tlist t ≤ (size t + 1) * (Nat.log2 (size t) + 2) :=
   Tlist_le_braun h
 
-/-- (#34): building an array from a list costs O(n lg n). -/
+/-- (§11.3.2): building an array from a list costs O(n lg n). -/
 example {α : Type u} (xs : List α) :
     Tadds xs 0 (.Leaf : Tree α) ≤ (xs.length + 1) * (Nat.log2 xs.length + 3) :=
   Tadds_le_array xs

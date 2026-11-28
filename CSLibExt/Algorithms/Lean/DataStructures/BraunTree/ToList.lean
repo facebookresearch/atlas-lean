@@ -54,13 +54,12 @@ linear in the same quantities (the extras are a constant factor),
 but the stated `14 * (∑ |t|) + |ts| + 2` bound is for the modelled
 traversal, not an end-to-end bound.
 
-## Provenance
+## Reference
 
-A Lean formalisation of the Chapter 11 Isabelle development in the
-Isabelle distribution's `HOL-Data_Structures` theory
-(`Braun_Tree.thy`). The book is Tobias Nipkow (ed.), *Functional
-Data Structures and Algorithms* (ACM Books, 2025; text version of
-July 27, 2026), Chapter 11, §11.5.4 and §11.5.4.2.
+Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
+(ACM Books, 2025; text version of July 27, 2026). The same
+development is formalised in Isabelle in the Isabelle
+distribution's `HOL-Data_Structures` theory (`Braun_Tree.thy`).
 -/
 
 @[expose] public section

@@ -36,14 +36,13 @@ Each `T*` function counts one unit per call. `Tmerge` recurses on
 trees. The counters measure calls of these functions, not
 allocation, traversal, or total runtime.
 
-## Provenance
+## Reference
 
-A Lean formalisation of the Chapter 11 Isabelle development in the
-Isabelle distribution's `HOL-Data_Structures` theories
-(`Braun_Tree.thy`, `Array_Braun.thy`, `Array_Specs.thy`). The book is
 Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
-(ACM Books, 2025; text version of July 27, 2026), Chapter 11, §11.4,
-and Exercise 11.6.
+(ACM Books, 2025; text version of July 27, 2026). The same
+development is formalised in Isabelle in the Isabelle
+distribution's `HOL-Data_Structures` theories (`Braun_Tree.thy`,
+`Array_Braun.thy`, `Array_Specs.thy`).
 -/
 
 @[expose] public section

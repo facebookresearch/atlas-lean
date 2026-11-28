@@ -28,10 +28,10 @@ import Mathlib.Tactic.Push
 The array implementation on Braun trees: `list` (index order),
 1-based `lookup1` / `update1`, `adds`, `add_hi`, `ofList` /
 `ofListAux`, the `Array` ADT (a `Tree` plus its cached size, with the
-invariant `braun tree ∧ n = size tree`), tries as Braun trees
-(Exercise 11.5), the Braun-indices characterisation
-(`braun_iff_indices`, #10), and the running-time bounds for the
-§11.3.2 sketches (`Tlookup1`, `Tupdate1`, `Tlist`, `Tadds`).
+invariant `braun tree ∧ n = size tree`), tries as Braun trees, the
+Braun-indices characterisation (`braun_iff_indices`), and the
+running-time bounds for the §11.3.2 sketches (`Tlookup1`, `Tupdate1`,
+`Tlist`, `Tadds`).
 
 ## Deviations
 
@@ -53,14 +53,13 @@ plus the `update1` cost; building an array from a list is O(n lg n)
 (`Tadds_le_array`). The counters measure calls of these functions,
 not allocation, traversal, or total runtime.
 
-## Provenance
+## Reference
 
-A Lean formalisation of the Chapter 11 Isabelle development in the
-Isabelle distribution's `HOL-Data_Structures` theories
-(`Braun_Tree.thy`, `Array_Braun.thy`, `Array_Specs.thy`). The book is
 Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
-(ACM Books, 2025; text version of July 27, 2026), Chapter 11, §11.3,
-§11.3.2, and Exercise 11.5.
+(ACM Books, 2025; text version of July 27, 2026). The same
+development is formalised in Isabelle in the Isabelle
+distribution's `HOL-Data_Structures` theories (`Braun_Tree.thy`,
+`Array_Braun.thy`, `Array_Specs.thy`).
 -/
 
 @[expose] public section
@@ -108,7 +107,7 @@ def update1 : α → ℕ → Tree α → Tree α
       else if i % 2 = 0 then .Node (update1 x (i / 2) l) a r
       else .Node l a (update1 x (i / 2) r)
 
-/-- (19) `div2_in_bounds`: for a Braun node and `n ∈ {2, …, |Node|}`, the
+/-- `div2_in_bounds`: for a Braun node and `n ∈ {2, …, |Node|}`, the
 recursive index `n / 2` lies in range for the child that `n` descends to. -/
 theorem div2_in_bounds_even {l r : Tree α} {x : α} {n : ℕ}
     (h : braun (Tree.Node l x r))
@@ -118,7 +117,7 @@ theorem div2_in_bounds_even {l r : Tree α} {x : α} {n : ℕ}
   have h1 : size (Tree.Node l x r) = size l + size r + 1 := rfl
   omega
 
-/-- (19) `div2_in_bounds_odd`: for a Braun node and an odd `n ∈ {2, …, |Node|}`, the recursive index `n / 2` lies in range for the right child. -/
+/-- `div2_in_bounds_odd`: for a Braun node and an odd `n ∈ {2, …, |Node|}`, the recursive index `n / 2` lies in range for the right child. -/
 theorem div2_in_bounds_odd {l r : Tree α} {x : α} {n : ℕ}
     (h : braun (Tree.Node l x r))
     (hn : 1 ≤ n) (hn2 : n ≤ size (Tree.Node l x r)) (hn1 : n ≠ 1) (hpar : n % 2 ≠ 0) :
@@ -769,7 +768,7 @@ theorem lookup1_odd {j : ℕ} (hj : 1 ≤ j) {l r : Tree α} {x : α} :
       else lookup1 ((2 * j + 1) / 2) r) = lookup1 j r
   rw [ite_eq_right h1, ite_eq_right h2, h3]
 
-/-- **(#10)** A tree is Braun iff its set of Braun indices is
+/-- A tree is Braun iff its set of Braun indices is
 `{1, …, |t|}`. -/
 theorem braun_iff_indices {t : Tree α} :
     braun t ↔ braun_indices t = Set.Icc 1 (size t) := by
@@ -886,7 +885,7 @@ def Tlookup1 : ℕ → Tree α → ℕ
     else if i % 2 = 0 then 1 + Tlookup1 (i / 2) l
     else 1 + Tlookup1 (i / 2) r
 
-/-- **(#33)** `lookup1` descends along one branch: `Tlookup1 i t ≤ h t + 1`. -/
+/-- **(§11.3.2)** `lookup1` descends along one branch: `Tlookup1 i t ≤ h t + 1`. -/
 theorem Tlookup1_le (i : ℕ) (t : Tree α) : Tlookup1 i t ≤ height t + 1 := by
   induction t generalizing i with
   | Leaf => simp [Tlookup1]
@@ -921,7 +920,7 @@ def Tupdate1 : α → ℕ → Tree α → ℕ
     else if i % 2 = 0 then 1 + Tupdate1 x (i / 2) l
     else 1 + Tupdate1 x (i / 2) r
 
-/-- **(#33)** `update1` descends along one branch: `Tupdate1 x i t ≤ h t + 1`. -/
+/-- **(§11.3.2)** `update1` descends along one branch: `Tupdate1 x i t ≤ h t + 1`. -/
 theorem Tupdate1_le (x : α) (i : ℕ) (t : Tree α) : Tupdate1 x i t ≤ height t + 1 := by
   induction t generalizing i with
   | Leaf => simp [Tupdate1]
@@ -956,14 +955,14 @@ theorem height_add_one_le_log2_add_two {t : Tree α} (h : braun t) :
   · subst hne; simp [Nat.log2_zero]
   · have hh := braun_height_log h hne; omega
 
-/-- **(#33)** `lookup1` is logarithmic on Braun trees. -/
+/-- **(§11.3.2)** `lookup1` is logarithmic on Braun trees. -/
 theorem Tlookup1_le_braun {i : ℕ} {t : Tree α} (h : braun t) :
     Tlookup1 i t ≤ Nat.log2 (size t) + 2 := by
   have h1 := Tlookup1_le i t
   have h2 := height_add_one_le_log2_add_two h
   omega
 
-/-- **(#33)** `update1` is logarithmic on Braun trees. -/
+/-- **(§11.3.2)** `update1` is logarithmic on Braun trees. -/
 theorem Tupdate1_le_braun {x : α} {i : ℕ} {t : Tree α} (h : braun t) :
     Tupdate1 x i t ≤ Nat.log2 (size t) + 2 := by
   have h1 := Tupdate1_le x i t
@@ -975,7 +974,7 @@ def Tlist : Tree α → ℕ
   | .Leaf => 1
   | .Node l _ r => 1 + Tlist l + Tlist r + Tsplice (list l) (list r)
 
-/-- **(#34)** `list` costs `O(|t| · h t)`: `Tlist t ≤ (|t| + 1) · (h t + 1)`. -/
+/-- **(§11.3.2)** `list` costs `O(|t| · h t)`: `Tlist t ≤ (|t| + 1) · (h t + 1)`. -/
 theorem Tlist_le (t : Tree α) : Tlist t ≤ (size t + 1) * (height t + 1) := by
   induction t with
   | Leaf => simp [Tlist]
@@ -1008,7 +1007,7 @@ theorem Tlist_le (t : Tree α) : Tlist t ≤ (size t + 1) * (height t + 1) := by
     rw [hsz, e4]
     omega
 
-/-- **(#34)** `list` is O(n lg n) on Braun trees. -/
+/-- **(§11.3.2)** `list` is O(n lg n) on Braun trees. -/
 theorem Tlist_le_braun {t : Tree α} (h : braun t) :
     Tlist t ≤ (size t + 1) * (Nat.log2 (size t) + 2) := by
   by_cases hne : t = .Leaf
@@ -1094,7 +1093,7 @@ def Tadds : List α → ℕ → Tree α → ℕ
   | [], _, _ => 1
   | x :: xs, n, t => 1 + Tupdate1 x (n + 1) t + Tadds xs (n + 1) (update1 x (n + 1) t)
 
-/-- **(#34)** Building an array costs O(n lg n): with `n ≤ |t|` and `t`
+/-- **(§11.3.2)** Building an array costs O(n lg n): with `n ≤ |t|` and `t`
 Braun, `Tadds xs n t ≤ (|xs| + 1) · (⌊log₂ (|t| + |xs|)⌋ + 3)`. The
 `+3` absorbs the per-call unit and the `+1` from the height bound; the
 logarithm grows because the tree grows by at most one element per step
@@ -1160,7 +1159,7 @@ theorem Tadds_le (xs : List α) (n : ℕ) (t : Tree α) (h : braun t) (hn : n �
       _ = (xs'.length + 1) * (Nat.log2 (size t + (x :: xs').length) + 3)
             + (Nat.log2 (size t + (x :: xs').length) + 3) := by omega
 
-/-- **(#34)** Building an array from a list costs O(n lg n). -/
+/-- **(§11.3.2)** Building an array from a list costs O(n lg n). -/
 theorem Tadds_le_array (xs : List α) :
     Tadds xs 0 .Leaf ≤ (xs.length + 1) * (Nat.log2 xs.length + 3) := by
   have h := Tadds_le xs 0 .Leaf braun_leaf (by simp)
