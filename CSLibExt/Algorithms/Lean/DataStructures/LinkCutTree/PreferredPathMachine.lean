@@ -42,10 +42,12 @@ namespace Cslib.Algorithms.Lean.LinkCutTree.SplayForest
 
 variable {M : Type}
 
-/-- **Link-cut vertex record.** A record at a stable handle stores two ordinary auxiliary
-children and an up-pointer. If its target does not list this handle as a child, the pointer is
-a path-parent pointer. The payload is the incoming represented edge weight (identity at a
-represented root); the cache is the ordered product for the auxiliary subtree. -/
+/-- **Link-cut vertex record.**
+For any payload type, a cell has three optional handles (left, right and up) and two payload
+fields (weight and summary). Neither the cell nor the heap of such records requires a monoid.
+These fields alone do not certify a tree, an incoming edge weight or a correct cache. In a
+represented forest the up-pointer leads to an auxiliary parent or serves as the path-parent at
+an auxiliary root. -/
 structure Cell (M : Type) where
   left : Option Nat
   right : Option Nat
@@ -122,20 +124,25 @@ def splayLoop (x : Nat) : Nat → Heap M → Option (Heap M)
         if d == e then splayLoop x k ((h.rotate p g e).rotate x p d)
         else splayLoop x k ((h.rotate x p d).rotate x g e)
 
-/-- **Bottom-up handle splay.** Starting at a live handle, rotate within its auxiliary tree,
-first rotating the parent in a zig-zig and the target in a zig-zag. A last unpaired edge gives
-a zig at the top. Charge one unit per rotation and one for completion. -/
+/-- **Bottom-up handle splay.**
+For weights in a monoid, splay a handle bottom up. Within an auxiliary tree, a zig-zig rotates
+the parent first and a zig-zag rotates the target first; a last unpaired edge takes one
+rotation. Each rotation repairs the two ordered caches and costs one unit; completion costs one
+more. The loop returns no heap if its fuel runs out. -/
 def splay (h : Heap M) (x : Nat) : Option (Heap M) := splayLoop x (h.cells.size + 1) h
 
-/-- **Preferred-child switch at an auxiliary root.** Replace its ordinary right subtree by the
-already exposed suffix (absent in the first iteration). The detached child's up-pointer now
-serves as a path-parent pointer; the incoming suffix's existing path-parent pointer now serves
-as an ordinary parent pointer. Only the root record needs a write and aggregate repair. -/
+/-- **Preferred-child switch at an auxiliary root.**
+With weights in a monoid, set the designated record's right child to the supplied suffix,
+recompute its ordered cache and charge one work block. During exposure the designated handle is
+an auxiliary root: the detached child's up-pointer becomes a path-parent, and the attached
+suffix root's up-pointer becomes an ordinary parent. Neither child needs a pointer write. -/
 def splice (h : Heap M) (x : Nat) (suffix : Option Nat) : Heap M :=
   ((h.writeAt x { h.cell x with right := suffix }).pull x).tick
 
-/-- **A preferred-child switch is local.** Replacing the right subtree at a handle costs one
-work block and leaves the entire record of every other handle unchanged. -/
+/-- **A preferred-child switch is local.**
+For any heap over a monoid, any handle and any optional suffix, the splice increments work by
+one. At every other index, lookup in the cell array returns exactly what it returned before. No
+validity or allocation hypothesis is needed. -/
 theorem splice_frame (h : Heap M) (x : Nat) (suffix : Option Nat) :
     (h.splice x suffix).work = h.work + 1 ∧
     ∀ j ≠ x, (h.splice x suffix).cells[j]? = h.cells[j]? := by
@@ -152,9 +159,11 @@ def exposeLoop (target : Nat) : Nat → Heap M → Nat → Option Nat → Option
     | none => h.splay target
     | some p => exposeLoop target k h p (some x)
 
-/-- **Physical access in a link-cut forest.** Splay the current handle, switch its right child
-and follow its path-parent, successively joining the path segments. Finally splay the original
-target in the joined path. All iterations, including those requiring no rotations, are charged. -/
+/-- **Physical access in a link-cut forest.**
+For weights in a monoid, splay the current handle, save its up-pointer and switch its right
+child to the suffix exposed so far. In a represented forest the saved pointer leads to the next
+segment; when it is absent, splay the original target in the joined path. Each switch costs a
+work block even if no rotation was needed. Exhausted loop fuel gives failure. -/
 def expose (h : Heap M) (x : Nat) : Option (Heap M) :=
   exposeLoop x (h.cells.size + 1) h x none
 
@@ -187,11 +196,13 @@ inductive Answer (M : Type) where
   | aggregate (a : M)
   deriving DecidableEq
 
-/-- **Costed link-cut operation on handles.** Link exposes both arguments and puts the second
-on the left of the first. Cut exposes its target, removes its left subtree and resets its edge
-weight to the identity. Find-root exposes, walks left, then splays the vertex it returns.
-A path query exposes and reads one cache. The caller supplies legal arguments; the pointer
-machine does not validate global connectivity by a free search. -/
+/-- **Costed link-cut operation on handles.**
+For weights in a monoid, charge the call overhead and operate on the handle table. Make-tree
+appends a singleton. Access exposes the target; a path query exposes it and reads its cache.
+Find-root exposes, walks left, then splays the vertex it returns. Link exposes both endpoints
+and attaches the second on the left of the first with the new edge weight at the first. Cut
+exposes its target, detaches its left subtree and resets the target's weight to the identity.
+The pointer machine does not search the represented forest to validate its calls. -/
 def step (s : Heap M) (op : Call M) : Option (Heap M × Answer M) := do
   let h := s.tick
   match op with
@@ -217,20 +228,26 @@ def step (s : Heap M) (op : Call M) : Option (Heap M × Answer M) := do
     let h := h.writeAt v { h.cell v with left := none, weight := 1 }
     return (h.pull v, .done)
 
-/-- **Reference state of a weighted dynamic forest.** A represented forest with preferred
-edges, a fresh-handle counter and an incoming edge weight per vertex (identity at roots).
-This state is used to specify legal calls and their results, not to compute pointer costs. -/
+/-- **Reference state of a weighted dynamic forest.**
+Over a monoid, the reference state records a forest with preferences, a natural-number counter
+and a weight for every handle. Their defaults are the empty forest and preferences, zero and
+the constant identity function. The record permits other field values: it does not assert that
+the counter is fresh or that roots have identity weight. Those properties hold under the
+representation conditions. -/
 structure Spec (M : Type) [Monoid M] where
   trees : State Nat := ⟨[], []⟩
   count : Nat := 0
   weight : Nat → M := fun _ => 1
 
-/-- **Legal weighted link-cut operation.** Legality and answers are determined by the represented
-forest alone. A link requires a root and a vertex of a different tree; a cut requires a non-root.
-Access preserves off-path preferences. Link makes the new edge solid after exposing both endpoints;
-cut removes only the exposed incoming edge. Queries make the queried path solid, even when a
-subsequent auxiliary splay brings the represented root to the top. The path answer multiplies
-incoming edge weights in root-to-target order, excluding the root. -/
+/-- **Legal weighted link-cut operation.**
+For a monoid of weights, compute legality, updates and answers from the abstract state, not the
+pointer heap. Make-tree returns the old count as its handle and increments it. Find-root
+returns the represented root; a path query multiplies the stored weights from root to target in
+that order, skipping the root and returning the identity on an empty edge path. Thus topology
+and preferences alone do not determine the answers. Access and these queries expose the path in
+the reference preferences. Link takes a root and a vertex in another tree, exposes both and
+makes the new weighted edge preferred. Cut takes a non-root, exposes it and removes its
+incoming edge, resetting its weight to the identity. -/
 def specStep (s : Spec M) (op : Call M) : Option (Spec M × Answer M) := do
   let f := s.trees
   match op with
@@ -273,10 +290,13 @@ def replay {S : Type*} (next : S → Call M → Option (S × Answer M)) :
     let (s'', as) ← replay next s' ops
     return (s'', a :: as)
 
-/-- **Materializing an auxiliary tree.** The ordinary children reachable from the tree root
-have exactly the given binary shape, with the specified up-pointer at the root, reciprocal
-child pointers internally, the given incoming weights and locally correct ordered caches.
-The empty tree places no constraint on the table. -/
+/-- **Materializing an auxiliary tree.**
+For weights in a monoid, unfold the supplied finite binary tree in the heap. An empty tree
+imposes no condition. At each node the handle is allocated, its up-pointer is the supplied
+pointer, its children are the roots of the two subtrees, and its weight agrees with the given
+weight function. Its summary is the left cache times its weight times the right cache, with
+identity for a missing child. Both subtrees are unfolded with this node as parent. The
+conditions are local to occurrences: the same handle can occur in both subtrees. -/
 def Stores (h : Heap M) (weight : Nat → M) (up : Option Nat) : BinaryTree Nat → Prop
   | .nil => True
   | .node x l r =>
@@ -291,12 +311,17 @@ def pathParent (f : State Nat) (p : List Nat) (u : Option Nat) : Prop :=
     | none => t.root = a
     | some x => ParentChild x a t
 
-/-- **Representation by ordered auxiliary trees.** The reference state is valid, its roots have
-identity weight and its vertices are exactly the allocated handles. Every maximal preferred
-path is the inorder traversal of a stored auxiliary tree with consistent reverse pointers,
-edge payloads and caches. Its root's up-pointer is the represented parent of the first vertex
-of the path, or null at a represented root. Thus the auxiliary trees cover the handles
-disjointly, in path order rather than handle order. -/
+/-- **Representation by ordered auxiliary trees.**
+For a heap and a reference state over a monoid, the reference forest and its preferences must
+be valid. The heap's cell count must equal the reference count, and a handle belongs to the
+reference forest if and only if it is below that count. Every represented root has identity
+weight. For each preferred path there must be an auxiliary tree whose inorder list equals the
+path and which the heap stores with the reference weights and the specified up-pointer at its
+root. In some represented tree, the first vertex of the path must be its root if that pointer
+is absent, or a child of the pointed-to vertex if it is present. It is the partition of the
+valid reference forest into preferred paths, together with the inorder equalities and handle
+range, that gives disjoint coverage of the allocated handles, not the local storage equations
+alone. -/
 def Represents (h : Heap M) (s : Spec M) : Prop :=
   s.trees.Valid ∧ h.cells.size = s.count ∧ (∀ x, s.trees.Mem x ↔ x < s.count) ∧
     (∀ t ∈ s.trees.forest, s.weight t.root = 1) ∧
@@ -317,9 +342,13 @@ private theorem cached_eq_prod (h : Heap M) (w : Nat → M) (t : BinaryTree Nat)
     rw [hc, ihl _ hl, ihr _ hr, BinarySearchTree.inorder_node]
     simp [mul_assoc]
 
-/-- **Locally maintained caches give the inorder product.** For any nonempty stored auxiliary
-tree, the record at its root contains the product of its payloads in inorder. This only needs
-local cache consistency and associativity, not commutativity or a balance invariant. -/
+/-- **Locally maintained caches give the inorder product.**
+Let the weights form a monoid. If a nonempty binary tree satisfies the storage relation for a
+heap, weight function and root up-pointer, then lookup at its root handle returns an allocated
+record whose summary is the product of the weights of the inorder list, in order and with each
+occurrence counted. A missing child contributes the identity: the leaf equation uses both
+identity laws, and associativity combines the subtree products without reordering them. Neither
+commutativity nor balance is required. -/
 theorem Stores.root_product {h : Heap M} {w : Nat → M} {u : Option Nat} {x : Nat}
     {l r : BinaryTree Nat} (hs : Stores h w u (.node x l r)) :
     ∃ c, h.cells[x]? = some c ∧

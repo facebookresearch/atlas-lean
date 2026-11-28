@@ -1,7 +1,8 @@
 # Costed link-cut operation on handles
 
-Link exposes both arguments and puts the second
-on the left of the first. Cut exposes its target, removes its left subtree and resets its edge
-weight to the identity. Find-root exposes, walks left, then splays the vertex it returns.
-A path query exposes and reads one cache. The caller supplies legal arguments; the pointer
-machine does not validate global connectivity by a free search.
+For weights in a monoid, charge the call overhead and operate on the handle table. Make-tree
+appends a singleton. Access exposes the target; a path query exposes it and reads its cache.
+Find-root exposes, walks left, then splays the vertex it returns. Link exposes both endpoints
+and attaches the second on the left of the first with the new edge weight at the first. Cut
+exposes its target, detaches its left subtree and resets the target's weight to the identity.
+The pointer machine does not search the represented forest to validate its calls.

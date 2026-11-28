@@ -1,8 +1,10 @@
 # Legal weighted link-cut operation
 
-Legality and answers are determined by the represented
-forest alone. A link requires a root and a vertex of a different tree; a cut requires a non-root.
-Access preserves off-path preferences. Link makes the new edge solid after exposing both endpoints;
-cut removes only the exposed incoming edge. Queries make the queried path solid, even when a
-subsequent auxiliary splay brings the represented root to the top. The path answer multiplies
-incoming edge weights in root-to-target order, excluding the root.
+For a monoid of weights, compute legality, updates and answers from the abstract state, not the
+pointer heap. Make-tree returns the old count as its handle and increments it. Find-root
+returns the represented root; a path query multiplies the stored weights from root to target in
+that order, skipping the root and returning the identity on an empty edge path. Thus topology
+and preferences alone do not determine the answers. Access and these queries expose the path in
+the reference preferences. Link takes a root and a vertex in another tree, exposes both and
+makes the new weighted edge preferred. Cut takes a non-root, exposes it and removes its
+incoming edge, resetting its weight to the identity.

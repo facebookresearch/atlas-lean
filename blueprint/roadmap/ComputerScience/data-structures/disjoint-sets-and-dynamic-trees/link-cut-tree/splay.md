@@ -1,5 +1,6 @@
 # Bottom-up handle splay
 
-Starting at a live handle, rotate within its auxiliary tree,
-first rotating the parent in a zig-zig and the target in a zig-zag. A last unpaired edge gives
-a zig at the top. Charge one unit per rotation and one for completion.
+For weights in a monoid, splay a handle bottom up. Within an auxiliary tree, a zig-zig rotates
+the parent first and a zig-zag rotates the target first; a last unpaired edge takes one
+rotation. Each rotation repairs the two ordered caches and costs one unit; completion costs one
+more. The loop returns no heap if its fuel runs out.

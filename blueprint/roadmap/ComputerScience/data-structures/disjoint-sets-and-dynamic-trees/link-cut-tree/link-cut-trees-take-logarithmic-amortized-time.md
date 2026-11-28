@@ -16,6 +16,8 @@ Each maximal preferred path occupies one auxiliary splay tree in increasing dept
 
 Instead give an auxiliary node weight one plus the mass of the dashed subtrees attached there. Its rank is the logarithm of the total such weight in its **ordinary auxiliary** subtree. The potential sums these ranks. Switching a right child exchanges ordinary and dashed mass without changing the total mass at the switch. The rank differences in the weighted splay bounds therefore telescope up the exposed path, leaving a logarithm plus constant charges per switch. After exposure a cut does not increase this rank potential; at the final attachment of a link only the new auxiliary root gains mass, at most a logarithm of potential. The empty start has no banked potential: even the operations that build the initial trees are counted. A bound starting in an arbitrary configuration must instead allow for its initial credit.
 
+The lecture illustrates path aggregates with sums, minima and maxima (§3.3). The ordered-monoid formulation here also permits products whose factors cannot be exchanged. It charges a bounded-size aggregate and its multiplication as unit work; the classical amortised analysis in §§4.1–4.2 concerns the tree operations, not the runtime of an arbitrary multiplication.
+
 ## Sources
 
 - E. Demaine, *6.851: Advanced Data Structures*, [Lecture 19, scribe notes dated 1 May 2012](https://courses.csail.mit.edu/6.851/spring21/scribe/lec19.pdf), §2 (operations), §3 (preferred paths and their physical implementation), §§4.1–4.2 (heavy/light and weighted splay analyses).
