@@ -62,10 +62,11 @@ theorem qBit_relabelView (n : ℕ) (π : ℕ → ℕ) {N : ℕ} (u : Fin (2 ^ N)
   exact congrFun (Equiv.symm_apply_apply finFunctionFinEquiv
     (fun q : Fin n => qBit (π q.val) u.val)) ⟨q, hq⟩
 
-/-- The index built from `u` by overwriting each position `π q` with bit `q` of `s`,
-via one chosen preimage for each position in the range of `π`; positions outside the
-range keep the bits of `u`. On injective `π` this is exact replacement
-(`qBit_relabelInsert_self`). -/
+/-- The index built from `u`, defined per destination bit: for each `p < N`, pick
+a preimage `q < n` of `p` under `π` when one exists and take bit `q` of `s`,
+otherwise keep bit `p` of `u`. When `π` is injective on `q < n` and `π q < N`
+for those `q`, this is exact replacement (`qBit_relabelInsert_self`); a
+destination at or beyond `N` cannot be stored. -/
 noncomputable def relabelInsert (n : ℕ) (π : ℕ → ℕ) {N : ℕ} (s : Fin (2 ^ n))
     (u : Fin (2 ^ N)) : Fin (2 ^ N) :=
   finFunctionFinEquiv fun p : Fin N =>
@@ -313,8 +314,9 @@ private theorem gateMatrix_relabel_normalized {N : ℕ} {π : ℕ → ℕ} {g : 
       simp only [Matrix.submatrix_apply, Prod.swap_prod_mk]
     · rw [ite_eq_right hc, ite_eq_right (fun h => hc (hiff.mpr h))]
 
-/-- **Fiberwise gate action.** A relabeled well-formed gate acts on the fiber of `u`
-as the original gate on the view of `u`. -/
+/-- **Fiberwise gate action.** A relabeled well-formed gate acts on the fiber
+of `u` as the original gate on the view of `u`. This requires `π` to send the
+first `n` wires to distinct positions below `N` (not enforced by the type `ℕ → ℕ`). -/
 theorem applyGate_relabelGate {n N : ℕ} {π : ℕ → ℕ} {g : QGate} (hg : QGateWellFormed n g)
     (hinj : ∀ a b, a < n → b < n → a ≠ b → π a ≠ π b) (hπ : ∀ a, a < n → π a < N)
     (Ψ : Fin (2 ^ N) → ℂ) (u : Fin (2 ^ N)) :
@@ -378,7 +380,10 @@ theorem applyGate_relabelGate {n N : ℕ} {π : ℕ → ℕ} {g : QGate} (hg : Q
   · rw [ite_eq_right hc, ite_eq_right (fun h => hc (hiff.mpr h))]
 
 
-/-- **Fiberwise circuit action**, for every state, entangled across the fiber or not. -/
+/-- **Fiberwise circuit action**, for every state, entangled across the fiber
+or not, when `π` sends the first `n` wires to distinct positions below `N`
+(not enforced by the type `ℕ → ℕ`) and every gate in the list is well-formed
+on `n` qubits. -/
 theorem applyCircuit_map_relabelGate {n N : ℕ} {π : ℕ → ℕ} {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed n g)
     (hinj : ∀ a b, a < n → b < n → a ≠ b → π a ≠ π b) (hπ : ∀ a, a < n → π a < N)
