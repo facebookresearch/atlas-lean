@@ -81,7 +81,8 @@ theorem norm_oggTerm {z : ℂ} (hz : 0 < z.im) {s : ℂ} (hs : s.re ≠ 0) (p : 
   rw [oggTerm, Complex.norm_cpow_eq_rpow_re_of_nonneg (quot_nonneg hz p) (by simpa using hs),
     Complex.neg_re]
 
-/-- For real $\sigma$ the term $(|cz + d|^2 / \operatorname{Im} z)^{-\sigma}$ is real. -/
+/-- For $\operatorname{Im} z > 0$ and real $\sigma$, the complex term
+$(|cz + d|^2 / \operatorname{Im} z)^{-\sigma}$ equals the corresponding real power. -/
 theorem oggTerm_ofReal {z : ℂ} (hz : 0 < z.im) (σ : ℝ) (p : ℤ × ℤ) :
     oggTerm z σ p = (((Complex.normSq ((p.1 : ℂ) * z + p.2) / z.im) ^ (-σ) : ℝ) : ℂ) := by
   rw [oggTerm, Complex.ofReal_cpow (quot_nonneg hz p)]
