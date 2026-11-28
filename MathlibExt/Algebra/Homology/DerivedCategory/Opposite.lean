@@ -41,21 +41,22 @@ namespace DerivedCategory.Opposite
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
 
-/-- For any K and n∈ℤ, the canonical isomorphism H^n(R_op(K)) ≅ op(H^{−n}(K)). -/
+/-- Over an abelian category `C`, degree-negating cochain reflection gives
+`H^n(R_op(K)) ≅ op(H^{-n}(K))` for any cochain complex `K` and `n : ℤ`. -/
 def cochainHomologyIso (K : CochainComplex C ℤ) (n : ℤ) :
     ((CochainComplex.opEquivalence C).functor.obj (op K)).homology n ≅ op (K.homology (-n)) :=
   HomologicalComplex.chainToCochainHomologyIso K.op n ≪≫ K.homologyOp (-n)
 
-/-- A cochain map f is a quasi-isomorphism if and only if its reflected opposite map R_op(f) is a
-quasi-isomorphism. -/
+/-- Over an abelian category `C`, a cochain map is a quasi-isomorphism if and only if
+its degree-negating opposite reflection is a quasi-isomorphism. -/
 theorem cochain_map_quasiIso_iff {X Y : (CochainComplex C ℤ)ᵒᵖ} (f : X ⟶ Y) :
     QuasiIso ((CochainComplex.opEquivalence C).functor.map f) ↔ QuasiIso f.unop :=
   (HomologicalComplex.quasiIso_cochainComplexEquivalence_map_iff
     ((HomologicalComplex.opFunctor C (ComplexShape.up ℤ)).map f)).trans
       (HomologicalComplex.quasiIso_opFunctor_map_iff f.unop)
 
-/-- If a map of Cᵒᵖ-cochain complexes is a quasi-isomorphism, its inverse-reflected map of C-cochain
-complexes is a quasi-isomorphism. -/
+/-- Over an abelian category `C`, inverse degree reflection takes a quasi-isomorphism
+of `Cᵒᵖ`-cochain complexes to a quasi-isomorphism of `C`-cochain complexes. -/
 theorem cochain_inverse_map_quasiIso {X Y : CochainComplex Cᵒᵖ ℤ} (f : X ⟶ Y)
     (hf : QuasiIso f) : QuasiIso (((CochainComplex.opEquivalence C).inverse.map f).unop) := by
   let E := CochainComplex.opEquivalence C
@@ -69,7 +70,8 @@ theorem cochain_inverse_map_quasiIso {X Y : CochainComplex Cᵒᵖ ℤ} (f : X �
     infer_instance
   exact (cochain_map_quasiIso_iff C (E.inverse.map f)).1 h
 
-/-- Cochain reflection takes an upper term bound `n` to a lower term bound `-n`. -/
+/-- Over an abelian category `C`, cochain reflection takes upper term bound `n`
+to lower term bound `-n`. -/
 theorem _root_.CochainComplex.isStrictlyGE_opEquivalence_obj
     (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyLE n] :
     CochainComplex.IsStrictlyGE ((CochainComplex.opEquivalence C).functor.obj (op K)) (-n) := by
@@ -80,7 +82,8 @@ theorem _root_.CochainComplex.isStrictlyGE_opEquivalence_obj
   have hn : n < -i := by simpa only [neg_neg] using (neg_lt_neg hlt)
   exact (K.isZero_of_isStrictlyLE n (-i) hn).op
 
-/-- Inverse cochain reflection takes a lower term bound `-n` to an upper term bound `n`. -/
+/-- Over an abelian category `C`, inverse cochain reflection takes lower term bound `-n`
+to upper term bound `n`. -/
 theorem _root_.CochainComplex.isStrictlyLE_opEquivalence_inverse_obj
     (K : CochainComplex Cᵒᵖ ℤ) (n : ℤ) [K.IsStrictlyGE (-n)] :
     CochainComplex.IsStrictlyLE (unop ((CochainComplex.opEquivalence C).inverse.obj K)) n := by
@@ -93,8 +96,8 @@ theorem _root_.CochainComplex.isStrictlyLE_opEquivalence_inverse_obj
 variable [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
 
 omit [HasDerivedCategory.{w} C] in
-/-- With a chosen derived category of Cᵒᵖ, its localization sends reflected quasi-isomorphisms of
-C-complexes to isomorphisms. -/
+/-- For an abelian category `C` with a chosen derived category of `Cᵒᵖ`, localization
+sends reflected quasi-isomorphisms of `C`-complexes to isomorphisms. -/
 theorem forwardInverts :
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)).op.IsInvertedBy
       ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ)) := by
@@ -105,8 +108,8 @@ theorem forwardInverts :
   infer_instance
 
 omit [HasDerivedCategory.{w'} Cᵒᵖ] in
-/-- With a chosen derived category of C, opposite localization sends the inverse reflections of
-quasi-isomorphisms of Cᵒᵖ-complexes to isomorphisms. -/
+/-- For an abelian category `C` with a chosen derived category of `C`, opposite localization
+sends inverse reflections of quasi-isomorphisms of `Cᵒᵖ`-complexes to isomorphisms. -/
 theorem inverseInverts :
     (HomologicalComplex.quasiIso Cᵒᵖ (ComplexShape.up ℤ)).IsInvertedBy
       ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C)))) := by
@@ -116,42 +119,45 @@ theorem inverseInverts :
   change IsIso ((DerivedCategory.Q.map (((CochainComplex.opEquivalence C).inverse.map f).unop)).op)
   infer_instance
 
-/-- The forward functor Φ:D(C)ᵒᵖ → D(Cᵒᵖ) obtained by localizing R_op. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the functor
+`Φ : D(C)ᵒᵖ ⥤ D(Cᵒᵖ)` obtained by localizing degree-negating cochain reflection. -/
 def forward : (DerivedCategory C)ᵒᵖ ⥤ DerivedCategory Cᵒᵖ :=
   Localization.lift ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ))
     (forwardInverts C) (Functor.op (DerivedCategory.Q (C := C)))
 
-/-- The backward functor Ψ:D(Cᵒᵖ) → D(C)ᵒᵖ obtained by localizing inverse cochain reflection. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the functor
+`Ψ : D(Cᵒᵖ) ⥤ D(C)ᵒᵖ` obtained by localizing inverse cochain reflection. -/
 def backward : DerivedCategory Cᵒᵖ ⥤ (DerivedCategory C)ᵒᵖ :=
   Localization.lift
     ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))))
     (inverseInverts C) (DerivedCategory.Q (C := Cᵒᵖ))
 
-/-- The natural comparison Φ(Q_C(K)ᵒᵖ) ≅ Q_{Cᵒᵖ}(R_op(K)) identifies forward derived reflection with
-localization of the reflected representative. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the comparison
+`Φ(Q_C(K)ᵒᵖ) ≅ Q_{Cᵒᵖ}(R_op(K))` identifies derived reflection with localization
+of the reflected representative. -/
 def forwardFac : (Functor.op (DerivedCategory.Q (C := C))) ⋙ forward C ≅
     (CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ) :=
   Localization.fac ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ))
     (forwardInverts C) (Functor.op (DerivedCategory.Q (C := C)))
 
-/-- The natural comparison for Ψ identifies Ψ(Q_{Cᵒᵖ}(L)) with the opposite localization of the
-inverse-reflected C-complex. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the comparison
+for `Ψ` identifies `Ψ(Q_{Cᵒᵖ}(L))` with opposite localization of the inverse-reflected complex. -/
 def backwardFac : DerivedCategory.Q (C := Cᵒᵖ) ⋙ backward C ≅
     (CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))) :=
   Localization.fac
     ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))))
     (inverseInverts C) (DerivedCategory.Q (C := Cᵒᵖ))
 
-/-- The forward functor Φ, together with Φ∘Q_Cᵒᵖ ≅ Q_{Cᵒᵖ}∘R_op, is the localization lift of cochain
-reflection. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the forward functor
+with `Φ ∘ Q_Cᵒᵖ ≅ Q_{Cᵒᵖ} ∘ R_op` is the localization lift of cochain reflection. -/
 instance forward_lifting :
     Localization.Lifting (Functor.op (DerivedCategory.Q (C := C)))
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)).op
       ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ)) (forward C) :=
   ⟨forwardFac C⟩
 
-/-- The backward functor Ψ is the localization lift of inverse cochain reflection,
-with its comparison on localized representatives. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the backward functor
+`Ψ` is the localization lift of inverse cochain reflection. -/
 instance backward_lifting :
     Localization.Lifting (DerivedCategory.Q (C := Cᵒᵖ))
       (HomologicalComplex.quasiIso Cᵒᵖ (ComplexShape.up ℤ))
@@ -159,8 +165,8 @@ instance backward_lifting :
       (backward C) :=
   ⟨backwardFac C⟩
 
-/-- The equivalence D(C)ᵒᵖ ≃ D(Cᵒᵖ), with forward and inverse functors the two localization lifts of
-cochain reflection. -/
+/-- For abelian `C` with independently chosen derived categories of `C` and `Cᵒᵖ`,
+the equivalence `D(C)ᵒᵖ ≌ D(Cᵒᵖ)` induced by degree-negating cochain reflection. -/
 def equivalence : (DerivedCategory C)ᵒᵖ ≌ DerivedCategory Cᵒᵖ := by
   let α : ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ)) ⋙ backward C ≅
       (Functor.op (DerivedCategory.Q (C := C))) :=
@@ -185,20 +191,21 @@ def equivalence : (DerivedCategory C)ᵒᵖ ≌ DerivedCategory Cᵒᵖ := by
     ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))))
     (backward C) α β
 
-/-- The forward functor of the derived opposite equivalence is Φ, the localized cochain-reflection
-functor. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the forward functor
+of the opposite equivalence is the localized cochain-reflection functor `Φ`. -/
 theorem equivalence_functor_eq : (equivalence C).functor = forward C := rfl
 
-/-- The inverse functor of the derived opposite equivalence is Ψ, the localized inverse-reflection
-functor. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the inverse functor
+of the opposite equivalence is the localized inverse-reflection functor `Ψ`. -/
 theorem equivalence_inverse_eq : (equivalence C).inverse = backward C := rfl
 
-/-- For X in D(C), its reflected object in D(Cᵒᵖ) is the forward equivalence applied to op(X). -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, reflection sends
+`X : D(C)` to the forward opposite equivalence applied to `op X`. -/
 abbrev reflect (X : DerivedCategory C) : DerivedCategory Cᵒᵖ :=
   (equivalence C).functor.obj (op X)
 
-/-- If Y in D(Cᵒᵖ) has cohomology zero below −n, its inverse-reflected object in D(C) has cohomology
-zero above n. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, an object `Y : D(Cᵒᵖ)`
+with cohomology zero below `-n` has inverse reflection with cohomology zero above `n`. -/
 theorem inverse_isLE_of_isGE (Y : DerivedCategory Cᵒᵖ) (n : ℤ) (hY : Y.IsGE (-n)) :
     (unop ((equivalence C).inverse.obj Y)).IsLE n := by
   let _ : Y.IsGE (-n) := hY
@@ -214,7 +221,9 @@ theorem inverse_isLE_of_isGE (Y : DerivedCategory Cᵒᵖ) (n : ℤ) (hY : Y.IsG
       simpa only [Functor.comp_obj, Functor.op_obj] using (backwardFac C).app K
   exact DerivedCategory.TStructure.t.isLE_of_iso e.unop n
 
-/-- For X in D(C) and n∈ℤ, H^k(X)=0 for k>n if and only if H^k(reflect(X))=0 for k<−n. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, `X : D(C)` and `n : ℤ`,
+cohomology of `X` vanishes above `n` if and only if cohomology of its reflection vanishes
+below `-n`. -/
 theorem isLE_iff_reflect_isGE (X : DerivedCategory C) (n : ℤ) :
     X.IsLE n ↔ (reflect C X).IsGE (-n) := by
   constructor
