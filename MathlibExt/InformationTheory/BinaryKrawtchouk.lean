@@ -18,6 +18,7 @@ import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Finset.PowersetCardOverlap
 
 /-!
 # Binary Krawtchouk polynomials
@@ -118,38 +119,6 @@ theorem eval_binaryKrawtchouk_natCast {n i : ℕ} (hi : i ≤ n) (k : ℕ) :
     Nat.cast_choose_eq_descPochhammer_div]
   ring
 
-private theorem card_powersetCard_filter_inter {α : Type*} [DecidableEq α]
-    {E S : Finset α} (hS : S ⊆ E) {j k : ℕ} (hj : j ≤ k) :
-    ((E.powersetCard k).filter fun T ↦ (T ∩ S).card = j).card =
-      S.card.choose j * (E.card - S.card).choose (k - j) := by
-  rw [← card_sdiff_of_subset hS, ← card_powersetCard j S,
-    ← card_powersetCard (k - j) (E \ S), ← card_product]
-  -- Split each subset into the part in `S` and the part outside `S`.
-  refine card_bij' (fun T _ ↦ (T ∩ S, T \ S)) (fun p _ ↦ p.1 ∪ p.2) ?_ ?_ ?_ ?_
-  · intro T hT
-    obtain ⟨hTE, hTk⟩ := mem_powersetCard.mp (mem_filter.mp hT).1
-    have hTj := (mem_filter.mp hT).2
-    refine mem_product.mpr ⟨mem_powersetCard.mpr ⟨inter_subset_right, hTj⟩,
-      mem_powersetCard.mpr ⟨sdiff_subset_sdiff_left S hTE, ?_⟩⟩
-    rw [← hTk, ← card_inter_add_card_sdiff T S, hTj, Nat.add_sub_cancel_left]
-  · rintro ⟨A, B⟩ hp
-    obtain ⟨⟨hAS, hAj⟩, ⟨hBES, hBk⟩⟩ := (mem_product.mp hp).imp mem_powersetCard.mp
-      mem_powersetCard.mp
-    have hBS : Disjoint B S := disjoint_of_subset_left hBES disjoint_sdiff_self_left
-    refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨union_subset (hAS.trans hS)
-      (hBES.trans sdiff_subset), ?_⟩, ?_⟩
-    · rw [card_union_of_disjoint ((hBS.mono_right hAS).symm), hAj, hBk, Nat.add_sub_of_le hj]
-    · rw [union_inter_distrib_right, inter_eq_left.mpr hAS, disjoint_iff_inter_eq_empty.mp hBS,
-        union_empty, hAj]
-  · intro T _
-    rw [union_comm, sdiff_union_inter]
-  · rintro ⟨A, B⟩ hp
-    obtain ⟨⟨hAS, _⟩, ⟨hBES, _⟩⟩ := (mem_product.mp hp).imp mem_powersetCard.mp
-      mem_powersetCard.mp
-    have hBS : Disjoint B S := disjoint_of_subset_left hBES disjoint_sdiff_self_left
-    simp [union_inter_distrib_right, inter_eq_left.mpr hAS, disjoint_iff_inter_eq_empty.mp hBS,
-      union_sdiff_distrib, sdiff_eq_empty_iff_subset.mpr hAS, sdiff_eq_self_of_disjoint hBS]
-
 /-- **Binary Krawtchouk values as character sums.** For every natural `n` and `k` and every
 support `S` of a binary word of length `n`, $K_k(|S|)$ is the sum of $(-1)^{|S\cap T|}$ over
 all supports `T` of size `k`. Supports are finite subsets of `Fin n`; the exponent counts the
@@ -166,7 +135,7 @@ theorem eval_binaryKrawtchouk_eq_sum (n k : ℕ) (S : Finset (Fin n)) :
     exact card_le_card inter_subset_left
   rw [← sum_fiberwise_of_maps_to' hmap (fun j ↦ (-1 : ℚ) ^ j)]
   refine sum_congr rfl fun j hj ↦ ?_
-  rw [sum_const, nsmul_eq_mul, card_powersetCard_filter_inter (subset_univ S)
+  rw [sum_const, nsmul_eq_mul, card_filter_powersetCard_inter_eq_choose (subset_univ S)
     (Nat.le_of_lt_succ (mem_range.mp hj)), card_univ, Fintype.card_fin, Nat.cast_mul]
   ring
 
