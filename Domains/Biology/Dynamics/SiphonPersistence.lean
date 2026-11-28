@@ -102,25 +102,25 @@ is a P-semiflow with all entries positive. -/
 def IsConservative [Fintype S] : Prop :=
   ∃ c : S → ℝ, (∀ j, 0 < c j) ∧ ∀ r, ∑ j, c j * stoich N j r = 0
 
-/-- **Coordinate formula for the reaction field.** Each coordinate is the sum of the rates
+/- **Coordinate formula for the reaction field.** Each coordinate is the sum of the rates
 weighted by the corresponding stoichiometric displacements. -/
 theorem field_apply [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) (x : S → ℝ) (j : S) :
     field N R x j = ∑ r, stoich N j r * R x r := rfl
 
-/-- **Trajectory characterization.** A solution starts at `x₀`, is nonnegative, and satisfies
+/- **Trajectory characterization.** A solution starts at `x₀`, is nonnegative, and satisfies
 the reaction equation on the nonnegative time ray. -/
 theorem isSolution_iff [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) (x₀ : S → ℝ) (φ : ℝ → S → ℝ) :
     IsSolution N R x₀ φ ↔ φ 0 = x₀ ∧ ∀ t, 0 ≤ t → φ t ∈ Set.Ici 0 ∧
       HasDerivWithinAt φ (field N R (φ t)) (Set.Ici 0) t := Iff.rfl
 
-/-- **Persistence characterization.** A network with rates `R` is persistent if and only if
+/- **Persistence characterization.** A network with rates `R` is persistent if and only if
 every infinite-time cluster point of every global nonnegative solution starting at a strictly
 positive state is strictly positive in every coordinate. -/
 theorem isPersistent_iff [Fintype ρ] (R : (S → ℝ) → ρ → ℝ) :
     IsPersistent N R ↔ ∀ x₀ : S → ℝ, (∀ j, 0 < x₀ j) → ∀ φ, IsSolution N R x₀ φ →
       ∀ y, MapClusterPt y atTop φ → ∀ j, 0 < y j := Iff.rfl
 
-/-- **P-semiflow characterization.** A P-semiflow is a nonnegative nonzero vector in the
+/- **P-semiflow characterization.** A P-semiflow is a nonnegative nonzero vector in the
 left kernel of the stoichiometry matrix. -/
 theorem isPSemiflow_iff [Fintype S] (c : S → ℝ) :
     IsPSemiflow N c ↔ (∀ j, 0 ≤ c j) ∧ c ≠ 0 ∧ ∀ r, ∑ j, c j * stoich N j r = 0 := Iff.rfl
