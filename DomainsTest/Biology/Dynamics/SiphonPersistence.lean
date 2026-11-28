@@ -39,14 +39,14 @@ private theorem conservative : IsConservative network :=
   one_semiflow.isConservative network fun _ => zero_lt_one
 
 private theorem siphon_iff_univ (Z : Finset Unit) : IsSiphon network Z ↔ Z = Finset.univ := by
-  rw [isSiphon_iff]
+  rw [isSiphon_iff_reaction_closed]
   constructor
   · rintro ⟨⟨i, hi⟩, _⟩
     apply Finset.eq_univ_of_forall
     intro j
     rwa [Subsingleton.elim j i]
   · rintro rfl
-    exact ⟨⟨(), Finset.mem_univ _⟩, fun _ _ r => nomatch r⟩
+    exact ⟨⟨(), Finset.mem_univ _⟩, fun r => nomatch r⟩
 
 private theorem zero_field (x : Unit → ℝ) : field network rates x = 0 := by
   funext j
