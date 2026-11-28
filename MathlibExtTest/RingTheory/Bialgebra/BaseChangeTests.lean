@@ -282,9 +282,15 @@ example : evaluateBase (K
       (inferInstance : HopfAlgebra T X) Y (inferInstance : Semiring Y)
       (inferInstance : HopfAlgebra T Y) (K.toBialgHom : X →ₐc[T] Y) (x01 * x10)
   rw [hk, map_mul, K_x01, K_x10,
-    HopfAlgebra.antipode_mul_antidistrib, antipode_generator, antipode_generator, neg_mul_neg,
-    map_mul, evaluateBase_y10, evaluateBase_y01, Matrix.single_mul_single_same]
-  norm_num [Matrix.single_apply]
+    HopfAlgebra.antipode_mul_antidistrib, antipode_generator, antipode_generator]
+  have hprod :
+      ((-1 : T) ⊗ₜ[ℤ] UniversalEnvelopingAlgebra.ι ℤ e10) *
+        ((-1 : T) ⊗ₜ[ℤ] UniversalEnvelopingAlgebra.ι ℤ e01) = y10 * y01 := by
+    simp only [y10, y01, Algebra.TensorProduct.tmul_mul_tmul, neg_mul_neg, one_mul]
+  have hvalue : evaluateBase (y10 * y01) 1 1 = 1 := by
+    rw [map_mul, evaluateBase_y10, evaluateBase_y01, Matrix.single_mul_single_same]
+    norm_num [Matrix.single_apply]
+  exact (congrArg (fun y : Y => evaluateBase y 1 1) hprod).trans hvalue
 
 example : evaluateBase (FT (K x01)) 1 0 = 1 ∧ evaluateBase (K (FST x01)) 1 0 = 1 := by
   have hsquare : FT (K x01) = K (FST x01) :=

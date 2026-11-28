@@ -58,6 +58,7 @@ private instance : IsScalarTower ℤ S T :=
     exact (map_intCast quotient z).symm)
 
 private abbrev U := UniversalEnvelopingAlgebra ℤ L
+private instance : Module ℤ U := Algebra.toModule
 private abbrev SL := S ⊗[ℤ] L
 private abbrev V := UniversalEnvelopingAlgebra S SL
 private abbrev B := S ⊗[ℤ] U
@@ -75,7 +76,8 @@ private lemma bracket_SL_zero (x y : SL) : ⁅x, y⁆ = 0 := by
         LieRing.of_associative_ring_bracket, mul_comm x y, sub_self,
         TensorProduct.tmul_zero]
     · intro y y' hy hy'
-      simp only [lie_add, hy, hy', add_zero]
+      exact (lie_add ((s : S) ⊗ₜ[ℤ] x) y y').trans
+        ((congrArg₂ (· + ·) hy hy').trans (add_zero (0 : SL)))
   · intro x x' hx hx'
     simp only [add_lie, hx, hx', add_zero]
 
@@ -83,8 +85,14 @@ private def evaluateLie : SL →ₗ⁅S⁆ T where
   toLinearMap := (LinearMap.id : L →ₗ[ℤ] T).liftBaseChange S
   map_lie' := by
     intro x y
-    rw [bracket_SL_zero, map_zero]
-    simp only [LieRing.of_associative_ring_bracket, mul_comm, sub_self]
+    let φ : SL →ₗ[S] T := (LinearMap.id : L →ₗ[ℤ] T).liftBaseChange S
+    change φ ⁅x, y⁆ = ⁅φ x, φ y⁆
+    calc
+      φ ⁅x, y⁆ = φ 0 := congrArg φ (bracket_SL_zero x y)
+      _ = 0 := φ.map_zero
+      _ = ⁅φ x, φ y⁆ := by
+        change (0 : T) = φ x * φ y - φ y * φ x
+        rw [mul_comm, sub_self]
 
 private def evaluate : V →ₐ[S] T := UniversalEnvelopingAlgebra.lift S evaluateLie
 
@@ -93,8 +101,8 @@ private lemma evaluate_generator : evaluate g = 2 := by
     (UniversalEnvelopingAlgebra.ι S ((5 : S) ⊗ₜ[ℤ] (1 : L))) = 2
   rw [UniversalEnvelopingAlgebra.lift_ι_apply]
   change quotient (5 : S) * (1 : T) = 2
-  rw [map_natCast, mul_one]
-  norm_num
+  have hq : quotient (5 : S) = (5 : T) := map_natCast quotient 5
+  exact (congrArg (fun t : T => t * 1) hq).trans (by decide)
 
 private lemma K_b : K b = g :=
   UniversalEnvelopingAlgebra.baseChangeEquiv_tmul_ι ℤ S L 5 1
@@ -115,19 +123,19 @@ private def evaluate₂ : V₂ →ₐ[S] T :=
 example : ¬ Module.Flat ℤ S := by
   intro h
   letI : Module.Flat ℤ S := h
-  have hinj : Function.Injective (algebraMap ℤ S) := FaithfulSMul.algebraMap_injective ℤ S
-  have hzero : algebraMap ℤ S (6 : ℤ) = algebraMap ℤ S 0 := by norm_num
-  have hbad : (6 : ℤ) = 0 := hinj hzero
-  norm_num at hbad
+  letI : Module.IsTorsionFree ℤ S := Module.Flat.isTorsionFree
+  have hzero : (6 : ℤ) • (1 : S) = 0 := by decide
+  have hbad := (smul_eq_zero.mp hzero).resolve_left (by decide : (6 : ℤ) ≠ 0)
+  exact (by decide : (1 : S) ≠ 0) hbad
 
 example : ¬ Module.Projective ℤ L := by
   intro h
   letI : Module.Projective ℤ L := h
   letI : Module.Flat ℤ L := inferInstance
-  have hinj : Function.Injective (algebraMap ℤ L) := FaithfulSMul.algebraMap_injective ℤ L
-  have hzero : algebraMap ℤ L (3 : ℤ) = algebraMap ℤ L 0 := by norm_num
-  have hbad : (3 : ℤ) = 0 := hinj hzero
-  norm_num at hbad
+  letI : Module.IsTorsionFree ℤ L := Module.Flat.isTorsionFree
+  have hzero : (3 : ℤ) • (1 : L) = 0 := by decide
+  have hbad := (smul_eq_zero.mp hzero).resolve_left (by decide : (3 : ℤ) ≠ 0)
+  exact (by decide : (1 : L) ≠ 0) hbad
 
 example : K b = g := K_b
 
@@ -180,10 +188,12 @@ example : evaluate₂
     rw [UniversalEnvelopingAlgebra.mapBialgHom_apply, UniversalEnvelopingAlgebra.map_ι,
       LieHom.baseChange_tmul, first_diagonal]
     exact evaluate_generator
-  exact ⟨hvalue, by rw [← hsquare]; exact hvalue⟩
+  have he := congrArg evaluate₂ hsquare
+  exact ⟨hvalue, he.symm.trans hvalue⟩
 
 private abbrev M := Matrix (Fin 2) (Fin 2) ℤ
 private abbrev UM := UniversalEnvelopingAlgebra ℤ M
+private instance : Module ℤ UM := Algebra.toModule
 private abbrev VSM := UniversalEnvelopingAlgebra S (S ⊗[ℤ] M)
 
 private abbrev KM : S ⊗[ℤ] UM ≃ₐc[S] VSM :=
@@ -207,8 +217,10 @@ private def matrixCoefficient : S ⊗[ℤ] UM →ₗ[S] S :=
 
 private lemma matrixCoefficient_tmul (s : S) (a : UM) :
     matrixCoefficient (s ⊗ₜ[ℤ] a) = s • algebraMap ℤ S (matrixEvaluate a 0 0) := by
-  simp only [matrixCoefficient, LinearMap.liftBaseChange_tmul, LinearMap.comp_apply,
-    AlgHom.toLinearMap_apply, matrixEntry, LinearMap.proj_apply]
+  change ((Algebra.ofId ℤ S).toLinearMap.comp matrixEntry).liftBaseChange S
+    (s ⊗ₜ[ℤ] a) = _
+  rw [LinearMap.liftBaseChange_tmul]
+  rfl
 
 private lemma matrixEvaluate_generator (m : M) :
     matrixEvaluate (UniversalEnvelopingAlgebra.ι ℤ m) = m :=
