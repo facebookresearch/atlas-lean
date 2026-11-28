@@ -17,7 +17,7 @@ Validity in $\mathbf{K} \times \mathbf{K}$ is decidable (Gabbay and Shehtman), b
 
 ## Expansion
 
-The copy read attributes the result to a reduction of the $\omega \times \omega$ tiling problem, without details: global consequence lets $\varphi$ act as an axiom throughout the product model, which is what such grid encodings need. A finite tile set tiles the $\omega \times \omega$ quadrant exactly when it tiles every finite square, which by the compactness statement of the linked page holds exactly when it tiles the plane. A good expansion gives Marx's reduction in full.
+Marx proves Theorem 2.4 by encoding $\mathbb N \times \mathbb N$ tiling: his formula $\varphi_T$ holds throughout some $\mathbf{Alt}^2$-model, whose two relations are the successor functions of the grid, exactly when the tile set $T$ tiles the quadrant, and every $\mathbf{K}^2$-model of $\varphi_T$ has such a submodel; Corollary 2.5 follows, since $\varphi$ is globally satisfiable iff $\varphi \not\models^* \bot$. Hampson, Kikot and Kurucz recall the reduction without details. Global consequence lets $\varphi$ act as an axiom throughout the product model, which is what such grid encodings need. A finite tile set tiles the $\omega \times \omega$ quadrant exactly when it tiles every finite square, which by the compactness statement of the linked page holds exactly when it tiles the plane. A good expansion follows Marx's proof of Theorem 2.4.
 
 ## Sources
 
