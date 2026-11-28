@@ -31,7 +31,9 @@ with the length.
 Benjamini–Hochberg can call fewer elements than the uncorrected p-values: at level `0.03` an
 element with p-value `1/50` tested alone is called frequently mutated, but tested together with
 an element of p-value `171/2500` neither is, as the thresholds are `0.015` and `0.03`; at level
-`0.05` the first is called and the second is not.
+`0.05` the first is called and the second is not. Without valid rates the score `elementPValue`
+need not be a probability, and the calling rule still applies to it: a score `-3` is called at
+level `1/4`.
 
 The hypotheses of the null model are satisfiable for every cohort and element length whenever
 `n_k ≤ n_cov`: the coordinate events of the finite product of Bernoulli measures
@@ -215,7 +217,39 @@ example : frequentlyMutatedElements ![1, 2] 10 ![1, 2] ![2, 2] (1 / 20) = {0} :=
   ext i
   fin_cases i <;> norm_num
 
-/-- A frequently mutated element has p-value at most the level. -/
+/-- Without valid rates the score is no p-value, yet the calling rule still applies to it: one
+sample with `6` variants over `2` covered base pairs has "rate" `3`, so an element of two base
+pairs mutated in that sample has score `1 - (1 - 3) ^ 2 = -3`, and Benjamini–Hochberg at level
+`1/4` calls it. -/
+example :
+    elementPValue ![6] 2 2 1 = -3 ∧ frequentlyMutatedElements ![6] 2 ![2] ![1] (1 / 4) = {0} := by
+  have hv : (fun k : Fin 1 => 1 - (1 - (((![6] : Fin 1 → ℕ) k : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) ^ 2) =
+      (Fin.cons (-3) Fin.elim0 : Fin 1 → ℝ) := by
+    funext k
+    fin_cases k
+    norm_num
+  have hs : elementPValue ![6] 2 2 1 = -3 := by
+    rw [elementPValue, hv]
+    refine (poissonBinomialTail_cons_succ _ _ 0).trans ?_
+    simp [poissonBinomialTail, poissonBinomialPMF]
+  have hp : (fun i : Fin 1 =>
+      elementPValue ![6] 2 ((![2] : Fin 1 → ℕ) i) ((![1] : Fin 1 → ℕ) i)) = ![-3] := by
+    funext i
+    fin_cases i
+    exact hs
+  have h1 : numBelow (![-3] : Fin 1 → ℝ) (1 / 4 * ((1 : ℕ) : ℝ) / ((1 : ℕ) : ℝ)) = 1 := by
+    rw [numBelow, show (Finset.univ.filter fun i => (![-3] : Fin 1 → ℝ) i ≤
+      1 / 4 * ((1 : ℕ) : ℝ) / ((1 : ℕ) : ℝ)) = {0} by ext i; fin_cases i; norm_num]
+    rfl
+  have hidx : bhIndex (1 / 4) (![-3] : Fin 1 → ℝ) = 1 :=
+    le_antisymm (bhIndex_le _ _) (le_bhIndex le_rfl (by rw [h1]))
+  refine ⟨hs, ?_⟩
+  rw [frequentlyMutatedElements, hp, bhRejections, hidx]
+  ext i
+  fin_cases i
+  norm_num
+
+/-- For any cohort, a frequently mutated element has score `elementPValue` at most the level. -/
 example {S E : ℕ} (nSNV : Fin S → ℕ) (nCov : ℕ) (len obs : Fin E → ℕ) (i : Fin E)
     (hi : i ∈ frequentlyMutatedElements nSNV nCov len obs (1 / 4)) :
     elementPValue nSNV nCov (len i) (obs i) ≤ 1 / 4 :=
