@@ -77,4 +77,12 @@ example : (quantify {} uneven joined unevenPair false).total = 40 ∧
     (quantify {} uneven joined unevenPair false).proportions =
       some (fun j ↦ if j.val.2 = 7 then 1 / 4 else 3 / 4) := by decide +kernel
 
+-- The six introns at donor 1 and the pair at donor 2 are internally complete and have no
+-- cross-component edge, even though their genomic intervals overlap. All eight survive.
+private def denseSix : Finset (ℕ × ℕ) := {(1, 20), (1, 21), (1, 22), (1, 23), (1, 24), (1, 25)}
+private def otherPair : Finset (ℕ × ℕ) := {(2, 100), (2, 101)}
+
+example : filteredClusters {} (fun (_ : Unit) _ ↦ 40) (denseSix ∪ otherPair) =
+    {denseSix, otherPair} := by decide +kernel
+
 end Cslib.Bioinformatics.IntronClusters.Tests
