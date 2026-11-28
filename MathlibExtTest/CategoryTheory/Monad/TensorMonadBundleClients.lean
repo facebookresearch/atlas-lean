@@ -41,8 +41,8 @@ local instance natAddition : MonObj (C := Type) ℕ where
 
 local instance pointModule : ModObj ℕ PUnit where
   smul := ↾fun _ => PUnit.unit
-  one_smul := Subsingleton.elim _ _
-  mul_smul := Subsingleton.elim _ _
+  one_smul := by ext p <;> exact Subsingleton.elim _ _
+  mul_smul := by ext p <;> exact Subsingleton.elim _ _
 
 /-- Doubling is a nonidentity internal monoid endomorphism. -/
 def double : Mon.mk ℕ ⟶ Mon.mk ℕ :=
@@ -54,23 +54,25 @@ example : (tensorMonadHom double).app Bool (5, true) = (10, true) := rfl
 example : (tensorMonadRegularRightModuleHom double).f.app Bool (5, true) =
     (10, true) := rfl
 example : (tensorMonadRegularRightModuleHom double).f.app Bool (1, true) ≠
-    (1, true) := by decide
+    (1, true) := by
+  change ((2, true) : ℕ × Bool) ≠ (1, true)
+  decide
 
 /-- The right action on the point is its projection. -/
 def ract : PUnit ⊗ ℕ ⟶ PUnit := ↾Prod.fst
 
 lemma pointOne : (PUnit ◁ MonObj.one) ≫ ract = (ρ_ PUnit).hom :=
-  Subsingleton.elim _ _
+  by ext p <;> exact Subsingleton.elim _ _
 
 lemma pointAssoc : (α_ PUnit ℕ ℕ).hom ≫ (PUnit ◁ MonObj.mul) ≫ ract =
     (ract ▷ ℕ) ≫ ract :=
-  Subsingleton.elim _ _
+  by ext p <;> exact Subsingleton.elim _ _
 
 /-- The compatible right-module map to the point. -/
 def aug : ℕ ⟶ PUnit := ↾fun _ => PUnit.unit
 
 lemma pointAug : (aug ▷ ℕ) ≫ ract = MonObj.mul ≫ aug :=
-  Subsingleton.elim _ _
+  by ext p <;> exact Subsingleton.elim _ _
 
 /-- The actual universal-to-classifying simplicial bar map. -/
 abbrev bundle := universalBundle ℕ PUnit ract pointOne pointAssoc aug pointAug
@@ -80,7 +82,7 @@ abbrev point : Discrete PUnit.{1} := Discrete.mk PUnit.unit
 
 example :
     ((classifyingBar ℕ PUnit ract pointOne pointAssoc).obj
-      (Opposite.op (SimplexCategory.mk 1))).obj point = PUnit × (ℕ × PUnit) := rfl
+      (Opposite.op (SimplexCategory.mk 1))).obj point = (PUnit × (ℕ × PUnit)) := rfl
 
 example :
     (bundle.app (Opposite.op (SimplexCategory.mk 1))).app point
@@ -90,7 +92,7 @@ example :
     (bundle.app (Opposite.op (SimplexCategory.mk 1))).app point (0, 3, PUnit.unit) ≠
       (bundle.app (Opposite.op (SimplexCategory.mk 1))).app point (0, 5, PUnit.unit) := by
   change (PUnit.unit, 3, PUnit.unit) ≠
-    (PUnit.unit, 5, PUnit.unit : PUnit × (ℕ × PUnit))
+    ((PUnit.unit, 5, PUnit.unit) : PUnit × (ℕ × PUnit))
   decide
 
 example :

@@ -36,8 +36,8 @@ namespace MathlibExtTest.CategoryTheory.Comonad.CobarClients
 def labelFunctor : Type ⥤ Type where
   obj X := ℕ × X
   map f := ↾fun p => (p.1, f p.2)
-  map_id X := by ext p; rfl
-  map_comp f g := by ext p; rfl
+  map_id X := by ext p <;> simp
+  map_comp f g := by ext p <;> simp
 
 /-- The product comonad whose comultiplication repeats its label. -/
 def G : Comonad Type where
@@ -77,7 +77,9 @@ example : d 2 2 (5, 6, true) = (5, 6, 6, true) := rfl
 example : d 2 3 (5, 6, true) = (5, 6, 7, true) := rfl
 example : s 1 0 (5, 6, true) = (6, true) := rfl
 example : s 1 1 (5, 6, true) = (5, true) := rfl
-example : d 2 1 (5, 6, true) ≠ (5, 6, 6, true) := by decide
+example : d 2 1 (5, 6, true) ≠ (5, 6, 6, true) := by
+  change ((5, 5, 6, true) : ℕ × (ℕ × (ℕ × Bool))) ≠ (5, 6, 6, true)
+  decide
 
 -- All coface–coface identities out of degrees zero and one.
 example : d 0 0 ≫ d 1 1 = d 0 0 ≫ d 1 0 := rfl
@@ -123,7 +125,9 @@ def flip : seven ⟶ seven where
 example : ((coalgebraFunctorOfComonadHom doubleLabel).obj seven).a true =
     (14, true) := rfl
 example : ((coalgebraFunctorOfComonadHom doubleLabel).map flip).f false = true := rfl
-example : doubleLabel.app Bool (1, true) ≠ (1, true) := by decide
+example : doubleLabel.app Bool (1, true) ≠ (1, true) := by
+  change ((2, true) : ℕ × Bool) ≠ (1, true)
+  decide
 
 /-- The option monad supplies a nontrivial monad-side opposite client. -/
 abbrev T : Monad Type := ofTypeMonad Option
