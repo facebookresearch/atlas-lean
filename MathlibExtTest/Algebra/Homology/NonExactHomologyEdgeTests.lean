@@ -92,7 +92,8 @@ private theorem hom_to_integer_zero (f : T ⟶ N) : f = 0 := by
   have hx : (2 : ℤ) • x = 0 := by
     change (2 : ℤ) • (x : ZMod 2) = 0
     rw [zsmul_eq_mul]
-    norm_num
+    change (2 : ZMod 2) * (x : ZMod 2) = 0
+    rw [show (2 : ZMod 2) = 0 from by decide, zero_mul]
   have hfx : (2 : ℤ) • f.hom x = 0 := by
     rw [← f.hom.map_smul, hx, map_zero]
   have hmul : 2 * f.hom x = 0 := by simpa only [smul_eq_mul] using hfx
