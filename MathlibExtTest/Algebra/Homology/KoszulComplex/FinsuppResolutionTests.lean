@@ -55,7 +55,7 @@ private lemma regular_two : RingTheory.Sequence.IsWeaklyRegular ℤ [(2 : ℤ)] 
   rw [RingTheory.Sequence.isWeaklyRegular_singleton_iff]
   change Function.Injective (fun x : ℤ => (2 : ℤ) * x)
   intro x y h
-  omega
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h
 private lemma regular_all :
     ∀ {n : ℕ}, ∀ f : Fin n → Fin 1, Function.Injective f →
       RingTheory.Sequence.IsWeaklyRegular ℤ (List.ofFn fun j => a (f j)) := by
@@ -71,6 +71,8 @@ private abbrev I := KoszulComplex.ideal ℤ (Fin 1 →₀ ℤ)
   (KoszulComplex.finsuppFunctional ℤ a)
 private abbrev Q := ℤ ⧸ I
 private lemma contained : I ≤ RingHom.ker (Int.castRingHom (ZMod 2)) := by
+  change KoszulComplex.ideal ℤ (Fin 1 →₀ ℤ)
+    (KoszulComplex.finsuppFunctional ℤ a) ≤ RingHom.ker (Int.castRingHom (ZMod 2))
   rw [KoszulComplex.finsuppIdeal_eq_span]
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
@@ -85,6 +87,8 @@ private lemma one_ne_zero : (1 : Q) ≠ 0 := by
   exact (by decide : (1 : ZMod 2) ≠ 0) bad
 private lemma two_eq_zero : (2 : Q) = 0 := by
   have h2 : (2 : ℤ) ∈ I := by
+    change (2 : ℤ) ∈ KoszulComplex.ideal ℤ (Fin 1 →₀ ℤ)
+      (KoszulComplex.finsuppFunctional ℤ a)
     rw [KoszulComplex.finsuppIdeal_eq_span]
     exact Ideal.subset_span ⟨(0 : Fin 1), rfl⟩
   have h : Ideal.Quotient.mk I (2 : ℤ) = 0 :=

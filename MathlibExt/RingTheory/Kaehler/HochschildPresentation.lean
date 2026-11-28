@@ -162,13 +162,11 @@ lemma boundaryTwo_comp_tensorProductTo :
   intro x
   change (KaehlerDifferential.D k A).tensorProductTo (boundaryTwo k A x) = 0
   refine TensorProduct.inductionOn (motive := fun t : A ⊗[k] (A ⊗[k] A) =>
-    (KaehlerDifferential.D k A).tensorProductTo (boundaryTwo k A t) = 0) x ?_ ?_ ?_
-  · simp only [map_zero]
+    (KaehlerDifferential.D k A).tensorProductTo (boundaryTwo k A t) = 0) x ?_ ?_
   · intro a y
     refine TensorProduct.inductionOn (motive := fun t : A ⊗[k] A =>
       (KaehlerDifferential.D k A).tensorProductTo (boundaryTwo k A (a ⊗ₜ[k] t)) = 0)
-      y ?_ ?_ ?_
-    · simp only [TensorProduct.tmul_zero, map_zero]
+      y ?_ ?_
     · intro b c
       rw [boundaryTwo_tmul]
       simp only [map_add, map_sub, Derivation.tensorProductTo_tmul,
@@ -231,8 +229,7 @@ lemma fromKaehler_toKaehler (x : BoundaryQuotient k A) :
   change fromKaehler k A (toKaehler k A (quotientMap k A y)) = quotientMap k A y
   refine TensorProduct.inductionOn (motive := fun t : A ⊗[k] A =>
     fromKaehler k A (toKaehler k A (quotientMap k A t)) = quotientMap k A t)
-    y ?_ ?_ ?_
-  · simp only [map_zero]
+    y ?_ ?_
   · intro a b
     exact (congrArg (fromKaehler k A) (toKaehler_tmul k A a b)).trans
       (((fromKaehler k A).map_smul a (KaehlerDifferential.D k A b)).trans

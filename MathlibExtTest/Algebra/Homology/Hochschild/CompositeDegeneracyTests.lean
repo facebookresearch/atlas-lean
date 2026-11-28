@@ -54,8 +54,13 @@ private lemma value : (simplexMap R R U f).hom x0 = x2 := by
   have hcomp := simplexMap_comp R R U
     (SimplexCategory.σ (0 : Fin 2)) (SimplexCategory.σ (0 : Fin 1))
   rw [simplexMap_σ, simplexMap_σ] at hcomp
-  have h := ConcreteCategory.congr_hom hcomp x0
-  change (simplexMap R R U f).hom x0 = d1 (d0 x0) at h
+  have hlinear : (simplexMap R R U f).hom = d1.comp d0 := by
+    have hraw := congrArg
+      (fun α : ModuleCat.of R (U ⊗[R] TensorPower R 0 R) ⟶
+        ModuleCat.of R (U ⊗[R] TensorPower R 2 R) => α.hom) hcomp
+    simpa only [ModuleCat.hom_comp] using hraw
+  have h : (simplexMap R R U f).hom x0 = d1 (d0 x0) := by
+    simpa only [LinearMap.comp_apply] using DFunLike.congr_fun hlinear x0
   have hd0 : d0 x0 = (ULift.up (2 : R) : U) ⊗ₜ[R]
       PiTensorProduct.tprod R (fun _ : Fin 1 => (1 : R)) := by
     simpa only [h0] using degeneracy_tprod R R U 0 (0 : Fin 1) (ULift.up 2 : U) empty

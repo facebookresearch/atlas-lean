@@ -54,6 +54,7 @@ private lemma E_z :
       (fun _ => _root_.DirectLimit.Module.of ℤ ℕ family step 0 (ULift.up 2 : U)) := by
   change exteriorPower.directLimitComparison ℤ family step 1 _ = _
   rw [exteriorPower.directLimitComparison_of, exteriorPower.map_apply_ιMulti]
+  rfl
 example :
     read (exteriorPower.oneEquiv ℤ L (E z)) = (ULift.up 2 : U) ∧ z ≠ 0 := by
   have hz : read (exteriorPower.oneEquiv ℤ L (E z)) = (ULift.up 2 : U) := by
@@ -71,8 +72,7 @@ example :
           (ExteriorAlgebra.ι ℤ (ULift.up 2 : U))) =
       ExteriorAlgebra.ι ℤ
         (_root_.DirectLimit.Module.of ℤ ℕ family step 0 (ULift.up 2 : U)) := by
-  change ExteriorAlgebra.fromDirectLimit ℤ family step _ = _
-  rw [ExteriorAlgebra.fromDirectLimit_of, ExteriorAlgebra.map_ι]
+  rw [ExteriorAlgebra.directLimitEquiv_of, ExteriorAlgebra.map_ι]
 end ExteriorDirectedTests
 
 namespace ExteriorKernelTests
@@ -85,8 +85,16 @@ private lemma projection_surjective : Function.Surjective projection := by
   intro x
   exact ⟨![x.down, 0], rfl⟩
 example : LinearMap.ker (exteriorPower.map 0 projection) = ⊥ := by
-  rw [exteriorPower.ker_exteriorPower_map projection projection_surjective]
-  simp [exteriorPower.kernelSlotWords]
+  rw [exteriorPower.ker_exteriorPower_map projection projection_surjective,
+    exteriorPower.kernelSlotWords_eq_span]
+  have hempty :
+      {x : ⋀[ℤ]^0 V | ∃ (v : Fin 0 → V) (i : Fin 0),
+        projection (v i) = 0 ∧ x = exteriorPower.ιMulti ℤ 0 v} = ∅ := by
+    ext x
+    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨v, i, _⟩
+    exact Fin.elim0 i
+  rw [hempty, Submodule.span_empty]
 private abbrev w := exteriorPower.ιMulti ℤ 1 (fun _ => (![0, 1] : V))
 example : w ∈ exteriorPower.kernelSlotWords projection 1 ∧ w ≠ 0 := by
   constructor
@@ -133,6 +141,16 @@ private def read : R ⊗[ℤ] (⋀[ℤ]^1 ℤ) →ₗ[ℤ] R :=
   (TensorProduct.rid ℤ R).toLinearMap.comp
     (TensorProduct.map (LinearMap.id : R →ₗ[ℤ] R)
       (exteriorPower.oneEquiv ℤ ℤ).toLinearMap)
+private lemma read_one_word (a : R) :
+    read (a ⊗ₜ[ℤ] exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => (1 : ℤ))) = a := by
+  change (TensorProduct.rid ℤ R).toLinearMap
+    ((TensorProduct.map (LinearMap.id : R →ₗ[ℤ] R)
+      (exteriorPower.oneEquiv ℤ ℤ).toLinearMap)
+        (a ⊗ₜ[ℤ] exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => (1 : ℤ)))) = a
+  rw [TensorProduct.map_tmul]
+  simp only [LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
+    exteriorPower.oneEquiv_ιMulti, TensorProduct.rid_tmul, one_smul]
+
 example :
     letI : Module ℤ (⋀[R]^1 (R ⊗[ℤ] ℤ)) := Module.compHom _ (algebraMap ℤ R)
     read (exteriorPower.balancedBaseChangeEquiv ℤ R R ℤ 1
@@ -142,9 +160,7 @@ example :
   letI : Module ℤ (⋀[R]^1 (R ⊗[ℤ] ℤ)) := Module.compHom _ (algebraMap ℤ R)
   constructor
   · rw [exteriorPower.balancedBaseChangeEquiv_mk_smul_ιMulti]
-    simp only [read, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
-      exteriorPower.oneEquiv_ιMulti, TensorProduct.rid_tmul, one_smul]
-    change (2 : ZMod 4) * 3 = 2
+    rw [read_one_word, MulOpposite.smul_eq_mul_unop]
     decide
   · decide
 end ExteriorBalancedTests
