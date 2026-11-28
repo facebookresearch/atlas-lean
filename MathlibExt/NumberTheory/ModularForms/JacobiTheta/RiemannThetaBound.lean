@@ -359,7 +359,9 @@ private theorem quadForm_smul {g : ℕ} (Y : Matrix (Fin g) (Fin g) ℝ) (r : �
   rw [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
   ring
 
-private theorem PosDef.exists_pos_mul_sum_sq_le {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ}
+/-- A positive-definite real `g × g` matrix `Y` has a constant `m > 0` with
+`m ∑ᵢ xᵢ² ≤ ᵗx Y x` for every `x ∈ ℝ^g`. -/
+theorem PosDef.exists_pos_mul_sum_sq_le {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ}
     (hY : Y.PosDef) :
     ∃ m > 0, ∀ x : Fin g → ℝ, m * ∑ i, x i ^ 2 ≤ x ⬝ᵥ Y *ᵥ x := by
   rcases Nat.eq_zero_or_pos g with rfl | hg
@@ -414,7 +416,9 @@ theorem summable_exp_neg_pi_quadForm {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ} 
   rw [← mul_sum]
   nlinarith [pi_pos]
 
-private theorem im_dotProduct_mulVec_ofReal {g : ℕ} (τ : Matrix (Fin g) (Fin g) ℂ)
+/-- For a complex `g × g` matrix `τ` and a real vector `x ∈ ℝ^g`,
+`Im(ᵗx τ x) = ᵗx (Im τ) x`. -/
+theorem im_dotProduct_mulVec_ofReal {g : ℕ} (τ : Matrix (Fin g) (Fin g) ℂ)
     (x : Fin g → ℝ) :
     ((fun i => (x i : ℂ)) ⬝ᵥ τ *ᵥ fun i => (x i : ℂ)).im = x ⬝ᵥ (τ.map Complex.im) *ᵥ x := by
   simp only [dotProduct, mulVec, Complex.im_sum, Matrix.map_apply, Complex.mul_im,
@@ -422,7 +426,8 @@ private theorem im_dotProduct_mulVec_ofReal {g : ℕ} (τ : Matrix (Fin g) (Fin 
   refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
   ring
 
-private theorem im_dotProduct_ofReal {g : ℕ} (x : Fin g → ℝ) (z : Fin g → ℂ) :
+/-- For a real vector `x ∈ ℝ^g` and `z ∈ ℂ^g`, `Im(ᵗx z) = ᵗx (Im z)`. -/
+theorem im_dotProduct_ofReal {g : ℕ} (x : Fin g → ℝ) (z : Fin g → ℂ) :
     ((fun i => (x i : ℂ)) ⬝ᵥ z).im = x ⬝ᵥ fun i => (z i).im := by
   simp [dotProduct, Complex.im_sum, Complex.mul_im]
 
