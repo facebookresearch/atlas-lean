@@ -51,8 +51,7 @@ private theorem differential_zero (i j : ℕ) : K.d i j = 0 := by
 private def spike (k : ℕ) : K ⟶ K :=
   ChainComplex.ofHom (fun n => if n = k then 𝟙 N else 0) (by
     intro n
-    rw [differential_zero, differential_zero]
-    simp)
+    simp only [differential_zero, comp_zero, zero_comp])
 
 private theorem spike_at (k : ℕ) : (spike k).f k = 𝟙 N := by simp [spike]
 
