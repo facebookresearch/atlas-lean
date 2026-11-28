@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import MathlibExt.Algebra.AffineRecurrence
-import Mathlib.Tactic.NormNum
 
 /-!
 # Affine recurrences by the size of the multiplier
