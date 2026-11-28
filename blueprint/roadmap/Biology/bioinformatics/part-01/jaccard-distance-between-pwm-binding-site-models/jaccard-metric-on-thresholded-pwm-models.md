@@ -15,7 +15,7 @@ the probability that a random word passes both thresholds given that it passes a
 
 $$J_2(\Omega_1,\Omega_2) = \max_{\text{shifts } i}\max\big\{J_1^{(i)}(\Omega_1,\Omega_2),\ J_1^{(i)}(\Omega_1,\tilde\Omega_2)\big\},$$
 
-over all relative shifts and both orientations of the second model.
+over all relative shifts and both orientations of the second model. This corrects the source, which takes the maximum over the overlapping shifts only, with "the 1-st column of the matrix $M_1$" aligned to "the $(1+i)$-th column of the matrix $M_2$, $1 - m_1 \le i \le m_2 - 1$". With that range the triangle inequality can fail, because the alignment of $M_1$ with $M_2$ induced through a third model $M_3$ need not overlap; the triangle-inequality argument of the source's proof (padding with zero columns while the shift is chosen, its Lemma 3) works for the maximum over all relative shifts, which the page uses. Shifts at which the models do not overlap compare independent coordinates and give $J_1^{(i)} = P(\Omega_1)P(\Omega_2)/(P(\Omega_1) + P(\Omega_2) - P(\Omega_1)P(\Omega_2))$.
 
 **Theorem.** Assume an i.i.d. background with $p(A) = p(T)$, $p(C) = p(G)$ and every letter of positive probability. Then $D_2(\Omega_1,\Omega_2) = 1 - J_2(\Omega_1,\Omega_2)$ is a pseudometric on PWM-threshold pairs (with thresholds at fixed P-value levels), and a metric on binding-site models identified up to zero-column padding and reverse complement.
 

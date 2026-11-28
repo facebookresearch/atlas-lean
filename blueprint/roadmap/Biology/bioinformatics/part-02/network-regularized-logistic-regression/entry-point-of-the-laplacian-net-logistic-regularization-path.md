@@ -4,6 +4,8 @@
 
 $$\mathcal L = I - D^{-1/2} E D^{-1/2}, \qquad \beta^{\top}\mathcal L\beta = \sum_{\{u,v\} : e_{uv} = 1}\Big(\frac{\beta_u}{\sqrt{d_u}} - \frac{\beta_v}{\sqrt{d_v}}\Big)^2 .$$
 
+The source prints the edge sum as $\sum_{e_{uv}\ne0}(\beta_u/\sqrt{d_u} - \beta_v/\sqrt{d_u})^2$, with $d_u$ in both denominators; the page writes $\sqrt{d_v}$ in the second term, which is what $\beta^\top\mathcal L\beta$ for the normalized Laplacian $\mathcal L = I - D^{-1/2}ED^{-1/2}$ of the source's Eq. (2) equals.
+
 For $\lambda \ge 0$ and $\alpha \in [0,1]$ the **Laplacian-net logistic** (Logit-Lapnet) estimator minimizes the convex criterion
 
 $$\mathcal J(\beta) = \sum_{i=1}^{n}\Big[-y_iX_i\beta + \ln\big(1 + e^{X_i\beta}\big)\Big] + \lambda\alpha\|\beta\|_1 + \lambda(1-\alpha)\,\beta^{\top}\mathcal L\beta .$$

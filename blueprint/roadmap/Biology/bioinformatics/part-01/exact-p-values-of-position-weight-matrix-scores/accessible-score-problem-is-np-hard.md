@@ -4,7 +4,7 @@
 
 **Problem (ACCESSIBLE SCORE).** Given $M$ and an integer $t$, decide whether $t$ is accessible.
 
-**Theorem 1.** ACCESSIBLE SCORE is NP-hard, already over a two-letter alphabet.
+**Theorem 1.** ACCESSIBLE SCORE is NP-hard, already for matrices with nonnegative integer entries, nonnegative integer targets $t$ and a two-letter alphabet. Since these are special instances, the problem with arbitrary integer entries and targets is NP-hard as well.
 
 Hence, unless P = NP, neither the score-to-P-value problem (when every word has positive probability) nor the P-value-to-threshold problem (under a uniform background) has a polynomial-time algorithm. The known dynamic programmes take time proportional to $m$ times the number of attainable scores, which can be as large as $|\Sigma|^m$.
 
@@ -14,7 +14,7 @@ Hence, unless P = NP, neither the score-to-P-value problem (when every word has 
 
 ## Expansion
 
-Lemma 1 of the source gives a polynomial reduction from SUBSET SUM. For positive integers $A=\{a_0,\dots,a_n\}$ and target $s$, take $\Sigma=\{x,y\}$, length $n+1$, and $M(i,x)=a_i$, $M(i,y)=0$. Subsets $A'\subseteq A$ correspond bijectively to words $u\in\Sigma^{n+1}$ (put $x$ at position $i$ exactly when $a_i\in A'$), and $\mathrm{Score}(u,M)=\sum_{a\in A'}a$. So $s$ is accessible exactly when some subset sums to $s$. Because SUBSET SUM is NP-complete but pseudo-polynomial, dynamic programming over accessible scores remains the practical route.
+Lemma 1 of the source gives a polynomial reduction from SUBSET SUM, and every instance it produces has nonnegative integer entries and a positive target. For positive integers $A=\{a_0,\dots,a_n\}$ and target $s$, take $\Sigma=\{x,y\}$, length $n+1$, and $M(i,x)=a_i$, $M(i,y)=0$. Subsets $A'\subseteq A$ correspond bijectively to words $u\in\Sigma^{n+1}$ (put $x$ at position $i$ exactly when $a_i\in A'$), and $\mathrm{Score}(u,M)=\sum_{a\in A'}a$. So $s$ is accessible exactly when some subset sums to $s$. Because SUBSET SUM is NP-complete but pseudo-polynomial, dynamic programming over accessible scores remains the practical route.
 
 ## Sources
 

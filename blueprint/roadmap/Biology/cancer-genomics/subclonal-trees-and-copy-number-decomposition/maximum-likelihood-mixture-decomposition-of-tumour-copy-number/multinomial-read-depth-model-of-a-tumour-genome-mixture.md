@@ -22,7 +22,7 @@ so for fixed $C$ the feasible set is the convex hull $H(C) = \{\hat C\mu : \mu \
 
 $$\min \mathcal{L}_r(p) \quad \text{subject to} \quad p \in \bigcup_{C} H(C)$$
 
-is a disjunction of convex programmes, one per admissible count matrix (for example all $C$ with entries in $\{0,\dots,k\}$). The union is not convex, and the number of candidate matrices is exponential in $m$ and $n$ in general.
+is a disjunction of convex programmes, one per admissible count matrix (for example all $C$ with first column $(2,\dots,2)$ and tumour columns $c_h \in \{0,\dots,k\}^m$ for $h \ge 2$, the cap applying only to the tumour columns). The union is not convex, and the number of candidate matrices is exponential in $m$ and $n$ in general.
 
 **Unequal interval lengths.** With interval weights $w_j > 0$ (length or mappability) and $W = \mathrm{diag}(w)$, the read distribution becomes $\mathrm{Mult}(N; \Phi(C\mu))$ with $\Phi(v) = \widehat{Wv}$.
 

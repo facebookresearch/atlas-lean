@@ -4,9 +4,9 @@
 
 $$\frac{dx}{dt}=\frac{\alpha}{1+x(t-\tau)^h}-x(t),\qquad \alpha>0,\ h>0.$$
 
-It has a unique positive equilibrium $x_0$, defined by $x_0(1+x_0^h)=\alpha$.
+Here $x$ is a concentration: states are nonnegative and initial histories are continuous functions $[-\tau,0]\to[0,\infty)$; the equation then keeps $x(t) \ge 0$ for all $t \ge 0$, since $\dot x > 0$ whenever $x = 0$. It has a unique nonnegative equilibrium $x_0 > 0$, defined by $x_0(1+x_0^h)=\alpha$.
 
-**Loss of stability.** Let $w=hx_0^h/(1+x_0^h)$. For $\tau=0$ the equilibrium is globally attracting. If $w>1$, put $u=\sqrt{w^2-1}$; then the equilibrium loses stability at
+**Loss of stability.** Let $w=hx_0^h/(1+x_0^h)$. For $\tau=0$ the equilibrium attracts every solution with $x(0) \ge 0$. (On all of $\mathbb R$ this fails, and the right-hand side need not even be defined: at $\alpha = 2$, $h = 1$, the constant $x \equiv -2$ is a second solution, which does not approach $x_0 = 1$.) If $w>1$, put $u=\sqrt{w^2-1}$; then the equilibrium loses stability at
 
 $$\tau^*=\frac{\pi-\arctan u}{u},$$
 

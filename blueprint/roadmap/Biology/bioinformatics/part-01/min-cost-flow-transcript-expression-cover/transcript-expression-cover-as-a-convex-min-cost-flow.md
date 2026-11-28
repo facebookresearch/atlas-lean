@@ -1,6 +1,6 @@
 # Transcript expression cover as a convex min-cost flow
 
-**Setting.** A splicing graph is a directed acyclic graph $G = (V, E)$ whose nodes are exon segments and whose arcs are observed splice junctions, with nonnegative coverages $\mathrm{cov}(v)$ and $\mathrm{cov}(u,v)$, a set $S$ of sources and a set $T$ of sinks. For every node and arc let $f_v, f_{uv} : [0, \infty) \to [0,\infty)$ be convex nondecreasing penalties of the absolute deviation (for instance $f(x) = x$, $f(x) = x^2$, or $f(x) = x/\mathrm{cov}$).
+**Setting.** A splicing graph is a directed acyclic graph $G = (V, E)$ whose nodes are exon segments and whose arcs are observed splice junctions, with nonnegative coverages $\mathrm{cov}(v)$ and $\mathrm{cov}(u,v)$, a set $S$ of sources and a set $T$ of sinks. For every node and arc let $f_v, f_{uv} : [0, \infty) \to [0,\infty)$ be convex nondecreasing penalties of the absolute deviation (for instance $f(x) = x$, $f(x) = x^2$, or $f(x) = x/\mathrm{cov}$). The source assumes "convex cost functions $f_v, f_{uv} : \mathbb{R} \to \mathbb{R}$" applied to the absolute deviation; the page restricts to convex functions that are nondecreasing on $[0,\infty)$, because only then is $x \mapsto f(|x|)$ convex, which the reduction to a convex-cost flow needs (for $f(x) = (x-1)^2$, $f(|x|)$ is not convex: it equals $1$ at $x = 0$ and $0$ at $x = \pm1$).
 
 **Unannotated transcript expression cover (UTEC).** Find a finite tuple $\mathcal P$ of paths from $S$ to $T$ and expression levels $e(P) \ge 0$ minimizing
 

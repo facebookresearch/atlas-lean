@@ -28,7 +28,7 @@ Replacing $H_\delta(\theta)$ by $\theta^2$ gives the (squared-error) group lasso
 
 $$J(\mathbf b) = \sum_{j=1}^{n}\omega_j H_\delta\big(y_j - \mathbf x_j^{\mathsf T}\mathbf b\big) + \lambda\sum_{\ell=1}^{p}\|\mathbf b_\ell\|_2, \qquad n = \sum_k n_k,$$
 
-where the stacked design is block diagonal over datasets and $\omega_j$ is the weight of the dataset that observation $j$ comes from.
+where the stacked design is block diagonal over datasets and $\omega_j$ is the weight of the dataset that observation $j$ comes from. The source's Eqs. (9) and (10) print the penalty sums as $\sum_{\ell=1}^{n}$; the penalty runs over the $p$ regulator groups $\mathbf b_\ell$, $\ell = 1,\dots,p$ (the source itself writes $\mathbf b = [\mathbf b_1^{\mathsf T},\dots,\mathbf b_p^{\mathsf T}]^{\mathsf T}$), so the page uses $\ell = 1,\dots,p$.
 
 **Path and robustness tuning.** $\lambda_{\max} = \max_{i,\ell}\big\|\sum_j\omega_j H_\delta'(y_{ij})\,\mathbf x_{j,\ell}\big\|_2$ is the smallest $\lambda$ giving the empty network, and solutions are computed down to $0.01\lambda_{\max}$. The Huber threshold is $\delta = \max(1.345\,\hat\sigma, 1)$ with $\hat\sigma = \mathrm{MAD}/0.6745$ from least-absolute-deviation residuals.
 

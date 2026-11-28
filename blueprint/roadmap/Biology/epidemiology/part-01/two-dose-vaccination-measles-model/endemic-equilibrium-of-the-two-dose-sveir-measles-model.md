@@ -27,6 +27,8 @@ I^* = \frac{(\mathcal R_0 - 1)\, D}{\beta\, (\rho + \sigma + \mu)}, \qquad
 E^* = \frac{(\gamma + \delta + \mu)\, I^*}{\alpha} .
 $$
 
+These values correct the source's Eq. (15), which prints $V_1^* = \eta S^*/(\rho + \delta + \mu)$ and $V_2^* = \sigma\eta S^*/\big((\omega + \mu)(\rho + \delta + \mu)\big)$, with $\delta$ in place of $\sigma$, and $I^*$ and $E^*$ without the factor $1/\beta$ (its $I^*$ reduces to $(\mathcal R_0 - 1)D/(\rho + \sigma + \mu)$). The page's values are the ones obtained by solving the source's equilibrium equations (9)–(13): the $V_1$ equation has outflow rate $\rho + \sigma + \mu$, and the $S$ equation fixes $\beta S^* I^*$, not $S^* I^*$.
+
 **Characteristic polynomial.** At this equilibrium the Jacobian has the eigenvalue $-(\omega + \mu)$, and the remaining four eigenvalues are the roots of $\lambda^4 + a_3 \lambda^3 + a_2 \lambda^2 + a_1 \lambda + a_0$, where every $a_i$ is positive whenever $I^* > 0$, and in particular
 
 $$

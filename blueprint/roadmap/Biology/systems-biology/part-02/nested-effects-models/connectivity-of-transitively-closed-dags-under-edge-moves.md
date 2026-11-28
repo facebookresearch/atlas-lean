@@ -7,7 +7,7 @@
 
 Both moves map $\mathcal{T}_n$ to itself.
 
-**Theorem 3.** For any $A,B\in\mathcal{T}_n$, $B$ can be reached from $A$ by a finite sequence of add and del moves. Hence a Markov chain or simulated-annealing search on nested effects network hypotheses that proposes these moves can visit every transitively closed acyclic hypothesis (every element of $\mathcal{T}_n$).
+**Theorem 3.** For any $A,B\in\mathcal{T}_n$, $B$ can be reached from $A$ by a finite sequence of add and del moves. Equivalently, the move graph on $\mathcal{T}_n$ (an arc from $G$ to each graph one add or del move away) is strongly connected. Hence a Markov chain or simulated-annealing search on nested effects network hypotheses in which, from every state, every legal add and del move is proposed and accepted with positive probability can reach every transitively closed acyclic hypothesis (every element of $\mathcal{T}_n$). Connectivity of the move graph alone does not give this: a chain whose acceptance probability vanishes on some moves (for instance a Metropolis chain whose target puts all its mass on the empty graph) need not leave its starting state.
 
 ## Depends on
 

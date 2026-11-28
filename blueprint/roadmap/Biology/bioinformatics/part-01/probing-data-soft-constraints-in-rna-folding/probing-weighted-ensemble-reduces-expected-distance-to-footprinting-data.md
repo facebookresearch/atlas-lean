@@ -1,6 +1,6 @@
 # Probing-weighted ensemble reduces expected distance to footprinting data
 
-**Setting.** Fix an RNA sequence, normalized footprinting data $q$, and an additive distance $d(S,q) = \sum_i \delta_i(s_i) \ge 0$ between the pairing pattern of a secondary structure $S$ and $q$, as in the [probing-weighted partition function](probing-weighted-partition-function-of-rna-secondary-structures.md). For $\beta \ge 0$ let
+**Setting.** Fix an RNA sequence and normalized footprinting data $q = (q_1,\dots,q_n) \in [0,1]^n$, and use the source's distance (its Eq. (9)) $d(S,q) = \sum_i |b_i(S) - q_i|$, where $b_i(S) = 0$ if position $i$ is paired in the secondary structure $S$ and $b_i(S) = 1$ if it is unpaired. This is the additive distance $\sum_i \delta_i(s_i)$ of the [probing-weighted partition function](probing-weighted-partition-function-of-rna-secondary-structures.md) with $\delta_i(\text{paired}) = q_i$ and $\delta_i(\text{unpaired}) = 1 - q_i$. The source proves the results below for this distance; the page states them for it only, although the arguments in the Expansion use only additivity and nonnegativity. For $\beta \ge 0$ let
 
 $$P_\beta(S) = \frac{e^{-E(S)/RT}\,e^{-\beta d(S,q)}}{Z_\beta}, \qquad D_\beta = \sum_S P_\beta(S)\, d(S,q),$$
 

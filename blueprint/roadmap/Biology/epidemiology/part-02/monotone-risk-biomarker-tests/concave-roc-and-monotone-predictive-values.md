@@ -8,8 +8,10 @@ $PPV = P(D=1 \mid X > c)$ and $NPV = P(D = 0 \mid X \le c)$. The ROC curve is th
 
 **Theorem.**
 
-1. The ROC curve is concave. Hence $Se - (1 - Sp) \ge 0$ at every cut-off: the test result is non-negatively correlated with disease, $PPV \ge p$ and $NPV \ge 1 - p$, with equality exactly when the result is independent of $D$.
-2. As the cut-off varies, sensitivity and specificity move in opposite directions; $PPV$ decreases as $Se$ increases, and $NPV$ decreases as $Sp$ increases. Consequently $PPV$ and $Sp$ move together, as do $NPV$ and $Se$.
+1. The ROC curve is concave. Hence $Se - (1 - Sp) \ge 0$ at every cut-off, and at every cut-off with $0 < P(X > c) < 1$ (where both $PPV$ and $NPV$ are defined) the test result is non-negatively correlated with disease, $PPV \ge p$ and $NPV \ge 1 - p$, with equality exactly when the result is independent of $D$.
+2. As the cut-off varies over the cut-offs with $0 < P(X > c) < 1$, sensitivity and specificity move in opposite directions; $PPV$ decreases as $Se$ increases, and $NPV$ decreases as $Sp$ increases. Consequently $PPV$ and $Sp$ move together, as do $NPV$ and $Se$.
+
+The source assumes $Se > 0$ and $Sp > 0$ throughout. Where nobody tests positive ($P(X > c) = 0$) or everybody does ($P(X > c) = 1$), $PPV$ or $NPV$ is a conditional probability given a null event and is undefined; under the convention $x/0 = 0$ of the linked predictive-value page the inequality would fail ($PPV = 0 < p$), so the page restricts the predictive-value claims to cut-offs with $0 < P(X > c) < 1$.
 
 ## Depends on
 

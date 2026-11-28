@@ -22,6 +22,8 @@
 
     (the last form by two integrations by parts against the piecewise-linear $p$). Agreement gives $\pi_\sigma$ near $1$.
 
+    This corrects Section 2.1 of the source's Additional file 1, which says that "$f$ denotes the standard normal density" and prints $q$ with standardised arguments. Theorem 1's variance formula, with its factors $\sigma^4$, needs $f$ to be the $N(\mu, \sigma^2)$ insert-size density and $q = \int p\,f''$ in unstandardised arguments, as written here; with the standard normal density the formula would mix units.
+
 - *Link dispersity score* $\pi_\zeta = 1 - D_n$: after translating and reflecting the $n$ link positions on each contig into a common coordinate, let $F_{1,n}$ and $F_{2,n}$ be the empirical distribution functions of the two samples, and
 
     $$D_n = \sup_x \big|F_{1,n}(x) - F_{2,n}(x)\big| \in [0,1],$$

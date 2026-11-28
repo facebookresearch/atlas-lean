@@ -8,7 +8,7 @@ $$\min_{x_I,\,e \ge 0}\Bigl\{\sum_je_j\ \Big|\ Nv=0,\ v_r=1\Bigr\}=\min_{x_I,\,v
 
 so the enzyme concentrations drop out, while the metabolite concentrations and the fluxes remain as decision variables. The constraint $e_j = v_j/f_j \ge 0$ is needed: without it the right-hand minimum is $-\infty$ whenever some steady-state flux $w$ has $w_r = 0$ and $\sum_j w_j/f_j \ne 0$ (for example a reversible internal cycle).
 
-**Allocation within an elementary flux mode (Eqs. 8–10).** Optimal flux profiles are elementary flux modes (EFMs). Within an EFM with flux vector $(V_1,\dots,V_m)$, the optimal metabolite state minimizes
+**Allocation within an elementary flux mode (Eqs. 8–10).** If the problem has an optimal flux profile, one can always be chosen to be an elementary flux mode (EFM). The source states more: "the flux profiles that solve (7) (and therefore also the equivalent original problem (4)) are always subnetworks with a particularly simple structure, called Elementary Flux Modes". That fails under ties: with two identical parallel branches from the same substrate to the same product, every mixture of the two branch EFMs is optimal, and a mixture with both branches active is not an EFM. The page states the existence form, which is what Müller–Regensburger–Steuer and Wortel et al. prove. Within an EFM with flux vector $(V_1,\dots,V_m)$, the optimal metabolite state minimizes
 
 $$O(x_I)=\sum_{j=1}^m\frac{V_j}{f_j(x_I;x_E)},$$
 

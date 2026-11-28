@@ -14,11 +14,11 @@ It differs from the tensor product pairwise kernel $K_{\mathrm{TPPK}}=K(x_1,x_3)
 
 ## Depends on
 
-- [Representer theorem for positive semidefinite metric learning](representer-theorem-for-positive-semidefinite-metric-learning.md)
+- [Representer theorem for relaxed positive semidefinite metric learning](representer-theorem-for-positive-semidefinite-metric-learning.md)
 
 ## Expansion
 
-With finite-dimensional features, $\langle D_{12},D_{34}\rangle_{\mathrm{Fro}}=\mathrm{Tr}(u_{12}u_{12}^\top u_{34}u_{34}^\top)=(u_{12}^\top u_{34})^2$, and expanding $u^\top u'$ in kernel values gives the formula. Substituting the expansion of $M$ from the representer theorem into the metric learning problem expresses $d_M$ and $\|M\|_{\mathrm{Fro}}^2$ through $K_{\mathrm{MLPK}}$ evaluated on training pairs; dropping the semidefiniteness constraint leaves a standard SVM in this kernel. Sums of kernels for different data types (expression, phylogenetic profiles, localization, interaction graphs) give a single MLPK for heterogeneous data.
+With finite-dimensional features, $\langle D_{12},D_{34}\rangle_{\mathrm{Fro}}=\mathrm{Tr}(u_{12}u_{12}^\top u_{34}u_{34}^\top)=(u_{12}^\top u_{34})^2$, and expanding $u^\top u'$ in kernel values gives the formula. Dropping the semidefiniteness constraint and substituting the expansion of $M$ from the representer theorem for the relaxed problem expresses $d_M$ and $\|M\|_{\mathrm{Fro}}^2$ through $K_{\mathrm{MLPK}}$ evaluated on training pairs, which leaves a standard SVM in this kernel. (With the constraint kept, the solution need not have this form.) Sums of kernels for different data types (expression, phylogenetic profiles, localization, interaction graphs) give a single MLPK for heterogeneous data.
 
 ## Sources
 
