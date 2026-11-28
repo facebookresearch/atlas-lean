@@ -26,8 +26,7 @@ $\vartheta(d) \log d \le C\, h(D)$ for every such $D$
 §5.1 states that $C = 7000$ is admissible for the modular form $f_1$ of his §4.3, referring the
 computation to his announced article *Résolution effective du problème du nombre de classes des corps
 quadratiques imaginaires*. His later survey (1988, II §9) gives the consequences
-$h(-d) = 3 \Rightarrow \log d \le 21000$ and $h(-d) = 5 \Rightarrow \log d \le 35000$ and refers the
-computation of the constant back to the exposé.
+$h(-d) = 3 \Rightarrow \log d \le 21000$ and $h(-d) = 5 \Rightarrow \log d \le 35000$.
 
 ## Expansion
 
@@ -44,14 +43,18 @@ This node is still to be broken down. A good expansion states and links:
   §3.2, $c_4, c_5, c_6$ of Proposition 1 (with $c_5 = \frac{\pi}{12} N^{3/2}$ and
   $c_1 = 2\pi \prod_{p \mid N} \frac{p}{p - 1} \iint_{D_0(N)} f(\tau) \overline{f(\tau)} \, |d\tau \wedge d\bar\tau|$ by §4.1),
   the threshold $\lambda_0$ and the function $c_7(\lambda)$ of §3.5, made explicit and combined with the split
-  case $\log d \le h(D) \log 37 + \log 4$ into $C = 7000$. §5.1 and the 1988 survey both refer this
-  computation to Oesterlé's announced article.
+  case $\log d \le h(D) \log 37 + \log 4$ into $C = 7000$. §5.1 refers this computation to Oesterlé's
+  announced article.
 
 ## Depends on
 
 - [Gauss class number of a discriminant](kronecker-s-class-number-sums/gauss-class-number.md)
 - [Fundamental imaginary quadratic discriminant](../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)
 - [Prime number](../../primes-primality/prime-number.md)
+
+## Proof depends on
+
+- [Oesterlé's class number bound with an effectively computable constant](oesterle-class-number-bound-effective.md), whose constants the value $C = 7000$ evaluates
 
 ## Sources
 

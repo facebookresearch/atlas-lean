@@ -34,6 +34,7 @@ each with a source that proves it. Oesterlé recalls the statement in §2.2 from
 ## Depends on
 
 - [Hecke operator](hecke-operators/hecke-operator.md), for the eigenform condition
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](hecke-operators-of-level-n.md), for the Hecke operators $T_p$ on weight-two forms for $\Gamma_0(N)$
 - [Prime number](../../primes-primality/prime-number.md)
 
 ## Sources
