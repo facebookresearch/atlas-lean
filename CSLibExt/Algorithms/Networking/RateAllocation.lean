@@ -7,11 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 public import Mathlib.Topology.MetricSpace.ProperSpace.Real
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import MathlibExt.Geometry.LinearProgramming
 
 /-!
 # Network model and feasible rate allocations
@@ -22,10 +20,12 @@ each link is at most its capacity. A link is saturated at equality, and a source
 where its column has positive entries. The no-load-sharing special case uses only zero and one;
 the general model permits entries above one (traffic duplicated on a link).
 
-The feasible set is a finite intersection of closed linear halfspaces and hence convex. It is
-bounded exactly when each source uses some link: a source using no link can be assigned any
-nonnegative rate without changing other rates or any link load. A common strictly positive rate
-is always feasible. There is no nonemptiness assumption on either index set.
+The feasible set uses `LinearProgram.feasible` with zero objective, and its convexity follows
+from `LinearProgram.convex_feasible` (both in `MathlibExt.Geometry.LinearProgramming`).
+It is a finite intersection of closed linear halfspaces and is bounded exactly when each source
+uses some link: a source using no link can be assigned any nonnegative rate without changing
+other rates or any link load. A common strictly positive rate is always feasible. There is no
+nonemptiness assumption on either index set.
 
 ## References
 
@@ -35,7 +35,7 @@ is always feasible. There is no nonemptiness assumption on either index set.
   The polyhedral, boundedness and positive-feasibility facts below follow from the model.
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.Algorithms.Networking
 
@@ -61,30 +61,55 @@ structure RateNetwork (L S : ℕ) where
 
 namespace RateNetwork
 
+open MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry (LinearProgram)
+
 variable {L S : ℕ} (N : RateNetwork L S)
 
 /-- **Feasible rate allocations.** A real rate vector `x` lies in `N.feasible` precisely when
 all its entries are nonnegative and `∑ s, N.routing l s * x s ≤ N.capacity l` on every link
-`l`. With no links the capacity constraints are vacuous; with no sources the link loads are
-zero (empty sums).
+`l`. This is the feasible set of the linear program with routing matrix `N.routing`,
+right-hand side `N.capacity` and zero objective. With no links the capacity constraints
+are vacuous; with no sources the link loads are zero (empty sums).
 
 Source: Jean-Yves Le Boudec, *Rate adaptation, Congestion Control and Fairness: A Tutorial*,
 §1.2.1, “Network Model”, p. 10 (1 November 2021). -/
 def feasible : Set (Fin S → ℝ) :=
-  {x | 0 ≤ x ∧ N.routing *ᵥ x ≤ N.capacity}
+  LinearProgram.feasible (⟨0, N.capacity, N.routing⟩ : LinearProgram S L)
+
+/-- **Feasibility criterion.** A rate vector belongs to the feasible set exactly when every
+rate is nonnegative and every link load is at most its capacity. -/
+theorem mem_feasible_iff {x : Fin S → ℝ} :
+    x ∈ N.feasible ↔ (∀ s, 0 ≤ x s) ∧ ∀ l, (∑ s, N.routing l s * x s) ≤ N.capacity l :=
+  (LinearProgram.mem_feasible_iff _).trans and_comm
 
 /-- **Route of a source.** The route of `s` consists exactly of links `l` with
 `N.routing l s > 0`; this set may be empty. -/
 def route (s : Fin S) : Set (Fin L) := {l | 0 < N.routing l s}
 
+/-- **Route membership criterion.** A link belongs to the source's route exactly when its
+routing coefficient for that source is strictly positive. -/
+theorem mem_route_iff {l : Fin L} {s : Fin S} : l ∈ N.route s ↔ 0 < N.routing l s :=
+  Iff.rfl
+
 /-- **Binary routing.** In the no-load-sharing special case each routing coefficient
 is zero or one. This condition does not require a source to use any link. -/
 def IsBinary : Prop := ∀ l s, N.routing l s = 0 ∨ N.routing l s = 1
+
+/-- **Binary routing criterion.** The routing is binary exactly when every matrix entry
+is zero or one. -/
+theorem isBinary_iff : N.IsBinary ↔ ∀ l s, N.routing l s = 0 ∨ N.routing l s = 1 :=
+  Iff.rfl
 
 /-- **Saturated link.** A link `l` is saturated at the rate vector `x` if its weighted load
 `∑ s, N.routing l s * x s` equals its capacity. The condition itself does not assert that
 `x` is feasible. This is Definition 1.2.2(1) of Le Boudec, §1.2.1, p. 10. -/
 def Saturated (x : Fin S → ℝ) (l : Fin L) : Prop := (N.routing *ᵥ x) l = N.capacity l
+
+/-- **Saturation criterion.** A link is saturated at a rate vector exactly when its weighted
+load equals its capacity, without a feasibility assumption on the vector. -/
+theorem saturated_iff {x : Fin S → ℝ} {l : Fin L} :
+    N.Saturated x l ↔ (∑ s, N.routing l s * x s) = N.capacity l :=
+  Iff.rfl
 
 /-- **Halfspace representation of feasible allocations.** The feasible set is the intersection
 of `S` nonnegativity halfspaces (coordinate projections) and `L` capacity halfspaces (coordinate
@@ -95,22 +120,19 @@ theorem feasible_eq_iInter :
       (⋂ l : Fin L,
         (LinearMap.proj l ∘ₗ Matrix.mulVecLin N.routing) ⁻¹' Set.Iic (N.capacity l)) := by
   ext x
-  simp [feasible, Pi.le_def]
+  simp [mem_feasible_iff, Matrix.mulVec, dotProduct]
 
 /-- **Convexity of the feasible set.** For any finite rate network, the feasible set is convex
-as an intersection of linear halfspaces. -/
-theorem convex_feasible : Convex ℝ N.feasible := by
-  rw [N.feasible_eq_iInter]
-  exact (convex_iInter fun s => (convex_Ici _).linear_preimage (LinearMap.proj s)).inter
-    (convex_iInter fun l =>
-      (convex_Iic _).linear_preimage (LinearMap.proj l ∘ₗ Matrix.mulVecLin N.routing))
+by convexity of the associated linear program's feasible set. -/
+theorem convex_feasible : Convex ℝ N.feasible :=
+  LinearProgram.convex_feasible (⟨0, N.capacity, N.routing⟩ : LinearProgram S L)
 
 /-- **Positive feasible allocation.** There is a single real rate `r > 0` such that assigning
 `r` to every source is feasible. For no links one may use `1`; for no sources this is a
 vacuously positive empty vector. -/
 theorem exists_pos_const_mem_feasible : ∃ r : ℝ, 0 < r ∧ (fun _ => r) ∈ N.feasible := by
   rcases isEmpty_or_nonempty (Fin L) with h | h
-  · exact ⟨1, zero_lt_one, fun _ => zero_le_one, fun l => isEmptyElim l⟩
+  · exact ⟨1, zero_lt_one, N.mem_feasible_iff.2 ⟨fun _ => zero_le_one, fun l => isEmptyElim l⟩⟩
   let weight (l : Fin L) : ℝ := ∑ s, N.routing l s
   let bound (l : Fin L) : ℝ := N.capacity l / (1 + weight l)
   have hweight (l : Fin L) : 0 ≤ weight l :=
@@ -118,8 +140,7 @@ theorem exists_pos_const_mem_feasible : ∃ r : ℝ, 0 < r ∧ (fun _ => r) ∈ 
   have hden (l : Fin L) : 0 < 1 + weight l := add_pos_of_pos_of_nonneg zero_lt_one (hweight l)
   obtain ⟨l₀, -, hmin⟩ := Finset.exists_min_image Finset.univ bound Finset.univ_nonempty
   have hpos : 0 < bound l₀ := div_pos (N.capacity_pos l₀) (hden l₀)
-  refine ⟨bound l₀, hpos, fun _ => hpos.le, fun l => ?_⟩
-  change (∑ s, N.routing l s * bound l₀) ≤ N.capacity l
+  refine ⟨bound l₀, hpos, N.mem_feasible_iff.2 ⟨fun _ => hpos.le, fun l => ?_⟩⟩
   rw [← Finset.sum_mul]
   calc
     weight l * bound l₀ ≤ (1 + weight l) * bound l₀ :=
@@ -132,32 +153,33 @@ allocation by any nonnegative `r` keeps the allocation feasible and the other ra
 theorem update_mem_feasible_of_route_empty {x : Fin S → ℝ} (hx : x ∈ N.feasible)
     {s : Fin S} (hs : N.route s = ∅) {r : ℝ} (hr : 0 ≤ r) :
     Function.update x s r ∈ N.feasible := by
+  have hx' := N.mem_feasible_iff.1 hx
   have hzero (l : Fin L) : N.routing l s = 0 := by
     refine le_antisymm (le_of_not_gt fun h => ?_) (N.routing_nonneg l s)
-    have hm : l ∈ N.route s := h
+    have hm : l ∈ N.route s := N.mem_route_iff.2 h
     exact (hs ▸ hm).elim
-  refine ⟨fun j => ?_, fun l => ?_⟩
+  refine N.mem_feasible_iff.2 ⟨fun j => ?_, fun l => ?_⟩
   · by_cases h : j = s
     · simpa [h] using hr
-    · simpa [Function.update_of_ne h] using hx.1 j
-  · change (∑ j, N.routing l j * Function.update x s r j) ≤ N.capacity l
-    calc
+    · simpa [Function.update_of_ne h] using hx'.1 j
+  · calc
       _ = ∑ j, N.routing l j * x j := by
         refine Finset.sum_congr rfl fun j _ => ?_
         by_cases h : j = s
         · simp [h, hzero l]
         · rw [Function.update_of_ne h]
-      _ ≤ N.capacity l := hx.2 l
+      _ ≤ N.capacity l := hx'.2 l
 
 /-- **Coordinate bound on a used link.** If `s` uses `l`, its feasible rate is at most
 `N.capacity l / N.routing l s`. The denominator is strictly positive by route membership. -/
 theorem rate_le_div_of_mem_route {x : Fin S → ℝ} (hx : x ∈ N.feasible)
     {s : Fin S} {l : Fin L} (hl : l ∈ N.route s) : x s ≤ N.capacity l / N.routing l s := by
-  have hpos : 0 < N.routing l s := hl
+  have hx' := N.mem_feasible_iff.1 hx
+  have hpos := N.mem_route_iff.1 hl
   apply (le_div_iff₀ hpos).2
   rw [mul_comm]
   exact (Finset.single_le_sum (f := fun j => N.routing l j * x j)
-    (fun j _ => mul_nonneg (N.routing_nonneg l j) (hx.1 j)) (Finset.mem_univ s)).trans (hx.2 l)
+    (fun j _ => mul_nonneg (N.routing_nonneg l j) (hx'.1 j)) (Finset.mem_univ s)).trans (hx'.2 l)
 
 /-- **Boundedness of feasible allocations.** In the usual finite-product metric on rate
 vectors, the feasible polyhedron is bounded exactly when each source uses at least one link.
@@ -184,7 +206,7 @@ theorem isBounded_feasible_iff : Bornology.IsBounded N.feasible ↔ ∀ s, (N.ro
     obtain ⟨l, hl⟩ := h s
     refine (Metric.isBounded_Icc 0 (N.capacity l / N.routing l s)).subset ?_
     rintro _ ⟨x, hx, rfl⟩
-    exact ⟨hx.1 s, N.rate_le_div_of_mem_route hx hl⟩
+    exact ⟨(N.mem_feasible_iff.1 hx).1 s, N.rate_le_div_of_mem_route hx hl⟩
 
 end RateNetwork
 
