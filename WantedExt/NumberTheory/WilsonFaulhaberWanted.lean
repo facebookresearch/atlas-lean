@@ -51,16 +51,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.WilsonFaulhaberWanted
 
-/-- Coprimality witness for terms of the sum below:
-`1 ≤ k ≤ p - 1` and `p` prime give `IsCoprime k p`. -/
-private theorem coprime_of_mem {p k : ℕ} (hp : p.Prime)
-    (h : k ∈ Finset.Icc 1 (p - 1)) : IsCoprime (k : ℤ) (p : ℤ) := by
-  rw [Finset.mem_Icc] at h
-  have hlt : k < p := by have := hp.pos; omega
-  exact Nat.isCoprime_iff_coprime.mpr
-    ((hp.coprime_iff_not_dvd.mpr
-      (Nat.not_dvd_of_pos_of_lt h.1 hlt)).symm)
-
 /-- **Corollary 1** (Glaisher): `(p - 1)! ≡ p B_{p-1} - p (mod p^2)`, read in `ℚ`
 through the `p`-adic norm (`p B_{p-1}` is `p`-integral by von Staudt–Clausen).
 Stated for every prime with Mathlib's `bernoulli` (`B₁ = -1/2`); at `p = 2` the
