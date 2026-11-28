@@ -6,7 +6,7 @@
 
 $$dx_0=\tfrac12\,x_0(1-x_0)\,\partial^2_{x_0}\Phi_0(\mathbf x)\,dt+\frac{\sqrt{x_0(1-x_0)}}{B(1-x_0)+1}\,dW_0 ,$$
 
-where $\Phi$ is the projection along the deterministic flow onto $\Gamma$ and $W_0$ is a Brownian motion. The noise is damped by the factor $1/(B(1-x_0)+1)$. For $K\in\{1,2\}$ the drift is positive on $[0,1]$ (explicit formulas (2.21)–(2.22) of the source). For general $K$ the source proves only the upper bound $\partial^2_{x_0}\Phi_0\le B(B(1-x_0)+2)/(B(1-x_0)+1)^3$, from (3.36) and the positive semidefiniteness of $\Theta^\Delta$; it does not establish the sign of the drift, so no positive-drift claim is made here for $K\ge3$.
+where $\Phi$ is the projection along the deterministic flow onto $\Gamma$ and $W_0$ is a Brownian motion. The noise is damped by the factor $1/(B(1-x_0)+1)$. For $K\in\{1,2\}$ and $b_0<1$, $\partial^2_{x_0}\Phi_0>0$ on $[0,1]$ (formulas (2.21)–(2.22) of the source), so the drift is positive on $(0,1)$. For general $K$ the source proves only the upper bound $\partial^2_{x_0}\Phi_0\le B(B(1-x_0)+2)/(B(1-x_0)+1)^3$, from (3.36) and the positive semidefiniteness of $\Theta^\Delta$; it does not establish the sign of the drift, so no positive-drift claim is made here for $K\ge3$.
 
 **Fixation bound (Theorem 2.5).** Let $T_a=\inf\{t:x_0(t)=a\}$ and
 
