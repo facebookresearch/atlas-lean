@@ -15,6 +15,7 @@ is finite.
 
 - [Continuous cohomology](continuous-cohomology.md), for $H^n_{\mathrm{cts}}(G, T)$
 - [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$
+- [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md), for finitely generated $\mathbb{Z}_\ell$-modules
 
 ## Proof depends on
 

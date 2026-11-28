@@ -17,6 +17,7 @@ over $\mathbb{Z}_\ell$, is a discrete $G$-module.
 
 - [Continuous cohomology](continuous-cohomology.md), for $H^n_{\mathrm{cts}}(G, -)$, which for the discrete modules
   $M$ and $T \otimes \mathbb{Q}_\ell/\mathbb{Z}_\ell$ is their cohomology
+- [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md), for finitely generated $\mathbb{Z}_\ell$-modules
 - [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$
 - [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md), for $\mathbb{Q}_\ell$
 

@@ -37,6 +37,11 @@ This node is still to be broken down. A good expansion states and links:
   [Corestriction for open subgroups](change-of-group/corestriction.md), for the maps in the compatibilities with the
   change of group (Proposition (1.5.3))
 
+## Informally uses
+
+- [Cup products in Tate cohomology](../../cup-products-in-tate-cohomology.md), the corresponding products for the Tate
+  cohomology of a finite group
+
 ## Sources
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3

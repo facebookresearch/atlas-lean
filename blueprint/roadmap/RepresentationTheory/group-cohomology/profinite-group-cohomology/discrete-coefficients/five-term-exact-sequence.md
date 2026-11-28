@@ -36,6 +36,7 @@ For abstract groups and representations, Mathlib has the degree-one case, the ex
 
 ## Proof depends on
 
+- [Induced modules are cohomologically trivial](induced-modules-are-cohomologically-trivial.md), for $H^i(H, \operatorname{Ind}_G(A)) = 0$ and the induced $G/H$-module $\operatorname{Ind}_G(A)^H$ in the induction on $n$
 - [The transgression](change-of-group/transgression.md), for the cochain description of the transgression
   (Proposition (1.6.6)) used in the proof
 - [The action of the quotient on the cohomology of a normal subgroup](change-of-group/action-of-the-quotient-on-the-cohomology-of-a-normal-subgroup.md),

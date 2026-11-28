@@ -12,7 +12,8 @@ products (Proposition (1.5.3)) is planned with the [cup products](../cup-product
 
 The first pages state restriction and corestriction for a subgroup of finite index of an abstract group, on Mathlib's
 group cohomology `groupCohomology`, and their extension to Tate cohomology of a finite group: these give the
-annihilation of cohomology by the order of a finite group. Mathlib's `groupCohomology.map` is the map induced by a
+annihilation by the order of a finite group of its Tate cohomology in every degree and of its ordinary cohomology in
+positive degrees. Mathlib's `groupCohomology.map` is the map induced by a
 compatible pair, `groupCohomology.resNatTrans` and `groupCohomology.infNatTrans` are restriction and inflation,
 `groupCohomology.coindIso` is Shapiro's lemma for coinduction, and `groupCohomology.H1InfRes_exact` is the exactness of
 inflation and restriction in degree one.

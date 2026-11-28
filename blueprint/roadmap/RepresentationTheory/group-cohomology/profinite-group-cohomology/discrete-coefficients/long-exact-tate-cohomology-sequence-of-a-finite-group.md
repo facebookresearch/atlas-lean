@@ -21,7 +21,8 @@ complete (unrestricted) standard complex in all degrees $n \in \mathbb{Z}$.
 ## Proof depends on
 
 - [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
-  for the complex whose short exact sequence of complexes the snake lemma is applied to
+  for the complex whose short exact sequence of complexes the snake lemma is applied to. Pinned Mathlib has the
+  connecting map `TateCohomology.δ` and the exactness lemmas `TateCohomology.exact₁` and `TateCohomology.exact₃`.
 
 ## Sources
 

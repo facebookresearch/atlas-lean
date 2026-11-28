@@ -19,6 +19,7 @@ $\mathbb{Z}_\ell$-rank of the homology $H_n(G, \operatorname{Hom}(T, \mathbb{Z}_
 
 - [Continuous cohomology](continuous-cohomology.md), for $H^n_{\mathrm{cts}}(G, -)$
 - [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$
+- [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md), for finitely generated $\mathbb{Z}_\ell$-modules
 - [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md), for $\mathbb{Q}_\ell$
 
 ## Proof depends on
