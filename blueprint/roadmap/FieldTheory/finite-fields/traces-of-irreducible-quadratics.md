@@ -1,7 +1,9 @@
 # The set $U_q$ of traces of irreducible quadratics $x^2 - sx + 1$
 
-For a prime power $q$, $U_q$ is the set of $s \in \mathbb{F}_q$ such that $x^2 - sx + 1$ is
-irreducible in $\mathbb{F}_q[x]$.
+For a field $K$, the set of $s \in K$ such that $x^2 - sx + 1$ is irreducible in $K[x]$.
+
+For the finite field $K = \mathbb{F}_q$ with $q$ elements, this is the set $U_q$ of B. Poonen. The
+definition makes sense over every field, and the field need not be finite here.
 
 ## Sources
 
