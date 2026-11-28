@@ -43,28 +43,26 @@ example : ¬ IsSymmetricZeroSumSolution payoffMatrix first := by
   rw [mulVec_second, mulVec_first] at hdev
   norm_num [first, dotProduct, Fin.sum_univ_two] at hdev
 
--- Check the solution conditions for the second pure strategy independently.
-example : (payoffMatrix (K := ℚ))ᵀ = -payoffMatrix ∧ 0 ≤ payoffMatrix *ᵥ second.weights := by
-  refine ⟨payoffMatrix_skew, ?_⟩
-  rw [mulVec_second]
-  intro i
-  fin_cases i <;> norm_num
+-- The second pure strategy solves the game: its two row payoffs are 1 and 0.
+private theorem second_solves : IsSymmetricZeroSumSolution payoffMatrix second := by
+  refine is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mpr ⟨payoffMatrix_skew, fun p => ?_⟩
+  simp [mulVec_second, dotProduct, Fin.sum_univ_two]
 
--- Nonnegative payoffs alone do not make a matrix skew-symmetric.
+-- Nonnegative payoffs alone do not make the identity matrix symmetric.
 example :
     0 ≤ (1 : Matrix (Fin 2) (Fin 2) ℚ) *ᵥ first.weights ∧
-      (1 : Matrix (Fin 2) (Fin 2) ℚ)ᵀ ≠ -1 := by
+      ¬ IsSymmetricZeroSumSolution (1 : Matrix (Fin 2) (Fin 2) ℚ) first := by
   constructor
   · rw [one_mulVec]
     exact first.weights_nonneg
   · intro h
-    have h₀ := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℚ => A 0 0) h
+    have hskew := (is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mp h).1
+    have h₀ := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℚ => A 0 0) hskew
     norm_num at h₀
 
--- The all-zero matrix is skew-symmetric and gives a nonnegative payoff vector for every strategy.
-example (z : StdSimplex ℚ (Fin 2)) :
-    (0 : Matrix (Fin 2) (Fin 2) ℚ)ᵀ = -0 ∧
-      0 ≤ (0 : Matrix (Fin 2) (Fin 2) ℚ) *ᵥ z.weights := by
+-- The all-zero game is solved by every strategy, including both pure strategies.
+example (z : StdSimplex ℚ (Fin 2)) : IsSymmetricZeroSumSolution 0 z := by
+  apply is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mpr
   simp
 
 -- The empty matrix has no mixed strategy, since the empty sum is not 1.
@@ -137,12 +135,12 @@ example :
       p.weights ⬝ᵥ (payoffMatrix *ᵥ q.weights)) = 0 :=
   symmetric_zero_sum_real_value_eq_zero (by decide) payoffMatrix_skew
 
--- Client: a rational solution yields a zero-payoff saddle through the public API.
-example (h : IsSymmetricZeroSumSolution payoffMatrix second) :
-    second.weights ⬝ᵥ (payoffMatrix *ᵥ second.weights) = 0 :=
-  symmetric_zero_sum_saddle_payoff_eq_zero payoffMatrix_skew h.isSaddlePointOn
+-- Client: the concrete rational solution yields a zero-payoff saddle through the public API.
+example : second.weights ⬝ᵥ (payoffMatrix *ᵥ second.weights) = 0 :=
+  symmetric_zero_sum_saddle_payoff_eq_zero payoffMatrix_skew second_solves.isSaddlePointOn
 
 #print axioms IsSymmetricZeroSumSolution
+#print axioms is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg
 #print axioms IsSymmetricZeroSumSolution.isSaddlePointOn
 #print axioms symmetric_zero_sum_saddle_payoff_eq_zero
 #print axioms symmetric_zero_sum_real_value_eq_zero
