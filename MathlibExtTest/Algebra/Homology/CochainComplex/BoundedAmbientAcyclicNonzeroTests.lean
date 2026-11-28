@@ -157,7 +157,9 @@ private theorem raw_acyclic : raw.Acyclic := by
         intro x _
         have hzero := support j (by omega)
         letI : Subsingleton (raw.X j) := ModuleCat.isZero_iff_subsingleton.mp hzero
-        exact ⟨0, Subsingleton.elim _ _⟩
+        refine ⟨0, ?_⟩
+        change (raw.d (j - 1) j).hom 0 = x
+        exact Subsingleton.elim _ _
 
 private abbrev K : CochainComplex.Bounded E :=
   CochainComplex.Bounded.of E raw (-1) 1 support
@@ -177,9 +179,10 @@ private instance : F.ReflectsAdmissibleExact where
 
 private def splitRow : ShortComplex E := ShortComplex.mk inl snd inl_snd_zero
 
-private theorem splitRow_shortExact : splitRow.ShortExact :=
-  ModuleCat.shortComplex_shortExact splitRow Function.Exact.inl_snd
-    LinearMap.inl_injective LinearMap.snd_surjective
+private theorem splitRow_shortExact : splitRow.ShortExact := by
+  change (ShortComplex.mk inl snd inl_snd_zero).ShortExact
+  exact ModuleCat.shortComplex_shortExact (ShortComplex.mk inl snd inl_snd_zero)
+    Function.Exact.inl_snd LinearMap.inl_injective LinearMap.snd_surjective
 
 private abbrev cycle0 :=
   CochainComplex.Bounded.AmbientCycles.dataAt F K (-1) 1 support mapped_acyclic kernel_closure 0
@@ -239,12 +242,8 @@ private abbrev lowerIso := CochainComplex.Bounded.TruncationAt.topDiskLowerIso (
 private abbrev upperIso := CochainComplex.Bounded.TruncationAt.topDiskUpperIso (b := 1) K
 
 private theorem projection_lower_positive : projection.f 0 ≫ lowerIso.inv = snd := by
-  calc
-    projection.f 0 ≫ lowerIso.inv = (raw.d 0 1 ≫ lowerIso.hom) ≫ lowerIso.inv := by
-      rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
-    _ = raw.d 0 1 := by
-      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    _ = snd := d_zero_one
+  rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
+  simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using d_zero_one
 
 private theorem projection_upper_identity : projection.f 1 ≫ upperIso.inv = 𝟙 N := by
   rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_upper]
@@ -290,19 +289,18 @@ private theorem chart_neg_one_hom : (componentChart (-1)).hom = -(𝟙 N) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  simp only [LinearEquiv.neg_apply, ModuleCat.hom_neg, ModuleCat.hom_id, LinearMap.neg_apply,
-    LinearMap.id_apply]
+  change (LinearEquiv.neg ℤ : N ≃ₗ[ℤ] N) x = -x
+  rfl
 
 private theorem chart_zero_inv : (componentChart 0).inv = 𝟙 P := by
-  simp only [componentChart, if_neg (by decide : (0 : ℤ) ≠ -1), Iso.refl_inv]
+  rfl
 
 private theorem lifted_negative_differential : liftedRaw.d (-1) 0 = -inl := by
   have h := F.map_preimageHomologicalComplex_d raw raw.X componentChart (-1) 0
   change liftedRaw.d (-1) 0 = (componentChart (-1)).hom ≫ raw.d (-1) 0 ≫
     (componentChart 0).inv at h
-  rw [chart_neg_one_hom, chart_zero_inv, d_neg_one_zero, Category.comp_id,
-    Preadditive.neg_comp, Category.id_comp] at h
-  exact h
+  rw [chart_neg_one_hom, chart_zero_inv, d_neg_one_zero] at h
+  simpa only [Category.assoc, Category.comp_id, Preadditive.neg_comp, Category.id_comp] using h
 
 example : raw.Acyclic := raw_acyclic
 

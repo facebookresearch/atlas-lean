@@ -155,7 +155,9 @@ private theorem raw_acyclic : raw.Acyclic := by
         intro x _
         have hzero := support j (by omega)
         letI : Subsingleton (raw.X j) := ModuleCat.isZero_iff_subsingleton.mp hzero
-        exact ⟨0, Subsingleton.elim _ _⟩
+        refine ⟨0, ?_⟩
+        change (raw.d (j - 1) j).hom 0 = x
+        exact Subsingleton.elim _ _
 
 private abbrev K : CochainComplex.Bounded E :=
   CochainComplex.Bounded.of E raw (-1) 1 support
@@ -175,9 +177,10 @@ private instance : F.ReflectsAdmissibleExact where
 
 private def splitRow : ShortComplex E := ShortComplex.mk inl snd inl_snd_zero
 
-private theorem splitRow_shortExact : splitRow.ShortExact :=
-  ModuleCat.shortComplex_shortExact splitRow Function.Exact.inl_snd
-    LinearMap.inl_injective LinearMap.snd_surjective
+private theorem splitRow_shortExact : splitRow.ShortExact := by
+  change (ShortComplex.mk inl snd inl_snd_zero).ShortExact
+  exact ModuleCat.shortComplex_shortExact (ShortComplex.mk inl snd inl_snd_zero)
+    Function.Exact.inl_snd LinearMap.inl_injective LinearMap.snd_surjective
 
 private abbrev cycle0 :=
   CochainComplex.Bounded.AmbientCycles.dataAt F K (-1) 1 support mapped_acyclic kernel_closure 0

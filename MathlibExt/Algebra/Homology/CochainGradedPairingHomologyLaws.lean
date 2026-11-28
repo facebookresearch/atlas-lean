@@ -122,16 +122,21 @@ lemma pairHomology_one_mul_mk
   have h_cyc : ((K.cyclesIsoOfEq h_eq).hom.hom)
       ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) = y₀ := by
     apply (ModuleCat.mono_iff_injective (f := K.iCycles q)).mp inferInstance
-    rw [ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
-      ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀))]
+    have htransport := ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
+      ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀))
+    simp only [ConcreteCategory.comp_apply] at htransport
+    rw [htransport]
     rw [pairCycles_i_apply R]
     exact hleft q y₀
   have h_hom : ((K.homologyIsoOfEq h_eq).hom.hom)
       ((P.pairHomology 0 q).hom
         (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀)) =
       (K.homologyπ q).hom y₀ := by
-    rw [h_pair, ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
-      ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)), h_cyc]
+    have htransport :=
+      ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
+        ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀))
+    simp only [ConcreteCategory.comp_apply] at htransport
+    rw [h_pair, htransport, h_cyc]
   have h_heq : HEq
       ((P.pairHomology 0 q).hom
         (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))
@@ -176,16 +181,21 @@ lemma pairHomology_mul_one_mk
   have h_cyc : ((K.cyclesIsoOfEq h_eq).hom.hom)
       ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) = x₀ := by
     apply (ModuleCat.mono_iff_injective (f := K.iCycles p)).mp inferInstance
-    rw [ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
-      ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e))]
+    have htransport := ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
+      ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e))
+    simp only [ConcreteCategory.comp_apply] at htransport
+    rw [htransport]
     rw [pairCycles_i_apply R]
     exact hright p x₀
   have h_hom : ((K.homologyIsoOfEq h_eq).hom.hom)
       ((P.pairHomology p 0).hom
         ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e)) =
       (K.homologyπ p).hom x₀ := by
-    rw [h_pair, ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
-      ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)), h_cyc]
+    have htransport :=
+      ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
+        ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e))
+    simp only [ConcreteCategory.comp_apply] at htransport
+    rw [h_pair, htransport, h_cyc]
   have h_heq : HEq
       ((P.pairHomology p 0).hom
         ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))
@@ -250,10 +260,12 @@ private theorem pairHomology_assoc_mk
         ((K.homologyπ p).hom x₀ ⊗ₜ[R]
           (P.pairHomology q r).hom
             ((K.homologyπ q).hom y₀ ⊗ₜ[R] (K.homologyπ r).hom z₀)) := by
-    rw [h_left, h_right,
+    have htransport :=
       ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
         ((P.pairCycles (p + q) r).hom
-          ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀) ⊗ₜ[R] z₀)), h_assoc p q r x₀ y₀ z₀]
+          ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀) ⊗ₜ[R] z₀))
+    simp only [ConcreteCategory.comp_apply] at htransport
+    rw [h_left, h_right, htransport, h_assoc p q r x₀ y₀ z₀]
   have h2 : HEq
       ((P.pairHomology (p + q) r).hom
         ((P.pairHomology p q).hom
@@ -295,10 +307,12 @@ theorem pairHomology_assoc_mk_of_pair
   apply pairHomology_assoc_mk R P
   intro p q r x y z
   apply (ModuleCat.mono_iff_injective (f := K.iCycles (p + (q + r)))).mp inferInstance
-  rw [ConcreteCategory.congr_hom
+  have htransport := ConcreteCategory.congr_hom
     (K.cyclesIsoOfEq_hom_iCycles (Nat.add_assoc p q r))
     ((P.pairCycles (p + q) r).hom
-      ((P.pairCycles p q).hom (x ⊗ₜ[R] y) ⊗ₜ[R] z))]
+      ((P.pairCycles p q).hom (x ⊗ₜ[R] y) ⊗ₜ[R] z))
+  simp only [ConcreteCategory.comp_apply] at htransport
+  rw [htransport]
   simp only [pairCycles_i_apply R]
   exact h_assoc p q r ((K.iCycles p).hom x) ((K.iCycles q).hom y) ((K.iCycles r).hom z)
 
