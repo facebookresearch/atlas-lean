@@ -1,0 +1,142 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.Data.Set.Pairwise.Basic
+public import Mathlib.Order.Interval.Set.Defs
+
+/-!
+# The totally asynchronous iteration model
+
+`IsTotallyAsynchronousRun` is the continuous-time buffer model for a self-map of a set of
+extended-real vectors. Its schedule records the start and finish of each buffer write. The
+completion times of each buffer are unbounded, and the input times of writes to that buffer
+escape every bound as their completion times tend to infinity. Neither condition bounds the
+duration of individual operations. No convergence of the vector estimates is asserted.
+
+## References
+
+* Dimitri P. Bertsekas, *Distributed asynchronous computation of fixed points*,
+  Mathematical Programming **27** (1983), 107–120, §2, pp. 110–112, equations (7)–(8) and
+  Assumption A.
+-/
+
+public section
+
+namespace Cslib.Algorithms.Networking.AsynchronousIteration
+
+open scoped NNReal
+
+variable {I : Type*} {n : ℕ}
+
+/-- **The totally asynchronous iteration model.** For a self-map `f` of a set `X` of
+extended-real vectors indexed by `I`, the fibers of `owner : I → Fin n` are the coordinate
+blocks of the `n` nodes. Blocks may be empty. `x t j i` is node `j`'s estimate of coordinate
+`i` at nonnegative real time `t`; the buffer `Bⱼₘ` at `j` consists of the coordinates owned by
+`m`. The set `writes j m` records pairs `(s, t)` of input and completion times for this buffer.
+Its update times are `Prod.snd '' writes j m`; `(s, t)` records a sample from time `s`, with
+elapsed delay `t - s`. There is no sample time assigned at times that are not updates.
+
+Every interval has positive length. Intervals writing the same buffer have disjoint interiors,
+and a node cannot compute and transmit at the same time. Intervals can share endpoints; outgoing
+transmissions to different recipients can overlap, and receives do not interrupt computing or
+transmitting. Time outside a node's computations and outgoing transmissions is idle.
+
+* A diagonal interval `(s, t) ∈ writes j j` computes from `x s j ∈ X` and at `t` replaces the
+  owned coordinates by the corresponding coordinates of `f (x s j)`.
+* An off-diagonal interval `(s, t) ∈ writes j m` copies the coordinates owned by `m` from
+  `x s m` into `x t j`.
+* A buffer is unchanged between two times if it has no update in the left-open, right-closed
+  interval between them. Values at write completions are the new values, including when a new
+  operation starts at the same time. Initial buffers are not required to match across nodes;
+  membership in `X` is required at computation starts, not at every time.
+* For each sender `m` and time `a`, one window `[a, b]` with `b > a` contains a whole
+  computation of `m` and a whole transmission from `m` to each other node (Assumption A).
+  Thus every buffer is written at unbounded times, and the sample times of writes to each
+  buffer tend to infinity with their completion times.
+
+Source: Dimitri P. Bertsekas, *Distributed asynchronous computation of fixed points*,
+Mathematical Programming **27** (1983), 107–120, §2, pp. 110–112, equations (7)–(8) and
+Assumption A. This defines a run, not the existence of or convergence to a fixed point. -/
+def IsTotallyAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : X → X)
+    (x : ℝ≥0 → Fin n → I → EReal) (writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)) : Prop :=
+  (∀ j m p, p ∈ writes j m → p.1 < p.2) ∧
+  (∀ j m, (writes j m).Pairwise fun p q ↦ p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
+  (∀ j m, m ≠ j → ∀ p ∈ writes j j, ∀ q ∈ writes m j, p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
+  (∀ j s t, (s, t) ∈ writes j j →
+    ∃ hs : x s j ∈ X, ∀ i, owner i = j → x t j i = (f ⟨x s j, hs⟩).val i) ∧
+  (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
+  (∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
+    x t j i = x s j i) ∧
+  ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b
+
+/- Public introduction and elimination interface for the run predicate. -/
+theorem isTotallyAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal)} {f : X → X}
+    {x : ℝ≥0 → Fin n → I → EReal} {writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)} :
+    IsTotallyAsynchronousRun owner X f x writes ↔
+      (∀ j m p, p ∈ writes j m → p.1 < p.2) ∧
+      (∀ j m, (writes j m).Pairwise fun p q ↦ p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
+      (∀ j m, m ≠ j → ∀ p ∈ writes j j, ∀ q ∈ writes m j, p.2 ≤ q.1 ∨ q.2 ≤ p.1) ∧
+      (∀ j s t, (s, t) ∈ writes j j →
+        ∃ hs : x s j ∈ X, ∀ i, owner i = j → x t j i = (f ⟨x s j, hs⟩).val i) ∧
+      (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
+      (∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
+        x t j i = x s j i) ∧
+      ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b :=
+  Iff.rfl
+
+namespace IsTotallyAsynchronousRun
+
+variable {owner : I → Fin n} {X : Set (I → EReal)} {f : X → X}
+  {x : ℝ≥0 → Fin n → I → EReal} {writes : Fin n → Fin n → Set (ℝ≥0 × ℝ≥0)}
+
+/-- **Updates occur infinitely often.** In a totally asynchronous run, each buffer has a write
+completion strictly later than any nonnegative real time. -/
+theorem update_times_unbounded (h : IsTotallyAsynchronousRun owner X f x writes)
+    (j m : Fin n) (a : ℝ≥0) : ∃ t ∈ Prod.snd '' writes j m, a < t := by
+  obtain ⟨hpos, _, _, _, _, _, hactive⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨b, _, hb⟩ := hactive m a
+  obtain ⟨p, hp, hap, _⟩ := hb j
+  exact ⟨p.2, ⟨p, hp, rfl⟩, hap.trans_lt (hpos j m p hp)⟩
+
+/-- **Uniqueness of the input time of a write.** In a totally asynchronous run, the completion
+of a write to a given buffer determines that write's input time uniquely. -/
+theorem existsUnique_input_time (h : IsTotallyAsynchronousRun owner X f x writes)
+    {j m : Fin n} {t : ℝ≥0} (ht : t ∈ Prod.snd '' writes j m) :
+    ∃! s, (s, t) ∈ writes j m := by
+  obtain ⟨hpos, hsep, _, _, _, _, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨⟨s, t'⟩, hp, rfl⟩ := ht
+  refine ⟨s, hp, fun r hr ↦ ?_⟩
+  by_contra hne
+  have hne' : (r, t') ≠ (s, t') := fun heq ↦ hne (congrArg Prod.fst heq)
+  rcases hsep j m hr hp hne' with hrs | hsr
+  · exact (hpos j m (s, t') hp).not_ge hrs
+  · exact (hpos j m (r, t') hr).not_ge hsr
+
+/-- **Input times diverge with write times.** For each buffer in a totally asynchronous run
+and each lower bound `a`, there is a finite cutoff `b > a` such that every write finishing at
+or after `b` reads at time at least `a`. This is divergence of the sampled timestamps, not
+of the elapsed delays. -/
+theorem input_times_eventually_ge (h : IsTotallyAsynchronousRun owner X f x writes)
+    (j m : Fin n) (a : ℝ≥0) :
+    ∃ b > a, ∀ p ∈ writes j m, b ≤ p.2 → a ≤ p.1 := by
+  obtain ⟨hpos, hsep, _, _, _, _, hactive⟩ := isTotallyAsynchronousRun_iff.mp h
+  obtain ⟨b, hab, hb⟩ := hactive m a
+  obtain ⟨q, hq, haq, hqb⟩ := hb j
+  refine ⟨b, hab, fun p hp hbp ↦ ?_⟩
+  by_cases heq : p = q
+  · exact heq ▸ haq
+  · rcases hsep j m hp hq heq with hpq | hqp
+    · exact ((hpos j m q hq).not_ge (hqb.trans (hbp.trans hpq))).elim
+    · exact (haq.trans (hpos j m q hq).le).trans hqp
+
+end IsTotallyAsynchronousRun
+end Cslib.Algorithms.Networking.AsynchronousIteration
