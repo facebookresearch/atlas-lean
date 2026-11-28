@@ -18,6 +18,7 @@ FREECELL is NP-complete, even for an arbitrary fixed number of free cells).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -121,11 +122,17 @@ noncomputable def freeCellDec :
   | some i => decide (WellFormed i ∧ FreeCellFeasible i)
   | none => false
 
-/-- **GENERALIZED FREECELL is NP-complete.** Source: Helmert (2003), Theorem 46. -/
-public theorem_wanted freeCell_npComplete :
-    freeCellDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L freeCellDec
+/-- **GENERALIZED FREECELL belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted freeCell_mem_NP :
+    freeCellDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED FREECELL.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Helmert (2003), Theorem 46. -/
+public theorem_wanted satDec_polyManyOneRed_freeCell :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec freeCellDec
 
 end MetaMathlibExt.Complexity.NPComplete.FreeCell

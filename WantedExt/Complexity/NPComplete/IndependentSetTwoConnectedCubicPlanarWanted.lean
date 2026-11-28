@@ -19,6 +19,7 @@ Series B 82(1) (2001), 102-117, doi:10.1006/jctb.2000.2026, Theorem 4.1(a).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -97,13 +98,18 @@ noncomputable def independentSetTwoConnectedCubicPlanarDec :
   | some i => decide (WellFormed i ∧ IndependentSetTwoConnectedCubicPlanarFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on 2-connected cubic planar graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT20];
-Mohar (2001), Theorem 4.1(a). -/
-public theorem_wanted independentSetTwoConnectedCubicPlanar_npComplete :
-    independentSetTwoConnectedCubicPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetTwoConnectedCubicPlanarDec
+/-- **INDEPENDENT SET on 2-connected cubic planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetTwoConnectedCubicPlanar_mem_NP :
+    independentSetTwoConnectedCubicPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on 2-connected cubic planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Mohar (2001), Theorem
+4.1(a). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetTwoConnectedCubicPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetTwoConnectedCubicPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetTwoConnectedCubicPlanar

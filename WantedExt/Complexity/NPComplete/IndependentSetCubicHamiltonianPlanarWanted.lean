@@ -20,6 +20,7 @@ doi:10.1016/j.disc.2010.05.028.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -99,13 +100,18 @@ noncomputable def independentSetCubicHamiltonianPlanarDec :
   | some i => decide (WellFormed i ∧ IndependentSetCubicHamiltonianPlanarFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on cubic Hamiltonian planar graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT20];
-Fleischner, Sabidussi and Sarvanov (2010). -/
-public theorem_wanted independentSetCubicHamiltonianPlanar_npComplete :
-    independentSetCubicHamiltonianPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetCubicHamiltonianPlanarDec
+/-- **INDEPENDENT SET on cubic Hamiltonian planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetCubicHamiltonianPlanar_mem_NP :
+    independentSetCubicHamiltonianPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on cubic Hamiltonian planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Fleischner, Sabidussi and
+Sarvanov (2010). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetCubicHamiltonianPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetCubicHamiltonianPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetCubicHamiltonianPlanar

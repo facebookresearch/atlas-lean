@@ -19,6 +19,7 @@ Theory 11 (1987), 71-79, doi:10.1002/jgt.3190110111.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def graphContractabilityDec :
   | some i => decide (WellFormed i ∧ GraphContractabilityFeasible i)
   | none => false
 
-/-- **GRAPH CONTRACTABILITY is NP-complete.** Source: Garey and Johnson (1979), [GT51]
-(Statman, unpublished); Brouwer and Veldman (1987). -/
-public theorem_wanted graphContractability_npComplete :
-    graphContractabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphContractabilityDec
+/-- **GRAPH CONTRACTABILITY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted graphContractability_mem_NP :
+    graphContractabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH CONTRACTABILITY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT51] (Statman, unpublished);
+Brouwer and Veldman (1987). -/
+public theorem_wanted satDec_polyManyOneRed_graphContractability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphContractabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphContractability

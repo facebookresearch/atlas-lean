@@ -19,6 +19,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT39] HAMILTONIAN PATH (the par
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,17 @@ noncomputable def hamiltonianPathCubicBipartitePlanarDec :
       HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN PATH on cubic bipartite planar graphs is NP-complete.** Source: Munaro (2017),
-Theorem 23. -/
-public theorem_wanted hamiltonianPathCubicBipartitePlanar_npComplete :
-    hamiltonianPathCubicBipartitePlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianPathCubicBipartitePlanarDec
+/-- **HAMILTONIAN PATH on cubic bipartite planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianPathCubicBipartitePlanar_mem_NP :
+    hamiltonianPathCubicBipartitePlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN PATH on cubic bipartite planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Munaro (2017), Theorem 23. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianPathCubicBipartitePlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianPathCubicBipartitePlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathCubicBipartitePlanar

@@ -21,6 +21,7 @@ DodgsonScore and its NP-completeness, due to Bartholdi, Tovey and Trick).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,12 +102,18 @@ noncomputable def dodgsonScoreDec : MetaMathlibExt.ComplexityTheory.DecisionProb
   | some i => decide (WellFormed i ∧ DodgsonScoreFeasible i)
   | none => false
 
-/-- **DODGSON SCORE is NP-complete.** Source: Bartholdi, Tovey and Trick (1989); Hemaspaandra,
+/-- **DODGSON SCORE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted dodgsonScore_mem_NP :
+    dodgsonScoreDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DODGSON SCORE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Bartholdi, Tovey and Trick (1989); Hemaspaandra,
 Hemaspaandra and Rothe (1997), Section 3. -/
-public theorem_wanted dodgsonScore_npComplete :
-    dodgsonScoreDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dodgsonScoreDec
+public theorem_wanted satDec_polyManyOneRed_dodgsonScore :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dodgsonScoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.DodgsonScore

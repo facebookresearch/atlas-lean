@@ -23,6 +23,7 @@ arXiv:1308.4534, Section 1.1.1 and Definition 1 (MM-stability), Section 1.2, The
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -201,12 +202,18 @@ noncomputable def hospitalsResidentsWithCouplesDec :
   | some i => decide (WellFormed i ∧ HospitalsResidentsWithCouplesFeasible i)
   | none => false
 
-/-- **HOSPITALS/RESIDENTS WITH COUPLES is NP-complete.** Source: Ronn (1990); McDermid and
-Manlove (2010); Biró, Manlove and McBride (2014), Definition 1 and Theorem 1. -/
-public theorem_wanted hospitalsResidentsWithCouples_npComplete :
-    hospitalsResidentsWithCouplesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hospitalsResidentsWithCouplesDec
+/-- **HOSPITALS/RESIDENTS WITH COUPLES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted hospitalsResidentsWithCouples_mem_NP :
+    hospitalsResidentsWithCouplesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HOSPITALS/RESIDENTS WITH COUPLES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ronn (1990); McDermid and Manlove (2010); Biró, Manlove and
+McBride (2014), Definition 1 and Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_hospitalsResidentsWithCouples :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hospitalsResidentsWithCouplesDec
 
 end MetaMathlibExt.Complexity.NPComplete.HospitalsResidentsWithCouples

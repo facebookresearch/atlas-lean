@@ -22,6 +22,7 @@ Journal on Computing 11 (1982), 676-686, doi:10.1137/0211056.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,18 @@ noncomputable def hamiltonianPathBipartiteDec :
   | some i => decide (WellFormed i ∧ HamiltonianPathUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN PATH for bipartite graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT39], comment; Krishnamoorthy (1975); Itai, Papadimitriou and Szwarcfiter (1982). -/
-public theorem_wanted hamiltonianPathBipartite_npComplete :
-    hamiltonianPathBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianPathBipartiteDec
+/-- **HAMILTONIAN PATH for bipartite graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianPathBipartite_mem_NP :
+    hamiltonianPathBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN PATH for bipartite graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT39], comment; Krishnamoorthy
+(1975); Itai, Papadimitriou and Szwarcfiter (1982). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianPathBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianPathBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBipartite

@@ -19,6 +19,7 @@ results", Discrete Applied Mathematics 290 (2021), 17-35, doi:10.1016/j.dam.2020
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGWanted
@@ -101,13 +102,18 @@ noncomputable def independentSetBZeroCPGDec :
   | some i => decide (WellFormed i ∧ IndependentSetBZeroCPGFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on B₀-CPG graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT20];
-Champseix, Galby, Munaro and Ries (2021). -/
-public theorem_wanted independentSetBZeroCPG_npComplete :
-    independentSetBZeroCPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetBZeroCPGDec
+/-- **INDEPENDENT SET on B₀-CPG graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted independentSetBZeroCPG_mem_NP :
+    independentSetBZeroCPGDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on B₀-CPG graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Champseix, Galby, Munaro
+and Ries (2021). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetBZeroCPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetBZeroCPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetBZeroCPG

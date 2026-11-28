@@ -20,6 +20,7 @@ Computational Geometry 47 (2014), 589-604, doi:10.1016/j.comgeo.2014.01.001
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -140,12 +141,18 @@ noncomputable def flipDistancePointSetTriangulationDec :
   | some i => decide (WellFormed i ∧ FlipDistancePointSetTriangulationFeasible i)
   | none => false
 
-/-- **FLIP DISTANCE OF POINT-SET TRIANGULATIONS is NP-complete.** Source: Lubiw and Pathak
-(2015), Theorem 2; Pilz (2014), point sets in general position. -/
-public theorem_wanted flipDistancePointSetTriangulation_npComplete :
-    flipDistancePointSetTriangulationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L flipDistancePointSetTriangulationDec
+/-- **FLIP DISTANCE OF POINT-SET TRIANGULATIONS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted flipDistancePointSetTriangulation_mem_NP :
+    flipDistancePointSetTriangulationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FLIP DISTANCE OF POINT-SET TRIANGULATIONS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lubiw and Pathak (2015), Theorem 2; Pilz (2014), point sets
+in general position. -/
+public theorem_wanted satDec_polyManyOneRed_flipDistancePointSetTriangulation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec flipDistancePointSetTriangulationDec
 
 end MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation

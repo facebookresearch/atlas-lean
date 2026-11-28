@@ -21,6 +21,7 @@ vertex is NP-complete").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,17 @@ noncomputable def evenHoleThroughVertexDec :
   | some i => decide (OddHoleThroughVertex.WellFormed i ∧ EvenHoleThroughVertexFeasible i)
   | none => false
 
-/-- **EVEN HOLE THROUGH A GIVEN VERTEX is NP-complete.** Source: Bienstock (1991, 1992); Cheong
-and Lu (2022). -/
-public theorem_wanted evenHoleThroughVertex_npComplete :
-    evenHoleThroughVertexDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L evenHoleThroughVertexDec
+/-- **EVEN HOLE THROUGH A GIVEN VERTEX belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted evenHoleThroughVertex_mem_NP :
+    evenHoleThroughVertexDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EVEN HOLE THROUGH A GIVEN VERTEX.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bienstock (1991, 1992); Cheong and Lu (2022). -/
+public theorem_wanted satDec_polyManyOneRed_evenHoleThroughVertex :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec evenHoleThroughVertexDec
 
 end MetaMathlibExt.Complexity.NPComplete.EvenHoleThroughVertex

@@ -16,6 +16,7 @@ C. Iwamoto and T. Ibusuki, "Dosun-Fuwari is NP-complete", Journal of Information
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -117,11 +118,17 @@ noncomputable def dosunFuwariDec :
   | some i => decide (WellFormed i ∧ DosunFuwariFeasible i)
   | none => false
 
-/-- **DOSUN-FUWARI is NP-complete.** Source: Iwamoto and Ibusuki (2018). -/
-public theorem_wanted dosunFuwari_npComplete :
-    dosunFuwariDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dosunFuwariDec
+/-- **DOSUN-FUWARI belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted dosunFuwari_mem_NP :
+    dosunFuwariDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOSUN-FUWARI.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Ibusuki (2018). -/
+public theorem_wanted satDec_polyManyOneRed_dosunFuwari :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dosunFuwariDec
 
 end MetaMathlibExt.Complexity.NPComplete.DosunFuwari

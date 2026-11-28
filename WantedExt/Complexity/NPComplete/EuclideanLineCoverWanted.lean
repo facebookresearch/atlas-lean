@@ -19,6 +19,7 @@ Operations Research Letters 1 (1982), 194-197, doi:10.1016/0167-6377(82)90039-6.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -96,11 +97,17 @@ noncomputable def euclideanLineCoverDec :
   | some i => decide (WellFormed i ∧ EuclideanLineCoverFeasible i)
   | none => false
 
-/-- **EUCLIDEAN LINE COVER is NP-complete.** Source: Megiddo and Tamir (1982); Johnson (1982). -/
-public theorem_wanted euclideanLineCover_npComplete :
-    euclideanLineCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L euclideanLineCoverDec
+/-- **EUCLIDEAN LINE COVER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted euclideanLineCover_mem_NP :
+    euclideanLineCoverDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EUCLIDEAN LINE COVER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Megiddo and Tamir (1982); Johnson (1982). -/
+public theorem_wanted satDec_polyManyOneRed_euclideanLineCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec euclideanLineCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanLineCover

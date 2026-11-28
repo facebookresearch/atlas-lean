@@ -19,6 +19,7 @@ Mathematics 38(3) (1980), 364-372, doi:10.1137/0138030.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
@@ -124,12 +125,18 @@ noncomputable def independentSetTotalGraphBipartiteDec :
   | some i => decide (WellFormed i ∧ IndependentSetTotalGraphBipartiteFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on total graphs of bipartite graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT20], comment; Yannakakis and Gavril (1980). -/
-public theorem_wanted independentSetTotalGraphBipartite_npComplete :
-    independentSetTotalGraphBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetTotalGraphBipartiteDec
+/-- **INDEPENDENT SET on total graphs of bipartite graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetTotalGraphBipartite_mem_NP :
+    independentSetTotalGraphBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on total graphs of bipartite graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20], comment; Yannakakis and
+Gavril (1980). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetTotalGraphBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetTotalGraphBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetTotalGraphBipartite

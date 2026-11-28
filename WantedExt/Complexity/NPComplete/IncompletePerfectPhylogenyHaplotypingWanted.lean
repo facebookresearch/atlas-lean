@@ -20,6 +20,7 @@ Journal of Classification 9 (1992), 91-116, doi:10.1007/BF02618470.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -116,12 +117,18 @@ noncomputable def incompletePerfectPhylogenyHaplotypingDec :
   | some i => decide (WellFormed i ∧ IncompletePerfectPhylogenyHaplotypingFeasible i)
   | none => false
 
-/-- **INCOMPLETE PERFECT PHYLOGENY HAPLOTYPING is NP-complete.** Source: Kimmel and Shamir
-(2005), Problem 2, Section 1 and Theorems 1-2; Steel (1992). -/
-public theorem_wanted incompletePerfectPhylogenyHaplotyping_npComplete :
-    incompletePerfectPhylogenyHaplotypingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L incompletePerfectPhylogenyHaplotypingDec
+/-- **INCOMPLETE PERFECT PHYLOGENY HAPLOTYPING belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted incompletePerfectPhylogenyHaplotyping_mem_NP :
+    incompletePerfectPhylogenyHaplotypingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INCOMPLETE PERFECT PHYLOGENY HAPLOTYPING.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kimmel and Shamir (2005), Problem 2, Section 1 and Theorems
+1-2; Steel (1992). -/
+public theorem_wanted satDec_polyManyOneRed_incompletePerfectPhylogenyHaplotyping :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec incompletePerfectPhylogenyHaplotypingDec
 
 end MetaMathlibExt.Complexity.NPComplete.IncompletePerfectPhylogenyHaplotyping

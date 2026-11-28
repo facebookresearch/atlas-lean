@@ -21,6 +21,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT39] HAMILTONIAN PATH (the par
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,11 +83,17 @@ noncomputable def hamiltonianPathFiveRegularPlanarDec :
       HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN PATH on 5-regular planar graphs is NP-complete.** Source: Picouleau (1994). -/
-public theorem_wanted hamiltonianPathFiveRegularPlanar_npComplete :
-    hamiltonianPathFiveRegularPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianPathFiveRegularPlanarDec
+/-- **HAMILTONIAN PATH on 5-regular planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianPathFiveRegularPlanar_mem_NP :
+    hamiltonianPathFiveRegularPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN PATH on 5-regular planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Picouleau (1994). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianPathFiveRegularPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianPathFiveRegularPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathFiveRegularPlanar

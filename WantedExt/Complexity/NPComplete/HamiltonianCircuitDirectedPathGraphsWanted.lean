@@ -21,6 +21,7 @@ Theory, Series B 41 (1986), 141-181, doi:10.1016/0095-8956(86)90042-1 (the class
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
@@ -101,12 +102,17 @@ noncomputable def hamiltonianCircuitDirectedPathGraphsDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS is NP-complete.** Source: Garey and Johnson
-(1979), [GT37]; Narasimhan (1989). -/
-public theorem_wanted hamiltonianCircuitDirectedPathGraphs_npComplete :
-    hamiltonianCircuitDirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitDirectedPathGraphsDec
+/-- **HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitDirectedPathGraphs_mem_NP :
+    hamiltonianCircuitDirectedPathGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Narasimhan (1989). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitDirectedPathGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitDirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphs

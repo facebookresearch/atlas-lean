@@ -26,6 +26,7 @@ H. Müller, "Hamiltonian circuits in chordal bipartite graphs", Discrete Mathema
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -90,12 +91,18 @@ noncomputable def hamiltonianCircuitComparabilityDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on comparability graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT37], comment; Krishnamoorthy (1975); Johnson (1985), Table 1. -/
-public theorem_wanted hamiltonianCircuitComparability_npComplete :
-    hamiltonianCircuitComparabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitComparabilityDec
+/-- **HAMILTONIAN CIRCUIT on comparability graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitComparability_mem_NP :
+    hamiltonianCircuitComparabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on comparability graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37], comment; Krishnamoorthy
+(1975); Johnson (1985), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitComparability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitComparabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitComparability

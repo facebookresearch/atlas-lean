@@ -17,6 +17,7 @@ Heyawake", Fun with Algorithms (FUN 2007), Lecture Notes in Computer Science 447
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -128,11 +129,17 @@ noncomputable def heyawakeDec :
   | some i => decide (WellFormed i ∧ HeyawakeFeasible i)
   | none => false
 
-/-- **HEYAWAKE is NP-complete.** Source: Holzer and Ruepp (2007). -/
-public theorem_wanted heyawake_npComplete :
-    heyawakeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L heyawakeDec
+/-- **HEYAWAKE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted heyawake_mem_NP :
+    heyawakeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HEYAWAKE.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Holzer and Ruepp (2007). -/
+public theorem_wanted satDec_polyManyOneRed_heyawake :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec heyawakeDec
 
 end MetaMathlibExt.Complexity.NPComplete.Heyawake
