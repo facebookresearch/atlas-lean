@@ -118,8 +118,11 @@ private lemma target_coordinate :
   change coordinate.hom
       ((ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
         (firstOne ⊗ₜ[ℤ] secondOneOne)) = _ at h
-  simpa [coordinatePiece, firstOne, secondOneOne, ModuleCat.hom_ofHom,
-    TensorProduct.lid_tmul, one_smul] using h
+  have hPiece : (coordinatePiece 1 1 (by decide)).hom
+      (firstOne ⊗ₜ[ℤ] secondOneOne) = (1 : ℤ) := by
+    change (TensorProduct.lid ℤ ℤ) ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = (1 : ℤ)
+    simpa only [one_smul] using TensorProduct.lid_tmul (1 : ℤ) (1 : ℤ)
+  exact h.trans hPiece
 
 private def sourcePoint : total.X 1 :=
   (ιTensorObj oneTerm twoTerm 1 0 1 (by decide)).hom
@@ -128,15 +131,12 @@ private def sourcePoint : total.X 1 :=
 private lemma sourcePoint_d : total.d 1 2 sourcePoint =
     -(ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
       (firstOne ⊗ₜ[ℤ] secondOneOne) := by
-  change (total.d 1 2).hom sourcePoint =
+  change (ιTensorObj oneTerm twoTerm 1 0 1 (by decide) ≫ total.d 1 2).hom
+      (firstOne ⊗ₜ[ℤ] secondZeroOne) =
     -(ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
       (firstOne ⊗ₜ[ℤ] secondOneOne)
-  have h := congrArg
-    (fun f : (oneTerm.X 1 ⊗ twoTerm.X 0) ⟶ total.X 2 =>
-      f.hom (firstOne ⊗ₜ[ℤ] secondZeroOne)) signed_summand_d
-  erw [ModuleCat.hom_comp, ModuleCat.hom_neg, LinearMap.comp_apply,
-    LinearMap.neg_apply] at h
-  simpa only [sourcePoint, secondZeroOne, secondOneOne, Pi.neg_apply] using h
+  rw [signed_summand_d]
+  rfl
 
 example : coordinate.hom (total.d 1 2 sourcePoint) = -1 := by
   rw [sourcePoint_d, map_neg, target_coordinate]

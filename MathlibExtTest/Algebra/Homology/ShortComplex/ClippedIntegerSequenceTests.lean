@@ -133,7 +133,7 @@ example : clipMap.τ₁ quotientOne = (3 : ℤ) • quotientOne := by
     (cokernel.π (sequence.fourArrowMap 0)).hom ((3 : ℤ) • (1 : ℤ)) at h
   have hscalar : (cokernel.π (sequence.fourArrowMap 0)).hom (3 : ℤ) =
       (3 : ℤ) • quotientOne := by
-    simpa only [quotientOne, zsmul_eq_mul, mul_one] using
+    simpa [quotientOne, zsmul_eq_mul] using
       map_zsmul (cokernel.π (sequence.fourArrowMap 0)).hom (3 : ℤ) (1 : ℤ)
   have hone : (3 : ℤ) • (1 : ℤ) = (3 : ℤ) := by norm_num
   exact h.trans ((congrArg (cokernel.π (sequence.fourArrowMap 0)).hom hone).trans hscalar)
