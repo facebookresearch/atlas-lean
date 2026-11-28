@@ -19,8 +19,8 @@ $p$.
 
 - [$T_{a,b}$ is the set of rationals integral at the primes ramified in $H_{a,b}$](integrality-sets-at-ramified-primes.md), Lemma 2.5
 - [Ramification of $H_{a,b}$ at a prime is detected by the Hilbert symbol](../../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/ramification-and-the-hilbert-symbol.md)
-- [Formula for the $p$-adic Hilbert symbol at an odd prime](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/padic-hilbert-symbol-formula.md), for $(p, b)_p$
-- [Formula for the $2$-adic Hilbert symbol](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/dyadic-hilbert-symbol-formula.md), for $(7, 7)_2$
+- [Formula for the $p$-adic Hilbert symbol at an odd prime](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/odd-formula/eq-formula-of-ne-two.md), for $(p, b)_p$
+- [Formula for the $2$-adic Hilbert symbol](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/two-formula/eq-formula-two.md), for $(7, 7)_2$
 
 ## Sources
 
