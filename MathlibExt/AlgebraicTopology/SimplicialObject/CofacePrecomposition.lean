@@ -103,9 +103,12 @@ theorem coface_precomposition_complexIso (A : CosimplicialObject C) (B : Cosimpl
   funext n
   simp only [mappedCofaceComplexIso, Iso.trans_hom, Functor.mapIso_hom,
     HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
-  dsimp only [Functor.mapHomologicalComplexCompIso, NatIso.mapHomologicalComplex]
-  change 𝟙 _ ≫ ((α.hom.app (A.obj (SimplexCategory.mk n)) ≫ Q.map (e.app n).hom) ≫ 𝟙 _) =
-    (α.hom.app (A.obj (SimplexCategory.mk n)) ≫ 𝟙 _) ≫ Q.map (𝟙 _ ≫ (e.app n).hom)
-  simp only [Category.id_comp, Category.comp_id]
+  simp only [alternatingFunctorIso, CofaceIso.alternatingIso, CofaceIso.homComparison,
+    CofaceComparison.alternatingMap, cofaceIsoWhiskerNatIso,
+    Functor.mapHomologicalComplexCompIso, NatIso.mapHomologicalComplex,
+    NatTrans.mapHomologicalComplex, CochainComplex.ofHom,
+    HomologicalComplex.Hom.isoOfComponents, Iso.symm_hom, Iso.symm_inv, Iso.app_inv,
+    Iso.app_hom, Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, Iso.refl_inv,
+    Category.id_comp, Category.comp_id]
 
 end AlgebraicTopology.CosimplicialCup

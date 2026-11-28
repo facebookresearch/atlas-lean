@@ -104,17 +104,17 @@ example : ((comparison 3).hom.f 0).hom (1 : ℚ) = (3 : ℚ) :=
 
 example : (comparison 2).hom ≠ (InjectiveResolution.Hom.id I).hom := by
   intro h
-  have hx := (comparison_unit (comparison 2)).symm.trans
+  have hx : (2 : ℚ) = 1 := (comparison_unit (comparison 2)).symm.trans
     ((congrArg (fun f : I.cocomplex ⟶ I.cocomplex => (f.f 0).hom (1 : ℚ)) h).trans
       identity_unit)
-  norm_num at hx
+  exact (by norm_num : (2 : ℚ) ≠ 1) hx
 
 example : (comparison 3).hom ≠ (InjectiveResolution.Hom.id I).hom := by
   intro h
-  have hx := (comparison_unit (comparison 3)).symm.trans
+  have hx : (3 : ℚ) = 1 := (comparison_unit (comparison 3)).symm.trans
     ((congrArg (fun f : I.cocomplex ⟶ I.cocomplex => (f.f 0).hom (1 : ℚ)) h).trans
       identity_unit)
-  norm_num at hx
+  exact (by norm_num : (3 : ℚ) ≠ 1) hx
 
 private abbrev productComparison : InjectiveResolution.Hom I I (multiply 6) :=
   ((comparison 2).comp (comparison 3)).cast multiply_two_three
@@ -188,32 +188,32 @@ private abbrev disk : CochainComplex C ℕ :=
   CochainComplex.of diskObjects diskDifferential (by
     intro n
     cases n with
-    | zero => exact comp_zero
-    | succ n => exact zero_comp)
+    | zero => exact CategoryTheory.Limits.comp_zero
+    | succ n => exact CategoryTheory.Limits.zero_comp)
 
 private lemma disk_d_zero : disk.d 0 1 = (𝟙 Q : Q ⟶ Q) := by
-  change CochainComplex.of.d diskObjects diskDifferential 0 1 = (𝟙 Q : Q ⟶ Q)
-  rw [CochainComplex.of_d]
-  rfl
+  have h := CochainComplex.of_d diskObjects diskDifferential (0 : ℕ)
+  simpa only [disk, diskObjects, diskDifferential] using h
 
 private lemma disk_d_succ (n : ℕ) : disk.d (n + 1) (n + 2) = 0 := by
-  change CochainComplex.of.d diskObjects diskDifferential (n + 1) (n + 2) = 0
-  rw [CochainComplex.of_d]
-  rfl
+  have h := CochainComplex.of_d diskObjects diskDifferential (n + 1)
+  simpa only [disk, diskObjects, diskDifferential] using h
 
 private def diskAugmentation : (CochainComplex.single₀ C).obj Q ⟶ disk := 0
 
 private lemma disk_augmentation_exact :
     (ShortComplex.mk (diskAugmentation.f 0) (disk.d 0 1)
       (by rw [diskAugmentation.comm 0 1, HomologicalComplex.single_obj_d,
-        zero_comp])).Exact := by
+        CategoryTheory.Limits.zero_comp])).Exact := by
   let S := ShortComplex.mk (diskAugmentation.f 0) (disk.d 0 1)
-    (by rw [diskAugmentation.comm 0 1, HomologicalComplex.single_obj_d, zero_comp])
+    (by rw [diskAugmentation.comm 0 1, HomologicalComplex.single_obj_d,
+      CategoryTheory.Limits.zero_comp])
   have hf : S.f = 0 := rfl
   have hg : Mono S.g := by
     change Mono (disk.d 0 1)
     rw [disk_d_zero]
-    infer_instance
+    change Mono (𝟙 (ModuleCat.of ℚ ℚ))
+    exact (ModuleCat.mono_iff_injective (𝟙 (ModuleCat.of ℚ ℚ))).mpr (fun _ _ h => h)
   exact (S.exact_iff_mono hf).mpr hg
 
 private lemma disk_rows_exact (n : ℕ) :
@@ -226,7 +226,8 @@ private lemma disk_rows_exact (n : ℕ) :
       have hf : Epi S.f := by
         change Epi (disk.d 0 1)
         rw [disk_d_zero]
-        infer_instance
+        change Epi (𝟙 (ModuleCat.of ℚ ℚ))
+        exact (ModuleCat.epi_iff_surjective (𝟙 (ModuleCat.of ℚ ℚ))).mpr (fun x => ⟨x, rfl⟩)
       exact (S.exact_iff_epi hg).mpr hf
   | succ n =>
       let S := ShortComplex.mk (disk.d (n + 1) (n + 2)) (disk.d (n + 2) (n + 3))
@@ -251,7 +252,7 @@ private lemma disk_target_injective (n : ℕ) : Injective (disk.X n) := by
           infer_instance
       | succ n =>
           change Injective (0 : C)
-          exact IsZero.injective (isZero_zero C)
+          exact CategoryTheory.Limits.IsZero.injective (CategoryTheory.Limits.isZero_zero C)
 
 example : (𝟙 disk : disk ⟶ disk) ≠ 0 ∧ Nonempty (Homotopy (𝟙 disk) 0) := by
   refine ⟨?_, ?_⟩
