@@ -24,6 +24,8 @@ stage `(1,1)`. The semiring is the natural numbers and the modules are additive 
 A second system has a nonzero tensor at `(0,0)` and kills it when the first coordinate
 becomes positive. Finite-family and tensor-power vanishing are earned from that actual
 transition, and the empty factor family retains its coefficient class.
+A nonempty two-factor family has carriers `ℕ` and `ℕ × ℕ`; its prefix value is `2`,
+its last value is `(3, 5)`, and the coefficient-first tensor has coefficient `7`.
 -/
 
 @[expose] public section
@@ -43,8 +45,8 @@ private abbrev G (_ : I) := ℕ
 private def constantMap (_i _j : I) (_h : _i ≤ _j) : ℕ →ₗ[ℕ] ℕ := LinearMap.id
 
 private instance : DirectedSystem G (constantMap · · ·) where
-  map_self {i} x := rfl
-  map_map {k j i} hij hjk x := rfl
+  map_self {_i} _x := rfl
+  map_map {_k _j _i} _hij _hjk _x := rfl
 
 example : DirectedSystem (fun i : I => G i ⊗[ℕ] G i)
     (TensorProduct.diagonalTransition constantMap constantMap · · ·) := inferInstance
@@ -120,7 +122,7 @@ private theorem tensor_class_zero :
 
 example : TensorProduct.map (killedMap start later (by decide))
     (killedMap start later (by decide)) stageTensor = 0 := by
-  simp [stageTensor, killedMap, start, later]
+  simp [stageTensor, killedMap, start]
 
 example : ∃ j : I, ∃ h : start ≤ j,
     TensorProduct.map (killedMap start j h) (killedMap start j h) stageTensor = 0 :=
@@ -169,6 +171,7 @@ example :
     nomatch q
   rw [hv] at h
   exact h
+
 private def constantLimitValue : Module.DirectLimit G constantMap →ₗ[ℕ] ℕ :=
   Module.DirectLimit.lift ℕ I G constantMap (fun _ => LinearMap.id)
     (fun _ _ _ _ => rfl)
@@ -271,8 +274,8 @@ private def heterogeneousTransition (q : Fin 2) (_i _j : I) (_h : _i ≤ _j) :
 
 private instance (q : Fin 2) :
     DirectedSystem (heterogeneousFamily q) (heterogeneousTransition q · · ·) where
-  map_self {i} x := rfl
-  map_map {k j i} hij hjk x := rfl
+  map_self {_i} _x := rfl
+  map_map {_k _j _i} _hij _hjk _x := rfl
 
 private def heterogeneousVector : ∀ j : Fin 2, heterogeneousFamily j a :=
   Fin.cases (2 : ℕ) (fun _ : Fin 1 => ((3, 5) : ℕ × ℕ))
