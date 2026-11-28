@@ -32,7 +32,6 @@ open UpperHalfPlane Filter
 #check @WLight.mdifferentiable_jFunction
 #check @WLight.analyticOnNhd_jFunction_comp_ofComplex
 #check @WLight.continuous_jFunction
-#check @WLight.jFunction_smul
 #check @WLight.tendsto_norm_jFunction_atImInfty
 #check @WLight.isOpen_range_jFunction
 #check @WLight.isClosed_range_jFunction
@@ -52,7 +51,7 @@ example : ∃ τ ∈ ModularGroup.fd, (PeriodPair.ofTau τ τ.im_pos.ne').jInvar
 
 /-- $j(-1/\tau) = j(\tau)$ for the modular $j$-function. -/
 example (τ : ℍ) : WLight.jFunction (ModularGroup.S • τ) = WLight.jFunction τ :=
-  WLight.jFunction_smul _ τ
+  ModularCurve.E4_cube_div_discriminant_smul _ τ
 
 /-- For large imaginary part, $|j| > 10^6$. -/
 example : ∀ᶠ τ in atImInfty, (10 : ℝ) ^ 6 < ‖WLight.jFunction τ‖ :=
