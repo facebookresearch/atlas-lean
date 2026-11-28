@@ -47,8 +47,8 @@ noncomputable abbrev σ (n : ℕ) (i : Fin (n + 1)) : Y (n + 1) ⟶ Y n :=
   (B.map (SimplexCategory.σ i)).app Bool
 
 example : Y 0 = Bool := by rw [twoSidedCobar_obj_obj]; rfl
-example : Y 1 = ℕ × Bool := by rw [twoSidedCobar_obj_obj]; rfl
-example : Y 2 = ℕ × (ℕ × Bool) := by rw [twoSidedCobar_obj_obj]; rfl
+example : Y 1 = (ℕ × Bool) := by rw [twoSidedCobar_obj_obj]; rfl
+example : Y 2 = (ℕ × (ℕ × Bool)) := by rw [twoSidedCobar_obj_obj]; rfl
 
 example : δ 0 0 true = (100, true) := by rw [twoSidedCobar_map_δ_app]; rfl
 example : δ 0 1 true = (7, true) := by rw [twoSidedCobar_map_δ_app]; rfl
