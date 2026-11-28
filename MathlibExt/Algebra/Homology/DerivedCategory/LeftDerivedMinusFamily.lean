@@ -13,8 +13,8 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.LeftDerivedMinusNatura
 /-!
 # Parameter families of bounded-above left derived functors
 
-Let `C,D` be abelian with independently chosen derived categories for the categories and
-their opposites, and suppose `C` has enough projectives. An arbitrary category `I` may
+Let `C,D` be abelian with independently chosen derived categories for the two categories, and
+suppose `C` has enough projectives. An arbitrary category `I` may
 index additive functors `Fᵢ : C ⥤ D`. Native derived transformations give a functorial
 family on `DerivedCategory.Minus C` and its associated bifunctor.
 
@@ -29,20 +29,20 @@ noncomputable section
 
 open CategoryTheory
 
-universe uC vC uD vD uI vI wC wCo wD wDo
+universe uC vC uD vD uI vI wC wD
 
 namespace DerivedCategory.LeftDerivedMinusFamily
 
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
-  [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ]
-  [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
+  [HasDerivedCategory.{wC} C]
+  [HasDerivedCategory.{wD} D]
   [EnoughProjectives C] {I : Type uI} [Category.{vI} I]
   (F : I ⥤ (C ⥤ D)) [∀ i : I, (F.obj i).Additive]
 
-/-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of both
-categories and their opposites, an arbitrary parameter family with additive `Fᵢ`
-induces the family of left derived functors and native derived transformations. -/
+/-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of `C,D`, an
+arbitrary parameter family with additive `Fᵢ`
+induces the family of left derived functors and Mathlib derived transformations. -/
 def derived : I ⥤ (DerivedCategory.Minus C ⥤ DerivedCategory.Minus D) where
   obj i := (F.obj i).leftDerivedFunctorMinus
   map f := (F.map f).leftDerivedFunctorMinus
@@ -57,14 +57,15 @@ def derived : I ⥤ (DerivedCategory.Minus C ⥤ DerivedCategory.Minus D) where
     symm
     apply Functor.leftDerivedNatTrans_comp
 
-/-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of both
-categories and their opposites, a family of additive `Fᵢ` induces the bifunctor
+/-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of `C,D`, a
+family of additive `Fᵢ` induces the bifunctor
 with value `LFᵢ(X)` at `(i,X)`. -/
 def bifunctor : I × DerivedCategory.Minus C ⥤ DerivedCategory.Minus D :=
   Functor.uncurry.obj (derived F)
 
 /-- For abelian `C,D`, a chosen derived category of `D`, and a family of additive `Fᵢ`,
-the family of termwise mapped native bounded-above complexes followed by localization. -/
+the family of termwise mapped bounded-above complexes (`CochainComplex.Minus C`) followed by
+localization. -/
 def underived : I ⥤ (CochainComplex.Minus C ⥤ DerivedCategory.Minus D) where
   obj i := LeftDerivedMinus.underived (F.obj i)
   map f := LeftDerivedMinus.underivedMap (F.map f)
@@ -81,8 +82,8 @@ section FamilyMaps
 
 variable {F} {G : I ⥤ (C ⥤ D)} [∀ i : I, (G.obj i).Additive]
 
-/-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of both
-categories and their opposites, a transformation between families with additive objects
+/-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of `C,D`, a
+transformation between families with additive objects
 induces a transformation of their left derived families. -/
 def derivedMap (τ : F ⟶ G) : derived F ⟶ derived G where
   app i := (τ.app i).leftDerivedFunctorMinus
@@ -105,20 +106,20 @@ def underivedMap (τ : F ⟶ G) : underived F ⟶ underived G where
 
 end FamilyMaps
 
-/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of both
-categories and their opposites, and a family of additive `Fᵢ`, evaluation of its left
+/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and a
+family of additive `Fᵢ`, evaluation of its left
 derived family at a bounded-above derived object. -/
 def atObject (X : DerivedCategory.Minus C) : I ⥤ DerivedCategory.Minus D :=
   (derived F).flip.obj X
 
 /-- For abelian `C,D`, a chosen derived category of `D`, and a family of additive `Fᵢ`,
-evaluation of its termwise-localization family at a native bounded-above complex. -/
+evaluation of its termwise-localization family at a bounded-above complex. -/
 def atComplex (K : CochainComplex.Minus C) : I ⥤ DerivedCategory.Minus D :=
   (underived F).flip.obj K
 
-/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of both
-categories and their opposites, and a family of additive `Fᵢ`, the family of counits,
-natural in both parameter maps and native complex maps. -/
+/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and a
+family of additive `Fᵢ`, the family of counits,
+natural in both parameter maps and complex maps. -/
 def counit : DerivedCategory.Minus.Q C ⋙ (derived F).flip ⟶ (underived F).flip where
   app K :=
     { app i := (F.obj i).leftDerivedFunctorMinusCounit.app K
@@ -134,8 +135,8 @@ section CounitFamilyMaps
 
 variable {F} {G : I ⥤ (C ⥤ D)} [∀ i : I, (G.obj i).Additive]
 
-/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of both
-categories and their opposites, and additive parameter families, evaluation of an
+/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and
+additive parameter families, evaluation of an
 induced transformation of left derived families. -/
 def mapAtObject (τ : F ⟶ G) (X : DerivedCategory.Minus C) : atObject F X ⟶ atObject G X :=
   Functor.whiskerRight (derivedMap τ)
@@ -147,8 +148,8 @@ def mapAtComplex (τ : F ⟶ G) (K : CochainComplex.Minus C) : atComplex F K ⟶
   Functor.whiskerRight (underivedMap τ)
     ((evaluation (CochainComplex.Minus C) (DerivedCategory.Minus D)).obj K)
 
-/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of both
-categories and their opposites, and additive parameter families, an induced transformation
+/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and
+additive parameter families, an induced transformation
 commutes with their evaluated left derived counits. -/
 theorem mapAtObject_counit (τ : F ⟶ G) (K : CochainComplex.Minus C) :
     mapAtObject τ ((DerivedCategory.Minus.Q C).obj K) ≫ (counit G).app K =
@@ -160,8 +161,8 @@ theorem mapAtObject_counit (τ : F ⟶ G) (K : CochainComplex.Minus C) :
 
 end CounitFamilyMaps
 
-/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of both
-categories and their opposites, and a family of additive `Fᵢ`, a bounded-above complex `K`
+/-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and a
+family of additive `Fᵢ`, a bounded-above complex `K`
 of projective terms gives a parameter-natural isomorphism `LFᵢ(Q_C K) ≅ Q_D(FᵢK)`. -/
 def computationIso (K : CochainComplex.Minus C) [∀ n : ℤ, Projective (K.obj.X n)] :
     atObject F ((DerivedCategory.Minus.Q C).obj K) ≅ atComplex F K := by

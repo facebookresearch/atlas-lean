@@ -13,13 +13,16 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 
 /-!
 # Bounded-above reflection, projective computation, and nonidentity counits
 
 The free `ZMod 6` module in degree one reflects to a nonzero term in degree minus one.
 Restriction of scalars to `ℤ` computes its left derived value using the native bounded-above
-complex API. Its restricted coefficient `2` is nonzero and killed by `3`.
+complex API. Its computed degree-one homology has a nonzero class corresponding to coefficient `2`,
+and that class is killed by `3`.
 
 Doubling is a nonidentity natural transformation. Its derived transformation satisfies
 the native counit equation, and the projective computation isomorphisms are natural
@@ -99,13 +102,38 @@ example :
 
 private def restrictionTwo : F.obj A := (2 : R)
 
-example : restrictionTwo ≠ 0 := by
-  change (2 : R) ≠ 0
-  decide
+private abbrev computedCoefficient :=
+  (DerivedCategory.homologyFunctor D (1 : ℤ)).obj
+    ((DerivedCategory.Minus.ι (C := D)).obj
+      (F.leftDerivedFunctorMinus.obj ((DerivedCategory.Minus.Q C).obj K)))
 
-example : (3 : ℤ) • restrictionTwo = 0 := by
-  change (3 : ℤ) • (2 : R) = 0
-  decide
+private def computationCoefficientIso : computedCoefficient ≅ F.obj A :=
+  (DerivedCategory.homologyFunctor D (1 : ℤ)).mapIso
+      ((DerivedCategory.Minus.ι (C := D)).mapIso (F.leftDerivedFunctorMinusObjIso K)) ≪≫
+    (DerivedCategory.homologyFunctorFactors D (1 : ℤ)).app
+      (F.mapCochainComplexMinus.obj K).obj ≪≫
+    (HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (1 : ℤ)).mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) (1 : ℤ)).app A) ≪≫
+    HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) (1 : ℤ) (F.obj A)
+
+private def computedTwo : computedCoefficient := computationCoefficientIso.inv.hom restrictionTwo
+
+private lemma computedTwo_value : computationCoefficientIso.hom.hom computedTwo = restrictionTwo :=
+  ModuleCat.hom_inv_apply computationCoefficientIso restrictionTwo
+
+example : computedTwo ≠ 0 := by
+  intro h
+  have hValue := congrArg computationCoefficientIso.hom.hom h
+  rw [computedTwo_value, map_zero] at hValue
+  change (2 : R) = 0 at hValue
+  exact (by decide : (2 : R) ≠ 0) hValue
+
+example : (3 : ℤ) • computedTwo = 0 := by
+  change (3 : ℤ) • computationCoefficientIso.inv.hom restrictionTwo = 0
+  have hR : (3 : ℤ) • restrictionTwo = 0 := by
+    change (3 : ℤ) • (2 : R) = 0
+    decide
+  rw [← map_zsmul, hR, map_zero]
 
 private def doubling : F ⟶ F := (2 : ℤ) • 𝟙 F
 
