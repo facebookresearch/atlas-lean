@@ -11,7 +11,6 @@ module
 public import MathlibExt.NumberTheory.Padics.AxSenLemma
 public import Mathlib.Analysis.Normed.Group.Uniform
 public import Mathlib.FieldTheory.Galois.Infinite
-public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 public import Mathlib.Topology.MetricSpace.Completion
 
@@ -39,23 +38,21 @@ B. Conrad for Proposition 2.1.2: approximate `x ∈ C` by `y ∈ L`; if `x` is f
   `K`-algebra, `C ^ Gal(L / K) = K`.
 * `AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField`: for a closed subgroup `H` of
   `Gal(L / K)`, `C ^ H` is the closure of the fixed field `L ^ H`.
-* `PadicComplex.forall_map_eq_iff_mem_range`: `ℂ_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`, with no hypothesis.
-  For a finite extension `K` of `ℚ_p` in `ℚ̄_p`, `ℂ_p ^ Gal(ℚ̄_p / K) = K` is the existing
-  `PadicComplex.forall_completionGalois_eq_self_iff_mem_range`; the test file derives it also from
-  `AxSenTate.forall_map_eq_iff_mem_range_of_isComplete`.
+* For `ℂ_p = PadicComplex p` and a finite extension `K` of `ℚ_p` in `ℚ̄_p` (including `K = ℚ_p`),
+  `ℂ_p ^ Gal(ℚ̄_p / K) = K` with no hypothesis is the existing
+  `PadicComplex.forall_completionGalois_eq_self_iff_mem_range`; the test file derives the cases
+  `K = ℚ_p` and `K` finite also from the theorems here.
 
 ## Scope
 
 In the general statements the invariance of the norm under `Gal(L / E)` is a hypothesis. For
 `L = PadicAlgCl p`, whose norm is the spectral norm of `ℚ_[p]`, it holds by
-`spectralNorm_eq_of_equiv`; `PadicComplex.forall_map_eq_iff_mem_range` discharges it for
-`K = ℚ_p`. For a general complete nonarchimedean field `K` and an algebraic closure `L`, the
-invariance is not proved here.
+`spectralNorm_eq_of_equiv`, as the test file shows. For a general complete nonarchimedean field
+`K` and an algebraic closure `L`, the invariance is not proved here.
 Fontaine–Ouyang ask Question 4.8 for a complete nonarchimedean field `K`, and Brinon–Conrad state
 Proposition 2.1.2 for a `p`-adic field `K` (complete, discretely valued, of characteristic `0`,
 with perfect residue field of characteristic `p`); here `K` may be any field over which `L` is
-algebraic, and only `‖p‖ < 1` is used, while the hypothesis-free statement covers only `ℚ_p`
-(not a `p`-adic field with infinite residue field). The case of an open subgroup `H`, where
+algebraic, and only `‖p‖ < 1` is used. The case of an open subgroup `H`, where
 `L ^ H` is finite over `K` and so complete, is not stated separately. No action of `Gal(L / E)`
 on `C` is defined: the statements speak of the extensions `UniformSpace.Completion.map σ`
 directly. For `ℂ_[p]`, the action `σ • x` of `PadicComplex.mulSemiringAction` is
@@ -193,8 +190,8 @@ closed field of characteristic `0` with a nonarchimedean norm, algebraic over `K
 `K`-algebra, such that every `σ ∈ Gal(L / K)` preserves the norm, and let `p` be a prime with
 `‖p‖ < 1` in `L`. An element `x` of the completion `C` of `L` is fixed by the extension of every
 `σ ∈ Gal(L / K)` if and only if `x` is the image of an element of `K`. For `K = ℚ_[p]` and
-`L = PadicAlgCl p` the norm hypothesis holds, and `PadicComplex.forall_map_eq_iff_mem_range` states
-the result without it. -/
+`L = PadicAlgCl p` the norm hypothesis holds by `spectralNorm_eq_of_equiv`; for `ℂ_[p]` the
+hypothesis-free statement is `PadicComplex.forall_completionGalois_eq_self_iff_mem_range`. -/
 theorem forall_map_eq_iff_mem_range {K : Type*} [NormedField K] [CompleteSpace K]
     [NormedAlgebra K L] [Algebra.IsAlgebraic K L]
     (hσ : ∀ (σ : L ≃ₐ[K] L) (x : L), ‖σ x‖ = ‖x‖) (p : ℕ) [Fact p.Prime] (hp1 : ‖(p : L)‖ < 1)
@@ -245,24 +242,3 @@ theorem forall_mem_map_eq_iff_mem_closure_fixedField {K : Type*} [Field K] [Alge
 end Main
 
 end AxSenTate
-
-namespace PadicComplex
-
-variable (p : ℕ) [Fact p.Prime]
-
-/-- **`ℂ_p ^ Gal(ℚ̄_p / ℚ_p) = ℚ_p`.** An element `x` of `ℂ_[p]`, the completion of
-`PadicAlgCl p`, is fixed by the extension `Completion.map σ` of every
-`σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p` if and only if `x` is the image of an element of
-`ℚ_[p]`. This is `AxSenTate.forall_map_eq_iff_mem_range` for `K = ℚ_[p]` and `L = PadicAlgCl p`,
-with no further hypothesis: every such `σ` preserves the spectral norm of `PadicAlgCl p`
-(`spectralNorm_eq_of_equiv`), and `‖p‖ < 1`. -/
-theorem forall_map_eq_iff_mem_range (x : ℂ_[p]) :
-    (∀ σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p, Completion.map σ x = x) ↔
-      x ∈ Set.range fun a : ℚ_[p] =>
-        ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) := by
-  refine AxSenTate.forall_map_eq_iff_mem_range (fun σ y => (spectralNorm_eq_of_equiv σ y).symm)
-    p ?_ x
-  rw [← map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)), norm_algebraMap']
-  exact Padic.norm_p_lt_one
-
-end PadicComplex
