@@ -24,6 +24,8 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - Impagliazzo–Wigderson (2001) uniform derandomization (journal Theorem 29, used to prove Theorem 33)
 - Babai–Fortnow–Nisan–Wigderson / Babai–Fortnow–Lund collapse from $\mathrm{EXP} \subseteq \mathrm{P}^L/\mathrm{poly}$ to $\mathrm{EXP} \subseteq \mathrm{MA}^L$ (journal Theorem 37)
 - Symmetry of information for Kolmogorov complexity, $K(zy)\ge K(z)+K(y\mid z)-O(\log|zy|)$ (Li–Vitányi, Section 2.8, used in the proof of Lemma 23 of the ECCC edition, which gives $\mathrm{PSPACE}\subseteq\mathrm{P}^{R_K}$)
+- Babai–Fortnow–Nisan–Wigderson and Klivans–van Melkebeek: if a set $T$ distinguishes $G^{\mathrm{BFNW}}_f$ from uniform, then polynomial-size circuits with oracle $T$ compute $f$ and query $T$ non-adaptively (journal Theorem 28, Theorem 17 of the ECCC edition, used to prove its Theorems 8 and 10)
+- Impagliazzo–Wigderson (1997) and Klivans–van Melkebeek, relative to an oracle $A$: a function on $\lceil\log n\rceil$ bits that $A$-oracle circuits of size $n^{\varepsilon}$ cannot compute gives a generator with seed length $O(\log n)$ and output length $n$ that fools $A$-oracle circuits of size $n$ (journal Theorem 30, Theorem 19 of the ECCC edition, used in the proofs of its Lemmas 20 and 23)
 
 ## Depends on
 
