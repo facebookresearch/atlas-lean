@@ -43,9 +43,11 @@ public import Mathlib.Probability.Distributions.SetBernoulli
 
 Frankston, Kahn, Narayanan and Park, *Thresholds versus fractional expectation-thresholds*,
 Theorem 1.1 (https://doi.org/10.4007/annals.2021.194.2.2), assert existence of a universal
-constant, not a particular numerical value. We use the explicit **integral** bound of
+constant, not a particular numerical value. Here `threshold_le_of_integral_bound` assumes
+the **integral** estimate of
 B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
-§2.3, final paragraph of the calculation with `L = 6` (https://arxiv.org/abs/2306.12576).
+§2.3, pp. 5–6 (https://arxiv.org/abs/2306.12576v1), and derives the fractional estimate with
+coefficient `12 / Real.log 2`. The integral estimate itself is not proved here.
 -/
 
 @[expose] public section
@@ -92,16 +94,14 @@ cardinality $0$. -/
 noncomputable def l {X : Type*} (𝓕 : Set (Set X)) : ℕ :=
   ⨆ (A : 𝓕) (_ : IsMin A), (A : Set X).ncard
 
-/-- A universal constant for the Frankston–Kahn–Narayanan–Park bound with the natural logarithm
-and largest minimal size $\ell\ge 2$ is $K=12/\ln 2$. Park and Vondrák (§2.3 of
-https://arxiv.org/abs/2306.12576) prove $p_c\le 6 q_c\log_2(2\ell)$, with $q_c$ the integral
-expectation-threshold. Every integral cover is a fractional cover and $\ln(2\ell)\le 2\ln\ell$
-for $\ell\ge 2$. No optimality is asserted. -/
+/-- The real coefficient $K=12/\ln 2$, with the natural logarithm. -/
 noncomputable def K : ℝ := 12 / Real.log 2
 
 /-- The integral expectation-threshold is the supremum in $[0,1]$ of the parameters
 $q\in(0,1)$ for which some family $G$ covers every member of $\mathcal F$ by inclusion and
-has $\sum_{S\in G} q^{|S|}\le 1/2$ (Park and Vondrák, Definitions 2 and 3). -/
+has $\sum_{S\in G} q^{|S|}\le 1/2$ (Park and Vondrák, Definitions 2 and 3). The empty
+family has threshold one; a family containing the empty set has no admissible parameter and
+hence has threshold zero. -/
 noncomputable def q_c {X : Type*} [Fintype X] (𝓕 : Set (Set X)) : I :=
   sSup {p | p ∈ Ioo (0 : I) 1 ∧ ∃ G : Finset (Set X),
     (∀ T ∈ 𝓕, ∃ S ∈ G, S ⊆ T) ∧ ∑ S ∈ G, (p : ℝ) ^ S.ncard ≤ 2⁻¹}

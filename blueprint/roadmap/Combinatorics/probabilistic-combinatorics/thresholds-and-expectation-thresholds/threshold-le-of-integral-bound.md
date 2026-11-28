@@ -1,7 +1,7 @@
 # Reduction from the uniform integral bound
 
-Fix a finite ground set $X$. Suppose that for every $r\ge 1$ and every nonempty family $H$ of
-subsets of $X$ of size at most $r$, with $\varnothing\notin H$, the following bound holds:
+Fix a finite ground set $X$. Suppose that for every integer $r\ge 1$ and every nonempty family $H$ of
+subsets of $X$, each of size at most $r$, with $\varnothing\notin H$, the following bound holds:
 
 $$
 \sup\{p\in(0,1):\mu_p(\langle H\rangle)\le 1/2\}
@@ -18,8 +18,11 @@ $$
 
 Take $H$ to consist of the minimal members of $\mathcal F$. Finiteness gives
 $\langle H\rangle=\mathcal F$; the rank condition ensures that $H$ is nonempty and does not
-contain the empty set. Now use $q_c\le q_f$ and $\ln(2\ell)\le 2\ln\ell$.
+contain the empty set. The half-probability point lies in $(0,1)$ and is admissible for the supremum on the left.
+Use the [cover comparison](q-c-le-q-f.md) and $\log_2(2\ell)=\ln(2\ell)/\ln 2$:
+$\ln(2\ell)\le 2\ln\ell$, with equality at $\ell=2$. This yields the
+[coefficient](k.md) from the assumed integral estimate, not from a numerical fractional theorem in either source.
 
 ## Sources
 
-- Bryan Park and Jan Vondrák, [*A simple proof of the non-uniform Kahn–Kalai conjecture*](https://arxiv.org/abs/2306.12576), §2.3, the uniform bound with $L=6$ on p. 6.
+- Bryan Park and Jan Vondrák, [*A simple proof of the non-uniform Kahn–Kalai conjecture*](https://arxiv.org/abs/2306.12576v1), §2.3, the uniform bound with $L=6$ on p. 6.

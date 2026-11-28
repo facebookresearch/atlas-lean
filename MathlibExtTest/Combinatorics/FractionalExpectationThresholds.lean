@@ -14,6 +14,30 @@ open MathlibExt.Combinatorics.FractionalExpectationThresholdsWanted.FractionalEx
 
 namespace MathlibExtTest.Combinatorics.FractionalExpectationThresholds
 
+-- The supremum is taken in the closed unit interval, but only interior parameters are tested.
+example {X : Type*} [Fintype X] : q_c (∅ : Set (Set X)) = 1 := by
+  classical
+  unfold q_c
+  convert csSup_Ioo (zero_lt_one : (0 : I) < 1) using 2
+  ext p
+  constructor
+  · exact fun h => h.1
+  · exact fun hp => ⟨hp, ∅, by simp, by simp⟩
+
+-- Covering an empty member forces a cost-one witness at every parameter.
+example {X : Type*} [Fintype X] {F : Set (Set X)} (h : ∅ ∈ F) : q_c F = 0 := by
+  classical
+  apply le_antisymm _ bot_le
+  apply sSup_le
+  rintro p ⟨_, G, hc, hb⟩
+  obtain ⟨S, hS, hsub⟩ := hc ∅ h
+  have he : S = ∅ := Set.subset_empty_iff.mp hsub
+  subst S
+  have hle := Finset.single_le_sum (f := fun S : Set X => (p : ℝ) ^ S.ncard)
+    (fun S _ => pow_nonneg p.2.1 S.ncard) hS
+  simp only [Set.ncard_empty, pow_zero] at hle
+  linarith
+
 -- At the smallest allowed rank the conversion of logarithms is an equality.
 example : K * Real.log 2 = 6 * Real.logb 2 4 := by
   have h : Real.log 4 = Real.log 2 + Real.log 2 := by

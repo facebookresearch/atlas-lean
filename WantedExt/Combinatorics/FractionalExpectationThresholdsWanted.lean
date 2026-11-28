@@ -32,16 +32,14 @@ Portions of this file are taken from leanprover/lean-eval at commit
 (manifest `manifests/problems/annals_fractional_expectation_thresholds.toml`, rev 1,
 submitter David Ledvinka, status active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
-into a Batteries `theorem_wanted` (data/instance holes into
-`def_wanted`), replaced `EvalTools.Markers` with
-`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.FractionalExpectationThresholdsWanted`
-namespace. The definitions now live in `MathlibExt.Combinatorics.FractionalExpectationThresholds`,
-and the constant is explicit. Source: K. Frankston, J. Kahn, B. Narayanan, and J. Park,
-`Thresholds versus fractional expectation-thresholds`, Annals of Math, 194 (2) 2021.
-Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
-AnnalsChallenge/AnnalsOfMathematics/2021-194-2-FractionalExpectationThresholds.lean
+`NOTICE` file. The finite-family definitions, adapted from the benchmark, are imported from
+`MathlibExt.Combinatorics.FractionalExpectationThresholds` under their existing names. The
+benchmark's single constant and bound are expressed here by an existential statement, not by
+the numerical coefficient of the separate integral-to-fractional reduction.
+Mathematical source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus
+fractional expectation-thresholds*, Annals of Mathematics 194 (2021), Theorem 1.1.
+Benchmark source: https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+AnnalsChallenge/AnnalsOfMathematics/2021-194-2-FractionalExpectationThresholds.lean.
 -/
 module
 
@@ -62,28 +60,18 @@ set_option autoImplicit false
 
 namespace FractionalExpectationThresholds
 
-/-- **Thresholds versus fractional expectation-thresholds.** Let $K=12/\ln 2$.
-For every finite set $X$ and every increasing family $\mathcal F$
-of subsets of $X$ (closed under taking supersets) with $\ell(\mathcal F) \ge 2$, where
-$\ell(\mathcal F)$ is the size of a largest minimal element of $\mathcal F$,
-$$p_c(\mathcal F) \le K \, q_f(\mathcal F) \log \ell(\mathcal F),$$
-where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\log$ the
-natural logarithm.
+universe u
 
-The hypothesis $\ell(\mathcal F) \ge 2$ is not explicit in the paper but is needed: if
-$\ell(\mathcal F) = 1$ then $\log \ell(\mathcal F) = 0$, while $p_c(\mathcal F) \in (0, 1)$,
-so the inequality cannot hold.
-
-Source: K. Frankston, J. Kahn, B. Narayanan, and J. Park, `Thresholds versus fractional
-expectation-thresholds`, Annals of Math, 194 (2) 2021. Statement taken from
-https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
-AnnalsChallenge/AnnalsOfMathematics/2021-194-2-FractionalExpectationThresholds.lean via
-leanprover/lean-eval@38361be, problem `annals_fractional_expectation_thresholds`.
-The explicit constant uses the uniform integral estimate of Bryan Park and Jan Vondrák,
-https://arxiv.org/abs/2306.12576, §2.3.
--/
-public theorem_wanted theorem_1_1 (X : Type*) [Fintype X] (𝓕 : Set (Set X)) (h𝓕 : IsUpperSet 𝓕)
-    (hl𝓕 : 2 ≤ l 𝓕) : p_c 𝓕 ≤ K * q_f 𝓕 * Real.log (l 𝓕)
+/-- **Thresholds versus fractional expectation-thresholds.** There exists a real constant $C$
+such that, for every finite ground set $X$ and every increasing family $\mathcal F$ on $X$
+whose largest inclusion-minimal member has size $\ell\ge 2$,
+$$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell.$$
+Here $p_c$ is the half-probability threshold and $q_f$ is the fractional expectation-threshold.
+Theorem 1.1 of Frankston–Kahn–Narayanan–Park (https://arxiv.org/abs/1910.13433v2) gives
+no numerical value for $C$. The rank restriction uses the benchmark's untruncated rank:
+at rank one the natural logarithm vanishes. -/
+public theorem_wanted theorem_1_1 : ∃ C : ℝ, ∀ (X : Type u) [Fintype X] (𝓕 : Set (Set X)),
+    IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕)
 
 end FractionalExpectationThresholds
 
