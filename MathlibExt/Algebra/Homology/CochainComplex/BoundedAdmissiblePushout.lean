@@ -157,8 +157,8 @@ theorem exists_boundedAdmissiblePushout {A B C : Bounded E} (i : A ⟶ B) (f : A
   letI : ∀ j : ℤ, HasColimit (span i.hom f.hom ⋙ HomologicalComplex.eval E (.up ℤ) j) :=
     hasColimit_span_eval E i f hi
   let _ := hasPushout_hom_of_degreewiseAdmissibleMonomorphisms E i f hi
-  obtain ⟨aB, bB, hB⟩ := B.property
-  obtain ⟨aC, bC, hC⟩ := C.property
+  obtain ⟨aB, bB, hB⟩ := (CochainComplex.bounded_iff E B.obj).1 B.property
+  obtain ⟨aC, bC, hC⟩ := (CochainComplex.bounded_iff E C.obj).1 C.property
   let T : CochainComplex E ℤ := pushout i.hom f.hom
   have hRaw := IsPushout.of_hasPushout i.hom f.hom
   let P : Bounded E := of E T (min aB aC) (max bB bC)
