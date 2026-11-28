@@ -13,49 +13,60 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Hall thruster axial force transfer
 
-The acceleration zone carries a volume measure. The fields are steady (functions of position
-alone), and the magnetic field is nonzero and transverse to the unit thrust axis. The model takes
-ions to be unmagnetized, so their force density is electric only, and takes the electron drift to
-be the azimuthal `E × B / |B|²` drift, with no axial component. Quasi-neutrality and pointwise zero
-net axial electron force make the axial ion and Hall-current force densities equal. Integrating
-these integrable scalar components gives the same signed force on the ions as on the Hall current.
-The modeled steady reaction has no axial field-momentum storage: the force on the magnets plus
-the force on the Hall current vanishes, and the magnets transmit their force to the body. The
-signed body force is therefore the negative of the ion force, and thrust is its magnitude.
+## i. Overview
+
+The acceleration zone is modeled by a measurable space with an arbitrary measure, interpreted
+physically as volume. The fields are steady (functions of position alone), and the magnetic
+field is nonzero and transverse to the unit thrust axis. The model takes ions to be unmagnetized,
+so their force density is electric only, and takes the electron drift to be azimuthal
+`E × B / |B|²`, with no axial component. Quasi-neutrality and pointwise zero net axial electron
+force make the axial ion and Hall-current force densities equal. Integrating these integrable
+scalar components gives the same signed force on the ions as on the Hall current.
+
+The steady reaction model assumes both that the axial force on the magnets is equal and opposite
+to the axial force on the Hall current and that the magnets transmit that force to the body.
+Neither assumption is derived from the absence of axial field-momentum storage alone. The signed
+body force is therefore the negative of the ion force, and thrust is its magnitude.
 
 This is an axial identity for spatially varying steady fields, not a vector force equality, a
 plasma-transport prediction, or an electrical port or efficiency model.
 
-## References
+## ii. References
 
 - Dan M. Goebel and Ira Katz, *Fundamentals of Electric Propulsion: Ion and Hall Thrusters*,
   JPL Space Science and Technology Series, 2008, §2.2, pp. 20–21, equations (2.2-10)–(2.2-15).
   <https://descanso.jpl.nasa.gov/SciTechBook/series1/Goebel__cmprsd_opt.pdf>
-  The derivation there uses spatially uniform fields; the axial balance here is imposed locally
-  without requiring spatial uniformity.
+  The source uses physical charge and density inputs, spatially uniform fields, and cylindrical
+  volume `2π r dr dz`. The identity here allows signed real inputs, spatially varying steady
+  fields, and any measure on the acceleration zone, subject to the stated balance and
+  integrability assumptions.
 -/
+
+namespace PhyslibExt.Mechanics.ElectricPropulsion
 
 open MeasureTheory Matrix
 
-namespace Domains.Physics.Propulsion
-
 /-- **Hall thruster thrust equals the Hall-current force.** In the acceleration zone `Ω` with
-volume measure `μ`, take a unit axis `a` and steady, spatial fields `E` and `B`. At every point,
-`B` is nonzero and `a · B = 0`, the plasma is quasi-neutral (`q nᵢ = e nₑ`, where the species
-charges are `q` and `-e`), and the force density on the unmagnetized ions is only `q nᵢ E`.
-Use the drift `vₑ = (B · B)⁻¹ (E × B)` and current density `J = -e nₑ vₑ`, with `a · vₑ = 0`
-(azimuthal in the local axial–radial frame). The drift denominator is nonzero by the assumption
-on `B`. Zero net axial electron momentum change is modeled by `a · (-e nₑ E + J × B) = 0`
-pointwise. Assume the axial ion and Hall force densities are integrable. In the steady reaction
-model, with no axial field-momentum storage, the signed force on the magnets plus the integrated
-axial Hall-current force is zero, and the force on the body equals that on the magnets.
+an arbitrary measure `μ`, interpreted as volume, take a unit axis `a` and steady, spatial fields
+`E` and `B`. At every point, `B` is nonzero and `a · B = 0`, the plasma is quasi-neutral
+(`q nᵢ = e nₑ`, where the species charges are `q` and `-e`), and the force density on the
+unmagnetized ions is only `q nᵢ E`. Use the drift `vₑ = (B · B)⁻¹ (E × B)` and current density
+`J = -e nₑ vₑ`, with `a · vₑ = 0` (azimuthal in the local axial–radial frame). The drift denominator
+is nonzero by the assumption on `B`. Zero net axial electron momentum change is modeled by
+`a · (-e nₑ E + J × B) = 0` pointwise. Assume the axial ion and Hall force densities are integrable.
+In the steady reaction model with no axial field-momentum storage, assume that the signed force
+on the magnets plus the integrated axial Hall-current force is zero and that the force on the
+body equals that on the magnets. These two laws are model inputs, not consequences of steadiness
+alone.
 
 Then the axial ion force `Fᵢ` is the integral of `a · (q nᵢ E)`, which equals the integral of
 `a · (J × B)`. The axial body force is the negative of both `Fᵢ` and the Hall-current force, and
 the thrust magnitude (the absolute value of the axial body force) is `|Fᵢ|`, including zero.
 
-Source: Dan M. Goebel and Ira Katz, *Fundamentals of Electric Propulsion: Ion and Hall Thrusters*,
-§2.2, pp. 20–21, equations (2.2-10)–(2.2-15). -/
+The statement allows signed real charge and density inputs and an arbitrary measure; the source
+uses physical densities and cylindrical volume `2π r dr dz`. Source: Dan M. Goebel and Ira Katz,
+*Fundamentals of Electric Propulsion: Ion and Hall Thrusters*, §2.2, pp. 20–21,
+equations (2.2-10)–(2.2-15). -/
 public theorem hall_current_axial_force_eq {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {axis : Fin 3 → ℝ} {E B ionForceDensity : Ω → Fin 3 → ℝ} {ni ne : Ω → ℝ}
     {q e magnetForce bodyForce : ℝ} (_hAxis : axis ⬝ᵥ axis = 1)
@@ -95,4 +106,4 @@ public theorem hall_current_axial_force_eq {Ω : Type*} [MeasurableSpace Ω] (μ
   have hBodyIon : bodyForce = -Fion := hBody.trans (congrArg Neg.neg hHall)
   exact ⟨hElectric, hElectric.symm.trans hHall.symm, hBodyIon, hBody, by rw [hBodyIon, abs_neg]⟩
 
-end Domains.Physics.Propulsion
+end PhyslibExt.Mechanics.ElectricPropulsion
