@@ -63,11 +63,11 @@ example : (ModuleCat.tensorRightFunctorAt.{0, 0, 1} ℤ regularZ).PreservesHomol
   ModuleCat.tensorBifunctorAt_flip_obj_preservesHomology.{0, 1, 0} ℤ regularZ
 
 example :
-    ((ModuleCat.uliftFunctorSelfIso.{1, 0} ℤ).hom.app liftedZ).hom
+    ((ModuleCat.uliftFunctorWithinIso.{0, 0, 1} ℤ).hom.app liftedZ).hom
       (ULift.up (ULift.up (5 : ℤ))) = ULift.up (5 : ℤ) := rfl
 
 example :
-    ((ModuleCat.uliftFunctorSelfIso.{1, 0} ℤ).inv.app liftedZ).hom
+    ((ModuleCat.uliftFunctorWithinIso.{0, 0, 1} ℤ).inv.app liftedZ).hom
       (ULift.up (5 : ℤ)) = ULift.up (ULift.up (5 : ℤ)) := rfl
 
 private abbrev P := ℤ × ℤ
