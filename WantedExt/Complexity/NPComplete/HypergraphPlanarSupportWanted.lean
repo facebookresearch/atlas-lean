@@ -64,7 +64,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`) and the list of hyperedges, each a list of
-vertex numbers. -/
+vertex numbers. The raw type is any such pair: a hyperedge may be empty, repeat a vertex or list
+a number `≥ n`, and a hyperedge may be listed more than once; `WellFormed` asks only that every
+hyperedge be nonempty with all its numbers below `n`. A hyperedge is read as the set of the
+vertices it lists (`hyperedgeSet`), so a repeated vertex does not matter. -/
 abbrev HypergraphPlanarSupportInstance := ℕ × List (List ℕ)
 
 /-- The vertex set of a hyperedge. -/
