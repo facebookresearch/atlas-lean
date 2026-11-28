@@ -17,6 +17,7 @@ discrete $G$-module $A$, the groups $H^n(G, A)$, $n \ge 1$, are torsion groups.
 
 - [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
   $H^n(G, A)$
+- [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md), for $A$ finitely generated as a $\mathbb{Z}$-module
 - [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
   for $\hat H^n(G, A)$ when $G$ is finite
 

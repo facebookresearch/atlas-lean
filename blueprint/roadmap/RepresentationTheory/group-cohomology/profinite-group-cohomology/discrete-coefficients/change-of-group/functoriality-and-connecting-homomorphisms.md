@@ -15,7 +15,7 @@ $$
 $$
 
 for a closed subgroup (an open subgroup for $\operatorname{cor}$, a closed subgroup $H$ and an exact sequence of
-$H$-modules for $\sigma_*$), and $\delta \circ \inf = \inf \circ \delta$ for a closed normal subgroup $H$ such that
+discrete $G$-modules for $\sigma_*$), and $\delta \circ \inf = \inf \circ \delta$ for a closed normal subgroup $H$ such that
 $0 \to A''^H \to A^H \to A'^H \to 0$ is also exact.
 
 ## Depends on
