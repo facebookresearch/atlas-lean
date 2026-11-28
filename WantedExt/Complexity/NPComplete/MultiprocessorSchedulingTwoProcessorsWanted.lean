@@ -23,6 +23,7 @@ Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (PAR
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,13 +82,18 @@ noncomputable def multiprocessorSchedulingTwoProcessorsDec :
   | some i => decide (WellFormed i ∧ MultiprocessorSchedulingTwoProcessorsFeasible i)
   | none => false
 
-/-- **MULTIPROCESSOR SCHEDULING with two processors is NP-complete.** Source: Garey and Johnson
-(1979), [SS8] and Section 3.2.1; Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 3(a);
-Karp (1972). -/
-public theorem_wanted multiprocessorSchedulingTwoProcessors_npComplete :
-    multiprocessorSchedulingTwoProcessorsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorSchedulingTwoProcessorsDec
+/-- **MULTIPROCESSOR SCHEDULING with two processors belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorSchedulingTwoProcessors_mem_NP :
+    multiprocessorSchedulingTwoProcessorsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR SCHEDULING with two processors.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS8] and Section 3.2.1; Lenstra,
+Rinnooy Kan, and Brucker (1977), Theorem 3(a); Karp (1972). -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorSchedulingTwoProcessors :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorSchedulingTwoProcessorsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingTwoProcessors

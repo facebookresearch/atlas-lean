@@ -19,6 +19,7 @@ Operations Research 26 (1978), 36-52, doi:10.1287/opre.26.1.36.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,12 +72,18 @@ noncomputable def twoProcessorJobShopThreeTasksDec :
   | some i => decide (WellFormed i ∧ JobShopScheduling.JobShopSchedulingFeasible i)
   | none => false
 
-/-- **JOB-SHOP SCHEDULING with two processors and at most three tasks per job is
-NP-complete.** Source: Garey and Johnson (1979), [SS18], comment; Gonzalez and Sahni (1978). -/
-public theorem_wanted twoProcessorJobShopThreeTasks_npComplete :
-    twoProcessorJobShopThreeTasksDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorJobShopThreeTasksDec
+/-- **JOB-SHOP SCHEDULING with two processors and at most three tasks per job belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorJobShopThreeTasks_mem_NP :
+    twoProcessorJobShopThreeTasksDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JOB-SHOP SCHEDULING with two processors and at most three tasks per job.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS18], comment; Gonzalez and
+Sahni (1978). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorJobShopThreeTasks :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorJobShopThreeTasksDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopThreeTasks

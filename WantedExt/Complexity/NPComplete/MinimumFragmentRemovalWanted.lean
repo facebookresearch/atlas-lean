@@ -17,6 +17,7 @@ algorithms", Algorithms - ESA 2001, Lecture Notes in Computer Science 2161, Spri
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,18 @@ noncomputable def minimumFragmentRemovalDec :
   | some i => decide (WellFormed i ∧ MinimumFragmentRemovalFeasible i)
   | none => false
 
-/-- **MINIMUM FRAGMENT REMOVAL is NP-complete.** Source: Lancia, Bafna, Istrail, Lippert, and
-Schwartz (2001), Theorem 5. -/
-public theorem_wanted minimumFragmentRemoval_npComplete :
-    minimumFragmentRemovalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumFragmentRemovalDec
+/-- **MINIMUM FRAGMENT REMOVAL belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumFragmentRemoval_mem_NP :
+    minimumFragmentRemovalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM FRAGMENT REMOVAL.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Lancia, Bafna, Istrail, Lippert, and Schwartz (2001),
+Theorem 5. -/
+public theorem_wanted satDec_polyManyOneRed_minimumFragmentRemoval :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumFragmentRemovalDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumFragmentRemoval

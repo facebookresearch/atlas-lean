@@ -16,6 +16,7 @@ on Discrete Mathematics 2 (1989), 550-581, doi:10.1137/0402049.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,11 +80,17 @@ noncomputable def periodicEventSchedulingDec :
   | some i => decide (WellFormed i ∧ PeriodicEventSchedulingFeasible i)
   | none => false
 
-/-- **PERIODIC EVENT SCHEDULING is NP-complete.** Source: Serafini and Ukovich (1989). -/
-public theorem_wanted periodicEventScheduling_npComplete :
-    periodicEventSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L periodicEventSchedulingDec
+/-- **PERIODIC EVENT SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted periodicEventScheduling_mem_NP :
+    periodicEventSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PERIODIC EVENT SCHEDULING.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Serafini and Ukovich (1989). -/
+public theorem_wanted satDec_polyManyOneRed_periodicEventScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec periodicEventSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PeriodicEventScheduling

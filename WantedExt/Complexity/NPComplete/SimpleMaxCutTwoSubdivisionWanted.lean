@@ -23,6 +23,7 @@ reference [1648] (a note communicated by P. Irzhavski, section "Maximum cut").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def simpleMaxCutTwoSubdivisionDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on 2-subdivision graphs is NP-complete.** Source: ISGCI, class gc_472,
-reference [1648]; Garey, Johnson and Stockmeyer (1976); Garey and Johnson (1979), [ND16]. -/
-public theorem_wanted simpleMaxCutTwoSubdivision_npComplete :
-    simpleMaxCutTwoSubdivisionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutTwoSubdivisionDec
+/-- **SIMPLE MAX CUT on 2-subdivision graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutTwoSubdivision_mem_NP :
+    simpleMaxCutTwoSubdivisionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on 2-subdivision graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI, class gc_472, reference [1648]; Garey, Johnson and
+Stockmeyer (1976); Garey and Johnson (1979), [ND16]. -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutTwoSubdivision :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutTwoSubdivisionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivision

@@ -23,6 +23,7 @@ credited to Timkovsky (2003)) and class "Open-shop problems without preemption" 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -118,13 +119,19 @@ noncomputable def multipurposeOpenShopOutTreeReleaseMakespanDec :
   | some i => decide (WellFormed i ∧ MultipurposeOpenShopOutTreeReleaseMakespanFeasible i)
   | none => false
 
-/-- **`OMPM|outtree; r_i; p_ij = 1|C_max` is NP-complete.** Source: Timkovsky (2003), as
-recorded in the Brucker-Knust classification (with the special case
-`O|p_ij=1;outtree;r_i|C_max`); Brucker (2007), Chapter 10 (model). -/
-public theorem_wanted multipurposeOpenShopOutTreeReleaseMakespan_npComplete :
-    multipurposeOpenShopOutTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopOutTreeReleaseMakespanDec
+/-- **`OMPM|outtree; r_i; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopOutTreeReleaseMakespan_mem_NP :
+    multipurposeOpenShopOutTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM|outtree; r_i; p_ij = 1|C_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
+classification (with the special case `O|p_ij=1;outtree;r_i|C_max`); Brucker (2007), Chapter 10
+(model). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopOutTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopOutTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopOutTreeReleaseMakespan

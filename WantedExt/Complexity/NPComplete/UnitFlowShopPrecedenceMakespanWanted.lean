@@ -21,6 +21,7 @@ Research 149(2) (2003), 355-376, doi:10.1016/S0377-2217(02)00767-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,13 +112,19 @@ noncomputable def unitFlowShopPrecedenceMakespanDec :
   | some i => decide (WellFormed i ∧ UnitFlowShopPrecedenceMakespanFeasible i)
   | none => false
 
-/-- **FLOW SHOP F|p_ij=1;prec|Cmax is NP-complete.** Source: Brucker and Knust's
-classification (strongly NP-hard), citing Leung, Vornberger and Witthoff (1984) and Timkovsky
-(2003); membership in NP is the certificate argument in the module docstring. -/
-public theorem_wanted unitFlowShopPrecedenceMakespan_npComplete :
-    unitFlowShopPrecedenceMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitFlowShopPrecedenceMakespanDec
+/-- **FLOW SHOP F|p_ij=1;prec|Cmax belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted unitFlowShopPrecedenceMakespan_mem_NP :
+    unitFlowShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FLOW SHOP F|p_ij=1;prec|Cmax.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Leung, Vornberger and Witthoff (1984) and Timkovsky (2003); membership in NP is the
+certificate argument in the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_unitFlowShopPrecedenceMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitFlowShopPrecedenceMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan

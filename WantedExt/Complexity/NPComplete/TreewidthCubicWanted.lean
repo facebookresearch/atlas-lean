@@ -19,6 +19,7 @@ degree 3").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -69,12 +70,17 @@ noncomputable def treewidthCubicDec :
   | some i => decide (CubicWellFormed i ∧ TreewidthFeasible i)
   | none => false
 
-/-- **TREEWIDTH OF CUBIC GRAPHS is NP-complete.** Source: Bodlaender et al. (2025),
-Theorem 4.1. -/
-public theorem_wanted treewidthCubic_npComplete :
-    treewidthCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treewidthCubicDec
+/-- **TREEWIDTH OF CUBIC GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted treewidthCubic_mem_NP :
+    treewidthCubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREEWIDTH OF CUBIC GRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Bodlaender et al. (2025), Theorem 4.1. -/
+public theorem_wanted satDec_polyManyOneRed_treewidthCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treewidthCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthCubic

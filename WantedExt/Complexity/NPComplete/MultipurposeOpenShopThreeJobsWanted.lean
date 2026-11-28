@@ -23,6 +23,7 @@ Sahni (1976).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,12 +106,18 @@ noncomputable def multipurposeOpenShopThreeJobsDec :
   | some i => decide (WellFormed i ∧ MultipurposeOpenShopThreeJobsFeasible i)
   | none => false
 
-/-- **`OMPM|n = 3|C_max` is NP-complete.** Source: Brucker (2007), Section 10.2; Gonzalez and
-Sahni (1976); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multipurposeOpenShopThreeJobs_npComplete :
-    multipurposeOpenShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopThreeJobsDec
+/-- **`OMPM|n = 3|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopThreeJobs_mem_NP :
+    multipurposeOpenShopThreeJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM|n = 3|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2007), Section 10.2; Gonzalez and Sahni (1976);
+Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopThreeJobs

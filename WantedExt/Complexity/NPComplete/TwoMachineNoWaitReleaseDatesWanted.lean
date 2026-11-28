@@ -19,6 +19,7 @@ complexity" (1989/1993) (`F2|no wait|L_max` strongly NP-hard, Röck 1984).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,17 @@ noncomputable def twoMachineNoWaitReleaseDatesDec :
   | some i => decide (WellFormed i ∧ TwoMachineNoWaitReleaseDatesFeasible i)
   | none => false
 
-/-- **TWO-MACHINE NO-WAIT FLOW SHOP WITH RELEASE DATES (F2|r_j;no-wait|C_max) is NP-complete.**
-Source: Röck (1984). -/
-public theorem_wanted twoMachineNoWaitReleaseDates_npComplete :
-    twoMachineNoWaitReleaseDatesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineNoWaitReleaseDatesDec
+/-- **TWO-MACHINE NO-WAIT FLOW SHOP WITH RELEASE DATES (F2|r_j;no-wait|C_max) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineNoWaitReleaseDates_mem_NP :
+    twoMachineNoWaitReleaseDatesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-MACHINE NO-WAIT FLOW SHOP WITH RELEASE DATES (F2|r_j;no-wait|C_max).**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Röck (1984). -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineNoWaitReleaseDates :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineNoWaitReleaseDatesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineNoWaitReleaseDates

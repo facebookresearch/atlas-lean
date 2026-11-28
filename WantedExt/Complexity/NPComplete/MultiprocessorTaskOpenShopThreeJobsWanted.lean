@@ -24,6 +24,7 @@ tasks", entry `OMPT|n=3|C_max` (minimal NP-hard in the ordinary sense, citing Go
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,13 +106,18 @@ noncomputable def multiprocessorTaskOpenShopThreeJobsDec :
   | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopThreeJobsFeasible i)
   | none => false
 
-/-- **MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax is NP-complete.** Source: Garey and Johnson
-(1979), [SS14]; Gonzalez and Sahni (1976); Brucker and Knust's classification; Brucker (2004),
-Chapter 11 (model). -/
-public theorem_wanted multiprocessorTaskOpenShopThreeJobs_npComplete :
-    multiprocessorTaskOpenShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopThreeJobsDec
+/-- **MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopThreeJobs_mem_NP :
+    multiprocessorTaskOpenShopThreeJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS14]; Gonzalez and Sahni
+(1976); Brucker and Knust's classification; Brucker (2004), Chapter 11 (model). -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeJobs

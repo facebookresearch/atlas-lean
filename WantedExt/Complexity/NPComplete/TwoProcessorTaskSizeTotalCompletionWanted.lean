@@ -25,6 +25,7 @@ that its strong NP-hardness is open).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,12 +102,18 @@ noncomputable def twoProcessorTaskSizeTotalCompletionDec :
   | some i => decide (WellFormed i ∧ TwoProcessorTaskSizeTotalCompletionFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i` is NP-complete.** Source: Lee
-and Cai (1999), as recorded in the Brucker-Knust classification. -/
-public theorem_wanted twoProcessorTaskSizeTotalCompletion_npComplete :
-    twoProcessorTaskSizeTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorTaskSizeTotalCompletionDec
+/-- **TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i` belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorTaskSizeTotalCompletion_mem_NP :
+    twoProcessorTaskSizeTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lee and Cai (1999), as recorded in the Brucker-Knust
+classification. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorTaskSizeTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorTaskSizeTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorTaskSizeTotalCompletion

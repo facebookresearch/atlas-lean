@@ -22,6 +22,7 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,14 +103,18 @@ noncomputable def multiPurposeJobShopThreeJobsTotalCompletionDec :
       decide (WellFormed i ∧ MultiPurposeJobShopThreeJobsTotalCompletionFeasible i)
   | none => false
 
-/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` is NP-complete.** Source: Sotskov and
-Shakhlevich (1995); Brucker and Knust, scheduling classification, class `mpm_shop`. -/
-public theorem_wanted multiPurposeJobShopThreeJobsTotalCompletion_npComplete :
-    multiPurposeJobShopThreeJobsTotalCompletionDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L
-            multiPurposeJobShopThreeJobsTotalCompletionDec
+/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiPurposeJobShopThreeJobsTotalCompletion_mem_NP :
+    multiPurposeJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM3|n=3|ΣC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Sotskov and Shakhlevich (1995); Brucker and Knust,
+scheduling classification, class `mpm_shop`. -/
+public theorem_wanted satDec_polyManyOneRed_multiPurposeJobShopThreeJobsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiPurposeJobShopThreeJobsTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsTotalCompletion

@@ -23,6 +23,7 @@ problems", STOC 1978, 253-264, doi:10.1145/800133.804355).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -79,12 +80,18 @@ noncomputable def simpleMaxCutCubicDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on cubic graphs is NP-complete.** Source: Berman and Karpinski (1999);
-Díaz and Mertzios (2017), citing Yannakakis (1978). -/
-public theorem_wanted simpleMaxCutCubic_npComplete :
-    simpleMaxCutCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutCubicDec
+/-- **SIMPLE MAX CUT on cubic graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutCubic_mem_NP :
+    simpleMaxCutCubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on cubic graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Berman and Karpinski (1999); Díaz and Mertzios (2017),
+citing Yannakakis (1978). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCubic

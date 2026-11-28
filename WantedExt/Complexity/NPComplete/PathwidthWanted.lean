@@ -20,6 +20,7 @@ Circuits and Systems (1979), 657-660.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,12 +79,18 @@ noncomputable def pathwidthDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH is NP-complete.** Source: Ohtsuki, Mori, Kuh, Kashiwabara and Fujisawa (1979);
+/-- **PATHWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted pathwidth_mem_NP :
+    pathwidthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATHWIDTH.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Ohtsuki, Mori, Kuh, Kashiwabara and Fujisawa (1979);
 Kashiwabara and Fujisawa (1979). -/
-public theorem_wanted pathwidth_npComplete :
-    pathwidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathwidthDec
+public theorem_wanted satDec_polyManyOneRed_pathwidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathwidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.Pathwidth

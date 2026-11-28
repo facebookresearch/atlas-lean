@@ -20,6 +20,7 @@ S. Khuller and U. Vishkin, "Biconnectivity approximations and graph carvings", J
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def minimumKEdgeConnectedSubgraphDec :
   | some i => decide (WellFormed i ∧ MinimumKEdgeConnectedSubgraphFeasible i)
   | none => false
 
-/-- **MINIMUM K-EDGE-CONNECTED SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979),
-[GT31]; Khuller and Vishkin (1994). -/
-public theorem_wanted minimumKEdgeConnectedSubgraph_npComplete :
-    minimumKEdgeConnectedSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumKEdgeConnectedSubgraphDec
+/-- **MINIMUM K-EDGE-CONNECTED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumKEdgeConnectedSubgraph_mem_NP :
+    minimumKEdgeConnectedSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM K-EDGE-CONNECTED SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT31]; Khuller and Vishkin
+(1994). -/
+public theorem_wanted satDec_polyManyOneRed_minimumKEdgeConnectedSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumKEdgeConnectedSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumKEdgeConnectedSubgraph

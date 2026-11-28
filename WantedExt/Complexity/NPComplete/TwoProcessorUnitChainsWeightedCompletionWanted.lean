@@ -19,6 +19,7 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 5.3
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,13 +99,19 @@ noncomputable def twoProcessorUnitChainsWeightedCompletionDec :
   | some i => decide (WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`P2|pᵢ = 1; chains|∑wᵢCᵢ`) is NP-complete.** Source: Timkovsky (2003); Brucker (2007),
-Table 5.3. -/
-public theorem_wanted twoProcessorUnitChainsWeightedCompletion_npComplete :
-    twoProcessorUnitChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitChainsWeightedCompletionDec
+/-- **TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1;
+chains|∑wᵢCᵢ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted twoProcessorUnitChainsWeightedCompletion_mem_NP :
+    twoProcessorUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION
+TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003); Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletion

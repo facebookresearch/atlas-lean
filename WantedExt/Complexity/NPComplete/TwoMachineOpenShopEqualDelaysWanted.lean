@@ -20,6 +20,7 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def twoMachineOpenShopEqualDelaysDec :
   | some i => decide (WellFormed i ∧ TwoMachineOpenShopTwoDelayValuesFeasible i)
   | none => false
 
-/-- **TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS is NP-complete.** Source: Yu (1996), Chapter 2,
-Appendix, Theorem 5; Brucker and Knust (classification tables). -/
-public theorem_wanted twoMachineOpenShopEqualDelays_npComplete :
-    twoMachineOpenShopEqualDelaysDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineOpenShopEqualDelaysDec
+/-- **TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineOpenShopEqualDelays_mem_NP :
+    twoMachineOpenShopEqualDelaysDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yu (1996), Chapter 2, Appendix, Theorem 5; Brucker and
+Knust (classification tables). -/
+public theorem_wanted partitionDec_polyManyOneRed_twoMachineOpenShopEqualDelays :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec twoMachineOpenShopEqualDelaysDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelays

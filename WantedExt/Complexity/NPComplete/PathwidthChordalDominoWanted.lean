@@ -18,6 +18,7 @@ technical report version: Computing Science Note 94/12, Eindhoven University of 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -83,12 +84,17 @@ noncomputable def pathwidthChordalDominoDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphs.PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH OF CHORDAL DOMINOES is NP-complete.**
-Source: Kloks, Kratsch and Müller (1995). -/
-public theorem_wanted pathwidthChordalDomino_npComplete :
-    pathwidthChordalDominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathwidthChordalDominoDec
+/-- **PATHWIDTH OF CHORDAL DOMINOES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pathwidthChordalDomino_mem_NP :
+    pathwidthChordalDominoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATHWIDTH OF CHORDAL DOMINOES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Kloks, Kratsch and Müller (1995). -/
+public theorem_wanted satDec_polyManyOneRed_pathwidthChordalDomino :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathwidthChordalDominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthChordalDomino

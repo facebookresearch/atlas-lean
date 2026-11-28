@@ -18,6 +18,7 @@ hardness results", STOC 2013, doi:10.1145/2488608.2488644 (Section 1, recording 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -84,12 +85,18 @@ noncomputable def uniformSparsestCutDec :
   | some i => decide (WellFormed i ∧ UniformSparsestCutFeasible i)
   | none => false
 
-/-- **UNIFORM SPARSEST CUT is NP-complete.** Source: Matula and Shahrokhi (1990); Gupta,
-Talwar and Witmer (2013). -/
-public theorem_wanted uniformSparsestCut_npComplete :
-    uniformSparsestCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L uniformSparsestCutDec
+/-- **UNIFORM SPARSEST CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted uniformSparsestCut_mem_NP :
+    uniformSparsestCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIFORM SPARSEST CUT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Matula and Shahrokhi (1990); Gupta, Talwar and Witmer
+(2013). -/
+public theorem_wanted satDec_polyManyOneRed_uniformSparsestCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec uniformSparsestCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.UniformSparsestCut

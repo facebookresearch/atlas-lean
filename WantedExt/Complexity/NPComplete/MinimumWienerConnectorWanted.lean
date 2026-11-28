@@ -18,6 +18,7 @@ arXiv:1504.00513).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def minimumWienerConnectorDec :
   | some i => decide (WellFormed i ∧ MinimumWienerConnectorFeasible i)
   | none => false
 
-/-- **MINIMUM WIENER CONNECTOR is NP-complete.** Source: Ruchansky, Bonchi, García-Soriano,
-Gullo and Kourtellis (2015), Problem 1 and Theorem 2. -/
-public theorem_wanted minimumWienerConnector_npComplete :
-    minimumWienerConnectorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumWienerConnectorDec
+/-- **MINIMUM WIENER CONNECTOR belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumWienerConnector_mem_NP :
+    minimumWienerConnectorDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM WIENER CONNECTOR.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Ruchansky, Bonchi, García-Soriano, Gullo and Kourtellis
+(2015), Problem 1 and Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_minimumWienerConnector :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumWienerConnectorDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector

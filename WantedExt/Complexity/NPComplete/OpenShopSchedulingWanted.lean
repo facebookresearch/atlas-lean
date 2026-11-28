@@ -18,6 +18,7 @@ T. Gonzalez and S. Sahni, "Open shop scheduling to minimize finish time", Journa
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,18 @@ noncomputable def openShopSchedulingDec :
   | some i => decide (NoWaitFlowShopScheduling.WellFormed i ∧ OpenShopSchedulingFeasible i)
   | none => false
 
-/-- **OPEN-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson (1979), [SS14];
-Gonzalez and Sahni (1976). -/
-public theorem_wanted openShopScheduling_npComplete :
-    openShopSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L openShopSchedulingDec
+/-- **OPEN-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted openShopScheduling_mem_NP :
+    openShopSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN-SHOP SCHEDULING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS14]; Gonzalez and Sahni
+(1976). -/
+public theorem_wanted satDec_polyManyOneRed_openShopScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec openShopSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.OpenShopScheduling

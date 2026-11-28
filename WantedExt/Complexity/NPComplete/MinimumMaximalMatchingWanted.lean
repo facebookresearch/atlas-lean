@@ -19,6 +19,7 @@ Applied Mathematics 38 (1980), 364-372, doi:10.1137/0138030.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def minimumMaximalMatchingDec :
   | some i => decide (WellFormed i ∧ MinimumMaximalMatchingFeasible i)
   | none => false
 
-/-- **MINIMUM MAXIMAL MATCHING is NP-complete.** Source: Garey and Johnson (1979), [GT10];
-Yannakakis and Gavril (1980). -/
-public theorem_wanted minimumMaximalMatching_npComplete :
-    minimumMaximalMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumMaximalMatchingDec
+/-- **MINIMUM MAXIMAL MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumMaximalMatching_mem_NP :
+    minimumMaximalMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM MAXIMAL MATCHING.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT10]; Yannakakis and Gavril
+(1980). -/
+public theorem_wanted satDec_polyManyOneRed_minimumMaximalMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumMaximalMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumMaximalMatching

@@ -19,6 +19,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT40] BANDWIDTH (the underlying
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,17 @@ noncomputable def topologicalBandwidthDec :
   | some i => decide (WellFormed i ∧ TopologicalBandwidthFeasible i)
   | none => false
 
-/-- **TOPOLOGICAL BANDWIDTH is NP-complete.** Source: Makedon, Papadimitriou and Sudborough
-(1985). -/
-public theorem_wanted topologicalBandwidth_npComplete :
-    topologicalBandwidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L topologicalBandwidthDec
+/-- **TOPOLOGICAL BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted topologicalBandwidth_mem_NP :
+    topologicalBandwidthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TOPOLOGICAL BANDWIDTH.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Makedon, Papadimitriou and Sudborough (1985). -/
+public theorem_wanted satDec_polyManyOneRed_topologicalBandwidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec topologicalBandwidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.TopologicalBandwidth

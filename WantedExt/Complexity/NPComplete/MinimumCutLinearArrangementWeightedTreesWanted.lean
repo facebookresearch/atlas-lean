@@ -18,6 +18,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT44] MINIMUM CUT LINEAR ARRANG
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,17 @@ noncomputable def minimumCutLinearArrangementWeightedTreesDec :
   | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementWeightedTreesFeasible i)
   | none => false
 
-/-- **MINIMUM CUT LINEAR ARRANGEMENT on edge-weighted trees is NP-complete.** Source: Monien and
-Sudborough (1988). -/
-public theorem_wanted minimumCutLinearArrangementWeightedTrees_npComplete :
-    minimumCutLinearArrangementWeightedTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCutLinearArrangementWeightedTreesDec
+/-- **MINIMUM CUT LINEAR ARRANGEMENT on edge-weighted trees belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumCutLinearArrangementWeightedTrees_mem_NP :
+    minimumCutLinearArrangementWeightedTreesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT on edge-weighted trees.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Monien and Sudborough (1988). -/
+public theorem_wanted satDec_polyManyOneRed_minimumCutLinearArrangementWeightedTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumCutLinearArrangementWeightedTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementWeightedTrees

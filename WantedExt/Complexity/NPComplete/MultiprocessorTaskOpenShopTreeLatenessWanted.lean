@@ -23,6 +23,7 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,12 +106,18 @@ noncomputable def multiprocessorTaskOpenShopTreeLatenessDec :
   | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopTreeLatenessFeasible i)
   | none => false
 
-/-- **`OMPT|tree; p_ij = 1|L_max` is NP-complete.** Source: Timkovsky (2003); Brucker and
-Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskOpenShopTreeLateness_npComplete :
-    multiprocessorTaskOpenShopTreeLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopTreeLatenessDec
+/-- **`OMPT|tree; p_ij = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopTreeLateness_mem_NP :
+    multiprocessorTaskOpenShopTreeLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPT|tree; p_ij = 1|L_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, *Complexity results
+for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTreeLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTreeLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeLateness

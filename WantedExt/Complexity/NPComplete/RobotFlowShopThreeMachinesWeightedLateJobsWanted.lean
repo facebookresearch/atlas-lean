@@ -23,6 +23,7 @@ doi:10.1016/S0166-218X(00)00316-4 (the robot model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,13 +87,18 @@ noncomputable def robotFlowShopThreeMachinesWeightedLateJobsDec :
   | some i => decide (RobotFlowShopThreeMachinesWeightedLateJobsFeasible i)
   | none => false
 
-/-- **ROBOT FLOW SHOP, WEIGHTED NUMBER OF LATE JOBS `F3;R1|p_ij=1;t_ik|Σw_iU_i` is
-NP-complete.** Source: Knust (1999), as recorded by Brucker and Knust; Hurink and Knust (2001)
-for the model. -/
-public theorem_wanted robotFlowShopThreeMachinesWeightedLateJobs_npComplete :
-    robotFlowShopThreeMachinesWeightedLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopThreeMachinesWeightedLateJobsDec
+/-- **ROBOT FLOW SHOP, WEIGHTED NUMBER OF LATE JOBS `F3;R1|p_ij=1;t_ik|Σw_iU_i` belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted robotFlowShopThreeMachinesWeightedLateJobs_mem_NP :
+    robotFlowShopThreeMachinesWeightedLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ROBOT FLOW SHOP, WEIGHTED NUMBER OF LATE JOBS `F3;R1|p_ij=1;t_ik|Σw_iU_i`.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Knust (1999), as recorded by Brucker and Knust; Hurink and
+Knust (2001) for the model. -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopThreeMachinesWeightedLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopThreeMachinesWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedLateJobs

@@ -22,6 +22,7 @@ constraints", Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -104,12 +105,18 @@ noncomputable def precedenceUnitTaskTardinessDec :
   | some i => decide (WellFormed i ∧ PrecedenceUnitTaskTardinessFeasible i)
   | none => false
 
-/-- **SEQUENCING TO MINIMIZE WEIGHTED TARDINESS with precedence constraints and unit tasks is
-NP-complete.** Source: Garey and Johnson (1979), [SS5]; Lenstra and Rinnooy Kan (1978). -/
-public theorem_wanted precedenceUnitTaskTardiness_npComplete :
-    precedenceUnitTaskTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceUnitTaskTardinessDec
+/-- **SEQUENCING TO MINIMIZE WEIGHTED TARDINESS with precedence constraints and unit tasks belongs
+to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceUnitTaskTardiness_mem_NP :
+    precedenceUnitTaskTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED TARDINESS with precedence constraints and
+unit tasks.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS5]; Lenstra and Rinnooy Kan
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_precedenceUnitTaskTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceUnitTaskTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceUnitTaskTardiness

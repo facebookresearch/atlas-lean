@@ -20,6 +20,7 @@ NP-complete (Shimony, 1994)").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.MachineLearning.GraphicalModels.BayesianNetwork
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -134,12 +135,17 @@ noncomputable def mostProbableExplanationDec :
   | some i => decide (WellFormed i ∧ MostProbableExplanationFeasible i)
   | none => false
 
-/-- **MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks is NP-complete.** Source:
-Shimony (1994); Park and Darwiche (2004). -/
-public theorem_wanted mostProbableExplanation_npComplete :
-    mostProbableExplanationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mostProbableExplanationDec
+/-- **MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted mostProbableExplanation_mem_NP :
+    mostProbableExplanationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Shimony (1994); Park and Darwiche (2004). -/
+public theorem_wanted satDec_polyManyOneRed_mostProbableExplanation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mostProbableExplanationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MostProbableExplanation

@@ -17,6 +17,7 @@ doi:10.1016/0166-218X(90)90065-K.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,17 @@ noncomputable def upperDominationDec :
   | some i => decide (WellFormed i ∧ UpperDominationFeasible i)
   | none => false
 
-/-- **UPPER DOMINATION is NP-complete.** Source: Cheston, Fricke, Hedetniemi and Jacobs
-(1990). -/
-public theorem_wanted upperDomination_npComplete :
-    upperDominationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L upperDominationDec
+/-- **UPPER DOMINATION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted upperDomination_mem_NP :
+    upperDominationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UPPER DOMINATION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Cheston, Fricke, Hedetniemi and Jacobs (1990). -/
+public theorem_wanted satDec_polyManyOneRed_upperDomination :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec upperDominationDec
 
 end MetaMathlibExt.Complexity.NPComplete.UpperDomination

@@ -19,6 +19,7 @@ doi:10.1007/BFb0073124.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,18 @@ noncomputable def partialLatinSquareAnotherCompletionDec :
   | some i => decide (WellFormed i ∧ PartialLatinSquareAnotherCompletionFeasible i)
   | none => false
 
-/-- **PARTIAL LATIN SQUARE: ANOTHER COMPLETION is NP-complete.** Source: Johnson (1983),
-problem [2], comment; Colbourn, Colbourn and Stinson (1984). -/
-public theorem_wanted partialLatinSquareAnotherCompletion_npComplete :
-    partialLatinSquareAnotherCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partialLatinSquareAnotherCompletionDec
+/-- **PARTIAL LATIN SQUARE: ANOTHER COMPLETION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partialLatinSquareAnotherCompletion_mem_NP :
+    partialLatinSquareAnotherCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL LATIN SQUARE: ANOTHER COMPLETION.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983), problem [2], comment; Colbourn, Colbourn
+and Stinson (1984). -/
+public theorem_wanted satDec_polyManyOneRed_partialLatinSquareAnotherCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partialLatinSquareAnotherCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartialLatinSquareAnotherCompletion

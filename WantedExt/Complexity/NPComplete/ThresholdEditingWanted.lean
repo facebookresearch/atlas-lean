@@ -17,6 +17,7 @@ doi:10.1016/j.jcss.2021.09.003 (conference version: ESA 2015, LNCS 9294, 411-423
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,17 @@ noncomputable def thresholdEditingDec :
   | some i => decide (WellFormed i ∧ ThresholdEditingFeasible i)
   | none => false
 
-/-- **THRESHOLD EDITING is NP-complete.** Source: Drange, Dregi, Lokshtanov and Sullivan
-(2022). -/
-public theorem_wanted thresholdEditing_npComplete :
-    thresholdEditingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L thresholdEditingDec
+/-- **THRESHOLD EDITING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted thresholdEditing_mem_NP :
+    thresholdEditingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to THRESHOLD EDITING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Drange, Dregi, Lokshtanov and Sullivan (2022). -/
+public theorem_wanted satDec_polyManyOneRed_thresholdEditing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec thresholdEditingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThresholdEditing

@@ -17,6 +17,7 @@ puzzles: discrete tomography with a path constraint is hard", Graphs and Combina
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
@@ -101,12 +102,18 @@ noncomputable def pathPuzzleDec :
   | some i => decide (WellFormed i ∧ PathPuzzleFeasible i)
   | none => false
 
-/-- **PATH PUZZLE with complete row and column information is NP-complete.** Source: Bosboom,
-Demaine, Demaine, Hesterberg, Kimball and Kopinsky (2020), Theorem 3.4. -/
-public theorem_wanted pathPuzzle_npComplete :
-    pathPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathPuzzleDec
+/-- **PATH PUZZLE with complete row and column information belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pathPuzzle_mem_NP :
+    pathPuzzleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATH PUZZLE with complete row and column information.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bosboom, Demaine, Demaine, Hesterberg, Kimball and Kopinsky
+(2020), Theorem 3.4. -/
+public theorem_wanted satDec_polyManyOneRed_pathPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathPuzzle

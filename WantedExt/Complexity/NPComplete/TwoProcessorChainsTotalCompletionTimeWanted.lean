@@ -19,6 +19,7 @@ NP-hard in the strong sense, Du et al.).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def twoProcessorChainsTotalCompletionTimeDec :
   | some i => decide (WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME (`P2|chains|∑Cᵢ`) is
-NP-complete.** Source: Du, Leung and Young (1991); Brucker (2007), Table 5.3. -/
-public theorem_wanted twoProcessorChainsTotalCompletionTime_npComplete :
-    twoProcessorChainsTotalCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorChainsTotalCompletionTimeDec
+/-- **TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME (`P2|chains|∑Cᵢ`) belongs
+to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorChainsTotalCompletionTime_mem_NP :
+    twoProcessorChainsTotalCompletionTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME
+(`P2|chains|∑Cᵢ`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Du, Leung and Young (1991); Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorChainsTotalCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorChainsTotalCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorChainsTotalCompletionTime

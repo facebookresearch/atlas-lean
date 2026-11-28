@@ -18,6 +18,7 @@ algorithmic complexity of total domination", SIAM Journal on Algebraic and Discr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,18 +87,20 @@ noncomputable def totalDominatingSetDec :
   | some i => decide (WellFormed i ∧ TotalDominatingSetFeasible i)
   | none => false
 
-/-- **TOTAL DOMINATING SET is NP-complete.** The decision problem TOTAL DOMINATING SET belongs to
-NP, and every decision problem in NP reduces to TOTAL DOMINATING SET by a polynomial-time
-many-one reduction.
+/-- **TOTAL DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted totalDominatingSet_mem_NP :
+    totalDominatingSetDec ∈ Cslib.Complexity.NP
 
-Source: E. J. Cockayne, R. M. Dawes, and S. T.
-Hedetniemi, "Total domination in graphs", Networks 10 (1980), 211-219; R. Laskar, J.
-Pfaff, S. M. Hedetniemi, and S. T. Hedetniemi, "On the algorithmic complexity of total
-domination", SIAM Journal on Algebraic and Discrete Methods 5 (1984), 420-425. -/
-public theorem_wanted totalDominatingSet_npComplete :
-    totalDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L totalDominatingSetDec
+/-- **SAT reduces to TOTAL DOMINATING SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: E. J. Cockayne, R. M. Dawes, and S. T. Hedetniemi, "Total
+domination in graphs", Networks 10 (1980), 211-219; R. Laskar, J. Pfaff, S. M. Hedetniemi, and S.
+T. Hedetniemi, "On the algorithmic complexity of total domination", SIAM Journal on Algebraic and
+Discrete Methods 5 (1984), 420-425. -/
+public theorem_wanted satDec_polyManyOneRed_totalDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec totalDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.TotalDominatingSet

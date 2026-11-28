@@ -21,6 +21,7 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (`1|chains, pⱼ = 1|∑ Uⱼ`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -114,12 +115,18 @@ noncomputable def tardyTasksUnitChainsDec :
   | some i => decide (WellFormed i ∧ TardyTasksUnitChainsFeasible i)
   | none => false
 
-/-- **SEQUENCING TO MINIMIZE TARDY TASKS is NP-complete for unit lengths and chains.** Source:
-Garey and Johnson (1979), [SS2], comment; Lenstra and Rinnooy Kan (1980), Theorem 1. -/
-public theorem_wanted tardyTasksUnitChains_npComplete :
-    tardyTasksUnitChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tardyTasksUnitChainsDec
+/-- **SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted tardyTasksUnitChains_mem_NP :
+    tardyTasksUnitChainsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS2], comment; Lenstra and
+Rinnooy Kan (1980), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_tardyTasksUnitChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tardyTasksUnitChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TardyTasksUnitChains

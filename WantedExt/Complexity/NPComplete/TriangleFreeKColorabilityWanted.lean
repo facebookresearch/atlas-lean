@@ -22,6 +22,7 @@ doi:10.55016/ojs/cdm.v2i1.61890, Theorem 2.3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -82,13 +83,18 @@ noncomputable def triangleFreeKColorabilityDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **K-COLORABILITY OF TRIANGLE-FREE GRAPHS is NP-complete for every fixed `K ≥ 3`.** Source:
-Garey and Johnson (1979), [GT4]; Maffray and Preissmann (1996); Kamiński and Lozin (2007),
-Theorem 2.3. -/
-public theorem_wanted triangleFreeKColorability_npComplete (k : ℕ) (hk : 3 ≤ k) :
-    triangleFreeKColorabilityDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (triangleFreeKColorabilityDec k)
+/-- **K-COLORABILITY OF TRIANGLE-FREE GRAPHS belongs to NP for every fixed `K ≥ 3`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted triangleFreeKColorability_mem_NP (k : ℕ) (hk : 3 ≤ k) :
+    triangleFreeKColorabilityDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-COLORABILITY OF TRIANGLE-FREE GRAPHS for every fixed `K ≥ 3`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Maffray and Preissmann
+(1996); Kamiński and Lozin (2007), Theorem 2.3. -/
+public theorem_wanted satDec_polyManyOneRed_triangleFreeKColorability (k : ℕ) (hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (triangleFreeKColorabilityDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.TriangleFreeKColorability

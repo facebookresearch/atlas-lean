@@ -21,6 +21,7 @@ SCHEDULING.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -155,12 +156,17 @@ noncomputable def precedenceConstrainedSchedulingHierarchicParallelDec :
   | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingFeasible i)
   | none => false
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING for hierarchic parallel graphs is NP-complete.**
-Source: Mayr (1981), Theorem 1; Johnson (1983), [SS9]. -/
-public theorem_wanted precedenceConstrainedSchedulingHierarchicParallel_npComplete :
-    precedenceConstrainedSchedulingHierarchicParallelDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSchedulingHierarchicParallelDec
+/-- **PRECEDENCE CONSTRAINED SCHEDULING for hierarchic parallel graphs belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceConstrainedSchedulingHierarchicParallel_mem_NP :
+    precedenceConstrainedSchedulingHierarchicParallelDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING for hierarchic parallel graphs.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Mayr (1981), Theorem 1; Johnson (1983), [SS9]. -/
+public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSchedulingHierarchicParallel :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceConstrainedSchedulingHierarchicParallelDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingHierarchicParallel

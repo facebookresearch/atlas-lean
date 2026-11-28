@@ -18,6 +18,7 @@ class `o_nop` (open-shop problems without preemption), Universität Osnabrück (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,18 @@ noncomputable def twoProcessorOpenShopMeanFlowTimeDec :
   | some i => decide (WellFormed i ∧ TwoProcessorOpenShopMeanFlowTimeFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i` is NP-complete.** Source: Achugbue
-and Chin (1982); Brucker and Knust, scheduling classification, class `o_nop`. -/
-public theorem_wanted twoProcessorOpenShopMeanFlowTime_npComplete :
-    twoProcessorOpenShopMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorOpenShopMeanFlowTimeDec
+/-- **TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorOpenShopMeanFlowTime_mem_NP :
+    twoProcessorOpenShopMeanFlowTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Achugbue and Chin (1982); Brucker and Knust, scheduling
+classification, class `o_nop`. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorOpenShopMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorOpenShopMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTime

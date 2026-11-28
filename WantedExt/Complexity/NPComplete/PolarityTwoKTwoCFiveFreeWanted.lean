@@ -17,6 +17,7 @@ graphs", Theoretical Computer Science 528 (2014), 1-11, doi:10.1016/j.tcs.2014.0
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -95,11 +96,17 @@ noncomputable def polarityTwoKTwoCFiveFreeDec :
   | some i => decide (WellFormed i ∧ PolarityTwoKTwoCFiveFreeFeasible i)
   | none => false
 
-/-- **POLARITY OF (2K₂, C₅)-FREE GRAPHS is NP-complete.** Source: Le and Nevries (2014). -/
-public theorem_wanted polarityTwoKTwoCFiveFree_npComplete :
-    polarityTwoKTwoCFiveFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L polarityTwoKTwoCFiveFreeDec
+/-- **POLARITY OF (2K₂, C₅)-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted polarityTwoKTwoCFiveFree_mem_NP :
+    polarityTwoKTwoCFiveFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POLARITY OF (2K₂, C₅)-FREE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Le and Nevries (2014). -/
+public theorem_wanted satDec_polyManyOneRed_polarityTwoKTwoCFiveFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec polarityTwoKTwoCFiveFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolarityTwoKTwoCFiveFree

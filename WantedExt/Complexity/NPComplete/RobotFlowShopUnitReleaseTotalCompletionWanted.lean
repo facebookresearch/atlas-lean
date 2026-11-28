@@ -23,6 +23,7 @@ doi:10.1016/S0166-218X(00)00316-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -104,13 +105,18 @@ noncomputable def robotFlowShopUnitReleaseTotalCompletionDec :
   | some i => decide (WellFormed i ∧ RobotFlowShopUnitReleaseTotalCompletionFeasible i)
   | none => false
 
-/-- **F2;R1|p_ij=1;t_i;r_i|ΣC_i is NP-complete.**
-Source: Brucker and Knust's classification, class `f_1ro`, citing Knust (1999); robot model of
-Hurink and Knust (2001). -/
-public theorem_wanted robotFlowShopUnitReleaseTotalCompletion_npComplete :
-    robotFlowShopUnitReleaseTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopUnitReleaseTotalCompletionDec
+/-- **F2;R1|p_ij=1;t_i;r_i|ΣC_i belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted robotFlowShopUnitReleaseTotalCompletion_mem_NP :
+    robotFlowShopUnitReleaseTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to F2;R1|p_ij=1;t_i;r_i|ΣC_i.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification, class `f_1ro`, citing
+Knust (1999); robot model of Hurink and Knust (2001). -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopUnitReleaseTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopUnitReleaseTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopUnitReleaseTotalCompletion

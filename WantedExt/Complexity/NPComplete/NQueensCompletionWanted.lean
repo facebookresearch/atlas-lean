@@ -17,6 +17,7 @@ Journal of Artificial Intelligence Research 59 (2017), 815-848, doi:10.1613/jair
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,17 @@ noncomputable def nQueensCompletionDec :
   | some i => decide (WellFormed i ∧ NQueensCompletionFeasible i)
   | none => false
 
-/-- **N-QUEENS COMPLETION is NP-complete.** Source: Gent, Jefferson and Nightingale (2017),
-Theorem 37. -/
-public theorem_wanted nQueensCompletion_npComplete :
-    nQueensCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nQueensCompletionDec
+/-- **N-QUEENS COMPLETION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted nQueensCompletion_mem_NP :
+    nQueensCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to N-QUEENS COMPLETION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Gent, Jefferson and Nightingale (2017), Theorem 37. -/
+public theorem_wanted satDec_polyManyOneRed_nQueensCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nQueensCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.NQueensCompletion

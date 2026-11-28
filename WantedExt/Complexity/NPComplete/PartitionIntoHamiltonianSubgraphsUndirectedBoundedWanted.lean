@@ -22,6 +22,7 @@ doi:10.1007/978-1-4684-2001-2_9 (undirected HAMILTONIAN CIRCUIT is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,13 +101,20 @@ noncomputable def partitionIntoHamiltonianSubgraphsUndirectedBoundedDec :
   | some i => decide (WellFormed i ∧ PartitionIntoHamiltonianSubgraphsUndirectedBoundedFeasible i)
   | none => false
 
-/-- **PARTITION INTO HAMILTONIAN SUBGRAPHS is NP-complete for undirected graphs with a bound
-`K` on the number of parts.** Source: Garey and Johnson (1979), [GT13], comment, and [GT37];
-Karp (1972). -/
-public theorem_wanted partitionIntoHamiltonianSubgraphsUndirectedBounded_npComplete :
-    partitionIntoHamiltonianSubgraphsUndirectedBoundedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoHamiltonianSubgraphsUndirectedBoundedDec
+/-- **PARTITION INTO HAMILTONIAN SUBGRAPHS belongs to NP for undirected graphs with a bound `K` on
+the number of parts.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted partitionIntoHamiltonianSubgraphsUndirectedBounded_mem_NP :
+    partitionIntoHamiltonianSubgraphsUndirectedBoundedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO HAMILTONIAN SUBGRAPHS for undirected graphs with a bound `K`
+on the number of parts.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT13], comment, and [GT37]; Karp
+(1972). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoHamiltonianSubgraphsUndirectedBounded :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoHamiltonianSubgraphsUndirectedBoundedDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsUndirectedBounded

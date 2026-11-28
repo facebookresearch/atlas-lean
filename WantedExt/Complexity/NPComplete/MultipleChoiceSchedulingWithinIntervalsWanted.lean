@@ -19,6 +19,7 @@ intervals", Operations Research 32 (1984), 80-88, doi:10.1287/opre.32.1.80.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Fintype.Card
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -85,12 +86,17 @@ noncomputable def multipleChoiceSchedulingWithinIntervalsDec :
   | some i => decide (WellFormed i ∧ MultipleChoiceSchedulingWithinIntervalsFeasible i)
   | none => false
 
-/-- **MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS is NP-complete.** Source: Johnson (1983),
-problem [1]; Simons and Sipser (1984). -/
-public theorem_wanted multipleChoiceSchedulingWithinIntervals_npComplete :
-    multipleChoiceSchedulingWithinIntervalsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipleChoiceSchedulingWithinIntervalsDec
+/-- **MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipleChoiceSchedulingWithinIntervals_mem_NP :
+    multipleChoiceSchedulingWithinIntervalsDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983), problem [1]; Simons and Sipser (1984). -/
+public theorem_wanted sat3Dec_polyManyOneRed_multipleChoiceSchedulingWithinIntervals :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec multipleChoiceSchedulingWithinIntervalsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceSchedulingWithinIntervals

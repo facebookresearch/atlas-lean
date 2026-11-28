@@ -21,6 +21,7 @@ a graph admits an orientation of radius two is NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,18 @@ noncomputable def orientedRadiusDec :
   | some i => decide (OrientedDiameter.WellFormed i ∧ OrientedRadiusFeasible i)
   | none => false
 
-/-- **ORIENTED RADIUS is NP-complete.** Source: Garey and Johnson (1979), [GT64], comment;
-Chvátal and Thomassen (1978). -/
-public theorem_wanted orientedRadius_npComplete :
-    orientedRadiusDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L orientedRadiusDec
+/-- **ORIENTED RADIUS belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted orientedRadius_mem_NP :
+    orientedRadiusDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ORIENTED RADIUS.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT64], comment; Chvátal and
+Thomassen (1978). -/
+public theorem_wanted satDec_polyManyOneRed_orientedRadius :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec orientedRadiusDec
 
 end MetaMathlibExt.Complexity.NPComplete.OrientedRadius

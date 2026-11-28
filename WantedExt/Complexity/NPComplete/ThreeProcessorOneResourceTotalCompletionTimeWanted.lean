@@ -25,6 +25,7 @@ sense, even if `r = 1` and `m = 3`".
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,13 +97,20 @@ noncomputable def threeProcessorOneResourceTotalCompletionTimeDec :
       ThreeProcessorOneResourceTotalCompletionTimeFeasible i)
   | none => false
 
-/-- **RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME is NP-complete for one
-resource and three processors.** Source: Błażewicz, Lenstra and Rinnooy Kan (1983), Section
-4.1; Garey and Johnson (1979), [SS13], comment. -/
-public theorem_wanted threeProcessorOneResourceTotalCompletionTime_npComplete :
-    threeProcessorOneResourceTotalCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorOneResourceTotalCompletionTimeDec
+/-- **RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME belongs to NP for one
+resource and three processors.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted threeProcessorOneResourceTotalCompletionTime_mem_NP :
+    threeProcessorOneResourceTotalCompletionTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME for one
+resource and three processors.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Błażewicz, Lenstra and Rinnooy Kan (1983), Section 4.1;
+Garey and Johnson (1979), [SS13], comment. -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorOneResourceTotalCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorOneResourceTotalCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOneResourceTotalCompletionTime

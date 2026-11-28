@@ -25,6 +25,7 @@ Ladet 1986).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,13 +101,20 @@ noncomputable def threeProcessorUnitNoWaitJobShopDec :
   | some i => decide (WellFormed i ∧ ThreeProcessorUnitNoWaitJobShopFeasible i)
   | none => false
 
-/-- **THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING (`J3|p_ij=1;no-wait|C_max`) is
-NP-complete.** Source: Sriskandarajah and Ladet (1986); Brucker and Knust's classification;
-Garey and Johnson (1979), [SS18] and [SS16] (the parent problem and the no-wait condition). -/
-public theorem_wanted threeProcessorUnitNoWaitJobShop_npComplete :
-    threeProcessorUnitNoWaitJobShopDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorUnitNoWaitJobShopDec
+/-- **THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING (`J3|p_ij=1;no-wait|C_max`) belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeProcessorUnitNoWaitJobShop_mem_NP :
+    threeProcessorUnitNoWaitJobShopDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING
+(`J3|p_ij=1;no-wait|C_max`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Sriskandarajah and Ladet (1986); Brucker and Knust's
+classification; Garey and Johnson (1979), [SS18] and [SS16] (the parent problem and the no-wait
+condition). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorUnitNoWaitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorUnitNoWaitJobShopDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShop

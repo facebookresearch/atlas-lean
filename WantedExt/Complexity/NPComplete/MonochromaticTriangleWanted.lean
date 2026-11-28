@@ -20,6 +20,7 @@ Computer and System Sciences 62 (2001), 290-322, doi:10.1006/jcss.2000.1729
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def monochromaticTriangleDec :
   | some i => decide (WellFormed i ∧ MonochromaticTriangleFeasible i)
   | none => false
 
-/-- **MONOCHROMATIC TRIANGLE is NP-complete.** Source: Garey and Johnson (1979), [GT6]
-(S. A. Burr, 1976). -/
-public theorem_wanted monochromaticTriangle_npComplete :
-    monochromaticTriangleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monochromaticTriangleDec
+/-- **MONOCHROMATIC TRIANGLE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted monochromaticTriangle_mem_NP :
+    monochromaticTriangleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MONOCHROMATIC TRIANGLE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT6] (S. A. Burr, 1976). -/
+public theorem_wanted satDec_polyManyOneRed_monochromaticTriangle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monochromaticTriangleDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonochromaticTriangle

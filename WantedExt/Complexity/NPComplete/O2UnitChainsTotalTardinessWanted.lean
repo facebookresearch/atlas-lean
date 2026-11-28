@@ -21,6 +21,7 @@ Timkovsky (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def o2UnitChainsTotalTardinessDec :
   | some i => decide (WellFormed i ∧ O2UnitChainsTotalTardinessFeasible i)
   | none => false
 
-/-- **OPEN SHOP `O2|p_ij=1;chains|ΣT_i` is NP-complete.** Source: Timkovsky (2003), as recorded in
-the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted o2UnitChainsTotalTardiness_npComplete :
-    o2UnitChainsTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L o2UnitChainsTotalTardinessDec
+/-- **OPEN SHOP `O2|p_ij=1;chains|ΣT_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted o2UnitChainsTotalTardiness_mem_NP :
+    o2UnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP `O2|p_ij=1;chains|ΣT_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
+classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_o2UnitChainsTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o2UnitChainsTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.O2UnitChainsTotalTardiness

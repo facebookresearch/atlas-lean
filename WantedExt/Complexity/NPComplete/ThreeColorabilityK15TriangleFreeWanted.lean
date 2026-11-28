@@ -21,6 +21,7 @@ ISGCI (Information System on Graph Classes and their Inclusions), class `(K_{1,5
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -84,12 +85,18 @@ noncomputable def threeColorabilityK15TriangleFreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF (K_{1,5}, TRIANGLE)-FREE GRAPHS is NP-complete.** Source: Garey and
-Johnson (1979), [GT4]; Maffray and Preissmann (1996). -/
-public theorem_wanted threeColorabilityK15TriangleFree_npComplete :
-    threeColorabilityK15TriangleFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityK15TriangleFreeDec
+/-- **3-COLORABILITY OF (K_{1,5}, TRIANGLE)-FREE GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityK15TriangleFree_mem_NP :
+    threeColorabilityK15TriangleFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF (K_{1,5}, TRIANGLE)-FREE GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Maffray and Preissmann
+(1996). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityK15TriangleFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityK15TriangleFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityK15TriangleFree

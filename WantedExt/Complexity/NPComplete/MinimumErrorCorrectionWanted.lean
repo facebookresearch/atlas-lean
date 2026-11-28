@@ -17,6 +17,7 @@ arXiv:q-bio/0508012, Section II.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -90,12 +91,18 @@ noncomputable def minimumErrorCorrectionDec :
   | some i => decide (WellFormed i ∧ MinimumErrorCorrectionFeasible i)
   | none => false
 
-/-- **MINIMUM ERROR CORRECTION is NP-complete.** Source: Cilibrasi, van Iersel, Kelk and Tromp
-(2007), Section II. -/
-public theorem_wanted minimumErrorCorrection_npComplete :
-    minimumErrorCorrectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumErrorCorrectionDec
+/-- **MINIMUM ERROR CORRECTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumErrorCorrection_mem_NP :
+    minimumErrorCorrectionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM ERROR CORRECTION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Cilibrasi, van Iersel, Kelk and Tromp (2007), Section II.
+-/
+public theorem_wanted satDec_polyManyOneRed_minimumErrorCorrection :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumErrorCorrectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection

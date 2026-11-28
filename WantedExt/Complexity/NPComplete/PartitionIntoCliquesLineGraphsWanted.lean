@@ -22,6 +22,7 @@ subclass).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,18 @@ noncomputable def partitionIntoCliquesLineGraphsDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES is NP-complete for line graphs.** Source: Garey and Johnson
-(1979), [GT15], comment; Johnson, NP-completeness column (1985), Table 1; Munaro (2017). -/
-public theorem_wanted partitionIntoCliquesLineGraphs_npComplete :
-    partitionIntoCliquesLineGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesLineGraphsDec
+/-- **PARTITION INTO CLIQUES belongs to NP for line graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesLineGraphs_mem_NP :
+    partitionIntoCliquesLineGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES for line graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT15], comment; Johnson,
+NP-completeness column (1985), Table 1; Munaro (2017). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesLineGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesLineGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesLineGraphs

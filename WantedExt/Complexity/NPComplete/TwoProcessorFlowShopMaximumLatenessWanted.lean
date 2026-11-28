@@ -22,6 +22,7 @@ Rinnooy Kan, and Brucker 1977).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,18 @@ noncomputable def twoProcessorFlowShopMaximumLatenessDec :
   | some i => decide (WellFormed i ∧ TwoProcessorFlowShopMaximumLatenessFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS is NP-complete.** Source: Lenstra, Rinnooy Kan,
-and Brucker (1977), Theorems 1(k) and 4(c); Brucker and Knust's classification (`F2||Lmax`). -/
-public theorem_wanted twoProcessorFlowShopMaximumLateness_npComplete :
-    twoProcessorFlowShopMaximumLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorFlowShopMaximumLatenessDec
+/-- **TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorFlowShopMaximumLateness_mem_NP :
+    twoProcessorFlowShopMaximumLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan, and Brucker (1977), Theorems 1(k) and
+4(c); Brucker and Knust's classification (`F2||Lmax`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorFlowShopMaximumLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorFlowShopMaximumLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLateness

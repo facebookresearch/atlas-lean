@@ -20,6 +20,7 @@ doi:10.1016/0196-6774(83)90028-7, comments to problem [6] UNSAFE LOCKING POLICY.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -208,12 +209,18 @@ noncomputable def scheduleNotOutputBySafeLockingPolicyDec :
   | some i => decide (WellFormed i ∧ ScheduleNotOutputBySafeLockingPolicyFeasible i)
   | none => false
 
-/-- **SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY is NP-complete.** Source: Yannakakis (1984),
-Corollary 4 and Theorem 6; Johnson (1983), comments to [6]. -/
-public theorem_wanted scheduleNotOutputBySafeLockingPolicy_npComplete :
-    scheduleNotOutputBySafeLockingPolicyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L scheduleNotOutputBySafeLockingPolicyDec
+/-- **SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted scheduleNotOutputBySafeLockingPolicy_mem_NP :
+    scheduleNotOutputBySafeLockingPolicyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yannakakis (1984), Corollary 4 and Theorem 6; Johnson
+(1983), comments to [6]. -/
+public theorem_wanted satDec_polyManyOneRed_scheduleNotOutputBySafeLockingPolicy :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec scheduleNotOutputBySafeLockingPolicyDec
 
 end MetaMathlibExt.Complexity.NPComplete.ScheduleNotOutputBySafeLockingPolicy

@@ -23,6 +23,7 @@ attribution to Timkovsky (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -124,12 +125,18 @@ noncomputable def multiprocessorTaskOpenShopPrecedenceMakespanDec :
   | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopPrecedenceMakespanFeasible i)
   | none => false
 
-/-- **`OMPT|prec; p_ij = 1|C_max` is NP-complete.** Source: Brucker (2004), Chapter 11;
-Timkovsky (2003); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multiprocessorTaskOpenShopPrecedenceMakespan_npComplete :
-    multiprocessorTaskOpenShopPrecedenceMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopPrecedenceMakespanDec
+/-- **`OMPT|prec; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopPrecedenceMakespan_mem_NP :
+    multiprocessorTaskOpenShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPT|prec; p_ij = 1|C_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2004), Chapter 11; Timkovsky (2003); Brucker and
+Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopPrecedenceMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopPrecedenceMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespan

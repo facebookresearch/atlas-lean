@@ -20,6 +20,7 @@ Operations Research 4 (1979), 448-457, doi:10.1287/moor.4.4.448.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def twoProcessorNoWaitJobShopDec :
   | some i => decide (WellFormed i ∧ TwoProcessorNoWaitJobShopFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR NO-WAIT JOB-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson
-(1979), [SS16], comment, with [SS18]; Sahni and Cho (1979). -/
-public theorem_wanted twoProcessorNoWaitJobShop_npComplete :
-    twoProcessorNoWaitJobShopDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorNoWaitJobShopDec
+/-- **TWO-PROCESSOR NO-WAIT JOB-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorNoWaitJobShop_mem_NP :
+    twoProcessorNoWaitJobShopDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR NO-WAIT JOB-SHOP SCHEDULING.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS16], comment, with [SS18];
+Sahni and Cho (1979). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorNoWaitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorNoWaitJobShopDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitJobShop

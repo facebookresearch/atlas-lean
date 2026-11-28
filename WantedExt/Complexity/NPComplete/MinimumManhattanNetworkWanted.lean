@@ -16,6 +16,7 @@ Computational Geometry 45(4) (2011), 701-722, doi:10.1007/s00454-011-9342-z.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Basic.Real.Basic
@@ -112,11 +113,17 @@ noncomputable def minimumManhattanNetworkDec :
   | some i => decide (WellFormed i ∧ MinimumManhattanNetworkFeasible i)
   | none => false
 
-/-- **MINIMUM MANHATTAN NETWORK is NP-complete.** Source: Chin, Guo and Sun (2011). -/
-public theorem_wanted minimumManhattanNetwork_npComplete :
-    minimumManhattanNetworkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumManhattanNetworkDec
+/-- **MINIMUM MANHATTAN NETWORK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumManhattanNetwork_mem_NP :
+    minimumManhattanNetworkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM MANHATTAN NETWORK.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Chin, Guo and Sun (2011). -/
+public theorem_wanted satDec_polyManyOneRed_minimumManhattanNetwork :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumManhattanNetworkDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumManhattanNetwork

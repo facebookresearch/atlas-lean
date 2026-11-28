@@ -22,6 +22,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT44] MINIMUM CUT LINEAR ARRANG
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -93,12 +94,18 @@ noncomputable def minimumCutLinearArrangementGridGraphsDec :
       (toMinimumCutLinearArrangementInstance i))
   | none => false
 
-/-- **MINIMUM CUT LINEAR ARRANGEMENT for grid graphs is NP-complete.** Source: Díaz, Penrose,
-Petit and Serna (1999), Theorem 1; Garey and Johnson (1979), [GT44]. -/
-public theorem_wanted minimumCutLinearArrangementGridGraphs_npComplete :
-    minimumCutLinearArrangementGridGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCutLinearArrangementGridGraphsDec
+/-- **MINIMUM CUT LINEAR ARRANGEMENT for grid graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumCutLinearArrangementGridGraphs_mem_NP :
+    minimumCutLinearArrangementGridGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT for grid graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Díaz, Penrose, Petit and Serna (1999), Theorem 1; Garey and
+Johnson (1979), [GT44]. -/
+public theorem_wanted satDec_polyManyOneRed_minimumCutLinearArrangementGridGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumCutLinearArrangementGridGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementGridGraphs

@@ -20,6 +20,7 @@ Discrete Applied Mathematics 3 (1981), 257-262, doi:10.1016/0166-218X(81)90003-2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,13 +88,18 @@ noncomputable def planarGrundyNumberingDegreeFiveDec :
   | some i => decide (WellFormed i ∧ GraphGrundyNumberingFeasible i)
   | none => false
 
-/-- **GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` is
-NP-complete.** Source: Garey and Johnson (1979), [GT56]; Fraenkel and Yesha (1977); Fraenkel
-(1981). -/
-public theorem_wanted planarGrundyNumberingDegreeFive_npComplete :
-    planarGrundyNumberingDegreeFiveDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarGrundyNumberingDegreeFiveDec
+/-- **GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted planarGrundyNumberingDegreeFive_mem_NP :
+    planarGrundyNumberingDegreeFiveDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most
+`5`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT56]; Fraenkel and Yesha
+(1977); Fraenkel (1981). -/
+public theorem_wanted satDec_polyManyOneRed_planarGrundyNumberingDegreeFive :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarGrundyNumberingDegreeFiveDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeFive

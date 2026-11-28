@@ -19,6 +19,7 @@ class `o_nop` (open-shop problems without preemption), Universität Osnabrück (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,18 @@ noncomputable def unitOpenShopChainsWeightedCompletionDec :
   | some i => decide (WellFormed i ∧ UnitOpenShopChainsWeightedCompletionFeasible i)
   | none => false
 
-/-- **OPEN SHOP `O2|p_ij=1;chains|∑ w_i C_i` is NP-complete.** Source: Timkovsky (2003); Brucker
-and Knust, scheduling classification, class `o_nop`. -/
-public theorem_wanted unitOpenShopChainsWeightedCompletion_npComplete :
-    unitOpenShopChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitOpenShopChainsWeightedCompletionDec
+/-- **OPEN SHOP `O2|p_ij=1;chains|∑ w_i C_i` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitOpenShopChainsWeightedCompletion_mem_NP :
+    unitOpenShopChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP `O2|p_ij=1;chains|∑ w_i C_i`.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, scheduling
+classification, class `o_nop`. -/
+public theorem_wanted satDec_polyManyOneRed_unitOpenShopChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitOpenShopChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopChainsWeightedCompletion

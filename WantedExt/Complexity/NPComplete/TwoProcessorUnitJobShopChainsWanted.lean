@@ -22,6 +22,7 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -120,12 +121,18 @@ noncomputable def twoProcessorUnitJobShopChainsDec :
   | some i => decide (WellFormed i ∧ TwoProcessorUnitJobShopChainsFeasible i)
   | none => false
 
-/-- **JOB SHOP J2|chains;p_ij=1|Cmax is NP-complete.** Source: Brucker and Knust's
-classification (`J2|chains; pᵢⱼ = 1|C_max`, strongly NP-hard), citing Timkovsky (1985). -/
-public theorem_wanted twoProcessorUnitJobShopChains_npComplete :
-    twoProcessorUnitJobShopChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitJobShopChainsDec
+/-- **JOB SHOP J2|chains;p_ij=1|Cmax belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitJobShopChains_mem_NP :
+    twoProcessorUnitJobShopChainsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JOB SHOP J2|chains;p_ij=1|Cmax.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (`J2|chains; pᵢⱼ =
+1|C_max`, strongly NP-hard), citing Timkovsky (1985). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitJobShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitJobShopChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitJobShopChains

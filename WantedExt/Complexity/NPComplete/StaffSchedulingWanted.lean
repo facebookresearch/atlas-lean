@@ -20,6 +20,7 @@ polynomial case of the comment).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def staffSchedulingDec :
   | some i => decide (WellFormed i ∧ StaffSchedulingFeasible i)
   | none => false
 
-/-- **STAFF SCHEDULING is NP-complete.** Source: Garey and Johnson (1979), [SS20]
-(Garey and Johnson, unpublished). -/
-public theorem_wanted staffScheduling_npComplete :
-    staffSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L staffSchedulingDec
+/-- **STAFF SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted staffScheduling_mem_NP :
+    staffSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STAFF SCHEDULING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS20] (Garey and Johnson,
+unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_staffScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec staffSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.StaffScheduling

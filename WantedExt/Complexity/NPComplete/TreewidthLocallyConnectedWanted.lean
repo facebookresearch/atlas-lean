@@ -22,6 +22,7 @@ Leitert)").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def treewidthLocallyConnectedDec :
   | some i => decide (LocallyConnectedWellFormed i ∧ TreewidthFeasible i)
   | none => false
 
-/-- **TREEWIDTH on locally connected graphs is NP-complete.** Source: ISGCI, class gc_932,
-reference [1506]; Arnborg, Corneil and Proskurowski (1987) (TREEWIDTH). -/
-public theorem_wanted treewidthLocallyConnected_npComplete :
-    treewidthLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treewidthLocallyConnectedDec
+/-- **TREEWIDTH on locally connected graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted treewidthLocallyConnected_mem_NP :
+    treewidthLocallyConnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREEWIDTH on locally connected graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI, class gc_932, reference [1506]; Arnborg, Corneil and
+Proskurowski (1987) (TREEWIDTH). -/
+public theorem_wanted satDec_polyManyOneRed_treewidthLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treewidthLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthLocallyConnected

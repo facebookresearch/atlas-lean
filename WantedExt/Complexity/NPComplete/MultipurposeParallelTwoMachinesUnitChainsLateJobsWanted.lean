@@ -24,6 +24,7 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (the single-machine problem `1|chain
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -109,13 +110,19 @@ noncomputable def multipurposeParallelTwoMachinesUnitChainsLateJobsDec :
   | some i => decide (WellFormed i ∧ MultipurposeParallelTwoMachinesUnitChainsLateJobsFeasible i)
   | none => false
 
-/-- **MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ` is NP-complete.** Source: Brucker and Knust's
-classification ("Single-machine problem": Lenstra and Rinnooy Kan (1980), `1|chains;p_i=1|ΣU_i`);
-Brucker (2007), Chapter 10 (model). -/
-public theorem_wanted multipurposeParallelTwoMachinesUnitChainsLateJobs_npComplete :
-    multipurposeParallelTwoMachinesUnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelTwoMachinesUnitChainsLateJobsDec
+/-- **MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelTwoMachinesUnitChainsLateJobs_mem_NP :
+    multipurposeParallelTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPM PARALLEL MACHINES `PMPM2|chains; pᵢ = 1|ΣUᵢ`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification ("Single-machine
+problem": Lenstra and Rinnooy Kan (1980), `1|chains;p_i=1|ΣU_i`); Brucker (2007), Chapter 10
+(model). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelTwoMachinesUnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelTwoMachinesUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsLateJobs

@@ -18,6 +18,7 @@ solved trivially in polynomial time for K = 1"; reference: Chung and Graham, 197
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,12 +74,18 @@ noncomputable def minimumKConnectedSubgraphFixedKDec (K : ℕ) :
       MinimumKConnectedSubgraph.MinimumKConnectedSubgraphFeasible (withK K i))
   | none => false
 
-/-- **MINIMUM K-CONNECTED SUBGRAPH is NP-complete for every fixed `K ≥ 2`.** Source: Garey and
-Johnson (1979), [GT31], comment (Chung and Graham, 1977). -/
-public theorem_wanted minimumKConnectedSubgraphFixedK_npComplete (K : ℕ) (hK : 2 ≤ K) :
-    minimumKConnectedSubgraphFixedKDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (minimumKConnectedSubgraphFixedKDec K)
+/-- **MINIMUM K-CONNECTED SUBGRAPH belongs to NP for every fixed `K ≥ 2`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumKConnectedSubgraphFixedK_mem_NP (K : ℕ) (hK : 2 ≤ K) :
+    minimumKConnectedSubgraphFixedKDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM K-CONNECTED SUBGRAPH for every fixed `K ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT31], comment (Chung and
+Graham, 1977). -/
+public theorem_wanted satDec_polyManyOneRed_minimumKConnectedSubgraphFixedK (K : ℕ) (hK : 2 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (minimumKConnectedSubgraphFixedKDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedK

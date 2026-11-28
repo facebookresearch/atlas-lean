@@ -23,6 +23,7 @@ graphs").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,12 +76,18 @@ noncomputable def treewidthCoBipartiteDec :
   | some i => decide (CoBipartiteWellFormed i ∧ TreewidthFeasible i)
   | none => false
 
-/-- **TREEWIDTH OF CO-BIPARTITE GRAPHS is NP-complete.** Source: Arnborg, Corneil and
-Proskurowski (1987); Bodlaender et al. (2025), Corollary 3.2. -/
-public theorem_wanted treewidthCoBipartite_npComplete :
-    treewidthCoBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treewidthCoBipartiteDec
+/-- **TREEWIDTH OF CO-BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted treewidthCoBipartite_mem_NP :
+    treewidthCoBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREEWIDTH OF CO-BIPARTITE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Arnborg, Corneil and Proskurowski (1987); Bodlaender et al.
+(2025), Corollary 3.2. -/
+public theorem_wanted satDec_polyManyOneRed_treewidthCoBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treewidthCoBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthCoBipartite

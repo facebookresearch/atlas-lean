@@ -21,6 +21,7 @@ Science 19 (1982), 1-16, doi:10.1016/0304-3975(82)90011-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,12 +75,18 @@ noncomputable def weightedRadiusZeroOneDec :
   | some i => decide (WellFormed i ∧ WeightedRadiusTrees.WeightedRadiusFeasible i)
   | none => false
 
-/-- **WEIGHTED RADIUS with 0/1 lengths is NP-complete for `K = 1`.** Source: Garey and Johnson
-(1979), [GT65], comment (Perl and Zaks, 1978). -/
-public theorem_wanted weightedRadiusZeroOne_npComplete :
-    weightedRadiusZeroOneDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L weightedRadiusZeroOneDec
+/-- **WEIGHTED RADIUS with 0/1 lengths belongs to NP for `K = 1`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted weightedRadiusZeroOne_mem_NP :
+    weightedRadiusZeroOneDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to WEIGHTED RADIUS with 0/1 lengths for `K = 1`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT65], comment (Perl and Zaks,
+1978). -/
+public theorem_wanted satDec_polyManyOneRed_weightedRadiusZeroOne :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec weightedRadiusZeroOneDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeightedRadiusZeroOne

@@ -16,6 +16,7 @@ graphs", Theoretical Computer Science 528 (2014), 1-11, doi:10.1016/j.tcs.2014.0
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,17 @@ noncomputable def monopolarityTriangleFreePlanarSubcubicDec :
   | some i => decide (WellFormed i ∧ MonopolarityFeasible i)
   | none => false
 
-/-- **MONOPOLARITY on triangle-free planar graphs of maximum degree 3 is NP-complete.** Source:
-Le and Nevries (2014). -/
-public theorem_wanted monopolarityTriangleFreePlanarSubcubic_npComplete :
-    monopolarityTriangleFreePlanarSubcubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monopolarityTriangleFreePlanarSubcubicDec
+/-- **MONOPOLARITY on triangle-free planar graphs of maximum degree 3 belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted monopolarityTriangleFreePlanarSubcubic_mem_NP :
+    monopolarityTriangleFreePlanarSubcubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MONOPOLARITY on triangle-free planar graphs of maximum degree 3.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Le and Nevries (2014). -/
+public theorem_wanted satDec_polyManyOneRed_monopolarityTriangleFreePlanarSubcubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monopolarityTriangleFreePlanarSubcubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonopolarityTriangleFreePlanarSubcubic

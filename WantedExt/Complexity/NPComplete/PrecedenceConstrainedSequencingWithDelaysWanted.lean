@@ -24,6 +24,7 @@ non-negative time-lags").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Logic.Relation
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -104,13 +105,19 @@ noncomputable def precedenceConstrainedSequencingWithDelaysDec :
   | some i => decide (WellFormed i ∧ PrecedenceConstrainedSequencingWithDelaysFeasible i)
   | none => false
 
-/-- **PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS is NP-complete.** Source: Crescenzi and
-Kann, MINIMUM PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS; Bernstein, Rodeh and Gertner (1989);
-Leung, Vornberger and Witthoff (1984) for equal delays. -/
-public theorem_wanted precedenceConstrainedSequencingWithDelays_npComplete :
-    precedenceConstrainedSequencingWithDelaysDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSequencingWithDelaysDec
+/-- **PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceConstrainedSequencingWithDelays_mem_NP :
+    precedenceConstrainedSequencingWithDelaysDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM PRECEDENCE CONSTRAINED
+SEQUENCING WITH DELAYS; Bernstein, Rodeh and Gertner (1989); Leung, Vornberger and Witthoff (1984)
+for equal delays. -/
+public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSequencingWithDelays :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceConstrainedSequencingWithDelaysDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSequencingWithDelays

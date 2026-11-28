@@ -19,6 +19,7 @@ doi:10.1613/jair.3896, Section 1.1 (problem M-Multiwinner) and Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,18 @@ noncomputable def monroeApprovalDec :
   | some i => decide (WellFormed i ∧ MonroeApprovalFeasible i)
   | none => false
 
-/-- **MONROE MULTIWINNER (approval misrepresentation) is NP-complete.** Source: Procaccia,
-Rosenschein and Zohar (2008); Betzler, Slinko and Uhlmann (2013), Theorem 1. -/
-public theorem_wanted monroeApproval_npComplete :
-    monroeApprovalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monroeApprovalDec
+/-- **MONROE MULTIWINNER (approval misrepresentation) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted monroeApproval_mem_NP :
+    monroeApprovalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MONROE MULTIWINNER (approval misrepresentation).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Procaccia, Rosenschein and Zohar (2008); Betzler, Slinko
+and Uhlmann (2013), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_monroeApproval :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monroeApprovalDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonroeApproval

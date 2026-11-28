@@ -20,6 +20,7 @@ Baltimore (1977), 91-95.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,17 @@ noncomputable def rootedTreeStorageAssignmentDec :
   | some i => decide (WellFormed i ∧ RootedTreeStorageAssignmentFeasible i)
   | none => false
 
-/-- **ROOTED TREE STORAGE ASSIGNMENT is NP-complete.** Source: Garey and Johnson (1979), [SR5];
-Gavril (1977). -/
-public theorem_wanted rootedTreeStorageAssignment_npComplete :
-    rootedTreeStorageAssignmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rootedTreeStorageAssignmentDec
+/-- **ROOTED TREE STORAGE ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rootedTreeStorageAssignment_mem_NP :
+    rootedTreeStorageAssignmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ROOTED TREE STORAGE ASSIGNMENT.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR5]; Gavril (1977). -/
+public theorem_wanted satDec_polyManyOneRed_rootedTreeStorageAssignment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rootedTreeStorageAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.RootedTreeStorageAssignment

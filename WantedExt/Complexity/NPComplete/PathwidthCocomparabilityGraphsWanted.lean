@@ -23,6 +23,7 @@ bounded dimension", Computing Science Notes 93/46, Eindhoven University of Techn
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,12 +91,18 @@ noncomputable def pathwidthCocomparabilityGraphsDec :
   | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
   | none => false
 
-/-- **PATHWIDTH OF COCOMPARABILITY GRAPHS is NP-complete.** Source: Habib and Möhring (1994);
-Arnborg, Corneil, and Proskurowski (1987); Kloks, Kratsch, and Spinrad (1993). -/
-public theorem_wanted pathwidthCocomparabilityGraphs_npComplete :
-    pathwidthCocomparabilityGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathwidthCocomparabilityGraphsDec
+/-- **PATHWIDTH OF COCOMPARABILITY GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted pathwidthCocomparabilityGraphs_mem_NP :
+    pathwidthCocomparabilityGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PATHWIDTH OF COCOMPARABILITY GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Habib and Möhring (1994); Arnborg, Corneil, and
+Proskurowski (1987); Kloks, Kratsch, and Spinrad (1993). -/
+public theorem_wanted satDec_polyManyOneRed_pathwidthCocomparabilityGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pathwidthCocomparabilityGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthCocomparabilityGraphs

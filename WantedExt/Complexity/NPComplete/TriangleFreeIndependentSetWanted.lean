@@ -18,6 +18,7 @@ Mathematicae Universitatis Carolinae 15 (1974), 307-309.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -83,12 +84,17 @@ noncomputable def triangleFreeIndependentSetDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET is NP-complete on triangle-free graphs.** Source: Garey and Johnson
-(1979), [GT20]; Poljak (1974). -/
-public theorem_wanted triangleFreeIndependentSet_npComplete :
-    triangleFreeIndependentSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L triangleFreeIndependentSetDec
+/-- **INDEPENDENT SET belongs to NP on triangle-free graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted triangleFreeIndependentSet_mem_NP :
+    triangleFreeIndependentSetDec ∈ Cslib.Complexity.NP
+
+/-- **INDEPENDENT SET reduces to INDEPENDENT SET on triangle-free graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Poljak (1974). -/
+public theorem_wanted indSetDec_polyManyOneRed_triangleFreeIndependentSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec triangleFreeIndependentSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangleFreeIndependentSet

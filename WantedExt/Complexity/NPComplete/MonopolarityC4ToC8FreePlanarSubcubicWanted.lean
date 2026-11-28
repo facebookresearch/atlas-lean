@@ -21,6 +21,7 @@ arXiv:2410.06337 (2024), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,12 +103,17 @@ noncomputable def monopolarityC4ToC8FreePlanarSubcubicDec :
   | some i => decide (WellFormed i ∧ MonopolarityFeasible i)
   | none => false
 
-/-- **MONOPOLARITY on (C₄, …, C₈)-free planar graphs of maximum degree 3 is NP-complete.**
-Source: Le and Nevries (2011, 2014). -/
-public theorem_wanted monopolarityC4ToC8FreePlanarSubcubic_npComplete :
-    monopolarityC4ToC8FreePlanarSubcubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monopolarityC4ToC8FreePlanarSubcubicDec
+/-- **MONOPOLARITY on (C₄, …, C₈)-free planar graphs of maximum degree 3 belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted monopolarityC4ToC8FreePlanarSubcubic_mem_NP :
+    monopolarityC4ToC8FreePlanarSubcubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MONOPOLARITY on (C₄, …, C₈)-free planar graphs of maximum degree 3.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Le and Nevries (2011, 2014). -/
+public theorem_wanted satDec_polyManyOneRed_monopolarityC4ToC8FreePlanarSubcubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monopolarityC4ToC8FreePlanarSubcubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonopolarityC4ToC8FreePlanarSubcubic

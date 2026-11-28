@@ -16,6 +16,7 @@ Mathematics of Operations Research 19 (1994), 24-37, doi:10.1287/moor.19.1.24.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,12 +87,17 @@ noncomputable def minimumKCutDec :
   | some i => decide (WellFormed i ∧ MinimumKCutFeasible i)
   | none => false
 
-/-- **MINIMUM k-CUT is NP-complete** (with `k` part of the input). Source: Goldschmidt and
-Hochbaum (1994). -/
-public theorem_wanted minimumKCut_npComplete :
-    minimumKCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumKCutDec
+/-- **MINIMUM k-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted minimumKCut_mem_NP :
+    minimumKCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM k-CUT.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Goldschmidt and Hochbaum (1994). -/
+public theorem_wanted satDec_polyManyOneRed_minimumKCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumKCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumKCut

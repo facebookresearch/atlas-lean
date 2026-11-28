@@ -17,6 +17,7 @@ Journal on Computing 12 (1983), 601-609.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,18 +89,19 @@ noncomputable def partitionIntoTrianglesDec :
   | some i => decide (WellFormed i ∧ PartitionIntoTrianglesFeasible i)
   | none => false
 
-/-- **PARTITION INTO TRIANGLES is NP-complete.** The decision problem PARTITION INTO TRIANGLES
-lies in NP, and every decision problem in NP has a polynomial-time many-one reduction to
-PARTITION INTO TRIANGLES.
+/-- **PARTITION INTO TRIANGLES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoTriangles_mem_NP :
+    partitionIntoTrianglesDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), PARTITION INTO TRIANGLES; D. G. Kirkpatrick and P.
-Hell, "On the complexity of general graph factor problems", SIAM Journal on Computing 12
-(1983), 601-609. -/
-public theorem_wanted partitionIntoTriangles_npComplete :
-    partitionIntoTrianglesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoTrianglesDec
+/-- **SAT reduces to PARTITION INTO TRIANGLES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), PARTITION INTO TRIANGLES; D. G. Kirkpatrick and P. Hell, "On the
+complexity of general graph factor problems", SIAM Journal on Computing 12 (1983), 601-609. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoTriangles :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoTrianglesDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoTriangles

@@ -23,6 +23,7 @@ maximal pseudo-polynomially solvable, citing Hall et al. 2000 and Kravchenko and
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,13 +82,20 @@ noncomputable def singleServerTwoMachinesUnitSetupMakespanDec :
   | some i => decide (WellFormed i ∧ SingleServerTwoMachinesEqualSetupMakespanFeasible i)
   | none => false
 
-/-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan (`P2;S1|s_i=1|Cmax`) is
-NP-complete.** Source: Kravchenko and Werner (1997); Hall, Potts and Sriskandarajah (2000); as
-recorded in the Brucker-Knust classification. -/
-public theorem_wanted singleServerTwoMachinesUnitSetupMakespan_npComplete :
-    singleServerTwoMachinesUnitSetupMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L singleServerTwoMachinesUnitSetupMakespanDec
+/-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan (`P2;S1|s_i=1|Cmax`)
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted singleServerTwoMachinesUnitSetupMakespan_mem_NP :
+    singleServerTwoMachinesUnitSetupMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan
+(`P2;S1|s_i=1|Cmax`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Kravchenko and Werner (1997); Hall, Potts and
+Sriskandarajah (2000); as recorded in the Brucker-Knust classification. -/
+public theorem_wanted satDec_polyManyOneRed_singleServerTwoMachinesUnitSetupMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec singleServerTwoMachinesUnitSetupMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMakespan

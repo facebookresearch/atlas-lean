@@ -16,6 +16,7 @@ R. M. Karp, "Reducibility among combinatorial problems" (1972).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,17 +76,19 @@ noncomputable def threeDimensionalMatchingDec :
   | some i => decide (WellFormed i ∧ ThreeDimensionalMatchingFeasible i)
   | none => false
 
-/-- **3-DIMENSIONAL MATCHING is NP-complete.** The decision problem 3-DIMENSIONAL MATCHING on
-bitstrings is in NP, and every decision problem in NP reduces to it by a polynomial-time many-one
-reduction.
+/-- **3-DIMENSIONAL MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeDimensionalMatching_mem_NP :
+    threeDimensionalMatchingDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), 3-DIMENSIONAL MATCHING; R. M. Karp, "Reducibility
-among combinatorial problems" (1972). -/
-public theorem_wanted threeDimensionalMatching_npComplete :
-    threeDimensionalMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeDimensionalMatchingDec
+/-- **SAT reduces to 3-DIMENSIONAL MATCHING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), 3-DIMENSIONAL MATCHING; R. M. Karp, "Reducibility among combinatorial
+problems" (1972). -/
+public theorem_wanted satDec_polyManyOneRed_threeDimensionalMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeDimensionalMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalMatching

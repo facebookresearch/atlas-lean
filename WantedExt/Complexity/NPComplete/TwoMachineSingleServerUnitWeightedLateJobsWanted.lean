@@ -23,6 +23,7 @@ single-machine problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,19 @@ noncomputable def twoMachineSingleServerUnitWeightedLateJobsDec :
   | none => false
 
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late
-jobs (`P2;S1|p_i=1|Σw_iU_i`) is NP-complete.** Source: Hall, Potts and Sriskandarajah (2000), as
-recorded in the Brucker-Knust classification. -/
-public theorem_wanted twoMachineSingleServerUnitWeightedLateJobs_npComplete :
-    twoMachineSingleServerUnitWeightedLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineSingleServerUnitWeightedLateJobsDec
+jobs (`P2;S1|p_i=1|Σw_iU_i`) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineSingleServerUnitWeightedLateJobs_mem_NP :
+    twoMachineSingleServerUnitWeightedLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted
+number of late jobs (`P2;S1|p_i=1|Σw_iU_i`).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Hall, Potts and Sriskandarajah (2000), as recorded in the
+Brucker-Knust classification. -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineSingleServerUnitWeightedLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineSingleServerUnitWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobs

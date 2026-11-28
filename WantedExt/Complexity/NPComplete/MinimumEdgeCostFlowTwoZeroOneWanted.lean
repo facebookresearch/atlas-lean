@@ -18,6 +18,7 @@ S. Even and D. S. Johnson, 1977, unpublished).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,12 +72,18 @@ noncomputable def minimumEdgeCostFlowTwoZeroOneDec :
   | some i => decide (WellFormed i ∧ MinimumEdgeCostFlow.MinimumEdgeCostFlowFeasible i)
   | none => false
 
-/-- **MINIMUM EDGE-COST FLOW is NP-complete with capacities `2` and prices `0`/`1`.** Source:
-Garey and Johnson (1979), [ND32], comment (Even and Johnson, 1977, unpublished). -/
-public theorem_wanted minimumEdgeCostFlowTwoZeroOne_npComplete :
-    minimumEdgeCostFlowTwoZeroOneDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumEdgeCostFlowTwoZeroOneDec
+/-- **MINIMUM EDGE-COST FLOW belongs to NP with capacities `2` and prices `0`/`1`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumEdgeCostFlowTwoZeroOne_mem_NP :
+    minimumEdgeCostFlowTwoZeroOneDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM EDGE-COST FLOW with capacities `2` and prices `0`/`1`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND32], comment (Even and
+Johnson, 1977, unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_minimumEdgeCostFlowTwoZeroOne :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumEdgeCostFlowTwoZeroOneDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOne

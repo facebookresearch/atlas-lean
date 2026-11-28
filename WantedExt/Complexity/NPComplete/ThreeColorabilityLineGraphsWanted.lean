@@ -22,6 +22,7 @@ problem 3-Colourability: NP-complete, with the reference to Holyer (1981).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -92,12 +93,18 @@ noncomputable def threeColorabilityLineGraphsDec :
   | some i => decide (WellFormed i ∧ ThreeColorabilityLineGraphsFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF LINE GRAPHS is NP-complete.** Source: Holyer (1981); Garey and Johnson
-(1979), [GT4] (parent problem); ISGCI, class "line". -/
-public theorem_wanted threeColorabilityLineGraphs_npComplete :
-    threeColorabilityLineGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityLineGraphsDec
+/-- **3-COLORABILITY OF LINE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityLineGraphs_mem_NP :
+    threeColorabilityLineGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY OF LINE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Holyer (1981); Garey and Johnson (1979), [GT4] (parent
+problem); ISGCI, class "line". -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityLineGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityLineGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityLineGraphs

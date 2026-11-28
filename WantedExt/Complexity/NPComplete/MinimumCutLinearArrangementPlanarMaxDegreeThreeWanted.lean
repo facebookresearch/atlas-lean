@@ -19,6 +19,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT44] MINIMUM CUT LINEAR ARRANG
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -85,12 +86,18 @@ noncomputable def minimumCutLinearArrangementPlanarMaxDegreeThreeDec :
   | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
   | none => false
 
-/-- **MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree 3 is
-NP-complete.** Source: Monien and Sudborough (1988); Garey and Johnson (1979), [GT44]. -/
-public theorem_wanted minimumCutLinearArrangementPlanarMaxDegreeThree_npComplete :
-    minimumCutLinearArrangementPlanarMaxDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCutLinearArrangementPlanarMaxDegreeThreeDec
+/-- **MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree 3 belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumCutLinearArrangementPlanarMaxDegreeThree_mem_NP :
+    minimumCutLinearArrangementPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree
+3.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Monien and Sudborough (1988); Garey and Johnson (1979),
+[GT44]. -/
+public theorem_wanted satDec_polyManyOneRed_minimumCutLinearArrangementPlanarMaxDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumCutLinearArrangementPlanarMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThree

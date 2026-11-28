@@ -25,6 +25,7 @@ Garg, Vazirani and Yannakakis).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,13 +102,19 @@ noncomputable def vertexKCutDec :
   | some i => decide (WellFormed i ∧ VertexKCutFeasible i)
   | none => false
 
-/-- **VERTEX K-CUT is NP-complete.** Source: Crescenzi and Kann, MINIMUM VERTEX K-CUT, citing Garg,
+/-- **VERTEX K-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted vertexKCut_mem_NP :
+    vertexKCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to VERTEX K-CUT.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM VERTEX K-CUT, citing Garg,
 Vazirani and Yannakakis (1994); NP-complete already for NODE MULTIWAY CUT with unit weights,
 Johnson, Martin, Pandey, Paulusma, Smith and van Leeuwen (2026). -/
-public theorem_wanted vertexKCut_npComplete :
-    vertexKCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vertexKCutDec
+public theorem_wanted satDec_polyManyOneRed_vertexKCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec vertexKCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.VertexKCut
