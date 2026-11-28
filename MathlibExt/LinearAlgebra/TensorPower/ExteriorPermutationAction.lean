@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.TensorPower.Antisymmetrization
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 public import MathlibExt.LinearAlgebra.TensorPower.PermutationRepresentation
 
 /-!
@@ -42,16 +43,16 @@ For a commutative ring k, a k-module V and σ ∈ Sₙ, ρₙ(σ) ∘ Aₙ = sig
 V⊗n. The representation uses the inverse-word convention and the sign acts through ℤ → k. -/
 theorem permutationRepresentation_comp_exteriorAntisymmetrization
     (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    (permutationRepresentation (k := k) (V := V) n σ).comp (exteriorAntisymmetrization k V n) =
-      (((σ.sign : ℤ) : k)) • exteriorAntisymmetrization k V n := by
+    (permutationRepresentation (k := k) (V := V) n σ).comp (exteriorPower.toTensorPower k V n) =
+      (((σ.sign : ℤ) : k)) • exteriorPower.toTensorPower k V n := by
   classical
   apply exteriorPower.linearMap_ext
   apply AlternatingMap.ext
   intro a
   change PiTensorProduct.reindex k (fun _ : Fin n => V) σ
-      (exteriorAntisymmetrization k V n (exteriorPower.ιMulti k n a)) =
-    (((σ.sign : ℤ) : k)) • exteriorAntisymmetrization k V n (exteriorPower.ιMulti k n a)
-  simp only [exteriorAntisymmetrization_ιMulti, Units.smul_def, map_sum, map_zsmul,
+      (exteriorPower.toTensorPower k V n (exteriorPower.ιMulti k n a)) =
+    (((σ.sign : ℤ) : k)) • exteriorPower.toTensorPower k V n (exteriorPower.ιMulti k n a)
+  simp only [exteriorPower.toTensorPower_apply_ιMulti, Units.smul_def, map_sum, map_zsmul,
     PiTensorProduct.reindex_tprod]
   change (∑ π : Equiv.Perm (Fin n), (π.sign : ℤ) •
       PiTensorProduct.tprod k ((a ∘ π) ∘ σ.symm)) =
@@ -77,12 +78,12 @@ satisfies ρₙ,M(σ) ∘ (id_M ⊗ Aₙ) = sign(σ) · (id_M ⊗ Aₙ). -/
 theorem coefficientPermutationRepresentation_comp_exteriorAntisymmetrization
     (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     (coefficientPermutationRepresentation (k := k) (M := M) (V := V) n σ).comp
-      (TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n)) =
-        (((σ.sign : ℤ) : k)) • TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n) :=
+      (TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n)) =
+        (((σ.sign : ℤ) : k)) • TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n) :=
           by
   change (TensorProduct.map (LinearMap.id : M →ₗ[k] M)
     (permutationRepresentation (k := k) (V := V) n σ)).comp
-      (TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorAntisymmetrization k V n)) = _
+      (TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorPower.toTensorPower k V n)) = _
   rw [← TensorProduct.map_comp,
     LinearMap.id_comp, permutationRepresentation_comp_exteriorAntisymmetrization,
     TensorProduct.map_smul_right]
