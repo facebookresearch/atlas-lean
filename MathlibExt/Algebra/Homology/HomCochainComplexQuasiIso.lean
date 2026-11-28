@@ -58,8 +58,8 @@ theorem homCochainComplexFunctor_map_quasiIso_of_projective
 
 /-- Homotopy equivalence from a projective-chain quasi-isomorphism.
 
-For a quasi-isomorphism `f : K ⟶ L` between termwise projective natural-index chain complexes,
-construct a homotopy equivalence `K ≃ L` whose forward map is `f`. -/
+In an abelian category, a quasi-isomorphism `f : K ⟶ L` between termwise projective
+natural-index chain complexes gives a homotopy equivalence `K ≃ L` whose forward map is `f`. -/
 noncomputable def homotopyEquivOfQuasiIsoOfProjective
     {C : Type u} [Category.{v} C] [Abelian C]
     {K L : ChainComplex C ℕ} (f : K ⟶ L)
@@ -80,8 +80,8 @@ The forward map of `homotopyEquivOfQuasiIsoOfProjective f` equals the quasi-isom
 
 /-- Projective-chain quasi-isomorphism gives natural Hom cohomology isomorphisms.
 
-For a termwise projective-chain quasi-isomorphism `f : K ⟶ L`, the degree-`n` coefficient
-functors `H^n Hom(L,-)` and `H^n Hom(K,-)` are naturally isomorphic. -/
+In an abelian category, for a termwise projective-chain quasi-isomorphism `f : K ⟶ L`, the
+degree-`n` coefficient functors `H^n Hom(L,-)` and `H^n Hom(K,-)` are naturally isomorphic. -/
 noncomputable def homCochainComplexHomologyNatIsoOfProjectiveQuasiIso
     {C : Type u} [Category.{v} C] [Abelian C]
     {K L : ChainComplex C ℕ} (f : K ⟶ L)
