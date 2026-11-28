@@ -592,7 +592,6 @@
     {"slug": "model-theory", "title": "Model theory", "description": "Relations between formal theories and their structures: first-order languages of algebraic structures, quantifier elimination, categoricity and o-minimality.", "msc": ["03C10", "03C35", "03C64", "11U05"], "subfields": []}
    ]
   },
-  "MathlibExt/GameTheory/FairDivision/RobertsonWebb": {"to": "GameTheory/social-choice", "title": "Cake cutting and the Robertson–Webb model"},
   "MeasureTheory": {
    "title": "Measure Theory",
    "description": "Measure theory provides the language of size and integration underlying probability and modern analysis.",
@@ -990,6 +989,7 @@
   }
  },
  "placements": {
+  "MathlibExt/GameTheory/FairDivision/RobertsonWebb": {"to": "GameTheory/social-choice", "title": "Cake cutting and the Robertson–Webb model"},
   "MathlibExt/GameTheory/MixedNashSupport": {"to": "GameTheory/noncooperative-games", "title": "Mixed equilibrium support condition"},
   "MathlibExt/Probability/Statistics/ANOVA/NestedProjector": {"to": "Probability/linear-models-multivariate", "title": "Cochran's theorem"},
   "MathlibExt/Probability/Statistics/ANOVA/OneWay": {"to": "Probability/linear-models-multivariate", "title": "Cochran's theorem"},
