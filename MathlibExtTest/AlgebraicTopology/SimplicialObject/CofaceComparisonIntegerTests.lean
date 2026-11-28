@@ -90,13 +90,36 @@ example : (awPair A A A productPiece 0 0 0 rfl).hom
 private lemma productSquare (n : ℕ) :
     ((scalarComparison 2).app n ⊗ₘ (scalarComparison 3).app n) ≫ productPiece n =
       productPiece n ≫ (scalarComparison 6).app n := by
+  have h2 : ((scalarComparison 2).app n).hom (1 : ℤ) = (2 : ℤ) := by
+    change (2 : ℤ) • (1 : ℤ) = 2
+    norm_num
+  have h3 : ((scalarComparison 3).app n).hom (1 : ℤ) = (3 : ℤ) := by
+    change (3 : ℤ) • (1 : ℤ) = 3
+    norm_num
+  have h6 : ((scalarComparison 6).app n).hom (1 : ℤ) = (6 : ℤ) := by
+    change (6 : ℤ) • (1 : ℤ) = 6
+    norm_num
+  have h23 : (productPiece n).hom ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = (6 : ℤ) := by
+    change (TensorProduct.lid ℤ ℤ) ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 6
+    norm_num
+  have h11 : (productPiece n).hom ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = (1 : ℤ) := by
+    change (TensorProduct.lid ℤ ℤ) ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = 1
+    norm_num
+  have hLeft :
+      (((scalarComparison 2).app n ⊗ₘ (scalarComparison 3).app n) ≫ productPiece n).hom
+        ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = (6 : ℤ) := by
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_tensorHom]
+    erw [TensorProduct.map_tmul]
+    rw [h2, h3]
+    exact h23
+  have hRight : (productPiece n ≫ (scalarComparison 6).app n).hom
+      ((1 : ℤ) ⊗ₜ[ℤ] (1 : ℤ)) = (6 : ℤ) := by
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply, h11]
+    exact h6
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
-  simp [scalarComparison, productPiece, ModuleCat.hom_comp, ModuleCat.hom_smul,
-    ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
-  erw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
-  norm_num [mul_apply_eq_comp, LinearMap.id_apply]
+  exact hLeft.trans hRight.symm
 
 example :
     ((scalarComparison 2).app 0 ⊗ₘ (scalarComparison 3).app 1) ≫
