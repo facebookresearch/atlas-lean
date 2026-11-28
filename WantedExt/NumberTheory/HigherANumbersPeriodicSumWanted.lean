@@ -20,6 +20,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumFloorMulPowModEq
 public import MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits
+public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -324,37 +325,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Lemma 9 (`F_0 = 0`). -/
 theorem deltaZeroSumCorrection_zero (p d e : ℕ) : deltaZeroSumCorrection p d 0 e = 0 := by
   simp [deltaZeroSumCorrection]
-
-/-- **Digits of $m/d$ after the radix point are constant.** Let $p$ be a prime, $d$ a divisor of
-$p - 1$, and write $[p^j](x)$ for the $j$-th base-$p$ digit of a rational number $x$. For every
-positive integer $m$ and every integer $k \ge 1$, $[p^{-(k+1)}](m/d) = [p^{-k}](m/d)$; that is,
-the base-$p$ expansion of $m/d$ is periodic with period $1$ right after the radix point.
-
-The source assumes $p$ odd; for $p = 2$ only $d = 1$ occurs.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 2 (`integers-2026-A78-cor-2`). -/
-public theorem_wanted basePDigit_div_periodic_one (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    (m : ℕ) (hm : 0 < m) (k : ℤ) (hk : 1 ≤ k) :
-    basePDigit p ((m : ℚ) / d) (-(k + 1)) = basePDigit p ((m : ℚ) / d) (-k)
-
-/-- **Minimal period and delay of base-$p$ digits.** Let $p$ be a prime and $x > 0$ a rational
-number, write $[p^j](x)$ for the $j$-th base-$p$ digit of $x$, and let $L_x$ be the period and
-$D_x = -v_p(x)$ the delay of the base-$p$ expansion of $x$. For every integer $D$ and every
-natural number $L > 0$, the identity $[p^{-(k+L)}](x) = [p^{-k}](x)$ holds for all integers
-$k \ge D + 1$ if and only if $L_x$ divides $L$ and $D_x \le D$. Thus $L_x$ is the minimal period
-and $D_x$ the minimal delay of the digit sequence $k \mapsto [p^{-k}](x)$.
-
-For $v_p(x) > 0$ the delay $D_x$ is negative.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 2 (`integers-2026-A78-lem-2`). -/
-public theorem_wanted basePDigit_eventually_periodic_iff (p : ℕ) [Fact p.Prime] {x : ℚ}
-    (hx : 0 < x) (D : ℤ) {L : ℕ} (hL : 0 < L) :
-    (∀ k : ℤ, D + 1 ≤ k → basePDigit p x (-(k + L)) = basePDigit p x (-k)) ↔
-      basePPeriod p x ∣ L ∧ basePDelay p x ≤ D
 
 /-- **A digit criterion for $\delta(i) = 1$.** Let $p$ be a prime, $d$ a divisor of $p - 1$ and
 $\tau = (p + 1)/d$. For a rational $t$ and an integer $k$ write $[p^k](t)$ for the $k$-th base-$p$
