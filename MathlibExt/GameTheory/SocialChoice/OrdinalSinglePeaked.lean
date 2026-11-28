@@ -74,21 +74,21 @@ abbrev Rule (V : Type*) [Finite V] (a b : ℝ) := (V → OrdinalSinglePeaked a b
 
 namespace Rule
 
-variable {V : Type*} [Finite V]
+variable {V : Type*}
 
 /-- **Strategy-proofness on the single-peaked domain.** For a finite electorate `V`, at any true
 profile `P`, no voter `i` strictly prefers the result of a profile `Q` that agrees with `P` off `i`,
 according to `P i`. Both profiles are on the ordinal single-peaked domain on `[a, b]`; tied
 outcomes are not a profitable deviation. With no voters the condition is vacuous. See Schummer
 and Vohra, §10.2, p. 245. -/
-def IsStrategyProof (f : Rule V a b) : Prop :=
+def IsStrategyProof [Finite V] (f : (V → OrdinalSinglePeaked a b) → Set.Icc a b) : Prop :=
   ∀ (P : V → OrdinalSinglePeaked a b) (i : V) (Q : V → OrdinalSinglePeaked a b),
     Set.EqOn P Q {i}ᶜ → ¬ (P i).order.lt (f P) (f Q)
 
 /-- **Common-peak unanimity.** For a finite electorate `V`, at every profile on `[a, b]` and
 for every point `p` of the interval, if each voter has peak `p`, the rule chooses `p`. With no
 voters the premise holds for every `p` (Schummer and Vohra, §10.2, p. 245). -/
-def IsUnanimous (f : Rule V a b) : Prop :=
+def IsUnanimous [Finite V] (f : (V → OrdinalSinglePeaked a b) → Set.Icc a b) : Prop :=
   ∀ P p, (∀ i, (P i).peak = p) → f P = p
 
 /-- **Pareto optimality on the single-peaked domain.** For a finite electorate `V`, at every
@@ -96,9 +96,51 @@ profile on `[a, b]` there is no alternative in the interval that all voters weak
 chosen point and that at least one voter strictly prefers. With no voters there is no strict
 improver. This is the weak-for-all, strict-for-some improvement convention for the rule property
 discussed by Schummer and Vohra, §10.2, p. 245. -/
-def IsParetoOptimal (f : Rule V a b) : Prop :=
+def IsParetoOptimal [Finite V] (f : (V → OrdinalSinglePeaked a b) → Set.Icc a b) : Prop :=
   ∀ (P : V → OrdinalSinglePeaked a b),
     ¬ ∃ y, (∀ i, (P i).order.le (f P) y) ∧ (∃ i, (P i).order.lt (f P) y)
+
+/-- **Strategy-proofness as weak dominance.** For a finite electorate on `[a, b]`, a rule
+is strategy-proof exactly when each voter weakly prefers the truthful outcome to every outcome
+obtainable by changing only that voter's report, under that voter's true preference. -/
+theorem isStrategyProof_iff_weakly_prefers_truth [Finite V]
+    (f : (V → OrdinalSinglePeaked a b) → Set.Icc a b) :
+    IsStrategyProof f ↔ ∀ (P : V → OrdinalSinglePeaked a b) (i : V) Q,
+      (∀ j, j ≠ i → P j = Q j) → (P i).order.le (f Q) (f P) := by
+  constructor
+  · intro hf P i Q hEq
+    rcases (P i).total.total (f Q) (f P) with hle | hle
+    · exact hle
+    · by_contra hnle
+      exact hf P i Q (fun _ hj => hEq _ (Set.mem_compl_singleton_iff.mp hj))
+        (((P i).order.lt_iff_le_not_ge _ _).mpr ⟨hle, hnle⟩)
+  · intro hf P i Q hEq hlt
+    exact (((P i).order.lt_iff_le_not_ge _ _).mp hlt).2
+      (hf P i Q (fun _ hj => hEq (Set.mem_compl_singleton_iff.mpr hj)))
+
+/-- **Unanimity via the set of reported peaks.** For a finite electorate on `[a, b]`, a rule
+is unanimous exactly when it chooses `p` whenever the set of reported peaks is contained in
+`{p}`. This includes an empty set of reported peaks. -/
+theorem isUnanimous_iff_range_peak_subset [Finite V]
+    (f : (V → OrdinalSinglePeaked a b) → Set.Icc a b) :
+    IsUnanimous f ↔ ∀ (P : V → OrdinalSinglePeaked a b) p,
+      Set.range (fun i => (P i).peak) ⊆ {p} → f P = p := by
+  simp only [IsUnanimous, Set.range_subset_iff, Set.mem_singleton_iff]
+
+/-- **Pareto optimality via indifference.** For a finite electorate on `[a, b]`, a rule is
+Pareto optimal exactly when any alternative that everyone weakly prefers to the outcome is
+also weakly dispreferred to it by everyone, so everyone is indifferent. -/
+theorem isParetoOptimal_iff_indifferent [Finite V]
+    (f : (V → OrdinalSinglePeaked a b) → Set.Icc a b) :
+    IsParetoOptimal f ↔ ∀ (P : V → OrdinalSinglePeaked a b) y,
+      (∀ i, (P i).order.le (f P) y) → ∀ i, (P i).order.le y (f P) := by
+  constructor
+  · intro hf P y hweak i
+    by_contra hnle
+    exact hf P ⟨y, hweak, i, ((P i).order.lt_iff_le_not_ge _ _).mpr ⟨hweak i, hnle⟩⟩
+  · intro hf P
+    rintro ⟨y, hweak, i, hlt⟩
+    exact (((P i).order.lt_iff_le_not_ge _ _).mp hlt).2 (hf P y hweak i)
 
 end Rule
 
@@ -118,6 +160,12 @@ def SinglePeakedProfile.toOrdinalSinglePeaked {V : Type*} {a b : ℝ}
   lt_of_peak_le_of_lt := by
     intro x y hp h
     exact P.lt_of_peak_le_of_lt i x y hp h
+
+/- The utility-to-ordinal conversion preserves the reported peak. -/
+theorem SinglePeakedProfile.toOrdinalSinglePeaked_peak {V : Type*} {a b : ℝ}
+    (P : SinglePeakedProfile V (Set.Icc a b)) (i : V) :
+    (P.toOrdinalSinglePeaked i).peak = P.peak i :=
+  rfl
 
 /-- **Weak preference and utility gains.** In voter `i`'s ordinal preference induced by a
 single-peaked utility profile `P` on `[a, b]`, moving from `x` to `y` is a weak improvement
