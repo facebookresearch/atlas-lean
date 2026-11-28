@@ -18,7 +18,8 @@ sites `0`–`2`, read `1` shows `1, 0, 0` at sites `1`–`3`), with error probab
 everywhere. The tests check its spanning sets, coverage and cost, the number of allele flips,
 and, through the main results, that the max-sum value at the root is `6 log (9/10)`: the
 haplotype `0100` with both reads from it explains all six entries. Boundary cases: no reads and
-no sites, and an error probability `0`, which makes a log-likelihood `⊥`.
+no sites, sites with no reads, which still cost time, and an error probability `0`, which makes a
+log-likelihood `⊥`.
 -/
 
 set_option autoImplicit false
@@ -43,13 +44,14 @@ example : table3.spanning 4 = ∅ := by decide
 
 example : table3.coverage = 2 := by decide
 
--- The cost is `∑_j |R_j| 2^(|R_j| + 1) = 4 + 16 + 16 + 4`, below `m κ 2^(κ + 1) = 64`.
-example : table3.maxSumTimed.time = 40 := by
+-- Site `j` costs `(|R_j| + 1) 2^(|R_j| + 1) + 2^|R_j ∩ R_{j+1}| + 1`: `11 + 29 + 27 + 10`, below
+-- `3 m κ 2^(κ + 1) = 192`. The term evaluations alone are `4 + 16 + 16 + 4 = 40`.
+example : table3.maxSumTimed.time = 77 := by
   rw [maxSumTimed_time]
   decide
 
-example : table3.maxSumTimed.time ≤ 4 * table3.coverage * 2 ^ (table3.coverage + 1) :=
-  table3.maxSumTimed_time_le
+example : table3.maxSumTimed.time ≤ 3 * 4 * table3.coverage * 2 ^ (table3.coverage + 1) :=
+  table3.maxSumTimed_time_le (by norm_num)
 
 private def h₀ : Fin 4 → Bool := ![false, true, false, false]
 
@@ -129,6 +131,20 @@ example : (univ : Finset ((Fin 0 → Bool) × (Fin 0 → Bool))).sup
     (fun p => empty.logLikelihood p.1 p.2) = 0 := by
   rw [empty.sup_logLikelihood_eq_message]
   rfl
+
+private def noReads : ReadData 0 3 where
+  allele i _ := i.elim0
+  err i _ := i.elim0
+  err_nonneg i _ := i.elim0
+  err_lt_one i _ := i.elim0
+  covers i := i.elim0
+
+-- With no reads the coverage is `0`, but each site still costs `2 + 1 + 1 = 4` units.
+example : noReads.coverage = 0 := by decide
+
+example : noReads.maxSumTimed.time = 12 := by
+  rw [maxSumTimed_time]
+  decide
 
 private noncomputable def exact : ReadData 1 1 where
   allele _ _ := some true

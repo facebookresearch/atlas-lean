@@ -43,10 +43,12 @@ Main results:
 * `ReadData.logLikelihood_backtrack`: backtracking through stored argmaxes recovers a maximum
   likelihood haplotype and read origins.
 * `ReadData.maxSumTimed_ret`, `ReadData.maxSumTimed_time_le`: the tabulated algorithm returns
-  that maximum after `∑_j |R_j| 2^(|R_j| + 1) ≤ m κ 2^(κ + 1)` steps, `κ` the coverage.
+  that maximum, and with at least one read it takes at most `3 m κ 2^(κ + 1)` units of time in
+  the cost model below, `κ` being the coverage.
 * `ReadData.likelihood_not`, `ReadData.sup_log_jointProb`: the likelihood is invariant under
-  complementing the haplotype and the origins, and with the priors the maximum of the joint law is
-  the maximum likelihood times the prior mass `2^(-(n + m - 1))`.
+  complementing the haplotype and the origins, and, when there is at least one site, with the
+  priors the maximum of the joint law is the maximum likelihood times the prior mass
+  `2^(-(n + m - 1))`.
 * `ReadData.logLikelihood_eq_of_err_eq`, `ReadData.forall_logLikelihood_le_iff_isMEC`: with a
   constant error probability `q ∈ (0, 1/2)`, the log-likelihood is a constant minus
   `log ((1 - q) / q)` times the number of allele flips, so maximum likelihood is minimum error
@@ -55,13 +57,21 @@ Main results:
 
 ## Cost model
 
-`maxSumTimed` counts only evaluations of terms `log P(o_ij | r_i, h_j)`, one unit for each term
-that a site score adds. Maxima, the addition of the previous message, and the construction and
-lookup of message tables are not charged, so a site that no read spans costs nothing, and with no
-reads the cost is `0`. Message `j + 1` takes a value
-for each of the `2^|R_j ∩ R_{j+1}|` assignments of the reads spanning `j` and `j + 1`,
-maximising over the `2` alleles `h_j` and the `2^|R_j \ R_{j+1}|` assignments of the other reads
-spanning `j`, each a sum of `|R_j|` terms: `|R_j| 2^(|R_j| + 1)` units in all.
+`maxSumTimed` keeps each message in a table indexed by the assignments of origins to the reads
+it depends on, and assumes that evaluating a term `log P(o_ij | r_i, h_j)` (with the membership
+test that gives `r_i`), reading or writing a table entry, and adding or comparing two values each
+take constant time, as with arrays indexed by the assignments' bit vectors. It charges one unit
+for each term that a site score adds; one for each candidate `(h_j, U)` of a message value, for
+reading the previous message, adding it to the site score and comparing the sum with the best
+value so far; one for storing each message value; and one for each site. Reading the root value
+`M_m(∅)` at the end is not charged. Message `j + 1` has a
+value for each of the `2^|R_j ∩ R_{j+1}|` assignments of the reads spanning `j` and `j + 1`,
+maximised over the `2 · 2^|R_j \ R_{j+1}|` choices of `h_j` and of the origins of the other reads
+spanning `j`, and each candidate's site score adds `|R_j|` terms (Section 4.3.3 counts these
+`|R_j| 2^(|R_j| + 1)` term evaluations). Site `j` therefore costs
+`(|R_j| + 1) 2^(|R_j| + 1) + 2^|R_j ∩ R_{j+1}| + 1` units (`maxSumTimed_time`). With at least one
+read the coverage `κ` is at least `1` and the total is at most `3 m κ 2^(κ + 1)`; with no reads
+each site still costs `4` units, so the bound needs a read.
 -/
 
 @[expose] public section
@@ -222,7 +232,11 @@ spanning $j$ but not $j + 1$, and $(\sigma \cup U) \cap R_{j-1}$ is the restrict
 $\sigma \cup U$ to the reads spanning $j - 1$ and $j$, the argument of $M_j$ (for $j = 0$ it
 is not used). With the sites numbered from $1$, as in the source, $M_j$ is the message from
 cluster $j$ to cluster $j + 1$. Since no read spans site $m$, $M_m(\emptyset)$ maximizes over
-$h_{m-1}$ and all origins of $R_{m-1}$, the source's final expression. -/
+$h_{m-1}$ and all origins of $R_{m-1}$, the source's final expression. These messages hold
+log-likelihoods only: the source's first message also fixes $h_1 = 0$, its prior, where $M_1$
+here maximizes over both alleles, so entries of the messages can differ from the source's; the
+values at the root agree, since complementing the haplotype and all the origins leaves every
+factor of the likelihood unchanged (`likelihood_not`). -/
 noncomputable def message : ℕ → Finset (Fin n) → EReal
   | 0, _ => 0
   | j + 1, σ => ((univ : Finset Bool) ×ˢ (D.spanning j \ D.spanning (j + 1)).powerset).sup
@@ -527,10 +541,12 @@ are not constrained. -/
 structure ArgmaxTable (D : ReadData n m) where
   /-- The stored allele `h_j` and origins `U` for the argument `σ` of `M_{j+1}`. -/
   pick : ℕ → Finset (Fin n) → Bool × Finset (Fin n)
-  /-- The stored origins are those of reads spanning `j` but not `j + 1`. -/
+  /-- For a site `j < m` and an assignment `σ ⊆ R_j ∩ R_{j+1}`, the stored origins are those of
+  reads spanning `j` but not `j + 1`. -/
   pick_subset : ∀ j < m, ∀ σ ⊆ D.spanning j ∩ D.spanning (j + 1),
     (pick j σ).2 ⊆ D.spanning j \ D.spanning (j + 1)
-  /-- The stored choice attains the maximum defining `M_{j+1}(σ)`. -/
+  /-- For a site `j < m` and an assignment `σ ⊆ R_j ∩ R_{j+1}`, the stored choice attains the
+  maximum defining `M_{j+1}(σ)`. -/
   pick_eq : ∀ j < m, ∀ σ ⊆ D.spanning j ∩ D.spanning (j + 1),
     D.siteScore j (σ ∪ (pick j σ).2) (pick j σ).1 +
       D.message j ((σ ∪ (pick j σ).2) ∩ D.spanning (j - 1)) = D.message (j + 1) σ
@@ -559,9 +575,10 @@ noncomputable def arg (j : ℕ) : Finset (Fin n) :=
 termination_by m - j
 decreasing_by omega
 
-/-- **Backtracked origins at a site.** The origins $\sigma_{j+1} \cup U$ of the reads
-spanning site $j$ that backtracking chooses, $(b, U)$ being the stored choice for
-$\sigma_{j+1}$ (as a subset: the reads with origin $1$). -/
+/-- **Backtracked origins at a site.** For a site $j < m$, the origins $\sigma_{j+1} \cup U$ of
+the reads spanning $j$ that backtracking chooses, $(b, U)$ being the stored choice for
+$\sigma_{j+1}$ (as a subset: the reads with origin $1$). For $j \ge m$ the value is not
+meaningful. -/
 noncomputable def origins (j : ℕ) : Finset (Fin n) := A.arg (j + 1) ∪ (A.pick j (A.arg (j + 1))).2
 
 /-- **Backtracked haplotype.** The stored allele $h_j$ for the argument $\sigma_{j+1}$ that
@@ -643,24 +660,29 @@ noncomputable def siteScoreTimed (j : ℕ) (T : Finset (Fin n)) (b : Bool) : Tim
 /-- **One max-sum message value, with its cost.** Given the table `prev` of the previous
 message $M_j$, the value $M_{j+1}(\sigma)$: the maximum over the alleles $b$ and the
 $U \subseteq R_j \setminus R_{j+1}$ of the site score (`siteScoreTimed`) plus
-$M_j((\sigma \cup U) \cap R_{j-1})$, looked up in `prev`. -/
+$M_j((\sigma \cup U) \cap R_{j-1})$, read from `prev`, at a cost of one unit per candidate
+$(b, U)$ for that read, the addition and the comparison. -/
 noncomputable def messageTimed (j : ℕ) (prev : Finset (Fin n) → EReal) (σ : Finset (Fin n)) :
     TimeM ℕ EReal :=
   ((univ : Finset Bool) ×ˢ (D.spanning j \ D.spanning (j + 1)).powerset).toList.foldlM
     (fun best p => do
       let s ← D.siteScoreTimed j (σ ∪ p.2) p.1
+      TimeM.tick 1
       pure (max best (s + prev ((σ ∪ p.2) ∩ D.spanning (j - 1))))) ⊥
 
 /-- **Max-sum message tables, with their cost.** The table of $M_0 \equiv 0$, and, from
 the table of $M_j$, the table of $M_{j+1}$, which stores `messageTimed` for each assignment
-$\sigma \subseteq R_j \cap R_{j+1}$ (and $\bot$ elsewhere). -/
+$\sigma \subseteq R_j \cap R_{j+1}$ (and $\bot$ elsewhere), at a cost of one unit for the site
+and one for storing each value. -/
 noncomputable def tableTimed : ℕ → TimeM ℕ (Finset (Fin n) → EReal)
   | 0 => pure fun _ => 0
   | j + 1 => do
       let prev ← tableTimed j
+      TimeM.tick 1
       (D.spanning j ∩ D.spanning (j + 1)).powerset.toList.foldlM
         (fun tbl σ => do
           let v ← D.messageTimed j prev σ
+          TimeM.tick 1
           pure (Function.update tbl σ v)) fun _ => ⊥
 
 /-- **Max-sum message passing, with its cost.** Compute the message tables up to $M_m$ and
@@ -695,14 +717,14 @@ private theorem foldlM_max {α : Type*} [DecidableEq α] (G : EReal → α → T
       simp [max_assoc]
 
 private theorem foldlM_update {α β : Type} [DecidableEq α] (G : (α → β) → α → TimeM ℕ (α → β))
-    (K : α → TimeM ℕ β) (hG : ∀ tbl a, (G tbl a).ret = Function.update tbl a (K a).ret)
-    (hc : ∀ tbl a, (G tbl a).time = (K a).time) :
+    (K : α → TimeM ℕ β) (c : α → ℕ) (hG : ∀ tbl a, (G tbl a).ret = Function.update tbl a (K a).ret)
+    (hc : ∀ tbl a, (G tbl a).time = c a) :
     ∀ (l : List α) (tbl : α → β),
       (∀ x, (l.foldlM G tbl).ret x = if x ∈ l then (K x).ret else tbl x) ∧
-      (l.foldlM G tbl).time = (l.map fun a => (K a).time).sum
+      (l.foldlM G tbl).time = (l.map c).sum
   | [], tbl => by simp
   | a :: l, tbl => by
-      obtain ⟨h1, h2⟩ := foldlM_update G K hG hc l (G tbl a).ret
+      obtain ⟨h1, h2⟩ := foldlM_update G K c hG hc l (G tbl a).ret
       rw [List.foldlM_cons, TimeM.ret_bind, TimeM.time_bind, h2, hc]
       refine ⟨fun x => ?_, by simp⟩
       rw [h1, hG]
@@ -725,15 +747,18 @@ theorem messageTimed_ret_time (j : ℕ) (prev : Finset (Fin n) → EReal) (σ : 
       (D.spanning j \ D.spanning (j + 1)).powerset).sup (fun p =>
         D.siteScore j (σ ∪ p.2) p.1 + prev ((σ ∪ p.2) ∩ D.spanning (j - 1))) ∧
     (D.messageTimed j prev σ).time =
-      2 * 2 ^ #(D.spanning j \ D.spanning (j + 1)) * #(D.spanning j) := by
+      2 * 2 ^ #(D.spanning j \ D.spanning (j + 1)) * (#(D.spanning j) + 1) := by
   have H := foldlM_max (fun best p => do
       let s ← D.siteScoreTimed j (σ ∪ p.2) p.1
+      TimeM.tick 1
       pure (max best (s + prev ((σ ∪ p.2) ∩ D.spanning (j - 1)))))
     (fun p => D.siteScore j (σ ∪ p.2) p.1 + prev ((σ ∪ p.2) ∩ D.spanning (j - 1)))
-    (fun _ => #(D.spanning j))
-    (fun best p => by rw [TimeM.ret_bind, TimeM.ret_pure, (D.siteScoreTimed_ret_time _ _ _).1])
+    (fun _ => #(D.spanning j) + 1)
     (fun best p => by
-      rw [TimeM.time_bind, TimeM.time_pure, add_zero, (D.siteScoreTimed_ret_time _ _ _).2])
+      rw [TimeM.ret_bind, TimeM.ret_bind, TimeM.ret_pure, (D.siteScoreTimed_ret_time _ _ _).1])
+    (fun best p => by
+      rw [TimeM.time_bind, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero,
+        (D.siteScoreTimed_ret_time _ _ _).2])
     ((univ : Finset Bool) ×ˢ (D.spanning j \ D.spanning (j + 1)).powerset).toList ⊥
   refine ⟨?_, ?_⟩
   · rw [messageTimed, H.1, toList_toFinset, bot_sup_eq]
@@ -745,8 +770,13 @@ theorem tableTimed_ret : ∀ (j : ℕ) (σ : Finset (Fin n)),
   | 0, σ, _ => by simp [tableTimed, message]
   | j + 1, σ, hσ => by
       have hσ' : σ ⊆ D.spanning j ∩ D.spanning (j + 1) := by simpa using hσ
-      rw [tableTimed, TimeM.ret_bind, ((foldlM_update _ (D.messageTimed j (D.tableTimed j).ret)
-        (fun _ _ => rfl) (fun _ _ => add_zero _) _ _).1 σ), ite_eq_left (by simpa using hσ'),
+      have H := foldlM_update (fun tbl σ => do
+          let v ← D.messageTimed j (D.tableTimed j).ret σ
+          TimeM.tick 1
+          pure (Function.update tbl σ v)) (D.messageTimed j (D.tableTimed j).ret)
+        (fun σ => (D.messageTimed j (D.tableTimed j).ret σ).time + 1) (fun _ _ => rfl)
+        (fun _ _ => by simp) (D.spanning j ∩ D.spanning (j + 1)).powerset.toList fun _ => ⊥
+      rw [tableTimed, TimeM.ret_bind, TimeM.ret_bind, H.1 σ, ite_eq_left (by simpa using hσ'),
         (D.messageTimed_ret_time _ _ _).1, message]
       refine sup_congr rfl fun p hp => ?_
       simp only [mem_product, mem_univ, mem_powerset, true_and] at hp
@@ -757,11 +787,18 @@ theorem tableTimed_ret : ∀ (j : ℕ) (σ : Finset (Fin n)),
         exact union_subset (hσ'.trans inter_subset_left) (hp.trans sdiff_subset)
 
 theorem tableTimed_time : ∀ j : ℕ,
-    (D.tableTimed j).time = ∑ t ∈ range j, #(D.spanning t) * 2 ^ (#(D.spanning t) + 1)
+    (D.tableTimed j).time = ∑ t ∈ range j, ((#(D.spanning t) + 1) * 2 ^ (#(D.spanning t) + 1) +
+      2 ^ #(D.spanning t ∩ D.spanning (t + 1)) + 1)
   | 0 => by simp [tableTimed]
   | j + 1 => by
-      rw [tableTimed, TimeM.time_bind, (foldlM_update _ (D.messageTimed j (D.tableTimed j).ret)
-        (fun _ _ => rfl) (fun _ _ => add_zero _) _ _).2, tableTimed_time j, sum_range_succ]
+      have H := foldlM_update (fun tbl σ => do
+          let v ← D.messageTimed j (D.tableTimed j).ret σ
+          TimeM.tick 1
+          pure (Function.update tbl σ v)) (D.messageTimed j (D.tableTimed j).ret)
+        (fun σ => (D.messageTimed j (D.tableTimed j).ret σ).time + 1) (fun _ _ => rfl)
+        (fun _ _ => by simp) (D.spanning j ∩ D.spanning (j + 1)).powerset.toList fun _ => ⊥
+      rw [tableTimed, TimeM.time_bind, TimeM.time_bind, TimeM.time_tick, H.2, tableTimed_time j,
+        sum_range_succ]
       congr 1
       simp only [(D.messageTimed_ret_time _ _ _).2, List.map_const', List.sum_replicate,
         length_toList, card_powerset, smul_eq_mul]
@@ -773,15 +810,37 @@ theorem maxSumTimed_ret : D.maxSumTimed.ret = D.message m ∅ := by
   exact D.tableTimed_ret m ∅ (by rcases Nat.eq_zero_or_pos m with h | h <;> simp [h])
 
 theorem maxSumTimed_time :
-    D.maxSumTimed.time = ∑ t ∈ range m, #(D.spanning t) * 2 ^ (#(D.spanning t) + 1) := by
+    D.maxSumTimed.time = ∑ t ∈ range m, ((#(D.spanning t) + 1) * 2 ^ (#(D.spanning t) + 1) +
+      2 ^ #(D.spanning t ∩ D.spanning (t + 1)) + 1) := by
   rw [maxSumTimed, TimeM.time_bind, TimeM.time_pure, add_zero, tableTimed_time]
 
-theorem maxSumTimed_time_le : D.maxSumTimed.time ≤ m * D.coverage * 2 ^ (D.coverage + 1) := by
-  rw [maxSumTimed_time, mul_assoc]
-  refine le_trans (sum_le_sum fun t ht => ?_) (by rw [sum_const, card_range, smul_eq_mul])
-  have hc : #(D.spanning t) ≤ D.coverage :=
+theorem one_le_coverage (hn : 0 < n) : 1 ≤ D.coverage := by
+  obtain ⟨j, hj⟩ := D.covered_nonempty ⟨0, hn⟩
+  have hi := D.mem_spanning_of_mem_covered hj
+  exact (card_pos.2 ⟨_, hi⟩).trans_le (le_sup (f := fun j : Fin m => #(D.spanning j)) (mem_univ j))
+
+theorem maxSumTimed_time_le (hn : 0 < n) :
+    D.maxSumTimed.time ≤ 3 * m * D.coverage * 2 ^ (D.coverage + 1) := by
+  have hκ := D.one_le_coverage hn
+  rw [maxSumTimed_time]
+  refine (sum_le_sum (g := fun _ => 3 * D.coverage * 2 ^ (D.coverage + 1)) fun t ht => ?_).trans
+    (le_of_eq ?_)
+  swap
+  · rw [sum_const, card_range, smul_eq_mul]
+    ring
+  have hk : #(D.spanning t) ≤ D.coverage :=
     le_sup (f := fun j : Fin m => #(D.spanning j)) (mem_univ ⟨t, mem_range.1 ht⟩)
-  exact Nat.mul_le_mul hc (Nat.pow_le_pow_right two_pos (by omega))
+  have hs : #(D.spanning t ∩ D.spanning (t + 1)) ≤ D.coverage :=
+    (card_le_card inter_subset_left).trans hk
+  have h1 : (#(D.spanning t) + 1) * 2 ^ (#(D.spanning t) + 1) ≤
+      (D.coverage + 1) * 2 ^ (D.coverage + 1) :=
+    Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right two_pos (by omega))
+  have h2 : 2 ^ #(D.spanning t ∩ D.spanning (t + 1)) ≤ 2 ^ D.coverage :=
+    Nat.pow_le_pow_right two_pos hs
+  have h3 : 1 ≤ 2 ^ D.coverage := Nat.one_le_two_pow
+  have h4 : 2 ^ (D.coverage + 1) = 2 * 2 ^ D.coverage := by ring
+  rw [h4] at h1 ⊢
+  nlinarith
 
 /-! ### The junction tree -/
 
@@ -977,9 +1036,11 @@ theorem sup_log_jointProb (hm : 0 < m) :
 and 5.1). Let $n$ reads and $m$ heterozygous sites, numbered from $0$, be given by a phasing
 matrix $M \in \{0, 1, -\}^{n \times m}$ and an error matrix $Q \in [0, 1)^{n \times m}$, every
 read covering a site. Let $\mathrm{Po}(i) = \{j : M_{ij} \ne -\}$,
-$R_j = \{i : \min \mathrm{Po}(i) \le j \le \max \mathrm{Po}(i)\}$, $\kappa = \max_j |R_j|$, and
-$P(o_{ij} = M_{ij} \mid r_i, h_j)$ equal to $1 - Q_{ij}$ if $M_{ij} = h_j(r_i)$ and to $Q_{ij}$
-otherwise, where $h_j(r_i)$ is $h_j$ if $r_i = 0$ and $1 - h_j$ if $r_i = 1$. Then:
+$R_j = \{i : \min \mathrm{Po}(i) \le j \le \max \mathrm{Po}(i)\}$, $\kappa = \max_j |R_j|$, and, for
+$j \in \mathrm{Po}(i)$, $P(o_{ij} = M_{ij} \mid r_i, h_j)$ equal to $1 - Q_{ij}$ if
+$M_{ij} = h_j(r_i)$ and to $Q_{ij}$ if $M_{ij} \ne h_j(r_i)$, where $h_j(r_i)$ is $h_j$ if $r_i = 0$
+and $1 - h_j$ if $r_i = 1$; an entry $M_{ij} = -$ gives no factor (the neutral factor $1$).
+Then:
 
 1. **Junction tree.** Every factor of the joint law $P(r, h, o)$ (the factors
    $P(o_{ij} \mid r_i, h_j)$ for $j \in \mathrm{Po}(i)$ and the priors $P(r_i)$, $P(h_j)$) has its
@@ -993,8 +1054,12 @@ otherwise, where $h_j(r_i)$ is $h_j$ if $r_i = 0$ and $1 - h_j$ if $r_i = 1$. Th
    value that the max-sum messages (`ReadData.message`) take at the root.
 4. **Backtracking.** Stored argmaxes of the messages exist, and for any of them the backtracked
    haplotype and read origins attain that maximum.
-5. **Running time.** The tabulated algorithm returns $M_m(\emptyset)$ after at most
-   $m \kappa 2^{\kappa + 1}$ evaluations of terms $\log P(o_{ij} \mid r_i, h_j)$.
+5. **Running time.** The tabulated algorithm returns $M_m(\emptyset)$, and with at least one
+   read it takes at most $3 m \kappa 2^{\kappa + 1}$ units of time, in the module's cost model:
+   one unit for each evaluation of a term $\log P(o_{ij} \mid r_i, h_j)$, for each candidate
+   $(h_j, U)$ of a message value (reading the previous message, one addition and one
+   comparison), for each stored message value and for each site, table access taking constant
+   time.
 6. **Minimum error correction.** If $Q_{ij} = q$ for all $i, j$, with $0 < q < 1/2$, then
    $\log P(o = M \mid r, h) = N \log(1 - q) - \log\frac{1 - q}{q} \cdot
    \#\{(i, j) : j \in \mathrm{Po}(i),\ M_{ij} \ne h_j(r_i)\}$, where
@@ -1013,7 +1078,7 @@ theorem maxSum_haplotyping :
     (Nonempty D.ArgmaxTable ∧
       ∀ A : D.ArgmaxTable, D.logLikelihood A.hap A.origin = D.message m ∅) ∧
     (D.maxSumTimed.ret = D.message m ∅ ∧
-      D.maxSumTimed.time ≤ m * D.coverage * 2 ^ (D.coverage + 1)) ∧
+      (0 < n → D.maxSumTimed.time ≤ 3 * m * D.coverage * 2 ^ (D.coverage + 1))) ∧
     ∀ q : ℝ, 0 < q → q < 1 / 2 → (∀ i j, D.err i j = q) →
       (∀ h r, D.logLikelihood h r = ((∑ i, #(D.covered i) : ℕ) * Real.log (1 - q) -
         Real.log ((1 - q) / q) * D.flips h r : ℝ)) ∧
@@ -1021,7 +1086,7 @@ theorem maxSum_haplotyping :
   ⟨⟨fun _ => D.exists_scope_subset_cluster, fun _ _ _ _ => D.mem_cluster_of_le⟩,
     ⟨D.likelihood_not, D.sup_log_jointProb⟩, D.sup_logLikelihood_eq_message,
     ⟨D.nonempty_argmaxTable, D.logLikelihood_backtrack⟩,
-    ⟨D.maxSumTimed_ret, D.maxSumTimed_time_le⟩,
+    ⟨D.maxSumTimed_ret, fun hn => D.maxSumTimed_time_le hn⟩,
     fun _ hq0 hq hQ => ⟨D.logLikelihood_eq_of_err_eq hq0 (by linarith) hQ,
       D.forall_logLikelihood_le_iff_isMEC hq0 hq hQ⟩⟩
 
