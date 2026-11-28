@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Matrix.ElementaryRowOperations
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.LinearAlgebra.Matrix.CharP
@@ -32,8 +33,9 @@ import Mathlib.Tactic.FinCases
   `GL₂(𝔽_ℓ)` whose order is divisible by `ℓ`, such that every `G`-stable line of `𝔽_ℓ²` has a
   `G`-stable complement. Then `G` contains `SL₂(𝔽_ℓ)`.
 * `Matrix.GeneralLinearGroup.mem_closure_transvections`: over any field `F`, every element of
-  `SL₂(F)` is a product of the elementary transvections `!![1, x; 0, 1]` and `!![1, 0; x, 1]`,
-  the case `n = 2` of the generation of `SL_n(F)` by elementary transvections.
+  `SL₂(F)` is a product of the elementary transvections `!![1, x; 0, 1]` and `!![1, 0; x, 1]`
+  (Mathlib's `Matrix.GeneralLinearGroup.transvection`), the case `n = 2` of the generation of
+  `SL_n(F)` by elementary transvections, from Mathlib's `Matrix.SL2.transvection_induction`.
 
 Proof: by Cauchy's theorem `G` has an element `u` of order `ℓ`, and `u - 1` is a nonzero
 square-zero matrix (`sub_one_mul_self_eq_zero_of_orderOf_eq`), so `u` is a transvection fixing a
@@ -46,9 +48,11 @@ transvections.
 ## References
 
 * A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
-  Forum Math. Sigma 4 (2016), e4: Proposition 3.1, p. 10, first sentence.
+  Forum Math. Sigma 4 (2016), e4: Proposition 3.1, p. 10, first sentence (for odd `ℓ`, `G` lies
+  in a Borel subgroup, up to conjugacy, or contains `SL₂(𝔽_ℓ)`).
 * P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: démonstration of Proposition 7.2, p. 524, condition (a).
+  (1974), 507–530: démonstration of Proposition 7.2, p. 524, alternative (a), the containment
+  of `SL₂`.
 -/
 
 @[expose] public section
@@ -62,112 +66,94 @@ namespace Matrix.GeneralLinearGroup
 variable {F : Type*} [Field F]
 
 /-- **Upper elementary transvection.** For $x \in F$, the matrix
-$\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix}$ of $\mathrm{GL}_2(F)$. -/
-def upperTransvection (x : F) : GL (Fin 2) F :=
-  mkOfDetNeZero !![1, x; 0, 1] (by simp [Matrix.det_fin_two])
+$\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix}$ of $\mathrm{GL}_2(F)$: Mathlib's
+`Matrix.GeneralLinearGroup.transvection` at the position $(0, 1)$. -/
+abbrev upperTransvection (x : F) : GL (Fin 2) F :=
+  Matrix.GeneralLinearGroup.transvection (R := F) (0 : Fin 2) 1 (by decide) x
 
 /-- **Lower elementary transvection.** For $x \in F$, the matrix
-$\begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}$ of $\mathrm{GL}_2(F)$. -/
-def lowerTransvection (x : F) : GL (Fin 2) F :=
-  mkOfDetNeZero !![1, 0; x, 1] (by simp [Matrix.det_fin_two])
+$\begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}$ of $\mathrm{GL}_2(F)$: Mathlib's
+`Matrix.GeneralLinearGroup.transvection` at the position $(1, 0)$. -/
+abbrev lowerTransvection (x : F) : GL (Fin 2) F :=
+  Matrix.GeneralLinearGroup.transvection (R := F) (1 : Fin 2) 0 (by decide) x
 
 /-- The matrix of `upperTransvection x`. -/
 theorem coe_upperTransvection (x : F) :
-    (upperTransvection x : Matrix (Fin 2) (Fin 2) F) = !![1, x; 0, 1] := rfl
+    (upperTransvection x : Matrix (Fin 2) (Fin 2) F) = !![1, x; 0, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.GeneralLinearGroup.transvection, Matrix.transvection]
 
 /-- The matrix of `lowerTransvection x`. -/
 theorem coe_lowerTransvection (x : F) :
-    (lowerTransvection x : Matrix (Fin 2) (Fin 2) F) = !![1, 0; x, 1] := rfl
+    (lowerTransvection x : Matrix (Fin 2) (Fin 2) F) = !![1, 0; x, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.GeneralLinearGroup.transvection, Matrix.transvection]
 
 /-- Powers of an upper elementary transvection: the $k$-th power of
 $\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix}$ is
-$\begin{pmatrix} 1 & kx \\ 0 & 1 \end{pmatrix}$. -/
+$\begin{pmatrix} 1 & kx \\ 0 & 1 \end{pmatrix}$, from Mathlib's
+`Matrix.transvection_mul_transvection_same`. -/
 theorem upperTransvection_pow (x : F) (k : ℕ) :
     upperTransvection x ^ k = upperTransvection (k * x) := by
   induction k with
-  | zero =>
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_upperTransvection]
+  | zero => ext i j; simp [transvection, Matrix.transvection]
   | succ k ih =>
     rw [pow_succ, ih]
-    ext i j
-    simp only [Units.val_mul, coe_upperTransvection, Matrix.mul_fin_two]
-    fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_fin_one] <;> push_cast <;> ring1
+    refine Units.ext ?_
+    simp only [Units.val_mul, transvection]
+    rw [Matrix.transvection_mul_transvection_same _ _ (by decide)]
+    push_cast
+    ring_nf
 
 /-- Powers of a lower elementary transvection: the $k$-th power of
 $\begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}$ is
-$\begin{pmatrix} 1 & 0 \\ kx & 1 \end{pmatrix}$. -/
+$\begin{pmatrix} 1 & 0 \\ kx & 1 \end{pmatrix}$, from Mathlib's
+`Matrix.transvection_mul_transvection_same`. -/
 theorem lowerTransvection_pow (x : F) (k : ℕ) :
     lowerTransvection x ^ k = lowerTransvection (k * x) := by
   induction k with
-  | zero =>
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_lowerTransvection]
+  | zero => ext i j; simp [transvection, Matrix.transvection]
   | succ k ih =>
     rw [pow_succ, ih]
-    ext i j
-    simp only [Units.val_mul, coe_lowerTransvection, Matrix.mul_fin_two]
-    fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_fin_one] <;> push_cast <;> ring1
+    refine Units.ext ?_
+    simp only [Units.val_mul, transvection]
+    rw [Matrix.transvection_mul_transvection_same _ _ (by decide)]
+    push_cast
+    ring_nf
 
 /-- **$\mathrm{SL}_2(F)$ is generated by elementary transvections.** Over a field $F$, a subgroup of
 $\mathrm{GL}_2(F)$ containing every $\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix}$ and every
-$\begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}$, $x \in F$, contains $\mathrm{SL}_2(F)$. A matrix
-$\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ of determinant $1$ with $c \neq 0$ is
-$\begin{pmatrix} 1 & (a-1)/c \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ c & 1 \end{pmatrix}
-\begin{pmatrix} 1 & (d-1)/c \\ 0 & 1 \end{pmatrix}$; if $c = 0$, multiplying on the left by
-$\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$ makes the lower-left entry $a \neq 0$. This is the
-case $n = 2$ of the generation of $\mathrm{SL}_n(F)$ by elementary transvections. -/
+$\begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}$, $x \in F$, contains $\mathrm{SL}_2(F)$. This is
+Mathlib's `Matrix.SL2.transvection_induction`, the case $n = 2$ of the generation of
+$\mathrm{SL}_n(F)$ by elementary transvections. -/
 theorem mem_closure_transvections (X : SpecialLinearGroup (Fin 2) F) {H : Subgroup (GL (Fin 2) F)}
     (hu : ∀ x : F, upperTransvection x ∈ H) (hl : ∀ x : F, lowerTransvection x ∈ H) :
     SpecialLinearGroup.toGL X ∈ H := by
-  have hdet : X 0 0 * X 1 1 - X 0 1 * X 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]; exact X.2
-  -- a matrix of determinant one with nonzero lower-left entry
-  have key : ∀ g : GL (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F).det = 1 →
-      (g : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 → g ∈ H := by
-    intro g hg hc
-    set M := (g : Matrix (Fin 2) (Fin 2) F)
-    have hg' : M 0 0 * M 1 1 - M 0 1 * M 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact hg
-    have : g = upperTransvection ((M 0 0 - 1) / M 1 0) * lowerTransvection (M 1 0) *
-        upperTransvection ((M 1 1 - 1) / M 1 0) := by
-      ext i j
-      simp only [Units.val_mul, coe_upperTransvection, coe_lowerTransvection, Matrix.mul_fin_two]
-      fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue,
-        of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_fin_one] <;>
-        first | ring1 | (field_simp; ring1) | (field_simp; linear_combination -hg')
-    rw [this]
-    exact mul_mem (mul_mem (hu _) (hl _)) (hu _)
-  by_cases hc : X 1 0 = 0
-  · have ha : X 0 0 ≠ 0 := by
-      intro ha; rw [ha, hc] at hdet; simp at hdet
-    have h1 : lowerTransvection 1 * SpecialLinearGroup.toGL X ∈ H := by
-      apply key
-      · rw [Units.val_mul, Matrix.det_mul, coe_lowerTransvection, Matrix.det_fin_two_of]
-        simp
-      · simpa [coe_lowerTransvection, Matrix.mul_apply, Fin.sum_univ_two, hc] using ha
-    have : SpecialLinearGroup.toGL X = lowerTransvection (-1) *
-        (lowerTransvection 1 * SpecialLinearGroup.toGL X) := by
-      rw [← mul_assoc]
-      have : lowerTransvection (-1 : F) * lowerTransvection 1 = 1 := by
-        ext i j
-        simp only [Units.val_mul, coe_lowerTransvection, Matrix.mul_fin_two, Units.val_one]
-        fin_cases i <;> fin_cases j <;> simp
-      rw [this, one_mul]
-    rw [this]
-    exact mul_mem (hl _) h1
-  · exact key _ X.2 hc
+  induction X using Matrix.SL2.transvection_induction with
+  | htransvec i j h c =>
+    have e : SpecialLinearGroup.toGL (SpecialLinearGroup.transvection h c) =
+        transvection i j h c := Units.ext rfl
+    rw [e]
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl h
+    · exact hu c
+    · exact hl c
+    · exact absurd rfl h
+  | hmul A B hA hB =>
+    rw [map_mul]
+    exact mul_mem hA hB
 
 
-/-- The determinant of the $2 \times 2$ matrix with columns $v$ and $w$ is
-$v_0 w_1 - w_0 v_1$. -/
+/-- For $v, w \in F^2$ over a field $F$, the determinant of the $2 \times 2$ matrix with columns $v$
+and $w$ is $v_0 w_1 - w_0 v_1$. -/
 theorem det_cols (v w : Fin 2 → F) :
     (Matrix.of fun i j => ![v, w] j i).det = v 0 * w 1 - w 0 * v 1 := by
   simp [Matrix.det_fin_two]
 
-/-- **Proportional columns.** If $v \neq 0$ and the matrix with columns $v, w \in F^2$ is singular,
-then $w = c v$ for some $c \in F$. -/
+/-- **Proportional columns.** For $v, w \in F^2$ over a field $F$, if $v \neq 0$ and the matrix with
+columns $v, w$ is singular, then $w = c v$ for some $c \in F$. -/
 theorem exists_eq_smul_of_det_cols_eq_zero {v w : Fin 2 → F} (hv : v ≠ 0)
     (h : (Matrix.of fun i j => ![v, w] j i).det = 0) : ∃ c : F, w = c • v := by
   rw [det_cols] at h
@@ -188,8 +174,9 @@ theorem exists_eq_smul_of_det_cols_eq_zero {v w : Fin 2 → F} (hv : v ≠ 0)
     · simp; field_simp
     · simp; field_simp; linear_combination h
 
-/-- **The kernel of a nonzero $2 \times 2$ matrix is at most a line.** If $N \in M_2(F)$ is
-nonzero, $N v = 0$ with $v \neq 0$ and $N w = 0$, then $w = c v$ for some $c \in F$. -/
+/-- **The kernel of a nonzero $2 \times 2$ matrix is at most a line.** Over a field $F$, if
+$N \in M_2(F)$ is nonzero, $v, w \in F^2$, $N v = 0$ with $v \neq 0$ and $N w = 0$, then $w = c v$
+for some $c \in F$. -/
 theorem exists_eq_smul_of_mulVec_eq_zero {N : Matrix (Fin 2) (Fin 2) F} (hN : N ≠ 0)
     {v w : Fin 2 → F} (hv0 : v ≠ 0) (hv : N *ᵥ v = 0) (hw : N *ᵥ w = 0) :
     ∃ c : F, w = c • v := by
@@ -205,8 +192,9 @@ theorem exists_eq_smul_of_mulVec_eq_zero {N : Matrix (Fin 2) (Fin 2) F} (hN : N 
     (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet)
   exact (hu.mul_left_eq_zero).1 hNV
 
-/-- **Square-zero $2 \times 2$ matrices have rank one.** If $N \in M_2(F)$ is nonzero with
-$N^2 = 0$, there is $e \neq 0$ with $N e = 0$ such that every $N x$ is a multiple of $e$. -/
+/-- **Nonzero square-zero $2 \times 2$ matrices over a field have rank one.** If $N \in M_2(F)$,
+over a field $F$, is nonzero with $N^2 = 0$, there is $e \neq 0$ with $N e = 0$ such that every
+$N x$ is a multiple of $e$. -/
 theorem exists_forall_mulVec_eq_smul {N : Matrix (Fin 2) (Fin 2) F} (hN : N ≠ 0)
     (hN2 : N * N = 0) :
     ∃ e : Fin 2 → F, e ≠ 0 ∧ N *ᵥ e = 0 ∧ ∀ x, ∃ c : F, N *ᵥ x = c • e := by
@@ -260,31 +248,33 @@ theorem sub_one_mul_self_eq_zero_of_orderOf_eq {ℓ : ℕ} [Fact ℓ.Prime] {g :
   exact ⟨by rw [hCH, ht, zero_smul], hN0⟩
 
 
-/-- Multiplying the matrix with columns $v, w$ on the left by $A$ gives the matrix with columns
-$A v, A w$. -/
+/-- For $v, w \in F^2$ and $A \in M_2(F)$ over a field $F$, multiplying the $2 \times 2$ matrix with
+columns $v, w$ on the left by $A$ gives the matrix with columns $A v, A w$. -/
 theorem mul_cols (A : Matrix (Fin 2) (Fin 2) F) (v w : Fin 2 → F) :
     A * (Matrix.of fun i j => ![v, w] j i) = Matrix.of fun i j => ![A *ᵥ v, A *ᵥ w] j i := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-/-- The matrix with columns $v, w$ times $\begin{pmatrix} 1 & a \\ 0 & 1 \end{pmatrix}$ has columns
-$v, a v + w$. -/
+/-- For $v, w \in F^2$ and $a \in F$ over a field $F$, the $2 \times 2$ matrix with columns $v, w$
+times $\begin{pmatrix} 1 & a \\ 0 & 1 \end{pmatrix}$ has columns $v, a v + w$ (the coordinates of
+the second column are $v_i a + w_i = a v_i + w_i$, as $F$ is commutative). -/
 theorem cols_mul_upper (v w : Fin 2 → F) (a : F) :
     (Matrix.of fun i j => ![v, w] j i) * !![1, a; 0, 1] =
       Matrix.of fun i j => ![v, a • v + w] j i := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm, add_comm]
 
-/-- The matrix with columns $v, w$ times $\begin{pmatrix} 1 & 0 \\ b & 1 \end{pmatrix}$ has columns
-$v + b w, w$. -/
+/-- For $v, w \in F^2$ and $b \in F$ over a field $F$, the $2 \times 2$ matrix with columns $v, w$
+times $\begin{pmatrix} 1 & 0 \\ b & 1 \end{pmatrix}$ has columns $v + b w, w$ (the coordinates of
+the first column are $v_i + w_i b = v_i + b w_i$, as $F$ is commutative). -/
 theorem cols_mul_lower (v w : Fin 2 → F) (b : F) :
     (Matrix.of fun i j => ![v, w] j i) * !![1, 0; b, 1] =
       Matrix.of fun i j => ![v + b • w, w] j i := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
-/-- $t v = v + (t - 1) v$. -/
+/-- For $t \in M_2(F)$ and $v \in F^2$ over a field $F$, $t v = v + (t - 1) v$. -/
 theorem mulVec_eq_add_sub_one (t : Matrix (Fin 2) (Fin 2) F) (v : Fin 2 → F) :
     t *ᵥ v = v + (t - 1) *ᵥ v := by
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, add_sub_cancel]
@@ -298,11 +288,16 @@ $\mathrm{SL}_2(\mathbb{F}_\ell) \subseteq G$.
 
 Source: A. V. Sutherland, *Computing images of Galois representations attached to elliptic
 curves*, Forum Math. Sigma 4 (2016), e4, Proposition 3.1, p. 10, first sentence
-("If G contains an element of order ℓ then G ⊆ B(ℓ) or SL₂(ℓ) ⊆ G"), for odd $\ell$.
+("If G contains an element of order ℓ then G ⊆ B(ℓ) or SL₂(ℓ) ⊆ G"), for odd $\ell$, the Borel
+containment being up to conjugacy. The statement here is the consequence for a $G$ in which every
+stable line has a stable complement, for every prime $\ell$: such a $G$ in a Borel subgroup would
+have a stable line and a stable complement, and so lie in a conjugate of the diagonal group, of
+order prime to $\ell$.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
 Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-démonstration of Proposition 7.2, p. 524, condition (a). -/
+démonstration of Proposition 7.2, p. 524, where the containment of $\mathrm{SL}_2$ is the
+alternative (a). -/
 theorem specialLinearGroup_le_of_dvd_card {ℓ : ℕ} [Fact ℓ.Prime]
     {G : Subgroup (GL (Fin 2) (ZMod ℓ))} (hdvd : ℓ ∣ Nat.card G)
     (hss : ∀ L : Submodule (ZMod ℓ) (Fin 2 → ZMod ℓ), Module.finrank (ZMod ℓ) L = 1 →
@@ -437,7 +432,8 @@ theorem specialLinearGroup_le_of_dvd_card {ℓ : ℕ} [Fact ℓ.Prime]
       simp
     have hU1 : upperTransvection 1 ∈ G₀ := by
       have h := hmem _ (pow_mem huG (a⁻¹).val)
-      have hc : PG⁻¹ * u * PG = upperTransvection a := Units.ext (hconj u _ huP)
+      have hc : PG⁻¹ * u * PG = upperTransvection a :=
+        Units.ext ((hconj u _ huP).trans (coe_upperTransvection a).symm)
       have heq : PG⁻¹ * u ^ (a⁻¹).val * PG = upperTransvection a ^ (a⁻¹).val := by
         have := conj_pow (a := PG⁻¹) (b := u) (i := (a⁻¹).val)
         rw [inv_inv] at this
@@ -446,7 +442,8 @@ theorem specialLinearGroup_le_of_dvd_card {ℓ : ℕ} [Fact ℓ.Prime]
       exact h
     have hL1 : lowerTransvection 1 ∈ G₀ := by
       have h := hmem _ (pow_mem hsG (b⁻¹).val)
-      have hc : PG⁻¹ * s * PG = lowerTransvection b := Units.ext (hconj s _ hsP)
+      have hc : PG⁻¹ * s * PG = lowerTransvection b :=
+        Units.ext ((hconj s _ hsP).trans (coe_lowerTransvection b).symm)
       have heq : PG⁻¹ * s ^ (b⁻¹).val * PG = lowerTransvection b ^ (b⁻¹).val := by
         have := conj_pow (a := PG⁻¹) (b := s) (i := (b⁻¹).val)
         rw [inv_inv] at this
