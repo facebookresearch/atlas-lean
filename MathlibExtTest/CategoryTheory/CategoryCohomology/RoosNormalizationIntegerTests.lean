@@ -29,6 +29,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology
 open CategoryTheory.CategoryCohomology
+open CategoryTheory.CategoryHomology
 open scoped BigOperators
 
 namespace MathlibExtTest.RoosNormalizationInteger
@@ -42,6 +43,7 @@ private abbrev Chain (n : ℕ) :=
 
 private def vertex (k : P) : Chain 0 :=
   ⟨ComposableArrows.mk₀ (op k), by
+    letI : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
     intro a b hab
     exact False.elim ((ne_of_lt hab) (Subsingleton.elim a b))⟩
 
@@ -143,8 +145,14 @@ example : differentialCoordinate ≠ 0 := by
 private def repeated : ComposableArrows Pᵒᵖ 1 := ComposableArrows.mk₁ (𝟙 (op (1 : P)))
 
 private theorem repeated_degenerate : repeated ∈ (nerve Pᵒᵖ).degenerate 1 := by
-  rw [SSet.degenerate_eq_iUnion_range_σ, Set.mem_iUnion]
-  exact ⟨(0 : Fin 1), ComposableArrows.mk₀ (op (1 : P)), nerve.σ₀_mk₀_eq _⟩
+  have hn : roosNerveSimplex 1 repeated ∉ (nerve Pᵒᵖ).nonDegenerate 1 := by
+    intro h
+    have hs : StrictAnti (fun i => (repeated.obj i).unop) :=
+      (PartialOrder.nerve_op_nonDegenerate_iff_strictAnti repeated).mp h
+    have hlt : (1 : P) < 1 := hs (show (0 : Fin 2) < 1 by decide)
+    exact (lt_irrefl _) hlt
+  exact (SSet.mem_degenerate_iff_notMem_nonDegenerate (nerve Pᵒᵖ)
+    (roosNerveSimplex 1 repeated)).mpr hn
 
 example : roosInclusionAt M 1 ≫ roosChainProjection M repeated = 0 :=
   inclusionOfNormalizedRoosComplex_f_π_degenerate M 1
