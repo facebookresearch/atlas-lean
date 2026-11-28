@@ -695,10 +695,10 @@ private theorem partialTotalFirstPageRowIsoAt_inv_core_prefix
       (B.partialTotalStepE₁HomologyIsoAt
         0 q q (Nat.zero_add q)).inv ≫
       (B.partialTotalSpectralObjectHStepIso 0 q).inv ≫
-      (B.partialTotalCanonicalFirstPageCoreIso 0 q).inv := by
-  dsimp only [partialTotalSpectralSequenceFirstPageRowIsoAt,
-    partialTotalCanonicalFirstPageCoreIso,
-    Iso.trans_inv]
+      (B.partialTotalSpectralObject.spectralSequenceFirstPageXIso core (0, q)
+        ((core).i₁ (0, q)) ((core).i₂ (0, q)) rfl rfl
+        ((core).deg (0, q)) rfl).inv := by
+  dsimp only [partialTotalSpectralSequenceFirstPageRowIsoAt, Iso.trans_inv]
   simp only [Category.assoc]
 
 
