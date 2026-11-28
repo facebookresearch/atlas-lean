@@ -8,6 +8,7 @@ import gzip
 import hashlib
 import html
 import io
+import itertools
 import json
 import os
 import shutil
@@ -2443,15 +2444,61 @@ class MoveNoticeSiteTests(unittest.TestCase):
                             for e in errors), errors)
         self.assertFalse([e for e in errors if "not the notice of the build's receipt" in e], errors)
 
-    def doctored(self, base: str | None, directory: str, edit) -> Path:
+    def doctored(self, base: str | None, directory: str, edit, reissue: bool = False, told: bool = False) -> Path:
         """A copy of the site built for ``base`` whose receipt ``edit`` changes (``edit(data, out)``, which keeps the
-        site's pages in step where it means to), named by the build's report as the build's own receipt would be."""
-        out = copy_site(self.built(base), Path(directory) / f"doctored-{base or 'main'}")
+        site's pages in step where it means to), named by the build's report as the build's own receipt would be. With
+        ``reissue``, the receipt's reservations, plan and notices are made again from its rows, and the site's notices
+        with them (reissue); with ``told``, the report tells what the receipt tells (tell): the build's whole account,
+        report, receipt and site, then agrees."""
+        out = copy_site(self.built(base), Path(directory) / f"doctored-{base or 'main'}-{edit.__name__}-{told}")
         data = json.loads(pages.receipt_path(out).read_text())
         edit(data, out)
+        if reissue:
+            self.reissue(data, out)
         pages.receipt_path(out).write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        if told:
+            self.tell(data, out)
         name_receipt(out)
         return out
+
+    def reissue(self, data: dict, out: Path) -> None:
+        """The receipt ``data``'s reservations, live plan and notices made again from its rows, as verify_receipt makes
+        them, and the notices of the site ``out`` written to match: a receipt and a site consistent with each other."""
+        graph = pages.load_graph(self.graph)
+        hosted_modules = {module for module in set(graph.module) if (out / pages.module_path(module)).is_file()}
+        hosted = {i for i, module in enumerate(graph.module) if module in hosted_modules}
+        verdicts, positions = pages.receipt_verdicts(data)
+        live = pages.live_plan(verdicts, graph, hosted, json.loads(pages.TAXONOMY.read_bytes()))
+        data["reservations"] = {"strong": sorted(live.reserved - live.admitted), "weak": sorted(live.admitted),
+                                "turned_away": sorted(live.turned_away)}
+        data["plan"] = {"index_routes": len(live.routes), "routes_sha256": pages.plan_digest(live.routes)}
+        given, _ = pages.resolve(verdicts, positions.get, live.routes, hosted_modules)
+        for item in data["notices"]:
+            (out / item["path"]).unlink(missing_ok=True)
+        data["notices"] = []
+        for _, notice in sorted(given.items()):
+            page = out / pages.route_path(notice.index)
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_bytes(pages.notice_bytes(notice))
+            data["notices"].append({**pages.notice_fields(notice),
+                                    "sha256": hashlib.sha256(pages.notice_bytes(notice)).hexdigest()})
+
+    @staticmethod
+    def tell(data: dict, out: Path) -> None:
+        """The build's report next to ``out`` rewritten to tell what the receipt ``data`` tells: its rows, notices,
+        notice count and reservations, as a build that wrote that receipt would report them."""
+        report = json.loads(pages.report_path(out).read_text())
+        moves = report["moves"]
+        before = {row["row"]: row for row in moves["rows"]}
+        moves["rows"] = [{**before.get(f"{item['path']}:{item['number']}", {}),
+                          "row": f"{item['path']}:{item['number']}", "index": item["index"], "to": item["to"],
+                          "verdict": item["state"]} for item in data["rows"]]
+        moves["notices"] = [{"index": item["index"], "path": item["path"],
+                             "notice": "automatic" if item["automatic"] else "plain", "to": item["target"],
+                             "reason": item["reason"]} for item in data["notices"]]
+        moves["reservations"] = data["reservations"]
+        report["mathlib_notices"] = len(data["notices"])
+        pages.report_path(out).write_text(pages.report_text(report))
 
     @staticmethod
     def omit(index: str):
@@ -2465,32 +2512,92 @@ class MoveNoticeSiteTests(unittest.TestCase):
             (out / pages.route_path(index)).unlink()
         return edit
 
-    def test_a_receipt_that_omits_a_verified_row_with_its_notice_fails_where_the_record_can_be_read(self):
-        # The receipt leaves out a verified row and its notice, and the site the notice: consistent in itself, named by
-        # the report. Where this check reads the record in full, it judges that row verified, and the omission is a
-        # definite contradiction: an error in every mode, never a warning or "not certified". Where it cannot read
-        # main's history, it cannot tell the omission from a loss of evidence: a warning on main and on a pull request
-        # that does not change the record, "not certified" on one that does (the trust boundary).
+    @staticmethod
+    def retarget(index: str, to: str):
+        """An edit that sends the row of ``index`` to ``to`` in the receipt; reissued, its notice goes there, and the
+        site and the receipt have as many notices as before."""
+        def retargeted(data: dict, out: Path) -> None:
+            next(item for item in data["rows"] if item["index"] == index)["to"] = to
+        return retargeted
+
+    def test_an_omitted_or_retargeted_decision_fails_unless_the_build_s_whole_account_tells_it(self):
+        # The receipt and the site leave out a verified row and its notice, or send the row's notice to a module page
+        # instead of its topic page, with as many notices; the receipt stays consistent in itself and named by the
+        # report.
+        # - The report still tells the build's own decisions: two accounts of one build disagree, an error in every
+        #   mode, with main's history readable or not, which no change of evidence explains.
+        # - The report tells what the receipt and the site tell: where this check reads the record in full, the row is
+        #   verified there as it was built, a definite contradiction, an error in every mode; where it cannot read
+        #   main's history, it cannot tell such an account from a loss of evidence: a warning on main and on a pull
+        #   request that does not change the record, "not certified" on one that does (the trust boundary).
         history = mock.patch.object(pages.History, "introductions",
                                     side_effect=pages.Unavailable("main's history cannot be read here"))
         row = next(item for item in json.loads(pages.receipt_path(self.out).read_text())["rows"]
                    if item["index"] == OLD_TOPIC)
-        contradiction = (f"the build's receipt contradicts the record as this check reads it: {row['path']}:"
-                         f"{row['number']}, verified here, is not in the build's receipt")
+        where = f"{row['path']}:{row['number']}"
+        contradictions = {"omitted": f"{where}, verified here, is not in the build's receipt",
+                          "retargeted": f"{where} reads otherwise in the build's receipt than here"}
+        edits = {"omitted": self.omit(OLD_TOPIC), "retargeted": self.retarget(OLD_TOPIC, "Mathlib.Baz")}
         with tempfile.TemporaryDirectory() as directory:
-            for base, unreadable in ((None, 0), (self.head, 0), (self.later, pages.UNRESOLVED)):
-                out = self.doctored(base, directory, self.omit(OLD_TOPIC))
-                with self.subTest(base=base, history="read"):
-                    status, text = self.run_check(base, ci=True, out=out)
-                    self.assertEqual(status, pages.REFUSED, text)
-                    self.assertIn(contradiction, text.splitlines())
-                    self.assertFalse([line for line in text.splitlines() if "receipt does not list" in line
-                                      or line.startswith(pages.NOT_CERTIFIED)], text)
-                with self.subTest(base=base, history="unreadable"):
-                    status, text = self.run_check(base, history, ci=True, out=out)
-                    self.assertEqual(status, unreadable, text)
-                    self.assertNotIn("contradicts the record", text)
-                    self.assertIn("in ways that a change of evidence explains", text)
+            for (name, edit), told, (base, unreadable) in itertools.product(
+                    edits.items(), (False, True), ((None, 0), (self.head, 0), (self.later, pages.UNRESOLVED))):
+                out = self.doctored(base, directory, edit, reissue=name == "retargeted", told=told)
+                receipt = json.loads(pages.receipt_path(out).read_text())
+                self.assertEqual(len(receipt["notices"]), 1 if name == "omitted" else 2)
+                for history_name, patches in (("read", ()), ("unreadable", (history,))):
+                    with self.subTest(edit=name, report="tells it" if told else "the build's", base=base,
+                                      history=history_name):
+                        status, text = self.run_check(base, *patches, ci=True, out=out)
+                        lines = text.splitlines()
+                        disagree = [line for line in lines if "the build's report and its receipt disagree" in line]
+                        if not told:
+                            self.assertEqual(status, pages.REFUSED, text)
+                            self.assertTrue(disagree, text)
+                        elif history_name == "read":
+                            self.assertEqual((status, disagree), (pages.REFUSED, []), text)
+                            self.assertIn("the build's receipt contradicts the record as this check reads it: "
+                                          f"{contradictions[name]}", lines)
+                        else:
+                            self.assertEqual((status, disagree), (unreadable, []), text)
+                            self.assertNotIn("contradicts the record", text)
+                            self.assertIn("in ways that a change of evidence explains", text)
+                        self.assertFalse([line for line in lines if "receipt does not list" in line], text)
+
+    def test_the_report_and_the_receipt_are_compared_field_by_field(self):
+        # Each statement the report and the receipt share is compared, not only the count: a row's state, route or
+        # target, a notice's target or kind, a reservation, the notice count, a row left out; a report whose account
+        # cannot be read fails too.
+        path = pages.report_path(self.out)
+        report = json.loads(path.read_text())
+        raw = pages.receipt_path(self.out).read_bytes()
+        data = json.loads(raw)
+        self.assertEqual(pages.verify_report(path, raw, data), [])
+        variants = {
+            "a row's state": lambda r: r["moves"]["rows"][0].update(verdict="stored"),
+            "a row's target": lambda r: r["moves"]["rows"][0].update(to="Mathlib.Baz"),
+            "a row's route": lambda r: r["moves"]["rows"][1].update(index="NumberTheory/other"),
+            "a notice's target": lambda r: r["moves"]["notices"][0].update(to="mathlib/Baz.html"),
+            "a notice's kind": lambda r: r["moves"]["notices"][0].update(notice="plain"),
+            "a strong reservation": lambda r: r["moves"]["reservations"]["strong"].pop(),
+            "the notice count": lambda r: r.update(mathlib_notices=1),
+            "a row left out": lambda r: r["moves"]["rows"].pop(),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            other = Path(directory) / "report.json"
+            for name, change in variants.items():
+                with self.subTest(variant=name):
+                    edited = json.loads(json.dumps(report))
+                    change(edited)
+                    other.write_text(pages.report_text(edited))
+                    errors = pages.verify_report(other, raw, data)
+                    self.assertTrue(errors, name)
+                    self.assertTrue(all("the build's report and its receipt disagree, which no change of evidence "
+                                        "explains" in error for error in errors), errors)
+            edited = json.loads(json.dumps(report))
+            edited["moves"]["notices"][0]["notice"] = "redirect"
+            other.write_text(pages.report_text(edited))
+            self.assertEqual(len(errors := pages.verify_report(other, raw, data)), 1)
+            self.assertIn("the build's report cannot be read as an account of what the build decided", errors[0])
 
     def test_a_receipt_that_misassociates_a_decision_fails(self):
         # A verified row recorded as refused, with its notice gone from the receipt and the site; a row whose content is

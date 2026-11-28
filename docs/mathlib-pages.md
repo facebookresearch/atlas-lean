@@ -350,24 +350,29 @@ report every row with its state, its reservation and its reason, the strong,
 weak and turned-away routes, and what each route shows in the built site, the
 head, the base and the graph.
 
-`build` also writes, next to OUT and outside the published tree, the receipt
-of its notices, `OUT.notices.json`, and its report, `OUT.report.json`
+`build` also writes, next to OUT and outside the published tree, the receipt of
+its notices, `OUT.notices.json`, and its report, `OUT.report.json`
 (`site-full.notices.json` and `site-full.report.json` in CI); `--report` writes
 the same report elsewhere too. The receipt lists every row with its state, the
 live plan's reservations and index routes, and each notice with the SHA-256 of
 its page, and records the build's inputs: the checkout's HEAD, the pull
 request's base, whether it is an offline replay, the site's commit, the graph's
 producer, pin and file digests, the taxonomy, the script, the modules with a
-page and the record's entries. The report names the receipt by its SHA-256.
+page and the record's entries. The report names the receipt by its SHA-256 and
+tells the same decisions: how many notices there are, each row with its state,
+route and target, each notice with its path, kind and target, and the
+reservations.
 
 `check` holds OUT to that receipt in every mode, on `main` as on any pull
 request. It takes the receipt only when it is the one the build's report names
 (`check --report` takes the report from elsewhere), well formed, of the same
-inputs, and consistent: its notices are what its verified rows give on its
-live plan. It requires each notice of the receipt, byte for byte, no other
-notice, every index page of that plan, no notice where the plan has a page, no
-notice in the search index, and each notice's link, refresh, canonical and
-script naming one address. A missing, extra or changed notice always fails
+inputs, and consistent: its notices are what its verified rows give on its live
+plan. The report and the receipt must tell the same decisions: two accounts of
+one build that disagree fail the check in every mode, whatever it can read of
+the record's history. It requires each notice of the receipt, byte for byte, no
+other notice, every index page of that plan, no notice where the plan has a
+page, no notice in the search index, and each notice's link, refresh, canonical
+and script naming one address. A missing, extra or changed notice always fails
 the check, whatever it can or cannot read of the record's history.
 
 A receipt consistent in itself is not thereby the build's right decisions, and
@@ -379,25 +384,25 @@ and that the receipt leaves out, lists in another state or reads otherwise, or
 a row the receipt judged that the record, read in full here, does not have.
 Where the build or the check could not read what a row's judgement needs, the
 difference is a change of evidence: a warning on `main` and on a pull request
-that does not change the record, and a line marked "not certified" (exit
-status 4) on one that changes it, or whose change cannot be told. That is the
-limit of what `check` can tell: when it cannot read the record's history, it
-cannot tell a row the receipt left out from evidence it lost, and the site is
-then held to the receipt alone. On a pull request, with `GITHUB_EVENT_NAME`
-`pull_request` and its base read from `GITHUB_EVENT_PATH`, `check` fails on a
-new row that does not pass and, with exit status 4, on a record it cannot
-establish, when the pull request changes the record; a base it cannot read
-gives exit status 4 as well. Either fails the Mathlib pages job alone. The
-record never fails `build`.
+that does not change the record, and a line marked "not certified"
+(exit status 4) on one that changes it, or whose change cannot be told. That is
+the limit of what `check` can tell: when it cannot read the record's history,
+it cannot tell a row that the report, the receipt and the site all leave out,
+in agreement, from evidence it lost, and the site is then held to that account
+alone. On a pull request, with `GITHUB_EVENT_NAME` `pull_request` and its base
+read from `GITHUB_EVENT_PATH`, `check` fails on a new row that does not pass
+and, with exit status 4, on a record it cannot establish, when the pull request
+changes the record; a base it cannot read gives exit status 4 as well. Either
+fails the Mathlib pages job alone. The record never fails `build`.
 
 ### Limits
 
 - **A notice holds only while the run's universe inputs are its row's.** After
-  the next change of the graph's inputs (a Mathlib or Lean bump, or a change
-  to the scripts that dump and extract the graph), every row introduced before
-  it is stored: its notice goes, so links to the old address get the site's
-  404 page, and its route stays weakly reserved while no page holds it. A
-  row's correctness is a fact about its introduction, so a required check that
+  the next change of the graph's inputs (a Mathlib or Lean bump, or a change to
+  the scripts that dump and extract the graph), a row verified before it is
+  stored: its notice goes, so links to the old address get the site's 404 page,
+  and its route stays weakly reserved while no page holds it. A row's
+  correctness is a fact about its introduction, so a required check that
   verifies each row at its exact merge would make that fact trusted; keeping
   the notice after a later change of inputs would then also take a reader that
   honours rows so admitted. The check alone does not change what this code

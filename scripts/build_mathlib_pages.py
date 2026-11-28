@@ -19,13 +19,13 @@ pages and the link scheme.
 Module pages never move; index pages move when the taxonomy changes. The record of scripts/mathlib-moves.d says where
 some of them went: `build` writes a notice at each route of a verified row that no page holds, the receipt of its
 notices next to OUT (OUT.notices.json), and its report (OUT.report.json), which names that receipt by its SHA-256;
-`check` holds OUT's notices to that receipt, reconciles the receipt's rows with the record as it reads it and, on a pull
-request that changes the record, checks its new rows. Both refuse a graph of another commit than the checkout's, unless
---offline-replay, outside CI, which certifies nothing. `moves` proposes rows for the index routes a change removes and
-writes them to a new fragment; `check-moves` judges the head commit's new rows as a pull request's check does, for a
-pull request that changes the record alone, which the workflow does not build: with --graph a verification of record
-(exit 0, 1, or 4 when the record cannot be established), with --modules advice (exit 3)
-(docs/mathlib-pages.md#moved-index-pages).
+`check` holds OUT's notices to that receipt, requires the report to tell the receipt's decisions, reconciles the
+receipt's rows with the record as it reads it and, on a pull request that changes the record, checks its new rows. Both
+refuse a graph of another commit than the checkout's, unless --offline-replay, outside CI, which certifies nothing.
+`moves` proposes rows for the index routes a change removes and writes them to a new fragment; `check-moves` judges the
+head commit's new rows as a pull request's check does, for a pull request that changes the record alone, which the
+workflow does not build: with --graph a verification of record (exit 0, 1, or 4 when the record cannot be established),
+with --modules advice (exit 3) (docs/mathlib-pages.md#moved-index-pages).
 
 The pages' chrome (header, navigation, footer) comes from MkDocs with the site's own theme: MkDocs renders a
 placeholder page for each Mathlib page and the declarations are put in afterwards, since MkDocs would take hours
@@ -3011,9 +3011,10 @@ def check_notices(out: Path, graph: Graph, graph_dir: Path, info: Site, added: s
                   offline: bool = False, same_run: bool = False, receipt: Path | None = None,
                   report: Path | None = None) -> list[str]:
     """The notices of OUT held to the build's receipt, exactly, in every mode. The receipt must be the one the build's
-    report names by its SHA-256 (verify_report) and of this build's inputs, well formed and consistent (verify_receipt);
-    each notice it lists is in OUT byte for byte, no other file is a notice, no notice is in the search index, and each
-    notice's link, refresh, canonical and script name one address.
+    report names by its SHA-256, and the report and the receipt must say the same of what the build decided
+    (verify_report); the receipt must be of this build's inputs, well formed and consistent (verify_receipt); each
+    notice it lists is in OUT byte for byte, no other file is a notice, no notice is in the search index, and each
+    notice's link, refresh, canonical and script name one address. None of that reads the record's history.
 
     The receipt's rows are then reconciled with the record as this check reads it (reconcile). A definite contradiction,
     one that no change of evidence explains (a row this check judges from complete evidence that the receipt omits,
@@ -3144,10 +3145,63 @@ def reconcile(data: dict, moves: MoveRecord, graph: Graph, hosted: set[int], hos
     return definite, variance
 
 
+def report_decisions(report: dict) -> dict:
+    """What the build's report says the build decided, in the form receipt_decisions gives a receipt's: how many
+    notices it counts and lists, how many rows it lists, each row by fragment and line with its route, target and
+    state, each notice by route with its path, kind (automatic or plain), target and reason, the reservations, the
+    number of modules with a page and the graph's Mathlib pin."""
+    moves = report["moves"]
+    kinds = {"automatic": True, "plain": False}
+    return {"notices counted": report["mathlib_notices"], "notices listed": len(moves["notices"]),
+            "rows listed": len(moves["rows"]), "modules with a page": report["modules"],
+            "Mathlib pin": report["mathlib_rev"],
+            "rows": {row["row"]: (row["index"], row["to"], row["verdict"]) for row in moves["rows"]},
+            "notices": {notice["index"]: (notice["path"], kinds[notice["notice"]], notice["to"], notice["reason"])
+                        for notice in moves["notices"]},
+            "reservations": {kind: sorted(moves["reservations"][kind]) for kind in ("strong", "weak", "turned_away")}}
+
+
+def receipt_decisions(data: dict) -> dict:
+    """What a receipt says the build decided, in the form report_decisions gives the report's."""
+    return {"notices counted": len(data["notices"]), "notices listed": len(data["notices"]),
+            "rows listed": len(data["rows"]), "modules with a page": data["inputs"].get("hosted_modules"),
+            "Mathlib pin": data["inputs"].get("graph_mathlib_rev"),
+            "rows": {f"{item['path']}:{item['number']}": (item["index"], item["to"], item["state"])
+                     for item in data["rows"]},
+            "notices": {item["index"]: (item["path"], item["automatic"], item["target"], item["reason"])
+                        for item in data["notices"]},
+            "reservations": {kind: sorted(data["reservations"][kind]) for kind in ("strong", "weak", "turned_away")}}
+
+
+def decision_differences(report: dict, data: dict) -> list[str]:
+    """Where the build's report and its receipt, two accounts of one build, say different things it decided
+    (report_decisions, receipt_decisions): no history is read, and no change of evidence explains a difference."""
+    ours, theirs = report_decisions(report), receipt_decisions(data)
+    lines = [f"{name}: {ours[name]!r} in the report, {theirs[name]!r} in the receipt"
+             for name in ("notices counted", "notices listed", "rows listed", "modules with a page", "Mathlib pin")
+             if ours[name] != theirs[name]]
+
+    def told(value: tuple | None, names: tuple[str, ...]) -> str:
+        return "absent" if value is None else ", ".join(f"{name} {item!r}" for name, item in zip(names, value))
+
+    shapes = {"row": ("route", "target", "state"), "notice": ("path", "automatic", "target", "reason")}
+    for kind, names in shapes.items():
+        a, b = ours[f"{kind}s"], theirs[f"{kind}s"]
+        lines += [f"the {kind} {key or 'at the root'}: {told(a.get(key), names)} in the report, "
+                  f"{told(b.get(key), names)} in the receipt"
+                  for key in sorted(set(a) | set(b), key=str) if a.get(key) != b.get(key)]
+    lines += [f"the {kind} reservations: {ours['reservations'][kind]} in the report, "
+              f"{theirs['reservations'][kind]} in the receipt" for kind in ("strong", "weak", "turned_away")
+              if ours["reservations"][kind] != theirs["reservations"][kind]]
+    return lines
+
+
 def verify_report(path: Path, receipt: bytes | None, data: dict | None) -> list[str]:
     """Whether the receipt read, ``receipt``'s bytes, is the one the build's report at ``path`` names by its SHA-256,
-    and the report is of the receipt's head, base and graph: the report is the build's own record of its receipt, kept
-    apart from it (next to OUT, or wherever build --report put a copy)."""
+    the report is of the receipt's head, base and graph, and the two say the same of what the build decided
+    (decision_differences): the report is the build's own account of its notices, kept apart from the receipt (next to
+    OUT, or wherever build --report put a copy), and two accounts of one build that disagree fail in every mode,
+    whatever this check can read of the record's history."""
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
         named, moves = report["moves"]["notice_receipt_sha256"], report["moves"]
@@ -3167,6 +3221,14 @@ def verify_report(path: Path, receipt: bytes | None, data: dict | None) -> list[
                             ("graph_producer", report.get("atlas_commit"))):
             if given.get(name) != value:
                 errors.append(f"{path}: the build's report is of {name} {value!r}, its receipt of {given.get(name)!r}")
+        try:
+            differences = decision_differences(report, data)
+        except (KeyError, TypeError, AttributeError) as error:
+            errors.append(f"{path}: the build's report cannot be read as an account of what the build decided "
+                          f"({error!r})")
+        else:
+            errors += [f"{path}: the build's report and its receipt disagree, which no change of evidence explains: "
+                       f"{line}" for line in differences]
     return errors
 
 
