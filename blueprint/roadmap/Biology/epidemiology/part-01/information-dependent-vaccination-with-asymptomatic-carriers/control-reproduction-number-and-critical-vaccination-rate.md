@@ -14,11 +14,11 @@ where $p=\bar V/(\bar S+\bar V)=\varphi_0/(\mu+\varphi_0)$ is the vaccinated fra
 
 **Proposition 5 (critical vaccination).** Let $\varphi_0^c=\mu(R_0-1)/(1-\sigma R_0)$.
 
-- If $0\le\sigma<1/R_0$ and $\varphi_0>\varphi_0^c$, the disease is eliminated (the disease-free equilibrium is globally asymptotically stable).
-- If $\sigma\ge1/R_0$, no constant vaccination rate prevents an outbreak.
-- If $0<\varphi_0<\varphi_0^c$, the disease-free equilibrium is unstable.
+- If $0\le\sigma<1/R_0$ and $\varphi_0>\varphi_0^c$, then $R_V<1$.
+- If $\sigma\ge1/R_0$, then $R_0>1$ and $R_V>1$ for every constant vaccination rate $\varphi_0>0$.
+- If $0<\varphi_0<\varphi_0^c$, then $R_V>1$.
 
-For $\sigma<1/R_0$, $R_V<1 \iff \varphi_0>\varphi_0^c \iff p>p_c=\dfrac{1}{1-\sigma}\Bigl(1-\dfrac{1}{R_0}\Bigr)$, and then the disease is eliminated. (The source states the first item with $\varphi_0\ge\varphi_0^c$, but its global stability result covers only $R_V<1$, that is $\varphi_0>\varphi_0^c$.) The information-dependent term $\varphi_1$ does not enter $R_V$ because $M=0$ at the disease-free equilibrium.
+For $\sigma<1/R_0$, $R_V<1 \iff \varphi_0>\varphi_0^c \iff p>p_c=\dfrac{1}{1-\sigma}\Bigl(1-\dfrac{1}{R_0}\Bigr)$. The dynamical consequences (elimination when $R_V<1$, instability of the disease-free equilibrium when $R_V>1$) are stated on the threshold dynamics page of this folder, which uses this page's $R_V$. The information-dependent term $\varphi_1$ does not enter $R_V$ because $M=0$ at the disease-free equilibrium.
 
 ## Depends on
 
@@ -31,7 +31,7 @@ For $\sigma<1/R_0$, $R_V<1 \iff \varphi_0>\varphi_0^c \iff p>p_c=\dfrac{1}{1-\si
 
 ## Expansion
 
-An exposed individual becomes asymptomatic infectious with probability $\rho/(\rho+\mu)$, stays infectious for mean time $1/(\eta+\nu_a+\mu)$ at relative infectiousness $\varepsilon_a$, and progresses to the symptomatic class with probability $\eta/(\eta+\nu_a+\mu)$, where it is infectious for mean time $1/(\nu_s+\delta+\mu)$ at relative infectiousness $\varepsilon_s$. Multiplying by the force of infection on the effective susceptible pool $\bar S+\sigma\bar V=\Lambda(\mu+\sigma\varphi_0)/(\mu(\mu+\varphi_0))$ gives $R_V$, and setting $\varphi_0=0$ (pool $\Lambda/\mu$) gives $R_0$; this is the spectral radius of the next-generation matrix. Solving $R_V<1$ for $\varphi_0$ gives $\varphi_0(1-\sigma R_0)>\mu(R_0-1)$, which is the case split above.
+An exposed individual becomes asymptomatic infectious with probability $\rho/(\rho+\mu)$, stays infectious for mean time $1/(\eta+\nu_a+\mu)$ at relative infectiousness $\varepsilon_a$, and progresses to the symptomatic class with probability $\eta/(\eta+\nu_a+\mu)$, where it is infectious for mean time $1/(\nu_s+\delta+\mu)$ at relative infectiousness $\varepsilon_s$. Multiplying by the force of infection on the effective susceptible pool $\bar S+\sigma\bar V=\Lambda(\mu+\sigma\varphi_0)/(\mu(\mu+\varphi_0))$ gives $R_V$, and setting $\varphi_0=0$ (pool $\Lambda/\mu$) gives $R_0$; this is the spectral radius of the next-generation matrix. Solving $R_V<1$ for $\varphi_0$ gives $\varphi_0(1-\sigma R_0)>\mu(R_0-1)$, which is the case split above. If $\sigma R_0\ge1$, then $R_0>1$ (as $\sigma<1$) and $R_V=R_0(\mu+\sigma\varphi_0)/(\mu+\varphi_0)\ge(R_0\mu+\varphi_0)/(\mu+\varphi_0)>1$.
 
 ## Sources
 

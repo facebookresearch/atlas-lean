@@ -12,6 +12,8 @@ with positive parameters, vaccine failure factor $\sigma\in[0,1)$, constant vacc
 - With $R_V$ the control reproduction number, the disease-free equilibrium is locally asymptotically stable if $R_V<1$ and unstable if $R_V>1$; it is globally asymptotically stable in $\mathcal{D}$ if $R_V<1$.
 - If $R_V\le1$ there is no endemic equilibrium; if $R_V>1$ there is exactly one.
 
+**Corollary (Proposition 5, critical vaccination).** With $\varphi_0^c=\mu(R_0-1)/(1-\sigma R_0)$ as on the [control reproduction number page](control-reproduction-number-and-critical-vaccination-rate.md): if $0\le\sigma<1/R_0$ and $\varphi_0>\varphi_0^c$, the disease is eliminated (the disease-free equilibrium is globally asymptotically stable in $\mathcal D$); if $\sigma\ge1/R_0$, no constant vaccination rate prevents an outbreak (the disease-free equilibrium is unstable for every $\varphi_0>0$); and if $0<\varphi_0<\varphi_0^c$, the disease-free equilibrium is unstable. The source states the first item with $\varphi_0\ge\varphi_0^c$, but its global stability result covers only $R_V<1$, that is $\varphi_0>\varphi_0^c$.
+
 At $R_V=1$ the system undergoes a transcritical bifurcation in the transmission rate $\beta$ at $\beta_c$ solving $R_V(\beta_c)=1$; the bifurcation is forward (Proposition 7, from the signs of the center-manifold coefficients $A$ and $B$, Eqs. 12–13).
 
 ## Depends on
@@ -25,8 +27,8 @@ At $R_V=1$ the system undergoes a transcritical bifurcation in the transmission 
 
 ## Expansion
 
-Local stability follows from the next-generation threshold theorem once $R_V$ is computed at the disease-free equilibrium, where $M=0$ and $\varphi_1(0)=0$. For the invariant region, the living non-recovered population $N=S+E+I_a+I_s+V$ satisfies $\dot N\le\Lambda-\mu N$, and then $\dot M\le a(k\Lambda/\mu-M)$. The source proves global stability of the disease-free equilibrium (two alternative proofs) and existence and uniqueness of the endemic equilibrium in its supplementary material; information-driven vaccination shifts the endemic level but not the threshold.
+Local stability follows from the next-generation threshold theorem once $R_V$ is computed at the disease-free equilibrium, where $M=0$ and $\varphi_1(0)=0$. For the invariant region, the living non-recovered population $N=S+E+I_a+I_s+V$ satisfies $\dot N\le\Lambda-\mu N$, and then $\dot M\le a(k\Lambda/\mu-M)$. The source proves global stability of the disease-free equilibrium (two alternative proofs) and existence and uniqueness of the endemic equilibrium in its supplementary material; information-driven vaccination shifts the endemic level but not the threshold. The corollary combines these stability statements with the case split of $R_V$ in terms of $\varphi_0$ and $\sigma$ on the control reproduction number page.
 
 ## Sources
 
-- B. Buonomo, R. Della Marca, A. d'Onofrio, M. Groppi, "A behavioural modelling approach to assess the impact of COVID-19 vaccine hesitancy", Journal of Theoretical Biology (2022) 110973. <https://doi.org/10.1016/j.jtbi.2021.110973>, PMCID PMC8651553. Section 3, Propositions 1, 3, 4, 6 and 7, Eqs. (6) and (12)–(13).
+- B. Buonomo, R. Della Marca, A. d'Onofrio, M. Groppi, "A behavioural modelling approach to assess the impact of COVID-19 vaccine hesitancy", Journal of Theoretical Biology (2022) 110973. <https://doi.org/10.1016/j.jtbi.2021.110973>, PMCID PMC8651553. Section 3, Propositions 1, 3, 4, 5, 6 and 7, Eqs. (6) and (12)–(13).

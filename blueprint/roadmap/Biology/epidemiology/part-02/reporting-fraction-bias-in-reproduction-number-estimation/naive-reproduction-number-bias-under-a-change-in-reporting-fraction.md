@@ -17,6 +17,8 @@ Hence, whenever $M_T A + M_0 B > 0$:
 - if $q_1 < q_2$ (reporting improves), $\hat R_0 > \tilde R_0$: the naive estimate overestimates $R_0$;
 - if $q_1 > q_2$ (reporting deteriorates, or early over-reporting), $\hat R_0 < \tilde R_0$: the naive estimate underestimates $R_0$.
 
+The source's Proposition 2 states the two inequalities with no condition on the counts, and the last line of its proof prints the denominator as $\sum_{t=1}^{T}M_{t-1}\big(r\sum_{t=1}^{t_c+1}M_{t-1} + \sum_{t=t_c+2}^{T-1}M_{t-1}\big)$. The page corrects the upper limit $T-1$ to $T$ (the denominator of $\tilde R_0$ runs over $t = 1,\dots,T$, giving $rC + D$), and adds $M_TA + M_0B > 0$: when it fails, for instance when $M_0 = M_T = 0$, the difference is $0$ and neither strict inequality holds.
+
 ## Depends on
 
 - [Thinned Poisson renewal likelihood with a reporting fraction](thinned-poisson-renewal-likelihood-with-a-reporting-fraction.md)

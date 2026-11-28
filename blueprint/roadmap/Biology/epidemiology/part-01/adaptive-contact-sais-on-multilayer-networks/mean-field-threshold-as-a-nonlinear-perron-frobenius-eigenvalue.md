@@ -26,6 +26,8 @@ Assume $\beta, \delta > 0$ and $\kappa \ge 0$, and write $\tau = \beta/\delta$ (
 
     $$\tau_c = \frac{1}{(\bar\kappa + 1)\,\mu_*}.$$
 
+    This corrects the source's Corollary 1, which prints "$\tau_c = \frac{1}{(\bar\kappa+1)(z_*^T F(z_*) - c)}$". At the fixed point of the iteration in item 4, $F(z_*) = \mu_* z_*$ with $\|z_*\|_2 = 1$, so $z_*^{\mathsf T}F(z_*) = \mu_*$, and the characterization in item 3 gives $\tau_c = 1/((\bar\kappa+1)\mu_*)$; the shift $c$ of the iteration does not enter the threshold.
+
 4. For any $c > 0$ and $z_0 \succ 0$ with $\|z_0\|_2 = 1$, the iteration $z_{k+1} = (F(z_k) + c z_k)/\|F(z_k) + c z_k\|_2$ converges to $z_*$.
 
 At $\bar\kappa = 0$, $F(z) = W_S z$ and $\tau_c = 1/\lambda_1(W_S)$, the mean-field SIS threshold on the default layer; as $\bar\kappa \to \infty$, $\tau_c \to 1/\lambda_1(W_A)$.

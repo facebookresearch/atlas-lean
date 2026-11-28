@@ -17,7 +17,7 @@ which makes the long-range input to an area's excitatory population nearly cance
 
 $$(\Lambda_U + \Sigma_{UL})u = \lambda u,\qquad \Sigma_{LL}u + (\Lambda_L + \Sigma_{LR})v = \lambda v.$$
 
-**Proposition.** If all matrices are analytic in $\epsilon,\delta$, the orders above hold with $\epsilon = O(\delta)$ (so $\Sigma_{UL} = O(\epsilon\delta)$ and $\Sigma_{UR} = O(\epsilon^2\delta)$, as in the source), $\Lambda_U = O(\epsilon)$, $\Lambda_L = O(1)$, $\Lambda_U/\epsilon$ has $n$ simple eigenvalues at $\epsilon = 0$ (gaps $\lvert(\Lambda_U)_{jj} - (\Lambda_U)_{kk}\rvert \ge c\epsilon$), and $\Lambda_L + \Sigma_{LR}$ is diagonalizable, then
+**Proposition.** If all matrices are analytic in $\epsilon,\delta$, the orders above hold with $\epsilon = O(\delta)$ (so $\Sigma_{UL} = O(\epsilon\delta)$ and $\Sigma_{UR} = O(\epsilon^2\delta)$, as in the source), $\Lambda_U = O(\epsilon)$, $\Lambda_L$ is of exact order one (bounded with bounded inverse, which the source writes $\Lambda_L \sim O(1)$), $\Lambda_U/\epsilon$ has $n$ simple eigenvalues at $\epsilon = 0$ (gaps $\lvert(\Lambda_U)_{jj} - (\Lambda_U)_{kk}\rvert \ge c\epsilon$), and $\Lambda_L + \Sigma_{LR}$ is diagonalizable, then
 
 1. there are $n$ eigenvectors with $u = 0$ and $\lambda = O(1)$;
 2. there are $n$ eigenvectors with $u$ weakly localized and pairwise weakly orthogonal and $\lambda = O(\epsilon)$.
@@ -32,7 +32,7 @@ Localization survives as long as long-range coupling is small relative to the sp
 
 ## Expansion
 
-Item 1 follows because $u = 0$ solves the first equation, leaving $v$ an eigenvector of $\Lambda_L + \Sigma_{LR}$. For item 2, divide by $\epsilon$: $u$ is an eigenvector of $\bar\Lambda_U + \delta\bar\Sigma_{UL}$, a diagonal matrix with simple spectrum perturbed analytically, so $u$ and $\lambda/\epsilon$ have convergent power series in $\delta$ whose zeroth-order eigenvectors are the $e_k$. The three biological requirements are therefore: distinct excitatory and inhibitory physiology (small $\epsilon$), detailed balance of long-range excitation with local inhibition (small $\delta$), and a gradient of excitation (spectral gaps), the last acting like disorder-induced (Anderson-type) localization.
+Item 1 follows because $u = 0$ solves the first equation, leaving $v$ an eigenvector of $\Lambda_L + \Sigma_{LR}$, whose eigenvalues are of exact order one because $\Lambda_L^{-1}$ is bounded and $\Sigma_{LR} = O(\epsilon)$. A merely bounded $\Lambda_L$ does not suffice: with one area and $\Lambda_L = \epsilon$, the eigenvalue of item 1 is $O(\epsilon)$ instead of order one, so the fast and slow groups are no longer separated and the elimination of $v$ below breaks down. For the same reason, for $\lambda = O(\epsilon)$ the matrix $\Lambda_L + \Sigma_{LR} - \lambda$ is invertible, so $v = (\lambda - \Lambda_L - \Sigma_{LR})^{-1}\Sigma_{LL}u$ is determined by $u$. For item 2, divide by $\epsilon$: $u$ is an eigenvector of $\bar\Lambda_U + \delta\bar\Sigma_{UL}$, a diagonal matrix with simple spectrum perturbed analytically, so $u$ and $\lambda/\epsilon$ have convergent power series in $\delta$ whose zeroth-order eigenvectors are the $e_k$. The three biological requirements are therefore: distinct excitatory and inhibitory physiology (small $\epsilon$), detailed balance of long-range excitation with local inhibition (small $\delta$), and a gradient of excitation (spectral gaps), the last acting like disorder-induced (Anderson-type) localization.
 
 ## Depends on
 

@@ -15,9 +15,11 @@ For each target the admissible relations are $g\prec z$, $g\prec\bar z$ and $g\s
 
 $$I_{ij}^* = \begin{cases} I_{ij} & \text{w.p. } 1-p,\\ 1 - I_{ij} & \text{w.p. } p,\end{cases}\qquad O_{ij}^* = \begin{cases} O_{ij} & \text{w.p. } 1-p,\\ 1 - O_{ij} & \text{w.p. } p.\end{cases}$$
 
-The true triple counts $(m_{000},\dots,m_{111})$ are multinomial with cell probabilities $q_{i_1i_2i_3}$, and a true cell $i_1i_2i_3$ is observed as cell $j_1j_2j_3$ with probability
+The true triple counts $(m_{000},\dots,m_{111})$ are multinomial with cell probabilities $q_{i_1i_2i_3}$, and the joint probability that a sample's true cell is $i_1i_2i_3$ and its observed cell is $j_1j_2j_3$ is
 
-$$q_{i_1i_2i_3,\,j_1j_2j_3} = p^{I(i,j)}(1-p)^{3 - I(i,j)}\,q_{i_1i_2i_3}, \qquad I(i,j) = \sum_{k=1}^{3}|i_k - j_k| .$$
+$$q_{i_1i_2i_3,\,j_1j_2j_3} = p^{I(i,j)}(1-p)^{3 - I(i,j)}\,q_{i_1i_2i_3}, \qquad I(i,j) = \sum_{k=1}^{3}|i_k - j_k| ,$$
+
+so that $\sum_{j}q_{i_1i_2i_3,\,j_1j_2j_3} = q_{i_1i_2i_3}$, and the conditional probability that true cell $i_1i_2i_3$ is observed as $j_1j_2j_3$ is $p^{I(i,j)}(1-p)^{3-I(i,j)}$.
 
 The observed counts are $n_{j_1j_2j_3} = \sum_{i}m_{i_1i_2i_3,\,j_1j_2j_3}$, the complete-data log-likelihood is
 
@@ -27,7 +29,7 @@ and the E-step imputes the split counts
 
 $$\mathbb E\big(m_{i_1i_2i_3,\,j_1j_2j_3}\mid n_{j_1j_2j_3}\big) = \frac{n_{j_1j_2j_3}\,q_{i_1i_2i_3,\,j_1j_2j_3}}{\sum_{i'_1i'_2i'_3 = 0,1} q_{i'_1i'_2i'_3,\,j_1j_2j_3}} .$$
 
-Under each of the eight hypotheses $q_{abc} = 0$ (one per basic relation), EM gives the maximum likelihood estimate of $p$. That estimate is the relation's *$p$-score*: the smaller it is, the better the relation explains the data. Relations with scores under a threshold are kept, and the threshold is chosen by maximum compatibility (the largest threshold whose kept relations contain no conflict).
+For each of the eight hypotheses $q_{abc} = 0$ (one per basic relation), the relation's *$p$-score* is the maximum likelihood estimate of $p$ under that constraint, and EM is used to compute it: the smaller the score, the better the relation explains the data. EM increases the likelihood at every step but can stop at a fixed point that is not the constrained maximum (forbid cell $001$, observe only $000$, and start from $p = 1/2$ with the mass of $q$ split equally between $000$ and $111$), so the EM output is an estimate of the score, not the score itself. Relations with scores under a threshold are kept, and the threshold is chosen by maximum compatibility (the largest threshold whose kept relations contain no conflict).
 
 ## Expansion
 

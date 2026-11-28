@@ -4,6 +4,8 @@
 
 **Proposition.** $Q$ has a u-RAF if and only if $Q_K$ has an RAF for some $K \subseteq X_I$. Moreover, every maximal u-RAF of $Q$ is the maxRAF of $Q_K$ for some $K$, so the number of maximal u-RAFs of $Q$ is at most $|\{K \subseteq X_I : Q_K \text{ has an RAF}\}| \le 2^{|X_I|}$.
 
+The source's Proposition 1 prints the bound as "$|\{K \subseteq X : Q_K \text{ has an RAF}\}|$", with $X$ in place of $X_I$; since $Q_K$ is defined only for $K \subseteq X_I$ and its proof uses only such $K$, the page writes $X_I$, which also gives the stated bound $2^{|X_I|}$.
+
 Consequently, although deciding whether a CRS with inhibition has a u-RAF is NP-hard in general, it can be done with $2^{|X_I|}$ runs of a polynomial-time maxRAF algorithm, which is tractable when the number of inhibitors is small.
 
 ## Depends on

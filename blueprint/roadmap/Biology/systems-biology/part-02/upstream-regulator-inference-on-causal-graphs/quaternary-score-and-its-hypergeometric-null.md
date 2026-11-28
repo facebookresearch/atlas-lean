@@ -19,7 +19,7 @@ a product of multinomial coefficients over the multinomial count of all labeling
 - Correctness (ternary) score (signed edges only, $q_r = 0$): $CS(T) = n_{++} + n_{--} - (n_{+-} + n_{-+})$.
 - Quaternary score (mixed networks): $QS(T) = n_{++} + n_{--} + n_{r+} + n_{r-} - (n_{+-} + n_{-+})$.
 
-The quaternary score reduces to the enrichment score when no edge is signed and to the correctness score when every edge is signed. The tables have $1$, $4$ and $6$ degrees of freedom for the three scores, so brute-force enumeration of the score distribution costs $O(n)$, $O(n^4)$ and $O(n^6)$.
+The quaternary score reduces to the enrichment score when no edge is signed and to the correctness score when every edge is signed. For the enrichment score the computation runs on the pooled $2 \times 2$ table of Eq. (4) (unsigned group against not regulated, changed against unchanged), which has one free cell, so its distribution is enumerated in $O(n)$; the unsigned fixed-margin table itself (rows $r, 0$, columns $+, -, 0$) is $2 \times 3$ with two free cells. The fixed-margin tables of the correctness ($3 \times 3$) and quaternary ($4 \times 3$) scores have $4$ and $6$ degrees of freedom, so brute-force enumeration of those score distributions costs $O(n^4)$ and $O(n^6)$.
 
 ## Expansion
 

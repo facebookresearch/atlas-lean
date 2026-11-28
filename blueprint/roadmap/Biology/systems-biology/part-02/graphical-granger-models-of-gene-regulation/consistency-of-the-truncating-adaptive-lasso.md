@@ -1,6 +1,6 @@
 # Consistency of the truncating adaptive lasso
 
-**Hypotheses.** In the [truncating lasso estimator](truncating-lasso-estimator-of-a-graphical-granger-model.md) of a graphical Granger model with $p$ genes, let $s$ be the total number of true edges and $\mathrm{pa}_i$ the set of true regulators of gene $i$. Assume, as $n \to \infty$:
+**Hypotheses.** In the [truncating lasso estimator](truncating-lasso-estimator-of-a-graphical-granger-model.md) of a graphical Granger model with $p$ genes, let $s$ be the total number of true edges and $\mathrm{pa}_i$ the set of true regulators of gene $i$. Assume that the $n$ replicates are independent and identically distributed draws of a zero-mean Gaussian vector $(X^1_{1:p},\dots,X^T_{1:p})$, and, as $n \to \infty$:
 
 1. $p = p(n) = O(n^a)$ for some $a > 0$ and $|\mathrm{pa}_i| = O(n^b)$ with $s\,n^{2b-1}\log n = o(1)$;
 2. there is $\nu > 0$ with $\operatorname{Var}(X^T_i \mid X^{T-d:T-1}_{1:p}) \ge \nu$ for all $n$ and $i$;
@@ -12,7 +12,7 @@
 
 ## Expansion
 
-For $\beta = 0$ the penalty never truncates, the estimator is the adaptive lasso on the time-ordered DAG, and variable-selection and sign consistency follow from the corresponding high-dimensional DAG result; since $\beta$ does not affect false positives this gives (i). For $\beta > 0$, let $t_0$ be the first lag with fewer than $p^2\beta/(T-t_0)$ estimated edges. By the KKT conditions a coefficient at lag $t \ge t_0$ enters only if $|2n^{-1}(\mathcal{X}^t_j)^\top(\mathcal{X}^T_i - \mathcal{X}^t\theta^t)| > \Psi^t\lambda w^t_j$; the left side grows polynomially in $n$ while $\Psi^t$ grows exponentially, so all such coefficients vanish, and the diminishing-effects assumption bounds the true edges lost there by $\beta$. Overestimating the order requires a true edge to be missed before $t_0$, which the adaptive lasso does only with exponentially small probability.
+For $\beta = 0$ the penalty never truncates, the estimator is the adaptive lasso on the time-ordered DAG, and variable-selection and sign consistency follow from the corresponding high-dimensional DAG result (Theorem 3 of Shojaie and Michailidis, Biometrika 2010, stated for zero-mean Gaussian variables observed in $n$ i.i.d. samples, which is why the Gaussian i.i.d. assumption is needed); since $\beta$ does not affect false positives this gives (i). For $\beta > 0$, let $t_0$ be the first lag with fewer than $p^2\beta/(T-t_0)$ estimated edges. By the KKT conditions a coefficient at lag $t \ge t_0$ enters only if $|2n^{-1}(\mathcal{X}^t_j)^\top(\mathcal{X}^T_i - \mathcal{X}^t\theta^t)| > \Psi^t\lambda w^t_j$; the left side grows polynomially in $n$ while $\Psi^t$ grows exponentially, so all such coefficients vanish, and the diminishing-effects assumption bounds the true edges lost there by $\beta$. Overestimating the order requires a true edge to be missed before $t_0$, which the adaptive lasso does only with exponentially small probability.
 
 ## Depends on
 
@@ -21,3 +21,4 @@ For $\beta = 0$ the penalty never truncates, the estimator is the adaptive lasso
 ## Sources
 
 - Shojaie A, Michailidis G, "Discovering graphical Granger causality using the truncating lasso penalty", Bioinformatics (2010), Appendix A, Theorem (Consistency of Truncating Adaptive Lasso) and its proof, <https://doi.org/10.1093/bioinformatics/btq377>, PMCID PMC2935442.
+- Shojaie A, Michailidis G, "Penalized likelihood methods for estimation of sparse high-dimensional directed acyclic graphs", Biometrika 97 (2010) 519–538, Theorem 3 (the Gaussian i.i.d. setting of the consistency argument), <https://doi.org/10.1093/biomet/asq038>.

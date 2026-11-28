@@ -16,7 +16,11 @@ The ratio $f_1(D_{ik})/1$ acts as a likelihood ratio: a predicted effect raises 
 
 $$\log P(\Phi\mid D)=\log P(D\mid\Phi)-\lambda\sum_{i,j}|\Phi_{ij}-\hat\Phi_{ij}|+\text{const},$$
 
-with $\lambda$ chosen to minimize the Akaike information criterion. Because predictions depend only on reachability, two hypotheses with the same transitive closure have the same likelihood (prediction equivalence), so the search can be restricted to transitively closed graphs.
+with $\lambda$ chosen to minimize the Akaike information criterion.
+
+**Prediction equivalence.** Suppose the attachment prior $P(\theta_i=j\mid\Phi)$ depends on $\Phi$ only through its transitive closure (for instance the uniform prior $1/n$). Because predictions depend only on reachability, two hypotheses with the same transitive closure then have the same likelihood $P(D\mid\Phi)$, so the search for the best-fitting prediction (the likelihood maximum) can be restricted to transitively closed graphs, one per closure class. This does not carry over to the posterior over raw graphs: the edge prior distinguishes graphs within a closure class, so the maximum a posteriori graph need not be transitively closed unless the prior is placed on closure classes instead.
+
+The source states the equivalence for every scoring setting: "the scoring scheme cannot distinguish between two network hypotheses, if they only differ in transitive edges ... Hence, it only makes sense to consider the set of all transitively closed network hypotheses." With attachment weights that depend on the raw graph this fails. Take $G = 1\to2\to3$ and $H = G \cup \{1\to3\}$, one E-gene attached with probability one to S-gene 1 under $G$ and to S-gene 3 under $H$, $\pi_k = 0$, $\beta_k = 3$ and every p-value $1/4$, so that $f_1(1/4) = 3(3/4)^2 = 27/16 =: r$: the E-gene's effects are predicted for one knockdown under $G$ and three under $H$, so the likelihoods are $r$ and $r^3$. With the edge prior centred on $\hat\Phi = G$ and $\lambda > 2\log r$, $G$ has the larger posterior of the two, yet a search over transitively closed graphs scores only $H$, the closure of $G$.
 
 ## Expansion
 

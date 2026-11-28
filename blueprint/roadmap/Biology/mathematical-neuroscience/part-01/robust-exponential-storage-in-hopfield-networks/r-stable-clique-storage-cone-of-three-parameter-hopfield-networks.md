@@ -6,7 +6,7 @@
 
 $$\begin{pmatrix} 4(2-k)+2r & (2-k)(k-3) \\ 4(2-k) & (2-k)(k-3)-2r \end{pmatrix} \begin{pmatrix} x \\ y \end{pmatrix} < \begin{pmatrix} -2 \\ -2 \end{pmatrix} z, \qquad \begin{pmatrix} 2(k-1)+2r & (k-1)(k-2) \\ 2(k-1) & (k-1)(k-2)-2r \end{pmatrix} \begin{pmatrix} x \\ y \end{pmatrix} \le \begin{pmatrix} 2 \\ 2 \end{pmatrix} z$$
 
-componentwise. The last two rows come from edges that must stay off, and an edge is off exactly when its input is at most $z$, so they are non-strict (the source prints all four strict). For $z < 0$ the edges with no clique vertex give a further constraint $\binom{k}{2}y \le z$, which is why $z > 0$ is assumed. Moreover, every pattern within Hamming distance $r$ of a $k$-clique reaches that clique after a single iteration of the dynamics.
+componentwise. The source's lemma prints the range "$0 \le r < k$"; the page restricts to $0 \le r < k-1$, because the lemma fails at $r = k-1$ and its proof uses the stronger bound ("Assuming $r < k - 1$, such an edge has at most $k - 1$ neighbors and $\binom{k-1}{2} - r$ non-neighbors"). The last two rows come from edges that must stay off, and an edge is off exactly when its input is at most $z$, so they are non-strict (the source prints all four strict). For $z < 0$ the edges with no clique vertex give a further constraint $\binom{k}{2}y \le z$, which is why $z > 0$ is assumed. Moreover, every pattern within Hamming distance $r$ of a $k$-clique reaches that clique after a single iteration of the dynamics.
 
 ## Expansion
 

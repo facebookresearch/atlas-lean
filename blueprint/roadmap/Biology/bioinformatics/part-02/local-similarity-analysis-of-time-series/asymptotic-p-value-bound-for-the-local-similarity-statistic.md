@@ -10,9 +10,13 @@ $$\mathrm{LSA}(X,Y) = \operatorname{sign}(\hat P - \hat N)\,\frac{\max\{\hat P, 
 
 The computation for $m$ series takes $O(m^2 n D)$ time.
 
-**Lemma (tail event).** For every $x$, $\{|\mathrm{LSA}| > x\} = \bigcup_{i,j}\{P_{i,j} > xn\} \cup \bigcup_{i,j}\{N_{i,j} > xn\}$, the unions over $|i-j| \le D$.
+**Lemma (tail event).** For every $x$, $\{|\mathrm{LSA}| > x\} \subseteq \bigcup_{i,j}\{P_{i,j} > xn\} \cup \bigcup_{i,j}\{N_{i,j} > xn\}$, the unions over $|i-j| \le D$, with equality outside the tie event $\{\hat P = \hat N\}$.
+
+The source's Lemma 1 prints the equality "$\{|LSA| > x\} = \{(\cup_{ij}\{P_{ij} > xn\}) \cup (\cup_{ij}\{N_{ij} > xn\})\}$". On a tie $\hat P = \hat N > xn$ with $x \ge 0$, $\operatorname{sign}(0) = 0$ gives $\mathrm{LSA} = 0$ while the right-hand side holds, so only the inclusion is true; it is all the Boole bound below uses.
 
 **Lemma (reflected walk).** If $Z_1, Z_2,\dots$ are i.i.d., $S_0 = 0$, $S_k = Z_1+\cdots+Z_k$, and $q_0 = 0$, $q_{k} = \max\{0, q_{k-1} + Z_k\}$, then $q_k$ has the same distribution as $\max\{S_0,\dots,S_k\}$.
+
+The source's Lemma 2 assumes only "mutually independent random variables" and prints "$q_{k+1} = \max\{0, q_k + Z_k\}$ with $q_0 = 0$, then $P(q_k \le x) = P(\max\{S_0, ..., S_{k-1}\} \le x)$". The page shifts the index so that $q_k$ uses $Z_1,\dots,Z_k$, as $P_{i,j}$ does along a diagonal, and assumes the $Z_k$ i.i.d.: the proof reverses the order of $Z_1,\dots,Z_k$, which preserves their joint law for i.i.d. variables but not for independent variables with different laws (for $Z_1 \equiv -1$, $Z_2 \equiv 1$, $q_2 = 1$ while $\max\{S_0, S_1, S_2\} = 0$).
 
 **Theorem.** (1) (Boole bound) For every $x$,
 
@@ -28,7 +32,7 @@ where $n^2 - (n-D-1)(n-D)$ is the number of index pairs with $|i-j|\le D$. This 
 
 ## Expansion
 
-The tail-event lemma is the definition of $\mathrm{LSA}$ rewritten: $|\mathrm{LSA}| > x$ iff $\max(\hat P,\hat N) > xn$ iff some $P_{i,j}$ or $N_{i,j}$ exceeds $xn$. Along each diagonal, $P_{i,j}$ is a Lindley (reflected random walk) recursion, so by the reflected-walk lemma it has the law of the running maximum of partial sums of at most $\min(i,j) \le n$ products. Boole's inequality over the $2[n^2-(n-D-1)(n-D)]$ events gives (1). The Erdős–Kac invariance principle for maxima of partial sums of i.i.d. variables gives (2), and $1 - G(xn/(\sigma\sqrt{m})) \le 1 - G(x\sqrt n/\sigma)$ for $m \le n$. The invariance principle has an additive $o(1)$ error, so substituting the limit is a heuristic for each term, not a bound that tends to $0$; the authors recommend at least about 30 time points.
+The tail-event lemma is the definition of $\mathrm{LSA}$ rewritten: $|\mathrm{LSA}| > x$ implies $\max(\hat P,\hat N) > xn$, with the converse when $\hat P \ne \hat N$, and $\max(\hat P,\hat N) > xn$ iff some $P_{i,j}$ or $N_{i,j}$ exceeds $xn$. Along each diagonal, $P_{i,j}$ is a Lindley (reflected random walk) recursion, so by the reflected-walk lemma it has the law of the running maximum of partial sums of at most $\min(i,j) \le n$ products. Boole's inequality over the $2[n^2-(n-D-1)(n-D)]$ events gives (1). The Erdős–Kac invariance principle for maxima of partial sums of i.i.d. variables gives (2), and $1 - G(xn/(\sigma\sqrt{m})) \le 1 - G(x\sqrt n/\sigma)$ for $m \le n$. The invariance principle has an additive $o(1)$ error, so substituting the limit is a heuristic for each term, not a bound that tends to $0$; the authors recommend at least about 30 time points.
 
 ## Sources
 

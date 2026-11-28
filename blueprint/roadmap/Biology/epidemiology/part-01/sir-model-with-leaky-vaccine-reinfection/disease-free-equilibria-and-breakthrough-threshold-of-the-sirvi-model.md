@@ -4,7 +4,7 @@
 
 $$\dot S = -\beta SI - \nu S,\qquad \dot I = \beta SI + \alpha VI - \gamma I,\qquad \dot V = \nu S - \alpha VI,\qquad \dot R = \gamma I,$$
 
-with $S(0) = 1-\eta$, $I(0) = \eta$, $V(0) = R(0) = 0$. The reproduction number is $\mathcal{R}_0 = (\beta S_0 + \alpha V_0)/\gamma$, equal to $\beta(1-\eta)/\gamma$ for these initial data.
+with $S(0) = 1-\eta$, $I(0) = \eta$, $V(0) = R(0) = 0$, where $0 < \eta \le 1$ is the initial infected fraction (at $\eta = 0$ there is no epidemic and $\dot I(0) = 0$ whatever $\mathcal R_0$). The reproduction number is $\mathcal{R}_0 = (\beta S_0 + \alpha V_0)/\gamma$, equal to $\beta(1-\eta)/\gamma$ for these initial data.
 
 **Results.**
 

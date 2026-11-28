@@ -4,7 +4,7 @@
 
 $$\dot x_i = -p_i x_i + \sum_{k=1}^{N} a_{ik} x_k(t) + \sum_{j=1}^{P} b_{ij} u_j(t), \qquad i = 1,\dots,N,$$
 
-where $a_{ik}$ are the weights of the (directed) adjacency matrix $A$, possibly including self-links $a_{ii}$, $b_{ij}$ are the entries of the input matrix $B \in \mathbb R^{N\times P}$, and $p_i$ is the pole of the intrinsic linear dynamics of node $i$, with time constant $1/p_i$. Equivalently, node $i$ has transfer function $G_i(s) = 1/(s+p_i)$, and in state-space form
+where $a_{ik}$ are the weights of the (directed) adjacency matrix $A$, possibly including self-links $a_{ii}$, $b_{ij}$ are the entries of the input matrix $B \in \mathbb R^{N\times P}$, and $-p_i$ is the intrinsic pole of node $i$ (decay rate $p_i$, time constant $1/p_i$ for $p_i > 0$). Equivalently, node $i$ has transfer function $G_i(s) = 1/(s+p_i)$, and in state-space form
 
 $$\dot{\mathbf x}(t) = \hat A \mathbf x(t) + B\mathbf u(t), \qquad \hat A = A - \operatorname{diag}(p_1,\dots,p_N).$$
 
@@ -12,7 +12,7 @@ $$\dot{\mathbf x}(t) = \hat A \mathbf x(t) + B\mathbf u(t), \qquad \hat A = A - 
 
 **Proposition (one input suffices).** For any directed network with the dynamics above in which every node has nonzero intrinsic dynamics or a self-link, i.e. $p_i \ne 0$ or $a_{ii} \ne 0$ for every $i = 1,\dots,N$, the network is structurally controllable with a single input: $N_D = 1$. The input can be taken to drive every node, $B = (1,\dots,1)^{\mathsf T}$.
 
-**Remark (pure integrators cannot be stable).** If instead $p_i = 0$ for all $i$ and the network has no self-links, then $\operatorname{tr}\hat A = 0$, so the eigenvalues of $\hat A$ sum to zero. Such a network of pure integrators can never be asymptotically stable: it is either purely oscillatory or has an eigenvalue with positive real part.
+**Remark (pure integrators cannot be stable).** If instead $p_i = 0$ for all $i$ and the network has no self-links, then $\operatorname{tr}\hat A = 0$, so the eigenvalues of $\hat A$ sum to zero. Such a network of pure integrators can never be asymptotically stable: either some eigenvalue has positive real part or every eigenvalue has zero real part.
 
 ## Expansion
 

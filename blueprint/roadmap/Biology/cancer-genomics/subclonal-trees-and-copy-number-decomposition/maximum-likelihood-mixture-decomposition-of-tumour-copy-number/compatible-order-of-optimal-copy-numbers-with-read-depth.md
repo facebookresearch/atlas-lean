@@ -6,7 +6,7 @@ $$(a_i - a_j)(b_i - b_j) \ge 0 .$$
 
 (A constant vector has compatible order with every vector.)
 
-In the multinomial read-depth model of a tumour mixture, let $\Omega_{m,n,k}$ be the set of pairs $(C,\mu)$ with $C \in \{0,\dots,k\}^{m\times n}$, first column $c_1 = (2,\dots,2)$ (normal genome), and $\mu \in \Delta_{n-1}$. Let $p^* = \widehat{C^*\mu^*}$ be any minimizer
+In the multinomial read-depth model of a tumour mixture, let $\Omega_{m,n,k}$ be the set of pairs $(C,\mu)$ with $C \in \mathbb{N}^{m\times n}$, first column $c_1 = (2,\dots,2)$ (normal genome), tumour columns $c_h \in \{0,\dots,k\}^m$ for $h \ge 2$, and $\mu \in \Delta_{n-1}$. As in the source's Eq. (3), the cap $k$ applies only to the tumour columns, so $\Omega_{m,n,k}$ is nonempty also for $k \le 1$. Let $p^* = \widehat{C^*\mu^*}$ be any minimizer
 
 $$p^* \in \arg\min_{p \in \{\widehat{C\mu} : (C,\mu)\in\Omega_{m,n,k}\}} \Big(-\sum_i r_i \log p_i\Big)$$
 

@@ -20,9 +20,11 @@ $$R_0 = \psi\left(\frac{\rho^\alpha}{\eta} + \frac{\theta^\alpha (1-\rho^\alpha)
 
 If $R_0 < 1$, $E_0$ is locally asymptotically stable. Quarantine enters only through the factor $1 - q$, so $R_0$ decreases linearly in the traced fraction and $R_0 < 1$ iff $q > 1 - 1/R_0|_{q=0}$.
 
-**Theorem (endemic equilibrium without quarantine).** For the sub-model with $q = 0$ (so $S_q = E_q = 0$), a positive endemic equilibrium exists iff $R_0 > 1$, it is unique, and
+**Theorem (endemic equilibrium without quarantine).** For the sub-model with $q = 0$ (so $S_q = E_q = 0$) and $0 < \rho < 1$, a positive endemic equilibrium exists iff $R_0 > 1$, it is unique, and
 
 $$S^* = \frac{\Lambda}{\mu^\alpha R_0}, \qquad I^* = \frac{\Lambda \rho^\alpha}{\eta}\left(1 - \frac{1}{R_0}\right), \qquad A^* = \frac{\Lambda (1-\rho^\alpha)}{\xi}\left(1 - \frac{1}{R_0}\right).$$
+
+The source's Theorem 3 reads "The model (10) has an unique endemic equilibrium if and only if $R_0 > 1$", with $\rho$ only described as a probability. At $\rho = 1$ the formulas give $A^* = 0$, and at $\rho = 0$ they give $I^* = 0$, so no equilibrium with all components positive exists even when $R_0 > 1$; the page therefore assumes $0 < \rho < 1$.
 
 ## Depends on
 

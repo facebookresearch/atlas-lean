@@ -6,11 +6,11 @@ $$a = \lim_{n \to \infty} \frac{1}{n} \log \big\lvert \mathbf A_n \cdots \mathbf
 
 for any nonnegative nonzero initial age vector $\zeta$; under weak ergodicity the limit does not depend on $\zeta$, and a resident homozygote resists invasion by a mutant allele when its $a$ exceeds that of the heterozygote.
 
-**Small-noise approximation.** For serially independent environments, as the scale of the fluctuations of the matrix entries tends to $0$, up to an error $o(\sigma^2)$ in the noise variance $\sigma^2$,
+**Small-noise approximation.** For serially independent environments with small fluctuations of the matrix entries, Tuljapurkar's approximation is
 
 $$a \approx \log \tilde\lambda - \frac{1}{2 \tilde\lambda^2 (\tilde\nu^{\mathsf T} \tilde\omega)^2}\, (\tilde\nu \otimes \tilde\nu)^{\mathsf T}\, \mathbf C\, (\tilde\omega \otimes \tilde\omega),$$
 
-where $\mathbf C = \mathbb E\big[(\mathbf A - \tilde{\mathbf A}) \otimes (\mathbf A - \tilde{\mathbf A})\big]$, whose entry in row $(i,k)$ and column $(j,l)$ is $\operatorname{Cov}(A_{ij}, A_{kl})$, so that $(\tilde\nu\otimes\tilde\nu)^{\mathsf T}\mathbf C(\tilde\omega\otimes\tilde\omega) = \mathbb E\big[(\tilde\nu^{\mathsf T}(\mathbf A - \tilde{\mathbf A})\tilde\omega)^2\big]$. (The source describes $\mathbf C$ loosely; with $\mathbf C$ the covariance matrix of $\operatorname{vec}\mathbf A$ the quadratic form would instead be $(\tilde\omega\otimes\tilde\nu)^{\mathsf T}\mathbf C(\tilde\omega\otimes\tilde\nu)$.) If only one entry $A_{ij}$ fluctuates, with variance $\sigma_{ij}^2$, the approximation reads
+where $\mathbf C = \mathbb E\big[(\mathbf A - \tilde{\mathbf A}) \otimes (\mathbf A - \tilde{\mathbf A})\big]$, whose entry in row $(i,k)$ and column $(j,l)$ is $\operatorname{Cov}(A_{ij}, A_{kl})$, so that $(\tilde\nu\otimes\tilde\nu)^{\mathsf T}\mathbf C(\tilde\omega\otimes\tilde\omega) = \mathbb E\big[(\tilde\nu^{\mathsf T}(\mathbf A - \tilde{\mathbf A})\tilde\omega)^2\big]$. (The source describes $\mathbf C$ loosely; with $\mathbf C$ the covariance matrix of $\operatorname{vec}\mathbf A$ the quadratic form would instead be $(\tilde\omega\otimes\tilde\nu)^{\mathsf T}\mathbf C(\tilde\omega\otimes\tilde\nu)$.) The sources state this as an approximation (the $\approx$ of Price and Jones's Eq (12)), with no error order and no conditions on the noise distribution, and the page claims no more. If only one entry $A_{ij}$ fluctuates, with variance $\sigma_{ij}^2$, the approximation reads
 
 $$a \approx \log \tilde\lambda - \frac{1}{2 \tilde\lambda^2} \Big( \frac{\partial \tilde\lambda}{\partial A_{ij}} \Big)^2 \sigma_{ij}^2, \qquad \frac{\partial \tilde\lambda}{\partial A_{ij}} = \tilde\nu_i \tilde\omega_j \quad (\tilde\nu^{\mathsf T}\tilde\omega = 1).$$
 
