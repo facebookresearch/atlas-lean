@@ -15,6 +15,7 @@ module
 public import MathlibExt.Algebra.Homology.CartanEilenberg.TensorTorResolution
 public import MathlibExt.Algebra.Homology.CartanEilenberg.Existence
 public import MathlibExt.Algebra.Category.ModuleCat.TorFlat
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.NormNum
 
@@ -44,6 +45,9 @@ private abbrev E := ModuleCat.{0} ℤ
 private abbrev N : E := ModuleCat.of ℤ ℤ
 private abbrev D : E := ModuleCat.of ℤ (ZMod 2)
 private instance : Preadditive E := Abelian.toPreadditive
+private instance : HasFiniteBiproducts E := CategoryTheory.Abelian.hasFiniteBiproducts
+private instance : HasFiniteBiproducts (ChainComplex E ℕ) :=
+  CategoryTheory.Abelian.hasFiniteBiproducts
 
 private abbrev L : ChainComplex E ℕ :=
   ChainComplex.of (fun _ => N) (fun _ => 0) (by intro n; simp)
@@ -52,8 +56,10 @@ private theorem differential_zero (i j : ℕ) : L.d i j = 0 := by
   simp [L, ChainComplex.of.d]
 
 private def coordinate : L.homology 0 ≅ N :=
-  (ShortComplex.HomologyData.ofZeros (L.sc 0)
-    (differential_zero _ _) (differential_zero _ _)).left.homologyIso
+  L.homologyIsoSc' 1 0 0 (by simp) (by simp) ≪≫
+    (ShortComplex.HomologyData.ofZeros (L.sc' 1 0 0)
+      (by apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl)
+      (by apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl)).left.homologyIso
 
 private def P : CartanEilenbergResolution (C := E) L :=
   CartanEilenbergResolution.of (C := E) L
@@ -137,7 +143,10 @@ example : IsZero (((CategoryTheory.Tor E 1).obj N).obj D) :=
 example : IsZero (((CategoryTheory.Tor E 2).obj N).obj D) :=
   CategoryTheory.isZero_Tor_succ_of_flat_left N D 1
 
-example : (2 : ℤ) • (1 : ZMod 2) = 0 := by rw [zsmul_eq_mul]; norm_num
+example : (2 : ℤ) • (1 : ZMod 2) = 0 := by
+  rw [zsmul_eq_mul, mul_one]
+  change (2 : ZMod 2) = 0
+  decide
 
 example : (1 : ZMod 2) ≠ 0 := by decide
 
