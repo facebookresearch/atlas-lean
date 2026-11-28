@@ -150,9 +150,11 @@ noncomputable def outputLaw (h : M.IsPPT) (x : List Bool) : PMF (List Bool) :=
     (Measure.isProbabilityMeasure_map_iff (M.measurable_run_output ..).aemeasurable).2 inferInstance
   (tapeLaw.map f).toPMF
 
-/-- For any valid time bound $T$, the mass of $y$ in the output law on $x$ is the probability
-of tapes whose run has output $y$ after $T(|x|)$ transitions. Thus the law does not depend on
-which polynomial witnesses the running-time bound. -/
+/-- Let $M$ be a uniform probabilistic polynomial-time machine: one finite transition table
+halts within a single polynomial bound on every input and every random tape. Let $T$ be any
+worst-case time bound for $M$, not necessarily polynomial. On input $x$, the point mass of the
+word $y$ in the output law is the fair random-tape probability that the output after $T(|x|)$
+transitions is $y$. A halted configuration stays fixed, so every valid bound gives the same mass. -/
 theorem outputLaw_apply (h : M.IsPPT) {T : ℕ → ℕ} (hT : M.RunsInTime T) (x y : List Bool) :
     M.outputLaw h x y = tapeLaw {r | (M.run x r (T x.length)).output = y} := by
   rw [outputLaw, Measure.toPMF_apply, Measure.map_apply (M.measurable_run_output ..)
