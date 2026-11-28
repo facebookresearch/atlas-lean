@@ -53,8 +53,10 @@ are expressed by `D t = W t / Λ` and `η * P t = D t * V`, where `P` is shaft p
 constant propeller efficiency `η` satisfies `0 < η ≤ 1`. For constant fuel weight per unit shaft
 energy `c > 0`, assume `W' = -c * P` and `s' = V` throughout the closed interval (ordinary
 derivatives). Then the air-path distance `s T - s 0` equals `η / c * Λ * Real.log (W 0 / W T)`.
-The denominators and the argument of the natural logarithm are positive. This is Eq. (5.153)
-of John D. Anderson, Jr., *Aircraft Performance and Design*, §5.13.1, p. 296. -/
+The denominators and the argument of the natural logarithm are positive. This is the air-path
+form of Eq. (5.153) in John D. Anderson, Jr., *Aircraft Performance and Design*, §5.13.1, p. 296,
+for arbitrary endpoint weights `0 < W T < W 0`. Anderson gives the ground range in still air,
+from full to empty tanks; the endpoints here need not coincide with those fuel states. -/
 theorem propeller_cruise_range_eq {W D P s : ℝ → ℝ} {V Λ η c T : ℝ}
     (hV : 0 < V) (hΛ : 0 < Λ) (hη : η ∈ Set.Ioc 0 1) (hc : 0 < c) (hT : 0 ≤ T)
     (_hWend : W T ∈ Set.Ioo 0 (W 0)) (hWpos : ∀ t ∈ Set.Icc 0 T, 0 < W t)
