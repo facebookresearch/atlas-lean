@@ -15,6 +15,7 @@ import MathlibExt.Combinatorics.Perm.CyclicNormElement
 import Mathlib.LinearAlgebra.Multilinear.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -44,24 +45,42 @@ private theorem read_tprod (n : ℕ) (p : Fin n → Fin 4) (a : Fin n → V) :
   rw [read, PiTensorProduct.lift.tprod]
   rfl
 
+private theorem rotated_word :
+    (fun i : Fin 4 => e ((finRotate 4).symm i)) = ![e 3, e 0, e 1, e 2] := by
+  funext i
+  rw [finRotate_symm_apply]
+  fin_cases i <;> congr 1 <;> decide
+
+private theorem forward_word :
+    (fun i : Fin 4 => e (finRotate 4 i)) = ![e 1, e 2, e 3, e 0] := by
+  funext i
+  rw [finRotate_apply]
+  fin_cases i <;> congr 1 <;> decide
+
+private theorem inverse_four :
+    TensorPower.cyclicRepresentation ℤ V 3
+      (Multiplicative.ofAdd ((-(1 : ℤ)) : ZMod 4)) (PiTensorProduct.tprod ℤ e) =
+        (-1 : ℤ) ^ 3 • PiTensorProduct.tprod ℤ ![e 1, e 2, e 3, e 0] := by
+  have h := TensorPower.cyclicRepresentation_inverse_natCast_tprod ℤ V 3 1 e
+  simpa only [Int.cast_natCast, Nat.cast_one, Int.cast_neg, Int.cast_one,
+    Nat.mul_one, pow_one, forward_word] using h
+
 example : read 4 ![3, 0, 1, 2] (TensorPower.rotation ℤ V 3
     (PiTensorProduct.tprod ℤ e)) = 1 ∧
     read 4 ![3, 0, 1, 2] (TensorPower.cyclicOperator ℤ V 3
       (PiTensorProduct.tprod ℤ e)) = -1 := by
   constructor
-  · rw [TensorPower.rotation_tprod, read_tprod]
+  · rw [TensorPower.rotation_tprod, rotated_word, read_tprod]
     norm_num [e, Pi.single_apply, Fin.prod_univ_succ, finRotate_symm_apply]
-  · rw [TensorPower.cyclicOperator_tprod, map_smul, read_tprod]
+  · rw [TensorPower.cyclicOperator_tprod, rotated_word, map_smul, read_tprod]
     norm_num [e, Pi.single_apply, Fin.prod_univ_succ, finRotate_symm_apply]
 
 example : read 4 ![1, 2, 3, 0] (TensorPower.cyclicRepresentation ℤ V 3
     (Multiplicative.ofAdd ((-(1 : ℤ)) : ZMod 4)) (PiTensorProduct.tprod ℤ e)) = -1 ∧
     read 4 ![3, 0, 1, 2] (TensorPower.cyclicRepresentation ℤ V 3
       (Multiplicative.ofAdd ((-(1 : ℤ)) : ZMod 4)) (PiTensorProduct.tprod ℤ e)) = 0 := by
-  constructor <;>
-    rw [TensorPower.cyclicRepresentation_inverse_natCast_tprod ℤ V 3 1 e,
-      map_smul, read_tprod] <;>
-    norm_num [e, Pi.single_apply, Fin.prod_univ_succ, finRotate_apply]
+  constructor <;> rw [inverse_four, map_smul, read_tprod] <;>
+    norm_num [e, Pi.single_apply, Fin.prod_univ_succ]
 
 example : TensorPower.cyclicOperator ℤ V 0 = 1 ∧ TensorPower.norm ℤ V 0 = 1 ∧
     TensorPower.consCyclicOperator ℤ V 0 = 1 ∧ TensorPower.consNorm ℤ V 0 = 1 := by
@@ -117,8 +136,14 @@ example : read 2 ![1, 0] (TensorPower.consEquiv ℤ V 1
 
 example : (Equiv.Perm.signedCyclicNormElement ℤ 1).coeff 1 = 1 ∧
     (Equiv.Perm.signedCyclicNormElement ℤ 1).coeff (finRotate 2) = -1 := by
+  have hr : finRotate 2 ≠ (1 : Equiv.Perm (Fin 2)) := by
+    intro h
+    have e := congrArg (fun π : Equiv.Perm (Fin 2) => π 0) h
+    rw [finRotate_apply] at e
+    change (1 : Fin 2) = 0 at e
+    exact (by decide : (1 : Fin 2) ≠ 0) e
   constructor <;>
     rw [Equiv.Perm.signedCyclicNormElement, Fin.sum_univ_two] <;>
-    norm_num [Equiv.Perm.sign_finRotate, Finsupp.single_apply]
+    norm_num [sign_finRotate, Finsupp.single_apply, hr, Ne.symm hr]
 
 end CyclicPermutationTests
