@@ -502,11 +502,12 @@ theorem complex_d_two_tprod (m : M) (a : Fin 2 → A) :
         m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a 0 * a 1) +
         l (a 1) m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a 0) := by
   rw [complex_d, Fin.sum_univ_three]
-  have hsq : (-1 : ℤ) ^ 2 = 1 := by decide
-  simp only [ModuleCat.hom_add, LinearMap.add_apply, Fin.val_zero, Fin.val_one,
-    Fin.reduceFinMk, pow_zero, pow_one, hsq, one_smul, neg_one_smul]
-  change (face l r h 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) -
-      (face l r h 1 (0 : Fin 1).castSucc.succ).hom
+  have hsq : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
+  simp only [ModuleCat.hom_add, ModuleCat.hom_neg, LinearMap.add_apply,
+    LinearMap.neg_apply, Fin.val_zero, Fin.val_one, pow_zero, pow_one, hsq,
+    one_smul, neg_one_smul, sub_eq_add_neg]
+  change (face l r h 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) +
+      -(face l r h 1 (0 : Fin 1).castSucc.succ).hom
         (m ⊗ₜ[k] PiTensorProduct.tprod k a) +
       (face l r h 1 (Fin.last 2)).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   rw [face_first_tprod, face_inner_tprod, face_last_tprod]
