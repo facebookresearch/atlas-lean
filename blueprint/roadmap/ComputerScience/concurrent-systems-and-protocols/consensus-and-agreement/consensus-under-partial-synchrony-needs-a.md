@@ -5,6 +5,7 @@ In a system with fail-stop faults, synchronous processors and partially synchron
 ## Depends on
 
 - [Partial synchrony](../distributed-execution-models/partial-synchrony.md)
+- [Resilient consensus protocols](resilient-consensus-protocols.md)
 
 ## Expansion
 
