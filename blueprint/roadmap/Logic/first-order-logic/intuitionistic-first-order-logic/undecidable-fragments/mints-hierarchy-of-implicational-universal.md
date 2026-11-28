@@ -16,13 +16,13 @@ and $\Delta_n = \Sigma_n \cap \Pi_n$. For example $(\forall x\,P(x) \to Q) \to Q
 
 ## Depends on
 
-- [Quantified intuitionistic logic QInt](quantified-intuitionistic-logic-qint.md)
+- [Natural deduction for intuitionistic first-order logic](../natural-deduction-for-intuitionistic-first-order-logic.md)
 
 ## Proof depends on
 
 None.
 
-## Expansion
+## Remarks
 
 Every $\Sigma_n$ formula is classically equivalent to a prenex $\Sigma_n$ formula, and similarly for $\Pi_n$, but not conversely in intuitionistic logic: $\forall x(((P(x) \to R(x)) \to P(x)) \to P(x))$ is a classical tautology but is intuitionistically equivalent to no quantifier-free formula. The hierarchy is strict with respect to expressive power. Provability for $\Sigma_1$ is EXPSPACE-complete, and coNEXPTIME-complete when predicate arities are bounded.
 
