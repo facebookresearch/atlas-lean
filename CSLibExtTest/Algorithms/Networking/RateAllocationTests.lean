@@ -17,8 +17,6 @@ import Mathlib.Tactic.NormNum
 
 namespace Cslib.Algorithms.Networking
 
-open Matrix
-
 private def shared : RateNetwork 1 2 where
   capacity := fun _ => 2
   routing := fun _ _ => 1
@@ -28,24 +26,28 @@ private def shared : RateNetwork 1 2 where
 -- Compute all three constraining halfspaces for the shared link.
 private theorem mem_shared (x : Fin 2 → ℝ) :
     x ∈ shared.feasible ↔ 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 2 := by
-  simp [RateNetwork.feasible, shared, Pi.le_def, Fin.forall_fin_two, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_two, and_assoc]
+  simp [RateNetwork.mem_feasible_iff, shared, Fin.forall_fin_two, Fin.sum_univ_two, and_assoc]
 
-example : shared.IsBinary := fun _ _ => Or.inr rfl
+example : shared.IsBinary := shared.isBinary_iff.2 fun _ _ => Or.inr rfl
 
 example : ![1, 1] ∈ shared.feasible := by
   norm_num [mem_shared]
 
 example : shared.Saturated ![1, 1] 0 := by
-  norm_num [RateNetwork.Saturated, shared, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  norm_num [RateNetwork.saturated_iff, shared, Fin.sum_univ_two]
 
 example : ![0, 1] ∈ shared.feasible ∧ ¬ shared.Saturated ![0, 1] 0 := by
   constructor
   · norm_num [mem_shared]
-  · norm_num [RateNetwork.Saturated, shared, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  · norm_num [RateNetwork.saturated_iff, shared, Fin.sum_univ_two]
 
 example : ![1, 2] ∉ shared.feasible ∧ ![-1, 1] ∉ shared.feasible := by
   norm_num [mem_shared]
+
+-- Compute a convex combination of two distinct feasible boundary points directly.
+example : ![2, 0] ∈ shared.feasible ∧ ![0, 2] ∈ shared.feasible ∧
+    (1 / 4 : ℝ) • (![2, 0] : Fin 2 → ℝ) + (3 / 4 : ℝ) • ![0, 2] ∈ shared.feasible := by
+  norm_num [mem_shared, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
 
 -- An explicit coordinate box witnesses boundedness in this instance.
 example : shared.feasible ⊆ Set.Icc (0 : Fin 2 → ℝ) (fun _ => 2) := by
@@ -65,19 +67,19 @@ private noncomputable def fractional : RateNetwork 1 2 where
 
 example : 0 ∈ fractional.route 0 ∧ fractional.route 1 = ∅ := by
   constructor
-  · norm_num [RateNetwork.route, fractional]
+  · norm_num [RateNetwork.mem_route_iff, fractional]
   · ext l
-    simp [RateNetwork.route, fractional]
+    simp [RateNetwork.mem_route_iff, fractional]
 
 example : ¬ fractional.IsBinary := by
   intro h
-  have h₀ := h 0 0
+  have h₀ := fractional.isBinary_iff.1 h 0 0
   norm_num [fractional] at h₀
 
 -- A rate of four contributes two units of load; the unused coordinate is unconstrained above.
 example (r : ℝ) (hr : 0 ≤ r) : ![4, r] ∈ fractional.feasible ∧ fractional.Saturated ![4, r] 0 := by
-  norm_num [RateNetwork.feasible, RateNetwork.Saturated, fractional, Pi.le_def, Fin.forall_fin_two,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_two, hr]
+  norm_num [RateNetwork.mem_feasible_iff, RateNetwork.saturated_iff, fractional,
+    Fin.forall_fin_two, Fin.sum_univ_two, hr]
 
 -- A routing coefficient above one is allowed and multiplies the load accordingly.
 private def duplicated : RateNetwork 1 1 where
@@ -87,8 +89,7 @@ private def duplicated : RateNetwork 1 1 where
   routing_nonneg := fun _ _ => by norm_num
 
 example : duplicated.Saturated ![1] 0 ∧ ![2] ∉ duplicated.feasible := by
-  norm_num [RateNetwork.Saturated, RateNetwork.feasible, duplicated, Pi.le_def, Matrix.mulVec,
-    dotProduct]
+  norm_num [RateNetwork.saturated_iff, RateNetwork.mem_feasible_iff, duplicated]
 
 private def noLinks : RateNetwork 0 1 where
   capacity := fun l => l.elim0
@@ -97,7 +98,7 @@ private def noLinks : RateNetwork 0 1 where
   routing_nonneg := fun l => l.elim0
 
 example (r : ℝ) : ![r] ∈ noLinks.feasible ↔ 0 ≤ r := by
-  simp [RateNetwork.feasible, Pi.le_def]
+  simp [RateNetwork.mem_feasible_iff]
 
 private def noSources : RateNetwork 1 0 where
   capacity := fun _ => 2
@@ -106,13 +107,12 @@ private def noSources : RateNetwork 1 0 where
   routing_nonneg := fun _ s => s.elim0
 
 example (x : Fin 0 → ℝ) : x ∈ noSources.feasible ∧ ¬ noSources.Saturated x 0 := by
-  norm_num [RateNetwork.feasible, RateNetwork.Saturated, noSources, Pi.le_def, Matrix.mulVec,
-    dotProduct]
+  norm_num [RateNetwork.mem_feasible_iff, RateNetwork.saturated_iff, noSources]
 
 -- Client: the network's public coordinate bound uses the fractional coefficient, not just capacity.
 example {x : Fin 2 → ℝ} (hx : x ∈ fractional.feasible) : x 0 ≤ 4 := by
   have h := fractional.rate_le_div_of_mem_route hx (s := 0) (l := 0) (by
-    norm_num [RateNetwork.route, fractional])
+    norm_num [RateNetwork.mem_route_iff, fractional])
   norm_num [fractional] at h
   exact h
 
