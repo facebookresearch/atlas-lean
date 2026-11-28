@@ -15,11 +15,15 @@ public import CSLibExt.Complexity.NPComplete.OpenHemisphereDefs
 /-!
 # CLOSED HEMISPHERE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ClosedHemisphereWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 INSTANCE: a finite set `X` of `m`-tuples of integers, and a positive integer `K ≤ |X|`.
 QUESTION: is there a nonzero `m`-tuple `y` of rational numbers such that `x · y ≥ 0` for at least
 `K` `m`-tuples `x ∈ X`?
 
-This is the closed variant of OPEN HEMISPHERE ([MP6], `OpenHemisphereWanted`), whose instance
+This is the closed variant of OPEN HEMISPHERE ([MP6], `OpenHemisphereDefs`), whose instance
 encoding and well-formedness (`X` a set of `m`-tuples, `0 < K ≤ |X|`) are reused unchanged. The
 tuple `y` must be nonzero: it is the normal vector of the hemisphere `{x | x · y ≥ 0}` of Johnson
 and Preparata's densest hemisphere problem. Garey and Johnson's one-line statement of the closed

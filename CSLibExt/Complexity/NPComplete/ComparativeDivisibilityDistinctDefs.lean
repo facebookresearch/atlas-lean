@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.ComparativeDivisibilityDefs
 /-!
 # COMPARATIVE DIVISIBILITY with distinct elements: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ComparativeDivisibilityDistinctWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: sequences `a₁, …, aₙ` and `b₁, …, bₘ` of positive integers, with all `aᵢ`
 different and all `bⱼ` different (the comment's restriction). QUESTION: is there a positive
 integer `c` such that the number of `i` for which `c` divides `aᵢ` is more than the number of

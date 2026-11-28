@@ -15,13 +15,17 @@ public import CSLibExt.Complexity.NPComplete.TruthFunctionallyCompleteConnective
 /-!
 # TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES with two expressions: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.TruthFunctionallyCompleteConnectivesTwoExpressionsWanted` uses,
+moved here from that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a set `U` of variables and a collection `C` of two well-formed Boolean expressions
 over `U` (the comment's restriction `|C| = 2`). QUESTION: is `C` truth-functionally complete,
 i.e., is there a truth-functionally complete set of logical connectives (unary and binary
 operators) `D = {θ₁, …, θₖ}` such that for each `θᵢ ∈ D` there is an expression `E ∈ C` and a
 substitution `s : U → {a, b}` for which `s(E) ≡ a θᵢ b` or `s(E) ≡ θᵢ a`?
 
-This is the restriction of `TruthFunctionallyCompleteConnectivesWanted` to collections of two
+This is the restriction of `TruthFunctionallyCompleteConnectivesDefs` to collections of two
 expressions: the instance, the expressions, the substitutions and the question are that
 module's, and `WellFormed` adds that `C` consists of two distinct expressions: a list of two
 token lists whose parsed expressions differ. Distinct token lists are not enough, because the

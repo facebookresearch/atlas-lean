@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlge
 /-!
 # AC-MATCHING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ACMatchingWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`. `ACUnificationDefs` builds on them.
+
 INSTANCE: a finite set of function symbols with arities, some of the binary ones declared
 associative-commutative (AC); a term `s` over these symbols and a finite set `V` of variables
 (the pattern); and a ground term `t` (the subject). QUESTION: is there a substitution `σ` with
@@ -23,7 +27,7 @@ associativity `f(x, f(y, z)) = f(f(x, y), z)` and the commutativity `f(x, y) = f
 AC function symbols `f`?
 
 The function symbols are given by their arities (`lang` of
-`UnificationForFinitelyPresentedAlgebrasWanted`: the symbols of arity `l` are the indices with
+`UnificationForFinitelyPresentedAlgebrasDefs`: the symbols of arity `l` are the indices with
 arity `l`) and the AC symbols by their indices. Terms over `V` are Mathlib's
 `(lang _).Term (Fin |V|)`, ground terms are `(lang _).Term Empty`, and `σ(s)` is `Term.subst`.
 Since `t` is ground and `=_AC`-equivalent terms have the same variables, `σ` maps every variable

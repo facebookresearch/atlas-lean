@@ -16,6 +16,10 @@ public import Mathlib.Data.Set.Pairwise.Basic
 /-!
 # COMBINATORIAL AUCTION WINNER DETERMINATION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.CombinatorialAuctionWinnerDeterminationWanted` uses, moved here
+from that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a finite set `M` of items, a collection of bids `(S_j, p_j)`, each a set `S_j ⊆ M` of
 items with a price `p_j ∈ ℤ₀⁺`, and an integer `K`. QUESTION: is there a set of pairwise
 disjoint bids (no item is in two accepted bids) whose total price is at least `K`?

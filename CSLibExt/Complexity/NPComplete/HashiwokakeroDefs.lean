@@ -16,6 +16,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # HASHIWOKAKERO: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HashiwokakeroWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 INSTANCE: a finite set of islands at integer grid points, each labelled with an integer in
 `{1, …, 8}`.
 QUESTION: can horizontal and vertical bridges be drawn between islands, at most two between a

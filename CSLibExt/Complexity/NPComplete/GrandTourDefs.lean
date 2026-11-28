@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # GRAND TOUR: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GrandTourWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 INSTANCE: a rectangular grid of points and a set of grid edges marked as forced.
 QUESTION: is there a single loop through every point of the grid exactly once, along grid
 edges, that uses every forced edge (a Hamiltonian cycle of the grid graph containing the forced

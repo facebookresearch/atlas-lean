@@ -15,6 +15,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # ALL-K-SIMPLICIAL GRAPH RECOGNITION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.AllKSimplicialRecognitionWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
 Fix an integer `K ≥ 3`.
 INSTANCE: a graph `G = (V, E)`.
 QUESTION: is `G` all-`K`-simplicial, that is, can the neighborhood of each vertex be partitioned

@@ -16,6 +16,10 @@ public import Mathlib.Algebra.Order.Ring.Rat
 /-!
 # HYPERPLANE CONSISTENCY: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HyperplaneConsistencyWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: finite sets `P` and `N` of integer `n`-vectors, `n ≥ 1` (`P` the positive examples,
 `N` the negative examples), and a positive integer `K ≤ |P| + |N|`.
 QUESTION: is there a hyperplane, given by a normal vector `w ∈ ℚⁿ`, `w ≠ 0`, and a bias

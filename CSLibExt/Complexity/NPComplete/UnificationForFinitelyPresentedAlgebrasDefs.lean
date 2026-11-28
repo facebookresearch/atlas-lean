@@ -15,6 +15,12 @@ public import Mathlib.ModelTheory.Encoding
 /-!
 # UNIFICATION FOR FINITELY PRESENTED ALGEBRAS: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebrasWanted` uses, moved here
+from that module so that its proof can import them from `CSLibExt`. `ACMatchingDefs`,
+`FirstOrderSubsumptionDefs`, `MatchingForFinitelyPresentedAlgebrasDefs` and `RigidEUnificationDefs`
+build on them.
+
 INSTANCE: a finite presentation of an algebra `A` in terms of a set `G` of generators, a
 collection `O` of operators of various finite dimensions, and a set `Γ` of defining relations
 on well-formed formulas over `G` and `O`; two expressions `x` and `y` over `G ∪ V ∪ O`, where

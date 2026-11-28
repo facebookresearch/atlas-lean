@@ -17,6 +17,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # COMMON SUBTREE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.CommonSubtreeWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 INSTANCE: a collection `T₁, …, T_n` of trees and a positive integer `K`. QUESTION: is there a
 tree `T'` with at least `K` vertices that is isomorphic to a subtree (an induced connected
 subgraph) of each `Tᵢ`?

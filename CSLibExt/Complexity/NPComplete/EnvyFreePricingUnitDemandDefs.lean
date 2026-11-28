@@ -16,6 +16,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # ENVY-FREE PRICING for unit-demand consumers with unlimited supply: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EnvyFreePricingUnitDemandWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
 INSTANCE: `m` items, each available in unlimited supply, consumers `1, …, n` with a valuation
 `vᵢ(j) ∈ ℤ₀⁺` of consumer `i` for item `j` (unit demand: each consumer buys at most one item),
 and a revenue bound `R`.

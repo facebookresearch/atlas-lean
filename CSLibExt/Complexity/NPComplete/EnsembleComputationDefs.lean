@@ -15,6 +15,11 @@ public import Mathlib.Data.Finset.Lattice.Fold
 /-!
 # ENSEMBLE COMPUTATION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EnsembleComputationWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `EnsembleComputationNonDisjointDefs` and
+`EnsembleComputationSizeThreeDefs` build on them.
+
 INSTANCE: a collection `C` of subsets of a finite set `A`, and a positive integer `J`.
 QUESTION: is there a sequence `S = (z₁ ← x₁ ∪ y₁, z₂ ← x₂ ∪ y₂, ..., zⱼ ← xⱼ ∪ yⱼ)` of
 `j ≤ J` union operations, where each `xᵢ` and `yᵢ` is either `{a}` for some `a ∈ A` or `zₖ`

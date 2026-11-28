@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.ChainedBlockDefs
 /-!
 # DOUBLE CHOCO: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DoubleChocoWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 Đurić (Chapter 1) describes Double Choco (Nikoli): an `m × n` grid board of unit squares, of
 white or gray color; some squares contain an integer between `1` and `mn / 2`. A solution is a
 set of blocks such that

@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.FirstOrderSubsumptionDefs
 /-!
 # FIRST ORDER SUBSUMPTION with a fixed number `n ≥ 3` of target expressions: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.FirstOrderSubsumptionFixedTargetsWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 FIRST ORDER SUBSUMPTION (`FirstOrderSubsumptionWanted`) with the size `n` of the collection
 `F = {F₁, F₂, ..., Fₙ}` fixed. INSTANCE: a finite set `U` of "variable symbols", a finite set
 `C` of "function symbols", a collection `E = {E₁, E₂, ..., Eₘ}` of expressions over `U ∪ C`, and

@@ -15,13 +15,17 @@ public import CSLibExt.Complexity.NPComplete.EnsembleComputationDefs
 /-!
 # ENSEMBLE COMPUTATION with sets of size at most 3: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EnsembleComputationSizeThreeWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a collection `C` of subsets of a finite set `A`, each `c ∈ C` with `|c| ≤ 3`, and a
 positive integer `J`. QUESTION: is there a sequence `S = (z₁ ← x₁ ∪ y₁, ..., zⱼ ← xⱼ ∪ yⱼ)` of
 `j ≤ J` union operations, where each `xᵢ` and `yᵢ` is either `{a}` for some `a ∈ A` or `zₖ`
 for some `k < i`, such that `xᵢ` and `yᵢ` are disjoint, `1 ≤ i ≤ j`, and such that for every
 subset `c ∈ C` there exists some `zᵢ`, `1 ≤ i ≤ j`, that is identical to `c`?
 
-This is ENSEMBLE COMPUTATION (`WantedExt.Complexity.NPComplete.EnsembleComputationWanted`)
+This is ENSEMBLE COMPUTATION (`CSLibExt.Complexity.NPComplete.EnsembleComputationDefs`)
 restricted to members of `C` with at most three elements. The instance type
 `EnsembleComputationInstance` and the question `EnsembleComputationFeasible` are those of that
 module, used directly; `WellFormed` is that module's well-formedness strengthened by the

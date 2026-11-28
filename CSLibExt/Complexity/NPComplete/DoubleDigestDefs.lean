@@ -15,6 +15,10 @@ public import Mathlib.Data.List.Sort
 /-!
 # DOUBLE DIGEST: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DoubleDigestWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 INSTANCE: multisets `A`, `B` and `C` of positive integers with `∑ A = ∑ B = ∑ C` (the lengths
 of the fragments of a DNA sequence cut by enzyme 1, by enzyme 2, and by both enzymes).
 QUESTION: are there orderings of `A` and of `B` such that, when both are laid out from the same

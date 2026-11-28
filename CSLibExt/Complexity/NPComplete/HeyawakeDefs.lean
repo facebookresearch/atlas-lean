@@ -17,6 +17,10 @@ public import Mathlib.Data.Finset.Prod
 /-!
 # HEYAWAKE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HeyawakeWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`. `JuosanDefs` builds on them.
+
 Heyawake is played on a rectangular grid of cells divided into rectangular rooms; some rooms
 contain a number. Some cells are painted (shaded) so that:
 1. painted cells are never orthogonally adjacent;

@@ -16,6 +16,10 @@ public import Mathlib.Algebra.Order.Ring.Rat
 /-!
 # OPEN HEMISPHERE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.OpenHemisphereWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`. `ClosedHemisphereDefs` builds on them.
+
 INSTANCE: a finite set `X` of `m`-tuples of integers, and a positive integer `K ≤ |X|`.
 QUESTION: is there an `m`-tuple `y` of rational numbers such that `x · y > 0` for at least `K`
 `m`-tuples `x ∈ X`?

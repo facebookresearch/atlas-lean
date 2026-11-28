@@ -16,6 +16,11 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # EXPECTED RETRIEVAL COST: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `ExpectedRetrievalCostFixedSectorsDefs` builds on
+them.
+
 INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with
 `∑_{r ∈ R} p(r) = 1`, a number `m` of sectors, and a positive integer `K`. QUESTION: is there a
 partition of `R` into disjoint subsets `R₁, R₂, …, Rₘ` such that, if `p(Rᵢ) = ∑_{r ∈ Rᵢ} p(r)`

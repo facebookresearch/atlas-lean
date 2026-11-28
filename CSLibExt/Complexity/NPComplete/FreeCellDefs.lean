@@ -15,6 +15,10 @@ public import Mathlib.Logic.Relation
 /-!
 # GENERALIZED FREECELL: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.FreeCellWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`. `KlondikeSolitaireDefs` builds on them.
+
 INSTANCE (a FREECELL task `(n, w, c, T)`, Helmert, Definition 44): a suit length `n`, a tableau
 width `w`, a free cell count `c`, and an initial tableau `T`: at most `w` non-empty sequences
 (tableau piles) of cards of the `n`-deck `{♦, ♥, ♣, ♠} × {1, …, n}` in which every card of the

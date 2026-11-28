@@ -16,6 +16,10 @@ public import Mathlib.Data.List.Perm.Basic
 /-!
 # BLOCK SORTING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.BlockSortingWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 Narayanaswamy and Roy (2011), Section 2: a permutation `π` of `[n] = {1, 2, …, n}` is written as
 the string `π₁π₂…πₙ`, and `id` is the sorted (identity) permutation `1 2 … n`. "A block is a
 maximal substring of a given permutation `π`, which is also a substring of the identity

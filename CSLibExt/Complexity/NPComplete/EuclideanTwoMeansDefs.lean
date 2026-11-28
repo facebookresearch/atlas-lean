@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.QuadraticProgrammingDefs
 /-!
 # EUCLIDEAN 2-MEANS: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EuclideanTwoMeansWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 INSTANCE: a dimension `d` (part of the input), `n` points `x₁, …, xₙ ∈ ℚ^d`, and a rational
 bound `B`. QUESTION: is there a partition of the points into two clusters `C₁, C₂` such that the
 within-cluster sum of squared Euclidean distances to the cluster centroids,

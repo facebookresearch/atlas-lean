@@ -16,6 +16,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # INEQUIVALENCE OF LOOP PROGRAMS WITHOUT NESTING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.InequivalenceLoopProgramsWithoutNestingWanted` uses, moved here
+from that module so that its proof can import them from `CSLibExt`.
+
 Given a finite set `X` of variables, a subset `Y ⊆ X` of input variables, a specified output
 variable `x₀ ∈ X`, and two programs `P₁` and `P₂`, each a sequence of instructions of the form
 `x ← y`, `x ← x + 1`, `x ← 0`, `loop x`, and `end` with `x, y ∈ X`, where each `loop`

@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.QuadraticProgrammingDefs
 /-!
 # COMMON POINT SET: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.CommonPointSetWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 INSTANCE: a positive integer `d`, a collection `S₁, …, S_k` of finite sets of points in `ℝ^d`,
 and a positive integer `K`. QUESTION: is there a point set `S'` with at least `K` points that is
 congruent to a subset of each `Sᵢ`?

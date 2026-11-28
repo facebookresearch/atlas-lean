@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.HeyawakeDefs
 /-!
 # JUOSAN: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.JuosanWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`.
+
 Juosan is played on a rectangular grid of cells divided into rectangular territories; each
 territory contains a number or no number. Every cell is filled with a `−`-mark or a `|`-mark so
 that (Iwamoto and Ibusuki, Section 1):

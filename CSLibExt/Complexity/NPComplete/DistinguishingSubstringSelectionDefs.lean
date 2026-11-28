@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.ClosestSubstringDefs
 /-!
 # DISTINGUISHING SUBSTRING SELECTION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DistinguishingSubstringSelectionWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: an alphabet `Σ`, "bad" strings `B₁, ..., Bₘ` and "good" strings `G₁, ..., Gₙ` over
 `Σ`, each of length at least `L`, and integers `L`, `k_b` and `k_g`.
 QUESTION: is there a string `t ∈ Σ^L` such that every bad string has a length-`L` substring

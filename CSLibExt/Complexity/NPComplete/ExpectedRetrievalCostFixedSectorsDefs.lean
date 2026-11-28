@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostDefs
 /-!
 # EXPECTED RETRIEVAL COST with a fixed number of sectors: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 For a fixed number `m ≥ 2` of sectors:
 INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with
 `∑_{r ∈ R} p(r) = 1`, and a positive rational bound `K`. QUESTION: is there a partition of `R`
@@ -25,7 +29,8 @@ of `p(Rᵢ) · p(Rⱼ) · d(i, j)` is at most `K`?
 
 This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`)
 with the number of sectors a constant `m` of the problem rather than part of the instance; one
-`theorem_wanted` states NP-completeness for every fixed `m ≥ 2`. The allocation (a surjective map
+`theorem_wanted`, in `WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted`,
+states NP-completeness for every fixed `m ≥ 2`. The allocation (a surjective map
 `f : R → Fin m`, `Rᵢ = f⁻¹(i)`, so every block of the partition is nonempty) and its cost
 (`retrievalCost`) are the parent's.
 

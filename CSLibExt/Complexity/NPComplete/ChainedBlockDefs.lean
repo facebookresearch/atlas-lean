@@ -18,6 +18,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # CHAINED BLOCK: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ChainedBlockWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`. `DoubleChocoDefs` and `LITSDefs` build on them.
+
 Chained Block is one of Nikoli's pencil puzzles. Iwamoto and Ide (2024): it "is played on a
 rectangular grid of cells. Some of the cells are colored black, and each black cell contains a
 number or a wildcard character `?`. The purpose of the puzzle is to paint cells in black

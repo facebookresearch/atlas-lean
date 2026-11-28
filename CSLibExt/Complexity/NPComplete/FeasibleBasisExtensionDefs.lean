@@ -16,6 +16,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # FEASIBLE BASIS EXTENSION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.FeasibleBasisExtensionWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 Given an `m × n` integer matrix `A` with `m < n`, an integer column vector `a` of length `m`,
 and a subset `S` of the columns of `A` with `|S| < m`, is there a feasible basis `B` for
 `A x = a, x ≥ 0`, i.e., a nonsingular `m × m` submatrix `B` of `A` such that `B⁻¹ a ≥ 0`, that

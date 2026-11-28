@@ -16,6 +16,11 @@ public import Cslib.Computability.Circuit.Basic
 /-!
 # TRUTH-FUNCTIONALLY COMPLETE CONNECTIVES: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.TruthFunctionallyCompleteConnectivesWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+`TruthFunctionallyCompleteConnectivesTwoExpressionsDefs` builds on them.
+
 INSTANCE: a set `U` of variables and a collection `C` of well-formed Boolean expressions over
 `U`. QUESTION: is `C` truth-functionally complete, i.e., is there a truth-functionally complete
 set of logical connectives (unary and binary operators) `D = {θ₁, …, θₖ}` such that for each
@@ -57,7 +62,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.TruthFunctionallyCompleteConnecti
 open Cslib.Logic.LegacyPL
 
 /-- An instance: a number `n` and a list `C` of raw token lists, each a list of natural pairs,
-read as the postfix encodings of expressions over `u₀, …, u_{n-1}` as in `NonTautologyWanted`.
+read as the postfix encodings of expressions over `u₀, …, u_{n-1}` as in `NonTautologyDefs`.
 A token list may be empty or fail to parse; which expression it represents is defined only
 when parsing succeeds. Successful parsing and the variable bound belong to `WellFormed`. -/
 abbrev TruthFunctionallyCompleteConnectivesInstance := ℕ × List (List (ℕ × ℕ))

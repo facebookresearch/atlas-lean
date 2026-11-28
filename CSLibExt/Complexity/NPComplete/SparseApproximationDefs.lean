@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.QuadraticProgrammingDefs
 /-!
 # SPARSE APPROXIMATION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.SparseApproximationWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: a matrix `A ∈ ℚ^{m × n}`, a vector `b ∈ ℚ^m`, a rational `ε > 0`, and a nonnegative
 integer `k`.
 QUESTION: is there a vector `x ∈ ℝ^n` with at most `k` nonzero entries and `‖Ax - b‖₂ ≤ ε`?

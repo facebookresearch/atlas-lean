@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.EnsembleComputationDefs
 /-!
 # ENSEMBLE COMPUTATION without disjointness, with sets of size at most 3: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EnsembleComputationNonDisjointWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a collection `C` of subsets of a finite set `A`, each `c ∈ C` with `|c| ≤ 3`, and a
 positive integer `J`. QUESTION: is there a sequence `S = (z₁ ← x₁ ∪ y₁, ..., zⱼ ← xⱼ ∪ yⱼ)` of
 `j ≤ J` union operations, where each `xᵢ` and `yᵢ` is either `{a}` for some `a ∈ A` or `zₖ`

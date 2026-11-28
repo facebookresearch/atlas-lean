@@ -17,6 +17,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # DETOUR: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DetourWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`.
+
 INSTANCE: a rectangular grid divided into regions, some regions carrying a number.
 QUESTION: is there an orthogonal loop passing through each cell exactly once such that, in every
 region with a number, the loop turns exactly that many times?

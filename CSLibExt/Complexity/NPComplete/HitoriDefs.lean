@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # HITORI: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HitoriWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`.
+
 Hitori (Nikoli) is "a shading puzzle played on a rectangular grid, with each cell containing a
 symbol, typically a number" (Pacheco, Somenzi, Srinivas and Trivedi 2025, Section 1). "The
 objective of the solver is to shade some of the squares to satisfy three conditions:

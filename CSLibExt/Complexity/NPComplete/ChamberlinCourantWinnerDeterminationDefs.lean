@@ -15,6 +15,10 @@ public import Mathlib.Algebra.BigOperators.Fin
 /-!
 # CHAMBERLIN-COURANT WINNER DETERMINATION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ChamberlinCourantWinnerDeterminationWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a set `C` of candidates, a list of voters, each with a strict ranking of `C`, a
 committee size `k`, and a misrepresentation bound `B`. QUESTION: is there a committee `W ⊆ C` of
 `k` candidates such that the total Borda misrepresentation, the sum over the voters of the

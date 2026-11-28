@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # COMMUNICATION COMPLEXITY: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.CommunicationComplexityWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: finite sets `X` and `Y`, a function `f : X × Y → {0, 1}` given by its table (the
 communication matrix), and a positive integer `K`.
 QUESTION: is the deterministic two-party communication complexity of `f` at most `K`, i.e., is
