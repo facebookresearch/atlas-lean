@@ -81,7 +81,7 @@ private lemma cross_identity_hom (n : ℕ) (X : Type) :
   | succ n ih =>
       change (Monad.crossMonadPowerIso T T (𝟭 Type) e n (T.obj X)).hom ≫
         (Monad.monadPow T n).map (e.hom.app X) = 𝟙 _
-      rw [ih, e_hom_app, Functor.map_id, Category.comp_id]
+      rw [ih, e_hom_app, CategoryTheory.Functor.map_id, Category.comp_id]
 
 example : (Monad.crossMonadPowerIso T T (𝟭 Type) e 2 Bool).hom
     (some none : Option (Option Bool)) = some none := by
