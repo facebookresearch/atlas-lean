@@ -25,21 +25,27 @@ final termination event and moves to a state with no next step.
 **High-target convention.** If `Γ x = true`, `x := declassify(e)` evaluates `e` and updates `x`
 in one silent step to `skip`, just like an ordinary high assignment. Figure 11's (S-DECL)
 requires a low target, and its expression rules do not explicitly let (S-ASGN) evaluate
-`declassify(e)`. The silent-write convention resolves that gap, as suggested by the (T-DECL)
-case of the technical report's proof of Theorem 1 (Appendix A). A standalone high-target
-`declassify` assignment therefore has the sole complete trace `[.terminate]`, and its initial
-knowledge is the entire initial low class (all stores when every variable is high).
+`declassify(e)`. IMP supplies the silent store update as a convention, not as a rule printed
+in Figure 11. The declassification case of the technical report's Appendix A, Lemma 3, splits
+on `Γ(x)` and supports the absence of a visible assignment event for a high target.
+`traceLanguage_assign_high` shows that the standalone assignment's only complete trace is
+`[.terminate]`. `mem_initialKnowledge_assign_high_iff` shows that its initial knowledge is the
+entire initial low class (all stores when every variable is high).
 
 The IMP instance uses natural numbers, truncated subtraction, and Boolean guards; an arithmetic
 guard from the source can be expressed as a Boolean test for nonzero. IMP's extra step when
 unfolding a loop is silent. Timing and cryptographic primitives are not modelled.
 
 The trace language contains the observations of terminating runs from a fixed initial low
-class, and its prefixes are the admissible observations. The attacker knowledge at an
-observation includes all stores in the class that produce the observation on a finite run
-fragment, whether or not the run can terminate. Initial knowledge consists of the stores
-that can terminate. Intersecting the two gives termination-insensitive knowledge, which at
-the empty observation is exactly initial knowledge.
+class. Each complete trace ends in `.terminate`: only a termination event enters a terminated
+configuration, and no step leaves it. The admissible observations are the prefixes of complete
+traces, including the complete traces themselves and, if the language is nonempty, the empty
+trace. Attacker knowledge consists of the stores in the initial low class that produce the
+observation on a finite run fragment, whether or not the run can terminate. The zero-step run
+makes raw knowledge at the empty trace the whole initial low class. A smaller set means more
+knowledge. Initial knowledge restricts to stores that can terminate. Intersecting the two gives
+termination-insensitive knowledge; see `terminationInsensitiveKnowledge_nil` for its value
+at the empty trace.
 
 ## References
 
@@ -69,12 +75,10 @@ inductive CommandMarks : IMP.Cmd → Type where
       CommandMarks c → CommandMarks d → CommandMarks (.ite b c d)
   | while {b : IMP.BExp} {c : IMP.Cmd} : CommandMarks c → CommandMarks (.while b c)
 
-/-- **Low events.** For an IMP security policy `Γ`, an assignment to a low variable records the
-new values of all variables with `Γ x = false`: `.write` for an ordinary low write and `.release`
-for a declassifying low write. High writes, including declassifying ones under the IMP
-high-target convention, do not produce a low event. Termination produces `.terminate` with no
-store payload. See Askarov and Sabelfeld (2007), §2, “Semantics and low events”, and the technical
-report, Appendix, Figure 11. -/
+/-- **Low events.** For an IMP security policy `Γ`, the labels `.write` and `.release`
+carry a natural-number value for every low variable (those with `Γ x = false`). The label
+`.terminate` has no payload. See Askarov and Sabelfeld (2007), §2, “Semantics and low events”,
+and the technical report, Appendix, Figure 11. -/
 inductive LowEvent (Γ : Nat → Bool) where
   | write (low : {x : Nat // Γ x = false} → Nat)
   | release (low : {x : Nat // Γ x = false} → Nat)
@@ -85,8 +89,9 @@ inductive LowEvent (Γ : Nat → Bool) where
 updated low projection even if the value is unchanged, tagged according to the assignment's
 mark. By the IMP high-target convention, a marked assignment to a high variable evaluates
 its expression, updates the variable, and steps silently to `skip`, just like an ordinary high
-assignment. This resolves the missing high-target `declassify` case in Figure 11 of Askarov and
-Sabelfeld's technical report (2007); see also Appendix A, Theorem 1, case (T-DECL).
+assignment. The absence of a visible assignment event agrees with the high-target case in
+Appendix A, Lemma 3 of Askarov and Sabelfeld's technical report (2007); the silent store update
+is the IMP convention, not an explicit rule of Figure 11.
 A step in the first command of a sequence propagates its event; every other control step is
 silent. Unfolding a loop copies its marks to the unrolled body and the residual loop. A finishing
 `skip` is handled separately, not by an IMP command step. -/
@@ -145,10 +150,8 @@ variable {c : IMP.Cmd}
 
 /-- **Terminating trace language.** For policy `Γ`, marked command `marks` and representative
 store `low₀`, $L(c, M^0_L)$ consists of the low traces of finite runs from initial stores agreeing
-with `low₀` at every low variable to any terminated store. Every such trace includes a final
-termination event. Under the IMP high-target convention, a standalone declassifying assignment
-to a high variable has the singleton trace `[.terminate]` as its only complete trace, not an
-empty trace language from a stuck command. See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
+with `low₀` at every low variable to any terminated store. See Askarov and Sabelfeld (2007),
+§2, “Knowledge”. -/
 def traceLanguage (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State) :
     Set (List (LowEvent Γ)) :=
   {trace | ∃ initial final, LowEquiv Γ false initial low₀ ∧
@@ -156,9 +159,8 @@ def traceLanguage (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.Sta
 
 /-- **Admissible observations.** Under policy `Γ` and with marked command `marks` and initial
 low projection represented by `low₀`, an observation belongs to $\hat L(c, M^0_L)$ if it is a
-prefix of some trace in `traceLanguage Γ marks low₀`. Full traces count as prefixes; the empty
-observation qualifies exactly when the language is nonempty. See Askarov and Sabelfeld
-(2007), §2, “Knowledge”. -/
+prefix of some trace in `traceLanguage Γ marks low₀`. See Askarov and Sabelfeld (2007), §2,
+“Knowledge”. -/
 def AdmissibleObservation (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State)
     (trace : List (LowEvent Γ)) : Prop :=
   ∃ complete ∈ traceLanguage Γ marks low₀, trace <+: complete
@@ -167,11 +169,8 @@ def AdmissibleObservation (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ :
 `marks`, representative store `low₀` of the observed initial low projection $M^0_L$, and low
 trace $\vec\ell$, the set $k(c,M^0_L,\vec\ell)$ consists of the initial stores agreeing with
 `low₀` at every low variable and admitting a finite run emitting exactly $\vec\ell$, to either
-a running or a terminated configuration. The empty trace is emitted by the zero-step run,
-so at that trace the set is the whole initial low class. The source uses the set on admissible
-observations; the formula here is total on finite lists, without requiring that the observed
-trace extend to termination. A smaller set means more knowledge. See Askarov and Sabelfeld
-(2007), §2, “Knowledge”. -/
+a running or a terminated configuration. The source uses the set on admissible observations;
+the formula here is total on finite lists. See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
 def attackerKnowledge (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State)
     (trace : List (LowEvent Γ)) : Set IMP.State :=
   {initial | LowEquiv Γ false initial low₀ ∧ ∃ q, Emits Γ (.running marks initial) trace q}
@@ -179,19 +178,15 @@ def attackerKnowledge (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP
 /-- **Initial knowledge.** For policy `Γ`, marked command `marks` and an initial low projection
 represented by `low₀`, $k(c,M^0_L)$ consists of initial stores agreeing with `low₀` on every low
 variable from which the command has a finite run to some terminated store, with any low trace.
-Under the IMP high-target convention, a standalone declassifying assignment to a high variable
-terminates from every store, so its initial knowledge is the whole initial low class.
 See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
 def initialKnowledge (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State) : Set IMP.State :=
   {initial | LowEquiv Γ false initial low₀ ∧ ∃ final trace,
     Emits Γ (.running marks initial) trace (.terminated final)}
 
 /-- **Termination-insensitive knowledge.** For policy `Γ`, marked command `marks`, an initial
-low projection represented by `low₀` and a trace $\vec\ell$, $k_\downarrow(c,M^0_L,\vec\ell)$
-is the intersection of the attacker knowledge for $\vec\ell$ and initial knowledge. A store
-must admit both the observed fragment and a terminating run. The formula is defined for all
-finite lists; at the empty observation it gives initial knowledge. See Askarov and Sabelfeld
-(2007), §2, “Knowledge” and Proposition 1's empty-prefix convention. -/
+low projection represented by `low₀` and any finite trace $\vec\ell$, the set
+$k_\downarrow(c,M^0_L,\vec\ell)$ is the intersection of the attacker knowledge for $\vec\ell$
+and initial knowledge. See Askarov and Sabelfeld (2007), §2, “Knowledge”. -/
 def terminationInsensitiveKnowledge (Γ : Nat → Bool) (marks : CommandMarks c) (low₀ : IMP.State)
     (trace : List (LowEvent Γ)) : Set IMP.State :=
   attackerKnowledge Γ marks low₀ trace ∩ initialKnowledge Γ marks low₀
@@ -267,6 +262,81 @@ theorem mem_terminationInsensitiveKnowledge_iff {Γ : Nat → Bool} {marks : Com
     initial ∈ terminationInsensitiveKnowledge Γ marks low₀ trace ↔
       initial ∈ attackerKnowledge Γ marks low₀ trace ∧ initial ∈ initialKnowledge Γ marks low₀ :=
   Iff.rfl
+
+/-- **Complete trace of `skip`.** Under any policy `Γ`, a complete run of `skip` from store `s`
+emits just `.terminate` and leaves final store `t` equal to `s`. -/
+theorem emits_skip_terminated_iff {Γ : Nat → Bool} {s t : IMP.State} {trace : List (LowEvent Γ)} :
+    Emits Γ (.running .skip s) trace (.terminated t) ↔ trace = [.terminate] ∧ s = t := by
+  constructor
+  · intro h
+    obtain ⟨_, hrun, rfl⟩ := emits_iff.mp h
+    cases hrun with
+    | stepL hstep hrest =>
+      rename_i event q rest
+      cases q with
+      | running m u =>
+        obtain ⟨himp, _⟩ := ObservationConfig.tr_running_iff.mp hstep
+        exact (IMP.Step.skip_not_step himp).elim
+      | terminated u =>
+        obtain ⟨_, rfl, hsu⟩ := ObservationConfig.tr_terminated_iff.mp hstep
+        cases hrest with
+        | refl => exact ⟨rfl, hsu⟩
+        | stepL hnext _ => exact (ObservationConfig.terminated_isTerminal Γ u _ _ hnext).elim
+  · rintro ⟨rfl, rfl⟩
+    exact emits_iff.mpr ⟨[some .terminate],
+      LTS.MTr.single _ (ObservationConfig.tr_terminated_iff.mpr ⟨rfl, rfl, rfl⟩), rfl⟩
+
+private theorem emits_assign_high (Γ : Nat → Bool) (s : IMP.State) {x : Nat} (hx : Γ x = true)
+    (e : IMP.AExp) (release : Bool) :
+    Emits Γ (.running (.assign (x := x) (e := e) release) s) [.terminate]
+      (.terminated (Function.update s x (e.eval s))) := by
+  refine emits_iff.mpr ⟨[none, some .terminate], ?_, rfl⟩
+  refine LTS.MTr.stepL (s2 := .running .skip (Function.update s x (e.eval s))) ?_ ?_
+  · simpa only [hx, Bool.true_eq_false, ite_false] using ObservationConfig.tr_assign Γ s x e release
+  · exact LTS.MTr.single _ (ObservationConfig.tr_terminated_iff.mpr ⟨rfl, rfl, rfl⟩)
+
+private theorem trace_eq_of_emits_assign_high {Γ : Nat → Bool} {x : Nat} (hx : Γ x = true)
+    {e : IMP.AExp} {release : Bool} {s t : IMP.State} {trace : List (LowEvent Γ)}
+    (h : Emits Γ (.running (.assign (x := x) (e := e) release) s) trace (.terminated t)) :
+    trace = [.terminate] := by
+  obtain ⟨_, hrun, rfl⟩ := emits_iff.mp h
+  cases hrun with
+  | stepL hstep hrest =>
+    rename_i event q rest
+    cases q with
+    | terminated u => cases (ObservationConfig.tr_terminated_iff.mp hstep).1
+    | running m u =>
+      obtain ⟨_, hm⟩ := ObservationConfig.tr_running_iff.mp hstep
+      cases hm
+      have htail := (emits_skip_terminated_iff.mp (emits_iff.mpr ⟨rest, hrest, rfl⟩)).1
+      rw [ite_eq_right (show Γ x ≠ false by simp [hx])]
+      exact htail
+
+/-- **Terminating trace language of a high assignment.** If `Γ x = true`, then the standalone
+IMP assignment of `e` to `x`, marked or unmarked, has just the complete trace `[.terminate]`
+from the low class represented by `low₀`. Under the IMP high-target convention the write itself
+is silent. -/
+theorem traceLanguage_assign_high (Γ : Nat → Bool) {x : Nat} (hx : Γ x = true) (e : IMP.AExp)
+    (release : Bool) (low₀ : IMP.State) :
+    traceLanguage Γ (.assign (x := x) (e := e) release) low₀ =
+      {([.terminate] : List (LowEvent Γ))} := by
+  ext trace
+  rw [Set.mem_singleton_iff, mem_traceLanguage_iff]
+  constructor
+  · rintro ⟨_, _, _, h⟩
+    exact trace_eq_of_emits_assign_high hx h
+  · rintro rfl
+    exact ⟨low₀, _, LowEquiv.refl Γ false low₀, emits_assign_high Γ low₀ hx e release⟩
+
+/-- **Initial knowledge of a high assignment.** If `Γ x = true`, a store `s` belongs to initial
+knowledge for the standalone IMP assignment of `e` to `x`, marked or unmarked, exactly when
+`s` is low equivalent to `low₀` at level `false`. The IMP high-target convention allows the
+assignment to terminate from every store. -/
+theorem mem_initialKnowledge_assign_high_iff (Γ : Nat → Bool) {x : Nat} (hx : Γ x = true)
+    (e : IMP.AExp) (release : Bool) (low₀ s : IMP.State) :
+    s ∈ initialKnowledge Γ (.assign (x := x) (e := e) release) low₀ ↔ LowEquiv Γ false s low₀ := by
+  rw [mem_initialKnowledge_iff]
+  exact ⟨And.left, fun h => ⟨h, _, [.terminate], emits_assign_high Γ s hx e release⟩⟩
 
 /-- **Knowledge at the empty observation.** For every policy, marked command and initial low
 projection, termination-insensitive knowledge at the empty trace is initial knowledge: each
