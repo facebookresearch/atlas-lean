@@ -24,7 +24,7 @@ More generally, the theory of the lattice of effectively open sets is *hereditar
 
 ## Expansion
 
-*Upper bound.* For an analytically representable locally compact space, inclusion between effectively open sets given by indices is an arithmetical relation, so the elementary diagram of the numbered lattice reduces to $\mathrm{FO}(\mathbb N)$ (Proposition 4.2).
+*Upper bound.* For an arithmetically locally compact space, such as $\mathbb R^n$, inclusion between effectively open sets given by indices is an arithmetical relation, so the elementary diagram of the numbered lattice reduces to $\mathrm{FO}(\mathbb N)$ (Proposition 4.2).
 
 *Lower bound.* Since the lattice is distributive, Boolean combinations and the constants $\emptyset$, $\mathbb R^n$ may be used. A point $x$ is computable iff $\mathbb R^n \setminus \{x\}$ is effectively open, so computable points are definable as complements of maximal proper effectively open sets. First-order formulas in $\subseteq$ define connectedness and connected components of effectively open sets (Corollary 4.5), and these are used to interpret $(\mathbb N; +, \cdot)$ in $\Sigma^0_1(\mathbb R^n)$. Theorem 4.1 is proved by interpreting, with two parameters, the lattice of computably enumerable sets, whose theory is hereditarily undecidable (Herrmann).
 
