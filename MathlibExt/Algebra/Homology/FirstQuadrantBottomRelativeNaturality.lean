@@ -59,7 +59,9 @@ noncomputable def horizontalBottomStageShortComplexMapOfBicomplex
     ((horizontalCompleteFiltrationCochainDiagramNatTrans f).naturality
       (horizontalBottomToStageMap i)).symm
   comm₂₃ := by
-    simp [horizontalBottomStageShortComplex]
+    let t := (horizontalCompleteFiltrationCochainDiagramNatTrans f).app i
+    change t ≫ 𝟙 _ = 𝟙 _ ≫ t
+    exact (Category.comp_id t).trans ((Category.id_comp t).symm)
 
 @[simp]
 theorem horizontalBottomStageShortComplexMapOfBicomplex_τ₁
@@ -104,9 +106,10 @@ theorem horizontalBottomMappingConeToStage_naturality_of_bicomplex
     rw [horizontalCompleteFiltrationMappingConeNatTrans_app]
     rfl
   rw [hm]
-  simpa only [horizontalBottomMappingConeToStage,
-    horizontalBottomStageShortComplexMapOfBicomplex_τ₃] using
-    CochainComplex.mappingCone.map_descShortComplex SK SL φ
+  change CochainComplex.mappingCone.map SK.f SL.f φ.τ₁ φ.τ₂ φ.comm₁₂.symm ≫
+      CochainComplex.mappingCone.descShortComplex SL =
+    CochainComplex.mappingCone.descShortComplex SK ≫ φ.τ₃
+  exact CochainComplex.mappingCone.map_descShortComplex SK SL φ
 
 /-- Let C be an abelian category in arbitrary universes, K,L bicomplexes of shape (down ℕ,down ℕ)
 and f:K→L. Write F^K_i,F^L_i for their complete cochain stages, G^K_i,G^L_i for the chain
@@ -161,7 +164,9 @@ theorem horizontalBottomRelativeHomologyStageIso_naturality_of_bicomplex
       ComplexShape.embeddingDownNat (by simp)).hom
   have hfac : (Q ⋙ Hq).map m ≫ aL =
       aK ≫ HomologicalComplex.homologyMap m (-(n : ℤ)) := by
-    simpa only [Functor.comp_map] using η.hom.naturality m
+    change (Q ⋙ Hq).map m ≫ η.hom.app (ML.obj D) =
+      η.hom.app (MK.obj D) ≫ Hc.map m
+    exact η.hom.naturality m
   have hdesc : m ≫ gL = gK ≫ t :=
     horizontalBottomMappingConeToStage_naturality_of_bicomplex f i
   have hdescH : HomologicalComplex.homologyMap m (-(n : ℤ)) ≫
