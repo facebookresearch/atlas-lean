@@ -326,10 +326,10 @@ def positiveImageProjectionIsCokernel :
   have hSurjective : Function.Surjective ((positiveImageProjection P h₁ h₂).f n).hom := by
     change Function.Surjective (positiveImages P n).mkQ
     exact (positiveImages P n).mkQ_surjective
-  apply (CokernelCofork.isColimitMapCoconeEquiv
+  refine (CokernelCofork.isColimitMapCoconeEquiv
     (CokernelCofork.ofπ (positiveImageProjection P h₁ h₂)
       (strictPositivePairing_comp_positiveImageProjection P h₁ h₂))
-    (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.down ℕ) n)).symm
+    (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.down ℕ) n)).symm ?_
   change IsColimit (CokernelCofork.ofπ (f := (strictPositivePairing P h₁ h₂).f n)
     ((positiveImageProjection P h₁ h₂).f n) _)
   exact ModuleCat.isColimitCokernelCofork
