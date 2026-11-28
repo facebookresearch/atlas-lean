@@ -35,7 +35,7 @@ Edition (2019), arXiv:1809.07200, Problem 6.78 (Y. Avci). UnsolvedMath record UM
 
 Spherical area is on the unit sphere (total area `4π`): `∫_E 4 / (1 + |w|²)²`, so the unit disc has
 area `2π`, half the sphere. The answer is stated as: every `f ∈ S` has area at least `2π`, with
-equality exactly for `f(z) = z`.
+equality exactly when `f(z) = z` for every `z ∈ 𝔻`.
 -/
 
 /-- The spherical area of `E ⊆ ℂ` on the unit sphere (total area `4π`) under stereographic
@@ -51,7 +51,8 @@ abbrev IsNormalizedUnivalent (f : ℂ → ℂ) : Prop :=
   UnivalentClassSShared.IsNormalizedUnivalent f
 
 /-- Hayman–Lingham Problem 6.78 (Y. Avci): the proposition that the minimum over `f ∈ S` of the
-spherical area of `f(𝔻)` is `2π` (half the sphere), attained only by `f(z) = z`. -/
+spherical area of `f(𝔻)` is `2π` (half the sphere), with equality exactly when `f(z) = z` for
+every `z ∈ 𝔻`. -/
 def minimalSphericalAreaOfUnivalentImage : Prop :=
   ∀ f : ℂ → ℂ, UnivalentClassSShared.IsNormalizedUnivalent f →
     2 * Real.pi ≤ sphericalArea (f '' Metric.ball 0 1) ∧
@@ -70,7 +71,7 @@ a disc `|w - a| < R` bounded by a great circle, that is `R² = 1 + |a|²`. Then 
 maps `𝔻` onto `𝔻`, and Schwarz's lemma, applied to `g` followed by the disc automorphism that takes
 `g(0) = -a/R` to `0`, gives `1 = |f'(0)| = R |g'(0)| ≤ R (1 - |a|²/R²) = 1/R`. Hence `R ≤ 1`, and
 with `R² = 1 + |a|²` this forces `a = 0` and `R = 1`. So `f` maps `𝔻` onto `𝔻` with `f(0) = 0` and
-`f'(0) = 1`, and Schwarz's lemma gives `f(z) = z`.
+`f'(0) = 1`, and Schwarz's lemma gives `f(z) = z` for every `z ∈ 𝔻`.
 
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.78 (Y. Avci); resolution: J. Dufresnoy, Sur l'aire
