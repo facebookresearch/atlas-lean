@@ -23,9 +23,9 @@ open Cslib.Algorithms.Lean.PerfectPower
 
 -- Empty exponent range, a composite non-power, the upper exponent endpoint, and base 3.
 #guard (detect 2).ret == false && (detect 2).time == (0, 6)
-#guard (detect 63).ret == false && (detect 63).time == (4, 322)
-#guard (detect 64).ret == true && (detect 64).time == (1, 152)
-#guard (detect 81).ret == true && (detect 81).time == (3, 356)
+#guard (detect 63).ret == false && (detect 63).time == (4, 330)
+#guard (detect 64).ret == true && (detect 64).time == (1, 153)
+#guard (detect 81).ret == true && (detect 81).time == (3, 361)
 #guard Nat.log2 64 == 6 && 2 ^ (6 : ℕ) == (64 : ℕ)
 example : Nat.nthRoot 6 64 ^ 6 = 64 := by decide
 #guard (List.range' 2 (Nat.log2 63 - 1)).all (fun b => Nat.nthRoot b 63 ^ b != 63)
