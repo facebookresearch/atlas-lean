@@ -1,6 +1,6 @@
 # Closed-form clone fitness from mutation order under replicator dynamics
 
-**Model.** A tumour mutation tree $T$ has nodes $0, 1, \dots, n$, where $0$ is the normal clone and node $i \ge 1$ is created from its parent $p_i$ by a mutation at time $t_i$. Between mutation events the relative clone abundances $x = (x_0, \dots, x_n)$ follow the [replicator equation](../../../../population-dynamics/replicator-dynamics/is-solution.md) with constant fitnesses,
+**Model.** A tumour mutation tree $T$ has nodes $0, 1, \dots, n$, where $0$ is the normal clone and node $i \ge 1$ is created from its parent $p_i$ by a mutation at time $t_i$. Between mutation events the relative clone abundances $x = (x_0, \dots, x_n)$ follow the [replicator equation](../../../population-dynamics/replicator-dynamics/is-solution.md) with constant fitnesses,
 
 $$\dot x_k = f_k x_k - x_k \sum_{l} f_l x_l,$$
 
@@ -20,7 +20,7 @@ where $A_i$ is the set of ancestors of $i$ including $i$. Maximum-likelihood inf
 
 ## Depends on
 
-- [Solution of the replicator equation](../../../../population-dynamics/replicator-dynamics/is-solution.md)
+- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics/is-solution.md)
 
 ## Expansion
 

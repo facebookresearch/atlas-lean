@@ -10,6 +10,10 @@
 
 **Theorem 9 ($n$ colors).** A connected colored digraph $(G, \sigma)$ is an $n$-cBMG iff (i) every induced subgraph on two colors $s, t$ is a 2-cBMG, and (ii) the union $R$ of the triples displayed by the least resolved trees of these 2-colored subgraphs is consistent. Then $\mathrm{Aho}(R)$ is the unique least resolved tree explaining $(G, \sigma)$; unique least resolved trees exist also for disconnected $n$-cBMGs.
 
+## Depends on
+
+- [Best match graph of a leaf-colored tree](../../best-match-graphs-and-orthology/best-match-graph.md)
+
 ## Expansion
 
 Best matches depend only on the tree topology and the species labels, not on branch lengths, and coincide with closest relatives under an ultrametric (time) distance; in practice they are approximated by best hits in sequence similarity, so characterizing which digraphs can arise from some gene tree allows correcting noisy best-hit data. Contracting an edge $uv$ can only change best matches whose last common ancestor passes through $v$, which happens exactly when $v$ is the root of some class, giving Theorem 2; since redundant edges can be contracted independently, the contraction result is unique. The informative triples are constraints of the form "$x$ and $y$ are closer than $y'$" forced by arcs present or absent among three vertices; BUILD returns the least resolved tree displaying a consistent triple set, so when $G$ is a cBMG it recovers $T'$. The 2-colour reduction in Theorem 9 works because best matches between species $s$ and $t$ depend only on the subtree spanned by genes of those two species.
