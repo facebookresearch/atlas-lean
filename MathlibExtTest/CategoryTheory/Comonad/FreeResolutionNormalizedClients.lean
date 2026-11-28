@@ -43,10 +43,8 @@ abbrev P : C := A.A
 def seed : P := ModuleCat.freeMk true
 
 private lemma seed_ne_zero : seed ≠ 0 := by
-  intro h
-  have hv := congrArg (fun f : Bool →₀ ℤ => f true) h
-  have hc : (1 : ℤ) = 0 := by simpa [seed, ModuleCat.freeMk] using hv
-  exact (by decide : (1 : ℤ) ≠ 0) hc
+  change (Finsupp.single true (1 : ℤ)) ≠ (0 : Bool →₀ ℤ)
+  exact Finsupp.single_ne_zero.mpr (by decide)
 
 example : A.a seed = ModuleCat.freeMk seed := by
   change (ModuleCat.free ℤ).map ((ModuleCat.adj ℤ).unit.app Bool)
