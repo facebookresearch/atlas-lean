@@ -149,35 +149,35 @@ theorem quotientExtOneIso_naturality (a : R) (ha : IsLeftRegular a) (g : M ⟶ N
     exact regularExtZeroIso_naturality R g
   have hK : CB ≫ KN.hom = KM.hom ≫ coefficientRightCokernelMap R a g := by
     apply (cancel_epi (cokernel.π TM.f)).mp
-    calc
-      cokernel.π TM.f ≫ (CB ≫ KN.hom) = (cokernel.π TM.f ≫ CB) ≫ KN.hom :=
-        (Category.assoc _ _ _).symm
-      _ = (P.τ₂ ≫ cokernel.π TN.f) ≫ KN.hom := congrArg (fun k => k ≫ KN.hom) hCB
-      _ = P.τ₂ ≫ (cokernel.π TN.f ≫ KN.hom) := Category.assoc _ _ _
-      _ = P.τ₂ ≫ (EN.hom ≫
-          cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N))) :=
-        congrArg (fun k => P.τ₂ ≫ k) hKN
-      _ = (P.τ₂ ≫ EN.hom) ≫
-          cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N)) :=
-        (Category.assoc _ _ _).symm
-      _ = (EM.hom ≫ G.map g) ≫
-          cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N)) :=
-        congrArg (fun k : TM.X₂ ⟶ G.obj N => k ≫
-          cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N))) hE
-      _ = EM.hom ≫ (G.map g ≫
-          cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N))) :=
-        Category.assoc _ _ _
-      _ = EM.hom ≫
-          (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M)) ≫
-            coefficientRightCokernelMap R a g) :=
-        congrArg (fun k => EM.hom ≫ k) (coefficientRightCokernelMap_π R a g).symm
-      _ = (EM.hom ≫ cokernel.π
-          (AddCommGrpCat.ofHom (coefficientRightAction R a M))) ≫
-            coefficientRightCokernelMap R a g := (Category.assoc _ _ _).symm
-      _ = (cokernel.π TM.f ≫ KM.hom) ≫ coefficientRightCokernelMap R a g :=
-        congrArg (fun k => k ≫ coefficientRightCokernelMap R a g) hKM.symm
-      _ = cokernel.π TM.f ≫ (KM.hom ≫ coefficientRightCokernelMap R a g) :=
-        Category.assoc _ _ _
+    let πM := cokernel.π TM.f
+    let πN := cokernel.π TN.f
+    let qM := cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))
+    let qN := cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N))
+    let r := coefficientRightCokernelMap R a g
+    have h1 : πM ≫ (CB ≫ KN.hom) = (πM ≫ CB) ≫ KN.hom :=
+      (Category.assoc _ _ _).symm
+    have h2 : (πM ≫ CB) ≫ KN.hom = (P.τ₂ ≫ πN) ≫ KN.hom :=
+      congrArg (fun k => k ≫ KN.hom) hCB
+    have h3 : (P.τ₂ ≫ πN) ≫ KN.hom = P.τ₂ ≫ (πN ≫ KN.hom) :=
+      Category.assoc _ _ _
+    have h4 : P.τ₂ ≫ (πN ≫ KN.hom) = P.τ₂ ≫ (EN.hom ≫ qN) :=
+      congrArg (fun k => P.τ₂ ≫ k) hKN
+    have h5 : P.τ₂ ≫ (EN.hom ≫ qN) = (P.τ₂ ≫ EN.hom) ≫ qN :=
+      (Category.assoc _ _ _).symm
+    have h6 : (P.τ₂ ≫ EN.hom) ≫ qN = (EM.hom ≫ G.map g) ≫ qN :=
+      congrArg (fun k : TM.X₂ ⟶ G.obj N => k ≫ qN) hE
+    have h7 : (EM.hom ≫ G.map g) ≫ qN = EM.hom ≫ (G.map g ≫ qN) :=
+      Category.assoc _ _ _
+    have h8 : EM.hom ≫ (G.map g ≫ qN) = EM.hom ≫ (qM ≫ r) :=
+      congrArg (fun k => EM.hom ≫ k) (coefficientRightCokernelMap_π R a g).symm
+    have h9 : EM.hom ≫ (qM ≫ r) = (EM.hom ≫ qM) ≫ r :=
+      (Category.assoc _ _ _).symm
+    have h10 : (EM.hom ≫ qM) ≫ r = (πM ≫ KM.hom) ≫ r :=
+      congrArg (fun k => k ≫ r) hKM.symm
+    have h11 : (πM ≫ KM.hom) ≫ r = πM ≫ (KM.hom ≫ r) :=
+      Category.assoc _ _ _
+    exact h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans
+      (h7.trans (h8.trans (h9.trans (h10.trans h11)))))))))
   change (extFunctorObj (quotient.{u, v} R a) 1).map g ≫ (CN.inv ≫ KN.hom) =
     (CM.inv ≫ KM.hom) ≫ coefficientRightCokernelMap R a g
   apply (cancel_epi CM.hom).mp
