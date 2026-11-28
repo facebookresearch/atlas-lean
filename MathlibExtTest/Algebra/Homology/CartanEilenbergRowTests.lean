@@ -134,14 +134,17 @@ example :
     (biprod.fst : (P.homologyResolution 0).complex.X 0 ⊞
       (P.boundaryResolution 0).complex.X 0 ⟶ (P.homologyResolution 0).complex.X 0).hom
         ((P.rowHomologyZeroIso 0).hom.hom zeroClass) = liftThree 0 := by
+  let A : E := (P.homologyResolution 0).complex.X 0
+  let D : E := (P.boundaryResolution 0).complex.X 0
+  let p : A ⊞ D ⟶ A := biprod.fst
   have h := P.cartanEilenbergVerticalHomologyZeroι_f_comp_rowHomologyZeroIso_hom 0
-  have hf : P.cartanEilenbergVerticalHomologyZeroι.f 0 ≫
-      (P.rowHomologyZeroIso 0).hom ≫ biprod.fst =
-        𝟙 ((P.homologyResolution 0).complex.X 0) := by
-    simpa only [Category.assoc, biprod.inl_fst] using
-      congrArg (fun f => f ≫ biprod.fst) h
-  have hv := congrArg (fun f => f.hom (liftThree 0)) hf
-  change biprod.fst.hom ((P.rowHomologyZeroIso 0).hom.hom zeroClass) = liftThree 0 at hv
+  have hf : (P.cartanEilenbergVerticalHomologyZeroι.f 0 ≫
+      (P.rowHomologyZeroIso 0).hom) ≫ p = 𝟙 A := by
+    dsimp only [p]
+    simpa only [biprod.inl_fst] using
+      congrArg (fun f : A ⟶ A ⊞ D => f ≫ (biprod.fst : A ⊞ D ⟶ A)) h
+  have hv := congrArg (fun f : A ⟶ A => f.hom (liftThree 0)) hf
+  change p.hom ((P.rowHomologyZeroIso 0).hom.hom zeroClass) = liftThree 0 at hv
   exact hv
 
 example :
