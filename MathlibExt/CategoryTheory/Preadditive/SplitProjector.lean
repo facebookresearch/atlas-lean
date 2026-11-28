@@ -165,23 +165,22 @@ If G preserves the kernel of q and F(p) ≫ f = f ≫ G(q), the source map
 F(kernel.ι p) ≫ f lifts uniquely to G(kernel q). Source kernel preservation
 and idempotence are not required. -/
 def mappedProjectorKernelMap : F.obj (kernel p) ⟶ G.obj (kernel q) :=
-  (isLimitOfHasKernelOfPreservesLimit G q).lift
-    (KernelFork.ofι (F.map (kernel.ι p) ≫ f) (by
-      rw [Category.assoc, ← w, ← Category.assoc, ← F.map_comp,
-        kernel.condition, F.map_zero, zero_comp]))
+  (KernelFork.ofι (F.map (kernel.ι p)) (by
+    rw [← F.map_comp, kernel.condition, F.map_zero])).mapOfIsLimit
+      (isLimitOfHasKernelOfPreservesLimit G q) (Arrow.homMk f f w.symm)
 
-/-- For zero-preserving F:C₁→D and G:C₂→D, with G preserving the kernel
-of q, the lift of F(kernel.ι p) ≫ f through G(kernel.ι q) satisfies
-mappedProjectorKernelMap ≫ G(kernel.ι q) = F(kernel.ι p) ≫ f.
-The source functor need not preserve the kernel of p. -/
+/-- Let F : C₁ → D and G : C₂ → D preserve zero morphisms, let p : X → X and q : Y → Y
+have kernels, and let f : F(X) → G(Y) satisfy F(p) ≫ f = f ≫ G(q). If G preserves the kernel
+of q, the induced lift satisfies mappedProjectorKernelMap ≫ G(kernel.ι q) = F(kernel.ι p) ≫ f.
+Neither source-kernel preservation nor idempotence is required. -/
 @[reassoc]
 theorem mappedProjectorKernelMap_ι :
     mappedProjectorKernelMap F G p q f w ≫ G.map (kernel.ι q) =
       F.map (kernel.ι p) ≫ f := by
-  exact (isLimitOfHasKernelOfPreservesLimit G q).fac
-    (KernelFork.ofι (F.map (kernel.ι p) ≫ f) (by
-      rw [Category.assoc, ← w, ← Category.assoc, ← F.map_comp,
-        kernel.condition, F.map_zero, zero_comp])) WalkingParallelPair.zero
+  exact KernelFork.mapOfIsLimit_ι
+    (KernelFork.ofι (F.map (kernel.ι p)) (by
+      rw [← F.map_comp, kernel.condition, F.map_zero]))
+    (isLimitOfHasKernelOfPreservesLimit G q) (Arrow.homMk f f w.symm)
 
 end MappedKernels
 

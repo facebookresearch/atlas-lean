@@ -23,7 +23,7 @@ extend across every arrow whose `U`-image is split mono.
 Natural isomorphisms preserve these properties by conjugating sections
 and retractions. Postcomposition gives one implication in general;
 reflection of the relevant split-image arrows gives the converse,
-in particular for full faithful functors and equivalences. All category
+in particular for fully faithful functors and equivalences. All category
 object and morphism universes are independent.
 -/
 

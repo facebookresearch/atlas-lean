@@ -19,7 +19,7 @@ Let P be preadditive, A abelian and i : P → A additive. A morphism between fin
 over f : X₁ → X₂ is a chain map of resolving complexes whose image under i commutes with the
 augmentations. These morphisms have identity and composition operations.
 
-If i is full faithful and the mapped terms of the chosen resolutions are
+If i is fully faithful and the mapped terms of the chosen resolutions are
 projective, native projective-resolution comparisons in A return augmented
 comparisons in P. Two such finite resolutions of one object have
 homotopy-equivalent resolving complexes. No projectivity of unrelated source
@@ -101,7 +101,7 @@ noncomputable def toProjectiveResolution {X : A}
   quasiIso := R.quasiIso
 
 /-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-in A, by nonnegative complexes in P, and f : X₁ → X₂. Assume i is full faithful
+in A, by nonnegative complexes in P, and f : X₁ → X₂. Assume i is fully faithful
 and each mapped term of R₁ and R₂ is projective. A native projective-resolution
 lift returns an augmented comparison R₁ → R₂ over f in P. -/
 noncomputable def comparisonHom [i.Full] [i.Faithful]
@@ -121,9 +121,9 @@ noncomputable def comparisonHom [i.Full] [i.Faithful]
   rw [hφ]
   exact ProjectiveResolution.lift_commutes f Q₁ Q₂
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful.
-If every mapped term of the chosen finite resolutions R₁,R₂ is projective,
-their resolving complexes are homotopy-equivalent in P. -/
+/-- Let P be preadditive, A abelian and i : P → A additive fully faithful.
+For chosen finite resolutions R₁,R₂ of the same object X, if every mapped term is projective,
+their nonnegative resolving complexes are homotopy-equivalent in P. -/
 noncomputable def comparisonHomotopyEquiv [i.Full] [i.Faithful]
     {X : A} (R₁ R₂ : FiniteResolution i X)
     (hproj₁ : ∀ n : ℕ, Projective (i.obj (R₁.complex.X n)))
