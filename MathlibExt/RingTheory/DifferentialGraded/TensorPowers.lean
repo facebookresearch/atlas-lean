@@ -14,6 +14,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.CategoryTheory.Monoidal.TensorPowers
 
 /-!
@@ -121,7 +122,8 @@ theorem tensorPowMap_id (X : CochainComplex (ModuleCat R) ℤ) (n : ℕ) :
   | succ n ih =>
     change HomologicalComplex.tensorHom (tensorPowMap (𝟙 X) n) (𝟙 X) = 𝟙 _
     rw [ih]
-    exact HomologicalComplex.tensorHom_id_id _ _
+    exact HomologicalComplex.mapBifunctorMap_id
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) _ _
 
 /-- Composition law for cochain tensor powers.
 
@@ -137,7 +139,8 @@ theorem tensorPowMap_comp {X Y Z : CochainComplex (ModuleCat R) ℤ}
       HomologicalComplex.tensorHom (tensorPowMap f n) f ≫
         HomologicalComplex.tensorHom (tensorPowMap g n) g
     rw [ih]
-    exact (HomologicalComplex.tensorHom_comp_tensorHom _ _ _ _).symm
+    exact (HomologicalComplex.mapBifunctorMap_comp
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) _ _ _ _)
 
 /-- Finite tensor-power functor on cochain complexes.
 
@@ -178,13 +181,17 @@ noncomputable def tensorIsoRight
   hom := HomologicalComplex.tensorHom e.hom (𝟙 C)
   inv := HomologicalComplex.tensorHom e.inv (𝟙 C)
   hom_inv_id := by
-    rw [HomologicalComplex.tensorHom_comp_tensorHom]
+    rw [← HomologicalComplex.mapBifunctorMap_comp
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
     simp only [CategoryTheory.Iso.hom_inv_id,
-      CategoryTheory.Category.id_comp, HomologicalComplex.tensorHom_id_id]
+      CategoryTheory.Category.id_comp, HomologicalComplex.mapBifunctorMap_id
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
   inv_hom_id := by
-    rw [HomologicalComplex.tensorHom_comp_tensorHom]
+    rw [← HomologicalComplex.mapBifunctorMap_comp
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
     simp only [CategoryTheory.Iso.inv_hom_id,
-      CategoryTheory.Category.id_comp, HomologicalComplex.tensorHom_id_id]
+      CategoryTheory.Category.id_comp, HomologicalComplex.mapBifunctorMap_id
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
 
 /-- Vanishing of a cochain tensor map with zero right factor.
 
@@ -331,7 +338,8 @@ theorem tensorPowObj_add_zero_left
           (HomologicalComplex.leftUnitor (tensorPowObj X n)).hom =
         (eqToIso (congrArg (tensorPowObj X) (Nat.zero_add n))).hom := ih
     rw [hTri', CategoryTheory.Iso.hom_inv_id_assoc,
-      HomologicalComplex.tensorHom_comp_tensorHom,
+      ← HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ),
       CategoryTheory.Category.comp_id, ih_t] at ⊢
     have gen : ∀ {a b : ℕ} (h : a = b),
         HomologicalComplex.tensorHom
@@ -340,7 +348,8 @@ theorem tensorPowObj_add_zero_left
           (fun k => HomologicalComplex.tensorObj (tensorPowObj X k) X) h)).hom := by
       intro a b h
       cases h
-      simp [HomologicalComplex.tensorHom_id_id]
+      simp [HomologicalComplex.mapBifunctorMap_id
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
     rw [gen (Nat.zero_add n)] at ⊢
     have hD : Nat.zero_add (n + 1) = congrArg Nat.succ (Nat.zero_add n) :=
       rfl
@@ -421,10 +430,12 @@ theorem tensorPowObj_add_naturality
           HomologicalComplex.tensorHom (tensorPowMap f m)
             (HomologicalComplex.tensorHom (tensorPowMap f n) f) := hNat
     simp only [← CategoryTheory.Category.assoc,
-      HomologicalComplex.tensorHom_comp_tensorHom,
+      ← HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ),
       CategoryTheory.Category.comp_id, ih] at ⊢
     nth_rewrite 3 [← CategoryTheory.Category.id_comp f] at ⊢
-    rw [← HomologicalComplex.tensorHom_comp_tensorHom,
+    rw [HomologicalComplex.mapBifunctorMap_comp
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ),
       CategoryTheory.Category.assoc, hNat',
       ← CategoryTheory.Category.assoc] at ⊢
 
@@ -595,16 +606,19 @@ theorem tensorPowObj_add_assoc
           (fun k => HomologicalComplex.tensorObj (tensorPowObj X k) X) h)).hom := by
       intro a b h
       cases h
-      simp [HomologicalComplex.tensorHom_id_id]
+      simp [HomologicalComplex.mapBifunctorMap_id
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
     rw [← genX (Nat.add_assoc m n k)] at ⊢
     simp only [← CategoryTheory.Category.assoc,
-      HomologicalComplex.tensorHom_comp_tensorHom,
+      ← HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ),
       CategoryTheory.Category.comp_id] at ⊢
     have e1 : (𝟙 (tensorPowObj X m)) =
         𝟙 (tensorPowObj X m) ≫ 𝟙 (tensorPowObj X m) :=
       (CategoryTheory.Category.id_comp _).symm
     rw [e1] at ⊢
-    rw [← HomologicalComplex.tensorHom_comp_tensorHom] at ⊢
+    rw [HomologicalComplex.mapBifunctorMap_comp
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)] at ⊢
     have hNat3MC := CategoryTheory.MonoidalCategory.associator_naturality
       (𝟙 (tensorPowObj X m)) (tensorPowObj_add X n k).hom (𝟙 X)
     have hNat3 : HomologicalComplex.tensorHom
@@ -656,7 +670,8 @@ theorem tensorPowObj_add_assoc
       HomologicalComplex.tensorHom (𝟙 (tensorPowObj X m))
         (HomologicalComplex.associator (tensorPowObj X n)
           (tensorPowObj X k) X).hom)] at ⊢
-    rw [HomologicalComplex.tensorHom_comp_tensorHom,
+    rw [← HomologicalComplex.mapBifunctorMap_comp
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ),
       CategoryTheory.Category.comp_id] at ⊢
     rw [CategoryTheory.Category.assoc
       (eqToIso (congrArg (tensorPowObj X) (Nat.add_assoc m n k))).hom
@@ -667,9 +682,11 @@ theorem tensorPowObj_add_assoc
     have e2 : (𝟙 X) = 𝟙 X ≫ 𝟙 X :=
       (CategoryTheory.Category.id_comp _).symm
     conv_lhs =>
-      rw [e2, ← HomologicalComplex.tensorHom_comp_tensorHom]
+      rw [e2, HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
     conv_lhs =>
-      rw [e2, ← HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [e2, HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ),
         CategoryTheory.Category.comp_id]
     rw [CategoryTheory.Category.assoc] at ⊢
     rw [CategoryTheory.Category.assoc] at ⊢
@@ -715,7 +732,8 @@ theorem tensorPowObj_add_assoc
           (HomologicalComplex.tensorHom (𝟙 (tensorPowObj X k))
             (𝟙 X)) := hNat9MC
     rw [hNat9] at ⊢
-    rw [HomologicalComplex.tensorHom_id_id] at ⊢
+    rw [HomologicalComplex.mapBifunctorMap_id
+      (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)] at ⊢
     rw [← CategoryTheory.Category.assoc
       (HomologicalComplex.tensorHom (tensorPowObj_add X (m + n) k).hom
         (𝟙 X))
@@ -776,7 +794,8 @@ theorem tensorPowObj_whisker_right
     (eqToIso (congrArg (fun Y => HomologicalComplex.tensorObj Y X) e)).hom =
       HomologicalComplex.tensorHom (eqToIso e).hom (𝟙 X) := by
   cases e
-  simp [HomologicalComplex.tensorHom_id_id]
+  simp [HomologicalComplex.mapBifunctorMap_id
+    (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ)]
 
 /-- Successor formula for the tensor-power object comparison.
 
@@ -859,7 +878,8 @@ theorem tensorPowObj_powMap_bridge
                 ((eqToIso (tensorPowObj_eq_tensorPower X n)).hom ≫
                   CategoryTheory.MonoidalCategory.TensorPower.tensorPowMap g n)
                 (𝟙 X ≫ g) :=
-          HomologicalComplex.tensorHom_comp_tensorHom _ _ _ _
+          (HomologicalComplex.mapBifunctorMap_comp
+            (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) _ _ _ _).symm
         exact e1.trans (e2.trans e3)
       have cM : HomologicalComplex.tensorHom
               ((eqToIso (tensorPowObj_eq_tensorPower X n)).hom ≫
@@ -889,7 +909,8 @@ theorem tensorPowObj_powMap_bridge
               HomologicalComplex.tensorHom (tensorPowMap g n) g ≫
                 HomologicalComplex.tensorHom
                   (eqToIso (tensorPowObj_eq_tensorPower Y n)).hom (𝟙 Y) :=
-          (HomologicalComplex.tensorHom_comp_tensorHom _ _ _ _).symm
+          (HomologicalComplex.mapBifunctorMap_comp
+            (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) _ _ _ _)
         have e2 := congrArg (fun m => m ≫
           HomologicalComplex.tensorHom
             (eqToIso (tensorPowObj_eq_tensorPower Y n)).hom (𝟙 Y)) hDG
@@ -1009,11 +1030,13 @@ theorem tensorPowObj_add_bridge_hom
     have hCompN : HomologicalComplex.tensorHom N.hom (𝟙 X) ≫
         HomologicalComplex.tensorHom (HomologicalComplex.tensorHom Bm.hom Bn.hom) (𝟙 X) =
       HomologicalComplex.tensorHom (N.hom ≫ HomologicalComplex.tensorHom Bm.hom Bn.hom) (𝟙 X) := by
-      rw [HomologicalComplex.tensorHom_comp_tensorHom, Category.comp_id]
+      rw [← HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ), Category.comp_id]
     have hCompA : HomologicalComplex.tensorHom Bsum.hom (𝟙 X) ≫
         HomologicalComplex.tensorHom A.hom (𝟙 X) =
       HomologicalComplex.tensorHom (Bsum.hom ≫ A.hom) (𝟙 X) := by
-      rw [HomologicalComplex.tensorHom_comp_tensorHom, Category.comp_id]
+      rw [← HomologicalComplex.mapBifunctorMap_comp
+        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ), Category.comp_id]
     calc
       (HomologicalComplex.tensorHom N.hom (𝟙 X) ≫ αN.hom) ≫
           HomologicalComplex.tensorHom Bm.hom (HomologicalComplex.tensorHom Bn.hom (𝟙 X)) =

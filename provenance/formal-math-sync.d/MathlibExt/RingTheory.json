@@ -20,8 +20,8 @@
       "path": "MathlibExt/RingTheory/DifferentialGraded/TensorPowers.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "ebf6b3103be816aaa8ffbf9cdb15a79f9dd91c7c57579a430acdf8d355f8fd49",
-      "rationale": "General graded-module categories, shifts/localization and differential-graded tensor-power coherence retained from the immutable recorded MathlibExt source. All original mathematical declarations, hypotheses, worlds, maps and signs are preserved. The contributor notice is normalized to Atlas style while all actual contributors and archived history remain credited; five generic tensor bridges use the canonical current API, without changing the RingTheory-local splitting API. Necessary 100-column whitespace wraps only; hosted Native verification remains pending.",
+      "published_sha256": "3a4ee2f7129a857aa3516a2ecb05ed1ea3087998511ec247cbea7b75009eb68a",
+      "rationale": "General graded-module categories, shifts/localization and differential-graded tensor-power coherence retained from the immutable recorded MathlibExt source. All original mathematical declarations, hypotheses, worlds, maps and signs are preserved. The contributor notice is normalized to Atlas style while all actual contributors and archived history remain credited; five generic tensor bridges use the canonical current API, without changing the RingTheory-local splitting API. Necessary 100-column whitespace wraps only; hosted Native verification remains pending. Migrate the 22 tensor-map identity/composition uses directly to HomologicalComplex.mapBifunctorMap_id/comp with curriedTensor (ModuleCat R) and ComplexShape.up ℤ. Reverse the composition equation direction exactly where required. All original declarations, hypotheses, coefficient cases, signs, universes, data maps and other proofs remain unchanged; no wrappers or resource/transparency settings are introduced. This migration awaits its exact hosted Native gate.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ba9770d866dcf00baddda21c80ecc65e6d222c5490fb9f288de6095066730fc0"
     },
