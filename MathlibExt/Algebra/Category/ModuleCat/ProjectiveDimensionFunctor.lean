@@ -13,7 +13,7 @@ public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
 public import Mathlib.Algebra.Category.ModuleCat.Ext.DimensionShifting
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
-public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+public import Mathlib.CategoryTheory.Preadditive.Projective.Preserves
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
@@ -45,7 +45,7 @@ section ExactFunctor
 
 variable {R : Type uR} {S : Type uS} [Ring R] [Ring S] [Small.{vR} R]
 variable (F : ModuleCat.{vR} R ⥤ ModuleCat.{vS} S) [F.Additive]
-variable [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+variable [PreservesFiniteLimits F] [PreservesFiniteColimits F] [F.PreservesProjectiveObjects]
 
 /-- Let R,S be rings in independent universes uR,uS, with module universes vR,vS. Assume R can be
 represented in vR, and F:R-Mod_{vR}→S-Mod_{vS} is additive, preserves finite limits and finite
@@ -54,13 +54,13 @@ pd(M)≤n, one has pd(FM)≤n. The finite-limit and finite-colimit hypotheses pr
 projective presentations, and projective preservation carries their middle terms to
 projectives. -/
 theorem hasProjectiveDimensionLE_map
-    (hF : ∀ P : ModuleCat.{vR} R, Projective P → Projective (F.obj P))
     (M : ModuleCat.{vR} R) (n : ℕ) (hM : HasProjectiveDimensionLE M n) :
     HasProjectiveDimensionLE (F.obj M) n := by
   induction n generalizing M with
   | zero =>
       have hP : Projective M := (projective_iff_hasProjectiveDimensionLE_zero M).mpr hM
-      exact (projective_iff_hasProjectiveDimensionLE_zero (F.obj M)).mp (hF M hP)
+      exact (projective_iff_hasProjectiveDimensionLE_zero (F.obj M)).mp
+        (F.projective_obj_of_projective hP)
   | succ n ih =>
       let T := M.projectiveShortComplex
       have hT : T.ShortExact := M.shortExact_projectiveShortComplex
@@ -69,7 +69,8 @@ theorem hasProjectiveDimensionLE_map
       have hMappedKernel : HasProjectiveDimensionLE (F.obj T.X₁) n :=
         ih T.X₁ hKernel
       have hMappedRow : (T.map F).ShortExact := hT.map_of_exact F
-      have hMappedProjective : Projective (T.map F).X₂ := hF T.X₂ inferInstance
+      have hMappedProjective : Projective (T.map F).X₂ :=
+        F.projective_obj_of_projective (inferInstance : Projective T.X₂)
       exact (hMappedRow.hasProjectiveDimensionLT_X₃_iff n hMappedProjective).mpr hMappedKernel
 
 /-- Let R,S be rings in independent universes uR,uS, with module universes vR,vS. Assume R can be
@@ -78,7 +79,6 @@ colimits, and sends projective objects to projective objects. For M in R-Mod_{vR
 pd(M)<n, one has pd(FM)<n. At n=0 the source object is zero and additivity carries it to zero.
 At n=d+1 this is the corresponding non-strict bound pd(M)≤d. -/
 theorem hasProjectiveDimensionLT_map
-    (hF : ∀ P : ModuleCat.{vR} R, Projective P → Projective (F.obj P))
     (M : ModuleCat.{vR} R) (n : ℕ) (hM : HasProjectiveDimensionLT M n) :
     HasProjectiveDimensionLT (F.obj M) n := by
   cases n with
@@ -86,7 +86,7 @@ theorem hasProjectiveDimensionLT_map
       let : HasProjectiveDimensionLT M 0 := hM
       exact (F.map_isZero (isZero_of_hasProjectiveDimensionLT_zero M)).hasProjectiveDimensionLT_zero
   | succ n =>
-      exact hasProjectiveDimensionLE_map F hF M n hM
+      exact hasProjectiveDimensionLE_map F M n hM
 
 end ExactFunctor
 
@@ -107,13 +107,11 @@ theorem hasProjectiveDimensionLT_equivalence_iff (M : ModuleCat.{vR} R) (n : ℕ
   constructor
   · intro hM
     have hInverse : HasProjectiveDimensionLT (E.inverse.obj (E.functor.obj M)) n :=
-      hasProjectiveDimensionLT_map E.inverse
-        (fun P hP => (E.symm.map_projective_iff P).mpr hP) (E.functor.obj M) n hM
+      hasProjectiveDimensionLT_map E.inverse (E.functor.obj M) n hM
     let : HasProjectiveDimensionLT ((E.functor ⋙ E.inverse).obj M) n := hInverse
     exact hasProjectiveDimensionLT_of_iso (E.unitIso.app M).symm n
   · intro hM
-    exact hasProjectiveDimensionLT_map E.functor
-      (fun P hP => (E.map_projective_iff P).mpr hP) M n hM
+    exact hasProjectiveDimensionLT_map E.functor M n hM
 
 /-- Let R,S be rings in universes uR,uS, representable in their respective module universes vR,vS.
 Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence whose forward functor is additive.
