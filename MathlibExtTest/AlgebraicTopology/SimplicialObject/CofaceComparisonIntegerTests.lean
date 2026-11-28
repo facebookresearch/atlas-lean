@@ -56,34 +56,34 @@ private def productPiece (n : ℕ) :
       A.obj (SimplexCategory.mk n) :=
   ModuleCat.ofHom (TensorProduct.lid ℤ ℤ).toLinearMap
 
-example : ((scalarComparison 2).alternatingMap.f 0).hom (1 : ℤ) = 2 := by
+example : ((scalarComparison 2).alternatingMap.f 0).hom (1 : ℤ) = (2 : ℤ) := by
   change (2 : ℤ) • (1 : ℤ) = 2
   norm_num
 
-example : ((scalarComparison 2).alternatingMap.f 1).hom (3 : ℤ) = 6 := by
+example : ((scalarComparison 2).alternatingMap.f 1).hom (3 : ℤ) = (6 : ℤ) := by
   change (2 : ℤ) • (3 : ℤ) = 6
   norm_num
 
-example : (negation.alternatingIso.hom.f 1).hom (7 : ℤ) = -7 := by
+example : (negation.alternatingIso.hom.f 1).hom (7 : ℤ) = (-7 : ℤ) := by
   change -(7 : ℤ) = -7
   rfl
 
-example : (negation.alternatingIso.inv.f 0).hom (-3 : ℤ) = 3 := by
+example : (negation.alternatingIso.inv.f 0).hom (-3 : ℤ) = (3 : ℤ) := by
   change -(-3 : ℤ) = 3
   norm_num
 
 example : K.d 0 1 = 0 := by
   dsimp only [K, AlternatingCofaceMapComplex.obj]
-  rw [CochainComplex.of_d]
+  erw [CochainComplex.of_d]
   simp [AlternatingCofaceMapComplex.objD, A, Fin.sum_univ_succ]
 
 example : K.d 1 2 = 𝟙 Z := by
   dsimp only [K, AlternatingCofaceMapComplex.obj]
-  rw [CochainComplex.of_d]
+  erw [CochainComplex.of_d]
   simp [AlternatingCofaceMapComplex.objD, A, Fin.sum_univ_succ]
 
 example : (awPair A A A productPiece 0 0 0 rfl).hom
-    ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 6 := by
+    ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = (6 : ℤ) := by
   change (TensorProduct.lid ℤ ℤ) ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 6
   norm_num
 
@@ -92,7 +92,7 @@ private lemma productSquare (n : ℕ) :
       productPiece n ≫ (scalarComparison 6).app n := by
   apply ModuleCat.Hom.ext
   apply TensorProduct.ext
-  intro x y
+  ext x y
   simp [scalarComparison, productPiece, ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
   ring
 
@@ -105,7 +105,37 @@ example :
 
 private abbrev U : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat
 
-example : ((alternatingFunctorIso U A).hom.f 1).hom (7 : ℤ) = 7 := by
+example : ((alternatingFunctorIso U A).hom.f 1).hom (7 : ℤ) = (7 : ℤ) := by
+  change (𝟙 (U.obj Z)).hom (7 : ℤ) = (7 : ℤ)
   rfl
+
+private def forgetIdentityIso : U ≅ (𝟭 C) ⋙ U := (Functor.leftUnitor U).symm
+
+private def transportedLeft :
+    (U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K ≅
+      (U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K :=
+  (alternatingFunctorIso U A).symm ≪≫
+    (cofaceIsoWhiskerNatIso A A (𝟭 C) U U forgetIdentityIso negation).alternatingIso ≪≫
+    alternatingFunctorIso U A
+
+private def transportedRight :
+    (U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K ≅
+      (U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K :=
+  ((Functor.mapHomologicalComplexCompIso forgetIdentityIso.symm (ComplexShape.up ℕ)).app K).symm ≪≫
+    (U.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso
+      (mappedCofaceComplexIso A A (𝟭 C) negation)
+
+private lemma transportedRoutes : transportedLeft = transportedRight :=
+  coface_precomposition_complexIso A A (𝟭 C) U U forgetIdentityIso negation
+
+private lemma transportedLeft_value : (transportedLeft.hom.f 1).hom (7 : ℤ) = (-7 : ℤ) := by
+  change (U.map (-𝟙 Z)).hom (7 : ℤ) = (-7 : ℤ)
+  rfl
+
+example : (transportedLeft.hom.f 1).hom (7 : ℤ) = (-7 : ℤ) := transportedLeft_value
+
+example : (transportedRight.hom.f 1).hom (7 : ℤ) = (-7 : ℤ) := by
+  rw [← transportedRoutes]
+  exact transportedLeft_value
 
 end CofaceComparisonIntegerTests

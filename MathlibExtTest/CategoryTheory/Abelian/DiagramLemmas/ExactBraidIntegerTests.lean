@@ -118,7 +118,7 @@ example :
 
 example : braid.pQ.hom (3 : ℤ) = (3, 0) := rfl
 
-example : braid.qR.hom (5, 7) = 7 := rfl
+example : braid.qR.hom (5, 7) = (7 : ℤ) := rfl
 
 example : braid.qR ≠ 0 := by
   intro h
