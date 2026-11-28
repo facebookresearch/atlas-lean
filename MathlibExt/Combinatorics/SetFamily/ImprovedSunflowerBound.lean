@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The definition `lowerBound` comes from `LeanEval.Combinatorics.ImprovedBoundsSunflowerLemma`.
+Portions of this file are adapted from:
+
+`LeanEval/Combinatorics/ImprovedBoundsSunflowerLemma.lean` (the definition `lowerBound`):
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
@@ -28,19 +30,21 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# An absolute constant for the Alweiss–Lovett–Wu–Zhang sunflower bound
+# Comparing two sunflower thresholds
 
-Alweiss, Lovett, Wu and Zhang, *Improved bounds for the sunflower lemma*, Theorem 1.4
-([arXiv:1908.08483v3](https://arxiv.org/abs/1908.08483v3)), do not specify a numerical value.
+Alweiss, Lovett, Wu and Zhang, *Improved bounds for the sunflower lemma*, p. 2, Theorem 1.4
+([arXiv:1908.08483v3](https://arxiv.org/abs/1908.08483v3)), use an unspecified absolute
+coefficient for bounded-width families. The next paragraph sets the logarithm base to 1.9.
 Kupavskii and Zakharov, *Spread approximations for forbidden intersections problems*, §2,
-(1) ([arXiv:2203.13379v3](https://arxiv.org/abs/2203.13379v3)), give the strict threshold
-`(2 ^ 10 * r * logb 2 (w * r)) ^ w` for a family of distinct sets of size exactly `w`.
+p. 5, (1) and the next sentence ([arXiv:2203.13379v3](https://arxiv.org/abs/2203.13379v3)),
+give a different threshold: a family of distinct sets of size exactly `w` contains an
+`r`-sunflower if its size is strictly greater than `(2 ^ 10 * r * logb 2 (w * r)) ^ w`.
 
-The comparison below is strict, so a weak size hypothesis at the ALWZ threshold suffices.
-To use the uniform result on a finite ground set with sets of size *at most* `w`, add to each
-member `A` exactly `w - |A|` new points private to `A`. Intersecting a padded set with the old
-ground set recovers `A`, so cardinality is preserved. No new point belongs to two padded sets;
-thus pairwise and total intersections in any subfamily of at least two sets are unchanged.
+The result below compares real numbers: at coefficient `2 ^ 14`, the base-1.9 expression
+strictly exceeds the uniform threshold, even at `r = 3`, `w = 2`. To deduce sunflower
+existence one also needs the uniform theorem and a reduction to uniform families: pad each
+member to width `w` with its own fresh elements (ALWZ, §1.1). Restriction recovers each
+member, and no fresh point belongs to an intersection of two or more distinct padded members.
 -/
 
 @[expose] public section
@@ -59,9 +63,9 @@ Theorem 1.4 of Alweiss, Lovett, Wu, and Zhang, *Improved bounds for the sunflowe
 noncomputable def lowerBound (r : ℕ) (C : ℝ) (w : ℕ) : ℝ :=
   (C * r ^ 3 * logb 1.9 w * logb 1.9 (logb 1.9 w)) ^ w
 
-/-- **Sunflower constant.** The real number $2^{14}$ is one absolute constant for the
-Alweiss–Lovett–Wu–Zhang bound. The factor $2^{10}$ comes from Kupavskii and Zakharov, §2,
-(1); the factor $16$ absorbs the iterated base-$1.9$ logarithm even at width $2$. -/
+/-- **Numerical coefficient for the sunflower threshold comparison.** The real coefficient is
+$2^{14}=16384$, or $16$ times the $2^{10}$ in Kupavskii and Zakharov, §2, p. 5, after (1).
+It is independent of the width, the number of petals and the family. -/
 noncomputable def C : ℝ := 2 ^ 14
 
 private lemma one_lt_sixteen_mul_loglog {w : ℕ} (hw : 2 ≤ w) :
@@ -80,13 +84,14 @@ private lemma one_lt_sixteen_mul_loglog {w : ℕ} (hw : 2 ≤ w) :
     (show (17 / 16 : ℝ) ≤ logb 1.9 w by linarith)
   linarith
 
-/-- **Strict comparison of sunflower thresholds.** For $r\ge3$ and $w\ge2$, the explicit
-uniform sunflower threshold $(2^{10}r\log_2(wr))^w$ is strictly less than the
-Alweiss–Lovett–Wu–Zhang threshold with $C=2^{14}$.
+/-- **Strict comparison of sunflower thresholds.** Let $r\ge3$ and $w\ge2$ be natural numbers.
+Then $(2^{10}r\log_2(wr))^w$ is strictly less than
+$(2^{14}r^3\log_{1.9}w\,\log_{1.9}(\log_{1.9}w))^w$. This compares real numbers.
 
-Source for the uniform threshold: A. Kupavskii and D. Zakharov, *Spread approximations for
+The left expression comes from A. Kupavskii and D. Zakharov, *Spread approximations for
 forbidden intersections problems*, [arXiv:2203.13379v3](https://arxiv.org/abs/2203.13379v3),
-§2, (1). -/
+§2, p. 5, (1) and the following sentence. The right specializes the expression of ALWZ,
+Theorem 1.4, using the base specified immediately afterwards, not a value stated there. -/
 theorem uniformThreshold_lt_lowerBound {r w : ℕ} (hr : 3 ≤ r) (hw : 2 ≤ w) :
     ((2 : ℝ) ^ 10 * r * logb 2 ((w : ℝ) * r)) ^ w < lowerBound r C w := by
   have hr' : (3 : ℝ) ≤ r := by exact_mod_cast hr

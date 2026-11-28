@@ -32,13 +32,15 @@ taken from leanprover/lean-eval at commit
 (problem `annals_improved_bounds_sunflower_lemma`, manifest
 `manifests/problems/annals_improved_bounds_sunflower_lemma.toml`, rev 1, submitter Justus Springer,
 status active), distributed under the Apache License, Version 2.0. lean-eval ships no `NOTICE` file.
-Changes made: converted the `@[eval_problem]` theorem into a Batteries `theorem_wanted`,
-replaced `EvalTools.Markers` with `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper
-modules, and placed the declarations in the namespace
-`MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`. The theorem's size hypothesis now
-uses the unchanged bound formula and an explicit admissible constant from
-`MathlibExt.Combinatorics.SetFamily.ImprovedSunflowerBound`.
-Source: R. Alweiss, S. Lovett, K. Wu, and J. Zhang, `Improved bounds for the sunflower lemma`, Annals of Math, 194 (3) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-3-ImprovedBoundsSunflowerLemma.lean
+Changes made: retained the benchmark's set-family definitions, replaced `EvalTools.Markers` with
+`Batteries.Util.ProofWanted`, and placed the declarations in the namespace
+`MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`. The benchmark uses a separate
+unspecified `C`; here the wanted proposition binds that coefficient existentially and imports the
+unchanged threshold formula from `MathlibExt.Combinatorics.SetFamily.ImprovedSunflowerBound`.
+Mathematical source: R. Alweiss, S. Lovett, K. Wu, and J. Zhang, *Improved bounds for the
+sunflower lemma*, Annals of Mathematics 194 (3), 2021, Theorem 1.4. The benchmark credits
+https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+`AnnalsChallenge/AnnalsOfMathematics/2021-194-3-ImprovedBoundsSunflowerLemma.lean`.
 -/
 module
 
@@ -51,8 +53,9 @@ namespace MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted
 /-!
 # Main Statement from Improved bounds for the sunflower lemma
 
-We formalise the statement of the main result from R. Alweiss, S. Lovett, K. Wu, and J. Zhang,
-`Improved bounds for the sunflower lemma`, Annals of Math, 194 (3) 2021.
+The wanted statement is Theorem 1.4 of Alweiss, Lovett, Wu and Zhang: one unspecified
+absolute coefficient works for every admissible family. The numerical comparison in the
+imported module uses a particular coefficient; its conclusion is an inequality of thresholds.
 -/
 
 set_option autoImplicit false
@@ -83,26 +86,31 @@ end Set
 
 namespace ImprovedBoundsSunflowerLemma
 
-open MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemma (lowerBound C)
+open MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemma (lowerBound)
+
+universe u
 
 /--
-**Alweiss–Lovett–Wu–Zhang sunflower bound.** Let $C=2^{14}$, an admissible choice of the
-absolute constant. Let $r \ge 3$ and $w \ge 2$ be natural numbers, let $X$ be a finite
-type, and let $\mathcal{F}$ be a $w$-set system of subsets of $X$, that is, every member of
-$\mathcal{F}$ has at most $w$ elements. If $\mathcal{F}$ has at least
-$$\left(C\, r^3 \log_{1.9} w \, \log_{1.9}(\log_{1.9} w)\right)^w$$
-members, then some subfamily $S \subseteq \mathcal{F}$ is an $r$-sunflower: $S$ has exactly $r$
-members and any two distinct members of $S$ intersect in $\bigcap S$.
+**Alweiss–Lovett–Wu–Zhang sunflower bound.** There is an absolute real constant $c$ with the
+following property. For all natural numbers
+$r\ge3$ and $w\ge2$, let $X$ be a finite ground set and $\mathcal F$ a family of distinct
+subsets of $X$, each of size at most $w$. If
 
-This is the bound of Theorem 1.4 with an explicit choice of constant obtained from Kupavskii
-and Zakharov, §2, (1). The logarithms are to base $1.9$ as in Theorem 1.4; $w\ge2$ ensures
-$\log\log w>0$.
+$$|\mathcal F| \ge \bigl(c r^3 \log_{1.9} w\,\log_{1.9}(\log_{1.9} w)\bigr)^w,$$
 
-Source: R. Alweiss, S. Lovett, K. Wu, and J. Zhang, `Improved bounds for the sunflower lemma`, Annals of Math, 194 (3) 2021. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2021-194-3-ImprovedBoundsSunflowerLemma.lean Via leanprover/lean-eval@38361be, problem `annals_improved_bounds_sunflower_lemma`.
+then there is a subfamily $S\subseteq\mathcal F$ of exactly $r$ members such that any two
+distinct members of $S$ intersect in $\bigcap S$. Here $\log_b x=\ln(x)/\ln(b)$ on positive
+arguments; the base $1.9$ makes the iterated logarithm positive even at $w=2$.
+
+Source: R. Alweiss, S. Lovett, K. Wu, and J. Zhang, *Improved bounds for the sunflower lemma*,
+[arXiv:1908.08483v3](https://arxiv.org/abs/1908.08483v3), p. 2, Theorem 1.4 and the paragraph
+after it. The coefficient is not specified there. Adapted from the AnnalsChallenge statement
+via lean-eval, problem `annals_improved_bounds_sunflower_lemma`, with its unspecified
+coefficient bound inside the proposition rather than named separately.
 -/
-public theorem_wanted theorem_1_4 (r : ℕ) (hr : r ≥ 3) (X : Type*) [Finite X]
-    (ℱ : Set (Set X)) (w : ℕ) (hw : w ≥ 2) (hℱ₁ : Set.IsSystem w ℱ) :
-    ℱ.ncard ≥ lowerBound r C w → ∃ S ⊆ ℱ, Set.IsSunflower r S
+public theorem_wanted theorem_1_4 :
+    ∃ c : ℝ, ∀ (r w : ℕ), 3 ≤ r → 2 ≤ w → ∀ (X : Type u) [Finite X] (ℱ : Set (Set X)),
+      Set.IsSystem w ℱ → lowerBound r c w ≤ ℱ.ncard → ∃ S ⊆ ℱ, Set.IsSunflower r S
 
 end ImprovedBoundsSunflowerLemma
 
