@@ -127,7 +127,7 @@ adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` addi
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Suppose also the degree-`n` homologies of
 `T(M[0]),T(Y[0])` exist. Taking homology of the comparison augmentation square gives
-`H_n(comparison_f) ≫ H_n(T(β)) = H_n(T(ε_M)) ≫ H_n(T(f[0]))`. -/
+`H_n(T(comparison_f)) ≫ H_n(T(β)) = H_n(T(ε_M)) ≫ H_n(T(f[0]))`. -/
 theorem freeBarResolutionComparisonHomologyMap_augmentation (adj : F ⊣ U)
     (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)
@@ -147,9 +147,9 @@ theorem freeBarResolutionComparisonHomologyMap_augmentation (adj : F ⊣ U)
   simpa only [homologyMap_comp] using h
 
 omit [Preadditive C] [HasZeroObject C] [HasKernels D] [U.Additive] in
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. The
-degree-zero map of the mapped bar augmentation is `T(ε_M) : T(F(U(M))) → T(M)`. -/
+/-- Let C be a category, D preadditive with a zero object, and F : C → D left adjoint to
+U : D → C. For a preadditive E and additive T : D → E, the degree-zero map of the mapped
+bar augmentation is T(ε_M) : T(F(U(M))) → T(M). -/
 theorem mappedFreeBarResolutionAugmentation_zero (adj : F ⊣ U) (M : D) :
     ((T.mapHomologicalComplex (ComplexShape.down ℕ)).map
       (freeBarResolutionAugmentation adj M)).f 0 = T.map (adj.counit.app M) := by
@@ -165,17 +165,17 @@ theorem freeBarResolutionComparisonHomologyMap_id (adj : F ⊣ U) (M : D) (n : �
     [(mappedFreeBarResolution T adj M).HasHomology n] :
     freeBarResolutionComparisonHomologyMap T adj M M (freeBarResolutionChain adj M)
       (freeBarResolutionAugmentation adj M) (freeBarResolutionSplit adj M) (𝟙 M) n = 𝟙 _ := by
-  let : PreservesLimit (parallelPair ((freeBarResolutionAugmentation adj M).f 0) 0) U :=
-    adj.freeBarResolution_preservesKernel ((freeBarResolutionAugmentation adj M).f 0)
+  have _ : U.IsRightAdjoint := adj.isRightAdjoint
   exact Functor.comparisonHomologyMap_id U T (freeBarResolutionChain adj M) M
     (freeBarResolutionAugmentation adj M) (freeBarResolutionSplit adj M)
-    (freeBarResolution_term_relativeProjective adj M)
-    (fun i => adj.freeBarResolution_preservesKernel ((freeBarResolutionChain adj M).d (i + 1) i)) n
+    (adj.freeBar_isRelativeProjective M)
+    (fun _ => inferInstance) n
 
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
 adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. For
 `f : M → N`, `g : N → Z`, with the three displayed mapped bar homologies existing in degree `n`,
-comparison over `f ≫ g` equals the composite comparison maps over `f` and `g`. -/
+On degree-`n` homology, comparison over `f ≫ g` equals the composite comparison maps
+over `f` and `g`. -/
 theorem freeBarResolutionComparisonHomologyMap_comp (adj : F ⊣ U)
     (M N Z : D) (f : M ⟶ N) (g : N ⟶ Z) (n : ℕ)
     [(mappedFreeBarResolution T adj M).HasHomology n]
@@ -187,20 +187,16 @@ theorem freeBarResolutionComparisonHomologyMap_comp (adj : F ⊣ U)
           (freeBarResolutionAugmentation adj N) (freeBarResolutionSplit adj N) f n ≫
         freeBarResolutionComparisonHomologyMap T adj N Z (freeBarResolutionChain adj Z)
           (freeBarResolutionAugmentation adj Z) (freeBarResolutionSplit adj Z) g n := by
-  let : PreservesLimit (parallelPair ((freeBarResolutionAugmentation adj N).f 0) 0) U :=
-    adj.freeBarResolution_preservesKernel ((freeBarResolutionAugmentation adj N).f 0)
-  let : PreservesLimit (parallelPair ((freeBarResolutionAugmentation adj Z).f 0) 0) U :=
-    adj.freeBarResolution_preservesKernel ((freeBarResolutionAugmentation adj Z).f 0)
+  have _ : U.IsRightAdjoint := adj.isRightAdjoint
   exact Functor.comparisonHomologyMap_comp U T
     (freeBarResolutionChain adj M) (freeBarResolutionChain adj N) (freeBarResolutionChain adj Z)
     M N Z (freeBarResolutionAugmentation adj M) (freeBarResolutionAugmentation adj N)
     (freeBarResolutionAugmentation adj Z) (freeBarResolutionSplit adj N)
       (freeBarResolutionSplit adj Z)
-    (freeBarResolution_term_relativeProjective adj M)
-      (freeBarResolution_term_relativeProjective adj N)
-    (fun i => adj.freeBarResolution_preservesKernel ((freeBarResolutionChain adj N).d (i + 1) i))
-    (fun i => adj.freeBarResolution_preservesKernel ((freeBarResolutionChain adj Z).d (i + 1)
-      i)) f g n
+    (adj.freeBar_isRelativeProjective M)
+      (adj.freeBar_isRelativeProjective N)
+    (fun _ => inferInstance)
+    (fun _ => inferInstance) f g n
 
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
 adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. For a
@@ -212,14 +208,12 @@ def freeBarResolutionComparisonHomologyIso (adj : F ⊣ U) (M : D) (P : ChainCom
     [(mappedFreeBarResolution T adj M).HasHomology n]
     [(Functor.mappedResolution T P).HasHomology n] :
     (mappedFreeBarResolution T adj M).homology n ≅ (Functor.mappedResolution T P).homology n := by
-  let : PreservesLimit (parallelPair ((freeBarResolutionAugmentation adj M).f 0) 0) U :=
-    adj.freeBarResolution_preservesKernel ((freeBarResolutionAugmentation adj M).f 0)
-  let : PreservesLimit (parallelPair (β.f 0) 0) U := adj.freeBarResolution_preservesKernel (β.f 0)
+  have _ : U.IsRightAdjoint := adj.isRightAdjoint
   exact Functor.comparisonHomologyIso U T (freeBarResolutionChain adj M) P M
     (freeBarResolutionAugmentation adj M) β (freeBarResolutionSplit adj M) σ
-    (freeBarResolution_term_relativeProjective adj M) hP
-    (fun i => adj.freeBarResolution_preservesKernel ((freeBarResolutionChain adj M).d (i + 1) i))
-    (fun i => adj.freeBarResolution_preservesKernel (P.d (i + 1) i)) n
+    (adj.freeBar_isRelativeProjective M) hP
+    (fun _ => inferInstance)
+    (fun _ => inferInstance) n
 
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
 adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. For a split
