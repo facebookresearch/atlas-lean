@@ -46,6 +46,11 @@ analytic rank-one case of the same circle of results.
 - [Kronecker symbol](../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi_0$
 - [Twists of weight-two newforms by quadratic characters](../modular-forms-q-series/modular-forms/quadratic-twist-of-newform.md), for $f_1$ and its sign
 
+## Proof depends on
+
+- [Gross–Zagier formula for the Heegner point](gross-zagier-formula.md), for the height formula behind Theorem (7.3)
+- [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the sign and the parity of the order of vanishing
+
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §4.3 (p. 320): the curve $E_0$, the newform $f_0$, the twist $E_1$ of conductor $37 \cdot 139^2$ with newform $f_1 = f_0 \otimes \chi_0$, "Gross et Zagier ont prouvé que $L(f_1, s)$ a en $s = 1$ un zéro d'ordre $3$", and $\varepsilon(f_0) = 1$, $\varepsilon(f_1) = \chi_0(-37) = -1$; [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).

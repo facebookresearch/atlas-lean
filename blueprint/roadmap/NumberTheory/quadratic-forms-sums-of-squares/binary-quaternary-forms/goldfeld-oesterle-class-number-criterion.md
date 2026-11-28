@@ -4,7 +4,8 @@ For Dirichlet series $A(s) = \sum_{n \ge 1} a_n n^{-s}$ and $B(s) = \sum_{n \ge 
 $A \ll B$ if $|a_n| \le b_n$ for every $n \ge 1$. A function $F$ on a vertical strip or half-plane is
 of rapid decay at infinity in vertical strips (the usual meaning of Oesterlé's "à décroissance rapide
  à l'infini dans toute bande verticale") if, for every $k \ge 0$ and every bounded interval
-$I$, $|F(\sigma + it)| \, |t|^k$ stays bounded as $|t| \to \infty$, uniformly for $\sigma \in I$.
+$I$ such that the lines $\operatorname{Re} s = \sigma$, $\sigma \in I$, lie in that strip or half-plane,
+$|F(\sigma + it)| \, |t|^k$ stays bounded as $|t| \to \infty$, uniformly for $\sigma \in I$.
 
 Let $M > 0$ be a real number and let $\Psi(s) = \sum_{n \ge 1} \psi_n n^{-s}$ be a Dirichlet series;
 put $\gamma(s) = M^s \Gamma(s)^2$. Then there is a constant $c > 0$, depending only on $M$ and $\Psi$,
@@ -79,6 +80,13 @@ This node is still to be broken down. A good expansion states and links:
 - [Kronecker symbol](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md)
 - [Prime number](../../primes-primality/prime-number.md), for $P(d)$ and the Euler factors $G_p$
 - [Dedekind zeta function of a quadratic field as $\zeta(s) L(s, \chi_D)$](../../zeta-l-functions/dirichlet-l-functions/dedekind-zeta-quadratic-field-factorization.md), for $\zeta_K$
+- [Euler Factor](../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/euler-factor.md), for the factors $G_p$ of (C2)
+- [Rapid Decay In Strips](../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/rapid-decay-in-strips.md), for the decay conditions of (C3) and (C4)
+
+## Proof depends on
+
+- [A split prime to the power of the class number is at least $|D|/4$](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), for §1.4 a) in Lemme 1 of §3.5
+- [Genus theory bound on the prime divisors of a fundamental discriminant](genus-two-power-dvd-class-number.md), for $2^{\omega(D) - 1} \mid h(D)$ in Lemme 1 of §3.5
 
 ## Sources
 
