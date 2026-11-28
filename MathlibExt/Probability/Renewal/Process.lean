@@ -20,10 +20,11 @@ import MathlibExt.Probability.Distributions.ExponentialMoments
 
 A renewal process is specified by nonnegative i.i.d. interarrival times whose common law gives
 positive probability to strictly positive gaps. The existing `PoissonProcess.arrivalTime` and
-`PoissonProcess.count` also work for these gaps, including zero gaps: the count for `t ≥ 0`
-includes every positive-indexed epoch in `[0, t]`, with multiplicity. The epochs tend to infinity
-almost surely. The extended mean distinguishes finite positive mean from infinite mean, and the
-rate is its reciprocal, with rate zero in the infinite-mean case.
+`PoissonProcess.count` also work for these gaps, including zero gaps. For `t ≥ 0`, if the set of
+positive indices with epochs in `[0, t]` is finite, the count includes every such index, even when
+several epochs share a time. If that set is infinite, the count returns zero. The epochs tend to
+infinity almost surely. The extended mean distinguishes finite positive mean from infinite mean,
+and the rate is its reciprocal, with rate zero in the infinite-mean case.
 
 ## References
 
@@ -100,10 +101,11 @@ private theorem exists_pos_measure_le_gap :
     · intro h
       obtain ⟨n, hn⟩ := exists_nat_one_div_lt h
       exact ⟨n, hn.le⟩
-  by_contra! h
-  have hzero : μ (⋃ n, s n) = 0 := measure_iUnion_null_iff.mpr fun n ↦
-    nonpos_iff_eq_zero.mp (h _ (by positivity))
-  exact p.measure_gap_pos.ne' (hUnion ▸ hzero)
+  have hpos : μ (⋃ n, s n) ≠ 0 := by
+    rw [hUnion]
+    exact p.measure_gap_pos.ne'
+  obtain ⟨n, hn⟩ := MeasureTheory.exists_measure_pos_of_not_measure_iUnion_null hpos
+  exact ⟨1 / ((n : ℝ) + 1), by positivity, hn⟩
 
 /-- **Divergence of renewal epochs.** For a renewal process, the epochs tend to infinity almost
 surely, even when the interarrival law has an atom at zero or an infinite mean. -/
