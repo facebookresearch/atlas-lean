@@ -24,10 +24,11 @@ binary tensor by scalar multiplication in the original right factor. For
 every continuous seminorm p on that factor, the evaluation is bounded by the
 projective seminorm using norm composed with the functional and p.
 
-The entire original continuous-seminorm topology gives the algebraic CLM.
-Stock fromCompletion then takes values directly in an arbitrary Hausdorff
-complete polynormable right factor. Neither factor has a supplied vector norm
-or finite-dimensional model. No tensor/function identification is an input.
+For a continuous left functional and a polynormable right-factor topology,
+these bounds give the algebraic CLM. Stock fromCompletion then takes values
+in that same right factor when it is Hausdorff and complete for a compatible
+additive uniformity. Neither factor has a supplied vector norm or
+finite-dimensional model. No tensor/function identification is an input.
 -/
 
 @[expose] public section
@@ -124,8 +125,8 @@ end Bound
 section Continuous
 variable [TopologicalSpace E] [TopologicalSpace F] [PolynormableSpace 𝕜 F]
 
-/-- Evaluation is continuous for the actual full projective topology and
-original right-factor topology. -/
+/-- A continuous left functional evaluates the full projective topology
+continuously in the original polynormable right-factor topology. -/
 def evalLeft (ℓ : E →L[𝕜] 𝕜) :
     letI : UniformSpace (E ⊗[𝕜] F) := uniformSpace 𝕜 E F
     E ⊗[𝕜] F →L[𝕜] F := by
@@ -146,7 +147,8 @@ def evalLeft (ℓ : E →L[𝕜] 𝕜) :
     seminorm 𝕜 E F ((normSeminorm 𝕜 𝕜).comp ℓ.toLinearMap) p.1 z
   exact evalLeft_projectiveBound ℓ p.1 z
 
-/-- The continuous constructor keeps the actual algebraic evaluation on every original tensor. -/
+/-- For a continuous left functional and a polynormable right factor, the
+continuous constructor keeps the algebraic value on every original tensor. -/
 theorem evalLeft_apply (ℓ : E →L[𝕜] 𝕜) (z : E ⊗[𝕜] F) :
     letI : UniformSpace (E ⊗[𝕜] F) := uniformSpace 𝕜 E F
     evalLeft ℓ z = evalLeftLinear ℓ.toLinearMap z := by
@@ -154,7 +156,8 @@ theorem evalLeft_apply (ℓ : E →L[𝕜] 𝕜) (z : E ⊗[𝕜] F) :
   change (evalLeft ℓ).toLinearMap z = evalLeftLinear ℓ.toLinearMap z
   rfl
 
-/-- Original pure tensors retain their scalar-vector values after continuity is bundled. -/
+/-- For a continuous left functional and a polynormable right factor,
+original pure tensors retain their scalar-vector values in the continuous map. -/
 theorem evalLeft_tmul (ℓ : E →L[𝕜] 𝕜) (e : E) (v : F) :
     letI : UniformSpace (E ⊗[𝕜] F) := uniformSpace 𝕜 E F
     evalLeft ℓ (e ⊗ₜ[𝕜] v) = ℓ e • v := by
@@ -168,8 +171,9 @@ section Complete
 variable [TopologicalSpace E] [UniformSpace F] [IsUniformAddGroup F]
 variable [PolynormableSpace 𝕜 F] [T2Space F] [CompleteSpace F]
 
-/-- The actual completed tensor evaluates directly in the original complete
-Hausdorff right factor. -/
+/-- A continuous left functional evaluates the completed projective tensor
+in the original polynormable right factor, assumed Hausdorff and complete
+for its compatible additive uniformity. -/
 def evalLeftCompletion (ℓ : E →L[𝕜] 𝕜) :
     letI : AddCommGroup (Completion 𝕜 E F) := completionAddCommGroup 𝕜 E F
     letI : Module 𝕜 (Completion 𝕜 E F) := completionModule 𝕜 E F
@@ -185,7 +189,9 @@ def evalLeftCompletion (ℓ : E →L[𝕜] 𝕜) :
   letI : Module 𝕜 (Completion 𝕜 E F) := completionModule 𝕜 E F
   exact (evalLeft ℓ).fromCompletion
 
-/-- The extension retains the original value on every tensor included in the actual completion. -/
+/-- For a continuous left functional and a polynormable right factor that is
+Hausdorff and complete for its compatible additive uniformity, the extension
+retains the value on every original tensor included in the completion. -/
 theorem evalLeftCompletion_coe (ℓ : E →L[𝕜] 𝕜) (z : E ⊗[𝕜] F) :
     letI : UniformSpace (E ⊗[𝕜] F) := uniformSpace 𝕜 E F
     letI : AddCommGroup (Completion 𝕜 E F) := completionAddCommGroup 𝕜 E F
@@ -203,7 +209,9 @@ theorem evalLeftCompletion_coe (ℓ : E →L[𝕜] 𝕜) (z : E ⊗[𝕜] F) :
   change (evalLeft ℓ).fromCompletion (z : Completion 𝕜 E F) = _
   exact ContinuousLinearMap.fromCompletion_apply_coe _ z
 
-/-- Every completed pure tensor has the original scalar-vector coordinate. -/
+/-- For a continuous left functional and a polynormable right factor that is
+Hausdorff and complete for its compatible additive uniformity, every completed
+pure tensor has the original scalar-vector coordinate. -/
 theorem evalLeftCompletion_tmul (ℓ : E →L[𝕜] 𝕜) (e : E) (v : F) :
     letI : UniformSpace (E ⊗[𝕜] F) := uniformSpace 𝕜 E F
     letI : AddCommGroup (Completion 𝕜 E F) := completionAddCommGroup 𝕜 E F
@@ -214,7 +222,9 @@ theorem evalLeftCompletion_tmul (ℓ : E →L[𝕜] 𝕜) (e : E) (v : F) :
   let : Module 𝕜 (Completion 𝕜 E F) := completionModule 𝕜 E F
   rw [evalLeftCompletion_coe, evalLeft_tmul]
 
-/-- A functional taking value one at e gives every original right-factor value on e tensor v. -/
+/-- A continuous left functional taking value one at e recovers every v on
+e tensor v when the original right factor is polynormable, Hausdorff and
+complete for its compatible additive uniformity. -/
 theorem evalLeftCompletion_one_tmul (ℓ : E →L[𝕜] 𝕜) (e : E) (h : ℓ e = 1) (v : F) :
     letI : UniformSpace (E ⊗[𝕜] F) := uniformSpace 𝕜 E F
     letI : AddCommGroup (Completion 𝕜 E F) := completionAddCommGroup 𝕜 E F
