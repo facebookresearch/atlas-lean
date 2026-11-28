@@ -53,7 +53,9 @@ example : descentPositions (Equiv.swap (0 : Fin 3) 2) = {0, 1} := by
   exact reversal_positions
 
 example : descentNumber (Equiv.swap (0 : Fin 3) 2) = 2 := by
-  simp [descentNumber, reversal_positions]
+  rw [descentNumber_eq_permDescents]
+  unfold MetaMathlibExt.permDescents
+  decide
 
 example : descentNumber (1 : Equiv.Perm (Fin 0)) = 0 := by
   exact (descentNumber_eq_zero_iff _).2 rfl
