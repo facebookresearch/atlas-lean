@@ -8,11 +8,11 @@ with mean fitness $\Phi = f_0x_0 + f_1x_1 + f_2x_2$ (constant-population constra
 
 **Theorem.** On the simplex the equilibria are:
 
-1. **Malignant dominance** $(0,0,1)$, always present, with Jacobian eigenvalues $f_0Q - f_2$, $f_1Q' - f_2$, $-f_2$; it is a local attractor iff
+1. **Malignant dominance** $(0,0,1)$, always present, with Jacobian eigenvalues $f_0Q - f_2$, $f_1Q' - f_2$, $-f_2$; it is a local attractor if
 
 $$f_0Q < f_2 \quad\text{and}\quad f_1Q' < f_2,$$
 
-i.e. iff both mutation rates exceed the error thresholds $\mu_0 > 1 - f_2/f_0$ and $\mu_1 > 1 - f_2/f_1$.
+i.e. if both mutation rates exceed the error thresholds $\mu_0 > 1 - f_2/f_0$ and $\mu_1 > 1 - f_2/f_1$, and it is unstable if $f_0Q > f_2$ or $f_1Q' > f_2$. The converse of the first clause fails on the boundary: with $f_1Q' = f_2 < f_1$ and $f_0Q < f_2$, on the edge $x_0 = 0$ one has $\dot x_1 = -(f_1 - f_2)x_1^2$ while $x_0$ decays exponentially, so the vertex still attracts a neighbourhood in the simplex.
 2. **Unstable–malignant coexistence** $\Big(0, \dfrac{f_1Q' - f_2}{f_1 - f_2}, \dfrac{f_1(1 - Q')}{f_1 - f_2}\Big)$, admissible iff $f_1 > f_2$ and $f_1Q' > f_2$, with eigenvalues
 
 $$f_0Q - f_1Q', \qquad f_2 - f_1Q', \qquad -f_1Q',$$
@@ -34,7 +34,7 @@ If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Transitions 
 
 ## Expansion
 
-On $\{x_0 = x_1 = 0\}$ the only point of the simplex is $(0,0,1)$; at it, $\Phi = f_2$, and the Jacobian is triangular, so its eigenvalues are the invasion rates $f_0Q - f_2$ and $f_1Q' - f_2$ of the two precursor populations, plus $-f_2$ transverse to the simplex. The malignant population therefore takes over exactly when neither precursor can sustain itself against the loss of offspring to mutation, which is the quasispecies error-threshold mechanism applied twice. With $x_0 = 0$ the remaining two equations are linear in $x_1$ after using $\Phi = f_1x_1 + f_2x_2$ and $x_1 + x_2 = 1$, giving the second equilibrium; with all populations present the $x_0$-equation forces $\Phi = f_0Q$ and the rest is a linear system. Along parameter paths crossing $f_1Q' = f_2$ or $f_0Q = f_1Q'$ the corresponding eigenvalue changes sign while two equilibria meet, so stability is exchanged.
+On $\{x_0 = x_1 = 0\}$ the only point of the simplex is $(0,0,1)$; at it, $\Phi = f_2$, and the Jacobian is triangular, so its eigenvalues are the invasion rates $f_0Q - f_2$ and $f_1Q' - f_2$ of the two precursor populations, plus $-f_2$ transverse to the simplex. The malignant population therefore takes over when neither precursor can sustain itself against the loss of offspring to mutation, which is the quasispecies error-threshold mechanism applied twice. With $x_0 = 0$ the remaining two equations are linear in $x_1$ after using $\Phi = f_1x_1 + f_2x_2$ and $x_1 + x_2 = 1$, giving the second equilibrium; with all populations present the $x_0$-equation forces $\Phi = f_0Q$ and the rest is a linear system. Along parameter paths crossing $f_1Q' = f_2$ or $f_0Q = f_1Q'$ the corresponding eigenvalue changes sign while two equilibria meet, so stability is exchanged.
 
 ## Sources
 

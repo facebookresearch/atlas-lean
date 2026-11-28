@@ -24,11 +24,13 @@ $$
 C^* = \frac{\mu\bar v}{\alpha_3\bar E_0+\rho_1\mu},\qquad E^* = \frac{\bar E_0}{\mu},
 $$
 
-and, for the reference parameter ranges, $Q_6$ is locally asymptotically stable if and only if
+and, for the reference parameter ranges, $Q_6$ is a stable non-degenerate node (all Jacobian eigenvalues negative, hence locally asymptotically stable) if and only if
 
 $$
 \bar E_0(\alpha_1+\varepsilon_1) > r_1\mu\qquad\text{and}\qquad \bar v > \frac{r_2(\bar E_0\alpha_3+\mu\rho_1)}{\mu\alpha_2}.
 $$
+
+These inequalities are sufficient, not necessary, for local asymptotic stability: on the boundary $\bar E_0(\alpha_1+\varepsilon_1)=r_1\mu$ with the $\bar v$ inequality, one eigenvalue vanishes and the centre-manifold flow in the nonnegative orthant is $\dot R_C\approx-\frac{r_1}{K}(1+a)R_C^2$ with $a>0$, so $Q_6$ is still locally asymptotically stable there.
 
 ## Expansion
 

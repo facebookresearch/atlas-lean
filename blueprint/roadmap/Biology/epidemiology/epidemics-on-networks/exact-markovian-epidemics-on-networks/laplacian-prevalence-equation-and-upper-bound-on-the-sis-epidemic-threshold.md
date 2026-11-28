@@ -20,7 +20,7 @@ $$
 \frac{d\tilde y_I}{dt^*} = -\tilde y_I + \frac{\tau}{N}\,\mathbb{E}\left[\tilde w_I^{T}Q\tilde w_I\right].
 $$
 
-Since $w^{T}Qw = \sum_{(k,l)\in\mathcal{L}}(w_k - w_l)^2$ counts the links joining an infected node to a non-infected node, the prevalence is driven only by infected–uninfected links. At the maximum of $y_I$ (or in the SIS metastable state) the derivative vanishes, so the maximal prevalence is $\frac{\tau}{N}$ times the expected number of such links. For a $d$-regular graph this reduces to an explicit expression in the spectral radius.
+Since $w^{T}Qw = \sum_{(k,l)\in\mathcal{L}}(w_k - w_l)^2$ counts the links joining an infected node to a non-infected node, and $w_I^{T}Aw_R$ counts the infected–recovered links, the prevalence is driven only by infected–susceptible links. At the maximum of $y_I$ (or in the SIS metastable state) the derivative vanishes, so the maximal prevalence is $y_{I\max} = \frac{\tau}{N}\,\mathbb{E}[w_I^{T}Qw_I - w_I^{T}Aw_R]$, i.e. $\frac{\tau}{N}$ times the expected number of links joining an infected node to a susceptible one (for SIS, to a non-infected one). For a $d$-regular graph this reduces to an explicit expression in the spectral radius.
 
 **Theorem 2 (upper bound on the SIS threshold).** Let
 

@@ -1,6 +1,6 @@
 # Recoverability of the species tree under random lateral gene transfer
 
-**Random LGT model.** Let $T_s$ be a rooted, time-calibrated species phylogeny with $n^+$ extant leaves (and possibly extinct lineages), branch durations $\tau(e)$ and per-branch LGT rates $\lambda(e)$. Write $\Lambda(e)=\lambda(e)\tau(e)$ for the expected number of transfers on $e$ and
+**Random LGT model.** Let $T_s$ be a rooted binary (bifurcating: internal vertices of degree $3$, root of degree $2$, as in the source's Definition 1), time-calibrated species phylogeny with $n^+$ extant leaves (and possibly extinct lineages), branch durations $\tau(e)$ and per-branch LGT rates $\lambda(e)$. Write $\Lambda(e)=\lambda(e)\tau(e)$ for the expected number of transfers on $e$ and
 
 $$\boldsymbol\Lambda=\sum_{e\in E(T_s|L_s^+)}\Lambda(e)$$
 

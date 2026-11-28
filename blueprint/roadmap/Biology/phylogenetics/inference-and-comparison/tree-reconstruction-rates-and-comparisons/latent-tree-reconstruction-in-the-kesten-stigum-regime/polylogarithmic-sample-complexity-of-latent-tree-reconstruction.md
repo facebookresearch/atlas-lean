@@ -4,7 +4,7 @@
 
 **Models.**
 
-- *GTR model.* For a rate matrix $Q$ on $q \ge 2$ states, reversible with respect to $\pi > 0$ and normalized so that its second eigenvalue is $\lambda_2 = -1$, the root state is drawn from $\pi$ and each child's state is drawn from row $\sigma_{\text{parent}}$ of $M^e = e^{w_eQ}$. This includes the CFN ($q = 2$) and Jukes–Cantor ($q = 4$) models.
+- *GTR model.* For a rate matrix $Q$ on $q \ge 2$ states, reversible with respect to $\pi > 0$, with $Q_{xy} > 0$ for all $x \ne y$ (the source's class $\mathcal Q_q$, Section 1.1), and normalized so that its second eigenvalue is $\lambda_2 = -1$, the root state is drawn from $\pi$ and each child's state is drawn from row $\sigma_{\text{parent}}$ of $M^e = e^{w_eQ}$. This includes the CFN ($q = 2$) and Jukes–Cantor ($q = 4$) models.
 - *Gaussian Markov random field on a tree (GMRFT).* A centered Gaussian vector $(\sigma_v)_{v\in V}$ with unit variances and covariances $\Sigma_{uv} = \prod_{e\in\mathrm{path}(u,v)}e^{-w_e}$, so the precision matrix is supported on the edges.
 
 In both, $k$ i.i.d. samples of the leaf vector $\sigma_{[n]}$ are observed, and the task is to recover the tree topology (and edge weights).

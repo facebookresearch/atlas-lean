@@ -1,12 +1,12 @@
 # Threshold dynamics of the SIRS model with immune boosting and delays
 
-**Model.** In a normalized population ($S + I + R = 1$) with equal birth and death rate $d\ge0$, susceptibles are infected at rate $\beta I$, infectives recover at rate $\gamma > 0$, immunity lasts $\tau > 0$, and an immune host exposed to infection at rate $\nu\beta I$ ($\nu\ge0$ the boosting strength) has its immunity fully restored for another $\tau$. Hosts losing immunity at time $t$ either recovered at $t-\tau$ or were boosted at $t-\tau$, and were neither boosted nor dead since, which gives
+**Model.** In a normalized population ($S + I + R = 1$) with equal birth and death rate $d>0$, susceptibles are infected at rate $\beta I$, infectives recover at rate $\gamma > 0$, immunity lasts $\tau > 0$, and an immune host exposed to infection at rate $\nu\beta I$ ($\nu\ge0$ the boosting strength) has its immunity fully restored for another $\tau$. Hosts losing immunity at time $t$ either recovered at $t-\tau$ or were boosted at $t-\tau$, and were neither boosted nor dead since, which gives
 
 $$S'(t) = d(1 - S(t)) - \beta I(t)S(t) + I(t-\tau)\big(\gamma + \nu\beta(1 - S(t-\tau) - I(t-\tau))\big)\exp\Big(-d\tau - \nu\beta\int_{-\tau}^0I(t+u)\,du\Big),$$
 
 $$I'(t) = \beta I(t)S(t) - (\gamma + d)I(t),$$
 
-with nonnegative initial functions on $[-\tau,0]$ satisfying $S + I\le1$. The basic reproduction number is
+with nonnegative initial functions on $[-\tau,0]$ satisfying $S + I\le1$. The source's standing assumption is $d\ge0$, but its proofs of Theorem 4.1(iii) (which uses $\delta:=\max\{\varepsilon,\beta\varepsilon/d\}$), Theorem 4.2 and Proposition 1 use $d>0$, and at $d=0$ every $(S^\ast,0)$ is an equilibrium, so items 2 and 3 fail; the page therefore assumes $d>0$. The basic reproduction number is
 
 $$\mathcal R_0 = \frac{\beta}{d + \gamma}.$$
 
