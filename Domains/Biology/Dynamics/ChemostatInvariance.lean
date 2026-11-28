@@ -39,7 +39,8 @@ the pole; the compact-exit theorem excludes a finite right endpoint.
 * Mitio Nagumo, "Über die Lage der Integralkurven gewöhnlicher Differentialgleichungen",
   Proc. Phys.-Math. Soc. Japan 24 (1942), 551–559 (forward invariance).
 * Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
-  Mathematics 140, American Mathematical Society, 2012, §2.4 (compact exit).
+  Mathematics 140, American Mathematical Society, 2012, §2.6, "Extensibility of solutions"
+  (compact exit).
 -/
 
 public section
