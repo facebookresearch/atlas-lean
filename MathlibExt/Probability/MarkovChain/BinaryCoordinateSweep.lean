@@ -71,6 +71,28 @@ noncomputable def sweepLaw {d : ℕ} (order : List (Fin d)) : PMF (Equiv.Perm (F
           ((Equiv.prodComm _ _).trans (Equiv.sigmaEquivProd _ _).symm)
         p.trans (split.symm.permCongr (Equiv.Perm.sigmaCongrRight (switches k)))) (Equiv.refl _)
 
+open scoped Classical in
+/-- **Probability of a specified sweep permutation.** For any coordinate order, including repeats
+or the empty list, sum over the switch tables indexed by layer position and off-coordinate word.
+A table contributes the reciprocal of the number of tables if its chronological product equals
+`p`, and zero otherwise. Thus the mass counts all realizations, including when different switch
+tables give the same permutation. -/
+theorem sweepLaw_apply {d : ℕ} (order : List (Fin d)) (p : Equiv.Perm (Fin d → Bool)) :
+    let Switches := (k : Fin order.length) →
+      ({i : Fin d // i ≠ order[k]} → Bool) → Equiv.Perm Bool
+    sweepLaw order p = ∑' switches : Switches,
+      if p = (List.finRange order.length).foldl (fun f k ↦
+        let split := (Equiv.funSplitAt order[k] Bool).trans
+          ((Equiv.prodComm _ _).trans (Equiv.sigmaEquivProd _ _).symm)
+        f.trans (split.symm.permCongr (Equiv.Perm.sigmaCongrRight (switches k)))) (Equiv.refl _)
+      then (Fintype.card Switches : ℝ≥0∞)⁻¹ else 0 := by
+  dsimp only
+  rw [sweepLaw, PMF.map_apply]
+  simp only [PMF.uniformFintype_apply]
+  apply tsum_congr
+  intro switches
+  split <;> rfl
+
 private theorem uniform_map_equiv {α β : Type*} [Fintype α] [Nonempty α]
     [Fintype β] [Nonempty β] (e : α ≃ β) :
     (PMF.uniformFintype α).map e = PMF.uniformFintype β := by
@@ -93,11 +115,7 @@ theorem sweepLaw_singleton (d : ℕ) (j : Fin d) :
     sweepLaw [j] = (PMF.uniformFintype H).map (fun p ↦ split.symm.permCongr p.val) := by
   dsimp only
   let f := Equiv.Perm.sigmaCongrRightHom (fun _ : ({i : Fin d // i ≠ j} → Bool) ↦ Bool)
-  let u : Unique (Fin [j].length) :=
-    ⟨⟨⟨0, Nat.zero_lt_succ 0⟩⟩, fun k ↦ Fin.ext (by
-      change k.val = 0
-      have hk : k.val < 1 := k.isLt
-      omega)⟩
+  let u : Unique (Fin [j].length) := inferInstanceAs (Unique (Fin 1))
   let e : _ ≃ ↥f.range := (@Equiv.piUnique _ u (fun k : Fin [j].length ↦
     ({i : Fin d // i ≠ [j][k]} → Bool) → Equiv.Perm Bool)).trans
       (Equiv.ofInjective f Equiv.Perm.sigmaCongrRightHom_injective)

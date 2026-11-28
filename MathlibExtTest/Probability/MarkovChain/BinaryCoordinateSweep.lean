@@ -17,10 +17,10 @@ open ProbabilityTheory ProbabilityTheory.BinaryCoordinateSweep
 open MathlibExt.RepresentationTheory.FourierTransformFiniteGroup (fourier)
 open scoped ENNReal
 
--- The empty table produces identity mass, including on the zero-dimensional cube.
-example : sweepLaw ([] : List (Fin 0)) = PMF.pure 1 := by
-  unfold sweepLaw
-  exact PMF.map_const _ _
+-- In dimension zero there is just one empty table and it realizes the identity.
+example : sweepLaw ([] : List (Fin 0)) 1 = 1 := by
+  rw [sweepLaw_apply]
+  simp [Equiv.Perm.one_def]
 
 private abbrev OneBitOther := {i : Fin 1 // i ≠ (0 : Fin 1)} → Bool
 
@@ -30,10 +30,6 @@ private instance : IsEmpty {i : Fin 1 // i ≠ (0 : Fin 1)} :=
 private instance : Unique OneBitOther where
   default := fun _ ↦ false
   uniq _ := funext fun i ↦ isEmptyElim i
-
-private instance : Unique (Fin 1) where
-  default := 0
-  uniq i := Fin.ext (by have hi := i.isLt; omega)
 
 private abbrev OneBitSwitches :=
   (k : Fin ([0] : List (Fin 1)).length) →
@@ -51,14 +47,14 @@ private theorem one_bit_mass (p : Equiv.Perm Bool) :
     change Fintype.card (OneBitOther → Equiv.Perm Bool) = 2
     rw [Fintype.card_congr (Equiv.funUnique OneBitOther _), Fintype.card_perm, Fintype.card_bool]
     rfl
-  rw [sweepLaw, PMF.map_apply, tsum_eq_single c]
+  rw [sweepLaw_apply, tsum_eq_single c]
   · rw [ite_eq_left (by
       apply Equiv.ext
       intro x
       funext i
       obtain rfl : i = 0 := Subsingleton.elim _ _
       rfl)]
-    rw [PMF.uniformFintype_apply, hcard]
+    rw [hcard]
     rfl
   · intro s hs
     apply ite_eq_right
@@ -87,14 +83,15 @@ example : sweepLaw ([0] : List (Fin 1)) (oneBitRelabel.symm.permCongr (Equiv.swa
 -- Two occurrences of coordinate 0 may choose different switches: one flips and one does not.
 example : oneBitRelabel.symm.permCongr (Equiv.swap false true) ∈
     (sweepLaw ([0, 0] : List (Fin 1))).support := by
-  rw [sweepLaw, PMF.mem_support_map_iff]
-  refine ⟨fun k _ ↦ if k.val = 0 then Equiv.swap false true else 1,
-    by simp [PMF.mem_support_iff], ?_⟩
-  apply Equiv.ext
-  intro x
-  funext i
-  obtain rfl : i = 0 := Subsingleton.elim _ _
-  rfl
+  rw [PMF.mem_support_iff, sweepLaw_apply, Ne, tsum_eq_zero_iff, not_forall]
+  refine ⟨fun k _ ↦ if k.val = 0 then Equiv.swap false true else 1, ?_⟩
+  rw [ite_eq_left (by
+    apply Equiv.ext
+    intro x
+    funext i
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    rfl)]
+  simp
 
 private def word (a b : Bool) : Fin 2 → Bool := fun i ↦ if i = 0 then a else b
 
@@ -108,23 +105,26 @@ private theorem word_eta (x : Fin 2 → Bool) : word (x 0) (x 1) = x := by
   fin_cases i <;> rfl
 
 example : cycle ∈ (sweepLaw ([0, 1] : List (Fin 2))).support := by
-  rw [sweepLaw, PMF.mem_support_map_iff]
+  rw [PMF.mem_support_iff, sweepLaw_apply, Ne, tsum_eq_zero_iff, not_forall]
   refine ⟨fun k y ↦ if y ⟨([0, 1] : List (Fin 2))[k] + 1, ?_⟩ then
-    Equiv.swap false true else 1, ?_, ?_⟩
+    Equiv.swap false true else 1, ?_⟩
   · fin_cases k <;> decide
-  · simp [PMF.mem_support_iff]
-  · apply Equiv.ext
-    intro x
-    rw [← word_eta x]
-    cases x 0 <;> cases x 1 <;> funext i <;> fin_cases i <;> decide +kernel
+  · rw [ite_eq_left (by
+      apply Equiv.ext
+      intro x
+      rw [← word_eta x]
+      cases x 0 <;> cases x 1 <;> funext i <;> fin_cases i <;> decide +kernel)]
+    simp
 
 -- In the reversed order, the second bits of 00 and 01 must remain distinct: they are
 -- transformed by the same first-layer two-point permutation, and the last layer changes bit 0.
 example : cycle ∉ (sweepLaw ([1, 0] : List (Fin 2))).support := by
-  rw [sweepLaw, PMF.mem_support_map_iff]
-  rintro ⟨s, _, hs⟩
-  have h0 := congrArg (fun τ : Equiv.Perm (Fin 2 → Bool) ↦ τ (word false false) 1) hs
-  have h1 := congrArg (fun τ : Equiv.Perm (Fin 2 → Bool) ↦ τ (word false true) 1) hs
+  rw [PMF.mem_support_iff, sweepLaw_apply, Ne, tsum_eq_zero_iff, Classical.not_not]
+  intro s
+  apply ite_eq_right
+  intro hs
+  have h0 := (congrArg (fun τ : Equiv.Perm (Fin 2 → Bool) ↦ τ (word false false) 1) hs).symm
+  have h1 := (congrArg (fun τ : Equiv.Perm (Fin 2 → Bool) ↦ τ (word false true) 1) hs).symm
   have h00 : cycle (word false false) 1 = false := by decide
   have h01 : cycle (word false true) 1 = false := by decide
   rw [h00] at h0
@@ -185,8 +185,7 @@ example : ((sweepLaw ([0] : List (Fin 1))).map (fun p ↦ (oneMark false).trans 
 example : ((sweepLaw ([] : List (Fin 1))).map
     (fun p ↦ (oneBitRelabel.symm.trans p).trans (oneBitRelabel.trans (Equiv.swap false true)))) =
     PMF.pure (Equiv.swap false true) := by
-  have h : sweepLaw ([] : List (Fin 1)) = PMF.pure (Equiv.refl _) := PMF.map_const _ _
-  rw [h, PMF.pure_map]
+  rw [sweepLaw_nil, PMF.pure_map]
   congr 1
 
 -- Client: use the marked-list frame theorem with different endpoint identifications.
