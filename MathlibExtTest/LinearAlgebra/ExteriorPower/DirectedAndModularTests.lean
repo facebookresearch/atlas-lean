@@ -72,7 +72,7 @@ example :
           (ExteriorAlgebra.ι ℤ (ULift.up 2 : U))) =
       ExteriorAlgebra.ι ℤ
         (_root_.DirectLimit.Module.of ℤ ℕ family step 0 (ULift.up 2 : U)) := by
-  rw [ExteriorAlgebra.directLimitEquiv_of, ExteriorAlgebra.map_ι]
+  rw [ExteriorAlgebra.directLimitEquiv_of, ExteriorAlgebra.map_apply_ι]
 end ExteriorDirectedTests
 
 namespace ExteriorKernelTests

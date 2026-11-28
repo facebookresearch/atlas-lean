@@ -25,7 +25,7 @@ open scoped TensorProduct
 namespace PolynomialPresentationTests
 open KaehlerDifferential.Hochschild
 private abbrev A := Polynomial ℤ
-private def x : cokernel (presentation ℤ A).f :=
+private def x : (cokernel (presentation ℤ A).f : ModuleCat.{0} A) :=
   (cokernel.π (presentation ℤ A).f).hom ((1 : A) ⊗ₜ[ℤ] (Polynomial.X : A))
 private lemma x_image :
     ((presentationCokernelIso ℤ A).hom).hom x = KaehlerDifferential.D ℤ A Polynomial.X := by
