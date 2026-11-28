@@ -35,5 +35,5 @@ This extends Poonen's criterion, which needs rank exactly one over both fields, 
 
 ## Sources
 
-- Alexandra Shlapentokh, *Elliptic curves retaining their rank in finite extensions and Hilbert's tenth problem for rings of algebraic numbers*, Trans. Amer. Math. Soc. 360 (2008), no. 7, 3541–3556, https://doi.org/10.1090/S0002-9947-08-04302-x; the statement as recalled in Theorem 1.2 of the version of the second source read.
+- Alexandra Shlapentokh, *Elliptic curves retaining their rank in finite extensions and Hilbert's tenth problem for rings of algebraic numbers*, Trans. Amer. Math. Soc. 360 (2008), no. 7, 3541–3555, https://doi.org/10.1090/S0002-9947-08-04302-x; the statement as recalled in Theorem 1.2 of the version of the second source read.
 - Somnath Jha, Debanjana Kundu and Dipramit Majumdar, *Hilbert's 10th problem via Mordell curves*, Canad. Math. Bull. 68 (2025), no. 3, 939–949, https://doi.org/10.4153/s0008439525000219; the statement is recalled, with attribution, as Theorem 1.2 of arXiv:2412.04253v2.
