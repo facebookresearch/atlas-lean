@@ -59,7 +59,7 @@ private lemma twice_reduction : twice ≫ reduction = 0 := by
   apply LinearMap.ext
   intro x
   change ((2 * x : ℤ) : ZMod 2) = 0
-  rw [Int.cast_mul, show (2 : ZMod 2) = 0 from by decide, zero_mul]
+  norm_num [Int.cast_mul]
 
 private abbrev coefficientRow : ShortComplex C :=
   ShortComplex.mk twice reduction twice_reduction
@@ -78,7 +78,11 @@ private lemma coefficientRow_shortExact : coefficientRow.ShortExact := by
     change (2 : ℤ) * x = 2 * y at h
     exact mul_left_cancel₀ (by norm_num : (2 : ℤ) ≠ 0) h
   · apply (ModuleCat.epi_iff_surjective reduction).mpr
-    exact ZMod.intCast_surjective
+    intro z
+    obtain ⟨x, hx⟩ := (ZMod.intCast_surjective (n := 2)) z
+    refine ⟨x, ?_⟩
+    change reduction.hom x = z
+    exact (reduction_apply x).trans hx
 
 private lemma reduction_no_section (s : Q₂ ⟶ Z) : s ≫ reduction ≠ 𝟙 Q₂ := by
   intro hs
@@ -94,17 +98,41 @@ private lemma reduction_no_section (s : Q₂ ⟶ Z) : s ≫ reduction ≠ 𝟙 Q
   rw [hzero, map_zero] at h
   exact (by decide : (0 : ZMod 2) ≠ 1) h
 
-private abbrev towerRow : ShortComplex (ℕᵒᵖ ⥤ C) :=
-  coefficientRow.map (Functor.const ℕᵒᵖ)
+private abbrev integerTower : ℕᵒᵖ ⥤ C where
+  obj _ := Z
+  map _ := 𝟙 Z
+  map_id _ := rfl
+  map_comp _ _ := (Category.id_comp _).symm
 
-private lemma towerRow_shortExact : towerRow.ShortExact :=
-  coefficientRow_shortExact.map_of_exact (Functor.const ℕᵒᵖ)
+private abbrev residueTower : ℕᵒᵖ ⥤ C where
+  obj _ := Q₂
+  map _ := 𝟙 Q₂
+  map_id _ := rfl
+  map_comp _ _ := (Category.id_comp _).symm
 
-local instance : HasLimit towerRow.X₁ :=
+private abbrev towerRow : ShortComplex (ℕᵒᵖ ⥤ C) where
+  X₁ := integerTower
+  X₂ := integerTower
+  X₃ := residueTower
+  f := { app := fun _ => twice, naturality := by intros; simp }
+  g := { app := fun _ => reduction, naturality := by intros; simp }
+  zero := by
+    apply NatTrans.ext
+    funext n
+    exact twice_reduction
+
+private lemma towerRow_native :
+    towerRow = coefficientRow.map (Functor.const ℕᵒᵖ) := rfl
+
+private lemma towerRow_shortExact : towerRow.ShortExact := by
+  rw [towerRow_native]
+  exact coefficientRow_shortExact.map_of_exact (Functor.const ℕᵒᵖ)
+
+private instance : HasLimit towerRow.X₁ :=
   hasLimit_of_sequential_product_and_kernel towerRow.X₁
-local instance : HasLimit towerRow.X₂ :=
+private instance : HasLimit towerRow.X₂ :=
   hasLimit_of_sequential_product_and_kernel towerRow.X₂
-local instance : HasLimit towerRow.X₃ :=
+private instance : HasLimit towerRow.X₃ :=
   hasLimit_of_sequential_product_and_kernel towerRow.X₃
 
 private def firstCone : Cone towerRow.X₁ where
@@ -115,29 +143,35 @@ private def secondCone : Cone towerRow.X₂ where
   pt := Z
   π := 𝟙 towerRow.X₂
 
-private def firstOne : limit towerRow.X₁ :=
+private def firstOne : (limit towerRow.X₁ : C) :=
   (limit.lift towerRow.X₁ firstCone).hom (1 : ℤ)
 
-private def secondOne : limit towerRow.X₂ :=
+private def secondOne : (limit towerRow.X₂ : C) :=
   (limit.lift towerRow.X₂ secondCone).hom (1 : ℤ)
 
 private lemma firstOne_component (n : ℕ) :
     (limit.π towerRow.X₁ (op n)).hom firstOne = 1 := by
-  have h := ConcreteCategory.congr_hom (limit.lift_π firstCone (op n)) (1 : ℤ)
+  have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ))
+    (limit.lift_π firstCone (op n))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   change (limit.π towerRow.X₁ (op n)).hom
     ((limit.lift towerRow.X₁ firstCone).hom (1 : ℤ)) = 1 at h
   exact h
 
 private lemma secondOne_component (n : ℕ) :
     (limit.π towerRow.X₂ (op n)).hom secondOne = 1 := by
-  have h := ConcreteCategory.congr_hom (limit.lift_π secondCone (op n)) (1 : ℤ)
+  have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ))
+    (limit.lift_π secondCone (op n))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   change (limit.π towerRow.X₂ (op n)).hom
     ((limit.lift towerRow.X₂ secondCone).hom (1 : ℤ)) = 1 at h
   exact h
 
 private lemma firstLimitMap_component (n : ℕ) :
     (limit.π towerRow.X₂ (op n)).hom ((limMap towerRow.f).hom firstOne) = 2 := by
-  have h := ConcreteCategory.congr_hom (limMap_π towerRow.f (op n)) firstOne
+  have h := congrArg (fun f : (limit towerRow.X₁ : C) ⟶ Z => f.hom firstOne)
+    (limMap_π towerRow.f (op n))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   change (limit.π towerRow.X₂ (op n)).hom ((limMap towerRow.f).hom firstOne) =
     twice.hom ((limit.π towerRow.X₁ (op n)).hom firstOne) at h
   rw [firstOne_component, twice_apply, mul_one] at h
@@ -145,7 +179,9 @@ private lemma firstLimitMap_component (n : ℕ) :
 
 private lemma secondLimitMap_component (n : ℕ) :
     (limit.π towerRow.X₃ (op n)).hom ((limMap towerRow.g).hom secondOne) = 1 := by
-  have h := ConcreteCategory.congr_hom (limMap_π towerRow.g (op n)) secondOne
+  have h := congrArg (fun f : (limit towerRow.X₂ : C) ⟶ Q₂ => f.hom secondOne)
+    (limMap_π towerRow.g (op n))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   change (limit.π towerRow.X₃ (op n)).hom ((limMap towerRow.g).hom secondOne) =
     reduction.hom ((limit.π towerRow.X₂ (op n)).hom secondOne) at h
   rw [secondOne_component, reduction_apply, Int.cast_one] at h
@@ -154,35 +190,39 @@ private lemma secondLimitMap_component (n : ℕ) :
 private abbrev exactSequence : ComposableArrows C 5 :=
   sequentialLimOneExactSequence towerRow towerRow_shortExact
 
-private abbrev productOne : sequentialProduct towerRow.X₁ :=
+private abbrev productOne : (sequentialProduct towerRow.X₁ : C) :=
   (sequentialLimitToProduct towerRow.X₁).hom firstOne
 
 private lemma productOne_component (n : ℕ) :
     (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom productOne = 1 := by
-  have h := ConcreteCategory.congr_hom
-    (sequentialLimitToProduct_π towerRow.X₁ n) firstOne
+  have h := congrArg (fun f : (limit towerRow.X₁ : C) ⟶ Z => f.hom firstOne)
+    (sequentialLimitToProduct_π towerRow.X₁ n)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   change (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom productOne =
     (limit.π towerRow.X₁ (op n)).hom firstOne at h
   exact h.trans (firstOne_component n)
 
-private abbrev kernelOne : kernel (sequentialDifference towerRow.X₁) :=
+private abbrev kernelOne : (kernel (sequentialDifference towerRow.X₁) : C) :=
   (sequentialLimitKernelIso towerRow.X₁).hom.hom firstOne
 
 private lemma kernelOne_product :
     (kernel.ι (sequentialDifference towerRow.X₁)).hom kernelOne = productOne := by
-  have h := ConcreteCategory.congr_hom
-    (sequentialLimitKernelIso_hom_ι towerRow.X₁) firstOne
-  exact h
+  have h := congrArg
+    (fun f : (limit towerRow.X₁ : C) ⟶ (sequentialProduct towerRow.X₁ : C) =>
+      f.hom firstOne) (sequentialLimitKernelIso_hom_ι towerRow.X₁)
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using h
 
 private def integerCoordinateMap (n : ℕ) : Z ⟶ towerRow.X₁.obj (op n) :=
   ModuleCat.ofHom ((n : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
 
-private def indexFamily : sequentialProduct towerRow.X₁ :=
+private def indexFamily : (sequentialProduct towerRow.X₁ : C) :=
   (Pi.lift integerCoordinateMap).hom (1 : ℤ)
 
 private lemma indexFamily_component (n : ℕ) :
     (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom indexFamily = (n : ℤ) := by
-  have h := ConcreteCategory.congr_hom (Pi.lift_comp_π integerCoordinateMap n) (1 : ℤ)
+  have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ))
+    (Pi.lift_comp_π integerCoordinateMap n)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   change (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom indexFamily =
     (n : ℤ) * 1 at h
   exact h.trans (mul_one _)
@@ -190,7 +230,10 @@ private lemma indexFamily_component (n : ℕ) :
 private lemma indexFamily_difference (n : ℕ) :
     (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom
       ((sequentialDifference towerRow.X₁).hom indexFamily) = -1 := by
-  have h := ConcreteCategory.congr_hom (sequentialDifference_π towerRow.X₁ n) indexFamily
+  have h := congrArg (fun f : (sequentialProduct towerRow.X₁ : C) ⟶ Z =>
+    f.hom indexFamily) (sequentialDifference_π towerRow.X₁ n)
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_sub, LinearMap.comp_apply,
+    LinearMap.sub_apply] at h
   change (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom
       ((sequentialDifference towerRow.X₁).hom indexFamily) =
     (Pi.π (fun n : ℕ => towerRow.X₁.obj (op n)) n).hom indexFamily -
@@ -210,11 +253,14 @@ private lemma middle_connecting_zero : limMap towerRow.g ≫ connecting = 0 := b
   change limMap towerRow.g ≫ connecting = 0 at h
   exact h
 
-private abbrev middleOne : limit towerRow.X₃ := (limMap towerRow.g).hom secondOne
+private abbrev middleOne : (limit towerRow.X₃ : C) := (limMap towerRow.g).hom secondOne
 
 private lemma connecting_middleOne : connecting.hom middleOne = 0 := by
-  have h := ConcreteCategory.congr_hom middle_connecting_zero secondOne
-  exact h
+  have h := congrArg
+    (fun f : (limit towerRow.X₂ : C) ⟶ (sequentialLimOne towerRow.X₁ : C) =>
+      f.hom secondOne) middle_connecting_zero
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+    LinearMap.zero_apply] using h
 
 /-- Integer multiplication and reduction define a short exact coefficient row. -/
 example : coefficientRow.ShortExact := coefficientRow_shortExact
