@@ -97,32 +97,53 @@ private lemma homotopy_block : mapCoordinates =
     inlX_mapOfHomotopy phi phi predecessor minus minus H u u rfl
   have hR : inrX phi u ≫ induced.f u = scale (-1) ≫ inrX phi u :=
     inrX_mapOfHomotopy phi phi predecessor minus minus H u
-  apply biprod.hom_ext _ _
-  · apply biprod.hom_ext'
-    · erw [biprod.inl_desc_assoc, biprod.lift_fst]
-      change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst =
-        scale (-1)
-      erw [inl_XIsoBiprod_inv phi u u rfl, hL, add_comp, add_comp]
-      erw [Category.assoc, Category.assoc, inrX_XIsoBiprod_hom_assoc,
-        Category.assoc, Category.assoc, inlX_XIsoBiprod_hom_assoc]
-      erw [biprod.inr_fst, biprod.inl_fst, comp_zero, Category.comp_id, zero_add]
-    · erw [biprod.inr_desc_assoc, biprod.lift_fst]
-      change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst = 0
-      erw [inr_XIsoBiprod_inv phi u u rfl, hR, Category.assoc, Category.assoc,
-        inrX_XIsoBiprod_hom_assoc, biprod.inr_fst, comp_zero]
-  · apply biprod.hom_ext'
-    · erw [biprod.inl_desc_assoc, biprod.lift_snd]
-      change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
-        scale 2
-      erw [inl_XIsoBiprod_inv phi u u rfl, hL, add_comp, add_comp]
-      erw [Category.assoc, Category.assoc, inrX_XIsoBiprod_hom_assoc,
-        Category.assoc, Category.assoc, inlX_XIsoBiprod_hom_assoc]
-      erw [biprod.inr_snd, biprod.inl_snd, Category.comp_id, comp_zero, add_zero]
-    · erw [biprod.inr_desc_assoc, biprod.lift_snd]
-      change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
-        scale (-1)
-      erw [inr_XIsoBiprod_inv phi u u rfl, hR, Category.assoc, Category.assoc,
-        inrX_XIsoBiprod_hom_assoc, biprod.inr_snd, Category.comp_id]
+  have iL : biprod.inl ≫ chart.inv = inlX phi u u rfl :=
+    inl_XIsoBiprod_inv phi u u rfl
+  have iR : biprod.inr ≫ chart.inv = inrX phi u := inr_XIsoBiprod_inv phi u u rfl
+  have pL : inlX phi u u rfl ≫ chart.hom = biprod.inl :=
+    inlX_XIsoBiprod_hom phi u u rfl
+  have pR : inrX phi u ≫ chart.hom = biprod.inr := inrX_XIsoBiprod_hom phi u u rfl
+  have columnL : biprod.inl ≫ mapCoordinates = biprod.lift (scale (-1)) (scale 2) := by
+    calc
+      biprod.inl ≫ mapCoordinates = ((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫
+          chart.hom :=
+        (Category.assoc biprod.inl chart.inv (induced.f u ≫ chart.hom)).symm.trans
+          (Category.assoc (biprod.inl ≫ chart.inv) (induced.f u) chart.hom).symm
+      _ = (inlX phi u u rfl ≫ induced.f u) ≫ chart.hom :=
+        congrArg (fun f => (f ≫ induced.f u) ≫ chart.hom) iL
+      _ = (scale 2 ≫ inrX phi u + scale (-1) ≫ inlX phi u u rfl) ≫ chart.hom :=
+        congrArg (fun f => f ≫ chart.hom) hL
+      _ = (scale 2 ≫ inrX phi u) ≫ chart.hom +
+          (scale (-1) ≫ inlX phi u u rfl) ≫ chart.hom :=
+        Preadditive.add_comp M (Cof.X u) (M ⊞ M) _ _ chart.hom
+      _ = scale 2 ≫ biprod.inr + scale (-1) ≫ biprod.inl :=
+        congrArg₂ (· + ·)
+          ((Category.assoc (scale 2) (inrX phi u) chart.hom).trans
+            (congrArg (fun f => scale 2 ≫ f) pR))
+          ((Category.assoc (scale (-1)) (inlX phi u u rfl) chart.hom).trans
+            (congrArg (fun f => scale (-1) ≫ f) pL))
+      _ = biprod.lift (scale (-1)) (scale 2) :=
+        (add_comm _ _).trans biprod.lift_eq.symm
+  have columnR : biprod.inr ≫ mapCoordinates = biprod.lift 0 (scale (-1)) := by
+    have hb : biprod.lift (0 : M ⟶ M) (scale (-1)) = scale (-1) ≫ biprod.inr := by
+      simpa only [zero_comp, zero_add] using
+        (biprod.lift_eq (f := (0 : M ⟶ M)) (g := scale (-1)))
+    calc
+      biprod.inr ≫ mapCoordinates = ((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫
+          chart.hom :=
+        (Category.assoc biprod.inr chart.inv (induced.f u ≫ chart.hom)).symm.trans
+          (Category.assoc (biprod.inr ≫ chart.inv) (induced.f u) chart.hom).symm
+      _ = (inrX phi u ≫ induced.f u) ≫ chart.hom :=
+        congrArg (fun f => (f ≫ induced.f u) ≫ chart.hom) iR
+      _ = (scale (-1) ≫ inrX phi u) ≫ chart.hom :=
+        congrArg (fun f => f ≫ chart.hom) hR
+      _ = scale (-1) ≫ biprod.inr :=
+        (Category.assoc (scale (-1)) (inrX phi u) chart.hom).trans
+          (congrArg (fun f => scale (-1) ≫ f) pR)
+      _ = biprod.lift 0 (scale (-1)) := hb.symm
+  apply biprod.hom_ext'
+  · exact columnL.trans (biprod.inl_desc _ _).symm
+  · exact columnR.trans (biprod.inr_desc _ _).symm
 private def diagonalInput : M ⟶ M ⊞ M := biprod.lift (𝟙 M) (𝟙 M)
 private def firstValue (f : M ⊞ M ⟶ M ⊞ M) : R :=
   (diagonalInput ≫ f ≫ biprod.fst).hom (1 : R)
