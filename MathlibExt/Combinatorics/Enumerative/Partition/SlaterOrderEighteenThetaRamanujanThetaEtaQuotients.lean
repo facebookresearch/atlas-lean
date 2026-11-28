@@ -177,9 +177,6 @@ INTEGERS 24 (2024), Article A103, Lemma 3, Equation (9) (`integers-2024-A103-lem
 public theorem ramanujanTheta_one_five {q : ℂ} (hq : ‖q‖ < 1) :
     ramanujanThetaRaw q (q ^ 5) =
       qPochhammerInfRaw (-q) (q ^ 2) * ramanujanThetaRaw (-q ^ 3) ((-q ^ 3) ^ 3) := by
-  by_cases hq0 : q = 0
-  · subst q
-    simp [ramanujanThetaRaw_zero_left, qPochhammerInfRaw_eq_tprod]
   have h₂ : ‖q ^ 2‖ < 1 := norm_pow_lt_one hq two_ne_zero
   have h₆ : ‖q ^ 6‖ < 1 := norm_pow_lt_one hq (by decide)
   have h₁₂ : ‖q ^ 12‖ < 1 := norm_pow_lt_one hq (by decide)
@@ -193,16 +190,16 @@ public theorem ramanujanTheta_one_five {q : ℂ} (hq : ‖q‖ < 1) :
     simpa only [Fin.prod_univ_three, Fin.val_zero, Fin.val_one, show (2 : Fin 3).val = 2 by decide,
       pow_zero, pow_one, mul_one, show (q ^ 2) ^ 3 = q ^ 6 by rw [← pow_mul],
       show -q * q ^ 2 = -q ^ 3 by ring, show -q * (q ^ 2) ^ 2 = -q ^ 5 by ring] using
-      QPochhammer.qPochhammerInfRaw_split (-q) (q ^ 2) h₂ 3
+      qPochhammerInfRaw_split (-q) (q ^ 2) h₂ 3
   have hpow₆ : (q ^ 3) ^ 2 = q ^ 6 := by rw [← pow_mul]
   have hpow₁₂ : (q ^ 6) ^ 2 = q ^ 12 := by rw [← pow_mul]
   have hsplit₃ : P (q ^ 3) (q ^ 6) = P (q ^ 3) (q ^ 12) * P (q ^ 9) (q ^ 12) := by
-    have hs := QPochhammer.qPochhammerInfRaw_split (q ^ 3) (q ^ 6) h₆ 2
+    have hs := qPochhammerInfRaw_split (q ^ 3) (q ^ 6) h₆ 2
     simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one,
       hpow₁₂] at hs
     rwa [show q ^ 3 * q ^ 6 = q ^ 9 by ring] at hs
   have hsplit₆ : P (q ^ 6) (q ^ 6) = P (q ^ 6) (q ^ 12) * P (q ^ 12) (q ^ 12) := by
-    have hs := QPochhammer.qPochhammerInfRaw_split (q ^ 6) (q ^ 6) h₆ 2
+    have hs := qPochhammerInfRaw_split (q ^ 6) (q ^ 6) h₆ 2
     simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one,
       hpow₁₂] at hs
     rwa [show q ^ 6 * q ^ 6 = q ^ 12 by ring] at hs
