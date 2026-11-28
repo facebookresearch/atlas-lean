@@ -17,12 +17,14 @@ import Mathlib.Tactic
 Deterministic k-server lower bound on the uniform metric by reduction to paging
 (Borodin–El-Yaniv, ch. 10). This file has the uniform metric, the per-miss
 move bound, the strategy-to-pager bridge, and the ratio step (conditional on
-the optimum-side bound); the optimum conversion remains.
+the optimum-side bound); the optimum-side conversion from legal cache runs
+to k-server traces is now included.
 -/
 
 namespace Cslib.Algorithms.Lean.Online.KServer
 
 open CompetitiveFramework
+open Cslib.Algorithms.Lean.OfflineCaching
 
 variable {k : ℕ}
 
@@ -243,5 +245,256 @@ theorem additiveLowerBound_uniform_of_optCost_le_misses [NeZero k] (hk : 1 ≤ k
       < ENNReal.ofReal (algCost ((uniform (k + 1)).kServer C₀) A σ) :=
     (ENNReal.ofReal_lt_ofReal_iff halgpos).mpr hfinal
   exact ⟨σ, trivial, lt_of_le_of_lt hchain hstrict⟩
+
+
+/-- One server moving to the request reproduces the uniform distance. -/
+theorem matchDist_update_uniform [NeZero k] (C : Fin k → Fin (k + 1)) (i : Fin k)
+    (r : Fin (k + 1)) :
+    RatMetric.matchDist (uniform (k + 1)) C (Function.update C i r)
+      = (uniform (k + 1)).d (C i) r := by
+  apply le_antisymm
+  · have hle :=
+      RatMetric.matchDist_le (uniform (k + 1)) C (Function.update C i r) 1
+    have h1 : ∀ j, (1 : Equiv.Perm (Fin k)) j = j := fun j => rfl
+    simp only [h1] at hle
+    have hsum : (∑ j, (uniform (k + 1)).d (C j) (Function.update C i r j))
+        = (uniform (k + 1)).d (C i) r := by
+      rw [Finset.sum_eq_single i
+        (fun j _ hne => by
+          simp [Function.update, hne, (uniform (k + 1)).d_self])
+        (fun h => absurd (Finset.mem_univ i) h)]
+      simp [Function.update]
+    rw [hsum] at hle
+    exact hle
+  · unfold RatMetric.matchDist
+    apply Finset.le_inf'
+    intro π _
+    by_cases hCir : C i = r
+    · subst hCir
+      rw [(uniform (k + 1)).d_self]
+      exact Finset.sum_nonneg
+        (fun j _ => (uniform (k + 1)).d_nonneg _ _)
+    · rw [uniform_d]
+      simp only [hCir, ↓reduceIte]
+      by_contra hcon
+      have hlt := lt_of_not_ge hcon
+      have hval : ∀ j, (uniform (k + 1)).d (C j)
+          (Function.update C i r (π j)) = 0 := by
+        intro j
+        have hle : (uniform (k + 1)).d (C j) (Function.update C i r (π j))
+            ≤ ∑ j, (uniform (k + 1)).d (C j) (Function.update C i r (π j)) :=
+          Finset.single_le_sum
+            (fun j _ => (uniform (k + 1)).d_nonneg _ _) (Finset.mem_univ j)
+        have h01 : (uniform (k + 1)).d (C j) (Function.update C i r (π j)) = 0 ∨
+            (uniform (k + 1)).d (C j) (Function.update C i r (π j)) = 1 := by
+          rw [uniform_d]
+          split_ifs with h <;> simp
+        rcases h01 with h0 | h1
+        · exact h0
+        · linarith
+      have hagree : ∀ j, C j = Function.update C i r (π j) := by
+        intro j
+        exact (uniform (k + 1)).eq_of_d_eq_zero (hval j)
+      have hcount : (∑ j, (if C j = r then (1 : ℕ) else 0))
+          = (∑ j, (if Function.update C i r (π j) = r then (1 : ℕ) else 0)) := by
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [hagree j]
+      rw [Equiv.sum_comp π
+        (fun j' => (if Function.update C i r j' = r then (1 : ℕ) else 0))] at hcount
+      have hsplit : ∀ j', (if Function.update C i r j' = r then (1 : ℕ) else 0)
+          = (if C j' = r then (1 : ℕ) else 0)
+            + (if j' = i then (1 : ℕ) else 0) := by
+        intro j'
+        by_cases hji : j' = i
+        · subst hji
+          simp [Function.update, hCir]
+        · simp [Function.update, hji]
+      simp only [hsplit, Finset.sum_add_distrib] at hcount
+      have hone : (∑ j', (if j' = i then (1 : ℕ) else 0)) = 1 := by
+        rw [Finset.sum_eq_single i (fun j _ hne => by simp [hne])
+          (fun h => absurd (Finset.mem_univ i) h)]
+        simp
+      rw [hone] at hcount
+      omega
+
+/-- A configuration whose image contains the cache: every legal cache
+transition can be mirrored by moving at most one server, paying 1 on a
+miss and 0 on a hit. -/
+theorem exists_step_of_Tr [NeZero k] {before after : List (Fin (k + 1))}
+    {event : OfflineCaching.CacheEvent (Fin (k + 1))}
+    (hTr : (OfflineCaching.cacheLTS k).Tr before event after)
+    {C : Fin k → Fin (k + 1)} (hC : ∀ x ∈ before, ∃ i, C i = x)
+    (hlen : before.length ≤ k) (hNodup : before.Nodup) :
+    ∃ (r : Fin (k + 1)) (C' : Fin k → Fin (k + 1)),
+      (∃ i, C' i = r) ∧
+        RatMetric.matchDist (uniform (k + 1)) C C'
+          ≤ (if OfflineCaching.CacheEvent.isMiss event then 1 else 0) ∧
+        (∀ x ∈ after, ∃ i, C' i = x) ∧
+        OfflineCaching.CacheEvent.request event = r := by
+  cases event with
+  | hit r =>
+    change r ∈ before ∧ after.Perm before at hTr
+    obtain ⟨hrmem, hperm⟩ := hTr
+    refine ⟨r, C, hC r hrmem, ?_, ?_, rfl⟩
+    · rw [RatMetric.matchDist_self]
+      simp [OfflineCaching.CacheEvent.isMiss]
+    · intro x hx
+      exact hC x (hperm.mem_iff.mp hx)
+  | miss r ev =>
+    cases ev with
+    | none =>
+      change r ∉ before ∧ ((k = 0 ∧ before = [] ∧ after = []) ∨
+        (before.length < k ∧ after.Perm (r :: before))) at hTr
+      obtain ⟨hrmem, hor⟩ := hTr
+      cases hor with
+      | inl h0 =>
+        obtain ⟨hk0, -, -⟩ := h0
+        exact absurd hk0 (NeZero.ne k)
+      | inr hlt =>
+        obtain ⟨hlt', hperm⟩ := hlt
+        by_cases hspare : ∃ i, C i ∉ before
+        · obtain ⟨i, hi⟩ := hspare
+          refine ⟨r, Function.update C i r, ⟨i, by simp [Function.update]⟩,
+            ?_, ?_, rfl⟩
+          · rw [matchDist_update_uniform, uniform_d]
+            simp only [OfflineCaching.CacheEvent.isMiss, ↓reduceIte]
+            split_ifs with h <;> simp
+          · intro x hx
+            have hx' : x ∈ r :: before := hperm.mem_iff.mp hx
+            simp only [List.mem_cons] at hx'
+            cases hx' with
+            | inl hx'' =>
+              subst hx''
+              exact ⟨i, by simp [Function.update]⟩
+            | inr hx'' =>
+              obtain ⟨j, hj⟩ := hC x hx''
+              have hne : j ≠ i := by
+                intro h
+                subst h
+                exact hi (hj.symm ▸ hx'')
+              exact ⟨j, by simp [Function.update, hne, hj]⟩
+        · have hball : ∀ i, C i ∈ before := by
+            intro i
+            by_contra hi'
+            exact hspare ⟨i, hi'⟩
+          have hltcard :
+              before.toFinset.card < (Finset.univ : Finset (Fin k)).card := by
+            rw [List.toFinset_card_of_nodup hNodup, Finset.card_univ,
+              Fintype.card_fin]
+            exact hlt'
+          have hmaps : ∀ i ∈ (Finset.univ : Finset (Fin k)),
+              C i ∈ before.toFinset :=
+            fun i _ => List.mem_toFinset.mpr (hball i)
+          obtain ⟨i, _, j, _, hne, heq⟩ :=
+            Finset.exists_ne_map_eq_of_card_lt_of_maps_to hltcard hmaps
+          refine ⟨r, Function.update C i r, ⟨i, by simp [Function.update]⟩,
+            ?_, ?_, rfl⟩
+          · rw [matchDist_update_uniform, uniform_d]
+            simp only [OfflineCaching.CacheEvent.isMiss, ↓reduceIte]
+            split_ifs with h <;> simp
+          · intro x hx
+            have hx' : x ∈ r :: before := hperm.mem_iff.mp hx
+            simp only [List.mem_cons] at hx'
+            cases hx' with
+            | inl hx'' =>
+              subst hx''
+              exact ⟨i, by simp [Function.update]⟩
+            | inr hx'' =>
+              obtain ⟨j₀, hj₀⟩ := hC x hx''
+              by_cases hji : j₀ = i
+              · rw [hji] at hj₀
+                refine ⟨j, ?_⟩
+                simp only [Function.update, Ne.symm hne]
+                rw [← heq]
+                exact hj₀
+              · exact ⟨j₀, by simp [Function.update, hji, hj₀]⟩
+    | some v =>
+      change 0 < k ∧ r ∉ before ∧ before.length = k ∧ v ∈ before ∧
+        after.Perm (r :: before.erase v) at hTr
+      obtain ⟨-, hrmem, -, hvmem, hperm⟩ := hTr
+      obtain ⟨i, hi⟩ := hC v hvmem
+      refine ⟨r, Function.update C i r, ⟨i, by simp [Function.update]⟩,
+        ?_, ?_, rfl⟩
+      · rw [matchDist_update_uniform, uniform_d]
+        simp only [OfflineCaching.CacheEvent.isMiss, ↓reduceIte]
+        split_ifs with h <;> simp
+      · intro x hx
+        have hx' : x ∈ r :: before.erase v := hperm.mem_iff.mp hx
+        simp only [List.mem_cons] at hx'
+        cases hx' with
+        | inl hx'' =>
+          subst hx''
+          exact ⟨i, by simp [Function.update]⟩
+        | inr hx'' =>
+          obtain ⟨j, hj⟩ := hC x (List.mem_of_mem_erase hx'')
+          by_cases hji : j = i
+          · subst hji
+            have hxv : x ≠ v :=
+              ((List.Nodup.mem_erase_iff hNodup).mp hx'').1
+            have hcontra : x = v := hj.symm.trans hi
+            exact absurd hcontra hxv
+          · exact ⟨j, by simp [Function.update, hji, hj]⟩
+
+private theorem exists_trace_of_MTr_aux [NeZero k] :
+    ∀ (events : List (OfflineCaching.CacheEvent (Fin (k + 1))))
+      (start : List (Fin (k + 1))),
+      start.Nodup → start.length ≤ k → ∀ (finalCache : List (Fin (k + 1))),
+      (OfflineCaching.cacheLTS k).MTr start events finalCache →
+      ∀ (C₀ : Fin k → Fin (k + 1)), (∀ x ∈ start, ∃ i, C₀ i = x) →
+      ∃ τ : List (Fin (k + 1) × (Fin k → Fin (k + 1))),
+        (∀ p ∈ τ, ∃ i, p.2 i = p.1) ∧
+          τ.map Prod.fst = events.map OfflineCaching.CacheEvent.request ∧
+          RatMetric.traceCost (uniform (k + 1)) C₀ τ ≤
+            OfflineCaching.misses events := by
+  intro events
+  induction events with
+  | nil =>
+    intro start hNodup _hlen finalCache hMTr C₀ hC
+    cases hMTr
+    refine ⟨[], by simp, rfl, ?_⟩
+    simp [RatMetric.traceCost, OfflineCaching.misses]
+  | cons e es ih =>
+    intro start hNodup hlen finalCache hMTr C₀ hC
+    cases hMTr
+    rename_i mid hTr hRest
+    obtain ⟨hmidNodup, hmidlen⟩ :=
+      OfflineCaching.cacheLTS_valid hTr hNodup hlen
+    obtain ⟨r, C', hfeas1, hcost1, hcov', hreq⟩ :=
+      exists_step_of_Tr hTr hC hlen hNodup
+    obtain ⟨τ', hfeas', hmap', hcost'⟩ :=
+      ih _ hmidNodup hmidlen _ hRest _ hcov'
+    refine ⟨(r, C') :: τ', ?_, ?_, ?_⟩
+    · intro p hp
+      simp only [List.mem_cons] at hp
+      cases hp with
+      | inl hp =>
+        obtain rfl := hp
+        exact hfeas1
+      | inr hp => exact hfeas' p hp
+    · simp only [List.map_cons, hmap']
+      rw [← hreq]
+    · have htc : RatMetric.traceCost (uniform (k + 1)) C₀ ((r, C') :: τ')
+          = RatMetric.matchDist (uniform (k + 1)) C₀ C' +
+            RatMetric.traceCost (uniform (k + 1)) C' τ' := rfl
+      have hm : ((OfflineCaching.misses (e :: es) : ℕ) : ℚ)
+          = (if OfflineCaching.CacheEvent.isMiss e then (1 : ℚ) else 0) +
+            ((OfflineCaching.misses es : ℕ) : ℚ) := by
+        simp [OfflineCaching.misses, List.countP_cons, add_comm]
+      rw [htc, hm]
+      exact add_le_add hcost1 hcost'
+
+/-- A legal furthest-in-future cache run converts to a k-server trace
+whose uniform cost is the miss count. -/
+theorem exists_trace_of_MTr [NeZero k]
+    {events : List (OfflineCaching.CacheEvent (Fin (k + 1)))}
+    {finalCache : List (Fin (k + 1))}
+    (hMTr : (OfflineCaching.cacheLTS k).MTr [] events finalCache) :
+    ∀ C₀ : Fin k → Fin (k + 1), ∃ τ : List (Fin (k + 1) × (Fin k → Fin (k + 1))),
+      (∀ p ∈ τ, ∃ i, p.2 i = p.1) ∧ τ.map Prod.fst = events.map OfflineCaching.CacheEvent.request ∧
+        RatMetric.traceCost (uniform (k + 1)) C₀ τ ≤ OfflineCaching.misses events := by
+  intro C₀
+  exact exists_trace_of_MTr_aux events [] List.nodup_nil (Nat.zero_le _) finalCache
+    hMTr C₀ (by simp)
 
 end Cslib.Algorithms.Lean.Online.KServer
