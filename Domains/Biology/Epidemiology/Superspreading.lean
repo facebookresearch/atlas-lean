@@ -43,8 +43,9 @@ from the Galton–Watson file).
 
 ## Main results
 
-* `nbPmf_eq_negBinomialReal`: `nbPmf R k` is the mass function `negBinomialReal k R` with size `k`
-  and mean `R`.
+* `nbPmf_eq_negBinomialReal`: for all real `R` and `k`, the formula `nbPmf R k n` equals
+  `negBinomialReal k R n`, the negative binomial formula with size `k` and mean `R`; for `k > 0` and
+  `R ≥ 0` this common value is the probability of `n` offspring.
 * `hasSum_nbPmf_mul_pow`: `∑ₙ P(Z = n) sⁿ = G_k(s)` for `s ∈ [0, 1]` (the pgf identity).
 * `pgf_nbOffspring`: the generating function of `nbOffspring R k` is `nbPgf R k` on `[0, 1]`.
 * `nbPgf_antitone`: for fixed `R ≥ 0` and `s ∈ [0, 1]`, `G_k(s)` is nonincreasing in `k > 0`.
@@ -89,8 +90,10 @@ noncomputable def nbPgf (R k s : ℝ) : ℝ :=
 noncomputable def nbOffspring (R k : ℝ) : Measure ℕ :=
   ProbabilityTheory.negBinomialMeasure k R
 
-/-- The offspring probability is the negative binomial mass function with size `k` and mean `R`:
-`nbPmf R k n = negBinomialReal k R n`, as `C(k + n - 1, n) = k⁽ⁿ⁾ / n!`. -/
+/-- The offspring formula `nbPmf R k n` equals the negative binomial formula
+`negBinomialReal k R n` with size `k` and mean `R`, for all real `R` and `k`, as
+`C(k + n - 1, n) = k⁽ⁿ⁾ / n!`. For `k > 0` and `R ≥ 0` this common value is the probability of `n`
+offspring. -/
 theorem nbPmf_eq_negBinomialReal (R k : ℝ) (n : ℕ) :
     nbPmf R k n = ProbabilityTheory.negBinomialReal k R n := by
   rw [nbPmf, ProbabilityTheory.negBinomialReal, Ring.choose_eq_smul,
