@@ -89,7 +89,8 @@ abbrev tl := field false true
 @[simp] theorem hd_pack (a b : Bits) : hd (pack a b) = a := by simp [hd, pack, field_delimit]
 @[simp] theorem tl_pack (a b : Bits) : tl (pack a b) = b := by simp [tl, pack, field_delimit]
 
-/-- Encoded initial state for a comprehension over framed rows and an environment. -/
+/-- The comprehension state pairs the concatenation of the delimited rows with the packed pair of
+environment and accumulator: `pack (rows.flatMap delimit) (pack ctx acc)`. -/
 def state (rows : List Bits) (ctx acc : Bits) := pack (rows.flatMap delimit) (pack ctx acc)
 
 private def step (emit : Bits → Bits) (s : Bits) : Bits :=
@@ -173,8 +174,9 @@ private theorem collect_run (emit : Bits → Bits) (N cap : ℕ) (rs : List Bits
         (fun u hu => hrow u (List.mem_cons_of_mem _ hu))
         (by rw [state_length]; omega)
 
-/-- Concatenating the results of one polynomial-time computation per row is polynomial time.
-The initialization supplies framed rows together with a read-only environment. -/
+/-- If the initial state encoding the framed rows, environment and empty accumulator is computable
+in polynomial time, and the emitter runs in polynomial time, then concatenating its outputs on
+each row paired with the environment is polynomial-time computable. -/
 theorem polyCollect {α : Type} [BitstringEncoding α] {rows : α → List Bits} {ctx : α → Bits}
     {emit : Bits → Bits} (hi : IsPolyTime (fun a => state (rows a) (ctx a) []))
     (he : IsPolyTime emit) :

@@ -25,7 +25,7 @@ on at most `2*d` positions. This works also at either end of the order.
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.WeightedClauses
 
-/-- Sets of selection slots small enough to check ordering or a clause of the given width. -/
+/-- A set of at most `max 2 width` of the `k` selection slots. -/
 abbrev Bag (k width : ℕ) := {s : Finset (Fin k) // s.card ≤ max 2 width}
 
 variable {V : Type*} [LinearOrder V] {k : ℕ}

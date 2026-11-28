@@ -70,8 +70,9 @@ theorem eval_eq_of_agree {n : ℕ} (C : List WCGate) {a b : Fin n → Bool}
   apply agree
   exact active_mem_iff.mpr ⟨by assumption, hg⟩
 
-/-- An assignment on a retained subset of the variables extends to weight `k`
-iff its number of true variables is in the feasible interval. -/
+/-- Let `A ⊆ U` be finite sets. A size-`k` subset of `U` whose intersection with `A` satisfies
+`ok` exists exactly when `k ≤ U.card` and some `T ⊆ A` satisfies `ok T` and `T.card ≤ k ≤ T.card +
+(U.card - A.card)`. -/
 theorem exists_extension_iff {α : Type*} [DecidableEq α] (U A : Finset α)
     (hA : A ⊆ U) (k : ℕ) (ok : Finset α → Prop) :
     (∃ S ⊆ U, S.card = k ∧ ok (S ∩ A)) ↔
@@ -108,8 +109,7 @@ theorem exists_extension_iff {α : Type*} [DecidableEq α] (U A : Finset α)
 and largest feasible true weight on the active variables. -/
 def dummyCount (n m k : ℕ) : ℕ := min k m - (k - (n - m))
 
-/-- Label fresh variables starting at `n`, beyond the old inputs. Only the
-short range of fresh indices is enumerated by the construction. -/
+/-- The union of `A` with the `dummyCount n A.card k` consecutive labels starting at `n`. -/
 def compactUniverse (n k : ℕ) (A : Finset ℕ) : Finset ℕ :=
   A ∪ (Finset.range (dummyCount n A.card k)).image (n + ·)
 
@@ -183,8 +183,8 @@ theorem numbered_assignments (labels : List ℕ) (hn : labels.Nodup) (k : ℕ)
   · rintro ⟨S, hs, hk, hh⟩
     exact ⟨bits labels S, by simp [bits], (bits_weight _ hn S hs).trans hk, hh⟩
 
-/-- Leave graph wiring intact and rewrite only variable payloads. Out-of-range
-input references still read false in the new instance. -/
+/-- An input gate with index `i < n` reads `labels.idxOf i` after reindexing. An input gate with
+index `i ≥ n` reads `labels.length`. Every other gate retains its encoding. -/
 def reindexGate (n : ℕ) (labels : List ℕ) : WCGate → WCGate
   | (0, [i]) => (0, [if i < n then labels.idxOf i else labels.length])
   | g => g
@@ -257,8 +257,7 @@ private theorem eval_reindexed (n : ℕ) (labels : List ℕ) (C : List WCGate)
   · unfold serialGateEval
     split <;> first | rfl | solve_by_elim
 
-/-- A list of at most twice as many labels as gates, computable using the
-actual variables and a short list of dummy variables. -/
+/-- The increasing enumeration of `compactUniverse n k (active n C)`. -/
 def labels (n k : ℕ) (C : List WCGate) : List ℕ :=
   (compactUniverse n k (active n C)).sort
 

@@ -82,8 +82,9 @@ private noncomputable def stripSecondFrame {β : Type} [BitstringEncoding β] :
     rw [reframe_prefix, reframe_strip]
   exact strip ▸ m.outputsFun (framedPair p)
 
-/-- When a program produces the second component as a canonically encoded list of bits,
-remove that framing in polynomial time to obtain the typed pair. -/
+/-- For a function returning a bitstring and a value of an encoded type, if producing the pair of
+the bitstring and the canonical encoding of that value takes polynomial time, then the original
+function is polynomial-time computable. -/
 theorem isPolyTime_of_encodedSnd {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (f : α → List Bool × β) (hf : IsPolyTime (fun x => ((f x).1, bitEncode (f x).2))) :
     IsPolyTime f := by
@@ -110,8 +111,8 @@ theorem isPolyTime_mapFirst {β : Type} [BitstringEncoding β] {g : List Bool �
   obtain ⟨firstTwo⟩ := tm2ComputableInPolyTime_comp pre mid
   exact tm2ComputableInPolyTime_comp firstTwo stripSecondFrame
 
-/-- Postcompose an FPT reduction with a polynomial-time transformation of the instance
-that leaves the target parameter unchanged. Its original parameter bound can be reused. -/
+/-- If `P` FPT-reduces to `Q` and a polynomial-time instance map `g` satisfies `Q x k ↔ S (g x) k`
+for every instance and parameter, then `P` FPT-reduces to `S`. -/
 theorem FPTReduces.postcomp_instance {P Q S : ParamProblem} (h : FPTReduces P Q)
     {g : List Bool → List Bool} (hg : IsPolyTime g)
     (hcorrect : ∀ x k, Q x k ↔ S (g x) k) : FPTReduces P S := by

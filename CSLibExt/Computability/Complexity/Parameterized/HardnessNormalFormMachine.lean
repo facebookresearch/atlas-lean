@@ -180,8 +180,10 @@ private theorem frames_cons (a : Word) (xs : List Word) :
 
 private theorem frames_nil : frameWords [] = [] := rfl
 
-/-- The list operations realized by `combine`. At a large conjunction the first
-alternative of each child is sufficient when each child is a singleton. -/
+/-- With no children, return the true family for AND and the false family for OR. A single child
+is returned unchanged, and two children use `binaryAnd` or `binaryOr`. For three or more, AND
+forms one alternative by concatenating the first clause list of each child (defaulting to empty),
+while OR concatenates all the families. -/
 def combineFamilies {L : Type*} (conjunction : Bool) : List (FamilyOf L) → FamilyOf L
   | [] => if conjunction then [[]] else [[[]]]
   | [a] => a

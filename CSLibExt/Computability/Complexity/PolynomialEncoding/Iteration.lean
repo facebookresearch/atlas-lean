@@ -254,8 +254,10 @@ theorem isPolyTime_of_iterates {step f : Bits → Bits} (hstep : IsPolyTime step
     (computeFrom h id f calls size runs)
   exact tm2ComputableInPolyTime_comp (f := f) (g := id) hin DenseSAT.EncodeBits.computable
 
-/-- Run a loop from a polynomial-time initialization. The invariant and resource
-bounds need only hold on reachable states, and are measured against the initial state. -/
+/-- Suppose initialization and each loop step are polynomial-time computable. If on every input
+the loop halts with output `f x`, and fixed polynomials in the initial state's length bound both
+the number of calls and the length of every state passed to the step function, then `f` is
+polynomial-time computable. -/
 theorem isPolyTime_of_iterates_from {α : Type} [BitstringEncoding α] {start f : α → Bits}
     {step : Bits → Bits} (hstart : IsPolyTime start) (hstep : IsPolyTime step)
     (calls size : Polynomial ℕ)

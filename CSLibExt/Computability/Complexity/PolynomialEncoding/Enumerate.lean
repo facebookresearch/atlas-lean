@@ -24,7 +24,7 @@ open MetaMathlibExt BitstringEncoding ComplexityTheory BitScan Iteration
 
 local notation "Bits" => List Bool
 
-/-- Unary words used as bounded row indices. -/
+/-- The unary encoding of `i` is a list of `i` true bits. -/
 def unary (i : ℕ) := List.replicate i true
 
 @[simp] theorem unary_length (i : ℕ) : (unary i).length = i := by simp [unary]

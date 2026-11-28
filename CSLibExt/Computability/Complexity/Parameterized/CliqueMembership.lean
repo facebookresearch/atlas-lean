@@ -445,8 +445,8 @@ theorem reduce_correct (x : List Bool) (k : ℕ) :
       rw [hev a ha] at hout
       simpa using hout
 
-/-- A polynomial-time machine for the encoded transformation completes the membership
-direction, preserving the original weight and using the fixed circuit depth three. -/
+/-- If the instance map `reduce` from encoded graphs to circuits is polynomial-time computable,
+then parameterized Clique belongs to `WLevel 1`. -/
 theorem clique_mem_wLevel_of_isPolyTime (hr : ComplexityTheory.IsPolyTime reduce) :
     CliqueParam ∈ WLevel 1 :=
   ⟨3, (FPTReduces.refl CliqueParam).postcomp_instance hr reduce_correct⟩

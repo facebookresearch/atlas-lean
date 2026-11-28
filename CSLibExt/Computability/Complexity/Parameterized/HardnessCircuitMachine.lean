@@ -124,13 +124,18 @@ def nodeWord := pair familyWord familyWord
 /-- A constant Boolean constraint as a singleton family. -/
 def constant (b p : Bool) : Family := if b = p then [[]] else [[[]]]
 
-/-- The default for a reference beyond the available gate table. -/
+/-- The default node for a missing gate has positive family `[[[]]]`, which is unsatisfiable, and
+negative family `[[]]`, which is always satisfied. -/
 def falseNode : Node := (constant false true, constant false false)
 
 /-- Select the requested output polarity. -/
 def atPolarity (p : Bool) (x : Node) := if p then x.1 else x.2
 
-/-- Normalize one polarity of a gate against an already computed table. -/
+/-- For AND and OR, combine the children's families at the requested polarity, interchanging
+conjunction and disjunction at negative polarity. A unary input gate yields the signed literal for
+an in-range index. A unary constant gate tests whether its payload equals one, and a unary NOT
+gate reads its child at opposite polarity. Out-of-range inputs and other malformed gates use the
+false constant at the requested polarity. Missing table entries use `falseNode`. -/
 def gate (n : ℕ) (prev : List Node) (g : WCGate) (pos : Bool) : Family :=
   let k := g.1
   let rs := g.2
@@ -145,7 +150,8 @@ def gate (n : ℕ) (prev : List Node) (g : WCGate) (pos : Bool) : Family :=
     else constant false pos
   else constant false pos
 
-/-- Synchronous normalization with boundedly many rounds. -/
+/-- Round zero is the empty table. Round `d + 1` lists, in circuit order, the results of applying
+`gate` at both polarities to each gate with the table from round `d`. -/
 def table (n : ℕ) (C : List WCGate) : ℕ → List Node
   | 0 => []
   | d+1 =>

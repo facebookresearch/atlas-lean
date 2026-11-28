@@ -79,8 +79,10 @@ theorem exact_weight_iff_hasAssignment (k n : ℕ) (family : List Formula) :
     rw [bits_literal sub, eqn]
     exact hmodel
 
-/-- Attach any semantics-preserving family of signed formulas to the original weighted
-circuit problem. The given decoder equation also permits noncanonical source encodings. -/
+/-- Suppose `x` decodes to an input count `n` and circuit `C`. Assume that for every assignment of
+length `n`, the formula family is satisfied exactly when `validCircuit 1 d C` holds and the last
+gate evaluates to true. Then `WeightedCircuitSat 1 d x k` holds exactly when the family has a
+satisfying assignment of weight `k` on those `n` inputs. -/
 theorem weightedCircuitSat_iff_hasAssignment_of_family {x : List Bool} {n : ℕ} {C : List WCGate}
     (hx : MetaMathlibExt.BitstringEncoding.bitDecode x = some (n, C)) (d k : ℕ)
     (family : List Formula) (sem : ∀ b : List Bool, b.length = n →

@@ -22,7 +22,8 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.CircuitNormalMachi
 
 open NormalFormMachine (combineFamilies binaryAnd binaryOr distribute)
 
-/-- Every clause is short and mentions only declared variables. -/
+/-- Every clause of every formula in the family contains at most `w` literal occurrences, and each
+literal's variable index is less than `n`. -/
 def Fits (n w : ℕ) (a : Family) : Prop :=
   ∀ p ∈ a, ∀ c ∈ p, c.length ≤ w ∧ ∀ l ∈ c, l.1 < n
 

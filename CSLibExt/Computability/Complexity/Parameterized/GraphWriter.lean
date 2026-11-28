@@ -141,8 +141,9 @@ theorem writeGraph_iff_indices {V : Type} (vs : List V) (G : SimpleGraph V)
   simp only [id_eq, Function.id_comp] at he
   rw [he, cliqueParam_encodeNumberedGraph_iff]
 
-/-- A clique as large as the number of colors in a proper coloring chooses
-one vertex of each color. -/
+/-- For a proper coloring of a simple graph by a finite type `I`, a clique of size `Fintype.card
+I` exists if and only if one can choose a vertex of each color so that vertices chosen for
+distinct colors are adjacent. -/
 theorem clique_iff_choice {I V : Type*} [Fintype I] (G : SimpleGraph V) (color : V → I)
     (proper : ∀ ⦃x y⦄, G.Adj x y → color x ≠ color y) :
     (∃ s, G.IsNClique (Fintype.card I) s) ↔

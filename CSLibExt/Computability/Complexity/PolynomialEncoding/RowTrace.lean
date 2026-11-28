@@ -82,8 +82,10 @@ private theorem run (f : Bits → Bits) (B N : ℕ) (rs : List Bits) (acc : Bits
       simp
       omega
 
-/-- A finite bound on the width of each output row turns this left-to-right
-table construction into a represented polynomial-time function. -/
+/-- Starting with an empty output table, append one row for each input row in order. If the
+encoded next row is computable in polynomial time from the encoded input row and framed output
+prefix, and its length is uniformly bounded by a constant, the framed output table is computable
+in polynomial time from the framed input rows. -/
 theorem represented {α β : Type} (e : α → Bits) (r : β → Bits)
     (f : List β → α → β) (B : ℕ) (bound : ∀ a x, (r (f a x)).length ≤ B)
     (hf : Represented (pair e (frames r)) (fun p => r (f p.2 p.1))) :
