@@ -33,7 +33,6 @@ The proof follows the classical computation: the blocks of `γ` satisfy `ᵗα �
 
 ## Main results
 
-* `Siegel.toBlocks_relations_of_mem_Sp`: the block relations of `γ ∈ Sp_{2g}(ℤ)`.
 * `Siegel.isUnit_det_smul_denom`: `det(λ τ + μ)` is a unit.
 * `Siegel.smul_isSymm`: `γ · τ` is symmetric.
 * `Siegel.map_im_smul`: `Im(γ · τ) = (M⁻¹)^* (Im τ) M⁻¹`.
@@ -41,7 +40,9 @@ The proof follows the classical computation: the blocks of `γ` satisfy `ᵗα �
 * `Siegel.one_smul_eq_self`, `Siegel.mul_smul_eq_smul_smul`: the action axioms.
 * `Siegel.instMulActionSymplecticGroup`: the `MulAction` of `Matrix.symplecticGroup (Fin g) ℤ`
   on `Siegel.upperHalfSpace g`.
-* `Siegel.smul_properties_of_mem_Sp`: items 1–3 in one statement.
+* `Siegel.smul_properties_of_mem_Sp`: in one statement, that `λ τ + μ` is invertible, that
+  `γ · τ` is symmetric with positive definite imaginary part and lies in `𝔖_g`, and the action
+  axioms; the formula for `Im(γ · τ)` is `Siegel.map_im_smul`.
 -/
 
 @[expose] public section
@@ -66,8 +67,8 @@ theorem re_star_dotProduct_map_ofReal_mulVec (Y : Matrix n n ℝ) (v : n → ℂ
     Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im]
   ring
 
-/-- A positive definite real matrix `Y` gives a positive definite hermitian form on `ℂⁿ`:
-`Re(v^* Y v) > 0` for `v ≠ 0`. -/
+/-- For a positive definite real matrix `Y` and a nonzero complex vector `v`,
+`Re(v^* Y v) > 0`. -/
 theorem re_star_dotProduct_map_ofReal_mulVec_pos {Y : Matrix n n ℝ} (hY : Y.PosDef)
     {v : n → ℂ} (hv : v ≠ 0) : 0 < (star v ⬝ᵥ Y.map ((↑) : ℝ → ℂ) *ᵥ v).re := by
   rw [re_star_dotProduct_map_ofReal_mulVec]
@@ -141,28 +142,15 @@ end Algebra
 
 variable {g : ℕ}
 
-/-- **The block relations of `Sp_{2g}(ℤ)`**: for `γ = (α β; λ μ)` with `ᵗγ J γ = J`,
-`ᵗα λ = ᵗλ α`, `ᵗβ μ = ᵗμ β` and `ᵗα μ - ᵗλ β = 1`. -/
-theorem toBlocks_relations_of_mem_Sp {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ}
+/-- The block relations of `γ = (α β; λ μ) ∈ Sp_{2g}(ℤ)`: `ᵗα λ = ᵗλ α`, `ᵗβ μ = ᵗμ β` and
+`ᵗα μ - ᵗλ β = 1`, from Mathlib's `SymplecticGroup.fromBlocks_mem_iff`. -/
+private theorem toBlocks_relations_of_mem_Sp {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ}
     (hγ : γ ∈ Sp g) :
     γ.toBlocks₁₁ᵀ * γ.toBlocks₂₁ = γ.toBlocks₂₁ᵀ * γ.toBlocks₁₁ ∧
       γ.toBlocks₁₂ᵀ * γ.toBlocks₂₂ = γ.toBlocks₂₂ᵀ * γ.toBlocks₁₂ ∧
       γ.toBlocks₁₁ᵀ * γ.toBlocks₂₂ - γ.toBlocks₂₁ᵀ * γ.toBlocks₁₂ = 1 := by
-  rw [mem_Sp_iff] at hγ
-  rw [← fromBlocks_toBlocks γ, J, fromBlocks_transpose, fromBlocks_multiply,
-    fromBlocks_multiply] at hγ
-  obtain ⟨h₁, h₂, -, h₄⟩ := fromBlocks_inj.mp hγ
-  set a := γ.toBlocks₁₁
-  set b := γ.toBlocks₁₂
-  set c := γ.toBlocks₂₁
-  set d := γ.toBlocks₂₂
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← sub_eq_zero, ← h₁]
-    noncomm_ring
-  · rw [← sub_eq_zero, ← h₄]
-    noncomm_ring
-  · rw [← h₂]
-    noncomm_ring
+  rw [mem_Sp_iff_mem_symplecticGroup, ← fromBlocks_toBlocks γ] at hγ
+  exact SymplecticGroup.fromBlocks_mem_iff.mp hγ
 
 /-- The conjugate transpose of an integral matrix cast to `ℂ` is its transpose. -/
 private theorem conjTranspose_map_intCast (A : Matrix (Fin g) (Fin g) ℤ) :
