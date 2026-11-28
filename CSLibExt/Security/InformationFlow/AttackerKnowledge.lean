@@ -196,6 +196,78 @@ def terminationInsensitiveKnowledge (Γ : Nat → Bool) (marks : CommandMarks c)
     (trace : List (LowEvent Γ)) : Set IMP.State :=
   attackerKnowledge Γ marks low₀ trace ∩ initialKnowledge Γ marks low₀
 
+namespace ObservationConfig
+
+/- Running-to-running transitions refine one IMP step. -/
+theorem tr_running_iff {Γ : Nat → Bool} {c d : IMP.Cmd} {m : CommandMarks c}
+    {n : CommandMarks d} {s t : IMP.State} {event : Option (LowEvent Γ)} :
+    (observationLTS Γ).Tr (.running m s) event (.running n t) ↔
+      ∃ h : IMP.Step (c, s) (d, t), MarkedStep Γ h m event n := Iff.rfl
+
+/-- **Assignment transition.** An IMP assignment evaluates `e` in the input store `s`, updates
+`x`, and steps to `skip`. It emits the updated low projection if `Γ x = false`, using the
+release label if the assignment is marked. A write to a high variable is silent. -/
+theorem tr_assign (Γ : Nat → Bool) (s : IMP.State) (x : Nat) (e : IMP.AExp) (release : Bool) :
+    let t := Function.update s x (e.eval s)
+    let low := fun y : {y : Nat // Γ y = false} => t y.val
+    (observationLTS Γ).Tr (.running (.assign (x := x) (e := e) release) s)
+      (if Γ x = false then some (if release then .release low else .write low) else none)
+      (.running .skip t) :=
+  tr_running_iff.mpr ⟨IMP.Step.assign s x e, MarkedStep.assign s x e release⟩
+
+/-- **Transitions into a terminated configuration.** For policy `Γ`, marked IMP command `m`,
+stores `s` and `t`, and an optional event, a running configuration can step to `.terminated t`
+exactly when its command is `skip`, the event is `.terminate`, and the store is unchanged. -/
+theorem tr_terminated_iff {Γ : Nat → Bool} {c : IMP.Cmd} {m : CommandMarks c}
+    {s t : IMP.State} {event : Option (LowEvent Γ)} :
+    (observationLTS Γ).Tr (.running m s) event (.terminated t) ↔
+      c = .skip ∧ event = some .terminate ∧ s = t := by
+  cases m <;> simp [observationLTS]
+
+/-- **Completed configurations are terminal.** For any policy `Γ` and store `s`, the terminated
+configuration has no outgoing transition, silent or otherwise. -/
+theorem terminated_isTerminal (Γ : Nat → Bool) (s : IMP.State) :
+    (observationLTS Γ).IsTerminal (.terminated s) :=
+  fun _ q h => by cases q <;> exact h
+
+end ObservationConfig
+
+/- Finite runs present their low trace by filtering out silent labels. -/
+theorem emits_iff {Γ : Nat → Bool} {q q' : ObservationConfig} {trace : List (LowEvent Γ)} :
+    Emits Γ q trace q' ↔
+      ∃ labels, (observationLTS Γ).MTr q labels q' ∧ labels.filterMap id = trace := Iff.rfl
+
+/- Membership in the terminating trace language requires an initial store in the given low class. -/
+theorem mem_traceLanguage_iff {Γ : Nat → Bool} {marks : CommandMarks c} {low₀ : IMP.State}
+    {trace : List (LowEvent Γ)} :
+    trace ∈ traceLanguage Γ marks low₀ ↔ ∃ initial final, LowEquiv Γ false initial low₀ ∧
+      Emits Γ (.running marks initial) trace (.terminated final) := Iff.rfl
+
+/- An admissible observation is a prefix of a complete trace. -/
+theorem admissibleObservation_iff {Γ : Nat → Bool} {marks : CommandMarks c} {low₀ : IMP.State}
+    {trace : List (LowEvent Γ)} :
+    AdmissibleObservation Γ marks low₀ trace ↔
+      ∃ complete ∈ traceLanguage Γ marks low₀, trace <+: complete := Iff.rfl
+
+/- Raw knowledge imposes the low-equivalence and finite-fragment conditions. -/
+theorem mem_attackerKnowledge_iff {Γ : Nat → Bool} {marks : CommandMarks c}
+    {low₀ initial : IMP.State} {trace : List (LowEvent Γ)} :
+    initial ∈ attackerKnowledge Γ marks low₀ trace ↔
+      LowEquiv Γ false initial low₀ ∧ ∃ q, Emits Γ (.running marks initial) trace q := Iff.rfl
+
+/- Membership in initial knowledge requires a terminating run. -/
+theorem mem_initialKnowledge_iff {Γ : Nat → Bool} {marks : CommandMarks c}
+    {low₀ initial : IMP.State} :
+    initial ∈ initialKnowledge Γ marks low₀ ↔ LowEquiv Γ false initial low₀ ∧ ∃ final trace,
+      Emits Γ (.running marks initial) trace (.terminated final) := Iff.rfl
+
+/- Termination-insensitive knowledge combines raw knowledge with initial knowledge. -/
+theorem mem_terminationInsensitiveKnowledge_iff {Γ : Nat → Bool} {marks : CommandMarks c}
+    {low₀ initial : IMP.State} {trace : List (LowEvent Γ)} :
+    initial ∈ terminationInsensitiveKnowledge Γ marks low₀ trace ↔
+      initial ∈ attackerKnowledge Γ marks low₀ trace ∧ initial ∈ initialKnowledge Γ marks low₀ :=
+  Iff.rfl
+
 /-- **Knowledge at the empty observation.** For every policy, marked command and initial low
 projection, termination-insensitive knowledge at the empty trace is initial knowledge: each
 initial store admits the zero-step run. See Askarov and Sabelfeld (2007), §2, Proposition 1. -/
