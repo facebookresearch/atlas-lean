@@ -33,11 +33,11 @@ are arbitrary functions, so message size and local computation are unrestricted.
   identifier `j`, and moves to `update s m`, where `m` is the multiset of messages its neighbours
   sent it; a node in state `s` outputs `out s`. The multiset does not record the senders; a node
   can include its identifier in its messages.
-* **Knowledge.** `init` receives only the node's own identifier and its input; the model gives it
-  no list of neighbours and, unlike Suomela's port-numbering model, no degree and no ports.
-  Anything else a node knows at time zero comes through its input, which is arbitrary. The maps
-  of a `LocalAlgorithm` do not take `n`, but the algorithm is a parameter, so a statement may
-  choose it depending on `n` or on the graph (Linial's lower bounds hold even if every processor
+* **Initialization.** For a fixed algorithm `A`, node `v` starts in `A.init (ids v) (x v)`.
+  The model does not separately pass a neighbour list, degree or port numbers to `init`. Its
+  input is arbitrary, and the algorithm itself may also encode information. The maps of a
+  `LocalAlgorithm` do not take `n` as an argument, but a statement may choose the algorithm
+  as a function of `n` or of the graph (Linial's lower bounds hold even if every processor
   knows the graph in advance, and only the identifiers are unknown). Choosing it after seeing the
   identifiers or the inputs is a different matter: such an algorithm could store a colouring for
   the given identifiers and output it in zero rounds. The locality theorems keep the algorithm and
