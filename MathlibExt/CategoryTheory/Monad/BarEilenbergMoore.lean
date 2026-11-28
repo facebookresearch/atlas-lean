@@ -409,306 +409,6 @@ theorem emHom_right {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
 
 end EMFunctoriality
 
-section UnderlyingComparison
-
-/-- Let T be a monad on C and alg=(A,a) a T-algebra. Postcompose the free-algebra right T-module
-with T.forget and pair it with the constant left module of alg. The resulting C-valued
-balanced pairing has constant target A and component a : T(A) → A. Its balancing equation is
-μ_A ≫ a = T(a) ≫ a. -/
-noncomputable abbrev emUnderlyingPairing (alg : T.Algebra) :
-    BalancedPairing T (emRightModule.postcomp T.forget)
-      (algebraLeftModule alg) :=
-  BarRegularContraction.regularBalancedPairing (algebraLeftModule alg)
-
-/-- For a monad T on C, a T-algebra alg=(A,a), and a point of Discrete PUnit, the component of
-emUnderlyingPairing(alg) equals a : T(A) → A. -/
-@[simp]
-theorem emUnderlyingPairing_pairing_app (alg : T.Algebra)
-    (a : Discrete PUnit.{1}) :
-    ((emUnderlyingPairing (T := T) alg).pairing).app a = alg.a :=
-  rfl
-
-/-- Let T be a monad on C and alg=(A,a) a T-algebra. Evaluate the balanced bar of the forgotten
-free right module and the algebra left module at the unique discrete point. This defines an
-augmented simplicial object of C with degree-n term T(T^n(A)), target A, and zero-degree
-augmentation a. -/
-noncomputable abbrev emUnderlyingAugmented (alg : T.Algebra) :
-    SimplicialObject.Augmented C :=
-  resolutionAugmented alg
-
-/-- For a monad T on C and T-algebra alg=(A,a), the augmentation target of
-emUnderlyingAugmented(alg) equals A. This is the evaluated constant target of the action
-pairing. -/
-@[simp]
-theorem emUnderlyingAugmented_point (alg : T.Algebra) :
-    (emUnderlyingAugmented alg).right = alg.A :=
-  rfl
-
-/-- Let T be a monad on C and alg=(A,a) a T-algebra. Define emUnderlyingBar(alg) by the two-sided
-bar of the free right module postcomposed with T.forget and the constant left module of alg,
-evaluated at the unique point. Its degree-n object is T(T^n(A)), with faces and degeneracies
-inherited from these actions. -/
-noncomputable abbrev emUnderlyingBar (alg : T.Algebra) : SimplicialObject C :=
-  resolutionBar alg
-
-/-- Let T be a monad on C and alg a T-algebra. The underlying simplicial object of
-emUnderlyingAugmented(alg) equals emUnderlyingBar(alg), the evaluated bar of the forgotten
-free right module and algebra left module. -/
-@[simp]
-theorem emUnderlyingAugmented_left (alg : T.Algebra) :
-    (emUnderlyingAugmented alg).left = emUnderlyingBar alg :=
-  rfl
-
-/-- For a monad T on C and T-algebra alg=(A,a), the zero-degree augmentation of
-emUnderlyingAugmented(alg) equals a : T(A) → A. -/
-@[simp]
-theorem emUnderlyingAugmented_hom_zero (alg : T.Algebra) :
-    (emUnderlyingAugmented alg).hom.app
-      (Opposite.op (SimplexCategory.mk 0)) = alg.a :=
-  resolutionAugmented_hom_zero alg
-
-/-- Let T be a monad on C and alg a T-algebra. The module isomorphism between the forgotten free
-right module and the regular right module, together with the identity algebra left-module
-comparison, induces emUnderlyingBar(alg) ≅ resolutionBar(alg). The target is the regular-right
-two-sided bar B(T,T,alg.A) with its algebra action. -/
-noncomputable def emUnderlyingBarIso (alg : T.Algebra) :
-    emUnderlyingBar alg ≅ resolutionBar alg :=
-  Functor.isoWhiskerRight (twoSidedBarIso emModuleIso (Iso.refl _)) resolutionEvalPoint
-
-/-- For a monad T on C, T-algebra alg, and n ∈ ℕ, the forward degree-n component of
-emUnderlyingBarIso(alg) is evaluation at the unique point of barMap(emModuleIso.hom,id_L,n),
-where L is the algebra left module. This specifies the component induced by the
-forgotten-free-to-regular module isomorphism. -/
-@[simp]
-theorem emUnderlyingBarIso_hom_app (alg : T.Algebra) (n : ℕ) :
-    (emUnderlyingBarIso alg).hom.app
-      (Opposite.op (SimplexCategory.mk n)) =
-      resolutionEvalPoint.map (barMap emModuleIso.hom (Iso.refl _).hom n) :=
-  rfl
-
-/-- Let T be a monad on C, alg a T-algebra, and n ∈ ℕ. The inverse degree-n component of
-emUnderlyingBarIso(alg) is evaluation of barMap(emModuleIso.inv,id_L,n) at the unique point,
-with L the algebra left module. This is the bar map of the inverse regular-to-forgotten-free
-module comparison. -/
-@[simp]
-theorem emUnderlyingBarIso_inv_app (alg : T.Algebra) (n : ℕ) :
-    (emUnderlyingBarIso alg).inv.app
-      (Opposite.op (SimplexCategory.mk n)) =
-      resolutionEvalPoint.map (barMap emModuleIso.inv (Iso.refl _).inv n) :=
-  rfl
-
-/-- Let C be a category, Q : Discrete PUnit ⥤ C a diagram, and a a point of the discrete index.
-The degree-zero component of the constant simplicial-data map induced by the reflexive
-isomorphism of Q, evaluated at a, is 𝟙_{Q(a)}. -/
-@[simp]
-theorem emConstRefl_app (Q : Discrete PUnit.{1} ⥤ C)
-    (a : Discrete PUnit.{1}) :
-    ((SimplicialObject.Data.constFunctor.map (Iso.refl Q).hom).app 0).app a =
-      𝟙 _ :=
-  rfl
-
-/-- Let T be a monad on C, L a left T-module indexed by Discrete PUnit, and a a discrete point.
-The underlying component at a of the reflexive module isomorphism of L is the identity of
-L(a). -/
-@[simp]
-theorem emModRefl_f_app (L : LeftModule (Discrete PUnit.{1}) T)
-    (a : Discrete PUnit.{1}) :
-    ((((Iso.refl L).hom).f).app a) = 𝟙 _ :=
-  rfl
-
-/-- For a monad T on C and T-algebra alg, the bar-data map induced by emModuleIso and the identity
-left-module map, followed by the regular-right action augmentation, equals the forgotten-free
-pairing augmentation followed by the constant identity target map. Thus the data comparison
-preserves the augmentation to alg.A. -/
-theorem emDataAug_w (alg : T.Algebra) :
-    (𝟭 (SimplicialObject.Data (Discrete PUnit.{1} ⥤ C))).map
-        (barDataIso emModuleIso (Iso.refl _)).hom ≫
-        (BarRegularContraction.regularBalancedPairing
-          (algebraLeftModule alg)).toDataHom =
-      (emUnderlyingPairing alg).toDataHom ≫
-        SimplicialObject.Data.constFunctor.map (Iso.refl _).hom := by
-  apply SimplicialObject.Data.hom_eq_of_app_zero_eq
-  ext a
-  change ((T.map (𝟙 _) ≫ 𝟙 _) ≫ alg.a) = (alg.a ≫ 𝟙 _)
-  simp only [Functor.map_id, Category.id_comp, Category.comp_id]
-
-/-- Let T be a monad on C and alg a T-algebra. The bar-data isomorphism induced by emModuleIso and
-the identity algebra left-module map gives an isomorphism from the augmented data of
-emUnderlyingPairing(alg) to the regular-right balanced augmentation. Its target component is
-the identity of the constant carrier diagram. -/
-noncomputable def emDataAugIso (alg : T.Algebra) :
-    (emUnderlyingPairing alg).toAugmented ≅
-      (BarRegularContraction.regularBalancedPairing
-        (algebraLeftModule alg)).toAugmented :=
-  Comma.isoMk (barDataIso emModuleIso (Iso.refl _)) (Iso.refl _)
-    (emDataAug_w alg)
-
-/-- For a monad T on C and T-algebra alg, evaluating the augmented-data comparison gives
-emUnderlyingAugmented(alg) ≅ resolutionAugmented(alg). The comparison is induced by the
-forgotten-free-to-regular right-module isomorphism and the identity left-module and target
-comparisons, so it preserves both simplicial operators and the algebra augmentation. -/
-noncomputable def emAugmentedIso (alg : T.Algebra) :
-    emUnderlyingAugmented alg ≅ resolutionAugmented alg :=
-  (SimplicialObject.Augmented.whiskeringObj _ _ resolutionEvalPoint).mapIso
-    (SimplicialObject.Data.Augmented.toSimplicialFunctor.mapIso (emDataAugIso alg))
-
-/-- For a monad T on C and a T-algebra alg=(A,a), the zero-degree augmentations of
-emUnderlyingAugmented(alg) and resolutionAugmented(alg) are equal. Both maps are the algebra
-action a : T(A) → A. -/
-theorem emUnderlying_hom_zero_eq (alg : T.Algebra) :
-    (emUnderlyingAugmented alg).hom.app
-      (Opposite.op (SimplexCategory.mk 0)) =
-      (resolutionAugmented alg).hom.app
-        (Opposite.op (SimplexCategory.mk 0)) :=
-  rfl
-
-/-- Let T be a monad on C and alg a T-algebra. There is an isomorphism emUnderlyingBar(alg) ≅
-resolutionAugmented(alg).left. It compares the bar of the forgotten free right module with the
-underlying simplicial object of the regular-right monadic augmentation. -/
-noncomputable def emUnderlyingBar_iso_resLeft (alg : T.Algebra) :
-    emUnderlyingBar alg ≅ (resolutionAugmented alg).left := by
-  exact emUnderlyingBarIso alg
-
-/-- For a monad T on C and algebra morphism φ : alg → alg′, define a natural transformation
-between the constant target diagrams of emUnderlyingPairing(alg) and
-emUnderlyingPairing(alg′). At every point of Discrete PUnit its component is φ.f : alg.A →
-alg′.A. -/
-noncomputable def emUnderlyingTargetHom {alg alg' : T.Algebra}
-    (φ : alg ⟶ alg') :
-    (emUnderlyingPairing alg).target ⟶ (emUnderlyingPairing alg').target where
-  app _ := φ.f
-  naturality _ _ _ := by
-    change (𝟙 alg.A) ≫ φ.f = φ.f ≫ (𝟙 alg'.A)
-    simp
-
-/-- Let T be a monad on C, φ : alg → alg′ an algebra morphism, and X ∈ Discrete PUnit. The
-component emUnderlyingTargetHom(φ)_X equals φ.f. -/
-@[simp]
-theorem emUnderlyingTargetHom_app {alg alg' : T.Algebra} (φ : alg ⟶ alg')
-    (X : Discrete PUnit.{1}) :
-    ((emUnderlyingTargetHom (T := T) φ).app X) = φ.f :=
-  rfl
-
-/-- For a monad T on C and algebra morphism φ : alg → alg′, the degree-zero bar map with identity
-forgotten right-module map and left-module map φ commutes with the action pairings. Its
-equation is b_0(φ) ≫ pairing_alg′ = pairing_alg ≫ target(φ), whose carrier form is T(φ.f) ≫
-alg′.a = alg.a ≫ φ.f. -/
-theorem emUnderlying_hq {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    barMap (𝟙 (emRightModule.postcomp T.forget)) (algebraLeftModuleHom φ) 0 ≫
-        (emUnderlyingPairing alg').pairing =
-      (emUnderlyingPairing alg).pairing ≫ emUnderlyingTargetHom φ := by
-  ext X
-  simp only [NatTrans.comp_app, barMap_app]
-  simp only [Functor.id_map]
-  simp only [algebraLeftModuleHom_f_app, Algebra.id_f,
-    NatTrans.id_app, Category.comp_id,
-    emUnderlyingTargetHom_app, emUnderlyingPairing_pairing_app]
-  exact φ.h
-
-/-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The two-sided bar map with
-identity on the forgotten free right module and algebra left-module map φ, together with the
-constant carrier target map, gives emUnderlyingAugmented(alg) → emUnderlyingAugmented(alg′)
-after evaluation at the unique point. -/
-noncomputable abbrev emUnderlyingHom {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    emUnderlyingAugmented alg ⟶ emUnderlyingAugmented alg' :=
-  resolutionHom φ
-
-/-- For a monad T on C and algebra morphism φ : alg → alg′, the underlying simplicial map of
-emUnderlyingHom(φ) equals algebraBarHom of the identity forgotten right-module map and φ. Its
-degree-n component acts on the algebra carrier by T(T^n(φ.f)). -/
-theorem emUnderlyingHom_left {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    (emUnderlyingHom φ).left =
-      algebraBarHom (𝟙 (emRightModule.postcomp T.forget)) φ :=
-  resolutionHom_left φ
-
-/-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The augmentation-target
-component of emUnderlyingHom(φ) equals the carrier morphism φ.f : alg.A → alg′.A. -/
-theorem emUnderlyingHom_right {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    (emUnderlyingHom φ).right = φ.f :=
-  resolutionHom_right φ
-
-/-- For a monad T on C and T-algebra alg, emUnderlyingHom(𝟙_alg) equals the identity augmented map
-of emUnderlyingAugmented(alg). This includes its simplicial component and its algebra-carrier
-target. -/
-theorem emUnderlyingHom_id (alg : T.Algebra) :
-    emUnderlyingHom (𝟙 alg) = 𝟙 (emUnderlyingAugmented alg) :=
-  resolutionHom_id alg
-
-/-- Let T be a monad on C and φ : alg₁ → alg₂, ψ : alg₂ → alg₃ algebra morphisms. Then
-emUnderlyingHom(φ) ≫ emUnderlyingHom(ψ) = emUnderlyingHom(φ ≫ ψ), as augmented simplicial maps
-of C. -/
-theorem emUnderlyingHom_comp {alg₁ alg₂ alg₃ : T.Algebra} (φ : alg₁ ⟶ alg₂)
-    (ψ : alg₂ ⟶ alg₃) :
-    emUnderlyingHom φ ≫ emUnderlyingHom ψ = emUnderlyingHom (φ ≫ ψ) :=
-  resolutionHom_comp φ ψ
-
-/-- For a monad T on C and algebra morphism φ : alg → alg′, the simplicial comparison
-e=emUnderlyingBarIso satisfies emUnderlyingHom(φ).left ≫ e_alg′.hom = e_alg.hom ≫
-resolutionHom(φ).left. It identifies the forgotten-free-module bar maps with the regular-right
-monadic bar maps. -/
-theorem emNaturality_left {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    (emUnderlyingHom φ).left ≫ (emUnderlyingBarIso alg').hom =
-      (emUnderlyingBarIso alg).hom ≫ (resolutionHom φ).left := by
-  rw [emUnderlyingHom_left]
-  change Functor.whiskerRight
-      (twoSidedBarHom (𝟙 (emRightModule.postcomp T.forget))
-        (algebraLeftModuleHom φ)) resolutionEvalPoint ≫
-      Functor.whiskerRight (twoSidedBarHom emModuleIso.hom (Iso.refl _).hom)
-        resolutionEvalPoint =
-    Functor.whiskerRight (twoSidedBarHom emModuleIso.hom (Iso.refl _).hom)
-        resolutionEvalPoint ≫
-      Functor.whiskerRight
-        (twoSidedBarHom (𝟙 (RightModule.regular T))
-          (algebraLeftModuleHom φ)) resolutionEvalPoint
-  rw [← Functor.whiskerRight_comp, ← Functor.whiskerRight_comp,
-    twoSidedBarHom_comp, twoSidedBarHom_comp, Iso.refl_hom, Iso.refl_hom,
-    Category.id_comp, Category.id_comp, Category.comp_id, Category.comp_id]
-
-/-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The target components of
-emUnderlyingHom(φ) and resolutionHom(φ) are equal. Both are the underlying map φ.f between the
-algebra carriers. -/
-theorem emNaturality_right {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    (emUnderlyingHom φ).right = (resolutionHom φ).right :=
-  rfl
-
-/-- For a monad T on C and a T-algebra alg, the simplicial projection of emAugmentedIso(alg).hom
-equals emUnderlyingBarIso(alg).hom. Thus the augmented comparison retains the specified
-forgotten-free-to-regular bar isomorphism. -/
-@[simp]
-theorem emAugmentedIso_hom_left (alg : T.Algebra) :
-    (emAugmentedIso alg).hom.left = (emUnderlyingBarIso alg).hom :=
-  rfl
-
-/-- Let T be a monad on C and alg=(A,a) a T-algebra. The augmentation-target component of
-emAugmentedIso(alg).hom is the identity on A. Both augmented bar descriptions use the same
-algebra carrier as target. -/
-@[simp]
-theorem emAugmentedIso_hom_right (alg : T.Algebra) :
-    (emAugmentedIso alg).hom.right = 𝟙 _ := by
-  have hA : (emAugmentedIso alg).hom.right =
-      resolutionEvalPoint.map ((emDataAugIso alg).hom.right) := rfl
-  have hB : (emDataAugIso alg).hom.right =
-      𝟙 (emUnderlyingPairing alg).toAugmented.right := rfl
-  rw [hA, hB]
-  exact Functor.map_id _ _
-
-/-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The augmented isomorphism
-e=emAugmentedIso satisfies emUnderlyingHom(φ) ≫ e_alg′.hom = e_alg.hom ≫ resolutionHom(φ). The
-equality includes both the simplicial naturality square and the identity comparisons on
-algebra-carrier targets. -/
-theorem emAugmented_naturality {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    emUnderlyingHom φ ≫ (emAugmentedIso alg').hom =
-      (emAugmentedIso alg).hom ≫ resolutionHom φ := by
-  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
-  · rw [Comma.comp_left, Comma.comp_left, emAugmentedIso_hom_left,
-      emAugmentedIso_hom_left]
-    exact emNaturality_left φ
-  · rw [Comma.comp_right, Comma.comp_right, emAugmentedIso_hom_right,
-      emAugmentedIso_hom_right, emNaturality_right φ]
-    exact (Category.comp_id _).trans (Category.id_comp _).symm
-
-end UnderlyingComparison
-
 section LiteralComparison
 
 /-- For a monad T on C, define evaluation (Discrete PUnit ⥤ T.Algebra) → T.Algebra at the unique
@@ -736,8 +436,8 @@ theorem emEvaluatedAugmented_left (alg : T.Algebra) :
 
 /-- Let T be a monad on C and alg=(A,a) a T-algebra. Apply T.forget to emEvaluatedAugmented(alg)
 to obtain an augmented simplicial object of C. Its degree-n carrier is T(T^n(A)) and its
-augmentation target is A. This evaluated-and-forgotten construction is compared with the bar
-of the forgotten right module by emLiteralIso. -/
+augmentation target is A. The comparison emLiteralIso identifies this evaluated-and-forgotten
+construction with the regular-right bar resolution. -/
 noncomputable def emLiteralAugmented (alg : T.Algebra) :
     SimplicialObject.Augmented C :=
   (SimplicialObject.Augmented.whiskeringObj _ _ T.forget).obj
@@ -785,11 +485,11 @@ noncomputable def emEvalForgetIso :
   Iso.refl _
 
 /-- Let T be a monad on C and alg a T-algebra. The simplicial object underlying
-emLiteralAugmented(alg) is isomorphic to emUnderlyingBar(alg). The comparison commutes
-evaluation with forgetting and then uses the two-sided bar isomorphism for postcomposition of
-the free right module by T.forget. -/
+emLiteralAugmented(alg) is isomorphic to resolutionBar(alg). The comparison commutes
+evaluation with forgetting and uses the two-sided bar isomorphism for postcomposition by
+T.forget; the forgotten free right module is the regular right module. -/
 noncomputable def emLiteralBarIso (alg : T.Algebra) :
-    (emLiteralAugmented alg).left ≅ emUnderlyingBar alg :=
+    (emLiteralAugmented alg).left ≅ resolutionBar alg :=
   (Functor.associator
     (twoSidedBar T emRightModule (algebraLeftModule alg))
     emEvalAlgebra T.forget) ≪≫
@@ -867,16 +567,18 @@ private theorem emDataForget_face_agree (alg : T.Algebra) (n : ℕ)
 
 /-- For a monad T on C, T-algebra alg, n ∈ ℕ, and discrete point X, the underlying morphism of the
 degree-n balanced augmentation of the free-algebra bar equals the degree-n augmentation of
-emUnderlyingPairing(alg) at X. Thus forgetting preserves the entire augmentation data in every
-degree. -/
+the regular-right balanced pairing of alg at X. Thus forgetting preserves the augmentation data
+in every degree. -/
 private theorem emDataForget_agree (alg : T.Algebra) (n : ℕ)
     (a : Discrete PUnit.{1}) :
     (((((emBalancedPairing (T := T) alg).toDataHom.app n).app a)).f) =
-      ((((emUnderlyingPairing (T := T) alg).toDataHom.app n).app a)) := by
+      (((BarRegularContraction.regularBalancedPairing
+          (algebraLeftModule alg)).toDataHom.app n).app a) := by
   induction n with
   | zero =>
     simp only [BalancedPairing.toDataHom_app_zero, emBalancedPairing_pairing_f,
-      emUnderlyingPairing_pairing_app] ; rfl
+      BarRegularContraction.regularBalancedPairing_pairing_app,
+      algebraLeftModule_action_app] ; rfl
   | succ n ih =>
     simp only [BalancedPairing.toDataHom_app_succ, NatTrans.comp_app,
       Algebra.comp_f, emDataForget_face_agree alg n a, ih] ; rfl
@@ -929,29 +631,29 @@ theorem emLiteralBarIso_hom_app (alg : T.Algebra) (Δ : SimplexCategoryᵒᵖ) :
   simp only [Category.comp_id]
 
 /-- For a monad T on C, T-algebra alg, and n ∈ ℕ, the augmentation maps of emLiteralAugmented(alg)
-and emUnderlyingAugmented(alg) at the opposite simplex [n] are equal. These maps come
-respectively from evaluating and forgetting the algebra bar and from the
-forgotten-right-module action pairing. -/
+and resolutionAugmented(alg) at the opposite simplex [n] are equal. These maps come
+respectively from evaluating and forgetting the algebra bar and from the regular-right
+balanced pairing. -/
 private theorem emLiteralHomAgree_app (alg : T.Algebra) (n : ℕ) :
     (emLiteralAugmented alg).hom.app (Opposite.op (SimplexCategory.mk n)) =
-      (emUnderlyingAugmented alg).hom.app
+      (resolutionAugmented alg).hom.app
         (Opposite.op (SimplexCategory.mk n)) := by
-  unfold emLiteralAugmented emEvaluatedAugmented emAugmented
-    emUnderlyingAugmented resolutionAugmented
+  unfold emLiteralAugmented emEvaluatedAugmented emAugmented resolutionAugmented
   simp only [SimplicialObject.Augmented.whiskeringObj_obj_hom_app_mk,
     BalancedPairing.toSimplicialAugmented_hom_app_mk]
   change T.forget.map (emEvalAlgebra.map
       ((emBalancedPairing alg).toDataHom.app n)) =
-    resolutionEvalPoint.map ((emUnderlyingPairing alg).toDataHom.app n)
+    resolutionEvalPoint.map
+      ((BarRegularContraction.regularBalancedPairing (algebraLeftModule alg)).toDataHom.app n)
   rw [emEvalAlgebra_map_app, emEvalPoint_map_app]
   exact emDataForget_agree alg n _
 
 /-- Let T be a monad on C and alg a T-algebra. The simplicial comparison emLiteralBarIso(alg),
 together with the identity on the augmentation target alg.A, defines emLiteralAugmented(alg) ≅
-emUnderlyingAugmented(alg). The equality of their augmentation components makes this an
+resolutionAugmented(alg). The equality of their augmentation components makes this an
 isomorphism of augmented simplicial objects. -/
 noncomputable def emLiteralIso (alg : T.Algebra) :
-    emLiteralAugmented alg ≅ emUnderlyingAugmented alg :=
+    emLiteralAugmented alg ≅ resolutionAugmented alg :=
   Comma.isoMk (emLiteralBarIso alg) (Iso.refl _) (by
     ext Δ
     simp only [NatTrans.comp_app, Functor.id_map]
@@ -961,23 +663,28 @@ noncomputable def emLiteralIso (alg : T.Algebra) :
     rw [hΔ, emLiteralHomAgree_app]
     have h1 : (emLiteralBarIso alg).hom.app
         (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)) =
-        𝟙 ((emUnderlyingAugmented alg).left.obj
+        𝟙 ((resolutionAugmented alg).left.obj
           (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len))) :=
       emLiteralBarIso_hom_app alg _
     rw [h1]
     simp only [Functor.id_obj, SimplexCategory.mk_len, Opposite.op_unop,
-      emUnderlyingAugmented_point, Functor.const_obj_obj,
-      emUnderlyingAugmented_left, emLiteralAugmented_point, Iso.refl_hom,
+      resolutionAugmented_point, Functor.const_obj_obj,
+      resolutionAugmented_left, emLiteralAugmented_point, Iso.refl_hom,
       Functor.map_id, NatTrans.id_app]
     exact (Category.id_comp _).trans (Category.comp_id _).symm)
 
-/-- For a monad T on C and T-algebra alg, composing emLiteralIso(alg) with emAugmentedIso(alg)
-gives an isomorphism emLiteralAugmented(alg) ≅ resolutionAugmented(alg). It compares the
-evaluated-and-forgotten Eilenberg–Moore bar with the regular-right monadic bar augmented to
-the algebra carrier. -/
-noncomputable def emLiteralResolutionIso (alg : T.Algebra) :
-    emLiteralAugmented alg ≅ resolutionAugmented alg :=
-  emLiteralIso alg ≪≫ emAugmentedIso alg
+/-- The literal EM comparison is the identity on the algebra-carrier augmentation target. -/
+@[simp]
+theorem emLiteralIso_hom_right (alg : T.Algebra) :
+    (emLiteralIso alg).hom.right = 𝟙 _ :=
+  rfl
+
+/-- The literal EM comparison is the identity on every degree carrier. -/
+@[simp]
+theorem emLiteralIso_hom_left_app (alg : T.Algebra) (Δ : SimplexCategoryᵒᵖ) :
+    (emLiteralIso alg).hom.left.app Δ = 𝟙 _ := by
+  change (emLiteralBarIso alg).hom.app Δ = 𝟙 _
+  exact emLiteralBarIso_hom_app alg Δ
 
 /-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. Evaluate the augmented free-bar
 map emHom(φ) at the unique point and apply T.forget. This gives an augmented map
@@ -1022,40 +729,6 @@ theorem emLiteralHom_comp {alg₁ alg₂ alg₃ : T.Algebra} (φ : alg₁ ⟶ al
   dsimp only [emLiteralHom, emEvaluatedAugmented, emLiteralAugmented]
   rw [← Functor.map_comp, ← Functor.map_comp, emHom_comp]
 
-/-- For a monad T on C and a T-algebra alg=(A,a), the target component of
-emLiteralResolutionIso(alg).hom is the identity on A. The evaluated-and-forgotten and regular
-monadic augmentations have the same algebra-carrier target. -/
-theorem emLiteralResolutionIso_hom_right (alg : T.Algebra) :
-    (emLiteralResolutionIso alg).hom.right = 𝟙 _ := by
-  have hA : (emLiteralResolutionIso alg).hom =
-      (emLiteralIso alg).hom ≫ (emAugmentedIso alg).hom := rfl
-  rw [hA, Comma.comp_right]
-  change (Iso.refl (emLiteralAugmented alg).right).hom ≫
-      resolutionEvalPoint.map
-        ((Iso.refl (emUnderlyingPairing alg).toAugmented.right).hom) = 𝟙 _
-  simp only [Iso.refl_hom, Functor.map_id]
-  exact Category.id_comp _
-
-/-- Let T be a monad on C, alg a T-algebra, and Δ a simplex. The forward Δ-component of
-emUnderlyingBarIso(alg) is the identity. The forgotten free right module and regular right
-module both have carrier functor T and action μ. -/
-private theorem emUnderlyingBarIso_hom_app_id (alg : T.Algebra)
-    (Δ : SimplexCategoryᵒᵖ) :
-    (emUnderlyingBarIso alg).hom.app Δ = 𝟙 _ := by
-  have hΔ : Δ = Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len) := by
-    obtain ⟨d⟩ := Δ
-    exact congrArg Opposite.op (SimplexCategory.mk_len d).symm
-  rw [hΔ, emUnderlyingBarIso_hom_app, emEvalPoint_map_app, barMap_app,
-    emModuleIso_hom_f_app, emModRefl_f_app]
-  simp only [Functor.map_id]
-  change 𝟙 ((emUnderlyingBar alg).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len))) ≫
-    𝟙 ((emUnderlyingBar alg).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len))) =
-    𝟙 ((emUnderlyingBar alg).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)))
-  simp only [Category.id_comp]
-
 /-- For a monad T on C, algebra morphism φ : alg → alg′, and simplex Δ, the Δ-component of
 emLiteralHom(φ).left equals the Δ-component of resolutionHom(φ).left. Both are the map induced
 by φ on the same underlying regular-right bar term. -/
@@ -1071,108 +744,62 @@ private theorem emLiteralHom_app_eq_resolutionHom_app {alg alg' : T.Algebra}
     twoSidedBarHom_app_app, algebraLeftModuleHom_f_app]
   rfl
 
-/-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The augmented isomorphism
-e=emLiteralResolutionIso satisfies emLiteralHom(φ) ≫ e_alg′.hom = e_alg.hom ≫
-resolutionHom(φ). This is naturality of the comparison on both simplicial and
-augmentation-target components. -/
+/-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The literal comparison
+satisfies emLiteralHom(φ) ≫ emLiteralIso(alg′).hom = emLiteralIso(alg).hom ≫ resolutionHom(φ).
+This is naturality on both simplicial and augmentation-target components. -/
 theorem emLiteralResolution_naturality {alg alg' : T.Algebra}
     (φ : alg ⟶ alg') :
-    emLiteralHom φ ≫ (emLiteralResolutionIso alg').hom =
-      (emLiteralResolutionIso alg).hom ≫ resolutionHom φ := by
+    emLiteralHom φ ≫ (emLiteralIso alg').hom =
+      (emLiteralIso alg).hom ≫ resolutionHom φ := by
   refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
-  · have hAL : (emLiteralResolutionIso alg).hom.left =
-        (emLiteralIso alg).hom.left ≫ (emAugmentedIso alg).hom.left := rfl
-    have hAL' : (emLiteralResolutionIso alg').hom.left =
-        (emLiteralIso alg').hom.left ≫ (emAugmentedIso alg').hom.left := rfl
-    have hLitL : (emLiteralIso alg).hom.left = (emLiteralBarIso alg).hom := rfl
-    have hLitL' : (emLiteralIso alg').hom.left =
-        (emLiteralBarIso alg').hom := rfl
-    rw [Comma.comp_left, Comma.comp_left, hAL, hAL', hLitL, hLitL',
-      emAugmentedIso_hom_left,
-      emAugmentedIso_hom_left]
+  · rw [Comma.comp_left, Comma.comp_left]
     ext Δ
-    have hΔ : Δ = Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len) := by
-      obtain ⟨d⟩ := Δ
-      exact congrArg Opposite.op (SimplexCategory.mk_len d).symm
-    rw [hΔ]
-    simp only [← resolutionAugmented_left, ← emUnderlyingAugmented_left]
-    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-      NatTrans.comp_app]
-    simp only [emLiteralBarIso_hom_app, emUnderlyingBarIso_hom_app_id,
-      emLiteralHom_left, resolutionHom_left, algebraBarHom,
-      Functor.whiskerRight_app]
-    change (emLiteralHom φ).left.app Δ ≫
-        𝟙 ((emLiteralAugmented alg').left.obj Δ) ≫
-        𝟙 ((emUnderlyingBar alg').obj Δ) =
-      (𝟙 ((emLiteralAugmented alg).left.obj Δ) ≫
-        𝟙 ((emUnderlyingBar alg).obj Δ)) ≫
-        (resolutionHom φ).left.app Δ
-    change (emLiteralHom φ).left.app Δ ≫
-        𝟙 ((emLiteralAugmented alg').left.obj Δ) ≫
-        𝟙 ((emLiteralAugmented alg').left.obj Δ) =
-      (𝟙 ((emLiteralAugmented alg).left.obj Δ) ≫
-        𝟙 ((emLiteralAugmented alg).left.obj Δ)) ≫
-        (resolutionHom φ).left.app Δ
-    simp only [Category.comp_id]
-    change (emLiteralHom φ).left.app Δ =
-      𝟙 ((resolutionAugmented alg).left.obj Δ) ≫
-        (resolutionHom φ).left.app Δ
-    simp only [Category.id_comp]
-    exact emLiteralHom_app_eq_resolutionHom_app φ _
+    rw [NatTrans.comp_app, NatTrans.comp_app,
+      emLiteralIso_hom_left_app, emLiteralIso_hom_left_app]
+    exact (Category.comp_id _).trans
+      ((emLiteralHom_app_eq_resolutionHom_app φ Δ).trans (Category.id_comp _).symm)
   · rw [Comma.comp_right, Comma.comp_right, emLiteralHom_right,
-      resolutionHom_right, emLiteralResolutionIso_hom_right alg,
-      emLiteralResolutionIso_hom_right alg']
+      resolutionHom_right, emLiteralIso_hom_right, emLiteralIso_hom_right]
     exact (Category.comp_id _).trans (Category.id_comp _).symm
 
 end LiteralComparison
-
-/-- The literal EM-to-resolution comparison is identity on each degree carrier. -/
-@[simp]
-theorem emLiteralResolutionIso_hom_left_app (alg : T.Algebra)
-    (Δ : SimplexCategoryᵒᵖ) :
-    (emLiteralResolutionIso alg).hom.left.app Δ = 𝟙 _ := by
-  change (emLiteralBarIso alg).hom.app Δ ≫
-    (emUnderlyingBarIso alg).hom.app Δ = 𝟙 _
-  rw [emLiteralBarIso_hom_app, emUnderlyingBarIso_hom_app_id]
-  change 𝟙 ((resolutionBar alg).obj Δ) ≫ 𝟙 ((resolutionBar alg).obj Δ) = 𝟙 _
-  exact Category.id_comp _
 
 section UnderlyingContraction
 
 /-- The extra degeneracy of the actual evaluated-and-forgotten EM bar.
 
-Transport the canonical regular resolution contraction through `emLiteralResolutionIso`.
+Transport the canonical regular resolution contraction through `emLiteralIso`.
 The source of this structure is the literal augmentation obtained by evaluating the
 algebra-valued bar and forgetting its algebra structure. -/
 noncomputable def emExtra (alg : T.Algebra) :
     SimplicialObject.Augmented.ExtraDegeneracy (emLiteralAugmented alg) :=
-  SimplicialObject.Augmented.ExtraDegeneracy.ofIso (emLiteralResolutionIso alg).symm
+  SimplicialObject.Augmented.ExtraDegeneracy.ofIso (emLiteralIso alg).symm
     (resolutionExtra alg)
 
 /-- The actual EM augmentation section is the monad unit at the algebra carrier. -/
 @[simp]
 theorem emExtra_s' (alg : T.Algebra) : (emExtra alg).s' = T.η.app alg.A := by
-  change (emLiteralResolutionIso alg).hom.right ≫ T.η.app alg.A ≫
-    (emLiteralResolutionIso alg).inv.left.app
+  change (emLiteralIso alg).hom.right ≫ T.η.app alg.A ≫
+    (emLiteralIso alg).inv.left.app
       (Opposite.op (SimplexCategory.mk 0)) = T.η.app alg.A
-  rw [emLiteralResolutionIso_hom_right]
+  rw [emLiteralIso_hom_right]
   change 𝟙 alg.A ≫ T.η.app alg.A ≫
-    (emLiteralResolutionIso alg).inv.left.app (Opposite.op (SimplexCategory.mk 0)) =
+    (emLiteralIso alg).inv.left.app (Opposite.op (SimplexCategory.mk 0)) =
       T.η.app alg.A
   rw [Category.id_comp]
   have hi := congrArg
     (fun f : emLiteralAugmented alg ⟶ emLiteralAugmented alg =>
       f.left.app (Opposite.op (SimplexCategory.mk 0)))
-    (emLiteralResolutionIso alg).hom_inv_id
-  change (emLiteralResolutionIso alg).hom.left.app
+    (emLiteralIso alg).hom_inv_id
+  change (emLiteralIso alg).hom.left.app
       (Opposite.op (SimplexCategory.mk 0)) ≫
-    (emLiteralResolutionIso alg).inv.left.app
+    (emLiteralIso alg).inv.left.app
       (Opposite.op (SimplexCategory.mk 0)) = 𝟙 _ at hi
-  rw [emLiteralResolutionIso_hom_left_app] at hi
+  rw [emLiteralIso_hom_left_app] at hi
   change 𝟙 (T.obj alg.A) ≫
-    (emLiteralResolutionIso alg).inv.left.app (Opposite.op (SimplexCategory.mk 0)) =
+    (emLiteralIso alg).inv.left.app (Opposite.op (SimplexCategory.mk 0)) =
       𝟙 (T.obj alg.A) at hi
-  have hinv : (emLiteralResolutionIso alg).inv.left.app
+  have hinv : (emLiteralIso alg).inv.left.app
       (Opposite.op (SimplexCategory.mk 0)) = 𝟙 (T.obj alg.A) :=
     (Category.id_comp _).symm.trans hi
   exact (congrArg (fun f : T.obj alg.A ⟶ T.obj alg.A => T.η.app alg.A ≫ f) hinv).trans
