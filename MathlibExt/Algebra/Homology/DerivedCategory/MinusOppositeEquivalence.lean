@@ -88,7 +88,7 @@ def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
         apply Quiver.Hom.unop_inj
         apply ObjectProperty.hom_ext
         exact ((opEquivalence C).counitIso.inv.naturality f.unop.hom).symm)
-  exact Equivalence.mk (minusToOppositePlus C) (oppositePlusToMinus C) unit counit
+  exact CategoryTheory.Equivalence.mk (minusToOppositePlus C) (oppositePlusToMinus C) unit counit
 
 /-- Bounded reflection preserves and reflects quasi-isomorphisms. -/
 theorem minusOppositePlusEquivalence_map_quasiIso_iff {K L : Minus C} (f : K ⟶ L) :
