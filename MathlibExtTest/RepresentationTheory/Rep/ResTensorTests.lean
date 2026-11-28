@@ -10,6 +10,7 @@ module
 
 import MathlibExt.RepresentationTheory.Rep.ResTensor
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Module.NatInt
 meta import Mathlib.Tactic.NormNum
 meta import Mathlib.Tactic.FinCases
 
@@ -53,13 +54,17 @@ private lemma positiveTwo (X : Rep ℤ G) (r : ℤ) (a b : X) :
     _ = e.symm (Rep.tensorPowObjPositiveCarrierEquiv X 0 (r ⊗ₜ[ℤ] a) ⊗ₜ[ℤ] b) :=
       Rep.tensorPowObjPositiveCarrierEquiv_succ_tmul X 0 (r ⊗ₜ[ℤ] a) b
     _ = e.symm (PiTensorProduct.tprod ℤ (fun _ : Fin 1 => r • a) ⊗ₜ[ℤ] b) :=
-      congrArg (fun z : (⨂[ℤ] _ : Fin 1, X.V) => e.symm (z ⊗ₜ[ℤ] b))
-        (Rep.tensorPowObjPositiveCarrierEquiv_zero_tmul X r a)
+      by
+        have hzero := Rep.tensorPowObjPositiveCarrierEquiv_zero_tmul X r a
+        simp only [int_smul_eq_zsmul] at hzero
+        exact congrArg (fun z : (⨂[ℤ] _ : Fin 1, X.V) => e.symm (z ⊗ₜ[ℤ] b)) hzero
     _ = _ := by
       apply e.symm_apply_eq.mpr
       rw [PiTensorProduct.finSnocEquiv_tprod]
-      have h : (fun j : Fin 1 => (Fin.cases (r • a) (fun _ : Fin 1 => b)) j.castSucc) =
-          (fun _ => r • a) := by
+      have h :
+          (fun j : Fin 1 =>
+            (Fin.cases (r • a) (fun _ : Fin 1 => b) : Fin 2 → X) j.castSucc) =
+          (fun _ : Fin 1 => r • a) := by
         funext j
         fin_cases j
         rfl
@@ -90,7 +95,9 @@ private lemma detector_tprod (x y : V) :
 
 example : (Rep.resFunctor (k := ℤ) inclusion).Monoidal := inferInstance
 
-example : (Functor.LaxMonoidal.ε (Rep.resFunctor (k := ℤ) inclusion)).hom (3 : ℤ) = 3 := rfl
+example :
+    ((Functor.LaxMonoidal.ε (Rep.resFunctor (k := ℤ) inclusion)).hom (3 : ℤ) : ℤ) =
+      (3 : ℤ) := rfl
 
 example : (Functor.LaxMonoidal.μ (Rep.resFunctor (k := ℤ) inclusion) A A).hom
     (v 0 ⊗ₜ[ℤ] v 1) = v 0 ⊗ₜ[ℤ] v 1 := rfl
