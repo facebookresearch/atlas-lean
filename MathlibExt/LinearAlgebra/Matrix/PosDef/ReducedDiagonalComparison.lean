@@ -17,7 +17,7 @@ public import MathlibExt.LinearAlgebra.Matrix.PosDef.MinkowskiReduced
 Let `Y = (y_{ij})` be a positive definite real symmetric `g × g` matrix that is reduced in the
 sense of Minkowski (`Matrix.IsMinkowskiReduced`). Then for every `n ∈ ℝ^g`
 
-`(g μ_g)⁻¹ ∑ᵢ y_{ii} n_i² ≤ ᵗn Y n`, with `μ_g = g^g (9/4)^((g-1)(g-2)/2)`
+`(g μ_g)⁻¹ ∑ᵢ y_{ii} n_i² ≤ ᵗn Y n`, with `μ_g = g^g (9/4)^((g-1)(g-2)/2)` (subtraction in `ℕ`)
 
 (`Matrix.IsMinkowskiReduced.inv_mul_sum_diag_mul_sq_le`). Minkowski's fundamental inequality
 `y_{11} ⋯ y_{gg} ≤ μ_g det Y`
@@ -38,7 +38,8 @@ variable {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ}
 
 /-- **Comparison of a reduced form with its diagonal.** Let `Y = (y_{ij})` be a positive definite
 real `g × g` matrix that is reduced in the sense of Minkowski, and
-`μ_g = g^g (9/4)^((g-1)(g-2)/2)` (`Matrix.minkowskiReducedConst`). Then for every `n ∈ ℝ^g`,
+`μ_g = g^g (9/4)^((g-1)(g-2)/2)`, with subtraction in `ℕ` (`Matrix.minkowskiReducedConst`; at
+`g = 0` the exponent is `0` and `μ₀ = 1`). Then for every `n ∈ ℝ^g`,
 `(g μ_g)⁻¹ ∑ᵢ y_{ii} n_i² ≤ ᵗn Y n`. -/
 public theorem inv_mul_sum_diag_mul_sq_le (hR : Y.IsMinkowskiReduced) (hY : Y.PosDef)
     (n : Fin g → ℝ) :
