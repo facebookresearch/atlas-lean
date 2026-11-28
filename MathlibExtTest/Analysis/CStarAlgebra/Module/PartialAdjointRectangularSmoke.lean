@@ -55,8 +55,27 @@ private def rightVector : DenselyDefinedRightPartialOperator.adjointDomain
     (boundedPartial rectangular) :=
   ⟨((0, Complex.I) : Pair), ⟨rectangular.adjoint ((0, Complex.I) : Pair), pairing _ _⟩⟩
 
-example : rectangular 1 = ((Complex.I, 1 + Complex.I) : Pair) := by
-  simp [rectangular, AdjointableOperator.add_apply, Product.inl_apply, Product.inr_apply]
+private theorem rectangular_one :
+    rectangular 1 = ((Complex.I, 1 + Complex.I) : Pair) := by
+  apply (WithCStarModule.equiv ℂᵐᵒᵖ (ℂ × ℂ)).injective
+  simp only [rectangular, AdjointableOperator.add_apply, smul_apply,
+    Product.inl_apply, Product.inr_apply]
+  change (Complex.I * 1 + (1 + Complex.I) * 0,
+    Complex.I * 0 + (1 + Complex.I) * 1) = (Complex.I, 1 + Complex.I)
+  simp
+
+private theorem rectangular_adjoint_apply (x : Pair) :
+    rectangular.adjoint x = star Complex.I * x.1 + star (1 + Complex.I) * x.2 := by
+  simp only [rectangular, AdjointableOperator.add_adjoint,
+    AdjointableOperator.smul_adjoint, add_apply, smul_apply]
+  change star Complex.I *
+      (Product.inl (B := ℂ) (E := ℂ) (F := ℂ)).adjoint x +
+    star (1 + Complex.I) *
+      (Product.inr (B := ℂ) (E := ℂ) (F := ℂ)).adjoint x = _
+  rw [Product.inl_adjoint_apply, Product.inr_adjoint_apply]
+
+example : rectangular 1 = ((Complex.I, 1 + Complex.I) : Pair) :=
+  rectangular_one
 
 example : DenselyDefinedRightPartialOperator.adjoint (boundedPartial rectangular)
     rightVector = 1 + Complex.I := by
@@ -67,9 +86,12 @@ example : DenselyDefinedRightPartialOperator.adjoint (boundedPartial rectangular
     (pairing rectangular (rightVector : Pair))
   rw [hv]
   change rectangular.adjoint ((0, Complex.I) : Pair) = _
-  norm_num [rectangular, AdjointableOperator.add_adjoint, AdjointableOperator.smul_adjoint,
-    ContinuousLinearMap.add_apply, smul_apply, Product.inl_adjoint_apply,
-    Product.inr_adjoint_apply, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+  calc
+    rectangular.adjoint ((0, Complex.I) : Pair) =
+        star Complex.I * 0 + star (1 + Complex.I) * Complex.I :=
+      rectangular_adjoint_apply _
+    _ = 1 + Complex.I := by
+      norm_num [Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 example : IsClosed (↑((DenselyDefinedRightPartialOperator.adjoint
     (boundedPartial rectangular)).graph) : Set (Pair × ℂ)) :=
@@ -85,10 +107,16 @@ example : ‖rectangular 1‖ ^ 2 = 3 := by
     apply MulOpposite.unop_injective
     change rightInner (B := ℂ) (1 + Complex.I) (1 + Complex.I) = 2
     norm_num [CStarModule.Right.rightInner_self, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
-  have hv : rectangular 1 = ((Complex.I, 1 + Complex.I) : Pair) := by
-    simp [rectangular, AdjointableOperator.add_apply, Product.inl_apply, Product.inr_apply]
-  rw [hv, WithCStarModule.prod_norm_sq, h1, h2]
-  norm_num
+  calc
+    ‖rectangular 1‖ ^ 2 = ‖((Complex.I, 1 + Complex.I) : Pair)‖ ^ 2 :=
+      congrArg (fun x : Pair => ‖x‖ ^ 2) rectangular_one
+    _ = ‖inner ℂᵐᵒᵖ (Complex.I : ℂ) Complex.I +
+        inner ℂᵐᵒᵖ (1 + Complex.I : ℂ) (1 + Complex.I)‖ :=
+      WithCStarModule.prod_norm_sq (A := ℂᵐᵒᵖ) (E := ℂ) (F := ℂ)
+        ((Complex.I, 1 + Complex.I) : Pair)
+    _ = 3 := by
+      rw [h1, h2]
+      norm_num
 
 private def scalar : AdjointableOperator.End ℂ ℂ :=
   (1 + Complex.I) • AdjointableOperator.id
@@ -131,7 +159,7 @@ private def regular : RegularOperator (B := ℂ) (E := ℂ) where
         have hc : star (1 + Complex.I : ℂ) * (1 + Complex.I) = 2 := by
           norm_num [Complex.ext_iff, Complex.mul_re, Complex.mul_im]
         rw [← mul_assoc, hc]
-        field_simp <;> ring
+        field_simp; ring
     rw [hr]
     exact dense_univ
 
