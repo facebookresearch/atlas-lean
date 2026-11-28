@@ -149,10 +149,10 @@ theorem measurable_minimalCladeSize (i : Fin n) : Measurable (minimalCladeSize (
 
 /-! ### Merging a set of blocks -/
 
-/-- Merge the blocks of `π` in `s` into one (`LambdaPartitionCoalescent.mergeParts`); nothing
+/-- Merge the blocks of `π` in `s` into one (`Finpartition.mergeParts`); nothing
 changes when `s` is not a nonempty set of blocks of `π`. -/
 private def merge (π : SamplePartition n) (s : Finset (Finset (Fin n))) : SamplePartition n :=
-  if h : s ⊆ π.parts ∧ s.Nonempty then mergeParts π s h.1 h.2 else π
+  if h : s ⊆ π.parts ∧ s.Nonempty then π.mergeParts s h.1 h.2 else π
 
 private lemma parts_merge {π : SamplePartition n} {s : Finset (Finset (Fin n))}
     (hs : s ⊆ π.parts) (hne : s.Nonempty) :
@@ -160,25 +160,12 @@ private lemma parts_merge {π : SamplePartition n} {s : Finset (Finset (Fin n))}
   rw [merge, dite_eq_left ⟨hs, hne⟩]
   rfl
 
-/-- The union of two or more blocks is not a block. -/
-private lemma sup_notMem_parts {π : SamplePartition n} {s : Finset (Finset (Fin n))}
-    (hs : s ⊆ π.parts) (h2 : 2 ≤ #s) : s.sup id ∉ π.parts := by
-  intro hmem
-  obtain ⟨A, hA, B, hB, hAB⟩ := one_lt_card.1 h2
-  have eA : A = s.sup id := by
-    obtain ⟨x, hx⟩ := π.nonempty_of_mem_parts (hs hA)
-    exact π.eq_of_mem_parts (hs hA) hmem hx (le_sup (f := id) hA hx)
-  have eB : B = s.sup id := by
-    obtain ⟨x, hx⟩ := π.nonempty_of_mem_parts (hs hB)
-    exact π.eq_of_mem_parts (hs hB) hmem hx (le_sup (f := id) hB hx)
-  exact hAB (eA.trans eB.symm)
-
 private lemma card_parts_merge {π : SamplePartition n} {s : Finset (Finset (Fin n))}
     (hs : s ⊆ π.parts) (h2 : 2 ≤ #s) :
     #(merge π s).parts + #s = #π.parts + 1 := by
   have hne : s.Nonempty := card_pos.1 (by omega)
   rw [merge, dite_eq_left ⟨hs, hne⟩]
-  exact card_mergeParts hs hne h2
+  exact Finpartition.card_mergeParts hs hne h2
 
 open scoped Classical in
 /-- The mergers of `π` are the partitions that merge a set of at least two of its blocks
@@ -631,7 +618,7 @@ private lemma toReal_cladeLaw (i : Fin n) : ∀ (k : ℕ) (π : SamplePartition 
       rw [h]
       simp
     have hCO : s.sup id ∉ (π.parts.erase {i}) \ s :=
-      fun h ↦ sup_notMem_parts hsp hs2 ((mem_sdiff.1 h).1 |> mem_of_mem_erase)
+      fun h ↦ Finpartition.sup_notMem_parts hsp hs2 ((mem_sdiff.1 h).1 |> mem_of_mem_erase)
     have herase : (merge π s).parts.erase {i} =
         insert (s.sup id) ((π.parts.erase {i}) \ s) := by
       rw [parts_merge hsp (card_pos.1 (by omega)), erase_insert_of_ne hC,
