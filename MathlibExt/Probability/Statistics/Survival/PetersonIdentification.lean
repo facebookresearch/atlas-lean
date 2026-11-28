@@ -203,8 +203,8 @@ theorem hazardMeasure_restrict_Iic_eq_of_censoredObsLaw_eq_of_atRisk [IsFiniteMe
 
 /-! ### The hazard determines the law -/
 
-/-- `F A = ∫_A F[s, ∞) dΛ(s)`: a finite measure `F` is recovered from its hazard measure and its
-tail masses `F[s, ∞)`. -/
+/-- `F A = ∫_A F[s, ∞) dΛ(s)` for every measurable set `A`: a finite measure `F` is recovered from
+its hazard measure and its tail masses `F[s, ∞)`. -/
 theorem setLIntegral_measure_Ici_hazardMeasure (F : Measure ℝ) [IsFiniteMeasure F] {A : Set ℝ}
     (hA : MeasurableSet A) : ∫⁻ s in A, F (Ici s) ∂(hazardMeasure F) = F A := by
   rw [hazardMeasure, setLIntegral_withDensity_eq_setLIntegral_mul _

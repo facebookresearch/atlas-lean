@@ -292,7 +292,8 @@ theorem measurableSet_inter_le_singleJumpHistory
 
 variable {P : Measure Ω} [IsFiniteMeasure P]
 
-/-- **Marked compensator uniqueness for a single-jump history.** Let `Z` be a measurable process
+/-- **Marked compensator uniqueness for a single-jump history.** On a finite measure space `P`, let
+`Z` be a measurable process
 with values in a measurable space with measurable singletons, with `Z u = z₀` exactly when `u < X`,
 frozen from `X` on, and `ℱ = singleJumpHistory`. On a countably generated mark space, two
 compensating random measures `A`, `A'` of the same marked process `N` (finite measures; for every

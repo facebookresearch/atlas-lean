@@ -57,10 +57,10 @@ noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a :
 noncomputable def scaleSurvival (p : ℕ → ℝ) (a : ℕ) (u : ℝ) : ℕ → ℝ :=
   Function.update p a (exp u * p a)
 
-/-- **Hamilton's survival sensitivity** (Hamilton 1966, eq. (8)). With `p_a > 0`, `m_x ≥ 0`,
-some `m_x > 0` for `1 ≤ x ≤ N`, and `r` a root of the Euler–Lotka equation, the root `R(u)` of
-the equation after shifting `ln p_a` by `u` exists near `u = 0`, equals `r` at `0`, and has
-derivative `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T` there.
+/-- **Hamilton's survival sensitivity** (Hamilton 1966, eq. (8)). With `p_x > 0` for every age
+`x`, `m_x ≥ 0`, some `m_x > 0` for `1 ≤ x ≤ N`, and `r` a root of the Euler–Lotka equation, the
+root `R(u)` of the equation after shifting `ln p_a` by `u` exists near `u = 0`, equals `r` at
+`0`, and has derivative `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T` there.
 
 Sources: Hamilton (1966), eq. (8); Baudisch (2005), eq. (4a). -/
 public theorem_wanted hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
