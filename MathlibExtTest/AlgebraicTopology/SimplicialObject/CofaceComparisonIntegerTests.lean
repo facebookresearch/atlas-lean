@@ -1,0 +1,111 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.AlgebraicTopology.SimplicialObject.CofacePrecomposition
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Tactic
+
+/-!
+# Integer coface comparisons and cup coefficients
+
+The constant cosimplicial integer module has alternating differential zero in degree
+zero and identity in degree one. Doubling and tripling give actual coface comparisons;
+negation gives a degreewise isomorphism. The front/back cup product takes `2 ⊗ 3` to `6`,
+and its coefficient square multiplies the two comparison scalars. Forgetting scalars
+exercises alternating-functor transport to abelian groups.
+-/
+
+@[expose] public section
+noncomputable section
+
+open CategoryTheory AlgebraicTopology MonoidalCategory
+open AlgebraicTopology.CosimplicialCup
+open scoped TensorProduct
+
+namespace CofaceComparisonIntegerTests
+
+private abbrev C := ModuleCat.{0} ℤ
+private abbrev Z := ModuleCat.of ℤ ℤ
+private abbrev A : CosimplicialObject C := (CategoryTheory.Functor.const SimplexCategory).obj Z
+private abbrev K := AlternatingCofaceMapComplex.obj A
+
+private def scalarComparison (k : ℤ) : CofaceComparison A A where
+  app _ := k • 𝟙 Z
+  coface _ _ := by
+    change (𝟙 Z) ≫ (k • 𝟙 Z) = (k • 𝟙 Z) ≫ 𝟙 Z
+    simp
+
+private def negation : CofaceIso A A where
+  app _ :=
+    { hom := -𝟙 Z
+      inv := -𝟙 Z
+      hom_inv_id := by simp
+      inv_hom_id := by simp }
+  coface _ _ := by
+    change (𝟙 Z) ≫ (-𝟙 Z) = (-𝟙 Z) ≫ 𝟙 Z
+    simp
+
+private def productPiece (n : ℕ) :
+    A.obj (SimplexCategory.mk n) ⊗ A.obj (SimplexCategory.mk n) ⟶
+      A.obj (SimplexCategory.mk n) :=
+  ModuleCat.ofHom (TensorProduct.lid ℤ ℤ).toLinearMap
+
+example : ((scalarComparison 2).alternatingMap.f 0).hom (1 : ℤ) = 2 := by
+  change (2 : ℤ) • (1 : ℤ) = 2
+  norm_num
+
+example : ((scalarComparison 2).alternatingMap.f 1).hom (3 : ℤ) = 6 := by
+  change (2 : ℤ) • (3 : ℤ) = 6
+  norm_num
+
+example : (negation.alternatingIso.hom.f 1).hom (7 : ℤ) = -7 := by
+  change -(7 : ℤ) = -7
+  rfl
+
+example : (negation.alternatingIso.inv.f 0).hom (-3 : ℤ) = 3 := by
+  change -(-3 : ℤ) = 3
+  norm_num
+
+example : K.d 0 1 = 0 := by
+  dsimp only [K, AlternatingCofaceMapComplex.obj]
+  rw [CochainComplex.of_d]
+  simp [AlternatingCofaceMapComplex.objD, A, Fin.sum_univ_succ]
+
+example : K.d 1 2 = 𝟙 Z := by
+  dsimp only [K, AlternatingCofaceMapComplex.obj]
+  rw [CochainComplex.of_d]
+  simp [AlternatingCofaceMapComplex.objD, A, Fin.sum_univ_succ]
+
+example : (awPair A A A productPiece 0 0 0 rfl).hom
+    ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 6 := by
+  change (TensorProduct.lid ℤ ℤ) ((2 : ℤ) ⊗ₜ[ℤ] (3 : ℤ)) = 6
+  norm_num
+
+private lemma productSquare (n : ℕ) :
+    ((scalarComparison 2).app n ⊗ₘ (scalarComparison 3).app n) ≫ productPiece n =
+      productPiece n ≫ (scalarComparison 6).app n := by
+  apply ModuleCat.Hom.ext
+  apply TensorProduct.ext
+  intro x y
+  simp [scalarComparison, productPiece, ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
+  ring
+
+example :
+    ((scalarComparison 2).app 0 ⊗ₘ (scalarComparison 3).app 1) ≫
+        awPair A A A productPiece 0 1 1 rfl =
+      awPair A A A productPiece 0 1 1 rfl ≫ (scalarComparison 6).app 1 :=
+  awPair_cofaceComparison (scalarComparison 2) (scalarComparison 3) (scalarComparison 6)
+    productPiece productPiece productSquare 0 1 1 rfl
+
+private abbrev U : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat
+
+example : ((alternatingFunctorIso U A).hom.f 1).hom (7 : ℤ) = 7 := by
+  rfl
+
+end CofaceComparisonIntegerTests
