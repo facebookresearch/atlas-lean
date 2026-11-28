@@ -295,7 +295,7 @@ example : orderedBasis basis pairWord = basisWord basis [1, 2] := by
 /-- The degree-one projection recovers the actual E10 generator. -/
 example :
     degreeOneProjection basis (UniversalEnvelopingAlgebra.ι R (basis 2)) = basis 2 := by
-  simpa only [LinearMap.comp_apply, LinearMap.id_apply] using
+  simpa only [LinearMap.comp_apply, LieHom.coe_toLinearMap, LinearMap.id_apply] using
     LinearMap.congr_fun (degreeOneProjection_comp_ι basis) (basis 2)
 
 /-- The two-generator word belongs to the actual second word-length stage. -/
@@ -317,7 +317,8 @@ example :
   constructor
   · exact UniversalEnvelopingAlgebra.ι_commutator_mem_degreeFiltration R M (basis 2) (basis 1)
   · rw [UniversalEnvelopingAlgebra.ι_mul_sub_mul_ι]
-    simpa only [LinearMap.comp_apply, LinearMap.id_apply, bracket_two_one] using
+    simpa only [LinearMap.comp_apply, LieHom.coe_toLinearMap, LinearMap.id_apply,
+      bracket_two_one] using
       LinearMap.congr_fun (degreeOneProjection_comp_ι basis) ⁅basis 2, basis 1⁆
 
 /-- Confluence applies at the later inversion (2,1) in [3,2,1], although
@@ -327,7 +328,6 @@ example :
       normalize basis [3, 1, 2] + normalizationInsertion basis [3] [] ⁅basis 2, basis 1⁆ := by
   have hfirst :
       List.adjacentInversion ([3, 2, 1] : List (Fin 4)) = some ([], 3, 2, [1]) := by decide
-  have hlater := normalize_adjacent_inversion basis [3] (2 : Fin 4) (1 : Fin 4) [] (by decide)
-  simpa only [List.append_cons, List.append_nil] using hlater
+  exact normalize_adjacent_inversion basis [3] (2 : Fin 4) (1 : Fin 4) [] (by decide)
 
 end MathlibExtTest.PBWNormalization
