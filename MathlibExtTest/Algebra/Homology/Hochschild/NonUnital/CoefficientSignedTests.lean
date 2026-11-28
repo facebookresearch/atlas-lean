@@ -90,9 +90,19 @@ example : ((complex left right commute).d 2 1).hom sourceWord =
       E 1 0 ⊗ₜ[ℤ] tailWord (E 0 1) :=
   signed_boundary
 
+private lemma boundaryCoordinate_tmul (m a : A) :
+    boundaryCoordinate (m ⊗ₜ[ℤ] tailWord a) = m 0 0 * a 0 0 := by
+  let tail := (entry 0 0).comp
+    (PiTensorProduct.subsingletonEquiv (R := ℤ) (s := fun _ : Fin 1 => A)
+      (0 : Fin 1)).toLinearMap
+  have h := TensorProduct.lift.tmul (f' := (entry 0 0).smulRight tail) m (tailWord a)
+  change boundaryCoordinate (m ⊗ₜ[ℤ] tailWord a) = (entry 0 0 m) • tail (tailWord a) at h
+  exact h.trans (by simp [tail, tailWord, entry])
+
 private lemma signed_boundary_coordinate : boundaryCoordinate signedBoundary = -1 := by
   rw [signedBoundary, map_add, map_sub]
-  simp [boundaryCoordinate, tailWord, entry, E]
+  rw [boundaryCoordinate_tmul, boundaryCoordinate_tmul, boundaryCoordinate_tmul]
+  norm_num [E]
 
 example : boundaryCoordinate (((complex left right commute).d 2 1).hom sourceWord) = -1 := by
   rw [signed_boundary]
@@ -119,13 +129,21 @@ example : unitizationLeft left (Unitization.mk (3, E 1 0)) (E 0 0) =
 example : ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom
     (((complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.f 2).hom sourceWord) =
       signedBoundary := by
-  have hx := LinearMap.congr_fun
+  have hword := LinearMap.congr_fun
     (congrArg ModuleCat.Hom.hom
-      ((complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.comm 2 1)) sourceWord
-  change ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom sourceWord =
-      ((complex left right commute).d 2 1).hom sourceWord at hx
-  change ((ModuleCat.Algebra.Hochschild.chainComplex ℤ A A).d 2 1).hom sourceWord =
-    signedBoundary
-  exact hx.trans signed_boundary
+      (complexIsoUnital_hom_f (k := ℤ) (A := A) (M := A) 2)) sourceWord
+  have hword' : ((complexIsoUnital (k := ℤ) (A := A) (M := A)).hom.f 2).hom sourceWord =
+      sourceWord := by
+    simpa only [ModuleCat.hom_id, LinearMap.id_apply] using hword
+  rw [hword', ModuleCat.Algebra.Hochschild.chainComplex_d,
+    sourceWord, ModuleCat.Algebra.Hochschild.boundary_tprod, Fin.sum_univ_three]
+  have hsign : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, hsign,
+    one_smul, neg_one_smul]
+  change (E 0 0 * E 0 1) ⊗ₜ[ℤ] tailWord (E 1 0) +
+      -(E 0 0 ⊗ₜ[ℤ] tailWord (E 0 1 * E 1 0)) +
+      (E 1 0 * E 0 0) ⊗ₜ[ℤ] tailWord (E 0 1) = signedBoundary
+  rw [first_product, middle_product, last_product]
+  simp only [signedBoundary, sub_eq_add_neg]
 
 end NonUnitalCoefficientSignedTests
