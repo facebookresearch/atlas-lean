@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Combinatorics.CanonicalLineInterlacing
 import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -76,7 +77,8 @@ example : (modelPolynomial 2).IsRoot (-(1 / 2 : ℝ) + offset) ∧
       simp [offset, Complex.norm_real, Real.norm_eq_abs]
 
 open Real in
-example : (∑ j ∈ Finset.range 2, arctan (((j : ℝ) + 1 / 2) / (√3 / 2))) = π / 2 := by
+private lemma model_two_phase :
+    (∑ j ∈ Finset.range 2, arctan (((j : ℝ) + 1 / 2) / (√3 / 2))) = π / 2 := by
   have hsq : (√(3 : ℝ)) ^ 2 = 3 := sq_sqrt (by norm_num)
   have h0 : (1 / 2 : ℝ) / (√3 / 2) = (√3)⁻¹ := by field_simp
   have h1 : (1 + 1 / 2 : ℝ) / (√3 / 2) = √3 := by
@@ -86,6 +88,29 @@ example : (∑ j ∈ Finset.range 2, arctan (((j : ℝ) + 1 / 2) / (√3 / 2))) 
     Nat.cast_one, zero_add]
   rw [h0, h1, arctan_inv_sqrt_three, arctan_sqrt_three]
   ring
+
+-- Identify the theorem's witness using the independent quadratic roots, then check its
+-- phase against the independent calculation and apply its bound to the lower root.
+open Real in
+example : ∃ t : ℝ, t = √3 / 2 ∧
+    (∑ j ∈ Finset.range 2, arctan (((j : ℝ) + 1 / 2) / t)) =
+      (∑ j ∈ Finset.range 2, arctan (((j : ℝ) + 1 / 2) / (√3 / 2))) ∧
+    |((-(1 / 2 : ℝ) - offset : ℂ).im)| ≤ t := by
+  obtain ⟨t, ht, hroot, hphase, hall⟩ := pBasis_zero_maximal_root_height 2 (by decide)
+  have hroots (z : ℂ) : (pBasis 2 0).IsRoot z ↔ (modelPolynomial 2).IsRoot z := by
+    simp only [Polynomial.IsRoot, pBasis_zero_eq_falling_products 2 (by decide),
+      eval_modelPolynomial, eval_add, eval_prod, eval_X, eval_C]
+    have hscale : ((Nat.factorial 2 : ℂ)⁻¹) ≠ 0 := by norm_num [Nat.factorial]
+    simp only [mul_eq_zero, hscale, false_or]
+  have height_eq : t = √3 / 2 := by
+    rcases (model_two_roots _).mp ((hroots _).mp hroot) with hz | hz
+    · simpa [offset, Complex.mul_im] using congrArg Complex.im hz
+    · have hneg : t = -(√3 / 2) := by
+        simpa [offset, Complex.mul_im] using congrArg Complex.im hz
+      linarith [show 0 ≤ √(3 : ℝ) / 2 by positivity]
+  have hlower : (pBasis 2 0).IsRoot (-(1 / 2 : ℝ) - offset) :=
+    (hroots _).mpr ((model_two_roots _).mpr (Or.inr rfl))
+  exact ⟨t, height_eq, hphase.trans model_two_phase.symm, (hall _ hlower).2⟩
 
 -- A client can turn the asymptotic conclusion into an eventual absolute error bound.
 example (β : ℕ → ℂ)
