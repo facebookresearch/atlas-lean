@@ -1,9 +1,8 @@
 # Ramification of $H_{a,b}$ at a prime is detected by the Hilbert symbol
 
-Let $a, b \in \mathbb{Q}^\times$ and let $p$ be a prime. Then $p$ ramifies in the quaternion algebra
-$H_{a,b}$ if and only if the $p$-adic Hilbert symbol $(a, b)_p$ of the images of $a$ and $b$ in
-$\mathbb{Q}_p$ equals $-1$, that is, if and only if $a x^2 + b y^2 = 1$ has no solution
-$x, y \in \mathbb{Q}_p$.
+Let $a, b \in \mathbb{Q}^\times$ and let $p$ be a prime. Then $p \in \Delta_{a,b}$, that is, $p$
+ramifies in the quaternion algebra $H_{a,b}$, if and only if the $p$-adic Hilbert symbol of the
+images of $a$ and $b$ in $\mathbb{Q}_p$ is $(a, b)_p = -1$.
 
 Write $N(x_0, x_1, x_2, x_3) = x_0^2 - a x_1^2 - b x_2^2 + ab x_3^2$ for the norm form of
 $H_{a,b} \otimes \mathbb{Q}_p$. By the local criterion for ternary forms with
@@ -26,17 +25,6 @@ only if $N$ is isotropic over $\mathbb{Q}_p$.
 This equivalence of splitting with a nontrivial zero of the norm form is Milne's Exercise IV.5.7(b),
 for a quaternion algebra over any field of characteristic not two, with the hint
 $\alpha\bar\alpha = N$ used above.
-
-## Depends on
-
-- [The ramified primes of the quaternion algebra $H_{a,b}$](quaternion-algebra-ramified-primes.md)
-- [The $p$-adic Hilbert symbol](../../../NumberTheory/p-adic-numbers/hilbert-symbol/padic-hilbert-symbol.md)
-
-## Proof depends on
-
-- [A diagonal ternary form has a nonzero zero exactly when $(-a_1 a_2, -a_1 a_3) = 1$](../../../NumberTheory/quadratic-forms-sums-of-squares/ternary-local-criteria/ternary-isotropy-via-norms.md), with $(a_1, a_2, a_3) = (1, -a, -b)$, for the isotropy of $z^2 - a x^2 - b y^2$ exactly when $(a, b)_p = 1$
-- [Anisotropy of the quaternion norm form reduces to a ternary form](forall-quaternary-norm-form-eq-zero-iff.md), to pass between the norm form and $z^2 - a x^2 - b y^2$
-- [Quaternion algebras with isotropic norm form split](nonempty-alg-equiv-matrix-of-norm-form-e.md), for the splitting when the norm form is isotropic
 
 ## Sources
 
