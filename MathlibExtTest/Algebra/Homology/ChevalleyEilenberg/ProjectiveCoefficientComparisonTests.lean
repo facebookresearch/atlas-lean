@@ -77,9 +77,10 @@ private def residue : R →+* ZMod 2 :=
   (Int.castRingHom (ZMod 2)).comp (RingHom.fst ℤ ℤ)
 private def coefficientMap : Uᵐᵒᵖ →+* ZMod 2 :=
   (residue.comp (UniversalEnvelopingAlgebra.augmentation R ℤ).toRingHom).fromOpposite
-    mul_comm
+    (fun x y => Commute.all _ _)
+private instance coefficientModule : Module Uᵐᵒᵖ V :=
+  Module.compHom V coefficientMap
 private def N : ModuleCat.{0} Uᵐᵒᵖ :=
-  letI : Module Uᵐᵒᵖ V := Module.compHom V coefficientMap
   ModuleCat.of Uᵐᵒᵖ V
 private abbrev M := rightCoefficients R ℤ N
 private abbrev C := rightEnvelopingCoefficientComplex R ℤ N
@@ -113,6 +114,7 @@ private lemma bracket_d_zero : differential R ℤ 0 = 0 := by
   apply AlternatingMap.ext
   intro v
   apply Subtype.ext
+  change (differential R ℤ 0 (exteriorPower.ιMulti R 1 v) : ExteriorAlgebra R ℤ) = 0
   rw [differential_coe, exteriorPower.ιMulti_apply_coe]
   simp only [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
     mul_one]
@@ -123,6 +125,7 @@ private lemma bracket_d_one : differential R ℤ 1 = 0 := by
   apply AlternatingMap.ext
   intro v
   apply Subtype.ext
+  change (differential R ℤ 1 (exteriorPower.ιMulti R 2 v) : ExteriorAlgebra R ℤ) = 0
   rw [differential_coe, exteriorPower.ιMulti_apply_coe]
   simp only [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
     Function.comp_apply, mul_one]
@@ -139,9 +142,11 @@ private lemma d21 : C.d 2 1 = 0 := by
   rfl
 
 private def cycleIso : C.cycles 1 ≅ C.X 1 :=
-  C.iCyclesIso 1 0 (by rfl) d10
+  C.iCyclesIso 1 0
+    ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl)) d10
 private def classIso : C.X 1 ≅ C.homology 1 :=
-  cycleIso.symm ≪≫ C.isoHomologyπ 2 1 (by rfl) d21
+  cycleIso.symm ≪≫ C.isoHomologyπ 2 1
+    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl)) d21
 
 private def word : ⋀[R]^1 ℤ := exteriorPower.ιMulti R 1 (fun _ => (1 : ℤ))
 private def z (m : M) : C.X 1 := word ⊗ₜ[R] m
@@ -223,8 +228,12 @@ private lemma class_map (m : M) :
   have h := congrArg (fun f : C.X 1 ⟶ C.homology 1 => f (z m)) classIso_naturality
   change HomologicalComplex.homologyMap φ 1 (classOf m) =
     classIso.hom ((φ.f 1).hom (z m)) at h
-  have hz : (φ.f 1).hom (z m) = z (swapValue m) :=
-    coefficientComplexMap_f_tmul R ℤ M (rightCoefficientsMap R ℤ swap) 1 word m
+  have hswap : rightCoefficientsMap R ℤ swap m = swapValue m := rfl
+  have hz : (φ.f 1).hom (z m) = z (swapValue m) := by
+    change ((coefficientComplexMap R ℤ M (rightCoefficientsMap R ℤ swap)).f 1).hom
+      (word ⊗ₜ[R] m) = word ⊗ₜ[R] swapValue m
+    simpa only [hswap] using
+      (coefficientComplexMap_f_tmul R ℤ M (rightCoefficientsMap R ℤ swap) 1 word m)
   rw [hz] at h
   exact h
 
