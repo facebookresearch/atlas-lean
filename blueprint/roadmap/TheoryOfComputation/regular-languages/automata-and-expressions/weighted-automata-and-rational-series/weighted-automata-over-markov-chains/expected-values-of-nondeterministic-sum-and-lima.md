@@ -24,7 +24,7 @@ for LimAvg-automata it gives approximation algorithms in exponential time instea
 
 ## Proof depends on
 
-None.
+- [Universality of min-plus weighted automata over the integers is undecidable](../tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md)
 
 ## Expansion
 
@@ -34,7 +34,7 @@ finite word has positive probability, so $\mathcal{A}$ is universal exactly when
 value, build $\mathcal{A}'$ with $\mathcal{A}'(w) = \min(\mathcal{A}(w), 0)$; then $\mathcal{A}$ is universal exactly when
 $\mathbb{E}(\mathcal{A}) = \mathbb{E}(\mathcal{A}')$. For LimAvg, connect the accepting states of $\mathcal{A}$ and $\mathcal{A}'$ back to
 their initial states by weight-$0$ transitions on a new letter; almost every infinite word then has value $\mathbb{E}(\mathcal{A})$,
-respectively $\mathbb{E}(\mathcal{A}')$, and the same comparison applies. A good expansion links a page for the undecidability of quantitative universality of Sum-automata with weights $-1$, $0$ and $1$ (Krob; Almagor, Boker and Kupferman).
+respectively $\mathbb{E}(\mathcal{A}')$, and the same comparison applies. The linked universality result is this problem: with integer values, $\mathcal{A}(w) < 1$ means $\mathcal{A}(w) \le 0$, and its automata are Sum-automata with every state final. A good expansion links a page for the almost-sure value used in the LimAvg step: under the uniform measure, almost every infinite word of the iterated automaton has limit-average value equal to the expected value of the original automaton.
 
 ## Sources
 
