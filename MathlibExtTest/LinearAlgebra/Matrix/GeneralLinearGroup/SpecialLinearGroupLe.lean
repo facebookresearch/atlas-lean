@@ -24,9 +24,26 @@ example (F : Type*) [Field F] (X : SpecialLinearGroup (Fin 2) F) :
   mem_closure_transvections X (fun x => Subgroup.subset_closure (Or.inl ⟨x, rfl⟩))
     (fun x => Subgroup.subset_closure (Or.inr ⟨x, rfl⟩))
 
--- `!![1, 1; 0, 1]` has order `ℓ` in `GL₂(𝔽_ℓ)`; it is a transvection.
+-- The transvection `!![1, 1; 0, 1]` of `GL₂(𝔽_ℓ)` satisfies `U(1) ^ ℓ = 1`.
 example (ℓ : ℕ) [Fact ℓ.Prime] :
     upperTransvection (1 : ZMod ℓ) ^ ℓ = 1 := by
   rw [upperTransvection_pow, ZMod.natCast_self, zero_mul]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_upperTransvection]
+  rw [coe_upperTransvection]
+  fin_cases i <;> fin_cases j <;> simp
+
+-- `!![1, 1; 0, 1]` has order exactly `ℓ` in `GL₂(𝔽_ℓ)`: it is not `1`, and `ℓ` is prime.
+example (ℓ : ℕ) [Fact ℓ.Prime] : orderOf (upperTransvection (1 : ZMod ℓ)) = ℓ := by
+  refine orderOf_eq_prime ?_ ?_
+  · rw [upperTransvection_pow, ZMod.natCast_self, zero_mul]
+    ext i j
+    rw [coe_upperTransvection]
+    fin_cases i <;> fin_cases j <;> simp
+  · intro h
+    have := congrArg (fun g : GL (Fin 2) (ZMod ℓ) => (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 1) h
+    rw [coe_upperTransvection, Units.val_one] at this
+    simp at this
+
+-- The upper transvection is Mathlib's transvection at `(0, 1)`.
+example (F : Type*) [Field F] (x : F) :
+    upperTransvection x = transvection 0 1 (by decide) x := rfl
