@@ -51,13 +51,15 @@ private def distancePreference (p : Interval) : OrdinalSinglePeaked (-1) 1 :=
 -- The endpoints tie when the peak is at zero; neither ties with zero.
 example : (distancePreference middle).order.le left right ∧
     (distancePreference middle).order.le right left := by
-  change -|(-1 : ℝ) - 0| ≤ -|(1 : ℝ) - 0| ∧ -|(1 : ℝ) - 0| ≤ -|(-1 : ℝ) - 0|
-  constructor <;> norm_num
+  rw [distancePreference, SinglePeakedProfile.toOrdinalSinglePeaked_le_iff_sub_nonneg,
+    SinglePeakedProfile.toOrdinalSinglePeaked_le_iff_sub_nonneg]
+  norm_num [distanceProfile, left, middle, right]
 
 example : (distancePreference middle).order.lt left middle ∧
     (distancePreference middle).order.lt right middle := by
-  change -|(-1 : ℝ) - 0| < -|(0 : ℝ) - 0| ∧ -|(1 : ℝ) - 0| < -|(0 : ℝ) - 0|
-  constructor <;> norm_num
+  rw [distancePreference, SinglePeakedProfile.toOrdinalSinglePeaked_lt_iff_sub_pos,
+    SinglePeakedProfile.toOrdinalSinglePeaked_lt_iff_sub_pos]
+  norm_num [distanceProfile, left, middle, right]
 
 -- A tie between the left endpoint and a peak at zero is not allowed.
 example : ¬ ∃ P : OrdinalSinglePeaked (-1) 1, P.peak = middle ∧ P.order.le middle left := by
@@ -101,7 +103,7 @@ example : peakRule.IsParetoOptimal := by
 
 open Classical in
 private noncomputable def reversedRule : OrdinalSinglePeaked.Rule Unit (-1) 1 := fun P =>
-  if (P ()).peak = middle then right else middle
+  if (P ()).order.lt right middle then right else middle
 
 -- Misreporting a right-end peak with true peak at zero improves the outcome.
 example : ¬ reversedRule.IsStrategyProof := by
@@ -112,12 +114,19 @@ example : ¬ reversedRule.IsStrategyProof := by
     intro j hj
     cases j
     exact (hj (Set.mem_singleton ())).elim
-  have hP : reversedRule P = right := ite_eq_left rfl
-  have hQ : reversedRule Q = middle := ite_eq_right right_ne_middle
+  have htrue : (P ()).order.lt right middle := by
+    change (distancePreference middle).order.lt right middle
+    rw [distancePreference, SinglePeakedProfile.toOrdinalSinglePeaked_lt_iff_sub_pos]
+    norm_num [distanceProfile, middle, right]
+  have hfalse : ¬ (Q ()).order.lt right middle := by
+    change ¬ (distancePreference right).order.lt right middle
+    rw [distancePreference, SinglePeakedProfile.toOrdinalSinglePeaked_lt_iff_sub_pos]
+    norm_num [distanceProfile, middle, right]
+  have hP : reversedRule P = right := ite_eq_left htrue
+  have hQ : reversedRule Q = middle := ite_eq_right hfalse
   apply h P () Q hoff
   rw [hP, hQ]
-  change -|(1 : ℝ) - 0| < -|(0 : ℝ) - 0|
-  norm_num
+  exact htrue
 
 private def splitProfile (i : Fin 2) : OrdinalSinglePeaked (-1) 1 :=
   if i = 0 then distancePreference middle else distancePreference right
@@ -129,14 +138,16 @@ example : ¬ OrdinalSinglePeaked.Rule.IsParetoOptimal (V := Fin 2) (fun _ => lef
   · intro i
     change (splitProfile i).order.le left right
     by_cases hi : i = 0
-    · rw [splitProfile, ite_eq_left hi]
-      change -|(-1 : ℝ) - 0| ≤ -|(1 : ℝ) - 0|
-      norm_num
-    · rw [splitProfile, ite_eq_right hi]
-      change -|(-1 : ℝ) - 1| ≤ -|(1 : ℝ) - 1|
-      norm_num
-  · change -|(-1 : ℝ) - 1| < -|(1 : ℝ) - 1|
-    norm_num
+    · rw [splitProfile, ite_eq_left hi, distancePreference,
+        SinglePeakedProfile.toOrdinalSinglePeaked_le_iff_sub_nonneg]
+      norm_num [distanceProfile, left, middle, right]
+    · rw [splitProfile, ite_eq_right hi, distancePreference,
+        SinglePeakedProfile.toOrdinalSinglePeaked_le_iff_sub_nonneg]
+      norm_num [distanceProfile, left, right]
+  · change (splitProfile 1).order.lt left right
+    rw [splitProfile, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), distancePreference,
+      SinglePeakedProfile.toOrdinalSinglePeaked_lt_iff_sub_pos]
+    norm_num [distanceProfile, left, right]
 
 example (f : OrdinalSinglePeaked.Rule Empty (-1) 1) : f.IsStrategyProof ∧ f.IsParetoOptimal := by
   refine ⟨?_, ?_⟩
