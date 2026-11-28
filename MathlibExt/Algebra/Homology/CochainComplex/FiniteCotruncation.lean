@@ -67,8 +67,8 @@ theorem finiteCotruncation_isZero (K : CochainComplex C ℕ) (q n : ℕ) (hn : q
     IsZero ((K.finiteCotruncation q).X n) :=
   K.isZero_stupidTrunc_X (upEmbedding q) n (by
     intro i hi
-    have hmem : n ∈ Set.range (upEmbedding q).f := ⟨i, hi⟩
-    have := (upEmbedding_range q n).1 hmem
+    have hval : (i : ℕ) = n := hi
+    have hbound := i.isLt
     omega)
 
 /-- Let C have zero morphisms and a zero object, and let K be a nonnegative
