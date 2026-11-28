@@ -122,29 +122,32 @@ This identity uses the two coefficient actions without requiring
 them to commute or to form scalar towers over k. -/
 theorem conjugation_coefficient_corner_entry (c : (Matrix I I A)ˣ) (m : M) (i j : I) :
     letI := Coefficients.leftModule A M I
-    letI := Coefficients.rightModule A M I
-    (c.inv • (op c.val • Matrix.singleLinearMap k b b m)) i j =
-      c.inv i b • (op (c.val b j) • m) := by
-  letI := Coefficients.leftModule A M I
   letI := Coefficients.rightModule A M I
-  rw [Coefficients.left_smul_apply]
+  let cv : Matrix I I A := c.val
+  let ci : Matrix I I A := c.inv
+  change (ci • (op cv • Matrix.single b b m)) i j =
+    ci i b • (op (cv b j) • m)
+  have hr (p : I) (hp : p ≠ b) : (op cv • Matrix.single b b m) p j = 0 := by
+    calc
+      _ = ∑ q : I, op (cv q j) • Matrix.single b b m p q :=
+        Coefficients.right_smul_apply A M I (op cv) (Matrix.single b b m) p j
+      _ = 0 := by
+        apply Finset.sum_eq_zero
+        intro q _
+        rw [Matrix.single_apply_of_row_ne hp.symm, smul_zero]
   have hz (p : I) (hp : p ≠ b) :
-    c.inv i p • (op c.val • Matrix.singleLinearMap k b b m) p j = 0 := by
-    have hr : (op c.val • Matrix.singleLinearMap k b b m) p j = 0 := by
+      ci i p • (op cv • Matrix.single b b m) p j = 0 := by
+    rw [hr p hp, smul_zero]
+  have hz' (q : I) (hq : q ≠ b) : op (cv q j) • Matrix.single b b m b q = 0 := by
+    rw [Matrix.single_apply_of_col_ne b b hq.symm, smul_zero]
+  calc
+    _ = ∑ p : I, ci i p • (op cv • Matrix.single b b m) p j :=
+      Coefficients.left_smul_apply A M I ci (op cv • Matrix.single b b m) i j
+    _ = ci i b • (op cv • Matrix.single b b m) b j := Fintype.sum_eq_single b hz
+    _ = ci i b • (∑ q : I, op (cv q j) • Matrix.single b b m b q) := by
       rw [Coefficients.right_smul_apply]
-      apply Finset.sum_eq_zero
-      intro q hq
-      rw [Matrix.singleLinearMap_apply]
-      simp only [hp, ite_false, smul_zero]
-    rw [hr, smul_zero]
-  rw [Fintype.sum_eq_single b hz]
-  have hz' (q : I) (hq : q ≠ b) : op (c.val q j) • Matrix.singleLinearMap k b b m b q = 0 := by
-    rw [Matrix.singleLinearMap_apply]
-    simp only [ite_true, hq, ite_false, smul_zero]
-  rw [Coefficients.right_smul_apply]
-  simp only [unop_op]
-  rw [Fintype.sum_eq_single b hz', Matrix.singleLinearMap_apply]
-  simp only [ite_true]
+    _ = ci i b • (op (cv b j) • m) := by
+      rw [Fintype.sum_eq_single b hz', Matrix.single_apply_same]
 
 variable (μ «λ» : J → A) (h : (∑ i, μ i * «λ» i) = 1)
 omit [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M] [Algebra k A] in
@@ -226,7 +229,7 @@ def normalizedFrameChainHomotopyAt :
       traceChainMapAt.{t} k A M I = 𝟙 (chainComplex k A (ULift.{max u v w z t} M)) := by
     rw [Category.comp_id, cornerChainMapAt_comp_trace]
   exact ((_root_.Homotopy.ofEq hf).symm.trans H).trans (_root_.Homotopy.ofEq hg)
-omit [Fintype J] [DecidableEq J] in
+omit [Fintype J] in
 
 /-- For x ∈ A and I = PUnit ⊕ J, the diagonal matrix E_bb(x),
 b = inl(*), equals the block matrix with x in its PUnit×PUnit block

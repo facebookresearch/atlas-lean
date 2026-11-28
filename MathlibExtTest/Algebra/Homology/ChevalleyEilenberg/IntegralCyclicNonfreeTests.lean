@@ -185,7 +185,10 @@ private lemma cyclic_one (a : A) (b : Fin 1 → A) :
     change (-1 : ℤ) * b 0 i j = -(b 0 i j)
     exact neg_one_mul _
   rw [hn, TensorProduct.neg_tmul] at h
-  simpa only [hb] using h
+  have he : a ⊗ₜ[R] PiTensorProduct.tprod R b =
+      a ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => b 0) :=
+    congrArg (fun t : Fin 1 → A => a ⊗ₜ[R] PiTensorProduct.tprod R t) hb
+  exact (congrArg (TensorPower.consCyclicOperator R A 1) he).trans h
 
 private lemma raw0_relation :
     raw0.comp (1 - TensorPower.consCyclicOperator R A 0) = 0 := by
@@ -212,11 +215,8 @@ private lemma raw1_relation :
 -- The only descent condition is the computed vanishing on the actual cyclic relation.
 private def quotientDesc (n : ℕ) (d : A ⊗[R] TensorPower R n A →ₗ[R] ℤ)
     (hd : d.comp (1 - TensorPower.consCyclicOperator R A n) = 0) : «Cλ».X n ⟶ Z :=
-  (PreservesCokernel.iso
-      (HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n) f).hom ≫
-    cokernel.desc
-      ((HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n).map f)
-      (ModuleCat.ofHom d) (by
+  (NonUnital.connesComplexXIsoCokernel R A n).hom ≫
+    cokernel.desc (f.f n) (ModuleCat.ofHom d) (by
       apply ModuleCat.hom_ext
       change d.comp (f.f n).hom = 0
       rw [NonUnital.connesComplex_levelMap R A n]
@@ -226,13 +226,26 @@ private lemma quotientDesc_projection (n : ℕ)
     (d : A ⊗[R] TensorPower R n A →ₗ[R] ℤ)
     (hd : d.comp (1 - TensorPower.consCyclicOperator R A n) = 0) :
     connesProjection R A n ≫ quotientDesc n d hd = ModuleCat.ofHom d := by
-  dsimp only [quotientDesc]
-  change (HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n).map
-      (cokernel.π f) ≫ _ = _
-  rw [← Category.assoc]
-  rw [PreservesCokernel.π_iso_hom
-    (HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n) f]
-  exact cokernel.π_desc _ _ _
+  let e : «Cλ».X n ≅ cokernel (f.f n) := NonUnital.connesComplexXIsoCokernel R A n
+  let t : cokernel (f.f n) ⟶ Z := cokernel.desc (f.f n) (ModuleCat.ofHom d) (by
+    apply ModuleCat.hom_ext
+    change d.comp (f.f n).hom = 0
+    rw [NonUnital.connesComplex_levelMap R A n]
+    exact hd)
+  have hπ : cokernel.π (f.f n) ≫ e.inv = connesProjection R A n := by
+    exact π_comp_cokernelComparison f
+      (HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n)
+  have hp : connesProjection R A n ≫ e.hom = cokernel.π (f.f n) := by
+    apply (cancel_mono e.inv).1
+    calc
+      (connesProjection R A n ≫ e.hom) ≫ e.inv = connesProjection R A n := by
+        simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      _ = cokernel.π (f.f n) ≫ e.inv := hπ.symm
+  change connesProjection R A n ≫ (e.hom ≫ t) = ModuleCat.ofHom d
+  calc
+    _ = (connesProjection R A n ≫ e.hom) ≫ t := (Category.assoc _ _ _).symm
+    _ = cokernel.π (f.f n) ≫ t := congrArg (fun q => q ≫ t) hp
+    _ = ModuleCat.ofHom d := cokernel.π_desc _ _ _
 
 private abbrev detector0 := quotientDesc 0 raw0 raw0_relation
 private abbrev detector1 := quotientDesc 1 raw1 raw1_relation
@@ -292,7 +305,12 @@ private lemma ce_boundary_value :
     (cyclicFullExterior_positive_boundary_factor R A 0 pair)
   have hn : -(detector0.hom (cyclicFullExterior R A 0
       (differential R A 1 (exteriorPower.ιMulti R 2 pair)))) = 1 := by
-    simpa only [map_neg, map_nsmul, Nat.zero_add, one_nsmul, bracket_value] using h
+    have h' := h
+    simp only [map_neg, map_nsmul, Nat.zero_add, one_nsmul] at h'
+    change -(detector0.hom (cyclicFullExterior R A 0
+      (differential R A 1 (exteriorPower.ιMulti R 2 pair)))) =
+        detector0.hom (cyclicTailProductUncurry R A 0 pair) at h'
+    exact h'.trans bracket_value
   calc
     _ = -(-(detector0.hom (cyclicFullExterior R A 0
         (differential R A 1 (exteriorPower.ιMulti R 2 pair))))) := (neg_neg _).symm
