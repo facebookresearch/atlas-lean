@@ -20,6 +20,8 @@ disjoint registers, the counter reads their output qubits and flips a target whe
 them are set, and an output swap moves the target to qubit `0`. On a state vanishing on the
 counter work cells and target, the counter followed by the swap accepts with the Born weight of
 the basis states where at least `T` copy outputs are set.
+Every assembled gate is well formed when every original gate is well formed on `n + m + a`
+wires and `n + m + a > 0`.
 
 This file defines the circuit and its layout facts only; the identity of its acceptance
 probability with the threshold operator is a later module.
@@ -86,8 +88,8 @@ private theorem kfoldBlockEq {w i i' r r' : ℕ} (hw : 0 < w)
   cases h1
   exact ⟨rfl, by omega⟩
 
-/-- Block growth: `i * w + w` fits in `k * w` for `i < k`.
-Uses `hi` for the copy bound. -/
+/-- The definitional inequality obtained by unfolding `kfoldWorkBase` (the slot
+    bound itself is proved by `kfoldCopyPos_mem`). -/
 private theorem kfoldBlockLe {w i k : ℕ} (hi : i < k) :
     i * w + w ≤ k * w := by
   have h := Nat.mul_le_mul_right w (show i + 1 ≤ k by omega)
@@ -99,7 +101,8 @@ private theorem kfoldWorkBase_ge {k n m a : ℕ} :
   simp only [kfoldWorkBase]
   grind
 
-/-- Copy positions are injective on the verifier register. -/
+/-- For a copy index `i < k` and local wires `q < n + m + a`, copy positions are
+    injective within that copy. -/
 theorem kfoldCopyPos_injOn {k n m a i : ℕ} (hi : i < k) :
     ∀ q q', q < n + m + a → q' < n + m + a → q ≠ q' →
       kfoldCopyPos k n m a i q ≠ kfoldCopyPos k n m a i q' := by
@@ -111,7 +114,8 @@ theorem kfoldCopyPos_injOn {k n m a i : ℕ} (hi : i < k) :
   all_goals have hleM : i * m + m ≤ k * m := kfoldBlockLe hi
   all_goals omega
 
-/-- Copy positions lie between the input register and the counter. -/
+/-- For `i < k` and `q < n + m + a`, the copy position lies in
+    `[n, kfoldWorkBase k n m a)`. -/
 theorem kfoldCopyPos_mem {k n m a i q : ℕ} (hi : i < k) (hq : q < n + m + a) :
     n ≤ kfoldCopyPos k n m a i q ∧ kfoldCopyPos k n m a i q < kfoldWorkBase k n m a := by
   simp only [kfoldCopyPos]
@@ -123,7 +127,8 @@ theorem kfoldCopyPos_mem {k n m a i q : ℕ} (hi : i < k) (hq : q < n + m + a) :
     kfoldWorkBase_ge
   all_goals exact ⟨by omega, by omega⟩
 
-/-- Distinct copies use disjoint positions. -/
+/-- For distinct copy indices `i, i' < k` and local wires `q, q' < n + m + a`,
+    the position sets of the two copies are disjoint. -/
 theorem kfoldCopyPos_ne {k n m a i i' q q' : ℕ} (hi : i < k) (hi' : i' < k) (hii' : i ≠ i')
     (hq : q < n + m + a) (hq' : q' < n + m + a) :
     kfoldCopyPos k n m a i q ≠ kfoldCopyPos k n m a i' q' := by
@@ -340,7 +345,8 @@ private theorem kfoldSwapWf {k n m a : ℕ} {g : QGate}
       QuantumGates.thresholdWork]
     omega
 
-/-- Every gate of the `k`-fold verifier is well formed. -/
+/-- Every gate of the `k`-fold verifier is well formed when every original gate is
+    well formed on `n + m + a` wires and `n + m + a > 0`. -/
 theorem kfoldGates_wellFormed {k T n m a : ℕ} {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed (n + m + a) g) (hN : 0 < n + m + a) :
     ∀ g ∈ kfoldGates k T n m a gs, QGateWellFormed (n + k * m + kfoldAncilla k n a) g := by
@@ -405,9 +411,10 @@ private theorem flip_involutive {N k T : ℕ}
     simp only [ite_eq_left hc, hcount, QuantumGates.flipBit_flipBit]
   · simp only [ite_eq_right hc]
 
-/-- **Counter readout.** On a state vanishing whenever the target or a work cell is set, the
-counter followed by the output swap accepts with the Born weight of the basis states in which at
-least `T` counter inputs are set. -/
+/-- **Counter readout.** On a state vanishing whenever the target or a work cell is set, with an
+    injective layout whose addresses are all below `N` and a counter target distinct from
+    qubit `0`, the counter followed by the output swap accepts with the Born weight of the basis
+    states in which at least `T` counter inputs are set. -/
 theorem acceptProb_applyCircuit_thresholdCounterGates_outputSwap {N k T : ℕ}
     {L : Fin (k + 1 + QuantumGates.thresholdWork k) → ℕ} (hL : Function.Injective L)
     (hLN : ∀ i, L i < N) (htgt : 0 < L (Fin.castAdd (QuantumGates.thresholdWork k) (Fin.last k)))
