@@ -169,8 +169,14 @@ theorem finiteResolution_X_one (a : R) (ha : IsLeftRegular a) :
 /-- The constructed finite resolution is degreewise projective, using the two
 free regular modules and the zero objects in every higher degree. -/
 def projectiveResolution (a : R) (ha : IsLeftRegular a) :
-    ProjectiveResolution (quotient.{u, v} R a) :=
-  ProjectiveResolution.ofPresentation (sequence.{u, v} R a)
+    ProjectiveResolution (quotient.{u, v} R a) := by
+  letI : Projective (sequence.{u, v} R a).X₁ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  letI : Projective (sequence.{u, v} R a).X₂ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  exact ProjectiveResolution.ofPresentation (sequence.{u, v} R a)
     (sequence_shortExact.{u, v} R a ha)
 
 /-- The differential of the projective resolution is the original right-linear
