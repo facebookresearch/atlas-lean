@@ -80,8 +80,9 @@ theorem convexOn_quadratic_of_posSemidef (hA : A.PosSemidef) :
     ((quadratic_jensen_gap A x y a b hab).symm ▸
       mul_nonneg (mul_nonneg ha hb) hq)
 
-/-- For strictly positive weights, the Jensen gap of a positive semidefinite quadratic
-vanishes exactly when the difference of the two points belongs to the kernel. -/
+/-- For strictly positive weights `a` and `b` with `a + b = 1`, the Jensen gap of a positive
+semidefinite quadratic form vanishes exactly when the difference of the two points belongs to
+its kernel. -/
 theorem quadratic_jensen_gap_eq_zero_iff (hA : A.PosSemidef) (x y : n → ℝ) {a b : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     a * (x ⬝ᵥ (A *ᵥ x)) + b * (y ⬝ᵥ (A *ᵥ y)) -
