@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public
-import MathlibExt.CategoryTheory.HomologicalComplex.FunctorRelativeResolutionComparison.Coherence
+public import MathlibExt.CategoryTheory.HomologicalComplex.FunctorRelativeResolutionComparison.Coherence
 public import MathlibExt.CategoryTheory.Monad.AdjunctionBarRelativeResolution
 public import Mathlib.CategoryTheory.Adjunction.Limits
 
@@ -140,8 +139,8 @@ def freeBarResolutionComparison (adj : F ⊣ U) (M Y : D) (P : ChainComplex D �
 
 omit [HasZeroObject C] in
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels,
-and let `F : C → D` be left adjoint to additive `U : D → C`. For a `U`-split augmentation `β : P
-→ Y[0]` and `f : M → Y`,
+and let `F : C → D` be left adjoint to additive `U : D → C` . For a `U` -split augmentation
+`β : P → Y[0]` and `f : M → Y` ,
 the comparison satisfies `comparison_f ≫ β = ε_M ≫ f[0]`
 for the full bar counit augmentation `ε_M`. -/
 @[reassoc]
@@ -156,8 +155,8 @@ theorem freeBarResolutionComparison_augmentation (adj : F ⊣ U) (M Y : D) (P : 
     (fun n => adj.freeBarResolution_preservesKernel (P.d (n + 1) n)) f
 
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels,
-and let `F : C → D` be left adjoint to additive `U : D → C`. For a `U`-split augmentation `P →
-Y[0]`, any two chain maps
+and let `F : C → D` be left adjoint to additive `U : D → C` . For a `U` -split augmentation
+`P → Y[0]` , any two chain maps
 `Bar(M) → P` over the same `f : M → Y` are chain homotopic. -/
 def freeBarResolutionComparisonHomotopy (adj : F ⊣ U) (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)

@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public
-import MathlibExt.Algebra.Category.ModuleCat.RingHomInduction.BalancedRelativeResolutionComparison
+public import MathlibExt.Algebra.Category.ModuleCat.RingHomInduction.BalancedRelativeResolutionComparison
 public import MathlibExt.Algebra.Category.ModuleCat.BalancedTensor.Along
 public import Mathlib.Algebra.Homology.Additive
 
@@ -113,8 +112,8 @@ theorem balancedCoefficientChainMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ}
     ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex (.down ℕ)).map f ≫
         balancedCoefficientChainMap g P =
       balancedCoefficientChainMap g Q ≫
-        ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M').mapHomologicalComplex (.down
-          ℕ)).map f :=
+        ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M').mapHomologicalComplex
+          (.down ℕ)).map f :=
   NatTrans.mapHomologicalComplex_naturality (balancedCoefficientNatTrans.{v, m, z} g) f
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
@@ -134,8 +133,8 @@ and without exactness conditions on the complexes. -/
 theorem balancedCoefficientHomologyMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     {Q P : ChainComplex (ModuleCat.{z} R) ℕ} (f : Q ⟶ P) (n : ℕ) :
     homologyMap
-        (((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex (.down
-          ℕ)).map f) n ≫
+        (((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex
+          (.down ℕ)).map f) n ≫
         balancedCoefficientHomologyMap g P n =
       balancedCoefficientHomologyMap g Q n ≫
         homologyMap
@@ -181,8 +180,8 @@ theorem balancedBarComparisonHomologyMap_eq_nativeFreeBarMap (M : ModuleCat.{m} 
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For a right-module map `g : M →
-M′`, a split relative
+`T=max(u,v,w)` for the left-module resolution carrier world. For a right-module map `g : M → M′`
+, a split relative
 augmentation `P → Y[0]` and `f : N → Y`, the balanced comparison
 map commutes with the coefficient homology maps on the bar of `N`
 and on `P`. -/

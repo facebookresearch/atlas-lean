@@ -53,14 +53,14 @@ bar chain complex with `M` gives a nonnegative chain complex
 `M ⊗[R] Bar_φ(N)` in `ModuleCat_max(T,m)(ℤ)`. -/
 abbrev balancedFreeBarChain (M : ModuleCat.{m} Rᵐᵒᵖ) (N : ModuleCat.{max u v w} R) :
     ChainComplex (ModuleCat.{max u v w m} ℤ) ℕ :=
-  CategoryTheory.Adjunction.mappedFreeBarResolution (ModuleCat.BalancedTensor.functor.{0, v,
-    m, max u v w} ℤ R M)
+  CategoryTheory.Adjunction.mappedFreeBarResolution
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
     (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For an original `N :
-ModuleCat_w(R)`, first lifting `N`
+`T=max(u,v,w)` for the left-module resolution carrier world. For an original
+`N : ModuleCat_w(R)` , first lifting `N`
 to `T` and then forming its balanced bar chain gives a complex in
 `ModuleCat_max(T,m)(ℤ)`. -/
 abbrev balancedOriginalFreeBarChain (M : ModuleCat.{m} Rᵐᵒᵖ) (N : ModuleCat.{w} R) :
@@ -124,14 +124,14 @@ The relative comparison gives
 def balancedBarComparisonHomologyMap (M : ModuleCat.{m} Rᵐᵒᵖ)
     (N Y : ModuleCat.{max u v w} R) (P : ChainComplex (ModuleCat.{max u v w} R) ℕ)
     (β : P ⟶ (ChainComplex.single₀ (ModuleCat.{max u v w} R)).obj Y)
-    (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P Y β) (f : N ⟶
-      Y) (n : ℕ) :
+    (σ : Functor.AugmentationSplit (ModuleCat.restrictScalars.{max u v w} φ) P Y β) (f : N ⟶ Y)
+      (n : ℕ) :
     (balancedFreeBarChain.{u, v, w, m} φ M N).homology n ⟶
       (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
         P).homology n :=
   CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyMap
-    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v
-    w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N Y P β σ f n
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N Y P β σ f n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
@@ -146,8 +146,7 @@ theorem balancedBarComparisonHomologyMap_eq_of_augmentation (M : ModuleCat.{m} R
     (g : CategoryTheory.Adjunction.freeBarResolutionChain
       (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N ⟶ P)
     (hg : g ≫ β = CategoryTheory.Adjunction.freeBarResolutionAugmentation
-      (ModuleCat.induceRestrictScalarsAdj.{u, v,
-      w} φ) N ≫
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N ≫
       (ChainComplex.single₀ (ModuleCat.{max u v w} R)).map f) (n : ℕ) :
     balancedBarComparisonHomologyMap.{u, v, w, m} φ M N Y P β σ f n =
       homologyMap (((ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R
@@ -174,8 +173,8 @@ def balancedBarComparisonHomologyIso (M : ModuleCat.{m} Rᵐᵒᵖ)
       (Functor.mappedResolution (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
         P).homology n :=
   CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyIso
-    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v
-    w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
@@ -192,8 +191,8 @@ theorem balancedBarComparisonHomologyIso_hom (M : ModuleCat.{m} Rᵐᵒᵖ)
     (balancedBarComparisonHomologyIso.{u, v, w, m} φ M N P β σ hP n).hom =
       balancedBarComparisonHomologyMap.{u, v, w, m} φ M N N P β σ (𝟙 N) n :=
   CategoryTheory.Adjunction.freeBarResolutionComparisonHomologyIso_hom
-    (ModuleCat.BalancedTensor.functor.{0, v, m, max
-    u v w} ℤ R M) (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
+    (ModuleCat.BalancedTensor.functor.{0, v, m, max u v w} ℤ R M)
+      (ModuleCat.induceRestrictScalarsAdj.{u, v, w} φ) N P β σ hP n
 
 /-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
 homomorphism, and `M` a right `R`-module in universe `m`. Put
