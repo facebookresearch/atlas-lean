@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.TensorPower.ExteriorPermutationAction
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 public import MathlibExt.Combinatorics.Perm.EulerianProjectors
 public import MathlibExt.Combinatorics.Perm.EulerianRationalFamily
 
@@ -60,10 +61,10 @@ the action of eₙ⁽ⁿ⁾ satisfies eₙ⁽ⁿ⁾ ∘ F = F. -/
 theorem coefficientEulerian_top_exteriorAntisymmetrization (n : ℕ) :
     (coefficientRationalPermutationAction (k := k) (M := M) (V := V) n
       (Equiv.Perm.eulerianElement n n)).comp
-        (TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n)) =
-          TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n) := by
+        (TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n)) =
+          TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n) := by
   classical
-  let F := TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorAntisymmetrization k V n)
+  let F := TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorPower.toTensorPower k V n)
   have hsign (σ : Equiv.Perm (Fin n)) : (σ.sign : ℤ) * (σ.sign : ℤ) = 1 := by
     have hunit : σ.sign * σ.sign = 1 := by
       calc
@@ -107,8 +108,8 @@ when i = n and zero when i ≠ n. Thus the exterior image has Eulerian weight n.
 theorem coefficientEulerian_exteriorAntisymmetrization (n i : ℕ) :
     (coefficientRationalPermutationAction (k := k) (M := M) (V := V) n
       (Equiv.Perm.eulerianElement n i)).comp
-        (TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n)) =
-          if i = n then TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n) else 0 :=
+        (TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n)) =
+          if i = n then TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n) else 0 :=
             by
   by_cases hi : i = n
   · subst i
@@ -132,13 +133,14 @@ satisfies Λₙ(a) ∘ (id_M ⊗ Aₙ) = algebraMap(aⁿ) · (id_M ⊗ Aₙ). -/
 theorem coefficientConvolution_exteriorAntisymmetrization (n : ℕ) (a : ℚ) :
     (coefficientRationalPermutationAction (k := k) (M := M) (V := V) n
       (Equiv.Perm.eulerianLambda n a)).comp
-        (TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n)) =
-          algebraMap ℚ k (a ^ n) • TensorProduct.map LinearMap.id (exteriorAntisymmetrization k V n)
+        (TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n)) =
+          algebraMap ℚ k (a ^ n) •
+            TensorProduct.map LinearMap.id (exteriorPower.toTensorPower k V n)
             := by
   classical
   let n₀ : Fin (n + 1) := Fin.last n
   rw [Equiv.Perm.eulerianLambda_eq_sum, map_sum]
-  let F := TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorAntisymmetrization k V n)
+  let F := TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorPower.toTensorPower k V n)
   have hsum : (∑ j : Fin (n + 1),
       coefficientRationalPermutationAction (k := k) (M := M) (V := V) n
         (a ^ j.val • Equiv.Perm.eulerianElement n j.val)).comp F =
