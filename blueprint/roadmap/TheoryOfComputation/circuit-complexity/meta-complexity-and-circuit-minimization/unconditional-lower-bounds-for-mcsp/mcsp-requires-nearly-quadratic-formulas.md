@@ -16,6 +16,7 @@ Impagliazzo, Meka and Zuckerman showed that compositions of $r$ $q$-regular $\el
 Known unstated proof prerequisites needed before this node is ready for formalization:
 
 - Impagliazzo–Meka–Zuckerman formula shrinkage (Hirahara–Santhanam Theorem 28)
+- $q$-regular $\ell$-wise independent restrictions of $n$ variables can be sampled from $O(\ell \log n \log(1/q))$ random bits, each coordinate computable in time polynomial in the number of random bits (Alon–Babai–Itai, *J. Algorithms* 7(4), 1986; Hirahara–Santhanam, proof of Theorem 26)
 
 ## Depends on
 
@@ -24,7 +25,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-None.
+- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Sources
 

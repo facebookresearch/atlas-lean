@@ -8,7 +8,7 @@ Here "one-sided" means: on non-isomorphic pairs the algorithm never accepts, and
 
 ## Expansion
 
-Let $f_G(\tau)=\tau(G)$, computable in time polynomial in the length of $\tau$. The oracle inverter gives a machine $N$ with $\Pr_{\tau,s}[f_G(N^{\mathrm{MCSP}}(G,f_G(\tau),s))=f_G(\tau)]\ge 1/q(n)$. On input $(G,H)$, for $100q(n)$ trials pick $\tau$, compute $\tau(G)$, run $N^{\mathrm{MCSP}}(H,\tau(G),s)$ to get $\pi$, and accept if $\pi(H)=\tau(G)$. If $G\not\cong H$ no trial can succeed. If $G\cong H$, then $\tau(G)$ and $\tau(H)$ have the same distribution, so each trial succeeds with probability at least $1/q(n)$, and a Chernoff bound gives success probability above $1/2$.
+Let $f_G(\tau)=\tau(G)$, computable in time polynomial in the length of $\tau$. The oracle inverter gives a machine $N$ with $\Pr_{\tau,s}[f_G(N^{\mathrm{MCSP}}(G,f_G(\tau),s))=f_G(\tau)]\ge 1/q(n)$. On input $(G,H)$, for $100q(n)$ trials pick $\tau$, compute $\tau(G)$, run $N^{\mathrm{MCSP}}(H,\tau(G),s)$ to get $\pi$, and accept if $\pi(H)=\tau(G)$. If $G\not\cong H$ no trial can succeed. If $G\cong H$, then $\tau(G)$ and $\tau(H)$ have the same distribution, so each trial succeeds with probability at least $1/q(n)$; since the $100q(n)$ trials are independent, all of them fail with probability at most $(1-1/q(n))^{100q(n)}\le e^{-100}<1/2$, giving success probability above $1/2$.
 
 ## Depends on
 

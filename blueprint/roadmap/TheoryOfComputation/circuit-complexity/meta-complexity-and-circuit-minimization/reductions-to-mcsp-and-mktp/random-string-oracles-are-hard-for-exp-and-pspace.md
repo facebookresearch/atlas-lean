@@ -11,7 +11,7 @@ Let $\mathrm{KS}(x)=\min\{|d|+s : U(d)=x \text{ in space at most } s\}$, where $
 3. Every recursively enumerable set is $\le^{\mathrm{P/poly}}_{tt}$-reducible to $R_K$.
 4. $\mathrm{EXP}=\mathrm{NP}^{R_{\mathrm{Kt}}}$, $\mathrm{PSPACE}=\mathrm{ZPP}^{R_{\mathrm{KS}}}$, and $\mathrm{PSPACE}\subseteq\mathrm{P}^{R_K}$.
 
-The hardness statements hold for every dense set containing no strings of low complexity in the respective measure. In contrast, $R_{\mathrm{KS}}$ is not hard for PSPACE under logspace Turing reductions, so the reductions above cannot be made that weak.
+The hardness statements hold for every dense set containing no strings of low complexity in the respective measure.
 
 ## Expansion
 
@@ -45,4 +45,4 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Sources
 
-- Eric Allender, Harry Buhrman, Michal Koucký, Dieter van Melkebeek, Detlef Ronneburger, "Power from Random Strings", *SIAM Journal on Computing* 35(6), 2006, https://doi.org/10.1137/050628994 (Definitions 3 and 6, Theorems 7, 8 and 10 to 13, Corollary 9, numbering of the ECCC TR02-028 revision 1 edition; Proposition 5 of the journal version for the universal machine).
+- Eric Allender, Harry Buhrman, Michal Koucký, Dieter van Melkebeek, Detlef Ronneburger, "Power from Random Strings", *SIAM Journal on Computing* 35(6), 2006, https://doi.org/10.1137/050628994 (Definitions 3 and 6, Theorems 8 and 10 to 13, Corollary 9, numbering of the ECCC TR02-028 revision 1 edition; Proposition 5 of the journal version for the universal machine).

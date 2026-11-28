@@ -25,6 +25,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Proof depends on
 
 - [Dense KT-random oracles invert polynomial-time functions](kt-random-oracles-invert-polynomial-time-functions.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 
 ## Sources
 
