@@ -56,11 +56,18 @@ D. Tsichritzis, "The equivalence problem of simple programs", Journal of the ACM
 namespace MetaMathlibExt.Complexity.NPComplete.InequivalenceLoopProgramsWithoutNesting
 
 /-- An instruction `(op, x, y)`: `x ← y` (`op = 0`), `x ← x + 1` (`1`), `x ← 0` (`2`),
-`loop x` (`3`), or `end` (`4`). -/
+`loop x` (`3`), or `end` (`4`). The raw type is all of `ℕ × ℕ × ℕ`, not only the five opcodes:
+an opcode `≥ 5` is representable and changes nothing when run (`step` changes the store only
+for opcodes `0`, `1` and `2`), and the operands `x` and `y` may be any natural numbers;
+`WellFormed` requires opcodes `< 5` and operands `< n`. -/
 abbrev Instruction := ℕ × ℕ × ℕ
 
 /-- An instance: the number `n` of variables, the input variables `Y`, the output variable
-`x₀`, and the programs `P₁` and `P₂`. -/
+`x₀`, and the programs `P₁` and `P₂`. The raw type is any such tuple: `Y` is any list of
+natural numbers (an entry may repeat or be `≥ n`), `x₀` may be `≥ n`, and each program is any
+list of instructions (any opcodes and operands, and `loop` and `end` in any order);
+`WellFormed` requires `Y` without repetitions and with entries `< n`, `x₀ < n`, opcodes `< 5`,
+operands `< n` and, in each program, unnested, matched `loop`/`end` pairs. -/
 abbrev InequivalenceLoopProgramsInstance :=
   ℕ × List ℕ × ℕ × List Instruction × List Instruction
 
@@ -73,9 +80,14 @@ def step (s : ℕ → ℕ) (c : Instruction) : ℕ → ℕ :=
   | 2 => Function.update s c.2.1 0
   | _ => s
 
-/-- Runs a program on the store `s`. The second argument is `none` outside a loop and
-`some (x, b)` inside `loop x`, with `b` the body read so far; at the matching `end` the body
-runs `s x` times, `s` being the store on entering the loop. -/
+/-- Runs a program on the store `s` in one left-to-right scan. The second argument is `none`
+outside a loop and `some (x, b)` inside `loop x`, with `b` the body read so far. Outside a loop,
+opcode `3` starts an empty body for its variable `x`, and every other instruction is applied by
+`step` (an `end` there changes nothing). Inside a loop, every instruction other than `4` is
+buffered, a `3` included (as a body instruction it then changes nothing); at the `end` (`4`) the
+body runs `s x` times, `s` being the store on entering the loop, and the scan resumes outside
+the loop. At the end of the program the current store is returned: an unfinished body (a `loop`
+without its `end`) is discarded, so its instructions never run. -/
 def run : (ℕ → ℕ) → Option (ℕ × List Instruction) → List Instruction → ℕ → ℕ
   | s, _, [] => s
   | s, none, c :: p =>
