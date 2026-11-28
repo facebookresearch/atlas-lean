@@ -14,12 +14,13 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 
 /-!
-# A concrete regular real two-frame
+# A concrete regular real two-row matrix
 
 With four columns, the zeroth and second columns are `(1/2,0)` and `(0,1/2)`.
 The two row Gram values are `1/2`, the cross value is zero, and every column
-has squared norm `1/4`. The one-column boundary instead has row Gram values
-one and zero; the empty-column case is the zero frame.
+has squared norm `1/4`; these four columns form a tight frame for ℝ². The one-column
+boundary has row Gram values one and zero, and the empty-column case is the zero
+matrix. Those two boundary matrices are not frames for ℝ².
 -/
 
 @[expose] public section

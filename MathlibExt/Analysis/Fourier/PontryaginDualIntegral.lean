@@ -7,6 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`Mathlib/Analysis/Fourier/FourierTransform.lean` (Mathlib):
+Copyright (c) 2023 David Loeffler. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: David Loeffler
+-/
+
+/-
 Author: @toskua
 -/
 module
