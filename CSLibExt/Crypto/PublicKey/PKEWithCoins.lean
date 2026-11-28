@@ -60,7 +60,22 @@ structure PKEWithCoins (M PK SK C R : Type*) where
 
 namespace PKEWithCoins
 
-variable {M PK SK C R : Type*} [Fintype R] [Nonempty R]
+variable {M PK SK C R : Type*}
+
+section
+
+variable (gen : PMF (PK × SK)) (enc : PK → M → R → C) (dec : SK → C → Option M)
+
+/- Constructor projection rules for clients that do not unfold the scheme's projections. -/
+theorem mk_gen : (PKEWithCoins.mk gen enc dec).gen = gen := rfl
+
+theorem mk_enc : (PKEWithCoins.mk gen enc dec).enc = enc := rfl
+
+theorem mk_dec : (PKEWithCoins.mk gen enc dec).dec = dec := rfl
+
+end
+
+variable [Fintype R] [Nonempty R]
 
 /-- **Probabilistic encryption from explicit coins.** Keep key generation and decryption as given
 and map a fresh uniform coin from the finite nonempty space `R` through encryption. This scheme

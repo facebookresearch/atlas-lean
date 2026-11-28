@@ -29,15 +29,18 @@ open Framework
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
 open scoped BigOperators
 
-private noncomputable def switching : PKEWithCoins Bool Unit Bool (Bool × Bool) Bool where
-  gen := uniformOfFintype (Unit × Bool)
-  enc _ m r := (m, r)
-  dec sk c := if c.1 = sk ∧ c.2 = true then (if sk then some false else none) else some c.1
+private def switchingEnc (_ : Unit) (m r : Bool) : Bool × Bool := (m, r)
+
+private def switchingDec (sk : Bool) (c : Bool × Bool) : Option Bool :=
+  if c.1 = sk ∧ c.2 = true then (if sk then some false else none) else some c.1
+
+private noncomputable def switching : PKEWithCoins Bool Unit Bool (Bool × Bool) Bool :=
+  ⟨uniformOfFintype (Unit × Bool), switchingEnc, switchingDec⟩
 
 private theorem switching_error_fraction (sk m : Bool) :
-    ((Finset.univ.filter fun r => switching.dec sk (switching.enc () m r) ≠ some m).card : ℝ) /
+    ((Finset.univ.filter fun r => switchingDec sk (switchingEnc () m r) ≠ some m).card : ℝ) /
       Fintype.card Bool = if sk = m then (1 / 2 : ℝ) else 0 := by
-  have hc : (Finset.univ.filter fun r => switching.dec sk (switching.enc () m r) ≠ some m).card =
+  have hc : (Finset.univ.filter fun r => switchingDec sk (switchingEnc () m r) ≠ some m).card =
       if sk = m then 1 else 0 := by
     cases sk <;> cases m <;> decide
   rw [hc, Fintype.card_bool]
@@ -46,7 +49,7 @@ private theorem switching_error_fraction (sk m : Bool) :
 private theorem switching_max (kp : Unit × Bool) :
     (Finset.univ.sup' Finset.univ_nonempty fun m =>
       ((Finset.univ.filter fun r =>
-        switching.dec kp.2 (switching.enc kp.1 m r) ≠ some m).card : ℝ) / Fintype.card Bool) =
+        switchingDec kp.2 (switchingEnc kp.1 m r) ≠ some m).card : ℝ) / Fintype.card Bool) =
       1 / 2 := by
   obtain ⟨⟨⟩, sk⟩ := kp
   apply le_antisymm
@@ -58,9 +61,10 @@ private theorem switching_max (kp : Unit × Bool) :
     simp only [switching_error_fraction, eq_self, ite_true, le_refl]
 
 private theorem switching_correct_iff (δ : ℝ) : switching.DeltaCorrect δ ↔ 1 / 2 ≤ δ := by
-  rw [PKEWithCoins.deltaCorrect_iff_coinCount]
+  rw [PKEWithCoins.deltaCorrect_iff_coinCount, switching,
+    PKEWithCoins.mk_gen, PKEWithCoins.mk_enc, PKEWithCoins.mk_dec]
   simp only [switching_max]
-  simp only [switching, uniformOfFintype_apply, tsum_fintype, Fintype.card_prod,
+  simp only [uniformOfFintype_apply, tsum_fintype, Fintype.card_prod,
     Fintype.card_unit, Fintype.card_bool, Fintype.sum_prod_type, Fintype.sum_unique,
     Fintype.sum_bool]
   norm_num
@@ -71,25 +75,24 @@ example : ¬ switching.DeltaCorrect (1 / 4) := by
   rw [switching_correct_iff]
   norm_num
 
-private noncomputable def spreadToy (pk : Bool) : PKEWithCoins Unit Bool Unit Bool Bool where
-  gen := PMF.pure (pk, ())
-  enc k _ r := k && r
-  dec _ _ := some ()
+private def spreadEnc (pk : Bool) (_ : Unit) (r : Bool) : Bool := pk && r
 
-private theorem spreadToy_fiber_fraction (pk k c : Bool) :
-    ((Finset.univ.filter fun r => (spreadToy pk).enc k () r = c).card : ℝ) / Fintype.card Bool =
+private noncomputable def spreadToy (pk : Bool) : PKEWithCoins Unit Bool Unit Bool Bool :=
+  ⟨PMF.pure (pk, ()), spreadEnc, fun _ _ => some ()⟩
+
+private theorem spreadToy_fiber_fraction (k c : Bool) :
+    ((Finset.univ.filter fun r => spreadEnc k () r = c).card : ℝ) / Fintype.card Bool =
       if k then (1 / 2 : ℝ) else if c then 0 else 1 := by
-  have hc : (Finset.univ.filter fun r => (spreadToy pk).enc k () r = c).card =
+  have hc : (Finset.univ.filter fun r => spreadEnc k () r = c).card =
       if k then 1 else if c then 0 else 2 := by
-    cases pk <;> cases k <;> cases c <;> decide
+    cases k <;> cases c <;> decide
   rw [hc, Fintype.card_bool]
   cases k <;> cases c <;> norm_num
 
 private theorem spreadToy_spread_iff (pk : Bool) (γ : ℝ) :
     (spreadToy pk).GammaSpread γ ↔ (if pk then (1 / 2 : ℝ) else 1) ≤ (2 : ℝ) ^ (-γ) := by
-  rw [PKEWithCoins.gammaSpread_iff_coinCount]
-  have hgen : (spreadToy pk).gen = PMF.pure (pk, ()) := rfl
-  simp only [hgen, PMF.support_pure, Set.mem_singleton_iff, forall_eq]
+  rw [PKEWithCoins.gammaSpread_iff_coinCount, spreadToy, PKEWithCoins.mk_gen, PKEWithCoins.mk_enc]
+  simp only [PMF.support_pure, Set.mem_singleton_iff, forall_eq]
   constructor
   · intro h
     have hf := h () false
