@@ -50,7 +50,7 @@ private def boundary : ∀ n : ℕ, (⋀[ℚ]^(n + 1) ℚ) →ₗ[ℚ] (⋀[ℚ]
 
 private lemma boundary_comp (n : ℕ) :
     (boundary n).comp (boundary (n + 1)) = 0 := by
-  cases n <;> simp only [boundary, LinearMap.comp_zero, LinearMap.zero_comp]
+  cases n <;> simp only [boundary, LinearMap.comp_zero]
 
 private def K : ChainComplex (ModuleCat.{0} ℚ) ℕ :=
   ChainComplex.of (chainObject ℚ ℚ)
@@ -60,7 +60,8 @@ private def K : ChainComplex (ModuleCat.{0} ℚ) ℕ :=
 
 private lemma original_boundary :
     K.d 1 0 = ModuleCat.ofHom (boundary 0) := by
-  simp only [K, ChainComplex.of_d]
+  exact ChainComplex.of_d (chainObject ℚ ℚ)
+    (fun n => ModuleCat.ofHom (boundary n)) 0
 
 private def coordinates : ∀ n : ℕ, K.X n ≅ chainObject ℚ ℚ n
   | 0 => (LinearEquiv.smulOfNeZero (K := ℚ) (M := ⋀[ℚ]^0 ℚ)
@@ -94,15 +95,15 @@ end Transport
 section CoefficientAction
 
 private abbrev L := ℚ × ℚ
-local instance : LieRing L := LieRing.ofAssociativeRing
-local instance : LieAlgebra ℚ L := LieAlgebra.ofAssociativeAlgebra
+private instance : LieRing L := LieRing.ofAssociativeRing
+private instance : LieAlgebra ℚ L := LieAlgebra.ofAssociativeAlgebra
 local instance : LieRing (Module.End ℚ ℚ) := LieRing.ofAssociativeRing
 
 private def representation : L →ₗ⁅ℚ⁆ Module.End ℚ ℚ :=
   ((Algebra.lsmul ℚ ℚ ℚ).comp (AlgHom.fst ℚ ℚ ℚ)).toLieHom
 
-local instance : LieRingModule L ℚ := LieRingModule.compLieHom ℚ representation
-local instance : LieModule ℚ L ℚ := LieModule.compLieHom ℚ representation
+private instance : LieRingModule L ℚ := LieRingModule.compLieHom ℚ representation
+private instance : LieModule ℚ L ℚ := LieModule.compLieHom ℚ representation
 
 private def x : L := (1, 0)
 private def y : L := (0, 1)
