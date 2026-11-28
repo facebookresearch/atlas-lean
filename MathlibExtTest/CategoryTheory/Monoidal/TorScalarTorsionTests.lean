@@ -43,6 +43,8 @@ private abbrev X : C :=
   letI : Module S (ULift.{1} (ZMod 6)ᵐᵒᵖ) :=
     Module.compHom _ (Int.castRingHom (ZMod 6)).op
   ModuleCat.of S (ULift.{1} (ZMod 6)ᵐᵒᵖ)
+
+local instance : Module S X := X.isModule
 private abbrev U : C := ModuleCat.RegularElement.rightRegular.{0, 1} ℤ
 private abbrev Y : C := ModuleCat.RegularElement.quotient.{0, 1} ℤ 2
 
@@ -195,7 +197,7 @@ example : (coefficient (op (3 : ℤ))).hom (ULift.up (op (1 : ZMod 6))) ≠ 0 :=
 
 example : ¬Module.Flat S X := by
   intro hflat
-  letI := hflat
+  let := hflat
   have hr : IsRegular (op (6 : ℤ) : S) := IsRegular.of_ne_zero (by
     intro h
     have hz := congrArg MulOpposite.unop h
