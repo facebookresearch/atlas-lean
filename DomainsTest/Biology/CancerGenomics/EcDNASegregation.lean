@@ -158,7 +158,8 @@ theorem lineage_le_one (n k : ℕ) : lineage n k ≤ 1 := by
   rw [tsum_lineage] at h
   simpa using h
 
-/-- Exchanging the order of a double sum of nonnegative terms. -/
+/-- Exchanging the order of a double sum of nonnegative terms `F n k`, when every row `F n` is
+summable and so are the row sums `∑ₖ F n k`. -/
 theorem summable_and_tsum_comm {F : ℕ → ℕ → ℝ} (hF : ∀ n k, 0 ≤ F n k)
     (hrow : ∀ n, Summable (F n)) (hs : Summable fun n => ∑' k, F n k) :
     Summable (fun k => ∑' n, F n k) ∧ ∑' k, ∑' n, F n k = ∑' n, ∑' k, F n k := by
@@ -180,8 +181,9 @@ theorem singleCell_zero (k : ℕ) : singleCell k 0 = if k = 1 then 1 else 0 := b
   rw [singleCell, tsum_eq_single 0 fun n hn => by simp [hn]]
   simp [lineage]
 
-/-- Moments of the single-cell solution: `∑ₖ w_k N_k(t) = e^{-t} ∑ₙ (2t)ⁿ/n! · a_n` when
-`∑ₖ Pₙ(k) w_k = a_n`. -/
+/-- Moments of the single-cell solution at `t ≥ 0`: for weights `w ≥ 0` with `∑ₖ Pₙ(k) w_k = a_n`,
+if `∑ₙ (2t)ⁿ/n! · a_n` converges then so does `∑ₖ w_k N_k(t)`, and it equals
+`e^{-t} ∑ₙ (2t)ⁿ/n! · a_n`. -/
 theorem singleCell_moment {w a : ℕ → ℝ} (hw : ∀ k, 0 ≤ w k)
     (ha : ∀ n, ∑' k, lineage n k * w k = a n) {t : ℝ} (ht : 0 ≤ t)
     (hs : Summable fun n : ℕ => (2 * t) ^ n / n ! * a n) :
@@ -246,7 +248,7 @@ theorem hasDerivAt_series (k : ℕ) (t : ℝ) :
           (mul_le_mul h2 (lineage_le_one n k) hc0 (pow_nonneg (by linarith) _)) hA
     _ = (n : ℝ) * (2 * R) ^ (n - 1) * 2 / n ! := by ring
 
-/-- The single-cell series solves the mean equations. -/
+/-- The single-cell series solves the mean equations at every `t ≥ 0`. -/
 theorem hasDerivAt_singleCell (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (singleCell k) (-singleCell k t + 2 * ∑' i, singleCell i t * segregationProb i k)
       t := by
@@ -309,11 +311,11 @@ theorem isSolution_singleCell : IsSolution singleCell where
   summable _ ht := summable_singleCell ht
   hasDerivWithinAt k _ ht := (hasDerivAt_singleCell k ht).hasDerivWithinAt
 
-/-- From one cell with one copy, `M₁ ≡ 1` and `M₂(t) = 1 + t`. -/
+/-- From one cell with one copy, `M₁(t) = 1` and `M₂(t) = 1 + t` for `t ≥ 0`. -/
 example {t : ℝ} (ht : 0 ≤ t) : moment singleCell 1 t = 1 ∧ moment singleCell 2 t = 1 + t :=
   isSolution_singleCell.moment_of_single singleCell_zero ht
 
-/-- The initial second moment is finite, so it stays finite. -/
+/-- The initial second moment is finite, so it stays finite for `t ≥ 0`. -/
 example {t : ℝ} (ht : 0 ≤ t) : Summable fun k : ℕ => (k : ℝ) ^ 2 * singleCell k t := by
   refine isSolution_singleCell.summable_sq_mul (summable_of_ne_finset_zero (s := {1}) ?_) ht
   intro k hk
@@ -329,7 +331,7 @@ example {t : ℝ} (ht : 0 ≤ t) : copyNumberVariance singleCell t = t := by
   rw [isSolution_singleCell.copyNumberVariance_eq h2 ht, copyNumberVariance, h0.1, h0.2]
   ring
 
-/-- The population is `N(t) = e^t`. -/
+/-- The population is `N(t) = e^t` for `t ≥ 0`. -/
 example {t : ℝ} (ht : 0 ≤ t) : totalCount singleCell t = exp t := by
   have h0 : totalCount singleCell 0 = 1 := by simp [totalCount, singleCell_zero]
   rw [isSolution_singleCell.totalCount_eq ht, h0, one_mul]
