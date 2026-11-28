@@ -40,10 +40,14 @@ every clone; the clone sizes are independent.
 exponential interarrival times, whose counting process `PoissonProcess.count` is a Poisson
 process (`PoissonProcess.isPoissonProcess_count`). The clone size `cloneSize T X t` is the total
 size at time `t` of the lineages founded by the cells that arrived in `[0, t]`. It depends on the
-lineages only through their sizes at time `t`, so the model specifies these: given the arrival
-times, they are independent, the lineage founded at time `s` having Kendall's law
+lineages only through their sizes at time `t`, and the model assumes only what the source's
+process implies about these at each fixed time `t`: given the arrival times, they are
+independent, the lineage founded at time `s` having Kendall's law
 `LinearBirthDeath.prob b d (t - s)` of a linear birth–death process started from one cell. The
-model exists for every family of rates (`exists_isClonalSeeding`).
+model does not relate a lineage's sizes at different times, so it does not describe birth–death
+trajectories; the results concern one time at a time and need only these fixed-time laws. The
+model exists for all rates `λ_i > 0` and `b, d ≥ 0` (`exists_isClonalSeeding`); with
+`0 < d < b` it meets the hypotheses of the main theorem.
 
 **The proof.** The generating functional of the arrivals
 (`PoissonProcess.setLIntegral_prod_arrivalTime`) and Kendall's generating function of a lineage
@@ -68,7 +72,7 @@ determined by its generating function on `(0, 1)` (isolated zeros of analytic fu
 * `IsClonalSeeding.pgf_cloneSize`: the generating function of `y(t)`.
 * `hasDerivAt_meanSize`, `successProb_eq_div`: `ȳ' = r ȳ + λ` and `q = k / (ȳ + k)`.
 * `iIndepFun_cloneSize`: clones with independent data have independent sizes.
-* `exists_isClonalSeeding`: the model exists.
+* `exists_isClonalSeeding`: the fixed-time model exists for all rates `λ_i > 0` and `b, d ≥ 0`.
 
 ## References
 
@@ -97,9 +101,10 @@ lineage of age `u` evaluated at `z`. -/
 private noncomputable def lineageDenom (b d u z : ℝ) : ℝ :=
   b * (1 - z) * exp ((b - d) * u) + b * z - d
 
-/-- The probability generating function `E z^{X(u)} = 1 - (b - d) e^{(b-d)u} (1 - z) / D` of
-the size `X(u)` of a linear birth–death lineage of age `u` started from one cell, with
-`D = lineageDenom b d u z`. -/
+/-- The formula `1 - (b - d) e^{(b-d)u} (1 - z) / D`, `D = lineageDenom b d u z`. For
+`0 ≤ d < b`, `u ≥ 0` and `0 ≤ z ≤ 1` it is the probability generating function `E z^{X(u)}` of
+the size `X(u)` of a linear birth–death lineage of age `u` started from one cell
+(`hasSum_prob_mul_pow_lineagePGF`). -/
 private noncomputable def lineagePGF (b d u z : ℝ) : ℝ :=
   1 - (b - d) * exp ((b - d) * u) * (1 - z) / lineageDenom b d u z
 
@@ -188,13 +193,16 @@ private lemma tsum_prod_fin (n : ℕ) (f : Fin n → ℕ → ℝ≥0∞) :
 
 /-! ### Negative binomial generating function and uniqueness -/
 
-/-- The negative binomial success probability `q(t) = ρ / (ρ + e^{r t} - 1)` with
-`ρ = 1 - d / b` and `r = b - d`. -/
+/-- The formula `q(t) = ρ / (ρ + e^{r t} - 1)` with `ρ = 1 - d / b` and `r = b - d`. For
+`0 ≤ d < b` and `t ≥ 0` it lies in `(0, 1]` and is the success probability of the negative
+binomial law of the clone size in the seeding model (`IsClonalSeeding.measureReal_cloneSize`). -/
 noncomputable def successProb (b d t : ℝ) : ℝ :=
   (1 - d / b) / (1 - d / b + exp ((b - d) * t) - 1)
 
-/-- The mean clone size `ȳ(t) = (k / ρ) (e^{r t} - 1)` with `k = lam / b`, `ρ = 1 - d / b` and
-`r = b - d`. -/
+/-- The formula `ȳ(t) = (k / ρ) (e^{r t} - 1)` with `k = lam / b`, `ρ = 1 - d / b` and
+`r = b - d`. For `0 ≤ d < b` and `t ≥ 0` it is the mean clone size in the seeding model with
+`lam > 0` (`IsClonalSeeding.integral_cloneSize`). It does not cover the critical case `b = d`,
+where it is `0` (as `e^{r t} - 1 = 0`) rather than the critical mean `lam t`. -/
 noncomputable def meanSize (lam b d t : ℝ) : ℝ :=
   lam / b / (1 - d / b) * (exp ((b - d) * t) - 1)
 
@@ -262,7 +270,8 @@ lemma successProb_eq_div {lam b d t : ℝ} (hdb : d < b) (hb : 0 < b) (hlam : 0 
 
 @[simp] lemma meanSize_zero (lam b d : ℝ) : meanSize lam b d 0 = 0 := by simp [meanSize]
 
-/-- The mean clone size solves `ȳ' = (b - d) ȳ + lam`. -/
+/-- For `d < b` and `0 < b`, the formula `meanSize lam b d` solves `ȳ' = (b - d) ȳ + lam`
+(with `ȳ(0) = 0`, `meanSize_zero`). -/
 theorem hasDerivAt_meanSize {lam b d : ℝ} (hdb : d < b) (hb : 0 < b) (s : ℝ) :
     HasDerivAt (meanSize lam b d) ((b - d) * meanSize lam b d s + lam) s := by
   have hbd : b - d ≠ 0 := by linarith
@@ -275,8 +284,8 @@ theorem hasDerivAt_meanSize {lam b d : ℝ} (hdb : d < b) (hb : 0 < b) (s : ℝ)
   field_simp
   ring
 
-/-- **A law on `ℕ` is determined by its generating function on `(0, 1)`.** If two bounded
-sequences have equal power series on `(0, 1)`, they are equal. -/
+/-- **A law on `ℕ` is determined by its generating function on `(0, 1)`.** If two sequences
+bounded in absolute value by `1` have equal power series on `(0, 1)`, they are equal. -/
 private theorem eq_of_tsum_mul_pow_eq {p q : ℕ → ℝ} (hp : ∀ m, |p m| ≤ 1) (hq : ∀ m, |q m| ≤ 1)
     (h : ∀ z ∈ Ioo (0 : ℝ) 1, ∑' m, p m * z ^ m = ∑' m, q m * z ^ m) : p = q := by
   set c : ℕ → ℝ := p - q with hc
@@ -390,16 +399,19 @@ that arrived in `[0, t]`, where `count T t ω` is the number of arrivals in `[0,
 noncomputable def cloneSize (T : ℕ → Ω → ℝ) (X : ℝ≥0 → ℕ → Ω → ℕ) (t : ℝ≥0) (ω : Ω) : ℕ :=
   ∑ j ∈ Finset.range (count T t ω), X t j ω
 
-/-- **The seeding model of one clone.** Cells of the clone arrive at the metastatic site as a
-Poisson process of rate `lam`, starting at time `0` with an empty site: the interarrival times
-`T 0, T 1, …` are i.i.d. exponential of rate `lam`, so `count T` is a Poisson process of rate
-`lam` (`PoissonProcess.isPoissonProcess_count`) and the `(j + 1)`-th cell arrives at
-`arrivalTime T (j + 1)`. Each arriving cell founds an independent linear birth–death process
-with division rate `b` and death rate `d`: given the arrival times, the sizes `X t j` at time
-`t` of the lineages founded by the cells that arrived in `[0, t]` are independent, the `j`-th
-with Kendall's law `LinearBirthDeath.prob b d (t - arrivalTime T (j + 1))` of a linear
-birth–death process started from one cell and run for the age of the lineage. The clone size at
-time `t` depends on the lineages only through these sizes. -/
+/-- **The seeding model of one clone, at fixed times.** Cells of the clone arrive at the
+metastatic site as a Poisson process of rate `lam`, starting at time `0` with an empty site: the
+interarrival times `T 0, T 1, …` are i.i.d. exponential of rate `lam`, so `count T` is a Poisson
+process of rate `lam` (`PoissonProcess.isPoissonProcess_count`) and the `(j + 1)`-th cell arrives
+at `arrivalTime T (j + 1)`. In the source each arriving cell founds an independent linear
+birth–death process with division rate `b` and death rate `d`; this structure assumes only what
+that implies at each fixed time `t`: given the arrival times, the sizes `X t j` at time `t` of the
+lineages founded by the cells that arrived in `[0, t]` are independent, the `j`-th with Kendall's
+law `LinearBirthDeath.prob b d (t - arrivalTime T (j + 1))` of a linear birth–death process
+started from one cell and run for the age of the lineage. It does not relate `X s j` to `X t j`
+for `s ≠ t`, so it does not make the sizes of a lineage a birth–death trajectory (for example, it
+does not say that a lineage of size `0` stays extinct). The clone size at a time `t` depends on
+the lineages only through their sizes at that time, which is all the results below use. -/
 structure IsClonalSeeding (P : Measure Ω) (lam : ℝ≥0) (b d : ℝ) (T : ℕ → Ω → ℝ)
     (X : ℝ≥0 → ℕ → Ω → ℕ) : Prop where
   /-- The interarrival times are measurable. -/
@@ -546,7 +558,8 @@ lemma measurable_cloneSize (h : IsClonalSeeding P lam b d T X) (t : ℝ≥0) :
       (Finset.measurable_sum (Finset.range n) fun j _ ↦ h.measurable_lineage t j :)
   exact hf.comp ((h.measurable_count t).prodMk measurable_id)
 
-/-- **The generating function of the clone size.** For `0 ≤ d < b`, `t ≥ 0` and `0 ≤ z ≤ 1`,
+/-- **The generating function of the clone size.** In the seeding model with `lam > 0`, for
+`0 ≤ d < b`, `t ≥ 0` and `0 ≤ z ≤ 1`,
 `E z^{y(t)} = (q / (1 - (1 - q) z))^{lam / b}` with `q = successProb b d t`: the generating
 function of the negative binomial law with shape `lam / b` and success probability `q`
 (`hasSum_negBinomialPMF_mul_pow`; Kendall 1948, for the birth–death–immigration process). -/
@@ -568,8 +581,8 @@ theorem pgf_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < lam) (hd :
     ENNReal.toReal_ofReal (Real.rpow_nonneg (div_nonneg hq.le hden.le) _)]
 
 /-- **The clone size is negative binomial** (Heyde, Reiter, Naxerova & Nowak 2019, Eq. [2]):
-for `0 ≤ d < b` and `t ≥ 0`, `P(y(t) = m) = NB(m; lam / b, q(t))` with
-`q(t) = ρ / (ρ + e^{(b-d) t} - 1)`, `ρ = 1 - d / b`. -/
+in the seeding model with `lam > 0`, for `0 ≤ d < b` and `t ≥ 0`,
+`P(y(t) = m) = NB(m; lam / b, q(t))` with `q(t) = ρ / (ρ + e^{(b-d) t} - 1)`, `ρ = 1 - d / b`. -/
 theorem measureReal_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < lam)
     (hd : 0 ≤ d) (hdb : d < b) (t : ℝ≥0) (m : ℕ) :
     P.real {ω | cloneSize T X t ω = m} = negBinomialPMF (lam / b) (successProb b d t) m := by
@@ -627,7 +640,8 @@ private theorem lintegral_ofReal_cloneSize (h : IsClonalSeeding P lam b d T X) (
   refine tsum_congr fun m ↦ ?_
   rw [← hlaw m, ENNReal.ofReal_mul (Nat.cast_nonneg m), ofReal_measureReal (measure_ne_top _ _)]
 
-/-- For `0 ≤ d < b` and `t ≥ 0` the clone size `y(t)` is integrable. -/
+/-- In the seeding model with `lam > 0`, for `0 ≤ d < b` and `t ≥ 0` the clone size `y(t)` is
+integrable. -/
 theorem integrable_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < lam) (hd : 0 ≤ d)
     (hdb : d < b) (t : ℝ≥0) : Integrable (fun ω ↦ (cloneSize T X t ω : ℝ)) P := by
   have h0 : 0 ≤ᵐ[P] fun ω ↦ (cloneSize T X t ω : ℝ) := ae_of_all _ fun ω ↦ Nat.cast_nonneg _
@@ -636,8 +650,9 @@ theorem integrable_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < lam
   rw [h.lintegral_ofReal_cloneSize hlam hd hdb t]
   exact ENNReal.ofReal_lt_top
 
-/-- **The mean clone size** (Heyde, Reiter, Naxerova & Nowak 2019, Eq. [1]): for `0 ≤ d < b`
-and `t ≥ 0`, `E y(t) = (k / ρ) (e^{(b-d) t} - 1)`, `k = lam / b`, `ρ = 1 - d / b`. -/
+/-- **The mean clone size** (Heyde, Reiter, Naxerova & Nowak 2019, Eq. [1]): in the seeding
+model with `lam > 0`, for `0 ≤ d < b` and `t ≥ 0`, `E y(t) = (k / ρ) (e^{(b-d) t} - 1)`,
+`k = lam / b`, `ρ = 1 - d / b`. -/
 theorem integral_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < lam) (hd : 0 ≤ d)
     (hdb : d < b) (t : ℝ≥0) : ∫ ω, (cloneSize T X t ω : ℝ) ∂P = meanSize lam b d t := by
   have h0 : 0 ≤ᵐ[P] fun ω ↦ (cloneSize T X t ω : ℝ) := ae_of_all _ fun ω ↦ Nat.cast_nonneg _
@@ -681,11 +696,13 @@ theorem iIndepFun_cloneSize {ι : Type*} {T : ι → ℕ → Ω → ℝ} {X : ι
 Nowak 2019, Eqs. [1] and [2]).
 
 A primary tumour has clones `i : ι` of constant size. Cells of clone `i` arrive at a metastatic
-site as a Poisson process of rate `lam i > 0`, starting at time `0` with an empty site, and each
-arriving cell founds an independent linear birth–death process with division rate `b` and death
-rate `d`, `b > d > 0`, the same for all clones (`IsClonalSeeding`, with interarrival times
-`T i` and lineage sizes `X i`); the clones' data are independent. Write `k_i = lam i / b`,
-`ρ = 1 - d / b` and `r = b - d`. Then:
+site as a Poisson process of rate `lam i > 0`, starting at time `0` with an empty site. In the
+source each arriving cell founds an independent linear birth–death process with division rate `b`
+and death rate `d`, `b > d > 0`, the same for all clones; the hypotheses keep what this implies at
+each fixed time `t`: given the arrival times, the sizes at time `t` of the lineages founded so far
+are independent with Kendall's laws at their ages (`IsClonalSeeding`, with interarrival times
+`T i` and lineage sizes `X i`), not the lineages' trajectories. The clones' data are independent.
+Write `k_i = lam i / b`, `ρ = 1 - d / b` and `r = b - d`. Then:
 
 * the mean clone size `ȳ_i(t) = (k_i / ρ) (e^{r t} - 1)` (`meanSize`) solves
   `ȳ_i' = r ȳ_i + lam i` with `ȳ_i(0) = 0`;
@@ -865,10 +882,12 @@ private noncomputable def seedingMeasure (lam : ℝ≥0) : Measure ((ℕ → ℝ
   (Measure.infinitePi fun _ : ℕ ↦ expMeasure (lam : ℝ)).prod
     (Measure.infinitePi fun _ : ℕ ↦ unifIoo)
 
-/-- **The seeding model exists.** On `seedingMeasure lam`, with the `i`-th interarrival time the
-`i`-th coordinate of the first sequence and the size at time `t` of the lineage founded by the
-`(j + 1)`-th arriving cell given by the quantile function of Kendall's law at the lineage's age
-applied to the `j`-th uniform seed, the hypotheses of `IsClonalSeeding` hold. -/
+/-- **The fixed-time seeding model exists.** On `seedingMeasure lam`, with the `i`-th
+interarrival time the `i`-th coordinate of the first sequence and the size at time `t` of the
+lineage founded by the `(j + 1)`-th arriving cell given by the quantile function of Kendall's law
+at the lineage's age applied to the `j`-th uniform seed, the hypotheses of `IsClonalSeeding` hold.
+The construction gives each lineage's size at each time the right law; it is not a birth–death
+trajectory, which `IsClonalSeeding` does not require. -/
 private theorem isClonalSeeding_seedingMeasure {lam : ℝ≥0} (hlam : 0 < lam) {b d : ℝ} (hb : 0 ≤ b)
     (hd : 0 ≤ d) :
     IsClonalSeeding (seedingMeasure lam) lam b d (fun i ω ↦ ω.1 i)
@@ -1079,13 +1098,14 @@ private lemma measurable_seedingData (b d : ℝ) : Measurable (seedingData b d) 
     (measurable_pi_apply j).comp measurable_snd
   exact Measurable.kendallQuantile b d h1 h2
 
-/-- **The seeding model exists**, for any family of clones. For rates `lam i > 0` and
-`b, d ≥ 0` there is a probability space carrying, for every clone `i`, interarrival times
-`T i` and lineage sizes `X i` with `IsClonalSeeding P (lam i) b d (T i) (X i)`, the clones'
-data being independent: the hypotheses of `negBinomial_cloneSizes` can be met. The space is a
-product, over the clones, of i.i.d. exponential interarrival times and i.i.d. uniform seeds,
-each lineage's size at time `t` being the quantile function of Kendall's law at the lineage's
-age applied to its seed. -/
+/-- **The fixed-time seeding model exists**, for any family of clones. For rates `lam i > 0`
+and `b, d ≥ 0` there is a probability space carrying, for every clone `i`, interarrival times
+`T i` and lineage sizes `X i` with `IsClonalSeeding P (lam i) b d (T i) (X i)`, the clones' data
+being independent. When moreover `0 < d < b`, these are the hypotheses of
+`negBinomial_cloneSizes`, which therefore applies. The space is a product, over the clones, of
+i.i.d. exponential interarrival times and i.i.d. uniform seeds, each lineage's size at time `t`
+being the quantile function of Kendall's law at the lineage's age applied to its seed; this gives
+the fixed-time laws that `IsClonalSeeding` asks for, not birth–death trajectories. -/
 theorem exists_isClonalSeeding {ι : Type u} (lam : ι → ℝ≥0) (hlam : ∀ i, 0 < lam i) {b d : ℝ}
     (hb : 0 ≤ b) (hd : 0 ≤ d) :
     ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (T : ι → ℕ → Ω → ℝ)

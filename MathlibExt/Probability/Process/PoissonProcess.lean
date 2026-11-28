@@ -418,7 +418,8 @@ private theorem expMeasure_Iic {r : ℝ} (hr : 0 < r) (x : ℝ) :
   have := isProbabilityMeasure_expMeasure hr
   rw [← ofReal_cdf, cdf_expMeasure_eq hr]
 
-/-- I.i.d. exponential interarrival times of positive rate are all positive almost surely. -/
+/-- If every `T i` has the exponential law of rate `r > 0`, then almost surely every `T i` is
+positive (no independence is needed). -/
 theorem ae_interarrival_pos {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     (hT : ∀ i, HasLaw (T i) (expMeasure r) P) :
     ∀ᵐ ω ∂P, ∀ i, 0 < T i ω := by
@@ -1566,8 +1567,10 @@ private lemma integral_mul_integral_pow {h : ℝ → ℝ} (hh : Continuous h) (a
   simp only [add_zero, sub_self, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
     not_false_eq_true, zero_pow, neg_zero, zero_div, zero_sub, neg_div, neg_neg]
 
-/-- On the event that exactly `n` arrivals of the interarrival sequence `x` fall in `[0, t]`,
-the product of `h` over these arrival times shifted by `a`; zero off that event. -/
+/-- On the gap event `S n ≤ t < S (n + 1)`, where `S j = partialSum x j` are the arrival times
+of the interarrival sequence `x`, the product of `h` over `S 1, …, S n` shifted by `a`; zero off
+that event. For nonnegative interarrival times the gap event is empty when `t < 0`, and for
+`t ≥ 0` it says that exactly `n` arrivals fall in `[0, t]`. -/
 private noncomputable def gapProd (h : ℝ → ℝ) (n : ℕ) (a t : ℝ) (x : ℕ → ℝ) : ℝ≥0∞ :=
   {x : ℕ → ℝ | partialSum x n ≤ t ∧ t < partialSum x (n + 1)}.indicator
     (fun x ↦ ∏ j : Fin n, ENNReal.ofReal (h (a + partialSum x (j + 1)))) x
@@ -1685,8 +1688,10 @@ private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ}
       ENNReal.ofReal_zero]
 
 /-- The generating functional on the canonical space of interarrival sequences: for continuous
-`h ≥ 0`, `E[1{exactly n arrivals in [0, t]} ∏_{j ≤ n} h(a + S_j)] =
-e^{-r t} r^n (∫_a^{a+t} h)^n / n!`; for `t < 0` the event is empty. -/
+`h ≥ 0`, `E[1{S n ≤ t < S (n + 1)} ∏_{j ≤ n} h(a + S_j)]` is
+`e^{-r t} r^n (∫_a^{a+t} h)^n / n!` for `t ≥ 0` and `0` for `t < 0`, where the gap event is empty
+as the interarrival times are nonnegative almost surely. The gap event is identified with the
+count event `N t = n` only for `t ≥ 0` (`count_ae_eq_gap`). -/
 private theorem lintegral_gapProd {r : ℝ≥0} (hr : 0 < r) {h : ℝ → ℝ} (hh : Continuous h)
     (hh0 : ∀ s, 0 ≤ h s) (n : ℕ) : ∀ a t : ℝ, ∫⁻ x, gapProd h n a t x ∂expSeq r =
       ENNReal.ofReal (if 0 ≤ t then

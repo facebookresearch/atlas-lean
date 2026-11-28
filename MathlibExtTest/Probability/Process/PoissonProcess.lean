@@ -191,8 +191,10 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T : ℕ → Ω
     (fun _ ↦ zero_le_one) t n
   simpa using this
 
-/-- Given one arrival in `[0, t]`, its time is uniform on `[0, t]`:
-`E[1{N t = 1} S₁²] = e^{-r t} r t³ / 3`. -/
+/-- The unnormalised second moment of the first arrival on `N t = 1`:
+`E[1{N t = 1} S₁²] = e^{-r t} r t³ / 3`. For `t > 0` this is `P(N t = 1) t² / 3`, as when, given
+one arrival in `[0, t]`, its time is uniform on `[0, t]`; at `t = 0` the identity still holds,
+both sides being `0`, while the conditioning event has probability zero. -/
 example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T : ℕ → Ω → ℝ} {r : ℝ≥0}
     (hr : 0 < r) (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hind : iIndepFun T P) (t : ℝ≥0) :
     ∫⁻ ω in {ω | count T t ω = 1}, ENNReal.ofReal (arrivalTime T 1 ω ^ 2) ∂P =
