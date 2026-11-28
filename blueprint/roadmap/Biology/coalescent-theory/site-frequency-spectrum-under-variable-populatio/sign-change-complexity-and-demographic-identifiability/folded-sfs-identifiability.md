@@ -9,6 +9,7 @@ When the ancestral state of each site is unknown, only the folded spectrum is ob
 ## Proof depends on
 
 - [Expected epoch lengths and first-coalescence means](epoch-lengths-first-coalescence-means.md)
+- [Sign-variation bound for Laplace transforms](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/sign-variation-bound-for-laplace-transforms.md)
 
 ## Expansion
 

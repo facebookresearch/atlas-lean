@@ -10,6 +10,7 @@ Under a coalescent with variable population size, for a sample of $n \ge 2$ line
 ## Proof depends on
 
 - [The expected SFS determines the mean holding times](../eq-of-variable-sfs-eq.md)
+- [Expected SFS under a variable population size](../integral-sfs-of-indep.md)
 
 ## Expansion
 
