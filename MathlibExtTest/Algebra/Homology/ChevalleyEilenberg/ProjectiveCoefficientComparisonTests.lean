@@ -97,6 +97,7 @@ private lemma coefficientMap_algebraMap (r : R) :
   change residue (UniversalEnvelopingAlgebra.augmentation R ℤ
     (algebraMap R U r)) = residue r
   rw [(UniversalEnvelopingAlgebra.augmentation R ℤ).commutes]
+  simp
 
 private instance : LieModule.IsTrivial ℤ M where
   trivial x m := by
