@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -558,6 +560,19 @@ class ExistingVerdictExecutionTests(unittest.TestCase):
             res["outputs"],
             {"skip": "true", "verdict": "approved", "review_id": "7001"},
         )
+
+
+def load_tests(loader, tests, _pattern):
+    """Include the actual filtered-checkout regressions in the CI-run suite."""
+    path = ROOT / "scripts" / "tests" / "test_codex_checkout.py"
+    spec = importlib.util.spec_from_file_location("codex_checkout_regressions", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load checkout regression suite: {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    tests.addTests(loader.loadTestsFromModule(module))
+    return tests
 
 
 if __name__ == "__main__":
