@@ -42,7 +42,7 @@ private theorem rotate_adjoint : ContinuousLinearMap.adjoint rotate = skew := by
   intro x y
   change ⟪(-2 * Complex.I) • x, y⟫_ℂ = ⟪x, (2 * Complex.I) • y⟫_ℂ
   rw [inner_smul_left, inner_smul_right]
-  simp
+  simp [map_ofNat]
 
 example : ScalarRight.equivL ℂ
     (ScalarRight.Adjointable.ofContinuousLinearMap ℂ ℂ rotate vector) = -2 + 2 * Complex.I := by
