@@ -2881,6 +2881,7 @@
   "CSLibExt/Algorithms/Lean/NumberTheory/PerfectPower": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "AKS Primality on the Word RAM"},
   "CSLibExt/Algorithms/Lean/NumberTheory/ShoupMultiplication": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Word-size modular arithmetic and NTT"},
   "CSLibExt/Algorithms/Lean/Numerical/DotProductError": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
+  "CSLibExt/Algorithms/Lean/Numerical/DoubleRounding": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "CSLibExt/Algorithms/Lean/Numerical/FastTwoSum": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "CSLibExt/Algorithms/Lean/Numerical/FloatModelFMA": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "CSLibExt/Algorithms/Lean/Numerical/FloatingPoint": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
