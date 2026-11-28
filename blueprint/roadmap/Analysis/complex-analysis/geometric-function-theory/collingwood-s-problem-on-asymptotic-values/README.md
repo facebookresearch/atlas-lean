@@ -10,5 +10,3 @@
 - [Picard boundary points](is-picard-point.md)
 - [Locally exceptional boundary values](is-locally-exceptional-value.md)
 - [Collingwood's problem on locally exceptional values](collingwood-local-exception-problem.md)
-
-## AMR22 Problem5019 Wanted
