@@ -179,7 +179,8 @@ private lemma predictableQuadraticVariation_stochasticIntegral_of_lt {H M : ℕ 
   exact sum_congr rfl fun k hk => hω k (mem_range.1 hk)
 
 /-- **Conditional square sum of the scaled Nelson–Aalen process** (exact, on the grid). For
-`M = N - ∫ Y dα` with an arbitrary real process `N`, suppose the increments have the conditional
+`M = N - ∫ Y dα` with an arbitrary real process `N` and a strongly predictable `Y` with values in
+`{0} ∪ [1, ∞)`, suppose the squared increments `(ΔM_{j+1})²` are integrable and have the conditional
 second moment `μ[(ΔM_{j+1})² | ℱ_j] = Y_{j+1} Δα_{j+1} (1 - Δα_{j+1})` at the steps `j < k`
 (only those are used), with Mathlib's conditional expectation for an arbitrary measure `μ`. Then
 the conditional square sum `∑_{i < k} μ[(Δ √n (Â - Λ*))² | ℱ_i]`
@@ -384,7 +385,9 @@ theorem tendstoInMeasure_naVarianceSum {Y : ℕ → ℕ → Ω → ℝ} {α ybar
 `N n` be a real process and `Y n` a predictable at-risk process with values in `{0} ∪ [1, ∞)`, on a
 grid with filtration `ℱ n`, with the conditional second moment of
 `predictableQuadraticVariation_naScaledProcess` at the steps `j < k n`; no martingale property is
-assumed. Under the
+assumed, but the squared increments are integrable at those steps. Suppose the grid increments of
+`α n` are nonnegative and `α n (k n) - α n 0 ≤ L`, and the deterministic levels `ybar n (i + 1)`
+are at least some `ε > 0`. Under the
 uniform LLN for `Y n / n`, the mesh condition and the grid limit of
 `tendstoInMeasure_naVarianceSum`, the conditional square sums of `√n (Â - Λ*)` up to step `k n`
 converge to `σ²` in `μ`-measure (in probability when `μ` is a probability measure). -/

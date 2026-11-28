@@ -211,7 +211,9 @@ theorem martingale_stochasticIntegral_of_bdd [IsFiniteMeasure μ] {H M : ℕ →
     ((hH.measurable_add_one n).mono (ℱ.le n)).aestronglyMeasurable
     (ae_of_all _ fun ω => (Real.norm_eq_abs _).trans_le (hC ω))
 
-/-- **Predictable quadratic variation of the stochastic integral**: `⟨H • M⟩ = H² • ⟨M⟩`, where
+/-- **Predictable quadratic variation of the stochastic integral**: for a strongly predictable
+integrand `H`, if `H_{n+1}² (ΔM_{n+1})²` and `(ΔM_{n+1})²` are integrable at every step `n`, then
+`⟨H • M⟩ = H² • ⟨M⟩` almost everywhere, where
 `⟨M⟩ₙ = ∑_{k < n} μ[(ΔM_{k+1})² | ℱ_k]` (conditional expectation for any measure `μ`) is
 `predictableQuadraticVariation`. This is the discrete
 form of `⟨∫ H dM⟩ = ∫ H² d⟨M⟩`. -/

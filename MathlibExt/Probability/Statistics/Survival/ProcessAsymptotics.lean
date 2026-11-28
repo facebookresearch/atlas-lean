@@ -375,8 +375,9 @@ theorem hasLaw_timeChangedBrownian {τ : ℝ} {B : ℝ≥0 → Ω' → ℝ} (hB 
 /-- **Nelson–Aalen limit in `D([0, τ])`, Skorokhod J1 topology, conditional on the martingale
 CLT.** This is not a Nelson–Aalen functional CLT: the martingale-CLT conclusions are hypotheses.
 
-Setting: for each sample size `n`, measurable real processes `N n` and `Y n` (in the application a
-counting process and its at-risk process) are observed on the grid `0, τ / K n, 2 τ / K n, …, τ` of
+Setting: for a horizon `τ > 0` and each sample size `n`, measurable real processes `N n` and `Y n`
+(in the application a counting process and its at-risk process) are observed on the grid
+`0, τ / K n, 2 τ / K n, …, τ` of
 the supported horizon `[0, τ]`, with deterministic cumulative hazard `α n` on that grid. The error
 path is `√n (Â_n(t) - (α_n(t) - α_n(0)))` (`naErrorPath`, `naErrorPath_apply_gridTime`).
 
@@ -386,7 +387,8 @@ Hypotheses (the counting-process / martingale-CLT setup, taken explicitly):
 * `htight`, `hfdd`, `hjump`: the conclusions of Rebolledo's martingale CLT for the normalized
   Nelson–Aalen martingale path `√n (Y⁻¹ • M)` (`naMartingalePath`), in the form consumed by
   `tendstoInDistribution_skorokhod_of_tight_of_fdd`: continuous companions `V n` with tight laws
-  and finite-dimensional convergence to `Z`, uniformly close to the martingale path.
+  and finite-dimensional convergence to `Z`, uniformly close to the martingale path;
+* `hV`, `hZ`: each `V n` and the limit `Z` are almost everywhere measurable.
 
 Conclusion: the error path converges in distribution to `Z` in `D([0, τ])` with the J1 topology.
 

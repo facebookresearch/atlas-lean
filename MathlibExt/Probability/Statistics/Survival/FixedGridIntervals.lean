@@ -205,7 +205,9 @@ theorem tendsto_coverage_waldInterval_estimator_oracle (hind : iIndepFun W P)
   tendsto_coverage_waldInterval_estimator hind hlaw m hm a hv z
     (tendstoInMeasure_const _) (fun _ => aemeasurable_const)
 
-/-- **Simultaneous fixed-grid Wald band.** Let `g : ι → Coord k r m` be a finite family of
+/-- **Simultaneous fixed-grid Wald band.** Let the observations `W i` be independent, each with
+law `μ`, and let the cause `m` have nonzero at-risk mass `causeAtRiskMass μ m`. Let
+`g : ι → Coord k r m` be a finite family of
 coordinates of the joint estimator (for instance the Kaplan–Meier survival at a fixed grid of
 time points, or a mix of survival and cumulative-incidence coordinates), all satisfying the
 nondegeneracy condition `0 < asymVar μ m (g i)`. Then there is a centered Gaussian vector `Y`
@@ -330,7 +332,9 @@ theorem tendsto_coverage_cumulativeIncidence_waldInterval (pTJ : PMF (Fin k × F
   tendsto_coverage_waldInterval_indepCauseLaw pTJ pC hind hlaw m hm (some c, ⟨j, hj⟩) hv z hse
     hse_meas
 
-/-- **Simultaneous fixed-grid Wald band for the estimand under independent censoring.** The
+/-- **Simultaneous fixed-grid Wald band for the estimand under independent censoring.** Let the
+observations `W i` be independent, each with law `indepCauseLaw pTJ pC`, let the cause `m` have
+nonzero at-risk mass under that law, and let every coordinate `g i` have `0 < asymVar (g i)`. The
 band of `tendsto_coverage_gridBand_estimator`, with almost everywhere measurable standard errors
 converging in probability, covers the estimand `target pTJ m (g i)` at all
 `i` simultaneously with probability tending to `P(∀ i, |Y i| ≤ z √(asymVar (g i)))`, which lies
