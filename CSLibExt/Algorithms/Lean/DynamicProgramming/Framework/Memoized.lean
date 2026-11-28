@@ -23,6 +23,7 @@ stores the value (the CLRS chapter 15 memoized method).
 
 This module proves cache-validity correctness: from a valid cache,
 memoized evaluation returns the solution and keeps the cache valid.
+It also characterizes the computed set as the reachable subproblems.
 The exact reachable-set cost statement is separate and not claimed here.
 -/
 
@@ -219,6 +220,209 @@ theorem memo_ret [DecidableEq S] [Inhabited V] (x : S) {C : S → Option V}
   have h2 := (P.memo_valid x hC).2
   rw [h1] at h2
   exact Option.some.inj h2
+
+open Classical in
+/-- The reachable subproblems of `q`: those that reach `q` by
+dependency steps. -/
+noncomputable def reach [Fintype S] (q : S) : Finset S :=
+  Finset.univ.filter fun y => Relation.ReflTransGen (DependsOn P.deps) y q
+
+/-- A cache is dependency-closed when every stored entry's
+dependencies are also stored. -/
+private def CacheClosed (C : S → Option V) : Prop :=
+  ∀ x v, C x = some v → ∀ y ∈ P.deps x, (C y).isSome
+
+/-- Membership in `reach` is reachability by dependency steps. -/
+private theorem mem_reach [Fintype S] (q y : S) :
+    y ∈ P.reach q ↔ Relation.ReflTransGen (DependsOn P.deps) y q := by
+  simp [Problem.reach, Finset.mem_filter]
+
+/-- Closed caches fill every transitive dependency of a filled entry. -/
+private theorem closed_isSome_of_reflTransGen {C : S → Option V}
+    (hCl : P.CacheClosed C) {a b : S} (ha : (C a).isSome)
+    (h : Relation.ReflTransGen (DependsOn P.deps) b a) : (C b).isSome := by
+  revert ha
+  revert h
+  revert b
+  induction a using P.wf.induction with
+  | _ a ih =>
+      intro b h ha
+      revert ha
+      cases h with
+      | refl => intro ha; exact ha
+      | tail h1 h2 =>
+          intro ha
+          cases hCa : C a with
+          | some v =>
+              have hm := hCl a v hCa _ h2
+              exact ih _ h2 h1 hm
+          | none => simp [hCa] at ha
+
+/-- Scan invariant: validity, closedness, and computed-set shape. -/
+private theorem scanDeps_computed [DecidableEq S]
+    {go : (y : S) → (S → Option V) → TimeM ℕ (V × (S → Option V))}
+    {l : List S} {C : S → Option V}
+    (hgo : ∀ z ∈ l, ∀ C₀, P.CacheValid C₀ → P.CacheClosed C₀ →
+      P.CacheValid ((go z C₀).ret.2) ∧
+        P.CacheClosed ((go z C₀).ret.2) ∧
+        (∀ w, ((go z C₀).ret.2 w).isSome ↔
+          (C₀ w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w z))
+    (hC : P.CacheValid C) (hCl : P.CacheClosed C) :
+    P.CacheValid ((scanDeps go l C).ret) ∧
+      P.CacheClosed ((scanDeps go l C).ret) ∧
+      (∀ w, ((scanDeps go l C).ret w).isSome ↔
+        (C w).isSome ∨ ∃ z ∈ l, Relation.ReflTransGen (DependsOn P.deps) w z) := by
+  revert hCl hC hgo C
+  induction l with
+  | nil =>
+      intro C hgo hC hCl
+      simp only [scanDeps, TimeM.ret_pure]
+      exact ⟨hC, hCl, fun w => by simp⟩
+  | cons y ys ih =>
+      intro C hgo hC hCl
+      obtain ⟨hC₁, hCl₁, hiff₁⟩ := hgo y List.mem_cons_self C hC hCl
+      have hgo' : ∀ z ∈ ys, ∀ C₀, P.CacheValid C₀ → P.CacheClosed C₀ →
+          P.CacheValid ((go z C₀).ret.2) ∧
+            P.CacheClosed ((go z C₀).ret.2) ∧
+            (∀ w, ((go z C₀).ret.2 w).isSome ↔
+              (C₀ w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w z) :=
+        fun z hz C₀ hC₀ hCl₀ => hgo z (List.mem_cons_of_mem y hz) C₀ hC₀ hCl₀
+      obtain ⟨hC₂, hCl₂, hiff₂⟩ := ih hgo' hC₁ hCl₁
+      simp only [scanDeps, TimeM.ret_bind]
+      refine ⟨hC₂, hCl₂, fun w => ?_⟩
+      have hmem : (∃ z ∈ y :: ys, Relation.ReflTransGen (DependsOn P.deps) w z) ↔
+          Relation.ReflTransGen (DependsOn P.deps) w y ∨
+            ∃ z ∈ ys, Relation.ReflTransGen (DependsOn P.deps) w z := by
+        constructor
+        · rintro ⟨z, hz, hrt⟩
+          rw [List.mem_cons] at hz
+          rcases hz with rfl | hz
+          · exact Or.inl hrt
+          · exact Or.inr ⟨z, hz, hrt⟩
+        · rintro (hrt | ⟨z, hz, hrt⟩)
+          · exact ⟨y, List.mem_cons_self, hrt⟩
+          · exact ⟨z, List.mem_cons_of_mem y hz, hrt⟩
+      rw [hiff₂ w, hiff₁ w, hmem]
+      tauto
+
+/-- Memoized evaluation fills exactly the reachable part outside the cache. -/
+private theorem memo_computed_aux [DecidableEq S] [Inhabited V] (x : S)
+    {C : S → Option V} (hC : P.CacheValid C) (hCl : P.CacheClosed C) :
+    P.CacheClosed ((P.memo x C).ret.2) ∧
+      (∀ w, ((P.memo x C).ret.2 w).isSome ↔
+        (C w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w x) := by
+  revert hCl hC C
+  induction x using P.wf.induction with
+  | _ x ih =>
+      intro C hC hCl
+      rw [memo_eq]
+      cases hCx : C x with
+      | some v =>
+          simp only [TimeM.ret_pure]
+          refine ⟨hCl, fun w => ?_⟩
+          constructor
+          · intro h
+            exact Or.inl h
+          · intro h
+            cases h with
+            | inl h => exact h
+            | inr h =>
+                have hx : (C x).isSome := by simp [hCx]
+                exact P.closed_isSome_of_reflTransGen hCl hx h
+      | none =>
+          simp only [TimeM.ret_bind, TimeM.ret_pure]
+          have hgo : ∀ z ∈ P.deps x, ∀ C₀, P.CacheValid C₀ → P.CacheClosed C₀ →
+              P.CacheValid ((P.memo z C₀).ret.2) ∧
+                P.CacheClosed ((P.memo z C₀).ret.2) ∧
+                (∀ w, ((P.memo z C₀).ret.2 w).isSome ↔
+                  (C₀ w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w z) := by
+            intro z hz C₀ hC₀ hCl₀
+            have hmem : DependsOn P.deps z x := hz
+            obtain ⟨hClz, hiffz⟩ := ih z hmem hC₀ hCl₀
+            exact ⟨(P.memo_all z hC₀).1, hClz, hiffz⟩
+          obtain ⟨_, hCl₁, hiff₁⟩ := scanDeps_computed P hgo hC hCl
+          refine ⟨?_, ?_⟩
+          · intro w u hw y hy
+            by_cases hwx : w = x
+            · rw [hwx] at hy
+              by_cases hyx : y = x
+              · rw [hyx, Function.update_self]
+                rfl
+              · rw [Function.update_of_ne hyx, hiff₁ y]
+                exact Or.inr ⟨y, hy, Relation.ReflTransGen.refl⟩
+            · rw [Function.update_of_ne hwx] at hw
+              have hw' := hCl₁ w u hw y hy
+              by_cases hyx : y = x
+              · rw [hyx, Function.update_self]
+                rfl
+              · rw [Function.update_of_ne hyx]
+                exact hw'
+          · intro w
+            by_cases hwx : w = x
+            · rw [hwx, Function.update_self]
+              constructor
+              · intro _
+                exact Or.inr Relation.ReflTransGen.refl
+              · intro _
+                rfl
+            · rw [Function.update_of_ne hwx, hiff₁ w]
+              constructor
+              · intro h
+                cases h with
+                | inl h => exact Or.inl h
+                | inr h =>
+                    obtain ⟨z, hz, hrt⟩ := h
+                    exact Or.inr (Relation.ReflTransGen.tail hrt hz)
+              · intro h
+                cases h with
+                | inl h => exact Or.inl h
+                | inr h =>
+                    cases h with
+                    | refl => exact absurd rfl hwx
+                    | tail h1 h2 => exact Or.inr ⟨_, h2, h1⟩
+
+/-- Memoized evaluation only ever fills reachable subproblems, and
+fills every reachable one. -/
+theorem memo_computed [DecidableEq S] [Inhabited V] [Fintype S] (q y : S) :
+    ((P.memo q fun _ => none).ret.2 y).isSome ↔ y ∈ P.reach q := by
+  have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx
+  have hclosed : P.CacheClosed (fun _ => none) := fun x v hx => by simp at hx
+  have h := (P.memo_computed_aux q hvalid hclosed).2 y
+  rw [P.mem_reach]
+  simpa using h
+
+/-- A reachability chain closed by a return step cycles. -/
+private theorem transGen_of_reflTransGen {a b : S}
+    (h : Relation.ReflTransGen (DependsOn P.deps) a b)
+    (hba : Relation.TransGen (DependsOn P.deps) b a) :
+    Relation.TransGen (DependsOn P.deps) a a := by
+  revert hba
+  induction h with
+  | refl => intro hba; exact hba
+  | tail _ hbc ih =>
+      intro hba
+      exact ih (Relation.TransGen.trans (Relation.TransGen.single hbc) hba)
+
+/-- Well-founded dependencies have no dependency cycles. -/
+private theorem not_transGen_self (a : S) :
+    ¬ Relation.TransGen (DependsOn P.deps) a a := by
+  induction a using P.wf.induction with
+  | _ x ih =>
+      intro hxx
+      cases hxx with
+      | single h => exact ih x h (Relation.TransGen.single h)
+      | tail h1 h2 =>
+          exact ih _ h2 (Relation.TransGen.trans (Relation.TransGen.single h2) h1)
+
+/-- A subproblem never reaches itself through a dependency chain. -/
+theorem not_mem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
+    x ∉ P.reach y := by
+  intro hx
+  rw [P.mem_reach] at hx
+  have hstep : Relation.TransGen (DependsOn P.deps) y x :=
+    Relation.TransGen.single hy
+  have hcycle := P.transGen_of_reflTransGen hx hstep
+  exact P.not_transGen_self x hcycle
 
 end Problem
 
