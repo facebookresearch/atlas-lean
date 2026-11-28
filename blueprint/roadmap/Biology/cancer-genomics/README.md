@@ -28,6 +28,3 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Phenotype-structured models of tumour evolution](phenotype-structured-models-of-tumour-evolution/README.md)
 - [Phenotypic switching in tumours](phenotypic-switching-in-tumours/README.md)
 - [Random segregation of extrachromosomal DNA](random-segregation-of-extrachromosomal-dna/README.md)
-- [CAR-T and temozolomide therapy of malignant gliomas](car-t-and-temozolomide-therapy-of-malignant-gliomas/README.md)
-- [Neutral mutations in exponentially growing tumours](neutral-mutations-in-exponentially-growing-tumours/README.md)
-- [Quasispecies model of tumorigenesis](quasispecies-model-of-tumorigenesis/README.md)
