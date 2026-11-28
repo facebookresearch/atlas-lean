@@ -15,6 +15,7 @@ module
 public import MathlibExt.Algebra.Category.ModuleCat.RegularElementResolution
 public import MathlibExt.CategoryTheory.Abelian.Ext.ProjectivePresentation
 public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!
@@ -121,7 +122,7 @@ def regularHomEquiv : (rightRegular.{u, v} R ⟶ M) ≃+ M where
         exact mul_one x.down)
   right_inv m := by
     change (1 : Rᵐᵒᵖ) • m = m
-    exact one_smul _
+    exact one_smul Rᵐᵒᵖ m
   map_add' _ _ := rfl
 
 /-- Precomposition by the regular right-module differential becomes
@@ -179,7 +180,7 @@ projectivity; there is no coefficient-injectivity or flatness premise. -/
 def quotientExtOneIso (a : R) (ha : IsLeftRegular a) :
     AddCommGrpCat.of (Ext.{max u v} (quotient.{u, v} R a) M 1) ≅
       coefficientRightCokernel R a M := by
-  letI : Projective (rightRegular.{u, v} R) :=
+  letI : Projective (sequence.{u, v} R a).X₂ :=
     (projectiveResolution.{u, v} R a ha).projective 0
   let hS := sequence_shortExact.{u, v} R a ha
   let E := regularExtZeroIso R M
@@ -200,7 +201,7 @@ class of m in the additive coefficient cokernel. -/
 theorem quotientExtOneIso_class (a : R) (ha : IsLeftRegular a) (m : M) :
     (quotientExtOneIso R M a ha).hom.hom (quotientExtOneClass R M a ha m) =
       (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))).hom m := by
-  letI : Projective (rightRegular.{u, v} R) :=
+  letI : Projective (sequence.{u, v} R a).X₂ :=
     (projectiveResolution.{u, v} R a ha).projective 0
   let hS := sequence_shortExact.{u, v} R a ha
   let C := hS.extPresentationCokernelIso M

@@ -200,7 +200,7 @@ class map r ↦ a*r realizes the subquotient aR/(a*b)R. -/
 def quotientProductKernelIso (a b : R) (ha : IsLeftRegular a) :
     quotient.{u, v} R b ≅ kernel (quotientProductProjection.{u, v} R a b) :=
   (quotientProductSequence_shortExact.{u, v} R a b ha).fIsKernel.conePointUniqueUpToIso
-    (kernelIsKernel (quotientProductProjection.{u, v} R a b))
+    (limit.isLimit (parallelPair (quotientProductProjection.{u, v} R a b) 0))
 
 /-- The kernel comparison retains the actual quotient inclusion. -/
 @[reassoc]
@@ -210,7 +210,8 @@ theorem quotientProductKernelIso_hom_ι (a b : R) (ha : IsLeftRegular a) :
       quotientProductInclusion.{u, v} R a b :=
   IsLimit.conePointUniqueUpToIso_hom_comp
     (quotientProductSequence_shortExact.{u, v} R a b ha).fIsKernel
-    (kernelIsKernel (quotientProductProjection.{u, v} R a b)) WalkingParallelPair.zero
+    (limit.isLimit (parallelPair (quotientProductProjection.{u, v} R a b) 0))
+    WalkingParallelPair.zero
 
 /-- The canonical presentations are related by the identity on the first
 regular module and multiplication by a on the second regular module. -/
