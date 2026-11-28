@@ -1,6 +1,12 @@
 /-
-Copyright (c) 2026 Avocado. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Authors: Avocado
 -/
 module
@@ -87,21 +93,24 @@ lemma homologyUnitClass_map {K L : CochainComplex (ModuleCat.{u} R) ℕ}
     (L.homologyπ 0).hom ((cyclesMap f 0).hom e)
   exact ConcreteCategory.congr_hom (homologyπ_naturality f 0) e
 
-private noncomputable def cyclesTransportAddHom
+/-- Transport cycles across an equality of degrees, preserving addition. -/
+noncomputable def cyclesTransportAddHom
     {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q) :
     K.cycles p →+ K.cycles q where
   toFun x := cast (congrArg (fun n => ↥(K.cycles n)) h) x
   map_zero' := by subst h; rfl
   map_add' x y := by subst h; rfl
 
-private noncomputable def homologyTransportAddHom
+/-- Transport homology classes across an equality of degrees, preserving addition. -/
+noncomputable def homologyTransportAddHom
     {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q) :
     K.homology p →+ K.homology q where
   toFun x := cast (congrArg (fun n => ↥(K.homology n)) h) x
   map_zero' := by subst h; rfl
   map_add' x y := by subst h; rfl
 
-private lemma homologyπ_transport
+/-- Taking a homology class commutes with transport across equal degrees. -/
+lemma homologyπ_transport
     {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q)
     (x : K.cycles p) :
     (homologyTransportAddHom R (K := K) h) ((K.homologyπ p).hom x) =
@@ -109,7 +118,8 @@ private lemma homologyπ_transport
   cases h
   rfl
 
-private lemma iCycles_transport
+/-- Cycle inclusion commutes with transport across equal degrees. -/
+lemma iCycles_transport
     {K : CochainComplex (ModuleCat.{u} R) ℕ} {p q : ℕ} (h : p = q)
     (x : K.cycles p) :
     (K.iCycles q).hom ((cyclesTransportAddHom R (K := K) h) x) =
