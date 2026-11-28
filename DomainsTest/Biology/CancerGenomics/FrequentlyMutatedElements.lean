@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.FrequentlyMutatedElements
-public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.Probability.Distributions.Bernoulli
+public import MathlibExt.Probability.Combinatorics.RandomSubset
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.FinCases
@@ -29,15 +28,22 @@ for an element of two base pairs, as `elementPValue_mono_length` says it must. W
 hypothesis `n_k ≤ n_cov`, under which `elementPValue` is a probability, the formula can decrease
 with the length.
 
+Benjamini–Hochberg can call fewer elements than the uncorrected p-values: at level `0.03` an
+element with p-value `1/50` tested alone is called frequently mutated, but tested together with
+an element of p-value `171/2500` neither is, as the thresholds are `0.015` and `0.03`; at level
+`0.05` the first is called and the second is not.
+
 The hypotheses of the null model are satisfiable for every cohort and element length whenever
-`n_k ≤ n_cov`: the coordinate events of a product of Bernoulli measures on
-`Fin S × Fin n → Bool` are mutually independent with the prescribed probabilities. On that model
-the two-sample cohort above has two mutated samples with probability `1/50`.
+`n_k ≤ n_cov`: the coordinate events of the finite product of Bernoulli measures
+`randomSubsetLaw` on `Fin S × Fin n → Bool` are mutually independent with the prescribed
+probabilities. On that model the two-sample cohort above has two mutated samples with probability
+`1/50`.
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.MultipleTesting
+open MathlibExt.Probability.Combinatorics.RandomSubset
 open Domains.Biology.CancerGenomics.FrequentlyMutatedElements
 
 namespace DomainsTest.Biology.CancerGenomics.FrequentlyMutatedElements
@@ -120,14 +126,106 @@ example : elementPValue ![3] 1 2 1 < elementPValue ![3] 1 1 1 := by
   rw [h, h]
   norm_num
 
-/-- The product of Bernoulli measures with parameters `p x` on `J → Bool`. -/
-noncomputable abbrev bernoulliProduct {J : Type*} [Fintype J] (p : J → unitInterval) :
-    Measure (J → Bool) :=
-  Measure.pi fun x => bernoulliMeasure true false (p x)
+/-- Two elements tested in the two-sample cohort, of one and two base pairs, each with two
+mutated samples, have p-values `1/50` and `171/2500`. -/
+lemma pValues_two_elements :
+    (fun i : Fin 2 =>
+      elementPValue ![1, 2] 10 ((![1, 2] : Fin 2 → ℕ) i) ((![2, 2] : Fin 2 → ℕ) i)) =
+      ![1 / 50, 171 / 2500] := by
+  funext i
+  fin_cases i <;> norm_num [elementPValue_two]
 
-/-- The coordinate events of a product of Bernoulli measures are mutually independent. -/
+/-- At level `0.03` the Benjamini–Hochberg thresholds for two p-values are `0.015` and `0.03`:
+none of `1/50` and `171/2500` is below the first, and only one is below the second, so the
+step-up index is `0`. -/
+lemma bhIndex_two_elements : bhIndex (3 / 100) (![1 / 50, 171 / 2500] : Fin 2 → ℝ) = 0 := by
+  have h1 : numBelow (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+      (3 / 100 * ((1 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = 0 := by
+    rw [numBelow, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro i _
+    fin_cases i <;> norm_num
+  have h2 : numBelow (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+      (3 / 100 * ((2 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = 1 := by
+    rw [numBelow, show (Finset.univ.filter fun i => (![1 / 50, 171 / 2500] : Fin 2 → ℝ) i ≤
+      3 / 100 * ((2 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = {0} by ext i; fin_cases i <;> norm_num]
+    rfl
+  have hne1 : bhIndex (3 / 100) (![1 / 50, 171 / 2500] : Fin 2 → ℝ) ≠ 1 := by
+    intro h
+    have := bhIndex_le_numBelow (3 / 100) (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+    rw [h, h1] at this
+    omega
+  have hne2 : bhIndex (3 / 100) (![1 / 50, 171 / 2500] : Fin 2 → ℝ) ≠ 2 := by
+    intro h
+    have := bhIndex_le_numBelow (3 / 100) (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+    rw [h, h2] at this
+    omega
+  have hle := bhIndex_le (3 / 100) (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+  omega
+
+/-- Tested together, neither element is called frequently mutated at level `0.03`, although the
+first has p-value `1/50 ≤ 0.03`. -/
+example : frequentlyMutatedElements ![1, 2] 10 ![1, 2] ![2, 2] (3 / 100) = ∅ := by
+  rw [frequentlyMutatedElements, pValues_two_elements, bhRejections, bhIndex_two_elements]
+  ext i
+  fin_cases i <;> norm_num
+
+/-- Tested alone, the element of one base pair with p-value `1/50` is called frequently mutated
+at level `0.03`. -/
+example : frequentlyMutatedElements ![1, 2] 10 ![1] ![2] (3 / 100) = {0} := by
+  have hp : (fun i : Fin 1 => elementPValue ![1, 2] 10 ((![1] : Fin 1 → ℕ) i)
+      ((![2] : Fin 1 → ℕ) i)) = ![1 / 50] := by
+    funext i
+    fin_cases i
+    norm_num [elementPValue_two]
+  have hidx : bhIndex (3 / 100) (![1 / 50] : Fin 1 → ℝ) = 1 := by
+    have h1 : numBelow (![1 / 50] : Fin 1 → ℝ) (3 / 100 * ((1 : ℕ) : ℝ) / ((1 : ℕ) : ℝ)) = 1 := by
+      rw [numBelow, show (Finset.univ.filter fun i => (![1 / 50] : Fin 1 → ℝ) i ≤
+        3 / 100 * ((1 : ℕ) : ℝ) / ((1 : ℕ) : ℝ)) = {0} by ext i; fin_cases i; norm_num]
+      rfl
+    exact le_antisymm (bhIndex_le _ _) (le_bhIndex le_rfl (by rw [h1]))
+  rw [frequentlyMutatedElements, hp, bhRejections, hidx]
+  ext i
+  fin_cases i
+  norm_num
+
+/-- At level `0.05` the thresholds are `0.025` and `0.05`: the element with p-value `1/50` is
+called frequently mutated, and the one with p-value `171/2500` is not. -/
+example : frequentlyMutatedElements ![1, 2] 10 ![1, 2] ![2, 2] (1 / 20) = {0} := by
+  have h1 : numBelow (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+      (1 / 20 * ((1 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = 1 := by
+    rw [numBelow, show (Finset.univ.filter fun i => (![1 / 50, 171 / 2500] : Fin 2 → ℝ) i ≤
+      1 / 20 * ((1 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = {0} by ext i; fin_cases i <;> norm_num]
+    rfl
+  have h2 : numBelow (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+      (1 / 20 * ((2 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = 1 := by
+    rw [numBelow, show (Finset.univ.filter fun i => (![1 / 50, 171 / 2500] : Fin 2 → ℝ) i ≤
+      1 / 20 * ((2 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)) = {0} by ext i; fin_cases i <;> norm_num]
+    rfl
+  have hidx : bhIndex (1 / 20) (![1 / 50, 171 / 2500] : Fin 2 → ℝ) = 1 := by
+    have hge : 1 ≤ bhIndex (1 / 20) (![1 / 50, 171 / 2500] : Fin 2 → ℝ) :=
+      le_bhIndex (by norm_num) (by rw [h1])
+    have hne2 : bhIndex (1 / 20) (![1 / 50, 171 / 2500] : Fin 2 → ℝ) ≠ 2 := by
+      intro h
+      have := bhIndex_le_numBelow (1 / 20) (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+      rw [h, h2] at this
+      omega
+    have hle := bhIndex_le (1 / 20) (![1 / 50, 171 / 2500] : Fin 2 → ℝ)
+    omega
+  rw [frequentlyMutatedElements, pValues_two_elements, bhRejections, hidx]
+  ext i
+  fin_cases i <;> norm_num
+
+/-- A frequently mutated element has p-value at most the level. -/
+example {S E : ℕ} (nSNV : Fin S → ℕ) (nCov : ℕ) (len obs : Fin E → ℕ) (i : Fin E)
+    (hi : i ∈ frequentlyMutatedElements nSNV nCov len obs (1 / 4)) :
+    elementPValue nSNV nCov (len i) (obs i) ≤ 1 / 4 :=
+  elementPValue_le_of_mem_frequentlyMutatedElements (by norm_num) hi
+
+/-- For a finite index type `J`, the coordinate events of the finite product of Bernoulli
+measures `randomSubsetLaw p` on `J → Bool` are mutually independent under it. -/
 lemma iIndepSet_coord {J : Type*} [Fintype J] (p : J → unitInterval) :
-    iIndepSet (fun x => {ω : J → Bool | ω x = true}) (bernoulliProduct p) := by
+    iIndepSet (fun x => {ω : J → Bool | ω x = true}) (randomSubsetLaw p) := by
+  rw [randomSubsetLaw]
   have hf := iIndepFun_pi (μ := fun x => bernoulliMeasure true false (p x))
     (X := fun _ => (id : Bool → Bool)) fun _ => aemeasurable_id
   rw [iIndepSet_iff_meas_biInter fun x => measurableSet_eq_fun (measurable_pi_apply x)
@@ -135,9 +233,11 @@ lemma iIndepSet_coord {J : Type*} [Fintype J] (p : J → unitInterval) :
   intro S
   exact hf.meas_biInter fun x _ => ⟨{true}, measurableSet_singleton _, rfl⟩
 
-/-- The coordinate event `{ω | ω x = true}` has probability `p x`. -/
+/-- For a finite index type `J`, the coordinate event `{ω | ω x = true}` has probability `p x`
+under the finite product of Bernoulli measures `randomSubsetLaw p`. -/
 lemma measureReal_coord {J : Type*} [Fintype J] (p : J → unitInterval) (x : J) :
-    (bernoulliProduct p).real {ω | ω x = true} = p x := by
+    (randomSubsetLaw p).real {ω | ω x = true} = p x := by
+  rw [randomSubsetLaw]
   have h := (measurePreserving_eval (fun x => bernoulliMeasure true false (p x))
     x).measureReal_preimage (s := {true}) (measurableSet_singleton _).nullMeasurableSet
   rw [show {ω : J → Bool | ω x = true} = Function.eval x ⁻¹' ({true} : Set Bool) from rfl, h]
@@ -150,11 +250,11 @@ noncomputable def rate {S : ℕ} (nSNV : Fin S → ℕ) (nCov : ℕ) (hle : ∀ 
     div_le_one_of_le₀ (by exact_mod_cast hle k) (Nat.cast_nonneg _)⟩
 
 /-- **Non-vacuity of the null model.** For every cohort with `n_k ≤ n_cov` and every element
-length `n`, the coordinate events of the product of Bernoulli measures with parameters
-`n_k / n_cov` satisfy the hypotheses of `measureReal_le_ncard_eq_elementPValue`, which then gives
-the p-value as the probability of at least `s` mutated samples. -/
+length `n`, the coordinate events of the finite product of Bernoulli measures `randomSubsetLaw`
+with parameters `n_k / n_cov` satisfy the hypotheses of `measureReal_le_ncard_eq_elementPValue`,
+which then gives the p-value as the probability of at least `s` mutated samples. -/
 example {S : ℕ} (nSNV : Fin S → ℕ) (nCov n : ℕ) (hle : ∀ k, nSNV k ≤ nCov) (s : ℕ) :
-    let μ := bernoulliProduct fun x : Fin S × Fin n => rate nSNV nCov hle x.1
+    let μ := randomSubsetLaw fun x : Fin S × Fin n => rate nSNV nCov hle x.1
     let M : Fin S → Fin n → Set (Fin S × Fin n → Bool) := fun k b => {ω | ω (k, b) = true}
     (∀ k b, MeasurableSet (M k b)) ∧ iIndepSet (Function.uncurry M) μ ∧
       (∀ k b, μ.real (M k b) = (nSNV k : ℝ) / nCov) ∧
@@ -173,7 +273,7 @@ example {S : ℕ} (nSNV : Fin S → ℕ) (nCov n : ℕ) (hle : ∀ k, nSNV k ≤
 /-- On the product model, two samples with `1` and `2` variants over `10` base pairs and an
 element of one base pair have two mutated samples with probability `1/50`. -/
 example :
-    let μ := bernoulliProduct fun x : Fin 2 × Fin 1 =>
+    let μ := randomSubsetLaw fun x : Fin 2 × Fin 1 =>
       rate ![1, 2] 10 (fun k => by fin_cases k <;> decide) x.1
     μ.real {ω | 2 ≤ {k : Fin 2 | ∃ b : Fin 1, ω (k, b) = true}.ncard} = 1 / 50 := by
   intro μ

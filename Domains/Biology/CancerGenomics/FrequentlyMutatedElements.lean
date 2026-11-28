@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.Probability.Distributions.PoissonBinomial
+public import MathlibExt.Probability.Statistics.MultipleTesting.BenjaminiHochberg
 
 import Mathlib.MeasureTheory.Measure.Real
 import MathlibExt.Probability.Distributions.PoissonBinomialEventCount
@@ -29,8 +30,9 @@ Sample `k` then carries at least one mutation in the element with probability
 `1 - (1 - p_k) ^ n`, independently of the other samples, so the number `X` of samples with at
 least one mutation in the element has the Poisson-binomial law with success probabilities
 `(1 - (1 - p_k) ^ n)_k`. The p-value of an element mutated in `s` samples is the upper tail
-`P(X ≥ s)` of that law; Corona et al. adjust these p-values for multiple testing with the
-Benjamini–Hochberg method and call the elements that remain significant frequently mutated.
+`P(X ≥ s)` of that law. Corona et al. adjust the p-values of the elements tested for multiple
+testing with the Benjamini–Hochberg method, and call the elements it rejects at a false discovery
+rate level `q` frequently mutated (they take `q = 0.25`).
 
 In the null model, `M k b` is the event that base pair `b` of the element is mutated in sample
 `k`. These events are mutually independent (`iIndepSet (Function.uncurry M) μ`), so the events
@@ -45,6 +47,10 @@ in which one of them occurs has the Poisson-binomial law
 * `elementPValue`: for an element of length `n` mutated in `s` samples, the upper tail at `s` of
   the Poisson-binomial mass function of the vector `(1 - (1 - n_k / n_cov) ^ n)_k`; it is the
   test's p-value `P(X ≥ s)` when `n_k ≤ n_cov` for every `k` (or `n_cov = 0`).
+* `frequentlyMutatedElements`: the elements that the Benjamini–Hochberg procedure at level `q`
+  rejects, applied to the elements' p-values `elementPValue`.
+* `elementPValue_le_of_mem_frequentlyMutatedElements`: at a level `q ≥ 0`, an element called
+  frequently mutated has p-value at most `q`.
 * `measureReal_iUnion_eq_one_sub_pow`: under the null model, sample `k` carries a mutation in
   the element with probability `1 - (1 - p_k) ^ n`.
 * `measureReal_ncard_eq_poissonBinomialPMF`, `measureReal_le_ncard_eq_poissonBinomialTail`: the
@@ -65,34 +71,72 @@ in which one of them occurs has the Poisson-binomial law
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory MeasurableSpace
+open MathlibExt.Probability.Statistics.MultipleTesting
 
 namespace Domains.Biology.CancerGenomics.FrequentlyMutatedElements
 
 /-- **Poisson-binomial test for frequently mutated regulatory elements** (Corona et al. 2020).
 Let a cohort of $S$ tumour samples have $n_k$ noncoding single-nucleotide variants called in
 sample $k$, and let the regions of interest cover $n_{\mathrm{cov}}$ base pairs, so that sample
-$k$ has the global background mutation rate per base pair $p_k = n_k / n_{\mathrm{cov}}$ (with
-$n_k / 0 = 0$). For a regulatory element of length $n$ base pairs in which $s$ samples carry at
-least one mutation, `elementPValue` is the upper tail
+$k$ has the global background mutation rate per base pair $p_k = n_k / n_{\mathrm{cov}}$. The
+source's empirical rate needs coverage, $n_{\mathrm{cov}} > 0$; for $n_{\mathrm{cov}} = 0$ the
+definition takes $p_k = 0$, by the convention $n_k / 0 = 0$. For a regulatory element of length
+$n$ base pairs in which $s$ samples carry at least one mutation, `elementPValue` is the upper
+tail
 
 $$\sum_{j = s}^{S} \pi(j)$$
 
 of the Poisson-binomial mass function $\pi$ of the vector
-$\bigl(1 - (1 - p_k)^n\bigr)_{k = 0, \dots, S - 1}$. When $n_k \le n_{\mathrm{cov}}$ for every $k$
-(or $n_{\mathrm{cov}} = 0$), every $p_k$ and every $1 - (1 - p_k)^n$ lies in $[0, 1]$, and it is the
-p-value of the test: the probability, under the null hypothesis that every base pair is mutated
-independently at its sample's rate, that at least $s$ samples carry a mutation in the element
-(`measureReal_le_ncard_eq_elementPValue`). When some $n_k > n_{\mathrm{cov}} > 0$,
-`elementPValue` is the same formula, with no probabilistic meaning. An element is called
-frequently mutated when its p-value is significant after correction for multiple testing. -/
+$\bigl(1 - (1 - p_k)^n\bigr)_{k = 0, \dots, S - 1}$. When every $p_k$ lies in $[0, 1]$, as when
+$n_k \le n_{\mathrm{cov}}$ for every $k$, so does every $1 - (1 - p_k)^n$, and `elementPValue` is
+the p-value of the test: the probability, under the null hypothesis that every base pair is
+mutated independently at its sample's rate, that at least $s$ samples carry a mutation in the
+element (`measureReal_le_ncard_eq_elementPValue`). When some $n_k > n_{\mathrm{cov}} > 0$, the
+rate $p_k > 1$ cannot be the probability that a base pair is mutated, and `elementPValue` is not
+guaranteed to be a probability tail. The elements called frequently mutated are those whose
+p-values remain significant after correction for multiple testing
+(`frequentlyMutatedElements`). -/
 noncomputable def elementPValue {S : ℕ} (nSNV : Fin S → ℕ) (nCov n s : ℕ) : ℝ :=
   poissonBinomialTail (fun k => 1 - (1 - (nSNV k : ℝ) / nCov) ^ n) s
+
+/-- **Frequently mutated regulatory elements** (Corona et al. 2020). Let a cohort of $S$ tumour
+samples have $n_k$ noncoding single-nucleotide variants called in sample $k$, over regions of
+interest covering $n_{\mathrm{cov}}$ base pairs, and let $E$ regulatory elements be tested,
+element $i$ having length $n_i$ base pairs and $s_i$ samples carrying at least one mutation in it.
+Let $P_i$ be the p-value `elementPValue` of element $i$: the upper tail at $s_i$ of the
+Poisson-binomial mass function of the vector $\bigl(1 - (1 - n_k / n_{\mathrm{cov}})^{n_i}\bigr)_k$.
+The elements called frequently mutated at false discovery rate level $q$ are those that the
+Benjamini–Hochberg step-up procedure at level $q$ rejects
+(`MathlibExt.Probability.Statistics.MultipleTesting.bhRejections`), the correction Corona et al.
+apply: with $k^*$ the largest $k \in \{0, \dots, E\}$ such that at least $k$ of the $P_i$ are at
+most $q k / E$, the elements $i$ with $P_i \le q k^* / E$. Corona et al. take $q = 0.25$. -/
+noncomputable def frequentlyMutatedElements {S E : ℕ} (nSNV : Fin S → ℕ) (nCov : ℕ)
+    (len obs : Fin E → ℕ) (q : ℝ) : Finset (Fin E) :=
+  bhRejections q fun i => elementPValue nSNV nCov (len i) (obs i)
+
+/-- **A frequently mutated element has p-value at most the level.** In the setting of
+`frequentlyMutatedElements`, at a false discovery rate level $q \ge 0$, every element $i$ called
+frequently mutated has p-value `elementPValue` at most $q$: the Benjamini–Hochberg correction
+calls a subset of the elements whose uncorrected p-values are at most $q$. -/
+theorem elementPValue_le_of_mem_frequentlyMutatedElements {S E : ℕ} {nSNV : Fin S → ℕ}
+    {nCov : ℕ} {len obs : Fin E → ℕ} {q : ℝ} (hq : 0 ≤ q) {i : Fin E}
+    (hi : i ∈ frequentlyMutatedElements nSNV nCov len obs q) :
+    elementPValue nSNV nCov (len i) (obs i) ≤ q := by
+  have hE : (0 : ℝ) < E := by exact_mod_cast i.pos
+  have hk : (bhIndex q fun i => elementPValue nSNV nCov (len i) (obs i) : ℝ) ≤ E := by
+    exact_mod_cast bhIndex_le q _
+  simp only [frequentlyMutatedElements, bhRejections, Finset.mem_filter, Finset.mem_univ,
+    true_and] at hi
+  refine hi.trans ?_
+  rw [div_le_iff₀ hE]
+  exact mul_le_mul_of_nonneg_left hk hq
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {S n : ℕ}
   {M : Fin S → Fin n → Set Ω} {p : Fin S → ℝ}
 
-/-- The events "sample `k` carries a mutation in the element" of different samples are mutually
-independent. -/
+/-- If all the sample-by-site mutation events `M k b` are measurable and mutually independent,
+then the events `⋃ b, M k b` that sample `k` carries a mutation in the element are mutually
+independent over the samples `k`. -/
 private lemma iIndepSet_iUnion (hM : ∀ k b, MeasurableSet (M k b))
     (h : iIndepSet (Function.uncurry M) μ) : iIndepSet (fun k => ⋃ b, M k b) μ :=
   h.iIndepSet_of_measurableSet_generateFrom (fun x => hM x.1 x.2) Prod.fst fun k =>
