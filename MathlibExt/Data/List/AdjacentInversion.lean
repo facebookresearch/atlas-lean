@@ -85,9 +85,9 @@ theorem adjacentInversion_spec (xs : List I) (p : List I) (i j : I) (s : List I)
                 rw [hxs]
                 rfl
 
-/-- If the adjacent-inversion search of a finite list returns `none`, its
-entries are pairwise weakly increasing: every earlier entry is at most
-every later entry. -/
+/-- For a finite list over a linearly ordered type, if its adjacent-inversion
+search returns `none`, its entries are pairwise weakly increasing: every
+earlier entry is at most every later entry. -/
 theorem pairwise_le_of_adjacentInversion_eq_none (xs : List I)
     (h : adjacentInversion xs = none) : xs.Pairwise (· ≤ ·) := by
   induction xs with
