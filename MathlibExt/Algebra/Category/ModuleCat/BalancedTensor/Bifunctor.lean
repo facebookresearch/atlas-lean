@@ -88,8 +88,8 @@ theorem bifunctor_map_mk {M M' : ModuleCat.{v} Rᵐᵒᵖ}
 
 /-- Integer-valued balanced bifunctor is additive in the right variable.
 
-The functor from right modules to left-module-valued tensor functors preserves addition of
-morphisms. -/
+For a ring `R`, the functor from right modules to integer-module-valued functors on left modules
+preserves addition of morphisms. -/
 instance bifunctor_additive :
     (bifunctor R : ModuleCat.{v} Rᵐᵒᵖ ⥤ ModuleCat.{v} R ⥤ ModuleCat.{v} ℤ).Additive where
   map_add := by
