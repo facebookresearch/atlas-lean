@@ -18,34 +18,34 @@ import Mathlib.Tactic.NormNum
 namespace MathlibExtTest.Economics.Inequality.DissimilarityIndex
 
 open Finset MathlibExt.Economics.Inequality
+open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 
 private noncomputable abbrev shares {n : ℕ} (a : Fin n → ℝ) (i : Fin n) : ℝ :=
   a i / ∑ j, a j
-
-private noncomputable abbrev halfL1 {n : ℕ} (p q : Fin n → ℝ) : ℝ :=
-  (∑ i, |p i - q i|) / 2
 
 -- Proportional counts normalize to the same shares even though the totals differ.
 example :
     let p := shares ![2, 4, 0]
     let q := shares ![1, 2, 0]
-    p = q ∧ halfL1 p q = 0 := by
+    p = q ∧ tvDist p q = 0 := by
   dsimp only
   constructor
   · funext i
     fin_cases i <;> norm_num [shares, Fin.sum_univ_three]
-  · norm_num [halfL1, shares, Fin.sum_univ_three, abs_of_nonneg, abs_of_nonpos]
+  · norm_num [tvDist_eq_sum_abs_sub_div_two, shares, Fin.sum_univ_three,
+      abs_of_nonneg, abs_of_nonpos]
 
 -- Disjoint supports give distance one, with a vacant area in neither support.
 example :
     let a : Fin 3 → ℝ := ![7, 0, 0]
     let b : Fin 3 → ℝ := ![0, 3, 0]
-    (∀ i, a i = 0 ∨ b i = 0) ∧ halfL1 (shares a) (shares b) = 1 := by
+    (∀ i, a i = 0 ∨ b i = 0) ∧ tvDist (shares a) (shares b) = 1 := by
   dsimp only
   constructor
   · intro i
     fin_cases i <;> simp
-  · norm_num [halfL1, shares, Fin.sum_univ_three, abs_of_nonneg, abs_of_nonpos]
+  · norm_num [tvDist_eq_sum_abs_sub_div_two, shares, Fin.sum_univ_three,
+      abs_of_nonneg, abs_of_nonpos]
 
 private noncomputable abbrev p : Fin 4 → ℝ := shares ![2, 0, 1, 0]
 private noncomputable abbrev q : Fin 4 → ℝ := shares ![1, 1, 1, 0]
@@ -57,9 +57,10 @@ example : univ.filter (fun i ↦ q i < p i) = ({0} : Finset (Fin 4)) := by
   fin_cases i <;> norm_num [p, q, shares, Fin.sum_univ_four]
 
 -- Overlapping groups with different shares give a strictly interior index.
-example : halfL1 p q = 1 / 3 ∧ 0 < halfL1 p q ∧ halfL1 p q < 1 ∧
+example : tvDist p q = 1 / 3 ∧ 0 < tvDist p q ∧ tvDist p q < 1 ∧
     p 0 ≠ q 0 ∧ 0 < p 2 ∧ 0 < q 2 := by
-  norm_num [halfL1, p, q, shares, Fin.sum_univ_four, abs_of_nonneg, abs_of_nonpos]
+  norm_num [tvDist_eq_sum_abs_sub_div_two, p, q, shares, Fin.sum_univ_four,
+    abs_of_nonneg, abs_of_nonpos]
 
 open Classical in
 example : IsGreatest (Set.range (fun E : Finset (Fin 4) ↦ |(∑ i ∈ E, p i) - ∑ i ∈ E, q i|))
@@ -74,7 +75,7 @@ example : IsGreatest (Set.range (fun E : Finset (Fin 4) ↦ |(∑ i ∈ E, p i) 
       norm_num [h₀, h₁, p, q, shares, Fin.sum_univ_four, abs_of_nonneg, abs_of_nonpos]
 
 -- A client extracts the disjoint-support endpoint from the public theorem.
-example : halfL1 (shares ![7, 0, 0]) (shares ![0, 3, 0]) = 1 := by
+example : tvDist (shares ![7, 0, 0]) (shares ![0, 3, 0]) = 1 := by
   have h := dissimilarity_eq_totalVariation ![7, 0, 0] ![0, 3, 0]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
     (by norm_num [Fin.sum_univ_three]) (by norm_num [Fin.sum_univ_three])
