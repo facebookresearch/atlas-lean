@@ -376,8 +376,9 @@ theorem obsPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
       exact step _ _ _ _
 
 /-- Prior/emission factorization of the joint weight. No positivity
-hypothesis: zero transition or emission cells are allowed and make
-both sides zero through the corresponding factor. -/
+hypothesis: zero transition or emission cells are allowed. A zero transition
+or emission used by this path and string makes both sides zero; an unused zero
+cell has no effect. -/
 theorem jointProb_factor (h : HMM S O ℝ) (t : ℕ)
     (z : Fin (t + 1) → S) (x : Fin (t + 1) → O) :
     jointProb S O h t (z, x) = pathWeight h t z * obsWeight h t z x := by

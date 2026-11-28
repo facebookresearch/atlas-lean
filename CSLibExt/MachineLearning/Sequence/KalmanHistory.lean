@@ -134,9 +134,15 @@ noncomputable def BatchCovXY (F H0 H1 Q P0 : ℝ) : Fin 2 → ℝ :=
 
 /-- Batch conditioning formula for the mean of `x1` given `(y0, y1)`: the
 Schur-complement expression, with the inverse taken as `0` when `BatchCovY` is
-singular. It is the conditional mean for independent, jointly Gaussian
-variables with centred noises and invertible `BatchCovY` (see
-`KalmanFilter.condDistrib_observationHistory`). -/
+singular.
+
+For `x1 = F * x0 + w`, `y0 = H0 * x0 + v0` and `y1 = H1 * x1 + v1`, let the
+inputs `x0`, `w`, `v0` and `v1` be mutually independent Gaussian variables:
+`x0` with mean `m0` and variance `P0`, and the noises `w`, `v0` and `v1`
+centred, with variances `Q`, `R0` and `R1`. When `BatchCovY` is invertible, this
+expression gives a version of the conditional mean of `x1` given `(y0, y1)`, for
+almost every observation history (Gaussian conditioning,
+`MetaMathlibExt.condDistrib_multivariateGaussian`). -/
 noncomputable def BatchMean (F H0 H1 R0 R1 Q P0 m0 : ℝ)
     (y : Fin 2 → ℝ) : ℝ :=
   BatchMeanX F m0 +
@@ -146,9 +152,15 @@ noncomputable def BatchMean (F H0 H1 R0 R1 Q P0 m0 : ℝ)
 
 /-- Batch conditioning formula for the variance of `x1` given `(y0, y1)`: the
 Schur-complement expression, with the inverse taken as `0` when `BatchCovY` is
-singular. It is the conditional variance for independent, jointly Gaussian
-variables with centred noises and invertible `BatchCovY` (see
-`KalmanFilter.condDistrib_observationHistory`). -/
+singular.
+
+For `x1 = F * x0 + w`, `y0 = H0 * x0 + v0` and `y1 = H1 * x1 + v1`, let the
+inputs `x0`, `w`, `v0` and `v1` be mutually independent Gaussian variables:
+`x0` with variance `P0` (and any mean), and the noises `w`, `v0` and `v1`
+centred, with variances `Q`, `R0` and `R1`. When `BatchCovY` is invertible, this
+expression gives a version of the conditional variance of `x1` given `(y0, y1)`,
+for almost every observation history (Gaussian conditioning,
+`MetaMathlibExt.condDistrib_multivariateGaussian`). -/
 noncomputable def BatchVar (F H0 H1 R0 R1 Q P0 : ℝ) : ℝ :=
   BatchVarX F Q P0 -
     (BatchCovXY F H0 H1 Q P0) ⬝ᵥ
