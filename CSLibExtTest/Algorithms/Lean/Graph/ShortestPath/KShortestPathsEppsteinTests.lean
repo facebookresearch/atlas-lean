@@ -37,6 +37,10 @@ open Cslib.Algorithms.Lean.KShortestPathsEppstein
 #check PPath.weight
 #check PPath.sidetrackList
 #check IsBFSTrace
+#check reverseDigraph
+#check DiWalk.reverse
+#check DiWalk.reverse_length
+#check DiWalk.reverse_sidetracks
 #check lemma5_decode
 #check lemma5_encode
 #check DiWalk_eq_of_sidetracks_eq
@@ -386,5 +390,112 @@ example (T : Digraph (Fin 2)) (len : Fin 2 → Fin 2 → ℝ) (dist : Fin 2 → 
     ∃ L : List (Σ c, PPath G T s c), IsBFSTrace G T s len dist L ∧
       (L.length = 1 + 1 ∨ ∀ q : Σ c, PPath G T s c, q ∈ L) :=
   exists_trace_length_or_exhaustive T len dist 1
+
+/-! ## The directed chain: Theorem 2 in reversed-graph form
+
+The chain `0 → 1 → 2` is the reviewers' counterexample to the old
+per-target Theorem 2, whose hypotheses demanded a tree walk from
+every vertex to every target: for target `1`, a walk `2 → 1` in a
+subgraph of the chain does not exist. The reversed form instead uses
+the single tree `1 → 0`, `2 → 1` in the reversed graph, with
+destination `0`; the chain's hypotheses are all satisfiable. -/
+
+/-- The directed chain `0 → 1 → 2`. -/
+def chainG : Digraph (Fin 3) where
+  Adj a b := (a.val, b.val) ∈ [(0, 1), (1, 2)]
+
+/-- The single reversed tree: edges `1 → 0` and `2 → 1` in `Gᴿ`. -/
+def chainTR : Digraph (Fin 3) where
+  Adj a b := (a.val, b.val) ∈ [(1, 0), (2, 1)]
+
+/-- Edge lengths: every chain edge costs `1`. -/
+def chainLen : Fin 3 → Fin 3 → ℝ := fun a b => (b.val : ℝ) - (a.val : ℝ)
+
+/-- Distances from the source `0` along the chain. -/
+def chainDist : Fin 3 → ℝ := fun a => (a.val : ℝ)
+
+/-- The reversed tree is a subgraph of the reversed graph. -/
+theorem chainTRle : ∀ a b : Fin 3, chainTR.Adj a b → chainG.Adj b a := by
+  intro a b hadj
+  fin_cases a
+  all_goals fin_cases b
+  all_goals simp [chainTR, chainG] at hadj ⊢
+
+/-- Every vertex reaches `0` by a walk in the reversed tree. -/
+theorem chainTreeWalkExists (a : Fin 3) : Nonempty (DiWalk chainTR a 0) := by
+  fin_cases a
+  · exact ⟨DiWalk.nil 0⟩
+  · exact ⟨DiWalk.cons 1 0 0 (by simp [chainTR]) (DiWalk.nil 0)⟩
+  · exact ⟨DiWalk.cons 2 1 0 (by simp [chainTR])
+      (DiWalk.cons 1 0 0 (by simp [chainTR]) (DiWalk.nil 0))⟩
+
+/-- Reversed tree edges are tight: `len` plus the distance of the
+head equals the distance of the tail. -/
+theorem chainTight : ∀ a b : Fin 3, chainTR.Adj a b →
+    chainLen b a + chainDist b = chainDist a := by
+  intro a b hadj
+  fin_cases a
+  all_goals fin_cases b
+  all_goals simp [chainTR, chainLen, chainDist] at hadj ⊢
+
+/-- Triangle inequality for distances from the source. -/
+theorem chainHtri : ∀ a b : Fin 3, chainG.Adj a b →
+    chainDist b ≤ chainLen a b + chainDist a := by
+  intro a b hadj
+  fin_cases a
+  all_goals fin_cases b
+  all_goals simp [chainG, chainLen, chainDist] at hadj ⊢
+
+-- No subgraph of the chain has a walk `2 → 1`: every chain step
+-- strictly increases the vertex value, so a walk can never go from
+-- `2` down to `1`. Hence the old per-target hypotheses were
+-- unsatisfiable for target `1`, whatever tree family was supplied.
+example : ∀ (T : Digraph (Fin 3)),
+    (∀ a b : Fin 3, T.Adj a b → chainG.Adj a b) → DiWalk T 2 1 → False := by
+  intro T hle w
+  have hmono : ∀ {a b : Fin 3} (p : DiWalk chainG a b), a.val ≤ b.val := by
+    intro a b p
+    induction p with
+    | nil _ => exact Nat.le_refl _
+    | cons u v _ h tl ih =>
+      have hG : (u.val, v.val) ∈ [(0, 1), (1, 2)] := h
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hG
+      rcases hG with h | h
+      · have hu : u.val = 0 := congrArg Prod.fst h
+        have hv : v.val = 1 := congrArg Prod.snd h
+        omega
+      · have hu : u.val = 1 := congrArg Prod.fst h
+        have hv : v.val = 2 := congrArg Prod.snd h
+        omega
+  have hle2 := hmono (w.liftT hle)
+  have hcontra : ¬ ((2 : Fin 3).val ≤ (1 : Fin 3).val) := by decide
+  exact hcontra hle2
+
+-- The reversed Theorem 2 applies to the chain: the root trace in
+-- the reversed graph decodes to the shortest walk `0 → 1` of length
+-- `1`, with no sidetracks.
+example : ∃ p : DiWalk chainG 0 1,
+    p.sidetracks (reverseDigraph chainTR) = [] ∧ p.length chainLen = 1 := by
+  obtain ⟨-, -, -, hDec, -⟩ :=
+    thm2_all_dests chainLen chainDist chainTR chainTRle
+      (fun a => (chainTreeWalkExists a).some) (by simp [chainDist])
+      chainTight chainHtri 1 [⟨1, PPath.root⟩] IsBFSTrace.root
+  obtain ⟨p, hp_side, hp_len⟩ := hDec ⟨1, PPath.root⟩ (by simp)
+  refine ⟨p, hp_side, ?_⟩
+  rw [hp_len]
+  norm_num [PPath.weight, chainDist]
+
+-- Likewise for target `2`: the root trace decodes to the shortest
+-- walk `0 → 1 → 2` of length `2`.
+example : ∃ p : DiWalk chainG 0 2,
+    p.sidetracks (reverseDigraph chainTR) = [] ∧ p.length chainLen = 2 := by
+  obtain ⟨-, -, -, hDec, -⟩ :=
+    thm2_all_dests chainLen chainDist chainTR chainTRle
+      (fun a => (chainTreeWalkExists a).some) (by simp [chainDist])
+      chainTight chainHtri 2 [⟨2, PPath.root⟩] IsBFSTrace.root
+  obtain ⟨p, hp_side, hp_len⟩ := hDec ⟨2, PPath.root⟩ (by simp)
+  refine ⟨p, hp_side, ?_⟩
+  rw [hp_len]
+  norm_num [PPath.weight, chainDist]
 
 end Cslib.Algorithms.Lean.KShortestPathsEppsteinTests

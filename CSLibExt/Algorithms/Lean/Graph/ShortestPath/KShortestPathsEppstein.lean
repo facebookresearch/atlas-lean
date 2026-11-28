@@ -54,8 +54,10 @@ abstract best-first traces.
   abstract best-first-trace specification `IsBFSTrace`, the list is
   weight-sorted and minimal, decodes to `s–t` walks, and every walk is
   represented or no shorter than the outputs. Under unique tree walks,
-  each output decodes to a unique walk. These are correctness cores
-  only: no trace-producing function is given (see the scope note).
+  each output decodes to a unique walk. Theorem 2 follows the paper's
+  §2.4 shape: a single shortest-path tree in the reversed graph,
+  shared across all targets. These are correctness cores only: no
+  trace-producing function is given (see the scope note).
 * **Finiteness (§2.1).** The paper assumes `n` vertices and `m` edges.
   Under `[Finite V]`, every abstract trace extends by a frontier
   minimum or is exhaustive, so abstract traces of every length exist up
@@ -69,8 +71,11 @@ there is no cost model in scope.
 
 ## Scope note: what is not formalized
 
-No `P(G)`/`H(G)` graph, priority-queue algorithm, reversed-graph
-construction, or trace-producing function is formalized here.
+No `P(G)`/`H(G)` graph, priority-queue algorithm, or trace-producing
+function is formalized here. The reversed graph itself is defined
+(`reverseDigraph`), and Theorem 2 is stated over a single tree in it,
+following §2.4; no reversed-graph path-graph construction is
+formalized.
 `PPath` abstracts a path-graph path (see §2.3 below), and
 `IsBFSTrace.step` takes frontier minimality as a premise rather than
 producing a minimum. Theorems 1–2 are therefore conditional: they say
@@ -88,6 +93,10 @@ from the specification itself.
   (the triangle inequality and tightness of tree edges) are taken as
   explicit hypotheses. Deriving them from Dijkstra's algorithm is out of
   scope; they are exactly what the paper's proofs consume.
+* Theorem 2 is stated over the reversed graph: `TR` is a single
+  shortest-path tree in `Gᴿ` with destination `s`, and `dist` gives
+  distances from `s` in `G`. Its hypotheses require `s` to reach
+  every vertex; see the Theorem 2 docstring.
 * Walks carry their endpoints in their type (`DiWalk G s t`), which makes
   the telescoping argument of Lemma 2 a direct induction.
 * `PPath`/`IsBFSTrace` abstract the paper's `P(G)`/`H(G)` and
@@ -308,9 +317,10 @@ sidetracks, telescoping as in Lemma 2.
   by weight, via Lemma 3.
 * **Theorems 1–2 (conditional cores).** If a list satisfies the abstract
   trace specification `IsBFSTrace`, then it is weight-sorted and minimal
-  (from `s` to `t`, resp. to every vertex), decodes to `s–t` walks, and
+  (from `s` to `t`, resp. from `s` to every vertex via the reversed
+  graph and its single shared tree), decodes to `s–t` walks, and
   every walk is represented in the outputs or no shorter than them.
-  No priority-queue algorithm, reversed-graph construction, or
+  No priority-queue algorithm, `P(Gᴿ)` construction, or
   complexity bound (`O(m + n log n + k log k)` for the basic algorithm)
   is formalized: there is no cost model in scope, and `IsBFSTrace.step`
   assumes a frontier minimum rather than producing one.
@@ -1108,79 +1118,296 @@ theorem thm1_bfs_enumeration_unique (T : Digraph V) (len : V → V → ℝ)
       exact ⟨q, hq_mem, hq_list, hy_len⟩
     · exact Or.inr hlong
 
-/-- Theorem 2, conditional-correctness core (one source, all
-destinations): for every target `t`, every abstract best-first trace
-over the path tree of `T t` is correct as in Theorem 1
-(duplicate-free, weight-sorted, minimal, decoding to `s–t` walks with
-`length = dist t s + weight`, represented-or-longer completeness).
-This is a pointwise instantiation of Theorem 1's core, with the
-per-target trees supplied as parameters: it does not construct the
-paper's single reversed graph `Gᴿ` (no reversed graph is defined here),
-and, as in Theorem 1, it formalizes no algorithm.  As in Theorem 1, no
-uniqueness is claimed here (existence in both directions only); see
-`thm2_bfs_enumeration_unique` for the one-to-one form under unique
-tree walks.  Complexity `O(m + n log n + kn log k)` not formalized. -/
-theorem thm2_all_dests (len : V → V → ℝ) (dist : V → V → ℝ)
-    {G : Digraph V} {s : V}
-    (T : V → Digraph V)
-    (Tle : ∀ t a b : V, (T t).Adj a b → G.Adj a b)
-    (treeWalk : ∀ t a : V, DiWalk (T t) a t)
-    (hdist : ∀ t : V, dist t t = 0)
-    (htight : ∀ t a b : V, (T t).Adj a b → len a b + dist t b = dist t a)
-    (htri : ∀ t a b : V, G.Adj a b → dist t a ≤ len a b + dist t b) :
-    ∀ t : V, ∀ L : List (Σ c, PPath G (T t) s c),
-      IsBFSTrace G (T t) s len (dist t) L →
-      L.Nodup ∧
-      L.Pairwise (fun x y => x.2.weight len (dist t) ≤ y.2.weight len (dist t)) ∧
-      (∀ x ∈ L, ∀ y : Σ c, PPath G (T t) s c, y ∉ L →
-        x.2.weight len (dist t) ≤ y.2.weight len (dist t)) ∧
-      (∀ x ∈ L, ∃ p : DiWalk G s t,
-        p.sidetracks (T t) = x.2.sidetrackList ∧
-        p.length len = dist t s + x.2.weight len (dist t)) ∧
-      (∀ y : DiWalk G s t,
-        (∃ q : Σ c, PPath G (T t) s c,
-          q ∈ L ∧ q.2.sidetrackList = y.sidetracks (T t)) ∨
-        (∀ x ∈ L, ∀ p : DiWalk G s t,
-          p.sidetracks (T t) = x.2.sidetrackList →
-          p.length len = dist t s + x.2.weight len (dist t) →
-          p.length len ≤ y.length len)) := by
-  intro t L hL
-  exact thm1_bfs_enumeration (T t) len (dist t) (Tle t) (treeWalk t)
-    (hdist t) (htight t) (htri t) L hL
+/-!
+# Reversal (§2.4 shape)
 
-/-- Theorem 2 with unique decoding: the per-target form of
-`thm1_bfs_enumeration_unique`, under per-target unique tree walks.
-As with Theorem 2, this is a pointwise instantiation per target of a
+The paper's Theorem 2 works in the reversed graph `Gᴿ`, with a single
+shortest-path tree whose destination is the source `s`, and a root for
+each start vertex. The definitions and lemmas below are the transport
+needed to state Theorem 2 in that shape and to apply Theorem 1 in
+`Gᴿ`: reversing a digraph, reversing a walk, and how length and
+sidetrack lists transform under reversal. They are stated for
+arbitrary digraphs, not only for the Theorem 2 hypotheses.
+-/
+
+/-- The reversed digraph: `Gᴿ` has the edge `a → b` exactly when `G`
+has the edge `b → a` (Eppstein's `Gᴿ`, §2.4). -/
+def reverseDigraph (G : Digraph V) : Digraph V :=
+  ⟨fun a b => G.Adj b a⟩
+
+theorem reverseDigraph_adj {G : Digraph V} {a b : V} :
+    (reverseDigraph G).Adj a b ↔ G.Adj b a :=
+  Iff.rfl
+
+theorem reverseDigraph_reverseDigraph (G : Digraph V) :
+    reverseDigraph (reverseDigraph G) = G :=
+  rfl
+
+/-- Length is additive over concatenation. -/
+theorem DiWalk.length_append (len : V → V → ℝ) {G : Digraph V} {a b c : V}
+    (p : DiWalk G a b) (q : DiWalk G b c) :
+    (p.append q).length len = p.length len + q.length len := by
+  induction p with
+  | nil _ => simp [DiWalk.append, DiWalk.length]
+  | cons u v w _ tl ih =>
+    simp only [DiWalk.append, DiWalk.length, ih]
+    ring
+
+/-- Appending the empty walk does nothing. -/
+theorem DiWalk.append_nil {G : Digraph V} {a b : V} (p : DiWalk G a b) :
+    p.append (DiWalk.nil b) = p := by
+  induction p with
+  | nil _ => rfl
+  | cons u v w _ tl ih => simp only [DiWalk.append, ih]
+
+/-- Reversing a walk: the walk in `Gᴿ` traversing the same edges in
+the opposite order (Eppstein §2.4: a `v → s` walk in `Gᴿ` is an
+`s → v` walk in `G`). -/
+def DiWalk.reverse {G : Digraph V} {a b : V} :
+    DiWalk G a b → DiWalk (reverseDigraph G) b a
+  | .nil _ => .nil _
+  | .cons u _v w h tl => tl.reverse.append (DiWalk.single h)
+
+/-- Reversing the single reversed edge returns the original edge:
+the two single-edge walks are the same walk, traversed oppositely. -/
+theorem DiWalk.single_reverse {G : Digraph V} {a b : V} (h : G.Adj a b) :
+    (DiWalk.single (G := reverseDigraph G) (a := b) (b := a) h).reverse
+      = DiWalk.single h :=
+  rfl
+
+theorem DiWalk.reverse_append {G : Digraph V} {a b c : V}
+    (p : DiWalk G a b) (q : DiWalk G b c) :
+    (p.append q).reverse = q.reverse.append p.reverse := by
+  induction p with
+  | nil _ => simp [DiWalk.append, DiWalk.reverse, DiWalk.append_nil]
+  | cons u v w _ tl ih =>
+    simp only [DiWalk.append, DiWalk.reverse, ih, DiWalk_append_assoc]
+
+theorem DiWalk.reverse_reverse {G : Digraph V} {a b : V} (p : DiWalk G a b) :
+    p.reverse.reverse = p := by
+  induction p with
+  | nil _ => rfl
+  | cons u v w h tl ih =>
+    have e1 : (DiWalk.cons u v w h tl).reverse
+        = tl.reverse.append
+          (DiWalk.single (G := reverseDigraph G) (a := v) (b := u) h) := rfl
+    rw [e1, DiWalk.reverse_append, DiWalk.single_reverse, ih]
+    rfl
+
+theorem DiWalk.reverse_length (len : V → V → ℝ) {G : Digraph V} {a b : V}
+    (p : DiWalk G a b) :
+    p.reverse.length (fun x y => len y x) = p.length len := by
+  induction p with
+  | nil _ => rfl
+  | cons u v w _ tl ih =>
+    simp only [DiWalk.reverse, DiWalk.length_append, ih, DiWalk.length,
+      DiWalk.single]
+    ring
+
+/-- Reversing a walk reverses its sidetrack list and swaps each
+sidetrack edge: a sidetrack of the reversed walk is a sidetrack of
+the original walk, traversed backwards. -/
+theorem DiWalk.reverse_sidetracks (T : Digraph V) {G : Digraph V} {a b : V}
+    (p : DiWalk G a b) :
+    p.reverse.sidetracks (reverseDigraph T)
+      = (p.sidetracks T).reverse.map Prod.swap := by
+  induction p with
+  | nil _ => rfl
+  | cons u v w h tl ih =>
+    by_cases hT : T.Adj u v
+    · have hsingle : (DiWalk.single (G := reverseDigraph G) (a := v) (b := u)
+          h).sidetracks (reverseDigraph T) = [] := by
+        have hT' : (reverseDigraph T).Adj v u := hT
+        simp [DiWalk.single, DiWalk.sidetracks, hT']
+      simp only [DiWalk.reverse, DiWalk_sidetracks_append, hsingle, ih,
+        DiWalk.sidetracks, hT, ite_true, List.append_nil]
+    · have hsingle : (DiWalk.single (G := reverseDigraph G) (a := v) (b := u)
+          h).sidetracks (reverseDigraph T) = [(v, u)] := by
+        have hside : ¬ (reverseDigraph T).Adj v u := fun hh => hT hh
+        simp [DiWalk.single, DiWalk.sidetracks, hside]
+      have hswap : (u, v).swap = (v, u) := rfl
+      simp only [DiWalk.reverse, DiWalk_sidetracks_append, hsingle, ih,
+        DiWalk.sidetracks, hT, ite_false, List.reverse_cons, List.map_cons,
+        List.map_append, List.reverse_append, hswap, List.map_nil]
+
+/-- Reversing a swapped sidetrack list twice returns the original
+list: the sidetrack translation of `DiWalk.reverse_sidetracks` is an
+involution. -/
+theorem List.reverse_map_swap {α : Type*} (L : List (α × α)) :
+    (L.reverse.map Prod.swap).reverse.map Prod.swap = L := by
+  induction L with
+  | nil => rfl
+  | cons e L ih =>
+    obtain ⟨a, b⟩ := e
+    simp [List.reverse_cons, List.map_append, List.reverse_append, ih]
+
+/-- Theorem 2, conditional-correctness core (one source, all
+destinations), following the paper's §2.4 construction: a single
+shortest-path tree `TR` in the reversed graph `Gᴿ`, with destination
+`s`, shared across all targets (the paper's one tree in `Gᴿ` with a
+root `r(v)` for each vertex `v`, here the start of the reversed
+trace). For every vertex `v`, every abstract best-first trace over
+the path tree of `TR` in `Gᴿ` is correct as in Theorem 1:
+duplicate-free, weight-sorted, minimal, and decoding (after
+reversal) to `s–v` walks with `length = dist v + weight`, with
+represented-or-longer completeness stated in terms of sidetracks in
+`G` against the reversed tree.
+
+This is a conditional core, as in Theorem 1: no `P(Gᴿ)`/`H(Gᴿ)`
+construction, priority-queue algorithm, or complexity bound
+(`O(m + n log n + kn log k)`) is formalized. The hypotheses require a
+tree walk to `s` from every vertex in the reversed graph, i.e. `s`
+reaches every vertex of `G`; vertices unreachable from `s` are
+outside the hypotheses. As in Theorem 1, no uniqueness is claimed
+here (existence in both directions only); see
+`thm2_bfs_enumeration_unique` for the one-to-one form under unique
+tree walks. Callers with a per-target family of trees should apply
+Theorem 1 directly per target; this statement does not instantiate
+per-target families. -/
+theorem thm2_all_dests (len : V → V → ℝ) (dist : V → ℝ)
+    {G : Digraph V} {s : V}
+    (TR : Digraph V)
+    (TRle : ∀ a b : V, TR.Adj a b → G.Adj b a)
+    (treeWalk : ∀ a : V, DiWalk TR a s)
+    (hdist : dist s = 0)
+    (htight : ∀ a b : V, TR.Adj a b → len b a + dist b = dist a)
+    (htri : ∀ a b : V, G.Adj a b → dist b ≤ len a b + dist a) :
+    ∀ v : V, ∀ L : List (Σ c, PPath (reverseDigraph G) TR v c),
+      IsBFSTrace (reverseDigraph G) TR v (fun a b => len b a) dist L →
+      L.Nodup ∧
+      L.Pairwise (fun x y => x.2.weight (fun a b => len b a) dist
+        ≤ y.2.weight (fun a b => len b a) dist) ∧
+      (∀ x ∈ L, ∀ y : Σ c, PPath (reverseDigraph G) TR v c, y ∉ L →
+        x.2.weight (fun a b => len b a) dist
+          ≤ y.2.weight (fun a b => len b a) dist) ∧
+      (∀ x ∈ L, ∃ p : DiWalk G s v,
+        p.sidetracks (reverseDigraph TR)
+          = x.2.sidetrackList.reverse.map Prod.swap ∧
+        p.length len = dist v + x.2.weight (fun a b => len b a) dist) ∧
+      (∀ y : DiWalk G s v,
+        (∃ q : Σ c, PPath (reverseDigraph G) TR v c,
+          q ∈ L ∧ y.sidetracks (reverseDigraph TR)
+            = q.2.sidetrackList.reverse.map Prod.swap) ∨
+        (∀ x ∈ L, ∀ p : DiWalk G s v,
+          p.sidetracks (reverseDigraph TR)
+            = x.2.sidetrackList.reverse.map Prod.swap →
+          p.length len = dist v + x.2.weight (fun a b => len b a) dist →
+          p.length len ≤ y.length len)) := by
+  intro v L hL
+  obtain ⟨hNodup, hPair, hMin, hDec, hComp⟩ :=
+    thm1_bfs_enumeration TR (fun a b => len b a) dist TRle treeWalk hdist htight
+      (fun a b h => htri b a h) L hL
+  refine ⟨hNodup, hPair, hMin, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨pR, hpR_side, hpR_len⟩ := hDec x hx
+    refine ⟨pR.reverse, ?_, ?_⟩
+    · have h := DiWalk.reverse_sidetracks TR pR
+      rw [hpR_side] at h
+      exact h
+    · exact (DiWalk.reverse_length (fun a b => len b a) pR).trans hpR_len
+  · intro y
+    rcases hComp y.reverse with ⟨q, hq_mem, hq_list⟩ | hlong
+    · left
+      refine ⟨q, hq_mem, ?_⟩
+      have h := DiWalk.reverse_sidetracks TR y.reverse
+      rw [DiWalk.reverse_reverse] at h
+      rw [← hq_list] at h
+      exact h
+    · right
+      intro x hx p hp_side hp_len
+      have hside : p.reverse.sidetracks TR = x.2.sidetrackList := by
+        have h := DiWalk.reverse_sidetracks (reverseDigraph TR) p
+        rw [hp_side, List.reverse_map_swap] at h
+        exact h
+      have hlen : p.reverse.length (fun a b => len b a)
+          = dist v + x.2.weight (fun a b => len b a) dist := by
+        rw [DiWalk.reverse_length]
+        exact hp_len
+      have hle := hlong x hx p.reverse hside hlen
+      simpa only [DiWalk.reverse_length] using hle
+
+/-- Theorem 2 with unique decoding: the reversed-graph form of
+`thm1_bfs_enumeration_unique`, under unique tree walks in the single
+reversed tree `TR`. As with Theorem 2, this is a
 conditional-correctness core, not the paper's single reversed-graph
 construction, and no algorithm is formalized. -/
-theorem thm2_bfs_enumeration_unique (len : V → V → ℝ) (dist : V → V → ℝ)
+theorem thm2_bfs_enumeration_unique (len : V → V → ℝ) (dist : V → ℝ)
     {G : Digraph V} {s : V}
-    (T : V → Digraph V)
-    (htree : ∀ t a b (p q : DiWalk (T t) a b), p = q)
-    (Tle : ∀ t a b : V, (T t).Adj a b → G.Adj a b)
-    (treeWalk : ∀ t a : V, DiWalk (T t) a t)
-    (hdist : ∀ t : V, dist t t = 0)
-    (htight : ∀ t a b : V, (T t).Adj a b → len a b + dist t b = dist t a)
-    (htri : ∀ t a b : V, G.Adj a b → dist t a ≤ len a b + dist t b) :
-    ∀ t : V, ∀ L : List (Σ c, PPath G (T t) s c),
-      IsBFSTrace G (T t) s len (dist t) L →
+    (TR : Digraph V)
+    (htree : ∀ a b (p q : DiWalk TR a b), p = q)
+    (TRle : ∀ a b : V, TR.Adj a b → G.Adj b a)
+    (treeWalk : ∀ a : V, DiWalk TR a s)
+    (hdist : dist s = 0)
+    (htight : ∀ a b : V, TR.Adj a b → len b a + dist b = dist a)
+    (htri : ∀ a b : V, G.Adj a b → dist b ≤ len a b + dist a) :
+    ∀ v : V, ∀ L : List (Σ c, PPath (reverseDigraph G) TR v c),
+      IsBFSTrace (reverseDigraph G) TR v (fun a b => len b a) dist L →
       L.Nodup ∧
-      L.Pairwise (fun x y => x.2.weight len (dist t) ≤ y.2.weight len (dist t)) ∧
-      (∀ x ∈ L, ∀ y : Σ c, PPath G (T t) s c, y ∉ L →
-        x.2.weight len (dist t) ≤ y.2.weight len (dist t)) ∧
-      (∀ x ∈ L, ∃! p : DiWalk G s t,
-        p.sidetracks (T t) = x.2.sidetrackList ∧
-        p.length len = dist t s + x.2.weight len (dist t)) ∧
-      (∀ y : DiWalk G s t,
-        (∃ q : Σ c, PPath G (T t) s c,
-          q ∈ L ∧ q.2.sidetrackList = y.sidetracks (T t) ∧
-          y.length len = dist t s + q.2.weight len (dist t)) ∨
-        (∀ x ∈ L, ∀ p : DiWalk G s t,
-          p.sidetracks (T t) = x.2.sidetrackList →
-          p.length len = dist t s + x.2.weight len (dist t) →
+      L.Pairwise (fun x y => x.2.weight (fun a b => len b a) dist
+        ≤ y.2.weight (fun a b => len b a) dist) ∧
+      (∀ x ∈ L, ∀ y : Σ c, PPath (reverseDigraph G) TR v c, y ∉ L →
+        x.2.weight (fun a b => len b a) dist
+          ≤ y.2.weight (fun a b => len b a) dist) ∧
+      (∀ x ∈ L, ∃! p : DiWalk G s v,
+        p.sidetracks (reverseDigraph TR)
+          = x.2.sidetrackList.reverse.map Prod.swap ∧
+        p.length len = dist v + x.2.weight (fun a b => len b a) dist) ∧
+      (∀ y : DiWalk G s v,
+        (∃ q : Σ c, PPath (reverseDigraph G) TR v c,
+          q ∈ L ∧ y.sidetracks (reverseDigraph TR)
+            = q.2.sidetrackList.reverse.map Prod.swap ∧
+          y.length len = dist v + q.2.weight (fun a b => len b a) dist) ∨
+        (∀ x ∈ L, ∀ p : DiWalk G s v,
+          p.sidetracks (reverseDigraph TR)
+            = x.2.sidetrackList.reverse.map Prod.swap →
+          p.length len = dist v + x.2.weight (fun a b => len b a) dist →
           p.length len ≤ y.length len)) := by
-  intro t L hL
-  exact thm1_bfs_enumeration_unique (T t) len (dist t) (htree t) (Tle t)
-    (treeWalk t) (hdist t) (htight t) (htri t) L hL
+  intro v L hL
+  obtain ⟨hNodup, hPair, hMin, hDecU, hCompU⟩ :=
+    thm1_bfs_enumeration_unique TR (fun a b => len b a) dist htree TRle treeWalk
+      hdist htight (fun a b h => htri b a h) L hL
+  refine ⟨hNodup, hPair, hMin, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨pR, ⟨hpR_side, hpR_len⟩, huniqR⟩ := hDecU x hx
+    refine ⟨pR.reverse, ⟨?_, ?_⟩, ?_⟩
+    · have h := DiWalk.reverse_sidetracks TR pR
+      rw [hpR_side] at h
+      exact h
+    · exact (DiWalk.reverse_length (fun a b => len b a) pR).trans hpR_len
+    · intro p' hp'
+      have hp'R : p'.reverse = pR := by
+        apply huniqR
+        constructor
+        · have h := DiWalk.reverse_sidetracks (reverseDigraph TR) p'
+          rw [hp'.1, List.reverse_map_swap] at h
+          exact h
+        · rw [DiWalk.reverse_length]
+          exact hp'.2
+      have e : p'.reverse.reverse = pR.reverse := by rw [hp'R]
+      rw [DiWalk.reverse_reverse] at e
+      exact e
+  · intro y
+    rcases hCompU y.reverse with ⟨q, hq_mem, hq_list, hy_lenR⟩ | hlong
+    · left
+      refine ⟨q, hq_mem, ?_, ?_⟩
+      · have h := DiWalk.reverse_sidetracks TR y.reverse
+        rw [DiWalk.reverse_reverse] at h
+        rw [← hq_list] at h
+        exact h
+      · have h0 := DiWalk.reverse_length (fun a b => len b a) y.reverse
+        rw [DiWalk.reverse_reverse] at h0
+        exact h0.trans hy_lenR
+    · right
+      intro x hx p hp_side hp_len
+      have hside : p.reverse.sidetracks TR = x.2.sidetrackList := by
+        have h := DiWalk.reverse_sidetracks (reverseDigraph TR) p
+        rw [hp_side, List.reverse_map_swap] at h
+        exact h
+      have hlen : p.reverse.length (fun a b => len b a)
+          = dist v + x.2.weight (fun a b => len b a) dist := by
+        rw [DiWalk.reverse_length]
+        exact hp_len
+      have hle := hlong x hx p.reverse hside hlen
+      simpa only [DiWalk.reverse_length] using hle
 
 end Cslib.Algorithms.Lean.KShortestPathsEppstein
