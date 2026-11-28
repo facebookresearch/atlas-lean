@@ -32,7 +32,12 @@ example : numMatchingHistories (lodgepole 3) = 74 := by
 -- The recursion gives `h₄ = 9‼ - (1‼ h₃ + 3‼ h₂ + 5‼ h₁ + 7‼ h₀) = 945 - 239 = 706`
 -- (Disanto and Rosenberg, Table 1).
 example : numMatchingHistories (lodgepole 4) = 706 := by
-  rw [numMatchingHistories_lodgepole]; decide
+  have h3 : numMatchingHistories (lodgepole 3) = 74 := by
+    rw [numMatchingHistories_lodgepole]; decide
+  have h := numMatchingHistories_lodgepole_add_sum 4
+  norm_num [sum_range_succ, Nat.doubleFactorial, numMatchingHistories_lodgepole_zero,
+    numMatchingHistories_lodgepole_one, numMatchingHistories_lodgepole_two, h3] at h
+  omega
 
 -- Computed from the definition of a matching coalescent history: `λ₁ = (•, (•, •))` has two
 -- histories (the cherry node goes to its own branch or to the root branch).
