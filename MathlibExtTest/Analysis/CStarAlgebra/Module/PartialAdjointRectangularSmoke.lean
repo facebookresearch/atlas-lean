@@ -58,8 +58,7 @@ private def rightVector : DenselyDefinedRightPartialOperator.adjointDomain
 private theorem rectangular_one :
     rectangular 1 = ((Complex.I, 1 + Complex.I) : Pair) := by
   apply (WithCStarModule.equiv ℂᵐᵒᵖ (ℂ × ℂ)).injective
-  simp only [rectangular, AdjointableOperator.add_apply, smul_apply,
-    Product.inl_apply, Product.inr_apply]
+  simp only [rectangular, AdjointableOperator.add_apply]
   change (Complex.I * 1 + (1 + Complex.I) * 0,
     Complex.I * 0 + (1 + Complex.I) * 1) = (Complex.I, 1 + Complex.I)
   simp
@@ -97,7 +96,10 @@ example : IsClosed (↑((DenselyDefinedRightPartialOperator.adjoint
     (boundedPartial rectangular)).graph) : Set (Pair × ℂ)) :=
   DenselyDefinedRightPartialOperator.isClosed_adjoint_graph _
 
-example : ‖rectangular 1‖ ^ 2 = 3 := by
+example :
+    @Norm.norm Pair
+        (WithCStarModule.instNormProd (A := ℂᵐᵒᵖ) (E := ℂ) (F := ℂ))
+        (rectangular 1) ^ 2 = 3 := by
   have h1 : inner ℂᵐᵒᵖ (Complex.I : ℂ) Complex.I = MulOpposite.op (1 : ℂ) := by
     apply MulOpposite.unop_injective
     change rightInner (B := ℂ) Complex.I Complex.I = 1
@@ -106,17 +108,30 @@ example : ‖rectangular 1‖ ^ 2 = 3 := by
       MulOpposite.op (2 : ℂ) := by
     apply MulOpposite.unop_injective
     change rightInner (B := ℂ) (1 + Complex.I) (1 + Complex.I) = 2
-    norm_num [CStarModule.Right.rightInner_self, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+    norm_num [CStarModule.Right.rightInner_self, Complex.ext_iff,
+      Complex.mul_re, Complex.mul_im]
+  have hsum :
+      inner ℂᵐᵒᵖ (Complex.I : ℂ) Complex.I +
+        inner ℂᵐᵒᵖ (1 + Complex.I : ℂ) (1 + Complex.I) =
+      MulOpposite.op (3 : ℂ) := by
+    rw [h1, h2]
+    apply MulOpposite.unop_injective
+    norm_num
   calc
-    ‖rectangular 1‖ ^ 2 = ‖((Complex.I, 1 + Complex.I) : Pair)‖ ^ 2 :=
-      congrArg (fun x : Pair => ‖x‖ ^ 2) rectangular_one
+    @Norm.norm Pair
+        (WithCStarModule.instNormProd (A := ℂᵐᵒᵖ) (E := ℂ) (F := ℂ))
+        (rectangular 1) ^ 2 =
+        ‖inner ℂᵐᵒᵖ (rectangular 1).1 (rectangular 1).1 +
+          inner ℂᵐᵒᵖ (rectangular 1).2 (rectangular 1).2‖ :=
+      WithCStarModule.prod_norm_sq (A := ℂᵐᵒᵖ) (E := ℂ) (F := ℂ) (rectangular 1)
     _ = ‖inner ℂᵐᵒᵖ (Complex.I : ℂ) Complex.I +
         inner ℂᵐᵒᵖ (1 + Complex.I : ℂ) (1 + Complex.I)‖ :=
-      WithCStarModule.prod_norm_sq (A := ℂᵐᵒᵖ) (E := ℂ) (F := ℂ)
-        ((Complex.I, 1 + Complex.I) : Pair)
-    _ = 3 := by
-      rw [h1, h2]
-      norm_num
+      congrArg (fun x : Pair => ‖inner ℂᵐᵒᵖ x.1 x.1 + inner ℂᵐᵒᵖ x.2 x.2‖)
+        rectangular_one
+    _ = ‖MulOpposite.op (3 : ℂ)‖ :=
+      congrArg (fun z : ℂᵐᵒᵖ => ‖z‖) hsum
+    _ = ‖(3 : ℂ)‖ := MulOpposite.norm_op _
+    _ = 3 := by norm_num
 
 private def scalar : AdjointableOperator.End ℂ ℂ :=
   (1 + Complex.I) • AdjointableOperator.id
