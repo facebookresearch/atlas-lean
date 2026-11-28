@@ -223,6 +223,9 @@ theorem quotientExtOneIso_class (a : R) (ha : IsLeftRegular a) (m : M) :
   change K.hom.hom (C.inv.hom (quotientExtOneClass R M a ha m)) = _
   rw [hcx]
   have h := ConcreteCategory.congr_hom hK (Ext.mk₀ (regularHomFrom R M m))
+  change K.hom.hom x =
+    (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M))).hom
+      ((regularExtZeroIso R M).hom.hom (Ext.mk₀ (regularHomFrom R M m))) at h
   rw [regularExtZeroIso_mk₀, regularHomFrom_apply, one_smul] at h
   exact h
 
