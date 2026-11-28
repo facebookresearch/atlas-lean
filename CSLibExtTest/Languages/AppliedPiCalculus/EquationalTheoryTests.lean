@@ -29,6 +29,14 @@ private inductive Symbol : ℕ → Type
 
 private def lang : Language := ⟨Symbol, fun _ ↦ Empty⟩
 
+private instance : Finite (Σ n, lang.Functions n) := by
+  refine Finite.of_surjective (fun b : Bool ↦ if b then ⟨1, Symbol.f⟩ else ⟨0, Symbol.c⟩) ?_
+  rintro ⟨n, s⟩
+  change Symbol n at s
+  cases s
+  · exact ⟨false, rfl⟩
+  · exact ⟨true, rfl⟩
+
 private abbrev Msg := lang.Term (Unit ⊕ Unit)
 
 private def x : Msg := .var (.inl ())
@@ -50,14 +58,10 @@ example : (send c.term).apply (f x) = f c.term ∧ (send c.term).apply (f a) = f
 private theorem proj_root (t : Msg) : ContextualRewrite proj (f t) t :=
   .root (show (f x, x) ∈ proj from Set.mem_singleton _) (send t)
 
-private theorem update_unary (ts : Fin 1 → Msg) (i : Fin 1) (t : Msg) :
-    update ts i t = fun _ ↦ t := by
-  funext j
-  rw [Subsingleton.elim j i, update_self]
-
 private theorem proj_under (t : Msg) : ContextualRewrite proj (f (f t)) (f t) := by
-  simpa only [update_unary, f] using
-    ContextualRewrite.arg Symbol.f (fun _ ↦ t) 0 (proj_root t)
+  have h := ContextualRewrite.arg Symbol.f (fun _ ↦ t) 0 (proj_root t)
+  simp only [update_eq_const_of_subsingleton] at h
+  exact h
 
 -- In this unary signature, every projection step removes exactly one `f`.
 private theorem proj_source {s t : Msg} (h : ContextualRewrite proj s t) : s = f t := by
@@ -70,7 +74,7 @@ private theorem proj_source {s t : Msg} (h : ContextualRewrite proj s t) : s = f
     cases g with
     | c => exact Fin.elim0 i
     | f =>
-      simp only [update_unary]
+      simp only [update_eq_const_of_subsingleton]
       exact congrArg f ih
 
 private def height : Msg → ℕ
@@ -166,6 +170,13 @@ example : ¬ IsConvergentSubtermTheory ({(x, f x)} : Set (Msg × Msg)) := by
 
 -- In the nullary-only signature, `false → true` uses the constant alternative, not a subterm.
 private def nullaryLang : Language := ⟨fun n ↦ Nat.rec Bool (fun _ _ ↦ Empty) n, fun _ ↦ Empty⟩
+
+private instance : Finite (Σ n, nullaryLang.Functions n) := by
+  refine Finite.of_surjective (fun b : Bool ↦ ⟨0, b⟩) ?_
+  rintro ⟨n, s⟩
+  cases n with
+  | zero => exact ⟨s, rfl⟩
+  | succ n => exact Empty.elim s
 
 private abbrev NullaryMsg := nullaryLang.Term (Unit ⊕ Unit)
 
