@@ -15,6 +15,11 @@ public import Mathlib.Data.Fintype.Pi
 /-!
 # HAPLOTYPE INFERENCE BY PURE PARSIMONY: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HaplotypeInferencePureParsimonyWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+`IncompletePerfectPhylogenyHaplotypingDefs` builds on them.
+
 INSTANCE: a set `G` of genotypes, each a vector of length `m` with entries in `{0, 1, 2}`, and an
 integer `K`. QUESTION: is there a set `H` of at most `K` haplotypes (vectors of length `m` with
 entries in `{0, 1}`) such that every genotype `g ∈ G` is explained by two haplotypes

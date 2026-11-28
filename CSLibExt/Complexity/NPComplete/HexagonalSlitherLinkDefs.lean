@@ -15,6 +15,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 /-!
 # HEXAGONAL SLITHER LINK: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HexagonalSlitherLinkWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 Kölker (2012), Section 1: "Let `G = (V, E)` be a plane graph and `F_c` a set of faces in `G`,
 the clues, and let `v : F_c → ℕ` be a function giving the clue values. The Slither Link decision
 problem is this: decide whether there is a set of edges `C ⊆ E` such that `C` is a cycle and

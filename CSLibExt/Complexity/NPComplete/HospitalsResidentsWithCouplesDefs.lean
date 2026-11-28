@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # HOSPITALS/RESIDENTS WITH COUPLES: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HospitalsResidentsWithCouplesWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE (Biró, Manlove and McBride, Section 1.1.1): a set `H` of hospitals and a set `R` of
 residents, partitioned into single residents and residents in couples; a set of couples
 `(rᵢ, rⱼ)`, each resident in a couple belonging to exactly one couple. Each single resident has a

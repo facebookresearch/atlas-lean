@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlge
 /-!
 # MATCHING FOR FINITELY PRESENTED ALGEBRAS: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebrasWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
 UNIFICATION FOR FINITELY PRESENTED ALGEBRAS ([AN17],
 `UnificationForFinitelyPresentedAlgebrasWanted`) restricted to instances in which only one of
 the two expressions `e` and `f` contains variable symbols. INSTANCE: a finite presentation of an

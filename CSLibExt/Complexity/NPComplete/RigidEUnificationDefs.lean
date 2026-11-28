@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlge
 /-!
 # RIGID E-UNIFICATION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.RigidEUnificationWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 INSTANCE: a finite set `E` of equations `l ≈ r` between first-order terms over a finite
 signature and a finite set `V` of variables, and two terms `s` and `t`.
 QUESTION: is there a substitution `σ` such that `Eσ ⊨ sσ ≈ tσ`, where the variables in `Eσ` are
@@ -30,7 +34,7 @@ E-unification, the substitution is applied to `E` as well as to `s` and `t`, and
 of `E` stands for the single term `σ(x)`. When `E` is ground and the signature has a constant
 (so that a unifier can be made ground by replacing its remaining variables with that constant),
 this is UNIFICATION FOR FINITELY PRESENTED ALGEBRAS
-(`WantedExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebrasWanted`, Kozen's
+(`CSLibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebrasDefs`, Kozen's
 problem), whose language `lang` and prefix token encoding `tokens` are reused.
 
 Terms are Mathlib's `(lang ar).Term (Fin |V|)`, over the function symbols `0, …, |ar| - 1` with

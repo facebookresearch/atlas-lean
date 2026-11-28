@@ -18,6 +18,10 @@ public import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 /-!
 # HOMOLOGY LOCALIZATION (one-dimensional, over Z₂): definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HomologyLocalizationWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: a finite simplicial complex `K`, a one-dimensional cycle `z` of `K` over `Z₂`, and a
 natural number `k`. QUESTION: is there a one-dimensional cycle `z'` of `K` over `Z₂` that is
 homologous to `z` and has at most `k` edges?

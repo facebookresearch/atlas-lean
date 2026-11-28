@@ -15,6 +15,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 /-!
 # THE HOUR-GLASS: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HourGlassWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 Petersen: "The Hour-Glass consists of two triangular shapes containing numbers and a target sum.
 The goal is to find a path from the first row to the last row such that the numbers traversed
 add up to the target sum. Each step moves diagonally down the structure." The generalized puzzle

@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 /-!
 # ODD HOLE THROUGH A GIVEN VERTEX: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.OddHoleThroughVertexWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `EvenHoleThroughVertexDefs` builds on them.
+
 INSTANCE: a graph `G = (V, E)` and a vertex `v ∈ V`. QUESTION: does `G` have an odd hole
 containing `v`, i.e., an induced cycle of odd length at least `5` through `v`?
 

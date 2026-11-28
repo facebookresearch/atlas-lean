@@ -14,6 +14,11 @@ public import MathlibExt.Computability.Complexity
 /-!
 # COMPARATIVE DIVISIBILITY: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ComparativeDivisibilityWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `ComparativeDivisibilityDistinctDefs` builds on
+them.
+
 Given sequences `a₁, …, aₙ` and `b₁, …, bₘ` of positive integers, is there a positive integer
 `c` such that the number of `i` for which `c` divides `aᵢ` is more than the number of `j` for
 which `c` divides `bⱼ`? The sequences may repeat entries; each occurrence is counted.

@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # HEBI: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HebiWanted` uses, moved here from that module so that its proof can
+import them from `CSLibExt`.
+
 Hebi (Hebi Ichigo, Nikoli) is played on a rectangular grid of white and black squares; some
 black squares carry a number and an arrow. Nikoli's English rules:
 1. "Place numbers in squares (parts of snakes) so that the figures from 1 (head) to 5 (tail) are

@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # GROUPING BY SWAPPING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GroupingBySwappingWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 INSTANCE: a finite alphabet `Σ`, a string `x ∈ Σ*`, and a positive integer `K`. QUESTION: is
 there a sequence of `K` or fewer adjacent symbol interchanges that converts `x` into a string
 `y` in which all occurrences of each symbol `a ∈ Σ` are in a single block, i.e. `y` has no

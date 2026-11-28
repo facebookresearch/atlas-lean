@@ -16,6 +16,10 @@ public import Mathlib.Data.Fintype.Basic
 /-!
 # GENERALIZED HYPERTREE WIDTH AT MOST 3: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GeneralizedHypertreeWidthThreeWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a hypergraph `H = (V(H), E(H))`. QUESTION: is the generalized hypertree width of `H` at
 most 3, i.e., is there a generalized hypertree decomposition `⟨T, (B_u), (λ_u)⟩` of `H` of width
 at most 3? Such a decomposition consists of a tree `T`, a bag `B_u ⊆ V(H)` and a function

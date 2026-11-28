@@ -15,6 +15,11 @@ public import Mathlib.InformationTheory.Hamming
 /-!
 # CLOSEST SUBSTRING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ClosestSubstringWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`. `ConsensusPatternsDefs` and
+`DistinguishingSubstringSelectionDefs` build on them.
+
 INSTANCE: an alphabet `Σ`, strings `s₁, ..., s_k` over `Σ` (of arbitrary lengths), a positive
 integer `L ≤ min |sᵢ|`, and a nonnegative integer `d`. QUESTION: is there a string `t` of length
 `L` over `Σ` such that every `sᵢ` has a substring (a block of consecutive letters) of length `L`

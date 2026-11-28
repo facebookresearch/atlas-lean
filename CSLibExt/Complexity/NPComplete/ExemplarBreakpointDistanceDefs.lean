@@ -14,6 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # EXEMPLAR BREAKPOINT DISTANCE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ExemplarBreakpointDistanceWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`. `BreakpointMedianDefs` builds on them.
+
 INSTANCE: two genomes `G` and `H`, strings of signed (`+` or `-`) symbols (genes) over an
 alphabet `A`, in which every symbol of `A` occurs in both genomes, and a nonnegative integer
 `K`. QUESTION: is the exemplar breakpoint distance between `G` and `H` at most `K`, i.e. are

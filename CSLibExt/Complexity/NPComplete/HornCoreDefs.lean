@@ -15,6 +15,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # HORN CORE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HornCoreWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`.
+
 INSTANCE: a set `M` of truth assignments on `n` variables, and a positive integer `K`.
 QUESTION: is there a Horn core of `M`, that is, a subset `M' ⊆ M` such that `M'` is equal to
 the set of truth assignments satisfying a Horn Boolean formula, with `|M'| ≥ K`?

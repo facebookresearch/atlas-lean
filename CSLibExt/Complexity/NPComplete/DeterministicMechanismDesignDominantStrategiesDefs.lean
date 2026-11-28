@@ -17,6 +17,10 @@ public import CSLibExt.Complexity.NPComplete.QuadraticProgrammingDefs
 /-!
 # DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents): definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesWanted` uses, moved
+here from that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a preference aggregation setting with two agents: a finite set `O` of outcomes and,
 for each agent `i ∈ {1, 2}`, a finite set `Θᵢ` of types, a probability distribution `pᵢ` over
 `Θᵢ`, and a utility function `uᵢ : Θᵢ × O → ℚ`; an objective function

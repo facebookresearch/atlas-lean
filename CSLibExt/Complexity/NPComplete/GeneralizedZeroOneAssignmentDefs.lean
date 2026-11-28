@@ -15,6 +15,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 /-!
 # GENERALIZED 0-1 ASSIGNMENT: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GeneralizedZeroOneAssignmentWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: an integer `m × n` matrix `A ∈ ℤ^{m·n}`, an integer `m`-vector `b ∈ ℤ^m`, a binary
 `m × n` matrix `C ∈ {0, 1}^{m·n}`, and a positive integer `K`.
 QUESTION: is there a binary `m × n` matrix `X ∈ {0, 1}^{m·n}` with exactly one `1` in each

@@ -16,6 +16,10 @@ public import Mathlib.Logic.Relation
 /-!
 # GENERALIZED CALCULATION SOLITAIRE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.CalculationSolitaireWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 Calculation is a solitaire card game (Iwamoto and Ide, Section 1). The generalized
 `(s × k)`-card deck has `s` suits of `k` ranks `1, …, k`, where `k` is prime; suits play no
 role. The `i`-foundation (`1 ≤ i ≤ s`) starts with a card `i` and is built up by `i`s until a

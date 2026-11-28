@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.HaplotypeInferencePureParsimonyDefs
 /-!
 # INCOMPLETE PERFECT PHYLOGENY HAPLOTYPING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.IncompletePerfectPhylogenyHaplotypingWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
 INSTANCE: an incomplete genotype matrix `M`: `n ≥ 1` genotypes over `m` sites, with entries
 `M[i, j] ∈ {0, 1, 2, ?}`. QUESTION (Kimmel and Shamir, Problem 2): can one complete `M`, i.e.
 replace each `?` by `0`, `1` or `2`, so that there exists an expansion `M'` of the completed

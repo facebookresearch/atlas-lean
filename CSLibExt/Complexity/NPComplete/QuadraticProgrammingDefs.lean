@@ -16,6 +16,12 @@ public import MathlibExt.Computability.Complexity
 /-!
 # QUADRATIC PROGRAMMING: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.QuadraticProgrammingWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `CommonPointSetDefs`,
+`DeterministicMechanismDesignDominantStrategiesDefs`, `EuclideanTwoMeansDefs` and
+`SparseApproximationDefs` build on them.
+
 Given a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of rational numbers and `b`
 is a rational number, two `m`-tuples `c` and `d` of rational numbers, and a rational number `B`,
 is there an `m`-tuple `y` of rational numbers such that `x · y ≤ b` for all `(x, b) ∈ X` and

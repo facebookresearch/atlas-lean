@@ -15,6 +15,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # HOTARU BEAM: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HotaruBeamWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 Otsuji, Fulla and Fukunaga, Section 2: "Hotaru Beam is played on a rectangular grid. Several
 circles, called fireflies, are placed on the intersections of the grid. For each firefly, there is
 a dot placed on one of the intersections of its boundary and grid lines, and there also may be a

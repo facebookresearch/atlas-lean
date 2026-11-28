@@ -16,6 +16,10 @@ public import CSLibExt.Complexity.NPComplete.FreeCellDefs
 /-!
 # KLONDIKE SOLITAIRE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.KlondikeSolitaireWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 Longpré and McKenzie (2009) study thoughtful Klondike, in which the player sees the complete
 game configuration, generalized to `n` cards `1, …, n` in each of four suits, two black and two
 red, and any number of build stacks of any size. Their rules (Section 2.2, quoting Yan,

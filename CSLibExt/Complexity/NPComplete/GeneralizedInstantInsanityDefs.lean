@@ -15,6 +15,10 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # GENERALIZED INSTANT INSANITY: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GeneralizedInstantInsanityWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
 INSTANCE: a set `Q` of cubes and a set `C` of colors with `|Q| = |C|`, and for each cube
 `q ∈ Q` an assignment of a color in `C` to each of the six faces of `q`. QUESTION: can the
 cubes in `Q` be stacked in a vertical column such that each of the colors in `C` appears

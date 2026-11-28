@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # FILLOMINO: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.FillominoWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 Yato (2003, Section 3.3) states the rules of Fillomino:
 * "A problem is given as a rectangular grid, with some cells filled with positive integers. The
   length of sides of the rectangle is called the size of the problem."

@@ -15,6 +15,11 @@ public import CSLibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlge
 /-!
 # FIRST ORDER SUBSUMPTION: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.FirstOrderSubsumptionWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `FirstOrderSubsumptionFixedTargetsDefs` builds on
+them.
+
 INSTANCE: a finite set `U` of "variable symbols", a finite set `C` of "function symbols", a
 collection `E = {E₁, E₂, ..., Eₘ}` of expressions over `U ∪ C`, and a collection
 `F = {F₁, F₂, ..., Fₙ}` of expressions over `C`.

@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # EYE-WITLESS: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EyeWitlessWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 Tang (2020), Section 1.1: "In Eye-Witless, the player is given a rectangular grid, and the aim
 is to draw a loop passing orthogonally through the centres of its cells. Some eyes have been
 given with different colours: all eyes must be passed through by the loop. Additionally, if we

@@ -16,6 +16,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # INDEPENDENT SEQUENCE: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.IndependentSequenceWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
 INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`.
 QUESTION: is there an independent sequence for `G` of length at least `K`, i.e., a sequence
 `v₁, …, v_m` of independent vertices of `G` with `m ≥ K` such that, for all `i < m`, a vertex

@@ -17,6 +17,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # ENTRY EXIT: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.EntryExitWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
 INSTANCE: a rectangular grid divided into regions.
 QUESTION: is there a single closed loop that traverses every cell exactly once while entering and
 exiting each region exactly once?

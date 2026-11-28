@@ -16,6 +16,11 @@ public import CSLibExt.Logics.Propositional.NaturalDeduction.Semantics
 /-!
 # NON-TAUTOLOGY: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.NonTautologyWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`. `ExistentialPresburgerArithmeticDefs` and
+`TruthFunctionallyCompleteConnectivesDefs` build on them.
+
 INSTANCE: a Boolean expression `E` over a set `U` of variables, using the connectives `¬`
 (not), `∨` (or), `∧` (and), and `→` (implies). QUESTION: is `E` not a tautology, i.e., is
 there a truth assignment for `U` that makes `E` false?

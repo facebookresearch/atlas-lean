@@ -15,6 +15,10 @@ public import CSLibExt.Complexity.NPComplete.ExemplarBreakpointDistanceDefs
 /-!
 # BREAKPOINT MEDIAN: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.BreakpointMedianWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
 INSTANCE: three signed permutations `π₀, π₁, π₂` on `n` elements and an integer `k`.
 QUESTION: is there a signed permutation `π̂` on `n` elements with
 `bp(π₀, π̂) + bp(π₁, π̂) + bp(π₂, π̂) ≤ k`?
@@ -31,7 +35,7 @@ A signed element is a pair `(a, s)` of an absolute value `a : ℕ` and a sign `s
 for `+`); a signed permutation on `n` elements is a list of signed elements whose absolute values
 form a permutation of `1, …, n`. The number `n` is the length of `π₀`. The breakpoint count is
 the breakpoint distance `ExemplarBreakpointDistance.breakpointDistance` of
-`WantedExt.Complexity.NPComplete.ExemplarBreakpointDistanceWanted` (Sankoff's definition, as
+`CSLibExt.Complexity.NPComplete.ExemplarBreakpointDistanceDefs` (Sankoff's definition, as
 used by Bryant), which agrees with Pe'er and Shamir's count on signed permutations of the same
 elements: the successive pair between consecutive elements `a b` of `π` is `{tail(a), head(b)}`,
 and it is a successive pair of `σ` exactly when `a b` or `-b -a` are consecutive in `σ`; the pair

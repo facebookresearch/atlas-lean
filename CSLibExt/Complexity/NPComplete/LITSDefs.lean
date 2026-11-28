@@ -18,6 +18,10 @@ public import CSLibExt.Complexity.NPComplete.ChainedBlockDefs
 /-!
 # LITS: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.LITSWanted` uses, moved here from that module so that its proof can
+import them from `CSLibExt`.
+
 Biro and Schmidt (2017): LITS is "played on an `m × n` square grid that has been partitioned
 into connected polyomino regions"; "the solver places black squares in the regions such that
 the final board satisfies the following properties:

@@ -17,6 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # HAISU: definitions
 
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HaisuWanted` uses, moved here from that module so that its proof
+can import them from `CSLibExt`.
+
 Tang (Section 1.2): "the player is given a rectangular grid divided into regions, including two
 one-cell regions labelled with S for Start and F for Finish. The aim is to draw a directed
 orthogonal path from S to F passing through every cell exactly once. Some numbers have been
