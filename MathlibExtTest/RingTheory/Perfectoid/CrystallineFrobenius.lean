@@ -51,10 +51,14 @@ example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (x : 𝔸) :
       WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) (WittVector.frobenius x) :=
   (WittVector.map_frobenius _ x).symm
 
--- `φ([x]) = [x^p]`.
+-- `φ([x]) = [x^p]`, also over rings not of characteristic `p`, such as `ℤ`.
 example (x : PreTilt 𝓞_ℂ_[p] p) :
     WittVector.frobenius (WittVector.teichmuller p x) = WittVector.teichmuller p (x ^ p) :=
-  WittVector.frobenius_teichmuller x
+  WittVector.frobenius_teichmuller_eq p x
+
+example (a : ℤ) :
+    WittVector.frobenius (WittVector.teichmuller p a) = WittVector.teichmuller p (a ^ p) :=
+  WittVector.frobenius_teichmuller_eq p a
 
 -- `φ(D) ⊆ D` for every `w`, not only for generators of `ker θ`.
 example (w : 𝔸) (n : ℕ) : frobeniusLocalization p (dividedPower w n) ∈ finiteDividedPowers p w :=
