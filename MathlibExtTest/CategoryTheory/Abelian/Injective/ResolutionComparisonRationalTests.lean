@@ -192,12 +192,13 @@ private abbrev disk : CochainComplex C ℕ :=
     | succ n => exact CategoryTheory.Limits.zero_comp)
 
 private lemma disk_d_zero : disk.d 0 1 = (𝟙 Q : Q ⟶ Q) := by
-  have h := CochainComplex.of_d diskObjects diskDifferential (0 : ℕ)
-  simpa only [disk, diskObjects, diskDifferential] using h
+  change CochainComplex.of.d diskObjects diskDifferential 0 (0 + 1) = diskDifferential 0
+  exact CochainComplex.of_d diskObjects diskDifferential (0 : ℕ)
 
 private lemma disk_d_succ (n : ℕ) : disk.d (n + 1) (n + 2) = 0 := by
-  have h := CochainComplex.of_d diskObjects diskDifferential (n + 1)
-  simpa only [disk, diskObjects, diskDifferential] using h
+  change CochainComplex.of.d diskObjects diskDifferential (n + 1) ((n + 1) + 1) =
+    diskDifferential (n + 1)
+  exact CochainComplex.of_d diskObjects diskDifferential (n + 1)
 
 private def diskAugmentation : (CochainComplex.single₀ C).obj Q ⟶ disk := 0
 

@@ -110,5 +110,6 @@ theorem coface_precomposition_complexIso (A : CosimplicialObject C) (B : Cosimpl
     HomologicalComplex.Hom.isoOfComponents, Iso.symm_hom, Iso.symm_inv, Iso.app_inv,
     Iso.app_hom, Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, Iso.refl_inv,
     Category.id_comp, Category.comp_id]
+  simp only [AlternatingCofaceMapComplex.obj, Functor.comp_obj, Category.id_comp, Category.comp_id]
 
 end AlgebraicTopology.CosimplicialCup
