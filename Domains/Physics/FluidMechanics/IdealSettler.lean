@@ -37,11 +37,12 @@ No settling-speed law, hindered settling or turbulent settling is modeled.
 
 namespace Domains.Physics.FluidMechanics.IdealSettler
 
-/-- **Floor contact in an ideal settler.** At time `t ≥ 0` after entry, the
-horizontal position is `u * t` for uniform horizontal speed `u`, and the height
-is `z₀ - vₜ * t` for entry height `z₀` and constant signed downward speed `vₜ`,
-with no vertical mixing. Contact means the height is zero at or before the
-outlet `u * t = L`. In particular, contact at entry or at the outlet counts. -/
+/-- **Floor contact in an ideal settler.** This predicate means `0 ≤ t`,
+`u * t ≤ L`, and `z₀ - vₜ * t = 0`. For `L > 0` and `u > 0`, these conditions
+say that a particle entering at height `z₀` reaches the floor at time `t`,
+from entry through the outlet `u * t = L`, including both endpoints. The model
+uses uniform horizontal speed `u` and constant signed downward velocity `vₜ`,
+with no vertical mixing. The predicate itself does not require `L > 0` or `u > 0`. -/
 @[expose] public def FloorContact (L u vₜ z₀ t : ℝ) : Prop :=
   0 ≤ t ∧ u * t ≤ L ∧ z₀ - vₜ * t = 0
 
