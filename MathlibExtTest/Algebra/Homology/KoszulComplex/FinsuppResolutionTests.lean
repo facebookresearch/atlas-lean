@@ -10,6 +10,8 @@ module
 
 import MathlibExt.Algebra.Homology.KoszulComplex.Finsupp
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
+import Mathlib.Algebra.Module.ULift
 import Mathlib.RingTheory.Ideal.Quotient.Defs
 import Mathlib.Data.ZMod.Basic
 public meta import Lean.Elab.Tactic.Omega
