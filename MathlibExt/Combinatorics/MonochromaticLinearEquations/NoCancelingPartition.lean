@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
-import all MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
@@ -526,7 +525,7 @@ private lemma colour_good {k : ℕ} [Nonempty (Fin k)] (hk : Even k) (a : Fin k 
   obtain ⟨χ, hχ⟩ := roundDistinctSolutions n G (fun x hx i =>
     mem_Icc.mpr ((mem_solutions.mp (mem_sdiff.mp hx).1).1 i)) (fun x hx => by
       by_contra hi
-      exact (mem_sdiff.mp hx).2 (mem_union_left _ (mem_filter.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)))
+      exact (mem_sdiff.mp hx).2 (mem_union_left _ (mem_repeats.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)))
     (w t) (hw t) (hsum t)
   exact ⟨χ, hχ.trans ht⟩
 
