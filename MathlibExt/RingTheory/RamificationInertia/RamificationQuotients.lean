@@ -58,15 +58,17 @@ tame character of `Ideal.exists_monoidHom_inertia_residueFieldUnits_ker_iff_of_u
 * `Ideal.ramificationGroupGradedHom`, `Ideal.ramificationQuotientHom` and
   `Ideal.ramificationQuotientHom_injective`: `θ_n` and the embedding
   `G_n / G_{n+1} ↪ 𝔪_B ^ n / 𝔪_B ^ (n + 1)` for `n ≥ 1`.
-* `Ideal.isCyclic_ramificationQuotientZero`, `Ideal.coprime_card_ramificationQuotientZero`
-  and `Ideal.isPGroup_ramificationQuotient`: for finite `G`, `G_0 / G_1` is cyclic of order prime to
-  the residue characteristic `p`; for any `G` and `n ≥ 1`, every element of `G_n / G_{n+1}` has
-  order dividing `p` (Fontaine–Ouyang, Proposition 1.64 (1), and (2) in part).
+* `Ideal.isCyclic_ramificationQuotientZero`, `Ideal.coprime_card_ramificationQuotientZero`,
+  `Ideal.pow_eq_one_ramificationQuotient` and `Ideal.isPGroup_ramificationQuotient`: for finite `G`,
+  `G_0 / G_1` is cyclic of order prime to the residue characteristic `p`; for any `G` and `n ≥ 1`,
+  every element `x` of `G_n / G_{n+1}` satisfies `x ^ p = 1`, so `G_n / G_{n+1}` is a `p`-group
+  (Fontaine–Ouyang, Proposition 1.64 (1), and (2) in part).
 * `Ideal.exists_ramificationGroup_eq_bot`: for a finite group acting faithfully, `G_N = 1` for
   some `N` (Fontaine–Ouyang, Proposition 1.59, last assertion).
 * `Ideal.pow_mem_ramificationGroup_succ` and `Ideal.isPGroup_ramificationGroup_one`: `σ ∈ G_n`
-  (`n ≥ 1`) gives `σ ^ p ∈ G_{n+1}`, so the wild inertia group `G_1` is a `p`-group
-  (Fontaine–Ouyang, Proposition 1.64 (3), first assertion).
+  (`n ≥ 1`) gives `σ ^ p ∈ G_{n+1}`; together with `G_N = 1` for large `N`, the wild inertia group
+  `G_1` of a finite group acting faithfully is a `p`-group (Fontaine–Ouyang, Proposition 1.64 (3),
+  first assertion).
 
 Not covered: that `G_n / G_{n+1}` is abelian and a product of cyclic groups of order `p`, that
 `θ_0` lands in the roots of unity, the complement of `G_1` in `G_0` and the solvability of `G_0`,
@@ -106,8 +108,9 @@ theorem powQuot_mk_eq_zero_iff {R : Type*} [CommRing R] (I : Ideal R) {n : ℕ} 
   rw [Submodule.Quotient.mk_eq_zero, Submodule.mem_smul_top_iff, Ideal.smul_eq_mul, ← pow_succ']
 
 /-- Membership in a ramification group of nonnegative index `n : ℕ`:
-`σ ∈ ramificationGroup G P n` if and only if `σ • b - b ∈ P ^ (n + 1)` for every `b : B`. -/
-theorem mem_ramificationGroup_natCast_iff {P : Ideal B} {n : ℕ} {σ : G} :
+`σ ∈ ramificationGroup G P n` if and only if `σ • b - b ∈ P ^ (n + 1)` for every `b : B`; this is
+`Ideal.mem_ramificationGroup` at `(n : ℤ)` with the exponent normalized. -/
+private theorem mem_ramificationGroup_natCast_iff {P : Ideal B} {n : ℕ} {σ : G} :
     σ ∈ ramificationGroup G P n ↔ ∀ b : B, σ • b - b ∈ P ^ (n + 1) := by
   rw [mem_ramificationGroup, Int.toNat_natCast_add_one]
 
@@ -536,22 +539,33 @@ theorem coprime_card_ramificationQuotientZero [Finite G] (hϖ : Irreducible ϖ) 
   rw [h1, orderOf_one] at hfx
   exact hp.out.one_lt.ne hfx
 
-/-- **Each `G_n / G_{n+1}` (`n ≥ 1`) is a `p`-group of exponent dividing `p`** (Fontaine–Ouyang,
+/-- **Each `G_n / G_{n+1}` (`n ≥ 1`) has exponent dividing `p`** (Fontaine–Ouyang,
 Proposition 1.64 (2), in part), for a group `G` acting on a discrete valuation ring `B` whose
 residue field has characteristic `p`, with a uniformizer `ϖ` generating `B` over a ring `A` on
 which `G_0` acts trivially: every element `x` satisfies `x ^ p = 1`, since
 `𝔪_B ^ n / 𝔪_B ^ (n + 1)` has exponent dividing `p`. That the quotient is abelian, and a product of
 cyclic groups of order `p`, is not stated here. -/
+theorem pow_eq_one_ramificationQuotient (hϖ : Irreducible ϖ) {n : ℕ} (hn : 1 ≤ n) {A : Type*}
+    [CommRing A] [Algebra A B] [SMulCommClass (ramificationGroup G (maximalIdeal B) 0) A B]
+    (hgen : Algebra.adjoin A {ϖ} = ⊤) (p : ℕ) [CharP (ResidueField B) p]
+    (x : ramificationGroup G (maximalIdeal B) n ⧸
+      (ramificationGroup G (maximalIdeal B) (n + 1)).subgroupOf
+        (ramificationGroup G (maximalIdeal B) n)) :
+    x ^ p = 1 := by
+  refine ramificationQuotientHom_injective hϖ hn hgen ?_
+  rw [map_pow, map_one, ← ofAdd_toAdd (ramificationQuotientHom hϖ hn x), ← ofAdd_nsmul,
+    IsLocalRing.nsmul_powQuot_eq_zero_of_charP, ofAdd_zero]
+
+/-- **Each `G_n / G_{n+1}` (`n ≥ 1`) is a `p`-group** (Fontaine–Ouyang, Proposition 1.64 (2), in
+part), under the hypotheses of `Ideal.pow_eq_one_ramificationQuotient`, which gives the stronger
+statement that every element `x` satisfies `x ^ p = 1`. -/
 theorem isPGroup_ramificationQuotient (hϖ : Irreducible ϖ) {n : ℕ} (hn : 1 ≤ n) {A : Type*}
     [CommRing A] [Algebra A B] [SMulCommClass (ramificationGroup G (maximalIdeal B) 0) A B]
     (hgen : Algebra.adjoin A {ϖ} = ⊤) (p : ℕ) [CharP (ResidueField B) p] :
     IsPGroup p (ramificationGroup G (maximalIdeal B) n ⧸
       (ramificationGroup G (maximalIdeal B) (n + 1)).subgroupOf
-        (ramificationGroup G (maximalIdeal B) n)) := by
-  intro x
-  refine ⟨1, ramificationQuotientHom_injective hϖ hn hgen ?_⟩
-  rw [pow_one, map_pow, map_one, ← ofAdd_toAdd (ramificationQuotientHom hϖ hn x), ← ofAdd_nsmul,
-    IsLocalRing.nsmul_powQuot_eq_zero_of_charP, ofAdd_zero]
+        (ramificationGroup G (maximalIdeal B) n)) :=
+  fun x => ⟨1, by rw [pow_one]; exact pow_eq_one_ramificationQuotient hϖ hn hgen p x⟩
 
 /-- **`G_i = 1` for large `i`** (Fontaine–Ouyang, Proposition 1.59, last assertion), for a finite
 group `G` acting faithfully on a discrete valuation ring `B` by ring automorphisms: some

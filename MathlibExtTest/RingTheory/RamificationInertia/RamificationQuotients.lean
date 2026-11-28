@@ -118,6 +118,15 @@ example (hϖ : Irreducible ϖ) (hgen : Algebra.adjoin A {ϖ} = ⊤) (p : ℕ)
         (Ideal.ramificationGroup G (maximalIdeal B) (1 : ℕ))) :=
   Ideal.isPGroup_ramificationQuotient hϖ le_rfl hgen p
 
+-- The exponent bound itself: every element of `G_1 / G_2` is killed by `p`.
+example (hϖ : Irreducible ϖ) (hgen : Algebra.adjoin A {ϖ} = ⊤) (p : ℕ)
+    [CharP (ResidueField B) p]
+    (x : Ideal.ramificationGroup G (maximalIdeal B) (1 : ℕ) ⧸
+      (Ideal.ramificationGroup G (maximalIdeal B) ((1 : ℕ) + 1)).subgroupOf
+        (Ideal.ramificationGroup G (maximalIdeal B) (1 : ℕ))) :
+    x ^ p = 1 :=
+  Ideal.pow_eq_one_ramificationQuotient hϖ le_rfl hgen p x
+
 -- For a finite group acting faithfully, `G_1` is a `p`-group and some `G_N` is trivial.
 example [Finite G] [FaithfulSMul G B] (hϖ : Irreducible ϖ) (hgen : Algebra.adjoin A {ϖ} = ⊤)
     (p : ℕ) [CharP (ResidueField B) p] :
