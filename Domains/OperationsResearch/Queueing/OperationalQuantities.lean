@@ -88,9 +88,8 @@ mean of the full sojourn times of the jobs that completed in the interval. -/
 noncomputable def residenceTime (o : ObservationInterval ι) : Option ℝ :=
   if o.completions = 0 then none else some (o.accumulatedTime / o.completions)
 
-/-- If both completion counts are positive, service demand is the visit count times the
-service requirement. The direct busy-time-per-system-completion ratio is still defined
-when the resource completion count is zero and the system completion count is positive. -/
+/-- If both the system and resource completion counts are positive, service demand is the
+visit count times the service requirement. -/
 theorem serviceDemand_eq_visitCount_mul_serviceRequirement (o : ObservationInterval ι) (i : ι)
     (hC : o.completions ≠ 0) (hCi : o.resourceCompletions i ≠ 0) :
     o.serviceDemand i = (o.visitCount i).bind fun v => (o.serviceRequirement i).map (v * ·) := by
