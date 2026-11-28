@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Algebra.Homology.LimOne
 public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.CategoryTheory.CofilteredSystem
+public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.Tactic.Abel
 
 /-!
@@ -21,12 +23,17 @@ the Mittag-Leffler condition `LimOne.IsMittagLeffler f` (for each `n` these imag
 all sufficiently large `k`), and proves that the difference map
 `∏ A n → ∏ A n`, `(x n) ↦ (x n - f n (x (n + 1)))` of a Mittag-Leffler tower is surjective, so that
 its first derived limit `LimOne.limOne f` (the cokernel of the difference map) is trivial. Towers
-with surjective transition maps and towers of finite groups are Mittag-Leffler.
+with surjective transition maps and towers of finite groups are Mittag-Leffler. The condition
+`LimOne.IsMittagLeffler f` is equivalent to Mathlib's `CategoryTheory.Functor.IsMittagLeffler` for
+the functor `LimOne.towerFunctor f : ℕᵒᵖ ⥤ Type _` of underlying types, built by
+`CategoryTheory.Functor.ofOpSequence` (`LimOne.isMittagLeffler_iff_towerFunctor`), so the vanishing
+results apply under either hypothesis.
 
 This is The Stacks Project, Lemma 15.88.1 (3) (Tag 07KW), for towers indexed by `ℕ`, with `R¹ lim`
 taken as the cokernel of the two-term complex of item (2), and the vanishing statement of
 Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition v2.3,
-Proposition (2.7.4), p. 140, for the Mittag-Leffler property defined there on pp. 138–139.
+Proposition (2.7.4), p. 140, for the Mittag-Leffler property defined there on pp. 138–139 (and in
+The Stacks Project, Definition 10.86.1, Tag 0595).
 
 The proof follows the one of NSW (2.7.4) on p. 141: the stable images `A' n` form a sub-tower with
 surjective transition maps, whose difference map is surjective (`LimOne.differenceMap_surjective`),
@@ -37,8 +44,9 @@ forming the quotient tower.
 Scope: the towers are towers of abelian groups indexed by `ℕ`, and `R¹ lim` is the cokernel of
 the difference map (no derived functor is constructed). For a tower of `R`-modules the statements
 apply to the underlying abelian groups; no `R`-module structure on `limOne f` is constructed here.
-The vanishing of the higher derived limits and the relation to Mathlib's
-`CategoryTheory.Functor.IsMittagLeffler` (a condition on functors to types) are not treated.
+The vanishing of the higher derived limits is not treated, and Mathlib's
+`CategoryTheory.Functor.IsMittagLeffler` is related to `LimOne.IsMittagLeffler` only for towers
+indexed by `ℕ`, through `LimOne.towerFunctor`.
 -/
 
 @[expose] public section
@@ -78,22 +86,24 @@ theorem transitionImage_antitone (n : ℕ) : Antitone (transitionImage f n) :=
 
 /-- A tower `(A n, f n)` of abelian groups is **Mittag-Leffler** if for each `n` the images of the
 composites `A (n + k) → A n` are the same for all sufficiently large `k`: there is `m` with
-`transitionImage f n k = transitionImage f n m` for every `k ≥ m`. -/
+`transitionImage f n k = transitionImage f n m` for every `k ≥ m` (NSW, Chapter II, §7, p. 138;
+The Stacks Project, Definition 10.86.1, Tag 0595). -/
 def IsMittagLeffler : Prop :=
   ∀ n, ∃ m, ∀ k, m ≤ k → transitionImage f n k = transitionImage f n m
 
-/-- A tower with surjective transition maps is Mittag-Leffler: every image
-`transitionImage f n k` is all of `A n`. -/
+/-- If every transition map `f n` is surjective, then every image `transitionImage f n k` is all
+of `A n`. -/
+theorem transitionImage_eq_top_of_surjective (hf : ∀ n, Function.Surjective (f n)) (n k : ℕ) :
+    transitionImage f n k = ⊤ := by
+  induction k generalizing n with
+  | zero => rfl
+  | succ k ih => rw [transitionImage_succ, ih, AddSubgroup.map_top_of_surjective _ (hf n)]
+
+/-- A tower with surjective transition maps is Mittag-Leffler. -/
 theorem isMittagLeffler_of_surjective (hf : ∀ n, Function.Surjective (f n)) :
-    IsMittagLeffler f := by
-  have htop : ∀ k n, transitionImage f n k = ⊤ := by
-    intro k
-    induction k with
-    | zero => exact fun n => rfl
-    | succ k ih =>
-      intro n
-      rw [transitionImage_succ, ih, AddSubgroup.map_top_of_surjective _ (hf n)]
-  exact fun n => ⟨0, fun k _ => by rw [htop, htop]⟩
+    IsMittagLeffler f :=
+  fun n => ⟨0, fun k _ => by
+    rw [transitionImage_eq_top_of_surjective f hf, transitionImage_eq_top_of_surjective f hf]⟩
 
 /-- A tower of finite abelian groups is Mittag-Leffler: a decreasing sequence of subgroups of a
 finite group is eventually constant. -/
@@ -104,6 +114,66 @@ theorem isMittagLeffler_of_finite [∀ n, Finite (A n)] : IsMittagLeffler f := b
       fun k => Function.argmin_le (fun k => Nat.card (transitionImage f n k)) k⟩
   exact ⟨m, fun k hk =>
     AddSubgroup.eq_of_le_of_card_ge (transitionImage_antitone f n hk) (hm k)⟩
+
+section Functor
+
+open CategoryTheory Opposite
+
+/-- The tower `(A n, f n)` as a functor `ℕᵒᵖ ⥤ Type _` on the underlying types, built by
+`CategoryTheory.Functor.ofOpSequence` from the maps `f n : A (n + 1) → A n`. -/
+def towerFunctor : ℕᵒᵖ ⥤ Type _ :=
+  Functor.ofOpSequence (C := Type _) (X := A) fun n => TypeCat.ofHom (f n)
+
+/-- For `i` with `unop i = n + k`, the range of the map `(towerFunctor f).map φ : A (n + k) → A n`
+along the unique morphism `φ : i ⟶ op n` is the carrier of `transitionImage f n k`. -/
+theorem range_towerFunctor_map {i : ℕᵒᵖ} {n k : ℕ} (φ : i ⟶ op n) (h : unop i = n + k) :
+    Set.range ((towerFunctor f).map φ) = (transitionImage f n k : Set (A n)) := by
+  induction k generalizing i n with
+  | zero =>
+    obtain rfl : i = op n := unop_injective h
+    rw [Subsingleton.elim φ (𝟙 _)]
+    ext (x : A n)
+    exact ⟨fun _ => AddSubgroup.mem_top x, fun _ => ⟨x, by simp; rfl⟩⟩
+  | succ k ih =>
+    have hle : n + 1 ≤ unop i := by omega
+    have hφ : φ = (homOfLE hle).op ≫ (homOfLE (Nat.le_add_right n 1)).op := Subsingleton.elim _ _
+    have hsucc : (towerFunctor f).map (homOfLE (Nat.le_add_right n 1)).op = TypeCat.ofHom (f n) :=
+      Functor.ofOpSequence_map_homOfLE_succ _ n
+    rw [hφ, Functor.map_comp, hsucc, transitionImage_succ, AddSubgroup.coe_map,
+      ← ih (homOfLE hle).op (show unop i = n + 1 + k by omega)]
+    ext x
+    constructor
+    · rintro ⟨y, rfl⟩
+      exact ⟨_, ⟨y, rfl⟩, rfl⟩
+    · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
+      exact ⟨y, rfl⟩
+
+/-- **The two Mittag-Leffler conditions agree**: the tower `(A n, f n)` is Mittag-Leffler in the
+sense of `LimOne.IsMittagLeffler` if and only if the functor `towerFunctor f : ℕᵒᵖ ⥤ Type _`
+satisfies Mathlib's Mittag-Leffler condition `CategoryTheory.Functor.IsMittagLeffler`. -/
+theorem isMittagLeffler_iff_towerFunctor :
+    IsMittagLeffler f ↔ (towerFunctor f).IsMittagLeffler := by
+  constructor
+  · intro h j
+    obtain ⟨m, hm⟩ := h (unop j)
+    refine ⟨op (unop j + m), (homOfLE (Nat.le_add_right (unop j) m)).op, fun k g => ?_⟩
+    have hk : unop j ≤ unop k := leOfHom g.unop
+    rw [range_towerFunctor_map f (n := unop j) _ rfl,
+      range_towerFunctor_map f (n := unop j) g (Nat.add_sub_cancel' hk).symm]
+    refine SetLike.coe_subset_coe.mpr ?_
+    rcases le_total m (unop k - unop j) with hle | hle
+    · exact (hm _ hle).ge
+    · exact transitionImage_antitone f _ hle
+  · intro h n
+    obtain ⟨i, φ, hφ⟩ := h (op n)
+    have hi : n ≤ unop i := leOfHom φ.unop
+    refine ⟨unop i - n, fun k hk => le_antisymm (transitionImage_antitone f n hk) ?_⟩
+    have hsub := hφ (homOfLE (Nat.le_add_right n k)).op
+    rw [range_towerFunctor_map f φ (Nat.add_sub_cancel' hi).symm,
+      range_towerFunctor_map f _ rfl] at hsub
+    exact SetLike.coe_subset_coe.mp hsub
+
+end Functor
 
 /-- The partial sums `partialSum f y k n = ∑_{j < k} (f n ∘ ⋯ ∘ f (n + j - 1)) (y (n + j))` of a
 family `y ∈ ∏ A n`, defined by recursion on `k`: `0` for `k = 0`, and
