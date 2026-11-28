@@ -48,7 +48,7 @@ lemma coordinate_ι (i : Fin 2) (v : V) :
 
 lemma coordinate_one (i : Fin 2) : coordinate i (1 : E) = 0 := by
   letI : Module ℤᵐᵒᵖ V := Module.compHom _ ((RingHom.id ℤ).fromOpposite mul_comm)
-  letI : IsCentralScalar ℤ V := ⟨fun r v => rfl⟩
+  letI : IsCentralScalar ℤ V := inferInstance
   change ((ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)) (1 : E)).snd i = 0
   exact congrArg (fun z : TrivSqZeroExt ℤ V => z.snd i)
     (ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)).toRingHom.map_one'
@@ -218,7 +218,7 @@ lemma supportContains : vector.support ⊆ support := by
   by_contra h
   have hn : i ≠ 2 ∧ i ≠ 5 := by simpa [support] using h
   have hz : vector i = 0 := by
-    simp [vector, Finsupp.single_apply, hn.1, hn.2, Ne.symm hn.1, Ne.symm hn.2]
+    simp [vector, hn.1, hn.2]
   exact (Finsupp.mem_support_iff.mp hi) hz
 
 lemma inclusionRestriction :

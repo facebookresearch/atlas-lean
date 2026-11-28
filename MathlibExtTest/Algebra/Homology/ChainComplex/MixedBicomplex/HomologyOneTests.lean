@@ -47,10 +47,10 @@ def raising : Homotopy (0 : K ⟶ K) 0 where
     split_ifs with hij
     · rcases hij with ⟨rfl, rfl⟩
       exact (h rfl).elim
-    · rfl
+    · exact if_neg hij
   comm i := by
     dsimp only [K, dNext, prevD, HomologicalComplex.zero_f_apply, AddMonoidHom.mk'_apply]
-    simp only [zero_comp, comp_zero, add_zero]
+    simp only [AddMonoidHom.mk'_apply, zero_comp, comp_zero, add_zero]
 
 lemma raisingSquare (n : ℕ) :
     raising.hom n (n + 1) ≫ raising.hom (n + 1) (n + 2) = 0 := by
