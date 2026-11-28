@@ -15,4 +15,3 @@
 - [Erdős Problem 294 (least start of an impossible Egyptian fraction)](least-start-without-solution-bounds.md)
 - [Bounds for the least impossible smallest denominator](least-start-without-solution-bounds-hold.md)
 - [Erdős Problem 286 (Egyptian fractions for one in short intervals)](unit-fractions-in-short-interval.md)
-- [Egyptian fractions for one with denominators in a short interval](unit-fractions-in-short-interval-holds.md)
