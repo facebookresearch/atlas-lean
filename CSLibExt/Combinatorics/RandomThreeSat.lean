@@ -245,10 +245,9 @@ def clauseEquiv (n : ℕ) :
     rw [hfun]
 
 /-- **Random 3-SAT probability in the signed-support representation.** The canonical
-probability is the real quotient of the number of satisfiable ordered $m$-tuples of signed
-three-element supports by the number of all such tuples. A tuple is satisfiable if one
-assignment matches a sign on every support. The quotient is $1$ when $m = 0$, and is $0$
-by totalized division when $n < 3$ and $m > 0$. -/
+probability equals the real quotient of the number of satisfiable ordered $m$-tuples of
+signed three-element supports on $n$ variables by the number of all such tuples, using
+totalized division. A tuple is satisfiable if one assignment matches a sign on every support. -/
 theorem satProb_eq_card_ratio_signs (n m : ℕ) :
     satProb n m =
       let Signed := Σ s : {s : Finset (Fin n) // s.card = 3}, ↥s.val → Bool

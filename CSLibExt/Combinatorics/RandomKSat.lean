@@ -18,8 +18,9 @@ public import CSLibExt.Combinatorics.RandomThreeSat
 A proper `k`-clause on `n` Boolean variables specifies a sign at exactly `k` distinct
 variables. A formula consists of `m` ordered clauses, allowing repetitions. A single
 assignment must agree with at least one specified sign in every clause. When `k ≤ n`,
-the uniform law on formulas draws clauses independently: each draw chooses a uniform
-`k`-element subset and then independent fair signs on it. Satisfiability probability is
+each `k`-element support has the same `2^k` sign patterns. Thus uniform counting on
+formulas gives `m` independent clause draws with replacement, each choosing a uniform
+support and independent fair signs on it. Satisfiability probability is
 the real ratio of the satisfiable count to the total count. It is `1` for `m = 0` and
 `0` for `n < k` and `0 < m`, by totalized division. At `k = 3` we use the canonical
 3-SAT probability, which has the same ratio via a satisfaction-preserving bijection.
@@ -62,9 +63,7 @@ instance {n k m : ℕ} : DecidablePred (Satisfiable (n := n) (k := k) (m := m)) 
   fun F => inferInstanceAs (Decidable (∃ a : Fin n → Bool, ∀ j, clauseSat a (F j)))
 
 /-- **Proper clauses as signed supports.** A proper $k$-clause on $n$ variables corresponds
-bijectively to its $k$-element support and a Boolean sign on each member. Every support has
-$2^k$ sign functions, so a uniform clause first chooses its support uniformly and then chooses
-independent fair signs on it when $k ≤ n$. -/
+bijectively to its $k$-element support and a Boolean sign on each member. -/
 def clauseEquiv (n k : ℕ) :
     ProperClause n k ≃ Σ s : {s : Finset (Fin n) // s.card = k}, ↥s.val → Bool :=
   let options (s : Finset (Fin n)) (q : s → Bool) : Fin n → Option Bool :=
@@ -116,14 +115,11 @@ theorem clauseSat_iff_exists_sign {n k : ℕ} (a : Fin n → Bool) (c : ProperCl
       simpa [hci, eq_comm] using h
 
 /-- **Proper-clause satisfiability probability.** For natural numbers $n$, $k$ and $m$,
-$p(n,k,m)$ is the real quotient of the number of satisfiable ordered $m$-tuples of proper
-$k$-clauses on $n$ variables by the total number of such tuples. A formula is satisfiable
-if one assignment agrees with at least one specified sign in every clause. For $k ≤ n$, the
-uniform counting law draws each of the $m$ clauses independently with replacement, each by a
-uniform $k$-element support followed by independent fair signs. The quotient is $1$ for
-$m = 0$ (even if $n < k$), and is $0$ if $n < k$ and $m > 0$, since division by zero is
-zero. At $k = 3$ the definition uses `RandomThreeSat.satProb`: the same ratio under the
-bijection that extends the signs by false off the chosen support.
+`properSatProb n k m` uses the canonical `RandomThreeSat.satProb n m` when $k = 3$.
+Otherwise it is the real quotient of the number of satisfiable ordered $m$-tuples of
+proper $k$-clauses on $n$ variables by the total number of such tuples, using totalized
+division ($x / 0 = 0$). A formula is satisfiable if one assignment agrees with at least
+one specified sign in every clause.
 
 Source: OpenAI, [FixedClauseThreshold.lean, `properSATProbability`, lines 37–40](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FixedClauseThreshold.lean#L37-L40). -/
 noncomputable def properSatProb (n k m : ℕ) : ℝ :=
@@ -136,8 +132,8 @@ theorem properSatProb_three (n m : ℕ) : properSatProb n 3 m = RandomThreeSat.s
   simp [properSatProb]
 
 /-- **Counting formula for proper-clause satisfiability.** For every $n,k,m$, the probability is
-the real ratio of the satisfiable count to the total formula count. At size three the
-signed-support equivalence identifies the two sample spaces and preserves satisfaction. -/
+the real ratio of the satisfiable count to the total formula count. For $k = 3$, the proof
+transports both counts along the signed-support bijection because it preserves satisfaction. -/
 theorem properSatProb_eq_card_ratio (n k m : ℕ) :
     properSatProb n k m =
       (Fintype.card {F : Formula n k m // Satisfiable F} : ℝ) /
