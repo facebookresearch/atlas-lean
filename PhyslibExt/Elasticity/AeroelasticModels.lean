@@ -554,8 +554,8 @@ lemma growingMode_norm_growing :
   rw [h]
   exact ⟨Real.exp_strictMono, Real.tendsto_exp_atTop⟩
 
-/-- Net power input on the growing trajectory: at every time `t` the circulatory port power minus
-the damping loss is `6 e^(2t)`. -/
+/-- Net power input on the growing trajectory at dynamic pressure `q = 8`: at every time `t`, the
+circulatory port power minus the damping loss is `(8 J z) ⬝ᵥ z' - 2 z' ⬝ᵥ z' = 6 e^(2t)`. -/
 lemma growingMode_net_power (t : ℝ) :
     circulatoryForce 8 (growingMode t) ⬝ᵥ deriv growingMode t -
         2 * (deriv growingMode t ⬝ᵥ deriv growingMode t) = 6 * Real.exp (2 * t) := by
