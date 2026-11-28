@@ -137,31 +137,15 @@ theorem frobeniusLocalization_injective : Function.Injective (frobeniusLocalizat
 
 /-! ### The Frobenius of `D = A_inf[w^n/n!]` -/
 
-/-- `p ^ n / n! ∈ ℤ_p`: there is `e ∈ W(𝓞_ℂ_[p]♭)` with `n! e = p ^ n`. -/
+/-- For a prime `p` and `n : ℕ`, `p ^ n / n! ∈ ℤ_p`: there is `e ∈ W(𝓞_ℂ_[p]♭)` with
+`n! e = p ^ n`, the image of the element of `ℤ_[p]` given by `exists_mul_factorial_eq_pow`. -/
 theorem exists_factorial_mul_eq_pow (n : ℕ) :
     ∃ e : 𝔸, ((n.factorial : ℕ) : 𝔸) * e = (p : 𝔸) ^ n := by
-  obtain ⟨v, m, hpm, hvm⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (Nat.factorial_ne_zero n) p hp.out.ne_one
-  have hv : v ≤ n := by
-    have hmul : multiplicity p n.factorial = v := by
-      refine multiplicity_eq_of_dvd_of_not_dvd ⟨m, hvm⟩ fun hd => hpm ?_
-      rw [hvm, pow_succ] at hd
-      exact Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.out.pos v) hd
-    have h1 := hp.out.sub_one_mul_multiplicity_factorial (n := n)
-    rw [hmul] at h1
-    have h2 : 1 ≤ p - 1 := by have := hp.out.two_le; omega
-    have h3 : v ≤ (p - 1) * v := Nat.le_mul_of_pos_left v h2
-    omega
-  have hm : IsUnit ((m : ℕ) : 𝔸) := by
-    have hu : IsUnit (m : ℤ_[p]) := PadicInt.isUnit_iff.mpr
-      (PadicInt.norm_natCast_eq_one_iff.mpr ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hpm))
-    simpa only [map_natCast] using hu.map (padicIntToAinf p)
-  obtain ⟨u, hu⟩ := hm.exists_right_inv
-  refine ⟨(p : 𝔸) ^ (n - v) * u, ?_⟩
-  rw [hvm, Nat.cast_mul, Nat.cast_pow]
-  calc (p : 𝔸) ^ v * (m : 𝔸) * ((p : 𝔸) ^ (n - v) * u)
-      = (p : 𝔸) ^ v * (p : 𝔸) ^ (n - v) * ((m : 𝔸) * u) := by ring
-    _ = (p : 𝔸) ^ n := by rw [hu, mul_one, ← pow_add, Nat.add_sub_cancel' hv]
+  obtain ⟨e, he⟩ := exists_mul_factorial_eq_pow p n
+  have he' : e * (n.factorial : ℤ_[p]) = (p : ℤ_[p]) ^ n := Subtype.ext (by exact_mod_cast he)
+  have h := congrArg (padicIntToAinf p) he'
+  rw [map_mul, map_pow, map_natCast, map_natCast] at h
+  exact ⟨padicIntToAinf p e, by rw [mul_comm, h]⟩
 
 /-- `p ^ n / n!` lies in the image of `W(𝓞_ℂ_[p]♭)` in `W(𝓞_ℂ_[p]♭)[1/p]`. -/
 theorem exists_natCast_pow_mul_inverse_factorial (n : ℕ) :
@@ -288,30 +272,6 @@ theorem frobeniusCrystallineCompletion_ofRestricted (w : 𝔸) {f g : 𝔸⟦X�
 
 /-! ### The Frobenius of `log [ε]` -/
 
-/-- `p ^ k ∣ (p k)!`. -/
-private theorem pow_dvd_factorial_mul (k : ℕ) : p ^ k ∣ (p * k).factorial := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, mul_add, mul_one]
-    exact (Nat.mul_dvd_mul ih (Nat.dvd_factorial hp.out.pos le_rfl)).trans
-      (Nat.factorial_mul_factorial_dvd_factorial_add _ _)
-
-/-- The series `Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ Xⁿ`, whose divided-power series at `w` is
-`Σ_{n ≥ 1} (-1)^(n+1) (c w)ⁿ/n = log (1 + c w)`. -/
-private def logSeriesCoeff (c : 𝔸) : 𝔸⟦X⟧ :=
-  PowerSeries.mk fun n =>
-    if n = 0 then 0 else (-1) ^ (n + 1) * (((n - 1).factorial : ℕ) : 𝔸) * c ^ n
-
-/-- The series `Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ Xⁿ` is restricted: `p^k ∣ (n-1)!` for `n > p k`. -/
-private theorem logSeriesCoeff_mem (c : 𝔸) : logSeriesCoeff p c ∈ restrictedPowerSeries p := by
-  refine (mem_restrictedPowerSeries p).2 fun k => ⟨p * k + 1, fun n hn => ?_⟩
-  rw [logSeriesCoeff, PowerSeries.coeff_mk, ite_eq_right (by omega)]
-  obtain ⟨d, hd⟩ := (pow_dvd_factorial_mul p k).trans
-    (Nat.factorial_dvd_factorial (show p * k ≤ n - 1 by omega))
-  refine Dvd.dvd.mul_right (Dvd.dvd.mul_left ⟨(d : 𝔸), ?_⟩ _) _
-  rw [hd, Nat.cast_mul, Nat.cast_pow]
-
 /-- The `n`-th term `(-1)^(n+1) (n-1)! yⁿ/n! = (-1)^(n+1) yⁿ/n` of `log (1 + y)`, `0` for
 `n = 0`. -/
 private def logTerm (n : ℕ) (y : 𝔸ₚ) : 𝔸ₚ :=
@@ -319,11 +279,11 @@ private def logTerm (n : ℕ) (y : 𝔸ₚ) : 𝔸ₚ :=
     (-1) ^ (n + 1) * (((n - 1).factorial : ℕ) : 𝔸ₚ) * y ^ n * Ring.inverse ((n.factorial : ℕ) : 𝔸ₚ)
 
 /-- The partial sums of `Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ w^n/n!` are those of `log (1 + c w)`. -/
-private theorem dividedPowerSum_logSeriesCoeff (w c : 𝔸) (N : ℕ) :
-    dividedPowerSum w (logSeriesCoeff p c) N =
+private theorem dividedPowerSum_restrictedLogSeries (w c : 𝔸) (N : ℕ) :
+    dividedPowerSum w (restrictedLogSeries p c) N =
       ∑ n ∈ Finset.range N, logTerm p n (algebraMap 𝔸 𝔸ₚ (c * w)) := by
   refine Finset.sum_congr rfl fun n _ => ?_
-  rw [logSeriesCoeff, PowerSeries.coeff_mk, logTerm, dividedPower]
+  rw [restrictedLogSeries, PowerSeries.coeff_mk, logTerm, dividedPower]
   split_ifs
   · rw [map_zero, zero_mul]
   · simp only [map_mul, map_pow, map_neg, map_one, map_natCast]
@@ -339,53 +299,16 @@ private theorem frobeniusLocalization_logTerm (n : ℕ) (y : 𝔸ₚ) :
   · rw [map_mul, map_mul, map_mul, map_pow, map_pow, map_neg, map_one, map_natCast,
       IsUnit.map_ringInverse _ (isUnit_natCast_factorial n), map_natCast]
 
-/-- The `n`-th term of the divided-power series of `f = Σ aₖ Xᵏ` at `w` is `aₙ w^n/n!`. -/
-private theorem coeff_dividedPowerSeries_mul_pow (f : 𝔸⟦X⟧) (w : 𝔸) (n : ℕ) :
-    PowerSeries.coeff n (dividedPowerSeries p f) * algebraMap 𝔸 𝔸ₚ w ^ n =
-      algebraMap 𝔸 𝔸ₚ (PowerSeries.coeff n f) * dividedPower w n := by
-  rw [dividedPowerSeries, PowerSeries.coeff_mk, dividedPower]
-  ring
-
-/-- `1/n = (n - 1)! · (1/n!)` in `W(𝓞_ℂ_[p]♭)[1/p]`, for `n ≠ 0`. -/
-private theorem algebraMap_inv_natCast_eq {n : ℕ} (hn : n ≠ 0) :
-    algebraMap ℚ_[p] 𝔸ₚ (n : ℚ_[p])⁻¹ =
-      (((n - 1).factorial : ℕ) : 𝔸ₚ) * Ring.inverse ((n.factorial : ℕ) : 𝔸ₚ) := by
-  apply (isUnit_natCast p hn).mul_left_cancel
-  rw [natCast_mul_algebraMap_inv p hn, ← mul_assoc, ← Nat.cast_mul, Nat.mul_factorial_pred hn,
-    Ring.mul_inverse_cancel _ (isUnit_natCast_factorial n)]
-
-/-- For `ε♯ = 1`, `[ε] - 1 = c ξ` for some `c ∈ W(𝓞_ℂ_[p]♭)`. -/
-private theorem exists_mul_xi_eq {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 1) :
-    ∃ c : 𝔸, c * xi p = WittVector.teichmuller p ε - 1 := by
-  have hk : WittVector.teichmuller p ε - 1 ∈ RingHom.ker (fontaineTheta 𝓞_ℂ_[p] p) := by
-    rw [RingHom.mem_ker, map_sub, map_one, WittVector.fontaineTheta_teichmuller, h, sub_self]
-  rw [ker_fontaineTheta_eq_span_xi, Ideal.mem_span_singleton'] at hk
-  exact hk
-
-/-- If `[ε] - 1 = c ξ`, the image in `B_dR^+` of the element of `A_cris` defined by
-`Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ Xⁿ` is `log [ε]`. -/
-private theorem toBDeRhamPlus_ofRestricted_logSeriesCoeff {ε : PreTilt 𝓞_ℂ_[p] p}
-    (h : ε.untilt = 1) {c : 𝔸} (hc : c * xi p = WittVector.teichmuller p ε - 1) :
-    toBDeRhamPlus (ker_fontaineTheta_eq_span_xi p) (ofRestricted (xi p) (logSeriesCoeff_mem p c)) =
-      logTeichmuller p h := by
-  rw [toBDeRhamPlus_ofRestricted, logTeichmuller, logOneAdd]
-  refine AdicCompletion.evalPowerSeries_eq_of_coeff_mul_pow_eq _ _ _ _ _ fun n => ?_
-  rw [coeff_dividedPowerSeries_mul_pow, coeff_logSeries, logSeriesCoeff, PowerSeries.coeff_mk]
-  by_cases hn : n = 0
-  · simp [hn]
-  rw [ite_eq_right hn, ite_eq_right hn, ← hc, algebraMap_inv_natCast_eq p hn, dividedPower]
-  simp only [map_mul, map_pow, map_neg, map_one, map_natCast]
-  ring
-
-/-- If `[ε] - 1 = c ξ`, then `log [ε] ∈ A_cris` is the element defined by
+/-- If `[ε] - 1 = c ξ`, then `log [ε] ∈ A_cris` is the element defined by the restricted series
 `Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ Xⁿ`, the limit of the partial sums
 `Σ_{0<n<N} (-1)^(n+1) ([ε] - 1)ⁿ/n`. -/
 private theorem logTeichmullerCrystalline_eq_ofRestricted {ε : PreTilt 𝓞_ℂ_[p] p}
     (h : ε.untilt = 1) {c : 𝔸} (hc : c * xi p = WittVector.teichmuller p ε - 1) :
-    logTeichmullerCrystalline p h = ofRestricted (xi p) (logSeriesCoeff_mem p c) :=
+    logTeichmullerCrystalline p h = ofRestricted (xi p) (restrictedLogSeries_mem p c) :=
   toBDeRhamPlus_injective (ker_fontaineTheta_eq_span_xi p)
     ((toBDeRhamPlus_logTeichmullerCrystalline p h).trans
-      (toBDeRhamPlus_ofRestricted_logSeriesCoeff p h hc).symm)
+      ((toBDeRhamPlus_ofRestricted (ker_fontaineTheta_eq_span_xi p)
+        (restrictedLogSeries_mem p c)).trans (evalBDeRhamPlus_restrictedLogSeries p h hc)).symm)
 
 /-- **`φ(log [ε]) = log [ε ^ p]`** in `A_cris`, for `ε♯ = 1`: the Frobenius maps the partial sums
 `Σ_{0<n<N} (-1)^(n+1) ([ε] - 1)ⁿ/n` to `Σ_{0<n<N} (-1)^(n+1) ([ε]^p - 1)ⁿ/n`, as
@@ -399,7 +322,7 @@ theorem frobeniusCrystallineCompletion_logTeichmullerCrystalline_eq {ε : PreTil
   rw [logTeichmullerCrystalline_eq_ofRestricted p h hc,
     logTeichmullerCrystalline_eq_ofRestricted p h' hc']
   refine frobeniusCrystallineCompletion_ofRestricted p (xi p) _ _ fun N => ?_
-  rw [dividedPowerSum_logSeriesCoeff, dividedPowerSum_logSeriesCoeff, map_sum]
+  rw [dividedPowerSum_restrictedLogSeries, dividedPowerSum_restrictedLogSeries, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [frobeniusLocalization_logTerm, frobeniusLocalization_algebraMap, hc, hc', map_sub, map_one,
     WittVector.frobenius_teichmuller_eq]

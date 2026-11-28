@@ -13,8 +13,9 @@ import MathlibExt.RingTheory.Perfectoid.DeRhamPeriodRingUniformizer
 /-! Tests for the Galois action on Fontaine's ring `A_cris`: the map `A_cris → B_dR^+` is
 equivariant, the action is a group action extending the action on `W(𝓞_ℂ_[p]♭)[ξ^n/n!]`, the image
 `A_cris ⊆ B_dR^+` is the same for every generator of the kernel of `θ` (such as a unit multiple of
-`ξ`), is Galois stable, contains `log [ε]` for Fontaine's `ε` and lies in `A_max`, and the period
-`log [ε] ∈ A_cris` maps to `log [ε]`, is nonzero and is permuted by the action. -/
+`ξ`), is Galois stable, contains `log [ε]` for Fontaine's `ε` (the value of the restricted series
+`restrictedLogSeries`) and lies in `A_max`, and the period `log [ε] ∈ A_cris` maps to `log [ε]`, is
+nonzero and is permuted by the action. -/
 
 open Ideal WittVector PowerSeries PadicComplexInt
 
@@ -90,6 +91,34 @@ example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) {y : 𝔹⁺} (hy : y �
 example : logTeichmuller p (untilt_epsilon p) ∈ aCris p := logTeichmuller_mem_aCris p _
 
 example {y : 𝔹⁺} (hy : y ∈ aCris p) : y ∈ aMax p := aCris_le_aMax p hy
+
+-- `p^k ∣ (p k)!`, `pⁿ/n! ∈ ℤ_[p]`, and `[ε] - 1 = c ξ` for some `c`.
+example (k : ℕ) : p ^ k ∣ (p * k).factorial := pow_dvd_factorial_mul p k
+
+example (n : ℕ) : ∃ e : ℤ_[p], (e : ℚ_[p]) * (n.factorial : ℚ_[p]) = (p : ℚ_[p]) ^ n :=
+  exists_mul_factorial_eq_pow p n
+
+example : ∃ c : 𝔸, c * xi p = teichmuller p (epsilon p) - 1 :=
+  exists_mul_xi_eq p (untilt_epsilon p)
+
+-- The restricted series `Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ Xⁿ` of `log (1 + c X)` starts with
+-- `c X - c² X²`, is restricted, and its value at `ξ` is `log [ε]` when `c ξ = [ε] - 1`.
+example (c : 𝔸) : PowerSeries.coeff 0 (restrictedLogSeries p c) = 0 := by
+  simp [restrictedLogSeries]
+
+example (c : 𝔸) : PowerSeries.coeff 1 (restrictedLogSeries p c) = c := by
+  simp [restrictedLogSeries]
+
+example (c : 𝔸) : PowerSeries.coeff 2 (restrictedLogSeries p c) = -c ^ 2 := by
+  norm_num [restrictedLogSeries]
+
+example (c : 𝔸) : restrictedLogSeries p c ∈ restrictedPowerSeries p :=
+  restrictedLogSeries_mem p c
+
+example {c : 𝔸} (hc : c * xi p = teichmuller p (epsilon p) - 1) :
+    evalBDeRhamPlus p (algebraMap_mem_ker_fontaineThetaInvertP p (fontaineTheta_xi p))
+      (dividedPowerSeries p (restrictedLogSeries p c)) = logTeichmuller p (untilt_epsilon p) :=
+  evalBDeRhamPlus_restrictedLogSeries p (untilt_epsilon p) hc
 
 -- The period `t = log [ε] ∈ A_cris`: its image in `B_dR^+` is `log [ε]`, it is nonzero, and
 -- `σ(t) = log [σ ε]`.
