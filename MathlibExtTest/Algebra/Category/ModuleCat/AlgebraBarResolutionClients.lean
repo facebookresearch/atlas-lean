@@ -51,17 +51,17 @@ theorem multiplication_not_commutative : e12 * e21 ≠ e21 * e12 := by
   intro h
   have h00 := congrArg (fun z : A => z 0 0) h
   rw [product_forward, product_reverse] at h00
-  norm_num [Matrix.single] at h00
+  exact one_ne_zero (by simpa [Matrix.single] using h00)
 
 theorem ground_six_smul (y : GY) : (6 : ℤ) • y = 0 := by
-  change algebraMap ℤ A 6 * (show A from y) = 0
   have h6 : algebraMap ℤ A 6 = 0 := by
     simpa only [map_ofNat] using (CharP.cast_eq_zero A 6)
-  rw [h6, zero_mul]
+  rw [ModuleCat.restrictScalars.smul_def (algebraMap ℤ A) (M := Y), h6, zero_smul]
 
 theorem ground_not_free : ¬ Module.Free ℤ GY := by
   intro h
-  letI := h
+  haveI : Nontrivial GY := inferInstanceAs (Nontrivial A)
+  haveI : Module.Free ℤ GY := h
   have h6 : (6 : ℤ) = 0 := eq_of_smul_eq_smul fun y : GY => by
     rw [ground_six_smul, zero_smul]
   norm_num at h6
@@ -81,7 +81,8 @@ theorem augmentation_value :
     (ModuleCat.AlgebraBar.augmentation ℤ A Y).f 0
       (e12 ⊗ₜ[ℤ] (show GY from e21)) = Matrix.single 0 0 1 := by
   rw [ModuleCat.AlgebraBar.augmentation_f_zero]
-  simpa only [smul_eq_mul, product_forward] using
+  simpa only [CategoryTheory.Functor.id_obj, ChainComplex.single₀_obj_zero,
+    ModuleCat.Hom.hom, smul_eq_mul, product_forward] using
     (ModuleCat.AlgebraTensor.adjunction_counit_tmul ℤ A Y e12 e21)
 
 theorem augmentation_nonzero : (ModuleCat.AlgebraBar.augmentation ℤ A Y).f 0 ≠ 0 := by
@@ -90,14 +91,14 @@ theorem augmentation_nonzero : (ModuleCat.AlgebraBar.augmentation ℤ A Y).f 0 �
   rw [h] at hv
   change (0 : A) = Matrix.single 0 0 1 at hv
   have h00 := congrArg (fun z : A => z 0 0) hv
-  norm_num [Matrix.single] at h00
+  exact one_ne_zero (by simpa [Matrix.single] using h00.symm)
 
 example : QuasiIso (ModuleCat.AlgebraBar.augmentation ℤ A Y) :=
   ModuleCat.AlgebraBar.augmentation_quasiIso ℤ A Y
 
 example : IsIso (HomologicalComplex.homologyMap
     (ModuleCat.AlgebraBar.augmentation ℤ A Y) 0) := by
-  letI : QuasiIso (ModuleCat.AlgebraBar.augmentation ℤ A Y) :=
+  haveI : QuasiIso (ModuleCat.AlgebraBar.augmentation ℤ A Y) :=
     ModuleCat.AlgebraBar.augmentation_quasiIso ℤ A Y
   infer_instance
 
