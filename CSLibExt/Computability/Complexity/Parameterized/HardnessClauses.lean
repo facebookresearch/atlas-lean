@@ -103,7 +103,8 @@ private theorem small_false_witness (a : Fin k → V) (lit : V × Bool)
     · obtain ⟨j, hj, hji, hvj⟩ := hfirst i (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩)
       exact ⟨⟨j, Finset.mem_union_right _ hj⟩, Or.inr ⟨hji, (Finset.mem_filter.mp hvj).2⟩⟩
 
-/-- Suppose the `k` selected variables are listed in strictly increasing order and each
+/-- Let the variable labels range over a linearly ordered type.
+Suppose the `k` selected variables are listed in strictly increasing order and each
 clause contains at most `d` distinct literals. The selection satisfies every clause if and only
 if no set of at most `max 2 (2 * d)` selection positions witnesses the falsity of all the
 literals of a single clause. -/
