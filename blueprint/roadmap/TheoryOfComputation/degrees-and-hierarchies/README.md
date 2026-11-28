@@ -9,3 +9,4 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](analytical-class-sigma-1-1.md)
 - [Completeness of the halting set](completeness-of-the-halting-set/README.md)
 - [Turing degrees and the Turing jump](turing-degrees-and-the-turing-jump/README.md)
+- [Analytical hierarchy](analytical-hierarchy/README.md)
