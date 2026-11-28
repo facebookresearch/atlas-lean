@@ -53,6 +53,7 @@ def map (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) : ⦋n + 1⦌ ⟶ ⦋m + 1�
             exact h (Fin.zero_le _)))).succ
       monotone' := by
         intro r s hrs
+        dsimp only
         by_cases hr : r ≤ i.castSucc
         · by_cases hs : s ≤ i.castSucc
           · rw [dite_eq_left hr, dite_eq_left hs]
