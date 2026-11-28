@@ -13,6 +13,7 @@ Author: @toskua
 module
 
 public import Mathlib.Algebra.Homology.Additive
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import Mathlib.Algebra.Homology.Monoidal
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 public import MathlibExt.Algebra.Homology.TensorUnitor
@@ -308,9 +309,9 @@ theorem tensorObjSingleZeroIso_hom_naturality
         tensorHom f (𝟙 ((ChainComplex.single₀ C).obj A)) ≫
           tensorHom (𝟙 K') ((ChainComplex.single₀ C).map a) := by
     simpa only [Category.comp_id, Category.id_comp] using
-      (HomologicalComplex.tensorHom_comp_tensorHom f (𝟙 K')
-        (𝟙 ((ChainComplex.single₀ C).obj A))
-        ((ChainComplex.single₀ C).map a)).symm
+      (HomologicalComplex.mapBifunctorMap_comp (curriedTensor C) (ComplexShape.down ℕ)
+        f (𝟙 K') (𝟙 ((ChainComplex.single₀ C).obj A))
+        ((ChainComplex.single₀ C).map a))
   rw [hsplit]
   slice_lhs 2 3 =>
     rw [tensorObjSingleZeroIso_hom_naturality₂]
