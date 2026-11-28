@@ -80,6 +80,39 @@ example (j : Fin 2) :
     norm_num
   fin_cases j <;> norm_num [gs_zero, gs_one, hv0, hv1, inner_vec]
 
+private def scaledBasis : Fin 2 → Fin 2 → ℚ := ![![2, 1], ![1, 1]]
+
+private def scaledTarget : Fin 2 → ℚ := ![0, 1 / 4]
+
+-- Here v₀ = (2, 1), v₁ = (-1/5, 2/5), with squared norms 5 and 1/5.
+-- The rational sweep rounds (1/10)/(1/5) = 1/2 to 1 and then (-11/4)/5 = -11/20 to -1.
+-- It returns -b₀ + b₁ = (-1, 0). Omitting the denominators would round both steps to zero.
+example : babaiNearestPlane (fun j => WithLp.toLp 2 (fun i => (scaledBasis j i : ℝ)))
+    (WithLp.toLp 2 (fun i => (scaledTarget i : ℝ))) = vec (-1) 0 := by
+  obtain ⟨v, hrec, houtput⟩ := babaiNearestPlane_eq_rat scaledBasis scaledTarget
+  have hi0 : Finset.Iio (0 : Fin 2) = ∅ := by decide
+  have hi1 : Finset.Iio (1 : Fin 2) = {0} := by decide
+  have hv0 : v 0 = ![2, 1] := by simpa [hi0, scaledBasis] using hrec 0
+  have hv1 : v 1 = ![-1 / 5, 2 / 5] := by
+    rw [hrec 1, hi1, Finset.sum_singleton, hv0]
+    ext i
+    fin_cases i <;> norm_num [scaledBasis, dotProduct, Fin.sum_univ_two]
+  have hrange : List.finRange 2 = [0, 1] := by decide
+  have hc1 : round ((scaledTarget ⬝ᵥ v 1) / (v 1 ⬝ᵥ v 1)) = 1 := by
+    rw [hv1, round_eq_iff]
+    norm_num [scaledTarget, dotProduct, Fin.sum_univ_two, Set.mem_Ico]
+  have hres : scaledTarget - scaledBasis 1 = ![-1, -3 / 4] := by
+    ext i
+    fin_cases i <;> norm_num [scaledBasis, scaledTarget]
+  have hc0 : round ((scaledTarget - scaledBasis 1) ⬝ᵥ v 0 / (v 0 ⬝ᵥ v 0)) = -1 := by
+    rw [hres, hv0, round_eq_iff]
+    norm_num [dotProduct, Fin.sum_univ_two, Set.mem_Ico]
+  rw [houtput, hrange]
+  simp only [List.foldr_cons, List.foldr_nil, hc1, Int.cast_one, one_smul, hc0]
+  apply WithLp.ofLp_injective 2
+  funext i
+  fin_cases i <;> norm_num [scaledTarget, scaledBasis, vec]
+
 -- A negative half-integer also rounds toward positive infinity.
 example : babaiNearestPlane (fun _ : Fin 1 => vec 1 0) (vec (-1 / 2) 2) = 0 := by
   have hrange : List.finRange 1 = [0] := by decide

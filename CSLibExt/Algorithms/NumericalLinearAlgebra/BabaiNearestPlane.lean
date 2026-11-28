@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.Round
-public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.Rat.Floor
+public import MathlibExt.LinearAlgebra.Matrix.QR
 
 /-!
 # Babai's nearest-plane algorithm
@@ -33,9 +33,6 @@ integer-span and coordinate guarantees.
   Combinatorica **6** (1), 1986, pp. 1–13.
 * Oded Regev, *Lattices in Computer Science*, Lecture 3, *CVP Algorithm*, scribed by
   Eyal Kaplan (Tel Aviv University, Fall 2004), §1, step 2 and the coordinate description.
-* The diagonal inner-product calculation extends the argument in
-  `MathlibExt.LinearAlgebra.Matrix.QR.inner_gramSchmidt_self_eq` from matrix columns to an
-  arbitrary real inner product space.
 -/
 
 @[expose] public section
@@ -79,11 +76,9 @@ private lemma inner_sub_round_smul_le (b : Fin n → E) (hb : LinearIndependent 
     let v := gramSchmidt ℝ b j
     |⟪v, r - (round (⟪r, v⟫ / ⟪v, v⟫) : ℝ) • b j⟫| ≤ ‖v‖ ^ 2 / 2 := by
   let v := gramSchmidt ℝ b j
-  have hdiag : ⟪v, b j⟫ = ⟪v, v⟫ := by
-    conv_lhs => rw [gramSchmidt_def'' ℝ b j]
-    rw [inner_add_right, inner_sum, add_eq_left]
-    refine Finset.sum_eq_zero fun i hi => ?_
-    rw [inner_smul_right, gramSchmidt_orthogonal ℝ b (Finset.mem_Iio.mp hi).ne', mul_zero]
+  have hdiag : ⟪v, b j⟫ = ⟪v, v⟫ :=
+    (MathlibExt.LinearAlgebra.Matrix.QR.inner_gramSchmidt_eq_norm_sq b j).trans
+      (real_inner_self_eq_norm_sq v).symm
   have hv : 0 < ⟪v, v⟫ := real_inner_self_pos.mpr (gramSchmidt_ne_zero j hb)
   change |⟪v, r - (round (⟪r, v⟫ / ⟪v, v⟫) : ℝ) • b j⟫| ≤ ‖v‖ ^ 2 / 2
   rw [inner_sub_right, real_inner_smul_right, hdiag, real_inner_comm v r,
