@@ -694,8 +694,9 @@ theorem bounded_topTruncationRaw (K : Bounded E)
     (hK : ((F.mapHomologicalComplex (.up ℤ)).obj K.obj).Acyclic) :
     CochainComplex.bounded E (topTruncationRaw (b := b) (a := a) (hSupport := hSupport) F
       hKernelClosure K hK) :=
-  ⟨a, b - 1, topTruncationRaw_support (b := b) (a := a) (hSupport := hSupport) F hKernelClosure K
-    hK⟩
+  (CochainComplex.bounded_iff E _).2
+    ⟨a, b - 1, topTruncationRaw_support (b := b) (a := a) (hSupport := hSupport) F hKernelClosure K
+      hK⟩
 
 /-- Let E be preadditive with a zero object and binary biproducts,
 and K a bounded integer cochain complex. t=b is a supplied integer.
