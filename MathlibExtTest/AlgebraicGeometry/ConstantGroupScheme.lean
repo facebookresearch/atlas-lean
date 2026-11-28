@@ -43,11 +43,15 @@ noncomputable example (S : Scheme.{u}) (G : Type u) [Group G] (T : Over S) [Conn
     (T ⟶ Scheme.constant S G) ≃ G :=
   Scheme.constantHomEquivOfConnected T
 
-/-- For a finite group over a field, the constant group scheme is finite étale, and it is
-`Spec (G → k)`, of order `|G|`. -/
+/-- For a finite group over a field, the constant group scheme is finite étale, of order `|G|`. -/
 example (k : Type u) [Field k] (G : Type u) [Group G] [Fintype G] :
     IsFinite (Scheme.constant (Spec (.of k)) G).hom ∧ Etale (Scheme.constant (Spec (.of k)) G).hom ∧
       Module.finrank k (G → k) = Fintype.card G :=
   ⟨inferInstance, inferInstance, Module.finrank_fintype_fun_eq_card k⟩
+
+/-- For a finite type over a field, the constant scheme is `Spec (G → k)`. -/
+noncomputable example (k : Type u) [Field k] (G : Type u) [Finite G] :
+    (Scheme.constant (Spec (.of k)) G).left ≅ Spec (.of (G → k)) :=
+  Scheme.constantIsoSpec k G
 
 end MathlibExtTest.AlgebraicGeometry.ConstantGroupScheme
