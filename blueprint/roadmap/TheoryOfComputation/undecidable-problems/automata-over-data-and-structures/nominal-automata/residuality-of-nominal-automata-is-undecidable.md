@@ -26,7 +26,7 @@ anchored automaton $\mathcal{A}_{\mathrm{anc}}$ of the construction used for equ
 and add states $x, y$ (initial) and $z$ (final), with transitions $x \xrightarrow{\natural} z$, $x \xrightarrow{\#} x$, $y \xrightarrow{\#} y$,
 $z \xrightarrow{a} z$ for $a \in \Sigma$, and $y \xrightarrow{\natural} q$ for each initial state $q$ of $\mathcal{A}$. All states except possibly $y$
 accept derivatives of the language, and $y$ does exactly when $\mathcal{L}(y) = \mathcal{L}(x)$, which happens exactly when $\mathcal{A}$ is
-universal (for $\mathcal{A}$ with nonempty language). So the new automaton is residual if and only if $\mathcal{A}$ is universal.
+universal (for $\mathcal{A}$ with nonempty language). So, for $\mathcal{A}$ with nonempty language, the new automaton is residual if and only if $\mathcal{A}$ is universal; emptiness of nominal automata is decidable, so automata with empty language, which are not universal, are settled first.
 
 ## Sources
 

@@ -21,7 +21,7 @@ own current state, and on directed paths forgetful automata are equivalent to fi
 
 ## Expansion
 
-The proof reduces the halting problem for deterministic one-tape Turing machines started on the empty tape. Since communication
+The proof reduces the halting problem for deterministic one-tape Turing machines started on the empty tape; the linked page states halting of a fixed machine on given inputs, from which blank-tape halting of a given machine follows by the standard step of building, for each input, a machine that writes it and then runs the fixed one. Since communication
 along a directed path goes only one way, the tape cannot be laid out along the path; instead space and time are exchanged: the
 $i$-th node of the path stays waiting for a number of rounds and then plays the role of a time step of the machine, its state
 holding the contents of the currently visited cell, so that the run of the automaton along the path traces the computation. The

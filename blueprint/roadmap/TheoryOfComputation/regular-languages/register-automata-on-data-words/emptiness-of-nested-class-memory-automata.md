@@ -8,7 +8,7 @@ $$
 q' \in \delta(q, a, (i, f(\mathrm{pred}^{i-1}(d)), \dots, f(\mathrm{pred}(d)), f(d))),
 $$
 
-where $f' = f[d \mapsto q, \mathrm{pred}(d) \mapsto q, \dots, \mathrm{pred}^{i-1}(d) \mapsto q]$, as in Definition 7 of the source. A run is accepting if it ends in a configuration $(q, f)$ with $q \in F_G$ and $f(d) \in F_L \cup \{\bot\}$ for every $d$. The NDCMA is *weak* if $F_L = Q$. Level-$1$ NDCMA are equivalent to ordinary class memory automata over (non-nested) data words.
+where $f' = f[d \mapsto q, \mathrm{pred}(d) \mapsto q, \dots, \mathrm{pred}^{i-1}(d) \mapsto q]$, as in Definition 7 of the source, which writes the state $q$ before the transition into the memory; the class memory automata of Section 2 of the source store the new state $q'$ instead, and both conventions give the same decidability results. A run is accepting if it ends in a configuration $(q, f)$ with $q \in F_G$ and $f(d) \in F_L \cup \{\bot\}$ for every $d$. The NDCMA is *weak* if $F_L = Q$. Level-$1$ NDCMA are equivalent to ordinary class memory automata over (non-nested) data words.
 
 **Theorem.** The emptiness problem for nested data class memory automata is undecidable. Emptiness of weak nested data class memory automata is decidable, but Ackermann-hard (Theorem 9 of the source).
 

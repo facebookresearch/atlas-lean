@@ -2,11 +2,11 @@
 
 When the transitions of a bottom-up tree automaton may test equality or disequality of arbitrary subterms of the current node, no algorithm decides whether the automaton accepts any tree; restricting the tests to direct subterms (siblings) restores decidability.
 
-A *tree automaton with equality and disequality constraints* (AWEDC) over a ranked alphabet is a nondeterministic bottom-up [tree automaton](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md) whose transitions are guarded by Boolean combinations of tests $t|_p=t|_{p'}$ and $t|_p\ne t|_{p'}$, comparing the subterms of the current term $t$ at positions $p,p'$, which may lie arbitrarily deep below the node.
+A *tree automaton with equality and disequality constraints* (AWEDC) over a ranked alphabet is a nondeterministic bottom-up [tree automaton](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md) whose transitions are guarded by Boolean combinations of tests $t|_p=t|_{p'}$ and $t|_p\ne t|_{p'}$, comparing the subterms of the current term $t$ at positions $p,p'$, which may lie arbitrarily deep below the node. A test that refers to a position not in $t$ makes an equality test false and a disequality test true.
 
 **Theorem.** Emptiness of tree automata with arbitrary equality and disequality constraints between subterms is undecidable.
 
-Emptiness becomes decidable under restrictions: for constraints between direct subterms, i.e. siblings (Bogaert and Tison), also in the unranked setting with MSO-definable sibling constraints (Karianto and Löding; Löding and Wong), and for reduction automata, which bound the number of equality tests along each path (Dauchet, Caron and Coquidé; Caron, Comon, Coquidé, Dauchet and Jacquemard).
+Restrictions have been proposed to regain decidability: constraints between direct subterms, i.e. siblings, for which emptiness is decidable (Bogaert and Tison), also in the unranked setting with MSO-definable sibling constraints (Karianto and Löding; Löding and Wong), and reduction automata, which bound the number of equality and disequality tests along each path of a run (Dauchet, Caron and Coquidé; Caron, Comon, Coquidé, Dauchet and Jacquemard).
 
 ## Depends on
 

@@ -14,6 +14,9 @@ For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursiv
 - [Automatic structure](automatic-structure.md)
 - [Arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Turing equivalence of predicates](../../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-equivalent-pred.md)
+- [Complete theory of a first-order structure](../../../../Logic/first-order-logic/theory-of-structure.md)
+
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -24,7 +27,7 @@ For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursiv
 
 *Upper bound.* Two trees of height $n$ are isomorphic iff, for the roots' children, every isomorphism type of subtree occurs the same number of times in both; unfolding this level by level, and using that counting quantifiers over automatic structures are decidable, expresses isomorphism of trees in $\mathcal T_n$ by a $\Pi^0_{2n-3}$ formula (Proposition 7).
 
-*Lower bound.* The case $n = 2$ is the equivalence-structure reduction. For larger $n$ every $\Pi^0_{2n-3}$ predicate $P$ is brought into a normal form with monotonicity properties (Lemma 8), and from polynomials obtained by the solution of Hilbert's tenth problem one builds a single automatic forest $F^n$ of height $n$ containing trees $T^n_c$ and $U^n_\omega$ with $T^n_c \cong U^n_\omega$ iff $P(c)$ holds (Proposition 14). For trees of finite height, the height is computable from a presentation and the reductions are uniform in $n$, which gives part 2.
+*Lower bound.* The case $n = 2$ is the equivalence-structure reduction. For larger $n$ every $\Pi^0_{2n-3}$ predicate $P$ is brought into a normal form with monotonicity properties (Lemma 8), and from polynomials obtained by the solution of Hilbert's tenth problem one builds a single automatic forest $F^n$ of height $n$ containing trees $T^n_c$ and $U^n_\omega$ with $T^n_c \cong U^n_\omega$ iff $P(c)$ holds (Propositions 14 and 16: Proposition 16 gives the automatic presentation of the forest, Proposition 14 the isomorphism equivalence). For trees of finite height, the height is computable from a presentation and the reductions are uniform in $n$, which gives part 2.
 
 ## Sources
 
