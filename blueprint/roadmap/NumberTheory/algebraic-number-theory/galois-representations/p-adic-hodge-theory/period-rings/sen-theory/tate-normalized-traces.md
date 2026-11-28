@@ -15,7 +15,7 @@ which does not depend on $m$. It is $K_n$-linear, is the identity on $K_n$, and 
 
 ## Proof depends on
 
-- [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md), for the trace estimate (1.71) of Corollary 1.99, $v_K(p^{-n}\operatorname{Tr}_{K_n/K}(x)) \ge v_K(x) - c$ for $x \in K_n$, which gives the continuity of the $R_n$ (clause 2), and for the step estimate $v_K(p^{-1}\operatorname{Tr}_{K_{n+1}/K_n}(x)) \ge v_K(x) - ap^{-n}$ from its proof (through Proposition 1.98 and Corollary 1.79), used in the induction (1.74) that proves clause 1
+- [Tate's trace estimate for a totally ramified Z_p-extension](ramification-estimates-for-z-p-extensions/tate-s-trace-estimate-for-a-totally-ramified-z-p-extension.md), for the trace estimate (1.71) of Corollary 1.99, $v_K(p^{-n}\operatorname{Tr}_{K_n/K}(x)) \ge v_K(x) - c$ for $x \in K_n$, which gives the continuity of the $R_n$ (clause 2), and for the step estimate $v_K(p^{-1}\operatorname{Tr}_{K_{n+1}/K_n}(x)) \ge v_K(x) - ap^{-n}$ (its clause 2, from Proposition 1.98 and Corollary 1.79), used in the induction (1.74) that proves clause 1
 - the transitivity of traces in towers of finite separable extensions, for the independence of $R_n$ from $m$ (Fontaine–Ouyang, Remark 1.101), together with finite-dimensional linear algebra (the injective operator $\gamma - 1$ on the finite-dimensional $K$-spaces $K_m \cap X_0$ is bijective) and the convergence of a Neumann series of bounded operators on the complete space $X_0$, in the proof of clause 3
 
 ## Sources

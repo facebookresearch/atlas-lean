@@ -10,8 +10,13 @@ This node is still to be broken down. It covers Sen's theorem relating the Sen o
 ## Proof depends on
 
 - [Sen's operator of a C-representation](sen-operator.md), for a basis of $W_\infty$ whose $K$-span is stable under an open subgroup $\Gamma_m$ (Proposition 4.38, Remark 4.39), on which the cocycle is $U'_\sigma = \exp(\log\chi(\sigma)\Theta)$ with $\Theta$ having entries in $K$ ((4.22))
-- [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md), for Sen's filtration theorem (Theorem 1.92, with Propositions 1.90–1.91), Herbrand's theorem and the formula (1.54), and Corollary 1.87, used in §4.4.2
-- [Galois invariants of C for a p-adic field](galois-invariants-of-c-for-a-p-adic-field.md), for the fixed field of $G_\infty$ in $C$ being the completion $\hat L$ of its fixed field $L$ in $\bar K$ (Fontaine–Ouyang, Proposition 4.9) and for the Ax–Sen lemma (Proposition 4.3), which gives the matrices $M_n$ of (4.24) and the element $y$ in the proof of Lemma 4.48
+- [Sen's filtration theorem](ramification-estimates-for-z-p-extensions/sen-s-filtration-theorem.md), for Theorem 1.92, with Proposition 1.91 in any dimension under its Expansion, used in §4.4.2
+- [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-estimates-for-z-p-extensions/ramification-and-a-lie-filtration.md), for Proposition 1.90, used in §4.4.2
+- [The different through the ramification groups](ramification-estimates-for-z-p-extensions/different-through-the-upper-numbering.md), for the formula (1.54), used in §4.4.2
+- [Largest upper ramification break of a finite abelian p-extension](ramification-estimates-for-z-p-extensions/largest-upper-break-of-a-finite-abelian-p-extension.md), for Corollary 1.87, used in §4.4.2
+- [Upper numbering of ramification groups](../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for Herbrand's theorem, used in §4.4.2
+- [Galois invariants of C for a p-adic field](galois-invariants-of-c-for-a-p-adic-field.md), for the fixed field of $G_\infty$ in $C$ being the completion $\hat L$ of its fixed field $L$ in $\bar K$ (Fontaine–Ouyang, Proposition 4.9)
+- [The Ax–Sen lemma in characteristic 0](ax-sen-lemma/ax-sen-lemma-in-characteristic-zero.md), for Proposition 4.3, which gives the matrices $M_n$ of (4.24) and the element $y$ in the proof of Lemma 4.48
 - [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for $\chi$ having infinite image, used at the end of the proof
 - the $p$-adic Lie group facts and §4.4.2, listed under Expansion
 

@@ -2,8 +2,10 @@
 
 Tate's normalized traces on a totally ramified $\mathbb{Z}_p$-extension, Sen's decompletion and his operator $\Theta$ for $C$-representations, the continuous cohomology of $C$-representations along a $\mathbb{Z}_p$-tower, and the descent statements that the proofs of the [Tate–Sen theorem](../../tate-sen-theorem.md) and of Sen's theorem on $C$-admissible representations use, following Fontaine–Ouyang, §1.4 and §§4.3–4.4, and Brinon–Conrad, §14.
 
+- [Ramification estimates for totally ramified Z_p-extensions](ramification-estimates-for-z-p-extensions/README.md)
 - [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md)
 - [Tate's normalized traces on a totally ramified Z_p-extension](tate-normalized-traces.md)
+- [The Ax–Sen lemma](ax-sen-lemma/README.md)
 - [Galois invariants of C for a p-adic field](galois-invariants-of-c-for-a-p-adic-field.md)
 - [Inflation–restriction in degree one for continuous cocycles](inflation-restriction-in-degree-one-for-continuous-cocycles.md)
 - [Galois descent for semilinear actions](galois-descent-for-semilinear-actions.md)
