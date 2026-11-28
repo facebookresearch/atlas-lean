@@ -61,8 +61,7 @@ private theorem total_d_zero (i j : ℕ) : T.d i j = 0 := by
   rw [HomologicalComplex₂.total_d, Preadditive.comp_add,
     B.ι_D₁ (ComplexShape.down ℕ) i j a b hab,
     B.ι_D₂ (ComplexShape.down ℕ) i j a b hab]
-  simp only [HomologicalComplex₂.d₁, HomologicalComplex₂.d₂, outer_d_zero,
-    HomologicalComplex.zero_f, row_d_zero, zero_comp, smul_zero, add_zero, comp_zero]
+  simp [HomologicalComplex₂.d₁, HomologicalComplex₂.d₂, ChainComplex.of.d]
 
 private def totalDetector : T.X 0 ⟶ N :=
   B.totalDesc (c₁₂ := ComplexShape.down ℕ) (i₁₂ := 0) (fun _ _ _ => 𝟙 N)
