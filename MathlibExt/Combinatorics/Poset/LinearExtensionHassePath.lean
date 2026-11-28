@@ -12,28 +12,27 @@ public import MathlibExt.Combinatorics.Poset.LinearExtension
 public import MathlibExt.Order.HassePath
 public import Mathlib.Order.UpperLower.CompleteLattice
 import Mathlib.Data.List.ChainOfFn
-import Mathlib.Order.Preorder.Finite
 
 /-!
 # Linear extensions as paths in the lattice of lower sets
 
 A linear extension of a partial order `P` is written here as a list in which every element of `P`
 occurs exactly once and after every element below it (`linearExtensionLists P`); for finite `P`
-these lists correspond to the rank functions of `FinPoset.linearExtensions`. The directed paths
-from `⊥` to `⊤` in the Hasse diagram of the lattice `LowerSet P` add the elements of `P` one at a
-time, and so correspond to the linear extensions of a finite `P`. Together with
-`Flag.equivHassePaths`, the maximal chains of `LowerSet P` correspond to the linear extensions of
-`P`. If `P` has a greatest element `r`, the linear extensions of `P` are those of `P` with `r`
-removed, followed by `r`.
+these lists correspond to the rank functions of `FinPoset.linearExtensions`. A cover in the
+lattice `LowerSet P` adds exactly one element, so the directed paths from `⊥` to `⊤` in its Hasse
+diagram add the elements of `P` one at a time and correspond to the linear extensions of `P` (for
+infinite `P` there are neither). Together with `Flag.equivHassePaths`, the maximal chains of
+`LowerSet P` for finite `P` correspond to the linear extensions of `P`. If `P` has a greatest
+element `r`, the linear extensions of `P` are those of `P` with `r` removed, followed by `r`.
 
 ## Main results
 
 * `linearExtensionLists P`: the linear extensions of `P`, as lists.
 * `linearExtensionListsEquivLinearExtensions`: for finite `P`, the same as the rank functions of
   `FinPoset.linearExtensions`.
-* `LowerSet.covBy_of_coe_eq_insert`, `LowerSet.exists_coe_eq_insert_of_covBy`: a cover in the
-  lattice of lower sets of a finite partial order adds exactly one element.
-* `LowerSet.linearExtensionListsEquivHassePaths`: linear extensions of a finite partial order `P`
+* `LowerSet.covBy_iff_exists_insert`: a cover in the lattice of lower sets adds exactly one
+  element, as `Set.covBy_iff_exists_insert` does for sets.
+* `LowerSet.linearExtensionListsEquivHassePaths`: linear extensions of a partial order `P`
   correspond to the directed paths from `⊥` to `⊤` in the Hasse diagram of `LowerSet P`; the path
   of a linear extension lists the lower sets formed by its first `0, 1, 2, …` entries.
 * `linearExtensionListsEquivOfIsTop`: removing a greatest element.
@@ -60,6 +59,9 @@ def linearExtensionLists (P : Type*) [PartialOrder P] : Set (List P) :=
 theorem mem_linearExtensionLists {m : List P} :
     m ∈ linearExtensionLists P ↔ m.Nodup ∧ (∀ x, x ∈ m) ∧ m.Pairwise fun a b => ¬ b < a :=
   Iff.rfl
+
+instance [Fintype P] [DecidableEq P] [DecidableLT P] : DecidablePred (· ∈ linearExtensionLists P) :=
+  fun m => inferInstanceAs (Decidable (m.Nodup ∧ (∀ x, x ∈ m) ∧ m.Pairwise fun a b => ¬ b < a))
 
 section FinPoset
 
@@ -130,41 +132,39 @@ end FinPoset
 
 namespace LowerSet
 
-/-- **Adding one element is a cover of lower sets.** Let $P$ be a partially ordered set and $s$,
-$t$ lower sets of $P$. If $t = s \cup \{x\}$ for some $x \notin s$, then $t$ covers $s$ in the
-lattice of lower sets of $P$. -/
-theorem covBy_of_coe_eq_insert {s t : LowerSet P} {x : P} (hx : x ∉ s)
-    (h : (t : Set P) = insert x (s : Set P)) : s ⋖ t := by
-  have hst : (s : Set P) ⊂ t := h ▸ Set.ssubset_insert hx
-  refine ⟨LowerSet.coe_ssubset_coe.1 hst, fun u hsu hut => ?_⟩
-  rw [← LowerSet.coe_ssubset_coe] at hsu hut
-  obtain ⟨y, hyu, hys⟩ := Set.exists_of_ssubset hsu
-  have hyt : y ∈ (t : Set P) := hut.subset hyu
-  rw [h] at hyt
-  rcases hyt with rfl | hyt
-  · exact not_subset_of_ssubset hut (h ▸ Set.insert_subset hyu hsu.subset)
-  · exact hys hyt
-
-/-- **Covers of lower sets add one element.** Let $P$ be a finite partially ordered set and $s, t$
-lower sets of $P$ such that $t$ covers $s$. Then $t = s \cup \{x\}$ for some $x \notin s$. -/
-theorem exists_coe_eq_insert_of_covBy [Finite P] {s t : LowerSet P} (h : s ⋖ t) :
-    ∃ x ∉ s, (t : Set P) = insert x (s : Set P) := by
-  have hst : (s : Set P) ⊂ t := LowerSet.coe_ssubset_coe.2 h.lt
-  obtain ⟨x, hx⟩ := (Set.toFinite ((t : Set P) \ s)).exists_minimal
-    (Set.sdiff_nonempty.2 (not_subset_of_ssubset hst))
-  have hxt : x ∈ t := hx.prop.1
-  have hxs : x ∉ s := hx.prop.2
-  have hu : IsLowerSet (insert x (s : Set P)) := by
-    intro a b hba ha
-    rcases ha with rfl | ha
-    · by_cases hb : b ∈ s
-      · exact Or.inr hb
-      · exact Or.inl (hx.eq_of_le ⟨t.lower hba hxt, hb⟩ hba)
-    · exact Or.inr (s.lower hba ha)
-  let u : LowerSet P := ⟨insert x s, hu⟩
-  have hsu : s < u := LowerSet.coe_ssubset_coe.1 (Set.ssubset_insert hxs)
-  have hut : u ≤ t := LowerSet.coe_subset_coe.1 (Set.insert_subset hxt hst.subset)
-  exact ⟨x, hxs, congrArg SetLike.coe (eq_of_le_of_not_lt hut (h.2 hsu)).symm⟩
+/-- **Covers of lower sets add one element.** Let $P$ be a partially ordered set and $s$, $t$
+lower sets of $P$. Then $t$ covers $s$ in the lattice of lower sets of $P$ if and only if
+$t = s \cup \{x\}$ for some $x \notin s$. -/
+theorem covBy_iff_exists_insert {s t : LowerSet P} :
+    s ⋖ t ↔ ∃ x ∉ s, insert x (s : Set P) = t := by
+  constructor
+  · intro h
+    have hst : (s : Set P) ⊂ t := LowerSet.coe_ssubset_coe.2 h.lt
+    obtain ⟨x, hxt, hxs⟩ := Set.exists_of_ssubset hst
+    -- The elements of `t` not above `x` form a lower set between `s` and `t`, hence `s`.
+    let u : LowerSet P := ⟨{y | y ∈ t ∧ ¬ x ≤ y}, fun a b hba ha =>
+      ⟨t.lower hba ha.1, fun hxb => ha.2 (hxb.trans hba)⟩⟩
+    have hsu : s ≤ u := LowerSet.coe_subset_coe.1 fun y hy =>
+      ⟨LowerSet.coe_subset_coe.2 h.le hy, fun hxy => hxs (s.lower hxy hy)⟩
+    have hut : u < t := LowerSet.coe_ssubset_coe.1
+      ⟨fun _ hy => hy.1, fun hsub => (hsub hxt).2 le_rfl⟩
+    have hsu' : s = u := eq_of_le_of_not_lt hsu fun hlt => h.2 hlt hut
+    have hins : IsLowerSet (insert x (s : Set P)) := by
+      intro a b hba ha
+      rcases ha with rfl | ha
+      · by_cases hb : b ∈ s
+        · exact Or.inr hb
+        · refine Or.inl (le_antisymm hba (not_not.1 fun hxb => hb ?_))
+          rw [hsu']
+          exact ⟨t.lower hba hxt, hxb⟩
+      · exact Or.inr (s.lower hba ha)
+    let v : LowerSet P := ⟨insert x s, hins⟩
+    have hsv : s < v := LowerSet.coe_ssubset_coe.1 (Set.ssubset_insert hxs)
+    have hvt : v ≤ t := LowerSet.coe_subset_coe.1 (Set.insert_subset hxt hst.subset)
+    exact ⟨x, hxs, congrArg SetLike.coe (eq_of_le_of_not_lt hvt (h.2 hsv))⟩
+  · rintro ⟨x, hx, h⟩
+    exact CovBy.of_image (⟨⟨SetLike.coe, SetLike.coe_injective⟩, Iff.rfl⟩ : LowerSet P ↪o Set P)
+      (show (s : Set P) ⋖ t from h ▸ Set.covBy_insert hx)
 
 end LowerSet
 
@@ -232,7 +232,7 @@ theorem hassePathOfLinearExtension_mem_hassePaths (m : linearExtensionLists P) :
   have hlen := length_hassePathOfLinearExtension m
   refine ⟨isChain_ofFn.2 fun i hi => ?_, ?_, ?_⟩
   · have hi' : i < m.1.length := by omega
-    refine covBy_of_coe_eq_insert (x := m.1[i]) (getElem_notMem_take m.2.1 hi') ?_
+    refine covBy_iff_exists_insert.2 ⟨m.1[i], getElem_notMem_take m.2.1 hi', Eq.symm ?_⟩
     ext x
     simp only [coe_prefixLowerSet, take_succ_eq hi', Set.mem_ofPred_eq, mem_append,
       mem_singleton, Set.mem_insert_iff]
@@ -272,7 +272,7 @@ theorem hassePathOfLinearExtension_injective :
   exact hmem.resolve_left hnot
 
 -- A covering chain of lower sets starting at `a` adds the entries of a list one at a time.
-private theorem exists_list_of_isChain_covBy [Finite P] :
+private theorem exists_list_of_isChain_covBy :
     ∀ (L : List (LowerSet P)) (a : LowerSet P), (a :: L).IsChain (· ⋖ ·) →
       ∃ m : List P, m.Nodup ∧ (∀ x ∈ m, x ∉ a) ∧ L.length = m.length ∧
         ∀ (i) (hi : i < (a :: L).length),
@@ -282,7 +282,8 @@ private theorem exists_list_of_isChain_covBy [Finite P] :
       simp⟩
   | c :: L, a, h => by
       rw [isChain_cons_cons] at h
-      obtain ⟨x, hxa, hc⟩ := exists_coe_eq_insert_of_covBy h.1
+      obtain ⟨x, hxa, hc⟩ := covBy_iff_exists_insert.1 h.1
+      replace hc := hc.symm
       obtain ⟨m, hm, hmc, hlen, hL⟩ := exists_list_of_isChain_covBy L c h.2
       have hxc : x ∈ c := by rw [← SetLike.mem_coe, hc]; exact Set.mem_insert _ _
       refine ⟨x :: m, nodup_cons.2 ⟨fun hx => hmc x hx hxc, hm⟩, ?_, by simp [hlen], ?_⟩
@@ -300,7 +301,7 @@ private theorem exists_list_of_isChain_covBy [Finite P] :
           simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_ofPred_eq, mem_cons]
           tauto
 
-theorem hassePathOfLinearExtension_surjective [Finite P] :
+theorem hassePathOfLinearExtension_surjective :
     ∀ L ∈ hassePaths (LowerSet P), ∃ m, hassePathOfLinearExtension m = L := by
   rintro L ⟨hc, hb, ht⟩
   cases L with
@@ -334,20 +335,19 @@ theorem hassePathOfLinearExtension_surjective [Finite P] :
   rw [getElem_hassePathOfLinearExtension]
   exact SetLike.coe_injective (by rw [hL' i hi', coe_prefixLowerSet])
 
-/-- **Linear extensions are Hasse paths of the lattice of lower sets.** Let $P$ be a finite
-partially ordered set. The linear extensions $(p_1, \dots, p_n)$ of $P$ are in bijection with the
-directed paths from $\bot$ to $\top$ in the Hasse diagram of the lattice of lower sets of $P$: a
-linear extension corresponds to the path
-$(\emptyset, \{p_1\}, \{p_1, p_2\}, \dots, \{p_1, \dots, p_n\})$, and each step of a path adds one
-element of $P$. -/
-noncomputable def linearExtensionListsEquivHassePaths [Finite P] :
+/-- **Linear extensions are Hasse paths of the lattice of lower sets.** Let $P$ be a partially
+ordered set. The linear extensions $(p_1, \dots, p_n)$ of $P$ are in bijection with the directed
+paths from $\bot$ to $\top$ in the Hasse diagram of the lattice of lower sets of $P$: a linear
+extension corresponds to the path $(\emptyset, \{p_1\}, \{p_1, p_2\}, \dots, \{p_1, \dots, p_n\})$,
+and each step of a path adds one element of $P$. (For infinite $P$ there are neither.) -/
+noncomputable def linearExtensionListsEquivHassePaths :
     linearExtensionLists P ≃ hassePaths (LowerSet P) :=
   Equiv.ofBijective (fun m => ⟨hassePathOfLinearExtension m,
       hassePathOfLinearExtension_mem_hassePaths m⟩)
     ⟨fun _ _ h => hassePathOfLinearExtension_injective (congrArg Subtype.val h),
       fun L => (hassePathOfLinearExtension_surjective L.1 L.2).imp fun _ h => Subtype.ext h⟩
 
-theorem coe_linearExtensionListsEquivHassePaths [Finite P] (m : linearExtensionLists P) :
+theorem coe_linearExtensionListsEquivHassePaths (m : linearExtensionLists P) :
     (linearExtensionListsEquivHassePaths m : List (LowerSet P)) =
       hassePathOfLinearExtension m :=
   rfl

@@ -25,7 +25,7 @@ sibling lineages only. The boundary case of two leaves has a single root configu
 namespace DomainsTest.Biology.PopulationGenetics.AncestralConfigurationLattice
 
 open Domains.Biology.PopulationGenetics.AncestralConfiguration
-open MathlibExt.Biology.Phylogenetics.TreeCount
+open MathlibExt.Biology.Phylogenetics.TreeCount MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
 
 /-- The labeled topology `(((a, b), c), (d, e))` of Lappo and Rosenberg's Figure 3: `a, b, c, d,
 e` are at the addresses `[0, 0, 0], [0, 0, 1], [0, 1], [1, 0], [1, 1]` (`false = 0`), and its

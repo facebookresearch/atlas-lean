@@ -17,7 +17,8 @@ import Mathlib.Tactic
 On the chain `Fin 3`: `[0, 1, 2]` is its only linear extension, with rank function the identity;
 lists that go down or miss an element are not linear extensions. The Hasse path of a linear
 extension lists its initial segments, and appending a greatest element to a linear extension of the
-rest gives a linear extension.
+rest gives a linear extension. On a two-element antichain, both orders are linear extensions and
+give the two different Hasse paths of its lattice of lower sets.
 -/
 
 @[expose] public section
@@ -59,5 +60,43 @@ equinumerous. -/
 example : Nat.card (linearExtensionLists (Fin 3)) = (FinPoset.linearExtensions (Fin 3)).card := by
   rw [Nat.card_congr linearExtensionListsEquivLinearExtensions, Nat.card_eq_fintype_card,
     Fintype.card_coe]
+
+/-- A two-element antichain. -/
+inductive Anti
+  | a
+  | b
+  deriving DecidableEq
+
+instance : Fintype Anti := ⟨{.a, .b}, fun x => by cases x <;> simp⟩
+
+instance : PartialOrder Anti where
+  le := (· = ·)
+  le_refl := Eq.refl
+  le_trans _ _ _ := Eq.trans
+  le_antisymm _ _ h _ := h
+
+instance : DecidableLE Anti := fun x y => inferInstanceAs (Decidable (x = y))
+
+instance : DecidableLT Anti := decidableLTOfDecidableLE
+
+/-- Both orders of a two-element antichain are linear extensions. -/
+example : [Anti.a, .b] ∈ linearExtensionLists Anti ∧ [Anti.b, .a] ∈ linearExtensionLists Anti := by
+  decide
+
+/-- On the antichain, the linear extensions `[a, b]` and `[b, a]` give the two different Hasse
+paths `∅, {a}, {a, b}` and `∅, {b}, {a, b}` of its lattice of lower sets. -/
+example (h₁ : [Anti.a, .b] ∈ linearExtensionLists Anti)
+    (h₂ : [Anti.b, .a] ∈ linearExtensionLists Anti) :
+    ((LowerSet.linearExtensionListsEquivHassePaths ⟨_, h₁⟩ : List (LowerSet Anti)).map
+        fun s => (s : Set Anti)) = [∅, {.a}, Set.univ] ∧
+      ((LowerSet.linearExtensionListsEquivHassePaths ⟨_, h₂⟩ : List (LowerSet Anti)).map
+        fun s => (s : Set Anti)) = [∅, {.b}, Set.univ] ∧
+      LowerSet.linearExtensionListsEquivHassePaths ⟨_, h₁⟩ ≠
+        LowerSet.linearExtensionListsEquivHassePaths ⟨_, h₂⟩ := by
+  refine ⟨?_, ?_, (Equiv.injective _).ne (by simp)⟩ <;>
+  · rw [LowerSet.coe_linearExtensionListsEquivHassePaths, LowerSet.hassePathOfLinearExtension]
+    simp only [List.length_cons, List.length_nil, List.ofFn_succ, List.ofFn_zero]
+    refine List.cons_eq_cons.2 ⟨?_, List.cons_eq_cons.2 ⟨?_, List.cons_eq_cons.2 ⟨?_, rfl⟩⟩⟩ <;>
+      ext x <;> cases x <;> simp [coe_prefixLowerSet]
 
 end MathlibExtTest.Combinatorics.Poset.LinearExtensionHassePath
