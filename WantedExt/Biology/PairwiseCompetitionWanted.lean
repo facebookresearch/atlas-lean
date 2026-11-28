@@ -21,11 +21,14 @@ The resistant-to-susceptible abundance ratio under constant haploid relative fit
 
 namespace WantedExt.Biology.PairwiseCompetitionWanted
 
-/-- In serial batch competition between two asexual strains with positive abundances,
-constant, frequency-independent relative fitness `w_R / w_S = exp s` per generation makes the
-logarithm of the resistant-to-susceptible abundance ratio linear in the generation count, with
-slope `s`. At every positive generation count, `s` is the logarithm of the ratio's fold change
-from its initial value, divided by the generation count.
+/-- In serial batch competition between two asexual strains, let `N_R t` and `N_S t` be
+positive abundances at every generation `t : ℕ`. Assume constant, positive individual
+fitnesses `w_R` and `w_S`, with frequency-independent relative fitness
+`w_R / w_S = exp s`. Assume the abundance-ratio trajectory satisfies, at every generation,
+`N_R (t + 1) / N_S (t + 1) = (w_R / w_S) * (N_R t / N_S t)`.
+Then the logarithm of the resistant-to-susceptible abundance ratio is linear in the generation
+count, with slope `s`. At every positive generation count, `s` is the logarithm of the ratio's
+fold change from its initial value, divided by the generation count.
 
 Source: E. Gullberg et al., *Selection of resistant bacteria at very low antibiotic
 concentrations*, PLoS Pathogens 7 (2011), e1002158, Results and Materials and Methods,
