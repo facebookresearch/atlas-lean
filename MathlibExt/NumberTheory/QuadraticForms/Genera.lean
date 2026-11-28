@@ -25,7 +25,16 @@ fundamental discriminant $D$:
   (`BinaryQuadraticForm.FormClass.sameGenus_iff_inv_mul_mem`);
 * it is the subgroup of squares (`BinaryQuadraticForm.FormClass.mem_principalGenus_iff`, Knapp's
   Theorem 1.14, the principal genus theorem);
-* there are $2^{\omega(D) - 1}$ genera (`BinaryQuadraticForm.FormClass.nat_card_genera`).
+* there are $2^{\omega(D) - 1}$ genera of positive definite forms
+  (`BinaryQuadraticForm.FormClass.nat_card_genera`).
+
+The rational substitution and evaluation formulas (`ratSubst`, `ratEval_ratSubst`,
+`ratSubst_ratSubst`, `ratSubst_one`, `ratDisc_ratSubst`) and the proofs that proper equivalence over
+$\mathbb{Q}$ is reflexive, transitive and symmetric are adapted from the integer development of
+`MetaMathlibExt.GaussClassNumberTotient` (`act`, `act_act`, `act_one`, `disc_act`, `val_act` and
+`FormEquiv.refl`, `FormEquiv.trans`, `FormEquiv.symm`), whose lemmas do not admit rational
+substitutions; the representative lemma for form classes repeats the quotient induction of the
+module `MathlibExt.NumberTheory.QuadraticForms.FormClassGroup`.
 -/
 
 set_option autoImplicit false
@@ -76,13 +85,14 @@ theorem ratSubst_one (f : ℚ × ℚ × ℚ) : ratSubst f 1 0 0 1 = f := by
   simp only [ratSubst, Prod.mk.injEq]
   refine ⟨by ring, by ring, by ring⟩
 
-/-- The discriminant $b^2 - 4ac$ of a form $(a, b, c)$ with rational coefficients. -/
-def ratDisc (f : ℚ × ℚ × ℚ) : ℚ := f.2.1 ^ 2 - 4 * f.1 * f.2.2
+/-- The discriminant $b^2 - 4ac$ of a form $(a, b, c)$ with rational coefficients: Mathlib's
+`discrim` of its coefficients. -/
+def ratDisc (f : ℚ × ℚ × ℚ) : ℚ := discrim f.1 f.2.1 f.2.2
 
 /-- A transform by a matrix of determinant $\Delta$ multiplies the discriminant by $\Delta^2$. -/
 theorem ratDisc_ratSubst (f : ℚ × ℚ × ℚ) (p q r s : ℚ) :
     ratDisc (ratSubst f p q r s) = (p * s - q * r) ^ 2 * ratDisc f := by
-  simp only [ratDisc, ratSubst]
+  simp only [ratDisc, discrim, ratSubst]
   ring
 
 /-- Proper equivalence over $\mathbb{Q}$ is reflexive. -/
@@ -116,7 +126,9 @@ theorem RatProperlyEquivalent.symm {f g : ℚ × ℚ × ℚ} (h : RatProperlyEqu
   · linear_combination (-(b * (p * s - q * r)) - b) * hd
   · linear_combination (-(c * (p * s - q * r)) - c) * hd
 
-/-- Forms properly equivalent over $\mathbb{Q}$ take the same values at rational points. -/
+/-- Every rational value represented by $g$ is represented by $f$, for forms $f$ and $g$ properly
+equivalent over $\mathbb{Q}$; by symmetry (`RatProperlyEquivalent.symm`) the two forms take the same
+values at rational points. -/
 theorem RatProperlyEquivalent.exists_ratEval_eq {f g : ℚ × ℚ × ℚ}
     (h : RatProperlyEquivalent f g) {x y : ℚ} : ∃ x' y' : ℚ, ratEval f x' y' = ratEval g x y := by
   obtain ⟨p, q, r, s, -, rfl⟩ := h
@@ -154,7 +166,7 @@ theorem ratProperlyEquivalent_of_eval (f : ℚ × ℚ × ℚ) {x₀ y₀ q : ℚ
   subst hfst
   have hmid : 2 * g1 * 1 * t + g2 * (1 * 1 + t * 0) + 2 * g3 * 0 * 1 = 0 := by
     rw [ht]; field_simp; ring
-  simp only [ratSubst, ratDisc, Prod.mk.injEq] at hdisc ⊢
+  simp only [ratSubst, ratDisc, discrim, Prod.mk.injEq] at hdisc ⊢
   refine ⟨by ring, hmid.symm, ?_⟩
   rw [hmid] at hdisc
   field_simp
@@ -193,7 +205,7 @@ rational point. -/
 theorem ratEval_nonpos_of_fst_neg {f : ℚ × ℚ × ℚ} (ha : f.1 < 0) (hD : ratDisc f < 0) (x y : ℚ) :
     ratEval f x y ≤ 0 := by
   obtain ⟨a, b, c⟩ := f
-  simp only [ratEval, ratDisc] at *
+  simp only [ratEval, ratDisc, discrim] at *
   have key : 4 * a * (a * x ^ 2 + b * x * y + c * y ^ 2) =
       (2 * a * x + b * y) ^ 2 - (b ^ 2 - 4 * a * c) * y ^ 2 := by ring
   have h1 : 0 ≤ 4 * a * (a * x ^ 2 + b * x * y + c * y ^ 2) := by
@@ -412,7 +424,7 @@ theorem SameGenus.mul_right {x x' : FormClass D} (h : SameGenus x x') (y : FormC
   exact sameGenus_of_mem_ratValues (mul_ne_zero hv hw) (mul_mem_ratValues hx hy)
     (mul_mem_ratValues hx' hy)
 
-/-- A class and its inverse are in the same genus.
+/-- For a nonsquare discriminant $D$, a class and its inverse are in the same genus.
 
 Source: Anthony W. Knapp, *Advanced Algebra*, digital second edition, 2016, Chapter I, §5, p. 33
 ("it follows that $[\mathcal{C}] = [\mathcal{C}^{-1}]$"). -/
@@ -613,11 +625,7 @@ theorem nat_card_genera (hD : D < 0) (hfund : MetaMathlibExt.IsFundamentalDiscri
       exact ⟨y, y.2, by simp [sq, pow_two]⟩
     · rintro ⟨y, hy, hxy⟩
       exact ⟨⟨y, hy⟩, Subtype.ext (by simp [sq, pow_two, hxy])⟩
-  have hker : sq.ker = MetaMathlibExt.twoTorsion hD := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change x ^ 2 = 1 ↔ x * x = 1
-    rw [pow_two]
+  have hker : sq.ker = MetaMathlibExt.twoTorsion hD := rfl
   have h16 : D % 32 ≠ 0 ∧ D % 16 ≠ 4 := by
     rcases hfund with ⟨-, h⟩ | ⟨m, hm, -, hm4⟩
     · omega

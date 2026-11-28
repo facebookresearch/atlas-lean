@@ -90,25 +90,14 @@ theorem mk_eq_inv_iff {a b c : ℤ} (hred : IsGaussReduced a b c) {hd : discrim 
     · subst hac
       exact properlyEquivalent_swap a b a
 
-/-- The elements of order dividing $2$ of the form class group of positive definite forms. -/
-def twoTorsion (hD : D < 0) : Subgroup (posDefSubgroup D hD) where
-  carrier := {x | x * x = 1}
-  mul_mem' := by
-    intro x y hx hy
-    have hx' : x * x = 1 := hx
-    have hy' : y * y = 1 := hy
-    change x * y * (x * y) = 1
-    rw [mul_mul_mul_comm, hx', hy', one_mul]
-  one_mem' := mul_one 1
-  inv_mem' := by
-    intro x hx
-    change x⁻¹ * x⁻¹ = 1
-    rw [← mul_inv, hx, inv_one]
+/-- The elements of order dividing $2$ of the form class group of positive definite forms: the
+kernel of $x \mapsto x^2$ (Mathlib's `powMonoidHom 2`). -/
+noncomputable def twoTorsion (hD : D < 0) : Subgroup (posDefSubgroup D hD) :=
+  (powMonoidHom 2 : posDefSubgroup D hD →* posDefSubgroup D hD).ker
 
 private theorem mem_twoTorsion_iff (hD : D < 0) (x : posDefSubgroup D hD) :
     x ∈ twoTorsion hD ↔ x = x⁻¹ := by
-  change x * x = 1 ↔ _
-  rw [mul_eq_one_iff_eq_inv]
+  rw [twoTorsion, MonoidHom.mem_ker, powMonoidHom_apply, sq, mul_eq_one_iff_eq_inv]
 
 /-- The primitive reduced forms $(a, b, c)$ of discriminant $d$ with $b = 0$, $b = a$ or $a = c$.
 -/

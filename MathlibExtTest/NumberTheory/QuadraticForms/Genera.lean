@@ -25,7 +25,7 @@ open BinaryQuadraticForm BinaryQuadraticForm.FormClass
 /-- Knapp's example: $x^2 + 14y^2$ and $2x^2 + 7y^2$ are properly equivalent over $\mathbb{Q}$,
 both taking the value $1$ (the second at $(1/3, 1/3)$). -/
 example : RatProperlyEquivalent (toRat (1, 0, 14)) (toRat (2, 0, 7)) :=
-  ratProperlyEquivalent_of_eval_eq (by simp [ratDisc, toRat]; norm_num) one_ne_zero
+  ratProperlyEquivalent_of_eval_eq (by simp [ratDisc, discrim, toRat]; norm_num) one_ne_zero
     (x := 1) (y := 0) (x' := 1 / 3) (y' := 1 / 3) (by simp [ratEval, toRat])
     (by simp [ratEval, toRat]; norm_num)
 

@@ -50,6 +50,26 @@ example : 1 ≤ padicValNat 2 (gaussClassNumber (-15)) := by
   rw [hω] at h
   exact h
 
+local instance : Fact (¬ IsSquare (-12 : ℤ)) := ⟨by rintro ⟨r, hr⟩; nlinarith [mul_self_nonneg r]⟩
+local instance : Fact ((-12 : ℤ) % 4 = 0 ∨ (-12 : ℤ) % 4 = 1) := ⟨by decide⟩
+local instance : Fact (¬ IsSquare (-32 : ℤ)) := ⟨by rintro ⟨r, hr⟩; nlinarith [mul_self_nonneg r]⟩
+local instance : Fact ((-32 : ℤ) % 4 = 0 ∨ (-32 : ℤ) % 4 = 1) := ⟨by decide⟩
+
+/-- At $D = -12 \equiv 4 \pmod{16}$, the form class group has exactly one element of order dividing
+$2$: $2^{\omega(D) - 2} = 1$, as $12 = 2^2 \cdot 3$. -/
+example : Nat.card (twoTorsion (D := -12) (by norm_num)) = 1 := by
+  rw [(nat_card_twoTorsion (D := -12) (by norm_num)).2.1 (by decide),
+    show (-12 : ℤ).natAbs = 2 ^ 2 * 3 by rfl, Nat.primeFactors_mul (by norm_num) (by norm_num),
+    Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two, Nat.prime_three.primeFactors]
+  decide
+
+/-- At $D = -32 \equiv 0 \pmod{32}$, the form class group has exactly two elements of order
+dividing $2$: $2^{\omega(D)} = 2$, as $32 = 2^5$. -/
+example : Nat.card (twoTorsion (D := -32) (by norm_num)) = 2 := by
+  rw [(nat_card_twoTorsion (D := -32) (by norm_num)).1 (by decide),
+    show (-32 : ℤ).natAbs = 2 ^ 5 by rfl, Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two]
+  decide
+
 #check @nat_card_posDefSubgroup_twoTorsion
 #check @nat_card_twoTorsion
 #check @mk_eq_inv_iff
