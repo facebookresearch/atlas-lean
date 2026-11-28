@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Algebra.Homology.Hochschild.SimplexCoordinates
 import Mathlib.Algebra.Module.ULift
+import Mathlib.Algebra.Group.Action.Opposite
 import Mathlib.LinearAlgebra.Multilinear.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Basic
