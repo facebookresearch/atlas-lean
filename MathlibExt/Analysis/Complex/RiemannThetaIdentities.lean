@@ -54,8 +54,11 @@ variable {g : ℕ}
 
 /-! ### Quasi-periodicity -/
 
-/-- The term of index `v` of `θ(τ, z + τw)` is `exp(-iπ ᵗw τ w - 2iπ ᵗw z)` times the term of
-index `v + w` of `θ(τ, z)`, for real vectors `v, w` and a symmetric matrix `τ`. -/
+/-- For real vectors `v, w` and a symmetric matrix `τ`, the exponential `Siegel.thetaTerm`, defined
+at every real vector, satisfies
+`thetaTerm τ (z + τw) v = exp(-iπ ᵗw τ w - 2iπ ᵗw z) · thetaTerm τ z (v + w)`. When `v` and `w`
+lie in `ℤ^g`, the two sides are the term of index `v` of the series of `θ(τ, z + τw)` and
+`exp(-iπ ᵗw τ w - 2iπ ᵗw z)` times the term of index `v + w` of the series of `θ(τ, z)`. -/
 theorem thetaTerm_add_mulVec (τ : Matrix (Fin g) (Fin g) ℂ) (hτ : τ.IsSymm) (z : Fin g → ℂ)
     (v w : Fin g → ℝ) :
     thetaTerm τ (z + τ *ᵥ (ofReal ∘ w)) v =
@@ -73,6 +76,9 @@ theorem thetaTerm_add_mulVec (τ : Matrix (Fin g) (Fin g) ℂ) (hτ : τ.IsSymm)
 
 /-- **Periodicity of the Riemann theta function in the real directions**: `θ(τ, z + b) = θ(τ, z)`
 for every `g × g` complex matrix `τ`, `z ∈ ℂ^g` and `b ∈ ℤ^g`; in particular for `τ ∈ 𝔖_g`.
+Outside `𝔖_g` this uses the convention of `Javanpeykar.riemannTheta`, a sum that is `0` when
+the series does not converge (at `g = 1`, `τ = z = 0`, every term is `1`), so it is not the
+classical analytic statement there.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, §2.1, p. 5 (the series). -/
