@@ -46,18 +46,21 @@ source-leg images. -/
 lemma IsColimit.iSup_range_eq_top (h : IsColimit c) :
     (⨆ j : J, LinearMap.range ((c.ι.app j).hom : D.obj j →ₗ[R] c.pt)) =
       (⊤ : Submodule R c.pt) := by
-  let S : Submodule R c.pt :=
-    ⨆ j : J, LinearMap.range ((c.ι.app j).hom : D.obj j →ₗ[R] c.pt)
+  let leg : ∀ j : J, D.obj j →ₗ[R] c.pt := fun j => (c.ι.app j).hom
+  let S : Submodule R c.pt := ⨆ j : J, LinearMap.range (leg j)
+  change S = ⊤
   let Q := ModuleCat.of R (c.pt ⧸ S)
   let q : c.pt ⟶ Q := ModuleCat.ofHom S.mkQ
-  have hq : q = 0 := h.hom_ext (fun j => by
+  have hq : q = 0 := by
+    apply h.hom_ext
+    intro j
     apply ModuleCat.hom_ext
+    change S.mkQ.comp (leg j) = 0
     apply LinearMap.ext
     intro x
-    change S.mkQ ((c.ι.app j).hom x) = 0
+    change S.mkQ (leg j x) = 0
     exact (Submodule.Quotient.mk_eq_zero S).2
-      ((le_iSup (fun k : J =>
-        LinearMap.range ((c.ι.app k).hom : D.obj k →ₗ[R] c.pt)) j) ⟨x, rfl⟩))
+      ((le_iSup (fun k : J => LinearMap.range (leg k)) j) ⟨x, rfl⟩)
   apply top_unique
   intro x _
   have hx : S.mkQ x = 0 := by

@@ -64,7 +64,7 @@ private lemma e01_ne_zero : e01 ≠ 0 := by
 private def rightMul (a : R) : V ⟶ V := ModuleCat.ofHom {
   toFun := fun x => x * a
   map_add' := fun x y => add_mul x y a
-  map_smul' := fun r x => by simp only [smul_eq_mul, mul_assoc]
+  map_smul' := fun r x => by simp only [smul_eq_mul, mul_assoc, RingHom.id_apply]
 }
 
 private abbrev e := rightMul e11

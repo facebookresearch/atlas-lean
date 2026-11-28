@@ -40,7 +40,7 @@ private abbrev C := ModuleCat.{0} R
 private abbrev V : C := ModuleCat.of R R
 private abbrev I (_ : ℕ) : C := V
 private abbrev shape := ComplexShape.up ℕ
-private abbrev K := endpointCofree shape I
+private abbrev K : CochainComplex C ℕ := endpointCofree shape I
 private abbrev N0 := endpointCofreeNextTerm shape I 0
 private abbrev i0 : V ⟶ K.X 0 := endpointCofreeInclusion shape I 0
 private abbrev i1 : V ⟶ K.X 1 := endpointCofreeInclusion shape I 1
@@ -104,7 +104,7 @@ private lemma h0Iso_projection : h0Iso.hom = CochainComplex.cohomologyZeroι K �
 private def rightMul : V ⟶ V := ModuleCat.ofHom {
   toFun := fun x => x * e01
   map_add' := fun x y => add_mul x y e01
-  map_smul' := fun r x => by simp only [smul_eq_mul, mul_assoc]
+  map_smul' := fun r x => by simp only [smul_eq_mul, mul_assoc, RingHom.id_apply]
 }
 
 private abbrev f : K ⟶ K := endpointCofreeMap shape (fun _ => rightMul)
