@@ -196,13 +196,63 @@ example : boolInfluence (score ∘ bit) 0 = 1 / 4 := by
 -- A two-coordinate XOR has signed alternating difference -2, so D_{0,1} is -1/2 at p = 1/2.
 private def xorScore (x : BoolCube 2) : ℝ := score (xor (x 0) (x 1))
 
-example (y : BoolCube 2) : biasedDerivative half xorScore {0, 1} y = -1 / 2 := by
+private theorem xorDerivative (p : Set.Ioo (0 : ℝ) 1) (y : BoolCube 2) :
+    biasedDerivative p xorScore {0, 1} y = -2 * ((p : ℝ) * (1 - p)) := by
   have h₀ : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
   have h₁ : (1 : Fin 2) ∉ (∅ : Finset (Fin 2)) := Finset.notMem_empty _
+  have hσ : Real.sqrt ((p : ℝ) * (1 - p)) ^ 2 = (p : ℝ) * (1 - p) :=
+    Real.sq_sqrt (mul_nonneg p.property.1.le (sub_nonneg.mpr p.property.2.le))
   rw [biasedDerivative_insert _ _ h₀]
   simp only [← insert_empty_eq (1 : Fin 2), biasedDerivative_insert _ _ h₁,
     biasedDerivative_empty]
-  norm_num [half, xorScore, score, Function.update_apply]
+  calc
+    _ = -2 * Real.sqrt ((p : ℝ) * (1 - p)) ^ 2 := by
+      norm_num [xorScore, score, Function.update_apply]
+      ring
+    _ = _ := by rw [hσ]
+
+example (y : BoolCube 2) : biasedDerivative half xorScore {0, 1} y = -1 / 2 := by
+  rw [xorDerivative]
+  norm_num [half]
+
+-- Compute the raw alternating sum by evaluating all four restrictions, without the bridge.
+private noncomputable def xorAlternatingSum (y : BoolCube 2) : ℝ :=
+  xorScore (extendOff {0, 1} y (fun _ => true)) -
+    xorScore (extendOff {0, 1} y (fun i => i.val == 0)) -
+    xorScore (extendOff {0, 1} y (fun i => i.val == 1)) +
+    xorScore (extendOff {0, 1} y (fun _ => false))
+
+private theorem xorAlternatingSum_eq (y : BoolCube 2) : xorAlternatingSum y = -2 := by
+  norm_num [xorAlternatingSum, xorScore, score, extendOff_apply]
+
+private theorem xorRawMoment :
+    (∫ y : BoolCube 2, xorAlternatingSum y ^ 2 ∂biasedLaw(quarter)) = 4 := by
+  simp only [xorAlternatingSum_eq, integral_biased_const quarter]
+  norm_num
+
+private theorem xorDerivativeQuarter (y : BoolCube 2) :
+    biasedDerivative quarter xorScore {0, 1} y = -3 / 8 := by
+  rw [xorDerivative]
+  norm_num [quarter]
+
+private theorem xorNormalizedMoment :
+    (∫ y : BoolCube 2, biasedDerivative quarter xorScore {0, 1} y ^ 2 ∂biasedLaw(quarter)) =
+      9 / 64 := by
+  simp only [xorDerivativeQuarter, integral_biased_const quarter]
+  norm_num
+
+-- At p = 1/4 the bridge must use the squared denominator for two coordinates.
+example : generalizedInfluence quarter xorScore {0, 1} =
+    ∫ y : BoolCube 2, xorAlternatingSum y ^ 2 ∂biasedLaw(quarter) := by
+  have hden : ((quarter : ℝ) * (1 - quarter)) ^ ({0, 1} : Finset (Fin 2)).card =
+      (3 / 16 : ℝ) ^ 2 := by
+    rw [show ({0, 1} : Finset (Fin 2)).card = 2 by decide]
+    norm_num [quarter]
+  calc
+    _ = (∫ y : BoolCube 2, biasedDerivative quarter xorScore {0, 1} y ^ 2 ∂biasedLaw(quarter)) /
+          (3 / 16 : ℝ) ^ 2 := by
+      simpa only [hden] using generalizedInfluence_eq_derivative quarter xorScore {0, 1}
+    _ = _ := by rw [xorNormalizedMoment, xorRawMoment]; norm_num
 
 -- Clients can use both bridges without accessing any model internals.
 example : generalizedInfluence half (score ∘ bit) {0} = 4 * boolInfluence (score ∘ bit) 0 :=
