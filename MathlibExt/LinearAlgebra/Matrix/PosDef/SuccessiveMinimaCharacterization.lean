@@ -18,10 +18,10 @@ successive minima vectors of `Q` on `ℤ^g` (`Matrix.IsGreedyMinima`): each `v_k
 over the integral vectors outside `span_ℝ(v₁, …, v_{k-1})`. With `λ_k = Q(v_k)`:
 
 * `Matrix.IsGreedyMinima.isLeast_linearIndependent`: `λ_k` is the least `c` such that
-  `{y ∈ ℤ^g : Q(y) ≤ c}` contains `k` linearly independent vectors, that is, the `k`-th
-  successive minimum of `Q` on `ℤ^g`, as in O. Regev, *Lattices in computer science*, lecture
-  notes, Tel Aviv University, Fall 2004, Lecture 1, §3, Definition 7, p. 5 (for the lattice `ℤ^g`
-  with the norm `√Q`, squared);
+  `{y ∈ ℤ^g : Q(y) ≤ c}` contains `k` linearly independent vectors. When `Y` is positive
+  definite, this least threshold is the square of the `k`-th successive minimum of `ℤ^g` for the
+  norm `x ↦ √(Q(x))`, as in O. Regev, *Lattices in computer science*, lecture notes, Tel Aviv
+  University, Fall 2004, Lecture 1, §3, Definition 7, p. 5;
 * `Matrix.IsGreedyMinima.quadForm_eq`: so the `λ_k` do not depend on the greedy family;
 * `Matrix.PosDef.successiveMinima_properties`: for `Y` positive definite, the existence of a
   greedy family and all its properties together.
@@ -71,10 +71,14 @@ The vectors `v i`, `i ≤ k`, are linearly independent with `Q(v i) ≤ Q(v k)`.
 linearly independent integral vectors do not all lie in the span of the `v i`, `i < k`, of
 dimension at most `k`, and one outside it has `Q(v k) ≤ Q` by the minimality of `v k`.
 
+When `Y` is positive definite, this least threshold is the square of the corresponding
+successive minimum for the norm `x ↦ √(Q(x))`. No positive definiteness is assumed here, and
+then `√Q` need not be a norm: for `g = 1` and `Y = 0`, the least threshold is `0`.
+
 Source: O. Regev, *Lattices in computer science*, lecture notes, Tel Aviv University, Fall 2004,
 Lecture 1, §3, Definition 7, p. 5 (the successive minima
-`λ_i(Λ) = inf {r | dim(span(Λ ∩ B(0, r))) ≥ i}`, here for `Λ = ℤ^g` with the norm `√Q`,
-squared). -/
+`λ_i(Λ) = inf {r | dim(span(Λ ∩ B(0, r))) ≥ i}` for a norm ball `B(0, r)`; for positive definite
+`Y`, `Λ = ℤ^g` and the norm `√Q`, they are the square roots of the least thresholds). -/
 theorem isLeast_linearIndependent (hv : IsGreedyMinima Y v) (k : Fin g) :
     IsLeast {c : ℝ | ∃ w : Fin (k.val + 1) → Fin g → ℤ,
         LinearIndependent ℝ (fun i ↦ (Int.cast ∘ w i : Fin g → ℝ)) ∧
