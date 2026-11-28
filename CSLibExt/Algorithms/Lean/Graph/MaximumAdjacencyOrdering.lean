@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.Algorithms.Lean.Approximation.MaxNTimesCoverage
 public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -42,8 +41,10 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.Graph
 
 open Finset
-open MaxNTimesCoverage (IsSubmodular)
-open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (cutCapacity)
+open MaxNTimesCoverage (IsSubmodular isSubmodular_iff_monotoneOn_singleton_deficit)
+open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
+  (cutCapacity cutCapacity_compl_of_symmetric cutCapacity_insert_sub_singleton
+    cutCapacity_singleton_deficit_mono)
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
 
@@ -65,57 +66,31 @@ def IsMaximumAdjacencyOrdering (f : Finset V → ℝ) (order : Fin (n + 2) ≃ V
     let P := (univ.filter (· < i)).image order
     f (insert (order i) P) - f {order i} ≤ f (insert (order j) P) - f {order j}
 
-private theorem cutCapacity_compl_of_symmetric {w : V → V → ℝ}
-    (hsym : ∀ u v, w u v = w v u) (S : Finset V) :
-    cutCapacity w S = cutCapacity w (univ \ S) := by
-  simp only [cutCapacity, sdiff_sdiff_self_left, univ_inter]
-  calc
-    (∑ u ∈ S, ∑ v ∈ univ \ S, w u v) = ∑ v ∈ univ \ S, ∑ u ∈ S, w u v := sum_comm
-    _ = ∑ v ∈ univ \ S, ∑ u ∈ S, w v u :=
-      sum_congr rfl fun v _ => sum_congr rfl fun u _ => hsym u v
-
-private theorem cutCapacity_insert_sub_singleton {w : V → V → ℝ}
-    (hsym : ∀ u v, w u v = w v u) {S : Finset V} {x : V} (hx : x ∉ S) :
-    cutCapacity w (insert x S) - cutCapacity w {x} =
-      cutCapacity w S - 2 * ∑ v ∈ S, w x v := by
-  let C := univ \ insert x S
-  have hxC : x ∉ C := by simp [C]
-  have hS : univ \ S = insert x C := by
-    ext v
-    by_cases hv : v = x
-    · subst v
-      simp [hx]
-    · simp [C, hv]
-  have hX : univ \ {x} = S ∪ C := by
-    ext v
-    by_cases hv : v = x
-    · subst v
-      simp [hx, hxC]
-    · by_cases hmem : v ∈ S <;> simp [C, hv, hmem]
-  have hdisj : Disjoint S C := disjoint_left.mpr fun v hv => by simp [C, hv]
-  calc
-    cutCapacity w (insert x S) - cutCapacity w {x} =
-        (∑ v ∈ C, w x v) + (∑ u ∈ S, ∑ v ∈ C, w u v) -
-          ((∑ v ∈ S, w x v) + ∑ v ∈ C, w x v) := by
-      simp only [cutCapacity, sum_insert hx, sum_singleton, hX, sum_union hdisj]
-      rfl
-    _ = cutCapacity w S - 2 * ∑ v ∈ S, w x v := by
-      rw [cutCapacity, hS]
-      simp_rw [sum_insert hxC]
-      rw [sum_add_distrib]
-      have hswap : (∑ v ∈ S, w v x) = ∑ v ∈ S, w x v :=
-        sum_congr rfl fun v _ => hsym v x
-      rw [hswap]
-      linarith only
-
-private theorem isSubmodular_cutCapacity {w : V → V → ℝ} (hsym : ∀ u v, w u v = w v u)
-    (hw : ∀ u v, 0 ≤ w u v) : IsSubmodular (cutCapacity w) := by
-  intro S T x hST hxT
-  have hS := cutCapacity_insert_sub_singleton hsym (fun h => hxT (hST h))
-  have hT := cutCapacity_insert_sub_singleton hsym hxT
-  have hsum : (∑ v ∈ S, w x v) ≤ ∑ v ∈ T, w x v :=
-    sum_le_sum_of_subset_of_nonneg hST fun v _ _ => hw x v
-  linarith only [hS, hT, hsum]
+/-- **Only nontrivial maximum adjacency comparisons are needed.** Let `V` be a finite vertex
+type with decidable equality, `f` a real set function, and `order : Fin (n + 2) ≃ V`. An
+ordering with designated pair `pendent` is maximum adjacency precisely when `f` is symmetric
+and submodular, `pendent` is the ordered pair of its last two vertices, and the score inequality
+holds at each positive position `i` against each strictly later position `j`. A comparison
+against the same position is reflexive, and at position zero all scores vanish. -/
+theorem isMaximumAdjacencyOrdering_iff_nontrivial_steps (f : Finset V → ℝ)
+    (order : Fin (n + 2) ≃ V) (pendent : V × V) :
+    IsMaximumAdjacencyOrdering f order pendent ↔
+    (∀ S, f S = f (univ \ S)) ∧ IsSubmodular f ∧
+    pendent = (order (Fin.last n).castSucc, order (Fin.last (n + 1))) ∧
+    ∀ i j, 0 < i → i < j →
+      let P := (univ.filter (· < i)).image order
+      f (insert (order i) P) - f {order i} ≤ f (insert (order j) P) - f {order j} := by
+  constructor
+  · rintro ⟨hsym, hsub, hp, h⟩
+    exact ⟨hsym, hsub, hp, fun i j _ hij => h i j hij.le⟩
+  · rintro ⟨hsym, hsub, hp, h⟩
+    refine ⟨hsym, hsub, hp, fun i j hij => ?_⟩
+    obtain rfl | hij := eq_or_lt_of_le hij
+    · exact le_rfl
+    by_cases hi : i = 0
+    · subst i
+      simp
+    · exact h i j (Fin.pos_iff_ne_zero.mpr hi) hij
 
 /-- **Maximum adjacency equals maximum prefix weight for graph cuts.** Let `V` be a finite
 vertex type with decidable equality, `order : Fin (n + 2) ≃ V` an ordering of its vertices and
@@ -133,9 +108,10 @@ theorem isMaximumAdjacencyOrdering_cutCapacity_iff {w : V → V → ℝ}
     ∀ i j, i ≤ j →
       let P := (univ.filter (· < i)).image order
       (∑ v ∈ P, w (order j) v) ≤ ∑ v ∈ P, w (order i) v := by
+  have hsub := (isSubmodular_iff_monotoneOn_singleton_deficit (cutCapacity w)).mpr
+    (cutCapacity_singleton_deficit_mono hsym hw)
   unfold IsMaximumAdjacencyOrdering
-  rw [and_iff_right (cutCapacity_compl_of_symmetric hsym),
-    and_iff_right (isSubmodular_cutCapacity hsym hw)]
+  rw [and_iff_right (cutCapacity_compl_of_symmetric hsym), and_iff_right hsub]
   refine and_congr_right fun _ => ?_
   let pref (i : Fin (n + 2)) := (univ.filter (· < i)).image order
   have hscore (i j : Fin (n + 2)) (hij : i ≤ j) :
