@@ -15,9 +15,9 @@ import Mathlib.Tactic.NormNum
 # Range-space sampling tests
 
 The reference set has four points; the only range contains two of them. The tests count the
-reference and multiset intersections independently, then check hit and approximation thresholds,
-including equality and empty or unsupported inputs. Full power sets test shattering and both
-finite and unbounded VC dimension.
+reference and multiset intersections independently, then use the public characterizations to
+check hit and approximation thresholds, including equality and empty or unsupported inputs.
+Full power sets check shattering and both finite and unbounded VC dimension.
 -/
 
 set_option autoImplicit false
@@ -46,14 +46,24 @@ private theorem pair_subset_points : pair ⊆ (points : Set ℕ) := by
 private theorem oneRange_pair : (oneRange pair).ranges = {pair} := by
   simp [oneRange, Set.inter_eq_left.mpr pair_subset_points]
 
+private theorem pair_mem_ranges : pair ∈ (oneRange pair).ranges := by
+  rw [oneRange_pair]
+  simp
+
 private theorem mass_pair : RangeSpace.rangeMass points pair = 1 / 2 := by
-  rw [RangeSpace.rangeMass, Set.inter_eq_left.mpr pair_subset_points,
-    show pair.ncard = 2 from Set.ncard_pair (by decide)]
-  have h : points.card = 4 := by decide
-  rw [h]
+  classical
+  have hfilter : points.filter (· ∈ pair) = {0, 1} := by
+    ext a
+    simp [points, pair]
+    tauto
+  have hits : ({0, 1} : Finset ℕ).card = 2 := by decide
+  have total : points.card = 4 := by decide
+  rw [RangeSpace.rangeMass_eq_card_filter, hfilter, hits, total]
   norm_num
 
-example : RangeSpace.rangeMass (∅ : Finset ℕ) pair = 0 := by simp [RangeSpace.rangeMass]
+example : RangeSpace.rangeMass (∅ : Finset ℕ) pair = 0 := by
+  classical
+  simp [RangeSpace.rangeMass_eq_card_filter]
 
 -- Numerator and denominator are evaluated separately; duplicates contribute to both counts.
 private def repeated : Multiset ℕ := 0 ::ₘ 0 ::ₘ 0 ::ₘ 2 ::ₘ 0
@@ -65,6 +75,7 @@ private theorem repeated_hits : (repeated.filter (· ∈ pair)).card = 3 := by
   simp [repeated, pair]
 
 example : (oneRange pair).IsEpsilonNet points (1 / 2) ({0} : Multiset ℕ) := by
+  apply (RangeSpace.isEpsilonNet_iff _ _ _ _).2
   refine ⟨by decide, Set.Subset.rfl, by norm_num [Set.mem_Icc], ?_, ?_⟩
   · intro a ha
     have ha' : a = 0 := Multiset.mem_singleton.mp ha
@@ -74,17 +85,20 @@ example : (oneRange pair).IsEpsilonNet points (1 / 2) ({0} : Multiset ℕ) := by
     rw [oneRange_pair] at hr
     have hr' : r = pair := Set.mem_singleton_iff.mp hr
     subst r
-    exact ⟨0, by simp, by simp [pair]⟩
+    exact Set.not_disjoint_iff.mpr ⟨0, by simp, by simp [pair]⟩
 
 example : ¬ (oneRange pair).IsEpsilonNet points (1 / 2) ({2} : Multiset ℕ) := by
+  rw [RangeSpace.isEpsilonNet_iff]
   rintro ⟨_, _, _, _, h⟩
-  have hr : pair ∈ (oneRange pair).ranges := by rw [oneRange_pair]; simp
-  obtain ⟨a, ha, hap⟩ := h pair hr (by rw [mass_pair])
+  apply h pair pair_mem_ranges (by rw [mass_pair])
+  apply Set.disjoint_left.mpr
+  intro a ha hap
   have ha' : a = 2 := Multiset.mem_singleton.mp ha
   subst a
   simp [pair] at hap
 
 example : (oneRange pair).IsEpsilonNet points 1 0 := by
+  apply (RangeSpace.isEpsilonNet_iff _ _ _ _).2
   refine ⟨by decide, Set.Subset.rfl, by norm_num [Set.mem_Icc], by simp, ?_⟩
   intro r hr hlarge
   rw [oneRange_pair] at hr
@@ -94,17 +108,20 @@ example : (oneRange pair).IsEpsilonNet points 1 0 := by
   norm_num at hlarge
 
 example (N : Multiset ℕ) : ¬ (oneRange ∅).IsEpsilonNet points 0 N := by
+  classical
+  rw [RangeSpace.isEpsilonNet_iff]
   rintro ⟨_, _, _, _, h⟩
   have hr : (∅ : Set ℕ) ∈ (oneRange ∅).ranges := by simp [oneRange]
-  obtain ⟨a, _, ha⟩ := h ∅ hr (by simp [RangeSpace.rangeMass])
-  exact ha
+  exact h ∅ hr (by simp [RangeSpace.rangeMass_eq_card_filter]) (by simp)
 
 example : ¬ (oneRange pair).IsEpsilonNet points 1 ({4} : Multiset ℕ) := by
+  rw [RangeSpace.isEpsilonNet_iff]
   rintro ⟨_, _, _, hs, _⟩
   have h4 : 4 ∈ points := hs 4 (by simp)
   exact (by decide : 4 ∉ points) h4
 
 example : (oneRange pair).IsEpsilonSample points (1 / 4) repeated := by
+  apply (RangeSpace.isEpsilonSample_iff _ _ _ _).2
   refine ⟨by decide, Set.Subset.rfl, by norm_num [Set.mem_Icc], by decide, ?_, ?_⟩
   · intro a ha
     simp only [repeated, Multiset.mem_cons, Multiset.notMem_zero, or_false] at ha
@@ -114,48 +131,53 @@ example : (oneRange pair).IsEpsilonSample points (1 / 4) repeated := by
     have hr' : r = pair := Set.mem_singleton_iff.mp hr
     subst r
     rw [mass_pair, repeated_hits, repeated_card]
-    norm_num
+    norm_num [Set.mem_Icc]
 
 example : ¬ (oneRange pair).IsEpsilonSample points (1 / 8) repeated := by
+  rw [RangeSpace.isEpsilonSample_iff]
   rintro ⟨_, _, _, _, _, h⟩
-  have hr : pair ∈ (oneRange pair).ranges := by rw [oneRange_pair]; simp
-  have hpair := h pair hr
+  have hpair := h pair pair_mem_ranges
   rw [mass_pair, repeated_hits, repeated_card] at hpair
-  norm_num at hpair
+  norm_num [Set.mem_Icc] at hpair
 
 example : ¬ (oneRange pair).IsEpsilonSample points 1 0 := by
+  rw [RangeSpace.isEpsilonSample_iff]
   rintro ⟨_, _, _, h, _, _⟩
-  exact h rfl
+  simp at h
 
 example : ¬ (oneRange pair).IsEpsilonNet ∅ 1 0 := by
+  rw [RangeSpace.isEpsilonNet_iff]
   rintro ⟨h, _, _, _, _⟩
   exact Finset.not_nonempty_empty h
 
-example : ¬ ((oneRange pair).restrict ∅).IsEpsilonNet points 1 0 := by
-  rintro ⟨_, h, _, _, _⟩
-  exact (h (by decide : 0 ∈ points)).2
-
-example : ¬ (oneRange pair).IsEpsilonNet points 2 0 := by
-  rintro ⟨_, _, h, _, _⟩
-  norm_num [Set.mem_Icc] at h
-
-private def emptyFamily : RangeSpace ℕ where
-  ground := points
+private def emptyFamily (X : Set ℕ) : RangeSpace ℕ where
+  ground := X
   ranges := ∅
   ranges_subset := Set.empty_subset _
 
-example : ¬ emptyFamily.IsEpsilonSample points 1 0 := by
-  rintro ⟨_, _, _, h, _, _⟩
-  exact h rfl
+example : ¬ (emptyFamily ∅).IsEpsilonNet points 1 0 := by
+  rw [RangeSpace.isEpsilonNet_iff]
+  rintro ⟨_, h, _, _, _⟩
+  exact h (by decide : 0 ∈ points)
 
-example : emptyFamily.vcDim = 0 := by
-  have hnever (Y : Set ℕ) : ¬ SetShatters emptyFamily.conceptClass Y := by
-    intro h
-    obtain ⟨c, hc, _⟩ := h ∅ (Set.empty_subset _)
-    simp [RangeSpace.conceptClass, emptyFamily] at hc
-  have hfin : HasFiniteVCDim emptyFamily.conceptClass :=
-    hasFiniteVCDim_iff.mpr ⟨0, fun s h => (hnever s h).elim⟩
-  simp [RangeSpace.vcDim, hfin, Cslib.MachineLearning.PACLearning.vcDim, hnever]
+example : ¬ (oneRange pair).IsEpsilonNet points 2 0 := by
+  rw [RangeSpace.isEpsilonNet_iff]
+  rintro ⟨_, _, h, _, _⟩
+  norm_num [Set.mem_Icc] at h
+
+example : ¬ (emptyFamily points).IsEpsilonSample points 1 0 := by
+  rw [RangeSpace.isEpsilonSample_iff]
+  rintro ⟨_, _, _, h, _, _⟩
+  simp at h
+
+example : (emptyFamily ∅).vcDim = 0 := by
+  rw [RangeSpace.vcDim_eq_iSup_card, ENat.iSup_eq_zero]
+  intro s
+  have hY := (RangeSpace.setShatters_conceptClass_iff _ _).mp s.property
+  rw [RangeSpace.ranges_restrict_of_subset _ (Set.empty_subset _)] at hY
+  have he : (∅ : Set ℕ) ∈ (emptyFamily ∅).ranges :=
+    hY.symm ▸ Set.mem_powerset (Set.empty_subset _)
+  exact he.elim
 
 private def full (α : Type*) : RangeSpace α where
   ground := univ
@@ -165,50 +187,53 @@ private def full (α : Type*) : RangeSpace α where
 -- Directly realize each labeling, without using the range-space shattering theorem.
 private theorem full_shatters {α : Type*} (Y : Set α) : SetShatters (full α).conceptClass Y := by
   intro t ht
-  refine ⟨t.boolIndicator, by simp [RangeSpace.conceptClass, full], ?_⟩
+  refine ⟨t.boolIndicator, (RangeSpace.boolIndicator_mem_conceptClass_iff _ _).2 (mem_univ _), ?_⟩
   rw [t.preimage_boolIndicator_true, Set.inter_eq_left.mpr ht]
 
 example : ((oneRange pair).restrict ({1, 2} : Set ℕ)).ranges = {{1}} := by
-  change (fun r : Set ℕ => r ∩ {1, 2}) '' (oneRange pair).ranges = {{1}}
-  rw [oneRange_pair, Set.image_singleton]
+  rw [RangeSpace.ranges_restrict_of_singleton _ _ oneRange_pair]
   congr 1
   ext a
   simp [pair]
   omega
 
 example : (full Bool).vcDim = 2 := by
-  classical
-  let C := (full Bool).conceptClass
-  have hbound (s : Finset Bool) : s.card ≤ 2 := by
-    simpa using Finset.card_le_univ s
-  have hfin : HasFiniteVCDim C := hasFiniteVCDim_iff.mpr ⟨2, fun s _ => hbound s⟩
-  have hw : 2 ∈ {n : ℕ | ∃ s : Finset Bool, s.card = n ∧ SetShatters C (s : Set Bool)} :=
-    ⟨Finset.univ, by simp, full_shatters _⟩
-  have hvc : Cslib.MachineLearning.PACLearning.vcDim C = 2 :=
-    le_antisymm (csSup_le ⟨2, hw⟩ (fun _ ⟨s, hs, _⟩ => hs ▸ hbound s)) (le_csSup hfin hw)
-  change (if HasFiniteVCDim C then (Cslib.MachineLearning.PACLearning.vcDim C : ℕ∞) else ⊤) = 2
-  simp [hfin, hvc]
+  rw [RangeSpace.vcDim_eq_iSup_card]
+  apply le_antisymm
+  · apply iSup_le
+    intro s
+    exact ENat.natCast_le_natCast.mpr (by simpa using Finset.card_le_univ s.val)
+  · have h := le_iSup (fun s : {s : Finset Bool // SetShatters (full Bool).conceptClass ↑s} =>
+      (s.val.card : ℕ∞)) ⟨Finset.univ, full_shatters _⟩
+    simpa using h
 
 example : (full ℕ).vcDim = ⊤ := by
-  have hfin : ¬ HasFiniteVCDim (full ℕ).conceptClass := by
-    rw [hasFiniteVCDim_iff]
-    rintro ⟨n, h⟩
-    have hle := h (Finset.range (n + 1)) (full_shatters _)
-    simp at hle
-  simp [RangeSpace.vcDim, hfin]
+  rw [RangeSpace.vcDim_eq_iSup_card, ENat.iSup_natCast_eq_top]
+  rintro ⟨n, hn⟩
+  have hsize : n + 1 ∈ Set.range (fun s : {s : Finset ℕ // SetShatters (full ℕ).conceptClass ↑s} =>
+      s.val.card) := ⟨⟨Finset.range (n + 1), full_shatters _⟩, Finset.card_range _⟩
+  exact Nat.not_succ_le_self n (hn hsize)
 
 -- A client asks for shattering from a computation of the traces.
 example : SetShatters (full Bool).conceptClass (univ : Set Bool) := by
   apply (RangeSpace.setShatters_conceptClass_iff _ _).2
-  simp only [RangeSpace.restrict, full, Set.inter_univ, Set.image_id', Set.powerset_univ]
+  rw [RangeSpace.ranges_restrict_of_subset _ (Set.subset_univ _), Set.powerset_univ]
+  rfl
 
 #print axioms RangeSpace
 #print axioms RangeSpace.restrict
+#print axioms RangeSpace.ranges_restrict_of_subset
+#print axioms RangeSpace.ranges_restrict_of_singleton
 #print axioms RangeSpace.conceptClass
+#print axioms RangeSpace.boolIndicator_mem_conceptClass_iff
 #print axioms RangeSpace.setShatters_conceptClass_iff
 #print axioms RangeSpace.vcDim
+#print axioms RangeSpace.vcDim_eq_iSup_card
 #print axioms RangeSpace.rangeMass
+#print axioms RangeSpace.rangeMass_eq_card_filter
 #print axioms RangeSpace.IsEpsilonNet
+#print axioms RangeSpace.isEpsilonNet_iff
 #print axioms RangeSpace.IsEpsilonSample
+#print axioms RangeSpace.isEpsilonSample_iff
 
 end Cslib.Algorithms.Lean.Geometry
