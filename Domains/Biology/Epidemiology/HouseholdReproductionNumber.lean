@@ -15,9 +15,10 @@ public import Mathlib.Data.Matrix.Mul
 # Expected case counts with no global transmission
 
 With zero mean global transmission, the household matrix shifts the vector of past household
-counts without creating new households. Thus the expected case count at generation `n` is the
-initial household's generation-`n` count for `n < n_H`, and is zero thereafter. In particular,
-if `n_H ≥ 1`, `μ_0 = 1`, and `μ_i ≥ 0` for every `i`, the `n`th roots of the case counts tend to 0.
+counts without creating new households. For household-model weights, the expected global count
+in generation `n` equals the initial household's expected count in generation `n` for `n < n_H`
+and is zero thereafter. In particular, if `n_H ≥ 1`, `μ_0 = 1`, and `μ_i ≥ 0` for every `i`, the
+`n`th roots of the expected case counts tend to 0.
 
 ## References
 
@@ -72,8 +73,8 @@ private lemma householdMatrix_zero_pow_apply (μ : Fin nH → ℝ) (n : ℕ) (i 
         simp [householdMatrix, hkj]
       · simp [ih, hk]
 
-/-- **Case counts without global transmission.** When the global mean is zero, generation `n`
-has the initial household's generation-`n` count if `n < nH`, and no cases otherwise. -/
+/-- **Case counts without global transmission.** For any real weights `μ`, `expectedCases 0 μ n`
+equals `μ ⟨n, h⟩` when `h : n < nH`, and is zero when `nH ≤ n`. -/
 public theorem expectedCases_zero (μ : Fin nH → ℝ) (n : ℕ) :
     expectedCases 0 μ n = if h : n < nH then μ ⟨n, h⟩ else 0 := by
   simp only [expectedCases, Matrix.single_one_vecMul, Matrix.row_apply,
