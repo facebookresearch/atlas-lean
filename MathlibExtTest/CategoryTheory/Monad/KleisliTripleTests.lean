@@ -73,7 +73,7 @@ private def secondArrow : Partial Bool ⟶ Partial Nat :=
 example (x : Option Bool) :
     partiality.kleisliHomEquiv (Partial (Option Bool)) (Partial Nat) (firstArrow ≫ secondArrow) x =
       expected x := by
-  simp only [partiality.kleisli_comp_of, firstArrow, secondArrow, Equiv.apply_symm_apply]
+  simp only [partiality.kleisli_comp_hom_equiv, firstArrow, secondArrow, Equiv.apply_symm_apply]
   exact partialComposite x
 
 example : partiality.HasMonoUnit := by
