@@ -1,0 +1,129 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Foundations.Semantics.LTS.OmegaRun
+public import CSLibExt.Security.InformationFlow.LowEquivalence
+public import Mathlib.Order.BooleanAlgebra.Basic
+
+/-!
+# Constant-time programs as leakage noninterference
+
+The small-step semantics is supplied as a labelled transition system with a store projection,
+program entry configurations, successful exit configurations, and evaluated guard values. For the
+structured language, the entries are all configurations with a store and the given program to
+execute; exits are non-error `skip` configurations with no outgoing step. The predicate is also
+usable with other transition systems that supply these data; it does not enforce the operational
+rules or require determinism. It does not assume that every execution is safe or terminates.
+
+## References
+
+* José Bacelar Almeida, Manuel Barbosa, Gilles Barthe, François Dupressoir and Michael Emmi,
+  [Verifying Constant-Time Implementations][almeida2016], *25th USENIX Security Symposium*,
+  2016, pp. 53–70. See §3, Figures 5–6 and Examples 1–3, pp. 57–58 (array stores,
+  observations and Definition 1), and Appendix A, §§A.2–A.3, pp. 69–70 (the separate
+  infinite-run clause of Definition 3).
+
+[almeida2016]: https://www.usenix.org/system/files/conference/usenixsecurity16/sec16_paper_almeida.pdf
+-/
+
+public section
+
+namespace Cslib.Security.InformationFlow
+
+variable {Config Label Prog Var Val Obs : Type*}
+
+/-- **Branch-observing leakage.** At each configuration `c`, `observe c` is a list of tagged
+observations. Its Boolean branch tags, in order, are exactly the singleton `[b]` when
+`branchValue c = some b` and the empty list when `branchValue c = none`. In the while semantics,
+`branchValue` gives the evaluated guard at the active `if` or `while` (also under sequencing), and
+is absent elsewhere. Other tags can occur anywhere in the list and may record, for example, memory
+indices or operands. An empty list emits no event. -/
+structure BranchObservingLeakage (branchValue : Config → Option Bool) (Obs : Type*) where
+  observe : Config → List (Bool ⊕ Obs)
+  branch_tags (c : Config) : (observe c).filterMap (Sum.elim some (fun _ => none)) =
+    (branchValue c).toList
+
+private noncomputable def publicPolicy (X : Set Var) (x : Var) : Bool :=
+  open Classical in if x ∈ X then false else true
+
+variable (lts : LTS Config Label) (initial : Prog → Set Config) (final : Set Config)
+  (store : Config → Var → ℕ → Val) {branchValue : Config → Option Bool}
+  (L : BranchObservingLeakage branchValue Obs) (Xᵢ Xₒ : Set Var) (p : Prog)
+
+/-- **Constant-time security.** Fix a program `p`, its entry configurations `initial p`, a set
+`final` of successful exits, a small-step transition system `lts`, and its store projection
+`store`. An array is a total function from natural indices to values. Agreement on a variable set
+is `LowEquiv` at the low Boolean level, with exactly that set public and whole arrays as values.
+
+For each pair of finite runs starting in `initial p` and ending in `final`, agreement on `Xᵢ` at
+entry and on `Xₒ` at exit requires equal concatenations of the lists emitted by `L`. A run of `n`
+steps contributes the observations of configurations `0` through `n` inclusive, even when
+`n = 0`; the sequence beyond `n` is ignored. The two lengths may differ. A stuck non-exit
+(including a failed assertion or blocked assumption in the structured semantics) does not count
+as a complete run. Empty observations contribute no event to a finite trace.
+
+For each pair of infinite runs starting in `initial p`, agreement on `Xᵢ` requires that the
+observation lists agree at every position, including empty lists at their respective positions.
+There is no output condition in this clause and no comparison between a finite and an infinite
+run. The transition labels witness steps but do not themselves constitute leakage. The supplied
+semantics and its entry, exit and guard designations specify which program executions are tested.
+
+This follows Definition 1 of Almeida, Barbosa, Barthe, Dupressoir and Emmi,
+*Verifying Constant-Time Implementations*, §3, pp. 57–58. It adds the separate infinite-run clause
+from Appendix A, Definition 3, pp. 69–70, comparing per-configuration observations pointwise for the
+structured language. -/
+def ConstantTimeSecure : Prop :=
+  (∀ (α β : ℕ → Config) (m n : ℕ),
+    α 0 ∈ initial p → β 0 ∈ initial p → lts.FiniteRun α m → lts.FiniteRun β n →
+      α m ∈ final → β n ∈ final →
+      LowEquiv (publicPolicy Xᵢ) false (store (α 0)) (store (β 0)) →
+      LowEquiv (publicPolicy Xₒ) false (store (α m)) (store (β n)) →
+      (List.range (m + 1)).flatMap (fun i => L.observe (α i)) =
+        (List.range (n + 1)).flatMap (fun i => L.observe (β i))) ∧
+  (∀ (α β : ℕ → Config),
+    α 0 ∈ initial p → β 0 ∈ initial p → lts.OmegaRun α → lts.OmegaRun β →
+      LowEquiv (publicPolicy Xᵢ) false (store (α 0)) (store (β 0)) →
+      ∀ i, L.observe (α i) = L.observe (β i))
+
+private theorem lowEquiv_publicPolicy_iff {X : Set Var} {s t : Var → ℕ → Val} :
+    LowEquiv (publicPolicy X) false s t ↔ ∀ x ∈ X, ∀ i, s x i = t x i := by
+  rw [show false = (⊥ : Bool) from rfl, lowEquiv_bot_iff]
+  classical
+  constructor
+  · intro h x hx i
+    exact congrFun (h x (ite_eq_left hx)) i
+  · intro h x hx
+    by_cases hm : x ∈ X
+    · exact funext (h x hm)
+    · have hhigh : publicPolicy X x = true := ite_eq_right hm
+      rw [hhigh] at hx
+      cases hx
+
+/-- **Constant-time security via pointwise array agreement.** For the supplied transition system,
+program entries, successful exits, total array stores and branch-observing leakage, one can use
+cellwise equality at every natural index of each public variable in place of low equivalence.
+For finite runs of `p`, require that equality on `Xᵢ` at entry and `Xₒ` at exit implies equality of
+the concatenated observations through the exit, including for zero-step runs. For infinite runs of
+`p`, equality on `Xᵢ` at entry implies equality of the observation lists at every position. -/
+theorem constantTimeSecure_iff : ConstantTimeSecure lts initial final store L Xᵢ Xₒ p ↔
+    (∀ (α β : ℕ → Config) (m n : ℕ),
+      α 0 ∈ initial p → β 0 ∈ initial p → lts.FiniteRun α m → lts.FiniteRun β n →
+        α m ∈ final → β n ∈ final →
+        (∀ x ∈ Xᵢ, ∀ i, store (α 0) x i = store (β 0) x i) →
+        (∀ x ∈ Xₒ, ∀ i, store (α m) x i = store (β n) x i) →
+        (List.range (m + 1)).flatMap (fun i => L.observe (α i)) =
+          (List.range (n + 1)).flatMap (fun i => L.observe (β i))) ∧
+    (∀ (α β : ℕ → Config),
+      α 0 ∈ initial p → β 0 ∈ initial p → lts.OmegaRun α → lts.OmegaRun β →
+        (∀ x ∈ Xᵢ, ∀ i, store (α 0) x i = store (β 0) x i) →
+        ∀ i, L.observe (α i) = L.observe (β i)) := by
+  simp only [ConstantTimeSecure, lowEquiv_publicPolicy_iff]
+
+end Cslib.Security.InformationFlow
