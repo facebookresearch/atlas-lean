@@ -10,7 +10,13 @@ LICENSE file in the root directory of this source tree.
 /-
 Author: @toskua, Avocado
 
+Portions of this file are adapted from:
+
+`LeanPool/GrothendieckVanishing/ClosedImmersionCohomology.lean` (LeanPool/lean-pool):
 Copyright (c) 2026 Vasily Ilin, Brian Nugent. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Vasily Ilin, Brian Nugent
+
 Copyright (c) 2026 @junekim623, Muse. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Ilin, Brian Nugent, @junekim623, Muse
