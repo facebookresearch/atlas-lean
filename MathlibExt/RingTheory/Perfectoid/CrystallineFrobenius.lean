@@ -25,21 +25,26 @@ p. 78). We show:
 
 * `φ` lifts the Frobenius of `R`: `φ(x) ≡ x^p` modulo `p` (`WittVector.frobenius_sub_pow_mem_span`),
   so that `φ(w) = w^p + p a` (`PadicComplexInt.exists_frobenius_eq_pow_add`); for
-  `ξ = p - [p♭]`, `φ(ξ) = p - [p♭ ^ p]` (`PadicComplexInt.frobenius_xi`). The Witt vector Frobenius
-  is natural (`WittVector.map_frobenius`), so it commutes with the Galois action on `A_inf`.
+  `ξ = p - [p♭]`, `φ(ξ) = p - [p♭ ^ p]` (`PadicComplexInt.frobenius_xi`), as `φ([x]) = [x ^ p]`
+  (`WittVector.frobenius_teichmuller_eq`). The Witt vector Frobenius is natural
+  (`WittVector.map_frobenius`), so it commutes with the Galois action on `A_inf`.
 * `φ` preserves `D`: `φ(w) = p z` with `z = a + (p - 1)! w^p/p! ∈ D`, hence
   `φ(w^n/n!) = (p^n/n!) zⁿ ∈ D` since `p^n/n! ∈ ℤ_p`
   (`PadicComplexInt.frobeniusLocalization_mem_finiteDividedPowers`; J.-M. Fontaine and Y. Ouyang,
-  *Theory of p-adic Galois representations*, §7.1.3 p. 157). The induced map of `p`-adic
-  completions is the Frobenius of `A_cris` (`PadicComplexInt.frobeniusCrystallineCompletion`;
-  Fontaine, *op. cit.*, §2.2.3 d) p. 77); for a generator `w` of `ker θ`, it commutes with the
-  Galois action (`PadicComplexInt.frobeniusCrystallineCompletion_galoisCrystallineCompletion`;
-  Fontaine, *op. cit.*, §2.3.1 p. 78).
+  *Theory of p-adic Galois representations*, book draft (PDF of 2022-05-26), §7.1.3 p. 157). The
+  induced map of `p`-adic completions is the Frobenius of `A_cris`
+  (`PadicComplexInt.frobeniusCrystallineCompletion`; Fontaine, *op. cit.*, §2.2.3 d) p. 77); for a
+  generator `w` of `ker θ`, it commutes with the Galois action
+  (`PadicComplexInt.frobeniusCrystallineCompletion_galoisCrystallineCompletion`; Fontaine,
+  *op. cit.*, §2.3.1 p. 78).
 * `φ(log [ε]) = log [ε^p] = p log [ε]` in `A_cris = CrystallineCompletion p ξ` for `ε♯ = 1`
   (`PadicComplexInt.frobeniusCrystallineCompletion_logTeichmullerCrystalline`); for
   `ε = (1, ζ_p, ζ_{p²}, …)` this is `φ(t) = p t` (Fontaine, *op. cit.*, §2.3.4 p. 79;
-  Fontaine–Ouyang, §7.1.3 p. 157). The proof writes `log [ε]` as the limit of the partial sums
-  `Σ_{0<n<N} (-1)^(n+1) ([ε] - 1)ⁿ/n ∈ D`, which `φ` maps to the partial sums for `ε^p`.
+  Fontaine–Ouyang, book draft (PDF of 2022-05-26), §7.1.3 p. 157). If `[ε] - 1 = c ξ`, then
+  `log [ε]` is the element of `A_cris` defined by the restricted series
+  `PadicComplexInt.restrictedLogSeries p c`, the limit of the partial sums
+  `Σ_{0<n<N} (-1)^(n+1) ([ε] - 1)ⁿ/n ∈ D`; `φ` maps them to the partial sums for `ε^p`, and so maps
+  `log [ε]` to `log [ε^p]` (`PadicComplexInt.mapRingHom_restrict_ofRestricted`).
 
 `MathlibExt.RingTheory.SemiperfectCrystallinePeriodRings` presents `A_cris` of a semiperfect ring
 through a universal divided power envelope supplied as data, with a supplied Frobenius of the
