@@ -111,8 +111,8 @@ private lemma evaluateBase_y10 : evaluateBase y10 = Matrix.single 1 0 (1 : T) :=
 
 private lemma seven_action : (7 : S) • (1 : T) = 1 := by
   change quotient (7 : S) * (1 : T) = 1
-  rw [map_natCast]
-  decide
+  have hq : quotient (7 : S) = (7 : T) := map_natCast quotient 7
+  exact (congrArg (fun t : T => t * 1) hq).trans (by decide)
 
 private lemma K_x01 : K x01 = y01 := by
   rw [Bialgebra.TensorProduct.cancelBaseChange_tmul, seven_action]
@@ -204,8 +204,8 @@ example : K ((2 : T) ⊗ₜ[S]
     (2 : T) ≠ 0 ∧ (3 : T) ≠ 0 := by
   have hscalar : (3 : S) • (2 : T) = 0 := by
     change quotient (3 : S) * (2 : T) = 0
-    rw [map_natCast]
-    decide
+    have hq : quotient (3 : S) = (3 : T) := map_natCast quotient 3
+    exact (congrArg (fun t : T => t * 2) hq).trans (by decide)
   refine ⟨?_, by decide, by decide⟩
   rw [Bialgebra.TensorProduct.cancelBaseChange_tmul, hscalar, TensorProduct.zero_tmul]
 
@@ -259,15 +259,18 @@ example : crossCoefficient
 
 example : evaluateBase (K (HopfAlgebra.antipode T x01)) 0 1 = 5 := by
   have hk : K (HopfAlgebra.antipode T x01) = HopfAlgebra.antipode T (K x01) :=
-    BialgHom.map_antipode (R := T) (A := X) (B := Y) (K.toBialgHom : X →ₐc[T] Y) x01
+    @BialgHom.map_antipode T (inferInstance : CommSemiring T) X (inferInstance : Semiring X)
+      (inferInstance : HopfAlgebra T X) Y (inferInstance : Semiring Y)
+      (inferInstance : HopfAlgebra T Y) (K.toBialgHom : X →ₐc[T] Y) x01
   rw [hk, K_x01, antipode_generator, map_neg, evaluateBase_y01]
   norm_num [Matrix.neg_apply, Matrix.single_apply] <;> decide
 
 example : evaluateBase (K (HopfAlgebra.antipode T (x01 * x10))) 1 1 = 1 := by
   have hk : K (HopfAlgebra.antipode T (x01 * x10)) =
       HopfAlgebra.antipode T (K (x01 * x10)) :=
-    BialgHom.map_antipode (R := T) (A := X) (B := Y)
-      (K.toBialgHom : X →ₐc[T] Y) (x01 * x10)
+    @BialgHom.map_antipode T (inferInstance : CommSemiring T) X (inferInstance : Semiring X)
+      (inferInstance : HopfAlgebra T X) Y (inferInstance : Semiring Y)
+      (inferInstance : HopfAlgebra T Y) (K.toBialgHom : X →ₐc[T] Y) (x01 * x10)
   rw [hk, map_mul, K_x01, K_x10,
     HopfAlgebra.antipode_mul_antidistrib, antipode_generator, antipode_generator, neg_mul_neg,
     map_mul, evaluateBase_y10, evaluateBase_y01, Matrix.single_mul_single_same]

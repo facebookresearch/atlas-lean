@@ -106,10 +106,12 @@ primitive Lie subalgebra of B. It gives an S-Lie map with value s ⊗ x ↦ s �
 def baseChangePrimitive : SL →ₗ⁅S⁆ P := by
   letI : LieRing B := LieRing.ofAssociativeRing
   letI : LieAlgebra S B := LieAlgebra.ofAssociativeAlgebra
-  refine { toLinearMap :=
-    (TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap).codRestrict
-      (Bialgebra.primitiveLieSubalgebra S B).toSubmodule
-      (by intro z; exact tensor_ι_mem R S L z), map_lie' := ?_ }
+  refine
+    { toLinearMap :=
+        (TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap).codRestrict
+          (Bialgebra.primitiveLieSubalgebra S B).toSubmodule
+          (by intro z; exact tensor_ι_mem R S L z)
+      map_lie' := ?_ }
   intro z z'
   apply Subtype.ext
   change TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap ⁅z, z'⁆ =
