@@ -311,7 +311,7 @@ example (u : ℝ) (hu : u ∈ (coshModel 4).feasibleTraits 0 1) :
 /-- With `K = -1`, the model still satisfies the hypotheses and has the same node-type component,
 but its equilibria lie below the cemetery line, at `h⋆(u) = -1 - 2 e^u ≤ -3`. For a small
 evolutionary rate its curve `Ω`, which follows the graphs of `h(·, 0)` and `h(·, 1)` over the
-component (both below `-3` there), lies in `n < 0`, where `k(n) < 0` reverses the full fields
+component (both at most `-3` there), lies in `n < 0`, where `k(n) < 0` reverses the full fields
 relative to the reduced ones. So the full-system clauses of the wanted theorem need `Ω` to lie in
 `n > 0`, not only to avoid the cemetery line. -/
 example (u : ℝ) (hu : u ∈ (coshModel (-1)).feasibleTraits 0 1) :
