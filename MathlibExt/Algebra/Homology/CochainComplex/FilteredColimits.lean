@@ -76,8 +76,10 @@ theorem exists_stage_range_le_of_finite_degree_images [HasColimitsOfShape J (Mod
     let F := HomologicalComplex.eval (ModuleCat.{u} R) (.up ℤ) n
     let t : Cocone (E ⋙ F) := F.mapCocone c
     let ht : IsColimit t := isColimitOfPreserves F hc
-    change (⨆ j, LinearMap.range ((t.ι.app j).hom)) = ⊤
-    exact ModuleCat.IsColimit.iSup_range_eq_top (c := t) ht
+    let leg : ∀ j : J, (E ⋙ F).obj j →ₗ[R] t.pt := fun j => (t.ι.app j).hom
+    have h : (⨆ j, LinearMap.range (leg j)) = (⊤ : Submodule R t.pt) :=
+      ModuleCat.IsColimit.iSup_range_eq_top (c := t) ht
+    exact h
   have hstage (n : S) : ∃ t : Finset J, LinearMap.range (f.f n).hom ≤ ⨆ j ∈ t, P n j := by
     apply ((Submodule.fg_iff_compact _).mp (hfinite n n.property)).exists_finset_of_le_iSup
     rw [htop]
