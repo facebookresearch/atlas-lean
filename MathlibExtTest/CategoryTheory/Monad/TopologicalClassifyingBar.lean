@@ -163,21 +163,34 @@ theorem conjugation_coordinate :
     (BBarDegreeHomeomorph G 1).apply_symm_apply _
   have hy0 : y.2.1 = a := by
     have h0 := congrFun hy (Fin.last 0)
-    simpa only [BBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_succ_apply,
-      topMonadPowTupleHomeomorph_zero_apply, Fin.snoc_last] using h0
+    have ht : topMonadPowTupleHomeomorph (G := G) topPoint 1 y.2 =
+        (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.2.1, y.2.2) := by
+      simpa only [topMonadPowTupleHomeomorph_zero_apply] using!
+        (topMonadPowTupleHomeomorph_succ_apply (G := G) topPoint 0 y.2)
+    rw [BBarDegreeHomeomorph_apply, ht] at h0
+    simpa only [Fin.snoc_last] using h0
   have hp : (monadPowHom (topTensorMonadHom G conjugate) 1).app topPoint =
       (topTensorMonadHom G conjugate).app topPoint := by
     rw [monadPowHom_succ_app, monadPowHom_zero_app]
     change 𝟙 _ ≫ (topTensorMonadHom G conjugate).app topPoint = _
     exact Category.id_comp _
   rw [BBarMap_app_op_mk, hp]
-  change BBarDegreeHomeomorph G 1 (y.1, (conjugate y.2.1, y.2.2)) = ![b * a * b]
-  rw [BBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_succ_apply,
-    topMonadPowTupleHomeomorph_zero_apply]
-  change Fin.snoc (fun i : Fin 0 => Fin.elim0 i) (b * y.2.1 * b) = ![b * a * b]
-  rw [hy0]
-  funext i
-  fin_cases i <;> rfl
+  let z : (BBar G).obj (op (SimplexCategory.mk 1)) :=
+    ((MonoidalCategory.tensorLeft topPoint).map
+      ((topTensorMonadHom G conjugate).app topPoint)) y
+  have hz : BBarDegreeHomeomorph G 1 z =
+      Fin.snoc (fun i : Fin 0 => Fin.elim0 i) (b * y.2.1 * b) := by
+    have hc := BBarDegreeHomeomorph_apply G 1 z
+    have ht : topMonadPowTupleHomeomorph (G := G) topPoint 1 z.2 =
+        (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) z.2.1, z.2.2) := by
+      simpa only [topMonadPowTupleHomeomorph_zero_apply] using!
+        (topMonadPowTupleHomeomorph_succ_apply (G := G) topPoint 0 z.2)
+    calc
+      _ = (topMonadPowTupleHomeomorph (G := G) topPoint 1 z.2).1 := hc
+      _ = Fin.snoc (fun i : Fin 0 => Fin.elim0 i) z.2.1 := congrArg Prod.fst ht
+      _ = _ := rfl
+  change BBarDegreeHomeomorph G 1 z = ![b * a * b]
+  exact hz.trans (by rw [hy0]; funext i; fin_cases i; rfl)
 
 example :
     BBarDegreeHomeomorph G 1 ((BBarMap G conjugate).app (op (SimplexCategory.mk 1))
