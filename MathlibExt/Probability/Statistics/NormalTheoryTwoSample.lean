@@ -311,8 +311,10 @@ theorem twoSample_t_interval_measureReal_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 �
   simp only [Set.mem_Icc, ← abs_le, twoSampleTStatistic]
   rw [abs_div, abs_of_pos hω, div_le_iff₀ hω]
 
-/-- **Two-sample `t` interval with exact coverage `1 - α`.** With the critical value
-`c = q_{t_{m+n-2}}(1 - α/2)` (the `cdfQuantile` of Student's `t` law), the interval
+/-- **Two-sample `t` interval with exact coverage `1 - α`.** Let `m, n ≥ 1` with `m + n ≥ 3` and
+`0 < α < 1`, and let `X` and `Y` be independent samples of sizes `m` and `n` with independent
+coordinates of laws `N(μ₁, v)` and `N(μ₂, v)`, for a common variance `v ≠ 0`. With the critical
+value `c = q_{t_{m+n-2}}(1 - α/2)` (the `cdfQuantile` of Student's `t` law), the interval
 `X̄ - Ȳ ± c S_p √(1/m + 1/n)` covers `μ₁ - μ₂` with probability exactly `1 - α`. -/
 theorem twoSample_t_interval_coverage_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (hmn : 3 ≤ m + n) (μ₁ μ₂ : ℝ) {v : NNReal} (hv : v ≠ 0) {α : ℝ}
@@ -326,8 +328,10 @@ theorem twoSample_t_interval_coverage_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ 
   rw [twoSample_t_interval_measureReal_eq hm hn hmn μ₁ μ₂ hv _ hX hY hXY]
   exact (studentT_central_mass (by omega) hα).2
 
-/-- **Exact size of the two-sided pooled `t` test.** Under `H₀ : μ₁ - μ₂ = δ`, rejecting when
-`|T| > q_{t_{m+n-2}}(1 - α/2)` has probability exactly `α`. -/
+/-- **Exact size of the two-sided pooled `t` test.** Let `m, n ≥ 1` with `m + n ≥ 3` and
+`0 < α < 1`, and let `X` and `Y` be independent samples of sizes `m` and `n` with independent
+coordinates of laws `N(μ₁, v)` and `N(μ₂, v)`, for a common variance `v ≠ 0`. Under
+`H₀ : μ₁ - μ₂ = δ`, rejecting when `|T| > q_{t_{m+n-2}}(1 - α/2)` has probability exactly `α`. -/
 theorem twoSample_t_test_size_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (hmn : 3 ≤ m + n) (μ₁ μ₂ : ℝ) {v : NNReal} (hv : v ≠ 0) {α : ℝ}
     (hα : α ∈ Set.Ioo (0 : ℝ) 1)
@@ -347,8 +351,10 @@ theorem twoSample_t_test_size_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (studentT_central_mass (by omega) hα).2]
   ring
 
-/-- **Exact size of the one-sided pooled `t` test.** Under `H₀ : μ₁ - μ₂ = δ`, rejecting when
-`T > q_{t_{m+n-2}}(1 - α)` has probability exactly `α`. -/
+/-- **Exact size of the one-sided pooled `t` test.** Let `m, n ≥ 1` with `m + n ≥ 3` and
+`0 < α < 1`, and let `X` and `Y` be independent samples of sizes `m` and `n` with independent
+coordinates of laws `N(μ₁, v)` and `N(μ₂, v)`, for a common variance `v ≠ 0`. Under
+`H₀ : μ₁ - μ₂ = δ`, rejecting when `T > q_{t_{m+n-2}}(1 - α)` has probability exactly `α`. -/
 theorem twoSample_t_one_sided_test_size_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (hmn : 3 ≤ m + n) (μ₁ μ₂ : ℝ) {v : NNReal} (hv : v ≠ 0) {α : ℝ}
     (hα : α ∈ Set.Ioo (0 : ℝ) 1)
@@ -473,8 +479,9 @@ theorem hasLaw_varianceRatio_div {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (μ�
   rw [hfun]
   exact ⟨(hV₁.aemeasurable.div_const _).div (hV₂.aemeasurable.div_const _), hmap⟩
 
-/-- **Variance-ratio law under equal variances**: if `v₁ = v₂ = v`, then
-`S_X² / S_Y² ~ F(m - 1, n - 1)`. -/
+/-- **Variance-ratio law under equal variances**: let `m, n ≥ 2`, and let `X` and `Y` be
+independent samples of sizes `m` and `n` with independent coordinates of laws `N(μ₁, v)` and
+`N(μ₂, v)`, for a common variance `v ≠ 0`. Then `S_X² / S_Y² ~ F(m - 1, n - 1)`. -/
 theorem hasLaw_varianceRatio {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (μ₁ μ₂ : ℝ)
     {v : NNReal} (hv : v ≠ 0)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → Fin m → ℝ} {Y : Ω → Fin n → ℝ}
@@ -490,8 +497,10 @@ private lemma snedecorFMeasure_Iic_zero (d₁ d₂ : ℕ) : snedecorFMeasure d�
     (lintegral_zero)
   simp [not_lt.mpr hx]
 
-/-- **Exact size of the one-sided variance-ratio `F` test.** Under `H₀ : v₁ = v₂`, rejecting when
-`S_X² / S_Y² > q_{F(m-1,n-1)}(1 - α)` has probability exactly `α`. -/
+/-- **Exact size of the one-sided variance-ratio `F` test.** Let `m, n ≥ 2` and `0 < α < 1`, and
+let `X` and `Y` be independent samples of sizes `m` and `n` with independent coordinates of laws
+`N(μ₁, v)` and `N(μ₂, v)`, for a common variance `v ≠ 0`, as under `H₀ : v₁ = v₂`. Rejecting
+when `S_X² / S_Y² > q_{F(m-1,n-1)}(1 - α)` has probability exactly `α`. -/
 theorem varianceRatio_test_size_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (μ₁ μ₂ : ℝ)
     {v : NNReal} (hv : v ≠ 0) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → Fin m → ℝ} {Y : Ω → Fin n → ℝ}
@@ -513,8 +522,11 @@ theorem varianceRatio_test_size_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (μ
   ring
 
 /-- **Exact confidence interval for a variance ratio** (Lehmann–Romano, §5.3; inversion of
-the `F` pivot). With `a = q_{F(m-1,n-1)}(α/2)` and `b = q_{F(m-1,n-1)}(1 - α/2)`, the interval
-`[R / b, R / a]`, `R = S_X² / S_Y²`, covers `v₁ / v₂` with probability exactly `1 - α`. -/
+the `F` pivot). Let `m, n ≥ 2` and `0 < α < 1`, and let `X` and `Y` be independent samples of
+sizes `m` and `n` with independent coordinates of laws `N(μ₁, v₁)` and `N(μ₂, v₂)`, for
+variances `v₁, v₂ ≠ 0`. With `a = q_{F(m-1,n-1)}(α/2)` and `b = q_{F(m-1,n-1)}(1 - α/2)`, the
+interval `[R / b, R / a]`, `R = S_X² / S_Y²`, covers `v₁ / v₂` with probability exactly
+`1 - α`. -/
 theorem varianceRatio_interval_coverage_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (μ₁ μ₂ : ℝ)
     {v₁ v₂ : NNReal} (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → Fin m → ℝ} {Y : Ω → Fin n → ℝ}
@@ -568,12 +580,11 @@ private lemma measurable_pooledVariance {m n : ℕ} :
   fun_prop
 
 /-- **Slutsky transfer for the pooled two-sample `t` statistic** (van der Vaart, Lemma 2.8).
-Along any filter of sample sizes `(m N, n N)`, if the known-variance statistic
-`(X̄ - Ȳ - δ) / (σ √(1/m + 1/n))` converges in distribution to `Z` and the pooled variance
-converges in probability to `σ² > 0`, then the pooled `t` statistic converges in distribution to
-the same `Z`. With `Z ~ N(0, 1)` from a central limit theorem and `S_p² → σ²` from a law of large
-numbers, this is the large-sample validity of the pooled `t` test without normality; both inputs
-are hypotheses here. -/
+Along a countably generated filter of sample sizes `(m N, n N)`, let the samples `X N` and `Y N`
+be a.e. measurable under the probability measure `P`, and let `σ > 0`. If the known-variance
+statistic `(X̄ - Ȳ - δ) / (σ √(1/m + 1/n))` converges in distribution to `Z` and the pooled
+variance converges in probability to `σ²`, then the pooled `t` statistic converges in distribution
+to the same `Z`. -/
 theorem tendstoInDistribution_twoSampleTStatistic {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated]
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
