@@ -43,7 +43,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCountableProducts C]
   (hs : ∀ (n : ℕ) (hn : N ≤ n),
     s n hn ≫ A.map (homOfLE (Nat.le_succ n)).op = 𝟙 _)
 
-/-- Extend eventual transition sections by the zero map before the cutoff. -/
+/-- Extend the proposed upward maps by zero before the cutoff; tail section laws are separate. -/
 def extendedTransitionSection (n : ℕ) :
     A.obj (op n) ⟶ A.obj (op (n + 1)) :=
   if hn : N ≤ n then s n hn else 0
@@ -65,15 +65,16 @@ theorem forwardDifferenceCoordinate_at_cutoff :
       rw [sequentialDifferenceSectionCoordinate_succ, extendedTransitionSection,
         dif_neg (by omega : ¬ m + 1 ≤ m), comp_zero]
 
-/-- Coordinates of a section of the given difference, with a finite backwards recursion before the
-stated cutoff and the existing forward recursion after it. -/
+/-- Coordinates of a candidate section of the difference, using a backwards recursion before the
+cutoff and a forward recursion after it. Arbitrary upward maps need not satisfy section laws. -/
 def sequentialDifferenceEventuallySectionCoordinate (n : ℕ) :
     sequentialProduct A ⟶ A.obj (op n) :=
   if n < N then prefixDifferenceCoordinate A (N - n) n
   else sequentialDifferenceSectionCoordinate A (extendedTransitionSection A N s) n
 
 include hs in
-/-- Every coordinate satisfies the signed equation for the given tower. -/
+/-- If `s n ≫ t n = 𝟙 _` for every `n ≥ N`, each candidate coordinate satisfies the signed
+difference equation for the given tower. -/
 theorem sequentialDifferenceEventuallySectionCoordinate_equation (n : ℕ) :
     sequentialDifferenceEventuallySectionCoordinate A N s n -
         sequentialDifferenceEventuallySectionCoordinate A N s (n + 1) ≫
@@ -105,11 +106,12 @@ theorem sequentialDifferenceEventuallySectionCoordinate_equation (n : ℕ) :
       sequentialDifferenceSectionCoordinate_succ, Category.assoc, hsection, Category.comp_id]
     exact sub_sub_cancel _ _
 
-/-- The countable-product map assembled from these finite recursions. -/
+/-- Assemble the candidate section from its coordinates in the countable product. -/
 def sequentialDifferenceEventuallySection : sequentialProduct A ⟶ sequentialProduct A :=
   Pi.lift (sequentialDifferenceEventuallySectionCoordinate A N s)
 
-/-- The product coordinates of the difference section are the stated recursions. -/
+/-- The product coordinates of the candidate section are the stated recursions, without assuming
+that the upward maps split the transitions. -/
 @[reassoc]
 theorem sequentialDifferenceEventuallySection_π (n : ℕ) :
     sequentialDifferenceEventuallySection A N s ≫
@@ -118,7 +120,8 @@ theorem sequentialDifferenceEventuallySection_π (n : ℕ) :
   Pi.lift_comp_π _ n
 
 include hs in
-/-- The finite-prefix construction is a section of the existing standard difference. -/
+/-- If `s n ≫ t n = 𝟙 _` for every `n ≥ N`, the candidate product map is a right inverse of the
+standard difference, including its finite prefix. -/
 @[reassoc]
 theorem sequentialDifferenceEventuallySection_difference :
     sequentialDifferenceEventuallySection A N s ≫ sequentialDifference A =
@@ -137,7 +140,8 @@ def sequentialDifferenceSplitEpiOfEventuallySections : SplitEpi (sequentialDiffe
   id := sequentialDifferenceEventuallySection_difference A N s hs
 
 include s hs in
-/-- A finite prefix imposes no obstruction to vanishing of concrete sequential `lim¹`. -/
+/-- A tower whose transitions admit actual sections on a tail has zero concrete sequential
+`lim¹`; the earlier finite prefix need not split. -/
 theorem isZero_sequentialLimOne_of_eventually_sections [HasCokernels C] :
     IsZero (sequentialLimOne A) := by
   letI : Epi (sequentialDifference A) :=

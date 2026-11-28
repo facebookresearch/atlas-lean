@@ -39,10 +39,10 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 
 variable (A : ℕᵒᵖ ⥤ C) (m : ℕ)
 
-example : parityIndexEquiv (Sum.inl 0) = 0 := by simp
-example : parityIndexEquiv (Sum.inr 0) = 1 := by simp
-example : parityIndexEquiv (Sum.inl 1) = 2 := by simp
-example : parityIndexEquiv (Sum.inr 1) = 3 := by simp
+example : Equiv.natSumNatEquivNat (Sum.inl 0) = 0 := by simp
+example : Equiv.natSumNatEquivNat (Sum.inr 0) = 1 := by simp
+example : Equiv.natSumNatEquivNat (Sum.inl 1) = 2 := by simp
+example : Equiv.natSumNatEquivNat (Sum.inr 1) = 3 := by simp
 
 example : parityEvenFamily A m = A.obj (op (2 * m)) := by simp
 example : parityOddFamily A m = A.obj (op (2 * m + 1)) := by simp
