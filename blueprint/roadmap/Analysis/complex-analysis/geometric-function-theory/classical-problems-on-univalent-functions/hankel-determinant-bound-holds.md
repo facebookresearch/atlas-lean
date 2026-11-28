@@ -3,7 +3,8 @@
 This settles [Pommerenke's bound on Hankel determinants of univalent functions](hankel-determinant-bound.md) in the affirmative: its statement holds.
 
 Pommerenke proved that some constant `β > 1/4000` satisfies `A_n^\{(k)\} = O(n^\{3/2 -
-k/2 - kβ\})` for every `k ≥ 2` and `f ∈ S` (Hayman–Lingham Update 6.14), which gives `j_k < -1/2` for
+k/2 - kβ\})` for every `k ≥ 2` and `f ∈ S` (Hayman–Lingham Update 6.14), so
+`|A_n^{(k)}|^{1/k} = O(n^{j_k})` holds with `j_k = 3/(2k) - 1/2 - β`, which is below `-1/2` for
 every `k > 3/(2β)`.
 
 ## Sources
