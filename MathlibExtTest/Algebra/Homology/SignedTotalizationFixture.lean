@@ -53,13 +53,15 @@ abbrev downPair {D : Type*} [Category D] [HasZeroObject D] [HasZeroMorphisms D]
     {M : D} (f : M ⟶ M) : ChainComplex D ℕ :=
   ChainComplex.of (pairObjects M) (downDiff f) (by
     intro n
-    cases n <;> simp only [downDiff, zero_comp, comp_zero])
+    cases n <;> simp only [downDiff, CategoryTheory.Limits.zero_comp,
+      CategoryTheory.Limits.comp_zero])
 
 abbrev upPair {D : Type*} [Category D] [HasZeroObject D] [HasZeroMorphisms D]
     {M : D} (f : M ⟶ M) : CochainComplex D ℕ :=
   CochainComplex.of (pairObjects M) (upDiff f) (by
     intro n
-    cases n <;> simp only [upDiff, zero_comp, comp_zero])
+    cases n <;> simp only [upDiff, CategoryTheory.Limits.zero_comp,
+      CategoryTheory.Limits.comp_zero])
 
 abbrev C := ModuleCat ℤ
 abbrev Z : C := ModuleCat.of ℤ ℤ
@@ -88,21 +90,26 @@ def reductionComponents : (n : ℕ) → column.X n ⟶ quotientColumn.X n
 def reduceColumn : column ⟶ quotientColumn :=
   ChainComplex.ofHom reductionComponents (by
     intro n
-    cases n <;> simp only [column, quotientColumn, ChainComplex.of_d, downDiff,
-      reductionComponents, Category.id_comp, Category.comp_id, zero_comp,
-      comp_zero])
+    cases n with
+    | zero =>
+        change reduce ≫ 𝟙 Q = 𝟙 Z ≫ reduce
+        exact (CategoryTheory.Category.comp_id reduce).trans
+          (CategoryTheory.Category.id_comp reduce).symm
+    | succ n =>
+        simp only [column, quotientColumn, ChainComplex.of_d, downDiff,
+          reductionComponents, CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero])
 
 lemma reduceColumn_kills_two : B.d 1 0 ≫ reduceColumn = 0 := by
   change ((2 : ℤ) • 𝟙 column) ≫ reduceColumn = 0
   ext n x
   cases n with
   | zero =>
-      change ((2 : ℤ) * x) • (1 : ZMod 2) = 0
+      change ((2 : ℤ) * (x : ℤ)) • (1 : ZMod 2) = 0
       simp [smul_smul, Int.smul_eq_mul]
   | succ n =>
       cases n with
       | zero =>
-          change ((2 : ℤ) * x) • (1 : ZMod 2) = 0
+          change ((2 : ℤ) * (x : ℤ)) • (1 : ZMod 2) = 0
           simp [smul_smul, Int.smul_eq_mul]
       | succ n => simp [reduceColumn, reductionComponents]
 
@@ -115,7 +122,8 @@ def totalReduction : B.total (ComplexShape.down ℕ) ⟶ quotientColumn :=
   HomologicalComplex₂.firstColumnCokernelProjection B ≫ quotientReduction
 
 lemma totalReduction_column_zero (n : ℕ) :
-    B.ιTotal (ComplexShape.down ℕ) 0 n n rfl ≫ totalReduction.f n = reduceColumn.f n := by
+    B.ιTotal (ComplexShape.down ℕ) 0 n n (Nat.zero_add n) ≫
+      totalReduction.f n = reduceColumn.f n := by
   simp only [totalReduction, HomologicalComplex.comp_f,
     HomologicalComplex₂.firstColumnCokernelProjection_f]
   rw [← Category.assoc, HomologicalComplex₂.ι_firstColumnCokernelProjectionX_zero]
@@ -129,6 +137,6 @@ lemma totalReduction_column_one :
     HomologicalComplex₂.firstColumnCokernelProjection_f]
   rw [← Category.assoc,
     HomologicalComplex₂.ι_firstColumnCokernelProjectionX_succ B 0 0 1 rfl,
-    zero_comp]
+    CategoryTheory.Limits.zero_comp]
 
 end MathlibExtTest.Algebra.Homology.SignedTotalizationFixture
