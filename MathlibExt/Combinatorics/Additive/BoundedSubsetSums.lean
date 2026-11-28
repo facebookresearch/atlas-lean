@@ -75,8 +75,9 @@ public theorem generalizedHFoldSumset_comp_perm {G : Type*} [AddCommMonoid G]
     exact ⟨s ∘ π, ⟨fun i => hs (π i), (Equiv.sum_comp π s).trans htotal⟩,
       (Equiv.sum_comp π (fun i => s i • a i)).trans hsum⟩
 
-/-- **Translation invariance of the generalized sumset cardinality.** Subtracting `c` from
-all terms translates every admissible `h`-term sum by `-h • c`, preserving the cardinality. -/
+/-- **Translation invariance of the generalized sumset cardinality.** In an additive commutative
+group, subtracting `c` from all terms translates every admissible `h`-term sum by `-(h • c)`,
+preserving the cardinality. -/
 theorem card_generalizedHFoldSumset_sub_const {G : Type*} [AddCommGroup G] [DecidableEq G]
     {k : ℕ} (a : Fin k → G) (r : Fin k → ℕ) (h : ℕ) (c : G) :
     (generalizedHFoldSumset (fun i => a i - c) r h).card =
