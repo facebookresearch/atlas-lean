@@ -30,6 +30,13 @@ Reconstruction of evolutionary trees from sequence data: substitution models, li
 
 - [Displayed-tree measures on phylogenetic networks](displayed-tree-measures-on-phylogenetic-networks/README.md)
 - [Trinet encoding of phylogenetic networks](trinet-encoding-of-phylogenetic-networks/README.md)
+- [ASTRAL weighted-quartet species-tree estimation](astral-weighted-quartet-species-tree-estimation/README.md)
+- [Best match graphs and orthology](best-match-graphs-and-orthology/README.md)
+- [Classes of phylogenetic networks](classes-of-phylogenetic-networks/README.md)
+- [Enumeration of level-k phylogenetic networks](enumeration-of-level-k-phylogenetic-networks/README.md)
+- [Orchard phylogenetic networks](orchard-phylogenetic-networks/README.md)
+- [Ranked nearest neighbour interchange](ranked-nearest-neighbour-interchange/README.md)
+- [Tree balance indices](tree-balance-indices/README.md)
 ## [Models of sequence, trait and lineage evolution](part-01/README.md)
 - [Anagenetic and cladogenetic trait change on Yule trees](part-01/anagenetic-and-cladogenetic-trait-change-on-yule-trees/README.md)
 - [Disentangling number of tree mixtures](part-01/disentangling-number-of-tree-mixtures/README.md)
