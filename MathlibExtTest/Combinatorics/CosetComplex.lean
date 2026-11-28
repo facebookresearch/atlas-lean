@@ -92,6 +92,22 @@ example (i : Fin 2) :
   simp only [MulAction.Quotient.smul_coe, smul_eq_mul, mul_one, true_and]
   exact congrArg (QuotientGroup.mk (s := botFamily i)) (by decide : flip * flip = 1)
 
+-- Shift the labels to leave 0 unused. Check the action returned by the API on the whole edge
+-- for the identity coset representatives and on the unused label.
+example (label : (Σ i, C₂ ⧸ botFamily i) ↪ ℕ) :
+    let positiveLabel := label.trans ⟨Nat.succ, fun _ _ h ↦ Nat.succ.inj h⟩
+    ∃ ρ : C₂ →* Equiv.Perm ℕ,
+      (∀ a v, ρ a (positiveLabel v) = positiveLabel (a • v)) ∧
+      (edge positiveLabel 1).map (ρ flip).toEmbedding = edge positiveLabel flip ∧
+      ρ flip 0 = 0 := by
+  intro positiveLabel
+  obtain ⟨ρ, hlabel, hfixed, -, -⟩ := exists_transitive_action botFamily positiveLabel
+  refine ⟨ρ, hlabel, ?_, hfixed flip 0 ?_⟩
+  · simp only [edge, Finset.map_insert, Finset.map_singleton, Equiv.coe_toEmbedding, hlabel,
+      Sigma.smul_mk, MulAction.Quotient.smul_coe, smul_eq_mul, mul_one]
+  · rintro ⟨v, hv⟩
+    exact Nat.succ_ne_zero (label v) hv
+
 private abbrev Klein := C₂ × C₂
 private def xCoord : Klein →* C₂ := MonoidHom.fst C₂ C₂
 private def yCoord : Klein →* C₂ := MonoidHom.snd C₂ C₂
