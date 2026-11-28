@@ -144,8 +144,8 @@ theorem levelRaise_apply {M d : ℕ} (hd : d ≠ 0) (hMd : M * d ∣ N)
 
 /-- **The old forms of $S_k(N, \varepsilon)$.** The subspace spanned by the forms $z \mapsto g(dz)$,
 up to the factor $d^{k-1}$ (`CuspForm.levelRaise`), for every $M \neq N$ dividing $N$ such that
-$\varepsilon$ is defined mod $M$, that is, $\varepsilon = $ `DirichletCharacter.changeLevel hM εM`
-for a Dirichlet character $\varepsilon_M$ mod $M$, every $g \in S_k(M, \varepsilon_M)$, and every
+$\varepsilon$ is defined mod $M$, that is, `ε = DirichletCharacter.changeLevel hM εM` for a
+Dirichlet character $\varepsilon_M$ mod $M$, every $g \in S_k(M, \varepsilon_M)$, and every
 $d \neq 0$ with $Md \mid N$. -/
 def oldSubmodule (N : ℕ) (k : ℤ) (ε : DirichletCharacter ℂ N) :
     Submodule ℂ (CuspForm (Gamma1 N) k) :=
@@ -153,7 +153,9 @@ def oldSubmodule (N : ℕ) (k : ℤ) (ε : DirichletCharacter ℂ N) :
     ∃ (hM : M ∣ N) (εM : DirichletCharacter ℂ M), ε = DirichletCharacter.changeLevel hM εM ∧
       ∃ g ∈ typeSubmodule M k εM, h = levelRaise hd hMd g}
 
-/-- A level-raised form from a proper level $M$ at which $\varepsilon$ is defined is old. -/
+/-- If `M` is a proper divisor of `N`, `εM` induces `ε`, `g ∈ S_k(M, εM)` (that is,
+`g ∈ typeSubmodule M k εM`), and `d > 0` satisfies `M*d ∣ N`, then `levelRaise hd hMd g` belongs to
+`oldSubmodule N k ε`. -/
 theorem levelRaise_mem_oldSubmodule {ε : DirichletCharacter ℂ N} {M d : ℕ} (hd : d ≠ 0)
     (hMd : M * d ∣ N) (hMN : M ≠ N) (hM : M ∣ N) {εM : DirichletCharacter ℂ M}
     (hε : ε = DirichletCharacter.changeLevel hM εM) {g : CuspForm (Gamma1 M) k}
@@ -162,8 +164,10 @@ theorem levelRaise_mem_oldSubmodule {ε : DirichletCharacter ℂ N} {M d : ℕ} 
 
 /-- **The Petersson inner product on cusp forms on $\Gamma_1(N)$**, for $N \ge 1$. For cusp forms
 $f$, $g$ of weight $k$ on $\Gamma_1(N)$,
+
 $$\langle f, g \rangle = \sum_{r \in \Gamma_1(N) \backslash \mathrm{SL}_2(\mathbb{Z})}
 \int_{\mathcal{D}} (f \mid_k r)(z)\, \overline{(g \mid_k r)(z)}\, y^k \, \frac{dx\, dy}{y^2},$$
+
 with $\mathcal{D}$ the standard fundamental domain `ModularGroup.fd` of $\mathrm{SL}_2(\mathbb{Z})$,
 $z = x + iy$, the hyperbolic measure of Mathlib's `MeasureSpace ℍ`, and a representative $r$ of
 each right coset. The integrand is `UpperHalfPlane.petersson k (g ∣[k] r) (f ∣[k] r)`, equal to
@@ -190,8 +194,10 @@ def MemNewSubspace [NeZero N] (ε : DirichletCharacter ℂ N) (f : CuspForm (Gam
 $(k, \varepsilon)$ (`CuspForm.MemNewSubspace`) that is an eigenvector of the Hecke operator $T_p$
 for each prime $p \nmid N$, given on $q$-expansions by Deligne and Serre's formula (1.6.1): for each
 prime $p \nmid N$,
+
 $$a_{pn} + \varepsilon(p)\, p^{k-1} a_{n/p} = \lambda_p\, a_n \qquad (n \ge 0,\ a_{n/p} = 0
 \text{ if } p \nmid n),$$
+
 which is `ModularForm.SatisfiesHeckeRecurrence ε f λ`; and $f$ is normalized by $a_1 = 1$. Here
 $a_n$ is `ModularFormClass.qCoeff f n`.
 
