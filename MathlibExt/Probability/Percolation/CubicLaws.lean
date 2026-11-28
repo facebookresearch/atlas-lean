@@ -5,6 +5,18 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/CriticalZ3.lean` (openai, math at
+3344da59991ed94f9ba711217b29c1d760badfa6):
+Copyright (c): no holder is named in the upstream source or license files.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (the repository's attribution).
+Adapted portion: `bondCritical` and `siteCritical` (source lines 50–54).
+-/
+
 module
 
 public import Mathlib.Order.Interval.Set.ProjIcc
