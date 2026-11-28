@@ -166,8 +166,15 @@ theorem inhomogeneousCupPairing_one_any_cast_apply
         (((inhomogeneousCupPairing G k A B).pair 1 q).hom
           ((fun h : Fin 1 → G ↦ x (h 0)) ⊗ₜ[k] y))) g =
       cupCochainOneAny A B q x y g := by
-  rw [inhomogeneousCochains_XIsoOfEq_apply]
-  exact inhomogeneousCupPairing_one_any_apply A B q x y g
+  let c : (Fin (1 + q) → G) → (A ⊗ B : Rep k G) :=
+    ((inhomogeneousCupPairing G k A B).pair 1 q).hom
+      ((fun h : Fin 1 → G ↦ x (h 0)) ⊗ₜ[k] y)
+  calc
+    _ = c (fun i ↦ g (Fin.cast (Nat.one_add q) i)) :=
+      inhomogeneousCochains_XIsoOfEq_apply (k := k) (G := G)
+        (A ⊗ B) (Nat.one_add q) c g
+    _ = cupCochainOneAny A B q x y g :=
+      inhomogeneousCupPairing_one_any_apply (k := k) (G := G) A B q x y g
 
 /-- A summand of the uniform projection comparison cochain.
 
