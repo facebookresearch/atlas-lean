@@ -54,7 +54,7 @@ variable {S : RelationalSchema} {C V : Type*}
 /-- **Image of an atom set under a term map.** Apply `h` to each entry of each row of each
 relation of a finite instance `I`, keeping relation names and discarding duplicate rows. -/
 def mapTerms (h : C ⊕ V → C ⊕ V) (I : AtomSet S C V) : AtomSet S C V :=
-  ⟨fun R => (fun t => h ∘ t) '' I.val R, fun R => (I.property R).image _⟩
+  ⟨fun R => (fun t => h ∘ t) '' I.val R, I.property.image (fun _ t => h ∘ t)⟩
 
 variable [LinearOrder V]
 
@@ -76,10 +76,10 @@ def replacementOf (a b : C ⊕ V) : Option (V × (C ⊕ V)) :=
 
 /-- **One functional-dependency chase step.** On a finite atom set `I` with linearly ordered
 variables, choose a relation `R`, a dependency `f ∈ deps R`, one column `i ∈ f.rhs`, and two
-rows of `R` agreeing on `f.lhs` but differing at `i`. The chosen column alone determines the
-label: `none` for distinct constants, or `some (x, t)` for the larger term (a variable `x`)
-and smaller term `t` in the constants-first order. A `some` label acts on the entire instance
-by `mapTerms (replace (x, t))`; a `none` label has no instance as its result. -/
+rows of `R` agreeing on `f.lhs` but differing at `i`. The two entries in the chosen column
+determine the label: `none` for distinct constants, or `some (x, t)` for the larger term (a
+variable `x`) and smaller term `t` in the constants-first order. A `some` label acts on the entire
+instance by `mapTerms (replace (x, t))`; a `none` label has no instance as its result. -/
 def Step (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V)
     (p : Option (V × (C ⊕ V))) : Prop :=
   ∃ (R : S.Name) (f : FD (S.Attr R)), f ∈ deps R ∧
@@ -92,11 +92,13 @@ relation, with variables read as ordinary values. -/
 theorem no_step_iff (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V) :
     (¬ ∃ p, Step deps I p) ↔ ∀ R, ∀ f ∈ deps R, f.HoldsIn (I.val R) := by
   constructor
-  · intro h R f hf u hu v hv huv i hi
-    by_contra hne
+  · intro h R f hf
+    apply (f.holdsIn_iff_not_exists_violation (I.val R)).2
+    rintro ⟨u, hu, v, hv, i, hi, huv, hne⟩
     exact h ⟨_, R, f, hf, i, hi, u, hu, v, hv, huv, hne, rfl⟩
   · rintro h ⟨_, R, f, hf, i, hi, u, hu, v, hv, huv, hne, _⟩
-    exact hne (h R f hf u hu v hv huv i hi)
+    exact (f.holdsIn_iff_not_exists_violation (I.val R)).1 (h R f hf)
+      ⟨u, hu, v, hv, i, hi, huv, hne⟩
 
 /-- **Finite run of the functional-dependency chase.** From a finite atom set, list the
 non-failing replacements in execution order, applying each to the whole current atom set.

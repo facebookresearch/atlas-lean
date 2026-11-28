@@ -73,6 +73,14 @@ A database instance is finite when the extent of every relation in the schema is
 set of rows. This imposes no finiteness assumption on the ambient value domain. -/
 def RelationalSchema.Instance.IsFinite (I : S.Instance V) : Prop := ∀ R, (I R).Finite
 
+/-- **Row images preserve finite instances.** On the same schema, take the image of each
+relation's finite extent under a function on its rows. The resulting instance has finite extents,
+even if the new value domain is infinite. -/
+theorem RelationalSchema.Instance.IsFinite.image {W : Type*} {I : S.Instance V}
+    (hI : I.IsFinite) (f : (R : S.Name) → (S.Attr R → V) → (S.Attr R → W)) :
+    RelationalSchema.Instance.IsFinite (S := S) (fun R => f R '' I R) :=
+  fun R => (hI R).image (f R)
+
 /-- **Active domain of a database instance.**
 The active domain of an instance is the set of values that actually occur in a row of
 some relation, in at least one of its attributes. -/
