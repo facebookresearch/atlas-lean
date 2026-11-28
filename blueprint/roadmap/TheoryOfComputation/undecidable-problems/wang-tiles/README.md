@@ -18,6 +18,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 - [Combinatorial substitutions](combinatorial-substitutions/README.md)
 - [Deciding the winner of the two-player domino game on the plane is undecidable](deciding-the-winner-of-the-two-player-domino-gam.md)
 - [The domino problem is undecidable for Wang tile sets of parameter 43](domino-problem-for-tile-sets-of-parameter-43.md)
+- [Recognizability of infinite pictures](recognizability-of-infinite-pictures/README.md)
 - [Domino problem on groups](domino-problem-on-groups/README.md)
 - [The domino problem for slightly more than nm allowed n×m patterns is undecidable](the-domino-problem-for-slightly-more-than-nm-all.md)
 - [The domino problem is undecidable for Wang tile sets of color deficiency 25](the-domino-problem-is-undecidable-for-wang-tile.md)
