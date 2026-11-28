@@ -12,7 +12,8 @@ module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.CategoryTheory.Abelian.Exact
-public import MathlibExt.Algebra.Homology.FirstQuadrantSpectralSequenceData
+public import MathlibExt.Algebra.Homology.SpectralSequence.IncreasingHomologicalCore
+public import MathlibExt.Algebra.Homology.FirstQuadrantCompleteFiltration
 
 /-!
 # Boundary support for the horizontal first-quadrant spectral sequence
@@ -225,11 +226,11 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₀_le
       ¬(ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).Rel pq pq')
     (n : ℤ)
     (_hn : n =
-      CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.deg pq + 1)
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.deg pq + 1)
     (hrr' : r + 1 = r') (hr : 1 ≤ r) :
     IsZero (((horizontalCompleteFiltrationSpectralObject K).H n).obj
       (ComposableArrows.mk₁ (homOfLE
-        (CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.i₀_le
+        (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₀_le
           r r' pq hrr' hr)))) := by
   have hpr : (pq.1 : ℤ) < r := by
     by_contra h
@@ -257,11 +258,11 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
       ¬(ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).Rel pq' pq)
     (n : ℤ)
     (hn : n =
-      CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.deg pq - 1)
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.deg pq - 1)
     (hrr' : r + 1 = r') (hr : 1 ≤ r) :
     IsZero (((horizontalCompleteFiltrationSpectralObject K).H n).obj
       (ComposableArrows.mk₁ (homOfLE
-        (CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.i₃_le
+        (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃_le
           r r' pq hrr' hr)))) := by
   have hqr : (pq.2 : ℤ) < r - 1 := by
     by_contra h
@@ -286,16 +287,16 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
     dsimp [b, t] at hb' ⊢
     omega
   let hij :=
-    CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.i₃_le
+    CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃_le
       r r' pq hrr' hr
   have hsrc : IsIso ((horizontalCompleteFilteredTotalToTotal K
-      (CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.i₃
+      (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃
         r pq hr)).f t) := by
     change IsIso ((horizontalCompleteFilteredTotalToTotal K
       (@WithBotTop.coe ℤ a)).f t)
     exact horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg K a ha t hta
   have htgt : IsIso ((horizontalCompleteFilteredTotalToTotal K
-      (CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological.i₃
+      (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃
         r' pq (by lia))).f t) := by
     change IsIso ((horizontalCompleteFilteredTotalToTotal K
       (@WithBotTop.coe ℤ b)).f t)
@@ -316,14 +317,14 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
   have hnt : n = -(t : ℤ) := by
     rw [hn]
     dsimp [t,
-      CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological]
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat]
     omega
   rw [hnt]
   exact hz
 
 noncomputable instance horizontalCompleteFiltrationSpectralObject_hasSpectralSequence :
     (horizontalCompleteFiltrationSpectralObject K).HasSpectralSequence
-      CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological where
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat where
   isZero_H_obj_mk₁_i₀_le :=
     horizontalCompleteFiltrationSpectralObject_isZero_i₀_le K
   isZero_H_obj_mk₁_i₃_le :=
@@ -339,7 +340,7 @@ noncomputable def horizontalFirstQuadrantSpectralSequence :
     SpectralSequence C
       (fun r => ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩) 1 :=
   (horizontalCompleteFiltrationSpectralObject K).spectralSequence
-    CategoryTheory.Abelian.SpectralObject.coreE₁FirstQuadrantHomological
+    CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
 
 end HomologicalComplex₂
 
