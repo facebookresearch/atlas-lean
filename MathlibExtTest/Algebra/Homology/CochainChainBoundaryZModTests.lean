@@ -159,7 +159,7 @@ private instance : PreservesColimit (parallelPair (K.toCycles 0 1) 0)
 private lemma descended_boundary_class :
     (K.toCycles 0 1 ⊗ₘ chainUnit) ≫
       (K.homologyπ 1 ⊗ₘ L.homologyπ 1) ≫ cap.pairHomology 1 0 = 0 := by
-  rw [cap.tensor_homologyπ_comp_pairHomology]
+  rw [cap.tensor_homologyπ_comp_pairHomology 1 0]
   exact paired_boundary_class
 
 private abbrev S := ZMod 2
@@ -214,7 +214,7 @@ private def chainClass : L.homology 1 := (L.homologyπ 1).hom (chainUnit.hom 1)
 private lemma descended_unit_map :
     (cochainUnit ⊗ₘ chainUnit) ≫ (K.homologyπ 1 ⊗ₘ L.homologyπ 1) ≫
       cap.pairHomology 1 0 = product ≫ outputUnit ≫ M.homologyπ 0 := by
-  rw [cap.tensor_homologyπ_comp_pairHomology, ← Category.assoc, cycles_pair_unit,
+  rw [cap.tensor_homologyπ_comp_pairHomology 1 0, ← Category.assoc, cycles_pair_unit,
     Category.assoc]
 
 private lemma descended_unit :
@@ -222,9 +222,17 @@ private lemma descended_unit :
   have h := congrArg
     (fun f : (V ⊗ V : C) ⟶ M.homology 0 => f.hom ((1 : R) ⊗ₜ[R] (1 : R)))
     descended_unit_map
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, product, ModuleCat.hom_ofHom,
-    TensorProduct.lid_tmul, one_smul, cochainClass, chainClass, outputClass] using h
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+  have ht : (cochainUnit ⊗ₘ chainUnit).hom ((1 : R) ⊗ₜ[R] (1 : R)) =
+      cochainUnit.hom 1 ⊗ₜ[R] chainUnit.hom 1 :=
+    ModuleCat.MonoidalCategory.tensorHom_tmul cochainUnit chainUnit (1 : R) (1 : R)
+  have hp : (K.homologyπ 1 ⊗ₘ L.homologyπ 1).hom
+      (cochainUnit.hom 1 ⊗ₜ[R] chainUnit.hom 1) = cochainClass ⊗ₜ[R] chainClass :=
+    ModuleCat.MonoidalCategory.tensorHom_tmul (K.homologyπ 1) (L.homologyπ 1)
+      (cochainUnit.hom 1) (chainUnit.hom 1)
+  have hu : product.hom ((1 : R) ⊗ₜ[R] (1 : R)) = 1 := rfl
+  rw [ht, hp, hu] at h
+  exact h
 
 example : (cap.pair 1 0).hom ((2 : R) ⊗ₜ[R] (1 : R)) = (2 : R) := by
   change (2 : R) * 1 = 2
