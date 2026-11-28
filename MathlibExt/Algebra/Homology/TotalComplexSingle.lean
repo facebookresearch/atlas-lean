@@ -11,7 +11,7 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import MathlibExt.Algebra.Homology.TotalComplexSingleDownNat
-public import MathlibExt.Algebra.Homology.TotalComplexSingleRowUpNat
+public import MathlibExt.Algebra.Homology.TotalComplexSingleColumnUpNat
 public import MathlibExt.Algebra.Homology.TotalComplexUpNat
 
 /-!

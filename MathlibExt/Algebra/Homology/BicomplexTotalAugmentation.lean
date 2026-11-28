@@ -20,7 +20,7 @@ public meta import Lean.Elab.Tactic.Omega
 # Total augmentations of bicomplexes
 
 For a nonnegative chain bicomplex K in a preadditive category, the cokernel of the horizontal
-row map K₁ → K₀ receives a canonical map from Tot(K), whenever these objects exist. It is the
+column map K₁ → K₀ receives a canonical map from Tot(K), whenever these objects exist. It is the
 cokernel projection on outer column zero and vanishes on positive columns; it commutes with the
 total differential and is natural in K.
 
@@ -54,8 +54,8 @@ variable [HasCokernel (K.d 1 0)]
 
 /-- Let C be preadditive, K a bicomplex of nonnegative chain complexes, and assume the cokernel of
 its horizontal map d_K,1,0 : K₁ → K₀ exists in ChainComplex C ℕ. The first-column cokernel is
-the chain complex coker(d_K,1,0), the quotient of the outer-degree-zero row K₀ by the incoming
-row map from K₁. -/
+the chain complex coker(d_K,1,0), the quotient of the outer-degree-zero column K₀ by the incoming
+column map from K₁. -/
 abbrev firstColumnCokernel : ChainComplex C ℕ := cokernel (K.d 1 0)
 
 variable [K.HasTotal (ComplexShape.down ℕ)]
