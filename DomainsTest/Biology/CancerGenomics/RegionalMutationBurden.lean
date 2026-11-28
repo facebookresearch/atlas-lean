@@ -24,15 +24,18 @@ probability is `1 / (1 + (2/3) · 2 · (3/4)) = 1/2`. Region `B` has `μ = 3`, `
 `1 / (1 + (2/3) · 3 · (1/3)) = 3/5`.
 
 * the rate law has mean `2` and variance `4`;
-* ground truth: the count of region `A` is geometric, `P(N = k) = (1/2)^(k+1)`, and the `p`-value
-  of an observed count `2` is `1/4`;
+* ground truth: the count of region `A` is geometric, `P(N = k) = (1/2)^(k+1)`, both as the
+  thinned gamma-Poisson mixture and as the count that binomial thinning of the region's Poisson
+  total allocates to `I`, and the uncorrected `p`-value of an observed count `2` is `1/4`;
 * with `C = 0` the count is `0` almost surely;
 * the model agrees with the gamma-Poisson hierarchy with exposure,
   `MathlibExt.Biology.Omics.HierarchicalCount.marginalLik` (module
   `Domains.Biology.Omics.HierarchicalCount`);
 * over the union of regions `A` and `B`, `P(N = 1) = (1/2)(6/25) + (1/4)(3/5) = 27/100`;
 * two regions with a common success probability give the negative binomial law with the summed
-  shape. -/
+  shape;
+* the union of regions `A` and `B` satisfies the hypotheses of the allocated-count form of the
+  convolution. -/
 
 open MeasureTheory ProbabilityTheory Finset Domains.Biology.CancerGenomics.RegionalMutationBurden
 
@@ -62,6 +65,16 @@ theorem sum_pA : ∑ i ∈ IA, pA i = 3 / 4 := by
 theorem sum_pB : ∑ i ∈ IB, pB i = 1 / 3 := by
   norm_num [IB, pB]
 
+/-- The probabilities of region `A` are a probability distribution over its three mutations. -/
+theorem pA_prob : (∀ i, 0 ≤ pA i) ∧ ∑ i, pA i = 1 := by
+  refine ⟨fun i => ?_, ?_⟩
+  · fin_cases i <;> norm_num [pA]
+  · norm_num [pA, Fin.sum_univ_three]
+
+/-- The probabilities of region `B` are a probability distribution over its three mutations. -/
+theorem pB_prob : (∀ i, 0 ≤ pB i) ∧ ∑ i, pB i = 1 :=
+  ⟨fun _ => by norm_num [pB], by norm_num [pB, Fin.sum_univ_three]⟩
+
 /-- The rate law of region `A` has mean `2` and variance `4`. -/
 example : ∫ x, x ∂rateLaw 2 4 = 2 ∧ variance id (rateLaw 2 4) = 4 :=
   ⟨integral_id_rateLaw (by norm_num) (by norm_num),
@@ -75,7 +88,15 @@ theorem countPMF_A (k : ℕ) : countPMF 2 4 (2 / 3) pA IA k = (1 / 2) ^ (k + 1) 
   have : (k.factorial : ℝ) ≠ 0 := by positivity
   field_simp
 
-/-- The `p`-value of an observed count `2` in region `A` is `P(N ≥ 2) = 1/4`. -/
+/-- The count that region `A` allocates to `I` by binomial thinning of its Poisson total is
+geometric too. -/
+example (k : ℕ) :
+    ∫ x, (poissonBinomialSplit ((2 / 3) * x).toNNReal
+        ⟨∑ i ∈ IA, pA i, sum_mem_unitInterval pA_prob.1 pA_prob.2 IA⟩).real ({k} ×ˢ Set.univ)
+        ∂rateLaw 2 4 = (1 / 2) ^ (k + 1) := by
+  rw [integral_poissonBinomialSplit_eq_countPMF (p := pA) (I := IA) (by norm_num) rfl, countPMF_A]
+
+/-- The uncorrected `p`-value of an observed count `2` in region `A` is `P(N ≥ 2) = 1/4`. -/
 example : ∑' k, countPMF 2 4 (2 / 3) pA IA (k + 2) = 1 / 4 := by
   rw [tsum_countPMF_add (by norm_num) (by norm_num) (by norm_num) pA_nonneg, sum_pA]
   norm_num [Finset.sum_range_succ, negBinomialPMF, ascPochhammer_eval_one]
@@ -141,5 +162,19 @@ example {μ σsq : Fin 2 → ℝ} {C : ℝ} {p : Fin 2 → Fin 3 → ℝ} {I : F
     ← sum_negBinomialPMF_mul _ _ hq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   refine sum_congr rfl fun j _ => ?_
   simp [Fin.prod_univ_two, hcommon]
+
+/-- Regions `A` and `B` have probability distributions over their mutations, so the
+allocated-count form of the convolution applies to them. -/
+example (k : ℕ) :
+    unionCountPMF μAB σsqAB (2 / 3) pAB IAB k =
+      ∑ j ∈ univ.piAntidiag k, ∏ r, ∫ x, (poissonBinomialSplit ((2 / 3) * x).toNNReal
+        ⟨∑ i ∈ IAB r, pAB r i, sum_mem_unitInterval
+          (show ∀ i, 0 ≤ pAB r i by fin_cases r; exacts [pA_prob.1, pB_prob.1])
+          (show ∑ i, pAB r i = 1 by fin_cases r; exacts [pA_prob.2, pB_prob.2]) (IAB r)⟩).real
+        ({j r} ×ˢ Set.univ) ∂rateLaw (μAB r) (σsqAB r) :=
+  unionCountPMF_eq_sum_prod_integral_poissonBinomialSplit
+    (fun r => by fin_cases r <;> norm_num [μAB]) (fun r => by fin_cases r <;> norm_num [σsqAB])
+    (by norm_num) (fun r => by fin_cases r; exacts [pA_prob.1, pB_prob.1])
+    (fun r => by fin_cases r; exacts [pA_prob.2, pB_prob.2]) IAB k
 
 end DomainsTest.Biology.CancerGenomics.RegionalMutationBurden

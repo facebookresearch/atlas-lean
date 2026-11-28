@@ -18,21 +18,25 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Sums of independent mixed Poisson counts
 
-Let `Nᵢ`, for `i` in a finite type `ι`, be counts with independent rates `Λᵢ ~ νᵢ`, and given the
-rates let the `Nᵢ` be independent with `Nᵢ ~ Po(Λᵢ)`. Given the rates, the total `N = ∑ᵢ Nᵢ` is
-Poisson with mean `∑ᵢ Λᵢ`, so `N` is mixed Poisson over the law of `∑ᵢ Λᵢ`, the image of the
-product law `⊗ᵢ νᵢ` under `x ↦ ∑ᵢ xᵢ`. Its mass function is the convolution of the mixed Poisson
-mass functions of the `Nᵢ`:
+For finite measures `νᵢ` on `ℝ` concentrated on `[0, ∞)`, `i` in a finite type `ι`, the mixed
+Poisson mass formula `poissonMixtureReal` over the image of the product measure `⊗ᵢ νᵢ` under
+`x ↦ ∑ᵢ xᵢ` is the convolution of the formulas `pᵢ = poissonMixtureReal νᵢ`: at `k` it is
 
-`P(N = k) = ∑_{j} ∏ᵢ pᵢ(jᵢ)`, over the `j : ι → ℕ` with `∑ᵢ jᵢ = k`,
+`∑_{j} ∏ᵢ pᵢ(jᵢ)`, over the `j : ι → ℕ` with `∑ᵢ jᵢ = k`.
 
-where `pᵢ = poissonMixtureReal νᵢ`. The proof expands the Poisson mass of the total rate by the
-multinomial theorem and integrates the products coordinatewise (Fubini).
+These are masses, not necessarily probabilities: with one factor `ν = 2 δ₀` both sides are `2` at
+`k = 0`. When each `νᵢ` is a probability measure they are laws of counts. Let `Nᵢ` be counts with
+independent rates `Λᵢ ~ νᵢ`, and given the rates let the `Nᵢ` be independent with `Nᵢ ~ Po(Λᵢ)`.
+Given the rates the total `N = ∑ᵢ Nᵢ` is Poisson with mean `∑ᵢ Λᵢ`, so the left side is the law of
+`N` and the right side the convolution of the laws of the `Nᵢ`: `P(N = k) = ∑_{j} ∏ᵢ P(Nᵢ = jᵢ)`.
+The proof expands the Poisson mass of the total rate by the multinomial theorem and integrates
+the products coordinatewise (Fubini).
 
 ## Main results
 
-* `ProbabilityTheory.poissonMixtureReal_pi_map_sum`: the mixed Poisson mass function over the law
-  of a sum of independent rates is the convolution of the mixed Poisson mass functions.
+* `ProbabilityTheory.poissonMixtureReal_pi_map_sum`: the mixed Poisson mass formula over the image
+  of a product measure under the sum is the convolution of the mixed Poisson mass formulas; for
+  probability measures, the law of a sum of independent mixed Poisson counts.
 
 ## References
 
@@ -77,12 +81,13 @@ private lemma integrable_poisson_mass {ν : Measure ℝ} [IsFiniteMeasure ν]
   calc exp (-r) * (r ^ n / n !) ≤ exp (-r) * exp r := by gcongr
     _ = 1 := by rw [← exp_add, neg_add_cancel, exp_zero]
 
-/-- **Sums of independent mixed Poisson counts.** Let the counts `Nᵢ`, `i ∈ ι`, be independent
-given independent rates `Λᵢ ~ νᵢ`, with `Nᵢ ~ Po(Λᵢ)`. Given the rates the total `∑ᵢ Nᵢ` is
-`Po(∑ᵢ Λᵢ)`, so its law is the mixed Poisson law over the image of `⊗ᵢ νᵢ` under
-`x ↦ ∑ᵢ xᵢ`. For finite measures `νᵢ` concentrated on `[0, ∞)`, its mass at `k` is the
-convolution of the mixed Poisson masses, `∑_{j} ∏ᵢ pᵢ(jᵢ)` over the `j : ι → ℕ` with
-`∑ᵢ jᵢ = k`, where `pᵢ = poissonMixtureReal νᵢ`. -/
+/-- **Sums of independent mixed Poisson counts.** For finite measures `νᵢ`, `i ∈ ι`, concentrated
+on `[0, ∞)`, the mixed Poisson mass formula over the image of `⊗ᵢ νᵢ` under `x ↦ ∑ᵢ xᵢ` is, at
+`k`, the convolution `∑_{j} ∏ᵢ pᵢ(jᵢ)` over the `j : ι → ℕ` with `∑ᵢ jᵢ = k`, where
+`pᵢ = poissonMixtureReal νᵢ`. These are masses, not necessarily probabilities. When each `νᵢ` is a
+probability measure, they are laws: if counts `Nᵢ` are independent given independent rates
+`Λᵢ ~ νᵢ`, with `Nᵢ ~ Po(Λᵢ)`, then given the rates the total `∑ᵢ Nᵢ` is `Po(∑ᵢ Λᵢ)`, the left
+side is its law at `k` and the right side the convolution of the laws of the `Nᵢ`. -/
 theorem poissonMixtureReal_pi_map_sum {ν : ι → Measure ℝ} [∀ i, IsFiniteMeasure (ν i)]
     (h0 : ∀ i, ∀ᵐ r ∂ν i, 0 ≤ r) (k : ℕ) :
     poissonMixtureReal ((Measure.pi ν).map fun x => ∑ i, x i) k =
