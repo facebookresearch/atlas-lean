@@ -47,7 +47,9 @@ private def twoTermDifferential : ∀ n, twoTermObj n ⟶ twoTermObj (n + 1)
 private abbrev twoTerm : CochainComplex C ℕ :=
   CochainComplex.of twoTermObj twoTermDifferential (by
     intro n
-    cases n <;> simp only [twoTermDifferential, comp_zero, zero_comp])
+    cases n with
+    | zero => exact comp_zero
+    | succ n => exact zero_comp)
 
 private abbrev total := HomologicalComplex.tensorObj oneTerm twoTerm
 
@@ -82,7 +84,7 @@ private lemma signed_summand_d :
   have hsign : ComplexShape.ε₂ shape shape shape (1, 0) = (-1 : ℤˣ) := rfl
   rw [hsign]
   change (-1 : ℤ) • ιTensorObj oneTerm twoTerm 1 1 2 (by decide) = _
-  exact neg_one_smul _
+  simpa only [neg_zsmul, one_zsmul]
 
 private def coordinatePiece (i j : ℕ)
     (h : ComplexShape.π shape shape shape (i, j) = 2) :
@@ -116,7 +118,8 @@ private lemma target_coordinate :
   change coordinate.hom
       ((ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
         (firstOne ⊗ₜ[ℤ] secondOneOne)) = _ at h
-  simpa [coordinatePiece, firstOne, secondOneOne] using h
+  simpa [coordinatePiece, firstOne, secondOneOne, ModuleCat.hom_ofHom,
+    TensorProduct.lid_tmul, one_smul] using h
 
 private def sourcePoint : total.X 1 :=
   (ιTensorObj oneTerm twoTerm 1 0 1 (by decide)).hom
@@ -133,7 +136,7 @@ private lemma sourcePoint_d : total.d 1 2 sourcePoint =
       f.hom (firstOne ⊗ₜ[ℤ] secondZeroOne)) signed_summand_d
   erw [ModuleCat.hom_comp, ModuleCat.hom_neg, LinearMap.comp_apply,
     LinearMap.neg_apply] at h
-  simpa only [sourcePoint, secondZeroOne, secondOneOne] using h
+  simpa only [sourcePoint, secondZeroOne, secondOneOne, Pi.neg_apply] using h
 
 example : coordinate.hom (total.d 1 2 sourcePoint) = -1 := by
   rw [sourcePoint_d, map_neg, target_coordinate]

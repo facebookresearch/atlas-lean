@@ -28,6 +28,7 @@ Swapping the middle coordinates transports exactness and changes the induced map
 noncomputable section
 
 open CategoryTheory Limits
+open scoped ZeroObject
 
 namespace ClippedIntegerSequenceTests
 
@@ -86,7 +87,8 @@ private lemma left_value : clip.f quotientOne = (1, 0) := by
   change clip.f quotientOne = (1, 0) at h
   exact h
 
-private lemma right_value : (kernel.ι (sequence.fourArrowMap 3)).hom kernelOne = 1 := by
+private lemma right_value :
+    (kernel.ι (sequence.fourArrowMap 3)).hom kernelOne = (1 : ℤ) := by
   have h := LinearMap.congr_fun
     (congrArg ModuleCat.Hom.hom
       (sequence.middleKernelCokernelSequence_g_ι sequence_complex)) (0, 1)
@@ -129,7 +131,12 @@ example : clipMap.τ₁ quotientOne = (3 : ℤ) • quotientOne := by
         sequenceMap sequence_complex sequence_complex)) (1 : ℤ)
   change clipMap.τ₁ quotientOne =
     (cokernel.π (sequence.fourArrowMap 0)).hom ((3 : ℤ) • (1 : ℤ)) at h
-  exact h.trans ((cokernel.π (sequence.fourArrowMap 0)).hom.map_smul (3 : ℤ) (1 : ℤ))
+  have hscalar : (cokernel.π (sequence.fourArrowMap 0)).hom (3 : ℤ) =
+      (3 : ℤ) • quotientOne := by
+    simpa only [quotientOne, zsmul_eq_mul, mul_one] using
+      map_zsmul (cokernel.π (sequence.fourArrowMap 0)).hom (3 : ℤ) (1 : ℤ)
+  have hone : (3 : ℤ) • (1 : ℤ) = (3 : ℤ) := by norm_num
+  exact h.trans ((congrArg (cokernel.π (sequence.fourArrowMap 0)).hom hone).trans hscalar)
 
 private def swapCoordinates : P ≅ P :=
   (LinearEquiv.prodComm ℤ ℤ ℤ).toModuleIso

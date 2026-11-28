@@ -23,6 +23,7 @@ retains the diagonal generator of the snake construction.
 -/
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
+open scoped ZeroObject
 
 noncomputable section
 
