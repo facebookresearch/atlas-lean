@@ -243,9 +243,9 @@ noncomputable def moment (N : ℕ → ℝ → ℝ) (l : ℕ) (t : ℝ) : ℝ :=
   ∑' k : ℕ, (k : ℝ) ^ l * density N k t
 
 /-- The expression `M₂(t) - M₁(t)²`, with each moment `0` when its series diverges. When the
-densities `ρ(t)` form a probability distribution (as for a solution with `N(0) ≠ 0`,
-`IsSolution.tsum_density`) whose second moment is finite, it is the variance of the copy number
-under `ρ(t)`. -/
+densities `ρ(t)` form a probability distribution (as for a solution with `N(0) ≠ 0` at times
+`t ≥ 0`, `IsSolution.tsum_density`) whose second moment is finite, it is the variance of the copy
+number under `ρ(t)`. -/
 noncomputable def copyNumberVariance (N : ℕ → ℝ → ℝ) (t : ℝ) : ℝ :=
   moment N 2 t - moment N 1 t ^ 2
 
@@ -334,7 +334,7 @@ theorem hasDerivAt (k : ℕ) {t : ℝ} (ht : 0 < t) :
 theorem totalCount_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ totalCount N t :=
   tsum_nonneg fun k => hN.nonneg k t ht
 
-/-- `e^t N_k(t)` is nondecreasing, so `N_k(s) ≤ e^T N_k(T)` for `0 ≤ s ≤ T`. -/
+/-- `e^t N_k(t)` is nondecreasing on `t ≥ 0`, so `N_k(s) ≤ e^T N_k(T)` for `0 ≤ s ≤ T`. -/
 private lemma le_exp_mul (k : ℕ) {s T : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T) :
     N k s ≤ exp T * N k T := by
   have hmono : MonotoneOn (fun t => exp t * N k t) (Ici 0) := by
