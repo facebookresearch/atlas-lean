@@ -19,7 +19,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 On four equally likely outcomes, two centered returns of variances `1` and `4` are
 uncorrelated. Their equal-weight portfolio has variance `5/4`; after padding with
 zero returns its variance tends to zero. Replacing the second return by twice the
-first gives a correlated portfolio with variance `9/4`, not `5/4`.
+first gives correlated returns; signed weights `-1, 2` give portfolio variance `9`,
+not the diagonal-only value `17`.
 -/
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory
@@ -98,17 +99,28 @@ example : Tendsto V atTop (𝓝 0) := by
   filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn using (portfolio_tail n hn).symm
 
 -- Correlated returns: compute the variance and the entire quadratic form separately.
-example :
-    Var[fun ω => (1 / 2) * x ω + (1 / 2) * z ω; uniformFour] = 9 / 4 ∧
-    (fun _ : Fin 2 => (1 / 2 : ℝ)) ⬝ᵥ
-      (Matrix.of (fun i j => cov[(![x, z] : Fin 2 → Fin 4 → ℝ) i, ![x, z] j; uniformFour]) *ᵥ
-        (fun _ => (1 / 2 : ℝ))) = 9 / 4 := by
-  constructor
-  · norm_num [variance_four, integral_four, x, z]
-  · norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, covariance, integral_four, x, z]
+private noncomputable def correlatedReturns : Fin 2 → Fin 4 → ℝ := ![x, z]
+private noncomputable def signedWeights : Fin 2 → ℝ := ![-1, 2]
 
--- Client of the public theorem on the same four-outcome uncorrelated model.
-example : (∀ n, 0 < n → V n ≤ (2 : ℝ) ^ 2 / n) ∧ Tendsto V atTop (𝓝 0) := by
+private lemma signed_variance :
+    Var[fun ω => ∑ i, signedWeights i * correlatedReturns i ω; uniformFour] = 9 := by
+  norm_num [Fin.sum_univ_two, variance_four, integral_four, signedWeights, correlatedReturns, x, z]
+
+example : signedWeights ⬝ᵥ
+    (Matrix.of (fun i j => cov[correlatedReturns i, correlatedReturns j; uniformFour]) *ᵥ
+      signedWeights) = 9 := by
+  norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, covariance, integral_four,
+    signedWeights, correlatedReturns, x, z]
+
+-- Apply the quadratic form identity with a negative weight and nonzero cross covariance.
+example : signedWeights ⬝ᵥ
+    (MathlibExt.Probability.Finance.PortfolioVariance.covMatrix uniformFour correlatedReturns *ᵥ
+      signedWeights) = 9 :=
+  ((portfolio_variance_and_diversification (μ := uniformFour)).1 2 (by decide)
+    correlatedReturns (fun _ => MemLp.of_discrete) signedWeights).symm.trans signed_variance
+
+-- Exercise the exact formula as well as the bound and limit on the uncorrelated model.
+example : V 2 = 5 / 4 ∧ (∀ n, 0 < n → V n ≤ (2 : ℝ) ^ 2 / n) ∧ Tendsto V atTop (𝓝 0) := by
   have hcov (i j : ℕ) (hij : i ≠ j) : cov[returns i, returns j; uniformFour] = 0 := by
     by_cases hi : i = 0 <;> by_cases hi' : i = 1 <;>
       by_cases hj : j = 0 <;> by_cases hj' : j = 1 <;>
@@ -118,6 +130,10 @@ example : (∀ n, 0 < n → V n ≤ (2 : ℝ) ^ 2 / n) ∧ Tendsto V atTop (𝓝
       norm_num [returns, hi, hi', var_x, var_y, variance_zero]
   obtain ⟨hn, hlim⟩ := (portfolio_variance_and_diversification (μ := uniformFour)).2
     returns 2 (fun _ => MemLp.of_discrete) hcov hbound
-  exact ⟨fun n hp => (hn n hp).2, hlim⟩
+  refine ⟨?_, fun n hp => (hn n hp).2, hlim⟩
+  have h₂ := (hn 2 (by decide)).1
+  change V 2 = _ at h₂
+  norm_num [Finset.sum_range_succ, returns, var_x, var_y] at h₂
+  exact h₂
 
 end MathlibExtTest.Economics.Finance.PortfolioDiversification

@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Probability.Statistics.CovarianceMatrix
 import Mathlib.Analysis.SpecificLimits.Basic
-import Domains.Biology.PopulationGenetics.Coalescent.SFSCovariance
 
 /-!
 # Portfolio variance and diversification across uncorrelated assets
@@ -39,7 +38,6 @@ namespace MathlibExt.Economics.Finance.PortfolioReturn
 
 open MathlibExt.Probability.Finance.PortfolioVariance
   (covMatrix portfolio_variance_eq_dotProduct_mulVec)
-open MathlibExt.Biology.PopulationGenetics.Coalescent.SFSCovariance (variance_sum_eq_sum_covariance)
 
 /-- **Portfolio variance and diversification across uncorrelated assets.** Under a probability
 measure `μ`, for every `n ≥ 1` and every `L²(μ)` family `R : Fin n → Ω → ℝ`, the variance of
@@ -66,7 +64,8 @@ theorem portfolio_variance_and_diversification {Ω : Type*} [MeasurableSpace Ω]
   intro R σ hR huncorr hσ V
   have hdiag (n : ℕ) : V n = (∑ i ∈ range n, Var[R i; μ]) / (n : ℝ) ^ 2 := by
     dsimp only [V]
-    rw [variance_sum_eq_sum_covariance hR]
+    rw [variance_fun_sum' (fun i _ => (hR i).const_mul (1 / (n : ℝ)))]
+    simp_rw [covariance_const_mul_left, covariance_const_mul_right, ← mul_assoc]
     calc
       _ = ∑ i ∈ range n, (1 / (n : ℝ)) ^ 2 * Var[R i; μ] := by
         refine sum_congr rfl fun i hi => ?_
