@@ -61,8 +61,9 @@ theorem evaluationProductMap_π (F : I ⥤ C) (A : I → C) (e : ∀ k, F.obj k 
         (evaluationRightAdjoint C k).map (e k) :=
   Pi.lift_comp_π _ k
 
-/-- For a diagram `F : I ⥤ C` and maps `e(k) : F(k) → A(k)`, assume the evaluation
-right adjoints and their product `P = ∏_k R_k(A(k))` exist. Evaluating the assembled
+/-- For categories `I`, `C` with products in `C` indexed by every hom-set of `I`, let
+`F : I ⥤ C` and `e(k) : F(k) → A(k)`. These products supply the evaluation right adjoints.
+Assume separately their outer product `P = ∏_k R_k(A(k))` exists. Evaluating the assembled
 map `F → P` at `k`, projecting to `R_k(A(k))(k)`, and applying the evaluation
 adjunction counit gives exactly `e(k)`. The categories' universes are independent. -/
 @[reassoc]
@@ -102,10 +103,12 @@ theorem evaluationProductMap_mono (F : I ⥤ C) (A : I → C)
     exact mono_of_mono_fac (evaluationProductMap_recover F A e k)
   exact NatTrans.mono_of_mono_app _
 
-/-- Suppose the evaluation right adjoints exist for categories `I`, `C`. Given
+/-- Suppose `C` has products indexed by every hom-set of the category `I`, supplying
+the specific evaluation right adjoints. Given
 diagrams `F`, `G`, maps `e(k) : F(k) → A(k)`, `e′(k) : G(k) → B(k)`, a diagram
 morphism `φ : F → G` and maps `a(k) : A(k) → B(k)`, assume
-`φ(k) ≫ e′(k) = e(k) ≫ a(k)` for every `k`. If both right-adjoint products exist,
+`φ(k) ≫ e′(k) = e(k) ≫ a(k)` for every `k`. Assume separately that both outer
+products of right-adjoint objects exist;
 then `φ ≫ assemble(e′) = assemble(e) ≫ ∏_k R_k(a(k))`. -/
 theorem evaluationProductMap_naturality {F G : I ⥤ C} {A B : I → C}
     (e : ∀ k, F.obj k ⟶ A k) (e' : ∀ k, G.obj k ⟶ B k)
@@ -173,8 +176,9 @@ theorem evaluationCoproductMap_ι (F : I ⥤ C) (A : I → C)
         (evaluationAdjunctionRight C k).counit.app F :=
   Sigma.ι_comp_desc _ k
 
-/-- For a diagram `F : I ⥤ C` and maps `e(k) : A(k) → F(k)`, assume the evaluation
-left adjoints and the coproduct `S = ∐_k L_k(A(k))` exist. The evaluation adjunction
+/-- For categories `I`, `C` with coproducts in `C` indexed by every hom-set of `I`, let
+`F : I ⥤ C` and `e(k) : A(k) → F(k)`. These coproducts supply the evaluation left adjoints.
+Assume separately their outer coproduct `S = ∐_k L_k(A(k))` exists. The evaluation adjunction
 unit `A(k) → L_k(A(k))(k)`, followed by the coproduct inclusion evaluated at `k`
 and the assembled map evaluated at `k`, gives exactly `e(k)`. -/
 @[reassoc]
@@ -214,10 +218,12 @@ theorem evaluationCoproductMap_epi (F : I ⥤ C) (A : I → C)
     exact epi_of_epi_fac (evaluationCoproductMap_recover F A e k)
   exact NatTrans.epi_of_epi_app _
 
-/-- Suppose the evaluation left adjoints exist for categories `I`, `C`. Given
+/-- Suppose `C` has coproducts indexed by every hom-set of the category `I`, supplying
+the specific evaluation left adjoints. Given
 diagrams `F`, `G`, maps `e(k) : A(k) → F(k)`, `e′(k) : B(k) → G(k)`, a diagram
 morphism `φ : F → G` and maps `a(k) : A(k) → B(k)`, assume
-`a(k) ≫ e′(k) = e(k) ≫ φ(k)` for every `k`. If both left-adjoint coproducts exist,
+`a(k) ≫ e′(k) = e(k) ≫ φ(k)` for every `k`. Assume separately that both outer
+coproducts of left-adjoint objects exist;
 then `∐_k L_k(a(k)) ≫ assemble(e′) = assemble(e) ≫ φ`. -/
 theorem evaluationCoproductMap_naturality {F G : I ⥤ C} {A B : I → C}
     (e : ∀ k, A k ⟶ F.obj k) (e' : ∀ k, B k ⟶ G.obj k)
