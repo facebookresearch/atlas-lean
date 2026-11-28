@@ -175,6 +175,14 @@ noncomputable def kaehlerDerivation :
     f.kaehler.presheafOfModulesOfCommRing.Derivation' f.constToPresheaf :=
   kaehlerHomEquiv f _ (𝟙 _)
 
+/-- The universal derivation `kaehlerDerivation f` sends a section `s` over `U` to the image of the
+Kähler differential `d s ∈ Ω[Γ(X, U)⁄R]` in `Γ(f.kaehler, U)` under the sheafification unit,
+`f.kaehlerToSections U`. -/
+lemma kaehlerDerivation_d (U : X.Opens) (s : Γ(X, U)) :
+    (kaehlerDerivation f).d (X := op U) s =
+      f.kaehlerToSections U (CommRingCat.KaehlerDifferential.d s) :=
+  rfl
+
 /-- The derivation `kaehlerHomEquiv f F α` attached to `α : f.kaehler ⟶ F` sends `s` to the
 image under `α` of the universal differential of `s`. -/
 lemma kaehlerHomEquiv_apply_d (F : X.Modules) (α : f.kaehler ⟶ F) {U : X.Opens} (s : Γ(X, U)) :
@@ -244,25 +252,25 @@ lemma constToPresheaf_Spec_map_app (U : (Spec A).Opens) :
 
 namespace KaehlerSpec
 
-/-- (Implementation) The quasi-coherent sheaf `Ω[A⁄R]^~` on `Spec A`. -/
+-- The quasi-coherent sheaf `Ω[A⁄R]^~` on `Spec A`.
 noncomputable abbrev tildeΩ : (Spec A).Modules := tilde (CommRingCat.KaehlerDifferential f)
 
-/-- (Implementation) The basic open `D(g)` of `Spec A`, as an open of the scheme. Stating it with
-the type `(Spec A).Opens` lets instance search find the module and algebra structures on its
-sections below; `PrimeSpectrum.basicOpen g` alone does not. -/
+-- The basic open `D(g)` of `Spec A`, as an open of the scheme. Stating it with
+-- the type `(Spec A).Opens` lets instance search find the module and algebra structures on its
+-- sections below; `PrimeSpectrum.basicOpen g` alone does not.
 abbrev bo (g : A) : (Spec A).Opens := PrimeSpectrum.basicOpen g
 
 instance isLocalization_bo (g : A) : IsLocalization.Away g Γ(Spec A, bo g) :=
   StructureSheaf.IsLocalization.to_basicOpen A g
 
-/-- (Implementation) The localization map `Ω[A⁄R] → Γ(Ω[A⁄R]^~, D(g))`. -/
+-- The localization map `Ω[A⁄R] → Γ(Ω[A⁄R]^~, D(g))`.
 noncomputable def toOpenₗ (g : A) : CommRingCat.KaehlerDifferential f →ₗ[A] Γ(tildeΩ f, bo g) :=
   (tilde.toOpen (CommRingCat.KaehlerDifferential f) (bo g)).hom
 
 instance isLocalizedModule_toOpenₗ (g : A) : IsLocalizedModule.Away g (toOpenₗ f g) :=
   inferInstanceAs (IsLocalizedModule.Away g (tilde.toOpen _ (bo g)).hom)
 
-/-- (Implementation) The scalar tower `R → A → Γ(Spec A, D(g))`. -/
+-- The scalar tower `R → A → Γ(Spec A, D(g))`.
 lemma isScalarTower_bo (g : A) :
     letI := f.hom.toAlgebra
     letI : Algebra R Γ(Spec A, bo g) :=
@@ -274,8 +282,8 @@ lemma isScalarTower_bo (g : A) :
   IsScalarTower.of_algebraMap_eq
     (fun r => ConcreteCategory.congr_hom (constToPresheaf_Spec_map_app f (bo g)) r)
 
-/-- (Implementation) The derivation `Γ(Spec A, D(g)) → Γ(Ω[A⁄R]^~, D(g))` obtained from
-`Ω[A_g⁄R] ≅ (Ω[A⁄R])_g`. -/
+-- The derivation `Γ(Spec A, D(g)) → Γ(Ω[A⁄R]^~, D(g))` obtained from
+-- `Ω[A_g⁄R] ≅ (Ω[A⁄R])_g`.
 noncomputable def dBasic (g : A) : Γ(Spec A, bo g) →+ Γ(tildeΩ f, bo g) :=
   letI := f.hom.toAlgebra
   letI : Algebra R Γ(Spec A, bo g) :=
@@ -337,20 +345,20 @@ lemma dBasic_naturality {g g' : A} (j : bo g' ⟶ bo g) (s : Γ(Spec A, bo g)) :
   · intro x
     exact congr($(tilde.toOpen_res (CommRingCat.KaehlerDifferential f) _ _ j).hom x)
 
-/-- (Implementation) `PrimeSpectrum.isBasis_basic_opens`, in the form `Set.range bo` used by
-`TopCat.Sheaf.restrictHomEquivHom` below. -/
+-- `PrimeSpectrum.isBasis_basic_opens`, in the form `Set.range bo` used by
+-- `TopCat.Sheaf.restrictHomEquivHom` below.
 lemma isBasis_bo : Opens.IsBasis (Set.range (bo (A := A))) := PrimeSpectrum.isBasis_basic_opens
 
-/-- (Implementation) The structure sheaf of `Spec A` as a presheaf of abelian groups. -/
+-- The structure sheaf of `Spec A` as a presheaf of abelian groups.
 noncomputable abbrev structureSheafAb : TopCat.Presheaf AddCommGrpCat.{u} (Spec A) :=
   (Spec A).ringCatSheaf.obj ⋙ forget₂ RingCat AddCommGrpCat
 
-/-- (Implementation) The sheaf of abelian groups underlying `tildeΩ f`. -/
+-- The sheaf of abelian groups underlying `tildeΩ f`.
 noncomputable abbrev tildeΩAb : TopCat.Sheaf AddCommGrpCat.{u} (Spec A) :=
   (SheafOfModules.toSheaf _).obj (tildeΩ f)
 
-/-- (Implementation) The derivations on basic opens, as a natural transformation on the basis
-of basic opens. -/
+-- The derivations on basic opens, as a natural transformation on the basis
+-- of basic opens.
 noncomputable def dBasis :
     (inducedFunctor (bo (A := A))).op ⋙ structureSheafAb ⟶
       (inducedFunctor (bo (A := A))).op ⋙ (tildeΩAb f).obj where
@@ -359,8 +367,8 @@ noncomputable def dBasis :
     ext s
     exact (dBasic_naturality f ((inducedFunctor (bo (A := A))).map i.unop) s).symm
 
-/-- (Implementation) The derivation `𝒪_{Spec A} → Ω[A⁄R]^~` as a morphism of presheaves of
-abelian groups, extended from the basis of basic opens. -/
+-- The derivation `𝒪_{Spec A} → Ω[A⁄R]^~` as a morphism of presheaves of
+-- abelian groups, extended from the basis of basic opens.
 noncomputable def dSheaf : (structureSheafAb (A := A)) ⟶ (tildeΩAb f).obj :=
   TopCat.Sheaf.restrictHomEquivHom structureSheafAb (tildeΩAb f) isBasis_bo (dBasis f)
 
@@ -384,7 +392,7 @@ lemma tildeΩ_ext {U : (Spec A).Opens} {x y : Γ(tildeΩ f, U)}
     isBasis_bo.exists_subset_of_mem_open hp U.2
   exact ⟨bo g, hgU, hpg, h g hgU⟩
 
-/-- (Implementation) The derivation `𝒪_{Spec A} → Ω[A⁄R]^~`, vanishing on `R`. -/
+-- The derivation `𝒪_{Spec A} → Ω[A⁄R]^~`, vanishing on `R`.
 noncomputable def derivationT :
     (tildeΩ f).presheafOfModulesOfCommRing.Derivation' (Spec.map f).constToPresheaf where
   d {U} := ((dSheaf f).app U).hom
@@ -405,8 +413,8 @@ noncomputable def derivationT :
     rw [← (Spec.map f).constToPresheaf.naturality]
     rfl
 
-/-- (Implementation) The comparison morphism from the presheaf `U ↦ Ω[𝒪(U)⁄R]` to
-`Ω[A⁄R]^~`. -/
+-- The comparison morphism from the presheaf `U ↦ Ω[𝒪(U)⁄R]` to
+-- `Ω[A⁄R]^~`.
 noncomputable def mT : (Spec.map f).kaehlerPresheaf ⟶ (tildeΩ f).presheafOfModulesOfCommRing :=
   (Hom.kaehlerPresheafHomEquiv _ _).symm (derivationT f)
 
@@ -415,7 +423,7 @@ lemma mT_app_d (U : (Spec A).Opens) (s : Γ(Spec A, U)) :
   Derivation.congr_d
     ((DifferentialsConstruction.isUniversal' (Spec.map f).constToPresheaf).fac (derivationT f)) s
 
-/-- (Implementation) The linear equivalence `Ω[Γ(D(g))⁄R] ≃ Γ(Ω[A⁄R]^~, D(g))`. -/
+-- The linear equivalence `Ω[Γ(D(g))⁄R] ≃ Γ(Ω[A⁄R]^~, D(g))`.
 noncomputable def eBasic (g : A) :
     CommRingCat.KaehlerDifferential ((Spec.map f).constToPresheaf.app (op (bo g)))
       ≃ₗ[Γ(Spec A, bo g)] Γ(tildeΩ f, bo g) :=
@@ -482,34 +490,34 @@ instance isLocallySurjective_mT :
       (homOfLE hgU).op t)
     exact ⟨s, hs⟩
 
-/-- (Implementation) The forgetful functor right adjoint to sheafification. -/
+-- The forgetful functor right adjoint to sheafification.
 noncomputable abbrev forgetR (A : CommRingCat.{u}) : (Spec A).Modules ⥤
     _root_.PresheafOfModules.{u} (Spec A).ringCatSheaf.obj :=
   SheafOfModules.forget _ ⋙ _root_.PresheafOfModules.restrictScalars (𝟙 (Spec A).ringCatSheaf.obj)
 
-/-- (Implementation) Instance search does not unfold `forgetR` to the composite. -/
+-- Instance search does not unfold `forgetR` to the composite.
 instance full_forgetR : (forgetR A).Full :=
   inferInstanceAs (SheafOfModules.forget _ ⋙
     _root_.PresheafOfModules.restrictScalars (𝟙 (Spec A).ringCatSheaf.obj)).Full
 
-/-- (Implementation) Instance search does not unfold `forgetR` to the composite. -/
+-- Instance search does not unfold `forgetR` to the composite.
 instance faithful_forgetR : (forgetR A).Faithful :=
   inferInstanceAs (SheafOfModules.forget _ ⋙
     _root_.PresheafOfModules.restrictScalars (𝟙 (Spec A).ringCatSheaf.obj)).Faithful
 
-/-- (Implementation) The sheafification adjunction for `𝒪_{Spec A}`-modules. -/
+-- The sheafification adjunction for `𝒪_{Spec A}`-modules.
 noncomputable abbrev sheafAdj (A : CommRingCat.{u}) :=
   _root_.PresheafOfModules.sheafificationAdjunction (𝟙 (Spec A).ringCatSheaf.obj)
 
-/-- (Implementation) The comparison morphism `Ω_{Spec A/R} ⟶ Ω[A⁄R]^~`. -/
+-- The comparison morphism `Ω_{Spec A/R} ⟶ Ω[A⁄R]^~`.
 noncomputable def compHom : (Spec.map f).kaehler ⟶ tildeΩ f :=
   ((sheafAdj A).homEquiv _ _).symm (mT f)
 
-/-- (Implementation) The unit of sheafification at the presheaf of relative differentials. -/
+-- The unit of sheafification at the presheaf of relative differentials.
 noncomputable abbrev unitη : (Spec.map f).kaehlerPresheaf ⟶ (forgetR A).obj (Spec.map f).kaehler :=
   (sheafAdj A).homEquiv _ _ (𝟙 (Spec.map f).kaehler)
 
-/-- (Implementation) The presheaf-level inverse of `mT`, up to sheafification. -/
+-- The presheaf-level inverse of `mT`, up to sheafification.
 noncomputable def nT : (forgetR A).obj (tildeΩ f) ⟶ (forgetR A).obj (Spec.map f).kaehler :=
   (_root_.PresheafOfModules.homEquivOfIsLocallyBijective (mT f)
     (Spec.map f).kaehler.isSheaf).symm (unitη f)
@@ -518,7 +526,7 @@ lemma mT_comp_nT : mT f ≫ nT f = unitη f :=
   (_root_.PresheafOfModules.homEquivOfIsLocallyBijective_apply (mT f) _ (nT f)).symm.trans
     (Equiv.apply_symm_apply _ _)
 
-/-- (Implementation) The inverse of `compHom`. -/
+-- The inverse of `compHom`.
 noncomputable def compInv : tildeΩ f ⟶ (Spec.map f).kaehler :=
   (forgetR A).preimage (nT f)
 
@@ -609,7 +617,8 @@ lemma kaehlerSpecΓIso_hom_d (a : A) :
     rw [CategoryTheory.Functor.map_id]
     rfl
   have h2 : (Spec.map f).kaehlerDerivation.d (X := op ⊤) ((ΓSpecIso A).inv a) =
-      (unitη f).app (op ⊤) (CommRingCat.KaehlerDifferential.d ((ΓSpecIso A).inv a)) := rfl
+      (unitη f).app (op ⊤) (CommRingCat.KaehlerDifferential.d ((ΓSpecIso A).inv a)) :=
+    (Hom.kaehlerDerivation_d (Spec.map f) ⊤ _).trans rfl
   have h3 : (compHom f).val.app (op ⊤) ((unitη f).app (op ⊤)
       (CommRingCat.KaehlerDifferential.d ((ΓSpecIso A).inv a))) =
         (mT f).app (op ⊤) (CommRingCat.KaehlerDifferential.d ((ΓSpecIso A).inv a)) :=
