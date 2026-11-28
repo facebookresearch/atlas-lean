@@ -26,6 +26,10 @@ private def model : VariableModel Bool (Fin 3) Values where
   bad e := {a | a ⟨e == 2, by simp⟩ = true}
   measurableSet_bad _ := (measurableSet_singleton true).preimage (measurable_pi_apply _)
 
+private theorem holds_iff_event_bit (σ : Bool → Bool) (e : Fin 3) :
+    model.Holds σ e ↔ σ (e == 2) = true :=
+  model.holds_iff_mem_bad_of_agrees e (a := fun v ↦ σ v) (fun _ ↦ rfl)
+
 private def pick (rightFirst : Bool) : Bool → Bool → Option (Fin 3)
   | true, true => some (if rightFirst then 2 else 0)
   | true, false => some 0
@@ -37,7 +41,7 @@ private def rule : SelectionRule model Bool where
   choose seed T k _ := pick (seed != T (false, k false + 1)) (T (false, k false)) (T (true, k true))
   valid seed T k _ := by
     have h (e : Fin 3) : model.Holds (fun v ↦ T (v, k v)) e ↔ T (e == 2, k (e == 2)) = true :=
-      Iff.rfl
+      holds_iff_event_bit _ e
     cases hL : T (false, k false) <;> cases hR : T (true, k true) <;>
       cases hNext : (seed != T (false, k false + 1)) <;> simp_all +decide [pick]
     all_goals
@@ -56,9 +60,11 @@ example : (model.run rule false T 0).log = [] ∧
 example : (model.run rule false T 1).count false = 1 ∧
     (model.run rule false T 1).count true = 0 := ⟨rfl, rfl⟩
 
-example : model.Holds (fun v ↦ T (v, (model.run rule false T 0).count v)) 0 := rfl
+example : model.Holds (fun v ↦ T (v, (model.run rule false T 0).count v)) 0 :=
+  (holds_iff_event_bit _ _).mpr rfl
 
 example : ¬model.Holds (fun v ↦ T (v, (model.run rule false T 1).count v)) 0 := by
+  rw [holds_iff_event_bit]
   change ¬(false = true)
   decide
 
@@ -95,7 +101,9 @@ private def twoVariableModel : VariableModel (Fin 3) Unit (fun _ ↦ ℕ) where
 
 private def twoVariableRule : SelectionRule twoVariableModel Unit where
   choose _ _ _ _ := some ()
-  valid _ _ _ _ := Set.mem_univ _
+  valid _ T k _ :=
+    (twoVariableModel.holds_iff_mem_bad_of_agrees ()
+      (a := fun v ↦ T (v, k v)) (fun _ ↦ rfl)).mpr (Set.mem_univ _)
 
 -- Distinct rows and columns let the test detect both a missed and a spurious update.
 private def numberedTable : ResamplingTable (fun _ : Fin 3 ↦ ℕ) :=
@@ -119,7 +127,9 @@ private def loopingModel : VariableModel Bool Unit Values where
 
 private def loopingRule : SelectionRule loopingModel Unit where
   choose _ _ _ _ := some ()
-  valid _ _ _ _ := Set.mem_univ _
+  valid _ T k _ :=
+    (loopingModel.holds_iff_mem_bad_of_agrees ()
+      (a := fun v ↦ T (v, k v)) (fun _ ↦ rfl)).mpr (Set.mem_univ _)
 
 example : (loopingModel.run loopingRule () T 4).count false = 0 ∧
     (loopingModel.run loopingRule () T 4).count true = 0 ∧
@@ -142,18 +152,17 @@ example : iIndepFun (fun (c : Bool × ℕ) (t : ResamplingTable Values) ↦ t c)
 -- A finite-model client can pass this graph and these events to the existing local lemma.
 open scoped Classical in
 example : (1 : ℝ) ≤ ∑ _ : Unit, if ∀ e, ¬model.Holds (fun _ ↦ false) e then 1 else 0 := by
+  have good (e : Fin 3) : ¬model.Holds (fun _ ↦ false) e := by
+    rw [holds_iff_event_bit]
+    decide
   let A (e : Fin 3) : Set Unit := {a : Unit | model.Holds (fun _ ↦ false) e}
   have hA (e : Fin 3) : A e = ∅ := by
     ext a
-    change (false = true) ↔ a ∈ (∅ : Set Unit)
-    simp
+    simp [A, good]
   have h :=
     MathlibExt.Probability.Combinatorics.LovaszLocalLemmaGeneralWanted.lovasz_local_lemma_general_finite
       (fun _ : Unit ↦ 1) (by simp) (by simp) A model.dependencyGraph (by simp [hA])
       (fun _ ↦ 0) (by simp) (by simp) (by simp [hA])
-  have good (e : Fin 3) : ¬model.Holds (fun _ ↦ false) e := by
-    change ¬(false = true)
-    decide
   simpa only [A, Set.mem_ofPred_eq,
     ite_eq_left (show ∀ e, ¬model.Holds (fun _ ↦ false) e from good),
     sub_zero, Finset.prod_const_one] using h
