@@ -1,22 +1,22 @@
 # Galois invariants of C for a p-adic field
 
-This node is still to be broken down. It covers the Ax–Sen–Tate theorem for an arbitrary $p$-adic field. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field is perfect of characteristic $p$ (not necessarily finite), $\bar K$ an algebraic closure, $C$ its completion with the continuous action of $G_K$, $H$ a closed subgroup of $G_K$, and $L = \bar K^H$. Then $C^H = \hat L$, the closure of $L$ in $C$. In particular $C^{G_K} = K$, and if $H$ is open then $C^H = L$ is a finite extension of $K$. The page [Galois invariants of the p-adic complex numbers](../../../galois-invariants-of-the-p-adic-complex-numbers/README.md) treats $\mathbb{C}_p$ over finite extensions of $\mathbb{Q}_p$; this node is the form for a general $p$-adic field used by Sen's theory, for $H = G_{K_\infty}$ and its open subgroups.
+**The Ax–Sen–Tate theorem** for an arbitrary $p$-adic field. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field is perfect of characteristic $p$ (not necessarily finite), $\bar K$ an algebraic closure, $C$ its completion with the continuous action of $G_K$, $H$ a closed subgroup of $G_K$, and $L = \bar K^H$. Then $C^H = \hat L$, the closure of $L$ in $C$. In particular $C^{G_K} = K$, and if $H$ is open then $C^H = L$ is a finite extension of $K$. The page [Galois invariants of the p-adic complex numbers](../../../galois-invariants-of-the-p-adic-complex-numbers/README.md) treats $\mathbb{C}_p$ over finite extensions of $\mathbb{Q}_p$; this is the form for a general $p$-adic field used by Sen's theory, for $H = G_{K_\infty}$ and its open subgroups.
+
+The proof, Fontaine–Ouyang's for Proposition 4.9 and Brinon–Conrad's for Proposition 2.1.2: as $G_K$ acts on $C$ by isometries, $\hat L \subseteq C^H$. Conversely, for $x \in C^H$ choose $x_n \in \bar K$ with $v(x - x_n) \ge n$; then $v(g(x_n) - x_n) \ge n$ for $g \in H$, and the conjugates of $x_n$ over $L$ are the $g(x_n)$, $g \in H$, since $H = \operatorname{Gal}(\bar K/L)$ for a closed subgroup $H$; so $\Delta_L(x_n) \ge n$, the [Ax–Sen lemma](ax-sen-lemma/ax-sen-lemma-in-characteristic-zero.md) gives $a_n \in L$ with $v(x_n - a_n) > n - \frac{p}{(p-1)^2}v(p)$, and $a_n \to x$. For open $H$, $L/K$ is finite, hence complete, so $\hat L = L$; for $H = G_K$, $L = K$. The Galois correspondence for closed subgroups is in Mathlib as `InfiniteGalois.fixingSubgroup_fixedField` and `InfiniteGalois.fixedField_fixingSubgroup`, the density of $\bar K$ in its completion as `UniformSpace.Completion.denseRange_coe`, and the completeness of a finite-dimensional space over a complete field as `FiniteDimensional.completeSpace`. For $K$ finite over $\mathbb{Q}_p$ the closure form is [Forall smul eq self iff mem closure](../../../../../not-yet-classified/cyclotomic-eigenspace-vanishing/forall-smul-eq-self-iff-mem-closure.md), proved from Ax's approximation over intermediate fields of $\bar{\mathbb{Q}}_p/\mathbb{Q}_p$, [Exists mem intermediate Field norm sub le mul of forall norm alg Equiv sub le](../../../../../not-yet-classified/cyclotomic-eigenspace-vanishing/exists-mem-intermediate-field-norm-sub-l.md).
+
+## Depends on
+
+None among the pages.
 
 ## Proof depends on
 
-- the Ax–Sen lemma, listed under Expansion
-
-## Expansion
-
-A good expansion states and links:
-
-1. the Ax–Sen lemma in characteristic $0$ (Fontaine–Ouyang, Proposition 4.3): an element $\alpha \in \bar K$ can be approximated by an element $a$ of the relevant subfield $E$ with $v(\alpha - a) > \Delta_E(\alpha) - \frac{p}{(p-1)^2}v(p)$ ((4.3)), where $\Delta_E(\alpha)$ is the quantity Fontaine–Ouyang define just before Proposition 4.3; with Lemma 4.5, on roots of derivatives of a monic polynomial all of whose roots have valuation $\ge r$;
-2. the deduction $C^H = \hat L$ from the Ax–Sen lemma (Fontaine–Ouyang, Proposition 4.9, (4.4)–(4.5), characteristic $0$ case; Brinon–Conrad, Proposition 2.1.2).
+- [The Ax–Sen lemma in characteristic 0](ax-sen-lemma/ax-sen-lemma-in-characteristic-zero.md), for the elements $a_n \in L$ approximating $x_n$
+- the isometric action of $G_K$ on $C$ extending its action on $\bar K$, the density of $\bar K$ in $C$, the Galois correspondence for closed subgroups of $G_K$ and the completeness of finite extensions of $K$, in Mathlib as named above
 
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  Proposition 4.3 (Ax–Sen's lemma, characteristic $0$ case) and Remark 4.4, p. 89 (the proof follows Ax); Lemma 4.5 (statement), p. 89; Proposition 4.9, p. 91 (for a closed subgroup $H$ of $G_K$ and $L = (K^s)^H$, $C^H = \hat L$ if $\operatorname{char} K = 0$; in particular $C^{G_K} = K$). Cited in §4.3 as "Ax-Sen's Lemma" (proof of Proposition 4.19, p. 98) and as Propositions 4.3 and 4.9 in the proof of Theorem 4.47, p. 108.
+  §4.1, p. 87 (the setting: $K$ complete nonarchimedean, $C$ the completion of $K^s$); (4.1)–(4.2), p. 88; Proposition 4.3 (Ax–Sen's lemma, characteristic $0$ case), p. 89; Question 4.8 and Proposition 4.9 ((4.4)–(4.5); for a closed subgroup $H$ of $G_K$ and $L = (K^s)^H$, $C^H = \hat L$ if $\operatorname{char} K = 0$; in particular $C^{G_K} = K$), p. 91, with its proof, pp. 91–92.
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Proposition 2.1.2, p. 12 ($C_K^H$ is the completion $\hat L$ of $L = \bar K^H$; for open $H$ it is the finite extension $\bar K^H$).
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Proposition 2.1.2 with its proof, p. 12 ($C_K^H$ is the completion $\hat L$ of $L = \bar K^H$; for open $H$ it is the finite extension $\bar K^H$; the proof uses Ax's lemma, "[2, Prop. 1]", in the form $v(x_n - y_n) \ge n - p/(p-1)^2$).

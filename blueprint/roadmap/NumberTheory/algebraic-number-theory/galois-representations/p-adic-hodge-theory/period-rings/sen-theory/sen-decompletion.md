@@ -20,7 +20,7 @@ In terms of a $C$-representation $W$ of $G$ of dimension $d$ (a $d$-dimensional 
 
 ## Proof depends on
 
-- [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md), for the almost étale condition (Corollary 1.96), which provides the elements $\alpha \in C^{H_1}$ with $v(\alpha) \ge -a/2$ and $\sum_{\tau \in H_0/H_1} \tau(\alpha) = 1$ in Lemma 4.16
+- [Almost étale condition for a totally ramified Z_p-extension](ramification-estimates-for-z-p-extensions/almost-etale-condition-for-a-totally-ramified-z-p-extension.md), for the almost étale condition (Corollary 1.96), which provides the elements $\alpha \in C^{H_1}$ with $v(\alpha) \ge -a/2$ and $\sum_{\tau \in H_0/H_1} \tau(\alpha) = 1$ in Lemma 4.16
 - [Tate's normalized traces](tate-normalized-traces.md), for (4.10)–(4.11) and for Proposition 1.104 (2), through which $v(\gamma_r(T) - T) > v(T) + c_2$ forces $T = 0$ for $T$ with entries in $X_i$ (Lemma 4.22), and for the splitting $U_2 = R_r(U_2) + (1 - \gamma_r)V$ (Lemma 4.20)
 - [Inflation–restriction in degree one for continuous cocycles](inflation-restriction-in-degree-one-for-continuous-cocycles.md), for the exact sequences of pointed sets in the proofs of clauses 1 and 2
 - [Galois descent for semilinear actions](galois-descent-for-semilinear-actions.md), for Hilbert's Theorem 90 for $\mathrm{GL}_d$ over the finite Galois extension $C^{H_0}/C^{H}$ with group $H/H_0$ (Fontaine–Ouyang, Theorem 1.114 (3)), in the proof of clause 1
