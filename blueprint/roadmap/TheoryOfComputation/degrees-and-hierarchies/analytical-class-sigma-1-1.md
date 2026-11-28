@@ -2,12 +2,13 @@
 
 A decision problem on the natural numbers is in $\Sigma^1_1$ if it asks for the existence of an infinite binary sequence satisfying an arithmetical condition; $\Sigma^1_1$-complete problems are not arithmetical, and in particular not decidable.
 
-**Definition.** A decision problem $P : \mathbb{N} \to \{0, 1\}$ is in $\Sigma^1_1$, the first existential level of the analytical hierarchy (one existential quantifier over $2^{\mathbb{N}}$, equivalently over functions $\mathbb{N} \to \mathbb{N}$, in front of an arithmetical matrix), if there is an arithmetical relation $R$, evaluated with an oracle $f$, such that $P(n) = 1$ exactly when there is $f \in 2^{\mathbb{N}}$ with $R^f(n)$. A problem is *$\Sigma^1_1$-hard* if every problem in $\Sigma^1_1$ many-one reduces to it, and *$\Sigma^1_1$-complete* if moreover it is in $\Sigma^1_1$.
+**Definition.** A decision problem $P : \mathbb{N} \to \{0, 1\}$ is in $\Sigma^1_1$ if it lies in $\Sigma^1_1$, the first existential level of the [analytical hierarchy](analytical-hierarchy/analytical-hierarchy.md). Equivalently (one existential quantifier over $2^{\mathbb{N}}$, equivalently over functions $\mathbb{N} \to \mathbb{N}$, in front of an arithmetical matrix), there is an arithmetical relation $R$, evaluated with an oracle $f$, such that $P(n) = 1$ exactly when there is $f \in 2^{\mathbb{N}}$ with $R^f(n)$. A problem is *$\Sigma^1_1$-hard* if every problem in $\Sigma^1_1$ many-one reduces to it, and *$\Sigma^1_1$-complete* if moreover it is in $\Sigma^1_1$. These are many-one reductions, as in the theorems that use this page; the hierarchy page defines hardness with injective computable reductions.
 
 Every arithmetical problem is in $\Sigma^1_1$, and a $\Sigma^1_1$-complete problem is not arithmetical; in particular it is undecidable.
 
 ## Depends on
 
+- [Analytical hierarchy](analytical-hierarchy/analytical-hierarchy.md)
 - [The arithmetical class $\Sigma_n$](arithmetical-hierarchy/is-sigma.md)
 - [The arithmetical class $\Pi_n$](arithmetical-hierarchy/is-pi.md)
 
