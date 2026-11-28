@@ -7,5 +7,4 @@ Valence-constrained molecular graphs and molecular string encodings, including b
 - [Branch and ring index encoding](branch-and-ring-index-encoding.md)
 - [Ring-closure acceptance in a SELFIES derivation](ring-closure-acceptance-rule.md)
 - [Robustness of the SELFIES representation](robustness-of-the-selfies-representation.md)
-- [Round-trip recovery of the SELFIES translation](round-trip-recovery-of-the-selfies-translation.md)
 - [Valence masking in sequential graph generation](valence-masked-graph-generation.md)
