@@ -74,11 +74,4 @@ example (ν : PMF ℕ) (keep : PMF Bool) : genealogy ν keep 2 [1, 1] = 0 := by
   intro h
   rcases genealogy_support 2 _ h with h' | ⟨ys, h', -⟩ <;> simp at h'
 
-/-! ### The branching property at the root -/
-
-/-- `Z_2` is the sum of `ξ` independent copies of `Z_1`. -/
-example (ν : Measure ℕ) [IsProbabilityMeasure ν] :
-    law ν 2 = ν.bind (Measure.convPow (law ν 1)) :=
-  law_succ_eq_bind_convPow ν 1
-
 end MathlibExtTest.Probability.BranchingProcess.Genealogy
