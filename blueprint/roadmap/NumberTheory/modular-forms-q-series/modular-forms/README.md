@@ -40,6 +40,8 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Shimura's abelian variety attached to a weight-two eigenform](shimura-abelian-variety-of-an-eigenform.md)
 - [Modular parametrization of an elliptic curve over $\mathbb{Q}$](modular-parametrization-of-an-elliptic-curve.md)
+- [Twists of weight-two newforms by quadratic characters](quadratic-twist-of-newform.md)
+- [Newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](newform-goldfeld-oesterle-conditions.md)
 - [Peaked exponents for Siegel units](exists-peaked-exponent.md)
 - [The trace from Γ₀(p) to level one](exists-level-one-coe-eq-zpow-smul-add-he.md)
 - [`q`-expansion coefficients determine a modular form](eq-of-forall-q-coeff-eq.md)
