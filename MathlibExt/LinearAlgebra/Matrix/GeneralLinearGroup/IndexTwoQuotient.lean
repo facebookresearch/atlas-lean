@@ -23,9 +23,11 @@ import Mathlib.Tactic.LinearCombination
 
 Let `R` be a commutative ring in which `4 ≠ 0`. A group `G` with an abelian subgroup of index at
 most `2` admits no surjective homomorphism onto `GL₂(R)`
-(`Matrix.GeneralLinearGroup.not_surjective_of_isMulCommutative_of_index_le_two`). For `R = ℤ/nℤ`
-this holds whenever `n ∤ 4`, in particular for `n = p` an odd prime
-(`Matrix.GeneralLinearGroup.not_surjective_zmod_of_isMulCommutative_of_index_le_two`).
+(`Matrix.GeneralLinearGroup.not_surjective_of_four_ne_zero_of_isMulCommutative_of_index_le_two`).
+For `R = ℤ/nℤ` this holds whenever `n ∤ 4`
+(`Matrix.GeneralLinearGroup.not_surjective_zmod_of_isMulCommutative_of_index_le_two`); the case
+`n = p` an odd prime is
+`Matrix.GeneralLinearGroup.not_surjective_of_isMulCommutative_of_index_le_two`.
 
 This is the fact Gross uses in the proof of Lemma 4.3 for the Galois group of a ring class field
 over `ℚ`, which contains the abelian group `Gal(K_n/K)` with index `2` (a group of "dihedral"
@@ -62,8 +64,10 @@ private theorem sq_mem_of_index_le_two {G : Type*} [Group G] (A : Subgroup G) [A
 
 /-- **`GL₂(R)` is not a quotient of a group with an abelian subgroup of index at most `2`.** Let `R`
 be a commutative ring with `(4 : R) ≠ 0`, `G` a group and `A` a commutative subgroup of `G` of
-finite index at most `2`. Then no group homomorphism `f : G →* GL₂(R)` is surjective. -/
-theorem not_surjective_of_isMulCommutative_of_index_le_two {R : Type*} [CommRing R]
+finite index at most `2`. Then no group homomorphism `f : G →* GL₂(R)` is surjective. This
+generalizes `Matrix.GeneralLinearGroup.not_surjective_of_isMulCommutative_of_index_le_two`, the case
+`R = ℤ/pℤ` for an odd prime `p`. -/
+theorem not_surjective_of_four_ne_zero_of_isMulCommutative_of_index_le_two {R : Type*} [CommRing R]
     (h4 : (4 : R) ≠ 0) {G : Type*} [Group G] (A : Subgroup G) [IsMulCommutative A]
     [A.FiniteIndex] (hA : A.index ≤ 2) (f : G →* GL (Fin 2) R) : ¬ Function.Surjective f := by
   intro hf
@@ -89,11 +93,12 @@ theorem not_surjective_of_isMulCommutative_of_index_le_two {R : Type*} [CommRing
 /-- **`GL₂(ℤ/nℤ)` is not a quotient of a group with an abelian subgroup of index at most `2`
 when `n ∤ 4`.** Let `n` be a natural number not dividing `4` (for instance an odd prime), `G` a
 group and `A` a commutative subgroup of `G` of finite index at most `2`. Then no group
-homomorphism `G →* GL₂(ℤ/nℤ)` is surjective. -/
+homomorphism `G →* GL₂(ℤ/nℤ)` is surjective. For `n = p` an odd prime this is
+`Matrix.GeneralLinearGroup.not_surjective_of_isMulCommutative_of_index_le_two`. -/
 theorem not_surjective_zmod_of_isMulCommutative_of_index_le_two {n : ℕ} (hn : ¬ n ∣ 4)
     {G : Type*} [Group G] (A : Subgroup G) [IsMulCommutative A] [A.FiniteIndex]
     (hA : A.index ≤ 2) (f : G →* GL (Fin 2) (ZMod n)) : ¬ Function.Surjective f := by
-  refine not_surjective_of_isMulCommutative_of_index_le_two ?_ A hA f
+  refine not_surjective_of_four_ne_zero_of_isMulCommutative_of_index_le_two ?_ A hA f
   intro h
   apply hn
   have : ((4 : ℕ) : ZMod n) = 0 := by exact_mod_cast h
