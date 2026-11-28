@@ -496,9 +496,9 @@ included, makes it a graph PR in full.
   <mathlib-graph> --write <slug>`, and, when CI does not build the site,
   carries in its text the receipt of `check-moves --base <base> --graph
   <mathlib-graph>` for its exact head
-  ([Moved index pages](docs/mathlib-pages.md#moved-index-pages)). Until a
-  required check verifies each row where it merges, no row is added to
-  `scripts/mathlib-moves.d/`: the record stays empty.
+  ([Moved index pages](docs/mathlib-pages.md#moved-index-pages)). As an
+  interim policy, until a required check verifies each row where it merges, no
+  row is added to `scripts/mathlib-moves.d/`: the record stays empty.
 - **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
   the sync writes, as above, **and Codex reviews it:**
   automatically for the repository's owners, members and collaborators and for

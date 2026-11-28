@@ -164,19 +164,19 @@ a target traced by its modules; `--at <commit>` does so across one commit of
 graph's modules from a list, one a line, instead of a `mathlib-graph`
 artifact. Proposals are advice: rows are judged as below.
 
-The route of a verified row is never a topic's again, not even the same
-topic's, whether a topic or a group held it: it is strongly reserved. A topic's
-folder is its natural slug unless a folder of its scope, a strongly reserved
-route or a topic before it in order has it; then it takes the next of `-2`,
-`-3`, … that none of these and no other topic's natural slug has, so no topic
-takes a route its owner keeps: a topic that returns to its old place comes back
-at `-2`, or at `-3` when `-2` is another topic's natural route. A group route
-is its scope's path: under the row's title it becomes a page again, and a scope
-of another title keeps its page there too, with a warning; a page is never
-overwritten. Of several verified rows for one group route, the one whose
-`existed_at` comes latest on `main`'s first-parent chain wins; two at one
-commit give a plain notice. The route of a stored or unresolved row is only
-weakly reserved, which never moves a page:
+The route of a verified row is strongly reserved: while the row is verified, it
+is never a topic's again, not even the same topic's, whether a topic or a group
+held it. A topic's folder is its natural slug unless a folder of its scope, a
+strongly reserved route or a topic before it in order has it; then it takes the
+next of `-2`, `-3`, … that none of these and no other topic's natural slug has,
+so no topic takes a route its owner keeps: a topic that returns to its old
+place comes back at `-2`, or at `-3` when `-2` is another topic's natural
+route. A group route is its scope's path: under the row's title it becomes a
+page again, and a scope of another title keeps its page there too, with a
+warning; a page is never overwritten. Of several verified rows for one group
+route, the one whose `existed_at` comes latest on `main`'s first-parent chain
+wins; two at one commit give a plain notice. The route of a stored or
+unresolved row is only weakly reserved, which never moves a page:
 
 1. P1, the plan with the strong reservations alone, is made first and kept.
 2. A weak route is admitted only when no index page of P1 holds it. One that a
@@ -300,18 +300,26 @@ was first used and whether each witness is on the chain, is established down to
 the floor or not at all: a chain that cannot be read down to it leaves the
 rows unresolved, never new or unchanged.
 
-In CI the graph is the run's own artifact: a pull request's check of a change
-to the record requires its producer to be the checkout's HEAD, and one that
-does not change the record only warns of another producer. A shallow checkout,
-as CI's, reads first what it holds, the merge commit with its parents when the
-checkout keeps them, and fetches from `origin` without a token only what it
-lacks: the base by its id, and, only when the base or the head has a fragment,
-`main`'s whole history without blobs, reading each blob it needs on demand. A
-fetch of the history since a date would not do: Git stops such a walk at any
-commit that a merged branch with an older commit forked from, however recent,
-so the chain it gives can stop short of the floor. Each git command, a fetch
-included, may take up to 10 minutes; one that fails or takes longer leaves the
-rows unresolved.
+In CI the graph is the run's own artifact: a pull request's check, whether or
+not the pull request changes the record, and any check run in GitHub Actions
+require the graph's producer to be the checkout's HEAD, and fail otherwise.
+Outside CI, `build --offline-replay` and `check --offline-replay` take a graph
+of another commit to compare older artifacts: the build's report and receipt
+say so, and the check says it certifies nothing and exits with status 3; in
+GitHub Actions, `--offline-replay` is refused.
+
+A shallow checkout, as CI's, reads first what it holds, the merge commit with
+its parents when the checkout keeps them, and fetches from `origin` without a
+token only what it lacks: the base by its id, and, only when the base or the
+head has a fragment, `main`'s whole history without blobs, reading each blob it
+needs on demand. With the record empty at the base and at the head, neither
+`build` nor `check`, its advice included, reads `main`'s chain. A fetch of the
+history since a date would not do: Git stops such a walk at any commit that a
+merged branch with an older commit forked from, however recent, so the chain it
+gives can stop short of the floor. Each git command, a fetch included, may take
+up to 10 minutes, and the commands that read `main`'s history for one
+judgement, a build's or a check's, 15 minutes in all; one that fails, or that
+the budget leaves unrun, leaves the rows unresolved, never new or unchanged.
 
 ### Notices
 
@@ -336,14 +344,29 @@ stores it gzipped like any page, so there it redirects only with JavaScript,
 once inflated. `build` writes the notices and lists under `moves` in its
 report every row with its state, its reservation and its reason, the strong,
 weak and turned-away routes, and what each route shows in the built site, the
-head, the base and the graph; `check` judges the record again and requires a
-notice, exactly as its row gives it, at each verified route no page holds and
-no other notice, each notice's link, refresh, canonical and script naming one
-address. It compares the notices with its own judgement only when that
-judgement is settled: nothing it needed was unresolved and it fetched nothing,
-so that it judged on the evidence the build had. Otherwise a difference is a
-warning, or, on a pull request that changes the record, a line of its own
-marked "not certified". On a pull request, with `GITHUB_EVENT_NAME`
+head, the base and the graph.
+
+`build` also writes the receipt of its notices next to OUT, outside the
+published tree, as `OUT.notices.json` (`site-full.notices.json` in CI). It
+binds them to their inputs: the checkout's HEAD, the pull request's base,
+whether it is an offline replay, the site's commit, the graph's producer, pin
+and file digests, the taxonomy, the script, the modules with a page and the
+record's entries. It lists every row with its state, the live plan's
+reservations and index routes, and each notice with the SHA-256 of its page.
+`check` holds OUT to that receipt in every mode, on `main` as on any pull
+request: it refuses a receipt of other inputs, or one whose notices are not
+what its own verified rows give on its own live plan, and it requires each
+notice of the receipt, byte for byte, no other notice, every index page of
+that plan, no notice where the plan has a page, no notice in the search index,
+and each notice's link, refresh, canonical and script naming one address. A
+missing, extra or wrong notice always fails the check, whatever it can or
+cannot read of the record's history.
+
+`check` also judges the record again, on what it can read, and compares that
+with the receipt. A difference there is a change of evidence, not of the site:
+on `main` and on a pull request that does not change the record it is a
+warning; on one that changes it, or whose change cannot be told, a line marked
+"not certified" (exit status 4). On a pull request, with `GITHUB_EVENT_NAME`
 `pull_request` and its base read from `GITHUB_EVENT_PATH`, `check` fails on a
 new row that does not pass and, with exit status 4, on a record it cannot
 establish, when the pull request changes the record; a base it cannot read
@@ -356,20 +379,31 @@ record never fails `build`.
   the next change of the graph's inputs (a Mathlib or Lean bump, or a change
   to the scripts that dump and extract the graph), every row introduced before
   it is stored: its notice goes, so links to the old address get the site's
-  404 page, and its route stays weakly reserved while no page holds
-  it. A required check that verifies each row where it merges would remove this
-  limit: a row's correctness is a fact about its introduction, so once such a
-  check has verified it, `main` could honour it for good without recomputing
-  it.
+  404 page, and its route stays weakly reserved while no page holds it. A
+  row's correctness is a fact about its introduction, so a required check that
+  verifies each row at its exact merge would make that fact trusted; keeping
+  the notice after a later change of inputs would then also take a reader that
+  honours rows so admitted. The check alone does not change what this code
+  does.
 - **A topic that comes back to a recorded route moves with the row's state.**
   It sits at `-2` (or the next free number) while the row is verified, takes
   its natural route on a day the row is only stored or unresolved, as the
   row's weak reservation is then turned away, and moves back when the row is
   verified again.
-- **No row is added until that check exists.** Until a required check verifies
-  every row of a pull request that changes `scripts/mathlib-moves.d/` at its
-  exact merge, the record stays empty: a move of an index page gets no row, and
-  its old address no notice.
+- **No row is added until that check exists.** As an interim policy, until a
+  required check verifies every row of a pull request that changes
+  `scripts/mathlib-moves.d/` at its exact merge, the record stays empty: a move
+  of an index page gets no row, and its old address no notice.
+- **The history read grows with `main`.** Judging a nonempty record reads
+  `main`'s whole first-parent chain down to the floor, without blobs: about
+  33,000 commits, 55 MB and a quarter of a minute when this was written, and
+  about 3,000 commits more a day. It is bounded per judgement (15 minutes of
+  git commands, 10 for any one), and beyond that the rows are unresolved. A
+  trusted checkpoint would bound it by the history since then, as a follow-up:
+  a commit of `main`'s first-parent chain recorded with the record's complete
+  earlier state, every path occupied before it and how, the rows admitted
+  with their reservations, and access to their witnesses. It would not replace
+  that proof of occupancy and of the witnesses, only carry it.
 
 ## Building
 

@@ -211,6 +211,13 @@ def make_site(root: Path) -> Path:
     return site
 
 
+def copy_site(out: Path, copy: Path) -> Path:
+    """A copy of a built site with the receipt of its notices next to it, as build leaves them."""
+    shutil.copytree(out, copy)
+    shutil.copy(pages.receipt_path(out), pages.receipt_path(copy))
+    return copy
+
+
 def quiet_build(*args, **kwargs):
     with contextlib.redirect_stdout(io.StringIO()):
         return pages.build(*args, **kwargs)
@@ -267,8 +274,7 @@ class MathlibPagesTests(unittest.TestCase):
 
     def tampered(self, edit) -> list[str]:
         with tempfile.TemporaryDirectory() as directory:
-            copy = Path(directory) / "out"
-            shutil.copytree(self.out, copy)
+            copy = copy_site(self.out, Path(directory) / "out")
             edit(copy)
             return pages.check(self.site, self.graph, copy)
 
@@ -2083,9 +2089,14 @@ class MoveNoticeSiteTests(unittest.TestCase):
                        mock.patch.object(pages, "RECORD_ROOT", cls.repo.root)]
         for patch in cls.patches:
             patch.start()
+        cls.root = root
         cls.out, cls.bare = root / "out", root / "bare"
         cls.report = quiet_build(cls.site, cls.graph, cls.out, MKDOCS)
         quiet_build(cls.site, cls.graph, cls.bare, MKDOCS, record=root / "no-record")
+        cls.builds = {None: cls.out}
+        # The pull requests' runs: one whose record is main's (its base the head), one that adds the fragment.
+        for base in (cls.head, cls.later):
+            cls.built(base)
 
     @classmethod
     def tearDownClass(cls):
@@ -2093,12 +2104,23 @@ class MoveNoticeSiteTests(unittest.TestCase):
             patch.stop()
         cls.directory.cleanup()
 
-    def tampered(self, edit) -> list[str]:
-        with tempfile.TemporaryDirectory() as directory:
-            copy = Path(directory) / "out"
-            shutil.copytree(self.out, copy)
+    @classmethod
+    def built(cls, base: str | None) -> Path:
+        """The site built as a run whose pull request has the base ``base`` builds it (main's run for None)."""
+        if base not in cls.builds:
+            cls.builds[base] = cls.root / f"out-{base[:12]}"
+            quiet_build(cls.site, cls.graph, cls.builds[base], MKDOCS, pull_request=base)
+        return cls.builds[base]
+
+    def tampered(self, edit, base: str | None = None, *patches) -> list[str]:
+        """What check finds in a copy of the site built for ``base``, edited by ``edit``, checked for that base with
+        ``patches`` applied."""
+        with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
+            copy = copy_site(self.built(base), Path(directory) / "out")
             edit(copy)
-            return pages.check(self.site, self.graph, copy)
+            for patch in patches:
+                stack.enter_context(patch)
+            return pages.check(self.site, self.graph, copy, pull_request=base)
 
     def test_the_build_writes_a_notice_at_each_honoured_route_no_page_holds(self):
         moves = self.report["moves"]
@@ -2165,54 +2187,69 @@ class MoveNoticeSiteTests(unittest.TestCase):
             index.write_text(json.dumps(search))
 
         errors = self.tampered(missing)
-        self.assertTrue(any(e.startswith(f"{notice}: missing") for e in errors), errors)
+        self.assertTrue(any(e.startswith(f"{notice}: missing, a notice of the build's receipt") for e in errors),
+                        errors)
         errors = self.tampered(stray)
-        self.assertTrue(any("stray/index.html: a notice that no verified row" in e for e in errors), errors)
+        self.assertTrue(any("stray/index.html: a notice that the build's receipt does not list" in e for e in errors),
+                        errors)
         errors = self.tampered(disagreeing)
-        self.assertTrue(any(e == f"{notice}: not the notice its verified row gives" for e in errors), errors)
+        self.assertTrue(any(e == f"{notice}: not the notice of the build's receipt" for e in errors), errors)
         self.assertTrue(any(e.startswith(f"{notice}: its script is ['../index.html']") for e in errors), errors)
         errors = self.tampered(searched)
         self.assertTrue(any("is a notice, which stays out of search" in e for e in errors), errors)
 
+    def foreign(self, directory: str) -> Path:
+        """The fixture graph as another commit's artifact."""
+        graph = Path(directory) / "graph"
+        shutil.copytree(self.graph, graph)
+        stats = json.loads((graph / "stats.json").read_text())
+        stats["versions"]["atlas_commit"] = "c" * 40
+        (graph / "stats.json").write_text(json.dumps(stats))
+        return graph
+
     def test_a_pull_request_s_check_takes_only_its_own_run_s_graph(self):
-        # CI's same-run artifact: its producer is the checkout's HEAD. On a pull request that changes the record (its
-        # base before the fragment), a graph of another commit is refused, whatever it holds.
+        # CI's same-run artifact: its producer is the checkout's HEAD. On a pull request, whether or not it changes the
+        # record, a graph of another commit is refused, whatever it holds; so is it with same_run, as on main's CI runs.
+        # Only an offline replay takes it, labelled, and certifies nothing.
         with tempfile.TemporaryDirectory() as directory:
-            graph = Path(directory) / "graph"
-            shutil.copytree(self.graph, graph)
-            stats = json.loads((graph / "stats.json").read_text())
-            stats["versions"]["atlas_commit"] = "c" * 40
-            (graph / "stats.json").write_text(json.dumps(stats))
-            errors = pages.check(self.site, graph, self.out, pull_request=self.later)
+            graph = self.foreign(directory)
+            runs = {"changes the record": pages.check(self.site, graph, self.built(self.later),
+                                                      pull_request=self.later),
+                    "unrelated": pages.check(self.site, graph, self.built(self.head), pull_request=self.head),
+                    "main's CI run": pages.check(self.site, graph, self.out, same_run=True)}
             notes: list[str] = []
-            unrelated = pages.check(self.site, graph, self.out, pull_request=self.head, notes=notes)
-        self.assertTrue(any("not of this checkout's HEAD" in error for error in errors), errors)
-        # Its universe unknown, the record is unresolved, on lines of their own; the wrong producer is an error.
+            replay = pages.check(self.site, graph, self.out, offline=True, notes=notes)
+        for name, errors in runs.items():
+            with self.subTest(run=name):
+                self.assertTrue(any("not of this checkout's HEAD" in error and not error.startswith(pages.NOT_CERTIFIED)
+                                    for error in errors), errors)
+        # Its universe unknown, the record is unresolved, on lines of their own, where the pull request changes it.
         self.assertTrue(any(error.startswith(f"{pages.NOT_CERTIFIED}prior record unresolved: the graph's producer "
-                                             "commit cccccccccccc") for error in errors), errors)
-        # Nothing is verified on a graph of unknown universe: the notices the build wrote have no verified row behind
-        # them here, which this check, its record unresolved, cannot settle: not certified.
-        self.assertTrue(any(error.startswith(f"{pages.NOT_CERTIFIED}unresolved: ") and "a notice that no verified row"
-                            in error for error in errors), errors)
-        # A pull request that does not change the record (its base the head) fails on none of this: warnings alone.
-        self.assertEqual(unrelated, [])
-        self.assertTrue(any("not of this checkout's HEAD" in note for note in notes), notes)
-        self.assertTrue(any("a notice that no verified row" in note for note in notes), notes)
+                                             "commit cccccccccccc") for error in runs["changes the record"]))
+        # The offline replay: no error of identity, the label in the notes; the site and the graph still disagree
+        # (the fixture site is the head's), which no mode lets pass.
+        self.assertFalse([error for error in replay if "not of this checkout's HEAD" in error], replay)
+        self.assertTrue(any(note.startswith("offline replay: the graph is of cccccccccccc") for note in notes), notes)
+        self.assertTrue(any(error.startswith("the site is ATLAS") for error in replay), replay)
         self.assertEqual(pages.check(self.site, self.graph, self.out), [])
 
-    def run_check(self, base: str, *patches) -> tuple[int, str]:
-        """check as a pull request's run makes it, its base ``base`` read from the event: its status and output."""
+    def run_check(self, base: str | None, *patches, argv: tuple[str, ...] = (), ci: bool = False,
+                  out: Path | None = None) -> tuple[int, str]:
+        """check as a run makes it, a pull request's when ``base`` is given (read from the event), on the site built for
+        that run unless ``out`` says: its status and output. ``ci`` sets GITHUB_ACTIONS."""
+        site = out or self.built(base)
         with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as stack:
             event = Path(directory) / "event.json"
             event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}))
             printed = io.StringIO()
-            stack.enter_context(mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request",
-                                                             "GITHUB_EVENT_PATH": str(event)}))
+            environment = {"GITHUB_EVENT_PATH": str(event), "GITHUB_ACTIONS": "true" if ci else "false",
+                           "GITHUB_EVENT_NAME": "pull_request" if base is not None else "schedule"}
+            stack.enter_context(mock.patch.dict(os.environ, environment))
             for patch in patches:
                 stack.enter_context(patch)
             stack.enter_context(contextlib.redirect_stdout(printed))
             stack.enter_context(contextlib.redirect_stderr(printed))
-            status = pages.main(["check", str(self.site), str(self.graph), str(self.out)])
+            status = pages.main(["check", *argv, str(self.site), str(self.graph), str(site)])
         return status, printed.getvalue()
 
     def test_a_pull_request_that_does_not_change_the_record_never_fails_on_main_s_rows(self):
@@ -2231,20 +2268,20 @@ class MoveNoticeSiteTests(unittest.TestCase):
 
         for base in (self.head, self.later):
             with self.subTest(base=base):
-                status, text = self.run_check(base)
+                status, text = self.run_check(base, ci=True)
                 self.assertEqual(status, 0, text)
                 self.assertNotIn("not certified", text)
-        status, text = self.run_check(self.head, history)
+        status, text = self.run_check(self.head, history, ci=True)
         self.assertEqual(status, 0, text)
         lines = text.splitlines()
         self.assertIn("warning: moved index pages: unresolved: main's history cannot be read here: which paths main's "
                       "record has had cannot be established", lines)
-        self.assertTrue(any(line.startswith("warning: moved index pages: mathlib/") and "a notice that no verified row"
-                            in line and "could not judge the record on the evidence the build had" in line
-                            for line in lines), text)
+        self.assertTrue(any(line.startswith("warning: moved index pages: judged again on what this check can read, "
+                                            "the record gives other rows or notices than the build") for line in lines),
+                        text)
         self.assertNotIn("not certified", text)
         self.assertIn("Every page of the site is unchanged apart from its Mathlib links and additions", text)
-        status, text = self.run_check(self.later, history)
+        status, text = self.run_check(self.later, history, ci=True)
         self.assertEqual(status, pages.UNRESOLVED, text)
         self.assertTrue(any(line.startswith(f"{pages.NOT_CERTIFIED}prior record unresolved: main's history cannot be "
                                             "read here") for line in text.splitlines()), text)
@@ -2253,35 +2290,137 @@ class MoveNoticeSiteTests(unittest.TestCase):
         self.assertIn(f"{pages.NOT_CERTIFIED}prior record unresolved: main's record at {self.head[:12]} cannot be "
                       "read: the base's tree cannot be read here", text.splitlines())
         with mock.patch.object(pages, "pull_request_base", lambda: (None, "the base cannot be read")):
-            status, text = self.run_check(self.head)
+            status, text = self.run_check(self.head, out=self.out)
         self.assertEqual(status, pages.UNRESOLVED, text)
         self.assertIn(f"{pages.NOT_CERTIFIED}unresolved: the base cannot be read: whether the pull request changes "
                       f"{pages.MOVES} cannot be told", text.splitlines())
 
-    def test_the_notices_are_compared_only_with_a_judgement_on_the_build_s_evidence(self):
-        # A check that had to fetch what the checkout lacked may judge on other evidence than the build's: on main and
-        # on a pull request that does not change the record, a difference is then a warning; one that changes it is
-        # not certified. A settled check still refuses the difference.
-        def missing(copy):
-            (copy / pages.route_path(OLD_TOPIC)).unlink()
-
-        with tempfile.TemporaryDirectory() as directory:
-            copy = Path(directory) / "out"
-            shutil.copytree(self.out, copy)
-            missing(copy)
-            settled = pages.check(self.site, self.graph, copy)
-            with mock.patch.object(pages.MoveRecord, "fetched", property(lambda record: True)):
-                notes: list[str] = []
-                fetched = pages.check(self.site, self.graph, copy, notes=notes)
-                unrelated = pages.check(self.site, self.graph, copy, pull_request=self.head)
-                changed = pages.check(self.site, self.graph, copy, pull_request=self.later)
+    def test_the_check_holds_the_notices_to_the_build_s_receipt_whatever_it_can_read_again(self):
+        # A deleted, an extra and a misdirected notice, the last consistent in itself (its link, canonical, refresh and
+        # script name one live page, not the one its row gives), fail on main, on a pull request that does not change
+        # the record and on one that does, with main's history readable or not: what the check cannot read again
+        # never explains a site that is not the build's.
         notice = pages.route_path(OLD_TOPIC)
-        self.assertEqual(settled, [f"{notice}: missing, the notice of its verified row"])
-        self.assertEqual((fetched, unrelated), ([], []))
-        self.assertTrue(any(note.startswith(f"moved index pages: {notice}: missing") and "fetched what the checkout "
-                            "lacked" in note for note in notes), notes)
-        self.assertEqual(len(changed), 1, changed)
-        self.assertTrue(changed[0].startswith(f"{pages.NOT_CERTIFIED}unresolved: {notice}: missing"), changed)
+
+        def deleted(copy):
+            (copy / notice).unlink()
+
+        def extra(copy):
+            (copy / "mathlib/NumberTheory/stray").mkdir(parents=True)
+            shutil.copy(copy / notice, copy / "mathlib/NumberTheory/stray/index.html")
+
+        def misdirected(copy):
+            wrong = pages.Notice(OLD_TOPIC, "topic", True, "mathlib/NumberTheory/index.html", "Number theory")
+            (copy / notice).write_text(pages.notice_page(wrong), encoding="utf-8")
+
+        history = mock.patch.object(pages.History, "introductions",
+                                    side_effect=pages.Unavailable("main's history cannot be read here"))
+        # A check that tries a fetch before it reads main's chain (its origin is none, so the fetch fails).
+        walk, tried = pages.History.walk, []
+
+        def walk_after_a_fetch(found):
+            tried.append(found.tip)
+            found.fetch("--filter=blob:none", "origin", found.tip or "HEAD")
+            return walk(found)
+
+        fetching = mock.patch.object(pages.History, "walk", walk_after_a_fetch)
+        expected = {deleted: f"{notice}: missing, a notice of the build's receipt",
+                    extra: "mathlib/NumberTheory/stray/index.html: a notice that the build's receipt does not list",
+                    misdirected: f"{notice}: not the notice of the build's receipt"}
+        for base in (None, self.head, self.later):
+            for edit, error in expected.items():
+                for name, patches in (("read", ()), ("unreadable", (history,)), ("after a fetch", (fetching,))):
+                    with self.subTest(base=base, edit=edit.__name__, history=name):
+                        errors = self.tampered(edit, base, *patches)
+                        self.assertIn(error, errors)
+                        self.assertFalse(error.startswith(pages.NOT_CERTIFIED))
+        self.assertTrue(tried)
+        # The misdirected page is consistent in itself: only the receipt refuses it.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = copy_site(self.out, Path(directory) / "out")
+            misdirected(copy)
+            self.assertEqual(pages.notice_problems(notice, (copy / notice).read_text()), [])
+
+    def test_a_receipt_that_is_not_this_build_s_certifies_no_notice(self):
+        # No receipt, another build's receipt, and a receipt whose notice was changed together with the site (target,
+        # title and digest consistent): each fails, the last because its verified rows do not give that notice.
+        notice = pages.route_path(OLD_TOPIC)
+        receipt = json.loads(pages.receipt_path(self.out).read_text())
+
+        def no_receipt(copy):
+            pages.receipt_path(copy).unlink()
+
+        def other_head(copy):
+            data = {**receipt, "inputs": {**receipt["inputs"], "head": "d" * 40}}
+            pages.receipt_path(copy).write_text(json.dumps(data))
+
+        def doctored(copy):
+            wrong = pages.Notice(OLD_TOPIC, "topic", True, "mathlib/NumberTheory/index.html", "Number theory")
+            page = pages.notice_page(wrong)
+            (copy / notice).write_text(page, encoding="utf-8")
+            data = json.loads(json.dumps(receipt))
+            item = next(item for item in data["notices"] if item["index"] == OLD_TOPIC)
+            item.update(pages.notice_fields(wrong), sha256=hashlib.sha256(page.encode()).hexdigest())
+            pages.receipt_path(copy).write_text(json.dumps(data))
+
+        errors = self.tampered(no_receipt)
+        self.assertTrue(any("the build's receipt of its notices cannot be read" in e for e in errors), errors)
+        self.assertTrue(any(e.endswith("a notice that the build's receipt does not list") for e in errors), errors)
+        errors = self.tampered(other_head)
+        self.assertTrue(any("not this build's receipt: its head is 'dddddddddddd" in e for e in errors), errors)
+        errors = self.tampered(doctored)
+        self.assertTrue(any(e.endswith("its notices are not the ones its verified rows give on its live plan")
+                            for e in errors), errors)
+        self.assertFalse([e for e in errors if "not the notice of the build's receipt" in e], errors)
+
+    def test_a_change_of_evidence_between_build_and_check_with_the_site_intact(self):
+        # The build read main's history and the check cannot (loss), or the build could not and the check can
+        # (recovery): the site is the build's, so main and a pull request that does not change the record pass with a
+        # warning; a pull request that changes it is not certified (exit 4), never refused.
+        history = mock.patch.object(pages.History, "introductions",
+                                    side_effect=pages.Unavailable("main's history cannot be read here"))
+        for base, status in ((None, 0), (self.head, 0), (self.later, pages.UNRESOLVED)):
+            with self.subTest(change="loss", base=base):
+                found, text = self.run_check(base, history, ci=True)
+                self.assertEqual(found, status, text)
+                self.assertIn("judged again on what this check can read, the record gives other rows or notices than "
+                              "the build", text)
+                self.assertNotIn("receipt does not list", text)
+        with tempfile.TemporaryDirectory() as directory:
+            for base, status in ((None, 0), (self.head, 0), (self.later, pages.UNRESOLVED)):
+                with self.subTest(change="recovery", base=base):
+                    out = Path(directory) / f"out-{base or 'main'}"
+                    with history:
+                        report = quiet_build(self.site, self.graph, out, MKDOCS, pull_request=base)
+                    self.assertEqual((report["mathlib_notices"], {row["verdict"] for row in report["moves"]["rows"]}),
+                                     (0, {"unresolved"}))
+                    found, text = self.run_check(base, ci=True, out=out)
+                    self.assertEqual(found, status, text)
+                    self.assertIn("judged again on what this check can read, the record gives other rows or notices "
+                                  "than the build", text)
+
+    def test_an_offline_replay_is_labelled_and_refused_in_ci(self):
+        with tempfile.TemporaryDirectory() as directory:
+            graph = self.foreign(directory)
+            site = Path(directory) / "site"
+            shutil.copytree(self.site, site)
+            (site / "publication.json").write_text(json.dumps({"git_ref": "c" * 40}))
+            out = Path(directory) / "out"
+            quiet_build(site, graph, out, MKDOCS, offline=True)
+            receipt = json.loads(pages.receipt_path(out).read_text())
+            self.assertEqual((receipt["inputs"]["offline_replay"], receipt["inputs"]["graph_producer"]),
+                             (True, "c" * 40))
+            printed = io.StringIO()
+            for ci, expected in ((False, pages.ADVISORY), (True, pages.USAGE)):
+                with self.subTest(ci=ci), mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true" if ci else "false",
+                                                                       "GITHUB_EVENT_NAME": "schedule"}), \
+                        contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+                    self.assertEqual(pages.main(["check", "--offline-replay", str(site), str(graph), str(out)]),
+                                     expected, printed.getvalue())
+            self.assertIn("offline replay: the graph is of cccccccccccc", printed.getvalue())
+            self.assertIn("this check certifies nothing (exit 3)", printed.getvalue())
+            self.assertIn("--offline-replay compares other inputs and certifies nothing: it is not for CI",
+                          printed.getvalue())
 
     def test_both_route_forms_lead_to_the_live_page_from_every_prefix(self):
         self.assertEqual(len(self.report["moves"]["notices"]), 2)
@@ -2654,6 +2793,28 @@ class HistoryFetchTests(unittest.TestCase):
         return subprocess.run(["git", "-C", str(clone), "rev-list", "--first-parent", "HEAD"], capture_output=True,
                               text=True, check=True).stdout.split()
 
+    @staticmethod
+    def depth(clone: Path) -> tuple[str, int]:
+        """A shallow checkout's boundary and how many commits it holds."""
+        listing = subprocess.run(["git", "-C", str(clone), "rev-list", "HEAD"], capture_output=True, text=True,
+                                 check=True).stdout.split()
+        return (clone / ".git" / "shallow").read_text(), len(listing)
+
+    @staticmethod
+    @contextlib.contextmanager
+    def fetches():
+        """The fetches the script makes meanwhile, each by its arguments."""
+        made: list[tuple[str, ...]] = []
+        run = pages.git_run
+
+        def spy(where, *arguments, timeout=None):
+            if arguments[:1] == ("fetch",):
+                made.append(arguments)
+            return run(where, *arguments, timeout=timeout)
+
+        with mock.patch.object(pages, "git_run", spy):
+            yield made
+
     def test_a_date_bound_would_stop_short_so_the_whole_history_is_fetched(self):
         # A branch merged into main holds a commit older than every commit of main since the floor. A fetch bounded by
         # a date before the floor stops main's chain at the merge, short of the floor, though every commit on it is
@@ -2673,10 +2834,10 @@ class HistoryFetchTests(unittest.TestCase):
                         "--shallow-since=2026-11-09T00:00:00Z", "origin", tip], check=True)
         self.assertNotIn(c0, self.chain(dated))
         shallow = self.clone(bare, "main", 1, "shallow")
-        with mock.patch.object(pages, "PAGES_SINCE", c0):
+        with mock.patch.object(pages, "PAGES_SINCE", c0), self.fetches() as made:
             history = pages.History(shallow, tip)
-            self.assertEqual((history.chain_problem(), history.at(c0), history.at(tip), history.fetched),
-                             (None, 0, 3, True))
+            self.assertEqual((history.chain_problem(), history.at(c0), history.at(tip)), (None, 0, 3))
+        self.assertEqual(made, [("fetch", "--quiet", "--no-tags", "--filter=blob:none", "--unshallow", "origin", tip)])
         self.assertIn(c0, self.chain(shallow))
 
     def delayed(self) -> tuple[Repo, str, str, str, str]:
@@ -2713,39 +2874,62 @@ class HistoryFetchTests(unittest.TestCase):
         for depth in (1, 2):
             with self.subTest(depth=depth):
                 clone = self.clone(bare, "merge", depth, f"depth-{depth}")
-                with mock.patch.object(pages, "PAGES_SINCE", c0):
+                with mock.patch.object(pages, "PAGES_SINCE", c0), self.fetches() as made:
                     record = pages.MoveRecord(MODULES, checkout=clone, base=base, strict=None)
-                self.assertEqual((record.touched, record.strict, record.fetched), (True, True, True))
+                self.assertEqual((record.touched, record.strict), (True, True))
+                self.assertTrue(any("--unshallow" in fetch for fetch in made), made)
                 self.assertEqual([(v.row.where, v.state) for v in record.verdicts],
                                  [(f"{pages.MOVES}/20261127T000000Z-delayed.jsonl:1", "verified")])
                 self.assertEqual((record.errors, record.unresolved), ([reused], []))
                 self.assertIn(c0, self.chain(clone))
-        with mock.patch.object(pages, "PAGES_SINCE", c0):
+        with mock.patch.object(pages, "PAGES_SINCE", c0), self.fetches() as made:
             whole = pages.MoveRecord(MODULES, checkout=repo.root, base=base, strict=None)
-        self.assertEqual(([v.state for v in whole.verdicts], whole.errors, whole.fetched),
-                         (["verified"], [reused], False))
+        self.assertEqual(([v.state for v in whole.verdicts], whole.errors, made), (["verified"], [reused], []))
 
-    def test_a_pull_request_without_fragments_fetches_nothing(self):
-        # Neither the base nor the merge commit has a fragment: with the merge commit's parents (fetch-depth 2) the base
-        # is read where it is and nothing is fetched; with the merge commit alone, the base by its id, and no history.
+    def test_the_command_line_on_an_empty_record_fetches_no_history(self):
+        # A pull request's run as CI makes it: build, then check with its advice, on the merge commit, the record empty
+        # at the base and at the head. With the merge commit's parents (fetch-depth 2) nothing is fetched and the
+        # checkout keeps its depth; with the merge commit alone, the base by its id once, and never main's history.
         repo = Repo(self.work / "repo")
-        c0 = repo.commit(START)
-        base = repo.commit(MOVED)
+        repo.files["lake-manifest.json"] = manifest(REV)
+        c0 = repo.commit(EARLIER)
+        base = repo.commit(LATER)
         repo.git("checkout", "-q", "-b", "pull")
-        repo.commit(taxonomy({"f": [], "g": [], "h": []}, {"Alpha": ("S/h", ALPHA), "Beta": ("S/g", BETA)}))
+        repo.commit({**LATER, "note": "a change outside the record"})
         repo.git("checkout", "-q", "-b", "merge", base)
         repo.git("merge", "-q", "--no-ff", "-m", "merge", "pull")
+        merge = repo.git("rev-parse", "HEAD")
         bare = self.origin(repo)
-        for depth, fetched in ((2, False), (1, True)):
+        graph, site = make_graph(self.work), make_site(self.work)
+        stamp(graph, site, merge)
+        event = self.work / "event.json"
+        event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}))
+        for depth in (2, 1):
             with self.subTest(depth=depth):
-                clone = self.clone(bare, "merge", depth, f"depth-{depth}")
-                store = pages.object_store(clone)
-                with mock.patch.object(pages, "PAGES_SINCE", c0):
-                    record = pages.MoveRecord(MODULES, checkout=clone, base=base, strict=None)
-                self.assertEqual((record.touched, record.strict, record.verdicts, record.errors, record.unresolved),
-                                 (False, False, [], [], []))
-                self.assertEqual((record.fetched, pages.object_store(clone) != store), (fetched, fetched))
-                self.assertEqual(len(self.chain(clone)), depth)
+                clone = self.clone(bare, "merge", depth, f"cli-{depth}")
+                before = self.depth(clone)
+                out, printed = self.work / f"site-full-{depth}", io.StringIO()
+                with contextlib.ExitStack() as stack:
+                    stack.enter_context(mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request",
+                                                                     "GITHUB_EVENT_PATH": str(event),
+                                                                     "GITHUB_ACTIONS": "true"}))
+                    for name, value in (("TAXONOMY", clone / "scripts" / "taxonomy.json"), ("PAGES_SINCE", c0),
+                                        ("RECORD_ROOT", clone)):
+                        stack.enter_context(mock.patch.object(pages, name, value))
+                    made = stack.enter_context(self.fetches())
+                    stack.enter_context(contextlib.redirect_stdout(printed))
+                    stack.enter_context(contextlib.redirect_stderr(printed))
+                    statuses = (pages.main(["build", str(site), str(graph), str(out)]),
+                                pages.main(["check", str(site), str(graph), str(out)]))
+                self.assertEqual(statuses, (0, 0), printed.getvalue())
+                after = self.depth(clone)
+                self.assertFalse([fetch for fetch in made if "--unshallow" in fetch or "--depth=1" not in fetch], made)
+                if depth == 2:
+                    self.assertEqual((made, after), ([], before))
+                else:
+                    self.assertEqual(made, [("fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none",
+                                             "origin", base)])
+                    self.assertEqual(after[1], before[1])
 
     def test_a_chain_that_cannot_be_established_is_unresolved_never_fresh(self):
         # The floor out of reach (origin gone) or the fetch out of time: which fragments are new is unknown, never
@@ -2761,7 +2945,8 @@ class HistoryFetchTests(unittest.TestCase):
                 return subprocess.CompletedProcess(arguments, 1, b"", b"timed out after 600 seconds")
             return run(where, *arguments, timeout=timeout)
 
-        for name, broken in (("unreachable", None), ("timed out", mock.patch.object(pages, "git_run", timed_out))):
+        for name, broken in (("unreachable", None), ("timed out", mock.patch.object(pages, "git_run", timed_out)),
+                             ("budget spent", mock.patch.object(pages, "HISTORY_BUDGET", 0))):
             with self.subTest(name=name), contextlib.ExitStack() as stack:
                 clone = self.clone(bare, "merge", 2, f"broken-{name.replace(' ', '-')}")
                 if broken is None:
@@ -2771,12 +2956,13 @@ class HistoryFetchTests(unittest.TestCase):
                     stack.enter_context(broken)
                 stack.enter_context(mock.patch.object(pages, "PAGES_SINCE", c0))
                 record = pages.MoveRecord(MODULES, checkout=clone, base=base, strict=None)
+                # A spent budget leaves even the base unread: whether the record changed is unknown, so strict.
                 self.assertEqual((record.touched, record.strict, record.fresh_known, record.errors),
-                                 (True, True, False, []))
+                                 (None if name == "budget spent" else True, True, False, []))
                 self.assertTrue(record.unresolved)
                 self.assertEqual({v.state for v in record.verdicts}, {"unresolved"})
-                self.assertTrue(any("is not on the first-parent chain" in reason for _, reason in record.unresolved),
-                                record.unresolved)
+                cause = "may take in all are spent" if name == "budget spent" else "is not on the first-parent chain"
+                self.assertTrue(any(cause in reason for _, reason in record.unresolved), record.unresolved)
                 printed = io.StringIO()
                 with mock.patch.object(pages, "RECORD_ROOT", clone), contextlib.redirect_stdout(printed), \
                         contextlib.redirect_stderr(printed):

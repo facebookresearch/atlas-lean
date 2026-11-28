@@ -317,9 +317,9 @@ scripts/build_mathlib_pages.py moves --base origin/main --graph <mathlib-graph>
 --write <slug>`, and, when CI does not build the site, carries in its text the
 receipt of `check-moves --base <base> --graph <mathlib-graph>` for its exact
 head ([Moved index pages](mathlib-pages.md#moved-index-pages)). Not yet,
-though: until a required check verifies each row where it merges, no row is
-added, the record stays empty, and the old address of a moved index page gets
-no notice.
+though: as an interim policy, until a required check verifies each row where it
+merges, no row is added, the record stays empty, and the old address of a moved
+index page gets no notice.
 
 #### Expanding a node
 
@@ -495,9 +495,9 @@ Module pages never move, but a taxonomy change can move an index page. A row
 of `scripts/mathlib-moves.d/`, verified on the run's graph where it was
 introduced, keeps a notice at the old address; a row that cannot be verified
 there keeps none and never moves a live page
-([Moved index pages](mathlib-pages.md#moved-index-pages)). The record stays
-empty until a required check verifies each row where it merges
-([Moving a page](#moving-a-page)).
+([Moved index pages](mathlib-pages.md#moved-index-pages)). As an interim
+policy, the record stays empty until a required check verifies each row where it
+merges ([Moving a page](#moving-a-page)).
 
 ## Maintaining articles
 
