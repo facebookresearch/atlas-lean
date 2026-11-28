@@ -41,6 +41,12 @@ $\sigma \in K$ and every $\tau \subseteq \sigma$, we have $\tau \in K$. -/
 def IsSimplicialComplex (K : Finset (Finset ℕ)) : Prop :=
   ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K
 
+/-- **Downward-closure criterion.** A finite family of finite sets of natural numbers is a
+simplicial complex exactly when every subset of each member also belongs to the family. -/
+theorem isSimplicialComplex_iff {K : Finset (Finset ℕ)} :
+    IsSimplicialComplex K ↔ ∀ σ ∈ K, ∀ τ ⊆ σ, τ ∈ K :=
+  Iff.rfl
+
 /-- **Faces with a given number of vertices.** For a finite family $K$ of finite subsets of
 $\mathbb{N}$ and $k \in \mathbb{N}$, the faces of $K$ with $k$ vertices are the members
 $\sigma \in K$ with exactly $k$ elements (the faces of dimension $k - 1$). -/
