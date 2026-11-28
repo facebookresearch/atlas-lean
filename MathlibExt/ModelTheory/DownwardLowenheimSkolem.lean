@@ -22,7 +22,9 @@ namespace Cslib.Logic.DownwardLSWanted
 open FirstOrder FirstOrder.Language Cardinal
 
 /-- Downward Löwenheim–Skolem: every theory in a countable language with an infinite
-model has a countably infinite model. The countability of the language is necessary:
+model whose carrier lies in `Type 0` has a countably infinite model.
+
+The countability of the language is necessary:
 a language with uncountably many constants together with axioms saying every two
 distinct constants are unequal has an infinite model but no countable model. The
 upward direction is Mathlib's
