@@ -12,7 +12,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 
-/-! # Tests for the Bradley–Zhao quasi-shuffle product -/
+/-! # Tests for the general and Bradley–Zhao quasi-shuffle products -/
 
 open Finset PowerSeries
 
@@ -74,5 +74,59 @@ example : bzQMZV [2] * bzQMZV [2] = bzQMZV [2, 2] + bzQMZV [2, 2] + bzQMZV [4] +
   rw [bzQMZV_mul_eq_sum_quasiShuffle [2] [2] (by decide) (by decide) (by decide) (by decide),
     shuffle_two_two]
   simp [add_assoc]
+
+section GeneralQuasiShuffle
+
+local notation "a" => ((1, Polynomial.X) : ℕ × Polynomial ℚ)
+local notation "c" => ((2, Polynomial.X ^ 2) : ℕ × Polynomial ℚ)
+local notation "merge" =>
+  (fun (b d : ℕ × Polynomial ℚ) => [(Prod.fst b + Prod.fst d, Prod.snd b * Prod.snd d)])
+
+private lemma singleton_shuffle : quasiShuffle merge [a] [a] = [[a, a], [a, a], [c]] := by
+  rw [quasiShuffle_singletons, pow_two]
+  rfl
+
+private lemma coeff_one_inv_one_sub_X : coeff 1 ((1 - X : ℚ⟦X⟧)⁻¹) = 1 := by
+  simpa using coeff_one_inv_one_sub_X_pow (m := 1) (by decide)
+
+-- Compute the word evaluations separately, without using the multiplication formula.
+private lemma general_low_coefficients :
+    coeff 0 (qMZV [a]) = 0 ∧ coeff 1 (qMZV [a]) = 1 ∧ coeff 2 (qMZV [a]) = 2 ∧
+    coeff 2 (qMZV [a, a]) = 0 ∧ coeff 3 (qMZV [a, a]) = 1 ∧
+    coeff 2 (qMZV [c]) = 1 ∧ coeff 3 (qMZV [c]) = 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    rw [coeff_qMZV_eq_coeff_partial _ (by simp [Polynomial.coeff_X_pow]) (M := 5) (by decide)]
+    norm_num [qMZVPartial_cons, qMZVPartial_nil, ← Ico_add_one_left_eq_Ioo,
+      sum_Ico_eq_sum_range, sum_range_succ, ← pow_mul, mul_assoc, coeff_X_pow_mul',
+      coeff_one_pow, coeff_one_mul, coeff_zero_eq_constantCoeff, constantCoeff_inv,
+      coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
+  rw [← PowerSeries.inv_pow, coeff_one_pow]
+  norm_num [coeff_one_inv_one_sub_X, constantCoeff_inv]
+
+example : coeff 2 (qMZV [a] * qMZV [a]) = 1 ∧ coeff 3 (qMZV [a] * qMZV [a]) = 4 := by
+  obtain ⟨h₀, h₁, h₂, _⟩ := general_low_coefficients
+  constructor <;> rw [coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk] <;>
+    norm_num [sum_range_succ, h₀, h₁, h₂]
+
+-- Both orderings occur, even when the input letters are equal.
+example : coeff 2 ((quasiShuffle merge [a] [a]).map qMZV).sum = 1 ∧
+    coeff 3 ((quasiShuffle merge [a] [a]).map qMZV).sum = 4 := by
+  obtain ⟨_, _, _, h₂, h₃, h₄, h₅⟩ := general_low_coefficients
+  constructor <;> norm_num [singleton_shuffle, h₂, h₃, h₄, h₅]
+
+-- The two computations at cutoffs 3 and 5 retain the same degree-two terms.
+example : coeff 2 (qMZVPartial [a] 3) = 2 ∧ coeff 2 (qMZVPartial [a] 5) = 2 := by
+  constructor <;>
+    norm_num [qMZVPartial_cons, qMZVPartial_nil, ← Ico_add_one_left_eq_Ioo,
+      sum_Ico_eq_sum_range, sum_range_succ, coeff_X_pow_mul', coeff_zero_eq_constantCoeff,
+      constantCoeff_inv, coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
+
+example : qMZV [a] * qMZV [a] = qMZV [a, a] + qMZV [a, a] + qMZV [c] := by
+  rw [qMZV_mul_eq_sum_quasiShuffle [a] [a] (by simp) (by simp) (by simp) (by simp),
+    singleton_shuffle]
+  simp [add_assoc]
+
+end GeneralQuasiShuffle
 
 end MetaMathlibExt
