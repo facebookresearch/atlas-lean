@@ -63,7 +63,7 @@ example : (tensorPowObjThreeRightIso (C := Type) Bool).hom (true, false, true) =
     (((PUnit.unit, true), false), true) := rfl
 
 /-- The option monad. -/
-abbrev T : Monad Type := Monad.ofTypeMonad Option
+abbrev T : Monad Type := ofTypeMonad Option
 
 /-- The standard identity-functor intertwiner uses the actual functor unitors. -/
 def e : T.toFunctor ⋙ 𝟭 Type ≅ 𝟭 Type ⋙ T.toFunctor :=
@@ -92,5 +92,7 @@ example : (mapTensorPowObjIso (ModuleCat.free ℚ) Bool 1).hom
     (Functor.OplaxMonoidal.η (ModuleCat.free ℚ) ⊗ₘ 𝟙 _))
       (ModuleCat.freeMk (PUnit.unit, true)) = _
   simp
+  exact congrArg (fun z : ℚ => z ⊗ₜ[ℚ] ModuleCat.freeMk true)
+    (ModuleCat.free_η_freeMk (R := ℚ) PUnit.unit)
 
 end MathlibExtTest.CategoryTheory.Monoidal.TensorPowerTransportClients
