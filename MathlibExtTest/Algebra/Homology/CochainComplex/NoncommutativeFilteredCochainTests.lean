@@ -95,11 +95,9 @@ private def moduleDiagram : J ⥤ C where
   obj _ := V
   map {X Y} a := if (a : T) = (0 : T) then e else 𝟙 V
   map_id X := by
-    change (if (1 : T) = 0 then e else 𝟙 V) = 𝟙 V
-    simp
+    simp [SingleObj.id_as_one]
   map_comp {X Y Z} a b := by
-    change (if @Mul.mul T (inferInstance : Mul T) (b : T) (a : T) = (0 : T) then e else 𝟙 V) =
-      (if (a : T) = (0 : T) then e else 𝟙 V) ≫ (if (b : T) = (0 : T) then e else 𝟙 V)
+    rw [SingleObj.comp_as_mul]
     fin_cases a <;> fin_cases b <;> simp [e_square]
 
 private lemma invariant (s : Cocone moduleDiagram) :
@@ -160,15 +158,13 @@ private def diagram : J ⥤ CochainComplex C ℤ where
   obj _ := K
   map {X Y} a := if (a : T) = (0 : T) then ke else 𝟙 K
   map_id X := by
-    change (if (1 : T) = 0 then ke else 𝟙 K) = 𝟙 K
-    simp
+    simp [SingleObj.id_as_one]
   map_comp {X Y Z} a b := by
     have hh : ke ≫ ke = ke := by
       apply HomologicalComplex.hom_ext
       intro n
       exact e_square
-    change (if @Mul.mul T (inferInstance : Mul T) (b : T) (a : T) = (0 : T) then ke else 𝟙 K) =
-      (if (a : T) = (0 : T) then ke else 𝟙 K) ≫ (if (b : T) = (0 : T) then ke else 𝟙 K)
+    rw [SingleObj.comp_as_mul]
     fin_cases a <;> fin_cases b <;> simp [hh]
 
 private def cocone : Cocone diagram where
@@ -207,12 +203,7 @@ private def desc (s : Cocone diagram) : L ⟶ s.pt where
       exact h.trans zero_comp
     change π ≫ (moduleIsColimit.desc (evaluated s n) ≫ s.pt.d n m) =
       π ≫ ((0 : W ⟶ W) ≫ moduleIsColimit.desc (evaluated s m))
-    calc
-      _ = (π ≫ moduleIsColimit.desc (evaluated s n)) ≫ s.pt.d n m :=
-        (Category.assoc _ _ _).symm
-      _ = (s.ι.app j).f n ≫ s.pt.d n m := congrArg (fun a => a ≫ s.pt.d n m) hfac
-      _ = (0 : V ⟶ s.pt.X m) := hcomm
-      _ = _ := by rw [zero_comp, comp_zero]
+    rw [← Category.assoc, hfac, hcomm, zero_comp, comp_zero]
 
 private def isColimit : IsColimit cocone where
   desc := desc
