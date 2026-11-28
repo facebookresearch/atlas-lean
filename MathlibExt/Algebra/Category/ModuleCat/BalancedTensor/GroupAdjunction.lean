@@ -51,8 +51,10 @@ def groupCurry (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R) (I : AddComm
   letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   letI := ChainComplex.homGroupModule R N I
   refine { toFun := fun m => AddCommGrpCat.ofHom ?_, map_add' := ?_, map_smul' := ?_ }
-  · refine { toFun := fun n => f.hom (TensorProduct.Balanced.mk ℤ R M N m n),
-      map_zero' := ?_, map_add' := ?_ }
+  · refine
+      { toFun := fun n => f.hom (TensorProduct.Balanced.mk ℤ R M N m n)
+        map_zero' := ?_
+        map_add' := ?_ }
     · rw [map_zero, map_zero]
     · intro n n'
       rw [map_add, f.hom.map_add]
@@ -85,7 +87,16 @@ def groupUncurry (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R) (I : AddCo
   letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   letI := ChainComplex.homGroupModule R N I
   let p : M →ₗ[ℤ] N →ₗ[ℤ] I :=
-    { toFun := fun m => (g m).hom.toIntLinearMap
+    { toFun := fun m =>
+        { toFun := fun n => (g m).hom n
+          map_add' := (g m).hom.map_add
+          map_smul' := by
+            intro z n
+            let h : N →+ I :=
+              { toFun := fun n => (g m).hom n
+                map_zero' := (g m).hom.map_zero
+                map_add' := (g m).hom.map_add }
+            simpa only [Int.cast_id, RingHom.id_apply] using map_intCast_smul h ℤ ℤ z n }
       map_add' := by
         intro m m'
         apply LinearMap.ext
@@ -201,8 +212,8 @@ theorem groupCurry_naturality_source {M M' : ModuleCat.{v} Rᵐᵒᵖ}
     letI := ChainComplex.homGroupModule R N I
     groupCurry R M' N I (((groupBifunctor R).map a).app N ≫ f) =
       (groupCurry R M N I f).comp a.hom := by
-  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-  letI := ChainComplex.homGroupModule R N I
+  let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+  let := ChainComplex.homGroupModule R N I
   apply LinearMap.ext
   intro m
   apply AddCommGrpCat.hom_ext
@@ -225,10 +236,10 @@ theorem groupCurry_naturality_coefficient (M : ModuleCat.{v} Rᵐᵒᵖ)
     letI := ChainComplex.homGroupModule R N' I
     groupCurry R M N' I (((groupBifunctor R).obj M).map a ≫ f) =
       (homGroupPrecomp R a I).comp (groupCurry R M N I f) := by
-  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-  letI : Module ℤ N' := Module.compHom N' (algebraMap ℤ R)
-  letI := ChainComplex.homGroupModule R N I
-  letI := ChainComplex.homGroupModule R N' I
+  let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+  let : Module ℤ N' := Module.compHom N' (algebraMap ℤ R)
+  let := ChainComplex.homGroupModule R N I
+  let := ChainComplex.homGroupModule R N' I
   apply LinearMap.ext
   intro m
   apply AddCommGrpCat.hom_ext
@@ -321,37 +332,42 @@ precomposition. All carriers share universe `v`, independently of the ring unive
 def groupTensorAdjunction (N : ModuleCat.{v} R) :
     (groupBifunctor R).flip.obj N ⊣ groupHomFunctor R N :=
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun M I =>
-        ((groupTensorHomEquiv R M N I).trans
-          (ModuleCat.homAddEquiv (M := M) (N := groupHomObj R N I)).symm).toEquiv
+    { homEquiv := fun M I => by
+        letI := ChainComplex.homGroupModule R N I
+        exact
+          { toFun := fun f => ModuleCat.ofHom (groupCurry R M N I f)
+            invFun := fun g => groupUncurry R M N I g.hom
+            left_inv := fun f => (groupTensorHomEquiv R M N I).left_inv f
+            right_inv := fun g => ModuleCat.hom_ext
+              ((groupTensorHomEquiv R M N I).right_inv g.hom) }
       homEquiv_naturality_left_symm := by
         intro M' M I a g
-        letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-        letI := ChainComplex.homGroupModule R N I
+        let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+        let := ChainComplex.homGroupModule R N I
         apply groupHom_ext R M' N I
         intro m n
-        rw [groupUncurry_mk]
-        change (g.hom.comp a.hom m).hom n =
+        change (groupUncurry R M' N I (a ≫ g).hom).hom
+            (TensorProduct.Balanced.mk ℤ R M' N m n) =
           (groupUncurry R M N I g.hom).hom
             ((((groupBifunctor R).map a).app N).hom
               (TensorProduct.Balanced.mk ℤ R M' N m n))
-        rw [groupBifunctor_map_mk, groupUncurry_mk]
+        rw [groupUncurry_mk, groupBifunctor_map_mk, groupUncurry_mk]
         rfl
       homEquiv_naturality_right := by
         intro M I I' f a
-        letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-        letI := ChainComplex.homGroupModule R N I
-        letI := ChainComplex.homGroupModule R N I'
+        let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
+        let := ChainComplex.homGroupModule R N I
+        let := ChainComplex.homGroupModule R N I'
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro m
         apply AddCommGrpCat.hom_ext
         apply AddMonoidHom.ext
         intro n
-        rw [groupCurry_mk]
-        change a.hom (f.hom (TensorProduct.Balanced.mk ℤ R M N m n)) =
+        change (groupCurry R M N I' (f ≫ a) m).hom n =
           ((groupHomMap R N a).hom (groupCurry R M N I f m)).hom n
-        rw [groupHomMap_apply, groupCurry_mk] }
+        rw [groupCurry_mk, groupHomMap_apply, groupCurry_mk]
+        rfl }
 
 /-- Balanced tensor with a fixed left module is a left adjoint. -/
 instance groupTensor_isLeftAdjoint (N : ModuleCat.{v} R) :
