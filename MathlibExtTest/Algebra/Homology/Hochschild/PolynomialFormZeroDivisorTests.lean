@@ -65,15 +65,17 @@ example : form ≠ 0 := by
   intro h
   have e := congrArg readForm h
   rw [read_form, map_zero] at e
-  exact one_ne_zero e
+  exact (by decide : (1 : ZMod 6) ≠ 0) e
 
 example : (2 : k) • form ≠ 0 ∧ (3 : k) • ((2 : k) • form) = 0 := by
   constructor
   · intro h
     have e := congrArg readForm h
     rw [map_smul, read_form, map_zero] at e
-    norm_num at e
-  · rw [smul_smul]
-    norm_num
+    exact (by decide : (2 : ZMod 6) ≠ 0) e
+  · have hz : (3 : k) * (2 : k) = 0 := by
+      change (3 : ZMod 6) * (2 : ZMod 6) = 0
+      decide
+    rw [smul_smul, hz, zero_smul]
 
 end PolynomialFormZeroDivisorTests
