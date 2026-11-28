@@ -643,7 +643,7 @@ private lemma dirVec_continuous : Continuous dirVec := by
 private def supInner (K : Set Plane) (u : Plane) : ℝ :=
   sSup ((fun x : Plane => inner ℝ u x) '' K)
 
-/-- The support value is attained on `K`. -/
+/-- On a nonempty compact set `K`, the support value in every direction is attained. -/
 private lemma supInner_mem (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
     (u : Plane) : ∃ x ∈ K, inner ℝ u x = supInner K u := by
   have hcont : Continuous (fun x : Plane => inner ℝ u x) :=
@@ -656,7 +656,7 @@ private lemma supInner_mem (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
   obtain ⟨x, hxK, hxx⟩ := hmem
   exact ⟨x, hxK, hxx⟩
 
-/-- Every point of `K` lies below the support value. -/
+/-- On a nonempty compact set `K`, every point of `K` lies below the support value. -/
 private lemma supInner_ge (K : Set Plane) (hK : IsCompact K) (_hne : K.Nonempty)
     (u : Plane) (x : Plane) (hx : x ∈ K) : inner ℝ u x ≤ supInner K u := by
   have hcont : Continuous (fun x : Plane => inner ℝ u x) :=
@@ -707,7 +707,8 @@ private lemma compact_norm_bound (K : Set Plane) (hK : IsCompact K) (hne : K.Non
   · intro x hx
     exact le_csSup himg.bddAbove ⟨x, hx, rfl⟩
 
-/-- One-sided Lipschitz bound for the support function. -/
+/-- One-sided Lipschitz bound for the support function of a nonempty compact set `K`, where `C`
+bounds `‖x‖` for every `x ∈ K`. -/
 private lemma supInner_sub_le (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
     (C : ℝ) (hC : ∀ x ∈ K, ‖x‖ ≤ C) (u1 u2 : Plane) :
     supInner K u1 - supInner K u2 ≤ C * ‖u1 - u2‖ := by
@@ -725,7 +726,8 @@ private lemma supInner_sub_le (K : Set Plane) (hK : IsCompact K) (hne : K.Nonemp
     _ ≤ ‖u1 - u2‖ * C := hC1
     _ = C * ‖u1 - u2‖ := mul_comm _ _
 
-/-- The support function is Lipschitz in the direction. -/
+/-- The support function of a nonempty compact set `K` is Lipschitz in the direction, with constant
+`C` when `C` bounds `‖x‖` for every `x ∈ K`. -/
 private lemma supInner_lipschitz (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
     (C : ℝ) (hC : ∀ x ∈ K, ‖x‖ ≤ C) (u1 u2 : Plane) :
     |supInner K u1 - supInner K u2| ≤ C * ‖u1 - u2‖ := by
@@ -737,7 +739,7 @@ private lemma supInner_lipschitz (K : Set Plane) (hK : IsCompact K) (hne : K.Non
   · linarith [h21]
   · linarith [h12]
 
-/-- The support function is continuous in the direction. -/
+/-- The support function of a nonempty compact set `K` is continuous in the direction. -/
 private lemma continuous_supInner (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty) :
     Continuous (supInner K) := by
   obtain ⟨C, hC0, hC⟩ := compact_norm_bound K hK hne
@@ -751,7 +753,7 @@ private lemma continuous_supInner (K : Set Plane) (hK : IsCompact K) (hne : K.No
 private def infInner (K : Set Plane) (u : Plane) : ℝ :=
   sInf ((fun x : Plane => inner ℝ u x) '' K)
 
-/-- The infimum lies below every value on `K`. -/
+/-- On a nonempty compact set `K`, the infimum lies below every value on `K`. -/
 private lemma infInner_le (K : Set Plane) (hK : IsCompact K) (_hne : K.Nonempty)
     (u : Plane) (x : Plane) (hx : x ∈ K) : infInner K u ≤ inner ℝ u x := by
   have hcont : Continuous (fun x : Plane => inner ℝ u x) :=
@@ -760,7 +762,8 @@ private lemma infInner_le (K : Set Plane) (hK : IsCompact K) (_hne : K.Nonempty)
   have hbdd : BddBelow ((fun x : Plane => inner ℝ u x) '' K) := himg.bddBelow
   exact csInf_le hbdd ⟨x, hx, rfl⟩
 
-/-- The infimum in direction `u` is the negated supremum in direction $-u$. -/
+/-- On a nonempty compact set `K`, the infimum in direction `u` is the negated supremum in direction
+$-u$. -/
 private lemma infInner_eq_neg (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
     (u : Plane) : infInner K u = -supInner K (-u) := by
   simp only [infInner, supInner]
@@ -917,7 +920,7 @@ private lemma uvec_add_pi (i : Fin 3) (θ : ℝ) : uvec i (θ + Real.pi) = -uvec
 private def balanceFun (K : Set Plane) (θ : ℝ) : ℝ :=
   supInner K (uvec 0 θ) + supInner K (uvec 1 θ) + supInner K (uvec 2 θ)
 
-/-- `balanceFun` is continuous. -/
+/-- For a nonempty compact set `K`, `balanceFun K` is continuous. -/
 private lemma continuous_balanceFun (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty) :
     Continuous (balanceFun K) := by
   have hc := continuous_supInner K hK hne
@@ -938,7 +941,8 @@ private lemma balanceFun_add_two_pi (K : Set Plane) (θ : ℝ) :
     balanceFun K (θ + 2 * Real.pi) = balanceFun K θ := by
   simp only [balanceFun, uvec_add_two_pi]
 
-/-- Per-direction width bound at the rotated directions. -/
+/-- For a nonempty compact set `K` of diameter one, the width in each rotated direction is at most
+one. -/
 private lemma balanceWidth_le (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
     (hdiam : Metric.diam K = 1) (i : Fin 3) (θ : ℝ) :
     supInner K (uvec i θ) + supInner K (uvec i (θ + Real.pi)) ≤ 1 := by
@@ -951,7 +955,7 @@ private lemma balanceWidth_le (K : Set Plane) (hK : IsCompact K) (hne : K.Nonemp
   rw [e1, e2]
   exact h
 
-/-- Some angle balances the support sum with its antipode. -/
+/-- For a nonempty compact set `K`, some angle balances the support sum with its antipode. -/
 private lemma exists_balance_point (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty) :
     ∃ θ₀ : ℝ, θ₀ ∈ Set.Icc 0 Real.pi ∧
       balanceFun K θ₀ = balanceFun K (θ₀ + Real.pi) := by
