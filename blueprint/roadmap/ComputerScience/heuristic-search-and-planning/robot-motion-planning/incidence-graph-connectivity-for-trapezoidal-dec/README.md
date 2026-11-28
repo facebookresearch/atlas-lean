@@ -12,7 +12,6 @@
 - [Reachability union lies in the decomposed set](reach-union-subset.md)
 - [Cells sharing a point coincide](eq-of-mem-carrier.md)
 - [A trapezoid is adjacent to each incident wall](adj-inl-inr-of-has.md)
-- [A wall is adjacent to each incident trapezoid](adj-inr-inl-of-has.md)
 - [Trapezoids incident to a reachable wall are reachable](reachable-inl-of-inr.md)
 - [Trapezoids incident to an unreachable wall are unreachable](not-reachable-inl-of-not-reachable-inr.md)
 - [Unreachable cells are disjoint from the reachability union](disjoint-carrier-reach-union-of-not-reac.md)
