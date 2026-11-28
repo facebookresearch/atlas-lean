@@ -150,9 +150,9 @@ theorem close_iff {X Y : ℕ → List Bool → PMF Bool} : Close X Y ↔
     obtain ⟨K, hK⟩ := h c
     exact ⟨K, fun k hk => ciSup_le (hK k hk)⟩
 
-/-- **Qualitative one-exchange emulation.** For each fixed closed intermediary program there is
-one fixed closed simulator program such that every fixed open environment yields close final
-bit ensembles. All programs have polynomial gate clocks. Neither the environment, the parameter
+/-- **Qualitative one-exchange emulation.** For each fixed closed intermediary $A$ there is one fixed
+closed simulator $S$ such that, for every fixed open environment $E$, the final-bit ensembles
+of $\pi$ with $A$ and of $\phi$ with $S$, both observed by $E$, are close. All programs have polynomial gate clocks. Neither the environment, the parameter
 nor the auxiliary string is an argument to the choice of simulator.
 
 Source: one-exchange specialization of R. Canetti, *Universally Composable Security: A Tutorial*,
@@ -163,8 +163,9 @@ def Emulates (π φ : Protocol) : Prop :=
 /-- **Quantitative one-exchange emulation.** In charged gates, for each intermediary and upper clock
 $t_A(k)$ for its whole run (including the return lookup), choose one simulator whose whole clock
 is at most $\delta(t_A(k))$ at every parameter. For every environment, parameter, upper budget
-$t_E$ for that environment (including the output lookup), and auxiliary string, the statistical
-distance of the final **bit** laws must be strictly less than $\varepsilon(t_E)$. No monotonicity
+$t_E$ for that environment (including the output lookup), and auxiliary string, compare $\pi$ with that intermediary
+and $\phi$ with the chosen simulator, both with the same environment. The statistical distance
+of their final **bit** laws must be strictly less than $\varepsilon(t_E)$. No monotonicity
 of the two resource functions is assumed; the budget witnesses are not fed to any program.
 
 Source: one-exchange specialization of R. Canetti, *Universally Composable Security: A Tutorial*,
