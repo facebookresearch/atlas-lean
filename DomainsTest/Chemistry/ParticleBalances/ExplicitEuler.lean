@@ -13,7 +13,6 @@ import Domains.Chemistry.ParticleBalances.ExplicitEuler
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-! # Two-bin checks for the explicit Euler step -/
 
@@ -36,34 +35,49 @@ private noncomputable def euler (n b : Fin 2 → ℝ) (Δt : ℝ) (k : Fin 2) : 
   n k + Δt * (aggregationBreakageGain n kernel b daughters k -
     aggregationBreakageLoss n kernel b k * n k)
 
+private theorem loss_at_unit_state (K : Fin 2 → Fin 2 → ℝ) (b : Fin 2 → ℝ) (k : Fin 2) :
+    aggregationBreakageLoss (fun _ ↦ 1) K b k = (∑ j, K k j) + b k := by
+  simpa only [mul_one] using aggregation_breakage_loss_mul_eq (fun _ ↦ 1) K b k
+
 -- At equality in the bound, all monomers disappear and the diagonal gain is halved.
 example : euler monomers (fun _ ↦ 0) (1 / 2) 0 = 0 ∧
     euler monomers (fun _ ↦ 0) (1 / 2) 1 = 1 / 2 := by
-  norm_num [euler, aggregationBreakageGain, aggregationBreakageLoss, monomers, kernel,
-    Fin.sum_univ_two]
+  simp only [euler, aggregation_breakage_rate_eq]
+  norm_num [monomers, kernel, Fin.sum_univ_two]
 
 -- The roadmap's negative-component witness, realized with both processes active.
 example : aggregationBreakageGain (fun _ ↦ 1) kernel breakage daughters 0 = 1 ∧
     aggregationBreakageLoss (fun _ ↦ 1) kernel breakage 0 = 2 ∧
     euler (fun _ ↦ 1) breakage 2 0 = -1 := by
-  norm_num [euler, aggregationBreakageGain, aggregationBreakageLoss, kernel, breakage, daughters,
-    Fin.sum_univ_two]
+  have hLoss : aggregationBreakageLoss (fun _ ↦ 1) kernel breakage 0 = 2 := by
+    rw [loss_at_unit_state]
+    norm_num [kernel, breakage, Fin.sum_univ_two]
+  have hRate := aggregation_breakage_rate_eq (fun _ ↦ 1) kernel breakage daughters 0
+  norm_num [kernel, breakage, daughters, Fin.sum_univ_two] at hRate
+  refine ⟨?_, hLoss, ?_⟩
+  · rw [hLoss] at hRate
+    have hGain := sub_eq_iff_eq_add.mp hRate
+    norm_num at hGain
+    exact hGain
+  · norm_num [euler, hRate]
 
 -- Independently check the mass-weighted sum with both processes active.
 example : euler (fun _ ↦ 1) breakage (1 / 2) 0 + 2 * euler (fun _ ↦ 1) breakage (1 / 2) 1 = 3 := by
-  norm_num [euler, aggregationBreakageGain, aggregationBreakageLoss, kernel, breakage, daughters,
-    Fin.sum_univ_two]
+  simp only [euler, aggregation_breakage_rate_eq]
+  norm_num [kernel, breakage, daughters, Fin.sum_univ_two]
 
 -- A step at the bound need not conserve mass: remove the daughter gain of a breaking dimer.
 example :
     (∀ k : Fin 2, 2 * aggregationBreakageLoss (fun _ ↦ 1) (fun _ _ ↦ 0) breakage k ≤ 1) ∧
     (∑ k : Fin 2, (↑(k.val + 1 : ℕ) : ℝ) *
       (1 + 2 * (aggregationBreakageGain (fun _ ↦ 1) (fun _ _ ↦ 0) breakage (fun _ _ ↦ 0) k -
-        aggregationBreakageLoss (fun _ ↦ 1) (fun _ _ ↦ 0) breakage k))) = 1 := by
+        aggregationBreakageLoss (fun _ ↦ 1) (fun _ _ ↦ 0) breakage k * 1))) = 1 := by
   constructor
   · intro k
-    fin_cases k <;> norm_num [aggregationBreakageLoss, breakage]
-  · norm_num [aggregationBreakageGain, aggregationBreakageLoss, breakage, Fin.sum_univ_two]
+    rw [loss_at_unit_state]
+    fin_cases k <;> norm_num [breakage]
+  · simp only [aggregation_breakage_rate_eq]
+    norm_num [breakage, Fin.sum_univ_two]
 
 example (k : Fin 2) : euler (fun _ ↦ 1) breakage 0 k = 1 := by simp [euler]
 
@@ -80,7 +94,8 @@ example (k : Fin 2) : 0 ≤ euler (fun _ ↦ 1) breakage (1 / 2) k := by
     fin_cases i <;> fin_cases j <;> norm_num [breakage, daughters] at *
   have hstep : ∀ i, (1 / 2 : ℝ) * aggregationBreakageLoss (fun _ ↦ 1) kernel breakage i ≤ 1 := by
     intro i
-    fin_cases i <;> norm_num [aggregationBreakageLoss, kernel, breakage, Fin.sum_univ_two]
+    rw [loss_at_unit_state]
+    fin_cases i <;> norm_num [kernel, breakage, Fin.sum_univ_two]
   exact (aggregation_breakage_euler_nonneg (fun _ ↦ 1) kernel breakage daughters (1 / 2)
     (fun _ ↦ zero_le_one) hK hb hd (by norm_num)).2.2.1 hstep k
 
@@ -101,9 +116,6 @@ example {M : ℕ} {s : Set ℝ} (hs : Convex ℝ s) (n : Fin M → ℝ → ℝ)
   refine (mass_conservation_and_particle_count_monotonicity hs n K b d
     hn hcont hK hsymm hcut hb hd hsupp hmass ?_).1
   intro t ht k
-  convert hsol t ht k using 1
-  simp only [aggregationBreakageGain, aggregationBreakageLoss, add_mul, Finset.sum_mul]
-  simp_rw [mul_right_comm (K k _) (n _ t) (n k t)]
-  ring
+  simpa only [aggregation_breakage_rate_eq] using hsol t ht k
 
 end DomainsTest.Chemistry.ParticleBalances

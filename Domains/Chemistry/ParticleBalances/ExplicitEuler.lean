@@ -11,7 +11,6 @@ module
 public import Domains.Chemistry.ParticleBalances.AggregationBreakage
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 
 /-!
@@ -67,20 +66,8 @@ public theorem aggregation_breakage_euler_nonneg {M : ℕ} (n : Fin M → ℝ)
     ((∑ k, mass k * next k) = (∑ k, mass k * n k) ↔
       Δt = 0 ∨ (∑ k, mass k * rate k) = 0) := by
   intro gain loss rate next mass
-  have hGain (k : Fin M) : 0 ≤ gain k := by
-    change 0 ≤ aggregationBreakageGain n K b d k
-    unfold aggregationBreakageGain
-    refine add_nonneg (div_nonneg ?_ zero_le_two) (Finset.sum_nonneg ?_)
-    · refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ ?_
-      split_ifs
-      · exact mul_nonneg (mul_nonneg (hK i j) (hn i)) (hn j)
-      · exact le_rfl
-    · intro i _
-      rcases (hb i).eq_or_lt with hi | hi
-      · rw [← hi, zero_mul, mul_zero]
-      · exact mul_nonneg (hd i hi k) (mul_nonneg hi.le (hn i))
-  have hLoss (k : Fin M) : 0 ≤ loss k :=
-    add_nonneg (Finset.sum_nonneg fun j _ ↦ mul_nonneg (hK k j) (hn j)) (hb k)
+  have hGain (k : Fin M) : 0 ≤ gain k := aggregation_breakage_gain_nonneg hn hK hb hd k
+  have hLoss (k : Fin M) : 0 ≤ loss k := aggregation_breakage_loss_nonneg hn hK hb k
   have hfactor (k : Fin M) : next k = (1 - Δt * loss k) * n k + Δt * gain k := by
     change n k + Δt * (gain k - loss k * n k) = _
     ring
