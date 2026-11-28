@@ -73,6 +73,16 @@ that assignment to the event's designated variables belongs to its bad set. -/
 def VariableModel.Holds (M : VariableModel V E X) (σ : (v : V) → X v) (e : E) : Prop :=
   (fun v : M.vbl e ↦ σ v) ∈ M.bad e
 
+/-- **Occurrence from an agreeing local assignment.** In a variable model with finite variable and
+label types and measurable value spaces, let `a` be an assignment on the variables designated
+by `e`. If `a` agrees with a full assignment `σ` at every designated variable, then `e` holds
+at `σ` exactly when `a` belongs to the bad set for `e`. -/
+theorem VariableModel.holds_iff_mem_bad_of_agrees (M : VariableModel V E X) (e : E)
+    {σ : (v : V) → X v} {a : (v : M.vbl e) → X v} (h : ∀ v : M.vbl e, σ v = a v) :
+    M.Holds σ e ↔ a ∈ M.bad e := by
+  change (fun v : M.vbl e ↦ σ v) ∈ M.bad e ↔ a ∈ M.bad e
+  rw [show (fun v : M.vbl e ↦ σ v) = a from funext h]
+
 /-- **Variable-model dependency graph.** Distinct labels are adjacent exactly when their
 designated variable sets intersect. An event with no variables has no neighbors. -/
 def VariableModel.dependencyGraph (M : VariableModel V E X) : SimpleGraph E where
