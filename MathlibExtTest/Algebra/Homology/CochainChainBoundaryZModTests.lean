@@ -104,7 +104,7 @@ private def cap : CochainChainGradedPairing K L M := by
       simp only [hpq, hpq', comp_zero, zero_comp, neg_zero]
   · have hpif : ¬ (p = 0 ∧ p + 1 = 1) := fun h => hp h.1
     have hpq : component p (q + 1) = 0 := by simp [component, hp]
-    simp only [hpq, if_neg hpif, MonoidalPreadditive.zero_tensor,
+    simp only [hpq, ite_eq_right hpif, MonoidalPreadditive.zero_tensor,
       zero_comp, neg_zero, smul_zero]
 
 private def cochainUnit : V ⟶ K.cycles 1 :=
