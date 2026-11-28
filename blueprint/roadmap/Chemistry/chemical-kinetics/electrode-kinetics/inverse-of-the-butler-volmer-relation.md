@@ -1,6 +1,6 @@
 # Inverse of the Butler–Volmer relation
 
-For equal transfer coefficients $\alpha_a=\alpha_c=1/2$ the Butler–Volmer relation is inverted by $\eta=\frac{2RT}{nF}\operatorname{arsinh}\frac{j}{2j_0}$. This held page also covers, as mandatory scope stated in its expansion, the general fixed-model result: for any fixed positive coefficients the current is a smooth strictly increasing bijection of $\mathbb R$ with $j(0)=0$.
+For equal transfer coefficients $\alpha_a=\alpha_c=1/2$ the Butler–Volmer relation is inverted by $\eta=\frac{2RT}{nF}\operatorname{arsinh}\frac{j}{2j_0}$. This page also covers, as mandatory scope stated in its expansion, the general fixed-model result: for any fixed positive coefficients the current is a smooth strictly increasing bijection of $\mathbb R$ with $j(0)=0$.
 
 Let $j(\eta)=j_0\big(e^{\alpha_anf\eta}-e^{-\alpha_cnf\eta}\big)$ be the [Butler–Volmer current density](butler-volmer-equation.md)
 with fixed $j_0>0$, $n\ge1$, $T>0$ and $f=F/(RT)$, and take $\alpha_a=\alpha_c=1/2$. Then
