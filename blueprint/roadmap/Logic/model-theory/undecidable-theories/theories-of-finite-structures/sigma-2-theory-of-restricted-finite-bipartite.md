@@ -19,7 +19,7 @@ Hereditary undecidability of the $\Sigma_2$ theory of all finite bipartite graph
 
 ## Expansion
 
-The proof of Corollary 4.5 codes computations in finite structures of a finite relational language (Theorem 2.1), defines these structures in finite graphs by $\Sigma_1$ schemes (Theorem 4.2), and builds the coding graph as a bipartite graph, possible because all cycles used have even length. Every vertex of that graph lies on a cycle of length at least $6$, so it has at least two neighbors and at least one non-neighbor on the other side, and the graph lies in F-BiGraphs*. A good expansion links the undecidable problem coded in Theorem 2.1 and the definability of finite structures in finite graphs (Theorem 4.2), and checks that the coding graphs lie in F-BiGraphs*.
+The proof of Corollary 4.5 codes computations in finite structures of a finite relational language (Theorem 2.1), defines these structures in finite graphs by $\Sigma_1$ schemes (Theorem 4.2), and builds the coding graph as a bipartite graph, possible because all cycles used have even length. Every vertex of that graph lies on an induced cycle of length at least $6$ (Nies's formulas $\mathrm{Cyc}_k$ exclude chords), so it has at least two neighbors and at least one non-neighbor on the other side, and the graph lies in F-BiGraphs*. A good expansion links the undecidable problem coded in Theorem 2.1 and the definability of finite structures in finite graphs (Theorem 4.2), and checks that the coding graphs lie in F-BiGraphs*.
 
 ## Sources
 

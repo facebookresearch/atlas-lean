@@ -17,7 +17,7 @@ Since the letter predicates of an $\omega$-word can be quantified existentially 
 
 ## Expansion
 
-The main theorem of the source shows that MSO+U and MSO+U$_1$ define the same languages of $\omega$-words, with effective translations both ways; since MSO+U has undecidable satisfiability, so does MSO+U$_1$. The predicate $\mathsf{U}_1$ is definable with $\mathsf{P}$: a set $X$ satisfies $\mathsf{U}_1(X)$ iff for every infinite ultimately periodic set $Y$ there are two positions of $Y$ not separated by a position of $X$. Hence every MSO+U$_1$ sentence can be effectively rewritten into an MSO+P sentence true on the same $\omega$-words, and a decision procedure for MSO+P would decide MSO+U$_1$.
+The main theorem of the source shows that MSO+U and MSO+U$_1$ define the same languages of $\omega$-words, with effective translations both ways; since MSO+U has undecidable satisfiability, so does MSO+U$_1$. The predicate $\mathsf{U}_1$ is definable with $\mathsf{P}$: a set $X$ satisfies $\mathsf{U}_1(X)$ iff $X$ is infinite and, for every infinite ultimately periodic set $Y$, there are two positions of $Y$ not separated by a position of $X$; MSO can say that $X$ is infinite. Hence every MSO+U$_1$ sentence can be effectively rewritten into an MSO+P sentence true on the same $\omega$-words, and a decision procedure for MSO+P would decide MSO+U$_1$.
 
 ## Sources
 

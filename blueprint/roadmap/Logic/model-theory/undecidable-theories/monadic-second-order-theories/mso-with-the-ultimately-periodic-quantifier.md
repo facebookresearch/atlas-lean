@@ -17,7 +17,7 @@ None.
 
 ## Expansion
 
-Every ultimately periodic set is determined by finitely many data, so the quantifier $\mathsf{P}$ ranges over a countable family; the question whether MSO+P has decidable satisfiability was raised by Bojańczyk and Colcombet. MSO+U$_1$ is a fragment of [MSO+U](monadic-second-order-logic-with-the-unbounding.md): $\mathsf{U}_1(X)$ says that there are intervals disjoint from $X$ of arbitrarily large size.
+Every ultimately periodic set is determined by finitely many data, so the quantifier $\mathsf{P}$ ranges over a countable family; the question whether MSO+P has decidable satisfiability was raised by Bojańczyk and Colcombet. MSO+U$_1$ is a fragment of [MSO+U](monadic-second-order-logic-with-the-unbounding.md): $\mathsf{U}_1(X)$ says that $X$ is infinite and that there are intervals disjoint from $X$ of arbitrarily large size (the source's gloss in Section 1 leaves out "$X$ is infinite", which its definition requires).
 
 ## Sources
 
