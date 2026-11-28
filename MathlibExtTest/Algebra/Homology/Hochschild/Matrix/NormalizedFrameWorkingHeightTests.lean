@@ -51,7 +51,13 @@ private instance firstFactorAlgebra : Algebra R F := (RingHom.fst F F).toAlgebra
 private def splitInclusion : A →ₗ[R] B where
   toFun x i j := (x i j, 0)
   map_add' x y := by ext i j <;> rfl
-  map_smul' r x := by ext i j <;> rfl
+  map_smul' r x := by
+    apply Matrix.ext
+    intro i j
+    apply Prod.ext
+    · rfl
+    · change (0 : F) = r.2 * 0
+      exact (mul_zero r.2).symm
 
 private def splitRetraction : B →ₗ[R] A where
   toFun x i j := (x i j).1
@@ -78,14 +84,14 @@ private def e00 : A := !![1, 0; 0, 0]
 private def e11 : A := !![0, 0; 0, 1]
 
 private def μ (j : J) : A := if j.down = 0 then e01 else e10
-private def λ (j : J) : A := if j.down = 0 then e10 else e01
+private def «λ» (j : J) : A := if j.down = 0 then e10 else e01
 
-private theorem normalization : (∑ j : J, μ j * λ j) = 1 := by
+private theorem normalization : (∑ j : J, μ j * «λ» j) = 1 := by
   rw [Fintype.sum_equiv (Equiv.ulift : J ≃ Fin 2) _
-    (fun i => μ (ULift.up i) * λ (ULift.up i)) (by intro j; cases j; rfl)]
+    (fun i => μ (ULift.up i) * «λ» (ULift.up i)) (by intro j; cases j; rfl)]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [μ, λ, e01, e10, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num [μ, «λ», e01, e10, Matrix.mul_apply, Fin.sum_univ_two]
 
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
@@ -94,11 +100,11 @@ private abbrev C : ChainComplex (ModuleCat.{2} R) ℕ :=
 
 private def frameMap : C ⟶ C :=
   ModuleCat.Algebra.Hochschild.Matrix.normalizedFrameChainMapAt.{2}
-    R A A J μ λ normalization
+    R A A J μ «λ» normalization
 
 private def frameHomotopy : Homotopy frameMap (𝟙 C) :=
   ModuleCat.Algebra.Hochschild.Matrix.normalizedFrameChainHomotopyAt.{2}
-    R A A J μ λ normalization
+    R A A J μ «λ» normalization
 
 private def baseZeroEval : A ⊗[R] TensorPower R 0 A →ₗ[R] A :=
   ((TensorProduct.congr (LinearEquiv.refl R A)
@@ -124,22 +130,22 @@ private theorem zeroEval_point (x : A) : zeroEval (point x) = x := by
 private theorem frame_zero_eval (x : A) :
     zeroEval ((frameMap.f 0).hom (point x)) = e10 * (x * e01) + e01 * (x * e10) := by
   have hp := ModuleCat.Algebra.Hochschild.Matrix.normalizedFrameChainMapAt_down_tprod.{2}
-    R A A J μ λ normalization 0 x (fun i : Fin 0 => Fin.elim0 i)
+    R A A J μ «λ» normalization 0 x (fun i : Fin 0 => Fin.elim0 i)
   have he := congrArg (fun z => baseZeroEval z) hp
   change zeroEval ((frameMap.f 0).hom (point x)) = _ at he
   simp only [map_sum, baseZeroEval_pure] at he
   calc
-    _ = ∑ γ : Fin 1 → J, λ (γ 0) * (x * μ (γ 1)) := he
-    _ = ∑ j : J, λ j * (x * μ j) := Fintype.sum_equiv
+    _ = ∑ γ : Fin 1 → J, «λ» (γ 0) * (x * μ (γ 1)) := he
+    _ = ∑ j : J, «λ» j * (x * μ j) := Fintype.sum_equiv
       (Equiv.funUnique (Fin 1) J) _ _ (by
         intro γ
-        change λ (γ 0) * (x * μ (γ 1)) =
-          λ (γ default) * (x * μ (γ default))
+        change «λ» (γ 0) * (x * μ (γ 1)) =
+          «λ» (γ default) * (x * μ (γ default))
         rw [show (0 : Fin 1) = default from Subsingleton.elim _ _,
           show (1 : Fin 1) = default from Subsingleton.elim _ _])
-    _ = ∑ i : Fin 2, λ (ULift.up i) * (x * μ (ULift.up i)) :=
+    _ = ∑ i : Fin 2, «λ» (ULift.up i) * (x * μ (ULift.up i)) :=
       Fintype.sum_equiv (Equiv.ulift : J ≃ Fin 2) _ _ (by intro j; cases j; rfl)
-    _ = _ := by simp [λ, μ, Fin.sum_univ_two]
+    _ = _ := by simp [«λ», μ, Fin.sum_univ_two]
 
 private theorem frame_kills_e01 : zeroEval ((frameMap.f 0).hom (point e01)) = 0 := by
   rw [frame_zero_eval]
@@ -168,7 +174,7 @@ example : Module.Projective R A := inferInstance
 
 example : ¬ Module.Free R A := nonfree
 
-example : (∑ j : J, μ j * λ j) = 1 := normalization
+example : (∑ j : J, μ j * «λ» j) = 1 := normalization
 
 example : zeroEval (point e01) 0 1 = 1 := by rw [zeroEval_point]; norm_num [e01]
 
