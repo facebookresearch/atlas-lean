@@ -178,13 +178,12 @@ theorem balancedBarComparisonHomologyMap_eq_nativeFreeBarMap (M : ModuleCat.{m} 
   balancedBarComparisonHomologyMap_eq_of_augmentation φ M N N' _ _ _ f _
     (nativeFreeBarChainMap_augmentation φ f) n
 
-/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring
-homomorphism, and `M` a right `R`-module in universe `m`. Put
-`T=max(u,v,w)` for the left-module resolution carrier world. For a right-module map `g : M → M′`
-, a split relative
-augmentation `P → Y[0]` and `f : N → Y`, the balanced comparison
-map commutes with the coefficient homology maps on the bar of `N`
-and on `P`. -/
+/-- Let `k,R` be rings in universes `u,v`, `φ : k → R` a ring homomorphism, and `M` a right
+`R`-module in universe `m`. Put `T=max(u,v,w)` for the left-module resolution carrier world. For
+a right-module map
+`g : M → M′`, a split relative augmentation `P → Y[0]` and `f : N → Y`, the
+balanced comparison map commutes with the coefficient homology maps on the bar of `N` and on
+`P`. -/
 theorem balancedBarComparisonHomologyMap_coefficient_naturality
     {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M') (N Y : ModuleCat.{max u v w} R)
     (P : ChainComplex (ModuleCat.{max u v w} R) ℕ)
