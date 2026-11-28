@@ -92,26 +92,33 @@ private lemma differential_block : differentialCoordinates =
   XIsoBiprod_inv_d_hom phi u u u rfl rfl
 private lemma homotopy_block : mapCoordinates =
     biprod.desc (biprod.lift (scale (-1)) (scale 2)) (biprod.lift 0 (scale (-1))) := by
+  have hL : inlX phi u u rfl ≫ induced.f u =
+      scale 2 ≫ inrX phi u + scale (-1) ≫ inlX phi u u rfl :=
+    inlX_mapOfHomotopy phi phi predecessor minus minus H u u rfl
+  have hR : inrX phi u ≫ induced.f u = scale (-1) ≫ inrX phi u :=
+    inrX_mapOfHomotopy phi phi predecessor minus minus H u
   apply biprod.hom_ext _ _
   · apply biprod.hom_ext'
-    · simp only [mapCoordinates, chart, induced, Category.assoc, inl_XIsoBiprod_inv_assoc,
-        inlX_mapOfHomotopy_assoc, add_comp, inrX_XIsoBiprod_hom_assoc,
-        inlX_XIsoBiprod_hom_assoc, biprod.inl_desc_assoc, biprod.lift_fst,
-        biprod.inr_fst, biprod.inl_fst, comp_zero, Category.comp_id, add_zero, zero_add]
-      rfl
-    · simp only [mapCoordinates, chart, induced, Category.assoc, inr_XIsoBiprod_inv_assoc,
-        inrX_mapOfHomotopy_assoc, inrX_XIsoBiprod_hom_assoc,
-        biprod.inr_desc_assoc, biprod.lift_fst, biprod.inr_fst, comp_zero]
+    · change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst =
+        scale (-1)
+      erw [inl_XIsoBiprod_inv phi u u rfl, hL, add_comp, add_comp]
+      erw [Category.assoc, Category.assoc, inrX_XIsoBiprod_hom_assoc,
+        Category.assoc, Category.assoc, inlX_XIsoBiprod_hom_assoc]
+      erw [biprod.inr_fst, biprod.inl_fst, comp_zero, Category.comp_id, zero_add]
+    · change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.fst = 0
+      erw [inr_XIsoBiprod_inv phi u u rfl, hR, Category.assoc, Category.assoc,
+        inrX_XIsoBiprod_hom_assoc, biprod.inr_fst, comp_zero]
   · apply biprod.hom_ext'
-    · simp only [mapCoordinates, chart, induced, Category.assoc, inl_XIsoBiprod_inv_assoc,
-        inlX_mapOfHomotopy_assoc, add_comp, inrX_XIsoBiprod_hom_assoc,
-        inlX_XIsoBiprod_hom_assoc, biprod.inl_desc_assoc, biprod.lift_snd,
-        biprod.inr_snd, biprod.inl_snd, comp_zero, Category.comp_id, zero_add, add_zero]
-      rfl
-    · simp only [mapCoordinates, chart, induced, Category.assoc, inr_XIsoBiprod_inv_assoc,
-        inrX_mapOfHomotopy_assoc, inrX_XIsoBiprod_hom_assoc,
-        biprod.inr_desc_assoc, biprod.lift_snd, biprod.inr_snd, Category.comp_id]
-      rfl
+    · change (((biprod.inl ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
+        scale 2
+      erw [inl_XIsoBiprod_inv phi u u rfl, hL, add_comp, add_comp]
+      erw [Category.assoc, Category.assoc, inrX_XIsoBiprod_hom_assoc,
+        Category.assoc, Category.assoc, inlX_XIsoBiprod_hom_assoc]
+      erw [biprod.inr_snd, biprod.inl_snd, Category.comp_id, comp_zero, add_zero]
+    · change (((biprod.inr ≫ chart.inv) ≫ induced.f u) ≫ chart.hom) ≫ biprod.snd =
+        scale (-1)
+      erw [inr_XIsoBiprod_inv phi u u rfl, hR, Category.assoc, Category.assoc,
+        inrX_XIsoBiprod_hom_assoc, biprod.inr_snd, Category.comp_id]
 private def diagonalInput : M ⟶ M ⊞ M := biprod.lift (𝟙 M) (𝟙 M)
 private def firstValue (f : M ⊞ M ⟶ M ⊞ M) : R :=
   (diagonalInput ≫ f ≫ biprod.fst).hom (1 : R)
@@ -158,7 +165,9 @@ example : secondValue differentialCoordinates = 9 := differential_second
 example : Cof.d u u ≫ Cof.d u u = 0 := Cof.d_comp_d u u u
 example : Cof.d u u ≠ 0 := by
   intro hz
-  have h : differentialCoordinates = 0 := by simp [differentialCoordinates, Cof, hz]
+  have h : differentialCoordinates = 0 := by
+    change chart.inv ≫ Cof.d u u ≫ chart.hom = 0
+    erw [hz, zero_comp, comp_zero]
   have h0 : firstValue (0 : M ⊞ M ⟶ M ⊞ M) = 0 := by simp [firstValue]
   exact (by decide : (12 : R) ≠ 0)
     (differential_first.symm.trans ((congrArg firstValue h).trans h0))
@@ -167,7 +176,8 @@ example : secondValue mapCoordinates = 1 := map_second
 example : induced ≠ 𝟙 Cof := by
   intro hz
   have h : mapCoordinates = 𝟙 (M ⊞ M) := by
-    simp [mapCoordinates, chart, hz]
+    change chart.inv ≫ induced.f u ≫ chart.hom = 𝟙 (M ⊞ M)
+    erw [hz, HomologicalComplex.id_f, Category.id_comp, chart.inv_hom_id]
   have h1 : firstValue (𝟙 (M ⊞ M)) = 1 := by simp [firstValue, diagonalInput]
   exact (by decide : (15 : R) ≠ 1)
     (map_first.symm.trans ((congrArg firstValue h).trans h1))
