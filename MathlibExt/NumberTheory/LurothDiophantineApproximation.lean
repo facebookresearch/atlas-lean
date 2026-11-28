@@ -114,7 +114,7 @@ public def lurothWellApproximableSet (ψ : ℕ → ℝ) : Set ℝ :=
     |x - lurothConvergent (lurothDigitSeq x) n| <
       ψ (lurothDenominator (lurothDigitSeq x) n) / lurothDenominator (lurothDigitSeq x) n}
 
-/-- **Membership in the Lüroth well approximable set.** A real number belongs to `L(ψ)` precisely
+/- **Membership in the Lüroth well approximable set.** A real number belongs to `L(ψ)` precisely
 when it is in `(0, 1]` and the approximation inequality holds for infinitely many indices. -/
 public theorem mem_lurothWellApproximableSet_iff {ψ : ℕ → ℝ} {x : ℝ} :
     x ∈ lurothWellApproximableSet ψ ↔
@@ -147,7 +147,7 @@ public def lurothTripleSet : Set (ℚ × ℕ × ℕ) :=
     t = (lurothConvergent (lurothDigitSeq y) n, lurothDenominator (lurothDigitSeq y) n,
       lurothDigitSeq y n)}
 
-/-- **Membership in the Lüroth triple set.** A triple belongs to `lurothTripleSet` precisely when
+/- **Membership in the Lüroth triple set.** A triple belongs to `lurothTripleSet` precisely when
 its entries are the convergent, denominator and last digit at a common index for some point
 in `(0, 1]`. -/
 public theorem mem_lurothTripleSet_iff {t : ℚ × ℕ × ℕ} :
