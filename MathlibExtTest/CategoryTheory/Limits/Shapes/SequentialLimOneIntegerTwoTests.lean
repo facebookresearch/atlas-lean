@@ -59,7 +59,7 @@ private lemma twice_reduction : twice ≫ reduction = 0 := by
   apply LinearMap.ext
   intro x
   change ((2 * x : ℤ) : ZMod 2) = 0
-  norm_num [Int.cast_mul]
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd (2 * x) 2).mpr ⟨x, rfl⟩
 
 private abbrev coefficientRow : ShortComplex C :=
   ShortComplex.mk twice reduction twice_reduction
