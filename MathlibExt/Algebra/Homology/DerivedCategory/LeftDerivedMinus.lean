@@ -24,7 +24,7 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.LeftDerivedMinusDual
 # Left derived functors on bounded-above derived categories
 
 Let `C,D` be abelian, with independently chosen derived categories for the two categories. The
-native category `CochainComplex.Minus C` localizes at its
+category `CochainComplex.Minus C` localizes at its
 quasi-isomorphisms to `DerivedCategory.Minus C` through `DerivedCategory.Minus.Q`.
 
 For additive `F : C ⥤ D` and enough projectives in `C`, opposite right derivation gives
@@ -47,7 +47,7 @@ namespace DerivedCategory.Minus
 
 variable (C : Type uC) [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
 
-/-- For abelian `C` with a chosen derived category, localization of native bounded-above
+/-- For abelian `C` with a chosen derived category, localization of bounded-above
 cochain complexes into `DerivedCategory.Minus C`. -/
 @[implicit_reducible]
 def Q : CochainComplex.Minus C ⥤ DerivedCategory.Minus C :=
@@ -235,8 +235,8 @@ private theorem dualTransport_isLeftDerived :
     (DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).symm
     (dualTransportCounit F) (postCounit F)
     (underivedComparisonIso F) (Iso.refl _) (by
-      dsimp only [dualTransportCounit, Φ]
-      simp only [Functor.whiskerLeft_id, Category.id_comp])).1 hPost
+      change dualTransportCounit F = 𝟙 _ ≫ dualTransportCounit F
+      exact (Category.id_comp (dualTransportCounit F)).symm)).1 hPost
 
 /-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
 and chosen derived categories of both categories and their opposites, the counit
@@ -246,22 +246,17 @@ private theorem dualTransportCounit_isIso_of_projective (K : CochainComplex.Minu
     IsIso ((dualTransportCounit F).app K) := by
   let δ := (DerivedCategory.BoundedAboveDual.counit F).app
     ((CochainComplex.minusOppositePlusEquivalence C).functor.obj K)
-  haveI : IsIso δ := DerivedCategory.BoundedAboveDual.counit_isIso_of_projective F K
+  have : IsIso δ := DerivedCategory.BoundedAboveDual.counit_isIso_of_projective F K
   let e : (dualTransport F).obj ((DerivedCategory.Minus.Q C).obj K) ≅
       (underived F).obj K :=
     (postDerived F).mapIso ((DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).app K) ≪≫
       (DerivedCategory.minusOppositeEquivalence D).inverse.mapIso (asIso δ) ≪≫
       (underivedComparisonIso F).app K
   have he : (dualTransportCounit F).app K = e.hom := by
-    change 𝟙 _ ≫
-      (postDerived F).map ((DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).hom.app K) ≫
-      𝟙 _ ≫ (𝟙 _ ≫ (DerivedCategory.minusOppositeEquivalence D).inverse.map δ) ≫
-      (underivedComparisonIso F).hom.app K =
-        ((postDerived F).map
-            ((DerivedCategory.Minus.QCompMinusOppositeEquivalenceIso C).hom.app K) ≫
-          (DerivedCategory.minusOppositeEquivalence D).inverse.map δ) ≫
-          (underivedComparisonIso F).hom.app K
-    simp only [Category.id_comp, Category.assoc]
+    simp only [dualTransportCounit, dualTransport, postCounit, postDerived, postUnderived,
+      e, Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Iso.app_hom, NatTrans.comp_app,
+      Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
+      Functor.associator_hom_app, Category.id_comp, Category.assoc]
   exact he.symm ▸ (inferInstance : IsIso e.hom)
 
 
@@ -314,10 +309,12 @@ theorem leftDerivedFunctorMinusCounit_isIso_of_projective (K : CochainComplex.Mi
   let η := dualTransportCounit F
   let _ : P.IsLeftDerivedFunctor η (CochainComplex.Minus.quasiIso C) :=
     dualTransport_isLeftDerived F
-  let e : L ≅ P := Functor.leftDerivedUnique P L ε η (CochainComplex.Minus.quasiIso C)
+  let e : L ≅ P := Functor.leftDerivedUnique (LF := L) (LF' := P) (α := ε) (α'₂ := η)
+    (W := CochainComplex.Minus.quasiIso C)
   let _ : IsIso (η.app K) := dualTransportCounit_isIso_of_projective F K
   have h : e.hom.app ((DerivedCategory.Minus.Q C).obj K) ≫ η.app K = ε.app K := by
-    simpa only [NatTrans.id_app, Category.comp_id] using
+    simpa only [e, Functor.leftDerivedUnique, Functor.leftDerivedNatIso, Iso.refl_hom,
+      NatTrans.id_app, Category.comp_id] using
       Functor.leftDerivedNatTrans_app L P ε η (CochainComplex.Minus.quasiIso C)
         (𝟙 (underived F)) K
   change IsIso (ε.app K)
@@ -331,9 +328,8 @@ def leftDerivedFunctorMinusObjIso (K : CochainComplex.Minus C)
     [∀ n : ℤ, Projective (K.obj.X n)] :
     F.leftDerivedFunctorMinus.obj ((DerivedCategory.Minus.Q C).obj K) ≅
       (DerivedCategory.Minus.Q D).obj (F.mapCochainComplexMinus.obj K) := by
-  haveI : IsIso (F.leftDerivedFunctorMinusCounit.app K) :=
-    F.leftDerivedFunctorMinusCounit_isIso_of_projective K
-  exact asIso (F.leftDerivedFunctorMinusCounit.app K)
+  exact @CategoryTheory.asIso _ _ _ _ (F.leftDerivedFunctorMinusCounit.app K)
+    (F.leftDerivedFunctorMinusCounit_isIso_of_projective K)
 
 end CategoryTheory.Functor
 
