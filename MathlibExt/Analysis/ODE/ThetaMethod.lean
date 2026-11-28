@@ -15,10 +15,11 @@ import Mathlib.Tactic.NormNum.Inv
 /-!
 # The θ-method for ordinary differential equations
 
-`IsThetaStep` relates the current state to a candidate next state; it does not assume that
-an implicit step has a solution or that its solution is unique. The cases `θ = 0`, `θ = 1`
-and `θ = 1/2` give explicit Euler, implicit Euler and the trapezium rule. On a uniform grid,
-impose the relation at each consecutive pair of states and prescribe the initial state.
+`IsThetaMethodRun` describes the classical scalar method on a forward uniform mesh, with
+`θ ∈ [0, 1]` and a prescribed initial state. It uses the more general algebraic relation
+`IsThetaStep` at each consecutive pair of states. The cases `θ = 0`, `θ = 1` and `θ = 1/2`
+give explicit Euler, implicit Euler and the trapezium rule. Neither predicate asserts that
+an implicit equation has a solution or that its solution is unique.
 
 ## References
 
@@ -35,34 +36,41 @@ section Module
 
 variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 
-/-- One θ-method step for the vector field `f`, from state `y` at time `t` to state `yNext`
-at time `t + h`. The usual method takes `θ ∈ [0, 1]`; the algebraic relation is defined for
-any `θ`. Except at `θ = 0`, the right-hand side generally depends on `yNext`. -/
+/-- For an additive commutative monoid `E` with an ℝ-module structure and a field
+`f : ℝ → E → E`, this relates `y` at time `t` to `yNext` at time `t + h`. The relation
+allows any `θ` and `h`, without the classical bounds on `θ` or a forward mesh. Except at
+`θ = 0`, the right-hand side generally depends on `yNext`. -/
 def IsThetaStep (f : ℝ → E → E) (θ t h : ℝ) (y yNext : E) : Prop :=
   yNext = y + h • ((1 - θ) • f t y + θ • f (t + h) yNext)
 
-/-- At `θ = 0` the θ-method is the explicit Euler update. -/
+/-- For an additive commutative monoid `E` with an ℝ-module structure and a field
+`f : ℝ → E → E`, the θ-step at `θ = 0` is the explicit Euler update. This is an algebraic
+identity for any step size `h`, not a requirement that the step lie on a forward mesh. -/
 lemma isThetaStep_zero_iff {f : ℝ → E → E} {t h : ℝ} {y yNext : E} :
     IsThetaStep f 0 t h y yNext ↔ yNext = y + h • f t y := by
   simp [IsThetaStep]
 
-/-- At `θ = 1` the θ-method is the implicit Euler update, using the field at the next state
-and time. -/
+/-- For an additive commutative monoid `E` with an ℝ-module structure and a field
+`f : ℝ → E → E`, the θ-step at `θ = 1` is the implicit Euler update, using the field at
+the next time and state. The identity allows any step size `h` and asserts no solvability. -/
 lemma isThetaStep_one_iff {f : ℝ → E → E} {t h : ℝ} {y yNext : E} :
     IsThetaStep f 1 t h y yNext ↔ yNext = y + h • f (t + h) yNext := by
   simp [IsThetaStep]
 
-/-- At `θ = 1/2` the θ-method is the trapezium rule, with equal weights at the two endpoints. -/
+/-- For an additive commutative monoid `E` with an ℝ-module structure and a field
+`f : ℝ → E → E`, the θ-step at `θ = 1/2` is the trapezium rule, with equal weights at
+the two endpoints. The identity places no forward-mesh restriction on the step size `h`. -/
 lemma isThetaStep_half_iff {f : ℝ → E → E} {t h : ℝ} {y yNext : E} :
     IsThetaStep f (1 / 2) t h y yNext ↔
       yNext = y + (h / 2) • (f t y + f (t + h) yNext) := by
   rw [IsThetaStep, show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← smul_add, smul_smul, mul_one_div]
 
-/-- On the uniform grid with `N` subintervals, impose `u 0 = y₀` and one θ-step for every
-`n : Fin N`. This gives the θ-method recurrence evaluated at the two mesh times
-`tₙ = t₀ + n * h` and `tₙ₊₁ = t₀ + (n + 1) * h`, where `h = (tEnd - t₀) / N`.
-For the usual interval mesh take `t₀ < tEnd`, `0 < N` and `θ ∈ [0, 1]`. The equivalence
-itself is algebraic; when `N = 0` the step condition is empty. -/
+/-- For an additive commutative monoid `E` with an ℝ-module structure and a field
+`f : ℝ → E → E`, the initialized θ-steps on a uniform grid are equivalent to the recurrence
+at mesh times `tₙ = t₀ + n * h` and `tₙ₊₁ = t₀ + (n + 1) * h`, with `h = (tEnd - t₀) / N`.
+Both sides prescribe `u 0 = y₀` and a condition for each `n : Fin N`. Unlike the classical
+method, the equivalence does not require `θ ∈ [0, 1]`, `t₀ < tEnd` or `0 < N`;
+when `N = 0` there are no steps. -/
 lemma thetaMethod_uniformGrid_iff (f : ℝ → E → E) (θ t₀ tEnd : ℝ) (N : ℕ)
     (y₀ : E) (u : Fin (N + 1) → E) :
     let h := (tEnd - t₀) / (N : ℝ)
@@ -77,5 +85,16 @@ lemma thetaMethod_uniformGrid_iff (f : ℝ → E → E) (θ t₀ tEnd : ℝ) (N 
   simp only [IsThetaStep, ht]
 
 end Module
+
+/-- A sequence `u : Fin (N + 1) → ℝ` is a classical scalar θ-method run for the field
+`f : ℝ → ℝ → ℝ` if `0 ≤ θ ≤ 1`, `t₀ < tEnd`, `0 < N`, and `u 0 = y₀`. For each
+`n : Fin N`, its consecutive states satisfy `IsThetaStep` at time `t₀ + n * h`, where
+`h = (tEnd - t₀) / N`. This is the initialized recurrence of Süli, §2.1, (16); it
+specifies which sequences are runs without asserting existence or uniqueness. -/
+def IsThetaMethodRun (f : ℝ → ℝ → ℝ) (θ t₀ tEnd : ℝ) (N : ℕ) (y₀ : ℝ)
+    (u : Fin (N + 1) → ℝ) : Prop :=
+  0 ≤ θ ∧ θ ≤ 1 ∧ t₀ < tEnd ∧ 0 < N ∧ u 0 = y₀ ∧
+    let h := (tEnd - t₀) / (N : ℝ)
+    ∀ n : Fin N, IsThetaStep f θ (t₀ + (n.val : ℝ) * h) h (u n.castSucc) (u n.succ)
 
 end MetaMathlibExt.ODE
