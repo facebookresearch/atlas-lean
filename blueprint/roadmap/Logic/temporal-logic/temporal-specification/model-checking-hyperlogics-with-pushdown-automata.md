@@ -21,12 +21,11 @@ On the decidable side, HyperPDA model checking for $\Sigma_1$ formulas is in EXP
 
 ## Proof depends on
 
-- [The complement of PCP many-one reduces to universality of context-free grammars](../../../TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/many-one-reducible-not-pcp-univ.md)
 - [Universality of real-time Büchi one-counter automata is Π¹₂-complete](../../../TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/universality-of-one-counter-omega-languages.md)
 
 ## Expansion
 
-Part 1 is immediate from the undecidability of universality of ω-pushdown automata: a $\Pi_1$ formula $\forall\pi.\,\mathcal A$ over a transition system generating all words states that $\mathcal A$ is universal. For part 2, the universal quantifier ranges over input words $w$ and the existential one over sequences of transitions of a pushdown automaton for a context-free grammar; an ω-VPA controlled by the second component simulates the transition sequence, using the transitions themselves to decide whether to push or pop, and checks that it is an accepting run on $w$, so the $\Pi_{2,2}$ formula holds exactly when the grammar's language is universal. Real-time Büchi one-counter automata are ω-PDA, so the linked Π¹₂-completeness of their universality gives part 1.
+Part 1 is immediate from the undecidability of universality of ω-pushdown automata: a $\Pi_1$ formula $\forall\pi.\,\mathcal A$ over a transition system generating all words states that $\mathcal A$ is universal. For part 2, take a real-time Büchi one-counter automaton $\mathcal C$: the universal quantifier ranges over input words $w$ and the existential one over sequences of transitions of $\mathcal C$. Since $\mathcal C$ reads one letter per transition and changes its counter by at most one, an ω-VPA controlled by the second component, which pushes on increments and pops on decrements, checks that the sequence is an accepting run of $\mathcal C$ on $w$, so the $\Pi_{2,2}$ formula holds exactly when $\mathcal C$ is universal. Real-time Büchi one-counter automata are ω-PDA, so the linked Π¹₂-completeness of their universality gives both parts.
 
 ## Sources
 
