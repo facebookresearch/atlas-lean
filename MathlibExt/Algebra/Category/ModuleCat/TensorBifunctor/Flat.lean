@@ -33,8 +33,9 @@ namespace ModuleCat
 
 variable (k : Type u) [CommRing k] (M : ModuleCat.{w} k)
 
-/-- Let k be commutative in universe u and M a k-module in universe w. This functor sends a k-module
-X in universe z to X⊗_k M in universe max(w,z), and a morphism f to f⊗id_M. The three universes
+/-- Let k be a commutative ring in universe u and M a k-module in universe w.
+This functor sends a k-module X in universe z to X⊗_k M in universe max(w,z), and a morphism f to
+f⊗id_M. The three universes
 are independent. -/
 abbrev tensorRightFunctorAt : ModuleCat.{z} k ⥤ ModuleCat.{max w z} k :=
   (tensorBifunctorAt.{u, z, w} k).flip.obj M
