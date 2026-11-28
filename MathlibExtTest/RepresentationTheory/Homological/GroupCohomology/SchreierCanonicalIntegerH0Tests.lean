@@ -76,7 +76,8 @@ private lemma cor_coord : e.hom.hom (cor.hom restrictedBasis) = (2 : ℤ) := by
 
 private lemma mapped_cor_coord :
     e.hom.hom (targetTriple.hom (cor.hom restrictedBasis)) = (6 : ℤ) := by
-  have hn := map_H0Iso_hom_f (f := MonoidHom.id G) (φ := triple)
+  have hn := map_H0Iso_hom_f (A := A) (B := A)
+    (f := MonoidHom.id G) (φ := triple)
   change targetTriple ≫ e.hom = e.hom ≫ triple.toModuleCatHom at hn
   have h := congrArg (fun f : H0 A ⟶ ModuleCat.of ℤ ℤ => f.hom (cor.hom restrictedBasis)) hn
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
