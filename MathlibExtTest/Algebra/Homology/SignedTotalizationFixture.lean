@@ -53,15 +53,13 @@ abbrev downPair {D : Type*} [Category D] [HasZeroObject D] [HasZeroMorphisms D]
     {M : D} (f : M ⟶ M) : ChainComplex D ℕ :=
   ChainComplex.of (pairObjects M) (downDiff f) (by
     intro n
-    cases n <;> simp only [downDiff, CategoryTheory.Limits.zero_comp,
-      CategoryTheory.Limits.comp_zero])
+    cases n <;> exact CategoryTheory.Limits.zero_comp)
 
 abbrev upPair {D : Type*} [Category D] [HasZeroObject D] [HasZeroMorphisms D]
     {M : D} (f : M ⟶ M) : CochainComplex D ℕ :=
   CochainComplex.of (pairObjects M) (upDiff f) (by
     intro n
-    cases n <;> simp only [upDiff, CategoryTheory.Limits.zero_comp,
-      CategoryTheory.Limits.comp_zero])
+    cases n <;> exact CategoryTheory.Limits.comp_zero)
 
 abbrev C := ModuleCat ℤ
 abbrev Z : C := ModuleCat.of ℤ ℤ
@@ -101,17 +99,28 @@ def reduceColumn : column ⟶ quotientColumn :=
 
 lemma reduceColumn_kills_two : B.d 1 0 ≫ reduceColumn = 0 := by
   change ((2 : ℤ) • 𝟙 column) ≫ reduceColumn = 0
-  ext n x
+  apply HomologicalComplex.Hom.ext
+  funext n
   cases n with
   | zero =>
-      change ((2 : ℤ) * (x : ℤ)) • (1 : ZMod 2) = 0
-      simp [smul_smul, Int.smul_eq_mul]
+      change ((2 : ℤ) • 𝟙 Z) ≫ reduce = 0
+      ext x
+      rw [CategoryTheory.comp_apply]
+      change reduce.hom ((2 : ℤ) • x) = 0
+      rw [map_smul]
+      simp [Int.smul_eq_mul]
   | succ n =>
       cases n with
       | zero =>
-          change ((2 : ℤ) * (x : ℤ)) • (1 : ZMod 2) = 0
-          simp [smul_smul, Int.smul_eq_mul]
-      | succ n => simp [reduceColumn, reductionComponents]
+          change ((2 : ℤ) • 𝟙 Z) ≫ reduce = 0
+          ext x
+          rw [CategoryTheory.comp_apply]
+          change reduce.hom ((2 : ℤ) • x) = 0
+          rw [map_smul]
+          simp [Int.smul_eq_mul]
+      | succ n =>
+          change _ ≫ (0 : column.X (n + 2) ⟶ quotientColumn.X (n + 2)) = 0
+          exact CategoryTheory.Limits.comp_zero
 
 /-- The reduction map is earned from the cokernel universal property. -/
 def quotientReduction : HomologicalComplex₂.firstColumnCokernel B ⟶ quotientColumn :=
