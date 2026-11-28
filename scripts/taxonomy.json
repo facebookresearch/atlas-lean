@@ -2466,6 +2466,7 @@
   "CSLibExt/Privacy/HypothesisTesting": {"to": "ComputerScience/cryptography", "title": "Hypothesis-testing characterization of differential privacy"},
   "CSLibExt/Privacy/MaxDivergenceDecomposition": {"to": "ComputerScience/cryptography", "title": "Approximate max-divergence decomposition on finite spaces"},
   "CSLibExt/Privacy/MeasureDifferentialPrivacy": {"to": "ComputerScience/cryptography", "title": "Measure differential privacy"},
+  "CSLibExt/Privacy/MeasureRenyiDifferentialPrivacy": {"to": "ComputerScience/cryptography", "title": "Renyi differential privacy"},
   "CSLibExt/Privacy/PrivacyLoss": {"to": "ComputerScience/cryptography", "title": "Privacy-loss random variable and KL bound"},
   "CSLibExt/Privacy/RenyiDifferentialPrivacy": {"to": "ComputerScience/cryptography", "title": "Renyi differential privacy"},
   "CSLibExt/Scheduling/ProjectNetwork/Slack": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Shortest paths"},
