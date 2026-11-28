@@ -40,7 +40,9 @@ namespace MathlibExtTest.CartanEilenbergRows
 private abbrev E := ModuleCat.{0} ℤ
 private abbrev N : E := ModuleCat.of ℤ ℤ
 
-private def L : ChainComplex E ℕ :=
+private instance : Preadditive E := Abelian.toPreadditive
+
+private abbrev L : ChainComplex E ℕ :=
   ChainComplex.of (fun _ => N) (fun _ => 0) (by intro n; simp)
 
 private theorem differential_zero (i j : ℕ) : L.d i j = 0 := by
@@ -52,7 +54,8 @@ private def coordinate (n : ℕ) : L.homology n ≅ N :=
 
 private def threeClass (n : ℕ) : L.homology n := (coordinate n).inv.hom 3
 
-private def P : CartanEilenbergResolution L := CartanEilenbergResolution.of L
+private def P : CartanEilenbergResolution (C := E) L :=
+  CartanEilenbergResolution.of (C := E) L
 
 private def liftThree (n : ℕ) : (P.homologyResolution n).complex.X 0 :=
   ((ModuleCat.epi_iff_surjective ((P.homologyResolution n).π.f 0)).mp
