@@ -14,6 +14,7 @@ public import MathlibExt.Algebra.Homology.ProjectiveResolutionNormalizationTrans
 public import MathlibExt.Algebra.Homology.InjectiveResolutionNormalizationTransport
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.Algebra.Category.ModuleCat.EnoughProjectives
 public import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -34,6 +35,7 @@ lift come from their native module-category instances.
 noncomputable section
 
 open CategoryTheory Limits
+open scoped ZeroObject
 
 namespace MathlibExtTest.ResolutionNormalizationTransport
 
@@ -78,7 +80,8 @@ example : pFive ≠ 0 := by
 example :
     ((F.mapProjectiveResolution P.zeroNormalized).π.f 0).hom (ULift.up pFive) =
       ULift.up (5 : ℤ) := by
-  rw [mappedProjective_augmentation_apply, pFive_augmentation]
+  exact (mappedProjective_augmentation_apply P.zeroNormalized pFive).trans
+    (congrArg (fun x : ℤ => (ULift.up x : F.obj Z)) pFive_augmentation)
 
 example :
     ((F.mapProjectiveResolution P).zeroNormalized.π.f 0).hom
@@ -90,11 +93,8 @@ example :
         (ChainComplex.single₀ D).obj (F.obj Z) =>
       (f.f 0).hom (ULift.up pFive))
     (ProjectiveResolution.zeroNormalizedMapComplexIso_hom_π F P)
-  calc
-    _ = ((F.mapProjectiveResolution P.zeroNormalized).π.f 0).hom
-        (ULift.up pFive) := h
-    _ = ULift.up (5 : ℤ) := by
-      rw [mappedProjective_augmentation_apply, pFive_augmentation]
+  exact h.trans ((mappedProjective_augmentation_apply P.zeroNormalized pFive).trans
+    (congrArg (fun x : ℤ => (ULift.up x : F.obj Z)) pFive_augmentation))
 
 example :
     ((F.mapProjectiveResolution P).π.f 0).hom
@@ -106,11 +106,8 @@ example :
         (ChainComplex.single₀ D).obj (F.obj Z) =>
       (f.f 0).hom (ULift.up pFive))
     (ProjectiveResolution.map_zeroNormalizedHomotopyEquiv_hom_π F P)
-  calc
-    _ = ((F.mapProjectiveResolution P.zeroNormalized).π.f 0).hom
-        (ULift.up pFive) := h
-    _ = ULift.up (5 : ℤ) := by
-      rw [mappedProjective_augmentation_apply, pFive_augmentation]
+  exact h.trans ((mappedProjective_augmentation_apply P.zeroNormalized pFive).trans
+    (congrArg (fun x : ℤ => (ULift.up x : F.obj Z)) pFive_augmentation))
 
 example :
     Nonempty (Homotopy
@@ -128,10 +125,12 @@ private def unitInNormalizedI : I.zeroNormalized.cocomplex.X 0 :=
 
 private lemma unitInNormalizedI_ne_zero : unitInNormalizedI ≠ 0 := by
   intro h
-  have hOne : (1 : ZMod 6) = 0 :=
-    (ModuleCat.mono_iff_injective (I.zeroNormalized.ι.f 0)).mp inferInstance
-      (by simpa only [unitInNormalizedI, map_zero] using h)
-  exact one_ne_zero hOne
+  let f := I.zeroNormalized.ι.f 0
+  have hf : Function.Injective f.hom :=
+    (ModuleCat.mono_iff_injective f).mp inferInstance
+  have hz : f.hom (1 : ZMod 6) = 0 := h
+  have hOne : (1 : ZMod 6) = 0 := hf (hz.trans f.hom.map_zero.symm)
+  exact (by decide : (1 : ZMod 6) ≠ 0) hOne
 
 private lemma mappedInjective_inclusion_apply {M : C}
     (J : InjectiveResolution M) (x : M) :
@@ -182,11 +181,14 @@ example :
         (ULift.up unitInNormalizedI) ≠ 0 := by
   rw [transported_inclusion_value]
   intro h
+  let f := (F.mapInjectiveResolution I).zeroNormalized.ι.f 0
+  have hf : Function.Injective f.hom :=
+    (ModuleCat.mono_iff_injective f).mp inferInstance
+  have hz : f.hom (ULift.up (1 : ZMod 6)) = 0 := h
   have hOne : (ULift.up (1 : ZMod 6) : F.obj A) = 0 :=
-    (ModuleCat.mono_iff_injective
-      ((F.mapInjectiveResolution I).zeroNormalized.ι.f 0)).mp inferInstance
-      (by simpa only [map_zero] using h)
-  exact one_ne_zero (congrArg ULift.down hOne)
+    hf (hz.trans f.hom.map_zero.symm)
+  have hOneDown : (1 : ZMod 6) = 0 := congrArg ULift.down hOne
+  exact (by decide : (1 : ZMod 6) ≠ 0) hOneDown
 
 example :
     (((F.mapHomologicalComplex (ComplexShape.up ℕ)).map
