@@ -24,7 +24,7 @@ changes its representative. The subgroup factor tuple and its ordered partial pr
 checked, together with the top- and bottom-subgroup edge cases.
 -/
 
-open Subgroup.RightTransversal
+open Subgroup Subgroup.RightTransversal
 noncomputable section
 set_option autoImplicit false
 
@@ -39,13 +39,21 @@ private instance : DecidablePred (· ∈ H) := by
   intro g
   change Decidable (g (2 : Fin 3) = 2)
   infer_instance
-private instance : Fintype H := Subtype.fintype
+private instance : Fintype H := Subtype.fintype (fun g : G => g ∈ H)
 private abbrev rightSet : Set G := {1, u, v}
 private abbrev leftSet : Set G := {1, u, v * s}
-private def T : H.RightTransversal := ⟨rightSet, by decide⟩
-private def t0 : (T : Set G) := ⟨1, by decide⟩
-private def tu : (T : Set G) := ⟨u, by decide⟩
-private def tv : (T : Set G) := ⟨v, by decide⟩
+private def T : H.RightTransversal := ⟨rightSet, by
+  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  decide⟩
+private def t0 : (T : Set G) := ⟨1, by
+  change 1 ∈ rightSet
+  decide⟩
+private def tu : (T : Set G) := ⟨u, by
+  change u ∈ rightSet
+  decide⟩
+private def tv : (T : Set G) := ⟨v, by
+  change v ∈ rightSet
+  decide⟩
 private def hs : H := ⟨s, by decide⟩
 
 private lemma eval_pair {K : Type} [Group K] {J : Subgroup K}
@@ -90,10 +98,11 @@ private lemma factor_word : T.schreierFactor t0 (u * v) = hs := by
 private lemma factors : T.schreierFactorTuple t0 ![u, v] = ![(1 : H), hs] := by
   funext i
   fin_cases i
-  · rw [T.schreierFactorTuple_zero]
-    exact factor_one_u
-  · rw [T.schreierFactorTuple_one, rep_one_u]
-    exact factor_u_v
+  · change T.schreierFactorTuple t0 ![u, v] 0 = 1
+    exact (T.schreierFactorTuple_zero t0 ![u, v]).trans factor_one_u
+  · change T.schreierFactorTuple t0 ![u, v] 1 = hs
+    exact (T.schreierFactorTuple_one t0 ![u, v]).trans
+      ((congrArg (fun t : (T : Set G) => T.schreierFactor t v) rep_one_u).trans factor_u_v)
 
 example : Fintype.card H = 2 := by decide
 
@@ -107,8 +116,12 @@ example : ¬ H.Normal := by
   exact (by decide : u * s * u⁻¹ ∉ H) hc
 
 example : IsComplement (H : Set G) rightSet := T.2
-example : IsComplement leftSet (H : Set G) := by decide
-example : ¬ IsComplement (H : Set G) leftSet := by decide
+example : IsComplement leftSet (H : Set G) := by
+  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  decide
+example : ¬ IsComplement (H : Set G) leftSet := by
+  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  decide
 
 example : (T.schreierRep t0 (u * v) : G) = u := congrArg Subtype.val rep_word
 example : (T.schreierFactor t0 (u * v) : G) = s := congrArg Subtype.val factor_word
@@ -150,9 +163,15 @@ example : Fin.partialProd (T.schreierFactorTuple t0 ![u, v]) (2 : Fin 3) =
   T.factorTuple_partialProd t0 _ _
 
 private abbrev C := Multiplicative (ZMod 2)
-private def topT : (⊤ : Subgroup C).RightTransversal := ⟨{1}, by decide⟩
-private def botT : (⊥ : Subgroup C).RightTransversal := ⟨Set.univ, by decide⟩
-private def top0 : (topT : Set C) := ⟨1, by decide⟩
+private def topT : (⊤ : Subgroup C).RightTransversal := ⟨{1}, by
+  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  decide⟩
+private def botT : (⊥ : Subgroup C).RightTransversal := ⟨Set.univ, by
+  unfold Subgroup.IsComplement Function.Bijective Function.Injective Function.Surjective
+  decide⟩
+private def top0 : (topT : Set C) := ⟨1, by
+  change (1 : C) ∈ ({1} : Set C)
+  decide⟩
 private def bot0 : (botT : Set C) := ⟨1, trivial⟩
 private def c : C := Multiplicative.ofAdd (1 : ZMod 2)
 
@@ -169,5 +188,6 @@ example : (botT.schreierFactor bot0 c : C) = 1 := by
   change ((botT.2.equiv (((1 : (⊥ : Subgroup C)) : C) *
     (⟨c, trivial⟩ : (botT : Set C)))).1 : C) = 1
   rw [eval_pair]
+  rfl
 
 end SchreierTransversalTests
