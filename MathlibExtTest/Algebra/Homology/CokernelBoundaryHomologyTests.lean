@@ -51,11 +51,15 @@ private theorem differential_zero (i j : ℕ) : K.d i j = 0 := by
 private def spike (k : ℕ) : K ⟶ K :=
   ChainComplex.ofHom (fun n => if n = k then 𝟙 N else 0) (by
     intro n
-    rw [ChainComplex.of_d, ChainComplex.of_d]
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    split_ifs <;> rfl)
+    let f : N ⟶ N := if n + 1 = k then 𝟙 N else 0
+    let g : N ⟶ N := if n = k then 𝟙 N else 0
+    calc
+      f ≫ K.d (n + 1) n = f ≫ (0 : N ⟶ N) :=
+        congrArg (fun d : N ⟶ N => f ≫ d) (differential_zero (n + 1) n)
+      _ = 0 := comp_zero
+      _ = (0 : N ⟶ N) ≫ g := zero_comp.symm
+      _ = K.d (n + 1) n ≫ g :=
+        congrArg (fun d : N ⟶ N => d ≫ g) (differential_zero (n + 1) n).symm)
 
 private theorem spike_at (k : ℕ) : (spike k).f k = 𝟙 N := by simp [spike]
 
