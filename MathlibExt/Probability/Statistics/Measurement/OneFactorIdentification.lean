@@ -46,9 +46,10 @@ private theorem oneFactor_observed_covariance {ι Ω : Type*} [DecidableEq ι]
   · rw [oneFactorCovariance_offDiag _ _ hij, hεε i j hij]
     ring
 
-/-- **Identification of a one-factor model from three indicators.** Suppose the square-integrable
-factor `F` has variance one, and the square-integrable errors `ε` are pairwise uncorrelated and
-uncorrelated with the factor. The observations `Xᵢ = lᵢ F + εᵢ` have covariance `C` with
+/-- **Identification of a one-factor model from three indicators.** For a finite family of
+indicators under a probability law, suppose the square-integrable factor `F` has variance one
+and the square-integrable errors `ε` are pairwise uncorrelated and uncorrelated with the factor.
+The observations `Xᵢ = lᵢ F + εᵢ` have covariance `C` with
 off-diagonal entries `lᵢ lⱼ` and diagonal entries `lᵢ² + Var(εᵢ)`. With at least three indicators
 and every loading nonzero, `lᵢ² = Cᵢⱼ Cᵢₖ / Cⱼₖ` for every distinct triple, and the error variance
 is `Cᵢᵢ - lᵢ²`. Any other one-factor parameters producing `C` have matching error variances and
