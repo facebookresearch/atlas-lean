@@ -40,5 +40,9 @@ $b(T) = Tb^\ast$ on $0 < T < 1$ never attains $b^\ast$, yet its capacities appro
 
 ## Sources
 
-- L. Zhang, M. D. Allendorf, R. Balderas-Xicohténcatl, D. P. Broom, G. S. Fanourgakis, G. E. Froudakis, T. Gennett, K. E. Hurst, S. Ling, C. Milanese, P. A. Parilla, D. Pontiroli, M. Riccò, S. Shulda, V. Stavila, T. A. Steriotis, C. J. Webb, M. Witman and M. Hirscher, "Fundamentals of hydrogen storage in nanoporous materials", *Progress in Energy* 4, 042013 (2022), [doi.org](https://doi.org/10.1088/2516-1083/ac8d44), section 3.1.2, Eqn (9) and the attribution of the optimum to Bhatia and Myers.
-- L. J. Murray, M. Dincă and J. R. Long, "Hydrogen storage in metal–organic frameworks", *Chemical Society Reviews* 38, 1294–1314 (2009), [doi.org](https://doi.org/10.1039/b802256a), section "Design principles for an optimal H2 adsorbent" ($\Delta H_{opt}$ from Langmuir isotherms).
+- L. Zhang, M. D. Allendorf, R. Balderas-Xicohténcatl, D. P. Broom, G. S. Fanourgakis, G. E. Froudakis, T. Gennett, K. E. Hurst, S. Ling, C. Milanese, P. A. Parilla, D. Pontiroli, M. Riccò, S. Shulda, V. Stavila, T. A. Steriotis, C. J. Webb, M. Witman and M. Hirscher, "Fundamentals of hydrogen storage in nanoporous materials", *Progress in Energy* 4, 042013 (2022), [doi.org](https://doi.org/10.1088/2516-1083/ac8d44), section 3.1.2, Eqn (9), which displays the optimal value $k_{opt} = n_m((p_{max}/p_{min})^{\eta/2} - 1)/((p_{max}/p_{min})^{\eta/2} + 1)$,
+  and the attribution of the optimal enthalpy of 15–20 kJ/mol to Bhatia and Myers; the maximizer $b^\ast$, its
+  uniqueness and the temperature statements are the elementary optimization in the expansion.
+- L. J. Murray, M. Dincă and J. R. Long, "Hydrogen storage in metal–organic frameworks", *Chemical Society Reviews* 38, 1294–1314 (2009), [doi.org](https://doi.org/10.1039/b802256a), section "Design principles for an optimal H2 adsorbent" ($\Delta H_{opt}$ from Langmuir isotherms: 13.6 kJ/mol for
+  operation between 1.5 and 100 bar at 298 K, and 22–25 kJ/mol between 1.5 and 30 bar at 298 K once an entropy–enthalpy
+  correlation is included).

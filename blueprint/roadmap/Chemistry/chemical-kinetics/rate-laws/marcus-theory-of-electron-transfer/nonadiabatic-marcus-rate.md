@@ -25,6 +25,7 @@ Graduate chemical physics. This is the form used to estimate hopping rates betwe
 ## Depends on
 
 - [Marcus two-parabola model and the reorganization energy](marcus-two-parabola-model.md)
+- [Marcus rate and the inverted region](marcus-inverted-region.md)
 
 ## Proof depends on
 

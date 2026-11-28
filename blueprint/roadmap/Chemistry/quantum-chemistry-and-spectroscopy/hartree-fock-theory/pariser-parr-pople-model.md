@@ -34,4 +34,4 @@ A model definition. It arises from the closed-shell Roothaan Fock matrix by negl
 
 ## Sources
 
-- Kjell Jorner, Robert Pollice, Cyrille Lavigne and Alán Aspuru-Guzik, *Ultrafast Computational Screening of Molecules with Inverted Singlet–Triplet Energy Gaps Using the Pariser–Parr–Pople Semiempirical Quantum Chemistry Method*, J. Phys. Chem. A 128 (2024) 2445–2456, <https://doi.org/10.1021/acs.jpca.3c06357> (PMC10983003), 'PPP Theory', Eqs. (1)–(5) (model) and Eqs. (6)–(12) (parametrization).
+- Kjell Jorner, Robert Pollice, Cyrille Lavigne and Alán Aspuru-Guzik, *Ultrafast Computational Screening of Molecules with Inverted Singlet–Triplet Energy Gaps Using the Pariser–Parr–Pople Semiempirical Quantum Chemistry Method*, J. Phys. Chem. A 128 (2024) 2445–2456, <https://doi.org/10.1021/acs.jpca.3c06357> (PMC10983003), 'PPP Theory', Eqs. (1)–(5) (model) and Eqs. (6)–(12) (parametrization); on PMC these equations are images, and an open-access copy with text equations is in the ETH Research Collection. [research-collection.ethz.ch](https://www.research-collection.ethz.ch/server/api/core/bitstreams/e670cddf-f245-4099-9cfe-86c9b2936cf1/content)

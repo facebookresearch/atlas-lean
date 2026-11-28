@@ -9,17 +9,20 @@ $\ell$; each site has four neighbours and the bonds form corner-sharing triangle
 tight-binding model with real hopping $t$ is the bounded self-adjoint operator on $\ell^2$ of the sites
 
 $$
-(H\psi)(v) = -t\sum_{u \sim v} \psi(u),
+(H\psi)(v) = -t\sum_{u \sim v} \psi(u).
 $$
 
-equivalently $H_0 = -t\sum_{\langle ij\rangle,\sigma}(c^\dagger_{i\sigma}c_{j\sigma} + \mathrm{h.c.})$ with each bond counted
-once. On a finite set of sites with the induced bonds the matrix of $H$ is the Hückel matrix of that graph with
-$\alpha = 0$ and $\beta = -t$. Further-neighbour hopping, spin–orbit coupling and Zeeman terms are added to $H_0$ when
-fitting real materials.
+On a finite set of sites with the induced bonds the matrix of $H$ is the Hückel matrix of that graph with $\alpha = 0$
+and $\beta = -t$.
 
 ## Context
 
-Research level. Yamada, Soejima, Tsuji, Hirai, Dincă and Aoki predicted from first-principles calculations 2D MOFs whose frontier bands are fitted by this model, with the Fermi level at an approximately half-filled, nearly flat band; this is a computational design, not an experimental realization of an exactly flat band.
+Research level. The sources write the model in second quantization; with each bond counted once it reads
+$H_0 = -t\sum_{\langle ij\rangle,\sigma}(c^\dagger_{i\sigma}c_{j\sigma} + \mathrm{h.c.})$, equivalently a sum over ordered nearest-neighbour
+pairs. The operator $H$ above is its action on the states with a single electron of a given spin, which is how the
+one-particle model is read.
+Further-neighbour hopping, spin–orbit coupling and Zeeman terms are added to $H_0$ when fitting real materials.
+Yamada, Soejima, Tsuji, Hirai, Dincă and Aoki predicted from first-principles calculations 2D MOFs whose frontier bands are fitted by this model, with the Fermi level at an approximately half-filled, nearly flat band; this is a computational design, not an experimental realization of an exactly flat band.
 
 ## Depends on
 

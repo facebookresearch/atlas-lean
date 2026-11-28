@@ -36,8 +36,12 @@ None.
 For $0 < x < 1$, multiplying the rational form by $(1-x)/x$ gives $n(1-x)/x = n_mC/(1 - x + Cx)$, which is positive
 because $n_mC > 0$ and $1 - x + Cx > 0$; taking reciprocals gives $x/(n(1-x)) = (1 - x + Cx)/(n_mC)$, the linear form,
 and the steps reverse. From a fitted line with slope $s$ and intercept $i$ one recovers $n_m = 1/(s + i)$ and
-$C = 1 + s/i$ when $s + i > 0$ and $i > 0$.
+$C = 1 + s/i$ when $s + i > 0$ and $i > 0$. Writing $g(x) = (1-x)(1-x+Cx) = 1 + (C-2)x - (C-1)x^2$, the derivative of
+$x/g(x)$ is $(1 + (C-1)x^2)/g(x)^2$, and $1 + (C-1)x^2 = (1 - x^2) + Cx^2 > 0$ for $C > 0$ and $0 \le x < 1$, while $g(x) > 0$ there; so $n$ is strictly
+increasing there, $n(0) = 0$, and as $x \to 1^-$ the denominator tends to $0^+$ while $n_mCx \to n_mC > 0$.
 
 ## Sources
 
-- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 5.1.1, Eqn (4).
+- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 5.1.1, Eqn (4) (the linear form) and the remarks on $C < 2$ and on high
+  $C$; Section 5.1.2 for the usual linear range of about 0.05–0.30.
+- E. Bell, D. Morris, M. A. Sadeghi and J. Gostick, "BEaTmap: Simplified Rigorous BET Analysis of Isothermal Adsorption Data", *Journal of Open Research Software* (2024), [doi.org](https://doi.org/10.5334/jors.403), Eq. (1) (the rational form) and Eq. (2) (the linear form).

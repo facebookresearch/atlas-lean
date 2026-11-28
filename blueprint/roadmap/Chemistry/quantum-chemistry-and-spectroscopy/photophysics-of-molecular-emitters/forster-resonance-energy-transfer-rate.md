@@ -16,7 +16,7 @@ R_{0}^{6} = \mathrm{Const} \cdot \frac{\kappa^{2}\, \Phi^{0}_{\mathrm{D}}\, J}{n
 J = \int I_{\lambda}^{\mathrm{D}}(\lambda)\, \varepsilon_{\mathrm{A}}(\lambda)\, \lambda^{4}\, \mathrm{d}\lambda ,
 $$
 
-where $\Phi^{0}_{\mathrm{D}} \in [0,1]$ is the donor fluorescence quantum yield without acceptor, $n > 0$ the average refractive index over the overlap region, $I_{\lambda}^{\mathrm{D}} \ge 0$ the donor emission spectral density normalized by $\int I_{\lambda}^{\mathrm{D}} \mathrm{d}\lambda = 1$, $\varepsilon_{\mathrm{A}} \ge 0$ the acceptor's molar decadic absorption coefficient, $J \in [0,\infty)$ the resulting overlap integral and $\mathrm{Const} > 0$ a constant fixed by that normalization and by the units of $\varepsilon_{\mathrm{A}}$ and $\lambda$, for which the source gives a practical convention in nanometres. The orientation factor is
+where $\Phi^{0}_{\mathrm{D}} \in [0,1]$ is the donor fluorescence quantum yield without acceptor. For the physical radius formula, assume unit yield of preparing the donor state after photon absorption, so $\Phi^{0}_{\mathrm{D}}$ equals its intrinsic radiative branching fraction. This assumption is about preparation, not unit fluorescence yield; an uncorrected photon-based yield reduced by failed preparation is not the input asserted by this model. Here $n > 0$ is the average refractive index over the overlap region, $I_{\lambda}^{\mathrm{D}} \ge 0$ the donor emission spectral density normalized by $\int I_{\lambda}^{\mathrm{D}} \mathrm{d}\lambda = 1$, $\varepsilon_{\mathrm{A}} \ge 0$ the acceptor's molar decadic absorption coefficient, $J \in [0,\infty)$ the resulting overlap integral and $\mathrm{Const} > 0$ a constant fixed by that normalization and by the units of $\varepsilon_{\mathrm{A}}$ and $\lambda$, for which the source gives a practical convention in nanometres. The orientation factor is
 
 $$
 \kappa = \cos\theta_{\mathrm{DA}} - 3\cos\theta_{\mathrm{D}}\cos\theta_{\mathrm{A}} ,
@@ -30,7 +30,7 @@ Conventions and limits. Although the source's entry says "emission rate constant
 
 - [Lifetime of an excited state](excited-state-lifetime.md)
 - [Quantum yield of a photophysical process](quantum-yield-of-a-photophysical-process.md)
-- [Beer–Lambert law](beer-lambert-law.md)
+- [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
 
 ## Proof depends on
 
@@ -42,8 +42,8 @@ A formal development takes $\tau^{0}_{\mathrm{D}} > 0$, $r > 0$, a nonnegative n
 
 ## Context
 
-Graduate. The quantitative model of excitation transfer behind light-harvesting and host–guest emitter design, and the first ingredient of any kinetic scheme in which a designed donor feeds an acceptor.
+Graduate. The quantitative model of excitation transfer behind light-harvesting and host–guest emitter design, and the first ingredient of any kinetic scheme in which a designed donor feeds an acceptor. The transfer efficiency that follows from this rate law, with its lifetime form, is stated on [Förster resonance energy transfer efficiency](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/forster-resonance-energy-transfer-efficiency.md).
 
 ## Sources
 
-- Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465. DOI [10.1351/pac200779030293](https://doi.org/10.1351/pac200779030293), entry “Förster-resonance-energy transfer (FRET)”, pp. 342–343, with Notes 1–4 on the overlap integral, the practical constant, the orientation factor, its collinear and perpendicular geometries and its randomly oriented average.
+- Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465. DOI [10.1351/pac200779030293](https://doi.org/10.1351/pac200779030293) (readable copy: [publications.iupac.org](https://publications.iupac.org/pac/pdf/2007/pdf/7903x0293.pdf)), entry “Förster-resonance-energy transfer (FRET)”, pp. 342–343, with Notes 1–4 on the overlap integral, the practical constant, the orientation factor, its collinear and perpendicular geometries and its randomly oriented average.

@@ -8,11 +8,11 @@ $$
 V_{IL}=(ij|kl)=\iint\frac{\chi_i(r_1)\chi_j(r_1)\,\chi_k(r_2)\chi_l(r_2)}{|r_1-r_2|}\,dr_1dr_2 .
 $$
 
-Then $V$ is real symmetric and positive semidefinite, and $V=LL^{\mathsf T}$ for some real lower-triangular $L$ (a Cholesky factorization with possibly zero pivots). The rows $(i,j)$ and $(j,i)$ coincide, so $V$ is singular whenever $n\ge2$; singularity is routine. **Exchange corollary:** if spin-orbitals $\varphi_i,\varphi_j$ have spin-summed product $f(r)=\sum_s\overline{\varphi_j(r,s)}\varphi_i(r,s)$ in $L^1\cap L^{6/5}(\mathbb R^3)$, then their exchange integral satisfies $K_{ij}\ge0$.
+Then $V$ is real symmetric and positive semidefinite, and $V=LL^{\mathsf T}$ for some real lower-triangular $L$ (a Cholesky factorization with possibly zero pivots). The rows $(i,j)$ and $(j,i)$ coincide, so $V$ is singular whenever $n\ge2$; singularity is routine. **Exchange corollary:** if spin-orbitals $\varphi_i,\varphi_j$ have, for each spin value $s$, transition product $f_s(r)=\overline{\varphi_j(r,s)}\varphi_i(r,s)$ in $L^1\cap L^{6/5}(\mathbb R^3)$, then their exchange integral $K_{ij}$ is defined (its space–spin integral converges absolutely) and $K_{ij}\ge0$.
 
 ## Context
 
-Graduate. This underlies the Cholesky and low-rank factorizations of the two-electron tensor used to reduce the cost of classical and quantum simulations of chemistry. For $H^1$ orbitals the product condition follows from the Sobolev embedding $H^1(\mathbb R^3)\subset L^2\cap L^6$.
+Graduate. This underlies the Cholesky and low-rank factorizations of the two-electron tensor used to reduce the cost of classical and quantum simulations of chemistry. For $H^1$ orbitals the product conditions follow from the Sobolev embedding $H^1(\mathbb R^3)\subset L^2\cap L^6$. The spin-summed product alone would not suffice: for $u=c|r|^{-4/3}$ on $0<|r|<1$ (zero outside, normalized), the orthonormal spinors $(u,u)/\sqrt2$ and $(u,-u)/\sqrt2$ have spin-summed product $0$, yet the absolute value of their exchange integrand has infinite integral: over $B_t\times B_t$, with $B_t$ the ball of radius $t$, it is at least $(\int_{B_t}u^2)^2/(2t)$, of order $t^{-1/3}$ as $t\to0$.
 
 ## Depends on
 
@@ -20,11 +20,11 @@ Graduate. This underlies the Cholesky and low-rank factorizations of the two-ele
 
 ## Proof depends on
 
-None.
+- [Cholesky decomposition of multivariate genetic and environmental covariance](../../../Biology/quantitative-genetics/covariance-between-relatives/classical-twin-design-and-the-ace-model/cholesky-decomposition-of-multivariate-ace-covariance.md)
 
 ## Expansion
 
-With the unitary angular-wavenumber Fourier transform $\hat f(k)=(2\pi)^{-3/2}\int e^{-ik\cdot x}f(x)\,dx$, for $f\in L^1\cap L^{6/5}$ one has $D(f,f)=\iint\overline{f(r_1)}f(r_2)|r_1-r_2|^{-1}dr_1dr_2=4\pi\int|\hat f(k)|^2|k|^{-2}dk\ge0$: prove it for Schwartz $f$ from $\widehat{|x|^{-1}}=\sqrt{2/\pi}\,|k|^{-2}$ in this convention, then extend by density using the Hardy–Littlewood–Sobolev inequality $|D(f,g)|\le C\|f\|_{6/5}\|g\|_{6/5}$. Apply it to $f=\sum_{k,l}c_{kl}\chi_k\chi_l$ for the quadratic form, and to the spin-summed product for $K_{ij}=D(f,f)$. A positive semidefinite real matrix has a Cholesky factorization with zero pivots allowed (for example $L$ from the LDL decomposition of $V+\epsilon I$ and a compactness limit $\epsilon\to0$). Missing prerequisites on the graph: the Fourier transform of $|x|^{-1}$, the Hardy–Littlewood–Sobolev inequality and the semidefinite Cholesky factorization.
+With the unitary angular-wavenumber Fourier transform $\hat f(k)=(2\pi)^{-3/2}\int e^{-ik\cdot x}f(x)\,dx$, for $f\in L^1\cap L^{6/5}$ one has $D(f,f)=\iint\overline{f(r_1)}f(r_2)|r_1-r_2|^{-1}dr_1dr_2=4\pi\int|\hat f(k)|^2|k|^{-2}dk\ge0$: prove it for Schwartz $f$ from $\widehat{|x|^{-1}}=\sqrt{2/\pi}\,|k|^{-2}$ in this convention, then extend by density using the Hardy–Littlewood–Sobolev inequality $|D(f,g)|\le C\|f\|_{6/5}\|g\|_{6/5}$. Apply it to $f=\sum_{k,l}c_{kl}\chi_k\chi_l$ for the quadratic form. For the corollary, the inequality applied to $|f_s|$ and $|f_{s'}|$ for each pair of spin values makes the defining space–spin integral of $K_{ij}$ absolutely convergent; summing over the spins first then gives $K_{ij}=D(f,f)$ with $f=\sum_sf_s\in L^1\cap L^{6/5}$, hence $K_{ij}\ge0$. A positive semidefinite real matrix has a Cholesky factorization with zero pivots allowed (for example $L$ from the LDL decomposition of $V+\epsilon I$ and a compactness limit $\epsilon\to0$). The semidefinite Cholesky factorization is stated on the graph, unproved, as property 1 of the linked multivariate covariance page (every positive semidefinite matrix is $LL^{\mathsf T}$ with $L$ lower triangular). Missing prerequisites on the graph: the Fourier transform of $|x|^{-1}$ and the Hardy–Littlewood–Sobolev inequality.
 
 ## Sources
 

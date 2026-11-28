@@ -5,15 +5,15 @@ After a potential step fixes the surface concentration of a diffusing reactant, 
 Let a reactant with diffusion coefficient $D>0$ and initial uniform number concentration $c_0$ fill the
 half-space $x>0$ in front of a planar electrode of area $A$ at $x=0$, and let a potential step at $t=0$ fix
 the surface concentration at $c_1$ for $t>0$, the electrode reaction transferring $n>0$ electrons per reactant, with $A>0$.
-Consider solutions $c$ that are $C^{2,1}$ on $(0,\infty)\times(0,\infty)$, bounded, with
+Then the error-function profile
 
-$$\partial_tc=D\,\partial_x^2c\ (x>0,\ t>0),\qquad \lim_{t\to0^+}c(x,t)=c_0\ (x>0),\qquad \lim_{x\to0^+}c(x,t)=c_1\ (t>0),$$
+$$c(x,t)=c_1+(c_0-c_1)\operatorname{erf}\!\Big(\frac{x}{2\sqrt{Dt}}\Big)$$
 
-(the data are incompatible at the corner $(0,0)$ when $c_1\ne c_0$, so no continuity there is required). Then
+is bounded and $C^{2,1}$ on $(0,\infty)\times(0,\infty)$ and solves
 
-$$c(x,t)=c_1+(c_0-c_1)\operatorname{erf}\!\Big(\frac{x}{2\sqrt{Dt}}\Big),$$
+$$\partial_tc=D\,\partial_x^2c\ (x>0,\ t>0),\qquad \lim_{t\to0^+}c(x,t)=c_0\ (x>0),\qquad \lim_{x\to0^+}c(x,t)=c_1\ (t>0)$$
 
-and the current carried by the diffusive flux of reactant into the electrode, $I(t)=neAD\,\partial_xc(0^+,t)$
+(the data are incompatible at the corner $(0,0)$ when $c_1\ne c_0$, so no continuity there is required), and the current carried by the diffusive flux of reactant into the electrode, $I(t)=neAD\,\partial_xc(0^+,t)$
 (positive when the reactant is consumed, $c_0>c_1$), is
 
 $$I(t)=neA\,(c_0-c_1)\sqrt{\frac{D}{\pi t}}\qquad(t>0).$$
@@ -35,7 +35,7 @@ None.
 
 ## Expansion
 
-Proof idea (Lecture 19, Sec. 2.1): the similarity variable $x/(2\sqrt{Dt})$ reduces the problem to an ordinary differential equation solved by $\operatorname{erf}$, and $\partial_x\operatorname{erf}(x/2\sqrt{Dt})|_{x=0}=1/\sqrt{\pi Dt}$ gives the current. Missing prerequisite in the graph: existence and uniqueness, in the bounded class above, for the one-dimensional heat equation on the half-line with Dirichlet boundary data (existing pages cover the whole line and bounded domains only). The existing whole-line results assume continuous initial data, while the odd reflection of $c-c_1$ has a jump at $x=0$ when $c_1\ne c_0$, so they do not apply. A good expansion verifies the explicit profile directly ($\partial_xc=2(c_0-c_1)\Phi(Dt,x)$ with $\Phi$ the one-dimensional heat kernel, and the boundary and initial limits), proves uniqueness in the bounded class, and then computes the surface flux.
+Proof idea (Lecture 19, Sec. 2.1, which calls the profile the exact solution): $\partial_xc=2(c_0-c_1)\Phi(Dt,x)$ with $\Phi$ the one-dimensional heat kernel, so $c$ solves the heat equation, $\operatorname{erf}(z)\to1$ as $z\to+\infty$ and $\operatorname{erf}(0)=0$ give the two limits, and $\partial_x\operatorname{erf}(x/2\sqrt{Dt})|_{x=0}=1/\sqrt{\pi Dt}$ gives the current. Missing prerequisite in the graph: the error function, with its derivative $\frac{2}{\sqrt\pi}e^{-z^2}$ and its limit $1$ at $+\infty$. That the profile is the only bounded solution with these pointwise data is not part of this page: it would need a uniqueness theorem for the heat equation on the half-line with Dirichlet data that are discontinuous at the corner, which the graph does not have (the existing whole-line results assume continuous initial data, and the odd reflection of $c-c_1$ has a jump at $x=0$ when $c_1\ne c_0$).
 
 ## Sources
 

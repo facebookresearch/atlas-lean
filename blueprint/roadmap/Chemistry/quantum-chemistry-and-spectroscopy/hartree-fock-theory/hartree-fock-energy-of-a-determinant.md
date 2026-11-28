@@ -14,7 +14,7 @@ $$
 E_R(\Phi)=\frac12\sum_{i=1}^{N}\bigl(h_{ii}+\varepsilon_i\bigr)=\sum_{i=1}^{N}\varepsilon_i-\sum_{1\le i<j\le N}\bigl(J_{ij}-K_{ij}\bigr).
 $$
 
-The two agree exactly when the pair energy vanishes, as for $N=1$. The Hartree–Fock energy is the infimum of $E_R$ over such determinants, in $[-\infty,\infty)$; it need not be attained.
+The total energy $E_R(\Phi)$ and the orbital-energy sum $\sum_i\varepsilon_i$ agree exactly when the pair energy $\sum_{i<j}(J_{ij}-K_{ij})$ vanishes, as for $N=1$. The Hartree–Fock energy is the infimum of $E_R$ over such determinants, in $[-\infty,\infty)$; it need not be attained.
 
 ## Context
 

@@ -38,6 +38,9 @@ prefactor does not follow from the estimate.
 
 ## Sources
 
-- P. A. Lee, *8.512 Theory of Solids II* (MIT OpenCourseWare, Spring 2009), Lecture 8 "Mott's Variable Range Hopping", Eqs. (5)–(9), [ocw.mit.edu](https://ocw.mit.edu/courses/8-512-theory-of-solids-ii-spring-2009/)
+- P. A. Lee, *8.512 Theory of Solids II* (MIT OpenCourseWare, Spring 2009), Lecture 8 "Mott's Variable Range Hopping",
+  pp. 1–2, Eqs. (5)–(9): the hop conductance $\propto e^{-W/kT}e^{-2R/\xi}$ (5), the spacing $W = 3/(4\pi R^3N(0))$ (6), the
+  optimal hop (7), $G \approx e^{-(T_0/T)^{1/4}}$ (8) and $kT_0 = 1/(N(0)\xi^3)$ (9),
+  [lecture notes PDF](https://ocw.mit.edu/courses/8-512-theory-of-solids-ii-spring-2009/9466f80d96d2a7c69af5e72b69d78539_MIT8_512s09_lec08.pdf).
 - G. Skorupskii, G. Chanteux, K. N. Le, I. Stassen, C. H. Hendon and M. Dincă, "Electrical conductivity through π–π stacking in a two-dimensional porous gallium catecholate metal–organic framework", *Annals of the New York Academy of Sciences* 1518, 226 (2022), [doi.org](https://doi.org/10.1111/nyas.14906), PMC10092259, the 3D Mott fit of pellet conductivity.
 - L. S. Xie, G. Skorupskii and M. Dincă, "Electrically Conductive Metal–Organic Frameworks", *Chemical Reviews* 120, 8536–8580 (2020), [doi.org](https://doi.org/10.1021/acs.chemrev.9b00766), PMC7453401, Section 3.2.1.1 (thin-film transport with Mott VRH behaviour below 200 K).

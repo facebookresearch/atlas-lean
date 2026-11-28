@@ -34,4 +34,7 @@ linearly into $a_s$.
 
 ## Sources
 
-- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 5.1.2, Eqn (5), Section 5.2.1 and Section 5.2.2.
+- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 5.1.2, Eqn (5), $a_s(\mathrm{BET}) = n_m \cdot L \cdot \sigma_m/m$ (with $n_m$ the
+  sample's monolayer capacity, the page's $n_{m,\mathrm{tot}}$); Section 5.2.1 for $\sigma_m(\mathrm{N_2}) = 0.162\,\mathrm{nm}^2$ at 77 K,
+  $\sigma_m(\mathrm{Ar}) = 0.142\,\mathrm{nm}^2$ at 87 K and the uncertainty of "possibly ∼ 20% for some surfaces" in $\sigma_m(\mathrm{N_2})$;
+  Section 5.2.2 for the apparent area of a Type I isotherm ("a useful adsorbent 'fingerprint'").

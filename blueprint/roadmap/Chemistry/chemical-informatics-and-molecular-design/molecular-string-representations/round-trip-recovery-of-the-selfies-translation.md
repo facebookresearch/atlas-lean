@@ -18,6 +18,7 @@ Two further scope notes. Chirality is projected out rather than asserted: the re
 
 - [Molecular graphs under valence constraints](molecular-graphs-under-valence-constraints.md)
 - [The SELFIES chain-derivation grammar](selfies-derivation-grammar.md)
+- [Branch and ring index encoding](branch-and-ring-index-encoding.md)
 
 ## Proof depends on
 
@@ -35,4 +36,5 @@ Graduate. The correctness contract relied on whenever a dataset is converted to 
 
 ## Sources
 
-- Alston Lo, Robert Pollice, AkshatKumar Nigam, Andrew D. White, Mario Krenn and Alán Aspuru-Guzik, *Recent advances in the Self-Referencing Embedded Strings (SELFIES) library*, Digital Discovery 2 (2023) 897–908, Sections II–III for version 2.1.1 and its default constraints, and Section IV A for the documented encoder and decoder contract, the separation of invalid from unsupported inputs, and the aromatic-to-Kekulé benzene example. DOI [10.1039/d3dd00044c](https://doi.org/10.1039/d3dd00044c), PMC10408573.
+- Alston Lo, Robert Pollice, AkshatKumar Nigam, Andrew D. White, Mario Krenn and Alán Aspuru-Guzik, *Recent advances in the Self-Referencing Embedded Strings (SELFIES) library*, Digital Discovery 2 (2023) 897–908: Section 1 for version 2.1.1, Eq. (1) and Section 4.3 for the default constraints, and Section 4.1 for the contract, “passing a SMILES string through the composition decoder(encoder()) is always guaranteed to recover a SMILES string that represents the same molecule (but not necessarily the original SMILES string itself)”, for “encoder() performs an internal kekulization if it is passed an aromatic SMILES string”, for unsupported inputs that “use features of SMILES that are not implemented in SELFIES, such as the wildcard `*` and quadruple bond `$` symbols”, and for the benzene round trip, which “recovers a SMILES string … that is different than the original string, but still specifies the (kekulized) benzene molecule”. DOI [10.1039/d3dd00044c](https://doi.org/10.1039/d3dd00044c), PMC10408573.
+- The pinned release, `selfies` 2.1.1 (PyPI source distribution `selfies-2.1.1.tar.gz`, SHA-256 `d8066b47e746a6ca5111143e5365ffebbb56b0b244328a61dd4e344d0125f84b`): `selfies/encoder.py`, `_should_invert_chirality`, which inverts an atom tag when the reordering of its outgoing bonds is an odd permutation, and `selfies/utils/smiles_utils.py`, where the serializer numbers each ring bond in order and writes `%` before a number of two or more digits while the tokenizer reads exactly two digits after `%`.

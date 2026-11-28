@@ -29,3 +29,4 @@ Check on basis states. For $i=j$, exactly one of $a_ia_i^\dagger$ and $a_i^\dagg
 ## Sources
 
 - Krzysztof Szalewicz et al., *Advanced Molecular Science: Electronic Structure Theory*, lecture notes, University of Delaware (dated December 17, 2017), §V.B (pp. 28–30). [physics.udel.edu/~szalewic/teach/838-17/lectures.pdf](https://www.physics.udel.edu/~szalewic/teach/838-17/lectures.pdf)
+- Jacob T. Seeley, Martin J. Richard and Peter J. Love, *The Bravyi-Kitaev transformation for quantum computation of electronic structure*, J. Chem. Phys. 137 (2012) 224109; numbers from arXiv:1208.5986v1, §II (Background), Eq. (5). <https://arxiv.org/abs/1208.5986v1>

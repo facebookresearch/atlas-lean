@@ -20,7 +20,7 @@ Both positivity conditions are required: the denominator of the differential for
 
 ## Depends on
 
-- [Beer–Lambert law](beer-lambert-law.md)
+- [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
 
 ## Proof depends on
 
@@ -36,4 +36,4 @@ Undergraduate foundation. The efficiency measure for the emitters of this chapte
 
 ## Sources
 
-- Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465. DOI [10.1351/pac200779030293](https://doi.org/10.1351/pac200779030293), entry “quantum yield, $\Phi$”, pp. 406–407, with the integral and differential definitions and the note on monochromatic excitation.
+- Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465. DOI [10.1351/pac200779030293](https://doi.org/10.1351/pac200779030293) (readable copy: [publications.iupac.org](https://publications.iupac.org/pac/pdf/2007/pdf/7903x0293.pdf)), entry “quantum yield, $\Phi$”, pp. 406–407, with the integral and differential definitions and the note on monochromatic excitation.

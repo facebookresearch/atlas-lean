@@ -1,6 +1,6 @@
 # Nernst equation for a cell reaction
 
-For a cell without liquid junction, or with junction potential exactly zero, the equilibrium cell potential is $E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}-\frac{RT}{zF}\ln Q_{\mathrm{rxn}}$; a nonzero junction potential $E_j$ adds $E_j$.
+For a cell without liquid junction, or with junction potential exactly zero, the equilibrium cell potential is $E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}-\frac{RT}{zF}\ln Q_{\mathrm{rxn}}$.
 
 Let a galvanic cell at temperature $T>0$ have electron number $z>0$, cell reaction with stoichiometric
 numbers $\nu_i$, full species activities $a_i>0$ (including any pressure factors) and [reaction quotient](../reaction-gibbs-energy-and-equilibrium-constants/reaction-quotient-and-equilibrium-constant.md)
@@ -10,11 +10,10 @@ If the cell has no liquid junction, or a junction whose potential is exactly $E_
 
 $$E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}-\frac{RT}{zF}\ln Q_{\mathrm{rxn}},$$
 
-with $E^\circ_{\mathrm{cell}}$ the [standard cell potential](cell-reaction-and-its-electron-number.md). With a junction of
-potential $E_j$ (and the separate electrode charge balances), $E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}-\frac{RT}{zF}\ln Q_{\mathrm{rxn}}+E_j$,
-so neglecting a small junction potential is an approximation with error exactly $E_j$.
+with $E^\circ_{\mathrm{cell}}$ the [standard cell potential](cell-reaction-and-its-electron-number.md). A nonzero junction
+potential is not covered: setting a small $E_j$ to zero is an approximation (see the expansion).
 
-Consequences in the exact case: $E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}$ when every activity is one; with the other
+Consequences: $E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}$ when every activity is one; with the other
 activities held fixed, $E_{\mathrm{cell,eq}}$ increases when a product activity decreases or a reactant activity increases;
 and $E_{\mathrm{cell,eq}}=0$ exactly when $Q_{\mathrm{rxn}}=K$, i.e. when the cell reaction has zero affinity. Rescaling the
 reaction equation by $c>0$ multiplies $z$ and $\ln Q_{\mathrm{rxn}}$ by $c$ and leaves $E_{\mathrm{cell,eq}}$ unchanged.
@@ -36,7 +35,7 @@ Undergraduate electrochemistry. The same logarithmic law, applied to normalized 
 
 ## Expansion
 
-With no junction, substitute $\Delta_rG=-zFE_{\mathrm{cell,eq}}$ and $\Delta_rG^\circ=-zFE^\circ_{\mathrm{cell}}$ into $\Delta_rG=\Delta_rG^\circ+RT\ln Q_{\mathrm{rxn}}$ and divide by $-zF$ (DeVoe Eq. 14.4.1). With a junction, $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)+E_j$ (Eq. 14.3.14) gives the extra $E_j$. With $\ln K=zFE^\circ/(RT)$, $E_{\mathrm{cell,eq}}=\frac{RT}{zF}\ln(K/Q_{\mathrm{rxn}})$ in the exact case. Rescaling is DeVoe's comparison of Eqs. 14.4.5 and 14.4.6.
+With no junction, substitute $\Delta_rG=-zFE_{\mathrm{cell,eq}}$ and $\Delta_rG^\circ=-zFE^\circ_{\mathrm{cell}}$ into $\Delta_rG=\Delta_rG^\circ+RT\ln Q_{\mathrm{rxn}}$ and divide by $-zF$ (DeVoe Eq. 14.4.1). Auxiliary step for a cell with a liquid junction of potential $E_j$ and separate electrode charge balances, not a display of the source: $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)+E_j$ (Eq. 14.3.14), with $\Delta_rG$ the reaction Gibbs energy of the direct reaction at the same activities, combined with the same quotient identity, gives $E_{\mathrm{cell,eq}}=E^\circ_{\mathrm{cell}}-\frac{RT}{zF}\ln Q_{\mathrm{rxn}}+E_j$, so neglecting $E_j$ has error exactly $E_j$. With $\ln K=zFE^\circ/(RT)$, $E_{\mathrm{cell,eq}}=\frac{RT}{zF}\ln(K/Q_{\mathrm{rxn}})$ in the junction-free case. Rescaling is DeVoe's comparison of Eqs. 14.4.5 and 14.4.6.
 
 ## Sources
 

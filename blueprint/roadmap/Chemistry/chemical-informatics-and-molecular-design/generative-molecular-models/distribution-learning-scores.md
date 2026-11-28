@@ -2,7 +2,7 @@
 
 Three separate experiments measure how well a generator reproduces a reference library: one counts samples that parse, one counts distinct molecules among valid samples, and one counts distinct molecules absent from the reference set. Each score is defined on a run of its own protocol that completes.
 
-Fix a sample size $N \ge 1$ (the source uses $N = 10\,000$), a parser deciding validity, a canonical form deciding identity of molecules, and the reference set, which in the source is the processed ChEMBL dataset rather than the model's training set. Each score comes from its own sampling run:
+Fix a sample size $N \ge 1$ (the source uses $N = 10\,000$), a parser deciding validity, a canonical form deciding identity of molecules, and the reference set, which in the source is the processed ChEMBL dataset, the benchmark's own training set, whatever the model was trained on. Each score comes from its own sampling run:
 
 - *Validity*: draw $N$ samples; with $V$ of them parsing to a molecule, the score is $V/N$.
 - *Uniqueness*: draw until $N$ valid molecules are collected; with $U$ distinct canonical forms among them, the score is $U/N$.
@@ -10,7 +10,7 @@ Fix a sample size $N \ge 1$ (the source uses $N = 10\,000$), a parser deciding v
 
 Each score lies in $[0,1]$, and each is defined only when its own run completes; the source fixes no attempt cap or fallback, so a run that does not complete leaves its score undefined rather than zero. On a completed uniqueness run $U \ge 1$, so that score is at least $1/N$.
 
-Completion is probabilistic. For independent draws from a fixed law, a positive probability of a valid molecule makes the uniqueness run finish almost surely, and at least $N$ molecules of positive probability make the novelty run finish almost surely; dependent draws can repeat one molecule forever. A high score is not guaranteed by matching the reference law either: drawing independently and uniformly from a valid reference set of $M \ge N \ge 2$ molecules repeats the previous molecule with probability $1/M$ at each draw, so uniqueness falls below $1$ on such a run, while novelty, if its run completes, is $0$ because every molecule drawn lies in the reference set.
+Completion is probabilistic. For independent draws from a fixed law, a positive probability of a valid molecule makes the uniqueness run finish almost surely, and at least $N$ molecules of positive probability make the novelty run finish almost surely; dependent draws can repeat one molecule forever. A high score is not guaranteed by matching the reference law either: drawing independently and uniformly from a valid reference set of $M \ge N \ge 2$ molecules repeats the previous molecule with probability $1/M$ at each draw, so with probability at least $1/M$ uniqueness falls below $1$ on such a run, while novelty, if its run completes, is $0$ because every molecule drawn lies in the reference set.
 
 ## Depends on
 

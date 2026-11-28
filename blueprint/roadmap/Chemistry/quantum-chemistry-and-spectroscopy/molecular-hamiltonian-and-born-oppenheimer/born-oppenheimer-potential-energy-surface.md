@@ -16,7 +16,7 @@ $$
 \Bigl(-\sum_{A=1}^{M}\frac{\nabla_{R_A}^2}{2M_A}+U(R)\Bigr)\varphi(R)=E\,\varphi(R)\qquad(R\in\Omega),
 $$
 
-obtained by neglecting the terms in which nuclear derivatives act on $\chi_R$: the first-derivative couplings $\langle\chi_R,\nabla_{R_A}\chi_R\rangle\cdot\nabla_{R_A}\varphi/M_A$ and the second-derivative term $\langle\chi_R,\nabla_{R_A}^2\chi_R\rangle\varphi/(2M_A)$. It is a stipulated approximation, not a consequence of the molecular Hamiltonian.
+obtained by neglecting the terms in which nuclear derivatives act on $\chi_R$: the first-derivative couplings $-\sum_A\langle\chi_R,\nabla_{R_A}\chi_R\rangle\cdot\nabla_{R_A}\varphi/M_A$ and the second-derivative term $-\sum_A\langle\chi_R,\nabla_{R_A}^2\chi_R\rangle\varphi/(2M_A)$, with the sign of the nuclear kinetic operator. It is a stipulated approximation, not a consequence of the molecular Hamiltonian.
 
 ## Context
 

@@ -33,4 +33,7 @@ The rule is a stipulated conversion, not a derived result.
 
 ## Sources
 
-- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Sections 6.2 and 7.1.
+- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 6.2 (the Type I plateau, the Gurvich rule as filling "with the condensed
+  adsorptive in the normal liquid state", the plateau made non-horizontal by external surface and mesopores, and the caveat
+  that the adsorbate "cannot always have bulk-liquid like properties") and Section 7.1 (the nearly horizontal Type IV upper
+  range without macropores, $p/p^0 = 0.95$ as the example, and the composite isotherm when macropores are present).

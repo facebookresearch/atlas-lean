@@ -31,7 +31,8 @@ None.
 
 ## Expansion
 
-The monotonicity and limits follow from $\theta(P) = 1 - 1/(1+bP)$. Real adsorbents with heterogeneous sites deviate
+The loading form $q = q_{\max}\theta$ is the definition of the coverage as the occupied fraction of the capacity; the
+cited treatment displays $\theta$. The monotonicity and limits follow from $\theta(P) = 1 - 1/(1+bP)$. Real adsorbents with heterogeneous sites deviate
 from the model, which motivates the dual-site and Langmuir–Freundlich models.
 
 ## Sources

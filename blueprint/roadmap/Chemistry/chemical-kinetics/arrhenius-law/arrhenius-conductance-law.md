@@ -41,5 +41,8 @@ the activation temperature $E_a/k_B$). The slope is the derivative of an affine 
 
 ## Sources
 
-- L. Sun, C. H. Hendon, M. A. Minier, A. Walsh and M. Dincă, "Million-Fold Electrical Conductivity Enhancement in Fe2(DEBDC) versus Mn2(DEBDC) (E = S, O)", *Journal of the American Chemical Society* 137, 6164 (2015), [doi.org](https://doi.org/10.1021/jacs.5b02897), PMC4442594, Eq. (1) and Table 1.
-- L. S. Xie, G. Skorupskii and M. Dincă, "Electrically Conductive Metal–Organic Frameworks", *Chemical Reviews* 120, 8536–8580 (2020), [doi.org](https://doi.org/10.1021/acs.chemrev.9b00766), PMC7453401, Section 1.1 ($\sigma = \sigma_0\exp(-E_a/kT)$ for semiconductors).
+- L. Sun, C. H. Hendon, M. A. Minier, A. Walsh and M. Dincă, "Million-Fold Electrical Conductivity Enhancement in Fe2(DEBDC) versus Mn2(DEBDC) (E = S, O)", *Journal of the American Chemical Society* 137, 6164 (2015), [doi.org](https://doi.org/10.1021/jacs.5b02897), PMC4442594, Eq. (1), $G = G_0\exp(-E_a/kT)$, fitted to pellet
+  conductance measured between 200 and 420 K, and Table 1.
+- L. S. Xie, G. Skorupskii and M. Dincă, "Electrically Conductive Metal–Organic Frameworks", *Chemical Reviews* 120, 8536–8580 (2020), [doi.org](https://doi.org/10.1021/acs.chemrev.9b00766), PMC7453401, Section 1.1 ("The conductivity of semiconductors often follows an Arrhenius dependence, $\sigma = \sigma_0\exp[-(E_a/kT)]$",
+  and the thermally activated grain-boundary contribution of polycrystalline pellets) and the table notes giving $E_a$ at
+  300 K for materials with more than one activation region.

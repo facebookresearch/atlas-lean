@@ -40,5 +40,5 @@ A definition. Absolute convergence: the gradient terms by the Cauchy–Schwarz i
 
 ## Sources
 
-- Mathieu Lewin, Elliott H. Lieb and Robert Seiringer, *Universal Functionals in Density Functional Theory*, chapter in *Density Functional Theory — Modeling, Mathematical Analysis, Computational Methods, and Applications*; numbers from arXiv:1912.10424v4, §1, Eqs. (2)–(3) (energy space and quadratic-form ground-state energy). <https://arxiv.org/abs/1912.10424v4>
+- Mathieu Lewin, Elliott H. Lieb and Robert Seiringer, *Universal Functionals in Density Functional Theory*, chapter in *Density Functional Theory — Modeling, Mathematical Analysis, Computational Methods, and Applications*; numbers from arXiv:1912.10424v4, §2.1, Eqs. (2)–(3) and the display after Eq. (3) (energy space and quadratic-form ground-state energy). <https://arxiv.org/abs/1912.10424v4>
 - Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, §2.1, Eq. (6). <https://arxiv.org/abs/1812.09976v2>

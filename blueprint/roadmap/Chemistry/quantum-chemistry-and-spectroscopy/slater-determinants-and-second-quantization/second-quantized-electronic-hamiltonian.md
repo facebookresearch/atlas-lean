@@ -18,7 +18,7 @@ Then $h_{pq}=\overline{h_{qp}}$ and $h_{pqrs}=\overline{h_{srqp}}=h_{qpsr}$, so 
 
 ## Context
 
-Undergraduate/graduate. With integrals precomputed classically, this operator is the input to the qubit Hamiltonians of variational and phase-estimation algorithms; it has $O(M^4)$ terms. When the ket $\varphi_q$ is a Schwartz function, $h_{pq}=\langle\varphi_p,(-\frac12\nabla^2+v)\varphi_q\rangle$ by integration by parts, the operator form printed in the sources; for a general admissible $\varphi_q$ the Laplacian is only a distribution and the form is the definition.
+Undergraduate/graduate. With integrals precomputed classically, this operator is the input to the qubit Hamiltonians of variational and phase-estimation algorithms; it has $O(M^4)$ terms. When the ket $\varphi_q$ is a Schwartz function, $h_{pq}=\langle\varphi_p,(-\frac12\nabla^2+v)\varphi_q\rangle$ by integration by parts, the operator form printed in the sources; for a general admissible $\varphi_q$ the Laplacian is only a distribution and the form is the definition. Defining $h_{pq}$ by the form on admissible orbitals is this page's convention; the sources print the operator integrals, and the sign of the kinetic term follows Whitfield and coauthors' Eq. (3) and Cao and coauthors' Eqs. (6) and (100), not the plus sign printed in Cao and coauthors' Eq. (102).
 
 ## Depends on
 

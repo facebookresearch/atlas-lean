@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-Write $A=A_{\mathrm{DH}}|z_+z_-|$, $B=B_{\mathrm{DH}}$ and $s=\sqrt{I_m}\ge0$, with $A_{\mathrm{DH}},B_{\mathrm{DH}},a$ fixed. Then $\ln\gamma_\pm=-As/(1+Bas)$ and $-As/(1+Bas)+As=ABas^2/(1+Bas)\in[0,ABas^2]$. Dividing by $s>0$ and letting $s\to0^+$ gives the limit.
+Write $A=A_{\mathrm{DH}}|z_+z_-|$, $B=B_{\mathrm{DH}}$ and $s=\sqrt{I_m}\ge0$, with $A_{\mathrm{DH}},B_{\mathrm{DH}},a$ fixed. Then $\ln\gamma_\pm=-As/(1+Bas)$ and $-As/(1+Bas)+As=ABas^2/(1+Bas)\in[0,ABas^2]$. Dividing by $s>0$ and letting $s\to0^+$ gives the limit. The explicit constant $A_{\mathrm{DH}}B_{\mathrm{DH}}a|z_+z_-|$ in the bound is this algebra on DeVoe's Eq. 10.4.7; DeVoe states the limiting law (Eq. 10.4.8) and shows the approach in Fig. 10.4.
 
 ## Sources
 
