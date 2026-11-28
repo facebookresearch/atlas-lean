@@ -214,8 +214,8 @@ noncomputable def cartanEilenbergVerticalHomologySuccComplexIso (q : ℕ) :
     (fun a => P.cartanEilenbergRowHomologySuccIso a q)
     (fun i j hij => by
       obtain rfl : j + 1 = i := hij
-      simpa only [HomologicalComplex₂.verticalHomologyComplex_X,
-        HomologicalComplex₂.verticalHomologyComplex_d] using
+      simpa only [HomologicalComplex₂.verticalHomologyComplexOfShapes_X,
+        HomologicalComplex₂.verticalHomologyComplexOfShapes_d] using
         (P.cartanEilenbergRowHomologySuccIso_naturality j q).symm)
 
 @[simp]

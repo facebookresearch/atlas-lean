@@ -108,11 +108,11 @@ Rⱼ for its chosen projective resolution of Lⱼ and Cⱼ for its chosen cycles
 q ∈ ℕ, the first resolution differential of the vertical-homology complex is killed by H_q(ε):
 d^{1,0} ≫ H_q(ε)=0. -/
 @[reassoc]
-theorem verticalHomologyComplex_d_one_zero_comp_termColumnZeroHomologyAugmentation
+theorem verticalHomologyComplexOfShapes_d_one_zero_comp_termColumnZeroHomologyAugmentation
     (q : ℕ) :
     (P.bicomplex.verticalHomologyComplex q).d 1 0 ≫
         P.termColumnZeroHomologyAugmentation q = 0 := by
-  rw [P.bicomplex.verticalHomologyComplex_d 1 0 q]
+  rw [P.bicomplex.verticalHomologyComplexOfShapes_d 1 0 q]
   change HomologicalComplex.homologyMap (P.bicomplex.d 1 0) q ≫
       HomologicalComplex.homologyMap P.termColumnZeroAugmentation q = 0
   rw [← HomologicalComplex.homologyMap_comp,
@@ -130,7 +130,7 @@ noncomputable def rowHomologyAugmentation (q : ℕ) :
   (ChainComplex.toSingle₀Equiv
     (P.bicomplex.verticalHomologyComplex q) (L.homology q)).symm
       ⟨P.termColumnZeroHomologyAugmentation q,
-        P.verticalHomologyComplex_d_one_zero_comp_termColumnZeroHomologyAugmentation q⟩
+        P.verticalHomologyComplexOfShapes_d_one_zero_comp_termColumnZeroHomologyAugmentation q⟩
 
 /-- Let C be abelian, L a nonnegative chain complex, and P a Cartan–Eilenberg resolution of L. Write
 Rⱼ for its chosen projective resolution of Lⱼ and Cⱼ for its chosen cycles resolution. The
