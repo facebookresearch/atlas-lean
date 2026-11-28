@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.ChineseRestaurant
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
+import MathlibExt.Probability.ProbabilityMassFunction.MapBind
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
@@ -42,8 +43,6 @@ is one more table than among the first `n - s` customers. Exchangeability
 
 ## Main results
 
-* `PMF.toReal_map_apply_of_fintype`, `PMF.toReal_bind_apply_of_fintype`: the probabilities of
-  `map` and `bind` on a finite type, as real numbers.
 * `ChineseRestaurant.uniformTableSize_one_apply`: the law `e_{n - s} / s` for `θ = 1`.
 * `ChineseRestaurant.sum_meanInvTablesAddOne_div`: `∑_{s = 1}^{n} e_{n - s} / s = 1`
   for `n ≥ 1`.
@@ -62,30 +61,6 @@ noncomputable section
 
 open Finset
 open scoped ENNReal
-
-/-! ### Probabilities of `map` and `bind` on a finite type, as real numbers -/
-
-namespace PMF
-
-/-- The probability that the image of `p` under `f` is `b`, as a real number, is the sum of the
-probabilities of the points of the finite type `α` that `f` sends to `b`. -/
-theorem toReal_map_apply_of_fintype {α β : Type*} [Fintype α] [DecidableEq β] (p : PMF α)
-    (f : α → β) (b : β) :
-    ((p.map f) b).toReal = ∑ a, (p a).toReal * if f a = b then 1 else 0 := by
-  rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦ by
-    split_ifs <;> simp [PMF.apply_ne_top]]
-  refine sum_congr rfl fun a _ ↦ ?_
-  by_cases h : f a = b <;> simp [h, Ne.symm]
-
-/-- The probability of `b` under `p.bind g`, as a real number, is the average over the finite type
-`α`, weighted by `p`, of the probabilities of `b` under `g a`. -/
-theorem toReal_bind_apply_of_fintype {α β : Type*} [Fintype α] (p : PMF α) (g : α → PMF β)
-    (b : β) : ((p.bind g) b).toReal = ∑ a, (p a).toReal * ((g a) b).toReal := by
-  rw [PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum fun a _ ↦
-    ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
-  simp_rw [ENNReal.toReal_mul]
-
-end PMF
 
 namespace MathlibExt.Biology.PopulationGenetics.ChineseRestaurant
 

@@ -17,8 +17,7 @@ import Mathlib.Tactic.NormNum
 The empty restaurant; the values `e_0 = 1`, `e_1 = 1 / 2` and `e_2 = 5 / 12` of
 `E[1 / (K_k + 1)]`, read off the normalisation; the full law for two and three customers
 (`1/2, 1/2` and `5/12, 1/4, 1/3`, which a direct count over the five partitions of three
-customers confirms); and the sizes that cannot occur. The real-valued probabilities of
-`PMF.map` and `PMF.bind` on a finite type, on a point mass.
+customers confirms); and the sizes that cannot occur.
 -/
 
 @[expose] public section
@@ -78,16 +77,5 @@ example : (uniformTableSize 1 one_pos 3 1).toReal = 5 / 12 ∧
 example : uniformTableSize 1 one_pos 3 0 = 0 ∧ uniformTableSize 1 one_pos 3 4 = 0 :=
   ⟨uniformTableSize_one_apply_eq_zero (by norm_num) (Or.inl rfl),
     uniformTableSize_one_apply_eq_zero (by norm_num) (Or.inr (by norm_num))⟩
-
-/-- Mapping a point mass: the image of `pure 0` under `Fin.val` is `0` with probability one. -/
-example : (((PMF.pure (0 : Fin 2)).map Fin.val) 0).toReal = 1 := by
-  rw [PMF.toReal_map_apply_of_fintype]
-  simp [PMF.pure_apply]
-
-/-- Binding a point mass is applying the kernel. -/
-example (g : Fin 2 → PMF ℕ) (b : ℕ) :
-    (((PMF.pure (1 : Fin 2)).bind g) b).toReal = (g 1 b).toReal := by
-  rw [PMF.toReal_bind_apply_of_fintype]
-  simp [PMF.pure_apply]
 
 end MathlibExtTest.Biology.PopulationGenetics.ChineseRestaurant
