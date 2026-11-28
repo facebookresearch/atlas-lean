@@ -18,6 +18,7 @@ p-medians", SIAM Journal on Applied Mathematics 37 (1979), 539-560, doi:10.1137/
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -136,12 +137,18 @@ noncomputable def minSumMulticenterDec :
   | some i => decide (WellFormed i ∧ MinSumMulticenterFeasible i)
   | none => false
 
-/-- **MIN-SUM MULTICENTER is NP-complete.** Source: Garey and Johnson (1979), [ND51]; Kariv and
-Hakimi (1979). -/
-public theorem_wanted minSumMulticenter_npComplete :
-    minSumMulticenterDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minSumMulticenterDec
+/-- **MIN-SUM MULTICENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted minSumMulticenter_mem_NP :
+    minSumMulticenterDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MIN-SUM MULTICENTER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND51]; Kariv and Hakimi (1979).
+-/
+public theorem_wanted satDec_polyManyOneRed_minSumMulticenter :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minSumMulticenterDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinSumMulticenter

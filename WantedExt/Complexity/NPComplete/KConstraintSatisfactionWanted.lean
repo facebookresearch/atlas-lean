@@ -22,6 +22,7 @@ MAX 2-SATISFIABILITY.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def kConstraintSatisfactionDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ KConstraintSatisfactionFeasible i)
   | none => false
 
-/-- **K-CONSTRAINT SATISFACTION is NP-complete for every constant `k ≥ 2`.** Source:
-Crescenzi and Kann, MAXIMUM K-CONSTRAINT SATISFACTION; Garey, Johnson and Stockmeyer (1976). -/
-public theorem_wanted kConstraintSatisfaction_npComplete (k : ℕ) (hk : 2 ≤ k) :
-    kConstraintSatisfactionDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (kConstraintSatisfactionDec k)
+/-- **K-CONSTRAINT SATISFACTION belongs to NP for every constant `k ≥ 2`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted kConstraintSatisfaction_mem_NP (k : ℕ) (hk : 2 ≤ k) :
+    kConstraintSatisfactionDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-CONSTRAINT SATISFACTION for every constant `k ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM K-CONSTRAINT SATISFACTION;
+Garey, Johnson and Stockmeyer (1976). -/
+public theorem_wanted satDec_polyManyOneRed_kConstraintSatisfaction (k : ℕ) (hk : 2 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (kConstraintSatisfactionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.KConstraintSatisfaction

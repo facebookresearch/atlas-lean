@@ -23,6 +23,7 @@ Journal on Computing 38 (2008), 63-84, doi:10.1137/060664537.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def minimumDisjunctiveNormalFormDec :
   | some i => decide (WellFormed i ∧ MinimumDisjunctiveNormalFormFeasible i)
   | none => false
 
-/-- **MINIMUM DISJUNCTIVE NORMAL FORM is NP-complete.** Source: Garey and Johnson (1979),
-[LO9]; Gimpel (1965); Allender, Hellerstein, McCabe, Pitassi, and Saks (2008). -/
-public theorem_wanted minimumDisjunctiveNormalForm_npComplete :
-    minimumDisjunctiveNormalFormDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumDisjunctiveNormalFormDec
+/-- **MINIMUM DISJUNCTIVE NORMAL FORM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumDisjunctiveNormalForm_mem_NP :
+    minimumDisjunctiveNormalFormDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM DISJUNCTIVE NORMAL FORM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO9]; Gimpel (1965); Allender,
+Hellerstein, McCabe, Pitassi, and Saks (2008). -/
+public theorem_wanted satDec_polyManyOneRed_minimumDisjunctiveNormalForm :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumDisjunctiveNormalFormDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm

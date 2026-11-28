@@ -16,6 +16,7 @@ puzzle rules: Nikoli Co., Ltd., "Evolomino", https://www.nikoli.co.jp/en/puzzles
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -120,11 +121,17 @@ noncomputable def evolominoDec :
   | some i => decide (WellFormed i ∧ EvolominoFeasible i)
   | none => false
 
-/-- **EVOLOMINO is NP-complete.** Source: Nikolaev (2025). -/
-public theorem_wanted evolomino_npComplete :
-    evolominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L evolominoDec
+/-- **EVOLOMINO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted evolomino_mem_NP :
+    evolominoDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to EVOLOMINO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Nikolaev (2025). -/
+public theorem_wanted sat3Dec_polyManyOneRed_evolomino :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec evolominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Evolomino

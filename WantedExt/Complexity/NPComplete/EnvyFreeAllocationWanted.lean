@@ -17,6 +17,7 @@ indivisible goods", Proceedings of the 5th ACM Conference on Electronic Commerce
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def envyFreeAllocationDec :
   | some i => decide (WellFormed i ∧ EnvyFreeAllocationFeasible i)
   | none => false
 
-/-- **ENVY-FREE ALLOCATION OF INDIVISIBLE GOODS is NP-complete.** Source: Lipton, Markakis,
-Mossel, and Saberi (2004), Section 3.1.1. -/
-public theorem_wanted envyFreeAllocation_npComplete :
-    envyFreeAllocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L envyFreeAllocationDec
+/-- **ENVY-FREE ALLOCATION OF INDIVISIBLE GOODS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted envyFreeAllocation_mem_NP :
+    envyFreeAllocationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ENVY-FREE ALLOCATION OF INDIVISIBLE GOODS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lipton, Markakis, Mossel, and Saberi (2004), Section 3.1.1.
+-/
+public theorem_wanted satDec_polyManyOneRed_envyFreeAllocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec envyFreeAllocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.EnvyFreeAllocation

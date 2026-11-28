@@ -18,6 +18,7 @@ dispersion problems", Operations Research 42 (1994), 299-310, doi:10.1287/opre.4
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def kFacilityDispersionDec :
   | some i => decide (WellFormed i ∧ KFacilityDispersionFeasible i)
   | none => false
 
-/-- **K-FACILITY DISPERSION is NP-complete.** Source: Crescenzi and Kann, MAXIMUM K-FACILITY
-DISPERSION; Ravi, Rosenkrantz, and Tayi (1994). -/
-public theorem_wanted kFacilityDispersion_npComplete :
-    kFacilityDispersionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kFacilityDispersionDec
+/-- **K-FACILITY DISPERSION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kFacilityDispersion_mem_NP :
+    kFacilityDispersionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-FACILITY DISPERSION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM K-FACILITY DISPERSION; Ravi,
+Rosenkrantz, and Tayi (1994). -/
+public theorem_wanted satDec_polyManyOneRed_kFacilityDispersion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kFacilityDispersionDec
 
 end MetaMathlibExt.Complexity.NPComplete.KFacilityDispersion

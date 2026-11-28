@@ -18,6 +18,7 @@ W. T. Trotter and F. Harary, "On double and multiple interval graphs", Journal o
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Basic.Real.Basic
@@ -96,12 +97,17 @@ noncomputable def intervalNumberAtMostKDec (t : ℕ) :
   | some i => decide (WellFormed i ∧ IntervalNumberAtMostKFeasible t i)
   | none => false
 
-/-- **INTERVAL NUMBER AT MOST K is NP-complete for every fixed `K ≥ 2`.** Source: West and
-Shmoys (1984). -/
-public theorem_wanted intervalNumberAtMostK_npComplete (t : ℕ) (ht : 2 ≤ t) :
-    intervalNumberAtMostKDec t ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (intervalNumberAtMostKDec t)
+/-- **INTERVAL NUMBER AT MOST K belongs to NP for every fixed `K ≥ 2`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted intervalNumberAtMostK_mem_NP (t : ℕ) (ht : 2 ≤ t) :
+    intervalNumberAtMostKDec t ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTERVAL NUMBER AT MOST K for every fixed `K ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: West and Shmoys (1984). -/
+public theorem_wanted satDec_polyManyOneRed_intervalNumberAtMostK (t : ℕ) (ht : 2 ≤ t) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (intervalNumberAtMostKDec t)
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalNumberAtMostK

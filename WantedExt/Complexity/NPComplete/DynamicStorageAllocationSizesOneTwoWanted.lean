@@ -19,6 +19,7 @@ communication, which was not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,18 @@ noncomputable def dynamicStorageAllocationSizesOneTwoDec :
   | some i => decide (WellFormed i ∧ DynamicStorageAllocationSizesOneTwoFeasible i)
   | none => false
 
-/-- **DYNAMIC STORAGE ALLOCATION with sizes 1 and 2 is NP-complete.** Source: Garey and Johnson
-(1979), [SR2], comment (the entry cites Stockmeyer, private communication). -/
-public theorem_wanted dynamicStorageAllocationSizesOneTwo_npComplete :
-    dynamicStorageAllocationSizesOneTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dynamicStorageAllocationSizesOneTwoDec
+/-- **DYNAMIC STORAGE ALLOCATION with sizes 1 and 2 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted dynamicStorageAllocationSizesOneTwo_mem_NP :
+    dynamicStorageAllocationSizesOneTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DYNAMIC STORAGE ALLOCATION with sizes 1 and 2.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR2], comment (the entry cites
+Stockmeyer, private communication). -/
+public theorem_wanted satDec_polyManyOneRed_dynamicStorageAllocationSizesOneTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dynamicStorageAllocationSizesOneTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.DynamicStorageAllocationSizesOneTwo

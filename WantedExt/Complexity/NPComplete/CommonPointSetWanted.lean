@@ -20,6 +20,7 @@ doi:10.1007/3-540-58325-4_205).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.MetricSpace.Congruence
@@ -100,12 +101,18 @@ noncomputable def commonPointSetDec :
   | some i => decide (WellFormed i ∧ CommonPointSetFeasible i)
   | none => false
 
-/-- **COMMON POINT SET is NP-complete.** Source: Crescenzi and Kann, MAXIMUM COMMON POINT SET;
-Akutsu and Halldórsson (2000). -/
-public theorem_wanted commonPointSet_npComplete :
-    commonPointSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L commonPointSetDec
+/-- **COMMON POINT SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted commonPointSet_mem_NP :
+    commonPointSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMMON POINT SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM COMMON POINT SET; Akutsu and
+Halldórsson (2000). -/
+public theorem_wanted satDec_polyManyOneRed_commonPointSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec commonPointSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.CommonPointSet

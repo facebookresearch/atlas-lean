@@ -23,6 +23,7 @@ Recognition.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -123,16 +124,19 @@ noncomputable def cocomparabilityIntervalDimensionRecognitionDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ CocomparabilityIntervalDimensionRecognitionFeasible d i)
   | none => false
 
-/-- **RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION d is
-NP-complete.** For every fixed `d ≥ 3`, deciding whether a graph is the co-comparability graph
-of a poset of interval dimension at most `d` (a `d`-trapezoid graph) is NP-complete. Source:
-Yannakakis (1982); Habib, Kelly and Möhring (1991); Bodlaender, Kloks, Kratsch and Müller
-(1998); ISGCI gc_905. -/
-public theorem_wanted cocomparabilityIntervalDimensionRecognition_npComplete (d : ℕ)
+/-- **RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION d belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted cocomparabilityIntervalDimensionRecognition_mem_NP (d : ℕ) (_hd : 3 ≤ d) :
+    cocomparabilityIntervalDimensionRecognitionDec d ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION d.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yannakakis (1982); Habib, Kelly and Möhring (1991);
+Bodlaender, Kloks, Kratsch and Müller (1998); ISGCI gc_905. -/
+public theorem_wanted satDec_polyManyOneRed_cocomparabilityIntervalDimensionRecognition (d : ℕ)
     (_hd : 3 ≤ d) :
-    cocomparabilityIntervalDimensionRecognitionDec d ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (cocomparabilityIntervalDimensionRecognitionDec d)
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (cocomparabilityIntervalDimensionRecognitionDec d)
 
 end MetaMathlibExt.Complexity.NPComplete.CocomparabilityIntervalDimensionRecognition

@@ -20,6 +20,7 @@ Ph.D. thesis, University of California, Berkeley (1975); not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Fintype.Prod
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -92,12 +93,17 @@ noncomputable def circularOnesMatrixAugmentationDec :
       CircularOnesMatrixAugmentationFeasible i)
   | none => false
 
-/-- **CIRCULAR ONES MATRIX AUGMENTATION is NP-complete.** Source: Garey and Johnson (1979),
-[SR16], comment. -/
-public theorem_wanted circularOnesMatrixAugmentation_npComplete :
-    circularOnesMatrixAugmentationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L circularOnesMatrixAugmentationDec
+/-- **CIRCULAR ONES MATRIX AUGMENTATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted circularOnesMatrixAugmentation_mem_NP :
+    circularOnesMatrixAugmentationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CIRCULAR ONES MATRIX AUGMENTATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR16], comment. -/
+public theorem_wanted satDec_polyManyOneRed_circularOnesMatrixAugmentation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec circularOnesMatrixAugmentationDec
 
 end MetaMathlibExt.Complexity.NPComplete.CircularOnesMatrixAugmentation

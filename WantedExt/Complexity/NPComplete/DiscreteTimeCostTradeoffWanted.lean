@@ -18,6 +18,7 @@ reduction from EXACTLY-ONE-IN-THREE 3SAT).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,17 @@ noncomputable def discreteTimeCostTradeoffDec :
   | some i => decide (WellFormed i ∧ DiscreteTimeCostTradeoffFeasible i)
   | none => false
 
-/-- **DISCRETE TIME-COST TRADEOFF is NP-complete.** Source: De, Dunne, Ghosh, and Wells
-(1997). -/
-public theorem_wanted discreteTimeCostTradeoff_npComplete :
-    discreteTimeCostTradeoffDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L discreteTimeCostTradeoffDec
+/-- **DISCRETE TIME-COST TRADEOFF belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted discreteTimeCostTradeoff_mem_NP :
+    discreteTimeCostTradeoffDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DISCRETE TIME-COST TRADEOFF.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: De, Dunne, Ghosh, and Wells (1997). -/
+public theorem_wanted satDec_polyManyOneRed_discreteTimeCostTradeoff :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec discreteTimeCostTradeoffDec
 
 end MetaMathlibExt.Complexity.NPComplete.DiscreteTimeCostTradeoff

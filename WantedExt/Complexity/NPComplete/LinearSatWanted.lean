@@ -20,6 +20,7 @@ Applications of Satisfiability Testing (SAT 2006)*, Lecture Notes in Computer Sc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -83,11 +84,17 @@ noncomputable def linearSatDec :
   | some i => decide (WellFormed i ∧ LinearSatFeasible i)
   | none => false
 
-/-- **LINEAR SAT is NP-complete.** Source: Porschen, Speckenmeyer and Zhao (2009). -/
-public theorem_wanted linearSat_npComplete :
-    linearSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L linearSatDec
+/-- **LINEAR SAT belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted linearSat_mem_NP :
+    linearSatDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LINEAR SAT.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Porschen, Speckenmeyer and Zhao (2009). -/
+public theorem_wanted satDec_polyManyOneRed_linearSat :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec linearSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.LinearSat

@@ -20,6 +20,7 @@ exponential time (preliminary report)", STOC 1973, 1-9, doi:10.1145/800125.80402
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,17 @@ noncomputable def automatonInequivalenceUnaryDec :
   | some i => decide (WellFormed i ∧ AutomatonInequivalenceFeasible i)
   | none => false
 
-/-- **FINITE STATE AUTOMATON INEQUIVALENCE over a one-letter alphabet is NP-complete.** Source:
-Garey and Johnson (1979), [AL1], comment. -/
-public theorem_wanted automatonInequivalenceUnary_npComplete :
-    automatonInequivalenceUnaryDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L automatonInequivalenceUnaryDec
+/-- **FINITE STATE AUTOMATON INEQUIVALENCE over a one-letter alphabet belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted automatonInequivalenceUnary_mem_NP :
+    automatonInequivalenceUnaryDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FINITE STATE AUTOMATON INEQUIVALENCE over a one-letter alphabet.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AL1], comment. -/
+public theorem_wanted satDec_polyManyOneRed_automatonInequivalenceUnary :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec automatonInequivalenceUnaryDec
 
 end MetaMathlibExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceUnary

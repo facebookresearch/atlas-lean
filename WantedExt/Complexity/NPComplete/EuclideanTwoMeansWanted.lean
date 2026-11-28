@@ -17,6 +17,7 @@ clustering", Machine Learning 75 (2009), 245-248, doi:10.1007/s10994-009-5103-0
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,11 +93,17 @@ noncomputable def euclideanTwoMeansDec :
   | some i => decide (WellFormed i ∧ EuclideanTwoMeansFeasible i)
   | none => false
 
-/-- **EUCLIDEAN 2-MEANS is NP-complete.** Source: Aloise, Deshpande, Hansen and Popat (2009). -/
-public theorem_wanted euclideanTwoMeans_npComplete :
-    euclideanTwoMeansDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L euclideanTwoMeansDec
+/-- **EUCLIDEAN 2-MEANS belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted euclideanTwoMeans_mem_NP :
+    euclideanTwoMeansDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EUCLIDEAN 2-MEANS.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Aloise, Deshpande, Hansen and Popat (2009). -/
+public theorem_wanted satDec_polyManyOneRed_euclideanTwoMeans :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec euclideanTwoMeansDec
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanTwoMeans

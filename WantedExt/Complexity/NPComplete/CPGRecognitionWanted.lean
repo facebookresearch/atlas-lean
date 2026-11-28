@@ -19,6 +19,7 @@ Z. Deniz, E. Galby, A. Munaro and B. Ries, "On contact graphs of paths on a grid
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -113,12 +114,18 @@ noncomputable def cpgRecognitionDec :
   | some i => decide (WellFormed i ∧ CPGRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF CPG GRAPHS is NP-complete.** Source: Champseix, Galby, Munaro and Ries
-(2021), Theorems 4 and 10. -/
-public theorem_wanted cpgRecognition_npComplete :
-    cpgRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cpgRecognitionDec
+/-- **RECOGNITION OF CPG GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cpgRecognition_mem_NP :
+    cpgRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF CPG GRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Champseix, Galby, Munaro and Ries (2021), Theorems 4 and
+10. -/
+public theorem_wanted satDec_polyManyOneRed_cpgRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cpgRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.CPGRecognition

@@ -21,6 +21,7 @@ attribution).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def crosswordPuzzleConstructionDec :
   | some i => decide (WellFormed i ∧ CrosswordPuzzleConstructionFeasible i)
   | none => false
 
-/-- **CROSSWORD PUZZLE CONSTRUCTION is NP-complete.** Source: Garey and Johnson (1979),
-[GP14]; Engel, Holzer, Ruepp, and Sehnke (2012). -/
-public theorem_wanted crosswordPuzzleConstruction_npComplete :
-    crosswordPuzzleConstructionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L crosswordPuzzleConstructionDec
+/-- **CROSSWORD PUZZLE CONSTRUCTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted crosswordPuzzleConstruction_mem_NP :
+    crosswordPuzzleConstructionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CROSSWORD PUZZLE CONSTRUCTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GP14]; Engel, Holzer, Ruepp, and
+Sehnke (2012). -/
+public theorem_wanted satDec_polyManyOneRed_crosswordPuzzleConstruction :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec crosswordPuzzleConstructionDec
 
 end MetaMathlibExt.Complexity.NPComplete.CrosswordPuzzleConstruction

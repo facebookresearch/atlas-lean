@@ -20,6 +20,7 @@ Computer Science 32, Springer (1975), 358-361, doi:10.1007/3-540-07389-2_221.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,17 @@ noncomputable def minimumAxiomSetDec :
   | some i => decide (WellFormed i ∧ MinimumAxiomSetFeasible i)
   | none => false
 
-/-- **MINIMUM AXIOM SET is NP-complete.** Source: Garey and Johnson (1979), [LO17];
-Pudlák (1975). -/
-public theorem_wanted minimumAxiomSet_npComplete :
-    minimumAxiomSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumAxiomSetDec
+/-- **MINIMUM AXIOM SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted minimumAxiomSet_mem_NP :
+    minimumAxiomSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM AXIOM SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO17]; Pudlák (1975). -/
+public theorem_wanted satDec_polyManyOneRed_minimumAxiomSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumAxiomSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumAxiomSet

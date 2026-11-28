@@ -19,6 +19,7 @@ doi:10.1016/S0020-0190(00)00151-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -93,12 +94,18 @@ noncomputable def maximumQuadraticAssignmentDec :
   | some i => decide (WellFormed i ∧ MaximumQuadraticAssignmentFeasible i)
   | none => false
 
-/-- **MAXIMUM QUADRATIC ASSIGNMENT is NP-complete.** Source: Crescenzi and Kann, MAXIMUM QUADRATIC
-ASSIGNMENT; Arkin, Hassin and Sviridenko (2001). -/
-public theorem_wanted maximumQuadraticAssignment_npComplete :
-    maximumQuadraticAssignmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumQuadraticAssignmentDec
+/-- **MAXIMUM QUADRATIC ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maximumQuadraticAssignment_mem_NP :
+    maximumQuadraticAssignmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM QUADRATIC ASSIGNMENT.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM QUADRATIC ASSIGNMENT; Arkin,
+Hassin and Sviridenko (2001). -/
+public theorem_wanted satDec_polyManyOneRed_maximumQuadraticAssignment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumQuadraticAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumQuadraticAssignment

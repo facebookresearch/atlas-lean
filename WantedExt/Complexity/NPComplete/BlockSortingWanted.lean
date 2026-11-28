@@ -20,6 +20,7 @@ Section 2 (the definitions and the decision problem used here).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def blockSortingDec :
   | some i => decide (WellFormed i ∧ BlockSortingFeasible i)
   | none => false
 
-/-- **BLOCK SORTING is NP-complete.** Source: Bein, Larmore, Latifi and Sudborough (2002, 2003);
+/-- **BLOCK SORTING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted blockSorting_mem_NP :
+    blockSortingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BLOCK SORTING.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Bein, Larmore, Latifi and Sudborough (2002, 2003);
 Narayanaswamy and Roy (2011), Section 2. -/
-public theorem_wanted blockSorting_npComplete :
-    blockSortingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L blockSortingDec
+public theorem_wanted satDec_polyManyOneRed_blockSorting :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec blockSortingDec
 
 end MetaMathlibExt.Complexity.NPComplete.BlockSorting

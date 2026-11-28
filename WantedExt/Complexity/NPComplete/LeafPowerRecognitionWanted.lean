@@ -21,6 +21,7 @@ ISGCI (https://www.graphclasses.org/classes/gc_649.html), class leaf power, prob
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -110,12 +111,18 @@ noncomputable def leafPowerRecognitionDec :
   | some i => decide (WellFormed i ∧ LeafPowerRecognitionFeasible i)
   | none => false
 
-/-- **LEAF POWER RECOGNITION is NP-complete.** Source: Dupré la Tour, Lafond and Ndiaye (2026),
-Corollary 1.2; ISGCI, class `gc_649`. -/
-public theorem_wanted leafPowerRecognition_npComplete :
-    leafPowerRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L leafPowerRecognitionDec
+/-- **LEAF POWER RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted leafPowerRecognition_mem_NP :
+    leafPowerRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LEAF POWER RECOGNITION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Dupré la Tour, Lafond and Ndiaye (2026), Corollary 1.2;
+ISGCI, class `gc_649`. -/
+public theorem_wanted satDec_polyManyOneRed_leafPowerRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec leafPowerRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.LeafPowerRecognition

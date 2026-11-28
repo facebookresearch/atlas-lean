@@ -19,6 +19,7 @@ value of the largest component sum, assuming all sets in the partition are equal
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,11 +85,17 @@ noncomputable def expectedComponentSumDec :
   | some i => decide (WellFormed i ∧ ExpectedComponentSumFeasible i)
   | none => false
 
-/-- **EXPECTED COMPONENT SUM is NP-complete.** Source: Garey and Johnson (1979), [SP18]. -/
-public theorem_wanted expectedComponentSum_npComplete :
-    expectedComponentSumDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L expectedComponentSumDec
+/-- **EXPECTED COMPONENT SUM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted expectedComponentSum_mem_NP :
+    expectedComponentSumDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EXPECTED COMPONENT SUM.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP18]. -/
+public theorem_wanted satDec_polyManyOneRed_expectedComponentSum :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec expectedComponentSumDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExpectedComponentSum

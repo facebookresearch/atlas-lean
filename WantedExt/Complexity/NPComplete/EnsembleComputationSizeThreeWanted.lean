@@ -20,6 +20,7 @@ COVER (see Section 3.2.2)", the book's Theorem 3.6.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,11 +74,17 @@ noncomputable def ensembleComputationSizeThreeDec :
   | some i => decide (WellFormed i ∧ EnsembleComputationFeasible i)
   | none => false
 
-/-- **ENSEMBLE COMPUTATION with sets of size at most 3 is NP-complete.** Source: Garey and Johnson (1979), [PO9], comment. -/
-public theorem_wanted ensembleComputationSizeThree_npComplete :
-    ensembleComputationSizeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ensembleComputationSizeThreeDec
+/-- **ENSEMBLE COMPUTATION with sets of size at most 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted ensembleComputationSizeThree_mem_NP :
+    ensembleComputationSizeThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ENSEMBLE COMPUTATION with sets of size at most 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO9], comment. -/
+public theorem_wanted satDec_polyManyOneRed_ensembleComputationSizeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec ensembleComputationSizeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.EnsembleComputationSizeThree

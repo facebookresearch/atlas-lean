@@ -19,6 +19,7 @@ https://www.nikoli.co.jp/ja/puzzles/herugolf/).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -170,11 +171,17 @@ noncomputable def herugolfDec :
   | some i => decide (WellFormed i ∧ HerugolfFeasible i)
   | none => false
 
-/-- **HERUGOLF is NP-complete.** Source: Iwamoto, Haruishi and Ibusuki (2019). -/
-public theorem_wanted herugolf_npComplete :
-    herugolfDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L herugolfDec
+/-- **HERUGOLF belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted herugolf_mem_NP :
+    herugolfDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HERUGOLF.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Iwamoto, Haruishi and Ibusuki (2019). -/
+public theorem_wanted satDec_polyManyOneRed_herugolf :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec herugolfDec
 
 end MetaMathlibExt.Complexity.NPComplete.Herugolf

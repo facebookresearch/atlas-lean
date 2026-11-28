@@ -20,6 +20,7 @@ NP-complete over the binary alphabet).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def closestSubstringDec :
   | some i => decide (WellFormed i ∧ ClosestSubstringFeasible i)
   | none => false
 
-/-- **CLOSEST SUBSTRING is NP-complete.** Source: Lanctot, Li, Ma, Wang, and Zhang (2003);
-Frances and Litman (1997). -/
-public theorem_wanted closestSubstring_npComplete :
-    closestSubstringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L closestSubstringDec
+/-- **CLOSEST SUBSTRING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted closestSubstring_mem_NP :
+    closestSubstringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLOSEST SUBSTRING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Lanctot, Li, Ma, Wang, and Zhang (2003); Frances and Litman
+(1997). -/
+public theorem_wanted satDec_polyManyOneRed_closestSubstring :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec closestSubstringDec
 
 end MetaMathlibExt.Complexity.NPComplete.ClosestSubstring

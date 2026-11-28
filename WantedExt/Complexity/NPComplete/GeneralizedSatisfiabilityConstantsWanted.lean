@@ -20,6 +20,7 @@ Satisfiability-with-Constants).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -120,15 +121,20 @@ noncomputable def generalizedSatisfiabilityConstantsDec (S : List Relation) :
   | some j => decide (WellFormed S j ∧ GeneralizedSatisfiabilityConstantsFeasible S j)
   | none => false
 
-/-- **GENERALIZED SATISFIABILITY WITH CONSTANTS is NP-complete.** For every fixed well-formed
-sequence `S` of relations satisfying none of the alternatives (3)-(6), GENERALIZED SATISFIABILITY
-with constants over `S` is NP-complete. Source: Garey and Johnson (1979), [LO6]; Schaefer (1978),
-Lemma 4.1. -/
-public theorem_wanted generalizedSatisfiabilityConstants_npComplete (S : List Relation)
+/-- **GENERALIZED SATISFIABILITY WITH CONSTANTS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted generalizedSatisfiabilityConstants_mem_NP (S : List Relation)
     (_hS : RelationsWellFormed S) (_hTractable : ¬ ConstantsTractable S) :
-    generalizedSatisfiabilityConstantsDec S ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (generalizedSatisfiabilityConstantsDec S)
+    generalizedSatisfiabilityConstantsDec S ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED SATISFIABILITY WITH CONSTANTS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO6]; Schaefer (1978), Lemma
+4.1. -/
+public theorem_wanted satDec_polyManyOneRed_generalizedSatisfiabilityConstants (S : List Relation)
+    (_hS : RelationsWellFormed S) (_hTractable : ¬ ConstantsTractable S) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (generalizedSatisfiabilityConstantsDec S)
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedSatisfiabilityConstants

@@ -21,6 +21,7 @@ doi:10.1137/0207036.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -70,12 +71,18 @@ noncomputable def comparativeDivisibilityDistinctDec :
   | some i => decide (WellFormed i ∧ ComparativeDivisibilityFeasible i)
   | none => false
 
-/-- **COMPARATIVE DIVISIBILITY with distinct elements is NP-complete.** Source: Garey and
-Johnson (1979), [AN4], comment (Garey and Johnson, unpublished). -/
-public theorem_wanted comparativeDivisibilityDistinct_npComplete :
-    comparativeDivisibilityDistinctDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L comparativeDivisibilityDistinctDec
+/-- **COMPARATIVE DIVISIBILITY with distinct elements belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted comparativeDivisibilityDistinct_mem_NP :
+    comparativeDivisibilityDistinctDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMPARATIVE DIVISIBILITY with distinct elements.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN4], comment (Garey and
+Johnson, unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_comparativeDivisibilityDistinct :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec comparativeDivisibilityDistinctDec
 
 end MetaMathlibExt.Complexity.NPComplete.ComparativeDivisibilityDistinct

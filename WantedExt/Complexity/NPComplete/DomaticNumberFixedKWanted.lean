@@ -18,6 +18,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT3] DOMATIC NUMBER, 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,12 +75,18 @@ noncomputable def domaticNumberFixedKDec (K : ℕ) :
       DomaticNumber.DomaticNumberFeasible (withBound K i))
   | none => false
 
-/-- **DOMATIC NUMBER is NP-complete for every fixed `K ≥ 3`.** Source: Garey and Johnson (1979),
-[GT3], comment (Garey, Johnson, and Tarjan, 1976b). -/
-public theorem_wanted domaticNumberFixedK_npComplete (K : ℕ) (hK : 3 ≤ K) :
-    domaticNumberFixedKDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (domaticNumberFixedKDec K)
+/-- **DOMATIC NUMBER belongs to NP for every fixed `K ≥ 3`.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted domaticNumberFixedK_mem_NP (K : ℕ) (hK : 3 ≤ K) :
+    domaticNumberFixedKDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMATIC NUMBER for every fixed `K ≥ 3`.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT3], comment (Garey, Johnson,
+and Tarjan, 1976b). -/
+public theorem_wanted satDec_polyManyOneRed_domaticNumberFixedK (K : ℕ) (hK : 3 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (domaticNumberFixedKDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.DomaticNumberFixedK

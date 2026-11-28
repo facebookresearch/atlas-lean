@@ -19,6 +19,7 @@ doi:10.1016/0304-3975(94)00254-G.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,18 @@ noncomputable def maximumSatisfyingLinearSubsystemDec :
   | some i => decide (WellFormed i ∧ MaximumSatisfyingLinearSubsystemFeasible i)
   | none => false
 
-/-- **MAXIMUM SATISFYING LINEAR SUBSYSTEM is NP-complete.** Source: Crescenzi and Kann, MAXIMUM
-SATISFYING LINEAR SUBSYSTEM; Amaldi and Kann (1995). -/
-public theorem_wanted maximumSatisfyingLinearSubsystem_npComplete :
-    maximumSatisfyingLinearSubsystemDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumSatisfyingLinearSubsystemDec
+/-- **MAXIMUM SATISFYING LINEAR SUBSYSTEM belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumSatisfyingLinearSubsystem_mem_NP :
+    maximumSatisfyingLinearSubsystemDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM SATISFYING LINEAR SUBSYSTEM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM SATISFYING LINEAR SUBSYSTEM;
+Amaldi and Kann (1995). -/
+public theorem_wanted satDec_polyManyOneRed_maximumSatisfyingLinearSubsystem :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumSatisfyingLinearSubsystemDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumSatisfyingLinearSubsystem

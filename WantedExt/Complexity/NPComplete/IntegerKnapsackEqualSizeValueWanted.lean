@@ -20,6 +20,7 @@ SUBSET SUM).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -72,12 +73,18 @@ noncomputable def integerKnapsackEqualSizeValueDec :
   | some i => decide (WellFormed i ∧ UnboundedKnapsackFeasible i)
   | none => false
 
-/-- **INTEGER KNAPSACK with `s(u) = v(u)` is NP-complete.**
-Source: Garey and Johnson (1979), [MP10], comment; Lueker (1975). -/
-public theorem_wanted integerKnapsackEqualSizeValue_npComplete :
-    integerKnapsackEqualSizeValueDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integerKnapsackEqualSizeValueDec
+/-- **INTEGER KNAPSACK with `s(u) = v(u)` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted integerKnapsackEqualSizeValue_mem_NP :
+    integerKnapsackEqualSizeValueDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTEGER KNAPSACK with `s(u) = v(u)`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP10], comment; Lueker (1975).
+-/
+public theorem_wanted satDec_polyManyOneRed_integerKnapsackEqualSizeValue :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec integerKnapsackEqualSizeValueDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegerKnapsackEqualSizeValue

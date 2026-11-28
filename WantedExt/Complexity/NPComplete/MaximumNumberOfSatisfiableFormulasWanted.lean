@@ -24,6 +24,7 @@ Symposium on Theory of Computing (1971), 151-158, doi:10.1145/800157.805047.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -86,12 +87,18 @@ noncomputable def maximumNumberOfSatisfiableFormulasDec :
   | some i => decide (WellFormed i ∧ MaximumNumberOfSatisfiableFormulasFeasible i)
   | none => false
 
-/-- **MAXIMUM NUMBER OF SATISFIABLE FORMULAS is NP-complete.** Source: Crescenzi and Kann,
-MAXIMUM NUMBER OF SATISFIABLE FORMULAS; Kann (1992), [7.12]. -/
-public theorem_wanted maximumNumberOfSatisfiableFormulas_npComplete :
-    maximumNumberOfSatisfiableFormulasDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumNumberOfSatisfiableFormulasDec
+/-- **MAXIMUM NUMBER OF SATISFIABLE FORMULAS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumNumberOfSatisfiableFormulas_mem_NP :
+    maximumNumberOfSatisfiableFormulasDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM NUMBER OF SATISFIABLE FORMULAS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM NUMBER OF SATISFIABLE FORMULAS;
+Kann (1992), [7.12]. -/
+public theorem_wanted satDec_polyManyOneRed_maximumNumberOfSatisfiableFormulas :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumNumberOfSatisfiableFormulasDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumNumberOfSatisfiableFormulas

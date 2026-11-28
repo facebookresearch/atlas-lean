@@ -88,3 +88,6 @@
 - [HAMILTONIAN CIRCUIT on line graphs of bipartite graphs belongs to NP](bipartite-line-graph-hamiltonian-circuit-2-2.md)
 - [SAT reduces to HAMILTONIAN CIRCUIT on line graphs of bipartite graphs](sat-dec-poly-many-one-red-bipartite-line.md)
 - [HAMILTONIAN CIRCUIT on line graphs of bipartite graphs is NP-complete](bipartite-line-graph-hamiltonian-circuit-2.md)
+- [HAMILTONIAN CIRCUIT ON CUBIC GRAPHS belongs to NP](hamiltonian-circuit-cubic-mem-np.md)
+- [SAT reduces to HAMILTONIAN CIRCUIT ON CUBIC GRAPHS](sat-dec-poly-many-one-red-hamiltonian-ci-14.md)
+- [HAMILTONIAN CIRCUIT ON CUBIC GRAPHS is NP-complete](hamiltonian-circuit-on-cubic-graphs-is-n.md)

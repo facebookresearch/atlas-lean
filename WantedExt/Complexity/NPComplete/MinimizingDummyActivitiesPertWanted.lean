@@ -19,6 +19,7 @@ network", Networks 9 (1979), 189-194, doi:10.1002/net.3230090302.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,18 @@ noncomputable def minimizingDummyActivitiesDec :
   | some i => decide (WellFormed i ∧ MinimizingDummyActivitiesFeasible i)
   | none => false
 
-/-- **MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS is NP-complete.** Source: Garey and Johnson
-(1979), [ND44]; Krishnamoorthy and Deo (1979). -/
-public theorem_wanted minimizingDummyActivities_npComplete :
-    minimizingDummyActivitiesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimizingDummyActivitiesDec
+/-- **MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimizingDummyActivities_mem_NP :
+    minimizingDummyActivitiesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND44]; Krishnamoorthy and Deo
+(1979). -/
+public theorem_wanted satDec_polyManyOneRed_minimizingDummyActivities :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimizingDummyActivitiesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimizingDummyActivitiesPert

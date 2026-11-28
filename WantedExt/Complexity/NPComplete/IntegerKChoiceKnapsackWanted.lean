@@ -23,6 +23,7 @@ programming", Report 178, Computer Science Laboratory, Princeton University (197
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,13 +91,19 @@ noncomputable def integerKChoiceKnapsackDec :
   | some i => decide (WellFormed i ∧ IntegerKChoiceKnapsackFeasible i)
   | none => false
 
-/-- **INTEGER K-CHOICE KNAPSACK is NP-complete.** Source: Crescenzi and Kann, MAXIMUM INTEGER
-K-CHOICE KNAPSACK; Chandra, Hirschberg and Wong (1976); Garey and Johnson (1979), [MP10] (the case
-`k = 1`); Lueker (1975). -/
-public theorem_wanted integerKChoiceKnapsack_npComplete :
-    integerKChoiceKnapsackDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integerKChoiceKnapsackDec
+/-- **INTEGER K-CHOICE KNAPSACK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted integerKChoiceKnapsack_mem_NP :
+    integerKChoiceKnapsackDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTEGER K-CHOICE KNAPSACK.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM INTEGER K-CHOICE KNAPSACK;
+Chandra, Hirschberg and Wong (1976); Garey and Johnson (1979), [MP10] (the case `k = 1`); Lueker
+(1975). -/
+public theorem_wanted satDec_polyManyOneRed_integerKChoiceKnapsack :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec integerKChoiceKnapsackDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegerKChoiceKnapsack

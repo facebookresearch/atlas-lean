@@ -20,6 +20,7 @@ doi:10.1137/0207036.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -70,12 +71,17 @@ noncomputable def comparativeDivisibilityDec :
   | some i => decide (WellFormed i ∧ ComparativeDivisibilityFeasible i)
   | none => false
 
-/-- **COMPARATIVE DIVISIBILITY is NP-complete.** Source: Garey and Johnson (1979), [AN4];
-Plaisted (1976, 1978). -/
-public theorem_wanted comparativeDivisibility_npComplete :
-    comparativeDivisibilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L comparativeDivisibilityDec
+/-- **COMPARATIVE DIVISIBILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted comparativeDivisibility_mem_NP :
+    comparativeDivisibilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMPARATIVE DIVISIBILITY.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN4]; Plaisted (1976, 1978). -/
+public theorem_wanted satDec_polyManyOneRed_comparativeDivisibility :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec comparativeDivisibilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.ComparativeDivisibility

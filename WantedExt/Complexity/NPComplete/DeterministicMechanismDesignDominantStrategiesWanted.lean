@@ -17,6 +17,7 @@ arXiv:cs/0205075, Definitions 1-3 and 5, Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -141,12 +142,17 @@ noncomputable def deterministicMechanismDesignDominantStrategiesDec :
   | some i => decide (WellFormed i ∧ DeterministicMechanismDesignDominantStrategiesFeasible i)
   | none => false
 
-/-- **DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents) is NP-complete.**
-Source: Conitzer and Sandholm (2002), Theorem 1. -/
-public theorem_wanted deterministicMechanismDesignDominantStrategies_npComplete :
-    deterministicMechanismDesignDominantStrategiesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L deterministicMechanismDesignDominantStrategiesDec
+/-- **DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted deterministicMechanismDesignDominantStrategies_mem_NP :
+    deterministicMechanismDesignDominantStrategiesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer and Sandholm (2002), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_deterministicMechanismDesignDominantStrategies :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec deterministicMechanismDesignDominantStrategiesDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategies

@@ -17,6 +17,7 @@ doi:10.1007/978-3-030-04414-5_22, Theorem 2 (arXiv:1803.03468).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,17 @@ noncomputable def bZeroCPGRecognitionDec :
   | some i => decide (WellFormed i ∧ BZeroCPGRecognitionFeasible i)
   | none => false
 
-/-- **B0-CPG GRAPH RECOGNITION is NP-complete.** Source: Deniz, Galby, Munaro and Ries (2018),
-Theorem 2. -/
-public theorem_wanted bZeroCPGRecognition_npComplete :
-    bZeroCPGRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bZeroCPGRecognitionDec
+/-- **B0-CPG GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted bZeroCPGRecognition_mem_NP :
+    bZeroCPGRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to B0-CPG GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Deniz, Galby, Munaro and Ries (2018), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_bZeroCPGRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bZeroCPGRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BZeroCPGRecognition

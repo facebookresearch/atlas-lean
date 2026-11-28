@@ -19,6 +19,7 @@ Anton Hain, Meisenheim (1976), 205-216 (transformation from 3SAT).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,12 +112,17 @@ noncomputable def costParametricLinearProgrammingDec :
   | some i => decide (WellFormed i ∧ CostParametricLinearProgrammingFeasible i)
   | none => false
 
-/-- **COST-PARAMETRIC LINEAR PROGRAMMING is NP-complete.** Source: Garey and Johnson (1979),
-[MP3]; Jeroslow (1976). -/
-public theorem_wanted costParametricLinearProgramming_npComplete :
-    costParametricLinearProgrammingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L costParametricLinearProgrammingDec
+/-- **COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted costParametricLinearProgramming_mem_NP :
+    costParametricLinearProgrammingDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to COST-PARAMETRIC LINEAR PROGRAMMING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP3]; Jeroslow (1976). -/
+public theorem_wanted sat3Dec_polyManyOneRed_costParametricLinearProgramming :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec costParametricLinearProgrammingDec
 
 end MetaMathlibExt.Complexity.NPComplete.CostParametricLinearProgramming
