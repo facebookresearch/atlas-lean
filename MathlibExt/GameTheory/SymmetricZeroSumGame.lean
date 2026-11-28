@@ -59,6 +59,25 @@ def IsSymmetricZeroSumSolution [IsStrictOrderedRing K] (P : Matrix ι ι K)
 
 variable [IsStrictOrderedRing K]
 
+/-- **Solutions guarantee nonnegative payoff against every mixed row.** Over a linearly ordered
+field with a finite common action type, a mixed strategy `z` solves `P` exactly when `P` is
+skew-symmetric and the payoff to the column player using `z` is nonnegative against every mixed
+row strategy. The forward direction averages the pure row payoffs; the converse tests pure rows
+to recover the componentwise condition in Adler's equation (3), p. 166. -/
+theorem is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg
+    {P : Matrix ι ι K} {z : StdSimplex K ι} :
+    IsSymmetricZeroSumSolution P z ↔ Pᵀ = -P ∧
+      ∀ p : StdSimplex K ι, 0 ≤ p.weights ⬝ᵥ (P *ᵥ z.weights) := by
+  constructor
+  · rintro ⟨hP, hnonneg⟩
+    exact ⟨hP, fun p => Finset.sum_nonneg fun i _ => mul_nonneg (p.weights_nonneg i) (hnonneg i)⟩
+  · rintro ⟨hP, hnonneg⟩
+    refine ⟨hP, fun i => ?_⟩
+    classical
+    change (0 : K) ≤ (P *ᵥ z.weights) i
+    simpa only [StdSimplex.weights_single, Finsupp.single_eq_pi_single, single_dotProduct, one_mul]
+      using hnonneg (StdSimplex.single i)
+
 private theorem self_payoff_eq_zero {P : Matrix ι ι K} (hP : Pᵀ = -P) (x : ι → K) :
     x ⬝ᵥ (P *ᵥ x) = 0 := by
   have h := add_eq_zero_iff_eq_neg.mpr (payoff_swap hP x x)
@@ -72,11 +91,10 @@ theorem IsSymmetricZeroSumSolution.isSaddlePointOn {P : Matrix ι ι K} {z : Std
     (hz : IsSymmetricZeroSumSolution P z) :
     IsSaddlePointOn Set.univ Set.univ
       (fun p q : StdSimplex K ι => p.weights ⬝ᵥ (P *ᵥ q.weights)) z z := by
-  have hnonneg (p : StdSimplex K ι) : 0 ≤ p.weights ⬝ᵥ (P *ᵥ z.weights) :=
-    Finset.sum_nonneg fun i _ => mul_nonneg (p.weights_nonneg i) (hz.2 i)
+  obtain ⟨hP, hnonneg⟩ := is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mp hz
   intro p _ q _
   have hnonpos : z.weights ⬝ᵥ (P *ᵥ q.weights) ≤ 0 := by
-    rw [payoff_swap hz.1 z.weights q.weights]
+    rw [payoff_swap hP z.weights q.weights]
     exact neg_nonpos.mpr (hnonneg q)
   exact hnonpos.trans (hnonneg p)
 
