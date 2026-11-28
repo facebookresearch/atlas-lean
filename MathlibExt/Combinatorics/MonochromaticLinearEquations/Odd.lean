@@ -9,12 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.MonochromaticLinearEquations
-import all MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
-import all MathlibExt.Combinatorics.MonochromaticLinearEquations.NoCancelingPartition
+import MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
+import MathlibExt.Combinatorics.MonochromaticLinearEquations.NoCancelingPartition
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Nat.Prime.Infinite
-import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -58,24 +59,22 @@ private lemma mem_modularSolutions {k p : ℕ} [NeZero p] {a : Fin k → ℤ}
   simp [modularSolutions, zsmul_eq_mul]
 
 private lemma cast_dot {k p : ℕ} (a x : Fin k → ℤ) :
-    (dot a x : ZMod p) = ∑ i, (a i : ZMod p) * residues x i := by
-  simp [dot, residues]
+    ((∑ i, a i * x i : ℤ) : ZMod p) = ∑ i, (a i : ZMod p) * residues x i := by
+  simp [residues]
 
 private lemma residues_mem {k p : ℕ} [NeZero p] {a x : Fin k → ℤ} {n : ℕ}
     (hx : x ∈ solutions a n) : residues x ∈ modularSolutions a p := by
-  rw [mem_modularSolutions, ← cast_dot]
-  have he : dot a x = 0 := (mem_solutions.mp hx).2
-  rw [he, Int.cast_zero]
+  rw [mem_modularSolutions, ← cast_dot, (mem_solutions.mp hx).2, Int.cast_zero]
 
 -- Lift the nonpivot entries after division by the pivot coefficient in the field.
 private lemma lift_kernel {d p : ℕ} [Fact p.Prime] (a : Fin (d + 1) → ℤ)
     (h₀ : (a 0 : ZMod p) ≠ 0) (u : Fin (d + 1) → ZMod p)
     (hu : u ∈ modularSolutions a p) :
-    ∃ z : Fin (d + 1) → ℤ, dot a z = 0 ∧ residues z = u := by
+    ∃ z : Fin (d + 1) → ℤ, (∑ i, a i * z i) = 0 ∧ residues z = u := by
   let y (i : Fin d) : ℤ := (((a 0 : ZMod p)⁻¹ * u i.succ).val : ℤ)
   let z : Fin (d + 1) → ℤ := Fin.cons (-∑ i, a i.succ * y i) (fun i => a 0 * y i)
-  have hz : dot a z = 0 := by
-    simp only [dot, Fin.sum_univ_succ, z, Fin.cons_zero, Fin.cons_succ, mul_neg]
+  have hz : (∑ i, a i * z i) = 0 := by
+    simp only [Fin.sum_univ_succ, z, Fin.cons_zero, Fin.cons_succ, mul_neg]
     simp_rw [show ∀ i : Fin d, a i.succ * (a 0 * y i) = a 0 * (a i.succ * y i) by
       intro i; ring]
     rw [← mul_sum, neg_add_cancel]
@@ -89,17 +88,16 @@ private lemma lift_kernel {d p : ℕ} [Fact p.Prime] (a : Fin (d + 1) → ℤ)
   exact ⟨z, hz, funext (Fin.cases head tail)⟩
 
 private lemma lift_nonneg {d p : ℕ} [Fact p.Prime] (a b : Fin (d + 1) → ℤ)
-    (h₀ : (a 0 : ZMod p) ≠ 0) (hb : ∀ i, 0 < b i) (he : dot a b = 0)
+    (h₀ : (a 0 : ZMod p) ≠ 0) (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0)
     (u : Fin (d + 1) → ZMod p) (hu : u ∈ modularSolutions a p) :
-    ∃ z : Fin (d + 1) → ℤ, dot a z = 0 ∧ (∀ i, 0 ≤ z i) ∧ residues z = u := by
+    ∃ z : Fin (d + 1) → ℤ, (∑ i, a i * z i) = 0 ∧ (∀ i, 0 ≤ z i) ∧ residues z = u := by
   obtain ⟨z, hz, hres⟩ := lift_kernel a h₀ u hu
   let M := ∑ i, |z i|
   let v (i : Fin (d + 1)) : ℤ := z i + (p : ℤ) * M * b i
   have hM : 0 ≤ M := sum_nonneg fun i _ => abs_nonneg (z i)
   have hp : (1 : ℤ) ≤ p := by exact_mod_cast (Fact.out : Nat.Prime p).pos
   refine ⟨v, ?_, ?_, ?_⟩
-  · change (∑ i, a i * b i) = 0 at he
-    simp only [dot, v, mul_add, sum_add_distrib, hz, zero_add]
+  · simp only [v, mul_add, sum_add_distrib, hz, zero_add]
     simp_rw [show ∀ i, a i * ((p : ℤ) * M * b i) = ((p : ℤ) * M) * (a i * b i) by
       intro i; ring]
     rw [← mul_sum, he, mul_zero]
@@ -120,7 +118,7 @@ private def fibre {k p : ℕ} [NeZero p] (a : Fin k → ℤ) (n : ℕ)
 
 -- The translates are bounded simultaneously because there are finitely many residue patterns.
 private lemma fibre_le {d p : ℕ} [Fact p.Prime] (a b : Fin (d + 1) → ℤ)
-    (h₀ : (a 0 : ZMod p) ≠ 0) (hb : ∀ i, 0 < b i) (he : dot a b = 0) :
+    (h₀ : (a 0 : ZMod p) ≠ 0) (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0) :
     ∃ D : ℕ, ∀ n u v, u ∈ modularSolutions a p → v ∈ modularSolutions a p →
       (fibre a n u).card ≤ (fibre a (n + D) v).card := by
   classical
@@ -186,7 +184,7 @@ private lemma solutions_le {d : ℕ} (a : Fin (d + 1) → ℤ) (ha : a 0 ≠ 0) 
 
 -- Polynomial growth forces some small relative increment in a fixed-length chain of boxes.
 private lemma frequently_small_growth {d : ℕ} (a b : Fin (d + 1) → ℤ) (hd : 0 < d)
-    (ha : a 0 ≠ 0) (hb : ∀ i, 0 < b i) (he : dot a b = 0) (D Q : ℕ) :
+    (ha : a 0 ≠ 0) (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0) (D Q : ℕ) :
     ∃ᶠ n : ℕ in atTop, 0 < (solutions a n).card ∧
       Q * (solutions a (n + D)).card ≤ (Q + 1) * (solutions a n).card := by
   obtain ⟨C, hC, hmany⟩ := many_solutions a b hd ha hb he
@@ -269,10 +267,10 @@ private lemma round_solutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r]
   let S := solutions a n
   let B := repeats S
   let G := S \ B
-  obtain ⟨χ, hχ⟩ := round_good n G (fun x hx i =>
+  obtain ⟨χ, hχ⟩ := roundDistinctSolutions n G (fun x hx i =>
     mem_Icc.mpr ((mem_solutions.mp (mem_sdiff.mp hx).1).1 i)) (fun x hx => by
       by_contra hi
-      exact (mem_sdiff.mp hx).2 (mem_filter.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)) w hw hs
+      exact (mem_sdiff.mp hx).2 (mem_repeats.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)) w hw hs
   have cover : S.filter (mono χ) ⊆ G.filter (mono χ) ∪ B := by
     intro x hx
     obtain ⟨hx, hm⟩ := mem_filter.mp hx

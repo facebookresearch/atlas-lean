@@ -33,19 +33,33 @@ namespace isUncommonOverIntegers_of_two
 
 open Finset Filter
 
-private def solutions {k : ℕ} (a : Fin k → ℤ) (n : ℕ) : Finset (Fin k → ℤ) :=
+/-- **Integer solutions in a box.** The ordered solutions of the homogeneous equation with
+coefficients `a`, with every coordinate between `1` and `n` inclusive. -/
+public def solutions {k : ℕ} (a : Fin k → ℤ) (n : ℕ) : Finset (Fin k → ℤ) :=
   (Fintype.piFinset fun _ => Icc (1 : ℤ) n).filter (fun x => ∑ i, a i * x i = 0)
 
-private lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
+/-- **Membership in the integer solution box.** A tuple belongs to `solutions a n` exactly when
+its coordinates lie in `[1, n]` and its coefficient-weighted sum is zero. -/
+public lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
     x ∈ solutions a n ↔ (∀ i, 1 ≤ x i ∧ x i ≤ n) ∧ ∑ i, a i * x i = 0 := by
   simp [solutions]
 
-private abbrev mono {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
+/-- **Monochromatic tuples.** A tuple is monochromatic for `χ` when every pair of its entries
+has the same colour. -/
+public abbrev mono {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
   ∀ i j, χ (x i) = χ (x j)
 
 open Classical in
-private noncomputable def repeats {k : ℕ} (s : Finset (Fin k → ℤ)) :=
+/-- **Tuples with repeated entries.** Select the noninjective tuples in a finite family. -/
+public noncomputable def repeats {k : ℕ} (s : Finset (Fin k → ℤ)) : Finset (Fin k → ℤ) :=
   s.filter fun x => ¬ Function.Injective x
+
+/-- **Membership among repeated tuples.** A tuple is in `repeats s` exactly when it belongs to
+`s` and is not injective. -/
+public lemma mem_repeats {k : ℕ} {s : Finset (Fin k → ℤ)} {x : Fin k → ℤ} :
+    x ∈ repeats s ↔ x ∈ s ∧ ¬ Function.Injective x := by
+  classical
+  simp [repeats]
 
 -- When two entries coincide, dropping one of them and any third entry determines the tuple.
 private lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0) (n : ℕ) :
@@ -110,8 +124,11 @@ private lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ 
       apply Nat.mul_le_mul_right
       simpa [sq] using (card_filter_le univ (fun p : Fin k × Fin k => p.1 ≠ p.2))
 
--- Perturb the last coordinates of a large multiple of a positive solution independently.
-private lemma many_solutions {d : ℕ} (a b : Fin (d + 1) → ℤ)
+/-- **Polynomial lower bound on integer solutions.** Given a positive solution of a homogeneous
+integer equation with a nonzero first coefficient and `d + 1` variables, with `d > 0`, there is
+a positive integer `C` such that the box `[1, C * m]` has at least `m ^ d` solutions for every
+natural number `m`. -/
+public lemma many_solutions {d : ℕ} (a b : Fin (d + 1) → ℤ)
     (hd : 0 < d) (ha : a 0 ≠ 0) (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0) :
     ∃ C : ℕ, 0 < C ∧ ∀ m : ℕ, m ^ d ≤ (solutions a (C * m)).card := by
   classical
@@ -176,8 +193,10 @@ private lemma many_solutions {d : ℕ} (a b : Fin (d + 1) → ℤ)
     funext i
     exact mul_left_cancel₀ ha (add_left_cancel (congrFun h i.succ))
 
--- On all sufficiently large intervals, collisions occupy an arbitrarily small fraction.
-private lemma sparse_repeats {k : ℕ} (hk : 3 ≤ k) (a b : Fin k → ℤ) (ha : ∀ i, a i ≠ 0)
+/-- **Repeated coordinates are sparse.** If `k ≥ 3`, all coefficients are nonzero and a
+positive solution exists, then for every natural `q`, the solution count in `[1, n]` is at
+least `q` times the repeated-tuple count for all sufficiently large `n`. -/
+public lemma sparse_repeats {k : ℕ} (hk : 3 ≤ k) (a b : Fin k → ℤ) (ha : ∀ i, a i ≠ 0)
     (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0) (q : ℕ) :
     ∀ᶠ n : ℕ in atTop, q * (repeats (solutions a n)).card ≤ (solutions a n).card := by
   obtain ⟨d, rfl⟩ : ∃ d, k = d + 2 := ⟨k - 2, by omega⟩
@@ -319,7 +338,9 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
   simp only [sum_const, card_univ, smul_eq_mul, ← mul_sum] at strict
   exact (not_lt_of_ge sum_point) strict
 
-private lemma uncommon_iff {k r : ℕ} (a : Fin k → ℤ) :
+/-- **Uncommonness via counts of solutions.** A fixed positive deficit must be achieved for
+arbitrarily large boxes, with a colouring that may depend on the box. -/
+public lemma uncommon_iff {k r : ℕ} (a : Fin k → ℤ) :
     IsUncommonOverIntegers a r ↔ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ n : ℕ in atTop, ∃ χ : ℤ → Fin r,
       (r : ℝ) ^ (k - 1) * ((solutions a n).filter (mono χ)).card <
         (1 - ε) * (solutions a n).card := by

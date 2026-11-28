@@ -9,17 +9,34 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.MonochromaticLinearEquations.Odd
+import MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
 
 namespace MetaMathlibExt.isUncommonOverIntegers_of_odd.Test
 
-open Finset Filter
+open Finset Filter isUncommonOverIntegers_of_two
 
 private def schur : Fin 3 → ℤ := ![1, 1, -1]
 
 private def schurSolutions (n : ℕ) : Finset (Fin 3 → ℤ) :=
   (Fintype.piFinset fun _ => Icc (1 : ℤ) n).filter fun x => x 0 + x 1 = x 2
+
+-- The tuple (1, 1, 2) is repeated and enters the solution box at its upper endpoint 2.
+private def repeatedSchur : Fin 3 → ℤ := ![1, 1, 2]
+
+example : repeatedSchur ∈ repeats (solutions schur 2) ∧ repeatedSchur ∉ solutions schur 1 := by
+  constructor
+  · refine mem_repeats.mpr ⟨mem_solutions.mpr ⟨by decide, by decide⟩, ?_⟩
+    intro hinj
+    exact (by decide : (0 : Fin 3) ≠ 1) (hinj (show repeatedSchur 0 = repeatedSchur 1 from rfl))
+  · intro h
+    exact (by decide : ¬ repeatedSchur 2 ≤ 1) ((mem_solutions.mp h).1 2).2
+
+-- In the two-point box the only Schur solution is (1, 1, 2), and it is not monochromatic.
+example : 9 * ((schurSolutions 2).filter (mono (fun z => if z = 1 then 0 else (1 : Fin 3)))).card <
+    (schurSolutions 2).card := by
+  decide
 
 -- At the three-colour endpoint the fraction is strictly below one ninth in arbitrarily large boxes.
 example (N : ℕ) : ∃ n ≥ N, ∃ χ : ℤ → Fin 3,
