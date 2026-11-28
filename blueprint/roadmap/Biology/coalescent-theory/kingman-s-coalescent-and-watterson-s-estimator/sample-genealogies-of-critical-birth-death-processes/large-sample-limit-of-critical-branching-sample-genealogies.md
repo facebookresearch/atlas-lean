@@ -6,7 +6,7 @@ $$t \mapsto \frac{\alpha^{i+1} e^{-\alpha/t}}{i!\, t^{i+2}}\, \mathbf 1_{t>0}.$$
 
 **Fixed-origin limit (preprint, Lemma 4.8, citing Popović, Theorem 5).** For fixed $t>0$, under $P^t_n$, $\pi_n$ converges in law to the Poisson point measure with intensity $\alpha\,dl\,x^{-2}\,dx$ restricted to $(0,1)\times(0,t)$.
 
-**Theorem 4.1 (preprint).** As $n \to \infty$:
+**Theorem 4.1 (preprint).** The preprint generalizes the uniform-prior result of Aldous–Popovic, Corollary 2. As $n \to \infty$:
 
 1. under $P^{(\infty)}_n$, $\pi_n$ converges in law to $\pi$;
 2. for every $i \ge 0$, under $P^{(i)}_n$ the pair $(\pi_n, T_{\mathrm{or}})$ converges in law to a pair $(\pi^{(i)}, T^{(i)}_{\mathrm{or}})$, where $T^{(i)}_{\mathrm{or}}$ has the law of $e_i$ and, given the origin time, $\pi^{(i)}$ is a Poisson point measure with the intensity of $\pi$ truncated to depths below the origin.
@@ -50,3 +50,5 @@ The conditional cutoff is the origin time itself: at fixed origin $t$, every fin
 
 - G. Achaz, C. Delaporte and A. Lambert, *Sample genealogy and mutational patterns for critical branching populations*, arXiv:1407.7720v1, <https://arxiv.org/abs/1407.7720v1>. The numbering used here is that of this preprint.
 - Published article: C. Delaporte, G. Achaz and A. Lambert, *Mutational pattern of a sample from a critical branching population*, *Journal of Mathematical Biology* 73 (2016), 627–664, <https://doi.org/10.1007/s00285-015-0964-2>.
+
+- D. Aldous and L. Popovic, *A critical branching process model for biodiversity*, *Advances in Applied Probability* 37(4) (2005), 1094–1115; cited by the preprint for the uniform-prior limit.
