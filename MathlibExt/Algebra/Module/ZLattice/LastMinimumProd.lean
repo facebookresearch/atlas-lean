@@ -21,8 +21,10 @@ orthogonal direct sum `WithLp 2 (E₁ × E₂)` has last minimum
 p. 2070 and in the proof of their Lemme 9.2, p. 2099.
 
 * `ZLattice.lastMinimum_eq_sInf_span`: the last minimum is the infimum of the `r > 0` for which
-  the vectors of `L` of norm at most `r` span `E`;
-* `ZLattice.prodL2`: the lattice `L₁ ⊕ L₂` of `WithLp 2 (E₁ × E₂)`;
+  the vectors of `L` of norm at most `r` span `E` (with the convention `sInf ∅ = 0` for real
+  infima, both sides are `0` when no such `r` exists);
+* `ZLattice.prodL2`: the ℤ-submodule of `WithLp 2 (E₁ × E₂)` of pairs with components in `L₁` and
+  `L₂`, the lattice `L₁ ⊕ L₂` when `L₁` and `L₂` are lattices;
 * `ZLattice.lastMinimum_prodL2`: `Λ(L₁ ⊕ L₂) = max(Λ(L₁), Λ(L₂))`.
 -/
 
@@ -62,7 +64,11 @@ theorem exists_linearIndependent_norm_le_iff_span_eq_top (L : Submodule ℤ E) (
 /-- **The last minimum through spanning sets.** For a $\mathbb{Z}$-submodule $L$ of a
 finite-dimensional real inner product space $E$, the last minimum $\Lambda(L)$ is the infimum of
 the real numbers $r > 0$ such that the vectors of $L$ of norm at most $r$ span $E$:
+
 $$\Lambda(L) = \inf\{r > 0 : \operatorname{span}_{\mathbb{R}}\{x \in L : |x| \le r\} = E\}.$$
+
+Both infima are real infima, with $\inf \emptyset = 0$: when no such $r$ exists, both sides are
+$0$.
 
 Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
 2057–2108, §3, p. 2069 (the definition of $\Lambda$ through free families). -/
@@ -82,8 +88,8 @@ theorem span_norm_le_eq_top_mono {L : Submodule ℤ E} {r r' : ℝ} (hrr' : r �
   rw [eq_top_iff, ← hr]
   exact Submodule.span_mono fun x hx ↦ ⟨hx.1, hx.2.trans hrr'⟩
 
-/-- For a lattice $L$ in $E$, some $r > 0$ has the vectors of $L$ of norm at most $r$ spanning
-$E$. -/
+/-- For a lattice $L$ in a finite-dimensional real inner product space $E$, some $r > 0$ has the
+vectors of $L$ of norm at most $r$ spanning $E$. -/
 theorem exists_span_norm_le_eq_top (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ r : ℝ, 0 < r ∧ Submodule.span ℝ {x : E | x ∈ L ∧ ‖x‖ ≤ r} = ⊤ := by
   have hcard : Fintype.card (Free.ChooseBasisIndex ℤ L) = finrank ℝ E := by
@@ -129,9 +135,10 @@ section prod
 variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁] [FiniteDimensional ℝ E₁]
   [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [FiniteDimensional ℝ E₂]
 
-/-- The lattice $L_1 \oplus L_2$ of the orthogonal direct sum `WithLp 2 (E₁ × E₂)` of two real
-inner product spaces, for $\mathbb{Z}$-submodules $L_1 \subseteq E_1$ and $L_2 \subseteq E_2$: the
-vectors $x$ with first component in $L_1$ and second component in $L_2$. -/
+/-- The $\mathbb{Z}$-submodule of `WithLp 2 (E₁ × E₂)` consisting of pairs whose components lie in
+$L_1$ and $L_2$, for $\mathbb{Z}$-submodules $L_1 \subseteq E_1$ and $L_2 \subseteq E_2$ of two real
+inner product spaces. When $L_1$ and $L_2$ are lattices, it is the lattice $L_1 \oplus L_2$ of the
+orthogonal direct sum. -/
 noncomputable def prodL2 (L₁ : Submodule ℤ E₁) (L₂ : Submodule ℤ E₂) :
     Submodule ℤ (WithLp 2 (E₁ × E₂)) :=
   (L₁.prod L₂).comap (WithLp.linearEquiv 2 ℤ (E₁ × E₂)).toLinearMap
@@ -213,7 +220,9 @@ theorem span_norm_le_prodL2_eq_top_iff (L₁ : Submodule ℤ E₁) (L₂ : Submo
 orthogonal direct sum `WithLp 2 (E₁ × E₂)` of two finite-dimensional real inner product spaces and
 $\Gamma_1 \subset E_1$, $\Gamma_2 \subset E_2$ lattices, so that $\Gamma = \Gamma_1 \oplus \Gamma_2$
 (`ZLattice.prodL2`) is a lattice of $E$. Then, for the last minima,
+
 $$\Lambda(\Gamma_1 \oplus \Gamma_2) = \max\bigl(\Lambda(\Gamma_1), \Lambda(\Gamma_2)\bigr).$$
+
 The dimensions of $E_1$ and $E_2$ may be $0$.
 
 The proof shows that the vectors of norm at most $r$ of $\Gamma$ span $E$ exactly when those of

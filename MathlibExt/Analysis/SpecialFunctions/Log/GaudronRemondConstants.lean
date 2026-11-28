@@ -23,7 +23,8 @@ Three numerical steps of É. Gaudron and G. Rémond, *Polarisations et isogénie
   p. 2094, for `ε = 1/8`, is at most `e^12.5`;
 * `GaudronRemond.c₂_le`, `GaudronRemond.key_le_two_pow` and `GaudronRemond.c₁_mul_c₂_le`: the
   bounds `c₂(b) ≤ 287 b³`, `1600 × 287 × e^12.5 (4b)^12 b^9 ≤ 2^(64 b²)` and
-  `c₁(b) c₂(b) ≤ (8b)^(64 b²)` of p. 2097, for the constants `c₁(b)` and `c₂(b)` of p. 2096;
+  `c₁(b) c₂(b) ≤ (8b)^(64 b²)` of p. 2097, for integers `b ≥ 1` and the constants `c₁(b)` and
+  `c₂(b)` of p. 2096;
 * `GaudronRemond.isogeny_bound_exponents`: the exponent computation of the proof of Lemme 9.3,
   pp. 2099–2100, giving the bound `(9g)^(96 g⁴) P^(2^10 g³)`.
 -/
@@ -68,8 +69,10 @@ private lemma exp_twelve_point_five_gt : (2.7182818283 : ℝ) ^ 12 * 1.6487212 <
     _ < exp 1 ^ 12 * exp (1 / 2) := by gcongr
 
 /-- **The constant for the norms of the eight periods.** For $\varepsilon = 1/8$,
+
 $$\frac{6 \times 16^2}{(1 - \varepsilon)\pi} \Bigl(136 + 68 \log \frac{2\pi^2}{\varepsilon}\Bigr)
 \le e^{12.5}.$$
+
 The left side is about $268\,332.3$ and $e^{12.5}$ about $268\,337.3$. The proof uses
 $3.141592 < \pi < 3.141593$, $\log 2 < 0.6931471808$, $e > 2.7182818283$, $e < 2.7182818286$ and
 $12 \log \pi \le 53 \log 2 - 23$.
@@ -153,6 +156,7 @@ theorem c₂_le (b : ℕ) (hb : 1 ≤ b) : c₂ b ≤ 287 * (b : ℝ) ^ 3 := by
     mul_nonneg (mul_nonneg (sub_nonneg.mpr hbR) (sub_nonneg.mpr hbR)) (sub_nonneg.mpr hbR)]
 
 /-- **The key numerical inequality.** For every integer $b \ge 1$,
+
 $$1600 \times 287 \times e^{12.5} (4b)^{12} b^9 \le 2^{64 b^2}.$$
 
 The proof uses $e^{12.5} \le e^{13} < 2.7182818286^{13}$ and $b \le 2^{b-1}$, which reduce the
@@ -199,7 +203,9 @@ theorem key_le_two_pow (b : ℕ) (hb : 1 ≤ b) :
 /-- **Numerical bound for the constant of the period theorem construction.** For every integer
 $b \ge 1$, with $c_1(b) = 1600\, e^{12.5} (4b)^{64 b^2 + 12} b^6$ and
 $c_2(b) = 174 + \log 800 + (64 b^2 + 12) \log(4b) + 6 \log b$,
+
 $$c_1(b)\, c_2(b) \le (8b)^{64 b^2}.$$
+
 It is the product of `GaudronRemond.c₂_le` and `GaudronRemond.key_le_two_pow` with
 $(4b)^{64 b^2}$.
 
@@ -234,12 +240,18 @@ private lemma sum_cube_le_cube_sum {ι : Type*} (s : Finset ι) (f : ι → ℕ)
 /-- **The exponent computation of the isogeny bound.** Let $g \ge 1$ be an integer,
 $n_1, \dots, n_t, g_1, \dots, g_t, d_1, \dots, d_t$ natural numbers with
 $\sum_{i=1}^t n_i g_i = g$, and $\nu, \nu_1, \dots, \nu_t$ real numbers with
+
 $$\nu \le 2 g^2, \qquad d_i \le 2 g_i^2, \qquad d_i \nu_i \le 2 g_i^2 \quad (1 \le i \le t).$$
+
 Let $P \ge 1$ and $L, L_1, \dots, L_t > 0$ be real numbers with
+
 $$L \le 2^{-116} (9g)^{8g} P^{64 \nu}, \qquad L_i \le (9g)^{4g} P^{32 \nu_i} \quad
 (1 \le i \le t).$$
+
 Then
+
 $$(10 g)^{5g}\, L^{4g} \prod_{i=1}^t L_i^{8 n_i^2 g_i d_i} \le (9g)^{96 g^4} P^{2^{10} g^3}.$$
+
 In Gaudron and Rémond's setting $t \ge 1$, the $n_i, g_i, d_i$ are at least $1$ and
 $\nu, \nu_i \ge 0$; the inequality does not need these hypotheses.
 
