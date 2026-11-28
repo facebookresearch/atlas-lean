@@ -271,6 +271,13 @@ A60, Theorem 1. -/
 public def ValidSupport {d : ℕ} (r x : Fin d → ℕ) : Prop :=
   0 < d ∧ Function.Injective r ∧ (∀ i, 1 ≤ r i) ∧ (∀ i, 1 ≤ x i)
 
+/-- **Construct valid support data.** On a nonempty index set, positive, pairwise distinct
+support weights and positive multiplicities form valid support data. -/
+public theorem ValidSupport.of_injective {d : ℕ} {r x : Fin d → ℕ} (hd : 0 < d)
+    (hr : Function.Injective r) (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) :
+    ValidSupport r x :=
+  ⟨hd, hr, hrpos, hxpos⟩
+
 /-- **Complementary factors of support data.** For a tuple $r = (r_1, \dots, r_d)$ of natural
 numbers and an index $i$, the complementary factor $s_i$ is the natural-number quotient
 $\lfloor \operatorname{lcm}(r_1, \dots, r_d) / r_i \rfloor$, taken to be $0$ when $r_i = 0$.

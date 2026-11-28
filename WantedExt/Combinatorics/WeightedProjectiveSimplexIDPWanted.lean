@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexCoefficients
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
@@ -302,24 +303,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
       (negativeWeightVertex p)) ∧
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
-
-/-- **Finitely many reflexive IDP multiplicity vectors.** Let $r_1 < r_2 < \dots < r_d$ be
-positive integers such that $r_j \nmid r_d$ for some $j < d$. Then there are only finitely
-many vectors $x = (x_1, \dots, x_d)$ of positive integers for which the weighted projective
-simplex $\Delta_{(1,q)}$ is reflexive and has the integer decomposition property, where
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ consists of $x_1$ copies of $r_1$, then $x_2$ copies of
-$r_2$, and so on, ending with $x_d$ copies of $r_d$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 3. -/
-public theorem_wanted finite_idp_reflexive_multiplicities {d : ℕ} (r : Fin d → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hrinc : StrictMono r)
-    (hndvd : ∃ j : Fin d, ∃ h : j.val + 1 < d,
-      ¬r j ∣ r ⟨d - 1, Nat.sub_lt (Nat.zero_lt_of_lt h) (by omega)⟩) :
-    {x : Fin d → ℕ | (∀ i, 1 ≤ x i) ∧
-      IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))}.Finite
 
 /-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
 positive integers such that the weighted simplex
