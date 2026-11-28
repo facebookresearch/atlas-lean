@@ -28,7 +28,7 @@ public import MathlibExt.LinearAlgebra.TensorPower.Cons
 
 Reindexing a tensor power moves its last factor to the first. Over a commutative
 ring, multiplying this rotation by the canonical unit `(-1)^n` gives a linear
-automorphism of period `n + 1`. Its integer powers descend through `ZMod.lift`
+automorphism of order dividing `n + 1`. Its integer powers descend through `ZMod.lift`
 to an actual cyclic representation. The associated norm satisfies both finite
 geometric-sum identities and is natural under arbitrary linear maps.
 
@@ -45,10 +45,6 @@ open scoped TensorProduct
 universe u v w
 
 namespace TensorPower
-
-/-- The index rotation has period equal to the number of tensor factors. -/
-theorem rotationIndex_period (n : ℕ) : finRotate (n + 1) ^ (n + 1) = 1 :=
-  finRotate_pow_succ n
 
 section Unsigned
 
@@ -92,7 +88,7 @@ theorem rotation_pow (n j : ℕ) :
 
 /-- The unsigned rotation returns to the original tensor after `n + 1` steps. -/
 theorem rotation_period (n : ℕ) : rotation k M n ^ (n + 1) = 1 := by
-  rw [rotation_pow, rotationIndex_period]
+  rw [rotation_pow, finRotate_pow_succ]
   change PiTensorProduct.reindex k (fun _ : Fin (n + 1) => M) (Equiv.refl _) =
     LinearEquiv.refl k _
   exact PiTensorProduct.reindex_refl
@@ -420,7 +416,7 @@ def consCyclicRepresentation (n : ℕ) :
 def consNorm (n : ℕ) : Module.End k (M ⊗[k] TensorPower k n M) :=
   (TensorPower.consEquiv k M n).conjRingEquiv.symm (TensorPower.norm k M n)
 
-/-- The cons coordinates intertwine the actual Book operator and the shared rotation. -/
+/-- The cons coordinates intertwine the signed cyclic operator and the shared rotation. -/
 theorem consCyclicOperator_coordinates (n : ℕ) (x : M ⊗[k] TensorPower k n M) :
     consEquiv k M n (consCyclicOperator k M n x) =
       TensorPower.cyclicOperator k M n (consEquiv k M n x) := by
@@ -472,7 +468,7 @@ theorem consCyclicOperator_tmul (n : ℕ) (a : Fin (n + 1) → M) :
   rw [consCyclicOperator_coordinates, consEquiv_tmul, Fin.cons_self_tail,
     TensorPower.cyclicOperator_tprod, map_smul, consEquiv_tmul, hrot]
 
-/-- The actual cons-level operator has period `n + 1`. -/
+/-- The cons-level signed operator has order dividing `n + 1`. -/
 theorem consCyclicOperator_period (n : ℕ) : consCyclicOperator k M n ^ (n + 1) = 1 := by
   have h := congrArg (TensorPower.consEquiv k M n).conjRingEquiv.symm
     (TensorPower.cyclicOperator_period k M n)
@@ -503,7 +499,7 @@ theorem consCyclicRepresentation_generator (n : ℕ) :
   rw [TensorPower.cyclicRepresentation_generator]
   rfl
 
-/-- The Book consNorm is the geometric sum of powers of its actual operator. -/
+/-- The cons norm is the geometric sum of powers of its signed cyclic operator. -/
 theorem consNorm_eq_sum (n : ℕ) :
     consNorm k M n = ∑ j ∈ Finset.range (n + 1), consCyclicOperator k M n ^ j := by
   change (TensorPower.consEquiv k M n).conjRingEquiv.symm

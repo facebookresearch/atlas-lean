@@ -222,7 +222,8 @@ private theorem tmul_mem_coefficientQuotientRelations (n : ℕ) (m : M)
     exact Submodule.subset_span ⟨m, a, ⟨i, hi⟩, rfl⟩
   exact h hy
 
-/-- The kernel consists exactly of the stated degenerate coefficient tensors. -/
+/-- The kernel is the span of the degenerate pure coefficient tensors:
+those with at least one tensor factor in `S`. -/
 theorem coefficientQuotientMap_ker (n : ℕ) :
     LinearMap.ker (coefficientQuotientMap S M n) =
       coefficientQuotientRelations S M n := by
@@ -288,7 +289,8 @@ theorem coefficientQuotientRelations_le_ker_iff (n : ℕ)
     rintro x ⟨m, a, ⟨i, hi⟩, rfl⟩
     exact h m a i hi
 
-/-- Universal descent through the actual factorwise quotient, for arbitrary ground maps. -/
+/-- A linear map that kills the coefficient tensors with a factor in `S` descends
+to the factorwise quotient, assuming `coefficientQuotientRelations S M n ≤ LinearMap.ker f`. -/
 def liftCoefficientQuotient (n : ℕ) (f : M ⊗[k] TensorPower k n A →ₗ[k] N)
     (h : coefficientQuotientRelations S M n ≤ LinearMap.ker f) :
     M ⊗[k] TensorPower k n (A ⧸ S) →ₗ[k] N :=
