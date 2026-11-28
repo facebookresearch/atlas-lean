@@ -141,6 +141,26 @@ theorem mapped_inr_comp_mappedAugmentation (i : P ⥤ A) [i.Additive]
     _ = inr ψ ≫ D := congrArg (fun f => f ≫ D) (map_inr φ i)
     _ = β := HomologicalComplex.homotopyCofiber.inr_desc ψ β h
 
+/-- A bounded-above mapped cone with projective image terms is K-projective. Only upper
+support bounds on the two source complexes are required. -/
+theorem mappedCone_isKProjective_of_boundedAbove (i : P ⥤ A) [i.Additive] (b e : ℤ)
+    (hF : ∀ j : ℤ, b < j → IsZero (F.X j))
+    (hG : ∀ j : ℤ, e < j → IsZero (G.X j))
+    (hPF : ∀ j : ℤ, Projective (i.obj (F.X j)))
+    (hPG : ∀ j : ℤ, Projective (i.obj (G.X j))) :
+    CochainComplex.IsKProjective
+      ((i.mapHomologicalComplex (.up ℤ)).obj (CochainComplex.mappingCone φ)) := by
+  let K : CochainComplex A ℤ :=
+    (i.mapHomologicalComplex (.up ℤ)).obj (CochainComplex.mappingCone φ)
+  let _ : CochainComplex.IsStrictlyLE K (max (b - 1) e) := by
+    rw [CochainComplex.isStrictlyLE_iff]
+    intro j hj
+    have hj' : b - 1 < j ∧ e < j := max_lt_iff.mp hj
+    exact i.map_isZero ((isZero_X_iff φ j).2
+      ⟨hF (j + 1) (by omega), hG j hj'.2⟩)
+  let _ : ∀ j : ℤ, Projective (K.X j) := projective_image_term φ i hPF hPG
+  exact CochainComplex.isKProjective_of_projective K (max (b - 1) e)
+
 /-- K-projectivity of a finitely supported image cone.
 
 Under the finite support windows and projectivity of all image terms of F and G, the mapped
@@ -151,15 +171,9 @@ theorem mappedCone_isKProjective (i : P ⥤ A) [i.Additive] (a b c e : ℤ)
     (hPF : ∀ j : ℤ, Projective (i.obj (F.X j)))
     (hPG : ∀ j : ℤ, Projective (i.obj (G.X j))) :
     CochainComplex.IsKProjective
-      ((i.mapHomologicalComplex (.up ℤ)).obj (CochainComplex.mappingCone φ)) := by
-  let K : CochainComplex A ℤ :=
-    (i.mapHomologicalComplex (.up ℤ)).obj (CochainComplex.mappingCone φ)
-  let _ : CochainComplex.IsStrictlyLE K (max (b - 1) e) := by
-    rw [CochainComplex.isStrictlyLE_iff]
-    intro j hj
-    exact i.map_isZero (isZero_outside_of_finiteSupport φ a b c e hF hG j (Or.inr hj))
-  let _ : ∀ j : ℤ, Projective (K.X j) := projective_image_term φ i hPF hPG
-  exact CochainComplex.isKProjective_of_projective K (max (b - 1) e)
+      ((i.mapHomologicalComplex (.up ℤ)).obj (CochainComplex.mappingCone φ)) :=
+  mappedCone_isKProjective_of_boundedAbove φ i b e
+    (fun j hj => hF j (Or.inr hj)) (fun j hj => hG j (Or.inr hj)) hPF hPG
 
 end CochainComplex.mappingCone
 

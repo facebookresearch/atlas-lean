@@ -20,9 +20,8 @@ normalization maps it to N(X) → N(const(A)); degree-n homology then maps both 
 augmentation. A coaugmented cosimplicial object const(A) → X similarly gives a map of
 alternating-coface cochain complexes and of their degree-n cohomology.
 
-For families of these presentations, a natural isomorphism induces the corresponding
-normalized-complex or homology-family isomorphism. The induced comparisons preserve identity,
-inverse and composition, retaining the augmentation or coaugmentation map.
+Families use the native Functor.isoWhiskerRight API to transport these four functors along
+natural isomorphisms.
 -/
 
 @[expose] public section
@@ -71,48 +70,6 @@ def homologyAugmentationFunctor (n : ℕ) : Augmented E ⥤
     HomologicalComplex.homologyFunctor E (ComplexShape.down ℕ) n
   Comma.map (F₁ := H) (F₂ := 𝟭 E) (F := H) (Iso.refl _).hom (Iso.refl _).hom
 
-variable {J : Type*} [Category* J] {P Q : J ⥤ Augmented E}
-
-/-- The normalized comparison of augmented presentation families.
-
-For e : P ≅ Q between families of augmented simplicial objects, postcomposition with
-normalizedAugmentationFunctor gives their normalized family isomorphism. -/
-def normalizedPresentationIso (e : P ≅ Q) :
-    P ⋙ normalizedAugmentationFunctor ≅ Q ⋙ normalizedAugmentationFunctor :=
-  Functor.isoWhiskerRight e normalizedAugmentationFunctor
-
-/-- The homology comparison of augmented presentation families.
-
-For e : P ≅ Q and degree n, postcomposition with homologyAugmentationFunctor n gives the
-family comparison on the homology of both sides of the augmentation. -/
-def homologyPresentationIso (e : P ≅ Q) (n : ℕ) :
-    P ⋙ homologyAugmentationFunctor n ≅ Q ⋙ homologyAugmentationFunctor n :=
-  Functor.isoWhiskerRight e (homologyAugmentationFunctor n)
-
-/-- Identity of the augmented homology-family comparison.
-
-An identity presentation isomorphism induces the identity homology-family isomorphism. -/
-theorem homologyPresentationIso_refl (P : J ⥤ Augmented E) (n : ℕ) :
-    homologyPresentationIso (Iso.refl P) n = Iso.refl (P ⋙ homologyAugmentationFunctor n) :=
-  Functor.isoWhiskerRight_refl P (homologyAugmentationFunctor n)
-
-/-- Inverses of augmented homology-family comparisons.
-
-The inverse comparison induced by e is the comparison induced by e⁻¹. -/
-theorem homologyPresentationIso_symm (e : P ≅ Q) (n : ℕ) :
-    (homologyPresentationIso e n).symm = homologyPresentationIso e.symm n :=
-  Functor.isoWhiskerRight_symm e (homologyAugmentationFunctor n)
-
-/-- Composition of augmented homology-family comparisons.
-
-The comparison induced by e followed by f equals the composite of their induced homology-
-family comparisons. -/
-theorem homologyPresentationIso_trans {R : J ⥤ Augmented E}
-    (e : P ≅ Q) (f : Q ≅ R) (n : ℕ) :
-    homologyPresentationIso (e ≪≫ f) n = homologyPresentationIso e n ≪≫ homologyPresentationIso f
-      n :=
-  Functor.isoWhiskerRight_trans e f (homologyAugmentationFunctor n)
-
 end CategoryTheory.SimplicialObject.Augmented
 
 namespace CategoryTheory.CosimplicialObject.Augmented
@@ -139,47 +96,5 @@ def cohomologyCoaugmentationFunctor (n : ℕ) : Augmented E ⥤
   let H := AlgebraicTopology.alternatingCofaceMapComplex E ⋙
     HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n
   Comma.map (F₁ := 𝟭 E) (F₂ := H) (F := H) (Iso.refl _).hom (Iso.refl _).hom
-
-variable {J : Type*} [Category* J] {P Q : J ⥤ Augmented E}
-
-/-- The cochain comparison of coaugmented presentation families.
-
-For a natural isomorphism e : P ≅ Q, postcomposition with cochainCoaugmentationFunctor gives
-an isomorphism of their cochain presentations. -/
-def cochainPresentationIso (e : P ≅ Q) :
-    P ⋙ cochainCoaugmentationFunctor ≅ Q ⋙ cochainCoaugmentationFunctor :=
-  Functor.isoWhiskerRight e cochainCoaugmentationFunctor
-
-/-- The cohomology comparison of coaugmented presentation families.
-
-For e : P ≅ Q and n ≥ 0, apply the cohomology-coaugmentation functor to obtain the comparison
-of both coaugmentation sides. -/
-def cohomologyPresentationIso (e : P ≅ Q) (n : ℕ) :
-    P ⋙ cohomologyCoaugmentationFunctor n ≅ Q ⋙ cohomologyCoaugmentationFunctor n :=
-  Functor.isoWhiskerRight e (cohomologyCoaugmentationFunctor n)
-
-/-- Identity of the coaugmented cohomology-family comparison.
-
-The identity presentation isomorphism induces the identity cohomology comparison. -/
-theorem cohomologyPresentationIso_refl (P : J ⥤ Augmented E) (n : ℕ) :
-    cohomologyPresentationIso (Iso.refl P) n = Iso.refl (P ⋙ cohomologyCoaugmentationFunctor n) :=
-  Functor.isoWhiskerRight_refl P (cohomologyCoaugmentationFunctor n)
-
-/-- Inverses of coaugmented cohomology-family comparisons.
-
-The inverse induced cohomology comparison is the comparison induced by the inverse
-presentation isomorphism. -/
-theorem cohomologyPresentationIso_symm (e : P ≅ Q) (n : ℕ) :
-    (cohomologyPresentationIso e n).symm = cohomologyPresentationIso e.symm n :=
-  Functor.isoWhiskerRight_symm e (cohomologyCoaugmentationFunctor n)
-
-/-- Composition of coaugmented cohomology-family comparisons.
-
-Composing presentation isomorphisms composes the resulting cohomology-family comparisons. -/
-theorem cohomologyPresentationIso_trans {R : J ⥤ Augmented E}
-    (e : P ≅ Q) (f : Q ≅ R) (n : ℕ) :
-    cohomologyPresentationIso (e ≪≫ f) n =
-      cohomologyPresentationIso e n ≪≫ cohomologyPresentationIso f n :=
-  Functor.isoWhiskerRight_trans e f (cohomologyCoaugmentationFunctor n)
 
 end CategoryTheory.CosimplicialObject.Augmented
