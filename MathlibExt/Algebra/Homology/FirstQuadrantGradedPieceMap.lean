@@ -23,6 +23,10 @@ The top-column projections from complete filtration stage `p` commute with this 
 differential. They are zero above cochain degree `-p`; in supported degrees they use vertical
 coordinate `(-p-i).toNat`. Together the projections form a cochain map in every integer
 degree.
+
+The direct presentation is isomorphic to the native signed total row extended to cochain
+degrees, and to the shifted-column presentation. Both comparisons preserve the vertical
+coordinates and the signed adjacent differential.
 -/
 
 @[expose] public section
@@ -106,7 +110,191 @@ theorem horizontalDirectColumnCochainXIso_inv_d_hom (p q : ℕ) :
     (hi := by simp only [ComplexShape.embeddingUpIntLE_f]; omega)
     (hj := by simp only [ComplexShape.embeddingUpIntLE_f])]
   simp
-  congr 1
+  all_goals congr 1
+
+
+/-- Coordinates on the canonical signed row after zero extension to integer
+cochain degrees. Row degree q has cochain degree −p−q. -/
+noncomputable def horizontalTotalRowCochainXIso (p q : ℕ) :
+    ((K.totalRow p).extend ComplexShape.embeddingDownNat).X (-(p : ℤ) - q) ≅
+      (K.X p).X q :=
+  (K.totalRow p).extendXIso ComplexShape.embeddingDownNat
+      (i := p + q) (by simp; omega) ≪≫
+    K.totalRowXIso p q (p + q) rfl
+
+/-- The zero extension of the signed total row is zero above cochain degree −p;
+there is no vertical entry q with −p−q greater than −p. -/
+theorem horizontalTotalRowCochain_isZero_X_of_lt
+    (p : ℕ) (i : ℤ) (hi : -(p : ℤ) < i) :
+    IsZero (((K.totalRow p).extend ComplexShape.embeddingDownNat).X i) := by
+  by_cases hpos : 0 < i
+  · exact (K.totalRow p).isZero_extend_X ComplexShape.embeddingDownNat i
+      (fun n hn => by
+        simp only [ComplexShape.embeddingDownNat_f] at hn
+        omega)
+  · have hn : -(Int.toNat (-i) : ℤ) = i := by omega
+    exact (K.totalRow_isZero_X p (Int.toNat (-i)) (by omega)).of_iso
+      ((K.totalRow p).extendXIso ComplexShape.embeddingDownNat
+        (i := Int.toNat (-i)) (by simpa only [ComplexShape.embeddingDownNat_f] using hn))
+
+@[reassoc]
+private theorem horizontalTotalRowCochainXIso_inv_d_hom (p q : ℕ) :
+    (horizontalTotalRowCochainXIso K p (q + 1)).inv ≫
+      ((K.totalRow p).extend ComplexShape.embeddingDownNat).d
+        (-(p : ℤ) - (q + 1)) (-(p : ℤ) - q) ≫
+      (horizontalTotalRowCochainXIso K p q).hom =
+    ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ) (p, q + 1) • (K.X p).d (q + 1) q := by
+  unfold horizontalTotalRowCochainXIso
+  rw [HomologicalComplex.extend_d_eq
+    (i := p + (q + 1)) (j := p + q)
+    (hi := by simp only [ComplexShape.embeddingDownNat_f]; omega)
+    (hj := by simp only [ComplexShape.embeddingDownNat_f]; omega)]
+  simp only [Iso.trans_inv, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [K.totalRow_d_eq p (q + 1) q (p + (q + 1)) (p + q) rfl rfl]
+  simp
+  all_goals congr 1
+
+private noncomputable def horizontalColumnCoordinateComponent
+    {L M : CochainComplex C ℤ} (p : ℕ)
+    (e : ∀ q : ℕ, L.X (-(p : ℤ) - q) ≅ M.X (-(p : ℤ) - q))
+    (hL : ∀ i, -(p : ℤ) < i → IsZero (L.X i))
+    (hM : ∀ i, -(p : ℤ) < i → IsZero (M.X i)) (i : ℤ) : L.X i ≅ M.X i :=
+  if hi : i ≤ -(p : ℤ) then
+    eqToIso (congrArg L.X (horizontalColumnDegree_spec p i hi)) ≪≫
+      e (horizontalColumnDegree p i) ≪≫
+      (eqToIso (congrArg M.X (horizontalColumnDegree_spec p i hi))).symm
+  else (hL i (by omega)).iso (hM i (by omega))
+
+private theorem horizontalColumnCoordinateComponent_supported
+    {L M : CochainComplex C ℤ} (p : ℕ)
+    (e : ∀ q : ℕ, L.X (-(p : ℤ) - q) ≅ M.X (-(p : ℤ) - q))
+    (hL : ∀ i, -(p : ℤ) < i → IsZero (L.X i))
+    (hM : ∀ i, -(p : ℤ) < i → IsZero (M.X i)) (q : ℕ) :
+    horizontalColumnCoordinateComponent p e hL hM (-(p : ℤ) - q) = e q := by
+  simp [horizontalColumnCoordinateComponent, horizontalColumnDegree_eq]
+
+/-- A coordinate comparison on the supported column degrees determines a
+cochain isomorphism when it respects the signed adjacent differential. -/
+private noncomputable def horizontalColumnIsoOfCoordinates
+    {L M : CochainComplex C ℤ} (p : ℕ)
+    (e : ∀ q : ℕ, L.X (-(p : ℤ) - q) ≅ M.X (-(p : ℤ) - q))
+    (hL : ∀ i, -(p : ℤ) < i → IsZero (L.X i))
+    (hM : ∀ i, -(p : ℤ) < i → IsZero (M.X i))
+    (hd : ∀ q : ℕ, (e (q + 1)).hom ≫
+        M.d (-(p : ℤ) - (q + 1)) (-(p : ℤ) - q) =
+      L.d (-(p : ℤ) - (q + 1)) (-(p : ℤ) - q) ≫ (e q).hom) : L ≅ M :=
+  HomologicalComplex.Hom.isoOfComponents
+    (horizontalColumnCoordinateComponent p e hL hM) (by
+      intro i j hij
+      by_cases hj : j ≤ -(p : ℤ)
+      · let q := horizontalColumnDegree p j
+        have hj' : j = -(p : ℤ) - q := horizontalColumnDegree_spec p j hj
+        have hi' : i = -(p : ℤ) - (q + 1) := by
+          change i + 1 = j at hij
+          omega
+        subst i
+        subst j
+        simpa only [horizontalColumnCoordinateComponent_supported] using hd q
+      · exact (hM j (by omega)).eq_of_tgt _ _)
+
+/-- The directly reindexed signed column is the canonical signed total row,
+zero extended from total chain degree n to cochain degree −n. This preserves
+the sign (−1)^p and places the vertical entry q in degree −p−q. -/
+noncomputable def horizontalDirectColumnTotalRowIso (p : ℕ) :
+    horizontalDirectColumnCochain K p ≅
+      (K.totalRow p).extend ComplexShape.embeddingDownNat :=
+  horizontalColumnIsoOfCoordinates p
+    (fun q => horizontalDirectColumnCochainXIso K p q ≪≫
+      (horizontalTotalRowCochainXIso K p q).symm)
+    (horizontalDirectColumnCochain_isZero_X_of_lt K p)
+    (horizontalTotalRowCochain_isZero_X_of_lt K p) (by
+      intro q
+      apply (cancel_epi (horizontalDirectColumnCochainXIso K p (q + 1)).inv).1
+      apply (cancel_mono (horizontalTotalRowCochainXIso K p q).hom).1
+      simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc,
+        Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] using
+          (horizontalTotalRowCochainXIso_inv_d_hom K p q).trans
+            (horizontalDirectColumnCochainXIso_inv_d_hom K p q).symm)
+
+private theorem horizontalSignedDifferential_eqToIso
+    (L : CochainComplex C ℤ) {a b a' b' : ℤ}
+    (ha : a = a') (hb : b = b') (s : ℤˣ) :
+    (L.XIsoOfEq ha).inv ≫ (s • L.d a b) ≫ (L.XIsoOfEq hb).hom =
+      s • L.d a' b' := by
+  subst a'
+  subst b'
+  simp
+
+private theorem horizontalColumnCochainXIso_inv_d_hom (p q : ℕ) :
+    (horizontalColumnCochainXIso K p (q + 1)).inv ≫
+      (horizontalColumnCochain K p).d
+        (-(p : ℤ) - (q + 1)) (-(p : ℤ) - q) ≫
+      (horizontalColumnCochainXIso K p q).hom =
+    ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ) (p, q + 1) • (K.X p).d (q + 1) q := by
+  let L := (K.X p).extend ComplexShape.embeddingDownNat
+  have hs : (-(p : ℤ) - (q + 1)) + p = -((q + 1 : ℕ) : ℤ) := by omega
+  have ht : (-(p : ℤ) - q) + p = -(q : ℤ) := by omega
+  have hshift :
+      (CochainComplex.shiftFunctorObjXIso L (p : ℤ)
+        (-(p : ℤ) - (q + 1)) (-((q + 1 : ℕ) : ℤ)) hs.symm).inv ≫
+      (horizontalColumnCochain K p).d
+        (-(p : ℤ) - (q + 1)) (-(p : ℤ) - q) ≫
+      (CochainComplex.shiftFunctorObjXIso L (p : ℤ)
+        (-(p : ℤ) - q) (-(q : ℤ)) ht.symm).hom =
+      (p : ℤ).negOnePow • L.d (-((q + 1 : ℕ) : ℤ)) (-(q : ℤ)) := by
+    change (L.XIsoOfEq hs).inv ≫
+      ((p : ℤ).negOnePow • L.d _ _) ≫ (L.XIsoOfEq ht).hom = _
+    exact horizontalSignedDifferential_eqToIso L hs ht (p : ℤ).negOnePow
+  have hcoordinate := congrArg
+    (fun f => ((K.X p).extendXIso ComplexShape.embeddingDownNat
+      (i := q + 1) (by simp)).inv ≫ f ≫
+      ((K.X p).extendXIso ComplexShape.embeddingDownNat
+        (i := q) (by simp)).hom) hshift
+  have hvertical :
+      ((K.X p).extendXIso ComplexShape.embeddingDownNat
+        (i := q + 1) (by simp)).inv ≫
+      ((p : ℤ).negOnePow • L.d (-((q + 1 : ℕ) : ℤ)) (-(q : ℤ))) ≫
+      ((K.X p).extendXIso ComplexShape.embeddingDownNat
+        (i := q) (by simp)).hom =
+      ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+        (ComplexShape.down ℕ) (p, q + 1) • (K.X p).d (q + 1) q := by
+    rw [HomologicalComplex.extend_d_eq
+      (i := q + 1) (j := q)
+      (hi := by simp only [ComplexShape.embeddingDownNat_f])
+      (hj := by simp only [ComplexShape.embeddingDownNat_f])]
+    simp
+    all_goals congr 1
+  simpa only [horizontalColumnCochainXIso, Iso.trans_inv,
+    Iso.trans_hom, Category.assoc] using hcoordinate.trans hvertical
+
+/-- The shift-functor presentation of column p agrees with its directly
+reindexed presentation, with the same vertical entries and sign (−1)^p.
+Thus both public column families describe one cochain complex. -/
+noncomputable def horizontalColumnCochainDirectIso (p : ℕ) :
+    horizontalColumnCochain K p ≅ horizontalDirectColumnCochain K p :=
+  horizontalColumnIsoOfCoordinates p
+    (fun q => horizontalColumnCochainXIso K p q ≪≫
+      (horizontalDirectColumnCochainXIso K p q).symm)
+    (horizontalColumnCochain_isZero_X_of_lt K p)
+    (horizontalDirectColumnCochain_isZero_X_of_lt K p) (by
+      intro q
+      apply (cancel_epi (horizontalColumnCochainXIso K p (q + 1)).inv).1
+      apply (cancel_mono (horizontalDirectColumnCochainXIso K p q).hom).1
+      simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc,
+        Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] using
+          (horizontalDirectColumnCochainXIso_inv_d_hom K p q).trans
+            (horizontalColumnCochainXIso_inv_d_hom K p q).symm)
+
+@[reassoc]
+theorem horizontalDirectColumnTotalRowIso_hom_coordinate (p q : ℕ) :
+    (horizontalDirectColumnCochainXIso K p q).inv ≫
+      (horizontalDirectColumnTotalRowIso K p).hom.f (-(p : ℤ) - q) =
+    (horizontalTotalRowCochainXIso K p q).inv := by
+  simp [horizontalDirectColumnTotalRowIso, horizontalColumnIsoOfCoordinates,
+    horizontalColumnCoordinateComponent_supported]
+
 
 /-- The complete-stage projection in one direct-column degree.
 

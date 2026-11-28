@@ -335,7 +335,7 @@ theorem horizontalCompleteDirectColumnProjectionMap_zero_f_isIso_of_degree
       (IsIso.comp_isIso'
         (f := e₁.hom) (h := horizontalFilteredTopProjection K 0 q' ≫ e₂.inv)
         e₁.isIso_hom hcomp)
-  letI : IsIso (horizontalDirectColumnProjectionComponent K 0 q') := hcomponent
+  have : IsIso (horizontalDirectColumnProjectionComponent K 0 q') := hcomponent
   infer_instance
 
 /-- The zero-column projection isomorphism in every cochain degree.
@@ -367,6 +367,63 @@ theorem horizontalCompleteDirectColumnProjectionMap_zero_f_isIso (i : ℤ) :
       horizontalDirectColumnCochain_isZero_X_of_lt K 0 i (by simpa)
     exact hsource.isIso htarget _
 
+/-- The consecutive finite horizontal stages and their signed-column quotient
+are the native partial-total filtration step at p+1, after zero extension to
+integer cochain degrees. Both arrows are identified by their actual cell
+coordinates, and the category need only be preadditive with finite coproducts. -/
+noncomputable def horizontalNaturalSuccPartialTotalStepIso (p : ℕ) :
+    horizontalNaturalSuccCochainShortComplex K p ≅
+      K.partialTotalStepCochainShortComplex (p + 1) := by
+  let F := ComplexShape.embeddingDownNat.extendFunctor C
+  refine ShortComplex.isoMk
+    (F.mapIso (horizontalFilteredTotalPartialTotalIso K p))
+    (F.mapIso (horizontalFilteredTotalPartialTotalIso K (p + 1)))
+    (horizontalDirectColumnTotalRowIso K (p + 1)) ?_ ?_
+  · change F.map (horizontalFilteredTotalPartialTotalIso K p).hom ≫
+        F.map (K.partialTotalMap (Nat.le_succ p)) =
+      F.map (horizontalFilteredTotalComplexMap K (Nat.le_succ p)) ≫
+        F.map (horizontalFilteredTotalPartialTotalIso K (p + 1)).hom
+    simpa only [Functor.map_comp] using congrArg (fun f => F.map f)
+      (horizontalFilteredTotalPartialTotalIso_naturality K (Nat.le_succ p)).symm
+  · exact (horizontalNaturalDirectColumnProjectionMap_partialTotal K (p + 1)).symm
+
+/-- The zero-column horizontal sequence is the native zero filtration step:
+its lower object is zero and its upper object and quotient are the canonical
+partial total and signed row at p=0. This comparison preserves the projection. -/
+noncomputable def horizontalFirstPageZeroPartialTotalStepIso :
+    horizontalFirstPageDirectColumnShortComplex K 0 ≅
+      K.partialTotalStepCochainShortComplex 0 := by
+  let F := ComplexShape.embeddingDownNat.extendFunctor C
+  have hL : IsZero ((horizontalFirstPageDirectColumnShortComplex K 0).X₁) :=
+    horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg K (-1) (by omega)
+  have hR : IsZero ((K.partialTotalStepCochainShortComplex 0).X₁) :=
+    F.map_isZero HomologicalComplex.isZero_zero
+  refine ShortComplex.isoMk (hL.iso hR)
+    (horizontalCompleteFiltrationCochainUpperIso K 0 ≪≫
+      F.mapIso (horizontalFilteredTotalPartialTotalIso K 0))
+    (horizontalDirectColumnTotalRowIso K 0) ?_ ?_
+  · exact hL.eq_of_src _ _
+  · change
+      ((horizontalCompleteFiltrationCochainUpperIso K 0 ≪≫
+        F.mapIso (horizontalFilteredTotalPartialTotalIso K 0)).hom) ≫
+        F.map (K.partialTotalRowQuotient 0) =
+      horizontalDirectColumnProjectionMap K 0 ≫
+        (horizontalDirectColumnTotalRowIso K 0).hom
+    rw [horizontalDirectColumnProjectionMap_eq_upper, Category.assoc,
+      horizontalNaturalDirectColumnProjectionMap_partialTotal]
+    simp only [Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
+
+/-- The complete horizontal filtration step at every p is the canonical
+partial-total signed-column short complex, including the boundary p=0.
+Exactness and cokernel properties therefore transport from one native API. -/
+noncomputable def horizontalFirstPagePartialTotalStepIso (p : ℕ) :
+    horizontalFirstPageDirectColumnShortComplex K p ≅
+      K.partialTotalStepCochainShortComplex p := by
+  cases p with
+  | zero => exact horizontalFirstPageZeroPartialTotalStepIso K
+  | succ p => exact horizontalFirstPageSuccShortComplexIso K p ≪≫
+      horizontalNaturalSuccPartialTotalStepIso K p
+
 end HomologicalComplex₂
 
 namespace HomologicalComplex₂
@@ -375,15 +432,15 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
     (ComplexShape.down ℕ))
 
+
 /-- Short exactness of natural consecutive-stage cochain sequences.
 
-In an abelian category, the degreewise split natural filtration sequence is short exact as a
-cochain-complex sequence. -/
+In an abelian category, transport the canonical signed-row partial-total step through the
+finite-stage and direct-column comparisons to obtain this short exact cochain sequence. -/
 theorem horizontalNaturalSuccCochainShortExact (p : ℕ) :
-    (horizontalNaturalSuccCochainShortComplex K p).ShortExact := by
-  apply HomologicalComplex.shortExact_of_degreewise_shortExact
-  intro i
-  exact (horizontalNaturalSuccCochainEvalSplitting K p i).shortExact
+    (horizontalNaturalSuccCochainShortComplex K p).ShortExact :=
+  ShortComplex.shortExact_of_iso (horizontalNaturalSuccPartialTotalStepIso K p).symm
+    (K.partialTotalStepCochainShortExact (p + 1))
 
 /-- Short exactness of positive-column complete filtration sequences.
 
@@ -400,31 +457,18 @@ theorem horizontalFirstPageSuccShortExact (p : ℕ) :
 The lower stage is zero and the direct-column projection is an isomorphism, giving a short
 exact sequence in column zero. -/
 theorem horizontalFirstPageZeroShortExact :
-    (horizontalFirstPageDirectColumnShortComplex K 0).ShortExact := by
-  have hsource : IsZero
-      ((horizontalFirstPageDirectColumnShortComplex K 0).X₁) := by
-    change IsZero ((horizontalCompleteFiltrationCochainDiagram K).obj
-      (horizontalFirstPageLowerIndex 0))
-    exact horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg K
-      (-1 : ℤ) (by omega)
-  have hprojection : IsIso
-      (horizontalFirstPageDirectColumnShortComplex K 0).g := by
-    change IsIso (horizontalCompleteDirectColumnProjectionMap K 0)
-    let _ (i : ℤ) : IsIso
-        ((horizontalCompleteDirectColumnProjectionMap K 0).f i) :=
-      horizontalCompleteDirectColumnProjectionMap_zero_f_isIso K i
-    exact HomologicalComplex.Hom.isIso_of_components _
-  exact (ShortComplex.Splitting.ofIsZeroOfIsIso _ hsource hprojection).shortExact
+    (horizontalFirstPageDirectColumnShortComplex K 0).ShortExact :=
+  ShortComplex.shortExact_of_iso (horizontalFirstPageZeroPartialTotalStepIso K).symm
+    (K.partialTotalStepCochainShortExact 0)
 
 /-- Short exactness of all complete filtration column sequences.
 
 For every `p ≥ 0`, the consecutive-stage map and direct-column projection form a short exact
 sequence. -/
 theorem horizontalFirstPageDirectColumnShortExact (p : ℕ) :
-    (horizontalFirstPageDirectColumnShortComplex K p).ShortExact := by
-  cases p with
-  | zero => exact horizontalFirstPageZeroShortExact K
-  | succ p => exact horizontalFirstPageSuccShortExact K p
+    (horizontalFirstPageDirectColumnShortComplex K p).ShortExact :=
+  ShortComplex.shortExact_of_iso (horizontalFirstPagePartialTotalStepIso K p).symm
+    (K.partialTotalStepCochainShortExact p)
 
 /-- The cokernel property of a complete direct-column projection.
 
@@ -441,7 +485,7 @@ noncomputable def horizontalCompleteDirectColumnProjectionMapIsCokernel
 
 The categorical cokernel and the direct-column cokernel cofork are canonically isomorphic by
 their colimit universal properties. -/
-noncomputable def horizontalFirstPageCokernelUniqueIso (p : ℕ) :
+private noncomputable def horizontalFirstPageCokernelUniqueIso (p : ℕ) :
     cokernel (horizontalFirstPageFiltrationMap K p) ≅
       horizontalDirectColumnCochain K p :=
   let f := horizontalFirstPageFiltrationMap K p
@@ -457,7 +501,7 @@ noncomputable def horizontalFirstPageCokernelUniqueIso (p : ℕ) :
 
 The forward map of the universal cokernel isomorphism is the specified cokernel factor to the
 direct column. -/
-theorem horizontalFirstPageCokernelUniqueIso_hom (p : ℕ) :
+private theorem horizontalFirstPageCokernelUniqueIso_hom (p : ℕ) :
     (horizontalFirstPageCokernelUniqueIso K p).hom =
       horizontalFirstPageCokernelToDirectColumn K p := by
   apply (cancel_epi (cokernel.π (horizontalFirstPageFiltrationMap K p))).1
@@ -490,6 +534,25 @@ noncomputable def horizontalFirstPageCokernelIso (p : ℕ) :
   inv_hom_id := by
     rw [← horizontalFirstPageCokernelUniqueIso_hom]
     exact (horizontalFirstPageCokernelUniqueIso K p).inv_hom_id
+
+
+/-- The canonical cokernel isomorphism has the specified complete-stage
+projection as its composite with the actual categorical cokernel map. -/
+@[reassoc]
+theorem horizontalFirstPageCokernelIso_π (p : ℕ) :
+    cokernel.π (horizontalFirstPageFiltrationMap K p) ≫
+      (horizontalFirstPageCokernelIso K p).hom =
+    horizontalCompleteDirectColumnProjectionMap K p :=
+  cokernel.π_desc _ _ _
+
+/-- The same cokernel isomorphism applies to the all-index direct projection;
+the complete and direct projection paths are equal for every p. -/
+@[reassoc]
+theorem horizontalFirstPageCokernelIso_π_direct (p : ℕ) :
+    cokernel.π (horizontalFirstPageFiltrationMap K p) ≫
+      (horizontalFirstPageCokernelIso K p).hom =
+    horizontalDirectColumnProjectionMap K p := by
+  rw [horizontalFirstPageCokernelIso_π, horizontalCompleteDirectColumnProjectionMap_eq]
 
 /-- The isomorphism property of the direct-column cokernel factor.
 

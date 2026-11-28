@@ -146,6 +146,47 @@ theorem horizontalFirstPageFiltrationMap_projection_zero (p : ℕ) :
   | zero => exact horizontalFirstPageFiltrationMap_zero_projection K
   | succ p => exact horizontalFirstPageFiltrationMap_succ_projection_zero K p
 
+
+/-- The positive upper-stage comparison is the same canonical transport as
+the all-index upper comparison followed by the natural finite-stage transport. -/
+theorem horizontalCompleteSuccUpperIso_eq (p : ℕ) :
+    (horizontalCompleteFiltrationCochainMonoUpperSuccIso K p).hom ≫
+      (horizontalNaturalStageCochainIso K (p + 1)).hom =
+    (horizontalCompleteFiltrationCochainUpperIso K (p + 1)).hom := by
+  have h :
+      (horizontalCompleteFilteredTotalMonoOverUpperSuccIso K p).hom =
+        (horizontalCompleteFilteredTotalMonoOverUpperIso K (p + 1)).hom :=
+    Subsingleton.elim _ _
+  have hmap := congrArg
+    (fun f => (ComplexShape.embeddingDownNat.extendFunctor C).map
+      ((MonoOver.forget (K.total (ComplexShape.down ℕ)) ⋙
+        Over.forget (K.total (ComplexShape.down ℕ))).map f)) h
+  simpa only [horizontalCompleteFiltrationCochainMonoUpperSuccIso,
+    horizontalCompleteFiltrationCochainUpperIso,
+    horizontalCompleteFiltrationCochainMonoUpperIso, horizontalNaturalStageCochainIso,
+    Iso.trans_hom, Functor.mapIso_hom] using
+      congrArg (fun f => f ≫ (horizontalNaturalStageCochainIso K (p + 1)).hom) hmap
+
+/-- The positive complete projection equals the all-index direct projection;
+the two expressions differ only by canonical upper-stage transport. -/
+theorem horizontalCompleteSuccDirectColumnProjectionMap_eq (p : ℕ) :
+    horizontalCompleteSuccDirectColumnProjectionMap K p =
+      horizontalDirectColumnProjectionMap K (p + 1) := by
+  unfold horizontalCompleteSuccDirectColumnProjectionMap
+    horizontalMonoStageDirectColumnProjectionMap
+  rw [← Category.assoc, horizontalCompleteSuccUpperIso_eq,
+    ← horizontalDirectColumnProjectionMap_eq_upper]
+
+/-- Both complete-stage projection paths give the same cochain map for every
+column, including p=0. Thus the cokernel and exactness APIs apply to the
+all-index direct projection without an extra comparison hypothesis. -/
+theorem horizontalCompleteDirectColumnProjectionMap_eq (p : ℕ) :
+    horizontalCompleteDirectColumnProjectionMap K p =
+      horizontalDirectColumnProjectionMap K p := by
+  cases p with
+  | zero => rfl
+  | succ p => exact horizontalCompleteSuccDirectColumnProjectionMap_eq K p
+
 end HomologicalComplex₂
 
 namespace HomologicalComplex₂

@@ -203,6 +203,101 @@ theorem horizontalNaturalDirectColumnProjectionMap_stageMap_zero (p : ℕ) :
       horizontalNaturalDirectColumnProjection_eq_component]
     exact horizontalNaturalDirectColumnProjectionComponent_stageMap_zero K p q
 
+
+/-- The complete-stage projection component is exactly its upper-stage
+comparison followed by the finite-stage component at the same vertical degree. -/
+theorem horizontalDirectColumnProjectionComponent_eq_upper (p q : ℕ) :
+    horizontalDirectColumnProjectionComponent K p q =
+      (horizontalCompleteFiltrationCochainUpperIso K p).hom.f (-(p : ℤ) - q) ≫
+        horizontalNaturalDirectColumnProjectionComponent K p q := rfl
+
+/-- The complete-stage and finite-stage cochain projections are one map after
+the canonical upper-stage comparison, including the unsupported zero degrees. -/
+theorem horizontalDirectColumnProjectionMap_eq_upper (p : ℕ) :
+    horizontalDirectColumnProjectionMap K p =
+      (horizontalCompleteFiltrationCochainUpperIso K p).hom ≫
+        horizontalNaturalDirectColumnProjectionMap K p := by
+  ext i
+  change horizontalDirectColumnProjection K p i =
+    (horizontalCompleteFiltrationCochainUpperIso K p).hom.f i ≫
+      horizontalNaturalDirectColumnProjection K p i
+  by_cases hi : i ≤ -(p : ℤ)
+  · obtain ⟨q, rfl⟩ : ∃ q : ℕ, i = -(p : ℤ) - q :=
+      ⟨horizontalColumnDegree p i, horizontalColumnDegree_spec p i hi⟩
+    rw [horizontalDirectColumnProjection_eq_component,
+      horizontalNaturalDirectColumnProjection_eq_component]
+    exact horizontalDirectColumnProjectionComponent_eq_upper K p q
+  · simp [horizontalDirectColumnProjection, horizontalNaturalDirectColumnProjection, hi]
+
+/-- In supported total degree p+q, the finite top-column projection is the
+native partial-total last-row quotient, transported by the finite-stage and
+signed-row coordinate comparisons. -/
+theorem horizontalFilteredTopProjection_partialTotal (p q : ℕ) :
+    (horizontalFilteredTotalPartialTotalIso K p).hom.f (p + q) ≫
+      (K.partialTotalRowQuotient p).f (p + q) =
+    horizontalFilteredTopProjection K p q ≫ (K.totalRowXIso p q (p + q) rfl).inv := by
+  apply Sigma.hom_ext
+  rintro ⟨⟨⟨a, b⟩, h⟩, ha⟩
+  change horizontalFilteredTotalι K p (p + q) ⟨⟨(a, b), h⟩, ha⟩ ≫
+      ((horizontalFilteredTotalPartialTotalIso K p).hom.f (p + q) ≫
+        (K.partialTotalRowQuotient p).f (p + q)) =
+    horizontalFilteredTotalι K p (p + q) ⟨⟨(a, b), h⟩, ha⟩ ≫
+      (horizontalFilteredTopProjection K p q ≫ (K.totalRowXIso p q (p + q) rfl).inv)
+  rw [← Category.assoc, horizontalFilteredTotalPartialTotalIso_ι]
+  by_cases hap : a = p
+  · subst a
+    have hb : b = q := by omega
+    subst b
+    rw [K.partialTotalComponent_comp_partialTotalRowQuotient]
+    change _ = horizontalFilteredTotalι K p (p + q)
+      (horizontalFilteredTopIndex p q) ≫
+        (horizontalFilteredTopProjection K p q ≫ (K.totalRowXIso p q (p + q) rfl).inv)
+    rw [← Category.assoc, horizontalFilteredTopι_topProjection, Category.id_comp]
+  · rw [K.partialTotalComponent_comp_partialTotalRowQuotient_eq_zero p
+      ⟨a, Nat.lt_succ_of_le ha⟩ b (p + q) h hap]
+    rw [← Category.assoc, horizontalFilteredTotalι_topProjection_of_lt K p q
+      ⟨⟨(a, b), h⟩, ha⟩ (by omega), zero_comp]
+
+/-- The finite-stage column projection is the canonical partial-total quotient
+after chain-to-cochain extension. Both sides use the same actual last-row
+coordinates, so the equality includes the signed differential and all zero
+degrees above −p. -/
+@[reassoc]
+theorem horizontalNaturalDirectColumnProjectionMap_partialTotal (p : ℕ) :
+    horizontalNaturalDirectColumnProjectionMap K p ≫
+      (horizontalDirectColumnTotalRowIso K p).hom =
+    ((ComplexShape.embeddingDownNat.extendFunctor C).mapIso
+      (horizontalFilteredTotalPartialTotalIso K p)).hom ≫
+      (ComplexShape.embeddingDownNat.extendFunctor C).map (K.partialTotalRowQuotient p) := by
+  ext i
+  by_cases hi : i ≤ -(p : ℤ)
+  · obtain ⟨q, rfl⟩ : ∃ q : ℕ, i = -(p : ℤ) - q :=
+      ⟨horizontalColumnDegree p i, horizontalColumnDegree_spec p i hi⟩
+    apply (cancel_epi ((horizontalFilteredTotalComplex K p).extendXIso
+      ComplexShape.embeddingDownNat (i := p + q) (by simp; omega)).inv).1
+    change ((horizontalFilteredTotalComplex K p).extendXIso
+      ComplexShape.embeddingDownNat (i := p + q) (by simp; omega)).inv ≫
+        horizontalNaturalDirectColumnProjection K p (-(p : ℤ) - q) ≫
+          (horizontalDirectColumnTotalRowIso K p).hom.f (-(p : ℤ) - q) =
+      ((horizontalFilteredTotalComplex K p).extendXIso
+        ComplexShape.embeddingDownNat (i := p + q) (by simp; omega)).inv ≫
+        (HomologicalComplex.extendMap (horizontalFilteredTotalPartialTotalIso K p).hom
+          ComplexShape.embeddingDownNat).f (-(p : ℤ) - q) ≫
+        (HomologicalComplex.extendMap (K.partialTotalRowQuotient p)
+          ComplexShape.embeddingDownNat).f (-(p : ℤ) - q)
+    rw [horizontalNaturalDirectColumnProjection_eq_component,
+      HomologicalComplex.extendMap_f _ _ (i := p + q) (by simp; omega),
+      HomologicalComplex.extendMap_f _ _ (i := p + q) (by simp; omega)]
+    simp only [horizontalNaturalDirectColumnProjectionComponent, Category.assoc,
+      Iso.inv_hom_id_assoc, horizontalDirectColumnTotalRowIso_hom_coordinate,
+      horizontalTotalRowCochainXIso, Iso.trans_inv]
+    exact congrArg
+      (fun f => f ≫ ((K.totalRow p).extendXIso ComplexShape.embeddingDownNat
+        (i := p + q) (by simp; omega)).inv)
+      (horizontalFilteredTopProjection_partialTotal K p q).symm
+  · have hz := horizontalTotalRowCochain_isZero_X_of_lt K p i (by omega)
+    exact hz.eq_of_tgt _ _
+
 end HomologicalComplex₂
 
 end
