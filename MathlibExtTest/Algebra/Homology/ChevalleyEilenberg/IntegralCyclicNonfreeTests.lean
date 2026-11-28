@@ -47,16 +47,19 @@ private instance : Algebra R ℤ := (RingHom.fst ℤ ℤ).toAlgebra
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 private abbrev Z := ModuleCat.of R ℤ
-private abbrev Cλ := NonUnital.connesComplex R A
+private abbrev «Cλ» := NonUnital.connesComplex R A
 private abbrev f := (NonUnital.cyclicBicomplex R A).d 1 0
 
 private def inclusion : A →ₗ[R] B where
   toFun X i j := (X i j, 0)
   map_add' _ _ := rfl
   map_smul' r X := by
-    ext i j
-    change (r.1 * X i j, 0) = (r.1 * X i j, r.2 * 0)
-    simp only [mul_zero]
+    apply Matrix.ext
+    intro i j
+    apply Prod.ext
+    · rfl
+    · change (0 : ℤ) = r.2 * 0
+      exact (mul_zero r.2).symm
 
 private def projection : B →ₗ[R] A where
   toFun X i j := (X i j).1
@@ -117,7 +120,8 @@ private def alternatingPair : A →ₗ[R] A →ₗ[R] ℤ where
         ring }
   map_add' X W := by
     ext Y
-    simp only [Matrix.add_apply, LinearMap.add_apply]
+    change (X 0 1 + W 0 1) * Y 1 0 - (X 1 0 + W 1 0) * Y 0 1 =
+      (X 0 1 * Y 1 0 - X 1 0 * Y 0 1) + (W 0 1 * Y 1 0 - W 1 0 * Y 0 1)
     ring
   map_smul' r X := by
     ext Y
@@ -161,24 +165,25 @@ private lemma cyclic_one (a : A) (b : Fin 1 → A) :
   have hb : b = fun _ => b 0 := by
     funext i
     exact congrArg b (Subsingleton.elim i 0)
-  have ht : (fun i : Fin 1 => (Fin.cons a (fun _ : Fin 1 => b 0)) i.castSucc) =
-      fun _ : Fin 1 => a := by
+  let v : Fin 2 → A := Fin.cons a (fun _ : Fin 1 => b 0)
+  have ht : (fun i : Fin 1 => v i.castSucc) = fun _ : Fin 1 => a := by
     funext i
     have hi : i = 0 := Subsingleton.elim _ _
     subst i
     rfl
-  have h := TensorPower.consCyclicOperator_tmul R A 1
-    (Fin.cons a (fun _ : Fin 1 => b 0))
+  have h := TensorPower.consCyclicOperator_tmul R A 1 v
   change TensorPower.consCyclicOperator R A 1
       (a ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => b 0)) =
     (-1 : R) ^ 1 • (b 0 ⊗ₜ[R] PiTensorProduct.tprod R
-      (fun i : Fin 1 => (Fin.cons a (fun _ : Fin 1 => b 0)) i.castSucc)) at h
+      (fun i : Fin 1 => v i.castSucc)) at h
   rw [ht, pow_one, neg_one_smul] at h
   simpa only [hb] using h
 
 private lemma raw0_relation :
     raw0.comp (1 - TensorPower.consCyclicOperator R A 0) = 0 := by
-  rw [TensorPower.consCyclicOperator_zero, sub_self, LinearMap.comp_zero]
+  rw [TensorPower.consCyclicOperator_zero]
+  change raw0.comp ((1 : Module.End R (A ⊗[R] TensorPower R 0 A)) - 1) = 0
+  simp only [sub_self, LinearMap.comp_zero]
 
 private lemma raw1_relation :
     raw1.comp (1 - TensorPower.consCyclicOperator R A 1) = 0 := by
@@ -195,7 +200,7 @@ private lemma raw1_relation :
 
 -- The only descent condition is the computed vanishing on the actual cyclic relation.
 private def quotientDesc (n : ℕ) (d : A ⊗[R] TensorPower R n A →ₗ[R] ℤ)
-    (hd : d.comp (1 - TensorPower.consCyclicOperator R A n) = 0) : Cλ.X n ⟶ Z :=
+    (hd : d.comp (1 - TensorPower.consCyclicOperator R A n) = 0) : «Cλ».X n ⟶ Z :=
   (PreservesCokernel.iso
       (HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n) f).hom ≫
     cokernel.desc (f.f n) (ModuleCat.ofHom d) (by
@@ -258,7 +263,7 @@ private lemma first_face_value :
   exact bracket_value
 
 private lemma connes_boundary_value :
-    detector0.hom ((Cλ.d 1 0).hom
+    detector0.hom ((«Cλ».d 1 0).hom
       (cyclicFullExterior R A 1 (exteriorPower.ιMulti R 2 pair))) = 2 := by
   rw [cyclicFullTensor_boundary_first, map_nsmul, first_face_value]
   norm_num
@@ -330,11 +335,11 @@ example : detector0.hom (connesRepresentative R A 0
     ((NonUnital.regularFace R A 0 0).hom (cyclicFullTensor R A 1 pair))) = 1 :=
   first_face_value
 
-example : detector0.hom ((Cλ.d 1 0).hom
+example : detector0.hom ((«Cλ».d 1 0).hom
     (cyclicFullExterior R A 1 (exteriorPower.ιMulti R 2 pair))) = 2 :=
   connes_boundary_value
 
-example : (Cλ.d 1 0).hom
+example : («Cλ».d 1 0).hom
     (cyclicFullExterior R A 1 (exteriorPower.ιMulti R 2 pair)) ≠ 0 := by
   intro h
   have hv := congrArg detector0.hom h
