@@ -89,6 +89,8 @@ local instance : IsFiltered J where
   cocone_maps {X Y} f g := ⟨star, (0 : T), by simp [SingleObj.comp_as_mul]⟩
   nonempty := ⟨star⟩
 
+attribute [local instance] Classical.propDecidable
+
 private def moduleDiagram : J ⥤ C where
   obj _ := V
   map {X Y} a := if (a : T) = (0 : T) then e else 𝟙 V
@@ -96,7 +98,7 @@ private def moduleDiagram : J ⥤ C where
     change (if (1 : T) = 0 then e else 𝟙 V) = 𝟙 V
     simp
   map_comp {X Y Z} a b := by
-    change (if (b : T) * (a : T) = (0 : T) then e else 𝟙 V) =
+    change (if @Mul.mul T (inferInstance : Mul T) (b : T) (a : T) = (0 : T) then e else 𝟙 V) =
       (if (a : T) = (0 : T) then e else 𝟙 V) ≫ (if (b : T) = (0 : T) then e else 𝟙 V)
     fin_cases a <;> fin_cases b <;> simp [e_square]
 
@@ -165,7 +167,7 @@ private def diagram : J ⥤ CochainComplex C ℤ where
       apply HomologicalComplex.hom_ext
       intro n
       exact e_square
-    change (if (b : T) * (a : T) = (0 : T) then ke else 𝟙 K) =
+    change (if @Mul.mul T (inferInstance : Mul T) (b : T) (a : T) = (0 : T) then ke else 𝟙 K) =
       (if (a : T) = (0 : T) then ke else 𝟙 K) ≫ (if (b : T) = (0 : T) then ke else 𝟙 K)
     fin_cases a <;> fin_cases b <;> simp [hh]
 
@@ -202,14 +204,14 @@ private def desc (s : Cocone diagram) : L ⟶ s.pt where
     have hcomm : (s.ι.app j).f n ≫ s.pt.d n m = 0 := by
       have h := (s.ι.app j).comm n m
       change (s.ι.app j).f n ≫ s.pt.d n m = (0 : V ⟶ V) ≫ (s.ι.app j).f m at h
-      exact h.trans (zero_comp _)
+      exact h.trans zero_comp
     change π ≫ (moduleIsColimit.desc (evaluated s n) ≫ s.pt.d n m) =
       π ≫ ((0 : W ⟶ W) ≫ moduleIsColimit.desc (evaluated s m))
     calc
       _ = (π ≫ moduleIsColimit.desc (evaluated s n)) ≫ s.pt.d n m :=
         (Category.assoc _ _ _).symm
       _ = (s.ι.app j).f n ≫ s.pt.d n m := congrArg (fun a => a ≫ s.pt.d n m) hfac
-      _ = 0 := hcomm
+      _ = (0 : V ⟶ s.pt.X m) := hcomm
       _ = _ := by rw [zero_comp, comp_zero]
 
 private def isColimit : IsColimit cocone where
