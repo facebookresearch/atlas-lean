@@ -111,7 +111,7 @@ private theorem indexEquiv_summand (hB : 2 ≤ B) (x : (ℕ × ℕ) × Fin (B - 
   rw [indexEquiv_index hB, pow_succ]
   ac_rfl
 
-/-- The index `m + 1` occurs among the multiples of `B ^ (j + 1)` exactly for
+/-- For `2 ≤ B`, the index `m + 1` occurs among the multiples of `B ^ (j + 1)` exactly when
 `j < padicValNat B (m + 1)`. The second coordinate labels these occurrences. -/
 private def multipleIndexEquiv (hB : 2 ≤ B) : ℕ × ℕ ≃ Σ m : ℕ, Fin (padicValNat B (m + 1)) where
   toFun x :=
