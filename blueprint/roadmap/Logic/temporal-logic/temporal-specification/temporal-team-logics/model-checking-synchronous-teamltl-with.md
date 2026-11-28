@@ -21,13 +21,14 @@ TeamLTL with Boolean negation is complete for third-order arithmetic (Lück), wh
 
 ## Proof depends on
 
-None.
+- [Büchi acceptance for lossy counter machines is Σ⁰₁-complete](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/buchi-acceptance-for-lossy-counter-machines-sigma01-complete.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 
 ## Expansion
 
 *Part 1.* For a three-counter machine with instructions $I$ and a label $b$, a Kripke structure $K_I$ and a formula $\varphi_{I, b}$ are built so that $\mathrm{Traces}(K_I) \models \varphi_{I, b}$ iff the machine has a lossy computation that visits instruction $b$ infinitely often. A team $T$ encodes the configuration at step $j$ through $T[j, \infty]$: propositions $0, \ldots, n-1$ give the current instruction, and the value of counter $s$ is the number of distinct suffixes $t[j, \infty]$ with $c_s \in t[j]$; inclusion atoms and Boolean disjunctions enforce the transitions.
 
-*Part 2.* The proof is analogous, for non-lossy computations: whether a nondeterministic three-counter machine has a computation visiting a given instruction infinitely often is $\Sigma^1_1$-complete, and a single universal subteam quantifier, in a formula stating that traces that differ once differ at every later position, rules out the losses. Both completeness facts for counter machines, $\Sigma^0_1$ for lossy and $\Sigma^1_1$ for non-lossy recurrence, are taken from the literature the source cites. A good expansion adds pages for the analytical hierarchy, its level $\Sigma^1_1$ and completeness under many-one reductions, which the statement uses, for the $\Sigma^0_1$-completeness of lossy recurrence and for the $\Sigma^1_1$-completeness of recurrence for nondeterministic three-counter machines.
+*Part 2.* The proof is analogous, for non-lossy computations: whether a nondeterministic three-counter machine has a computation visiting a given instruction infinitely often is $\Sigma^1_1$-complete, and a single universal subteam quantifier, in a formula stating that traces that differ once differ at every later position, rules out the losses. Both completeness facts for counter machines, $\Sigma^0_1$ for lossy and $\Sigma^1_1$ for non-lossy recurrence, are taken from the literature the source cites. A good expansion adds pages for the analytical hierarchy, its level $\Sigma^1_1$ and completeness under many-one reductions, which the statement uses.
 
 ## Sources
 

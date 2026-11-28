@@ -6,8 +6,6 @@ Over dense time, deciding whether all models of an MTL formula have variability 
 
 The source also considers $\mathrm{BV}_{\mathbb R_{\ge 0}}$, the problem: given $\varphi$, are there $v \in \mathbb N$ and $V \ge 1$ such that every model of $\varphi$ has variability bounded by $v/V$? It states that this problem is $\Sigma^0_2$-hard (Theorem 6 with Lemma 10), but its argument rests on a hardness proof for the finite counter problem that does not go through (see the Expansion), so the theorem above does not include it.
 
-The source also states membership, $\mathrm{BV}_{\mathbb R_{\ge 0}}(v, V)$ in $\Pi^0_1$ and $\mathrm{BV}_{\mathbb R_{\ge 0}}$ in $\Sigma^0_2$ (Theorem 6 with Lemmas 7 and 9); the theorem above states only the lower bound of Lemma 8.
-
 Over discrete time $\mathbb N$ with the pointwise semantics both are decidable: $\mathrm{BV}_{\mathbb N}(v, V)$ is EXPSPACE-complete, like satisfiability, and $\mathrm{BV}_{\mathbb N}$ is trivial, since every timed word over $\mathbb N$, with strictly increasing timestamps, has variability bounded by $(x+1)/x$ for every integer $x > 0$: $t_{k+x+1} - t_k \ge x + 1 > x$ (Section 5.2 of the source, which writes $x/x$; that bound fails for the timestamps $t_k = k$, since a closed window of length $x$ then contains $x + 1$ positions). The source notes that the dense-time results transfer to the pointwise semantics when past operators are available.
 
 ## Depends on
@@ -31,4 +29,4 @@ A good expansion adds a page for the $\Sigma^0_1$-completeness of the bounded co
 
 ## Sources
 
-- C. A. Furia and P. Spoletini, "Bounded Variability of Metric Temporal Logic", in *2014 21st International Symposium on Temporal Representation and Reasoning (TIME 2014)*, IEEE, 2014, pp. 155–163, <https://doi.org/10.1109/TIME.2014.18>; numbers from arXiv:1306.2141v2, <https://arxiv.org/abs/1306.2141v2>: Section 4 (counter problems, Theorem 4), Section 5.1 (Theorem 6, Lemma 8, and the claims of Lemmas 7, 9 and 10) and Section 5.2.
+- C. A. Furia and P. Spoletini, "Bounded Variability of Metric Temporal Logic", in *2014 21st International Symposium on Temporal Representation and Reasoning (TIME 2014)*, IEEE, 2014, pp. 155–163, <https://doi.org/10.1109/TIME.2014.18>; numbers from arXiv:1306.2141v2, <https://arxiv.org/abs/1306.2141v2>: Section 4 (counter problems, Theorem 4), Section 5.1 (Theorem 6, Lemma 8, and the claim of Lemma 10) and Section 5.2.
