@@ -89,41 +89,81 @@ example : ¬ Secure observing altering Set.univ revoked := by
   have hr := accessOK_iff.mp (secure_iff.mp h highRead rfl)
   exact Set.notMem_empty true hr.2.1
 
-example : Secure observing altering Set.univ { revoked with accesses := ∅ } :=
+private def afterRevoke : Snapshot := { revoked with accesses := ∅ }
+
+private theorem afterRevokeSecure : Secure observing altering ∅ afterRevoke :=
   secure_iff.mpr fun x hx => (Set.notMem_empty x hx).elim
+
+-- Check the before and after values separately from the system theorem.
+example : highRead ∈ readOnly.accesses ∧ true ∈ readOnly.matrix () true ∧
+    true ∉ afterRevoke.matrix () true ∧ highRead ∉ afterRevoke.accesses :=
+  ⟨rfl, Set.mem_univ _, Set.notMem_empty _, Set.notMem_empty _⟩
 
 private def isolated : Snapshot := { initial with currentLevel := fun _ => 1 }
 
-private def system : LTS Snapshot (Unit × Unit) where
-  Tr s _ t := (s = initial ∧ t = readOnly) ∨ (s = isolated ∧ t = badFlow)
+-- The grant request is `false` and the revoke request is `true`.
+private def system : LTS Snapshot (Bool × Unit) where
+  Tr s label t :=
+    (s = initial ∧ t = readOnly ∧ label.1 = false) ∨
+    (s = readOnly ∧ t = afterRevoke ∧ label.1 = true) ∨
+    (s = isolated ∧ t = badFlow ∧ label.1 = false)
 
-private theorem not_isolated {z : Snapshot} (h : z = initial ∨ z = readOnly) : z ≠ isolated := by
+private theorem grantStep : system.Tr initial (false, ()) readOnly :=
+  Or.inl ⟨rfl, rfl, rfl⟩
+
+private theorem revokeStep : system.Tr readOnly (true, ()) afterRevoke :=
+  Or.inr (Or.inl ⟨rfl, rfl, rfl⟩)
+
+private theorem not_isolated {z : Snapshot} (h : z = initial ∨ z = readOnly ∨ z = afterRevoke) :
+    z ≠ isolated := by
   intro he
   have hc := congrArg (fun t : Snapshot => t.currentLevel ()) he
-  rcases h with rfl | rfl <;> cases hc
+  rcases h with rfl | rfl | rfl <;> cases hc
 
 private theorem reached {z : Snapshot} (h : system.CanReach initial z) :
-    z = initial ∨ z = readOnly := by
+    z = initial ∨ z = readOnly ∨ z = afterRevoke := by
   obtain ⟨labels, htrace⟩ := h
-  have hinv : system.TrInv (fun t => t = initial ∨ t = readOnly) := by
+  have hinv : system.TrInv (fun t => t = initial ∨ t = readOnly ∨ t = afterRevoke) := by
     intro s _ t htr hs
-    rcases htr with ⟨_, ht⟩ | ⟨he, _⟩
-    · exact Or.inr ht
+    rcases htr with ⟨_, ht, _⟩ | ⟨_, ht, _⟩ | ⟨he, _, _⟩
+    · exact Or.inr (Or.inl ht)
+    · exact Or.inr (Or.inr ht)
     · exact (not_isolated hs he).elim
   exact LTS.mtrInv_of_trInv hinv initial labels z htrace (Or.inl rfl)
 
 -- A transition in W can violate security without being an action from the initial state.
-example : system.Tr isolated ((), ()) badFlow ∧ ¬ system.CanReach initial isolated :=
-  ⟨Or.inr ⟨rfl, rfl⟩, fun h => not_isolated (reached h) rfl⟩
+example : system.Tr isolated (false, ()) badFlow ∧ ¬ system.CanReach initial isolated :=
+  ⟨Or.inr (Or.inr ⟨rfl, rfl, rfl⟩), fun h => not_isolated (reached h) rfl⟩
 
--- A client proves all reachable snapshots secure by checking only the reachable transition.
-example : ∀ z, system.CanReach initial z → Secure observing altering ∅ z := by
+-- The forward implication requires removal on the actual revoke step, not just at the initial state.
+example : highRead ∉ afterRevoke.accesses := by
+  have hsafe : ∀ z, system.CanReach initial z → Secure observing altering ∅ z := by
+    intro z hz
+    rcases reached hz with rfl | rfl | rfl
+    · exact initialSecure
+    · exact readOnlySecure
+    · exact afterRevokeSecure
+  have hread : system.CanReach initial readOnly := ⟨[(false, ())], LTS.MTr.single system grantStep⟩
+  have hremove :=
+    ((basicSecurity observing altering ∅ system initial).1 hsafe).2 _ _ _ hread revokeStep
+  apply hremove.2 highRead rfl
+  intro h
+  exact Set.notMem_empty true (accessOK_iff.mp h).2.1
+
+-- The reverse implication establishes security throughout the system from the step conditions.
+private theorem allReachableSecure : ∀ z, system.CanReach initial z →
+    Secure observing altering ∅ z := by
   refine (basicSecurity observing altering ∅ system initial).2 ⟨initialSecure, ?_⟩
   intro s _ z hs htr
-  rcases htr with ⟨_, rfl⟩ | ⟨he, _⟩
+  rcases htr with ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨he, _, _⟩
   · have hpost := secure_iff.mp readOnlySecure
     exact ⟨fun x hx => hpost x hx.1, fun x _ hbad hx => hbad (hpost x hx)⟩
+  · exact ⟨fun x hx => (Set.notMem_empty x hx.1).elim, fun x _ _ => Set.notMem_empty x⟩
   · exact (not_isolated (reached hs) he).elim
+
+example : Secure observing altering ∅ afterRevoke :=
+  allReachableSecure _
+    ⟨[(false, ()), (true, ())], .stepL grantStep (LTS.MTr.single system revokeStep)⟩
 
 -- The rule-preservation corollary, with arbitrary state, attribute and action types.
 example {S O A L R D : Type*} [PartialOrder L] (obs alt : Set A) (trusted : Set S)

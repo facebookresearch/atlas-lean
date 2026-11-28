@@ -108,20 +108,21 @@ lemma secure_iff :
     Secure observes alters trusted z ↔ ∀ x ∈ z.accesses, AccessOK observes alters trusted z x :=
   Iff.rfl
 
-/-- **Basic security theorem of Bell and LaPadula.** Take partially ordered levels, sets of
-observing and altering attributes, a fixed set of trusted subjects, and a request–decision
-labelled transition system $W$ on Bell–LaPadula states. Every state reachable from $z_0$ by a
-finite trace (including the empty trace) is secure if and only if $z_0$ is secure and, for each
-step $z \to z'$ of $W$ whose source $z$ is reachable from $z_0$:
+/-- **Basic security theorem of Bell and LaPadula (pairwise-policy variant).** Take partially
+ordered levels, sets of observing and altering attributes, a fixed set of trusted subjects, and
+a request–decision labelled transition system $W$ on Bell–LaPadula states. Every state reachable
+from $z_0$ by a finite trace (including the empty trace) is secure if and only if $z_0$ is secure
+and, for each step $z \to z'$ of $W$ whose source $z$ is reachable from $z_0$:
 
 * every triple in $b' \setminus b$ is valid in $z'$;
 * every triple in $b$ that is invalid relative to $z'$ is absent from $b'$.
 
 Validity uses the resulting clearance for observations, the resulting permission matrix for
 all accesses, and the resulting classifications and current access set for the pairwise
-$*$-property on untrusted subjects. Subject current levels are recorded but do not enter this
-pairwise test. In particular, a secure initial state and preservation of security by every
-rule suffice for system security, by `LTS.mtrInv_of_trInv`.
+$*$-property on untrusted subjects. This uses the pairwise policy of §II, not the Appendix's
+refinement comparing each access with the subject's current level. In particular, a secure
+initial state and preservation of security by every rule suffice for system security, by
+`LTS.mtrInv_of_trInv`.
 
 Source: D. E. Bell and L. J. La Padula, *Secure Computer System: Unified Exposition and Multics
 Interpretation*, §II, pp. 16–20 (pairwise $*$-property on p. 17), and Appendix, pp. 88–95
