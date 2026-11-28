@@ -226,8 +226,10 @@ private def vectors {k : ℕ} (a : Fin k → ℤ) :=
 private def exceptional {k : ℕ} (a : Fin k → ℤ) :=
   (vectors a).filter fun b => b ≠ 0 ∧ b ≠ a ∧ b ≠ -a
 
-private lemma positive_solution {k : ℕ} (a : Fin k → ℤ) (hs : ∃ i j, a i < 0 ∧ 0 < a j) :
-    ∃ b : Fin k → ℤ, (∀ i, 0 < b i) ∧ dot a b = 0 := by
+/-- **Positive solution for mixed signs.** If the integer coefficients have both signs, the
+homogeneous equation has a solution with every coordinate positive. -/
+public lemma positive_solution {k : ℕ} (a : Fin k → ℤ) (hs : ∃ i j, a i < 0 ∧ 0 < a j) :
+    ∃ b : Fin k → ℤ, (∀ i, 0 < b i) ∧ ∑ i, a i * b i = 0 := by
   obtain ⟨i, j, hi, hj⟩ := hs
   let P := ∑ t, max (a t) 0
   let N := ∑ t, max (-a t) 0
@@ -241,7 +243,7 @@ private lemma positive_solution {k : ℕ} (a : Fin k → ℤ) (hs : ∃ i j, a i
     by_cases ht : 0 < a t
     · simp [b, ht, max_eq_left ht.le, max_eq_right (neg_nonpos.mpr ht.le)]
     · simp [b, ht, max_eq_right (le_of_not_gt ht), max_eq_left (neg_nonneg.mpr (le_of_not_gt ht))]
-  simp only [dot, term, sum_sub_distrib, ← sum_mul]
+  simp only [term, sum_sub_distrib, ← sum_mul]
   change P * N - N * P = 0
   ring
 
@@ -412,7 +414,11 @@ private lemma fixed_colour {V : Type*} [Fintype V] [DecidableEq V] {k r : ℕ}
   simp_rw [total]
   rw [Fintype.prod_ite_mem, prod_image hx.injOn]
 
-private lemma round_good {k r : ℕ} [Nonempty (Fin k)] [NeZero r] (n : ℕ)
+/-- **Rounding colour weights on distinct tuples.** For a nonempty palette and a finite family
+of nonempty tuples of distinct entries in `[1, n]`, independent rounding gives a colouring
+whose monochromatic count is at most the sum of the monochromatic weights of the tuples.
+The weights are nonnegative and sum to one at each integer. -/
+public lemma roundDistinctSolutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r] (n : ℕ)
     (G : Finset (Fin k → ℤ))
     (hrange : ∀ x ∈ G, ∀ i, x i ∈ Icc (1 : ℤ) n) (hinj : ∀ x ∈ G, Function.Injective x)
     (w : ℤ → Fin r → ℝ) (hw : ∀ z c, 0 ≤ w z c) (hs : ∀ z, ∑ c, w z c = 1) :
@@ -517,7 +523,7 @@ private lemma colour_good {k : ℕ} [Nonempty (Fin k)] (hk : Even k) (a : Fin k 
     rw [sum_comm, sum_congr rfl moment]
     simp [nsmul_eq_mul, mul_left_comm]
   obtain ⟨t, -, ht⟩ := exists_le_of_sum_le univ_nonempty total.le
-  obtain ⟨χ, hχ⟩ := round_good n G (fun x hx i =>
+  obtain ⟨χ, hχ⟩ := roundDistinctSolutions n G (fun x hx i =>
     mem_Icc.mpr ((mem_solutions.mp (mem_sdiff.mp hx).1).1 i)) (fun x hx => by
       by_contra hi
       exact (mem_sdiff.mp hx).2 (mem_union_left _ (mem_filter.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)))
