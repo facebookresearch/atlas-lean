@@ -72,8 +72,11 @@ private lemma coboundary_value :
       faceValue R R R 1 j 1 (fun _ : Fin 2 => 1) =
         (1 : R) ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => 1) := by
     refine Fin.cases ?_ (fun i => Fin.lastCases ?_ (fun k => ?_) i) j
-    · simp only [faceValue, Fin.cases_zero, MulOpposite.op_one, one_smul]
+    · simp only [faceValue, Fin.cases_zero, MulOpposite.op_one]
       rw [hfirst]
+      have hunit : (1 : Rᵐᵒᵖ) • (1 : R) = (1 : R) := one_smul Rᵐᵒᵖ (1 : R)
+      exact congrArg
+        (fun x : R => x ⊗ₜ[R] PiTensorProduct.tprod R (fun _ : Fin 1 => (1 : R))) hunit
     · simp only [faceValue, Fin.cases_succ, Fin.lastCases_last, one_smul]
       rw [hlast]
     · simp only [faceValue, Fin.cases_succ, Fin.lastCases_castSucc]
