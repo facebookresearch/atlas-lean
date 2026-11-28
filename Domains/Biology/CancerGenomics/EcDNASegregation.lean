@@ -38,10 +38,14 @@ solution of these equations on `t ≥ 0` with a finite population `N(t) = ∑ₖ
   copies receives `k` copies, the mass of `Bin(2i, 1/2)` at `k`.
 * `IsSolution N`: the binomial segregation model under neutral growth.
 * `totalCount`, `density`, `moment`, `copyNumberVariance`: the population
-  `N(t) = ∑ₖ N_k(t)`, the densities `ρ_k = N_k / N`, the moments `M_l = ∑ₖ k^l ρ_k` and the
-  variance `M₂ - M₁²` of the copy number.
+  `N(t) = ∑ₖ N_k(t)`, the densities `ρ_k = N_k / N`, the moments `M_l = ∑ₖ k^l ρ_k` and
+  `M₂ - M₁²`, the variance of the copy number when `ρ` is a probability distribution with a finite
+  second moment.
 
 ## Main results
+
+The results are for a solution `N` of the model and times `t ≥ 0`: the model does not constrain
+`N` at negative times.
 
 * `IsSolution.totalCount_eq`: `N(t) = N(0) e^t`.
 * `IsSolution.summable_mul`, `IsSolution.summable_sq_mul`: a finite first or second moment at
@@ -179,7 +183,8 @@ private lemma tsum_mul_segregationProb_le {w : ℕ → ℝ} {K : ℝ} (hwK : ∀
   rw [tsum_mul_left, tsum_segregationProb, mul_one]
 
 /-- Exchanging the order of summation in `∑ₖ w_k ∑ᵢ x_i P(i, k)` for nonnegative `x` and `w`,
-where `∑ₖ w_k P(i, k) = m_i`. -/
+where `∑ₖ w_k P(i, k) = m_i` and `∑ᵢ x_i m_i` converges: then the outer series converges and
+equals `∑ᵢ x_i m_i`. -/
 private lemma tsum_mul_tsum_segregationProb {x w m : ℕ → ℝ} (hx : ∀ i, 0 ≤ x i)
     (hw : ∀ k, 0 ≤ w k) (hm : ∀ i, ∑' k, w k * segregationProb i k = m i)
     (hs : Summable fun i => x i * m i) :
@@ -215,11 +220,12 @@ daughters, each with `k` copies with probability `segregationProb i k = C(2i, k)
 `dN_k/dt = -N_k + 2 ∑ᵢ N_i C(2i, k) 2^{-2i}`,
 
 where the terms with `2i < k` vanish, so that the sum runs over `i ≥ ⌈k/2⌉`. The counts are
-nonnegative, the population `∑ₖ N_k(t)` is finite, and the derivative at `t = 0` is one-sided. -/
+nonnegative, the population `∑ₖ N_k(t)` is finite, and the derivative at `t = 0` is one-sided. The
+model constrains `N` only at times `t ≥ 0`. -/
 structure IsSolution (N : ℕ → ℝ → ℝ) : Prop where
-  /-- Expected counts are nonnegative. -/
+  /-- Expected counts are nonnegative for `t ≥ 0`. -/
   nonneg : ∀ k t, 0 ≤ t → 0 ≤ N k t
-  /-- The expected population `∑ₖ N_k(t)` is finite. -/
+  /-- The expected population `∑ₖ N_k(t)` is finite for `t ≥ 0`. -/
   summable : ∀ t, 0 ≤ t → Summable fun k => N k t
   /-- The mean equations `dN_k/dt = -N_k + 2 ∑ᵢ N_i C(2i, k) 2^{-2i}` on `t ≥ 0`. -/
   hasDerivWithinAt : ∀ k t, 0 ≤ t →
@@ -236,9 +242,10 @@ diverges). -/
 noncomputable def moment (N : ℕ → ℝ → ℝ) (l : ℕ) (t : ℝ) : ℝ :=
   ∑' k : ℕ, (k : ℝ) ^ l * density N k t
 
-/-- The variance `M₂(t) - M₁(t)²` of the ecDNA copy number, with each moment `0` when its series
-diverges: the variance of the copy-number distribution `ρ(t)`, which is a probability
-distribution for a solution with `N(0) ≠ 0` (`IsSolution.tsum_density`). -/
+/-- The expression `M₂(t) - M₁(t)²`, with each moment `0` when its series diverges. When the
+densities `ρ(t)` form a probability distribution (as for a solution with `N(0) ≠ 0`,
+`IsSolution.tsum_density`) whose second moment is finite, it is the variance of the copy number
+under `ρ(t)`. -/
 noncomputable def copyNumberVariance (N : ℕ → ℝ → ℝ) (t : ℝ) : ℝ :=
   moment N 2 t - moment N 1 t ^ 2
 
@@ -360,8 +367,9 @@ private lemma continuousOn_tsum_weighted {w : ℕ → ℝ} (hw : ∀ k, 0 ≤ w 
         mul_le_mul_of_nonneg_left (hN.le_exp_mul k hs.1 hs.2) (hw k)
     _ = exp T * (w k * N k T) := by ring
 
-/-- Termwise differentiation of a weighted sum `∑ₖ w_k N_k(t)` with
-`∑ₖ w_k C(2i, k) 2^{-2i} = m_i`. -/
+/-- Termwise differentiation at `t > 0` of a weighted sum `∑ₖ w_k N_k(t)` with nonnegative weights
+and `∑ₖ w_k C(2i, k) 2^{-2i} = m_i`, when `∑ₖ w_k N_k(s)` and `∑ᵢ N_i(s) m_i` converge for every
+`s ≥ 0`. -/
 private lemma hasDerivAt_tsum_weighted {w m : ℕ → ℝ} (hw : ∀ k, 0 ≤ w k)
     (hm : ∀ i, ∑' k, w k * segregationProb i k = m i)
     (hW : ∀ t, 0 ≤ t → Summable fun k => w k * N k t)
@@ -414,8 +422,8 @@ private lemma hasDerivAt_tsum_weighted {w m : ℕ → ℝ} (hw : ∀ k, 0 ≤ w 
       _ = exp T * (w k * N k T) + 2 * exp T * (w k * ∑' i, N i T * segregationProb i k) := by
           ring
 
-/-- **The population grows exponentially**: `N(t) = N(0) e^t`, since every cell divides at
-rate `1`. -/
+/-- **The population grows exponentially**: for a neutral solution `N` and `t ≥ 0`,
+`N(t) = N(0) e^t`, since every cell divides at rate `1`. -/
 theorem totalCount_eq {t : ℝ} (ht : 0 ≤ t) : totalCount N t = totalCount N 0 * exp t := by
   have hW : ∀ t, 0 ≤ t → Summable fun k => (1 : ℝ) * N k t := fun t ht => by
     simpa using hN.summable t ht
@@ -440,8 +448,9 @@ private lemma summable_bounded {w : ℕ → ℝ} {K : ℝ} (hw : ∀ k, 0 ≤ w 
     (fun k => mul_le_mul_of_nonneg_right (hwK k) (hN.nonneg k t ht))
     ((hN.summable t ht).mul_left K)
 
-/-- Comparison for a bounded weight `0 ≤ w ≤ K` with `∑ₖ w_k C(2i, k) 2^{-2i} ≤ w_i + a_i`, where
-`2 ∑ᵢ N_i(t) a_i ≤ c e^t`: then `∑ₖ w_k N_k(t) ≤ (∑ₖ w_k N_k(0) + c t) e^t`. -/
+/-- Comparison on `t ≥ 0` for a bounded weight `0 ≤ w ≤ K` with
+`∑ₖ w_k C(2i, k) 2^{-2i} ≤ w_i + a_i`, where at each `s > 0` the series `∑ᵢ N_i(s) a_i` converges
+and `2 ∑ᵢ N_i(s) a_i ≤ c e^s`: then `∑ₖ w_k N_k(t) ≤ (∑ₖ w_k N_k(0) + c t) e^t`. -/
 private lemma tsum_bounded_le {w a : ℕ → ℝ} {K c : ℝ} (hw : ∀ k, 0 ≤ w k)
     (hwK : ∀ k, w k ≤ K) (hm : ∀ i, ∑' k, w k * segregationProb i k ≤ w i + a i)
     (ha : ∀ s, 0 < s → Summable fun i => N i s * a i)
@@ -466,8 +475,8 @@ private lemma tsum_bounded_le {w a : ℕ → ℝ} {K c : ℝ} (hw : ∀ k, 0 ≤
       _ = w i * N i s + N i s * a i := by ring
   linarith [hc s hs]
 
-/-- **A finite first moment stays finite**: if `∑ₖ k N_k(0)` converges, so does `∑ₖ k N_k(t)` for
-every `t ≥ 0`. -/
+/-- **A finite first moment stays finite**: for a neutral solution `N`, if `∑ₖ k N_k(0)` converges,
+so does `∑ₖ k N_k(t)` for every `t ≥ 0`. -/
 theorem summable_mul (h1 : Summable fun k : ℕ => (k : ℝ) * N k 0) {t : ℝ} (ht : 0 ≤ t) :
     Summable fun k : ℕ => (k : ℝ) * N k t := by
   refine summable_of_sum_range_le (c := (∑' k : ℕ, (k : ℝ) * N k 0) * exp t)
@@ -492,9 +501,9 @@ theorem summable_mul (h1 : Summable fun k : ℕ => (k : ℝ) * N k 0) {t : ℝ} 
           (fun k => mul_le_mul_of_nonneg_right (min_le_left _ _) (hN.nonneg k 0 le_rfl))
           (hN.summable_bounded hw hwK le_rfl) h1) (exp_pos t).le
 
-/-- **The expected number of ecDNA copies grows exponentially**: `∑ₖ k N_k(t) = e^t ∑ₖ k N_k(0)`,
-since a division replaces a cell with `i` copies by two daughters that carry `2i` copies between
-them, provided the first moment is finite at `t = 0`. -/
+/-- **The expected number of ecDNA copies grows exponentially**: for a neutral solution `N` and
+`t ≥ 0`, `∑ₖ k N_k(t) = e^t ∑ₖ k N_k(0)`, since a division replaces a cell with `i` copies by two
+daughters that carry `2i` copies between them, provided the first moment is finite at `t = 0`. -/
 theorem tsum_mul_eq (h1 : Summable fun k : ℕ => (k : ℝ) * N k 0) {t : ℝ} (ht : 0 ≤ t) :
     ∑' k : ℕ, (k : ℝ) * N k t = (∑' k : ℕ, (k : ℝ) * N k 0) * exp t := by
   replace h1 : ∀ t, 0 ≤ t → Summable fun k : ℕ => (k : ℝ) * N k t := fun t ht =>
@@ -515,8 +524,8 @@ private lemma summable_mul_of_sq {t : ℝ} (ht : 0 ≤ t)
     (fun k => mul_le_mul_of_nonneg_right
       (by exact_mod_cast Nat.le_self_pow two_ne_zero k) (hN.nonneg k t ht)) h2
 
-/-- **A finite second moment stays finite**: if `∑ₖ k² N_k(0)` converges, so does
-`∑ₖ k² N_k(t)` for every `t ≥ 0`. -/
+/-- **A finite second moment stays finite**: for a neutral solution `N`, if `∑ₖ k² N_k(0)`
+converges, so does `∑ₖ k² N_k(t)` for every `t ≥ 0`. -/
 theorem summable_sq_mul (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t : ℝ} (ht : 0 ≤ t) :
     Summable fun k : ℕ => (k : ℝ) ^ 2 * N k t := by
   have h1 := hN.summable_mul_of_sq le_rfl h2
@@ -559,8 +568,9 @@ theorem summable_sq_mul (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t 
       exact tsum_congr fun i => by ring
     rw [h2s, hN.tsum_mul_eq h1 hs.le]
 
-/-- **Second moment of the counts**: `∑ₖ k² N_k(t) = (∑ₖ k² N_k(0) + t ∑ₖ k N_k(0)) e^t`,
-provided the second moment is finite at `t = 0`. -/
+/-- **Second moment of the counts**: for a neutral solution `N` and `t ≥ 0`,
+`∑ₖ k² N_k(t) = (∑ₖ k² N_k(0) + t ∑ₖ k N_k(0)) e^t`, provided the second moment is finite at
+`t = 0`. -/
 theorem tsum_sq_mul_eq (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t : ℝ} (ht : 0 ≤ t) :
     ∑' k : ℕ, (k : ℝ) ^ 2 * N k t =
       (∑' k : ℕ, (k : ℝ) ^ 2 * N k 0 + (∑' k : ℕ, (k : ℝ) * N k 0) * t) * exp t := by
@@ -583,7 +593,7 @@ theorem tsum_sq_mul_eq (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t :
       rw [hsplit s hs.le, hN.tsum_mul_eq h10 hs.le]
       ring) ht
 
-/-- **The densities** `ρ_k = N_k / N` solve
+/-- **The densities** `ρ_k = N_k / N` of a neutral solution `N` solve
 `dρ_k/dt = -2 ρ_k + 2 ∑ᵢ ρ_i C(2i, k) 2^{-2i}` on `t ≥ 0`. -/
 theorem hasDerivWithinAt_density (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (density N k)
@@ -608,7 +618,8 @@ theorem hasDerivWithinAt_density (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     field_simp
     ring
 
-/-- The densities form a probability distribution once the population is nonzero. -/
+/-- For a neutral solution `N` with `N(0) ≠ 0`, the densities form a probability distribution at
+every `t ≥ 0`. -/
 theorem tsum_density (h0 : totalCount N 0 ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
     ∑' k, density N k t = 1 := by
   have hne : totalCount N t ≠ 0 := by
@@ -618,7 +629,8 @@ theorem tsum_density (h0 : totalCount N 0 ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
   rw [tsum_div_const]
   exact div_self hne
 
-/-- **The fraction of ecDNA-free cells never decreases**: `ρ₀` is monotone on `t ≥ 0`. -/
+/-- **The fraction of ecDNA-free cells never decreases**: for a neutral solution `N`, `ρ₀` is
+monotone on `t ≥ 0`. -/
 theorem monotoneOn_density_zero : MonotoneOn (density N 0) (Ici 0) := by
   refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
     (fun t ht => (hN.hasDerivWithinAt_density 0 ht).continuousWithinAt)
@@ -635,22 +647,23 @@ theorem monotoneOn_density_zero : MonotoneOn (density N 0) (Ici 0) := by
   simp only [segregationProb_zero_left, ite_true, mul_one] at h
   linarith
 
-/-- **The mean copy number is conserved**: `M₁(t) = M₁(0)`, provided the first moment is finite
-at `t = 0`. -/
+/-- **The mean copy number is conserved**: for a neutral solution `N` and `t ≥ 0`, `M₁(t) = M₁(0)`,
+provided the first moment is finite at `t = 0`. -/
 theorem moment_one_eq (h1 : Summable fun k : ℕ => (k : ℝ) * N k 0) {t : ℝ} (ht : 0 ≤ t) :
     moment N 1 t = moment N 1 0 := by
   simp only [moment_eq_div, pow_one]
   rw [hN.tsum_mul_eq h1 ht, hN.totalCount_eq ht, mul_div_mul_right _ _ (exp_pos t).ne']
 
-/-- **The second moment grows linearly**: `M₂(t) = M₂(0) + M₁(0) t`, provided the second moment
-is finite at `t = 0`. -/
+/-- **The second moment grows linearly**: for a neutral solution `N` and `t ≥ 0`,
+`M₂(t) = M₂(0) + M₁(0) t`, provided the second moment is finite at `t = 0`. -/
 theorem moment_two_eq (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t : ℝ} (ht : 0 ≤ t) :
     moment N 2 t = moment N 2 0 + moment N 1 0 * t := by
   simp only [moment_eq_div, pow_one]
   rw [hN.tsum_sq_mul_eq h2 ht, hN.totalCount_eq ht, mul_div_mul_right _ _ (exp_pos t).ne',
     add_div, mul_div_right_comm]
 
-/-- **`dM₂/dt = M₁`** on `t ≥ 0`, provided the second moment is finite at `t = 0`. -/
+/-- **`dM₂/dt = M₁`**: for a neutral solution `N`, on `t ≥ 0`, provided the second moment is
+finite at `t = 0`. -/
 theorem hasDerivWithinAt_moment_two (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t : ℝ}
     (ht : 0 ≤ t) :
     HasDerivWithinAt (moment N 2) (moment N 1 t) (Ici 0) t := by
@@ -661,7 +674,8 @@ theorem hasDerivWithinAt_moment_two (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 
   rw [hN.moment_one_eq (hN.summable_mul_of_sq le_rfl h2) ht]
   exact hlin.congr (fun s hs => hN.moment_two_eq h2 hs) (hN.moment_two_eq h2 ht)
 
-/-- **The copy-number variance grows linearly**: `Var(t) = Var(0) + M₁(0) t`, provided the second
+/-- **The copy-number variance grows linearly**: for a neutral solution `N` and `t ≥ 0`,
+`Var(t) = Var(0) + M₁(0) t` with `Var = M₂ - M₁²` (`copyNumberVariance`), provided the second
 moment is finite at `t = 0`. -/
 theorem copyNumberVariance_eq (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0) {t : ℝ}
     (ht : 0 ≤ t) : copyNumberVariance N t = copyNumberVariance N 0 + moment N 1 0 * t := by
@@ -669,7 +683,8 @@ theorem copyNumberVariance_eq (h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 
     hN.moment_one_eq (hN.summable_mul_of_sq le_rfl h2) ht]
   ring
 
-/-- **From one cell with one copy**, `M₁(t) = 1` and `M₂(t) = 1 + t`. -/
+/-- **From one cell with one copy**: for a neutral solution `N` with `N_k(0) = 1` for `k = 1` and
+`0` otherwise, `M₁(t) = 1` and `M₂(t) = 1 + t` for `t ≥ 0`. -/
 theorem moment_of_single (h0 : ∀ k, N k 0 = if k = 1 then 1 else 0) {t : ℝ} (ht : 0 ≤ t) :
     moment N 1 t = 1 ∧ moment N 2 t = 1 + t := by
   have h2 : Summable fun k : ℕ => (k : ℝ) ^ 2 * N k 0 :=
