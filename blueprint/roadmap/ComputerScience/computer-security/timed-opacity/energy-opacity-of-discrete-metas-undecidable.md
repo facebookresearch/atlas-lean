@@ -6,7 +6,7 @@ An attacker who observes only the final energy levels (and possibly the executio
 
 **Theorem (André and Bakiri).** For each $\star \in \{\exists, \text{weak}, \text{full}\}$ and each observation $\mathrm{O} \in \{\mathrm{EN}, \text{ET-EN}\}$, it is undecidable whether a discrete guarded META with $2$ energy variables and $1$ clock is $\star$-$\mathrm{O}$-opaque.
 
-The same paper proves the corresponding undecidability when the attacker observes the energy at every time unit, and decidability for several subclasses, notably with a single energy variable or with only positive rates.
+The same paper proves the corresponding undecidability when the attacker observes the energy at every time unit, and decidability for several subclasses, notably with a single energy variable or with only nonnegative energy updates (discrete positive METAs, Theorems 1 and 2).
 
 ## Depends on
 
