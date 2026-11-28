@@ -19,7 +19,8 @@ import MathlibExt.GameTheory.ZeroSumMinimax
 For a vector-payoff game with finite nonempty action types in a real inner product space and
 a nonempty complete convex target, the response condition is equivalent to being able to force
 every closed halfspace containing the target. No dimension or completeness assumption on the
-ambient space is needed. This is the static equivalence underlying the repeated-play result.
+ambient space is needed. This is a one-shot equivalence; for repeated-play convergence, see
+`MathlibExt.GameTheory.BlackwellApproachabilityAlmostSure`.
 
 ## References
 
@@ -31,7 +32,7 @@ ambient space is needed. This is the static equivalence underlying the repeated-
 
 public section
 
-namespace Cslib.MachineLearning
+namespace MathlibExt.GameTheory.BlackwellApproachability
 
 open Convexity Finset Matrix Metric
 open scoped InnerProductSpace
@@ -150,4 +151,4 @@ theorem blackwell_response_iff_halfspace (v : I → J → E) {S : Set E}
       ∃ p : StdSimplex ℝ I, ∀ j, ⟪w, ∑ i, p.weights i • v i j⟫_ℝ ≤ c) :=
   ⟨forceable_of_response v, response_of_forceable v hS hcomplete hconv⟩
 
-end Cslib.MachineLearning
+end MathlibExt.GameTheory.BlackwellApproachability

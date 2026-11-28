@@ -8,11 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.MachineLearning.BlackwellResponseHalfspace
+public import MathlibExt.GameTheory.BlackwellResponseHalfspace
 
-/-! # Tests for Blackwell's response and halfspace conditions -/
+/-!
+# Tests for Blackwell's one-shot response and halfspace conditions
 
-namespace Cslib.MachineLearning
+The two finite vector-payoff games below verify the conditions independently of repeated play.
+-/
+
+namespace MathlibExt.GameTheory.BlackwellApproachability
 
 open Convexity
 open scoped InnerProductSpace
@@ -75,4 +79,4 @@ example (q : StdSimplex ℝ (Fin 2)) :
 
 #print axioms blackwell_response_iff_halfspace
 
-end Cslib.MachineLearning
+end MathlibExt.GameTheory.BlackwellApproachability
