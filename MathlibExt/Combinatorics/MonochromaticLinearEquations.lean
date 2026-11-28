@@ -51,6 +51,27 @@ An equation `a₁x₁ + ⋯ + aₖxₖ = 0` is given by its coefficient vector `
 -/
 
 namespace MetaMathlibExt
+namespace isUncommonOverIntegers_of_two
+
+open Finset
+
+/-- **Integer solutions in a box.** The ordered solutions of the homogeneous equation with
+coefficients `a`, with every coordinate between `1` and `n` inclusive. -/
+public def solutions {k : ℕ} (a : Fin k → ℤ) (n : ℕ) : Finset (Fin k → ℤ) :=
+  (Fintype.piFinset fun _ => Icc (1 : ℤ) n).filter (fun x => ∑ i, a i * x i = 0)
+
+/-- **Membership in the integer solution box.** A tuple belongs to `solutions a n` exactly when
+its coordinates lie in `[1, n]` and its coefficient-weighted sum is zero. -/
+public lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
+    x ∈ solutions a n ↔ (∀ i, 1 ≤ x i ∧ x i ≤ n) ∧ ∑ i, a i * x i = 0 := by
+  simp [solutions]
+
+/-- **Monochromatic tuples.** A tuple is monochromatic for `χ` when every pair of its entries
+has the same colour. -/
+public abbrev mono {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
+  ∀ i j, χ (x i) = χ (x j)
+
+end isUncommonOverIntegers_of_two
 
 @[expose] public section
 
@@ -158,6 +179,19 @@ public def IsUncommonOverIntegers {k : ℕ} (a : Fin k → ℤ) (r : ℕ) : Prop
       (1 - ε) *
         (((Fintype.piFinset fun _ : Fin k => Icc (1 : ℤ) n).filter
           (fun x => ∑ i, a i * x i = 0)).card : ℝ)
+
+namespace isUncommonOverIntegers_of_two
+
+open Filter in
+/-- **Uncommonness via counts of solutions.** A fixed positive deficit must be achieved for
+arbitrarily large boxes, with a colouring that may depend on the box. -/
+public lemma uncommon_iff {k r : ℕ} (a : Fin k → ℤ) :
+    IsUncommonOverIntegers a r ↔ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ n : ℕ in atTop, ∃ χ : ℤ → Fin r,
+      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (mono χ)).card <
+        (1 - ε) * (solutions a n).card := by
+  simp only [IsUncommonOverIntegers, solutions, filter_filter, mono]
+
+end isUncommonOverIntegers_of_two
 
 /-- **No equation is 1-uncommon over the integers.** For every $k \ge 0$ and all integers
 $a_1, \dots, a_k$, the equation $a_1 x_1 + \dots + a_k x_k = 0$ is not $1$-uncommon over the
