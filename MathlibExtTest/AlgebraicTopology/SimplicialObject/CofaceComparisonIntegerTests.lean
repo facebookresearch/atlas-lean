@@ -75,7 +75,7 @@ example : (negation.alternatingIso.inv.f 0).hom (-3 : ℤ) = (3 : ℤ) := by
 example : K.d 0 1 = 0 := by
   dsimp only [K, AlternatingCofaceMapComplex.obj]
   erw [CochainComplex.of_d]
-  simp [AlternatingCofaceMapComplex.objD, A, CosimplicialObject.δ, Fin.sum_univ_succ]
+  simp [AlternatingCofaceMapComplex.objD, A, CosimplicialObject.δ, Fin.sum_univ_succ] <;> rfl
 
 example : K.d 1 2 = 𝟙 Z := by
   dsimp only [K, AlternatingCofaceMapComplex.obj]
@@ -95,7 +95,8 @@ private lemma productSquare (n : ℕ) :
   ext x y
   simp [scalarComparison, productPiece, ModuleCat.hom_comp, ModuleCat.hom_smul,
     ModuleCat.hom_tensorHom, TensorProduct.map_tmul]
-  ring
+  erw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  norm_num [mul_apply_eq_comp, LinearMap.id_apply]
 
 example :
     ((scalarComparison 2).app 0 ⊗ₘ (scalarComparison 3).app 1) ≫
