@@ -50,8 +50,9 @@ means, which keeps the adjustment stable for small batches.
   the number of genes.
 * The least-squares fit regresses each gene on the batch indicators and the covariates
   (`olsEstimator`, `(Xᵀ X)⁻¹ Xᵀ y`, as the `sva` package does). With batch coefficients `B i`,
-  `α̂ = ∑ i, (n i / N) * B i` and `γ̃ i = B i - α̂`. When the design is identifiable this is the
-  unique least-squares solution under the constraint (`leastSquares_standardization`).
+  `α̂ = ∑ i, (n i / N) * B i` and `γ̃ i = B i - α̂`. When there is at least one sample and the
+  design is identifiable, this is the unique least-squares solution under the constraint
+  (`leastSquares_standardization`).
 * The divisors are those of the supplementary material of the source (§A.3.1) and of the
   `ComBat` function of the Bioconductor `sva` package: `n i - 1` for `δ̂' i g ^ 2`, `G` for the
   means over the genes, `γ̄ i` and `V i`, and `G - 1` for the variances over the genes, `τ̄ i ^ 2`
@@ -79,8 +80,9 @@ means, which keeps the adjustment stable for small batches.
 
 ## Main results
 
-* `leastSquares_standardization`: the standardization's estimates are the unique least-squares
-  solution under the constraint `∑ i, n i * γ̃ i = 0`.
+* `leastSquares_standardization`: for at least one sample and an identifiable design, the
+  standardization's estimates are the unique least-squares solution under the constraint
+  `∑ i, n i * γ̃ i = 0`.
 * `empiricalBayes_fixedPoint`: when the gene-wise variances of a batch have positive variance over
   the genes, the method-of-moments hyperparameters match that mean and variance, with `λ̄ > 2`, and
   the iteration converges to a positive joint fixed point of the two conditional posterior means,
@@ -119,7 +121,8 @@ of genes and `i = batch s`,
 
 where:
 
-* `B g` are the least-squares coefficients of `Y g` on the batch indicators and the covariates,
+* `B g = (Xᵀ X)⁻¹ Xᵀ (Y g)` (`olsEstimator`), with `X` the batch indicators and the covariates,
+  are the least-squares coefficients of `Y g` when the design is identifiable,
   `α̂ g = ∑ i, (n i / N) * B g i` and `γ̃ i g = B g i - α̂ g` (so `∑ i, n i * γ̃ i g = 0`), `β̂ g`
   the covariate coefficients,
   `σ̂ g = √(∑ s, (Y g s - α̂ g - ∑ k, x s k * β̂ g k - γ̃ (batch s) g) ^ 2 / N)`, and
@@ -132,7 +135,7 @@ where:
 * `δ*² i g` is the limit of the iteration that starts at `δ̂'² i g` and maps `d` to
   `(θ̄ i + ∑ s ∈ batch i, (Z g s - γ) ^ 2 / 2) / (n i / 2 + λ̄ i - 1)` with
   `γ = (n i τ̄² i γ̂' i g + d γ̄ i) / (n i τ̄² i + d)`, and `γ* i g` is that `γ` at `d = δ*² i g`.
-  These are the two conditional posterior means, which hold jointly at the limit
+  These are the two conditional posterior means, which, when `S² i > 0`, hold jointly at the limit
   (`empiricalBayes_fixedPoint` and `adjust_eq_of_standardized`).
 
 The definition is total: a limit that does not exist and divisions by zero give junk values.
@@ -269,8 +272,9 @@ private theorem sum_card_batch (batch : Sample → Batch) :
   rw [← Nat.cast_sum, ← Finset.card_eq_sum_card_fiberwise (f := batch) (s := Finset.univ)
     (t := Finset.univ) (by simp), Finset.card_univ]
 
-/-- The residual sum of squares at `v` is the least one plus the squared length of the fitted
-change `X (v - β̂)`, as the least-squares residual is orthogonal to the columns of `X`. -/
+/-- If `Xᵀ X` is invertible, the residual sum of squares at `v` is the least one plus the squared
+length of the fitted change `X (v - β̂)`, as the least-squares residual is orthogonal to the
+columns of `X`. -/
 private theorem rss_eq_add {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
     {X : Matrix m k ℝ} (hX : IsUnit (Xᵀ * X)) (y : m → ℝ) (v : k → ℝ) :
     ∑ s, (y s - (X *ᵥ v) s) ^ 2 = ∑ s, (y s - (X *ᵥ olsEstimator X y) s) ^ 2 +
@@ -289,10 +293,10 @@ private theorem rss_eq_add {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
   ring
 
 /-- **The standardization is a constrained least-squares fit.** For one gene with expression
-values `y`, ComBat's estimates `α̂`, `β̂` and `γ̃` (as in `adjust`, from the least-squares
-coefficients `B` of `y` on the batch indicators and the covariates: `α̂ = ∑ i, (n i / N) B i`,
-`β̂` the covariate coefficients and `γ̃ i = B i - α̂`) satisfy the constraint
-`∑ i, n i * γ̃ i = 0` and minimize the residual sum of squares
+values `y` on at least one sample, ComBat's estimates `α̂`, `β̂` and `γ̃` (as in `adjust`, from
+the least-squares coefficients `B` of `y` on the batch indicators and the covariates:
+`α̂ = ∑ i, (n i / N) B i`, `β̂` the covariate coefficients and `γ̃ i = B i - α̂`) satisfy the
+constraint `∑ i, n i * γ̃ i = 0` and minimize the residual sum of squares
 `∑ s, (y s - α - ∑ k, x s k * β k - γ (batch s)) ^ 2` over all `α`, `β` and `γ`; and they are
 the only minimizer that satisfies the constraint. The design is assumed identifiable: no
 combination of batch effects `b` and covariate coefficients `c` vanishes on every sample unless
@@ -702,7 +706,10 @@ the standardized data, `Z h t = (Y h t - α̂ h - ∑ k, x t k * β̂ h k) / σ�
 
 where `δ*²` and `γ*` are the empirical Bayes estimates of `empiricalBayes_fixedPoint` for `Z`, the
 batch `batch s` of the sample and the gene `g`, written with the same expressions: that theorem
-describes the estimates that `adjust` uses. -/
+describes the estimates that `adjust` uses. In particular, when the gene-wise variances of the
+batch have positive variance `S²` over the genes, `δ*² > 0` and
+`δ*² = (θ̄ + ∑ t ∈ batch s, (Z g t - γ*) ^ 2 / 2) / (n / 2 + λ̄ - 1)`, with
+`γ* = (n τ̄² γ̂' g + δ*² γ̄) / (n τ̄² + δ*²)`. -/
 theorem adjust_eq_of_standardized (batch : Sample → Batch) (x : Sample → Covariate → ℝ)
     (Y Z : Gene → Sample → ℝ) (g : Gene) (s : Sample) :
     let size : Batch → ℝ := fun i => #{t | batch t = i}
@@ -731,10 +738,16 @@ theorem adjust_eq_of_standardized (batch : Sample → Batch) (x : Sample → Cov
       (θBar + (∑ t with batch t = batch s, (Z g t - post d) ^ 2) / 2) / (n / 2 + lamBar - 1)
     let δStar2 : ℝ := limUnder atTop fun k => next^[k] (δHat2 g)
     let γStar : ℝ := post δStar2
-    adjust batch x Y g s = σHat g / √δStar2 * (Z g s - γStar) + αHat g + ∑ k, x s k * βHat g k := by
+    adjust batch x Y g s = σHat g / √δStar2 * (Z g s - γStar) + αHat g + ∑ k, x s k * βHat g k ∧
+      (0 < S2 → 0 < δStar2 ∧
+        δStar2 = (θBar + (∑ t with batch t = batch s, (Z g t - γStar) ^ 2) / 2) /
+          (n / 2 + lamBar - 1)) := by
   intro size N B αHat βHat γTilde σHat hZ
-  obtain rfl : Z = fun h t => (Y h t - αHat h - ∑ k, x t k * βHat h k) / σHat h :=
-    funext fun h => funext fun t => hZ h t
-  rfl
+  refine ⟨?_, fun hS2 => ?_⟩
+  · obtain rfl : Z = fun h t => (Y h t - αHat h - ∑ k, x t k * βHat h k) / σHat h :=
+      funext fun h => funext fun t => hZ h t
+    rfl
+  · obtain ⟨-, -, -, -, -, -, hpos, -, hfix, -⟩ := empiricalBayes_fixedPoint batch Z (batch s) g hS2
+    exact ⟨hpos, hfix⟩
 
 end Domains.Biology.Omics.ComBat
