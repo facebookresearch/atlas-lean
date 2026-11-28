@@ -69,9 +69,10 @@ reduction from every language in `NP`
 it is numbered and its number. The raw type is any such pair, and its two lists are
 independent: rows may have different lengths (`cols` is the first row's length and `roomOf`
 reads a missing cell as room `0`), a cell may name a room index that has no record, and a record
-may belong to no cell; the number of an unnumbered record `(false, k)` is never read.
-`WellFormed` asks for a nonempty grid with rows of equal length, every room index below the
-number of records, every record's room nonempty, and rectangular rooms. -/
+may belong to no cell; the puzzle rules (`Solves`) ignore the number `k` of a decoded unnumbered
+record `(false, k)`. `WellFormed` asks for at least one row and one column, with all rows of
+equal length, every room index below the number of records, every record's room nonempty, and
+rectangular rooms. -/
 abbrev HeyawakeInstance := List (List ℕ) × List (Bool × ℕ)
 
 /-- The number of rows. -/
