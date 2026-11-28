@@ -109,7 +109,7 @@ or zero if there is no such `k`. In particular `π(1) = 0` when `n > 0`.
 See Knuth, Morris, and Pratt, “Fast Pattern Matching in Strings,” §2, pp. 327–328 (their
 one-based `f[m + 1]` equals `π(m) + 1` for positive `m` where `f[m + 1]` is defined), and
 Lothaire, *Combinatorics on Words*, Exercise 1.1.3(a). -/
-public theorem bordersAndPeriods [BEq α] [LawfulBEq α] (w : List α) :
+public theorem borders_and_periods [BEq α] [LawfulBEq α] (w : List α) :
     let table := Array.mkPrefixTable w.toArray
     (∀ k < w.length, (w.take k).IsSuffix w ↔ w.HasPeriod (w.length - k)) ∧
     (∀ n ≤ w.length, ∀ k, k ∈ borderChain table n ↔ k < n ∧ (w.take k).IsSuffix (w.take n)) ∧
