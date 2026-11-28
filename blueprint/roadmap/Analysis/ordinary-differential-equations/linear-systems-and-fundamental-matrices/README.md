@@ -8,6 +8,7 @@
 - [Variation of constants for time-varying linear systems](variation-of-parameters-time-varying.md)
 - [The state-transition matrix of a time-varying system is not the exponential of the integral](state-transition-matrix-of-a-time-varying-system-is-not-the-exponential-of-the-integral.md)
 - [Carathéodory solutions of linear systems with locally integrable inputs](caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
+- [Index-one linear differential-algebraic systems](index-one-linear-differential-algebraic-systems/README.md)
 
 ## Scalar linear relaxation
 
@@ -50,5 +51,3 @@
 - [Trace–determinant classification of a planar linearization](linear-type-2.md)
 - [Linear stability means the stable node or stable focus class](is-linearly-stable-iff-linear-type.md)
 - [Saddles, unstable nodes and unstable foci are linearly unstable](is-linearly-unstable-of-linear-type.md)
-
-- [Index-one linear differential-algebraic systems](index-one-linear-differential-algebraic-systems/README.md)
