@@ -24,23 +24,23 @@ For a sample of `n` genes, the genealogy is the partition-valued chain of
 `Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent`, driven by steps of law
 `inputMeasure volume n`, and `L⁽ⁿ⁾`, `E⁽ⁿ⁾` and `I⁽ⁿ⁾ = L⁽ⁿ⁾ - E⁽ⁿ⁾` are its total, external and
 internal branch lengths (`totalLength`, `externalLength`, `internalLength`). Let `Z` be the
-strictly `1`-stable random variable with characteristic exponent
+stable random variable of index `1` (not strictly stable) with characteristic exponent
 `-log E[e^{iθZ}] = (π / 2) |θ| - iθ log |θ|`. Kersting, Pardo and Siri-Jégousse (2014) proved:
 
-* (Theorem 1.1) `(log n)² / n · I⁽ⁿ⁾ → 1` in probability;
-* (Corollary 1.2) `(log n)² / n · E⁽ⁿ⁾ - log n - log log n → Z - 1` in distribution;
-* (Proposition 3.1) if mutations fall on the tree as a Poisson process of rate `μ` per unit
-  branch length, the numbers `M_I⁽ⁿ⁾` and `M_E⁽ⁿ⁾` of mutations on the internal and on the
+* (Theorem 1) `(log n)² / n · I⁽ⁿ⁾ → 1` in probability;
+* (Corollary 1) `(log n)² / n · E⁽ⁿ⁾ - log n - log log n → Z - 1` in distribution;
+* (Proposition 2, Section 4) if mutations fall on the tree as a Poisson process of rate `μ` per
+  unit branch length, the numbers `M_I⁽ⁿ⁾` and `M_E⁽ⁿ⁾` of mutations on the internal and on the
   external branches (`mutationMeasure`) satisfy `(log n)² / n · M_I⁽ⁿ⁾ → μ` in probability and
   `(log n)² / n · M_E⁽ⁿ⁾ - μ log n - μ log log n → μ (Z - 1)` in distribution.
 
-Corollary 1.2 combines Theorem 1.1 with the limit
+Corollary 1 combines Theorem 1 with the limit
 `(log n)² / n · L⁽ⁿ⁾ - log n - log log n → Z` of Drmota, Iksanov, Möhle and Rösler (2007).
 
 Source: G. Kersting, J. C. Pardo and A. Siri-Jégousse, "Total internal and external lengths of
 the Bolthausen-Sznitman coalescent", J. Appl. Probab. 51A (2014), 73–86,
-doi:10.1239/jap/1417528468; preprint arXiv:1302.1463, Theorem 1.1, Corollary 1.2 and
-Proposition 3.1.
+doi:10.1239/jap/1417528468, Theorem 1, Corollary 1 and Proposition 2; in the preprint
+arXiv:1302.1463 these are Theorem 1.1, Corollary 1.2 and Proposition 3.1.
 -/
 
 @[expose] public section
@@ -53,16 +53,17 @@ namespace WantedExt.Biology.PopulationGenetics.Coalescent.BolthausenSznitmanLeng
 open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
 
 /-- **Total, internal and external lengths of the Bolthausen–Sznitman coalescent** (Kersting,
-Pardo and Siri-Jégousse 2014, Theorem 1.1, Corollary 1.2 and Proposition 3.1). For the
+Pardo and Siri-Jégousse 2014, Theorem 1, Corollary 1 and Proposition 2). For the
 Bolthausen–Sznitman coalescent (`Λ = volume` on `[0, 1]`) of a sample of `n` genes, let `I⁽ⁿ⁾`
 and `E⁽ⁿ⁾` be the internal and external branch lengths (`internalLength`, `externalLength`,
 read in `ℝ` through `ENNReal.toReal`), functions of the steps of law `inputMeasure volume n`,
-and let `μ ≥ 0` be a mutation rate per unit branch length. Under `mutationMeasure volume n μ`,
+and let `μ ≥ 0` be a mutation rate per unit branch length (the source takes `μ > 0`; at `μ = 0`
+there are no mutations and part 3 holds trivially). Under `mutationMeasure volume n μ`,
 whose points are `(ω, (M_I⁽ⁿ⁾, M_E⁽ⁿ⁾))`, given the genealogy `ω` the numbers of mutations on the
 internal and on the external branches are independent Poisson counts with means `μ I⁽ⁿ⁾(ω)` and
-`μ E⁽ⁿ⁾(ω)`. Then there is a probability measure `ν` on `ℝ`, the law of the strictly `1`-stable
-random variable `Z` with characteristic function `E[e^{iθZ}] = exp (-(π / 2) |θ| + iθ log |θ|)`
-(so `ν` is unique), such that, as `n → ∞`:
+`μ E⁽ⁿ⁾(ω)`. Then there is a probability measure `ν` on `ℝ`, the law of the stable random variable
+`Z` of index `1` (not strictly stable) with characteristic function
+`E[e^{iθZ}] = exp (-(π / 2) |θ| + iθ log |θ|)` (so `ν` is unique), such that, as `n → ∞`:
 
 1. `(log n)² / n · I⁽ⁿ⁾ → 1` in probability: for every `ε > 0`,
    `P(|(log n)² / n · I⁽ⁿ⁾ - 1| ≥ ε) → 0`;
@@ -75,7 +76,8 @@ At `n ≤ 1` the conventions `Real.log 0 = 0` and `x / 0 = 0` apply; they concer
 
 Source: G. Kersting, J. C. Pardo and A. Siri-Jégousse, "Total internal and external lengths of
 the Bolthausen-Sznitman coalescent", J. Appl. Probab. 51A (2014), 73–86,
-doi:10.1239/jap/1417528468, Theorem 1.1, Corollary 1.2 and Proposition 3.1. -/
+doi:10.1239/jap/1417528468, Theorem 1, Corollary 1 and Proposition 2 (Theorem 1.1,
+Corollary 1.2 and Proposition 3.1 of the preprint arXiv:1302.1463). -/
 theorem_wanted tendsto_internalLength_externalLength (μ : ℝ≥0) :
     ∃ ν : ProbabilityMeasure ℝ,
       (∀ θ : ℝ, charFun (ν : Measure ℝ) θ =
