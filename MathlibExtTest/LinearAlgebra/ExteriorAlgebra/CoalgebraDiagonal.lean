@@ -1,0 +1,171 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.LinearAlgebra.ExteriorAlgebra.CoalgebraDiagonal
+import MathlibExt.LinearAlgebra.ExteriorPower.Unshuffle
+import MathlibExt.LinearAlgebra.ExteriorPower.Projection
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.ZMod.Basic
+import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Abel
+
+/-!
+# Integral Koszul interchange and signed unshuffle
+
+Two distinct integral coordinate vectors detect the negative (1,1)
+interchange coefficient. Their product has the four-term exterior coproduct.
+The degree-(1,1) unshuffle is computed through the native quotient of block
+permutations, whose block subgroup is trivial here. The zero-degree unshuffle
+retains both unit wedges. In characteristic two the same interchange is the
+ordinary swap.
+-/
+
+noncomputable section
+open scoped TensorProduct BigOperators
+namespace IntegralExteriorCoalgebraTests
+private abbrev V := Fin 2 → ℤ
+private abbrev E := ExteriorAlgebra ℤ V
+private def e (i : Fin 2) : V := Pi.single i 1
+private abbrev a : ⋀[ℤ]^1 V := exteriorPower.ιMulti ℤ 1 (fun _ => e 0)
+private abbrev b : ⋀[ℤ]^1 V := exteriorPower.ιMulti ℤ 1 (fun _ => e 1)
+private def coordinate (i : Fin 2) : E →ₗ[ℤ] ℤ :=
+  (LinearMap.proj i : V →ₗ[ℤ] ℤ).comp
+    ((exteriorPower.oneEquiv ℤ V).toLinearMap.comp (exteriorPower.projection ℤ V 1))
+private def read (i j : Fin 2) : E ⊗[ℤ] E →ₗ[ℤ] ℤ :=
+  (TensorProduct.lid ℤ ℤ).toLinearMap.comp
+    (TensorProduct.map (coordinate i) (coordinate j))
+example :
+    ExteriorAlgebra.koszulSwap ℤ V ((a : E) ⊗ₜ[ℤ] (b : E)) =
+      -((b : E) ⊗ₜ[ℤ] (a : E)) ∧
+    read 1 0 (ExteriorAlgebra.koszulSwap ℤ V ((a : E) ⊗ₜ[ℤ] (b : E))) = -1 := by
+  constructor
+  · simpa only [Nat.mul_one, pow_one, neg_one_smul] using
+      ExteriorAlgebra.koszulSwap_tmul ℤ V 1 1 a b
+  · rw [ExteriorAlgebra.koszulSwap_tmul]
+    simp [read, coordinate, LinearMap.comp_apply, TensorProduct.map_tmul,
+      TensorProduct.lid_tmul, exteriorPower.projection_subtype_apply,
+      exteriorPower.oneEquiv_ιMulti, a, b, e, Pi.single_apply]
+example :
+    ExteriorAlgebra.coproduct ℤ V (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) =
+      (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) ⊗ₜ[ℤ] (1 : E) +
+      ExteriorAlgebra.ι ℤ (e 0) ⊗ₜ[ℤ] ExteriorAlgebra.ι ℤ (e 1) -
+      ExteriorAlgebra.ι ℤ (e 1) ⊗ₜ[ℤ] ExteriorAlgebra.ι ℤ (e 0) +
+      (1 : E) ⊗ₜ[ℤ] (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) := by
+  rw [ExteriorAlgebra.coproduct_ι_mul, ExteriorAlgebra.coproduct_ι]
+  simp only [map_add, ExteriorAlgebra.signedInsertion_tmul, one_mul, mul_one,
+    map_one, CliffordAlgebra.involute_ι, TensorProduct.neg_tmul]
+  abel
+
+private abbrev S := Fin 1 ⊕ Fin 1
+private abbrev G := Equiv.Perm S
+private abbrev Q := Equiv.Perm.ModSumCongr (Fin 1) (Fin 1)
+private lemma blockRange :
+    (Equiv.Perm.sumCongrHom (Fin 1) (Fin 1)).range = ⊥ := by
+  letI : Subsingleton (Equiv.Perm (Fin 1)) :=
+    ⟨fun x y => Equiv.ext (fun i => (Fin.eq_zero _).trans (Fin.eq_zero _).symm)⟩
+  ext σ
+  change (∃ t, Equiv.Perm.sumCongrHom (Fin 1) (Fin 1) t = σ) ↔ σ = 1
+  constructor
+  · rintro ⟨t, rfl⟩
+    have ht : t = 1 := Subsingleton.elim _ _
+    rw [ht, map_one]
+  · intro h
+    exact ⟨1, (map_one _).trans h.symm⟩
+private noncomputable abbrev cosets : G ≃ Q :=
+  Equiv.ofBijective (fun σ => (Quotient.mk'' σ : Q)) (by
+    constructor
+    · intro σ τ h
+      have hm := Quotient.exact h
+      change σ⁻¹ * τ ∈ (Equiv.Perm.sumCongrHom (Fin 1) (Fin 1)).range at hm
+      rw [blockRange] at hm
+      change σ⁻¹ * τ = 1 at hm
+      exact inv_mul_eq_one.mp hm
+    · intro q
+      refine Quotient.inductionOn q ?_
+      intro σ
+      exact ⟨σ, rfl⟩)
+private abbrev flip : G := Equiv.sumComm (Fin 1) (Fin 1)
+private lemma flip_swap :
+    flip = Equiv.swap (Sum.inl (0 : Fin 1)) (Sum.inr (0 : Fin 1)) := by
+  apply Equiv.ext
+  intro i
+  cases i with
+  | inl j => fin_cases j; rfl
+  | inr j => fin_cases j; rfl
+private lemma unshuffle_two :
+    exteriorPower.unshuffle ℤ V 1 1 (exteriorPower.ιMulti ℤ 2 ![e 0, e 1]) =
+      a ⊗ₜ[ℤ] b - b ⊗ₜ[ℤ] a := by
+  have hu : (Finset.univ : Finset G) = {1, flip} := by decide
+  have hn : (1 : G) ∉ ({flip} : Finset G) := by decide
+  let F : Q → (⋀[ℤ]^1 V) ⊗[ℤ] (⋀[ℤ]^1 V) := fun q =>
+    AlternatingMap.domCoprod.summand (exteriorPower.ιMulti ℤ 1)
+      (exteriorPower.ιMulti ℤ 1) q
+        ((![e 0, e 1] : Fin 2 → V) ∘ (finSumFinEquiv : S ≃ Fin 2))
+  rw [exteriorPower.unshuffle_apply_ιMulti]
+  change (∑ q : Q, F q) = _
+  rw [(cosets.sum_comp F).symm, hu, Finset.sum_insert hn, Finset.sum_singleton]
+  dsimp only [cosets, Equiv.ofBijective_apply, F]
+  rw [exteriorPower.unshuffle_summand_representative,
+    exteriorPower.unshuffle_summand_representative]
+  have hl : (fun i : Fin 1 => (![e 0, e 1] : Fin 2 → V)
+      (finSumFinEquiv ((1 : G) (Sum.inl i)))) = fun _ : Fin 1 => e 0 := by
+    funext i; fin_cases i; rfl
+  have hr : (fun i : Fin 1 => (![e 0, e 1] : Fin 2 → V)
+      (finSumFinEquiv ((1 : G) (Sum.inr i)))) = fun _ : Fin 1 => e 1 := by
+    funext i; fin_cases i; rfl
+  have hfl : (fun i : Fin 1 => (![e 0, e 1] : Fin 2 → V)
+      (finSumFinEquiv (flip (Sum.inl i)))) = fun _ : Fin 1 => e 1 := by
+    funext i; fin_cases i; rfl
+  have hfr : (fun i : Fin 1 => (![e 0, e 1] : Fin 2 → V)
+      (finSumFinEquiv (flip (Sum.inr i)))) = fun _ : Fin 1 => e 0 := by
+    funext i; fin_cases i; rfl
+  rw [hl, hr, hfl, hfr]
+  have hs : Equiv.Perm.sign flip = -1 := by simp [flip_swap]
+  rw [Equiv.Perm.sign_one, hs]
+  simp only [one_smul, Units.smul_def, Units.val_neg, Units.val_one,
+    neg_one_smul, sub_eq_add_neg]
+example :
+    exteriorPower.unshuffle ℤ V 1 1 (exteriorPower.ιMulti ℤ 2 ![e 0, e 1]) =
+      a ⊗ₜ[ℤ] b - b ⊗ₜ[ℤ] a := unshuffle_two
+
+example :
+    exteriorPower.unshuffle ℤ V 0 0
+      (exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → V)) =
+      exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → V) ⊗ₜ[ℤ]
+        exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → V) := by
+  letI : Subsingleton (Equiv.Perm.ModSumCongr (Fin 0) (Fin 0)) :=
+    ⟨fun a b => Quotient.inductionOn₂ a b (fun σ τ =>
+      congrArg (fun ρ => (Quotient.mk'' ρ :
+        Equiv.Perm.ModSumCongr (Fin 0) (Fin 0))) (Equiv.ext (fun i => by
+          cases i with
+          | inl j => exact j.elim0
+          | inr j => exact j.elim0)))⟩
+  rw [exteriorPower.unshuffle_apply_ιMulti,
+    Fintype.sum_subsingleton _ (Quotient.mk'' (1 : Equiv.Perm (Fin 0 ⊕ Fin 0))),
+    exteriorPower.unshuffle_summand_representative]
+  simp only [Equiv.Perm.sign_one, one_smul]
+  congr 1 <;> apply congrArg (exteriorPower.ιMulti ℤ 0) <;> exact Subsingleton.elim _ _
+end IntegralExteriorCoalgebraTests
+
+namespace ModularExteriorCoalgebraTests
+private abbrev R := ZMod 2
+private abbrev V := Fin 2 → R
+private def e (i : Fin 2) : V := Pi.single i 1
+example :
+    ExteriorAlgebra.koszulSwap R V
+      ((exteriorPower.ιMulti R 1 (fun _ => e 0) : ExteriorAlgebra R V) ⊗ₜ[R]
+        (exteriorPower.ιMulti R 1 (fun _ => e 1) : ExteriorAlgebra R V)) =
+      (exteriorPower.ιMulti R 1 (fun _ => e 1) : ExteriorAlgebra R V) ⊗ₜ[R]
+        (exteriorPower.ιMulti R 1 (fun _ => e 0) : ExteriorAlgebra R V) := by
+  rw [ExteriorAlgebra.koszulSwap_tmul]
+  have hs : (-1 : R) = 1 := by decide
+  simp only [hs, one_pow, one_smul]
+end ModularExteriorCoalgebraTests
