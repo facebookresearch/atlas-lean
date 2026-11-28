@@ -34,35 +34,35 @@ private noncomputable def switching : PKEWithCoins Bool Unit Bool (Bool × Bool)
   enc _ m r := (m, r)
   dec sk c := if c.1 = sk ∧ c.2 = true then (if sk then some false else none) else some c.1
 
-private theorem switching_error (sk m : Bool) :
-    1 - ((switching.toPKEScheme.enc () m).map (switching.dec sk) (some m)).toReal =
-      if sk = m then (1 / 2 : ℝ) else 0 := by
-  change 1 - (((uniformOfFintype Bool).map (switching.enc () m)).map
-    (switching.dec sk) (some m)).toReal = _
-  rw [PMF.map_comp, PMF.map_apply, tsum_fintype, Fintype.sum_bool]
-  cases sk <;> cases m <;>
-    norm_num [switching, Function.comp_def, uniformOfFintype_apply, Fintype.card_bool,
-      ENNReal.toReal_add]
+private theorem switching_error_fraction (sk m : Bool) :
+    ((Finset.univ.filter fun r => switching.dec sk (switching.enc () m r) ≠ some m).card : ℝ) /
+      Fintype.card Bool = if sk = m then (1 / 2 : ℝ) else 0 := by
+  have hc : (Finset.univ.filter fun r => switching.dec sk (switching.enc () m r) ≠ some m).card =
+      if sk = m then 1 else 0 := by
+    cases sk <;> cases m <;> decide
+  rw [hc, Fintype.card_bool]
+  split <;> norm_num
 
 private theorem switching_max (kp : Unit × Bool) :
     (Finset.univ.sup' Finset.univ_nonempty fun m =>
-      1 - ((switching.toPKEScheme.enc kp.1 m).map (switching.dec kp.2) (some m)).toReal) = 1 / 2 := by
+      ((Finset.univ.filter fun r =>
+        switching.dec kp.2 (switching.enc kp.1 m r) ≠ some m).card : ℝ) / Fintype.card Bool) =
+      1 / 2 := by
   obtain ⟨⟨⟩, sk⟩ := kp
   apply le_antisymm
   · apply Finset.sup'_le
     intro m _
-    rw [switching_error]
+    rw [switching_error_fraction]
     split <;> norm_num
   · refine Finset.le_sup'_of_le _ (Finset.mem_univ sk) ?_
-    simp only [switching_error, eq_self, ite_true, le_refl]
+    simp only [switching_error_fraction, eq_self, ite_true, le_refl]
 
 private theorem switching_correct_iff (δ : ℝ) : switching.DeltaCorrect δ ↔ 1 / 2 ≤ δ := by
-  change (∑' kp : Unit × Bool, (switching.gen kp).toReal *
-    Finset.univ.sup' Finset.univ_nonempty (fun m =>
-      1 - ((switching.toPKEScheme.enc kp.1 m).map (switching.dec kp.2) (some m)).toReal)) ≤ δ ↔ _
+  rw [PKEWithCoins.deltaCorrect_iff_coinCount]
   simp only [switching_max]
   simp only [switching, uniformOfFintype_apply, tsum_fintype, Fintype.card_prod,
-    Fintype.card_unit, Fintype.card_bool, Fintype.sum_prod_type, Fintype.sum_unique, Fintype.sum_bool]
+    Fintype.card_unit, Fintype.card_bool, Fintype.sum_prod_type, Fintype.sum_unique,
+    Fintype.sum_bool]
   norm_num
 
 example : switching.DeltaCorrect (1 / 2) := (switching_correct_iff _).2 le_rfl
@@ -76,28 +76,28 @@ private noncomputable def spreadToy (pk : Bool) : PKEWithCoins Unit Bool Unit Bo
   enc k _ r := k && r
   dec _ _ := some ()
 
-private theorem spreadToy_point (pk k c : Bool) :
-    ((spreadToy pk).toPKEScheme.enc k () c).toReal =
+private theorem spreadToy_fiber_fraction (pk k c : Bool) :
+    ((Finset.univ.filter fun r => (spreadToy pk).enc k () r = c).card : ℝ) / Fintype.card Bool =
       if k then (1 / 2 : ℝ) else if c then 0 else 1 := by
-  change ((uniformOfFintype Bool).map ((spreadToy pk).enc k ()) c).toReal = _
-  cases k
-  · change ((uniformOfFintype Bool).map (Function.const Bool false) c).toReal = _
-    rw [PMF.map_const]
-    cases c <;> simp [PMF.pure_apply]
-  · rw [PMF.map_apply, tsum_fintype, Fintype.sum_bool]
-    cases c <;> norm_num [spreadToy, uniformOfFintype_apply, Fintype.card_bool]
+  have hc : (Finset.univ.filter fun r => (spreadToy pk).enc k () r = c).card =
+      if k then 1 else if c then 0 else 2 := by
+    cases pk <;> cases k <;> cases c <;> decide
+  rw [hc, Fintype.card_bool]
+  cases k <;> cases c <;> norm_num
 
 private theorem spreadToy_spread_iff (pk : Bool) (γ : ℝ) :
     (spreadToy pk).GammaSpread γ ↔ (if pk then (1 / 2 : ℝ) else 1) ≤ (2 : ℝ) ^ (-γ) := by
-  change (∀ kp ∈ (PMF.pure (pk, ())).support, ∀ m c,
-    ((spreadToy pk).toPKEScheme.enc kp.1 m c).toReal ≤ (2 : ℝ) ^ (-γ)) ↔ _
-  simp only [PMF.support_pure, Set.mem_singleton_iff, forall_eq]
+  rw [PKEWithCoins.gammaSpread_iff_coinCount]
+  have hgen : (spreadToy pk).gen = PMF.pure (pk, ()) := rfl
+  simp only [hgen, PMF.support_pure, Set.mem_singleton_iff, forall_eq]
   constructor
   · intro h
-    simpa [spreadToy_point] using h () false
+    have hf := h () false
+    rw [spreadToy_fiber_fraction] at hf
+    simpa only [Bool.false_eq_true, ite_false] using hf
   · intro h m c
     cases m
-    rw [spreadToy_point]
+    rw [spreadToy_fiber_fraction]
     cases pk <;> cases c <;> simp_all
     positivity
 
