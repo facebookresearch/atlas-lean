@@ -14,14 +14,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Topology.Order.LocalExtr
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Convex.Extrema
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.LinearAlgebra.Pi
+import Mathlib.Data.Fintype.Option
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Order.Compact
+import MathlibExt.Probability.Statistics.GLM.Canonical
 
 /-!
 # Poisson log-linear k-mer positional model of chromatin accessibility
@@ -38,9 +37,13 @@ minus a global offset. The fitting objective penalizes the effects with an ℓ�
 * A length index `k : Fin K` represents length `k.val + 1`. A word records its bases from its start.
 * The source sums over k-mer starts `i + j` for `-M ≤ j ≤ M - 1` and uses effect column `-j`.
   We index columns in increasing order of the physical offset `d = -j`, from `1 - M` to `M`.
-* The objective omits the count-only log-factorial terms and penalizes the effects but not the
-  global offset. The derivative in the global offset is minus the total residual, since the rate
-  formula subtracts the offset. The source's update step subtracts the total residual as well.
+* If the counts are independent Poisson given the genome and parameters, the unpenalized sum is
+  their joint log-likelihood up to the count-only log-factorial terms. The penalty applies only
+  to the positional effects.
+* Step 3 of the source forms the total count-minus-rate residual with a plus sign. The derivative
+  in the global offset is its negative, since the predictor subtracts that offset. Step 5
+  subtracts the Step 3 quantity in the offset update.
+* The results do not assert convergence of any fitting algorithm.
 
 ## Main definitions
 
@@ -71,6 +74,7 @@ minus a global offset. The fitting objective penalizes the effects with an ℓ�
 namespace Domains.Biology.Omics.KmerPositionalAccessibility
 
 open scoped BigOperators
+open MathlibExt.Probability.Statistics
 
 /-- A coefficient index consists of a length index `k`, a word of length `k.val + 1`, and a column
 of the positional effect matrix. -/
@@ -109,8 +113,8 @@ theorem log_rate (genome : ℤ → Fin 4) (p : Parameters K M) (i : ℤ) :
     Real.log (rate genome p i) = logRate genome i p :=
   Real.log_exp _
 
-/-- The sum of `counts i * log λᵢ - λᵢ` over the observed bases, omitting the count-only terms
-from the Poisson log-likelihood. -/
+/-- The sum of `counts i * log λᵢ - λᵢ` over the observed bases. If the counts are independent
+Poisson given the genome and parameters, this is their joint log-likelihood up to constants. -/
 noncomputable def logLikelihood (genome : ℤ → Fin 4) (observed : Finset ℤ)
     (counts : ℤ → ℕ) (p : Parameters K M) : ℝ :=
   ∑ i ∈ observed, ((counts i : ℝ) * logRate genome i p - rate genome p i)
@@ -123,21 +127,45 @@ noncomputable def penalizedLogLikelihood (genome : ℤ → Fin 4) (observed : Fi
 
 variable {genome : ℤ → Fin 4} {observed : Finset ℤ} {counts : ℤ → ℕ} {η : ℝ}
 
+private def flatten (K M : ℕ) : Parameters K M ≃ₗ[ℝ] (Option (Coordinate K M) → ℝ) :=
+  (LinearEquiv.prodComm ℝ _ _).trans (LinearEquiv.piOptionEquivProd ℝ
+    (M := fun _ : Option (Coordinate K M) => ℝ)).symm
+
+-- In the predictor's matrix, `some a` selects the word-match indicator and `none` gives `-1`.
+private noncomputable def design (genome : ℤ → Fin 4) (observed : Finset ℤ) :
+    Matrix observed (Option (Coordinate K M)) ℝ :=
+  LinearMap.toMatrix' (LinearMap.pi fun i : observed =>
+    (logRate genome i).comp (flatten K M).symm.toLinearMap)
+
+private theorem design_mulVec (p : Parameters K M) :
+    (design genome observed).mulVec (flatten K M p) = fun i : observed => logRate genome i p := by
+  rw [design, LinearMap.toMatrix'_mulVec]
+  funext i
+  simp
+
+private theorem predictor_design (p : Parameters K M) (i : observed) :
+    GLM.glmPredictor (design genome observed) 0 (flatten K M p) i = logRate genome i p := by
+  rw [GLM.glmPredictor_apply, Pi.zero_apply, add_zero, design_mulVec]
+
+private theorem logLikelihood_eq_poissonLogLikKernel (p : Parameters K M) :
+    logLikelihood genome observed counts p =
+      GLM.poissonLogLikKernel (design genome observed) 0
+        (fun i => (counts i : ℝ)) (flatten K M p) := by
+  rw [GLM.poissonLogLikKernel_eq_sum]
+  simp only [predictor_design, logLikelihood, rate]
+  exact (Finset.sum_coe_sort observed
+    (fun i => (counts i : ℝ) * logRate genome i p - Real.exp (logRate genome i p))).symm
+
 /-- With nonnegative penalty weight, the objective is concave on the full parameter space. -/
 theorem concaveOn_penalizedLogLikelihood (hη : 0 ≤ η) :
     ConcaveOn ℝ Set.univ
       (penalizedLogLikelihood (K := K) (M := M) genome observed counts η) := by
   have hlik : ConcaveOn ℝ Set.univ
       (logLikelihood (K := K) (M := M) genome observed counts) := by
-    refine ⟨convex_univ, fun p hp q hq a b ha hb hab => ?_⟩
-    simp only [logLikelihood, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun i _ => ?_
-    have hexp : ConvexOn ℝ Set.univ (fun p : Parameters K M => rate genome p i) := by
-      simpa only [Set.preimage_univ, Function.comp_def, rate] using
-        convexOn_exp.comp_linearMap (logRate (K := K) (M := M) genome i)
-    have hlin := ((logRate (K := K) (M := M) genome i).concaveOn convex_univ).smul
-      (Nat.cast_nonneg (counts i) : 0 ≤ (counts i : ℝ))
-    simpa only [Pi.sub_apply, smul_eq_mul] using (hlin.sub hexp).2 hp hq ha hb hab
+    have h := (GLM.concaveOn_poissonLogLikKernel (design genome observed) 0
+      (fun i => (counts i : ℝ))).comp_linearMap (flatten K M).toLinearMap
+    simpa only [Set.preimage_univ, Function.comp_def, LinearEquiv.coe_coe,
+      ← logLikelihood_eq_poissonLogLikKernel] using h
   have hpen : ConvexOn ℝ Set.univ
       (fun p : Parameters K M => ∑ c : Coordinate K M, |p.1 c|) := by
     refine ⟨convex_univ, fun p hp q hq a b ha hb hab => ?_⟩
@@ -258,14 +286,18 @@ theorem exists_isMaxOn_penalizedLogLikelihood (hη : 0 < η)
 private theorem hasDerivAt_logLikelihood_line (p v : Parameters K M) :
     HasDerivAt (fun t : ℝ => logLikelihood genome observed counts (p + t • v))
       (∑ i ∈ observed, ((counts i : ℝ) - rate genome p i) * logRate genome i v) 0 := by
-  apply HasDerivAt.fun_sum
-  intro i _
-  have hlin : HasDerivAt (fun t : ℝ => logRate genome i (p + t • v))
-      (logRate genome i v) 0 := by
-    simpa only [map_add, map_smul, smul_eq_mul, id_eq, one_mul] using
-      (((hasDerivAt_id (0 : ℝ)).mul_const (logRate genome i v)).const_add (logRate genome i p))
-  simpa only [rate, map_add, map_smul, zero_smul, add_zero, sub_mul] using
-    (hlin.const_mul (counts i : ℝ)).fun_sub hlin.exp
+  have h := Real.hasDerivAt_line_of_hasFDerivAt
+    (GLM.hasFDerivAt_poissonLogLikKernel (design genome observed) 0
+      (fun i => (counts i : ℝ)) (flatten K M p)) (flatten K M v)
+  have hr : (fun i : observed => (counts i : ℝ)) -
+      Real.exp ∘ GLM.glmPredictor (design genome observed) 0 (flatten K M p) =
+        fun i : observed => (counts i : ℝ) - rate genome p i := by
+    funext i
+    simp only [Pi.sub_apply, Function.comp_apply, predictor_design, rate]
+  rw [Matrix.dotProduct_transpose_mulVec, design_mulVec, hr, dotProduct] at h
+  rw [Finset.sum_coe_sort observed
+    (fun i => ((counts i : ℝ) - rate genome p i) * logRate genome i v)] at h
+  simpa only [← map_smul, ← map_add, ← logLikelihood_eq_poissonLogLikKernel] using h
 
 private theorem logRate_effect (genome : ℤ → Fin 4) (i : ℤ) (k : Fin K)
     (s : Fin (k.val + 1) → Fin 4) (d : Fin (2 * M)) :
