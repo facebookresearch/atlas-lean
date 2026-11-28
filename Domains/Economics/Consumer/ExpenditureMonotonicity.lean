@@ -10,8 +10,9 @@ module
 
 public import Domains.Economics.Consumer.ExpenditureFunction
 public import Mathlib.Topology.Algebra.Ring.Real
+import Domains.Economics.Consumer.BudgetSetCompact
 import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Topology.Order.Compact
+import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Linarith
 
@@ -40,6 +41,7 @@ public section
 namespace MathlibExt.Economics.ExpenditureFunction
 
 open Set
+open MathlibExt.Economics.Consumer (isCompact_nonnegBudgetSet mem_nonnegBudgetSet nonnegBudgetSet)
 
 private theorem exists_minimizer {ι : Type*} [Fintype ι] {u : (ι → ℝ) → ℝ}
     (hu : ContinuousOn u (Ici 0)) {p : ι → ℝ} (hp : ∀ i, 0 < p i)
@@ -47,29 +49,22 @@ private theorem exists_minimizer {ι : Type*} [Fintype ι] {u : (ι → ℝ) →
     ∃ x ∈ Ici 0, v ≤ u x ∧ expenditure u (Ici 0) p v = p ⬝ᵥ x ∧
       ∀ y ∈ Ici 0, v ≤ u y → expenditure u (Ici 0) p v ≤ p ⬝ᵥ y := by
   obtain ⟨z, hz, rfl⟩ := hv
-  -- Every nonnegative bundle that costs at most as much as `z` belongs to this box.
-  let B : Set (ι → ℝ) := Icc 0 (fun i => (p ⬝ᵥ z) / p i)
+  let B := nonnegBudgetSet p (p ⬝ᵥ z)
   let S := B ∩ u ⁻¹' Ici (u z)
-  have hbox : IsCompact B := isCompact_Icc
-  have hBX : B ⊆ Ici 0 := fun _ hy => hy.1
-  have hcap (y : ι → ℝ) (hy : y ∈ Ici 0) (hc : p ⬝ᵥ y ≤ p ⬝ᵥ z) : y ∈ B := by
-    refine ⟨hy, fun i => (le_div_iff₀ (hp i)).mpr ?_⟩
-    rw [mul_comm]
-    have hi : p i * y i ≤ p ⬝ᵥ y := Finset.single_le_sum
-      (f := fun j => p j * y j) (fun j _ => mul_nonneg (hp j).le (hy j)) (Finset.mem_univ i)
-    exact hi.trans hc
-  have hS : IsCompact S := hbox.of_isClosed_subset
-    ((hu.mono hBX).preimage_isClosed_of_isClosed hbox.isClosed isClosed_Ici) inter_subset_left
-  have hzS : z ∈ S := ⟨hcap z hz le_rfl, le_rfl⟩
-  have hcost : Continuous (fun x => p ⬝ᵥ x) :=
-    continuous_finsetSum _ fun i _ => continuous_const.mul (continuous_apply i)
+  have hB : IsCompact B := isCompact_nonnegBudgetSet hp
+  have hBX : B ⊆ Ici 0 := fun _ hy => (mem_nonnegBudgetSet.mp hy).1
+  have hS : IsCompact S := hB.of_isClosed_subset
+    ((hu.mono hBX).preimage_isClosed_of_isClosed hB.isClosed isClosed_Ici) inter_subset_left
+  have hzS : z ∈ S := ⟨mem_nonnegBudgetSet.mpr ⟨hz, le_rfl⟩, le_rfl⟩
+  have hcost : Continuous (fun x => p ⬝ᵥ x) := continuous_const.dotProduct continuous_id
   obtain ⟨x, hxS, hxMin⟩ := hS.exists_isMinOn ⟨z, hzS⟩ hcost.continuousOn
-  have hx : x ∈ Ici 0 := hBX hxS.1
-  -- A cheaper feasible bundle is compared inside the box; all other bundles cost at least `z`.
+  have hxBudget := mem_nonnegBudgetSet.mp hxS.1
+  have hx : x ∈ Ici 0 := hxBudget.1
+  -- A bundle outside the cost cap cannot improve the minimum inside it.
   have hmin (y : ι → ℝ) (hy : y ∈ Ici 0) (hyu : u z ≤ u y) : p ⬝ᵥ x ≤ p ⬝ᵥ y := by
     by_cases hyCost : p ⬝ᵥ y ≤ p ⬝ᵥ z
-    · exact isMinOn_iff.mp hxMin y ⟨hcap y hy hyCost, hyu⟩
-    · exact (isMinOn_iff.mp hxMin z hzS).trans (lt_of_not_ge hyCost).le
+    · exact isMinOn_iff.mp hxMin y ⟨mem_nonnegBudgetSet.mpr ⟨hy, hyCost⟩, hyu⟩
+    · exact hxBudget.2.trans (lt_of_not_ge hyCost).le
   have hleast : IsLeast ((fun y => p ⬝ᵥ y) '' {y | y ∈ Ici 0 ∧ u z ≤ u y}) (p ⬝ᵥ x) :=
     ⟨⟨x, ⟨hx, hxS.2⟩, rfl⟩, by
       rintro _ ⟨y, ⟨hy, hyu⟩, rfl⟩
