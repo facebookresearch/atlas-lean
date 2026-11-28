@@ -69,8 +69,18 @@ example (x : ℂ_[p]) :
         ((algebraMap ℚ_[p] (PadicAlgCl p) a : PadicAlgCl p) : ℂ_[p]) :=
   PadicComplex.forall_map_eq_iff_mem_range p x
 
-/-- `C_p ^ Gal(ℚ̄_p / K) = K` for a finite extension `K` of `ℚ_p` in `ℚ̄_p`, with no hypothesis. -/
+/-- `C_p ^ Gal(ℚ̄_p / K) = K` for a finite extension `K` of `ℚ_p` in `ℚ̄_p`, with no hypothesis,
+from `AxSenTate.forall_map_eq_iff_mem_range_of_isComplete`: every `σ` preserves the spectral norm,
+`‖p‖ < 1`, and `K` is complete, being finite-dimensional over `ℚ_[p]`. -/
 example (K : IntermediateField ℚ_[p] (PadicAlgCl p)) [FiniteDimensional ℚ_[p] K] (x : ℂ_[p]) :
     (∀ σ : PadicAlgCl p ≃ₐ[K] PadicAlgCl p, Completion.map σ x = x) ↔
-      x ∈ Set.range fun a : K => ((a : PadicAlgCl p) : ℂ_[p]) :=
-  PadicComplex.forall_map_eq_iff_mem_intermediateField p K x
+      x ∈ Set.range fun a : K => ((a : PadicAlgCl p) : ℂ_[p]) := by
+  have : Algebra.IsAlgebraic K (PadicAlgCl p) := Algebra.IsAlgebraic.tower_top (K := ℚ_[p]) K
+  refine AxSenTate.forall_map_eq_iff_mem_range_of_isComplete
+    (fun σ y => (spectralNorm_eq_of_equiv (σ.restrictScalars ℚ_[p]) y).symm) p ?_ ?_ x
+  · rw [← map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)), norm_algebraMap']
+    exact Padic.norm_p_lt_one
+  · have : CompleteSpace K := FiniteDimensional.completeSpace ℚ_[p] K
+    rw [show Set.range (algebraMap K (PadicAlgCl p)) = (K : Set (PadicAlgCl p)) from
+      Subtype.range_coe]
+    exact completeSpace_coe_iff_isComplete.mp this
