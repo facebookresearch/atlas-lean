@@ -64,9 +64,13 @@ example :
   rfl
 
 example :
-    (adjToEMComparison alg).left.app (Opposite.op (SimplexCategory.mk 0))
+    ((eqToIso (adjEvaluatedAugmented_obj_zero alg)).inv ≫
+        (adjToEMComparison alg).left.app (Opposite.op (SimplexCategory.mk 0)))
       (some true : Option Bool) = some true := by
   rw [adjToEMComparison_left_zero]
+  change (eqToHom (adjEvaluatedAugmented_obj_zero alg).symm ≫
+    eqToHom (adjToEMComparison_obj_zero alg)) (some true : Option Bool) = some true
+  rw [eqToHom_trans]
   rfl
 
 example : (adjLiteralHom notHom).right false = true := by
