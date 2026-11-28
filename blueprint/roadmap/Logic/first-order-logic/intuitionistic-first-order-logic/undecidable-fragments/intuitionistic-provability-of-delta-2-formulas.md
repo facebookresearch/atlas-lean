@@ -5,14 +5,14 @@ Provability in intuitionistic first-order logic is undecidable already for formu
 **Theorem (Schubert, Urzyczyn and Zdanowski).** Consider intuitionistic first-order logic without function symbols and equality, restricted to the $(\forall,\to)$-fragment, and the class $\Delta_2 = \Sigma_2 \cap \Pi_2$ of the [Mints hierarchy](mints-hierarchy-of-implicational-universal.md).
 
 1. It is undecidable whether a given $\Delta_2$ formula is provable (Theorem 4.5).
-2. This remains undecidable for $\Delta_2$ formulas in which all predicate symbols are unary (Theorem 4.9).
+2. This remains undecidable for $\Delta_2$ formulas whose predicate symbols of positive arity are all unary (Theorem 4.9); the formulas of the proof also contain nullary atoms (such as $\mathit{start}$ and $\mathit{loop}$, and those that the translation of Section 4.1 introduces for binary predicates).
 
-The signature is part of the input in clause 1, and in clause 2 consists of unary predicates only. Provability for every class containing $\Delta_2$ (such as $\Sigma_2$, $\Pi_2$ and all higher levels) is therefore undecidable too, while for $\Sigma_1$ it is EXPSPACE-complete.
+The signature is part of the input in clause 1, and in clause 2 consists of unary predicates besides nullary atoms. Provability for every class containing $\Delta_2$ (such as $\Sigma_2$, $\Pi_2$ and all higher levels) is therefore undecidable too, while for $\Sigma_1$ it is EXPSPACE-complete.
 
 ## Depends on
 
 - [Mints hierarchy of implicational-universal formulas](mints-hierarchy-of-implicational-universal.md)
-- [Quantified intuitionistic logic QInt](quantified-intuitionistic-logic-qint.md)
+- [Natural deduction for intuitionistic first-order logic](../natural-deduction-for-intuitionistic-first-order-logic.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -14,10 +14,10 @@ $\mathbf{QInt}$ is the set of first-order formulas, over $\bot, \top, \wedge, \v
 
 None.
 
-## Expansion
+## Remarks
 
 The *positive fragment* of a logic is its set of positive members. All logics between $\mathbf{QInt}$ and $\mathbf{QKC}$, the logic of the weak law of excluded middle, have the same positive fragment, which is why results about the positive fragment transfer along that interval.
 
 ## Sources
 
-- M. Rybakov and D. Shkatov, "Undecidability of first-order modal and intuitionistic logics with two variables and one monadic predicate letter", *Studia Logica* 107(4):695–717, 2019, doi:10.1007/s11225-018-9815-7; read as arXiv:1706.05060v5, <https://arxiv.org/abs/1706.05060v5>: Section 3.1 (syntax and Kripke semantics of $\mathbf{QInt}$, and the definition of $\mathbf{QKC}$).
+- M. Rybakov and D. Shkatov, "Undecidability of first-order modal and intuitionistic logics with two variables and one monadic predicate letter", *Studia Logica* 107(4):695–717, 2019, doi:10.1007/s11225-018-9815-7; read as arXiv:1706.05060v5, <https://arxiv.org/abs/1706.05060v5>: Section 3.1 (syntax and Kripke semantics of $\mathbf{QInt}$, and the definition of $\mathbf{QKC}$). Correction: *Studia Logica* 110(2):597–598, doi:10.1007/s11225-021-09977-8.
