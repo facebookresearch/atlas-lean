@@ -1,0 +1,113 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/- Author: @toskua -/
+
+module
+
+public import MathlibExt.CategoryTheory.Functor.EvaluationPresentations
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Products
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
+
+/-!
+# Actual presentation maps of a two-object diagram
+
+The index category is the ordered pair 0≤1, with its nonidentity arrow. The diagram is
+constant Bool. The two coordinates are negation and identity, so their recovery has different
+values. Their actual isomorphisms earn monicity of the product presentation and epicity of the
+coproduct presentation; naturality uses the genuinely nonidentity negation diagram map.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits
+
+namespace MathlibExtTest.CategoryTheory.Functor.EvaluationPresentationsClients
+
+abbrev I := Fin 2
+abbrev F : I ⥤ Type := (CategoryTheory.Functor.const I).obj Bool
+abbrev A : I → Type := fun _ => Bool
+
+/-- Negation is an actual involutive isomorphism of Bool. -/
+def negation : Bool ≅ Bool where
+  hom := ↾not
+  inv := ↾not
+  hom_inv_id := by ext b <;> cases b <;> rfl
+  inv_hom_id := by ext b <;> cases b <;> rfl
+
+def coordinateIso (k : I) : Bool ≅ Bool := if k = 0 then negation else Iso.refl Bool
+
+def e (k : I) : F.obj k ⟶ A k := (coordinateIso k).hom
+
+abbrev productMap := CategoryTheory.Functor.evaluationProductMap F A e
+abbrev coproductMap := CategoryTheory.Functor.evaluationCoproductMap F A e
+
+example : (productMap.app 0 ≫
+    ((Pi.π (fun k => (evaluationRightAdjoint Type k).obj (A k)) 0).app 0 ≫
+      (evaluationAdjunctionLeft Type (0 : I)).counit.app (A 0))) true = false := by
+  have h := CategoryTheory.Functor.evaluationProductMap_recover F A e (0 : I)
+  exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
+
+example : (productMap.app 1 ≫
+    ((Pi.π (fun k => (evaluationRightAdjoint Type k).obj (A k)) 1).app 1 ≫
+      (evaluationAdjunctionLeft Type (1 : I)).counit.app (A 1))) true = true := by
+  have h := CategoryTheory.Functor.evaluationProductMap_recover F A e (1 : I)
+  exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
+
+example : (((evaluationAdjunctionRight Type (0 : I)).unit.app (A 0) ≫
+    (Sigma.ι (fun k => (evaluationLeftAdjoint Type k).obj (A k)) 0).app 0) ≫
+      coproductMap.app 0) true = false := by
+  have h := CategoryTheory.Functor.evaluationCoproductMap_recover F A e (0 : I)
+  exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
+
+example : (((evaluationAdjunctionRight Type (1 : I)).unit.app (A 1) ≫
+    (Sigma.ι (fun k => (evaluationLeftAdjoint Type k).obj (A k)) 1).app 1) ≫
+      coproductMap.app 1) true = true := by
+  have h := CategoryTheory.Functor.evaluationCoproductMap_recover F A e (1 : I)
+  exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
+
+example : Mono productMap :=
+  CategoryTheory.Functor.evaluationProductMap_mono F A e (fun k => by
+    dsimp only [e]
+    infer_instance)
+
+example : Epi coproductMap :=
+  CategoryTheory.Functor.evaluationCoproductMap_epi F A e (fun k => by
+    dsimp only [e]
+    infer_instance)
+
+/-- Negation is also a nonidentity map of the entire diagram. -/
+def φ : F ⟶ F := (CategoryTheory.Functor.const I).map (↾not : Bool ⟶ Bool)
+
+def a (k : I) : A k ⟶ A k := ↾not
+
+lemma coordinate_square (k : I) : φ.app k ≫ e k = e k ≫ a k := by
+  by_cases hk : k = 0
+  · simp only [e, coordinateIso, hk, if_pos]
+    ext b <;> cases b <;> rfl
+  · simp only [e, coordinateIso, hk, if_neg]
+    ext b <;> cases b <;> rfl
+
+example : φ ≫ productMap = productMap ≫
+    Pi.map (fun k => (evaluationRightAdjoint Type k).map (a k)) :=
+  CategoryTheory.Functor.evaluationProductMap_naturality e e φ a coordinate_square
+
+example : Sigma.map (fun k => (evaluationLeftAdjoint Type k).map (a k)) ≫ coproductMap =
+    coproductMap ≫ φ :=
+  CategoryTheory.Functor.evaluationCoproductMap_naturality e e φ a
+    (fun k => coordinate_square k)
+
+example : φ.app (0 : I) true ≠ true := by
+  change false ≠ true
+  decide
+
+end MathlibExtTest.CategoryTheory.Functor.EvaluationPresentationsClients
