@@ -188,13 +188,12 @@ private noncomputable def horizontalColumnIsoOfCoordinates
     (horizontalColumnCoordinateComponent p e hL hM) (by
       intro i j hij
       by_cases hj : j ≤ -(p : ℤ)
-      · let q := horizontalColumnDegree p j
-        have hj' : j = -(p : ℤ) - q := horizontalColumnDegree_spec p j hj
+      · obtain ⟨q, hj'⟩ : ∃ q : ℕ, j = -(p : ℤ) - q :=
+          ⟨horizontalColumnDegree p j, horizontalColumnDegree_spec p j hj⟩
         have hi' : i = -(p : ℤ) - (q + 1) := by
           change i + 1 = j at hij
           omega
-        subst i
-        subst j
+        rw [hi', hj']
         simpa only [horizontalColumnCoordinateComponent_supported] using hd q
       · exact (hM j (by omega)).eq_of_tgt _ _)
 
