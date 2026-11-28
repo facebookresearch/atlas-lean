@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.CategoryTheory.Functor.EvaluationPresentations
 public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Order.Fin.Basic
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Limits.Types.Products
 public import Mathlib.CategoryTheory.Limits.Types.Colimits
@@ -52,25 +53,25 @@ abbrev productMap := CategoryTheory.Functor.evaluationProductMap F A e
 abbrev coproductMap := CategoryTheory.Functor.evaluationCoproductMap F A e
 
 example : (productMap.app 0 ≫
-    ((Pi.π (fun k => (evaluationRightAdjoint Type k).obj (A k)) 0).app 0 ≫
+    ((CategoryTheory.Limits.Pi.π (fun k => (evaluationRightAdjoint Type k).obj (A k)) 0).app 0 ≫
       (evaluationAdjunctionLeft Type (0 : I)).counit.app (A 0))) true = false := by
   have h := CategoryTheory.Functor.evaluationProductMap_recover F A e (0 : I)
   exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
 
 example : (productMap.app 1 ≫
-    ((Pi.π (fun k => (evaluationRightAdjoint Type k).obj (A k)) 1).app 1 ≫
+    ((CategoryTheory.Limits.Pi.π (fun k => (evaluationRightAdjoint Type k).obj (A k)) 1).app 1 ≫
       (evaluationAdjunctionLeft Type (1 : I)).counit.app (A 1))) true = true := by
   have h := CategoryTheory.Functor.evaluationProductMap_recover F A e (1 : I)
   exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
 
 example : (((evaluationAdjunctionRight Type (0 : I)).unit.app (A 0) ≫
-    (Sigma.ι (fun k => (evaluationLeftAdjoint Type k).obj (A k)) 0).app 0) ≫
+    (CategoryTheory.Limits.Sigma.ι (fun k => (evaluationLeftAdjoint Type k).obj (A k)) 0).app 0) ≫
       coproductMap.app 0) true = false := by
   have h := CategoryTheory.Functor.evaluationCoproductMap_recover F A e (0 : I)
   exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
 
 example : (((evaluationAdjunctionRight Type (1 : I)).unit.app (A 1) ≫
-    (Sigma.ι (fun k => (evaluationLeftAdjoint Type k).obj (A k)) 1).app 1) ≫
+    (CategoryTheory.Limits.Sigma.ι (fun k => (evaluationLeftAdjoint Type k).obj (A k)) 1).app 1) ≫
       coproductMap.app 1) true = true := by
   have h := CategoryTheory.Functor.evaluationCoproductMap_recover F A e (1 : I)
   exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
@@ -98,10 +99,11 @@ lemma coordinate_square (k : I) : φ.app k ≫ e k = e k ≫ a k := by
     ext b <;> cases b <;> rfl
 
 example : φ ≫ productMap = productMap ≫
-    Pi.map (fun k => (evaluationRightAdjoint Type k).map (a k)) :=
+    CategoryTheory.Limits.Pi.map (fun k => (evaluationRightAdjoint Type k).map (a k)) :=
   CategoryTheory.Functor.evaluationProductMap_naturality e e φ a coordinate_square
 
-example : Sigma.map (fun k => (evaluationLeftAdjoint Type k).map (a k)) ≫ coproductMap =
+example : CategoryTheory.Limits.Sigma.map
+    (fun k => (evaluationLeftAdjoint Type k).map (a k)) ≫ coproductMap =
     coproductMap ≫ φ :=
   CategoryTheory.Functor.evaluationCoproductMap_naturality e e φ a
     (fun k => coordinate_square k)
