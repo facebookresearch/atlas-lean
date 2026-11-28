@@ -66,6 +66,9 @@ variable {C : Type u} [Category.{v} C] (T : KleisliTriple C)
 category, as in Moggi, *Notions of computation and monads*, Definition 1.2. -/
 def HasMonoUnit : Prop := ∀ X, Mono (T.unit X)
 
+/- The mono requirement can be introduced and eliminated componentwise. -/
+lemma has_mono_unit_iff : T.HasMonoUnit ↔ ∀ X, Mono (T.unit X) := Iff.rfl
+
 private lemma extend_comp_of_unit {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ T.obj Z) :
     T.extend (f ≫ T.unit Y) ≫ T.extend g = T.extend (f ≫ g) := by
   rw [T.extend_comp, Category.assoc, T.unit_extend]
@@ -100,12 +103,24 @@ def toMonad : CategoryTheory.Monad C where
     change T.extend (T.unit X ≫ T.unit (T.obj X)) ≫ T.extend (𝟙 (T.obj X)) = 𝟙 (T.obj X)
     rw [T.extend_comp_of_unit, Category.comp_id, T.extend_unit]
 
-/-- **Composition in the Kleisli category of a triple.** The underlying arrow in `C` of a
-composite `f ≫ g` in `Kleisli T.toMonad` is the underlying arrow of `f` followed by the
-extension of the underlying arrow of `g`, as in Moggi, *Notions of computation and monads*,
-Definition 1.3. -/
+/- Identify Mathlib's Kleisli homs with the triple's arrows without exposing the implementation
+of `toMonad` to clients. -/
+def kleisliHomEquiv (X Y : Kleisli T.toMonad) : (X ⟶ Y) ≃ (X.of ⟶ T.obj Y.of) where
+  toFun f := f.of
+  invFun f := ⟨f⟩
+  left_inv f := by cases f; rfl
+  right_inv _ := rfl
+
+/- Under the hom equivalence, the defining identity is the triple's unit. -/
+lemma kleisli_id_of (X : Kleisli T.toMonad) :
+    T.kleisliHomEquiv X X (𝟙 X) = T.unit X.of := rfl
+
+/-- **Composition in the Kleisli category of a triple.** The hom equivalence sends a composite
+`f ≫ g` in `Kleisli T.toMonad` to the underlying arrow of `f` followed by the extension of the
+underlying arrow of `g`, as in Moggi, *Notions of computation and monads*, Definition 1.3. -/
 lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (f ≫ g).of = f.of ≫ T.extend g.of := by
+    T.kleisliHomEquiv X Z (f ≫ g) =
+      T.kleisliHomEquiv X Y f ≫ T.extend (T.kleisliHomEquiv Y Z g) := by
   have h (k : Y.of ⟶ T.obj Z.of) :
       T.extend (k ≫ T.unit (T.obj Z.of)) ≫ T.extend (𝟙 (T.obj Z.of)) = T.extend k := by
     rw [T.extend_comp_of_unit, Category.comp_id]
