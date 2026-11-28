@@ -22,23 +22,26 @@ action of `Gal(ℚ̄_p/ℚ_p)`, to
 * `B_cris^+ = A_cris[1/p]` (`PadicComplexInt.BCrisPlus.frobenius`; J.-M. Fontaine, *Le corps des
   périodes p-adiques*, Astérisque 223 (1994), Exposé II, §2.3.1 p. 78),
 * `B_cris = B_cris^+[1/t]`, where `φ(t) = p t` is a unit (`PadicComplexInt.BCris.frobenius`,
-  `PadicComplexInt.BCris.frobenius_algebraMap_logTeichmullerCrystalline`; Fontaine, *op. cit.*,
-  §2.3.4 p. 79),
+  `PadicComplexInt.BCris.frobenius_algebraMap_logTeichmullerCrystalline_epsilon`; Fontaine,
+  *op. cit.*, §2.3.4 p. 79); more generally `φ(log [u]) = p log [u]` for every `u` with `u♯ = 1`
+  (`PadicComplexInt.BCris.frobenius_algebraMap_logTeichmullerCrystalline`),
 * `B_st = B_cris[X]`, `X` standing for `log [p̃]`, with `φ(X) = p X`
   (`PadicComplexInt.BSt.frobenius`, `PadicComplexInt.BSt.frobenius_X`; Fontaine, *op. cit.*,
   §3.2.1 pp. 81–82; J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois representations*,
-  (8.1) p. 194).
+  book draft (PDF of 2022-05-26), (8.1) p. 194).
 
-The Galois equivariance is `PadicComplexInt.BCrisPlus.frobenius_galois`,
-`PadicComplexInt.BCris.frobenius_galois` and `PadicComplexInt.BSt.frobenius_galois`; on `B_st`
-it uses `σ(X) = X + log [u_σ]` and `φ(log [u_σ]) = p log [u_σ]`.
+The extension to `B_cris^+` is `ℚ_[p]`-linear because the Frobenius of `A_cris` fixes `ℤ_[p]`
+(`PadicComplexInt.BCrisPlus.map_algebraMap_of_fixes_padicInt`). The Galois equivariance is
+`PadicComplexInt.BCrisPlus.frobenius_galois`, `PadicComplexInt.BCris.frobenius_galois` and
+`PadicComplexInt.BSt.frobenius_galois`; on `B_st` it uses `σ(X) = X + log [u_σ]` and
+`φ(log [u_σ]) = p log [u_σ]`.
 
 The monodromy operator `N = -d/dX` of `B_st` (`PadicComplexInt.BSt.monodromy`) is the unique
 `B_cris`-derivation with `N(X) = -1` (`PadicComplexInt.BSt.eq_monodromy`); it satisfies
 `N φ = p φ N` (`PadicComplexInt.BSt.monodromy_frobenius`) and commutes with the Galois action
-(`PadicComplexInt.BSt.monodromy_galois`), as in Fontaine–Ouyang, Definition 8.5 and
-Proposition 8.6 p. 194. Fontaine, *op. cit.*, §§3.2.2–3.2.3 p. 82, uses the opposite sign,
-`N(log [b]) = v(b)`, which has the same two properties.
+(`PadicComplexInt.BSt.monodromy_galois`), as in Fontaine–Ouyang, book draft (PDF of 2022-05-26),
+Definition 8.5 and Proposition 8.6 p. 194. Fontaine, *op. cit.*, §§3.2.2–3.2.3 p. 82, uses the
+opposite sign, `N(log [b]) = v(b)`, which has the same two properties.
 -/
 
 @[expose] public noncomputable section
