@@ -6,7 +6,6 @@
 - [Invariance under a subgroup of the modular group](is-invariant-under.md)
 - [Modular functions](is-modular-function.md)
 - [Legendre form of the j-invariant](legendre-j.md)
-- [Formula for the Legendre j-invariant](legendre-j-apply.md)
 - [The Legendre j-invariant is invariant under inversion](legendre-j-inv.md)
 - [Coefficients of the j-function are positive](one-le-coeff-jq.md)
 - [Realizing a Laurent series as a quotient of modular forms](realize.md)

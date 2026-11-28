@@ -1,7 +1,6 @@
 # Primes with a given number of binary digits
 
 - [Primes with n binary digits](n-bit-primes.md)
-- [Membership in the n-bit primes](mem-n-bit-primes.md)
 - [n-bit primes have n binary digits](mem-n-bit-primes-iff-size.md)
 - [n-bit primes are prime](prime-of-mem-n-bit-primes.md)
 - [There are no one-bit primes](n-bit-primes-one.md)
