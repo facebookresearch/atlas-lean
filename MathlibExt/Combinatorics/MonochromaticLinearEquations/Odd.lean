@@ -47,7 +47,7 @@ namespace MetaMathlibExt
 namespace isUncommonOverIntegers_of_odd
 
 open Finset Filter
-open isUncommonOverIntegers_of_two isUncommonOverIntegers_of_not_hasCancelingPartition
+open MonochromaticLinearEquations
 
 private def residues {k p : ℕ} (x : Fin k → ℤ) : Fin k → ZMod p := fun i => x i
 
@@ -261,17 +261,17 @@ private lemma transfer_weight {k p : ℕ} [NeZero p] (a : Fin k → ℤ) (n D : 
 private lemma round_solutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r]
     (a : Fin k → ℤ) (n : ℕ) (w : ℤ → Fin r → ℝ)
     (hw : ∀ z c, 0 ≤ w z c) (hs : ∀ z, ∑ c, w z c = 1) :
-    ∃ χ : ℤ → Fin r, (((solutions a n).filter (mono χ)).card : ℝ) ≤
+    ∃ χ : ℤ → Fin r, (((solutions a n).filter (IsMonochromaticSolution χ)).card : ℝ) ≤
       (∑ x ∈ solutions a n, ∑ c, ∏ i, w (x i) c) + (repeats (solutions a n)).card := by
   classical
   let S := solutions a n
   let B := repeats S
   let G := S \ B
-  obtain ⟨χ, hχ⟩ := roundDistinctSolutions n G (fun x hx i =>
+  obtain ⟨χ, hχ⟩ := exists_colouring_round_distinct_solutions n G (fun x hx i =>
     mem_Icc.mpr ((mem_solutions.mp (mem_sdiff.mp hx).1).1 i)) (fun x hx => by
       by_contra hi
       exact (mem_sdiff.mp hx).2 (mem_repeats.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)) w hw hs
-  have cover : S.filter (mono χ) ⊆ G.filter (mono χ) ∪ B := by
+  have cover : S.filter (IsMonochromaticSolution χ) ⊆ G.filter (IsMonochromaticSolution χ) ∪ B := by
     intro x hx
     obtain ⟨hx, hm⟩ := mem_filter.mp hx
     by_cases hb : x ∈ B
@@ -279,15 +279,14 @@ private lemma round_solutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r]
     · exact mem_union_left _ (mem_filter.mpr ⟨mem_sdiff.mpr ⟨hx, hb⟩, hm⟩)
   refine ⟨χ, ?_⟩
   calc
-    _ ≤ ((G.filter (mono χ)).card : ℝ) + B.card := by
+    _ ≤ ((G.filter (IsMonochromaticSolution χ)).card : ℝ) + B.card := by
       exact_mod_cast (card_le_card cover).trans (card_union_le ..)
     _ ≤ _ := add_le_add_left (hχ.trans (sum_le_sum_of_subset_of_nonneg sdiff_subset
       (fun x _ _ => sum_nonneg fun c _ => prod_nonneg fun i _ => hw (x i) c))) _
 
 end isUncommonOverIntegers_of_odd
 
-open Finset Filter isUncommonOverIntegers_of_odd isUncommonOverIntegers_of_two
-  isUncommonOverIntegers_of_not_hasCancelingPartition in
+open Finset Filter MonochromaticLinearEquations isUncommonOverIntegers_of_odd in
 /-- **Uncommonness of odd-length equations over the integers.** Let $m \ge 1$ and let
 $a_1, \dots, a_{2m+1}$ be nonzero integers, at least one negative and at least one positive.
 Then for every $r \ge 3$ the equation $a_1x_1 + \cdots + a_{2m+1}x_{2m+1} = 0$ is
@@ -318,8 +317,7 @@ public theorem isUncommonOverIntegers_of_odd (m : ℕ) (hm : 1 ≤ m)
     intro hz
     exact ha 0 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
       ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hz) (by simpa using hlt 0))
-  obtain ⟨w, hw, hsum, hdeficit⟩ :=
-    (isUncommonOverFiniteGroup_of_odd (ZMod p) m hm a hcop r hr).exists_weights
+  obtain ⟨w, hw, hsum, hdeficit⟩ := isUncommonOverFiniteGroup_of_odd (ZMod p) m hm a hcop r hr
   let T := modularSolutions a p
   let R : ℝ := (r : ℝ) ^ (k - 1)
   let W (u : Fin k → ZMod p) := ∑ c, ∏ i, w c (u i)
@@ -345,7 +343,7 @@ public theorem isUncommonOverIntegers_of_odd (m : ℕ) (hm : 1 ≤ m)
     by_contra! h
     linarith [mul_nonpos_of_nonpos_of_nonneg h hδ.le]
   obtain ⟨D, hD⟩ := fibre_le a b h₀ hb he
-  apply (uncommon_iff a).mpr
+  apply (isUncommonOverIntegers_iff a).mpr
   refine ⟨δ / 2, by positivity, ?_⟩
   apply ((frequently_small_growth a b (by omega) (ha 0) hb he D Q).and_eventually
     (sparse_repeats hk a b ha hb he Q)).mono
@@ -380,7 +378,7 @@ public theorem isUncommonOverIntegers_of_odd (m : ℕ) (hm : 1 ≤ m)
         mul_le_mul_of_nonneg_left (transfer_weight a n D (hD n) W hW) hR.le
       _ = _ := by dsimp only [μ]; ring
   refine ⟨χ, ?_⟩
-  change R * (((solutions a n).filter (mono χ)).card : ℝ) < (1 - δ / 2) * S
+  change R * (((solutions a n).filter (IsMonochromaticSolution χ)).card : ℝ) < (1 - δ / 2) * S
   have hmono := mul_le_mul_of_nonneg_left hχ hR.le
   change R * _ ≤ R * ((∑ x ∈ solutions a n, W (residues x)) + B) at hmono
   rw [mul_add] at hmono
