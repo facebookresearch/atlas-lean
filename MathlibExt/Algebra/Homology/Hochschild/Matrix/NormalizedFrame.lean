@@ -67,7 +67,7 @@ distinguished diagonal entry b = inl(*). -/
 def cornerChainMapAt :
     chainComplex k A (ULift.{max u v w z t} M) ⟶
       chainComplex k (Matrix I I A) (ULift.{max u v w z t} (Matrix I I M)) :=
-  liftedMapAt.{t} (cornerAlgHom k A I b) (cornerLinear k I b : M →ₗ[k] Matrix I I M)
+  liftedMapAt.{t} (cornerAlgHom k A I b) (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix I I M)
     (corner_left k A M I b) (corner_right k A M I b)
 
 /-- For the coefficient Hochschild complexes over a k-algebra A
@@ -90,24 +90,24 @@ theorem cornerChainMapAt_comp_trace :
     e (m ⊗ₜ[k] PiTensorProduct.tprod k a)
   have hc : ((cornerChainMapAt.{t} k A M J).f n).hom
       (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-      ULift.up (cornerLinear k I b m.down) ⊗ₜ[k]
-        PiTensorProduct.tprod k (fun i => cornerLinear k I b (a i)) := by
+      ULift.up (Matrix.singleLinearMap k b b m.down) ⊗ₜ[k]
+        PiTensorProduct.tprod k (fun i => Matrix.singleLinearMap k b b (a i)) := by
     change ((liftedMapAt.{t} (cornerAlgHom k A I b)
-      (cornerLinear k I b : M →ₗ[k] Matrix I I M)
+      (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix I I M)
       (corner_left k A M I b) (corner_right k A M I b)).f n).hom
         (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
     simpa only [cornerAlgHom_apply] using
       (liftedMapAt_f_tprod.{_, _, _, _, _, t} (cornerAlgHom k A I b)
-        (cornerLinear k I b : M →ₗ[k] Matrix I I M)
+        (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix I I M)
         (corner_left k A M I b) (corner_right k A M I b) n m a)
   rw [hc]
   change e (traceLinearLiftAt.{t} k A M I n
-      (ULift.up (cornerLinear k I b m.down) ⊗ₜ[k]
-        PiTensorProduct.tprod k (fun i => cornerLinear k I b (a i)))) = _
+      (ULift.up (Matrix.singleLinearMap k b b m.down) ⊗ₜ[k]
+        PiTensorProduct.tprod k (fun i => Matrix.singleLinearMap k b b (a i)))) = _
   calc
     _ = generalizedTrace k I n
-        (cornerLinear k I b m.down ⊗ₜ[k]
-          PiTensorProduct.tprod k (fun i => cornerLinear k I b (a i))) := by
+        (Matrix.singleLinearMap k b b m.down ⊗ₜ[k]
+          PiTensorProduct.tprod k (fun i => Matrix.singleLinearMap k b b (a i))) := by
       rw [traceLinearLiftAt_down, coefficientUnliftEquiv_tprod]
     _ = m.down ⊗ₜ[k] PiTensorProduct.tprod k a :=
       generalizedTrace_corner_tprod k I b n m.down a
@@ -123,26 +123,27 @@ them to commute or to form scalar towers over k. -/
 theorem conjugation_coefficient_corner_entry (c : (Matrix I I A)ˣ) (m : M) (i j : I) :
     letI := Coefficients.leftModule A M I
     letI := Coefficients.rightModule A M I
-    (c.inv • (op c.val • cornerLinear k I b m)) i j =
+    (c.inv • (op c.val • Matrix.singleLinearMap k b b m)) i j =
       c.inv i b • (op (c.val b j) • m) := by
   letI := Coefficients.leftModule A M I
   letI := Coefficients.rightModule A M I
   rw [Coefficients.left_smul_apply]
-  have hz (p : I) (hp : p ≠ b) : c.inv i p • (op c.val • cornerLinear k I b m) p j = 0 := by
-    have hr : (op c.val • cornerLinear k I b m) p j = 0 := by
+  have hz (p : I) (hp : p ≠ b) :
+    c.inv i p • (op c.val • Matrix.singleLinearMap k b b m) p j = 0 := by
+    have hr : (op c.val • Matrix.singleLinearMap k b b m) p j = 0 := by
       rw [Coefficients.right_smul_apply]
       apply Finset.sum_eq_zero
       intro q hq
-      rw [cornerLinear_apply]
+      rw [Matrix.singleLinearMap_apply]
       simp only [hp, ite_false, smul_zero]
     rw [hr, smul_zero]
   rw [Fintype.sum_eq_single b hz]
-  have hz' (q : I) (hq : q ≠ b) : op (c.val q j) • cornerLinear k I b m b q = 0 := by
-    rw [cornerLinear_apply]
+  have hz' (q : I) (hq : q ≠ b) : op (c.val q j) • Matrix.singleLinearMap k b b m b q = 0 := by
+    rw [Matrix.singleLinearMap_apply]
     simp only [ite_true, hq, ite_false, smul_zero]
   rw [Coefficients.right_smul_apply]
   simp only [unop_op]
-  rw [Fintype.sum_eq_single b hz', cornerLinear_apply]
+  rw [Fintype.sum_eq_single b hz', Matrix.singleLinearMap_apply]
   simp only [ite_true]
 
 variable (μ «λ» : J → A) (h : (∑ i, μ i * «λ» i) = 1)
@@ -159,7 +160,7 @@ theorem normalizedFrame_coefficient_corner (m : M) :
     letI := Coefficients.leftModule A M I
     letI := Coefficients.rightModule A M I
     (Matrix.normalizedFrameUnit μ «λ» h).inv •
-        (op (Matrix.normalizedFrameUnit μ «λ» h).val • cornerLinear k I b m) =
+        (op (Matrix.normalizedFrameUnit μ «λ» h).val • Matrix.singleLinearMap k b b m) =
       Matrix.fromBlocks (0 : Matrix PUnit PUnit M) 0 0
         (Matrix.of (fun i j : J => «λ» i • (op (μ j) • m))) := by
   letI := Coefficients.leftModule A M I
@@ -232,7 +233,7 @@ b = inl(*), equals the block matrix with x in its PUnit×PUnit block
 and zero in the other three blocks. This equality does not require
 J to be finite. -/
 theorem normalizedFrame_corner_eq (x : A) :
-    cornerLinear k I b x = Matrix.normalizedFrameCorner (J := J) x := by
+    Matrix.singleLinearMap k b b x = Matrix.normalizedFrameCorner (J := J) x := by
   ext i j
   cases i with
   | inl i =>
@@ -240,19 +241,19 @@ theorem normalizedFrame_corner_eq (x : A) :
     cases j with
     | inl j =>
       cases j
-      simp only [cornerLinear_apply, Matrix.normalizedFrameCorner,
+      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
         Matrix.fromBlocks_apply₁₁, Matrix.of_apply, ite_true]
     | inr j =>
-      simp only [cornerLinear_apply, Matrix.normalizedFrameCorner,
+      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
         Matrix.fromBlocks_apply₁₂, Sum.inr_ne_inl, ite_false, ite_true, Matrix.zero_apply]
   | inr i =>
     cases j with
     | inl j =>
       cases j
-      simp only [cornerLinear_apply, Matrix.normalizedFrameCorner,
+      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
         Matrix.fromBlocks_apply₂₁, Sum.inr_ne_inl, ite_false, Matrix.zero_apply]
     | inr j =>
-      simp only [cornerLinear_apply, Matrix.normalizedFrameCorner,
+      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
         Matrix.fromBlocks_apply₂₂, Sum.inr_ne_inl, ite_false, Matrix.zero_apply]
 
 /-- For a k-algebra A, finite J and μ, λ : J → A with
@@ -291,17 +292,17 @@ theorem normalizedFrameChainMapAt_down_tprod
     Matrix.of (fun i l => «λ» i * a j * μ l)
   have hc : ((cornerChainMapAt.{t} k A M J).f n).hom
       (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-      ULift.up (cornerLinear k I b m) ⊗ₜ[k]
+      ULift.up (Matrix.singleLinearMap k b b m) ⊗ₜ[k]
         PiTensorProduct.tprod k (fun j => cornerAlgHom k A I b (a j)) := by
     change ((liftedMapAt.{t} (cornerAlgHom k A I b)
-      (cornerLinear k I b : M →ₗ[k] Matrix I I M)
+      (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix I I M)
       (corner_left k A M I b) (corner_right k A M I b)).f n).hom
         (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
     exact liftedMapAt_f_tprod.{_, _, _, _, _, t} (cornerAlgHom k A I b)
-      (cornerLinear k I b : M →ₗ[k] Matrix I I M)
+      (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix I I M)
       (corner_left k A M I b) (corner_right k A M I b) n (ULift.up m) a
   have hm : Conjugation.coefficientMap
-      (M := ULift.{max u v w z t} (Matrix I I M)) k c (ULift.up (cornerLinear k I b m)) =
+      (M := ULift.{max u v w z t} (Matrix I I M)) k c (ULift.up (Matrix.singleLinearMap k b b m)) =
       ULift.up (Matrix.fromBlocks (0 : Matrix PUnit PUnit M) 0 0 BM) := by
     rw [Conjugation.coefficientMap_apply]
     apply ULift.ext
@@ -311,21 +312,21 @@ theorem normalizedFrameChainMapAt_down_tprod
     normalizedFrame_algebra_corner k A J μ «λ» h (a j)
   have hconj : ((Conjugation.chainMap
       (M := ULift.{max u v w z t} (Matrix I I M)) k c).f n).hom
-        (ULift.up (cornerLinear k I b m) ⊗ₜ[k]
+        (ULift.up (Matrix.singleLinearMap k b b m) ⊗ₜ[k]
           PiTensorProduct.tprod k (fun j => cornerAlgHom k A I b (a j))) =
       ULift.up (Matrix.fromBlocks (0 : Matrix PUnit PUnit M) 0 0 BM) ⊗ₜ[k]
         PiTensorProduct.tprod k (fun j =>
             Matrix.fromBlocks (0 : Matrix PUnit PUnit A) 0 0 (BA j)) := by
     have hPure := Conjugation.degreeMap_tprod
       (M := ULift.{max u v w z t} (Matrix I I M)) k c n
-      (ULift.up (cornerLinear k I b m))
+      (ULift.up (Matrix.singleLinearMap k b b m))
       (fun j => cornerAlgHom k A I b (a j))
     have hWord : (fun j => Conjugation.algebraMap k c (cornerAlgHom k A I b (a j))) =
         (fun j => Matrix.fromBlocks (0 : Matrix PUnit PUnit A) 0 0 (BA j)) :=
       funext ha
     change Conjugation.degreeMap
       (M := ULift.{max u v w z t} (Matrix I I M)) k c n
-        (ULift.up (cornerLinear k I b m) ⊗ₜ[k]
+        (ULift.up (Matrix.singleLinearMap k b b m) ⊗ₜ[k]
           PiTensorProduct.tprod k (fun j => cornerAlgHom k A I b (a j))) = _
     exact hPure.trans ((congrArg
       (fun y : ULift.{max u v w z t} (Matrix I I M) => y ⊗ₜ[k]
