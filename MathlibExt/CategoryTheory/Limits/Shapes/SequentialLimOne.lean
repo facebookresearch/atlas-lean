@@ -65,8 +65,8 @@ noncomputable def sequentialProductMap
 
 /-- Projection equation for a product map of towers.
 
-For α : A → B and n : ℕ, the componentwise product map satisfies P(α) ≫ π_B,n = π_A,n ≫ α_n,
-where P_A and P_B are the countable products of the tower objects. -/
+In a category with countable products, a tower map α : A → B has P(α) ≫ π_B,n = π_A,n ≫ α_n
+for each n : ℕ. Here P_A and P_B are the products of the tower objects. -/
 @[reassoc (attr := simp)]
 theorem sequentialProductMap_π
     {A B : ℕᵒᵖ ⥤ C} [HasCountableProducts C]
@@ -103,8 +103,8 @@ theorem sequentialProductMap_comp
 
 /-- Map from an inverse limit to its tower product.
 
-For a tower A with a chosen limit and countable product P_A, define L_A : limit A → P_A by its
-coordinates L_A ≫ π_A,n = limit.π A (op n). -/
+In a category with countable products, let A be a tower with a chosen limit. Define the map
+L_A : limit A → P_A by its coordinates L_A ≫ π_A,n = limit.π A (op n). -/
 noncomputable def sequentialLimitToProduct
     (A : ℕᵒᵖ ⥤ C) [HasCountableProducts C] [HasLimit A] :
     limit A ⟶ sequentialProduct A :=
@@ -112,8 +112,8 @@ noncomputable def sequentialLimitToProduct
 
 /-- Coordinates of the inverse-limit map to a product.
 
-For a tower A with chosen limit and countable product, the n-th projection of L_A : limit A →
-P_A is the limit leg: L_A ≫ π_A,n = limit.π A (op n). -/
+For a tower A with a chosen limit in a category with countable products, the n-th projection
+of L_A : limit A → P_A is the limit leg: L_A ≫ π_A,n = limit.π A (op n). -/
 @[reassoc (attr := simp)]
 theorem sequentialLimitToProduct_π
     (A : ℕᵒᵖ ⥤ C) [HasCountableProducts C] [HasLimit A] (n : ℕ) :
@@ -123,9 +123,9 @@ theorem sequentialLimitToProduct_π
 
 /-- Naturality of inverse-limit inclusion into tower products.
 
-For a tower map α : A → B, with limits and countable products of both towers defined, L_A ≫
-P(α) = limMap(α) ≫ L_B. Thus the product of the level maps commutes with the induced map of
-inverse limits. -/
+In a category with countable products, let α : A → B be a map between towers whose limits
+exist. Then L_A ≫ P(α) = limMap(α) ≫ L_B, so the product of the level maps commutes with the
+induced map of inverse limits. -/
 @[reassoc]
 theorem sequentialLimitToProduct_naturality
     {A B : ℕᵒᵖ ⥤ C} [HasCountableProducts C]
@@ -138,9 +138,9 @@ theorem sequentialLimitToProduct_naturality
 
 /-- Monomorphism from an inverse limit to its tower product.
 
-For a tower A with chosen limit and countable product, the canonical coordinate map L_A :
-limit A → P_A is monic. Equality after L_A implies equality after every limit projection and
-hence equality of maps into the limit. -/
+For a tower A with a chosen limit in a category with countable products, the coordinate map
+L_A : limit A → P_A is monic. Equality after L_A implies equality after every limit projection
+and hence equality of maps into the limit. -/
 noncomputable instance sequentialLimitToProduct_mono
     (A : ℕᵒᵖ ⥤ C) [HasCountableProducts C] [HasLimit A] :
     Mono (sequentialLimitToProduct A) := by
@@ -378,8 +378,8 @@ noncomputable def sequentialLimitShortComplex
 
 /-- First map of the inverse-limit short complex.
 
-For a tower A with chosen limit and countable product in a preadditive category, the first map
-of sequentialLimitShortComplex A is L_A : limit A → P_A, determined by the limit projections. -/
+For a tower A with a chosen limit in a preadditive category with countable products, the first
+map of sequentialLimitShortComplex A is L_A : limit A → P_A, given by the limit projections. -/
 @[simp]
 theorem sequentialLimitShortComplex_f
     (A : ℕᵒᵖ ⥤ C) [HasLimit A] :
@@ -388,7 +388,7 @@ theorem sequentialLimitShortComplex_f
 
 /-- Second map of the inverse-limit short complex.
 
-For a tower A with chosen limit and countable product in a preadditive category, the second
+For a tower A with a chosen limit in a preadditive category with countable products, the second
 map of sequentialLimitShortComplex A is d_A : P_A → P_A, the identity-minus-shift difference. -/
 @[simp]
 theorem sequentialLimitShortComplex_g

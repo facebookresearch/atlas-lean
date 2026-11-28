@@ -40,25 +40,9 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 
-/-- The equivalence that lists the even indices before the odd indices. -/
-abbrev parityIndexEquiv : ℕ ⊕ ℕ ≃ ℕ :=
-  Equiv.natSumNatEquivNat
-
-/-- The even summand of the parity index equivalence sends m to 2m. -/
-@[simp]
-theorem parityIndexEquiv_inl (m : ℕ) :
-    parityIndexEquiv (Sum.inl m) = 2 * m := by
-  simp [parityIndexEquiv]
-
-/-- The odd summand of the parity index equivalence sends m to 2m + 1. -/
-@[simp]
-theorem parityIndexEquiv_inr (m : ℕ) :
-    parityIndexEquiv (Sum.inr m) = 2 * m + 1 := by
-  simp [parityIndexEquiv]
-
 /-- The objects of a tower indexed through the parity equivalence. -/
 abbrev parityTowerFamily (A : ℕᵒᵖ ⥤ C) : ℕ ⊕ ℕ → C :=
-  fun i ↦ A.obj (op (parityIndexEquiv i))
+  fun i ↦ A.obj (op (Equiv.natSumNatEquivNat i))
 
 /-- The even objects of a tower. -/
 abbrev parityEvenFamily (A : ℕᵒᵖ ⥤ C) (m : ℕ) : C :=
@@ -100,9 +84,9 @@ variable [Preadditive C] [HasCountableProducts C] [HasBinaryBiproducts C]
 /-- Reassemble the even and odd products into the sequential product. -/
 noncomputable def parityProductIso (A : ℕᵒᵖ ⥤ C) :
     parityProduct A ≅ sequentialProduct A := by
-  letI : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ parityIndexEquiv.symm
+  letI : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ Equiv.natSumNatEquivNat.symm
   let f : ℕ → C := fun n ↦ A.obj (op n)
-  let pf : ℕ ⊕ ℕ → C := f ∘ parityIndexEquiv
+  let pf : ℕ ⊕ ℕ → C := f ∘ Equiv.natSumNatEquivNat
   let toSum : parityProduct A ⟶ ∏ᶜ pf :=
     Pi.lift fun
       | Sum.inl m => biprod.fst ≫ Pi.π (parityEvenFamily A) m
@@ -125,7 +109,7 @@ noncomputable def parityProductIso (A : ℕᵒᵖ ⥤ C) :
       inv_hom_id := by
         apply Pi.hom_ext
         rintro (m | m) <;> simp [toSum, fromSum] }
-  exact splitIso ≪≫ Pi.reindex parityIndexEquiv f
+  exact splitIso ≪≫ Pi.reindex Equiv.natSumNatEquivNat f
 /-- The unsigned parity comparison sends the even coordinate at 2m to the m-th even-factor
 projection. -/
 @[reassoc (attr := simp)]
@@ -133,9 +117,9 @@ theorem parityProductIso_hom_even_π (A : ℕᵒᵖ ⥤ C) (m : ℕ) :
     (parityProductIso A).hom ≫
         Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m) =
       biprod.fst ≫ Pi.π (parityEvenFamily A) m := by
-  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ parityIndexEquiv.symm
+  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ Equiv.natSumNatEquivNat.symm
   change (parityProductIso A).hom ≫
-      Pi.π (fun n : ℕ ↦ A.obj (op n)) (parityIndexEquiv (Sum.inl m)) =
+      Pi.π (fun n : ℕ ↦ A.obj (op n)) (Equiv.natSumNatEquivNat (Sum.inl m)) =
     biprod.fst ≫ Pi.π (parityEvenFamily A) m
   dsimp [parityProductIso]
   rw [Category.assoc, Pi.reindex_hom_π]
@@ -148,9 +132,9 @@ theorem parityProductIso_hom_odd_π (A : ℕᵒᵖ ⥤ C) (m : ℕ) :
     (parityProductIso A).hom ≫
         Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1) =
       biprod.snd ≫ Pi.π (parityOddFamily A) m := by
-  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ parityIndexEquiv.symm
+  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ Equiv.natSumNatEquivNat.symm
   change (parityProductIso A).hom ≫
-      Pi.π (fun n : ℕ ↦ A.obj (op n)) (parityIndexEquiv (Sum.inr m)) =
+      Pi.π (fun n : ℕ ↦ A.obj (op n)) (Equiv.natSumNatEquivNat (Sum.inr m)) =
     biprod.snd ≫ Pi.π (parityOddFamily A) m
   dsimp [parityProductIso]
   rw [Category.assoc, Pi.reindex_hom_π]
@@ -269,8 +253,8 @@ comparison followed by the standard sequential difference. -/
 theorem parityDifference_comp_signIso (A : ℕᵒᵖ ⥤ C) :
     parityDifference A ≫ (paritySignIso A).hom =
       (parityProductIso A).hom ≫ sequentialDifference A := by
-  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ parityIndexEquiv.symm
-  let e := Pi.reindex parityIndexEquiv (fun n : ℕ ↦ A.obj (op n))
+  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ Equiv.natSumNatEquivNat.symm
+  let e := Pi.reindex Equiv.natSumNatEquivNat (fun n : ℕ ↦ A.obj (op n))
   apply (cancel_mono e.inv).1
   apply Pi.hom_ext
   rintro (m | m)
