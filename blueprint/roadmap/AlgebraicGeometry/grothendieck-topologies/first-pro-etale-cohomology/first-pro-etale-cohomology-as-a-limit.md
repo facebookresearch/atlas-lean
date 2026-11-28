@@ -62,10 +62,8 @@ item 3).
 
 ## Sources
 
-- B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, Astérisque 369 (2015), 99–201:
-  Lemma 4.2.12, p. 139; Definition 5.6.1 and Proposition 5.6.2, p. 155, with the proof of
-  Proposition 5.6.2, pp. 155–156; Lemma 6.8.2 (1) and its proof, p. 181. Also read in
-  arXiv:1309.1198v2, <https://arxiv.org/abs/1309.1198v2>, with the same numbering: Lemma 4.2.12, p.
-  30; Proposition 5.6.2 and its proof, p. 41; Lemma 6.8.2 (1) and its proof, pp. 58–59.
+- B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, arXiv:1309.1198v2, <https://arxiv.org/abs/1309.1198v2>: Lemma 4.2.12, p. 30; Proposition 5.6.2 and its proof, p. 41; Lemma 6.8.2 (1) and its proof,
+  pp. 58–59. Published in Astérisque 369 (2015), 99–201 (the published version not read; the page
+  numbers above are those of the arXiv version).
 - The Stacks Project, Tag 07KY (Lemma 15.88.10), <https://stacks.math.columbia.edu/tag/07KY>, and Tag
   07KW (Lemma 15.88.1), <https://stacks.math.columbia.edu/tag/07KW>.
