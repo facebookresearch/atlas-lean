@@ -20,6 +20,8 @@ it is decidable does not depend on the finite generating set: if $\mathcal{B}$ l
 and tileability for tile sets on $\mathcal{A}$ is decidable, then so is tileability for tile sets on $\mathcal{B}$. In
 particular a finitely generated subgroup of a group with decidable domino problem has a decidable domino problem.
 
+This is the [domino problem of a finitely generated group](../../../../GroupTheory/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md) $\mathrm{DP}(G)$ in its Wang-tile form: Wang tilings are subshifts of finite type (Section 1.4 of the source). Taking the generating set $S = \mathcal{A}$, a tile set $\tau$ gives the instance on the alphabet $\tau$ that forbids, for each $g \in \mathcal{A}$, the pattern codings $\{(\varepsilon, t), (g, t')\}$ with $t(g, +) \neq t'(g, -)$; its subshift is the set of valid tilings by $\tau$, so $\tau$ tiles $G$ exactly when this instance is not in $\mathrm{DP}(G)$. Conversely, the source notes that tile sets given by finitely many allowed patterns convert to equivalent Wang tile sets, so the two problems have the same decidability. $\mathrm{DP}(G)$ is the set of instances with empty subshift, so hardness statements about tileability, such as those for nonemptiness, refer to its complement. Symbolic dynamics states the same notion for subshifts of finite type ([Domino problem of a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/domino-problem-of-a-group.md)).
+
 For $G = \mathbb{Z}^2 = \langle a, b \mid ab = ba \rangle$ and $\mathcal{A} = \{a, b\}$ these are the classical
 [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md), and the domino problem is the
 [tiling problem](../the-tiling-problem-is-undecidable.md). Virtually free groups have a decidable domino problem,
@@ -28,6 +30,7 @@ and a finitely presented group with undecidable word problem has an undecidable 
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
+- [Domino problem of a finitely generated group](../../../../GroupTheory/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -36,4 +39,4 @@ None.
 
 ## Sources
 
-- N. Aubrun and J. Kari, "Tiling problems on Baumslag-Solitar groups", in *Machines, Computations and Universality (MCU 2013)*, Electronic Proceedings in Theoretical Computer Science 128, pp. 35–46, 2013, doi:10.4204/EPTCS.128.12; numbering of the version arXiv:1309.1266v1: Section 1 (Cayley graphs, Wang tiles on a finite subset of a group, valid tilings, the domino problem in Section 1.3, Theorem 1 on the choice of generators) and the unnumbered introduction (virtually free groups, word problem).
+- N. Aubrun and J. Kari, "Tiling problems on Baumslag-Solitar groups", in *Machines, Computations and Universality (MCU 2013)*, Electronic Proceedings in Theoretical Computer Science 128, pp. 35–46, 2013, doi:10.4204/EPTCS.128.12; numbering of the version arXiv:1309.1266v1: Section 1 (Cayley graphs, Wang tiles on a finite subset of a group, valid tilings, the domino problem in Section 1.3, Theorem 1 on the choice of generators, and Section 1.4 on tilings as subshifts of finite type) and the unnumbered introduction (virtually free groups, word problem).
