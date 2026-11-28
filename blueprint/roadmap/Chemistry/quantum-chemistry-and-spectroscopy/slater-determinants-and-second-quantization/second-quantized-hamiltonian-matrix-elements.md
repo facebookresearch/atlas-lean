@@ -1,6 +1,38 @@
 # Matrix elements of the second-quantized Hamiltonian
 
-On each sector with $N\ge1$ particles, the second-quantized electronic Hamiltonian has exactly the energy-form matrix elements between the corresponding Slater determinants.
+On each sector with $N\ge1$ particles, the second-quantized electronic Hamiltonian of smooth, rapidly decaying orthonormal orbitals has the matrix elements of the electronic Hamiltonian between the corresponding Slater determinants. The full energy-form statement for admissible orbitals, under Expansion, remains mandatory for this page.
+
+The operator statement below is its source-facing specialization and does not by itself complete the page.
+
+Fix nuclei and a finite orthonormal family $\varphi_1,\dots,\varphi_M$ of spin-orbitals whose spin components are Schwartz functions on $\mathbb R^3$, and let $\hat H$ be the second-quantized electronic Hamiltonian built from them (without $V_{NN}$). For $1\le N\le M$ and an occupation vector $n$ with $\sum_jn_j=N$, let $\Phi_n$ be the Slater determinant of the occupied orbitals in increasing order. Then for all such $n,n'$
+
+$$
+\langle n|\hat H|n'\rangle=\langle\Phi_n,\hat H_{\mathrm{el}}\Phi_{n'}\rangle,
+$$
+
+where $\hat H_{\mathrm{el}}$ is the clamped-nuclei electronic Hamiltonian. The determinants $\Phi_n$ form an orthonormal basis of their span $V_N$, so the restriction of $\hat H$ to the $N$-particle sector of $\mathcal F_M$ is unitarily equivalent to the compression of $\hat H_{\mathrm{el}}$ to $V_N$. It identifies only this compression, not an invariant subspace of the continuum problem. If $V_{NN}$ is added, it is added on both sides.
+
+## Context
+
+Undergraduate/graduate. This justifies replacing the electronic problem in a finite basis by a finite matrix problem on qubits. The configuration-interaction and Møller–Plesset pages use the required form-domain statement under Expansion for general admissible orbital families.
+
+## Depends on
+
+- [Second-quantized electronic Hamiltonian](second-quantized-electronic-hamiltonian.md)
+- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
+- [Energy form of Slater determinants](energy-form-of-slater-determinants.md)
+
+## Proof depends on
+
+- [Canonical anticommutation relations](../../../Physics/quantum-mechanics/finite-fermionic-fock-space/canonical-anticommutation-relations.md)
+
+## Expansion
+
+Orthonormality of the $\Phi_n$: the overlap of two determinants is the determinant of orbital overlaps, which is $1$ for equal occupation sets and has a zero row otherwise. Compute $\langle n|a_p^\dagger a_q|n'\rangle$ and $\langle n|a_p^\dagger a_q^\dagger a_ra_s|n'\rangle$ with the anticommutation relations: they vanish unless $n'$ differs from $n$ in at most one, respectively two, occupied orbitals. In the surviving cases the parity signs from moving operators past occupied lower modes equal the signs from sorting the replaced rows of the determinant into increasing order, and with $h_{pqrs}=g_{pqsr}$ and the pair factor $\frac12$ the coefficients reproduce the Slater–Condon expressions of the energy-form page with $h_{pq}$ and $g_{pqrs}$. The operator statement then follows from the operator statement of the energy-form page, since for Schwartz orbitals the one-electron form $h_{pq}$ of the second-quantized Hamiltonian equals the operator integral by integration by parts.
+
+### Required form-domain statement retained for expansion
+
+This statement is part of this page and is required. A formalization that proves only the operator statement above, or any Schwartz-only version, does not complete this page and does not acquire credit for it; it may be linked as this page only once the following statement is proved. The configuration-interaction and Møller–Plesset pages use it for general admissible orbital families.
 
 Fix nuclei and a finite orthonormal family $\varphi_1,\dots,\varphi_M$ of admissible spin-orbitals with finite pair integrals, and let $\hat H$ be the second-quantized electronic Hamiltonian built from them (without $V_{NN}$). For $1\le N\le M$ and an occupation vector $n$ with $\sum_jn_j=N$, let $\Phi_n$ be the Slater determinant of the occupied orbitals in increasing order. Then for all such $n,n'$
 
@@ -10,22 +42,11 @@ $$
 
 where $\mathcal E_R$ is the electronic energy form. The determinants $\Phi_n$ form an orthonormal basis of their span $V_N$, so the restriction of $\hat H$ to the $N$-particle sector of $\mathcal F_M$ is unitarily equivalent to the matrix of $\mathcal E_R$ on $V_N$ (the finite compression of the form). It identifies only this compression, not an invariant subspace of the continuum problem. If $V_{NN}$ is added, it is added on both sides.
 
-## Context
+For Schwartz orbitals $\mathcal E_R$ is the operator pairing, so the operator statement is the instance of this statement for Schwartz orbitals; it does not imply this one.
 
-Undergraduate/graduate. This justifies replacing the electronic problem in a finite basis by a finite matrix problem on qubits.
+Proof: the same sign bookkeeping, with the coefficients taken from the required form-domain statement of the energy-form page.
 
-## Depends on
-
-- [Second-quantized electronic Hamiltonian](second-quantized-electronic-hamiltonian.md)
-- [Energy form of Slater determinants](energy-form-of-slater-determinants.md)
-
-## Proof depends on
-
-- [Canonical anticommutation relations](../../../Physics/quantum-mechanics/finite-fermionic-fock-space/canonical-anticommutation-relations.md)
-
-## Expansion
-
-Orthonormality of the $\Phi_n$: the overlap of two determinants is the determinant of orbital overlaps, which is $1$ for equal occupation sets and has a zero row otherwise. Compute $\langle n|a_p^\dagger a_q|n'\rangle$ and $\langle n|a_p^\dagger a_q^\dagger a_ra_s|n'\rangle$ with the anticommutation relations: they vanish unless $n'$ differs from $n$ in at most one, respectively two, occupied orbitals. In the surviving cases the parity signs from moving operators past occupied lower modes equal the signs from sorting the replaced rows of the determinant into increasing order, and the coefficients reproduce the Slater–Condon expressions with $h_{pq}$ and $g_{pqrs}=h_{pqsr}$ given by the energy-form lemma. Provenance: the lecture notes show that the second-quantized one-electron operator has the same matrix elements between determinants as the first-quantized one and state the two-electron analogue, leaving its proof as an exercise; Cao and coauthors give the finite-basis Hamiltonian with integrals (102)–(103). The statement for admissible orbitals in the form sense is this page's translation of that correspondence, obtained with the energy-form lemma as above.
+Provenance: the lecture notes show that the second-quantized one-electron operator has the same matrix elements between determinants as the first-quantized one and state the two-electron analogue, leaving its proof as an exercise; Cao and coauthors give the finite-basis Hamiltonian in their Eq. (101) with integrals as in their Eq. (103), the kinetic sign being that of their Eqs. (6) and (100) and of Whitfield and coauthors' Eq. (3), not the plus sign printed in their Eq. (102). The operator statement is that correspondence on a precise class of orbitals; the form-domain statement, for admissible orbitals in the form sense, is this page's translation of it, obtained with the required form-domain statement of the energy-form page as above.
 
 ## Sources
 
