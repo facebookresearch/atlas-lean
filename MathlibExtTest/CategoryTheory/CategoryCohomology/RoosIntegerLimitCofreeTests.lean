@@ -107,9 +107,18 @@ example : threeClass ≠ 0 := by
 
 example : ((roosCyclesLimitIso M).hom ≫ limit.π M i).hom (zeroCycle.hom 3) = (3 : ℤ) := by
   have h : zeroCycle ≫ (roosCyclesLimitIso M).hom ≫ limit.π M i = 𝟙 N := by
-    rw [roosCyclesLimitIso_hom_π, ← Category.assoc, zeroCycle_i]
-    change intoLimit ≫ roosLimitToZero M ≫ roosπ M (ComposableArrows.mk₀ (op i)) = 𝟙 N
-    rw [roosLimitToZero_π, intoLimit_π]
+    let p : (roosComplex M).X 0 ⟶ N := roosπ M (ComposableArrows.mk₀ (op i))
+    have hc : (roosCyclesLimitIso M).hom ≫ limit.π M i =
+        (roosComplex M).iCycles 0 ≫ p := roosCyclesLimitIso_hom_π M i
+    have hp : roosLimitToZero M ≫ p = limit.π M i := roosLimitToZero_π M _
+    calc
+      _ = zeroCycle ≫ ((roosComplex M).iCycles 0 ≫ p) :=
+        congrArg (fun f => zeroCycle ≫ f) hc
+      _ = (zeroCycle ≫ (roosComplex M).iCycles 0) ≫ p := (Category.assoc _ _ _).symm
+      _ = zeroCochain ≫ p := congrArg (fun f => f ≫ p) zeroCycle_i
+      _ = intoLimit ≫ (roosLimitToZero M ≫ p) := Category.assoc _ _ _
+      _ = intoLimit ≫ limit.π M i := congrArg (fun f => intoLimit ≫ f) hp
+      _ = 𝟙 N := intoLimit_π
   exact congrArg (fun f : N ⟶ N => f.hom (3 : ℤ)) h
 
 private abbrev V : Discrete I ⥤ C := (Functor.const (Discrete I)).obj N
