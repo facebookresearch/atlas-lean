@@ -97,15 +97,22 @@ private lemma evaluateBase_y01 : evaluateBase y01 = Matrix.single 0 1 (1 : T) :=
   rw [evaluateBase_generator]
   ext i j
   simp only [e01, Matrix.map_apply, Matrix.single_apply, apply_ite, map_one, map_zero]
+  by_cases hij : (0 : Fin 2) = i ∧ (1 : Fin 2) = j
+  · simp only [if_pos hij]
+  · simp only [if_neg hij]
 
 private lemma evaluateBase_y10 : evaluateBase y10 = Matrix.single 1 0 (1 : T) := by
   rw [evaluateBase_generator]
   ext i j
   simp only [e10, Matrix.map_apply, Matrix.single_apply, apply_ite, map_one, map_zero]
+  by_cases hij : (1 : Fin 2) = i ∧ (0 : Fin 2) = j
+  · simp only [if_pos hij]
+  · simp only [if_neg hij]
 
 private lemma seven_action : (7 : S) • (1 : T) = 1 := by
   change quotient (7 : S) * (1 : T) = 1
-  norm_num [quotient]
+  rw [map_natCast]
+  decide
 
 private lemma K_x01 : K x01 = y01 := by
   rw [Bialgebra.TensorProduct.cancelBaseChange_tmul, seven_action]
@@ -130,8 +137,10 @@ private def crossCoefficient : Y ⊗[T] Y →ₗ[T] T :=
 
 private lemma crossCoefficient_tmul (a b : Y) :
     crossCoefficient (a ⊗ₜ[T] b) = evaluateBase a 0 1 * evaluateBase b 1 0 := by
-  simp only [crossCoefficient, LinearMap.comp_apply, TensorProduct.map_tmul,
-    LinearMap.mul'_apply, entry, LinearMap.proj_apply, AlgHom.toLinearMap_apply]
+  change (LinearMap.mul' T T)
+    ((TensorProduct.map (entry 0 1) (entry 1 0)) (a ⊗ₜ[T] b)) = _
+  rw [TensorProduct.map_tmul]
+  rfl
 
 private lemma comul_generator (m : M) :
     Coalgebra.comul (R := T) ((1 : T) ⊗ₜ[ℤ] UniversalEnvelopingAlgebra.ι ℤ m) =
@@ -183,10 +192,10 @@ private def FST : X →ₐc[T] X :=
 example : ¬ Module.Flat ℤ S := by
   intro h
   letI : Module.Flat ℤ S := h
-  letI : IsTorsionFree ℤ S := Module.Flat.isTorsionFree
-  have hzero : (12 : ℤ) • (1 : S) = 0 := by norm_num
-  have hbad := (smul_eq_zero.mp hzero).resolve_left (by norm_num : (12 : ℤ) ≠ 0)
-  exact (by norm_num : (1 : S) ≠ 0) hbad
+  letI : Module.IsTorsionFree ℤ S := Module.Flat.isTorsionFree
+  have hzero : (12 : ℤ) • (1 : S) = 0 := by decide
+  have hbad := (smul_eq_zero.mp hzero).resolve_left (by decide : (12 : ℤ) ≠ 0)
+  exact (by decide : (1 : S) ≠ 0) hbad
 
 example : K x01 = y01 := K_x01
 
@@ -195,8 +204,9 @@ example : K ((2 : T) ⊗ₜ[S]
     (2 : T) ≠ 0 ∧ (3 : T) ≠ 0 := by
   have hscalar : (3 : S) • (2 : T) = 0 := by
     change quotient (3 : S) * (2 : T) = 0
-    norm_num [quotient]
-  refine ⟨?_, by norm_num, by norm_num⟩
+    rw [map_natCast]
+    decide
+  refine ⟨?_, by decide, by decide⟩
   rw [Bialgebra.TensorProduct.cancelBaseChange_tmul, hscalar, TensorProduct.zero_tmul]
 
 example : K.symm y01 =
@@ -211,7 +221,8 @@ example : x01 ≠ 0 := by
   intro h
   have hv := congrArg (fun x : X => evaluateBase (K x) 0 1) h
   rw [K_x01, evaluateBase_y01, map_zero, map_zero] at hv
-  norm_num [Matrix.single_apply] at hv
+  simp only [Matrix.single_apply, if_pos (by decide : (0 : Fin 2) = 0 ∧ (1 : Fin 2) = 1)] at hv
+  exact (by decide : (1 : T) ≠ 0) hv
 
 example : evaluateBase (K (x01 * x10)) 0 0 = 1 := by
   rw [map_mul, K_x01, K_x10]
@@ -224,8 +235,13 @@ example : evaluateBase (K (x10 * x01)) 0 0 = 0 := by
 example : x01 * x10 ≠ x10 * x01 := by
   intro h
   have hv := congrArg (fun x : X => evaluateBase (K x) 0 0) h
-  rw [map_mul, map_mul, K_x01, K_x10, product_entry, reverse_entry] at hv
-  exact (by decide : (1 : T) ≠ 0) hv
+  have hp : evaluateBase (K (x01 * x10)) 0 0 = 1 := by
+    rw [map_mul, K_x01, K_x10]
+    exact product_entry
+  have hr : evaluateBase (K (x10 * x01)) 0 0 = 0 := by
+    rw [map_mul, K_x10, K_x01]
+    exact reverse_entry
+  exact (by decide : (1 : T) ≠ 0) (hp.symm.trans (hv.trans hr))
 
 example : Coalgebra.counit (R := T) (K x01) = 0 := by
   rw [K_x01]
@@ -242,11 +258,17 @@ example : crossCoefficient
   exact product_crossCoefficient
 
 example : evaluateBase (K (HopfAlgebra.antipode T x01)) 0 1 = 5 := by
-  rw [K.toBialgHom.map_antipode, K_x01, antipode_generator, map_neg, evaluateBase_y01]
-  norm_num [Matrix.neg_apply, Matrix.single_apply]
+  have hk : K (HopfAlgebra.antipode T x01) = HopfAlgebra.antipode T (K x01) :=
+    BialgHom.map_antipode (R := T) (A := X) (B := Y) (K.toBialgHom : X →ₐc[T] Y) x01
+  rw [hk, K_x01, antipode_generator, map_neg, evaluateBase_y01]
+  norm_num [Matrix.neg_apply, Matrix.single_apply] <;> decide
 
 example : evaluateBase (K (HopfAlgebra.antipode T (x01 * x10))) 1 1 = 1 := by
-  rw [K.toBialgHom.map_antipode, map_mul, K_x01, K_x10,
+  have hk : K (HopfAlgebra.antipode T (x01 * x10)) =
+      HopfAlgebra.antipode T (K (x01 * x10)) :=
+    BialgHom.map_antipode (R := T) (A := X) (B := Y)
+      (K.toBialgHom : X →ₐc[T] Y) (x01 * x10)
+  rw [hk, map_mul, K_x01, K_x10,
     HopfAlgebra.antipode_mul_antidistrib, antipode_generator, antipode_generator, neg_mul_neg,
     map_mul, evaluateBase_y10, evaluateBase_y01, Matrix.single_mul_single_same]
   norm_num [Matrix.single_apply]

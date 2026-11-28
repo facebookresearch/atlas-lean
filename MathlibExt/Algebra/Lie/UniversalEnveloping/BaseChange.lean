@@ -62,12 +62,14 @@ private theorem one_tmul_ι_mem (x : L) : (1 : S) ⊗ₜ[R] ι R x ∈ P := by
 
 private theorem tensor_ι_mem (z : SL) :
     TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z ∈ P := by
+  letI : LieRing B := LieRing.ofAssociativeRing
+  letI : LieAlgebra S B := LieAlgebra.ofAssociativeAlgebra
   refine z.inductionOn ?_ ?_
   · intro s x
     have h := (Bialgebra.primitiveLieSubalgebra S B).smul_mem s
       (one_tmul_ι_mem R S L x)
     simpa only [TensorProduct.AlgebraTensorModule.lTensor_tmul,
-      TensorProduct.smul_tmul', smul_eq_mul, mul_one] using h
+      TensorProduct.smul_tmul', smul_eq_mul, mul_one] using! h
   · intro z z' hz hz'
     simpa only [map_add] using (Bialgebra.primitiveLieSubalgebra S B).add_mem hz hz'
 
@@ -101,20 +103,21 @@ private theorem tensor_ι_lie (z z' : SL) :
 
 For U = U_R(L) and B = S ⊗[R] U, the S-linear extension of ι_R sends S ⊗[R] L into the
 primitive Lie subalgebra of B. It gives an S-Lie map with value s ⊗ x ↦ s ⊗ ι_R(x). -/
-def baseChangePrimitive : SL →ₗ⁅S⁆ P where
-  toLinearMap :=
+def baseChangePrimitive : SL →ₗ⁅S⁆ P := by
+  letI : LieRing B := LieRing.ofAssociativeRing
+  letI : LieAlgebra S B := LieAlgebra.ofAssociativeAlgebra
+  refine { toLinearMap :=
     (TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap).codRestrict
       (Bialgebra.primitiveLieSubalgebra S B).toSubmodule
-      (by intro z; exact tensor_ι_mem R S L z)
-  map_lie' := by
-    intro z z'
-    apply Subtype.ext
-    change TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap ⁅z, z'⁆ =
-      TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z *
-          TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' -
-        TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' *
-          TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z
-    exact tensor_ι_lie R S L z z'
+      (by intro z; exact tensor_ι_mem R S L z), map_lie' := ?_ }
+  intro z z'
+  apply Subtype.ext
+  change TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap ⁅z, z'⁆ =
+    TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z *
+        TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' -
+      TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' *
+        TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z
+  exact tensor_ι_lie R S L z z'
 
 /-- Value of the primitive coefficient map on a pure tensor.
 

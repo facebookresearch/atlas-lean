@@ -54,6 +54,17 @@ private def evaluate : A →ₐ[ℤ] M :=
   UniversalEnvelopingAlgebra.lift ℤ (LieHom.id : M →ₗ⁅ℤ⁆ M)
 
 @[simp]
+private lemma evaluate_ι (x : M) : evaluate (UniversalEnvelopingAlgebra.ι ℤ x) = x := by
+  simpa only [evaluate, LieHom.id_apply] using!
+    UniversalEnvelopingAlgebra.lift_ι_apply ℤ (LieHom.id : M →ₗ⁅ℤ⁆ M) x
+
+@[simp]
+private lemma evaluate_mk_ι (x : M) :
+    evaluate (UniversalEnvelopingAlgebra.mkAlgHom ℤ M (TensorAlgebra.ι ℤ x)) = x := by
+  change evaluate (UniversalEnvelopingAlgebra.ι ℤ x) = x
+  exact evaluate_ι x
+
+@[simp]
 private lemma C_g01 : C g01 = UniversalEnvelopingAlgebra.ι ℤ e01 := by
   have h := UniversalEnvelopingAlgebra.primitiveCounit_ι ℤ A p01
   simpa only [C, g01, p01, UniversalEnvelopingAlgebra.ιPrimitive] using! h
@@ -143,8 +154,7 @@ example : evaluate (C (UniversalEnvelopingAlgebra.ι ℤ ⁅p01, p10⁆)) 0 0 = 
   change evaluate
     (UniversalEnvelopingAlgebra.ι ℤ e01 * UniversalEnvelopingAlgebra.ι ℤ e10 -
       UniversalEnvelopingAlgebra.ι ℤ e10 * UniversalEnvelopingAlgebra.ι ℤ e01) 0 0 = 1
-  simp only [map_sub, map_mul,
-    UniversalEnvelopingAlgebra.lift_ι_apply, LieHom.id_apply,
+  simp only [map_sub, map_mul, evaluate_ι, evaluate_mk_ι,
     e01, e10, Matrix.single_mul_single_same, one_mul]
   norm_num [Matrix.single_apply]
 
@@ -158,7 +168,7 @@ example : evaluate (C (HopfAlgebra.antipode ℤ (g01 * g10))) 1 1 = 1 := by
   rw [map_mul, C_g01, C_g10, HopfAlgebra.antipode_mul_antidistrib,
     UniversalEnvelopingAlgebra.antipode_ι, UniversalEnvelopingAlgebra.antipode_ι,
     neg_mul_neg]
-  simp only [map_mul, UniversalEnvelopingAlgebra.lift_ι_apply, LieHom.id_apply,
+  simp only [map_mul, evaluate_ι, evaluate_mk_ι,
     e01, e10, Matrix.single_mul_single_same, one_mul]
   norm_num [Matrix.single_apply]
 
