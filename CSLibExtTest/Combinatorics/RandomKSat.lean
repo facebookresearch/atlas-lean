@@ -49,11 +49,11 @@ private def mixedClause : ProperClause 4 3 :=
   ⟨![some false, some true, none, some false], by decide⟩
 
 -- Satisfy the clause using only a negative literal, then using only a positive one.
-example : clauseSat ![false, false, false, true] mixedClause := by decide
-example : clauseSat ![true, true, false, true] mixedClause := by decide
+example : ClauseSat ![false, false, false, true] mixedClause := by decide
+example : ClauseSat ![true, true, false, true] mixedClause := by decide
 
 -- Giving a variable with no literal the value `false` does not satisfy the clause.
-example : ¬clauseSat ![true, false, false, true] mixedClause := by decide
+example : ¬ClauseSat ![true, false, false, true] mixedClause := by decide
 
 example : (clauseEquiv 4 3 mixedClause).1.val = {0, 1, 3} := by decide
 example : (clauseEquiv 4 3 mixedClause).2 ⟨0, by decide⟩ = false := by decide
