@@ -12,7 +12,7 @@ where $u \preceq v$ iff $u$ is a prefix of $v$, $S = \{(u, um) : u \in M^*, m \i
 
 **Chain logic.** A *path* is a maximal set of nodes linearly ordered by $\preceq$, and a *chain* is a subset of a path. *Chain logic* is monadic second-order logic over these tree structures with set quantifiers restricted to chains. For a logic $\mathcal{L}$, *chain logic with $\mathcal{L}$ on siblings* additionally allows $\mathcal{L}$-quantifiers ranging over the set of children $\{zm : m \in M\}$ of a node $z$; *MSO on tree levels* instead allows monadic second-order quantifiers over subsets of a single level $\{v : |v| = n\}$. The *theory* of a structure in such a logic is the set of its sentences true in the structure.
 
-**Binary tree.** For $\mathcal{M}_2 = (\{0,1\}, \{0\}, \{1\})$ the weak and strong iterations are interdefinable (the clone predicate is definable when $M$ is finite), and $\mathcal{M}^\#_{2,E}$ is the binary tree with the equal-level relation.
+**Binary tree.** For $\mathcal{M}_2 = (\{0,1\}, \{0\}, \{1\})$ the weak and strong iterations are interdefinable (the clone predicate is definable when $M$ is finite and each of its elements is definable, as the source assumes in Section 2: $C(v) \leftrightarrow \bigvee_{m \in M} \exists u\,(R_m^*(u) \wedge S(u, v) \wedge R_m^*(v))$), and $\mathcal{M}^\#_{2,E}$ is the binary tree with the equal-level relation.
 
 ## Depends on
 
