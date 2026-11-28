@@ -342,7 +342,7 @@ and ℓ:K^t ≅ D_t^{t−1}, u:K^t ≅ D_t^t the lower and upper charts.
 
 The raw disk has finite support [t−1,t] and is bounded. -/
 theorem bounded_topDiskRaw (K : Bounded E) : CochainComplex.bounded E (topDiskRaw (b := b) K) := by
-  refine ⟨b - 1, b, ?_⟩
+  refine (CochainComplex.bounded_iff E _).2 ⟨b - 1, b, ?_⟩
   intro j hj
   exact topDisk_isZero_X (b := b) K j (by omega) (by omega)
 
@@ -940,7 +940,7 @@ theorem bounded_topTruncationCofiberRaw (K : Bounded E)
     (hK : ((F.mapHomologicalComplex (.up ℤ)).obj K.obj).Acyclic) :
     CochainComplex.bounded E (topTruncationCofiberRaw (b := b) (a := a) (hSupport := hSupport) F
       hKernelClosure K hK) := by
-  refine ⟨a - 1, b, ?_⟩
+  refine (CochainComplex.bounded_iff E _).2 ⟨a - 1, b, ?_⟩
   intro j hj
   apply HomologicalComplex.homotopyCofiber.isZero_X (topTruncationRawι (b := b) (a := a) (hSupport
     := hSupport) F hKernelClosure K hK) j
