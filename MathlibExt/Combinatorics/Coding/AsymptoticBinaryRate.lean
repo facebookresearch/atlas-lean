@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`ComparatorChallenges/B_BinaryCodes.lean` (OpenAI, `openai/ten-proofs` at `94bc0feb`):
+Copyright (c) OpenAI.
+Licensed under the Apache License, Version 2.0
+(https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/LICENSE).
+Authors: OpenAI (no individual authors are named in the source).
+Adapted portions: the formulas in `codeNumber`, `binaryRate`, `classicalRate`, and
+`classicalRate_eq_logb`.
+-/
+
 module
 
 public import Mathlib.Algebra.Order.Floor.Semiring
