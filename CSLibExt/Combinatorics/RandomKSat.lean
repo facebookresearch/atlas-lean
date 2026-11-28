@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/FixedClauseThreshold.lean`
+(OpenAI, `openai/math` at `3344da59991ed94f9ba711217b29c1d760badfa6`):
+Copyright (c) OpenAI.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (no individual authors are named in the source).
+Adapted portion: `ProperClause`, `Formula`, `ClauseSat`, `Satisfiable`, and the counting-ratio
+branch of `properSatProb`.
+-/
+
 module
 
 public import CSLibExt.Combinatorics.RandomThreeSat
@@ -48,19 +60,19 @@ abbrev Formula (n k m : ℕ) := Fin m → ProperClause n k
 
 /-- **Satisfaction of a proper clause.** The assignment agrees with at least one of the signs
 specified by the clause. In particular an empty clause is never satisfied. -/
-def clauseSat {n k : ℕ} (a : Fin n → Bool) (c : ProperClause n k) : Prop :=
+def ClauseSat {n k : ℕ} (a : Fin n → Bool) (c : ProperClause n k) : Prop :=
   ∃ i, c.val i = some (a i)
 
-instance {n k : ℕ} (a : Fin n → Bool) : DecidablePred (clauseSat (k := k) a) :=
+instance {n k : ℕ} (a : Fin n → Bool) : DecidablePred (ClauseSat (k := k) a) :=
   fun c => inferInstanceAs (Decidable (∃ i, c.val i = some (a i)))
 
 /-- **Satisfiable proper-clause formula.** There is one assignment that satisfies every clause
 of the formula. The empty formula is satisfiable. -/
 def Satisfiable {n k m : ℕ} (F : Formula n k m) : Prop :=
-  ∃ a : Fin n → Bool, ∀ j, clauseSat a (F j)
+  ∃ a : Fin n → Bool, ∀ j, ClauseSat a (F j)
 
 instance {n k m : ℕ} : DecidablePred (Satisfiable (n := n) (k := k) (m := m)) :=
-  fun F => inferInstanceAs (Decidable (∃ a : Fin n → Bool, ∀ j, clauseSat a (F j)))
+  fun F => inferInstanceAs (Decidable (∃ a : Fin n → Bool, ∀ j, ClauseSat a (F j)))
 
 /-- **Proper clauses as signed supports.** A proper $k$-clause on $n$ variables corresponds
 bijectively to its $k$-element support and a Boolean sign on each member. -/
@@ -97,7 +109,7 @@ def clauseEquiv (n k : ℕ) :
 /-- **Satisfaction in the signed-support representation.** An assignment satisfies a proper
 clause exactly when its value at some member of the support equals that member's sign. -/
 theorem clauseSat_iff_exists_sign {n k : ℕ} (a : Fin n → Bool) (c : ProperClause n k) :
-    clauseSat a c ↔
+    ClauseSat a c ↔
       ∃ i : ((clauseEquiv n k c).1.val : Type _), a i.val = (clauseEquiv n k c).2 i := by
   change (∃ i, c.val i = some (a i)) ↔
     ∃ i : ↥(univ.filter (fun i => (c.val i).isSome)),
@@ -126,8 +138,7 @@ noncomputable def properSatProb (n k m : ℕ) : ℝ :=
   if k = 3 then RandomThreeSat.satProb n m
   else (Fintype.card {F : Formula n k m // Satisfiable F} : ℝ) / (Fintype.card (Formula n k m) : ℝ)
 
-/-- **Specialization to random 3-SAT.** At clause size three the proper-clause probability
-is the canonical random 3-SAT probability, including the empty formula and empty ensemble. -/
+/- The width-three equality is the defining branch of `properSatProb`. -/
 theorem properSatProb_three (n m : ℕ) : properSatProb n 3 m = RandomThreeSat.satProb n m := by
   simp [properSatProb]
 
