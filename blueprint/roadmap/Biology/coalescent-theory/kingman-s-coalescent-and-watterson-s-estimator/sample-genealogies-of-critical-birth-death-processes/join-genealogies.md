@@ -1,4 +1,3 @@
 # Join Genealogies
 
-An empty genealogy is `none`; `some H` has `H.length + 1` extant leaves in planar order.
-When both daughter branches survive, their boundary divergence has depth `h`.
+Combine optional ordered lists of consecutive divergence depths. An empty sampled genealogy is `none`; `some H` represents `H.length + 1` sampled leaves. A missing daughter list is omitted; when both lists are present, insert `h` between them.

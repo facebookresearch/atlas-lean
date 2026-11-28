@@ -1,3 +1,3 @@
 # Noise Law
 
-The product law of the event clocks, event choices, and independent sampling marks.
+The infinite product of unit-interval volume measures for all vertex coordinates. This is the probability measure supplying independent uniforms to the tree construction.
