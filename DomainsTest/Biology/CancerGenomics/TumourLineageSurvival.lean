@@ -13,8 +13,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Tests for the survival probability of a tumour lineage: the offspring law's masses at `0` and
-`2`, which for `-1 ≤ a ≤ 1` are the death and division probabilities, differ by the growth
+/-! Tests for the survival probability of a tumour lineage: for `-1 ≤ a ≤ 1` the offspring law's
+masses at `0` and `2` are the death and division probabilities and differ by the growth
 coefficient; a concrete growth coefficient gives the closed forms; and for `0 < a < 1` the survival
 probability lies strictly between `0` and `2 a`. -/
 
