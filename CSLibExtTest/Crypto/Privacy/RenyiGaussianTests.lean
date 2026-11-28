@@ -13,8 +13,8 @@ public import CSLibExt.Crypto.Privacy.RenyiGaussian
 /-!
 # Tests for Rényi differential privacy of the Gaussian mechanism
 
-* Numeric instances at order `2`: the identity query with `σ = 2`, a query of sensitivity `3`,
-  and the least budget, which shows the bound is attained.
+* Numeric instances at order `2`: the identity query with `σ = 2`, where the budget `1 / 4`
+  holds and `1 / 5` fails, and a query of sensitivity `3`.
 * Mironov's Corollary 3 as stated (sensitivity `1`), and the variance form `α Δ² / (2 v)`.
 * Boundaries: orders `1` and `1 / 2`, a negative budget, zero noise, zero sensitivity, and no
   neighbours; monotonicity of the budget.
@@ -44,8 +44,8 @@ example :
   convert h using 1
   norm_num
 
-/-- The budget `1 / 4` is the least at order `2`: the neighbours `0` and `1` have divergence
-exactly `1 / 4`, so the bound `1 / 5` fails. -/
+/-- The bound `1 / 5` fails at order `2`: the neighbours `0` and `1` have divergence
+exactly `1 / 4`. -/
 example :
     ¬ RenyiDifferentiallyPrivate (fun x y : ℝ ↦ |x - y| ≤ 1) (fun x ↦ gaussianReal x 4) 2
       (1 / 5) := by
