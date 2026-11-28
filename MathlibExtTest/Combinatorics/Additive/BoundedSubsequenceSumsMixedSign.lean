@@ -45,3 +45,12 @@ example : yangChenBound capacities 3 ≤
     ![1] ![2, 1] (by decide) (by decide) 4 (by decide) 1 1 (by decide) (by decide)).1
     ![-2] ![3, 8] (by rw [Fin.strictMono_iff_lt_succ]; decide) (by decide)
     (by rw [Fin.strictMono_iff_lt_succ]; decide) (by decide)
+
+-- The sharpness conclusion supplies signed, strictly increasing blocks with exactly six sums.
+example : ∃ (c : Fin 1 → ℤ) (d : Fin 2 → ℤ), StrictMono c ∧ (∀ i, c i < 0) ∧
+    StrictMono d ∧ (∀ j, 0 < d j) ∧
+    ((boundedSubsequenceSums 1 1 (repetitionSequence c ![1] +
+      repetitionSequence d ![2, 1])).card : ℤ) = 6 := by
+  rw [← show yangChenBound capacities 3 = 6 by decide]
+  exact (card_boundedSubsequenceSums_ge_mixedSign (n := 1) (p := 2) (by decide) (by decide)
+    ![1] ![2, 1] (by decide) (by decide) 4 (by decide) 1 1 (by decide) (by decide)).2
