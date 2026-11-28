@@ -34,14 +34,15 @@ private def readOnly : Snapshot where
 private def initial : Snapshot := { readOnly with accesses := ∅ }
 
 private theorem initialSecure : Secure observing altering ∅ initial :=
-  fun x hx => (Set.notMem_empty x hx).elim
+  secure_iff.mpr fun x hx => (Set.notMem_empty x hx).elim
 
 -- A high observation is allowed by high clearance, even with a low current level.
 private theorem readOnlySecure : Secure observing altering ∅ readOnly := by
+  apply secure_iff.mpr
   intro x hx
   have he : x = highRead := hx
   subst x
-  refine ⟨fun _ => le_rfl, Set.mem_univ _, fun _ => ⟨?_, ?_⟩⟩
+  refine accessOK_iff.mpr ⟨fun _ => le_rfl, Set.mem_univ _, fun _ => ⟨?_, ?_⟩⟩
   · intro _ p b hb hbw
     have h : ((), p, b) = highRead := hb
     have ht : b = true := congrArg (fun x => x.2.2) h
@@ -53,7 +54,7 @@ private theorem readOnlySecure : Secure observing altering ∅ readOnly := by
 -- Even trusted subjects cannot read an object above their clearance.
 example : ¬ Secure observing altering Set.univ { readOnly with clearance := fun _ => 0 } := by
   intro h
-  have hr := h highRead rfl
+  have hr := accessOK_iff.mp (secure_iff.mp h highRead rfl)
   exact (show ¬ (1 : Nat) ≤ 0 by decide) (hr.1 rfl)
 
 private def badFlow : Snapshot := { readOnly with accesses := insert lowWrite readOnly.accesses }
@@ -61,18 +62,21 @@ private def badFlow : Snapshot := { readOnly with accesses := insert lowWrite re
 -- Adding the low alteration invalidates both the retained observation and the new alteration.
 example : ¬ AccessOK observing altering ∅ badFlow highRead := by
   intro h
-  have hle := (h.2.2 (Set.notMem_empty ())).1 rfl false false (Or.inl rfl) rfl
+  have hr := accessOK_iff.mp h
+  have hle := (hr.2.2 (Set.notMem_empty ())).1 rfl false false (Set.mem_insert _ _) rfl
   exact (show ¬ (1 : Nat) ≤ 0 by decide) hle
 
 example : ¬ AccessOK observing altering ∅ badFlow lowWrite := by
   intro h
-  have hle := (h.2.2 (Set.notMem_empty ())).2 rfl true true (Or.inr rfl) rfl
+  have hw := accessOK_iff.mp h
+  have hle := (hw.2.2 (Set.notMem_empty ())).2 rfl true true (Set.mem_insert_of_mem _ rfl) rfl
   exact (show ¬ (1 : Nat) ≤ 0 by decide) hle
 
 -- The same two accesses are permitted when the subject is trusted.
 example : Secure observing altering Set.univ badFlow := by
+  apply secure_iff.mpr
   rintro ⟨s, o, a⟩ _
-  refine ⟨fun _ => ?_, Set.mem_univ _, fun h => (h (Set.mem_univ _)).elim⟩
+  refine accessOK_iff.mpr ⟨fun _ => ?_, Set.mem_univ _, fun h => (h (Set.mem_univ _)).elim⟩
   cases o
   · exact (show (0 : Nat) ≤ 1 by decide)
   · exact le_rfl
@@ -82,10 +86,11 @@ private def revoked : Snapshot := { readOnly with matrix := fun _ _ => ∅ }
 
 example : ¬ Secure observing altering Set.univ revoked := by
   intro h
-  exact Set.notMem_empty true (h highRead rfl).2.1
+  have hr := accessOK_iff.mp (secure_iff.mp h highRead rfl)
+  exact Set.notMem_empty true hr.2.1
 
 example : Secure observing altering Set.univ { revoked with accesses := ∅ } :=
-  fun x hx => (Set.notMem_empty x hx).elim
+  secure_iff.mpr fun x hx => (Set.notMem_empty x hx).elim
 
 private def isolated : Snapshot := { initial with currentLevel := fun _ => 1 }
 
@@ -116,7 +121,8 @@ example : ∀ z, system.CanReach initial z → Secure observing altering ∅ z :
   refine (basicSecurity observing altering ∅ system initial).2 ⟨initialSecure, ?_⟩
   intro s _ z hs htr
   rcases htr with ⟨_, rfl⟩ | ⟨he, _⟩
-  · exact ⟨fun x hx => readOnlySecure x hx.1, fun x _ hbad hx => hbad (readOnlySecure x hx)⟩
+  · have hpost := secure_iff.mp readOnlySecure
+    exact ⟨fun x hx => hpost x hx.1, fun x _ hbad hx => hbad (hpost x hx)⟩
   · exact (not_isolated (reached hs) he).elim
 
 -- The rule-preservation corollary, with arbitrary state, attribute and action types.
