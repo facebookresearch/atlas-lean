@@ -3,6 +3,7 @@
 Elliptic curves given by Weierstrass equations, their points over finite fields and number fields, torsion, reduction and Galois representations.
 
 - [Elliptic curves in projective coordinates](elliptic-curves-in-projective-coordinates/README.md)
+- [Edwards curves and complete addition laws](edwards-curves-and-complete-addition-laws/README.md)
 - [Galois action on torsion points](galois-action-on-torsion-points/README.md)
 - [Genus-one place gate and the point class equivalence](genus-one-place-gate-and-the-point-class-equival/README.md)
 - [Isogeny volcanoes](isogeny-volcanoes/README.md)
