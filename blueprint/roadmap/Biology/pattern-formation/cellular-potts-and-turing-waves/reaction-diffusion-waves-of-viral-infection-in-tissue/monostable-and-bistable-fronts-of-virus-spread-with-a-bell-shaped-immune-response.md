@@ -24,7 +24,7 @@ $$\int_{v_1}^{v_3} v f(v)\, dv < \tfrac12 (v_3^2 - v_1^2) - \tfrac13 (v_3^3 - v_
 
 ## Depends on
 
-- [Fronts of speed c exist exactly for c at or above the minimal speed](../fisher-kpp-travelling-waves/exists-is-front-iff.md)
+- [Fronts of speed c exist exactly for c at or above the minimal speed](../../fisher-kpp-travelling-waves/exists-is-front-iff.md)
 
 ## Expansion
 

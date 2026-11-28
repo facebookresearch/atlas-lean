@@ -22,7 +22,7 @@ where $d$ is the diffusion ratio and $\gamma$ the scale parameter. The dilution 
 
 ## Depends on
 
-- [Schnakenberg reaction kinetics](../turing-patterns-and-diffusion-driven-instability/schnakenberg.md)
+- [Schnakenberg reaction kinetics](../../turing-patterns-and-diffusion-driven-instability/schnakenberg.md)
 
 ## Expansion
 
