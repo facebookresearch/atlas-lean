@@ -8,14 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 public import CSLibExt.Algorithms.Lean.Online.KServer
+public import CSLibExt.Algorithms.Lean.Online.PagingLowerBound
 import Mathlib.Tactic
 
 @[expose] public section
 
 /-!
 Deterministic k-server lower bound on the uniform metric by reduction to paging
-(Borodin–El-Yaniv, ch. 10). This file has the uniform metric and the per-miss
-move bound so far.
+(Borodin–El-Yaniv, ch. 10). This file has the uniform metric, the per-miss
+move bound, and the strategy-to-pager bridge so far; the ratio step and the
+optimum conversion remain.
 -/
 
 namespace Cslib.Algorithms.Lean.Online.KServer
@@ -58,5 +60,109 @@ theorem matchDist_ge_one_of_not_cover (A B : Fin k → Fin (k + 1)) (r : Fin (k 
   calc (1 : ℚ) = (uniform (k + 1)).d (A (π.symm j)) (B (π (π.symm j))) := h1.symm
     _ ≤ ∑ i, (uniform (k + 1)).d (A i) (B (π i)) :=
         Finset.single_le_sum (fun i _ => (uniform (k + 1)).d_nonneg _ _) (Finset.mem_univ _)
+
+/-- A k-server strategy as an online pager: the pager state is the
+request history and its cache is the strategy's current configuration. -/
+def pagerOf [NeZero k] (C₀ : Fin k → Fin (k + 1))
+    (A : CompetitiveFramework.Strategy (Fin (k + 1)) (Fin k → Fin (k + 1))) :
+    Paging.OnlinePager (Fin (k + 1)) k where
+  State := List (Fin (k + 1))
+  init := []
+  cache q := List.ofFn (if q = [] then C₀ else A q)
+  step q p := q ++ [p]
+  cache_le q := by simp
+
+/-- The pager's misses never exceed the strategy's k-server cost. -/
+theorem pagerOf_misses_le_algCost [NeZero k] (C₀ : Fin k → Fin (k + 1))
+    (A : CompetitiveFramework.Strategy (Fin (k + 1)) (Fin k → Fin (k + 1)))
+    (hA : CompetitiveFramework.StrategyFeasible ((uniform (k + 1)).kServer C₀) A)
+    (σ : List (Fin (k + 1))) :
+    ((pagerOf C₀ A).misses [] σ : ℝ)
+      ≤ CompetitiveFramework.algCost ((uniform (k + 1)).kServer C₀) A σ := by
+  have hmiss : ∀ (ρ : List (Fin (k + 1))) (r : Fin (k + 1)) (σ' : List (Fin (k + 1))),
+      (pagerOf C₀ A).misses ρ (r :: σ')
+        = (if r ∈ (pagerOf C₀ A).cache ρ then 0 else 1)
+          + (pagerOf C₀ A).misses ((pagerOf C₀ A).step ρ r) σ' :=
+    fun _ _ _ => rfl
+  have hstep : ∀ (ρ : List (Fin (k + 1))) (r : Fin (k + 1)),
+      (pagerOf C₀ A).step ρ r = ρ ++ [r] :=
+    fun _ _ => rfl
+  have hmissNil : ∀ ρ : List (Fin (k + 1)), (pagerOf C₀ A).misses ρ [] = 0 :=
+    fun _ => rfl
+  have hrun : ∀ (ρ : List (Fin (k + 1))) (r : Fin (k + 1)) (σ' : List (Fin (k + 1))),
+      CompetitiveFramework.runFrom A ρ (r :: σ')
+        = (r, A (ρ ++ [r])) :: CompetitiveFramework.runFrom A (ρ ++ [r]) σ' := by
+    intro ρ r σ'
+    simp [CompetitiveFramework.runFrom]
+  have hrunNil : ∀ ρ : List (Fin (k + 1)),
+      CompetitiveFramework.runFrom A ρ [] = [] := by
+    intro ρ
+    simp [CompetitiveFramework.runFrom]
+  have htc : ∀ (C C' : Fin k → Fin (k + 1)) (r : Fin (k + 1))
+      (τ : List (Fin (k + 1) × (Fin k → Fin (k + 1)))),
+      RatMetric.traceCost (uniform (k + 1)) C ((r, C') :: τ)
+        = RatMetric.matchDist (uniform (k + 1)) C C'
+          + RatMetric.traceCost (uniform (k + 1)) C' τ :=
+    fun _ _ _ _ => rfl
+  have htcNil : ∀ C : Fin k → Fin (k + 1),
+      RatMetric.traceCost (uniform (k + 1)) C [] = 0 :=
+    fun _ => rfl
+  have hmem : ∀ (past ρ : List (Fin (k + 1))) (r : Fin (k + 1)),
+      (r, A (past ++ ρ ++ [r]))
+        ∈ CompetitiveFramework.runFrom A past (ρ ++ [r]) := by
+    intro past ρ r
+    induction ρ generalizing past with
+    | nil =>
+      simp [CompetitiveFramework.runFrom]
+    | cons s ρ ih =>
+      simp only [List.cons_append, CompetitiveFramework.runFrom, List.mem_cons]
+      right
+      have h := ih (past ++ [s])
+      have heq : past ++ (s :: ρ) ++ [r] = (past ++ [s]) ++ ρ ++ [r] := by
+        simp [List.append_assoc, List.cons_append, List.nil_append]
+      rw [heq]
+      exact h
+  have gen : ∀ (σ ρ : List (Fin (k + 1))) (C : Fin k → Fin (k + 1)),
+      C = (if ρ = [] then C₀ else A ρ) →
+      ((pagerOf C₀ A).misses ρ σ : ℝ)
+        ≤ (RatMetric.traceCost (uniform (k + 1)) C
+            (CompetitiveFramework.runFrom A ρ σ) : ℝ) := by
+    intro σ ρ C hC
+    induction σ generalizing ρ C hC with
+    | nil =>
+      rw [hmissNil ρ, hrunNil ρ, htcNil C]
+      simp
+    | cons r σ' ih =>
+      have hC' : A (ρ ++ [r]) = (if ρ ++ [r] = [] then C₀ else A (ρ ++ [r])) := by
+        simp
+      have IH := ih (ρ ++ [r]) (A (ρ ++ [r])) hC'
+      have hcache : (pagerOf C₀ A).cache ρ = List.ofFn C := by
+        show List.ofFn (if ρ = [] then C₀ else A ρ) = List.ofFn C
+        rw [← hC]
+      rw [hmiss, hstep, hrun, htc]
+      by_cases hcond : r ∈ (pagerOf C₀ A).cache ρ
+      · simp only [hcond, ↓reduceIte]
+        push_cast
+        have hnn : (0 : ℝ)
+            ≤ (RatMetric.matchDist (uniform (k + 1)) C (A (ρ ++ [r])) : ℝ) := by
+          exact_mod_cast RatMetric.matchDist_nonneg (uniform (k + 1)) C (A (ρ ++ [r]))
+        linarith
+      · simp only [hcond, ↓reduceIte]
+        rw [hcache, List.mem_ofFn] at hcond
+        push_cast
+        have hnot : ∀ i, C i ≠ r := fun i hi => hcond ⟨i, hi⟩
+        have hcov : ∃ i, A (ρ ++ [r]) i = r := by
+          have hfeas := hA (ρ ++ [r]) trivial
+          have hm : (r, A (ρ ++ [r]))
+              ∈ CompetitiveFramework.run A (ρ ++ [r]) := by
+            have h := hmem [] ρ r
+            simpa [CompetitiveFramework.run] using h
+          exact hfeas _ hm
+        have hge : (1 : ℝ)
+            ≤ (RatMetric.matchDist (uniform (k + 1)) C (A (ρ ++ [r])) : ℝ) := by
+          exact_mod_cast matchDist_ge_one_of_not_cover C (A (ρ ++ [r])) r hnot hcov
+        linarith
+  have h := gen σ [] C₀ (by simp)
+  exact h
 
 end Cslib.Algorithms.Lean.Online.KServer
