@@ -59,9 +59,7 @@ example : IsGammaCore rebateCosts 2 (fun _ => -2) := by
   exact ⟨by norm_num [rebateCosts, Fin.sum_univ_one], rebate_noOvercharge⟩
 
 -- Client: use the `1`-core API to obtain the worth-side core allocation.
-example : IsCoreAllocation
-    ⟨fun S => -rebateCosts.charFun S, by simp only [rebateCosts.empty, neg_zero]⟩
-    (fun _ => -(-2 : ℝ)) := by
+example : IsCoreAllocation (-rebateCosts) (-(fun _ : Fin 1 => (-2 : ℝ))) := by
   apply (isGammaCore_one_iff_isCoreAllocation rebateCosts (fun _ => -2)).mp
   exact ⟨by norm_num [rebateCosts, Fin.sum_univ_one], rebate_noOvercharge⟩
 

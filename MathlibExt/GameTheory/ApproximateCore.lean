@@ -39,12 +39,13 @@ open MathlibExt.GameTheory.BondarevaShapleyWanted
 
 variable {Agent : Type*} [Fintype Agent]
 
-/-- **Membership in the `γ`-approximate core** (Jain and Mahdian, "Cost Sharing", Definition 15.7).
+/-- **Membership in the `γ`-approximate core.**
 Read `c` as a real-valued cost on every coalition of the finite agent type, with `c(∅) = 0` from
 `CoopGame`. Real shares `α` are in its `γ`-core if their total is at least `γ * c(A)` and the sum
 for each coalition `S` is at most `c(S)`. This includes the grand coalition, so the total is also
-at most `c(A)`. There are no sign restrictions on the costs, shares or `γ`. On an empty agent
-type both bounds are `0 ≤ 0`. -/
+at most `c(A)`. These are the inequalities of Jain and Mahdian, "Cost Sharing", Definition 15.7.
+Here the costs, shares and `γ` are arbitrary reals. On an empty agent type both bounds are
+`0 ≤ 0`. -/
 structure IsGammaCore (c : CoopGame Agent) (γ : ℝ) (α : Agent → ℝ) : Prop where
   /-- The total collected meets the approximate budget target. -/
   budgetBalance : γ * c.charFun Set.univ ≤ ∑ j, α j
@@ -78,10 +79,9 @@ omit [DecidableEq Agent] in
 worth `-c(S)` on each coalition. In particular the shares total `c(A)`. This compares Definitions
 15.3 and 15.7 of Jain and Mahdian, "Cost Sharing". -/
 theorem isGammaCore_one_iff_isCoreAllocation (c : CoopGame Agent) (α : Agent → ℝ) :
-    IsGammaCore c 1 α ↔ IsCoreAllocation
-      ⟨fun S => -c.charFun S, by simp only [c.empty, neg_zero]⟩ (fun j => -α j) := by
-  rw [isCoreAllocation_iff]
-  simp only [Finset.sum_neg_distrib, neg_inj, neg_le_neg_iff]
+    IsGammaCore c 1 α ↔ IsCoreAllocation (-c) (-α) := by
+  have hneg (S : Set Agent) : (-c).charFun S = -c.charFun S := rfl
+  simp only [IsCoreAllocation, hneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_inj, neg_le_neg_iff]
   constructor
   · intro h
     have htotal : c.charFun Set.univ ≤ ∑ j, α j := by
@@ -99,7 +99,7 @@ has worth zero, so setting its weight to zero changes neither condition. -/
 theorem isBalanced_iff_forall_isBalancedWeights (v : CoopGame Agent) :
     IsBalanced v ↔ ∀ w : Finset Agent → ℝ, IsBalancedWeights w →
       ∑ S : Finset Agent, w S * v.charFun (S : Set Agent) ≤ v.charFun Set.univ := by
-  rw [isBalanced_iff]
+  unfold IsBalanced
   refine ⟨fun h w hw => h w hw.nonneg hw.coverage, ?_⟩
   intro h w hn hc
   let μ : Finset Agent → ℝ := fun S => if S = ∅ then 0 else w S
