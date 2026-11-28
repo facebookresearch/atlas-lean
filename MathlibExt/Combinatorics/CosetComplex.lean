@@ -79,14 +79,15 @@ private theorem mem_cosetComplex_iff_subset {s : Finset ℕ} :
     s ∈ (cosetComplex K label).val ↔ ∃ g, s ⊆ fullFace K label g := by
   simp [cosetComplex, Finset.mem_biUnion]
 
-/-- **Face membership in the coset complex.** A finite set of labels is a face exactly when
-one group element represents a coset at every label in the set. -/
+/-- **Face membership in the coset complex.** In the common-intersection coset complex of a
+finite group `G`, a finite set of labels is a face exactly when one element of `G` represents a
+coset at every label in the set. -/
 theorem mem_cosetComplex_iff {s : Finset ℕ} :
     s ∈ (cosetComplex K label).val ↔ ∃ g : G, ∀ x ∈ s, ∃ i, label ⟨i, (g : G ⧸ K i)⟩ = x := by
   simp only [mem_cosetComplex_iff_subset, Finset.subset_iff, mem_fullFace]
 
-/-- **Vertices of a coset complex.** A label is a vertex exactly when it labels a typed left
-coset. -/
+/-- **Vertices of a coset complex.** In the common-intersection coset complex of a finite group
+`G`, a label is a vertex exactly when it labels a typed left coset. -/
 theorem singleton_mem_cosetComplex_iff {x : ℕ} :
     {x} ∈ (cosetComplex K label).val ↔ x ∈ Set.range label := by
   simp only [mem_cosetComplex_iff_subset, Finset.singleton_subset_iff, mem_fullFace]
@@ -97,7 +98,8 @@ theorem singleton_mem_cosetComplex_iff {x : ℕ} :
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
     exact ⟨g, i, rfl⟩
 
-/-- **Types in a coset-complex face.** Distinct vertices of a face have distinct subgroup types. -/
+/-- **Types in a coset-complex face.** In the common-intersection coset complex of a finite
+group `G`, distinct vertices of a face have distinct subgroup types. -/
 theorem type_injOn_face {s : Finset ℕ} (hs : s ∈ (cosetComplex K label).val) :
     Set.InjOn Sigma.fst {v | label v ∈ s} := by
   obtain ⟨g, hg⟩ := (mem_cosetComplex_iff K label).mp hs
@@ -110,17 +112,19 @@ theorem type_injOn_face {s : Finset ℕ} (hs : s ∈ (cosetComplex K label).val)
   cases h
   rfl
 
-/-- **Purity of the coset complex.** Every face is contained in a face of size `d + 1`.
-In particular, the maximal faces have size `d + 1`, so the complex has dimension `d`. -/
+/-- **Purity of the coset complex.** In the common-intersection coset complex of a finite group
+`G` with `d + 1` subgroup types, every face is contained in a face of size `d + 1`. In particular,
+the maximal faces have size `d + 1`, so the complex has dimension `d`. -/
 theorem exists_face_superset_card {s : Finset ℕ} (hs : s ∈ (cosetComplex K label).val) :
     ∃ t ∈ (cosetComplex K label).val, s ⊆ t ∧ t.card = d + 1 := by
   obtain ⟨g, hg⟩ := (mem_cosetComplex_iff_subset K label).mp hs
   exact ⟨fullFace K label g, (mem_cosetComplex_iff_subset K label).mpr ⟨g, fun _ h ↦ h⟩,
     hg, card_fullFace K label g⟩
 
-/-- **Left multiplication on the coset complex.** The left action of `G` on typed cosets
-induces an action by permutations of the labels, fixing numbers not used as labels. It preserves
-face membership and is transitive on the faces of size `d + 1`. -/
+/-- **Left multiplication on the coset complex.** In the common-intersection coset complex of a
+finite group `G` with `d + 1` subgroup types, left multiplication on typed cosets induces an action
+by permutations of the labels. It fixes unused numbers, preserves face membership, and acts
+transitively on the faces of size `d + 1`. -/
 theorem exists_transitive_action :
     ∃ ρ : G →* Equiv.Perm ℕ,
       (∀ a v, ρ a (label v) = label (a • v)) ∧
