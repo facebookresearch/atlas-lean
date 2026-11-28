@@ -145,7 +145,7 @@ private lemma comparison_value :
     (hp.trans (hs.trans (hu.trans (by rfl))))
 
 private theorem rationalProjective (X : ModuleCat.{0} ℚ) : Projective X :=
-  ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ X)
+  ModuleCat.projective_of_free (Module.Basis.ofVectorSpace ℚ X)
 
 private theorem rationalFiniteProjective :
     Functor.FiniteProjectiveResolvingData (𝟭 (ModuleCat.{0} ℚ)) where
