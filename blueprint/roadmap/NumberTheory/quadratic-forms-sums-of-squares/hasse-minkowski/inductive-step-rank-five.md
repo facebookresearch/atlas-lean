@@ -6,9 +6,9 @@ over $\mathbb{Q}$. Then every form $f = \langle a_1, \dots, a_n \rangle$ with $a
 a nonzero zero over $\mathbb{R}$ and over every $\mathbb{Q}_p$ has a nonzero zero over $\mathbb{Q}$.
 
 - Let $g = \langle a_3, \dots, a_n \rangle$, in $n - 2 \geq 3$ variables, and let $T$ be the set of places
-  at which $g$ has no nonzero zero. $T$ is finite: at an odd prime dividing none of $a_3, \dots, a_n$,
-  the coefficients of $g$ are units and $g$ has a nonzero zero. If $T$ is empty, $g$, and so $f$, has a
-  nonzero zero over $\mathbb{Q}$ by hypothesis.
+  at which $g$ has no nonzero zero. $T$ is finite: at an odd prime dividing none of the numerators and
+  denominators of $a_3, \dots, a_n$, the coefficients of $g$ are units and $g$ has a nonzero zero. If
+  $T$ is empty, $g$, and so $f$, has a nonzero zero over $\mathbb{Q}$ by hypothesis.
 - For $v \in T$ choose $x_v, y_v \in \mathbb{Q}_v$ with $t_v = a_1 x_v^2 + a_2 y_v^2 \neq 0$ and $-t_v$
   represented by $g$ over $\mathbb{Q}_v$, from a nonzero zero of $f$ over $\mathbb{Q}_v$; if its first two
   coordinates give the value $0$, they are a nonzero zero of $\langle a_1, a_2 \rangle$, which then

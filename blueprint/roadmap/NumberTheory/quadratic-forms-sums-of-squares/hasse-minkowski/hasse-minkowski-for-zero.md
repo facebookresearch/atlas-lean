@@ -7,8 +7,8 @@ if it has a nonzero zero in $\mathbb{R}^n$ and a nonzero zero in $\mathbb{Q}_p^n
 The direct implication is clear. For the converse, $f$ is equivalent over $\mathbb{Q}$ to a diagonal form
 $\langle a_1, \dots, a_n \rangle$, and a linear change of variables over $\mathbb{Q}$ preserves having a
 nonzero zero over each of $\mathbb{Q}$, $\mathbb{R}$ and $\mathbb{Q}_p$. If some $a_i = 0$, the $i$-th basis
-vector is a zero. Otherwise induction on $n$: for $n = 1$ there is no zero over any $\mathbb{Q}_p$, and the
-cases $n = 2$, $3$, $4$ and the step to $n \geq 5$ are the pages below.
+vector is a zero. Otherwise induction on $n$: for $n = 1$ there is no nonzero zero over any
+$\mathbb{Q}_p$, and the cases $n = 2$, $3$, $4$ and the step to $n \geq 5$ are the pages below.
 
 ## Depends on
 
