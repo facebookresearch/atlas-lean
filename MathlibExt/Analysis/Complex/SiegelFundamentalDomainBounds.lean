@@ -43,6 +43,9 @@ Indices are zero-based: `Fin g = {0, …, g - 1}`.
 * `Siegel.one_le_normSq_of_siegelS1`: under S. 1, `|τ_{i,i}|² ≥ 1` for every `i`.
 * `Siegel.sqrt_three_div_two_le_im_of_mem_fundamentalDomain`: `Im τ_{i,i} ≥ √3 / 2` for every
   `τ ∈ 𝔉_g` and every `i`; `Siegel.sqrt_three_div_two_le_im_zero_zero` is the case `i = 0`.
+* `Siegel.sqrt_three_div_two_le_im_zero_zero_and_monotone_im_diag`: for `τ ∈ 𝔉_g`,
+  `Im τ_{0,0} ≥ √3 / 2`, the diagonal `k ↦ Im τ_{k,k}` is monotone (condition S. 3), and
+  `Im τ_{k,k} ≥ √3 / 2` for every `k`, in one statement.
 -/
 
 @[expose] public section
@@ -154,5 +157,31 @@ Math. 78 (1991), 121–160, §6, p. 157. -/
 theorem sqrt_three_div_two_le_im_zero_zero [NeZero g] {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ fundamentalDomain g) : √3 / 2 ≤ (τ 0 0).im :=
   sqrt_three_div_two_le_im_of_mem_fundamentalDomain hτ 0
+
+/-- **Lower bound for the first diagonal entry on Siegel's fundamental domain.** Let `g ≥ 1` and
+let `τ = X + iY` lie in Siegel's fundamental domain `𝔉_g`, with `Y = (y_{ij})`. Then
+`y_{11} ≥ √3 / 2`, and `y_{11} ≤ y_{22} ≤ ⋯ ≤ y_{gg}`, so `y_{kk} ≥ √3 / 2` for every `k`. Indices
+are zero-based here: `y_{11}` is `Im(τ_{0,0})`, and the diagonal `k ↦ Im(τ_{k,k})` is monotone on
+`Fin g`. The monotonicity is condition S. 3 for the standard basis vector `ξ = e_l`, for which
+`gcd(ξ_k, …, ξ_{g-1}) = 1` whenever `k ≤ l`.
+
+Source: S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio
+Math. 78 (1991), 121–160, §6, p. 157 ("si `y` vérifie (S.3), on a : `0 < y₁ ≤ ⋯ ≤ y_g`", and
+"`∀ τ ∈ 𝔉_g` on a `y₁ ≥ √3/2`"); David cites J.-I. Igusa, *Theta functions*, Springer, 1972,
+Chapter V, §4, for the conditions S. 1–S. 3. -/
+theorem sqrt_three_div_two_le_im_zero_zero_and_monotone_im_diag [NeZero g]
+    {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ fundamentalDomain g) :
+    √3 / 2 ≤ (τ 0 0).im ∧ Monotone (fun k : Fin g ↦ (τ k k).im) ∧
+      ∀ k : Fin g, √3 / 2 ≤ (τ k k).im := by
+  refine ⟨sqrt_three_div_two_le_im_zero_zero hτ, fun k l hkl ↦ ?_,
+    sqrt_three_div_two_le_im_of_mem_fundamentalDomain hτ⟩
+  classical
+  have hgcd : (Finset.univ.filter (k ≤ ·)).gcd (Pi.single l (1 : ℤ)) = 1 := by
+    rw [← Finset.normalize_gcd, normalize_eq_one]
+    refine isUnit_of_dvd_one ?_
+    simpa using Finset.gcd_dvd (f := Pi.single l (1 : ℤ)) (Finset.mem_filter.mpr
+      ⟨Finset.mem_univ l, hkl⟩)
+  have h := hτ.2.2.2.1 k (Pi.single l 1) hgcd
+  simpa [Pi.single_apply] using h
 
 end Siegel
