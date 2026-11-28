@@ -99,7 +99,8 @@ example : evenOne ≠ 0 := by
     simpa only [evenOne, fixedZero, map_zero] using h
   have hn := (cyclicEvenQuotient_π_eq_iff_norm A s fixedOne fixedZero).1 he
   apply one_not_norm_image
-  simpa only [fixedOne, fixedZero, sub_zero] using hn
+  change (1 : R) - (0 : R) ∈ LinearMap.range A.norm.asHom.hom.toLinearMap at hn
+  simpa only [sub_zero] using hn
 
 example : E.moduleCatLeftHomologyData.π fixedOne = evenOne := rfl
 
