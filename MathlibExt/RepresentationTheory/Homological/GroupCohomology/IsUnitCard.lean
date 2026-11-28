@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 public import Mathlib.RepresentationTheory.Invariants
+public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteIndexCorestriction
 
 /-!
 # Cohomology of a finite group whose order is a unit
@@ -22,8 +23,9 @@ in `k`. Then the trivial representation `k` is projective in `Rep k G`, and cons
 The projectivity is proved by averaging: given an epimorphism `e : X ⟶ E` and a map
 `f : k ⟶ E`, choose `x` with `e x = f 1` and replace it by its average
 `(#G)⁻¹ • ∑ g, ρ(g) x`, which is `G`-invariant and still maps to the invariant vector `f 1`.
-The vanishing then follows from `Hⁿ(G, A) ≅ Extⁿ(k, A)`, exactly as in Mathlib's
-`isZero_groupCohomology_succ_of_subsingleton`.
+The vanishing is the special case of `groupCohomology.isZero_of_bijective_card_smul` in which
+`#G` is a unit of the coefficient ring, so that multiplication by `#G` is bijective on every
+`A : Rep k G`.
 
 For `k = ZMod p` the hypothesis holds whenever `p` is coprime to `#G`; `p` need not be prime.
 This is the form used in B. H. Gross, *Kolyvagin's work on modular elliptic curves*,
@@ -79,16 +81,20 @@ namespace groupCohomology
 
 /-- Let `k` be a commutative ring and `G` a finite group such that `#G` (`Nat.card G`) is a
 unit in `k`. Then for every `A : Rep k G` and every `n : ℕ`, the group cohomology
-`Hⁿ⁺¹(G, A)` is zero.
+`Hⁿ⁺¹(G, A)` is zero. This is the case of `groupCohomology.isZero_of_bijective_card_smul` in
+which multiplication by `#G` is bijective because `#G` is a unit of `k`.
 
 B. H. Gross, *Kolyvagin's work on modular elliptic curves*, §9, p. 249, uses this vanishing in
 positive degrees for a group of order `p - 1` acting on a module over `ℤ/pℤ`; here it is stated
 for representations over a commutative ring in which the group order is a unit. -/
 theorem isZero_succ_of_isUnit_natCard {k G : Type u} [CommRing k] [Group G] [Finite G]
     (h : IsUnit (Nat.card G : k)) (A : Rep.{u} k G) (n : ℕ) :
-    Limits.IsZero (groupCohomology A (n + 1)) :=
-  have := Rep.trivial_projective_of_isUnit_natCard h
-  (isZero_Ext_succ_of_projective (Rep.trivial k G k) A n).of_iso <| groupCohomologyIsoExt _ _
+    Limits.IsZero (groupCohomology A (n + 1)) := by
+  obtain ⟨u, hu⟩ := h
+  refine isZero_of_bijective_card_smul A (Function.bijective_iff_has_inverse.mpr
+    ⟨fun a => (↑u⁻¹ : k) • a, fun a => ?_, fun a => ?_⟩) n <;>
+    simp only [← Nat.cast_smul_eq_nsmul k, ← hu, smul_smul, Units.inv_mul, Units.mul_inv,
+      one_smul]
 
 /-- Let `p` be a natural number and `G` a finite group with `p` coprime to `#G`
 (`Nat.card G`); `p` need not be prime. Then for every `A : Rep (ZMod p) G` and every
