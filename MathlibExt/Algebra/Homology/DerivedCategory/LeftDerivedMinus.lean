@@ -257,6 +257,7 @@ private theorem dualTransportCounit_isIso_of_projective (K : CochainComplex.Minu
       e, Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Iso.app_hom, NatTrans.comp_app,
       Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
       Functor.associator_hom_app, Category.id_comp, Category.assoc]
+    rfl
   exact he.symm ▸ (inferInstance : IsIso e.hom)
 
 
