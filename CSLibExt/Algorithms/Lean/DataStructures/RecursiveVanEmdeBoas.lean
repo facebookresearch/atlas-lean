@@ -125,8 +125,7 @@ def Valid : {d : Nat} → RecursiveVanEmdeBoas d → Prop
   | _, .leaf least greatest => least ≤ greatest
   | d + 1, .node least greatest summary clusters =>
     let level : VanEmdeBoas (universeSize d) := ⟨summary.member, fun i => (clusters i).member⟩
-    Valid summary ∧ (∀ i, Valid (clusters i)) ∧
-      (∀ i, level.summary i = true ↔ ∃ j, level.clusters i j = true) ∧
+    Valid summary ∧ (∀ i, Valid (clusters i)) ∧ level.Valid ∧
       (∀ x : Fin (universeSize (d + 1)),
         level.clusters x.divNat x.modNat = true → least < x ∧ x ≤ greatest) ∧
       (greatest = least ∨ level.clusters greatest.divNat greatest.modNat = true)

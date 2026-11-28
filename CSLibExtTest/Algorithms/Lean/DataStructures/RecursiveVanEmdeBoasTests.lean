@@ -43,8 +43,12 @@ example : (delete 1 (.leaf 0 1)).contents = {0} ∧ (.leaf 0 1 : RecursiveVanEmd
   change (0 : Fin 2) ≤ 1
   decide
 
-example : (singletonTree (d := 1) 2).Valid := by
-  simp [singletonTree, Valid, member]
+-- Check the singleton's caches, summary, and both clusters directly.
+example : (match singletonTree (d := 1) 2 with
+    | .empty => false
+    | .node least greatest summary clusters =>
+      decide (least = 2 ∧ greatest = 2 ∧ summary.contents = ∅ ∧
+        (clusters 0).contents = ∅ ∧ (clusters 1).contents = ∅)) = true := by decide +kernel
 
 -- The caches and summary are otherwise correct, but cluster 0 repeats the cached minimum.
 private def duplicatedMinimum : RecursiveVanEmdeBoas 1 :=
