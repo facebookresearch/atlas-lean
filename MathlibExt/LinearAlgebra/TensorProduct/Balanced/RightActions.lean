@@ -93,7 +93,7 @@ def rightAction : Sᵐᵒᵖ →+* Module.End k (Balanced k R Q N) where
   map_mul' t t' := by
     apply hom_ext
     intro q n
-    simp only [Module.End.mul_apply, rightOperator_map_mk]
+    simp only [mul_apply_eq_comp, rightOperator_map_mk]
     change mk k R Q N q ((t * t') • n) = mk k R Q N q (t • (t' • n))
     rw [mul_smul]
   map_zero' := by
