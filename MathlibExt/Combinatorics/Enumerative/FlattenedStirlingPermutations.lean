@@ -512,10 +512,11 @@ theorem wrappedWord_insert_of_lt {s : Finset ℕ} {a : ℕ} (ha : ∀ b ∈ s, a
   rw [wrappedWord_eq_of_sort_eq (Finset.sort_insert (· ≤ ·) (fun b hb => (ha b hb).le) hn),
     doubledWord]
 
-/-- **Right-to-left word of a signed partition.** The reversal of the word list of a partition of
-`[-n, n]` concatenates, in decreasing Adler label order, the reversals of the positive wrapped
-word and negative doubled word of each labelled block. It ends with the reversal of the wrapped
-word of the nonnegative elements of the block containing zero. -/
+/-- **Right-to-left word of a signed partition.** First replace each entry `x` of each part by
+`|x| + 1`. The reversal of the word list of a partition of `[-n, n]` concatenates, in decreasing
+Adler label order, the reversals of the positive wrapped word and negative doubled word of each
+labelled block. It ends with the reversal of the wrapped word of the nonnegative elements of the
+block containing zero. -/
 theorem reverse_typeBFlattenedWordList {n : ℕ} (P : Finpartition (Finset.Icc (-(n : ℤ)) n)) :
     (typeBFlattenedWordList P).reverse =
       ((adlerBlockLabels P).sort (· ≤ ·)).reverse.flatMap (fun p =>
