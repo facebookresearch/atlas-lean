@@ -12,13 +12,13 @@ import Domains.Biology.Omics.SplicingBetaMixture
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import MathlibExt.Probability.Distributions.BetaMoments
 
 /-! Tests for the mixture of betas used to model population splicing levels. -/
 
 open scoped BigOperators ENNReal NNReal
 open MeasureTheory ProbabilityTheory Set
 open Domains.Biology.Omics.SplicingBetaMixture
+open Cslib.MachineLearning.Bayesian (binomialKernel)
 
 namespace DomainsTest.Biology.Omics.SplicingBetaMixture
 
@@ -71,17 +71,16 @@ example : (betaMixture weights (fun _ => 1) (fun _ => 1)).real (Ici (1 / 20)) = 
   rw [uniform_mixture_tail _ (by norm_num)]
   norm_num
 
-/-- With a uniform mixture, the marginal probability that the only read supports the event is
-one half. -/
-example : (∫ ψ, ψ ∂(betaMixture weights (fun _ => 1) (fun _ => 1))) = 1 / 2 := by
-  have h := integral_binomial_betaMixture weights 1 1 (fun _ => zero_lt_one) (fun _ => zero_lt_one)
-  have hratio : beta 2 1 / beta 1 1 = 1 / 2 := by
-    rw [show (2 : ℝ) = 1 + 1 by norm_num, beta_add_one_left zero_lt_one zero_lt_one,
-      mul_div_cancel_left₀ _ (beta_pos zero_lt_one zero_lt_one).ne']
-  norm_num only [Nat.choose_self, Nat.sub_self, Nat.cast_zero, Nat.cast_one, zero_add, add_zero,
-    pow_one, pow_zero, mul_one, one_mul] at h
-  rw [h]
-  simp only [mul_div_assoc, hratio, ← Finset.sum_mul, ← NNReal.coe_sum, weights_sum,
-    NNReal.coe_one, one_mul]
+/-- With weights `1/2, 1/3, 1/6` on `Beta(1, 3)`, `Beta(2, 2)`, `Beta(3, 1)`, the component
+masses for one event read and two cognate reads are `3/10, 3/10, 3/20`, giving `11/40`. -/
+example : (binomialKernel 3 ∘ₘ betaMixture weights ![1, 2, 3] ![3, 2, 1]) {1} =
+    ENNReal.ofReal (11 / 40) := by
+  rw [binomialKernel_comp_betaMixture]
+  · rw [← ENNReal.toReal_eq_toReal_iff' (by
+      simp [Fin.sum_univ_three, ENNReal.mul_ne_top]) ENNReal.ofReal_ne_top]
+    rw [ENNReal.toReal_sum fun _ _ => ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top]
+    simp only [Fin.sum_univ_three, ENNReal.toReal_mul, ENNReal.coe_toReal, weights]
+    norm_num [Nat.choose_one_right, beta, Real.Gamma_ofNat_eq_factorial, ENNReal.toReal_ofReal]
+  all_goals intro i; fin_cases i <;> norm_num
 
 end DomainsTest.Biology.Omics.SplicingBetaMixture

@@ -8,18 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Probability.Distributions.Beta
-public import Mathlib.Data.Nat.Choose.Basic
-import MathlibExt.Probability.Distributions.BetaMoments
+public import CSLibExt.MachineLearning.Bayesian.BetaBinomial
 
 /-!
 # Mixture of betas for population splicing levels
 
 For a splicing event in one tissue, the inclusion level `Ψ` is the fraction of an individual's
-transcripts that include the exon. Jacobs et al. model its population distribution by a mixture
-of three beta laws. Given an inclusion level `ψ`, the number of reads supporting the event is
-binomial with success probability `ψ` and trial count equal to the combined junction reads for
-the event and its cognate.
+transcripts from the gene that contain the exon or use the splice site of interest. Jacobs et al.
+model its population distribution by a mixture of three beta laws. Given an inclusion level `ψ`,
+the number of reads supporting the event is binomial with success probability `ψ` and trial count
+equal to the combined junction reads for the event and its cognate.
 
 ## Conventions
 
@@ -28,11 +26,12 @@ the event and its cognate.
   shape parameters are hypotheses of the probability result rather than fields of the definition.
   The parameters are supplied directly; the fitting procedure is not part of the model here.
 * Exon frequency at `ψ₀` is a proportion, not a percentage. We use the inclusive tail
-  `{ψ | ψ₀ ≤ ψ}`, as in the Results text. The strict tail from the Figure 1A caption has the
-  same mass because a density with respect to Lebesgue measure gives a singleton zero mass.
-  The threshold is an input; the paper typically uses `ψ₀ = 0.05`.
-* The read-count result averages the binomial mass from equation (2) over the prior. It fixes
-  the total junction count `n`, so there is no model for the distribution of read depth.
+  `{ψ | ψ₀ ≤ ψ}` from Methods, "Calculation of exon frequency (EF) at a given Ψ threshold".
+  The strict tail from the Figure 1A caption has the same mass because a Lebesgue density gives
+  a singleton zero mass. The threshold is an input; the paper typically uses `ψ₀ = 0.05`.
+* The read-count result composes the binomial observation kernel from equation (2) with the prior.
+  The kernel clips its real input to `[0, 1]`, which does not change it on the range of inclusion
+  levels. The total junction count `n` is fixed; there is no model for read depth.
 
 ## Main definition
 
@@ -45,15 +44,16 @@ the event and its cognate.
   (equation (5)).
 * `betaMixture_eq_sum_erase` and `betaMixture_single`: zero weights remove components.
 * `exonFrequency_eq_sum`: the exon frequency is a weighted sum of beta tail masses.
-* `integral_binomial_betaMixture`: the marginal read-count mass is a mixture of beta-binomial
+* `binomialKernel_comp_betaMixture`: the marginal read-count mass is a mixture of beta-binomial
   masses.
 
 ## References
 
 * H. N. Jacobs, B. L. Gorissen, J. Guez, M. Kanai, K. Gupta, H. K. Finucane, K. J. Karczewski and
   C. B. Burge, "Widespread naturally variable human exons aid genetic interpretation",
-  Nature Communications 16 (2025), Methods ("Generating estimates of Ψ values of NVEs" and
-  "Mixture of Betas binomial model"), equations (2)–(5), and Results (Figure 1A),
+  Nature Communications 16 (2025), Methods ("Generating estimates of Ψ values of NVEs",
+  "Mixture of Betas binomial model", and "Calculation of exon frequency (EF) at a given Ψ
+  threshold"), equations (2)–(5), and Results (Figure 1A),
   <https://doi.org/10.1038/s41467-025-65476-7>, PMCID PMC12727881.
 -/
 
@@ -61,6 +61,7 @@ the event and its cognate.
 
 open scoped BigOperators ENNReal NNReal
 open MeasureTheory ProbabilityTheory
+open Cslib.MachineLearning.Bayesian (binomialKernel binomialKernel_comp_betaMeasure)
 
 namespace Domains.Biology.Omics.SplicingBetaMixture
 
@@ -123,36 +124,21 @@ theorem exonFrequency_eq_sum {α β : Fin 3 → ℝ} (γ : Fin 3 → ℝ≥0) (�
   rw [ENNReal.toReal_sum fun i _ => ENNReal.mul_ne_top ENNReal.coe_ne_top (measure_ne_top _ _)]
   simp only [ENNReal.toReal_mul, ENNReal.coe_toReal]
 
-/-- The average of the binomial mass for `k` event reads out of `n` total event and cognate
-junction reads (Jacobs et al., equation (2)) is the weighted sum of the component beta-binomial
-masses. For weights summing to one, this is the marginal probability of `k` event reads. -/
-theorem integral_binomial_betaMixture {α β : Fin 3 → ℝ} (γ : Fin 3 → ℝ≥0) (n k : ℕ)
+/-- The mass of `k` event reads out of `n` total event and cognate junction reads under the
+binomial observation kernel (Jacobs et al., equation (2)) composed with the population inclusion
+measure is the weighted sum of the component beta-binomial masses. With weights summing to one,
+this is the marginal probability of `k` event reads. -/
+theorem binomialKernel_comp_betaMixture {α β : Fin 3 → ℝ} (γ : Fin 3 → ℝ≥0) (n k : ℕ)
     (hα : ∀ i, 0 < α i) (hβ : ∀ i, 0 < β i) :
-    (∫ ψ, (n.choose k : ℝ) * (ψ ^ k * (1 - ψ) ^ (n - k)) ∂(betaMixture γ α β)) =
-      ∑ i, (γ i : ℝ) * (n.choose k : ℝ) *
-        beta (α i + k) (β i + (n - k : ℕ)) / beta (α i) (β i) := by
-  rw [betaMixture, integral_finsetSum_measure]
-  · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [integral_smul_nnreal_measure, integral_const_mul,
-      integral_pow_mul_one_sub_pow_betaMeasure (hα i) (hβ i)]
-    simp only [NNReal.smul_def, smul_eq_mul, mul_div_assoc, mul_assoc]
-  · intro i _
-    let : IsProbabilityMeasure (betaMeasure (α i) (β i)) :=
-      isProbabilityMeasureBeta (hα i) (hβ i)
-    have hs : ∀ᵐ ψ ∂betaMeasure (α i) (β i), ψ ∈ Set.Ioo (0 : ℝ) 1 := by
-      rw [betaMeasure, ae_withDensity_iff (show Measurable (betaPDF (α i) (β i)) from
-        (measurable_betaPDFReal _ _).ennreal_ofReal)]
-      exact ae_of_all _ fun ψ h =>
-        ⟨lt_of_not_ge fun hψ => h (betaPDF_eq_zero_of_nonpos hψ),
-          lt_of_not_ge fun hψ => h (betaPDF_eq_zero_of_one_le hψ)⟩
-    refine Integrable.smul_measure_nnreal (Integrable.of_bound (by fun_prop) (n.choose k) ?_)
-    filter_upwards [hs] with ψ hψ
-    have h0 : 0 ≤ ψ := hψ.1.le
-    have h1 : ψ ≤ 1 := hψ.2.le
-    have hp : 0 ≤ 1 - ψ := sub_nonneg.mpr h1
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact mul_le_of_le_one_right (Nat.cast_nonneg _)
-      ((mul_le_of_le_one_right (pow_nonneg h0 _) (pow_le_one₀ hp (sub_le_self _ h0))).trans
-        (pow_le_one₀ h0 h1))
+    (binomialKernel n ∘ₘ betaMixture γ α β) {k} =
+      ∑ i, (γ i : ℝ≥0∞) * ENNReal.ofReal
+        (n.choose k * (beta (α i + k) (β i + (n - k : ℕ)) / beta (α i) (β i))) := by
+  have hs : MeasurableSet ({k} : Set ℕ) := measurableSet_singleton k
+  rw [Measure.bind_apply hs (binomialKernel n).aemeasurable, betaMixture,
+    lintegral_finsetSum_measure]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [lintegral_smul_measure, ← Measure.bind_apply hs (binomialKernel n).aemeasurable,
+    binomialKernel_comp_betaMeasure (hα i) (hβ i)]
+  rfl
 
 end Domains.Biology.Omics.SplicingBetaMixture
