@@ -167,6 +167,16 @@ example :
     exact (congrArg (fun F : M →ₗ[Mᵐᵒᵖ] CoefficientHom.Hom M M M => F e01 e10)
       h).symm.trans hvalue
 
+universe u v
+
+-- Construct the pure class before specializing the two possibly equal matrix carriers.
+-- The first module keeps its integer action; the second uses the bifunctor's restriction.
+private def bifunctorPure (R : Type u) [Ring R] (A : ModuleCat.{v} Rᵐᵒᵖ)
+    (B : ModuleCat.{v} R) (a : A) (b : B) :
+    ((ModuleCat.BalancedTensor.bifunctor R).obj A).obj B := by
+  letI : Module ℤ B := Module.compHom B (algebraMap ℤ R)
+  exact TensorProduct.Balanced.mk ℤ R A B a b
+
 private abbrev MR : ModuleCat Mᵐᵒᵖ := ModuleCat.of Mᵐᵒᵖ M
 private abbrev ML : ModuleCat M := ModuleCat.of M M
 private abbrev IG : AddCommGrpCat := AddCommGrpCat.of M
@@ -293,68 +303,111 @@ private def rightMul (a : M) : M →ₗ[M] M where
 
 example :
     (((ModuleCat.BalancedTensor.bifunctor M).map (ModuleCat.ofHom (leftMul e01))).app ML).hom
-      (mk ℤ M M M e10 e00) = mk ℤ M M M e00 e00 := by
-  rw [ModuleCat.BalancedTensor.bifunctor_map_mk]
-  change mk ℤ M M M (e01 * e10) e00 = _
-  rw [e01_mul_e10]
+      (bifunctorPure M MR ML e10 e00) = bifunctorPure M MR ML e00 e00 := by
+  have h :
+      (((ModuleCat.BalancedTensor.bifunctor M).map (ModuleCat.ofHom (leftMul e01))).app ML).hom
+        (bifunctorPure M MR ML e10 e00) = bifunctorPure M MR ML (leftMul e01 e10) e00 := by
+    simpa only [bifunctorPure] using!
+      ModuleCat.BalancedTensor.bifunctor_map_mk M (ModuleCat.ofHom (leftMul e01)) ML e10 e00
+  exact h.trans (congrArg (fun x : M => bifunctorPure M MR ML x e00) e01_mul_e10)
 
 example :
     (((ModuleCat.BalancedTensor.bifunctor M).obj MR).map
-      (ModuleCat.ofHom (rightMul e10))).hom (mk ℤ M M M e00 e01) =
-        mk ℤ M M M e00 e00 := by
-  change (ModuleCat.BalancedTensor.map ℤ M MR (ModuleCat.ofHom (rightMul e10))).hom
-    (mk ℤ M M M e00 e01) = _
-  rw [ModuleCat.BalancedTensor.map_mk]
-  change mk ℤ M M M e00 (e01 * e10) = _
-  rw [e01_mul_e10]
+      (ModuleCat.ofHom (rightMul e10))).hom (bifunctorPure M MR ML e00 e01) =
+        bifunctorPure M MR ML e00 e00 := by
+  have h :
+      (((ModuleCat.BalancedTensor.bifunctor M).obj MR).map
+        (ModuleCat.ofHom (rightMul e10))).hom (bifunctorPure M MR ML e00 e01) =
+          bifunctorPure M MR ML e00 (rightMul e10 e01) := by
+    simpa only [bifunctorPure] using!
+      ModuleCat.BalancedTensor.map_mk ℤ M MR (ModuleCat.ofHom (rightMul e10)) e00 e01
+  exact h.trans (congrArg (fun x : M => bifunctorPure M MR ML e00 x) e01_mul_e10)
 
 example :
     (((ModuleCat.BalancedTensor.groupBifunctor M).map
-      (ModuleCat.ofHom (leftMul e01))).app ML).hom (mk ℤ M M M e10 e00) =
-        mk ℤ M M M e00 e00 := by
-  rw [ModuleCat.BalancedTensor.groupBifunctor_map_mk]
-  change mk ℤ M M M (e01 * e10) e00 = _
-  rw [e01_mul_e10]
+      (ModuleCat.ofHom (leftMul e01))).app ML).hom (bifunctorPure M MR ML e10 e00) =
+        bifunctorPure M MR ML e00 e00 := by
+  have h :
+      (((ModuleCat.BalancedTensor.groupBifunctor M).map
+        (ModuleCat.ofHom (leftMul e01))).app ML).hom (bifunctorPure M MR ML e10 e00) =
+          bifunctorPure M MR ML (leftMul e01 e10) e00 := by
+    simpa only [bifunctorPure] using!
+      ModuleCat.BalancedTensor.groupBifunctor_map_mk M
+        (ModuleCat.ofHom (leftMul e01)) ML e10 e00
+  exact h.trans (congrArg (fun x : M => bifunctorPure M MR ML x e00) e01_mul_e10)
 
 example :
     (((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).map
-      (ModuleCat.ofHom (rightMul e10))).hom (mk ℤ M M M e00 e01) =
-        mk ℤ M M M e00 e00 := by
-  rw [ModuleCat.BalancedTensor.groupBifunctor_obj_map_mk]
-  change mk ℤ M M M e00 (e01 * e10) = _
-  rw [e01_mul_e10]
+      (ModuleCat.ofHom (rightMul e10))).hom (bifunctorPure M MR ML e00 e01) =
+        bifunctorPure M MR ML e00 e00 := by
+  have h :
+      (((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).map
+        (ModuleCat.ofHom (rightMul e10))).hom (bifunctorPure M MR ML e00 e01) =
+          bifunctorPure M MR ML e00 (rightMul e10 e01) := by
+    simpa only [bifunctorPure] using!
+      ModuleCat.BalancedTensor.groupBifunctor_obj_map_mk M MR
+        (ModuleCat.ofHom (rightMul e10)) e00 e01
+  exact h.trans (congrArg (fun x : M => bifunctorPure M MR ML e00 x) e01_mul_e10)
+
+private def groupProductCurry :
+    letI := ChainComplex.homGroupModule M ML IG
+    MR →ₗ[Mᵐᵒᵖ] ((forget₂ (ModuleCat M) AddCommGrpCat).obj ML ⟶ IG) := by
+  letI := ChainComplex.homGroupModule M ML IG
+  refine { toFun := fun m => AddCommGrpCat.ofHom ?_, map_add' := ?_, map_smul' := ?_ }
+  · exact
+      { toFun := fun n => (m : M) * (n : M)
+        map_zero' := mul_zero m
+        map_add' := fun n n' => mul_add m n n' }
+  · intro m m'
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    change (m + m') * n = m * n + m' * n
+    exact add_mul m m' n
+  · intro r m
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro n
+    rw [ChainComplex.homGroupModule_smul_apply]
+    change (m * r.unop) * n = m * (r.unop * n)
+    exact mul_assoc m r.unop n
 
 private def productGroup : ((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).obj ML ⟶ IG :=
-  AddCommGrpCat.ofHom productTensor.toAddMonoidHom
+  ModuleCat.BalancedTensor.groupUncurry M MR ML IG groupProductCurry
+
+private lemma productGroup_pure (x y : M) :
+    productGroup.hom (bifunctorPure M MR ML x y) = x * y := by
+  simpa only [productGroup, bifunctorPure] using!
+    ModuleCat.BalancedTensor.groupUncurry_mk M MR ML IG groupProductCurry x y
 
 example :
     (ModuleCat.BalancedTensor.groupTensorHomEquiv M MR ML IG productGroup e01).hom e10 =
       e00 := by
   change (ModuleCat.BalancedTensor.groupCurry M MR ML IG productGroup e01).hom e10 = _
-  rw [ModuleCat.BalancedTensor.groupCurry_mk]
-  exact (productTensor_mk e01 e10).trans e01_mul_e10
+  exact (ModuleCat.BalancedTensor.groupCurry_mk M MR ML IG productGroup e01 e10).trans
+    ((productGroup_pure e01 e10).trans e01_mul_e10)
 
 example :
     ((ModuleCat.BalancedTensor.groupTensorHomEquiv M MR ML IG).symm
       (ModuleCat.BalancedTensor.groupTensorHomEquiv M MR ML IG productGroup)).hom
-        (mk ℤ M M M e01 e10) = e00 := by
+        (bifunctorPure M MR ML e01 e10) = e00 := by
   rw [AddEquiv.symm_apply_apply]
-  exact (productTensor_mk e01 e10).trans e01_mul_e10
+  exact (productGroup_pure e01 e10).trans e01_mul_e10
 
 example :
     (((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG productGroup).hom
       e01).hom e10 = e00 := by
   simp only [ModuleCat.BalancedTensor.groupTensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   change (ModuleCat.BalancedTensor.groupCurry M MR ML IG productGroup e01).hom e10 = _
-  rw [ModuleCat.BalancedTensor.groupCurry_mk]
-  exact (productTensor_mk e01 e10).trans e01_mul_e10
+  exact (ModuleCat.BalancedTensor.groupCurry_mk M MR ML IG productGroup e01 e10).trans
+    ((productGroup_pure e01 e10).trans e01_mul_e10)
 
 example :
     (((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG).symm
       ((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG productGroup)).hom
-        (mk ℤ M M M e01 e10) = e00 := by
+        (bifunctorPure M MR ML e01 e10) = e00 := by
   rw [Equiv.symm_apply_apply]
-  exact (productTensor_mk e01 e10).trans e01_mul_e10
+  exact (productGroup_pure e01 e10).trans e01_mul_e10
 
 -- The categorical naturality paths also evaluate nonidentity source and target maps.
 example :
@@ -365,11 +418,21 @@ example :
   change (ModuleCat.BalancedTensor.groupCurry M MR ML IG
     ((((ModuleCat.BalancedTensor.groupBifunctor M).map
       (ModuleCat.ofHom (leftMul e01))).app ML) ≫ productGroup) e10).hom e00 = e00
-  rw [ModuleCat.BalancedTensor.groupCurry_mk]
-  change productTensor
+  have hmap :
+      ((((ModuleCat.BalancedTensor.groupBifunctor M).map
+        (ModuleCat.ofHom (leftMul e01))).app ML).hom (bifunctorPure M MR ML e10 e00)) =
+          bifunctorPure M MR ML (leftMul e01 e10) e00 := by
+    simpa only [bifunctorPure] using!
+      ModuleCat.BalancedTensor.groupBifunctor_map_mk M
+        (ModuleCat.ofHom (leftMul e01)) ML e10 e00
+  have h := ModuleCat.BalancedTensor.groupCurry_mk M MR ML IG
     ((((ModuleCat.BalancedTensor.groupBifunctor M).map
-      (ModuleCat.ofHom (leftMul e01))).app ML).hom (mk ℤ M M M e10 e00)) = e00
-  rw [ModuleCat.BalancedTensor.groupBifunctor_map_mk, productTensor_mk]
+      (ModuleCat.ofHom (leftMul e01))).app ML) ≫ productGroup) e10 e00
+  apply h.trans
+  change productGroup.hom
+    ((((ModuleCat.BalancedTensor.groupBifunctor M).map
+      (ModuleCat.ofHom (leftMul e01))).app ML).hom (bifunctorPure M MR ML e10 e00)) = e00
+  rw [hmap, productGroup_pure]
   change (e01 * e10) * e00 = e00
   rw [e01_mul_e10, e00_square]
 
@@ -380,8 +443,44 @@ example :
   simp only [ModuleCat.BalancedTensor.groupTensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   change (ModuleCat.BalancedTensor.groupCurry M MR ML IG
     (productGroup ≫ AddCommGrpCat.ofHom (leftMul e10).toAddMonoidHom) e01).hom e10 = e10
-  rw [ModuleCat.BalancedTensor.groupCurry_mk]
-  change e10 * productTensor (mk ℤ M M M e01 e10) = e10
-  rw [productTensor_mk, e01_mul_e10, e10_mul_e00]
+  have h := ModuleCat.BalancedTensor.groupCurry_mk M MR ML IG
+    (productGroup ≫ AddCommGrpCat.ofHom (leftMul e10).toAddMonoidHom) e01 e10
+  apply h.trans
+  change e10 * productGroup.hom (bifunctorPure M MR ML e01 e10) = e10
+  rw [productGroup_pure, e01_mul_e10, e10_mul_e00]
+
+-- These inverse inputs are multiplication maps constructed independently of currying.
+example :
+    (((ModuleCat.BalancedTensorRight.tensorAdjunction M M M).homEquiv MR MR).symm
+      (ModuleCat.ofHom productCurry)).hom (mk ℤ M M M e01 e10) = e00 := by
+  simp only [ModuleCat.BalancedTensorRight.tensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
+  change ((ModuleCat.BalancedTensorRight.tensorHomEquiv M M M MR MR).symm
+    (ModuleCat.ofHom productCurry)).hom (mk ℤ M M M e01 e10) = e00
+  rw [ModuleCat.BalancedTensorRight.tensorHomEquiv_symm_mk]
+  exact e01_mul_e10
+
+example :
+    ((ModuleCat.BalancedTensor.groupTensorHomEquiv M MR ML IG).symm groupProductCurry).hom
+      (bifunctorPure M MR ML e01 e10) = e00 := by
+  exact (productGroup_pure e01 e10).trans e01_mul_e10
+
+example :
+    ((ModuleCat.BalancedTensor.groupTensorHomEquiv M MR ML IG).symm groupProductCurry).hom
+      (bifunctorPure M MR ML e10 e01) = e11 := by
+  exact (productGroup_pure e10 e01).trans e10_mul_e01
+
+example :
+    (((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG).symm
+      (ModuleCat.ofHom groupProductCurry)).hom (bifunctorPure M MR ML e01 e10) = e00 := by
+  simp only [ModuleCat.BalancedTensor.groupTensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
+  change productGroup.hom (bifunctorPure M MR ML e01 e10) = e00
+  exact (productGroup_pure e01 e10).trans e01_mul_e10
+
+example :
+    (((ModuleCat.BalancedTensor.groupTensorAdjunction M ML).homEquiv MR IG).symm
+      (ModuleCat.ofHom groupProductCurry)).hom (bifunctorPure M MR ML e10 e01) = e11 := by
+  simp only [ModuleCat.BalancedTensor.groupTensorAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
+  change productGroup.hom (bifunctorPure M MR ML e10 e01) = e11
+  exact (productGroup_pure e10 e01).trans e10_mul_e01
 
 end MathlibExtTest.BalancedHomMatrix

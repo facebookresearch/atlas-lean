@@ -50,31 +50,32 @@ def groupCurry (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R) (I : AddComm
     M →ₗ[Rᵐᵒᵖ] ((forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I) := by
   letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   letI := ChainComplex.homGroupModule R N I
+  let f₀ : TensorProduct.Balanced ℤ R M N →+ I := f.hom
   refine { toFun := fun m => AddCommGrpCat.ofHom ?_, map_add' := ?_, map_smul' := ?_ }
   · refine
-      { toFun := fun n => f.hom (TensorProduct.Balanced.mk ℤ R M N m n)
+      { toFun := fun n => f₀ (TensorProduct.Balanced.mk ℤ R M N m n)
         map_zero' := ?_
         map_add' := ?_ }
     · rw [map_zero, map_zero]
     · intro n n'
-      rw [map_add, f.hom.map_add]
+      rw [map_add, f₀.map_add]
   · intro m m'
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro n
-    change f.hom (TensorProduct.Balanced.mk ℤ R M N (m + m') n) =
-      f.hom (TensorProduct.Balanced.mk ℤ R M N m n) +
-        f.hom (TensorProduct.Balanced.mk ℤ R M N m' n)
-    rw [map_add, LinearMap.add_apply, f.hom.map_add]
+    change f₀ (TensorProduct.Balanced.mk ℤ R M N (m + m') n) =
+      f₀ (TensorProduct.Balanced.mk ℤ R M N m n) +
+        f₀ (TensorProduct.Balanced.mk ℤ R M N m' n)
+    rw [map_add, LinearMap.add_apply, f₀.map_add]
   · intro t m
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro n
     rw [ChainComplex.homGroupModule_smul_apply]
-    change f.hom (TensorProduct.Balanced.mk ℤ R M N (t • m) n) =
-      f.hom (TensorProduct.Balanced.mk ℤ R M N m (t.unop • n))
-    exact congrArg f.hom (by
-      simpa only [op_unop] using TensorProduct.Balanced.balance ℤ R M N t.unop m n)
+    change f₀ (TensorProduct.Balanced.mk ℤ R M N (t • m) n) =
+      f₀ (TensorProduct.Balanced.mk ℤ R M N m (t.unop • n))
+    exact congrArg f₀ (by
+      simpa only [op_unop] using! TensorProduct.Balanced.balance ℤ R M N t.unop m n)
 
 /-- Uncurrying a right-linear map to an additive Hom group.
 
@@ -96,7 +97,7 @@ def groupUncurry (M : ModuleCat.{v} Rᵐᵒᵖ) (N : ModuleCat.{v} R) (I : AddCo
               { toFun := fun n => (g m).hom n
                 map_zero' := (g m).hom.map_zero
                 map_add' := (g m).hom.map_add }
-            simpa only [Int.cast_id, RingHom.id_apply] using map_intCast_smul h ℤ ℤ z n }
+            simpa only [h, Int.cast_id, RingHom.id_apply] using! map_intCast_smul h ℤ ℤ z n }
       map_add' := by
         intro m m'
         apply LinearMap.ext
@@ -344,15 +345,17 @@ def groupTensorAdjunction (N : ModuleCat.{v} R) :
         intro M' M I a g
         let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
         let := ChainComplex.homGroupModule R N I
+        let g₀ : M →ₗ[Rᵐᵒᵖ] ((forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I) := g.hom
         apply groupHom_ext R M' N I
         intro m n
-        change (groupUncurry R M' N I (a ≫ g).hom).hom
-            (TensorProduct.Balanced.mk ℤ R M' N m n) =
-          (groupUncurry R M N I g.hom).hom
+        let l : TensorProduct.Balanced ℤ R M N →+ I := (groupUncurry R M N I g₀).hom
+        have hleft := groupUncurry_mk R M' N I (g₀.comp a.hom) m n
+        have hmap := groupBifunctor_map_mk R a N m n
+        have hright : l
             ((((groupBifunctor R).map a).app N).hom
-              (TensorProduct.Balanced.mk ℤ R M' N m n))
-        rw [groupUncurry_mk, groupBifunctor_map_mk, groupUncurry_mk]
-        rfl
+              (TensorProduct.Balanced.mk ℤ R M' N m n)) = (g₀ (a.hom m)).hom n :=
+          (congrArg l hmap).trans (groupUncurry_mk R M N I g₀ (a.hom m) n)
+        exact hleft.trans hright.symm
       homEquiv_naturality_right := by
         intro M I I' f a
         let : Module ℤ N := Module.compHom N (algebraMap ℤ R)
@@ -364,10 +367,11 @@ def groupTensorAdjunction (N : ModuleCat.{v} R) :
         apply AddCommGrpCat.hom_ext
         apply AddMonoidHom.ext
         intro n
-        change (groupCurry R M N I' (f ≫ a) m).hom n =
-          ((groupHomMap R N a).hom (groupCurry R M N I f m)).hom n
-        rw [groupCurry_mk, groupHomMap_apply, groupCurry_mk]
-        rfl }
+        let a₀ : I →+ I' := a.hom
+        have hleft := groupCurry_mk R M N I' (f ≫ a) m n
+        have hright := (groupHomMap_apply R N a (groupCurry R M N I f m) n).trans
+          (congrArg a₀ (groupCurry_mk R M N I f m n))
+        exact hleft.trans hright.symm }
 
 /-- Balanced tensor with a fixed left module is a left adjoint. -/
 instance groupTensor_isLeftAdjoint (N : ModuleCat.{v} R) :
