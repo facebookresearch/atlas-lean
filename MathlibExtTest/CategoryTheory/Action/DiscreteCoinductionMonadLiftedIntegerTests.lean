@@ -58,21 +58,21 @@ example : coindFunction A unitThree s = (ULift.up (3 : ℤ) : Z) :=
 
 example : coindFunction A (coindFunction B matrix 1) s = (ULift.up (5 : ℤ) : Z) := by
   change (ULift.up (value 1 s) : Z) = ULift.up (5 : ℤ)
-  simp only [value, if_pos rfl, if_neg s_ne_one]
+  simp only [value, ite_eq_right s_ne_one, ite_true]
 
 example : coindFunction A (coindFunction B matrix s) 1 = (ULift.up (7 : ℤ) : Z) := by
   change (ULift.up (value s 1) : Z) = ULift.up (7 : ℤ)
-  simp only [value, if_pos rfl, if_neg s_ne_one]
+  simp only [value, ite_eq_right s_ne_one, ite_true]
 
 example : coindFunction A multiplied 1 = (ULift.up (2 : ℤ) : Z) := by
   rw [coindMonad_mul_apply.{0, 1} G A matrix 1]
   change (ULift.up (value 1 1) : Z) = ULift.up (2 : ℤ)
-  simp only [value, if_pos rfl]
+  simp only [value, ite_true]
 
 private lemma diagonal_s : coindFunction A multiplied s = (ULift.up (11 : ℤ) : Z) := by
   rw [coindMonad_mul_apply.{0, 1} G A matrix s]
   change (ULift.up (value s s) : Z) = ULift.up (11 : ℤ)
-  simp only [value, if_neg s_ne_one]
+  simp only [value, ite_eq_right s_ne_one]
 
 example : coindFunction A multiplied s = (ULift.up (11 : ℤ) : Z) := diagonal_s
 
