@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Data.Sym.SortedTuple
+import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Symmetric words with ties and an empty alphabet
@@ -22,7 +23,7 @@ noncomputable section
 namespace SymmetricTupleBoundaryTests
 
 private def word : Sym (Fin 3) 3 :=
-  ⟨(↑[2, 0, 2] : Multiset (Fin 3)), by decide⟩
+  ⟨(↑([2, 0, 2] : List (Fin 3)) : Multiset (Fin 3)), by decide⟩
 
 private def ascending : {f : Fin 3 → Fin 3 // Monotone f} :=
   ⟨![0, 2, 2], by decide⟩
@@ -30,7 +31,8 @@ private def ascending : {f : Fin 3 → Fin 3 // Monotone f} :=
 private theorem inverse_word :
     (Sym.sortedTupleEquiv 3).symm ascending = word := by
   apply Subtype.ext
-  change (↑(List.ofFn (![0, 2, 2] : Fin 3 → Fin 3)) : Multiset (Fin 3)) = ↑[2, 0, 2]
+  change (↑(List.ofFn (![0, 2, 2] : Fin 3 → Fin 3)) : Multiset (Fin 3)) =
+    ↑([2, 0, 2] : List (Fin 3))
   decide
 
 example : ((Sym.sortedTupleEquiv 3) word).val = ![0, 2, 2] := by

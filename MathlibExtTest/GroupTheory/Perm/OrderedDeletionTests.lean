@@ -56,6 +56,7 @@ example : ((orderedFirst (1 : Fin 4) (Equiv.swap (0 : Fin 3) 2)).sign : ℤ) = 1
 
 example : orderedFirst (0 : Fin 1) (1 : Equiv.Perm (Fin 0)) = 1 ∧
     orderedLast (0 : Fin 1) (1 : Equiv.Perm (Fin 0)) = 1 := by
-  constructor <;> exact Subsingleton.elim _ _
+  constructor <;> apply Equiv.ext <;> intro i <;>
+    exact (Fin.eq_zero _).trans (Fin.eq_zero _).symm
 
 end OrderedDeletionTests
