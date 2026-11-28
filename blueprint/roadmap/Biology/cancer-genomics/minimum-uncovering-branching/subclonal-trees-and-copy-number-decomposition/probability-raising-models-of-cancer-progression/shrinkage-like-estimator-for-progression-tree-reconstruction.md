@@ -14,7 +14,11 @@ both taking values in $[-1,1]$, and for a shrinkage-like coefficient $\lambda \i
 
 $$m_{i\to j} = (1-\lambda)\,\alpha_{i\to j} + \lambda\,\beta_{i\to j}.$$
 
-The reconstruction algorithm (CAPRESE, Algorithm 1, step 3) takes, for each event $j$, an event $i$ maximizing $m_{i\to j}$ over all events $i \ne j$, and adds the edge $(i \to j)$ only if this maximizer is a prima facie cause of $j$ (an event with $P(i) > P(j)$ that raises its probability); the maximum is not restricted to prima facie causes, so if the overall maximizer is not one, $j$ gets no parent from step 3. Step 4 then replaces an added edge $(i \to j)$ by $(\diamond \to j)$ if and only if
+The reconstruction algorithm (CAPRESE, Algorithm 1, step 3) adds the edge $(i \to j)$ if and only if
+
+$$m_{i\to j} > 0, \qquad m_{i\to j} > m_{j\to i}, \qquad m_{i\to j} > m_{i'\to j} \quad \text{for every event } i' \ne i, j,$$
+
+so $i$ must be the strict maximizer of $m_{\cdot\to j}$ over all events, and a tie for the maximum gives $j$ no parent from step 3. For $\lambda < 1$ the first two conditions say that $i$ is a prima facie cause of $j$ (an event with $P(i) > P(j)$ that raises its probability), by Properties 1–2 below and the symmetry of $\beta$. At $\lambda = 1$, $m = \beta$ is symmetric, so $m_{i\to j} > m_{j\to i}$ never holds and step 3 adds no edge. Step 4 then replaces an added edge $(i \to j)$ by $(\diamond \to j)$ if and only if
 
 $$\frac{1}{1 + P(j)} > \frac{P(x,j)}{P(j)\,\big(P(x) + P(j)\big)} \quad \text{for every event } x \text{ with } P(x) > P(j),$$
 
@@ -31,7 +35,7 @@ the right-hand side being Desper's weight $\frac{P(x)}{P(x)+P(j)}\cdot\frac{P(x,
 
 Property 1: $\alpha_{i\to j} = (r-1)/(r+1)$ with $r = P(j\mid i)/P(j\mid\bar i)$, and $r \mapsto (r-1)/(r+1)$ is strictly increasing on $(0,\infty)$; combine with [the temporal-priority identity](probability-raising-dependence-and-temporal-priority.md). Property 2: $\beta$ is symmetric by definition, and the sign of its numerator is the sign of $P(i,j) - P(i)P(j)$, which by the dependency proposition is the sign of $\alpha_{i\to j}$.
 
-Property 4: in a tree-induced distribution every true parent $u$ of $v$ is a positively dependent, strictly more frequent event, so it is a prima facie cause of $v$. With exact probabilities every ancestor $x$ of $v$ has $P(v \mid \bar x) = 0$, hence $\alpha_{x\to v} = 1$, so the direct parent ties with all its ancestors on $\alpha$, while every other event has $\alpha < 1$: other prima facie causes (events sharing an ancestor with $v$) and descendants $w$ of $v$ have $P(v \mid \bar w) > 0$, and events in other components have $\alpha = 0$. Since step 3 maximizes over all events, this is what makes the overall maximizer an ancestor of $v$ for small $\lambda$. For ancestors $\beta_{x \to v} = (1 - P(x))/(1 + P(x))$, which is largest for the direct parent, so for small $\lambda > 0$ the $\beta$ term picks the direct parent, and the paper's supplementary proof shows that the root filter keeps that edge. So $\beta$ is needed even without noise, and the theorem fails at $\lambda = 0$; the paper chooses $\lambda$ empirically (about $1/2$ under noise).
+Property 4: in a tree-induced distribution every true parent $u$ of $v$ is a positively dependent, strictly more frequent event, so it is a prima facie cause of $v$. With exact probabilities every ancestor $x$ of $v$ has $P(v \mid \bar x) = 0$, hence $\alpha_{x\to v} = 1$, so the direct parent ties with all its ancestors on $\alpha$, while every other event has $\alpha < 1$: every event $w$ that is not an ancestor of $v$ but lies in its component, a descendant of $v$ included, has $P(v \mid \bar w) > 0$, and events in other components have $\alpha = 0$. Since step 3 requires a strict maximum over all events, at $\lambda = 0$ these ties leave $v$ without a parent from step 3 whenever $v$ has at least two ancestors in $G$; for small $\lambda > 0$ the maximizer is an ancestor of $v$. For ancestors $\beta_{x \to v} = (1 - P(x))/(1 + P(x))$, which is largest for the direct parent, so for small $\lambda > 0$ the $\beta$ term picks the direct parent, and the paper's supplementary proof shows that the root filter keeps that edge. So $\beta$ is needed even without noise, and the theorem fails at $\lambda = 0$; the paper chooses $\lambda$ empirically (about $1/2$ under noise).
 
 ## Depends on
 
