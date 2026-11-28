@@ -8,4 +8,3 @@ Linear temporal logics extended with percentage operators or with function terms
 - [Satisfiability of temporal stream logic modulo theories is highly undecidable](satisfiability-of-temporal-stream-logic-modulo.md)
 - [Realizability of temporal stream logic is undecidable](realizability-of-temporal-stream-logic-is.md)
 - [Satisfiability of first-order LTL over action traces is undecidable](satisfiability-of-first-order-ltl-over-action.md)
-- [Satisfiability of LTLf modulo theories is undecidable](satisfiability-of-ltlf-modulo-theories-is.md)
