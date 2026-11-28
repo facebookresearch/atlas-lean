@@ -20,7 +20,7 @@ public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 For abelian `C,D`, additive `F : C ⥤ D`, and enough projectives in `C`, taking
 opposites of `F.op.rightDerivedFunctorPlus` gives a left derived functor on
 `(DerivedCategory.Plus Cᵒᵖ)ᵒᵖ`. This is the dual construction used by the public
-native bounded-above API in `LeftDerivedMinus`.
+bounded-above left derived functor in `LeftDerivedMinus`.
 
 The counit is `Q ⋙ LF ⟶ mapComplex F ⋙ Q`. A bounded-above complex of
 projectives reflects to a bounded-below complex of injectives, so its counit is invertible.

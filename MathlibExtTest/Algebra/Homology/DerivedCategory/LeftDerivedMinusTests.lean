@@ -20,12 +20,12 @@ public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 # Bounded-above reflection, projective computation, and nonidentity counits
 
 The free `ZMod 6` module in degree one reflects to a nonzero term in degree minus one.
-Restriction of scalars to `ℤ` computes its left derived value using the native bounded-above
+Restriction of scalars to `ℤ` computes its left derived value using the bounded-above
 complex API. Its computed degree-one homology has a nonzero class corresponding to coefficient `2`,
 and that class is killed by `3`.
 
 Doubling is a nonidentity natural transformation. Its derived transformation satisfies
-the native counit equation, and the projective computation isomorphisms are natural
+the counit equation, and the projective computation isomorphisms are natural
 along a parallel-pair parameter family containing doubling and the identity.
 -/
 
