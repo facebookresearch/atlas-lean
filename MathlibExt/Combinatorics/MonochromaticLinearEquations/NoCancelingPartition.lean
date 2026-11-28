@@ -50,11 +50,10 @@ through its Lemma 3.1).
 -/
 
 namespace MetaMathlibExt
-namespace isUncommonOverIntegers_of_not_hasCancelingPartition
+namespace MonochromaticLinearEquations
 
 open Finset Filter Complex
 open scoped ComplexConjugate
-open isUncommonOverIntegers_of_two
 
 private def skew (d z : ℤ) : ℤ := (if z = d then 1 else 0) - (if z = -d then 1 else 0)
 
@@ -417,11 +416,12 @@ private lemma fixed_colour {V : Type*} [Fintype V] [DecidableEq V] {k r : ℕ}
 of nonempty tuples of distinct entries in `[1, n]`, independent rounding gives a colouring
 whose monochromatic count is at most the sum of the monochromatic weights of the tuples.
 The weights are nonnegative and sum to one at each integer. -/
-public lemma roundDistinctSolutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r] (n : ℕ)
-    (G : Finset (Fin k → ℤ))
+public lemma exists_colouring_round_distinct_solutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r]
+    (n : ℕ) (G : Finset (Fin k → ℤ))
     (hrange : ∀ x ∈ G, ∀ i, x i ∈ Icc (1 : ℤ) n) (hinj : ∀ x ∈ G, Function.Injective x)
     (w : ℤ → Fin r → ℝ) (hw : ∀ z c, 0 ≤ w z c) (hs : ∀ z, ∑ c, w z c = 1) :
-    ∃ χ : ℤ → Fin r, ((G.filter (mono χ)).card : ℝ) ≤ ∑ x ∈ G, ∑ c, ∏ i, w (x i) c := by
+    ∃ χ : ℤ → Fin r, ((G.filter (IsMonochromaticSolution χ)).card : ℝ) ≤
+      ∑ x ∈ G, ∑ c, ∏ i, w (x i) c := by
   classical
   let V := ↥(Icc (1 : ℤ) n)
   let colour (f : V → Fin r) (z : ℤ) := if h : z ∈ Icc (1 : ℤ) n then f ⟨z, h⟩ else 0
@@ -431,7 +431,7 @@ public lemma roundDistinctSolutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r] (n
     simp [mass, ← Fintype.prod_sum, p, hs]
   have hn (f) : 0 ≤ mass f := prod_nonneg fun _ _ => hw _ _
   have point (x) (hx : x ∈ G) :
-      (∑ f, if mono (colour f) x then mass f else 0) = ∑ c, ∏ i, w (x i) c := by
+      (∑ f, if IsMonochromaticSolution (colour f) x then mass f else 0) = ∑ c, ∏ i, w (x i) c := by
     let y (i : Fin k) : V := ⟨x i, hrange x hx i⟩
     have hy : Function.Injective y := fun i j e => hinj x hx (congrArg Subtype.val e)
     have hsum (c : Fin r) := fixed_colour p (fun v => hs v) y hy c
@@ -440,13 +440,13 @@ public lemma roundDistinctSolutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r] (n
     intro f _
     let c₀ := f (y (Classical.arbitrary (Fin k)))
     have he (i) : colour f (x i) = f (y i) := by simp only [colour, dite_eq_left (hrange x hx i), y]
-    by_cases hm : mono (colour f) x
+    by_cases hm : IsMonochromaticSolution (colour f) x
     · have hall (i) : f (y i) = c₀ := by simpa only [he] using hm i (Classical.arbitrary (Fin k))
       rw [ite_eq_left hm]
       simp [hall, mass]
     · have none (c : Fin r) : ¬ ∀ i, f (y i) = c := fun h => hm fun i j => by simp [he, h]
       simp [hm, none]
-  let M (f) : ℝ := (G.filter (mono (colour f))).card
+  let M (f) : ℝ := (G.filter (IsMonochromaticSolution (colour f))).card
   have avg : ∑ f, mass f * M f = ∑ x ∈ G, ∑ c, ∏ i, w (x i) c := by
     simp only [M, card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, mul_sum,
       mul_ite, mul_one, mul_zero]
@@ -494,7 +494,7 @@ private lemma colour_good {k : ℕ} [Nonempty (Fin k)] (hk : Even k) (a : Fin k 
     (hu : ∀ z, u (-z) = conj (u z)) (hp : ∏ i, u (a i) = -1)
     (δ : ℝ) (hδ : 0 ≤ δ) (hsmall : δ * (freq a).card ≤ 1 / 2) (n : ℕ) :
     let G := solutions a n \ bad a n
-    ∃ χ : ℤ → Fin 2, ((G.filter (mono χ)).card : ℝ) ≤
+    ∃ χ : ℤ → Fin 2, ((G.filter (IsMonochromaticSolution χ)).card : ℝ) ≤
       G.card * (2 * (1 / 2) ^ k - 4 * δ ^ k) := by
   classical
   let G := solutions a n \ bad a n
@@ -522,7 +522,7 @@ private lemma colour_good {k : ℕ} [Nonempty (Fin k)] (hk : Even k) (a : Fin k 
     rw [sum_comm, sum_congr rfl moment]
     simp [nsmul_eq_mul, mul_left_comm]
   obtain ⟨t, -, ht⟩ := exists_le_of_sum_le univ_nonempty total.le
-  obtain ⟨χ, hχ⟩ := roundDistinctSolutions n G (fun x hx i =>
+  obtain ⟨χ, hχ⟩ := exists_colouring_round_distinct_solutions n G (fun x hx i =>
     mem_Icc.mpr ((mem_solutions.mp (mem_sdiff.mp hx).1).1 i)) (fun x hx => by
       by_contra hi
       exact (mem_sdiff.mp hx).2 (mem_union_left _ (mem_repeats.mpr ⟨(mem_sdiff.mp hx).1, hi⟩)))
@@ -553,7 +553,7 @@ private lemma two_colours {k : ℕ} (hk : 3 ≤ k) (hev : Even k) (a : Fin k →
     have he : k - 1 + 1 = k := by omega
     dsimp [R]
     rw [← mul_assoc, ← pow_succ, he, one_div, inv_pow, mul_inv_cancel₀ (by positivity)]
-  apply (uncommon_iff a).mpr
+  apply (isUncommonOverIntegers_iff a).mpr
   refine ⟨R * δ ^ k / 2, by positivity, frequently_atTop.mpr fun n₀ => ?_⟩
   obtain ⟨n, hn, hpos, hbad⟩ := large_interval hk a ha hs Q n₀
   let S := solutions a n
@@ -571,28 +571,31 @@ private lemma two_colours {k : ℕ} (hk : 3 ≤ k) (hev : Even k) (a : Fin k →
     _ ≤ B.card * (Q * δ ^ k) := le_mul_of_one_le_right (by positivity) hQ
     _ = (Q * B.card) * δ ^ k := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hbs (pow_nonneg hδ.le k)
-  have cover : S.filter (mono χ) ⊆ G.filter (mono χ) ∪ B := by
+  have cover : S.filter (IsMonochromaticSolution χ) ⊆ G.filter (IsMonochromaticSolution χ) ∪ B := by
     intro x hx
     by_cases hb : x ∈ B
     · exact mem_union_right _ hb
     · exact mem_union_left _ (mem_filter.mpr ⟨mem_sdiff.mpr ⟨(mem_filter.mp hx).1, hb⟩,
         (mem_filter.mp hx).2⟩)
-  have hm : ((S.filter (mono χ)).card : ℝ) ≤ (G.filter (mono χ)).card + B.card := by
+  have hm : ((S.filter (IsMonochromaticSolution χ)).card : ℝ) ≤
+      (G.filter (IsMonochromaticSolution χ)).card + B.card := by
     exact_mod_cast (card_le_card cover).trans (card_union_le ..)
-  have hχ' : ((G.filter (mono χ)).card : ℝ) ≤ G.card * (2 * (1 / 2) ^ k - 4 * δ ^ k) := hχ
-  have bound : ((S.filter (mono χ)).card : ℝ) ≤ S.card * (2 * (1 / 2) ^ k - δ ^ k) := by
+  have hχ' : ((G.filter (IsMonochromaticSolution χ)).card : ℝ) ≤
+      G.card * (2 * (1 / 2) ^ k - 4 * δ ^ k) := hχ
+  have bound : ((S.filter (IsMonochromaticSolution χ)).card : ℝ) ≤
+      S.card * (2 * (1 / 2) ^ k - δ ^ k) := by
     linarith only [hm, hχ', small, mul_le_mul_of_nonneg_right half (pow_nonneg hδ.le k),
       mul_le_mul_of_nonneg_right hGS (show 0 ≤ 2 * (1 / 2 : ℝ) ^ k by positivity)]
   have hS : 0 < (S.card : ℝ) := by exact_mod_cast hpos
-  change R * ((S.filter (mono χ)).card : ℝ) < (1 - R * δ ^ k / 2) * S.card
+  change R * ((S.filter (IsMonochromaticSolution χ)).card : ℝ) < (1 - R * δ ^ k / 2) * S.card
   calc
     _ ≤ R * (S.card * (2 * (1 / 2) ^ k - δ ^ k)) := mul_le_mul_of_nonneg_left bound hR.le
     _ = (1 - R * δ ^ k) * S.card := by linear_combination S.card * baseline
     _ < _ := by gcongr; linarith [mul_pos hR (pow_pos hδ k)]
 
-end isUncommonOverIntegers_of_not_hasCancelingPartition
+end MonochromaticLinearEquations
 
-open isUncommonOverIntegers_of_not_hasCancelingPartition in
+open MonochromaticLinearEquations in
 /-- **Uncommonness of even-length equations without a canceling partition.** Let $m \ge 2$
 and let $a_1, \dots, a_{2m}$ be nonzero integers, at least one negative and at least one
 positive, such that the equation $a_1x_1 + \cdots + a_{2m}x_{2m} = 0$ has no canceling

@@ -51,7 +51,7 @@ An equation `a₁x₁ + ⋯ + aₖxₖ = 0` is given by its coefficient vector `
 -/
 
 namespace MetaMathlibExt
-namespace isUncommonOverIntegers_of_two
+namespace MonochromaticLinearEquations
 
 open Finset
 
@@ -66,12 +66,16 @@ public lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
     x ∈ solutions a n ↔ (∀ i, 1 ≤ x i ∧ x i ≤ n) ∧ ∑ i, a i * x i = 0 := by
   simp [solutions]
 
+@[expose] public section
+
 /-- **Monochromatic tuples.** A tuple is monochromatic for `χ` when every pair of its entries
 has the same colour. -/
-public abbrev mono {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
+public abbrev IsMonochromaticSolution {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
   ∀ i j, χ (x i) = χ (x j)
 
-end isUncommonOverIntegers_of_two
+end
+
+end MonochromaticLinearEquations
 
 @[expose] public section
 
@@ -135,16 +139,6 @@ public def IsUncommonOverFiniteGroup (G : Type*) [AddCommGroup G] [Fintype G]
         ∑ c, ∑ x ∈ univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0), ∏ i, w c (x i) <
       ((univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0)).card : ℝ)
 
-/-- **Weights witnessing finite-group uncommonness.** An uncommon equation over `G` has
-nonnegative colour weights summing to one at every point, with a weighted monochromatic count
-strictly below the uniform baseline. -/
-public lemma IsUncommonOverFiniteGroup.exists_weights {G : Type*} [AddCommGroup G] [Fintype G]
-    [DecidableEq G] {k : ℕ} {a : Fin k → ℤ} {r : ℕ} (h : IsUncommonOverFiniteGroup G a r) :
-    ∃ w : Fin r → G → ℝ, (∀ c x, 0 ≤ w c x) ∧ (∀ x, ∑ c, w c x = 1) ∧
-      (r : ℝ) ^ (k - 1) *
-          ∑ c, ∑ x ∈ univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0), ∏ i, w c (x i) <
-        ((univ.filter (fun x : Fin k → G => ∑ i, a i • x i = 0)).card : ℝ) := h
-
 /-- **No equation is 1-uncommon over a finite abelian group.** For every finite abelian group
 $G$, every $k \ge 0$ and all integers $a_1, \dots, a_k$, the equation
 $a_1 x_1 + \dots + a_k x_k = 0$ is not $1$-uncommon over $G$.
@@ -180,18 +174,20 @@ public def IsUncommonOverIntegers {k : ℕ} (a : Fin k → ℤ) (r : ℕ) : Prop
         (((Fintype.piFinset fun _ : Fin k => Icc (1 : ℤ) n).filter
           (fun x => ∑ i, a i * x i = 0)).card : ℝ)
 
-namespace isUncommonOverIntegers_of_two
+namespace MonochromaticLinearEquations
 
 open Filter in
-/-- **Uncommonness via counts of solutions.** A fixed positive deficit must be achieved for
-arbitrarily large boxes, with a colouring that may depend on the box. -/
-public lemma uncommon_iff {k r : ℕ} (a : Fin k → ℤ) :
+/-- **Uncommonness via counts of solutions.** For an equation with `k` variables and `r`
+colours, uncommonness is equivalent to a fixed `ε > 0` such that, for arbitrarily large `n`,
+some colouring of `[1, n]` has $r^{k-1} M < (1-\varepsilon)|S|$, where `M` counts
+monochromatic solutions and `S` is the set of all solutions in `[1, n]^k`. -/
+public lemma isUncommonOverIntegers_iff {k r : ℕ} (a : Fin k → ℤ) :
     IsUncommonOverIntegers a r ↔ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ n : ℕ in atTop, ∃ χ : ℤ → Fin r,
-      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (mono χ)).card <
+      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (IsMonochromaticSolution χ)).card <
         (1 - ε) * (solutions a n).card := by
-  simp only [IsUncommonOverIntegers, solutions, filter_filter, mono]
+  simp only [IsUncommonOverIntegers, solutions, filter_filter, IsMonochromaticSolution]
 
-end isUncommonOverIntegers_of_two
+end MonochromaticLinearEquations
 
 /-- **No equation is 1-uncommon over the integers.** For every $k \ge 0$ and all integers
 $a_1, \dots, a_k$, the equation $a_1 x_1 + \dots + a_k x_k = 0$ is not $1$-uncommon over the

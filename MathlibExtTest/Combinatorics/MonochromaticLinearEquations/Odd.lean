@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 
 namespace MetaMathlibExt.isUncommonOverIntegers_of_odd.Test
 
-open Finset Filter isUncommonOverIntegers_of_two
+open Finset Filter MonochromaticLinearEquations
 
 private def schur : Fin 3 → ℤ := ![1, 1, -1]
 
@@ -34,7 +34,9 @@ example : repeatedSchur ∈ repeats (solutions schur 2) ∧ repeatedSchur ∉ so
     exact (by decide : ¬ repeatedSchur 2 ≤ 1) ((mem_solutions.mp h).1 2).2
 
 -- In the two-point box the only Schur solution is (1, 1, 2), and it is not monochromatic.
-example : 9 * ((schurSolutions 2).filter (mono (fun z => if z = 1 then 0 else (1 : Fin 3)))).card <
+example :
+    9 * ((schurSolutions 2).filter
+      (IsMonochromaticSolution (fun z => if z = 1 then 0 else (1 : Fin 3)))).card <
     (schurSolutions 2).card := by
   decide
 
@@ -42,7 +44,7 @@ example : 9 * ((schurSolutions 2).filter (mono (fun z => if z = 1 then 0 else (1
 example (N : ℕ) : ∃ n ≥ N, ∃ χ : ℤ → Fin 3,
     9 * ((schurSolutions n).filter (fun x => ∀ i j, χ (x i) = χ (x j))).card <
       (schurSolutions n).card := by
-  obtain ⟨ε, hε, hf⟩ := (uncommon_iff schur).mp
+  obtain ⟨ε, hε, hf⟩ := (isUncommonOverIntegers_iff schur).mp
     (isUncommonOverIntegers_of_odd 1 (by decide) schur (by decide)
       ⟨2, 0, by decide, by decide⟩ 3 (by decide))
   obtain ⟨n, hn, χ, hχ⟩ := frequently_atTop.mp hf N
