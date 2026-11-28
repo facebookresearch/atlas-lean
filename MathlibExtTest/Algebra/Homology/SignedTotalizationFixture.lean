@@ -109,7 +109,8 @@ lemma reduceColumn_kills_two : B.d 1 0 ≫ reduceColumn = 0 := by
       intro x
       change reduce.hom ((2 : ℤ) • x) = 0
       rw [map_smul]
-      simp [Int.smul_eq_mul]
+      have h2 : ∀ y : ZMod 2, (2 : ℤ) • y = 0 := by decide
+      exact h2 (reduce.hom x)
   | succ n =>
       cases n with
       | zero =>
@@ -119,7 +120,8 @@ lemma reduceColumn_kills_two : B.d 1 0 ≫ reduceColumn = 0 := by
           intro x
           change reduce.hom ((2 : ℤ) • x) = 0
           rw [map_smul]
-          simp [Int.smul_eq_mul]
+          have h2 : ∀ y : ZMod 2, (2 : ℤ) • y = 0 := by decide
+          exact h2 (reduce.hom x)
       | succ n =>
           change _ ≫ (0 : column.X (n + 2) ⟶ quotientColumn.X (n + 2)) = 0
           exact CategoryTheory.Limits.comp_zero
