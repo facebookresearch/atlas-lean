@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.OddMultiplePrimeHalfSets
 public import WantedExt.NumberTheory.GobelSequenceWanted
 public import MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd
 public import MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence
+public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
 
 /-!
 # Non-integrality of `(k, l)`-Göbel sequences (statements)
@@ -34,19 +35,6 @@ are not defined; claims about them are stated directly through `gobelSequence`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Göbel sequences at index $p$ for primes $p \equiv 3 \pmod 4$.** Let $g_{k,l}$ denote the
-$(k, l)$-Göbel sequence and let $p$ be a prime with $p \equiv 3 \pmod 4$. Then for every natural
-number $l < p$, the $p$-adic valuation of $g_{(p-1)/2,\,l}(p)$ is nonnegative (the valuation of
-$0$ is taken to be $0$); that is, $g_{(p-1)/2,\,l}(p)$ lies in the localization
-$\mathbb{Z}_{(p)}$.
-
-Source: Yuh Kobayashi and
-Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel Sequences*, Journal of Integer
-Sequences 29 (2026), Article 26.3.8, Theorem 1(a). -/
-public theorem_wanted gobelSequence_half_pred_mem_localization_of_three_mod_four
-    (p : ℕ) (hp : p.Prime) (hmod : p % 4 = 3) :
-    ∀ l, l < p → 0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p)
 
 /-- **Odd starting values give a $p$-integral $p$-th term when $p \equiv 1 \pmod 4$.** Let $p$ be
 a prime with $p \equiv 1 \pmod 4$, write $k = (p-1)/2$, and let $g_{k,l}$ denote the
