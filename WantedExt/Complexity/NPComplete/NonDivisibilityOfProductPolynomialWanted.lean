@@ -23,6 +23,7 @@ doi:10.1016/0304-3975(84)90130-0.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.Polynomial.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -85,12 +86,17 @@ noncomputable def nonDivisibilityOfProductPolynomialDec :
   | some i => decide (WellFormed i ∧ NonDivisibilityOfProductPolynomialFeasible i)
   | none => false
 
-/-- **NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL is NP-complete.** Source: Garey and Johnson
-(1979), [AN6]; Plaisted (1977, 1984). -/
-public theorem_wanted nonDivisibilityOfProductPolynomial_npComplete :
-    nonDivisibilityOfProductPolynomialDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonDivisibilityOfProductPolynomialDec
+/-- **NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted nonDivisibilityOfProductPolynomial_mem_NP :
+    nonDivisibilityOfProductPolynomialDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN6]; Plaisted (1977, 1984). -/
+public theorem_wanted satDec_polyManyOneRed_nonDivisibilityOfProductPolynomial :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonDivisibilityOfProductPolynomialDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonDivisibilityOfProductPolynomial

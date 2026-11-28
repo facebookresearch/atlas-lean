@@ -20,6 +20,7 @@ NP-complete over finite fields" [Håstad 1990]).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,17 @@ noncomputable def tensorRankPrimeFieldDec (p : ℕ) :
   | some i => decide (WellFormed p i ∧ TensorRankPrimeFieldFeasible p i)
   | none => false
 
-/-- **TENSOR RANK over the prime field `ZMod p` is NP-complete, for every prime `p`.** Source:
-Håstad (1990); Hillar and Lim (2013), Section 8. -/
-public theorem_wanted tensorRankPrimeField_npComplete (p : ℕ) (hp : p.Prime) :
-    tensorRankPrimeFieldDec p ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (tensorRankPrimeFieldDec p)
+/-- **TENSOR RANK over the prime field `ZMod p` belongs to NP, for every prime `p`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted tensorRankPrimeField_mem_NP (p : ℕ) (hp : p.Prime) :
+    tensorRankPrimeFieldDec p ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TENSOR RANK over the prime field `ZMod p` , for every prime `p`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Håstad (1990); Hillar and Lim (2013), Section 8. -/
+public theorem_wanted satDec_polyManyOneRed_tensorRankPrimeField (p : ℕ) (hp : p.Prime) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (tensorRankPrimeFieldDec p)
 
 end MetaMathlibExt.Complexity.NPComplete.TensorRankPrimeField

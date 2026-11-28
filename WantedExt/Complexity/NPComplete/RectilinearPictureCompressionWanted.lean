@@ -19,6 +19,7 @@ from 3SAT).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,17 @@ noncomputable def rectilinearPictureCompressionDec :
   | some i => decide (WellFormed i ∧ RectilinearPictureCompressionFeasible i)
   | none => false
 
-/-- **RECTILINEAR PICTURE COMPRESSION is NP-complete.** Source: Garey and Johnson (1979),
-[SR25] (Masek, 1978). -/
-public theorem_wanted rectilinearPictureCompression_npComplete :
-    rectilinearPictureCompressionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rectilinearPictureCompressionDec
+/-- **RECTILINEAR PICTURE COMPRESSION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rectilinearPictureCompression_mem_NP :
+    rectilinearPictureCompressionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECTILINEAR PICTURE COMPRESSION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR25] (Masek, 1978). -/
+public theorem_wanted satDec_polyManyOneRed_rectilinearPictureCompression :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rectilinearPictureCompressionDec
 
 end MetaMathlibExt.Complexity.NPComplete.RectilinearPictureCompression

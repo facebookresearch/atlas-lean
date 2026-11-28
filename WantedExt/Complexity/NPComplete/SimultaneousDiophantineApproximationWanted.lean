@@ -18,6 +18,7 @@ Dagstuhl Seminar Proceedings 10071, Scheduling (2010), Section 2, problem (1).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def simultaneousDiophantineApproximationDec :
   | some i => decide (WellFormed i ∧ SimultaneousDiophantineApproximationFeasible i)
   | none => false
 
-/-- **GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION is NP-complete.** Source: Lagarias (1985);
-Eisenbrand and Rothvoß (2010), problem (1). -/
-public theorem_wanted simultaneousDiophantineApproximation_npComplete :
-    simultaneousDiophantineApproximationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simultaneousDiophantineApproximationDec
+/-- **GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted simultaneousDiophantineApproximation_mem_NP :
+    simultaneousDiophantineApproximationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GOOD SIMULTANEOUS DIOPHANTINE APPROXIMATION.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lagarias (1985); Eisenbrand and Rothvoß (2010), problem
+(1). -/
+public theorem_wanted satDec_polyManyOneRed_simultaneousDiophantineApproximation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simultaneousDiophantineApproximationDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimultaneousDiophantineApproximation

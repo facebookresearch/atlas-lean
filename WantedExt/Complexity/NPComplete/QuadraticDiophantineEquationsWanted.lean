@@ -19,6 +19,7 @@ doi:10.1016/0022-0000(78)90044-2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -67,12 +68,18 @@ noncomputable def quadraticDiophantineEquationsDec :
   | some i => decide (WellFormed i ∧ QuadraticDiophantineEquationsFeasible i)
   | none => false
 
-/-- **QUADRATIC DIOPHANTINE EQUATIONS is NP-complete.** Source: Garey and Johnson (1979), [AN8];
-Manders and Adleman (1978). -/
-public theorem_wanted quadraticDiophantineEquations_npComplete :
-    quadraticDiophantineEquationsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L quadraticDiophantineEquationsDec
+/-- **QUADRATIC DIOPHANTINE EQUATIONS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted quadraticDiophantineEquations_mem_NP :
+    quadraticDiophantineEquationsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to QUADRATIC DIOPHANTINE EQUATIONS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN8]; Manders and Adleman
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_quadraticDiophantineEquations :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec quadraticDiophantineEquationsDec
 
 end MetaMathlibExt.Complexity.NPComplete.QuadraticDiophantineEquations

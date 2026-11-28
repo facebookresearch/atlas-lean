@@ -17,6 +17,13 @@
 - [MAXIMUM NUMBER OF SATISFIABLE FORMULAS belongs to NP](maximum-number-of-satisfiable-formulas-m.md)
 - [SAT reduces to MAXIMUM NUMBER OF SATISFIABLE FORMULAS](sat-dec-poly-many-one-red-maximum-number.md)
 - [MAXIMUM NUMBER OF SATISFIABLE FORMULAS is NP-complete](maximum-number-of-satisfiable-formulas-i-2.md)
+- [Minimum Number Of Satisfiable Formulas Feasible](minimum-number-of-satisfiable-formulas-f.md)
+- [Minimum Number Of Satisfiable Formulas Instance](minimum-number-of-satisfiable-formulas-i.md)
+- [Well Formed](well-formed-2-2.md)
+- [Minimum Number Of Satisfiable Formulas Dec](minimum-number-of-satisfiable-formulas-d.md)
+- [MINIMUM NUMBER OF SATISFIABLE FORMULAS belongs to NP](minimum-number-of-satisfiable-formulas-m.md)
+- [SAT reduces to MINIMUM NUMBER OF SATISFIABLE FORMULAS](sat-dec-poly-many-one-red-minimum-number.md)
+- [MINIMUM NUMBER OF SATISFIABLE FORMULAS is NP-complete](minimum-number-of-satisfiable-formulas-i-2.md)
 
 ## Related topics
 

@@ -20,6 +20,7 @@ Theory of Computing (1971), 151-158, doi:10.1145/800157.805047 (SATISFIABILITY i
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,13 +97,19 @@ noncomputable def weightedSatisfiabilityWithBoundDec :
   | some i => decide (WellFormed i ∧ WeightedSatisfiabilityWithBoundFeasible i)
   | none => false
 
-/-- **WEIGHTED SATISFIABILITY WITH BOUND is NP-complete.** Source: Crescenzi and Kann, MAXIMUM
-WEIGHTED SATISFIABILITY WITH BOUND, citing Crescenzi and Panconesi (1991); NP-hard by the reduction
-from SATISFIABILITY (Cook, 1971) in the module docstring. -/
-public theorem_wanted weightedSatisfiabilityWithBound_npComplete :
-    weightedSatisfiabilityWithBoundDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L weightedSatisfiabilityWithBoundDec
+/-- **WEIGHTED SATISFIABILITY WITH BOUND belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted weightedSatisfiabilityWithBound_mem_NP :
+    weightedSatisfiabilityWithBoundDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to WEIGHTED SATISFIABILITY WITH BOUND.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM WEIGHTED SATISFIABILITY WITH
+BOUND, citing Crescenzi and Panconesi (1991); NP-hard by the reduction from SATISFIABILITY (Cook,
+1971) in the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_weightedSatisfiabilityWithBound :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec weightedSatisfiabilityWithBoundDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeightedSatisfiabilityWithBound

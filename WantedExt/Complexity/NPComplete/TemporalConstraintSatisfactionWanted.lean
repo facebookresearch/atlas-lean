@@ -18,6 +18,7 @@ to E. Davis, private communication, 1989).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,17 @@ noncomputable def temporalConstraintSatisfactionDec :
   | some i => decide (WellFormed i ∧ TemporalConstraintSatisfactionFeasible i)
   | none => false
 
-/-- **TEMPORAL CONSTRAINT SATISFACTION is NP-complete.** Source: Dechter, Meiri, and Pearl (1991),
-Theorem 4.1. -/
-public theorem_wanted temporalConstraintSatisfaction_npComplete :
-    temporalConstraintSatisfactionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L temporalConstraintSatisfactionDec
+/-- **TEMPORAL CONSTRAINT SATISFACTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted temporalConstraintSatisfaction_mem_NP :
+    temporalConstraintSatisfactionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TEMPORAL CONSTRAINT SATISFACTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dechter, Meiri, and Pearl (1991), Theorem 4.1. -/
+public theorem_wanted satDec_polyManyOneRed_temporalConstraintSatisfaction :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec temporalConstraintSatisfactionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TemporalConstraintSatisfaction

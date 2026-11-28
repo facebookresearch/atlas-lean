@@ -19,6 +19,7 @@ p. 260, crediting S. A. Cook, "The complexity of theorem-proving procedures", Pr
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -109,12 +110,17 @@ noncomputable def satisfiabilityOfBooleanExpressionsDec :
   | some i => decide (WellFormed i ∧ SatisfiabilityOfBooleanExpressionsFeasible i)
   | none => false
 
-/-- **SATISFIABILITY OF BOOLEAN EXPRESSIONS is NP-complete.** Source: Garey and Johnson (1979),
-[LO7]; Cook (1971). -/
-public theorem_wanted satisfiabilityOfBooleanExpressions_npComplete :
-    satisfiabilityOfBooleanExpressionsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L satisfiabilityOfBooleanExpressionsDec
+/-- **SATISFIABILITY OF BOOLEAN EXPRESSIONS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted satisfiabilityOfBooleanExpressions_mem_NP :
+    satisfiabilityOfBooleanExpressionsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SATISFIABILITY OF BOOLEAN EXPRESSIONS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO7]; Cook (1971). -/
+public theorem_wanted satDec_polyManyOneRed_satisfiabilityOfBooleanExpressions :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec satisfiabilityOfBooleanExpressionsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressions

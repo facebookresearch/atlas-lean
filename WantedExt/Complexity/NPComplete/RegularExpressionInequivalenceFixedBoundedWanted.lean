@@ -22,6 +22,7 @@ doi:10.1016/S0022-0000(76)80038-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.KleeneConverse
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -117,16 +118,22 @@ noncomputable def regularExpressionInequivalenceFixedBoundedDec (m : ℕ) (E₂ 
   | some i => decide (WellFormed m i ∧ RegularExpressionInequivalenceFixedBoundedFeasible E₂ i)
   | none => false
 
-/-- **REGULAR EXPRESSION INEQUIVALENCE to a fixed infinite bounded language is NP-complete**: for
-every fixed regular expression `E₂` over a fixed alphabet whose language is infinite and bounded.
-Source: Garey and Johnson (1979), [AL9] comment; Hunt, Rosenkrantz, and Szymanski (1976). -/
-public theorem_wanted regularExpressionInequivalenceFixedBounded_npComplete
-    (m : ℕ) (E₂ : RegularExpression ℕ)
-    (hE₂ : ∀ a ∈ Cslib.Language.KleeneConverse.regexLetters E₂, a < m)
+/-- **REGULAR EXPRESSION INEQUIVALENCE to a fixed infinite bounded language belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted regularExpressionInequivalenceFixedBounded_mem_NP (m : ℕ)
+    (E₂ : RegularExpression ℕ) (hE₂ : ∀ a ∈ Cslib.Language.KleeneConverse.regexLetters E₂, a < m)
     (hinf : Set.Infinite (E₂.matches' : Set (List ℕ))) (hbdd : IsBounded E₂.matches') :
-    regularExpressionInequivalenceFixedBoundedDec m E₂ ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (regularExpressionInequivalenceFixedBoundedDec m E₂)
+    regularExpressionInequivalenceFixedBoundedDec m E₂ ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REGULAR EXPRESSION INEQUIVALENCE to a fixed infinite bounded language.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AL9] comment; Hunt, Rosenkrantz,
+and Szymanski (1976). -/
+public theorem_wanted satDec_polyManyOneRed_regularExpressionInequivalenceFixedBounded (m : ℕ)
+    (E₂ : RegularExpression ℕ) (hE₂ : ∀ a ∈ Cslib.Language.KleeneConverse.regexLetters E₂, a < m)
+    (hinf : Set.Infinite (E₂.matches' : Set (List ℕ))) (hbdd : IsBounded E₂.matches') :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (regularExpressionInequivalenceFixedBoundedDec m E₂)
 
 end MetaMathlibExt.Complexity.NPComplete.RegularExpressionInequivalenceFixedBounded

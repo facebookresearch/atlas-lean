@@ -22,6 +22,7 @@ doi:10.1016/S0022-0000(76)80038-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.KleeneConverse
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -116,12 +117,18 @@ noncomputable def regularExpressionInequivalenceBoundedDec :
   | some i => decide (WellFormed i ∧ RegularExpressionInequivalenceBoundedFeasible i)
   | none => false
 
-/-- **REGULAR EXPRESSION INEQUIVALENCE for bounded languages is NP-complete.** Source: Garey and
-Johnson (1979), [AL9] comment; Hunt, Rosenkrantz, and Szymanski (1976). -/
-public theorem_wanted regularExpressionInequivalenceBounded_npComplete :
-    regularExpressionInequivalenceBoundedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L regularExpressionInequivalenceBoundedDec
+/-- **REGULAR EXPRESSION INEQUIVALENCE for bounded languages belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted regularExpressionInequivalenceBounded_mem_NP :
+    regularExpressionInequivalenceBoundedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REGULAR EXPRESSION INEQUIVALENCE for bounded languages.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AL9] comment; Hunt, Rosenkrantz,
+and Szymanski (1976). -/
+public theorem_wanted satDec_polyManyOneRed_regularExpressionInequivalenceBounded :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec regularExpressionInequivalenceBoundedDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegularExpressionInequivalenceBounded

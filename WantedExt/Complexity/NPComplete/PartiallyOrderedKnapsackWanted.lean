@@ -20,6 +20,7 @@ programming technique for trees", Mathematics of Operations Research 8 (1983),
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def partiallyOrderedKnapsackDec :
   | some i => decide (WellFormed i ∧ PartiallyOrderedKnapsackFeasible i)
   | none => false
 
-/-- **PARTIALLY ORDERED KNAPSACK is NP-complete.** Source: Garey and Johnson (1979), [MP12];
-Johnson and Niemi (1983). -/
-public theorem_wanted partiallyOrderedKnapsack_npComplete :
-    partiallyOrderedKnapsackDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partiallyOrderedKnapsackDec
+/-- **PARTIALLY ORDERED KNAPSACK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partiallyOrderedKnapsack_mem_NP :
+    partiallyOrderedKnapsackDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIALLY ORDERED KNAPSACK.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP12]; Johnson and Niemi (1983).
+-/
+public theorem_wanted satDec_polyManyOneRed_partiallyOrderedKnapsack :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partiallyOrderedKnapsackDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartiallyOrderedKnapsack

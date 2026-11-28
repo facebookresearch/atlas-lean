@@ -20,6 +20,7 @@ https://www.nikoli.co.jp/ja/puzzles/satogaeri/.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -134,11 +135,17 @@ noncomputable def satogaeriDec :
   | some i => decide (WellFormed i ∧ SatogaeriFeasible i)
   | none => false
 
-/-- **SATOGAERI is NP-complete.** Source: Kanehiro and Takenaga (2015). -/
-public theorem_wanted satogaeri_npComplete :
-    satogaeriDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L satogaeriDec
+/-- **SATOGAERI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted satogaeri_mem_NP :
+    satogaeriDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SATOGAERI.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Kanehiro and Takenaga (2015). -/
+public theorem_wanted satDec_polyManyOneRed_satogaeri :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec satogaeriDec
 
 end MetaMathlibExt.Complexity.NPComplete.Satogaeri

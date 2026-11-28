@@ -24,6 +24,7 @@ H. R. Lewis, "Satisfiability problems for propositional calculi", Mathematical S
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,13 +99,20 @@ noncomputable def satisfiabilityOfBooleanExpressionsHardBasesDec (B : List ℕ) 
   | none => false
 
 /-- **SATISFIABILITY OF BOOLEAN EXPRESSIONS over any fixed set of binary connectives that
-expresses `x ∧ ¬y` is NP-complete.** Source: Garey and Johnson (1979), [LO7], comment; Lewis
-(1979). -/
-public theorem_wanted satisfiabilityOfBooleanExpressionsHardBases_npComplete (B : List ℕ)
+expresses `x ∧ ¬y` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted satisfiabilityOfBooleanExpressionsHardBases_mem_NP (B : List ℕ)
     (_hB : ExpressesAndNot B) :
-    satisfiabilityOfBooleanExpressionsHardBasesDec B ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (satisfiabilityOfBooleanExpressionsHardBasesDec B)
+    satisfiabilityOfBooleanExpressionsHardBasesDec B ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SATISFIABILITY OF BOOLEAN EXPRESSIONS over any fixed set of binary
+connectives that expresses `x ∧ ¬y`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO7], comment; Lewis (1979). -/
+public theorem_wanted satDec_polyManyOneRed_satisfiabilityOfBooleanExpressionsHardBases
+    (B : List ℕ) (_hB : ExpressesAndNot B) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (satisfiabilityOfBooleanExpressionsHardBasesDec B)
 
 end MetaMathlibExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsHardBases

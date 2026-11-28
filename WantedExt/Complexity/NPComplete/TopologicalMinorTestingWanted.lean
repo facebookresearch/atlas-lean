@@ -21,6 +21,7 @@ Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -112,12 +113,18 @@ noncomputable def topologicalMinorTestingDec :
   | some i => decide (WellFormed i ∧ TopologicalMinorTestingFeasible i)
   | none => false
 
-/-- **TOPOLOGICAL MINOR TESTING is NP-complete.** Source: Garey and Johnson (1979), [OPEN2]
-comment, [GT37]; Karp (1972). -/
-public theorem_wanted topologicalMinorTesting_npComplete :
-    topologicalMinorTestingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L topologicalMinorTestingDec
+/-- **TOPOLOGICAL MINOR TESTING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted topologicalMinorTesting_mem_NP :
+    topologicalMinorTestingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TOPOLOGICAL MINOR TESTING.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN2] comment, [GT37]; Karp
+(1972). -/
+public theorem_wanted satDec_polyManyOneRed_topologicalMinorTesting :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec topologicalMinorTestingDec
 
 end MetaMathlibExt.Complexity.NPComplete.TopologicalMinorTesting

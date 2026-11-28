@@ -20,6 +20,7 @@ sense").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,12 +112,18 @@ noncomputable def tspTimeWindowsFeasibilityDec :
   | some i => decide (WellFormed i ∧ TspTimeWindowsFeasible i)
   | none => false
 
-/-- **TRAVELING SALESMAN WITH TIME WINDOWS: FEASIBILITY is NP-complete.** Source: Savelsbergh
-(1985); Savelsbergh, CWI Tract 75 (1992), Section 4.1. -/
-public theorem_wanted tspTimeWindowsFeasibility_npComplete :
-    tspTimeWindowsFeasibilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tspTimeWindowsFeasibilityDec
+/-- **TRAVELING SALESMAN WITH TIME WINDOWS: FEASIBILITY belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted tspTimeWindowsFeasibility_mem_NP :
+    tspTimeWindowsFeasibilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TRAVELING SALESMAN WITH TIME WINDOWS: FEASIBILITY.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Savelsbergh (1985); Savelsbergh, CWI Tract 75 (1992),
+Section 4.1. -/
+public theorem_wanted satDec_polyManyOneRed_tspTimeWindowsFeasibility :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tspTimeWindowsFeasibilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.TspTimeWindowsFeasibility

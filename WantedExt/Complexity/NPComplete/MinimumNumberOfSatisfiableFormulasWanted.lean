@@ -20,6 +20,7 @@ Journal on Discrete Mathematics 7 (1994), 275-283, doi:10.1137/S0895480191220836
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def minimumNumberOfSatisfiableFormulasDec :
   | some i => decide (WellFormed i ∧ MinimumNumberOfSatisfiableFormulasFeasible i)
   | none => false
 
-/-- **MINIMUM NUMBER OF SATISFIABLE FORMULAS is NP-complete.** Source: Crescenzi and Kann,
-MINIMUM NUMBER OF SATISFIABLE FORMULAS; Kann (1993); Kohli, Krishnamurti, and Mirchandani (1994). -/
-public theorem_wanted minimumNumberOfSatisfiableFormulas_npComplete :
-    minimumNumberOfSatisfiableFormulasDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumNumberOfSatisfiableFormulasDec
+/-- **MINIMUM NUMBER OF SATISFIABLE FORMULAS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumNumberOfSatisfiableFormulas_mem_NP :
+    minimumNumberOfSatisfiableFormulasDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM NUMBER OF SATISFIABLE FORMULAS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM NUMBER OF SATISFIABLE FORMULAS;
+Kann (1993); Kohli, Krishnamurti, and Mirchandani (1994). -/
+public theorem_wanted satDec_polyManyOneRed_minimumNumberOfSatisfiableFormulas :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumNumberOfSatisfiableFormulasDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumNumberOfSatisfiableFormulas

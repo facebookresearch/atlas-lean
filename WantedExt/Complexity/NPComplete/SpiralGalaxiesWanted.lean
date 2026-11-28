@@ -19,6 +19,7 @@ the definition below).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -118,12 +119,17 @@ noncomputable def spiralGalaxiesDec :
   | some i => decide (WellFormed i ∧ SpiralGalaxiesFeasible i)
   | none => false
 
-/-- **SPIRAL GALAXIES (TENTAI SHOW) is NP-complete.** Source: Friedman (2002); Demaine, Löffler
-and Schmidt (2023). -/
-public theorem_wanted spiralGalaxies_npComplete :
-    spiralGalaxiesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L spiralGalaxiesDec
+/-- **SPIRAL GALAXIES (TENTAI SHOW) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted spiralGalaxies_mem_NP :
+    spiralGalaxiesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SPIRAL GALAXIES (TENTAI SHOW).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Friedman (2002); Demaine, Löffler and Schmidt (2023). -/
+public theorem_wanted satDec_polyManyOneRed_spiralGalaxies :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec spiralGalaxiesDec
 
 end MetaMathlibExt.Complexity.NPComplete.SpiralGalaxies

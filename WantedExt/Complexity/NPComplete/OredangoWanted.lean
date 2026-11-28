@@ -18,6 +18,7 @@ module
 
 public import Batteries.Data.List.Basic
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,11 +113,17 @@ noncomputable def oredangoDec :
   | some i => decide (WellFormed i ∧ OredangoFeasible i)
   | none => false
 
-/-- **OREDANGO is NP-complete.** Source: Takahata, Minamikawa and Okuno (2025), Theorem 1.1. -/
-public theorem_wanted oredango_npComplete :
-    oredangoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L oredangoDec
+/-- **OREDANGO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted oredango_mem_NP :
+    oredangoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OREDANGO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Takahata, Minamikawa and Okuno (2025), Theorem 1.1. -/
+public theorem_wanted satDec_polyManyOneRed_oredango :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec oredangoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Oredango

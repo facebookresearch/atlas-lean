@@ -18,6 +18,7 @@ the ordinary sense and solvable in pseudo-polynomial time for any fixed K.").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,17 @@ noncomputable def minimumSumOfSquaresFixedKDec (K : ℕ) :
   | some i => decide (WellFormed K i ∧ MinimumSumOfSquaresFixedKFeasible K i)
   | none => false
 
-/-- **MINIMUM SUM OF SQUARES with a fixed number `K ≥ 2` of sets is NP-complete.** Source:
-Garey and Johnson (1979), [SP19], comment. -/
-public theorem_wanted minimumSumOfSquaresFixedK_npComplete (K : ℕ) (hK : 2 ≤ K) :
-    minimumSumOfSquaresFixedKDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (minimumSumOfSquaresFixedKDec K)
+/-- **MINIMUM SUM OF SQUARES with a fixed number `K ≥ 2` of sets belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumSumOfSquaresFixedK_mem_NP (K : ℕ) (hK : 2 ≤ K) :
+    minimumSumOfSquaresFixedKDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM SUM OF SQUARES with a fixed number `K ≥ 2` of sets.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP19], comment. -/
+public theorem_wanted satDec_polyManyOneRed_minimumSumOfSquaresFixedK (K : ℕ) (hK : 2 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (minimumSumOfSquaresFixedKDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumSumOfSquaresFixedK

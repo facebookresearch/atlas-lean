@@ -21,6 +21,7 @@ doi:10.1287/moor.8.1.1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,12 +74,18 @@ noncomputable def partiallyOrderedKnapsackEqualSizeValueDec :
   | some i => decide (WellFormed i ∧ PartiallyOrderedKnapsackFeasible i)
   | none => false
 
-/-- **PARTIALLY ORDERED KNAPSACK with `s(u) = v(u)` is NP-complete.**
-Source: Garey and Johnson (1979), [MP12], comment; Johnson and Niemi (1983). -/
-public theorem_wanted partiallyOrderedKnapsackEqualSizeValue_npComplete :
-    partiallyOrderedKnapsackEqualSizeValueDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partiallyOrderedKnapsackEqualSizeValueDec
+/-- **PARTIALLY ORDERED KNAPSACK with `s(u) = v(u)` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partiallyOrderedKnapsackEqualSizeValue_mem_NP :
+    partiallyOrderedKnapsackEqualSizeValueDec ∈ Cslib.Complexity.NP
+
+/-- **CLIQUE reduces to PARTIALLY ORDERED KNAPSACK with `s(u) = v(u)`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP12], comment; Johnson and
+Niemi (1983). -/
+public theorem_wanted cliqueDec_polyManyOneRed_partiallyOrderedKnapsackEqualSizeValue :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec partiallyOrderedKnapsackEqualSizeValueDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartiallyOrderedKnapsackEqualSizeValue

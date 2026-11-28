@@ -17,6 +17,7 @@ NP-complete", 10th International Conference on Fun with Algorithms (FUN 2021), L
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -110,12 +111,17 @@ noncomputable def tatamibariDec :
   | some i => decide (WellFormed i ∧ TatamibariFeasible i)
   | none => false
 
-/-- **TATAMIBARI is NP-complete.** Source: Adler, Bosboom, Demaine, Demaine, Liu and Lynch
-(2020). -/
-public theorem_wanted tatamibari_npComplete :
-    tatamibariDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tatamibariDec
+/-- **TATAMIBARI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted tatamibari_mem_NP :
+    tatamibariDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TATAMIBARI.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Adler, Bosboom, Demaine, Demaine, Liu and Lynch (2020). -/
+public theorem_wanted satDec_polyManyOneRed_tatamibari :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tatamibariDec
 
 end MetaMathlibExt.Complexity.NPComplete.Tatamibari

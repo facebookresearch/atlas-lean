@@ -19,6 +19,7 @@ B. D. Sullivan, "Zig-zag Numberlink is NP-complete", Journal of Information Proc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,17 @@ noncomputable def numberlinkWithObstaclesDec :
   | some i => decide (WellFormed i ∧ NumberlinkWithObstaclesFeasible i)
   | none => false
 
-/-- **NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs) is NP-complete.** Source:
-Lynch (1975); Adcock et al. (2015). -/
-public theorem_wanted numberlinkWithObstacles_npComplete :
-    numberlinkWithObstaclesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L numberlinkWithObstaclesDec
+/-- **NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted numberlinkWithObstacles_mem_NP :
+    numberlinkWithObstaclesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NUMBERLINK with obstacles (vertex-disjoint paths in grid graphs).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lynch (1975); Adcock et al. (2015). -/
+public theorem_wanted satDec_polyManyOneRed_numberlinkWithObstacles :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec numberlinkWithObstaclesDec
 
 end MetaMathlibExt.Complexity.NPComplete.NumberlinkWithObstacles

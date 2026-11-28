@@ -15,6 +15,7 @@ S. Saha and E. D. Demaine, "ZHED is NP-complete", arXiv:2112.07914 (2021).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Int.Basic
@@ -121,11 +122,17 @@ noncomputable def zhedDec : MetaMathlibExt.ComplexityTheory.DecisionProblem := f
   | some i => decide (WellFormed i ∧ ZhedFeasible i)
   | none => false
 
-/-- **ZHED is NP-complete.** Source: Saha and Demaine (2021). -/
-public theorem_wanted zhed_npComplete :
-    zhedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L zhedDec
+/-- **ZHED belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted zhed_mem_NP :
+    zhedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ZHED.** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Saha and Demaine (2021). -/
+public theorem_wanted satDec_polyManyOneRed_zhed :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec zhedDec
 
 end MetaMathlibExt.Complexity.NPComplete.Zhed

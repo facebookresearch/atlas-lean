@@ -19,6 +19,7 @@ doi:10.1016/j.tcs.2010.12.009.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,11 +101,17 @@ noncomputable def reversalMedianDec :
   | some i => decide (WellFormed i ∧ ReversalMedianFeasible i)
   | none => false
 
-/-- **REVERSAL MEDIAN is NP-complete.** Source: Caprara (2003). -/
-public theorem_wanted reversalMedian_npComplete :
-    reversalMedianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L reversalMedianDec
+/-- **REVERSAL MEDIAN belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted reversalMedian_mem_NP :
+    reversalMedianDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REVERSAL MEDIAN.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Caprara (2003). -/
+public theorem_wanted satDec_polyManyOneRed_reversalMedian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec reversalMedianDec
 
 end MetaMathlibExt.Complexity.NPComplete.ReversalMedian

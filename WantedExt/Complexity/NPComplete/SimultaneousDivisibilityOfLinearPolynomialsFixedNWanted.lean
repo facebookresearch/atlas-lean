@@ -21,6 +21,7 @@ American Mathematical Society 235 (1978), 271-283, doi:10.1090/S0002-9947-1978-0
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,19 @@ noncomputable def simultaneousDivisibilityFixedNDec (n : ℕ) :
   | some i => decide (WellFormed n i ∧ SimultaneousDivisibilityFeasible i)
   | none => false
 
-/-- **SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS is NP-complete for every fixed number
-`n ≥ 5` of divisibilities.** Source: Garey and Johnson (1979), [AN3]; Lipshitz (1977, 1978). -/
-public theorem_wanted simultaneousDivisibilityFixedN_npComplete (n : ℕ) (hn : 5 ≤ n) :
-    simultaneousDivisibilityFixedNDec n ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (simultaneousDivisibilityFixedNDec n)
+/-- **SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS belongs to NP for every fixed number `n ≥ 5`
+of divisibilities.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted simultaneousDivisibilityFixedN_mem_NP (n : ℕ) (hn : 5 ≤ n) :
+    simultaneousDivisibilityFixedNDec n ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS for every fixed number `n ≥
+5` of divisibilities.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN3]; Lipshitz (1977, 1978). -/
+public theorem_wanted satDec_polyManyOneRed_simultaneousDivisibilityFixedN (n : ℕ) (hn : 5 ≤ n) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (simultaneousDivisibilityFixedNDec n)
 
 end MetaMathlibExt.Complexity.NPComplete.SimultaneousDivisibilityOfLinearPolynomialsFixedN

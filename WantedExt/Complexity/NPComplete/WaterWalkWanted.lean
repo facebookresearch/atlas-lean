@@ -17,6 +17,7 @@ T-metacell framework", arXiv:2510.21938 (2025), Section 2.2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -122,12 +123,18 @@ noncomputable def waterWalkDec :
   | some i => decide (WellFormed i ∧ WaterWalkFeasible i)
   | none => false
 
-/-- **WATER WALK is NP-complete.** Source: Eua-anant, Apinyanon, Jirachaisri, Ruangsuksriwong
-and Ruangwises (2025). -/
-public theorem_wanted waterWalk_npComplete :
-    waterWalkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L waterWalkDec
+/-- **WATER WALK belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted waterWalk_mem_NP :
+    waterWalkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to WATER WALK.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Eua-anant, Apinyanon, Jirachaisri, Ruangsuksriwong and
+Ruangwises (2025). -/
+public theorem_wanted satDec_polyManyOneRed_waterWalk :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec waterWalkDec
 
 end MetaMathlibExt.Complexity.NPComplete.WaterWalk

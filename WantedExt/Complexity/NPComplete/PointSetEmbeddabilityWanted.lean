@@ -17,6 +17,7 @@ doi:10.7155/jgaa.00132 (Theorem 1).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
@@ -105,11 +106,17 @@ noncomputable def pointSetEmbeddabilityDec :
   | some i => decide (WellFormed i ∧ PointSetEmbeddabilityFeasible i)
   | none => false
 
-/-- **PLANAR POINT-SET EMBEDDABILITY is NP-complete.** Source: Cabello (2006), Theorem 1. -/
-public theorem_wanted pointSetEmbeddability_npComplete :
-    pointSetEmbeddabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pointSetEmbeddabilityDec
+/-- **PLANAR POINT-SET EMBEDDABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pointSetEmbeddability_mem_NP :
+    pointSetEmbeddabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR POINT-SET EMBEDDABILITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cabello (2006), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_pointSetEmbeddability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pointSetEmbeddabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.PointSetEmbeddability

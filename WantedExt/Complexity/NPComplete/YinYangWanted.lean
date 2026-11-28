@@ -16,6 +16,7 @@ of the 33rd Canadian Conference on Computational Geometry (CCCG 2021), arXiv:210
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -101,11 +102,17 @@ noncomputable def yinYangDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :
   | some i => decide (WellFormed i ∧ YinYangFeasible i)
   | none => false
 
-/-- **YIN-YANG is NP-complete.** Source: Demaine, Lynch, Rudoy and Uno (2021). -/
-public theorem_wanted yinYang_npComplete :
-    yinYangDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L yinYangDec
+/-- **YIN-YANG belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted yinYang_mem_NP :
+    yinYangDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to YIN-YANG.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Demaine, Lynch, Rudoy and Uno (2021). -/
+public theorem_wanted satDec_polyManyOneRed_yinYang :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec yinYangDec
 
 end MetaMathlibExt.Complexity.NPComplete.YinYang

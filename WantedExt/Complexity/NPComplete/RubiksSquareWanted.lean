@@ -17,6 +17,7 @@ E. D. Demaine, S. Eisenstat and M. Rudoy, "Solving the Rubik's Cube Optimally is
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -179,11 +180,17 @@ noncomputable def rubiksSquareDec :
   | some i => decide (WellFormed i ∧ RubiksSquareFeasible i)
   | none => false
 
-/-- **RUBIK'S SQUARE is NP-complete.** Source: Demaine, Eisenstat and Rudoy (2018), Problem 1. -/
-public theorem_wanted rubiksSquare_npComplete :
-    rubiksSquareDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rubiksSquareDec
+/-- **RUBIK'S SQUARE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted rubiksSquare_mem_NP :
+    rubiksSquareDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RUBIK'S SQUARE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Demaine, Eisenstat and Rudoy (2018), Problem 1. -/
+public theorem_wanted satDec_polyManyOneRed_rubiksSquare :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rubiksSquareDec
 
 end MetaMathlibExt.Complexity.NPComplete.RubiksSquare

@@ -22,6 +22,7 @@ Department of Computer Science, Cornell University (1977); journal version: D. K
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -128,12 +129,18 @@ noncomputable def predicateLogicDec :
   | some i => decide (WellFormed i ∧ PredicateLogicFeasible i)
   | none => false
 
-/-- **PREDICATE LOGIC WITHOUT NEGATION restricted to existential sentences over two constants is
-NP-complete.** Source: Garey and Johnson (1979), [LO15], comment; Kozen (1977). -/
-public theorem_wanted predicateLogic_npComplete :
-    predicateLogicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L predicateLogicDec
+/-- **PREDICATE LOGIC WITHOUT NEGATION restricted to existential sentences over two constants
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted predicateLogic_mem_NP :
+    predicateLogicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PREDICATE LOGIC WITHOUT NEGATION restricted to existential sentences over two
+constants.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO15], comment; Kozen (1977). -/
+public theorem_wanted satDec_polyManyOneRed_predicateLogic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec predicateLogicDec
 
 end MetaMathlibExt.Complexity.NPComplete.PredicateLogicWithoutNegationExistentialConstants

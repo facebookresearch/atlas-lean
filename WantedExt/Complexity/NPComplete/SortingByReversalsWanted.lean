@@ -18,6 +18,7 @@ problems*, entry MINIMUM SORTING BY REVERSALS.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,18 @@ noncomputable def sortingByReversalsDec :
   | some i => decide (WellFormed i ∧ SortingByReversalsFeasible i)
   | none => false
 
-/-- **SORTING BY REVERSALS is NP-complete.** Source: Caprara (1999); Crescenzi and Kann, MINIMUM
-SORTING BY REVERSALS. -/
-public theorem_wanted sortingByReversals_npComplete :
-    sortingByReversalsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sortingByReversalsDec
+/-- **SORTING BY REVERSALS belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted sortingByReversals_mem_NP :
+    sortingByReversalsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SORTING BY REVERSALS.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Caprara (1999); Crescenzi and Kann, MINIMUM SORTING BY
+REVERSALS. -/
+public theorem_wanted satDec_polyManyOneRed_sortingByReversals :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sortingByReversalsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SortingByReversals

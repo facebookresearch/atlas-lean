@@ -18,6 +18,7 @@ problem with trip length more than three", arXiv:2110.02300 (2021), Definition 1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,13 +89,15 @@ noncomputable def travelingTournamentThreeDec :
   | some i => decide (WellFormed i ∧ TravelingTournamentThreeFeasible i)
   | none => false
 
-/-- **TRAVELING TOURNAMENT PROBLEM with maximum streak 3 is NP-complete.** NP-hardness: Thielen
-and Westphal (2011). Membership in NP: the schedule is a certificate of polynomial size, checked in
-polynomial time (Chatterjee (2021), Lemma 2.2, for TTP-k). -/
-public theorem_wanted travelingTournamentThree_npComplete :
-    travelingTournamentThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L travelingTournamentThreeDec
+/-- **TRAVELING TOURNAMENT PROBLEM with maximum streak 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted travelingTournamentThree_mem_NP :
+    travelingTournamentThreeDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to TRAVELING TOURNAMENT PROBLEM with maximum streak 3.** The reduction is
+polynomial-time and preserves the decision on every bit string. -/
+public theorem_wanted sat3Dec_polyManyOneRed_travelingTournamentThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec travelingTournamentThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TravelingTournamentThree

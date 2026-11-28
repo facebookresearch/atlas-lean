@@ -17,6 +17,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [SR24] REGULAR EXPRESSION SUBSTI
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,18 @@ noncomputable def regularExpressionSubstitutionDec :
   | some i => decide (WellFormed i ∧ RegularExpressionSubstitutionFeasible i)
   | none => false
 
-/-- **REGULAR EXPRESSION SUBSTITUTION is NP-complete.** Source: Garey and Johnson (1979),
-[SR24]; Aho and Ullman (1977, private communication). -/
-public theorem_wanted regularExpressionSubstitution_npComplete :
-    regularExpressionSubstitutionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L regularExpressionSubstitutionDec
+/-- **REGULAR EXPRESSION SUBSTITUTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted regularExpressionSubstitution_mem_NP :
+    regularExpressionSubstitutionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REGULAR EXPRESSION SUBSTITUTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR24]; Aho and Ullman (1977,
+private communication). -/
+public theorem_wanted satDec_polyManyOneRed_regularExpressionSubstitution :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec regularExpressionSubstitutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegularExpressionSubstitution

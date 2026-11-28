@@ -19,6 +19,7 @@ doi:10.1145/322092.322100.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
@@ -122,12 +123,17 @@ noncomputable def undirectedFlowWithLowerBoundsDec :
   | some i => decide (WellFormed i ∧ UndirectedFlowWithLowerBoundsFeasible i)
   | none => false
 
-/-- **UNDIRECTED FLOW WITH LOWER BOUNDS is NP-complete.** Source: Garey and Johnson (1979),
-[ND37]; Itai (1978). -/
-public theorem_wanted undirectedFlowWithLowerBounds_npComplete :
-    undirectedFlowWithLowerBoundsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L undirectedFlowWithLowerBoundsDec
+/-- **UNDIRECTED FLOW WITH LOWER BOUNDS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted undirectedFlowWithLowerBounds_mem_NP :
+    undirectedFlowWithLowerBoundsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNDIRECTED FLOW WITH LOWER BOUNDS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND37]; Itai (1978). -/
+public theorem_wanted satDec_polyManyOneRed_undirectedFlowWithLowerBounds :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec undirectedFlowWithLowerBoundsDec
 
 end MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBounds

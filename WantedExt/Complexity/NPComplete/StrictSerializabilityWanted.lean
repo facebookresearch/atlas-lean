@@ -19,6 +19,7 @@ Journal of the ACM 29 (1982), 394-403, doi:10.1145/322307.322314.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -117,12 +118,18 @@ noncomputable def strictSerializabilityDec :
   | some i => decide (WellFormed i ∧ StrictSerializabilityFeasible i)
   | none => false
 
-/-- **STRICT SERIALIZABILITY is NP-complete.** Source: Johnson, NP-completeness column (1983),
-problem [4]; Sethi (1982). -/
-public theorem_wanted strictSerializability_npComplete :
-    strictSerializabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L strictSerializabilityDec
+/-- **STRICT SERIALIZABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted strictSerializability_mem_NP :
+    strictSerializabilityDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to STRICT SERIALIZABILITY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1983), problem [4]; Sethi
+(1982). -/
+public theorem_wanted sat3Dec_polyManyOneRed_strictSerializability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec strictSerializabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.StrictSerializability

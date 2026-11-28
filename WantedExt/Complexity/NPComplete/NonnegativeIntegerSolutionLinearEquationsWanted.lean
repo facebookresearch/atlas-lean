@@ -23,6 +23,7 @@ doi:10.1090/S0002-9939-1976-0396605-3 (membership in NP).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def nonnegativeIntegerSolutionLinearEquationsDec :
   | some i => decide (WellFormed i ∧ NonnegativeIntegerSolutionLinearEquationsFeasible i)
   | none => false
 
-/-- **NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS is NP-complete.** Source: Garey and
-Johnson (1979), [MP1], comment; Sahni (1974); Borosh and Treybig (1976). -/
-public theorem_wanted nonnegativeIntegerSolutionLinearEquations_npComplete :
-    nonnegativeIntegerSolutionLinearEquationsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonnegativeIntegerSolutionLinearEquationsDec
+/-- **NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted nonnegativeIntegerSolutionLinearEquations_mem_NP :
+    nonnegativeIntegerSolutionLinearEquationsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP1], comment; Sahni (1974);
+Borosh and Treybig (1976). -/
+public theorem_wanted satDec_polyManyOneRed_nonnegativeIntegerSolutionLinearEquations :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonnegativeIntegerSolutionLinearEquationsDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonnegativeIntegerSolutionLinearEquations

@@ -20,6 +20,7 @@ S. A. Vavasis, "Quadratic programming is in NP", Information Processing Letters 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Field.Rat
@@ -93,12 +94,18 @@ noncomputable def quadraticProgrammingDec :
   | some i => decide (WellFormed i ∧ QuadraticProgrammingFeasible i)
   | none => false
 
-/-- **QUADRATIC PROGRAMMING is NP-complete.** Source: Garey and Johnson (1979), [MP2];
-Sahni (1974); Vavasis (1990). -/
-public theorem_wanted quadraticProgramming_npComplete :
-    quadraticProgrammingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L quadraticProgrammingDec
+/-- **QUADRATIC PROGRAMMING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted quadraticProgramming_mem_NP :
+    quadraticProgrammingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to QUADRATIC PROGRAMMING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP2]; Sahni (1974); Vavasis
+(1990). -/
+public theorem_wanted satDec_polyManyOneRed_quadraticProgramming :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec quadraticProgrammingDec
 
 end MetaMathlibExt.Complexity.NPComplete.QuadraticProgramming

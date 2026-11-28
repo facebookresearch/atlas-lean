@@ -25,6 +25,7 @@ are equivalent when they leave the same final values under every interpretation)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -159,12 +160,18 @@ noncomputable def multiversionSerializabilityDec :
   | some i => decide (WellFormed i ∧ MultiversionSerializabilityFeasible i)
   | none => false
 
-/-- **MULTIVERSION SERIALIZABILITY is NP-complete.** Source: Johnson (1983), problem [5];
-Papadimitriou and Kanellakis (1982, 1984). -/
-public theorem_wanted multiversionSerializability_npComplete :
-    multiversionSerializabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiversionSerializabilityDec
+/-- **MULTIVERSION SERIALIZABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiversionSerializability_mem_NP :
+    multiversionSerializabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIVERSION SERIALIZABILITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983), problem [5]; Papadimitriou and Kanellakis
+(1982, 1984). -/
+public theorem_wanted satDec_polyManyOneRed_multiversionSerializability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiversionSerializabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiversionSerializability

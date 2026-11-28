@@ -18,6 +18,7 @@ Theoretical Computer Science 732 (2018), 80-84, doi:10.1016/j.tcs.2018.04.031 (P
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,17 @@ noncomputable def nPuzzleShortestSolutionDec :
   | some i => decide (WellFormed i ∧ NPuzzleShortestSolutionFeasible i)
   | none => false
 
-/-- **(n²−1)-PUZZLE SHORTEST SOLUTION is NP-complete.** Source: Ratner and Warmuth (1990);
-Demaine and Rudoy (2018). -/
-public theorem_wanted nPuzzleShortestSolution_npComplete :
-    nPuzzleShortestSolutionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nPuzzleShortestSolutionDec
+/-- **(n²−1)-PUZZLE SHORTEST SOLUTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted nPuzzleShortestSolution_mem_NP :
+    nPuzzleShortestSolutionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to (n²−1)-PUZZLE SHORTEST SOLUTION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ratner and Warmuth (1990); Demaine and Rudoy (2018). -/
+public theorem_wanted satDec_polyManyOneRed_nPuzzleShortestSolution :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nPuzzleShortestSolutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.NPuzzleShortestSolution

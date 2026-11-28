@@ -18,6 +18,7 @@ on Computing 8 (1979), 574-586, doi:10.1137/0208046.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,18 @@ noncomputable def yetAnotherPebbleGameOnePersonDec :
   | some i => decide (WellFormed i ∧ YetAnotherPebbleGameOnePersonFeasible i)
   | none => false
 
-/-- **YET ANOTHER PEBBLE GAME (one-person version) is NP-complete.** Source: Johnson (1983),
-problem [4], comment; Kasai, Adachi and Iwata (1979). -/
-public theorem_wanted yetAnotherPebbleGameOnePerson_npComplete :
-    yetAnotherPebbleGameOnePersonDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L yetAnotherPebbleGameOnePersonDec
+/-- **YET ANOTHER PEBBLE GAME (one-person version) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted yetAnotherPebbleGameOnePerson_mem_NP :
+    yetAnotherPebbleGameOnePersonDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to YET ANOTHER PEBBLE GAME (one-person version).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983), problem [4], comment; Kasai, Adachi and
+Iwata (1979). -/
+public theorem_wanted satDec_polyManyOneRed_yetAnotherPebbleGameOnePerson :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec yetAnotherPebbleGameOnePersonDec
 
 end MetaMathlibExt.Complexity.NPComplete.YetAnotherPebbleGameOnePerson

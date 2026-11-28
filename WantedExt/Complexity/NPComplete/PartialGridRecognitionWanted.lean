@@ -21,6 +21,7 @@ graphs: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,18 @@ noncomputable def partialGridRecognitionDec :
   | some i => decide (WellFormed i ∧ UnitLengthTreeGridEmbeddingFeasible i)
   | none => false
 
-/-- **PARTIAL GRID GRAPH RECOGNITION is NP-complete.** Source: de Sá, da Fonseca, Machado and de
-Figueiredo (2011); Bhatt and Cosmadakis (1987). -/
-public theorem_wanted partialGridRecognition_npComplete :
-    partialGridRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partialGridRecognitionDec
+/-- **PARTIAL GRID GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partialGridRecognition_mem_NP :
+    partialGridRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL GRID GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: de Sá, da Fonseca, Machado and de Figueiredo (2011); Bhatt
+and Cosmadakis (1987). -/
+public theorem_wanted satDec_polyManyOneRed_partialGridRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partialGridRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartialGridRecognition

@@ -16,6 +16,7 @@ Information and Systems E96-D(11) (2013), 2462-2465, doi:10.1587/transinf.E96.D.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -144,11 +145,17 @@ noncomputable def pyramidSolitaireDec :
   | some i => decide (WellFormed i ∧ PyramidSolitaireFeasible i)
   | none => false
 
-/-- **GENERALIZED PYRAMID SOLITAIRE is NP-complete.** Source: Iwamoto and Matsui (2013). -/
-public theorem_wanted pyramidSolitaire_npComplete :
-    pyramidSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pyramidSolitaireDec
+/-- **GENERALIZED PYRAMID SOLITAIRE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pyramidSolitaire_mem_NP :
+    pyramidSolitaireDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED PYRAMID SOLITAIRE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Matsui (2013). -/
+public theorem_wanted satDec_polyManyOneRed_pyramidSolitaire :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pyramidSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.PyramidSolitaire

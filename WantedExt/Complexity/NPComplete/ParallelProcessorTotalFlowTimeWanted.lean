@@ -19,6 +19,7 @@ doi:10.1016/S0167-5060(08)70743-X (the case `m = 1`, `1|rⱼ|∑ Cⱼ`, is stron
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -99,12 +100,18 @@ noncomputable def parallelProcessorTotalFlowTimeDec :
   | some i => decide (WellFormed i ∧ ParallelProcessorTotalFlowTimeFeasible i)
   | none => false
 
-/-- **PARALLEL PROCESSOR TOTAL FLOW TIME is NP-complete.** Source: Crescenzi and Kann, MINIMUM
-PARALLEL PROCESSOR TOTAL FLOW TIME; Lenstra, Rinnooy Kan and Brucker (1977) for `m = 1`. -/
-public theorem_wanted parallelProcessorTotalFlowTime_npComplete :
-    parallelProcessorTotalFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L parallelProcessorTotalFlowTimeDec
+/-- **PARALLEL PROCESSOR TOTAL FLOW TIME belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted parallelProcessorTotalFlowTime_mem_NP :
+    parallelProcessorTotalFlowTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARALLEL PROCESSOR TOTAL FLOW TIME.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM PARALLEL PROCESSOR TOTAL FLOW
+TIME; Lenstra, Rinnooy Kan and Brucker (1977) for `m = 1`. -/
+public theorem_wanted satDec_polyManyOneRed_parallelProcessorTotalFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec parallelProcessorTotalFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTime

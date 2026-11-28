@@ -19,6 +19,7 @@ doi:10.1016/j.dam.2024.09.011, Section 1 (arXiv:2309.11908).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,19 @@ noncomputable def unitMultiTrackIntervalRecognitionDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ UnitMultiTrackIntervalRecognitionFeasible d i)
   | none => false
 
-/-- **UNIT d-TRACK INTERVAL GRAPH RECOGNITION is NP-complete for every fixed `d ≥ 2`.** Source:
-Jiang (2013); Ardévol Martínez, Rizzi, Sikora and Vialette (2025), Section 1. -/
-public theorem_wanted unitMultiTrackIntervalRecognition_npComplete (d : ℕ) (_hd : 2 ≤ d) :
-    unitMultiTrackIntervalRecognitionDec d ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (unitMultiTrackIntervalRecognitionDec d)
+/-- **UNIT d-TRACK INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitMultiTrackIntervalRecognition_mem_NP (d : ℕ) (_hd : 2 ≤ d) :
+    unitMultiTrackIntervalRecognitionDec d ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIT d-TRACK INTERVAL GRAPH RECOGNITION for every fixed `d ≥ 2`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Jiang (2013); Ardévol Martínez, Rizzi, Sikora and Vialette
+(2025), Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_unitMultiTrackIntervalRecognition (d : ℕ)
+    (_hd : 2 ≤ d) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (unitMultiTrackIntervalRecognitionDec d)
 
 end MetaMathlibExt.Complexity.NPComplete.UnitMultiTrackIntervalRecognition

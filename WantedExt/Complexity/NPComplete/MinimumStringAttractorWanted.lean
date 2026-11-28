@@ -18,6 +18,7 @@ Section 4 (the language `ATTRACTOR`) and Theorem 4.2 (with `k = n`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,17 @@ noncomputable def minimumStringAttractorDec :
   | some i => decide (MinimumStringAttractorFeasible i)
   | none => false
 
-/-- **MINIMUM STRING ATTRACTOR is NP-complete.** Source: Kempa and Prezza (2018), Theorem 4.2
-with `k = n`. -/
-public theorem_wanted minimumStringAttractor_npComplete :
-    minimumStringAttractorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumStringAttractorDec
+/-- **MINIMUM STRING ATTRACTOR belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumStringAttractor_mem_NP :
+    minimumStringAttractorDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM STRING ATTRACTOR.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Kempa and Prezza (2018), Theorem 4.2 with `k = n`. -/
+public theorem_wanted satDec_polyManyOneRed_minimumStringAttractor :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumStringAttractorDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumStringAttractor

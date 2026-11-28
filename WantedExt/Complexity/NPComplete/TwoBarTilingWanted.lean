@@ -19,6 +19,7 @@ doi:10.1007/s00454-017-9884-9, Theorem 3 (2BAR-tiling).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,13 +101,18 @@ noncomputable def twoBarTilingDec (m k : ℕ) :
   | some i => decide (WellFormed i ∧ TwoBarTilingFeasible m k i)
   | none => false
 
-/-- **TILING A POLYGON WITH TWO BARS is NP-complete** for every fixed `m ≥ 2` and `k ≥ 3`.
-Source: Beauquier, Nivat, Rémila and Robson (1995); Horiyama, Ito, Nakatsuka, Suzuki and Uehara
-(2017), Theorem 3. -/
-public theorem_wanted twoBarTiling_npComplete (m k : ℕ) (hm : 2 ≤ m) (hk : 3 ≤ k) :
-    twoBarTilingDec m k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (twoBarTilingDec m k)
+/-- **TILING A POLYGON WITH TWO BARS belongs to NP for every fixed `m ≥ 2` and `k ≥ 3`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoBarTiling_mem_NP (m k : ℕ) (hm : 2 ≤ m) (hk : 3 ≤ k) :
+    twoBarTilingDec m k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TILING A POLYGON WITH TWO BARS for every fixed `m ≥ 2` and `k ≥ 3`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Beauquier, Nivat, Rémila and Robson (1995); Horiyama, Ito,
+Nakatsuka, Suzuki and Uehara (2017), Theorem 3. -/
+public theorem_wanted satDec_polyManyOneRed_twoBarTiling (m k : ℕ) (hm : 2 ≤ m) (hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (twoBarTilingDec m k)
 
 end MetaMathlibExt.Complexity.NPComplete.TwoBarTiling

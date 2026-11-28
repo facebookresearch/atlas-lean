@@ -21,6 +21,7 @@ NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -91,12 +92,18 @@ noncomputable def packingIntegerProgrammingDec :
   | some i => decide (WellFormed i ∧ PackingIntegerProgrammingFeasible i)
   | none => false
 
-/-- **PACKING INTEGER PROGRAMMING is NP-complete.** Source: Crescenzi and Kann, MAXIMUM PACKING
-INTEGER PROGRAMMING; Srinivasan (1995); Karp (1972) for the SET PACKING case. -/
-public theorem_wanted packingIntegerProgramming_npComplete :
-    packingIntegerProgrammingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L packingIntegerProgrammingDec
+/-- **PACKING INTEGER PROGRAMMING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted packingIntegerProgramming_mem_NP :
+    packingIntegerProgrammingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PACKING INTEGER PROGRAMMING.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM PACKING INTEGER PROGRAMMING;
+Srinivasan (1995); Karp (1972) for the SET PACKING case. -/
+public theorem_wanted satDec_polyManyOneRed_packingIntegerProgramming :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec packingIntegerProgrammingDec
 
 end MetaMathlibExt.Complexity.NPComplete.PackingIntegerProgramming

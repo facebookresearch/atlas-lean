@@ -25,6 +25,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [SR1] BIN PACKING (the case `d =
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,18 @@ noncomputable def vectorBinPackingDec :
   | some i => decide (WellFormed i ∧ VectorBinPackingFeasible i)
   | none => false
 
-/-- **VECTOR BIN PACKING is NP-complete.** Source: Woeginger (1997); Garey, Graham, Johnson and
-Yao (1976); Garey and Johnson (1979), [SR1] (the case `d = 1`). -/
-public theorem_wanted vectorBinPacking_npComplete :
-    vectorBinPackingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vectorBinPackingDec
+/-- **VECTOR BIN PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted vectorBinPacking_mem_NP :
+    vectorBinPackingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to VECTOR BIN PACKING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Woeginger (1997); Garey, Graham, Johnson and Yao (1976);
+Garey and Johnson (1979), [SR1] (the case `d = 1`). -/
+public theorem_wanted satDec_polyManyOneRed_vectorBinPacking :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec vectorBinPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.VectorBinPacking

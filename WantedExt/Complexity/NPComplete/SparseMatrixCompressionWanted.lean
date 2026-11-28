@@ -21,6 +21,7 @@ sparse matrix compression problem", arXiv:2602.15314 (2026), Section 1 (records 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def sparseMatrixCompressionDec :
   | some i => decide (WellFormed i ∧ SparseMatrixCompressionFeasible i)
   | none => false
 
-/-- **SPARSE MATRIX COMPRESSION is NP-complete.** Source: Garey and Johnson (1979), [SR13];
-Even, Lichtenstein and Shiloach (1977). -/
-public theorem_wanted sparseMatrixCompression_npComplete :
-    sparseMatrixCompressionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sparseMatrixCompressionDec
+/-- **SPARSE MATRIX COMPRESSION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted sparseMatrixCompression_mem_NP :
+    sparseMatrixCompressionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SPARSE MATRIX COMPRESSION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR13]; Even, Lichtenstein and
+Shiloach (1977). -/
+public theorem_wanted satDec_polyManyOneRed_sparseMatrixCompression :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sparseMatrixCompressionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SparseMatrixCompression

@@ -17,6 +17,7 @@ Information Processing 21(3) (2013), 368-377, doi:10.2197/ipsjjip.21.368.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,18 @@ noncomputable def snakeCubeDec :
   | some i => decide (WellFormed i ∧ SnakeCubeFeasible i)
   | none => false
 
-/-- **SNAKE CUBE is NP-complete.** Source: Abel, Demaine, Demaine, Eisenstat, Lynch and
-Schardl (2013). -/
-public theorem_wanted snakeCube_npComplete :
-    snakeCubeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L snakeCubeDec
+/-- **SNAKE CUBE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted snakeCube_mem_NP :
+    snakeCubeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SNAKE CUBE.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Abel, Demaine, Demaine, Eisenstat, Lynch and Schardl
+(2013). -/
+public theorem_wanted satDec_polyManyOneRed_snakeCube :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec snakeCubeDec
 
 end MetaMathlibExt.Complexity.NPComplete.SnakeCube

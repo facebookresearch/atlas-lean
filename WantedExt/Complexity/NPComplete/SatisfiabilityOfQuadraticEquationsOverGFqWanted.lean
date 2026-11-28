@@ -20,6 +20,7 @@ satisfied simultaneously is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.Nat.Prime.Defs
@@ -103,13 +104,18 @@ noncomputable def quadraticEquationsDec :
   | some i => decide (WellFormed i ∧ QuadraticEquationsFeasible i)
   | none => false
 
-/-- **SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[q] is NP-complete.** Source: Crescenzi and
-Kann, MAXIMUM SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[Q]; Håstad, Phillips and Safra (1993),
-Theorem 4.2. -/
-public theorem_wanted quadraticEquations_npComplete :
-    quadraticEquationsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L quadraticEquationsDec
+/-- **SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[q] belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted quadraticEquations_mem_NP :
+    quadraticEquationsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[q].** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM SATISFIABILITY OF QUADRATIC
+EQUATIONS OVER GF[Q]; Håstad, Phillips and Safra (1993), Theorem 4.2. -/
+public theorem_wanted satDec_polyManyOneRed_quadraticEquations :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec quadraticEquationsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SatisfiabilityOfQuadraticEquationsOverGFq

@@ -20,6 +20,7 @@ Computing (STOC 1973), 1-9, doi:10.1145/800125.804029.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,12 +72,18 @@ noncomputable def simultaneousIncongruencesDec :
   | some i => decide (WellFormed i ∧ SimultaneousIncongruencesFeasible i)
   | none => false
 
-/-- **SIMULTANEOUS INCONGRUENCES is NP-complete.** Source: Garey and Johnson (1979), [AN2];
-Stockmeyer and Meyer (1973). -/
-public theorem_wanted simultaneousIncongruences_npComplete :
-    simultaneousIncongruencesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simultaneousIncongruencesDec
+/-- **SIMULTANEOUS INCONGRUENCES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simultaneousIncongruences_mem_NP :
+    simultaneousIncongruencesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMULTANEOUS INCONGRUENCES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN2]; Stockmeyer and Meyer
+(1973). -/
+public theorem_wanted satDec_polyManyOneRed_simultaneousIncongruences :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simultaneousIncongruencesDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimultaneousIncongruences

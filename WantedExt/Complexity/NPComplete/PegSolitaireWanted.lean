@@ -19,6 +19,7 @@ theory", in Games of No Chance 3, MSRI Publications 56, Cambridge University Pre
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,12 +104,18 @@ noncomputable def pegSolitaireDec :
   | some i => decide (WellFormed i ∧ PegSolitaireFeasible i)
   | none => false
 
-/-- **PEG SOLITAIRE (GENERALIZED HI-Q) is NP-complete.** Source: Uehara and Iwata (1990), as
-recorded by Demaine and Hearn (2009), Section 5.10. -/
-public theorem_wanted pegSolitaire_npComplete :
-    pegSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pegSolitaireDec
+/-- **PEG SOLITAIRE (GENERALIZED HI-Q) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pegSolitaire_mem_NP :
+    pegSolitaireDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PEG SOLITAIRE (GENERALIZED HI-Q).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Uehara and Iwata (1990), as recorded by Demaine and Hearn
+(2009), Section 5.10. -/
+public theorem_wanted satDec_polyManyOneRed_pegSolitaire :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pegSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.PegSolitaire

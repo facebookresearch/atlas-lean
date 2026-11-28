@@ -17,6 +17,7 @@ doi:10.1016/0743-7315(90)90019-L.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,17 @@ noncomputable def packingSquaresIntoSquareDec :
   | some i => decide (WellFormed i ∧ PackingSquaresIntoSquareFeasible i)
   | none => false
 
-/-- **PACKING SQUARES INTO A SQUARE is NP-complete.** Source: Leung, Tam, Wong, Young and Chin
-(1990). -/
-public theorem_wanted packingSquaresIntoSquare_npComplete :
-    packingSquaresIntoSquareDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L packingSquaresIntoSquareDec
+/-- **PACKING SQUARES INTO A SQUARE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted packingSquaresIntoSquare_mem_NP :
+    packingSquaresIntoSquareDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PACKING SQUARES INTO A SQUARE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Leung, Tam, Wong, Young and Chin (1990). -/
+public theorem_wanted satDec_polyManyOneRed_packingSquaresIntoSquare :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec packingSquaresIntoSquareDec
 
 end MetaMathlibExt.Complexity.NPComplete.PackingSquaresIntoSquare

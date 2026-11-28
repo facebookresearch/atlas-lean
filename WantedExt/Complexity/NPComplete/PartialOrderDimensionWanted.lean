@@ -19,6 +19,7 @@ Algebraic and Discrete Methods 3(3) (1982), 351-358, doi:10.1137/0603036.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,17 @@ noncomputable def partialOrderDimensionDec :
   | some i => decide (WellFormed i ∧ PartialOrderDimensionFeasible i)
   | none => false
 
-/-- **PARTIAL ORDER DIMENSION is NP-complete.** Source: Garey and Johnson (1979), [OPEN7];
-Yannakakis (1982). -/
-public theorem_wanted partialOrderDimension_npComplete :
-    partialOrderDimensionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partialOrderDimensionDec
+/-- **PARTIAL ORDER DIMENSION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partialOrderDimension_mem_NP :
+    partialOrderDimensionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL ORDER DIMENSION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN7]; Yannakakis (1982). -/
+public theorem_wanted satDec_polyManyOneRed_partialOrderDimension :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partialOrderDimensionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartialOrderDimension

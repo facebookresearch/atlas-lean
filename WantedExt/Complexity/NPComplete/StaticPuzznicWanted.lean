@@ -24,6 +24,7 @@ E. Friedman, "The game of Cubic is NP-complete", 34th Florida MAA Section Meetin
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -142,12 +143,18 @@ noncomputable def staticPuzznicDec :
   | some i => decide (WellFormed i ∧ StaticPuzznicFeasible i)
   | none => false
 
-/-- **STATIC PUZZNIC SOLVABILITY (CUBIC) is NP-complete.** Source: Anderson, Hvattum and Salamon
-(2026), Theorem 1; Espasa et al. (2024); Friedman (2001). -/
-public theorem_wanted staticPuzznic_npComplete :
-    staticPuzznicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L staticPuzznicDec
+/-- **STATIC PUZZNIC SOLVABILITY (CUBIC) belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted staticPuzznic_mem_NP :
+    staticPuzznicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STATIC PUZZNIC SOLVABILITY (CUBIC).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Anderson, Hvattum and Salamon (2026), Theorem 1; Espasa et
+al. (2024); Friedman (2001). -/
+public theorem_wanted satDec_polyManyOneRed_staticPuzznic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec staticPuzznicDec
 
 end MetaMathlibExt.Complexity.NPComplete.StaticPuzznic

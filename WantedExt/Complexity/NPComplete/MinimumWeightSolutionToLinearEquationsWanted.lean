@@ -22,6 +22,7 @@ this problem, Min RVLS with equations, citing Garey and Johnson 1979).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,17 @@ noncomputable def minimumWeightSolutionToLinearEquationsDec :
   | some i => decide (WellFormed i ∧ MinimumWeightSolutionToLinearEquationsFeasible i)
   | none => false
 
-/-- **MINIMUM WEIGHT SOLUTION TO LINEAR EQUATIONS is NP-complete.** Source: Garey and Johnson
-(1979), [MP5]; Amaldi and Kann (1998). -/
-public theorem_wanted minimumWeightSolutionToLinearEquations_npComplete :
-    minimumWeightSolutionToLinearEquationsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumWeightSolutionToLinearEquationsDec
+/-- **MINIMUM WEIGHT SOLUTION TO LINEAR EQUATIONS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumWeightSolutionToLinearEquations_mem_NP :
+    minimumWeightSolutionToLinearEquationsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM WEIGHT SOLUTION TO LINEAR EQUATIONS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP5]; Amaldi and Kann (1998). -/
+public theorem_wanted satDec_polyManyOneRed_minimumWeightSolutionToLinearEquations :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumWeightSolutionToLinearEquationsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumWeightSolutionToLinearEquations

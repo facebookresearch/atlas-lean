@@ -20,6 +20,7 @@ of the problem, following Holzer and Holzer).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -114,12 +115,18 @@ noncomputable def tantrixRotationPuzzleDec :
   | some i => decide (WellFormed i ∧ TantrixRotationPuzzleFeasible i)
   | none => false
 
-/-- **TANTRIX ROTATION PUZZLE is NP-complete.** Source: Holzer and Holzer (2004); definitions
-as recalled by Baumeister and Rothe (2009). -/
-public theorem_wanted tantrixRotationPuzzle_npComplete :
-    tantrixRotationPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tantrixRotationPuzzleDec
+/-- **TANTRIX ROTATION PUZZLE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted tantrixRotationPuzzle_mem_NP :
+    tantrixRotationPuzzleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TANTRIX ROTATION PUZZLE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Holzer and Holzer (2004); definitions as recalled by
+Baumeister and Rothe (2009). -/
+public theorem_wanted satDec_polyManyOneRed_tantrixRotationPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tantrixRotationPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzle

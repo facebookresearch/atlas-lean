@@ -21,6 +21,7 @@ and Minesweeper", BA thesis, Reed College (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -116,12 +117,18 @@ noncomputable def nurikabeDec :
   | some i => decide (WellFormed i ∧ NurikabeFeasible i)
   | none => false
 
-/-- **NURIKABE is NP-complete.** Source: Holzer, Klein and Kutrib (2004), Theorem 1; Holzer,
-Klein, Kutrib and Ruepp (2011); McPhail (2003). -/
-public theorem_wanted nurikabe_npComplete :
-    nurikabeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nurikabeDec
+/-- **NURIKABE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted nurikabe_mem_NP :
+    nurikabeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NURIKABE.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Holzer, Klein and Kutrib (2004), Theorem 1; Holzer, Klein,
+Kutrib and Ruepp (2011); McPhail (2003). -/
+public theorem_wanted satDec_polyManyOneRed_nurikabe :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nurikabeDec
 
 end MetaMathlibExt.Complexity.NPComplete.Nurikabe

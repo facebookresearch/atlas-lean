@@ -20,6 +20,7 @@ System Sciences 12 (1976), 222-268, doi:10.1016/S0022-0000(76)80038-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,13 +102,18 @@ noncomputable def structuralInequivalenceUnaryLinearGrammarsDec :
   | some i => decide (WellFormed i ∧ StructuralInequivalenceUnaryLinearGrammarsFeasible i)
   | none => false
 
-/-- **STRUCTURAL INEQUIVALENCE FOR LINEAR GRAMMARS over a one-letter alphabet is
-NP-complete.** Source: Garey and Johnson (1979), [AL13], comment; Hunt, Rosenkrantz and
-Szymanski (1976). -/
-public theorem_wanted structuralInequivalenceUnaryLinearGrammars_npComplete :
-    structuralInequivalenceUnaryLinearGrammarsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L structuralInequivalenceUnaryLinearGrammarsDec
+/-- **STRUCTURAL INEQUIVALENCE FOR LINEAR GRAMMARS over a one-letter alphabet belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted structuralInequivalenceUnaryLinearGrammars_mem_NP :
+    structuralInequivalenceUnaryLinearGrammarsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STRUCTURAL INEQUIVALENCE FOR LINEAR GRAMMARS over a one-letter alphabet.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AL13], comment; Hunt,
+Rosenkrantz and Szymanski (1976). -/
+public theorem_wanted satDec_polyManyOneRed_structuralInequivalenceUnaryLinearGrammars :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec structuralInequivalenceUnaryLinearGrammarsDec
 
 end MetaMathlibExt.Complexity.NPComplete.StructuralInequivalenceUnaryLinearGrammars

@@ -18,6 +18,7 @@ Discrete Applied Mathematics 71 (1996), 153-169, doi:10.1016/S0166-218X(96)00062
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -177,12 +178,18 @@ noncomputable def tbrDistanceDec :
   | some i => decide (WellFormed i ∧ TBRDistanceFeasible i)
   | none => false
 
-/-- **TBR DISTANCE is NP-complete.** Source: Allen and Steel (2001), Theorem 2.13 and
-Section 3; Hein, Jiang, Wang and Zhang (1996), Theorem 8. -/
-public theorem_wanted tbrDistance_npComplete :
-    tbrDistanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tbrDistanceDec
+/-- **TBR DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted tbrDistance_mem_NP :
+    tbrDistanceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TBR DISTANCE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Allen and Steel (2001), Theorem 2.13 and Section 3; Hein,
+Jiang, Wang and Zhang (1996), Theorem 8. -/
+public theorem_wanted satDec_polyManyOneRed_tbrDistance :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tbrDistanceDec
 
 end MetaMathlibExt.Complexity.NPComplete.TBRDistance

@@ -23,6 +23,7 @@ problem Recognition: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -109,12 +110,18 @@ noncomputable def twoDirRecognitionDec :
   | some i => decide (WellFormed i ∧ TwoDirRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF 2-DIR GRAPHS is NP-complete.** Source: Kratochvíl and Matoušek (1989),
-Theorem 1; Kratochvíl (1994); ISGCI, class "2-DIR". -/
-public theorem_wanted twoDirRecognition_npComplete :
-    twoDirRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoDirRecognitionDec
+/-- **RECOGNITION OF 2-DIR GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoDirRecognition_mem_NP :
+    twoDirRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF 2-DIR GRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Kratochvíl and Matoušek (1989), Theorem 1; Kratochvíl
+(1994); ISGCI, class "2-DIR". -/
+public theorem_wanted satDec_polyManyOneRed_twoDirRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoDirRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition

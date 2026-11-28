@@ -20,6 +20,7 @@ doi:10.1016/0022-0000(78)90044-2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -69,12 +70,18 @@ noncomputable def quadraticCongruencesDec :
   | some i => decide (WellFormed i ∧ QuadraticCongruencesFeasible i)
   | none => false
 
-/-- **QUADRATIC CONGRUENCES is NP-complete.** Source: Garey and Johnson (1979), [AN1];
-Manders and Adleman (1978). -/
-public theorem_wanted quadraticCongruences_npComplete :
-    quadraticCongruencesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L quadraticCongruencesDec
+/-- **QUADRATIC CONGRUENCES belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted quadraticCongruences_mem_NP :
+    quadraticCongruencesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to QUADRATIC CONGRUENCES.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN1]; Manders and Adleman
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_quadraticCongruences :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec quadraticCongruencesDec
 
 end MetaMathlibExt.Complexity.NPComplete.QuadraticCongruences

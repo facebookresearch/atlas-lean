@@ -18,6 +18,7 @@ S. Ruangwises, "Sumplete is hard, even with two different numbers", arXiv:2309.0
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,18 @@ noncomputable def sumpleteDec :
   | some i => decide (WellFormed i ∧ SumpleteFeasible i)
   | none => false
 
-/-- **SUMPLETE is NP-complete.** Source: Hatsugai, Ruangwises, Asano and Abe (2024);
-Ruangwises (2023). -/
-public theorem_wanted sumplete_npComplete :
-    sumpleteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sumpleteDec
+/-- **SUMPLETE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted sumplete_mem_NP :
+    sumpleteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SUMPLETE.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Hatsugai, Ruangwises, Asano and Abe (2024); Ruangwises
+(2023). -/
+public theorem_wanted satDec_polyManyOneRed_sumplete :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sumpleteDec
 
 end MetaMathlibExt.Complexity.NPComplete.Sumplete
