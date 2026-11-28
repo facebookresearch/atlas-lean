@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.ComplementarySequences
 public import MathlibExt.NumberTheory.ComplementarySequencesInterleaveNear
 public import MathlibExt.NumberTheory.ComplementarySequencesNthNonCenteredPolygonal
 public import MathlibExt.NumberTheory.ComplementarySequencesInterleaveFar
+public import MathlibExt.NumberTheory.ComplementarySequencesPyramidalSmall
 public import MathlibExt.NumberTheory.NonSecondPentagonal
 
 /-!
@@ -111,20 +112,6 @@ public theorem_wanted nthNonValue_pyramidal (k : ℕ) (hk : 3 ≤ k) (hk' : k �
       if s ^ 3 * (k - 2) + 3 * s ^ 2 * (k - 1) + s * (2 * k - 1) + 6 ≤ 6 * n then n + s + 1
       else if 6 * n ≤ s * (s - 1) * (s * (k - 2) + k + 1) then n + s - 1
       else n + s
-
-/-- **Two-case formula for the non-pyramidal numbers when $k \le 5$.** Let $3 \le k \le 5$, and
-for $j \ge 1$ let $P(k, j) = j (j + 1) ((k - 2) j - (k - 5))/6$ be the $k$-gonal pyramidal
-numbers. For every integer $n \ge 1$, put $s = \lfloor \sqrt[3]{6n/(k - 2)} \rfloor$. Then the
-$n$-th positive integer that is not of the form $P(k, j)$ with $j \ge 1$ equals $n + s - 1$ if
-$6n \le s (s - 1) (s (k - 2) + k + 1)$, and $n + s$ otherwise.
-
-Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
-Article A95, Corollary 4, Equation (7). -/
-public theorem_wanted nthNonValue_pyramidal_two_case (k : ℕ) (hk : 3 ≤ k) (hk' : k ≤ 5)
-    (n : ℕ) (hn : 1 ≤ n) :
-    let s := Nat.nthRoot 3 (6 * n / (k - 2))
-    nthNonValue (fun j => j * (j + 1) * ((k - 2) * j + 5 - k) / 6) n =
-      if 6 * n ≤ s * (s - 1) * (s * (k - 2) + k + 1) then n + s - 1 else n + s
 
 /-- **Integers missed by the sums $1^k + \dots + j^k$.** Let $k > 1$ and $n \ge 1$ be integers,
 and let $h = \lfloor ((k+1)n)^{1/(k+1)} \rfloor$. Then the $n$-th smallest positive integer that
