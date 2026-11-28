@@ -10,6 +10,7 @@ The source attributes the high undecidability to asynchronicity. Model checking 
 
 - [Temporal team logics with time evaluation functions](temporal-team-logics-with-time-evaluation.md)
 - [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
+- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -18,7 +19,7 @@ The source attributes the high undecidability to asynchronicity. Model checking 
 
 ## Expansion
 
-The proof reduces the existence of a $b$-recurring computation of a nondeterministic two-counter machine, one that visits the instruction labeled $b$ infinitely often, which is $\Sigma^1_1$-complete (Alur and Henzinger, *Journal of the ACM* 41(1):181–204, 1994, quoted as Theorem 5.1 of the source). From the instructions $I$ and the label $b$ one builds a fixed-shape Kripke structure $\mathcal K_I$ and a formula $\varphi_{I, b}$ with $\mathrm{Traces}(\mathcal K_I) \models_\exists \varphi_{I, b}$ iff such a computation exists: the formula picks particular traces of $\mathcal K_I$, and the existentially quantified tefs, which let these traces advance at different speeds, align the counter values of consecutive configurations. A good expansion adds a page for the analytical hierarchy, its level $\Sigma^1_1$ and completeness under many-one reductions, which the statement uses.
+The proof reduces the existence of a $b$-recurring computation of a nondeterministic two-counter machine, one that visits the instruction labeled $b$ infinitely often, which is $\Sigma^1_1$-complete (Alur and Henzinger, *Journal of the ACM* 41(1):181–204, 1994, quoted as Theorem 5.1 of the source). From the instructions $I$ and the label $b$ one builds a fixed-shape Kripke structure $\mathcal K_I$ and a formula $\varphi_{I, b}$ with $\mathrm{Traces}(\mathcal K_I) \models_\exists \varphi_{I, b}$ iff such a computation exists: the formula picks particular traces of $\mathcal K_I$, and the existentially quantified tefs, which let these traces advance at different speeds, align the counter values of consecutive configurations.
 
 ## Sources
 
