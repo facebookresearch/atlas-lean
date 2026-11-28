@@ -79,7 +79,13 @@ def IndependentSetSegmentIntersectionFeasible (i : SegmentIntersectionCliqueInst
   ∃ S : Finset (Fin i.1.length), i.2 ≤ S.card ∧ (Graph i).IsIndepSet (S : Set (Fin i.1.length))
 
 open Classical in
-/-- INDEPENDENT SET in segment intersection graphs as a decision problem over bitstrings. -/
+/-- INDEPENDENT SET in segment intersection graphs as a decision problem over bitstrings. A
+bitstring decodes to a `SegmentIntersectionCliqueInstance`: a list of segments, each a pair of
+endpoints in `ℤ²` whose coordinates are pairs `(p, q)` of naturals read as `p - q`, and the
+bound `K`. The raw instance may list a segment with equal endpoints, the same segment twice
+(also with its endpoints swapped or written with other pairs) and any `K`;
+`SegmentIntersectionClique.WellFormed` asks for distinct endpoints, segments pairwise distinct
+as point sets, and `0 < K ≤` the number of segments. -/
 noncomputable def independentSetSegmentIntersectionDec :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode
