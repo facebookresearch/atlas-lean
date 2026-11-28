@@ -257,17 +257,27 @@ example : crossCoefficient
   rw [h, map_mul, K_x01, K_x10]
   exact product_crossCoefficient
 
-example : evaluateBase (K (HopfAlgebra.antipode T x01)) 0 1 = 5 := by
-  have hk : K (HopfAlgebra.antipode T x01) = HopfAlgebra.antipode T (K x01) :=
+example : evaluateBase (K
+    ((@HopfAlgebraStruct.antipode T X (inferInstance : CommSemiring T)
+      (inferInstance : Semiring X) (inferInstance : HopfAlgebraStruct T X)) x01)) 0 1 = 5 := by
+  have hk : K
+      ((@HopfAlgebraStruct.antipode T X (inferInstance : CommSemiring T)
+        (inferInstance : Semiring X) (inferInstance : HopfAlgebraStruct T X)) x01) =
+        HopfAlgebra.antipode T (K x01) :=
     @BialgHom.map_antipode T (inferInstance : CommSemiring T) X (inferInstance : Semiring X)
       (inferInstance : HopfAlgebra T X) Y (inferInstance : Semiring Y)
       (inferInstance : HopfAlgebra T Y) (K.toBialgHom : X →ₐc[T] Y) x01
   rw [hk, K_x01, antipode_generator, map_neg, evaluateBase_y01]
   norm_num [Matrix.neg_apply, Matrix.single_apply] <;> decide
 
-example : evaluateBase (K (HopfAlgebra.antipode T (x01 * x10))) 1 1 = 1 := by
-  have hk : K (HopfAlgebra.antipode T (x01 * x10)) =
-      HopfAlgebra.antipode T (K (x01 * x10)) :=
+example : evaluateBase (K
+    ((@HopfAlgebraStruct.antipode T X (inferInstance : CommSemiring T)
+      (inferInstance : Semiring X) (inferInstance : HopfAlgebraStruct T X))
+        (x01 * x10))) 1 1 = 1 := by
+  have hk : K
+      ((@HopfAlgebraStruct.antipode T X (inferInstance : CommSemiring T)
+        (inferInstance : Semiring X) (inferInstance : HopfAlgebraStruct T X)) (x01 * x10)) =
+        HopfAlgebra.antipode T (K (x01 * x10)) :=
     @BialgHom.map_antipode T (inferInstance : CommSemiring T) X (inferInstance : Semiring X)
       (inferInstance : HopfAlgebra T X) Y (inferInstance : Semiring Y)
       (inferInstance : HopfAlgebra T Y) (K.toBialgHom : X →ₐc[T] Y) (x01 * x10)

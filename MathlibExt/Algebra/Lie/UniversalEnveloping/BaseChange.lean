@@ -111,15 +111,16 @@ def baseChangePrimitive : SL →ₗ⁅S⁆ P := by
         (TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap).codRestrict
           (Bialgebra.primitiveLieSubalgebra S B).toSubmodule
           (by intro z; exact tensor_ι_mem R S L z)
-      map_lie' := ?_ }
-  intro z z'
-  apply Subtype.ext
-  change TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap ⁅z, z'⁆ =
-    TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z *
-        TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' -
-      TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' *
-        TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z
-  exact tensor_ι_lie R S L z z'
+      map_lie' := by
+        intro z z'
+        apply Subtype.ext
+        change
+          TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap ⁅z, z'⁆ =
+            TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z *
+                TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' -
+              TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z' *
+                TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z
+        exact tensor_ι_lie R S L z z' }
 
 /-- Value of the primitive coefficient map on a pure tensor.
 
