@@ -25,10 +25,11 @@ converging absolutely on the upper half-plane (`MetaMathlibExt.qSeries`):
 
 * `MetaMathlibExt.integral_qSeries_mul_conj`: Parseval's identity at a fixed height `y`,
   `∫₀¹ f(x + iy) conj(g(x + iy)) dx = ∑ aₙ conj(bₙ) e^{-4πny}`;
-* `MetaMathlibExt.lintegral_strip_norm_sq_qSeries`: the integral of `|f|² y^{r-1}` over the strip,
-  in `[0, ∞]`, is `∑ |aₙ|² Γ(r) (4πn)^{-r}`;
-* `MetaMathlibExt.integral_strip_qSeries_mul_conj`: the integral of `f ḡ y^{w-1}` over the strip is
-  `(4π)^{-w} Γ(w) ∑ aₙ conj(bₙ) n^{-w}`, when the integrals for `|f|²` and `|g|²` are finite;
+* `MetaMathlibExt.lintegral_strip_norm_sq_qSeries`: for `r > 0`, the integral of `|f|² y^{r-1}` over
+  the strip, in `[0, ∞]`, is `∑ |aₙ|² Γ(r) (4πn)^{-r}`;
+* `MetaMathlibExt.integral_strip_qSeries_mul_conj`: for `Re(w) > 0`, the integral of `f ḡ y^{w-1}`
+  over the strip is `(4π)^{-w} Γ(w) ∑ aₙ conj(bₙ) n^{-w}`, when the integrals of `|f|² y^{Re(w)-1}`
+  and `|g|² y^{Re(w)-1}` over the strip are finite;
 * `MetaMathlibExt.rankin_integral_strip`: the two identities with the weight `y^{s+k} dx dy / y²`.
 
 ## References
@@ -194,8 +195,9 @@ private theorem summable_sq_of_summable_nonneg {u : ℕ → ℝ} (hu0 : ∀ n, 0
   (hu.mul_left (∑' n, u n)).of_nonneg_of_le (fun n => sq_nonneg _) fun n => by
     rw [sq]; exact mul_le_mul_of_nonneg_right (hu.le_tsum n fun m _ => hu0 m) (hu0 n)
 
-/-- The case $g = f$ of Parseval's identity: $\int_0^1 |f(x + iy)|^2\, dx = \sum_n |a_n|^2 e^{-4\pi
-n y}$. -/
+/-- Fix a real height $y$ at which $\sum_n |a_n| e^{-2\pi n y}$ converges, and let
+$f = $ `qSeries a`. Then, the case $g = f$ of Parseval's identity,
+$$\int_0^1 |f(x + iy)|^2\, dx = \sum_n |a_n|^2 e^{-4\pi n y}.$$ -/
 theorem integral_norm_sq_qSeries (a : ℕ → ℂ) {y : ℝ}
     (ha : Summable fun n : ℕ => ‖a n‖ * Real.exp (-(2 * π * n * y))) :
     ∫ x in Ioc (0 : ℝ) 1, ‖qSeries a (x + y * I)‖ ^ 2 =
@@ -420,8 +422,10 @@ theorem integral_strip_qSeries_mul_conj (a b : ℕ → ℂ) (ha0 : a 0 = 0) (hb0
 
 /-- **Rankin's integral over the strip.** Let $k$ be an integer, and let
 $f = \sum_{n \ge 1} a_n q^n$ and $g = \sum_{n \ge 1} b_n q^n$, $q = e^{2\pi i z}$, be given by
-expansions converging absolutely on the upper half-plane, as cusp forms of weight $k$ on
-$\Gamma_1(N)$ are. For real $\sigma$ with $\sigma + k - 1 > 0$,
+expansions converging absolutely on the upper half-plane; the absolute convergence is a hypothesis
+of this declaration. (For cusp forms on $\Gamma_1(N)$ such expansions come from the separate
+$q$-expansion theorem; this declaration does not prove them.) For real $\sigma$ with
+$\sigma + k - 1 > 0$,
 $$\int_0^\infty \int_0^1 |f(z)|^2\, y^{\sigma + k}\, \frac{dx\, dy}{y^2} =
 (4\pi)^{-(\sigma + k - 1)}\, \Gamma(\sigma + k - 1) \sum_{n \ge 1} |a_n|^2\, n^{-(\sigma + k -
 1)},$$
