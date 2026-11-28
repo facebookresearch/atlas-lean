@@ -77,7 +77,7 @@ private theorem total_d_zero (i j : ℕ) : T.d i j = 0 := by
     ((ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ) (a, b)) • ((0 : N ⟶ N) ≫ v)).hom x = 0
   rw [hu, hv]
-  rfl
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply, add_zero]
 
 private def totalDetector : T.X 0 ⟶ N :=
   B.totalDesc (c₁₂ := ComplexShape.down ℕ) (i₁₂ := 0) (fun _ _ _ => 𝟙 N)
