@@ -65,7 +65,8 @@ INTEGERS 26 (2026), Article A59, Section 1 (statistics). -/
 def permRightToLeftMaxCount (σ : Equiv.Perm (Fin n)) : ℕ :=
   (Finset.univ.filter fun i : Fin n => ∀ j : Fin n, i < j → σ j < σ i).card
 
-/-- Reversing positions turns right-to-left maxima into left-to-right maxima. -/
+/-- The number of left-to-right maxima after reversing positions equals the original number of
+right-to-left maxima. -/
 theorem permLeftToRightMaxCount_rev (σ : Equiv.Perm (Fin n)) :
     permLeftToRightMaxCount (Fin.revPerm.trans σ) = permRightToLeftMaxCount σ := by
   unfold permLeftToRightMaxCount permRightToLeftMaxCount
