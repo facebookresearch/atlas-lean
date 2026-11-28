@@ -71,8 +71,8 @@ private theorem scalarSquare_coefficient (a b : ℤ) :
   funext X
   change (scalarSquare a).app X ≫ restriction.map ((coefficient b).app X) =
     (scalarSquare (b * a)).app X
-  simp only [scalarSquare, coefficient, Functor.map_zsmul, Functor.map_id,
-    Preadditive.comp_zsmul, Category.comp_id, smul_smul]
+  simp only [scalarSquare, coefficient, Functor.map_zsmul, Preadditive.comp_zsmul]
+  rw [restriction.map_id X, Category.comp_id, smul_smul]
 
 private abbrev derivedSquare (a : ℤ) (n : ℕ) :
     restriction ⋙ integerIdentity.leftDerived n ⟶ residueIdentity.leftDerived n ⋙ restriction :=
@@ -103,6 +103,11 @@ private theorem coordinateSquare_eq (a : ℤ) (X : ResidueModules) :
   simpa only [coordinateSquare, scalarSquare, Category.assoc, Iso.inv_hom_id_assoc] using
     congrArg (fun f => (sourceAugmentation X).inv ≫ f) h
 
+private theorem coordinateSquare_apply (a : ℤ) (X : ResidueModules)
+    (x : restriction.obj X) : (coordinateSquare a X).hom x = a • x := by
+  rw [coordinateSquare_eq, ModuleCat.hom_zsmul, ModuleCat.hom_id]
+  simp only [LinearMap.smul_apply, LinearMap.id_apply]
+
 private abbrev residueObject : ResidueModules := ModuleCat.of (ZMod 6) (ZMod 6)
 
 private def unitClass :
@@ -113,14 +118,15 @@ private def transportedValue (a : ℤ) : ZMod 6 :=
   (coordinateSquare a residueObject).hom (1 : ZMod 6)
 
 private theorem transportedTwo_value : transportedValue 2 = (2 : ZMod 6) := by
-  dsimp only [transportedValue]
-  rw [coordinateSquare_eq]
-  dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
-    ModuleCat.RestrictScalars.obj']
-  rw [ModuleCat.hom_zsmul, ModuleCat.hom_id]
-  simp only [LinearMap.smul_apply, LinearMap.id_apply]
-  change (2 : ZMod 6) = 2
-  rfl
+  calc
+    transportedValue 2 =
+        (2 : ℤ) • (show restriction.obj residueObject from (1 : ZMod 6)) :=
+      coordinateSquare_apply 2 residueObject (show restriction.obj residueObject from (1 : ZMod 6))
+    _ = (2 : ZMod 6) := by
+      dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
+        ModuleCat.RestrictScalars.obj']
+      change (2 : ZMod 6) = 2
+      rfl
 
 private theorem transportedValue_description (a : ℤ) :
     (targetAugmentation residueObject).hom.hom
@@ -138,14 +144,15 @@ example : (3 : ℤ) • transportedValue 2 = 0 := by
   exact (by decide : (3 : ℤ) • (2 : ZMod 6) = 0)
 
 example : transportedValue 6 = 0 := by
-  dsimp only [transportedValue]
-  rw [coordinateSquare_eq]
-  dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
-    ModuleCat.RestrictScalars.obj']
-  rw [ModuleCat.hom_zsmul, ModuleCat.hom_id]
-  simp only [LinearMap.smul_apply, LinearMap.id_apply]
-  change (6 : ZMod 6) = 0
-  exact (by decide : (6 : ZMod 6) = 0)
+  calc
+    transportedValue 6 =
+        (6 : ℤ) • (show restriction.obj residueObject from (1 : ZMod 6)) :=
+      coordinateSquare_apply 6 residueObject (show restriction.obj residueObject from (1 : ZMod 6))
+    _ = (0 : ZMod 6) := by
+      dsimp only [restriction, residueObject, ModuleCat.restrictScalars,
+        ModuleCat.RestrictScalars.obj']
+      change (6 : ZMod 6) = 0
+      exact (by decide : (6 : ZMod 6) = 0)
 
 private theorem derivedImage_ne_zero :
     ((derivedSquare 2 0).app residueObject).hom unitClass ≠ 0 := by
