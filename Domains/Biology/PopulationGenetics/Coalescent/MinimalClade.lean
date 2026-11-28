@@ -14,6 +14,7 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.JumpChain
 public import MathlibExt.Probability.Quantile
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Domains.Biology.PopulationGenetics.ChineseRestaurant
+import MathlibExt.Probability.ProbabilityMassFunction.MapBind
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
