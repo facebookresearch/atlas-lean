@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Category.ModuleCat.RegularElementExt
 public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Coefficient-natural Ext from principal right quotients
@@ -48,10 +49,12 @@ def coefficientRightCokernelFunctor (a : R) :
   obj := coefficientRightCokernel R a
   map := coefficientRightCokernelMap R a
   map_id M := by
-    apply cokernel.hom_ext
+    apply (cancel_epi (cokernel.π
+      (AddCommGrpCat.ofHom (coefficientRightAction R a M)))).mp
     rw [coefficientRightCokernelMap_π, Functor.map_id, Category.id_comp, Category.comp_id]
-  map_comp g h := by
-    apply cokernel.hom_ext
+  map_comp {X Y Z} g h := by
+    apply (cancel_epi (cokernel.π
+      (AddCommGrpCat.ofHom (coefficientRightAction R a X)))).mp
     rw [coefficientRightCokernelMap_π, Functor.map_comp, Category.assoc,
       ← coefficientRightCokernelMap_π, ← Category.assoc,
       ← coefficientRightCokernelMap_π, Category.assoc]
@@ -75,8 +78,10 @@ theorem regularExtZeroIso_naturality (g : M ⟶ N) :
   change (regularExtZeroIso R N).hom.hom
       ((Ext.mk₀ f).comp (Ext.mk₀ g) (add_zero 0)) =
     g.hom ((regularExtZeroIso R M).hom.hom (Ext.mk₀ f))
-  simp only [Ext.mk₀_comp_mk₀, regularExtZeroIso_mk₀, ModuleCat.hom_comp,
-    LinearMap.comp_apply]
+  rw [Ext.mk₀_comp_mk₀]
+  have hN := regularExtZeroIso_mk₀ R N (f ≫ g)
+  have hM := regularExtZeroIso_mk₀ R M f
+  exact hN.trans (congrArg g.hom hM.symm)
 
 /-- The regular quotient Ext comparison is covariantly natural in coefficients.
 
@@ -87,7 +92,8 @@ presentation are projective; no hypothesis on the coefficient modules is added.
 theorem quotientExtOneIso_naturality (a : R) (ha : IsLeftRegular a) (g : M ⟶ N) :
     (extFunctorObj (quotient.{u, v} R a) 1).map g ≫ (quotientExtOneIso R N a ha).hom =
       (quotientExtOneIso R M a ha).hom ≫ coefficientRightCokernelMap R a g := by
-  letI : Projective (rightRegular.{u, v} R) := inferInstance
+  letI : Projective (sequence.{u, v} R a).X₂ :=
+    (projectiveResolution.{u, v} R a ha).projective 0
   let S := sequence.{u, v} R a
   let hS := sequence_shortExact.{u, v} R a ha
   let TM := hS.extPresentationSequence M
@@ -110,13 +116,17 @@ theorem quotientExtOneIso_naturality (a : R) (ha : IsLeftRegular a) (g : M ⟶ N
     intro e
     change ((Ext.mk₀ (𝟙 (rightRegular.{u, v} R))).comp e (zero_add 0)).comp
       (Ext.mk₀ g) (add_zero 0) = e.comp (Ext.mk₀ g) (add_zero 0)
-    rw [Ext.mk₀_id_comp]
+    exact congrArg
+      (fun α : Ext (rightRegular.{u, v} R) M 0 => α.comp (Ext.mk₀ g) (add_zero 0))
+      e.mk₀_id_comp
   have hτ₃ : P.τ₃ = (extFunctorObj (quotient.{u, v} R a) 1).map g := by
     apply AddCommGrpCat.ext
     intro e
     change ((Ext.mk₀ (𝟙 (quotient.{u, v} R a))).comp e (zero_add 1)).comp
       (Ext.mk₀ g) (add_zero 1) = e.comp (Ext.mk₀ g) (add_zero 1)
-    rw [Ext.mk₀_id_comp]
+    exact congrArg
+      (fun α : Ext (quotient.{u, v} R a) M 1 => α.comp (Ext.mk₀ g) (add_zero 1))
+      e.mk₀_id_comp
   have hC : CB ≫ CN.hom = CM.hom ≫ (extFunctorObj (quotient.{u, v} R a) 1).map g := by
     have h := hS.extPresentationCokernelIso_naturality hS (𝟙 S) g
     change CB ≫ CN.hom = CM.hom ≫ P.τ₃ at h
@@ -137,7 +147,7 @@ theorem quotientExtOneIso_naturality (a : R) (ha : IsLeftRegular a) (g : M ⟶ N
     rw [hτ₂]
     exact regularExtZeroIso_naturality R g
   have hK : CB ≫ KN.hom = KM.hom ≫ coefficientRightCokernelMap R a g := by
-    apply cokernel.hom_ext
+    apply (cancel_epi (cokernel.π TM.f)).mp
     calc
       cokernel.π TM.f ≫ (CB ≫ KN.hom) = (cokernel.π TM.f ≫ CB) ≫ KN.hom :=
         (Category.assoc _ _ _).symm
@@ -200,7 +210,10 @@ exact projective-dimension comparison; no coefficient assumptions occur in this 
 -/
 theorem quotient_hasProjectiveDimensionLE_one (a : R) (ha : IsLeftRegular a) :
     HasProjectiveDimensionLE (quotient.{u, v} R a) 1 := by
-  letI : Projective (rightRegular.{u, v} R) := inferInstance
+  letI : Projective (sequence.{u, v} R a).X₁ :=
+    (projectiveResolution.{u, v} R a ha).projective 1
+  letI : Projective (sequence.{u, v} R a).X₂ :=
+    (projectiveResolution.{u, v} R a ha).projective 0
   exact ((sequence_shortExact.{u, v} R a ha).hasProjectiveDimensionLT_X₃_iff 0
     inferInstance).mpr inferInstance
 
