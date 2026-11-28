@@ -23,6 +23,8 @@ Search and decision procedures from artificial intelligence: A* search, game-tre
 - [Trajectory generation and time scaling](trajectory-generation-and-time-scaling/README.md)
 - [Feedback plans and navigation functions](feedback-plans-and-navigation-functions/README.md)
 - [Black-box objective construction](black-box-objective-construction/README.md)
+- [Epistemic planning](epistemic-planning/README.md)
+- [Timeline-based planning](timeline-based-planning/README.md)
 
 ## Related topics
 
