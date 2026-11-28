@@ -37,7 +37,8 @@ private instance : TopologicalSpace Z := ⊥
 private instance : DiscreteTopology Z := ⟨rfl⟩
 private abbrev A : DiscreteAbelianAction.{0, 1} G :=
   trivialObject G (AddCommGrpCat.of Z)
-private abbrev F : DiscreteAbelianAction.{0, 1} G ⥤ _ := coind.{0, 1} (G := G)
+private abbrev F : DiscreteAbelianAction.{0, 1} G ⥤ DiscreteAbelianAction.{0, 1} G :=
+  coind.{0, 1} (G := G)
 private abbrev B := F.obj A
 private def s : G := Multiplicative.ofAdd (1 : ZMod 2)
 private lemma s_ne_one : s ≠ 1 := by decide
