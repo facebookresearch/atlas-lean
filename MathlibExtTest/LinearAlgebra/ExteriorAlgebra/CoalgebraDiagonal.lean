@@ -100,10 +100,43 @@ private lemma flip_swap :
   cases i with
   | inl j => fin_cases j; rfl
   | inr j => fin_cases j; rfl
+private abbrev l : S := Sum.inl 0
+private abbrev r : S := Sum.inr 0
+private lemma two_cases (x : S) : x = l ∨ x = r := by
+  cases x with
+  | inl i => left; congr 1; exact Fin.eq_zero i
+  | inr i => right; congr 1; exact Fin.eq_zero i
+private lemma permutation_cases (σ : G) : σ = 1 ∨ σ = flip := by
+  rcases two_cases (σ l) with hl | hr
+  · have hr' : σ r = r := by
+      rcases two_cases (σ r) with hrl | hrr
+      · have hbad : r = l := σ.injective (hrl.trans hl.symm)
+        exact False.elim (by cases hbad)
+      · exact hrr
+    left
+    apply Equiv.ext
+    intro x
+    rcases two_cases x with rfl | rfl
+    · exact hl
+    · exact hr'
+  · have hl' : σ r = l := by
+      rcases two_cases (σ r) with hrl | hrr
+      · exact hrl
+      · have hbad : r = l := σ.injective (hrr.trans hr.symm)
+        exact False.elim (by cases hbad)
+    right
+    apply Equiv.ext
+    intro x
+    rcases two_cases x with rfl | rfl
+    · exact hr
+    · exact hl'
 private lemma unshuffle_two :
     exteriorPower.unshuffle ℤ V 1 1 (exteriorPower.ιMulti ℤ 2 ![e 0, e 1]) =
       a ⊗ₜ[ℤ] b - b ⊗ₜ[ℤ] a := by
-  have hu : (Finset.univ : Finset G) = {1, flip} := by decide
+  have hu : (Finset.univ : Finset G) = {1, flip} := by
+    ext σ
+    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    exact permutation_cases σ
   have hn : (1 : G) ∉ ({flip} : Finset G) := by decide
   let F : Q → (⋀[ℤ]^1 V) ⊗[ℤ] (⋀[ℤ]^1 V) := fun q =>
     AlternatingMap.domCoprod.summand (exteriorPower.ιMulti ℤ 1)
@@ -112,7 +145,7 @@ private lemma unshuffle_two :
   rw [exteriorPower.unshuffle_apply_ιMulti]
   change (∑ q : Q, F q) = _
   rw [(cosets.sum_comp F).symm, hu, Finset.sum_insert hn, Finset.sum_singleton]
-  dsimp only [cosets, Equiv.ofBijective_apply, F]
+  dsimp only [cosets, Equiv.ofBijective, F]
   rw [exteriorPower.unshuffle_summand_representative,
     exteriorPower.unshuffle_summand_representative]
   have hl : (fun i : Fin 1 => (![e 0, e 1] : Fin 2 → V)
