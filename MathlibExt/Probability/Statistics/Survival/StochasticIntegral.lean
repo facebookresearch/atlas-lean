@@ -668,9 +668,11 @@ theorem martingale_kaplanMeierProcess [IsFiniteMeasure μ] {N Y : ℕ → Ω →
           · exact abs_inv_le_one (hY1 _ ω)
       _ = |(prodIntegral α (n + 1))⁻¹| := by ring
 
-/-- **Kaplan–Meier martingale without vanishing risk**: if `Y (n + 1) ≥ 1` at every step `n`
-(`Y 0` may be `0`), together with the stated increment bounds, `Ŝ / S` is a martingale
-(Gill 1980). -/
+/-- **Kaplan–Meier martingale without vanishing risk**: on a finite measure space, suppose
+`N` minus its Aalen compensator `aalenCompensator Y α` is a martingale, `N` is strongly adapted
+and `Y` strongly predictable, `Y (n + 1) ≥ 1` at every step `n` (`Y 0` may be `0`), the
+increments of `N` satisfy `0 ≤ N (n + 1) - N n ≤ Y (n + 1)`, and no increment
+`α (k + 1) - α k` equals `1`. Then `Ŝ / S` is a martingale (Gill 1980). -/
 theorem martingale_kaplanMeierProcess_div [IsFiniteMeasure μ] {N Y : ℕ → Ω → ℝ} {α : ℕ → ℝ}
     (hM : Martingale (fun n ω => N n ω - aalenCompensator Y α n ω) ℱ μ)
     (hN : StronglyAdapted ℱ N) (hY : IsStronglyPredictable ℱ Y)
@@ -728,9 +730,10 @@ theorem HasUnitJumps.ae_jump_mul_eq_zero_of_martingale [IsFiniteMeasure μ] {N :
   filter_upwards [(integral_eq_zero_iff_of_nonneg_ae hnn hXint).1 h0] with ω hω
   rw [← heq]; exact hω
 
-/-- **Counterexample form**: on a finite measure space, if the set where `N` jumps at step
-`k + 1` while its compensator jump is `< 1` has positive measure, then integrating `ΔN` against
-the compensated process does **not** give a martingale. -/
+/-- **Counterexample form**: on a finite measure space, let `N` have unit jumps with each `N n`
+integrable. If the set where `N` jumps at step `k + 1` while its compensator jump is `< 1` has
+positive measure, then integrating `ΔN` against the compensated process does **not** give a
+martingale. -/
 theorem HasUnitJumps.not_martingale_of_unpredicted_jump [IsFiniteMeasure μ] {N : ℕ → Ω → ℝ}
     (hN : HasUnitJumps N) (hint : ∀ n, Integrable (N n) μ) {k : ℕ}
     (hk : μ {ω | N (k + 1) ω - N k ω = 1 ∧ μ[N (k + 1) - N k | ℱ k] ω < 1} ≠ 0) :
