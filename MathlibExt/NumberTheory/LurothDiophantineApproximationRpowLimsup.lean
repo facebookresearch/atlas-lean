@@ -31,6 +31,7 @@ with their half-open Lüroth cylinders.
 namespace MetaMathlibExt
 
 open Filter
+open exists_not_antitone_dimH_lurothWellApproximableSet_eq_zero (denominator_pos)
 
 private theorem powerRadius_eq {q : ℕ} (hq : 0 < q) (τ : ℝ) :
     ((q : ℝ) ^ τ)⁻¹ / q = ((q : ℝ) ^ (1 + τ))⁻¹ := by
@@ -62,9 +63,6 @@ public theorem lurothWellApproximableSet_rpow_eq_limsup (τ : ℝ) (hτ : 0 ≤ 
       0 < ((lurothDigitSeq y n : ℝ) - 1) * lurothDenominator (lurothDigitSeq y) n := by
     obtain ⟨hpos, hle⟩ := lurothConvergent_lt_le y hy n
     exact one_div_pos.mp (hpos.trans_le hle)
-  have denom_ne_zero {y : ℝ} (hy : y ∈ Set.Ioc 0 1) (n : ℕ) :
-      lurothDenominator (lurothDigitSeq y) n ≠ 0 :=
-    Nat.cast_ne_zero.mp (right_ne_zero_of_mul (scale_pos hy n).ne')
   constructor
   · rintro ⟨hx, hf⟩ hfin
     have hmono : StrictMono (fun n => (triple n).1) := by
@@ -72,12 +70,12 @@ public theorem lurothWellApproximableSet_rpow_eq_limsup (τ : ℝ) (hτ : 0 ≤ 
       intro n
       change lurothConvergent (lurothDigitSeq x) n < lurothConvergent (lurothDigitSeq x) (n + 1)
       rw [lurothConvergent_succ, lt_add_iff_pos_right]
-      exact one_div_pos.mpr (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (denom_ne_zero hx _)))
+      exact one_div_pos.mpr (Nat.cast_pos.mpr (denominator_pos hx _))
     have hinj : Function.Injective triple := fun _ _ he => hmono.injective (congrArg Prod.fst he)
     obtain ⟨N, hN⟩ := (hfin.preimage hinj.injOn).bddAbove
     obtain ⟨n, hn, herr⟩ := frequently_atTop.mp hf (N + 1)
     obtain ⟨hpos, hle⟩ := lurothConvergent_lt_le x hx n
-    rw [abs_of_pos hpos, powerRadius_eq (Nat.pos_of_ne_zero (denom_ne_zero hx n))] at herr
+    rw [abs_of_pos hpos, powerRadius_eq (denominator_pos hx n)] at herr
     have hm : triple n ∈ s := ⟨mem_lurothTripleSet_iff.mpr ⟨x, hx, n, rfl⟩,
       ⟨sub_pos.mp hpos, (sub_lt_iff_lt_add').mp herr⟩,
       ⟨sub_pos.mp hpos, (sub_le_iff_le_add').mp (by simpa only [one_div] using hle)⟩⟩
@@ -87,7 +85,7 @@ public theorem lurothWellApproximableSet_rpow_eq_limsup (τ : ℝ) (hτ : 0 ≤ 
         x ∈ Set.Ioc 0 1 ∧ ∃ n, t = triple n := by
       obtain ⟨y, hy, n, rfl⟩ := mem_lurothTripleSet_iff.mp ht.1
       let q := lurothDenominator (lurothDigitSeq y) n
-      have hq : 0 < q := Nat.pos_of_ne_zero (denom_ne_zero hy n)
+      have hq : 0 < q := denominator_pos hy n
       have hq₁ : (1 : ℝ) ≤ q := by exact_mod_cast hq
       have hrad : ((q : ℝ) ^ (1 + τ))⁻¹ ≤ 1 / (q : ℝ) := by
         rw [← powerRadius_eq hq]
@@ -110,7 +108,7 @@ public theorem lurothWellApproximableSet_rpow_eq_limsup (τ : ℝ) (hτ : 0 ≤ 
     obtain ⟨u, hu, hu'⟩ := hs.exists_notMem_finite ((Set.finite_Iio N).image triple)
     obtain ⟨_, n, rfl⟩ := recognise u hu
     refine ⟨n, le_of_not_gt (fun hn => hu' ⟨n, hn, rfl⟩), ?_⟩
-    rw [abs_of_pos (sub_pos.mpr hu.2.1.1), powerRadius_eq (Nat.pos_of_ne_zero (denom_ne_zero hx n))]
+    rw [abs_of_pos (sub_pos.mpr hu.2.1.1), powerRadius_eq (denominator_pos hx n)]
     exact (sub_lt_iff_lt_add').mpr hu.2.1.2
 
 end MetaMathlibExt
