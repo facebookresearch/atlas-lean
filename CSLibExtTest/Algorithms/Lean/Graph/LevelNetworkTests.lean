@@ -129,15 +129,32 @@ private theorem routeFeasible (right : Bool) :
   · intro v hs ht
     cases right <;> fin_cases v <;> norm_num [Fin.sum_univ_succ, route] at *
 
-private theorem firstEdge {n : ℕ} {G : DirectedAdjacency (Fin n)} {s t : Fin n}
-    {p : List (Fin n)} (hne : s ≠ t) (hp : IsPath G s t p) :
-    ∃ v, (s, v) ∈ pathEdges p ∧ G.Edge s v := by
-  rcases p with _ | ⟨u, _ | ⟨v, rest⟩⟩
+private theorem diamondPaths {p : List (Fin 4)}
+    (hp : IsPath (levelNetwork diamond 0 zero).1 0 3 p) :
+    p = [0, 1, 3] ∨ p = [0, 2, 3] := by
+  rcases p with _ | ⟨u, tail⟩
   · exact (hp.1.ne_nil rfl).elim
-  · exact (hne (hp.1.head_eq.symm.trans hp.1.getLast_eq)).elim
-  · have hu : u = s := hp.1.head_eq
-    subst u
-    exact ⟨v, by simp [pathEdges], (List.isChain_cons_cons.mp hp.1.isChain).1⟩
+  have hu : u = 0 := hp.1.head_eq
+  subst u
+  rcases tail with _ | ⟨v, tail⟩
+  · exact ((by decide : (0 : Fin 4) ≠ 3) hp.1.getLast_eq).elim
+  obtain ⟨e₀, htail⟩ := List.isChain_cons_cons.mp hp.1.isChain
+  have hv := (by decide : ∀ v : Fin 4, 0 < diamond 0 v → v = 1 ∨ v = 2) v
+    ((diamondEdge 0 v).mp e₀)
+  rcases tail with _ | ⟨w, tail⟩
+  · have ht : v = 3 := hp.1.getLast_eq
+    subst v
+    exact ((by decide : ¬ ((3 : Fin 4) = 1 ∨ (3 : Fin 4) = 2)) hv).elim
+  obtain ⟨e₁, htail⟩ := List.isChain_cons_cons.mp htail
+  have hw := (by decide : ∀ v w : Fin 4, v = 1 ∨ v = 2 → 0 < diamond v w → w = 3)
+    v w hv ((diamondEdge v w).mp e₁)
+  subst w
+  rcases tail with _ | ⟨x, tail⟩
+  · rcases hv with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · have e₂ := (List.isChain_cons_cons.mp htail).1
+    exact ((by decide : ∀ x : Fin 4, ¬ 0 < diamond 3 x) x ((diamondEdge 3 x).mp e₂)).elim
 
 private theorem rightPath : IsPath (levelNetwork diamond 0 zero).1 0 3 [0, 2, 3] := by
   refine ⟨⟨?_, by decide, rfl, rfl⟩, by decide⟩
@@ -145,25 +162,24 @@ private theorem rightPath : IsPath (levelNetwork diamond 0 zero).1 0 3 [0, 2, 3]
     diamondEdge]
   decide
 
+private theorem rightEdges : pathEdges [(0 : Fin 4), 2, 3] = [(0, 2), (2, 3)] := by decide
+
 -- Routing a unit along just the first branch is feasible but leaves the second path unsaturated.
 example : IsFeasibleFlow (levelNetwork diamond 0 zero).2 0 3 (route false) ∧
     ¬ IsBlocking diamond 0 3 zero (route false) := by
   refine ⟨routeFeasible false, ?_⟩
   intro h
   obtain ⟨e, he, hs⟩ := h.2.2 _ rightPath
-  simp only [pathEdges, List.mem_cons, List.not_mem_nil, or_false] at he
+  simp only [rightEdges, List.mem_cons, List.not_mem_nil, or_false] at he
   rcases he with rfl | rfl <;> norm_num [diamondCap, realCap, diamond, route] at hs
 
 -- Routing a unit along both branches saturates a first arc on every path, not all arcs.
 example : IsBlocking diamond 0 3 zero (route true) := by
   refine ⟨zeroFeasible diamond 0 3, routeFeasible true, ?_⟩
   intro p hp
-  obtain ⟨v, hmem, hv⟩ := firstEdge (by decide) hp
-  refine ⟨(0, v), hmem, ?_⟩
-  rw [diamondCap]
-  change v ∈ (levelNetwork diamond 0 zero).1.adjacency 0 at hv
-  have hpos := (diamondEdge 0 v).mp hv
-  fin_cases v <;> norm_num [diamond, realCap, route] at *
+  rcases diamondPaths hp with rfl | rfl
+  · exact ⟨(0, 1), by decide, by norm_num [diamondCap, realCap, diamond, route]⟩
+  · exact ⟨(0, 2), by decide, by norm_num [diamondCap, realCap, diamond, route]⟩
 
 -- Taking the entire capacity matrix saturates every arc but is not conserved at vertex 1.
 example : ¬ IsBlocking diamond 0 3 zero (realCap diamond) := by
@@ -175,7 +191,7 @@ example : ¬ IsBlocking diamond 0 3 zero (realCap diamond) := by
 example {g : Fin 4 → Fin 4 → ℝ} (h : IsBlocking diamond 0 3 zero g) :
     g 0 2 = 1 ∨ g 2 3 = 2 := by
   obtain ⟨e, he, hs⟩ := h.2.2 _ rightPath
-  simp only [pathEdges, List.mem_cons, List.not_mem_nil, or_false] at he
+  simp only [rightEdges, List.mem_cons, List.not_mem_nil, or_false] at he
   rcases he with rfl | rfl
   · left
     simpa [diamondCap, realCap, diamond] using hs
@@ -190,8 +206,11 @@ private theorem emptyAdjacency (u : Fin 2) : (levelNetwork empty 0 zero).1.adjac
 
 private theorem noPath (p : List (Fin 2)) : ¬ IsPath (levelNetwork empty 0 zero).1 0 1 p := by
   intro hp
-  obtain ⟨v, _, hv⟩ := firstEdge (by decide) hp
-  simp [DirectedAdjacency.Edge, emptyAdjacency] at hv
+  rcases p with _ | ⟨u, _ | ⟨v, tail⟩⟩
+  · exact hp.1.ne_nil rfl
+  · exact (by decide : (0 : Fin 2) ≠ 1) (hp.1.head_eq.symm.trans hp.1.getLast_eq)
+  · have hv := (List.isChain_cons_cons.mp hp.1.isChain).1
+    simp [DirectedAdjacency.Edge, emptyAdjacency] at hv
 
 -- With distinct terminals and no s–t path, zero is blocking.
 example : IsBlocking empty 0 1 zero zero := by
@@ -207,6 +226,7 @@ example (g : Fin 2 → Fin 2 → ℝ) : ¬ IsBlocking empty 0 0 zero g := by
   have hp : IsPath (levelNetwork empty 0 zero).1 0 0 [0] :=
     ⟨List.isChainFromTo_singleton, List.nodup_singleton _⟩
   obtain ⟨e, he, _⟩ := h.2.2 _ hp
-  simp [pathEdges] at he
+  have hedges : pathEdges [(0 : Fin 2)] = [] := by decide
+  simp [hedges] at he
 
 end Cslib.Algorithms.Lean.LevelNetworkTests

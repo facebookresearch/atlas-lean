@@ -21,8 +21,10 @@ flow is feasible in the level network and saturates an arc on every source-to-si
 
 ## References
 
-* E. A. Dinic, *Algorithm for Solution of a Problem of Maximum Flow in Networks with Power
-  Estimation*, Soviet Mathematics Doklady 11 (1970), 1277–1280, layered-network construction.
+* E. A. Dinic, *Algorithm for Solution of a Problem of Maximum Flow in a Network with Power
+  Estimation*, Soviet Mathematics Doklady 11 (1970), 1277–1280, p. 1278 for the residual capacity
+  formula. Dinic's auxiliary graph is the union of the shortest residual source-to-sink paths;
+  the level graph here is unpruned and keeps every residual arc that advances one layer.
 * Alexander Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Springer (2003),
   §10.6 (Dinits' algorithm).
 -/
