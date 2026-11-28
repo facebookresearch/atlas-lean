@@ -98,7 +98,7 @@ variable [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
 omit [HasDerivedCategory.{w} C] in
 /-- For an abelian category `C` with a chosen derived category of `Cᵒᵖ`, localization
 sends reflected quasi-isomorphisms of `C`-complexes to isomorphisms. -/
-theorem forwardInverts :
+theorem forward_inverts :
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)).op.IsInvertedBy
       ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ)) := by
   intro X Y f hf
@@ -110,7 +110,7 @@ theorem forwardInverts :
 omit [HasDerivedCategory.{w'} Cᵒᵖ] in
 /-- For an abelian category `C` with a chosen derived category of `C`, opposite localization
 sends inverse reflections of quasi-isomorphisms of `Cᵒᵖ`-complexes to isomorphisms. -/
-theorem inverseInverts :
+theorem inverse_inverts :
     (HomologicalComplex.quasiIso Cᵒᵖ (ComplexShape.up ℤ)).IsInvertedBy
       ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C)))) := by
   intro X Y f hf
@@ -123,14 +123,14 @@ theorem inverseInverts :
 `Φ : D(C)ᵒᵖ ⥤ D(Cᵒᵖ)` obtained by localizing degree-negating cochain reflection. -/
 def forward : (DerivedCategory C)ᵒᵖ ⥤ DerivedCategory Cᵒᵖ :=
   Localization.lift ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ))
-    (forwardInverts C) (Functor.op (DerivedCategory.Q (C := C)))
+    (forward_inverts C) (Functor.op (DerivedCategory.Q (C := C)))
 
 /-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the functor
 `Ψ : D(Cᵒᵖ) ⥤ D(C)ᵒᵖ` obtained by localizing inverse cochain reflection. -/
 def backward : DerivedCategory Cᵒᵖ ⥤ (DerivedCategory C)ᵒᵖ :=
   Localization.lift
     ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))))
-    (inverseInverts C) (DerivedCategory.Q (C := Cᵒᵖ))
+    (inverse_inverts C) (DerivedCategory.Q (C := Cᵒᵖ))
 
 /-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the comparison
 `Φ(Q_C(K)ᵒᵖ) ≅ Q_{Cᵒᵖ}(R_op(K))` identifies derived reflection with localization
@@ -138,7 +138,7 @@ of the reflected representative. -/
 def forwardFac : (Functor.op (DerivedCategory.Q (C := C))) ⋙ forward C ≅
     (CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ) :=
   Localization.fac ((CochainComplex.opEquivalence C).functor ⋙ DerivedCategory.Q (C := Cᵒᵖ))
-    (forwardInverts C) (Functor.op (DerivedCategory.Q (C := C)))
+    (forward_inverts C) (Functor.op (DerivedCategory.Q (C := C)))
 
 /-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the comparison
 for `Ψ` identifies `Ψ(Q_{Cᵒᵖ}(L))` with opposite localization of the inverse-reflected complex. -/
@@ -146,7 +146,7 @@ def backwardFac : DerivedCategory.Q (C := Cᵒᵖ) ⋙ backward C ≅
     (CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))) :=
   Localization.fac
     ((CochainComplex.opEquivalence C).inverse ⋙ (Functor.op (DerivedCategory.Q (C := C))))
-    (inverseInverts C) (DerivedCategory.Q (C := Cᵒᵖ))
+    (inverse_inverts C) (DerivedCategory.Q (C := Cᵒᵖ))
 
 /-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, the forward functor
 with `Φ ∘ Q_Cᵒᵖ ≅ Q_{Cᵒᵖ} ∘ R_op` is the localization lift of cochain reflection. -/
@@ -246,6 +246,16 @@ theorem isLE_iff_reflect_isGE (X : DerivedCategory C) (n : ℤ) :
     let e : X ≅ unop ((equivalence C).inverse.obj (reflect C X)) :=
       ((equivalence C).unitIso.app (op X)).unop.symm
     exact DerivedCategory.TStructure.t.isLE_of_iso e.symm n
+
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, localization commutes
+with covariant opposite reflection of cochain complexes. -/
+def QCompReflectionIso :
+    DerivedCategory.Q (C := C) ⋙
+        (CategoryTheory.opOp (DerivedCategory C) ⋙ (forward C).op) ≅
+      (CategoryTheory.opOp (CochainComplex C ℤ) ⋙
+        (CochainComplex.opEquivalence C).functor.op) ⋙ (DerivedCategory.Q (C := Cᵒᵖ)).op :=
+  Functor.isoWhiskerLeft (CategoryTheory.opOp (CochainComplex C ℤ))
+    (NatIso.op (forwardFac C)).symm
 
 end DerivedCategory.Opposite
 

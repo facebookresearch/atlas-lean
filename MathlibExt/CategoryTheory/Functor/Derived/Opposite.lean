@@ -47,7 +47,7 @@ For α : F → L ⋙ RF exhibiting RF as a left Kan extension along L, the right
 along L.op with functor RF.op and
 map β = (Functor.opComp L RF).inv ≫ NatTrans.op α is universal. Opposites turn its original
 unique extension morphisms into unique maps to this terminal right extension. -/
-def isUniversal_op_of_isLeftKanExtension [RF.IsLeftKanExtension α] :
+def isUniversalOpOfIsLeftKanExtension [RF.IsLeftKanExtension α] :
     (RightExtension.mk RF.op ((Functor.opComp L RF).inv ≫ NatTrans.op α)).IsUniversal := by
   let original (E : RightExtension L.op F.op) : F ⟶ L ⋙ E.left.unop :=
     { app X := (E.hom.app (op X)).unop
@@ -104,7 +104,7 @@ a right Kan extension of F.op along L.op with comparison β : L.op ⋙ RF.op →
 where β is the opposite of α after the composition identification. -/
 theorem isRightKanExtension_op [RF.IsLeftKanExtension α] :
     RF.op.IsRightKanExtension ((Functor.opComp L RF).inv ≫ NatTrans.op α) :=
-  ⟨⟨isUniversal_op_of_isLeftKanExtension RF α⟩⟩
+  ⟨⟨isUniversalOpOfIsLeftKanExtension RF α⟩⟩
 
 /-- Opposite transport from a right derived functor to a left derived functor.
 
