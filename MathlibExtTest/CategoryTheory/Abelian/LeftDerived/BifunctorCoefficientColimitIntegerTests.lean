@@ -115,12 +115,8 @@ private def doubling : K ⟶ K where
   app j := scalarAt 2 j
   naturality {_ _} f := by
     cases f with
-    | id j =>
-      cases j with
-      | none =>
-        exact (Category.id_comp ((2 : ℤ) • 𝟙 B)).trans (Category.comp_id _).symm
-      | some j =>
-        cases j <;> exact (Category.id_comp ((2 : ℤ) • 𝟙 B)).trans (Category.comp_id _).symm
+    | id =>
+      simp only [K.map_id, Category.id_comp, Category.comp_id]
     | term j =>
       cases j <;> simp [K, scalarAt, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
         smul_smul, mul_comm]
