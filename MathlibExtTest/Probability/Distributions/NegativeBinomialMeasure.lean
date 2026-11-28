@@ -31,11 +31,11 @@ example : negBinomialMeasure 2 2 {0} = ENNReal.ofReal (1 / 4) ∧
     norm_num [negBinomialReal, ascPochhammer_one, show (2 : ℝ) = (2 : ℕ) by norm_num,
       Real.rpow_natCast]
 
-/-- Mean `0` gives the point mass at `0`. -/
+/-- At size `2` and mean `0` every count `k ≠ 0` has mass `0`. -/
 example (k : ℕ) (hk : k ≠ 0) : negBinomialMeasure 2 0 {k} = 0 := by
   simp [negBinomialReal_mean_zero two_pos, hk]
 
-/-- A probability measure with mean `μ` on the parameter domain. -/
+/-- `NB(2, 3)` is a probability measure with mean `3`. -/
 example : IsProbabilityMeasure (negBinomialMeasure 2 3) ∧
     ∫ k, (k : ℝ) ∂negBinomialMeasure 2 3 = 3 :=
   ⟨isProbabilityMeasure_negBinomialMeasure two_pos (by norm_num),

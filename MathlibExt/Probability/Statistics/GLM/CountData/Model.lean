@@ -243,11 +243,7 @@ theorem pmf_pos {L : CountLaw} (hL : L.Valid) {μ : ℝ} (hμ : 0 < μ) (k : ℕ
     0 < L.pmf μ k := by
   cases L with
   | poisson => rw [pmf_poisson hμ.le]; positivity
-  | negBinomial θ =>
-    have hθ : 0 < θ := hL
-    have h := ascPochhammer_pos k θ hθ
-    simp only [pmf_negBinomial, negBinomialReal]
-    positivity
+  | negBinomial θ => exact negBinomialReal_pos hL hμ k
 
 /-- **A positive mean does not force zero counts.** For a valid law and `μ > 0`,
 `P(N = 0) < 1`. -/
