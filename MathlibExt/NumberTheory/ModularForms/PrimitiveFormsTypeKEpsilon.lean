@@ -217,7 +217,8 @@ and normalized by $a_1 = 1$. Here $a_n$ is `ModularFormClass.qCoeff f n`.
 
 `CuspForm.IsPrimitiveForm` states a different condition: a normalized eigenform for all the $T_p$
 and $U_\ell$ whose system of eigenvalues does not occur at a proper divisor of the level. This
-predicate states the definition by new forms and the Petersson inner product instead.
+predicate states the definition by new forms and the Petersson inner product instead. The two
+notions agree by Atkin–Lehner–Li theory; that equivalence is not proved here.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
 (1974), 507–530, §1.7 ("On renvoie à [2] (dans le cas ε = 1) et à [6], [12], [13] (dans le
