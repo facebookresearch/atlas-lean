@@ -82,21 +82,21 @@ variable {C : Type u} [Category.{v} C] {P Q : SimplicialObject C}
 
 For a simplicial object X, n : ℕ and j ≤ n+1, face X n j is d_j : X_{n+1} → X_n, indexed by
 the corresponding element of Fin(n+2). -/
-abbrev face (X : SimplicialObject C) (n j : ℕ) (hj : j ≤ n + 1) :=
+private abbrev face (X : SimplicialObject C) (n j : ℕ) (hj : j ≤ n + 1) :=
   X.δ (⟨j, Nat.lt_succ_iff.mpr hj⟩ : Fin (n + 2))
 
 /-- Degeneracy map at a bounded natural-number index.
 
 For a simplicial object X, n : ℕ and a ≤ n, degeneracy X n a is σ_a : X_n → X_{n+1}, indexed
 by the corresponding element of Fin(n+1). -/
-abbrev degeneracy (X : SimplicialObject C) (n a : ℕ) (ha : a ≤ n) :=
+private abbrev degeneracy (X : SimplicialObject C) (n a : ℕ) (ha : a ≤ n) :=
   X.σ (⟨a, Nat.lt_succ_iff.mpr ha⟩ : Fin (n + 1))
 
 /-- Prism operator at a bounded natural-number index.
 
 For a splitting of P and a family p on its nondegenerate summands, operator n r with r ≤ n is
 H_{n,r} : P_n → Q_{n+1}, defined by the all-epimorphism coproduct prescription. -/
-abbrev operator (n r : ℕ) (hr : r ≤ n) :
+private abbrev operator (n r : ℕ) (hr : r ≤ n) :
     P.obj (op ⦋n⦌) ⟶ Q.obj (op ⦋n + 1⦌) :=
   s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin (n + 1))
 
@@ -197,33 +197,41 @@ structure Faces (d : ℕ) : Prop where
 /-- First endpoint face equation on the full simplicial term.
 
 For n = d+1, require H_{n,0} ≫ d₀^Q = g_n as maps P_n → Q_n. -/
-  zero : operator s p (d + 1) 0 (by omega) ≫ face Q (d + 1) 0 (by omega) = g.app (op ⦋d + 1⦌)
+  zero : s.prismDegree p (⟨0, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨0,
+    Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2)) = g.app (op ⦋d + 1⦌)
 /-- Last endpoint face equation on the full simplicial term.
 
 For n = d+1, require H_{n,n} ≫ d_{n+1}^Q = f_n as maps P_n → Q_n. -/
-  last : operator s p (d + 1) (d + 1) (by omega) ≫ face Q (d + 1) (d + 2) (by omega) =
+  last : s.prismDegree p (⟨(d + 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1))
+    ≫ Q.δ (⟨(d + 2), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2)) =
     f.app (op ⦋d + 1⦌)
 /-- Early face equation on the full simplicial term.
 
 For n = d+1, r ≤ n and j < r, require H_{n,r} ≫ d_j^Q = d_j^P ≫ H_{n−1,r−1}. The right-hand
 side first takes the source face and then the preceding-degree prism operator. -/
   early : ∀ (r : ℕ) (hr : r ≤ d + 1) (j : ℕ) (hj : j < r),
-    operator s p (d + 1) r hr ≫ face Q (d + 1) j (by omega) =
-      face P d j (by omega) ≫ operator s p d (r - 1) (by omega)
+    s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨j,
+      Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2)) =
+      P.δ (⟨j, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 2)) ≫ s.prismDegree p (⟨(r - 1),
+        Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1))
 /-- Late face equation on the full simplicial term.
 
 For n = d+1, r ≤ n and r+1 < j ≤ n+1, require H_{n,r} ≫ d_j^Q = d_{j−1}^P ≫ H_{n−1,r}. The
 source face index decreases by one. -/
   late : ∀ (r : ℕ) (hr : r ≤ d + 1) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 2),
-    operator s p (d + 1) r hr ≫ face Q (d + 1) j hj' =
-      face P d (j - 1) (by omega) ≫ operator s p d r (by omega)
+    s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨j,
+      Nat.lt_succ_iff.mpr hj'⟩ : Fin ((d + 1) + 2)) =
+      P.δ (⟨(j - 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 2)) ≫ s.prismDegree p (⟨r,
+        Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1))
 /-- Common-middle face equation on the full simplicial term.
 
 For n = d+1 and r < n, require H_{n,r+1} ≫ d_{r+1}^Q = H_{n,r} ≫ d_{r+1}^Q. The two adjacent
 prism operators agree after the same middle face. -/
   middle : ∀ (r : ℕ) (hr : r < d + 1),
-    operator s p (d + 1) (r + 1) (by omega) ≫ face Q (d + 1) (r + 1) (by omega) =
-      operator s p (d + 1) r (by omega) ≫ face Q (d + 1) (r + 1) (by omega)
+    s.prismDegree p (⟨(r + 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1))
+      ≫ Q.δ (⟨(r + 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2)) =
+      s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨(r + 1),
+        Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2))
 
 /-- Prism face identities restricted to nondegenerate generators.
 
@@ -234,33 +242,41 @@ structure FacesOnGenerators (d : ℕ) : Prop where
 /-- First endpoint equation on nondegenerate generators.
 
 For n = d+1, require ι_n ≫ H_{n,0} ≫ d₀^Q = ι_n ≫ g_n as maps N_n → Q_n. -/
-  zero : s.ι (d + 1) ≫ (operator s p (d + 1) 0 (by omega) ≫ face Q (d + 1) 0 (by omega)) =
+  zero : s.ι (d + 1) ≫ (s.prismDegree p (⟨0, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1))
+    ≫ Q.δ (⟨0, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2))) =
     s.ι (d + 1) ≫ g.app (op ⦋d + 1⦌)
 /-- Last endpoint equation on nondegenerate generators.
 
 For n = d+1, require ι_n ≫ H_{n,n} ≫ d_{n+1}^Q = ι_n ≫ f_n as maps N_n → Q_n. -/
-  last : s.ι (d + 1) ≫ (operator s p (d + 1) (d + 1) (by omega) ≫
-    face Q (d + 1) (d + 2) (by omega)) = s.ι (d + 1) ≫ f.app (op ⦋d + 1⦌)
+  last : s.ι (d + 1) ≫ (s.prismDegree p (⟨(d + 1),
+    Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1)) ≫
+    Q.δ (⟨(d + 2), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2))) = s.ι (d + 1)
+      ≫ f.app (op ⦋d + 1⦌)
 /-- Early face equation on nondegenerate generators.
 
 For n = d+1, r ≤ n and j < r, require ι_n ≫ H_{n,r} ≫ d_j^Q = ι_n ≫ d_j^P ≫ H_{n−1,r−1}. -/
   early : ∀ (r : ℕ) (hr : r ≤ d + 1) (j : ℕ) (hj : j < r),
-    s.ι (d + 1) ≫ (operator s p (d + 1) r hr ≫ face Q (d + 1) j (by omega)) =
-      s.ι (d + 1) ≫ (face P d j (by omega) ≫ operator s p d (r - 1) (by omega))
+    s.ι (d + 1) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨j,
+      Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2))) =
+      s.ι (d + 1) ≫ (P.δ (⟨j, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 2))
+        ≫ s.prismDegree p (⟨(r - 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1)))
 /-- Late face equation on nondegenerate generators.
 
 For n = d+1, r ≤ n and r+1 < j ≤ n+1, require ι_n ≫ H_{n,r} ≫ d_j^Q = ι_n ≫ d_{j−1}^P ≫
 H_{n−1,r}. -/
   late : ∀ (r : ℕ) (hr : r ≤ d + 1) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 2),
-    s.ι (d + 1) ≫ (operator s p (d + 1) r hr ≫ face Q (d + 1) j hj') =
-      s.ι (d + 1) ≫ (face P d (j - 1) (by omega) ≫ operator s p d r (by omega))
+    s.ι (d + 1) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫
+      Q.δ (⟨j, Nat.lt_succ_iff.mpr hj'⟩ : Fin ((d + 1) + 2))) =
+      s.ι (d + 1) ≫ (P.δ (⟨(j - 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 2))
+        ≫ s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1)))
 /-- Common-middle face equation on nondegenerate generators.
 
 For n = d+1 and r < n, require ι_n ≫ H_{n,r+1} ≫ d_{r+1}^Q = ι_n ≫ H_{n,r} ≫ d_{r+1}^Q. -/
   middle : ∀ (r : ℕ) (hr : r < d + 1),
-    s.ι (d + 1) ≫ (operator s p (d + 1) (r + 1) (by omega) ≫
-      face Q (d + 1) (r + 1) (by omega)) =
-        s.ι (d + 1) ≫ (operator s p (d + 1) r (by omega) ≫ face Q (d + 1) (r + 1) (by omega))
+    s.ι (d + 1) ≫ (s.prismDegree p (⟨(r + 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1)) ≫
+      Q.δ (⟨(r + 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2))) =
+        s.ι (d + 1) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1))
+          ≫ Q.δ (⟨(r + 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 2)))
 
 variable {d : ℕ}
 
@@ -429,7 +445,8 @@ private theorem middle_descend (old : Faces s p f g d) (new : FacesOnGenerators 
       rw [degeneracy_face_succ Q (d + 2) r (by omega),
         degeneracy_face_self Q (d + 2) (r + 1) (by omega)]
     · have hra : r < a.val := by omega
-      rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) (r + 1) (by omega) (by omega),
+      rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) (r + 1) (by omega) (by
+        omega),
         degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r (by omega) (by omega)]
       simp only [degeneracy_face_lt Q (d + 1) (a.val + 1) (r + 1) (by omega) (by omega),
         Nat.add_sub_cancel]
@@ -449,23 +466,57 @@ theorem descend (old : Faces s p f g d) (new : FacesOnGenerators s p f g (d + 1)
   late := late_descend s p f g old new
   middle := middle_descend s p f g old new
 
-/-- Descent of a prism augmentation equation.
+/-- Assemble splitting-descended prism operators into the native simplicial homotopy.
 
-Let ε_P : P → const(A) and ε_Q : Q → const(A) be augmentations. Suppose H_{d+1,r} ≫ ε_Q,d+2 =
-ε_P,d+1 for every r ≤ d+1, and the equation H_{d+2,r} ≫ ε_Q,d+3 = ε_P,d+2 holds after ι_{d+2}
-for every r ≤ d+2. Then the latter equation holds on all of P_{d+2}, by splitting
-extensionality and degeneracy compatibility. -/
+The two degree-zero endpoint equations and the successor-degree face laws complete the
+degeneracy compatibility already provided by `prismDegree`. -/
+def toHomotopy
+    (hzero : s.prismDegree p (0 : Fin 1) ≫ Q.δ (0 : Fin 2) = g.app (op ⦋0⦌))
+    (hlast : s.prismDegree p (0 : Fin 1) ≫ Q.δ (Fin.last 1) = f.app (op ⦋0⦌))
+    (hfaces : ∀ d : ℕ, Faces s p f g d) : SimplicialObject.Homotopy f g where
+  h i := s.prismDegree p i
+  h_zero_comp_δ_zero n := by
+    cases n with
+    | zero => exact hzero
+    | succ n => exact (hfaces n).zero
+  h_last_comp_δ_last n := by
+    cases n with
+    | zero => exact hlast
+    | succ n => exact (hfaces n).last
+  h_succ_comp_δ_castSucc_of_lt i j hij := by
+    have hi : i.val ≤ j.val := hij
+    exact (hfaces _).early (j.val + 1) (by omega) i.val (by omega)
+  h_succ_comp_δ_castSucc_succ j := by
+    exact (hfaces _).middle j.val j.isLt
+  h_castSucc_comp_δ_succ_of_lt i j hji := by
+    have hij : j.val < i.val := hji
+    exact (hfaces _).late j.val (by omega) (i.val + 1) (by omega) (by omega)
+  h_comp_σ_castSucc_of_le i j hij :=
+    (s.prismDegree_degeneracy_castSucc p i j hij).symm
+  h_comp_σ_succ_of_lt i j hji :=
+    (s.prismDegree_degeneracy_succ p i j hji).symm
+
+/-- Descent of a prism augmentation equation at a selected operator.
+
+Let ε_P and ε_Q be augmentations and fix r ≤ d+2. Assume every preceding-degree operator
+satisfies the augmentation equation. If the selected new operator satisfies it after
+precomposition by ι_{d+2}, splitting extensionality and degeneracy compatibility give the
+equation on the whole new term. -/
 theorem augmentation_descend {A : C}
     (εP : P ⟶ (SimplicialObject.const C).obj A)
     (εQ : Q ⟶ (SimplicialObject.const C).obj A)
-    (old : ∀ (r : ℕ) (hr : r ≤ d + 1), operator s p (d + 1) r hr ≫ εQ.app (op ⦋d + 2⦌) =
+    (old : ∀ (r : ℕ) (hr : r ≤ d + 1), s.prismDegree p (⟨r,
+      Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫ εQ.app (op ⦋d + 2⦌) =
       εP.app (op ⦋d + 1⦌))
-    (new : ∀ (r : ℕ) (hr : r ≤ d + 2),
-      s.ι (d + 2) ≫ (operator s p (d + 2) r hr ≫ εQ.app (op ⦋d + 3⦌)) =
+    (r : ℕ) (hr : r ≤ d + 2)
+    (new :
+      s.ι (d + 2) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 2) + 1))
+        ≫ εQ.app (op ⦋d + 3⦌)) =
         s.ι (d + 2) ≫ εP.app (op ⦋d + 2⦌))
-    (r : ℕ) (hr : r ≤ d + 2) :
-    operator s p (d + 2) r hr ≫ εQ.app (op ⦋d + 3⦌) = εP.app (op ⦋d + 2⦌) := by
-  apply s.hom_ext_new_degenerate (new r hr)
+    :
+    s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 2) + 1)) ≫ εQ.app (op ⦋d + 3⦌)
+      = εP.app (op ⦋d + 2⦌) := by
+  apply s.hom_ext_new_degenerate new
   intro a
   change degeneracy P (d + 1) a.val (by omega) ≫
     (operator s p (d + 2) r hr ≫ εQ.app (op ⦋d + 3⦌)) = _

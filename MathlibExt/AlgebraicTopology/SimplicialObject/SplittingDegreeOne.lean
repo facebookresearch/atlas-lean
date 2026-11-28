@@ -96,7 +96,7 @@ theorem oneDesc_new (old : s.N 0 ⟶ Z) (new : s.N 1 ⟶ Z) : s.ι 1 ≫ s.oneDe
   rw [s.cofan_inj_id 1] at h
   have hf : oneFamily s old new (IndexSet.id (op ⦋1⦌)) = new := by
     dsimp only [oneFamily]
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
     dsimp only [IndexSet.id]
     exact Category.id_comp _
   exact h.trans hf
@@ -115,7 +115,7 @@ theorem oneDesc_old (old : s.N 0 ⟶ Z) (new : s.N 1 ⟶ Z) :
     oneFamily s old new oneDegenerate at h
   have hf : oneFamily s old new oneDegenerate = old := by
     dsimp only [oneFamily]
-    rw [dif_neg (Ne.symm identity_ne_degenerate)]
+    rw [dite_eq_right (Ne.symm identity_ne_degenerate)]
     dsimp only [oneDegenerate, IndexSet.mk]
     exact Category.id_comp _
   exact h.trans hf
