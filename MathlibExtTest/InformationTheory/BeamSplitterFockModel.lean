@@ -149,6 +149,139 @@ example (η : ℝ) : IsBeamSplitterOutput η (vacuum 1) (vacuum 1) (vacuum 1) :=
   · refine (hasSum_zero : HasSum (fun _ : NumberIndex 1 => (0 : ℂ)) 0).congr_fun fun e => ?_
     simp [vacuumBlock, ← and_assoc, h]
 
+private def phaseWeight : ℝ := Real.sqrt (1 / 2)
+
+private theorem phaseWeight_mul_self : phaseWeight * phaseWeight = 1 / 2 :=
+  Real.mul_self_sqrt (by norm_num)
+
+-- The unit ket (|0⟩ + i |1⟩) / √2, with √(1/2) as the real scalar.
+private def phaseKet : Fock 1 :=
+  (phaseWeight : ℂ) • (numberKet 0 + Complex.I • numberKet 1)
+
+private def phaseCoordinate (k : NumberIndex 1) : ℂ :=
+  if k = 0 then 1 else if k = 1 then Complex.I else 0
+
+private theorem occupation_zero_ne_one : (0 : NumberIndex 1) ≠ 1 := by
+  intro h
+  exact Nat.zero_ne_one (congrFun h 0)
+
+private theorem phaseKet_overlap (k : NumberIndex 1) :
+    inner ℂ (numberKet k) phaseKet = (phaseWeight : ℂ) * phaseCoordinate k := by
+  simp only [phaseKet, inner_smul_right, inner_add_right, inner_numberKet, phaseCoordinate]
+  by_cases h₀ : k = 0
+  · subst k
+    simp
+  · by_cases h₁ : k = 1 <;> simp [h₀, h₁]
+
+private theorem phaseRankOne_entry (k l : NumberIndex 1) :
+    entry (rankOne ℂ phaseKet phaseKet) k l =
+      ((1 / 2 : ℝ) : ℂ) * (phaseCoordinate k * (starRingEnd ℂ) (phaseCoordinate l)) := by
+  rw [entry_eq_inner, inner_right_rankOne_apply, ← inner_conj_symm phaseKet (numberKet l),
+    phaseKet_overlap, phaseKet_overlap, map_mul, Complex.conj_ofReal, mul_mul_mul_comm,
+    ← Complex.ofReal_mul, phaseWeight_mul_self]
+
+private theorem phaseRankOne_diagonal (k : NumberIndex 1) :
+    (entry (rankOne ℂ phaseKet phaseKet) k k).re =
+      (if k = 0 then 1 / 2 else 0) + (if k = 1 then 1 / 2 else 0) := by
+  rw [phaseRankOne_entry]
+  by_cases h₀ : k = 0
+  · subst k
+    simp [phaseCoordinate]
+  · by_cases h₁ : k = 1 <;> simp [phaseCoordinate, h₀, h₁, Complex.I_mul_I]
+
+private def phaseState : State 1 where
+  op := rankOne ℂ phaseKet phaseKet
+  positive := isPositive_rankOne_self _
+  hasSum_diagonal := by
+    have hs := (hasSum_ite_eq (0 : NumberIndex 1) (1 / 2 : ℝ)).add
+      (hasSum_ite_eq (1 : NumberIndex 1) (1 / 2 : ℝ))
+    rw [show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num] at hs
+    exact hs.congr_fun phaseRankOne_diagonal
+
+-- With the second input in vacuum, this is the only amplitude needed at η = 1.
+private theorem oneModeCoefficient_one_rightVacuum (k e : ℕ) :
+    oneModeCoefficient 1 k e (k + e) 0 = if e = 0 then 1 else 0 := by
+  have hsplit : (Finset.antidiagonal k).filter (fun pq => pq.1 ≤ k + e ∧ pq.2 ≤ 0) =
+      {(k, 0)} := by
+    ext ⟨p, q⟩
+    simp only [Finset.mem_filter, Finset.mem_antidiagonal, Finset.mem_singleton, Prod.mk.injEq]
+    omega
+  rw [oneModeCoefficient_of_add_eq 1 (show k + e = k + e + 0 by simp), hsplit]
+  by_cases he : e = 0 <;> simp [he, Nat.factorial_ne_zero]
+
+-- In the number-conserving split, only the largest first port leaves the second port in vacuum.
+private theorem split_complement_eq_zero_iff (k e : NumberIndex 1)
+    (a : ∀ j, Fin (k j + e j + 1)) :
+    k + e - (fun j => (a j : ℕ)) = 0 ↔ a = fun j => Fin.last (k j + e j) := by
+  constructor
+  · intro h
+    funext j
+    apply Fin.ext
+    have hsub : k j + e j - (a j : ℕ) = 0 := congrFun h j
+    exact Nat.le_antisymm (Nat.le_of_lt_succ (a j).isLt) (Nat.sub_eq_zero_iff_le.mp hsub)
+  · rintro rfl
+    funext j
+    simp [Pi.sub_apply]
+
+private theorem rightVacuumBlock_one (A : State 1) (k l e : NumberIndex 1) :
+    outputBlock 1 A (vacuum 1) k l e = if e = 0 then entry A.op k l else 0 := by
+  classical
+  let a₀ : ∀ j, Fin (k j + e j + 1) := fun j => Fin.last (k j + e j)
+  let b₀ : ∀ j, Fin (l j + e j + 1) := fun j => Fin.last (l j + e j)
+  rw [outputBlock_eq_sum, Finset.sum_eq_single a₀]
+  · rw [Finset.sum_eq_single b₀]
+    · have hk : k + e - (k + e) = 0 := by
+        funext j
+        simp [Pi.sub_apply]
+      have hl : l + e - (l + e) = 0 := by
+        funext j
+        simp [Pi.sub_apply]
+      have ha : (fun j => (a₀ j : ℕ)) = k + e := rfl
+      have hb : (fun j => (b₀ j : ℕ)) = l + e := rfl
+      simp only [ha, hb, hk, hl, vacuum_entry, and_self, ite_true, mul_one, coefficient_eq_prod,
+        Fin.prod_univ_one, Pi.add_apply, Pi.zero_apply, oneModeCoefficient_one_rightVacuum]
+      by_cases he : e = 0
+      · subst e
+        simp
+      · have he₀ : e 0 ≠ 0 := by
+          intro h
+          apply he
+          funext j
+          simpa [Subsingleton.elim j 0] using h
+        simp [he, he₀]
+    · intro b _ hb
+      have h : l + e - (fun j => (b j : ℕ)) ≠ 0 :=
+        fun h => hb ((split_complement_eq_zero_iff l e b).mp h)
+      simp [vacuum_entry, h]
+    · simp
+  · intro a _ ha
+    refine Finset.sum_eq_zero fun b _ => ?_
+    have h : k + e - (fun j => (a j : ℕ)) ≠ 0 :=
+      fun h => ha ((split_complement_eq_zero_iff k e a).mp h)
+    simp [vacuum_entry, h]
+  · simp
+
+private theorem rightVacuumOutput_hasSum (k l : NumberIndex 1) :
+    HasSum (outputBlock 1 phaseState (vacuum 1) k l) (entry phaseState.op k l) :=
+  (hasSum_ite_eq (0 : NumberIndex 1) (entry phaseState.op k l)).congr_fun
+    (rightVacuumBlock_one phaseState k l)
+
+/-- With a right vacuum input, the `(0,1)` entry retains the conjugate phase `−i/2` at `η = 1`. -/
+example : HasSum (outputBlock 1 phaseState (vacuum 1) 0 1) (-Complex.I / 2) := by
+  have h := rightVacuumOutput_hasSum 0 1
+  change HasSum (outputBlock 1 phaseState (vacuum 1) 0 1)
+    (entry (rankOne ℂ phaseKet phaseKet) 0 1) at h
+  simpa [phaseRankOne_entry, phaseCoordinate, occupation_zero_ne_one, occupation_zero_ne_one.symm,
+    Complex.ofReal_div, div_eq_mul_inv, mul_comm] using h
+
+/-- Reversing the indices gives the opposite phase `+i/2` at `η = 1`. -/
+example : HasSum (outputBlock 1 phaseState (vacuum 1) 1 0) (Complex.I / 2) := by
+  have h := rightVacuumOutput_hasSum 1 0
+  change HasSum (outputBlock 1 phaseState (vacuum 1) 1 0)
+    (entry (rankOne ℂ phaseKet phaseKet) 1 0) at h
+  simpa [phaseRankOne_entry, phaseCoordinate, occupation_zero_ne_one, occupation_zero_ne_one.symm,
+    Complex.ofReal_div, div_eq_mul_inv, mul_comm] using h
+
 /-- A client of the public condition can recover summability even for off-diagonal entries. -/
 example {n : ℕ} {η : ℝ} {A B C : State n} (h : IsBeamSplitterOutput η A B C)
     (k l : NumberIndex n) : Summable (outputBlock η A B k l) :=
