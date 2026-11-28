@@ -1,6 +1,6 @@
 # Response-time analysis for fixed-priority periodic tasks
 
-Consider tasks $\tau_1, \dots, \tau_m$ of the [Liu–Layland periodic task model](../the-liu-layland-periodic-task-model.md), with periods $T_j > 0$ and run-times $C_j > 0$, scheduled by the [preemptive priority-driven schedules](../periodic-task-model/produce-schedule.md) of a [fixed-priority rule](../periodic-task-model/is-fixed-priority.md) in which every task has its own priority, and let $hp(i)$ be the set of tasks of higher priority than $\tau_i$. For $r > 0$ put
+Consider tasks $\tau_1, \dots, \tau_m$ of the [Liu–Layland periodic task model](../periodic-task-model/the-liu-layland-periodic-task-model.md), with periods $T_j > 0$ and run-times $C_j > 0$, scheduled by the [preemptive priority-driven schedules](../periodic-task-model/produce-schedule.md) of a [fixed-priority rule](../periodic-task-model/is-fixed-priority.md) in which every task has its own priority, and let $hp(i)$ be the set of tasks of higher priority than $\tau_i$. For $r > 0$ put
 
 $$
 W_i(r) = C_i + \sum_{j \in hp(i)} \left\lceil \frac{r}{T_j} \right\rceil C_j .
@@ -14,7 +14,7 @@ The fixed-point equation describes a request of $\tau_i$ made at a critical inst
 
 ## Depends on
 
-- [The Liu–Layland periodic task model](../the-liu-layland-periodic-task-model.md)
+- [The Liu–Layland periodic task model](../periodic-task-model/the-liu-layland-periodic-task-model.md)
 - [Preemptive priority-driven schedules](../periodic-task-model/produce-schedule.md)
 - [Fixed-priority rules](../periodic-task-model/is-fixed-priority.md)
 - [Response time of a request](../periodic-task-model/response-time.md)

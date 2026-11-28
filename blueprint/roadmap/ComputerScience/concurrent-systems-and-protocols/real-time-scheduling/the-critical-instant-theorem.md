@@ -8,7 +8,7 @@ The hypothesis of the theorem is needed because a request that is not fulfilled 
 
 ## Depends on
 
-- [The Liu–Layland periodic task model](the-liu-layland-periodic-task-model.md)
+- [The Liu–Layland periodic task model](periodic-task-model/the-liu-layland-periodic-task-model.md)
 - [Preemptive priority-driven schedules](periodic-task-model/produce-schedule.md)
 - [Fixed-priority rules](periodic-task-model/is-fixed-priority.md)
 - [Response time of a request](periodic-task-model/response-time.md)

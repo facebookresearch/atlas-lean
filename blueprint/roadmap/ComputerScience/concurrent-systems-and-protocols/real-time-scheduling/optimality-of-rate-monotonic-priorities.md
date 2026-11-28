@@ -4,7 +4,7 @@ In the Liu–Layland periodic task model (over intervals in which no non-periodi
 
 ## Depends on
 
-- [The Liu–Layland periodic task model](the-liu-layland-periodic-task-model.md)
+- [The Liu–Layland periodic task model](periodic-task-model/the-liu-layland-periodic-task-model.md)
 - [Preemptive priority-driven schedules](periodic-task-model/produce-schedule.md)
 - [Fixed-priority rules](periodic-task-model/is-fixed-priority.md)
 

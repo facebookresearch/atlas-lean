@@ -1,6 +1,6 @@
 # The hyperbolic bound for rate-monotonic scheduling
 
-Let $\tau_1, \dots, \tau_n$ be tasks of the [Liu–Layland periodic task model](../the-liu-layland-periodic-task-model.md) with utilizations $U_i = C_i/T_i$. If
+Let $\tau_1, \dots, \tau_n$ be tasks of the [Liu–Layland periodic task model](../periodic-task-model/the-liu-layland-periodic-task-model.md) with utilizations $U_i = C_i/T_i$. If
 
 $$
 \prod_{i=1}^{n} (U_i + 1) \le 2,
@@ -12,7 +12,7 @@ The test needs only the utilizations, as the [rate-monotonic utilization bound](
 
 ## Depends on
 
-- [The Liu–Layland periodic task model](../the-liu-layland-periodic-task-model.md)
+- [The Liu–Layland periodic task model](../periodic-task-model/the-liu-layland-periodic-task-model.md)
 - [Preemptive priority-driven schedules](../periodic-task-model/produce-schedule.md)
 - [Fixed-priority rules](../periodic-task-model/is-fixed-priority.md)
 
