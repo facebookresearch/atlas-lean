@@ -81,16 +81,22 @@ worth `-c(S)` on each coalition. In particular the shares total `c(A)`. This com
 theorem isGammaCore_one_iff_isCoreAllocation (c : CoopGame Agent) (α : Agent → ℝ) :
     IsGammaCore c 1 α ↔ IsCoreAllocation (-c) (-α) := by
   have hneg (S : Set Agent) : (-c).charFun S = -c.charFun S := rfl
-  simp only [IsCoreAllocation, hneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_inj, neg_le_neg_iff]
   constructor
   · intro h
     have htotal : c.charFun Set.univ ≤ ∑ j, α j := by
       simpa only [one_mul] using h.budgetBalance
     have hgrand : (∑ j, α j) ≤ c.charFun Set.univ := by
       simpa only [Finset.coe_univ] using h.noOvercharge Finset.univ
-    exact ⟨le_antisymm hgrand htotal, h.noOvercharge⟩
-  · rintro ⟨htotal, hcoalitions⟩
-    exact ⟨by simpa only [one_mul] using htotal.ge, hcoalitions⟩
+    refine ⟨?_, fun S => ?_⟩
+    · simpa only [hneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_inj]
+        using le_antisymm hgrand htotal
+    · simpa only [hneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_le_neg_iff]
+        using h.noOvercharge S
+  · intro h
+    obtain ⟨htotal, hcoalitions⟩ := h
+    simp only [hneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_inj] at htotal
+    refine ⟨by simpa only [one_mul] using htotal.ge, fun S => ?_⟩
+    simpa only [hneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_le_neg_iff] using hcoalitions S
 
 /-- **Game balancedness can be checked on families with zero empty weight.** A worth game on a
 finite agent type is balanced exactly when every balanced family on nonempty coalitions has
@@ -99,7 +105,6 @@ has worth zero, so setting its weight to zero changes neither condition. -/
 theorem isBalanced_iff_forall_isBalancedWeights (v : CoopGame Agent) :
     IsBalanced v ↔ ∀ w : Finset Agent → ℝ, IsBalancedWeights w →
       ∑ S : Finset Agent, w S * v.charFun (S : Set Agent) ≤ v.charFun Set.univ := by
-  unfold IsBalanced
   refine ⟨fun h w hw => h w hw.nonneg hw.coverage, ?_⟩
   intro h w hn hc
   let μ : Finset Agent → ℝ := fun S => if S = ∅ then 0 else w S
