@@ -19,6 +19,7 @@ doi:10.1016/0166-218X(79)90012-X.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def digraphDMorphismDec :
   | some i => decide (WellFormed i ∧ DigraphDMorphismFeasible i)
   | none => false
 
-/-- **DIGRAPH D-MORPHISM is NP-complete.** Source: Garey and Johnson (1979), [GT53];
-Fraenkel and Yesha (1979). -/
-public theorem_wanted digraphDMorphism_npComplete :
-    digraphDMorphismDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L digraphDMorphismDec
+/-- **DIGRAPH D-MORPHISM belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted digraphDMorphism_mem_NP :
+    digraphDMorphismDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DIGRAPH D-MORPHISM.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT53]; Fraenkel and Yesha
+(1979). -/
+public theorem_wanted satDec_polyManyOneRed_digraphDMorphism :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec digraphDMorphismDec
 
 end MetaMathlibExt.Complexity.NPComplete.DigraphDMorphism

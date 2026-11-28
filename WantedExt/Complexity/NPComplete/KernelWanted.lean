@@ -21,6 +21,7 @@ Discrete Applied Mathematics 3 (1981), 257-262, doi:10.1016/0166-218X(81)90003-2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.Digraph.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -79,12 +80,18 @@ noncomputable def kernelDec :
   | some i => decide (WellFormed i ∧ KernelFeasible i)
   | none => false
 
-/-- **KERNEL is NP-complete.** Source: Garey and Johnson (1979), [GT57]; Chvátal (1973);
-Fraenkel (1981). -/
-public theorem_wanted kernel_npComplete :
-    kernelDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kernelDec
+/-- **KERNEL belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted kernel_mem_NP :
+    kernelDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KERNEL.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT57]; Chvátal (1973); Fraenkel
+(1981). -/
+public theorem_wanted satDec_polyManyOneRed_kernel :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kernelDec
 
 end MetaMathlibExt.Complexity.NPComplete.Kernel

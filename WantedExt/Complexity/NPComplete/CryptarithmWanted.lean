@@ -16,6 +16,7 @@ doi:10.1145/24658.24662.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,11 +89,17 @@ noncomputable def cryptarithmDec :
   | some i => decide (WellFormed i ∧ CryptarithmFeasible i)
   | none => false
 
-/-- **CRYPTARITHM is NP-complete.** Source: Eppstein (1987). -/
-public theorem_wanted cryptarithm_npComplete :
-    cryptarithmDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cryptarithmDec
+/-- **CRYPTARITHM belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted cryptarithm_mem_NP :
+    cryptarithmDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CRYPTARITHM.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Eppstein (1987). -/
+public theorem_wanted satDec_polyManyOneRed_cryptarithm :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cryptarithmDec
 
 end MetaMathlibExt.Complexity.NPComplete.Cryptarithm

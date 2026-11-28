@@ -20,6 +20,7 @@ MINIMUM GRAPH INFERENCE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def graphInferenceDegreeThreeTreesDec :
   | some i => decide (WellFormed i ∧ GraphInferenceFeasible i)
   | none => false
 
-/-- **GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 is NP-complete.** Source:
-Maruyama and Miyano (1995), Theorem 1; Crescenzi and Kann, MINIMUM GRAPH INFERENCE. -/
-public theorem_wanted graphInferenceDegreeThreeTrees_npComplete :
-    graphInferenceDegreeThreeTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphInferenceDegreeThreeTreesDec
+/-- **GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted graphInferenceDegreeThreeTrees_mem_NP :
+    graphInferenceDegreeThreeTreesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Maruyama and Miyano (1995), Theorem 1; Crescenzi and Kann,
+MINIMUM GRAPH INFERENCE. -/
+public theorem_wanted satDec_polyManyOneRed_graphInferenceDegreeThreeTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphInferenceDegreeThreeTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphInferenceDegreeThreeTrees

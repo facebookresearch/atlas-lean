@@ -19,6 +19,7 @@ doi:10.1016/S0166-218X(00)00391-7.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -85,12 +86,18 @@ noncomputable def cographEdgeDeletionDec :
   | some i => decide (WellFormed i ∧ CographEdgeDeletionFeasible i)
   | none => false
 
-/-- **COGRAPH EDGE DELETION is NP-complete.** Source: El-Mallah and Colbourn (1988), as recorded
-by Natanzon, Shamir and Sharan (2001). -/
-public theorem_wanted cographEdgeDeletion_npComplete :
-    cographEdgeDeletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cographEdgeDeletionDec
+/-- **COGRAPH EDGE DELETION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted cographEdgeDeletion_mem_NP :
+    cographEdgeDeletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COGRAPH EDGE DELETION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: El-Mallah and Colbourn (1988), as recorded by Natanzon,
+Shamir and Sharan (2001). -/
+public theorem_wanted satDec_polyManyOneRed_cographEdgeDeletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cographEdgeDeletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.CographEdgeDeletion

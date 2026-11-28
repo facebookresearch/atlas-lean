@@ -20,6 +20,7 @@ attribution).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def busRoutingMinGridDec :
   | some i => decide (WellFormed i ∧ BusRoutingMinGridFeasible i)
   | none => false
 
-/-- **BUS ROUTING (minimization, grid) is NP-complete.** Source: Johnson, NP-completeness column
-(1982), comment to problem [1]; Rock (1982). -/
-public theorem_wanted busRoutingMinGrid_npComplete :
-    busRoutingMinGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L busRoutingMinGridDec
+/-- **BUS ROUTING (minimization, grid) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted busRoutingMinGrid_mem_NP :
+    busRoutingMinGridDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BUS ROUTING (minimization, grid).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), comment to problem
+[1]; Rock (1982). -/
+public theorem_wanted satDec_polyManyOneRed_busRoutingMinGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec busRoutingMinGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.BusRoutingMinGrid

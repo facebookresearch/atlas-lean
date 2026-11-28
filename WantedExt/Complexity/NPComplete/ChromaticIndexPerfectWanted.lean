@@ -22,6 +22,7 @@ and A. Silva, "Revising Johnson's table for the 21st century", Discrete Applied 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def chromaticIndexPerfectDec :
   | some i => decide (WellFormed i ∧ EdgeColoringFeasible i)
   | none => false
 
-/-- **CHROMATIC INDEX is NP-complete for perfect graphs.** Source: Johnson, NP-completeness
-column (1985), Table 1; Cai and Ellis (1991). -/
-public theorem_wanted chromaticIndexPerfect_npComplete :
-    chromaticIndexPerfectDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chromaticIndexPerfectDec
+/-- **CHROMATIC INDEX belongs to NP for perfect graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted chromaticIndexPerfect_mem_NP :
+    chromaticIndexPerfectDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHROMATIC INDEX for perfect graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1985), Table 1; Cai and
+Ellis (1991). -/
+public theorem_wanted satDec_polyManyOneRed_chromaticIndexPerfect :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chromaticIndexPerfectDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticIndexPerfect

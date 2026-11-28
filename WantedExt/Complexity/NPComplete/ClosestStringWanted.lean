@@ -16,6 +16,7 @@ Litman, "On covering problems of codes" (1997).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,16 +79,18 @@ noncomputable def closestStringDec :
   | some i => decide (WellFormed i ∧ ClosestStringFeasible i)
   | none => false
 
-/-- **CLOSEST STRING is NP-complete.** The CLOSEST STRING decision problem belongs to NP, and
-every decision problem in NP has a polynomial-time many-one reduction to it.
+/-- **CLOSEST STRING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted closestString_mem_NP :
+    closestStringDec ∈ Cslib.Complexity.NP
 
-Source: J. K. Lanctot et al., "Distinguishing string
-selection problems" (2003); M. Frances and A. Litman, "On covering problems of codes"
-(1997). -/
-public theorem_wanted closestString_npComplete :
-    closestStringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L closestStringDec
+/-- **SAT reduces to CLOSEST STRING.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: J. K. Lanctot et al., "Distinguishing string selection
+problems" (2003); M. Frances and A. Litman, "On covering problems of codes" (1997). -/
+public theorem_wanted satDec_polyManyOneRed_closestString :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec closestStringDec
 
 end MetaMathlibExt.Complexity.NPComplete.ClosestString

@@ -20,6 +20,7 @@ arboricity <= 2" (gc_732), problem Recognition, NP-complete, citing Shermer.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -99,12 +100,17 @@ noncomputable def caterpillarArboricityTwoDec :
   | some i => decide (WellFormed i ∧ CaterpillarArboricityTwoFeasible i)
   | none => false
 
-/-- **CATERPILLAR ARBORICITY AT MOST 2 is NP-complete.** Source: Shermer (1996), Theorem 3.2;
-ISGCI gc_732. -/
-public theorem_wanted caterpillarArboricityTwo_npComplete :
-    caterpillarArboricityTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L caterpillarArboricityTwoDec
+/-- **CATERPILLAR ARBORICITY AT MOST 2 belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted caterpillarArboricityTwo_mem_NP :
+    caterpillarArboricityTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CATERPILLAR ARBORICITY AT MOST 2.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Shermer (1996), Theorem 3.2; ISGCI gc_732. -/
+public theorem_wanted satDec_polyManyOneRed_caterpillarArboricityTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec caterpillarArboricityTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.CaterpillarArboricityTwo

@@ -22,6 +22,7 @@ NP-complete, from Poljak.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -92,12 +93,18 @@ noncomputable def independentSetTwoSubdivisionPlanarDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on 2-subdivision ∩ planar graphs is NP-complete.** Source: Poljak (1974);
-Garey and Johnson (1979), [GT20], comment (planar graphs); ISGCI (gc_675). -/
-public theorem_wanted independentSetTwoSubdivisionPlanar_npComplete :
-    independentSetTwoSubdivisionPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetTwoSubdivisionPlanarDec
+/-- **INDEPENDENT SET on 2-subdivision ∩ planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetTwoSubdivisionPlanar_mem_NP :
+    independentSetTwoSubdivisionPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on 2-subdivision ∩ planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Poljak (1974); Garey and Johnson (1979), [GT20], comment
+(planar graphs); ISGCI (gc_675). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetTwoSubdivisionPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetTwoSubdivisionPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetTwoSubdivisionPlanar

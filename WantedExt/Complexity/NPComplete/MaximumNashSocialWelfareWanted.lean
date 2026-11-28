@@ -18,6 +18,7 @@ the Nash collective utility function; Section 1.3.2: the decision problem Nash).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -95,12 +96,18 @@ noncomputable def maximumNashSocialWelfareDec :
   | some i => decide (WellFormed i ∧ MaximumNashSocialWelfareFeasible i)
   | none => false
 
-/-- **MAXIMUM NASH SOCIAL WELFARE with additive valuations is NP-complete.** Source: Ramezani
-and Endriss (2010) (problem); hardness from PARTITION as in the module docstring. -/
-public theorem_wanted maximumNashSocialWelfare_npComplete :
-    maximumNashSocialWelfareDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumNashSocialWelfareDec
+/-- **MAXIMUM NASH SOCIAL WELFARE with additive valuations belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumNashSocialWelfare_mem_NP :
+    maximumNashSocialWelfareDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM NASH SOCIAL WELFARE with additive valuations.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ramezani and Endriss (2010) (problem); hardness from
+PARTITION as in the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_maximumNashSocialWelfare :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumNashSocialWelfareDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumNashSocialWelfare

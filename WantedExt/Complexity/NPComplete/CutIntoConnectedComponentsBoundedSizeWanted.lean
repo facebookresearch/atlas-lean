@@ -21,6 +21,7 @@ doi:10.1016/0166-218X(85)90008-3, Theorem 2.2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def cutIntoConnectedComponentsBoundedSizeDec :
   | some i => decide (WellFormed i ∧ CutIntoConnectedComponentsBoundedSizeFeasible i)
   | none => false
 
-/-- **CUT INTO CONNECTED COMPONENTS OF BOUNDED SIZE is NP-complete.** Source: Johnson (1982),
-problem [6] (Frieze); Dyer and Frieze (1985), Theorem 2.2. -/
-public theorem_wanted cutIntoConnectedComponentsBoundedSize_npComplete :
-    cutIntoConnectedComponentsBoundedSizeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cutIntoConnectedComponentsBoundedSizeDec
+/-- **CUT INTO CONNECTED COMPONENTS OF BOUNDED SIZE belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted cutIntoConnectedComponentsBoundedSize_mem_NP :
+    cutIntoConnectedComponentsBoundedSizeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CUT INTO CONNECTED COMPONENTS OF BOUNDED SIZE.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1982), problem [6] (Frieze); Dyer and Frieze
+(1985), Theorem 2.2. -/
+public theorem_wanted satDec_polyManyOneRed_cutIntoConnectedComponentsBoundedSize :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cutIntoConnectedComponentsBoundedSizeDec
 
 end MetaMathlibExt.Complexity.NPComplete.CutIntoConnectedComponentsBoundedSize

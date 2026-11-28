@@ -23,6 +23,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -112,12 +113,18 @@ noncomputable def cliqueUnitThreeCircularTrackDec :
   | some i => decide (WellFormed i ∧ CliqueUnitThreeTrackFeasible i)
   | none => false
 
-/-- **CLIQUE on unit 3-circular track graphs is NP-complete.** Source: ISGCI, class gc_1089;
-Francis, Gonçalves and Ochem (2015), Theorem 10; Garey and Johnson (1979), [GT19]. -/
-public theorem_wanted cliqueUnitThreeCircularTrack_npComplete :
-    cliqueUnitThreeCircularTrackDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueUnitThreeCircularTrackDec
+/-- **CLIQUE on unit 3-circular track graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted cliqueUnitThreeCircularTrack_mem_NP :
+    cliqueUnitThreeCircularTrackDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE on unit 3-circular track graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI, class gc_1089; Francis, Gonçalves and Ochem (2015),
+Theorem 10; Garey and Johnson (1979), [GT19]. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueUnitThreeCircularTrack :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueUnitThreeCircularTrackDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueUnitThreeCircularTrack

@@ -17,6 +17,7 @@ Definition 3 and Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -123,12 +124,17 @@ noncomputable def iteratedWeakDominanceDec :
   | some i => decide (WellFormed i ∧ IteratedWeakDominanceFeasible i)
   | none => false
 
-/-- **IWD-STRATEGY-ELIMINATION is NP-complete** (two players, dominance by pure strategies).
-Source: Conitzer and Sandholm (2005), Theorem 1. -/
-public theorem_wanted iteratedWeakDominance_npComplete :
-    iteratedWeakDominanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L iteratedWeakDominanceDec
+/-- **IWD-STRATEGY-ELIMINATION belongs to NP (two players, dominance by pure strategies).** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted iteratedWeakDominance_mem_NP :
+    iteratedWeakDominanceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to IWD-STRATEGY-ELIMINATION (two players, dominance by pure strategies).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer and Sandholm (2005), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_iteratedWeakDominance :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec iteratedWeakDominanceDec
 
 end MetaMathlibExt.Complexity.NPComplete.IteratedWeakDominance

@@ -23,6 +23,7 @@ NP-complete").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -110,11 +111,17 @@ noncomputable def acMatchingDec :
   | some i => decide (WellFormed i ∧ ACMatchingFeasible i)
   | none => false
 
-/-- **AC-MATCHING is NP-complete.** Source: Benanav, Kapur and Narendran (1987). -/
-public theorem_wanted acMatching_npComplete :
-    acMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L acMatchingDec
+/-- **AC-MATCHING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted acMatching_mem_NP :
+    acMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to AC-MATCHING.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Benanav, Kapur and Narendran (1987). -/
+public theorem_wanted satDec_polyManyOneRed_acMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec acMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ACMatching

@@ -17,6 +17,7 @@ satisfiability problem" (1984).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,18 +79,19 @@ noncomputable def boundedOccurrenceThreeSatDec :
   | some i => decide (WellFormed i ∧ BoundedOccurrenceThreeSatFeasible i)
   | none => false
 
-/-- **3-SAT WITH BOUNDED OCCURRENCES is NP-complete.** The decision problem 3-SAT WITH BOUNDED
-OCCURRENCES over bitstrings belongs to NP, and every decision problem in NP has a polynomial-time
-many-one reduction to it.
+/-- **3-SAT WITH BOUNDED OCCURRENCES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted boundedOccurrenceThreeSat_mem_NP :
+    boundedOccurrenceThreeSatDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability: A Guide to the Theory of NP-Completeness* (1979), 3-SAT
-with bounded occurrences; C. A. Tovey, "A simplified NP-complete satisfiability problem"
-(1984). -/
-public theorem_wanted boundedOccurrenceThreeSat_npComplete :
-    boundedOccurrenceThreeSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedOccurrenceThreeSatDec
+/-- **3SAT reduces to 3-SAT WITH BOUNDED OCCURRENCES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability: A Guide to the Theory of NP-Completeness* (1979), 3-SAT with bounded occurrences;
+C. A. Tovey, "A simplified NP-complete satisfiability problem" (1984). -/
+public theorem_wanted sat3Dec_polyManyOneRed_boundedOccurrenceThreeSat :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec boundedOccurrenceThreeSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedOccurrenceThreeSat

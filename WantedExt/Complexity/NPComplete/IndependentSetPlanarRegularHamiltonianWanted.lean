@@ -27,6 +27,7 @@ problem Independent set: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,14 +103,19 @@ noncomputable def independentSetPlanarRegularHamiltonianDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on planar `k`-regular Hamiltonian graphs is NP-complete for `k = 4` and
-`k = 5`.** Source: Fleischner, Sabidussi and Sarvanov (2010) (`k = 4`); Cavallaro (2019),
-Theorem 5.8 (`k = 5`); Garey and Johnson (1979), [GT20] (parent problem). -/
-public theorem_wanted independentSetPlanarRegularHamiltonian_npComplete (k : ℕ)
+/-- **INDEPENDENT SET on planar `k`-regular Hamiltonian graphs belongs to NP for `k = 4` and `k =
+5`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetPlanarRegularHamiltonian_mem_NP (k : ℕ) (_hk : k = 4 ∨ k = 5) :
+    independentSetPlanarRegularHamiltonianDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on planar `k`-regular Hamiltonian graphs for `k = 4` and `k =
+5`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Fleischner, Sabidussi and Sarvanov (2010) (`k = 4`);
+Cavallaro (2019), Theorem 5.8 (`k = 5`); Garey and Johnson (1979), [GT20] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetPlanarRegularHamiltonian (k : ℕ)
     (_hk : k = 4 ∨ k = 5) :
-    independentSetPlanarRegularHamiltonianDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (independentSetPlanarRegularHamiltonianDec k)
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (independentSetPlanarRegularHamiltonianDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetPlanarRegularHamiltonian

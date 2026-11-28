@@ -21,6 +21,7 @@ doi:10.1007/3-540-48523-6_41.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -120,12 +121,18 @@ noncomputable def maxCardinalitySMTIDec :
   | some i => decide (WellFormed i ∧ MaxCardinalitySMTIFeasible i)
   | none => false
 
-/-- **MAX CARDINALITY SMTI is NP-complete.** Source: Manlove, Irving, Iwama, Miyazaki, and
-Morita (2002), Lemma 2.1; Iwama, Manlove, Miyazaki, and Morita (1999). -/
-public theorem_wanted maxCardinalitySMTI_npComplete :
-    maxCardinalitySMTIDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCardinalitySMTIDec
+/-- **MAX CARDINALITY SMTI belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maxCardinalitySMTI_mem_NP :
+    maxCardinalitySMTIDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CARDINALITY SMTI.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Manlove, Irving, Iwama, Miyazaki, and Morita (2002), Lemma
+2.1; Iwama, Manlove, Miyazaki, and Morita (1999). -/
+public theorem_wanted satDec_polyManyOneRed_maxCardinalitySMTI :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCardinalitySMTIDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCardinalitySMTI

@@ -20,6 +20,7 @@ doi:10.1145/800133.804355 (Theorem 13 and the closing remark of Section 4).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -88,12 +89,18 @@ noncomputable def connectedBipartiteSubgraphDec :
   | some i => decide (WellFormed i ∧ ConnectedBipartiteSubgraphFeasible i)
   | none => false
 
-/-- **CONNECTED BIPARTITE SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979), [GT25],
-comment; Yannakakis (1978). -/
-public theorem_wanted connectedBipartiteSubgraph_npComplete :
-    connectedBipartiteSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedBipartiteSubgraphDec
+/-- **CONNECTED BIPARTITE SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted connectedBipartiteSubgraph_mem_NP :
+    connectedBipartiteSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONNECTED BIPARTITE SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT25], comment; Yannakakis
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_connectedBipartiteSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedBipartiteSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedBipartiteSubgraph

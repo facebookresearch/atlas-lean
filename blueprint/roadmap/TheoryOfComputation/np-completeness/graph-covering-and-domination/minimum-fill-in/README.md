@@ -13,4 +13,6 @@
 - [Fill paths](fill-path.md)
 - [Feasible DIRECTED ELIMINATION ORDERING instances](directed-elimination-ordering-feasible.md)
 - [DIRECTED ELIMINATION ORDERING as a decision problem](directed-elimination-ordering-dec.md)
+- [DIRECTED ELIMINATION ORDERING belongs to NP](directed-elimination-ordering-mem-np.md)
+- [SAT reduces to DIRECTED ELIMINATION ORDERING](sat-dec-poly-many-one-red-directed-elimi.md)
 - [DIRECTED ELIMINATION ORDERING is NP-complete](directed-elimination-ordering-np-complet.md)

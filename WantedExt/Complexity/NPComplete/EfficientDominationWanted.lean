@@ -17,6 +17,7 @@ code literature.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,18 +83,19 @@ noncomputable def efficientDominationDec :
   | some i => decide (WellFormed i ∧ EfficientDominationFeasible i)
   | none => false
 
-/-- **EFFICIENT DOMINATION (PERFECT CODE) is NP-complete.** The decision problem EFFICIENT
-DOMINATION belongs to NP, and every decision problem in NP reduces to it by a polynomial-time
-many-one reduction.
+/-- **EFFICIENT DOMINATION (PERFECT CODE) belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted efficientDomination_mem_NP :
+    efficientDominationDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S.
-Johnson, *Computers and Intractability* (1979), EFFICIENT DOMINATION; D. G. Corneil and Y.
-Perl, "Clustering and domination in perfect graphs" (1984) and the perfect-code
-literature. -/
-public theorem_wanted efficientDomination_npComplete :
-    efficientDominationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L efficientDominationDec
+/-- **SAT reduces to EFFICIENT DOMINATION (PERFECT CODE).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), EFFICIENT DOMINATION; D. G. Corneil and Y. Perl, "Clustering and
+domination in perfect graphs" (1984) and the perfect-code literature. -/
+public theorem_wanted satDec_polyManyOneRed_efficientDomination :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec efficientDominationDec
 
 end MetaMathlibExt.Complexity.NPComplete.EfficientDomination

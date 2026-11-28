@@ -21,6 +21,7 @@ Clemson University (1983) (the bipartite case; the report was not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,18 @@ noncomputable def irredundanceNumberBipartiteDec :
   | some i => decide (WellFormed i ∧ IrredundanceNumberBipartiteFeasible i)
   | none => false
 
-/-- **IRREDUNDANCE NUMBER on bipartite graphs is NP-complete.** Source: Johnson (1984),
-NP-completeness column (Pfaff, Laskar, and Hedetniemi, 1983). -/
-public theorem_wanted irredundanceNumberBipartite_npComplete :
-    irredundanceNumberBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L irredundanceNumberBipartiteDec
+/-- **IRREDUNDANCE NUMBER on bipartite graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted irredundanceNumberBipartite_mem_NP :
+    irredundanceNumberBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to IRREDUNDANCE NUMBER on bipartite graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1984), NP-completeness column (Pfaff, Laskar, and
+Hedetniemi, 1983). -/
+public theorem_wanted satDec_polyManyOneRed_irredundanceNumberBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec irredundanceNumberBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.IrredundanceNumberBipartite

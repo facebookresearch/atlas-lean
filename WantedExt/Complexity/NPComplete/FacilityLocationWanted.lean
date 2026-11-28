@@ -17,6 +17,7 @@ problem", in P. B. Mirchandani and R. L. Francis, eds., Discrete Location Theory
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,18 +88,19 @@ noncomputable def facilityLocationDec :
   | some i => decide (WellFormed i ∧ FacilityLocationFeasible i)
   | none => false
 
-/-- **FACILITY LOCATION is NP-complete.** FACILITY LOCATION belongs to NP, and every decision
-problem $L$ in NP reduces to FACILITY LOCATION by a polynomial-time many-one reduction: there is
-a polynomial-time computable map $f$ on bitstrings such that, for every bitstring $x$, $L$
-accepts $x$ exactly when FACILITY LOCATION accepts $f(x)$.
+/-- **FACILITY LOCATION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted facilityLocation_mem_NP :
+    facilityLocationDec ∈ Cslib.Complexity.NP
 
-Source: G. Cornuéjols, G. L. Nemhauser, and L. A.
-Wolsey, "The uncapacitated facility location problem", in P. B. Mirchandani and R. L.
-Francis, eds., Discrete Location Theory, Wiley, 1990, 119-171. -/
-public theorem_wanted facilityLocation_npComplete :
-    facilityLocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L facilityLocationDec
+/-- **SAT reduces to FACILITY LOCATION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: G. Cornuéjols, G. L. Nemhauser, and L. A. Wolsey, "The
+uncapacitated facility location problem", in P. B. Mirchandani and R. L. Francis, eds., Discrete
+Location Theory, Wiley, 1990, 119-171. -/
+public theorem_wanted satDec_polyManyOneRed_facilityLocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec facilityLocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.FacilityLocation

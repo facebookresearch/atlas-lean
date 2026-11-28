@@ -19,6 +19,7 @@ Advances in Applied Mathematics 15 (1994), 251-261, doi:10.1006/aama.1994.1009.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def intervalGraphSandwichDec :
   | some i => decide (WellFormed i ∧ IntervalGraphSandwichFeasible i)
   | none => false
 
-/-- **INTERVAL GRAPH SANDWICH is NP-complete.** Source: Golumbic and Shamir (1993); Golumbic,
-Kaplan, and Shamir (1994). -/
-public theorem_wanted intervalGraphSandwich_npComplete :
-    intervalGraphSandwichDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L intervalGraphSandwichDec
+/-- **INTERVAL GRAPH SANDWICH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted intervalGraphSandwich_mem_NP :
+    intervalGraphSandwichDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTERVAL GRAPH SANDWICH.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Golumbic and Shamir (1993); Golumbic, Kaplan, and Shamir
+(1994). -/
+public theorem_wanted satDec_polyManyOneRed_intervalGraphSandwich :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec intervalGraphSandwichDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalGraphSandwich

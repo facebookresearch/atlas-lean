@@ -18,6 +18,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,12 +74,17 @@ noncomputable def dominatingSetSplitGraphsDec :
   | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET for split graphs is NP-complete.** Source: Bertossi (1984); Garey and
-Johnson (1979), [GT2]. -/
-public theorem_wanted dominatingSetSplitGraphs_npComplete :
-    dominatingSetSplitGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetSplitGraphsDec
+/-- **DOMINATING SET for split graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetSplitGraphs_mem_NP :
+    dominatingSetSplitGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET for split graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bertossi (1984); Garey and Johnson (1979), [GT2]. -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetSplitGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetSplitGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetSplitGraphs

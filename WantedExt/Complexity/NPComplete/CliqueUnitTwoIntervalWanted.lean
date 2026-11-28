@@ -19,6 +19,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -91,12 +92,18 @@ noncomputable def cliqueUnitTwoIntervalDec :
   | some i => decide (WellFormed i ∧ CliqueUnitTwoIntervalFeasible i)
   | none => false
 
-/-- **CLIQUE on unit 2-interval graphs is NP-complete.** Source: Francis, Gonçalves and Ochem
-(2015), Section 5; Garey and Johnson (1979), [GT19]. -/
-public theorem_wanted cliqueUnitTwoInterval_npComplete :
-    cliqueUnitTwoIntervalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueUnitTwoIntervalDec
+/-- **CLIQUE on unit 2-interval graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueUnitTwoInterval_mem_NP :
+    cliqueUnitTwoIntervalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE on unit 2-interval graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Francis, Gonçalves and Ochem (2015), Section 5; Garey and
+Johnson (1979), [GT19]. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueUnitTwoInterval :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueUnitTwoIntervalDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueUnitTwoInterval

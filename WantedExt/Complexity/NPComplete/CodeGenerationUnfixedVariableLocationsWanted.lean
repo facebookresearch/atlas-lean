@@ -21,6 +21,7 @@ span-dependent instructions", ACM Transactions on Programming Languages and Syst
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,17 @@ noncomputable def codeGenerationUnfixedVariableLocationsDec :
   | some i => decide (WellFormed i ∧ CodeGenerationUnfixedVariableLocationsFeasible i)
   | none => false
 
-/-- **CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS is NP-complete.** Source: Garey and
-Johnson (1979), [PO8]; Robertson (1977, 1979). -/
-public theorem_wanted codeGenerationUnfixedVariableLocations_npComplete :
-    codeGenerationUnfixedVariableLocationsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L codeGenerationUnfixedVariableLocationsDec
+/-- **CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted codeGenerationUnfixedVariableLocations_mem_NP :
+    codeGenerationUnfixedVariableLocationsDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO8]; Robertson (1977, 1979). -/
+public theorem_wanted sat3Dec_polyManyOneRed_codeGenerationUnfixedVariableLocations :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec codeGenerationUnfixedVariableLocationsDec
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocations

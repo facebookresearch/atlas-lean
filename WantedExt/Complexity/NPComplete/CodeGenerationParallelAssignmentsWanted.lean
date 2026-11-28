@@ -20,6 +20,7 @@ doi:10.1016/0020-0190(73)90024-0.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,17 @@ noncomputable def codeGenerationParallelAssignmentsDec :
   | some i => decide (WellFormed i ∧ CodeGenerationParallelAssignmentsFeasible i)
   | none => false
 
-/-- **CODE GENERATION FOR PARALLEL ASSIGNMENTS is NP-complete.** Source: Garey and Johnson
-(1979), [PO6]; Sethi (1973). -/
-public theorem_wanted codeGenerationParallelAssignments_npComplete :
-    codeGenerationParallelAssignmentsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L codeGenerationParallelAssignmentsDec
+/-- **CODE GENERATION FOR PARALLEL ASSIGNMENTS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted codeGenerationParallelAssignments_mem_NP :
+    codeGenerationParallelAssignmentsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CODE GENERATION FOR PARALLEL ASSIGNMENTS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO6]; Sethi (1973). -/
+public theorem_wanted satDec_polyManyOneRed_codeGenerationParallelAssignments :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec codeGenerationParallelAssignmentsDec
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignments

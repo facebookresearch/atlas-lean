@@ -21,6 +21,7 @@ doi:10.1145/800105.803406.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,17 @@ noncomputable def matchingForFinitelyPresentedAlgebrasDec :
   | some i => decide (WellFormed i ∧ UnificationForFinitelyPresentedAlgebrasFeasible i)
   | none => false
 
-/-- **MATCHING FOR FINITELY PRESENTED ALGEBRAS is NP-complete.** Source: Garey and Johnson
-(1979), [AN17], comment; Kozen (1977). -/
-public theorem_wanted matchingForFinitelyPresentedAlgebras_npComplete :
-    matchingForFinitelyPresentedAlgebrasDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L matchingForFinitelyPresentedAlgebrasDec
+/-- **MATCHING FOR FINITELY PRESENTED ALGEBRAS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted matchingForFinitelyPresentedAlgebras_mem_NP :
+    matchingForFinitelyPresentedAlgebrasDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MATCHING FOR FINITELY PRESENTED ALGEBRAS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN17], comment; Kozen (1977). -/
+public theorem_wanted satDec_polyManyOneRed_matchingForFinitelyPresentedAlgebras :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec matchingForFinitelyPresentedAlgebrasDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebras

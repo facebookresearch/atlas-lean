@@ -16,6 +16,7 @@ Papadimitriou, "The NP-completeness of the bandwidth minimization problem" (1976
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,16 +77,19 @@ noncomputable def bandwidthDec :
   | some i => decide (WellFormed i ∧ BandwidthFeasible i)
   | none => false
 
-/-- **BANDWIDTH is NP-complete.** The BANDWIDTH decision problem belongs to NP, and every decision
-problem in NP has a polynomial-time many-one reduction to it.
+/-- **BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted bandwidth_mem_NP :
+    bandwidthDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), BANDWIDTH; C. H. Papadimitriou, "The NP-completeness of the
-bandwidth minimization problem" (1976). -/
-public theorem_wanted bandwidth_npComplete :
-    bandwidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bandwidthDec
+/-- **SAT reduces to BANDWIDTH.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), BANDWIDTH; C. H. Papadimitriou, "The NP-completeness of the bandwidth
+minimization problem" (1976). -/
+public theorem_wanted satDec_polyManyOneRed_bandwidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bandwidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.Bandwidth

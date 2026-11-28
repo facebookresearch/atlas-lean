@@ -20,6 +20,7 @@ doi:10.1002/net.3230120306.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.Graph.MengerVertex
@@ -93,12 +94,18 @@ noncomputable def maximumLengthBoundedDisjointPathsDec :
   | some i => decide (WellFormed i ∧ MaximumLengthBoundedDisjointPathsFeasible i)
   | none => false
 
-/-- **MAXIMUM LENGTH-BOUNDED DISJOINT PATHS is NP-complete.** Source: Garey and Johnson (1979),
-[ND41]; Itai, Perl, and Shiloach (1982). -/
-public theorem_wanted maximumLengthBoundedDisjointPaths_npComplete :
-    maximumLengthBoundedDisjointPathsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumLengthBoundedDisjointPathsDec
+/-- **MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumLengthBoundedDisjointPaths_mem_NP :
+    maximumLengthBoundedDisjointPathsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM LENGTH-BOUNDED DISJOINT PATHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND41]; Itai, Perl, and Shiloach
+(1982). -/
+public theorem_wanted satDec_polyManyOneRed_maximumLengthBoundedDisjointPaths :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumLengthBoundedDisjointPathsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPaths

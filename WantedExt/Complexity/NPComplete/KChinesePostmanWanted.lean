@@ -19,6 +19,7 @@ minimax Chinese postman problem, among the NP-complete routing problems treated 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,18 @@ noncomputable def kChinesePostmanDec :
   | some i => decide (WellFormed i ∧ KChinesePostmanFeasible i)
   | none => false
 
-/-- **k-CHINESE POSTMAN is NP-complete.** Source: Crescenzi and Kann, MINIMUM K-CHINESE POSTMAN
-PROBLEM; Frederickson, Hecht and Kim (1978). -/
-public theorem_wanted kChinesePostman_npComplete :
-    kChinesePostmanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kChinesePostmanDec
+/-- **k-CHINESE POSTMAN belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kChinesePostman_mem_NP :
+    kChinesePostmanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to k-CHINESE POSTMAN.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-CHINESE POSTMAN PROBLEM;
+Frederickson, Hecht and Kim (1978). -/
+public theorem_wanted satDec_polyManyOneRed_kChinesePostman :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kChinesePostmanDec
 
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman

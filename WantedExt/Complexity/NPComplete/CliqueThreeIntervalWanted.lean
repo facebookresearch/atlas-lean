@@ -22,6 +22,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -91,12 +92,18 @@ noncomputable def cliqueThreeIntervalDec :
   | some i => decide (WellFormed i ∧ CliqueThreeIntervalFeasible i)
   | none => false
 
-/-- **CLIQUE on 3-interval graphs is NP-complete.** Source: Butman, Hermelin, Lewenstein and
-Rawitz (2010); Francis, Gonçalves and Ochem (2015); Garey and Johnson (1979), [GT19]. -/
-public theorem_wanted cliqueThreeInterval_npComplete :
-    cliqueThreeIntervalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueThreeIntervalDec
+/-- **CLIQUE on 3-interval graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueThreeInterval_mem_NP :
+    cliqueThreeIntervalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE on 3-interval graphs.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Butman, Hermelin, Lewenstein and Rawitz (2010); Francis,
+Gonçalves and Ochem (2015); Garey and Johnson (1979), [GT19]. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueThreeInterval :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueThreeIntervalDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueThreeInterval

@@ -18,6 +18,7 @@ Information Processing Letters 32 (1989), 1-2, doi:10.1016/0020-0190(89)90059-8.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,17 @@ noncomputable def circleGraphHamiltonianCircuitDec :
   | some i => decide (WellFormed i ∧ CircleGraphHamiltonianCircuitFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on circle graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37]; Damaschke (1989). -/
-public theorem_wanted circleGraphHamiltonianCircuit_npComplete :
-    circleGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L circleGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT on circle graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted circleGraphHamiltonianCircuit_mem_NP :
+    circleGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on circle graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Damaschke (1989). -/
+public theorem_wanted satDec_polyManyOneRed_circleGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec circleGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.CircleGraphHamiltonianCircuit

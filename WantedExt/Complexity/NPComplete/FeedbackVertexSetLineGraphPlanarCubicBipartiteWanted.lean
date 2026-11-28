@@ -19,6 +19,7 @@ A. Munaro, "On line graphs of subcubic triangle-free graphs", Discrete Mathemati
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -99,12 +100,18 @@ noncomputable def feedbackVertexSetLineGraphPlanarCubicBipartiteDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT7]; Munaro (2017), Theorem 24. -/
-public theorem_wanted feedbackVertexSetLineGraphPlanarCubicBipartite_npComplete :
-    feedbackVertexSetLineGraphPlanarCubicBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetLineGraphPlanarCubicBipartiteDec
+/-- **FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetLineGraphPlanarCubicBipartite_mem_NP :
+    feedbackVertexSetLineGraphPlanarCubicBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Munaro (2017), Theorem 24.
+-/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetLineGraphPlanarCubicBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetLineGraphPlanarCubicBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetLineGraphPlanarCubicBipartite

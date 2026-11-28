@@ -20,6 +20,7 @@ IRIA-Laboria, Rocquencourt (1973).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,12 +87,18 @@ noncomputable def graphPartitioningDec :
   | some i => decide (WellFormed i ∧ GraphPartitioningFeasible i)
   | none => false
 
-/-- **GRAPH PARTITIONING is NP-complete.** Source: Garey and Johnson (1979), [ND14];
-Hyafil and Rivest (1973). -/
-public theorem_wanted graphPartitioning_npComplete :
-    graphPartitioningDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphPartitioningDec
+/-- **GRAPH PARTITIONING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted graphPartitioning_mem_NP :
+    graphPartitioningDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH PARTITIONING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND14]; Hyafil and Rivest (1973).
+-/
+public theorem_wanted satDec_polyManyOneRed_graphPartitioning :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphPartitioningDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphPartitioning

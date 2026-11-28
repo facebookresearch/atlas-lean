@@ -23,6 +23,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -100,12 +101,18 @@ noncomputable def cliqueClawFreeDec :
   | some i => decide (WellFormed i ∧ CliqueClawFreeFeasible i)
   | none => false
 
-/-- **CLIQUE for claw-free graphs is NP-complete.** Source: Garey and Johnson (1979), [GT19];
-Poljak (1974); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
-public theorem_wanted cliqueClawFree_npComplete :
-    cliqueClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueClawFreeDec
+/-- **CLIQUE for claw-free graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueClawFree_mem_NP :
+    cliqueClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE for claw-free graphs.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT19]; Poljak (1974); de
+Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueClawFree

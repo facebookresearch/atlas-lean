@@ -16,6 +16,7 @@ M. C. Golumbic, H. Kaplan and R. Shamir, "Graph sandwich problems", Journal of A
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Order.Defs.Unbundled
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -74,12 +75,17 @@ noncomputable def comparabilityGraphSandwichDec :
   | some i => decide (IntervalGraphSandwich.WellFormed i ∧ ComparabilityGraphSandwichFeasible i)
   | none => false
 
-/-- **COMPARABILITY GRAPH SANDWICH is NP-complete.** Source: Golumbic, Kaplan and Shamir
-(1995). -/
-public theorem_wanted comparabilityGraphSandwich_npComplete :
-    comparabilityGraphSandwichDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L comparabilityGraphSandwichDec
+/-- **COMPARABILITY GRAPH SANDWICH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted comparabilityGraphSandwich_mem_NP :
+    comparabilityGraphSandwichDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMPARABILITY GRAPH SANDWICH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Golumbic, Kaplan and Shamir (1995). -/
+public theorem_wanted satDec_polyManyOneRed_comparabilityGraphSandwich :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec comparabilityGraphSandwichDec
 
 end MetaMathlibExt.Complexity.NPComplete.ComparabilityGraphSandwich

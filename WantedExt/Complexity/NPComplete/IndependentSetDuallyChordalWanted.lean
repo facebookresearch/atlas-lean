@@ -25,6 +25,7 @@ chordal), problem Independent set: NP-complete (Brandstädt, Chepoi and Dragan 1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -119,12 +120,18 @@ noncomputable def independentSetDuallyChordalDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on dually chordal graphs is NP-complete.** Source: Brandstädt, Chepoi and
-Dragan (1998); ISGCI (`gc_185`); Garey and Johnson (1979), [GT20] (parent problem). -/
-public theorem_wanted independentSetDuallyChordal_npComplete :
-    independentSetDuallyChordalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetDuallyChordalDec
+/-- **INDEPENDENT SET on dually chordal graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetDuallyChordal_mem_NP :
+    independentSetDuallyChordalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on dually chordal graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brandstädt, Chepoi and Dragan (1998); ISGCI (`gc_185`);
+Garey and Johnson (1979), [GT20] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetDuallyChordal :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetDuallyChordalDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetDuallyChordal

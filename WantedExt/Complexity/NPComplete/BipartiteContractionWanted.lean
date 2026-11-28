@@ -17,6 +17,7 @@ doi:10.1137/130907392 (arXiv:1102.5441), Sections 1, 2 and 5.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -96,12 +97,18 @@ noncomputable def bipartiteContractionDec :
   | some i => decide (WellFormed i ∧ BipartiteContractionFeasible i)
   | none => false
 
-/-- **BIPARTITE CONTRACTION is NP-complete.** Source: Heggernes, van 't Hof, Lokshtanov and
-Paul (2013), Section 5. -/
-public theorem_wanted bipartiteContraction_npComplete :
-    bipartiteContractionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bipartiteContractionDec
+/-- **BIPARTITE CONTRACTION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted bipartiteContraction_mem_NP :
+    bipartiteContractionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BIPARTITE CONTRACTION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Heggernes, van 't Hof, Lokshtanov and Paul (2013), Section
+5. -/
+public theorem_wanted satDec_polyManyOneRed_bipartiteContraction :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bipartiteContractionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BipartiteContraction

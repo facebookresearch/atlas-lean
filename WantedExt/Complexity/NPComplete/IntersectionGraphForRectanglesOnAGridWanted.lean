@@ -20,6 +20,7 @@ Information Sciences and Systems, Johns Hopkins University, Baltimore (1977), 91
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,12 +103,18 @@ noncomputable def intersectionGraphForRectanglesOnAGridDec :
       IntersectionGraphForRectanglesOnAGridFeasible i)
   | none => false
 
-/-- **INTERSECTION GRAPH FOR RECTANGLES ON A GRID is NP-complete.** Source: Garey and Johnson
-(1979), [ND46], comment; Gavril (1977). -/
-public theorem_wanted intersectionGraphForRectanglesOnAGrid_npComplete :
-    intersectionGraphForRectanglesOnAGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L intersectionGraphForRectanglesOnAGridDec
+/-- **INTERSECTION GRAPH FOR RECTANGLES ON A GRID belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted intersectionGraphForRectanglesOnAGrid_mem_NP :
+    intersectionGraphForRectanglesOnAGridDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTERSECTION GRAPH FOR RECTANGLES ON A GRID.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND46], comment; Gavril (1977).
+-/
+public theorem_wanted satDec_polyManyOneRed_intersectionGraphForRectanglesOnAGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec intersectionGraphForRectanglesOnAGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntersectionGraphForRectanglesOnAGrid

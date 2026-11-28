@@ -19,6 +19,7 @@ Intelligence (AAAI 2005), 95-101 (Table 1 records the Bartholdi-Tovey-Trick resu
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -109,12 +110,17 @@ noncomputable def condorcetConstructiveControlByAddingVotersDec :
   | some i => decide (WellFormed i ∧ CondorcetConstructiveControlByAddingVotersFeasible i)
   | none => false
 
-/-- **CONDORCET CONSTRUCTIVE CONTROL BY ADDING VOTERS is NP-complete.** Source: Bartholdi,
-Tovey, and Trick (1992). -/
-public theorem_wanted condorcetConstructiveControlByAddingVoters_npComplete :
-    condorcetConstructiveControlByAddingVotersDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L condorcetConstructiveControlByAddingVotersDec
+/-- **CONDORCET CONSTRUCTIVE CONTROL BY ADDING VOTERS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted condorcetConstructiveControlByAddingVoters_mem_NP :
+    condorcetConstructiveControlByAddingVotersDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONDORCET CONSTRUCTIVE CONTROL BY ADDING VOTERS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bartholdi, Tovey, and Trick (1992). -/
+public theorem_wanted satDec_polyManyOneRed_condorcetConstructiveControlByAddingVoters :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec condorcetConstructiveControlByAddingVotersDec
 
 end MetaMathlibExt.Complexity.NPComplete.CondorcetConstructiveControlByAddingVoters

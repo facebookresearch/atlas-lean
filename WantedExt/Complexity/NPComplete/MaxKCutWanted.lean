@@ -16,6 +16,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MAXIMUM k-
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,15 +78,18 @@ noncomputable def maxKCutDec :
   | some i => decide (WellFormed i ∧ MaxKCutFeasible i)
   | none => false
 
-/-- **MAXIMUM k-CUT is NP-complete.** The decision problem MAXIMUM k-CUT lies in NP, and every
-decision problem in NP has a polynomial-time many-one reduction to MAXIMUM k-CUT.
+/-- **MAXIMUM k-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maxKCut_mem_NP :
+    maxKCutDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
+/-- **SAT reduces to MAXIMUM k-CUT.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), MAXIMUM k-CUT (the `k = 2` slice is MAX CUT). -/
-public theorem_wanted maxKCut_npComplete :
-    maxKCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxKCutDec
+public theorem_wanted satDec_polyManyOneRed_maxKCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxKCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxKCut

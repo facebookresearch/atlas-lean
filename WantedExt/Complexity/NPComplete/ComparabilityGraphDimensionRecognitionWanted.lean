@@ -21,6 +21,7 @@ ISGCI, class "comparability graphs of dimension d posets" (gc_907), problem Reco
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -111,13 +112,19 @@ noncomputable def comparabilityGraphDimensionRecognitionDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ ComparabilityGraphDimensionRecognitionFeasible d i)
   | none => false
 
-/-- **RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS is NP-complete.** For every fixed
-`d ≥ 3`, deciding whether a graph is the comparability graph of a poset of dimension at most `d`
-is NP-complete. Source: Yannakakis (1982); Trotter, Moore and Sumner (1976); ISGCI gc_907. -/
-public theorem_wanted comparabilityGraphDimensionRecognition_npComplete (d : ℕ) (_hd : 3 ≤ d) :
-    comparabilityGraphDimensionRecognitionDec d ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (comparabilityGraphDimensionRecognitionDec d)
+/-- **RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted comparabilityGraphDimensionRecognition_mem_NP (d : ℕ) (_hd : 3 ≤ d) :
+    comparabilityGraphDimensionRecognitionDec d ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Yannakakis (1982); Trotter, Moore and Sumner (1976); ISGCI
+gc_907. -/
+public theorem_wanted satDec_polyManyOneRed_comparabilityGraphDimensionRecognition (d : ℕ)
+    (_hd : 3 ≤ d) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (comparabilityGraphDimensionRecognitionDec d)
 
 end MetaMathlibExt.Complexity.NPComplete.ComparabilityGraphDimensionRecognition

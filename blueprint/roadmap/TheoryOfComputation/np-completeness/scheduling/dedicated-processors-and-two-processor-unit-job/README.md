@@ -2,6 +2,8 @@
 
 - [Well-formed instances of FIVE-PROCESSOR SCHEDULING WITH TASK SIZES, MAKESPAN](well-formed.md)
 - [FIVE-PROCESSOR SCHEDULING WITH TASK SIZES, MAKESPAN as a decision problem](five-processor-task-size-makespan-dec.md)
+- [FIVE-PROCESSOR TASKS, MAKESPAN `P5|size_i|C_max` belongs to NP](five-processor-task-size-makespan-mem-np.md)
+- [SAT reduces to FIVE-PROCESSOR TASKS, MAKESPAN `P5|size_i|C_max`](sat-dec-poly-many-one-red-five-processor.md)
 - [FIVE-PROCESSOR SCHEDULING WITH TASK SIZES, MAKESPAN is NP-complete](five-processor-task-size-makespan-np-com.md)
 - [Instances of 3-DEDICATED PROCESSOR SCHEDULING](three-dedicated-processor-scheduling-ins.md)
 - [Well-formed instances of 3-DEDICATED PROCESSOR SCHEDULING](well-formed-2.md)

@@ -18,6 +18,7 @@ Discrete Applied Mathematics 1 (1979), 15-30, doi:10.1016/0166-218X(79)90012-X.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.ZMod.Defs
@@ -87,12 +88,18 @@ noncomputable def algebraicEquationsOverGF2Dec :
   | some i => decide (WellFormed i ∧ AlgebraicEquationsOverGF2Feasible i)
   | none => false
 
-/-- **ALGEBRAIC EQUATIONS OVER GF[2] is NP-complete.** Source: Garey and Johnson (1979), [AN9];
-Fraenkel and Yesha (1979). -/
-public theorem_wanted algebraicEquationsOverGF2_npComplete :
-    algebraicEquationsOverGF2Dec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L algebraicEquationsOverGF2Dec
+/-- **ALGEBRAIC EQUATIONS OVER GF[2] belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted algebraicEquationsOverGF2_mem_NP :
+    algebraicEquationsOverGF2Dec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ALGEBRAIC EQUATIONS OVER GF[2].** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN9]; Fraenkel and Yesha (1979).
+-/
+public theorem_wanted satDec_polyManyOneRed_algebraicEquationsOverGF2 :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec algebraicEquationsOverGF2Dec
 
 end MetaMathlibExt.Complexity.NPComplete.AlgebraicEquationsOverGF2

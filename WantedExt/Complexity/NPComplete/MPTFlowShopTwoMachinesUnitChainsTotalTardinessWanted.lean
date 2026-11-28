@@ -23,6 +23,7 @@ single-machine problem `1|chains;p_j=1|ΣT_j`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -108,13 +109,18 @@ noncomputable def mptFlowShopTwoMachinesUnitChainsTotalTardinessDec :
   | some i => decide (WellFormed i ∧ MPTFlowShopTwoMachinesUnitChainsTotalTardinessFeasible i)
   | none => false
 
-/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i is NP-complete.** Source: Brucker and Knust's
-classification ("Single-machine problem": Leung and Young (1990), `1|chains;p_i=1|ΣT_i`); Brucker
-(2007), Chapter 11 (model). -/
-public theorem_wanted mptFlowShopTwoMachinesUnitChainsTotalTardiness_npComplete :
-    mptFlowShopTwoMachinesUnitChainsTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mptFlowShopTwoMachinesUnitChainsTotalTardinessDec
+/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted mptFlowShopTwoMachinesUnitChainsTotalTardiness_mem_NP :
+    mptFlowShopTwoMachinesUnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣT_i.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification ("Single-machine
+problem": Leung and Young (1990), `1|chains;p_i=1|ΣT_i`); Brucker (2007), Chapter 11 (model). -/
+public theorem_wanted satDec_polyManyOneRed_mptFlowShopTwoMachinesUnitChainsTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mptFlowShopTwoMachinesUnitChainsTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsTotalTardiness

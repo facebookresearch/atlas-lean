@@ -23,6 +23,7 @@ on Computers C-28(9) (1979), 671-677, doi:10.1109/TC.1979.1675435.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,18 @@ noncomputable def deadlockRecoveryOneResourceDec :
   | some i => decide (WellFormed i ∧ DeadlockRecoveryFeasible i)
   | none => false
 
-/-- **DEADLOCK RECOVERY with a single resource type is NP-complete.** Source: Johnson (1983,
-1984), NP-completeness column, crediting Leung (1983); Leung and Lai (1979). -/
-public theorem_wanted deadlockRecoveryOneResource_npComplete :
-    deadlockRecoveryOneResourceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L deadlockRecoveryOneResourceDec
+/-- **DEADLOCK RECOVERY with a single resource type belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted deadlockRecoveryOneResource_mem_NP :
+    deadlockRecoveryOneResourceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEADLOCK RECOVERY with a single resource type.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1983, 1984), NP-completeness column, crediting
+Leung (1983); Leung and Lai (1979). -/
+public theorem_wanted satDec_polyManyOneRed_deadlockRecoveryOneResource :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec deadlockRecoveryOneResourceDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeadlockRecoveryOneResource

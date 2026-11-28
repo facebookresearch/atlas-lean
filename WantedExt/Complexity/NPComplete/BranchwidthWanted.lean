@@ -17,6 +17,7 @@ Section 1, (1.1)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,11 +102,17 @@ noncomputable def branchwidthDec :
   | some i => decide (WellFormed i ∧ BranchwidthFeasible i)
   | none => false
 
-/-- **BRANCHWIDTH is NP-complete.** Source: Seymour and Thomas (1994). -/
-public theorem_wanted branchwidth_npComplete :
-    branchwidthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L branchwidthDec
+/-- **BRANCHWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted branchwidth_mem_NP :
+    branchwidthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BRANCHWIDTH.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Seymour and Thomas (1994). -/
+public theorem_wanted satDec_polyManyOneRed_branchwidth :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec branchwidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.Branchwidth

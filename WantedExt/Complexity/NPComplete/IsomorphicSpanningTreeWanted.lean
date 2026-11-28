@@ -19,6 +19,7 @@ Journal of the ACM 29(2) (1982), 285-309, doi:10.1145/322307.322309.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,12 +88,18 @@ noncomputable def isomorphicSpanningTreeDec :
   | some i => decide (WellFormed i ∧ IsomorphicSpanningTreeFeasible i)
   | none => false
 
-/-- **ISOMORPHIC SPANNING TREE is NP-complete.** Source: Garey and Johnson (1979), [ND8];
-Papadimitriou and Yannakakis (1982). -/
-public theorem_wanted isomorphicSpanningTree_npComplete :
-    isomorphicSpanningTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L isomorphicSpanningTreeDec
+/-- **ISOMORPHIC SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted isomorphicSpanningTree_mem_NP :
+    isomorphicSpanningTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ISOMORPHIC SPANNING TREE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND8]; Papadimitriou and
+Yannakakis (1982). -/
+public theorem_wanted satDec_polyManyOneRed_isomorphicSpanningTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec isomorphicSpanningTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.IsomorphicSpanningTree

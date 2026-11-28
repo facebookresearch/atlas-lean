@@ -20,6 +20,7 @@ cited by Garey and Johnson (the thesis itself was not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,12 +81,17 @@ noncomputable def circularBlockMinimizationDec :
   | some i => decide (WellFormed i ∧ CircularBlockMinimizationFeasible i)
   | none => false
 
-/-- **CIRCULAR BLOCK MINIMIZATION is NP-complete.** Source: Garey and Johnson (1979), [SR17],
-comment; Booth (1975). -/
-public theorem_wanted circularBlockMinimization_npComplete :
-    circularBlockMinimizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L circularBlockMinimizationDec
+/-- **CIRCULAR BLOCK MINIMIZATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted circularBlockMinimization_mem_NP :
+    circularBlockMinimizationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CIRCULAR BLOCK MINIMIZATION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR17], comment; Booth (1975). -/
+public theorem_wanted satDec_polyManyOneRed_circularBlockMinimization :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec circularBlockMinimizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.CircularBlockMinimization

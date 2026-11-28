@@ -20,6 +20,7 @@ Notes in Computer Science 2204 (2001), 254-262, doi:10.1007/3-540-45477-2_23.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -79,15 +80,24 @@ noncomputable def chromaticNumberHFreeGraphsDec {h : ℕ} (H : SimpleGraph (Fin 
   | some i => decide (WellFormed H i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **CHROMATIC NUMBER OF `H`-FREE GRAPHS is NP-complete** for every graph `H` that is not an
-induced subgraph of `P₄` or of `P₁ + P₃`. Source: Garey and Johnson (1979), [GT4]; Král',
-Kratochvíl, Tuza and Woeginger (2001). -/
-public theorem_wanted chromaticNumberHFreeGraphs_npComplete {h : ℕ} (H : SimpleGraph (Fin h))
+/-- **CHROMATIC NUMBER OF `H`-FREE GRAPHS belongs to NP for every graph `H` that is not an induced
+subgraph of `P₄` or of `P₁ + P₃`.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted chromaticNumberHFreeGraphs_mem_NP {h : ℕ} (H : SimpleGraph (Fin h))
     (hP₄ : ¬ H.IsIndContained (SimpleGraph.pathGraph 4))
     (hP₁P₃ : ¬ H.IsIndContained (SimpleGraph.pathGraph 1 ⊕g SimpleGraph.pathGraph 3)) :
-    chromaticNumberHFreeGraphsDec H ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (chromaticNumberHFreeGraphsDec H)
+    chromaticNumberHFreeGraphsDec H ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHROMATIC NUMBER OF `H`-FREE GRAPHS for every graph `H` that is not an
+induced subgraph of `P₄` or of `P₁ + P₃`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Král', Kratochvíl, Tuza
+and Woeginger (2001). -/
+public theorem_wanted satDec_polyManyOneRed_chromaticNumberHFreeGraphs {h : ℕ}
+    (H : SimpleGraph (Fin h)) (hP₄ : ¬ H.IsIndContained (SimpleGraph.pathGraph 4))
+    (hP₁P₃ : ¬ H.IsIndContained (SimpleGraph.pathGraph 1 ⊕g SimpleGraph.pathGraph 3)) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (chromaticNumberHFreeGraphsDec H)
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticNumberHFreeGraphs

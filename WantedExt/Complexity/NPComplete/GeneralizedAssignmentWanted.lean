@@ -16,6 +16,7 @@ PROBLEM.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,16 +85,18 @@ noncomputable def generalizedAssignmentDec :
   | some i => decide (WellFormed i ∧ GeneralizedAssignmentFeasible i)
   | none => false
 
-/-- **GENERALIZED ASSIGNMENT is NP-complete.** The generalized assignment decision problem
-belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one
-reduction.
+/-- **GENERALIZED ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted generalizedAssignment_mem_NP :
+    generalizedAssignmentDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), GENERALIZED ASSIGNMENT PROBLEM. -/
-public theorem_wanted generalizedAssignment_npComplete :
-    generalizedAssignmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L generalizedAssignmentDec
+/-- **SAT reduces to GENERALIZED ASSIGNMENT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), GENERALIZED ASSIGNMENT PROBLEM. -/
+public theorem_wanted satDec_polyManyOneRed_generalizedAssignment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec generalizedAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedAssignment

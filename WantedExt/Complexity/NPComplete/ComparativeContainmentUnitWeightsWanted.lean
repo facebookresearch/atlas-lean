@@ -19,6 +19,7 @@ Johnson).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,17 @@ noncomputable def comparativeContainmentUnitWeightsDec :
   | some i => decide (WellFormed i ∧ ComparativeContainmentUnitWeightsFeasible i)
   | none => false
 
-/-- **COMPARATIVE CONTAINMENT with unit weights is NP-complete.** Source: Garey and Johnson
-(1979), [SP10], comment. -/
-public theorem_wanted comparativeContainmentUnitWeights_npComplete :
-    comparativeContainmentUnitWeightsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L comparativeContainmentUnitWeightsDec
+/-- **COMPARATIVE CONTAINMENT with unit weights belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted comparativeContainmentUnitWeights_mem_NP :
+    comparativeContainmentUnitWeightsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMPARATIVE CONTAINMENT with unit weights.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP10], comment. -/
+public theorem_wanted satDec_polyManyOneRed_comparativeContainmentUnitWeights :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec comparativeContainmentUnitWeightsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ComparativeContainmentUnitWeights

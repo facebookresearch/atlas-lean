@@ -21,6 +21,7 @@ S. Zhang, "Two simple algorithms for bin covering", Acta Cybernetica 14(1) (1999
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -108,12 +109,18 @@ noncomputable def dVectorCoveringDec :
   | some i => decide (WellFormed i ∧ DVectorCoveringFeasible i)
   | none => false
 
-/-- **D-VECTOR COVERING (list of vectors) is NP-complete.** Source: Crescenzi and Kann, MAXIMUM
-D-VECTOR COVERING; Assmann, Johnson, Kleitman and Leung (1984). -/
-public theorem_wanted dVectorCovering_npComplete :
-    dVectorCoveringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dVectorCoveringDec
+/-- **D-VECTOR COVERING (list of vectors) belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dVectorCovering_mem_NP :
+    dVectorCoveringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to D-VECTOR COVERING (list of vectors).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM D-VECTOR COVERING; Assmann,
+Johnson, Kleitman and Leung (1984). -/
+public theorem_wanted satDec_polyManyOneRed_dVectorCovering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dVectorCoveringDec
 
 end MetaMathlibExt.Complexity.NPComplete.DVectorCovering

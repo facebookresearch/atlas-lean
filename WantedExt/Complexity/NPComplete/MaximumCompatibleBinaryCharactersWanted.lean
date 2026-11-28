@@ -22,6 +22,7 @@ compatible).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -93,12 +94,18 @@ noncomputable def maximumCompatibleBinaryCharactersDec :
   | some i => decide (WellFormed i ∧ MaximumCompatibleBinaryCharactersFeasible i)
   | none => false
 
-/-- **MAXIMUM COMPATIBLE CHARACTER SET for binary characters is NP-complete.** Source: Day and
-Sankoff (1986); Estabrook, Johnson and McMorris (1976). -/
-public theorem_wanted maximumCompatibleBinaryCharacters_npComplete :
-    maximumCompatibleBinaryCharactersDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumCompatibleBinaryCharactersDec
+/-- **MAXIMUM COMPATIBLE CHARACTER SET for binary characters belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumCompatibleBinaryCharacters_mem_NP :
+    maximumCompatibleBinaryCharactersDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM COMPATIBLE CHARACTER SET for binary characters.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Day and Sankoff (1986); Estabrook, Johnson and McMorris
+(1976). -/
+public theorem_wanted satDec_polyManyOneRed_maximumCompatibleBinaryCharacters :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumCompatibleBinaryCharactersDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumCompatibleBinaryCharacters

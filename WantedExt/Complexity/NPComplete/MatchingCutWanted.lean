@@ -17,6 +17,7 @@ of maximum degree 4).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -80,11 +81,17 @@ noncomputable def matchingCutDec :
   | some i => decide (WellFormed i ∧ MatchingCutFeasible i)
   | none => false
 
-/-- **MATCHING CUT is NP-complete.** Source: Chvátal (1984). -/
-public theorem_wanted matchingCut_npComplete :
-    matchingCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L matchingCutDec
+/-- **MATCHING CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted matchingCut_mem_NP :
+    matchingCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MATCHING CUT.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Chvátal (1984). -/
+public theorem_wanted satDec_polyManyOneRed_matchingCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec matchingCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatchingCut

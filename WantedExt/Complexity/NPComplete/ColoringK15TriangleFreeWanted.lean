@@ -24,6 +24,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -86,12 +87,18 @@ noncomputable def coloringK15TriangleFreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs is NP-complete.** Source:
-Maffray and Preissmann (1996); Golovach, Johnson, Paulusma and Song (2017), Theorem 21(i).6. -/
-public theorem_wanted coloringK15TriangleFree_npComplete :
-    coloringK15TriangleFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L coloringK15TriangleFreeDec
+/-- **GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted coloringK15TriangleFree_mem_NP :
+    coloringK15TriangleFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Maffray and Preissmann (1996); Golovach, Johnson, Paulusma
+and Song (2017), Theorem 21(i).6. -/
+public theorem_wanted satDec_polyManyOneRed_coloringK15TriangleFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec coloringK15TriangleFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ColoringK15TriangleFree

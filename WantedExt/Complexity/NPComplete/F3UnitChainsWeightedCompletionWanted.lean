@@ -21,6 +21,7 @@ credited to Tanaev et al. (1994).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,18 @@ noncomputable def f3UnitChainsWeightedCompletionDec :
   | some i => decide (WellFormed i ∧ F3UnitChainsWeightedCompletionFeasible i)
   | none => false
 
-/-- **FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i` is NP-complete.** Source: Tanaev, Sotskov and
-Strusevich (1994), as recorded in the Brucker-Knust classification of scheduling problems. -/
-public theorem_wanted f3UnitChainsWeightedCompletion_npComplete :
-    f3UnitChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L f3UnitChainsWeightedCompletionDec
+/-- **FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted f3UnitChainsWeightedCompletion_mem_NP :
+    f3UnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Tanaev, Sotskov and Strusevich (1994), as recorded in the
+Brucker-Knust classification of scheduling problems. -/
+public theorem_wanted satDec_polyManyOneRed_f3UnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec f3UnitChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletion

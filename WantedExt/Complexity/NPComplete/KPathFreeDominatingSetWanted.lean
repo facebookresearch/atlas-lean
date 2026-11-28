@@ -16,6 +16,7 @@ Information Processing Letters 14 (1982), 228-232, doi:10.1016/0020-0190(82)9002
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,12 +83,17 @@ noncomputable def kPathFreeDominatingSetDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ KPathFreeDominatingSetFeasible k i)
   | none => false
 
-/-- **k-PATH-FREE DOMINATING SET is NP-complete for every fixed `k ≥ 2`.** Source:
-Bar-Yehuda and Vishkin (1982). -/
-public theorem_wanted kPathFreeDominatingSet_npComplete (k : ℕ) (_hk : 2 ≤ k) :
-    kPathFreeDominatingSetDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (kPathFreeDominatingSetDec k)
+/-- **k-PATH-FREE DOMINATING SET belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted kPathFreeDominatingSet_mem_NP (k : ℕ) (_hk : 2 ≤ k) :
+    kPathFreeDominatingSetDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to k-PATH-FREE DOMINATING SET for every fixed `k ≥ 2`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bar-Yehuda and Vishkin (1982). -/
+public theorem_wanted satDec_polyManyOneRed_kPathFreeDominatingSet (k : ℕ) (_hk : 2 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (kPathFreeDominatingSetDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.KPathFreeDominatingSet

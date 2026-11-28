@@ -20,6 +20,7 @@ doi:10.1016/0020-0190(76)90095-8.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -69,12 +70,18 @@ noncomputable def decisionTreeThreePositivesDec :
   | some i => decide (WellFormed i ∧ DecisionTree.DecisionTreeFeasible i)
   | none => false
 
-/-- **DECISION TREE (tests with at most three positives) is NP-complete.** Source: Garey and
-Johnson (1979), [MS15]; Hyafil and Rivest (1976). -/
-public theorem_wanted decisionTreeThreePositives_npComplete :
-    decisionTreeThreePositivesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L decisionTreeThreePositivesDec
+/-- **DECISION TREE (tests with at most three positives) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted decisionTreeThreePositives_mem_NP :
+    decisionTreeThreePositivesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DECISION TREE (tests with at most three positives).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MS15]; Hyafil and Rivest (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_decisionTreeThreePositives :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec decisionTreeThreePositivesDec
 
 end MetaMathlibExt.Complexity.NPComplete.DecisionTreeThreePositives

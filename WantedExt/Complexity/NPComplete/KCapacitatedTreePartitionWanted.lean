@@ -23,6 +23,7 @@ problems", SIAM Journal on Computing 24 (1995), 296-317, doi:10.1137/S0097539793
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -96,13 +97,18 @@ noncomputable def kCapacitatedTreePartitionDec :
   | some i => decide (WellFormed i ∧ KCapacitatedTreePartitionFeasible i)
   | none => false
 
-/-- **k-CAPACITATED TREE PARTITION is NP-complete.** Source: Crescenzi and Kann, MINIMUM
-K-CAPACITATED TREE PARTITION; Imielińska, Kalantari and Khachiyan (1993), as recorded by Goemans
-and Williamson (1995). -/
-public theorem_wanted kCapacitatedTreePartition_npComplete :
-    kCapacitatedTreePartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kCapacitatedTreePartitionDec
+/-- **k-CAPACITATED TREE PARTITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted kCapacitatedTreePartition_mem_NP :
+    kCapacitatedTreePartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to k-CAPACITATED TREE PARTITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM K-CAPACITATED TREE PARTITION;
+Imielińska, Kalantari and Khachiyan (1993), as recorded by Goemans and Williamson (1995). -/
+public theorem_wanted satDec_polyManyOneRed_kCapacitatedTreePartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kCapacitatedTreePartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.KCapacitatedTreePartition

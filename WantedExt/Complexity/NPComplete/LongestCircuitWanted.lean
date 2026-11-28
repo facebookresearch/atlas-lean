@@ -20,6 +20,7 @@ doi:10.1007/978-1-4684-2001-2_9 (HAMILTONIAN CIRCUIT is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -90,11 +91,17 @@ noncomputable def longestCircuitDec :
   | some i => decide (WellFormed i ∧ LongestCircuitFeasible i)
   | none => false
 
-/-- **LONGEST CIRCUIT is NP-complete.** Source: Garey and Johnson (1979), [ND28]; Karp (1972). -/
-public theorem_wanted longestCircuit_npComplete :
-    longestCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L longestCircuitDec
+/-- **LONGEST CIRCUIT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted longestCircuit_mem_NP :
+    longestCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LONGEST CIRCUIT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND28]; Karp (1972). -/
+public theorem_wanted satDec_polyManyOneRed_longestCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec longestCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.LongestCircuit

@@ -19,6 +19,7 @@ Information Processing Letters 73 (2000), 181-188, doi:10.1016/S0020-0190(00)000
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -101,11 +102,17 @@ noncomputable def intervalFilamentGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ IntervalFilamentGraphRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF INTERVAL FILAMENT GRAPHS is NP-complete.** Source: Pergel (2007). -/
-public theorem_wanted intervalFilamentGraphRecognition_npComplete :
-    intervalFilamentGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L intervalFilamentGraphRecognitionDec
+/-- **RECOGNITION OF INTERVAL FILAMENT GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted intervalFilamentGraphRecognition_mem_NP :
+    intervalFilamentGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF INTERVAL FILAMENT GRAPHS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Pergel (2007). -/
+public theorem_wanted satDec_polyManyOneRed_intervalFilamentGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec intervalFilamentGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition

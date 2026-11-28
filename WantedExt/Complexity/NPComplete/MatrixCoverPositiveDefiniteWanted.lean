@@ -19,6 +19,7 @@ comparison `≤ K` of the parent module `MatrixCoverWanted` (see its docstring).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,12 +74,17 @@ noncomputable def matrixCoverPositiveDefiniteDec :
   | some i => decide (WellFormed i ∧ MatrixCoverFeasible i)
   | none => false
 
-/-- **MATRIX COVER with a positive definite matrix is NP-complete.** Source: Garey and Johnson
-(1979), [MS13], comment. -/
-public theorem_wanted matrixCoverPositiveDefinite_npComplete :
-    matrixCoverPositiveDefiniteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L matrixCoverPositiveDefiniteDec
+/-- **MATRIX COVER with a positive definite matrix belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted matrixCoverPositiveDefinite_mem_NP :
+    matrixCoverPositiveDefiniteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MATRIX COVER with a positive definite matrix.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MS13], comment. -/
+public theorem_wanted satDec_polyManyOneRed_matrixCoverPositiveDefinite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec matrixCoverPositiveDefiniteDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatrixCoverPositiveDefinite

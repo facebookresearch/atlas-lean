@@ -20,6 +20,7 @@ vertex-disjoint version).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -90,12 +91,18 @@ noncomputable def edgeDisjointPathsPlanarDec :
   | some i => decide (WellFormed i ∧ EdgeDisjointPathsPlanarFeasible i)
   | none => false
 
-/-- **EDGE-DISJOINT PATHS in planar graphs is NP-complete.** Source: Middendorf and Pfeiffer
-(1993); Garey and Johnson (1979), [ND40] (vertex-disjoint version). -/
-public theorem_wanted edgeDisjointPathsPlanar_npComplete :
-    edgeDisjointPathsPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L edgeDisjointPathsPlanarDec
+/-- **EDGE-DISJOINT PATHS in planar graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted edgeDisjointPathsPlanar_mem_NP :
+    edgeDisjointPathsPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EDGE-DISJOINT PATHS in planar graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Middendorf and Pfeiffer (1993); Garey and Johnson (1979),
+[ND40] (vertex-disjoint version). -/
+public theorem_wanted satDec_polyManyOneRed_edgeDisjointPathsPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec edgeDisjointPathsPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.EdgeDisjointPathsPlanar

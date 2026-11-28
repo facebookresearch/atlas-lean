@@ -16,6 +16,7 @@ ISOMORPHISM.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,16 +101,18 @@ noncomputable def inducedSubgraphIsomorphismDec :
   | some i => decide (WellFormed i ∧ InducedSubgraphIsomorphismFeasible i)
   | none => false
 
-/-- **INDUCED SUBGRAPH ISOMORPHISM is NP-complete.** The decision problem INDUCED SUBGRAPH
-ISOMORPHISM is in NP, and every decision problem in NP reduces to it by a polynomial-time
-many-one reduction.
+/-- **INDUCED SUBGRAPH ISOMORPHISM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted inducedSubgraphIsomorphism_mem_NP :
+    inducedSubgraphIsomorphismDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), INDUCED SUBGRAPH ISOMORPHISM. -/
-public theorem_wanted inducedSubgraphIsomorphism_npComplete :
-    inducedSubgraphIsomorphismDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L inducedSubgraphIsomorphismDec
+/-- **CLIQUE reduces to INDUCED SUBGRAPH ISOMORPHISM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), INDUCED SUBGRAPH ISOMORPHISM. -/
+public theorem_wanted cliqueDec_polyManyOneRed_inducedSubgraphIsomorphism :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec inducedSubgraphIsomorphismDec
 
 end MetaMathlibExt.Complexity.NPComplete.InducedSubgraphIsomorphism

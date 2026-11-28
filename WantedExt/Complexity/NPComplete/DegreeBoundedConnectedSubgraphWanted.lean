@@ -22,6 +22,7 @@ M. Yannakakis, "Edge-deletion problems", SIAM Journal on Computing 10 (1981),
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -89,12 +90,18 @@ noncomputable def degreeBoundedConnectedSubgraphDec :
   | some i => decide (WellFormed i ∧ DegreeBoundedConnectedSubgraphFeasible i)
   | none => false
 
-/-- **DEGREE-BOUNDED CONNECTED SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979),
-[GT26]; Yannakakis (1978), Theorem 9; Yannakakis (1981). -/
-public theorem_wanted degreeBoundedConnectedSubgraph_npComplete :
-    degreeBoundedConnectedSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L degreeBoundedConnectedSubgraphDec
+/-- **DEGREE-BOUNDED CONNECTED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted degreeBoundedConnectedSubgraph_mem_NP :
+    degreeBoundedConnectedSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEGREE-BOUNDED CONNECTED SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT26]; Yannakakis (1978),
+Theorem 9; Yannakakis (1981). -/
+public theorem_wanted satDec_polyManyOneRed_degreeBoundedConnectedSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec degreeBoundedConnectedSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraph

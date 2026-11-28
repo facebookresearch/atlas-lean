@@ -19,6 +19,7 @@ the ACM 23 (1976), 502-510, doi:10.1145/321958.321971.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -119,12 +120,17 @@ noncomputable def codeGenerationOnAOneRegisterMachineDec :
   | some i => decide (WellFormed i ∧ CodeGenerationOnAOneRegisterMachineFeasible i)
   | none => false
 
-/-- **CODE GENERATION ON A ONE-REGISTER MACHINE is NP-complete.** Source: Garey and Johnson
-(1979), [PO4]; Bruno and Sethi (1976). -/
-public theorem_wanted codeGenerationOnAOneRegisterMachine_npComplete :
-    codeGenerationOnAOneRegisterMachineDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L codeGenerationOnAOneRegisterMachineDec
+/-- **CODE GENERATION ON A ONE-REGISTER MACHINE belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted codeGenerationOnAOneRegisterMachine_mem_NP :
+    codeGenerationOnAOneRegisterMachineDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CODE GENERATION ON A ONE-REGISTER MACHINE.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO4]; Bruno and Sethi (1976). -/
+public theorem_wanted satDec_polyManyOneRed_codeGenerationOnAOneRegisterMachine :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec codeGenerationOnAOneRegisterMachineDec
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationOnAOneRegisterMachine

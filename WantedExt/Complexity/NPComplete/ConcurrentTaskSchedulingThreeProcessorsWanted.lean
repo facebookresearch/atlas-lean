@@ -25,6 +25,7 @@ degree `1`) and [SS10] RESOURCE CONSTRAINED SCHEDULING (the model with precedenc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def concurrentTaskSchedulingThreeProcessorsDec :
   | some i => decide (WellFormed i ∧ PrecedenceFeasible i)
   | none => false
 
-/-- **CONCURRENT TASK SCHEDULING ON THREE PROCESSORS is NP-complete.** Source: Lloyd (1981);
-Garey and Johnson (1979), [SS9] (every degree `1`), [SS10]. -/
-public theorem_wanted concurrentTaskSchedulingThreeProcessors_npComplete :
-    concurrentTaskSchedulingThreeProcessorsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L concurrentTaskSchedulingThreeProcessorsDec
+/-- **CONCURRENT TASK SCHEDULING ON THREE PROCESSORS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted concurrentTaskSchedulingThreeProcessors_mem_NP :
+    concurrentTaskSchedulingThreeProcessorsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONCURRENT TASK SCHEDULING ON THREE PROCESSORS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lloyd (1981); Garey and Johnson (1979), [SS9] (every degree
+`1`), [SS10]. -/
+public theorem_wanted satDec_polyManyOneRed_concurrentTaskSchedulingThreeProcessors :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec concurrentTaskSchedulingThreeProcessorsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessors

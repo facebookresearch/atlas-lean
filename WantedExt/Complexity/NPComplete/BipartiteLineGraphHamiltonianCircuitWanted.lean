@@ -21,6 +21,7 @@ graphs", Information Processing Letters 46 (1993), 21-26, doi:10.1016/0020-0190(
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,17 @@ noncomputable def bipartiteLineGraphHamiltonianCircuitDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on line graphs of bipartite graphs is NP-complete.** Source: Garey
-and Johnson (1979), [GT37]; Lai and Wei (1993). -/
-public theorem_wanted bipartiteLineGraphHamiltonianCircuit_npComplete :
-    bipartiteLineGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bipartiteLineGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT on line graphs of bipartite graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted bipartiteLineGraphHamiltonianCircuit_mem_NP :
+    bipartiteLineGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on line graphs of bipartite graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Lai and Wei (1993). -/
+public theorem_wanted satDec_polyManyOneRed_bipartiteLineGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bipartiteLineGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.BipartiteLineGraphHamiltonianCircuit

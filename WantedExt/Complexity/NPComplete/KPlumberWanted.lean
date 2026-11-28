@@ -16,6 +16,7 @@ Theoretical Computer Science 313 (2004), 473-484, doi:10.1016/j.tcs.2002.12.002.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -108,11 +109,17 @@ noncomputable def kPlumberDec :
   | some i => decide (WellFormed i ∧ KPlumberFeasible i)
   | none => false
 
-/-- **KPLUMBER is NP-complete.** Source: Král', Majerech, Sgall, Tichý and Woeginger (2004). -/
-public theorem_wanted kPlumber_npComplete :
-    kPlumberDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kPlumberDec
+/-- **KPLUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted kPlumber_mem_NP :
+    kPlumberDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KPLUMBER.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Král', Majerech, Sgall, Tichý and Woeginger (2004). -/
+public theorem_wanted satDec_polyManyOneRed_kPlumber :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kPlumberDec
 
 end MetaMathlibExt.Complexity.NPComplete.KPlumber

@@ -25,6 +25,7 @@ reference to Picouleau (1994).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,19 @@ noncomputable def hamiltonianCircuitPlanarRegularDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on planar `k`-regular graphs is NP-complete for `k = 4` and `k = 5`.**
-Source: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent problem). -/
-public theorem_wanted hamiltonianCircuitPlanarRegular_npComplete (k : ℕ) (_hk : k = 4 ∨ k = 5) :
-    hamiltonianCircuitPlanarRegularDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (hamiltonianCircuitPlanarRegularDec k)
+/-- **HAMILTONIAN CIRCUIT on planar `k`-regular graphs belongs to NP for `k = 4` and `k = 5`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitPlanarRegular_mem_NP (k : ℕ) (_hk : k = 4 ∨ k = 5) :
+    hamiltonianCircuitPlanarRegularDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on planar `k`-regular graphs for `k = 4` and `k = 5`.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent
+problem). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitPlanarRegular (k : ℕ)
+    (_hk : k = 4 ∨ k = 5) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (hamiltonianCircuitPlanarRegularDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarRegular

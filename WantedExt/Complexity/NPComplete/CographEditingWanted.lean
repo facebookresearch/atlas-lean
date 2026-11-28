@@ -16,6 +16,7 @@ Editing", Theoretical Computer Science 461 (2012), 45-54, doi:10.1016/j.tcs.2011
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -77,11 +78,17 @@ noncomputable def cographEditingDec :
   | some i => decide (WellFormed i ∧ CographEditingFeasible i)
   | none => false
 
-/-- **COGRAPH EDITING is NP-complete.** Source: Liu, Wang, Guo and Chen (2012). -/
-public theorem_wanted cographEditing_npComplete :
-    cographEditingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cographEditingDec
+/-- **COGRAPH EDITING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted cographEditing_mem_NP :
+    cographEditingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COGRAPH EDITING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Liu, Wang, Guo and Chen (2012). -/
+public theorem_wanted satDec_polyManyOneRed_cographEditing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cographEditingDec
 
 end MetaMathlibExt.Complexity.NPComplete.CographEditing

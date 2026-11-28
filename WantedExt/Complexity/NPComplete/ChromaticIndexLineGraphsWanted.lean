@@ -22,6 +22,7 @@ graphs: "N [28]", and Section 3: "L. Cai and J. A. Ellis proved that deciding wh
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
@@ -84,12 +85,18 @@ noncomputable def chromaticIndexLineGraphsDec :
   | some i => decide (WellFormed i ∧ EdgeColoringFeasible i)
   | none => false
 
-/-- **CHROMATIC INDEX on line graphs is NP-complete.** Source: Cai and Ellis (1991); de Figueiredo,
-de Melo, Sasaki and Silva (2022), Table 1 and Section 3. -/
-public theorem_wanted chromaticIndexLineGraphs_npComplete :
-    chromaticIndexLineGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chromaticIndexLineGraphsDec
+/-- **CHROMATIC INDEX on line graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted chromaticIndexLineGraphs_mem_NP :
+    chromaticIndexLineGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHROMATIC INDEX on line graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cai and Ellis (1991); de Figueiredo, de Melo, Sasaki and
+Silva (2022), Table 1 and Section 3. -/
+public theorem_wanted satDec_polyManyOneRed_chromaticIndexLineGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chromaticIndexLineGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticIndexLineGraphs

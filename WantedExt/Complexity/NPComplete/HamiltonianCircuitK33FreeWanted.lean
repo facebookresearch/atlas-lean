@@ -22,6 +22,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1 (row K3,3-FREE*, column HAM CIR: "N [GJ]"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,13 +81,18 @@ noncomputable def hamiltonianCircuitK33FreeDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT for K₃,₃-free graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37], comment; Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1.
--/
-public theorem_wanted hamiltonianCircuitK33Free_npComplete :
-    hamiltonianCircuitK33FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitK33FreeDec
+/-- **HAMILTONIAN CIRCUIT for K₃,₃-free graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitK33Free_mem_NP :
+    hamiltonianCircuitK33FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT for K₃,₃-free graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37], comment; Johnson (1985),
+Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitK33Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitK33FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitK33Free

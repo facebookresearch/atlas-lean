@@ -19,6 +19,7 @@ control via adding voters in the unique-winner model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.Order.Field.Rat
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -108,14 +109,20 @@ noncomputable def copelandConstructiveControlByAddingVotersDec (α : ℚ) :
   | some i => decide (WellFormed i ∧ CopelandConstructiveControlByAddingVotersFeasible α i)
   | none => false
 
-/-- **COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS is NP-complete for every rational
-`0 ≤ α ≤ 1`.** Source: Faliszewski, Hemaspaandra, Hemaspaandra and Rothe (2009),
-Theorem 4.17. -/
-public theorem_wanted copelandConstructiveControlByAddingVoters_npComplete (α : ℚ) (h₀ : 0 ≤ α)
+/-- **COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS belongs to NP for every rational `0 ≤ α ≤
+1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted copelandConstructiveControlByAddingVoters_mem_NP (α : ℚ) (h₀ : 0 ≤ α)
     (h₁ : α ≤ 1) :
-    copelandConstructiveControlByAddingVotersDec α ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (copelandConstructiveControlByAddingVotersDec α)
+    copelandConstructiveControlByAddingVotersDec α ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS for every rational `0 ≤ α ≤
+1`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Faliszewski, Hemaspaandra, Hemaspaandra and Rothe (2009),
+Theorem 4.17. -/
+public theorem_wanted satDec_polyManyOneRed_copelandConstructiveControlByAddingVoters (α : ℚ)
+    (h₀ : 0 ≤ α) (h₁ : α ≤ 1) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (copelandConstructiveControlByAddingVotersDec α)
 
 end MetaMathlibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVoters

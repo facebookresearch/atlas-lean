@@ -15,6 +15,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), CONNECTED 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,16 +83,18 @@ noncomputable def connectedDominatingSetDec :
   | some i => decide (WellFormed i ∧ ConnectedDominatingSetFeasible i)
   | none => false
 
-/-- **CONNECTED DOMINATING SET is NP-complete.** The decision problem CONNECTED DOMINATING SET
-belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one
-reduction.
+/-- **CONNECTED DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted connectedDominatingSet_mem_NP :
+    connectedDominatingSetDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability* (1979), CONNECTED DOMINATING SET. -/
-public theorem_wanted connectedDominatingSet_npComplete :
-    connectedDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedDominatingSetDec
+/-- **VERTEX COVER reduces to CONNECTED DOMINATING SET.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), CONNECTED DOMINATING SET. -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_connectedDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec connectedDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSet

@@ -19,6 +19,7 @@ sense).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def kRelevancyDec :
   | some i => decide (WellFormed i ∧ KRelevancyFeasible i)
   | none => false
 
-/-- **K-RELEVANCY is NP-complete.** Source: Garey and Johnson (1979), [MP7]; Reiss and Dobkin
-(1976). -/
-public theorem_wanted kRelevancy_npComplete :
-    kRelevancyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kRelevancyDec
+/-- **K-RELEVANCY belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted kRelevancy_mem_NP :
+    kRelevancyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-RELEVANCY.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP7]; Reiss and Dobkin (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_kRelevancy :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kRelevancyDec
 
 end MetaMathlibExt.Complexity.NPComplete.KRelevancy

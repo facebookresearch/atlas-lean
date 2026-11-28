@@ -23,6 +23,7 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/ (single machine problems:
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,12 +103,18 @@ noncomputable def chainsUnitTaskTardinessDec :
   | some i => decide (WellFormed i ∧ PrecedenceUnitTaskTardinessFeasible i)
   | none => false
 
-/-- **SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times is NP-complete.**
-Source: Leung and Young (1990) (NP-hardness); Lenstra and Rinnooy Kan (1980). -/
-public theorem_wanted chainsUnitTaskTardiness_npComplete :
-    chainsUnitTaskTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsUnitTaskTardinessDec
+/-- **SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsUnitTaskTardiness_mem_NP :
+    chainsUnitTaskTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Leung and Young (1990) (NP-hardness); Lenstra and Rinnooy
+Kan (1980). -/
+public theorem_wanted satDec_polyManyOneRed_chainsUnitTaskTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsUnitTaskTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitTaskTardiness

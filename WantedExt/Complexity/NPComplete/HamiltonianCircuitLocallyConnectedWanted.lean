@@ -19,6 +19,7 @@ locally connected graphs with bounded vertex degree", Discrete Applied Mathemati
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def hamiltonianCircuitLocallyConnectedDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on locally connected graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT37]; Gordon, Orlovich, Potts and Strusevich (2011). -/
-public theorem_wanted hamiltonianCircuitLocallyConnected_npComplete :
-    hamiltonianCircuitLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitLocallyConnectedDec
+/-- **HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitLocallyConnected_mem_NP :
+    hamiltonianCircuitLocallyConnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on locally connected graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Gordon, Orlovich, Potts
+and Strusevich (2011). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnected

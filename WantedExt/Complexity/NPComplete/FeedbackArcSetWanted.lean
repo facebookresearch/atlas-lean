@@ -16,6 +16,7 @@ Karp, "Reducibility among combinatorial problems" (1972).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,17 +86,19 @@ noncomputable def feedbackArcSetDec :
   | some i => decide (WellFormed i ∧ FeedbackArcSetFeasible i)
   | none => false
 
-/-- **FEEDBACK ARC SET is NP-complete.** The decision problem FEEDBACK ARC SET belongs to NP, and
-every decision problem in NP reduces to FEEDBACK ARC SET by a polynomial-time many-one
-reduction.
+/-- **FEEDBACK ARC SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted feedbackArcSet_mem_NP :
+    feedbackArcSetDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), FEEDBACK ARC SET; R. M. Karp, "Reducibility among combinatorial
-problems" (1972). -/
-public theorem_wanted feedbackArcSet_npComplete :
-    feedbackArcSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackArcSetDec
+/-- **SAT reduces to FEEDBACK ARC SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), FEEDBACK ARC SET; R. M. Karp, "Reducibility among combinatorial problems"
+(1972). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackArcSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackArcSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackArcSet

@@ -16,6 +16,7 @@ J. Kölker, "Kurodoko is NP-complete", Journal of Information Processing 20(3) (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,12 +104,18 @@ noncomputable def kurodokoDec :
   | some i => decide (WellFormed i ∧ KurodokoFeasible i)
   | none => false
 
-/-- **KURODOKO (KUROMASU) is NP-complete.** Source: Kölker (2012), Theorem 2 (membership,
-with `w` and `h` in binary) and Theorem 3 (hardness: a reduction from one-in-three SAT). -/
-public theorem_wanted kurodoko_npComplete :
-    kurodokoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kurodokoDec
+/-- **KURODOKO (KUROMASU) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kurodoko_mem_NP :
+    kurodokoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KURODOKO (KUROMASU).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Kölker (2012), Theorem 2 (membership, with `w` and `h` in
+binary) and Theorem 3 (hardness: a reduction from one-in-three SAT). -/
+public theorem_wanted satDec_polyManyOneRed_kurodoko :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kurodokoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Kurodoko

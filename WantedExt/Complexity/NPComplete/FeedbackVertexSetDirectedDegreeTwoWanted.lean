@@ -20,6 +20,7 @@ arXiv:2605.11407 (2026), Corollary 3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -101,12 +102,18 @@ noncomputable def feedbackVertexSetDirectedDegreeTwoDec :
   | some i => decide (WellFormed i ∧ FeedbackVertexSetDirectedFeasible i)
   | none => false
 
-/-- **FEEDBACK VERTEX SET is NP-complete on digraphs with in- and out-degree at most 2.**
-Source: Garey and Johnson (1979), [GT7], comment; Bai, Cao and Xiao (2026), Corollary 3. -/
-public theorem_wanted feedbackVertexSetDirectedDegreeTwo_npComplete :
-    feedbackVertexSetDirectedDegreeTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackVertexSetDirectedDegreeTwoDec
+/-- **FEEDBACK VERTEX SET belongs to NP on digraphs with in- and out-degree at most 2.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetDirectedDegreeTwo_mem_NP :
+    feedbackVertexSetDirectedDegreeTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on digraphs with in- and out-degree at most 2.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7], comment; Bai, Cao and Xiao
+(2026), Corollary 3. -/
+public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetDirectedDegreeTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetDirectedDegreeTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwo

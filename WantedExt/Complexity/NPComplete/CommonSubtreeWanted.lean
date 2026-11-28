@@ -20,6 +20,7 @@ doi:10.1007/3-540-58325-4_205).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -90,12 +91,18 @@ noncomputable def commonSubtreeDec :
   | some i => decide (WellFormed i ∧ CommonSubtreeFeasible i)
   | none => false
 
-/-- **COMMON SUBTREE is NP-complete.** Source: Crescenzi and Kann, MAXIMUM COMMON SUBTREE;
-Akutsu and Halldórsson (2000). -/
-public theorem_wanted commonSubtree_npComplete :
-    commonSubtreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L commonSubtreeDec
+/-- **COMMON SUBTREE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted commonSubtree_mem_NP :
+    commonSubtreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMMON SUBTREE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM COMMON SUBTREE; Akutsu and
+Halldórsson (2000). -/
+public theorem_wanted satDec_polyManyOneRed_commonSubtree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec commonSubtreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.CommonSubtree

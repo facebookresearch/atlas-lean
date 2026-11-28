@@ -20,6 +20,7 @@ digraph", J. Graph Theory 46 (2004), 227-240, doi:10.1002/jgt.20003.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -98,12 +99,18 @@ noncomputable def cutIntoAcyclicSubgraphsDec :
   | some i => decide (WellFormed i ∧ CutIntoAcyclicSubgraphsFeasible i)
   | none => false
 
-/-- **CUT INTO ACYCLIC SUBGRAPHS is NP-complete.** Source: Johnson (1982), problem [7] (Gács);
-Bokal, Fijavž, Juvan, Kayll and Mohar (2004). -/
-public theorem_wanted cutIntoAcyclicSubgraphs_npComplete :
-    cutIntoAcyclicSubgraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cutIntoAcyclicSubgraphsDec
+/-- **CUT INTO ACYCLIC SUBGRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cutIntoAcyclicSubgraphs_mem_NP :
+    cutIntoAcyclicSubgraphsDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to CUT INTO ACYCLIC SUBGRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1982), problem [7] (Gács); Bokal, Fijavž, Juvan,
+Kayll and Mohar (2004). -/
+public theorem_wanted sat3Dec_polyManyOneRed_cutIntoAcyclicSubgraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec cutIntoAcyclicSubgraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.CutIntoAcyclicSubgraphs

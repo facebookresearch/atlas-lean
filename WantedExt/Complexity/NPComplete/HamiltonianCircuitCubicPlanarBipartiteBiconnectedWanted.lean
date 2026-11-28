@@ -21,6 +21,7 @@ problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -79,12 +80,18 @@ noncomputable def hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT is NP-complete on 2-connected cubic planar bipartite graphs.** Source:
-Akiyama, Nishizeki and Saito (1980); Garey and Johnson (1979), [GT37]. -/
-public theorem_wanted hamiltonianCircuitCubicPlanarBipartiteBiconnected_npComplete :
-    hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec
+/-- **HAMILTONIAN CIRCUIT belongs to NP on 2-connected cubic planar bipartite graphs.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitCubicPlanarBipartiteBiconnected_mem_NP :
+    hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on 2-connected cubic planar bipartite graphs.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Akiyama, Nishizeki and Saito (1980); Garey and Johnson
+(1979), [GT37]. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitCubicPlanarBipartiteBiconnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitCubicPlanarBipartiteBiconnected

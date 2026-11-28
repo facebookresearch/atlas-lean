@@ -22,6 +22,7 @@ Urbana-Champaign (1978), hdl:2142/74046 (records the result as Booth's, Problem 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -98,12 +99,17 @@ noncomputable def consecutiveOnesMatrixAugmentationDec :
   | some i => decide (WellFormed i ∧ ConsecutiveOnesMatrixAugmentationFeasible i)
   | none => false
 
-/-- **CONSECUTIVE ONES MATRIX AUGMENTATION is NP-complete.** Source: Garey and Johnson (1979),
-[SR16]; Booth (1975). -/
-public theorem_wanted consecutiveOnesMatrixAugmentation_npComplete :
-    consecutiveOnesMatrixAugmentationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L consecutiveOnesMatrixAugmentationDec
+/-- **CONSECUTIVE ONES MATRIX AUGMENTATION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted consecutiveOnesMatrixAugmentation_mem_NP :
+    consecutiveOnesMatrixAugmentationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONSECUTIVE ONES MATRIX AUGMENTATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR16]; Booth (1975). -/
+public theorem_wanted satDec_polyManyOneRed_consecutiveOnesMatrixAugmentation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec consecutiveOnesMatrixAugmentationDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentation

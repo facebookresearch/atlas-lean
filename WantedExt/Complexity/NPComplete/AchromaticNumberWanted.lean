@@ -16,6 +16,7 @@ Farber et al., "The achromatic number of graphs" (1986).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,16 +83,19 @@ noncomputable def achromaticNumberDec :
   | some i => decide (WellFormed i ∧ AchromaticNumberFeasible i)
   | none => false
 
-/-- **ACHROMATIC NUMBER is NP-complete.** The ACHROMATIC NUMBER decision problem belongs to NP, and
-every decision problem in NP has a polynomial-time many-one reduction to it.
+/-- **ACHROMATIC NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted achromaticNumber_mem_NP :
+    achromaticNumberDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers
-and Intractability* (1979), ACHROMATIC NUMBER; M. Farber et al., "The achromatic number of
-graphs" (1986). -/
-public theorem_wanted achromaticNumber_npComplete :
-    achromaticNumberDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L achromaticNumberDec
+/-- **SAT reduces to ACHROMATIC NUMBER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), ACHROMATIC NUMBER; M. Farber et al., "The achromatic number of graphs"
+(1986). -/
+public theorem_wanted satDec_polyManyOneRed_achromaticNumber :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec achromaticNumberDec
 
 end MetaMathlibExt.Complexity.NPComplete.AchromaticNumber

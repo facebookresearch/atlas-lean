@@ -2,6 +2,22 @@
 
 The decision problem FEEDBACK ARC SET on edge digraphs belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [FEEDBACK ARC SET on edge digraphs belongs to NP](feedback-arc-set-edge-digraph-mem-np.md), and [SAT reduces to FEEDBACK ARC SET on edge digraphs](sat-dec-poly-many-one-red-feedback-arc-s-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [FEEDBACK ARC SET on edge digraphs as a decision problem](feedback-arc-set-edge-digraph-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [FEEDBACK ARC SET on edge digraphs belongs to NP](feedback-arc-set-edge-digraph-mem-np.md)
+- [SAT reduces to FEEDBACK ARC SET on edge digraphs](sat-dec-poly-many-one-red-feedback-arc-s-2.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT8] FEEDBACK ARC SET, comment on p. 192 ("for edge digraphs [Gavril, 1977a]").

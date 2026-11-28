@@ -19,6 +19,7 @@ doi:10.1016/j.ipl.2019.02.006 (arXiv:1810.04379), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,19 @@ noncomputable def chromaticIndexRegularComparabilityDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ ChromaticIndexRegular.ChromaticIndexRegularFeasible k i)
   | none => false
 
-/-- **CHROMATIC INDEX of k-regular comparability graphs is NP-complete for every fixed
-`k ≥ 3`.** Source: Cai and Ellis (1991); Galby, Lima, Paulusma and Ries (2019). -/
-public theorem_wanted chromaticIndexRegularComparability_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    chromaticIndexRegularComparabilityDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (chromaticIndexRegularComparabilityDec k)
+/-- **CHROMATIC INDEX of k-regular comparability graphs belongs to NP for every fixed `k ≥ 3`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chromaticIndexRegularComparability_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    chromaticIndexRegularComparabilityDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHROMATIC INDEX of k-regular comparability graphs for every fixed `k ≥ 3`.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cai and Ellis (1991); Galby, Lima, Paulusma and Ries
+(2019). -/
+public theorem_wanted satDec_polyManyOneRed_chromaticIndexRegularComparability (k : ℕ)
+    (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (chromaticIndexRegularComparabilityDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticIndexRegularComparability

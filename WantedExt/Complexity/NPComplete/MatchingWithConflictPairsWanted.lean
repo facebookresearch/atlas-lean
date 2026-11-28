@@ -17,6 +17,7 @@ doi:10.1016/j.dam.2010.12.016.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,17 @@ noncomputable def matchingWithConflictPairsDec :
   | some i => decide (WellFormed i ∧ MatchingWithConflictPairsFeasible i)
   | none => false
 
-/-- **MATCHING WITH CONFLICT PAIRS is NP-complete.** Source: Darmann, Pferschy, Schauer and
-Woeginger (2011). -/
-public theorem_wanted matchingWithConflictPairs_npComplete :
-    matchingWithConflictPairsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L matchingWithConflictPairsDec
+/-- **MATCHING WITH CONFLICT PAIRS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted matchingWithConflictPairs_mem_NP :
+    matchingWithConflictPairsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MATCHING WITH CONFLICT PAIRS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Darmann, Pferschy, Schauer and Woeginger (2011). -/
+public theorem_wanted satDec_polyManyOneRed_matchingWithConflictPairs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec matchingWithConflictPairsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MatchingWithConflictPairs

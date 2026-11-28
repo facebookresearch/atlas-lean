@@ -28,6 +28,7 @@ machines).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -126,15 +127,19 @@ noncomputable def mpmParallelTwoMachinesUnitChainsWeightedCompletionDec :
     decide (WellFormed i ∧ MPMParallelTwoMachinesUnitChainsWeightedCompletionFeasible i)
   | none => false
 
-/-- **`PMPM2|chains; p_i=1|Σw_iC_i` is NP-complete.** Source: Timkovsky (2003), via the case
-`μᵢ = {M₁, M₂}`, and Timkovsky (1998), as recorded in Brucker and Knust's classification;
-Brucker (2007), Chapter 10. -/
-public theorem_wanted mpmParallelTwoMachinesUnitChainsWeightedCompletion_npComplete :
-    mpmParallelTwoMachinesUnitChainsWeightedCompletionDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L
-            mpmParallelTwoMachinesUnitChainsWeightedCompletionDec
+/-- **`PMPM2|chains; p_i=1|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted mpmParallelTwoMachinesUnitChainsWeightedCompletion_mem_NP :
+    mpmParallelTwoMachinesUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM2|chains; p_i=1|Σw_iC_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003), via the case `μᵢ = {M₁, M₂}`, and
+Timkovsky (1998), as recorded in Brucker and Knust's classification; Brucker (2007), Chapter 10.
+-/
+public theorem_wanted satDec_polyManyOneRed_mpmParallelTwoMachinesUnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmParallelTwoMachinesUnitChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion

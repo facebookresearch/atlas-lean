@@ -18,6 +18,7 @@ Applied Mathematics 113 (2001), 59-72, doi:10.1016/S0166-218X(00)00387-5.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Algebra.Order.Group.Int
@@ -93,12 +94,18 @@ noncomputable def l21LabelingDec :
   | some i => decide (WellFormed i ∧ L21LabelingFeasible i)
   | none => false
 
-/-- **L(2,1)-LABELING is NP-complete.** Source: Griggs and Yeh (1992); Fiala, Kloks and
-Kratochvíl (2001). -/
-public theorem_wanted l21Labeling_npComplete :
-    l21LabelingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L l21LabelingDec
+/-- **L(2,1)-LABELING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted l21Labeling_mem_NP :
+    l21LabelingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to L(2,1)-LABELING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Griggs and Yeh (1992); Fiala, Kloks and Kratochvíl (2001).
+-/
+public theorem_wanted satDec_polyManyOneRed_l21Labeling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec l21LabelingDec
 
 end MetaMathlibExt.Complexity.NPComplete.L21Labeling

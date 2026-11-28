@@ -21,6 +21,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "hamilt
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def cliqueHamiltonianDec :
   | some i => decide (WellFormed i ∧ CliqueHamiltonianFeasible i)
   | none => false
 
-/-- **CLIQUE on Hamiltonian graphs is NP-complete.** Source: Cavallaro (2019), Theorem 6.2;
-Garey and Johnson (1979), [GT19] (parent problem). -/
-public theorem_wanted cliqueHamiltonian_npComplete :
-    cliqueHamiltonianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueHamiltonianDec
+/-- **CLIQUE on Hamiltonian graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueHamiltonian_mem_NP :
+    cliqueHamiltonianDec ∈ Cslib.Complexity.NP
+
+/-- **CLIQUE reduces to CLIQUE on Hamiltonian graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cavallaro (2019), Theorem 6.2; Garey and Johnson (1979),
+[GT19] (parent problem). -/
+public theorem_wanted cliqueDec_polyManyOneRed_cliqueHamiltonian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec cliqueHamiltonianDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueHamiltonian

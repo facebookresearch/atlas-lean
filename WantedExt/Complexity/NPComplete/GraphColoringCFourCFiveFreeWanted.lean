@@ -25,6 +25,7 @@ doi:10.1002/jgt.22028, arXiv:1407.1482, Theorem 21 (i) 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -88,13 +89,19 @@ noncomputable def graphColoringCFourCFiveFreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY ON (C₄, C₅)-FREE GRAPHS is NP-complete.** Source: Garey and Johnson
-(1979), [GT4]; Král', Kratochvíl, Tuza, and Woeginger (2001); Kamiński and Lozin (2007);
-Golovach, Johnson, Paulusma, and Song (2017), Theorem 21 (i) 1. -/
-public theorem_wanted graphColoringCFourCFiveFree_npComplete :
-    graphColoringCFourCFiveFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphColoringCFourCFiveFreeDec
+/-- **GRAPH K-COLORABILITY ON (C₄, C₅)-FREE GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted graphColoringCFourCFiveFree_mem_NP :
+    graphColoringCFourCFiveFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY ON (C₄, C₅)-FREE GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Král', Kratochvíl, Tuza,
+and Woeginger (2001); Kamiński and Lozin (2007); Golovach, Johnson, Paulusma, and Song (2017),
+Theorem 21 (i) 1. -/
+public theorem_wanted satDec_polyManyOneRed_graphColoringCFourCFiveFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphColoringCFourCFiveFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphColoringCFourCFiveFree

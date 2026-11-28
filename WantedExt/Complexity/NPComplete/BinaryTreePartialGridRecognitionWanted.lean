@@ -23,6 +23,7 @@ ISGCI, class "binary tree ∩ partial grid" (gc_848), problem Recognition, NP-co
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def binaryTreePartialGridRecognitionDec :
     decide (WellFormed i ∧ UnitLengthTreeGridEmbedding.UnitLengthTreeGridEmbeddingFeasible i)
   | none => false
 
-/-- **BINARY TREE ∩ PARTIAL GRID RECOGNITION is NP-complete.** Source: Gregori (1989); de Sá,
-da Fonseca, Machado and de Figueiredo (2011). -/
-public theorem_wanted binaryTreePartialGridRecognition_npComplete :
-    binaryTreePartialGridRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L binaryTreePartialGridRecognitionDec
+/-- **BINARY TREE ∩ PARTIAL GRID RECOGNITION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted binaryTreePartialGridRecognition_mem_NP :
+    binaryTreePartialGridRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BINARY TREE ∩ PARTIAL GRID RECOGNITION.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Gregori (1989); de Sá, da Fonseca, Machado and de
+Figueiredo (2011). -/
+public theorem_wanted satDec_polyManyOneRed_binaryTreePartialGridRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec binaryTreePartialGridRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BinaryTreePartialGridRecognition

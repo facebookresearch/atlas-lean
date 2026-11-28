@@ -21,6 +21,7 @@ cographs", manuscript, June 1987; the manuscript was not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -103,12 +104,18 @@ noncomputable def maxCutCographsWeightsOneTwoDec :
   | some i => decide (WellFormed i ∧ MaxCutCographsWeightsOneTwoFeasible i)
   | none => false
 
-/-- **MAX CUT for cographs with edge weights 1 and 2 is NP-complete.** Source: Garey and Johnson
-(1979), [ND16]; Johnson (1987), recording Bodlaender (1987). -/
-public theorem_wanted maxCutCographsWeightsOneTwo_npComplete :
-    maxCutCographsWeightsOneTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCutCographsWeightsOneTwoDec
+/-- **MAX CUT for cographs with edge weights 1 and 2 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maxCutCographsWeightsOneTwo_mem_NP :
+    maxCutCographsWeightsOneTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CUT for cographs with edge weights 1 and 2.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; Johnson (1987), recording
+Bodlaender (1987). -/
+public theorem_wanted satDec_polyManyOneRed_maxCutCographsWeightsOneTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCutCographsWeightsOneTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutCographsWeightsOneTwo

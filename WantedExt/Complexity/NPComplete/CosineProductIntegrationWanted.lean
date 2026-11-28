@@ -27,6 +27,7 @@ its link to PARTITION).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,12 +93,18 @@ noncomputable def cosineProductIntegrationNonzeroDec :
   | some i => decide (WellFormed i ∧ CosineProductIntegrationNonzeroFeasible i)
   | none => false
 
-/-- **COSINE PRODUCT INTEGRATION (nonzero form) is NP-complete.** Source: Garey and Johnson
-(1979), [AN14] (the `= 0` form); Plaisted (1976); Karp (1972); Rass (2017). -/
-public theorem_wanted cosineProductIntegrationNonzero_npComplete :
-    cosineProductIntegrationNonzeroDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cosineProductIntegrationNonzeroDec
+/-- **COSINE PRODUCT INTEGRATION (nonzero form) belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted cosineProductIntegrationNonzero_mem_NP :
+    cosineProductIntegrationNonzeroDec ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to COSINE PRODUCT INTEGRATION (nonzero form).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [AN14] (the `= 0` form); Plaisted
+(1976); Karp (1972); Rass (2017). -/
+public theorem_wanted partitionDec_polyManyOneRed_cosineProductIntegrationNonzero :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec cosineProductIntegrationNonzeroDec
 
 end MetaMathlibExt.Complexity.NPComplete.CosineProductIntegration

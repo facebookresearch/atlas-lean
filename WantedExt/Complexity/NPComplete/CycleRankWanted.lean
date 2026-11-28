@@ -19,6 +19,7 @@ Journal 10(4) (1963), 385-397, doi:10.1307/mmj/1028998975 (definition of cycle r
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Logic.Relation
@@ -121,11 +122,17 @@ noncomputable def cycleRankDec :
   | some i => decide (WellFormed i ∧ CycleRankFeasible i)
   | none => false
 
-/-- **CYCLE RANK is NP-complete.** Source: Gruber (2012), Theorem 10. -/
-public theorem_wanted cycleRank_npComplete :
-    cycleRankDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cycleRankDec
+/-- **CYCLE RANK belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted cycleRank_mem_NP :
+    cycleRankDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CYCLE RANK.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Gruber (2012), Theorem 10. -/
+public theorem_wanted satDec_polyManyOneRed_cycleRank :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cycleRankDec
 
 end MetaMathlibExt.Complexity.NPComplete.CycleRank

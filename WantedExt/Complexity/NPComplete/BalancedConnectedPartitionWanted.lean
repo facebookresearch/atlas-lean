@@ -24,6 +24,7 @@ NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,18 @@ noncomputable def balancedConnectedPartitionDec :
   | some i => decide (WellFormed i ∧ BalancedConnectedPartitionFeasible i)
   | none => false
 
-/-- **BALANCED CONNECTED PARTITION is NP-complete.** Source: Crescenzi and Kann, MAXIMUM BALANCED
-CONNECTED PARTITION; Chlebíková (1996); Dyer and Frieze (1985), Theorem 2.2. -/
-public theorem_wanted balancedConnectedPartition_npComplete :
-    balancedConnectedPartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L balancedConnectedPartitionDec
+/-- **BALANCED CONNECTED PARTITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted balancedConnectedPartition_mem_NP :
+    balancedConnectedPartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BALANCED CONNECTED PARTITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM BALANCED CONNECTED PARTITION;
+Chlebíková (1996); Dyer and Frieze (1985), Theorem 2.2. -/
+public theorem_wanted satDec_polyManyOneRed_balancedConnectedPartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec balancedConnectedPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BalancedConnectedPartition

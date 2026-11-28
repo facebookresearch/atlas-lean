@@ -21,6 +21,7 @@ doi:10.1016/0166-218X(85)90008-3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def boundedComponentSpanningForestDec :
   | some i => decide (WellFormed i ∧ BoundedComponentSpanningForestFeasible i)
   | none => false
 
-/-- **BOUNDED COMPONENT SPANNING FOREST is NP-complete.** Source: Garey and Johnson (1979),
-[ND10]; Hadlock (1974); Dyer and Frieze (1985). -/
-public theorem_wanted boundedComponentSpanningForest_npComplete :
-    boundedComponentSpanningForestDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedComponentSpanningForestDec
+/-- **BOUNDED COMPONENT SPANNING FOREST belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted boundedComponentSpanningForest_mem_NP :
+    boundedComponentSpanningForestDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOUNDED COMPONENT SPANNING FOREST.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND10]; Hadlock (1974); Dyer and
+Frieze (1985). -/
+public theorem_wanted satDec_polyManyOneRed_boundedComponentSpanningForest :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedComponentSpanningForestDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedComponentSpanningForest

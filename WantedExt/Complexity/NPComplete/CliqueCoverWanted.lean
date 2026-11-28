@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -67,14 +68,15 @@ noncomputable def cliqueCoverDec : MetaMathlibExt.ComplexityTheory.DecisionProbl
   | some i => decide (WellFormed i ∧ CliqueCoverFeasible i)
   | none => false
 
-/-- **CLIQUE COVER is NP-complete.** The CLIQUE COVER decision problem lies in NP, and every
-problem in NP reduces to it by a polynomial-time many-one reduction (R. M. Karp, "Reducibility
-among combinatorial problems", 1972, Main Theorem, problem 13, by the reduction
-CHROMATIC NUMBER ∝ CLIQUE COVER on p. 99). -/
-public theorem_wanted cliqueCover_npComplete :
-    cliqueCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueCoverDec
+/-- **CLIQUE COVER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted cliqueCover_mem_NP :
+    cliqueCoverDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE COVER.** The reduction is polynomial-time and preserves the decision
+on every bit string. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueCover

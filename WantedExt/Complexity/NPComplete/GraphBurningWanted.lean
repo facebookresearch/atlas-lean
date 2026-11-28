@@ -16,6 +16,7 @@ Discrete Applied Mathematics 232 (2017), 73-87, doi:10.1016/j.dam.2017.07.016.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Metric
@@ -83,12 +84,17 @@ noncomputable def graphBurningDec :
   | some i => decide (WellFormed i ∧ GraphBurningFeasible i)
   | none => false
 
-/-- **GRAPH BURNING is NP-complete.** Source: Bessy, Bonato, Janssen, Rautenbach and Roshanbin
-(2017). -/
-public theorem_wanted graphBurning_npComplete :
-    graphBurningDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphBurningDec
+/-- **GRAPH BURNING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted graphBurning_mem_NP :
+    graphBurningDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH BURNING.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Bessy, Bonato, Janssen, Rautenbach and Roshanbin (2017). -/
+public theorem_wanted satDec_polyManyOneRed_graphBurning :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphBurningDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphBurning

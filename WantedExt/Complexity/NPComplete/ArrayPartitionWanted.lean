@@ -22,6 +22,7 @@ MINIMUM ARRAY PARTITION.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def arrayPartitionDec :
   | some i => decide (WellFormed i ∧ ArrayPartitionFeasible i)
   | none => false
 
-/-- **ARRAY PARTITION is NP-complete.** Source: Grigni and Manne (1996), Theorem 2; Crescenzi and
-Kann, MINIMUM ARRAY PARTITION. -/
-public theorem_wanted arrayPartition_npComplete :
-    arrayPartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L arrayPartitionDec
+/-- **ARRAY PARTITION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted arrayPartition_mem_NP :
+    arrayPartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ARRAY PARTITION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Grigni and Manne (1996), Theorem 2; Crescenzi and Kann,
+MINIMUM ARRAY PARTITION. -/
+public theorem_wanted satDec_polyManyOneRed_arrayPartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec arrayPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ArrayPartition

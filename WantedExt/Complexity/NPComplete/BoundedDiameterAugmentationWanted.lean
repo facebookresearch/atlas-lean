@@ -19,6 +19,7 @@ the bounded-cardinality-minimum-diameter edge addition problems", Operations Res
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -103,12 +104,18 @@ noncomputable def boundedDiameterAugmentationDec :
   | some i => decide (WellFormed i ∧ BoundedDiameterAugmentationFeasible i)
   | none => false
 
-/-- **BOUNDED DIAMETER AUGMENTATION is NP-complete.** Source: Crescenzi and Kann (2000), MINIMUM
-BOUNDED DIAMETER AUGMENTATION; Li, McCormick and Simchi-Levi (1992). -/
-public theorem_wanted boundedDiameterAugmentation_npComplete :
-    boundedDiameterAugmentationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedDiameterAugmentationDec
+/-- **BOUNDED DIAMETER AUGMENTATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted boundedDiameterAugmentation_mem_NP :
+    boundedDiameterAugmentationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOUNDED DIAMETER AUGMENTATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann (2000), MINIMUM BOUNDED DIAMETER
+AUGMENTATION; Li, McCormick and Simchi-Levi (1992). -/
+public theorem_wanted satDec_polyManyOneRed_boundedDiameterAugmentation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedDiameterAugmentationDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedDiameterAugmentation

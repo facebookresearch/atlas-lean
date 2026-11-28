@@ -21,6 +21,7 @@ Applied Mathematics 345 (2024), 77-98, doi:10.1016/j.dam.2023.11.030, Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def acyclicColoringDec :
   | some i => decide (WellFormed i ∧ AcyclicColoringFeasible i)
   | none => false
 
-/-- **ACYCLIC COLORING is NP-complete.** Source: Coleman and Cai (1986), Theorem 3.1;
-Kostochka (1978); Shalu and Antony (2024). -/
-public theorem_wanted acyclicColoring_npComplete :
-    acyclicColoringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L acyclicColoringDec
+/-- **ACYCLIC COLORING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted acyclicColoring_mem_NP :
+    acyclicColoringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ACYCLIC COLORING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Coleman and Cai (1986), Theorem 3.1; Kostochka (1978);
+Shalu and Antony (2024). -/
+public theorem_wanted satDec_polyManyOneRed_acyclicColoring :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec acyclicColoringDec
 
 end MetaMathlibExt.Complexity.NPComplete.AcyclicColoring

@@ -17,6 +17,7 @@ NP-hard over an alphabet of size four).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -80,11 +81,17 @@ noncomputable def consensusPatternsDec :
   | some i => decide (WellFormed i ∧ ConsensusPatternsFeasible i)
   | none => false
 
-/-- **CONSENSUS PATTERNS is NP-complete.** Source: Li, Ma and Wang (2002), Theorem 1. -/
-public theorem_wanted consensusPatterns_npComplete :
-    consensusPatternsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L consensusPatternsDec
+/-- **CONSENSUS PATTERNS belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted consensusPatterns_mem_NP :
+    consensusPatternsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONSENSUS PATTERNS.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Li, Ma and Wang (2002), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_consensusPatterns :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec consensusPatternsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsensusPatterns

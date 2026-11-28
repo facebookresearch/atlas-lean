@@ -19,6 +19,7 @@ SIAM Journal on Computing 6 (1977), 67-75, doi:10.1137/0206004.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,17 @@ noncomputable def consecutiveBlockMinimizationDec :
   | some i => decide (WellFormed i ∧ ConsecutiveBlockMinimizationFeasible i)
   | none => false
 
-/-- **CONSECUTIVE BLOCK MINIMIZATION is NP-complete.** Source: Garey and Johnson (1979),
-[SR17]; Kou (1977). -/
-public theorem_wanted consecutiveBlockMinimization_npComplete :
-    consecutiveBlockMinimizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L consecutiveBlockMinimizationDec
+/-- **CONSECUTIVE BLOCK MINIMIZATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted consecutiveBlockMinimization_mem_NP :
+    consecutiveBlockMinimizationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONSECUTIVE BLOCK MINIMIZATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR17]; Kou (1977). -/
+public theorem_wanted satDec_polyManyOneRed_consecutiveBlockMinimization :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec consecutiveBlockMinimizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsecutiveBlockMinimization

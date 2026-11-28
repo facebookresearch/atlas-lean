@@ -21,6 +21,7 @@ doi:10.1002/net.3230120306.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.MengerEdge
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,13 +88,19 @@ noncomputable def fixedBoundDec (K : ℕ) :
   | some i => decide (WellFormed (withBound i K) ∧ EdgeDisjointFeasible (withBound i K))
   | none => false
 
-/-- **MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS is NP-complete for every fixed `K ≥ 5`.**
-Source: Garey and Johnson (1979), [ND41], comment; Itai, Perl, and Shiloach (1982). -/
-public theorem_wanted maximumLengthBoundedEdgeDisjointPathsFixedK_npComplete (K : ℕ)
+/-- **MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS belongs to NP for every fixed `K ≥ 5`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumLengthBoundedEdgeDisjointPathsFixedK_mem_NP (K : ℕ) (hK : 5 ≤ K) :
+    fixedBoundDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS for every fixed `K ≥ 5`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND41], comment; Itai, Perl, and
+Shiloach (1982). -/
+public theorem_wanted satDec_polyManyOneRed_maximumLengthBoundedEdgeDisjointPathsFixedK (K : ℕ)
     (hK : 5 ≤ K) :
-    fixedBoundDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (fixedBoundDec K)
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (fixedBoundDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedK

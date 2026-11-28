@@ -18,6 +18,7 @@ complete graph `K_n`; here `n = 3`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -80,11 +81,17 @@ noncomputable def edgePartitionIntoTrianglesDec :
   | some i => decide (WellFormed i ∧ EdgePartitionIntoTrianglesFeasible i)
   | none => false
 
-/-- **EDGE PARTITION INTO TRIANGLES is NP-complete.** Source: Holyer (1981). -/
-public theorem_wanted edgePartitionIntoTriangles_npComplete :
-    edgePartitionIntoTrianglesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L edgePartitionIntoTrianglesDec
+/-- **EDGE PARTITION INTO TRIANGLES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted edgePartitionIntoTriangles_mem_NP :
+    edgePartitionIntoTrianglesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EDGE PARTITION INTO TRIANGLES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Holyer (1981). -/
+public theorem_wanted satDec_polyManyOneRed_edgePartitionIntoTriangles :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec edgePartitionIntoTrianglesDec
 
 end MetaMathlibExt.Complexity.NPComplete.EdgePartitionIntoTriangles

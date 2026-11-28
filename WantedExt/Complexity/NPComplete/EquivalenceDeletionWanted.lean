@@ -22,6 +22,7 @@ Garey and Johnson (1979), [ND16]).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -94,12 +95,18 @@ noncomputable def equivalenceDeletionDec :
   | some i => decide (WellFormed i ∧ EquivalenceDeletionFeasible i)
   | none => false
 
-/-- **EQUIVALENCE DELETION is NP-complete.** Source: Crescenzi and Kann, MINIMUM EQUIVALENCE
-DELETION; Garg, Vazirani and Yannakakis (1996); Garey, Johnson and Stockmeyer (1976). -/
-public theorem_wanted equivalenceDeletion_npComplete :
-    equivalenceDeletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L equivalenceDeletionDec
+/-- **EQUIVALENCE DELETION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted equivalenceDeletion_mem_NP :
+    equivalenceDeletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EQUIVALENCE DELETION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM EQUIVALENCE DELETION; Garg,
+Vazirani and Yannakakis (1996); Garey, Johnson and Stockmeyer (1976). -/
+public theorem_wanted satDec_polyManyOneRed_equivalenceDeletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec equivalenceDeletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.EquivalenceDeletion

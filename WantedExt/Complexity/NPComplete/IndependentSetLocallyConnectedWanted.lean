@@ -21,6 +21,7 @@ to a connected graph gives a locally connected graph, "Similarly for independent
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -90,12 +91,18 @@ noncomputable def independentSetLocallyConnectedDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on locally connected graphs is NP-complete.** Source: ISGCI, class gc_932,
-reference [1506]; Garey and Johnson (1979), [GT20] (parent problem). -/
-public theorem_wanted independentSetLocallyConnected_npComplete :
-    independentSetLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetLocallyConnectedDec
+/-- **INDEPENDENT SET on locally connected graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetLocallyConnected_mem_NP :
+    independentSetLocallyConnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on locally connected graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI, class gc_932, reference [1506]; Garey and Johnson
+(1979), [GT20] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetLocallyConnected

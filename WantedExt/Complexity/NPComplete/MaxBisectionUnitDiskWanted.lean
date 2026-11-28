@@ -18,6 +18,7 @@ ISGCI, class "unit disk" (gc_389), problem Maximum bisection, NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MaxBisectionPlanarWanted
@@ -75,12 +76,17 @@ noncomputable def maxBisectionUnitDiskDec :
   | some i => decide (MaxCutUnitDiskGraphs.WellFormed i ∧ MaxBisectionUnitDiskFeasible i)
   | none => false
 
-/-- **MAXIMUM BISECTION on unit disk graphs is NP-complete.** Source: Díaz and Kamiński (2007),
-Corollary 11; ISGCI (gc_389). -/
-public theorem_wanted maxBisectionUnitDisk_npComplete :
-    maxBisectionUnitDiskDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxBisectionUnitDiskDec
+/-- **MAXIMUM BISECTION on unit disk graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maxBisectionUnitDisk_mem_NP :
+    maxBisectionUnitDiskDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM BISECTION on unit disk graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Díaz and Kamiński (2007), Corollary 11; ISGCI (gc_389). -/
+public theorem_wanted satDec_polyManyOneRed_maxBisectionUnitDisk :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxBisectionUnitDiskDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxBisectionUnitDisk

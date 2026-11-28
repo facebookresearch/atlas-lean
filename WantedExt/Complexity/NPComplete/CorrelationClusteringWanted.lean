@@ -17,6 +17,7 @@ disagreements; reduction from PARTITION INTO TRIANGLES).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -94,12 +95,17 @@ noncomputable def correlationClusteringDec :
   | some i => decide (WellFormed i ∧ CorrelationClusteringFeasible i)
   | none => false
 
-/-- **CORRELATION CLUSTERING is NP-complete.** Source: Bansal, Blum and Chawla (2004),
-Section 3. -/
-public theorem_wanted correlationClustering_npComplete :
-    correlationClusteringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L correlationClusteringDec
+/-- **CORRELATION CLUSTERING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted correlationClustering_mem_NP :
+    correlationClusteringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CORRELATION CLUSTERING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Bansal, Blum and Chawla (2004), Section 3. -/
+public theorem_wanted satDec_polyManyOneRed_correlationClustering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec correlationClusteringDec
 
 end MetaMathlibExt.Complexity.NPComplete.CorrelationClustering

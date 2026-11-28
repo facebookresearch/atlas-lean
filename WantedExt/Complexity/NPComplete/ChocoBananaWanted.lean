@@ -17,6 +17,7 @@ doi:10.1587/transfun.2023DML0001.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,11 +113,17 @@ noncomputable def chocoBananaDec :
   | some i => decide (WellFormed i ∧ ChocoBananaFeasible i)
   | none => false
 
-/-- **CHOCO BANANA is NP-complete.** Source: Iwamoto and Tokunaga (2024), Theorem 1. -/
-public theorem_wanted chocoBanana_npComplete :
-    chocoBananaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chocoBananaDec
+/-- **CHOCO BANANA belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted chocoBanana_mem_NP :
+    chocoBananaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHOCO BANANA.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Tokunaga (2024), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_chocoBanana :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chocoBananaDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChocoBanana

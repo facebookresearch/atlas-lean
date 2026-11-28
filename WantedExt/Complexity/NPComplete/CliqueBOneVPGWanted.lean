@@ -24,6 +24,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -123,13 +124,19 @@ noncomputable def cliqueBOneVPGDec :
   | some i => decide (WellFormed i ∧ CliqueBOneVPGFeasible i)
   | none => false
 
-/-- **CLIQUE on `B₁-VPG` graphs is NP-complete.** Source: Middendorf and Pfeiffer (1992), as
-recorded by Felsner, Knauer, Mertzios and Ueckerdt (2016); Asinowski et al. (2012) (the class);
-Garey and Johnson (1979), [GT19]. -/
-public theorem_wanted cliqueBOneVPG_npComplete :
-    cliqueBOneVPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cliqueBOneVPGDec
+/-- **CLIQUE on `B₁-VPG` graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cliqueBOneVPG_mem_NP :
+    cliqueBOneVPGDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLIQUE on `B₁-VPG` graphs.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Middendorf and Pfeiffer (1992), as recorded by Felsner,
+Knauer, Mertzios and Ueckerdt (2016); Asinowski et al. (2012) (the class); Garey and Johnson
+(1979), [GT19]. -/
+public theorem_wanted satDec_polyManyOneRed_cliqueBOneVPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cliqueBOneVPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueBOneVPG
