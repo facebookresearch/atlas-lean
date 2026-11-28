@@ -1,6 +1,7 @@
 # Link-cut vertex record
 
-A record at a stable handle stores two ordinary auxiliary
-children and an up-pointer. If its target does not list this handle as a child, the pointer is
-a path-parent pointer. The payload is the incoming represented edge weight (identity at a
-represented root); the cache is the ordered product for the auxiliary subtree.
+For any payload type, a cell has three optional handles (left, right and up) and two payload
+fields (weight and summary). Neither the cell nor the heap of such records requires a monoid.
+These fields alone do not certify a tree, an incoming edge weight or a correct cache. In a
+represented forest the up-pointer leads to an auxiliary parent or serves as the path-parent at
+an auxiliary root.

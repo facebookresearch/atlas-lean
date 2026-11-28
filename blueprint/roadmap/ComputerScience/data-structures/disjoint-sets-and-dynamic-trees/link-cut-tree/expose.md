@@ -1,5 +1,6 @@
 # Physical access in a link-cut forest
 
-Splay the current handle, switch its right child
-and follow its path-parent, successively joining the path segments. Finally splay the original
-target in the joined path. All iterations, including those requiring no rotations, are charged.
+For weights in a monoid, splay the current handle, save its up-pointer and switch its right
+child to the suffix exposed so far. In a represented forest the saved pointer leads to the next
+segment; when it is absent, splay the original target in the joined path. Each switch costs a
+work block even if no rotation was needed. Exhausted loop fuel gives failure.

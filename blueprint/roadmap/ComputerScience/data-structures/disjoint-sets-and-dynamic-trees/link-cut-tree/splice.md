@@ -1,6 +1,6 @@
 # Preferred-child switch at an auxiliary root
 
-Replace its ordinary right subtree by the
-already exposed suffix (absent in the first iteration). The detached child's up-pointer now
-serves as a path-parent pointer; the incoming suffix's existing path-parent pointer now serves
-as an ordinary parent pointer. Only the root record needs a write and aggregate repair.
+With weights in a monoid, set the designated record's right child to the supplied suffix,
+recompute its ordered cache and charge one work block. During exposure the designated handle is
+an auxiliary root: the detached child's up-pointer becomes a path-parent, and the attached
+suffix root's up-pointer becomes an ordinary parent. Neither child needs a pointer write.
