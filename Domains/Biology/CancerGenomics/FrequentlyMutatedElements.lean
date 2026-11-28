@@ -48,9 +48,10 @@ in which one of them occurs has the Poisson-binomial law
   the Poisson-binomial mass function of the vector `(1 - (1 - n_k / n_cov) ^ n)_k`; it is the
   test's p-value `P(X ≥ s)` when `n_k ≤ n_cov` for every `k` (or `n_cov = 0`).
 * `frequentlyMutatedElements`: the elements that the Benjamini–Hochberg procedure at level `q`
-  rejects, applied to the elements' p-values `elementPValue`.
+  rejects, applied to the elements' scores `elementPValue` (their p-values under the null model
+  with valid rates).
 * `elementPValue_le_of_mem_frequentlyMutatedElements`: at a level `q ≥ 0`, an element called
-  frequently mutated has p-value at most `q`.
+  frequently mutated has score at most `q`, so p-value at most `q` under that model.
 * `measureReal_iUnion_eq_one_sub_pow`: under the null model, sample `k` carries a mutation in
   the element with probability `1 - (1 - p_k) ^ n`.
 * `measureReal_ncard_eq_poissonBinomialPMF`, `measureReal_le_ncard_eq_poissonBinomialTail`: the
@@ -95,9 +96,8 @@ the p-value of the test: the probability, under the null hypothesis that every b
 mutated independently at its sample's rate, that at least $s$ samples carry a mutation in the
 element (`measureReal_le_ncard_eq_elementPValue`). When some $n_k > n_{\mathrm{cov}} > 0$, the
 rate $p_k > 1$ cannot be the probability that a base pair is mutated, and `elementPValue` is not
-guaranteed to be a probability tail. The elements called frequently mutated are those whose
-p-values remain significant after correction for multiple testing
-(`frequentlyMutatedElements`). -/
+guaranteed to be a probability tail. `frequentlyMutatedElements` applies the correction for
+multiple testing to these values. -/
 noncomputable def elementPValue {S : ℕ} (nSNV : Fin S → ℕ) (nCov n s : ℕ) : ℝ :=
   poissonBinomialTail (fun k => 1 - (1 - (nSNV k : ℝ) / nCov) ^ n) s
 
@@ -105,10 +105,14 @@ noncomputable def elementPValue {S : ℕ} (nSNV : Fin S → ℕ) (nCov n s : ℕ
 samples have $n_k$ noncoding single-nucleotide variants called in sample $k$, over regions of
 interest covering $n_{\mathrm{cov}}$ base pairs, and let $E$ regulatory elements be tested,
 element $i$ having length $n_i$ base pairs and $s_i$ samples carrying at least one mutation in it.
-Let $P_i$ be the p-value `elementPValue` of element $i$: the upper tail at $s_i$ of the
-Poisson-binomial mass function of the vector $\bigl(1 - (1 - n_k / n_{\mathrm{cov}})^{n_i}\bigr)_k$.
-The elements called frequently mutated at false discovery rate level $q$ are those that the
-Benjamini–Hochberg step-up procedure at level $q$ rejects
+Let $P_i$ be the score that `elementPValue` computes for element $i$ on any inputs: the upper tail
+at $s_i$ of the Poisson-binomial mass function of the vector
+$\bigl(1 - (1 - n_k / n_{\mathrm{cov}})^{n_i}\bigr)_k$. When every rate $n_k / n_{\mathrm{cov}}$
+lies in $[0, 1]$, so that it is a valid per-base mutation probability, $P_i$ is the upper-tail
+p-value of element $i$ under the null hypothesis that every base pair is mutated independently at
+its sample's rate (`measureReal_le_ncard_eq_elementPValue`); otherwise it need not be a
+probability. The elements called frequently mutated at false discovery rate level $q$ are those
+that the Benjamini–Hochberg step-up procedure at level $q$ rejects
 (`MathlibExt.Probability.Statistics.MultipleTesting.bhRejections`), the correction Corona et al.
 apply: with $k^*$ the largest $k \in \{0, \dots, E\}$ such that at least $k$ of the $P_i$ are at
 most $q k / E$, the elements $i$ with $P_i \le q k^* / E$. Corona et al. take $q = 0.25$. -/
@@ -116,11 +120,13 @@ noncomputable def frequentlyMutatedElements {S E : ℕ} (nSNV : Fin S → ℕ) (
     (len obs : Fin E → ℕ) (q : ℝ) : Finset (Fin E) :=
   bhRejections q fun i => elementPValue nSNV nCov (len i) (obs i)
 
-/-- **A frequently mutated element has p-value at most the level.** In the setting of
+/-- **A frequently mutated element has score at most the level.** In the setting of
 `frequentlyMutatedElements`, at a false discovery rate level $q \ge 0$, every element $i$ called
-frequently mutated has p-value `elementPValue` at most $q$: the Benjamini–Hochberg correction
-calls a subset of the elements whose uncorrected p-values are at most $q$
-(`MathlibExt.Probability.Statistics.MultipleTesting.le_of_mem_bhRejections`). -/
+frequently mutated has score `elementPValue` at most $q$, on any inputs: the Benjamini–Hochberg
+correction calls a subset of the elements whose uncorrected scores are at most $q$
+(`MathlibExt.Probability.Statistics.MultipleTesting.le_of_mem_bhRejections`). Under the null
+hypothesis of independent sites with valid per-base rates, where the score is the element's
+upper-tail p-value, the p-value of every element called is therefore at most $q$. -/
 theorem elementPValue_le_of_mem_frequentlyMutatedElements {S E : ℕ} {nSNV : Fin S → ℕ}
     {nCov : ℕ} {len obs : Fin E → ℕ} {q : ℝ} (hq : 0 ≤ q) {i : Fin E}
     (hi : i ∈ frequentlyMutatedElements nSNV nCov len obs q) :
