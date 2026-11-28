@@ -72,15 +72,8 @@ private theorem coe_spanSingleton_mul (x : K) (I : FractionalIdeal O⁰ K) :
 omit [IsFractionRing O K] in
 /-- An invertible fractional ideal has a nonzero element. -/
 private theorem exists_mem_ne_zero (I : (FractionalIdeal O⁰ K)ˣ) :
-    ∃ x ∈ (I : FractionalIdeal O⁰ K), x ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply I.ne_zero
-  ext x
-  rw [FractionalIdeal.mem_zero_iff]
-  refine ⟨h x, fun hx => ?_⟩
-  rw [hx]
-  exact Submodule.zero_mem (I : FractionalIdeal O⁰ K).coeToSubmodule
+    ∃ x ∈ (I : FractionalIdeal O⁰ K), x ≠ 0 :=
+  Submodule.exists_mem_ne_zero_of_ne_bot (FractionalIdeal.coeToSubmodule_ne_bot.mpr I.ne_zero)
 
 /-- Two invertible fractional ideals have the same class exactly when `𝔟' = x𝔟` with `x ≠ 0`. -/
 private theorem classGroup_mk_eq_mk_iff (I J : (FractionalIdeal O⁰ K)ˣ) :
@@ -359,6 +352,8 @@ private theorem eq_zero_of_ofReal_add_I_mul {x y : ℝ} (h : (x : ℂ) + Complex
     add_zero, zero_re, add_im, mul_im, one_mul, zero_add, zero_im] at h1 h2
   exact ⟨h1, h2⟩
 
+-- The statement and proof are copied from the private `bezout_three` of
+-- `MathlibExt/NumberTheory/QuadraticForms/ProperIdealConj.lean`.
 /-- Bézout's identity for three integers with `gcd(a, b, c) = 1`. -/
 private theorem bezout_three {a b c : ℤ} (hprim : Int.gcd (Int.gcd a b : ℤ) c = 1) :
     ∃ s₁ s₂ s₃ : ℤ, a * s₁ + b * s₂ + c * s₃ = 1 := by
@@ -391,7 +386,8 @@ section Quadratic
 
 variable [NumberField K]
 
-/-- With `𝒪_K = ℤ + ℤ(D + δ)/2`, the order `ℤ + f𝒪_K` is `ℤ + ℤ f(D + δ)/2`. -/
+/-- With `𝒪_K = ℤ + ℤ(D + δ)/2`, the subring `ℤ + f𝒪_K` is `ℤ + ℤ f(D + δ)/2` (for `f = 0` it
+is `ℤ`). -/
 private theorem mem_orderOfConductor_iff {D : ℤ} {δ : K}
     (h𝒪 : ∀ x : K, x ∈ integralClosure ℤ K ↔ ∃ a b : ℤ, x = a + b * ((D + δ) / 2)) (f : ℕ)
     (x : K) : x ∈ orderOfConductor K f ↔ ∃ m n : ℤ, x = m + n * (f * ((D + δ) / 2)) := by
@@ -403,14 +399,14 @@ private theorem mem_orderOfConductor_iff {D : ℤ} {δ : K}
   · rintro ⟨m, n, rfl⟩
     exact ⟨m, n * ((D + δ) / 2), (h𝒪 _).mpr ⟨0, n, by push_cast; ring⟩, by ring⟩
 
-/-- `σ((D + δ)/2) = (D + i√|D|)/2`. -/
+/-- `σ((D + δ)/2) = (D + i√|D|)/2`, for the choice of sign `σ δ = i√|D|`. -/
 private theorem map_half_add (σ : K →+* ℂ) {D : ℤ} {δ : K}
     (hσ : σ δ = Complex.I * (Real.sqrt |(D : ℝ)| : ℂ)) :
     σ ((D + δ) / 2) = (D + Complex.I * (Real.sqrt |(D : ℝ)| : ℂ)) / 2 := by
   rw [map_div₀, map_add, map_intCast, hσ, map_ofNat]
 
-/-- `D ≡ 0, 1 (mod 4)` when `𝒪_K = ℤ + ℤ(D + δ)/2`: the square of `(D + δ)/2` is
-`D (D + δ)/2 + (D - D²)/4`. -/
+/-- `D ≡ 0, 1 (mod 4)` when `δ² = D`, `D < 0` and `𝒪_K = ℤ + ℤ(D + δ)/2`: the square of
+`(D + δ)/2` is `D (D + δ)/2 + (D - D²)/4`. -/
 private theorem emod_four_of_integralClosure (σ : K →+* ℂ) {D : ℤ} (hD : D < 0) {δ : K}
     (hδ : δ ^ 2 = D) (hσ : σ δ = Complex.I * (Real.sqrt |(D : ℝ)| : ℂ))
     (h𝒪 : ∀ x : K, x ∈ integralClosure ℤ K ↔ ∃ a b : ℤ, x = a + b * ((D + δ) / 2)) :
@@ -440,8 +436,8 @@ private theorem emod_four_of_integralClosure (σ : K →+* ℂ) {D : ℤ} (hD : 
     ⟨a₀ - q + 2 * q * r + 4 * q ^ 2, by linear_combination h4⟩
   interval_cases r <;> omega
 
-/-- `σ(ℤ + f𝒪_K)` is the order `ℤ + ℤ(Δ + √Δ)/2` of discriminant `Δ = f²D`, with
-`√Δ = i√|Δ|`. -/
+/-- `σ(ℤ + f𝒪_K)` is `ℤ + ℤ(Δ + √Δ)/2` with `Δ = f²D` and `√Δ = i√|Δ|` (for `f > 0` the order of
+discriminant `Δ`; for `f = 0` it is `ℤ`). -/
 private theorem coe_map_orderOfConductor (σ : K →+* ℂ) {D : ℤ} {δ : K}
     (hσ : σ δ = Complex.I * (Real.sqrt |(D : ℝ)| : ℂ))
     (h𝒪 : ∀ x : K, x ∈ integralClosure ℤ K ↔ ∃ a b : ℤ, x = a + b * ((D + δ) / 2)) (f : ℕ) :
