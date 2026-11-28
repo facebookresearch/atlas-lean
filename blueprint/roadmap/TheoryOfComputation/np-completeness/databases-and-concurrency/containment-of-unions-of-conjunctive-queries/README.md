@@ -8,4 +8,6 @@
 - [Well-formed instances of UNION OF CONJUNCTIVE QUERIES CONTAINMENT](well-formed.md)
 - [Feasible instances of UNION OF CONJUNCTIVE QUERIES CONTAINMENT](union-of-conjunctive-queries-containment-2.md)
 - [The UNION OF CONJUNCTIVE QUERIES CONTAINMENT decision problem](union-of-conjunctive-queries-containment-3.md)
+- [UNION OF CONJUNCTIVE QUERIES CONTAINMENT belongs to NP](union-of-conjunctive-queries-containment-4-2.md)
 - [UNION OF CONJUNCTIVE QUERIES CONTAINMENT is NP-complete](union-of-conjunctive-queries-containment-4.md)
+- [SAT reduces to UNION OF CONJUNCTIVE QUERIES CONTAINMENT](sat-dec-poly-many-one-red-union-of-conju.md)

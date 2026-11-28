@@ -22,6 +22,7 @@ ISGCI (Information System on Graph Classes and their Inclusions), class triangul
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,13 +112,18 @@ noncomputable def triangularGridGraphHamiltonianCircuitDec :
       HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS is NP-complete.**
-Source: Garey and Johnson (1979), [GT37];
-Arkin et al. (2009), Theorem 3.1. -/
-public theorem_wanted triangularGridGraphHamiltonianCircuit_npComplete :
-    triangularGridGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L triangularGridGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted triangularGridGraphHamiltonianCircuit_mem_NP :
+    triangularGridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Arkin et al. (2009),
+Theorem 3.1. -/
+public theorem_wanted satDec_polyManyOneRed_triangularGridGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec triangularGridGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuit

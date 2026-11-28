@@ -24,6 +24,7 @@ doi:10.1145/321203.321204 (membership in NP, per GJ).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -121,12 +122,18 @@ noncomputable def strongInequivalenceOfIanovSchemesDec :
   | some i => decide (WellFormed i ∧ StrongInequivalenceOfIanovSchemesFeasible i)
   | none => false
 
-/-- **STRONG INEQUIVALENCE OF IANOV SCHEMES is NP-complete.** Source: Garey and Johnson
-(1979), [PO16]; Constable, Hunt and Sahni (1980); Rutledge (1964). -/
-public theorem_wanted strongInequivalenceOfIanovSchemes_npComplete :
-    strongInequivalenceOfIanovSchemesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L strongInequivalenceOfIanovSchemesDec
+/-- **STRONG INEQUIVALENCE OF IANOV SCHEMES belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted strongInequivalenceOfIanovSchemes_mem_NP :
+    strongInequivalenceOfIanovSchemesDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to STRONG INEQUIVALENCE OF IANOV SCHEMES.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO16]; Constable, Hunt and Sahni
+(1980); Rutledge (1964). -/
+public theorem_wanted sat3Dec_polyManyOneRed_strongInequivalenceOfIanovSchemes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec strongInequivalenceOfIanovSchemesDec
 
 end MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemes

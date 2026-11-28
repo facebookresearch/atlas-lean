@@ -25,6 +25,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT54] PATH WITH FORBI
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,13 +104,18 @@ noncomputable def shortestPathWithForbiddenPairsDec :
   | some i => decide (WellFormed i ∧ ShortestPathWithForbiddenPairsFeasible i)
   | none => false
 
-/-- **SHORTEST PATH WITH FORBIDDEN PAIRS is NP-complete.** Source: Crescenzi and Kann, SHORTEST
-PATH WITH FORBIDDEN PAIRS; Kann (1994); Gabow, Maheshwari and Osterweil (1976); Garey and Johnson
-(1979), [GT54]. -/
-public theorem_wanted shortestPathWithForbiddenPairs_npComplete :
-    shortestPathWithForbiddenPairsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L shortestPathWithForbiddenPairsDec
+/-- **SHORTEST PATH WITH FORBIDDEN PAIRS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted shortestPathWithForbiddenPairs_mem_NP :
+    shortestPathWithForbiddenPairsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SHORTEST PATH WITH FORBIDDEN PAIRS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, SHORTEST PATH WITH FORBIDDEN PAIRS;
+Kann (1994); Gabow, Maheshwari and Osterweil (1976); Garey and Johnson (1979), [GT54]. -/
+public theorem_wanted satDec_polyManyOneRed_shortestPathWithForbiddenPairs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec shortestPathWithForbiddenPairsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShortestPathWithForbiddenPairs

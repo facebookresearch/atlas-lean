@@ -20,6 +20,7 @@ problem Hamiltonian cycle: NP-complete [Bertossi and Bonuccelli 1986].
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,13 +82,18 @@ noncomputable def undirectedPathGraphHamiltonianCircuitDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS is NP-complete.**
-Source: Garey and Johnson (1979), [GT37];
-Bertossi and Bonuccelli (1986). -/
-public theorem_wanted undirectedPathGraphHamiltonianCircuit_npComplete :
-    undirectedPathGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L undirectedPathGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted undirectedPathGraphHamiltonianCircuit_mem_NP :
+    undirectedPathGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Bertossi and Bonuccelli
+(1986). -/
+public theorem_wanted satDec_polyManyOneRed_undirectedPathGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec undirectedPathGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuit

@@ -19,6 +19,7 @@ Section 2.1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,11 +104,17 @@ noncomputable def threeDimensionalStableMatchingDec :
   | some i => decide (WellFormed i ∧ ThreeDimensionalStableMatchingFeasible i)
   | none => false
 
-/-- **THREE-DIMENSIONAL STABLE MATCHING is NP-complete.** Source: Ng and Hirschberg (1991). -/
-public theorem_wanted threeDimensionalStableMatching_npComplete :
-    threeDimensionalStableMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeDimensionalStableMatchingDec
+/-- **THREE-DIMENSIONAL STABLE MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeDimensionalStableMatching_mem_NP :
+    threeDimensionalStableMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to THREE-DIMENSIONAL STABLE MATCHING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ng and Hirschberg (1991). -/
+public theorem_wanted satDec_polyManyOneRed_threeDimensionalStableMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeDimensionalStableMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalStableMatching

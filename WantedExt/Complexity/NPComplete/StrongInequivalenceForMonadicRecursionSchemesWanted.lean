@@ -22,6 +22,7 @@ recursion schemes is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -135,12 +136,18 @@ noncomputable def strongInequivalenceForMonadicRecursionSchemesDec :
   | some i => decide (WellFormed i ∧ StrongInequivalenceForMonadicRecursionSchemesFeasible i)
   | none => false
 
-/-- **STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES is NP-complete.** Source: Garey and
-Johnson (1979), [PO17]; Constable, Hunt and Sahni (1980). -/
-public theorem_wanted strongInequivalenceForMonadicRecursionSchemes_npComplete :
-    strongInequivalenceForMonadicRecursionSchemesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L strongInequivalenceForMonadicRecursionSchemesDec
+/-- **STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted strongInequivalenceForMonadicRecursionSchemes_mem_NP :
+    strongInequivalenceForMonadicRecursionSchemesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO17]; Constable, Hunt and Sahni
+(1980). -/
+public theorem_wanted satDec_polyManyOneRed_strongInequivalenceForMonadicRecursionSchemes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec strongInequivalenceForMonadicRecursionSchemesDec
 
 end MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceForMonadicRecursionSchemes
