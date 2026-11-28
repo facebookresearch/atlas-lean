@@ -217,8 +217,8 @@ def IsHurwitz {m : Type*} [Fintype m] [DecidableEq m] (A : Matrix m m ℝ) : Pro
   ∀ (z : ℂ) (v : m → ℂ), v ≠ 0 → (A.map (↑)) *ᵥ v = z • v → z.re < 0
 
 /-- The stationary mean of `Z_1`: `-(μ/θ + (A⁻¹ b)_ℓ)/(k A⁻¹ ℓ 0)`, the value of `z` for which,
-for invertible `A`, the solution `m` of `0 = A m + b + k z e_1` has `m_ℓ = μ/θ` (with
-`b = S w₀`). -/
+for invertible `A` with `k ≠ 0` and `(A⁻¹)_{ℓ,0} ≠ 0`, the solution `m` of
+`0 = A m + b + k z e_1` has `m_ℓ = μ/θ` (with `b = S w₀`). -/
 noncomputable def limZ1 (A : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (b : Fin (d + 1) → ℝ)
     (μ θ k : ℝ) (ℓ : Fin (d + 1)) : ℝ :=
   -(μ / θ + (A⁻¹ *ᵥ b) ℓ) / (k * A⁻¹ ℓ 0)
