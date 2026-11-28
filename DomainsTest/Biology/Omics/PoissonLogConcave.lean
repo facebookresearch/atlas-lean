@@ -44,7 +44,7 @@ example : HasSum (marginal fun η => -η ^ 2) 1 :=
   hasSum_marginal integrable_exp_neg_sq
 
 /-- With a Gaussian latent log-rate, the count `3` has probability `P_φ(3)` under the compound
-law, and so does every count. -/
+law. -/
 example : (volume.tilted fun η : ℝ => -η ^ 2).bind (fun η => poissonMeasure (exp η).toNNReal) {3} =
     ENNReal.ofReal (marginal (fun η => -η ^ 2) 3) :=
   bind_poissonMeasure_singleton (fun η => -η ^ 2) 3
@@ -78,11 +78,11 @@ example (η φ : Fin 1 → ℝ) (n : ℕ →₀ ℕ) :
   rw [Finset.sum_congr rfl fun x _ => by rw [div_self (by positivity), mul_one],
     div_self (exp_pos _).ne', mul_one, sub_self]
 
-/-- On a nonempty grid the partial derivatives of the quadrature log-likelihood sum to zero. -/
+/-- On a nonempty grid the partial derivatives of the quadrature log-likelihood, computed with
+`hasDerivAt_gridLogLikelihood_update`, sum to zero. -/
 example {Q : ℕ} [NeZero Q] (η φ : Fin Q → ℝ) (n : ℕ →₀ ℕ) :
-    ∑ q, ((∑ x ∈ n.support, (n x : ℝ) * (exp (x * η q - exp (η q)) / x.factorial * exp (φ q) /
-          ∑ q', exp (x * η q' - exp (η q')) / x.factorial * exp (φ q'))) -
-        (∑ x ∈ n.support, (n x : ℝ)) * (exp (φ q) / ∑ q', exp (φ q'))) = 0 := by
+    ∑ q, deriv (fun t => gridLogLikelihood η n (Function.update φ q t)) (φ q) = 0 := by
+  simp_rw [fun q => (hasDerivAt_gridLogLikelihood_update η n φ q).deriv]
   have hT : 0 < ∑ q, exp (φ q) := Finset.sum_pos (fun q _ => exp_pos _) Finset.univ_nonempty
   have hS : ∀ x : ℕ, 0 < ∑ q, exp (x * η q - exp (η q)) / x.factorial * exp (φ q) := fun x =>
     Finset.sum_pos (fun q _ => by positivity) Finset.univ_nonempty

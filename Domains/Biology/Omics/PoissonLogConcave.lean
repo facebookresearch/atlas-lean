@@ -33,7 +33,9 @@ maximum-likelihood problem maximizes
 
 `ℓ(φ) = ∑ₓ n_x log ∑_q w_{xq} e^{φ_q} - (∑ₓ n_x) log ∑_q e^{φ_q}`
 
-over the sequences `(φ_q)` whose increments `φ_{q+1} - φ_q` are nonincreasing.
+over the concave sequences `(φ_q)`: on an equally spaced grid, those whose increments
+`φ_{q+1} - φ_q` are nonincreasing (on an increasing grid in general, the divided differences
+`(φ_{q+1} - φ_q) / (η_{q+1} - η_q)` are).
 
 ## Main definitions
 
@@ -44,14 +46,19 @@ over the sequences `(φ_q)` whose increments `φ_{q+1} - φ_q` are nonincreasing
 
 ## Main results
 
-* `marginal_eq_poissonMixtureReal`: `P_φ` is the mixed Poisson mass function whose mixing law is
-  the law of the rate `e^η`, `η ~ e^{φ} / ∫ e^{φ}` (the tilted measure `volume.tilted φ`).
-* `bind_poissonMeasure_singleton`: `P_φ(x)` is the probability of the count `x` under the
-  compound law: `η ~ volume.tilted φ`, then a Poisson count with rate `e^η`.
+* `marginal_eq_poissonMixtureReal`: for every `φ`, `P_φ` is the mixed Poisson mass function over
+  the image of the tilted measure `volume.tilted φ` under `exp`. When `e^{φ}` is integrable, that
+  image is the law of the rate `e^η` for `η ~ e^{φ} / ∫ e^{φ}`; otherwise both measures are `0`.
+* `bind_poissonMeasure_singleton`: for every `φ`, `P_φ(x)` is the mass of `{x}` under
+  `volume.tilted φ` bound with the Poisson law of rate `e^η`. When `e^{φ}` is integrable, this is
+  the compound law (`η ~ e^{φ} / ∫ e^{φ}`, then a Poisson count with rate `e^η`), and `P_φ(x)` is
+  the probability of the count `x`.
 * `hasSum_marginal`: if `e^{φ}` is integrable, the masses `P_φ(x)` sum to one.
-* `gridMarginal_eq_poissonMixtureReal`, `hasSum_gridMarginal`: `P^Q_φ` is the same mixed Poisson
-  law with the latent law replaced by the law on the grid points with weights proportional to
-  `e^{φ_q}`, and on a nonempty grid its masses sum to one.
+* `gridMarginal_eq_poissonMixtureReal`, `hasSum_gridMarginal`: for every grid, `P^Q_φ` is the
+  mixed Poisson mass function over `∑_q (e^{φ_q} / ∑_{q'} e^{φ_{q'}}) δ_{e^{η_q}}`, to which each
+  index `q` contributes one weighted point mass. On a nonempty grid this is a probability measure,
+  the latent law with the integrals replaced by sums over the grid, and the masses `P^Q_φ(x)` sum
+  to one; on the empty grid both are `0`.
 * `gridLogLikelihood_eq_sum_log`: `ℓ(φ) = ∑ₓ n_x log P^Q_φ(x)` is the log-likelihood of the
   counts under the quadrature model.
 * `antitone_grid_sub_of_concaveOn`: a concave `φ` sampled on an equally spaced grid has
@@ -69,7 +76,10 @@ tilted measure `volume.tilted φ`. Only `antitone_grid_sub_of_concaveOn` uses th
 the log-concave class keeps the nonparametric fit non-degenerate, as the source puts it, and makes
 the feasible set of the grid problem convex. The source writes the normalization
 `∫ e^{φ}` of `P_φ` as `∑ₖ ∫ Pois(k; e^η) e^{φ(η)} dη`, which equals it since the Poisson masses
-sum to one, and likewise for the quadrature version.
+sum to one, and likewise for the quadrature version. The source's display of the
+maximum-likelihood problem sums over the counts `k ≥ 1`, while its gradient sums over `k ≥ 0`; the
+log-likelihood of all the bases includes the bases with no reads, so `ℓ` sums over every count `x`
+with `n x ≠ 0`, the count `0` included, as the gradient does.
 
 Reuse: the mixed Poisson mass function and its normalization are
 `ProbabilityTheory.poissonMixtureReal` and `ProbabilityTheory.hasSum_poissonMixtureReal`, the
@@ -113,8 +123,10 @@ noncomputable def gridMarginal {Q : ℕ} (η φ : Fin Q → ℝ) (x : ℕ) : ℝ
 `η₁, …, η_Q` (`η : Fin Q → ℝ`), with `n x` bases of count `x` and `φ q` the value of the latent
 log-density at `η q`, it is
 `ℓ(φ) = ∑ₓ n_x log ∑_q w_{xq} e^{φ_q} - (∑ₓ n_x) log ∑_q e^{φ_q}`, where
-`w_{xq} = e^{x η_q - e^{η_q}} / x!`. The maximum-likelihood estimate maximizes it over the sequences
-whose increments `φ (q + 1) - φ q` are nonincreasing (`antitone_grid_sub_of_concaveOn`). On a
+`w_{xq} = e^{x η_q - e^{η_q}} / x!`. The maximum-likelihood estimate maximizes it over the concave
+sequences: on an equally spaced grid, those whose increments `φ (q + 1) - φ q` are nonincreasing
+(`antitone_grid_sub_of_concaveOn`); on an increasing grid in general, those whose divided
+differences `(φ (q + 1) - φ q) / (η (q + 1) - η q)` are. On a
 nonempty grid it is the log-likelihood `∑ₓ n_x log P^Q_φ(x)` of the counts under the quadrature
 model (`gridLogLikelihood_eq_sum_log`); on the empty grid both logarithms are `log 0 = 0`. -/
 noncomputable def gridLogLikelihood {Q : ℕ} (η : Fin Q → ℝ) (n : ℕ →₀ ℕ) (φ : Fin Q → ℝ) : ℝ :=
@@ -145,9 +157,10 @@ private lemma integrable_weight_mul {φ : ℝ → ℝ} (hφ : Integrable fun η 
 theorem marginal_nonneg (φ : ℝ → ℝ) (x : ℕ) : 0 ≤ marginal φ x :=
   div_nonneg (integral_nonneg fun _ => by positivity) (integral_nonneg fun _ => by positivity)
 
-/-- **`P_φ` is a mixed Poisson law.** The marginal probability is the mixed Poisson mass function
-whose mixing law is the law of the rate `e^η` for a latent log-rate `η` with density
-`e^{φ} / ∫ e^{φ}`, the tilted measure `volume.tilted φ`. -/
+/-- **`P_φ` is a mixed Poisson law.** For every `φ`, the marginal probability is the mixed Poisson
+mass function over the image under `exp` of the tilted measure `volume.tilted φ`. When `e^{φ}` is
+integrable, that image is the law of the rate `e^η` for a latent log-rate `η` with density
+`e^{φ} / ∫ e^{φ}`; otherwise the tilted measure is `0`, and both sides are `0`. -/
 theorem marginal_eq_poissonMixtureReal (φ : ℝ → ℝ) (x : ℕ) :
     marginal φ x = poissonMixtureReal ((volume.tilted φ).map exp) x := by
   rw [poissonMixtureReal, integral_map measurable_exp.aemeasurable (by fun_prop), integral_tilted,
@@ -156,9 +169,11 @@ theorem marginal_eq_poissonMixtureReal (φ : ℝ → ℝ) (x : ℕ) :
   simp only [smul_eq_mul, exp_mul_sub_exp_div_factorial]
   ring
 
-/-- **The marginal probability of the compound model.** Draw a latent log-rate `η` with density
-`e^{φ} / ∫ e^{φ}` (the tilted measure `volume.tilted φ`), then a count from the Poisson law with
-rate `e^η`: the count is `x` with probability `P_φ(x)`. -/
+/-- **The marginal probability of the compound model.** For every `φ`, the measure obtained by
+binding the tilted measure `volume.tilted φ` with the Poisson law of rate `e^η` gives `{x}` the
+mass `P_φ(x)`. When `e^{φ}` is integrable this is the compound law: draw a latent log-rate `η`
+with density `e^{φ} / ∫ e^{φ}`, then a count from the Poisson law with rate `e^η`; the count is
+`x` with probability `P_φ(x)`. Otherwise the tilted measure is `0`, and both sides are `0`. -/
 theorem bind_poissonMeasure_singleton (φ : ℝ → ℝ) (x : ℕ) :
     (volume.tilted φ).bind (fun η => poissonMeasure (exp η).toNNReal) {x} =
       ENNReal.ofReal (marginal φ x) := by
@@ -191,9 +206,12 @@ theorem hasSum_marginal {φ : ℝ → ℝ} (hφ : Integrable fun η => exp (φ �
   funext x
   exact marginal_eq_poissonMixtureReal φ x
 
-/-- **The quadrature model is a mixed Poisson law.** `P^Q_φ` is the mixed Poisson mass function
-whose mixing law puts mass `e^{φ_q} / ∑_{q'} e^{φ_{q'}}` on the rate `e^{η_q}`: the latent law of
-`marginal_eq_poissonMixtureReal` with the integrals over `ℝ` replaced by sums over the grid. -/
+/-- **The quadrature model is a mixed Poisson law.** For every grid, `P^Q_φ` is the mixed Poisson
+mass function over the measure `∑_q (e^{φ_q} / ∑_{q'} e^{φ_{q'}}) δ_{e^{η_q}}`, to which each
+index `q` contributes the point mass `e^{φ_q} / ∑_{q'} e^{φ_{q'}}` at the rate `e^{η_q}` (indices
+with the same rate add up). On a nonempty grid this measure is a probability measure, the latent
+law of `marginal_eq_poissonMixtureReal` with the integrals over `ℝ` replaced by sums over the
+grid; on the empty grid it is `0`, and both sides are `0`. -/
 theorem gridMarginal_eq_poissonMixtureReal {Q : ℕ} (η φ : Fin Q → ℝ) (x : ℕ) :
     gridMarginal η φ x = poissonMixtureReal
       (∑ q, ENNReal.ofReal (exp (φ q) / ∑ q', exp (φ q')) • Measure.dirac (exp (η q))) x := by
@@ -256,9 +274,11 @@ theorem antitone_grid_sub_of_concaveOn {φ : ℝ → ℝ} (hφ : ConcaveOn ℝ S
   simpa [hη, Fin.val_succ] using this
 
 /-- **The gradient of the quadrature log-likelihood.** Its partial derivative in `φ q` is the
-expected number of bases whose latent log-rate is at grid point `q` given their counts, minus the
-number the prior alone predicts:
-`∑ₓ n_x w_{xq} e^{φ_q} / ∑_{q'} w_{xq'} e^{φ_{q'}} - (∑ₓ n_x) e^{φ_q} / ∑_{q'} e^{φ_{q'}}`. -/
+posterior occupancy of the grid index `q`, the expected number of bases whose latent index is `q`
+given their counts under the quadrature model, minus the occupancy the prior alone predicts:
+`∑ₓ n_x w_{xq} e^{φ_q} / ∑_{q'} w_{xq'} e^{φ_{q'}} - (∑ₓ n_x) e^{φ_q} / ∑_{q'} e^{φ_{q'}}`.
+With distinct grid points this is the occupancy of the log-rate `η q`; otherwise the occupancy of
+a log-rate sums over the indices that give it. -/
 theorem hasFDerivAt_gridLogLikelihood {Q : ℕ} (η : Fin Q → ℝ) (n : ℕ →₀ ℕ) (φ : Fin Q → ℝ) :
     HasFDerivAt (gridLogLikelihood η n)
       (∑ q, ((∑ x ∈ n.support, (n x : ℝ) * (exp (x * η q - exp (η q)) / x.factorial * exp (φ q) /
