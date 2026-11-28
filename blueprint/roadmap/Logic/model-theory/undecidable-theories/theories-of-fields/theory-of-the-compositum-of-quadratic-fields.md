@@ -1,10 +1,10 @@
-# The theory of the compositum of all quadratic fields is undecidable
+# Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields
 
-The field obtained by adjoining to the rationals all square roots of integers, the compositum of all quadratic extensions of $\mathbb Q$, has an undecidable first-order theory in the language of rings: Robinson's arithmetic $Q$ is interpretable in it.
+Robinson's arithmetic $Q$ is first-order interpretable in the field obtained by adjoining to the rationals all square roots of integers, the compositum of all quadratic extensions of $\mathbb Q$; hence its first-order theory in the language of rings is undecidable.
 
 **Theorem (Martínez-Ranero, Utreras and Videla).** Fix an algebraic closure $\mathbb Q^{\mathrm{alg}}$ of $\mathbb Q$, and let $\mathbb Q^{(2)} \subseteq \mathbb Q^{\mathrm{alg}}$ be the compositum of all field extensions $F/\mathbb Q$ of degree at most $2$; equivalently $\mathbb Q^{(2)} = \mathbb Q(i, \sqrt{p} : p \text{ prime})$. [Robinson's arithmetic $Q$](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/qtheory.md) is first-order interpretable in $\mathbb Q^{(2)}$, and hence the complete first-order theory $\mathrm{Th}(\mathbb Q^{(2)})$ of $\mathbb Q^{(2)}$ in the language of rings $\{0, 1, +, \cdot\}$ is undecidable: no algorithm decides, given a sentence in this language, whether it holds in $\mathbb Q^{(2)}$.
 
-This places $\mathbb Q^{(2)}$ among the infinite algebraic extensions of $\mathbb Q$ with undecidable theory, alongside every number field (J. Robinson) and the fields $\mathbb Q(\sqrt p : p \in S)$ for an infinite set $S$ of primes (Videla); by contrast $\mathbb Q^{\mathrm{alg}}$ and the real algebraic numbers have decidable theories (Tarski).
+This places $\mathbb Q^{(2)}$ among the infinite algebraic extensions of $\mathbb Q$ with undecidable theory, alongside every number field (J. Robinson) and the fields $\mathbb Q(\sqrt p : p \in S)$ for an infinite set $S$ of primes (Videla); by contrast $\mathbb Q^{\mathrm{alg}}$ and the real algebraic numbers have decidable theories (Tarski). Springer extends the undecidability to the abelian part of the compositum of all fields of degree at most $d$, for every $d \ge 2$; see [For every d ≥ 2 the abelian part of the compositum of all fields of degree at most d has undecidable first-order theory](../../../../NumberTheory/algebraic-number-theory/undecidable-theories-of-number-fields/q-ab-d-has-undecidable-theory.md), whose case $d = 2$ is the undecidability stated here.
 
 ## Depends on
 
