@@ -30,6 +30,8 @@ Undergraduate to graduate biophysics. FRET is a "spectroscopic ruler" for distan
 
 - [Förster resonance energy transfer rate](../../../../Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/forster-resonance-energy-transfer-rate.md)
 - [Lifetime of an excited state](../../../../Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/excited-state-lifetime.md)
+- [Quantum yield of a photophysical process](../../../../Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/quantum-yield-of-a-photophysical-process.md)
+- [Beer–Lambert law and additivity of absorbance](beer-lambert-law.md)
 
 ## Proof depends on
 
@@ -39,7 +41,7 @@ Undergraduate to graduate biophysics. FRET is a "spectroscopic ruler" for distan
 
 Proof (given the Förster rate law as a hypothesis): the efficiency is the branching ratio of two competing first-order decay channels, the lifetime form follows because the donor's total decay rate with acceptor is $k_F+k_D$, and monotonicity and limits are immediate from $E=1/(1+(r/R_0)^6)$ with $R_0>0$. The numerical prefactor $0.02108$ was recomputed from the displayed $R_0^6$ formula with $1\,\mathrm{nm}^4=10^{-28}\,\mathrm{cm}^4$.
 
-Remaining decomposition before the page can be marked ready: (i) the Förster rate law, physical assumptions and expression for $R_0$ are specified by the linked model page, whose physical derivation is outside the efficiency argument; (ii) the overlap integral uses the normalized donor spectrum and unit conventions stated above and in the IUPAC entry, pp. 342–343, rather than an unspecified image formula; (iii) distance distributions and photon statistics, which make measured efficiency histograms broader than one value of $r$, need their own model page.
+This fixed-pair result does not address distance distributions or ensemble photon statistics; those require a different model.
 
 ## Sources
 
