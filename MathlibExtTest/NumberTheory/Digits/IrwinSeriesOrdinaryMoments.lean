@@ -72,4 +72,34 @@ example : OrderedHasSum
   | zero => omega
   | succ N => simp [Finset.sum_range_succ', zero_pow]
 
+-- A binary prefix of `1` in a number with two `1`s leaves one `1` in the suffix.
+example : ∃ S : ℝ,
+    HasSum (leadingReciprocalTerm 2 1 2 1) S ∧
+      OrderedHasSum (fun m : ℕ ↦ (-1 : ℝ) ^ m * ordinaryMoment 2 1 1 m (by decide)) S := by
+  have hres : 2 - digitCount 2 1 1 = 1 := by decide
+  simpa only [hres, Nat.cast_one, one_pow, div_one] using
+    leadingReciprocal_hasSum_ordinaryMoments 2 1 (by decide) (by decide) 2 1
+      (by decide) (by decide)
+
+-- Independently, splitting on the first suffix digit gives `2u = u / 2 + 1`.
+example :
+    ordinaryMoment 2 1 (2 - digitCount 2 1 1) 1 (by decide) = 2 / 3 ∧
+      (-1 : ℝ) ^ 1 * ordinaryMoment 2 1 (2 - digitCount 2 1 1) 1 (by decide) /
+        (1 : ℝ) ^ (1 + 1 : ℕ) = -(2 / 3) := by
+  have hres : 2 - digitCount 2 1 1 = 1 := by decide
+  have hmoment : ordinaryMoment 2 1 1 1 (by decide) = 2 / 3 := by
+    rw [ordinaryMoment_eq_integral]
+    simp only [pow_one]
+    have hsplit :
+        (∫ x in Ico (0 : ℝ) 1, 2 * x ∂irwinMeasure 2 1 1 (by decide)) =
+          (1 / 2 : ℝ) * (∫ x in Ico (0 : ℝ) 1, x ∂irwinMeasure 2 1 1 (by decide)) +
+          (1 / 2 : ℝ) * (∫ x in Ico (0 : ℝ) 1, 1 + x ∂irwinMeasure 2 1 0 (by decide)) := by
+      simpa [Finset.sum_range_succ] using
+        integral_irwinMeasure_succ 2 1 (by decide) (by decide) id measurable_id
+          (by simpa using Metric.isBounded_Ico (0 : ℝ) 2) 1 (by decide)
+    rw [integral_const_mul, binaryZero_integral (fun x ↦ 1 + x)] at hsplit
+    linarith
+  rw [hres, hmoment]
+  norm_num
+
 end MathlibExtTest.NumberTheory.Digits.IrwinSeriesOrdinaryMoments
