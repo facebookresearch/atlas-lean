@@ -51,6 +51,8 @@ def derived : I ⥤ (DerivedCategory.Minus C ⥤ DerivedCategory.Minus D) where
     simp only [NatTrans.leftDerivedFunctorMinus, LeftDerivedMinus.underivedMap,
       LeftDerivedMinus.underived,
       NatTrans.mapCochainComplexMinus_id, Functor.whiskerRight_id', Functor.leftDerivedNatTrans_id]
+    exact Functor.leftDerivedNatTrans_id (F.obj i).leftDerivedFunctorMinus
+      (F.obj i).leftDerivedFunctorMinusCounit (CochainComplex.Minus.quasiIso C)
   map_comp f g := by
     rw [F.map_comp]
     dsimp only [NatTrans.leftDerivedFunctorMinus, LeftDerivedMinus.underivedMap]
