@@ -1,5 +1,7 @@
 # Overlap-add block convolution with a finite FFT size
 
+When $Q \ge L + M - 1$, each block's frame, a cyclic convolution of length $Q$, equals the block's linear convolution with the kernel: this is [support-bounded zero padding for cyclic convolution](support-bounded-zero-padding-for-cyclic-convolut/README.md), the lemma every block uses.
+
 ## Block partition
 
 - [Number of overlap-add blocks](block-count.md)
@@ -24,3 +26,7 @@
 - [Truncating overlap-add to the input length fails](truncation-to-input-length-fails.md)
 - [Overlap-add with a short FFT size fails](overlap-add-ne-linear-convolution-of-sho.md)
 - [Circular aliasing of overlap-add at a short FFT size](overlap-add-aliases-of-short-fft.md)
+
+## Further topics
+
+- [Support-bounded zero padding for cyclic convolution](support-bounded-zero-padding-for-cyclic-convolut/README.md)

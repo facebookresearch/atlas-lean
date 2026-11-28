@@ -4,4 +4,4 @@ Let $Q \ge 1$, $N$, $L$ and $M$ be natural numbers, $x$ a signal of length $N$, 
 
 $$F_b(t) = \begin{cases} \bigl((x^{[b]})^{(Q)} \circledast h^{(Q)}\bigr)(t \bmod Q) & t < Q, \\ 0 & t \ge Q, \end{cases}$$
 
-where $x^{[b]}$ is [block $b$](block.md) of $x$ at hop $L$, $u^{(Q)}$ is the [zero extension](../support-bounded-zero-padding-for-cyclic-convolut/zero-extend.md) to length $Q$ and $\circledast$ is [cyclic convolution](../support-bounded-zero-padding-for-cyclic-convolut/cyclic-convolution.md) on $\mathbb{Z}/Q\mathbb{Z}$.
+where $x^{[b]}$ is [block $b$](block.md) of $x$ at hop $L$, $u^{(Q)}$ is the [zero extension](support-bounded-zero-padding-for-cyclic-convolut/zero-extend.md) to length $Q$ and $\circledast$ is [cyclic convolution](support-bounded-zero-padding-for-cyclic-convolut/cyclic-convolution.md) on $\mathbb{Z}/Q\mathbb{Z}$.

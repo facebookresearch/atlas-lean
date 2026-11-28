@@ -1414,7 +1414,7 @@
   "CSLibExt/Algorithms/Lean/Fourier/FFT/PaddingCircular": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Fast Fourier transform"},
   "CSLibExt/Algorithms/Lean/Fourier/FFT/Polynomial": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Fast Fourier transform"},
   "CSLibExt/Algorithms/Lean/Fourier/FFT/PositiveRoundtrip": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Fast Fourier transform"},
-  "CSLibExt/Algorithms/Lean/Fourier/FFT/SupportBoundedPadding": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Support-bounded zero padding for cyclic convolution"},
+  "CSLibExt/Algorithms/Lean/Fourier/FFT/SupportBoundedPadding": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Overlap-add block convolution with a finite FFT size"},
   "CSLibExt/Algorithms/Lean/GameTree/AlphaBeta": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Alpha–beta pruning"},
   "CSLibExt/Algorithms/Lean/Geometry/AnySegmentsIntersect": {"to": "ComputerScience/computational-geometry", "title": "Sweep-line segment intersection detection"},
   "CSLibExt/Algorithms/Lean/Geometry/ClosestPair": {"to": "ComputerScience/computational-geometry", "title": "Closest pair of points problem"},

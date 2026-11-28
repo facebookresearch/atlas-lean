@@ -4,4 +4,4 @@ Let $x$ be a signal of length $N$, $h$ a filter of length $M$ and $L \ge 1$ a bl
 
 $$(x * h)_n = \sum_{b < B,\ bL \le n} (x^{[b]} * h)_{n - bL},$$
 
-where $*$ is full [linear convolution](../support-bounded-zero-padding-for-cyclic-convolut/linear-convolution.md), $(u * v)_t = \sum_{j \le t} u_j v_{t-j}$ with signals extended by zero.
+where $*$ is full [linear convolution](support-bounded-zero-padding-for-cyclic-convolut/linear-convolution.md), $(u * v)_t = \sum_{j \le t} u_j v_{t-j}$ with signals extended by zero.
