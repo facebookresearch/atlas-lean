@@ -60,6 +60,10 @@ example (a : ℤ) :
     WittVector.frobenius (WittVector.teichmuller p a) = WittVector.teichmuller p (a ^ p) :=
   WittVector.frobenius_teichmuller_eq p a
 
+-- `p^n/n! ∈ ℤ_p`: `n! e = p^n` for some `e ∈ W(𝓞_ℂ_[p]♭)`.
+example (n : ℕ) : ∃ e : 𝔸, ((n.factorial : ℕ) : 𝔸) * e = (p : 𝔸) ^ n :=
+  exists_factorial_mul_eq_pow p n
+
 -- `φ(D) ⊆ D` for every `w`, not only for generators of `ker θ`.
 example (w : 𝔸) (n : ℕ) : frobeniusLocalization p (dividedPower w n) ∈ finiteDividedPowers p w :=
   frobeniusLocalization_mem_finiteDividedPowers p w (dividedPower_mem w n)
