@@ -51,11 +51,12 @@ def coefficientRightCokernelFunctor (a : R) :
   map_id M := by
     apply (cancel_epi (cokernel.π
       (AddCommGrpCat.ofHom (coefficientRightAction R a M)))).mp
-    rw [coefficientRightCokernelMap_π, Functor.map_id, Category.id_comp, Category.comp_id]
+    rw [coefficientRightCokernelMap_π, CategoryTheory.Functor.map_id,
+      Category.id_comp, Category.comp_id]
   map_comp {X Y Z} g h := by
     apply (cancel_epi (cokernel.π
       (AddCommGrpCat.ofHom (coefficientRightAction R a X)))).mp
-    rw [coefficientRightCokernelMap_π, Functor.map_comp, Category.assoc,
+    rw [coefficientRightCokernelMap_π, CategoryTheory.Functor.map_comp, Category.assoc,
       ← coefficientRightCokernelMap_π, ← Category.assoc,
       ← coefficientRightCokernelMap_π, Category.assoc]
 
@@ -161,7 +162,7 @@ theorem quotientExtOneIso_naturality (a : R) (ha : IsLeftRegular a) (g : M ⟶ N
         (Category.assoc _ _ _).symm
       _ = (EM.hom ≫ G.map g) ≫
           cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N)) :=
-        congrArg (fun k => k ≫
+        congrArg (fun k : TM.X₂ ⟶ G.obj N => k ≫
           cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N))) hE
       _ = EM.hom ≫ (G.map g ≫
           cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a N))) :=
@@ -228,7 +229,7 @@ def quotientExtOneFunctorIsoAt (a : R) (ha : IsLeftRegular a) :
         extFunctorObj (quotient.{u, max w v} R a) 1 ≅
       ModuleCat.uliftFunctor.{max u w v, w} Rᵐᵒᵖ ⋙
         coefficientRightCokernelFunctor.{u, max u w v} R a :=
-  isoWhiskerLeft (ModuleCat.uliftFunctor.{max u w v, w} Rᵐᵒᵖ)
+  CategoryTheory.Functor.isoWhiskerLeft (ModuleCat.uliftFunctor.{max u w v, w} Rᵐᵒᵖ)
     (quotientExtOneFunctorIso.{u, max w v} R a ha)
 
 end ModuleCat.RegularElement
