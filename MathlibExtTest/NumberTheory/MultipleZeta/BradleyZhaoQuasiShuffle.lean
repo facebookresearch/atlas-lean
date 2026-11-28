@@ -83,8 +83,7 @@ local notation "merge" =>
   (fun (b d : ℕ × Polynomial ℚ) => [(Prod.fst b + Prod.fst d, Prod.snd b * Prod.snd d)])
 
 private lemma singleton_shuffle : quasiShuffle merge [a] [a] = [[a, a], [a, a], [c]] := by
-  rw [quasiShuffle_singletons, pow_two]
-  rfl
+  simp [quasiShuffle.eq_1, quasiShuffle.eq_2, quasiShuffle.eq_3, pow_two]
 
 private lemma coeff_one_inv_one_sub_X : coeff 1 ((1 - X : ℚ⟦X⟧)⁻¹) = 1 := by
   simpa using coeff_one_inv_one_sub_X_pow (m := 1) (by decide)
@@ -97,7 +96,7 @@ private lemma general_low_coefficients :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals
     rw [coeff_qMZV_eq_coeff_partial _ (by simp [Polynomial.coeff_X_pow]) (M := 5) (by decide)]
-    norm_num [qMZVPartial_cons, qMZVPartial_nil, ← Ico_add_one_left_eq_Ioo,
+    norm_num [qMZVPartial.eq_1, qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo,
       sum_Ico_eq_sum_range, sum_range_succ, ← pow_mul, mul_assoc, coeff_X_pow_mul',
       coeff_one_pow, coeff_one_mul, coeff_zero_eq_constantCoeff, constantCoeff_inv,
       coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
@@ -118,7 +117,7 @@ example : coeff 2 ((quasiShuffle merge [a] [a]).map qMZV).sum = 1 ∧
 -- The two computations at cutoffs 3 and 5 retain the same degree-two terms.
 example : coeff 2 (qMZVPartial [a] 3) = 2 ∧ coeff 2 (qMZVPartial [a] 5) = 2 := by
   constructor <;>
-    norm_num [qMZVPartial_cons, qMZVPartial_nil, ← Ico_add_one_left_eq_Ioo,
+    norm_num [qMZVPartial.eq_1, qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo,
       sum_Ico_eq_sum_range, sum_range_succ, coeff_X_pow_mul', coeff_zero_eq_constantCoeff,
       constantCoeff_inv, coeff_one_inv_one_sub_X_pow, coeff_one_inv_one_sub_X]
 
