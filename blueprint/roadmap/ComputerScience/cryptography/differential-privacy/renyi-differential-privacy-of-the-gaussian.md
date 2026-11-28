@@ -6,12 +6,8 @@ $D_\alpha(P \,\|\, Q) = \frac{1}{\alpha - 1} \log \mathbb{E}_{x \sim Q}\left[(P(
 
 **Proposition.** For $\sigma > 0$ and $\mu \in \mathbb{R}$, $D_\alpha(\mathcal{N}(0, \sigma^2) \,\|\, \mathcal{N}(\mu, \sigma^2)) = \alpha \mu^2 / (2\sigma^2)$ for every $\alpha > 1$.
 
-**Corollary.** If a real-valued query $f$ has sensitivity $1$, that is $|f(D) - f(D')| \le 1$ for adjacent $D$, $D'$, then the Gaussian mechanism
-$D \mapsto f(D) + Z$ with $Z \sim \mathcal{N}(0, \sigma^2)$ satisfies $(\alpha, \alpha / (2\sigma^2))$-Rényi differential privacy for every $\alpha > 1$.
-
-## Depends on
-
-- [Differential privacy](differentially-private.md)
+**Corollary.** If a real-valued query $f$ has sensitivity at most $\Delta$, that is $|f(D) - f(D')| \le \Delta$ for adjacent $D$, $D'$, then the Gaussian mechanism
+$D \mapsto f(D) + Z$ with $Z \sim \mathcal{N}(0, \sigma^2)$ and $\sigma \ne 0$ satisfies $(\alpha, \alpha \Delta^2 / (2\sigma^2))$-Rényi differential privacy for every $\alpha > 1$. Mironov's Corollary 3 is the case $\Delta = 1$.
 
 ## Sources
 
