@@ -15,6 +15,7 @@ module
 public import MathlibExt.Algebra.Homology.CartanEilenberg.TensorCollapse
 public import MathlibExt.Algebra.Homology.CartanEilenberg.Existence
 public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.NormNum
 
@@ -43,6 +44,9 @@ private abbrev E := ModuleCat.{0} ℤ
 private abbrev N : E := ModuleCat.of ℤ ℤ
 private abbrev D : E := ModuleCat.of ℤ (ZMod 2)
 private instance : Preadditive E := Abelian.toPreadditive
+private instance : HasFiniteBiproducts E := CategoryTheory.Abelian.hasFiniteBiproducts
+private instance : HasFiniteBiproducts (ChainComplex E ℕ) :=
+  CategoryTheory.Abelian.hasFiniteBiproducts
 
 private abbrev L : ChainComplex E ℕ :=
   ChainComplex.of (fun _ => N) (fun _ => 0) (by intro n; simp)
@@ -51,8 +55,10 @@ private theorem differential_zero (i j : ℕ) : L.d i j = 0 := by
   simp [L, ChainComplex.of.d]
 
 private def coordinate : L.homology 0 ≅ N :=
-  (ShortComplex.HomologyData.ofZeros (L.sc 0)
-    (differential_zero _ _) (differential_zero _ _)).left.homologyIso
+  L.homologyIsoSc' 1 0 0 (by simp) (by simp) ≪≫
+    (ShortComplex.HomologyData.ofZeros (L.sc' 1 0 0)
+      (by apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl)
+      (by apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl)).left.homologyIso
 
 private def P : CartanEilenbergResolution (C := E) L :=
   CartanEilenbergResolution.of (C := E) L
@@ -65,7 +71,10 @@ private theorem k_d_zero (i j : ℕ) : K.d i j = 0 := by
   simp [K, ChainComplex.of.d]
 
 private def kCoordinate : K.homology 0 ≅ D :=
-  (ShortComplex.HomologyData.ofZeros (K.sc 0) (k_d_zero _ _) (k_d_zero _ _)).left.homologyIso
+  K.homologyIsoSc' 1 0 0 (by simp) (by simp) ≪≫
+    (ShortComplex.HomologyData.ofZeros (K.sc' 1 0 0)
+      (by apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl)
+      (by apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl)).left.homologyIso
 
 private def oneClass : K.homology 0 := kCoordinate.inv.hom (1 : ZMod 2)
 
@@ -112,7 +121,8 @@ private theorem tensor_value : detector.hom tensorTerm = (1 : ZMod 2) := by
   change (TensorProduct.rid ℤ (ZMod 2))
     (TensorProduct.tmul ℤ (1 : ZMod 2) (3 : ℤ)) = (1 : ZMod 2)
   rw [TensorProduct.rid_tmul, zsmul_eq_mul]
-  norm_num
+  change (3 : ZMod 2) = 1
+  decide
 
 private def sumTerm : (kunnethTorResolutionComplex (R := ℤ) K P 0).X 0 :=
   ((biproduct.ι family pairZero).f 0).hom tensorTerm
@@ -121,7 +131,8 @@ private def sumDetector : (kunnethTorResolutionComplex (R := ℤ) K P 0).X 0 ⟶
   (biproduct.π family pairZero).f 0 ≫ detector
 
 private theorem sum_value : sumDetector.hom sumTerm = (1 : ZMod 2) := by
-  have h : biproduct.ι family pairZero ≫ biproduct.π family pairZero = 𝟙 S := by simp
+  have h : biproduct.ι family pairZero ≫ biproduct.π family pairZero = 𝟙 S :=
+    biproduct.ι_π_self family pairZero
   have hf := congrArg (fun f : S ⟶ S => f.f 0) h
   have hv := ConcreteCategory.congr_hom hf tensorTerm
   change ((biproduct.π family pairZero).f 0).hom
@@ -146,8 +157,10 @@ example : IsIso pairing := inferInstance
 example : (pairing.f 0).hom sumTerm ≠ 0 := by
   intro hzero
   have h := congrArg (asIso (pairing.f 0)).inv.hom hzero
-  rw [ModuleCat.inv_hom_apply, map_zero] at h
-  exact sumTerm_ne_zero h
+  change (asIso (pairing.f 0)).inv.hom
+    ((asIso (pairing.f 0)).hom.hom sumTerm) = (asIso (pairing.f 0)).inv.hom 0 at h
+  have hz := (asIso (pairing.f 0)).inv.hom.map_zero
+  exact sumTerm_ne_zero ((ModuleCat.inv_hom_apply _ _).symm.trans (h.trans hz))
 
 example :
     (kunnethCEVerticalHomologyComplexIso (R := ℤ) K P 0).inv = pairing :=
@@ -159,8 +172,9 @@ example : ¬ Module.Flat ℤ (ZMod 2) := by
   have hreg : IsRegular (2 : ℤ) := IsRegular.of_ne_zero (by decide)
   have hinj := Module.Flat.isSMulRegular_of_isRegular (M := ZMod 2) hreg
   have hzero : (2 : ℤ) • (1 : ZMod 2) = (2 : ℤ) • (0 : ZMod 2) := by
-    rw [zsmul_eq_mul, zsmul_eq_mul]
-    norm_num
+    rw [zsmul_eq_mul, zsmul_eq_mul, mul_one, mul_zero]
+    change (2 : ZMod 2) = 0
+    decide
   have h := hinj hzero
   exact (by decide : (1 : ZMod 2) ≠ 0) h
 
