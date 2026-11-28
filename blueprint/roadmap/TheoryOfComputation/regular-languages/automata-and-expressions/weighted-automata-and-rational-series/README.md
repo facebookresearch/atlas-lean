@@ -27,3 +27,4 @@ undecidable. Boolean weights give back finite automata and [Kleene's theorem](..
 - [Weighted automata over Markov chains](weighted-automata-over-markov-chains/README.md)
 - [Weighted automata over zero-sum-free semirings](weighted-automata-over-zero-sum-free-semirings/README.md)
 - [Weighted tree automata](weighted-tree-automata/README.md)
+- [Tropical automata and matrices](tropical-automata-and-matrices/README.md)

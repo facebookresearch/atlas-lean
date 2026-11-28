@@ -25,3 +25,4 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Antimorphic permutations and input-preserving transducers](theta-input-preserving-transducers/README.md)
 - [Uniformization of relations](uniformization-of-relations/README.md)
 - [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](whether-a-finite-valued-transducer-has-an-equiva.md)
+- [Origin transducers and resynchronizers](origin-transducers-and-resynchronizers/README.md)
