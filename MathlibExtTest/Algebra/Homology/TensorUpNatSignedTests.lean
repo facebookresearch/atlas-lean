@@ -26,7 +26,7 @@ sign nor the differential can disappear through a zero-object calculation.
 noncomputable section
 
 open CategoryTheory Limits MonoidalCategory HomologicalComplex
-open scoped TensorProduct
+open scoped TensorProduct ZeroObject
 
 namespace TensorUpNatSignedTests
 
@@ -47,7 +47,7 @@ private def twoTermDifferential : ∀ n, twoTermObj n ⟶ twoTermObj (n + 1)
 private abbrev twoTerm : CochainComplex C ℕ :=
   CochainComplex.of twoTermObj twoTermDifferential (by
     intro n
-    cases n <;> simp [twoTermDifferential])
+    cases n <;> simp only [twoTermDifferential, comp_zero, zero_comp])
 
 private abbrev total := HomologicalComplex.tensorObj oneTerm twoTerm
 
@@ -63,8 +63,8 @@ private def secondOneOne : twoTerm.X 1 := by
   change ℤ
   exact 1
 
-private lemma twoTerm_d_zero_one : twoTerm.d 0 1 = 𝟙 Z := by
-  simp [CochainComplex.of.d, twoTermDifferential]
+private lemma twoTerm_d_zero_one : twoTerm.d 0 1 = 𝟙 Z :=
+  CochainComplex.of_d twoTermObj twoTermDifferential (0 : ℕ)
 
 private lemma signed_summand_d :
     ιTensorObj oneTerm twoTerm 1 0 1 (by decide) ≫ total.d 1 2 =
@@ -77,8 +77,8 @@ private lemma signed_summand_d :
   simp only [HomologicalComplex.single_obj_d, Functor.map_zero, NatTrans.app_zero,
     zero_comp, smul_zero, zero_add]
   rw [mapBifunctor.d₂_eq oneTerm twoTerm (curriedTensor C) shape
-    1 (by rfl : shape.Rel 0 1) 2 (by rfl), twoTerm_d_zero_one,
-    Functor.map_id, Category.id_comp]
+    1 (by rfl : shape.Rel 0 1) 2 (by rfl)]
+  erw [twoTerm_d_zero_one, CategoryTheory.Functor.map_id, Category.id_comp]
   have hsign : ComplexShape.ε₂ shape shape shape (1, 0) = (-1 : ℤˣ) := rfl
   rw [hsign]
   change (-1 : ℤ) • ιTensorObj oneTerm twoTerm 1 1 2 (by decide) = _
@@ -103,10 +103,16 @@ private lemma target_coordinate :
     coordinate.hom
       ((ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
         (firstOne ⊗ₜ[ℤ] secondOneOne)) = 1 := by
-  have h := LinearMap.congr_fun
-    (congrArg ModuleCat.Hom.hom
-      (ι_mapBifunctorDesc coordinatePiece 1 1 (by decide)))
-    (firstOne ⊗ₜ[ℤ] secondOneOne)
+  have hMorph :
+      ιTensorObj oneTerm twoTerm 1 1 2 (by decide) ≫ coordinate =
+        coordinatePiece 1 1 (by decide) := by
+    exact ι_mapBifunctorDesc (K₁ := oneTerm) (K₂ := twoTerm)
+      (F := curriedTensor C) (c := shape) (A := Z) (j := 2)
+      coordinatePiece 1 1
+      (by decide : ComplexShape.π shape shape shape (1, 1) = 2)
+  have h := congrArg
+    (fun f : (oneTerm.X 1 ⊗ twoTerm.X 1) ⟶ Z =>
+      f.hom (firstOne ⊗ₜ[ℤ] secondOneOne)) hMorph
   change coordinate.hom
       ((ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
         (firstOne ⊗ₜ[ℤ] secondOneOne)) = _ at h
@@ -119,10 +125,15 @@ private def sourcePoint : total.X 1 :=
 private lemma sourcePoint_d : total.d 1 2 sourcePoint =
     -(ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
       (firstOne ⊗ₜ[ℤ] secondOneOne) := by
-  have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom signed_summand_d)
-    (firstOne ⊗ₜ[ℤ] secondZeroOne)
-  simpa only [ModuleCat.hom_comp, ModuleCat.hom_neg, LinearMap.comp_apply,
-    LinearMap.neg_apply, sourcePoint, secondZeroOne, secondOneOne] using h
+  change (total.d 1 2).hom sourcePoint =
+    -(ιTensorObj oneTerm twoTerm 1 1 2 (by decide)).hom
+      (firstOne ⊗ₜ[ℤ] secondOneOne)
+  have h := congrArg
+    (fun f : (oneTerm.X 1 ⊗ twoTerm.X 0) ⟶ total.X 2 =>
+      f.hom (firstOne ⊗ₜ[ℤ] secondZeroOne)) signed_summand_d
+  erw [ModuleCat.hom_comp, ModuleCat.hom_neg, LinearMap.comp_apply,
+    LinearMap.neg_apply] at h
+  simpa only [sourcePoint, secondZeroOne, secondOneOne] using h
 
 example : coordinate.hom (total.d 1 2 sourcePoint) = -1 := by
   rw [sourcePoint_d, map_neg, target_coordinate]
