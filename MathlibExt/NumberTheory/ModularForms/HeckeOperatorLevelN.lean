@@ -23,9 +23,13 @@ the image of `Γ` in `GL₂(ℝ)`:
   integral `β` with `det β = q` and `β ≡ diag(1, q) mod N`; `CuspForm.heckeTq_apply_eq_sum`: the
   sum does not depend on the representatives;
 * `CuspForm.heckeT N hΓ n hn`: `T_n = T_m T_q`, with `q` the largest divisor of `n` prime to `N`
-  (`CuspForm.primeToPart`) and `m = n / q` (`CuspForm.levelPart`).
+  (`CuspForm.primeToPart`; `CuspForm.dvd_primeToPart` proves the maximality) and `m = n / q`
+  (`CuspForm.levelPart`).
 
-For `k = 2` these are Shimura's operators. The double coset operators are those of
+When moreover `Γ ⊆ Γ₀(N)` (a group of level `N`) and `k = 2`, `heckeT` gives Shimura's operators
+`T_n`; `heckeTq` is Shimura's `T_q` for `q` prime to `N`, and `heckeTm` is Shimura's `T_m` when
+every prime factor of `m` divides `N`. Outside that range the double cosets summed in `heckeTq`
+need not be those of Shimura's sum. The double coset operators are those of
 `MathlibExt.NumberTheory.ModularForms.DoubleCosetOperator`.
 
 ## References
@@ -137,16 +141,19 @@ theorem det_pos_of_eq {q : ℕ} (hq : q ≠ 0) {β : Matrix (Fin 2) (Fin 2) ℤ}
   rw [h]
   exact_mod_cast Nat.pos_of_ne_zero hq
 
-/-- **Shimura's $T_q$.** Let $N \geq 1$, $\Gamma$ a subgroup of $\mathrm{SL}_2(\mathbb{Z})$
-containing
-$\Gamma_1(N)$ (for a group of level $N$, $\Gamma_1(N) \subseteq \Gamma \subseteq \Gamma_0(N)$), and
-$q \geq 1$. On cusp forms of weight $k$ for (the image in $\mathrm{GL}_2(\mathbb{R})$ of) $\Gamma$,
+/-- **The operator $T_q$ (Shimura's $T_q$ for $q$ prime to the level).** Let $N \geq 1$,
+$\Gamma$ a subgroup of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ (for a group of level
+$N$, $\Gamma_1(N) \subseteq \Gamma \subseteq \Gamma_0(N)$), and $q \geq 1$. On cusp forms of
+weight $k$ for (the image in $\mathrm{GL}_2(\mathbb{R})$ of) $\Gamma$,
+
 $$T_q = \sum_{\Gamma \beta \Gamma} [\Gamma \beta \Gamma]_k,$$
+
 the sum over the distinct double cosets $\Gamma \beta \Gamma$ of integral matrices $\beta$ with
 $\det \beta = q$ and $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pmod N$, which are
 finitely many (`CongruenceSubgroup.finite_setOf_doubleCoset_heckeT`); each term is the double coset
-operator of a representative, and does not depend on it (`heckeTq_apply_eq_sum`). For $k = 2$
-this is Shimura's $T_q$.
+operator of a representative, and does not depend on it (`heckeTq_apply_eq_sum`). When
+$\Gamma \subseteq \Gamma_0(N)$, $\gcd(q, N) = 1$ and $k = 2$, this is Shimura's $T_q$; outside
+that range these double cosets need not be the indices of Shimura's sum.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
 Soc.
@@ -210,9 +217,11 @@ theorem heckeTq_apply_eq_sum [Γ.FiniteIndex] (q : ℕ) (hq : q ≠ 0)
 theorem det_diag_one (m : ℕ) : (!![1, 0; 0, (m : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ).det = m := by
   simp [det_fin_two]
 
-/-- **Shimura's $T_m$.** For $N \geq 1$, $\Gamma$ a subgroup of $\mathrm{SL}_2(\mathbb{Z})$
-containing $\Gamma_1(N)$ and $m \geq 1$, $T_m = [\Gamma \alpha \Gamma]_k$ with
-$\alpha = \begin{pmatrix} 1 & 0 \\ 0 & m \end{pmatrix}$, on cusp forms of weight $k$ for $\Gamma$.
+/-- **The operator $T_m = [\Gamma \alpha \Gamma]_k$.** For $N \geq 1$, $\Gamma$ a subgroup of
+$\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ and $m \geq 1$,
+$T_m = [\Gamma \alpha \Gamma]_k$ with $\alpha = \begin{pmatrix} 1 & 0 \\ 0 & m \end{pmatrix}$, on
+cusp forms of weight $k$ for $\Gamma$. When $\Gamma \subseteq \Gamma_0(N)$ (a group of level $N$),
+every prime factor of $m$ divides $N$ and $k = 2$, this is Shimura's $T_m$.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
 Soc.
@@ -227,8 +236,10 @@ noncomputable def heckeTm (m : ℕ) (hm : m ≠ 0) :
 
 end Hecke
 
-/-- The part of $n$ prime to $N$, $\prod_{p \nmid N} p^{v_p(n)}$, the largest divisor of $n \neq 0$
-prime to $N$; for $n = 0$ it is $1$. -/
+/-- The part of $n$ prime to $N$, $\prod_{p \nmid N} p^{v_p(n)}$; for $n = 0$ it is $1$. For
+$n \neq 0$ it is the largest divisor of $n$ prime to $N$: it divides $n$ (`primeToPart_dvd`), is
+prime to $N$ (`coprime_primeToPart`), and every divisor of $n$ prime to $N$ divides it
+(`dvd_primeToPart`). -/
 noncomputable def primeToPart (N n : ℕ) : ℕ :=
   n.factorization.prod fun p e => if p ∣ N then 1 else p ^ e
 
@@ -253,22 +264,53 @@ theorem primeToPart_ne_zero (N : ℕ) {n : ℕ} (hn : n ≠ 0) : primeToPart N n
 theorem levelPart_ne_zero (N : ℕ) {n : ℕ} (hn : n ≠ 0) : levelPart N n ≠ 0 :=
   left_ne_zero_of_mul (levelPart_mul_primeToPart N hn ▸ hn)
 
+/-- For $n \neq 0$, `primeToPart N n` divides $n$. -/
+theorem primeToPart_dvd (N : ℕ) {n : ℕ} (hn : n ≠ 0) : primeToPart N n ∣ n :=
+  Dvd.intro_left _ (levelPart_mul_primeToPart N hn)
+
+/-- `primeToPart N n` is prime to $N$. -/
+theorem coprime_primeToPart (N n : ℕ) : Nat.Coprime (primeToPart N n) N := by
+  rw [primeToPart, Finsupp.prod]
+  refine Nat.Coprime.prod_left fun p hp => ?_
+  have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
+  split_ifs with h
+  · exact Nat.coprime_one_left N
+  · exact ((Nat.Prime.coprime_iff_not_dvd hpp).2 h).pow_left _
+
+/-- A number prime to $N$ is prime to `levelPart N n`. -/
+private theorem coprime_levelPart_of_coprime (N n : ℕ) {d : ℕ} (hd : Nat.Coprime d N) :
+    Nat.Coprime d (levelPart N n) := by
+  rw [levelPart, Finsupp.prod]
+  refine Nat.Coprime.prod_right fun p _ => ?_
+  split_ifs with h
+  · exact (Nat.Coprime.coprime_dvd_right h hd).pow_right _
+  · exact Nat.coprime_one_right d
+
+/-- **`primeToPart N n` is the largest divisor of $n$ prime to $N$**: for $n \neq 0$, every divisor
+$d$ of $n$ prime to $N$ divides `primeToPart N n`. -/
+theorem dvd_primeToPart (N : ℕ) {n d : ℕ} (hn : n ≠ 0) (hd : d ∣ n) (hdN : Nat.Coprime d N) :
+    d ∣ primeToPart N n := by
+  rw [← levelPart_mul_primeToPart N hn] at hd
+  exact (coprime_levelPart_of_coprime N n hdN).dvd_of_dvd_mul_left hd
+
 section Hecke
 
 variable (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)} (hΓ : CongruenceSubgroup.Gamma1 N ≤ Γ)
 
-/-- **Shimura's Hecke operators $T_n$ for a group of level $N$.** Let $N \geq 1$, $\Gamma$ a
-subgroup
-of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ (a group of level $N$ when moreover
-$\Gamma \subseteq \Gamma_0(N)$), and $n \geq 1$. Let $q$ = `primeToPart N n` be the largest divisor
-of
-$n$ prime to $N$ and $m$ = `levelPart N n` $= n / q$. On cusp forms of weight $k$ for $\Gamma$,
+/-- **Hecke operators $T_n$ (Shimura's, for a group of level $N$).** Let $N \geq 1$, $\Gamma$ a
+subgroup of $\mathrm{SL}_2(\mathbb{Z})$ containing $\Gamma_1(N)$ (a group of level $N$ when
+moreover $\Gamma \subseteq \Gamma_0(N)$), and $n \geq 1$. Let $q$ = `primeToPart N n` be the
+largest divisor of $n$ prime to $N$ (`dvd_primeToPart`) and $m$ = `levelPart N n` $= n / q$. On
+cusp forms of weight $k$ for $\Gamma$,
+
 $$T_n = T_m T_q, \qquad f \mid T_n = (f \mid T_m) \mid T_q,$$
+
 with $T_m = [\Gamma \alpha \Gamma]_k$, $\alpha = \begin{pmatrix} 1 & 0 \\ 0 & m \end{pmatrix}$
 (`heckeTm`), and
 $T_q$ the sum of the $[\Gamma \beta \Gamma]_k$ over the double cosets of the integral $\beta$ with
 $\det \beta = q$, $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pmod N$ (`heckeTq`).
-For $k = 2$ these are Shimura's operators $T_n$ on $S_2(\Gamma)$.
+When moreover $\Gamma \subseteq \Gamma_0(N)$, for $k = 2$ these are Shimura's operators $T_n$
+on $S_2(\Gamma)$.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
 Soc.
