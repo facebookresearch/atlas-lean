@@ -90,7 +90,7 @@ noncomputable def coprimeClass [IsFractionRing O K] (hO : NumberField.IsOrder K 
   else 1
 
 /-- The value of `coprimeClass` at a nonzero `α` with `α𝒪_K` coprime to the conductor. -/
-theorem coprimeClass_of_ne [IsFractionRing O K] (hO : NumberField.IsOrder K O)
+private theorem coprimeClass_of_ne [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {α : integralClosure ℤ K} (hα : α ≠ 0) (h : Ideal.span {α} ⊔ 𝔠 = ⊤) :
     hO.coprimeClass α =
       ClassGroup.mk K (hO.isUnit_coe_comap h (span_singleton_ne_bot hα)).unit := by
@@ -183,7 +183,7 @@ private theorem mk_eq_mk_of_mul_spanSingleton [IsFractionRing O K]
   rwa [map_mul, map_mul, hX, hY, one_mul, one_mul] at this
 
 /-- When the conductor is the unit ideal, every `coprimeClass` is trivial. -/
-theorem coprimeClass_of_conductor_eq_top [IsFractionRing O K] (hO : NumberField.IsOrder K O)
+private theorem coprimeClass_of_conductor_eq_top [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (htop : 𝔠 = ⊤) (α : integralClosure ℤ K) : hO.coprimeClass α = 1 := by
   by_cases h : α ≠ 0 ∧ Ideal.span {α} ⊔ 𝔠 = ⊤
   · rw [hO.coprimeClass_of_ne h.1 h.2]
@@ -268,7 +268,7 @@ theorem span_sup_eq_top_of_isUnit {α : integralClosure ℤ K}
 
 omit [NumberField K] in
 /-- Conversely, an element generating an ideal coprime to the conductor has a unit residue. -/
-theorem isUnit_mk_of_span_sup_eq_top {α : integralClosure ℤ K}
+private theorem isUnit_mk_of_span_sup_eq_top {α : integralClosure ℤ K}
     (h : Ideal.span {α} ⊔ 𝔠 = ⊤) : IsUnit (Ideal.Quotient.mk 𝔠 α) := by
   obtain ⟨x, hx, c, hc, hxc⟩ := Submodule.mem_sup.mp (h ▸ Submodule.mem_top (x := 1))
   obtain ⟨γ, rfl⟩ := Ideal.mem_span_singleton'.mp hx
@@ -344,7 +344,7 @@ theorem residueClassHom_apply [IsFractionRing O K] (hO : NumberField.IsOrder K O
 
 
 /-- `[α𝒪_K ∩ O]` maps to the trivial class of `Cl(𝒪_K)`: `(α𝒪_K ∩ O)𝒪_K = α𝒪_K`. -/
-theorem classGroup_map_coprimeClass [IsFractionRing O K] (hO : NumberField.IsOrder K O)
+private theorem classGroup_map_coprimeClass [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (α : integralClosure ℤ K) : clMap (hO.coprimeClass α) = 1 := by
   by_cases h : α ≠ 0 ∧ Ideal.span {α} ⊔ 𝔠 = ⊤
   · rw [hO.coprimeClass_of_ne h.1 h.2, ClassGroup.map_mk K K]
@@ -359,7 +359,7 @@ theorem classGroup_map_coprimeClass [IsFractionRing O K] (hO : NumberField.IsOrd
 
 /-- **Exactness at `Cl(O)`, first half**: the image of `(𝒪_K/𝔠)ˣ → Cl(O)` lies in the kernel of
 `Cl(O) → Cl(𝒪_K)`. -/
-theorem range_residueClassHom_le_ker [IsFractionRing O K] (hO : NumberField.IsOrder K O) :
+private theorem range_residueClassHom_le_ker [IsFractionRing O K] (hO : NumberField.IsOrder K O) :
     hO.residueClassHom.range ≤ (clMap).ker := by
   rintro _ ⟨t, rfl⟩
   rw [MonoidHom.mem_ker]
@@ -369,7 +369,7 @@ theorem range_residueClassHom_le_ker [IsFractionRing O K] (hO : NumberField.IsOr
 /-- **Exactness at `Cl(O)`, second half** (Conrad, §5, p. 15), given representatives coprime to
 the conductor (Conrad, Theorem 5.2(1)): every class in the kernel of `Cl(O) → Cl(𝒪_K)` is a class
 `[α𝒪_K ∩ O]`. -/
-theorem ker_le_range_residueClassHom_of [IsFractionRing O K] (hO : NumberField.IsOrder K O)
+private theorem ker_le_range_residueClassHom_of [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (hrep : ∀ x : ClassGroup O, ∃ (b : Ideal O) (hb : IsUnit (b : FractionalIdeal O⁰ K)),
       b ⊔ Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠 = ⊤ ∧
         ClassGroup.mk K hb.unit = x) :
@@ -505,7 +505,7 @@ theorem comap_range_residueUnitsMap (hO : NumberField.IsOrder K O) :
 
 
 /-- A unit of `𝒪_K` gives the trivial class: `u𝒪_K ∩ O = O`. -/
-theorem coprimeClass_unit [IsFractionRing O K] (hO : NumberField.IsOrder K O)
+private theorem coprimeClass_unit [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (u : (integralClosure ℤ K)ˣ) : hO.coprimeClass u = 1 := by
   have hspan : Ideal.span {(u : integralClosure ℤ K)} = ⊤ :=
     Ideal.span_singleton_eq_top.mpr u.isUnit
@@ -515,7 +515,7 @@ theorem coprimeClass_unit [IsFractionRing O K] (hO : NumberField.IsOrder K O)
 
 /-- For `β ∈ O` with `β𝒪_K` coprime to the conductor, `β𝒪_K ∩ O = βO` gives the trivial class
 (Conrad, Corollary 3.10). -/
-theorem coprimeClass_inclusion [IsFractionRing O K] (hO : NumberField.IsOrder K O) (β : O)
+private theorem coprimeClass_inclusion [IsFractionRing O K] (hO : NumberField.IsOrder K O) (β : O)
     (h : Ideal.span {Subalgebra.inclusion hO.le_integralClosure β} ⊔ 𝔠 = ⊤) :
     hO.coprimeClass (Subalgebra.inclusion hO.le_integralClosure β) = 1 := by
   by_cases hβ : Subalgebra.inclusion hO.le_integralClosure β = 0
@@ -593,7 +593,7 @@ theorem ker_residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O) 
 
 
 /-- The conductor, pulled back to `O`, is a nonzero ideal of `O`. -/
-theorem comap_conductorIdeal_ne_bot (hO : NumberField.IsOrder K O) :
+private theorem comap_conductorIdeal_ne_bot (hO : NumberField.IsOrder K O) :
     Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠 ≠ ⊥ := by
   obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hO.conductorIdeal_ne_bot
   obtain ⟨o, ho⟩ := exists_eq_of_sub_mem hO (β := 0) (by rwa [map_zero, sub_zero])
@@ -615,14 +615,14 @@ theorem range_residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O
 
 /-- The index of `(O/𝔠)ˣ`, through its residues, in the group generated with the residues of
 `𝒪_Kˣ` is the unit index `[𝒪_Kˣ : Oˣ]` (Conrad, (5.6)–(5.7), p. 16). -/
-theorem relIndex_range_residueUnitsMap (hO : NumberField.IsOrder K O) :
+private theorem relIndex_range_residueUnitsMap (hO : NumberField.IsOrder K O) :
     hO.residueUnitsMap.range.relIndex (unitsMkMap O).range = hO.unitsInclMap.range.index := by
   rw [MonoidHom.range_eq_map (unitsMkMap O), ← Subgroup.relIndex_comap,
     Subgroup.relIndex_top_right, hO.comap_range_residueUnitsMap]
 
 /-- The index of `(O/𝔠)ˣ` in `(𝒪_K/𝔠)ˣ` is the unit index `[𝒪_Kˣ : Oˣ]` times the index of the
 group generated by the residues of `(O/𝔠)ˣ` and `𝒪_Kˣ` (Conrad, (5.6)–(5.7), p. 16). -/
-theorem index_range_residueUnitsMap_eq (hO : NumberField.IsOrder K O) :
+private theorem index_range_residueUnitsMap_eq (hO : NumberField.IsOrder K O) :
     hO.residueUnitsMap.range.index =
       hO.unitsInclMap.range.index * (hO.residueUnitsMap.range ⊔ (unitsMkMap O).range).index := by
   have h := Subgroup.relIndex_mul_index
@@ -670,11 +670,11 @@ theorem natCard_classGroup_mul_index [IsFractionRing O K] (hO : NumberField.IsOr
 
 
 /-- The ring of integers is an order. -/
-theorem isOrder_integralClosure : NumberField.IsOrder K (integralClosure ℤ K) :=
+private theorem isOrder_integralClosure : NumberField.IsOrder K (integralClosure ℤ K) :=
   ⟨le_rfl, inferInstance⟩
 
 /-- The ring of integers modulo the conductor of an order is finite. -/
-theorem finite_quotient_conductorIdeal (hO : NumberField.IsOrder K O) :
+private theorem finite_quotient_conductorIdeal (hO : NumberField.IsOrder K O) :
     Finite (integralClosure ℤ K ⧸ 𝔠) :=
   isOrder_integralClosure.finite_quotient hO.conductorIdeal_ne_bot
 
