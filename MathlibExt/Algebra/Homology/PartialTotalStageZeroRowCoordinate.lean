@@ -14,6 +14,7 @@ module
 
 public import MathlibExt.Algebra.Homology.PartialTotalHomologyCoordinates
 public import MathlibExt.Algebra.Homology.PartialTotalFirstPage
+public import MathlibExt.Algebra.Homology.PartialTotalSignedRowHomology
 public import MathlibExt.Algebra.Homology.PartialTotalHasSpectralSequence
 public import MathlibExt.Algebra.Homology.PartialTotalZero
 public import MathlibExt.Algebra.Homology.PartialTotalSuccessor
@@ -53,11 +54,6 @@ variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
 
 local notation "core" =>
   CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
-
-private noncomputable abbrev partialTotalCanonicalFirstPageCoreIso (p q : ℕ) :=
-  B.partialTotalSpectralObject.spectralSequenceFirstPageXIso core (p, q)
-    ((core).i₁ (p, q)) ((core).i₂ (p, q)) rfl rfl
-    ((core).deg (p, q)) rfl
 
 /-- Row-zero inclusion into the zeroth partial total.
 
@@ -500,7 +496,9 @@ noncomputable def partialTotalSpectralStepZeroToFirstPage (q : ℕ) :
       (mk₁ (homOfLE (show (⊥ : EInt) ≤ ((0 : ℤ) : EInt) by simp)))) ⟶
       ((B.partialTotalSpectralObject.spectralSequence core).page (1 : ℤ)).X (0, q) :=
   (B.partialTotalSpectralStepZeroCoreIso q).hom ≫
-    (B.partialTotalCanonicalFirstPageCoreIso 0 q).inv
+    (B.partialTotalSpectralObject.spectralSequenceFirstPageXIso core (0, q)
+      ((core).i₁ (0, q)) ((core).i₂ (0, q)) rfl rfl
+      ((core).deg (0, q)) rfl).inv
 
 private theorem partialTotalZeroRowToPartialTotal_comp_rowQuotient_f
     (n : ℕ) :
@@ -711,7 +709,6 @@ private theorem partialTotalSpectralStepZeroToFirstPage_B11At
       HomologicalComplex.homologyMap
           (B.partialTotalRowQuotient 0) q ≫
         (B.partialTotalSpectralSequenceFirstPageRowIsoAt 0 q q (Nat.zero_add q)).inv := by
-  dsimp only
   let Y := B.partialTotalSpectralObject
   let F := B.partialTotalCochainFiltration
   let pq : ℕ × ℕ := (0, q)
