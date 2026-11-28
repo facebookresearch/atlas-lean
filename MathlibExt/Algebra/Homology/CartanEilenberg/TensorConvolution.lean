@@ -11,6 +11,8 @@ module
 
 
 public import MathlibExt.Algebra.Homology.CartanEilenberg.Bicomplex
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.Algebra.Homology.MonoidalPreservesColimits
 public import MathlibExt.Algebra.Homology.TensorDifferentialDownNat
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
@@ -95,7 +97,8 @@ noncomputable def kunnethCEBicomplexMap
   f p := tensorHom f (g.f p)
   comm' p p' _ := by
     rw [kunnethCEBicomplex_d, kunnethCEBicomplex_d]
-    rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
+    rw [← HomologicalComplex.mapBifunctorMap_comp,
+       ← HomologicalComplex.mapBifunctorMap_comp]
     simp only [Category.comp_id, Category.id_comp]
     rw [g.comm p p']
 
@@ -117,7 +120,7 @@ theorem kunnethCEBicomplexMap_id
       𝟙 (kunnethCEBicomplex K P) := by
   apply Hom.ext
   funext p
-  exact tensorHom_id_id K (P.bicomplex.X p)
+  exact HomologicalComplex.mapBifunctorMap_id (curriedTensor _) _ K (P.bicomplex.X p)
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc, simp]
@@ -133,7 +136,8 @@ theorem kunnethCEBicomplexMap_comp
       kunnethCEBicomplexMap (f₁ ≫ f₂) (g₁ ≫ g₂) := by
   apply Hom.ext
   funext p
-  exact tensorHom_comp_tensorHom f₁ f₂ (g₁.f p) (g₂.f p)
+  exact (HomologicalComplex.mapBifunctorMap_comp (curriedTensor _) _
+    f₁ f₂ (g₁.f p) (g₂.f p)).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let R be a commutative ring, K,L nonnegative chain complexes of R-modules, and P a
@@ -151,7 +155,7 @@ theorem ιTensorObj_comp_kunnethCEBicomplex_d
       (𝟙 (K.X i) ⊗ₘ ((P.bicomplex.d (p + 1) p).f j)) ≫
         ιTensorObj K (P.bicomplex.X p) i j q hij := by
   simpa only [kunnethCEBicomplex_d, HomologicalComplex.id_f] using
-    ιTensorObj_tensorHom
+    HomologicalComplex.ι_tensorHom
       (𝟙 K) (P.bicomplex.d (p + 1) p) i j q hij
 
 set_option backward.isDefEq.respectTransparency false in
