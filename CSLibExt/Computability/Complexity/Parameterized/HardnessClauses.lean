@@ -35,9 +35,9 @@ its variable is absent from the selection. -/
 def literalTrue (selected : Set V) (lit : V × Bool) : Prop :=
   if lit.2 then lit.1 ∈ selected else lit.1 ∉ selected
 
-/-- Local certificate that a literal is false. For a positive literal, every slot
-is on one of the two outside portions certified by a value strictly below or
-above the missing variable. -/
+/-- For a negative literal, some bag position must carry its variable. For a positive literal with
+variable `v`, every slot `i` must have a bag position at or after it with value below `v`, or a
+bag position at or before it with value above `v`. -/
 def forcesFalse (b : Finset (Fin k)) (p : b → V) (lit : V × Bool) : Prop :=
   if lit.2 then ∀ i : Fin k, ∃ j : b,
     (i ≤ j.val ∧ p j < lit.1) ∨ (j.val ≤ i ∧ lit.1 < p j)

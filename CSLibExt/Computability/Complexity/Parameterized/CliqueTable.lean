@@ -125,8 +125,9 @@ theorem represented_forbiddenPairs {D : Type} {e : D → Bits}
   rw [← forbiddenRows]
   simp only [frames, List.map_flatMap, List.flatMap_assoc]
 
-/-- An all-input polynomial-time program computes the original clique circuit on canonically
-encoded graphs, including empty and malformed-endpoint graphs. -/
+/-- From the canonical encoding of `(n, edges)`, a polynomial-time computation forms the compact
+list `vs = vertices n edges` and encodes the input count `vs.length` paired with `exclusionCircuit
+vs.length (forbiddenPairs vs edges)`. -/
 theorem represented_graphCircuit :
     Represented (bitEncode (α := ℕ × List (ℕ × ℕ))) (fun g =>
       let vs := vertices g.1 g.2

@@ -133,8 +133,8 @@ private theorem compact_bounds {p : Bits × ℕ} {n : ℕ} {C : List WCGate}
       exact ⟨Support.labels_length_le m p.2 gates, (min_le_right _ _).trans (by omega)⟩
     · simp [Support.compact, hx, hk, hnil] at h
 
-/-- For fixed circuit depth, a computable function of the source weight bounds
-the target clique size. -/
+/-- For depth bound `d` and input weight `k`, the target size returned by the clique reduction is
+at most `(k + 1) ^ max 2 (2 * 2^d)`. -/
 theorem parameter_le (d : ℕ) (p : Bits × ℕ) :
     (reduce d p).2 ≤ (p.2 + 1) ^ max 2 (2 * 2^d) := by
   unfold reduce stage
@@ -153,8 +153,9 @@ private theorem computable_bound (b : ℕ) : Computable (fun k : ℕ => (k+1)^b)
   | succ b ih =>
     simpa [pow_succ] using Primrec.nat_mul.to_comp.comp ih Computable.succ
 
-/-- The source's exact-weight condition and the target clique condition agree,
-including undecodable words and weighted circuits with empty gate lists. -/
+/-- For every depth bound `d`, word `x`, and weight `k`, weighted circuit satisfiability with weft
+at most one and depth at most `d` accepts exactly when Clique accepts the graph and target size
+returned by `reduce d (x, k)`. -/
 theorem correct (d : ℕ) (x : Bits) (k : ℕ) :
     WeightedCircuitSat 1 d x k ↔ CliqueParam (reduce d (x,k)).1 (reduce d (x,k)).2 := by
   apply (Support.compact_correct 1 d x k).trans

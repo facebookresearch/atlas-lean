@@ -29,7 +29,8 @@ def unary (i : ℕ) := List.replicate i true
 
 @[simp] theorem unary_length (i : ℕ) : (unary i).length = i := by simp [unary]
 
-/-- Each output row has a framed unary index followed by the original payload. -/
+/-- Prefix each row with a framed unary index, numbering the rows consecutively starting at `i`.
+-/
 def indexed (rs : List Bits) (i : ℕ) : List Bits :=
   (rs.zipIdx i).map fun (r, j) => pack (unary j) r
 

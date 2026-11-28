@@ -100,8 +100,9 @@ theorem weightedCircuitSat_iff_hasAssignment_of_family {x : List Bool} {n : ℕ}
     obtain ⟨wf, weft, depth⟩ := (NormalForm.validCircuit_iff ..).mp valid
     exact ⟨wf, weft, depth, b, hb, weight, heval⟩
 
-/-- On every successfully decoded circuit, the constructed signed family has a strictly
-increasing selection exactly when the source weighted circuit is a yes instance. -/
+/-- If `x` decodes to an input count `n` and circuit `C`, then `WeightedCircuitSat 1 d x k` holds
+exactly when `CircuitNormalMachine.family d n C` has a satisfying assignment of weight `k` among
+the `n` input variables. -/
 theorem weightedCircuitSat_iff_familyHasAssignment {x : List Bool} {n : ℕ} {C : List WCGate}
     (hx : MetaMathlibExt.BitstringEncoding.bitDecode x = some (n, C)) (d k : ℕ) :
     WeightedCircuitSat 1 d x k ↔ HasAssignment k n (CircuitNormalMachine.family d n C) := by

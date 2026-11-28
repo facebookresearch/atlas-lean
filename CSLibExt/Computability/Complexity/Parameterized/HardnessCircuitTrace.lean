@@ -52,8 +52,8 @@ private theorem getD_take_history {A B : Type*} (f : List A → B → A) (xs : L
   rw [h, List.getD_append _ _ _ _]
   simpa using hi
 
-/-- At a predecessor of a topologically ordered gate, reading the strict prefix gives the same
-value as reading the full table. -/
+/-- For `i < k ≤ xs.length`, entry `i` in the history of the first `k` inputs equals entry `i` in
+the history of the full list, for any step function and lookup default. -/
 theorem getD_history_prefix {A B : Type*} (f : List A → B → A) (xs : List B) (d : A)
     {k i : ℕ} (hk : k ≤ xs.length) (hi : i < k) :
     (history f (xs.take k)).getD i d = (history f xs).getD i d :=

@@ -27,8 +27,9 @@ open Turing Function MetaMathlibExt TM2Program TM2Composition ComplexityTheory
 
 local notation "Bits" => List Bool
 
-/-- A terminating sequence of calls to a bitstring step, with an upper bound on the
-length of every argument passed to the step. -/
+/-- A run from `x` makes exactly `i` calls to `step`, each on a word of length at most `bound`.
+Each nonfinal call returns a true bit followed by the next argument. The final call returns a
+false bit followed by the output `y`. -/
 inductive Iterates (step : Bits → Bits) (bound : ℕ) : ℕ → Bits → Bits → Prop
   | halt {x y} : x.length ≤ bound → step x = false :: y → Iterates step bound 1 x y
   | next {i x y z} : x.length ≤ bound → step x = true :: y →

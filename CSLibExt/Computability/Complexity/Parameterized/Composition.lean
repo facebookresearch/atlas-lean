@@ -53,8 +53,9 @@ theorem computable_parameterEnvelope {f : ℕ → ℕ} (hf : Computable f) :
     (Primrec.nat_max.to_comp.comp (Computable.snd.comp Computable.snd)
       (hf.comp (Computable.succ.comp (Computable.fst.comp Computable.snd)))).to₂
 
-/-- Postcomposition with an ordinary polynomial-time reduction may change
-the parameter by any computably bounded amount. -/
+/-- Suppose `P` FPT-reduces to `Q`. Let a polynomial-time transformation send each pair `(x, k)`
+to `(y, l)` with `Q x k ↔ S y l` and `l ≤ b k` for a computable function `b`. Then `P` FPT-reduces
+to `S`. -/
 theorem FPTReduces.postcomp_poly {P Q S : ParamProblem} (h : FPTReduces P Q)
     {T : Bits × ℕ → Bits × ℕ} (hT : IsPolyTime T) (b : ℕ → ℕ) (hb : Computable b)
     (hbound : ∀ x k, (T (x, k)).2 ≤ b k)

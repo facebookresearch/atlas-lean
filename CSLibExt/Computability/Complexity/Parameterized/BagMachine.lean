@@ -111,8 +111,9 @@ theorem represented_queryGraph {D : Type} {e : D → Bits}
   GraphWriter.represented_writeGraph (represented_vertices (max 2 (2 * d)) hs hv hf)
     (represented_adjacent e)
 
-/-- For fixed `d`, a polynomial-time encoding of the slots suffices to compute the query parameter
-in binary in polynomial time: it counts the slot tuples of length at most `max 2 (2 * d)`. -/
+/-- For fixed `d`, a polynomial-time encoding of the slots gives a polynomial-time binary encoding
+of the length of `tuples slots (max 2 (2 * d))`. This query parameter counts all list positions,
+including repeated entries. -/
 theorem represented_queryParam {D : Type} {e : D → Bits}
     {slots values : D → List ℕ} {family : D → List Formula} (d : ℕ)
     (hs : Represented e (fun x => S (slots x))) :

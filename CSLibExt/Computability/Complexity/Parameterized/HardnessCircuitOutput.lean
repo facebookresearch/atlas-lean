@@ -26,7 +26,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.Parameterized.CircuitNormalMachi
 open MetaMathlibExt BitstringEncoding ComplexityTheory Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.Comprehension BitScan
 
-/-- Signed CNF alternatives computed for the final gate, including the validity guard. -/
+/-- Return the empty family if `validCircuit 1 d C` fails. Otherwise take the positive family of
+the final gate in round `d + 1` of the table on `n` inputs, using the positive family of
+`falseNode` for an empty circuit. -/
 def family (d n : ℕ) (C : List WCGate) : Family :=
   if NormalForm.validCircuit 1 d C then ((table n C (d+1)).getD (C.length - 1) falseNode).1 else []
 
@@ -67,8 +69,8 @@ theorem family_fits (d n : ℕ) (C : List WCGate) : Fits n (2^d) (family d n C) 
       exact table_fits n d C _ (List.getElem_mem _) true
   · simp [Fits]
 
-/-- The emitted family is satisfied by exactly the assignments accepted by the final gate
-of an admissible circuit. Invalid circuits yield no satisfying assignment. -/
+/-- An assignment `a` satisfies `family d a.length C` exactly when `C` is well formed, every gate
+has weft at most one and depth at most `d`, and the last gate evaluates to true under `a`. -/
 theorem family_satisfies (d : ℕ) (C : List WCGate) (a : List Bool) :
     NormalFormMachine.Satisfies (literalHolds a) (family d a.length C) ↔
       NormalForm.validCircuit 1 d C ∧ (wcCircuitEval C a).getLast? = some true := by

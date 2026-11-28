@@ -28,7 +28,9 @@ open MetaMathlibExt BitstringEncoding ComplexityTheory BitScan Comprehension
 
 local notation "Bits" => List Bool
 
-/-- An actual polynomial-time decoder certificate for ATLAS's canonical serialization. -/
+/-- A codec machine supplies polynomial-time normalization and a polynomial-time one-bit validity
+test. The test succeeds exactly on words that decode to a value of the given type. Whenever a word
+decodes to `a`, its normalization is the canonical encoding of `a`. -/
 structure CodecMachine (α : Type) [BitstringEncoding α] where
   normalize : Bits → Bits
   valid : Bits → Bool

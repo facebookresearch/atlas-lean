@@ -37,12 +37,13 @@ theorem weightedCircuitSat_congr_decode {x y : List Bool}
 make the probe a large gate even on a one-gate circuit. -/
 def probeRefs (n : ℕ) : List ℕ := List.range n ++ [0, 0, 0]
 
-/-- Append a large probe and a unary OR relaying the previous output. The probe
-contributes to the global weft and depth bounds without affecting that output. -/
+/-- Leave an empty circuit empty. To a nonempty circuit append an AND probe with inputs `probeRefs
+C.length` and a unary OR that relays the original final gate. -/
 def promoteWeftCircuit (C : List WCGate) : List WCGate :=
   if C = [] then [] else C ++ [(3, probeRefs C.length), (4, [C.length - 1])]
 
-/-- Change the weft budget without testing it, by serializing the augmented circuit. -/
+/-- If the input decodes to `(n, C)`, return the canonical encoding of `(n, promoteWeftCircuit
+C)`. An undecodable word gives the empty bitstring. -/
 def promoteWeft (x : List Bool) : List Bool :=
   match bitDecode (α := ℕ × List WCGate) x with
   | none => []

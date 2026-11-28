@@ -68,9 +68,10 @@ def vertices (B : ℕ) (slots values : List ℕ) (family : List Formula) : List 
 def adjacent (v w : Row) : Bool :=
   (v.1.2 == w.1.2) && !(v.2.1.2 == w.2.1.2) && agrees v.2.2 w.2.2
 
-/-- The query pairs the encoded graph of admissible rows with the number of colors. Colors are
-slot tuples of length at most `max 2 (2 * d)`, and edges join agreeing rows of distinct colors
-from one formula. -/
+/-- The query pairs the encoded graph of admissible rows with the length of `tuples slots (max 2
+(2 * d))`, counting repetitions. Each list position is a color. Two rows are adjacent exactly when
+their formula indices coincide, their color indices differ, and their local assignments agree on
+shared slots. -/
 def query (d : ℕ) (slots values : List ℕ) (family : List Formula) : List Bool × ℕ :=
   let B := max 2 (2 * d)
   (GraphWriter.writeGraph (vertices B slots values family) adjacent, (tuples slots B).length)

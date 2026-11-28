@@ -52,9 +52,10 @@ private theorem mem_vertices (B : ℕ) (slots values : List ℕ) (family : List 
   rcases v with ⟨⟨p, i⟩, ⟨c, j⟩, a⟩
   simp [vertices, candidates, List.mem_flatMap, List.mem_map, and_assoc]
 
-/-- A selection chooses a single formula from the family and, for each color, an allowed local
-assignment from the bounded tuples of slot-value pairs. Assignments for distinct colors must
-agree. -/
+/-- Choose one formula from the family and one allowed local assignment for each position in
+`tuples slots B`. At each position the assignment belongs to `tuples (slots.product values) B` and
+is allowed for that position's tuple and the chosen formula. Assignments at distinct positions
+must agree on shared slots. -/
 def Selection (B : ℕ) (slots values : List ℕ) (family : List Formula) : Prop :=
   let colors := tuples slots B
   ∃ p ∈ family, ∃ f : Fin colors.length → Local,

@@ -33,7 +33,8 @@ local notation "Word" => List Bool
 def edges {V : Type} (vs : List V) (adj : V → V → Bool) : List (ℕ × ℕ) :=
   vs.zipIdx.flatMap fun p => (vs.zipIdx.filter fun q => adj p.1 q.1).map fun q => (p.2, q.2)
 
-/-- Encode edges in row order, using the position of each vertex as its name. -/
+/-- Encode the pair consisting of the vertex count `vs.length` and the edge list `edges vs adj`,
+whose endpoints are positions in `vs`. -/
 def writeGraph {V : Type} (vs : List V) (adj : V → V → Bool) :=
   bitEncode (vs.length, edges vs adj)
 

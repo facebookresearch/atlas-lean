@@ -121,7 +121,8 @@ abbrev Node := Family × Family
 /-- Both polarities are written to the table, with the positive form first. -/
 def nodeWord := pair familyWord familyWord
 
-/-- A constant Boolean constraint as a singleton family. -/
+/-- The family for a constant `b` at polarity `p` is `[[]]` if the two Booleans agree and `[[[]]]`
+otherwise. -/
 def constant (b p : Bool) : Family := if b = p then [[]] else [[[]]]
 
 /-- The default node for a missing gate has positive family `[[[]]]`, which is unsatisfiable, and

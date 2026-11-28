@@ -91,7 +91,7 @@ theorem clique_iff_compact (n k : ℕ) (edges : List (ℕ × ℕ)) :
   · rintro ⟨s, hs, hk, hv, ha⟩
     exact ⟨s, hs, hk, fun u hu => (mem_vertices_iff.mp (hv u hu)).1, ha⟩
 
-/-- References to a contiguous layer of earlier gates. -/
+/-- The list of `length` consecutive gate indices starting at `offset`, in increasing order. -/
 def outputs (offset length : ℕ) : List ℕ :=
   (List.range length).map (offset + ·)
 

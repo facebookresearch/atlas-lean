@@ -76,7 +76,8 @@ def merge (w : Word) := hd w ++ tl w
 theorem polyMerge : IsPolyTime merge :=
   polyAppend (polyField true false) (polyField false true)
 
-/-- A nonempty outer alternative represents a CNF, with any literal representation. -/
+/-- A family is a list of alternative CNF formulas. Each alternative is a list of clauses, and
+each clause is a list of literals of type `L`. -/
 abbrev FamilyOf (L : Type*) := List (List (List L))
 
 /-- Clause distribution of a disjunction of formulas, before any duplicate removal. -/
@@ -150,7 +151,10 @@ private theorem manyAnd_correct (args : List Formula) :
   simp only [Function.comp_def, head, flatten]
   simp [encodeFamily, frames]
 
-/-- Evaluate a fan-in gate on a framed list of already normalized child families. -/
+/-- Combine framed child families by AND when `conjunction` is true and by OR otherwise. Zero
+children encode true for AND or false for OR. One child passes through. For two, combine each pair
+of alternatives by merging their clauses for AND or distributing their disjunction for OR. For
+three or more, AND merges the first alternatives and OR concatenates all alternatives. -/
 def combine (conjunction : Bool) (w : Word) : Word :=
   if w.isEmpty then encodeFamily (if conjunction then [[]] else [[[]]])
   else if (tl w).isEmpty then hd w

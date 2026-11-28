@@ -24,7 +24,9 @@ open MetaMathlibExt.BitstringEncoding
 
 local notation "Word" => List Bool
 
-/-- Lists of at most the specified length having entries from the given list. -/
+/-- Enumerate all tuples of at most the given length by choosing entries from the input list with
+replacement. Choices at different input positions are enumerated separately, so repeated entries
+can yield repeated tuples. -/
 def tuples {V : Type} (xs : List V) : ℕ → List (List V)
   | 0 => [[]]
   | d + 1 => [] :: xs.flatMap (fun x => (tuples xs d).map (x :: ·))
