@@ -483,4 +483,42 @@ example :
   change productGroup.hom (bifunctorPure M MR ML e10 e01) = e11
   exact (productGroup_pure e10 e01).trans e10_mul_e01
 
+-- Coefficient precomposition is evaluated on the right-linear additive Hom action.
+example :
+    (ModuleCat.BalancedTensor.groupCurry M MR ML IG
+      (((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).map
+        (ModuleCat.ofHom (rightMul e10)) ≫ productGroup) e10).hom e01 = e10 ∧
+    ((ModuleCat.BalancedTensor.homGroupPrecomp M (ModuleCat.ofHom (rightMul e10)) IG).comp
+      (ModuleCat.BalancedTensor.groupCurry M MR ML IG productGroup) e10).hom e01 = e10 := by
+  let := ChainComplex.homGroupModule M ML IG
+  let p : ((ModuleCat.BalancedTensor.bifunctor M).obj MR).obj ML →+ IG := productGroup.hom
+  let k : ((ModuleCat.BalancedTensor.bifunctor M).obj MR).obj ML →+
+      ((ModuleCat.BalancedTensor.bifunctor M).obj MR).obj ML :=
+    (((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).map
+      (ModuleCat.ofHom (rightMul e10))).hom
+  have hmap : k (bifunctorPure M MR ML e10 e01) =
+      bifunctorPure M MR ML e10 (rightMul e10 e01) := by
+    simpa only [k, bifunctorPure] using!
+      ModuleCat.BalancedTensor.groupBifunctor_obj_map_mk M MR
+        (ModuleCat.ofHom (rightMul e10)) e10 e01
+  have hp : p (k (bifunctorPure M MR ML e10 e01)) = e10 := by
+    have h := (congrArg p hmap).trans (productGroup_pure e10 (rightMul e10 e01))
+    apply h.trans
+    change e10 * (e01 * e10) = e10
+    rw [e01_mul_e10, e10_mul_e00]
+  have hvalue :
+      (ModuleCat.BalancedTensor.groupCurry M MR ML IG
+        (((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).map
+          (ModuleCat.ofHom (rightMul e10)) ≫ productGroup) e10).hom e01 = e10 :=
+    (ModuleCat.BalancedTensor.groupCurry_mk M MR ML IG
+      (((ModuleCat.BalancedTensor.groupBifunctor M).obj MR).map
+        (ModuleCat.ofHom (rightMul e10)) ≫ productGroup) e10 e01).trans hp
+  constructor
+  · exact hvalue
+  · have hn := ModuleCat.BalancedTensor.groupCurry_naturality_coefficient M MR IG
+      (ModuleCat.ofHom (rightMul e10)) productGroup
+    let eval := fun q : MR →ₗ[Mᵐᵒᵖ]
+      ((forget₂ (ModuleCat M) AddCommGrpCat).obj ML ⟶ IG) => (q e10).hom e01
+    exact (congrArg eval hn).symm.trans hvalue
+
 end MathlibExtTest.BalancedHomMatrix
