@@ -15,7 +15,7 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.LeftDerivedMinusNatura
 
 Let `C,D` be abelian with independently chosen derived categories for the two categories, and
 suppose `C` has enough projectives. An arbitrary category `I` may
-index additive functors `Fᵢ : C ⥤ D`. Native derived transformations give a functorial
+index additive functors `Fᵢ : C ⥤ D`. The derived natural transformations give a functorial
 family on `DerivedCategory.Minus C` and its associated bifunctor.
 
 The counits form a natural transformation of functors from `CochainComplex.Minus C`
@@ -49,6 +49,7 @@ def derived : I ⥤ (DerivedCategory.Minus C ⥤ DerivedCategory.Minus D) where
   map_id i := by
     rw [F.map_id]
     simp only [NatTrans.leftDerivedFunctorMinus, LeftDerivedMinus.underivedMap,
+      LeftDerivedMinus.underived,
       NatTrans.mapCochainComplexMinus_id, Functor.whiskerRight_id, Functor.leftDerivedNatTrans_id]
   map_comp f g := by
     rw [F.map_comp]
@@ -71,12 +72,14 @@ def underived : I ⥤ (CochainComplex.Minus C ⥤ DerivedCategory.Minus D) where
   map f := LeftDerivedMinus.underivedMap (F.map f)
   map_id i := by
     rw [F.map_id]
-    simp only [LeftDerivedMinus.underivedMap, NatTrans.mapCochainComplexMinus_id,
+    simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
+      NatTrans.mapCochainComplexMinus_id,
       Functor.whiskerRight_id]
   map_comp f g := by
     rw [F.map_comp]
-    simp only [LeftDerivedMinus.underivedMap, NatTrans.mapCochainComplexMinus_comp,
-      Functor.whiskerRight_comp]
+    simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
+      NatTrans.mapCochainComplexMinus_comp,
+      Functor.whiskerRight_comp] <;> rfl
 
 section FamilyMaps
 
@@ -91,18 +94,18 @@ def derivedMap (τ : F ⟶ G) : derived F ⟶ derived G where
     dsimp only [derived, NatTrans.leftDerivedFunctorMinus]
     rw [Functor.leftDerivedNatTrans_comp, Functor.leftDerivedNatTrans_comp]
     congr 1
-    simpa only [LeftDerivedMinus.underivedMap, NatTrans.mapCochainComplexMinus_comp,
-      Functor.whiskerRight_comp] using
-      congrArg (fun σ => LeftDerivedMinus.underivedMap σ) (τ.naturality f)
+    dsimp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived]
+    rw [← Functor.whiskerRight_comp, ← NatTrans.mapCochainComplexMinus_comp,
+      τ.naturality f, NatTrans.mapCochainComplexMinus_comp, Functor.whiskerRight_comp]
 
 /-- For abelian `C,D`, a chosen derived category of `D`, and families with additive objects,
 a family transformation induces the termwise-localization transformation. -/
 def underivedMap (τ : F ⟶ G) : underived F ⟶ underived G where
   app i := LeftDerivedMinus.underivedMap (τ.app i)
   naturality {i j} f := by
-    simpa only [underived, LeftDerivedMinus.underivedMap,
-      NatTrans.mapCochainComplexMinus_comp, Functor.whiskerRight_comp] using
-      congrArg (fun σ => LeftDerivedMinus.underivedMap σ) (τ.naturality f)
+    dsimp only [underived, LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived]
+    rw [← Functor.whiskerRight_comp, ← NatTrans.mapCochainComplexMinus_comp,
+      τ.naturality f, NatTrans.mapCochainComplexMinus_comp, Functor.whiskerRight_comp]
 
 end FamilyMaps
 
@@ -156,6 +159,10 @@ theorem mapAtObject_counit (τ : F ⟶ G) (K : CochainComplex.Minus C) :
       (counit F).app K ≫ mapAtComplex τ K := by
   apply NatTrans.ext
   funext i
+  change ((τ.app i).leftDerivedFunctorMinus).app ((DerivedCategory.Minus.Q C).obj K) ≫
+      (G.obj i).leftDerivedFunctorMinusCounit.app K =
+    (F.obj i).leftDerivedFunctorMinusCounit.app K ≫
+      (LeftDerivedMinus.underivedMap (τ.app i)).app K
   exact Functor.leftDerivedNatTrans_app _ _ _ _ _
     (LeftDerivedMinus.underivedMap (τ.app i)) K
 
@@ -166,9 +173,10 @@ family of additive `Fᵢ`, a bounded-above complex `K`
 of projective terms gives a parameter-natural isomorphism `LFᵢ(Q_C K) ≅ Q_D(FᵢK)`. -/
 def computationIso (K : CochainComplex.Minus C) [∀ n : ℤ, Projective (K.obj.X n)] :
     atObject F ((DerivedCategory.Minus.Q C).obj K) ≅ atComplex F K := by
-  let _ : ∀ i : I, IsIso (((counit F).app K).app i) := fun i =>
-    (F.obj i).leftDerivedFunctorMinusCounit_isIso_of_projective K
-  exact asIso ((counit F).app K)
+  have hIso : IsIso ((counit F).app K) :=
+    (NatTrans.isIso_iff_isIso_app _).2 fun i =>
+      (F.obj i).leftDerivedFunctorMinusCounit_isIso_of_projective K
+  exact @CategoryTheory.asIso _ _ _ _ ((counit F).app K) hIso
 
 end DerivedCategory.LeftDerivedMinusFamily
 
