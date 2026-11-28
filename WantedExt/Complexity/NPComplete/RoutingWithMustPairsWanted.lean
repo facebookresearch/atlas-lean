@@ -20,6 +20,7 @@ doi:10.1109/TSE.1979.234213.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def routingWithMustPairsDec :
   | some i => decide (WellFormed i ∧ RoutingWithMustPairsFeasible i)
   | none => false
 
-/-- **ROUTING WITH MUST PAIRS is NP-complete.** Source: Johnson, NP-completeness column (1982),
-problem [2]; Ntafos and Hakimi (1979). -/
-public theorem_wanted routingWithMustPairs_npComplete :
-    routingWithMustPairsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L routingWithMustPairsDec
+/-- **ROUTING WITH MUST PAIRS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted routingWithMustPairs_mem_NP :
+    routingWithMustPairsDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to ROUTING WITH MUST PAIRS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [2]; Ntafos
+and Hakimi (1979). -/
+public theorem_wanted sat3Dec_polyManyOneRed_routingWithMustPairs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec routingWithMustPairsDec
 
 end MetaMathlibExt.Complexity.NPComplete.RoutingWithMustPairs

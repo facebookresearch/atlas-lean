@@ -16,6 +16,7 @@ doi:10.1002/(SICI)1097-0037(199810)32:3<199::AID-NET4>3.0.CO;2-F.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Domination
@@ -81,11 +82,17 @@ noncomputable def pairedDominationDec :
   | some i => decide (WellFormed i ∧ PairedDominationFeasible i)
   | none => false
 
-/-- **PAIRED DOMINATION is NP-complete.** Source: Haynes and Slater (1998). -/
-public theorem_wanted pairedDomination_npComplete :
-    pairedDominationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pairedDominationDec
+/-- **PAIRED DOMINATION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted pairedDomination_mem_NP :
+    pairedDominationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PAIRED DOMINATION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Haynes and Slater (1998). -/
+public theorem_wanted satDec_polyManyOneRed_pairedDomination :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pairedDominationDec
 
 end MetaMathlibExt.Complexity.NPComplete.PairedDomination

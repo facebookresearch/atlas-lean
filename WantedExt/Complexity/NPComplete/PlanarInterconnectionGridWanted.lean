@@ -25,6 +25,7 @@ Department of Computer Science, University of Utrecht (1982).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,12 +102,18 @@ noncomputable def planarInterconnectionGridDec :
   | some i => decide (WellFormed i ∧ PlanarInterconnectionGridFeasible i)
   | none => false
 
-/-- **PLANAR INTERCONNECTION ON A GRID is NP-complete.** Source: Johnson, NP-completeness column
-(1982), problem [6]; Richards (1984); Kramer and van Leeuwen (1982). -/
-public theorem_wanted planarInterconnectionGrid_npComplete :
-    planarInterconnectionGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarInterconnectionGridDec
+/-- **PLANAR INTERCONNECTION ON A GRID belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarInterconnectionGrid_mem_NP :
+    planarInterconnectionGridDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR INTERCONNECTION ON A GRID.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [6];
+Richards (1984); Kramer and van Leeuwen (1982). -/
+public theorem_wanted satDec_polyManyOneRed_planarInterconnectionGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarInterconnectionGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarInterconnectionGrid

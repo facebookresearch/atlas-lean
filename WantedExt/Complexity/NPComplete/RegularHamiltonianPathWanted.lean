@@ -20,6 +20,7 @@ NP-complete", SIAM Journal on Computing 5 (1976), 704-714, doi:10.1137/0205049.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,17 @@ noncomputable def regularHamiltonianPathDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ HamiltonianPathUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN PATH on k-regular graphs is NP-complete for every fixed `k ≥ 3`.**
-Source: Garey and Johnson (1979), [GT39]; Picouleau (1994). -/
-public theorem_wanted regularHamiltonianPath_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    regularHamiltonianPathDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (regularHamiltonianPathDec k)
+/-- **HAMILTONIAN PATH on k-regular graphs belongs to NP for every fixed `k ≥ 3`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted regularHamiltonianPath_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    regularHamiltonianPathDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN PATH on k-regular graphs for every fixed `k ≥ 3`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT39]; Picouleau (1994). -/
+public theorem_wanted satDec_polyManyOneRed_regularHamiltonianPath (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (regularHamiltonianPathDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.RegularHamiltonianPath

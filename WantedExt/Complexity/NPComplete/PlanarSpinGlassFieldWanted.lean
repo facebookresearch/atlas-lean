@@ -19,6 +19,7 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,12 +113,17 @@ noncomputable def planarSpinGlassFieldDec :
   | some i => decide (WellFormed i ∧ PlanarSpinGlassFieldFeasible i)
   | none => false
 
-/-- **GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD is NP-complete.** Source:
-Barahona (1982); Johnson (1983). -/
-public theorem_wanted planarSpinGlassField_npComplete :
-    planarSpinGlassFieldDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarSpinGlassFieldDec
+/-- **GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted planarSpinGlassField_mem_NP :
+    planarSpinGlassFieldDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Barahona (1982); Johnson (1983). -/
+public theorem_wanted satDec_polyManyOneRed_planarSpinGlassField :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarSpinGlassFieldDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarSpinGlassField

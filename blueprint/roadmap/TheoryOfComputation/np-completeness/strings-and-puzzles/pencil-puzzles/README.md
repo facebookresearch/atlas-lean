@@ -19,6 +19,8 @@
 - [Solves in NAGENAWA](solves.md)
 - [Feasible instances of NAGENAWA](nagenawa-feasible.md)
 - [NAGENAWA as a decision problem](nagenawa-dec.md)
+- [NAGENAWA belongs to NP](nagenawa-mem-np.md)
+- [SAT reduces to NAGENAWA](sat-dec-poly-many-one-red-nagenawa.md)
 - [NAGENAWA is NP-complete](nagenawa-np-complete.md)
 
 ## B. NONDANGO
@@ -33,6 +35,8 @@
 - [Solves in NONDANGO](solves-2.md)
 - [Feasible instances of NONDANGO](nondango-feasible.md)
 - [NONDANGO as a decision problem](nondango-dec.md)
+- [NONDANGO belongs to NP](nondango-mem-np.md)
+- [SAT reduces to NONDANGO](sat-dec-poly-many-one-red-nondango.md)
 - [NONDANGO is NP-complete](nondango-np-complete.md)
 
 ## C. NORINORI
@@ -45,6 +49,8 @@
 - [Well-formed instances of NORINORI](well-formed-3.md)
 - [Feasible instances of NORINORI](norinori-feasible.md)
 - [NORINORI as a decision problem](norinori-dec.md)
+- [NORINORI belongs to NP](norinori-mem-np.md)
+- [SAT reduces to NORINORI](sat-dec-poly-many-one-red-norinori.md)
 - [NORINORI is NP-complete](norinori-np-complete.md)
 
 ## D. ORIENTAL HOUSE
@@ -62,6 +68,8 @@
 - [Arrow rule in ORIENTAL HOUSE](arrow-rule.md)
 - [Feasible instances of ORIENTAL HOUSE](oriental-house-feasible.md)
 - [ORIENTAL HOUSE as a decision problem](oriental-house-dec.md)
+- [ORIENTAL HOUSE belongs to NP](oriental-house-mem-np.md)
+- [SAT reduces to ORIENTAL HOUSE](sat-dec-poly-many-one-red-oriental-house.md)
 - [ORIENTAL HOUSE is NP-complete](oriental-house-np-complete.md)
 
 ## E. PIPE LINK
@@ -73,6 +81,8 @@
 - [Loops solving a PIPE LINK instance](solves-3.md)
 - [Feasible instances of PIPE LINK](pipe-link-feasible.md)
 - [PIPE LINK as a decision problem](pipe-link-dec.md)
+- [PIPE LINK belongs to NP](pipe-link-mem-np.md)
+- [SAT reduces to PIPE LINK](sat-dec-poly-many-one-red-pipe-link.md)
 - [PIPE LINK is NP-complete](pipe-link-np-complete.md)
 
 ## F. PIPE MANIA
@@ -92,6 +102,8 @@
 - [Routes of the stream in PIPE MANIA](route.md)
 - [Feasible instances of PIPE MANIA](pipe-mania-feasible.md)
 - [PIPE MANIA as a decision problem](pipe-mania-dec.md)
+- [PIPE MANIA belongs to NP](pipe-mania-mem-np.md)
+- [SAT reduces to PIPE MANIA](sat-dec-poly-many-one-red-pipe-mania.md)
 - [PIPE MANIA is NP-complete](pipe-mania-np-complete.md)
 
 ## G. RIKUDO
@@ -103,4 +115,6 @@
 - [Well-formed instances of RIKUDO](well-formed-7.md)
 - [Feasible instances of RIKUDO](rikudo-feasible.md)
 - [RIKUDO as a decision problem](rikudo-dec.md)
+- [RIKUDO belongs to NP](rikudo-mem-np.md)
+- [SAT reduces to RIKUDO](sat-dec-poly-many-one-red-rikudo.md)
 - [RIKUDO is NP-complete](rikudo-np-complete.md)

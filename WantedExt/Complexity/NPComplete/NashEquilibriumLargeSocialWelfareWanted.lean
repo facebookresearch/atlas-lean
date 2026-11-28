@@ -22,6 +22,7 @@ symmetric win-lose bimatrix games; §2.3: membership in NP for bimatrix games).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,12 +106,18 @@ noncomputable def nashEquilibriumLargeSocialWelfareDec :
   | some i => decide (WellFormed i ∧ NashEquilibriumLargeSocialWelfareFeasible i)
   | none => false
 
-/-- **NASH EQUILIBRIUM WITH SOCIAL WELFARE AT LEAST k is NP-complete.** Source: Conitzer and
-Sandholm (2008); Bilò and Mavronicolas (2021). -/
-public theorem_wanted nashEquilibriumLargeSocialWelfare_npComplete :
-    nashEquilibriumLargeSocialWelfareDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nashEquilibriumLargeSocialWelfareDec
+/-- **NASH EQUILIBRIUM WITH SOCIAL WELFARE AT LEAST k belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted nashEquilibriumLargeSocialWelfare_mem_NP :
+    nashEquilibriumLargeSocialWelfareDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NASH EQUILIBRIUM WITH SOCIAL WELFARE AT LEAST k.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Conitzer and Sandholm (2008); Bilò and Mavronicolas (2021).
+-/
+public theorem_wanted satDec_polyManyOneRed_nashEquilibriumLargeSocialWelfare :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nashEquilibriumLargeSocialWelfareDec
 
 end MetaMathlibExt.Complexity.NPComplete.NashEquilibriumLargeSocialWelfare

@@ -18,6 +18,7 @@ puzzle rules: puzz.link, "Remembered Length", https://puzz.link/rules.html?remle
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -129,12 +130,18 @@ noncomputable def rememberedLengthDec :
   | some i => decide (WellFormed i ∧ RememberedLengthFeasible i)
   | none => false
 
-/-- **REMEMBERED LENGTH is NP-complete.** Source: Eua-anant, Apinyanon, Jirachaisri,
-Ruangsuksriwong and Ruangwises (2025). -/
-public theorem_wanted rememberedLength_npComplete :
-    rememberedLengthDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rememberedLengthDec
+/-- **REMEMBERED LENGTH belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted rememberedLength_mem_NP :
+    rememberedLengthDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REMEMBERED LENGTH.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Eua-anant, Apinyanon, Jirachaisri, Ruangsuksriwong and
+Ruangwises (2025). -/
+public theorem_wanted satDec_polyManyOneRed_rememberedLength :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rememberedLengthDec
 
 end MetaMathlibExt.Complexity.NPComplete.RememberedLength

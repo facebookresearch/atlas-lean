@@ -16,6 +16,7 @@ NP-complete", Discrete Mathematics 30(3) (1980), 289-293, doi:10.1016/0012-365X(
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -69,11 +70,17 @@ noncomputable def planarFourRegularThreeColorabilityDec :
   | some i => decide (WellFormed i ∧ PlanarDegreeFourThreeColorabilityFeasible i)
   | none => false
 
-/-- **PLANAR 4-REGULAR GRAPH 3-COLORABILITY is NP-complete.** Source: Dailey (1980). -/
-public theorem_wanted planarFourRegularThreeColorability_npComplete :
-    planarFourRegularThreeColorabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarFourRegularThreeColorabilityDec
+/-- **PLANAR 4-REGULAR GRAPH 3-COLORABILITY belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted planarFourRegularThreeColorability_mem_NP :
+    planarFourRegularThreeColorabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR 4-REGULAR GRAPH 3-COLORABILITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dailey (1980). -/
+public theorem_wanted satDec_polyManyOneRed_planarFourRegularThreeColorability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarFourRegularThreeColorabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarFourRegularThreeColorability

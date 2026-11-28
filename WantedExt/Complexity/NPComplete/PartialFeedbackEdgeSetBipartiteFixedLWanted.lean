@@ -20,6 +20,7 @@ doi:10.1145/800133.804355.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,19 @@ noncomputable def bipartiteFixedLDec (L : ℕ) :
       PartialFeedbackEdgeSet.PartialFeedbackEdgeSetFeasible (withBound i L))
   | none => false
 
-/-- **PARTIAL FEEDBACK EDGE SET for bipartite graphs is NP-complete for every fixed `L ≥ 4`.**
-Source: Garey and Johnson (1979), [GT9], comment; Yannakakis (1978). -/
-public theorem_wanted partialFeedbackEdgeSetBipartiteFixedL_npComplete (L : ℕ) (hL : 4 ≤ L) :
-    bipartiteFixedLDec L ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L' : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L' ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L' (bipartiteFixedLDec L)
+/-- **PARTIAL FEEDBACK EDGE SET for bipartite graphs belongs to NP for every fixed `L ≥ 4`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partialFeedbackEdgeSetBipartiteFixedL_mem_NP (L : ℕ) (hL : 4 ≤ L) :
+    bipartiteFixedLDec L ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL FEEDBACK EDGE SET for bipartite graphs for every fixed `L ≥ 4`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT9], comment; Yannakakis
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_partialFeedbackEdgeSetBipartiteFixedL (L : ℕ)
+    (hL : 4 ≤ L) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (bipartiteFixedLDec L)
 
 end MetaMathlibExt.Complexity.NPComplete.PartialFeedbackEdgeSetBipartiteFixedL

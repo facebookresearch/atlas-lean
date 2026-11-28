@@ -20,6 +20,7 @@ showed that testing if a graph has an odd hole containing a given vertex is NP-c
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -87,12 +88,18 @@ noncomputable def oddHoleThroughVertexDec :
   | some i => decide (WellFormed i ∧ OddHoleThroughVertexFeasible i)
   | none => false
 
-/-- **ODD HOLE THROUGH A GIVEN VERTEX is NP-complete.** Source: Bienstock (1991, 1992);
-Chudnovsky, Scott, Seymour and Spirkl (2020), Section 1. -/
-public theorem_wanted oddHoleThroughVertex_npComplete :
-    oddHoleThroughVertexDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L oddHoleThroughVertexDec
+/-- **ODD HOLE THROUGH A GIVEN VERTEX belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted oddHoleThroughVertex_mem_NP :
+    oddHoleThroughVertexDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ODD HOLE THROUGH A GIVEN VERTEX.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bienstock (1991, 1992); Chudnovsky, Scott, Seymour and
+Spirkl (2020), Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_oddHoleThroughVertex :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec oddHoleThroughVertexDec
 
 end MetaMathlibExt.Complexity.NPComplete.OddHoleThroughVertex

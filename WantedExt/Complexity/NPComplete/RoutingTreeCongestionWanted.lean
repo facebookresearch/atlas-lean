@@ -19,6 +19,7 @@ MINIMUM ROUTING TREE CONGESTION.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Bioinformatics.Phylogenetics.NeighborJoining
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -122,12 +123,18 @@ noncomputable def routingTreeCongestionDec :
   | some i => decide (WellFormed i ∧ RoutingTreeCongestionFeasible i)
   | none => false
 
-/-- **ROUTING TREE CONGESTION is NP-complete.** Source: Seymour and Thomas (1994); Crescenzi and
-Kann, MINIMUM ROUTING TREE CONGESTION. -/
-public theorem_wanted routingTreeCongestion_npComplete :
-    routingTreeCongestionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L routingTreeCongestionDec
+/-- **ROUTING TREE CONGESTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted routingTreeCongestion_mem_NP :
+    routingTreeCongestionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ROUTING TREE CONGESTION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Seymour and Thomas (1994); Crescenzi and Kann, MINIMUM
+ROUTING TREE CONGESTION. -/
+public theorem_wanted satDec_polyManyOneRed_routingTreeCongestion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec routingTreeCongestionDec
 
 end MetaMathlibExt.Complexity.NPComplete.RoutingTreeCongestion

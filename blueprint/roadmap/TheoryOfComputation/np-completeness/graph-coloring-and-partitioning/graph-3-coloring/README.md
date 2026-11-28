@@ -193,4 +193,6 @@
 - [3-COLOR is NP-complete](part-09/col3-dec-np-complete.md)
 - [Well-formed instances of PLANAR 4-REGULAR GRAPH 3-COLORABILITY](well-formed.md)
 - [PLANAR 4-REGULAR GRAPH 3-COLORABILITY as a decision problem](planar-four-regular-three-colorability-d.md)
+- [PLANAR 4-REGULAR GRAPH 3-COLORABILITY belongs to NP](planar-four-regular-three-colorability-m.md)
+- [SAT reduces to PLANAR 4-REGULAR GRAPH 3-COLORABILITY](sat-dec-poly-many-one-red-planar-four-re.md)
 - [PLANAR 4-REGULAR GRAPH 3-COLORABILITY is NP-complete](planar-four-regular-three-colorability-n.md)

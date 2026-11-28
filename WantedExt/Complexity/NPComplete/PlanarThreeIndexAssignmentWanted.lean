@@ -18,6 +18,7 @@ Monge-like cost arrays", arXiv:1405.5210 (2014), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,17 @@ noncomputable def planarThreeIndexAssignmentDec :
   | some i => decide (WellFormed i ∧ PlanarThreeIndexAssignmentFeasible i)
   | none => false
 
-/-- **PLANAR 3-INDEX ASSIGNMENT is NP-complete.** Source: Frieze (1983); Ćustić, Klinz and
-Woeginger (2014). -/
-public theorem_wanted planarThreeIndexAssignment_npComplete :
-    planarThreeIndexAssignmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarThreeIndexAssignmentDec
+/-- **PLANAR 3-INDEX ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarThreeIndexAssignment_mem_NP :
+    planarThreeIndexAssignmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR 3-INDEX ASSIGNMENT.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Frieze (1983); Ćustić, Klinz and Woeginger (2014). -/
+public theorem_wanted satDec_polyManyOneRed_planarThreeIndexAssignment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarThreeIndexAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarThreeIndexAssignment

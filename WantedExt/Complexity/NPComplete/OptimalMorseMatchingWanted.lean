@@ -18,6 +18,7 @@ complexes", Computational Geometry 6 (1996), 85-98, doi:10.1016/0925-7721(95)000
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -90,12 +91,18 @@ noncomputable def optimalMorseMatchingDec :
   | some i => decide (WellFormed i ∧ OptimalMorseMatchingFeasible i)
   | none => false
 
-/-- **OPTIMAL MORSE MATCHING is NP-complete.** Source: Joswig and Pfetsch (2006), Section 4;
-Eğecioğlu and Gonzalez (1996). -/
-public theorem_wanted optimalMorseMatching_npComplete :
-    optimalMorseMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimalMorseMatchingDec
+/-- **OPTIMAL MORSE MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted optimalMorseMatching_mem_NP :
+    optimalMorseMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPTIMAL MORSE MATCHING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Joswig and Pfetsch (2006), Section 4; Eğecioğlu and
+Gonzalez (1996). -/
+public theorem_wanted satDec_polyManyOneRed_optimalMorseMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec optimalMorseMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalMorseMatching

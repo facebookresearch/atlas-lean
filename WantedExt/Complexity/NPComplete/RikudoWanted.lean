@@ -16,6 +16,7 @@ V.-H. Nguyen and K. Perrot, "Rikudo is NP-complete", Theoretical Computer Scienc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Set.Function
@@ -107,11 +108,17 @@ noncomputable def rikudoDec :
   | some i => decide (WellFormed i ∧ RikudoFeasible i)
   | none => false
 
-/-- **RIKUDO is NP-complete.** Source: Nguyen and Perrot (2022), Theorem 1. -/
-public theorem_wanted rikudo_npComplete :
-    rikudoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rikudoDec
+/-- **RIKUDO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted rikudo_mem_NP :
+    rikudoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RIKUDO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Nguyen and Perrot (2022), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_rikudo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rikudoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Rikudo

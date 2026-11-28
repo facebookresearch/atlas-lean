@@ -21,6 +21,7 @@ NP-complete), for the reduction to this decision version given in the module doc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -107,12 +108,18 @@ noncomputable def orienteeringDec :
   | some i => decide (WellFormed i ∧ OrienteeringFeasible i)
   | none => false
 
-/-- **ORIENTEERING is NP-complete.** Source: Golden, Levy and Vohra (1987) (problem, NP-hardness);
-Garey and Johnson (1979), [GT39] (reduction in the module docstring). -/
-public theorem_wanted orienteering_npComplete :
-    orienteeringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L orienteeringDec
+/-- **ORIENTEERING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted orienteering_mem_NP :
+    orienteeringDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ORIENTEERING.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Golden, Levy and Vohra (1987) (problem, NP-hardness); Garey
+and Johnson (1979), [GT39] (reduction in the module docstring). -/
+public theorem_wanted satDec_polyManyOneRed_orienteering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec orienteeringDec
 
 end MetaMathlibExt.Complexity.NPComplete.Orienteering

@@ -23,6 +23,7 @@ Nevries (2014).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,12 +78,18 @@ noncomputable def polarityPlanarSubcubicTriangleFreeDec :
       PolarityTriangleFreeFeasible i)
   | none => false
 
-/-- **POLARITY ON PLANAR TRIANGLE-FREE GRAPHS OF MAXIMUM DEGREE 3 is NP-complete.** Source: Le and
-Nevries (2014); ISGCI, class `gc_1274`, problem Polarity. -/
-public theorem_wanted polarityPlanarSubcubicTriangleFree_npComplete :
-    polarityPlanarSubcubicTriangleFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L polarityPlanarSubcubicTriangleFreeDec
+/-- **POLARITY ON PLANAR TRIANGLE-FREE GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted polarityPlanarSubcubicTriangleFree_mem_NP :
+    polarityPlanarSubcubicTriangleFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to POLARITY ON PLANAR TRIANGLE-FREE GRAPHS OF MAXIMUM DEGREE 3.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Le and Nevries (2014); ISGCI, class `gc_1274`, problem
+Polarity. -/
+public theorem_wanted satDec_polyManyOneRed_polarityPlanarSubcubicTriangleFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec polarityPlanarSubcubicTriangleFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolarityPlanarSubcubicTriangleFree

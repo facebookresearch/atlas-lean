@@ -18,6 +18,7 @@ Theorem 2 and Corollary 1 (reduction from INDEPENDENT SET).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def proportionalApprovalVotingWinnerDec :
   | some i => decide (WellFormed i ∧ ProportionalApprovalVotingWinnerFeasible i)
   | none => false
 
-/-- **PROPORTIONAL APPROVAL VOTING WINNER DETERMINATION is NP-complete.** Source: Aziz, Gaspers,
-Gudmundsson, Mackenzie, Mattei and Walsh (2015), Theorem 2 and Corollary 1. -/
-public theorem_wanted proportionalApprovalVotingWinner_npComplete :
-    proportionalApprovalVotingWinnerDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L proportionalApprovalVotingWinnerDec
+/-- **PROPORTIONAL APPROVAL VOTING WINNER DETERMINATION belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted proportionalApprovalVotingWinner_mem_NP :
+    proportionalApprovalVotingWinnerDec ∈ Cslib.Complexity.NP
+
+/-- **INDEPENDENT SET reduces to PROPORTIONAL APPROVAL VOTING WINNER DETERMINATION.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Aziz, Gaspers, Gudmundsson, Mackenzie, Mattei and Walsh
+(2015), Theorem 2 and Corollary 1. -/
+public theorem_wanted indSetDec_polyManyOneRed_proportionalApprovalVotingWinner :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec proportionalApprovalVotingWinnerDec
 
 end MetaMathlibExt.Complexity.NPComplete.ProportionalApprovalVotingWinner

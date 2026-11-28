@@ -20,6 +20,7 @@ doi:10.1016/S0167-5060(08)70618-6 (the class, as spider graphs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -103,11 +104,17 @@ noncomputable def polygonCircleGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ PolygonCircleGraphRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF POLYGON-CIRCLE GRAPHS is NP-complete.** Source: Pergel (2007). -/
-public theorem_wanted polygonCircleGraphRecognition_npComplete :
-    polygonCircleGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L polygonCircleGraphRecognitionDec
+/-- **RECOGNITION OF POLYGON-CIRCLE GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted polygonCircleGraphRecognition_mem_NP :
+    polygonCircleGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF POLYGON-CIRCLE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Pergel (2007). -/
+public theorem_wanted satDec_polyManyOneRed_polygonCircleGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec polygonCircleGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PolygonCircleGraphRecognition

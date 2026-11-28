@@ -16,6 +16,7 @@ arXiv:2004.12849 (2020), Section 1.3 (rules) and Section 3.4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -141,11 +142,17 @@ noncomputable def orientalHouseDec :
   | some i => decide (WellFormed i ∧ OrientalHouseFeasible i)
   | none => false
 
-/-- **ORIENTAL HOUSE is NP-complete.** Source: Tang (2020), Section 3.4. -/
-public theorem_wanted orientalHouse_npComplete :
-    orientalHouseDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L orientalHouseDec
+/-- **ORIENTAL HOUSE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted orientalHouse_mem_NP :
+    orientalHouseDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ORIENTAL HOUSE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Tang (2020), Section 3.4. -/
+public theorem_wanted satDec_polyManyOneRed_orientalHouse :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec orientalHouseDec
 
 end MetaMathlibExt.Complexity.NPComplete.OrientalHouse

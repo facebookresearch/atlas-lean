@@ -19,6 +19,7 @@ DIGEST SUPERSET is NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,17 @@ noncomputable def partialDigestSupersetDec :
   | some i => decide (WellFormed i ∧ PartialDigestSupersetFeasible i)
   | none => false
 
-/-- **PARTIAL DIGEST SUPERSET is NP-complete.** Source: Cieliebak, Eidenbenz and Penna (2003),
-Theorem 1. -/
-public theorem_wanted partialDigestSuperset_npComplete :
-    partialDigestSupersetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partialDigestSupersetDec
+/-- **PARTIAL DIGEST SUPERSET belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partialDigestSuperset_mem_NP :
+    partialDigestSupersetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTIAL DIGEST SUPERSET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Cieliebak, Eidenbenz and Penna (2003), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_partialDigestSuperset :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partialDigestSupersetDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartialDigestSuperset

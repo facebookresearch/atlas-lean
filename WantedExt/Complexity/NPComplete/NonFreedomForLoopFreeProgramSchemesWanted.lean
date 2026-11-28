@@ -21,6 +21,7 @@ doi:10.1137/0209031, the journal paper of that work.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -124,12 +125,18 @@ noncomputable def nonFreedomForLoopFreeProgramSchemesDec :
   | some i => decide (WellFormed i ∧ NonFreedomForLoopFreeProgramSchemesFeasible i)
   | none => false
 
-/-- **NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES is NP-complete.** Source: Garey and Johnson
-(1979), [PO19]; Constable, Hunt, and Sahni (1974; journal version 1980). -/
-public theorem_wanted nonFreedomForLoopFreeProgramSchemes_npComplete :
-    nonFreedomForLoopFreeProgramSchemesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonFreedomForLoopFreeProgramSchemesDec
+/-- **NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted nonFreedomForLoopFreeProgramSchemes_mem_NP :
+    nonFreedomForLoopFreeProgramSchemesDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO19]; Constable, Hunt, and
+Sahni (1974; journal version 1980). -/
+public theorem_wanted sat3Dec_polyManyOneRed_nonFreedomForLoopFreeProgramSchemes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec nonFreedomForLoopFreeProgramSchemesDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemes

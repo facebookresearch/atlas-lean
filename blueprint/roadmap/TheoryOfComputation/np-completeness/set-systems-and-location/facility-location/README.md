@@ -12,4 +12,6 @@
 - [Well-formed instances of PLANAR k-MEANS](well-formed-2.md)
 - [Feasible instances of PLANAR k-MEANS](planar-kmeans-feasible.md)
 - [PLANAR k-MEANS as a decision problem](planar-kmeans-dec.md)
+- [PLANAR k-MEANS belongs to NP](planar-kmeans-mem-np.md)
+- [SAT reduces to PLANAR k-MEANS](sat-dec-poly-many-one-red-planar-kmeans.md)
 - [PLANAR k-MEANS is NP-complete](planar-kmeans-np-complete.md)

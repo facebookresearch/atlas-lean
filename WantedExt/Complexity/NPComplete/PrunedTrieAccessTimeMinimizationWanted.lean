@@ -21,6 +21,7 @@ Theorem 1 and Appendix C).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,12 +86,18 @@ noncomputable def prunedTrieAccessTimeMinimizationDec :
   | some i => decide (WellFormed i ∧ PrunedTrieAccessTimeMinimizationFeasible i)
   | none => false
 
-/-- **PRUNED TRIE ACCESS TIME MINIMIZATION is NP-complete.** Source: Garey and Johnson (1979),
-[SR3] (comment); Comer and Sethi (1977). -/
-public theorem_wanted prunedTrieAccessTimeMinimization_npComplete :
-    prunedTrieAccessTimeMinimizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L prunedTrieAccessTimeMinimizationDec
+/-- **PRUNED TRIE ACCESS TIME MINIMIZATION belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted prunedTrieAccessTimeMinimization_mem_NP :
+    prunedTrieAccessTimeMinimizationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRUNED TRIE ACCESS TIME MINIMIZATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR3] (comment); Comer and Sethi
+(1977). -/
+public theorem_wanted satDec_polyManyOneRed_prunedTrieAccessTimeMinimization :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec prunedTrieAccessTimeMinimizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrunedTrieAccessTimeMinimization

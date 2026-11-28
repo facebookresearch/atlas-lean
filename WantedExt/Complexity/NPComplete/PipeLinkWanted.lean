@@ -17,6 +17,7 @@ Journal of Information Processing 25 (2017), 724-729, doi:10.2197/ipsjjip.25.724
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -138,11 +139,17 @@ noncomputable def pipeLinkDec :
   | some i => decide (WellFormed i ∧ PipeLinkFeasible i)
   | none => false
 
-/-- **PIPE LINK is NP-complete.** Source: Uejima, Suzuki and Okada (2017), Theorem 1. -/
-public theorem_wanted pipeLink_npComplete :
-    pipeLinkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pipeLinkDec
+/-- **PIPE LINK belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted pipeLink_mem_NP :
+    pipeLinkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PIPE LINK.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Uejima, Suzuki and Okada (2017), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_pipeLink :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pipeLinkDec
 
 end MetaMathlibExt.Complexity.NPComplete.PipeLink

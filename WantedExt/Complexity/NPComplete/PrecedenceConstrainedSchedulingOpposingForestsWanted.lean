@@ -20,6 +20,7 @@ SIAM Journal on Algebraic and Discrete Methods 4 (1983), 72-93, doi:10.1137/0604
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -100,12 +101,18 @@ noncomputable def precedenceConstrainedSchedulingOpposingForestsDec :
       PrecedenceConstrainedScheduling.PrecedenceConstrainedSchedulingFeasible i)
   | none => false
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING is NP-complete for opposing forests.** Source: Garey and
-Johnson (1979), [SS9]; Garey, Johnson, Tarjan and Yannakakis (1983). -/
-public theorem_wanted precedenceConstrainedSchedulingOpposingForests_npComplete :
-    precedenceConstrainedSchedulingOpposingForestsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSchedulingOpposingForestsDec
+/-- **PRECEDENCE CONSTRAINED SCHEDULING belongs to NP for opposing forests.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceConstrainedSchedulingOpposingForests_mem_NP :
+    precedenceConstrainedSchedulingOpposingForestsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING for opposing forests.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS9]; Garey, Johnson, Tarjan and
+Yannakakis (1983). -/
+public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSchedulingOpposingForests :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceConstrainedSchedulingOpposingForestsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingOpposingForests

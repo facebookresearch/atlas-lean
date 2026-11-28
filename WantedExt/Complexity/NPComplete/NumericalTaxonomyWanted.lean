@@ -18,6 +18,7 @@ Department of Computer Science Research Report CS-RR-330, 1997).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,12 +102,18 @@ noncomputable def numericalTaxonomyDec :
   | some i => decide (WellFormed i ∧ NumericalTaxonomyFeasible i)
   | none => false
 
-/-- **NUMERICAL TAXONOMY is NP-complete.** Source: Agarwala, Bafna, Farach, Paterson and Thorup
-(1999), Theorem 5.1. -/
-public theorem_wanted numericalTaxonomy_npComplete :
-    numericalTaxonomyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L numericalTaxonomyDec
+/-- **NUMERICAL TAXONOMY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted numericalTaxonomy_mem_NP :
+    numericalTaxonomyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NUMERICAL TAXONOMY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Agarwala, Bafna, Farach, Paterson and Thorup (1999),
+Theorem 5.1. -/
+public theorem_wanted satDec_polyManyOneRed_numericalTaxonomy :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec numericalTaxonomyDec
 
 end MetaMathlibExt.Complexity.NPComplete.NumericalTaxonomy

@@ -87,3 +87,5 @@
 - [Feasible instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](out-tree-unit-parallel-batching-max-late-2.md)
 - [PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max` as a decision problem](out-tree-unit-parallel-batching-max-late-3.md)
 - [PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max` is NP-complete](out-tree-unit-parallel-batching-max-late-4.md)
+- [PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max` belongs to NP](out-tree-unit-parallel-batching-max-late-4-2.md)
+- [SAT reduces to PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](sat-dec-poly-many-one-red-out-tree-unit.md)

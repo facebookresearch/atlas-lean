@@ -9,6 +9,8 @@
 - [Well-formed instances of ODD HOLE THROUGH A GIVEN VERTEX](well-formed-7.md)
 - [Feasible instances of ODD HOLE THROUGH A GIVEN VERTEX](odd-hole-through-vertex-feasible.md)
 - [ODD HOLE THROUGH A GIVEN VERTEX as a decision problem](odd-hole-through-vertex-dec.md)
+- [ODD HOLE THROUGH A GIVEN VERTEX belongs to NP](odd-hole-through-vertex-mem-np.md)
+- [SAT reduces to ODD HOLE THROUGH A GIVEN VERTEX](sat-dec-poly-many-one-red-odd-hole-throu.md)
 - [ODD HOLE THROUGH A GIVEN VERTEX is NP-complete](odd-hole-through-vertex-np-complete.md)
 - [Instances of CONNECTED OUTERPLANAR SUBGRAPH](connected-outerplanar-subgraph-instance.md)
 - [Well-formed CONNECTED OUTERPLANAR SUBGRAPH instances](well-formed-2.md)

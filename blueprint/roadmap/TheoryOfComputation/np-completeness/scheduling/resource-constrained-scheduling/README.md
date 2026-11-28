@@ -36,4 +36,6 @@
 - [Is forest in RESOURCE CONSTRAINED SCHEDULING with forest precedence](is-forest.md)
 - [Well-formed instances of RESOURCE CONSTRAINED SCHEDULING with forest precedence](well-formed-7.md)
 - [RESOURCE CONSTRAINED SCHEDULING with forest precedence as a decision problem](resource-constrained-scheduling-forest-p.md)
+- [RESOURCE CONSTRAINED SCHEDULING with `r = 1`, `m = 2` and a forest partial order belongs to NP](resource-constrained-scheduling-forest-p-2-2.md)
+- [SAT reduces to RESOURCE CONSTRAINED SCHEDULING with `r = 1`, `m = 2` and a forest partial order](sat-dec-poly-many-one-red-resource-const.md)
 - [RESOURCE CONSTRAINED SCHEDULING with `r = 1`, `m = 2` and a forest partial order is NP-complete](resource-constrained-scheduling-forest-p-2.md)

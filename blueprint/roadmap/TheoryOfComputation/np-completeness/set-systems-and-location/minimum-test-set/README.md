@@ -23,4 +23,6 @@
 - [Well-formed instances of PATH DISTINGUISHERS](well-formed-3.md)
 - [Feasible instances of PATH DISTINGUISHERS](path-distinguishers-feasible.md)
 - [PATH DISTINGUISHERS as a decision problem](path-distinguishers-dec.md)
+- [PATH DISTINGUISHERS belongs to NP](path-distinguishers-mem-np.md)
+- [SAT reduces to PATH DISTINGUISHERS](sat-dec-poly-many-one-red-path-distingui.md)
 - [PATH DISTINGUISHERS is NP-complete](path-distinguishers-np-complete.md)

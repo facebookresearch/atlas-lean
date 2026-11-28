@@ -20,6 +20,7 @@ attribution to Brucker and Knust (1999).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -119,12 +120,18 @@ noncomputable def outTreeTimeLagLatenessDec :
   | some i => decide (WellFormed i ∧ OutTreeTimeLagLatenessFeasible i)
   | none => false
 
-/-- **`1|outtree(l); pᵢ = 1|L_max` is NP-complete.** Source: Brucker and Knust (1999);
-Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted outTreeTimeLagLateness_npComplete :
-    outTreeTimeLagLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L outTreeTimeLagLatenessDec
+/-- **`1|outtree(l); pᵢ = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted outTreeTimeLagLateness_mem_NP :
+    outTreeTimeLagLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `1|outtree(l); pᵢ = 1|L_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust, *Complexity
+results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_outTreeTimeLagLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec outTreeTimeLagLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.OutTreeTimeLagLateness

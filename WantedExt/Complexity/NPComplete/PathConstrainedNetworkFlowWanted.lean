@@ -17,6 +17,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND34] PATH CONSTRAINE
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -111,12 +112,17 @@ noncomputable def pathConstrainedNetworkFlowDec :
   | some i => decide (WellFormed i ∧ PathConstrainedNetworkFlowFeasible i)
   | none => false
 
-/-- **PATH CONSTRAINED NETWORK FLOW is NP-complete.** Source: Garey and Johnson (1979), [ND34]
-(Prömel, 1978). -/
-public theorem_wanted pathConstrainedNetworkFlow_npComplete :
-    pathConstrainedNetworkFlowDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pathConstrainedNetworkFlowDec
+/-- **PATH CONSTRAINED NETWORK FLOW belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pathConstrainedNetworkFlow_mem_NP :
+    pathConstrainedNetworkFlowDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to PATH CONSTRAINED NETWORK FLOW.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND34] (Prömel, 1978). -/
+public theorem_wanted sat3Dec_polyManyOneRed_pathConstrainedNetworkFlow :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec pathConstrainedNetworkFlowDec
 
 end MetaMathlibExt.Complexity.NPComplete.PathConstrainedNetworkFlow

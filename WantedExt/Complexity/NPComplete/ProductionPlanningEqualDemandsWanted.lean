@@ -22,6 +22,7 @@ doi:10.1287/mnsc.26.7.669 (cited by Garey and Johnson as [Lenstra, Rinnooy Kan, 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,13 +78,20 @@ noncomputable def productionPlanningEqualDemandsDec :
   | some i => decide (RestrictedWellFormed i ∧ ProductionPlanningFeasible i)
   | none => false
 
-/-- **PRODUCTION PLANNING remains NP-complete when all demands are equal, all set-up costs are
-equal, and all inventory costs are `0`.** Source: Garey and Johnson (1979), [SS21], comment;
-Florian, Lenstra, and Rinnooy Kan (1980). -/
-public theorem_wanted productionPlanningEqualDemands_npComplete :
-    productionPlanningEqualDemandsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L productionPlanningEqualDemandsDec
+/-- **PRODUCTION PLANNING belongs to NP when all demands are equal, all set-up costs are equal,
+and all inventory costs are `0`.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted productionPlanningEqualDemands_mem_NP :
+    productionPlanningEqualDemandsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRODUCTION PLANNING when all demands are equal, all set-up costs are equal,
+and all inventory costs are `0`.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS21], comment; Florian,
+Lenstra, and Rinnooy Kan (1980). -/
+public theorem_wanted satDec_polyManyOneRed_productionPlanningEqualDemands :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec productionPlanningEqualDemandsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ProductionPlanningEqualDemands

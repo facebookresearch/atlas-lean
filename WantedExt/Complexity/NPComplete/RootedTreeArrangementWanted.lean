@@ -20,6 +20,7 @@ Baltimore (1977), 91-95.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,17 @@ noncomputable def rootedTreeArrangementDec :
   | some i => decide (WellFormed i ∧ RootedTreeArrangementFeasible i)
   | none => false
 
-/-- **ROOTED TREE ARRANGEMENT is NP-complete.** Source: Garey and Johnson (1979), [GT45];
-Gavril (1977). -/
-public theorem_wanted rootedTreeArrangement_npComplete :
-    rootedTreeArrangementDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rootedTreeArrangementDec
+/-- **ROOTED TREE ARRANGEMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rootedTreeArrangement_mem_NP :
+    rootedTreeArrangementDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ROOTED TREE ARRANGEMENT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT45]; Gavril (1977). -/
+public theorem_wanted satDec_polyManyOneRed_rootedTreeArrangement :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rootedTreeArrangementDec
 
 end MetaMathlibExt.Complexity.NPComplete.RootedTreeArrangement

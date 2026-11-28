@@ -19,6 +19,7 @@ B₁ = B₂ = ⋯ = B_m.").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,12 +79,17 @@ noncomputable def numericalMatchingWithTargetSumsDec :
   | some i => decide (WellFormed i ∧ NumericalMatchingWithTargetSumsFeasible i)
   | none => false
 
-/-- **NUMERICAL MATCHING WITH TARGET SUMS is NP-complete.** Source: Garey and Johnson (1979),
-[SP17]. -/
-public theorem_wanted numericalMatchingWithTargetSums_npComplete :
-    numericalMatchingWithTargetSumsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L numericalMatchingWithTargetSumsDec
+/-- **NUMERICAL MATCHING WITH TARGET SUMS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted numericalMatchingWithTargetSums_mem_NP :
+    numericalMatchingWithTargetSumsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NUMERICAL MATCHING WITH TARGET SUMS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP17]. -/
+public theorem_wanted satDec_polyManyOneRed_numericalMatchingWithTargetSums :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec numericalMatchingWithTargetSumsDec
 
 end MetaMathlibExt.Complexity.NPComplete.NumericalMatchingWithTargetSums

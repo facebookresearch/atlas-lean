@@ -18,6 +18,7 @@ Computer Science 21(3) (2019), doi:10.23638/DMTCS-21-3-18.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Combinatorics.SimpleGraph.Sum
@@ -84,12 +85,17 @@ noncomputable def planarThreeSatVariableCycleDec :
   | some i => decide (WellFormed i ∧ PlanarThreeSat.PlanarThreeSatFeasible i)
   | none => false
 
-/-- **PLANAR 3SAT WITH VARIABLE CYCLE is NP-complete.** Source: Lichtenstein (1982); Pilz
-(2019). -/
-public theorem_wanted planarThreeSatVariableCycle_npComplete :
-    planarThreeSatVariableCycleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarThreeSatVariableCycleDec
+/-- **PLANAR 3SAT WITH VARIABLE CYCLE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarThreeSatVariableCycle_mem_NP :
+    planarThreeSatVariableCycleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR 3SAT WITH VARIABLE CYCLE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lichtenstein (1982); Pilz (2019). -/
+public theorem_wanted satDec_polyManyOneRed_planarThreeSatVariableCycle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarThreeSatVariableCycleDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarThreeSatVariableCycle

@@ -77,4 +77,6 @@
 - [Energy in GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD](energy.md)
 - [Feasible instances of GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD](planar-spin-glass-field-feasible.md)
 - [GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD as a decision problem](planar-spin-glass-field-dec.md)
+- [GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD belongs to NP](planar-spin-glass-field-mem-np.md)
+- [SAT reduces to GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD](sat-dec-poly-many-one-red-planar-spin-gl.md)
 - [GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD is NP-complete](planar-spin-glass-field-np-complete.md)

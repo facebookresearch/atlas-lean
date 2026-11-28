@@ -25,6 +25,7 @@ problem Domination: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def pennyGraphDominatingSetDec :
   | some i => decide (WellFormed i ∧ UnitDiskDominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET IN PENNY GRAPHS is NP-complete.** Source: Clark, Colbourn and Johnson
-(1990); de Berg et al. (2020); ISGCI (`gc_1381`); Garey and Johnson (1979), [GT2]. -/
-public theorem_wanted pennyGraphDominatingSet_npComplete :
-    pennyGraphDominatingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pennyGraphDominatingSetDec
+/-- **DOMINATING SET IN PENNY GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted pennyGraphDominatingSet_mem_NP :
+    pennyGraphDominatingSetDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to DOMINATING SET IN PENNY GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Clark, Colbourn and Johnson (1990); de Berg et al. (2020);
+ISGCI (`gc_1381`); Garey and Johnson (1979), [GT2]. -/
+public theorem_wanted sat3Dec_polyManyOneRed_pennyGraphDominatingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec pennyGraphDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.PennyGraphDominatingSet

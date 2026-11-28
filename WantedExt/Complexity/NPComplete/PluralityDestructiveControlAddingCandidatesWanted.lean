@@ -23,6 +23,7 @@ from the result for adding an unlimited number of candidates).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,13 +85,18 @@ noncomputable def pluralityDestructiveControlAddingCandidatesDec :
       PluralityDestructiveControlAddingCandidatesFeasible i)
   | none => false
 
-/-- **PLURALITY DESTRUCTIVE CONTROL BY ADDING CANDIDATES is NP-complete.** Source: Hemaspaandra,
-Hemaspaandra and Rothe (2007); Faliszewski, Hemaspaandra, Hemaspaandra and Rothe (2009),
-Table 1. -/
-public theorem_wanted pluralityDestructiveControlAddingCandidates_npComplete :
-    pluralityDestructiveControlAddingCandidatesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L pluralityDestructiveControlAddingCandidatesDec
+/-- **PLURALITY DESTRUCTIVE CONTROL BY ADDING CANDIDATES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted pluralityDestructiveControlAddingCandidates_mem_NP :
+    pluralityDestructiveControlAddingCandidatesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLURALITY DESTRUCTIVE CONTROL BY ADDING CANDIDATES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hemaspaandra, Hemaspaandra and Rothe (2007); Faliszewski,
+Hemaspaandra, Hemaspaandra and Rothe (2009), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_pluralityDestructiveControlAddingCandidates :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec pluralityDestructiveControlAddingCandidatesDec
 
 end MetaMathlibExt.Complexity.NPComplete.PluralityDestructiveControlAddingCandidates

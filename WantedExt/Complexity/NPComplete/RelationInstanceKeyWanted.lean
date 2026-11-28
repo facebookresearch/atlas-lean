@@ -22,6 +22,7 @@ dependencies, is Garey and Johnson's [SR26] MINIMUM CARDINALITY KEY.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Databases.FunctionalDependencies
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -91,12 +92,17 @@ noncomputable def relationInstanceKeyDec :
   | some i => decide (WellFormed i ∧ RelationInstanceKeyFeasible i)
   | none => false
 
-/-- **KEY OF A RELATION INSTANCE is NP-complete.** Source: Beeri, Dowd, Fagin and Statman
-(1984). -/
-public theorem_wanted relationInstanceKey_npComplete :
-    relationInstanceKeyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L relationInstanceKeyDec
+/-- **KEY OF A RELATION INSTANCE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted relationInstanceKey_mem_NP :
+    relationInstanceKeyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KEY OF A RELATION INSTANCE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Beeri, Dowd, Fagin and Statman (1984). -/
+public theorem_wanted satDec_polyManyOneRed_relationInstanceKey :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec relationInstanceKeyDec
 
 end MetaMathlibExt.Complexity.NPComplete.RelationInstanceKey

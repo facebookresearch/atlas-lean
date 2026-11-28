@@ -23,6 +23,7 @@ https://research.illc.uva.nl/COMSOC/2008/papers/PDF/35-xia.pdf.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Logic.Relation
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -138,13 +139,18 @@ noncomputable def rankedPairsManipulationDec :
   | some i => decide (WellFormed i ∧ RankedPairsManipulationFeasible i)
   | none => false
 
-/-- **RANKED PAIRS MANIPULATION (single manipulator, co-winner) is NP-complete.** Source: Xia,
-Zuckerman, Procaccia, Conitzer and Rosenschein (2009), Theorem 4.1; Xia, Conitzer, Procaccia and
-Rosenschein (2008), Theorem 2. -/
-public theorem_wanted rankedPairsManipulation_npComplete :
-    rankedPairsManipulationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rankedPairsManipulationDec
+/-- **RANKED PAIRS MANIPULATION (single manipulator, co-winner) belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted rankedPairsManipulation_mem_NP :
+    rankedPairsManipulationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RANKED PAIRS MANIPULATION (single manipulator, co-winner).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Xia, Zuckerman, Procaccia, Conitzer and Rosenschein (2009),
+Theorem 4.1; Xia, Conitzer, Procaccia and Rosenschein (2008), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_rankedPairsManipulation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rankedPairsManipulationDec
 
 end MetaMathlibExt.Complexity.NPComplete.RankedPairsManipulation

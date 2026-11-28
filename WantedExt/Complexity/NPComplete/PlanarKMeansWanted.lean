@@ -17,6 +17,7 @@ Theoretical Computer Science 442 (2012), 13-21, doi:10.1016/j.tcs.2010.05.034, T
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,17 @@ noncomputable def planarKMeansDec :
   | some i => decide (WellFormed i ∧ PlanarKMeansFeasible i)
   | none => false
 
-/-- **PLANAR k-MEANS is NP-complete.** Source: Mahajan, Nimbhorkar and Varadarajan (2012),
-Theorem 1. -/
-public theorem_wanted planarKMeans_npComplete :
-    planarKMeansDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarKMeansDec
+/-- **PLANAR k-MEANS belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted planarKMeans_mem_NP :
+    planarKMeansDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PLANAR k-MEANS.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Mahajan, Nimbhorkar and Varadarajan (2012), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_planarKMeans :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarKMeansDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarKMeans

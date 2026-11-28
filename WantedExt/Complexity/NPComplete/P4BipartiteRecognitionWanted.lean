@@ -20,6 +20,7 @@ ISGCI (https://www.graphclasses.org/classes/gc_5.html), problem "Recognition" on
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -88,12 +89,17 @@ noncomputable def p4BipartiteRecognitionDec :
   | some i => decide (WellFormed i ∧ P4BipartiteRecognitionFeasible i)
   | none => false
 
-/-- **P_4-BIPARTITE GRAPH RECOGNITION is NP-complete.** Source: Hoàng and Le (2001), Lemma 1;
-Achlioptas (1997). -/
-public theorem_wanted p4BipartiteRecognition_npComplete :
-    p4BipartiteRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L p4BipartiteRecognitionDec
+/-- **P_4-BIPARTITE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted p4BipartiteRecognition_mem_NP :
+    p4BipartiteRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to P_4-BIPARTITE GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Hoàng and Le (2001), Lemma 1; Achlioptas (1997). -/
+public theorem_wanted satDec_polyManyOneRed_p4BipartiteRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec p4BipartiteRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.P4BipartiteRecognition

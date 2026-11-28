@@ -20,6 +20,7 @@ Journal on Applied Mathematics 32 (1977), 826-834, doi:10.1137/0132071.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Order.Group.Abs
@@ -101,12 +102,18 @@ noncomputable def rectilinearSteinerTreeDec :
   | some i => decide (WellFormed i ∧ RectilinearSteinerTreeFeasible i)
   | none => false
 
-/-- **RECTILINEAR STEINER TREE is NP-complete.** Source: Garey and Johnson (1979), [ND13],
-comment; Garey and Johnson (1977). -/
-public theorem_wanted rectilinearSteinerTree_npComplete :
-    rectilinearSteinerTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rectilinearSteinerTreeDec
+/-- **RECTILINEAR STEINER TREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rectilinearSteinerTree_mem_NP :
+    rectilinearSteinerTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECTILINEAR STEINER TREE.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND13], comment; Garey and
+Johnson (1977). -/
+public theorem_wanted satDec_polyManyOneRed_rectilinearSteinerTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rectilinearSteinerTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.RectilinearSteinerTree

@@ -19,6 +19,7 @@ of Computer Science, Technion, Haifa (1975); the report itself was not available
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
@@ -79,12 +80,18 @@ noncomputable def optimalLinearArrangementBipartiteDec :
   | some i => decide (WellFormed i ∧ MinimumLinearArrangementFeasible i)
   | none => false
 
-/-- **OPTIMAL LINEAR ARRANGEMENT for bipartite graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT42]; Even and Shiloach (1975). -/
-public theorem_wanted optimalLinearArrangementBipartite_npComplete :
-    optimalLinearArrangementBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimalLinearArrangementBipartiteDec
+/-- **OPTIMAL LINEAR ARRANGEMENT for bipartite graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted optimalLinearArrangementBipartite_mem_NP :
+    optimalLinearArrangementBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPTIMAL LINEAR ARRANGEMENT for bipartite graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT42]; Even and Shiloach (1975).
+-/
+public theorem_wanted satDec_polyManyOneRed_optimalLinearArrangementBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec optimalLinearArrangementBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalLinearArrangementBipartite

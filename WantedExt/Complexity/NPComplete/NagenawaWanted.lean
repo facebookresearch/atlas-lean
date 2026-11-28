@@ -17,6 +17,7 @@ doi:10.2197/ipsjjip.34.112.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -154,11 +155,17 @@ noncomputable def nagenawaDec :
   | some i => decide (WellFormed i ∧ NagenawaFeasible i)
   | none => false
 
-/-- **NAGENAWA is NP-complete.** Source: Bordin, Braga, de Mello and Feitosa (2026). -/
-public theorem_wanted nagenawa_npComplete :
-    nagenawaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nagenawaDec
+/-- **NAGENAWA belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted nagenawa_mem_NP :
+    nagenawaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NAGENAWA.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Bordin, Braga, de Mello and Feitosa (2026). -/
+public theorem_wanted satDec_polyManyOneRed_nagenawa :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nagenawaDec
 
 end MetaMathlibExt.Complexity.NPComplete.Nagenawa

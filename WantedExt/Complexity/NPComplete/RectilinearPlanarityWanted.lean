@@ -16,6 +16,7 @@ testing", SIAM Journal on Computing 31 (2001), 601-625, doi:10.1137/S00975397942
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,11 +96,17 @@ noncomputable def rectilinearPlanarityDec :
   | some i => decide (WellFormed i ∧ RectilinearPlanarityFeasible i)
   | none => false
 
-/-- **RECTILINEAR PLANARITY TESTING is NP-complete.** Source: Garg and Tamassia (2001). -/
-public theorem_wanted rectilinearPlanarity_npComplete :
-    rectilinearPlanarityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rectilinearPlanarityDec
+/-- **RECTILINEAR PLANARITY TESTING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rectilinearPlanarity_mem_NP :
+    rectilinearPlanarityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECTILINEAR PLANARITY TESTING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garg and Tamassia (2001). -/
+public theorem_wanted satDec_polyManyOneRed_rectilinearPlanarity :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rectilinearPlanarityDec
 
 end MetaMathlibExt.Complexity.NPComplete.RectilinearPlanarity
