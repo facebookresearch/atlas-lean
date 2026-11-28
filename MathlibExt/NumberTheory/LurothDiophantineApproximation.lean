@@ -361,7 +361,9 @@ private theorem approximationFunction_lowerOrder (τ : ℝ) (hτ : 0 ≤ τ) :
       (neg_le_neg (Real.log_le_log (approximationFunction_bounds τ hτ q).1 hψ))
       (Real.log_pos hq').le)
 
-private theorem denominator_pos {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
+/-- **Positivity of Lüroth convergent denominators.** For every real number `x` in `(0, 1]`,
+the denominator of its Lüroth convergent at any index `n` is positive. -/
+public theorem denominator_pos {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
     0 < lurothDenominator (lurothDigitSeq x) n := by
   by_contra! h
   have hz := Nat.eq_zero_of_le_zero h

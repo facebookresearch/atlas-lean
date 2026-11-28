@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import MathlibExt.NumberTheory.LurothDiophantineApproximation
 public import MathlibExt.NumberTheory.LurothDiophantineApproximationRpowLimsup
 public import WantedExt.NumberTheory.LurothConsecutiveDigitsWanted
 
