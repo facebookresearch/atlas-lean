@@ -91,34 +91,36 @@ local instance : IsFiltered J where
 
 attribute [local instance] Classical.propDecidable
 
-private def moduleDiagram : J ⥤ C where
-  obj _ := V
-  map {X Y} a := if (a : T) = (0 : T) then e else 𝟙 V
-  map_id X := by
-    simp [SingleObj.id_as_one]
-  map_comp {X Y Z} a b := by
-    rw [SingleObj.comp_as_mul]
-    fin_cases a <;> fin_cases b <;> simp [e_square]
+private def moduleAction : T →* End V where
+  toFun a := if a = 0 then End.of e else 1
+  map_one' := by simp
+  map_mul' a b := by
+    fin_cases a <;> fin_cases b
+    all_goals
+      apply End.ext
+      simp [End.mul_asHom, e_square]
+
+private abbrev moduleDiagram : J ⥤ C := SingleObj.functor moduleAction
 
 private lemma invariant (s : Cocone moduleDiagram) :
     e ≫ s.ι.app star = s.ι.app star := by
-  simpa [moduleDiagram] using s.w (0 : T)
+  simpa [moduleDiagram, moduleAction, SingleObj.functor] using s.w (0 : T)
 
-private def moduleCocone : Cocone moduleDiagram where
+private abbrev moduleCocone : Cocone moduleDiagram where
   pt := W
   ι := {
     app _ := π
     naturality X Y a := by
-      change (if (a : T) = (0 : T) then e else 𝟙 V) ≫ π = π
       by_cases ha : (a : T) = (0 : T)
-      · rw [ite_eq_left ha]
+      · simp only [moduleDiagram, SingleObj.functor, moduleAction, ha, ite_true]
+        change e ≫ π = π
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro x
         apply Subtype.ext
         change (x * e11) * e11 = x * e11
         rw [mul_assoc, e11_square]
-      · rw [ite_eq_right ha, Category.id_comp]
+      · simp [moduleDiagram, SingleObj.functor, moduleAction, ha]
   }
 
 private def moduleDesc (s : Cocone moduleDiagram) : W ⟶ s.pt :=
@@ -154,40 +156,45 @@ private abbrev L : CochainComplex C ℤ := { X := fun _ => W, d := fun _ _ => 0 
 private def ke : K ⟶ K := { f := fun _ => e }
 private def kπ : K ⟶ L := { f := fun _ => π }
 
-private def diagram : J ⥤ CochainComplex C ℤ where
-  obj _ := K
-  map {X Y} a := if (a : T) = (0 : T) then ke else 𝟙 K
-  map_id X := by
-    simp [SingleObj.id_as_one]
-  map_comp {X Y Z} a b := by
-    have hh : ke ≫ ke = ke := by
-      apply HomologicalComplex.hom_ext
-      intro n
-      exact e_square
-    rw [SingleObj.comp_as_mul]
-    fin_cases a <;> fin_cases b <;> simp [hh]
+private lemma ke_square : ke ≫ ke = ke := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  exact e_square
 
-private def cocone : Cocone diagram where
+private def cochainAction : T →* End K where
+  toFun a := if a = 0 then End.of ke else 1
+  map_one' := by simp
+  map_mul' a b := by
+    fin_cases a <;> fin_cases b
+    all_goals
+      apply End.ext
+      simp [End.mul_asHom, ke_square]
+
+private abbrev diagram : J ⥤ CochainComplex C ℤ := SingleObj.functor cochainAction
+
+private lemma diagram_map_f {X Y : J} (a : X ⟶ Y) (n : ℤ) :
+    (diagram.map a).f n = moduleDiagram.map a := by
+  by_cases ha : (a : T) = 0
+  · simp [diagram, moduleDiagram, SingleObj.functor, cochainAction, moduleAction, ha, ke]
+  · simp [diagram, moduleDiagram, SingleObj.functor, cochainAction, moduleAction, ha]
+
+private abbrev cocone : Cocone diagram where
   pt := L
   ι := {
     app _ := kπ
     naturality X Y a := by
       apply HomologicalComplex.hom_ext
       intro n
-      by_cases ha : (a : T) = (0 : T)
-      · simpa [diagram, moduleDiagram, ha, ke, kπ] using moduleCocone.w a
-      · simpa [diagram, moduleDiagram, ha, kπ] using moduleCocone.w a
+      simpa only [HomologicalComplex.comp_f, diagram_map_f] using moduleCocone.w a
   }
 
-private def evaluated (s : Cocone diagram) (n : ℤ) : Cocone moduleDiagram where
+private abbrev evaluated (s : Cocone diagram) (n : ℤ) : Cocone moduleDiagram where
   pt := s.pt.X n
   ι := {
     app j := (s.ι.app j).f n
     naturality X Y a := by
       have h := congrArg (fun f : K ⟶ s.pt => f.f n) (s.w a)
-      by_cases ha : (a : T) = (0 : T)
-      · simpa [diagram, moduleDiagram, ha, ke] using h
-      · simpa [diagram, moduleDiagram, ha] using h
+      simpa only [HomologicalComplex.comp_f, diagram_map_f] using h
   }
 
 private def desc (s : Cocone diagram) : L ⟶ s.pt where
