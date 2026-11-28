@@ -13,7 +13,7 @@ $$\mathcal R_0^2 = \frac{\Lambda_m\int_0^\infty\pi_m}{\Lambda_h\int_0^\infty\pi_
 the product of the vector-to-host ratio, the mosquito-to-human transmission and the human-to-mosquito transmission per bite; and
 
 1. $E_0$ is unstable if $\mathcal R_0 > 1$ and locally asymptotically stable if $\mathcal R_0 < 1$;
-2. if the human rates do not depend on human age, endemic equilibria correspond to roots $K > 0$ of an explicit scalar equation $f(\mathcal R_0^2, K) = 1$, and an explicit constant $C_{\mathrm{bif}}$ (combining infection-age-weighted transmission, waning immunity and disease-induced death) decides the bifurcation at $\mathcal R_0 = 1$: backward (two endemic equilibria for $\mathcal R_0 < 1$ near $1$) if $C_{\mathrm{bif}} > 0$, forward if $C_{\mathrm{bif}} < 0$; and for $\mathcal R_0 > 1$ at least one endemic equilibrium exists.
+2. if $\mu_h, \nu_h, \gamma_h, k_h$ and $\beta_h$ do not depend on human age (the source's Assumption 3.5), endemic equilibria correspond to roots $K > 0$ of an explicit scalar equation $f(\mathcal R_0^2, K) = 1$, and an explicit constant $C_{\mathrm{bif}}$ (combining infection-age-weighted transmission, waning immunity and disease-induced death) decides the bifurcation at $\mathcal R_0 = 1$: backward (two endemic equilibria for $\mathcal R_0 < 1$ near $1$) if $C_{\mathrm{bif}} > 0$, forward if $C_{\mathrm{bif}} < 0$; and for $\mathcal R_0 > 1$ at least one endemic equilibrium exists.
 
 ## Depends on
 

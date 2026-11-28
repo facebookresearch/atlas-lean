@@ -14,7 +14,9 @@ $$\mathcal R_0=\frac{\beta\varphi\rho\pi}{\lambda}\sum_{j=1}^mP(r_j)\,\frac{r_j^
 2. If $\mathcal R_0<1$ the disease-free equilibrium is locally asymptotically stable, and globally asymptotically stable when moreover $\lambda\le\varphi$; if $\mathcal R_0>1$ it is unstable.
 3. If $\mathcal R_0>1$ the endemic equilibrium is locally asymptotically stable and the disease is uniformly persistent.
 
-With a constant vaccination rate $\theta(r)\equiv\theta$, $\mathcal R_0=\dfrac{\beta\varphi\rho\pi}{\lambda(\varphi+\theta)}\langle r^2\rangle$ is proportional to the second moment of the interaction radius, so at fixed mean radius greater heterogeneity of contact ranges increases $\mathcal R_0$; targeting vaccination at individuals with large radii lowers $\mathcal R_0$ most.
+With a constant vaccination rate $\theta(r)\equiv\theta$, $\mathcal R_0=\dfrac{\beta\varphi\rho\pi}{\lambda(\varphi+\theta)}\langle r^2\rangle$ is proportional to the second moment of the interaction radius, so at fixed mean radius greater heterogeneity of contact ranges increases $\mathcal R_0$.
+
+*Remark (numerical, not part of the theorem).* For vaccination rates $\theta(r) \propto P(r)r^\alpha$, the source's simulations (Section 6, Fig. 4) find $\mathcal R_0$ smallest at $\alpha = 2$ for Poisson, exponential and power-law radius distributions, increasing for $\alpha > 2$; concentrating vaccination on the largest radii is therefore not optimal.
 
 ## Expansion
 

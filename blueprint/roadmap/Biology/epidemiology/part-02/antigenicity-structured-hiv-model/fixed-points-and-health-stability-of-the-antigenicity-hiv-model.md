@@ -15,7 +15,7 @@ The state $(T, U, V, W) = (1, 0, 0, 0)$ is called **health**; a fixed point with
 **Proposition (fixed points).**
 
 - If $\eta > 0$: the fixed points are health and one seropositivity state when $\rho < 1$, and health only when $\rho \ge 1$.
-- If $\eta = 0$: health is the only fixed point.
+- If $\eta = 0$: every fixed point has $T = 1$; besides health there is exactly one seropositivity fixed point when $\rho < 1$, its $V$ the positive root of $J(V) = \rho V$, and none when $\rho > 1$. This corrects Proposition 14 of the source, which prints that for $\eta = 0$ health is the only fixed point (its proof reads "If $\eta=0$, then $\bar V=\infty$. There is no solution"); for example $a = \omega = \alpha = \zeta = \beta = 1$, $\theta = 1/2$, $\tau = 1/4$, $J = \tanh$ give $\eta = 0$, $\rho = 1/2$ and the seropositivity fixed point $T = 1$, $V^\ast \approx 1.91501$.
 - If $\eta < 0$: health is always a fixed point, and there is a threshold $L > 1$ (not explicit) such that there is one seropositivity fixed point when $\rho < 1$, two when $1 < \rho < L$, and none when $\rho > L$.
 
 **Theorem (stability of health).** If $\rho > 1$, health is locally asymptotically stable. If $\rho < 1$, the linearization at health has exactly one positive eigenvalue, and its eigenvector is admissible (pointing into the non-negative orthant), so health is unstable along a biologically meaningful direction.
@@ -28,7 +28,7 @@ Thus $1/\rho = a\theta/(\alpha\zeta\tau)$ plays the role of a basic reproduction
 
 ## Expansion
 
-At a fixed point, $(1-\theta)V = \theta W$ and $U = \zeta V T/(a\theta)$. Eliminating gives $T = 1/(1 - V/\overline{V})$ and the scalar equation
+At a fixed point, $(1-\theta)V = \theta W$ and $U = \zeta V T/(a\theta)$, so the $U$-equation gives $J(V/T) = \rho V$ and the $T$-equation becomes $\beta(1 - T) + \eta VT/(a\theta) = 0$. For $\eta = 0$ this forces $T = 1$, and, for $\rho \ne 1$, $J(V) = \rho V$ has a positive root iff $\rho < 1$ (concavity with $J'(0) = 1$ and boundedness of $J$), unique because a concave $J$ with $J(0) = 0$ that agreed with $\rho V$ on an interval would be linear on $[0, V]$, giving $J'(0) = \rho$. For $\eta \ne 0$, eliminating gives $T = 1/(1 - V/\overline{V})$ and the scalar equation
 
 $$J\Big(V\,\frac{\overline{V} - V}{\overline{V}}\Big) = \rho V.$$
 

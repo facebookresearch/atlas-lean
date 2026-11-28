@@ -4,7 +4,7 @@
 
 $$\partial_t\rho_1-\Delta\rho_1+\chi\nabla\cdot\big(\rho_1\nabla(-\Delta)^{-1}\rho_2\big)=-\epsilon\rho_1\rho_2,\qquad \partial_t\rho_2=-\epsilon\rho_1\rho_2 .$$
 
-The target starts as $\rho_2(x,0)=\theta\eta(x)$ with radial smooth $\eta$, $\mathbf 1_{B_1}\le\eta\le1$, and the mobile species starts at distance $\sim L$: $\int_{|x|\le L}\rho_1(x,0)\,dx\ge M_0$ while $\int_{|x|\le1}\rho_1(x,0)\,dx\ll M_0$. Set $\gamma=\theta\chi$ (attraction strength). The *half-time* $\tau$ is the time at which the mass of $\rho_2$ has decreased by $\pi\theta/2$.
+The target starts as $\rho_2(x,0)=\theta\eta(x)$ with radial $\eta\in C_c^\infty(\mathbb R^2)$ close in $L^1$ to $\mathbf 1_{B_1}$, $\mathbf 1_{B_1}\le\eta\le1$, and $\int\rho_2(x,0)\,dx\le2\pi\theta$ (the source's Section 1; the last bound is from the published version, (1.5)), and the mobile species starts at distance $\sim L$: $\int_{|x|\le L}\rho_1(x,0)\,dx\ge M_0$ while $\int_{|x|\le1}\rho_1(x,0)\,dx\ll M_0$. Set $\gamma=\theta\chi$ (attraction strength). The *half-time* $\tau$ is the time at which the mass of $\rho_2$ has decreased by $\pi\theta/2$.
 
 **Theorem.** Assume both initial densities are radially symmetric and $\chi\gamma/\epsilon\ge c>0$. There is $B>0$ depending only on $c$ such that, if
 

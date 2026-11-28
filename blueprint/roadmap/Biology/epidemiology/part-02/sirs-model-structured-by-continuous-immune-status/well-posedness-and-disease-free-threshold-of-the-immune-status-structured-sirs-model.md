@@ -10,7 +10,7 @@ with boundary condition at maximal immunity
 
 $$g(z_M)\,r(t,z_M) = \gamma I + \beta\frac{I}{N}\int_{z_m}^{z_M} p(z_M,v)\,r(t,v)\,dv.$$
 
-Here recovered hosts enter at $z_M$, hosts reaching $z_m$ lose immunity and return to $S$, and a boosting contact moves a host from status $v$ to a higher status $z$ with probability density $p(z,v)$. The birth rate $b \in C^1$ is bounded with $b(0) = 0$, and there is $N^* > 0$ with $b(N) > dN$ on $(0,N^*)$, $b(N) < dN$ beyond, and $b'(N^*) < d$.
+Here recovered hosts enter at $z_M$, hosts reaching $z_m$ lose immunity and return to $S$, and a boosting contact moves a host from status $v$ to a higher status $z$ with probability density $p(z,v)$. The birth rate $b : [0,\infty) \to [0, b_+]$ is a nonnegative bounded $C^1$ function with $b(0) = 0$ (the source's Assumption 1; its positivity proof uses $S' = b(N) + g(z_m)r \ge 0$ at $S = 0$), and there is $N^* > 0$ with $b(N) > dN$ on $(0,N^*)$, $b(N) < dN$ beyond, and $b'(N^*) < d$.
 
 **Theorem.**
 

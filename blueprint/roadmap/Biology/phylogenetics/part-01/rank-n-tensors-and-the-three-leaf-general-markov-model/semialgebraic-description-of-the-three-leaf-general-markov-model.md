@@ -1,6 +1,6 @@
 # Semialgebraic description of the three-leaf general Markov model
 
-**Model.** On a star tree with one hidden internal node and three observed leaves, all variables have $n$ states. The hidden variable has distribution $\boldsymbol\pi$ with strictly positive entries, and leaf $i$ is obtained through an $n\times n$ non-singular stochastic matrix $M_i$ (non-negative entries, unit row sums). The joint leaf distribution is the tensor
+**Model.** On a star tree with one hidden internal node and three observed leaves, all variables have $n\ge2$ states (the source's Section 7 gives the description "for all $n\ge2$"; at $n=1$ the only distribution $P=(1)$ has $f_i\equiv0$, so condition 2 below would fail). The hidden variable has distribution $\boldsymbol\pi$ with strictly positive entries, and leaf $i$ is obtained through an $n\times n$ non-singular stochastic matrix $M_i$ (non-negative entries, unit row sums). The joint leaf distribution is the tensor
 
 $$P=\operatorname{Diag}(\boldsymbol\pi)(M_1,M_2,M_3), \qquad P_{abc}=\sum_{h=1}^n \pi_h\,M_1(h,a)\,M_2(h,b)\,M_3(h,c).$$
 

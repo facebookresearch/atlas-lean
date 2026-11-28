@@ -30,9 +30,11 @@ which has the sign of $R_0 - 1$ but is not equal to $R_0 - 1$ (for $\mu_I = \mu_
 
 **Theorem (target cells).** For every solution and every $t \ge 0$,
 
-$$\|T(t) - T_\infty\|_\infty \le \|T_0 - T_\infty\|_\infty\, e^{-\mu_T t}.$$
+$$T(t,x) - T_\infty(x) \le \|(T_0 - T_\infty)^+\|_\infty\, e^{-\mu_T t}.$$
 
-**Theorem (global clearance).** If $\|R_0\|_\infty < 1$, there are $C_0, a > 0$ with $\|I(t)\|_\infty + \|V(t)\|_\infty \le C_0 e^{-at}$ for all $t \ge 0$; together with the previous estimate, $E_c$ is globally asymptotically stable with exponential decay.
+The source's Theorem 2.7 prints the two-sided bound $\|T(t) - T_\infty\|_\infty \le \|T_0 - T_\infty\|_\infty e^{-\mu_T t}$, but its proof bounds $u = T - T_\infty$ from above only, and the two-sided bound is false: with Neumann conditions, $T_0 = T_\infty$ and positive constants $I_0, V_0$, one has $u(0) = 0$ while $u_t - D_T\Delta u + \mu_T u = -kTV < 0$, so $u(t) < 0$ for small $t > 0$. The page therefore states the one-sided bound.
+
+**Theorem (global clearance).** If $\|R_0\|_\infty < 1$, there are $C_0, a > 0$ with $\|I(t)\|_\infty + \|V(t)\|_\infty \le C_0 e^{-at}$ for all $t \ge 0$. Consequently $T(t) \to T_\infty$ uniformly and exponentially (the page's step, from this decay rather than from the one-sided estimate above): $u = T - T_\infty$ solves $u_t - D_T\Delta u + \mu_T u = -kTV$ with $T$ bounded, so $\|u(t)\|_\infty \le \|u_0\|_\infty e^{-\mu_T t} + k\sup_s\|T(s)\|_\infty C_0\int_0^t e^{-\mu_T(t-s)}e^{-as}\,ds$. Hence $E_c$ is globally asymptotically stable with exponential decay.
 
 **Corollary (computable criterion).** If $N k \|\lambda\|_\infty/(\mu_T \mu_V) < 1$, the conclusion of the global clearance theorem holds.
 
@@ -44,7 +46,7 @@ All conclusions are independent of the diffusion coefficients and of the dimensi
 
 ## Expansion
 
-The sign of the spectral bound $\eta_0$ decides linear stability, since the $T$ equation of the linearization is a damped heat equation. When $\|R_0\|_\infty < 1$, i.e. $\det(-M(x)) = \mu_I(\mu_V - NkT_\infty(x)) > 0$ for all $x$, a constant vector $v = (1, v_2)$ with $N\mu_I/\mu_V < v_2 < \mu_I/(k\|T_\infty\|_\infty)$ satisfies $M(x)v < 0$ componentwise and uniformly in $x$, so it is a strict supersolution of the cooperative linear problem and $\eta_0 < 0$; the global clearance theorem proves decay of $I$ and $V$ under this condition through sup-norm estimates on the full nonlinear system, using the boundedness of $T$. The estimate on $T - T_\infty$ comes from the heat semigroup with damping $\mu_T$. The corollary follows from $T_\infty \le \|\lambda\|_\infty/\mu_T$. The authors leave open whether $\eta_0 < 0$ alone implies global stability.
+The sign of the spectral bound $\eta_0$ decides linear stability, since the $T$ equation of the linearization is a damped heat equation. When $\|R_0\|_\infty < 1$, i.e. $\det(-M(x)) = \mu_I(\mu_V - NkT_\infty(x)) > 0$ for all $x$, a constant vector $v = (1, v_2)$ with $N\mu_I/\mu_V < v_2 < \mu_I/(k\|T_\infty\|_\infty)$ satisfies $M(x)v < 0$ componentwise and uniformly in $x$, so it is a strict supersolution of the cooperative linear problem and $\eta_0 < 0$; the global clearance theorem proves decay of $I$ and $V$ under this condition through sup-norm estimates on the full nonlinear system, using the boundedness of $T$. The upper estimate on $T - T_\infty$ comes from the heat semigroup with damping $\mu_T$, since the source term $-kTV$ is nonpositive. The corollary follows from $T_\infty \le \|\lambda\|_\infty/\mu_T$. The authors leave open whether $\eta_0 < 0$ alone implies global stability.
 
 ## Sources
 

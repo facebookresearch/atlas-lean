@@ -20,7 +20,7 @@ $$a = \frac{2u}{\Lambda}K\Big[\bar\beta^* J\Big(\frac{\alpha(\sigma+u)}{\alpha+u
 
 **Theorem.** At $\mathcal R_0 = 1$ the disease-free equilibrium undergoes a transcritical bifurcation, which is **backward** if $a > 0$ and **forward** if $a < 0$.
 
-In the backward case a stable endemic equilibrium coexists with the stable disease-free state for $\mathcal R_0$ in an interval $(\mathcal R_0^{\mathrm{fsn}}, 1)$ ending at a saddle-node, so lowering $\mathcal R_0$ just below $1$ does not eliminate the disease from large initial outbreaks; numerically, even the forward branch can fold back through two saddle-nodes, producing bistability of two endemic states above $1$.
+*Numerical observations (not part of the theorem).* The source proves only the local transcritical bifurcation (Theorem 1.1); the following are its numerical results (Section 3) and do not follow in general. For $\beta_s = 0.1$ ($a \approx 9.72\times10^{-6} > 0$) the backward branch folds at a saddle-node at $\mathcal R_0^{\mathrm{fsn}} \approx 0.9723$, and for $\mathcal R_0 \in (\mathcal R_0^{\mathrm{fsn}}, 1)$ a stable endemic equilibrium coexists with the stable disease-free state, so lowering $\mathcal R_0$ just below $1$ need not eliminate the disease from large initial outbreaks. For $\beta_s = 0.10345$ ($a < 0$) the forward branch folds back through two saddle-nodes, producing bistability of two endemic states above $1$.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Hessian-determinant invariants of rank-$n$ tensors
 
-**Setting.** Let $P$ be an $n\times n\times n$ complex tensor, acted on by $G=GL(n,\mathbb C)^3$ through its three indices: $P(g_1,g_2,g_3)$. For a vector $\mathbf v$ write $P*_i\mathbf v$ for the $n\times n$ matrix obtained by contracting the $i$-th index of $P$ with $\mathbf v$. Let $D=\sum_{i=1}^n\mathbf e_i\otimes\mathbf e_i\otimes\mathbf e_i$ be the diagonal identity tensor and $\mathcal D$ its $G$-orbit.
+**Setting.** Let $n\ge2$ and let $P$ be an $n\times n\times n$ complex tensor, acted on by $G=GL(n,\mathbb C)^3$ through its three indices: $P(g_1,g_2,g_3)$. For a vector $\mathbf v$ write $P*_i\mathbf v$ for the $n\times n$ matrix obtained by contracting the $i$-th index of $P$ with $\mathbf v$. Let $D=\sum_{i=1}^n\mathbf e_i\otimes\mathbf e_i\otimes\mathbf e_i$ be the diagonal identity tensor and $\mathcal D$ its $G$-orbit.
 
 **Orbit characterization (Section 2).** $\mathcal D$ is exactly the set of tensors of complex tensor rank $n$ and multilinear rank $(n,n,n)$. Its closure $V_n$ is the variety of tensors of border rank at most $n$; $V_n$ also contains tensors of rank larger than $n$.
 
@@ -18,7 +18,7 @@ where $H_{\mathbf x}$ is the Hessian in $\mathbf x$. Then $f_i$ has degree $n^2$
 
 **Theorem (Section 4).** $P\in\mathcal D$ if and only if, for some $i\in\{1,2,3\}$, $P$ satisfies the commutation relations and $f_i(P;\mathbf x)$ is not the zero polynomial in $\mathbf x$; if this holds for one $i$ it holds for all. Equivalently, $P\in\mathcal D$ if and only if $P\in V_n$ and $f_i(P;\mathbf x)\neq 0$.
 
-So the non-vanishing of one explicit polynomial family separates the generic rank-$n$ tensors from the lower-dimensional strata of $V_n$, giving a semialgebraic description of $\mathcal D$.
+So the non-vanishing of one explicit polynomial family separates the generic rank-$n$ tensors from the lower-dimensional strata of $V_n$, giving a semialgebraic description of $\mathcal D$. The source's scope is $n\ge2$ (Section 4 constructs $f_i$ "for all $n>2$", recovering Cayley's hyperdeterminant at $n=2$); at $n=1$, $h_i=Px_1$ has zero Hessian, so $f_i\equiv0$ although $D=(1)\in\mathcal D$.
 
 ## Expansion
 

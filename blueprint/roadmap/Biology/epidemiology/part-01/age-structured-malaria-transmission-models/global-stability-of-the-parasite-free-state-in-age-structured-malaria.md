@@ -8,7 +8,7 @@ with boundary condition $(s_h, i_h, r_h)(t,0) = (\Lambda_h, 0, 0)$. Assume $\Lam
 
 **Theorem.**
 
-1. The system generates a unique global strongly continuous semiflow of nonnegative mild solutions, with total human density bounded by that of the disease-free age profile and orbits relatively compact.
+1. The system generates a unique global strongly continuous semiflow of nonnegative mild solutions, with $s_h(t,a) + i_h(t,a) + r_h(t,a) \le s_h^0(a)$ at ages $a \le t$ (the source's Theorem 1, (8); at ages $a > t$ the density is set by the initial data, e.g. $s_{h,0} = 2s_h^0$ without infection gives $s_h(t,a) = 2s_h^0(a)$) and orbits relatively compact.
 2. The basic reproduction number (spectral radius of the next-generation operator) is
 
 $$ \mathcal R_0 = \sqrt{\frac{S_v^0}{\mu_v}\int_0^\infty\!\!\int_0^\infty \beta_h(\xi + s)\,\beta_v(\xi)\,s_h^0(\xi)\,e^{-\int_\xi^{\xi+s}(\mu_h(u) + r_1(u) + \delta(u))\,du}\,d\xi\,ds}. $$

@@ -6,7 +6,9 @@ $$\mathcal U_i = \frac{1}{|\Upsilon|}\sum_{(a,b)\in\Upsilon} p_\infty^{-1}\big[\
 
 so that $\mathbb E[\mathcal U_i \mid \Lambda_i] = U_\Upsilon(\Lambda_i)$.
 
-**Proposition (independence).** If the paths of distinct pairs in $\Upsilon$ are edge-disjoint, the indicators $\{\mathbf 1\{\sigma_a = \sigma_b\}\}_{(a,b)\in\Upsilon}$ are mutually independent.
+**Proposition (independence).** If the paths of distinct pairs in $\Upsilon$ are edge-disjoint, the indicators $\{\mathbf 1\{\sigma^i_a = \sigma^i_b\}\}_{(a,b)\in\Upsilon}$ at site $i$ are mutually independent conditionally on the site's rate $\Lambda_i$.
+
+Proposition 1 of arXiv:1108.0129v1 prints the independence without conditioning on the rate; its proof is for a fixed rate and the source uses it only after conditioning on $\Lambda_i$. Unconditionally the claim fails: the indicators at one site share $\Lambda_i$, and for two edge-disjoint pairs with unit path lengths and non-degenerate $\Lambda_i$ their covariance is $p_\infty^2\operatorname{Var}(e^{-\Lambda_i}) > 0$.
 
 **Proposition (concentration).** For a $\gamma_s$-sparse $\Upsilon$ and every $\zeta > 0$ there is $c = c(M,f) > 0$ with
 
@@ -20,7 +22,7 @@ Together these say that on large trees a single site's pairwise agreement statis
 
 ## Expansion
 
-Under the Poisson model $\mathbb P[\sigma_a = \sigma_b] = q_\infty + p_\infty e^{-d(a,b)}$, so after centring and scaling each term has conditional mean $e^{-\Lambda_i d(a,b)}$. Edge-disjoint paths make the indicators functions of disjoint sets of independent edge channels, hence independent; Hoeffding's inequality over $|\Upsilon| \ge \gamma_s n$ terms gives the concentration bound. For separation, each term satisfies $e^{-\lambda' d} - e^{-\lambda d} = e^{-\lambda d}(e^{(\lambda-\lambda')d} - 1) \ge e^{-\lambda M}(e^{2f\beta}-1)$ because $2f \le d \le M$. In practice $\Upsilon$ is unknown and is built from estimated agreement frequencies, which need only $k \ge C\log n$ sites.
+Under the Poisson model $\mathbb P[\sigma_a = \sigma_b] = q_\infty + p_\infty e^{-d(a,b)}$, so after centring and scaling each term has conditional mean $e^{-\Lambda_i d(a,b)}$. Given $\Lambda_i$, edge-disjoint paths make the indicators functions of disjoint sets of independent edge channels, hence conditionally independent; Hoeffding's inequality over $|\Upsilon| \ge \gamma_s n$ terms gives the concentration bound. For separation, each term satisfies $e^{-\lambda' d} - e^{-\lambda d} = e^{-\lambda d}(e^{(\lambda-\lambda')d} - 1) \ge e^{-\lambda M}(e^{2f\beta}-1)$ because $2f \le d \le M$. In practice $\Upsilon$ is unknown and is built from estimated agreement frequencies, which need only $k \ge C\log n$ sites.
 
 ## Sources
 

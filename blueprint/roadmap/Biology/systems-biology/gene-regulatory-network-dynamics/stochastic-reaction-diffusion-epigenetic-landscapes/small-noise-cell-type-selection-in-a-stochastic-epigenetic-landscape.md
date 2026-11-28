@@ -21,7 +21,7 @@ $$\nu^0\big(\hat\varphi^{(k)}\big) = \frac{\Delta_k^{-1}}{\sum_{j=1}^4\Delta_j^{
 
 Theorem 1(ii) of the source prints these weights for the minima of $F$ without the assumption $F_\varepsilon = F$ near them. The dynamics use $F_\varepsilon$, so by Freidlin's theorem as the source recalls it (Section 4.1) $\nu^\sigma$ concentrates on the absolute minima of $F_\varepsilon$; for the source's Gaussian mollification these minimum values are $2a_k\varepsilon^2$, so with distinct $a_k$ only the state with the smallest $a_k$ carries mass. The page therefore adds the assumption, under which the printed weights hold.
 
-3. Each constant state $\varphi_0 \equiv \hat\varphi^{(k)}$ is an asymptotically stable equilibrium of the noiseless system, and the corresponding phenotype regions are invariant. If $D \subset C(\mathbb T;\mathbb R^2)$ is a regular region containing $\varphi_0$ whose deterministic trajectories stay in $D$ and converge to $\varphi_0$, and
+3. Each constant state $\varphi_0 \equiv \hat\varphi^{(k)}$ is an asymptotically stable equilibrium of the noiseless system, and the corresponding phenotype regions are invariant. If $D \subset C(\mathbb T;\mathbb R^2)$ is a bounded open regular region containing $\varphi_0$ such that every deterministic trajectory starting in $D\cup\partial D$ stays in $D$ for $t>0$ and converges to $\varphi_0$ (the source's Theorem 1(iii) and Proposition 1), and
 
 $$U(\varphi) = \int_{\mathbb T}\Big[\tfrac12\sum_{k=1}^2 d_k\big(\varphi_k'(x)\big)^2 + F_\varepsilon(\varphi(x))\Big]dx,$$
 
