@@ -19,14 +19,11 @@ Used by the `pass1` / `mergePairs` / `Tpass1` recursions of the pairing-heap
 variants, which consume two list elements at a time. (The list variant's
 `pass2` folds with `merge`, so it needs only ordinary list induction.)
 
-Ported from the Chapter 23 Lean conversion in
-`converted_proofs/ch23/lean/Chapter23.lean`, itself a conversion of the
-Isabelle/HOL sources: the AFP entries `Pairing_Heap`
-(`Pairing_Heap_List1.thy`, `Pairing_Heap_List2.thy`,
-`Pairing_Heap_Tree.thy`) and `Amortized_Complexity`
-(`Pairing_Heap_List2_Analysis.thy`, `Pairing_Heap_Tree_Analysis2.thy`),
-and Tobias Nipkow (ed.), *Functional Data Structures and Algorithms:
-A Proof Assistant Approach*, Chapter 23 (Pairing Heaps, pp. 257–264).
+The principle serves the two-step recursions of the book's §23.1
+implementation: the AFP entry `Pairing Heap`
+(`Pairing_Heap_List2.thy`) and Tobias Nipkow (ed.), *Functional Data
+Structures and Algorithms: A Proof Assistant Approach*, Chapter 23
+(Pairing Heaps, pp. 257–264).
 -/
 
 @[expose] public section

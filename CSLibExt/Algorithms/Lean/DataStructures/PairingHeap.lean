@@ -35,17 +35,15 @@ Import the submodules separately when only one API is needed:
 (the three variants), `PairingHeap.Amortized` (potential, `ΔΦ` lemmas,
 `A_*` bounds, the `Amortized` instantiations, the §23.3 mapping).
 
-Ported from the Chapter 23 Lean conversion in
-`converted_proofs/ch23/lean/Chapter23.lean`, itself a conversion of the
-Isabelle/HOL sources: the AFP entries `Pairing_Heap`
+Sources: the AFP entries `Pairing Heap`
 (`Pairing_Heap_List1.thy`, `Pairing_Heap_List2.thy`,
-`Pairing_Heap_Tree.thy`) and `Amortized_Complexity`
+`Pairing_Heap_Tree.thy`) and `Amortized Complexity`
 (`Pairing_Heap_List2_Analysis.thy`, `Pairing_Heap_Tree_Analysis2.thy`,
 `Amortized_Framework.thy`, `Priority_Queue_ops_merge.thy`), and
 Tobias Nipkow (ed.), *Functional Data Structures and Algorithms: A Proof
 Assistant Approach*, Chapter 23 (Pairing Heaps, pp. 257–264) with
-Appendix B.11. Isabelle-derived names are kept for traceability to those
-sources.
+Appendix B.11. Each submodule cites its own theory files and their
+authors; see their headers for per-file attribution.
 -/
 
 @[expose] public section

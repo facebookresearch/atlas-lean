@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`thys/Pairing_Heap/Pairing_Heap_List1.thy` (Archive of Formal Proofs, entry `Pairing Heap`, https://isa-afp.org/entries/Pairing_Heap.html):
+Copyright (c) 2016 Tobias Nipkow. All rights reserved.
+Licensed under the BSD License.
+Authors: Tobias Nipkow
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.Basic
@@ -33,14 +42,14 @@ not ported; `PairingHeap.Amortized` contains only the `List2` and
 `getMin` is `Option`-valued: the book's `get_min` is partial on the
 empty heap.
 
-Ported from the Chapter 23 Lean conversion in
-`converted_proofs/ch23/lean/Chapter23.lean`, itself a conversion of the
-Isabelle/HOL sources: the AFP entries `Pairing_Heap`
-(`Pairing_Heap_List1.thy`) and `Amortized_Complexity`
-(`Pairing_Heap_List1_Analysis*.thy`), and Tobias Nipkow (ed.),
-*Functional Data Structures and Algorithms: A Proof Assistant Approach*,
-Chapter 23 (Pairing Heaps, pp. 257–264). Isabelle-derived names are kept
-for traceability to those sources.
+Source: the AFP entry `Pairing Heap` (Tobias Nipkow, 2016; BSD),
+`thys/Pairing_Heap/Pairing_Heap_List1.thy`
+(https://isa-afp.org/entries/Pairing_Heap.html), for the implementation
+and the correctness proof; the `List1` amortized analyses in
+`Pairing_Heap_List1_Analysis*.thy` are not adapted here (see above).
+Book: Ch. 23 §23.1 (pp. 257–264). The definitions and proofs are
+re-established in Lean; Isabelle-derived names are kept for traceability
+to those sources.
 -/
 
 @[expose] public section
@@ -457,7 +466,7 @@ theorem priority_queue_merge_locale [LinearOrder α] :
     exact mset_delMin hx
   · intro h x hp _ hx
     exact getMin_isLeast h x hx hp
-  · intro h hne
+  · intro h _ hne
     exact getMin_defined h hne
   · simp [pheap]
   · intro x h hp
@@ -489,7 +498,7 @@ theorem priority_queue_merge_book [LinearOrder α] :
     exact pheap_delMin hp
   · intro h x hp _ hx
     exact getMin_isLeast h x hx hp
-  · intro h hne
+  · intro h _ hne
     exact getMin_defined h hne
   · intro h1 h2 hp1 hp2
     exact mset_merge h1 h2

@@ -126,6 +126,69 @@ example (ot : RoseTree (PairingHeap.Op ℕ))
     cost_sum List2.pairingAmortized ot ≤ U_sum List2.pairingAmortized ot :=
   List2.pairing_t_sum_le_U_sum ot hwf
 
+/-- A concrete well-formed operation history: insert 5, insert 3, then
+delete the minimum, starting from the empty heap. The root is the last
+operation; each child history produces one argument state. -/
+def hist3 : RoseTree (PairingHeap.Op ℕ) :=
+  .T PairingHeap.Op.DelMin
+    [.T (PairingHeap.Op.Insert 3)
+      [.T (PairingHeap.Op.Insert 5) [.T PairingHeap.Op.Empty []]]]
+
+example : wf List2.pairingAmortized hist3 := by
+  simp [hist3, wf_mk, List2.pairingAmortized, PairingHeap.arityOp]
+
+-- The history's final state, via `exec`: deleting the minimum of the
+-- two-element heap leaves the singleton holding 5.
+example : state List2.pairingAmortized hist3 = singleton2 5 := by
+  simp [hist3, state_mk, List2.pairingAmortized, List2.execOp_empty,
+    List2.execOp_insert, List2.execOp_delMin, singleton2, List2.insert,
+    List2.delMin, List2.pass1, List2.pass2, List2.link]
+
+-- The history's actual cost, via `cost`: the two inserts cost 0 and
+-- the deletion costs `TdelMin = 3`.
+example : cost_sum List2.pairingAmortized hist3 = 3 := by
+  simp [hist3, cost_sum_mk, state_mk, List2.pairingAmortized,
+    List2.costOp_empty, List2.costOp_insert, List2.costOp_delMin,
+    List2.execOp_empty, List2.execOp_insert,
+    List2.Tinsert, List2.TdelMin, List2.Tpass1, List2.Tpass2, List2.pass1,
+    List2.insert, List2.link]
+
+-- The history's amortized bound, via `U`: `log 1 + log 2 + (2 * log 3 + 4)`.
+example : U_sum List2.pairingAmortized hist3 = 2 * Real.logb 2 3 + 5 := by
+  have hlog : Real.logb 2 ((1 : ℝ) + 1) = 1 := by
+    rw [show (1 : ℝ) + 1 = 2 by norm_num]
+    exact Real.logb_self_eq_one (by norm_num)
+  simp [hist3, U_sum_mk, state_mk, List2.pairingAmortized, List2.UOp_empty,
+    List2.UOp_insert, List2.UOp_delMin, List2.execOp_empty,
+    List2.execOp_insert, List2.szHeap, List2.szHp, List2.szList, List2.insert,
+    List2.link, Real.logb_one]
+  rw [show (2 : ℝ) + 1 = 3 by norm_num, hlog]
+  ring
+
+-- The history's total amortized cost, via `acost` and `Phi`:
+-- `(3 + 0 - 1) + (0 + 1 - 0) + (0 + 0 - 0)`.
+example : acost_sum List2.pairingAmortized hist3 = 3 := by
+  simp [hist3, acost_sum_mk, acost, state_mk, List2.pairingAmortized,
+    List2.costOp_empty, List2.costOp_insert, List2.costOp_delMin,
+    List2.execOp_empty, List2.execOp_insert, List2.execOp_delMin,
+    List2.Tinsert, List2.TdelMin, List2.Tpass1, List2.Tpass2, List2.pass1,
+    List2.pass2, List2.insert, List2.delMin, List2.link, List2.phiHeap,
+    List2.phiHp, List2.phiList, List2.szList, Real.logb_one]
+
+-- The potential of the history's final state.
+example : List2.phiHeap (state List2.pairingAmortized hist3) = 0 := by
+  simp [hist3, state_mk, List2.pairingAmortized, List2.execOp_empty,
+    List2.execOp_insert, List2.execOp_delMin, List2.phiHeap, List2.phiHp,
+    List2.phiList, List2.szList, List2.insert, List2.delMin, List2.pass1,
+    List2.pass2, List2.link, Real.logb_one]
+
+-- The framework bound, applied to the concrete history.
+example : cost_sum List2.pairingAmortized hist3 ≤
+    U_sum List2.pairingAmortized hist3 := by
+  have hwf : wf List2.pairingAmortized hist3 := by
+    simp [hist3, wf_mk, List2.pairingAmortized, PairingHeap.arityOp]
+  exact List2.pairing_t_sum_le_U_sum hist3 hwf
+
 -- Check the complete Tree `ΔΦ_pass1` statement.
 example (hs : Tree.BTree α) :
     Tree.phiTree (Tree.pass1 hs) - Tree.phiTree hs ≤
