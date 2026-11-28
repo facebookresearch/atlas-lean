@@ -103,9 +103,12 @@ example :
 
 example : positiveClass ≠ 0 := by
   intro hzero
-  have h := congrArg (fun x => (coordinate 1).hom.hom
-    (((P.cartanEilenbergVerticalHomologySuccResolution 0).π.f 0).hom x)) hzero
-  rw [positive_value, map_zero, map_zero] at h
+  let f : (P.bicomplex.verticalHomologyComplex 1).X 0 →ₗ[ℤ] ℤ :=
+    (coordinate 1).hom.hom.comp
+      ((P.cartanEilenbergVerticalHomologySuccResolution 0).π.f 0).hom
+  have hv : f positiveClass = 3 := positive_value
+  have hz : f positiveClass = 0 := (congrArg f hzero).trans f.map_zero
+  have h : (3 : ℤ) = 0 := hv.symm.trans hz
   norm_num at h
 
 example :
@@ -120,9 +123,11 @@ example :
 
 example : zeroClass ≠ 0 := by
   intro hzero
-  have h := congrArg (fun x => (coordinate 0).hom.hom
-    (((P.rowHomologyAugmentation 0).f 0).hom x)) hzero
-  rw [zero_aug_value, map_zero, map_zero] at h
+  let f : (P.bicomplex.verticalHomologyComplex 0).X 0 →ₗ[ℤ] ℤ :=
+    (coordinate 0).hom.hom.comp ((P.rowHomologyAugmentation 0).f 0).hom
+  have hv : f zeroClass = 3 := zero_aug_value
+  have hz : f zeroClass = 0 := (congrArg f hzero).trans f.map_zero
+  have h : (3 : ℤ) = 0 := hv.symm.trans hz
   norm_num at h
 
 example :
@@ -130,8 +135,14 @@ example :
       (P.boundaryResolution 0).complex.X 0 ⟶ (P.homologyResolution 0).complex.X 0).hom
         ((P.rowHomologyZeroIso 0).hom.hom zeroClass) = liftThree 0 := by
   have h := P.cartanEilenbergVerticalHomologyZeroι_f_comp_rowHomologyZeroIso_hom 0
-  have hv := ConcreteCategory.congr_hom (congrArg (fun f => f ≫ biprod.fst) h) (liftThree 0)
-  simpa only [Category.assoc, biprod.inl_fst, Category.id_comp] using hv
+  have hf : P.cartanEilenbergVerticalHomologyZeroι.f 0 ≫
+      (P.rowHomologyZeroIso 0).hom ≫ biprod.fst =
+        𝟙 ((P.homologyResolution 0).complex.X 0) := by
+    simpa only [Category.assoc, biprod.inl_fst] using
+      congrArg (fun f => f ≫ biprod.fst) h
+  have hv := congrArg (fun f => f.hom (liftThree 0)) hf
+  change biprod.fst.hom ((P.rowHomologyZeroIso 0).hom.hom zeroClass) = liftThree 0 at hv
+  exact hv
 
 example :
     (P.cartanEilenbergVerticalHomologyZeroπ.f 0).hom zeroClass = 0 := by
