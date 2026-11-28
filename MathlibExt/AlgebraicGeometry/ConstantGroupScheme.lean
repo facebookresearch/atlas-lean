@@ -47,6 +47,9 @@ The inverse of `constantHomEquiv` writes `T` as the coproduct of the clopen piec
 locally constant function is constant (`AlgebraicGeometry.Scheme.locallyConstantDecomp`) and maps
 the piece where it takes the value `γ` to the copy of `S` indexed by `γ`
 (`AlgebraicGeometry.Scheme.toConstant`).
+
+Reference: the Stacks project, Groupoid Schemes, Example 39.5.6 (Tag 03YW), for the constant group,
+its functor of points and its group law.
 -/
 
 @[expose] public section
@@ -236,7 +239,8 @@ section Finite
 
 variable (k : Type u) [Field k] (G : Type u)
 
-/-- For finite `G`, the constant scheme `∐_{γ ∈ G} Spec k` is `Spec (G → k)`. -/
+/-- For a field `k` and a finite type `G`, the constant scheme `∐_{γ ∈ G} Spec k` is
+`Spec (G → k)`. -/
 noncomputable def constantIsoSpec [Finite G] :
     (constant (Spec (.of k)) G).left ≅ Spec (.of (G → k)) :=
   @asIso _ _ _ _ (sigmaSpec.{u, u} fun _ : G ↦ CommRingCat.of k)
