@@ -66,7 +66,11 @@ The folder has pages for:
 - [Colmez's Fundamental Lemma](colmez-fundamental-lemma.md)
 - [B_e is an almost Euclidean, hence principal ideal, domain](b-e-is-a-principal-ideal-domain.md)
 - [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md)
-- [Slope filtration of φ-modules over K_0](slope-filtration-of-phi-modules.md)
+- [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md)
+- [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md)
+- [Purity of the graded pieces of the slope filtration](purity-of-the-graded-pieces-of-the-slope-filtration.md)
+- [Harder–Narasimhan filtration of a φ-module over K_0](harder-narasimhan-filtration-of-a-phi-module.md)
+- [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
 

@@ -11,7 +11,7 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 
 - [Sen's operator of a C-representation](sen-operator.md), for Corollary 4.34 ($\Theta$ commutes with $G$, so $X = \operatorname{Ker}\Theta$ is a $C$-representation, and $W^G \subseteq X$), Corollary 4.36 (4) ($\Theta_X = \Theta_W|_X = 0$), and Corollary 4.35 (every vector of $X_\infty$ has a finite $\Gamma$-orbit, so $\Gamma$ acts on $X_\infty$ continuously for the discrete topology)
 - [Sen's almost étale descent and decompletion](sen-decompletion.md), for $X_\infty$ and $C \otimes_{K_\infty} X_\infty = X$
-- [Completed unramified descent and Galois descent](completed-unramified-descent.md), for Hilbert's Theorem 90 for a discrete semilinear action of $\Gamma = \operatorname{Gal}(K_\infty/K)$ on the finite-dimensional $K_\infty$-space $X_\infty$, which gives a $K_\infty$-basis of $X_\infty$ fixed by $\Gamma$, hence (as $X_\infty \subseteq W^H$) fixed by $G$
+- [Galois descent for semilinear actions](completed-unramified-descent.md), for Galois descent (Hilbert's Theorem 90) for a discrete semilinear action of $\Gamma = \operatorname{Gal}(K_\infty/K)$ on the finite-dimensional $K_\infty$-space $X_\infty$, which gives a $K_\infty$-basis of $X_\infty$ fixed by $\Gamma$, hence (as $X_\infty \subseteq W^H$) fixed by $G$
 - [Admissible representations for a regular ring of periods](../../admissible-representations.md), for the injectivity of $\alpha_V \colon C \otimes_K (C \otimes_{\mathbb{Q}_p} V)^{G_K} \to C \otimes_{\mathbb{Q}_p} V$ ($C$ is a field), which turns the equality $\operatorname{Ker}\Theta = W$ into $C$-admissibility in the second assertion
 
 ## Sources
