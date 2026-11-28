@@ -8,11 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.MobiusFermatMultinomial
+import MathlibExt.NumberTheory.VonMangoldtFermatMultinomial
 
 /-! # Tests for the multinomial formula for the Möbius–Fermat function -/
 
 open ArithmeticFunction MetaMathlibExt
+
+-- Independently evaluate Mathlib's Dirichlet inverse at each regression input below.
+example :
+    let μ := dirichletInverse fermatUnitFunction invertibleOne
+    μ 1 = 1 ∧ μ 9 = 1 ∧ μ 147 = -3 ∧ μ 1575 = -3 := by
+  decide +kernel
 
 -- The empty product has value one for a Dirichlet inverse that exists.
 example : ∃ μ : ArithmeticFunction ℤ, μ * fermatUnitFunction = 1 ∧ (μ 1 : ℚ) = 1 := by

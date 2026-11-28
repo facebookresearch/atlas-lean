@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import MathlibExt.NumberTheory.MobiusFermatMultinomial
 public import MathlibExt.NumberTheory.MobiusFermatReduction
 public import MathlibExt.NumberTheory.MobiusFermatThreeSeven
 public import MathlibExt.NumberTheory.VonMangoldtFermatMultinomial
