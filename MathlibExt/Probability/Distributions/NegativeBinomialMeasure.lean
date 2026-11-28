@@ -15,10 +15,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 /-!
 # The negative binomial law as a measure on `ℕ`
 
-`negBinomialMeasure θ μ` is the measure on `ℕ` that puts mass `NB(k; θ, μ)`
-(`negBinomialReal θ μ k`) on each count `k`, for size `θ` and mean `μ`. For `θ > 0` and `μ ≥ 0` it
-is a probability measure with mean `μ`, so laws of independent negative binomial counts can be
-formed as products (`MeasureTheory.Measure.pi`).
+`negBinomialMeasure θ μ` is the measure on `ℕ` that puts mass `ENNReal.ofReal (NB(k; θ, μ))` on
+each count `k`, for size `θ` and mean `μ`: the formula `NB(k; θ, μ) = negBinomialReal θ μ k`, with
+a negative value read as `0`. For `θ > 0` and `μ ≥ 0` the formula is nonnegative, so the mass of
+`k` is `NB(k; θ, μ)`, and the measure is a probability measure with mean `μ`; laws of independent
+negative binomial counts can then be formed as products (`MeasureTheory.Measure.pi`).
 
 ## Main definitions
 
@@ -27,7 +28,9 @@ formed as products (`MeasureTheory.Measure.pi`).
 
 ## Main results
 
-* `negBinomialMeasure_singleton`, `negBinomialMeasure_real_singleton`: the mass of `{k}` is
+* `negBinomialMeasure_singleton`: for all real `θ` and `μ`, the mass of `{k}` is
+  `ENNReal.ofReal (NB(k; θ, μ))`.
+* `negBinomialMeasure_real_singleton`: for `θ > 0` and `μ ≥ 0`, the mass of `{k}` is
   `NB(k; θ, μ)`.
 * `isProbabilityMeasure_negBinomialMeasure`: for `θ > 0` and `μ ≥ 0` the total mass is `1`.
 * `integral_negBinomialMeasure`: for `θ > 0` and `μ ≥ 0` the mean is `μ`.
@@ -53,10 +56,7 @@ noncomputable def negBinomialMeasure (θ μ : ℝ) : Measure ℕ :=
 @[simp]
 theorem negBinomialMeasure_singleton (θ μ : ℝ) (k : ℕ) :
     negBinomialMeasure θ μ {k} = ENNReal.ofReal (negBinomialReal θ μ k) := by
-  rw [negBinomialMeasure, Measure.sum_apply _ (measurableSet_singleton k)]
-  simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' _ (measurableSet_singleton k),
-    Set.indicator_apply, Set.mem_singleton_iff, Pi.one_apply, mul_ite, mul_one, mul_zero]
-  exact tsum_ite_eq k _
+  rw [negBinomialMeasure, Measure.sum_smul_dirac_singleton]
 
 /-- On the parameter domain the mass of a count `k` is `NB(k; θ, μ)`. -/
 theorem negBinomialMeasure_real_singleton {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (k : ℕ) :
@@ -67,13 +67,8 @@ theorem negBinomialMeasure_real_singleton {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 
 /-- **Normalization.** For `θ > 0` and `μ ≥ 0` the negative binomial law is a probability
 measure. -/
 theorem isProbabilityMeasure_negBinomialMeasure {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
-    IsProbabilityMeasure (negBinomialMeasure θ μ) := by
-  constructor
-  have hs := hasSum_negBinomialReal hθ hμ
-  rw [negBinomialMeasure, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [smul_apply, smul_eq_mul, measure_univ, mul_one]
-  rw [← ENNReal.ofReal_tsum_of_nonneg (negBinomialReal_nonneg hθ hμ) hs.summable, hs.tsum_eq,
-    ENNReal.ofReal_one]
+    IsProbabilityMeasure (negBinomialMeasure θ μ) :=
+  (hasSum_negBinomialReal hθ hμ).isProbabilityMeasure_sum_dirac (negBinomialReal_nonneg hθ hμ)
 
 /-- **Mean.** For `θ > 0` and `μ ≥ 0` the negative binomial law has mean `μ`:
 `∫ k, k ∂NB(θ, μ) = μ`. -/

@@ -25,8 +25,8 @@ the fragments that overlap it, `i : ι`, are distinct barcoded plasmids. Fragmen
 alternative allele (`Xᵢ = 1`) or the reference allele (`Xᵢ = 0`), has plasmid DNA read count
 `Pᵢ ≥ 1` and RNA read count `Yᵢ`.
 
-The negative-binomial regression with logarithmic link and offset `log Pᵢ` makes the RNA counts
-independent, `Yᵢ ~ NB(θ, μᵢ)` with a size `θ > 0` common to the fragments of the SNP and mean
+The negative-binomial regression with logarithmic link and offset `log Pᵢ` takes the RNA counts to
+be independent, with `Yᵢ ~ NB(θ, μᵢ)` for a size `θ > 0` common to the fragments of the SNP and mean
 
 `log μᵢ = β₀ + β₁ Xᵢ + log Pᵢ`,
 
@@ -299,7 +299,8 @@ section Test
 
 variable {ι : Type*} [Fintype ι] (D : {D : Design ι // D.IsTested})
 
-/-- **A law of the model satisfies `H₀` exactly when its allelic effect is `0`.** -/
+/-- **A law of the model satisfies `H₀` exactly when its allelic effect is `0`**, at a fixed
+tested SNP `D`, where both alleles are present (`Design.β₁_eq_of_countLaw_eq`). -/
 theorem countLaw_mem_allelicActivityTest_fst_iff (p : Parameters) :
     D.1.countLaw p ∈ (allelicActivityTest D).1 ↔ p.β₁ = 0 := by
   obtain ⟨i, hi⟩ := D.2.exists_alt
@@ -310,7 +311,8 @@ theorem countLaw_mem_allelicActivityTest_fst_iff (p : Parameters) :
     exact hq
   · exact fun hp => ⟨p, hp, rfl⟩
 
-/-- **A law of the model satisfies `H₁` exactly when its allelic effect is not `0`.** -/
+/-- **A law of the model satisfies `H₁` exactly when its allelic effect is not `0`**, at a fixed
+tested SNP `D`, where both alleles are present (`Design.β₁_eq_of_countLaw_eq`). -/
 theorem countLaw_mem_allelicActivityTest_snd_iff (p : Parameters) :
     D.1.countLaw p ∈ (allelicActivityTest D).2 ↔ p.β₁ ≠ 0 := by
   obtain ⟨i, hi⟩ := D.2.exists_alt
@@ -321,7 +323,8 @@ theorem countLaw_mem_allelicActivityTest_snd_iff (p : Parameters) :
     exact hq
   · exact fun hp => ⟨p, hp, rfl⟩
 
-/-- **The two hypotheses are disjoint**: no law of the RNA counts is allowed by both. -/
+/-- **The two hypotheses are disjoint**: at a fixed tested SNP `D`, no law of the RNA counts is
+allowed by both. -/
 theorem disjoint_allelicActivityTest :
     Disjoint (allelicActivityTest D).1 (allelicActivityTest D).2 := by
   rw [Set.disjoint_left]
