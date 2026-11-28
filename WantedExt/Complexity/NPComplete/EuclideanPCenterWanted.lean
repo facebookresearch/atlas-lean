@@ -18,6 +18,7 @@ MINIMUM GEOMETRIC DISK COVER.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -96,12 +97,18 @@ noncomputable def euclideanPCenterDec :
   | some i => decide (WellFormed i ∧ EuclideanPCenterFeasible i)
   | none => false
 
-/-- **EUCLIDEAN p-CENTER is NP-complete.** Source: Megiddo and Supowit (1984); Crescenzi and
-Kann, MINIMUM GEOMETRIC DISK COVER. -/
-public theorem_wanted euclideanPCenter_npComplete :
-    euclideanPCenterDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L euclideanPCenterDec
+/-- **EUCLIDEAN p-CENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted euclideanPCenter_mem_NP :
+    euclideanPCenterDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EUCLIDEAN p-CENTER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Megiddo and Supowit (1984); Crescenzi and Kann, MINIMUM
+GEOMETRIC DISK COVER. -/
+public theorem_wanted satDec_polyManyOneRed_euclideanPCenter :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec euclideanPCenterDec
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanPCenter

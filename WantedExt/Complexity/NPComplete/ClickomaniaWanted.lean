@@ -18,6 +18,7 @@ arXiv:cs/0107031.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -106,12 +107,18 @@ noncomputable def clickomaniaDec :
   | some i => decide (WellFormed i ∧ ClickomaniaFeasible i)
   | none => false
 
-/-- **CLICKOMANIA (SAMEGAME) is NP-complete.** Source: Biedl, Demaine, Demaine, Fleischer,
-Jacobsen and Munro (2002). -/
-public theorem_wanted clickomania_npComplete :
-    clickomaniaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L clickomaniaDec
+/-- **CLICKOMANIA (SAMEGAME) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted clickomania_mem_NP :
+    clickomaniaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CLICKOMANIA (SAMEGAME).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Biedl, Demaine, Demaine, Fleischer, Jacobsen and Munro
+(2002). -/
+public theorem_wanted satDec_polyManyOneRed_clickomania :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec clickomaniaDec
 
 end MetaMathlibExt.Complexity.NPComplete.Clickomania

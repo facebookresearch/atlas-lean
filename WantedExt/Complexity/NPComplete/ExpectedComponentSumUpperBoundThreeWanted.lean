@@ -19,6 +19,7 @@ yields a sum of B or less is NP-complete even if K is fixed at 3 and all entries
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,12 +77,17 @@ noncomputable def expectedComponentSumUpperBoundThreeDec :
   | some i => decide (WellFormed i ∧ UpperBoundFeasible i)
   | none => false
 
-/-- **EXPECTED COMPONENT SUM, upper-bound variant with `K = 3` and 0/1 entries, is
-NP-complete.** Source: Garey and Johnson (1979), [SP18], comment. -/
-public theorem_wanted expectedComponentSumUpperBoundThree_npComplete :
-    expectedComponentSumUpperBoundThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L expectedComponentSumUpperBoundThreeDec
+/-- **EXPECTED COMPONENT SUM, upper-bound variant with `K = 3` and 0/1 entries, belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted expectedComponentSumUpperBoundThree_mem_NP :
+    expectedComponentSumUpperBoundThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EXPECTED COMPONENT SUM, upper-bound variant with `K = 3` and 0/1 entries,.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP18], comment. -/
+public theorem_wanted satDec_polyManyOneRed_expectedComponentSumUpperBoundThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec expectedComponentSumUpperBoundThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExpectedComponentSumUpperBoundThree

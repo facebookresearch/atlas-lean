@@ -16,6 +16,7 @@ Computer Science 2010, Article 3, doi:10.4086/cjtcs.2010.003 (Theorem 1.1(ii)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Logic.Relation
@@ -99,12 +100,17 @@ noncomputable def dCollapsibilityDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ DCollapsibilityFeasible d i)
   | none => false
 
-/-- **d-COLLAPSIBILITY is NP-complete for every fixed `d ≥ 4`.** Source: Tancer (2010),
-Theorem 1.1(ii). -/
-public theorem_wanted dCollapsibility_npComplete (d : ℕ) (hd : 4 ≤ d) :
-    dCollapsibilityDec d ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (dCollapsibilityDec d)
+/-- **d-COLLAPSIBILITY belongs to NP for every fixed `d ≥ 4`.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dCollapsibility_mem_NP (d : ℕ) (hd : 4 ≤ d) :
+    dCollapsibilityDec d ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to d-COLLAPSIBILITY for every fixed `d ≥ 4`.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Tancer (2010), Theorem 1.1(ii). -/
+public theorem_wanted satDec_polyManyOneRed_dCollapsibility (d : ℕ) (hd : 4 ≤ d) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (dCollapsibilityDec d)
 
 end MetaMathlibExt.Complexity.NPComplete.DCollapsibility

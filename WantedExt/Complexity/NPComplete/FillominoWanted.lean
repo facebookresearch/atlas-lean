@@ -16,6 +16,7 @@ puzzles", Master's thesis, University of Tokyo (2003), Section 3.3, Theorem 3.8.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,11 +113,17 @@ noncomputable def fillominoDec : MetaMathlibExt.ComplexityTheory.DecisionProblem
   | some i => decide (WellFormed i ∧ FillominoFeasible i)
   | none => false
 
-/-- **FILLOMINO is NP-complete.** Source: Yato (2003), Theorems 3.8 and 2.7. -/
-public theorem_wanted fillomino_npComplete :
-    fillominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fillominoDec
+/-- **FILLOMINO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted fillomino_mem_NP :
+    fillominoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FILLOMINO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Yato (2003), Theorems 3.8 and 2.7. -/
+public theorem_wanted satDec_polyManyOneRed_fillomino :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fillominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Fillomino

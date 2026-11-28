@@ -18,6 +18,7 @@ genomes").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
@@ -133,12 +134,17 @@ noncomputable def dcjMedianDec :
   | some i => decide (WellFormed i ∧ DCJMedianFeasible i)
   | none => false
 
-/-- **DCJ MEDIAN for multichromosomal genomes is NP-complete.** Source: Tannier, Zheng and
-Sankoff (2009), Theorem 5. -/
-public theorem_wanted dcjMedian_npComplete :
-    dcjMedianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dcjMedianDec
+/-- **DCJ MEDIAN for multichromosomal genomes belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dcjMedian_mem_NP :
+    dcjMedianDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DCJ MEDIAN for multichromosomal genomes.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Tannier, Zheng and Sankoff (2009), Theorem 5. -/
+public theorem_wanted satDec_polyManyOneRed_dcjMedian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dcjMedianDec
 
 end MetaMathlibExt.Complexity.NPComplete.DCJMedian

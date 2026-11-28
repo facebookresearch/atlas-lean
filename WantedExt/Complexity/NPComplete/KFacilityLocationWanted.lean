@@ -19,6 +19,7 @@ float: an analytic study of exact and approximate algorithms", Management Scienc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def kFacilityLocationDec :
   | some i => decide (WellFormed i ∧ KFacilityLocationFeasible i)
   | none => false
 
-/-- **K-FACILITY LOCATION is NP-complete.** Source: Crescenzi and Kann, MAXIMUM K-FACILITY LOCATION;
+/-- **K-FACILITY LOCATION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kFacilityLocation_mem_NP :
+    kFacilityLocationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to K-FACILITY LOCATION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM K-FACILITY LOCATION;
 Cornuéjols, Fisher, and Nemhauser (1977). -/
-public theorem_wanted kFacilityLocation_npComplete :
-    kFacilityLocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kFacilityLocationDec
+public theorem_wanted satDec_polyManyOneRed_kFacilityLocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kFacilityLocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.KFacilityLocation

@@ -17,6 +17,7 @@ Information and Control 53 (1982), 211-218, doi:10.1016/S0019-9958(82)91034-8, S
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,17 @@ noncomputable def distributedSatisficingDec :
   | some i => decide (WellFormed i ∧ DistributedSatisficingFeasible i)
   | none => false
 
-/-- **ZERO-COMMUNICATION DISTRIBUTED PROTOCOL DESIGN is NP-complete.** Source: Papadimitriou and
-Tsitsiklis (1982), Theorem 1. -/
-public theorem_wanted distributedSatisficing_npComplete :
-    distributedSatisficingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L distributedSatisficingDec
+/-- **ZERO-COMMUNICATION DISTRIBUTED PROTOCOL DESIGN belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted distributedSatisficing_mem_NP :
+    distributedSatisficingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ZERO-COMMUNICATION DISTRIBUTED PROTOCOL DESIGN.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Papadimitriou and Tsitsiklis (1982), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_distributedSatisficing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec distributedSatisficingDec
 
 end MetaMathlibExt.Complexity.NPComplete.DistributedSatisficing

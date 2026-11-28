@@ -20,6 +20,7 @@ https://www.nikoli.co.jp/ja/puzzles/hebi/.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -154,11 +155,17 @@ noncomputable def hebiDec :
   | some i => decide (WellFormed i ∧ HebiFeasible i)
   | none => false
 
-/-- **HEBI is NP-complete.** Source: Kanehiro and Takenaga (2015). -/
-public theorem_wanted hebi_npComplete :
-    hebiDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hebiDec
+/-- **HEBI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted hebi_mem_NP :
+    hebiDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HEBI.** The reduction is polynomial-time and preserves the decision on every
+bit string.
+
+For the underlying NP-hardness result: Kanehiro and Takenaga (2015). -/
+public theorem_wanted satDec_polyManyOneRed_hebi :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hebiDec
 
 end MetaMathlibExt.Complexity.NPComplete.Hebi

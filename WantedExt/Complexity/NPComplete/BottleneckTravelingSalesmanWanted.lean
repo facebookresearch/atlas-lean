@@ -18,6 +18,7 @@ SALESMAN (transformation from HAMILTONIAN CIRCUIT; NP-complete even with all dis
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -78,12 +79,17 @@ noncomputable def bottleneckTravelingSalesmanDec :
   | some i => decide (WellFormed i ∧ BottleneckTravelingSalesmanFeasible i)
   | none => false
 
-/-- **BOTTLENECK TRAVELING SALESMAN is NP-complete.** Source: Garey and Johnson
-(1979), [ND24]. -/
-public theorem_wanted bottleneckTravelingSalesman_npComplete :
-    bottleneckTravelingSalesmanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bottleneckTravelingSalesmanDec
+/-- **BOTTLENECK TRAVELING SALESMAN belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted bottleneckTravelingSalesman_mem_NP :
+    bottleneckTravelingSalesmanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BOTTLENECK TRAVELING SALESMAN.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND24]. -/
+public theorem_wanted satDec_polyManyOneRed_bottleneckTravelingSalesman :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bottleneckTravelingSalesmanDec
 
 end MetaMathlibExt.Complexity.NPComplete.BottleneckTravelingSalesman

@@ -17,6 +17,7 @@ doi:10.1587/transinf.2019FCP0004.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -120,11 +121,17 @@ noncomputable def kurottoDec :
   | some i => decide (WellFormed i ∧ KurottoFeasible i)
   | none => false
 
-/-- **KUROTTO is NP-complete.** Source: Iwamoto and Ibusuki (2020), Theorem 1. -/
-public theorem_wanted kurotto_npComplete :
-    kurottoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kurottoDec
+/-- **KUROTTO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted kurotto_mem_NP :
+    kurottoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KUROTTO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Ibusuki (2020), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_kurotto :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kurottoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Kurotto

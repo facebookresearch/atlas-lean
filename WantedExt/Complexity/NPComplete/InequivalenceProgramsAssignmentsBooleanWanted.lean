@@ -21,6 +21,7 @@ doi:10.1109/SFCS.1976.7.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,12 +78,18 @@ noncomputable def inequivalenceProgramsAssignmentsBooleanDec :
         InequivalenceProgramsAssignments.InequivalenceProgramsAssignmentsFeasible i)
   | none => false
 
-/-- **INEQUIVALENCE OF PROGRAMS WITH ASSIGNMENTS is NP-complete for `V = {0, 1}`.** Source:
-Garey and Johnson (1979), [PO12]; Downey and Sethi (1976). -/
-public theorem_wanted inequivalenceProgramsAssignmentsBoolean_npComplete :
-    inequivalenceProgramsAssignmentsBooleanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L inequivalenceProgramsAssignmentsBooleanDec
+/-- **INEQUIVALENCE OF PROGRAMS WITH ASSIGNMENTS belongs to NP for `V = {0, 1}`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted inequivalenceProgramsAssignmentsBoolean_mem_NP :
+    inequivalenceProgramsAssignmentsBooleanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INEQUIVALENCE OF PROGRAMS WITH ASSIGNMENTS for `V = {0, 1}`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO12]; Downey and Sethi (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_inequivalenceProgramsAssignmentsBoolean :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec inequivalenceProgramsAssignmentsBooleanDec
 
 end MetaMathlibExt.Complexity.NPComplete.InequivalenceProgramsAssignmentsBoolean

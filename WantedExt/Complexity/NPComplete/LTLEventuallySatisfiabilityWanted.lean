@@ -16,6 +16,7 @@ Journal of the ACM 32 (1985), 733-749, doi:10.1145/3828.3837, Theorem 3.5 (ii).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,17 @@ noncomputable def ltlEventuallySatisfiabilityDec :
   | some i => decide (WellFormed i ∧ LTLEventuallySatisfiabilityFeasible i)
   | none => false
 
-/-- **LTL(F) SATISFIABILITY is NP-complete.** Source: Sistla and Clarke (1985),
-Theorem 3.5 (ii). -/
-public theorem_wanted ltlEventuallySatisfiability_npComplete :
-    ltlEventuallySatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ltlEventuallySatisfiabilityDec
+/-- **LTL(F) SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted ltlEventuallySatisfiability_mem_NP :
+    ltlEventuallySatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LTL(F) SATISFIABILITY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Sistla and Clarke (1985), Theorem 3.5 (ii). -/
+public theorem_wanted satDec_polyManyOneRed_ltlEventuallySatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec ltlEventuallySatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.LTLEventuallySatisfiability

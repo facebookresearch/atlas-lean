@@ -18,6 +18,7 @@ Theorem 9 (BSP); arXiv:2202.09495.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,11 +100,17 @@ noncomputable def ballSortPuzzleDec :
   | some i => decide (WellFormed i ∧ BallSortPuzzleFeasible i)
   | none => false
 
-/-- **BALL SORT PUZZLE is NP-complete.** Source: Ito et al. (2023), Theorem 9. -/
-public theorem_wanted ballSortPuzzle_npComplete :
-    ballSortPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ballSortPuzzleDec
+/-- **BALL SORT PUZZLE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted ballSortPuzzle_mem_NP :
+    ballSortPuzzleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BALL SORT PUZZLE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Ito et al. (2023), Theorem 9. -/
+public theorem_wanted satDec_polyManyOneRed_ballSortPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec ballSortPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.BallSortPuzzle

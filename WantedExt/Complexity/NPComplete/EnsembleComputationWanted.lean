@@ -18,6 +18,7 @@ replacement, a transformation from VERTEX COVER).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -88,12 +89,18 @@ noncomputable def ensembleComputationDec :
   | some i => decide (WellFormed i ∧ EnsembleComputationFeasible i)
   | none => false
 
-/-- **ENSEMBLE COMPUTATION is NP-complete.** Source: Garey and Johnson (1979), [PO9] and
-Theorem 3.6 (Section 3.2.2). -/
-public theorem_wanted ensembleComputation_npComplete :
-    ensembleComputationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L ensembleComputationDec
+/-- **ENSEMBLE COMPUTATION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted ensembleComputation_mem_NP :
+    ensembleComputationDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to ENSEMBLE COMPUTATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO9] and Theorem 3.6 (Section
+3.2.2). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_ensembleComputation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec ensembleComputationDec
 
 end MetaMathlibExt.Complexity.NPComplete.EnsembleComputation

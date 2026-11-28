@@ -20,6 +20,7 @@ doi:10.1007/978-1-4684-2001-2_9 (VERTEX COVER).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -67,12 +68,18 @@ noncomputable def hittingSetSizeTwoDec :
   | some i => decide (WellFormed i ∧ HittingSet.HittingSetFeasible i)
   | none => false
 
-/-- **HITTING SET with subsets of size at most 2 is NP-complete.** Source: Garey and Johnson
-(1979), [SP8], comment; Karp (1972), VERTEX COVER. -/
-public theorem_wanted hittingSetSizeTwo_npComplete :
-    hittingSetSizeTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hittingSetSizeTwoDec
+/-- **HITTING SET with subsets of size at most 2 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hittingSetSizeTwo_mem_NP :
+    hittingSetSizeTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HITTING SET with subsets of size at most 2.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP8], comment; Karp (1972),
+VERTEX COVER. -/
+public theorem_wanted satDec_polyManyOneRed_hittingSetSizeTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hittingSetSizeTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.HittingSetSizeTwo

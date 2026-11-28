@@ -23,6 +23,7 @@ doi:10.1016/B978-1-4832-1447-4.50034-1. The interval algebra is that of J. F. Al
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -110,12 +111,15 @@ noncomputable def allenIntervalAlgebraSatisfiabilityDec :
   | some i => decide (WellFormed i ∧ AllenIntervalAlgebraSatisfiabilityFeasible i)
   | none => false
 
-/-- **ALLEN INTERVAL ALGEBRA SATISFIABILITY is NP-complete.** NP-hardness: Vilain and Kautz
-(1986), Theorem 2; membership in NP: the endpoint-order certificate of the module docstring. -/
-public theorem_wanted allenIntervalAlgebraSatisfiability_npComplete :
-    allenIntervalAlgebraSatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L allenIntervalAlgebraSatisfiabilityDec
+/-- **ALLEN INTERVAL ALGEBRA SATISFIABILITY belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted allenIntervalAlgebraSatisfiability_mem_NP :
+    allenIntervalAlgebraSatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to ALLEN INTERVAL ALGEBRA SATISFIABILITY.** The reduction is polynomial-time
+and preserves the decision on every bit string. -/
+public theorem_wanted sat3Dec_polyManyOneRed_allenIntervalAlgebraSatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec allenIntervalAlgebraSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.AllenIntervalAlgebraSatisfiability

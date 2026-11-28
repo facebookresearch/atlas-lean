@@ -141,3 +141,7 @@
 ## [Part 7 of 7](part-07/README.md)
 
 - [Embedded run of the binary addition component](part-07/run-embedded.md)
+- [Well Formed](part-07/well-formed.md)
+- [Finite Field Subset Sum Dec](part-07/finite-field-subset-sum-dec.md)
+- [FINITE-FIELD SUBSET SUM belongs to NP](part-07/finite-field-subset-sum-mem-np.md)
+- [SAT reduces to FINITE-FIELD SUBSET SUM](part-07/sat-dec-poly-many-one-red-finite-field-s.md)

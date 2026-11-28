@@ -16,6 +16,7 @@ Science 5(2) (2006), 25-28, arXiv:cs/0512049 (Definition 2.1, Section 2.1, Theor
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,13 +93,18 @@ noncomputable def mastermindSatisfiabilityDec :
   | some i => decide (WellFormed i ∧ MastermindSatisfiabilityFeasible i)
   | none => false
 
-/-- **MASTERMIND SATISFIABILITY is NP-complete.** Source: Stuckman and Zhang (2006),
-Theorem 2.1 (membership: a code is checked against every guess; hardness: a reduction from
-VERTEX COVER). -/
-public theorem_wanted mastermindSatisfiability_npComplete :
-    mastermindSatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mastermindSatisfiabilityDec
+/-- **MASTERMIND SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted mastermindSatisfiability_mem_NP :
+    mastermindSatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MASTERMIND SATISFIABILITY.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Stuckman and Zhang (2006), Theorem 2.1 (membership: a code
+is checked against every guess; hardness: a reduction from VERTEX COVER). -/
+public theorem_wanted satDec_polyManyOneRed_mastermindSatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mastermindSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiability

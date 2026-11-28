@@ -19,6 +19,7 @@ Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,11 +113,17 @@ noncomputable def hitoriDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :=
   | some i => decide (WellFormed i ∧ HitoriFeasible i)
   | none => false
 
-/-- **HITORI is NP-complete.** Source: Hearn and Demaine (2009), Section 9.2. -/
-public theorem_wanted hitori_npComplete :
-    hitoriDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hitoriDec
+/-- **HITORI belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted hitori_mem_NP :
+    hitoriDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HITORI.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Hearn and Demaine (2009), Section 9.2. -/
+public theorem_wanted satDec_polyManyOneRed_hitori :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hitoriDec
 
 end MetaMathlibExt.Complexity.NPComplete.Hitori

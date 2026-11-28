@@ -18,6 +18,7 @@ CSL 2026, LIPIcs 363 (2026), 14:1-14:18, doi:10.4230/LIPIcs.CSL.2026.14, Section
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -138,12 +139,18 @@ noncomputable def lukasiewiczSatisfiabilityDec :
   | some i => decide (WellFormed i ∧ LukasiewiczSatisfiabilityFeasible i)
   | none => false
 
-/-- **ŁUKASIEWICZ LOGIC SATISFIABILITY is NP-complete.** Source: Mundici (1987); language and
-semantics as in Haniková and Jankovec (2026), Section 2. -/
-public theorem_wanted lukasiewiczSatisfiability_npComplete :
-    lukasiewiczSatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L lukasiewiczSatisfiabilityDec
+/-- **ŁUKASIEWICZ LOGIC SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted lukasiewiczSatisfiability_mem_NP :
+    lukasiewiczSatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ŁUKASIEWICZ LOGIC SATISFIABILITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Mundici (1987); language and semantics as in Haniková and
+Jankovec (2026), Section 2. -/
+public theorem_wanted satDec_polyManyOneRed_lukasiewiczSatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec lukasiewiczSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.LukasiewiczSatisfiability

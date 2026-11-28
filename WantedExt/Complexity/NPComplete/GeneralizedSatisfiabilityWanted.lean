@@ -20,6 +20,7 @@ doi:10.1145/800133.804350.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,12 +78,17 @@ noncomputable def generalizedSatisfiabilityDec :
   | some i => decide (WellFormed i ∧ GeneralizedSatisfiabilityFeasible i)
   | none => false
 
-/-- **GENERALIZED SATISFIABILITY is NP-complete.** Source: Garey and Johnson (1979), [LO6];
-Schaefer (1978). -/
-public theorem_wanted generalizedSatisfiability_npComplete :
-    generalizedSatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L generalizedSatisfiabilityDec
+/-- **GENERALIZED SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted generalizedSatisfiability_mem_NP :
+    generalizedSatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED SATISFIABILITY.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO6]; Schaefer (1978). -/
+public theorem_wanted satDec_polyManyOneRed_generalizedSatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec generalizedSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedSatisfiability

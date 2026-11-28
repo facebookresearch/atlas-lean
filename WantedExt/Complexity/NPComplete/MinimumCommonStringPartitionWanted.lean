@@ -17,6 +17,7 @@ Theorem 2.2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -73,12 +74,17 @@ noncomputable def minimumCommonStringPartitionDec :
   | some i => decide (WellFormed i ∧ MinimumCommonStringPartitionFeasible i)
   | none => false
 
-/-- **MINIMUM COMMON STRING PARTITION is NP-complete.** Source: Goldstein, Kolman and Zheng
-(2005), Theorem 2.2. -/
-public theorem_wanted minimumCommonStringPartition_npComplete :
-    minimumCommonStringPartitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCommonStringPartitionDec
+/-- **MINIMUM COMMON STRING PARTITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumCommonStringPartition_mem_NP :
+    minimumCommonStringPartitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM COMMON STRING PARTITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Goldstein, Kolman and Zheng (2005), Theorem 2.2. -/
+public theorem_wanted satDec_polyManyOneRed_minimumCommonStringPartition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumCommonStringPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCommonStringPartition

@@ -20,6 +20,7 @@ doi:10.1016/0166-218X(95)00106-2 (a published proof).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -81,12 +82,18 @@ noncomputable def metricDimensionDec :
   | some i => decide (WellFormed i ∧ MetricDimensionFeasible i)
   | none => false
 
-/-- **METRIC DIMENSION is NP-complete.** Source: Garey and Johnson (1979), [GT61]; Khuller,
-Raghavachari, and Rosenfeld (1996). -/
-public theorem_wanted metricDimension_npComplete :
-    metricDimensionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L metricDimensionDec
+/-- **METRIC DIMENSION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted metricDimension_mem_NP :
+    metricDimensionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to METRIC DIMENSION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT61]; Khuller, Raghavachari,
+and Rosenfeld (1996). -/
+public theorem_wanted satDec_polyManyOneRed_metricDimension :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec metricDimensionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MetricDimension

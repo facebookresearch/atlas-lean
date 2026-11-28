@@ -24,6 +24,7 @@ Symposium on Theory of Computing (1971), 151-158, doi:10.1145/800157.805047.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -90,12 +91,18 @@ noncomputable def minimum3DnfSatisfiabilityDec :
   | some i => decide (WellFormed i ∧ Minimum3DnfSatisfiabilityFeasible i)
   | none => false
 
-/-- **MINIMUM 3DNF SATISFIABILITY is NP-complete.** Source: Crescenzi and Kann, MINIMUM 3DNF
-SATISFIABILITY; Garey and Johnson (1979), [LO8] (the case of no satisfied clause); Cook (1971). -/
-public theorem_wanted minimum3DnfSatisfiability_npComplete :
-    minimum3DnfSatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimum3DnfSatisfiabilityDec
+/-- **MINIMUM 3DNF SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimum3DnfSatisfiability_mem_NP :
+    minimum3DnfSatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM 3DNF SATISFIABILITY.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM 3DNF SATISFIABILITY; Garey and
+Johnson (1979), [LO8] (the case of no satisfied clause); Cook (1971). -/
+public theorem_wanted satDec_polyManyOneRed_minimum3DnfSatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimum3DnfSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.Minimum3DnfSatisfiability

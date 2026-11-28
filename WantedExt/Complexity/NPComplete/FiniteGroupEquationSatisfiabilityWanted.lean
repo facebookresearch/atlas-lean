@@ -16,6 +16,7 @@ Information and Computation 178 (2002), 253-262, doi:10.1006/inco.2002.3173.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.GroupTheory.Solvable
@@ -86,13 +87,21 @@ noncomputable def finiteGroupEquationSatisfiabilityDec {G : Type*} [Group G] {n 
   | some i => decide (WellFormed n i ∧ FiniteGroupEquationSatisfiabilityFeasible e i)
   | none => false
 
-/-- **EQUATION SATISFIABILITY over a fixed finite nonsolvable group is NP-complete**, for every
-numbering `e` of its elements. Source: Goldmann and Russell (2002). -/
-public theorem_wanted finiteGroupEquationSatisfiability_npComplete {G : Type*} [Group G] {n : ℕ}
+/-- **EQUATION SATISFIABILITY over a fixed finite nonsolvable group belongs to NP for every
+numbering `e` of its elements.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted finiteGroupEquationSatisfiability_mem_NP {G : Type*} [Group G] {n : ℕ}
     (hG : ¬ Group.IsSolvable G) (e : Fin n ≃ G) :
-    finiteGroupEquationSatisfiabilityDec e ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (finiteGroupEquationSatisfiabilityDec e)
+    finiteGroupEquationSatisfiabilityDec e ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EQUATION SATISFIABILITY over a fixed finite nonsolvable group for every
+numbering `e` of its elements.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Goldmann and Russell (2002). -/
+public theorem_wanted satDec_polyManyOneRed_finiteGroupEquationSatisfiability {G : Type*}
+    [Group G] {n : ℕ} (hG : ¬ Group.IsSolvable G) (e : Fin n ≃ G) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (finiteGroupEquationSatisfiabilityDec e)
 
 end MetaMathlibExt.Complexity.NPComplete.FiniteGroupEquationSatisfiability

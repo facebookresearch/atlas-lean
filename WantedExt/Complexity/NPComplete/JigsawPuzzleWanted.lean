@@ -17,6 +17,7 @@ doi:10.1007/s00373-007-0713-4 (Section 6, Theorem 5 and Corollary 2).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -115,11 +116,17 @@ noncomputable def jigsawPuzzleDec :
   | some i => decide (WellFormed i ∧ JigsawPuzzleFeasible i)
   | none => false
 
-/-- **JIGSAW PUZZLE is NP-complete.** Source: Demaine and Demaine (2007), Corollary 2. -/
-public theorem_wanted jigsawPuzzle_npComplete :
-    jigsawPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L jigsawPuzzleDec
+/-- **JIGSAW PUZZLE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted jigsawPuzzle_mem_NP :
+    jigsawPuzzleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JIGSAW PUZZLE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Demaine and Demaine (2007), Corollary 2. -/
+public theorem_wanted satDec_polyManyOneRed_jigsawPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec jigsawPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.JigsawPuzzle

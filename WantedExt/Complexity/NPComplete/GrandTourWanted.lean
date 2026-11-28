@@ -16,6 +16,7 @@ framework", arXiv:2508.11570 (2025), Section 2.1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -105,11 +106,17 @@ noncomputable def grandTourDec :
   | some i => decide (WellFormed i ∧ GrandTourFeasible i)
   | none => false
 
-/-- **GRAND TOUR is NP-complete.** Source: Kiatchaipipat and Ruangwises (2025), Section 2.1. -/
-public theorem_wanted grandTour_npComplete :
-    grandTourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L grandTourDec
+/-- **GRAND TOUR belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted grandTour_mem_NP :
+    grandTourDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAND TOUR.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Kiatchaipipat and Ruangwises (2025), Section 2.1. -/
+public theorem_wanted satDec_polyManyOneRed_grandTour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec grandTourDec
 
 end MetaMathlibExt.Complexity.NPComplete.GrandTour

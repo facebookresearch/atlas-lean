@@ -25,6 +25,7 @@ the ACM 28 (1981), 765-768, doi:10.1145/322276.322287.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def integerProgrammingDec :
   | some i => decide (WellFormed i ∧ IntegerProgrammingFeasible i)
   | none => false
 
-/-- **INTEGER PROGRAMMING is NP-complete.** Source: Garey and Johnson (1979), [MP1];
-Karp (1972); Borosh and Treybig (1976); Papadimitriou (1981). -/
-public theorem_wanted integerProgramming_npComplete :
-    integerProgrammingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integerProgrammingDec
+/-- **INTEGER PROGRAMMING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted integerProgramming_mem_NP :
+    integerProgrammingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INTEGER PROGRAMMING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP1]; Karp (1972); Borosh and
+Treybig (1976); Papadimitriou (1981). -/
+public theorem_wanted satDec_polyManyOneRed_integerProgramming :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec integerProgrammingDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegerProgramming

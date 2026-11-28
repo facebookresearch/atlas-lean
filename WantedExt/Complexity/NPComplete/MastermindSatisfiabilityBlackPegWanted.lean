@@ -17,6 +17,7 @@ doi:10.1016/j.ipl.2009.02.021, arXiv:0904.4911 (Section 2, Theorem 1).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,13 +78,18 @@ noncomputable def mastermindSatisfiabilityBlackPegDec :
   | some i => decide (WellFormed i ∧ MastermindSatisfiabilityBlackPegFeasible i)
   | none => false
 
-/-- **MASTERMIND SATISFIABILITY with black-peg results is NP-complete.** Source: Goodrich
-(2009), Theorem 1 (membership: guess `V` and check every response; hardness: a reduction from
-3-DIMENSIONAL MATCHING). -/
-public theorem_wanted mastermindSatisfiabilityBlackPeg_npComplete :
-    mastermindSatisfiabilityBlackPegDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mastermindSatisfiabilityBlackPegDec
+/-- **MASTERMIND SATISFIABILITY with black-peg results belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted mastermindSatisfiabilityBlackPeg_mem_NP :
+    mastermindSatisfiabilityBlackPegDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MASTERMIND SATISFIABILITY with black-peg results.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Goodrich (2009), Theorem 1 (membership: guess `V` and check
+every response; hardness: a reduction from 3-DIMENSIONAL MATCHING). -/
+public theorem_wanted satDec_polyManyOneRed_mastermindSatisfiabilityBlackPeg :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mastermindSatisfiabilityBlackPegDec
 
 end MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiabilityBlackPeg

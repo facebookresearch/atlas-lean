@@ -18,6 +18,7 @@ drum-like storage devices", Journal of the ACM 23 (1976), 103-115, doi:10.1145/3
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,12 +98,18 @@ noncomputable def expectedRetrievalCostDec :
   | some i => decide (WellFormed i ∧ ExpectedRetrievalCostFeasible i)
   | none => false
 
-/-- **EXPECTED RETRIEVAL COST is NP-complete.** Source: Garey and Johnson (1979), [SR4]; Cody
-and Coffman (1976). -/
-public theorem_wanted expectedRetrievalCost_npComplete :
-    expectedRetrievalCostDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L expectedRetrievalCostDec
+/-- **EXPECTED RETRIEVAL COST belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted expectedRetrievalCost_mem_NP :
+    expectedRetrievalCostDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EXPECTED RETRIEVAL COST.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR4]; Cody and Coffman (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_expectedRetrievalCost :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec expectedRetrievalCostDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost

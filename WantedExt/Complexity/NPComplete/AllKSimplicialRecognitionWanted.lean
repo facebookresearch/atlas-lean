@@ -17,6 +17,7 @@ doi:10.1007/978-3-540-74839-7_6, Theorem 3 (arXiv:0704.1571).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,12 +100,17 @@ noncomputable def allKSimplicialRecognitionDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ AllKSimplicialRecognitionFeasible k i)
   | none => false
 
-/-- **ALL-K-SIMPLICIAL GRAPH RECOGNITION is NP-complete for every fixed `K ≥ 3`.** Source:
-Gambette and Vialette (2007), Theorem 3. -/
-public theorem_wanted allKSimplicialRecognition_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    allKSimplicialRecognitionDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (allKSimplicialRecognitionDec k)
+/-- **ALL-K-SIMPLICIAL GRAPH RECOGNITION belongs to NP for every fixed `K ≥ 3`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted allKSimplicialRecognition_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    allKSimplicialRecognitionDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ALL-K-SIMPLICIAL GRAPH RECOGNITION for every fixed `K ≥ 3`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Gambette and Vialette (2007), Theorem 3. -/
+public theorem_wanted satDec_polyManyOneRed_allKSimplicialRecognition (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (allKSimplicialRecognitionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.AllKSimplicialRecognition

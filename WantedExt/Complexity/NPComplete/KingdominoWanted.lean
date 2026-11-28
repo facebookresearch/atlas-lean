@@ -17,6 +17,7 @@ Theoretical Computer Science 822 (2020), 23-35, doi:10.1016/j.tcs.2020.04.007
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -138,12 +139,18 @@ noncomputable def kingdominoDec :
   | some i => decide (WellFormed i ∧ KingdominoFeasible i)
   | none => false
 
-/-- **KINGDOMINO (K-TILING) is NP-complete.** Source: Nguyen, Perrot and Vallet (2020),
-Section 3 and Theorem 1. -/
-public theorem_wanted kingdomino_npComplete :
-    kingdominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kingdominoDec
+/-- **KINGDOMINO (K-TILING) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kingdomino_mem_NP :
+    kingdominoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KINGDOMINO (K-TILING).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Nguyen, Perrot and Vallet (2020), Section 3 and Theorem 1.
+-/
+public theorem_wanted satDec_polyManyOneRed_kingdomino :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kingdominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Kingdomino

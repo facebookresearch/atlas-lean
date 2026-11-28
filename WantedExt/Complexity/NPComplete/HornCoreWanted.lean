@@ -21,6 +21,7 @@ J. Artificial Intelligence Res. 8 (1998), 23-37, doi:10.1613/jair.380, Theorem 1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Algorithms.SAT.Horn.Basic
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -96,12 +97,18 @@ noncomputable def hornCoreDec :
   | some i => decide (WellFormed i ∧ HornCoreFeasible i)
   | none => false
 
-/-- **HORN CORE is NP-complete.** Source: Crescenzi and Kann, MAXIMUM HORN CORE; Kavvadias,
+/-- **HORN CORE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted hornCore_mem_NP :
+    hornCoreDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HORN CORE.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM HORN CORE; Kavvadias,
 Papadimitriou and Sideri (1993); Gogic, Papadimitriou and Sideri (1998), Theorem 1. -/
-public theorem_wanted hornCore_npComplete :
-    hornCoreDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hornCoreDec
+public theorem_wanted satDec_polyManyOneRed_hornCore :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hornCoreDec
 
 end MetaMathlibExt.Complexity.NPComplete.HornCore

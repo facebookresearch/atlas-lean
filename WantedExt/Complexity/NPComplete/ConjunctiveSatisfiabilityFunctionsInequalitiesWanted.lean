@@ -19,6 +19,7 @@ Institute of Technology (1977), http://boole.stanford.edu/pub/sefnp.pdf.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -121,12 +122,17 @@ noncomputable def conjunctiveSatisfiabilityDec :
   | some i => decide (WellFormed i ∧ ConjunctiveSatisfiabilityFeasible i)
   | none => false
 
-/-- **CONJUNCTIVE SATISFIABILITY WITH FUNCTIONS AND INEQUALITIES is NP-complete.** Source: Garey
-and Johnson (1979), [LO16]; Pratt (1977). -/
-public theorem_wanted conjunctiveSatisfiability_npComplete :
-    conjunctiveSatisfiabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L conjunctiveSatisfiabilityDec
+/-- **CONJUNCTIVE SATISFIABILITY WITH FUNCTIONS AND INEQUALITIES belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted conjunctiveSatisfiability_mem_NP :
+    conjunctiveSatisfiabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONJUNCTIVE SATISFIABILITY WITH FUNCTIONS AND INEQUALITIES.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO16]; Pratt (1977). -/
+public theorem_wanted satDec_polyManyOneRed_conjunctiveSatisfiability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec conjunctiveSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConjunctiveSatisfiabilityFunctionsInequalities

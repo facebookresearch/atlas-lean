@@ -4,6 +4,7 @@
 
 - [3-dimensional matching](3-dimensional-matching/README.md)
 - [Coalition formation](coalition-formation/README.md)
+- [Collapsibility and shellability of simplicial complexes](collapsibility-and-shellability-of-simplicial-co/README.md)
 - [Consecutive ones and block minimization](consecutive-ones-and-block-minimization/README.md)
 - [Decision trees and testing](decision-trees-and-testing/README.md)
 - [Exact cover](exact-cover/README.md)
@@ -27,6 +28,7 @@
 - [Capacity representatives](capacity-representatives/README.md)
 - [Clustering](clustering/README.md)
 - [Comparative containment with unit weights](comparative-containment-with-unit-weights/README.md)
+- [Computational social choice and mechanism design](computational-social-choice-and-mechanism-design/README.md)
 - [Comparative containment](comparative-containment/README.md)
 - [Condorcet constructive control by adding voters](condorcet-constructive-control-by-adding-voters/README.md)
 - [Condorcet constructive control by deleting voters](condorcet-constructive-control-by-deleting-voter/README.md)

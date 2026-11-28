@@ -18,6 +18,7 @@ on paths, trees and graphs", Algorithmica 66 (2013), 615-640, doi:10.1007/s00453
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -121,12 +122,17 @@ noncomputable def competitiveLocationMedianoidDec :
   | some i => decide (WellFormed i ∧ CompetitiveLocationMedianoidFeasible i)
   | none => false
 
-/-- **DISCRETE (r|X_p)-MEDIANOID is NP-complete.** Source: Hakimi (1983); Lazar and Tamir
-(2013). -/
-public theorem_wanted competitiveLocationMedianoid_npComplete :
-    competitiveLocationMedianoidDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L competitiveLocationMedianoidDec
+/-- **DISCRETE (r|X_p)-MEDIANOID belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted competitiveLocationMedianoid_mem_NP :
+    competitiveLocationMedianoidDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DISCRETE (r|X_p)-MEDIANOID.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Hakimi (1983); Lazar and Tamir (2013). -/
+public theorem_wanted satDec_polyManyOneRed_competitiveLocationMedianoid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec competitiveLocationMedianoidDec
 
 end MetaMathlibExt.Complexity.NPComplete.CompetitiveLocationMedianoid
