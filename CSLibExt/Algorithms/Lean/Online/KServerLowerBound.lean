@@ -16,8 +16,8 @@ import Mathlib.Tactic
 /-!
 Deterministic k-server lower bound on the uniform metric by reduction to paging
 (Borodin–El-Yaniv, ch. 10). This file has the uniform metric, the per-miss
-move bound, and the strategy-to-pager bridge so far; the ratio step and the
-optimum conversion remain.
+move bound, the strategy-to-pager bridge, and the ratio step (conditional on
+the optimum-side bound); the optimum conversion remains.
 -/
 
 namespace Cslib.Algorithms.Lean.Online.KServer
@@ -164,5 +164,84 @@ theorem pagerOf_misses_le_algCost [NeZero k] (C₀ : Fin k → Fin (k + 1))
         linarith
   have h := gen σ [] C₀ (by simp)
   exact h
+
+/-- If the framework optimum is at most the furthest-in-future miss
+count on every input, no deterministic algorithm beats ratio `k` on
+the uniform metric. -/
+theorem additiveLowerBound_uniform_of_optCost_le_misses [NeZero k] (hk : 1 ≤ k)
+    (C₀ : Fin k → Fin (k + 1))
+    (hOPT : ∀ σ : List (Fin (k + 1)),
+      CompetitiveFramework.optCost ((uniform (k + 1)).kServer C₀) σ
+        ≤ ENNReal.ofReal ((Cslib.Algorithms.Lean.OfflineCaching.misses
+          (Cslib.Algorithms.Lean.OfflineCaching.furthestInFuture k σ []).1 : ℕ) : ℝ)) :
+    CompetitiveFramework.AdditiveLowerBound ((uniform (k + 1)).kServer C₀) k := by
+  unfold CompetitiveFramework.AdditiveLowerBound
+  intro A hA c b hc0 hck hb0
+  have hkc : (0 : ℝ) < (k : ℝ) - c := sub_pos.mpr hck
+  obtain ⟨d, hd⟩ := exists_nat_gt (1 / ((k : ℝ) - c))
+  have hdpos : (0 : ℝ) < (d : ℝ) := lt_trans (one_div_pos.mpr hkc) hd
+  have hmul : (1 : ℝ) < (d : ℝ) * ((k : ℝ) - c) := by
+    have h := mul_lt_mul_of_pos_right hd hkc
+    rwa [one_div_mul_cancel (ne_of_gt hkc)] at h
+  rw [mul_sub] at hmul
+  have hcd : c * (d : ℝ) < (k : ℝ) * (d : ℝ) - 1 := by linarith
+  set c' : ℕ := Nat.ceil (c * (d : ℝ))
+  set b' : ℕ := Nat.ceil (b * (d : ℝ))
+  have hcd0 : (0 : ℝ) ≤ c * (d : ℝ) := mul_nonneg hc0 hdpos.le
+  have hclt : ((c' : ℕ) : ℝ) < (k : ℝ) * (d : ℝ) := by
+    have h1 : ((c' : ℕ) : ℝ) < c * (d : ℝ) + 1 := Nat.ceil_lt_add_one hcd0
+    have h2 : c * (d : ℝ) + 1 < (k : ℝ) * (d : ℝ) := by linarith
+    linarith
+  have hc' : c' < k * d := by exact_mod_cast hclt
+  obtain ⟨σ, hprov⟩ := Paging.not_competitive_of_lt hk (pagerOf C₀ A) hc' b'
+  set F : ℕ := Cslib.Algorithms.Lean.OfflineCaching.misses
+    (Cslib.Algorithms.Lean.OfflineCaching.furthestInFuture k σ []).1
+  have hOPTσ : optCost ((uniform (k + 1)).kServer C₀) σ
+      ≤ ENNReal.ofReal ((F : ℕ) : ℝ) := hOPT σ
+  have hF0 : (0 : ℝ) ≤ c * ((F : ℕ) : ℝ) := mul_nonneg hc0 (Nat.cast_nonneg _)
+  have hchain : ENNReal.ofReal c * optCost ((uniform (k + 1)).kServer C₀) σ
+      + ENNReal.ofReal b ≤ ENNReal.ofReal (c * ((F : ℕ) : ℝ) + b) := by
+    have hmul_le : ENNReal.ofReal c * optCost ((uniform (k + 1)).kServer C₀) σ
+        ≤ ENNReal.ofReal c * ENNReal.ofReal ((F : ℕ) : ℝ) :=
+      mul_le_mul_right hOPTσ _
+    calc ENNReal.ofReal c * optCost ((uniform (k + 1)).kServer C₀) σ
+          + ENNReal.ofReal b
+        ≤ ENNReal.ofReal c * ENNReal.ofReal ((F : ℕ) : ℝ) + ENNReal.ofReal b :=
+          add_le_add_left hmul_le _
+      _ = ENNReal.ofReal (c * ((F : ℕ) : ℝ) + b) := by
+          rw [← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_add hF0 hb0]
+  have hbridge : (((pagerOf C₀ A).misses [] σ : ℕ) : ℝ)
+      ≤ algCost ((uniform (k + 1)).kServer C₀) A σ :=
+    pagerOf_misses_le_algCost C₀ A hA σ
+  have hbridge' : (((pagerOf C₀ A).misses (pagerOf C₀ A).init σ : ℕ) : ℝ)
+      ≤ algCost ((uniform (k + 1)).kServer C₀) A σ := hbridge
+  have hprovR : ((c' * F + b' : ℕ) : ℝ)
+      < ((d * (pagerOf C₀ A).misses (pagerOf C₀ A).init σ : ℕ) : ℝ) := by
+    exact_mod_cast hprov
+  have hle1 : (c * ((F : ℕ) : ℝ) + b) * (d : ℝ) ≤ ((c' * F + b' : ℕ) : ℝ) := by
+    push_cast
+    have e1 : c * (d : ℝ) * ((F : ℕ) : ℝ) ≤ ((c' : ℕ) : ℝ) * ((F : ℕ) : ℝ) :=
+      mul_le_mul_of_nonneg_right (Nat.le_ceil _) (Nat.cast_nonneg _)
+    have e2 : b * (d : ℝ) ≤ ((b' : ℕ) : ℝ) := Nat.le_ceil _
+    linarith
+  have hle2 : ((d * (pagerOf C₀ A).misses (pagerOf C₀ A).init σ : ℕ) : ℝ)
+      ≤ (d : ℝ) * algCost ((uniform (k + 1)).kServer C₀) A σ := by
+    push_cast
+    exact mul_le_mul_of_nonneg_left hbridge' hdpos.le
+  have hlt : (c * ((F : ℕ) : ℝ) + b) * (d : ℝ)
+      < (d : ℝ) * algCost ((uniform (k + 1)).kServer C₀) A σ :=
+    lt_of_lt_of_le (lt_of_le_of_lt hle1 hprovR) hle2
+  have hfinal : c * ((F : ℕ) : ℝ) + b
+      < algCost ((uniform (k + 1)).kServer C₀) A σ := by
+    have h := hlt
+    rw [mul_comm ((d : ℝ)) (algCost ((uniform (k + 1)).kServer C₀) A σ)] at h
+    exact lt_of_mul_lt_mul_right h hdpos.le
+  have halgpos : (0 : ℝ) < algCost ((uniform (k + 1)).kServer C₀) A σ := by
+    have hnn : (0 : ℝ) ≤ c * ((F : ℕ) : ℝ) + b := add_nonneg hF0 hb0
+    linarith
+  have hstrict : ENNReal.ofReal (c * ((F : ℕ) : ℝ) + b)
+      < ENNReal.ofReal (algCost ((uniform (k + 1)).kServer C₀) A σ) :=
+    (ENNReal.ofReal_lt_ofReal_iff halgpos).mpr hfinal
+  exact ⟨σ, trivial, lt_of_le_of_lt hchain hstrict⟩
 
 end Cslib.Algorithms.Lean.Online.KServer
