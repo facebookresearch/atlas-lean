@@ -120,6 +120,16 @@ example {c : 𝔸} (hc : c * xi p = teichmuller p (epsilon p) - 1) :
       (dividedPowerSeries p (restrictedLogSeries p c)) = logTeichmuller p (untilt_epsilon p) :=
   evalBDeRhamPlus_restrictedLogSeries p (untilt_epsilon p) hc
 
+-- An endomorphism of `W(𝓞_ℂ_[p]♭)[1/p]` preserving `W(𝓞_ℂ_[p]♭)[ξ^n/n!]` that fixes the partial
+-- sums of a restricted series, here the identity, fixes the element of `A_cris` it defines.
+example {f : 𝔸⟦X⟧} (hf : f ∈ restrictedPowerSeries p) :
+    AdicCompletion.mapRingHom (pIdeal (xi p)) (pIdeal (xi p))
+        ((RingHom.id 𝔸ₚ).restrict (finiteDividedPowers p (xi p)) (finiteDividedPowers p (xi p))
+          fun _ hx => hx) (by rw [Ideal.map_span, Set.image_singleton, map_natCast])
+        (ofRestricted (xi p) hf) =
+      ofRestricted (xi p) hf :=
+  mapRingHom_restrict_ofRestricted (RingHom.id 𝔸ₚ) (fun _ hx => hx) _ hf hf fun _ => rfl
+
 -- The period `t = log [ε] ∈ A_cris`: its image in `B_dR^+` is `log [ε]`, it is nonzero, and
 -- `σ(t) = log [σ ε]`.
 example : toBDeRhamPlus (ker_fontaineTheta_eq_span_xi p)

@@ -231,14 +231,6 @@ theorem frobeniusCrystallineCompletion_algebraMap (w : 𝔸) (x : finiteDividedP
         (frobeniusFiniteDividedPowers p w x) :=
   AdicCompletion.mapRingHom_of _ _ _ _ x
 
-/-- Maps of adic completions induced by commuting ring maps commute. -/
-private theorem mapRingHom_comp_comm {A : Type*} [CommRing A] (I : Ideal A) (f g : A →+* A)
-    (hf : I.map f ≤ I) (hg : I.map g ≤ I) (h : f.comp g = g.comp f) :
-    (AdicCompletion.mapRingHom I I f hf).comp (AdicCompletion.mapRingHom I I g hg) =
-      (AdicCompletion.mapRingHom I I g hg).comp (AdicCompletion.mapRingHom I I f hf) := by
-  rw [← AdicCompletion.mapRingHom_comp, ← AdicCompletion.mapRingHom_comp]
-  congr 1
-
 /-- **The Frobenius of `A_cris` commutes with the Galois action**: for a generator `w` of the
 kernel of `θ`, `φ(σ x) = σ(φ x)`. -/
 theorem frobeniusCrystallineCompletion_galoisCrystallineCompletion {w : 𝔸}
@@ -246,29 +238,10 @@ theorem frobeniusCrystallineCompletion_galoisCrystallineCompletion {w : 𝔸}
     (x : CrystallineCompletion p w) :
     frobeniusCrystallineCompletion p w (galoisCrystallineCompletion p hgen σ x) =
       galoisCrystallineCompletion p hgen σ (frobeniusCrystallineCompletion p w x) :=
-  RingHom.congr_fun (mapRingHom_comp_comm (pIdeal w) _ _
+  RingHom.congr_fun (AdicCompletion.mapRingHom_comp_comm (pIdeal w) _ _
     (map_pIdeal_frobeniusFiniteDividedPowers_le p w)
     (map_pIdeal_galoisFiniteDividedPowers_le hgen σ)
     (RingHom.ext fun y => Subtype.ext (frobeniusLocalization_galoisLocalization p σ y))) x
-
-/-- If the Frobenius maps the partial sums `Σ_{n<N} aₙ w^n/n!` of a restricted series `f` to the
-partial sums of a restricted series `g`, then the Frobenius of `A_cris` maps the element defined
-by `f` to the element defined by `g`. -/
-theorem frobeniusCrystallineCompletion_ofRestricted (w : 𝔸) {f g : 𝔸⟦X⟧}
-    (hf : f ∈ restrictedPowerSeries p) (hg : g ∈ restrictedPowerSeries p)
-    (h : ∀ N, frobeniusLocalization p (dividedPowerSum w f N) = dividedPowerSum w g N) :
-    frobeniusCrystallineCompletion p w (ofRestricted w hf) = ofRestricted w hg := by
-  refine AdicCompletion.ext_evalₐ fun k => ?_
-  -- Rewriting with these equations is slow at this ring, so they are chained by transitivity.
-  have h₁ := AdicCompletion.evalₐ_mapRingHom (pIdeal w) (pIdeal w)
-    (frobeniusFiniteDividedPowers p w) (map_pIdeal_frobeniusFiniteDividedPowers_le p w) k
-    (ofRestricted w hf)
-  have h₂ := congrArg (MathlibExt.RingTheory.AdicCompletionMaps.quotientMap (pIdeal w) (pIdeal w)
-    (frobeniusFiniteDividedPowers p w) (map_pIdeal_frobeniusFiniteDividedPowers_le p w) k)
-    (evalₐ_ofRestricted w hf k _ (le_max_left (decayBound hf k) (decayBound hg k)))
-  have h₃ := evalₐ_ofRestricted w hg k _ (le_max_right (decayBound hf k) (decayBound hg k))
-  refine h₁.trans (h₂.trans (Eq.trans ?_ h₃.symm))
-  exact congrArg _ (Subtype.ext (h _))
 
 /-! ### The Frobenius of `log [ε]` -/
 
@@ -321,7 +294,9 @@ theorem frobeniusCrystallineCompletion_logTeichmullerCrystalline_eq {ε : PreTil
   obtain ⟨c', hc'⟩ := exists_mul_xi_eq p h'
   rw [logTeichmullerCrystalline_eq_ofRestricted p h hc,
     logTeichmullerCrystalline_eq_ofRestricted p h' hc']
-  refine frobeniusCrystallineCompletion_ofRestricted p (xi p) _ _ fun N => ?_
+  refine mapRingHom_restrict_ofRestricted (frobeniusLocalization p)
+    (fun _ hx => frobeniusLocalization_mem_finiteDividedPowers p (xi p) hx)
+    (map_pIdeal_frobeniusFiniteDividedPowers_le p (xi p)) _ _ fun N => ?_
   rw [dividedPowerSum_restrictedLogSeries, dividedPowerSum_restrictedLogSeries, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [frobeniusLocalization_logTerm, frobeniusLocalization_algebraMap, hc, hc', map_sub, map_one,

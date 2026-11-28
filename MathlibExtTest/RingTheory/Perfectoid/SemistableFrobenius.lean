@@ -42,12 +42,18 @@ example (a : WittVector p (PreTilt 𝓞_ℂ_[p] p)) :
       BCrisPlus.ofWittVector p (WittVector.frobenius a) :=
   BCrisPlus.frobeniusCrystallineCompletion_ofWittVector p a
 
--- `B_cris`: `φ(t) = p t`, the Frobenius extends that of `B_cris^+` and commutes with Galois.
+-- `B_cris`: `φ(t) = p t`, more generally `φ(log [u]) = p log [u]` for `u♯ = 1`; the Frobenius
+-- extends that of `B_cris^+` and commutes with Galois.
 example :
     BCris.frobenius p
         (algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p))) =
       (p : BCris p) * algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p)) :=
-  BCris.frobenius_algebraMap_logTeichmullerCrystalline p
+  BCris.frobenius_algebraMap_logTeichmullerCrystalline_epsilon p
+
+example {u : PreTilt 𝓞_ℂ_[p] p} (h : u.untilt = 1) :
+    BCris.frobenius p (algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p h)) =
+      (p : BCris p) * algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p h) :=
+  BCris.frobenius_algebraMap_logTeichmullerCrystalline p h
 
 example (x : BCrisPlus p) :
     BCris.frobenius p (algebraMap (BCrisPlus p) (BCris p) x) =
@@ -64,7 +70,7 @@ example :
         (algebraMap 𝔸cris (BCrisPlus p) (logTeichmullerCrystalline p (untilt_epsilon p)))) *
       ((p : BCris p) *
         algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p))) = 1 := by
-  rw [← BCris.frobenius_algebraMap_logTeichmullerCrystalline, ← map_mul,
+  rw [← BCris.frobenius_algebraMap_logTeichmullerCrystalline_epsilon, ← map_mul,
     IsScalarTower.algebraMap_apply 𝔸cris (BCrisPlus p) (BCris p), mul_comm,
     IsLocalization.Away.mul_invSelf, map_one]
 

@@ -50,7 +50,6 @@ namespace PadicComplexInt
 variable (p : ℕ) [hp : Fact p.Prime]
 
 local notation "𝔸" => WittVector p (PreTilt 𝓞_ℂ_[p] p)
-local notation "𝔸ₚ" => Localization.Away (p : WittVector p (PreTilt 𝓞_ℂ_[p] p))
 local notation "𝔸cris" => CrystallineCompletion p (xi p)
 
 /-! ### `B_cris^+` -/
@@ -66,31 +65,6 @@ theorem frobeniusCrystallineCompletion_ofWittVector (a : 𝔸) :
   rw [coe_frobeniusFiniteDividedPowers]
   exact frobeniusLocalization_algebraMap p a
 
-/-- `W(𝓞_ℂ_[p]♭)[1/p] → B_cris^+` extends `W(𝓞_ℂ_[p]♭) → A_cris`. -/
-private theorem ofLocalizationAway_algebraMap (a : 𝔸) :
-    ofLocalizationAway p (algebraMap 𝔸 𝔸ₚ a) =
-      algebraMap 𝔸cris (BCrisPlus p) (ofWittVector p a) := by
-  simp only [ofLocalizationAway, Localization.awayLift, IsLocalization.Away.lift_eq,
-    RingHom.comp_apply]
-
-/-- The image of `z ∈ ℤ_[p]` in `B_cris^+` is the image of `z ∈ W(𝓞_ℂ_[p]♭)` in `A_cris`. -/
-private theorem algebraMap_padicInt (z : ℤ_[p]) :
-    algebraMap ℚ_[p] (BCrisPlus p) (z : ℚ_[p]) =
-      algebraMap 𝔸cris (BCrisPlus p) (ofWittVector p (padicIntToAinf p z)) := by
-  change ofLocalizationAway p (padicToLocalizationAway p z) = _
-  rw [padicToLocalizationAway_coe, ofLocalizationAway_algebraMap]
-
-/-- A ring endomorphism of `B_cris^+` extending the Frobenius of `A_cris` fixes `ℚ_[p]`. -/
-private theorem map_algebraMap_of_frobenius {g : BCrisPlus p →+* BCrisPlus p}
-    (hg : ∀ x, g (algebraMap 𝔸cris (BCrisPlus p) x) =
-      algebraMap 𝔸cris (BCrisPlus p) (frobeniusCrystallineCompletion p (xi p) x)) (r : ℚ_[p]) :
-    g (algebraMap ℚ_[p] (BCrisPlus p) r) = algebraMap ℚ_[p] (BCrisPlus p) r := by
-  refine RingHom.congr_fun (IsLocalization.ringHom_ext (nonZeroDivisors ℤ_[p])
-    (j := g.comp (algebraMap ℚ_[p] (BCrisPlus p))) (RingHom.ext fun z => ?_)) r
-  simp only [RingHom.comp_apply, PadicInt.algebraMap_apply]
-  rw [algebraMap_padicInt, hg, frobeniusCrystallineCompletion_ofWittVector,
-    WittVector.frobenius_eq_map_frobenius, map_padicIntToAinf]
-
 /-- **The Frobenius of `B_cris^+ = A_cris[1/p]`**, induced by the Frobenius of `A_cris`; it is
 `ℚ_[p]`-linear. -/
 def frobenius : BCrisPlus p →ₐ[ℚ_[p]] BCrisPlus p :=
@@ -100,7 +74,10 @@ def frobenius : BCrisPlus p →ₐ[ℚ_[p]] BCrisPlus p :=
         have := IsLocalization.Away.algebraMap_isUnit (S := BCrisPlus p) (p : 𝔸cris)
         rwa [map_natCast] at this) with
     commutes' := by
-      exact map_algebraMap_of_frobenius p (IsLocalization.Away.lift_eq (S := BCrisPlus p) _ _) }
+      exact map_algebraMap_of_fixes_padicInt p (fun z => by
+          rw [frobeniusCrystallineCompletion_ofWittVector, WittVector.frobenius_eq_map_frobenius,
+            map_padicIntToAinf])
+        (IsLocalization.Away.lift_eq (S := BCrisPlus p) _ _) }
 
 /-- On `A_cris`, the Frobenius of `B_cris^+` is the Frobenius of `A_cris`. -/
 theorem frobenius_algebraMap (x : 𝔸cris) :
@@ -161,13 +138,20 @@ theorem frobenius_algebraMap_crystallineCompletion (x : 𝔸cris) :
   rw [IsScalarTower.algebraMap_apply 𝔸cris (BCrisPlus p) (BCris p), frobenius_algebraMap,
     BCrisPlus.frobenius_algebraMap, ← IsScalarTower.algebraMap_apply]
 
-/-- **`φ(t) = p t`** in `B_cris`, for `t = log [ε]` and `ε = (1, ζ_p, ζ_{p²}, …)`. -/
-theorem frobenius_algebraMap_logTeichmullerCrystalline :
-    frobenius p (algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p))) =
-      (p : BCris p) * algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p))
-    := by
+/-- **`φ(log [u]) = p log [u]`** in `B_cris`, for a prime `p` and `u ∈ 𝓞_ℂ_[p]♭` with `u♯ = 1`. -/
+theorem frobenius_algebraMap_logTeichmullerCrystalline {u : PreTilt 𝓞_ℂ_[p] p}
+    (h : u.untilt = 1) :
+    frobenius p (algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p h)) =
+      (p : BCris p) * algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p h) := by
   rw [frobenius_algebraMap_crystallineCompletion,
     frobeniusCrystallineCompletion_logTeichmullerCrystalline, map_mul, map_natCast]
+
+/-- **`φ(t) = p t`** in `B_cris`, for a prime `p`, `t = log [ε]` and `ε = (1, ζ_p, ζ_{p²}, …)`. -/
+theorem frobenius_algebraMap_logTeichmullerCrystalline_epsilon :
+    frobenius p (algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p))) =
+      (p : BCris p) * algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p (untilt_epsilon p))
+    :=
+  frobenius_algebraMap_logTeichmullerCrystalline p (untilt_epsilon p)
 
 /-- **The Frobenius of `B_cris` commutes with the Galois action.** -/
 theorem frobenius_galois (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : BCris p) :
@@ -201,14 +185,6 @@ theorem frobenius_C (b : BCris p) : frobenius p (C b) = C (BCris.frobenius p b) 
 theorem frobenius_X : frobenius p X = (p : BSt p) * X :=
   eval₂_X _ _
 
-/-- `φ(log [u]) = p log [u]` in `B_cris`, for `u♯ = 1`. -/
-private theorem frobenius_algebraMap_logTeichmullerCrystalline {u : PreTilt 𝓞_ℂ_[p] p}
-    (h : u.untilt = 1) :
-    BCris.frobenius p (algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p h)) =
-      (p : BCris p) * algebraMap 𝔸cris (BCris p) (logTeichmullerCrystalline p h) := by
-  rw [BCris.frobenius_algebraMap_crystallineCompletion,
-    frobeniusCrystallineCompletion_logTeichmullerCrystalline, map_mul, map_natCast]
-
 /-- **The Frobenius of `B_st` commutes with the Galois action**: on `X` this is
 `φ(X + log [u_σ]) = p X + p log [u_σ] = σ(p X)`. -/
 theorem frobenius_galois (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : BSt p) :
@@ -219,7 +195,7 @@ theorem frobenius_galois (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : BSt p) :
     · simp only [RingHom.comp_apply, RingHom.coe_coe, galois_C, frobenius_C,
         BCris.frobenius_galois]
     · simp only [RingHom.comp_apply, RingHom.coe_coe, galois_X, frobenius_X, map_add, map_mul,
-        map_natCast, frobenius_C, frobenius_algebraMap_logTeichmullerCrystalline]
+        map_natCast, frobenius_C, BCris.frobenius_algebraMap_logTeichmullerCrystalline]
       rw [← map_natCast (C : BCris p →+* BSt p)]
       ring
   exact RingHom.congr_fun h x
