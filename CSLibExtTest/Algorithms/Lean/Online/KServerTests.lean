@@ -33,6 +33,9 @@ open Cslib.Algorithms.Lean.Online.KServer.RatMetric
 #check Cslib.Algorithms.Lean.Online.KServer.RatMetric.exists_eq_workFn_fold
 #check Cslib.Algorithms.Lean.Online.KServer.RatMetric.optCost_eq_ofReal_min_workFn
 #check Cslib.Algorithms.Lean.Online.KServer.RatMetric.exists_feasible_trace_attains_optCost
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.wfStep_le_add_matchDist
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.workFn_le_add_matchDist
+#check Cslib.Algorithms.Lean.Online.KServer.RatMetric.abs_workFn_sub_le_matchDist
 
 example : matchDist (⟨fun x y => if x = y then (0 : ℚ) else 1, by decide,
     by decide, by intro x y z; by_cases hxz : x = z
