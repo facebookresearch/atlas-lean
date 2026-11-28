@@ -44,6 +44,13 @@ $(f \mid [\beta]_2)(z) = \det(\beta)\,(c z + d)^{-2} f(\beta z)$.
 - J. S. Milne, *Modular Functions and Modular Forms*, course notes, version 1.31 (2017),
   <https://www.jmilne.org/math/CourseNotes/MF.pdf>: Chapter I, §5, p. 83, the action (9) of a double
   coset on modular forms of level one as a sum over the right cosets it contains.
+- *Modular Forms*, course notes for Advanced Number Theory (UB/UAB, spring 2024),
+  <https://mmasdeu.github.io/modularforms/4_hecke.html>: §4, the double coset operator
+  $f \mid_k (\Gamma_1 \alpha \Gamma_2) = \sum_j f \mid_k \beta_j$ for congruence subgroups $\Gamma_1$, $\Gamma_2$ and
+  $\alpha \in \mathrm{GL}_2^+(\mathbb{Q})$, defined before Proposition 4.2 ("The action is well defined,
+  independent of the choice of the $\beta_j$"), and Proposition 4.2 with its proof, which checks the
+  invariance under $\Gamma_2$ and, through Lemma 4.2, the cusp conditions; the slash there is
+  $f \mid_k \beta = \det(\beta)^{k-1} (c z + d)^{-k} f(\beta z)$, the one above for $k = 2$.
 - G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc.
   Japan 11, Iwanami Shoten and Princeton University Press, 1971: §3.4, as cited in Shimura (1973)
   above, for the operators $[\Gamma' \alpha \Gamma]_k$; not read for this page.
