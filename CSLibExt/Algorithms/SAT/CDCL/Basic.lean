@@ -186,8 +186,9 @@ inductive Step (F : CNF) : State → State → Prop
   /-- Backjump: for `literal`, a literal of the conflict clause, learn the conflict clause, cut
   the trail back to a suffix `kept` on which every literal of the clause other than `literal` is
   false and the variable of `literal` is unassigned, and propagate `literal` with the learned
-  clause as its reason. The conflict clause comes from the input or learned clauses by `resolve`
-  steps, so it is resolution-derivable from the input (`Invariant.conflict`). -/
+  clause as its reason. If the source state satisfies the soundness invariant, in particular if
+  it is reachable from the initial state, its conflict clause is resolution-derivable from the
+  input (`Invariant.conflict`). -/
   | backjump {dropped kept : List TrailEntry} {learned : CNF} {conflict : CNFClause}
       {literal : Nat × Bool} (hlit : literal ∈ conflict)
       (hrest : ∀ m ∈ conflict, m ≠ literal → Falsifies kept m)
