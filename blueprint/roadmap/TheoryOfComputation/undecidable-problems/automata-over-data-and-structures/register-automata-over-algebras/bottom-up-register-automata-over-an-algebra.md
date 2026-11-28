@@ -10,17 +10,15 @@ $M$ is *functional* when $[\![M]\!]$ is a partial function, and *deterministic* 
 
 **The composition algebra of polynomials.** $\mathcal C=(\mathbb Q[x],+,\times,\circ)$ is the algebra of univariate polynomials with rational coefficients, with addition, multiplication and composition $P\circ Q=P[x:=Q]$.
 
+Register automata over $(\Sigma^*,\cdot)$ model streaming string transducers, and register automata over tree contexts with substitution are macro tree transducers. Functionality and equivalence of functional automata are decidable over $(\mathbb Q[X],+,\times)$ by the Hilbert method (Hilbert's basis theorem and Gröbner bases), and the decidability transfers to every algebra that the polynomial ring simulates.
+
 ## Depends on
 
-None.
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-Register automata over $(\Sigma^*,\cdot)$ model streaming string transducers, and register automata over tree contexts with substitution are macro tree transducers. Functionality and equivalence of functional automata are decidable over $(\mathbb Q[X],+,\times)$ by the Hilbert method (Hilbert's basis theorem and Gröbner bases), and the decidability transfers to every algebra that the polynomial ring simulates.
 
 ## Sources
 

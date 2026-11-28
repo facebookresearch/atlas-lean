@@ -8,6 +8,10 @@ Unranked trees are finite trees over a finite alphabet $\Sigma$ in which a node 
 
 By contrast, the emptiness problem for nondeterministic UTACS is decidable (Theorem 1). For deterministic UTACS universality is decidable, since they are effectively closed under complement. As a consequence, for a fragment of MSO over data words with restricted data comparisons, satisfiability is decidable but validity is undecidable.
 
+## Proof sketch
+
+The proof reduces the halting problem for two-register (two-counter) machines: a computation is written as a word $p_1\perp a^{d_1}\perp b^{e_1}\#\cdots\#p_m\perp a^{d_m}\perp b^{e_m}$, with $\#$ separating configurations, each symbol becoming the root of a unary tree, all attached to one root, so that the unary trees act as data values. A UTACS accepts every tree that is not the encoding of a halting computation, so it is universal iff the machine does not halt; equality and disequality of sibling subtrees check that consecutive configurations are related correctly, with extra requirements on the unary trees replacing a $\forall x\exists y$ constraint that UTACS cannot express.
+
 ## Depends on
 
 - [Bottom-up finite tree automata](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
@@ -17,10 +21,6 @@ By contrast, the emptiness problem for nondeterministic UTACS is decidable (Theo
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-The proof reduces the halting problem for two-register (two-counter) machines: a computation is written as a word $p_1\perp a^{d_1}\perp b^{e_1}\#\cdots\#p_m\perp a^{d_m}\perp b^{e_m}$, with $\#$ separating configurations, each symbol becoming the root of a unary tree, all attached to one root, so that the unary trees act as data values. A UTACS accepts every tree that is not the encoding of a halting computation, so it is universal iff the machine does not halt; equality and disequality of sibling subtrees check that consecutive configurations are related correctly, with extra requirements on the unary trees replacing a $\forall x\exists y$ constraint that UTACS cannot express.
 
 ## Sources
 

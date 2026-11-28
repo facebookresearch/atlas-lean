@@ -2,7 +2,7 @@
 
 Whether a distributed automaton in the Esparza–Reiter framework accepts some labeled graph is undecidable for every class except the weakest one, in which it is trivially decidable.
 
-**Theorem (Principato, Esparza and Czerner).** For every class $xyz$ of [distributed automata with schedulers](distributed-machines-with-schedulers.md) with $xyz\in\{\mathtt d,\mathtt D\}\{\mathtt a,\mathtt A\}\{\mathtt f,\mathtt F\}$ and $xy\neq\mathtt{da}$, given a Turing machine $T$ one can effectively construct an $xyz$-distributed automaton $A^T$ such that $L(A^T)\neq\emptyset$ iff $T$ halts on the blank tape. Hence the emptiness problem is undecidable for these six classes of expressive power (Theorem 2 of arXiv:2504.07339v1).
+**Theorem (Principato, Esparza and Czerner).** For every class $xyz$ of [distributed automata with schedulers](distributed-machines-with-schedulers.md) with $xyz\in\{\mathtt d,\mathtt D\}\{\mathtt a,\mathtt A\}\{\mathtt f,\mathtt F\}$, liberal selection, and $xy\neq\mathtt{da}$, given a Turing machine $T$ one can effectively construct an $xyz$-distributed automaton $A^T$ such that $L(A^T)\neq\emptyset$ iff $T$ halts on the blank tape. Hence the emptiness problem is undecidable for these six classes of expressive power (Theorem 2 of arXiv:2504.07339v1).
 
 For the remaining class $\mathtt{daf}$ the emptiness problem is trivially decidable.
 
@@ -19,7 +19,7 @@ Since distributed automata are closed under intersection (Lemma 3 of the source)
 
 ## Expansion
 
-The proof exhibits a family $\{G_n\}$ of labeled graphs (numbered line graphs, or weaker variants for the classes with existence detection or halting acceptance) together with an automaton $A^L$ recognizing exactly the family and an automaton $A^H$ that on $G_n$ simulates $T$ on a tape of $n$ cells and accepts iff $T$ halts within those cells; the product automaton recognizing $L(A^L)\cap L(A^H)$ is nonempty iff $T$ halts. The constructions are given for synchronous scheduling and transferred to liberal scheduling and to strong fairness using the expressive-power results of Esparza and Reiter.
+The proof exhibits a family $\{G_n\}$ of labeled graphs (numbered line graphs, or weaker variants for the classes with existence detection or halting acceptance) together with an automaton $A^L$ recognizing exactly the family and an automaton $A^H$ that on $G_n$ simulates $T$ on a tape of $n$ cells and accepts iff $T$ halts within those cells; the product automaton recognizing $L(A^L)\cap L(A^H)$ is nonempty iff $T$ halts. The reduction starts from halting of a given Turing machine on the blank tape; the linked halting page states halting of codes on inputs, and the standard step from one to the other (run a fixed universal machine on the code of $T$) is what a good expansion links. The constructions are given for synchronous scheduling and transferred to liberal scheduling and to strong fairness using the expressive-power results of Esparza and Reiter.
 
 ## Sources
 

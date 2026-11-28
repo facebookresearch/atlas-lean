@@ -22,4 +22,4 @@ The proof reduces the reachability of a final state with both counters zero in a
 
 ## Sources
 
-- L. Herrmann and J. Osterholzer, "Non-Global Parikh Tree Automata", in *Proceedings of the International Symposium on Games, Automata, Logics, and Formal Verification (GandALF 2024)*, Electronic Proceedings in Theoretical Computer Science 407, 2024, pp. 100–117, doi:[10.4204/EPTCS.407.8](https://doi.org/10.4204/EPTCS.407.8); read as arXiv:2409.06973v1, whose numbering is used here: Section 4 (definition of $m$-PTAR, Section 4.1 for $m$-PTA and linearity), Lemma 9, Theorem 2 with its proof, Theorem 3 and Theorem 4.
+- L. Herrmann and J. Osterholzer, "Non-Global Parikh Tree Automata", in *Proceedings of the 14th International Workshop on Non-Classical Models of Automata and Applications (NCMA 2024)*, Electronic Proceedings in Theoretical Computer Science 407, 2024, pp. 100–117, doi:[10.4204/EPTCS.407.8](https://doi.org/10.4204/EPTCS.407.8); read as arXiv:2409.06973v1, whose numbering is used here: Section 4 (definition of $m$-PTAR, Section 4.1 for $m$-PTA and linearity), Lemma 9, Theorem 2 with its proof, Theorem 3 and Theorem 4.

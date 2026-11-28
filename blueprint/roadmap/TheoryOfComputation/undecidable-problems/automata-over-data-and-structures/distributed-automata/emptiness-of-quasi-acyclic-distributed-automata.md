@@ -20,7 +20,7 @@ different construction; it also gives a second proof that general emptiness is u
 
 ## Expansion
 
-The proof reduces the Post correspondence problem over the alphabet $\{0, 1\}$, viewing the pairs of words as dominoes. The
+The proof reduces the Post correspondence problem over the alphabet $\{0, 1\}$ with nonempty words, viewing the pairs of words as dominoes; the linked page gives undecidability over some finite alphabet, and a uniform binary coding of the letters, which keeps words nonempty when they are, gives the binary problem. The
 distinguished node, the "spectator", has one incoming neighbor $v_j$ for each domino $i_j$ of a putative solution, and witnesses
 simultaneous left-to-right traversals of the top word and the bottom word of the sequence, one bit per round, checking that they
 match. Each $v_j$ must send the bits of its domino at the right times; this timing is achieved by attaching to $v_j$ a "fuse", a

@@ -16,7 +16,7 @@ which every color class is a regular language.
 1. it is undecidable, given an automatic graph, whether it has a $k$-regular coloring; more precisely, the problem is recursively enumerable-complete, also for connected automatic graphs;
 2. it is undecidable, given binary automatic relations $R$ and $R'$, whether some relation in $k\text{-PROD}$ separates $R$ from $R'$.
 
-For $k = 1$ the separability question is decidable: a relation in $1\text{-PROD}$ separates $R$ from $R'$ exactly when the product of the two projections of $R$ does. Whether two automatic relations can be separated by some recognizable relation, with no bound on the number of products, is open; the source shows
+For $k = 1$ the separability question is decidable: a relation in $1\text{-PROD}$ separates $R$ from $R'$ exactly when the product of the two projections of $R$ does. Whether two automatic relations can be separated by some recognizable relation, with no bound on the number of products, was open when the source appeared (2023); the source shows
 it is polynomial-time equivalent to deciding whether an automatic graph has a finite coloring by regular languages. In contrast, the source shows that definability, whether a single automatic relation
 equals a relation of a bounded class, is decidable for its hierarchy of bounded recognizable relations.
 
@@ -33,9 +33,8 @@ equals a relation of a bounded class, is decidable for its hierarchy of bounded 
 ## Expansion
 
 Item 1 reduces the *reachable regularity problem*: whether the set of configurations reachable from the initial configuration of a well-founded reversible Turing machine is regular, which is
-undecidable by reduction from the halting problem for deterministic reversible Turing machines (Lecerf). The configuration graph of such a machine is an automatic graph that is a disjoint union of paths, and the set of nodes without predecessor is regular, which
-lets regular colorings detect the reachable set. Item 2 reduces item 1: for a symmetric relation $E$, two regular sets $A, B$ form a coloring of the automatic graph with edges $E$ exactly when
-$(A \times B) \cup (B \times A)$ separates $E$ from the identity relation, which gives the case $k = 2$ by taking the symmetric closure of the edge relation.
+undecidable by reduction from the halting problem for deterministic reversible Turing machines (Proposition 4.1), itself undecidable by Lecerf's simulation of Turing machines by reversible ones; a good expansion links a page for that halting problem. The configuration graph of such a machine is an automatic graph that is a disjoint union of paths, and the set of nodes without predecessor is regular, which
+lets regular colorings detect the reachable set. Item 2 reduces item 1: for a symmetric relation $E$, the automatic graph with edges $E$ has a $2$-regular coloring exactly when some $(A \times B) \cup (B \times A)$ with regular $A, B$ separates $E$ from the identity relation: the vertices in neither $A$ nor $B$ are then isolated and can be added to $A$ (Lemma 5.3 and Corollary 5.4), which gives the case $k = 2$ by taking the symmetric closure of the edge relation.
 
 ## Sources
 
