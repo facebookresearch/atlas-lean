@@ -32,8 +32,8 @@ The proofs simulate vector addition systems with states and zero tests, whose st
 state. Using repeated minima, a copyless automaton checks a run of the counter machine encoded in the input: its output takes a designated minimal value
 exactly on encodings of correct runs reaching the target state. Changing the output function to $\min\{r_1 + 1, \dots, r_k + 1\}$ over the check registers changes the
 value exactly on correct runs, which gives equivalence. For upper boundedness, the simulating automaton, made total by a weight-$0$ branch on the complement of its regular domain, is converted into an equivalent weighted automaton
-that outputs $1$ exactly on correct runs and nonpositive values otherwise, and a new letter iterates it, so the iterated automaton is bounded exactly when no
-correct run exists.
+that outputs $1$ exactly on correct runs and nonpositive values otherwise, and a new letter $\#$ iterates it, so the iterated automaton is bounded exactly when no
+correct run exists: if $w$ encodes a correct run, the word $(w\#)^c w$, ending with a block rather than with $\#$, has value $c + 1$ (proof of Theorem 4 of the source).
 
 ## Sources
 
