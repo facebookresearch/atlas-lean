@@ -200,8 +200,10 @@ theorem truncationQuotientMap_comp
     truncationQuotientMap e P Q f₁ f₂ f₃ hf ≫
         truncationQuotientMap e Q S g₁ g₂ g₃ hg =
       truncationQuotientMap e P S (f₁ ≫ g₁) (f₂ ≫ g₂) (f₃ ≫ g₃)
-        (by rw [HomologicalComplex.mapBifunctorMap_comp, Category.assoc, hg,
-          ← Category.assoc, hf, Category.assoc]) := by
+        (by
+          unfold HomologicalComplex.tensorHom at hf hg ⊢
+          rw [HomologicalComplex.mapBifunctorMap_comp, Category.assoc, hg,
+            ← Category.assoc, hf, Category.assoc]) := by
   apply (cancel_epi (cokernel.π (truncationPairing e P))).1
   change truncationProjection e P ≫ _ = truncationProjection e P ≫ _
   rw [← Category.assoc, truncationProjection_map, Category.assoc,
