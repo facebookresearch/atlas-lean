@@ -288,44 +288,89 @@ normalizedPositiveQuotient(A,M). The forward and inverse comparisons preserve th
 quotient representative in every degree. -/
 def algebraNormalizedPositiveQuotientRestrictionIso :
     ((ModuleCat.restrictScalars (algebraMap k A)).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-        (algebraNormalizedPositiveQuotientComplex k A M) ≅ normalizedPositiveQuotient k A M :=
-  HomologicalComplex.Hom.isoOfComponents (normalizedPositiveRestrictionLevelIso k A M) (by
-    intro i j h
-    change j + 1 = i at h
-    subst i
-    let S := ((ModuleCat.restrictScalars (algebraMap k A)).mapHomologicalComplex
-      (ComplexShape.down ℕ)).obj (algebraNormalizedPositiveQuotientComplex k A M)
-    let T := normalizedPositiveQuotient k A M
-    let f₁ : S.X (j + 1) →ₗ[k] T.X (j + 1) :=
-      (normalizedPositiveRestrictionLevelIso k A M (j + 1)).hom.hom
-    let f₀ : S.X j →ₗ[k] T.X j :=
-      (normalizedPositiveRestrictionLevelIso k A M j).hom.hom
-    let d : T.X (j + 1) →ₗ[k] T.X j := (T.d (j + 1) j).hom
-    let e : S.X (j + 1) →ₗ[k] S.X j := (S.d (j + 1) j).hom
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    change d (f₁ z) = f₀ (e z)
-    refine Quotient.inductionOn' z ?_
-    intro x
-    have hd : e ((algebraNormalizedPositiveRelations k A M (j + 1)).mkQ x) =
-        (algebraNormalizedPositiveRelations k A M j).mkQ (algebraNormalizedBoundary k A M j x) := by
-      change ((algebraNormalizedPositiveQuotientComplex k A M).d (j + 1) j).hom _ = _
-      dsimp only [algebraNormalizedPositiveQuotientComplex]
-      rw [ChainComplex.of_d]
-      rfl
-    have hf₁ : f₁ ((algebraNormalizedPositiveRelations k A M (j + 1)).mkQ x) =
-        (normalizedPositiveRelations k A M (j + 1)).mkQ x :=
-      normalizedPositiveRestrictionLevelIso_mk k A M (j + 1) x
-    have hf₀ : f₀ ((algebraNormalizedPositiveRelations k A M j).mkQ
-        (algebraNormalizedBoundary k A M j x)) =
-        (normalizedPositiveRelations k A M j).mkQ (algebraNormalizedBoundary k A M j x) :=
-      normalizedPositiveRestrictionLevelIso_mk k A M j (algebraNormalizedBoundary k A M j x)
-    have hd' : d ((normalizedPositiveRelations k A M (j + 1)).mkQ x) =
-        (normalizedPositiveRelations k A M j).mkQ (algebraNormalizedBoundary k A M j x) :=
-      normalizedPositiveQuotient_d_mk k A M j x
-    exact (congrArg d hf₁).trans
-      (hd'.trans (hf₀.symm.trans (congrArg f₀ hd.symm))))
+        (algebraNormalizedPositiveQuotientComplex k A M) ≅ normalizedPositiveQuotient k A M := by
+  let levelIso (n : ℕ) :
+    (ModuleCat.restrictScalars (algebraMap k A)).obj
+        ((algebraNormalizedPositiveQuotientComplex k A M).X n) ≅
+      (normalizedPositiveQuotient k A M).X n := by
+    let e :
+        ((M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) ⧸
+          algebraNormalizedPositiveRelations k A M n) ≃ₗ[k]
+        (normalizedPositiveQuotient k A M).X n :=
+      (Submodule.Quotient.restrictScalarsEquiv k
+        (algebraNormalizedPositiveRelations k A M n)).symm.trans
+          (Submodule.quotEquivOfEq _ _
+            (algebraNormalizedPositiveRelations_restrictScalars k A M n))
+    let f :
+        (ModuleCat.restrictScalars (algebraMap k A)).obj
+            ((algebraNormalizedPositiveQuotientComplex k A M).X n) ≃ₗ[k]
+          ModuleCat.of k
+            ((M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) ⧸
+              algebraNormalizedPositiveRelations k A M n) :=
+      { toFun := id
+        invFun := id
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl
+        map_add' := fun _ _ => rfl
+        map_smul' := fun r x => by
+          refine Quotient.inductionOn' x ?_
+          intro y
+          change (algebraNormalizedPositiveRelations k A M n).mkQ
+              ((algebraMap k A r) • y) =
+            (algebraNormalizedPositiveRelations k A M n).mkQ (r • y)
+          have h : (algebraMap k A r) • y = r • y := by
+            simpa only [Algebra.smul_def, mul_one, one_smul] using smul_assoc r (1 : A) y
+          exact congrArg (algebraNormalizedPositiveRelations k A M n).mkQ h }
+    exact (f.trans e).toModuleIso
+  have levelIso_mk (n : ℕ)
+    (x : M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) :
+    (levelIso n).hom.hom
+        ((algebraNormalizedPositiveRelations k A M n).mkQ x) =
+      (normalizedPositiveRelations k A M n).mkQ x := by
+    change Submodule.quotEquivOfEq _ _
+        (algebraNormalizedPositiveRelations_restrictScalars k A M n)
+        ((Submodule.Quotient.restrictScalarsEquiv k
+          (algebraNormalizedPositiveRelations k A M n)).symm (Submodule.Quotient.mk x)) = _
+    rw [Submodule.Quotient.restrictScalarsEquiv_symm_mk]
+    exact Submodule.quotEquivOfEq_mk _ _
+      (algebraNormalizedPositiveRelations_restrictScalars k A M n) x
+  refine HomologicalComplex.Hom.isoOfComponents levelIso ?_
+  intro i j h
+  change j + 1 = i at h
+  subst i
+  let S := ((ModuleCat.restrictScalars (algebraMap k A)).mapHomologicalComplex
+    (ComplexShape.down ℕ)).obj (algebraNormalizedPositiveQuotientComplex k A M)
+  let T := normalizedPositiveQuotient k A M
+  let f₁ : S.X (j + 1) →ₗ[k] T.X (j + 1) :=
+    (levelIso (j + 1)).hom.hom
+  let f₀ : S.X j →ₗ[k] T.X j :=
+    (levelIso j).hom.hom
+  let d : T.X (j + 1) →ₗ[k] T.X j := (T.d (j + 1) j).hom
+  let e : S.X (j + 1) →ₗ[k] S.X j := (S.d (j + 1) j).hom
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  change d (f₁ z) = f₀ (e z)
+  refine Quotient.inductionOn' z ?_
+  intro x
+  have hd : e ((algebraNormalizedPositiveRelations k A M (j + 1)).mkQ x) =
+      (algebraNormalizedPositiveRelations k A M j).mkQ (algebraNormalizedBoundary k A M j x) := by
+    change ((algebraNormalizedPositiveQuotientComplex k A M).d (j + 1) j).hom _ = _
+    dsimp only [algebraNormalizedPositiveQuotientComplex]
+    rw [ChainComplex.of_d]
+    rfl
+  have hf₁ : f₁ ((algebraNormalizedPositiveRelations k A M (j + 1)).mkQ x) =
+      (normalizedPositiveRelations k A M (j + 1)).mkQ x :=
+    levelIso_mk (j + 1) x
+  have hf₀ : f₀ ((algebraNormalizedPositiveRelations k A M j).mkQ
+      (algebraNormalizedBoundary k A M j x)) =
+      (normalizedPositiveRelations k A M j).mkQ (algebraNormalizedBoundary k A M j x) :=
+    levelIso_mk j (algebraNormalizedBoundary k A M j x)
+  have hd' : d ((normalizedPositiveRelations k A M (j + 1)).mkQ x) =
+      (normalizedPositiveRelations k A M j).mkQ (algebraNormalizedBoundary k A M j x) :=
+    normalizedPositiveQuotient_d_mk k A M j x
+  exact (congrArg d hf₁).trans
+    (hd'.trans (hf₀.symm.trans (congrArg f₀ hd.symm)))
 
 /-- Let k be a commutative ring, A a commutative k-algebra and M a left A-module with its induced
 k-action. Put V=A/(k·1), considered as a k-module, and C_n=M⊗_kV^{⊗n}. For x ∈ C_n, the degree-n
@@ -335,8 +380,10 @@ theorem algebraNormalizedPositiveQuotientRestrictionIso_hom_f_mk (n : ℕ)
     (x : M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) :
     ((algebraNormalizedPositiveQuotientRestrictionIso k A M).hom.f n).hom
         ((algebraNormalizedPositiveRelations k A M n).mkQ x) =
-      (normalizedPositiveRelations k A M n).mkQ x :=
-  normalizedPositiveRestrictionLevelIso_mk k A M n x
+      (normalizedPositiveRelations k A M n).mkQ x := by
+  change (normalizedPositiveRestrictionLevelIso k A M n).hom.hom
+    ((algebraNormalizedPositiveRelations k A M n).mkQ x) = _
+  exact normalizedPositiveRestrictionLevelIso_mk k A M n x
 
 /-- Let k be a commutative ring, A a commutative k-algebra and M a left A-module with its induced
 k-action. Put V=A/(k·1), considered as a k-module, and C_n=M⊗_kV^{⊗n}. Let U restrict scalars
@@ -361,6 +408,12 @@ theorem algebraPositiveNormalization_restrictScalars :
       (((algebraPositiveQuotientRestrictionIso k A M).hom.f n).hom z)
   refine Quotient.inductionOn' z ?_
   intro x
+  change ((algebraNormalizedPositiveQuotientRestrictionIso k A M).hom.f n).hom
+      (((algebraPositiveNormalization k A M).f n).hom
+        ((algebraPositiveRelations k A M n).mkQ x)) =
+    ((positiveQuotientNormalization k A M).f n).hom
+      (((algebraPositiveQuotientRestrictionIso k A M).hom.f n).hom
+        ((algebraPositiveRelations k A M n).mkQ x))
   rw [algebraPositiveNormalization_f_mkQ,
     algebraNormalizedPositiveQuotientRestrictionIso_hom_f_mk]
   have hRaw : ((algebraPositiveQuotientRestrictionIso k A M).hom.f n).hom
