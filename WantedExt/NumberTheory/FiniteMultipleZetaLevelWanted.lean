@@ -16,6 +16,8 @@ public import Mathlib.NumberTheory.Cyclotomic.Basic
 public import MathlibExt.NumberTheory.WieferichPrime
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelColoredFiniteMZVOneEqPowMulSumProd
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundBernoulliIffFiniteIInter
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatQuotientTwo
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundFermatQuotientIffFiniteIInter
 
 /-!
 # Regular primes, non-Wieferich primes and finite multiple zeta values of level `N`
@@ -111,22 +113,6 @@ Level N*, INTEGERS 24 (2024), Article A22, Theorem 2 (`integers-2024-A22-thm-2`)
 public theorem_wanted fermat_first_case_of_not_isWieferichPrime {p : ℕ} (hp : p.Prime)
     (hW : ¬ p.IsWieferichPrime) (x y z : ℤ) (hxyz : ¬ (p : ℤ) ∣ x * y * z) :
     x ^ p + y ^ p ≠ z ^ p
-
-/-- **Skula–Dobson–Ichimura congruence for the Fermat quotient of $2$.** Let $p$ be an odd prime
-and $N$ a positive integer with $p \nmid N$. Write $q_p(2) = (2^{p-1} - 1)/p$ for the Fermat
-quotient of $2$, and for integers $i \ge 0$ and $M \ge 1$ let $s_p(i, M) \in \mathbb{Z}/p\mathbb{Z}$
-be the sum of $m^{-1}$ over the integers $m$ with $0 < m < p$ and $ip/M < m < (i+1)p/M$. Then
-$(N + 1)\, q_p(2) \equiv -\sum_{0 \le j < N/2} s_p(2j, 2N) \pmod{p}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Theorem 3 (`integers-2024-A22-thm-3`). -/
-public theorem_wanted fermatQuotient_two_mul_eq_neg_sum {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hN : 0 < N) (hpN : ¬ p ∣ N) :
-    ((N + 1 : ℕ) : ZMod p) * (((2 ^ (p - 1) - 1) / p : ℕ) : ZMod p) =
-      -∑ j ∈ (Finset.range N).filter (fun j => 2 * j < N),
-        ∑ m ∈ (Finset.Ioo 0 p).filter
-            (fun m => 2 * j * p < 2 * N * m ∧ 2 * N * m < (2 * j + 1) * p),
-          ((m : ZMod p)⁻¹)
 
 /-- **A small odd $k$ with $p \nmid B_{p-k}$.** For every prime $p \ge 11$ there is an odd
 integer $k \ge 3$ such that $p$ does not divide the numerator of the Bernoulli number $B_{p-k}$
@@ -231,26 +217,6 @@ public theorem_wanted exists_finiteMZVColored_eq_sum_of_dvd {N M : ℕ} (hN : 0 
         ∀ᶠ p in atTop, p.Prime →
           finiteMZVColored p N k c = ∑ i, ((q i).num : ZMod p) * ((q i).den : ZMod p)⁻¹ *
             finiteMZVColored p M (k' i) (c' i)
-
-/-- **Criterion for a uniform bound on the least non-Wieferich base.** The following are
-equivalent:
-(a) there is a natural number $M$ such that for every odd prime $p$ there is an integer $N$ with
-$1 \le N \le M$, $p \nmid N$ and $p^2 \nmid N^{p-1} - 1$;
-(b) there is a natural number $M \ge 3$ such that only finitely many primes $p$ satisfy
-$p^2 \mid N^{p-1} - 1$ for every integer $N$ with $2 \le N \le M$.
-
-For $p \nmid N$ the condition $p^2 \nmid N^{p-1} - 1$ says that $p$ does not divide the Fermat
-quotient $q_p(N) = (N^{p-1} - 1)/p$, so (a) bounds, uniformly in $p$, the least such base $N$;
-(b) says that $\bigcap_{N=2}^{M} W(N)$ is finite, where $W(N)$ is the set of primes $p$ with
-$N^{p-1} \equiv 1 \pmod{p^2}$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Lemma 3 (`integers-2024-A22-lem-3`). -/
-public theorem_wanted exists_bound_fermatQuotient_iff_finite_iInter :
-    (∃ M : ℕ, ∀ p : ℕ, p.Prime → p ≠ 2 →
-        ∃ N, 1 ≤ N ∧ N ≤ M ∧ ¬ p ∣ N ∧ ¬ p ^ 2 ∣ N ^ (p - 1) - 1) ↔
-      ∃ M : ℕ, 3 ≤ M ∧
-        {p : ℕ | p.Prime ∧ ∀ N ∈ Finset.Icc 2 M, p ^ 2 ∣ N ^ (p - 1) - 1}.Finite
 
 /-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
 (i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not
