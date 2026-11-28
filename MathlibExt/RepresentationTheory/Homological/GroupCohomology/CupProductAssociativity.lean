@@ -160,7 +160,12 @@ theorem barCochainCupPairing_assoc
     rw [show HomologicalComplex.tensorHom (𝟙 (Rep.barComplex k G))
         (barComplexDiagonal G k) =
           Rep.barComplex k G ◁ barComplexDiagonal G k by rfl]
-    simpa only [Category.id_comp] using (barComplexDiagonal_assoc G k).symm
+    simp only [Category.id_comp]
+    change barComplexDiagonal G k ≫
+        (barComplexDiagonal G k ▷ Rep.barComplex k G) ≫
+        (α_ (Rep.barComplex k G) (Rep.barComplex k G) (Rep.barComplex k G)).hom =
+      barComplexDiagonal G k ≫ (Rep.barComplex k G ◁ barComplexDiagonal G k)
+    exact (barComplexDiagonal_assoc G k).symm
   · simp
 
 /-- Let `G` be a group, `k` a commutative ring, `A,B,D` representations, and `p,q,r : ℕ`. For the
