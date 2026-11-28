@@ -26,3 +26,4 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 - [Van Benthem's characterization theorem](van-benthem-characterisation.md)
 - [Modal logics of model change](modal-logics-of-model-change/README.md)
 - [Quantified modal logics](quantified-modal-logics/README.md)
+- [Unification and admissibility in modal logics](unification-and-admissibility/README.md)
