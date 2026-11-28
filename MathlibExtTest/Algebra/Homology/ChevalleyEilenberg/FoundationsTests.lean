@@ -96,6 +96,7 @@ section CoefficientAction
 private abbrev L := ℚ × ℚ
 local instance : LieRing L := LieRing.ofAssociativeRing
 local instance : LieAlgebra ℚ L := LieAlgebra.ofAssociativeAlgebra
+local instance : LieRing (Module.End ℚ ℚ) := LieRing.ofAssociativeRing
 
 private def representation : L →ₗ⁅ℚ⁆ Module.End ℚ ℚ :=
   ((Algebra.lsmul ℚ ℚ ℚ).comp (AlgHom.fst ℚ ℚ ℚ)).toLieHom
