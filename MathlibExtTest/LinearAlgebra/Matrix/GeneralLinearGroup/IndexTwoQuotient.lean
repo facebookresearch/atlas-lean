@@ -22,10 +22,11 @@ example (f : Multiplicative (ZMod 7) →* GL (Fin 2) (ZMod 3)) : ¬ Function.Sur
 
 -- The same for `GL₂(ℤ)` (`n = 0`, as `0 ∤ 4`).
 example {G : Type} [CommGroup G] (f : G →* GL (Fin 2) ℤ) : ¬ Function.Surjective f :=
-  not_surjective_of_isMulCommutative_of_index_le_two (by norm_num) ⊤
+  not_surjective_of_four_ne_zero_of_isMulCommutative_of_index_le_two (by norm_num) ⊤
     (by rw [Subgroup.index_top]; norm_num) f
 
--- A group with an abelian subgroup of index `2` (a group of dihedral type) does not surject onto `GL₂(ℤ/5ℤ)`.
+-- A group with an abelian subgroup of index `2` (a group of dihedral type) does not surject onto
+-- `GL₂(ℤ/5ℤ)`.
 example {G : Type} [Group G] (A : Subgroup G) [IsMulCommutative A] (hA : A.index = 2)
     (f : G →* GL (Fin 2) (ZMod 5)) : ¬ Function.Surjective f :=
   have : A.FiniteIndex := ⟨by omega⟩

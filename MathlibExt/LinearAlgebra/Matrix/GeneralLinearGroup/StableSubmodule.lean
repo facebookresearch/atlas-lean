@@ -19,9 +19,10 @@ import Mathlib.SetTheory.Cardinal.Finite
 
 For a field `K` and a finite index type `n`, the only subspaces of `n → K` that are stable under
 every invertible matrix are `⊥` and `⊤`
-(`Matrix.GeneralLinearGroup.eq_bot_or_eq_top_of_forall_mulVec_mem`). In particular, for a prime
-`p`, no subgroup of order `p` of `(ℤ/pℤ)²` is stable under `GL₂(ℤ/pℤ)`
-(`Matrix.GeneralLinearGroup.natCard_ne_of_forall_mulVec_mem`).
+(`Matrix.GeneralLinearGroup.submodule_eq_bot_or_eq_top_of_forall_mulVec_mem`). This generalizes
+`Matrix.GeneralLinearGroup.eq_bot_or_eq_top_of_forall_mulVec_mem`, the case of subgroups of
+`(ℤ/pℤ)²` for a prime `p`; the consequence that no subgroup of order `p` of `(ℤ/pℤ)²` is stable
+under `GL₂(ℤ/pℤ)` is `Matrix.GeneralLinearGroup.exists_mulVec_notMem_of_card_eq`.
 
 Gross uses both forms for the `p`-torsion `E_p` of an elliptic curve whose mod `p` Galois image
 is all of `GL₂(ℤ/pℤ)`: a stable line would put the Galois group in a Borel subgroup (proof of
@@ -72,8 +73,9 @@ private theorem exists_mulVec_eq_single {v : n → K} {i : n} (hv : v i ≠ 0) :
 
 /-- **Stable subspaces under `GL_n(K)`.** Let `K` be a field and `n` a finite type. If a subspace
 `W` of `n → K` satisfies `g *ᵥ x ∈ W` for every invertible matrix `g` and every `x ∈ W`, then
-`W = ⊥` or `W = ⊤`. -/
-theorem eq_bot_or_eq_top_of_forall_mulVec_mem (W : Submodule K (n → K))
+`W = ⊥` or `W = ⊤`. For `K = ℤ/pℤ` and `n = Fin 2` this is
+`Matrix.GeneralLinearGroup.eq_bot_or_eq_top_of_forall_mulVec_mem`, stated there for subgroups. -/
+theorem submodule_eq_bot_or_eq_top_of_forall_mulVec_mem (W : Submodule K (n → K))
     (hW : ∀ g : GL n K, ∀ x ∈ W, (g : Matrix n n K) *ᵥ x ∈ W) : W = ⊥ ∨ W = ⊤ := by
   by_cases hbot : W = ⊥
   · exact Or.inl hbot
@@ -101,30 +103,6 @@ theorem eq_bot_or_eq_top_of_forall_mulVec_mem (W : Submodule K (n → K))
   intro x _
   rw [← Finset.univ_sum_single x]
   exact W.sum_mem fun i _ => hsingle i (x i)
-
-/-- **No line of `(ℤ/pℤ)²` is stable under `GL₂(ℤ/pℤ)`.** Let `p` be a prime. If a subgroup `H`
-of `(ℤ/pℤ)²` satisfies `g *ᵥ x ∈ H` for every `g ∈ GL₂(ℤ/pℤ)` and every `x ∈ H`, then `H` does
-not have order `p`. -/
-theorem natCard_ne_of_forall_mulVec_mem {p : ℕ} [Fact p.Prime]
-    (H : AddSubgroup (Fin 2 → ZMod p))
-    (hH : ∀ g : GL (Fin 2) (ZMod p), ∀ x ∈ H, (g : Matrix (Fin 2) (Fin 2) (ZMod p)) *ᵥ x ∈ H) :
-    Nat.card H ≠ p := by
-  have hp := (Fact.out : p.Prime)
-  have hW : ∀ g : GL (Fin 2) (ZMod p), ∀ x ∈ AddSubgroup.toZModSubmodule p H,
-      (g : Matrix (Fin 2) (Fin 2) (ZMod p)) *ᵥ x ∈ AddSubgroup.toZModSubmodule p H :=
-    fun g x hx => (AddSubgroup.mem_toZModSubmodule p).mpr
-      (hH g x ((AddSubgroup.mem_toZModSubmodule p).mp hx))
-  rcases eq_bot_or_eq_top_of_forall_mulVec_mem (AddSubgroup.toZModSubmodule p H) hW with h | h
-  · have hH' : H = ⊥ := (AddSubgroup.toZModSubmodule p).injective (h.trans (map_bot _).symm)
-    subst hH'
-    rw [AddSubgroup.card_bot]
-    exact hp.one_lt.ne
-  · have hH' : H = ⊤ := (AddSubgroup.toZModSubmodule p).injective (h.trans (map_top _).symm)
-    subst hH'
-    rw [AddSubgroup.card_top, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-    intro h2
-    have : p ^ 2 = p ^ 1 := by rw [h2, pow_one]
-    exact absurd (Nat.pow_right_injective hp.two_le this) (by norm_num)
 
 end Matrix.GeneralLinearGroup
 
