@@ -25,5 +25,5 @@ None.
 ## Sources
 
 - Valentine Kabanets, Jin-Yi Cai, "Circuit Minimization Problem", *Proceedings of the 32nd Annual ACM Symposium on Theory of Computing (STOC)*, 2000, https://doi.org/10.1145/335305.335314 (Section 3.1, numbering of the full version dated 15 November 1999, ECCC TR99-045).
-- John Matthew Hitchcock, A. Pavan, "On the NP-Completeness of the Minimum Circuit Size Problem", *Foundations of Software Technology and Theoretical Computer Science (FSTTCS)*, 2015, https://doi.org/10.4230/LIPIcs.FSTTCS.2015.236 (Definitions 2.2, 2.6 and 2.7).
+- John Matthew Hitchcock, A. Pavan, "On the NP-Completeness of the Minimum Circuit Size Problem", *Foundations of Software Technology and Theoretical Computer Science (FSTTCS)*, 2015, https://doi.org/10.4230/LIPIcs.FSTTCS.2015.236 (the definition of $\ell$-large instances after Definition 2.1, and Definition 2.6).
 - Michael Saks, Rahul Santhanam, "Circuit Lower Bounds from NP-Hardness of MCSP Under Turing Reductions", *Computational Complexity Conference (CCC)*, 2020, https://doi.org/10.4230/LIPIcs.CCC.2020.26 (Definitions 5 and 6).
