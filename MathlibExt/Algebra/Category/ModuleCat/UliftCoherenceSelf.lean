@@ -37,7 +37,7 @@ universe ℓ t v u
 
 universe ℓ₁ v₁ u₁
 
-/-- Contained module lift is naturally the identity.
+/-- Let `R` be a ring. Contained module lift is naturally the identity.
 
 For module carriers in universe `max ℓ v`, the functor `uliftFunctor.{ℓ,max ℓ v} R` is
 naturally isomorphic to the identity. Each component is the module linear equivalence from
@@ -52,7 +52,7 @@ def uliftFunctorSelfIso (R : Type u₁) [Ring R] :
       intro x
       rfl)
 
-/-- Forward contained-lift comparison lowers a module element.
+/-- Let `R` be a ring. Forward contained-lift comparison lowers a module element.
 
 At a module `M : ModuleCat.{max ℓ v} R`, the forward comparison sends `x : ULift.{ℓ} M` to
 `x.down`. -/
@@ -60,20 +60,20 @@ theorem uliftFunctorSelfIso_hom_app_apply (R : Type u) [Ring R]
     (M : ModuleCat.{max ℓ v} R) (x : ULift.{ℓ} M) :
     ((uliftFunctorSelfIso.{ℓ, v} R).hom.app M).hom x = x.down := rfl
 
-/-- Inverse contained-lift comparison lifts a module element.
+/-- Let `R` be a ring. Inverse contained-lift comparison lifts a module element.
 
 At a module `M : ModuleCat.{max ℓ v} R`, the inverse comparison sends `x : M` to `ULift.up x`. -/
 theorem uliftFunctorSelfIso_inv_app_apply (R : Type u) [Ring R]
     (M : ModuleCat.{max ℓ v} R) (x : M) :
     ((uliftFunctorSelfIso.{ℓ, v} R).inv.app M).hom x = ULift.up x := rfl
 
-/-- Contained-lift comparison at zero agrees with the zero-lift isomorphism.
+/-- Let `R` be a ring. Contained-lift comparison at zero agrees with the zero-lift isomorphism.
 
 For lift level zero, `uliftFunctorSelfIso.{0,v} R` equals `uliftFunctorZeroIso.{v} R`. -/
 theorem uliftFunctorSelfIso_zero (R : Type u) [Ring R] :
     uliftFunctorSelfIso.{0, v} R = uliftFunctorZeroIso.{v} R := rfl
 
-/-- Contained-lift comparisons commute with nested-lift flattening.
+/-- Let `R` be a ring. Contained-lift comparisons commute with nested-lift flattening.
 
 For a module in universe `max ℓ t v`, flattening lifts by `ℓ` and `t` and then applying the
 self-lift comparison equals applying the lift-by-`t` image of the inner self comparison and

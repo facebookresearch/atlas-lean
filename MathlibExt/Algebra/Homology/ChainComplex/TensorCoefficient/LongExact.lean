@@ -165,8 +165,9 @@ theorem connecting_naturality_complex
     (shortExact R K hK S hS) (shortExact R L hL S hS) (n + 1) n rfl
 
 /-- For a commutative ring R, an ℕ-chain complex K, and a short exact coefficient
-sequence S₁ → S₂ →^g S₃, the induced map H₀(S₂⊗K) → H₀(S₃⊗K) is an epimorphism. The connective
-homology sequence therefore ends in H₀(S₃⊗K) → 0. -/
+sequence S₁ → S₂ →^g S₃, the induced map H₀(S₂⊗K) → H₀(S₃⊗K) is an epimorphism. If tensoring
+gives a short exact sequence of complexes (in particular, if every Kᵢ is flat), this is the
+last epimorphism of its long exact homology sequence. -/
 theorem homologyMap_zero_epi
     (S : ShortComplex (ModuleCat.{t} R)) (hS : S.ShortExact) :
     Epi ((homologyFunctor R K 0).map S.g) := by
