@@ -1,0 +1,194 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Databases.InclusionDependencies
+public import Mathlib.Logic.Function.Basic
+
+/-!
+# The chase for functional dependencies on sets of atoms
+
+An atom set is a finite instance of a relational schema, with constants `C` and variables `V`
+tagged by `Sum`. Constants precede variables, and variables are compared in a fixed linear order.
+The order among constants does not matter: distinct constants conflict and equal entries are not
+applicable. For the encoded case, take variables to be bit strings `List Bool` in lexicographic
+order: comparison inspects at most the common prefix and the first difference or end of input.
+The definitions abstract over the variable order and do not assert a time bound for an arbitrary
+order or for the chase itself.
+
+A step checks row agreement on the left side and disagreement at **one** right-side attribute.
+This implements the singleton decomposition of arbitrary right sides, including the vacuous empty
+right side. A replacement acts on every row of every relation; failure is not an empty instance.
+Finite runs may stop early, while `Sequence` must end at failure or at a state with no applicable
+step. `InfiniteRun` describes a candidate infinite run without asserting one exists. A successful
+sequence gives its own composition of replacements. A canonical result requires existence and
+uniqueness of a completed outcome; termination and uniqueness are not used to define the chase.
+
+## References
+
+* Marcelo Arenas, Pablo Barceló, Leonid Libkin, Wim Martens and Andreas Pieris,
+  *Database Theory: Querying Data*, preliminary version of August 19, 2022,
+  <https://github.com/pdm-book/community>, Definitions 10.2 and 10.3 (p. 70),
+  Definition 10.5 and the definition of the chase homomorphism (pp. 71–73).
+  We use the singleton-right-side form of their step.
+-/
+
+@[expose] public section
+
+namespace Cslib.Databases.FDChase
+
+/-- **Finite atom sets.** On a relational schema `S`, a set of atoms is an instance with finite
+extents and terms in `C ⊕ V`; the left tag is a constant and the right tag a variable. Empty
+extents are allowed. -/
+abbrev AtomSet (S : RelationalSchema) (C V : Type*) :=
+  {I : S.Instance (C ⊕ V) // I.IsFinite}
+
+variable {S : RelationalSchema} {C V : Type*}
+
+/-- **Image of an atom set under a term map.** Apply `h` to each entry of each row of each
+relation of a finite instance `I`, keeping relation names and discarding duplicate rows. -/
+def mapTerms (h : C ⊕ V → C ⊕ V) (I : AtomSet S C V) : AtomSet S C V :=
+  ⟨fun R => (fun t => h ∘ t) '' I.val R, fun R => (I.property R).image _⟩
+
+variable [LinearOrder V]
+
+/-- **One variable replacement.** For a variable `x` in a linearly ordered type `V`, the
+replacement `(x, t)` sends `x` to the term `t`, fixing all other variables and all constants.
+Only decidable equality on `V` is used. -/
+def replace (p : V × (C ⊕ V)) : C ⊕ V → C ⊕ V :=
+  Sum.elim Sum.inl (Function.update Sum.inr p.1 p.2)
+
+/-- **Action at a disagreeing position.** For a linearly ordered variable type `V`, a pair of
+entries triggers failure (`none`) if both are constants. A mixed pair sends the variable to
+the constant, and a pair of variables sends the larger variable to the smaller one. This
+computation is used only on unequal entries by `Step`. -/
+def replacementOf (a b : C ⊕ V) : Option (V × (C ⊕ V)) :=
+  match a, b with
+  | .inl _, .inl _ => none
+  | .inl c, .inr x | .inr x, .inl c => some (x, .inl c)
+  | .inr x, .inr y => some (max x y, .inr (min x y))
+
+/-- **One functional-dependency chase step.** On a finite atom set `I` with linearly ordered
+variables, choose a relation `R`, a dependency `f ∈ deps R`, one column `i ∈ f.rhs`, and two
+rows of `R` agreeing on `f.lhs` but differing at `i`. The chosen column alone determines the
+label: `none` for distinct constants, or `some (x, t)` for the larger term (a variable `x`)
+and smaller term `t` in the constants-first order. A `some` label acts on the entire instance
+by `mapTerms (replace (x, t))`; a `none` label has no instance as its result. -/
+def Step (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V)
+    (p : Option (V × (C ⊕ V))) : Prop :=
+  ∃ (R : S.Name) (f : FD (S.Attr R)), f ∈ deps R ∧
+    ∃ i ∈ f.rhs, ∃ u ∈ I.val R, ∃ v ∈ I.val R,
+      (∀ j ∈ f.lhs, u j = v j) ∧ u i ≠ v i ∧ p = replacementOf (u i) (v i)
+
+/-- **No applicable functional dependency.** A finite atom set with linearly ordered variables
+admits no step (including failure) exactly when every dependency holds on the extent of its
+relation, with variables read as ordinary values. -/
+theorem no_step_iff (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V) :
+    (¬ ∃ p, Step deps I p) ↔ ∀ R, ∀ f ∈ deps R, f.HoldsIn (I.val R) := by
+  constructor
+  · intro h R f hf u hu v hv huv i hi
+    by_contra hne
+    exact h ⟨_, R, f, hf, i, hi, u, hu, v, hv, huv, hne, rfl⟩
+  · rintro h ⟨_, R, f, hf, i, hi, u, hu, v, hv, huv, hne, _⟩
+    exact hne (h R f hf u hu v hv huv i hi)
+
+/-- **Finite run of the functional-dependency chase.** From a finite atom set, list the
+non-failing replacements in execution order, applying each to the whole current atom set.
+`some J` stops at `J` (whether saturated or not); `none` requires one final failing step,
+not listed as a replacement. The empty list with outcome `some I` takes no steps from `I`.
+Steps use the given linear order on variables with constants preceding them. -/
+inductive Run (deps : (R : S.Name) → Set (FD (S.Attr R))) :
+    AtomSet S C V → List (V × (C ⊕ V)) → Option (AtomSet S C V) → Prop
+  | nil (I) : Run deps I [] (some I)
+  | fail {I} : Step deps I none → Run deps I [] none
+  | next {I p ps outcome} : Step deps I (some p) → Run deps (mapTerms (replace p) I) ps outcome →
+      Run deps I (p :: ps) outcome
+
+/-- **Infinite run of the functional-dependency chase.** A stream of finite atom sets starts
+at `I`, and for every index the indicated replacement must be an applicable non-failing step
+whose image is the next state. As for finite runs, variables are linearly ordered and constants
+come first. Failure cannot occur in an infinite run. -/
+def InfiniteRun (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V)
+    (states : ℕ → AtomSet S C V) (replacements : ℕ → V × (C ⊕ V)) : Prop :=
+  states 0 = I ∧ ∀ n, Step deps (states n) (some (replacements n)) ∧
+    states (n + 1) = mapTerms (replace (replacements n)) (states n)
+
+/-- **The chase for functional dependencies on sets of atoms.** Given a finite atom set `I`, a
+set of dependencies `deps` on its schema and a linear order on variables, a chase sequence is a
+finite run from `I` with its replacements in execution order. Each application uses a single
+right-side column and replaces the larger term throughout the instance, with every constant
+preceding every variable. The sequence is failing when it ends with an attempted
+identification of distinct constants (`none`), or successful when it ends at an atom set with
+no applicable dependency (`some J`). A zero-step run is a chase sequence exactly when its input
+is already saturated. The order is abstract; lexicographic comparison of bit-string encodings
+is the polynomial-time comparison convention in the encoded case.
+
+See Marcelo Arenas, Pablo Barceló, Leonid Libkin, Wim Martens and Andreas Pieris,
+*Database Theory: Querying Data*, preliminary version of August 19, 2022, Definition 10.5
+and the preceding discussion (pp. 71–72), with right sides split into singletons. -/
+structure Sequence (deps : (R : S.Name) → Set (FD (S.Attr R))) (I : AtomSet S C V) where
+  /-- The replacements, in execution order, before any final failure. -/
+  replacements : List (V × (C ⊕ V))
+  /-- The final atom set, or `none` if the last step failed. -/
+  outcome : Option (AtomSet S C V)
+  /-- The replacements and outcome form a finite run from `I`. -/
+  run : Run deps I replacements outcome
+  /-- If the run did not fail, no step is applicable in the final atom set. -/
+  saturated : ∀ J, outcome = some J → ¬ ∃ p, Step deps J p
+
+variable {deps : (R : S.Name) → Set (FD (S.Attr R))} {I : AtomSet S C V}
+
+/-- **Chase homomorphism of a successful sequence.** Compose the replacements of the indicated
+successful sequence in execution order (first replacement applied first); take the identity
+for an empty list. The map acts on all tagged terms, not just those occurring in `I`.
+See *Database Theory: Querying Data*, preliminary version of August 19, 2022, p. 73. -/
+def Sequence.hom (s : Sequence deps I) {J : AtomSet S C V}
+    (_ : s.outcome = some J) : C ⊕ V → C ⊕ V :=
+  s.replacements.foldr (fun p h => h ∘ replace p) id
+
+private theorem map_foldr_eq_of_run {ps : List (V × (C ⊕ V))} {outcome : Option (AtomSet S C V)}
+    (h : Run deps I ps outcome) :
+    ∀ J, outcome = some J → mapTerms (ps.foldr (fun p g => g ∘ replace p) id) I = J := by
+  induction h with
+  | nil I =>
+    intro J h
+    cases h
+    apply Subtype.ext
+    funext R
+    change (fun t => t) '' I.val R = I.val R
+    exact Set.image_id _
+  | fail _ => simp
+  | @next I p ps outcome _ _ ih =>
+    intro J h
+    rw [← ih J h]
+    apply Subtype.ext
+    funext R
+    let g := ps.foldr (fun p g => g ∘ replace p) id
+    exact (Set.image_image (fun t : S.Attr R → C ⊕ V => g ∘ t)
+      (fun t => replace p ∘ t) (I.val R)).symm
+
+/-- **Image of a successful chase homomorphism.** For any successful sequence of the
+functional-dependency chase, mapping the finite input instance by that sequence's composed
+replacements gives its final atom set. In particular, if two sequences have the same successful
+outcome, their maps have the same image on the input, without asserting equality on terms. -/
+theorem Sequence.map_hom (s : Sequence deps I) {J : AtomSet S C V} (h : s.outcome = some J) :
+    mapTerms (s.hom h) I = J :=
+  map_foldr_eq_of_run s.run J h
+
+/-- **The unique outcome of the functional-dependency chase.** If there is a completed
+sequence from the given finite atom set under `deps` and all completed sequences have the same
+outcome, `result` selects that common outcome. It is `none` for failure or `some J` for a
+saturated atom set `J`; a successful homomorphism still belongs to a particular sequence.
+See *Database Theory: Querying Data*, preliminary version of August 19, 2022, p. 73,
+the paragraph after Lemma 10.7. -/
+noncomputable def result
+    (h : ∃! outcome, ∃ s : Sequence deps I, s.outcome = outcome) : Option (AtomSet S C V) :=
+  Classical.choose h
+
+end Cslib.Databases.FDChase
