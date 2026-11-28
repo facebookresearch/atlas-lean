@@ -15,9 +15,10 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Inverse probability weighting equals standardization
 
-For finitely many covariate values, the inverse-probability-weighted mean of an observed
-outcome in a treatment arm equals its standardized mean. Only positivity of that arm's
-propensity in strata of positive mass is required for this observed-law identity.
+Under a probability law, the inverse-probability-weighted mean of an integrable outcome
+for a measurable treatment event equals its standardized mean. The covariate is measurable
+and takes values in a finite set with measurable singletons. The treatment propensity must
+be positive on each stratum of positive mass; no conditional exchangeability is needed.
 -/
 
 @[expose] public section
@@ -28,8 +29,9 @@ open MeasureTheory ProbabilityTheory
 
 /-- **Inverse probability weighting equals standardization** (Hernán and Robins,
 *Causal Inference: What If*, Technical Point 2.3). Let `μ` be a probability measure, `T` a
-measurable event, `X` a finitely-valued measurable covariate and `Y` an integrable observed
-outcome. If `e(x) = P(T | X = x)` is positive on every stratum of positive mass, then
+measurable event, `X` a measurable covariate taking values in a finite set with measurable
+singletons, and `Y` an integrable observed outcome. If `e(x) = P(T | X = x)` is positive
+on every stratum of positive mass, then
 `1_T Y / e(X)` is integrable and its mean is `∑ x, P(X = x) E[Y | T, X = x]`, with each
 conditional mean taken under the corresponding conditional measure. Null strata contribute
 zero; no conditional exchangeability or upper bound strictly below one for `e` is needed. -/
