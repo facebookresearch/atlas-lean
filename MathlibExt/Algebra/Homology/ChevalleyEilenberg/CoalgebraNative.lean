@@ -12,6 +12,7 @@ Author: @toskua
 module
 
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Coalgebra
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Canonical
 public import MathlibExt.LinearAlgebra.ExteriorAlgebra.CoalgebraGraded
 public import MathlibExt.Algebra.Homology.TensorDifferentialDownNat
@@ -668,7 +669,7 @@ theorem nativeComplexCoaug_comul :
     let r₁ := (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 0
       (ModuleCat.of R (ULift.{v} R))).inv.hom (ULift.up (1 : R))
     have ht := congrArg (fun f => f.hom (r₁ ⊗ₜ[R] r))
-      (HomologicalComplex.ιTensorObj_tensorHom (nativeComplexCoaug R L) (nativeComplexCoaug R L)
+      (HomologicalComplex.ι_tensorHom (nativeComplexCoaug R L) (nativeComplexCoaug R L)
         0 0 0 rfl)
     have hr := congrArg (fun f => f.hom
         (((nativeComplexCoaug R L).f 0).hom r₁ ⊗ₜ[R] ((nativeComplexCoaug R L).f 0).hom r))
