@@ -10,6 +10,7 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.ExactSequence
 public import MathlibExt.Algebra.Homology.ShortComplex.ChangeObjects
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum
 
@@ -106,7 +107,7 @@ example : kernelOne ≠ 0 := by
   intro h
   have hx := congrArg (kernel.ι (sequence.fourArrowMap 3)).hom h
   rw [right_value, map_zero] at hx
-  norm_num at hx
+  exact (by decide : (1 : ℤ) ≠ 0) hx
 
 private def sequenceMap : sequence ⟶ sequence := (3 : ℤ) • 𝟙 sequence
 private abbrev clipMap :=
@@ -128,7 +129,7 @@ example : clipMap.τ₁ quotientOne = (3 : ℤ) • quotientOne := by
         sequenceMap sequence_complex sequence_complex)) (1 : ℤ)
   change clipMap.τ₁ quotientOne =
     (cokernel.π (sequence.fourArrowMap 0)).hom ((3 : ℤ) • (1 : ℤ)) at h
-  simpa only [map_smul, quotientOne] using h
+  exact h.trans ((cokernel.π (sequence.fourArrowMap 0)).hom.map_smul (3 : ℤ) (1 : ℤ))
 
 private def swapCoordinates : P ≅ P :=
   (LinearEquiv.prodComm ℤ ℤ ℤ).toModuleIso

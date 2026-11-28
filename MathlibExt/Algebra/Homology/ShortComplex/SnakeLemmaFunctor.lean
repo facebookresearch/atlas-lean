@@ -92,9 +92,11 @@ private theorem mapExactFunctorκ_φ₂ (S : SnakeInput C) (F : C ⥤ D)
     [PreservesFiniteColimits F] :
     pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₂ = F.map S.φ₂ := by
   have hfst := pullbackComparison_comp_fst F S.L₁.g S.v₀₁.τ₃
-  have hv : (S.mapExactFunctor F).v₁₂.τ₂ = F.map S.v₁₂.τ₂ := rfl
-  unfold φ₂
-  rw [← Category.assoc, hfst, hv, ← F.map_comp]
+  change pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
+      (pullback.fst (F.map S.L₁.g) (F.map S.v₀₁.τ₃) ≫ F.map S.v₁₂.τ₂) =
+    F.map (pullback.fst S.L₁.g S.v₀₁.τ₃ ≫ S.v₁₂.τ₂)
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (fun f => f ≫ F.map S.v₁₂.τ₂) hfst).trans (F.map_comp _ _).symm)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem mapExactFunctorκ_φ₁ (S : SnakeInput C) (F : C ⥤ D)
@@ -141,7 +143,11 @@ theorem mapExactFunctor_δ (S : SnakeInput C) (F : C ⥤ D)
         rw [Category.assoc]
     _ = pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
         ((S.mapExactFunctor F).φ₁ ≫ (S.mapExactFunctor F).v₂₃.τ₁) := by
-        rw [snd_δ]
+        change pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
+            (pullback.snd (S.mapExactFunctor F).L₁.g (S.mapExactFunctor F).v₀₁.τ₃ ≫
+              (S.mapExactFunctor F).δ) = _
+        exact congrArg (fun f => pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ f)
+          (S.mapExactFunctor F).snd_δ
     _ = (pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₁) ≫
         (S.mapExactFunctor F).v₂₃.τ₁ := by
         rw [← Category.assoc]
