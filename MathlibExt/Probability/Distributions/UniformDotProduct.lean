@@ -40,8 +40,9 @@ namespace MetaMathlibExt
 
 variable {ι F : Type*} [Fintype ι] [Field F] {d : ι → F} {i₀ : ι}
 
-/-- Restrict a vector in the fiber of `t` to the coordinates other than `i₀`. The inverse
-fills in `i₀` by solving the dot product equation using the nonzero weight `d i₀`. -/
+/-- For vectors indexed by a finite type over a field `F`, restrict a vector in the dot product
+fiber of `t` to the coordinates other than `i₀`. The inverse fills in `i₀` by solving the dot
+product equation using the nonzero weight `d i₀`. -/
 @[expose] noncomputable def dotProductFiberEquiv (hd : d i₀ ≠ 0) (t : F) :
     {r : ι → F // r ⬝ᵥ d = t} ≃ ({i : ι // i ≠ i₀} → F) := by
   classical
@@ -77,7 +78,8 @@ fills in `i₀` by solving the dot product equation using the nonzero weight `d 
       exact ((eq_div_iff_mul_eq hd).2 (eq_sub_of_add_eq hr)).symm
     · simp [fill, hi]
 
-/-- Every fiber of a dot product with a nonzero weight vector has `|F| ^ (|ι| - 1)` elements. -/
+/-- On vectors indexed by a finite type over a finite field `F`, a dot product with a nonzero
+weight vector has `|F| ^ (|ι| - 1)` elements in each fiber. -/
 theorem card_dotProduct_fiber [Fintype F] (hd : d i₀ ≠ 0) (t : F) :
     Nat.card {r : ι → F // r ⬝ᵥ d = t} = Fintype.card F ^ (Fintype.card ι - 1) := by
   classical
@@ -86,8 +88,9 @@ theorem card_dotProduct_fiber [Fintype F] (hd : d i₀ ≠ 0) (t : F) :
 
 variable [Fintype F] [DecidableEq ι] [MeasurableSpace F] [MeasurableSingletonClass F]
 
-/-- Under the uniform law on vectors, a dot product with a nonzero weight vector equals any
-fixed target (including zero) with probability `1 / |F|`. -/
+/-- For a finite index type and a finite field `F` with measurable singletons, the uniform
+vector law gives probability `1 / |F|` to every fixed target of the dot product with a
+nonzero weight vector, including the target zero. -/
 theorem uniformOfFinset_dotProduct_eq (hd : d i₀ ≠ 0) (t : F) :
     Measure.uniformOfFinset (Finset.univ : Finset (ι → F)) {r | r ⬝ᵥ d = t} =
       (Fintype.card F : ℝ≥0∞)⁻¹ := by
@@ -106,8 +109,9 @@ theorem uniformOfFinset_dotProduct_eq (hd : d i₀ ≠ 0) (t : F) :
     ENNReal.mul_div_mul_left 1 (Fintype.card F : ℝ≥0∞)
       (ENNReal.pow_ne_zero hF _) (ENNReal.pow_ne_top hF')
 
-/-- The dot product with a weight vector having a nonzero coordinate sends the uniform measure
-on all vectors to the uniform measure on the field. -/
+/-- For a finite index type and a finite field `F` with measurable singletons, the dot
+product with a nonzero weight vector sends the uniform measure on vectors to the uniform
+measure on `F`. -/
 theorem map_uniformOfFinset_dotProduct (hd : d i₀ ≠ 0) :
     (Measure.uniformOfFinset (Finset.univ : Finset (ι → F))).map (fun r ↦ r ⬝ᵥ d) =
       Measure.uniformOfFinset (Finset.univ : Finset F) := by
