@@ -20,17 +20,17 @@ open Cslib Cslib.LTS Cslib.LTS.UntimedAutomaton
 
 -- A silent step between distinct states violates determinism, even with a unique start.
 private def silent : UntimedAutomaton Bool Bool where
-  lts := ⟨fun _ label _ => label = none⟩
+  Tr _ label _ := label = none
   start := {false}
   start_nonempty := ⟨false, rfl⟩
 
 example : silent.Move true [] false :=
-  ⟨[none], .stepL rfl .refl, rfl⟩
+  .τ (.single rfl)
 
 example : ¬silent.Deterministic := by
   intro h
-  have hstay : silent.Move false [] false := ⟨[], .refl, rfl⟩
-  have hleave : silent.Move false [] true := ⟨[none], .stepL rfl .refl, rfl⟩
+  have hstay : silent.Move false [] false := .τ .refl
+  have hleave : silent.Move false [] true := .τ (.single rfl)
   exact Bool.false_ne_true (h.2 false [] hstay hleave)
 
 example : silent.FiniteInvisibleNondeterminism :=
@@ -39,7 +39,7 @@ example : silent.FiniteInvisibleNondeterminism :=
 -- A singleton start set alone does not give finite invisible nondeterminism: all natural
 -- numbers can be reached from 0 by a single silent step.
 private def silentFan : UntimedAutomaton ℕ Bool where
-  lts := ⟨fun _ label _ => label = none⟩
+  Tr _ label _ := label = none
   start := {0}
   start_nonempty := ⟨0, rfl⟩
 
@@ -49,7 +49,7 @@ example : ¬silentFan.FiniteInvisibleNondeterminism := by
   apply hinf
   apply (h.2 0 []).subset
   intro n _
-  exact ⟨[none], .stepL rfl .refl, rfl⟩
+  exact .τ (.single rfl)
 
 -- Distinct intermediate states distinguish executions, even when their start, end, full
 -- label list, and hence visible trace agree.
@@ -64,7 +64,7 @@ example : ¬silent.IsForest := by
   exact hne (he₁.trans he₂.symm)
 
 private def stopped : UntimedAutomaton Unit Bool where
-  lts := ⟨fun _ _ _ => False⟩
+  Tr _ _ _ := False
   start := {()}
   start_nonempty := ⟨(), rfl⟩
 
@@ -75,25 +75,30 @@ example : stopped.IsForest := by
   rintro ⟨⟩
   refine ⟨((), [], [()]), ⟨rfl, .refl _⟩, ?_⟩
   rintro ⟨⟨⟩, labels, states⟩ ⟨_, hexec⟩
-  change stopped.lts.Execution () labels () states at hexec
+  change stopped.toLTS.Execution () labels () states at hexec
   cases hexec with
   | refl => rfl
   | stepL hstep _ => exact hstep.elim
 
 example : [] ∈ stopped.finiteTraces :=
-  ⟨(), rfl, (), [], .refl, rfl⟩
+  stopped.mem_finiteTraces_iff.mpr ⟨(), rfl, (), [], rfl, .refl⟩
 
 -- A finite execution with a silent step between two actions keeps their order.
 private def path : UntimedAutomaton ℕ Bool where
-  lts := ⟨fun s label t => (s = 0 ∧ label = some false ∧ t = 1) ∨
-    (s = 1 ∧ label = none ∧ t = 2) ∨ (s = 2 ∧ label = some true ∧ t = 3)⟩
+  Tr s label t := (s = 0 ∧ label = some false ∧ t = 1) ∨
+    (s = 1 ∧ label = none ∧ t = 2) ∨ (s = 2 ∧ label = some true ∧ t = 3)
   start := {0}
   start_nonempty := ⟨0, rfl⟩
 
+private theorem path_steps : path.toLTS.MTr 0 [some false, none, some true] 3 :=
+  .stepL (Or.inl ⟨rfl, rfl, rfl⟩) (.stepL (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))
+    (.stepL (Or.inr (Or.inr ⟨rfl, rfl, rfl⟩)) .refl))
+
 example : [false, true] ∈ path.finiteTraces :=
-  ⟨0, rfl, 3, [some false, none, some true],
-    .stepL (Or.inl ⟨rfl, rfl, rfl⟩) (.stepL (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))
-      (.stepL (Or.inr (Or.inr ⟨rfl, rfl, rfl⟩)) .refl)), rfl⟩
+  path.mem_finiteTraces_iff.mpr ⟨0, rfl, 3, [some false, none, some true], rfl, path_steps⟩
+
+example : path.Move 0 [false, true] 3 :=
+  path.move_iff_exists_mTr.mpr ⟨[some false, none, some true], rfl, path_steps⟩
 
 private def quiet : ωSequence (Option Bool) := ⟨fun _ => none⟩
 
@@ -153,26 +158,26 @@ example : ¬OmegaTrace alternating (.inl []) := by
 -- A client uses the public trace lemma with an infinite execution having only two
 -- external actions. Its trace is finite, not an infinite word padded with silent labels.
 private def allLabels : UntimedAutomaton Unit Bool where
-  lts := ⟨fun _ _ _ => True⟩
+  Tr _ _ _ := True
   start := {()}
   start_nonempty := ⟨(), rfl⟩
 
 example : Sum.inl [false, true] ∈ allLabels.traces :=
-  allLabels.omegaTrace_mem_traces (ss := ⟨fun _ => ()⟩) rfl (fun _ => trivial)
+  allLabels.omegaTrace_mem_traces (ss := ⟨fun _ => ()⟩) ⟨rfl, fun _ => trivial⟩
     eventuallyQuiet_trace
 
 private def visibleLoop : UntimedAutomaton Unit Bool where
-  lts := ⟨fun _ label _ => label = some true⟩
+  Tr _ label _ := label = some true
   start := {()}
   start_nonempty := ⟨(), rfl⟩
 
 private def countdown : UntimedAutomaton ℕ Bool where
-  lts := ⟨fun s label t => s = t + 1 ∧ label = some true⟩
+  Tr s label t := s = t + 1 ∧ label = some true
   start := Set.univ
   start_nonempty := ⟨0, trivial⟩
 
 private theorem countdown_steps {s t : Unit} {labels : List (Option Bool)}
-    (h : visibleLoop.lts.MTr s labels t) : countdown.lts.MTr labels.length labels 0 := by
+    (h : visibleLoop.toLTS.MTr s labels t) : countdown.toLTS.MTr labels.length labels 0 := by
   induction h with
   | refl => exact .refl
   | stepL hstep _ ih => exact .stepL ⟨rfl, hstep⟩ ih
@@ -180,20 +185,22 @@ private theorem countdown_steps {s t : Unit} {labels : List (Option Bool)}
 -- These automata have the indicated finite-trace inclusion, but only the loop has an
 -- infinite visible trace: each countdown execution consumes one unit of a finite budget.
 example : visibleLoop.FiniteTraceLE countdown := by
-  rintro β ⟨s, _, t, labels, hpath, hβ⟩
-  exact ⟨labels.length, trivial, 0, labels, countdown_steps hpath, hβ⟩
+  intro β h
+  obtain ⟨s, _, t, labels, hβ, hpath⟩ := visibleLoop.mem_finiteTraces_iff.mp h
+  exact countdown.mem_finiteTraces_iff.mpr
+    ⟨labels.length, trivial, 0, labels, hβ, countdown_steps hpath⟩
 
 example : ¬visibleLoop.TraceLE countdown := by
   intro h
   have hloop : Sum.inr (⟨fun _ => true⟩ : ωSequence Bool) ∈ visibleLoop.traces := by
-    refine ⟨⟨fun _ => ()⟩, ⟨fun _ => some true⟩, rfl, fun _ => rfl, ?_⟩
+    refine ⟨⟨fun _ => ()⟩, ⟨fun _ => some true⟩, ⟨⟨rfl, fun _ => rfl⟩⟩, ?_⟩
     exact ⟨id, strictMono_id, fun _ => rfl, fun j _ => ⟨j, rfl⟩⟩
-  obtain ⟨ss, labels, _, hexec, _⟩ := h hloop
+  obtain ⟨ss, labels, ⟨run⟩, _⟩ := h hloop
   have hbudget (i : ℕ) : ss i + i = ss 0 := by
     induction i with
     | zero => simp
     | succ i ih =>
-        have hstep : ss i = ss (i + 1) + 1 := (hexec i).1
+        have hstep : ss i = ss (i + 1) + 1 := (run.trans i).1
         omega
   have := hbudget (ss 0 + 1)
   omega
