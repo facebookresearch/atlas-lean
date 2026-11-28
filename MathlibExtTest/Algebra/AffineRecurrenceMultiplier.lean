@@ -9,9 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.AffineRecurrenceMultiplier
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Tests for affine recurrences by the size of the multiplier
