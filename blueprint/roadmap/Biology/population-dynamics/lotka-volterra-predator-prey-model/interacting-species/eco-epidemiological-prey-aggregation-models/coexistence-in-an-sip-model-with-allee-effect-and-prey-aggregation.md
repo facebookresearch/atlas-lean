@@ -11,7 +11,7 @@ $$\begin{aligned}
 with all parameters other than $L$ positive, an Allee threshold $-K < L < K$ (a weak Allee effect for $L \le 0$, a strong one for $0 < L < K$), and an aggregation exponent $0 < r < 1$: susceptible prey form herds, so only a sublinear amount $S^r$ is exposed to predation. Infected prey do not reproduce and are caught at rate $d_1 P$.
 
 **Theorem.**
-1. Solutions with nonnegative initial data remain nonnegative. For a weak Allee effect ($-K < L \le 0$), if $d_0 \ge d_2$ and $d_1 \ge d_3$, solutions with nonnegative initial data are uniformly bounded: with $0 < \mu \le \min\{a_1, a_2\}$ and $Q = \sup_{S \ge 0}\big[a_0 S(1 - S/K)(S - L) + \mu S\big] < \infty$, $\limsup_{t\to\infty}\,(S + I + P)(t) \le Q/\mu$. For a strong Allee effect ($0 < L < K$) this boundedness **fails**, whatever the $d_i$: the invariant face $\{P = 0\}$ contains solutions with $I(t) \to \infty$ exponentially (see the correction below).
+1. Solutions with nonnegative initial data remain nonnegative. For a weak Allee effect ($-K < L \le 0$), if $d_0 \ge d_2$ and $d_1 \ge d_3$, solutions with nonnegative initial data are uniformly bounded: with $0 < \mu \le \min\{a_1, a_2\}$ and $Q = \sup_{S \ge 0}\big[a_0 S(1 - S/K)(S - L) + \mu S\big] < \infty$, $\limsup_{t\to\infty}\,(S + I + P)(t) \le Q/\mu$. For a strong Allee effect ($0 < L < K$) boundedness **can fail**, whatever the $d_i$: for example, with $a_0 = K = 1$, $L = 0.9$, $e_0 = 0.1$, and $a_1 = 0.05$, the invariant face $\{P = 0\}$ carries solutions with $I(t) \to \infty$ exponentially (see the correction below).
 2. A coexistence equilibrium $E^* = (S^*, I^*, P^*)$ satisfies
 
 $$I^* = \frac{a_2 - d_2 (S^*)^r}{d_3}, \qquad P^* = \frac{e_0 S^* - a_1}{d_1},$$
