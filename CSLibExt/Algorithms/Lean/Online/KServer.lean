@@ -26,8 +26,9 @@ first answer start from the initial configuration `C₀`. The offline
 optimum is the framework infimum `optCost`.
 
 `workFn` and `wfStep` define the work function `w_t`; this file proves
-`OPT = min w_t`, attained by a feasible trace, while the Lipschitz
-lemma and the work function algorithm are deferred to later stages.
+`OPT = min w_t`, attained by a feasible trace, and that the work
+function is 1-Lipschitz, while the work function algorithm is deferred
+to a later stage.
 
 References: Borodin–El-Yaniv 1998; Koutsoupias–Papadimitriou 1995.
 -/
@@ -520,6 +521,55 @@ theorem exists_feasible_trace_attains_optCost [Fintype P] [DecidableEq P] [NeZer
   apply le_antisymm
   · exact le_trans hcast hge
   · exact hle
+
+/-- One work-function step preserves the Lipschitz property. -/
+theorem wfStep_le_add_matchDist [Fintype P] [DecidableEq P] [NeZero k] (r : P)
+    (w : (Fin k → P) → ℚ) (A B : Fin k → P) :
+    wfStep M r w B ≤ wfStep M r w A + matchDist M A B := by
+  obtain ⟨Y, hYmem, hYeq⟩ := Finset.exists_mem_eq_inf'
+    (s := Finset.univ.filter fun Y : Fin k → P => ∃ i, Y i = r)
+    ⟨fun _ => r, by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨(0 : Fin k), trivial⟩⟩
+    (fun Y => w Y + matchDist M Y A)
+  have hAt : wfStep M r w A = w Y + matchDist M Y A := by
+    unfold wfStep
+    exact hYeq
+  have hB := M.wfStep_le_of_cover r w B Y (by simpa using hYmem)
+  have htri := M.matchDist_triangle Y A B
+  rw [hAt]
+  linarith
+
+/-- The work function is 1-Lipschitz in the matching distance. -/
+theorem workFn_le_add_matchDist [Fintype P] [DecidableEq P] [NeZero k] (C₀ : Fin k → P)
+    (σ : List P) (A B : Fin k → P) :
+    workFn M C₀ σ B ≤ workFn M C₀ σ A + matchDist M A B := by
+  have hgen : ∀ (σ : List P) (w : (Fin k → P) → ℚ) (A B : Fin k → P),
+      (∀ A B, w B ≤ w A + matchDist M A B) →
+      σ.foldl (fun w r => wfStep M r w) w B
+        ≤ σ.foldl (fun w r => wfStep M r w) w A + matchDist M A B := by
+    intro σ
+    induction σ with
+    | nil =>
+      intro w A B hLip
+      simp only [List.foldl_nil]
+      exact hLip A B
+    | cons r σ ih =>
+      intro w A B hLip
+      simp only [List.foldl_cons]
+      exact ih _ A B (fun A B => M.wfStep_le_add_matchDist r w A B)
+  simp only [workFn]
+  exact hgen σ (matchDist M C₀) A B (fun A B => M.matchDist_triangle C₀ A B)
+
+/-- The work function is 1-Lipschitz, in absolute-value form. -/
+theorem abs_workFn_sub_le_matchDist [Fintype P] [DecidableEq P] [NeZero k] (C₀ : Fin k → P)
+    (σ : List P) (A B : Fin k → P) :
+    |workFn M C₀ σ A - workFn M C₀ σ B| ≤ matchDist M A B := by
+  have h1 := M.workFn_le_add_matchDist C₀ σ A B
+  have h2 := M.workFn_le_add_matchDist C₀ σ B A
+  have hcomm := M.matchDist_comm A B
+  rw [abs_le]
+  constructor <;> linarith
 
 end RatMetric
 
