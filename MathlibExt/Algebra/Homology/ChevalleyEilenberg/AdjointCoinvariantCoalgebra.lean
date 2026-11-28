@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.AdjointCoinvariants
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.CategoryTheory.Monoidal.ComonObjEpi
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 
@@ -249,7 +250,7 @@ theorem adjointCoinvariantCoaug_comul :
   have hη : η ≫ Δ = unitorMap ≫ HomologicalComplex.tensorHom η η := nativeComplexCoaug_comul R L
   have ht : HomologicalComplex.tensorHom η η ≫ HomologicalComplex.tensorHom q q =
       HomologicalComplex.tensorHom (η ≫ q) (η ≫ q) :=
-    HomologicalComplex.tensorHom_comp_tensorHom η q η q
+    (HomologicalComplex.mapBifunctorMap_comp (curriedTensor _) _ η q η q).symm
   have h₁ := Category.assoc η q (adjointCoinvariantComul R L ι)
   have h₂ := congrArg (fun t => η ≫ t) hq
   have h₃ := (Category.assoc η Δ (HomologicalComplex.tensorHom q q)).symm
