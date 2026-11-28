@@ -17,6 +17,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
@@ -48,11 +49,11 @@ private def identityKernelLift {A : Type*} [Category A] [Abelian A]
   zero := kernel.condition f
   mappedIsLimit := kernelIsKernel f
 
-private def identityKernelResolving {A : Type*} [Category A] [Abelian A] :
+private theorem identityKernelResolving {A : Type*} [Category A] [Abelian A] :
     Functor.KernelResolvingData (𝟭 A) where
   kernelOfEpi f _ := ⟨identityKernelLift f⟩
 
-private def identityFiniteResolving {A : Type*} [Category A] [Abelian A] :
+private theorem identityFiniteResolving {A : Type*} [Category A] [Abelian A] :
     Functor.FiniteResolvingData (𝟭 A) where
   toKernelResolvingData := identityKernelResolving
   finiteResolution X := ⟨Abelian.FiniteResolution.single (𝟭 A) X⟩
@@ -78,12 +79,14 @@ private def sectionData : SplitEpi π where
 
 private lemma relativeIdentity (X : A) : (𝟭 A).IsRelativeProjective X := by
   intro Y Z g s f
-  exact ⟨f ≫ s.section_, by simp only [Category.assoc, s.id, Category.comp_id]⟩
+  have hs : s.section_ ≫ g = 𝟙 Z := s.id
+  exact ⟨f ≫ s.section_, (Category.assoc _ _ _).trans
+    ((congrArg (fun h => f ≫ h) hs).trans (Category.comp_id f))⟩
 
-private def kernelPoint : kernel π := (kernel.lift π j j_π) (1 : ℤ)
+private def kernelPoint : kernel (C := A) π := (kernel.lift (C := A) π j j_π) (1 : ℤ)
 
-private lemma kernelPoint_value : kernel.ι π kernelPoint = ((0, 1) : ℤ × ℤ) := by
-  have h := congrArg (fun f : Z ⟶ Z2 => f (1 : ℤ)) (kernel.lift_ι π j j_π)
+private lemma kernelPoint_value : kernel.ι (C := A) π kernelPoint = ((0, 1) : ℤ × ℤ) := by
+  have h := congrArg (fun f : Z ⟶ Z2 => f (1 : ℤ)) (kernel.lift_ι (C := A) π j j_π)
   exact h
 
 private instance : Module.Projective ℤ (ℤ × ℤ) := inferInstance
@@ -114,30 +117,37 @@ private def singleHom (f : Z2 ⟶ Z2) : Abelian.FiniteResolution.Hom Q Q f where
 private lemma singleHom_f_zero (f : Z2 ⟶ Z2) : (singleHom f).map.f 0 = f :=
   ChainComplex.single₀_map_f_zero f
 
-private lemma Q_augmentation : Q.augmentation.f 0 = 𝟙 Z2 := by
-  change ((HomologicalComplex.singleMapHomologicalComplex (𝟭 A)
-    (ComplexShape.down ℕ) 0).hom.app Z2).f 0 = 𝟙 Z2
-  rw [HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
-    ChainComplex.single₀ObjXSelf]
-  simp only [Functor.id_map, Iso.refl_hom, Iso.refl_inv, Category.comp_id]
+private lemma Q_augmentation (z : Q.mappedComplex.X 0) :
+    (Q.augmentation.f 0).hom z = (show Z2 from z) := by
+  have h := HomologicalComplex.singleMapHomologicalComplex_hom_app_self
+    (F := 𝟭 A) (c := ComplexShape.down ℕ) 0 Z2
+  have hp := congrArg
+    (fun f : Q.mappedComplex.X 0 ⟶ ((ChainComplex.single₀ A).obj Z2).X 0 => f z) h
+  exact hp.trans (by rfl)
 
 private lemma comparison_value :
     ((Abelian.FiniteResolution.comparisonHom Q Q upper Q_terms Q_terms).map.f 0).hom
       ((0, 1) : ℤ × ℤ) = ((1, 1) : ℤ × ℤ) := by
   let h := Abelian.FiniteResolution.comparisonHom Q Q upper Q_terms Q_terms
+  let v : Q.mappedComplex.X 0 := (0, 1)
   have hc := congrArg
     (fun f : Q.mappedComplex ⟶ (ChainComplex.single₀ A).obj Z2 => f.f 0)
     h.augmentation_comm
-  change h.map.f 0 ≫ Q.augmentation.f 0 =
-    Q.augmentation.f 0 ≫ ((ChainComplex.single₀ A).map upper).f 0 at hc
-  rw [Q_augmentation, ChainComplex.single₀_map_f_zero, Category.comp_id,
-    Category.id_comp] at hc
-  exact congrArg (fun f : Z2 ⟶ Z2 => f ((0, 1) : ℤ × ℤ)) hc
+  have hp := congrArg
+    (fun f : Q.mappedComplex.X 0 ⟶ ((ChainComplex.single₀ A).obj Z2).X 0 => f v) hc
+  change (Q.augmentation.f 0).hom ((h.map.f 0).hom v) =
+    ((ChainComplex.single₀ A).map upper).f 0 ((Q.augmentation.f 0).hom v) at hp
+  have hs := congrArg
+    (fun f : Z2 ⟶ Z2 => f ((Q.augmentation.f 0).hom v))
+    (ChainComplex.single₀_map_f_zero upper)
+  have hu := congrArg (fun z : Z2 => upper z) (Q_augmentation v)
+  exact (Q_augmentation ((h.map.f 0).hom v)).symm.trans
+    (hp.trans (hs.trans (hu.trans (by rfl))))
 
-private def rationalProjective (X : ModuleCat.{0} ℚ) : Projective X := by
-  infer_instance
+private theorem rationalProjective (X : ModuleCat.{0} ℚ) : Projective X :=
+  ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ X)
 
-private def rationalFiniteProjective :
+private theorem rationalFiniteProjective :
     Functor.FiniteProjectiveResolvingData (𝟭 (ModuleCat.{0} ℚ)) where
   toProjectiveResolvingData :=
     { toKernelResolvingData := identityKernelResolving
@@ -150,26 +160,28 @@ private def vertical : Z2 ⟶ Z2 :=
   ModuleCat.ofHom ((LinearMap.fst ℤ ℤ ℤ).prod ((3 : ℤ) • LinearMap.snd ℤ ℤ ℤ))
 private lemma j_p : j ≫ p = 0 := by
   apply ModuleCat.hom_ext
-  ext z <;> rfl
+  apply LinearMap.ext
+  intro z
+  rfl
 private lemma commute : p ≫ vertical = vertical ≫ p := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
   change (2 * z.1, 3 * (0 : ℤ)) = (2 * z.1, 0)
   rw [mul_zero]
-private def kp : kernel p := (kernel.lift p j j_p) (1 : ℤ)
-private lemma kp_value : kernel.ι p kp = ((0, 1) : ℤ × ℤ) :=
-  congrArg (fun f : Z ⟶ Z2 => f (1 : ℤ)) (kernel.lift_ι p j j_p)
+private def kp : kernel (C := A) p := (kernel.lift (C := A) p j j_p) (1 : ℤ)
+private lemma kp_value : kernel.ι (C := A) p kp = ((0, 1) : ℤ × ℤ) :=
+  congrArg (fun f : Z ⟶ Z2 => f (1 : ℤ)) (kernel.lift_ι (C := A) p j j_p)
 
 example : ((identityKernelLift π).shortComplex.map (𝟭 A)).ShortExact :=
   (identityKernelLift π).mappedShortExact
 
-example : kernel.ι π kernelPoint = ((0, 1) : ℤ × ℤ) := kernelPoint_value
+example : kernel.ι (C := A) π kernelPoint = ((0, 1) : ℤ × ℤ) := kernelPoint_value
 
 example : kernelPoint ≠ 0 := by
   intro h
   have hz : ((0, 1) : ℤ × ℤ) = 0 :=
-    kernelPoint_value.symm.trans ((congrArg (kernel.ι π) h).trans (map_zero _))
+    kernelPoint_value.symm.trans ((congrArg (kernel.ι (C := A) π) h).trans (map_zero _))
   exact Int.one_ne_zero (congrArg Prod.snd hz)
 
 example : Functor.FiniteResolvingData (𝟭 A) := identityFiniteResolving
@@ -216,12 +228,12 @@ example : Nonempty (HomotopyEquiv Q.complex Q.complex) :=
   ⟨Abelian.FiniteResolution.comparisonHomotopyEquiv Q Q Q_terms Q_terms⟩
 
 example :
-    kernel.ι p (mappedProjectorKernelMap (𝟭 A) (𝟭 A) p p vertical commute kp) =
+    kernel.ι (C := A) p (mappedProjectorKernelMap (𝟭 A) (𝟭 A) p p vertical commute kp) =
       ((0, 3) : ℤ × ℤ) := by
-  have h := congrArg (fun f : kernel p ⟶ Z2 => f kp)
+  have h := congrArg (fun f : kernel (C := A) p ⟶ Z2 => f kp)
     (mappedProjectorKernelMap_ι (𝟭 A) (𝟭 A) p p vertical commute)
-  change kernel.ι p (mappedProjectorKernelMap (𝟭 A) (𝟭 A) p p vertical commute kp) =
-    vertical (kernel.ι p kp) at h
+  change kernel.ι (C := A) p (mappedProjectorKernelMap (𝟭 A) (𝟭 A) p p vertical commute kp) =
+    vertical (kernel.ι (C := A) p kp) at h
   rw [kp_value] at h
   exact h
 
