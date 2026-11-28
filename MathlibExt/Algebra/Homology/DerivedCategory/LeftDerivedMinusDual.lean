@@ -22,7 +22,7 @@ opposites of `F.op.rightDerivedFunctorPlus` gives a left derived functor on
 `(DerivedCategory.Plus Cᵒᵖ)ᵒᵖ`. This is the dual construction used by the public
 native bounded-above API in `LeftDerivedMinus`.
 
-The counit is `Q ⋙ LF ⟶ mapComplex F ⋙ Q`. A native bounded-above complex of
+The counit is `Q ⋙ LF ⟶ mapComplex F ⋙ Q`. A bounded-above complex of
 projectives reflects to a bounded-below complex of injectives, so its counit is invertible.
 -/
 
@@ -37,8 +37,7 @@ namespace DerivedCategory.BoundedAboveDual
 
 variable (C : Type uC) [Category.{vC} C] [Abelian C] [HasDerivedCategory Cᵒᵖ]
 
-/-- For abelian `C` with a chosen derived category of `Cᵒᵖ`, opposite bounded-below localization
-used in the dual construction. -/
+/-- For abelian `C` with a chosen derived category of `Cᵒᵖ`, opposite bounded-below localization. -/
 def Q : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ :=
   (DerivedCategory.Plus.Q (C := Cᵒᵖ)).op
 
@@ -57,12 +56,14 @@ def mapComplex : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ (CochainComplex.Plus D�
 variable [EnoughProjectives C]
 
 /-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
-and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, the opposite bounded-below right derived functor. -/
+and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, the opposite of the bounded-below right derived
+functor of `F.op`. -/
 def leftDerived : (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ ⥤ (DerivedCategory.Plus Dᵒᵖ)ᵒᵖ :=
   F.op.rightDerivedFunctorPlus.op
 
 /-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
-and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, the opposite right-derived unit is a left counit. -/
+and chosen derived categories of `Cᵒᵖ,Dᵒᵖ`, the opposite of the unit of
+`F.op.rightDerivedFunctorPlus` is a counit for `leftDerived F`. -/
 def counit : Q C ⋙ leftDerived F ⟶ mapComplex F ⋙ Q D :=
   NatTrans.op F.op.rightDerivedFunctorPlusUnit
 

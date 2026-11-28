@@ -19,7 +19,7 @@ functors induces `NatTrans.leftDerivedFunctorMinus`.
 
 It is Mathlib's `Functor.leftDerivedNatTrans` for the counits
 `Q C ⋙ LF ⟶ F.mapCochainComplexMinus ⋙ Q D`. Its identity, composition, counit-square,
-and natural-isomorphism laws are the native derived-transformation laws.
+and natural-isomorphism laws are the derived-transformation laws.
 -/
 
 @[expose] public section

@@ -34,6 +34,32 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+universe uC vC uD vD wC wD
+
+namespace LeftDerivedMinusGenericTests
+
+example {C : Type uC} [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C] :
+    (DerivedCategory.Minus.Q C).IsLocalization (CochainComplex.Minus.quasiIso C) :=
+  inferInstance
+
+example {C : Type uC} [Category.{vC} C] [Abelian C]
+    {D : Type uD} [Category.{vD} D] [Abelian D]
+    [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D] [EnoughProjectives C]
+    (F : C ⥤ D) [F.Additive] :
+    (DerivedCategory.LeftDerivedMinus.underived F).HasLeftDerivedFunctor
+      (CochainComplex.Minus.quasiIso C) :=
+  inferInstance
+
+example {C : Type uC} [Category.{vC} C] [Abelian C]
+    {D : Type uD} [Category.{vD} D] [Abelian D]
+    [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D] [EnoughProjectives C]
+    (F : C ⥤ D) [F.Additive] :
+    F.leftDerivedFunctorMinus.IsLeftDerivedFunctor F.leftDerivedFunctorMinusCounit
+      (CochainComplex.Minus.quasiIso C) :=
+  inferInstance
+
+end LeftDerivedMinusGenericTests
+
 attribute [local instance] HasDerivedCategory.standard
 
 namespace LeftDerivedMinusTests
