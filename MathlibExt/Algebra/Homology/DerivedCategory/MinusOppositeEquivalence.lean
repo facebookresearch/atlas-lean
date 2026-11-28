@@ -35,8 +35,9 @@ namespace CochainComplex
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
 
-/-- For abelian `C`, cochain reflection restricts from bounded-above complexes
-`CochainComplex.Minus C` to opposite bounded-below complexes `(CochainComplex.Plus Cᵒᵖ)ᵒᵖ`. -/
+/-- For abelian `C`, cochain reflection gives an equivalence
+`CochainComplex.Minus C ≌ (CochainComplex.Plus Cᵒᵖ)ᵒᵖ` between bounded-above complexes
+and opposite bounded-below complexes. -/
 def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
   let e := (CategoryTheory.opOpEquivalence (CochainComplex C ℤ)).symm.trans
     (CochainComplex.opEquivalence C).op
@@ -48,9 +49,11 @@ def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
     · rintro ⟨n, hn⟩
       let _ : ((opEquivalence C).functor.obj (op K)).IsStrictlyGE (-(-n)) := by
         simpa only [neg_neg] using hn
-      let _ : (unop ((opEquivalence C).inverse.obj
-          ((opEquivalence C).functor.obj (op K)))).IsStrictlyLE (-n) :=
-        isStrictlyLE_opEquivalence_inverse_obj C _ (-n)
+      let _ : (unop (((opEquivalence C).functor ⋙
+          (opEquivalence C).inverse).obj (op K))).IsStrictlyLE (-n) := by
+        change (unop ((opEquivalence C).inverse.obj
+          ((opEquivalence C).functor.obj (op K)))).IsStrictlyLE (-n)
+        exact isStrictlyLE_opEquivalence_inverse_obj C _ (-n)
       exact ⟨-n, isStrictlyLE_of_iso ((opEquivalence C).unitIso.app (op K)).unop (-n)⟩
     · rintro ⟨n, hn⟩
       let _ : K.IsStrictlyLE n := hn
@@ -77,8 +80,9 @@ namespace DerivedCategory
 variable (C : Type u) [Category.{v} C] [Abelian C]
   [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
 
-/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, reflection restricts
-from bounded-above derived objects `D⁻(C)` to opposite bounded-below objects `D⁺(Cᵒᵖ)ᵒᵖ`. -/
+/-- For abelian `C` with chosen derived categories of `C` and `Cᵒᵖ`, reflection gives
+an equivalence `DerivedCategory.Minus C ≌ (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ` between
+bounded-above derived objects and opposite bounded-below derived objects. -/
 def minusOppositeEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
   let e := (CategoryTheory.opOpEquivalence (DerivedCategory C)).symm.trans
     (DerivedCategory.Opposite.equivalence C).op

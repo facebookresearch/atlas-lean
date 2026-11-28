@@ -29,7 +29,8 @@ quasi-isomorphisms to `DerivedCategory.Minus C` through `DerivedCategory.Minus.Q
 
 For additive `F : C ⥤ D` and enough projectives in `C`, opposite right derivation gives
 `F.leftDerivedFunctorMinus : DerivedCategory.Minus C ⥤ DerivedCategory.Minus D`.
-The opposite derived categories are used only inside a Prop-valued existence proof.
+Opposite derived categories are used in the Prop-valued localization, existence, and
+projective-computation proofs.
 Its counit is `Q C ⋙ F.leftDerivedFunctorMinus ⟶ F.mapCochainComplexMinus ⋙ Q D`.
 For a bounded-above complex with projective terms, the counit computes the derived
 value by the termwise mapped complex, with no exactness assumption on `F`.
@@ -257,7 +258,7 @@ end DualConstruction
 
 /-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
 and chosen derived categories of `C,D`, bounded-above termwise localization has a left
-derived functor. Opposite derived categories are chosen only within this existence proof. -/
+derived functor. -/
 instance hasLeftDerivedFunctorMinus :
     (underived F).HasLeftDerivedFunctor (CochainComplex.Minus.quasiIso C) := by
   let _ := HasDerivedCategory.standard Cᵒᵖ

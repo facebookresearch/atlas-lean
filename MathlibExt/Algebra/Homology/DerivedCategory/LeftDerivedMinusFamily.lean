@@ -42,7 +42,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 
 /-- For abelian `C,D` with enough projectives in `C` and chosen derived categories of `C,D`, an
 arbitrary parameter family with additive `Fᵢ`
-induces the family of left derived functors and Mathlib derived transformations. -/
+induces the family of left derived functors and induced derived natural transformations. -/
 def derived : I ⥤ (DerivedCategory.Minus C ⥤ DerivedCategory.Minus D) where
   obj i := (F.obj i).leftDerivedFunctorMinus
   map f := (F.map f).leftDerivedFunctorMinus
