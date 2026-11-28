@@ -26,9 +26,9 @@ import Mathlib.RingTheory.Localization.Integer
 Let `O` be a discrete valuation ring with maximal ideal `𝔪`, residue field `k` and field of
 fractions `K`, `M` a free `O`-module of finite type, and `𝒯` a set of pairwise commuting
 endomorphisms of `M`. If `f ∈ M/𝔪M` is a nonzero common eigenvector of the `T ∈ 𝒯` with
-eigenvalues `a_T ∈ k`, then after a finite extension `O ⊆ O'` of discrete valuation rings with
-`O ∩ 𝔪' = 𝔪`, some nonzero `f' ∈ O' ⊗ M` is an eigenvector of every `T` with eigenvalues
-`a'_T ∈ O'` reducing to the `a_T`
+eigenvalues `a_T ∈ k`, then after an extension `O ⊆ O'` of discrete valuation rings with finite
+fraction-field extension `K'/K` and `O ∩ 𝔪' = 𝔪`, some nonzero `f' ∈ O' ⊗ M` is an eigenvector of
+every `T` with eigenvalues `a'_T ∈ O'` reducing to the `a_T`
 (`IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq`, Deligne–Serre's Lemme 6.11).
 The eigenvectors themselves need not lift: only the eigenvalues do.
 
@@ -334,6 +334,7 @@ $\mathcal{O}'$ containing $\mathcal{O}$, with maximal ideal $\mathfrak{m}'$ such
 $\mathcal{O} \cap \mathfrak{m}' = \mathfrak{m}$ and with field of fractions $K'$ finite over $K$,
 and a nonzero element $f'$ of $M' = \mathcal{O}' \otimes_{\mathcal{O}} M$ that is an eigenvector of
 every $T \in \mathcal{T}$, with eigenvalues $a'_T \in \mathcal{O}'$ such that
+
 $$a'_T \equiv a_T \pmod{\mathfrak{m}'} \qquad \text{for every } T \in \mathcal{T}.$$
 
 Conventions. The vector $f \in M/\mathfrak{m}M$ is given by a representative `f : M` with
