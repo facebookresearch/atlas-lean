@@ -1,12 +1,14 @@
 # Finitely many double cosets in the Hecke operator $T_q$
 
 Let $N$ be a positive integer, $\Gamma$ a group of level $N$, that is, a subgroup of
-$\mathrm{SL}_2(\mathbb{Z})$ with $\Gamma_1(N) \subset \Gamma \subset \Gamma_0(N)$, and $q$ a positive integer.
-Then the matrices $\beta \in M_2(\mathbb{Z})$ with
+$\mathrm{SL}_2(\mathbb{Z})$ with $\Gamma_1(N) \subset \Gamma \subset \Gamma_0(N)$, and $q$ a positive integer
+with $\gcd(q, N) = 1$. Then the matrices $\beta \in M_2(\mathbb{Z})$ with
 
 $$\det \beta = q, \qquad \beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pmod N$$
 
-lie in finitely many double cosets $\Gamma \beta \Gamma$.
+lie in finitely many double cosets $\Gamma \beta \Gamma$. These double cosets form the finite index set of
+Shimura's sum defining the Hecke operator $T_q$, which runs over all distinct $\Gamma \beta \Gamma$ with
+these two conditions.
 
 Proof sketch. Each such $\beta$ lies in the set $\Delta_q$ of $\beta \in M_2(\mathbb{Z})$ with $\det \beta = q$ and
 $\beta \equiv \begin{pmatrix} 1 & * \\ 0 & q \end{pmatrix} \pmod N$, which is a finite union of right cosets
