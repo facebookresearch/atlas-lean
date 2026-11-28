@@ -25,5 +25,8 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
-  (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §7, p. 138 ("The maps inf, res, cor
-  with respect to a change of groups are defined and have the same properties as the maps introduced in I §5").
+  (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §7, p. 138:
+
+  > The maps $\inf$, $\operatorname{res}$, $\operatorname{cor}$ with respect to a change of groups are defined and have
+  > the same properties as the maps introduced in I §5. (Note that we exclusively made calculations there on the
+  > chain level!)

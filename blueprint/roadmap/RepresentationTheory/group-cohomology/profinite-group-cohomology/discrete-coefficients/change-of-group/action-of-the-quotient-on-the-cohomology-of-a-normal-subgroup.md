@@ -24,4 +24,14 @@ every $\sigma \in G$.
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, the action by conjugation before
-  Proposition (1.6.3), and Proposition (1.6.3) with its proof, p. 61.
+  Proposition (1.6.3), and Proposition (1.6.3) with its proof, p. 61:
+
+  > Now let $H$ be a closed normal subgroup of $G$. If $A$ is a discrete $G$-module, then the cohomology group
+  > $H^n(H, A)$ is a discrete $G$-module, too: each $\sigma \in G$ acts on it by conjugation $\sigma_*$.
+  >
+  > (1.6.3) Proposition. The closed normal subgroup $H$ acts trivially on the cohomology group $H^n(H, A)$, i.e.
+  > $H^n(H, A)$ is a $G/H$-module. In particular, the conjugation $\sigma_* \colon H^n(G, A) \to H^n(G, A)$ is the
+  > identity for all $\sigma \in G$.
+
+- J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
+  Chapter II, Example 1.27(d) and Remark 1.28(b), p. 69, for finite groups.

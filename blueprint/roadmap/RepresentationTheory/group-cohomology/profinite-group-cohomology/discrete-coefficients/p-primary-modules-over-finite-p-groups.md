@@ -21,4 +21,10 @@ $\operatorname{Hom}(\mathbb{Q}_2/\mathbb{Z}_2, \mathbb{Q}_2/\mathbb{Z}_2) \cong 
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, Proposition (1.6.12) and its
-  proof, p. 70 (stated there for every $p$-primary $A$; see above for the coinvariant assertion).
+  proof, p. 70 (stated there for every $p$-primary $A$; see above for the coinvariant assertion):
+
+  > (1.6.12) Proposition. Let $G$ be a finite $p$-group and let $A$ be a $p$-primary $G$-module. If
+  > $H^0(G, A) = 0$ or $H_0(G, A) = 0$, then $A = 0$.
+
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Lemma 1.11.4, for modules of exponent dividing $p$.

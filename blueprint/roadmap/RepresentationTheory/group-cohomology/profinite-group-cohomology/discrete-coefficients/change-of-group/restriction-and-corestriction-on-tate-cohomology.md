@@ -29,7 +29,8 @@ $k$-linear and natural in $A$.
 
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
   Chapter II, §3, p. 79 (the restriction and corestriction maps of (1.27) and (1.29) extend to all the Tate cohomology
-  groups), with Example 1.29, p. 70, for the construction of corestriction through Shapiro's lemma.
+  groups), with Example 1.27(b), p. 69, for restriction through Shapiro's lemma and Example 1.29, p. 70, for the
+  construction of corestriction through Shapiro's lemma.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, the maps $i$ and $\nu$ before
   Proposition (1.6.5) and Proposition (1.6.5), pp. 63–64, and the Remark after Proposition (1.6.4), p. 63.

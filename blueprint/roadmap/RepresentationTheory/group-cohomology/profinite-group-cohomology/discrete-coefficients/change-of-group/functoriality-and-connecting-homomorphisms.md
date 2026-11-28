@@ -36,4 +36,10 @@ $0 \to A''^H \to A^H \to A'^H \to 0$ is also exact.
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §5, Proposition (1.5.2) with its
-  proof, pp. 48–49.
+  proof, pp. 48–49:
+
+  > (1.5.2) Proposition. The maps $\sigma_*$, $\inf$, $\operatorname{res}$, $\operatorname{cor}$ are functorial in
+  > the $G$-module considered, and they commute with the $\delta$-homomorphism. (p. 48)
+
+  For $\inf$, the $\delta$ of $H^n(G/H, -)$ exists only when the sequence of $H$-invariants is exact, which the
+  statement assumes.

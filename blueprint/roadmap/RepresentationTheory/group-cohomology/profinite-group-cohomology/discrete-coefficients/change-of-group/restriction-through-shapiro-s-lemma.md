@@ -26,5 +26,5 @@ corresponding square for corestriction is the definition of
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, the map $i$ before Proposition
   (1.6.5), p. 63, and Proposition (1.6.5), the right-hand diagram, pp. 63–64 ("For the restriction this is obvious").
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
-  Chapter II, proof of Proposition 1.30, p. 70, which computes $\operatorname{Res}$ followed by Shapiro's isomorphism
-  as the map induced by $m \mapsto (g \mapsto g m)$.
+  Chapter II, Example 1.27(b), p. 69, which computes $\operatorname{Res}$ as the map induced by $m \mapsto (g \mapsto g m)$
+  followed by Shapiro's isomorphism.

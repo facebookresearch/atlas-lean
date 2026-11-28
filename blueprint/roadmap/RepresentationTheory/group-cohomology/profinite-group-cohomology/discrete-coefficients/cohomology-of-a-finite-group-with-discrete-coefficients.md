@@ -27,3 +27,7 @@ compatibly with the connecting homomorphisms. Consequently, for $n \ge 1$, $H^n(
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, the opening paragraph, p. 60
   ("for $n \ge 1$ this means, as for finite groups, $\hat H^n(G, A) = H^n(G, A)$").
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Remark 2.2.14 and Definition 1.6.5.
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, §0.

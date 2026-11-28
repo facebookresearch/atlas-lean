@@ -32,4 +32,15 @@ of [cohomology](../cohomology-with-discrete-coefficients.md) groups, in inhomoge
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, Proposition (1.6.6) with its
-  proof, pp. 65–66; the continuous section is Chapter I, §1, Exercise 4.
+  proof, pp. 65–66; the continuous section is Chapter I, §1, Exercise 4:
+
+  > (1.6.6) Proposition. Let $H$ be a normal subgroup of $G$ and $A$ a $G$-module. Then there is a canonical
+  > homomorphism $\operatorname{tg} \colon H^1(H, A)^{G/H} \longrightarrow H^2(G/H, A^H)$, called transgression,
+  > which is given as follows. If $x \colon H \to A$ is an inhomogeneous 1-cocycle in a class
+  > $[x] \in H^1(H, A)^{G/H}$, there exists a 1-cochain $y \colon G \to A$ such that $y|_H = x$ and that
+  > $(\partial y)(\sigma_1, \sigma_2)$ is contained in $A^H$ and depends only on the cosets $\sigma_1 H$, $\sigma_2 H$,
+  > i.e. may be regarded as a cocycle of $G/H$. For each such cochain $y$, $\operatorname{tg}[x] = [\partial y]$.
+  > (p. 65)
+
+  The transgression in degree $n \ge 2$ is defined from this one by dimension shifting in the proof of Proposition
+  (1.6.7), pp. 67–68, as stated on the page on the five term exact sequence.

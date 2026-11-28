@@ -19,3 +19,5 @@ $R$-modules the cokernel above is that of the underlying abelian groups.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §7, inverse systems indexed by
   $\mathbb{N}$ and the derived functors of $\varprojlim$, p. 138, and Proposition (2.7.4), p. 140.
+- The Stacks Project, <https://stacks.math.columbia.edu/tag/07KW>: More on Algebra, Section 15.88 (Tag 07KV),
+  Lemma 15.88.1 (Tag 07KW), parts (1) and (2).

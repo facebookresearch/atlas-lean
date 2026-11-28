@@ -40,4 +40,13 @@ discrete modules.)
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, Proposition (1.6.2), cases
-  a) and c), p. 60.
+  a) and c), p. 60, with its proof, pp. 60–61:
+
+  > (1.6.2) Proposition. Let $G$ be a finite group and let $A$ be a $G$-module. Assume that multiplication by $p$ is
+  > an automorphism of $A$ for all prime numbers $p \mid \#G$. Then $\hat H^i(G, A) = 0$ for all $i \in \mathbb{Z}$.
+  > If $G$ is profinite, this remains true for $i \ge 1$. In particular, $A$ is a cohomologically trivial $G$-module
+  > in the following cases: a) $A$ is a torsion group whose supernatural order is prime to $\#G$, b) $A$ is an
+  > abelian profinite group whose supernatural order is prime to $\#G$, c) $A$ is uniquely divisible.
+
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Corollary 1.7.6, for finite $G$.

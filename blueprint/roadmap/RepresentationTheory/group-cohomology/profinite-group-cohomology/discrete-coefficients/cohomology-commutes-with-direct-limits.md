@@ -34,3 +34,7 @@ $G$-modules: $H^n(G, \varinjlim_i A_i) = \varinjlim_i H^n(G, A_i)$.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §5, the compatible pairs before
   Proposition (1.5.1) and Proposition (1.5.1), p. 45.
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, Remark 0.10, p. 8, with $M = \mathbb{Z}$.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Definition 2.2.17 and the remarks after it.

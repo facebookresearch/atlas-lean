@@ -34,4 +34,11 @@ Let $G$ be a profinite group, $A$ a discrete $G$-module and $V \subseteq U \subs
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §5, Proposition (1.5.5), p. 50, and
-  the remark after it that all this can be seen on the level of cochains, p. 51.
+  the remark after it that all this can be seen on the level of cochains, p. 51:
+
+  > (1.5.5) Proposition. For two closed subgroups $V \subseteq U \subseteq G$, we have (i)
+  > $\inf^{U/V}_U \circ \operatorname{res}^{G/V}_{U/V} = \operatorname{res}^G_U \circ \inf^{G/V}_G$, if $V$ is normal in
+  > $G$, (ii) $\inf^{G/V}_G \circ \operatorname{cor}^{U/V}_{G/V} = \operatorname{cor}^U_G \circ \inf^{U/V}_U$, if $V$ is
+  > normal and $U$ is open in $G$. (p. 50)
+  >
+  > All this can be seen directly on the level of cochains. (p. 51)

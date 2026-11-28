@@ -31,7 +31,9 @@ in every degree, $\hat H^n(G, A)$ is annihilated by the order of $G$ for every $
 
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
   Chapter II, §3, p. 79 (the composite is still multiplication by $(G : H)$, and as $\hat H^r(\{1\}, M) = 0$ for all
-  $r$, $\hat H^r(G, M)$ is killed by $|G|$ for all $r$).
+  $r$, $\hat H^r(G, M)$ is killed by $|G|$ for all $r$; the text there prints the composite as "Res ∘ Cor", and the
+  argument it cites is that of Proposition 1.30), with Proposition 1.30 and its proof, p. 70, for
+  $\operatorname{Cor} \circ \operatorname{Res} = (G : H)$ in positive degrees.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, Proposition (1.6.1), finite case,
   p. 60.

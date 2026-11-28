@@ -27,3 +27,5 @@ for the [cohomology](cohomology-with-discrete-coefficients.md) of $G$.
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter VI, §2, the setting at its
   beginning, p. 343, and Theorem (6.2.1) (Hilbert's Satz 90) with its proof, p. 344.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Definition 2.4.1, Example 2.4.2 and Theorem 2.4.3.
