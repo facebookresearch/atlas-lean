@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Parallel.PrecedenceScheduling
-import CSLibExt.Algorithms.Lean.Parallel.Brent
-import CSLibExt.Algorithms.Lean.Approximation.ListScheduling
 import CSLibExt.Scheduling.ProjectNetwork.UniformTickCalendar
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
@@ -43,9 +41,10 @@ private theorem capacity_of_bounded {J : Type*} [Fintype J] {p s : J → ℕ} {T
   intro t
   by_cases ht : t < T
   · exact hCap ⟨t, ht⟩
-  · have hEmpty : (Finset.univ.filter fun j => s j ≤ t ∧ t < s j + p j) = ∅ :=
-      Finset.filter_eq_empty_iff.mpr fun j _ hj => ht (hj.2.trans_le (hFinish j))
-    simp [slotLoad, hEmpty]
+  · have hEmpty := (slotLoad_eq_zero_iff p s t).mpr fun j _ =>
+      (hFinish j).trans (Nat.le_of_not_gt ht)
+    rw [hEmpty]
+    exact Nat.zero_le m
 
 private def graph : Digraph (Fin 4) where
   Adj i j := (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2)
@@ -117,12 +116,8 @@ private theorem reach_bounds {i j : Fin 4} (h : Relation.TransGen graph.Adj i j)
 
 -- The span is 2 + 3 + 2, not the total of all four jobs or the length of an edge.
 example : PrecedenceSchedule.span graph durations = 7 := by
-  classical
-  unfold PrecedenceSchedule.span
-  apply le_antisymm
-  · apply Finset.sup_le
-    intro c hc
-    have hChain := (Finset.mem_filter.mp hc).2
+  refine le_antisymm ((PrecedenceSchedule.span_le_iff graph durations 7).mpr ?_) ?_
+  · intro c hChain
     by_cases h3 : (3 : Fin 4) ∈ c
     · have hSub : c ⊆ ({3} : Finset (Fin 4)) := by
         intro j hj
@@ -153,11 +148,8 @@ example : PrecedenceSchedule.span graph durations = 7 := by
         | exact Or.inr e02
         | exact (h3Not hi).elim
         | exact (h3Not hj).elim
-    have hMem : ({0, 1, 2} : Finset (Fin 4)) ∈ (Finset.univ.powerset.filter
-        fun c : Finset (Fin 4) => IsChain (Relation.TransGen graph.Adj) (c : Set (Fin 4))) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), hChain⟩
-    simpa only [show ∑ j ∈ ({0, 1, 2} : Finset (Fin 4)), durations j = 7 by decide] using
-      (Finset.le_sup (f := fun c => ∑ j ∈ c, durations j) hMem)
+    have hLe := (PrecedenceSchedule.span_le_iff graph durations _).mp le_rfl _ hChain
+    simpa only [show ∑ j ∈ ({0, 1, 2} : Finset (Fin 4)), durations j = 7 by decide] using hLe
 
 private def emptySchedule : PrecedenceSchedule (⊥ : Digraph (Fin 0)) (fun _ => 1) 1 where
   start j := j.elim0
@@ -170,7 +162,7 @@ private def emptySchedule : PrecedenceSchedule (⊥ : Digraph (Fin 0)) (fun _ =>
 example : PrecedenceSchedule.span (⊥ : Digraph (Fin 0)) (fun _ => 1) = 0 := by
   classical
   apply Nat.eq_zero_of_le_zero
-  apply Finset.sup_le
+  apply (PrecedenceSchedule.span_le_iff _ _ _).mpr
   intro c _
   simpa only [Finset.eq_empty_of_isEmpty c, Finset.sum_empty] using Nat.le_refl 0
 
@@ -181,23 +173,15 @@ private def unitChain : Brent.Dag 2 := ⟨fun j => if j = 1 then [0] else [], by
 
 private def unitGraph : Digraph (Fin 2) := ⟨fun i j => i ∈ unitChain.preds j⟩
 
+-- With starts 0 and 1, only the second unit job runs in slot 1.
+example : slotLoad (fun _ => 1) (![0, 1] : Fin 2 → ℕ) 1 = 1 ∧
+    (Finset.univ.filter fun j => (![0, 1] : Fin 2 → ℕ) j = 1).card = 1 := by decide
+
 example : ∃ S : PrecedenceSchedule unitGraph (fun _ => 1) 1,
     (Finset.univ.sup fun j => S.start j + 1) ≤ 2 := by
-  obtain ⟨B, hB, _⟩ := Brent.brent unitChain (p := 1) (by decide)
-  refine ⟨{
-    start := B.time
-    duration_pos := by decide
-    machines_pos := by decide
-    acyclic := acyclic_of_edges_lt fun i j h => unitChain.topo j i h
-    precedence := feasible_iff.mpr fun i j hij => Nat.succ_le_of_lt (B.prec j i hij)
-    capacity := fun t => ?_ }, ?_⟩
-  · unfold slotLoad
-    rw [Finset.filter_congr (q := fun j => B.time j = t)]
-    · exact B.cap t
-    · intro j _
-      dsimp only
-      omega
-  · exact (Finset.sup_le fun j _ => Brent.Schedule.time_lt_length B j).trans (by simpa using hB)
+  obtain ⟨S, h⟩ := exists_unitSchedule_brent_bound unitChain (m := 1) Nat.zero_lt_one
+  refine ⟨S, ?_⟩
+  simpa only [Nat.one_mul, Nat.sub_self, Nat.zero_mul, Nat.add_zero] using h
 
 -- Without precedence, Graham's one-machine list scheduler places durations 2 and 3 in order.
 -- The second job is ready from slot zero but can wait while the first job runs.
@@ -210,6 +194,15 @@ private def independent : PrecedenceSchedule (⊥ : Digraph (Fin 2)) (![2, 3]) 1
   capacity := capacity_of_bounded (T := 5) (by decide) (by decide)
 
 example : (Scheduling.listSchedule 1 [2, 3]).ret 0 = [2, 3] := by decide +kernel
+
+-- The public translation retains the second occurrence and starts it after the first.
+example :
+    let σ := (Scheduling.listSchedule 1 [2, 3]).ret
+    ∃ S : PrecedenceSchedule (⊥ : Digraph (Σ i : Fin 1, Fin (σ i).length))
+        (fun j => (σ j.1)[j.2.val]) 1,
+      S.start ⟨0, ⟨1, by decide +kernel⟩⟩ = 2 := by
+  obtain ⟨S, hStart⟩ := exists_precedenceSchedule_listSchedule (m := 1) [2, 3] (by simp)
+  exact ⟨S, (hStart _).trans (by decide +kernel)⟩
 
 -- Client use: a waiting job whose predecessors are finished forces a full slot.
 example : slotLoad (![2, 3] : Fin 2 → ℕ) independent.start 1 = 1 := by
@@ -224,5 +217,11 @@ example : slotLoad (![2, 3] : Fin 2 → ℕ) independent.start 1 = 1 := by
 #print axioms PrecedenceSchedule
 #print axioms PrecedenceSchedule.Greedy
 #print axioms PrecedenceSchedule.span
+#print axioms slotLoad
+#print axioms slotLoad_eq_zero_iff
+#print axioms slotLoad_unit
+#print axioms PrecedenceSchedule.span_le_iff
+#print axioms exists_unitSchedule_brent_bound
+#print axioms exists_precedenceSchedule_listSchedule
 
 end Cslib.Algorithms.Lean.Parallel
