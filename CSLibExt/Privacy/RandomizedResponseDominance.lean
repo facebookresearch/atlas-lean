@@ -70,8 +70,9 @@ universe u
 /-! ## One stage -/
 
 /-- Kairouz-Oh-Viswanath, Theorem 2.5 with the four-outcome pair of their
-supplementary material, Section 5.1: a pair of laws on a finite type satisfying
-`KOVpair` at `(eps, delta)` is the image of `rrR0`, `rrR1` under one channel. -/
+supplementary material, Section 5.1: for `0 ≤ eps` and `0 ≤ delta ≤ 1`, a
+pair of laws on a finite type satisfying `KOVpair` at `(eps, delta)` is the
+image of `rrR0`, `rrR1` under one channel. -/
 theorem rr_exists_channel_of_kovpair (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
     (P Q : PMF Ω) (eps delta : ℝ) (hε : 0 ≤ eps) (hδ0 : 0 ≤ delta)
     (hδ1 : delta ≤ 1) (hKov : KOVpair Ω P Q eps delta) :
@@ -419,8 +420,8 @@ noncomputable def rrStage (eps delta : ℝ) (hδ0 : 0 ≤ delta) (hδ1 : delta �
     Bool → PMF (Fin 4) :=
   fun b => cond b (rrR1 eps delta hδ0 hδ1) (rrR0 eps delta hδ0 hδ1)
 
-/-- The four-outcome mechanism is `(eps, delta)`-DP for the adjacency that
-relates the two hypotheses. -/
+/-- For `0 ≤ eps` and `0 ≤ delta ≤ 1`, the four-outcome mechanism is
+`(eps, delta)`-DP for the adjacency that relates the two hypotheses. -/
 theorem isApproxDP_rrStage (eps delta : ℝ) (hε : 0 ≤ eps) (hδ0 : 0 ≤ delta)
     (hδ1 : delta ≤ 1) :
     IsApproxDP (rrStage eps delta hδ0 hδ1) (fun b b' => b ≠ b') eps delta := by
@@ -448,8 +449,9 @@ private noncomputable def kfoldSim {A : ℕ → Type u}
       ((Tch n u p.2).bind fun b => PMF.pure (u, b)))
 
 /-- Stage-by-stage simulation (Kairouz-Oh-Viswanath, supplementary material,
-Section 5.2): if at every stage before `k` and after every transcript the two
-output laws on `d` and `d'` satisfy `KOVpair` at `(eps, delta)`, one channel
+Section 5.2): for `0 ≤ eps` and `0 ≤ delta ≤ 1`, if at every stage before `k`
+and after every transcript the two output laws on `d` and `d'` satisfy
+`KOVpair` at `(eps, delta)`, one channel
 maps `k` stages of the four-outcome mechanism on `false` and `true` to the
 `k`-fold composition on `d` and `d'`. -/
 theorem rrKfold_exists_channel {D : Type*} {A : ℕ → Type u}
@@ -812,9 +814,10 @@ theorem rrKfold_exists_channel {D : Type*} {A : ℕ → Type u}
   obtain ⟨h0, h1⟩ := key k (le_refl k)
   exact ⟨kfoldSim Tch k, h0, h1⟩
 
-/-- Dominance under composition: on `[0, 1]`, the tradeoff of `k` stages of
-the four-outcome mechanism lies below the tradeoff of the `k`-fold composition
-on `d` and `d'` whenever every stage satisfies `KOVpair` at `(eps, delta)`. -/
+/-- Dominance under composition: for `0 ≤ eps` and `0 ≤ delta ≤ 1`, on `[0, 1]`
+the tradeoff of `k` stages of the four-outcome mechanism lies below the
+tradeoff of the `k`-fold composition on `d` and `d'` whenever every stage
+satisfies `KOVpair` at `(eps, delta)`. -/
 theorem rrKfold_tradeoff_le {D : Type*} {A : ℕ → Type u}
     [∀ n, Fintype (A n)] [∀ n, DecidableEq (A n)]
     (K : (n : ℕ) → Transcript A n → D → PMF (A n)) (d d' : D)
@@ -832,10 +835,10 @@ theorem rrKfold_tradeoff_le {D : Type*} {A : ℕ → Type u}
   rw [hS0, hS1] at hpost
   exact hpost
 
-/-- Reduction to randomized response, pair form: a `KOVpair` condition at
-`(eps', delta')` met by `k` stages of the four-outcome mechanism is met by the
-`k`-fold composition on `d` and `d'` whenever every stage satisfies `KOVpair`
-at `(eps, delta)`. -/
+/-- Reduction to randomized response, pair form: for `0 ≤ eps` and
+`0 ≤ delta ≤ 1`, a `KOVpair` condition at `(eps', delta')` met by `k` stages of
+the four-outcome mechanism is met by the `k`-fold composition on `d` and `d'`
+whenever every stage satisfies `KOVpair` at `(eps, delta)`. -/
 theorem kovpair_kfold_of_rrKfold {D : Type*} {A : ℕ → Type u}
     [∀ n, Fintype (A n)] [∀ n, DecidableEq (A n)]
     (K : (n : ℕ) → Transcript A n → D → PMF (A n)) (d d' : D)
@@ -854,8 +857,9 @@ theorem kovpair_kfold_of_rrKfold {D : Type*} {A : ℕ → Type u}
   have hle := rrKfold_tradeoff_le K d d' eps delta alpha k hε hδ0 hδ1 hK hα0 hα1
   exact le_trans hRRge hle
 
-/-- Reduction to randomized response, mechanism form: for a symmetric
-adjacency, if `k` stages of the four-outcome mechanism are `(eps', delta')`-DP
+/-- Reduction to randomized response, mechanism form: for `0 ≤ eps` and
+`0 ≤ delta ≤ 1` and a symmetric adjacency, if `k` stages of the four-outcome
+mechanism are `(eps', delta')`-DP
 between the two hypotheses, then every `k`-fold adaptive composition with finite
 stage outputs whose stages are `(eps, delta)`-DP after every transcript is
 `(eps', delta')`-DP. -/
