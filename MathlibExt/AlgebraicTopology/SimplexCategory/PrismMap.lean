@@ -37,56 +37,69 @@ variable {n m l : ℕ}
 
 For e : [n] → [m] and i ∈ Fin(n+1), define Φ(e,i) : [n+1] → [m+1] with value e(r) when r ≤ i
 and e(r−1)+1 when r > i. The source vertex i and target vertex e(i) are each duplicated. -/
-def map (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) : ⦋n + 1⦌ ⟶ ⦋m + 1⦌ := by
-  let value (r : Fin (n + 2)) : Fin (m + 2) :=
-    if h : r ≤ i.castSucc then
-      (e.toOrderHom (r.castLT (by
-        change r.val < n + 1
-        have hi := i.isLt
-        have hr : r.val ≤ i.val := h
-        omega))).castSucc
-    else
-      (e.toOrderHom (r.pred (by
-        intro hr
-        subst r
-        exact h (Fin.zero_le _)))).succ
-  have hvalue : Monotone value := by
-    intro r s hrs
-    by_cases hr : r ≤ i.castSucc
-    · by_cases hs : s ≤ i.castSucc
-      · dsimp only [value]
-        rw [dif_pos hr, dif_pos hs]
-        apply Fin.castSucc_le_castSucc_iff.mpr
-        apply e.toOrderHom.monotone
-        exact hrs
-      · have hs0 : s ≠ 0 := by
-          intro h
-          subst s
-          exact hs (Fin.zero_le _)
-        dsimp only [value]
-        rw [dif_pos hr, dif_neg hs]
-        have h : e.toOrderHom (r.castLT (by
+def map (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) : ⦋n + 1⦌ ⟶ ⦋m + 1⦌ :=
+  SimplexCategory.mkHom
+    { toFun := fun r =>
+        if h : r ≤ i.castSucc then
+          (e.toOrderHom (r.castLT (by
             change r.val < n + 1
             have hi := i.isLt
-            have hr' : r.val ≤ i.val := hr
-            omega)) ≤ e.toOrderHom (s.pred hs0) := by
+            have hr : r.val ≤ i.val := h
+            omega))).castSucc
+        else
+          (e.toOrderHom (r.pred (by
+            intro hr
+            subst r
+            exact h (Fin.zero_le _)))).succ
+      monotone' := by
+        intro r s hrs
+        by_cases hr : r ≤ i.castSucc
+        · by_cases hs : s ≤ i.castSucc
+          · rw [dite_eq_left hr, dite_eq_left hs]
+            apply Fin.castSucc_le_castSucc_iff.mpr
+            apply e.toOrderHom.monotone
+            exact hrs
+          · have hs0 : s ≠ 0 := by
+              intro h
+              subst s
+              exact hs (Fin.zero_le _)
+            rw [dite_eq_left hr, dite_eq_right hs]
+            have h : e.toOrderHom (r.castLT (by
+                change r.val < n + 1
+                have hi := i.isLt
+                have hr' : r.val ≤ i.val := hr
+                omega)) ≤ e.toOrderHom (s.pred hs0) := by
+              apply e.toOrderHom.monotone
+              have hri : r.val ≤ i.val := hr
+              have hsi : ¬ s.val ≤ i.val := hs
+              simp only [Fin.le_def, Fin.val_castLT, Fin.val_pred]
+              omega
+            simp only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] at h ⊢
+            omega
+        · have hs : ¬ s ≤ i.castSucc := by
+            intro hs
+            exact hr (hrs.trans hs)
+          rw [dite_eq_right hr, dite_eq_right hs]
+          apply Fin.succ_le_succ_iff.mpr
           apply e.toOrderHom.monotone
-          have hri : r.val ≤ i.val := hr
-          have hsi : ¬ s.val ≤ i.val := hs
-          simp only [Fin.le_def, Fin.val_castLT, Fin.val_pred]
-          omega
-        simp only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] at h ⊢
-        omega
-    · have hs : ¬ s ≤ i.castSucc := by
-        intro hs
-        exact hr (hrs.trans hs)
-      dsimp only [value]
-      rw [dif_neg hr, dif_neg hs]
-      apply Fin.succ_le_succ_iff.mpr
-      apply e.toOrderHom.monotone
-      simp only [Fin.le_def, Fin.val_pred]
-      exact Nat.sub_le_sub_right (Fin.le_iff_val_le_val.mp hrs) 1
-  exact SimplexCategory.Hom.mk { toFun := value, monotone' := hvalue }
+          simp only [Fin.le_def, Fin.val_pred]
+          exact Nat.sub_le_sub_right (Fin.le_iff_val_le_val.mp hrs) 1 }
+
+/-- Vertex formula for the duplicated-vertex map. The cut determines which copy is used. -/
+@[simp]
+theorem map_apply (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) (r : Fin (n + 2)) :
+    (map e i).toOrderHom r =
+      if h : r ≤ i.castSucc then
+        (e.toOrderHom (r.castLT (by
+          change r.val < n + 1
+          have hi := i.isLt
+          have hr : r.val ≤ i.val := h
+          omega))).castSucc
+      else
+        (e.toOrderHom (r.pred (by
+          intro hr
+          subst r
+          exact h (Fin.zero_le _)))).succ := rfl
 
 /-- Left-embedding formula for a simplex prism map.
 
@@ -96,18 +109,9 @@ the vertex values unchanged in the enlarged ordinals. -/
 theorem map_left (e : ⦋n⦌ ⟶ ⦋m⦌) (i r : Fin (n + 1)) (hr : r ≤ i) :
     (map e i).toOrderHom r.castSucc = (e.toOrderHom r).castSucc := by
   have h : r.castSucc ≤ i.castSucc := Fin.castSucc_le_castSucc_iff.mpr hr
-  let r' : Fin (n + 1) := r.castSucc.castLT (by
-    change r.val < n + 1
-    exact r.isLt)
-  have hv : (map e i).toOrderHom r.castSucc = (e.toOrderHom r').castSucc := by
-    unfold map
-    dsimp only [SimplexCategory.Hom.toOrderHom, SimplexCategory.Hom.mk, DFunLike.coe, OrderHom.instFunLike]
-    split_ifs with hh
-    · apply congrArg (fun a => (e.toOrderHom a).castSucc)
-      exact Fin.ext rfl
-    · exact False.elim (hh h)
-  have hr' : r' = r := Fin.ext rfl
-  exact hv.trans (congrArg (fun a => (e.toOrderHom a).castSucc) hr')
+  rw [map_apply, dite_eq_left h]
+  apply congrArg (fun a => (e.toOrderHom a).castSucc)
+  exact Fin.ext rfl
 
 /-- Right-embedding formula for a simplex prism map.
 
@@ -120,14 +124,9 @@ theorem map_right (e : ⦋n⦌ ⟶ ⦋m⦌) (i r : Fin (n + 1)) (hr : i ≤ r) :
     simp only [Fin.le_def, Fin.val_succ, Fin.val_castSucc]
     have hri : i.val ≤ r.val := hr
     omega
-  have hv : (map e i).toOrderHom r.succ = (e.toOrderHom r).succ := by
-    unfold map
-    dsimp only [SimplexCategory.Hom.toOrderHom, SimplexCategory.Hom.mk, DFunLike.coe, OrderHom.instFunLike]
-    split_ifs with hh
-    · exact False.elim (h hh)
-    · apply congrArg (fun a => (e.toOrderHom a).succ)
-      exact Fin.pred_succ _
-  exact hv
+  rw [map_apply, dite_eq_right h]
+  apply congrArg (fun a => (e.toOrderHom a).succ)
+  exact Fin.pred_succ _
 
 /-- Identity law for the duplicated-vertex simplex map.
 
@@ -243,7 +242,8 @@ theorem map_cut (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) :
     obtain ⟨r, rfl⟩ := Fin.eq_castSucc_of_ne_last hlast
     have hri : r ≤ i := Fin.castSucc_le_castSucc_iff.mp hr
     have hre : e.toOrderHom r ≤ e.toOrderHom i := e.toOrderHom.monotone hri
-    change SimplexCategory.toMk₁ (e.toOrderHom i).castSucc.succ ((map e i).toOrderHom r.castSucc) = _
+    change SimplexCategory.toMk₁ (e.toOrderHom i).castSucc.succ ((map e i).toOrderHom r.castSucc)
+      = _
     rw [map_left e i r hri]
     have hleft := SimplexCategory.toMk₁_of_castSucc_lt
       (n := m + 1) (e.toOrderHom i).castSucc.succ (e.toOrderHom r).castSucc (by

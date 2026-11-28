@@ -37,8 +37,11 @@ universe u
 
 namespace SSet.stdSimplex
 
-/-- For `n : ℕ`, transport the nerve of the constant functor on `ULift.{u} (Fin (n + 1))` with value `ULift.up (Fin.last n)` through `isoNerve.{u} n`. The resulting endomorphism of `Δ[n] : SSet.{u}` is the constant map at the last vertex:
-`(isoNerve n).hom ≫ nerveMap ((Functor.const _).obj (ULift.up (Fin.last n))) ≫ (isoNerve n).inv = SSet.const (obj₀Equiv.symm (Fin.last n))`. -/
+/-- For `n : ℕ`, transport the nerve of the constant functor on `ULift.{u} (Fin (n + 1))` with value
+`ULift.up (Fin.last n)` through `isoNerve.{u} n`. The resulting endomorphism of `Δ[n] : SSet.{u}` is
+the constant map at the last vertex:
+`(isoNerve n).hom ≫ nerveMap ((Functor.const _).obj (ULift.up (Fin.last n))) ≫ (isoNerve n).inv =
+SSet.const (obj₀Equiv.symm (Fin.last n))`. -/
 private lemma constEndpoint (n : ℕ) :
     (isoNerve.{u} n).hom ≫
         nerveMap
@@ -87,8 +90,11 @@ noncomputable def homotopyIdConstLast (n : ℕ) :
   · ext m ⟨⟨x, hx⟩, t⟩
     cases hx
 
-/-- Let `n : ℕ`, `a : SimplexCategoryᵒᵖ`, `α ∈ (Δ[n] : SSet.{u}).obj a`, and `t ∈ (Δ[1] : SSet.{u}).obj a`. For every `i : Fin (a.unop.len + 1)`, the `i`-th coordinate of the contraction cylinder is
-`asOrderHom ((homotopyIdConstLast n).h.app a ⟨α, t⟩) i = if asOrderHom t i = 0 then asOrderHom α i else Fin.last n`.
+/-- Let `n : ℕ`, `a : SimplexCategoryᵒᵖ`, `α ∈ (Δ[n] : SSet.{u}).obj a`, and `t ∈ (Δ[1] :
+SSet.{u}).obj a`. For every `i : Fin (a.unop.len + 1)`, the `i`-th coordinate of the contraction
+cylinder is
+`asOrderHom ((homotopyIdConstLast n).h.app a ⟨α, t⟩) i = if asOrderHom t i = 0 then asOrderHom α i
+else Fin.last n`.
 Thus the formula applies to every interval simplex `t`. -/
 theorem homotopyIdConstLast_h_app_apply (n : ℕ)
     (a : SimplexCategoryᵒᵖ)
@@ -128,9 +134,11 @@ theorem homotopyIdConstLast_h_app_apply (n : ℕ)
     rw [hT, NatTrans.nerveCylinderFunctor_obj_one]
     rfl
 
-/-- For `n : ℕ`, `a : SimplexCategoryᵒᵖ`, simplices `α ∈ (Δ[n] : SSet.{u}).obj a` and `t ∈ (Δ[1] : SSet.{u}).obj a`, and every `i : Fin (a.unop.len + 1)`,
+/-- For `n : ℕ`, `a : SimplexCategoryᵒᵖ`, simplices `α ∈ (Δ[n] : SSet.{u}).obj a` and `t ∈ (Δ[1] :
+SSet.{u}).obj a`, and every `i : Fin (a.unop.len + 1)`,
 `asOrderHom α i ≤ asOrderHom ((homotopyIdConstLast n).h.app a ⟨α, t⟩) i`.
-The contraction fixes a coordinate when the corresponding interval coordinate is zero and otherwise sends it to the last vertex. -/
+The contraction fixes a coordinate when the corresponding interval coordinate is zero and otherwise
+sends it to the last vertex. -/
 theorem le_homotopyIdConstLast_h_app_apply (n : ℕ)
     (a : SimplexCategoryᵒᵖ)
     (α : (Δ[n] : SSet.{u}).obj a)

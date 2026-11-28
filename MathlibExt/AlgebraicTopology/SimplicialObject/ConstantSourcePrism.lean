@@ -80,7 +80,7 @@ private theorem last_face (n : ℕ) :
   rw [cut, SimplexCategory.δ_comp_toMk₁_of_le _ _ (by simp)]
   ext j : 3
   change (if j.val < n + 1 then (0 : Fin 2) else 1) = 0
-  rw [if_pos j.isLt]
+  rw [ite_eq_left j.isLt]
 
 private theorem early_face {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
     (hij : i ≤ j.castSucc) :
@@ -91,9 +91,6 @@ private theorem early_face {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
   simp only [cut]
   rw [SimplexCategory.δ_comp_toMk₁_of_lt j.succ.castSucc.succ i.castSucc h]
   congr 1
-  all_goals apply Fin.ext
-  all_goals simp only [Fin.val_pred, Fin.val_succ, Fin.val_castSucc]
-  all_goals omega
 
 private theorem middle_face {n : ℕ} (j : Fin (n + 1)) :
     SimplexCategory.δ j.castSucc.succ ≫ cut j.succ =
@@ -102,8 +99,6 @@ private theorem middle_face {n : ℕ} (j : Fin (n + 1)) :
     SimplexCategory.δ_comp_toMk₁_of_lt _ _ (by simp),
     SimplexCategory.δ_comp_toMk₁_of_le _ _ (by simp), Fin.pred_succ]
   congr 1
-  all_goals apply Fin.ext
-  all_goals rfl
 
 private theorem late_face {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
     (hji : j.castSucc < i) :
@@ -113,8 +108,6 @@ private theorem late_face {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
     omega
   rw [cut, SimplexCategory.δ_comp_toMk₁_of_le _ _ h]
   congr 1
-  all_goals apply Fin.ext
-  all_goals rfl
 
 private theorem early_degeneracy {n : ℕ} (i j : Fin (n + 1)) (hij : i ≤ j) :
     SimplexCategory.σ i.castSucc ≫ cut j = cut j.succ := by
@@ -131,8 +124,6 @@ private theorem late_degeneracy {n : ℕ} (i j : Fin (n + 1)) (hji : j ≤ i) :
     omega
   rw [cut, SimplexCategory.σ_comp_toMk₁_of_le _ _ h]
   congr 1
-  all_goals apply Fin.ext
-  all_goals rfl
 
 variable (f g : (SimplicialObject.const C).obj B ⟶ X)
   (e : B ⟶ X.obj (op ⦋1⦌))
@@ -149,7 +140,6 @@ def homotopy : SimplicialObject.Homotopy f g where
   h i := e ≫ X.map (SimplexCategory.toMk₁ i.castSucc.succ).op
   h_zero_comp_δ_zero n := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
     change (e ≫ X.map (cut (0 : Fin (n + 1))).op) ≫
       X.map (SimplexCategory.δ (0 : Fin (n + 2))).op = _
     rw [Category.assoc, ← X.map_comp, ← op_comp, first_face,
@@ -161,7 +151,6 @@ def homotopy : SimplicialObject.Homotopy f g where
     exact h.trans (Category.id_comp _)
   h_last_comp_δ_last n := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
     change (e ≫ X.map (cut (Fin.last n)).op) ≫
       X.map (SimplexCategory.δ (Fin.last (n + 1))).op = _
     rw [Category.assoc, ← X.map_comp, ← op_comp, last_face,
@@ -173,29 +162,21 @@ def homotopy : SimplicialObject.Homotopy f g where
     exact h.trans (Category.id_comp _)
   h_succ_comp_δ_castSucc_of_lt i j hij := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
     rw [Category.assoc, ← X.map_comp, ← op_comp, early_face i j hij]
-    all_goals simp only [Functor.const_obj_map, Category.id_comp]
   h_succ_comp_δ_castSucc_succ j := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
+    simp only [Category.id_comp]
     simp only [Category.assoc, ← X.map_comp, ← op_comp]
-    all_goals rw [middle_face]
+    rw [middle_face]
   h_castSucc_comp_δ_succ_of_lt i j hji := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
     rw [Category.assoc, ← X.map_comp, ← op_comp, late_face i j hji]
-    all_goals simp only [Functor.const_obj_map, Category.id_comp]
   h_comp_σ_castSucc_of_le i j hij := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
     rw [Category.assoc, ← X.map_comp, ← op_comp, early_degeneracy i j hij]
-    all_goals simp only [Functor.const_obj_map, Category.id_comp]
   h_comp_σ_succ_of_lt i j hji := by
     dsimp only [SimplicialObject.δ, SimplicialObject.σ, SimplicialObject.const, Functor.const]
-    try simp only [Category.id_comp]
     rw [Category.assoc, ← X.map_comp, ← op_comp, late_degeneracy i j hji]
-    all_goals simp only [Functor.const_obj_map, Category.id_comp]
 
 end CategoryTheory.SimplicialObject.ConstantSourcePrism
 

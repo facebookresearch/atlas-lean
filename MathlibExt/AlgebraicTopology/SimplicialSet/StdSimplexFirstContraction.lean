@@ -96,8 +96,8 @@ coordinate H(x,t)(i) = 0 if t(i)=0 and H(x,t)(i)=x(i) otherwise. The formula inc
 theorem homotopyConstFirstId_coordinate (n : ℕ) (d : SimplexCategoryᵒᵖ)
     (x : (Δ[n] : SSet.{u}).obj d) (t : (Δ[1] : SSet.{u}).obj d)
     (i : Fin (d.unop.len + 1)) :
-    (((homotopyConstFirstId (n)).h).app d (x, t)).down.toOrderHom.toFun i =
-      if t.down.toOrderHom.toFun i = 0 then 0 else x.down.toOrderHom.toFun i := by
+    SSet.stdSimplex.asOrderHom ((homotopyConstFirstId n).h.app d (x, t)) i =
+      if SSet.stdSimplex.asOrderHom t i = 0 then 0 else SSet.stdSimplex.asOrderHom x i := by
   let η :
       (Functor.const (ULift.{u} (Fin (n + 1)))).obj
           (ULift.up (0 : Fin (n + 1))) ⟶
@@ -127,11 +127,10 @@ theorem homotopyConstFirstId_coordinate (n : ℕ) (d : SimplexCategoryᵒᵖ)
     rw [hT, NatTrans.nerveCylinderFunctor_obj_one]
     exact hK
 
-/-- Zero-endpoint formula for the braided one-simplex cylinder.
+/-- The first vertex stays fixed throughout the braided one-simplex cylinder.
 
-For the contraction H of Δ[1], the composite of the zero endpoint inclusion, the indicated
-braiding and H is the constant map at its first vertex: ι₀ ≫ β ≫ H = const(0). This is the
-equation with the interval factor moved to the left. -/
+After the braiding, H receives the constant first vertex as its simplex and the free simplex
+as its interval coordinate. Thus H(0,t)=0 for every t, giving ι₀ ≫ β ≫ H = const(0). -/
 @[reassoc]
 lemma ι₀_β_hom_homotopyConstFirstId_h :
     SSet.ι₀ ≫ (β_ _ _).hom ≫
