@@ -25,7 +25,8 @@ For an arithmetic subgroup `Γ` of `GL₂(ℝ)`, `k : ℤ` and `α ∈ GL₂(ℚ
 * `CuspForm.doubleCosetOperator Γ α hα`: for `Γ` with all determinants `1` and `det α > 0`, the
   `ℂ`-linear map `S_k(Γ) → S_k(Γ)` it defines.
 
-For `k = 2` the slash action is that of Shimura's `[α]_2`, so this is his `[Γ α Γ]_2`.
+For `k = 2` and `det α > 0` the slash action agrees with Shimura's `[α]_2`, so on a group of
+level `N` this recovers his double coset operator `[Γ α Γ]_2`.
 
 ## References
 
@@ -45,11 +46,10 @@ namespace CuspForm
 
 variable {k : ℤ}
 
-/-- For an arithmetic subgroup $\Gamma$ of $\mathrm{GL}_2(\mathbb{R})$ and
-$\alpha \in \mathrm{GL}_2(\mathbb{Q})$, the conjugate $\alpha^{-1} \Gamma \alpha$ meets $\Gamma$ in
-a
-subgroup of finite index in $\Gamma$ (`Subgroup.IsFiniteRelIndex`). -/
-theorem isFiniteRelIndex_conj (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
+/- The conjugate `α⁻¹ Γ α` meets `Γ` in a subgroup of finite index in `Γ`, in the form
+`Subgroup.IsFiniteRelIndex` that `CuspForm.trace` needs; the public statement is
+`Subgroup.IsArithmetic.relIndex_inf_conj_ne_zero`. -/
+private theorem isFiniteRelIndex_conj (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) :
     (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).IsFiniteRelIndex Γ :=
   ⟨by
@@ -67,23 +67,28 @@ action, $(f \mid_k g)(\tau) = \det(g)^{k-1} (c\tau + d)^{-k} f(g\tau)$ for
 $g = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ with $\det g > 0$. It is defined as Mathlib's
 trace (`CuspForm.trace`) from $\alpha^{-1} \Gamma \alpha$ to $\Gamma$ of the translate
 $f \mid_k \alpha$ (`CuspForm.translate`); `coe_doubleCosetMap_eq_sum` expresses it as the sum over
-any decomposition of $\Gamma \alpha \Gamma$ into right cosets. For $k = 2$ the slash action is the
-one
-of Shimura's $[\alpha]_2$, $(f \mid [\alpha]_2)(z) = \det(\alpha)\,(cz + d)^{-2} f(\alpha z)$; for
-other $k$
-the factor $\det(g)^{k-1}$ differs from Shimura's $\det(g)^{k/2}$.
+any decomposition of $\Gamma \alpha \Gamma$ into right cosets. For $k = 2$ and $\det \alpha > 0$ the
+slash action agrees with Shimura's $[\alpha]_2$,
+$(f \mid [\alpha]_2)(z) = \det(\alpha)\,(cz + d)^{-2} f(\alpha z)$, so on a group of level $N$
+the map recovers Shimura's double coset operator $[\Gamma \alpha \Gamma]_2$; for other $k$ the
+factor $\det(g)^{k-1}$ differs from Shimura's $\det(g)^{k/2}$, and for $\det \alpha < 0$ Mathlib's
+slash involves complex conjugation. Milne's (9) for weight $2r$ carries an outer factor
+$\det(\alpha)^{r-1}$; as every representative has determinant $\det \alpha$, it combines with the
+power $\det^{r}$ of his slash into the power $\det^{2r-1}$ of Mathlib's, so the sum here needs no
+extra factor.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, §1, p. 525 ($[\Gamma' \alpha \Gamma]_k$) and §2, p. 527 (the
-definition of $f \mid [\alpha]_k$); J. S. Milne, *Modular Functions and Modular Forms*, course
-notes, version 1.31 (2017),
+Soc. Japan 25 (1973), 523–544, §1, p. 525 ($[\Gamma' \alpha \Gamma]_k$) and §2, p. 527 (the
+definition of $f \mid [\alpha]_k$, for $\det \alpha > 0$); J. S. Milne, *Modular Functions and
+Modular Forms*, course notes, version 1.31 (2017),
 <https://www.jmilne.org/math/CourseNotes/MF.pdf>, Chapter I, §5, p. 83, the action (9) of a double
-coset as a sum over the right
-cosets it contains. -/
+coset as a sum over the right cosets it contains. -/
 noncomputable def doubleCosetMap (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) (f : CuspForm Γ k) : CuspForm Γ k :=
-  haveI := isFiniteRelIndex_conj Γ α
+  haveI : (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).IsFiniteRelIndex Γ :=
+    ⟨by
+      rw [← Subgroup.inf_relIndex_right, inf_comm]
+      exact Subgroup.IsArithmetic.relIndex_inf_conj_ne_zero Γ α⟩
   CuspForm.trace Γ (CuspForm.translate f (GeneralLinearGroup.map (Rat.castHom ℝ) α))
 
 /-- **The double coset operator does not depend on the representatives.** Let $\Gamma$ be an
@@ -96,7 +101,8 @@ $$f \mid [\Gamma \alpha \Gamma]_k = \sum_{a \in t} f \mid_k a.$$
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, course notes, version 1.31 (2017),
 <https://www.jmilne.org/math/CourseNotes/MF.pdf>, Chapter I, §5, Lemma 5.30 and its proof, p. 80,
-and p. 83, the action (9). -/
+and p. 83, the action (9), whose outer factor $\det(\alpha)^{r-1}$ for weight $2r$ is absorbed by
+Mathlib's slash, as every $a \in t$ has determinant $\det \alpha$. -/
 theorem coe_doubleCosetMap_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) (f : CuspForm Γ k) {t : Finset (GL (Fin 2) ℝ)}
     (ht : (Γ : Set (GL (Fin 2) ℝ)) * {GeneralLinearGroup.map (Rat.castHom ℝ) α} *
@@ -174,12 +180,9 @@ namespace CuspForm
 
 variable {k : ℤ}
 
-/-- For an arithmetic subgroup $\Gamma$ of $\mathrm{GL}_2(\mathbb{R})$ and
-$\alpha \in \mathrm{GL}_2(\mathbb{Q})$, $\Gamma \alpha \Gamma$ is the union of finitely many
-pairwise
-disjoint right cosets $\Gamma \alpha \beta$, $\beta \in \Gamma$
-(`Subgroup.IsArithmetic.exists_finset_mul_singleton_mul_eq_iUnion`). -/
-theorem exists_finset_eq_iUnion (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
+/- `Subgroup.IsArithmetic.exists_finset_mul_singleton_mul_eq_iUnion`, rewritten for
+`coe_doubleCosetMap_eq_sum` with the representatives `α β` in place of the multipliers `β`. -/
+private theorem exists_finset_eq_iUnion (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     (α : GL (Fin 2) ℚ) :
     ∃ t : Finset (GL (Fin 2) ℝ),
       (Γ : Set (GL (Fin 2) ℝ)) * {GeneralLinearGroup.map (Rat.castHom ℝ) α} *
@@ -199,10 +202,9 @@ theorem exists_finset_eq_iUnion (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmeti
     rintro _ ⟨β, hβ, rfl⟩
     exact ⟨β, hs hβ, rfl⟩
 
-/-- For $\Gamma$ with all determinants $1$, $\alpha \in \mathrm{GL}_2(\mathbb{Q})$ with $\det
-\alpha > 0$
-and $\beta \in \Gamma$, the matrix $\alpha \beta$ has positive determinant, so Mathlib's
-`UpperHalfPlane.σ` of it is the identity of $\mathbb{C}$. -/
+/-- For $\Gamma$ with all determinants $1$, $\alpha \in \mathrm{GL}_2(\mathbb{Q})$ with
+$\det \alpha > 0$ and $\beta \in \Gamma$, the matrix $\alpha \beta$ has positive determinant,
+so Mathlib's `UpperHalfPlane.σ` of it is the identity of $\mathbb{C}$. -/
 theorem σ_map_mul (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.HasDetOne] {α : GL (Fin 2) ℚ}
     (hα : 0 < (α : Matrix (Fin 2) (Fin 2) ℚ).det) {β : GL (Fin 2) ℝ} (hβ : β ∈ Γ) :
     UpperHalfPlane.σ (GeneralLinearGroup.map (Rat.castHom ℝ) α * β) =
@@ -223,15 +225,15 @@ arithmetic subgroup of $\mathrm{GL}_2(\mathbb{R})$ all of whose elements have de
 instance the image of a group of level $N$ (a subgroup of $\mathrm{SL}_2(\mathbb{Z})$ between
 $\Gamma_1(N)$ and $\Gamma_0(N)$), and let $\alpha \in \mathrm{GL}_2(\mathbb{Q})$ with
 $\det \alpha > 0$. The double coset operator is the $\mathbb{C}$-linear map
-$$S_k(\Gamma) \to S_k(\Gamma), \qquad f \mapsto f \mid [\Gamma \alpha \Gamma]_k = \sum_\nu f \mid_k
-\alpha_\nu$$
+$$S_k(\Gamma) \to S_k(\Gamma), \qquad
+f \mapsto f \mid [\Gamma \alpha \Gamma]_k = \sum_\nu f \mid_k \alpha_\nu$$
 for any decomposition $\Gamma \alpha \Gamma = \bigsqcup_\nu \Gamma \alpha_\nu$ into right cosets
-(`coe_doubleCosetMap_eq_sum`). For $k = 2$ it is Shimura's $[\Gamma \alpha \Gamma]_2$.
+(`coe_doubleCosetMap_eq_sum`). For $k = 2$, as $\det \alpha > 0$, on a group of level $N$ it is
+Shimura's $[\Gamma \alpha \Gamma]_2$.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, §1, p. 525, and §2, p. 527; J. S. Milne, *Modular Functions and Modular
-Forms*, course notes, version 1.31 (2017),
+Soc. Japan 25 (1973), 523–544, §1, p. 525, and §2, p. 527; J. S. Milne, *Modular Functions and
+Modular Forms*, course notes, version 1.31 (2017),
 <https://www.jmilne.org/math/CourseNotes/MF.pdf>, Chapter I, §5, p. 83. -/
 noncomputable def doubleCosetOperator (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmetic]
     [Γ.HasDetOne] (α : GL (Fin 2) ℚ) (hα : 0 < (α : Matrix (Fin 2) (Fin 2) ℚ).det) :
