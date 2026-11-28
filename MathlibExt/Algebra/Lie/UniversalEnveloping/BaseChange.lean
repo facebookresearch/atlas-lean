@@ -64,11 +64,12 @@ private theorem tensor_ι_mem (z : SL) :
     TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap z ∈ P := by
   refine z.inductionOn ?_ ?_
   · intro s x
-    have h := P.smul_mem s (one_tmul_ι_mem R S L x)
+    have h := (Bialgebra.primitiveLieSubalgebra S B).smul_mem s
+      (one_tmul_ι_mem R S L x)
     simpa only [TensorProduct.AlgebraTensorModule.lTensor_tmul,
       TensorProduct.smul_tmul', smul_eq_mul, mul_one] using h
   · intro z z' hz hz'
-    simpa only [map_add] using P.add_mem hz hz'
+    simpa only [map_add] using (Bialgebra.primitiveLieSubalgebra S B).add_mem hz hz'
 
 private theorem tensor_ι_lie (z z' : SL) :
     TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap ⁅z, z'⁆ =
@@ -103,7 +104,8 @@ primitive Lie subalgebra of B. It gives an S-Lie map with value s ⊗ x ↦ s �
 def baseChangePrimitive : SL →ₗ⁅S⁆ P where
   toLinearMap :=
     (TensorProduct.AlgebraTensorModule.lTensor S S (ι R : L →ₗ⁅R⁆ U).toLinearMap).codRestrict
-      P.toSubmodule (by intro z; exact tensor_ι_mem R S L z)
+      (Bialgebra.primitiveLieSubalgebra S B).toSubmodule
+      (by intro z; exact tensor_ι_mem R S L z)
   map_lie' := by
     intro z z'
     apply Subtype.ext
@@ -164,7 +166,7 @@ private theorem baseChangeFrom_comp_to :
     (baseChangeFrom R S L).toAlgHom.comp (baseChangeTo R S L) = AlgHom.id S B := by
   apply (AlgHom.liftEquiv R S U B).symm.injective
   apply hom_ext
-  apply LieHom.ext
+  apply DFunLike.ext
   intro x
   change baseChangeFrom R S L (baseChangeTo R S L ((1 : S) ⊗ₜ[R] ι R x)) =
     (1 : S) ⊗ₜ[R] ι R x
@@ -173,7 +175,7 @@ private theorem baseChangeFrom_comp_to :
 private theorem baseChangeTo_comp_from :
     (baseChangeTo R S L).comp (baseChangeFrom R S L).toAlgHom = AlgHom.id S V := by
   apply hom_ext
-  apply LieHom.ext
+  apply DFunLike.ext
   intro z
   change baseChangeTo R S L (baseChangeFrom R S L (ι S z)) = ι S z
   refine z.inductionOn ?_ ?_

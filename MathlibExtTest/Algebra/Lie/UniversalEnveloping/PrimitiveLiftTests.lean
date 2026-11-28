@@ -35,8 +35,10 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 private abbrev M := Matrix (Fin 2) (Fin 2) ℤ
 private abbrev A := UniversalEnvelopingAlgebra ℤ M
+private instance : Module ℤ A := Algebra.toModule
 private abbrev P := Bialgebra.primitiveLieSubalgebra ℤ A
 private abbrev V := UniversalEnvelopingAlgebra ℤ P
+private instance : Module ℤ V := Algebra.toModule
 
 private def e01 : M := Matrix.single 0 1 1
 private def e10 : M := Matrix.single 1 0 1
@@ -53,17 +55,13 @@ private def evaluate : A →ₐ[ℤ] M :=
 
 @[simp]
 private lemma C_g01 : C g01 = UniversalEnvelopingAlgebra.ι ℤ e01 := by
-  change UniversalEnvelopingAlgebra.primitiveCounit ℤ A
-    (UniversalEnvelopingAlgebra.ι ℤ p01) = _
-  rw [UniversalEnvelopingAlgebra.primitiveCounit_ι]
-  rfl
+  have h := UniversalEnvelopingAlgebra.primitiveCounit_ι ℤ A p01
+  simpa only [C, g01, p01, UniversalEnvelopingAlgebra.ιPrimitive] using! h
 
 @[simp]
 private lemma C_g10 : C g10 = UniversalEnvelopingAlgebra.ι ℤ e10 := by
-  change UniversalEnvelopingAlgebra.primitiveCounit ℤ A
-    (UniversalEnvelopingAlgebra.ι ℤ p10) = _
-  rw [UniversalEnvelopingAlgebra.primitiveCounit_ι]
-  rfl
+  have h := UniversalEnvelopingAlgebra.primitiveCounit_ι ℤ A p10
+  simpa only [C, g10, p10, UniversalEnvelopingAlgebra.ιPrimitive] using! h
 
 @[simp]
 private lemma evaluate_C_g01 : evaluate (C g01) = e01 := by
@@ -84,8 +82,10 @@ private def crossCoefficient : A ⊗[ℤ] A →ₗ[ℤ] ℤ :=
 @[simp]
 private lemma crossCoefficient_tmul (a b : A) :
     crossCoefficient (a ⊗ₜ[ℤ] b) = evaluate a 0 1 * evaluate b 1 0 := by
-  simp only [crossCoefficient, LinearMap.comp_apply, TensorProduct.map_tmul,
-    LinearMap.mul'_apply, entry, LinearMap.proj_apply, AlgHom.toLinearMap_apply]
+  change (LinearMap.mul' ℤ ℤ)
+    ((TensorProduct.map (entry 0 1) (entry 1 0)) (a ⊗ₜ[ℤ] b)) = _
+  rw [TensorProduct.map_tmul]
+  rfl
 
 private lemma product_crossCoefficient :
     crossCoefficient (Coalgebra.comul (R := ℤ) (C (g01 * g10))) = 1 := by
@@ -136,9 +136,10 @@ example : ¬ Bialgebra.IsPrimitiveElem ℤ (C (g01 * g10)) := by
   norm_num at hc
 
 example : evaluate (C (UniversalEnvelopingAlgebra.ι ℤ ⁅p01, p10⁆)) 0 0 = 1 := by
-  change evaluate (UniversalEnvelopingAlgebra.primitiveCounit ℤ A
-    (UniversalEnvelopingAlgebra.ι ℤ ⁅p01, p10⁆)) 0 0 = 1
-  rw [UniversalEnvelopingAlgebra.primitiveCounit_ι]
+  have h := UniversalEnvelopingAlgebra.primitiveCounit_ι ℤ A ⁅p01, p10⁆
+  have hc : C (UniversalEnvelopingAlgebra.ι ℤ ⁅p01, p10⁆) = (⁅p01, p10⁆ : P).val := by
+    simpa only [C] using! h
+  rw [hc]
   change evaluate
     (UniversalEnvelopingAlgebra.ι ℤ e01 * UniversalEnvelopingAlgebra.ι ℤ e10 -
       UniversalEnvelopingAlgebra.ι ℤ e10 * UniversalEnvelopingAlgebra.ι ℤ e01) 0 0 = 1
@@ -148,11 +149,12 @@ example : evaluate (C (UniversalEnvelopingAlgebra.ι ℤ ⁅p01, p10⁆)) 0 0 = 
   norm_num [Matrix.single_apply]
 
 example : evaluate (C (HopfAlgebra.antipode ℤ (g01 * g10))) 1 1 = 1 := by
-  change evaluate
-    (UniversalEnvelopingAlgebra.liftPrimitive ℤ (LieHom.id : P →ₗ⁅ℤ⁆ P)
-      (HopfAlgebra.antipode ℤ (g01 * g10))) 1 1 = 1
-  rw [UniversalEnvelopingAlgebra.liftPrimitive_antipode]
-  change evaluate (HopfAlgebra.antipode ℤ (C (g01 * g10))) 1 1 = 1
+  have h := UniversalEnvelopingAlgebra.liftPrimitive_antipode ℤ
+    (LieHom.id : P →ₗ⁅ℤ⁆ P) (g01 * g10)
+  have hc : C (HopfAlgebra.antipode ℤ (g01 * g10)) =
+      HopfAlgebra.antipode ℤ (C (g01 * g10)) := by
+    simpa only [C, UniversalEnvelopingAlgebra.primitiveCounit] using! h
+  rw [hc]
   rw [map_mul, C_g01, C_g10, HopfAlgebra.antipode_mul_antidistrib,
     UniversalEnvelopingAlgebra.antipode_ι, UniversalEnvelopingAlgebra.antipode_ι,
     neg_mul_neg]

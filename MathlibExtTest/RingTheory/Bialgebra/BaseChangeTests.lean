@@ -62,6 +62,7 @@ private instance : IsScalarTower ℤ S T :=
 private abbrev M := Matrix (Fin 2) (Fin 2) ℤ
 private abbrev MT := Matrix (Fin 2) (Fin 2) T
 private abbrev A := UniversalEnvelopingAlgebra ℤ M
+private instance : Module ℤ A := Algebra.toModule
 private abbrev X := T ⊗[S] (S ⊗[ℤ] A)
 private abbrev Y := T ⊗[ℤ] A
 
@@ -104,8 +105,7 @@ private lemma evaluateBase_y10 : evaluateBase y10 = Matrix.single 1 0 (1 : T) :=
 
 private lemma seven_action : (7 : S) • (1 : T) = 1 := by
   change quotient (7 : S) * (1 : T) = 1
-  rw [map_natCast, mul_one]
-  norm_num
+  norm_num [quotient]
 
 private lemma K_x01 : K x01 = y01 := by
   rw [Bialgebra.TensorProduct.cancelBaseChange_tmul, seven_action]
@@ -122,7 +122,8 @@ private lemma reverse_entry : evaluateBase (y10 * y01) 0 0 = 0 := by
   norm_num [Matrix.single_apply]
 
 private def entry (i j : Fin 2) : Y →ₗ[T] T :=
-  (LinearMap.proj j).comp ((LinearMap.proj i).comp evaluateBase.toLinearMap)
+  (LinearMap.proj j : (Fin 2 → T) →ₗ[T] T).comp
+    ((LinearMap.proj i : MT →ₗ[T] (Fin 2 → T)).comp evaluateBase.toLinearMap)
 
 private def crossCoefficient : Y ⊗[T] Y →ₗ[T] T :=
   (LinearMap.mul' T T).comp (TensorProduct.map (entry 0 1) (entry 1 0))
@@ -182,10 +183,10 @@ private def FST : X →ₐc[T] X :=
 example : ¬ Module.Flat ℤ S := by
   intro h
   letI : Module.Flat ℤ S := h
-  have hinj : Function.Injective (algebraMap ℤ S) := FaithfulSMul.algebraMap_injective ℤ S
-  have hzero : algebraMap ℤ S (12 : ℤ) = algebraMap ℤ S 0 := by norm_num
-  have hbad : (12 : ℤ) = 0 := hinj hzero
-  norm_num at hbad
+  letI : IsTorsionFree ℤ S := Module.Flat.isTorsionFree
+  have hzero : (12 : ℤ) • (1 : S) = 0 := by norm_num
+  have hbad := (smul_eq_zero.mp hzero).resolve_left (by norm_num : (12 : ℤ) ≠ 0)
+  exact (by norm_num : (1 : S) ≠ 0) hbad
 
 example : K x01 = y01 := K_x01
 
@@ -194,8 +195,7 @@ example : K ((2 : T) ⊗ₜ[S]
     (2 : T) ≠ 0 ∧ (3 : T) ≠ 0 := by
   have hscalar : (3 : S) • (2 : T) = 0 := by
     change quotient (3 : S) * (2 : T) = 0
-    rw [map_natCast]
-    norm_num
+    norm_num [quotient]
   refine ⟨?_, by norm_num, by norm_num⟩
   rw [Bialgebra.TensorProduct.cancelBaseChange_tmul, hscalar, TensorProduct.zero_tmul]
 
