@@ -24,7 +24,7 @@ example :
     HasDerivAt (alleeRhs 1 1 1 4) (3 / 4) 1 ∧ HasDerivAt (alleeRhs 1 1 1 4) (-3) 4 ∧
       |deriv (alleeRhs 1 1 1 4) 1 / deriv (alleeRhs 1 1 1 4) 4| = 1 / 4 := by
   obtain ⟨_, _, _, hA, hK, _, _, hratio, _⟩ :=
-    alleeRhs_linearisation (ν := 1) (r := 1) (A := 1) (K := 4)
+    alleeRhs_linearization (ν := 1) (r := 1) (A := 1) (K := 4)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   refine ⟨?_, ?_, ?_⟩
   · norm_num [Real.rpow_one] at hA ⊢
@@ -36,7 +36,7 @@ example :
 
 example : |deriv (alleeRhs 2 3 1 4) 1 / deriv (alleeRhs 2 3 1 4) 4| = 1 / 2 := by
   obtain ⟨_, _, _, hA, hK, _, _, hratio, _⟩ :=
-    alleeRhs_linearisation (ν := 2) (r := 3) (A := 1) (K := 4)
+    alleeRhs_linearization (ν := 2) (r := 3) (A := 1) (K := 4)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   rw [hA.deriv, hK.deriv, hratio, ← Real.sqrt_eq_rpow,
     show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
