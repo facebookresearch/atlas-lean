@@ -43,6 +43,7 @@ noncomputable section
 set_option autoImplicit false
 
 open CategoryTheory Limits
+open scoped ZeroObject
 
 universe u v w
 
