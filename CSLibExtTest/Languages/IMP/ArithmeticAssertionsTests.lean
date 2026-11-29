@@ -70,11 +70,35 @@ example : (((Term.var 0 + Term.var 1 * Term.var 1) : ArithmeticLanguage.Term Nat
   decide
 
 -- Independently verify a concrete IMP guard and the matching quantifier-free formula.
-example (s : State) : (BExp.not (.le (.const 1) (.const 0))).eval s = true ↔
+example (s) : (BExp.not (.le (.const 1) (.const 0))).eval s = true ↔
     ((default : ArithmeticLanguage.Relations 2).boundedFormula₂
       (0 : ArithmeticLanguage.Term (Nat ⊕ Fin 0)) 1).Realize (fun _ => (0 : Int)) Fin.elim0 := by
   rw [BExp.eval_not_eq_true, Bool.eq_false_iff, ne_eq, BExp.eval_le_eq_true, AExp.eval_const,
     AExp.eval_const, realize_lt, realize_zero, realize_one]
+  decide
+
+-- With x = 0, no negative y has x + y = 0. Changing just x to 1 makes y = -1 a witness.
+private def hasNegativeComplement : ArithmeticLanguage.Formula Nat :=
+  let x : ArithmeticLanguage.Term (Nat ⊕ Fin 1) := .var (.inl 0)
+  let y : ArithmeticLanguage.Term (Nat ⊕ Fin 1) := .var (.inr (Fin.last 0))
+  (((default : ArithmeticLanguage.Relations 2).boundedFormula₂ y 0) ⊓ (x + y).bdEqual 0).ex
+
+example : ¬ instCoeAssertion.coe hasNegativeComplement (fun _ => 0) := by
+  rw [coe_eq_toAssertion, toAssertion_iff_realize, Formula.Realize, hasNegativeComplement,
+    BoundedFormula.realize_ex]
+  rintro ⟨y, hy⟩
+  simp only [BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual, realize_lt,
+    realize_add, realize_zero, Term.realize_var, Sum.elim_inl, Sum.elim_inr, Fin.snoc_last,
+    Int.natCast_zero, zero_add] at hy
+  omega
+
+example : instCoeAssertion.coe hasNegativeComplement (Function.update (fun _ => 0) 0 1) := by
+  rw [coe_eq_toAssertion, toAssertion_iff_realize, Formula.Realize, hasNegativeComplement,
+    BoundedFormula.realize_ex]
+  refine ⟨-1, ?_⟩
+  simp only [BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual, realize_lt,
+    realize_add, realize_zero, Term.realize_var, Sum.elim_inl, Sum.elim_inr, Fin.snoc_last,
+    Function.update_self, Int.natCast_one]
   decide
 
 -- A client uses the public coercion as an ordinary Hoare assertion.
