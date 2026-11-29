@@ -23,6 +23,53 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GeneralizedSatisfiabilityFixedDefs
 
+/-!
+# GENERALIZED SATISFIABILITY WITH CONSTANTS: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GeneralizedSatisfiabilityConstantsWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
+GENERALIZED SATISFIABILITY ([LO6]) with the sequence `S = ⟨R₁, ..., Rₘ⟩` of relations
+`Rᵢ ⊆ {T, F}^{kᵢ}` fixed, where the tuples in each `Cᵢ` are allowed to be in
+`(U ∪ {T, F})^{kᵢ}` ("formulas with constants"). INSTANCE: a set `U` of variables and, for
+`1 ≤ i ≤ m`, a collection `Cᵢ` of `kᵢ`-tuples of variables from `U` and constants `T`, `F`.
+QUESTION: is there a truth assignment `t : U → {T, F}` such that for all `i` and all
+`(u[1], ..., u[kᵢ]) ∈ Cᵢ`, `(t(u[1]), ..., t(u[kᵢ])) ∈ Rᵢ`, where a constant stands for its own
+truth value?
+
+Garey and Johnson record, after Schaefer's dichotomy for GENERALIZED SATISFIABILITY
+(`GeneralizedSatisfiabilityFixedDefs`), that with constants "the problem is NP-complete even if
+(1) or (2) holds, but is still polynomially solvable if (3), (4), (5), or (6) holds", where
+(3) each `Rᵢ` is logically "equivalent" to some conjunctive normal form expression having at most
+one negated literal per clause, (4) each `Rᵢ` is logically "equivalent" to some conjunctive
+normal form expression having at most one un-negated literal per clause, (5) each `Rᵢ` is
+logically "equivalent" to some conjunctive normal form expression having at most 2 literals per
+clause, and (6) each `Rᵢ` is the "solution set" for some system of linear equations over `GF[2]`.
+This module states the NP-complete half: for every fixed `S` for which none of (3)-(6) holds, the
+problem with constants is NP-complete. This is Schaefer's Lemma 4.1, whose four conditions are
+"weakly positive", "weakly negative", "affine" and "bijunctive".
+
+Relations, their well-formedness, CNF equivalence and the affine condition are those of
+`GeneralizedSatisfiabilityFixedDefs`: a relation is its arity `k` and the list of its tuples
+(`true` for `T`), and (3)-(6) are the last four alternatives of its `SchaeferCondition`. An entry
+of a tuple of `Cᵢ` is `(0, x)` for the variable `x`, `(1, 1)` for the constant `T` and `(1, 0)`
+for the constant `F`. The instance carries the number `n` of variables (variables
+`0, …, n - 1`) and the collections `C₁, ..., Cₘ`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [LO6] GENERALIZED SATISFIABILITY, comment
+("formulas with constants");
+T. J. Schaefer, "The complexity of satisfiability problems", Proc. 10th Annual ACM Symposium on
+Theory of Computing (1978), 216-226, doi:10.1145/800133.804350, Lemma 4.1 (Dichotomy Theorem for
+Satisfiability-with-Constants).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.GeneralizedSatisfiabilityConstants

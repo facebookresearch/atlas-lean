@@ -27,6 +27,53 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsDefs
 
+/-!
+# SATISFIABILITY OF BOOLEAN EXPRESSIONS over connectives expressing `x ∧ ¬y`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsHardBasesWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+For a fixed set `B` of binary Boolean connectives that can express `x ∧ ¬y`:
+INSTANCE: a variable set `U` and a well-formed Boolean expression `E` over `U` and `B`.
+QUESTION: is there a truth assignment for `U` that satisfies `E`?
+
+This is [LO7] SATISFIABILITY OF BOOLEAN EXPRESSIONS
+(`WantedExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsWanted`) with `B` fixed, in
+the hard case of the [LO7] comment. The parent's connective codes (`c < 16`, value at `(p, q)`
+bit `2p + q` of `c`), expressions, postfix reader `parse`, `WellFormed` and
+`SatisfiabilityOfBooleanExpressionsFeasible` are reused unchanged; for a fixed `B` the instance's
+own connective list must be drawn from `B`.
+
+`ExpressesAndNot B` says that some well-formed expression over the variables `u₀, u₁` and the
+connectives of `B` computes `u₀ ∧ ¬u₁`. This is Lewis's criterion: satisfiability of
+`B`-expressions is NP-complete when `x ∧ ¬y` is expressible from `B`, and polynomial otherwise.
+For sets of binary connectives it is GJ's condition: a truth-functionally complete set expresses
+every function; `{↛}` is `x ∧ ¬y` itself (code `4`), `{↚}` gives it with the arguments swapped,
+`{≢, ∨}` as `(u₀ ∨ u₁) ≢ u₁` and `{≢, ∧}` as `u₀ ∧ (u₀ ≢ u₁)`. Conversely, by Post's
+classification an incomplete set lies in one of the five maximal clones, and `x ∧ ¬y` lies only
+in the 0-preserving one; the 0-preserving binary connectives are `0, ∧, ↛, ↚, ≢, ∨` and the two
+projections, and among them `x ∧ ¬y` is expressible exactly from sets containing `↛`, `↚`, or
+`≢` together with `∨` or `∧`: once `↛` and `↚` are excluded, a set without `≢` has only
+monotone connectives and a set without `∨` and `∧` only affine ones, and `x ∧ ¬y` is neither.
+One `theorem_wanted` covers every such `B`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [LO7] SATISFIABILITY OF BOOLEAN
+EXPRESSIONS, comment (pp. 260-261): "Remains NP-complete if `B` is restricted to `{∧, ∨, →, ¬}`,
+or any other truth-functionally complete set of connectives. Also NP-complete for any
+truth-functionally incomplete set of connectives containing `{↛}`, `{↚}`, `{≢, ∨}`, or `{≢, ∧}`
+as a subset [Lewis, 1978]. Problem is solvable in polynomial time for any truth-functionally
+incomplete set of connectives *not* containing one of these four sets as a subset.";
+H. R. Lewis, "Satisfiability problems for propositional calculi", Mathematical Systems Theory 13
+(1979), 45-53, doi:10.1007/BF01744287.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsHardBases

@@ -23,6 +23,44 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.PlanarThreeSatDefs
 
+/-!
+# PLANAR 3SAT WITH VARIABLE CYCLE: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.PlanarThreeSatVariableCycleWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a 3-CNF formula `F` over variables `u₀, …, u_{n-1}` (`n ≥ 3`) such that the
+variable-clause incidence graph together with the cycle edges `{uᵢ, uᵢ₊₁}` (indices mod `n`) is
+planar.
+QUESTION: is `F` satisfiable?
+
+This is the restriction of PLANAR 3SAT (`WantedExt.Complexity.NPComplete.PlanarThreeSatWanted`)
+in which the incidence graph stays planar after adding the cycle through the variables in the
+order of their indices, the form in which Lichtenstein (1982) proves NP-completeness: Pilz
+(2019) records that "the problem remains NP-complete even if the graph remains planar after
+adding a cycle whose vertices are exactly the variables of the formula", and that
+"Lichtenstein's definition of planar 3-SAT already requires the cycle through the variables".
+The instance type, the incidence graph, the parent well-formedness condition and the question
+are those of the parent module (`PlanarThreeSat.PlanarThreeSatInstance`,
+`PlanarThreeSat.IncidenceGraph`, `PlanarThreeSat.WellFormed`,
+`PlanarThreeSat.PlanarThreeSatFeasible`). The cycle is Mathlib's `SimpleGraph.cycleGraph n` on
+the variable vertices (`i ~ j` iff `i - j = ±1` in `Fin n`), placed on the left summand of the
+vertex type by the disjoint sum `⊕g` with the empty graph on the clauses. A cycle through the
+variables needs at least three of them (`cycleGraph n` is a cycle only for `n ≥ 3`), so
+`WellFormed` adds `3 ≤ n` and that the union of the two graphs is planar.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+D. Lichtenstein, "Planar formulae and their uses", SIAM Journal on Computing 11(2) (1982),
+329-343, doi:10.1137/0211025;
+A. Pilz, "Planar 3-SAT with a clause/variable cycle", Discrete Mathematics & Theoretical
+Computer Science 21(3) (2019), doi:10.23638/DMTCS-21-3-18.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PlanarThreeSatVariableCycle

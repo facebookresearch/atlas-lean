@@ -22,6 +22,40 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# CONJUNCTIVE BOOLEAN QUERY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ConjunctiveBooleanQueryWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: a finite domain set `D`, a collection `R = {R₁, R₂, …, Rₘ}` of relations, where each
+`Rᵢ` consists of a set of `dᵢ`-tuples with entries from `D`, and a conjunctive Boolean query
+`Q` over `R` and `D`, where such a query `Q` is of the form
+`(∃ y₁, y₂, …, y_l)(A₁ ∧ A₂ ∧ ⋯ ∧ A_r)` with each `Aᵢ` of the form `Rⱼ(u₁, u₂, …, u_{dⱼ})`
+where each `u ∈ {y₁, y₂, …, y_l} ∪ D`.
+QUESTION: is `Q`, when interpreted as a statement about `R` and `D`, true?
+
+The domain is `D = {0, …, |D| - 1}`. A relation is its arity `d` and the list of its tuples
+(lists of length `d`). The query is the number `l` of variables and the list of its atoms
+`(j, [u₁, …, u_d])`, read `Rⱼ(u₁, …, u_d)` with relations indexed from `0`; a term `(true, v)`
+is the variable `y_v` (indexed from `0`) and `(false, c)` is the domain element `c`. `Q` is true
+iff some assignment of domain elements to the variables puts the tuple of every atom into its
+relation.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [SR31] CONJUNCTIVE BOOLEAN QUERY,
+p. 233 (reference [Chandra and Merlin, 1977]; transformation from CLIQUE);
+A. K. Chandra and P. M. Merlin, "Optimal implementation of conjunctive queries in relational
+data bases", Proceedings of the 9th Annual ACM Symposium on Theory of Computing (STOC 1977),
+77-90, doi:10.1145/800105.803397.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConjunctiveBooleanQuery

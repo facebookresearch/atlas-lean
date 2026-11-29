@@ -22,6 +22,37 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Algorithms.SAT.Horn.Basic
 
+/-!
+# STABLE MODEL EXISTENCE: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.StableModelExistenceWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: a finite propositional normal logic program `P`, a finite set of rules
+`a ← b₁, …, bₖ, not c₁, …, not cₗ` (`k, l ≥ 0`) over a set of atoms. QUESTION: does `P` have a
+stable model?
+
+Following Gelfond and Lifschitz, the reduct `P^M` of `P` with respect to a set `M` of atoms
+deletes every rule with some `cⱼ ∈ M` and drops the negative bodies `not c₁, …, not cₗ` of the
+remaining rules; `M` is a stable model of `P` when `M` is the least model of the definite program
+`P^M`. A definite rule `a ← b₁, …, bₖ` is the Horn clause `a ∨ ¬b₁ ∨ … ∨ ¬bₖ`, and the least model
+of `P^M` is `Cslib.Algorithms.SAT.Horn.close (P^M) ∅`, the least set of atoms containing `a`
+whenever it contains `b₁, …, bₖ` for a rule `a ← b₁, …, bₖ` of `P^M` (`Horn.subset_close`,
+`Horn.derive_close_subset`, `Horn.close_subset`). Atoms are natural numbers; every list of rules
+is a program, so there is no well-formedness condition.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
+
+Source:
+W. Marek and M. Truszczyński, "Autoepistemic logic", Journal of the ACM 38 (1991), 588-619,
+doi:10.1145/116825.116836 ("it is proven that the problem of existence of stable models is
+NP-complete"); stable models: M. Gelfond and V. Lifschitz, "The stable model semantics for logic
+programming", Logic Programming: Proceedings of the Fifth International Conference and Symposium
+(ICLP/SLP 1988), MIT Press, 1070-1080.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.StableModelExistence

@@ -22,6 +22,34 @@ public import Mathlib.Data.ZMod.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# ALGEBRAIC EQUATIONS OVER GF[2]: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.AlgebraicEquationsOverGF2Wanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+Given polynomials `P₁, …, Pₘ` over `GF[2]` in the variables `x₁, …, xₙ`, each a sum of terms
+and each term either `1` or a product of distinct variables, is there
+`(u₁, …, uₙ) ∈ {0, 1}ⁿ` with `Pᵢ(u₁, …, uₙ) = 0` for `1 ≤ i ≤ m`?
+
+The variables are `x₀, …, x_{n-1}` (indices `Fin n`), `GF[2]` is `ZMod 2`, and each `Pᵢ` is
+read as an element of `MvPolynomial (Fin n) (ZMod 2)` and evaluated with `MvPolynomial.eval`.
+A term is the list of indices of its variables: `[]` is the term `1`, and `[j₁, …, jᵣ]` with
+distinct `jₖ < n` is `x_{j₁} ⋯ x_{jᵣ}`. A polynomial is the list of its terms; a repeated term
+is allowed and contributes `t + t = 0`, as in `GF[2]`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [AN9] ALGEBRAIC EQUATIONS OVER GF[2];
+A. S. Fraenkel and Y. Yesha, "Complexity of problems in games, graphs and algebraic equations",
+Discrete Applied Mathematics 1 (1979), 15-30, doi:10.1016/0166-218X(79)90012-X.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.AlgebraicEquationsOverGF2

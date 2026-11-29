@@ -19,6 +19,35 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
+/-!
+# MASTERMIND SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.MastermindSatisfiabilityWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+Stuckman and Zhang's Mastermind Satisfiability Problem (MSP). Codes are tuples of length `ℓ`
+over `κ` colors. The Mastermind score of a guess `x` against a code `y` is the pair
+`ρ(x, y) = (b, w - b)`, where `b = #{i | xᵢ = yᵢ}` counts the black pegs (right color in the
+right position) and `w = ∑ⱼ min(#{i | xᵢ = j}, #{i | yᵢ = j})` counts the color matches
+irrespective of position, so `w - b` counts the white pegs.
+
+INSTANCE: a set `G` of guesses in `[κ]^ℓ`, with a Mastermind score `(b_g, w_g)` for each
+`g ∈ G`. QUESTION: is there a code `s ∈ [κ]^ℓ` with `ρ(g, s) = (b_g, w_g)` for every `g ∈ G`?
+The source states the problem "for `κ > 1`".
+
+Colors are `0, …, κ - 1` instead of the source's `1, …, κ`. A guess is a list of `ℓ` colors;
+the code is a function `Fin ℓ → Fin κ`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+J. Stuckman and G.-Q. Zhang, "Mastermind is NP-complete", INFOCOMP Journal of Computer
+Science 5(2) (2006), 25-28, arXiv:cs/0512049 (Definition 2.1, Section 2.1, Theorem 2.1).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiability

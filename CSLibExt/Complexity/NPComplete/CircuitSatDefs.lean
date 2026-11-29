@@ -19,6 +19,30 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
+/-!
+# CIRCUIT SAT: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.CircuitSatWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+A circuit is a list of gates. Gate `0` is AND, `1` is OR, `2` is NOT (second input ignored and
+unconstrained), `3` is the variable with the given index, `4` is constant true, `5` is constant
+false (both inputs ignored and unconstrained). A gate's used inputs refer either to a variable
+index (below the number of variables) or to an earlier gate (variable count plus gate index).
+The question is whether some assignment to the variables makes the output of the last gate
+true. The empty circuit has no output and is a no-instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-
+Completeness* (1979), CIRCUIT SATISFIABILITY; S. A. Cook, "The complexity of theorem-proving
+procedures" (1971).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.CircuitSat

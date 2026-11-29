@@ -26,6 +26,41 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Pi
 
+/-!
+# PROBABILISTIC SATISFIABILITY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ProbabilisticSatisfiabilityWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: clauses `C₁, …, Cₘ` over the variables `x₁, …, xₙ` and rationals `p₁, …, pₘ` in
+`[0, 1]`.
+QUESTION: is there a probability distribution `π` on the `2ⁿ` truth assignments (valuations) of
+`x₁, …, xₙ` under which each clause `Cᵢ` holds with probability exactly `pᵢ`, i.e.,
+`P_π(Cᵢ) = Σ {π(v) | v(Cᵢ) = 1} = pᵢ` (Finger and De Bona, Section 2)?
+
+Georgakopoulos, Kavvadias and Papadimitriou show that a satisfiable instance has a distribution
+supported on at most `m + 1` assignments, which gives membership in NP, and that the problem is
+NP-hard, even for clauses of at most two literals; SAT is the special case where every `pᵢ = 1`.
+
+Clauses are `Cslib.Logic.LegacyPL.CNFClause`s, lists of literals `(variable, polarity)`; the
+variables are `0, …, n - 1`, and an assignment `v : Fin n → Bool` is read on all variables by
+`extend`. A distribution is a nonnegative real function on assignments summing to `1`. A probability
+`pᵢ = aᵢ / bᵢ` is given as two naturals with `bᵢ > 0` and `aᵢ ≤ bᵢ`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+G. Georgakopoulos, D. Kavvadias, and C. H. Papadimitriou, "Probabilistic satisfiability",
+Journal of Complexity 4 (1988), 1-11, doi:10.1016/0885-064X(88)90006-4;
+M. Finger and G. De Bona, "A logic based algorithm for solving probabilistic satisfiability",
+Advances in Artificial Intelligence (IBERAMIA 2010), Lecture Notes in Computer Science, 453-462,
+doi:10.1007/978-3-642-16952-6_46, Section 2 (the problem, Proposition 1 of Georgakopoulos et al.,
+and NP-completeness).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ProbabilisticSatisfiability
