@@ -9,6 +9,19 @@ LICENSE file in the root directory of this source tree.
 /-
 Author: @toskua
 -/
+/-
+Portions of this file are adapted from:
+
+`Mathlib/Analysis/CStarAlgebra/Module/Constructions.lean` (Mathlib):
+Copyright (c) 2024 Jireh Loreaux. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Jireh Loreaux
+
+The positivity and norm fields of ScalarRight.cStarModule adapt the corresponding
+fields of WithCStarModule.instCStarModuleComplex, lines 352–363, at Mathlib commit
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+-/
+
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Module.Synonym

@@ -88,7 +88,12 @@ theorem adjointDomain_right_smul (T : DenselyDefinedRightPartialOperator B E F)
 
 variable [StarOrderedRing Bᵐᵒᵖ]
 
-/-- Density of the original domain makes each adjoint witness unique. -/
+/-- **Uniqueness of the coefficient-valued adjoint witness.**
+
+For a densely defined partial operator T between complex normed right C-star modules
+E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, any two
+vectors z,z'∈E satisfying ⟨Tx,y⟩=⟨x,z⟩=⟨x,z'⟩ for every x∈dom(T) are equal.
+-/
 theorem adjointWitness_unique (T : DenselyDefinedRightPartialOperator B E F)
     {y : F} {z z' : E} (hz : IsAdjointWitness T y z) (hz' : IsAdjointWitness T y z') :
     z = z' := by
@@ -102,7 +107,12 @@ theorem adjointWitness_unique (T : DenselyDefinedRightPartialOperator B E F)
       exact (hz ⟨u, hu⟩).symm.trans (hz' ⟨u, hu⟩))
   exact congrFun h x
 
-/-- The full domain supplies a proved unique witness for every one of its vectors. -/
+/-- **Unique adjoint witness on the full adjoint domain.**
+
+For a densely defined partial operator T between complex normed right C-star modules
+E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, every
+vector y in the adjoint domain has exactly one z∈E with ⟨Tx,y⟩=⟨x,z⟩ for all x∈dom(T).
+-/
 theorem existsUnique_adjointWitness (T : DenselyDefinedRightPartialOperator B E F)
     (y : adjointDomain T) : ∃! z : E, IsAdjointWitness T (y : F) z := by
   rcases y.property with ⟨z, hz⟩
@@ -208,7 +218,13 @@ theorem adjoint_graph_eq (T : DenselyDefinedRightPartialOperator B E F) :
     refine ⟨⟨p.1, hy⟩, rfl, ?_⟩
     exact adjointWitness_unique T (adjointValue_spec T ⟨p.1, hy⟩) hp
 
-/-- The full witness graph is closed in the original product norm topology. -/
+/-- **Closed graph of the maximal rectangular adjoint.**
+
+For a densely defined partial operator T between complex normed right C-star modules
+E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, the graph
+of its adjoint is closed in F×E with the product norm topology. The graph consists
+of all (y,z) satisfying ⟨Tx,y⟩=⟨x,z⟩ for every x∈dom(T).
+-/
 theorem isClosed_adjoint_graph (T : DenselyDefinedRightPartialOperator B E F) :
     IsClosed ((adjoint T).graph : Set (F × E)) := by
   have hs : {p : F × E | IsAdjointWitness T p.1 p.2} =
