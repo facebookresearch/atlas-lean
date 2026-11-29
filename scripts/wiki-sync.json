@@ -103570,7 +103570,7 @@
 "MvPowerSeries.ColeHopf.constantCoeff_exponentialHeatMoment": "131843c6d8ad5349",
 "MvPowerSeries.ColeHopf.constantCoeff_heatSolution": "699323d473aee251",
 "MvPowerSeries.ColeHopf.constantCoeff_initialHeatProfile": "af15ac92b6640195",
-"MvPowerSeries.ColeHopf.existsUnique_burgers": "9a1282a79b861097",
+"MvPowerSeries.ColeHopf.existsUnique_burgers": "736a8196336990bb",
 "MvPowerSeries.ColeHopf.existsUnique_burgers_of_heat_boundary": "a9a12096dbd14785",
 "MvPowerSeries.ColeHopf.exponentialBurgersSeries": "e7ca89809630b0d7",
 "MvPowerSeries.ColeHopf.exponentialBurgersSeries_eq_solution": "b9da06ddee7a04c6",
