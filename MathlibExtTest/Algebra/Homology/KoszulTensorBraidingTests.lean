@@ -54,7 +54,7 @@ private lemma coordinate_tmul (v w : ℤ × ℤ) :
   have ht := ModuleCat.MonoidalCategory.tensorHom_tmul second first v w
   change (λ_ Z).hom.hom ((second ⊗ₘ first).hom (v ⊗ₜ[ℤ] w)) = v.2 * w.1
   rw [ht]
-  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply v.2 w.1
+  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply (M := Z) v.2 w.1
 
 private def leg (i j : ℤ) (_h : ComplexShape.π c c c (i, j) = 2) :
     (T.X i).X j ⟶ Z :=
@@ -71,8 +71,8 @@ private lemma inclusion_detector : inclusion ≫ detector = tensorCoordinate := 
   have h : T.ιTotal c 1 1 2 (by rfl) ≫ T.totalDesc leg = leg 1 1 (by rfl) :=
     T.ι_totalDesc leg 1 1 (by rfl)
   exact h.trans (by
-    simp only [leg, ite_eq_left
-      (show (1 : ℤ) = 1 ∧ (1 : ℤ) = 1 from ⟨rfl, rfl⟩)])
+    unfold leg
+    exact ite_eq_left ⟨rfl, rfl⟩)
 
 private lemma odd_cell :
     inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 =
@@ -81,13 +81,13 @@ private lemma odd_cell :
   have hs : c.σ c c 1 1 = (-1 : ℤˣ) := rfl
   rw [hs] at h
   change inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 =
-    ((-1 : ℤˣ) • (β_ M M).hom) ≫ inclusion at h
-  have hn : (-1 : ℤˣ) • (β_ M M).hom = -(β_ M M).hom := by
-    change (-1 : ℤ) • (β_ M M).hom = -(β_ M M).hom
+    (-1 : ℤˣ) • ((β_ M M).hom ≫ inclusion) at h
+  have hn : (-1 : ℤˣ) • ((β_ M M).hom ≫ inclusion) =
+      -((β_ M M).hom ≫ inclusion) := by
+    change (-1 : ℤ) • ((β_ M M).hom ≫ inclusion) =
+      -((β_ M M).hom ≫ inclusion)
     exact neg_one_zsmul _
-  exact h.trans
-    ((congrArg (fun f : (M ⊗ M : C) ⟶ (M ⊗ M : C) => f ≫ inclusion) hn).trans
-      (Preadditive.neg_comp _ _))
+  exact h.trans hn
 
 private lemma braid_tmul (v w : ℤ × ℤ) :
     (β_ M M).hom.hom (v ⊗ₜ[ℤ] w) = w ⊗ₜ[ℤ] v := rfl
