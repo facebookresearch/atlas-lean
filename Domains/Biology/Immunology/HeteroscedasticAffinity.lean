@@ -44,22 +44,27 @@ each sum taken over the examples whose corresponding label is observed.
   is an unobserved label, which contributes nothing to its sum.
 * An affinity label is a measurement `exact a`, or only a bound: `atMost c` (`a ≤ c`) or
   `atLeast c` (`a ≥ c`). A bound is inclusive: the predicted mean `m` violates `atMost c` exactly
-  when `c < m`, and `atLeast c` exactly when `m < c`. A violated bound contributes the Gaussian
-  negative log-likelihood of a measurement at the bound `c`, as the source scores the value
-  recorded with the inequality, and a satisfied bound contributes `0`: within the bound the label
-  says nothing about the mean.
+  when `c < m`, and `atLeast c` exactly when `m < c`. A violated bound contributes the term of a
+  measurement at the bound `c`, its Gaussian negative log-likelihood for a positive variance, as
+  the source scores the value recorded with the inequality, and a satisfied bound contributes `0`:
+  within the bound the label says nothing about the mean.
 * The variance is a nonnegative real `ℝ≥0`, as for Mathlib's `gaussianPDFReal`. The model of the
   source predicts a positive variance; the definitions accept any, and the results that need a
   positive variance assume it (`var θ (x i) ≠ 0`). The definitions take Lean's conventions
-  `r / 0 = 0` and `log 0 = 0` at a zero variance, where no Gaussian density exists.
+  `r / 0 = 0` and `log 0 = 0` at a zero variance, where no Gaussian density exists: there the
+  terms are real expressions, not log-likelihoods, and a measurement contributes `0` whatever its
+  residual.
 * The cross-entropy of a presentation label `b` against a predicted probability `p` is `-log p`
   for `b = true` and `-log (1 - p)` for `b = false`, that is `-(y log p + (1 - y) log (1 - p))`
   with `y ∈ {0, 1}`. The definition asks nothing of `p`; it is the negative log-likelihood of `b`
-  under the Bernoulli law of parameter `p` when `0 < p < 1`.
-* Each example that counts contributes its whole Gaussian negative log-likelihood, the constant
-  `log (2π) / 2` included, as in the source's loss. A bound counts only while the mean violates
-  it, so the constants of the bounds depend on `θ` and are kept; on measurements they add up to
-  the constant `n log (2π) / 2` of `L_aff` above (`affinityLoss_exact_of_ne_zero`).
+  under the Bernoulli law of parameter `p` when `0 < p < 1`. At `p = 0` for a ligand, or `p = 1`
+  for a non-ligand, that log loss is `+∞`, while the real expression is `-log 0 = 0`; outside
+  `(0, 1)` the expression is a total real function, not a log loss.
+* For a positive variance, each example that counts contributes its whole Gaussian negative
+  log-likelihood, the constant `log (2π) / 2` included, as in the source's loss. A bound counts
+  only while the mean violates it, so the constants of the bounds depend on `θ` and are kept; on
+  measurements they add up to the constant `n log (2π) / 2` of `L_aff` above
+  (`affinityLoss_exact_of_ne_zero`).
 
 ## Main definitions
 
@@ -71,20 +76,21 @@ each sum taken over the examples whose corresponding label is observed.
 
 ## Main results
 
-* `affinityTerm_exact_eq_neg_log_gaussianPDFReal`: the term of a measurement is its Gaussian
-  negative log-likelihood.
+* `affinityTerm_exact_eq_neg_log_gaussianPDFReal`: the term of a measurement is `-log` of the
+  Gaussian density at the measurement, its negative log-likelihood for a positive variance (at a
+  zero variance both sides are `0` by Lean's conventions).
 * `affinityLoss_exact_of_ne_zero`: on measured affinities and positive variances, `L_aff` is
   `∑ᵢ ((aᵢ - μ_θ(xᵢ)) ^ 2 / σ²_θ(xᵢ) + log σ²_θ(xᵢ)) / 2 + n log (2π) / 2`.
 * `affinityLoss_exact_eq_neg_log_prod_gaussianPDFReal` and
-  `isMaxOn_prod_gaussianPDFReal_iff_isMinOn_affinityLoss`: on measured affinities, `L_aff` is the
-  negative log-likelihood, so the parameters that maximise the likelihood over a set are those
-  that minimise `L_aff`.
+  `isMaxOn_prod_gaussianPDFReal_iff_isMinOn_affinityLoss`: on measured affinities and positive
+  variances, `L_aff` is the negative log-likelihood, so the parameters that maximise the
+  likelihood over a set are those that minimise `L_aff`.
 * `affinityTerm_atMost_of_le`, `affinityTerm_atMost_of_lt`, `affinityTerm_atLeast_of_le` and
   `affinityTerm_atLeast_of_lt`: a bound contributes only when the mean violates it, and then as a
   measurement at the bound.
-* `affinityLoss_const_var` and `isMinOn_affinityLoss_const_var_iff`: with a constant variance the
-  loss is a rescaled sum of squared residuals plus a constant, so it has the minimisers of
-  ordinary least squares.
+* `affinityLoss_const_var` and `isMinOn_affinityLoss_const_var_iff`: with a constant variance `v`
+  the loss is the sum of squared residuals over `2 v` plus a constant, and for `v ≠ 0` it has the
+  minimisers of ordinary least squares.
 * `hasDerivAt_affinityTerm_exact_var`, `deriv_affinityTerm_exact_var_eq_zero_iff` and
   `isMinOn_affinityTerm_exact_var`: for a fixed mean `m ≠ a`, the term of a measurement `a` is
   stationary in the variance exactly at `(a - m) ^ 2`, where it attains its minimum over the
@@ -126,8 +132,8 @@ inductive AffinityLabel where
 /-- The **contribution of one affinity label** to the heteroscedastic Gaussian loss of an example
 whose predicted mean and variance are `m` and `v` (Zeng and Gifford, 2019, Section 2.2):
 
-* a measurement `a` contributes `((a - m) ^ 2 / v + log (2π v)) / 2`, its Gaussian negative
-  log-likelihood `-log 𝒩(a; m, v)` under `𝒩(m, v)`
+* a measurement `a` contributes `((a - m) ^ 2 / v + log (2π v)) / 2`, which for `v ≠ 0` is its
+  Gaussian negative log-likelihood `-log 𝒩(a; m, v)` under `𝒩(m, v)`
   (`affinityTerm_exact_eq_neg_log_gaussianPDFReal`);
 * an upper bound `c` (`a ≤ c`) contributes the term of a measurement at `c` when the mean violates
   it, `c < m`, and `0` otherwise;
@@ -135,7 +141,7 @@ whose predicted mean and variance are `m` and `v` (Zeng and Gifford, 2019, Secti
   otherwise.
 
 At `v = 0`, where no Gaussian density exists, the term takes Lean's conventions `r / 0 = 0` and
-`log 0 = 0`. -/
+`log 0 = 0`: it is `0` for every label, and no log-likelihood. -/
 noncomputable def affinityTerm (m : ℝ) (v : ℝ≥0) : AffinityLabel → ℝ
   | .exact a => ((a - m) ^ 2 / v + log (2 * π * v)) / 2
   | .atMost c => if c < m then ((c - m) ^ 2 / v + log (2 * π * v)) / 2 else 0
@@ -152,11 +158,13 @@ whose example `i` has the input `x i` and the affinity label `a i`. On `n` measu
   `L_aff(θ) = ∑ᵢ ((aᵢ - μ_θ(xᵢ)) ^ 2 / σ²_θ(xᵢ) + log σ²_θ(xᵢ)) / 2 + n log (2π) / 2`
 
 (`affinityLoss_exact_of_ne_zero`), with `μ_θ = mean θ` and `σ²_θ = var θ`. In general each example
-contributes `affinityTerm (mean θ (x i)) (var θ (x i))` of its label: its Gaussian negative
-log-likelihood `((aᵢ - μ_θ(xᵢ)) ^ 2 / σ²_θ(xᵢ) + log (2π σ²_θ(xᵢ))) / 2` for a measurement, and,
-for a label that is only a bound `c`, that of a measurement at `c` when the predicted mean violates
-the bound and `0` when it satisfies it. An example whose label is unobserved (`a i = none`)
-contributes `0`.
+contributes `affinityTerm (mean θ (x i)) (var θ (x i))` of its label:
+`((aᵢ - μ_θ(xᵢ)) ^ 2 / σ²_θ(xᵢ) + log (2π σ²_θ(xᵢ))) / 2` for a measurement, its Gaussian negative
+log-likelihood when `σ²_θ(xᵢ) ≠ 0`, and, for a label that is only a bound `c`, the term of a
+measurement at `c` when the predicted mean violates the bound and `0` when it satisfies it. An
+example whose label is unobserved (`a i = none`) contributes `0`. At a zero variance the term takes
+Lean's conventions and is no log-likelihood: a measurement whose predicted variance is `0`
+contributes `0` whatever its residual.
 
 On measured affinities and positive variances the loss is the negative log-likelihood of the
 training set (`affinityLoss_exact_eq_neg_log_prod_gaussianPDFReal`), so its minimisers are the
@@ -174,11 +182,16 @@ of a model that predicts, for an input `x`, the mean `mean θ x` and the varianc
 measured binding affinity and the probability `prob θ x` that the peptide is a naturally presented
 ligand, on the training set whose example `i` has the input `x i`, the affinity label `a i` and the
 presentation label `y i`. The first part is the heteroscedastic affinity loss `affinityLoss`, over
-the examples whose affinity label is observed, measurements and bounds alike. The second is the
-binary cross-entropy over the examples whose presentation label is observed: `-log p` for a
-presented ligand (`y i = some true`) and `-log (1 - p)` for a peptide that is not one
-(`y i = some false`), with `p = prob θ (x i)`, that is `-(y log p + (1 - y) log (1 - p))` for
-`y ∈ {0, 1}`. So measured affinities and mass-spectrometry ligand data train one model. -/
+the examples whose affinity label is observed, measurements and bounds alike. The second is summed
+over the examples whose presentation label is observed: `-log p` for a presented ligand
+(`y i = some true`) and `-log (1 - p)` for a peptide that is not one (`y i = some false`), with
+`p = prob θ (x i)`, that is `-(y log p + (1 - y) log (1 - p))` for `y ∈ {0, 1}`. So measured
+affinities and mass-spectrometry ligand data train one model.
+
+For `0 < p < 1` that summand is the binary cross-entropy, the negative log-likelihood of the label
+under the Bernoulli law of parameter `p`. Outside that range it is a total real expression and need
+not be a log loss: at `p = 0` for a ligand, or `p = 1` for a non-ligand, the log loss is `+∞`,
+while the expression is `-log 0 = 0`. -/
 noncomputable def jointLoss (mean : Θ → X → ℝ) (var : Θ → X → ℝ≥0) (prob : Θ → X → ℝ)
     (x : ι → X) (a : ι → Option AffinityLabel) (y : ι → Option Bool) (θ : Θ) : ℝ :=
   affinityLoss mean var x a θ +
@@ -191,10 +204,10 @@ theorem affinityTerm_exact (m : ℝ) (v : ℝ≥0) (a : ℝ) :
     affinityTerm m v (.exact a) = ((a - m) ^ 2 / v + log (2 * π * v)) / 2 :=
   rfl
 
-/-- A measured affinity's term is its **Gaussian negative log-likelihood**:
-`((a - m) ^ 2 / v + log (2π v)) / 2 = -log 𝒩(a; m, v)`, where `𝒩(a; m, v)` is the density at `a`
-of the Gaussian law of mean `m` and variance `v`. At `v = 0`, where no density exists, both sides
-are `0` by Lean's conventions. -/
+/-- A measured affinity's term is its **Gaussian negative log-likelihood**: for a positive
+variance `v`, `((a - m) ^ 2 / v + log (2π v)) / 2 = -log 𝒩(a; m, v)`, where `𝒩(a; m, v)` is the
+density at `a` of the Gaussian law of mean `m` and variance `v`. The identity also holds at `v = 0`,
+where no density exists and both sides are `0` by Lean's conventions. -/
 theorem affinityTerm_exact_eq_neg_log_gaussianPDFReal (m : ℝ) (v : ℝ≥0) (a : ℝ) :
     affinityTerm m v (.exact a) = -log (gaussianPDFReal m v a) := by
   rcases eq_or_ne v 0 with rfl | hv
@@ -276,8 +289,11 @@ theorem isMinOn_affinityTerm_exact_var (m : ℝ) {a : ℝ} (ha : a ≠ m) :
 
 /-! ### The affinity loss -/
 
-/-- On measured affinities `b i`, the affinity loss is the sum of the Gaussian negative
-log-likelihoods `((b i - μ_θ(x i)) ^ 2 / σ²_θ(x i) + log (2π σ²_θ(x i))) / 2`. -/
+/-- On measured affinities `b i`, the affinity loss is the sum of the real terms
+`((b i - μ_θ(x i)) ^ 2 / σ²_θ(x i) + log (2π σ²_θ(x i))) / 2`, for any variances. Each term with
+`σ²_θ(x i) ≠ 0` is the Gaussian negative log-likelihood of `b i`
+(`affinityTerm_exact_eq_neg_log_gaussianPDFReal`); a term with `σ²_θ(x i) = 0` is `0` by Lean's
+conventions, whatever the residual. -/
 theorem affinityLoss_exact (mean : Θ → X → ℝ) (var : Θ → X → ℝ≥0) (x : ι → X) (b : ι → ℝ)
     (θ : Θ) :
     affinityLoss mean var x (fun i => some (.exact (b i))) θ =
@@ -327,9 +343,11 @@ theorem isMaxOn_prod_gaussianPDFReal_iff_isMinOn_affinityLoss {mean : Θ → X �
   refine forall₂_congr fun θ hθ => ?_
   rw [key θ hθ, key θ₀ hθ₀, exp_le_exp, neg_le_neg_iff]
 
-/-- **With a constant variance the affinity loss is least squares.** On measured affinities
-`b i`, a constant predicted variance `v` turns the affinity loss into the sum of squared residuals
-divided by `2 v`, plus the constant `n log (2π v) / 2` for `n` examples. -/
+/-- **The affinity loss under a constant variance.** On measured affinities `b i`, a constant
+predicted variance `v` turns the affinity loss into the sum of squared residuals divided by `2 v`,
+plus the constant `n log (2π v) / 2` for `n` examples. The identity holds at `v = 0` too, where both
+sides are `0` by Lean's conventions; reading the loss as least squares needs `v ≠ 0`
+(`isMinOn_affinityLoss_const_var_iff`). -/
 theorem affinityLoss_const_var (mean : Θ → X → ℝ) (v : ℝ≥0) (x : ι → X) (b : ι → ℝ) (θ : Θ) :
     affinityLoss mean (fun _ _ => v) x (fun i => some (.exact (b i))) θ =
       (∑ i, (b i - mean θ (x i)) ^ 2) / (2 * v) + Fintype.card ι * log (2 * π * v) / 2 := by
