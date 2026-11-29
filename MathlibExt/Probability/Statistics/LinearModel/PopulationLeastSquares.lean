@@ -37,9 +37,8 @@ namespace MathlibExt.Probability.Statistics.LinearModel
 square-integrable real random variables under the probability measure `μ`, with `Var[Y; μ] > 0`.
 Among all real pairs `(a, b)` of intercept and slope, the expected squared residual
 `∫ ω, (X ω - a - b * Y ω) ^ 2 ∂μ` is minimized exactly at `b = cov[X, Y; μ] / Var[Y; μ]`
-and `a = μ[X] - b * μ[Y]`. The residual square is integrable for every pair, and the positive
-variance excludes division by zero. See the statement of *Beta is the least-squares slope* in
-the ATLAS roadmap. -/
+and `a = μ[X] - b * μ[Y]`. The positive variance excludes division by zero. See the statement
+of *Beta is the least-squares slope* in the ATLAS roadmap. -/
 theorem isMinOn_population_least_squares_iff
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X Y : Ω → ℝ} (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) (hVar : 0 < Var[Y; μ]) (a b : ℝ) :
