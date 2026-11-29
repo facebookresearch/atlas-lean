@@ -19,3 +19,8 @@ Groups defined by laws and quasi-identities: varieties, relatively free groups, 
 - [Equations with constraints in free groups](equations-with-constraints-in-free-groups/README.md)
 - [Products and intersections of varieties of groups](products-and-intersections-of-varieties-of-group/README.md)
 - [Finite bases for metabelian laws](finite-bases-for-metabelian-laws/README.md)
+- [Elementary theories of groups](elementary-theories-of-groups/README.md)
+- [Equations in Kac–Moody groups](equations-in-kac-moody-groups/README.md)
+- [Equations in solvable and nilpotent groups](equations-in-solvable-and-nilpotent-groups/README.md)
+- [Equations with abelian predicates](equations-with-abelian-predicates/README.md)
+- [Universal theories of classes of groups](universal-theories-of-classes-of-groups/README.md)
