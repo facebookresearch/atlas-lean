@@ -31,8 +31,8 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 * closure: `InS.congr` (equality on a half-line), `InS.mono` (`β ≤ β'`), `InS.of_le` (`d' ≤ d`),
   `InS.add`, `InS.const_mul`, `InS.sub`, `InS.mul` (`S_β · S_γ ⊆ S_{β+γ}`, Leibniz),
   `InS.deriv_mem`, `InS.of_deriv`, `InS.comp_add` (`x ↦ x + a`), `InS.inv` (`1/g`, `g ∈ S_0`,
-  `g ≥ c > 0`);
-* members: `inS_rpow` (`x^γ ∈ S_β`, `γ ≤ β`);
+  eventually `g ≥ c > 0`);
+* members: `inS_rpow` (`x^γ ∈ S_β`, `γ ≤ β`).
 -/
 
 open Filter Topology Asymptotics Set

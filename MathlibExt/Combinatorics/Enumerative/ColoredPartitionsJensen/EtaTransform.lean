@@ -26,7 +26,7 @@ constant pinned) at `z = iτ/2π`:
 * `norm_partGen_sub_one_le`: `‖F(q) − 1‖ ≤ 4‖q‖` for `‖q‖ ≤ 1/8`;
 * `partGen_main`: for `Re τ > 0`, `Re(4π²/τ) ≥ 3`,
   `F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24} (1 + E)`, `‖E‖ ≤ 4 e^{−Re(4π²/τ)}`;
-* `partGen_cone`: in the cone `|Im τ| ≤ M Re τ`, `Re τ ≤ 4π²/(3(1+M²))`,
+* `partGen_cone`: for `Re τ > 0` in the cone `|Im τ| ≤ M Re τ`, `Re τ ≤ 4π²/(3(1+M²))`,
   `‖E‖ ≤ 4 e^{−4π²/((1+M²) Re τ)}`;
 * `partGen_real`: for `0 < y ≤ 1`, `F(e^{−y}) = exp(π²/(6y) + ½ log(y/2π) − y/24 + e)` with
   `|e| ≤ 8 e^{−4π²/y}`;

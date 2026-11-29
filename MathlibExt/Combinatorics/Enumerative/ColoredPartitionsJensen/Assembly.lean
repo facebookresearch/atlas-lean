@@ -16,19 +16,20 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # The circle-method assembly for `C_r(n)`
 
-With `A = rπ²/6`, `m = n − r/24`, `y = √(A/m)` (the saddle), the Cauchy integral of `CircleMethod`
-(`coef_eq_integral`) is split at `|θ| = y`:
+For fixed `r ≥ 1`, with `A = rπ²/6`, `m = n − r/24 > 0`, `y = √(A/m)` (the saddle), the Cauchy
+integral of `CircleMethod` (`coef_eq_integral`) is split at `|θ| = y`:
 
-* **major arc** `|θ| ≤ y`: `EtaTransform` cone bound (`partGen_cone`, `M = 1`) writes the integrand
-  as `(2π)^{−r/2} τ^{r/2} e^{A/τ + mτ} (1 + E)^r` (`major_pt`, using `tau_div_cpow` for the power),
-  with `‖E‖ ≤ 4e^{−2π²/y}`; the main part is `(2π)^{−r/2} I_y(−r/2)` (`MajorArcIntegral` `iArc`);
-* **minor arcs** `y ≤ |θ| ≤ π`: `CircleMethod` `minorArc_pow` and `EtaTransform` `partGen_real`
-bound the integrand by
-  `e^{A/y + my + r − r/(8y)}` (`minor_pt`);
+* **major arc** `|θ| ≤ y` (`0 < y ≤ 1`): `EtaTransform` cone bound (`partGen_cone`, `M = 1`) writes
+  the integrand as `(2π)^{−r/2} τ^{r/2} e^{A/τ + mτ} (1 + E)^r` (`major_pt`, using `tau_div_cpow`
+  for the power), with `‖E‖ ≤ 4e^{−2π²/y}`; the main part is `(2π)^{−r/2} I_y(−r/2)`
+  (`MajorArcIntegral` `iArc`);
+* **minor arcs** `y ≤ |θ| ≤ π` (`0 < y ≤ 1/2`): `CircleMethod` `minorArc_pow` and `EtaTransform`
+  `partGen_real` bound the integrand by `e^{A/y + my + r − r/(8y)}` (`minor_pt`);
 * **main term**: `MajorArcIntegral` `norm_iArc_sub_sSer_saddle` and `MajorArc` `bT_neg_half_eq`,
-`abs_bH_le`.
+  `abs_bH_le`.
 
-`coef_sub_main_le` is the explicit absolute bound; `coef_asymp` is the asymptotic formula:
+For fixed `r ≥ 1`, `coef_sub_main_le` is the explicit absolute bound (for `m ≥ A + r/2 + 2`,
+`m ≥ 4A`, `Am ≥ 1`); `coef_asymp` is the asymptotic formula:
 
   `C_r(n) = c'_r · besselInt((r+1)/2, κ_r √(n − r/24)) · (1 + ρ(n))`,   `‖ρ(n)‖ ≤ e^{−c√n}`
 eventually,
