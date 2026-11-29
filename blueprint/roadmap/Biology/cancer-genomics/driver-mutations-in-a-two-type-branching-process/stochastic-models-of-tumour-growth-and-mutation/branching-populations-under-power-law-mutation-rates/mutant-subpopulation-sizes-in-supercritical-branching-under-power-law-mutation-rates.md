@@ -15,7 +15,17 @@ in probability in $L^\infty$, where each $x_v$ is deterministic, continuous, non
 - if $\lambda(v) \le \lambda(0)$ for all $v$, then $x_v(t) = \lambda(0)\,(t - t(v))_+$;
 - on the infinite path $0 \to 1 \to 2 \to \cdots$ with $\inf_i \ell(i,i+1) > 0$, $x_i(t) = \lambda_{\max}(i)\,(t - \tilde t(i))_+$ with $\lambda_{\max}(i) = \max_{j\le i}\lambda(j)$ and $\tilde t(i) = \sum_{j<i}\ell(j,j+1)\lambda(0)/\lambda_{\max}(j)$.
 
-**Theorem (first-order sizes, non-increasing growth).** If $\lambda(v) \le \lambda(0)$ for all $v$, then for $t > t(v)$ and $s \in \mathbb{R}$, $Z^{(n)}_v(\mathfrak{t}^{(n)}_t + s)$ is of exact order $n^{t-t(v)}\log^{\theta(v)}(n)\,e^{\lambda(0)s}$: divided by this quantity it converges in probability, uniformly on compact sets, to $W\sum_{\gamma\in A(v)}w_\gamma$, where $A(v)$ is the set of admissible walks from $0$ to $v$ and the weights $w_\gamma$ are explicit, positive and deterministic. On the random time scale at which the wild type (or the total population) first reaches $n^t$, the same holds with $W$ replaced by $\mathbf{1}_{\{W>0\}}$.
+**Walk weights.** For a walk $\gamma = (0 = v(0), v(1), \dots, v(k))$ in $(V,E)$ let $t(\gamma) = \sum_{j<k}\ell(v(j),v(j+1))$ be its length, $t_\gamma(i) = \sum_{j<i}\ell(v(j),v(j+1))$, $\theta(\gamma)$ the number of neutral heads $v(i)$, $1 \le i \le k$, with $\lambda(v(i)) = \lambda(0)$, and $\sigma_1 < \dots < \sigma_{\theta(\gamma)}$ their positions. Set
+
+$$w_{\mathrm{neut}}(\gamma) = \prod_{\substack{1\le i\le k\\ \lambda(v(i))=\lambda(0)}}\frac{2\alpha(v(i-1))\,\mu(v(i-1),v(i))}{\lambda(0)}, \qquad w_{\mathrm{del}}(\gamma) = \prod_{\substack{1\le i\le k\\ \lambda(v(i))<\lambda(0)}}\frac{2\alpha(v(i-1))\,\mu(v(i-1),v(i))}{\lambda(0)-\lambda(v(i))},$$
+
+let $I_\gamma(t)$ be the $\theta(\gamma)$-dimensional volume of $\{(s_1,\dots,s_{\theta(\gamma)}) : t_\gamma(\sigma_i) \le s_i \text{ for all } i,\ s_1 \le s_2 \le \dots \le s_{\theta(\gamma)} \le t\}$ ($I_\gamma \equiv 1$ if $\theta(\gamma) = 0$), and
+
+$$w_\gamma(t) = w_{\mathrm{del}}(\gamma)\,w_{\mathrm{neut}}(\gamma)\,I_\gamma(t),$$
+
+which depends on $t$ exactly when $\gamma$ visits a neutral trait. The set of *admissible walks* is $A(v) = \{\gamma \text{ from } 0 \text{ to } v : t(\gamma) = t(v),\ \theta(\gamma) = \theta(v)\}$.
+
+**Theorem (first-order sizes, non-increasing growth).** If $\lambda(v) \le \lambda(0)$ for all $v$, then for $v \ne 0$, $t > t(v)$ and $s \in \mathbb{R}$, $Z^{(n)}_v(\mathfrak{t}^{(n)}_t + s)$ is of exact order $n^{t-t(v)}\log^{\theta(v)}(n)\,e^{\lambda(0)s}$: divided by this quantity it converges in probability, uniformly for $(t,s)$ in compact subsets of $(t(v),\infty)\times\mathbb{R}$, to $W\sum_{\gamma\in A(v)}w_\gamma(t)$. On the random time scale at which the wild type (or the total population) first reaches $n^t$, the same holds with $W$ replaced by $\mathbf{1}_{\{W>0\}}$.
 
 ## Expansion
 
@@ -23,4 +33,4 @@ The wild type grows like $W e^{\lambda(0)t}$, so at time $\mathfrak{t}_t$ it has
 
 ## Sources
 
-- Vianney Brouard, "Genetic composition of supercritical branching populations under power law mutation rates", The Annals of Applied Probability 35 (2025), 3717–3772, <https://doi.org/10.1214/25-aap2160>; numbering as in arXiv:2309.12055: Definition of admissible walks, Theorems 2.7 and 2.9, Corollaries 2.10 and 2.12.
+- Vianney Brouard, "Genetic composition of supercritical branching populations under power law mutation rates", The Annals of Applied Probability 35 (2025), 3717–3772, <https://doi.org/10.1214/25-aap2160>; numbering as in arXiv:2309.12055: Definition of walks and their weights (2.3), Definition of admissible walks, Theorems 2.7 and 2.9, Corollaries 2.10 and 2.12.

@@ -12,6 +12,10 @@ $$\mathscr{F}(G,\sigma) = \{ab|b' : \sigma(a) \ne \sigma(b) = \sigma(b'),\ b \ne
 2. A properly colored digraph $(G, \sigma)$ is a qBMG if and only if the pair $(\mathscr{R}(G,\sigma), \mathscr{F}(G,\sigma))$ is consistent, i.e. some tree displays every triple in $\mathscr{R}$ and none in $\mathscr{F}$. Every such tree explains $(G, \sigma)$ with a suitable truncation map, and recognition takes $O(|E|\,|L|^2 \log |L|)$ time.
 3. $(G, \sigma)$ is a BMG if and only if it is a qBMG that is *color-sink-free*: $N(x, s) \ne \emptyset$ for every $x$ and every color $s \ne \sigma(x)$.
 
+## Depends on
+
+- [Best match graph of a leaf-colored tree](../../best-match-graphs-and-orthology/best-match-graph.md)
+
 ## Expansion
 
 Truncation models gene loss or incomplete sampling: once the search for a best match of $x$ in species $s$ climbs above $u_T(x, s)$, the match is discarded, so qBMGs keep only best matches that are "close enough". A truncation can delete the whole color-$s$ neighborhood of $x$ but never a proper part of it, which is item 1. Every explaining tree must separate $b$ from $b'$ below $a$ when $a$ prefers $b$, and must not separate two equally good matches, which gives the triple conditions; the BMG characterization by informative and forbidden triples needs color-sink-freeness in addition, and item 3 shows this is the only difference.

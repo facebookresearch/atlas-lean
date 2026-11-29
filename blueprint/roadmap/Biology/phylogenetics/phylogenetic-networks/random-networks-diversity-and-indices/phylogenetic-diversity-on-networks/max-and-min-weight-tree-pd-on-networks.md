@@ -16,13 +16,14 @@ and (Corollary 5.4) the same identities hold for the $k$-subset maximization pro
 
 **Theorem 6.1.** Max-MaxWeightTree-PD is solvable in polynomial time on every phylogenetic network.
 
-**Theorems 7.1–7.4.** Computing a minimum-weight connecting tree for all of $X$ is NP-hard in general (7.1) but polynomial on tree-child networks (7.2); computing MinWeightTree-PD$_{\mathcal{N}}(S)$ for a given strict subset $S$ is NP-hard even on normal networks (7.3); and Max-MinWeightTree-PD is NP-hard (7.4).
+**Theorems 7.1–7.4.** Computing a minimum-weight connecting tree for all of $X$ is NP-hard in general (7.1) but polynomial on tree-child networks (7.2); computing MinWeightTree-PD$_{\mathcal{N}}(S)$ for a given strict subset $S$ is NP-hard even on normal networks (7.3), the tree-child networks with no shortcut, i.e. no arc $(u,v)$ for which another directed path from $u$ to $v$ exists; and Max-MinWeightTree-PD is NP-hard (7.4).
 
 When features at a reticulation are replaced rather than added, true Network-PD lies between the two tree scores; the optimistic bound is easy to optimize, the pessimistic one is not.
 
 ## Depends on
 
 - [Hardness and greedy approximation of AllPaths-PD and Network-PD](hardness-and-greedy-approximation-of-allpaths-and-network-pd.md)
+- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
 
 ## Expansion
 

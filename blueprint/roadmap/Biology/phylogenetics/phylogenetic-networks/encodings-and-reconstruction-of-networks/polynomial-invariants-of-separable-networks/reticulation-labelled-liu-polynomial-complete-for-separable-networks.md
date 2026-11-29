@@ -18,6 +18,10 @@ A node $v$ is a *strong descendant* of $u$ if some directed path from $u$ to $v$
 4. Every orchard network is separable, so the invariant is complete on orchard networks.
 5. If all leaves carry the same label $x$, then $p(N_1) = p(N_2)$ already implies $N_1 \cong N_2$, giving an invariant in $r+2$ variables for unlabelled separable networks.
 
+## Depends on
+
+- [Orchard networks and cherry picking](../../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
+
 ## Expansion
 
 Unfolding each reticulation duplicates the subnetwork below it and turns the network into a multi-labelled tree, from which the network can be recovered by folding; $p$ is unchanged under unfolding, so it only sees the network up to the information carried along strong paths. Irreducibility of $y + p(v_1)p(v_2)$ lets one read off the tree nodes and their child polynomials by factoring. Separability guarantees that no two distinct tree nodes share the same child polynomial pair, so the bijection between tree nodes that equality of polynomials provides extends to an isomorphism of networks. Comparing unlabelled networks requires trying all bijective labellings of reticulations, but no permutation of leaf labels.
