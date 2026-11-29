@@ -31,6 +31,15 @@ A substitution `r` restores a context `Γ` after a substitution `s` when `r (s �
 free type variable `α` of `Γ`. The condition concerns only the free type variables of `Γ`; it
 does not make `r` an inverse of `s` on other type variables.
 
+Typability in an unchanged context is characterized through Algorithm W
+(`exists_hasType_iff_W_restores`): when the free type variables of `Γ` lie below the
+fresh-variable counter, `e` has a monotype in `Γ` exactly when W succeeds on `Γ` and `e` with a
+substitution `s` that some substitution restores. Some substitution restores `Γ` after `s`
+exactly when `s` sends the free type variables of `Γ` injectively to type variables, a decidable
+condition; that equivalence is not formalized here. The existence of principal type schemes in
+an unchanged context is recorded as a wanted theorem in
+`WantedExt.ComputerScience.HindleyMilnerPrincipalSchemesWanted`.
+
 ## Main definitions
 
 - `HasScheme` : the scheme judgment in a context, in syntax-directed form.
@@ -44,12 +53,15 @@ does not make `r` an inverse of `s` on other type variables.
 - `Scheme.MoreGeneral.trans` : the generic-instance relation is transitive.
 - `Scheme.moreGeneral_iff` : the condition on free type variables in `Scheme.MoreGeneral` is
   implied by the condition on instances.
+- `exists_hasType_iff_W_restores` : an expression has a monotype in an unchanged context
+  exactly when Algorithm W succeeds with a substitution that some substitution restores.
 
 ## References
 
 - L. Damas, R. Milner, *Principal type-schemes for functional programs*, POPL 1982: Section 3
-  (instances and generic instances), Section 5 (inference rules) and Section 7 (principal
-  type schemes).
+  (instances and generic instances), Section 5 (inference rules and Proposition 2), Section 6
+  (Proposition 4, the soundness of Algorithm W) and Section 7 (principal type schemes, the
+  completeness theorem of Algorithm W and its first corollary).
 -/
 
 @[expose] public section
@@ -131,5 +143,27 @@ theorem Scheme.moreGeneral_iff {σ' σ : Scheme B} :
   rcases Scheme.mem_vars_inst hz' with h | ⟨i, -, hi⟩
   · exact h
   · simp [Term.vars] at hi
+
+/-- **Typability under an unchanged context.** Let $\Gamma$ be a typing context and $n$ a
+natural number such that every free type variable of $\Gamma$ is less than $n$, and let $e$ be
+an expression. Then $e$ has a monotype in $\Gamma$ itself if and only if Algorithm W, run on
+$\Gamma$ and $e$ with fresh-variable counter $n$, succeeds with a substitution $s$, a monotype
+$\tau$ and a counter $n'$, and some substitution $r$ restores $\Gamma$ after $s$, that is,
+$r(s(\alpha)) = \alpha$ for every free type variable $\alpha$ of $\Gamma$. -/
+theorem exists_hasType_iff_W_restores [DecidableEq B] {Γ : Ctx B} {e : Expr} {n : ℕ}
+    (hΓ : ∀ z ∈ Γ.ftv, z < n) :
+    (∃ τ', HasType Γ e τ') ↔
+      ∃ s τ n', W Γ e n = some (s, τ, n') ∧ ∃ r, Restores Γ s r := by
+  constructor
+  · rintro ⟨τ', h⟩
+    rw [← Ctx.subst_var Γ] at h
+    obtain ⟨s, τ, n', r, hW, hu, -⟩ := W_complete hΓ h
+    exact ⟨s, τ, n', hW, r, fun x hx => (hu x (hΓ x hx)).symm⟩
+  · rintro ⟨s, τ, n', hW, r, hr⟩
+    have h := (hasType_of_W_eq_some hW).subst r
+    rw [Ctx.subst_subst] at h
+    refine ⟨_, h.mono (Ctx.MoreGeneral.of_lookup_eq fun x => ?_)⟩
+    rw [Ctx.lookup_subst_congr (s := s.comp r) (t := Term.var) (fun y hy => hr y hy) x,
+      Ctx.subst_var]
 
 end Cslib.HindleyMilner
