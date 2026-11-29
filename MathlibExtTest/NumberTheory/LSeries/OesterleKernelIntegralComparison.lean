@@ -35,6 +35,6 @@ example {d M σ : ℝ} (hd : 0 < d) (hM : 0 < M) (hσ : 1 / 2 < σ) :
           (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹ :=
   kernelIntegral_le_of_integrated_le hd hM (by norm_num) hσ (fun _ => Measure.dirac 1)
     (fun _ => Measure.dirac 1) (fun _ => (integrable_dirac eNorm_lt_top).integrableOn)
-    (fun _ => (integrable_dirac eNorm_lt_top).integrableOn) (fun _ _ _ => le_rfl)
+    (fun _ => (integrable_dirac eNorm_lt_top).integrableOn) (fun _ _ _ => le_rfl) |>.2.2
 
 #check @kernelIntegral_le_of_integrated_le
