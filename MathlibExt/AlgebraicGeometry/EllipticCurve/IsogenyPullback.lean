@@ -49,9 +49,9 @@ image of `φ^*` (`WeierstrassCurve.Isogeny.degree`, with `degree 0 = 0`).
   `W₂` to the point `(f, g)` that encodes `φ`.
 * `WeierstrassCurve.Isogeny.pullback_id`, `WeierstrassCurve.Isogeny.degree_id`: the identity
   pulls back to the identity and has degree `1`.
-* `WeierstrassCurve.Isogeny.pullback_zsmul`, `WeierstrassCurve.Isogeny.degree_zsmul_le`:
-  multiplication by `n` pulls back to `WeierstrassCurve.Affine.mulPull` and has degree at most
-  `n²`, over an algebraically closed field.
+* `WeierstrassCurve.Isogeny.pullback_zsmul`, `WeierstrassCurve.Isogeny.degree_zsmul`:
+  multiplication by `n` pulls back to `WeierstrassCurve.Affine.mulPull` and has degree `n²`,
+  over an algebraically closed field.
 
 ## Proof
 
@@ -309,6 +309,15 @@ theorem degree_zsmul_le (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] 
     (n : ℤ) (hn : (n : F) ≠ 0) : (zsmul W n hn).degree ≤ n.natAbs ^ 2 := by
   rw [degree_of_ne_zero (zsmul_ne_zero W n hn), pullback_zsmul]
   exact (Affine.finrank_fieldRange_mulPull_le W (Affine.zsmul_genericPoint_good W F hn)).2
+
+/-- **Multiplication by `n` has degree `n²`.** Let `W` be an elliptic curve over an algebraically
+closed field `F` and `n` an integer with `n ≠ 0` in `F`. The isogeny `[n] : W → W`
+(`WeierstrassCurve.Isogeny.zsmul`) has degree `n²`, by
+`WeierstrassCurve.Affine.finrank_fieldRange_mulPull` and `pullback_zsmul`. -/
+theorem degree_zsmul (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [DecidableEq F]
+    (n : ℤ) (hn : (n : F) ≠ 0) : (zsmul W n hn).degree = n.natAbs ^ 2 := by
+  rw [degree_of_ne_zero (zsmul_ne_zero W n hn), pullback_zsmul]
+  exact Affine.finrank_fieldRange_mulPull W hn _
 
 end Isogeny
 
