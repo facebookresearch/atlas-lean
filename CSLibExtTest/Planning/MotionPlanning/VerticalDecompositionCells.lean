@@ -136,7 +136,8 @@ theorem test_mem_reversed :
 /-- Slice membership on the slant triangle at `x = 1`, interior height. -/
 theorem test_slice_slant_mem : (1 / 2 : ℝ) ∈ slice slantTriWorkspace 1 := by
   have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
-    simp [Workspace.freeSpace, slantTriWorkspace, slantTriPoly]
+    simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+      holeUnion_nil, Set.sdiff_empty]
   rw [mem_slice, hfree, frontier_interior_eq]
   simp only [slantTriInterior, Set.mem_ofPred_eq]
   norm_num [pt_apply_zero, pt_apply_one]
@@ -144,7 +145,8 @@ theorem test_slice_slant_mem : (1 / 2 : ℝ) ∈ slice slantTriWorkspace 1 := by
 /-- Slice non-membership on the slant triangle at `x = 1`, boundary height. -/
 theorem test_slice_slant_not_mem : (1 / 3 : ℝ) ∉ slice slantTriWorkspace 1 := by
   have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
-    simp [Workspace.freeSpace, slantTriWorkspace, slantTriPoly]
+    simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+      holeUnion_nil, Set.sdiff_empty]
   rw [mem_slice, hfree, frontier_interior_eq]
   simp only [slantTriInterior, Set.mem_ofPred_eq]
   intro h
