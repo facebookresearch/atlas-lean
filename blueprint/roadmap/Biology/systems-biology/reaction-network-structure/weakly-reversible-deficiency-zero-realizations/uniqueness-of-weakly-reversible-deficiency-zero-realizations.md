@@ -8,7 +8,7 @@
 
 ## Depends on
 
-- [Deficiency-zero theorem, weakly reversible case](../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
+- [Deficiency-zero theorem, weakly reversible case](../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
 
 ## Expansion
 
