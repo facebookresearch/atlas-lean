@@ -159,6 +159,13 @@ private lemma normalized_shuffle11 (x y : Tuple G 1) (hx hy : G) :
     simpa only [Finset.mem_singleton] using Ne.symm swapTwo_ne_one
   rw [shuffles11, Finset.sum_insert hne, Finset.sum_singleton]
   simp [sign_swapTwo, Units.smul_def, sub_eq_add_neg]
+  change
+    (Finsupp.single (interleaveTuple x y 1) (MonoidAlgebra.single (hx * hy) (1 : ℤ)) +
+      -Finsupp.single (interleaveTuple x y swapTwo) (MonoidAlgebra.single (hx * hy) (1 : ℤ)) :
+        Tuple G 2 →₀ MonoidAlgebra ℤ G) =
+      Finsupp.single (interleaveTuple x y 1) (MonoidAlgebra.single (hx * hy) (1 : ℤ)) -
+        Finsupp.single (interleaveTuple x y swapTwo) (MonoidAlgebra.single (hx * hy) (1 : ℤ))
+  exact (sub_eq_add_neg _ _).symm
 
 private lemma interleave_ab_one : interleave a b 1 = ab := by
   funext i
@@ -221,8 +228,19 @@ example :
   classical
   dsimp only
   rw [signed_normalized_value]
-  simp [Finsupp.single_apply, MonoidAlgebra.coeff_single, abN_ne_baN, Ne.symm abN_ne_baN,
-    st_ne_ts, Ne.symm st_ne_ts]
+  change
+    (((Finsupp.single abN (MonoidAlgebra.single (s * t) (1 : ℤ)) -
+          Finsupp.single baN (MonoidAlgebra.single (s * t) (1 : ℤ))) :
+        Tuple G 2 →₀ MonoidAlgebra ℤ G) abN).coeff (s * t) = 1 ∧
+      (((Finsupp.single abN (MonoidAlgebra.single (s * t) (1 : ℤ)) -
+          Finsupp.single baN (MonoidAlgebra.single (s * t) (1 : ℤ))) :
+        Tuple G 2 →₀ MonoidAlgebra ℤ G) baN).coeff (s * t) = -1 ∧
+      (((Finsupp.single abN (MonoidAlgebra.single (s * t) (1 : ℤ)) -
+          Finsupp.single baN (MonoidAlgebra.single (s * t) (1 : ℤ))) :
+        Tuple G 2 →₀ MonoidAlgebra ℤ G) abN).coeff (t * s) = 0
+  simp only [Finsupp.sub_apply, MonoidAlgebra.coeff_sub,
+    MonoidAlgebra.coeff_single, Finsupp.sub_apply]
+  simp [Finsupp.single_apply, abN_ne_baN, Ne.symm abN_ne_baN, st_ne_ts, Ne.symm st_ne_ts]
 
 private lemma diagonal_interleaves :
     interleaveTuple aN aN 1 = aaN ∧ interleaveTuple aN aN swapTwo = aaN := by

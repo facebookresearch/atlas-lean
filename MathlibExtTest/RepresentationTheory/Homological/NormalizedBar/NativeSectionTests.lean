@@ -93,7 +93,7 @@ private def repeated (u : G) : Fin 2 → G := ![u, u]
 
 private lemma standard_raw_one (u : G) :
     (standardRawInclusion ℤ G 1).hom (z1 u) = standardSymbol ℤ G 1 (vertices u) 1 := by
-  change (basisIso ℤ G 1).inv.hom ((rawInclusion ℤ G 1).hom (z1 u)) = _
+  change (basisIso ℤ G 1).inv.hom ((rawSection 1).hom (z1 u)) = _
   rw [raw_inclusion_one]
   change (basisIso ℤ G 1).inv.hom
     (Finsupp.single ![g] (MonoidAlgebra.single u (1 : ℤ))) = _
@@ -157,8 +157,8 @@ private lemma projector_value (u : G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [delta_one, standard_sigma_single, hr]
-  have hid : (𝟙 (S.obj (op ⦋1⦌))).hom
-      (standardSymbol ℤ G 1 (vertices u) 1) = standardSymbol ℤ G 1 (vertices u) 1 := rfl
+  have hid := Rep.id_apply (A := S.obj (op ⦋1⦌))
+    (standardSymbol ℤ G 1 (vertices u) 1)
   rw [hid]
   rfl
 
@@ -335,8 +335,9 @@ private lemma raw_boundary_identity_coefficient : coefficient
     ((B.d 2 1).hom ((rawSection 2).hom z2)) (fun _ => 1) 1 = -1 := by
   rw [raw_inclusion_two, raw_boundary_two]
   rw [coefficient_add, coefficient_add, coefficient_raw_one, coefficient_raw_one]
-  change 0 + (MonoidAlgebra.single (1 : G) (-1 : ℤ)).coeff 1 + 0 = -1
-  simp
+  dsimp only [coefficient, readCoefficient]
+  simp only [Finsupp.single_eq_same, MonoidAlgebra.coeff_single,
+    Finsupp.single_eq_same, zero_add, add_zero]
 
 private lemma raw_normalized_boundary_identity_coefficient : coefficient
     ((rawSection 1).hom ((Q.d 2 1).hom z2)) (fun _ => 1) 1 = 0 := by
