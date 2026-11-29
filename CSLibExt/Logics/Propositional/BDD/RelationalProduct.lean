@@ -15,13 +15,13 @@ import CSLibExt.Logics.Propositional.BDDOrder
 /-!
 # Relational product of ROBDDs
 
-For two diagrams ordered by the natural order on variable indices, conjoin them with
-`BDD.apply` and then quantify the primed variables with `BDD.existsVar`. Given disjoint
-kept and primed variable lists, suppose the two input functions depend only on the kept
-and primed variables and on the primed variables, respectively. The result is true
-precisely when one assignment to the primed variables makes both inputs true at the
-given assignment to the kept variables. If both inputs are ROBDDs, the result is the
-unique ROBDD for this function.
+For two BDDs, conjoin them with `BDD.apply` and then quantify the primed variables with
+`BDD.existsVar`. Given disjoint kept and primed variable lists, suppose the two input
+functions depend only on the kept and primed variables and on the primed variables,
+respectively. The result is true precisely when one assignment to the primed variables
+makes both inputs true at the given assignment to the kept variables. This evaluation
+statement does not require the inputs to be ordered. If both inputs are ROBDDs in the
+natural order on variable indices, the result is the unique ROBDD for this function.
 
 ## References
 
@@ -66,21 +66,22 @@ private theorem eval_foldr_existsVar (xs : List Nat) (t : BDD) (σ : Nat → Boo
         exact hρ i (by simp [hix, hi])
 
 /-- **Relational product of ROBDDs.** Let `kept` and `primed` be disjoint lists of variable
-indices, and let `tf` and `tg` be BDDs ordered by increasing natural-number indices along
-paths. Suppose their evaluations depend only on `kept` together with `primed` and on
-`primed` alone, respectively. Conjoin the diagrams with `apply` and existentially quantify
-the variables of `primed`, with the first listed variable outermost. The result `r` is true
-under a total valuation $\sigma$ iff both inputs are true under a common total valuation
-agreeing with $\sigma$ on `kept`. Thus only the kept values of $\sigma$ matter. If `primed`
-is empty, the result is just the conjunction and `tg.eval` is constant.
+indices, and let `tf` and `tg` be BDDs whose evaluations depend only on `kept` together
+with `primed` and on `primed` alone, respectively. Conjoin the diagrams with `apply` and
+existentially quantify the variables of `primed`, with the first listed variable outermost.
+The result `r` is true under a total valuation $\sigma$ iff both inputs are true under a
+common total valuation agreeing with $\sigma$ on `kept`. Thus only the kept values of
+$\sigma$ matter, and the inputs need not be ordered. If `primed` is empty, the result is
+just the conjunction and `tg.eval` is constant.
 
-If both inputs are ROBDDs, the result is an ROBDD and is unique: any ROBDD evaluating to
-the same function on all total valuations equals `r`.
+If both inputs are ROBDDs for the natural order on variable indices, the result is an
+ROBDD and is unique: any ROBDD evaluating to the same function on all total valuations
+equals `r`.
 
 See Joost-Pieter Katoen, *Model Checking* (2019/20), Lecture 18, slides 10/47 and 34/47,
 and Lecture 19, slide 22/40. -/
 theorem relational_product_spec (kept primed : List Nat) (hdisj : kept.Disjoint primed)
-    {tf tg : BDD} (_hf : OrderedFrom 0 tf) (_hg : OrderedFrom 0 tg)
+    {tf tg : BDD}
     (hdepF : DependsOn tf.eval {i | i ∈ kept ∨ i ∈ primed})
     (hdepG : DependsOn tg.eval {i | i ∈ primed}) :
     let r := primed.foldr existsVar (apply (· && ·) tf tg)
