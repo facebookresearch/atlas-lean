@@ -12,7 +12,7 @@ module
 import MathlibExt.Algebra.Category.ModuleCat.Bimodule
 import MathlibExt.Algebra.Module.QuotientScalars
 import Mathlib.Algebra.Module.Opposite
-import Mathlib.Data.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.Basis
 import Mathlib.Data.ZMod.Basic
 meta import Mathlib.Tactic.NormNum
 
