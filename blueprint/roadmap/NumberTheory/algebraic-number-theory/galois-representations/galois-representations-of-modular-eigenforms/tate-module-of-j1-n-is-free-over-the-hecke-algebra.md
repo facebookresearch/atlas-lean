@@ -44,9 +44,12 @@ This node is still to be broken down. A good expansion states and links:
 - the isomorphism $T_\ell(\operatorname{Pic}^0_{X_1(N)^{\mathrm{an}}}) \cong H^1(X_1(N)^{\mathrm{an}}, \mathbb{Z}) \otimes \mathbb{Z}_\ell$ from the
   exponential sequence (Conrad, (5.3) and (5.4)), the anticommutativity of cup product with the Weil pairing
   (Lemma 5.7), and the comparison $\varprojlim_n J[\ell^n](\overline{\mathbb{Q}}) \cong T_\ell(\operatorname{Pic}^0_{X_1(N)^{\mathrm{an}}})$
-  (Conrad, (5.6));
+  (Conrad, (5.6)), equivariant for $\mathbb{T}_1(N)$ through
+  [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md);
 - the perfect $\mathbb{C} \otimes \mathbb{T}_1(N)$-equivariant pairing
-  $S_2(\Gamma_1(N)) \times (\mathbb{C} \otimes \mathbb{T}_1(N)) \to \mathbb{C}$, $(f, T) \mapsto a_1(Tf)$, which makes
+  $S_2(\Gamma_1(N)) \times (\mathbb{C} \otimes \mathbb{T}_1(N)) \to \mathbb{C}$, $(f, T) \mapsto a_1(Tf)$, for the action of
+  $\mathbb{T}_1(N)$ on $S_2(\Gamma_1(N))$ of
+  [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), which makes
   $\operatorname{Hom}(S_2(\Gamma_1(N)), \mathbb{C})$ free of rank $1$ over $\mathbb{C} \otimes \mathbb{T}_1(N)$, and the descent of
   freeness from $\mathbb{C}$ to $\mathbb{Q}$ for finite modules over the semilocal ring $\mathbb{Q} \otimes \mathbb{T}_1(N)$
   (Conrad, proof of Corollary 5.9; Darmon–Diamond–Taylor, Lemmas 1.37–1.39 and Corollary 1.40).

@@ -4,7 +4,8 @@ This node is still to be broken down. Let $N \ge 5$, let $J_{\mathbb{Q}}$ be the
 fibre of the Jacobian $J$ of the [modular curve $X_1(N)$ over $\mathbb{Z}[1/N]$](modular-curve-x1-n-over-z-1-over-n.md),
 and let the Hecke algebra $\mathbb{T}_1(N)$ act on $J$ through the $(\ )_*$-operators of
 [Hecke operators on the Jacobian of X₁(N)](hecke-operators-on-the-jacobian-of-x1-n.md), which induce the
-classical $T_p$ and $\langle n \rangle$ on $S_2(\Gamma_1(N))$.
+classical $T_p$ and $\langle n \rangle$ on $S_2(\Gamma_1(N))$ by
+[Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md).
 
 Let $f = \sum_{n \ge 1} a_n(f) q^n \in S_2(\Gamma_1(N))$, $q = e^{2\pi i \tau}$, be a normalized eigenform: a
 [cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md) of weight $2$ for
@@ -38,11 +39,11 @@ every prime $p \nmid N\ell$. For every normalized eigenform, new or not,
 obtains the characteristic polynomials of Frobenius on the factors of $V_\ell(A_f)$ at the places of $K_f$ over $\ell$
 from 2 and from those on $V_\ell(J_{\mathbb{Q}})$ over $\mathbb{Q}_\ell \otimes \mathbb{T}_1(N)$.
 
-Over $\mathbb{C}$, $A_f$ is Shimura's abelian variety: under the
+Over $\mathbb{C}$, $A_f$ is isomorphic to Shimura's abelian variety: under the
 [comparison of $J$ with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$](comparison-of-x1-n-with-the-analytic-modular-curve.md), the abelian subvariety
 $\mathfrak{p}_f J_{\mathbb{C}}$ is the abelian subvariety $C$ of
 [Shimura's abelian subvariety $C$ and the quotient](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/abelian-subvariety-c-and-the-quotient.md) for $\Gamma = \Gamma_1(N)$ and $f$,
-so $A_{f,\mathbb{C}}$ with its action of $K_f$ is the abelian variety $A$ with its embedding $\theta$ of
+so $A_{f,\mathbb{C}} \cong A_{\mathbb{C}}$, compatibly with the actions of $K_f$, for the abelian variety $A$ with its embedding $\theta$ of
 [Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), whose
 part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this quotient with a reference to that theorem.
 
@@ -57,7 +58,7 @@ part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this 
 - [Rational Tate modules](../tate-modules/rational-tate-module.md), for $V_\ell(A_f)$ and $V_\ell(J_{\mathbb{Q}})$
 - [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), for the comparison of $J_{\mathbb{C}}$ and its Hecke operators with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$ and Shimura's $\xi_n$
 - [Homomorphism of the Hecke algebra onto the field of an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md), for the identification of $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$
-- [Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), for the abelian variety $A$ and its embedding $\theta$ of $K_f$, which $A_{f,\mathbb{C}}$ is
+- [Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), for the abelian variety $A$ and its embedding $\theta$ of $K_f$, with $A_{f,\mathbb{C}} \cong A_{\mathbb{C}}$
 
 ## Proof depends on
 
@@ -71,7 +72,7 @@ part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this 
 This node is still to be broken down. A good expansion states and links:
 
 - the abelian subvariety $\mathfrak{p}_f J_{\mathbb{Q}}$ and the quotient $A_f$ over $\mathbb{Q}$, with the induced action of
-  $\mathbb{T}_1(N)/\mathfrak{p}_f$; over $\mathbb{C}$ these are, through the comparison page, Shimura's $C$ and quotient of
+  $\mathbb{T}_1(N)/\mathfrak{p}_f$; over $\mathbb{C}$ these are, through the comparison page, Shimura's $C$ and, up to isomorphism, the quotient of
   [Shimura's abelian subvariety $C$ and the quotient](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/abelian-subvariety-c-and-the-quotient.md), and the identification of
   $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$ through $\theta_f$ is the homomorphism $\rho$ of
   [Homomorphism of the Hecke algebra onto the field of an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md),

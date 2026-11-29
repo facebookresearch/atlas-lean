@@ -44,6 +44,7 @@ For $N \le 4$ there is no such $f$, as $S_2(\Gamma_1(N)) = 0$.
 
 - [Tate module of the abelian variety attached to a weight-two eigenform](tate-module-of-the-abelian-variety-of-a-weight-two-eigenform.md), for $V_\ell(A_f)$, free of rank $2$ over $\mathbb{Q}_\ell \otimes K_f$ with its continuous $G_{\mathbb{Q}}$-action unramified at every $p \nmid N\ell$, and for its identification with $V_\ell(J_{\mathbb{Q}}) / \mathfrak{p}_f V_\ell(J_{\mathbb{Q}})$, for $N \ge 5$
 - [Frobenius on the Tate module of J₁(N)](frobenius-on-the-tate-module-of-j1-n.md), for the characteristic polynomials $X^2 - (T_p)_* X + p \langle p \rangle_*$ of Frobenius on $V_\ell(J_{\mathbb{Q}})$ over $\mathbb{Q}_\ell \otimes \mathbb{T}_1(N)$, which, with each $T \in \mathbb{T}_1(N)$ replaced by its eigenvalue on $f$, are those of $\rho_{f,\lambda}$, for every normalized eigenform $f$, new or not
+- [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), for the action of $\mathbb{T}_1(N)$ on $S_2(\Gamma_1(N))$ through the classical $T_p$ and $\langle n \rangle$, which gives each $T \in \mathbb{T}_1(N)$ its eigenvalue on $f$
 - [Base change to a finite completion as a product of completions](../../discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md), for $\mathbb{Q}_\ell \otimes_{\mathbb{Q}} K_f \cong \prod_{\lambda \mid \ell} K_{f,\lambda}$, whose factor at $\lambda$ gives $\rho_{f,\lambda}$
 
 ## Expansion
