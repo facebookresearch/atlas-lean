@@ -37,10 +37,11 @@ under piecewise-constant inputs or a switched system:
 * `IsControllableSet F A K` says that every point of `K` reaches every point of `K` (Thomsen and
   Dubbeldam, Definition 4);
 * `IsSwitchingSequence α τ` says that the input `α` is constant on each interval `[τ j, τ (j + 1))`
-  of switching times that start at `0` and tend to infinity, and
-  `IsPiecewiseConstantTrajectory F α x` that `x` is a continuous trajectory following the field
-  of the current input value on each switching interval, a solution in the sense of
-  Carathéodory.
+  of switching times that start at `0` and tend to infinity (a piecewise-constant input is
+  represented by its right-continuous step function), and `IsPiecewiseConstantTrajectory F α x`
+  that `x` is a continuous trajectory following the field of the current input value on each
+  switching interval. When the fields are continuous, such a trajectory is `C¹` on each switching
+  interval, so it is a solution in the sense of Carathéodory.
 
 Solutions are not assumed to be unique: each set is taken over all solutions. When the fields are
 locally Lipschitz and generate flows `φᵃ`, these are the usual objects, such as the forward orbit
@@ -107,16 +108,18 @@ def IsControllableSet (F : ι → E → E) (A : Set ι) (K : Set E) : Prop :=
 
 /-- **Switching times of a piecewise-constant input.** `τ` is strictly increasing, starts at
 `τ 0 = 0` and tends to infinity, and the input `α` is constant on each switching interval
-`[τ j, τ (j + 1))`. An input with finitely many switches has such a sequence: its later switching
-times may be any times after the last switch. -/
+`[τ j, τ (j + 1))`: a piecewise-constant input is represented by its right-continuous step
+function, which takes the new value at each switching time. An input with finitely many switches
+has such a sequence: its later switching times may be any times after the last switch. -/
 def IsSwitchingSequence (α : ℝ → ι) (τ : ℕ → ℝ) : Prop :=
   τ 0 = 0 ∧ StrictMono τ ∧ Tendsto τ atTop atTop ∧ ∀ j, ∀ t ∈ Ico (τ j) (τ (j + 1)), α t = α (τ j)
 
 /-- **Trajectory under a piecewise-constant input.** For some switching sequence `τ` of `α`, on
 each switching interval `[τ j, τ (j + 1)]` the curve `x` solves `x' = F (α (τ j)) (x)`, the field
 of the input value on that interval (one-sided derivatives at the switching times). Such an `x` is
-continuous on `[0, ∞)`: a solution in the sense of Carathéodory, which follows the fields in turn.
--/
+continuous on `[0, ∞)` and follows the fields in turn. When the fields `F a` are continuous, `x` is
+`C¹` on each switching interval, hence a solution in the sense of Carathéodory; without continuity
+it need not be absolutely continuous. -/
 def IsPiecewiseConstantTrajectory (F : ι → E → E) (α : ℝ → ι) (x : ℝ → E) : Prop :=
   ∃ τ : ℕ → ℝ, IsSwitchingSequence α τ ∧
     ∀ j, IsIntegralCurveOn x (fun _ => F (α (τ j))) (Icc (τ j) (τ (j + 1)))

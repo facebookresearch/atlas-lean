@@ -23,7 +23,7 @@ Under the hypotheses of the model:
   `a = a⋆(u)` (`reducedField_eq_zero_iff`), as the module's conventions state;
 * the full field is `k(n)` times the reduced field off the cemetery line, and vanishes on it, which
   is a line of equilibria of the full system;
-* the cemetery line consists of curable states.
+* the cemetery line consists of curable states, and curable states lie in `n ≥ 0`.
 
 The models `b₀(u) = K - 2 cosh u`, `b₁(u) = e^{-u}`, `c ≡ 1`, `k(n) = n` satisfy the hypotheses
 H1–H4 for every `K`. Their critical dose is `a⋆(u) = e^{2u} - 1`, increasing, so the dose range
@@ -149,7 +149,14 @@ end Model
 /-- Every state of the cemetery line is curable. -/
 example (M : Model) (ε aMin aMax : ℝ) {x : ℝ × ℝ} (hx : x ∈ cemetery) :
     x ∈ M.curableSet ε aMin aMax :=
-  ⟨x, MathlibExt.Analysis.Control.self_mem_reachableSet _ _ x, hx⟩
+  ⟨(show x.2 = 0 from hx).symm.le, x, MathlibExt.Analysis.Control.self_mem_reachableSet _ _ x, hx⟩
+
+/-- Curable states belong to the state space `n ≥ 0` of the full system, although the reduced
+system runs on the whole plane: a state with `n < 0` is not curable, even when the reduced system
+reaches the cemetery line from it. -/
+example (M : Model) (ε aMin aMax : ℝ) {x : ℝ × ℝ} (hx : x.2 < 0) :
+    x ∉ M.curableSet ε aMin aMax :=
+  fun h => absurd h.1 (not_le.2 hx)
 
 /-- The model `b₀(u) = K - 2 cosh u`, `b₁(u) = e^{-u}`, `c ≡ 1`, `k(n) = n`. -/
 noncomputable def coshModel (K : ℝ) : Model where
