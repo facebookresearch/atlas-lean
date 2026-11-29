@@ -15,7 +15,7 @@ progressions.
 
 ## Depends on
 
-- [Harmonic sum of a set up to a bound](../reciprocal-lcm-sums-of-integer-sets/recip-sum-up-to.md).
+All terminology is defined in the statement.
 
 ## Proof depends on
 
@@ -35,5 +35,5 @@ prerequisites before exposing the final theorem as a proof task.
 
 - Thomas F. Bloom and Olof Sisask, *Breaking the logarithmic barrier in
   Roth's theorem on arithmetic progressions*, Theorem 1.1 and Corollary 1.2:
-  <https://ar5iv.labs.arxiv.org/html/2007.03528v2>.
+  <https://arxiv.org/abs/2007.03528v2>.
   Corollary 1.2 and its proof explicitly give the reciprocal-sum consequence.

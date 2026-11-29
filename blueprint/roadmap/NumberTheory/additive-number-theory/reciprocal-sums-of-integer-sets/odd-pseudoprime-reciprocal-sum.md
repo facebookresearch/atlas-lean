@@ -14,7 +14,7 @@ pseudoprimes defined by $2^n\equiv2\pmod n$.
 
 ## Depends on
 
-- [Harmonic sum of a set up to a bound](../reciprocal-lcm-sums-of-integer-sets/recip-sum-up-to.md).
+All terminology is defined in the statement.
 
 ## Proof depends on
 
@@ -22,8 +22,8 @@ The counting estimate and explicit tail bounds are specified under Expansion.
 
 ## Expansion
 
-Add the Fermat-pseudoprime predicate and the base-2 pseudoprime counting
-estimate sufficient for partial summation. Separate the qualitative
+Reuse Mathlib's `Nat.FermatPsp n 2` predicate and add the base-2 pseudoprime
+counting estimate sufficient for partial summation. Separate the qualitative
 counting-to-summability lemma from the explicit finite-range and tail
 estimates in Bayless–Kinlaw needed for the bound $33$. Link those results
 before exposing the final bound as a proof task. Do not infer convergence

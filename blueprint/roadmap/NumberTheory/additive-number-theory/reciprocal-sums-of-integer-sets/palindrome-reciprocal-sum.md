@@ -13,7 +13,7 @@ this does not claim convergence over integers palindromic in some base.
 
 ## Depends on
 
-- [Harmonic sum of a set up to a bound](../reciprocal-lcm-sums-of-integer-sets/recip-sum-up-to.md).
+All terminology is defined in the statement.
 
 ## Proof depends on
 
