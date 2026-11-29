@@ -57,7 +57,7 @@ private theorem differentiable_losses (k : Fin 2) : Differentiable ℝ (losses k
   · exact (hasFDerivAt_losses_one x).differentiableAt
 
 private noncomputable def run (T : ℕ) : RandomReshufflingData 2 1 T :=
-  randomReshuffling losses differentiable_losses 1 (by norm_num) (point 3) T
+  (randomReshuffling losses differentiable_losses 1 (by norm_num) (point 3) T).val
 
 private abbrev forward : Equiv.Perm (Fin 2) := Equiv.refl _
 private abbrev reverse : Equiv.Perm (Fin 2) := Equiv.swap 0 1
@@ -171,7 +171,7 @@ private theorem differentiable_linear (_ : Fin 1) :
     Differentiable ℝ (fun x : Point => x 0) := coordinate.differentiable
 
 private noncomputable def singletonRun : RandomReshufflingData 1 1 1 :=
-  randomReshuffling (fun _ x => x 0) differentiable_linear 2 (by norm_num) (point 7) 1
+  (randomReshuffling (fun _ x => x 0) differentiable_linear 2 (by norm_num) (point 7) 1).val
 
 -- The only label has derivative 1. With step size 2 the only run is 7 → 5.
 example : singletonRun.law (![Equiv.refl _], ![point 7, point 5], ![![point 7, point 5]]) = 1 := by
