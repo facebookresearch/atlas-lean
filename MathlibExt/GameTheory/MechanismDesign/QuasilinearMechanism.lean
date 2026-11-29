@@ -52,7 +52,7 @@ Three properties are separate predicates:
   `QuasilinearMechanism.toDirect_ofStrategies`, `QuasilinearMechanism.isDSIC_ofStrategies`.
 * The Vickrey auction over the record, with unit vectors as allocations: `unitVectors`,
   `QuasilinearMechanism.vickrey`, `QuasilinearMechanism.vickrey_utility`,
-  `QuasilinearMechanism.vickreyWinner_max`, `QuasilinearMechanism.vickreyWinner_update_zero`,
+  `vickreyWinner_max`, `QuasilinearMechanism.vickreyWinner_update_zero`,
   `QuasilinearMechanism.vickreyPrice_eq_zero_of_forall_eq_zero`,
   `QuasilinearMechanism.vickreyPrice_update_zero`, `QuasilinearMechanism.vickrey_isDSIC`,
   `QuasilinearMechanism.vickrey_isIndividuallyRational`,
