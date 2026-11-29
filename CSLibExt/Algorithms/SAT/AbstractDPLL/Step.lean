@@ -17,9 +17,10 @@ This is the nondeterministic propositional transition system with semantic entai
 premise. Backjump does not itself learn a clause or require a resolution certificate, and no
 priority between applicable rules is imposed.
 
-Consequences of the rules, not stated by `Step` itself: Learn or Forget is a self-loop when the
-clause is already in the database; Restart also applies to an empty trail; no rule leaves the
-failure state; and the empty clause is falsified on every trail.
+Consequences of the rules, not stated by `Step` itself: Learn is a self-loop when the clause is
+already in the database, and Forget is a self-loop when the clause is already in the retained
+database; in the restart-enabled rule set, Restart also applies to an empty trail; no rule
+leaves the failure state; and the empty clause is falsified on every trail.
 
 ## References
 
