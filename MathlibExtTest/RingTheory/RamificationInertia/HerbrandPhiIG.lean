@@ -12,8 +12,9 @@ import MathlibExt.RingTheory.RamificationInertia.HerbrandPhiIG
 /-!
 # Tests for the Herbrand function through `i_G` and its inverse `ψ`
 
-The formula of Fontaine–Ouyang, Proposition 1.70, at `u = 0` and `u = -1`, the inverse `ψ` and
-the homeomorphism of `[-1, +∞)`, and the uniqueness statement applied to `φ` itself.
+The formula of Fontaine–Ouyang, Proposition 1.70, at `u = 0`, `u = -1` and `u = 1 / 2`, the
+inverse `ψ` and the homeomorphism of `[-1, +∞)`, and the uniqueness statement applied to `φ`
+itself.
 -/
 
 open scoped ENNReal
@@ -42,6 +43,21 @@ example (hx : Algebra.adjoin A {x} = ⊤) :
       1 / (Nat.card (ramificationGroup G (maximalIdeal B) 0) : ℝ) *
         ∑ s : G, (min (iG x s : ℝ≥0∞) (ENNReal.ofReal (-1 + 1))).toReal - 1 :=
   herbrandFunction_eq_sum_min_iG hx le_rfl
+
+/-- At `u = 1 / 2`, `∑_s min {i_G(s), 3 / 2} = g_0 + g_1 / 2`: the first higher ramification group
+contributes half of its order. -/
+example (hx : Algebra.adjoin A {x} = ⊤) :
+    ∑ s : G, (min (iG x s : ℝ≥0∞) (ENNReal.ofReal (1 / 2 + 1))).toReal =
+      Nat.card (ramificationGroup G (maximalIdeal B) 0) +
+        Nat.card (ramificationGroup G (maximalIdeal B) 1) / 2 := by
+  have h := herbrandFunction_eq_sum_min_iG (G := G) hx (u := 1 / 2) (by norm_num)
+  have h2 := herbrandFunction_eq G (maximalIdeal B) 0 (u := 1 / 2) (by norm_num) (by norm_num)
+  have h0 : (Nat.card (ramificationGroup G (maximalIdeal B) 0) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  simp only [Finset.range_zero, Finset.sum_empty, Nat.cast_zero, sub_zero, zero_add] at h2
+  rw [h2] at h
+  field_simp at h
+  linarith
 
 end DVR
 

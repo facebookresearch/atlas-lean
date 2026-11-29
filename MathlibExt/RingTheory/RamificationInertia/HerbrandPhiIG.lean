@@ -86,8 +86,7 @@ theorem herbrandFunction_add_one_eq (m : ℕ) {u : ℝ} (hm : (m : ℝ) - 1 ≤ 
     push_cast
     ring
 
-/-- For a finite group `G`, the Herbrand function is a surjection of `ℝ` onto `ℝ`: it maps
-`[-1, +∞)` onto itself and is the identity on `(-∞, 0]`. -/
+/-- For a finite group `G`, the Herbrand function is a surjection of `ℝ` onto `ℝ`. -/
 theorem surjective_herbrandFunction : Function.Surjective (herbrandFunction G P) := by
   intro v
   rcases le_or_gt (-1) v with h | h
