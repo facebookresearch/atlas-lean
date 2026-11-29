@@ -53,10 +53,13 @@ private abbrev e₂ : V := (0, 1)
 
 private theorem det_swap : (β_ V V).hom ≫ det = (-1 : ℤ) • (det ≫ 𝟙 Z) := by
   apply ModuleCat.hom_ext
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro a b
   change det ((β_ V V).hom (a ⊗ₜ[ℤ] b)) = (-1 : ℤ) • det (a ⊗ₜ[ℤ] b)
   rw [ModuleCat.MonoidalCategory.braiding_hom_apply]
+  change TensorProduct.lift detBilinear (b ⊗ₜ[ℤ] a) =
+    (-1 : ℤ) • TensorProduct.lift detBilinear (a ⊗ₜ[ℤ] b)
+  simp only [TensorProduct.lift.tmul]
   change b.1 * a.2 - b.2 * a.1 = (-1 : ℤ) • (a.1 * b.2 - a.2 * b.1)
   simp only [Int.smul_eq_mul]
   ring
@@ -70,8 +73,11 @@ private theorem projected_swap : (β_ V V).hom ≫ projected = (-1 : ℤ) • pr
     CategoryTheory.Preadditive.zsmul_comp] using h
 
 example : projected.hom (e₁ ⊗ₜ[ℤ] e₂) = (2 : ℤ) := by
-  change 2 * (1 * 1 - 0 * 0) = 2
-  ring
+  change ((2 : ℕ) • (𝟙 Z)).hom (TensorProduct.lift detBilinear (e₁ ⊗ₜ[ℤ] e₂)) = 2
+  simp only [ModuleCat.hom_nsmul, LinearMap.nsmul_apply, ModuleCat.hom_id,
+    LinearMap.id_apply, TensorProduct.lift.tmul]
+  change (2 : ℕ) • ((1 : ℤ) * 1 - 0 * 0) = 2
+  decide
 
 example : ((β_ V V).hom ≫ projected).hom (e₁ ⊗ₜ[ℤ] e₂) = (-2 : ℤ) := by
   change two (det ((β_ V V).hom (e₁ ⊗ₜ[ℤ] e₂))) = -2
@@ -93,15 +99,14 @@ private abbrev rightProduct : (Z ⊗ Z) ⊗ Z ⟶ Z :=
   (α_ Z Z Z).hom ≫ (𝟙 Z ⊗ₘ μ) ≫ μ
 
 private theorem associated : leftProduct = rightProduct := by
-  apply ModuleCat.hom_ext
-  apply TensorProduct.ext
-  intro t z
-  induction t using TensorProduct.induction_on with
-  | zero => simp
-  | tmul x y =>
-      change (x * y) * z = x * (y * z)
-      exact mul_assoc x y z
-  | add x y hx hy => simpa only [map_add] using congrArg₂ HAdd.hAdd hx hy
+  apply ModuleCat.MonoidalCategory.tensor_ext₃'
+  intro x y z
+  change μ ((μ ⊗ₘ 𝟙 Z) ((x ⊗ₜ[ℤ] y) ⊗ₜ[ℤ] z)) =
+    μ ((𝟙 Z ⊗ₘ μ) ((α_ Z Z Z).hom ((x ⊗ₜ[ℤ] y) ⊗ₜ[ℤ] z)))
+  simp only [ModuleCat.MonoidalCategory.tensorHom_tmul,
+    ModuleCat.MonoidalCategory.associator_hom_apply, ModuleCat.id_apply,
+    μ, ModuleCat.MonoidalCategory.leftUnitor_hom_apply, Int.smul_eq_mul]
+  exact mul_assoc x y z
 
 example : leftProduct.hom (((1 : ℤ) ⊗ₜ[ℤ] 2) ⊗ₜ[ℤ] 3) = (6 : ℤ) := by
   change ((1 : ℤ) * 2) * 3 = 6
