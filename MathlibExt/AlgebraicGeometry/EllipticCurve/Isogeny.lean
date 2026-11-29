@@ -14,10 +14,11 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.LocalRingAtInfinity
 import MathlibExt.AlgebraicGeometry.EllipticCurve.DivisionPolynomialZSMul
 
 /-!
-# Isogenies of Weierstrass curves, as rational maps
+# Isogenies of elliptic curves, as rational maps
 
-Let `W₁` and `W₂` be Weierstrass curves over a field `F`, and let `F(W₁)` be the function field
-of `W₁` (`WeierstrassCurve.Affine.FunctionField`). This file encodes an isogeny `W₁ → W₂` as a
+Let `W₁` and `W₂` be elliptic curves over a field `F`, that is, Weierstrass curves with nonzero
+discriminant (`WeierstrassCurve.IsElliptic`), and let `F(W₁)` be the function field of `W₁`
+(`WeierstrassCurve.Affine.FunctionField`). This file encodes an isogeny `W₁ → W₂` as a
 point `P` of `W₂` with coordinates in `F(W₁)`, that is, a rational map `W₁ ⇢ W₂`, subject to the
 condition that `P` sends the origin `O₁` of `W₁` to the origin `O₂` of `W₂`:
 
@@ -45,10 +46,17 @@ Degrees, kernels, composition and the induced map of function fields `φ^*` are 
 ## Relation to the usual definition
 
 In Silverman's *The Arithmetic of Elliptic Curves* (2nd ed., III.4), an isogeny is a morphism
-`φ : E₁ → E₂` of curves with `φ(O) = O`. A morphism from a smooth projective curve is the same as
-a rational map (Silverman II.2.1, cited as stated), and a rational map `W₁ ⇢ W₂` is a point of `W₂`
+`φ : E₁ → E₂` of elliptic curves with `φ(O) = O`. A rational map from a smooth projective curve is
+a morphism (Silverman II.2.1, cited as stated), and a rational map `W₁ ⇢ W₂` is a point of `W₂`
 over `F(W₁)`. This file does not prove that correspondence: no morphisms of projective curves
 appear here, only the points over `F(W₁)` and the pole condition at `O₁`.
+
+The smoothness of `W₁` is essential to the encoding, which is why `WeierstrassCurve.IsIsogeny` and
+`WeierstrassCurve.Isogeny` require both curves to be elliptic. On a singular cubic the pole
+condition controls the map only at the origin: for the nodal cubic `y² = x² (x + 1)` over `ℚ`,
+parametrised by `t ↦ (t² - 1, t (t² - 1))`, the rational map `ν(t) ↦ ν(t + 1)` passes the pole
+test, but sends the two branches `t = 1` and `t = -1` through the node to the different points
+`(3, 6)` and `(-1, 0)`, so it is not a morphism.
 
 ## References
 
@@ -70,26 +78,28 @@ variable {F : Type*} [Field F]
 -- with, rather than the one `FractionRing.instDecidableEq` derives from `DecidableEq F`.
 attribute [local instance high] Affine.instDecidableEqFunctionField
 
-/-- **The isogeny condition for a rational map.** Let `W₁` and `W₂` be Weierstrass curves over a
+/-- **The isogeny condition for a rational map.** Let `W₁` and `W₂` be elliptic curves over a
 field `F` and let `P` be a point of `W₂` with coordinates in the function field `F(W₁)` of `W₁`
 (a rational map `W₁ ⇢ W₂`). `IsIsogeny W₁ W₂ P` says that `P` sends the origin `O₁` of `W₁` to the
 origin of `W₂`: either `P = 0` (the zero isogeny), or the `x`-coordinate of `P` has a pole at
 `O₁`, that is, its valuation at the point at infinity of `W₁`
 (`WeierstrassCurve.valuationAtInfinity`) is above `1`. -/
-def IsIsogeny (W₁ W₂ : WeierstrassCurve F)
+def IsIsogeny (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic]
     (P : (Affine.baseChange W₂ (Affine.baseChange W₁ F).FunctionField).Point) : Prop :=
   P = 0 ∨ 1 < W₁.valuationAtInfinity P.xc
 
-/-- **An isogeny of Weierstrass curves, as a rational map.** For Weierstrass curves `W₁` and `W₂`
+/-- **An isogeny of elliptic curves, as a rational map.** For elliptic curves `W₁` and `W₂`
 over a field `F`, an isogeny `W₁ → W₂` is encoded here as a point `point` of `W₂` with coordinates
 in the function field `F(W₁)` of `W₁` (a rational map `W₁ ⇢ W₂`) that sends the origin of `W₁` to
 the origin of `W₂` (`WeierstrassCurve.IsIsogeny`): `point = 0` is the zero isogeny, and otherwise
 the `x`-coordinate of `point` has a pole at the origin of `W₁`.
 
-Silverman (III.4) defines an isogeny as a morphism of curves `φ : E₁ → E₂` with `φ(O) = O`; by
-Silverman II.2.1 (cited as stated), a morphism from a smooth projective curve is the same as a
-rational map, which is the encoding used here. That equivalence is not proved here. -/
-structure Isogeny (W₁ W₂ : WeierstrassCurve F) where
+Silverman (III.4) defines an isogeny as a morphism `φ : E₁ → E₂` of elliptic curves with
+`φ(O) = O`; by Silverman II.2.1 (cited as stated), a rational map from a smooth projective curve is
+a morphism, which is the encoding used here. That equivalence is not proved here. Both curves are
+required to be elliptic: on a singular cubic the pole condition does not make a rational map a
+morphism (see the module documentation). -/
+structure Isogeny (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic] where
   /-- The rational map `W₁ ⇢ W₂`, a point of `W₂` over the function field of `W₁`. -/
   point : (Affine.baseChange W₂ (Affine.baseChange W₁ F).FunctionField).Point
   /-- The rational map sends the origin of `W₁` to the origin of `W₂`. -/
@@ -97,7 +107,7 @@ structure Isogeny (W₁ W₂ : WeierstrassCurve F) where
 
 namespace Isogeny
 
-variable {W₁ W₂ : WeierstrassCurve F}
+variable {W₁ W₂ : WeierstrassCurve F} [W₁.IsElliptic] [W₂.IsElliptic]
 
 /-- Two isogenies are equal when their rational maps are. -/
 theorem ext {φ ψ : Isogeny W₁ W₂} (h : φ.point = ψ.point) : φ = ψ := by
@@ -105,7 +115,7 @@ theorem ext {φ ψ : Isogeny W₁ W₂} (h : φ.point = ψ.point) : φ = ψ := b
 
 /-- **The zero isogeny.** The constant map `W₁ → W₂` with value the origin of `W₂`, encoded by the
 point at infinity `0` of `W₂` over the function field of `W₁`. -/
-def zero (W₁ W₂ : WeierstrassCurve F) : Isogeny W₁ W₂ :=
+def zero (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic] : Isogeny W₁ W₂ :=
   ⟨0, Or.inl rfl⟩
 
 instance : Zero (Isogeny W₁ W₂) := ⟨zero W₁ W₂⟩
@@ -332,7 +342,7 @@ def conjPoint (W₁ W₂ : WeierstrassCurve F) (σ : F ≃+* F) :
       exact (Affine.map_nonsingular _ (conjFunctionField W₁ σ).injective x y).mpr h
 
 /-- **The conjugate of an isogeny by a field automorphism.** Let `φ : W₁ → W₂` be an isogeny of
-Weierstrass curves over a field `F`, encoded by a point of `W₂` over `F(W₁)`, and let `σ` be a ring
+elliptic curves over a field `F`, encoded by a point of `W₂` over `F(W₁)`, and let `σ` be a ring
 automorphism of `F`. Applying `σ` to the coefficients of the rational map gives an isogeny
 `φ^σ : W₁^σ → W₂^σ` between the conjugate curves `Wᵢ^σ = Wᵢ.map σ`: its point is
 `conjPoint W₁ W₂ σ φ.point`, the zero isogeny goes to the zero isogeny, and the pole of the
