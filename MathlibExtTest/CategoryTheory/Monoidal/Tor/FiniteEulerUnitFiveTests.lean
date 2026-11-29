@@ -121,15 +121,19 @@ private abbrev torFive : T ⟶ T := ((Tor C 0).map five).app regular
 private lemma torFive_value : detector.hom (torFive.hom torClass) = op (5 : ZMod 6) := by
   have hm := (CategoryTheory.torFirstMapLinear C R regular 0).map_smul
     (op (5 : ℤ) : R) (𝟙 M)
-  have ht : torFive = (op (5 : ℤ) : R) • (𝟙 T) := by
-    simpa only [CategoryTheory.torFirstMapLinear_apply, Functor.map_id, NatTrans.id_app] using hm
+  have hId : ((Tor C 0).map (𝟙 M)).app regular = 𝟙 T :=
+    congrArg (fun e : (Tor C 0).obj M ⟶ (Tor C 0).obj M => e.app regular)
+      ((Tor C 0).map_id M)
+  have ht : torFive = (op (5 : ℤ) : R) • (𝟙 T) :=
+    hm.trans (congrArg (fun e : T ⟶ T => (op (5 : ℤ) : R) • e) hId)
   rw [ht, ModuleCat.hom_smul, LinearMap.smul_apply]
   change detector.hom ((op (5 : ℤ) : R) • torClass) = _
   rw [detector.hom.map_smul, torClass_value]
   exact five_value
 
 private theorem coefficient_finiteLength : IsFiniteLength R M := by
-  letI : Finite M := by change Finite A; infer_instance
+  let : Finite M :=
+    Finite.of_injective (fun x : M => x.unop) MulOpposite.unop_injective
   exact isFiniteLength_iff_isNoetherian_isArtinian.mpr
     ⟨isNoetherian_of_finite R M, isArtinian_of_finite (R := R) (M := M)⟩
 private theorem termFinite (j : ℕ) (hj : j < 1) : IsFiniteLength R (F.obj (P.complex.X j)) := by
