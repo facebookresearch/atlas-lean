@@ -14,9 +14,13 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Stabilizer formalism](stabilizer-formalism/README.md)
 - [Clifford group](clifford-group/README.md)
 - [Topological codes](topological-codes/README.md)
+- [Subsystem codes](subsystem-codes/README.md)
+- [Bosonic codes](bosonic-codes/README.md)
 
 - [Error recursion for concatenated fault-tolerant codes](error-recursion-for-concatenated-fault-tolerant-codes.md)
 - [Fault tolerance and the threshold theorem](fault-tolerance-and-threshold/README.md)
 - [Fault-tolerant gates](fault-tolerant-gates/README.md)
 - [Universal gate sets](universal-gate-sets/README.md)
 - [Stabilizer codes: correctability criterion and distance](stabilizer-codes-correctability-criterion-and-distance.md)
+- [Asymptotically Good Quantum LDPC Codes and Quantum Tanner Codes](asymptotically-good-quantum-ldpc-codes/README.md)
+- [Homological Quantum LDPC Codes and the Square-Root Distance Barrier](homological-quantum-ldpc-codes/README.md)
