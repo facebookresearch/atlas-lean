@@ -56,20 +56,24 @@ private abbrev S := resolution V 2
 private def scale (r : ℚ) : V ⟶ V :=
   ModuleCat.ofHom (r • (LinearMap.id : ℚ →ₗ[ℚ] ℚ))
 
-private lemma projectiveTerms (X : C) : Projective X := by
-  infer_instance
+private lemma projectiveTerms (X : C) : Projective X :=
+  ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ X)
 
 private abbrev chosen (r : ℚ) := comparisonHom R R (scale r) projectiveTerms
 
 private lemma component {N M : ℕ} {f : V ⟶ V}
     (φ : FiniteResolution.Hom (resolution V N) (resolution V M) f) :
     φ.map.f 0 = f := by
-  have h := HomologicalComplex.congr_hom φ.augmentation_comm 0
-  change φ.map.f 0 ≫ (𝟙 V) = (𝟙 V) ≫ ((ChainComplex.single₀ C).map f).f 0 at h
-  simpa only [ChainComplex.single₀_map_f_zero, Category.comp_id, Category.id_comp] using h
+  let a : V ⟶ V := φ.map.f 0
+  change a = f
+  have h : a ≫ (𝟙 V) = (𝟙 V) ≫ f := by
+    have h' := HomologicalComplex.congr_hom φ.augmentation_comm 0
+    change a ≫ (𝟙 V) = (𝟙 V) ≫ ((ChainComplex.single₀ C).map f).f 0 at h'
+    simpa only [ChainComplex.single₀_map_f_zero] using h'
+  simpa only [Category.comp_id, Category.id_comp] using h
 
 -- The noncanonical lift is detected through its actual augmentation square.
-example : ModuleCat.Hom.hom (chosen 2).map.f 0 (3 : ℚ) = 6 := by
+example : ModuleCat.Hom.hom ((chosen 2).map.f 0) (3 : ℚ) = 6 := by
   rw [component]
   change (2 : ℚ) * 3 = 6
   norm_num
@@ -82,7 +86,7 @@ example : (chosen 2).map.f 0 ≠ 0 := by
   norm_num at h'
 
 -- Addition is tested on actual comparison maps, then in the homotopy category.
-example : ModuleCat.Hom.hom ((chosen 2).add (chosen 3)).map.f 0 (3 : ℚ) = 15 := by
+example : ModuleCat.Hom.hom (((chosen 2).add (chosen 3)).map.f 0) (3 : ℚ) = 15 := by
   rw [FiniteResolution.Hom.add_map, HomologicalComplex.add_f_apply, component, component]
   change (2 : ℚ) * 3 + 3 * 3 = 15
   norm_num
@@ -95,7 +99,7 @@ example :
   comparisonHom_quotient_add R R (scale 2) (scale 3) projectiveTerms
 
 -- Zero padding leaves the degree-zero comparison equal to the identity.
-example : ModuleCat.Hom.hom (comparisonHom R S (𝟙 V) projectiveTerms).map.f 0
+example : ModuleCat.Hom.hom ((comparisonHom R S (𝟙 V) projectiveTerms).map.f 0)
     (3 : ℚ) = 3 := by
   rw [component]
   rfl
@@ -108,7 +112,7 @@ example :
 
 -- The target coefficient universe changes from zero to one; the source map remains.
 example : ModuleCat.Hom.hom
-    ((chosen 3).mapTarget U (Functor.leftUnitor U)).map.f 0 (2 : ℚ) = 6 := by
+    (((chosen 3).mapTarget U (Functor.leftUnitor U)).map.f 0) (2 : ℚ) = 6 := by
   rw [FiniteResolution.Hom.mapTarget_map_f, component]
   change (3 : ℚ) * 2 = 6
   norm_num
@@ -123,18 +127,23 @@ example :
 private abbrev sourceComplex := (ChainComplex.single₀ C).obj V
 private abbrev twiceAugmentation := (ChainComplex.single₀ C).map (scale 2)
 
-private lemma sourceProjective (n : ℕ) : Projective (sourceComplex.X n) := by
-  infer_instance
+private lemma sourceProjective (n : ℕ) : Projective (sourceComplex.X n) :=
+  projectiveTerms (sourceComplex.X n)
 
 private abbrev lifted := liftFromProjectiveComplex sourceComplex twiceAugmentation
   sourceProjective R (scale 3) projectiveTerms
 
-example : ModuleCat.Hom.hom (lifted.f 0) (3 : ℚ) = 18 := by
-  have h := liftFromProjectiveComplex_f_zero_comp sourceComplex twiceAugmentation
-    sourceProjective R (scale 3) projectiveTerms
-  change lifted.f 0 ≫ (𝟙 V) = twiceAugmentation.f 0 ≫ scale 3 at h
-  rw [Category.comp_id, ChainComplex.single₀_map_f_zero] at h
-  rw [h]
+example : ModuleCat.Hom.hom (lifted.f 0) (3 : ℚ) = (18 : ℚ) := by
+  let a : V ⟶ V := lifted.f 0
+  have h : a ≫ (𝟙 V) = scale 2 ≫ scale 3 := by
+    have h' := liftFromProjectiveComplex_f_zero_comp sourceComplex twiceAugmentation
+      sourceProjective R (scale 3) projectiveTerms
+    change a ≫ (𝟙 V) = twiceAugmentation.f 0 ≫ scale 3 at h'
+    simpa only [ChainComplex.single₀_map_f_zero] using h'
+  have ha : a = scale 2 ≫ scale 3 := by
+    simpa only [Category.comp_id] using h
+  change ModuleCat.Hom.hom a (3 : ℚ) = (18 : ℚ)
+  rw [ha]
   change (3 : ℚ) * (2 * 3) = 18
   norm_num
 
