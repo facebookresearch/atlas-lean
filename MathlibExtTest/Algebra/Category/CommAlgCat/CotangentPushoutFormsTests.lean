@@ -52,7 +52,8 @@ private instance targetPoint : Algebra Q.left B := cotangentAlgebra K B Q
 private instance targetTower : IsScalarTower K Q.left B := cotangentScalarTower K B Q
 
 private def evaluateB : B →ₐ[K] K :=
-  Algebra.TensorProduct.liftEquiv ℤ K ℤ K (Algebra.ofId ℤ K)
+  Algebra.TensorProduct.lift (R := ℤ) (S := K) (A := K) (B := ℤ) (C := K)
+    (AlgHom.id K K) (Algebra.ofId ℤ K) (fun a b => Commute.all _ _)
 private def j (p : S) : Q.left := algebraUnit ℤ K P.left p
 private def x : Fin 2 → S := MvPolynomial.X
 private def y : Fin 2 → S :=
@@ -72,15 +73,25 @@ private def basis : Module.Basis (Fin 2) B (cotangent K B Q) :=
 
 private lemma basis_X (i : Fin 2) :
     basis i = cotangentTensor K B Q 1 (j (MvPolynomial.X i)) := by
-  rw [basis, Module.Basis.map_apply]
-  change (cotangentMap K B toQ.hom).hom
-    ((KaehlerDifferential.mvPolynomialBasis K (Fin 2)).baseChange B i) = _
-  rw [Module.Basis.baseChange_apply, KaehlerDifferential.mvPolynomialBasis_apply]
-  change (cotangentMap K B toQ.hom).hom
-    (cotangentTensor K B Qp 1 (MvPolynomial.X i)) = _
-  rw [cotangentMap_tensor]
-  exact congrArg (fun p : Q.left => cotangentTensor K B Q 1 p)
-    (MvPolynomial.algebraTensorAlgEquiv_symm_X ℤ K i)
+  let b := polynomialCotangentBasis K B Q (Fin 2) presentation
+  let e := ((cotangentFunctor K B).mapIso toQ).toLinearEquiv
+  have hb : b i = cotangentTensor K B Qp 1 (MvPolynomial.X i) :=
+    (Module.Basis.baseChange_apply (S := B)
+      (KaehlerDifferential.mvPolynomialBasis K (Fin 2)) i).trans
+        (congrArg (fun ω : KaehlerDifferential K (MvPolynomial (Fin 2) K) =>
+          (1 : B) ⊗ₜ[MvPolynomial (Fin 2) K] ω)
+            (KaehlerDifferential.mvPolynomialBasis_apply K (Fin 2) i))
+  have hmap : basis i = e (b i) := Module.Basis.map_apply (b := b) (f := e) i
+  have hCotangent := cotangentMap_tensor K B toQ.hom 1 (MvPolynomial.X i)
+  have hVariable : toQ.hom.left.hom (MvPolynomial.X i) = j (MvPolynomial.X i) :=
+    MvPolynomial.algebraTensorAlgEquiv_symm_X ℤ K i
+  exact hmap.trans ((congrArg e hb).trans (hCotangent.trans
+    (congrArg (cotangentTensor K B Q 1) hVariable)))
+
+private instance higherGroundModule : Module K (cotangentHigherLevel K B 2 Q) :=
+  Module.compHom _ (algebraMap K B)
+private instance higherGroundTower : IsScalarTower K B (cotangentHigherLevel K B 2 Q) :=
+  IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
 
 private def detector : cotangentHigherLevel K B 2 Q →ₗ[K] K :=
   evaluateB.toLinearMap.comp
@@ -88,9 +99,9 @@ private def detector : cotangentHigherLevel K B 2 Q →ₗ[K] K :=
       (cotangentHigherExteriorIso K B 2 Q).hom.hom).restrictScalars K)
 private def liftedDetector : cotangentHigherLevel K B 2 Q →ₗ[K] ULift.{1} K :=
   (ULift.moduleEquiv : ULift.{1} K ≃ₗ[K] K).symm.toLinearMap.comp detector
-private def output (b : B) (p : Fin 2 → S) :=
+private abbrev output (b : B) (p : Fin 2 → S) :=
   cotangentHigherTensor K B 1 Q b (fun i => j (p i))
-private def input (a : ℤ) (p : Fin 2 → S) :
+private abbrev input (a : ℤ) (p : Fin 2 → S) :
     E.obj (cotangentHigherLevel ℤ A 2 P) :=
   (1 : B) ⊗ₜ[A] cotangentHigherTensor ℤ A 1 P a p
 private abbrev e := higherIso ℤ K A 2 P
@@ -105,13 +116,13 @@ private lemma detector_tensor (b : B) (p : Fin 2 → Q.left) :
   change evaluateB (b * basis.det (fun i => cotangentTensor K B Q 1 (p i))) = _
   exact evaluateB.map_mul _ _
 private lemma ordered_value (b : B) : detector (output b x) = evaluateB b := by
-  rw [output, detector_tensor]
+  rw [detector_tensor]
   have hb : (fun i : Fin 2 => cotangentTensor K B Q 1 (j (x i))) = basis := by
     funext i
     exact (basis_X i).symm
   rw [hb, Module.Basis.det_self, map_one, mul_one]
 private lemma exchanged_value : detector (output 1 y) = -1 := by
-  rw [output, detector_tensor, Module.Basis.det_apply, Matrix.det_fin_two]
+  rw [detector_tensor, Module.Basis.det_apply, Matrix.det_fin_two]
   change evaluateB (1 : B) * evaluateB
     (basis.repr (cotangentTensor K B Q 1 (j (MvPolynomial.X 1))) 0 *
       basis.repr (cotangentTensor K B Q 1 (j (MvPolynomial.X 0))) 1 -
@@ -120,13 +131,14 @@ private lemma exchanged_value : detector (output 1 y) = -1 := by
   rw [← basis_X 0, ← basis_X 1]
   simp
 private lemma image_value (a : ℤ) : detector (e.hom.hom (input a x)) = (a : K) := by
-  rw [input, higherIso_tensor]
-  change detector (output ((1 : B) * algebraMap A B a) x) = _
-  rw [one_mul, ordered_value]
-  change evaluateB ((1 : K) ⊗ₜ[ℤ] a) = (a : K)
-  rw [Algebra.TensorProduct.liftEquiv_tmul]
-  change (1 : K) * (a : K) = (a : K)
-  exact one_mul _
+  have hImage : e.hom.hom (input a x) = output (algebraUnit ℤ K A a) x := by
+    have h := higherIso_tensor ℤ K A 1 P (1 : B) a x
+    change e.hom.hom (input a x) = output ((1 : B) * algebraUnit ℤ K A a) x at h
+    exact h.trans (congrArg (fun b : B => output b x) (one_mul _))
+  have hEval : evaluateB (algebraUnit ℤ K A a) = (a : K) :=
+    (Algebra.TensorProduct.lift_tmul (AlgHom.id K K) (Algebra.ofId ℤ K)
+      (fun b c => Commute.all _ _) (1 : K) a).trans (one_mul _)
+  exact (congrArg detector hImage).trans ((ordered_value _).trans hEval)
 
 private def squareX : S →ₐ[ℤ] S := MvPolynomial.aeval
   (fun i : Fin 2 => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i)
@@ -160,7 +172,7 @@ private lemma squared_differential :
   exact (two_smul B (cotangentTensor K B Q 1 p)).symm
 private lemma square_value :
     detector ((cotangentHigherMap K B 2 squareQ).hom (output 1 x)) = 2 := by
-  rw [output, cotangentHigherMap_tensor, detector_tensor]
+  rw [cotangentHigherMap_tensor, detector_tensor]
   have hv : (fun i : Fin 2 => cotangentTensor K B Q 1 (squareQ.left.hom (j (x i)))) =
       Function.update (fun i => basis i) 0 ((2 : B) • basis 0) := by
     funext i
@@ -180,19 +192,45 @@ private abbrev Kobj : CommAlgCat.{0} K := CommAlgCat.of K K
 private def evalTwo : S →ₐ[ℤ] K :=
   MvPolynomial.aeval (fun i : Fin 2 => if i = 0 then 2 else 1)
 private def tensorEval : (algebraFunctor ℤ K).obj P.left ⟶ Kobj :=
-  CommAlgCat.ofHom (Algebra.TensorProduct.liftEquiv ℤ K S K evalTwo)
+  CommAlgCat.ofHom (Algebra.TensorProduct.lift (R := ℤ) (S := K)
+    (A := K) (B := S) (C := K) (AlgHom.id K K) evalTwo (fun a b => Commute.all _ _))
+private abbrev algebraExtensionAt (a : Algebra ℤ K) : CommAlgCat.{0} ℤ ⥤ CommAlgCat.{0} K :=
+  @CommAlgCat.extendScalarsOfAlgebra.{0, 0, 0} ℤ K _ _ a
+
+private def extensionPoint (a : Algebra ℤ K) (p : S) : (algebraExtensionAt a).obj P.left :=
+  letI : Algebra ℤ K := a
+  letI : Module ℤ K := @Algebra.toModule ℤ K _ _ a
+  (1 : K) ⊗ₜ[ℤ] p
+
+private lemma extensionPoint_transport (a a' : Algebra ℤ K) (h : a = a') (p : S) :
+    ((eqToIso (congrArg algebraExtensionAt h)).hom.app P.left).hom
+      (extensionPoint a p) = extensionPoint a' p := by
+  cases h
+  rfl
+
 private lemma adjoint_value (p : S) :
     ((homEquiv ℤ K P.left Kobj) tensorEval).hom p = evalTwo p := by
+  let f := algebraMap ℤ K
+  let e := eqToIso (CommAlgCat.extendScalars_algebraMap.{0, 0, 0} (R := ℤ) (S := K))
   have h := Adjunction.homEquiv_ofNatIsoLeft_apply
-    (CommAlgCat.extendRestrictScalarsAdj.{0, 0, 0} (algebraMap ℤ K))
-    (eqToIso (CommAlgCat.extendScalars_algebraMap.{0, 0, 0} (R := ℤ) (S := K))) tensorEval
+    (CommAlgCat.extendRestrictScalarsAdj.{0, 0, 0} f) e tensorEval
   rw [h, Adjunction.homEquiv_unit]
-  simp only [CommAlgCat.extendScalars, toAlgebra_algebraMap, eqToIso_refl,
-    Iso.refl_hom, NatTrans.id_app, Category.id_comp,
-    CommAlgCat.extendRestrictScalarsAdj, CommAlgCat.extendScalarsUnit]
-  change tensorEval.hom ((1 : K) ⊗ₜ[ℤ] p) = evalTwo p
-  rw [tensorEval, CommAlgCat.hom_ofHom, Algebra.TensorProduct.liftEquiv_tmul]
-  exact one_smul K _
+  change tensorEval.hom ((e.hom.app P.left).hom
+    (((CommAlgCat.extendScalarsUnit f).app P.left).hom p)) = evalTwo p
+  let a : Algebra ℤ K := f.toAlgebra
+  let a' : Algebra ℤ K := inferInstance
+  have ha : a = a' := by
+    dsimp only [a, a', f]
+    exact toAlgebra_algebraMap (R := ℤ) (S := K)
+  have hUnit : ((CommAlgCat.extendScalarsUnit f).app P.left).hom p =
+      extensionPoint a p := CommAlgCat.extendScalarsUnit_app f P.left p
+  have hTransport : (e.hom.app P.left).hom (extensionPoint a p) =
+      (1 : K) ⊗ₜ[ℤ] p := extensionPoint_transport a a' ha p
+  have hEval : tensorEval.hom ((1 : K) ⊗ₜ[ℤ] p) = evalTwo p :=
+    (Algebra.TensorProduct.lift_tmul (AlgHom.id K K) evalTwo
+      (fun a b => Commute.all _ _) (1 : K) p).trans (one_mul _)
+  exact (congrArg tensorEval.hom
+    ((congrArg (e.hom.app P.left).hom hUnit).trans hTransport)).trans hEval
 
 /-- The independent target differential basis has the pushed-out variable coordinates. -/
 example (i : Fin 2) : basis i = cotangentTensor K B Q 1 (j (MvPolynomial.X i)) := basis_X i
@@ -202,7 +240,7 @@ example : detector (e.hom.hom (input 1 x)) = 1 := by simpa using image_value 1
 
 /-- Exchanging the variables changes the actual pushed-out wedge coordinate to minus one. -/
 example : detector (e.hom.hom (input 1 y)) = -1 := by
-  rw [input, higherIso_tensor]
+  rw [higherIso_tensor]
   simpa only [map_one, mul_one] using exchanged_value
 
 /-- Coefficient two yields a genuinely nonzero pushed-out form in characteristic six. -/
@@ -217,15 +255,24 @@ example : detector (e.hom.hom (input 2 x)) = 2 ∧ e.hom.hom (input 2 x) ≠ 0 :
 example : evaluateB (basis.repr
     ((cotangentIso ℤ K A P).hom.hom
       ((1 : B) ⊗ₜ[A] cotangentTensor ℤ A P 2 (MvPolynomial.X 0))) 0) = 2 := by
-  rw [cotangentIso_tensor]
-  have hc : cotangentTensor K B Q (2 : B) (j (MvPolynomial.X 0)) =
+  have hImage := cotangentIso_tensor ℤ K A P (1 : B) (2 : A) (MvPolynomial.X 0)
+  change (cotangentIso ℤ K A P).hom.hom
+      ((1 : B) ⊗ₜ[A] cotangentTensor ℤ A P 2 (MvPolynomial.X 0)) =
+    cotangentTensor K B Q ((1 : B) * algebraUnit ℤ K A (2 : A))
+      (j (MvPolynomial.X 0)) at hImage
+  have hCoefficient : (1 : B) * algebraUnit ℤ K A (2 : A) = (2 : B) :=
+    (one_mul _).trans (map_natCast (algebraUnit ℤ K A) 2)
+  have hTensor : cotangentTensor K B Q (2 : B) (j (MvPolynomial.X 0)) =
       (2 : B) • cotangentTensor K B Q 1 (j (MvPolynomial.X 0)) :=
     TensorProduct.tmul_eq_smul_one_tmul (R := Q.left) (2 : B)
       (KaehlerDifferential.D K Q.left (j (MvPolynomial.X 0)))
-  change evaluateB (basis.repr
-    (cotangentTensor K B Q ((1 : B) * algebraMap A B 2) (j (MvPolynomial.X 0))) 0) = 2
-  rw [map_ofNat, one_mul, hc, ← basis_X 0, LinearEquiv.map_smul, Finsupp.smul_apply]
-  simp
+  have hValue : (cotangentIso ℤ K A P).hom.hom
+      ((1 : B) ⊗ₜ[A] cotangentTensor ℤ A P 2 (MvPolynomial.X 0)) = (2 : B) • basis 0 :=
+    hImage.trans ((congrArg (fun b : B => cotangentTensor K B Q b (j (MvPolynomial.X 0)))
+      hCoefficient).trans (hTensor.trans (congrArg (fun z => (2 : B) • z) (basis_X 0).symm)))
+  rw [hValue, LinearEquiv.map_smul, Finsupp.smul_apply]
+  simp only [basis.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  exact map_natCast evaluateB 2
 
 /-- The inverse comparison is evaluated on an independently specified target wedge. -/
 example : e.inv.hom (output 1 x) = input 1 x := by
@@ -239,8 +286,8 @@ example : detector ((cotangentHigherMap K B 2 squareQ).hom (output 1 x)) = 2 ∧
 
 /-- The scalar adjunction evaluates the actual nonconstant algebra map at the first variable. -/
 example : ((homEquiv ℤ K P.left Kobj) tensorEval).hom (MvPolynomial.X 0) = 2 := by
-  rw [adjoint_value]
-  simp [evalTwo]
+  exact (adjoint_value (MvPolynomial.X 0)).trans
+    (MvPolynomial.aeval_X (fun i : Fin 2 => if i = 0 then (2 : K) else 1) (0 : Fin 2))
 
 /-- Precomposition in the algebra adjunction retains the actual square/evaluation order. -/
 example : (homEquiv ℤ K P.left Kobj).symm
@@ -249,8 +296,14 @@ example : (homEquiv ℤ K P.left Kobj).symm
       (homEquiv ℤ K P.left Kobj).symm ((homEquiv ℤ K P.left Kobj) tensorEval) ∧
     ((homEquiv ℤ K P.left Kobj) tensorEval).hom (squareX (MvPolynomial.X 0)) = 4 := by
   refine ⟨homEquiv_left_symm ℤ K _ _, ?_⟩
-  rw [adjoint_value]
-  simp [evalTwo, squareX]
+  have hSquare : squareX (MvPolynomial.X (0 : Fin 2)) =
+      (MvPolynomial.X (0 : Fin 2) : S) ^ 2 :=
+    MvPolynomial.aeval_X _ (0 : Fin 2)
+  have hEval : evalTwo (MvPolynomial.X (0 : Fin 2)) = (2 : K) :=
+    MvPolynomial.aeval_X (fun i : Fin 2 => if i = 0 then (2 : K) else 1) (0 : Fin 2)
+  exact (adjoint_value _).trans ((congrArg evalTwo hSquare).trans
+    ((map_pow evalTwo (MvPolynomial.X (0 : Fin 2)) 2).trans
+      ((congrArg (fun z : K => z ^ 2) hEval).trans (by decide : (2 : K) ^ 2 = 4))))
 
 /-- The actual detector can land in an independently lifted coefficient carrier. -/
 example : liftedDetector (e.hom.hom (input 2 x)) = (ULift.up (2 : K) : ULift.{1} K) := by
