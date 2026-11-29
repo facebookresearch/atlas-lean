@@ -12,6 +12,10 @@ $$q_k, q_{k-1}, p_k, q_{k-2}, p_{k-1}, \dots, q_2, p_3, q_1, p_2, p_1$$
 
 **Corollary.** If $\mathcal{N}$ is normal (tree-child without shortcuts), or level-1 with every underlying cycle of length at least four, then every reticulation arc of $\mathcal{N}$ is essential.
 
+## Depends on
+
+- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+
 ## Expansion
 
 In a tree-child network an arc set is an embedding of a displayed tree exactly when it picks one parent arc per reticulation, so a reticulation arc is non-essential iff every tree using it is also displayed by some embedding avoiding it. In a tight ladder the spine arcs and rungs interlock so that any embedding using the first (or last) rung can be rerouted, by shifting the reticulation choices along the ladder, to an embedding of the same tree that avoids it. Conversely, starting from a non-essential arc one finds a short nearly-tight ladder and extends it, toward or away from the root, one rung at a time until properties (P1)–(P3) hold; tree-child structure rules out every other configuration. Normal networks have no shortcuts and hence no tight ladders, and in a level-1 network a tight ladder has a single reticulation whose cycle has length three.

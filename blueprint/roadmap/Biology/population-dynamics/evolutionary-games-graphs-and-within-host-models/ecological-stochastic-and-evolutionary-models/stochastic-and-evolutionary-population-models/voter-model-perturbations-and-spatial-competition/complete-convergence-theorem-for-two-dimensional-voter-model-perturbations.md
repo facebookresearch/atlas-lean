@@ -12,7 +12,15 @@ with interspecific competition parameters $\alpha_i=1-\varepsilon+O(\varepsilon/
 
 $$\Theta_3=\sum_{\emptyset\ne A\subset\mathcal N}r^s(A)\big(\Theta^+(A)-\Theta^-(A)\big),$$
 
-where $\Theta^\pm(A)$ are explicit constants built from the $(\log t)^{-\binom n2}$ asymptotics of non-coalescence probabilities of two-dimensional coalescing random walks started from $A$, $\mathcal N\setminus A$ and $0$.
+where $\Theta^\pm(A)$ are the following coalescing-random-walk constants. Under $\hat P$, let $\{B^x_t,x\in\mathbb Z^2\}$ be rate-one continuous-time coalescing random walks with jump kernel $p=1_{\mathcal N}/|\mathcal N|$, write $B^A_t=\{B^x_t:x\in A\}$ and $\tau(A)=\inf\{t\ge0:|B^A_t|=1\}$, and for nonempty, finite, disjoint $A_1,A_2,A_3\subset\mathbb Z^2$ let $\tau(A_1,A_2,A_3)=\max_i\tau(A_i)$ and $\sigma(A_1,A_2,A_3)=\inf\{t\ge0:B^{A_i}_t\cap B^{A_j}_t\ne\emptyset\text{ for some }i\ne j\}$. There is a finite $K_3(A_1,A_2,A_3)>0$ with
+
+$$\hat P\big(\sigma(A_1,A_2,A_3)>t,\ \tau(A_1,A_2,A_3)<t\big)\sim\frac{K_3(A_1,A_2,A_3)}{(\log t)^3}\qquad(t\to\infty):$$
+
+by time $t$ the walks started in each $A_i$ have merged into one, and no two groups have met. With $\bar{\mathcal N}=\mathcal N\cup\{0\}$ and $\mathcal P(\Gamma)$ the set of partitions $\{A_1,A_2\}$ of $\Gamma$ into two nonempty sets,
+
+$$\Theta^+(A)=\sum_{\{A_1,A_2\}\in\mathcal P(\bar{\mathcal N}\setminus A)}K_3(A,A_1,A_2),\qquad \Theta^-(A)=\sum_{\{A_1,A_2\}\in\mathcal P(A)}K_3(\bar{\mathcal N}\setminus A,A_1,A_2)$$
+
+(an empty sum is $0$).
 
 **Theorem (complete convergence with coexistence).** Suppose $d=2$ and $\xi^{[\varepsilon]}$ is cancellative, monotone and a finite range voter model perturbation with $\Theta_3>0$. Then there is $\varepsilon_1>0$ such that for $0<\varepsilon<\varepsilon_1$ there is a translation-invariant stationary law $\nu$ with infinitely many sites of each type, and for every initial configuration $\xi_0$,
 
@@ -26,4 +34,4 @@ In two dimensions the unperturbed voter model clusters: coalescing random walk d
 
 ## Sources
 
-- Ted Cox and Ed Perkins, "A complete convergence theorem for the q-voter model and other voter model perturbations in two dimensions", Electronic Journal of Probability 30 (2025), 1–86, <https://doi.org/10.1214/25-ejp1267>; numbering as in arXiv:2310.00812: Theorem 1.1, Corollary 1.2, Definition 1.8, Theorem 1.9, Theorem 1.11 and the Lotka–Volterra example of Section 3.
+- Ted Cox and Ed Perkins, "A complete convergence theorem for the q-voter model and other voter model perturbations in two dimensions", Electronic Journal of Probability 30 (2025), 1–86, <https://doi.org/10.1214/25-ejp1267>; numbering as in arXiv:2310.00812: Theorem 1.1, Corollary 1.2, Proposition 1.6, the definition (1.10) of $\Theta^\pm$, Definition 1.8, Theorem 1.9, Theorem 1.11 and the Lotka–Volterra example of Section 3.

@@ -9,7 +9,11 @@ where $\beta^i$ are differences between the payoffs of strategy $i$ and strategy
 **Theorem.**
 
 1. $E(n,d)$ is given by the Edelman–Kostlan formula: for coefficients that are i.i.d. Gaussian vectors with covariance $C$ and monomial vector $v(y)$, the expected number of roots in $U\subseteq\mathbb R^{n-1}$ is $\pi^{-n/2}\Gamma(n/2)\int_U\big(\det[\partial_{x_i}\partial_{y_j}\log v(x)^TCv(y)]_{x=y=t}\big)^{1/2}dt$.
-2. *Two strategies.* $E(2,d)=\int_0^\infty f(t)\,dt$ with an explicit density $f$, and for $d \ge 2$
+2. *Two strategies.* $E(2,d)=\int_0^\infty f(t)\,dt$, where, with $\delta_k=\binom{d-1}k$,
+
+    $$f(t)=\frac1\pi\left[\frac{\sum_{k=1}^{d-1}k^2\delta_k^2t^{2(k-1)}}{\sum_{k=0}^{d-1}\delta_k^2t^{2k}}-\left(\frac{\sum_{k=1}^{d-1}k\,\delta_k^2t^{2k-1}}{\sum_{k=0}^{d-1}\delta_k^2t^{2k}}\right)^2\right]^{1/2},$$
+
+    and for $d \ge 2$
 
     $$E(2,d)\le\frac1\pi\sqrt{d-1}\sqrt{1+\frac\pi2\sqrt{d-1}};$$
 
@@ -27,4 +31,4 @@ For two strategies the equilibrium condition is a single random polynomial in $y
 
 ## Sources
 
-- Manh Hong Duong and The Anh Han, "On the Expected Number of Equilibria in a Multi-player Multi-strategy Evolutionary Game", Dynamic Games and Applications 6 (2016), 324–346, <https://doi.org/10.1007/s13235-015-0148-0>; numbering as in arXiv:1408.3850: Section 2 (replicator dynamics and random polynomial theory, Edelman–Kostlan theorem) and Section 3 (results: formula for $f$, estimate for $E(2,d)$ and its corollaries, formula for $E(n,2)$).
+- Manh Hong Duong and The Anh Han, "On the Expected Number of Equilibria in a Multi-player Multi-strategy Evolutionary Game", Dynamic Games and Applications 6 (2016), 324–346, <https://doi.org/10.1007/s13235-015-0148-0>; numbering as in arXiv:1408.3850: Section 2 (replicator dynamics and random polynomial theory, Edelman–Kostlan theorem) and Section 3 (results: Lemma 2 with the formula (17) for $f$, estimate for $E(2,d)$ and its corollaries, formula for $E(n,2)$).

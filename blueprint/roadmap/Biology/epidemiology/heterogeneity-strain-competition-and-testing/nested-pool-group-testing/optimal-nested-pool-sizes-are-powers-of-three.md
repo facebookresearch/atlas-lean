@@ -10,7 +10,7 @@ $$D_k(\mathbf{m},p) = \frac{1}{m_1} + 1 - q^{m_k} + \sum_{j=2}^{k}\frac{1}{m_j}\
 
 $$\pi = (2\text{ or }3,\ 3, \ldots, 3,\ 3\text{ or }4),$$
 
-that is $\mathbf{m}$ is one of $(3^k,\ldots,9,3)$, $(4\cdot 3^{k-1}, 3^{k-1},\ldots,3)$, $(2\cdot 3^{k-1},\ldots,6,2)$ or $(8\cdot 3^{k-2}, 2\cdot 3^{k-2},\ldots,6,2)$ for a suitable depth $k = k(p)$; for $(3,\ldots,3)$ the depth is $k_3(p) = \lfloor \log_3(1/|\log_3 q|) + c\rfloor$ with an explicit constant $c$.
+that is $\mathbf{m}$ is one of $(3^k,\ldots,9,3)$, $(4\cdot 3^{k-1}, 3^{k-1},\ldots,3)$, $(2\cdot 3^{k-1},\ldots,6,2)$ or $(8\cdot 3^{k-2}, 2\cdot 3^{k-2},\ldots,6,2)$ for a suitable depth $k = k(p)$; for $(3,\ldots,3)$ the depth is $k_3(p) = \lfloor \log_3(1/|\log_3 q|)\rfloor$.
 
 **Theorem (cost asymptotics).** For $p \le 1 - 3^{-1/3}$, the powers-of-three strategy satisfies $D_{k_3}(\mathbf{m}_{33}, p) \le \frac{3}{\log 3}\, p\log(1/p) + 6p$, the optimal cost is $D_{\mathrm{opt}}(p) = O(p\log(1/p))$, and
 
@@ -24,4 +24,4 @@ The cost formula follows because a pool of size $m_j$ ($j \ge 2$) is tested only
 
 ## Sources
 
-- Inés Armendáriz, Pablo A. Ferrari, Daniel Fraiman, José M. Martínez and Silvina Ponce Dawson, "Group Testing With Nested Pools", IEEE Transactions on Information Theory 68 (2022), 1119–1132, <https://doi.org/10.1109/tit.2021.3123929>; numbering as in arXiv:2005.13650: Proposition 2.1, Theorem 3.1, Propositions 3.1–3.2 and Theorem 5.1.
+- Inés Armendáriz, Pablo A. Ferrari, Daniel Fraiman, José M. Martínez and Silvina Ponce Dawson, "Group Testing With Nested Pools", IEEE Transactions on Information Theory 68 (2022), 1119–1132, <https://doi.org/10.1109/tit.2021.3123929>; numbering as in arXiv:2005.13650: Proposition 2.1, Theorem 3.1, Propositions 3.1–3.2, the depth formula (3.31) and Theorem 5.1.

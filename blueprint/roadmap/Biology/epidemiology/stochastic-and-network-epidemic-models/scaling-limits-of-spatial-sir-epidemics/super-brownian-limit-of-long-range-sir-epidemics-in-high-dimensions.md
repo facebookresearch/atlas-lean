@@ -10,7 +10,11 @@ Rescale time by $N$ and space by $\sqrt{N}$, and let $X^N_t = \frac{1}{N}\sum_{x
 
 $$X_t(\phi) - X_0(\phi) - \int_0^t X_s\!\left(\tfrac{\sigma_0^2}{2}\Delta\phi + \theta_0\,\phi\right) ds$$
 
-is a continuous martingale with quadratic variation $\gamma_0 \int_0^t X_s(\phi^2)\,ds$. Here $b_4 = 9/(2\pi^2)$, and for $d \ge 5$, $b_d \in (0, \infty)$ is an explicit series of random-walk hitting probabilities measuring the rate at which births are lost to already-infected or recovered neighbors.
+is a continuous martingale with quadratic variation $\gamma_0 \int_0^t X_s(\phi^2)\,ds$. Here $b_4 = 9/(2\pi^2)$. For $d \ge 5$, let $Y_1, Y_2, \dots$ be i.i.d. random vectors in $\mathbb{R}^d$, each equal to $0$ or uniform on $[-1,1]^d$ with probability $1/2$ each, let $V_0 = 0$ and $V_n = Y_1 + \dots + Y_n$, and let $W_0$ be uniform on $[-1,1]^d$ and independent of the $Y_i$. Then
+
+$$b_d = 2^{-d}\sum_{l=0}^{\infty}\mathbb{P}\big(V_{l+1} \in [-1,1]^d \setminus \{0\}\big) + 2^{-d}\sum_{l=0}^{\infty}\sum_{j=0}^{\infty}\frac{(l+j)!}{2^{l+j+1}\,l!\,j!}\sum_{m=0}^{j}\mathbb{P}\big(W_0 + V_{l+m} \in [-1,1]^d\big),$$
+
+a series of random-walk hitting probabilities measuring the rate at which births are lost to already-infected or recovered neighbors.
 
 ## Expansion
 
@@ -18,4 +22,4 @@ Without suppression the process is a critical branching random walk, which resca
 
 ## Sources
 
-- Jieliang Hong, "Rescaled SIR Epidemic Processes Converge to Super-Brownian Motion in Four or More Dimensions", Memoirs of the American Mathematical Society 320 (2026), <https://doi.org/10.1090/memo/1629>; numbering as in arXiv:2309.08926: Theorem 1.1.
+- Jieliang Hong, "Rescaled SIR Epidemic Processes Converge to Super-Brownian Motion in Four or More Dimensions", Memoirs of the American Mathematical Society 320 (2026), <https://doi.org/10.1090/memo/1629>; numbering as in arXiv:2309.08926: Theorem 1.1 and the definition (1.5) of $b_d$.

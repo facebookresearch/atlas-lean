@@ -18,7 +18,15 @@ where, with $D=1-p(1-\lambda)(r_+-r_-)$,
 
 $$m=\frac{\mu+(1-\lambda)pr_-}{D},\qquad v=(1-\lambda)^2p(1-p)\big((m-r_-)^2+r_+r_-\big),\qquad w=m(1-m)\frac{1+4(1-\lambda)^2p^2r_+r_-}{D^2}.$$
 
-The map $(\mu,\lambda,p)\mapsto(m,v,w)$ has an explicit inverse branch $\Phi^{(-)}$ that recovers the parameters whenever $r_+\ge1/2$, or $\kappa(m,w)=(r_+-r_-)^2w/(m(1-m))\ge4r_+r_-$, so $\Phi^{(-)}(\hat m,\hat v,\hat w)$ estimates $(\mu,\lambda,p)$ with error probability at most $\frac K\varepsilon\big(\frac{\sqrt N}{T}+\frac1{\sqrt N}+\frac{(1-\lambda)^\Delta}{\Delta}+\sqrt{\Delta/T}\big)$; choosing $\Delta\asymp\log T$ gives the rate $N^{-1/2}+N^{1/2}/T+(\log T/T)^{1/2}$.
+**Inversion.** Let $\kappa(m,w)=(r_+-r_-)^2w/(m(1-m))$ and let
+
+$$d^{(-)}(m,w)=\frac{4r_+r_--\sqrt{(4r_+r_-)^2-4r_+r_-+\kappa(m,w)}}{4r_+r_--\kappa(m,w)}\quad\big(\kappa\ne4r_+r_-\big),\qquad d^{(-)}(m,w)=\frac1{8r_+r_-}\quad\big(\kappa=4r_+r_-\big),$$
+
+a root of $[4r_+r_--\kappa]u^2-8r_+r_-u+1=0$, the equation that $u=D$ satisfies when $(m,w)$ are the true values. Set $\phi_1=[1-d^{(-)}(m,w)]^2/(r_+-r_-)^2$ if $r_+\ne1/2$ and $\phi_1=w/(m(1-m))-1$ if $r_+=1/2$ (candidates for $(1-\lambda)^2p^2$), and $\phi_2=1+v/\big([(m-r_-)^2+r_+r_-]\phi_1\big)$ (a candidate for $1/p$). Define
+
+$$\Phi^{(-)}(m,v,w)=\Big(m\big(1-(r_+-r_-)\sqrt{\phi_1}\big)-r_-\sqrt{\phi_1},\ \ 1-\phi_2\sqrt{\phi_1},\ \ \phi_2^{-1}\Big)$$
+
+on $(0,1)\times(0,\infty)^2$ (on $\{w>m(1-m)\}$ there if $r_+=1/2$). This map is $C^1$. If $r_+\ge1/2$, or $\kappa(m,w)\ge4r_+r_-$ at the true $(m,w)$, then $\Phi^{(-)}(m,v,w)=(\mu,\lambda,p)$. So $\Phi^{(-)}(\hat m,\hat v,\hat w)$ estimates $(\mu,\lambda,p)$ with error probability at most $\frac K\varepsilon\big(\frac{\sqrt N}{T}+\frac1{\sqrt N}+\frac{(1-\lambda)^\Delta}{\Delta}+\sqrt{\Delta/T}\big)$; choosing $\Delta\asymp\log T$ gives the rate $N^{-1/2}+N^{1/2}/T+(\log T/T)^{1/2}$.
 
 ## Expansion
 
@@ -26,4 +34,4 @@ In the mean-field limit each neuron's firing probability is driven by the popula
 
 ## Sources
 
-- Julien Chevallier, Eva Löcherbach and Guilherme Ost, "Inferring the dependence graph density of binary graphical models in high dimension", The Annals of Statistics 54 (2026), 861–881, <https://doi.org/10.1214/25-aos2592>; numbering as in arXiv:2406.07066: Section 2 (model, estimators, Theorem 2.1, Proposition 2.2, Corollary 2.4) and Proposition 3.5.
+- Julien Chevallier, Eva Löcherbach and Guilherme Ost, "Inferring the dependence graph density of binary graphical models in high dimension", The Annals of Statistics 54 (2026), 861–881, <https://doi.org/10.1214/25-aos2592>; numbering as in arXiv:2406.07066: Section 2 (model, estimators, Theorem 2.1, Proposition 2.2, Corollary 2.4), Proposition 3.5 and the appendix "Inversion of $\Psi$" (definitions of $d^{(-)}$ and $\Phi^{(-)}$, and its propositions on smoothness and inversion).
