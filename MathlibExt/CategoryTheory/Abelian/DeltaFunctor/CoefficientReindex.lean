@@ -64,11 +64,11 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
     (e : precompose R hR T ≅ precompose F hF U) (q : ℕ) (X : W) :
     (Hom.app (precomposeComparisonIso L hL R F hR hF T U e).hom q).app X =
       (Hom.app e.hom q).app (L.obj X) := by
-  simp only [precomposeComparisonIso, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom, Hom.comp_app, precomposeCompIso_inv_app,
-    precomposeCompIso_hom_app, delta_precompose_map_app, NatTrans.comp_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Functor.whiskerLeft_app,
-    Category.id_comp, Category.comp_id]
+  rw [precomposeComparisonIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_hom, Hom.comp_app, Hom.comp_app, precomposeCompIso_inv_app,
+    precomposeCompIso_hom_app, delta_precompose_map_app]
+  simp only [NatTrans.comp_app, Functor.associator_hom_app,
+    Functor.associator_inv_app, Functor.whiskerLeft_app, Category.id_comp, Category.comp_id]
 
 /-- Under the preadditive and exact-source hypotheses of `precomposeComparisonIso`,
 the pulled-back comparison is natural in an arbitrary source arrow `f : X → Y`.
