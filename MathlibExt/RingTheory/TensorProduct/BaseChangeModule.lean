@@ -21,9 +21,7 @@ with `(c ⊗ a) • (c' ⊗ x) = c c' ⊗ a x`.
 
 * `TensorProduct.baseChangeAlgHom k K A S : K ⊗[k] A →ₐ[K] Module.End K (K ⊗[k] S)`, the action;
 * `TensorProduct.BaseChange.instModule`, a scoped instance: the module structure it defines;
-* `TensorProduct.BaseChange.tmul_smul_tmul`: the formula above;
-* `TensorProduct.BaseChange.span_one_tmul`: the elements `1 ⊗ a`, `a` in a spanning set of `A`,
-  span `K ⊗[k] A` over `K`.
+* `TensorProduct.BaseChange.tmul_smul_tmul`: the formula above.
 
 The instance is scoped, as it would otherwise overlap other module structures on tensor products
 when `A` is `k` or `K`.
@@ -70,33 +68,10 @@ theorem tmul_smul_tmul (c : K) (a : A) (c' : K) (x : S) :
     (c ⊗ₜ[k] a) • (c' ⊗ₜ[k] x : K ⊗[k] S) = (c * c') ⊗ₜ (a • x) :=
   baseChangeAlgHom_tmul k K A S c a c' x
 
-/-- The action of `K ⊗[k] A` on `K ⊗[k] S` is `K`-linear. -/
+/-- The scalar tower `(c • u) • m = c • (u • m)` for `c : K`, `u : K ⊗[k] A` and `m : K ⊗[k] S`. -/
 scoped instance instIsScalarTower : IsScalarTower K (K ⊗[k] A) (K ⊗[k] S) :=
   ⟨fun c u m => by
     rw [smul_def, smul_def, map_smul, LinearMap.smul_apply]⟩
-
-/-- The elements `1 ⊗ a`, for `a` in a subset `X` spanning `A` over `k`, span `K ⊗[k] A` over
-`K`. -/
-theorem span_one_tmul {X : Set A} (hX : Submodule.span k X = ⊤) :
-    Submodule.span K ((fun a => (1 : K) ⊗ₜ[k] a) '' X) = ⊤ := by
-  rw [eq_top_iff]
-  rintro u -
-  induction u using TensorProduct.inductionOn with
-  | add u v hu hv => exact add_mem hu hv
-  | tmul c a =>
-    have ha : a ∈ Submodule.span k X := hX ▸ Submodule.mem_top
-    have : (1 : K) ⊗ₜ[k] a ∈ Submodule.span K ((fun a => (1 : K) ⊗ₜ[k] a) '' X) := by
-      induction ha using Submodule.span_induction with
-      | mem x hx => exact Submodule.subset_span ⟨x, hx, rfl⟩
-      | zero => simp
-      | add x y _ _ hx hy => rw [TensorProduct.tmul_add]; exact add_mem hx hy
-      | smul r x _ hx =>
-        rw [TensorProduct.tmul_smul, ← algebraMap_smul K r]
-        exact Submodule.smul_mem _ _ hx
-    have hc : c ⊗ₜ[k] a = c • ((1 : K) ⊗ₜ[k] a) := by
-      rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-    rw [hc]
-    exact Submodule.smul_mem _ c this
 
 end BaseChange
 

@@ -24,7 +24,8 @@ example {k K A S : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k 
     IsScalarTower K (K ⊗[k] A) (K ⊗[k] S) :=
   inferInstance
 
--- The elements `1 ⊗ a` span.
-example {k K A : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k A] :
-    Submodule.span K ((fun a : A => (1 : K) ⊗ₜ[k] a) '' Set.univ) = ⊤ :=
-  TensorProduct.BaseChange.span_one_tmul k K A Submodule.span_univ
+-- The action hom on pure tensors, over commutative rings, with arbitrary first coefficients.
+example {k K A S : Type*} [CommRing k] [CommRing K] [Algebra k K] [Ring A] [Algebra k A]
+    [AddCommGroup S] [Module A S] [Module k S] [IsScalarTower k A S] (c c' : K) (a : A) (x : S) :
+    TensorProduct.baseChangeAlgHom k K A S (c ⊗ₜ[k] a) (c' ⊗ₜ[k] x) = (c * c') ⊗ₜ (a • x) :=
+  TensorProduct.baseChangeAlgHom_tmul k K A S c a c' x
