@@ -76,6 +76,23 @@ noncomputable def modQuotientHomEquiv (ell : ℕ)
       right_inv := fun g => by rfl }
   exact ModuleCat.homEquiv.trans (E.trans T)
 
+/-- The categorical quotient hom equivalence sends a linear map to its composite with
+Mathlib's native `ModN` projection. The formula includes modulus zero. -/
+@[simp]
+theorem modQuotientHomEquiv_apply (ell : ℕ)
+    (A : AddCommGrpCat.{u}) (M : ModuleCat.{u} (ZMod ell))
+    (f : (modQuotientFunctor ell).obj A ⟶ M) :
+    modQuotientHomEquiv ell A M f =
+      AddCommGrpCat.ofHom (f.hom.toAddMonoidHom.comp (modQuotientMk A ell)) := rfl
+
+/-- The inverse quotient hom equivalence is the native `ModN` descent of an additive map.
+The torsion condition is supplied by the target's `ZMod ell`-module structure. -/
+@[simp]
+theorem modQuotientHomEquiv_symm_apply (ell : ℕ)
+    (A : AddCommGrpCat.{u}) (M : ModuleCat.{u} (ZMod ell))
+    (g : A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M) :
+    (modQuotientHomEquiv ell A M).symm g = modQuotientDesc ell g := rfl
+
 /-- For any natural ℓ, Q_ℓ:Ab_u→ModuleCat_u(ZMod(ℓ)), A↦A/ℓA, is left adjoint to the abelian-group
 forgetful functor U. The adjunction bijection sends f:Q_ℓ(A)→M to f∘q_A:A→U(M), and sends an
 additive g to its unique linear quotient descent. -/
@@ -89,7 +106,7 @@ noncomputable def modQuotientAdjunction (ell : ℕ) :
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro q
-        obtain ⟨x, rfl⟩ := modQuotientMk_surjective A' ell q
+        obtain ⟨x, rfl⟩ := (LinearMap.range (LinearMap.lsmul ℤ A' (ell : ℤ))).mkQ_surjective q
         change (modQuotientDesc ell (f ≫ g)).hom (modQuotientMk A' ell x) =
           (modQuotientDesc ell g).hom (modQuotientMap f ell (modQuotientMk A' ell x))
         rw [modQuotientDesc_mk, modQuotientMap_mk, modQuotientDesc_mk]

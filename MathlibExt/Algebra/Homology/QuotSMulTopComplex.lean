@@ -75,23 +75,6 @@ theorem mapLinear_apply_mk (x : R) (f : M →ₗ[R] N) (m : M) :
   rfl
 
 /-- Let R be a commutative ring in u, x∈R, and M,N R-modules with abelian carriers in independent
-universes v,w. Put R_x=R/(x), Q_x(M)=M/xM. If f:M→_R N is surjective, then Q_x(f):M/xM→N/xN is
-surjective as a function and an R_x-linear map. -/
-theorem mapLinear_surjective (x : R) {f : M →ₗ[R] N}
-    (hf : Function.Surjective f) : Function.Surjective (mapLinear x f) :=
-  map_surjective x hf
-
-/-- Let R be a commutative ring in u, x∈R, and M,N R-modules with abelian carriers in independent
-universes v,w. Put R_x=R/(x), Q_x(M)=M/xM. Let P be an R-module in universe z, f:M→N,g:N→P, with
-im(f)=ker(g) and g surjective. Then im(Q_x(f))=ker(Q_x(g)) as quotient-module maps over R_x. -/
-theorem mapLinear_exact
-    {P : Type z} [AddCommGroup P] [Module R P]
-    (x : R) {f : M →ₗ[R] N} {g : N →ₗ[R] P}
-    (hfg : Function.Exact f g) (hg : Function.Surjective g) :
-    Function.Exact (mapLinear x f) (mapLinear x g) :=
-  map_exact x hfg hg
-
-/-- Let R be a commutative ring in u, x∈R, and M,N R-modules with abelian carriers in independent
 universes v,w. Put R_x=R/(x), Q_x(M)=M/xM. The induced map Q_x(0):M/xM→N/xN is the zero
 R_x-linear map. Every representative [m] is sent to [0]. -/
 @[simp]

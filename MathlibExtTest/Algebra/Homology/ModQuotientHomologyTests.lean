@@ -148,7 +148,7 @@ private lemma detector_boundary_zero : L.toCycles 1 0 ≫ cycleDetector = 0 := b
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro q
-  obtain ⟨m, rfl⟩ := AddCommGrpCat.modQuotientMk_surjective V 6 q
+  obtain ⟨m, rfl⟩ := (LinearMap.range (LinearMap.lsmul ℤ V (6 : ℤ))).mkQ_surjective q
   change termDetector.hom
     (AddCommGrpCat.modQuotientMap (K.d 1 0) 6 (AddCommGrpCat.modQuotientMk V 6 m)) = 0
   erw [AddCommGrpCat.modQuotientMap_mk]

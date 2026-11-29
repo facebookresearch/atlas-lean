@@ -67,8 +67,8 @@ theorem exists_finiteFree_cover (M : FGModuleCat.{v} R) :
 
 /-- Let R be a ring in universe u whose carrier has a representative in universe v, and use finitely
 generated left R-modules with carriers in v. Every object M has a projective presentation P --f→
-M with P projective in the finitely generated module category and f epi. A finite free cover
-supplies P and the surjective morphism f. -/
+M with P projective in the finitely generated module category and f epi. The separate theorem
+`exists_finiteFree_cover` supplies the free cover used in this proof. -/
 theorem exists_projectivePresentation (M : FGModuleCat.{v} R) :
     Nonempty (ProjectivePresentation M) := by
   obtain ⟨P, f, hfree, hf⟩ := exists_finiteFree_cover R M
@@ -86,16 +86,15 @@ theorem exists_projectivePresentation (M : FGModuleCat.{v} R) :
 
 /-- Let R be a ring in universe u whose carrier has a representative in universe v, and use finitely
 generated left R-modules with carriers in v. The category FGModuleCat_v(R) has enough
-projectives: every object M receives an epimorphism from a projective object P. The
-presentations can be chosen from finite free covers, and this conclusion does not require
-Noetherianity. -/
+projectives: every object M receives an epimorphism from a projective object P.
+No Noetherian hypothesis on R is required. -/
 instance enoughProjectives : EnoughProjectives (FGModuleCat.{v} R) where
   presentation M := exists_projectivePresentation R M
 
 /-- Let R be a ring in universe u whose carrier has a representative in universe v, and use finitely
 generated left R-modules with carriers in v. For P∈FGModuleCat_v(R) that is projective in that
-category, its underlying module is a projective object of ModuleCat_v(R). Its finite free cover
-splits by projectivity of P, giving a retract of a finite free module after forgetting. -/
+category, its underlying module is a projective object of ModuleCat_v(R).
+The module universe and the original smallness assumption on R are retained. -/
 theorem projective_toModuleCat (P : FGModuleCat.{v} R) [Projective P] :
     Projective P.obj := by
   obtain ⟨Q, f, hfree, hf⟩ := exists_finiteFree_cover R P
@@ -116,8 +115,8 @@ theorem projective_toModuleCat (P : FGModuleCat.{v} R) [Projective P] :
 
 /-- Let R be a ring in universe u whose carrier has a representative in universe v, and use finitely
 generated left R-modules with carriers in v. The inclusion U:FGModuleCat_v(R)→ModuleCat_v(R)
-preserves projective objects. For each projective P, U(P) is the same underlying R-module and is
-a retract of its finite free cover. -/
+preserves projective objects: for each projective P, its underlying R-module U(P) is projective.
+The inclusion retains the module carrier and scalar action. -/
 theorem forget_preservesProjectiveObjects :
     (forget₂ (FGModuleCat.{v} R) (ModuleCat.{v} R)).PreservesProjectiveObjects where
   projective_obj hP := by
@@ -175,9 +174,9 @@ variable (R : Type u) [Ring R] [IsNoetherianRing R] [Small.{v} R]
 
 /-- Let R be a ring in universe u whose carrier has a representative in universe v, and use finitely
 generated left R-modules with carriers in v. Assume R is Noetherian. For M∈ModuleCat_v(R)
-finitely generated over R, form a projective resolution of its finitely generated module object
-and apply the exact inclusion. This gives a projective resolution of M with finitely generated
-terms in every degree n≥0. -/
+finitely generated over R, construct a projective resolution of M by forgetting a resolution
+of its finitely generated module object. The companion theorem
+`degreewiseFiniteProjectiveResolution_finite` proves finiteness of its terms in every degree. -/
 def degreewiseFiniteProjectiveResolution (M : ModuleCat.{v} R) [Module.Finite R M] :
     ProjectiveResolution M := by
   let N : FGModuleCat.{v} R := ⟨M, inferInstanceAs (Module.Finite R M)⟩
