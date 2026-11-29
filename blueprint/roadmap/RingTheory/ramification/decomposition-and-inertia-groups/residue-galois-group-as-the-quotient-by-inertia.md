@@ -1,7 +1,7 @@
 # Residue Galois group as the quotient by inertia
 
 Let a finite group $G$ act by ring automorphisms on a local ring $B$ with maximal ideal $\mathfrak{m}_B$, let $A$ be a
-commutative ring with an algebra map to $B$ whose image $G$ fixes and such that $A$ is the ring of invariants of $G$
+commutative ring with an algebra map to $B$ whose image is exactly the subring of $G$-fixed elements of $B$
 (`Algebra.IsInvariant A B G`), and let $\mathfrak{p}$ be an ideal of $A$ lying under $\mathfrak{m}_B$. Then the map
 sending $\sigma \in G$ to the automorphism $b \bmod \mathfrak{m}_B \mapsto \sigma(b) \bmod \mathfrak{m}_B$ of the
 $A/\mathfrak{p}$-algebra $B/\mathfrak{m}_B$ induces an isomorphism

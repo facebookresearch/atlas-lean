@@ -15,7 +15,7 @@ $$\varphi_{L/K}(u) = \frac{1}{g_0} \sum_{s \in G} \min\{i_G(s), u + 1\} - 1.$$
 ## Proof depends on
 
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for the characterization of $\varphi_{L/K}$ by its value at $0$ and its derivatives, which the right-hand side shares
-- [The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md), for $i_G(s) \ge m + 2 \iff s \in G_{m+1}$, which gives the derivative of the right-hand side on $(m, m + 1)$
+- [Ramification groups through a generator of the ring of integers](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-through-a-generator.md), for $s \in G_{m+1} \iff v_L(s(x) - x) \ge m + 2$, that is $i_G(s) \ge m + 2$, which gives the derivative of the right-hand side on $(m, m + 1)$
 
 ## Sources
 
