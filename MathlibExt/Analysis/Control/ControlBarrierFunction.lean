@@ -22,9 +22,10 @@ import Mathlib.Tactic.Linarith
 # Control barrier functions and the minimal safety filter
 
 For an admissible feedback, the barrier along an integral curve cannot cross any strictly negative
-level: its derivative at such a level is strictly positive. We use the strict comparison lemma
-that also underlies Mathlib's Grönwall bound. The safety filter is the projection of the nominal
-input onto the admissible half-space, obtained by correcting only in the direction of its normal.
+level downward: its derivative at such a level is strictly positive. We use the strict comparison
+lemma that also underlies Mathlib's Grönwall bound. When the admissible set is nonempty, the
+safety filter is the projection of the nominal input onto the admissible half-space, obtained by
+correcting only in the direction of its normal.
 
 ## References
 
