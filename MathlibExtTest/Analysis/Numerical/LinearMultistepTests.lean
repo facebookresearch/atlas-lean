@@ -111,6 +111,34 @@ example (n : ℕ) (hn : 1 + ((n + 1 : ℕ) : ℝ) * 2 ≤ 5) :
   rw [ODE.RungeKutta.euler_step, smul_eq_mul]
   simpa [Fin.sum_univ_one, Fin.last, sub_neg_eq_add, add_comm] using he
 
+private theorem nonmonic_last_ne : (![-1, 2] : Fin 2 → ℝ) (Fin.last 1) ≠ 0 := by
+  norm_num [Fin.last]
+
+private noncomputable def nonmonicStep : LinearMultistepData 1 :=
+  linearMultistepMethod 1 (by decide) ![-1, 2] ![1, 0] nonmonic_last_ne
+    (Or.inl (by norm_num))
+
+-- At x₀ = 0, X = 2 and h = 2, only the first window fits. With y₀ = 0 and f = 1,
+-- its equation is 2y₁ = 2, so y₁ = 1 works but y₁ = 2 (omitting the division) does not.
+example : nonmonicStep.IsTrace (fun _ _ ↦ 1) 0 2 2 ![0] (fun n ↦ if n = 0 then 0 else 1) := by
+  rw [nonmonicStep, isTrace_iff]
+  refine ⟨by norm_num, by norm_num, ?_, ?_⟩
+  · intro i
+    fin_cases i
+    norm_num
+  · intro n hn
+    have hn' : ((n + 1 : ℕ) : ℝ) ≤ 1 := by linarith
+    have hn'' : n + 1 ≤ 1 := by exact_mod_cast hn'
+    have : n = 0 := by omega
+    subst n
+    norm_num [Fin.sum_univ_one, Fin.last]
+
+example : ¬ nonmonicStep.IsTrace (fun _ _ ↦ 1) 0 2 2 ![0] (fun n ↦ if n = 0 then 0 else 2) := by
+  rw [nonmonicStep, isTrace_iff]
+  intro hy
+  have hw := hy.2.2.2 0 (by norm_num)
+  norm_num [Fin.sum_univ_one, Fin.last] at hw
+
 -- Backward Euler: y₁ - 3 = 2(3 + y₁) gives y₁ = -9.
 example : (oneStep ![0, 1]).IsTrace field 1 3 2 ![3] (fun n ↦ if n = 0 then 3 else -9) := by
   rw [oneStep, isTrace_iff]
