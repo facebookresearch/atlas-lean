@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.ControlTheory.Hybrid.HalfOpenExecution
+import MathlibExt.ControlTheory.Hybrid.Reachability
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
@@ -63,20 +63,28 @@ private theorem v_apply : v 0 = 1 := by simp [v]
 -- Hand calculation: x = t, x = t + 10, x = t - 1, so the two jumps at t = 1 are
 -- from 1 to 11 and from 11 to 0. The middle segment has an empty domain.
 private theorem testTrace_exec (includeStop : Prop) :
-    model.executionSemantics.IsExecution (testTrace includeStop) := by
-  apply (model.isExecution_iff _).mpr
-  refine ⟨?_, ?_, ?_, ?_⟩
+    model.IsExecution (testTrace includeStop) := by
+  refine {
+    start_mem := ?_
+    initial := ?_
+    jump := ?_
+    mode_eq := fun _ _ _ ↦ rfl
+    flow := ?_
+    domain_mem := ?_ }
   · intro i
-    apply (TimeInterval.mem_times_iff _ _).mpr
-    refine ⟨le_rfl, ?_⟩
     have hi : i.val ≤ 2 := WithTop.coe_le_coe.mp i.property
     obtain h | h | h : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
-    · left
-      simp [testTrace, testTime, testInterval, bounded, h]
-    · right
-      simp [testTrace, testTime, testInterval, bounded, h]
-    · left
-      norm_num [testTrace, testTime, testInterval, bounded, h]
+    · apply (TimeInterval.mem_times_iff _ _).mpr
+      exact ⟨le_rfl, Or.inl (by simp [testTrace, testTime, testInterval, bounded, h])⟩
+    · have hc : (testTime includeStop |>.interval i).rightClosed := by
+        simp [testTime, testInterval, bounded, h]
+      have hb : (testTime includeStop |>.interval i).stop = ((1 : ℝ) : WithTop ℝ) := by
+        simp [testTime, testInterval, bounded, h]
+      change (testTime includeStop |>.interval i).start ∈ (testTime includeStop |>.interval i).times
+      rw [TimeInterval.times_eq_Icc _ hc hb]
+      simp [testTime, testInterval, bounded, h]
+    · apply (TimeInterval.mem_times_iff _ _).mpr
+      exact ⟨le_rfl, Or.inl (by norm_num [testTrace, testTime, testInterval, bounded, h])⟩
   · simp [testTrace, testTime, testInterval, bounded, model, offset]
   · intro i hi
     have hi' : i.val + 1 ≤ 2 := WithTop.coe_le_coe.mp hi
@@ -91,45 +99,38 @@ private theorem testTrace_exec (includeStop : Prop) :
       norm_num [v_apply]
     · change (0 : X) ∈ {y : X | y 0 = ((11 : ℝ) • v) 0 + -11 ∨ y 0 = 99}
       simp [v_apply]
-  · intro i
-    refine ⟨?_, ?_⟩
-    · intro t _
-      refine ⟨rfl, ?_⟩
-      have hd : HasDerivAt (fun s : ℝ ↦ s + offset i.val) 1 t :=
-        HasDerivAt.add_const (offset i.val) (hasDerivAt_id' t)
-      simpa [testTrace, model] using (hd.smul_const v).hasDerivWithinAt
-    · intro t hstart ht
-      have hi : i.val ≤ 2 := WithTop.coe_le_coe.mp i.property
-      obtain h | h | h : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
-      · simpa [testTrace, testTime, testInterval, bounded, model, offset, h, v_apply] using ht
-      · have hlt : t < 1 := by simpa [testTrace, testTime, testInterval, bounded, h] using ht
-        have hle : 1 ≤ t := by simpa [testTrace, testTime, testInterval, bounded, h] using hstart
-        exact (not_lt_of_ge hle hlt).elim
-      · have ht' : (t : WithTop ℝ) < ((2 : ℝ) : WithTop ℝ) := by
-          simpa [testTrace, testTime, testInterval, bounded, h] using ht
-        have hlt := WithTop.coe_lt_coe.mp ht'
-        simp [testTrace, model, offset, h, v_apply]
-        linarith
+  · intro i t _
+    have hd : HasDerivAt (fun s : ℝ ↦ s + offset i.val) 1 t :=
+      HasDerivAt.add_const (offset i.val) (hasDerivAt_id' t)
+    simpa [testTrace, model] using (hd.smul_const v).hasDerivWithinAt
+  · intro i t hstart ht
+    have hi : i.val ≤ 2 := WithTop.coe_le_coe.mp i.property
+    obtain h | h | h : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
+    · simpa [testTrace, testTime, testInterval, bounded, model, offset, h, v_apply] using ht
+    · have hlt : t < 1 := by simpa [testTrace, testTime, testInterval, bounded, h] using ht
+      have hle : 1 ≤ t := by simpa [testTrace, testTime, testInterval, bounded, h] using hstart
+      exact (not_lt_of_ge hle hlt).elim
+    · have ht' : (t : WithTop ℝ) < ((2 : ℝ) : WithTop ℝ) := by
+        simpa [testTrace, testTime, testInterval, bounded, h] using ht
+      have hlt := WithTop.coe_lt_coe.mp ht'
+      simp [testTrace, model, offset, h, v_apply]
+      linarith
 
 -- The last value is 1, not the value 0 at the last segment's start, nor 11
 -- at the intermediate singleton. The endpoint 1 violates the domain of mode 2.
-private theorem testTrace_final :
-    model.executionSemantics.HasFinalState (testTrace True) (2, v) := by
-  apply (model.hasFinalState_iff _ _).mpr
-  exact ⟨testTrace_exec True, 2, rfl, 2, by
-    norm_num [testTrace, testTime, testInterval, bounded, offset]⟩
+private theorem testTrace_final : model.HasFinalState (testTrace True) (2, v) := by
+  refine { execution := testTrace_exec True, endsAt := .atLast 2 rfl 2 ?_ rfl ?_ }
+  · simp [testTrace, testTime, testInterval, bounded]
+  · norm_num [testTrace, offset]
 
-example : model.executionSemantics.IsFiniteExecution (testTrace True) := by
-  exact (model.isFiniteExecution_iff _).mpr
-    ⟨testTrace_exec True, 2, rfl, by simp [testTrace, testTime, testInterval, bounded]⟩
+example : model.IsFiniteExecution (testTrace True) := testTrace_final.isFiniteExecution
 
 -- A public-API client: the computed endpoint is reachable.
-example : (2, v) ∈ model.executionSemantics.reachable :=
-  (model.mem_reachable_iff _).mpr ⟨_, testTrace True, testTrace_final⟩
+example : (2, v) ∈ model.reachable := testTrace_final.mem_reachable
 
-example : ¬ model.executionSemantics.HasFinalState (testTrace True) (2, (0 : X)) := by
+example : ¬ model.HasFinalState (testTrace True) (2, (0 : X)) := by
   intro h
-  obtain ⟨_, k, hk, t, _, ht, hs⟩ := (model.hasFinalState_iff _ _).mp h
+  obtain ⟨k, hk, t, _, ht, hs⟩ := h.endsAt
   have hk' : k = 2 := WithTop.coe_eq_coe.mp hk
   have ht' : t = 2 := by simpa [testTrace, testTime, testInterval, bounded, hk'] using ht
   have hv : v = 0 := by
@@ -139,42 +140,36 @@ example : ¬ model.executionSemantics.HasFinalState (testTrace True) (2, (0 : X)
   norm_num [v_apply] at this
 
 -- Merely dropping the last endpoint preserves the execution but removes its final state.
-example : model.executionSemantics.IsExecution (testTrace False) := testTrace_exec False
+example : model.IsExecution (testTrace False) := testTrace_exec False
 
-example : ¬ model.executionSemantics.IsFiniteExecution (testTrace False) := by
+private theorem testTrace_noFinal (s : ℕ × X) : ¬ model.HasFinalState (testTrace False) s := by
   intro h
-  obtain ⟨_, k, hk, hc⟩ := (model.isFiniteExecution_iff _).mp h
+  obtain ⟨k, hk, _, hc, _, _⟩ := h.endsAt
   have hk' : k = 2 := WithTop.coe_eq_coe.mp hk
   simp [testTrace, testTime, testInterval, bounded, hk'] at hc
 
-example (s : ℕ × X) : ¬ model.executionSemantics.HasFinalState (testTrace False) s := by
+example : ¬ model.IsFiniteExecution (testTrace False) := by
   intro h
-  obtain ⟨_, k, hk, _, hc, _, _⟩ := (model.hasFinalState_iff _ _).mp h
-  have hk' : k = 2 := WithTop.coe_eq_coe.mp hk
-  simp [testTrace, testTime, testInterval, bounded, hk'] at hc
+  obtain ⟨s, hs⟩ := h.has_finalState
+  exact testTrace_noFinal s hs
 
 -- Turning off a guard or reset must prevent the corresponding jump.
-example : ¬ ({ model with guard := fun _ ↦ ∅ } : Automaton ℕ 1).executionSemantics.IsExecution
-    (testTrace True) := by
+example : ¬ ({ model with guard := fun _ ↦ ∅ } : Automaton ℕ 1).IsExecution (testTrace True) := by
   intro h
-  obtain ⟨_, _, hj, _⟩ := (Automaton.isExecution_iff _ _).mp h
-  obtain ⟨_, hguard, _⟩ := hj ⟨0, zero_le⟩ (by decide)
+  obtain ⟨_, hguard, _⟩ := h.jump ⟨0, zero_le⟩ (by decide)
   exact hguard
 
-example : ¬ ({ model with reset := fun _ _ ↦ ∅ } : Automaton ℕ 1).executionSemantics.IsExecution
-    (testTrace True) := by
+example : ¬ ({ model with reset := fun _ _ ↦ ∅ } : Automaton ℕ 1).IsExecution (testTrace True) := by
   intro h
-  obtain ⟨_, _, hj, _⟩ := (Automaton.isExecution_iff _ _).mp h
-  obtain ⟨_, _, hreset⟩ := hj ⟨1, by decide⟩ (by decide)
+  obtain ⟨_, _, hreset⟩ := h.jump ⟨1, by decide⟩ (by decide)
   exact hreset
 
 -- Even if the trajectory and all transition data are valid, it cannot start in an empty
 -- initial set. In particular the state that was reachable above is no longer reachable.
-example : (2, v) ∉ ({ model with init := ∅ } : Automaton ℕ 1).executionSemantics.reachable := by
+example : (2, v) ∉ ({ model with init := ∅ } : Automaton ℕ 1).reachable := by
   intro h
-  obtain ⟨_, tr, hfinal⟩ := (Automaton.mem_reachable_iff _ _).mp h
-  have hexec := ((Automaton.hasFinalState_iff _ tr _).mp hfinal).1
-  exact ((Automaton.isExecution_iff _ tr).mp hexec).2.1
+  obtain ⟨_, _, hfinal⟩ := Automaton.exists_finalState_of_mem_reachable h
+  exact hfinal.execution.initial
 
 -- Even a valid guard and reset cannot enable a non-edge. The first edge is (0, 1), not (1, 0).
 private def reversedEdge : Automaton ℕ 1 :=
@@ -183,32 +178,28 @@ private def reversedEdge : Automaton ℕ 1 :=
     guard := fun _ ↦ univ
     reset := fun _ _ ↦ univ }
 
-example : ¬ reversedEdge.executionSemantics.IsExecution (testTrace True) := by
+example : ¬ reversedEdge.IsExecution (testTrace True) := by
   intro h
-  obtain ⟨_, _, hj, _⟩ := (Automaton.isExecution_iff _ _).mp h
-  obtain ⟨he, _, _⟩ := hj ⟨0, zero_le⟩ (by decide)
+  obtain ⟨he, _, _⟩ := h.jump ⟨0, zero_le⟩ (by decide)
   change (0, 1) ∈ ({(1, 0)} : Set (ℕ × ℕ)) at he
   simp at he
 
 -- Leaving the domain at an endpoint is allowed, but leaving it at the beginning
 -- of this positive-duration interval is not.
-example : ¬ ({ model with domain := fun _ ↦ ∅ } : Automaton ℕ 1).executionSemantics.IsExecution
-    (testTrace True) := by
+example : ¬ ({ model with domain := fun _ ↦ ∅ } : Automaton ℕ 1).IsExecution (testTrace True) := by
   intro h
-  have hf := ((Automaton.isExecution_iff _ _).mp h).2.2.2
-  exact (hf ⟨0, zero_le⟩).2 0 le_rfl (WithTop.coe_lt_coe.mpr zero_lt_one)
+  exact h.domain_mem ⟨0, zero_le⟩ 0 le_rfl (WithTop.coe_lt_coe.mpr zero_lt_one)
 
 -- A mode change in the interior does not become legitimate even if it leaves
 -- the continuous state, derivative, and both endpoints unchanged.
-example : ¬ model.executionSemantics.IsExecution
+example : ¬ model.IsExecution
     { testTrace True with mode := fun i t ↦ if t = 1 / 2 then 2 else i.val } := by
   intro h
-  have hf := ((model.isExecution_iff _).mp h).2.2.2
   have ht : (1 / 2 : ℝ) ∈ ((testTime True).interval ⟨0, zero_le⟩).times := by
     rw [TimeInterval.mem_times_iff]
     exact ⟨by norm_num [testTime, testInterval, bounded],
       Or.inl (WithTop.coe_lt_coe.mpr (by norm_num [testTime, testInterval, bounded]))⟩
-  have hm := ((hf ⟨0, zero_le⟩).1 (1 / 2) ht).1
+  have hm := h.mode_eq ⟨0, zero_le⟩ (1 / 2) ht
   norm_num [testTrace, testTime, testInterval, bounded] at hm
 
 private def stationary : Automaton Unit 1 where
@@ -227,24 +218,27 @@ private def atZero {N : WithTop ℕ} (τ : TimeSet N) : Trajectory Unit 1 N wher
 
 private theorem atZero_exec {N : WithTop ℕ} (τ : TimeSet N)
     (h : ∀ i, (τ.interval i).start ∈ (τ.interval i).times) :
-    stationary.executionSemantics.IsExecution (atZero τ) := by
-  apply (stationary.isExecution_iff _).mpr
-  exact ⟨h, rfl, fun _ _ ↦ ⟨mem_univ _, mem_univ _, mem_univ _⟩,
-    fun _ ↦ ⟨fun _ _ ↦ ⟨rfl, hasDerivWithinAt_const _ _ _⟩, fun _ _ _ ↦ mem_univ _⟩⟩
+    stationary.IsExecution (atZero τ) where
+  start_mem := h
+  initial := rfl
+  jump _ _ := ⟨mem_univ _, mem_univ _, mem_univ _⟩
+  mode_eq _ _ _ := rfl
+  flow _ _ _ := hasDerivWithinAt_const _ _ _
+  domain_mem _ _ _ _ := mem_univ _
 
 private def infiniteTime : TimeSet ⊤ where
   interval _ := bounded 0 0 le_rfl True
   joins _ _ := ⟨trivial, rfl⟩
 
 -- A Zeno execution with infinitely many jumps at time zero has no last index.
-example : stationary.executionSemantics.IsExecution (atZero infiniteTime) := by
+example : stationary.IsExecution (atZero infiniteTime) := by
   apply atZero_exec
   intro i
   exact (TimeInterval.mem_times_iff _ _).mpr ⟨le_rfl, Or.inr ⟨trivial, rfl⟩⟩
 
-example (s : Unit × X) : ¬ stationary.executionSemantics.HasFinalState (atZero infiniteTime) s := by
+example (s : Unit × X) : ¬ stationary.HasFinalState (atZero infiniteTime) s := by
   intro h
-  obtain ⟨_, k, hk, _⟩ := (stationary.hasFinalState_iff _ _).mp h
+  obtain ⟨k, hk, _, _, _, _⟩ := h.endsAt
   exact WithTop.coe_ne_top hk
 
 private def ray : TimeSet 0 where
@@ -253,32 +247,62 @@ private def ray : TimeSet 0 where
     have : i.val + 1 ≤ 0 := WithTop.coe_le_zero.mp hi
     omega
 
-private theorem ray_times (i : {i : ℕ // (i : WithTop ℕ) ≤ 0}) :
-    (ray.interval i).times = Ici (0 : ℝ) := by
-  ext t
-  simp [TimeInterval.mem_times_iff, ray]
-
-example : stationary.executionSemantics.IsExecution (atZero ray) := by
+example : stationary.IsExecution (atZero ray) := by
   apply atZero_exec
   intro i
-  rw [ray_times]
+  rw [TimeInterval.times_eq_Ici _ rfl]
   exact self_mem_Ici
 
+private def rayTrace : Trajectory Unit 1 0 := { atZero ray with state := fun _ t ↦ t • v }
+
+private theorem ray_slope (t : ℝ) : HasDerivAt (fun t : ℝ ↦ t • v) v t := by
+  simpa only [one_smul] using (hasDerivAt_id' t).smul_const v
+
 -- A curve of slope 1 cannot be an execution of the zero vector field.
-example : ¬ stationary.executionSemantics.IsExecution
-    { atZero ray with state := fun _ t ↦ t • v } := by
+example : ¬ stationary.IsExecution rayTrace := by
   intro h
-  have hf := ((stationary.isExecution_iff _).mp h).2.2.2
   let i : {i : ℕ // (i : WithTop ℕ) ≤ 0} := ⟨0, le_rfl⟩
-  have hmem : (0 : ℝ) ∈ (ray.interval i).times := by rw [ray_times]; exact self_mem_Ici
-  have hzero : HasDerivWithinAt (fun t : ℝ ↦ t • v) 0 (ray.interval i).times 0 :=
-    ((hf i).1 0 hmem).2
-  rw [ray_times] at hzero
-  have hv : HasDerivAt (fun t : ℝ ↦ t • v) v 0 := by
-    simpa only [one_smul] using (hasDerivAt_id' (0 : ℝ)).smul_const v
-  have hv0 : v = 0 := (uniqueDiffOn_Ici 0 0 self_mem_Ici).eq_deriv _ hv.hasDerivWithinAt hzero
+  have hmem : (0 : ℝ) ∈ (ray.interval i).times := by
+    rw [TimeInterval.times_eq_Ici _ rfl]
+    exact self_mem_Ici
+  have hzero : HasDerivWithinAt (fun t : ℝ ↦ t • v) 0 (ray.interval i).times 0 := h.flow i 0 hmem
+  rw [TimeInterval.times_eq_Ici _ rfl] at hzero
+  have hv0 : v = 0 :=
+    (uniqueDiffOn_Ici 0 0 self_mem_Ici).eq_deriv _ (ray_slope 0).hasDerivWithinAt hzero
   have := congrArg (fun x : X ↦ x 0) hv0
   norm_num [v_apply] at this
+
+private def drifting : Automaton Unit 1 :=
+  { stationary with
+    field := fun _ _ ↦ v
+    locallyLipschitz := fun _ ↦ LocallyLipschitz.const v }
+
+-- The same curve, on the same ray, is an execution with field v and no domain restriction.
+example : drifting.IsExecution rayTrace where
+  start_mem i := by
+    change (0 : ℝ) ∈ (ray.interval i).times
+    rw [TimeInterval.times_eq_Ici _ rfl]
+    exact self_mem_Ici
+  initial := by simp [drifting, stationary, rayTrace, atZero, ray]
+  jump i hi := by
+    have : i.val + 1 ≤ 0 := WithTop.coe_le_zero.mp hi
+    omega
+  mode_eq _ _ _ := rfl
+  flow _ t _ := (ray_slope t).hasDerivWithinAt
+  domain_mem _ _ _ _ := mem_univ _
+
+-- With the narrower domain, x(0) is allowed but x(1) = v is not. The ray includes t = 1,
+-- so checking its domain only at the start would wrongly accept this trace.
+private def boundedDrift : Automaton Unit 1 :=
+  { drifting with domain := fun _ ↦ {x | x 0 < 1} }
+
+example : rayTrace.state ⟨0, le_rfl⟩ 0 ∈ boundedDrift.domain () := by
+  norm_num [boundedDrift, rayTrace]
+
+example : ¬ boundedDrift.IsExecution rayTrace := by
+  intro h
+  have hdom := h.domain_mem ⟨0, le_rfl⟩ 1 zero_le_one (WithTop.coe_lt_top _)
+  norm_num [boundedDrift, rayTrace, v_apply] at hdom
 
 private def emptyTime : TimeSet 0 where
   interval _ := bounded 0 0 le_rfl False
@@ -287,9 +311,10 @@ private def emptyTime : TimeSet 0 where
     omega
 
 -- The putative first state of an empty half-open interval is not in its time set.
-example : ¬ stationary.executionSemantics.IsExecution (atZero emptyTime) := by
+example : ¬ stationary.IsExecution (atZero emptyTime) := by
   intro h
-  have hs := ((stationary.isExecution_iff _).mp h).1 ⟨0, le_rfl⟩
-  simp [TimeInterval.mem_times_iff, atZero, emptyTime, bounded] at hs
+  have hs := h.start_mem ⟨0, le_rfl⟩
+  rw [TimeInterval.times_eq_Ico _ (fun hfalse : False ↦ hfalse) (b := 0) rfl] at hs
+  exact (lt_irrefl (0 : ℝ)) hs.2
 
 end ControlTheory.Hybrid

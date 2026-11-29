@@ -57,6 +57,26 @@ theorem TimeInterval.mem_times_iff (I : TimeInterval) (t : ℝ) :
       I.start ≤ t ∧ ((t : WithTop ℝ) < I.stop ∨ I.rightClosed ∧ (t : WithTop ℝ) = I.stop) :=
   Iff.rfl
 
+/-- **Closed interval of times.** An included finite stop `b` gives the closed interval
+from `I.start` to `b`, including when both endpoints coincide. -/
+theorem TimeInterval.times_eq_Icc (I : TimeInterval) {b : ℝ} (hc : I.rightClosed)
+    (hb : I.stop = ↑b) : I.times = Set.Icc I.start b := by
+  ext t
+  simp [mem_times_iff, hc, hb, le_iff_lt_or_eq]
+
+/-- **Half-open interval of times.** An excluded finite stop `b` gives the left-closed,
+right-open interval from `I.start` to `b`. -/
+theorem TimeInterval.times_eq_Ico (I : TimeInterval) {b : ℝ} (hc : ¬ I.rightClosed)
+    (hb : I.stop = ↑b) : I.times = Set.Ico I.start b := by
+  ext t
+  simp [mem_times_iff, hc, hb]
+
+/-- **Ray of times.** An infinite stop gives all real times from `I.start` onward. -/
+theorem TimeInterval.times_eq_Ici (I : TimeInterval) (hb : I.stop = ⊤) :
+    I.times = Set.Ici I.start := by
+  ext t
+  simp [mem_times_iff, hb]
+
 local notation:max "Slot" N:max => {i : ℕ // (i : WithTop ℕ) ≤ N}
 
 /-- **Hybrid time set.** The intervals are indexed from `0` through `N` if `N` is finite,
@@ -101,18 +121,5 @@ structure Automaton (Q : Type*) (n : ℕ) where
   guard : edges → Set (EuclideanSpace ℝ (Fin n))
   /-- The possible reset values for an edge and a pre-jump state. -/
   reset : edges → EuclideanSpace ℝ (Fin n) → Set (EuclideanSpace ℝ (Fin n))
-
-/-- **Execution semantics data.** Predicates on trajectories with any last index for
-execution, finite execution and having a specified final state, together with a set of
-reachable states. -/
-structure ExecutionSemantics (Q : Type*) (n : ℕ) where
-  /-- The execution predicate. -/
-  IsExecution : {N : WithTop ℕ} → Trajectory Q n N → Prop
-  /-- The finite execution predicate. -/
-  IsFiniteExecution : {N : WithTop ℕ} → Trajectory Q n N → Prop
-  /-- The final-state relation. -/
-  HasFinalState : {N : WithTop ℕ} → Trajectory Q n N → Q × EuclideanSpace ℝ (Fin n) → Prop
-  /-- The set of reachable states. -/
-  reachable : Set (Q × EuclideanSpace ℝ (Fin n))
 
 end ControlTheory.Hybrid
