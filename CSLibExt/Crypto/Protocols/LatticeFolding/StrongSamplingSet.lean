@@ -14,11 +14,14 @@ public import MathlibExt.RingTheory.AdjoinRoot.CoeffNorm
 # Strong sampling sets
 
 In the modular quotient `(ZMod q)[X]/(X^(2^j) + 1)`, a finite set is strong if every difference of
-distinct members is a unit. This condition imposes no size or norm requirement.
+distinct members is a unit. This condition imposes no size or norm requirement. Section 2 of
+*LatticeFold+* assumes a prime `q > 2`; the predicate here extends the definition to any natural
+modulus.
 
 For norm control, apply `AdjoinRoot.centeredLift` with `f = X^(2^j) + 1` over `ℤ`. The modular
 quotient is the quotient by the coefficientwise reduction of `f`. For `q > 0`, the coefficient
-lifts lie in `(-q/2, q/2]`; at `q = 0`, coefficients are already integers. The operator norm of
+lifts lie in `(-q/2, q/2]`; the positive tie at an even modulus is a Lean convention extending
+the source's odd-prime case. At `q = 0`, coefficients are already integers. The operator norm of
 this lift bounds the growth in `w₁ + r * w₂` by `AdjoinRoot.coeffSupNorm_add_mul_le`, with `r` the
 lifted challenge and all fold arithmetic in `ℤ[X]/(f)`.
 
@@ -38,10 +41,10 @@ open Polynomial
 namespace Cslib.Crypto.Protocols.LatticeFolding
 
 /-- **Strong sampling set.** A finite set `C` in `(ZMod q)[X]/(X^(2^j) + 1)` is strong if the
- difference `a - b` of every pair of distinct members is a unit in that quotient. There is no
- primality or positivity restriction on `q`; in particular `ZMod 0 = ℤ` and `ZMod 1` is the zero
- ring. The condition is vacuous on empty and singleton sets and does not require a norm bound.
- See Boneh and Chen, *LatticeFold+*, Section 2, “Strong sampling sets”. -/
+ difference `a - b` of every pair of distinct members is a unit in that quotient. The condition
+ is vacuous on empty and singleton sets and does not require a norm bound. This extends the
+ definition in Boneh and Chen, *LatticeFold+*, Section 2, “Strong sampling sets” from prime `q > 2`
+ to any natural `q`; in particular `ZMod 0` is `ℤ` and `ZMod 1` is the zero ring. -/
 def IsStrongSamplingSet {q j : ℕ}
     (C : Finset (AdjoinRoot (X ^ (2 ^ j) + 1 : (ZMod q)[X]))) : Prop :=
   ∀ a ∈ C, ∀ b ∈ C, a ≠ b → IsUnit (a - b)
