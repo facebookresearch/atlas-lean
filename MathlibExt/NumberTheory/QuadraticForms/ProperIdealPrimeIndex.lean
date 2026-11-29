@@ -72,9 +72,9 @@ private theorem intSMul_eq (N : ℤ) (S : Submodule ℤ ℂ) : N • S = (N : �
   ext x
   simp only [Submodule.mem_smul_pointwise_iff_exists, zsmul_eq_mul, smul_eq_mul]
 
-/-- A proper fractional ideal of `𝒪 = ℤ + ℤω` is a nonzero multiple of a proper ideal of `𝒪`
-contained in `𝒪`. -/
-private theorem exists_smul_eq_of_isProperIdeal {𝒪 : Subring ℂ} {ω : ℂ} (hω : ω.im ≠ 0)
+-- A proper fractional ideal of `𝒪 = ℤ + ℤω` is a nonzero multiple of a proper ideal of `𝒪`
+-- contained in `𝒪`.
+theorem exists_smul_eq_of_isProperIdeal {𝒪 : Subring ℂ} {ω : ℂ} (hω : ω.im ≠ 0)
     (h𝒪 : (𝒪 : Set ℂ) = (ofTau ω hω).lattice) {B : PeriodPair} (hB : B.IsProperIdeal 𝒪) :
     ∃ d : ℂ, d ≠ 0 ∧ ∃ L : PeriodPair, L.IsProperIdeal 𝒪 ∧ (L.lattice : Set ℂ) ⊆ 𝒪 ∧
       B.lattice = d • L.lattice := by
