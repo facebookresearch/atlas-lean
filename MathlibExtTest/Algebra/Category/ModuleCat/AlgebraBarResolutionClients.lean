@@ -73,8 +73,11 @@ theorem ground_not_free : ¬ Module.Free ℤ GY := by
   intro h
   letI : Nontrivial GY := inferInstanceAs (Nontrivial A)
   letI : Module.Free ℤ GY := h
-  have h6 : (6 : ℤ) = 0 := eq_of_smul_eq_smul fun y : GY => by
-    rw [ground_six_smul, zero_smul]
+  let b := Module.Free.chooseBasis ℤ GY
+  let i := b.index_nonempty.some
+  have ht := congrArg b.sumCoords (ground_six_smul (b i))
+  have h6 : (6 : ℤ) = 0 := by
+    simpa only [map_smul, b.sumCoords_self_apply, map_zero, smul_eq_mul, mul_one] using ht
   norm_num at h6
 
 example :
