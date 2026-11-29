@@ -32,9 +32,13 @@ open scoped TensorProduct
 
 namespace Bialgebra
 
-variable {R : Type u} [CommSemiring R] {A : Type v} [Semiring A] [Algebra R A]
+variable {R : Type u} [CommSemiring R] {A : Type v} [Semiring A]
   {M : Type w} [AddCommMonoid M] [Module R M]
   {N : Type w'} [AddCommMonoid N] [Module R N]
+
+section Operators
+
+variable [Algebra R A]
 
 /-- Combine the commuting factor representations through the native tensor algebra lift. -/
 def tensorOperator (ρ : A →ₐ[R] Module.End R M) (σ : A →ₐ[R] Module.End R N) :
@@ -54,6 +58,8 @@ theorem tensorOperator_tmul (ρ : A →ₐ[R] Module.End R M) (σ : A →ₐ[R] 
   rw [tensorOperator, Algebra.TensorProduct.lift_tmul]
   change ((ρ a).rTensor N) (((σ b).lTensor M) (m ⊗ₜ[R] n)) = _
   rw [LinearMap.lTensor_tmul, LinearMap.rTensor_tmul]
+
+end Operators
 
 variable [Bialgebra R A]
 

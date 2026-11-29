@@ -135,8 +135,8 @@ theorem ofRestrictedEnvelopingLinearMap_lie (f : L →ₗ⁅R⁆ L') :
   change g (LieModule.universalEnvelopingAction R L M (UniversalEnvelopingAlgebra.ι R x) m) =
     LieModule.universalEnvelopingAction R L' N
       (UniversalEnvelopingAlgebra.map R f (UniversalEnvelopingAlgebra.ι R x)) (g m) at h
-  simpa only [UniversalEnvelopingAlgebra.map_ι, LieModule.universalEnvelopingAction_ι,
-    ofRestrictedEnvelopingLinearMap] using h
+  change g ⁅x, m⁆ = ⁅f x, g m⁆
+  simpa only [UniversalEnvelopingAlgebra.map_ι, LieModule.universalEnvelopingAction_ι] using h
 
 /-- Lie maps into pulled-back coefficients correspond to native restricted enveloping maps. -/
 def restrictedEnvelopingHomEquiv (f : L →ₗ⁅R⁆ L') :
@@ -174,16 +174,16 @@ variable {R : Type u} [CommRing R]
 /-- The native coefficient-change functor acts on Lie generators through f. -/
 theorem restrictedCoefficient_generator (f : L →ₗ⁅R⁆ L')
     (N : ModuleCat.{w} (UniversalEnvelopingAlgebra R L')) (x : L) (m : N) :
-    ((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul (ι R x) m =
-      N.smul (ι R (f x)) m := by
+    (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul (ι R x)).hom m =
+      (N.smul (ι R (f x))).hom m := by
   rw [ModuleCat.smul_restrictScalars, map_ι]
 
 /-- The native coefficient-change functor retains the ground scalar image. -/
 theorem restrictedCoefficient_scalar (f : L →ₗ⁅R⁆ L')
     (N : ModuleCat.{w} (UniversalEnvelopingAlgebra R L')) (r : R) (m : N) :
-    ((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul
-        (algebraMap R (UniversalEnvelopingAlgebra R L) r) m =
-      N.smul (algebraMap R (UniversalEnvelopingAlgebra R L') r) m := by
+    (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul
+        (algebraMap R (UniversalEnvelopingAlgebra R L) r)).hom m =
+      (N.smul (algebraMap R (UniversalEnvelopingAlgebra R L') r)).hom m := by
   rw [ModuleCat.smul_restrictScalars, (map R f).commutes]
 
 end UniversalEnvelopingAlgebra
