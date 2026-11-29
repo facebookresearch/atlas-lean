@@ -198,3 +198,42 @@ example : BondarevaShapleyWanted.IsCoreAllocation v (fun _ => (2 : ℝ)) :=
   v.isCoreAllocation_of_mem_core_toNTUGame (atWorth_mem_core v hworth)
 
 end TransferableUtility
+
+section ProperCoalition
+
+private def pairedPlayers : Finset (Fin 3) := {0, 1}
+
+-- The two coalition members get u each; the outside player gets 10.
+private def withOutsider (u : ℝ) (i : Fin 3) : ℝ := if i = 2 then 10 else u
+
+private theorem sum_pairedPlayers (u : ℝ) :
+    (∑ i ∈ pairedPlayers, withOutsider u i) = u + u := by
+  have h01 : (0 : Fin 3) ∉ ({1} : Finset (Fin 3)) := by decide
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  simp [pairedPlayers, Finset.sum_insert h01, withOutsider, h02, h12]
+
+private theorem pairedPlayers_nonempty : pairedPlayers.Nonempty :=
+  ⟨0, by decide⟩
+
+variable (v : CoopGame (Fin 3)) (hworth : v.charFun (pairedPlayers : Set (Fin 3)) = 4)
+
+-- (2, 2, 10) fits the coalition's budget exactly; (3, 3, 10) exceeds it.
+example : withOutsider 2 ∈ v.toNTUGame.feasible pairedPlayers := by
+  apply CoopGame.mem_feasible_toNTUGame.mpr
+  norm_num [sum_pairedPlayers, hworth]
+
+example : withOutsider 3 ∉ v.toNTUGame.feasible pairedPlayers := by
+  rw [CoopGame.mem_feasible_toNTUGame]
+  norm_num [sum_pairedPlayers, hworth]
+
+-- (1, 1, 10) leaves room for both members to improve; (2, 2, 10) does not.
+example : v.toNTUGame.Blocks pairedPlayers (withOutsider 1) := by
+  apply (v.blocks_toNTUGame_iff pairedPlayers_nonempty _).mpr
+  norm_num [sum_pairedPlayers, hworth]
+
+example : ¬ v.toNTUGame.Blocks pairedPlayers (withOutsider 2) := by
+  rw [v.blocks_toNTUGame_iff pairedPlayers_nonempty]
+  norm_num [sum_pairedPlayers, hworth]
+
+end ProperCoalition
