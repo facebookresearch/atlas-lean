@@ -76,13 +76,13 @@ their compatible k-actions. The k-action on M commutes with its symmetric Aᵐ�
 r·(aᵐᵒᵖ·m) = aᵐᵒᵖ·(r·m). -/
 local instance polynomialCoefficientSourceGroundOpComm :
     SMulCommClass k ASᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_smulComm AS M (R := k)
+  Module.oppositeOfCommutingAction_smulComm AS M («R» := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The symmetric Aᵐᵒᵖ-action on M is compatible with k → Aᵐᵒᵖ:
 (r·aᵐᵒᵖ)·m = r·(aᵐᵒᵖ·m). -/
 local instance polynomialCoefficientSourceGroundOpTower :
     IsScalarTower k ASᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_isScalarTower AS M (R := k)
+  Module.oppositeOfCommutingAction_isScalarTower AS M («R» := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. N becomes a symmetric B-bimodule by letting bᵐᵒᵖ act on n as b·n.
 This defines its module structure over Bᵐᵒᵖ. -/
@@ -100,13 +100,13 @@ their compatible k-actions. The k-action on N commutes with its symmetric Bᵐ�
 r·(bᵐᵒᵖ·n) = bᵐᵒᵖ·(r·n). -/
 local instance polynomialCoefficientTargetGroundOpComm :
     SMulCommClass k ATᵐᵒᵖ N :=
-  Module.oppositeOfCommutingAction_smulComm AT N (R := k)
+  Module.oppositeOfCommutingAction_smulComm AT N («R» := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The symmetric Bᵐᵒᵖ-action on N is compatible with k → Bᵐᵒᵖ:
 (r·bᵐᵒᵖ)·n = r·(bᵐᵒᵖ·n). -/
 local instance polynomialCoefficientTargetGroundOpTower :
     IsScalarTower k ATᵐᵒᵖ N :=
-  Module.oppositeOfCommutingAction_isScalarTower AT N (R := k)
+  Module.oppositeOfCommutingAction_isScalarTower AT N («R» := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. M has the right module structure over E_A = A ⊗[k] Aᵐᵒᵖ defined by
 m·(a ⊗ bᵐᵒᵖ) = b·(a·m). Symmetry identifies this action with multiplication by ab on M. -/
