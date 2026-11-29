@@ -2,8 +2,13 @@
 
 Let $N \ge 1$, let $\varepsilon$ be a Dirichlet character mod $N$ and $k \ge 1$ an integer with $\varepsilon(-1) = (-1)^k$, and let
 $f = \sum_{n \ge 1} a_n q^n$ be a [primitive form](primitive-forms-of-type-k-epsilon.md) of type $(k, \varepsilon)$ on
-$\Gamma_0(N)$. Then $f|T_p = a_p f$ for every prime $p \nmid N$ and $f|U_p = a_p f$ for every prime $p \mid N$, so that, for
-all $n \ge 1$,
+$\Gamma_0(N)$, with the Hecke operators $T_p$, $p \nmid N$, of
+[modular forms of type (k, ε)](../../modular-forms-of-type-k-epsilon.md), and the operators $U_p$ acting on
+$S_k(N, \varepsilon)$ for the primes $p \mid N$ by
+
+$$f|U_p = \sum_{n \ge 1} a_{pn} q^n \qquad (p \mid N).$$
+
+Then $f|T_p = a_p f$ for every prime $p \nmid N$ and $f|U_p = a_p f$ for every prime $p \mid N$, so that, for all $n \ge 1$,
 
 $$a_{pn} = a_p a_n - \varepsilon(p) p^{k-1} a_{n/p} \quad (p \nmid N), \qquad a_{pn} = a_p a_n \quad (p \mid N),$$
 
@@ -26,6 +31,15 @@ the action of $T_p$ and $U_p$ on $q$-expansions, as the coefficient of $q$ in $f
 on $r$ they give $a_{p^r n} = a_{p^r} a_n$ for $p \nmid n$, hence multiplicativity, and the power series identities; the Euler
 product of an absolutely convergent Dirichlet series with multiplicative coefficients then gives the last formula.
 
+*Remark (Li's definition).* The definition of a primitive form is Li's definition of a normalized newform in her space $C_\varepsilon(N, 1) = S_k(N, \varepsilon)$, with the old forms
+$G|B_d$, $(G|B_d)(z) = G(dz)$, of her §2. Her Petersson product is the "absolute" one (pp. 293–294): the integral of
+$F(\tau) \overline{G(\tau)} y^{k-2}\, dx\, dy$ over a fundamental domain for a principal congruence subgroup, divided by its index
+in $\Gamma(1)$. On $S_k(N, \varepsilon)$ it is a positive constant multiple of $\langle f, g \rangle$ above, so it has the same
+orthogonal complements. Li shows that a newform has $a_1 \ne 0$, so that it can be normalized, and that
+a normalized newform is determined by its eigenvalues for the $T_p$, $p \nmid N$ (p. 294). Deligne and Serre refer for the
+definition to Atkin and Lehner when $\varepsilon = 1$, and to Deligne, Li and Miyake in general (§1.7); the operators are
+their (1.6.1) and (1.6.2).
+
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../../modular-forms-of-type-k-epsilon.md), for cusp forms of type $(k, \varepsilon)$ and the operators $T_p$
@@ -47,7 +61,10 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Sources
 
-- W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975), 285–315: Lemma 1 and the Fourier expansions of
-  $F|U_q$ and $F|T_p$, p. 287; Theorem 2, p. 292; Theorem 3 (i) and its proof, p. 295.
+- W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975), 285–315: Introduction, pp. 285–286 (the spaces
+  $C_\varepsilon(M, N)$ and their Hecke operators); Lemma 1 and the Fourier expansions of $F|U_q$ and $F|T_p$, and the
+  operators $B_d$, p. 287; §2, p. 290 (the old forms); Theorem 2, p. 292; pp. 293–294 (the Petersson inner product, the
+  definition of newforms and of normalized forms, and the uniqueness of a normalized newform with given eigenvalues);
+  Theorem 3 (i) and its proof, p. 295.
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): formulas (1.6.1)–(1.6.2) and §1.7, (1.7.1)–(1.7.2), p. 509.
