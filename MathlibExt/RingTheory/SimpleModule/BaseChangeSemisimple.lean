@@ -59,7 +59,7 @@ theorem galoisRingEquiv_tmul (σ : K ≃ₐ[k] K) (c : K) (a : A) :
 /-- The action `σ ⊗ id` of `σ ∈ Gal(K/k)` on `K ⊗[k] V`, semilinear over `σ ⊗ id` on
 `K ⊗[k] A`. -/
 noncomputable def galoisSemilinear (σ : K ≃ₐ[k] K) :
-    K ⊗[k] V →ₛₗ[(galoisRingEquiv (A := A) σ).toRingHom] K ⊗[k] V where
+    K ⊗[k] V →ₛₗ[(galoisRingEquiv (A := A) σ : K ⊗[k] A →+* K ⊗[k] A)] K ⊗[k] V where
   toFun := TensorProduct.map σ.toLinearMap LinearMap.id
   map_add' := map_add _
   map_smul' u x := by
@@ -73,9 +73,7 @@ noncomputable def galoisSemilinear (σ : K ≃ₐ[k] K) :
         change σ (c * c') ⊗ₜ[k] (a • v) = (σ c ⊗ₜ[k] a) • (σ c' ⊗ₜ[k] v)
         rw [tmul_smul_tmul, map_mul]
 
--- Not a `simp` lemma: `simp` first rewrites the index `(galoisRingEquiv σ).toRingHom` of the map's
--- type to a coercion (`RingEquiv.toRingHom_eq_coe`), after which this statement no longer matches;
--- use it with `rw` or `simp only`.
+@[simp]
 theorem galoisSemilinear_tmul (σ : K ≃ₐ[k] K) (c : K) (v : V) :
     galoisSemilinear (A := A) σ (c ⊗ₜ v) = σ c ⊗ₜ v :=
   rfl
@@ -85,8 +83,6 @@ radical of the `K ⊗[k] A`-module `K ⊗[k] V` into itself. -/
 theorem galoisSemilinear_mem_jacobson (σ : K ≃ₐ[k] K) {x : K ⊗[k] V}
     (hx : x ∈ Module.jacobson (K ⊗[k] A) (K ⊗[k] V)) :
     galoisSemilinear (A := A) σ x ∈ Module.jacobson (K ⊗[k] A) (K ⊗[k] V) :=
-  have : RingHomSurjective (galoisRingEquiv (A := A) σ).toRingHom :=
-    ⟨(galoisRingEquiv (A := A) σ).surjective⟩
   Module.map_jacobson_le (galoisSemilinear (A := A) σ) ⟨x, hx, rfl⟩
 
 end TensorProduct.BaseChange
