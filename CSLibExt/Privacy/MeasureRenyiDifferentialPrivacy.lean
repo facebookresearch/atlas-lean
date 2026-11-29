@@ -17,10 +17,11 @@ public import MathlibExt.Probability.ProbabilityMassFunction.RadonNikodym
 
 On a finite type with measurable singletons, the Rényi moment and divergence of finite
 distributions (`renyiMoment`, `renyiDiv` in this namespace) agree with the measure-level ones
-of `MathlibExt.InformationTheory.RenyiDivergence` evaluated at `PMF.toMeasure`, at every order:
-`Support P Q` is absolute continuity `P.toMeasure ≪ Q.toMeasure`, on support and above order `1`
-the measure-level moment `∫⁻ x, (∂P/∂Q) x ^ α ∂Q` is the finite sum
-`∑ w, P w ^ α / Q w ^ (α - 1)`, and both definitions are `⊤` off support and at orders `α ≤ 1`.
+of `MathlibExt.InformationTheory.RenyiDivergence` evaluated at `PMF.toMeasure`, at every real
+order: `Support P Q` is absolute continuity `P.toMeasure ≪ Q.toMeasure`, on support and above
+order `1` the measure-level moment `∫⁻ x, (∂P/∂Q) x ^ α ∂Q` is the finite sum
+`∑ w, P w ^ α / Q w ^ (α - 1)` (a shared zero contributes `0`), and both definitions are `⊤`
+off support and at orders `α ≤ 1`.
 Consequently `IsRDP` is a bound on the measure-level divergence of the mechanism's laws.
 
 ## Main results
@@ -55,7 +56,8 @@ private theorem one_le_renyiMomentReal_of_support {Ω : Type*} [Fintype Ω] {P Q
   have h := one_le_renyiMoment P Q hα hs
   rw [renyiMoment_of_support hs hα, ← EReal.coe_one, EReal.coe_le_coe_iff] at h
   exact h
-/-- One term of the moment: `(∂P/∂Q) w ^ α * Q w = P w ^ α / Q w ^ (α - 1)`, as reals. -/
+/-- One term of the moment, as an equality in `ℝ≥0∞` with `ENNReal.ofReal` on the real
+quotient: `(∂P/∂Q) w ^ α * Q w = ENNReal.ofReal (P w ^ α / Q w ^ (α - 1))`. -/
 private theorem rnDeriv_rpow_mul_eq_ofReal {Ω : Type*} [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] {P Q : PMF Ω} {α : ℝ} (hs : Support P Q) (hα : 1 < α)
     (w : Ω) :
@@ -91,8 +93,9 @@ private theorem rnDeriv_rpow_mul_eq_ofReal {Ω : Type*} [MeasurableSpace Ω]
     congr 1
     rw [← ENNReal.ofReal_rpow_of_nonneg (div_nonneg hPnn ENNReal.toReal_nonneg)
       (le_of_lt (lt_trans zero_lt_one hα)), ENNReal.ofReal_div_of_pos hQpos]
-/-- **Moment bridge.** On support and above order `1`, the measure-level Rényi moment of the
-PMF measures is the finite real moment `∑ w, P w ^ α / Q w ^ (α - 1)`. -/
+/-- **Moment bridge.** On a finite type with measurable singletons, on support and above
+order `1`, the measure-level Rényi moment of the PMF measures is the finite real moment
+`∑ w, P w ^ α / Q w ^ (α - 1)` (a shared zero contributes `0`). -/
 theorem renyiMoment_toMeasure_of_support {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] {P Q : PMF Ω} {α : ℝ} (hs : Support P Q) (hα : 1 < α) :
     RenyiDivergence.renyiMoment P.toMeasure Q.toMeasure α =
@@ -108,9 +111,9 @@ theorem renyiMoment_toMeasure_of_support {Ω : Type*} [Fintype Ω] [MeasurableSp
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [Q.toMeasure_apply_singleton w (measurableSet_singleton w)]
   exact rnDeriv_rpow_mul_eq_ofReal hs hα w
-/-- **Moment bridge, at every order.** The measure-level Rényi moment of the PMF measures,
-as an extended real, is `renyiMoment P Q α`; both are `⊤` off support and at orders
-`α ≤ 1`. -/
+/-- **Moment bridge, at every real order.** On a finite type with measurable singletons, the
+measure-level Rényi moment of the PMF measures, as an extended real, is `renyiMoment P Q α`
+for every real `α`; both are `⊤` off support and at orders `α ≤ 1`. -/
 theorem coe_renyiMoment_toMeasure {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] (P Q : PMF Ω) (α : ℝ) :
     (RenyiDivergence.renyiMoment P.toMeasure Q.toMeasure α : EReal) = renyiMoment P Q α := by
@@ -127,9 +130,10 @@ theorem coe_renyiMoment_toMeasure {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
         renyiMoment_of_not_support hs, EReal.coe_ennreal_top]
   · rw [RenyiDivergence.renyiMoment_of_le_one (le_of_not_gt hα),
       renyiMoment_of_le_one (le_of_not_gt hα), EReal.coe_ennreal_top]
-/-- **Divergence bridge.** At every order `α`, the measure-level Rényi divergence of the PMF
-measures is `renyiDiv P Q α`: both are `⊤` off support and at orders `α ≤ 1`, and otherwise
-`log (∑ w, P w ^ α / Q w ^ (α - 1)) / (α - 1)`. -/
+/-- **Divergence bridge.** At every real order `α`, on a finite type with measurable
+singletons, the measure-level Rényi divergence of the PMF measures is `renyiDiv P Q α`: both
+are `⊤` off support and at orders `α ≤ 1`, and otherwise
+`log (∑ w, P w ^ α / Q w ^ (α - 1)) / (α - 1)` (a shared zero contributes `0`). -/
 theorem renyiDiv_toMeasure {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] (P Q : PMF Ω) (α : ℝ) :
     RenyiDivergence.renyiDiv P.toMeasure Q.toMeasure α = renyiDiv P Q α := by
@@ -147,9 +151,10 @@ theorem renyiDiv_toMeasure {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
         renyiDiv_of_not_support hs]
   · rw [RenyiDivergence.renyiDiv_of_le_one (le_of_not_gt hα),
       renyiDiv_of_le_one (le_of_not_gt hα)]
-/-- **Rényi DP as a measure-level bound.** A finite mechanism is `(α, ε)`-Rényi DP exactly
-when `0 ≤ ε`, `1 < α`, and every ordered adjacent pair has measure-level Rényi divergence at
-most `ε` between the output laws; the support condition of `IsRDP` follows from the bound. -/
+/-- **Rényi DP as a measure-level bound.** A mechanism whose output type is finite with
+measurable singletons is `(α, ε)`-Rényi DP, for real `α` and `ε`, exactly when `0 ≤ ε`,
+`1 < α`, and every ordered adjacent pair has measure-level Rényi divergence at most `ε`
+between the output laws; the support condition of `IsRDP` follows from the bound. -/
 theorem isRDP_iff_renyiDiv_toMeasure_le {Database Output : Type*} [Fintype Output]
     [MeasurableSpace Output] [MeasurableSingletonClass Output] {M : Database → PMF Output}
     {adj : Database → Database → Prop} {α ε : ℝ} :
