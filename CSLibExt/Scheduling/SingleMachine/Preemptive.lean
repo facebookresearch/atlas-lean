@@ -84,7 +84,7 @@ count depends only on the strict prefix of the schedule before `t`. With no earl
 service (e.g. in a valid schedule), taking `r = (jobs j).release` and
 `p = (jobs j).processing`, a job `j` run on slots `[r, r + p)` has served count `p` at time
 `r + p`; unconditionally, the served count increases by `p` across that block.
-count depends only on the schedule, not on the job data. -/
+The count depends only on the schedule, not on the job data. -/
 def servedBefore {J : Type u} [DecidableEq J]
     (sched : Nat → Option J) (j : J) (t : Nat) : Nat :=
   ((Finset.range t).filter (fun s => sched s = some j)).card
@@ -2830,7 +2830,9 @@ theorem release_le_completionTime {J : Type u} [DecidableEq J]
     (jobs j).release ≤ completionTime jobs sched j := by
   exact srpt_fsum_release_le jobs sched j hvalid hcomp
 
-/-- The SRPT choice is released, unfinished, and has least remaining time. -/
+/-- If the SRPT choice at slot `t` is `k`, then `k` is released by `t` and
+unfinished, and no job released by `t` and unfinished before `t` has less
+remaining time than `k`. -/
 theorem srptChoice_spec {J : Type u} [Fintype J] [LinearOrder J]
     [DecidableEq J] (jobs : J → Job) (pref : Nat → Option J) (t : Nat)
     (k : J) (h : srptChoice jobs pref t = some k) :
