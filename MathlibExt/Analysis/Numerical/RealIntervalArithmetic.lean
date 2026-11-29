@@ -18,9 +18,10 @@ import Mathlib.Topology.Order.Compact
 # Interval arithmetic operations
 
 Addition, subtraction, multiplication, and division (when the denominator interval excludes zero)
-are exact pointwise operations on nonempty closed real intervals. Addition and subtraction reuse
-Mathlib's `NonemptyInterval` operations. Multiplication takes the minimum and maximum of the
-four corner products, and division multiplies by the interval of reciprocals.
+are exact pointwise operations on nonempty, closed and bounded real intervals, given by real
+endpoints. Addition and subtraction reuse Mathlib's `NonemptyInterval` operations. Multiplication
+takes the minimum and maximum of the four corner products, and division multiplies by the interval
+of reciprocals.
 
 ## References
 
