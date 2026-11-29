@@ -11,9 +11,7 @@ module
 public import MathlibExt.NumberTheory.Rat.IntegralAtPrimes
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.RingTheory.Jacobson.Ideal
-public import MathlibExt.Logic.Diophantine
-public import Mathlib.Algebra.MvPolynomial.Rename
-public import Mathlib.Algebra.MvPolynomial.CommRing
+public import MathlibExt.Logic.DiophantineClosure
 
 /-!
 # The Jacobson radical of a semilocal subring of $\mathbb{Q}$, and Koenigsmann's Lemma 17
@@ -30,71 +28,20 @@ J. Koenigsmann's set
 $$\tilde R = \{x \in \mathbb{Q} \mid \neg \exists y \in J(R),\ x y = 1\}$$
 
 is the union $\bigcup_{\ell \in \Delta} \mathbb{Z}_{(\ell)}$ when $\Delta \ne \emptyset$
-(Lemma 17(b), `Rat.setOf_forall_mul_ne_one_eq_iUnion` and, with the Jacobson radical itself,
-`Rat.setOf_not_exists_mem_jacobson_mul_eq_one_eq_iUnion`), and $\tilde R = R$ when
+(Lemma 17(b), `Rat.setOf_forall_mul_ne_one_eq_biUnion` and, with the Jacobson radical itself,
+`Rat.setOf_not_exists_mem_jacobson_mul_eq_one_eq_biUnion`), and $\tilde R = R$ when
 $R = \mathbb{Z}_{(p)}$ (Lemma 17(c)). Again only $\Delta \ne \emptyset$ is used.
 
 Lemma 17(a), that $\tilde R$ is defined by a universal formula when $J(R)$ is Diophantine, is
 stated as: the complement of $\tilde R$ is Diophantine
 (`Rat.isDiophantineSet_compl_setOf_not_exists_mem_jacobson_mul_eq_one`, from the general
-`MetaMathlibExt.isDiophantineSet_compl_setOf_not_exists_mul_eq_one`).
+`MetaMathlibExt.isDiophantineSet_compl_setOf_not_exists_mul_eq_one` of
+`MathlibExt.Logic.DiophantineClosure`).
 -/
 
 set_option autoImplicit false
 
 @[expose] public section
-
-namespace MetaMathlibExt
-
-open MvPolynomial
-
-/-- **Elements with an inverse in a Diophantine set form a Diophantine set.** Let
-$\varphi : A \to R$ be a ring homomorphism of commutative rings and let $J \subseteq R$ be
-Diophantine over $R$ with coefficients from $A$ through $\varphi$. Then the set
-$\{x \in R \mid \exists y \in J,\ x y = 1\}$, the complement of
-$\{x \in R \mid \neg\exists y \in J,\ x y = 1\}$, is Diophantine as well; so the latter set is
-defined by a universal formula.
-
-The proof: if $y \in J$ exactly when $P(y, z) = 0$ for some $z$, then $x$ has an inverse in $J$
-exactly when $P(y, z) = 0$ and $x y - 1 = 0$ for some $y, z$.
-
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-p. 15, Lemma 17(a): "If $J(R)$ is diophantine in $\mathbb{Q}$ then $\tilde R$ is defined by a
-universal formula in $\mathbb{Q}$", with proof "(a) is obvious from the definition of
-$\tilde R$". -/
-theorem isDiophantineSet_compl_setOf_not_exists_mul_eq_one {A R : Type*} [CommRing A]
-    [CommRing R] (φ : A →+* R) {J : Set R} (hJ : IsDiophantineSet φ J) :
-    IsDiophantineSet φ {x : R | ¬∃ y ∈ J, x * y = 1}ᶜ := by
-  classical
-  obtain ⟨n, P, hP⟩ := hJ
-  set f : Fin 1 ⊕ Fin n → Fin 1 ⊕ Fin (n + 1) :=
-    Sum.elim (fun _ => Sum.inr 0) (fun i => Sum.inr i.succ) with hf
-  refine ⟨n + 1, insert (X (Sum.inl 0) * X (Sum.inr 0) - 1) (P.image (rename f)), fun x => ?_⟩
-  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_not, Finset.forall_mem_insert,
-    Finset.forall_mem_image]
-  constructor
-  · rintro ⟨y, hyJ, hxy⟩
-    obtain ⟨z, hz⟩ := (hP (fun _ => y)).1 hyJ
-    refine ⟨Fin.cons y z, ?_, fun p hp => ?_⟩
-    · simp only [eval₂_sub, eval₂_mul, eval₂_X, eval₂_one, Sum.elim_inl, Sum.elim_inr,
-        Fin.cons_zero, hxy, sub_self]
-    rw [eval₂_rename]
-    convert hz p hp using 2
-    funext s
-    rcases s with s | s <;> simp [hf]
-  · rintro ⟨y', h1, h2⟩
-    refine ⟨y' 0, (hP (fun _ => y' 0)).2 ⟨fun i => y' i.succ, fun p hp => ?_⟩, ?_⟩
-    · have := h2 hp
-      rw [eval₂_rename] at this
-      convert this using 2
-      funext s
-      rcases s with s | s <;> rfl
-    · simp only [eval₂_sub, eval₂_mul, eval₂_X, eval₂_one, Sum.elim_inl, Sum.elim_inr,
-        sub_eq_zero] at h1
-      exact h1
-
-end MetaMathlibExt
 
 namespace Rat
 
@@ -183,7 +130,7 @@ p. 15, proof of Lemma 17(b): "Then for all $l \in \Delta$, $v_l(x) < 0$, and hen
 $y := x^{-1} \in \bigcap_{l \in \Delta} l\,\mathbb{Z}_{(l)} = J(R)$", for a semilocal subring
 "$R = \bigcap_{l \in \Delta} \mathbb{Z}_{(l)}$ for some finite $\Delta \subseteq \mathbb{P}$"
 (Step 4, p. 15). -/
-theorem mem_jacobson_integralAtPrimesSubring_iff (Δ : Set Nat.Primes) (hΔ : Δ.Nonempty)
+theorem mem_jacobson_integralAtPrimesSubring_iff {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty)
     (x : integralAtPrimesSubring Δ) :
     x ∈ Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring Δ)) ↔ (x : ℚ) ∈ idealAtPrimes Δ := by
   rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
@@ -227,17 +174,17 @@ Finiteness of $\Delta$ is not needed.
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
 read in the preprint arXiv:1011.3424v2, p. 15, proof of Lemma 17(b):
 "$\bigcap_{l \in \Delta} l\,\mathbb{Z}_{(l)} = J(R)$". -/
-theorem image_jacobson_integralAtPrimesSubring (Δ : Set Nat.Primes) (hΔ : Δ.Nonempty) :
+theorem image_jacobson_integralAtPrimesSubring {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty) :
     ((↑) : integralAtPrimesSubring Δ → ℚ) ''
         (Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring Δ)) : Set (integralAtPrimesSubring Δ)) =
       idealAtPrimes Δ := by
   ext t
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact (mem_jacobson_integralAtPrimesSubring_iff Δ hΔ x).1 hx
+    exact (mem_jacobson_integralAtPrimesSubring_iff hΔ x).1 hx
   · intro ht
     refine ⟨⟨t, idealAtPrimes_subset_integralAtPrimes Δ ht⟩, ?_, rfl⟩
-    exact (mem_jacobson_integralAtPrimesSubring_iff Δ hΔ _).2 ht
+    exact (mem_jacobson_integralAtPrimesSubring_iff hΔ _).2 ht
 
 /-- **Koenigsmann's Lemma 17(b).** Let $\Delta$ be a nonempty set of primes. The set of rationals
 $x$ such that $x y \ne 1$ for every $y \in \bigcap_{\ell \in \Delta} \ell\,\mathbb{Z}_{(\ell)}$
@@ -256,7 +203,7 @@ $R = \bigcap_{l \in \Delta} \mathbb{Z}_{(l)}$ for some finite $\Delta \subseteq 
 $\tilde R := \{x \in \mathbb{Q} \mid \neg\exists y \in J(R) \text{ with } x \cdot y = 1\}$", and
 Lemma 17(b): "$\tilde R = \bigcup_{l \in \Delta} \mathbb{Z}_{(l)}$, provided $\Delta \ne \emptyset$,
 i.e., provided $R \ne \mathbb{Q}$." -/
-theorem setOf_forall_mul_ne_one_eq_iUnion {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty) :
+theorem setOf_forall_mul_ne_one_eq_biUnion {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty) :
     {x : ℚ | ∀ y ∈ idealAtPrimes Δ, x * y ≠ 1} = ⋃ p ∈ Δ, integralAtPrimes {p} := by
   ext x
   simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
@@ -305,13 +252,13 @@ read in the preprint arXiv:1011.3424v2, p. 15, Step 4: "Define
 $\tilde R := \{x \in \mathbb{Q} \mid \neg\exists y \in J(R) \text{ with } x \cdot y = 1\}$", and
 Lemma 17(b): "$\tilde R = \bigcup_{l \in \Delta} \mathbb{Z}_{(l)}$, provided $\Delta \ne \emptyset$,
 i.e., provided $R \ne \mathbb{Q}$." -/
-theorem setOf_not_exists_mem_jacobson_mul_eq_one_eq_iUnion {Δ : Set Nat.Primes}
+theorem setOf_not_exists_mem_jacobson_mul_eq_one_eq_biUnion {Δ : Set Nat.Primes}
     (hΔ : Δ.Nonempty) :
     {x : ℚ | ¬∃ y ∈ ((↑) : integralAtPrimesSubring Δ → ℚ) ''
         (Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring Δ)) :
           Set (integralAtPrimesSubring Δ)), x * y = 1} =
       ⋃ p ∈ Δ, integralAtPrimes {p} := by
-  rw [image_jacobson_integralAtPrimesSubring Δ hΔ, ← setOf_forall_mul_ne_one_eq_iUnion hΔ]
+  rw [image_jacobson_integralAtPrimesSubring hΔ, ← setOf_forall_mul_ne_one_eq_biUnion hΔ]
   ext x
   simp
 
@@ -324,7 +271,7 @@ read in the preprint arXiv:1011.3424v2, p. 15, Lemma 17(c): "In particular, if
 $R = \mathbb{Z}_{(p)}$ for some $p \in \mathbb{P}$ then $\tilde R = R$." -/
 theorem setOf_forall_mul_ne_one_eq_integralAtPrimes_singleton (p : Nat.Primes) :
     {x : ℚ | ∀ y ∈ idealAtPrimes {p}, x * y ≠ 1} = integralAtPrimes {p} := by
-  rw [setOf_forall_mul_ne_one_eq_iUnion (Set.singleton_nonempty p), Set.biUnion_singleton]
+  rw [setOf_forall_mul_ne_one_eq_biUnion (Set.singleton_nonempty p), Set.biUnion_singleton]
 
 /-- **Koenigsmann's Lemma 17(c), with the Jacobson radical.** For a prime $p$ and
 $R = \mathbb{Z}_{(p)}$, the subring `Rat.integralAtPrimesSubring {p}` of $\mathbb{Q}$,
@@ -341,7 +288,7 @@ theorem setOf_not_exists_mem_jacobson_mul_eq_one_singleton (p : Nat.Primes) :
         (Ideal.jacobson (⊥ : Ideal (integralAtPrimesSubring {p})) :
           Set (integralAtPrimesSubring {p})), x * y = 1} =
       (integralAtPrimesSubring {p} : Set ℚ) := by
-  rw [setOf_not_exists_mem_jacobson_mul_eq_one_eq_iUnion (Set.singleton_nonempty p),
+  rw [setOf_not_exists_mem_jacobson_mul_eq_one_eq_biUnion (Set.singleton_nonempty p),
     Set.biUnion_singleton, coe_integralAtPrimesSubring]
 
 /-- **Koenigsmann's Lemma 17(a).** Let $\Delta$ be a set of primes, $R$ the subring

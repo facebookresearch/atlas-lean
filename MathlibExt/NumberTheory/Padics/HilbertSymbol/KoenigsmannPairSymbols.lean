@@ -11,6 +11,8 @@ module
 public import MathlibExt.NumberTheory.Padics.HilbertSymbol.OddPrimeFromReciprocity
 public import MathlibExt.NumberTheory.Padics.HilbertSymbol.KoenigsmannOneModEight
 public import MathlibExt.Algebra.Quaternion.RamifiedPrimes
+public import MathlibExt.Algebra.Quaternion.RamifiedPrimesModEight
+public import MathlibExt.Algebra.Quaternion.NonsplitPlaces
 public import MathlibExt.NumberTheory.Rat.IntegralAtPrimes
 
 /-!
@@ -22,13 +24,15 @@ $\mathbb{P}(p, q) = \Delta_{-2p,q} \cap \Delta_{2p,q}$ is shown to be nonempty. 
 Corollary 15 is not yet formalized, so the membership $(p, q) \in \Psi$ is replaced by the explicit
 consequences the proof uses:
 
-* $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ give $(2p, q)_2 = -1$
-  (`padicHilbertSymbol.two_mul_left_of_rat_one_three`, with the congruences turned into that
-  lemma's form by `Rat.exists_odd_den_eq_add_eight_mul`);
+* $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ (`Rat.ModEightTwoAdic`) give
+  $(2p, q)_2 = -1$ (`padicHilbertSymbol.two_mul_left_of_rat_one_three`, with the congruences turned
+  into that lemma's form by `Rat.exists_odd_den_eq_add_eight_mul`);
 * at an odd prime $\ell$ with $\ell \equiv 1 \pmod 8$ or $v_\ell(q)$ even, $(-1, q)_\ell = 1$
   (`padicHilbertSymbol.neg_one_left_eq_one_of_rat`);
-* the conditions on $p$ and $q$ from $\Phi_1 \times \Phi_3$ and $p \in 2(\mathbb{Q}^\times)^2
-  (1 + J(R^{[3]}_q))$ force an odd prime $\ell$ with $(2p, q)_\ell = -1$ to satisfy
+* the conditions on $p$ and $q$ from $\Phi_1 \times \Phi_3$, stated with
+  $\mathbb{P}(x)$ = `Rat.oddValuationPrimes x` and $\mathbb{P}^{[k]}(x)$ =
+  `Rat.oddValuationPrimesMod k x`, and $p \in 2(\mathbb{Q}^\times)^2 (1 + J(R^{[3]}_q))$ force an
+  odd prime $\ell$ with $(2p, q)_\ell = -1$ to satisfy
   $\ell \equiv 1, 3 \pmod 8$ and $\ell \notin \mathbb{P}^{[3]}(q)$
   (`Rat.mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one`);
 * together with Hilbert reciprocity this gives an odd prime in
@@ -75,27 +79,6 @@ private theorem legendreSym_toZMod_pow_even {ℓ : ℕ} [Fact ℓ.Prime] (u : �
     exact (RingHom.isUnit_map _ u.isUnit).ne_zero
   rw [← two_mul, pow_mul, legendreSym.sq_one ℓ hu0, one_pow]
 
-/-- A nonzero rational is, in $\mathbb{Q}_\ell$, $\ell^{v_\ell(t)}$ times a unit of
-$\mathbb{Z}_\ell$. -/
-private theorem exists_eq_zpow_mul_unit {ℓ : ℕ} [Fact ℓ.Prime] (t : ℚˣ) :
-    ∃ v : ℤ_[ℓ]ˣ, ((Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom t : ℚ_[ℓ]ˣ) : ℚ_[ℓ]) =
-      (ℓ : ℚ_[ℓ]) ^ padicValRat ℓ (t : ℚ) * ((v : ℤ_[ℓ]) : ℚ_[ℓ]) := by
-  have hℓ0 : (ℓ : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero
-  have hpow0 : (ℓ : ℚ) ^ padicValRat ℓ (t : ℚ) ≠ 0 := zpow_ne_zero _ hℓ0
-  set r : ℚ := (t : ℚ) / (ℓ : ℚ) ^ padicValRat ℓ (t : ℚ) with hr
-  have hr0 : r ≠ 0 := div_ne_zero t.ne_zero hpow0
-  have hvr : padicValRat ℓ r = 0 := by
-    rw [hr, padicValRat.div t.ne_zero hpow0, padicValRat.zpow, padicValRat.self
-      (Fact.out : ℓ.Prime).one_lt, mul_one, sub_self]
-  have hr1 : padicNorm ℓ r = 1 := by
-    simp [padicNorm.eq_zpow_of_ne_zero hr0, hvr]
-  obtain ⟨v, hv⟩ := exists_padicInt_unit_of_padicNorm_eq_one hr1
-  refine ⟨v, ?_⟩
-  change ((t : ℚ) : ℚ_[ℓ]) = _
-  have hℓ0' : (ℓ : ℚ_[ℓ]) ^ padicValRat ℓ (t : ℚ) ≠ 0 := zpow_ne_zero _ (by exact_mod_cast hℓ0)
-  rw [hv, hr, Rat.cast_div, Rat.cast_zpow, Rat.cast_natCast]
-  field_simp
-
 /-- $v_\ell(2) = 0$ for an odd prime $\ell$. -/
 private theorem padicValRat_two {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2) :
     padicValRat ℓ (2 : ℚ) = 0 := by
@@ -129,11 +112,13 @@ private theorem odd_den_of_padicNorm_le_one {y : ℚ} (h : padicNorm 2 y ≤ 1) 
   linarith
 
 /-- **Congruences modulo $8\mathbb{Z}_{(2)}$ as $t = c + 8x$ with $x \in \mathbb{Z}_{(2)}$.** A
-rational $t$ with $|t - c|_2 \le 1/8$, that is, $t \equiv c \pmod{8\mathbb{Z}_{(2)}}$, is
-$c + 8x$ for a rational $x$ with odd denominator, the form of the hypotheses of
-`padicHilbertSymbol.two_mul_left_of_rat_one_three`. -/
-theorem exists_odd_den_eq_add_eight_mul {t c : ℚ} (h : padicNorm 2 (t - c) ≤ 1 / 8) :
+rational $t$ with $t \equiv c \pmod{8\mathbb{Z}_{(2)}}$ for an integer $c$ (`Rat.ModEightTwoAdic`,
+that is, $|t - c|_2 \le 1/8$) is $c + 8x$ for a rational $x$ with odd denominator, the form of the
+hypotheses of `padicHilbertSymbol.two_mul_left_of_rat_one_three`. This bridges the two forms of
+the congruence. -/
+theorem exists_odd_den_eq_add_eight_mul {t : ℚ} {c : ℤ} (h : ModEightTwoAdic t c) :
     ∃ x : ℚ, Odd x.den ∧ t = c + 8 * x := by
+  unfold ModEightTwoAdic at h
   refine ⟨(t - c) / 8, odd_den_of_padicNorm_le_one ?_, by ring⟩
   have h8 : padicNorm 2 (8 : ℚ) = 1 / 8 := by
     have h : padicNorm 2 (((2 : ℕ) : ℚ) ^ (3 : ℕ)) = 1 / 8 := by
@@ -157,13 +142,14 @@ private theorem toZMod_eq_one_of_norm_sub_lt {ℓ : ℕ} [Fact ℓ.Prime] {w : �
   exact hmem
 
 /-- **The odd primes where $(2p, q)_\ell = -1$, in explicit form.** Let $p, q$ be nonzero
-rationals such that every prime $r$ with $v_r(p)$ odd satisfies $r \equiv 1 \pmod 8$, every prime
-$r$ with $v_r(q)$ odd satisfies $r \equiv 1$ or $3 \pmod 8$, and
-$p = 2 x^2 (1 + j)$ with $x \in \mathbb{Q}$ and
-$j \in \bigcap_{r \in \mathbb{P}^{[3]}(q)} r\,\mathbb{Z}_{(r)}$ (`Rat.idealAtPrimes`), where
-$\mathbb{P}^{[3]}(q)$ is the set of primes $r \equiv 3 \pmod 8$ with $v_r(q)$ odd. If $\ell$ is an
-odd prime with $(2p, q)_\ell = -1$, then $\ell \equiv 1$ or $3 \pmod 8$, and it is not the case
-that $v_\ell(q)$ is odd and $\ell \equiv 3 \pmod 8$.
+rationals with $\mathbb{P}(p) \subseteq \mathbb{P}^{[1]}(p)$ and
+$\mathbb{P}(q) \subseteq \mathbb{P}^{[1]}(q) \cup \mathbb{P}^{[3]}(q)$, where $\mathbb{P}(x)$
+(`Rat.oddValuationPrimes`) is the set of primes $r$ with $v_r(x)$ odd and $\mathbb{P}^{[k]}(x)$
+(`Rat.oddValuationPrimesMod`) its subset of primes $r \equiv k \pmod 8$, and with
+$p = 2 x^2 (1 + j)$ for some $x \in \mathbb{Q}$ and
+$j \in \bigcap_{r \in \mathbb{P}^{[3]}(q)} r\,\mathbb{Z}_{(r)}$ (`Rat.idealAtPrimes`). If $\ell$ is
+an odd prime with $(2p, q)_\ell = -1$, then $\ell \equiv 1$ or $3 \pmod 8$ and
+$\ell \notin \mathbb{P}^{[3]}(q)$.
 
 These hypotheses are the consequences of $(p, q) \in \Psi$ used in the source; the set $\Psi$ of
 Corollary 15 is not yet formalized. That $x \ne 0$ follows from $p \ne 0$, so it is not a
@@ -189,19 +175,20 @@ Proposition 16(a): "there must also be an odd
 prime $l$ such that $(2p, q)_l = -1$. By definition of $\Psi$ and, again, by Observation 5, this
 implies that $l \in \{1, 3\} + 8\mathbb{Z}_{(2)}$ and $l \notin \mathbb{P}^{[3]}(q)$." -/
 theorem mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one {p q : ℚˣ}
-    (hp : ∀ r : ℕ, r.Prime → Odd (padicValRat r (p : ℚ)) → r % 8 = 1)
-    (hq : ∀ r : ℕ, r.Prime → Odd (padicValRat r (q : ℚ)) → r % 8 = 1 ∨ r % 8 = 3)
+    (hp : oddValuationPrimes (p : ℚ) ⊆ oddValuationPrimesMod 1 (p : ℚ))
+    (hq : oddValuationPrimes (q : ℚ) ⊆
+      oddValuationPrimesMod 1 (q : ℚ) ∪ oddValuationPrimesMod 3 (q : ℚ))
     {x j : ℚ} (hpj : (p : ℚ) = 2 * x ^ 2 * (1 + j))
-    (hj : j ∈ idealAtPrimes {r : Nat.Primes | Odd (padicValRat r (q : ℚ)) ∧ (r : ℕ) % 8 = 3})
+    (hj : j ∈ idealAtPrimes (oddValuationPrimesMod 3 (q : ℚ)))
     {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)
     (h : padicHilbertSymbol ℓ
       (Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (Units.mk0 2 two_ne_zero * p))
       (Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom q) = -1) :
-    (ℓ % 8 = 1 ∨ ℓ % 8 = 3) ∧ ¬(Odd (padicValRat ℓ (q : ℚ)) ∧ ℓ % 8 = 3) := by
-  obtain ⟨v, hv⟩ := exists_eq_zpow_mul_unit (ℓ := ℓ) q
-  have hnot : ¬(Odd (padicValRat ℓ (q : ℚ)) ∧ ℓ % 8 = 3) := by
-    rintro ⟨hodd, h3⟩
-    have hjℓ : padicNorm ℓ j < 1 := hj ⟨ℓ, Fact.out⟩ ⟨hodd, h3⟩
+    (ℓ % 8 = 1 ∨ ℓ % 8 = 3) ∧ (⟨ℓ, Fact.out⟩ : Nat.Primes) ∉ oddValuationPrimesMod 3 (q : ℚ) := by
+  obtain ⟨v, hv⟩ := exists_cast_eq_zpow_mul_unit ℓ q.ne_zero
+  have hnot : (⟨ℓ, Fact.out⟩ : Nat.Primes) ∉ oddValuationPrimesMod 3 (q : ℚ) := by
+    intro hmem
+    have hjℓ : padicNorm ℓ j < 1 := hj ⟨ℓ, Fact.out⟩ hmem
     have h1j : padicNorm ℓ (1 + j) = 1 := by
       rw [add_comm]
       exact padicNorm_add_of_lt_of_eq_one hjℓ padicNorm.one
@@ -247,12 +234,14 @@ theorem mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one {p q : ℚˣ}
     rw [Units.val_mul, Units.val_mk0, padicValRat.mul two_ne_zero p.ne_zero,
       padicValRat_two hℓ2, zero_add]
   by_cases hpo : Odd (padicValRat ℓ (p : ℚ))
-  · exact Or.inl (hp ℓ Fact.out hpo)
+  · exact Or.inl (@hp ⟨ℓ, Fact.out⟩ hpo).2
   by_cases hqo : Odd (padicValRat ℓ (q : ℚ))
-  · exact hq ℓ Fact.out hqo
+  · rcases @hq ⟨ℓ, Fact.out⟩ hqo with h1 | h3
+    · exact Or.inl h1.2
+    · exact Or.inr h3.2
   exfalso
   rw [Int.not_odd_iff_even] at hpo hqo
-  obtain ⟨u, hu⟩ := exists_eq_zpow_mul_unit (ℓ := ℓ) (Units.mk0 2 two_ne_zero * p)
+  obtain ⟨u, hu⟩ := exists_cast_eq_zpow_mul_unit ℓ (Units.mk0 2 two_ne_zero * p).ne_zero
   rw [padicHilbertSymbol.eq_formula_of_ne_two hℓ2 _ _ _ _ u v hu hv, hp2,
     legendreSym_toZMod_pow_even u (Int.natAbs_even.2 hqo),
     legendreSym_toZMod_pow_even v (Int.natAbs_even.2 hpo),
@@ -261,11 +250,11 @@ theorem mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one {p q : ℚˣ}
 
 /-- **Proposition 16(a) of Koenigsmann, in explicit form: $\mathbb{P}(p, q) \ne \emptyset$.** Let
 $p, q$ be nonzero rationals with $q > 0$, $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$
-(stated as $|p - 1|_2 \le 1/8$ and $|q - 3|_2 \le 1/8$), such that every prime $r$ with $v_r(p)$
-odd satisfies $r \equiv 1 \pmod 8$, every prime $r$ with $v_r(q)$ odd satisfies $r \equiv 1$ or
-$3 \pmod 8$, and $p = 2 x^2 (1 + j)$ with $x \in \mathbb{Q}$ and
-$j \in \bigcap_{r \in \mathbb{P}^{[3]}(q)} r\,\mathbb{Z}_{(r)}$, where $\mathbb{P}^{[3]}(q)$ is the
-set of primes $r \equiv 3 \pmod 8$ with $v_r(q)$ odd. Then some odd prime $\ell$ lies in
+(`Rat.ModEightTwoAdic`), $\mathbb{P}(p) \subseteq \mathbb{P}^{[1]}(p)$ and
+$\mathbb{P}(q) \subseteq \mathbb{P}^{[1]}(q) \cup \mathbb{P}^{[3]}(q)$ (the conditions of $\Phi_1$
+and $\Phi_3$, with $\mathbb{P}(x)$ = `Rat.oddValuationPrimes x` and $\mathbb{P}^{[k]}(x)$ =
+`Rat.oddValuationPrimesMod k x`), and $p = 2 x^2 (1 + j)$ with $x \in \mathbb{Q}$ and
+$j \in \bigcap_{r \in \mathbb{P}^{[3]}(q)} r\,\mathbb{Z}_{(r)}$. Then some odd prime $\ell$ lies in
 $\mathbb{P}(p, q) = \Delta_{-2p,q} \cap \Delta_{2p,q}$, that is, ramifies in both quaternion
 algebras $H_{-2p,q}$ and $H_{2p,q}$.
 
@@ -293,15 +282,17 @@ that $(2p, q)_l = -1$. By definition of $\Psi$ and, again, by Observation 5, thi
 $l \in \{1, 3\} + 8\mathbb{Z}_{(2)}$ and $l \notin \mathbb{P}^{[3]}(q)$. These two conditions
 imply $(-1, q)_l = 1$. Multiplying yields $(-2p, q)_l = -1$. Thus $l \in \mathbb{P}(p, q)$." -/
 theorem exists_odd_prime_mem_quaternionRamifiedPrimes_inter {p q : ℚˣ} (hq0 : 0 < (q : ℚ))
-    (hp8 : padicNorm 2 ((p : ℚ) - 1) ≤ 1 / 8) (hq8 : padicNorm 2 ((q : ℚ) - 3) ≤ 1 / 8)
-    (hp : ∀ r : ℕ, r.Prime → Odd (padicValRat r (p : ℚ)) → r % 8 = 1)
-    (hq : ∀ r : ℕ, r.Prime → Odd (padicValRat r (q : ℚ)) → r % 8 = 1 ∨ r % 8 = 3)
+    (hp8 : ModEightTwoAdic (p : ℚ) 1) (hq8 : ModEightTwoAdic (q : ℚ) 3)
+    (hp : oddValuationPrimes (p : ℚ) ⊆ oddValuationPrimesMod 1 (p : ℚ))
+    (hq : oddValuationPrimes (q : ℚ) ⊆
+      oddValuationPrimesMod 1 (q : ℚ) ∪ oddValuationPrimesMod 3 (q : ℚ))
     {x j : ℚ} (hpj : (p : ℚ) = 2 * x ^ 2 * (1 + j))
-    (hj : j ∈ idealAtPrimes {r : Nat.Primes | Odd (padicValRat r (q : ℚ)) ∧ (r : ℕ) % 8 = 3}) :
+    (hj : j ∈ idealAtPrimes (oddValuationPrimesMod 3 (q : ℚ))) :
     ∃ ℓ : Nat.Primes, (ℓ : ℕ) ≠ 2 ∧
       ℓ ∈ quaternionRamifiedPrimes (-2 * p) q ∩ quaternionRamifiedPrimes (2 * p) q := by
   obtain ⟨xp, hxp, hp1⟩ := exists_odd_den_eq_add_eight_mul hp8
   obtain ⟨xq, hxq, hq3⟩ := exists_odd_den_eq_add_eight_mul hq8
+  push_cast at hp1 hq3
   have h2 := (padicHilbertSymbol.two_mul_left_of_rat_one_three (p : ℚ) (q : ℚ) ⟨xp, hxp, hp1⟩
     ⟨xq, hxq, hq3⟩ (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 2 two_ne_zero * p))
     (Units.map (Rat.castHom ℚ_[2]).toMonoidHom (Units.mk0 (-2) (by norm_num) * p))
@@ -318,7 +309,7 @@ theorem exists_odd_prime_mem_quaternionRamifiedPrimes_inter {p q : ℚˣ} (hq0 :
     refine padicHilbertSymbol.neg_one_left_eq_one_of_rat hℓ2 (q : ℚ) _ rfl ?_
     rcases h18 with h1 | h3
     · exact Or.inl h1
-    · exact Or.inr (Int.not_odd_iff_even.1 fun ho => hn3 ⟨ho, h3⟩)
+    · exact Or.inr (Int.not_odd_iff_even.1 fun ho => hn3 ⟨ho, by rw [h3]⟩)
   have hmul : Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (Units.mk0 (-2) (by norm_num) * p) =
       Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (-1) *
         Units.map (Rat.castHom ℚ_[ℓ]).toMonoidHom (Units.mk0 2 two_ne_zero * p) := by
