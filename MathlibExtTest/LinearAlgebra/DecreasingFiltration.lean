@@ -39,6 +39,18 @@ example (F : DecreasingFiltration ℚ (Fin 2 → ℚ)) :
     (∃ i, F.Fil i = ⊥) ∧ ∃ i, F.Fil i = ⊤ :=
   ⟨F.exists_fil_eq_bot, F.exists_fil_eq_top⟩
 
+/-- Every vector lies in some step of a filtration, and only `0` lies in every step. -/
+example (F : DecreasingFiltration ℚ (Fin 2 → ℚ)) (v : Fin 2 → ℚ) :
+    (∃ i, v ∈ F.Fil i) ∧ ((∀ i, v ∈ F.Fil i) → v = 0) :=
+  ⟨F.exists_mem_fil v, F.eq_zero_of_forall_mem_fil⟩
+
+/-- The dimension of `Fin 2 → ℚ` is the sum of the dimensions of the graded pieces of any
+filtration, only finitely many of which are nonzero. -/
+example (F : DecreasingFiltration ℚ (Fin 2 → ℚ)) :
+    (Function.support fun i => finrank ℚ (F.gr i)).Finite ∧ ∑ᶠ i, finrank ℚ (F.gr i) = 2 := by
+  refine ⟨F.finite_support_finrank_gr, ?_⟩
+  rw [← F.finrank_eq_finsum_finrank_gr, Module.finrank_fin_fun]
+
 /-! ### A two-step filtration of `Fin 2 → ℚ` with jumps at `0` and `3` -/
 
 /-- The line in `Fin 2 → ℚ` spanned by the first standard basis vector. -/
