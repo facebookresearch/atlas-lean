@@ -16321,6 +16321,7 @@
   "MathlibExt/RingTheory/ProductRings": {"to": "RingTheory/ideals-and-constructions", "title": "Products of rings and fields"},
   "MathlibExt/RingTheory/RamificationInertia/HerbrandFunction": {"to": "RingTheory/ramification", "title": "Decomposition and inertia groups"},
   "MathlibExt/RingTheory/RamificationInertia/HerbrandPhi": {"to": "RingTheory/ramification", "title": "Decomposition and inertia groups"},
+  "MathlibExt/RingTheory/RamificationInertia/HerbrandPhiIG": {"to": "RingTheory/ramification", "title": "Decomposition and inertia groups"},
   "MathlibExt/RingTheory/RamificationInertia/InertiaDecompositionFields": {"to": "RingTheory/ramification", "title": "Decomposition and inertia groups"},
   "MathlibExt/RingTheory/RamificationInertia/LowerRamificationGroups": {"to": "RingTheory/ramification", "title": "Decomposition and inertia groups"},
   "MathlibExt/RingTheory/RamificationInertia/TameInertiaCharacter": {"to": "RingTheory/ramification", "title": "Decomposition and inertia groups"},

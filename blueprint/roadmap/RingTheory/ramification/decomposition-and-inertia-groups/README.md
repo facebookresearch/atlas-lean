@@ -30,3 +30,4 @@
 
 - [The function i_G of a finite Galois extension of local fields](the-function-i-g.md)
 - [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
+- [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)

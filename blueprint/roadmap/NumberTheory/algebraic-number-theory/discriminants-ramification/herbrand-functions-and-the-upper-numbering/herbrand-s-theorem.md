@@ -21,7 +21,7 @@ $s$ of $\delta$ with $m = i_G(s)$ maximal has $m < \infty$, which makes $H_{m-1}
 - [Ramification groups through a generator of the ring of integers](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-through-a-generator.md), for $s \in G_i \iff i_G(s) \ge i + 1$, which gives $i_G(t) \ge m$ for $t \in H_{m-1}$, and $s \in G_u \iff i_G(s) \ge u + 1$ for $L/K$ and for $K'/K$ in the last equivalences of the proof
 - [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for $H_{m-1} = G_{m-1} \cap H$, which gives $i_G(st) = \min\{i_G(t), m\}$ for $t \in H$ when $\delta \ne 1$ and $s$ is a preimage of $\delta$ with $m = i_G(s)$ maximal, and $i_H = i_G$ on $H$
 - [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $e' = e_{L/K'} = |H_0|$, the residue extension being separable
-- [The Herbrand function through i_G](the-herbrand-function-through-i-g.md), for $\varphi_{L/K'}$ through $i_H$, which gives $i_{G/H}(\delta) - 1 = \varphi_{L/K'}(i_G(s) - 1)$ (1.42)
+- [The Herbrand function through i_G](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function-through-i-g.md), for $\varphi_{L/K'}$ through $i_H$, which gives $i_{G/H}(\delta) - 1 = \varphi_{L/K'}(i_G(s) - 1)$ (1.42)
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\varphi_{L/K'}$ increasing, in the last equivalences of the proof
 
 ## Sources
