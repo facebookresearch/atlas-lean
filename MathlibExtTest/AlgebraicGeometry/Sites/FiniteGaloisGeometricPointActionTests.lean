@@ -12,6 +12,7 @@ import MathlibExt.AlgebraicGeometry.Sites.FieldGeometricStalkGaloisAction
 import MathlibExt.AlgebraicGeometry.Sites.FieldFiniteEtaleBasis
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.RingTheory.FinitePresentation
 meta import Mathlib.Tactic.NormNum
 
 /-!
@@ -31,6 +32,10 @@ set_option autoImplicit false
 namespace FiniteGaloisGeometricPointActionTests
 
 private instance : IsSepClosure ℝ ℂ := ⟨inferInstance, inferInstance⟩
+private instance : Algebra.Etale ℝ ℂ where
+  formallyEtale := Algebra.FormallyEtale.of_isSeparable ℝ ℂ
+  finitePresentation :=
+    (Algebra.FinitePresentation.of_finiteType (R := ℝ) (A := ℂ)).mp inferInstance
 private abbrev conjugation : Gal(ℂ/ℝ) := Complex.conjAe
 private abbrev finiteComplex := CommAlgCat.FiniteEtale.of ℝ ℂ
 private abbrev U := (fieldFiniteEtaleToEtale ℝ).obj (op finiteComplex)
@@ -43,11 +48,11 @@ private abbrev commonMapped :=
 private lemma mapped_eq_conjugate : commonMapped = ULift.up conjugatePoint := by
   apply ULift.ext
   apply Over.OverMorphism.ext
-  rw [fieldGaloisCommonFiberMap_left]
-  change Scheme.Spec.map (CommRingCat.ofHom conjugation.toRingHom) ≫
-      Scheme.Spec.map (𝟙 (CommRingCat.of ℂ)) =
-    Scheme.Spec.map (CommRingCat.ofHom conjugation.toRingHom)
-  rw [Scheme.Spec.map_id, Category.comp_id]
+  refine (fieldGaloisCommonFiberMap_left.{0, 1} ℝ ℂ conjugation U identityPoint).trans ?_
+  change Spec.map (CommRingCat.ofHom conjugation.toRingHom) ≫
+      Spec.map (𝟙 (CommRingCat.of ℂ)) =
+    Spec.map (CommRingCat.ofHom conjugation.toRingHom)
+  rw [Spec.map_id, Category.comp_id]
 
 private lemma points_distinct : identityPoint ≠ conjugatePoint := by
   intro h
@@ -81,7 +86,7 @@ example : ∃ (L : FiniteGaloisIntermediateField ℝ ℂ)
       (fieldGeometricPoint ℝ ℂ).fiber.map r (fieldFiniteGaloisPoint ℝ ℂ L) = conjugatePoint :=
   fieldFiniteGalois_refines_point ℝ ℂ U conjugatePoint
 
-private abbrev Q := integralSheaf.{0, 1} (Scheme.Spec (.of ℝ))
+private abbrev Q := integralSheaf.{0, 1} (Spec (.of ℝ))
 
 example : Continuous
     (fun p : Gal(ℂ/ℝ) × fieldGeometricStalkCarrier.{0, 1} ℝ ℂ Q => p.1 • p.2) :=
