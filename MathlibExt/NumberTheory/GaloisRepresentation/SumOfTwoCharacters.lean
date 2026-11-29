@@ -36,7 +36,9 @@ and proves
   roots of unity as `ζ ↦ ζ ^ p`. This is the representation of an Eisenstein series in
   Deligne–Serre's Remarque 6.2;
 * `Matrix.GeneralLinearGroup.isSemisimpleModule_asModule_of_diagonal`: a representation by
-  diagonal `2 × 2` matrices is semisimple.
+  diagonal `2 × 2` matrices is semisimple;
+* `Field.ellAdicCyclotomicCharacter_eq_natCast`: over any field `k`, `χ_ℓ(σ) = a` when `σ` acts on
+  the `ℓ`-power roots of unity as `ζ ↦ ζ ^ a`.
 
 ## References
 
@@ -49,6 +51,21 @@ and proves
 set_option autoImplicit false
 
 open Field
+
+namespace Field
+
+/-- **The `ℓ`-adic cyclotomic character from the action on roots of unity.** Let `k` be a field and
+`ℓ` a prime with `(ℓ : k) ≠ 0`. If `σ ∈ G_k` acts on every `ℓ`-power root of unity of the algebraic
+closure as `ζ ↦ ζ ^ a` for a natural number `a`, then `χ_ℓ(σ) = a`. -/
+theorem ellAdicCyclotomicCharacter_eq_natCast (k : Type*) [Field k] (ℓ : ℕ) [Fact ℓ.Prime]
+    (hℓ : (ℓ : k) ≠ 0) (σ : AlgebraicClosure k ≃ₐ[k] AlgebraicClosure k) {a : ℕ}
+    (h : ∀ (n : ℕ) (ζ : AlgebraicClosure k), ζ ^ ℓ ^ n = 1 → σ ζ = ζ ^ a) :
+    (ellAdicCyclotomicCharacter k ℓ σ : ℤ_[ℓ]) = a := by
+  refine (eq_ellAdicCyclotomicCharacter k ℓ hℓ σ a fun n ζ hζ => ?_).symm
+  rw [h n ζ hζ, map_natCast, ZMod.val_natCast]
+  exact pow_eq_pow_mod a hζ
+
+end Field
 
 namespace Matrix.GeneralLinearGroup
 
@@ -215,14 +232,6 @@ theorem galoisChar_apply_of_pow (ψ : DirichletCharacter K N) (σ : Qbar ≃ₐ[
   change (ψ.toUnitHom (galoisModN N σ) : K) = _
   rw [MulChar.coe_toUnitHom, ← hc]
 
--- `χ_ℓ(σ) = a` when `σ` acts on the `ℓ`-power roots of unity as `ζ ↦ ζ ^ a`.
-theorem ellAdicCyclotomicCharacter_eq_natCast (ℓ : ℕ) [Fact ℓ.Prime] (σ : Qbar ≃ₐ[ℚ] Qbar)
-    {a : ℕ} (h : ∀ (n : ℕ) (ζ : Qbar), ζ ^ ℓ ^ n = 1 → σ ζ = ζ ^ a) :
-    (ellAdicCyclotomicCharacter ℚ ℓ σ : ℤ_[ℓ]) = a := by
-  refine (eq_ellAdicCyclotomicCharacter ℚ ℓ (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero) σ
-    a fun n ζ hζ => ?_).symm
-  rw [h n ζ hζ, map_natCast, ZMod.val_natCast, pow_mod_of_pow_eq_one hζ]
-
 -- The `ℓ`-adic cyclotomic character `χ_ℓ`, on `Gal(ℚ̄/ℚ)`.
 noncomputable def cyclotomicChar (ℓ : ℕ) [Fact ℓ.Prime] : (Qbar ≃ₐ[ℚ] Qbar) →* ℤ_[ℓ]ˣ where
   toFun σ := ellAdicCyclotomicCharacter ℚ ℓ σ
@@ -271,7 +280,8 @@ theorem trace_det_sumRep (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ
       ((Nat.coprime_primes hp (Fact.out : ℓ.Prime)).2 hpℓ)) hζ
   have h1 := galoisChar_apply_of_pow ψ σ hN
   have h2 := galoisChar_apply_of_pow ψ' σ hN
-  have h3 : (cyclotomicChar ℓ σ : ℤ_[ℓ]) = p := ellAdicCyclotomicCharacter_eq_natCast ℓ σ hℓ
+  have h3 : (cyclotomicChar ℓ σ : ℤ_[ℓ]) = p := ellAdicCyclotomicCharacter_eq_natCast ℚ ℓ
+    (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero) σ hℓ
   rw [coe_sumRep, Matrix.trace_diagonal, Matrix.det_diagonal, Fin.sum_univ_two,
     Fin.prod_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -294,7 +304,8 @@ theorem sumRep_eq_one (ψ ψ' : DirichletCharacter K N) (ι : K →+* E) (ℓ : 
       ((Nat.coprime_primes hp (Fact.out : ℓ.Prime)).2 hpℓ)) hζ
   have h1 := galoisChar_apply_of_pow ψ σ hN
   have h2 := galoisChar_apply_of_pow ψ' σ hN
-  have h3 : (cyclotomicChar ℓ σ : ℤ_[ℓ]) = (1 : ℕ) := ellAdicCyclotomicCharacter_eq_natCast ℓ σ hℓ
+  have h3 : (cyclotomicChar ℓ σ : ℤ_[ℓ]) = (1 : ℕ) := ellAdicCyclotomicCharacter_eq_natCast ℚ ℓ
+    (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero) σ hℓ
   refine Units.ext ?_
   rw [coe_sumRep, h1, h2, h3]
   simp only [Nat.cast_one, map_one, one_pow, mul_one, Units.val_one]
