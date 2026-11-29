@@ -83,7 +83,7 @@ example : α.hom 3 (by omega) = β.hom 3 (by omega) :=
 example : (α.hom 3 (by omega)).f (-4) = (β.hom 3 (by omega)).f (-4) :=
   α.hom_f_eq_at_later_page β (-1) (by omega) firstEqual 3 (by omega) (-4)
 
-example : ((β.hom 3 (by omega)).f (-4)).hom (1 : ℤ) = 2 := by
+example : ((β.hom 3 (by omega)).f (-4)).hom (1 : ℤ) = (2 : ℤ) := by
   have he := α.hom_f_eq_at_later_page β (-1) (by omega) firstEqual 3 (by omega) (-4)
   rw [← he]
   change (1 : ℤ) + 1 = 2
