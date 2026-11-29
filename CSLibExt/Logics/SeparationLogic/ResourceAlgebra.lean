@@ -16,8 +16,7 @@ public import Mathlib.Algebra.Group.WithOne.Defs
 
 Composition is a total commutative semigroup operation, even on invalid resources.
 The algebra uses semigroup divisibility for extension and `WithOne` for the
-partial core and optional frames. A partial commutative monoid gives a resource
-algebra by adjoining an absorbing invalid element to totalize its composition.
+partial core and optional frames.
 
 ## References
 
@@ -61,62 +60,19 @@ namespace ResourceAlgebra
 
 variable {M : Type*}
 
+/-- **Composition of a constructed resource algebra.** For a commutative semigroup and
+validity and core data satisfying the resource-algebra laws, `ResourceAlgebra.mk` uses the
+supplied semigroup's multiplication as its composition. -/
+theorem mul_mk [CommSemigroup M] {valid : M → Prop} {core : M → WithOne M}
+    {hcore_mul hcore_idem hcore_mono hvalid_mul_left} (a b : M) :
+    (ResourceAlgebra.mk valid core hcore_mul hcore_idem hcore_mono hvalid_mul_left).mul a b =
+      a * b := rfl
+
 /-- **Validity descends along extension.** In a resource algebra, if `a ∣ b` and `b` is valid,
 then `a` is valid. -/
 theorem valid_of_dvd [ResourceAlgebra M] {a b : M} (h : a ∣ b) (hb : Valid b) : Valid a := by
   obtain ⟨c, rfl⟩ := exists_eq_mul_right_of_dvd h
   exact valid_mul_left (b := c) hb
-
-/-- **Total core in the presence of a core-fixed identity.** In a resource algebra with a left
-identity `e` and `pcore e = ↑e`, each `a` has a core in the carrier that extends `e`. The identity
-need not be valid for this conclusion. -/
-theorem exists_pcore_of_unit [ResourceAlgebra M] {e : M} (he : ∀ a : M, e * a = a)
-    (hc : pcore e = ↑e) (a : M) : ∃ c : M, pcore a = ↑c ∧ e ∣ c :=
-  pcore_mono hc (Dvd.intro a (he a))
-
-/-- **Totalization of a partial commutative monoid.** Suppose `op` is a commutative
-`Option`-valued operation on `M`, has a left unit `e`, and is associative with undefined
-intermediate products propagated by `Option.bind`. There is a resource algebra on `Option M`
-whose product on `some a` and `some b` is `op a b`, whose new element `none` is absorbing and
-is the only invalid element, and whose unit and constant core are both `some e` (the latter
-embedded into `WithOne (Option M)`). -/
-theorem exists_of_partialCommMonoid (op : M → M → Option M) (e : M)
-    (unit : ∀ a, op e a = some a)
-    (comm : ∀ a b, op a b = op b a)
-    (assoc : ∀ a b c, (op a b).bind (fun ab => op ab c) = (op b c).bind (op a)) :
-    ∃ R : ResourceAlgebra (Option M),
-      (∀ a b, R.mul (some a) (some b) = op a b) ∧
-      (∀ a, R.mul none a = none) ∧
-      (∀ a, R.Valid a ↔ a.isSome) ∧
-      (∀ a, R.mul (some e) a = a) ∧
-      (∀ a, R.pcore a = ↑(some e)) := by
-  let mul (a b : Option M) := a.bind fun a => b.bind (op a)
-  have hunit (a) : mul (some e) a = a := by
-    cases a with
-    | none => rfl
-    | some a => exact unit a
-  let R : ResourceAlgebra (Option M) :=
-    { mul := mul
-      mul_assoc := by
-        intro a b c
-        cases a <;> cases b <;> cases c <;>
-          first | rfl | apply Option.bind_fun_none | apply assoc
-      mul_comm := by
-        intro a b
-        cases a <;> cases b <;> first | rfl | apply comm
-      Valid := fun a => a.isSome
-      pcore := fun _ => ↑(some e)
-      pcore_mul := by
-        intro a c hc
-        obtain rfl := WithOne.coe_injective hc.symm
-        exact hunit a
-      pcore_idem := fun {_ _} hc => hc
-      pcore_mono := by
-        intro a b c hc _
-        obtain rfl := WithOne.coe_injective hc.symm
-        exact ⟨some e, rfl, some e, (hunit (some e)).symm⟩
-      valid_mul_left := fun h => Option.isSome_of_isSome_bind h }
-  exact ⟨R, fun _ _ => rfl, fun _ => rfl, fun _ => Iff.rfl, hunit, fun _ => rfl⟩
 
 end ResourceAlgebra
 
