@@ -23,6 +23,11 @@ has bound zero.
 
 ## References
 
+* Peter Auer and Claudio Gentile, *Adaptive and self-confident on-line learning algorithms*,
+  COLT 2000, Lemma 7; and Peter Auer, Nicolò Cesa-Bianchi and Claudio Gentile, *Adaptive and
+  self-confident on-line learning algorithms*, Journal of Computer and System Sciences 64(1)
+  (2002), pp. 48–75, Lemma 3.5. These give the shifted bound, including the zero-denominator
+  convention; Duchi, Hazan and Singer credit this source.
 * Francesco Orabona, *A Modern Introduction to Online Learning*, lecture notes (2019),
   [arXiv:1912.13213v1](https://arxiv.org/abs/1912.13213v1), §4.2.1, Lemma 4.13 and its
   square-root application on pp. 28–29. The theorem below retains the initial offset in the
