@@ -11,7 +11,11 @@ with at most a simple pole at $s = 1$, present exactly when $\langle f, g \rangl
 times the Petersson product $\langle f, g \rangle$. The argument uses only the invariance of $f \overline{g} y^k$ under
 $\Gamma_0(N)$, which also holds for two forms with a common character, as the remarks on the steps explain.
 
+- [Absolute convergence of the Eisenstein series of Γ₀(N)](absolute-convergence-of-the-eisenstein-series-of-gamma0.md)
+- [Unfolding against the Eisenstein series of Γ₀(N)](unfolding-against-the-eisenstein-series-of-gamma0.md)
+- [Rankin's integral over the strip](rankin-integral-over-the-strip.md)
 - [Rankin's unfolding identity on Γ₀(N)](rankin-unfolding-identity.md)
 - [The Eisenstein series of Γ₀(N) at the cusp ∞ through Epstein zeta functions](eisenstein-series-of-gamma0-via-epstein-zeta.md)
+- [Continuation of the Eisenstein series of Γ₀(N) at the cusp ∞](continuation-of-the-eisenstein-series-of-gamma0.md)
 - [Rankin's theorem on the convolution of two cusp forms on Γ₀(N)](rankin-selberg-convolution-continuation.md)
 - [Rankin–Selberg series of a primitive form](rankin-selberg-series-of-a-primitive-form.md)

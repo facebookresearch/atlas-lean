@@ -29,7 +29,8 @@ cusp forms of even weight $k$ for $\Gamma_0(N)$ and in terms of his absolute Pet
 $\langle f, g \rangle$ (§1, pp. 298–299), and as Li recalls it for two forms in $C_1(M, 1)$ (§4). The displayed identity comes from
 multiplying the [unfolding identity](rankin-unfolding-identity.md) by
 $2\pi^{-s}\Gamma(s)\zeta_N(2s)$ and substituting the expression of $\zeta_N(2s) E_N(z, s)$
-[through Epstein zeta functions](eisenstein-series-of-gamma0-via-epstein-zeta.md). The residues of $\Lambda(w, s)$, $1$ at
+[through Epstein zeta functions](eisenstein-series-of-gamma0-via-epstein-zeta.md), with its
+[continuation](continuation-of-the-eisenstein-series-of-gamma0.md). The residues of $\Lambda(w, s)$, $1$ at
 $s = 1$ and $-1$ at $s = 0$, do not depend on $w$, which gives the residues of the integrals and, with
 $\sum_{d \mid N} \mu(d)/d = \varphi(N)/N$, the residue of $L_{f,g}$ at $s = 1$. Since $1/(\Gamma(s)\Gamma(s+k-1))$ is entire and
 vanishes at $s = 0$, $L_{f,g}$ has no other pole. For $g = f \ne 0$, $\langle f, f \rangle > 0$, so the pole is there and its
@@ -55,7 +56,7 @@ $s = k$ as its only pole (Démonstration 5.2).
 ## Proof depends on
 
 - [Rankin's unfolding identity on Γ₀(N)](rankin-unfolding-identity.md), for the integral of $f \overline{g} y^k E_N(z, s)$ on $\operatorname{Re}(s) > 1$
-- [The Eisenstein series of Γ₀(N) at the cusp ∞ through Epstein zeta functions](eisenstein-series-of-gamma0-via-epstein-zeta.md), for $2\pi^{-s}\Gamma(s)\zeta_N(2s)E_N(z, s)$ in terms of the $\Lambda(Nz/d, s)$
+- [Continuation of the Eisenstein series of Γ₀(N) at the cusp ∞](continuation-of-the-eisenstein-series-of-gamma0.md), for $2\pi^{-s}\Gamma(s)\zeta_N(2s)E_N(z, s)$ in terms of the $\Lambda(Nz/d, s)$
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for the poles of $\Lambda(w, s)$ at $s = 1$ and $s = 0$, of residues $1$ and $-1$
 
 ## Expansion
