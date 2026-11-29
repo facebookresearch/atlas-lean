@@ -22,6 +22,7 @@
 - [Sampled registers and polling drivers](sampled-registers-and-polling-drivers/README.md)
 - [Iterated Immediate Snapshot and Set Agreement](iterated-immediate-snapshot-and-set-agreement/README.md)
 - [Shared-Memory Synchronization](shared-memory-synchronization/README.md)
+- [Concurrent program verification](concurrent-program-verification/README.md)
 - [Process states in shared-memory executions](status.md)
 - [Classifying a process as running or halted](local-status.md)
 - [Shared-memory configurations](configuration.md)
