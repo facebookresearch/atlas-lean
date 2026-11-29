@@ -19,15 +19,25 @@ $f_{n+1}(x_{n+1}) = x_n - y_n$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+This node is still to be broken down. Its counterparts, for towers indexed from $0$, are
+`LimOne.limOne`, the cokernel of the map of 2, `LimOne.differenceMap`, whose kernel
+`LimOne.mem_ker_differenceMap_iff` identifies with the compatible families, and
+`LimOne.subsingleton_limOne`, the triviality of that cokernel when every transition map is
+surjective, through the surjectivity of the map, `LimOne.differenceMap_surjective`; they are in
+`MathlibExt/Algebra/Homology/LimOne.lean`, after Lemma 15.88.1, items (2) and (3). A good expansion
+states and links:
 
-- that Mittag-Leffler systems are acyclic for $\varprojlim$, from the vanishing of the first
-  derived functor on them (the proof of Lemma 15.88.1, through Homology, Lemma 12.31.3, and Derived
-  Categories, Lemma 13.15.6);
-- the embedding of an inverse system into the Mittag-Leffler system
-  $B_n = A_n \oplus A_{n-1} \oplus \dots \oplus A_1$, with transition maps the projections, and the
-  short exact sequence $0 \to (A_n) \to (B_n) \to (C_n) \to 0$ with
-  $C_n = A_{n-1} \oplus \dots \oplus A_1$, which give 1 and 2;
+- the identification of $R\varprojlim A_n$ with the complex of 2, that is, of $R^1\varprojlim A_n$
+  with `LimOne.limOne` and of $\varprojlim A_n$ with the kernel of `LimOne.differenceMap`, together
+  with $R^p\varprojlim A_n = 0$ for $p \ge 2$, which is 1: systems with surjective transition maps,
+  which are Mittag-Leffler, are right acyclic for $\varprojlim$ (the proof of Lemma 15.88.1, through
+  Homology, Lemma 12.31.3, and Derived Categories, Lemma 13.15.6), and $(A_n)$ is the kernel in the
+  short exact sequence $0 \to (A_n) \to (B_n) \to (C_n) \to 0$ of that proof, with
+  $B_n = A_n \oplus A_{n-1} \oplus \dots \oplus A_1$ and $C_n = A_{n-1} \oplus \dots \oplus A_1$ and
+  the projections as transition maps; for surjective transition maps, 3 is then
+  `LimOne.subsingleton_limOne`;
+- 3 for Mittag-Leffler systems in general, which the same proof gives, a generality that the
+  computation of first pro-étale cohomology in this folder does not use;
 - the extension of $R\varprojlim$ to the unbounded derived category (Derived Categories, Lemma
   13.32.2).
 

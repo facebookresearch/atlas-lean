@@ -82,6 +82,8 @@ class has exact order $n$.
   for $\pi_1(V, P)$ and the identification of $H^1$ with homomorphisms from it
 - [Kummer Exactness](../../not-yet-classified/small-etale-torsion-coefficients/kummer-exactness.md), for
   the Kummer sequence on the small étale site and its exactness
+- [The first étale cohomology of the multiplicative group is the Picard group](etale-cohomology-of-the-multiplicative-group.md),
+  for $H^1(V_{\mathrm{et}}, \mathbb{G}_m) = \operatorname{Pic}(V)$ in 2
 
 ## Proof depends on
 

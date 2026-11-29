@@ -60,6 +60,9 @@ naturality in $M$.
   for $\pi_1(X, \bar x)$ as the automorphism group of the fibre functor
 - [Fibre Automorphism Topology](../../not-yet-classified/etale-fibre-frobenius/fibre-automorphism-topology.md),
   for the profinite topology on $\pi_1(X, \bar x)$
+- [Torsors under a finite group and first étale cohomology](etale-torsors-and-first-cohomology.md),
+  for $M$-torsors, represented by finite étale coverings with an action of $M$, and their classes in
+  $H^1(X_{\mathrm{et}}, M)$ (its items 1 and 2)
 
 ## Proof depends on
 
