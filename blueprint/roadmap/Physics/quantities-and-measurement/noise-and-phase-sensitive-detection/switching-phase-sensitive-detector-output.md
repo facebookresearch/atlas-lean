@@ -31,5 +31,5 @@ By periodicity the average over $N$ periods equals the average over one. On one 
 
 ## Sources
 
-- University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Appendix D: the Phase Sensitive (Lock-In) Detector* (Low Light Signal Measurements), [lab page](http://experimentationlab.berkeley.edu/node/99): the switching detector and its output $(2V_0/\pi)\cos\phi$.
+- University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Appendix D: the Phase Sensitive (Lock-In) Detector* (Low Light Signal Measurements), [lab page](https://experimentationlab.berkeley.edu/appendices/LLS-Appendix-D-the-Phase-Sensitive-Lock-In-Detector/): the switching detector and its output $(2V_0/\pi)\cos\phi$.
 - University of California, Berkeley, Physics 111B Experimentation Lab, [course site](http://experimentationlab.berkeley.edu/): course goals and manual appendices on noise and lock-in detection.

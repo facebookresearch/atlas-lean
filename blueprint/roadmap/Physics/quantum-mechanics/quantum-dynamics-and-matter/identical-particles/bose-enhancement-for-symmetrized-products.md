@@ -2,7 +2,7 @@
 
 For $n$ bosons in mutually orthogonal one-particle states, the probability that all are found in one common state is $n!$ times what the same product of one-particle probabilities gives for distinguishable particles, and adding one more boson multiplies it by $n+1$ times that boson's own probability.
 
-**Theorem.** Let $\mathcal H$, $\mathcal H^{\otimes n}$ and the permutation operators $P_\sigma$ be as for antisymmetrized products, and let
+**Theorem.** Let $\mathcal H$ be a complex inner product space, $n\ge1$, and let $\mathcal H^{\otimes n}$ with its product inner product and the permutation operators $P_\sigma$ be as on [the antisymmetrized-products page](antisymmetrized-products-and-the-exclusion-principle.md). Let
 
 $$
 \mathcal S_n=\frac1{n!}\sum_\sigma P_\sigma .
@@ -26,15 +26,15 @@ Feynman argues that the amplitude for $n$ bosons to end in the same state carrie
 
 ## Depends on
 
-None.
+- [Antisymmetrized products and the exclusion principle](antisymmetrized-products-and-the-exclusion-principle.md)
 
 ## Proof depends on
 
-None.
+- [Antisymmetrized products and the exclusion principle](antisymmetrized-products-and-the-exclusion-principle.md)
 
 ## Expansion
 
-As for the antisymmetrizer, the $P_\sigma$ are unitary and form a representation of the symmetric group, so $\mathcal S_n^*=\mathcal S_n=\mathcal S_n^2$ and $\|\mathcal S_nx\|^2=\langle x,\mathcal S_nx\rangle=\frac1{n!}\sum_\sigma\prod_i\langle\psi_i,\psi_{\sigma^{-1}(i)}\rangle$, which is the permanent divided by $n!$. For an orthonormal family the Gram matrix is the identity, whose permanent is $1$. Since $\mathcal S_ne^{\otimes n}=e^{\otimes n}$, $\langle e^{\otimes n},\mathcal S_nx\rangle=\langle\mathcal S_ne^{\otimes n},x\rangle=\prod_i\langle e,\psi_i\rangle$, and the remaining identities are arithmetic. The permanent is `Matrix.permanent` in pinned Mathlib.
+As for the antisymmetrizer, the $P_\sigma$ are unitary and form a representation of the symmetric group, so $\mathcal S_n^*=\mathcal S_n=\mathcal S_n^2$ and $\|\mathcal S_nx\|^2=\langle x,\mathcal S_nx\rangle=\frac1{n!}\sum_\sigma\prod_i\langle\psi_i,\psi_{\sigma^{-1}(i)}\rangle$, which is the permanent divided by $n!$. For an orthonormal family the Gram matrix is the identity, whose permanent is $1$. Since $\mathcal S_ne^{\otimes n}=e^{\otimes n}$, $\langle e^{\otimes n},\mathcal S_nx\rangle=\langle\mathcal S_ne^{\otimes n},x\rangle=\prod_i\langle e,\psi_i\rangle$, and the remaining identities are arithmetic.
 
 ## Sources
 

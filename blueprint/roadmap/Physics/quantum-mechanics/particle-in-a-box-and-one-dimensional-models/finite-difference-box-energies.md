@@ -22,7 +22,7 @@ and these $N$ eigenvalues are distinct and are all the eigenvalues of $H_N$;
 2. $0 < E^{(N)}_k < E_k$;
 3. $1 - E^{(N)}_k/E_k \le \dfrac{(k\pi)^2}{12(N+1)^2}$, so for each fixed $k$, $E^{(N)}_k \to E_k$ as $N \to \infty$.
 
-The grid eigenvectors are the exact eigenfunctions $\sin(k\pi x/L)$ sampled at the grid points. Accuracy degrades with $k$: for the top level, $E^{(N)}_N/E_N \to 4/\pi^2$ as $N \to \infty$.
+Part 1 is the specialization of the [Hückel path eigenvectors](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-path-eigenvector.md) and of the [distinctness of the Hückel path eigenvalues](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-path-eigenvalues-distinct.md) to $n = N$, $\alpha = \hbar^2/(mh^2)$ and $\beta = -\hbar^2/(2mh^2)\ne0$, since then $H_N$ is the Hückel matrix of the path and $\alpha+2\beta\cos(k\pi/(N+1)) = E^{(N)}_k$. The grid eigenvectors are the exact eigenfunctions $\sin(k\pi x/L)$ sampled at the grid points. Accuracy degrades with $k$: for the top level, $E^{(N)}_N/E_N \to 4/\pi^2$ as $N \to \infty$.
 
 ## Depends on
 
@@ -31,6 +31,8 @@ The grid eigenvectors are the exact eigenfunctions $\sin(k\pi x/L)$ sampled at t
 ## Proof depends on
 
 - [Particle-in-a-box energy levels](box-energy.md)
+- [Hückel eigenvectors of a path graph](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-path-eigenvector.md)
+- [Hückel path eigenvalues are distinct](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-path-eigenvalues-distinct.md)
 
 ## Expansion
 
