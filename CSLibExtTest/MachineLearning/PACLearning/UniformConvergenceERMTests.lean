@@ -402,11 +402,13 @@ example : (Set.univ : ConceptClass ℕ Bool).Infinite ∧
 #print axioms risk_le_add_of_isRepresentative_isERM
 #print axioms risk_le_approximationError_add_of_isRepresentative_isERM
 #print axioms measure_nonRepresentative_le_of_isUniformConvergenceBound
+#print axioms erm_failure_measure_le_of_isUniformConvergenceBound_zeroOneLoss
 #print axioms isPACLearnerFor_of_isUniformConvergenceBound_zeroOneLoss
 #print axioms exists_isERM_zeroOneLoss
 #print axioms exists_isERMLearner_zeroOneLoss
 #print axioms isPACLearnable_of_hasUniformConvergence_zeroOneLoss
 #print axioms sampleComplexity_le_max_one_of_isUniformConvergenceBound
+#print axioms erm_failure_bound_of_isUniformConvergenceBound
 #print axioms isAgnosticPACLearnerFor_of_isUniformConvergenceBound
 
 end CSLibExtTest.MachineLearning.PACLearning
