@@ -17,8 +17,10 @@ import all CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace
 Slice facts for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
 `edgeY` values on a diagonal edge and its vertical-edge totalization,
 segment membership cases (including outside the abscissa range and a
-reversed edge), and slice-frontier finiteness plus slice membership checks
-at `x = 1` on the slanted-triangle workspace. Fixtures come from the
+reversed edge), slice-frontier finiteness plus slice membership checks
+at `x = 1` on the slanted-triangle workspace, and crossing-edge lists,
+`affineEdge` values, and slab-trapezoid carriers on the same fixture.
+Fixtures come from the
 `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace` test module.
 -/
 
@@ -174,6 +176,30 @@ theorem test_crossingEdges_slant :
   simp only [List.filter_cons, List.filter_nil]
   rw [ite_eq_left (decide_eq_true h1), ite_eq_right n2,
     ite_eq_left (decide_eq_true h3)]
+
+/-- Crossing edges at a vertex abscissa use open ranges: at `x = 3` only the
+long edge crosses. -/
+theorem test_crossingEdges_slant_at_vertex :
+    crossingEdges slantTriWorkspace 3 = [(slC, slA)] := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have h1 : ¬((slA 0 < (3 : ℝ) ∧ (3 : ℝ) < slB 0) ∨ slB 0 < 3 ∧ 3 < slA 0) := by
+    norm_num [slA_x, slB_x]
+  have h2 : ¬((slB 0 < (3 : ℝ) ∧ (3 : ℝ) < slC 0) ∨ slC 0 < 3 ∧ 3 < slB 0) := by
+    norm_num [slB_x, slC_x]
+  have h3 : (slC 0 < (3 : ℝ) ∧ (3 : ℝ) < slA 0) ∨ slA 0 < 3 ∧ 3 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  have n1 : ¬(decide
+      ((slA 0 < (3 : ℝ) ∧ (3 : ℝ) < slB 0) ∨ slB 0 < 3 ∧ 3 < slA 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h1
+  have n2 : ¬(decide
+      ((slB 0 < (3 : ℝ) ∧ (3 : ℝ) < slC 0) ∨ slC 0 < 3 ∧ 3 < slB 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h2
+  rw [crossingEdges, hedges]
+  simp only [List.filter_cons, List.filter_nil]
+  rw [ite_eq_right n1, ite_eq_right n2, ite_eq_left (decide_eq_true h3)]
 
 /-- `affineEdge` values on the slant edge. -/
 theorem test_affineEdge_slant :
