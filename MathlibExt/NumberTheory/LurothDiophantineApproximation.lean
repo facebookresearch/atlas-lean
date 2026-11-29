@@ -114,6 +114,15 @@ public def lurothWellApproximableSet (ψ : ℕ → ℝ) : Set ℝ :=
     |x - lurothConvergent (lurothDigitSeq x) n| <
       ψ (lurothDenominator (lurothDigitSeq x) n) / lurothDenominator (lurothDigitSeq x) n}
 
+/- **Membership in the Lüroth well approximable set.** A real number belongs to `L(ψ)` precisely
+when it is in `(0, 1]` and the approximation inequality holds for infinitely many indices. -/
+public theorem mem_lurothWellApproximableSet_iff {ψ : ℕ → ℝ} {x : ℝ} :
+    x ∈ lurothWellApproximableSet ψ ↔
+      x ∈ Set.Ioc 0 1 ∧ ∃ᶠ n in atTop,
+        |x - lurothConvergent (lurothDigitSeq x) n| <
+          ψ (lurothDenominator (lurothDigitSeq x) n) / lurothDenominator (lurothDigitSeq x) n :=
+  Iff.rfl
+
 /-- **Lüroth well approximable numbers lie in $(0, 1]$.** For every function $\psi$ from the
 natural numbers to the reals, the set $L(\psi)$ of Lüroth $\psi$-well approximable numbers is
 contained in $(0, 1]$.
@@ -137,6 +146,15 @@ public def lurothTripleSet : Set (ℚ × ℕ × ℕ) :=
   {t | ∃ y ∈ Set.Ioc (0 : ℝ) 1, ∃ n,
     t = (lurothConvergent (lurothDigitSeq y) n, lurothDenominator (lurothDigitSeq y) n,
       lurothDigitSeq y n)}
+
+/- **Membership in the Lüroth triple set.** A triple belongs to `lurothTripleSet` precisely when
+its entries are the convergent, denominator and last digit at a common index for some point
+in `(0, 1]`. -/
+public theorem mem_lurothTripleSet_iff {t : ℚ × ℕ × ℕ} :
+    t ∈ lurothTripleSet ↔ ∃ y ∈ Set.Ioc (0 : ℝ) 1, ∃ n,
+      t = (lurothConvergent (lurothDigitSeq y) n, lurothDenominator (lurothDigitSeq y) n,
+        lurothDigitSeq y n) :=
+  Iff.rfl
 
 end
 
@@ -176,9 +194,14 @@ private theorem digit_and_map_of_mem_digitInterval {z : ℝ} {d : ℕ} (hd : 1 <
   rw [lurothMap, hdigit]
   field_simp [hd0.ne']
 
--- At each step the scaled remainder lies in (0, 1] exactly on the corresponding branch.
--- Keep the iterate as part of the induction invariant to identify the next digit.
-private theorem triple_eq_of_scaled_remainder {x y : ℝ} (hx : x ∈ Set.Ioc 0 1)
+/-- **Recognising a Lüroth convergent triple.** For `x` and `y` in `(0, 1]`, suppose the
+remainder of `x` from the convergent of `y` at index `n`, scaled by the denominator times
+one less than the last digit, lies in `(0, 1]`. Then the two points have the same convergent,
+denominator and last digit at index `n`.
+
+Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
+Properties and Conjectures*, INTEGERS 26 (2026), Article A45, proof of Proposition 4. -/
+public theorem triple_eq_of_scaled_remainder {x y : ℝ} (hx : x ∈ Set.Ioc 0 1)
     (hy : y ∈ Set.Ioc 0 1) (n : ℕ)
     (h : (((lurothDigitSeq y n : ℝ) - 1) * lurothDenominator (lurothDigitSeq y) n) *
       (x - lurothConvergent (lurothDigitSeq y) n) ∈ Set.Ioc 0 1) :
@@ -338,7 +361,9 @@ private theorem approximationFunction_lowerOrder (τ : ℝ) (hτ : 0 ≤ τ) :
       (neg_le_neg (Real.log_le_log (approximationFunction_bounds τ hτ q).1 hψ))
       (Real.log_pos hq').le)
 
-private theorem denominator_pos {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
+/-- **Positivity of Lüroth convergent denominators.** For every real number `x` in `(0, 1]`,
+the denominator of its Lüroth convergent at any index `n` is positive. -/
+public theorem denominator_pos {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
     0 < lurothDenominator (lurothDigitSeq x) n := by
   by_contra! h
   have hz := Nat.eq_zero_of_le_zero h
