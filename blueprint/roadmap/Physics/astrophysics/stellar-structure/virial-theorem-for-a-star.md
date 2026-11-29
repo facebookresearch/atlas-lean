@@ -33,7 +33,7 @@ None.
 
 ## Expansion
 
-Multiply hydrostatic equilibrium by $4\pi r^3$ and integrate over $[0, R]$. Integration by parts gives $\int_0^R 4\pi r^3\,dP = [4\pi r^3 P]_0^R - 3\int_0^R 4\pi r^2 P\,dr = -3\int_V P\,dV$, since $P(R) = 0$; the right-hand side is $-\int_0^R G m\,4\pi r\rho\,dr = E_{\mathrm{gr}}$. $E_{\mathrm{gr}} < 0$ because the integrand is nonnegative and positive near $R$. Part 2 substitutes $P = (\gamma - 1)\rho u$.
+Multiply hydrostatic equilibrium by $4\pi r^3$ and integrate over $[0, R]$. Integration by parts gives $\int_0^R 4\pi r^3\,dP = [4\pi r^3 P]_0^R - 3\int_0^R 4\pi r^2 P\,dr = -3\int_V P\,dV$, since $P(R) = 0$; the right-hand side is $-\int_0^R G m\,4\pi r\rho\,dr = E_{\mathrm{gr}}$. Since $M>0$ and $\rho$ is continuous and nonnegative, $\rho>0$ on some interval $(a,b)\subset(0,R)$. For $a<r<b$, the mass between $a$ and $r$ is positive, so $m(r)>0$. Thus $4\pi Gm(r)r\rho(r)$ is nonnegative everywhere and strictly positive on $(a,b)$, giving $E_{\mathrm{gr}}<0$ even if the outer layers have zero density. Part 2 substitutes $P = (\gamma - 1)\rho u$.
 
 ## Sources
 
