@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Portions of this file are adapted from
-`ZInQKernel/Contrib/OneProof/Ms7TS/Reduction.lean`
-(https://github.com/Deicyde/diophantine-z-q), compared with the source file at commit
+`ZInQKernel/Contrib/OneProof/Ms7TS/Reduction.lean` and
+`ZInQKernel/Contrib/OneProof/Ms7HK/TwoTorsionCore.lean`
+(https://github.com/Deicyde/diophantine-z-q), compared with the source files at commit
 `da12dc6bb96c11475f537fada92c3ed37f178376`.
 Copyright 2026 the contributors to Deicyde/diophantine-z-q.
 Licensed under the Apache License, Version 2.0.
