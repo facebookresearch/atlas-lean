@@ -213,8 +213,8 @@ theorem scalarMeasure_variation_univ_le (E : ProjectionValuedMeasure X H) (g h :
 /-- **Finite variation of PVM coefficient measures.** Let `X` be a measurable space and `H` a
 complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
 countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient measures.
-for `g,h ∈ H`, the positive measure `|μ_(g,h)|` is finite, with total mass at most
-`‖g‖‖h‖`. -/
+for `g,h ∈ H`, the positive measure `|μ_(g,h)|` is finite, by
+`scalarMeasure_variation_univ_le`. -/
 noncomputable instance instIsFiniteMeasureVariationScalarMeasure
     (E : ProjectionValuedMeasure X H) (g h : H) :
     IsFiniteMeasure (E.scalarMeasure g h).variation where

@@ -24,13 +24,14 @@ import MathlibExt.Algebra.Star.StarProjection.FiniteSum
 # Projection-valued measures on complex Hilbert spaces
 
 For a measurable space `X` and complete complex Hilbert space `H`, a PVM assigns to each
-measurable set `s` an orthogonal projection `E(s)` on `H`. It satisfies `E(∅)=0`, `E(X)=I`,
-`E(s∩t)=E(s)E(t)`, and `Σ_n E(s_n)h=E(⋃n s_n)h` in the Hilbert norm whenever the measurable sets
-`s_n` are pairwise disjoint. Nonmeasurable sets are assigned zero.
+measurable set `s` an orthogonal projection `E(s)` on `H`. It satisfies `E(∅)=0`, `E(X)=I`, and
+`E(s∩t)=E(s)E(t)` for measurable `s,t`. For pairwise disjoint measurable sets `s_n`,
+`Σ_n E(s_n)h=E(⋃n s_n)h` in the Hilbert norm. Nonmeasurable sets are assigned zero.
 
-For fixed `h`, the map `s ↦ E(s)h` is an `H`-valued vector measure. Disjoint sets yield
-orthogonal projection ranges, complements give `E(sᶜ)=I-E(s)`, and measurable inclusion gives
-the projection order. Operator-norm countable additivity is not imposed.
+For fixed `h`, the map `s ↦ E(s)h` is an `H`-valued vector measure. Disjoint measurable sets
+have orthogonal projection ranges. For measurable `s`, complements give `E(sᶜ)=I-E(s)`,
+and measurable inclusion gives the projection order. Operator-norm countable additivity
+is not imposed.
 
 A countable family of pairwise orthogonal projections sums strongly to the orthogonal projection
 onto the closed span of all their ranges.
@@ -52,14 +53,15 @@ variable [MeasurableSpace X]
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- **Projection-valued measure with strong countable additivity.** Let `X` be a measurable
-space and `H` a complete complex Hilbert space. a PVM sends measurable sets to orthogonal
-projections, satisfies `E(∅)=0`, `E(X)=I`, `E(s∩t)=E(s)E(t)` and `Σ_n E(s_n)h=E(⋃n s_n)h`
-in norm for disjoint measurable `s_n`. Nonmeasurable sets have value zero. -/
+space and `H` a complete complex Hilbert space. A PVM sends measurable sets to orthogonal
+projections, satisfies `E(∅)=0`, `E(X)=I`, and `E(s∩t)=E(s)E(t)` for measurable `s,t`.
+For disjoint measurable `s_n`, `Σ_n E(s_n)h=E(⋃n s_n)h` in norm. Nonmeasurable sets have
+value zero. -/
 @[ext]
 structure ProjectionValuedMeasure (X : Type u) (H : Type v)
     [MeasurableSpace X] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] where
-  /-- **Set-valued operator function of a PVM.** Let `X` be a measurable space and `H` a
+  /-- **Operator-valued set function of a PVM.** Let `X` be a measurable space and `H` a
   complete complex Hilbert space. the function `E : Set X → B(H)` assigns a bounded
   complex-linear projection operator to each measurable set and zero to nonmeasurable
   sets. -/
