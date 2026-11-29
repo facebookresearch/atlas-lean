@@ -81,7 +81,7 @@ theorem projective_image_term (i : P ⥤ A) [i.Additive]
 
 /-- The image-cone augmentation determined by a null homotopy.
 
-Let P be preadditive with a zero object and binary biproducts, A abelian, and i : P → A
+Let P be preadditive with binary biproducts, A abelian, and i : P → A
 additive. For β : i(G) → T and H : i(φ)β ≃ 0, the cone comparison and cofiber universal property
 give i(Cone φ) → T. -/
 def mappedAugmentation (i : P ⥤ A) [i.Additive] {T : CochainComplex A ℤ}

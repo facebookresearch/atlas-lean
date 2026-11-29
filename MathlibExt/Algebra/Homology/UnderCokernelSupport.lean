@@ -104,7 +104,6 @@ instance underCokernelNonnegativeProperty_closedUnderColimits :
     rcases hX with ⟨hX⟩
     exact underCokernelNonnegativeProperty_of_isColimit I hX.isColimit hX.prop_diag_obj
 
-
 end Colimits
 
 /-- The empty under-category colimit has zero negative cokernel terms.

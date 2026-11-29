@@ -96,7 +96,7 @@ def kernelLiftOfEpi {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] : KernelLift F f := 
 For a fully faithful additive functor F from a preadditive category to an abelian category,
 closure of its essential image under kernels of epimorphisms supplies a KernelLift for each f
 whose image F(f) is epic. These lifts satisfy the kernelOfEpi clause of KernelResolvingData F. -/
-theorem kernel_resolving_data_of_kernel_image_closure : KernelResolvingData F where
+theorem kernelResolvingData_of_kernel_image_closure : KernelResolvingData F where
   kernelOfEpi f hf := by
     let _ := hf
     exact ⟨kernelLiftOfEpi F hKernelClosure f⟩
@@ -129,7 +129,6 @@ theorem kernelLiftOfEpi_map_ι {P Q : E} (f : P ⟶ Q) [Epi (F.map f)] :
     F.map (kernelLiftOfEpi F hKernelClosure f).ι =
       (kernelOfEpi_mem_essImage F hKernelClosure f).getIso.hom ≫ Limits.kernel.ι (F.map f) :=
   F.map_preimage _
-
 
 end CategoryTheory.Functor
 
