@@ -1,6 +1,6 @@
 # Pruning non-lca vertices and complexity of k-lca recognition
 
-**Setting.** $G=(V,E)$ is a DAG with leaf set $X$; clusters $C_G(v)$, the ancestor order $\preceq_G$, $\mathrm{LCA}_G(A)$ and $\mathrm{lca}_G(A)$ are as in the characterization of lca-relevant DAGs. For $k\ge 1$, $v$ is a *$k$-lca vertex* if $v=\mathrm{lca}_G(A)$ for some $A\subseteq X$ with $|A|=k$ ($k$-LCA analogously), and for $\mathscr{I}\subseteq\{1,\dots,|X|\}$ with $1\in\mathscr{I}$, $G$ is $\mathscr{I}$-lca-relevant if every vertex is a $k$-lca vertex for some $k\in\mathscr{I}$.
+**Setting.** $G=(V,E)$ is a DAG with leaf set $X$; clusters $C_G(v)$, the ancestor order $\preceq_G$, $\mathrm{LCA}_G(A)$ and $\mathrm{lca}_G(A)$ are as in the characterization of lca-relevant DAGs. For $k\ge 1$, $v$ is a *$k$-lca vertex* if $v=\mathrm{lca}_G(A)$ for some $A\subseteq X$ with $|A|=k$ ($k$-LCA analogously), and for $\mathscr{I}\subseteq\{1,\dots,|X|\}$ with $1\in\mathscr{I}$, $G$ is $\mathscr{I}$-lca-relevant if every vertex is a $k$-lca vertex for some $k\in\mathscr{I}$. Besides (PCC) and strong (CL) from the linked page, $G$ has the *cluster-lca property* (CL) if $\mathrm{lca}_G(C_G(v))$ is well-defined (a unique $\preceq_G$-minimal common ancestor exists) for every $v\in V$; strong (CL) implies (CL).
 
 **The $\ominus$ operator.** For $v\in V$, $G\ominus v$ deletes $v$ and adds an arc $(p,q)$ for every parent $p$ and child $q$ of $v$; for $W=\{w_1,\dots,w_\ell\}$, $G\ominus W$ deletes them one after another.
 

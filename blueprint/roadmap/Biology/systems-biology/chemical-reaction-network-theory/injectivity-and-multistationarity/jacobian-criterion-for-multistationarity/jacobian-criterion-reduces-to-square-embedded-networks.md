@@ -2,7 +2,7 @@
 
 **Setting.** Consider a chemical reaction network with mass-action kinetics. A *CFSTR network* contains the outflow reaction $X_i \to 0$ for every species. Its *Jacobian determinant* $\mathrm{Jac}(\mathcal{N})$ is the determinant of the negative Jacobian of the mass-action system, a polynomial in the concentrations $x_i$ and rate constants $\kappa_j$. The network *passes the Jacobian criterion* if every term of this polynomial has positive coefficient; by Craciun and Feinberg, a CFSTR that passes cannot be multistationary (have two positive steady states for any rate constants).
 
-For a *square* network with $n$ species and $n$ reactions $y_i \to y_i'$, let $M_N$ be the reactant matrix (rows $y_i$) and $R_N$ the reaction matrix (rows $y_i - y_i'$), and define the *orientation* $\mathrm{Or}(N) = \operatorname{sign}\big(\det M_N \det R_N\big) \in \{-1,0,1\}$. A *$k$-square embedded network* of $\mathcal{N}$ is obtained by choosing $k$ species and $k$ non-flow reactions involving all of them and deleting all other species from those reactions.
+For a *square* network with $n$ species and $n$ reactions $y_i \to y_i'$, let $M_N$ be the reactant matrix (rows $y_i$) and $R_N$ the reaction matrix (rows $y_i - y_i'$), and define the *orientation* $\mathrm{Or}(N) = \operatorname{sign}\big(\det M_N \det R_N\big) \in \{-1,0,1\}$. A reaction $y \to y'$ is *self-catalyzing* if some species $X_i$ has $0 < y_i < y'_i$ (as $A + B \to 2A + C$, with self-catalyst $A$). A *$k$-square embedded network* of $\mathcal{N}$ is obtained by choosing $k$ species and $k$ non-flow reactions involving all of them and deleting all other species from those reactions.
 
 **Theorem.** For a CFSTR $\mathcal{N}$ with non-flow subnetwork $G$, the following are equivalent:
 

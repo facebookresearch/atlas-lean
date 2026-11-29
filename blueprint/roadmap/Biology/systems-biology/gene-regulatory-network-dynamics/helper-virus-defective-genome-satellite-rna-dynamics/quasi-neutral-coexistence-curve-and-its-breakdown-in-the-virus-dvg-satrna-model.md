@@ -14,11 +14,15 @@ $$\dot V = \alpha(1-\omega)Vp\Omega - \varepsilon V,\quad \dot S = \beta S p\Ome
 
     then they form a curve $\Gamma$ (a piece of a hyperbola in the $(V,S)$ coordinates) inside the plane $D = \frac{\beta\omega}{(\beta-\gamma)(1-\omega)}V$, with $p = 1 - \varepsilon_p/(\kappa V + \varepsilon_p)$. In this case the plane is invariant and $S/V$ is a first integral, so $\Gamma$ is a quasi-neutral curve of non-isolated equilibria.
 
-4. Let $\mu = \alpha - \alpha^*$ with $\alpha^* = \beta/(1-\omega)$. For $\mu < 0$, every interior orbit tends to the origin (extinction of all three RNAs) when no other attractor is present, and orbits passing near the former location of $\Gamma$ spend a time bounded below by $\frac{\tilde K\alpha}{\varepsilon}\,|\mu|^{-1}$ there: transients obey the scaling law $\tau \sim |\mu|^{-1}$.
+4. Let $\mu = \alpha - \alpha^*$ with $\alpha^* = \beta/(1-\omega)$, let $\mathcal U = \{V, S, D \ge 0,\ 0 \le p \le 1,\ V + S + D \le 1\}$, and let $\mu < 0$. Every orbit starting in the interior of $\mathcal U$ converges to the origin (extinction of all three RNAs). For such an orbit let $\tau_1$ be the least time after which $p\Omega < \varepsilon/\beta$ for good, and, if the set of times $t < \tau_1$ at which $p\Omega$ equals $\varepsilon/\beta$ or $\varepsilon/(\alpha(1-\omega))$ is nonempty, let $\tau_0$ be its supremum. If moreover $S(0), V(0) \ne 0$, then
+
+    $$\tau_1 - \tau_0 > \frac{\tilde K\alpha}{\varepsilon}\,\frac{1}{|\mu|}, \qquad \tilde K = \max\Big\{\log\frac{V(\tau_0)}{V(\tau_1)},\ \log\frac{S(\tau_1)}{S(\tau_0)}\Big\} > 0.$$
 
 ## Expansion
 
 Because $\dot S/S - \dot V/V = (\beta - \alpha(1-\omega))\,p\Omega$, the ratio $S/V$ grows, decays or is conserved according to the sign of $\beta - \alpha(1-\omega)$; coexistence of satellite and helper requires exact equality of their effective replication rates, which is why it occurs only on a codimension-one parameter set and as a continuum of equilibria. Perturbing $\alpha$ away from $\alpha^*$ destroys $\Gamma$ (a global, non-local bifurcation), but the slow drift of $S/V$ at rate proportional to $|\mu|$ near the ghost of $\Gamma$ produces long bottleneck transients whose duration scales like $|\mu|^{-1}$.
+
+The source reads item 4 as a scaling law for transients, $\tau \sim |\mu|^{-1}$, treating $\tilde K$ as independent of $\mu$ (it depends on the orbit through the values of $V$ and $S$ at $\tau_0$ and $\tau_1$).
 
 ## Sources
 

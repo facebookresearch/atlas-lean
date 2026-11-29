@@ -4,7 +4,16 @@
 
 $$h(\mathcal{F}, \mathcal{F}') = \min\{r(\mathcal{N}) : \mathcal{N} \text{ displays } \mathcal{F} \text{ and } \mathcal{F}'\}.$$
 
-A *cherry picking sequence* for $\mathcal{F}, \mathcal{F}'$ is a sequence $\sigma = (x_1, \dots, x_m)$ of leaves, $m \ge |X|$, with forests $\mathcal{F}[i], \mathcal{F}'[i]$ such that $\mathcal{F}[1] = \mathcal{F}$, $\mathcal{F}'[1] = \mathcal{F}'$, $\mathcal{F}[m] = \mathcal{F}'[m] = \{x_m\}$, and each step either (C1) deletes $x_i$ when $(x_i, y)$ is a cherry of both forests, (C3) deletes $x_i$ when it is an isolated vertex of one forest, or (C2) when $(x_i, y)$ is a cherry of one forest but not of the other, cuts one prescribed edge near $x_i$ or $y$ in one of the forests (the admissible cuts depend on how $x_i$ and $y$ sit in the other forest) without deleting a leaf. Its *weight* is $w(\sigma) = m - |X|$, the number of cutting steps.
+For a forest $\mathcal F$, $\mathcal F - x$ deletes the leaf $x$ (and its tree, if $x$ is isolated) and suppresses degree-two vertices; $\mathcal F - e$ deletes the edge $e$ and suppresses degree-two vertices; for a proper pendant subtree $S$ of a tree of $\mathcal F$ (a leaf $p$, a cherry $(p,q)$, or a larger subtree), $e_S$ is the edge joining $S$ to the rest of its tree, so $e_x$ is the pendant edge of the leaf $x$. A *cherry picking sequence* for $\mathcal{F}, \mathcal{F}'$ is a sequence $\sigma = (x_1, \dots, x_m)$ of leaves, $m \ge |X|$, with forests $\mathcal{F}[i], \mathcal{F}'[i]$ such that $\mathcal{F}[1] = \mathcal{F}$, $\mathcal{F}'[1] = \mathcal{F}'$, $\mathcal{F}[m] = \mathcal{F}'[m] = \{x_m\}$, and for each $i < m$ exactly one of the following holds, or the same with the roles of the two forests exchanged:
+
+- (C1) $(x_i, y)$ is a cherry of both $\mathcal F[i]$ and $\mathcal F'[i]$, and $\mathcal F[i+1] = \mathcal F[i] - x_i$, $\mathcal F'[i+1] = \mathcal F'[i] - x_i$;
+- (C2) $(x_i, y)$ is a cherry of $\mathcal F[i]$ and one of:
+    - (a) $(x_i, z)$ is a cherry of $\mathcal F'[i]$ with $z \ne y$, $\mathcal F'[i+1] = \mathcal F'[i]$, and $\mathcal F[i+1]$ is (i) $\mathcal F[i] - e_{x_i}$ or $\mathcal F[i] - e_y$, or (ii) $\mathcal F[i] - e_S$ with $S \in \{p, ((x_i,y),p)\}$ when $((x_i,y),p)$ is a proper pendant subtree of $\mathcal F[i]$, or (iii) $\mathcal F[i] - e_S$ with $S \in \{p, q, (p,q)\}$ when $((x_i,y),(p,q))$ is a proper pendant subtree of $\mathcal F[i]$;
+    - (b) $x_i$ and $y$ lie in one tree $\mathcal T'$ of $\mathcal F'[i]$, neither in a cherry of $\mathcal T'$, and either (i) $\mathcal F'[i+1] = \mathcal F'[i]$ and $\mathcal F[i+1] \in \{\mathcal F[i] - e_{x_i}, \mathcal F[i] - e_y\}$, or (ii) $\mathcal F[i+1] = \mathcal F[i]$ and $\mathcal F'[i+1] = \mathcal F'[i] - e$, where $e$ is the edge of $\mathcal T'$ at the neighbour of $x_i$ that is not on the path from $x_i$ to $y$;
+    - (c) $x_i$ and $y$ lie in different trees of $\mathcal F'[i]$, neither isolated nor in a cherry, $\mathcal F'[i+1] = \mathcal F'[i]$ and $\mathcal F[i+1] \in \{\mathcal F[i] - e_{x_i}, \mathcal F[i] - e_y\}$;
+- (C3) $x_i$ is an isolated vertex of $\mathcal F[i]$, and $\mathcal F[i+1] = \mathcal F[i] - x_i$, $\mathcal F'[i+1] = \mathcal F'[i] - x_i$.
+
+Steps (C1) and (C3) delete a leaf and steps (C2) cut an edge, so the *weight* $w(\sigma) = m - |X|$ is the number of cutting steps.
 
 **Theorem.**
 

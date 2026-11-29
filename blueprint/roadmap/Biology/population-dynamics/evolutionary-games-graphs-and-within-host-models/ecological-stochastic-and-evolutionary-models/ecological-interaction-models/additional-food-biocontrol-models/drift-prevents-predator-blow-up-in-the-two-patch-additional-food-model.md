@@ -18,11 +18,11 @@ where AF of quantity $\xi$ and quality $1/\alpha$ is supplied only in $\Omega_1$
 
     then for every $q_2 > 0$ the predator populations remain bounded for all time.
 
-A companion result for symmetric dispersal between the patches gives boundedness whenever $\delta_1 + \delta_2 > \xi/(1 + \alpha\xi) > \delta_1$.
-
 ## Expansion
 
 In the single-patch AF model with $\xi > \xi_{\mathrm{critical}}$ the predator nullcline leaves the positive quadrant: the pest goes extinct only as $t \to \infty$, while the AF alone supplies per-capita predator growth $\epsilon_1\xi/(1 + \alpha\xi) - \delta_1 > 0$, so $y_1$ grows without bound. Drift acts as an extra death rate in $\Omega_1$; once $\delta_1 + q_1$ exceeds the maximal AF-supported growth rate, $y_1$ decays, and $y_2$ is a linear equation with a decaying source and a bounded-prey Holling response, hence bounded. In the crop field the pest-free state can then become globally attracting, so pest extinction is achieved without predator explosion.
+
+The source also treats symmetric dispersal between the two patches (its Theorems 4–5), with a boundedness condition of the form $\delta_1 + \delta_2 > \xi/(1 + \alpha\xi) > \delta_1$; that system is not part of this statement.
 
 ## Sources
 

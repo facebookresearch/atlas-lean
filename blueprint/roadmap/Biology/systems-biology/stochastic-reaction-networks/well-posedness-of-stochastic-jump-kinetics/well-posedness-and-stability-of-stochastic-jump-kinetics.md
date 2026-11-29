@@ -2,9 +2,9 @@
 
 **Setting.** A reaction network on $D$ species has $R$ reactions; reaction $r$ fires at propensity $w_r(x) \ge 0$ in state $x \in \mathbb{Z}_+^D$ and changes the state by $-\mathbb{N}_r$, where $\mathbb{N} \in \mathbb{Z}^{D \times R}$ is the stoichiometric matrix (sign convention as in the source). The copy-number process $X_t$ is the solution of the jump SDE driven by a Poisson random measure with state-dependent thinning,
 
-$$dX_t = -\int \mathbb{N}\, \hat w(X_{t-}; z)\, \mu(dt \times dz),$$
+$$dX_t = -\int_{[0,1]} \mathbb{N}\, \hat w(X_{t-}; z)\, \mathcal M(dt \times dz),$$
 
-which is the pathwise version of the chemical master equation; write $F(x) = -\mathbb{N} w(x)$ for the drift of the reaction-rate ODE $\dot x = F(x)$. Fix a weight vector $l > 0$ with $\min_i l_i = 1$ and $\|x\|_l = l^{\mathsf T} x$.
+which is the pathwise version of the chemical master equation. Here, with $W_r(x) = \sum_{s\le r} w_s(x)$ and $W = W_R$, $\mathcal M$ is a counting measure on $[0,\infty) \times [0,1]$ with intensity $W(X_{t-})\,dt \times dz$ (arrival times with marks uniform on $[0,1]$), and $\hat w(x; z) = (\hat w_1, \dots, \hat w_R)(x;z)$ with $\hat w_r(x;z) = 1$ if $W_{r-1}(x) < zW(x) \le W_r(x)$ and $0$ otherwise, so that a mark selects reaction $r$ with probability $w_r(x)/W(x)$; write $F(x) = -\mathbb{N} w(x)$ for the drift of the reaction-rate ODE $\dot x = F(x)$. Fix a weight vector $l > 0$ with $\min_i l_i = 1$ and $\|x\|_l = l^{\mathsf T} x$.
 
 **Assumptions.** For $x, y \in \mathbb{Z}_+^D$, with $A, B, \beta_1, L > 0$, $\beta_2 \ge 0$ and $\alpha, M, \mu$ of any sign:
 
@@ -19,7 +19,7 @@ which is the pathwise version of the chemical master equation; write $F(x) = -\m
 2. *(Existence.)* Under 1–2 with $\beta_2 = 0$, if $\|X_0\|_l^p$ is integrable then the solution has $p$ finite moments on bounded time intervals; if $\beta_2 > 0$ the same holds when $\|X_0\|_l^{p+1}$ is integrable.
 3. *(Uniqueness.)* Under 1–4, two coupled paths with the same initial state coincide.
 4. *(Ergodic moment bound.)* Under 1–2, if $\alpha + \beta_2(p - 1) \le -\kappa_p < 0$ then $\mathbb{E}\|X_t\|_l^p$ stays bounded as $t \to \infty$.
-5. *(Continuity in the propensities.)* If the propensities of a coupled process $Y_t$ with the same initial state are perturbed by $\delta$, then $\mathbb{E}\sup_{s \le t}\|X_s - Y_s\|^2 \to 0$ as $\delta \to 0^+$; for bounded processes $\mathbb{E}\|X_t - Y_t\|^2 \le \delta(e^{Ct} - 1)$.
+5. *(Continuity in the propensities.)* Let $Y_t$ have the same initial state and perturbed propensities $w_\delta$ with $(\mathbf 1^{\mathsf T}\mathbb N^2)\,|w(x) - w_\delta(x)| \le \delta\,\|w(x)\|_1$ for all $x$ (as for rate coefficients $k_r \to k_r + \delta_r$ in elementary reactions), $w_\delta$ satisfying Assumptions 1–4 with the same constants, and let $X$ and $Y$ be *coupled* in the source's sense: driven by one counting measure whose thinning uses the minimal intensities $w_r(X_{t-}) \wedge w_{\delta,r}(Y_{t-})$ for the common jumps and the remainders for the separate jumps (Kurtz's coupled construction). Then $\mathbb{E}\|X_t - Y_t\|^2 \to 0$ as $\delta \to 0^+$, for every $t$; and with $\tau_P$ the first time $\|X_t + Y_t\|_1 > P$, $\mathbb{E}\|X_{t\wedge\tau_P} - Y_{t\wedge\tau_P}\|^2 \le \delta(e^{Ct} - 1)$ for a constant $C$ depending on $P$.
 
 For elementary reactions the constants are explicit: linear propensities $w_r = q_r^{\mathsf T}x$ give $M$ equal to the Euclidean logarithmic norm of $-\mathbb{N}Q^{\mathsf T}$, and a quadratic propensity $w_r = x^{\mathsf T}Sx$ gives $M = 0$ and $\mu \le \|\mathbb{N}_r\|\,\|S\|$.
 

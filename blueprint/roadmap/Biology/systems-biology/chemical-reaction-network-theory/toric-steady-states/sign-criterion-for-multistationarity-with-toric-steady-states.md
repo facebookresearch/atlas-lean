@@ -8,7 +8,7 @@ Given such $\alpha, \sigma$, explicit witnesses are
 
 $$x^1_i = \frac{\sigma_i}{e^{\alpha_i} - 1}\ (\alpha_i \neq 0), \qquad x^2 = x^1 \cdot e^{\alpha} \ (\text{coordinatewise}),$$
 
-with arbitrary positive $x^1_i = x^2_i$ where $\alpha_i = 0$, and a rate vector $k = \operatorname{diag}(\phi(x^1))^{-1} M \lambda$ obtained from a generator matrix $M$ of the flux cone, where $\phi(x)$ is the vector of reactant monomials.
+with arbitrary positive $x^1_i = x^2_i$ where $\alpha_i = 0$, and a rate vector $k = \operatorname{diag}(\phi(x^1))^{-1} M \lambda$, where $\phi(x)$ is the vector of reactant monomials, $M$ is a matrix whose columns generate the flux cone, and $\lambda$ is any nonnegative vector with $M\lambda$ strictly positive (one exists by the coordinate-hyperplane assumption).
 
 ## Depends on
 

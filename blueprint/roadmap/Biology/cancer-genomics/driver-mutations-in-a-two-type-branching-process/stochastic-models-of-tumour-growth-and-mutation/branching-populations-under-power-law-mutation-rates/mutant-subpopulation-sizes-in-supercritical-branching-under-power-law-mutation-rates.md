@@ -10,7 +10,7 @@ Start from one wild-type cell, let $Z^{(n)}_v(t)$ be the number of trait-$v$ cel
 
 $$\big(X^{(n)}_v(t)\big)_{v\in V,\,t\in[T_1,T_2]} \longrightarrow \mathbf{1}_{\{W>0\}}\big(x_v(t)\big)_{v\in V,\,t\in[T_1,T_2]}$$
 
-in probability in $L^\infty$, where each $x_v$ is deterministic, continuous, non-decreasing and piecewise linear, its slope changing only at finitely many times when a new trait starts to grow or a trait is overtaken by a faster-growing ancestor. In particular:
+in probability in $L^\infty$, in each of the following two cases, with the deterministic limits $x_v$ given there:
 
 - if $\lambda(v) \le \lambda(0)$ for all $v$, then $x_v(t) = \lambda(0)\,(t - t(v))_+$;
 - on the infinite path $0 \to 1 \to 2 \to \cdots$ with $\inf_i \ell(i,i+1) > 0$, $x_i(t) = \lambda_{\max}(i)\,(t - \tilde t(i))_+$ with $\lambda_{\max}(i) = \max_{j\le i}\lambda(j)$ and $\tilde t(i) = \sum_{j<i}\ell(j,j+1)\lambda(0)/\lambda_{\max}(j)$.
@@ -30,6 +30,8 @@ which depends on $t$ exactly when $\gamma$ visits a neutral trait. The set of *a
 ## Expansion
 
 The wild type grows like $W e^{\lambda(0)t}$, so at time $\mathfrak{t}_t$ it has produced about $n^{t-\ell}$ mutants along an edge of label $\ell$, each founding a family growing at rate $\lambda(v)$. When no mutant outgrows the wild type, every subpopulation inherits the wild type's growth exponent and appears with delay equal to the cheapest cumulative label $t(v)$; neutral intermediates contribute an extra $\log n$ factor each, because a neutral subpopulation keeps producing the next mutants at a rate proportional to its own size throughout a window of length $\log n$. With faster mutants, the slope of $x_v$ switches to the largest growth rate among its ancestors once that ancestor's contribution dominates, which gives the recursive piecewise-linear description.
+
+For a general graph, Theorem 2.9 of the source proves the same convergence with a deterministic, continuous, non-decreasing, piecewise linear limit $x_v$ defined by a recursion over the times at which a trait starts to grow or is overtaken by a faster-growing ancestor; this page states only the two cases above, in which that recursion has the closed forms given.
 
 ## Sources
 

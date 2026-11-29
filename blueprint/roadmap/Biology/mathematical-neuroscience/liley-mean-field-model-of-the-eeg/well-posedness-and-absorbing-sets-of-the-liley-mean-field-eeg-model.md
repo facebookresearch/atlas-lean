@@ -1,21 +1,25 @@
 # Well-posedness and absorbing sets of the Liley mean field EEG model
 
-**Model.** The Liley et al. mean field model of the neocortex describes, on a periodic spatial domain $\Omega$, mean soma membrane potentials $v = (h_e, h_i)$ of excitatory and inhibitory populations, synaptic activities $i$ (four components, $ee, ei, ie, ii$) and long-range cortico-cortical pulse densities $w$:
+**Model.** The Liley et al. mean field model of the neocortex describes, on a periodic spatial domain $\Omega$, the mean soma membrane potentials $v = (v_E, v_I)$ of excitatory and inhibitory populations (measured from the resting potential), the synaptic activities $i = (i_{EE}, i_{EI}, i_{IE}, i_{II})$, the long-range cortico-cortical pulse densities $w = (w_{EE}, w_{EI})$ and the subcortical inputs $g = (g_{EE}, g_{EI}, g_{IE}, g_{II})$. For $X, Y \in \{E, I\}$, with $e$ Euler's number,
 
-$$\Phi\,\partial_t v + v - J_1 i + J_2 v\, i^{\mathsf T}\Psi J_4 + J_3 v\, i^{\mathsf T}\Psi J_5 = 0,$$
+$$\tau_X\,\partial_t v_X + v_X = \frac{V_{EX} - v_X}{|V_{EX}|}\,i_{EX} + \frac{V_{IX} - v_X}{|V_{IX}|}\,i_{IX},$$
 
-$$\partial_t^2 i + 2\Gamma\partial_t i + \Gamma^2 i - e\Upsilon\Gamma J_6 w - e\Upsilon\Gamma N J_7 f(v) = e\Upsilon\Gamma g,$$
+$$(\partial_t + \gamma_{XY})^2\,i_{XY} = e\,\Upsilon_{XY}\gamma_{XY}\big[N_{XY}f_X(v_X) + \mathbf 1_{\{X = E\}}\,w_{EY} + g_{XY}\big],$$
 
-$$\partial_t^2 w + 2\nu\Lambda\partial_t w - \tfrac32\nu^2\Delta w + \nu^2\Lambda^2 w - \nu^2\Lambda^2 M J_8 f(v) = 0,$$
+$$\big[(\partial_t + \nu\Lambda_{EY})^2 - \tfrac32\nu^2\Delta\big]\,w_{EY} = \nu^2\Lambda_{EY}^2 M_{EY}\,f_E(v_E),$$
 
-where $f$ is the sigmoidal firing-rate function, $g$ the subcortical input, the $J_k$ are constant selection matrices, and the remaining symbols are diagonal matrices of positive biophysical constants (membrane time constants, synaptic rate constants, conduction speed $\nu$, axonal decay $\Lambda$). The first equation is an ODE with bilinear (reversal-potential) coupling, the second a damped linear oscillator, and the third a damped telegraph-type wave equation.
+where the firing-rate functions are the sigmoids
+
+$$f_X(u) = \frac{F_X}{1 + \exp\big(-\sqrt2\,(u - \mu_X)/\sigma_X\big)}, \qquad X \in \{E, I\},$$
+
+and $\tau_X, F_X, \sigma_X, \gamma_{XY}, \Upsilon_{XY}, N_{XY}, M_{EY}, \Lambda_{EY}, \nu > 0$, $\mu_X$ and the reversal potentials $V_{XY}$ (with $V_{EY} > 0 > V_{IY}$) are constants. Write $\Gamma = \mathrm{diag}(\gamma_{EE},\gamma_{EI},\gamma_{IE},\gamma_{II})$, $\Upsilon = \mathrm{diag}(\Upsilon_{EE},\Upsilon_{EI},\Upsilon_{IE},\Upsilon_{II})$ and $\Lambda = \mathrm{diag}(\Lambda_{EE},\Lambda_{EI})$. The $v$-equations are ODEs with bilinear (reversal-potential) coupling, the $i$-equations damped linear oscillators, and the $w$-equations damped telegraph-type wave equations. (The source also writes the system in vector form, $\Phi\,\partial_t v + v - J_1 i + J_2 v\, i^{\mathsf T}\Psi J_4 + J_3 v\, i^{\mathsf T}\Psi J_5 = 0$ and so on, where the constant $0$–$1$ matrices $J_1,\dots,J_8$ only select the components coupled above.)
 
 **Theorem.**
 
 1. *(Weak solutions.)* For $g \in L^2(0, T; L^2)$ and initial data $v_0, i_0, i_0' \in L^2$, $w_0 \in H^1$, $w_0' \in L^2$, there is a unique $\Omega$-periodic weak solution, depending continuously on the data, so the weak solution operators form a continuous semigroup.
 2. *(Strong solutions.)* If moreover $w_0 \in H^2$ and $w_0' \in H^1$, the solution is a unique strong solution with the corresponding additional regularity.
 3. *(Biophysical invariance.)* Let $D_g = \{\ell \in L^2 : \ell \ge 0 \text{ a.e.}\}$, let $D_i = \{(\ell, \ell') \in L^2 \times L^2 : \ell \ge 0,\ \ell' + \Gamma\ell \ge 0 \text{ a.e.}\}$, and let $D_w^0$ be the wave region of pairs $(w_0, w_0') \in W^{1,\infty} \times L^\infty$ with $w_0' + \nu\Lambda w_0 \ge 0$ a.e. and $w_0(y) + \partial_y w_0(y)\,(y - x) \ge 0$ for a.e. $x \in \Omega$, $y \in B(x,t)$ and every $t > 0$. For $g \in L^2(0,\infty; D_g)$ and initial data $(v_0, (i_0, i_0'), (w_0, w_0'))$ in $D_{\mathrm{Bio}} = L^2 \times D_i \times D_w^0$, the solution has $w \ge 0$ and $(i, \partial_t i) \in D_i$ a.e. in $\Omega$ for all $t \ge 0$. Hence the sets $D_w$ and $D_s$ of weak and strong initial data from which $i \ge 0$ and $w \ge 0$ a.e. for all $t \ge 0$ are nonempty ($D_{\mathrm{Bio}} \subset D_w$ and $D_{\mathrm{Bio}} \cap \{w_0 \in H^2,\ w_0' \in H^1\} \subset D_s$), closed and positively invariant; they are the phase spaces of items 4 and 5. Positive invariance of $D_{\mathrm{Bio}}$ itself is not claimed, and it is not used as a phase space.
-4. *(Dissipativity.)* Write $\Gamma = \mathrm{diag}(\gamma_{EE},\gamma_{EI},\gamma_{IE},\gamma_{II})$, $\Upsilon = \mathrm{diag}(\Upsilon_{EE},\Upsilon_{EI},\Upsilon_{IE},\Upsilon_{II})$ and $\Lambda = \mathrm{diag}(\Lambda_{EE},\Lambda_{EI})$, let $\gamma_{\min}$ and $\gamma_{\max}$ be the smallest and largest of the $\gamma$'s, and let $e$ be Euler's number (the constant in the equation for $i$). Let $g \in L^\infty(0,\infty;D_g)$ with $D_g$ as in item 3, and suppose there is $\theta > 2\gamma_{\min}^{-3}$ with
+4. *(Dissipativity.)* Let $\gamma_{\min}$ and $\gamma_{\max}$ be the smallest and largest of the $\gamma$'s, with $e$ Euler's number as above. Let $g \in L^\infty(0,\infty;D_g)$ with $D_g$ as in item 3, and suppose there is $\theta > 2\gamma_{\min}^{-3}$ with
 
     $$\text{(i)}\ \ \tfrac43\,\theta e^2\,\Upsilon_{EE}^2\,\gamma_{\max}\,(\nu\Lambda_{EE})^{-3} < 1, \qquad \text{(ii)}\ \ \tfrac43\,\theta e^2\,\Upsilon_{EI}^2\,\gamma_{\max}\,(\nu\Lambda_{EI})^{-3} < 1.$$
 

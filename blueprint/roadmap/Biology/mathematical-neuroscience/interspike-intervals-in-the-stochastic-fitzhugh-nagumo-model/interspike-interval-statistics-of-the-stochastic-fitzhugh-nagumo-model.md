@@ -18,7 +18,7 @@ with time-scale separation $\varepsilon \ll 1$, independent Wiener processes and
 
     $$1 - \lambda_0 \le \exp\Big\{-\kappa\,\frac{(\varepsilon^{1/4}\delta)^2}{\sigma_1^2 + \sigma_2^2}\Big\}, \qquad \mathbb{E}_{\mu_0}[N] \ge C(\mu_0)\exp\Big\{\kappa\,\frac{(\varepsilon^{1/4}\delta)^2}{\sigma_1^2+\sigma_2^2}\Big\},$$
 
-    where $C(\mu_0)$ is the probability that the incoming path lands above the separatrix: spikes are exponentially rare.
+    where $C(\mu_0) = \mu_0(\mathcal F^+)$ is the probability that the incoming path, distributed by $\mu_0$ on $\mathcal F$, starts above the separatrix. Here the *separatrix* is the negative-time orbit of the deterministic system ($\sigma_1 = \sigma_2 = 0$) through the local maximum $(-1/\sqrt3,\ 2/(3\sqrt3))$ of the nullcline $y = x^3 - x$, the curve $\mathcal F$ is taken to cross it, and $\mathcal F^+$ is the part of $\mathcal F$ on the quiescent side (above it). So spikes are exponentially rare.
 
 ## Expansion
 

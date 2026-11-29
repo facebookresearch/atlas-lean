@@ -10,7 +10,7 @@ and its generating function is the continued fraction
 
 $$g(z)=\cfrac{\alpha+\mu z}{1+\rho_1-\cfrac{\alpha+\beta+\mu z}{1+\rho_2-\cfrac{\alpha+2\beta+\mu z}{1+\rho_3-\ddots}}},$$
 
-which is meromorphic on $\mathbb C$ with radius of convergence $R>1$ at $0$ and a pole at $R$. In particular $M$ has exponential moments, the network is finite almost surely iff $\mathbb E[M]\le1$, and the extinction probability is the smallest fixed point of $g$ in $[0,1]$. The Malthusian growth rate $\lambda$ of the number of colors solves $\mu\,\mathbb E\big[\int_0^\infty X_te^{-\lambda t}dt\big]=1$ (with $X$ the logistic process), has the sign of $\mathbb E[M]-1$, and $e^{-\lambda t}Z_t\to W$ a.s. and in $L^2$ on survival when $\mathbb E[M]>1$.
+which is meromorphic on $\mathbb C$ with radius of convergence $R>1$ at $0$ and a pole at $R$. In particular $M$ has exponential moments, the network is finite almost surely iff $\mathbb E[M]\le1$, and the extinction probability is the smallest fixed point of $g$ in $[0,1]$. The Malthusian growth rate $\lambda$ of the number of colors solves $\mu\,\mathbb E\big[\int_0^\infty X_te^{-\lambda t}dt\big]=1$ (with $X$ the logistic process), has the sign of $\mathbb E[M]-1$, and, with $Z_t$ the number of colors present at time $t$, $e^{-\lambda t}Z_t\to W$ almost surely and in $L^2$ for a random variable $W$ with $\mathbb E[W] = 1$ that is almost surely positive on survival, when $\mathbb E[M]>1$.
 
 ## Expansion
 

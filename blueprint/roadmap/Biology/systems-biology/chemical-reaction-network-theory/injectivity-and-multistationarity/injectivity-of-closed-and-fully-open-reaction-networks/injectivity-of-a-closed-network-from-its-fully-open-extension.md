@@ -9,7 +9,7 @@ Let $\mathcal{N}$ be a chemical reaction network with $n$ species, stoichiometri
 1. $\mathcal{N}$ is injective;
 2. as a polynomial in $\kappa$, $\det J_c(g_{\kappa^o})$ has at least one monomial of total degree $s$;
 3. $\ker J_c(f_\kappa) \cap \Gamma = \{0\}$ for **some** single $\kappa$ and $c \in \mathbb{R}^n_{>0}$;
-4. there are a set $I$ of $d$ species indices carrying added outflows and $s$ reactions $y^i \to y'^i$ of the projected network $\mathcal{N}_I$ such that both $\{y^i - y'^i\}_{i \le s}$ and $\{y^i\}_{i \le s}$ are linearly independent.
+4. there are a set $I \subseteq \{1, \dots, n\}$ of $d$ species indices and $s$ reactions $y^i \to y'^i$ of the projected network $\mathcal{N}_I$ such that both $\{y^i - y'^i\}_{i \le s}$ and $\{y^i\}_{i \le s}$ are linearly independent. Here $\mathcal N_I$ is the network on the $s$ species with indices not in $I$ whose reactions are the images $\pi_I(y) \to \pi_I(y')$ of the reactions of $\mathcal N$ under the coordinate projection $\pi_I : \mathbb R^n \to \mathbb R^s$ forgetting the coordinates in $I$, with reactions $0 \to 0$ and repeated reactions removed.
 
 When these hold, all steady states of $\mathcal{N}$ are non-degenerate.
 
