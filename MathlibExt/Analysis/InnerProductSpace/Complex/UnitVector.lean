@@ -58,7 +58,8 @@ theorem UnitVector.ext {d : Type*} [Fintype d]
     | mk coord₂ norm₂ =>
       simp_all
 
-/-- The coordinate normalization gives unit norm in the stock Euclidean space. -/
+/-- For any finite I and normalized complex coordinates u (∑ i, conj(u_i)u_i = 1),
+their realization in EuclideanSpace ℂ I has norm one. -/
 theorem UnitVector.norm_toLp {d : Type*} [Fintype d] (u : UnitVector d) :
     ‖(WithLp.toLp 2 u.coord : EuclideanSpace ℂ d)‖ = 1 := by
   have hinner : inner ℂ (WithLp.toLp 2 u.coord) (WithLp.toLp 2 u.coord) = 1 := by
@@ -67,7 +68,9 @@ theorem UnitVector.norm_toLp {d : Type*} [Fintype d] (u : UnitVector d) :
   rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), hinner]
   simp
 
-/-- Coordinate-preserving equivalence with the Euclidean unit sphere, including empty indices. -/
+/-- For any finite I, complex coordinates satisfying ∑ i, conj(u_i)u_i = 1 are in
+coordinate-preserving bijection with Metric.sphere (0 : EuclideanSpace ℂ I) 1.
+Both directions keep every coordinate, including when I is empty. -/
 noncomputable def UnitVector.equivUnitEuclideanSphere (d : Type*) [Fintype d] :
     UnitVector d ≃ Metric.sphere (0 : EuclideanSpace ℂ d) 1 where
   toFun u := ⟨WithLp.toLp 2 u.coord, mem_sphere_zero_iff_norm.mpr u.norm_toLp⟩
@@ -86,13 +89,15 @@ noncomputable def UnitVector.equivUnitEuclideanSphere (d : Type*) [Fintype d] :
     apply Subtype.ext
     rfl
 
-/-- Passing to the Euclidean unit sphere preserves each original coordinate. -/
+/-- For any finite I, u : UnitVector I and i : I, the image
+(equivUnitEuclideanSphere I) u in the complex Euclidean unit sphere has coordinate u.coord i. -/
 @[simp]
 theorem UnitVector.equivUnitEuclideanSphere_apply_coord {d : Type*} [Fintype d]
     (u : UnitVector d) (i : d) :
     ((UnitVector.equivUnitEuclideanSphere d) u).val i = u.coord i := rfl
 
-/-- Passing back from the Euclidean unit sphere preserves each sphere coordinate. -/
+/-- For any finite I, x ∈ Metric.sphere (0 : EuclideanSpace ℂ I) 1 and i : I,
+the coordinate vector (equivUnitEuclideanSphere I).symm x has coordinate x_i at i. -/
 @[simp]
 theorem UnitVector.equivUnitEuclideanSphere_symm_apply_coord {d : Type*} [Fintype d]
     (x : Metric.sphere (0 : EuclideanSpace ℂ d) 1) (i : d) :

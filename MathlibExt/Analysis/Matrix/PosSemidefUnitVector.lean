@@ -183,8 +183,9 @@ public theorem not_posSemidef_iff_exists_unitVector_neg {M : Matrix n n ℂ}
       exact lt_irrefl _ (lt_of_lt_of_le hψ.1 hle.1)
     exact h_not_nonneg h_nonneg
 
-/-- A Hermitian matrix is not positive semidefinite exactly when its quadratic form
-is negative on a point of the stock Euclidean unit sphere. Empty indices are allowed. -/
+/-- For any finite I and Hermitian matrix M : Matrix I I ℂ, M is not positive semidefinite
+exactly when its quadratic form is strictly negative at a point of the Euclidean unit sphere.
+The value is real; empty indices are allowed. -/
 public theorem not_posSemidef_iff_exists_unitEuclideanSphere_neg {M : Matrix n n ℂ}
     (hM : M.IsHermitian) :
     ¬ M.PosSemidef ↔ ∃ ψ : Metric.sphere (0 : EuclideanSpace ℂ n) 1,
