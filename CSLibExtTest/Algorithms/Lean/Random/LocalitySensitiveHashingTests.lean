@@ -16,12 +16,12 @@ import Mathlib.Tactic.NormNum
 
 The Boolean fixtures test both inclusive thresholds, the open gap, and strict threshold
 ordering. An independent enumeration of the permutations of `Fin 3` checks the MinHash
-example's collision counts. A client of the sensitivity theorem checks the near bound for
-a partially overlapping pair at its upper near threshold.
+example's collision counts. The actual collision mass is checked against `1 / 3` for a
+partially overlapping pair, and separate clients apply the near and far bounds at equality.
 -/
 
 open Cslib.Algorithms.Lean.LocalitySensitiveHashing
-open Cslib.Bioinformatics.Sketching.MinHash (minHash)
+open Cslib.Bioinformatics.Sketching.MinHash (minHash uniformOn_minHash_collision)
 open Finset MeasureTheory ProbabilityTheory
 
 private noncomputable def boolDist (x y : Bool) : ℝ := if x = y then 0 else 1
@@ -82,17 +82,41 @@ private def rightSet : NonemptySubset := ⟨{1, 2}, ⟨1, by decide⟩⟩
 private noncomputable def minHashLaw : PMF (NonemptySubset → WithTop (Fin 3)) :=
   (uniformOn (Set.univ : Set (Equiv.Perm (Fin 3)))).toPMF.map fun π A => minHash π A.val
 
--- Client: the pair shares one of three elements, so its distance is exactly `2 / 3`.
-example : (1 / 3 : ℝ) ≤ ((minHashLaw.map fun h => decide (h leftSet = h rightSet)) true).toReal := by
+private theorem inter_card : (leftSet.val ∩ rightSet.val).card = 1 := by decide
+private theorem union_card : (leftSet.val ∪ rightSet.val).card = 3 := by decide
+
+private theorem overlap_dist : (1 : ℝ) - ((leftSet.val ∩ rightSet.val).card : ℝ) /
+    (leftSet.val ∪ rightSet.val).card = 2 / 3 := by
+  norm_num [inter_card, union_card]
+
+private noncomputable def collisionMass : ℝ :=
+  ((minHashLaw.map fun h => decide (h leftSet = h rightSet)) true).toReal
+
+-- Check the actual hash law without the sensitivity theorem: two of the six orders collide.
+example : collisionMass = 1 / 3 := by
+  unfold collisionMass minHashLaw
+  rw [← PMF.toOuterMeasure_apply_singleton, PMF.toOuterMeasure_map_apply,
+    PMF.toOuterMeasure_map_apply, ← PMF.toMeasure_apply_eq_toOuterMeasure,
+    Measure.toPMF_toMeasure]
+  change (uniformOn Set.univ {π : Equiv.Perm (Fin 3) |
+    decide (minHash π leftSet.val = minHash π rightSet.val) = true}).toReal = _
+  simp only [decide_eq_true_eq]
+  rw [uniformOn_minHash_collision _ _ (leftSet.property.mono subset_union_left)]
+  norm_num [inter_card, union_card, ENNReal.toReal_div]
+
+-- Client: the pair at distance `2 / 3` is included in the near bound.
+example : (1 / 3 : ℝ) ≤ collisionMass := by
   have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 2 / 3) (d₂ := 1)
     (by norm_num) (by norm_num) le_rfl
   have h := ((isLocalitySensitive_iff _ _ _ _ _ _).mp hs).2.1 leftSet rightSet
-  have hdist : (1 : ℝ) - ((leftSet.val ∩ rightSet.val).card : ℝ) /
-      (leftSet.val ∪ rightSet.val).card ≤ 2 / 3 := by
-    rw [show (leftSet.val ∩ rightSet.val).card = 1 by decide,
-      show (leftSet.val ∪ rightSet.val).card = 3 by decide]
-    norm_num
-  convert h hdist using 1 <;> norm_num [minHashLaw]
+  convert h (by rw [overlap_dist]) using 1 <;> norm_num [collisionMass, minHashLaw]
+
+-- Client: the same pair is included in the far bound when `d₂ = 2 / 3`.
+example : collisionMass ≤ (1 / 3 : ℝ) := by
+  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 0) (d₂ := 2 / 3)
+    le_rfl (by norm_num) (by norm_num)
+  have h := ((isLocalitySensitive_iff _ _ _ _ _ _).mp hs).2.2 leftSet rightSet
+  convert h (by rw [overlap_dist]) using 1 <;> norm_num [collisionMass, minHashLaw]
 
 end MinHash
 
