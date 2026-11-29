@@ -20,6 +20,10 @@
 
 - [Simultaneous diagonalization](simultaneous-orthonormal-eigenbasis.md)
 
+## Two-path interference with which-path markers
+
+- [Which-path markers](which-path-markers/README.md)
+
 ## Finite-dimensional quantum states and operators with domains
 
 - [Finite-dimensional quantum states](finite-state/README.md)

@@ -6,3 +6,4 @@ Principal–agent formulations of epidemic control in which a government (princi
 - [Representation of incentive-compatible epidemic taxes](representation-of-incentive-compatible-epidemic-taxes.md)
 
 - [Spatial, control, and behavioral epidemiology](spatial-and-behavioral-epidemiology/README.md)
+- [Principal-agent control of epidemics](principal-agent-control-of-epidemics/README.md)

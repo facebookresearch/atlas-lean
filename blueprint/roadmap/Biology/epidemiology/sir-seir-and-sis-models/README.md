@@ -1,0 +1,25 @@
+# SIR, SEIR and SIS models
+
+The classical deterministic SIR, SEIR and SIS compartmental models and their multigroup, heterogeneous and seasonally forced variants: existence and positivity of solutions, threshold theorems and final-size relations, critical vaccination coverage, and global stability of the disease-free and endemic equilibria through Lyapunov functions.
+
+- [Kermack–McKendrick SIR model](kermack-mckendrick-sir-model/README.md)
+- [Global behaviour of the SIR model](global-behaviour-of-the-sir-model/README.md)
+- [SEIR epidemic model](seir-epidemic-model/README.md)
+- [Global stability of the SEIR model](global-stability-of-the-seir-model/README.md)
+- [SIS epidemic model](sis-epidemic-model/README.md)
+- [SIS model with leaky vaccination](sis-model-with-leaky-vaccination/README.md)
+- [Global stability with nonlinear incidence](global-stability-with-nonlinear-incidence/README.md)
+- [Global stability of multigroup SIR epidemics](global-stability-of-multigroup-sir-epidemics/README.md)
+- [Multigroup SIS epidemic threshold](multigroup-sis-epidemic-threshold/README.md)
+- [Separable heterogeneity in Kermack–McKendrick models](separable-heterogeneity-in-kermack-mckendrick-models/README.md)
+- [Seasonally forced SIRS model](seasonally-forced-sirs-model/README.md)
+- [Herd-immunity equilibrium set of the SIR model](herd-immunity-equilibrium-set-of-the-sir-model/README.md)
+- [SIR model with leaky-vaccine reinfection](sir-model-with-leaky-vaccine-reinfection/README.md)
+- [Two-sided fractional SEIR models](two-sided-fractional-seir-models/README.md)
+- [Viral-load-dependent fuzzy SIR model](viral-load-dependent-fuzzy-sir-model/README.md)
+- [Epidemic waves from piecewise-constant parameters](epidemic-waves-from-piecewise-constant-parameters/README.md)
+- [SEIAR models with vaccination](seiar-models-with-vaccination/README.md)
+- [SEIR models with Coxian-distributed incubation](seir-models-with-coxian-distributed-incubation/README.md)
+- [SEIR models with exposed-stage transmission and quarantine](seir-models-with-exposed-stage-transmission-and-quarantine/README.md)
+- [Two-group SIR contact thresholds](two-group-sir-contact-thresholds/README.md)
+- [Two-patch epidemics with nonlinear reinfection](two-patch-epidemics-with-nonlinear-reinfection/README.md)

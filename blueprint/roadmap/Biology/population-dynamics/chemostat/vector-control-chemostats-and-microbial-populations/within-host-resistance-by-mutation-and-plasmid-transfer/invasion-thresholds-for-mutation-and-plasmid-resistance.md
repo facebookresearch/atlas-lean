@@ -31,7 +31,7 @@ At $E^0$ the conjugation terms vanish to first order (they are quadratic in the 
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../../../epidemiology/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 
