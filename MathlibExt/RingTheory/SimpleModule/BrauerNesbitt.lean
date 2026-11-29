@@ -14,7 +14,7 @@ import Mathlib.Algebra.CharP.Frobenius
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
-# The Brauer–Nesbitt theorem over an algebraically closed field
+# Brauer–Nesbitt over an algebraically closed field, semisimple multiplicity form
 
 Let `K` be an algebraically closed field, `A` a `K`-algebra, `S 0, …, S (r - 1)` pairwise
 non-isomorphic simple `A`-modules of finite dimension over `K`, and `X ⊆ A` a subset spanning `A`
@@ -198,12 +198,12 @@ private theorem eq_of_prod_pow_eq (hS : ∀ i j, Nonempty (S i ≃ₗ[A] S j) �
     rw [hq, zero_dvd_iff] at h1 h2
     rw [h1, h2]
 
-/-- **The Brauer–Nesbitt theorem over an algebraically closed field.** Let `K` be an algebraically
-closed field, `A` a `K`-algebra, `S 0, …, S (r - 1)` pairwise non-isomorphic simple `A`-modules
-of finite dimension over `K`, and `X ⊆ A` a subset spanning `A` over `K`. Let `e, f` be
-multiplicities. If every `a ∈ X` has the same characteristic polynomial on
-`M = ⊕ᵢ S i ^ e i` and on `N = ⊕ᵢ S i ^ f i`, then `e = f`: the two semisimple modules have the
-same composition factors, with the same multiplicities.
+/-- **The Brauer–Nesbitt theorem over an algebraically closed field, semisimple multiplicity
+form.** Let `K` be an algebraically closed field, `A` a `K`-algebra, `S 0, …, S (r - 1)` pairwise
+non-isomorphic simple `A`-modules of finite dimension over `K`, and `X ⊆ A` a subset spanning `A`
+over `K`. Let `e, f` be multiplicities. If every `a ∈ X` has the same characteristic polynomial
+on `M = ⊕ᵢ S i ^ e i` and on `N = ⊕ᵢ S i ^ f i`, then `e = f`: the two semisimple modules have
+the same composition factors, with the same multiplicities.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
 version of 13 February 2012, Theorem 2.4.6 and its proof, p. 36, over a splitting field, with the
