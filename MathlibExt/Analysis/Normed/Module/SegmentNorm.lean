@@ -32,9 +32,9 @@ import Mathlib.Order.Preorder.Chain
 # The disjoint-segment norm
 
 On finitely supported real vectors on a partial order, take the square root of the supremum of
-squared tests over all finite indexed families of disjoint, order-convex chains. Empty segments
-and the empty family are allowed. Singletons bound coordinate evaluation, which therefore extends
-to the completion. No forest-order hypothesis is needed.
+squared tests over all finite indexed families of pairwise disjoint, finite order-convex chains.
+Empty segments and the empty family are allowed. Singletons bound coordinate evaluation, which
+therefore extends to the completion. No forest-order hypothesis is needed.
 
 ## References
 
@@ -227,7 +227,7 @@ instance : NormedSpace ℝ (SegmentVector V) := by
 
 /-- **Upper bounds for the disjoint-segment norm.** For a finitely supported real vector on a
 partial order and a nonnegative `r`, its segment norm is at most `r` exactly when every finite
-indexed family of pairwise disjoint order-convex chains has squared test at most `r ^ 2`.
+indexed family of pairwise disjoint, finite order-convex chains has squared test at most `r ^ 2`.
 The empty family and empty segments are allowed. -/
 theorem norm_le_iff (u : V →₀ ℝ) {r : ℝ} (hr : 0 ≤ r) : ‖ofFinsupp u‖ ≤ r ↔
     ∀ (n : ℕ) (S : Fin n → Finset V),
