@@ -12,6 +12,7 @@ module
 public import Mathlib.RepresentationTheory.Homological.ContCohomology.Basic
 public import Mathlib.Topology.CompactOpen
 public import MathlibExt.Algebra.Category.ModuleCat.Topology.Homology
+public import MathlibExt.RepresentationTheory.Continuous.ContinuousHomology
 public import MathlibExt.Algebra.Category.ModuleCat.Topology.Zero
 
 /-!
@@ -203,8 +204,8 @@ private theorem continuousCohomology_eq_zero_coind_succ
     (X : TopRep.{max v w, u, v} k G) (n : ℕ)
     (x : continuousCohomology (n + 1) X.coind₁) : x = 0 := by
   let K := TopRep.homogeneousCochains X.coind₁
-  obtain ⟨z, rfl⟩ := K.homologyπ_surjective n (n + 1) (by simp) x
-  rw [K.homologyπ_eq_zero_iff_exists_boundary n (n + 1) (by simp) z]
+  obtain ⟨z, rfl⟩ := ContinuousCohomology.π_surjective_succ X.coind₁ n x
+  rw [ContinuousCohomology.π_eq_zero_iff_exists_boundary_succ X.coind₁ n z]
   let v : K.X (n + 1) := (K.iCycles (n + 1)).hom z
   let s := coindOneDiagonalIter X (n + 1)
   let sign : ℤ := (-1 : ℤ) ^ (n + 1)

@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 module
 public import Mathlib.RepresentationTheory.Continuous.TopRep
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Basic
 public import MathlibExt.RepresentationTheory.Continuous.ContinuousActionBridge
 
 /-!
 # Discrete tensor coefficients with a continuous group action
 
-Let R be a commutative ring with a topology and G a profinite group.
+Let R be a commutative ring with a topology and G a topological group.
 For discrete topological R-representations A and B, the tensor coefficient
 has carrier A ⊗[R] B with discrete topology and diagonal action
 g • (a ⊗ b)=(g • a) ⊗ (g • b).
@@ -69,9 +68,9 @@ theorem tensorContinuousSMul
     simpa only [smul_add] using h
 
 variable {R : Type u} [CommRing R] [TopologicalSpace R]
-variable {G : ProfiniteGrp.{v}}
+variable {G : Type v} [Group G] [TopologicalSpace G]
 
-/-- Let R be a commutative ring with a topology, G a profinite
+/-- Let R be a commutative ring with a topology, G a topological
 group, and A,B topological R-representations with discrete coefficient
 topologies. Scalar, group and coefficient universes are independent.
 This tensor coefficient has carrier A ⊗[R] B, discrete topology
@@ -111,7 +110,7 @@ def discreteTensorCoefficient
           | add x y hx hy =>
             simpa only [map_add] using congrArg₂ (· + ·) hx hy } }
 
-/-- Let R be a commutative ring with a topology, G a profinite
+/-- Let R be a commutative ring with a topology, G a topological
 group, and A,B topological R-representations with discrete coefficient
 topologies. Scalar, group and coefficient universes are independent.
 The tensor coefficient's underlying module is exactly the algebraic
@@ -126,7 +125,7 @@ instance discreteTensorCoefficient_discrete
     [DiscreteTopology A] [DiscreteTopology B] :
     DiscreteTopology (discreteTensorCoefficient A B) := ⟨rfl⟩
 
-/-- Let R be a commutative ring with a topology, G a profinite
+/-- Let R be a commutative ring with a topology, G a topological
 group, and A,B topological R-representations with discrete coefficient
 topologies. Scalar, group and coefficient universes are independent.
 On a pure tensor, the group action is
@@ -139,7 +138,7 @@ theorem discreteTensorCoefficient_action_tmul
   change TensorProduct.map (A.ρ g).toLinearMap (B.ρ g).toLinearMap (a ⊗ₜ[R] b) = _
   exact TensorProduct.map_tmul _ _ _ _
 
-/-- Let R be a commutative ring with a topology, G a profinite
+/-- Let R be a commutative ring with a topology, G a topological
 group, and A,B topological R-representations with discrete coefficient
 topologies. Scalar, group and coefficient universes are independent.
 If the G-actions on A and B are jointly continuous, the diagonal
@@ -174,7 +173,7 @@ theorem discreteTensorCoefficient_action_isContinuous
   change Continuous (fun x : G × T => T.ρ x.1 x.2)
   exact hT
 
-/-- Let R be a commutative ring with a topology, G a profinite
+/-- Let R be a commutative ring with a topology, G a topological
 group, and A,B topological R-representations with discrete coefficient
 topologies. Scalar, group and coefficient universes are independent.
 For continuous equivariant R-linear f : A → A′ and g : B → B′,
@@ -217,7 +216,7 @@ def discreteTensorCoefficientMap
             (TensorProduct.map f.hom.toLinearMap g.hom.toLinearMap z)
         exact DFunLike.congr_fun ht z }
 
-/-- Let R be a commutative ring with a topology, G a profinite
+/-- Let R be a commutative ring with a topology, G a topological
 group, and A,B topological R-representations with discrete coefficient
 topologies. Scalar, group and coefficient universes are independent.
 For continuous equivariant maps f : A → A′ and g : B → B′

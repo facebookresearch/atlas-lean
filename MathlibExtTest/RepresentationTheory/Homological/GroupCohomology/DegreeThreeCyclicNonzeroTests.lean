@@ -11,6 +11,7 @@ module
 import MathlibExt.RepresentationTheory.Homological.GroupCohomology.ZModRestrictDegreeThree
 import MathlibExt.RepresentationTheory.Homological.GroupCohomology.LowDegreeThreeHomologyIso
 import Mathlib.Algebra.Group.TypeTags.Basic
+import Mathlib.Algebra.Group.TypeTags.Finite
 meta import Mathlib.Tactic.Ring
 meta import Mathlib.Tactic.Abel
 
@@ -91,5 +92,27 @@ example : integralClass ≠ 0 := by
       H3ZModRestrictIntAddEquiv_H3π 2 A triple
     _ = 0 := hz
     _ = H3ZModRestrictIntAddEquiv 2 A 0 := (map_zero _).symm
+
+/-- The characteristic-two group order is not a unit, matching the proved nonzero H³ class. -/
+example : ¬ IsUnit (Fintype.card G : R) := by
+  have hc : Fintype.card G = 2 := by decide
+  rw [hc]
+  change ¬ IsUnit (0 : R)
+  exact not_isUnit_zero
+
+/-- The native H³ quotient comparison is applied to the actual nonzero cocycle. -/
+example : (H3Iso A).hom.hom (H3π A triple) =
+    (shortComplexH3 A).moduleCatLeftHomologyData.π.hom triple := by
+  have h := congrArg
+    (fun f : (inhomogeneousCochains A).cycles 3 ⟶
+      (shortComplexH3 A).moduleCatLeftHomologyData.H =>
+      f.hom ((isoCocycles₃ A).inv triple)) (π_comp_H3Iso_hom A)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+  have hz : (isoCocycles₃ A).hom.hom ((isoCocycles₃ A).inv.hom triple) = triple := by
+    change ((isoCocycles₃ A).inv ≫ (isoCocycles₃ A).hom).hom triple = triple
+    rw [(isoCocycles₃ A).inv_hom_id]
+    rfl
+  rw [hz] at h
+  exact h
 
 end DegreeThreeCyclicNonzeroTests
