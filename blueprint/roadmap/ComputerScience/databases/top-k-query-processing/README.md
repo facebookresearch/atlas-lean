@@ -18,6 +18,6 @@
 
 ## Subtopics
 
-Boolean queries over a corpus, and the inverted index that answers them through its postings lists, are formalised in the topic below.
+The topic below treats Boolean queries over a corpus and the inverted index that answers them through its postings lists.
 
 - [Boolean retrieval and inverted indexes](boolean-retrieval-and-inverted-indexes/README.md)
