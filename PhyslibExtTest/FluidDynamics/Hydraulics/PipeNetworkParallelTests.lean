@@ -7,10 +7,60 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import MathlibExt.Combinatorics.Graph.ArcNetworkLaplacian
 import PhyslibExt.FluidDynamics.Hydraulics.PipeNetworkParallel
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
+open Matrix
+open MathlibExt.Combinatorics.Graph.ArcNetwork
+open MathlibExt.Combinatorics.Graph.ArcNetworkLaplacian
 open FluidDynamics.Hydraulics.PipeNetwork
+
+private abbrev twoPipeIncidence : Matrix Bool (Fin 2) ℝ :=
+  incidenceMatrix (fun _ => false) (fun _ => true)
+
+private abbrev twoPipeResistance : Fin 2 → ℝ := ![4, 16]
+
+-- Independent forward split: the terminal inflows are -3 and 3,
+-- and the two signed branch drops are 4·2² = 16 and 16·1² = 16.
+example : twoPipeIncidence.mulVec ![2, 1] = (fun v => if v then 3 else -3) ∧
+    -(twoPipeIncidenceᵀ.mulVec (fun v => if v then 0 else 16)) =
+      (fun e => twoPipeResistance e * (![2, 1] : Fin 2 → ℝ) e * |(![2, 1] : Fin 2 → ℝ) e|) := by
+  constructor
+  · funext v
+    cases v <;> rw [twoPipeIncidence, incidence_mulVec] <;> norm_num [Fin.sum_univ_two]
+  · funext e
+    simp only [Pi.neg_apply, twoPipeIncidence, incidenceMatrix_transpose_mulVec_apply]
+    fin_cases e <;> norm_num [twoPipeResistance, abs_of_nonneg]
+
+-- Independent reverse split: the terminal inflows and both branch drops reverse sign.
+example : twoPipeIncidence.mulVec ![-2, -1] = (fun v => if v then -3 else 3) ∧
+    -(twoPipeIncidenceᵀ.mulVec (fun v => if v then 0 else -16)) =
+      (fun e => twoPipeResistance e * (![-2, -1] : Fin 2 → ℝ) e * |(![-2, -1] : Fin 2 → ℝ) e|) := by
+  constructor
+  · funext v
+    cases v <;> rw [twoPipeIncidence, incidence_mulVec] <;> norm_num [Fin.sum_univ_two]
+  · funext e
+    simp only [Pi.neg_apply, twoPipeIncidence, incidenceMatrix_transpose_mulVec_apply]
+    fin_cases e <;> norm_num [twoPipeResistance, abs_of_nonpos]
+
+-- A positive drop is incompatible with the reverse split, even at the correct total flow.
+example : ¬ IsPipeFlowEquations (fun _ => false) (fun _ => true)
+    twoPipeResistance ![-2, -1] (fun v => if v then -3 else 3) (fun v => if v then 0 else 16) := by
+  intro h
+  have hdrop := pipeFlowEquations_head_drop h 0
+  norm_num [twoPipeResistance, abs_of_nonpos] at hdrop
+
+-- Keeping the correct reverse drop, the wrong total flow gives terminal power 32
+-- instead of the independently computed branch dissipation 32 + 16 = 48.
+example : ¬ IsPipeFlowEquations (fun _ => false) (fun _ => true)
+    twoPipeResistance ![-2, -1] (fun v => if v then -2 else 2) (fun v => if v then 0 else -16) := by
+  intro h
+  have hpower := pipeFlowEquations_dissipation h
+  norm_num [dotProduct, Fintype.sum_bool, Fin.sum_univ_two, twoPipeResistance, abs_of_nonpos] at hpower
 
 -- With no pipes the imposed terminal flow must be zero, but the drop is unrestricted.
 example (d Q : ℝ) (R q : Fin 0 → ℝ) :
