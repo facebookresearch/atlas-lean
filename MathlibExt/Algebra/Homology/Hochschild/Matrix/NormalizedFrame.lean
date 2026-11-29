@@ -147,13 +147,12 @@ theorem conjugation_coefficient_corner_entry (c : (Matrix I I A)ˣ) (m : M) (i j
       Coefficients.left_smul_apply A M I ci (op cv • Matrix.single b b m) i j
     _ = ci i b • (op cv • Matrix.single b b m) b j := Fintype.sum_eq_single b hz
     _ = ci i b • (∑ q : I, op (cv q j) • Matrix.single b b m b q) := by
-      rw [Coefficients.right_smul_apply]
+      rw [Coefficients.right_smul_apply, unop_op]
     _ = ci i b • (op (cv b j) • m) := by
       rw [Fintype.sum_eq_single b hz', Matrix.single_apply_same]
 
 variable (μ «λ» : J → A) (h : (∑ i, μ i * «λ» i) = 1)
 omit [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M] [Algebra k A] in
-
 /-- Let μ, λ : J → A satisfy ∑ᵢ μᵢ λᵢ = 1, with J finite,
 and let M have left and right A-actions. Conjugating E_bb(m) by the
 normalized-frame block unit on PUnit ⊕ J gives a matrix whose only
@@ -230,7 +229,6 @@ def normalizedFrameChainHomotopyAt :
     rw [Category.comp_id, cornerChainMapAt_comp_trace]
   exact ((_root_.Homotopy.ofEq hf).symm.trans H).trans (_root_.Homotopy.ofEq hg)
 omit [Fintype J] in
-
 /-- For x ∈ A and I = PUnit ⊕ J, the diagonal matrix E_bb(x),
 b = inl(*), equals the block matrix with x in its PUnit×PUnit block
 and zero in the other three blocks. This equality does not require
