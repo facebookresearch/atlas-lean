@@ -165,9 +165,9 @@ theorem llr_withDensity_densityModel_ae_eq [SigmaFinite ν] {θ : Θ} (hg : Meas
   llr_densityModel_ae_eq (ν := ν) (p := fun o : Option Θ => o.elim g p) (θ₀ := none)
     (θ := some θ) hg hmeas hgpos hpos
 
-/-- **The pseudo-true value is the Kullback–Leibler projection** (density form). Let `X 0` be
-a.e. measurable with true law the probability measure `ν.withDensity g`, with `g` measurable and
-`ν`-a.e. positive and `log g` integrable under the true law, and for `θ ∈ K` let
+/-- **The pseudo-true value is the Kullback–Leibler projection** (density form). Let `ν` be
+σ-finite and `X 0` a.e. measurable with true law the probability measure `ν.withDensity g`, with
+`g` measurable and `ν`-a.e. positive and `log g` integrable under the true law, and for `θ ∈ K` let
 `densityModel ν p θ` be a probability measure with `p θ` measurable, `ν`-a.e. positive and
 `log p θ` integrable under the true law. Then `θstar` uniquely maximizes the expected
 log-likelihood `θ ↦ E log p θ (X 0)` on `K` if and only if it uniquely minimizes

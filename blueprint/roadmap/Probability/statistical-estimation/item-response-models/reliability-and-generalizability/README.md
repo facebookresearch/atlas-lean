@@ -2,13 +2,6 @@
 
 - [Dependability and generalizability coefficients](generalizability-coefficients/README.md)
 - [Error variances in generalizability theory](generalizability/README.md)
-- [Absolute error of a person in a crossed design](delta-p.md)
-- [Relative error of a person in a crossed design](delta-p-2.md)
-- [Error variances of a fixed person in a crossed design](variance-absolute-relative-errors-select.md)
-- [Generalizability coefficient](generalizability-coefficient.md)
-- [Dependability coefficient](dependability-coefficient.md)
-- [Dependability equals generalizability without item variance](dependability-eq-generalizability-of-ite.md)
-- [Dependability and generalizability as variance ratios](dependability-generalizability-eq-varian.md)
 - [Attenuation of correlation by measurement error](normalized-covariance-attenuation.md)
 - [The true-score error has conditional mean zero](cond-exp-sub-cond-exp-ae-eq-zero.md)
 - [The true-score error has mean zero](integral-sub-cond-exp-eq-zero.md)

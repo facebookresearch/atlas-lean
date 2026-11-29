@@ -493,7 +493,7 @@ end Asymptotics
 section ZEstimator
 
 omit [MeasurableSpace 𝓧] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
-/-- **First-order Taylor bound** from a Lipschitz derivative: if `Df` is differentiable on the
+/-- **First-order Taylor bound** from a Lipschitz derivative: if `f` is differentiable on the
 ball of radius `δ` about `θ₀` with `‖Df(θ) - Df(θ₀)‖ ≤ C ‖θ - θ₀‖` there, then
 `‖f θ - f θ₀ - Df(θ₀) (θ - θ₀)‖ ≤ C ‖θ - θ₀‖²` on the ball. -/
 theorem norm_sub_sub_fderiv_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

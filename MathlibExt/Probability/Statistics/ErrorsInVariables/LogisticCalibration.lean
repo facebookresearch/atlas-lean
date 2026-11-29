@@ -117,7 +117,8 @@ theorem integral_exp_affine_gaussianReal (α β m : ℝ) (τ2 : ℝ≥0) :
 
 /-- The **linear calibration function** `w ↦ μx + ρ (w - μx)`, an affine map. In the classical
 Gaussian model with independent `X ~ N(μx, σ_x²)` and `U ~ N(0, σ_u²)`, `σ_x² + σ_u² > 0`,
-`W = X + U` and `ρ = attenuationFactor σ_x² σ_u²`, it is `E[X | W = w]`. -/
+`W = X + U` and `ρ = attenuationFactor σ_x² σ_u²`, it is `E[X | W = w]`; that is a separate fact,
+not proved by this definition. -/
 noncomputable def linearCalibration (μx ρ w : ℝ) : ℝ :=
   μx + ρ * (w - μx)
 

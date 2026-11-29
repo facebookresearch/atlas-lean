@@ -8,4 +8,4 @@ when $k \ge 2$ and $\operatorname{Var}(\sum_iX_i) > 0$, and $0$ otherwise. It is
 
 ## Sources
 
-- Cronbach (1951), as cited in Martinková and Hladká, Chapter 4, equation 4.13.
+- Cronbach (1951), as cited in P. Martinková and A. Hladká, *Computational Aspects of Psychometric Methods: With R*, CRC Press (2023), Chapter 4, eq. (4.13).
