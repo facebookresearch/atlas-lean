@@ -131,8 +131,9 @@ The returned data carry proofs of the initial value and the coordinate-gradient 
 
 The run law records the `T` orders, the `T + 1` epoch starts (including `x₀` and the final point),
 and all `T` prefix traces. Each final prefix is the next epoch's start. Orders are sampled
-independently and uniformly, so conditional on any preceding order history of positive mass,
-each order has probability `1/n!`. Labels cannot repeat within an epoch but an order can recur
+independently and uniformly: `randomReshuffling_law_apply` characterizes the joint mass of a run,
+and as a consequence, conditional on any preceding order history of positive mass, each order has
+probability `1/n!`. Labels cannot repeat within an epoch but an order can recur
 across epochs. When `n = 1` there is just one order and one step per epoch. When `T = 0` the only
 state is `x₀` and there are no order draws.
 
