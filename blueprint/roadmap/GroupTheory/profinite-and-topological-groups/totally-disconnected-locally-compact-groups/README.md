@@ -8,3 +8,4 @@
 - [The set of compact elements of a totally disconnected locally compact group is closed](compact-elements-closed-holds.md)
 - [Leary–Castellano question on embedding σ-compact TDLC groups](sigma-compact-tdlcembeds-in-compactly-ge.md)
 - [A σ-compact TDLC group not embeddable in a compactly generated one](sigma-compact-tdlcembeds-in-compactly-ge-2.md)
+- [The scale function of a computably presented totally disconnected locally compact group can be non-computable](scale-function-can-be-non-computable.md)
