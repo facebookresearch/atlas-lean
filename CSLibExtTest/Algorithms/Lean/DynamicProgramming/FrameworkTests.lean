@@ -43,6 +43,9 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem
 #check Cslib.Algorithms.Lean.RodCutting.table_zero
 #check Cslib.Algorithms.Lean.RodCutting.candidate_le_table
+#check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution
+#check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_isGreatest
+#check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_last
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
