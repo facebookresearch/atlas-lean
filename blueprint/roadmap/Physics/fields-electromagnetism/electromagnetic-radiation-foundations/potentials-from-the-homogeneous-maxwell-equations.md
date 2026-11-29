@@ -24,10 +24,7 @@ None.
 
 ## Expansion
 
-This is a formalization task. A complete version states both directions, the gauge freedom, and the counterexample.
-
-- Existing Lean: the converse direction is in Physlib, [`Electromagnetism.ThreeDimension.gaussLawMagnetic`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/ThreeDimension/MaxwellEquations.lean#L72) and [`Electromagnetism.ThreeDimension.faradayLaw`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/ThreeDimension/MaxwellEquations.lean#L86), for smooth potentials. The time-dependent Poincaré lemmas [`Space.exists_curl_of_div_zero_time_dependent`](https://github.com/leanprover-community/physlib/blob/044fec03c76fa14d51aa542517618eeb2151d4e4/Physlib/SpaceAndTime/Space/Derivatives/Curl.lean#L565) and [`Space.exists_grad_of_curl_zero_time_dependent`](https://github.com/leanprover-community/physlib/blob/044fec03c76fa14d51aa542517618eeb2151d4e4/Physlib/SpaceAndTime/Space/Derivatives/Curl.lean#L709) are in Physlib after the revision Atlas pins.
-- Acceptance: the statement takes the fields, not a potential, as data; it records the loss of one derivative or proves that none is lost; and the counterexample is a separate statement on $\mathbb R^3 \setminus \{0\}$, whose proof needs the vanishing flux of a curl through the unit sphere, a consequence of the Kelvin–Stokes theorem.
+Choose $A$ with $\nabla\times A = B$ at each time, jointly of class $C^{n-1}$ in $(t, x)$, by the time-dependent Poincaré lemma for divergence-free fields on $\mathbb R^3$ (the radial homotopy formula). Then $\nabla\times(E + \partial_t A) = 0$, and the Poincaré lemma for curl-free fields gives $E + \partial_t A = -\nabla\phi$. Two pairs of potentials differ by a curl-free $\Delta A = \nabla\chi$, and then $\Delta\phi = -\partial_t\chi$ up to a function of $t$. A complete version states both directions, the gauge freedom and the counterexample, and records the loss of one derivative or shows that none is lost; the counterexample needs the vanishing flux of a curl through the unit sphere, a consequence of the Kelvin–Stokes theorem on the two hemispheres.
 
 ## Sources
 

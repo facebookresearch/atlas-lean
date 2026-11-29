@@ -10,7 +10,7 @@ the distance at which a particle aimed at the origin stops.
 
 1. The orbit is the branch of a hyperbola with the origin at its outer focus; as $t \to +\infty$ the velocity tends to $u\, e'$ with $e' \cdot e = \cos\varphi$ for a unique $\varphi \in (0, \pi)$, and
 
-$$\cot\frac{\varphi}{2} = \frac{2p}{b} .$$
+    $$\cot\frac{\varphi}{2} = \frac{2p}{b} .$$
 
 2. The least distance from the origin is $r_{\min} = \dfrac{b}{2} + \sqrt{\dfrac{b^2}{4} + p^2} = \dfrac{b}{2}\left(1 + \csc\dfrac{\varphi}{2}\right)$, and the speed there is $u p / r_{\min} = u\sqrt{1 - b / r_{\min}}$.
 3. The map $p \mapsto \varphi$ is a decreasing bijection from $(0, \infty)$ onto $(0, \pi)$: $\varphi \to \pi$ as $p \to 0$ and $\varphi \to 0$ as $p \to \infty$.

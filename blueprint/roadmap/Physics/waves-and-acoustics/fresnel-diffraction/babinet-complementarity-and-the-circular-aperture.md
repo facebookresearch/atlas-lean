@@ -6,31 +6,31 @@ The Fresnel fields of complementary screens add up to the unobstructed beam; on 
 
 1. *(Complementarity.)* For every measurable $A\subseteq\mathbb R^2$, $\varepsilon>0$, $x\in\mathbb R^2$ and $z>0$,
 
-$$
-U^\varepsilon_A(x,z)+U^\varepsilon_{\mathbb R^2\setminus A}(x,z)=U^\varepsilon_{\mathbb R^2}(x,z).
-$$
+    $$
+    U^\varepsilon_A(x,z)+U^\varepsilon_{\mathbb R^2\setminus A}(x,z)=U^\varepsilon_{\mathbb R^2}(x,z).
+    $$
 
 2. *(Unobstructed beam.)* For $\varepsilon>0$,
 
-$$
-U^\varepsilon_{\mathbb R^2}(x,z)=\frac{e^{ikz}}{1+2i\varepsilon z/k}\,\exp\Big(-\frac{\varepsilon|x|^2}{1+2i\varepsilon z/k}\Big),
-$$
+    $$
+    U^\varepsilon_{\mathbb R^2}(x,z)=\frac{e^{ikz}}{1+2i\varepsilon z/k}\,\exp\Big(-\frac{\varepsilon|x|^2}{1+2i\varepsilon z/k}\Big),
+    $$
 
-so $U_{\mathbb R^2}(x,z)=e^{ikz}$ for all $(x,z)$. Consequently, wherever one of $U_A(x,z)$ and $U_{\mathbb R^2\setminus A}(x,z)$ exists, so does the other, and $U_A+U_{\mathbb R^2\setminus A}=e^{ikz}$ there.
+    so $U_{\mathbb R^2}(x,z)=e^{ikz}$ for all $(x,z)$. Consequently, wherever one of $U_A(x,z)$ and $U_{\mathbb R^2\setminus A}(x,z)$ exists, so does the other, and $U_A+U_{\mathbb R^2\setminus A}=e^{ikz}$ there.
 
 3. *(Circular aperture on the axis.)* Let $D_a=\{\xi:|\xi|<a\}$ with $a>0$. For $\varepsilon>0$ and $z>0$,
 
-$$
-U^\varepsilon_{D_a}(0,z)=\frac{e^{ikz}}{1+2i\varepsilon z/k}\Big(1-e^{-\varepsilon a^2}e^{ika^2/(2z)}\Big),
-$$
+    $$
+    U^\varepsilon_{D_a}(0,z)=\frac{e^{ikz}}{1+2i\varepsilon z/k}\Big(1-e^{-\varepsilon a^2}e^{ika^2/(2z)}\Big),
+    $$
 
-hence $U_{D_a}(0,z)=e^{ikz}\big(1-e^{ika^2/(2z)}\big)$ and
+    hence $U_{D_a}(0,z)=e^{ikz}\big(1-e^{ika^2/(2z)}\big)$ and
 
-$$
-|U_{D_a}(0,z)|^2=4\sin^2\Big(\frac{ka^2}{4z}\Big)=4\sin^2\Big(\frac{\pi N}2\Big),\qquad N=\frac{a^2}{\lambda z}.
-$$
+    $$
+    |U_{D_a}(0,z)|^2=4\sin^2\Big(\frac{ka^2}{4z}\Big)=4\sin^2\Big(\frac{\pi N}2\Big),\qquad N=\frac{a^2}{\lambda z}.
+    $$
 
-So the on-axis intensity, in units of the incident intensity, vanishes exactly when $N$ is an even integer and equals $4$ exactly when $N$ is odd: the aperture uncovers an even or odd number of Fresnel half-period zones. Item 1 is Babinet's principle in this model. It relates amplitudes, not intensities: equal intensities for complementary screens follow where the unobstructed field vanishes, and in the plane-wave limit it vanishes nowhere.
+    So the on-axis intensity, in units of the incident intensity, vanishes exactly when $N$ is an even integer and equals $4$ exactly when $N$ is odd: the aperture uncovers an even or odd number of Fresnel half-period zones. Item 1 is Babinet's principle in this model. It relates amplitudes, not intensities: equal intensities for complementary screens follow where the unobstructed field vanishes, and in the plane-wave limit it vanishes nowhere.
 
 ## Depends on
 

@@ -7,7 +7,7 @@ Let $m > 0$, $\hbar > 0$, $h = 2\pi\hbar$ and $k > 0$; for a nucleus of charge $
 1. Every circular orbit has $V = -2T$ and $W = T > 0$.
 2. For $n \in \{1, 2, 3, \dots\}$ the condition $L = n\hbar$ holds for exactly one circular orbit, with
 
-$$r_n = \frac{n^2 \hbar^2}{m k}, \qquad v_n = \frac{k}{n\hbar}, \qquad f_n = \frac{m k^2}{2\pi \hbar^3 n^3}, \qquad T_n + V_n = -\frac{R}{n^2}, \quad R = \frac{m k^2}{2\hbar^2} .$$
+    $$r_n = \frac{n^2 \hbar^2}{m k}, \qquad v_n = \frac{k}{n\hbar}, \qquad f_n = \frac{m k^2}{2\pi \hbar^3 n^3}, \qquad T_n + V_n = -\frac{R}{n^2}, \quad R = \frac{m k^2}{2\hbar^2} .$$
 
 3. For a circular orbit, $L = n\hbar$ if and only if $W = \tfrac12\, n h f$.
 4. In SI units $r_n = n^2 a_0 / Z$ and $v_n = Z\alpha c / n$, with $a_0 = 4\pi\varepsilon_0 \hbar^2 / (m e^2)$ and $\alpha = e^2 / (4\pi\varepsilon_0 \hbar c)$; the energies $-R/n^2$ are the three-dimensional Bohr levels of the [hydrogen-like atom](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/energy-level-eq-hydrogen-energy.md) with principal quantum number $n$.

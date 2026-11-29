@@ -1,8 +1,8 @@
 # Larmor's theorem
 
-Viewed from a frame rotating about the field direction with the Larmor angular velocity $-qB/(2m)$, a charge in an axially symmetric force field plus a uniform magnetic field moves as if the magnetic field were absent, apart from a centrifugal correction of second order in $B$.
+Viewed from a frame rotating about the field direction with the Larmor angular velocity $-qB/(2m)$, a charge in an axially symmetric force field plus a uniform magnetic field moves as if the magnetic field were absent, apart from a force toward the axis of second order in $B$.
 
-Let $q \ne 0$, $m > 0$, $B \in \mathbb R^3$ constant and $\omega_L = -qB/(2m)$. Let $F : \mathbb R^3 \to \mathbb R^3$ be continuous and equivariant under rotations about the axis $\mathbb R B$ through the origin ($F(Rr) = RF(r)$ for each such rotation $R$; every central force $F(r) = f(|r|)\, r/|r|$ qualifies). Let $R(t) = \exp(t[\omega_L]_\times)$ be the rotation by angle $|\omega_L| t$ about $\omega_L$, and $r(t) = R(t) r'(t)$. Then $r$ solves the nonrelativistic equation
+Let $q \ne 0$, $m > 0$, $B \in \mathbb R^3$ constant and $\omega_L = -qB/(2m)$. Let $U \subseteq \mathbb R^3$ be an open set invariant under the rotations about the axis $\mathbb R B$ through the origin, such as $\mathbb R^3 \setminus \{0\}$, and let $F : U \to \mathbb R^3$ be continuous and equivariant under these rotations ($F(Rr) = RF(r)$ for each such rotation $R$; every central force $F(r) = f(|r|)\, r/|r|$ with $f$ continuous on $(0, \infty)$ qualifies on $U = \mathbb R^3 \setminus \{0\}$, including the Coulomb attraction of a nucleus). Let $R(t) = \exp(t[\omega_L]_\times)$ be the rotation by angle $|\omega_L| t$ about $\omega_L$, and $r(t) = R(t) r'(t)$ for a twice differentiable curve with values in $U$, so that $r'(t) \in U$ as well. Then $r$ solves the nonrelativistic equation
 
 $$m\ddot r = F(r) + q\,\dot r\times B$$
 
@@ -10,7 +10,7 @@ if and only if $r'$ solves
 
 $$m\ddot r' = F(r') + m\,\omega_L\times(\omega_L\times r') .$$
 
-The extra term has magnitude $q^2 |B|^2 |r'_\perp|/(4m)$, where $r'_\perp$ is the component perpendicular to $B$. Hence, to first order in $B$, every motion in the field is a field-free motion with a uniform rotation at the Larmor frequency $|q|\,|B|/(2m)$ superposed. For an electron, $q = -q_e$ and $\omega_L = q_e B/(2m)$.
+The extra term equals $-m|\omega_L|^2 r'_\perp$, where $r'_\perp$ is the component perpendicular to $B$: it points toward the axis, with magnitude $q^2 |B|^2 |r'_\perp|/(4m)$, and is the sum of the outward centrifugal force of the rotating frame and the inward magnetic force on the frame's velocity. Hence, to first order in $B$, every motion in the field is a field-free motion with a uniform rotation at the Larmor frequency $|q|\,|B|/(2m)$ superposed. For an electron, $q = -q_e$ and $\omega_L = q_e B/(2m)$.
 
 ## Depends on
 

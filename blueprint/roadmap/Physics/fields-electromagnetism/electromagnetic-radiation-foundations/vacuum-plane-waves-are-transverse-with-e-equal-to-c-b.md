@@ -20,10 +20,7 @@ Without the decay hypothesis, the conclusions hold after subtracting constant fi
 
 ## Expansion
 
-This is a formalization task.
-
-- Existing Lean: Physlib's [`ElectromagneticPotential.IsPlaneWave`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Vacuum/IsPlaneWave.lean#L75) and [`IsPlaneWave.magneticFieldMatrix_eq_propogator_cross_electricField`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Vacuum/IsPlaneWave.lean#L370) give $B = s\times E/c$ up to a constant for plane waves from potentials, and [`ElectromagneticPotential.harmonicWaveX_isPlaneWave`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Vacuum/HarmonicWave.lean#L488) gives a harmonic example.
-- Acceptance: the statement is about fields; transversality is derived from the divergence equations, not assumed; the constants of integration are removed by the stated decay condition or stated explicitly; the time averages are computed over one period.
+Write $\xi = s\cdot x - ct$. The divergence equations give $s\cdot e' = s\cdot b' = 0$ and Faraday's law gives $s\times e' = c\, b'$; integrating, with the decay condition removing the constants, gives $s\cdot e = s\cdot b = 0$ and $b = s\times e/c$. The remaining identities are vector algebra with $|s| = 1$ and $\epsilon_0\mu_0 c^2 = 1$, and the averages over a period of $\cos^2$ equal $\tfrac12$. Transversality is derived from the divergence equations, not assumed.
 
 ## Sources
 

@@ -7,13 +7,13 @@ Use the setting of [the deflection angle in a Coulomb field](deflection-angle-an
 1. The cross section for deflection into the cone $\varphi > \varphi_0$ is $\sigma(\varphi_0) = \pi p(\varphi_0)^2 = \dfrac{\pi b^2}{4} \cot^2 \dfrac{\varphi_0}{2}$ for $0 < \varphi_0 < \pi$; it tends to $+\infty$ as $\varphi_0 \to 0$.
 2. The differential cross section, the rate into solid angle about the direction at angle $\varphi$ per unit incident flux, is
 
-$$\frac{d\sigma}{d\Omega} = \frac{p}{\sin\varphi}\left|\frac{dp}{d\varphi}\right| = \left(\frac{b}{4}\right)^2 \csc^4\frac{\varphi}{2}, \qquad 0 < \varphi < \pi .$$
+    $$\frac{d\sigma}{d\Omega} = \frac{p}{\sin\varphi}\left|\frac{dp}{d\varphi}\right| = \left(\frac{b}{4}\right)^2 \csc^4\frac{\varphi}{2}, \qquad 0 < \varphi < \pi .$$
 
 3. Let a foil of thickness $t$ contain $n$ such centres per unit volume, scattering independently, with $n t\, \sigma(\varphi_0) \ll 1$ so that a particle suffers at most one deflection larger than $\varphi_0$. To first order in $n t$, the fraction of the beam deflected beyond $\varphi \ge \varphi_0$ is $\tfrac{\pi}{4} n t\, b^2 \cot^2(\varphi/2)$, and the number reaching unit area of a screen at distance $R$, in the direction $\varphi$, from $Q$ incident particles is
 
-$$y = \frac{Q\, n t\, b^2}{16 R^2} \csc^4 \frac{\varphi}{2} .$$
+    $$y = \frac{Q\, n t\, b^2}{16 R^2} \csc^4 \frac{\varphi}{2} .$$
 
-So the count per unit area scales as $\csc^4(\varphi/2)$, as the thickness $t$, as $\kappa^2$, and as $(m u^2)^{-2}$.
+    So the count per unit area scales as $\csc^4(\varphi/2)$, as the thickness $t$, as $\kappa^2$, and as $(m u^2)^{-2}$.
 
 Observations, not part of the model: Geiger and Marsden's counts of particles scattered by thin metal foils followed these four dependences over the ranges they could measure, which is the evidence Rutherford's single-scattering model was built to meet.
 

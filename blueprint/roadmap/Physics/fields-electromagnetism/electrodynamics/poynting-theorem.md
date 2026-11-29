@@ -22,7 +22,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Divergence theorem for the six faces of a box](../../not-yet-classified/part-01/box-terminal-flux/sum-box-outward-flux-eq-integral-diverge.md)
 
 ## Expansion
 

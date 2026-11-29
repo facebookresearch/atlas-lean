@@ -6,7 +6,7 @@ Let $N_0 \ge 1$ be an integer and $\lambda > 0$, and let $T_1, \dots, T_{N_0}$ b
 
 1. $S(t)$ is binomial with $N_0$ trials and success probability $e^{-\lambda t}$:
 
-$$P(S(t) = k) = \binom{N_0}{k} e^{-k\lambda t}\left(1 - e^{-\lambda t}\right)^{N_0 - k}, \qquad k = 0, 1, \dots, N_0 .$$
+    $$P(S(t) = k) = \binom{N_0}{k} e^{-k\lambda t}\left(1 - e^{-\lambda t}\right)^{N_0 - k}, \qquad k = 0, 1, \dots, N_0 .$$
 
 2. $\mathbb{E}\, S(t) = N_0 e^{-\lambda t}$ and $\operatorname{Var} S(t) = N_0 e^{-\lambda t}(1 - e^{-\lambda t})$, so the relative spread is $\sqrt{\operatorname{Var} S(t)} / \mathbb{E}\, S(t) = \sqrt{(e^{\lambda t} - 1)/N_0}$.
 3. For $0 \le s \le t$ and every $k$ with $P(S(s) = k) > 0$, conditionally on $S(s) = k$ the count $S(t)$ is binomial with $k$ trials and success probability $e^{-\lambda(t - s)}$. Hence $\mathbb{E}[S(t) \mid S(s)] = S(s)\, e^{-\lambda (t - s)}$: in expectation the same fraction $1 - e^{-\lambda\tau}$ of what remains changes in every interval of length $\tau$, whatever happened before.

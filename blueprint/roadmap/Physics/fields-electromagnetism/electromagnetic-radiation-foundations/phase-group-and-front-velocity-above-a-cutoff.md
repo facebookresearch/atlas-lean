@@ -20,10 +20,7 @@ None.
 
 ## Expansion
 
-This is a formalization task.
-
-- Existing Lean: PhyslibAlpha proves the causal support of the retarded Klein–Gordon solution, with the speed of light set to one, [`KleinGordon.solution_eq_zero_of_not_mem_causalFuture`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ClassicalFieldTheory/KleinGordon/FinitePropagation.lean#L687).
-- Acceptance: the velocity identities and limits are one statement; the front statement is stated for the electromagnetic setting by rescaling to $c = 1$, with the cutoff frequency as the mass parameter, and cites the PhyslibAlpha result as its counterpart rather than reproving it. Which physical system has this relation (the TE$_{10}$ mode, with $\omega_c = \pi c/a$, or a plasma, with $\omega_c = \omega_p$) is a separate statement.
+Differentiate $\omega(k)$: both inequalities are $ck < \omega(k)$, which holds because $\omega_c > 0$, and the product is $c^2$. The front statement is the causal-support property of the retarded solution of the Klein–Gordon equation with mass parameter $\omega_c/c$, after rescaling time so that the speed is $1$. Which physical system has this relation (the TE$_{10}$ mode of a rectangular guide, with $\omega_c = \pi c/a$, or a cold plasma, with $\omega_c = \omega_p$) is a separate statement.
 
 ## Sources
 
