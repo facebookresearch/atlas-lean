@@ -11,9 +11,8 @@ module
 import MathlibExt.Algebra.Category.FGProjectiveCat.Basic
 import MathlibExt.CategoryTheory.ExactCategory.ExactFunctor
 import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Matrix.Basis
 meta import Mathlib.Tactic.NormNum
-meta import Mathlib.Tactic.FinCases
 
 /-!
 # Finite projective split sequences over a noncommutative ring
@@ -82,10 +81,10 @@ private instance : F.IsExact :=
 private lemma admissible : IsAdmissibleExact sequence :=
   ExactCategory.isAdmissibleExact_of_splitting splitting
 
-private abbrev e01 : R := Matrix.stdBasisMatrix 0 1 1
-private abbrev e10 : R := Matrix.stdBasisMatrix 1 0 1
-private abbrev e11 : R := Matrix.stdBasisMatrix 1 1 1
-private abbrev e00 : R := Matrix.stdBasisMatrix 0 0 1
+private abbrev e01 : R := Matrix.single 0 1 1
+private abbrev e10 : R := Matrix.single 1 0 1
+private abbrev e11 : R := Matrix.single 1 1 1
+private abbrev e00 : R := Matrix.single 0 0 1
 
 private abbrev rightE01Linear : R →ₗ[R] R where
   toFun x := x * e01
@@ -95,19 +94,15 @@ private abbrev rightE01Linear : R →ₗ[R] R where
 private abbrev rightE01 : A ⟶ A := FGProjectiveCat.ofHom rightE01Linear
 
 private lemma right_product : e10 * e01 = e11 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [e10, e01, e11, Matrix.mul_apply, Fin.sum_univ_two, Matrix.stdBasisMatrix]
+  simp only [e10, e01, e11, Matrix.single_mul_single_same, one_mul]
 
 private lemma reversed_product : e01 * e10 = e00 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [e10, e01, e00, Matrix.mul_apply, Fin.sum_univ_two, Matrix.stdBasisMatrix]
+  simp only [e10, e01, e00, Matrix.single_mul_single_same, one_mul]
 
 private lemma e11_ne_e00 : e11 ≠ e00 := by
   intro h
   have hv := congrArg (fun m : R => m 1 1) h
-  norm_num [e11, e00, Matrix.stdBasisMatrix] at hv
+  norm_num [e11, e00, Matrix.single] at hv
 
 example : Module.Finite R A := inferInstance
 
@@ -121,7 +116,9 @@ example : HasBinaryBiproducts (FGProjectiveCat R) := inferInstance
 
 example : EssentiallySmall.{0} (FGProjectiveCat R) := inferInstance
 
-example : Projective (F.obj A) := inferInstance
+example : Projective (F.obj A) := by
+  change Projective (ModuleCat.of R R)
+  exact ModuleCat.projective_of_free (Module.Basis.singleton Unit R)
 
 example : IsAdmissibleExact sequence := admissible
 
@@ -158,7 +155,8 @@ example : (𝟭 (ModuleCat R)).IsExact :=
     ⟨inferInstance, inferInstance⟩
 
 example : (𝟭 (ModuleCat R)).IsExact ↔ CategoryTheory.exactFunctor (ModuleCat R) (ModuleCat R)
-    (𝟭 (ModuleCat R)) :=
-  CategoryTheory.Functor.isExact_iff_exactFunctor _
+    (𝟭 (ModuleCat R)) := by
+  rw [CategoryTheory.exactFunctor_iff]
+  exact CategoryTheory.Functor.isExact_iff_preservesFiniteLimits_and_colimits _
 
 end MathlibExtTest.FiniteProjectiveSplit
