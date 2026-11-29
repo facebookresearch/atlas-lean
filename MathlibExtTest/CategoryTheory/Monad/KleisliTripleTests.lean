@@ -30,6 +30,10 @@ example {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 example (X : C) : T.toMonad.map (T.toMonad.η.app X) ≫ T.toMonad.μ.app X = 𝟙 _ := by simp
 
+-- The construction still matches Mathlib's unit rule when used by itself.
+example (X : C) : T.toMonad.η.app (T.toMonad.obj X) ≫ T.toMonad.μ.app X = 𝟙 _ := by
+  simp only [CategoryTheory.Monad.left_unit, Functor.id_obj]
+
 -- Exercise the direct normal forms with the default simp set.
 example {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).of = f.of ≫ T.extend g.of := by simp
@@ -44,19 +48,19 @@ example {X Y : C} {Z : Kleisli T.toMonad} (h : X ⟶ Y)
 
 end Simp
 
-private def partiality : KleisliTriple (Type) where
-  obj := Option
-  unit _ := ↾some
-  extend f := ↾fun x => x.bind fun a => f a
-  extend_unit _ := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    cases x <;> rfl
-  unit_extend _ := rfl
-  extend_comp _ _ := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    cases x <;> rfl
+private def partiality : KleisliTriple (Type) :=
+  KleisliTriple.mk Option (fun _ => ↾some) (fun {_ _} f => ↾fun x => x.bind fun a => f a)
+    (by
+      intro X
+      apply ConcreteCategory.hom_ext
+      intro x
+      cases x <;> rfl)
+    (by intros; rfl)
+    (by
+      intro X Y Z f g
+      apply ConcreteCategory.hom_ext
+      intro x
+      cases x <;> rfl)
 
 private def first : Option Bool ⟶ partiality.obj Bool := ↾id
 private def second : Bool ⟶ partiality.obj Nat := ↾fun b => if b then some 7 else none
@@ -111,19 +115,19 @@ example : partiality.HasMonoUnit := by
   exact Option.some.inj h
 
 -- All objects collapse to one value. The triple and its category still exist without monicity.
-private def constant : KleisliTriple (Type) where
-  obj _ := Unit
-  unit _ := ↾fun _ => ()
-  extend _ := ↾fun _ => ()
-  extend_unit _ := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    rfl
-  unit_extend _ := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    rfl
-  extend_comp _ _ := rfl
+private def constant : KleisliTriple (Type) :=
+  KleisliTriple.mk (fun _ => Unit) (fun _ => ↾fun _ => ()) (fun {_ _} _ => ↾fun _ => ())
+    (by
+      intro X
+      apply ConcreteCategory.hom_ext
+      intro x
+      rfl)
+    (by
+      intro X Y f
+      apply ConcreteCategory.hom_ext
+      intro x
+      rfl)
+    (by intros; rfl)
 
 example : ¬ constant.HasMonoUnit := by
   intro h

@@ -83,7 +83,7 @@ private lemma extend_comp_of_unit {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ T.obj Z) 
 `f ↦ T.extend (f ≫ T.unit Y)` for `f : X ⟶ Y`, unit `T.unit`, and multiplication at `X`
 given by `T.extend (𝟙 (T.obj X))`. This is the forward construction in Moggi,
 *Notions of computation and monads*, Proposition 1.6. -/
-@[reducible, simps!]
+@[implicit_reducible, simps!]
 def toMonad : CategoryTheory.Monad C where
   toFunctor :=
     { obj := T.obj
@@ -109,17 +109,6 @@ def toMonad : CategoryTheory.Monad C where
   right_unit X := by
     change T.extend (T.unit X ≫ T.unit (T.obj X)) ≫ T.extend (𝟙 (T.obj X)) = 𝟙 (T.obj X)
     rw [T.extend_comp_of_unit, Category.comp_id, T.extend_unit]
-
-/-- **Transporting the induced monad's extension.** Extending `f : X ⟶ T.toMonad.obj Y`
-by the monad map and multiplication and then transporting the target gives the triple's
-extension of the transported `f`, after the source identification. -/
-@[reassoc]
-lemma toMonad_extend_transport {X Y : C} (f : X ⟶ T.toMonad.obj Y) :
-    T.toMonad.map f ≫ T.toMonad.μ.app Y ≫ eqToHom (T.toMonad_obj Y) =
-      eqToHom (T.toMonad_obj X) ≫ T.extend (f ≫ eqToHom (T.toMonad_obj Y)) := by
-  change T.extend (f ≫ T.unit (T.obj Y)) ≫ T.extend (𝟙 (T.obj Y)) ≫ 𝟙 _ =
-    𝟙 _ ≫ T.extend (f ≫ 𝟙 _)
-  simp
 
 /-- **Kleisli identity.** The base arrow underlying the identity on `X` in `Kleisli T.toMonad`
 is the triple's unit at `X.of`. -/
