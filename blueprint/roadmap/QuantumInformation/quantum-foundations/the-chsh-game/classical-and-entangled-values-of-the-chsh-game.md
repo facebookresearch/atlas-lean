@@ -23,11 +23,16 @@ A good expansion adds a page for each pending prerequisite below.
 
 ## Depends on
 
-- [Two-player nonlocal games: classical and entangled values](two-player-nonlocal-games-classical-and-entangled-values.md)
+- [Two-player nonlocal games: classical and entangled values](../two-player-nonlocal-games-classical-and-entangled-values.md)
+- [Winning condition of the CHSH game](chsh-win.md)
+
+## Proof depends on
+
+- [Classical CHSH bound](chsh-le-three.md)
 
 ## Related topics
 
-- [Tsirelson's bound is attained](tsirelson-bound-tight.md)
+- [Tsirelson's bound is attained](../tsirelson-bound-tight.md)
 
 ## Sources
 

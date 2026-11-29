@@ -16061,7 +16061,7 @@
   "MathlibExt/Quantum/BernsteinVazirani": {"to": "ComputerScience/quantum-algorithms/fourier-transforms-block-encodings-and-error-budgets", "title": "Bernstein–Vazirani amplitude identity"},
   "MathlibExt/Quantum/BitFlipCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Three-qubit bit-flip code: basis-label correction"},
   "MathlibExt/Quantum/BlockEncoding": {"to": "ComputerScience/quantum-algorithms/fourier-transforms-block-encodings-and-error-budgets", "title": "Block encodings and their products"},
-  "MathlibExt/Quantum/CHSH": {"to": "QuantumInformation/quantum-foundations", "title": "Classical CHSH bound"},
+  "MathlibExt/Quantum/CHSH": {"to": "QuantumInformation/quantum-foundations", "title": "The CHSH game"},
   "MathlibExt/Quantum/ClassicalFuchsVanDeGraaf": {"to": "InformationTheory/information-inequalities", "title": "Classical Fuchs–van de Graaf inequalities"},
   "MathlibExt/Quantum/FidelityDataProcessing": {"to": "InformationTheory/information-inequalities", "title": "Data processing for the classical fidelity"},
   "MathlibExt/Quantum/HybridArgument": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
