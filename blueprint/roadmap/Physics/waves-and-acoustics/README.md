@@ -11,6 +11,8 @@ Linear waves and acoustics: frequency, wavenumber and wavelength, travelling-wav
 - [Energy of coupled structural–acoustic systems](energy-of-coupled-structural-acoustic-systems/README.md)
 
 - [Rectangular waveguides](rectangular-waveguides/README.md)
+- [Fresnel diffraction](fresnel-diffraction/README.md)
+- [Two-path interference](two-path-interference/README.md)
 - [Geometrical optics](geometrical-optics/README.md)
 - [Interference and diffraction](interference-and-diffraction/README.md)
 - [Radiation, scattering and refraction](radiation-scattering-and-refraction/README.md)

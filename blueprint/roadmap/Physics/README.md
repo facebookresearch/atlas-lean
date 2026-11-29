@@ -8,6 +8,8 @@ Mathematical physics describes mechanical, electromagnetic and quantum systems t
 - [Fluid mechanics](fluid-mechanics/README.md)
 - [Waves and acoustics](waves-and-acoustics/README.md)
 - [Quantum mechanics](quantum-mechanics/README.md)
+- [Electromagnetism](fields-electromagnetism/README.md)
+- [Atomic, radiation and quantum physics](atomic-and-quantum-physics/README.md)
 - [General relativity and physical cosmology](physical-cosmology/README.md)
 - [Quantum fields and particles](quantum-field-theory/README.md)
 - [Engineering thermodynamics and heat transfer](thermodynamics-and-heat-transfer/README.md)
