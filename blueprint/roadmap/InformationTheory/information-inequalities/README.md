@@ -16,6 +16,7 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [Csiszar kullback pinsker of support](csiszar-kullback-pinsker-of-support.md)
 - [Binary Pinsker inequality on the closed interval](binary-pinsker-of-mem-icc.md)
 - [I-projections](i-projections/README.md)
+- [Rényi divergence](r-nyi-divergence/README.md)
 - [f-divergences](f-divergences/README.md)
 - [Bosonic Fock states and the passive beam-splitter output condition](beam-splitter-fock-model.md)
 
