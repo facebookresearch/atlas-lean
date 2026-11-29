@@ -24,7 +24,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Order.Defs.Unbundled
-public import WantedExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 
@@ -52,7 +52,7 @@ times, the lag constraints for the pairs of an acyclic relation and for the pair
 transitive closure are satisfied by the same schedules, so giving the closure loses nothing.
 `i` is an immediate predecessor of `j` (and `j` an immediate successor of `i`) when `i → j` and
 no job `c` has `i → c → j`. Schedules are one-processor schedules in Garey and Johnson's sense
-([SS1], reused from `SequencingToMinimizeWeightedTardinessWanted` as `IsOneProcessorSchedule`:
+([SS1], reused from `SequencingToMinimizeWeightedTardinessDefs` as `IsOneProcessorSchedule`:
 one-to-one start times `σ : J → ℤ₀⁺` such that a job starting later starts no earlier than the
 completion of the other). With integer data and unit processing times, integer start times lose
 no generality. Binary encoding of all numbers.
@@ -69,7 +69,11 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the release dates `r₀, …, rₙ₋₁`, the pairs `(i, j)` with `i → j`, the time
-lag `l` and the bound `K`. -/
+lag `l` and the bound `K`. The raw type is any such tuple: the number of jobs `n` is the length
+of the release-date list, and the pair list may name a job `≥ n`, list a pair twice or a pair
+`(j, j)`, and need not be transitive or an in-tree. `WellFormed` asks for pairs of jobs below
+`n` whose relation (`Prec`, read by membership) is a strict partial order, so the list contains
+its transitive closure, in which every job has at most one immediate successor. -/
 abbrev InTreeTimeLagReleaseMakespanInstance := List ℕ × List (ℕ × ℕ) × ℕ × ℕ
 
 /-- The jobs of the instance, `Fin n` for `n` release dates. -/
