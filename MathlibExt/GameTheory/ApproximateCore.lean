@@ -66,10 +66,10 @@ structure IsBalancedWeights (w : Finset Agent → ℝ) : Prop where
   /-- The sum of the weights of coalitions containing each agent is one. -/
   coverage : ∀ j : Agent, ∑ S ∈ Finset.univ.filter (fun S => j ∈ S), w S = 1
 
-/-- **A partition gives balanced coalition weights.** On a finite player type, if a collection
-of nonempty coalitions contains exactly one coalition for each player, its indicator gives
-balanced weights: members have weight one and other coalitions zero. The empty collection
-has balanced indicator weights when there are no players. -/
+/-- **A partition gives balanced coalition weights.** On a finite player type, if each player
+lies in exactly one coalition of a collection `B` of nonempty coalitions, its indicator gives
+balanced weights: coalitions in `B` have weight one and all others have weight zero. The empty
+collection has balanced indicator weights when there are no players. -/
 theorem isBalancedWeights_indicator {B : Finset (Finset Agent)} (hB : ∅ ∉ B)
     (hcover : ∀ i : Agent, (B.filter (i ∈ ·)).card = 1) :
     IsBalancedWeights (fun S => if S ∈ B then 1 else 0) := by
