@@ -36,6 +36,21 @@ private def joinDegree {H : ℕ → Type v} {D : ℕ → Type v'}
   | 0 => e0
   | n + 1 => ep n
 
+private theorem joinDegree_naturality
+    {H H' : ℕ → Type v} {D D' : ℕ → Type v'}
+    [∀ q, Add (H q)] [∀ q, Add (H' q)] [∀ q, Add (D q)] [∀ q, Add (D' q)]
+    (e0 : H 0 ≃+ D 0) (e0' : H' 0 ≃+ D' 0)
+    (ep : ∀ n, H (n + 1) ≃+ D (n + 1))
+    (ep' : ∀ n, H' (n + 1) ≃+ D' (n + 1))
+    (h : ∀ q, H q → H' q) (d : ∀ q, D q → D' q)
+    (hzero : ∀ x, e0' (h 0 x) = d 0 (e0 x))
+    (hsucc : ∀ n x, ep' n (h (n + 1) x) = d (n + 1) (ep n x))
+    (q : ℕ) (x : H q) :
+    joinDegree e0' ep' q (h q x) = d q (joinDegree e0 ep q x) := by
+  cases q with
+  | zero => exact hzero x
+  | succ n => exact hsucc n x
+
 private def zeroDerivedEquiv
     (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) :
     Sheaf.H.{max u w, max u w, u, u + 1} Q 0 ≃+
@@ -141,15 +156,16 @@ theorem original_small_etale_derived_sections :
         e F' q (Sheaf.H.map (L.map f) q x) =
           (Γ.rightDerived q).map (L.map f) (e F q x) := by
     intro F F' f q x
-    cases q with
-    | zero =>
-      change zeroDerivedEquiv.{u, w} X (L.obj F') (Sheaf.H.map (L.map f) 0 x) =
-        (Γ.rightDerived 0).map (L.map f) (zeroDerivedEquiv.{u, w} X (L.obj F) x)
-      exact zeroDerivedEquiv_naturality.{u, w} X (L.map f) x
-    | succ n =>
-      change ep (L.obj F') n (Sheaf.H.map (L.map f) (n + 1) x) =
-        (Γ.rightDerived (n + 1)).map (L.map f) (ep (L.obj F) n x)
-      exact hn (L.obj F) (L.obj F') (L.map f) n x
+    have h := joinDegree_naturality
+      (H := H F) (H' := H F') (D := D F) (D' := D F')
+      (zeroDerivedEquiv.{u, w} X (L.obj F))
+      (zeroDerivedEquiv.{u, w} X (L.obj F'))
+      (fun n => ep (L.obj F) n) (fun n => ep (L.obj F') n)
+      (fun q y => Sheaf.H.map (L.map f) q y)
+      (fun q y => (Γ.rightDerived q).map (L.map f) y)
+      (fun y => zeroDerivedEquiv_naturality.{u, w} X (L.map f) y)
+      (fun n y => hn (L.obj F) (L.obj F') (L.map f) n y) q x
+    exact h
   have hZero :
       ∀ (F : Sheaf J AddCommGrpCat.{w}) (x : H F 0),
         (Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{max u w}
