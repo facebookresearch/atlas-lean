@@ -105,6 +105,10 @@ private def bFirst : Vertex → Nat
   | .a => 1
   | .g => 2
 
+private def firstActionRank : diamond.Plan diamond.initial → Nat
+  | .nil _ => 0
+  | .cons label _ => if label then 0 else 1
+
 private noncomputable def diamondSearch (rank : Vertex → Nat) (mode : Mode) (fuel : Nat) :=
   @bestFirst Vertex Nat diamond _ diamondEnum _ (fun v _ _ => rank v) mode fuel
 
@@ -113,8 +117,8 @@ local macro "replay_diamond" : tactic => `(tactic|
   | rw [bestFirst_eq_run]
     norm_num [bestFirst_eq_run, Frontier.initial_tree, Frontier.initial_graph, run_zero, run_succ,
       Frontier.advance_eq, Frontier.select_eq, Frontier.expand_eq, Frontier.enqueue_tree,
-      Frontier.enqueue_graph, Node.state_mk, Node.cost_mk, aFirst, bFirst, diamondStep,
-      diamondCost, expensivePlan, cheapPlan, boolProblemEnum_toList, id, List.foldl,
+      Frontier.enqueue_graph, Node.state_mk, Node.cost_mk, aFirst, bFirst,
+      diamondStep, diamondCost, expensivePlan, cheapPlan, boolProblemEnum_toList, id, List.foldl,
       List.find?, List.filter, List.append, List.map, List.zipIdx, HAppend.hAppend, Append.append,
       -List.append_eq, List.drop, List.head?, List.eraseIdx, List.min?, min_def, Prod.Lex.le_iff]
     try rfl)
@@ -153,6 +157,13 @@ example : (match @bestFirst Vertex ℝ≥0 diamond _ diamondEnum _ (fun _ _ cost
   | .success plan _ => some plan
   | _ => none) = some cheapPlan := by
   replay_diamond
+
+-- The first action, not the endpoint or cost, gives the second node the smaller score.
+-- Scoring empty plans would tie the nodes and select index 0 rather than 1.
+example : Frontier.select diamond (fun _ plan _ => firstActionRank plan)
+    [⟨.a, fun tail => .cons false tail, 5⟩, ⟨.b, fun tail => .cons true tail, 1⟩] = some 1 := by
+  rw [Frontier.select_eq]
+  rfl
 
 private def tiedGoalStep : Vertex → Bool → Vertex
   | .s, false => .a
@@ -232,5 +243,32 @@ example : tiedGoalSearch 5 .tree = some 5 := by
 
 example : tiedGoalSearch 5 .tree true = some 2 := by
   replay_tied_goals
+
+private def closedArrivalCost : Vertex → Bool → ℝ≥0
+  | .b, true => 2
+  | v, label => diamondCost v label
+
+private abbrev closedArrivalProblem : Problem Vertex :=
+  Problem.mk .s (fun _ => Bool) diamondStep (· = .g) (fun _ => inferInstance) closedArrivalCost
+
+private abbrev closedArrivalEnum (v : Vertex) : FinEnum (closedArrivalProblem.Action v) :=
+  boolProblemEnum .s diamondStep (· = .g) (fun _ => inferInstance) closedArrivalCost v
+
+private def waitingGoal : Node closedArrivalProblem :=
+  ⟨.g, fun tail => .cons false (.cons false tail), 6⟩
+
+-- After removing `s` and `a`, the next node is `b` (cost 1), ahead of `g` (cost 6).
+-- Its first action reaches closed `a` at cost 2, replacing 5 in the table without reopening.
+-- Its second reaches `a` at cost 3, worse than the new 2. Only `g` stays open.
+example : @Frontier.advance Vertex Nat closedArrivalProblem _ closedArrivalEnum _
+    (fun v _ _ => aFirst v) (.graph false)
+    ⟨[⟨.b, fun tail => .cons true tail, 1⟩, waitingGoal],
+      [(Vertex.g, 6, false), (Vertex.b, 1, false), (Vertex.a, 5, true), (Vertex.s, 0, true)]⟩ =
+    .ok ⟨[waitingGoal],
+      [(Vertex.a, 2, true), (Vertex.g, 6, false), (Vertex.b, 1, true), (Vertex.s, 0, true)]⟩ := by
+  norm_num [Frontier.advance_eq, Frontier.select_eq, Frontier.expand_eq, Frontier.enqueue_graph,
+    Node.state_mk, Node.cost_mk, aFirst, diamondStep, closedArrivalCost, diamondCost, waitingGoal,
+    boolProblemEnum_toList, List.foldl, List.find?, List.filter, List.map, List.zipIdx,
+    List.drop, List.head?, List.eraseIdx, List.min?, min_def, Prod.Lex.le_iff]
 
 end Cslib.Planning.DeterministicSearch
