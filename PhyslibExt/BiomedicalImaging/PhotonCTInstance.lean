@@ -49,7 +49,7 @@ def ctRow : Matrix (Fin 1) (Fin 2) ℝ := ![![1, 1]]
 
 /-- **Admissible nullspace pair.** For the single-ray design `ctRow = [1, 1]`, the
 nonnegative coefficient vectors `(1, 0)` and `(0, 1)` are distinct but have the same
-forward measurement `1`. -/
+forward measurement (both products equal `1`; the lemma states only that they agree). -/
 lemma ct_nullspace_pair :
     ctRow *ᵥ ![1, 0] = ctRow *ᵥ ![0, 1] ∧ (![1, 0] : Fin 2 → ℝ) ≠ ![0, 1] ∧
       (∀ i, 0 ≤ (![1, 0] : Fin 2 → ℝ) i) ∧ (∀ i, 0 ≤ (![0, 1] : Fin 2 → ℝ) i) := by
