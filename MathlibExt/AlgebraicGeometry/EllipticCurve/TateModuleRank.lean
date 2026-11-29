@@ -12,7 +12,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.TorsionCardinality
 public import MathlibExt.NumberTheory.Padics.TateModule
 
 /-!
-# The `ℓ`-adic Tate module of an elliptic curve has rank two
+# The ℓ-adic Tate module of an elliptic curve away from the characteristic
 
 Let `W` be an elliptic curve over a field `F`, let `K` be an algebraically closed field over `F`
 and let `ℓ` be a prime with `ℓ ≠ 0` in `K`. The `ℓ`-adic Tate module `TateModule ℓ W(K)` of the
@@ -27,6 +27,11 @@ These follow from `#W(K)[ℓ ^ n] = (ℓ ^ n) ^ 2` for every `n`
 Tate modules with these torsion counts
 (`TateModule.nonempty_basis_of_natCard_torsionBy_pow_eq`,
 `TateModule.finite_free_finrank_eq_of_natCard_torsionBy_pow_eq`).
+
+## References
+
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer, 2009,
+  Proposition III.7.1(a) (cited as stated).
 -/
 
 @[expose] public section
@@ -46,10 +51,13 @@ private theorem natCard_torsionBy_pow (hℓ : (ℓ : K) ≠ 0) (n : ℕ) :
 
 variable [Fact ℓ.Prime]
 
-/-- **The Tate module of an elliptic curve is `ℤ_ℓ × ℤ_ℓ`.** Let `W` be an elliptic curve over a
-field `F` (`W.IsElliptic`), `K` an algebraically closed field over `F` (with decidable equality)
-and `ℓ` a prime (`Fact ℓ.Prime`) with `ℓ ≠ 0` in `K`. Then the `ℓ`-adic Tate module of the group of
-`K`-points of `W` has a `ℤ_[ℓ]`-basis indexed by `Fin 2`. -/
+/-- **The Tate module of an elliptic curve away from the characteristic is ℤ_ℓ × ℤ_ℓ.** Let `W`
+be an elliptic curve over a field `F` (`W.IsElliptic`), `K` an algebraically closed field over `F`
+(with decidable equality) and `ℓ` a prime (`Fact ℓ.Prime`) with `ℓ ≠ 0` in `K`. Then the `ℓ`-adic
+Tate module of the group of `K`-points of `W` has a `ℤ_[ℓ]`-basis indexed by `Fin 2`.
+
+Source: J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer, 2009,
+Proposition III.7.1(a). -/
 theorem nonempty_basis_tateModule (hℓ : (ℓ : K) ≠ 0) :
     Nonempty (Module.Basis (Fin 2) ℤ_[ℓ] (TateModule ℓ (Affine.baseChange W K).Point)) :=
   TateModule.nonempty_basis_of_natCard_torsionBy_pow_eq ℓ _ 2 (natCard_torsionBy_pow W ℓ hℓ)
