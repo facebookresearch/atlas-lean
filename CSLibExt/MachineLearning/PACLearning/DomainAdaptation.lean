@@ -17,7 +17,12 @@ This file states the deterministic population part of the Ben-David domain
 adaptation bound for a binary hypothesis class: for every class member,
 for arbitrary binary classifiers, the target error is at most the source
 error plus one half of the `HΔH`-divergence of the input marginals plus
-the ideal joint error (`target_error_bound`).
+the ideal joint error (`target_error_bound`). At equal joint measures the
+divergence term is zero and the joint optimal error is twice `optimalError`,
+so the right side of `target_error_bound` reduces to the error itself plus
+twice `optimalError`, and to the error itself when that optimum is zero, by
+`hDeltaHDivergence_self`, `jointOptimalError_self` and `target_error_bound`
+together.
 
 Source and target domains are joint measures on inputs paired with `Bool`
 labels, with CSLib `error` as the headline 0-1 error. The Ben-David et al.
@@ -184,11 +189,10 @@ theorem hDeltaHDivergence_le_two {X : Type*} [MeasurableSpace X]
   unfold hDeltaHDivergence
   exact hDivergence_le_two _ _ _
 
-/-- `hDeltaHDivergence` of a measure with itself is `0`. At equal joint
-measures the divergence term is zero and the joint optimal error is twice
-`optimalError`, so the main-bound right side reduces to the error itself
-plus twice `optimalError` (and to the error itself when that optimum is
-zero). -/
+/-- `hDeltaHDivergence` of a measure with itself is `0`. Together with
+`jointOptimalError_self` and `target_error_bound` this gives the
+identical-domain reduction noted in the module introduction; this declaration
+proves only the displayed equality. -/
 theorem hDeltaHDivergence_self {X : Type*} [MeasurableSpace X]
     (H : ConceptClass X Bool) (μ : Measure X) :
     hDeltaHDivergence H μ μ = 0 := by
@@ -225,8 +229,9 @@ theorem trueError_le_trueError_add_half_hDeltaHDivergence {X : Type*}
     rwa [add_comm] at hle
   exact hab.trans (by gcongr)
 
-/-- Absolute value form of the paper's lemma after `toReal`, under
-probability-measure hypotheses on the two marginal measures. -/
+/-- For class members and probability measures on the inputs, the real
+disagreements differ by at most half the real `hDeltaHDivergence`
+(Ben-David et al. (2010), Lemma 3, after `toReal`). -/
 theorem abs_trueError_sub_le_half_hDeltaHDivergence_toReal {X : Type*}
     [MeasurableSpace X] (H : ConceptClass X Bool) (μ₁ μ₂ : Measure X)
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
@@ -402,11 +407,10 @@ theorem jointOptimalError_eq_at_minimizer {X : Type*} [MeasurableSpace X]
     exact Filter.eventually_principal.mp hmin h hh
 
 /-- Identical domains: `jointOptimalError` at one joint measure twice equals
-two times CSLib `optimalError` for that measure. At equal joint measures
-the divergence term is zero and the joint optimal error is twice
-`optimalError`, so the main-bound right side reduces to the error itself
-plus twice `optimalError` (and to the error itself when that optimum is
-zero). -/
+two times CSLib `optimalError` for that measure. Together with
+`hDeltaHDivergence_self` and `target_error_bound` this gives the
+identical-domain reduction noted in the module introduction; this declaration
+proves only the displayed equality. -/
 theorem jointOptimalError_self {X : Type*} [MeasurableSpace X]
     (S : Measure (X × Bool)) (H : ConceptClass X Bool) :
     jointOptimalError S S H = 2 * optimalError S H := by
