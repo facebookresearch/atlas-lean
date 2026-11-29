@@ -74,16 +74,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
 
 /-! ## Knuth's old sum and its generalizations -/
 
-/-- **Odd-index binomial sum with odd reciprocal weights.** For every natural number $n$,
-$$\sum_{k=1}^{\lceil n/2 \rceil} \frac{1}{2k+1} \binom{n}{2k-1} =
-\frac{2^{n+1}}{n+2} - \frac{2^n}{n+1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Proposition 1 (`integers-2026-A19-prop-1`). -/
-public theorem_wanted sum_choose_odd_div_two_mul_add_one (n : ℕ) :
-    ∑ k ∈ Icc 1 ((n + 1) / 2), (n.choose (2 * k - 1) : ℚ) / (2 * k + 1) =
-      2 ^ (n + 1) / (n + 2) - 2 ^ n / (n + 1)
-
 /-! ## Complements of Knuth's old sum -/
 
 /-- **Alternating convolution of generalized central binomial coefficients.** For every
