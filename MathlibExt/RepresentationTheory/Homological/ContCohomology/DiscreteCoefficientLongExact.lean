@@ -1948,6 +1948,29 @@ theorem discreteCoefficientGroupZeroIso_naturality
     (h.trans (F.map_comp (ContinuousCohomology.zeroIso X).hom
       (TopRep.invariantsResMap (φ : H →* G) f)))
 
+section CoefficientWindowConstructor
+
+universe uWindow vWindow
+
+/-- A typed native six-arrow constructor separates generic finite-index reductions from
+large continuous coefficient expressions. -/
+@[expose] private def coefficientWindowHom
+    {CWindow : Type uWindow} [Category.{vWindow} CWindow]
+    {X₀ X₁ X₂ X₃ X₄ X₅ Y₀ Y₁ Y₂ Y₃ Y₄ Y₅ : CWindow}
+    {f₀ : X₀ ⟶ X₁} {f₁ : X₁ ⟶ X₂} {f₂ : X₂ ⟶ X₃}
+    {f₃ : X₃ ⟶ X₄} {f₄ : X₄ ⟶ X₅}
+    {g₀ : Y₀ ⟶ Y₁} {g₁ : Y₁ ⟶ Y₂} {g₂ : Y₂ ⟶ Y₃}
+    {g₃ : Y₃ ⟶ Y₄} {g₄ : Y₄ ⟶ Y₅}
+    (a₀ : X₀ ⟶ Y₀) (a₁ : X₁ ⟶ Y₁) (a₂ : X₂ ⟶ Y₂)
+    (a₃ : X₃ ⟶ Y₃) (a₄ : X₄ ⟶ Y₄) (a₅ : X₅ ⟶ Y₅)
+    (w₀ : f₀ ≫ a₁ = a₀ ≫ g₀) (w₁ : f₁ ≫ a₂ = a₁ ≫ g₁)
+    (w₂ : f₂ ≫ a₃ = a₂ ≫ g₂) (w₃ : f₃ ≫ a₄ = a₃ ≫ g₃)
+    (w₄ : f₄ ≫ a₅ = a₄ ≫ g₄) :
+    ComposableArrows.mk₅ f₀ f₁ f₂ f₃ f₄ ⟶ ComposableArrows.mk₅ g₀ g₁ g₂ g₃ g₄ :=
+  ComposableArrows.homMk₅ a₀ a₁ a₂ a₃ a₄ a₅ w₀ w₁ w₂ w₃ w₄
+
+end CoefficientWindowConstructor
+
 /-- Let G,H be profinite groups in universes v,z, c=max(v,z,w),
 S,T short complexes of discrete continuous abelian coefficients in c,
 and φ:H→G continuous. Let τ₁,τ₂,τ₃ be continuous ℤ-linear
@@ -2002,28 +2025,15 @@ def discreteCoefficientGroupLongSequenceMap
   let XT : ComposableArrows C 5 :=
     ComposableArrows.mk₅ (HT₀.map T.f) (HT₀.map T.g)
       (discreteCoefficientConnecting.{z, max v w} T hT n) (HT₁.map T.f) (HT₁.map T.g)
-  let app : ∀ i : Fin 6, XS.obj i ⟶ XT.obj i := fun
-    | ⟨0, _⟩ => a₀
-    | ⟨1, _⟩ => a₁
-    | ⟨2, _⟩ => a₂
-    | ⟨3, _⟩ => a₃
-    | ⟨4, _⟩ => a₄
-    | ⟨5, _⟩ => a₅
-  exact ComposableArrows.homMk (F := XS) (G := XT) app (by
-    intro i hi
-    have h : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
-    rcases h with rfl | rfl | rfl | rfl | rfl
-    · change HS₀.map S.f ≫ a₁ = a₀ ≫ HT₀.map T.f
-      exact w₀
-    · change HS₀.map S.g ≫ a₂ = a₁ ≫ HT₀.map T.g
-      exact w₁
-    · change discreteCoefficientConnecting.{v, max z w} S hS n ≫ a₃ =
-        a₂ ≫ discreteCoefficientConnecting.{z, max v w} T hT n
-      exact w₂
-    · change HS₁.map S.f ≫ a₄ = a₃ ≫ HT₁.map T.f
-      exact w₃
-    · change HS₁.map S.g ≫ a₅ = a₄ ≫ HT₁.map T.g
-      exact w₄)
+  change XS ⟶ XT
+  exact coefficientWindowHom (CWindow := C)
+    (f₀ := HS₀.map S.f) (f₁ := HS₀.map S.g)
+    (f₂ := discreteCoefficientConnecting.{v, max z w} S hS n)
+    (f₃ := HS₁.map S.f) (f₄ := HS₁.map S.g)
+    (g₀ := HT₀.map T.f) (g₁ := HT₀.map T.g)
+    (g₂ := discreteCoefficientConnecting.{z, max v w} T hT n)
+    (g₃ := HT₁.map T.f) (g₄ := HT₁.map T.g)
+    a₀ a₁ a₂ a₃ a₄ a₅ w₀ w₁ w₂ w₃ w₄
 
 /-- Let G be a profinite group in universe v and c=max(v,w).
 Let D_G be the category of abelian groups in c with discrete topology
