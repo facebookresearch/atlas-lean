@@ -22,6 +22,17 @@ The generalized tau function is defined by the integer powers of Euler's pentago
 with a shift of one degree. Modulo a prime `p`, the Frobenius map makes the `2p`-th power
 of the series a power series in `X ^ p`. For `n > 0` and `|k| ≥ 2`, the formal power rule
 shows that `|k|` divides `n * generalizedTau k (n + 1)`.
+For a natural number `k`, the series with coefficients `generalizedTau (-k) (n + 1)`
+is the reciprocal of the `k`-th power of Euler's pentagonal series.
+
+## References
+
+* S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+  Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+  Article A39, pp. 1–30, Definition 1 (equation (2)), Proposition 2 and Corollary 4.
+* Leonhard Euler, *Evolutio producti infiniti $(1-x)(1-x^2)(1-x^3)$ etc. in seriem simplicem*,
+  Acta Academiae Scientiarum Imperialis Petropolitanae, vol. 1780, part I (1783), pp. 47–55;
+  the pentagonal number theorem used in equation (1) of A39.
 -/
 
 namespace MetaMathlibExt
@@ -99,6 +110,20 @@ Source: Sriram and Christopher, INTEGERS 24 (2024), Article A39, Definition 1.1.
 public theorem generalizedTau_natCast (k n : ℕ) :
     generalizedTau k n = coeff n (X * pentagonalSeries ℤ ^ k) := by
   simp [generalizedTau]
+
+/-- **Reciprocal series for negative generalized tau exponents.** For a natural number $k$,
+$\sum_{n \ge 0} \tau_{-k}(n+1) X^n$ is the multiplicative inverse of the $k$-th power of
+Euler's pentagonal series in $\mathbb{Z}[[X]]$. -/
+public theorem generalizedTau_neg_natCast_mul_pentagonalSeries_pow (k : ℕ) :
+    (PowerSeries.mk fun n ↦ generalizedTau (-(k : ℤ)) (n + 1)) * pentagonalSeries ℤ ^ k = 1 := by
+  let u := isUnit_pentagonalSeries_int.unit
+  have h : (PowerSeries.mk fun n ↦ generalizedTau (-(k : ℤ)) (n + 1)) =
+      ((u ^ (-(k : ℤ)) : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) := by
+    ext n
+    rw [coeff_mk, generalizedTau, coeff_succ_X_mul]
+  rw [h, ← isUnit_pentagonalSeries_int.unit_spec, ← Units.val_pow_eq_pow_val, ← Units.val_mul]
+  change ((u ^ (-(k : ℤ)) * u ^ k : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) = 1
+  simp
 
 /-- **$\tau_{2p}(n + 1)$ vanishes modulo $p$ when $p \nmid n$.** Let $p$ be an odd prime and $n$ a
 natural number not divisible by $p$. Then $\tau_{2p}(n + 1) \equiv 0 \pmod{p}$.
