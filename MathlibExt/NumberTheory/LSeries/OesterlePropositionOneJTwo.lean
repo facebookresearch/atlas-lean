@@ -106,30 +106,6 @@ private theorem integral_inv_squares :
     riemannZeta_two]
   push_cast; ring
 
--- The kernel `G(s) = (s/(s - 1)) (s - 1/2)^{-3}` is integrable on `Re s = σ > 1`.
-private theorem integrable_G {σ : ℝ} (hσ : 1 < σ) :
-    Integrable fun y : ℝ => ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1) *
-      (((σ : ℂ) + y * I - 1 / 2) ^ 3)⁻¹ := by
-  have h3 : Integrable fun y : ℝ => (((σ : ℂ) + y * I - 1 / 2) ^ 3)⁻¹ := by
-    simpa using (MellinInversePowerOfLinear.integrable_inv_sub_pow_vertical
-      (m := 3) (a := 1 / 2) (σ := σ) (by norm_num) (by linarith))
-  refine h3.bdd_mul (c := 1 + 1 / (σ - 1))
-    (by fun_prop : Measurable fun y : ℝ =>
-      ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1)).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun y => ?_)
-  have hne : (σ : ℂ) + y * I - 1 ≠ 0 := fun h => by
-    have := congrArg Complex.re h; simp at this; linarith
-  have hre : σ - 1 ≤ ‖(σ : ℂ) + y * I - 1‖ := by
-    have h := Complex.abs_re_le_norm ((σ : ℂ) + y * I - 1)
-    have hr : ((σ : ℂ) + y * I - 1).re = σ - 1 := by simp
-    rw [hr, abs_of_pos (by linarith)] at h
-    exact h
-  rw [show ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1) = 1 + 1 / ((σ : ℂ) + y * I - 1) by
-    field_simp; ring]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_one, norm_div, norm_one]
-  gcongr
-
 -- (3.4.8) as a bound on the kernel: `H(z) = mellinInv σ G z` is real and at most `8/z`.
 private theorem H_le {σ : ℝ} (hσ : 1 < σ) {z : ℝ} (hz : 0 < z) :
     mellinInv σ (fun s => s / (s - 1) * ((s - 1 / 2) ^ 3)⁻¹) z =
@@ -162,7 +138,8 @@ private theorem term_le {d M : ℝ} (hd : 0 < d) (hM : 0 < M) {σ : ℝ} (hσ : 
   set c : ℝ := d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) with hcdef
   have hc : 0 < c := by positivity
   set G : ℂ → ℂ := fun s => s / (s - 1) * ((s - 1 / 2) ^ 3)⁻¹ with hGdef
-  obtain ⟨hint1, hint2, hform⟩ := mellinInv_prod_transform_mul G (integrable_G hσ) nus
+  obtain ⟨hint1, hint2, hform⟩ := mellinInv_prod_transform_mul G
+    (OesterleResidueBoundEight.integrable_div_sub_one_mul_inv_sub_half_pow_three hσ) nus
     (integrableOn_nus (by linarith)) hx
   -- The integrand is `c x^{-s} (∏ ν̂_j) G`.
   have hpt : ∀ y : ℝ, (2 : ℂ) ^ ((σ : ℂ) + y * I) * (d : ℂ) ^ (((σ : ℂ) + y * I - 1) / 2) *
