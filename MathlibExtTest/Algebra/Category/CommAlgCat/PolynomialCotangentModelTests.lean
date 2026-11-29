@@ -47,25 +47,26 @@ private def f : Q ⟶ Q := Over.homMk (CommAlgCat.ofHom square) (by
   exact augment_square)
 private abbrev M : ModuleCat.{0} A := ModuleCat.of A A
 
-private def evalOneDerivation : CotangentDerivations k A Q M := by
-  letI : Module P k := Module.compHom k augment.toRingHom
-  letI : Module k k := Module.compHom k (algebraMap k k)
-  change Derivation k P k
-  exact
-    { toLinearMap := augment.toLinearMap.comp Polynomial.derivative
-      map_one_eq_zero' := by simp only [LinearMap.comp_apply, Polynomial.derivative_one, map_zero]
-      leibniz' p q := by
-        change augment (Polynomial.derivative (p * q)) =
-          augment p * augment (Polynomial.derivative q) +
-            augment q * augment (Polynomial.derivative p)
-        rw [Polynomial.derivative_mul, map_add, map_mul, map_mul]
-        ring }
+private def evalOneDerivation : CotangentDerivations k A Q M :=
+  letI : Module Q.left M := Module.compHom M Q.hom.hom.toRingHom
+  letI : Module k M := Module.compHom M (algebraMap k A)
+  { toLinearMap := augment.toLinearMap.comp Polynomial.derivative
+    map_one_eq_zero' := by
+      have hd : Polynomial.derivative (1 : P) = 0 := Polynomial.derivative_one
+      have hz : augment.toLinearMap (0 : P) = 0 := map_zero augment.toLinearMap
+      exact (congrArg augment.toLinearMap hd).trans hz
+    leibniz' p q := by
+      change augment (Polynomial.derivative (p * q)) =
+        augment p * augment (Polynomial.derivative q) +
+          augment q * augment (Polynomial.derivative p)
+      rw [Polynomial.derivative_mul, map_add, map_mul, map_mul]
+      ring }
 private def detector : cotangent k A Q →ₗ[A] M :=
   (cotangentHomEquivDerivation k A Q M).symm evalOneDerivation
 private lemma derivation_value (p : P) :
     cotangentDerivationValue k A Q M evalOneDerivation p = augment (Polynomial.derivative p) := by
-  unfold cotangentDerivationValue evalOneDerivation
-  simp only [id_eq, Derivation.mk_coe, LinearMap.comp_apply, AlgHom.coe_toLinearMap]
+  dsimp only [cotangentDerivationValue, evalOneDerivation]
+  rfl
 private lemma detector_tensor (p : P) :
     detector (cotangentTensor k A Q 1 p) = augment (Polynomial.derivative p) := by
   have h := cotangentHomEquivDerivation_apply k A Q M detector p
