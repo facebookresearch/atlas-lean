@@ -91,8 +91,6 @@ structure UnrootedPhyloTree (X : Type) : Type 1 where
 
 attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
 
-attribute [instance] RootedPhyloTree.fintype RootedPhyloTree.decRel
-
 section Model
 
 variable {X S V : Type} [Fintype S] [Fintype V] (G : SimpleGraph V) (ℓ : X → V)
