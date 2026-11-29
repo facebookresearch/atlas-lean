@@ -45,19 +45,19 @@ open scoped ComplexOrder
 
 namespace MellinInversePowerOfLinearConvex
 
-/-- The profile `ψ(t) = e^{a t} max(t, 0)^n / n!`, so that the inverse Mellin transform of
-`(s - a)^{-(n+1)}` at `x > 0` is `ψ(-log x)`. -/
-noncomputable def profile (a : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
+-- The profile `ψ(t) = e^{a t} max(t, 0)^n / n!`, so that the inverse Mellin transform of
+-- `(s - a)^{-(n+1)}` at `x > 0` is `ψ(-log x)`.
+private noncomputable def profile (a : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   Real.exp (a * t) * max t 0 ^ n / n.factorial
 
-/-- The profile `ψ(t) = e^{a t} max(t, 0)^n / n!` is nonnegative. -/
-theorem profile_nonneg (a : ℝ) (n : ℕ) (t : ℝ) : 0 ≤ profile a n t := by
+-- The profile is nonnegative.
+private theorem profile_nonneg (a : ℝ) (n : ℕ) (t : ℝ) : 0 ≤ profile a n t := by
   unfold profile
   have : 0 ≤ max t 0 := le_max_right t 0
   positivity
 
-/-- For `a ≥ 0` the profile `ψ(t) = e^{a t} max(t, 0)^n / n!` is nondecreasing. -/
-theorem monotone_profile {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : Monotone (profile a n) := by
+-- For `a ≥ 0` the profile is nondecreasing.
+private theorem monotone_profile {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : Monotone (profile a n) := by
   intro s t hst
   unfold profile
   have h0 : 0 ≤ max s 0 := le_max_right s 0
@@ -66,9 +66,9 @@ theorem monotone_profile {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : Monotone (profile 
     Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hst ha)
   gcongr
 
-/-- For `a ≥ 0` the profile `ψ(t) = e^{a t} max(t, 0)^n / n!` is convex on `ℝ`: it is `1/n!` times
-the product of the nonnegative nondecreasing convex functions `e^{a t}` and `max(t, 0)^n`. -/
-theorem convexOn_profile {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : ConvexOn ℝ univ (profile a n) := by
+-- For `a ≥ 0` the profile is convex on `ℝ`: it is `1/n!` times the product of the nonnegative
+-- nondecreasing convex functions `e^{a t}` and `max(t, 0)^n`.
+private theorem convexOn_profile {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : ConvexOn ℝ univ (profile a n) := by
   have hexp : ConvexOn ℝ univ (fun t : ℝ => Real.exp (a * t)) := by
     simpa [Function.comp_def] using convexOn_exp.comp_linearMap (LinearMap.lsmul ℝ ℝ a)
   have hmax : ConvexOn ℝ univ (fun t : ℝ => max t 0) :=
@@ -84,9 +84,9 @@ theorem convexOn_profile {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : ConvexOn ℝ univ 
   refine (hmul.smul (inv_nonneg.2 (Nat.cast_nonneg n.factorial))).congr fun t _ => ?_
   simp [profile, smul_eq_mul, div_eq_inv_mul, mul_comm]
 
-/-- For `m ≥ 2`, `a < σ` and `x > 0`, the inverse Mellin transform of `(s - a)^{-m}` at `x` is
-`ψ(-log x)`, with `ψ = profile a (m - 1)`. -/
-theorem mellinInv_eq_profile {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} (ha : a < σ) (hx : 0 < x) :
+-- For `m ≥ 2`, `a < σ` and `x > 0`, the inverse Mellin transform of `(s - a)^{-m}` at `x` is
+-- `ψ(-log x)`, with `ψ = profile a (m - 1)`.
+private theorem mellinInv_eq_profile {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} (ha : a < σ) (hx : 0 < x) :
     mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x = (profile a (m - 1) (-Real.log x) : ℂ) := by
   rcases le_total x 1 with hx1 | hx1
   · rw [mellinInv_inv_sub_pow_of_le_one hm ha hx hx1]
