@@ -1,15 +1,19 @@
 # Reward-stack model of a stochastic bandit
 
-Let $\nu = (P_1, \dots, P_k)$ be a stochastic bandit and $\pi$ a policy, and fix a horizon $n$. The reward-stack
-model takes mutually independent random variables $X_{s,i} \sim P_i$ for $s \le n$ and $i \le k$, independent of
-the policy's internal randomization. At round $t$ the arm $A_t$ is drawn from the policy's kernel applied to the
-realized history, and the observed reward is $X_t = X_{T_{A_t}(t),\,A_t}$, the next unused entry of the chosen arm's
-stack, where $T_i(t)$ is the number of times arm $i$ has been chosen in rounds $1, \dots, t$.
+Let $\nu = (P_1, \dots, P_k)$ be a stochastic bandit and $\pi = (\pi_t)$ a policy, and fix a horizon $n$. In the
+reward-stack model, every arm $i$ has an infinite stack of rewards $X_{1,i}, X_{2,i}, \dots$, and the stacks
+$(X_{s,i})_{s \ge 1,\, 1 \le i \le k}$ are drawn from the product law $\bigotimes_{s \ge 1} \bigotimes_{i=1}^k P_i$.
+The rounds are then played in turn: at round $t$, the arm $A_t$ is drawn from
+$\pi_t(\cdot \mid A_1, X_1, \dots, A_{t-1}, X_{t-1})$, which reads the history and not the stacks, and the reward is
+$X_t = X_{T_{A_t}(t),\,A_t}$, the next unused entry of the chosen arm's stack, where $T_i(t)$ is the number of rounds
+among $1, \dots, t$ in which arm $i$ is chosen. The model is the joint law of the stacks and of the history
+$(A_1, X_1, \dots, A_n, X_n)$; for $n = 0$ it is the law of the stacks with the empty history.
 
-## Depends on
-
-- [Stochastic k-armed bandits: canonical history law](stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
-- [Pull count of an arm](canonical-bandit-model/pull-count.md)
+The source uses stacks of $n$ entries and arms that are measurable functions of the history; here the stacks are
+infinite, so that the same stacks serve every horizon, and the arms are drawn from the policy's kernels. In the formal
+statement, positions, arms and rounds are counted from $0$: the entry $X_{s,i}$ is stored at position $s - 1$ of the
+stack of the arm stored as $i - 1$, the coordinate $t$ of a history holds round $t + 1$, and the kernel indexed by $t$
+is $\pi_{t+1}$.
 
 ## Related topics
 
