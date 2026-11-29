@@ -45,7 +45,7 @@ private def complexInner : C →ₛₗ.[sigma] C where
       map_smul' := by
         intro c x
         apply Prod.ext
-        · simp [smul_eq_mul, map_mul, mul_assoc, mul_left_comm]
+        · simp [smul_eq_mul, map_mul, mul_left_comm]
         · simp }
 
 private def complexOuter : C →ₗ.[ℂ] C where
@@ -60,7 +60,7 @@ private def complexOuter : C →ₗ.[ℂ] C where
       map_smul' := by
         intro c x
         apply Prod.ext
-        · simp [smul_eq_mul, mul_assoc, mul_left_comm]
+        · simp [smul_eq_mul, mul_left_comm]
         · simp }
 
 private def complexComposite :=
@@ -96,8 +96,8 @@ example :
   have hx := (complex_mem ((1 + Complex.I, 0) : C)).2 hD
   refine ⟨hx, ?_⟩
   have hi : complexInner ⟨(1 + Complex.I, 0), hD⟩ ∈ complexOuter.domain := rfl
-  rw [complexComposite,
-    LinearPMap.naturalComp_apply (rho := sigma) complexOuter complexInner
+  unfold complexComposite
+  rw [LinearPMap.naturalComp_apply (rho := sigma) complexOuter complexInner
       (1 + Complex.I, 0) hx hD hi]
   apply Prod.ext <;>
     norm_num [complexInner, complexOuter, sigma, Complex.ext_iff,
@@ -118,7 +118,7 @@ private def scaleN (k : ℕ) : SemilinearPMap (RingHom.id ℕ) N N where
       map_smul' := by
         intro c x
         apply Prod.ext
-        · simp [smul_eq_mul, mul_assoc, mul_left_comm]
+        · simp [smul_eq_mul, mul_left_comm]
         · simp }
 
 private def naturalComposite := (scaleN 3).naturalComp (scaleN 2)
@@ -153,8 +153,8 @@ example :
   have hx := (natural_mem ((5, 0) : N)).2 hD
   refine ⟨hx, ?_⟩
   have hi : scaleN 2 ⟨(5, 0), hD⟩ ∈ (scaleN 3).domain := rfl
-  rw [naturalComposite,
-    SemilinearPMap.naturalComp_apply (scaleN 3) (scaleN 2) (5, 0) hx hD hi]
+  unfold naturalComposite
+  rw [SemilinearPMap.naturalComp_apply (scaleN 3) (scaleN 2) (5, 0) hx hD hi]
   norm_num [scaleN]
 
 end NaturalCompScalarSemiringSmoke

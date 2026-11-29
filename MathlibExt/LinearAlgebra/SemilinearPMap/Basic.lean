@@ -57,7 +57,7 @@ instance instCoeFun : CoeFun (SemilinearPMap sigma E F) (fun f => f.domain → F
   ⟨toFun'⟩
 
 /-- The underlying function of the σ-semilinear value map agrees with evaluation of the partial map.
- -/
+-/
 theorem apply_toFun (f : SemilinearPMap sigma E F) :
     (f.toFun : f.domain → F) = f := rfl
 
