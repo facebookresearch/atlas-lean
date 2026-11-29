@@ -51,9 +51,10 @@ share their recombination endpoints, by four results, which this file proves.
   this mean plus `c n` times the standard deviation, for any sequence `c = O(1)`, divided by
   `n² 2^{-2j}`, tends to `1` as `n → ∞`: the standard deviation is `O(n^{3/2})`.
 
-Time is measured in units of `N` generations for a population of `N` haploids, which are the
-`2N` generations of `KingmanTimes` for `N` diploid individuals (`M = 2N` gene copies). The
-binomial step is written through its probability mass function `C(m, k) 2^{-m}`.
+Time is measured in units of `N` generations for a population of `N` haploids. This is the time
+scale of `KingmanTimes`: `M` generations for `M` gene copies, where `M = 2N'` for `N'` diploid
+individuals and `M = N` here. The binomial step is written through its probability mass function
+`C(m, k) 2^{-m}`.
 
 ## Main results
 
