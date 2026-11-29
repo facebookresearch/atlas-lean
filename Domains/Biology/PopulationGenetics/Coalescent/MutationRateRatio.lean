@@ -22,8 +22,9 @@ The counts are inputs; the procedure for identifying one-step events is not mode
 The target-size adjustment and the identities for population means below are **derived**, not
 formulas attributed to Wang et al. Counts are infinite-sites mutation marks. The rate per target
 unit is per lineage per unit of the branch lengths: per generation for lengths in generations,
-or per coalescent time unit for lengths in coalescent units. Only the ratio of the two *means*
-cancels a common expected tree length; this does not say that the observed ratio is unbiased.
+or per coalescent time unit for lengths in coalescent units. In the ratio of the two *mean counts*,
+a common finite positive mean tree length cancels when the reference aggregate intensity is
+positive. This does not say that the observed ratio is unbiased.
 -/
 
 @[expose] public section
@@ -35,26 +36,27 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 namespace Domains.Biology.PopulationGenetics.Coalescent.MutationRateRatio
 
 /-- Wang et al.'s global count-ratio estimate: scale the known reference rate by the number of
-new-class sites per reference-class site. No estimate is returned without a reference count. -/
+new-class sites per reference-class site. A zero reference count gives `none`. -/
 noncomputable def countRatioEstimate (refRate : ℝ≥0) (sRef sNew : ℕ) : Option ℝ≥0 :=
   if sRef = 0 then none else some (refRate * (sNew / (sRef : ℝ≥0)))
 
-/-- Derived method-of-moments estimate for unequal target sizes. Both observed counts are divided
-by their own number of target units. A missing target or a zero reference count gives `none`;
-a zero new-class count alone gives a valid zero estimate. -/
+/-- Derived method-of-moments estimate allowing unequal target sizes. Divide each observed count
+by its own target size. A zero target size in either class or a zero reference count gives `none`;
+with all three positive, a zero new-class count gives `some 0`. -/
 noncomputable def targetAdjustedEstimate (refRate : ℝ≥0) (lRef lNew sRef sNew : ℕ) : Option ℝ≥0 :=
   if lRef = 0 ∨ lNew = 0 ∨ sRef = 0 then none
   else some (refRate * ((sNew / (lNew : ℝ≥0)) / (sRef / (lRef : ℝ≥0))))
 
-/-- Exactly equal positive target sizes recover the source's count-ratio formula, including its
-undefined case. Approximately equal target sizes alone do not justify this identity. -/
+/-- Equal positive target sizes give the count-ratio estimate for every pair of observed counts.
+In particular, both estimators return `none` when the reference count is zero. -/
 theorem targetAdjustedEstimate_same_targets (refRate : ℝ≥0) {l : ℕ} (hl : l ≠ 0) (sRef sNew : ℕ) :
     targetAdjustedEstimate refRate l l sRef sNew = countRatioEstimate refRate sRef sNew := by
   have hl' : (l : ℝ≥0) ≠ 0 := by exact_mod_cast hl
   simp [targetAdjustedEstimate, countRatioEstimate, hl, div_div_div_cancel_right₀ hl']
 
-/-- On its domain the estimator returns exactly the rate solving the observed moment equation:
-new rate times reference count per target equals reference rate times new count per target. -/
+/-- With both target sizes and the observed reference count positive, the estimator returns
+`some rate` if and only if `rate` times the reference count per target equals the reference rate
+times the new-class count per target. -/
 theorem targetAdjustedEstimate_eq_some_iff {refRate rate : ℝ≥0} {lRef lNew sRef sNew : ℕ}
     (hlRef : lRef ≠ 0) (hlNew : lNew ≠ 0) (hsRef : sRef ≠ 0) :
     targetAdjustedEstimate refRate lRef lNew sRef sNew = some rate ↔
@@ -64,10 +66,10 @@ theorem targetAdjustedEstimate_eq_some_iff {refRate rate : ℝ≥0} {lRef lNew s
   simp only [targetAdjustedEstimate, hlRef, hlNew, hsRef, or_self, ite_false, Option.some.injEq]
   rw [← mul_div_assoc, div_eq_iff_mul_eq hd]
 
-/-- Derived first-moment identity for one class. On a random finite genealogy with integrable
-summed branch length, independent Poisson marks on the branches at per-lineage intensity
-`rate * targets` give `E[S] = rate * targets * E[total branch length]`. No particular coalescent
-law or closed form for its mean length is needed. -/
+/-- On a random finite genealogy with integrable total branch length, suppose that, conditional
+on the tree, the branch counts are independent Poisson variables with means `rate * targets`
+times the respective branch lengths. Then `E[S] = rate * targets * E[total branch length]`.
+No particular coalescent law or closed form for its mean length is needed. -/
 theorem integral_segSites_per_target {Ω G B : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
     [Fintype B] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → G} (hX : Measurable X)
     {len : G → B → ℝ≥0} {hm : Measurable len} {N : Ω → B → ℕ} {rate : ℝ≥0} {targets : ℕ}
@@ -83,10 +85,11 @@ theorem integral_segSites_per_target {Ω G B : Type*} [MeasurableSpace Ω] [Meas
       integral_congr_ae hmean
     _ = _ := by rw [integral_const_mul]; norm_cast
 
-/-- Derived ratio of *expected* segregating-site counts. The two conditional branch-marking
-laws need only have the same finite mean total tree length; in particular the classes may use
-the very same branches. A positive mean length and positive reference intensity make the
-reference expectation positive. Independence between classes is not needed. -/
+/-- Suppose that, given the tree, the counts on its finitely many branches are independent
+Poisson variables within each class, with means equal to branch length times that class's
+aggregate intensity `rᵢ * lᵢ`. If the two total branch lengths are integrable with the same
+positive mean and `0 < r₁ * l₁`, then `E[S₂] / E[S₁] = (r₂ * l₂) / (r₁ * l₁)`.
+Independence between classes is not required. -/
 theorem integral_segSites_ratio {Ω G B : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
     [Fintype B] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → G} (hX : Measurable X)
     {len₁ len₂ : G → B → ℝ≥0} {hm₁ : Measurable len₁} {hm₂ : Measurable len₂}
@@ -103,9 +106,10 @@ theorem integral_segSites_ratio {Ω G B : Type*} [MeasurableSpace Ω] [Measurabl
   apply (div_eq_div_iff (mul_pos hr ht).ne' hr.ne').2
   ring
 
-/-- A zero segregating-site count is a genuine sampling outcome: a finite tree with Poisson
-branch marks gives strictly positive probability to no marks, even for a nonzero mutation rate.
-No integrability of the total length is required for this assertion. -/
+/-- If a finite tree has independent Poisson branch counts conditional on the tree, with means
+`r` times the respective branch lengths, then the probability of observing zero segregating
+sites is strictly positive. This holds even for a positive rate and requires no integrability
+of total branch length. -/
 theorem measure_segSites_zero_pos {Ω G B : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
     [Fintype B] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → G} {N : Ω → B → ℕ}
     {len : G → B → ℝ≥0} {hm : Measurable len} {r : ℝ≥0}
@@ -127,10 +131,11 @@ theorem measure_segSites_zero_pos {Ω G B : Type*} [MeasurableSpace Ω] [Measura
   rw [hs, Measure.map_apply_of_aemeasurable hN.aemeasurable_fst MeasurableSet.univ]
   simp
 
-/-- In the concrete marked Kingman model the expected Watterson statistics have the same
-intensity ratio. The two integrals use their respective class marginals for the same sample
-size `n ≥ 2` (so `H_{n-1} > 0`). Here rates are per target per coalescent time unit:
-`kingmanMutationMeasure` takes `θ`, twice the aggregate marking intensity. -/
+/-- In the marked Kingman model, for the same sample size `n ≥ 2` and positive reference
+aggregate intensity `0 < r₁ * l₁`, the ratio of the expected Watterson statistics (class 2
+to class 1) is `(r₂ * l₂) / (r₁ * l₁)`. The sample size makes the harmonic normalizer
+positive; the reference intensity makes the class 1 mean positive. Each expectation uses its
+own class law with `θ` twice its aggregate intensity per coalescent time unit. -/
 theorem watterson_mean_ratio {n : ℕ} (hn : 2 ≤ n) {r₁ r₂ : ℝ≥0} {l₁ l₂ : ℕ}
     (hr : 0 < (r₁ : ℝ) * l₁) :
     (∫ p, segSites Prod.snd p / (harmonic (n - 1) : ℝ)
