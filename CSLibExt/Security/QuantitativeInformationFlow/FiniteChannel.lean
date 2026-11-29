@@ -46,8 +46,9 @@ namespace Cslib.Security.QuantitativeInformationFlow
 /-- **Finite information-theoretic channel.** A channel from a finite nonempty secret alphabet
 `X` to a finite observation alphabet `Y` consists of one normalized real probability row per
 input. The rows form a rectangular matrix whose `(x, y)` entry is the probability of observing
-`y` given `x`. Entries lie in `[0, 1]` and every row sums to `1`, so the existence of a channel
-forces `Y` to be nonempty. Source: [Alvim et al.][alvim2012], §II.
+`y` given `x`. Entries lie in `[0, 1]` and every row sums to `1`. That a channel can exist only
+when `Y` is nonempty is the separate theorem `nonempty_output`. Source: [Alvim et al.][alvim2012],
+§II.
 
 [alvim2012]: https://www.chatzi.org/papers/csf12_gleakage.pdf -/
 structure FiniteChannel (X Y : Type*) [Fintype X] [Nonempty X] [Fintype Y] where
@@ -174,9 +175,9 @@ theorem isDeterministic_iff_existsUnique (C : FiniteChannel X Y) :
         ((ENNReal.toReal_eq_one_iff _).mpr ((PMF.apply_eq_one_iff _ _).mpr hs)))
 
 /-- **Prior-channel joint law.** For a finite channel with nonempty input alphabet and a prior
-PMF `π` on its inputs, draw `x` from `π`, then draw `y` from the row at `x`. The mass of `(x, y)`
-is `π[x] C[x, y]`, so an input of zero prior mass contributes a zero row.
-Source: [Alvim et al.][alvim2012], §II.
+PMF `π` on its inputs, draw `x` from `π`, then draw `y` from the row at `x`. The resulting mass of
+`(x, y)` is `π[x] C[x, y]` by `joint_apply_toReal`, so an input of zero prior mass contributes a
+zero row. Source: [Alvim et al.][alvim2012], §II.
 
 [alvim2012]: https://www.chatzi.org/papers/csf12_gleakage.pdf -/
 noncomputable def joint (C : FiniteChannel X Y) (π : PMF X) : PMF (X × Y) :=
@@ -203,8 +204,10 @@ the first marginal of the joint PMF constructed from any prior is that prior. -/
 /-- **Uniqueness of the prior-channel joint law.** For a finite channel with nonempty input
 alphabet, a joint PMF is the one induced by the prior and channel exactly if its input marginal
 is the prior and the ratio of joint mass to input mass equals the channel entry at every input
-with positive prior mass. There is no conditional constraint at a zero-mass input: its entire
-joint row is already forced to vanish by the marginal. Source: [Alvim et al.][alvim2012], §II.
+with positive prior mass. There is no conditional constraint at a zero-mass input. (Any joint
+PMF with this input marginal has a zero row at such an input, because that row sums to the zero
+input mass; this theorem does not state that fact separately.) Source: [Alvim et al.][alvim2012],
+§II.
 
 [alvim2012]: https://www.chatzi.org/papers/csf12_gleakage.pdf -/
 theorem eq_joint_iff (C : FiniteChannel X Y) (π : PMF X) (q : PMF (X × Y)) :
