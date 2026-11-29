@@ -3757,7 +3757,7 @@
         {
           "slug": "propositional-logic",
           "title": "Propositional logic and satisfiability",
-          "description": "Classical propositional logic: truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams.",
+          "description": "Propositional logics: classical truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams; intuitionistic, many-valued and substructural propositional logics and the decision problems of their calculi.",
           "msc": [
             "03B05",
             "03B35",
@@ -6357,6 +6357,39 @@
             "81P16",
             "81Q05",
             "81Q10"
+          ],
+          "subfields": []
+        },
+        {
+          "slug": "astrophysics",
+          "title": "Astrophysics",
+          "description": "Physical models of stars and compact remnants, radiation and spectra, galactic dynamics and astronomical observations, with their assumptions and measurable predictions.",
+          "msc": [
+            "85A15",
+            "85A25",
+            "85A40"
+          ],
+          "subfields": []
+        },
+        {
+          "slug": "fields-electromagnetism",
+          "title": "Electromagnetism",
+          "description": "Electric and magnetic fields, electromagnetic boundary conditions, material response, radiation, and the relation between field descriptions and lumped circuits.",
+          "msc": [
+            "78A25",
+            "78A30",
+            "78A40"
+          ],
+          "subfields": []
+        },
+        {
+          "slug": "atomic-and-quantum-physics",
+          "title": "Atomic, radiation and quantum physics",
+          "description": "Physical models and experimental observables of atoms, radiation and matter, including spectra, scattering, magnetic response and the quantum statistics of particles.",
+          "msc": [
+            "81V45",
+            "81V55",
+            "82D20"
           ],
           "subfields": []
         },
@@ -13569,6 +13602,10 @@
     "CSLibExt/Privacy/MeasureDifferentialPrivacy": {
       "to": "ComputerScience/cryptography",
       "title": "Measure differential privacy"
+    },
+    "CSLibExt/Privacy/MeasureRenyiDifferentialPrivacy": {
+      "to": "ComputerScience/cryptography",
+      "title": "Renyi differential privacy"
     },
     "CSLibExt/Privacy/PrivacyLoss": {
       "to": "ComputerScience/cryptography",
