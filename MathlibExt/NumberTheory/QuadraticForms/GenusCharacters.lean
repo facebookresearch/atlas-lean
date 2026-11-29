@@ -384,7 +384,7 @@ noncomputable def genusCharacter (x : FormClass D) (p : ℕ) : ℤ :=
 $\chi_p$ of a class of discriminant $D$ is $\chi_p(r)$ for any integer value $r$ of the class prime
 to $D$. The hypothesis $p \mid D$ is needed: $x^2 + y^2$, of discriminant $-4$, represents $1$ and
 $5$, both prime to $-4$, but $\left(\frac{1}{3}\right) = 1$ and $\left(\frac{5}{3}\right) = -1$,
-and $3 \nmid 4$. (The proof uses that $D$ is fundamental only at $p = 2$.) -/
+and $3 \nmid 4$. -/
 theorem genusCharacter_eq (hf : IsFundamentalDiscriminant D) {x : FormClass D} {r : ℤ}
     (hr : r ∈ intValues x) (hcop : IsCoprime r D) {p : ℕ} (hp : p ∈ D.natAbs.primeFactors) :
     genusCharacter x p = genusChar D p r := by
@@ -662,8 +662,8 @@ Source: Anthony W. Knapp, *Advanced Algebra*, digital second edition, 2016, Chap
 Problem 40, p. 75: the classes "relative to proper equivalence over $\mathbb{Q}$, i.e., genera"
 and the classes "relative to similarity modulo $D$" (on which Problem 35 shows the genus
 characters are defined) coincide; that the characters separate the genera comes from the counting
-argument of Problems 37–40. Similarity modulo $D$ is not formalized here. The proof
-here follows that count: the genus characters form a homomorphism whose kernel contains the
+argument of Problems 37–40. This theorem compares genus characters, not similarity classes. The
+proof here follows that count: the genus characters form a homomorphism whose kernel contains the
 principal genus, the subgroup of squares (Knapp's Theorem 1.14), and whose image has at least
 $2^{\omega(D) - 1}$ elements by Dirichlet's theorem (Problems 38–39), the number of genera. -/
 theorem sameGenus_iff_genusCharacter_eq (hD : D < 0) (hf : IsFundamentalDiscriminant D)
@@ -711,6 +711,7 @@ theorem prod_genusCharacter_eq_one (hD : D < 0) (hf : IsFundamentalDiscriminant 
     (coe_genusSignUnit (genusCharacter_eq_one_or_neg_one hf x p.2)).symm)
 
 
+omit [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)] in
 /-- **Gauss's genus of a form.** For a negative fundamental discriminant $D$, two positive
 definite forms $(a, b, c)$ and $(a', b', c')$ of discriminant $D$ (automatically primitive) are
 properly equivalent over $\mathbb{Q}$ exactly when, for any of their values $r$ and $r'$ at integer
@@ -726,6 +727,11 @@ theorem ratProperlyEquivalent_iff_genusChar_eq (hD : D < 0) (hf : IsFundamentalD
     RatProperlyEquivalent (toRat (a, b, c)) (toRat (a', b', c')) ↔
       ∀ p ∈ D.natAbs.primeFactors, genusChar D p (a * x ^ 2 + b * x * y + c * y ^ 2) =
         genusChar D p (a' * x' ^ 2 + b' * x' * y' + c' * y' ^ 2) := by
+  have : Fact (¬ IsSquare D) := ⟨fun ⟨r, hr⟩ => by nlinarith [mul_self_nonneg r]⟩
+  have : Fact (D % 4 = 0 ∨ D % 4 = 1) := ⟨by
+    rcases hf with ⟨-, h⟩ | ⟨m, rfl, -, -⟩
+    · exact Or.inr h
+    · left; omega⟩
   have hp : Int.gcd (Int.gcd a b : ℤ) c = 1 := gcd_eq_one_of_isFundamentalDiscriminant (hd ▸ hf)
   have hp' : Int.gcd (Int.gcd a' b' : ℤ) c' = 1 :=
     gcd_eq_one_of_isFundamentalDiscriminant (hd' ▸ hf)
