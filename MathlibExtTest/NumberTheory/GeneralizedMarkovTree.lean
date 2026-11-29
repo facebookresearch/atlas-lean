@@ -18,11 +18,6 @@ namespace MathlibExtTest.NumberTheory.GeneralizedMarkovTree
 open MetaMathlibExt
 
 -- The first two moves from (1, 2, 1) both make 5, but retain opposite endpoints.
-private theorem classical_left : genMarkovTree 0 [false] = (1, 5, 2) := by
-  rw [show [false] = [] ++ [false] by rfl, genMarkovTree_append_singleton, genMarkovTree_nil,
-    genMarkovVieta_false]
-  norm_num
-
 private theorem classical_right : genMarkovTree 0 [true] = (2, 5, 1) := by
   rw [show [true] = [] ++ [true] by rfl, genMarkovTree_append_singleton, genMarkovTree_nil,
     genMarkovVieta_true]
@@ -45,7 +40,11 @@ example : IsGenMarkovTriple 0 (genMarkovTree 0 []).1 (genMarkovTree 0 []).2.1
 
 example : IsGenMarkovTriple 0 (genMarkovTree 0 [false]).1 (genMarkovTree 0 [false]).2.1
     (genMarkovTree 0 [false]).2.2 := by
-  rw [classical_left, isGenMarkovTriple_iff]
+  have hleft : genMarkovTree 0 [false] = (1, 5, 2) := by
+    rw [show [false] = [] ++ [false] by rfl, genMarkovTree_append_singleton, genMarkovTree_nil,
+      genMarkovVieta_false]
+    norm_num
+  rw [hleft, isGenMarkovTriple_iff]
   norm_num
 
 example : IsGenMarkovTriple 0 (genMarkovTree 0 [true]).1 (genMarkovTree 0 [true]).2.1
