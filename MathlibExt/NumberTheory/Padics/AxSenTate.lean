@@ -59,7 +59,7 @@ In the general statements the invariance of the norm under `Gal(L / E)` is a hyp
 complete nontrivially normed field `K` with an ultrametric norm and a normed field `L` that is a
 normed `K`-algebra, algebraic over `K`, the hypothesis is discharged: by Mathlib's
 `NormedAlgebra.norm_eq_spectralNorm` (uniqueness of the extension of the norm of `K`) the norm of
-`L` is the spectral norm of `K`, which every `K`-automorphism preserves
+`L` is the spectral norm on `L` over `K`, which every `K`-automorphism preserves
 (`spectralNorm_eq_of_equiv`). This covers an algebraic closure `L` of `K` carrying the spectral
 norm (`spectralNorm.normedField`, `spectralNorm.normedAlgebra`), with `C` its completion, and
 `L = PadicAlgCl p` over `K = ℚ_[p]`, as the test file shows. The norm of `K` is assumed nontrivial,
@@ -227,8 +227,8 @@ characteristic `0` with a nonarchimedean norm, algebraic over a field `K`, such 
 `σ ∈ Gal(L / K)` preserves the norm, let `p` be a prime with `‖p‖ < 1`, and let `H` be a closed
 subgroup of `Gal(L / K)` (for the Krull topology). An element `x` of the completion `C` of `L` is
 fixed by the extension `Completion.map σ` of every `σ ∈ H` if and only if `x` lies in the closure
-in `C` of the fixed field `L ^ H`. For a complete nontrivially normed `K` with an ultrametric norm
-the norm hypothesis is discharged in
+in `C` of the fixed field `L ^ H`. If `K` is complete and nontrivially normed with an ultrametric
+norm and `L` is a normed `K`-algebra, the norm hypothesis is discharged in
 `AxSenTate.forall_mem_map_eq_iff_mem_closure_fixedField_of_isUltrametricDist`. -/
 theorem forall_mem_map_eq_iff_mem_closure_fixedField {K : Type*} [Field K] [Algebra K L]
     [Algebra.IsAlgebraic K L] (H : ClosedSubgroup Gal(L/K))
@@ -268,8 +268,8 @@ variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [Complete
 
 /-- Let `K` be a complete nontrivially normed field with an ultrametric norm and `L` a normed field
 that is a normed `K`-algebra, algebraic over `K`. Every `σ ∈ Gal(L / K)` preserves the norm of
-`L`: by `NormedAlgebra.norm_eq_spectralNorm` the norm is the spectral norm of `K`, which `σ`
-preserves by `spectralNorm_eq_of_equiv`. -/
+`L`: by `NormedAlgebra.norm_eq_spectralNorm` the norm is the spectral norm on `L` over `K`, which
+`σ` preserves by `spectralNorm_eq_of_equiv`. -/
 theorem norm_map_eq_of_completeSpace (σ : L ≃ₐ[K] L) (x : L) : ‖σ x‖ = ‖x‖ := by
   rw [NormedAlgebra.norm_eq_spectralNorm K, NormedAlgebra.norm_eq_spectralNorm K x,
     spectralNorm_eq_of_equiv σ x]
