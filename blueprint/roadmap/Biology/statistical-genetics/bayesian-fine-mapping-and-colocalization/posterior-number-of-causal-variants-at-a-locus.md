@@ -26,6 +26,10 @@ by the Woodbury identity (note that the factor order $(I_m + UV)^{-1}\Sigma^{-1}
 
 Conditional on $\Lambda$, $S$ is Gaussian with mean $\Sigma\Lambda$ (each marginal statistic sums the causal effects through LD) and covariance $\Sigma$; a Gaussian prior on $\Lambda$ makes the marginal law Gaussian with covariance $\Sigma + \Sigma\Sigma_C\Sigma$. The posterior on $N_c$ is Bayes' rule summed over configurations of each size; in practice the sum is restricted to configurations with at most a few causal variants. Writing $\Sigma + \Sigma\Sigma_C\Sigma = \Sigma(I_m + \Sigma_C\Sigma)$ gives both the quadratic-form identity and the determinant factorization. Applied to GWAS summary statistics, the method was assessed in simulations and found that many genome-wide significant loci for complex traits are likely to carry two or more causal variants.
 
+## Depends on
+
+- [Multivariate Gaussian density function](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
+
 ## Sources
 
 - F. Hormozdiari, A. Zhu, G. Kichaev et al., "Widespread allelic heterogeneity in complex traits", The American Journal of Human Genetics 100 (2017), 789–802, Material and Methods ("Computing the Likelihood of Causal Configuration", "Computing the Number of Independent Causal Variants in a Locus", "Reducing the Computational Complexity"; Equations 1–18; Equation 2 is the single-causal-variant case and Equation 4 the joint model with several causal variants), <https://doi.org/10.1016/j.ajhg.2017.04.005> (PMC5420356).
