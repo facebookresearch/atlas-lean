@@ -140,16 +140,18 @@ theorem fieldDerivedSectionsInvariantsIso_resolution_formula (q : ℕ)
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₁ :=
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₁ : CochainComplex A ℕ :=
       ((T ⋙ G).mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₂ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₂ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
     let e :=
-      Functor.rightDerivedPrecompIsoOfIso T G α q
+      Functor.rightDerivedPrecompIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q
     let a := I.isoRightDerivedObj P q
-    let b := Functor.rightDerivedPrecompHomologyIso T G q I
+    let b := Functor.rightDerivedPrecompHomologyIso
+      (C := C) (D := D) (A := A) T G q I
     let c := I'.isoRightDerivedObj G q
     let τ : K₀ ⟶ K₁ :=
       (NatTrans.mapHomologicalComplex α.hom (ComplexShape.up ℕ)).app I.cocomplex
@@ -157,7 +159,14 @@ theorem fieldDerivedSectionsInvariantsIso_resolution_formula (q : ℕ)
       (a.hom ≫ H.map τ ≫ b.hom ≫ c.inv :
         (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' K₀ K₁ K₂ e a b c τ
-  exact Functor.rightDerivedPrecompIsoOfIso_resolution_formula T G α q I
+  letI : T.Additive := hTAdd
+  letI : T.PreservesInjectiveObjects := hTInject
+  letI : T.PreservesHomology := hTHomology
+  letI : P.Additive := hPAdd
+  letI : G.Additive := hGAdd
+  have h := Functor.rightDerivedPrecompIsoOfIso_resolution_formula
+    (C := C) (D := D) (A := A) (P := P) T G α q I
+  exact h
 
 /-- Derived section comparison respects the canonical zero degree map.
 
@@ -178,13 +187,21 @@ theorem fieldDerivedSectionsInvariantsIso_toRightDerivedZero
     let _ : G.Additive := fieldInvariantFunctor_additive.{u, w} k Ω
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let e :=
-      Functor.rightDerivedPrecompIsoOfIso T G α 0
+      Functor.rightDerivedPrecompIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α 0
     (P.toRightDerivedZero.app Q ≫ e.hom.app Q :
         P.obj Q ⟶ (G.rightDerived 0).obj (T.obj Q)) =
       (α.hom.app Q ≫ G.toRightDerivedZero.app (T.obj Q) :
         P.obj Q ⟶ (G.rightDerived 0).obj (T.obj Q)) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α e
-  exact Functor.rightDerivedPrecompIsoOfIso_toRightDerivedZero T G α Q
+  letI : T.Additive := hTAdd
+  letI : T.PreservesInjectiveObjects := hTInject
+  letI : T.PreservesHomology := hTHomology
+  letI : P.Additive := hPAdd
+  letI : G.Additive := hGAdd
+  have h := Functor.rightDerivedPrecompIsoOfIso_toRightDerivedZero
+    (C := C) (D := D) (A := A) (P := P) T G α Q
+  exact h
 
 /-- Derived section comparison has the underived zero coordinate.
 
@@ -198,14 +215,23 @@ theorem fieldDerivedSectionsInvariantsIso_zero
       (Sheaf.Γ (Spec (.of k)).smallEtaleTopology
         AddCommGrpCat.{max u w}).rightDerivedZeroIsoSelf.hom.app Q ≫
         (fieldGlobalSectionsInvariantsIso.{u, w} k Ω).hom.app Q := by
-  let T := fieldGeometricStalkGaloisFunctor.{u, w} k Ω
-  let G := fieldInvariantFunctor.{u, w} k Ω
-  let P := Sheaf.Γ (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}
+  let C := Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}
+  let D := FieldCohomologyModule.{u, w} k Ω
+  let A := AddCommGrpCat.{max u w}
+  let T : C ⥤ D := fieldGeometricStalkGaloisFunctor.{u, w} k Ω
+  let G : D ⥤ A := fieldInvariantFunctor.{u, w} k Ω
+  let P : C ⥤ A := Sheaf.Γ (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}
+  letI : T.Additive := inferInstance
+  letI : T.PreservesInjectiveObjects := inferInstance
+  letI : T.PreservesHomology := inferInstance
+  letI : P.Additive := inferInstance
+  letI : G.Additive := fieldInvariantFunctor_additive.{u, w} k Ω
+  letI : PreservesFiniteLimits P := inferInstance
+  letI : PreservesFiniteLimits G := fieldInvariantFunctor_preservesFiniteLimits.{u, w} k Ω
   let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
-  change (Functor.rightDerivedPrecompIsoOfIso T G α 0).hom.app Q ≫
-    G.rightDerivedZeroIsoSelf.hom.app (T.obj Q) =
-      P.rightDerivedZeroIsoSelf.hom.app Q ≫ α.hom.app Q
-  exact Functor.rightDerivedPrecompIsoOfIso_zeroIsoSelf T G α Q
+  have h := Functor.rightDerivedPrecompIsoOfIso_zeroIsoSelf
+    (C := C) (D := D) (A := A) (P := P) T G α Q
+  simpa only [fieldDerivedSectionsInvariantsIso] using h
 
 /-- Section and invariant resolution cohomology comparison.
 
@@ -240,24 +266,33 @@ theorem fieldDerivedSectionsInvariantsResolutionIso_naturality (q : ℕ)
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let J' :=
+    let J' : InjectiveResolution (T.obj Q') :=
       T.mapInjectiveResolution J
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₀' := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
-    let K₁ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
-    let K₁' := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₀' : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
+    let K₁ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₁' : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
     let eI :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q I
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q I
     let eJ :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q J
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q J
     (H.map ((P.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) ≫ eJ.hom :
         H.obj K₀ ⟶ H.obj K₁') =
       (eI.hom ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map
         (T.mapInjectiveResolutionHom φ).hom) : H.obj K₀ ⟶ H.obj K₁') := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' J' K₀ K₀' K₁ K₁' eI eJ
-  exact Functor.rightDerivedPrecompHomologyIsoOfIso_naturality T G α q φ
+  letI : T.Additive := hTAdd
+  letI : T.PreservesInjectiveObjects := hTInject
+  letI : T.PreservesHomology := hTHomology
+  letI : P.Additive := hPAdd
+  letI : G.Additive := hGAdd
+  have h := Functor.rightDerivedPrecompHomologyIsoOfIso_naturality
+    (C := C) (D := D) (A := A) (P := P) T G α q φ
+  exact h
 
 /-- Resolution cohomology comparison respects changes of resolution.
 
@@ -280,24 +315,33 @@ theorem fieldDerivedSectionsInvariantsResolutionIso_comparison (q : ℕ)
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let J' :=
+    let J' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution J
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₀' := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
-    let K₁ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
-    let K₁' := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₀' : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
+    let K₁ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₁' : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
     let eI :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q I
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q I
     let eJ :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q J
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q J
     let a := InjectiveResolution.cohomologyComparisonIso I J P q
     let b := InjectiveResolution.cohomologyComparisonIso I' J' G q
     (a.hom ≫ eJ.hom : H.obj K₀ ⟶ H.obj K₁') =
       (eI.hom ≫ b.hom : H.obj K₀ ⟶ H.obj K₁') := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' J' K₀ K₀' K₁ K₁' eI eJ a b
-  exact Functor.rightDerivedPrecompHomologyIsoOfIso_comparison T G α q I J
+  letI : T.Additive := hTAdd
+  letI : T.PreservesInjectiveObjects := hTInject
+  letI : T.PreservesHomology := hTHomology
+  letI : P.Additive := hPAdd
+  letI : G.Additive := hGAdd
+  have h := Functor.rightDerivedPrecompHomologyIsoOfIso_comparison
+    (C := C) (D := D) (A := A) (P := P) T G α q I J
+  exact h
 
 /-- Derived comparison factors through resolution cohomology.
 
@@ -320,21 +364,30 @@ theorem fieldDerivedSectionsInvariantsIso_resolution_iso (q : ℕ)
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₂ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₂ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
     let e :=
-      Functor.rightDerivedPrecompIsoOfIso T G α q
+      Functor.rightDerivedPrecompIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q
     let a := I.isoRightDerivedObj P q
     let b :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q I
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q I
     let c := I'.isoRightDerivedObj G q
     (e.hom.app Q : (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) =
       (a.hom ≫ b.hom ≫ c.inv :
         (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) := by
   intro C D A T G P hTAdd hTInject hTHomology hPAdd hGAdd α H I' K₀ K₂ e a b c
-  exact Functor.rightDerivedPrecompIsoOfIso_resolution_iso T G α q I
+  letI : T.Additive := hTAdd
+  letI : T.PreservesInjectiveObjects := hTInject
+  letI : T.PreservesHomology := hTHomology
+  letI : P.Additive := hPAdd
+  letI : G.Additive := hGAdd
+  have h := Functor.rightDerivedPrecompIsoOfIso_resolution_iso
+    (C := C) (D := D) (A := A) (P := P) T G α q I
+  exact h
 
 /-- Mapped resolution has the geometric fiber cocomplex.
 
@@ -660,15 +713,17 @@ and invariant cohomology coordinates. -/
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₂ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₂ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
     let e :=
-      Functor.rightDerivedPrecompIsoOfIso T G α q
+      Functor.rightDerivedPrecompIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q
     let a := I.isoRightDerivedObj P q
     let b :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q I
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q I
     let c := I'.isoRightDerivedObj G q
     (e.hom.app Q : (P.rightDerived q).obj Q ⟶ (G.rightDerived q).obj (T.obj Q)) =
       (a.hom ≫ b.hom ≫ c.inv :
@@ -694,18 +749,20 @@ Every resolution morphism commutes with the section-to-invariant cohomology comp
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let J' :=
+    let J' : InjectiveResolution (T.obj Q') :=
       T.mapInjectiveResolution J
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₀' := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
-    let K₁ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
-    let K₁' := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₀' : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
+    let K₁ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₁' : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
     let eI :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q I
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q I
     let eJ :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q J
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q J
     (H.map ((P.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) ≫ eJ.hom :
         H.obj K₀ ⟶ H.obj K₁') =
       (eI.hom ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map
@@ -730,18 +787,20 @@ The comparison commutes with the canonical cohomology isomorphisms of any pair o
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
     let H : CochainComplex A ℕ ⥤ A :=
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) q
-    let I' :=
+    let I' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution I
-    let J' :=
+    let J' : InjectiveResolution (T.obj Q) :=
       T.mapInjectiveResolution J
-    let K₀ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
-    let K₀' := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
-    let K₁ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
-    let K₁' := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
+    let K₀ : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+    let K₀' : CochainComplex A ℕ := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj J.cocomplex
+    let K₁ : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I'.cocomplex
+    let K₁' : CochainComplex A ℕ := (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj J'.cocomplex
     let eI :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q I
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q I
     let eJ :=
-      Functor.rightDerivedPrecompHomologyIsoOfIso T G α q J
+      Functor.rightDerivedPrecompHomologyIsoOfIso
+        (C := C) (D := D) (A := A) (P := P) T G α q J
     let a := InjectiveResolution.cohomologyComparisonIso I J P q
     let b := InjectiveResolution.cohomologyComparisonIso I' J' G q
     (a.hom ≫ eJ.hom : H.obj K₀ ⟶ H.obj K₁') =
