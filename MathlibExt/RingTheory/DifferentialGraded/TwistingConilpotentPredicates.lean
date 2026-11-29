@@ -186,28 +186,6 @@ theorem IsReducedConvNilpotent.precomp {C' : CochainComplex (ModuleCat R) ℤ}
   rw [hPow]
   simp only [hn, HomComplex.Cochain.comp_zero]
 
--- The section tensor/monoid/comonoid instances are genuinely unused here: the
--- statement is over arbitrary source complexes. The left-zero law is supplied
--- by `HomComplex.Cochain.tensor_zero_left`; only the right-sided analogue
--- remains local.
-set_option linter.unusedSectionVars false in
-/-- Heterogeneous tensor product vanishes when the right factor vanishes.
-Proof mirrors `tensorCochain_zero_right`; stated over arbitrary source
-complexes since the `η`-legs land in `𝟙_`; kept private since its consumer
-lives in this file. -/
-private theorem het_tensor_zero_right
-    {C₁ C₂ A₁ A₂ : CochainComplex (ModuleCat R) ℤ} {m n : ℤ}
-    (f : HomComplex.Cochain C₁ A₁ m) :
-    HomComplex.Cochain.tensor f (0 : HomComplex.Cochain C₂ A₂ n) = 0 := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [HomComplex.Cochain.tensor_v, HomComplex.Cochain.zero_v]
-  apply HomologicalComplex.mapBifunctor.hom_ext (c := ComplexShape.up ℤ)
-  intro i₁ i₂ hh
-  rw [HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [HomComplex.Cochain.zero_v,
-    MonoidalPreadditive.tensor_zero, smul_zero, zero_comp, comp_zero]
-
 /-- Convolution of reduced factors through a reduced coproduct.
 
 For IsRedComul η b and homogeneous f,g reduced with respect to η,ε, f⋆g equals the degree-zero
@@ -241,7 +219,7 @@ theorem conv_eq_redComul_of_reduced {m n : ℤ}
     rw [HomComplex.Cochain.ofHom_comp,
       HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain,
       HomComplex.Cochain.ofHom_tensorHom_comp_tensor,
-      hg.1, het_tensor_zero_right,
+      hg.1, HomComplex.Cochain.tensor_zero_right,
       HomComplex.Cochain.comp_zero]
   have hU : ((HomComplex.Cochain.ofHom
       (ComonObj.counit (X := C) ≫

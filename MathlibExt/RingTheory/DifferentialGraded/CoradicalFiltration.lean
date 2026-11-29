@@ -14,6 +14,7 @@ module
 public import MathlibExt.RingTheory.DifferentialGraded.TwistingAugmentationFactor
 public import MathlibExt.RingTheory.DifferentialGraded.TensorPowers
 public import MathlibExt.RingTheory.DifferentialGraded.ReducedKernels
+public import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 /-!
 # Reduced coproducts and finite coradical-stage predicates
@@ -29,6 +30,8 @@ For any b : C → C ⊗ C, define b^{[0]} = λ_C⁻¹ and b^{[n+1]} = b ≫ (b^{
 the left-associated power P_{n+1}(C). Stage n in degree i is the kernel condition
 b^{[n+1]}_i(x)=0. Elementwise conilpotence consists of reduced data together with exhaustion
 by these stages, with a bound allowed to depend on the degree and element.
+Stage n follows the shifted coaugmentation-filtration notation F_{n+1}; stage zero
+is the kernel of b. This is a filtration relative to the specified coaugmentation.
 
 For reduced data, the map b descends through Q = Coker(η) after projecting both tensor legs,
 giving a coassociative map Q → Q ⊗ Q. Coassociative finite iterates split into blocks of
@@ -128,7 +131,8 @@ theorem redComulPowFrom_succ
 
 For b : C → C ⊗ C, n : ℕ, i : ℤ and x ∈ C_i, IsInFilt b n i x means that the degree-i
 component of b^{[n+1]} annihilates x. The iterate has n+2 tensor factors, and stage zero is
-the kernel condition for b up to unit comparison. -/
+the kernel condition for b up to unit comparison. Thus stage n uses the shifted
+coaugmentation-filtration index F_{n+1}. -/
 def IsInFilt (Δbar : C ⟶ HomologicalComplex.tensorObj C C) (n : ℕ) (i : ℤ)
     (x : C.X i) : Prop :=
   ((redComulPowFrom Δbar (n + 1)).f i) x = 0
@@ -1025,5 +1029,106 @@ theorem canonIsRedComul
     rw [Preadditive.add_comp, Preadditive.sub_comp, Preadditive.sub_comp,
       hΔε, hLε, hRε, hUε, ← hLU]
     abel
+
+/-- Successive stage kernels are nested because the next reduced iterate
+factors through the current iterate by a linear map of tensor powers. -/
+private noncomputable def redComulStageStep
+    (b : C ⟶ HomologicalComplex.tensorObj C C) :
+    ∀ n : ℕ, tensorPowObj C (n + 1) ⟶ tensorPowObj C (n + 2)
+  | 0 => (𝟙_ (CochainComplex (ModuleCat R) ℤ)) ◁ b ≫
+      (α_ (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C C).inv
+  | n + 1 => HomologicalComplex.tensorHom (redComulStageStep b n) (𝟙 C)
+
+private theorem redComulPowFrom_comp_stageStep
+    (b : C ⟶ HomologicalComplex.tensorObj C C) (n : ℕ) :
+    redComulPowFrom b (n + 1) =
+      redComulPowFrom b n ≫ redComulStageStep b n := by
+  induction n with
+  | zero =>
+    change b ≫ ((λ_ C).inv ⊗ₘ 𝟙 C) =
+      (λ_ C).inv ≫ ((𝟙_ (CochainComplex (ModuleCat R) ℤ)) ◁ b) ≫
+        (α_ (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C C).inv
+    monoidal
+  | succ n ih =>
+    change b ≫ (redComulPowFrom b (n + 1) ⊗ₘ 𝟙 C) =
+      (b ≫ (redComulPowFrom b n ⊗ₘ 𝟙 C)) ≫
+        (redComulStageStep b n ⊗ₘ 𝟙 C)
+    rw [ih]
+    have ht :
+        (redComulPowFrom b n ⊗ₘ 𝟙 C) ≫
+          (redComulStageStep b n ⊗ₘ 𝟙 C) =
+        (redComulPowFrom b n ≫ redComulStageStep b n) ⊗ₘ 𝟙 C := by
+      simpa only [Category.id_comp] using MonoidalCategory.tensorHom_comp_tensorHom
+        (redComulPowFrom b n) (𝟙 C) (redComulStageStep b n) (𝟙 C)
+    rw [← ht, Category.assoc]
+
+/-- If a homogeneous element is killed at stage n, the following stage also
+kills it. The assertion holds for every cochain map b:C→C⊗C, without a
+coassociativity or conilpotence hypothesis. -/
+theorem IsInFilt.succ {b : C ⟶ HomologicalComplex.tensorObj C C}
+    {n : ℕ} {i : ℤ} {x : C.X i} (hx : IsInFilt b n i x) :
+    IsInFilt b (n + 1) i x := by
+  change ((redComulPowFrom b (n + 1 + 1)).f i) x = 0
+  rw [redComulPowFrom_comp_stageStep b (n + 1),
+    HomologicalComplex.comp_f, ModuleCat.comp_apply]
+  have hzero : ((redComulPowFrom b (n + 1)).f i) x = 0 := hx
+  rw [hzero]
+  exact map_zero _
+
+/-- The reduced-iterate stage kernels are increasing: for n≤k, membership at
+stage n implies membership at stage k, in every integer degree. -/
+theorem IsInFilt.mono {b : C ⟶ HomologicalComplex.tensorObj C C}
+    {n k : ℕ} (hnk : n ≤ k) {i : ℤ} {x : C.X i}
+    (hx : IsInFilt b n i x) : IsInFilt b k i x := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hnk
+  induction d with
+  | zero => simpa using hx
+  | succ d ih => simpa only [Nat.add_succ] using IsInFilt.succ ih
+
+/-- Stage zero is exactly the kernel of the reduced coproduct itself. The
+initial tensor-unit factor in redComulPowFrom is removed by its native
+tensor-unitor isomorphism. -/
+theorem isInFilt_zero_iff (b : C ⟶ HomologicalComplex.tensorObj C C)
+    (i : ℤ) (x : C.X i) :
+    IsInFilt b 0 i x ↔ (b.f i) x = 0 := by
+  have hpow : redComulPowFrom b 1 =
+      b ≫ (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom := rfl
+  constructor
+  · intro hx
+    change ((redComulPowFrom b 1).f i) x = 0 at hx
+    rw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply] at hx
+    have hback : (b.f i) x =
+        (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).inv.f i
+          (((tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom.f i)
+            ((b.f i) x)) := by
+      rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
+        Iso.hom_inv_id, HomologicalComplex.id_f, ModuleCat.id_apply]
+    rw [hback, hx]
+    exact map_zero _
+  · intro hx
+    change ((redComulPowFrom b 1).f i) x = 0
+    rw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply, hx]
+    exact map_zero _
+
+/-- For a coaugmentation η and a cochain map b:C→C⊗C, reduced-coproduct data
+are equivalent to η preserving the canonical tensor-unit comonoid and
+b=Δ_C−L_η−R_η+U_η. The vanishing clauses follow from these two requirements. -/
+theorem isRedComul_iff
+    (η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) ⟶ C)
+    (b : C ⟶ HomologicalComplex.tensorObj C C) :
+    IsRedComul η b ↔
+      (letI := ComonObj.instTensorUnit (CochainComplex (ModuleCat R) ℤ)
+        ; IsComonHom η) ∧ b = canonRedComul η := by
+  constructor
+  · intro h
+    refine ⟨h.1, ?_⟩
+    have hd := h.2.1
+    unfold canonRedComul
+    rw [hd]
+    abel
+  · rintro ⟨hη, rfl⟩
+    letI := ComonObj.instTensorUnit (CochainComplex (ModuleCat R) ℤ)
+    letI : IsComonHom η := hη
+    exact canonIsRedComul η (IsComonHom.hom_counit η) (IsComonHom.hom_comul η)
 
 end CochainComplex

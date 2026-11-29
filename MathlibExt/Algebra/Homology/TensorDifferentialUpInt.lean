@@ -91,12 +91,10 @@ carries (-1)^p. -/
 public theorem diff_tensorObj (A B : CochainComplex C ℤ)
     [GradedObject.HasTensor A.X B.X] :
     HomComplex.Cochain.diff (HomologicalComplex.tensorObj A B) =
-      Add.add (α := HomComplex.Cochain (HomologicalComplex.tensorObj A B)
-          (HomologicalComplex.tensorObj A B) 1)
-        (HomComplex.Cochain.tensor (HomComplex.Cochain.diff A)
-          (HomComplex.Cochain.ofHom (𝟙 B)))
-        (HomComplex.Cochain.tensor (HomComplex.Cochain.ofHom (𝟙 A))
-          (HomComplex.Cochain.diff B)) := by
+      HomComplex.Cochain.tensor (HomComplex.Cochain.diff A)
+          (HomComplex.Cochain.ofHom (𝟙 B)) +
+        HomComplex.Cochain.tensor (HomComplex.Cochain.ofHom (𝟙 A))
+          (HomComplex.Cochain.diff B) := by
   apply HomComplex.Cochain.ext
   intro r s hrs
   change (HomologicalComplex.tensorObj A B).d r s =

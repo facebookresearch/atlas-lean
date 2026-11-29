@@ -27,14 +27,16 @@ f∘η=0 and ε∘f=0 for the chosen map ε:A → I.
 
 Filtration stage n consists of homogeneous elements killed by the
 (n+1)-st reduced-comultiplication iterate into n+2 tensor factors.
-The convolution of two reduced cochains vanishes on stage zero.
+This is the shifted coaugmentation-filtration index F_{n+1}, with stage zero
+equal to the kernel of Δ̄. The convolution of two reduced cochains vanishes on stage zero.
 If Δ̄=0, the convolution itself is zero.
 
 For a reduced cochain of degree m, with η a comonoid map and ε a monoid
 map, the left-accumulating convolution power with n+2 factors has degree
 (n+2)m and vanishes on every stage-n element. The statements use the
 given graded tensor reassociation/extensionality structures and tensor
-preservation of zero objects.
+preservation of zero objects. Since the stage kernels are increasing, every
+higher convolution power also vanishes on that stage element.
 -/
 
 @[expose] public section
@@ -255,5 +257,23 @@ theorem reducedConvPow_vanish_of_mem {m : ℤ}
   have hx0 : ((redComulPowFrom Δbar (n + 1)).f r) x = 0 := hx
   simp only [HomComplex.Cochain.zero_cochain_comp_v,
     HomComplex.Cochain.ofHom_v, ModuleCat.comp_apply, hx0, map_zero]
+
+/-- A stage-n element is killed by every left-accumulating reduced convolution
+power with k+2 factors when n≤k. The cochain is reduced for η,ε, the canonical
+unit comonoid and map structures are specified, and all original graded tensor
+hypotheses remain. The output degree is the degree recorded by the iterate. -/
+theorem reducedConvPow_vanish_of_mem_of_le {m : ℤ}
+    {η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) ⟶ C}
+    {ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)}
+    {Δbar : C ⟶ HomologicalComplex.tensorObj C C}
+    [ComonObj (𝟙_ (CochainComplex (ModuleCat R) ℤ))]
+    [IsComonHom η] [IsMonHom ε]
+    (hRed : IsRedComul η Δbar)
+    {f : HomComplex.Cochain C A m} (hf : IsReducedCochain η ε f)
+    {n k : ℕ} (hnk : n ≤ k)
+    {r s : ℤ} (hrs : r + (reducedConvPow f (k + 1)).1 = s) (x : C.X r)
+    (hx : IsInFilt Δbar n r x) :
+    ((reducedConvPow f (k + 1)).2.v r s hrs) x = 0 :=
+  reducedConvPow_vanish_of_mem hRed hf k hrs x (IsInFilt.mono hnk hx)
 
 end CochainComplex

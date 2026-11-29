@@ -85,7 +85,9 @@ noncomputable def coaugCoidealπ (η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) 
   cokernel.π η
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0}
+      (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Zero composite of the augmentation-kernel inclusion.
 
 For i : Ker(ε) → A, the equation i ≫ ε = 0 is the kernel condition. -/
@@ -103,7 +105,9 @@ noncomputable def augIdeal_lift (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) 
   kernel.lift ε f h
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0}
+      (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Inclusion equation for an augmentation-kernel factor map.
 
 For f : X → A annihilated by ε, augIdeal_lift ε f followed by augIdealι ε is f. -/
@@ -113,7 +117,9 @@ theorem augIdeal_lift_ι (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ))
   kernel.lift_ι ε f h
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0}
+      (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Uniqueness of an augmentation-kernel factor map.
 
 If f ≫ ε = 0 and g : X → Ker(ε) satisfies g ≫ augIdealι ε = f, then g equals augIdeal_lift ε
@@ -128,7 +134,9 @@ theorem augIdeal_lift_unique (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ
   exact Fork.IsLimit.hom_ext (kernelIsKernel ε) h1
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] [∀ (X : ModuleCat R), PreservesColimit
+      (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Zero composite of a coaugmentation quotient projection.
 
 For η : I → C and π : C → Coker(η), η ≫ π = 0. -/
@@ -146,7 +154,9 @@ noncomputable def coaugCoideal_desc (η : 𝟙_ (CochainComplex (ModuleCat R) �
   cokernel.desc η k h
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] [∀ (X : ModuleCat R), PreservesColimit
+      (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Projection equation for a coaugmentation quotient descendant.
 
 For k annihilating η, coaugCoidealπ η followed by coaugCoideal_desc η k equals k. -/
@@ -156,7 +166,9 @@ theorem coaugCoideal_π_desc (η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) ⟶ 
   cokernel.π_desc η k h
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] [∀ (X : ModuleCat R), PreservesColimit
+      (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Uniqueness of a coaugmentation quotient descendant.
 
 If η ≫ k = 0 and g : Coker(η) → W satisfies coaugCoidealπ η ≫ g = k, then g equals
