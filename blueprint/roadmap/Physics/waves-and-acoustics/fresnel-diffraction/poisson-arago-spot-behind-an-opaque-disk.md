@@ -1,6 +1,6 @@
 # The Poisson–Arago spot behind an opaque disk
 
-In the paraxial Fresnel model, the field on the axis behind an opaque disk lit by a broad coherent collimated beam is as bright as the unobstructed beam at every distance; for a Gaussian beam the ratio of the two intensities is exactly $e^{-2\varepsilon a^2}$.
+In the scalar Fresnel model with coherent plane-wave illumination, the on-axis intensity behind an opaque disk equals the unobstructed intensity. For a Gaussian incident beam the intensity ratio is instead $e^{-2\varepsilon a^2}$ and approaches one in the plane-wave limit.
 
 **Theorem.** Let $k>0$, $a>0$, and let $A_a=\{\xi\in\mathbb R^2:|\xi|>a\}$ be the transmitting part of a screen that is opaque on the closed disk of radius $a$. With the [Fresnel diffraction fields](fresnel-diffraction-field-of-a-planar-screen.md) $U^\varepsilon_A$ and $U_A$, for every $\varepsilon>0$ and $z>0$
 
@@ -14,7 +14,7 @@ $$
 U_{A_a}(0,z)=e^{ikz}\,e^{ika^2/(2z)},\qquad |U_{A_a}(0,z)|^2=1=|U_{\mathbb R^2}(0,z)|^2 .
 $$
 
-Thus, in this model, the center of the shadow is exactly as bright as the unobstructed beam, for every disk radius and every distance behind the screen, with a phase ahead of the unobstructed wave by $ka^2/(2z)=\pi a^2/(\lambda z)$. For a Gaussian beam the ratio $e^{-2\varepsilon a^2}$ is the incident intensity at the rim of the disk relative to its center, so the spot is as bright as the beam is at the edge of the obstacle.
+Thus in the plane-wave limit the on-axis spot is as bright as the unobstructed beam. With time dependence $e^{-i\omega t}$ the factor $e^{+ika^2/(2z)}$ corresponds to the extra paraxial path length $a^2/(2z)$ from the rim: the oscillation lags the unobstructed wave by $ka^2/(2z)$ in phase (modulo $2\pi$). For a Gaussian beam the intensity ratio is instead $e^{-2\varepsilon a^2}$, the incident intensity at the rim relative to its center.
 
 The theorem concerns the axis only and a single wavelength with a perfectly coherent, collimated beam. It makes no claim about the field off the axis or about the width of the spot, and none for a source of finite angular size, for partially coherent or polychromatic light, or for a disk whose edge is not exactly circular. An extended source lowers the relative intensity of the spot, as Reisinger, Leufke, Gleiter and Hahn analyse; since the on-axis result above holds for every wavenumber $k$, the model's spot on the axis is the same for each wavelength, so in this model polychromatic light changes it only off the axis. The model itself also neglects polarization, the edge conditions beyond Kirchhoff's and the error of the paraxial approximation, which grows as the disk subtends larger angles.
 

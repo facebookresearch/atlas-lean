@@ -4,22 +4,22 @@ For a two-path state $\sqrt{w_1}\,e_1\otimes m_1+\sqrt{w_2}\,e_2\otimes m_2$ wit
 
 Let $e_1,e_2$ be orthonormal path states, $w_1,w_2\ge0$ with $w_1+w_2 = 1$, and $m_1,m_2$ unit marker vectors; put $c = \langle m_2,m_1\rangle$ and $\Psi = \sqrt{w_1}\,e_1\otimes m_1+\sqrt{w_2}\,e_2\otimes m_2$. Then:
 
-1. The [reduced path state](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) is $\rho = \begin{pmatrix}w_1&\sqrt{w_1w_2}\,c\\\sqrt{w_1w_2}\,\bar c&w_2\end{pmatrix}$; define $V = 2|\rho_{12}| = 2\sqrt{w_1w_2}\,|c|$.
-2. With the [trace norm](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md), $D := \|w_1|m_1\rangle\langle m_1|-w_2|m_2\rangle\langle m_2|\|_1 = \sqrt{1-4w_1w_2|c|^2}$.
+1. The [reduced path state](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) is $\rho = \begin{pmatrix}w_1&\sqrt{w_1w_2}\,c\\\sqrt{w_1w_2}\,\bar c&w_2\end{pmatrix}$; define $V = 2|\rho_{12}| = 2\sqrt{w_1w_2}\,|c|$.
+2. With the [trace norm](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md), $D := \|w_1|m_1\rangle\langle m_1|-w_2|m_2\rangle\langle m_2|\|_1 = \sqrt{1-4w_1w_2|c|^2}$.
 3. $D^2+V^2 = 1$, and the predictability $P = |w_1-w_2|$ satisfies $P\le D$, with equality iff $|c| = 1$ or $w_1w_2 = 0$.
 4. If the path states propagate to detector-cell amplitudes $\chi_j(x) = \sqrt{f(x)}\,e^{i\phi_j(x)}$ with a common profile $f>0$, so that $\psi_j = \sqrt{w_j}\,\chi_j$ on [the marker page](two-path-detection-probability-with-a-which-path-marker.md), then $P(x)/f(x) = 1+V\cos(\phi_1(x)-\phi_2(x)+\arg c)$; where $\phi_1-\phi_2$ runs over a full period, this ratio has Michelson visibility exactly $V$.
 
-By the [Holevo–Helstrom theorem](../../../QuantumInformation/quantum-operations/holevohelstrom-theorem.md), $(1+D)/2$ is the best probability of identifying the path by measuring the marker; so full which-path knowledge ($D = 1$) forces $V = 0$, and $V = 1$ forces $D = 0$. For mixed marker states Englert's inequality $D^2+V^2\le1$ holds instead of the equality.
+By the [Holevo–Helstrom theorem](../../../../QuantumInformation/quantum-operations/holevohelstrom-theorem.md), $(1+D)/2$ is the best probability of identifying the path by measuring the marker; so full which-path knowledge ($D = 1$) forces $V = 0$, and $V = 1$ forces $D = 0$. For mixed marker states Englert's inequality $D^2+V^2\le1$ holds instead of the equality.
 
 ## Depends on
 
 - [Two-path detection probability with a which-path marker](two-path-detection-probability-with-a-which-path-marker.md)
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
-- [Trace norm and trace distance](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
+- [Density matrices, pure states and reduced states](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Trace norm and trace distance](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
 
 ## Proof depends on
 
-- [Trace norm and trace distance](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
+- [Trace norm and trace distance](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
 - [Two-path detection probability with a which-path marker](two-path-detection-probability-with-a-which-path-marker.md)
 
 ## Expansion

@@ -2,7 +2,7 @@
 
 If a particle's two paths are entangled with marker states $m_1,m_2$, the probability of detection in cell $x$, with the marker unread, is $|\psi_1(x)|^2+|\psi_2(x)|^2+2\,\mathrm{Re}(\psi_1(x)\overline{\psi_2(x)}\langle m_2,m_1\rangle)$; orthogonal markers remove the interference term whether or not anyone reads them.
 
-**Setting.** Detector cells form a finite set $X$; the marker space is $\mathbb C^K$ with inner product conjugate-linear in the first slot. Take $\psi_1,\psi_2\in\mathbb C^X$ and unit vectors $m_1,m_2\in\mathbb C^K$ with $\Psi = \sum_{x\in X}e_x\otimes(\psi_1(x)m_1+\psi_2(x)m_2)$ of norm $1$. Detection in cell $x$ is the effect $|e_x\rangle\langle e_x|\otimes I$, so by [the Born rule](../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md) its probability is $P(x) = \langle e_x,\rho_Xe_x\rangle$, with $\rho_X$ the [reduced state](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) of $|\Psi\rangle\langle\Psi|$ on $\mathbb C^X$. Then, with $c = \langle m_2,m_1\rangle$:
+**Setting.** Detector cells form a finite set $X$; the marker space is $\mathbb C^K$ with inner product conjugate-linear in the first slot. Take $\psi_1,\psi_2\in\mathbb C^X$ and unit vectors $m_1,m_2\in\mathbb C^K$ with $\Psi = \sum_{x\in X}e_x\otimes(\psi_1(x)m_1+\psi_2(x)m_2)$ of norm $1$. Detection in cell $x$ is the effect $|e_x\rangle\langle e_x|\otimes I$, so by [the Born rule](../../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md) its probability is $P(x) = \langle e_x,\rho_Xe_x\rangle$, with $\rho_X$ the [reduced state](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) of $|\Psi\rangle\langle\Psi|$ on $\mathbb C^X$. Then, with $c = \langle m_2,m_1\rangle$:
 
 1. $P(x) = |\psi_1(x)|^2+|\psi_2(x)|^2+2\,\mathrm{Re}\big(\psi_1(x)\overline{\psi_2(x)}\,c\big)$ and $\sum_xP(x) = 1$.
 2. Identical markers ($m_1 = m_2$, no record): $P(x) = |\psi_1(x)+\psi_2(x)|^2$.
@@ -13,13 +13,13 @@ If a particle's two paths are entangled with marker states $m_1,m_2$, the probab
 
 ## Depends on
 
-- [Positive-operator-valued measurements and the Born rule](../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Positive-operator-valued measurements and the Born rule](../../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
+- [Density matrices, pure states and reduced states](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 
 ## Proof depends on
 
-- [Positive-operator-valued measurements and the Born rule](../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Positive-operator-valued measurements and the Born rule](../../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
+- [Density matrices, pure states and reduced states](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 
 ## Expansion
 

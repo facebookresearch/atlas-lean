@@ -16,7 +16,7 @@ $$
 
 with equality if and only if $\nabla\varphi$ vanishes identically. If moreover $\Omega$ is connected, equality forces $\varphi=0$ and $V=0$.
 
-The symmetry of $\epsilon$ is what makes the two ends agree: the left equality holds for any uniformly positive $C^1$ matrix field, and the right one turns $\nabla\psi\cdot\epsilon\nabla\varphi$ into $\nabla\varphi\cdot\epsilon\nabla\psi$. For $\epsilon=\epsilon_0I$ and point charges in place of conductors this is Green's statement that the potential at one point due to a charge at a second equals the potential at the second due to the same charge at the first.
+The first equality follows by integration by parts. Symmetry of $\epsilon$ identifies the two mutual-energy integrands and gives the second equality. Green's Article 6 formulates a related reciprocity for a closed conducting surface containing two points $p,p'$. A charge $Q$ at $p$ induces charge on the surface; the potential **from that surface charge alone** at $p'$ is unchanged when the source and observation points are interchanged. This is not a statement about the bare Coulomb potential in empty space.
 
 ## Depends on
 

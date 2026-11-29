@@ -28,4 +28,4 @@ Part 1: $m v^2 = k/r$ gives $T = k/(2r) = -V/2$. Part 2: from $m v^2 r = k$ and 
 
 ## Sources
 
-- N. Bohr, "On the constitution of atoms and molecules", *Philosophical Magazine*, Series 6, 26 (1913), 1–25, Part I, Section 1 (the orbit relations, p. 3), Section 2 (the rule $W = \tau h \omega / 2$ and the resulting stationary states, Eqs. (2) and (3), p. 5) and Section 3 (the angular-momentum form, p. 15). [doi:10.1080/14786441308634955](https://doi.org/10.1080/14786441308634955)
+- N. Bohr, "On the constitution of atoms and molecules", *Philosophical Magazine*, Series 6, 26 (1913), 1–25, Part I, Section 1 (“General considerations”: orbit relations, p. 3; binding-energy rule $W = \tau h\omega / 2$ and stationary states, Eqs. (2)–(3), p. 5), and Section 3 (the angular-momentum form, p. 15). [doi:10.1080/14786441308634955](https://doi.org/10.1080/14786441308634955)

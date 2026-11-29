@@ -12,7 +12,7 @@ over a compact set $K \subset \mathbb R \times \mathbb R^3$. Then the following 
 2. $\int \big(\rho\,\partial_t\chi + J\cdot\nabla\chi\big)\, dx\, dt = 0$ for every $\chi \in C_c^\infty$;
 3. $\partial_t\rho + \nabla\cdot J = 0$ everywhere.
 
-Consequently, the Euler–Lagrange equations of the Maxwell action with the source term can only have solutions when the sources are conserved; conversely, the inhomogeneous Maxwell equations imply the continuity equation for their sources. In covariant notation, with $J^\mu = (c\rho, J)$, condition 3 is $\partial_\mu J^\mu = 0$.
+Consequently, since the Maxwell term $-\tfrac{1}{4\mu_0}F_{\mu\nu}F^{\mu\nu}$ is itself gauge invariant, the action with this source term has a stationary point, that is, a solution of the inhomogeneous Maxwell equations, only when the sources are conserved. In covariant notation, with $J^\mu = (c\rho, J)$, condition 3 is $\partial_\mu J^\mu = 0$.
 
 ## Depends on
 
@@ -28,5 +28,5 @@ The shifted coupling differs from the original by $\int_K (\rho\,\partial_t\chi 
 
 ## Sources
 
-- D. Tong, *Lectures on Electromagnetism*, University of Cambridge, [Section 5, “Electromagnetism and Relativity”](https://www.damtp.cam.ac.uk/user/tong/em/em4.pdf), Section 5.2, “Conserved currents”, Eq. (5.10), and Section 5.3.1.
-- J. Branson, *Quantum Physics 130A lecture notes*, University of California, San Diego, [“The Lagrangian for Electromagnetic Fields”](https://quantummechanics.ucsd.edu/ph130a/130_notes/node452.html).
+- D. Tong, *Lectures on Electromagnetism*, University of Cambridge, [Section 5, “Electromagnetism and Relativity”](https://www.damtp.cam.ac.uk/user/tong/em/em4.pdf), Section 5.2, “Conserved currents”, the continuity equation (5.10), and Section 5.3.1, the gauge transformations (5.12)–(5.13). These give the ingredients; neither section couples the potentials to sources or states the equivalence.
+- J. Branson, *Quantum Physics 130A lecture notes*, University of California, San Diego, [“The Lagrangian for Electromagnetic Fields”](https://quantummechanics.ucsd.edu/ph130a/130_notes/node452.html), the Lagrangian with the source term $j_\mu A_\mu$ and its Euler–Lagrange equations, without the gauge argument.

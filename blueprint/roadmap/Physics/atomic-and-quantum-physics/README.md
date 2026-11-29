@@ -5,4 +5,5 @@ Physical models and experimental observables of atoms, radiation and matter, inc
 - [Bohr's one-electron atom](bohr-atom/README.md)
 - [Deflection and scattering of charged particles](charged-particle-deflection-and-scattering/README.md)
 - [Radioactive change and counting statistics](radioactive-change/README.md)
-- [Symmetry of physical phenomena](symmetry-of-physical-phenomena/README.md)
+
+Curie's symmetry principle for responses to electric and magnetic fields is under [symmetry of physical phenomena](../fields-electromagnetism/symmetry-of-physical-phenomena/README.md) in electromagnetism.
