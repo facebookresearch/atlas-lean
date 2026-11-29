@@ -57,8 +57,11 @@ private abbrev oneM : M := ULift.up (op (1 : ZMod 6))
 private abbrev P : ProjectiveResolution M := projectiveResolution M
 private abbrev π₀ : P.complex.X 0 ⟶ M := P.π.f 0
 
-private theorem π₀_surjective : Function.Surjective π₀ :=
-  (ModuleCat.epi_iff_surjective π₀).mp inferInstance
+private theorem π₀_surjective : Function.Surjective π₀ := by
+  have hπ : Epi (P.π.f 0) := inferInstance
+  have hs : Function.Surjective (P.π.f 0) :=
+    (ModuleCat.epi_iff_surjective (P.π.f 0)).mp hπ
+  simpa only [π₀] using! hs
 
 private def liftOne : P.complex.X 0 := Classical.choose (π₀_surjective oneM)
 private theorem π₀_liftOne : π₀.hom liftOne = oneM :=
@@ -84,8 +87,18 @@ private def multiplication : TensorProduct R U U →ₗ[R] U :=
     (TensorProduct.map unlift.toLinearMap unlift.toLinearMap))
 private def detector : targetTensor ⟶ M := ModuleCat.ofHom multiplication
 
+private lemma multiplication_tmul (x y : U) :
+    multiplication (x ⊗ₜ[R] y) = unlift.symm (unlift x * unlift y) := by
+  change unlift.symm ((LinearMap.mul' R A)
+    (TensorProduct.map unlift.toLinearMap unlift.toLinearMap (x ⊗ₜ[R] y))) =
+      unlift.symm (unlift x * unlift y)
+  rw [TensorProduct.map_tmul, LinearMap.mul'_apply]
+
 private lemma detector_one : (detector.hom oneTensor).down.unop = (1 : ZMod 6) := by
-  simp [detector, multiplication, oneTensor, oneM, unlift, ULift.moduleEquiv]
+  change (multiplication (oneM ⊗ₜ[R] oneM)).down.unop = 1
+  rw [multiplication_tmul]
+  change (op (1 : ZMod 6) * op (1 : ZMod 6)).unop = 1
+  decide
 
 private lemma comparison_classOne : comparison.hom.hom classOne = oneTensor := by
   have h := ModuleCat.UniverseTensor.ι_tensorResolutionHomologyZeroIso_hom.{0, 2} R P P
@@ -139,7 +152,10 @@ private lemma coefficient_coordinate :
   change (detector.hom (TensorProduct.map coefficient.hom LinearMap.id
     (oneM ⊗ₜ[R] oneM))).down.unop = 2
   rw [TensorProduct.map_tmul, LinearMap.id_apply]
-  simp [detector, multiplication, oneM, unlift, ULift.moduleEquiv, coefficient, two]
+  change (multiplication ((coefficient.hom oneM) ⊗ₜ[R] oneM)).down.unop = 2
+  rw [multiplication_tmul]
+  change (op (2 : ZMod 6) * op (1 : ZMod 6)).unop = 2
+  decide
 
 private lemma mapped_classOne_coordinate :
     (detector.hom (comparison.hom.hom (homologyMap.hom classOne))).down.unop =
