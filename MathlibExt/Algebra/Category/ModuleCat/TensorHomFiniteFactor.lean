@@ -11,6 +11,8 @@ Author: @toskua
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.Basic
+
 public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorQuotient
 public import MathlibExt.LinearAlgebra.TensorProduct.HomFiniteFactorScalar
 
@@ -59,10 +61,12 @@ theorem finiteProjectiveTensorFactorHomTensor_bijective (P N U : ModuleCat.{v} R
     rw [show I = Module.annihilator R P ⊓ Module.annihilator R N ⊓
       Module.annihilator R U from annihilator_tuple R P N U]
     exact inf_le_right
-  letI : Module S N := annihilatorQuotientModule R I N hN
-  letI : Module S U := annihilatorQuotientModule R I U hU
-  letI : IsScalarTower R S N := annihilatorQuotientTower R I N hN
-  letI : IsScalarTower R S U := annihilatorQuotientTower R I U hU
+  letI : Module S N := ((Module.isTorsionBySet_iff_subset_annihilator R N).mpr hN).module
+  letI : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
+  letI : IsScalarTower R S N :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R N).mpr hN).isScalarTower
+  letI : IsScalarTower R S U :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).isScalarTower
   letI : Small.{v} S := small_annihilatorQuotient R (P × N × U)
   letI : CategoryTheory.Projective (ModuleCat.of S U) :=
     annihilatorQuotient_projective R I U hU
