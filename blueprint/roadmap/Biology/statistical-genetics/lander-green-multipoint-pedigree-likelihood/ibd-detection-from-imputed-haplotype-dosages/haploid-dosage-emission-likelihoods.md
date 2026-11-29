@@ -12,13 +12,13 @@ and the other IBD states follow by permuting haplotypes.
 
 The dosages are obtained from imputation output (the most likely phased genotype and three unphased genotype posteriors $p_0, p_1, p_2$): $P_{00} = p_0$, $P_{11} = p_2$; if $p_1$ is the largest, the heterozygote probability $p_1$ is assigned to the called phase ($P_{01} = p_1, P_{10} = 0$ for $0|1$, the reverse for $1|0$), otherwise $P_{01} = P_{10} = p_1/2$; then $x_{1A} = P_{11} + P_{10}$ and $x_{1B} = P_{11} + P_{01}$.
 
-## Depends on
-
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
-
 ## Expansion
 
 By Bayes' rule $P(D \mid \mathbf g) = P(\mathbf g \mid D) P(D)/P(\mathbf g)$, and $P(D)$ is common to all states, which gives Eq. (5) (posterior state probabilities of the HMM are invariant to constant factors). For $s = 0$ the prior cancels and $\sum_{\mathbf g} P(\mathbf g \mid D) = 1$. For $s = 1$ the factors of the non-shared haplotypes $1B, 2B$ cancel in the same way. For the shared pair, $P(\mathbf g \mid s = 1)$ is nonzero only when $g_{1A} = g_{2A} = a$, with probability $p_a$ ($p_1 = p$, $p_0 = 1-p$), while $P(\mathbf g)$ contributes $p_a^2$ and $P(\mathbf g \mid D)$ contributes $x_{1A}x_{2A}$ or $(1-x_{1A})(1-x_{2A})$; summing over $a$ gives Eq. (8). The likelihood ratio rewards concordant confident dosages at rare alleles: if both haplotypes surely carry an allele of frequency $p$, the IBD state is favoured by the factor $1/p$.
+
+Statement prerequisites:
+
+- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
 
 ## Sources
 
