@@ -164,9 +164,9 @@ theorem prefixMinimum_probability_uniformPermutation (xs : List α) (hx : xs.Nod
   exact average_leastIndicator xs.get hx.injective_get i
 
 /-- **Expected number of prefix minima of a random permutation.** In a uniform rearrangement
-of a list of distinct values in a linear order, the expected number of strict prefix minima
-is the harmonic number of the list length. The first entry counts, and the empty list has
-expectation zero.
+of a list of distinct values in a linear order, the expected number of strict prefix minima,
+read in `ℝ` via `toReal`, is the harmonic number of the list length. The first entry counts;
+for the empty list this real value is zero.
 
 Source: D. M. Mount, *Computational Geometry*, Spring 2020, Lecture 7, pp. 50–51. -/
 theorem expected_prefixMinimumCount_uniformPermutation (xs : List α) (hx : xs.Nodup) :
