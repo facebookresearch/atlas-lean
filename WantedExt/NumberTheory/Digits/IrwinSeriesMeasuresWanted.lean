@@ -17,6 +17,8 @@ public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresLocalMass
 public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIrwinSumZeroLowerBounds
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresComplementaryMomentRecurrenceProperties
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesOrdinaryMoments
 
 namespace MetaMathlibExt
 
@@ -113,30 +115,6 @@ public theorem_wanted irwinSum_strictAnti_and_tendsto
     (d = 0 → StrictAnti (irwinSum b d)) ∧
     Tendsto (irwinSum b d) atTop (nhds ((b : ℝ) * Real.log b))
 
-/-- **Prefix sums as alternating ordinary-moment series.** Let $b > 1$, let $d < b$ be a digit, let
-$n$ be a positive integer, let $k(n)$ be the number of occurrences of $d$ in the base-$b$
-expansion of $n$, and let $k \ge k(n)$. Write $u_{j;m} = \int_{[0,1)} x^m \, d\mu_j(x)$ for the
-ordinary moments of the Irwin measure $\mu_j$. Then there is a real number $S$ such that the
-reciprocals $1/N$ of the positive integers $N$ whose base-$b$ expansion begins with that of $n$
-and contains exactly $k$ occurrences of $d$ have sum $S$, and the partial sums
-$\sum_{m=0}^{M} (-1)^m u_{k - k(n);m} / n^{m+1}$ converge to $S$ as $M \to \infty$. The first
-sum is unconditional; for the alternating series only the convergence of the ordered partial
-sums is asserted, since for $n = 1$ it can converge only conditionally (for example for
-$b = 10$, $d = 0$ and $k = 0$).
-
-Source: Jean-François Burnol,
-*Measures for the Summation of Irwin Series*, INTEGERS 26 (2026), Article A11,
-Corollary 1. -/
-public theorem_wanted leadingReciprocal_hasSum_ordinaryMoments
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (k n : ℕ)
-    (hn : 0 < n) (hnk : digitCount b d n ≤ k) :
-    ∃ S : ℝ,
-      HasSum (leadingReciprocalTerm b d k n) S ∧
-      OrderedHasSum
-        (fun m : ℕ =>
-          (-1 : ℝ) ^ m * ordinaryMoment b d (k - digitCount b d n) m hd /
-            (n : ℝ) ^ (m + 1)) S
-
 /-- **Prefix sums as complementary-moment series.** Let $b > 1$, let $d < b$ be a digit, let $n$
 be a positive integer, let $k(n)$ be the number of occurrences of $d$ in the base-$b$ expansion
 of $n$, and let $k \ge k(n)$. Write $v_{j;m} = \int_{[0,1)} (1 - x)^m \, d\mu_j(x)$ for the
@@ -166,55 +144,6 @@ public theorem_wanted leadingReciprocal_hasSum_complementaryMoments
       Summable (fun m : ℕ =>
         complementaryMoment b d (k - digitCount b d n) m hd /
           ((n : ℝ) + 1) ^ (m + 1))
-
-/-- **Digit decomposition of the Irwin measures, positive index.** Let $b > 1$ and $d < b$ be
-natural numbers, and for each natural number $j$ let $\mu_j$ be the Irwin measure of base $b$ and
-digit $d$ with index $j$. Let $f : \mathbb{R} \to \mathbb{R}$ be measurable and bounded on
-$[0, b)$, and let $k \ge 1$. Then
-$$\int_{[0,1)} f(bx)\, d\mu_k(x) =
-\frac{1}{b} \sum_{a \ne d} \int_{[0,1)} f(a + x)\, d\mu_k(x) +
-\frac{1}{b} \int_{[0,1)} f(d + x)\, d\mu_{k-1}(x),$$
-where $a$ ranges over the digits $0, 1, \dots, b - 1$ other than $d$.
-
-Measurability of $f$ is a hypothesis added to the paper's boundedness assumption.
-
-Source: Jean-François
-Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
-Article A11, Lemma 1. -/
-public theorem_wanted integral_irwinMeasure_succ
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (f : ℝ → ℝ)
-    (hf_measurable : Measurable f)
-    (hf_bounded : Bornology.IsBounded (f '' Set.Ico (0 : ℝ) b))
-    (k : ℕ) (hk : 1 ≤ k) :
-    (∫ x in Set.Ico (0 : ℝ) 1, f (b * x) ∂irwinMeasure b d k hd) =
-      (1 / (b : ℝ)) *
-        (∑ a ∈ Finset.range b,
-          if a = d then 0 else
-            ∫ x in Set.Ico (0 : ℝ) 1, f (a + x) ∂irwinMeasure b d k hd) +
-      (1 / (b : ℝ)) *
-        ∫ x in Set.Ico (0 : ℝ) 1, f (d + x) ∂irwinMeasure b d (k - 1) hd
-
-/-- **Digit decomposition of the Irwin measure, zero index.** Let $b > 1$ and $d < b$ be natural
-numbers, and let $\mu_0$ be the Irwin measure of base $b$ and digit $d$ with index $0$. For every
-measurable function $f : \mathbb{R} \to \mathbb{R}$ that is bounded on $[0, b)$,
-$$\int_{[0,1)} f(bx)\, d\mu_0(x) = f(0) +
-\frac{1}{b} \sum_{a \ne d} \int_{[0,1)} f(a + x)\, d\mu_0(x),$$
-where $a$ ranges over the digits $0, 1, \dots, b - 1$ other than $d$.
-
-Measurability of $f$ is a hypothesis added to the paper's boundedness assumption.
-
-Source:
-Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26
-(2026), Article A11, Lemma 1. -/
-public theorem_wanted integral_irwinMeasure_zero
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (f : ℝ → ℝ)
-    (hf_measurable : Measurable f)
-    (hf_bounded : Bornology.IsBounded (f '' Set.Ico (0 : ℝ) b)) :
-    (∫ x in Set.Ico (0 : ℝ) 1, f (b * x) ∂irwinMeasure b d 0 hd) =
-      f 0 + (1 / (b : ℝ)) *
-        ∑ a ∈ Finset.range b,
-          if a = d then 0 else
-            ∫ x in Set.Ico (0 : ℝ) 1, f (a + x) ∂irwinMeasure b d 0 hd
 
 /-- **Local structure of the Irwin measures on half-open intervals.** Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and
