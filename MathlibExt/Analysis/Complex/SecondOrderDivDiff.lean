@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
@@ -15,19 +16,57 @@ public import Mathlib.Analysis.Complex.RemovableSingularity
 
 If `ψ` is holomorphic on an open set `Ω ∋ c`, then
 `k(s) = (ψ(s) - ψ(c) - ψ'(c)(s - c)) / (s - c)²` for `s ≠ c`, with `k(c) = ψ''(c)/2`, is holomorphic
-on `Ω`. In Mathlib's terms `k = dslope (dslope ψ c) c`, and holomorphy is
-`Complex.differentiableOn_dslope` applied twice.
+on `Ω`. In Mathlib's terms `k = dslope (dslope ψ c) c`.
+
+The module also has the divided differences of every order, `(swap dslope a)^[n] f`:
+`Complex.differentiableOn_iterate_dslope` (they are differentiable on `Ω` when `f` is) and
+`Complex.iterate_dslope_self` (at the base point, the `k`-th one of an analytic function is its
+`k`-th Taylor coefficient). They come from `Complex.differentiableOn_dslope` by induction and from
+the power series of `f` at `a` (`HasFPowerSeriesAt.has_fpower_series_iterate_dslope_fslope`).
 
 ## Proof
 
-Write `g = dslope ψ c`, so that `ψ(s) = ψ(c) + (s - c) g(s)` everywhere. Then `g` and
-`k = dslope g c`
-are holomorphic on `Ω` (`Complex.differentiableOn_dslope`), the value of `k` off `c` unfolds the two
-slopes, and differentiating `ψ = ψ(c) + (s - c) g` twice at `c`
-gives `ψ''(c) = 2 g'(c) = 2 k(c)`.
+`dslope (dslope ψ c) c` is `(swap dslope c)^[2] ψ`, so its holomorphy is
+`Complex.differentiableOn_iterate_dslope` at `n = 2` and its value at `c` is
+`Complex.iterate_dslope_self` at `k = 2`; the value off `c` unfolds the two slopes.
 -/
 
 @[expose] public section
+
+open Function
+
+namespace Complex
+
+open scoped Nat
+
+/-- The divided differences of a function differentiable on a neighbourhood `Ω` of `a` are
+differentiable on `Ω`. -/
+theorem differentiableOn_iterate_dslope {f : ℂ → ℂ} {Ω : Set ℂ} {a : ℂ}
+    (hΩ : IsOpen Ω) (ha : a ∈ Ω) (hf : DifferentiableOn ℂ f Ω) (n : ℕ) :
+    DifferentiableOn ℂ ((swap dslope a)^[n] f) Ω := by
+  induction n with
+  | zero => exact hf
+  | succ n ih =>
+    rw [iterate_succ_apply']
+    exact (differentiableOn_dslope (hΩ.mem_nhds ha)).2 ih
+
+/-- At the base point, the `k`-th divided difference of an analytic function is its `k`-th Taylor
+coefficient. -/
+theorem iterate_dslope_self {f : ℂ → ℂ} {a : ℂ} (hf : AnalyticAt ℂ f a) (k : ℕ) :
+    (swap dslope a)^[k] f a = iteratedDeriv k f a / k ! := by
+  obtain ⟨p, hp⟩ := hf
+  have hcoeff : (swap dslope a)^[k] f a = p.coeff k :=
+    calc (swap dslope a)^[k] f a = (FormalMultilinearSeries.fslope^[k] p).coeff 0 :=
+          ((hp.has_fpower_series_iterate_dslope_fslope k).coeff_zero 1).symm
+      _ = p.coeff k := by rw [FormalMultilinearSeries.coeff_iterate_fslope, zero_add]
+  obtain ⟨r, hpr⟩ := hp
+  have hfac := hpr.factorial_smul 1 k
+  simp only [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod, Finset.prod_const_one, one_smul,
+    nsmul_eq_mul] at hfac
+  rw [hcoeff, ← hfac]
+  exact (mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 k.factorial_ne_zero)).symm
+
+end Complex
 
 namespace MetaMathlibExt
 
@@ -40,9 +79,7 @@ $$k(s) = \frac{\psi(s) - \psi(c) - \psi'(c)(s - c)}{(s - c)^2} \quad (s \ne c), 
 Then `k` is holomorphic on `Ω`.
 
 Here `k` is `dslope (dslope ψ c) c`; the conjuncts are its holomorphy on `Ω`, its value at `s ≠ c`,
-and its value `deriv (deriv ψ) c / 2` at `c`. Holomorphy is Mathlib's
-`Complex.differentiableOn_dslope` (from the removable-singularity theorem) applied twice; the values
-are recomputed.
+and its value `deriv (deriv ψ) c / 2` at `c`.
 
 Source: Mathlib, `Complex.differentiableOn_dslope` in
 `Mathlib/Analysis/Complex/RemovableSingularity.lean`, applied twice; used for the residue
@@ -54,36 +91,11 @@ theorem differentiableOn_dslope_dslope {Ω : Set ℂ} (hΩ : IsOpen Ω) {c : ℂ
       (∀ s, s ≠ c →
         dslope (dslope ψ c) c s = (ψ s - ψ c - deriv ψ c * (s - c)) / (s - c) ^ 2) ∧
       dslope (dslope ψ c) c c = deriv (deriv ψ) c / 2 := by
-  have hn : Ω ∈ 𝓝 c := hΩ.mem_nhds hc
-  set g := dslope ψ c with hg
-  have hgd : DifferentiableOn ℂ g Ω := (Complex.differentiableOn_dslope hn).2 hψ
-  refine ⟨(Complex.differentiableOn_dslope hn).2 hgd, fun s hs => ?_, ?_⟩
+  refine ⟨Complex.differentiableOn_iterate_dslope hΩ hc hψ 2, fun s hs => ?_, ?_⟩
   · have hsc : s - c ≠ 0 := sub_ne_zero.2 hs
-    rw [dslope_of_ne _ hs, slope_def_field, hg, dslope_of_ne _ hs, slope_def_field, dslope_same]
+    rw [dslope_of_ne _ hs, slope_def_field, dslope_of_ne _ hs, slope_def_field, dslope_same]
     field_simp
-  · -- `ψ = ψ c + (s - c) * g s` everywhere.
-    have hψeq : ψ = fun s => ψ c + (s - c) * g s := by
-      funext s
-      have := sub_smul_dslope ψ c s
-      rw [smul_eq_mul] at this
-      rw [hg, this]
-      ring
-    -- Near `c`, `ψ' = g + (s - c) g'`.
-    have hderiv : deriv ψ =ᶠ[𝓝 c] fun s => g s + (s - c) * deriv g s := by
-      filter_upwards [hn] with s hs
-      have hgs : DifferentiableAt ℂ g s := hgd.differentiableAt (hΩ.mem_nhds hs)
-      rw [hψeq]
-      have h : HasDerivAt (fun y => ψ c + (y - c) * g y) (1 * g s + (s - c) * deriv g s) s :=
-        (((hasDerivAt_id' s).sub_const c).mul hgs.hasDerivAt).const_add (ψ c)
-      rw [h.deriv, one_mul]
-    have hg'd : DifferentiableAt ℂ (deriv g) c :=
-      (hgd.deriv hΩ).differentiableAt hn
-    have hgc : DifferentiableAt ℂ g c := hgd.differentiableAt hn
-    rw [dslope_same, hderiv.deriv_eq]
-    have h : HasDerivAt (fun y => g y + (y - c) * deriv g y)
-        (deriv g c + (1 * deriv g c + (c - c) * deriv (deriv g) c)) c :=
-      hgc.hasDerivAt.add (((hasDerivAt_id' c).sub_const c).mul hg'd.hasDerivAt)
-    rw [h.deriv]
-    ring
+  · have h := Complex.iterate_dslope_self (hψ.analyticAt (hΩ.mem_nhds hc)) 2
+    simpa [iteratedDeriv_succ, iteratedDeriv_one, Nat.factorial_two] using h
 
 end MetaMathlibExt
