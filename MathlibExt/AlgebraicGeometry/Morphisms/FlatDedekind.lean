@@ -16,13 +16,15 @@ public import Mathlib.RingTheory.Flat.TorsionFree
 
 Let `R` be a Dedekind domain and `f : X ⟶ Spec R` a finite morphism with `X` reduced, such that the
 generic point of every irreducible component of `X` maps to the generic point of `Spec R`. Then `f`
-is flat (`AlgebraicGeometry.Flat.of_isFinite_of_isReduced_of_isDedekindDomain`).
+is flat
+(`AlgebraicGeometry.Flat.of_isFinite_of_isReduced_of_isDedekindDomain_of_dominantComponents`).
 
 The scheme `X` is affine, so `f` is flat when `Γ(X, ⊤)` is a flat `R`-module. It is torsion free:
 if `r ≠ 0` and `r • b = 0`, the image of `r` does not vanish at the generic point of any irreducible
 component, so `b` vanishes at each of them. Every nonempty open set contains such a generic point,
 so the open set where `b` does not vanish is empty and, as `X` is reduced, `b = 0`. A torsion-free
-module over a Dedekind domain is flat (`Module.Flat.instOfIsDedekindDomainOfIsTorsionFree`).
+module over a Dedekind domain is flat (Mathlib's instance for torsion-free modules over a Dedekind
+domain).
 
 ## References
 
@@ -40,8 +42,8 @@ namespace AlgebraicGeometry
 
 /-- For a domain `R` and a nonzero `r : R`, the generic point of `Spec R` lies in the basic open set
 of `r`. -/
-lemma genericPoint_mem_basicOpen_ΓSpecIso_inv {R : Type u} [CommRing R] [IsDomain R] {r : R}
-    (hr : r ≠ 0) :
+lemma genericPoint_mem_basicOpen_ΓSpecIso_inv_of_ne_zero {R : Type u} [CommRing R] [IsDomain R]
+    {r : R} (hr : r ≠ 0) :
     genericPoint (Spec (.of R)) ∈ (Spec (.of R)).basicOpen ((Scheme.ΓSpecIso (.of R)).inv r) := by
   rw [SetLike.mem_coe.symm, (genericPoint_spec (Spec (.of R))).mem_open_set_iff (Opens.isOpen _),
     Set.univ_inter, ← Opens.ne_bot_iff_nonempty, Ne, basicOpen_eq_bot_iff]
@@ -56,8 +58,9 @@ irreducible component of `X` dominates `Spec R`: its generic point maps to the g
 
 The proof shows that `Γ(X, ⊤)` is a torsion-free `R`-module, which is flat over the Dedekind domain
 `R` (The Stacks Project, Lemma 15.22.11 (Tag 0AUW), (1)). -/
-theorem Flat.of_isFinite_of_isReduced_of_isDedekindDomain {R : Type u} [CommRing R]
-    [IsDedekindDomain R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [IsFinite f] [IsReduced X]
+theorem Flat.of_isFinite_of_isReduced_of_isDedekindDomain_of_dominantComponents {R : Type u}
+    [CommRing R] [IsDedekindDomain R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [IsFinite f]
+    [IsReduced X]
     (hdom : ∀ Z ∈ irreducibleComponents X, ∀ x : X, IsGenericPoint x Z →
       f x = genericPoint (Spec (.of R))) :
     Flat f := by
@@ -74,7 +77,7 @@ theorem Flat.of_isFinite_of_isReduced_of_isDedekindDomain {R : Type u} [CommRing
       rw [← Scheme.preimage_basicOpen]
       change f η ∈ (Spec (.of R)).basicOpen ((Scheme.ΓSpecIso (.of R)).inv r)
       rw [h]
-      exact genericPoint_mem_basicOpen_ΓSpecIso_inv hr
+      exact genericPoint_mem_basicOpen_ΓSpecIso_inv_of_ne_zero hr
     have hηb : η ∈ X.basicOpen b :=
       (hη.specializes mem_irreducibleComponent).mem_open (X.basicOpen b).isOpen hy
     have : η ∈ X.basicOpen (φ r * b) := by
@@ -90,7 +93,7 @@ theorem Flat.of_isFinite_of_isReduced_of_isDedekindDomain {R : Type u} [CommRing
         simpa [Algebra.smul_def, RingHom.algebraMap_toAlgebra] using hbc
       rw [← sub_eq_zero]
       exact key r hr.ne_zero (b - c) (by rw [mul_sub, hbc', sub_self])
-    exact Module.Flat.instOfIsDedekindDomainOfIsTorsionFree
+    exact inferInstanceAs (Module.Flat R Γ(X, ⊤))
   rw [HasRingHomProperty.iff_of_isAffine (P := @Flat)]
   have hcomp : f.appTop.hom = φ.comp (Scheme.ΓSpecIso (.of R)).hom.hom := by
     ext t
