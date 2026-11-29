@@ -216,4 +216,52 @@ theorem exists_offlineMinimum {n : ℕ} (start : Tree n) (requests : List (Fin n
   have h : ∃ c, ∃ p t, Serves start requests p t c := ⟨cost, plan, start, legal⟩
   exact ⟨Nat.find h, Nat.find_spec h, fun _ hc => Nat.find_min' h hc⟩
 
+/-- **Serving repeated requests to the root without moves.** Let `start` be a strict full BST
+on `n > 0` keys with root `key`. A list of `m` requests to `key` is served by a plan with one
+empty operation list per request. The final tree is `start` and the total normalized cost is
+`m`, including zero cost for the empty request list and plan. -/
+theorem serves_replicate_nil_of_root {n : ℕ} {start : Tree n} {key : Fin n}
+    {left right : BinaryTree (Fin n)} {m : ℕ}
+    (hroot : start.tree = .node key left right) :
+    Serves start (List.replicate m key) (List.replicate m []) start m := by
+  let root : Cursor n := ⟨key, left, right, []⟩
+  have hhit : Access start key [] start :=
+    ⟨root, root, [key], rfl, hroot.symm, .nil root, List.mem_singleton_self key, hroot.symm⟩
+  induction m with
+  | zero => exact ⟨rfl, rfl⟩
+  | succ m ih =>
+    rw [List.replicate_succ, List.replicate_succ]
+    exact ⟨start, m, hhit, ih, Nat.add_comm m 1⟩
+
+/-- **Offline minimum for repeated requests to the root.** Let `start` be a strict full BST
+on `n > 0` keys with root `key`. For a list of `m` requests, all to `key`, the normalized
+offline minimum from `start` is `cost` if and only if `cost = m`. A plan attaining the
+minimum performs no primitive operations and pays one unit per request, so it costs zero
+when `m = 0`. -/
+theorem isOfflineMinimum_replicate_iff_cost_eq {n : ℕ} {start : Tree n} {key : Fin n}
+    {left right : BinaryTree (Fin n)} {m cost : ℕ}
+    (hroot : start.tree = .node key left right) :
+    IsOfflineMinimum start (List.replicate m key) cost ↔ cost = m := by
+  have lower {t : Tree n} {requests : List (Fin n)} {plan : List (List Primitive)}
+      {finish : Tree n} {k : ℕ} (h : Serves t requests plan finish k) : requests.length ≤ k := by
+    induction requests generalizing t plan k with
+    | nil => exact Nat.zero_le _
+    | cons key requests ih =>
+      cases plan with
+      | nil => exact False.elim h
+      | cons ops plan =>
+        obtain ⟨mid, tailCost, _, htail, rfl⟩ := h
+        have hlen := ih htail
+        simp only [List.length_cons]
+        omega
+  have hmin : IsOfflineMinimum start (List.replicate m key) m := by
+    refine ⟨⟨_, start, serves_replicate_nil_of_root hroot⟩, ?_⟩
+    rintro k ⟨p, finish, h⟩
+    simpa only [List.length_replicate] using lower h
+  constructor
+  · intro h
+    exact le_antisymm (h.2 hmin.1) (hmin.2 h.1)
+  · rintro rfl
+    exact hmin
+
 end Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
