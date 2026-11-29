@@ -174,16 +174,16 @@ variable {R : Type u} [CommRing R]
 /-- The native coefficient-change functor acts on Lie generators through f. -/
 theorem restrictedCoefficient_generator (f : L →ₗ⁅R⁆ L')
     (N : ModuleCat.{w} (UniversalEnvelopingAlgebra R L')) (x : L) (m : N) :
-    (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul (ι R x)).hom m =
-      (N.smul (ι R (f x))).hom m := by
+    (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul (ι R x)).asHom m =
+      (N.smul (ι R (f x))).asHom m := by
   rw [ModuleCat.smul_restrictScalars, map_ι]
 
 /-- The native coefficient-change functor retains the ground scalar image. -/
 theorem restrictedCoefficient_scalar (f : L →ₗ⁅R⁆ L')
     (N : ModuleCat.{w} (UniversalEnvelopingAlgebra R L')) (r : R) (m : N) :
     (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul
-        (algebraMap R (UniversalEnvelopingAlgebra R L) r)).hom m =
-      (N.smul (algebraMap R (UniversalEnvelopingAlgebra R L') r)).hom m := by
+        (algebraMap R (UniversalEnvelopingAlgebra R L) r)).asHom m =
+      (N.smul (algebraMap R (UniversalEnvelopingAlgebra R L') r)).asHom m := by
   rw [ModuleCat.smul_restrictScalars, (map R f).commutes]
 
 end UniversalEnvelopingAlgebra

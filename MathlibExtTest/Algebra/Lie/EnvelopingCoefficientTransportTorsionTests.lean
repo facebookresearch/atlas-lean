@@ -127,7 +127,7 @@ example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ N
     let X := ModuleCat.of U N
     (((ModuleCat.restrictScalars (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom).obj X).smul
-      (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ))).hom (ULift.up (1 : M)) = ULift.up (2 : M) := by
+      (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ))).asHom (ULift.up (1 : M)) = ULift.up (2 : M) := by
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
   rw [UniversalEnvelopingAlgebra.restrictedCoefficient_generator]
   change (UniversalEnvelopingAlgebra.ι ℤ (twiceLie 1)) • (ULift.up (1 : M) : N) =

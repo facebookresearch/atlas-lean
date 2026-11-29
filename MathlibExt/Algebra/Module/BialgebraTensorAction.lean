@@ -75,7 +75,7 @@ theorem tensorRepresentation_primitive
     tensorRepresentation ρ σ a (m ⊗ₜ[R] n) =
       ρ a m ⊗ₜ[R] n + m ⊗ₜ[R] σ a n := by
   change tensorOperator ρ σ (Coalgebra.comul (R := R) a) (m ⊗ₜ[R] n) = _
-  rw [(Bialgebra.isPrimitiveElem_iff_comul_eq_tmul_add_tmul (R := R)).mp ha,
+  rw [ha.comul_eq_tmul_add_tmul,
     map_add, LinearMap.add_apply, tensorOperator_tmul, tensorOperator_tmul, map_one, map_one]
   change m ⊗ₜ[R] σ a n + ρ a m ⊗ₜ[R] n = ρ a m ⊗ₜ[R] n + m ⊗ₜ[R] σ a n
   exact add_comm _ _
