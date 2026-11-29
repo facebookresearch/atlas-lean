@@ -15,8 +15,9 @@ import Mathlib.Order.Preorder.Finite
 /-!
 # Blocking lemma for proposer-optimal stable matching
 
-This file treats only one-to-one markets with complete, strict preference lists and perfect
-matchings. A matching that improves the partner of some proposer over the proposer-optimal stable
+This file treats only finite one-to-one markets with complete, strict preference lists and
+perfect matchings; finiteness is the `[Finite M]` hypothesis on the theorems below.
+A matching that improves the partner of some proposer over the proposer-optimal stable
 matching is blocked by a proposer who does not improve and a receiver assigned to an improving
 proposer in the proposed matching.
 -/
@@ -101,8 +102,10 @@ private theorem not_closed_under_favorite_suitors {M W : Type*} [Finite M]
   exact hb i
 
 /-- The complete-list form of the Key Lemma in Gale and Sotomayor, *Discrete Appl. Math.* 11
-(1985), §6. If some proposers strictly improve in `ν` relative to the proposer-optimal stable
-matching `μ`, a proposer who does not improve blocks `ν` with a receiver assigned by `ν` to
+(1985), §6, in a finite one-to-one market with complete strict preferences and perfect
+matchings (finiteness is the `[Finite M]` hypothesis). If some proposers strictly improve
+in `ν` relative to the proposer-optimal stable matching `μ`, a proposer who does not
+improve blocks `ν` with a receiver assigned by `ν` to
 an improving proposer. -/
 theorem exists_blockingPair_of_improvement_mem_image {M W : Type*} [Finite M]
     {mp : MPrefs M W} {wp : WPrefs M W} {μ : PerfectMatching M W}
@@ -158,8 +161,10 @@ theorem exists_blockingPair_of_improvement_mem_image {M W : Type*} [Finite M]
     · rw [← ν.eq_symm_apply.mpr hwi]
       exact ((wp _).total hne).resolve_right (hbest i hi)
 
-/-- In a complete-list market, if some proposers strictly improve in `ν` relative to the
-proposer-optimal stable matching `μ`, a proposer who does not improve forms a blocking pair
+/-- In a finite one-to-one market with complete strict preferences and perfect matchings
+(finiteness is the `[Finite M]` hypothesis), if some proposers strictly improve in `ν`
+relative to the proposer-optimal stable matching `μ`, a proposer who does not improve
+forms a blocking pair
 for `ν`. -/
 theorem exists_blockingPair_of_improvement {M W : Type*} [Finite M]
     {mp : MPrefs M W} {wp : WPrefs M W} {μ : PerfectMatching M W}
