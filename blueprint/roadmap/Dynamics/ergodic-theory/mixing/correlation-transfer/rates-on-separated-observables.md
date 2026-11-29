@@ -1,0 +1,42 @@
+# Rates on separated observables
+
+Suppose that a statistic of a probability-preserving map has small correlation with an observation made $n$ steps earlier. Reading both observations through a factor map leaves the correlation unchanged. Observing two independent systems together has a different effect: for tests that separate the variables, the **uncentred** moments multiply, not the correlations. Subtracting the limiting moment gives a rate on a dense space of product observables.
+
+Use discrete time and real functions modulo almost-everywhere equality. Write $\mu f=\int f\,d\mu$. For a measurable $T:X\to X$ preserving the probability $\mu$, set
+
+$$
+a_n(f,g)=\mu((f\circ T^n)g),\qquad a_\infty(f,g)=(\mu f)(\mu g),\qquad c_n=a_n-a_\infty .
+$$
+
+The subscript $\infty$ denotes the proposed limiting value, not an assumption that the limit exists. The coefficient $c_n$ is signed. A decay envelope $r(n)\ge 0$ bounds its **absolute value**; it does not replace the integrand by its absolute value. For real linear test spaces, a one-sided upper bound for every pair also bounds the negative sign, by testing $(-f,g)$. This is not probabilistic $\psi$-mixing: that coefficient takes a supremum of $|P(A\cap B)/(P(A)P(B))-1|$ over positive-probability events in specified, separated past and future sigma-algebras. Here there is no such pair of sigma-algebras and the normalisation is by function norms.
+
+## Expansion
+
+1. **Class estimate.** For a normed linear subspace $E\subset L^2(\mu)$ dense in the $L^2$ norm, an envelope tending to zero means $|c_n(f,g)|\le C r(n)\|f\|_E\|g\|_E$ for every $n\ge0$ and $f,g\in E$, with one finite $C$. It implies ordinary mixing: $|c_n(f,g)|\le 2\|f\|_2\|g\|_2$ uniformly in $n$ permits approximation in each slot, followed by testing indicators. This gives convergence on $L^2$, not the same uniform rate in the $L^2$ norm.
+2. **Pullback of correlations.** Let $S:Y\to Y$ preserve the probability $\nu$ and let $p:X\to Y$ be measurable, $p_*\mu=\nu$, with $p\circ T=S\circ p$ almost everywhere. For $f,g\in L^2(\nu)$ both moments $a_n$ and $a_\infty$ downstairs equal those upstairs at $(f\circ p,g\circ p)$. Pushforward identifies the integrals; the intertwining identity iterates since preimages of null sets are null. Composition is an $L^2$ isometry into, not necessarily onto, the upstairs space.
+3. **Descent in the test norms.** If $F\subset L^2(\nu)$ is normed and dense and $p^*F\subset E$ with $\|p^*f\|_E\le K\|f\|_F$, the estimate on $E$ descends to $F$ with envelope $r$ and constant $CK^2$. The $L^2$ isometry alone says nothing about this test-norm bound. No comparison of $\|\cdot\|_2$ with either test norm is needed for this substitution.
+4. **The product test norm.** For two systems with dense test classes $E,E'$ assume $\|f\|_2\le M\|f\|_E$ and $\|u\|_2\le M'\|u\|_{E'}$. Put $(f\boxtimes u)(x,y)=f(x)u(y)$. On their finite span $V\subset L^2(\mu\otimes\nu)$ use the projective norm $\|H\|_\pi=\inf\{\sum_i\|f_i\|_E\|u_i\|_{E'}:H=\sum_i f_i\boxtimes u_i\}$, the infimum over all finite representations equal almost everywhere. Fubini gives $\|f\boxtimes u\|_2=\|f\|_2\|u\|_2$, so $\|H\|_2\le MM'\|H\|_\pi$; in particular zero cost implies zero in $V$. Concatenation and scaling of representations give the other norm laws. The span is $L^2$-dense: rectangle indicators span a dense space for the product law, and each of their two factors can be approximated in $L^2$ by its test class. Algebraically, separated evaluation identifies $E\otimes E'$ with $V$: collect a finite sum over a linearly independent family of first factors. If its image vanishes, integration in the first variable against that family's $L^2$-dual basis in its span shows that each second factor vanishes. Thus this cost is the ordinary projective norm on the algebraic tensor, not the Hilbert-space norm of its image.
+5. **The estimate on pure tests.** On the product system $(X\times Y,\mu\otimes\nu,T\times S)$ take $H=f\boxtimes u$, $J=g\boxtimes v$. Use primes for the second system's moments at $(u,v)$ and unprimed symbols for the first at $(f,g)$. Fubini gives $c_n^{\rm prod}(H,J)=a_na'_n-a_\infty a'_\infty=c_na'_n+a_\infty c'_n$. Both the time-$n$ moment and the product of means are bounded by the two $L^2$ norms, by invariance and Cauchy–Schwarz. Thus if the input bounds are $C r(n)$ and $C'r'(n)$ times the respective test norms, the product bound is $b(n)\|f\|_E\|g\|_E\|u\|_{E'}\|v\|_{E'}$, where $b(n)=C(M')^2 r(n)+C'M^2 r'(n)$. The continuous embeddings provide these uniform bounds on the uncentred terms; density alone does not. A common envelope is retained up to a constant, not squared.
+6. **From pure tests to finite sums.** Expand both $H$ and $J$ in any finite representations. Bilinearity gives a double sum bounded by $b(n)$ times the product of the two representation costs. Taking their infima independently yields $|c_n^{\rm prod}(H,J)|\le b(n)\|H\|_\pi\|J\|_\pi$ on $V$. A norm equivalent to $\|\cdot\|_\pi$ changes only the constant.
+7. **What completion gives.** The inclusion extends to a bounded linear map $I:\widehat V_\pi\to L^2(\mu\otimes\nu)$. For $h,j$ in the completion the same estimate holds for $c_n^{\rm prod}(Ih,Ij)$ with the completed norms: take limits of finite sums in both norms. On the actual image one may take the infimum over lifts, i.e. use the norm of $\widehat V_\pi/\ker I$. This argument neither identifies an abstract completed tensor product with all of $L^2$ nor requires $I$ to be injective.
+
+## Depends on
+
+- [Law under pushforward](../../../../Probability/foundations/probability-measures/probability-measure-map.md) specifies the downstairs probability of a measured factor.
+- [Strong mixing](../is-mixing.md) for the two-event conclusion.
+- [The space of $L^p$ classes](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) for both the original tests and equality of product observables.
+
+## Proof depends on
+
+- [Change of variables for expectations](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md) identifies the integrals upstairs and downstairs.
+- [Factorisation of expectations for independent functions](../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md) applies to the integrable time-$n$ observables on the two coordinates.
+- [Almost-everywhere semiconjugacy passes to iterates](../../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md).
+- [The real Koopman isometry](../../von-neumann-mean-ergodic-theorem/koopman.md) and [Hölder's inequality](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), with exponents $2,2$, bound the uncentred moments.
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md) extends approximation in measure from the rectangle algebra; [density of simple functions](../../../../MeasureTheory/lp-spaces/density-of-simple-functions-in-lp/lp-simple-functions-dense.md) then gives the dense span.
+- [Completeness of $L^p$](../../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md) for the extension of the inclusion.
+
+## Sources
+
+- Frédéric Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), preliminary M2 course, 2026–27, §§3.1–3.2, pp. 80–85; E.25 and E.27(3), pp. 91–93, solutions pp. 95–96 and 99–100. E.27 states the common-envelope estimate on finite sums; the two-envelope formula and the assertion about their completion above follow from the displayed bounds.
+- Université Paris-Saclay, M2 AAG et MdA, *TD 3*, 2024–25, [French](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD3_TheoErg2024.pdf) and [English](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD3_TheoErg2024_en.pdf), exercise 1, p. 1 (what data are needed on a factor map).
+- Yves Benoist and Frédéric Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §6.1, Proposition 6.1, pp. 45–46, and E.6.32(2), p. 55, for dense tests and density of separated functions, respectively.
