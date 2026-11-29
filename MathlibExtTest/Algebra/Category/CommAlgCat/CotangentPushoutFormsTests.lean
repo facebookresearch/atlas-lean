@@ -88,9 +88,9 @@ private lemma basis_X (i : Fin 2) :
   exact hmap.trans ((congrArg e hb).trans (hCotangent.trans
     (congrArg (cotangentTensor K B Q 1) hVariable)))
 
-local instance higherGroundModule : Module K (cotangentHigherLevel K B 2 Q) :=
+private instance higherGroundModule : Module K (cotangentHigherLevel K B 2 Q) :=
   Module.compHom _ (algebraMap K B)
-local instance higherGroundTower : IsScalarTower K B (cotangentHigherLevel K B 2 Q) :=
+private instance higherGroundTower : IsScalarTower K B (cotangentHigherLevel K B 2 Q) :=
   IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
 
 private def detector : cotangentHigherLevel K B 2 Q →ₗ[K] K :=
@@ -116,13 +116,13 @@ private lemma detector_tensor (b : B) (p : Fin 2 → Q.left) :
   change evaluateB (b * basis.det (fun i => cotangentTensor K B Q 1 (p i))) = _
   exact evaluateB.map_mul _ _
 private lemma ordered_value (b : B) : detector (output b x) = evaluateB b := by
-  rw [output, detector_tensor]
+  rw [detector_tensor]
   have hb : (fun i : Fin 2 => cotangentTensor K B Q 1 (j (x i))) = basis := by
     funext i
     exact (basis_X i).symm
   rw [hb, Module.Basis.det_self, map_one, mul_one]
 private lemma exchanged_value : detector (output 1 y) = -1 := by
-  rw [output, detector_tensor, Module.Basis.det_apply, Matrix.det_fin_two]
+  rw [detector_tensor, Module.Basis.det_apply, Matrix.det_fin_two]
   change evaluateB (1 : B) * evaluateB
     (basis.repr (cotangentTensor K B Q 1 (j (MvPolynomial.X 1))) 0 *
       basis.repr (cotangentTensor K B Q 1 (j (MvPolynomial.X 0))) 1 -
@@ -172,7 +172,7 @@ private lemma squared_differential :
   exact (two_smul B (cotangentTensor K B Q 1 p)).symm
 private lemma square_value :
     detector ((cotangentHigherMap K B 2 squareQ).hom (output 1 x)) = 2 := by
-  rw [output, cotangentHigherMap_tensor, detector_tensor]
+  rw [cotangentHigherMap_tensor, detector_tensor]
   have hv : (fun i : Fin 2 => cotangentTensor K B Q 1 (squareQ.left.hom (j (x i)))) =
       Function.update (fun i => basis i) 0 ((2 : B) • basis 0) := by
     funext i
@@ -199,6 +199,7 @@ private abbrev algebraExtensionAt (a : Algebra ℤ K) : CommAlgCat.{0} ℤ ⥤ C
 
 private def extensionPoint (a : Algebra ℤ K) (p : S) : (algebraExtensionAt a).obj P.left :=
   letI : Algebra ℤ K := a
+  letI : Module ℤ K := @Algebra.toModule ℤ K _ _ a
   (1 : K) ⊗ₜ[ℤ] p
 
 private lemma extensionPoint_transport (a a' : Algebra ℤ K) (h : a = a') (p : S) :
@@ -218,7 +219,9 @@ private lemma adjoint_value (p : S) :
     (((CommAlgCat.extendScalarsUnit f).app P.left).hom p)) = evalTwo p
   let a : Algebra ℤ K := f.toAlgebra
   let a' : Algebra ℤ K := inferInstance
-  have ha : a = a' := toAlgebra_algebraMap
+  have ha : a = a' := by
+    dsimp only [a, a', f]
+    exact toAlgebra_algebraMap (R := ℤ) (S := K)
   have hUnit : ((CommAlgCat.extendScalarsUnit f).app P.left).hom p =
       extensionPoint a p := CommAlgCat.extendScalarsUnit_app f P.left p
   have hTransport : (e.hom.app P.left).hom (extensionPoint a p) =
@@ -237,7 +240,7 @@ example : detector (e.hom.hom (input 1 x)) = 1 := by simpa using image_value 1
 
 /-- Exchanging the variables changes the actual pushed-out wedge coordinate to minus one. -/
 example : detector (e.hom.hom (input 1 y)) = -1 := by
-  rw [input, higherIso_tensor]
+  rw [higherIso_tensor]
   simpa only [map_one, mul_one] using exchanged_value
 
 /-- Coefficient two yields a genuinely nonzero pushed-out form in characteristic six. -/
