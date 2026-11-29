@@ -127,7 +127,7 @@ private lemma differential_zero : L.d 1 0 = 0 := by
   intro x
   change TensorProduct.map LinearMap.id multiplication.hom (m ⊗ₜ[R] x) = 0
   rw [TensorProduct.map_tmul, LinearMap.id_apply, multiplication_smul,
-    TensorProduct.tmul_smul, six_smul_zero, TensorProduct.zero_tmul]
+    TensorProduct.tmul_smul, TensorProduct.smul_tmul', six_smul_zero, TensorProduct.zero_tmul]
 
 private theorem supportTwo (j : ℕ) (hj : 2 ≤ j) : IsZero (P.complex.X j) :=
   ModuleCat.RegularElement.projectiveResolution_isZero_above.{0, 0}
@@ -197,7 +197,7 @@ private lemma torOne_ne_zero : torOne ≠ 0 := by
   exact classOne_ne_zero (comparison.symm.toLinearEquiv.injective he)
 
 private theorem coefficient_finiteLength : IsFiniteLength R M := by
-  letI : Finite M := by change Finite A; infer_instance
+  let : Finite M := Finite.of_injective (fun x : M => x.unop) MulOpposite.unop_injective
   exact isFiniteLength_iff_isNoetherian_isArtinian.mpr
     ⟨isNoetherian_of_finite R M, isArtinian_of_finite (R := R) (M := M)⟩
 
