@@ -22,7 +22,7 @@ None.
 
 ## Expansion
 
-Use $(v\cdot\nabla)v = \Omega\times v + \tfrac12\nabla|v|^2$ to rewrite Euler's equation as $\partial_t v + \Omega\times v = -\nabla(p/\rho + \phi + \tfrac12|v|^2)$, and take the curl; the curl of a $C^2$ gradient vanishes and $\partial_t$ commutes with the curl for $C^2$ fields. The second form uses $\nabla\times(\Omega\times v) = (v\cdot\nabla)\Omega - (\Omega\cdot\nabla)v + \Omega(\nabla\cdot v) - v(\nabla\cdot\Omega)$ with both divergences zero. With viscosity $\eta$ the right side becomes $(\eta/\rho)\nabla^2\Omega$ (source Eq. (41.17)), and the dimensionless form brings in the Reynolds number. Helmholtz's and Kelvin's theorems, that vortex lines move with the fluid and circulation around a material loop is constant, are the integrated forms and need pages on material transport.
+Use $(v\cdot\nabla)v = \Omega\times v + \tfrac12\nabla|v|^2$ to rewrite Euler's equation as $\partial_t v + \Omega\times v = -\nabla(p/\rho + \phi + \tfrac12|v|^2)$, and take the curl; the curl of a $C^2$ gradient vanishes and $\partial_t$ commutes with the curl for $C^2$ fields. The second form uses $\nabla\times(\Omega\times v) = (v\cdot\nabla)\Omega - (\Omega\cdot\nabla)v + \Omega(\nabla\cdot v) - v(\nabla\cdot\Omega)$ with both divergences zero. With viscosity $\eta$ the right side becomes $(\eta/\rho)\nabla^2\Omega$ (source Eq. (41.17)), and the dimensionless form brings in the Reynolds number. Helmholtz's and Kelvin's theorems, that vortex lines move with the fluid and circulation around a material loop is constant, are the integrated forms, obtained by transporting lines and loops along the flow.
 
 ## Sources
 

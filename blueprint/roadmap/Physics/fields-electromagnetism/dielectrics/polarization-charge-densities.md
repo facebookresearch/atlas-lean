@@ -1,6 +1,6 @@
-# Potential of a polarized body equals that of its polarization charges
+# Potential of a polarized box equals that of its polarization charges
 
-Outside a polarized body, the potential of its dipole density $P$ equals the potential of a volume charge $-\nabla\cdot P$ inside it and a surface charge $P\cdot n$ on its boundary.
+Outside a polarized box, the potential of its dipole density $P$ equals the potential of a volume charge $-\nabla\cdot P$ inside it and a surface charge $P\cdot n$ on its boundary.
 
 Let $V = [a_1, b_1] \times [a_2, b_2] \times [a_3, b_3] \subset \mathbb R^3$ be a closed box, $P : \mathbb R^3 \to \mathbb R^3$ continuously differentiable on a neighbourhood of $V$, and $\epsilon_0 > 0$. For every $x \notin V$, the potential of the dipole density $P$ on $V$,
 

@@ -24,10 +24,7 @@ None.
 
 ## Expansion
 
-This is a formalization task.
-
-- Existing Lean: Physlib defines the source coupling [`ElectromagneticPotential.freeCurrentPotential`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Dynamics/Lagrangian.lean#L88) as $\langle A, J\rangle$ in the Minkowski product, the gauge transformation [`ElectromagneticPotential.gaugeTransform`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Kinematics/GaugeTransformation.lean#L242), and variations through compactly supported test functions. PhyslibAlpha proves that the inhomogeneous equations give the continuity equation, [`Electromagnetism.ThreeDimension.continuityEquation`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Electromagnetism/BoxChargeConservation.lean#L218).
-- Acceptance: the equivalence 2 ⇔ 3 is proved with compactly supported test functions, by integrating by parts and applying the fundamental lemma of the calculus of variations, and is stated for the Physlib coupling in its own sign conventions.
+The shifted coupling differs from the original by $\int_K (\rho\,\partial_t\chi + J\cdot\nabla\chi)\, dx\, dt$, which gives 1 ⇔ 2. Integrating by parts against a compactly supported $\chi$ turns 2 into $\int \chi\,(\partial_t\rho + \nabla\cdot J)\, dx\, dt = 0$, and the fundamental lemma of the calculus of variations gives 2 ⇔ 3. In covariant form, with $A^\mu = (\phi/c, A)$, the metric $\mathrm{diag}(1, -1, -1, -1)$ and $J^\mu = (c\rho, J)$, the coupling density is $-A_\mu J^\mu$ and the gauge transformation is $A^\mu \mapsto A^\mu - \partial^\mu\chi$.
 
 ## Sources
 

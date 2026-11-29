@@ -10,15 +10,15 @@ with the principal axes of strain equal to those of stress. Then:
 
 1. (Bulk modulus.) Under every hydrostatic stress $S_1 = S_2 = S_3 = -P$, $P \in \mathbb R$, the volume strain is $\epsilon_1 + \epsilon_2 + \epsilon_3 = -P/K$ with
 
-$$K = \frac{Y}{3(1 - 2\sigma)} > 0 .$$
+    $$K = \frac{Y}{3(1 - 2\sigma)} > 0 .$$
 
 2. (Shear modulus.) Under every pure shear stress $g \in \mathbb R$ (components $S_{xy} = S_{yx} = g$, all others zero, whose principal stresses are $g$, $-g$, $0$ along axes at $45°$), the shear angle $\theta = 2\epsilon_{xy}$ satisfies $g = \mu\theta$ with
 
-$$\mu = \frac{Y}{2(1 + \sigma)} > 0 .$$
+    $$\mu = \frac{Y}{2(1 + \sigma)} > 0 .$$
 
 3. (Uniaxial strain.) If $\epsilon_2 = \epsilon_3 = 0$, then $S_2 = S_3 = \frac{\sigma}{1 - \sigma}S_1$ and
 
-$$S_1 = \frac{(1 - \sigma)\,Y}{(1 + \sigma)(1 - 2\sigma)}\,\epsilon_1 .$$
+    $$S_1 = \frac{(1 - \sigma)\,Y}{(1 + \sigma)(1 - 2\sigma)}\,\epsilon_1 .$$
 
 Conversely, $Y = 9K\mu/(3K + \mu)$ and $\sigma = (3K - 2\mu)/(2(3K + \mu))$, and every pair $K > 0$, $\mu > 0$ arises from exactly one pair $Y > 0$, $-1 < \sigma < 1/2$. At the ends of the range the law degenerates: $\sigma = 1/2$ is incompressible ($K$ unbounded), $\sigma = -1$ has unbounded $\mu$.
 

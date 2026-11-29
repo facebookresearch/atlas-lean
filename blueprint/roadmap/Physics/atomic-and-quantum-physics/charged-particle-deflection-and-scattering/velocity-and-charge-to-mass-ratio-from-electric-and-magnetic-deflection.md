@@ -10,9 +10,9 @@ Let $q \neq 0$, $m > 0$, $v > 0$, $\ell > 0$, $h \ge 0$ and $E \in \mathbb{R}$. 
 4. In a uniform magnetic field of magnitude $B > 0$ perpendicular to its velocity, and no electric field, a particle with the same $q$, $m$ and $v$ moves on a circle of radius $\rho = mv/(|q| B)$.
 5. If $E \neq 0$, so that $\delta \neq 0$, then
 
-$$v = \frac{|E|\, \ell\, (\ell/2 + h)}{|\delta|\, B\rho}, \qquad \frac{|q|}{m} = \frac{v}{B\rho} = \frac{|E|\, \ell\, (\ell/2 + h)}{|\delta|\, (B\rho)^2},$$
+    $$v = \frac{|E|\, \ell\, (\ell/2 + h)}{|\delta|\, B\rho}, \qquad \frac{|q|}{m} = \frac{v}{B\rho} = \frac{|E|\, \ell\, (\ell/2 + h)}{|\delta|\, (B\rho)^2},$$
 
-and $q$ has the sign of $\delta / E$.
+    and $q$ has the sign of $\delta / E$.
 
 This is Becquerel's idealization: sharp field edges, no medium, particles of one velocity, Newtonian mechanics. The rays he measured moved at an appreciable fraction of the speed of light, where Newtonian mechanics is only approximate.
 

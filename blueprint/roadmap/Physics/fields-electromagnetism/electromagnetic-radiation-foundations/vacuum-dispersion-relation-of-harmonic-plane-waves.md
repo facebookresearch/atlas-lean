@@ -20,10 +20,7 @@ None.
 
 ## Expansion
 
-This is a formalization task.
-
-- Existing Lean: Physlib's [`ElectromagneticPotential.harmonicWaveX`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Vacuum/HarmonicWave.lean#L78) and [`harmonicWaveX_isExtrema`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Vacuum/HarmonicWave.lean#L446) give the existence direction along the $x$-axis. The conversions $\omega = 2\pi\nu$ and $\lambda = 2\pi/k$ are the Lean-linked pages under [frequency, wavenumber and wavelength](../../waves-and-acoustics/frequency-wavenumber-and-wavelength/README.md).
-- Acceptance: both directions, for an arbitrary direction $k$; necessity of $\omega = c|k|$ from the wave equation, and of $k\cdot E_0 = 0$ from Gauss's law; the band names stay in prose.
+Each Cartesian component of $E$ solves the wave equation with speed $c$, which for $\cos(k\cdot x - \omega t + \delta)$ forces $\omega^2 = c^2|k|^2$; Gauss's law forces $k\cdot E_0 = 0$; Faraday's law gives $\omega B_0 = k\times E_0$; and the Ampère–Maxwell law then holds by $k\times(k\times E_0) = -|k|^2 E_0$. Conversely these conditions give a solution, in every direction $k$. The conversions $\omega = 2\pi\nu$ and $\lambda = 2\pi/k$ are those of [frequency, wavenumber and wavelength](../../waves-and-acoustics/frequency-wavenumber-and-wavelength/README.md).
 
 ## Sources
 

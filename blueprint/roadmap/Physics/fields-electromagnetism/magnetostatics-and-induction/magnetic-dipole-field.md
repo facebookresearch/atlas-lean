@@ -18,7 +18,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [The function 1/|x| is harmonic on ℝ³ away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
 
 ## Expansion
 

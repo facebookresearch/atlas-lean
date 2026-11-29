@@ -20,10 +20,7 @@ The divergence equations are needed: without them, $\nabla\times\nabla\times E =
 
 ## Expansion
 
-This is a formalization task.
-
-- Existing Lean: for the vacuum with sources, Physlib proves the wave equations for fields from smooth potentials that extremize the Maxwell action, [`ElectromagneticPotential.time_deriv_time_deriv_electricField_of_isExtrema`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Dynamics/IsExtrema.lean#L377) and [`ElectromagneticPotential.time_deriv_time_deriv_magneticFieldMatrix_of_isExtrema`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Dynamics/IsExtrema.lean#L311); their source-free case is the vacuum case here. In Physlib the speed [`Electromagnetism.FreeSpace.c`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/Dynamics/Basic.lean#L88) is defined as $1/\sqrt{\epsilon_0\mu_0}$, so the content to check is that this constant appears as the propagation speed.
-- Acceptance: the statement takes $E$ and $H$ as data with no potential; the lossy case $\sigma > 0$ is included; the proof uses $\nabla\times\nabla\times F = \nabla(\nabla\cdot F) - \nabla^2 F$ and the commutation of $\partial_t$ with the curl for $C^2$ fields.
+Take the curl of Faraday's law and use $\nabla\times\nabla\times F = \nabla(\nabla\cdot F) - \nabla^2 F$, the divergence equation, the commutation of $\partial_t$ with the curl for $C^2$ fields, and the Ampère–Maxwell law; then $-\nabla^2 E = -\mu\sigma\,\partial_t E - \mu\epsilon\,\partial_t^2 E$, and likewise for $H$. The fields are the data, with no potential, and the lossy case $\sigma > 0$ is included.
 
 ## Sources
 
