@@ -85,6 +85,11 @@ theorem euler_eq_tensorHomology (P : ProjectiveResolution N) (c : ℕ)
   unfold torEulerCharacteristic ofResolution
   apply Finset.sum_congr rfl
   intro j _hj
-  rw [(P.isoLeftDerivedObj ((tensoringLeft (ModuleCat.{u} R)).obj M) j).toLinearEquiv.length_eq]
+  let F := (tensoringLeft (ModuleCat.{u} R)).obj M
+  let K := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex
+  have hlength : Module.length R (((Tor (ModuleCat.{u} R) j).obj M).obj N) =
+      Module.length R (K.homology j) :=
+    (P.isoLeftDerivedObj F j).toLinearEquiv.length_eq
+  exact congrArg (fun l : ENat => (-1 : ℤ) ^ j * (l.toNat : ℤ)) hlength
 
 end CategoryTheory.FiniteTorData
