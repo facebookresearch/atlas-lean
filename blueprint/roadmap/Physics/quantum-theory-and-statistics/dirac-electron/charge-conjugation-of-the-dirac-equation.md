@@ -13,13 +13,13 @@ with summation over $\mu$ and $\overline{\psi}$ the componentwise complex conjug
 1. $\gamma^2\, \overline{\gamma^\mu} = -\gamma^\mu \gamma^2$ for $\mu = 0, 1, 2, 3$;
 2. $\mathcal D_{-q, A}\, \psi^c = i\gamma^2\, \overline{\mathcal D_{q, A}\, \psi}$; in particular $\mathcal D_{q, A}\psi = 0$ if and only if $\mathcal D_{-q, A}\psi^c = 0$;
 3. $(\psi^c)^c = \psi$, $(z\psi)^c = \overline z\, \psi^c$ for $z \in \mathbb C$, and $|\psi^c|^2 = |\psi|^2$ pointwise;
-4. if $A = 0$ and $\psi = u\, e^{-i(Et - p \cdot x)}$ with $E < 0$, then $\psi^c = (i\gamma^2 \overline u)\, e^{-i(|E| t - (-p) \cdot x)}$, a solution of energy $|E| > 0$ and momentum $-p$.
+4. if $A = 0$, $\psi = u\, e^{-i(Et - p \cdot x)}$ with $u \in \mathbb C^4 \setminus \{0\}$ and $E < 0$, and $\mathcal D_{q, 0}\psi = 0$, which holds exactly when $E = -\sqrt{|p|^2 + m^2}$ and $u$ lies in the negative-energy eigenspace of the [free Dirac Hamiltonian](energy-spectrum-of-the-free-dirac-hamiltonian.md) $H(p)$, then $\psi^c = (i\gamma^2 \overline u)\, e^{-i(|E| t - (-p) \cdot x)}$ satisfies $\mathcal D_{-q, 0}\psi^c = 0$: it is a solution of energy $|E| > 0$ and momentum $-p$.
 
 So a negative-energy solution of charge $q$ is, after conjugation, a positive-energy solution of the same mass and opposite charge, which is how the hole theory's vacancies acquire charge $-q$. That such particles exist is an experimental fact, not part of the model.
 
 ## Depends on
 
-None.
+- [Energy spectrum of the free Dirac Hamiltonian](energy-spectrum-of-the-free-dirac-hamiltonian.md): the negative-energy eigenspace of $H(p)$, used to state part 4
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ None.
 
 ## Expansion
 
-For $\mu \ne 2$ the matrix $\gamma^\mu$ is real and anticommutes with $\gamma^2$; for $\mu = 2$, $\overline{\gamma^2} = -\gamma^2$. This is part 1. Conjugating $\mathcal D_{q,A}\psi$ uses that $m$, $q$ and $A_\mu$ are real: $\overline{\mathcal D_{q,A}\psi} = -i\,\overline{\gamma^\mu}(\partial_\mu - iqA_\mu)\overline\psi - m\overline\psi$, and multiplying on the left by $i\gamma^2$ and applying part 1 gives $\mathcal D_{-q,A}\,\psi^c$. For part 3, $(\psi^c)^c = i\gamma^2\, \overline{i\gamma^2}\, \psi = \gamma^2 \overline{\gamma^2}\,\psi = -(\gamma^2)^2 \psi = \psi$, and $\gamma^2$ is unitary. Part 4 is the computation of the conjugate exponential. In Physlib at the linked revision, the explicit matrices are `γ0_eq_matrix`, …, `γ3_eq_matrix` in [`Physlib/Relativity/CliffordAlgebra.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/CliffordAlgebra.lean).
+For $\mu \ne 2$ the matrix $\gamma^\mu$ is real and anticommutes with $\gamma^2$; for $\mu = 2$, $\overline{\gamma^2} = -\gamma^2$. This is part 1. Conjugating $\mathcal D_{q,A}\psi$ uses that $m$, $q$ and $A_\mu$ are real: $\overline{\mathcal D_{q,A}\psi} = -i\,\overline{\gamma^\mu}(\partial_\mu - iqA_\mu)\overline\psi - m\overline\psi$, and multiplying on the left by $i\gamma^2$ and applying part 1 gives $\mathcal D_{-q,A}\,\psi^c$. For part 3, $(\psi^c)^c = i\gamma^2\, \overline{i\gamma^2}\, \psi = \gamma^2 \overline{\gamma^2}\,\psi = -(\gamma^2)^2 \psi = \psi$, and $\gamma^2$ is unitary. In part 4, multiplying $\mathcal D_{q,0}\psi = 0$ by $\gamma^0$ turns it into $H(p)u = Eu$ with $H(p) = \sum_j p_j \gamma^0\gamma^j + m\gamma^0$, and $\mathcal D_{-q,0}\psi^c = 0$ follows from part 2; the rest is the computation of the conjugate exponential. In Physlib at the linked revision, the explicit matrices are `γ0_eq_matrix`, …, `γ3_eq_matrix` in [`Physlib/Relativity/CliffordAlgebra.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/CliffordAlgebra.lean).
 
 ## Sources
 

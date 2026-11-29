@@ -6,11 +6,11 @@ Let $n \ge 1$, $H$ a Hermitian $n \times n$ complex matrix and $\beta \in \mathb
 
 1. For every density matrix $\rho$,
 
-$$
-\beta \operatorname{tr}(\rho H) - S(\rho) + \ln Z(\beta) = D(\rho \,\|\, \rho_\beta) \ge 0 ,
-$$
+    $$
+    \beta \operatorname{tr}(\rho H) - S(\rho) + \ln Z(\beta) = D(\rho \,\|\, \rho_\beta) \ge 0 ,
+    $$
 
-with equality exactly when $\rho = \rho_\beta$.
+    with equality exactly when $\rho = \rho_\beta$.
 
 2. If $\beta > 0$, the free energy $F_\beta(\rho) = \operatorname{tr}(\rho H) - \beta^{-1} S(\rho)$ satisfies $F_\beta(\rho) \ge -\beta^{-1} \ln Z(\beta)$, with equality exactly at $\rho = \rho_\beta$.
 

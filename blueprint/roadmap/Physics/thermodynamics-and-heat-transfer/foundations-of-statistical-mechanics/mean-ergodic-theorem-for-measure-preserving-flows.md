@@ -12,9 +12,9 @@ a closed subspace, and $P$ the orthogonal projection onto $\mathcal I$. Call the
 
 1. For every $f \in L^2(\mu)$, with the integral taken in $L^2(\mu)$,
 
-$$
-\frac{1}{T} \int_0^T U_t f \, dt \longrightarrow P f \quad \text{in } L^2(\mu) \text{ as } T \to \infty .
-$$
+    $$
+    \frac{1}{T} \int_0^T U_t f \, dt \longrightarrow P f \quad \text{in } L^2(\mu) \text{ as } T \to \infty .
+    $$
 
 2. The flow is ergodic if and only if $\mathcal I$ consists of the constant functions, if and only if $P f = \int_X f \, d\mu$ for every $f \in L^2(\mu)$.
 

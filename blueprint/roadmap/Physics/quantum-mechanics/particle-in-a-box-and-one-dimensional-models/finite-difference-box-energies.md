@@ -14,11 +14,12 @@ Let $E_k = k^2\pi^2\hbar^2/(2mL^2)$ be the [particle-in-a-box energy levels](box
 
 1. $u^{(k)}_j = \sin(jk\pi/(N+1))$ is an eigenvector of $H_N$ with eigenvalue
 
-$$
-E^{(N)}_k = \frac{\hbar^2}{2m}\cdot\frac{4}{h^2}\sin^2\!\Big(\frac{k\pi}{2(N+1)}\Big),
-$$
+    $$
+    E^{(N)}_k = \frac{\hbar^2}{2m}\cdot\frac{4}{h^2}\sin^2\!\Big(\frac{k\pi}{2(N+1)}\Big),
+    $$
 
-and these $N$ eigenvalues are distinct and are all the eigenvalues of $H_N$;
+    and these $N$ eigenvalues are distinct and are all the eigenvalues of $H_N$;
+
 2. $0 < E^{(N)}_k < E_k$;
 3. $1 - E^{(N)}_k/E_k \le \dfrac{(k\pi)^2}{12(N+1)^2}$, so for each fixed $k$, $E^{(N)}_k \to E_k$ as $N \to \infty$.
 

@@ -13,9 +13,9 @@ $$
 1. $m$ is strictly increasing on $[0, \infty)$, with $m(0) = 0$ and $m(n) < 1/\tau$ for every $n$, and $m(n) \to 1/\tau$ as $n \to \infty$;
 2. $m$ maps $[0, \infty)$ bijectively onto $[0, 1/\tau)$, and the true rate is recovered from a recorded rate $0 \le m < 1/\tau$ as
 
-$$
-n = \frac{m}{1 - m\tau};
-$$
+    $$
+    n = \frac{m}{1 - m\tau};
+    $$
 
 3. the fraction of events lost is $(n - m(n))/n = n\tau / (1 + n\tau)$ for $n > 0$, and equals the fraction $m\tau$ of time the counter is dead.
 

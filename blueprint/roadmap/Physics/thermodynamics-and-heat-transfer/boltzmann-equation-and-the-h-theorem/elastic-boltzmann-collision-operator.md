@@ -18,7 +18,13 @@ with $\cos\theta = \sigma\cdot(v - v_*)/|v - v_*|$ for $v \ne v_*$ and $d\sigma$
 
 **Properties of the collision map (part of the definition).** For all $v, v_*, \sigma$: $v' + v'_* = v + v_*$, $|v'|^2 + |v'_*|^2 = |v|^2 + |v_*|^2$ and $|v' - v'_*| = |v - v_*|$; the map $(v, v_*, \sigma) \mapsto (v_*, v, -\sigma)$ exchanges $v'$ and $v'_*$; and $(v, v_*, \sigma) \mapsto (v', v'_*, k)$ with $k = (v - v_*)/|v - v_*|$ is an involution on $\{v \ne v_*\}$ that preserves $dv\,dv_*\,d\sigma$ and the value of $B$ (microreversibility of elastic collisions).
 
-Standing assumptions used by the pages that build on this one: $B$ depends only on $|v - v_*|$ and $\cos\theta$; a cutoff, for instance $\int_{S^2}B(r, \cos\theta)\,d\sigma \le C(1 + r)^\gamma$ with $0 \le \gamma \le 1$; and $f \in L^1((1 + |v|^2)\,dv)$. Without a cutoff (long-range interactions) the gain and loss terms diverge separately and $Q$ needs a weak definition, which is not covered here.
+**Standing cutoff assumption** (a hypothesis of the pages that build on this one, not an example): $B$ depends only on $|v - v_*|$ and $\cos\theta$, and there are constants $C \ge 0$ and $\gamma \in [0, 1]$ with
+
+$$
+\int_{S^2} B(r, \cos\theta)\,d\sigma \le C(1 + r)^\gamma \quad \text{for every } r > 0 .
+$$
+
+Hard spheres, $B = r$, satisfy it with $\gamma = 1$, and bounded kernels with $\gamma = 0$. Densities are then taken with $(1 + |v|)^{2 + \gamma} f \in L^1$; the moment $(1 + |v|^2) f \in L^1$ alone does not make the integrals below absolutely convergent when $\gamma > 0$. Without a cutoff (long-range interactions) the gain and loss terms diverge separately and $Q$ needs a weak definition, which is not covered here.
 
 ## Depends on
 
@@ -35,5 +41,5 @@ Momentum and energy conservation are direct computations from the formulas for $
 ## Sources
 
 - C. Villani, *A review of mathematical topics in collisional kinetic theory*, in *Handbook of Mathematical Fluid Dynamics*, Vol. I, North-Holland (2002), [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0) (the collision operator, the $\sigma$-representation of elastic collisions and its changes of variables).
-- M. Kardar, *Statistical Mechanics I*, MIT OpenCourseWare 8.333, Fall 2013, [Lecture 9: kinetic theory of gases, part 3](https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-9-kinetic-theory-of-gases-part-3/), the collision term, Eqs. (III.44)–(III.47).
+- M. Kardar, *Statistical Mechanics I*, MIT OpenCourseWare 8.333, Fall 2013, [Lecture 9, Lecture Note 9 (PDF)](https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-9/), Section III.E, the collision term, Eqs. (III.44)–(III.47).
 - L. Boltzmann, *Weitere Studien über das Wärmegleichgewicht unter Gasmolekülen*, Sitzungsberichte der Kaiserlichen Akademie der Wissenschaften in Wien, Mathematisch-Naturwissenschaftliche Classe 66, 275–370 (1872).
