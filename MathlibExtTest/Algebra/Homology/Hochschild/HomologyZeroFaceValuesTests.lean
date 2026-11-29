@@ -142,8 +142,7 @@ example : classOf (E 0 0) ≠ 0 := by
   have ht := congrArg (fun x => quotientTrace (comparison.hom.hom x)) h
   rw [surviving_trace, map_zero] at ht
   have hzero : quotientTrace (0 : A ⧸ P) = 0 := quotientTrace.map_zero
-  rw [hzero] at ht
-  exact (by decide : (1 : ℤ) ≠ 0) ht
+  exact (by decide : (1 : ℤ) ≠ 0) (ht.trans hzero)
 
 example : classOf (boundary (E 1 0 ⊗ₜ[ℤ] E 0 1)) = 0 := by
   apply comparison.toLinearEquiv.injective
