@@ -98,6 +98,31 @@ example :
     rw [← (Equiv.funUnique (Fin 1 × Fin 1) (Fin 3)).symm.sum_comp] <;>
     norm_num [stripTensor, Fin.sum_univ_three]
 
+-- The zero boundary forces the labels 1 and 2 in the two rows, and likewise 1 and 2 in
+-- the two columns. That unique assignment contributes (2·3)^4; sharing labels across
+-- rows or across columns would leave no contributing assignment.
+example :
+    let siteIndex := finProdFinEquiv (m := 2) (n := 2)
+    let ψ := projectedEntangledPairState (h := 1) (w := 1) (d := 4) (D := 3)
+      (fun i l u r d ↦ stripTensor (siteIndex.symm i).1 l r *
+        stripTensor (siteIndex.symm i).2 u d) (zeroLabelBoundary 2 2)
+    (productCoordinates (Fin 2 × Fin 2) 4) ψ siteIndex = 1296 := by
+  dsimp only
+  rw [projectedEntangledPairState_equivFun]
+  simp only [zeroLabelBoundary, productCoordinates, LinearEquiv.apply_symm_apply,
+    Nat.reduceAdd, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, one_mul,
+    Fintype.prod_prod_type, Fin.prod_univ_two, Equiv.symm_apply_apply,
+    Fin.cons_zero, Fin.cons_one, Fin.snoc_apply_zero, snoc_one]
+  let rows : Fin 3 × Fin 3 ≃ (Fin 2 × Fin 1 → Fin 3) :=
+    (finTwoArrowEquiv (Fin 3)).symm.trans
+      (Equiv.arrowCongr (Equiv.prodUnique (Fin 2) (Fin 1)).symm (Equiv.refl _))
+  let cols : Fin 3 × Fin 3 ≃ (Fin 1 × Fin 2 → Fin 3) :=
+    (finTwoArrowEquiv (Fin 3)).symm.trans
+      (Equiv.arrowCongr (Equiv.uniqueProd (Fin 2) (Fin 1)).symm (Equiv.refl _))
+  simp_rw [← rows.sum_comp, ← cols.sum_comp]
+  norm_num [rows, cols, Equiv.arrowCongr_apply, Fintype.sum_prod_type, Fin.sum_univ_three,
+    stripTensor]
+
 -- With one physical label there is a single coefficient. The four independent bonds in
 -- this 2 × 2 grid each have two choices, and every choice contributes 2·3⁴.
 example :
