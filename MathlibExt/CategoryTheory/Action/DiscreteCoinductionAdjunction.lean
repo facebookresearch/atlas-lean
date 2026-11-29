@@ -195,7 +195,10 @@ theorem forgetCoindEvaluate_transpose (A : DiscreteAbelianAction.{u, max u w} G)
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro a
-  rw [forgetCoindEvaluate_apply.{u, w}, forgetCoindTranspose_apply.{u, w}, inv_one, one_smul]
+  change coindFunction.{u, w} (trivialObject.{u, max u w} G M)
+      (homToAdd.{u, max u w} (forgetCoindTranspose.{u, w} G A M f) a) 1 = f.hom a
+  exact (forgetCoindTranspose_apply.{u, w} G A M f a 1).trans (by
+    rw [inv_one, one_smul])
 
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
@@ -393,15 +396,23 @@ def coindUntwistIso (A : DiscreteAbelianAction.{u, max u w} G) :
         (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)))
       (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A))
     intro f g
-    simp only [homToAdd_comp, homToAdd_id, AddMonoidHom.comp_apply, AddMonoidHom.id_apply]
-    rw [coindUntwistInv_apply.{u, w}, coindUntwistHom_apply.{u, w}]
+    change coindFunction.{u, w}
+        (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A))
+        (homToAdd.{u, max u w} (coindUntwistInv.{u, w} G A)
+          (homToAdd.{u, max u w} (coindUntwistHom.{u, w} G A) f)) g =
+      coindFunction.{u, w}
+        (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)) f g
+    rw [coindUntwistInv_apply.{u, w} G A, coindUntwistHom_apply.{u, w} G A]
     exact inv_smul_smul g (show underlying A from
       coindFunction.{u, w} (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)) f g)
   inv_hom_id := by
     apply coindHom_ext.{u, w} G (coind.{u, w}.obj A) A
     intro f g
-    simp only [homToAdd_comp, homToAdd_id, AddMonoidHom.comp_apply, AddMonoidHom.id_apply]
-    rw [coindUntwistHom_apply.{u, w}, coindUntwistInv_apply.{u, w}]
+    change coindFunction.{u, w} A
+        (homToAdd.{u, max u w} (coindUntwistHom.{u, w} G A)
+          (homToAdd.{u, max u w} (coindUntwistInv.{u, w} G A) f)) g =
+      coindFunction.{u, w} A f g
+    rw [coindUntwistHom_apply.{u, w} G A, coindUntwistInv_apply.{u, w} G A]
     exact smul_inv_smul g (coindFunction.{u, w} A f g)
 
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
