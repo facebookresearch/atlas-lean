@@ -1,6 +1,10 @@
 # Dynamics of the ordinary Gauss map
 
-The first continued-fraction digit selects an interval on which the Gauss map removes that digit. A finite itinerary selects a smaller interval; transporting a density forward, by contrast, requires summing over all possible first digits. A positive weight on each inverse branch gives a family of operators. At unit weights its leading projection describes how densities approach the Gauss law.
+The first continued-fraction digit selects an interval on which the Gauss map removes that digit. A finite itinerary selects a smaller interval; transporting a density forward, by contrast, requires summing over all possible first digits. Nonnegative digit weights, not all zero, give a family of operators. At unit weights the leading projection describes how densities approach the Gauss law.
+
+- [Inverse intervals and distortion for the Gauss map](inverse-intervals.md)
+- [A spectral gap for weighted Gauss branches](weighted-spectrum.md)
+- [Correlations and the absolutely continuous Gauss law](gauss-correlations.md)
 
 ## Related topics
 
