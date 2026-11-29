@@ -377,7 +377,6 @@ Z[0] be the complex concentrated at Z in degree zero and Q the canonical derived
 functor. In the long exact Hom(Q(Z[0]),−) sequence of the derived short-exact triangle, the
 connecting map sends the shifted class of f to the shifted class of ρ_q.
 -/
-@[no_expose]
 theorem derived_SES_original_cocycle_boundary
     (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
     (s : ∀ i : ℤ, (S.map (eval C (.up ℤ) i)).Splitting)
@@ -389,12 +388,9 @@ theorem derived_SES_original_cocycle_boundary
         (Cocycle.fromSingleMk f (zero_add q) (q + 1) rfl hf)) =
     Cocycle.mappedShiftedHom DerivedCategory.Q (representativeCocycle S s q f hf) := by
   let z := originalConeCocycle S s q f hf
-  have hp := Cocycle.mappedShiftedHom_postcomp DerivedCategory.Q z
+  have hp := Cocycle.mappedShiftedHom_postcomp (D := DerivedCategory C) DerivedCategory.Q z
     (CochainComplex.mappingCone.descShortComplex S)
   rw [originalConeCocycle_desc] at hp
-  have hb := Cocycle.mappedShiftedHom_boundary DerivedCategory.Q
-    (CochainComplex.mappingCone.triangle S.f) q z
-  rw [originalConeCocycle_boundary] at hb
   have : IsIso (DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex S)) := by
     have := CochainComplex.mappingCone.quasiIso_descShortComplex hS
     infer_instance
@@ -409,15 +405,35 @@ theorem derived_SES_original_cocycle_boundary
           S))) =
       𝟙 _ := by
     rw [← Functor.map_comp, IsIso.hom_inv_id, CategoryTheory.Functor.map_id]
-  dsimp only [CochainComplex.mappingCone.triangle] at hb ⊢
+  dsimp only [CochainComplex.mappingCone.triangle]
   simp only [Category.assoc]
   rw [reassoc_of% hc]
   dsimp only [Triangle.mk_obj₁]
-  have hb' := hb
-  rw [Pretriangulated.preadditiveCoyoneda_homologySequenceδ_apply] at hb'
-  dsimp only [CategoryTheory.Functor.mapTriangle, Triangle.mk_obj₁, Triangle.mk_mor₃] at hb'
-  dsimp only [Triangle.mk_mor₃] at hb' ⊢
-  simpa only [Functor.map_comp, Category.assoc] using hb'
+  let x := Cocycle.equivHomShift.symm z
+  let d : CochainComplex.mappingCone S.f ⟶ S.X₁⟦(1 : ℤ)⟧ :=
+    (CochainComplex.mappingCone.triangle S.f).mor₃
+  have hs : ShiftedHom.comp x d (by omega) =
+      Cocycle.equivHomShift.symm (representativeCocycle S s q f hf) := by
+    have hcomp := Cocycle.equivHomShift_symm_postcomp_rightUnshift z d
+    have hsource := congrArg (fun t => Cocycle.equivHomShift.symm t)
+      (originalConeCocycle_boundary S s q f hf)
+    exact hcomp.symm.trans hsource
+  have hm :
+      (ShiftedHom.map (D := DerivedCategory C) x DerivedCategory.Q).comp
+          (ShiftedHom.map (D := DerivedCategory C) d DerivedCategory.Q) (by omega) =
+        ShiftedHom.map (D := DerivedCategory C) (ShiftedHom.comp x d (by omega))
+          DerivedCategory.Q :=
+    (ShiftedHom.map_comp (D := DerivedCategory C) x d (by omega) DerivedCategory.Q).symm
+  calc
+    _ = (ShiftedHom.map (D := DerivedCategory C) x DerivedCategory.Q).comp
+        (ShiftedHom.map (D := DerivedCategory C) d DerivedCategory.Q) (by omega) := by
+      dsimp only [x, d, Cocycle.mappedShiftedHom, ShiftedHom.comp, ShiftedHom.map,
+        CochainComplex.mappingCone.triangle, Triangle.mk_mor₃]
+      simp only [Functor.map_comp, Category.assoc]
+    _ = ShiftedHom.map (D := DerivedCategory C) (ShiftedHom.comp x d (by omega))
+        DerivedCategory.Q := hm
+    _ = _ := congrArg
+      (fun t => ShiftedHom.map (D := DerivedCategory C) t DerivedCategory.Q) hs
 
 end HomologicalComplex.SplitBoundary
 

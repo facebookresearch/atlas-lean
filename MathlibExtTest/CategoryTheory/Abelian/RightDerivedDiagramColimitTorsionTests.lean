@@ -43,7 +43,7 @@ private def scalar (k : ℤ) : (𝟭 C) ⟶ (𝟭 C) where
     apply LinearMap.ext
     intro x
     change (k : ℤ) • f.hom x = f.hom (k • x)
-    exact (f.hom.map_smul k x).symm
+    simpa only [Int.cast_smul_eq_zsmul] using (f.hom.map_smul k x).symm
 
 private abbrev Phi : J ⥤ (C ⥤+ C) :=
   cospan (ObjectProperty.homMk (scalar 2) : AId ⟶ AId)
