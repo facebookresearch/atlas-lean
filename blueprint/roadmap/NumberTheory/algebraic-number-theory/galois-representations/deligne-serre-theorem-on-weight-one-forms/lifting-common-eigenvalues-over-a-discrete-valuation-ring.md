@@ -8,7 +8,7 @@ $a_T \in k$ be the corresponding eigenvalues. Then there are a discrete valuatio
 $\mathcal{O}'$ containing $\mathcal{O}$, with maximal ideal $\mathfrak{m}'$ such that
 $\mathcal{O} \cap \mathfrak{m}' = \mathfrak{m}$ and with field of fractions $K'$ finite over $K$,
 and a nonzero element $f'$ of $M' = \mathcal{O}' \otimes_{\mathcal{O}} M$ that is an eigenvector of
-every $T \in \mathcal{T}$, with eigenvalues $a'_T \in \mathcal{O}'$ such that
+every $T \in \mathcal{T}$ acting on $M'$, with eigenvalues $a'_T \in \mathcal{O}'$ such that
 
 $$a'_T \equiv a_T \pmod{\mathfrak{m}'} \qquad \text{for every } T \in \mathcal{T}.$$
 
