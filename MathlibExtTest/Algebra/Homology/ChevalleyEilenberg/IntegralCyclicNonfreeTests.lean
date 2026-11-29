@@ -268,15 +268,13 @@ private lemma word_xy_value :
     detector1.hom (connesRepresentative R A 1 (word x y)) = 1 := by
   have h := detector1_tprod x (fun _ : Fin 1 => y)
   change detector1.hom (connesRepresentative R A 1 (word x y)) = _ at h
-  norm_num [x, y, Matrix.single_apply] at h
-  exact h
+  exact h.trans (by norm_num [x, y, Matrix.single_apply])
 
 private lemma word_yx_value :
     detector1.hom (connesRepresentative R A 1 (word y x)) = -1 := by
   have h := detector1_tprod y (fun _ : Fin 1 => x)
   change detector1.hom (connesRepresentative R A 1 (word y x)) = _ at h
-  norm_num [x, y, Matrix.single_apply] at h
-  exact h
+  exact h.trans (by norm_num [x, y, Matrix.single_apply])
 
 private lemma tail_value : detector1.hom (cyclicTailSum R A 1 pair) = 1 := by
   simpa [cyclicTailSum, pair, word] using word_xy_value
@@ -296,8 +294,7 @@ private lemma bracket_value :
       detector0.hom (connesRepresentative R A 0
         (diagonal ⊗ₜ[R] PiTensorProduct.tprod R b)) = 1 := by
     have h := detector0_tprod diagonal b
-    norm_num [diagonal, Matrix.single_apply] at h
-    exact h
+    exact h.trans (by norm_num [diagonal, Matrix.single_apply])
   rw [cyclicTailProductUncurry_pure]
   simpa [ici_one, cyclicTailSum, pair, bracket_pair] using
     hd (fun j : Fin 0 => Fin.tail (fun _ : Fin 1 => y) j)
