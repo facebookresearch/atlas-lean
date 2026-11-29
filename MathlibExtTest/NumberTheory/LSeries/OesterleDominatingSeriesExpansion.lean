@@ -28,6 +28,6 @@ example : reducedFormsFirstCoeffs {(1, 0, 1)} 1 = 1 := by
 example : LSeriesSummable (fun n => (((zetaTwoSqCoeffs ⍟ fun m => (reducedFormsCoeffs {(1, 0, 1)} ⍟
         reducedFormsCoeffs {(1, 0, 1)}) m - if (m : ℝ) < 5 then (reducedFormsFirstCoeffs {(1, 0, 1)} ⍟
           reducedFormsFirstCoeffs {(1, 0, 1)}) m else 0) n : ℝ) : ℂ)) 2 :=
-  (LSeries_oesterleDominatingSeries_eq {(1, 0, 1)} (by simp) 5 (by norm_num)).1
+  (LSeries_oesterleDominatingSeries_eq {(1, 0, 1)} (by simp) 5 (by norm_num)).2.2.1
 
 #check @LSeries_oesterleDominatingSeries_eq
