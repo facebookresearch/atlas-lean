@@ -37,20 +37,26 @@ def presentationMiddleRow (S : ShortComplex C) : ShortComplex C :=
   ShortComplex.mk (biprod.lift (-𝟙 S.X₁) S.f)
     (biprod.desc S.f (𝟙 S.X₂)) (by simp)
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- In an abelian category `C`, for a short complex `S : A → B → X`,
 the row with maps `[-id,S.f]`, `[S.f,id]` is split by retraction
 `-biprod.fst : A ⊞ B → A` and section `biprod.inr : B → A ⊞ B`. -/
 def presentationMiddleRowSplitting (S : ShortComplex C) : (presentationMiddleRow S).Splitting where
   r := -biprod.fst
   s := biprod.inr
-  f_r := by dsimp [presentationMiddleRow]; simp
-  s_g := by dsimp [presentationMiddleRow]; simp
+  f_r := by
+    change biprod.lift (-𝟙 S.X₁) S.f ≫ (-biprod.fst) = 𝟙 S.X₁
+    calc
+      _ = -(biprod.lift (-𝟙 S.X₁) S.f ≫ biprod.fst) := Preadditive.comp_neg _ _
+      _ = -(-𝟙 S.X₁) := congrArg Neg.neg (biprod.lift_fst (-𝟙 S.X₁) S.f)
+      _ = 𝟙 S.X₁ := neg_neg _
+  s_g := by
+    change biprod.inr ≫ biprod.desc S.f (𝟙 S.X₂) = 𝟙 S.X₂
+    exact biprod.inr_desc S.f (𝟙 S.X₂)
   id := by
+    change ((-biprod.fst : S.X₁ ⊞ S.X₂ ⟶ S.X₁) ≫ biprod.lift (-𝟙 S.X₁) S.f) +
+      biprod.desc S.f (𝟙 S.X₂) ≫ (biprod.inr : S.X₂ ⟶ S.X₁ ⊞ S.X₂) = 𝟙 (S.X₁ ⊞ S.X₂)
     apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
-        simp [presentationMiddleRow, Category.assoc, Preadditive.comp_add,
-      Preadditive.add_comp]
+      simp [Category.assoc, Preadditive.comp_add, Preadditive.add_comp]
 
 /-- In an abelian category `C`, for any short complex
 `S : A → B → X`, the row `A → A ⊞ B → B` with maps

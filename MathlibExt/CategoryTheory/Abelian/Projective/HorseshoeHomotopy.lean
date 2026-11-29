@@ -275,59 +275,76 @@ private theorem middleCrossTarget_comp (a : ℕ) :
     zero_comp, comp_zero] at h21
   exact h21
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem leftAugTarget :
     biprod.inl ≫ (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0 =
       P₁'.π.f 0 ≫ S'.f := by
-  have hi := HomologicalComplex.congr_hom H'.i_augmentation 0
-  simp only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] at hi
+  let πT : H'.middle.complex.X 0 ⟶ S'.X₂ := H'.middle.π.f 0
+  let π₁ : P₁'.complex.X 0 ⟶ S'.X₁ := P₁'.π.f 0
+  change biprod.inl ≫ (sH'.middleXIso 0).inv ≫ πT = π₁ ≫ S'.f
+  have hi : H'.i.f 0 ≫ πT = π₁ ≫ S'.f := by
+    have h := HomologicalComplex.congr_hom H'.i_augmentation 0
+    change H'.i.f 0 ≫ πT = π₁ ≫ ((ChainComplex.single₀ C).map S'.f).f 0 at h
+    exact h.trans (congrArg (fun f : S'.X₁ ⟶ S'.X₂ => π₁ ≫ f)
+      (ChainComplex.single₀_map_f_zero S'.f))
   calc
-    biprod.inl ≫ (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0 =
-        (H'.i.f 0 ≫ (sH'.middleXIso 0).hom) ≫
-          (sH'.middleXIso 0).inv ≫ H'.middle.π.f 0 := by rw [← sH'.i_f]
-    _ = H'.i.f 0 ≫ H'.middle.π.f 0 := by simp [Category.assoc]
-    _ = P₁'.π.f 0 ≫ S'.f := hi
+    _ = (H'.i.f 0 ≫ (sH'.middleXIso 0).hom) ≫
+        (sH'.middleXIso 0).inv ≫ πT :=
+      congrArg (fun f : P₁'.complex.X 0 ⟶ P₁'.complex.X 0 ⊞ P₃'.complex.X 0 =>
+        f ≫ (sH'.middleXIso 0).inv ≫ πT) (sH'.i_f 0).symm
+    _ = H'.i.f 0 ≫ πT := by
+      simp only [Category.assoc, Iso.hom_inv_id_assoc]
+    _ = π₁ ≫ S'.f := hi
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem homCross_augmentation {uu : ProjectiveResolution.Hom P₁ P₁' φ.τ₁}
     {ww : ProjectiveResolution.Hom P₃ P₃' φ.τ₃}
     (Φ : HorseshoeData.Hom (H := H) (H' := H') (φ := φ) (u := uu) (w := ww)) :
     homCross sH sH' Φ 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f +
         ww.hom.f 0 ≫ rightAugTarget sH' =
       rightAugSource sH ≫ φ.τ₂ := by
-  have haug : Φ.hom.f 0 ≫ H'.middle.π.f 0 = H.middle.π.f 0 ≫ φ.τ₂ := by
+  let πS : H.middle.complex.X 0 ⟶ S.X₂ := H.middle.π.f 0
+  let πT : H'.middle.complex.X 0 ⟶ S'.X₂ := H'.middle.π.f 0
+  have haug : Φ.hom.f 0 ≫ πT = πS ≫ φ.τ₂ := by
     have h := HomologicalComplex.congr_hom Φ.augmentation 0
-    simpa only [HomologicalComplex.comp_f,
-      ChainComplex.single₀_map_f_zero] using h
+    change Φ.hom.f 0 ≫ πT = πS ≫ ((ChainComplex.single₀ C).map φ.τ₂).f 0 at h
+    exact h.trans (congrArg (fun f : S.X₂ ⟶ S'.X₂ => πS ≫ f)
+      (ChainComplex.single₀_map_f_zero φ.τ₂))
   have hconj : conjHom sH sH' 0 0 (Φ.hom.f 0) ≫
-        ((sH'.middleXIso 0).inv ≫ H'.middle.π.f 0) =
-      ((sH.middleXIso 0).inv ≫ H.middle.π.f 0) ≫ φ.τ₂ := by
-    simp only [conjHom, Category.assoc, Iso.hom_inv_id_assoc]
-    rw [haug]
+      ((sH'.middleXIso 0).inv ≫ πT) =
+      ((sH.middleXIso 0).inv ≫ πS) ≫ φ.τ₂ := by
+    dsimp only [conjHom]
+    simpa only [Category.assoc, Iso.hom_inv_id_assoc] using
+      congrArg (fun f : H.middle.complex.X 0 ⟶ S'.X₂ =>
+        (sH.middleXIso 0).inv ≫ f) haug
   rw [conjHom_hom] at hconj
   have hinr := congrArg (fun k => biprod.inr ≫ k) hconj
   rw [← Category.assoc, Biprod.inr_ofComponents] at hinr
   simp only [Preadditive.add_comp, Category.assoc] at hinr
-  rw [leftAugTarget (sH' := sH')] at hinr
-  simpa only [rightAugSource, rightAugTarget, Category.assoc] using hinr
+  have hleft : biprod.inl ≫ (sH'.middleXIso 0).inv ≫ πT =
+      (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f := leftAugTarget (sH' := sH')
+  rw [hleft] at hinr
+  simpa only [πS, πT, rightAugSource, rightAugTarget, Category.assoc] using hinr
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem middleCrossTarget_augmentation :
     middleCrossTarget sH' 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f +
         P₃'.complex.d 1 0 ≫ rightAugTarget sH' = 0 := by
-  have hπ : H'.middle.complex.d 1 0 ≫ H'.middle.π.f 0 = 0 := by
-    have h := H'.middle.π.comm 1 0
-    simpa only [HomologicalComplex.single_obj_d, comp_zero] using h.symm
-  have hconj : conjDTarget sH' 0 ≫
-      ((sH'.middleXIso 0).inv ≫ H'.middle.π.f 0) = 0 := by
-    simp only [conjDTarget, Category.assoc, Iso.hom_inv_id_assoc, hπ,
-      comp_zero]
+  let πT : H'.middle.complex.X 0 ⟶ S'.X₂ := H'.middle.π.f 0
+  have hπ : H'.middle.complex.d 1 0 ≫ πT = 0 := by
+    have h := (H'.middle.π.comm 1 0).symm
+    change H'.middle.complex.d 1 0 ≫ πT = H'.middle.π.f 1 ≫
+      ((ChainComplex.single₀ C).obj S'.X₂).d 1 0 at h
+    have hz : H'.middle.π.f 1 ≫ ((ChainComplex.single₀ C).obj S'.X₂).d 1 0 = 0 := by
+      simp only [HomologicalComplex.single_obj_d, comp_zero]
+    exact h.trans hz
+  have hconj : conjDTarget sH' 0 ≫ ((sH'.middleXIso 0).inv ≫ πT) = 0 := by
+    simp only [conjDTarget, Category.assoc, Iso.hom_inv_id_assoc, hπ, comp_zero]
   rw [conjDTarget_eq] at hconj
   have hinr := congrArg (fun k => biprod.inr ≫ k) hconj
   rw [← Category.assoc, Biprod.inr_ofComponents] at hinr
   simp only [Preadditive.add_comp, Category.assoc] at hinr
-  rw [leftAugTarget (sH' := sH')] at hinr
-  simpa [rightAugTarget] using hinr
+  have hleft : biprod.inl ≫ (sH'.middleXIso 0).inv ≫ πT =
+      (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f := leftAugTarget (sH' := sH')
+  rw [hleft] at hinr
+  simpa only [πT, rightAugTarget, Category.assoc] using hinr
 
 /-- The degree-zero defect whose lift through the target left resolution
 differential is the cross component of the horseshoe homotopy in
@@ -374,14 +391,15 @@ private abbrev Inv (a : ℕ) (l : P₃.complex.X a ⟶ P₁'.complex.X (a + 1)) 
       P₃.complex.d (a + 1) a ≫ hw.hom a (a + 1) ≫ middleCrossTarget sH' a -
       invTerm sH hu a
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem defectZero_comp_π :
     defectZero sH sH' hw F G ≫ P₁'.π.f 0 = 0 := by
-  have eF : homCross sH sH' F 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫
+  let π₁ : P₁'.complex.X 0 ⟶ S'.X₁ := P₁'.π.f 0
+  change defectZero sH sH' hw F G ≫ π₁ = 0
+  have eF : homCross sH sH' F 0 ≫ π₁ ≫
         S'.f =
       rightAugSource sH ≫ φ.τ₂ - w.hom.f 0 ≫ rightAugTarget sH' :=
     eq_sub_iff_add_eq.mpr (homCross_augmentation sH sH' F)
-  have eG : homCross sH sH' G 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫
+  have eG : homCross sH sH' G 0 ≫ π₁ ≫
         S'.f =
       rightAugSource sH ≫ φ.τ₂ - w'.hom.f 0 ≫ rightAugTarget sH' :=
     eq_sub_iff_add_eq.mpr (homCross_augmentation sH sH' G)
@@ -393,18 +411,18 @@ private theorem defectZero_comp_π :
       abel
     rw [← Preadditive.sub_comp, hw0, Category.assoc]
   have key : (defectZero sH sH' hw F G ≫
-        (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f = 0 := by
+        π₁) ≫ S'.f = 0 := by
     calc
       (defectZero sH sH' hw F G ≫
-          (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁)) ≫ S'.f =
-        homCross sH sH' F 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f -
-          homCross sH sH' G 0 ≫ (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫
+          π₁) ≫ S'.f =
+        homCross sH sH' F 0 ≫ π₁ ≫ S'.f -
+          homCross sH sH' G 0 ≫ π₁ ≫
             S'.f -
           hw.hom 0 1 ≫ (middleCrossTarget sH' 0 ≫
-            (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f) := by
+            π₁ ≫ S'.f) := by
         simp only [defectZero, Preadditive.sub_comp, Category.assoc]
     _ = - (hw.hom 0 1 ≫ (middleCrossTarget sH' 0 ≫
-          (P₁'.π.f 0 : P₁'.complex.X 0 ⟶ S'.X₁) ≫ S'.f +
+          π₁ ≫ S'.f +
           P₃'.complex.d 1 0 ≫ rightAugTarget sH')) := by
         rw [eF, eG]
         simp only [Preadditive.comp_add]
