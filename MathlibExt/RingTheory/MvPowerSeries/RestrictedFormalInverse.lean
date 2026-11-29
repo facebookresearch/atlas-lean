@@ -272,8 +272,7 @@ private theorem coeff_subst_sub_mem (p : R) (i : Fin d) (φi : MvPowerSeries (Fi
     · rw [ite_eq_right hik,
         ite_eq_right (fun h => hik (Finsupp.single_left_injective one_ne_zero h).symm)]
       ring_nf; exact Ideal.zero_mem _
-  ·
-    rw [ite_eq_right (fun h => by rw [h, Finsupp.degree_single] at h2; omega), add_zero, ← mul_sub,
+  · rw [ite_eq_right (fun h => by rw [h, Finsupp.degree_single] at h2; omega), add_zero, ← mul_sub,
       ← map_sub]
     have hT := finsuppProd_sub_sub_sum_mem_sq (coefIdeal (Fin d) (p ^ r)) (H - E) H
       (fun j => by rw [Pi.sub_apply, sub_sub_cancel_left]; exact (neg_mem (hE j))) m
