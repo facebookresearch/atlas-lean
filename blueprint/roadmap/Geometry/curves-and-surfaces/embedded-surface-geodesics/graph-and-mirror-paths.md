@@ -15,7 +15,7 @@ On a surface given by a height function, the horizontal projection of a freely m
 
 - [The ambient acceleration test](tangent-acceleration.md)
 - [Regularity of shortest subarcs](energy-and-short-arcs.md)
-- [Local graph at a regular level](../../differential-topology/regular-level-sets/regular-level-set-local-graph.md)
+- [Smooth implicit graph in tangent-normal coordinates](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md) (take the third orthonormal axis normal to the smooth surface; a smooth defining equation then has nonzero vertical derivative. The implicit graph is smooth by the derivative formula, or by the $C^k$ theorem for every $k$.)
 - [Integral Grönwall estimate](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md) (local uniqueness for the graph system in position and velocity)
 - [Picard solutions for a Lipschitz right-hand side](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md) (cut off the smooth graph system outside a smaller coordinate neighbourhood and restrict to short times)
 
