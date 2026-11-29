@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
 
 @[expose] public section
@@ -18,7 +20,8 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
 
 Rod cutting (CLRS §14.1) as an instance of the dynamic-programming
 framework over rod lengths. The framework instance reproduces the
-extended bottom-up revenue table.
+extended bottom-up revenue table, and its bottom-up and memoized
+evaluation costs agree with the library's bottom-up algorithm.
 -/
 
 namespace Cslib.Algorithms.Lean.RodCutting
@@ -141,5 +144,58 @@ theorem dpProblem_solution_last [AddCommMonoid α] [LinearOrder α]
     (dpProblem prices).solution (Fin.last n) = (bottomUpCutRod prices).ret := by
   rw [dpProblem_solution]
   exact extendedBottomUpCutRod_revenue_eq prices
+
+/-- Every length reaches the full rod by single-step extensions. -/
+private theorem reach_last_aux [AddCommMonoid α] [LinearOrder α]
+    (prices : Vector α n) (d : ℕ) (y : Fin (n + 1)) (h : y.val + d = n) :
+    Relation.ReflTransGen
+      (DynamicProgramming.DependsOn (dpProblem prices).deps) y (Fin.last n) := by
+  induction d generalizing y with
+  | zero =>
+      have hlast : (Fin.last n).val = n := rfl
+      have hy : y = Fin.last n := Fin.ext (by omega)
+      subst hy
+      exact Relation.ReflTransGen.refl
+  | succ d ih =>
+      have hyz : y ∈ (dpProblem prices).deps ⟨y.val + 1, by omega⟩ := by
+        simp only [dpProblem, List.mem_map]
+        refine ⟨⟨0, by omega⟩, List.mem_finRange _, ?_⟩
+        refine Fin.ext ?_
+        show y.val + 1 - (0 + 1) = y.val
+        omega
+      have hz : (⟨y.val + 1, by omega⟩ : Fin (n + 1)).val + d = n := by
+        show y.val + 1 + d = n
+        omega
+      exact Relation.ReflTransGen.head hyz (ih _ hz)
+
+/-- Bottom-up evaluation of the instance in increasing order costs the
+same as the library's bottom-up algorithm. -/
+theorem dpProblem_bottomUp_time [AddCommMonoid α] [LinearOrder α]
+    [Inhabited α] (prices : Vector α n) (T : Fin (n + 1) → Option α) :
+    ((dpProblem prices).bottomUp (List.finRange (n + 1)) T).time
+      = (bottomUpCutRod prices).time := by
+  rw [(dpProblem prices).bottomUp_time_univ (List.nodup_finRange (n + 1))
+    (fun x => List.mem_finRange x) T]
+  show (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
+  rw [Fin.sum_univ_eq_sum_range (fun i => i)]
+  exact (bottomUpCutRod_time_sum prices).symm
+
+/-- Memoized evaluation of the full rod costs the same: every
+subproblem is reachable from the full rod. -/
+theorem dpProblem_memo_time [AddCommMonoid α] [LinearOrder α]
+    [Inhabited α] (prices : Vector α n) :
+    ((dpProblem prices).memo (Fin.last n) fun _ => none).time
+      = (bottomUpCutRod prices).time := by
+  rw [(dpProblem prices).memo_time (Fin.last n)]
+  have hreach : (dpProblem prices).reach (Fin.last n) = Finset.univ := by
+    ext y
+    simp only [DynamicProgramming.Problem.reach, Finset.mem_filter,
+      Finset.mem_univ, true_and, iff_true]
+    exact reach_last_aux prices (n - y.val) y
+      (Nat.add_sub_cancel' (Fin.is_le y))
+  rw [hreach]
+  show (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
+  rw [Fin.sum_univ_eq_sum_range (fun i => i)]
+  exact (bottomUpCutRod_time_sum prices).symm
 
 end Cslib.Algorithms.Lean.RodCutting

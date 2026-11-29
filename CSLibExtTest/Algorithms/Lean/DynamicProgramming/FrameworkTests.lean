@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.RodCutting
+meta import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
 import Mathlib.Tactic
 
 @[expose] public section
@@ -46,6 +47,8 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_isGreatest
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_last
+#check Cslib.Algorithms.Lean.RodCutting.dpProblem_bottomUp_time
+#check Cslib.Algorithms.Lean.RodCutting.dpProblem_memo_time
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
@@ -110,5 +113,37 @@ example : (P3.memo 2 fun _ => none).ret.1 = 2 := by
 
 example : (P3.memo 2 fun _ => none).time = ∑ y ∈ P3.reach 2, P3.cost y :=
   P3.memo_time 2
+
+/-- The empty problem: no subproblems at all. -/
+def PEmpty : Cslib.Algorithms.Lean.DynamicProgramming.Problem Empty ℕ where
+  deps := fun x => x.elim
+  wf := wellFounded_of_isEmpty _
+  step := fun x _ => x.elim
+  cost := fun _ => 0
+
+example : (PEmpty.bottomUp [] fun _ => none).time = 0 := by
+  simp [PEmpty.bottomUp_time]
+
+example : ¬ WellFounded
+    (Cslib.Algorithms.Lean.DynamicProgramming.DependsOn
+      fun b : Bool => [!b]) := by
+  intro h
+  exact WellFounded.asymmetric (h := h) true false
+    (by show (true : Bool) ∈ [!false]; decide)
+    (by show (false : Bool) ∈ [!true]; decide)
+
+/-- CLRS rod-cutting prices. -/
+def clrsPrices : Vector ℕ 10 := #v[1, 5, 8, 9, 10, 17, 17, 20, 24, 30]
+
+example : (Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).solution
+    (Fin.last 10) = (Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod clrsPrices).ret :=
+  Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_last _
+
+#guard (Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod clrsPrices).ret == 30
+
+example : ((Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).memo
+    (Fin.last 10) fun _ => none).time = 55 := by
+  rw [Cslib.Algorithms.Lean.RodCutting.dpProblem_memo_time,
+    Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod_time]
 
 end CslibTest
