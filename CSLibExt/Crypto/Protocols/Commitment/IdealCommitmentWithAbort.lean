@@ -125,8 +125,8 @@ theorem poll_eq (s : State) :
 /-- **Law of a poll-only receiver's view.** Sample the private coins from `coins` and run
 `receiver` on that sample. Its only oracle query is the unit command for a poll, answered
 with the status from `poll s`; the program has no oracle command for a sender transition.
-Because polling preserves state, all replies use the same `s`. The view consists of the coins,
-the program's output and the ordered poll/reply transcript. There is no uniformity or
+Because polling preserves state (`poll_eq`), all replies use the same `s`. The view consists of the
+coins, the program's output and the ordered poll/reply transcript. There is no uniformity or
 query-budget assumption. -/
 noncomputable def pollView {R α : Type*} (coins : PMF R) (receiver : R → OracleComp Unit Status α)
     (s : State) : PMF (R × α × List (Unit × Status)) :=
