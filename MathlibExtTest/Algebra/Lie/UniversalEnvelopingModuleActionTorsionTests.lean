@@ -117,7 +117,8 @@ example :
       ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (1 : M)) = ULift.up (4 : M) := by
   letI := LieModule.universalEnvelopingModule ℤ ℤ M
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
-  rw [map_smul, LieModule.universalEnvelopingModule_smul_ι]
+  change liftedTwice ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (1 : M)) = ULift.up (4 : M)
+  rw [LieModule.universalEnvelopingModule_smul_ι]
   change ULift.up ((2 : ℤ) • ((2 : ℤ) • (1 : M))) = ULift.up (4 : M)
   decide
 
