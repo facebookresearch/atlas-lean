@@ -14,6 +14,7 @@ module
 public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesImage
 public import MathlibExt.RingTheory.Length.ExactEulerChain
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Category.ModuleCat.EpiMono
 public meta import Lean.Elab.Tactic.Omega
 public meta import Lean.Elab.Tactic.NormCast
