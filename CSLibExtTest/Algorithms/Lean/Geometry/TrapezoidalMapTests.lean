@@ -344,12 +344,71 @@ private theorem triangle_component : connectedComponentIn wedgeInput.freeRegion 
   · have hey : y = p.1 := ((diagonal_segment (by norm_num)).1 hsy).2
     exact (hMax.trans hxy').ne hey
 
--- A client can identify a particular triangular face and then obtain its certified shape.
+-- A client can identify a particular triangular face through its free-point component.
 example : triangle ∈ (trapezoidalMap wedgeInput).val :=
   mem_trapezoidalMap_iff.2 ⟨(2, 3 / 2), triangle_free (by norm_num [triangle]), triangle_component⟩
 
-example : wedgeInput.HasTrapezoidalBounds triangle :=
-  (trapezoidalMap wedgeInput).property _ <|
-    mem_trapezoidalMap_iff.2 ⟨(2, 3 / 2), triangle_free (by norm_num [triangle]), triangle_component⟩
+-- Describe the four bounds without reading the certificate returned by the map. The lower
+-- support is y = 1 and the upper support is y = x; the side endpoints are (1,1) and (3,1).
+example : wedgeInput.HasTrapezoidalBounds triangle := by
+  classical
+  let b : Plane × Plane := ((1, 1), (3, 1))
+  let t : Plane × Plane := ((1, 1), (4, 4))
+  have hb (x : ℝ) (hx : x ∈ Icc (1 : ℝ) 3) : lineY b.1 b.2 x = 1 := by
+    have hseg : (x, (1 : ℝ)) ∈ segment ℝ b.1 b.2 := by
+      dsimp [b]
+      rw [horizontal_segment (by norm_num)]
+      exact ⟨hx, rfl⟩
+    exact ((mem_segment_iff_lineY (show b.1.1 < b.2.1 by norm_num [b])).1 hseg).2.2.symm
+  have ht (x : ℝ) (hx : x ∈ Icc (1 : ℝ) 3) : lineY t.1 t.2 x = x := by
+    have hseg : (x, x) ∈ segment ℝ t.1 t.2 :=
+      (diagonal_segment (by norm_num)).2 ⟨⟨hx.1, hx.2.trans (by norm_num)⟩, rfl⟩
+    exact ((mem_segment_iff_lineY (show t.1.1 < t.2.1 by norm_num [t])).1 hseg).2.2.symm
+  have h1 : (1 : ℝ) ∈ Icc 1 3 := by norm_num
+  have h3 : (3 : ℝ) ∈ Icc 1 3 := by norm_num
+  refine wedgeInput.hasTrapezoidalBounds_of_input_supports (b := b) (t := t) (l := 1) (r := 3)
+    (by simp [wedgeInput, b]) (by simp [wedgeInput, t]) (by norm_num) subset_rfl ?_ ?_ ?_ ?_ ?_ ?_
+  · exact Icc_subset_Icc le_rfl (by norm_num [t])
+  · intro x hx
+    rw [hb x hx, ht x hx]
+    exact hx.1
+  · refine Or.inr ⟨(1, 1), (wedge_endpoints _).2 (Or.inl rfl), rfl, ?_⟩
+    rw [hb 1 h1, ht 1 h1]
+    exact ⟨le_rfl, le_rfl⟩
+  · refine Or.inr ⟨(3, 1), (wedge_endpoints _).2 (Or.inr (Or.inl rfl)), rfl, ?_⟩
+    rw [hb 3 h3, ht 3 h3]
+    norm_num
+  · exact Or.inr (by rw [hb 3 h3, ht 3 h3]; norm_num)
+  · ext p
+    constructor
+    · rintro ⟨hx, hl, hu⟩
+      exact ⟨hx, (hb p.1 (Ioo_subset_Icc_self hx)).symm ▸ hl,
+        (ht p.1 (Ioo_subset_Icc_self hx)).symm ▸ hu⟩
+    · rintro ⟨hx, hl, hu⟩
+      exact ⟨hx, (hb p.1 (Ioo_subset_Icc_self hx)) ▸ hl,
+        (ht p.1 (Ioo_subset_Icc_self hx)) ▸ hu⟩
+
+-- Clipping the same triangle at x = 2 leaves its supports intact but creates a right side
+-- that is neither the box side nor the abscissa of any endpoint.
+example : ¬ wedgeInput.HasTrapezoidalBounds {p : Plane | p.1 ∈ Ioo 1 2 ∧ 1 < p.2 ∧ p.2 < p.1} := by
+  let F : Set Plane := {p : Plane | p.1 ∈ Ioo 1 2 ∧ 1 < p.2 ∧ p.2 < p.1}
+  change ¬ wedgeInput.HasTrapezoidalBounds F
+  have hproj : Prod.fst '' F = Ioo (1 : ℝ) 2 := by
+    ext x
+    constructor
+    · rintro ⟨p, hp, rfl⟩
+      exact hp.1
+    · intro hx
+      exact ⟨(x, (1 + x) / 2), ⟨hx, by linarith [hx.1], by linarith [hx.1]⟩, rfl⟩
+  intro h
+  obtain ⟨l, r, hlr, _, hr, habscissas⟩ := h.exists_abscissaInterval
+  have hi : Ioo l r = Ioo (1 : ℝ) 2 := habscissas.symm.trans hproj
+  have hc := congrArg closure hi
+  rw [closure_Ioo hlr.ne, closure_Ioo (by norm_num : (1 : ℝ) ≠ 2)] at hc
+  have hr2 := ((Icc_eq_Icc_iff hlr.le).1 hc).2
+  rcases hr with hr | ⟨e, he, hxe⟩
+  · have h5 : r = 5 := hr
+    linarith
+  · rcases (wedge_endpoints e).1 he with rfl | rfl | rfl <;> norm_num at hxe <;> linarith
 
 end Cslib.Algorithms.Lean.Geometry
