@@ -12,9 +12,12 @@ Let $F$ be a smooth bijection of the entire Euclidean plane onto a smooth embedd
 
 ## Depends on
 
+- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+
+## Proof depends on
+
 - [Regular cylinders and their ruling direction](ruled-patches.md)
 - [Metric in local coordinates](../../riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
-- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 
