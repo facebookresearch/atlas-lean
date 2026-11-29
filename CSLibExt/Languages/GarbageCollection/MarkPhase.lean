@@ -17,13 +17,14 @@ import Mathlib.Data.Fintype.Card
 /-!
 # Correctness of the mark phase
 
-On a fixed finite heap with decidable roots and pointer edges, an enumeration of the allocated
-cells without duplicates supplies the order in which roots and successors enter the worklist.
-The collector starts by marking and scheduling all roots. Each step removes the head of the
-worklist, marks its previously unmarked successors, and schedules them at the front (stack) or
-back (queue). The worklist empties in at most as many steps as there are allocated cells. At
-that point exactly the cells reachable by a finite pointer walk from a root are marked. Empty heaps
-and heaps without roots stop immediately. Sweeping and concurrent mutation are not modeled.
+On a fixed finite heap with decidable address equality, root membership and pointer edges, a
+complete, duplicate-free enumeration of the allocated cells supplies the order in which all roots
+and fresh successors enter the worklist. The collector starts by marking and scheduling all roots.
+Each step removes the head of the worklist, marks its previously unmarked successors, and
+schedules them at the front (stack) or back (queue). The worklist empties in at most as many steps
+as there are allocated cells, and exactly the cells reachable by a finite pointer walk from a root
+are then marked. Empty heaps and heaps without roots stop immediately. Sweeping and concurrent
+mutation are not modeled.
 
 ## References
 
@@ -39,8 +40,9 @@ namespace Cslib.GarbageCollection
 
 open Cslib.IMP Function Relation
 
-/-- **Mark-phase state.** `marked` contains all discovered cells, including those still waiting
-in `work`. The head of `work` is the next cell to scan. -/
+/-- **Mark-phase state.** `marked` records discoveries and the head of `work` is the next cell
+to scan. In runs starting from `markInitial`, every pending cell is marked; an arbitrary
+state need not satisfy that invariant. -/
 structure MarkState (Cell : Type*) where
   /-- The cells marked so far. -/
   marked : Finset Cell
@@ -51,17 +53,19 @@ variable {Addr : Type*} (H : HeapGraph Addr)
 
 local notation "Cell" => {a // a ∈ H.cells}
 
-/-- **Initialize the mark phase.** Start with no marks and mark and schedule exactly the roots,
-in their order in `order`. The input `order` is intended to enumerate each allocated cell once. -/
+/-- **Initialize the mark phase.** Mark and schedule the roots that occur in `order`, in the
+order given by that list. If `order` enumerates all allocated cells without duplicates, every
+root is marked and is scheduled exactly once. -/
 def markInitial [DecidableEq Addr] [DecidablePred (· ∈ H.roots)]
     (order : List Cell) : MarkState Cell :=
   let roots := order.filter fun v => decide (v ∈ H.roots)
   ⟨roots.toFinset, roots⟩
 
-/-- **One step of the mark phase.** If `work` is nonempty, remove its head, mark its unmarked
-successors, and add them in their order in `order` before the remaining work if `stack = true`
-or after it if `stack = false`. If `work` is empty, leave the state unchanged. The input `order`
-is intended to enumerate each allocated cell once. -/
+/-- **One step of the mark phase.** If `work` is nonempty, remove its head. Mark each
+previously unmarked successor that occurs in `order`, and add the resulting list in that order
+before the remaining work if `stack = true` or after it if `stack = false`. A complete,
+duplicate-free `order` schedules every unmarked successor exactly once. If `work` is empty,
+leave the state unchanged. -/
 def markStep [DecidableEq Addr] [DecidableRel H.graph.Adj]
     (order : List Cell) (stack : Bool) (s : MarkState Cell) : MarkState Cell :=
   match s.work with

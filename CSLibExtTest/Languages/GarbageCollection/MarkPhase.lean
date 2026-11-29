@@ -17,31 +17,37 @@ open Cslib.IMP Function Relation
 
 -- Roots 0 and 1; 0 → 2 → 0, both 1 and 2 → 3, and self-loops at 3 and 4.
 -- Thus 0–3 are reachable and 4 is not.
-private def heap : HeapGraph Nat where
-  cells := {0, 1, 2, 3, 4}
-  graph.Adj a b :=
-    (a.val = 0 ∧ b.val = 2) ∨ (a.val = 1 ∧ b.val = 3) ∨
-    (a.val = 2 ∧ (b.val = 0 ∨ b.val = 3)) ∨ (a.val = 3 ∧ b.val = 3) ∨
-    (a.val = 4 ∧ b.val = 4)
-  roots := {a | a.val = 0 ∨ a.val = 1}
+private def heapCells : Finset Nat := {0, 1, 2, 3, 4}
 
+private abbrev heapEdge (a b : Nat) : Prop :=
+  (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ (b = 0 ∨ b = 3)) ∨
+    (a = 3 ∧ b = 3) ∨ (a = 4 ∧ b = 4)
+
+private def heapPointers : Digraph ↥heapCells := ⟨fun a b => heapEdge a.val b.val⟩
+private def heapRoots : Set ↥heapCells := {a | a.val = 0 ∨ a.val = 1}
+private def heap : HeapGraph Nat := ⟨heapCells, heapPointers, heapRoots⟩
 private abbrev Cell := {a // a ∈ heap.cells}
 
-private local instance : DecidableRel heap.graph.Adj := fun a b => by
-  change Decidable ((a.val = 0 ∧ b.val = 2) ∨ (a.val = 1 ∧ b.val = 3) ∨
-    (a.val = 2 ∧ (b.val = 0 ∨ b.val = 3)) ∨ (a.val = 3 ∧ b.val = 3) ∨
-    (a.val = 4 ∧ b.val = 4))
-  infer_instance
+private theorem heap_cells : heap.cells = heapCells :=
+  HeapGraph.mk_cells heapCells heapPointers heapRoots
 
-private local instance : DecidablePred (· ∈ heap.roots) := fun a => by
-  change Decidable (a.val = 0 ∨ a.val = 1)
-  infer_instance
+private theorem heap_adj_iff (a b : Cell) : heap.graph.Adj a b ↔ heapEdge a.val b.val :=
+  HeapGraph.mk_adj_iff heapCells heapPointers heapRoots a b
 
-private def a : Cell := ⟨0, by decide⟩
-private def b : Cell := ⟨1, by decide⟩
-private def c : Cell := ⟨2, by decide⟩
-private def d : Cell := ⟨3, by decide⟩
-private def e : Cell := ⟨4, by decide⟩
+private theorem heap_root_iff (a : Cell) : a ∈ heap.roots ↔ a.val = 0 ∨ a.val = 1 :=
+  HeapGraph.mem_roots_mk_iff heapCells heapPointers heapRoots a
+
+private local instance : DecidableRel heap.graph.Adj := fun a b =>
+  decidable_of_iff (heapEdge a.val b.val) (heap_adj_iff a b).symm
+
+private local instance : DecidablePred (· ∈ heap.roots) := fun a =>
+  decidable_of_iff (a.val = 0 ∨ a.val = 1) (heap_root_iff a).symm
+
+private def a : Cell := ⟨0, heap_cells.symm ▸ (by decide : 0 ∈ heapCells)⟩
+private def b : Cell := ⟨1, heap_cells.symm ▸ (by decide : 1 ∈ heapCells)⟩
+private def c : Cell := ⟨2, heap_cells.symm ▸ (by decide : 2 ∈ heapCells)⟩
+private def d : Cell := ⟨3, heap_cells.symm ▸ (by decide : 3 ∈ heapCells)⟩
+private def e : Cell := ⟨4, heap_cells.symm ▸ (by decide : 4 ∈ heapCells)⟩
 private def order : List Cell := [a, b, c, d, e]
 private def rootsMarked : Finset Cell := {a, b}
 private def firstMarks : Finset Cell := {a, b, c}
@@ -85,22 +91,24 @@ example : (markStep heap order false)^[4] (markInitial heap order) = ⟨allMarks
     expect_step false d [] [] allMarks allMarks (by decide) (by decide)]
 
 -- No roots, even though the allocated cells form a cycle.
-private def rootless : HeapGraph Nat where
-  cells := {0, 1}
-  graph.Adj a b := a.val ≠ b.val
-  roots := ∅
-
+private def rootlessCells : Finset Nat := {0, 1}
+private def rootlessPointers : Digraph ↥rootlessCells := ⟨fun a b => a.val ≠ b.val⟩
+private def rootless : HeapGraph Nat := ⟨rootlessCells, rootlessPointers, ∅⟩
 private abbrev RootlessCell := {a // a ∈ rootless.cells}
 
-private local instance : DecidableRel rootless.graph.Adj := fun a b => by
-  change Decidable (a.val ≠ b.val)
-  infer_instance
+private theorem rootless_cells : rootless.cells = rootlessCells :=
+  HeapGraph.mk_cells rootlessCells rootlessPointers ∅
 
-private local instance : DecidablePred (· ∈ rootless.roots) := fun a => by
-  change Decidable (a ∈ (∅ : Set RootlessCell))
-  infer_instance
+private local instance : DecidableRel rootless.graph.Adj := fun a b =>
+  decidable_of_iff (a.val ≠ b.val)
+    (HeapGraph.mk_adj_iff rootlessCells rootlessPointers ∅ a b).symm
 
-private def rootlessOrder : List RootlessCell := [⟨0, by decide⟩, ⟨1, by decide⟩]
+private local instance : DecidablePred (· ∈ rootless.roots) := fun a =>
+  decidable_of_iff False ((HeapGraph.mem_roots_mk_iff rootlessCells rootlessPointers ∅ a).symm)
+
+private def rootlessOrder : List RootlessCell :=
+  [⟨0, rootless_cells.symm ▸ (by decide : 0 ∈ rootlessCells)⟩,
+   ⟨1, rootless_cells.symm ▸ (by decide : 1 ∈ rootlessCells)⟩]
 
 example (stack : Bool) : markInitial rootless rootlessOrder = ⟨∅, []⟩ ∧
     markStep rootless rootlessOrder stack (markInitial rootless rootlessOrder) = ⟨∅, []⟩ := by
@@ -113,8 +121,13 @@ example (stack : Bool) : markInitial rootless rootlessOrder = ⟨∅, []⟩ ∧
 example : ¬ heap.Reachable e := by
   rw [HeapGraph.reachable_iff]
   rintro ⟨r, hr, path⟩
-  have hRoot : ∀ x, x ∈ heap.roots → x ≠ e := by decide
-  have hEdge : ∀ x, heap.graph.Adj x e → x = e := by decide
+  have hRoot (x : Cell) (hx : x ∈ heap.roots) : x ≠ e := by
+    intro h
+    subst x
+    exact (by decide : ¬ e ∈ heap.roots) hx
+  have hEdge (x : Cell) (hx : heap.graph.Adj x e) : x = e := by
+    apply Subtype.ext
+    simpa [heapEdge, e] using (heap_adj_iff x e).mp hx
   have avoid {v : Cell} (p : ReflTransGen heap.graph.Adj r v) : v ≠ e := by
     induction p with
     | refl => exact hRoot r hr
@@ -127,7 +140,10 @@ example : ¬ heap.Reachable e := by
 example (stack : Bool) : ∃ k ≤ heap.cells.card,
     let s := (markStep heap order stack)^[k] (markInitial heap order)
     s.work = [] ∧ d ∈ s.marked := by
-  have hOrder : ∀ v, v ∈ order := by decide
+  have hOrder (v : Cell) : v ∈ order := by
+    have hv : v.val ∈ heapCells := heap_cells ▸ v.property
+    simpa only [heapCells, Finset.mem_insert, Finset.mem_singleton, order, List.mem_cons,
+      List.not_mem_nil, or_false, ← Subtype.val_inj, a, b, c, d, e] using hv
   have hNodup : order.Nodup := by decide
   have hRoot : a ∈ heap.roots := by decide
   have hac : heap.graph.Adj a c := by decide
