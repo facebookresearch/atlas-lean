@@ -51,9 +51,21 @@ private def evenTrace : CascadeProtocol where
     · exact ⟨by decide, FreeGroup.IsReduced.singleton⟩
     · exact ⟨by simp, FreeGroup.IsReduced.nil⟩
 
+-- The empty protocol is rejected even though equal zero lengths satisfy the length condition.
+example (T : CascadeProtocol) (h : T.alpha = []) : False := T.alpha_ne_nil h
+
+-- Both letters are allowed on their own, but the adjacent pair cancels.
+example (T : CascadeProtocol) (h : T.alpha = [[(false, true), (false, false)]]) : False := by
+  have hr := (T.alpha_valid [(false, true), (false, false)] (by simp [h])).2
+  simp [FreeGroup.isReduced_cons_cons] at hr
+
 -- A responder decryption is not an initiator letter, even in a reduced singleton.
 example (T : CascadeProtocol) (h : T.alpha = [[(true, false)]]) : False := by
   exact (T.alpha_valid [(true, false)] (by simp [h])).1 (by simp)
+
+-- Conversely, a response cannot use the initiator's decryption.
+example (T : CascadeProtocol) (h : T.beta = [[(false, false)]]) : False := by
+  exact (T.beta_valid [(false, false)] (by simp [h])).1 (by simp)
 
 -- A responder cannot have a second block when there is only one initiator block.
 example (T : CascadeProtocol) (ha : T.alpha = [[]]) (hb : T.beta = [[], []]) : False := by
@@ -186,5 +198,41 @@ example : ¬ emptyRound.Secure (0 : Fin 3) 1 2 (by decide) (by decide) (by decid
   rw [secure_iff_no_product, ht]
   intro h
   exact h 1 (by simp) [] (by simp) (by simp)
+
+private def twoDecryptions : CascadeProtocol :=
+  oneRound [(false, false), (false, false)]
+    ⟨by decide, by simp [FreeGroup.isReduced_cons_cons, FreeGroup.IsReduced.singleton]⟩
+
+private def doubledCoefficient : FreeGroup (Fin 3) := FreeGroup.mk [(0, false), (0, false)]
+
+-- D₀ D₀ is nontrivial, so the empty product does not cancel it.
+example : doubledCoefficient ≠ 1 := by decide
+
+-- Its inverse has two letters; with no replies each generator has only one letter.
+example : ∀ g ∈ twoDecryptions.generators (2 : Fin 3), g * doubledCoefficient ≠ 1 := by
+  intro g hg hc
+  have hinv : g = doubledCoefficient⁻¹ := eq_inv_iff_mul_eq_one.mpr hc
+  have hmem : doubledCoefficient⁻¹ ∈ twoDecryptions.generators 2 := hinv ▸ hg
+  rw [mem_generators_iff] at hmem
+  rcases hmem with ⟨a, ha⟩ | hz | ⟨a, b, w, _, hw, _⟩ | ⟨a, b, w, _, hw, _⟩
+  · have hlen : (doubledCoefficient⁻¹).toWord.length = 2 := by decide
+    have hag := congrArg (fun m : FreeGroup (Fin 3) => m.toWord.length) ha
+    change (FreeGroup.of a).toWord.length = (doubledCoefficient⁻¹).toWord.length at hag
+    rw [FreeGroup.toWord_of, hlen] at hag
+    simp at hag
+  · exact (by decide : doubledCoefficient⁻¹ ≠ (FreeGroup.of (2 : Fin 3))⁻¹) hz
+  · simp [twoDecryptions, oneRound] at hw
+  · simp [twoDecryptions, oneRound] at hw
+
+-- Two copies of E₀ do cancel D₀ D₀. This uses closure under multiplication.
+example : ¬ twoDecryptions.Secure (0 : Fin 3) 1 2 (by decide) (by decide) (by decide) := by
+  have ht : twoDecryptions.transcript (0 : Fin 3) 1 = [doubledCoefficient] := by
+    rw [transcript_eq_scanl twoDecryptions 0 1 (a := [(false, false), (false, false)]) (as := []) rfl]
+    simp [show twoDecryptions.beta = [] from rfl, doubledCoefficient]
+  rw [secure_iff_no_product, ht]
+  intro h
+  let e : FreeGroup (Fin 3) := FreeGroup.of 0
+  have he : e ∈ twoDecryptions.generators 2 := (mem_generators_iff _ _ _).mpr (Or.inl ⟨0, rfl⟩)
+  exact h doubledCoefficient (by simp) [e, e] (by simpa using he) (by decide)
 
 end Cslib.Security.SymbolicProtocols.CascadeProtocol
