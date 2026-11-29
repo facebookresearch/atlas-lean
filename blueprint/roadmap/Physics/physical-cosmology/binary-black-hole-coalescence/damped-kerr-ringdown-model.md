@@ -1,6 +1,6 @@
 # Damped Kerr ringdown model
 
-After merger the signal is modelled as a sum of exponentially damped sinusoids whose frequencies and damping times are the quasi-normal-mode frequencies of the remnant Kerr black hole. Those scale inversely with the remnant mass at fixed spin, so the least-damped mode's frequency and quality factor determine mass and spin.
+After merger the signal is modelled as a sum of exponentially damped sinusoids at the quasi-normal-mode frequencies of the remnant Kerr black hole. At fixed spin those frequencies scale inversely with the remnant mass. The frequencies themselves come from a perturbation eigenvalue problem that this page holds as an input; the closed-form fits used in practice are empirical approximations to its solutions.
 
 Let $G, c > 0$. A *ringdown model* with start time $t_0$ is a finite sum, for $t \ge t_0$,
 
@@ -8,31 +8,26 @@ $$
 h(t) = \sum_{k} A_k\, e^{-(t - t_0)/\tau_k} \cos\big(2\pi f_k (t - t_0) + \varphi_k\big), \qquad h(t) = 0 \text{ for } t < t_0 ,
 $$
 
-with amplitudes $A_k \ge 0$, phases $\varphi_k$, frequencies $f_k > 0$ and damping times $\tau_k > 0$, the index $k$ running over mode labels $(\ell, m, n)$. It is a *Kerr ringdown* for a remnant of mass $M_f > 0$ and dimensionless spin $\chi_f \in [0, 1)$ when $2\pi f_k - i/\tau_k = \omega_{\ell m n}(M_f, \chi_f)$, the Kerr quasi-normal-mode frequencies, taken here as given functions satisfying the scaling law
+with amplitudes $A_k \ge 0$, phases $\varphi_k$, frequencies $f_k > 0$ and damping times $\tau_k > 0$, the index $k$ running over mode labels $(\ell, m, n)$. Write $Q_k = \pi f_k \tau_k$ for the quality factor.
+
+**Held input.** The *Kerr quasi-normal-mode frequencies* are complex numbers $\omega_{\ell m n}(M, \chi)$, $M > 0$, $\chi \in [0, 1)$, defined as the eigenvalues of the spin-weight $-2$ perturbation equations of the [Kerr metric](../rotating-black-holes/kerr-metric-boyer-lindquist.md) of mass $M$ and spin parameter $a = \chi G M / c^2$ with ingoing conditions at the horizon and outgoing conditions at infinity. The spectral problem and its boundary conditions are prerequisites for deriving the input frequencies. Here the page assumes only that these frequencies exist, have negative imaginary part, and obey the scaling law
 
 $$
 \frac{G M}{c^3}\, \omega_{\ell m n}(M, \chi) = \hat\omega_{\ell m n}(\chi) \quad \text{for all } M > 0 ,
 $$
 
-which reflects that Kerr metrics of equal spin parameter $\chi$ differ only by a constant rescaling. Write $Q_{\ell m n} = \pi f_{\ell m n} \tau_{\ell m n}$ for the quality factor.
+which reflects that Kerr metrics with the same $\chi$ differ only by a constant rescaling. The model is a *Kerr ringdown* for a remnant $(M_f, \chi_f)$ when $2\pi f_k - i/\tau_k = \omega_k(M_f, \chi_f)$ for every $k$.
 
-1. At fixed $\chi$, $f_{\ell m n} \propto 1/M_f$ and $\tau_{\ell m n} \propto M_f$, and $Q_{\ell m n}$ depends on $\chi$ only.
-2. For the least-damped mode $(2, 2, 0)$ the fits of Berti, Cardoso and Will,
+1. For a Kerr ringdown, at fixed $\chi_f$, each $f_k$ is proportional to $1/M_f$, each $\tau_k$ to $M_f$, and each $Q_k$ depends on $\chi_f$ only.
+2. Let $F(\chi) = 1.5251 - 1.1568\,(1 - \chi)^{0.1292}$ and $\tilde Q(\chi) = 0.7000 + 1.4187\,(1 - \chi)^{-0.4990}$ on $[0, 1)$. Then $\tilde Q$ is a continuous, strictly increasing bijection from $[0, 1)$ onto $[2.1187, \infty)$, with inverse $\chi = 1 - \big((Q - 0.7000)/1.4187\big)^{-1/0.4990}$. Hence for $f > 0$ and $\tau > 0$ with $\pi f \tau \ge 2.1187$ there is exactly one pair $(M, \chi) \in (0, \infty) \times [0, 1)$ with $\tilde Q(\chi) = \pi f \tau$ and $2\pi G M f / c^3 = F(\chi)$.
 
-    $$
-    \frac{2\pi G M_f f_{220}}{c^3} \approx 1.5251 - 1.1568\,(1 - \chi_f)^{0.1292}, \qquad Q_{220} \approx 0.7000 + 1.4187\,(1 - \chi_f)^{-0.4990} ,
-    $$
-
-    reproduce the computed spectrum with maximum errors of $1.85\%$ and $0.88\%$ for $\chi_f \in [0, 0.99]$.
-
-3. Within the fits, $Q_{220}$ is strictly increasing in $\chi_f$, so a measured pair $(f_{220}, \tau_{220})$ with $Q_{220} > 2.1187$ determines $\chi_f = 1 - \big((Q_{220} - 0.7000)/1.4187\big)^{-1/0.4990}$ and then $M_f$ from the frequency fit. Checking that a second mode agrees with the same $(M_f, \chi_f)$ is a consistency test of the Kerr hypothesis.
-4. At $\chi_f = 0$ the fitted values $0.3683$ and $2.1187$ are within the stated errors of the computed Schwarzschild value $G M \omega_{220}/c^3 \approx 0.3737 - 0.0890\, i$, for which $Q = 0.3737/(2 \times 0.0890) \approx 2.10$.
+**Empirical fit (not a theorem).** Berti, Cardoso and Will fitted numerically computed values of the least-damped mode $(2, 2, 0)$ and report that $F(\chi) \approx G M\, \mathrm{Re}\,\omega_{220}/c^3$ and $\tilde Q(\chi) \approx Q_{220}$ with maximum errors of $1.85\%$ and $0.88\%$ for $\chi \in [0, 0.99]$. Through part 2, a measured least-damped mode then gives fitted estimates of $(M_f, \chi_f)$, and agreement of a second mode with the same pair is a consistency test of the Kerr hypothesis; both rest on the fit, not on a proved property of the spectrum. At $\chi = 0$ the fit gives $F(0) = 0.3683$ and $\tilde Q(0) = 2.1187$, within those errors of the computed Schwarzschild value $G M \omega_{220}/c^3 \approx 0.3737 - 0.0890\, i$, for which $Q \approx 2.10$.
 
 The model describes linear perturbations of the remnant. Its start time, the number of modes and overtones kept, and the onset of validity after merger are modelling choices, not consequences of the definition.
 
 ## Depends on
 
-None.
+- [Kerr metric in Boyer–Lindquist coordinates](../rotating-black-holes/kerr-metric-boyer-lindquist.md): the remnant geometry whose quasi-normal frequencies the model uses, with its mass and spin parameters
 
 ## Proof depends on
 
@@ -40,7 +35,7 @@ None.
 
 ## Expansion
 
-This node is to be broken down. Part 1 follows from the scaling law. Part 3: $q_2 = 1.4187 > 0$ and $(1 - \chi)^{-0.4990}$ is increasing on $[0, 1)$, so the fit is invertible, with $Q(0) = 2.1187$. Part 4 compares numbers from the cited tables. The pages a good expansion adds, all belonging with the Kerr geometry and deferred to it: the Kerr metric and its homothety in $(M, a)$; the Teukolsky equation for spin-weight $-2$ perturbations and its separation into spheroidal angular and radial equations; the definition of quasi-normal modes by ingoing behaviour at the horizon and outgoing behaviour at infinity; and Leaver's continued-fraction characterization of the frequencies. The remnant mass and spin of a merger come from the [numerical-relativity coalescence problem](numerical-relativity-coalescence-problem.md) or from the [radiated energy balance](radiated-energy-and-remnant-mass-bound.md) together with spin estimates.
+This node is to be broken down. Part 1 follows from the scaling law. Part 2: $1.4187 > 0$ and $(1 - \chi)^{-0.4990}$ is continuous, strictly increasing and unbounded on $[0, 1)$, so $\tilde Q$ is a bijection onto $[2.1187, \infty)$, and then $M$ is determined by the frequency equation because $F(\chi) > 0$ on $[0, 1)$. The missing prerequisites a good expansion adds, all belonging with the Kerr geometry: the homothety of the Kerr metric in $(M, a)$, from which the scaling law follows; the Teukolsky equation for spin-weight $-2$ perturbations and its separation into spheroidal angular and radial equations; the definition of quasi-normal modes by ingoing behaviour at the horizon and outgoing behaviour at infinity; and Leaver's continued-fraction characterization of the frequencies. The remnant mass and spin of a merger come from the [numerical-relativity coalescence problem](numerical-relativity-coalescence-problem.md) or from the [radiated energy balance](radiated-energy-and-remnant-mass-bound.md) together with spin estimates.
 
 ## Sources
 

@@ -12,7 +12,7 @@ For a ray grazing the Sun, $b = R_\odot$, the equivalence-principle estimate $2G
 | $2GM_\odot/(c^2R_\odot)$ | $4.24501\times10^{-6}$ rad $= 0.8756''$ |
 | $4GM_\odot/(c^2R_\odot)$ | $8.49001\times10^{-6}$ rad $= 1.7512''$ |
 
-The second-order term changes the full value by a relative amount of about $(15\pi/16)GM_\odot/(c^2R_\odot)\approx2\times10^{-6}$, which is negligible here.
+The second-order term changes the full value by a relative amount of about $(15\pi/16)GM_\odot/(c^2R_\odot)\approx2.945\times2.1225\times10^{-6}\approx6.3\times10^{-6}$, which is negligible here.
 
 **History.** In 1911 Einstein combined the equivalence principle with a gravitational light speed $c(1+\Phi/c^2)$ and obtained $\alpha = 2GM/(c^2\Delta)$, $\Delta$ the closest distance from the Sun's centre; he printed the solar value as $4\cdot10^{-6}$, that is $0.83$ seconds of arc. In his 1915 paper on Mercury's perihelion, using the field equations, he printed $1.7''$ for a ray grazing the Sun, twice the earlier value. The 1919 eclipse expeditions reported star displacements favouring the larger value; historians have discussed the substantial uncertainties and the selection of plates in that analysis. The eclipse results, and later radio measurements of much higher precision, are observational evidence for the value; they are not part of the statement above.
 

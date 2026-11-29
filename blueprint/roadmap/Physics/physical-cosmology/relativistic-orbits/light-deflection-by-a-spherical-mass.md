@@ -24,7 +24,7 @@ $$\alpha = 2\int_0^{u_0}\frac{du}{\sqrt{b^{-2}-u^2+2Mu^3}} - \pi = \frac{4M}{b} 
 
 ## Expansion
 
-This node needs pages the graph lacks: affinely parametrized null geodesics, conservation of $g(K,\dot\gamma)$ for Killing fields, and the asymptotics of the deflection integral. A good expansion states (1) the null normalization $g(\dot\gamma,\dot\gamma) = 0$, which gives the first-order equation with $du/d\varphi = -\dot r/L$; (2) the turning-point condition: $u^2-2Mu^3$ has maximum $1/(27M^2)$ at $u = 1/(3M)$, so a root exists iff $b>3\sqrt3\,M$; (3) the expansion of the integral in $M/b$, by substituting $u = u_0\sin s$ and expanding $u_0 = 1/b + M/b^2 + O(M^2/b^3)$; (4) the isotropic-coordinate form of the weak field and the $\gamma$-dependent integral along the unperturbed straight line.
+A good expansion of this node first states, as pages of their own, affinely parametrized null geodesics, the conservation of $g(K,\dot\gamma)$ for Killing fields, and the asymptotics of the deflection integral. A good expansion states (1) the null normalization $g(\dot\gamma,\dot\gamma) = 0$, which gives the first-order equation with $du/d\varphi = -\dot r/L$; (2) the turning-point condition: $u^2-2Mu^3$ has maximum $1/(27M^2)$ at $u = 1/(3M)$, so a root exists iff $b>3\sqrt3\,M$; (3) the expansion of the integral in $M/b$, by substituting $u = u_0\sin s$ and expanding $u_0 = 1/b + M/b^2 + O(M^2/b^3)$; (4) the isotropic-coordinate form of the weak field and the $\gamma$-dependent integral along the unperturbed straight line.
 
 ## Sources
 

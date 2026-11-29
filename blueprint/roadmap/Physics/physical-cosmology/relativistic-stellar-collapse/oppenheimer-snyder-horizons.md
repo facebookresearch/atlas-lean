@@ -25,7 +25,7 @@ Use [the Oppenheimer–Snyder model](oppenheimer-snyder-dust-collapse.md) with m
 
 The computations are short once the global objects exist: with $s = (1 - \tau/\tau_c)^{1/3}$, $a = s^2$ and $\eta = 3\tau_c(1 - s)$, the ray reaching the surface at $s_H = (2M/R_b)^{1/2}$ left the centre at $s_0 = \frac32 s_H$, so $r_b(\tau_0) = \frac94 R_b s_H^2 = 9M/2$. Part 3 follows from the expansion of outgoing radial light rays, proportional to $1 + \dot a R$ in the dust. Part 4 checks that $y$ is constant along $d\tau/dR = -a\dot a R$, the curves on which the paper's transformation (its Eqs. (31)–(36)) holds $t$ fixed, and compares the curve $y = 1$ with the light cone of part 1: both pass through the surface at $\tau_H$, and the $y = 1$ curve is spacelike inside the dust.
 
-This node is not ready: the event horizon is a global, teleological object, and stating part 1 needs pages that do not exist yet. A good expansion adds:
+This node is not ready: the event horizon is a global, teleological object, and stating part 1 needs the following prerequisites as pages. A good expansion adds:
 
 1. **Conformal compactification and $\mathscr I^+$** for the glued spacetime, using the Kruskal–Szekeres extension of the exterior and the conformal flatness of the dust interior, with the Penrose diagram of the collapse.
 2. **Causal pasts and achronal boundaries**, and the definition of the event horizon as $\partial J^-(\mathscr I^+)$, for a metric that is only $C^{1,1}$ across the dust surface (the density jumps there), with the causality theory valid at that regularity.

@@ -12,11 +12,11 @@ Physlib links point to commit `7d983883c51c` (upstream HEAD `044fec03c76f` where
 |---|---|
 | covered | 113 |
 | planned | 0 |
-| partial | 68 |
-| new | 71 |
+| partial | 71 |
+| new | 68 |
 | context | 38 |
 
-290 sections in 52 chapters; 34 new planned pages (1 still to expand).
+290 sections in 52 chapters; 33 new planned pages (1 still to expand).
 
 ## Chapter 1
 
@@ -129,8 +129,8 @@ Physlib links point to commit `7d983883c51c` (upstream HEAD `044fec03c76f` where
 | 9-3 | Resolving position, velocity, acceleration and force into Cartesian components | mathematics | covered | [Basic.lean](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/SpaceAndTime/Space/Basic.lean) (Lean module); [Basic.lean](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/PointParticle/NewtonianSystem/Basic.lean) (Lean module) |  |
 | 9-4 | What a force is: the second law as a program needing force laws | science | partial | [Force.lean](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/Force.lean) (Lean module) | Partly philosophical; force laws covered case by case. |
 | 9-5 | Meaning of the dynamical equations: determinism from initial conditions | science | partial | [PicardLindelof.lean](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/ODE/PicardLindelof.lean) (Mathlib module); [InitialData.lean](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/HarmonicOscillator/Solution/InitialData.lean) (Lean module) | Uniqueness covered mathematically; interpretive remarks are context. |
-| 9-6 | Numerical solution of the equations of motion by half steps | mathematics | new | [leapfrog-scheme-for-the-harmonic-oscillator.md](../../blueprint/roadmap/Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/leapfrog-scheme-for-the-harmonic-oscillator.md) (planned page) | The leaf is the numerical dispersion (phase advance) result; the conserved quadratic and stability of the same scheme belong to a separately planned Störmer–Verlet page (related: [facebookresearch/atlas-lean#12397](https://github.com/facebookresearch/atlas-lean/pull/12397)). |
-| 9-7 | Step-by-step integration of planetary orbits | mathematics | new | [leapfrog-scheme-for-the-harmonic-oscillator.md](../../blueprint/roadmap/Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/leapfrog-scheme-for-the-harmonic-oscillator.md) (planned page) | Leaf covers the linear oscillator; follow-up: global error bounds for the Kepler problem. |
+| 9-6 | Numerical solution of the equations of motion by half steps | mathematics | partial | [euler-method/](../../blueprint/roadmap/Analysis/numerical-analysis/euler-method/README.md) (topic folder with Lean-linked pages) | Follow-up: leapfrog (half-step) oscillator phase dispersion, its conserved quadratic and its stability condition. |
+| 9-7 | Step-by-step integration of planetary orbits | mathematics | partial | [euler-method/](../../blueprint/roadmap/Analysis/numerical-analysis/euler-method/README.md) (topic folder with Lean-linked pages); [kepler-third-law.md](../../blueprint/roadmap/Physics/classical-mechanics/gravitation-and-orbits/kepler-s-third-law-for-circular-orbits/kepler-third-law.md) (Lean: proved theorem) | Follow-up: numerical integration of the Kepler problem with global error bounds. |
 
 ## Chapter 10
 
@@ -442,7 +442,7 @@ Physlib links point to commit `7d983883c51c` (upstream HEAD `044fec03c76f` where
 | 34-6 | The relativistic Doppler effect | science | new | [relativistic-doppler-shift-and-aberration.md](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/relativistic-doppler-shift-and-aberration.md) (planned page) |  |
 | 34-7 | Frequency and wave vector as a four-vector | science | new | [relativistic-doppler-shift-and-aberration.md](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/relativistic-doppler-shift-and-aberration.md) (planned page) |  |
 | 34-8 | Aberration of light | science | new | [relativistic-doppler-shift-and-aberration.md](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/relativistic-doppler-shift-and-aberration.md) (planned page) |  |
-| 34-9 | Momentum of light | science | new | [relativistic-energy-and-momentum.md](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/relativistic-energy-and-momentum.md) (planned page) |  |
+| 34-9 | Momentum of light | science | partial | [relativistic-energy-and-momentum.md](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/relativistic-energy-and-momentum.md) (planned page) | Remaining target: an independent statement for light, for example that a vacuum electromagnetic plane wave carries momentum density equal to its energy density divided by $c$ in its direction of propagation, or the massless relation $E = \lvert\mathbf p\rvert c$ derived for photons; the energy–momentum page does not derive $E = \lvert\mathbf p\rvert c$ from its definition. |
 
 ## Chapter 35
 

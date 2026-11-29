@@ -21,7 +21,7 @@ The outputs are the modes $h_{\ell m}(t)$, the radiated energy and linear moment
 
 ## Depends on
 
-None.
+- [Einstein field equation with matter and cosmological constant](../general-relativity-foundations/einstein-equation-with-matter.md): the field equation of item 1, here in its vacuum case $\mathrm{Ric}(g) = 0$ with $\Lambda = 0$ and $T = 0$
 
 ## Proof depends on
 

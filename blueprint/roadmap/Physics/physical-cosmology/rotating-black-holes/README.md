@@ -7,3 +7,5 @@ The Kerr family of rotating black holes: the metric and its conventions, horizon
 - [Ergosurface and ergoregion of a Kerr black hole](kerr-ergoregion.md)
 - [Frame dragging around a Kerr black hole](kerr-frame-dragging.md)
 - [Innermost stable circular orbit around a Kerr black hole](kerr-equatorial-isco.md)
+- [Christodoulou irreducible mass of a Kerr black hole](kerr-irreducible-mass.md)
+- [Negative Killing energy where the Killing field is spacelike](negative-killing-energy.md)
