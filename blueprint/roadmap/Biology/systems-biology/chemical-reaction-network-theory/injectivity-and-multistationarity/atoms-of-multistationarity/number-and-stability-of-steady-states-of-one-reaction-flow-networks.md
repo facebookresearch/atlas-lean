@@ -8,7 +8,7 @@ with mass-action steady-state equations $(b_i - a_i)\ell x^a - c_i x_i + \kappa_
 
 $$a_+ = \sum_{\operatorname{sgn}(i) = 1} a_i, \qquad a_- = \sum_{\operatorname{sgn}(i) = -1} a_i.$$
 
-After rescaling, the positive steady states correspond, with multiplicity, to the roots in an interval $(0,k_-)$ of the one-variable Gale dual equation $g(y) = h(y) - \kappa y$, where $h(y) = \prod_i (\operatorname{sgn}(i)\,y + k_i)^{a_i}$ for positive parameters $k_i, \kappa$.
+Species with $b_i = a_i$ sit at $x_i = \kappa_i/c_i$ at steady state and can be eliminated by rescaling $\ell$, so assume $\operatorname{sgn}(i) \ne 0$ for all $i$. Rescale $\tilde c_i = c_i/(|b_i - a_i|\ell)$ and $k_i = \kappa_i/(|b_i - a_i|\ell)$, and set $K = \prod_i \tilde c_i^{\,a_i}$, $h(y) = \prod_i (\operatorname{sgn}(i)\,y + k_i)^{a_i}$, and $k_- = \min\{k_i : \operatorname{sgn}(i) = -1\}$ ($k_- = +\infty$ if no $\operatorname{sgn}(i)$ is $-1$). Then the positive steady states correspond bijectively, with multiplicity, to the roots in $(0,k_-)$ of the one-variable Gale dual equation $g(y) = h(y) - K y = 0$.
 
 **Theorem (number of steady states, irreversible case).** For all positive rate constants:
 
@@ -22,7 +22,7 @@ After rescaling, the positive steady states correspond, with multiplicity, to th
 2. If $a_+ > 1$ and $a_- = 0$, some rate constants give one asymptotically stable and one unstable positive steady state.
 3. If $a_+ > 1$ and $a_- > 0$, some rate constants give two asymptotically stable and one unstable positive steady state (bistability).
 
-**Theorem (reversible case).** If the non-flow reaction is reversible, $a \cdot X \rightleftarrows b \cdot X$, then for $a_+ > 1$ and $a_- = 0$ there are parameters with three nondegenerate positive steady states; for $a_+ > 0$ the number of roots of the reduced one-variable equation in $(0,k_-)$ is at most $\max(a_-, b_+ + b_- - a_+) + 2$; and if $a_+ > 1$ or $b_- > 1$, some parameters give two asymptotically stable and one unstable positive steady state.
+**Theorem (reversible case).** Let the non-flow reaction be reversible, $a \cdot X \rightleftarrows b \cdot X$ with rate constants $\ell_1, \ell_2$, keep $\operatorname{sgn}(i) \ne 0$ for all $i$, and let $b_+ = \sum_{\operatorname{sgn}(i)=1} b_i$ and $b_- = \sum_{\operatorname{sgn}(i)=-1} b_i$. Then for $a_+ > 1$ and $a_- = 0$ there are parameters with three nondegenerate positive steady states; for $a_+ > 0$ there are, for all positive rate constants, at most $\max(a_-, b_+ + b_- - a_+) + 2$ positive steady states; and if $a_+ > 1$ or $b_- > 1$, some parameters give two asymptotically stable and one unstable positive steady state.
 
 ## Depends on
 

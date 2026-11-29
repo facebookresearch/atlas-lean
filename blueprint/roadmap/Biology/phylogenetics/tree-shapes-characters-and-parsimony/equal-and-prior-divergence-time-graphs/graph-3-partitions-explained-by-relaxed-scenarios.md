@@ -16,7 +16,7 @@ Consequently:
 
 - explainability is hereditary: $\mathscr{G}$ is explainable if and only if its restriction to every subset $L' \subseteq L$ is;
 - it can be decided in $O(|L|^4 \log |L|)$ time whether $\mathscr{G}$ is explainable, and a scenario is constructed when it is;
-- $\mathscr{G}$ is explained by a relaxed scenario if and only if it is explained by a *restricted* scenario, one with no unobservable transfers.
+- $\mathscr{G}$ is explained by a relaxed scenario if and only if it is explained by a *restricted* scenario. Here an edge $uv$ of $T$ is an *HGT edge* if $\mu(u)$ and $\mu(v)$ are incomparable in $S$; a leaf $x$ is a *witness* for a vertex $v$ of $T$ if $x$ descends from $v$ and the path from $v$ to $x$ has no HGT edge; and a relaxed scenario is *restricted* if (S4) every vertex of $T$ has a witness, and for every $u$ with $\mu(u)$ an inner vertex of $S$, (S5) $\mu(v)$ is a proper descendant of $\mu(u)$ for every child $v$ of $u$, and (S6) there are leaves $x, y$, both witnesses for $u$, with $\mathrm{lca}_T(x,y) = u$ and $\mu(u) = \mathrm{lca}_S(\sigma(x),\sigma(y))$. Condition (S4) excludes transfers whose donor lineage leaves no extant descendant (unobservable transfers).
 
 ## Expansion
 

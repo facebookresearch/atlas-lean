@@ -6,6 +6,8 @@
 - $T$ is *critical* if no nonzero positive conservation law $w \cdot x$ ($w \ge 0$, $w \perp \operatorname{span}\{y'-y\}$) has support in $T$; equivalently $\ker \Gamma_T \cap \mathbb{R}^T_{\ge 0} = \{0\}$ for the stoichiometric submatrix $\Gamma_T$, equivalently some boundary point vanishing exactly on $T$ has a stoichiometric class meeting the open positive orthant;
 - $T$ is *self-replicable* (autocatalytic) if some pathway $y \Rightarrow_G y'$ has $(y'-y)_i > 0$ for all $i \in T$, and *drainable* if some pathway has $(y'-y)_i < 0$ for all $i \in T$.
 
+- $T$ is *catalytic* if some pathway $y \Rightarrow_G y'$ has $\operatorname{supp}\min(y,y') = T$ (componentwise minimum) while there is no pathway $y - \min(y,y') \Rightarrow_G y' - \min(y,y')$, and *strictly catalytic* if moreover there is no pathway $k(y - \min(y,y')) \Rightarrow_G k(y' - \min(y,y'))$ for any integer $k \ge 1$. The network $G$ is *catalytic* (resp. *strictly catalytic*) if some subset of $\mathscr S$ is.
+
 $G$ is *persistent* if for all positive rate constants and positive initial data, no omega-limit point of the mass-action ODE $\dot x = \sum k_{y\to y'}(y'-y)x^y$ lies on the boundary of the orthant.
 
 **Theorem.** Let $G$ be a positive reaction network and $\emptyset \neq T \subseteq \mathscr{S}$.

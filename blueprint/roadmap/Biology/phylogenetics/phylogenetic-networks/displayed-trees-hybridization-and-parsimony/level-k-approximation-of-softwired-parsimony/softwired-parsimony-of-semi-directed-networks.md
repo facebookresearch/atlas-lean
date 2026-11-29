@@ -7,7 +7,7 @@ A **binary semi-directed network** $N_s$ on $X$ is obtained from a rooted binary
 
     $$PS(A,T_u) \le (k+1)\, PS_{\mathrm{sw}}(A,N_s).$$
 
-3. **Failure for unrooted networks.** For fully unrooted networks rooting invariance fails. There is an unrooted level-$1$ network $U$ on five leaves, a binary character $f$ and two orientations $N, N'$ of $U$ with $PS_{\mathrm{sw}}(f,U) = 1$, $PS_{\mathrm{sw}}(f,N) = 2$ and $PS_{\mathrm{sw}}(f,N') = 1$.
+3. **Failure for unrooted networks.** An unrooted phylogenetic network $U$ on $X$ *displays* an unrooted binary $X$-tree $T_u$ if some subgraph of $U$ is a subdivision of $T_u$; its display set is $D(U)$, and $PS_{\mathrm{sw}}(f,U) = \min_{T_u \in D(U)} PS(f,T_u)$ for a character $f$. A rooted phylogenetic network $N$ is an *orientation* of $U$ if $U$ arises from $N$ by deleting the root, suppressing its child and forgetting all edge directions. For such networks rooting invariance fails. There is an unrooted level-$1$ network $U$ on five leaves, a binary character $f$ and two orientations $N, N'$ of $U$ with $PS_{\mathrm{sw}}(f,U) = 1$, $PS_{\mathrm{sw}}(f,N) = 2$ and $PS_{\mathrm{sw}}(f,N') = 1$.
 
 ## Depends on
 

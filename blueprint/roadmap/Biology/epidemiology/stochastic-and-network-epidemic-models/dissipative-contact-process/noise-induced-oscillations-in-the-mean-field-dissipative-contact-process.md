@@ -4,8 +4,15 @@
 
 **Theorem.**
 
-1. *(Propagation of chaos.)* For i.i.d. initial states, as $N \to \infty$ each $x_i$ converges to an independent copy of the nonlinear (McKean–Vlasov) process driven by its own mean infectivity, and $(m_N, v_N)$ converges to the solution of the corresponding deterministic mean-field ODE; the fluctuations $\sqrt N(m_N - m, v_N - v)$ converge to a Gaussian diffusion.
-2. *(Noise-induced oscillations.)* Let $(m^*, v^*)$ be the endemic equilibrium, start from i.i.d. states with $\mathbb P(x_i(0) > 0) = m^*$ and $\mathbb E[x_i(0)] = v^*$, take $\alpha_N = \rho\lambda_N$ with $0 < \rho < 1$, $\lambda_N \to \infty$ and $\sqrt{\lambda_N}/\log N \to 0$. Then the rescaled fluctuations
+1. *(Propagation of chaos.)* Let the $x_i(0)$ be i.i.d. with law $\mu_0$, and let $\bar x$ be the nonlinear process with the same dynamics except that the infection rate $\lambda v_N(t)$ is replaced by $\lambda v(t)$, $v(t) = \mathbb E[\bar x(t)]$. Then $m(t) = \mathbb P[\bar x(t) > 0]$ and $v(t)$ solve the mean-field ODE
+
+    $$\dot m = \lambda(1-m)v - rm, \qquad \dot v = \lambda(1-m)v - (r+\alpha)v,$$
+
+    and for every $T > 0$ there is a constant $B_T$ (depending only on $\lambda, \alpha, r, T$) with $\mathbb E\big[\sup_{t\le T}|m_N(t) - m(t)|\big] \le B_T/\sqrt N$ and $\mathbb E\big[\sup_{t\le T}|v_N(t) - v(t)|\big] \le B_T/\sqrt N$. If $r + \alpha < \lambda$ the ODE has, besides $(0,0)$, the *endemic equilibrium*
+
+    $$(m^*, v^*) = \Big(1 - \frac{r+\alpha}{\lambda},\ \frac{r}{r+\alpha}\Big(1 - \frac{r+\alpha}{\lambda}\Big)\Big).$$
+
+2. *(Noise-induced oscillations.)* Let $(m^*, v^*)$ be the endemic equilibrium for the parameters $(\lambda_N, \alpha_N)$ (it exists for large $N$, as $\lambda_N(1-\rho) > r$ eventually), start from i.i.d. states with $\mathbb P(x_i(0) > 0) = m^*$ and $\mathbb E[x_i(0)] = v^*$, take $\alpha_N = \rho\lambda_N$ with $0 < \rho < 1$, $\lambda_N \to \infty$ and $\sqrt{\lambda_N}/\log N \to 0$. Then the rescaled fluctuations
 
     $$\hat\xi^N(t) = \sqrt N\,\frac{m_N(t/\sqrt{\lambda_N}) - m^*}{\lambda_N^{1/4}}, \qquad \hat\eta^N(t) = \lambda_N^{1/4}\sqrt N\bigl(v_N(t/\sqrt{\lambda_N}) - v^*\bigr)$$
 
@@ -18,6 +25,8 @@ The finite system therefore oscillates around the endemic state with an almost d
 ## Expansion
 
 When infection and dissipation are fast ($\lambda_N, \alpha_N \to \infty$ with fixed ratio $\rho$), the linearization of the mean-field ODE at the endemic equilibrium has eigenvalues close to a purely imaginary pair, i.e. the equilibrium is a weakly damped focus. Finite-size noise of order $N^{-1/2}$ continually excites this focus; rescaling time and amplitude so that the damping disappears in the limit yields an undamped linear oscillator driven by Brownian noise. This mechanism is a stochastic-amplification explanation of recurrent epidemic waves without seasonal forcing.
+
+At fixed parameters the source also proves a diffusion approximation: $\sqrt N(m_N - m, v_N - v)$ converges to a linear Gaussian diffusion whose drift is the Jacobian of the mean-field ODE along $(m(t), v(t))$; that statement is not part of this page.
 
 ## Sources
 

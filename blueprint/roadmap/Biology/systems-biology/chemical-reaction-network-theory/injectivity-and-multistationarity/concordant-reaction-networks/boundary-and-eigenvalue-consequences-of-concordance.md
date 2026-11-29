@@ -13,7 +13,7 @@
 2. If the fully open extension is concordant, $df(c^*)$ has no positive real eigenvalue; if moreover the network is normal (e.g. weakly reversible), every real eigenvalue of $df(c^*)$ is negative.
 3. A normal network is concordant whenever its fully open extension is concordant.
 
-**Theorem (discordance).** Let the network have positively dependent reaction vectors (true for weakly reversible networks).
+**Theorem (discordance).** Let the network have *positively dependent* reaction vectors: there are positive numbers $\kappa_{y\to y'}$ with $\sum_{y\to y'}\kappa_{y\to y'}(y' - y) = 0$ (true for weakly reversible networks).
 
 1. If it is discordant, some differentiably monotonic kinetics gives a positive degenerate equilibrium.
 2. If its fully open extension is discordant, some differentiably monotonic kinetics gives an unstable positive equilibrium. In particular every weakly reversible discordant network admits a differentiably monotonic kinetics with a positive unstable equilibrium.

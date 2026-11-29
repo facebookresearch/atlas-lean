@@ -12,7 +12,7 @@ deterministic exponential decay interrupted by exponentially distributed concent
 
 **Theorem.**
 
-1. *(Functional limit.)* If $X_V(0) \Rightarrow X(0)$, then $X_V \Rightarrow X$ in $D(\mathbb{R}_+, \mathbb{R}_+)$ as $V \to \infty$; the same holds for multi-gene networks with regulated burst rates and general jump kernels whose burst-size laws $p_i(V,\cdot)$ have finite first moments, put asymptotically all their mass on nonzero bursts and, rescaled by $V$, converge locally uniformly to the limiting kernels $\mu_i$ (conditions (4) of the source); both processes are the unique nonexplosive solutions of their martingale problems.
+1. *(Functional limit.)* If $X_V(0) \Rightarrow X(0)$, then $X_V \Rightarrow X$ in $D(\mathbb{R}_+, \mathbb{R}_+)$ as $V \to \infty$; both processes are the unique nonexplosive solutions of their martingale problems.
 2. *(Stationary laws.)* If $r > L_c/\lambda$ and $c(0) > 0$, then $X_V$ has the unique stationary distribution
 
     $$\pi_V\big(\tfrac nV\big) = A_V\,\frac{p_V^n}{n!}\prod_{k=0}^{n-1}\Big(\frac{c(k/V)}{r} + k\Big), \qquad n \ge 0,$$
@@ -25,6 +25,8 @@ deterministic exponential decay interrupted by exponentially distributed concent
 ## Expansion
 
 With burst sizes of order $V$, a geometric number of copies with mean $V/\lambda$ becomes, after division by $V$, an $\mathrm{Exp}(\lambda)$ jump in concentration, while unit-step degradation becomes the drift $-rx$; generator convergence on a core plus well-posedness gives weak convergence. The one-dimensional chain is a birth-and-death-with-jumps chain whose stationary equation telescopes into a product formula; the PDMP density solves the stationary forward equation, a first-order integro-differential equation whose solution under exponential jumps reduces to the stated integral exponent. Coupling two copies with the same jump times and contracting drift gives the Wasserstein bound; the Lipschitz feedback term must not overcome the decay rate. The Gamma limit is the Friedman–Cai–Xie protein distribution.
+
+The source proves the functional limit more generally, for multi-gene networks whose regulated burst-size laws, rescaled by $V$, converge to limiting jump kernels under its conditions (4); that generalization is not part of this statement.
 
 ## Sources
 

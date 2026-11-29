@@ -10,7 +10,11 @@ $$\lambda_{S + y \to S' + y'}(S, Z(t)) = p_{y\to y'}(S, S')\, y_{\sigma(S)}\,\fr
 
 1. $\lim_{V\to\infty}\sup_{t \le T}\mathbb{P}(Y^V(t) \ne Y(t)) = 0$ under the natural coupling, with explicit non-asymptotic error bounds.
 2. $Y^V \to Y$ in probability as processes in $D_{\mathcal{T}}[0, T]$.
-3. *(Reconstruction from independent molecules.)* If for every reaction $y\to y'$ and every status $\tau'\ne\Delta$, $\sum_{\tau\ne\Delta}y_{\sigma(\tau)}\,p_{y\to y'}(\tau,\tau')=y'_{\sigma(\tau')}$ (Assumption 5.1 of the source), and the initial number of molecules of the tracked species has finite mean, then the empirical aggregate $\widetilde X^V(t)$ (the source's (5.6)) built from $\lfloor Vz^*\rfloor$ independent copies of $Y$, started from the initial composition, satisfies $\lim_V \mathbb{E}\big[\sup_{s \le t}\|X^V(s)/V - \widetilde X^V(s)/V\|\big] = 0$ for the tracked species.
+3. *(Reconstruction from independent molecules.)* If for every reaction $y\to y'$ and every status $\tau'\ne\Delta$, $\sum_{\tau\ne\Delta}y_{\sigma(\tau)}\,p_{y\to y'}(\tau,\tau')=y'_{\sigma(\tau')}$ (Assumption 5.1 of the source), and the initial number of molecules of the tracked species has finite mean, define the aggregate
+
+    $$\widetilde X^V(t) = \sum_{\tau\in\mathcal T\setminus\{\Delta\}}\ \sum_{i=1}^{\lfloor Vz^*\rfloor_{\sigma(\tau)}} \frac{e_{\sigma(Y^{\tau,i}(t))}}{\alpha\big(\sigma(Y^{\tau,i}(t))\big)},$$
+
+    where the $Y^{\tau,i}$ are independent copies of $Y$ with $Y^{\tau,i}(0) = \tau$, $e_S$ is the unit vector of species $S$ (with $e_{\sigma(\Delta)} = 0$), and $\alpha(S)$ is the number of statuses $\tau$ with $\sigma(\tau) = S$. Let $\pi$ be the projection onto the coordinates of the tracked species $\{\sigma(\tau) : \tau \ne \Delta\}$. Then $\lim_V \mathbb{E}\big[\sup_{s \le t}\|\pi(X^V(s))/V - \widetilde X^V(s)/V\|\big] = 0$ for every $t \le T$.
 
 ## Depends on
 
@@ -19,6 +23,8 @@ $$\lambda_{S + y \to S' + y'}(S, Z(t)) = p_{y\to y'}(S, S')\, y_{\sigma(S)}\,\fr
 ## Expansion
 
 In a large system one molecule of species $i$ sees the rest of the population as a deterministic environment $Z(t)$: a reaction consuming $y_i$ molecules of species $i$ fires at rate about $V\lambda_{y\to y'}(Z)$ among about $VZ_i$ candidates, so a given molecule participates at rate $y_i\lambda_{y\to y'}(Z)/Z_i$. The tagged molecule thus follows a Markov chain driven by the mean-field ODE, a propagation-of-chaos statement for chemistry. This makes single-molecule observables computable without simulating the full system: residence-time distributions in each species, the number of times a molecule is modified, or the fate of an infected individual in an SIS epidemic written as a reaction network.
+
+In the aggregate theorem (Theorem 5.5 of arXiv:2111.08559) the source prints "$\lim_{V\to\infty} E\big[\sup_{0\leq s\leq t}\big\|\frac{\pi(X^V(t))}{V}-\frac{\widetilde X^V(t)}{V}\big\|\big]=0$", with $t$ rather than $s$ inside the supremum, which would make the supremum vacuous. The page writes $s$, the reading the source's detailed version (its Theorem A.2) proves, uniformly in time.
 
 ## Sources
 

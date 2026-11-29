@@ -1,6 +1,6 @@
 # Final size equation for trait-structured epidemics
 
-**Model.** Hosts carry a static trait $x$ in a measurable space $\Omega$, distributed according to a probability measure $\Phi$ in a population of size $N$. $A(\tau, x, \xi) \ge 0$ is the expected contribution to the force of infection on a host with trait $x$ from a host with trait $\xi$ infected $\tau$ time units ago. The fraction $s(t, x)$ of trait-$x$ hosts still susceptible satisfies the nonlinear renewal equation
+**Model.** Hosts carry a static trait $x$ in a Borel subset $\Omega \subseteq \mathbb R^n$ (with its Borel $\sigma$-algebra and the Euclidean distance $|x_1 - x_2|$, as in Section 2 of the source; compactness in items 3–4 is for this metric), distributed according to a probability measure $\Phi$ in a population of size $N$. $A(\tau, x, \xi) \ge 0$ is the expected contribution to the force of infection on a host with trait $x$ from a host with trait $\xi$ infected $\tau$ time units ago. The fraction $s(t, x)$ of trait-$x$ hosts still susceptible satisfies the nonlinear renewal equation
 
 $$s(t, x) = \exp\Big(-N\int_0^\infty\!\!\int_\Omega A(\tau, x, \xi)\,\big[1 - s(t - \tau, \xi)\big]\,\Phi(d\xi)\,d\tau\Big).$$
 

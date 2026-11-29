@@ -15,11 +15,11 @@ is generally positive.
 1. $\max \Delta_{FP}(Y) = m\left(1 - \dfrac{1}{n - k + 1}\right)$, attained exactly when some edge $e = (u, v)$ carries all the length $m$, $X \setminus Y$ lies below $v$, and exactly one leaf of $Y$ lies below $v$.
 2. $\max \Delta_{ES}(Y) = m\left(1 - \dfrac{1}{2^{n-k}}\right)$, attained exactly when some edge $e = (u, v)$ carries all the length $m$, $X \setminus Y$ forms a chain (caterpillar spine) whose first parent is $v$, and $Y$ has a leaf below $v$.
 
-Under the alternative constraint $\ell(e) \le \ell_{\max}$ for every edge, the maximizers for both indices are caterpillars with all edges of length $\ell_{\max}$ and a prescribed interleaving of $Y$ along the spine.
-
 ## Expansion
 
 Only edges with descendants both in $Y$ and outside $Y$ contribute to $\Delta$: such an edge is fully counted in $PD(Y)$ but the indices share its length with leaves outside $Y$. Concentrating all length on one edge and placing a single $Y$-leaf below it beside the $n - k$ leaves outside $Y$ leaves that leaf with share $1/(n - k + 1)$ under FP. Under ES the share is halved at each branching, so stacking the outside leaves along a chain drives the $Y$-leaf's share down to $2^{-(n-k)}$. For a fixed tree, a maximizing $Y$ of size $k$ for any linear index can be found in polynomial time by dynamic programming.
+
+The source also treats the alternative constraint $\ell(e) \le \ell_{\max}$ for every edge, for which the maximizers of both differences are caterpillars with all edges of length $\ell_{\max}$ and a particular interleaving of $Y$ along the spine; that variant is not part of this statement.
 
 ## Sources
 

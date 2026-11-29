@@ -9,11 +9,11 @@ In a homogeneously mixing population of size $n$, a Markovian SIR epidemic has c
 
     If $R_D > 1$, the final number infected tends to infinity with positive probability; if $R_D \le 1$, the final fraction infected tends to $0$ in probability.
 
-3. **Combined tracing.** With manual tracing added (each contact of a diagnosed individual traced independently with probability $p$), the epidemic converges on finite time intervals to a limit process that is a two-type branching process in to-be-traced components, rooted at an app-user or at a non-app-user. With $R_{DM}$ the largest eigenvalue of its mean-offspring matrix, the final number infected tends to infinity with positive probability if $R_{DM} > 1$, and the final fraction infected tends to $0$ in probability if $R_{DM} \le 1$.
-
 ## Expansion
 
 Tracing creates dependence along app-user chains, because an app-user can be traced through its infector or through any of its infectees. Grouping a whole app-using chain into one macro-individual removes the dependence, since tracing never crosses between a component and a non-app-user. The component starts from an app-user root and grows as a birth process at rate $\beta\pi$ per infective, and the whole component is removed at the first diagnosis. Its mean offspring count gives $f(\pi)$, and $R_D$ is the Perron root of the resulting $2\times2$ matrix.
+
+The source also treats combined digital and manual tracing, where a two-type branching process in traced components gives a threshold $R_{DM}$ whose mean-offspring matrix it computes numerically; that model is not part of this statement.
 
 ## Sources
 

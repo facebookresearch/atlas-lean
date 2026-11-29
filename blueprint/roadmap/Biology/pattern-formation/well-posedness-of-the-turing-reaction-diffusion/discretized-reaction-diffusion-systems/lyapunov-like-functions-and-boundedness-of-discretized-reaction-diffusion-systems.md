@@ -11,7 +11,7 @@ where $(\mathbf{f})_i=f(u_i,v_i)$ and $(\mathbf{g})_i=g(u_i,v_i)$, and $D$ is th
 - (P1) there is $\underline{K}>0$ with $\nabla W(u,v)\cdot(f(u,v),g(u,v))\le0$ whenever $\|(u,v)\|\ge\underline{K}$;
 - (P2) $\partial_{uu}W>0$, $\partial_{vv}W>0$ and $\partial_{uv}W\ge0$ on $\mathbb{R}_{\ge0}^2$;
 - (P3) $W(u,v)\to\infty$ as $\|(u,v)\|\to\infty$;
-- (P4) level-set tangents do not become vertical or horizontal at infinity: $\sup_{v\ge\underline{v}}|\partial_uW/\partial_vW|<\infty$ for each $u$, and $\sup_{u\ge\underline{u}}|\partial_vW/\partial_uW|<\infty$ for each $v$;
+- (P4) level-set tangents do not become vertical or horizontal at infinity: with constants $\underline u, \underline v \ge 0$ such that $\partial_uW(u,v) > 0$ for all $u \ge \underline u$ and $\partial_vW(u,v) > 0$ for all $v \ge \underline v$ (they exist once (P2) and (P3) hold, by the source's Corollary (C2); since $\partial_vW$ is continuous and positive on each $\{u\}\times[\underline v, v_1]$, the condition does not depend on which such constants are chosen), $\sup_{v\ge\underline{v}}|\partial_uW/\partial_vW|<\infty$ for each $u$, and $\sup_{u\ge\underline{u}}|\partial_vW/\partial_uW|<\infty$ for each $v$;
 - (P5) for each $v$, either $\lim_{u\to\infty}\partial_uW(u,v)=\infty$, or this limit is finite and $\lim_{u\to\infty}\partial_{uv}W(u,v)$ exists and is finite; the same holds with the roles of $u$ and $v$ exchanged.
 
 **Theorem (boundedness).** If the reactions admit an LLF, then there is $B>0$ such that $\|(u_i(t),v_i(t))\|\le B$ for every compartment $i$ and all $t\ge0$. In particular, solutions exist globally.

@@ -12,13 +12,15 @@ $$\partial_t g_u = \Delta g_u - \Big[\sum_{x\in E}\int_{\mathcal{X}} \beta\big(y
 
 $$\partial_t g_c = \Delta_y g_c + \Big[\sum_{x\in E}\beta\big(y,x,\textstyle\int g_v,z\big)g_v(x,z)\Big]g_u - \Big[\sum_{x\in E}\eta(y,x,z)\Big]g_c,$$
 
-with Neumann boundary conditions on $\partial D$. For $\lambda \in (0,1)$, again with $\gamma \equiv 0$, the vectors homogenize and the virus density satisfies a closed integro-differential equation with averaged acquisition and deposition rates.
+with Neumann boundary conditions on $\partial D$.
 
 **Proposition (local persistence).** For the $\gamma \equiv 0$ limit system above, let $R(x,z) = (1-\mu)b(x,z) - d(z) - \int_D \beta(y,x,z)\,dy$. If $g_v(0,x,z) > 0$ and $R(x,z) > 0$, then $\liminf_{t\to\infty} g_v(t,x,z) > 0$: trait $z$ persists on plant $x$ in the deterministic limit.
 
 ## Expansion
 
 Almost-sure extinction of the finite stochastic system comes from logistic competition: the virus load on each plant is dominated by a subcritical-at-high-density birth–death process, and with finitely many plants and bounded rates the absorbing state is reached with probability one, so persistence is a large-$K$ (quasi-stationary) phenomenon. The limit follows from martingale problems for the rescaled measure-valued process, tightness via moment bounds on the total mass, and uniqueness for the limiting system; when $\lambda<1$ the vectors move on a faster time scale and Kurtz's averaging theorem replaces their configuration by its equilibrium. The persistence criterion compares the per-capita growth of trait $z$ at low density, $(1-\mu)b - d$, with the maximal loss rate to vectors.
+
+The source also treats $\lambda \in (0,1)$ (still with $\gamma \equiv 0$), where the vector equations become elliptic (stationary in time) and the virus density solves a closed system with averaged acquisition and deposition rates; that regime is not part of this statement.
 
 ## Sources
 

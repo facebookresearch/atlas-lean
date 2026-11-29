@@ -5,12 +5,14 @@
 **Theorem.**
 
 1. The down-set graph of a finite poset $(P,<)$ is a directed acyclic graph with unique root $\emptyset$ and unique leaf $P$, and its root-to-leaf paths are in bijection with the linear extensions of $<$.
-2. *(No false negatives.)* If the model admits a domain-wall trajectory, that is, one of a system compatible with the model that is extrema-pattern-matchable with respect to the cubical decomposition (Definitions 3.5–3.6 of the source), whose sequence of extremal events is a linear extension of $P$, then some root-to-leaf path of the pattern graph matches some path of the search graph under the extremal-event matching relation. Hence, if no matching pair of paths exists, the model (at that parameter region) is rejected by the data.
-3. Whether such matching paths exist can be decided in polynomial time, by reachability in the product (alignment) graph, which can be built in $O(|V||V'| + |E||E'|)$ time; for posets whose incomparability graph is chordal with maximum antichain size $d$, the down-set graph has at most $2^d|P|$ vertices.
+2. *(Alignment.)* Let $G = (V, E, \Sigma, \ell)$ and $G' = (V', E', \Sigma', \ell')$ be finite labeled directed graphs ($\ell : V \cup E \to \Sigma$, likewise $\ell'$), and let $\sim$ be a relation between $\Sigma$ and $\Sigma'$ whose membership can be checked in constant time. A path $p = (v_1, \dots, v_n)$ of $G$ *matches* a path $p' = (v'_1, \dots, v'_m)$ of $G'$ if $n = m$ and the label sequences $(\ell(v_1), \ell(v_1v_2), \ell(v_2), \dots, \ell(v_n))$ and $(\ell'(v'_1), \ell'(v'_1v'_2), \dots, \ell'(v'_n))$ match entrywise. For given $s, t \in V$ and $s', t' \in V'$, whether some path of $G$ from $s$ to $t$ matches some path of $G'$ from $s'$ to $t'$ can be decided in polynomial time, by reachability in a product (alignment) graph that can be built in $O(|V||V'| + |E||E'|)$ time; the same holds when $s', t'$ range over all of $V'$.
+3. If the incomparability graph of $P$ is chordal and its maximum antichain has size $d$, the down-set graph has at most $2^d|P|$ vertices.
 
 ## Expansion
 
 The search graph is a conservative combinatorial model: it contains every possible order of wall crossings, so failure to embed even one ordering of the observed extrema is a proof that no parameter in the region can reproduce the qualitative shape of the data. Matching reduces to a graph alignment problem, solved by searching for a path in the product of the two labeled graphs. Applied to the yeast cell-cycle regulatory network, this rejects large parts of parameter space and some candidate wiring diagrams, without simulating any ODE.
+
+Item 2 is what the source applies to pattern graphs and search graphs, with its *extremal-event matching relation* on their labels. Its no-false-negatives theorem says that if a system compatible with the model, extrema-pattern-matchable with respect to the cubical decomposition (its Definitions 3.5–3.6), has a domain-wall trajectory whose sequence of extremal events is a linear extension of $P$, then some root-to-leaf path of the pattern graph matches some path of the search graph; so if no matching pair exists, the model is rejected at that parameter region. That theorem needs the source's constructions of the two labeled graphs and is not part of this statement.
 
 ## Sources
 

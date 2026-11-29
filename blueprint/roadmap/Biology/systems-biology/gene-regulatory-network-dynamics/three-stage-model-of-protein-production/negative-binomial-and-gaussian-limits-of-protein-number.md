@@ -12,8 +12,6 @@ Consider the three-stage gene expression model with a constitutively active gene
 
     $$\frac{P - \mathbb{E}(P)}{\sqrt{\mathbb{E}(P)}} \Longrightarrow \mathcal{N}\bigl(0, \sigma^2\bigr), \qquad \sigma^2 = 1 + \frac{k_P}{\gamma_M}.$$
 
-With exponential protein lifetimes, the gene always active, and general mRNA lifetime and elongation-time distributions, the mRNA lifetime $L_1$ having $\mathbb E(L_1^3) < \infty$, the same scaling still gives a Gaussian limit for $\sqrt{\gamma_P}\,(P - \mathbb{E}(P))$, but the limiting variance then depends on the distribution of protein elongation times.
-
 ## Depends on
 
 - [Moments and Fano factors of the three-stage gene expression model](moments-and-fano-factors-of-the-three-stage-gene-expression-model.md)
@@ -21,6 +19,8 @@ With exponential protein lifetimes, the gene always active, and general mRNA lif
 ## Expansion
 
 At equilibrium the protein count is a functional of a marked Poisson process of mRNA births, which gives an explicit generating function for $P$. Each short-lived mRNA emits a geometric burst of proteins with mean $a$, and bursts arrive at rate $k_M$ and decay at rate $\gamma_P$, which produces the negative binomial law. When proteins live long, $P$ sums many weakly dependent bursts, and a Laplace-transform expansion of the Poisson representation gives the Gaussian limit with the burst-inflated variance.
+
+The source's Section 6 extends the Gaussian limit to a model with general mRNA lifetimes (with finite third moment) and random protein elongation times: $\sqrt{\gamma_P}\,(P - \mathbb E(P))$ is again asymptotically Gaussian, with a variance that depends on the elongation-time distribution. That model is not part of this statement.
 
 ## Sources
 

@@ -12,7 +12,7 @@ is nonzero and all its monomials have coefficients of one sign.
 
 **Theorem.** The following are equivalent:
 
-1. $A$ is $Z$-injective over all strictly monotonic kinetics $\mathcal{K}(Z)$, i.e. $AK(a) \ne AK(b)$ for every $K \in \mathcal{K}(Z)$ and every pair of distinct stoichiometrically compatible concentration vectors that are non-overlapping with respect to $Z$;
+1. $A$ is $Z$-injective over all strictly monotonic kinetics $\mathcal{K}(Z)$, i.e. $AK(a) \ne AK(b)$ for every $K \in \mathcal{K}(Z)$ and every pair of distinct stoichiometrically compatible concentration vectors $a, b \in \mathbb R^n_{\ge0}$ that are *non-overlapping* with respect to $Z$, meaning that $z_j^+ \not\subseteq \operatorname{supp}(a)$ implies $z_j^+ \subseteq \operatorname{supp}(b)$ for every reaction $j$ (in particular any pair with $a$ or $b$ positive);
 2. $A$ is $Z$-injective over $\mathcal{K}^d(Z)$;
 3. $A$ is injective over the power-law kinetics $\mathcal{K}^g(Z)$;
 4. $Z$ is A-SNS.
