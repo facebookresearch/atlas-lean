@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.HilbertSum
+public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.UnitalBound
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.OfFiniteGram
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.FiniteGram
 public import Mathlib.Tactic.FinCases
