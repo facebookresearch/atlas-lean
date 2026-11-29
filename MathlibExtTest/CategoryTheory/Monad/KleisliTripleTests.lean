@@ -38,46 +38,60 @@ example (x : Option Bool) : (partiality.extend (partiality.unit Bool)) x = x := 
 
 example (b : Bool) : (partiality.unit Bool ≫ partiality.extend second) b = second b := rfl
 
+example (g : partiality.obj Nat ⟶ Unit) :
+    partiality.unit Bool ≫ partiality.extend second ≫ g = second ≫ g := by simp
+
 example (x : Option (Option Bool)) :
     (partiality.extend first ≫ partiality.extend second) x =
       (partiality.extend (first ≫ partiality.extend second)) x := by
   cases x <;> rfl
 
 -- Compute expected identity and composition results in the base category independently.
-private lemma partialUnit (b : Bool) : partiality.unit Bool b = some b := rfl
+private lemma partial_unit (b : Bool) : partiality.unit Bool b = some b := rfl
 
 private def expected (x : Option Bool) : Option Nat :=
   match x with
   | some true => some 7
   | _ => none
 
-private lemma partialComposite (x : Option Bool) :
+private lemma partial_composite (x : Option Bool) :
     (first ≫ partiality.extend second) x = expected x := by
   cases x with
   | none => rfl
   | some b => cases b <;> rfl
 
+-- Compute the expected value of the arrow map before testing the induced monad.
+private lemma partial_map (x : Option Bool) :
+    (partiality.extend ((↾Bool.not : Bool ⟶ Bool) ≫ partiality.unit Bool)) x =
+      x.map Bool.not := by
+  cases x <;> rfl
+
+example : partiality.toMonad.obj Bool = Option Bool := partiality.toMonad_obj Bool
+
 private abbrev Partial (X : Type) : Kleisli partiality.toMonad := Kleisli.mk partiality.toMonad X
 
-example (b : Bool) : partiality.kleisliHomEquiv (Partial Bool) (Partial Bool) (𝟙 _) b = some b := by
+-- The Mathlib hom type uses the induced monad's object map, definitionally `partiality.obj`.
+example (b : Bool) : Kleisli.Hom.of (𝟙 (Partial Bool)) b = some b := by
   rw [partiality.kleisli_id_of]
-  exact partialUnit b
+  exact partial_unit b
 
 -- A client constructs genuine Mathlib Kleisli arrows and checks all three possible outcomes.
-private def firstArrow : Partial (Option Bool) ⟶ Partial Bool :=
-  (partiality.kleisliHomEquiv _ _).symm first
+private def firstArrow : Partial (Option Bool) ⟶ Partial Bool := Kleisli.Hom.mk first
 
-private def secondArrow : Partial Bool ⟶ Partial Nat :=
-  (partiality.kleisliHomEquiv _ _).symm second
+private def secondArrow : Partial Bool ⟶ Partial Nat := Kleisli.Hom.mk second
 
+example (x : Option Bool) : (firstArrow ≫ secondArrow).of x = expected x := by
+  rw [partiality.kleisli_comp_of]
+  exact partial_composite x
+
+-- The induced functor sends an ordinary function to its pointwise action on `Option`.
 example (x : Option Bool) :
-    partiality.kleisliHomEquiv (Partial (Option Bool)) (Partial Nat) (firstArrow ≫ secondArrow) x =
-      expected x := by
-  simp only [partiality.kleisli_comp_hom_equiv, firstArrow, secondArrow, Equiv.apply_symm_apply]
-  exact partialComposite x
+    (partiality.toMonad.map (↾Bool.not : Bool ⟶ Bool)) x = x.map Bool.not := by
+  rw [partiality.toMonad_map]
+  exact partial_map x
 
 example : partiality.HasMonoUnit := by
-  apply partiality.has_mono_unit_iff.mpr
+  apply partiality.hasMonoUnit_iff.mpr
   intro X
   apply (CategoryTheory.mono_iff_injective (partiality.unit X)).2
   intro x y h
@@ -101,11 +115,11 @@ private def constant : KleisliTriple (Type) where
 example : ¬ constant.HasMonoUnit := by
   intro h
   have h' := (CategoryTheory.mono_iff_injective (constant.unit Bool)).mp
-    (constant.has_mono_unit_iff.mp h Bool)
+    (constant.hasMonoUnit_iff.mp h Bool)
   exact Bool.false_ne_true (h' (a₁ := false) (a₂ := true) rfl)
 
 private abbrev ConstantBool : Kleisli constant.toMonad := Kleisli.mk constant.toMonad Bool
 
-example : constant.kleisliHomEquiv ConstantBool ConstantBool (𝟙 _) false = () := by
+example : Kleisli.Hom.of (𝟙 ConstantBool) false = () := by
   rw [constant.kleisli_id_of]
   rfl
