@@ -24,11 +24,10 @@ infinitely often.
 - [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
 - [Perfect powers](goldbach-euler-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
 
-## Digit and additive restrictions
+## Digit restrictions
 
 - [Integers avoiding a fixed decimal digit block](kempner-omitted-block.md), such as all integers with no digit $9$.
 - [Palindromes in any fixed base](palindrome-reciprocal-sum.md).
-- [Sets with no nontrivial three-term arithmetic progression](three-term-ap-free-reciprocal-sum.md).
 
 ## Background
 
