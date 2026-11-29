@@ -6,7 +6,9 @@ The **wiring diagram** has vertices $1,\dots,N$ and signed edges $j\to i$: a pos
 
 **Theorem (discrete bound; Veliz-Cuba et al., Theorem 4.1, due to Aracena for Boolean and Richard for multivalued networks).** If $P$ is a PFVS of the wiring diagram of $f$, then $f$ has at most $\prod_{i\in P}(m_i+1)$ fixed points; in the Boolean case at most $2^{|P|}$.
 
-**Theorem (continuous bound; Veliz-Cuba et al., Theorem 4.2).** Under the hypotheses of the steady-state correspondence theorem (uniform convergence of $\bar f^n$ on compact subsets of each region to a point of $[f(x)]$), for $n$ large enough the number of steady states in $K$ of $\bar x'=D(\bar f^n(\bar x)-\bar x)$ is at most $\prod_{i\in P}(m_i+1)$, where $P$ is a PFVS of the wiring diagram, and the exceptional set $[0,1]^N\setminus K$ can be made of arbitrarily small Lebesgue measure.
+**Theorem (continuous bound; Veliz-Cuba et al., Theorem 4.2).** Under both conditions of the steady-state correspondence theorem (uniform convergence of $\bar f^n$ on compact subsets of each region $[x]$ to a point of $[f(x)]$, and uniform convergence of the Jacobians $(\bar f^n)'$ to $0$ there), for $n$ large enough the number of steady states in $K$ of $\bar x'=D(\bar f^n(\bar x)-\bar x)$ is at most $\prod_{i\in P}(m_i+1)$, where $P$ is a PFVS of the wiring diagram, and the exceptional set $[0,1]^N\setminus K$ can be made of arbitrarily small Lebesgue measure.
+
+The source's Theorem 4.2 prints "Under the assumptions of Theorem 3.4 and for $n$ large enough, the number of steady states in $K$ of $\bar x'=D(\bar f^n(\bar x)-\bar x)$ is at most $\prod_{i\in P}(m_i+1)$". This page names both conditions of Theorem 3.4 because the bound fails under the first alone: for $N=1$, $m_1=1$, $k^1_1=1/2$, $f\equiv 0$ and $\bar f^n(x)=1/4+\operatorname{clamp}(x-1/4,-1/n,1/n)$, the wiring diagram has no edge, so $P=\emptyset$ and the bound is $1$, yet every $x$ with $|x-1/4|\le 1/n$ is a steady state in $K_0=[0,0.4]$.
 
 For example, a nine-variable Hill-type network whose positive loops all pass through a single node has at most $2$ steady states (all stable) in $K$ for large Hill exponents.
 
@@ -16,7 +18,7 @@ For example, a nine-variable Hill-type network whose positive loops all pass thr
 
 ## Proof sketch
 
-The correspondence theorem identifies the ODE steady states in $K$ bijectively with fixed points of $f$, so any combinatorial bound on fixed points of the multistate network transfers to the ODE. Positive feedback loops are necessary for multistationarity; once every such loop is cut by $P$, the values on $P$ determine a fixed point, giving the product bound.
+Under both conditions, the correspondence theorem identifies the ODE steady states in $K$ bijectively with fixed points of $f$, so any combinatorial bound on fixed points of the multistate network transfers to the ODE. Positive feedback loops are necessary for multistationarity; once every such loop is cut by $P$, the values on $P$ determine a fixed point, giving the product bound.
 
 ## Sources
 

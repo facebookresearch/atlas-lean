@@ -4,14 +4,16 @@
 
 $$\dot S = \mu(1-p) - \mu S - \beta SI, \qquad \dot I = \beta SI - (\nu + \mu)I, \qquad \dot p = k\Big(p(1-p)\big(\delta + \theta\beta SI - p\big) + \gamma(1-p)\Big),$$
 
-with $\delta \ge 0$ the normalised net payoff of vaccinating and $\theta > 0$ the weight of incidence information. Let $\mathcal{R}_0 = \beta/(\nu + \mu)$ and $p_c = 1 - 1/\mathcal{R}_0$.
+with $\delta \ge 0$ the normalised net payoff of vaccinating and $\theta > 0$ the weight of incidence information. Let $\mathcal{R}_0 = \beta/(\nu + \mu)$ and $p_c = 1 - 1/\mathcal{R}_0$, and assume $\mathcal{R}_0 > 1$, so that $p_c \in (0,1)$.
 
 **Equilibria.**
 - $E^P = (0, 0, 1)$ (all newborns vaccinated) is globally attractive if $\gamma > \bar\gamma = 1 - \delta$ and unstable if $\gamma < \bar\gamma$.
-- For $\gamma < \bar\gamma$ there is a second disease-free equilibrium $E^0 = (1 - p^0, 0, p^0)$ with $p^0 = \frac{\delta + \sqrt{\delta^2 + 4\gamma}}{2} < 1$; with $\gamma_c = p_c(p_c - \delta) < \bar\gamma$, $E^0$ is globally attractive if $\gamma > \gamma_c$ (i.e. $p^0 > p_c$) and unstable if $\gamma < \gamma_c$.
+- For $\gamma < \bar\gamma$ there is a second disease-free equilibrium $E^0 = (1 - p^0, 0, p^0)$ with $p^0 = \frac{\delta + \sqrt{\delta^2 + 4\gamma}}{2} < 1$; with $\gamma_c = p_c(p_c - \delta)$, which satisfies $\gamma_c < \bar\gamma$ whenever this case is nonempty (that is, $\delta < 1$), $E^0$ is globally attractive if $\gamma > \gamma_c$ (i.e. $p^0 > p_c$) and unstable if $\gamma < \gamma_c$.
 - For $\gamma < \gamma_c$ a unique endemic equilibrium appears by transcritical bifurcation:
 
 $$S^* = \frac{1}{\mathcal{R}_0}, \qquad I^* = \frac{\mu}{\nu + \mu}(p_c - p^*), \qquad p^* = \frac{\delta + \theta\mu p_c + \sqrt{(\delta + \theta\mu p_c)^2 + 4\gamma(1 + \theta\mu)}}{2(1 + \theta\mu)} .$$
+
+The source states these equilibrium results without restricting $\mathcal{R}_0$: it prints "$\gamma_c=p_c(p_c-\delta)<\bar\gamma$" and then "if $\gamma>\gamma_c$ (i.e. $p^0>p_c$), then $E^0$ is globally attractive \dots\ if $\gamma<\gamma_c$ (i.e. $p^0<p_c$), then $E^0$ is unstable", with $E^*$ as above. This page adds $\mathcal{R}_0 > 1$ because for $\mathcal{R}_0 < 1$ these statements are false. The equivalence $\gamma > \gamma_c \Leftrightarrow p^0 > p_c$ needs $p_c > 0$. With $\mathcal{R}_0 = 0.8$ ($p_c = -0.25$), $\delta = 0$ and $\gamma = 0.03$ we get $\gamma_c = 0.0625 > \gamma$, yet $p^0 = \sqrt{0.03} \approx 0.173$ and $E^0$ is locally asymptotically stable: its Jacobian has the eigenvalues $\beta(1-p^0) - (\nu+\mu) < 0$, $-\mu$ and $k(1-p^0)(\delta - 2p^0) < 0$. The printed $E^*$ would have $S^* = 1/\mathcal{R}_0 > 1$ and $I^* < 0$, so it does not exist. And $\gamma_c < \bar\gamma$ fails as well: $\mathcal{R}_0 = 0.4$ and $\delta = 0$ give $\gamma_c = 2.25 > \bar\gamma = 1$. For $\mathcal{R}_0 > 1$ one has $\gamma_c - \bar\gamma = (p_c - 1)(p_c + 1 - \delta)$, which is negative when $\delta < 1$.
 
 **Theorem.** Put $q_1 = \mu + \beta I^*$, $q_2 = (\nu + \mu)\beta I^*$, $q_3 = \gamma/p^* + p^*$ and
 
