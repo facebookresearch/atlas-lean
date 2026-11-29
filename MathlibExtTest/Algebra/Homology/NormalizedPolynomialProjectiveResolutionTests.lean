@@ -265,17 +265,17 @@ private theorem rawX_augmentation : ε₀.hom rawX = 0 := by
 
 -- A separate adjunction map detects the raw unit in the regular polynomial module.
 private def coefficientToRing : F.obj M ⟶ F.obj Z :=
-  ModuleCat.ofHom (X := F.obj M) (Y := F.obj Z) {
-    toFun := fun a => Polynomial.C (show k from a)
-   map_add' := fun a b => Polynomial.C.map_add (show k from a) (show k from b)
-    map_smul' := fun c a => by
-     change Polynomial.C (ConcreteCategory.hom ((F.obj M).smul c) a) =
-       ConcreteCategory.hom ((F.obj Z).smul c) (Polynomial.C (show k from a))
-      rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
-     change Polynomial.C (evaluation (Polynomial.C c) * (show k from a)) =
-       Polynomial.C c * Polynomial.C (show k from a)
-      have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C
-     rw [hc, Polynomial.C.map_mul] }
+  ModuleCat.ofHom (X := F.obj M) (Y := F.obj Z)
+    { toFun := fun a => Polynomial.C (show k from a)
+      map_add' := fun a b => Polynomial.C.map_add (show k from a) (show k from b)
+      map_smul' := fun c a => by
+        change Polynomial.C (ConcreteCategory.hom ((F.obj M).smul c) a) =
+          ConcreteCategory.hom ((F.obj Z).smul c) (Polynomial.C (show k from a))
+        rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
+        change Polynomial.C (evaluation (Polynomial.C c) * (show k from a)) =
+          Polynomial.C c * Polynomial.C (show k from a)
+        have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C
+        rw [hc, Polynomial.C.map_mul] }
 private def rawDecoder : P.left.obj (op ⦋0⦌) ⟶ Z :=
   (adj.homEquiv (F.obj M) Z).symm coefficientToRing
 private theorem rawDecoder_unit : rawDecoder.hom rawUnit = (1 : R) := by
