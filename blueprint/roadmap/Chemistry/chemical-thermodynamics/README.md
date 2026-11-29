@@ -14,3 +14,4 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Thermochemistry and Hess's law](thermochemistry-and-hess-s-law/README.md)
 - [Equilibrium-stage separations](equilibrium-stage-separations/README.md)
 - [Biochemical thermodynamics at specified pH and pMg](biochemical-transformed-thermodynamics/README.md)
+- [Quantum statistics and fluctuations](quantum-statistics-and-fluctuations/README.md)

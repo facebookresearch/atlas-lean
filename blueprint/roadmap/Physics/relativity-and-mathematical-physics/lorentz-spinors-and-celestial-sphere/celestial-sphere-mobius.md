@@ -30,3 +30,4 @@ A future-pointing null $k$ gives a positive semidefinite Hermitian $X(k)$ of ran
 
 - R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 1: Two-Spinor Calculus and Relativistic Fields*, Cambridge University Press, 1984, Chapter 1. https://doi.org/10.1017/CBO9780511564048
 - R. Penrose, "The apparent shape of a relativistically moving sphere", Proceedings of the Cambridge Philosophical Society 55 (1959), 137–139. https://doi.org/10.1017/S0305004100033776
+- B. Oblak, "From the Lorentz group to the celestial sphere", arXiv:1508.00920v3, Section 2.3.2, the theorem (2.22) (part 2) and Section 3 (the Möbius action, part 3). https://arxiv.org/abs/1508.00920v3

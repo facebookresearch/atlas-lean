@@ -35,3 +35,5 @@ For fixed $x$ the twistors incident with it form the two-dimensional subspace $V
 - R. Penrose, "Twistor algebra", Journal of Mathematical Physics 8 (1967), 345–366. https://doi.org/10.1063/1.1705200
 - R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 2: Spinor and Twistor Methods in Space-Time Geometry*, Cambridge University Press, 1986, Chapter 6. https://doi.org/10.1017/CBO9780511524486
 - S. A. Huggett and K. P. Tod, *An Introduction to Twistor Theory*, 2nd edition, London Mathematical Society Student Texts 4, Cambridge University Press, 1994. https://doi.org/10.1017/CBO9780511624018
+- M. Atiyah, M. Dunajski and L. J. Mason, "Twistor theory at fifty: from contour integrals to twistor strings", Proceedings of the Royal Society A 473 (2017), 20170530; arXiv:1704.07464v2, Section 2.1, eq. (2.7) (the incidence relation). https://doi.org/10.1098/rspa.2017.0530
+- M. Dunajski, "Twistor theory and differential equations", Journal of Physics A 42 (2009), 404004; arXiv:0902.0274v2, eq. (1.4). https://doi.org/10.1088/1751-8113/42/40/404004

@@ -36,4 +36,4 @@ Strict monotonicity and the limits of the mean particle number in $\mu$ are term
 ## Sources
 
 - A. Einstein, Quantentheorie des einatomigen idealen Gases. Zweite Abhandlung, *Sitzungsberichte der Preußischen Akademie der Wissenschaften, Physikalisch-mathematische Klasse* (1925) 3–14. English translation: Quantum Theory of the Monatomic Ideal Gas. Second Paper (1925), in D. K. Buchwald and T. Sauer (eds.), *The Essential Einstein: Scientific Writings*, Princeton University Press (2025) 354–368, [doi:10.1515/9780691272184-026](https://doi.org/10.1515/9780691272184-026).
-- R. M. Ziff, G. E. Uhlenbeck and M. Kac, The ideal Bose–Einstein gas, revisited, *Physics Reports* 32 (1977) 169–248, [doi:10.1016/0370-1573(77)90052-7](https://doi.org/10.1016/0370-1573(77)90052-7).
+- R. M. Ziff, G. E. Uhlenbeck and M. Kac, The ideal Bose–Einstein gas, revisited, *Physics Reports* 32 (1977) 169–248, [doi:10.1016/0370-1573(77)90052-7](https://doi.org/10.1016/0370-1573%2877%2990052-7).

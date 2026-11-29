@@ -11,11 +11,11 @@ Then:
 1. $\varepsilon_0(T)<kT<\varepsilon_{1/2}(T)$ for every $T>0$;
 2. as $T\to\infty$,
 
-$$\varepsilon_0(T)=kT-\frac{h\nu}2+\frac{(h\nu)^2}{12kT}+O(T^{-3}),\qquad \varepsilon_{1/2}(T)=kT+\frac{(h\nu)^2}{12kT}+O(T^{-3});$$
+    $$\varepsilon_0(T)=kT-\frac{h\nu}2+\frac{(h\nu)^2}{12kT}+O(T^{-3}),\qquad \varepsilon_{1/2}(T)=kT+\frac{(h\nu)^2}{12kT}+O(T^{-3});$$
 
 3. hence $\varepsilon_{1/2}(T)-kT\to0$ while $\varepsilon_0(T)-kT\to-h\nu/2$.
 
-Both functions have the same derivative in $T$, so for an oscillator of fixed frequency the zero-point energy is invisible in the heat capacity. Einstein and Stern applied the expansion to rotating molecules, whose frequency depends on their energy, where the offset does change the heat capacity, and compared the result with the rotational heat capacity of hydrogen.
+Both functions have the same derivative in $T$, so for an oscillator of fixed frequency the zero-point energy is invisible in the heat capacity.
 
 ## Depends on
 
@@ -28,6 +28,8 @@ None.
 ## Expansion
 
 Item 1: $x/(e^x-1)<1$ and $y\coth y>1$ for $x,y>0$. Item 2 follows from the Bernoulli series $x/(e^x-1)=1-x/2+x^2/12-x^4/720+O(x^6)$, multiplied by $kT$ and using $kTx^n=O(T^{1-n})$; adding $h\nu/2=kTx/2$ cancels the constant term.
+
+Einstein and Stern applied the expansion to rotating molecules, whose frequency depends on their energy, so that the offset does change the heat capacity, and compared the result with the rotational heat capacity of hydrogen; Milonni and Shih recount the argument.
 
 ## Sources
 

@@ -8,7 +8,7 @@ Precise statement. Let $(M, g)$ be a smooth, connected, time-oriented Lorentzian
 2. $R_{ab} k^a k^b \ge 0$ for every null vector $k$;
 3. $M$ contains a closed trapped surface: a compact spacelike submanifold $S$ of codimension two, without boundary, on which both future-directed null expansions $\theta_{+}$ and $\theta_{-}$ are negative everywhere.
 
-Then some future-directed null geodesic of $M$ is incomplete: it cannot be extended to all values of an affine parameter. More precisely, if $\theta_{\pm} \le -c < 0$ on $S$, some future-directed null geodesic orthogonal to $S$ does not extend to affine length $(n-2)/c$ from $S$, for the normalization of the null normals used to define $\theta_{\pm}$.
+Then some future-directed null geodesic of $M$ is incomplete: it cannot be extended to all values of an affine parameter. More precisely, if $\theta_{\pm} \le -c < 0$ on $S$, some future-directed null geodesic orthogonal to $S$ cannot be extended beyond affine parameter $(n-2)/c$, measured from $S$, for the normalization of the null normals used to define $\theta_{\pm}$.
 
 ## Depends on
 
@@ -27,3 +27,4 @@ This node is to be broken down. The argument: if every future null geodesic were
 - R. Penrose, "Gravitational collapse and space-time singularities", Physical Review Letters 14 (1965), 57–59. https://doi.org/10.1103/PhysRevLett.14.57
 - J. M. M. Senovilla and D. Garfinkle, "The 1965 Penrose singularity theorem", Classical and Quantum Gravity 32 (2015), 124008; arXiv:1410.5226v2. https://doi.org/10.1088/0264-9381/32/12/124008
 - S. W. Hawking and R. Penrose, "The singularities of gravitational collapse and cosmology", Proceedings of the Royal Society of London A 314 (1970), 529–548. https://doi.org/10.1098/rspa.1970.0021
+- E. Witten, "Light rays, singularities, and all that", Reviews of Modern Physics 92 (2020), 045004; arXiv:1901.03928v6, Sections 5.4–5.6 (the theorem and its quantitative form in $D$ dimensions). https://doi.org/10.1103/RevModPhys.92.045004

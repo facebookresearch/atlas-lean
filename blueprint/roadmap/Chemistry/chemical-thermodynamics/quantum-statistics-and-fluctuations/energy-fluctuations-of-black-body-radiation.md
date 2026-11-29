@@ -24,6 +24,10 @@ None.
 
 None.
 
+## Informally uses
+
+- [Heat capacity as energy variance over kT²](../canonical-ensemble-of-a-finite-system/heat-capacity-eq-energy-variance-div.md), the finite-system form of the fluctuation formula in the physical reading.
+
 ## Expansion
 
 With $x=h\nu/(kT)$ and $A=8\pi h\nu^3/c^3$, $kT^2\,\partial_T\rho=h\nu A\,e^x/(e^x-1)^2$, while $h\nu\rho+c^3\rho^2/(8\pi\nu^2)=h\nu A\,[(e^x-1)+1]/(e^x-1)^2$, using $Ac^3/(8\pi\nu^2)=h\nu$. The Wien and Rayleigh–Jeans identities are one-line derivatives. Per mode: the band holds $8\pi\nu^2V\Delta\nu/c^3$ modes, each with mean occupation $\bar n=1/(e^x-1)$, and the identity says the occupation variance is $\bar n+\bar n^2$. The canonical formula itself is $\partial_\beta\langle E\rangle=-\operatorname{Var}E$ with $\beta=1/(kT)$.

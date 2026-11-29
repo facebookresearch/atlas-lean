@@ -13,4 +13,3 @@ Thermodynamic states and balances of engineering systems, power and refrigeratio
 - [Thermal resistance of layers and films in series](thermal-resistance-of-layers-and-films-in-series/README.md)
 
 - [Coupled heat and moisture transport](coupled-heat-and-moisture-transport/README.md)
-- [Quantum statistics and fluctuations](quantum-statistics-and-fluctuations/README.md)

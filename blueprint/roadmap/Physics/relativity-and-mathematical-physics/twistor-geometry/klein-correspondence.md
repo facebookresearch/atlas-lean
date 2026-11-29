@@ -31,3 +31,4 @@ Allowing all lines of $\mathbb{PT}$, the Plücker embedding identifies the Grass
 - R. Penrose, "Twistor algebra", Journal of Mathematical Physics 8 (1967), 345–366. https://doi.org/10.1063/1.1705200
 - R. S. Ward and R. O. Wells, Jr., *Twistor Geometry and Field Theory*, Cambridge University Press, 1990, Chapter 1. https://doi.org/10.1017/CBO9780511524493
 - S. A. Huggett and K. P. Tod, *An Introduction to Twistor Theory*, 2nd edition, Cambridge University Press, 1994. https://doi.org/10.1017/CBO9780511624018
+- M. Atiyah, M. Dunajski and L. J. Mason, "Twistor theory at fifty: from contour integrals to twistor strings", Proceedings of the Royal Society A 473 (2017), 20170530; arXiv:1704.07464v2, Section 2.1 (lines, incidence and null separation). https://doi.org/10.1098/rspa.2017.0530
