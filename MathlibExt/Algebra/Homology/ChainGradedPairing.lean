@@ -29,7 +29,7 @@ noncomputable section
 
 universe v u
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace HomologicalComplex
 
@@ -167,7 +167,7 @@ lemma cycles_d_of_chainMap
     [K₁.HasHomology p] [K₂.HasHomology q] :
     ((K₁.iCycles p ⊗ₘ K₂.iCycles q) ≫ P.pair p q) ≫
       K₃.d (p + q) ((ComplexShape.down ℕ).next (p + q)) = 0 := by
-  letI : MonoidalPreadditive C := monoidalPreadditiveOfCurriedTensor (C := C)
+  let : MonoidalPreadditive C := monoidalPreadditiveOfCurriedTensor (C := C)
   rcases p with _ | p
   · rcases q with _ | q
     · simp [pair]
@@ -205,7 +205,7 @@ lemma left_factor_of_chainMap
     ∃ (i' : ℕ) (x : K₁.X (p + 1) ⊗ K₂.cycles q ⟶ K₃.X i'),
       (K₁.d (p + 1) p ⊗ₘ K₂.iCycles q) ≫ P.pair p q =
         x ≫ K₃.d i' (p + q) := by
-  letI : MonoidalPreadditive C := monoidalPreadditiveOfCurriedTensor (C := C)
+  let : MonoidalPreadditive C := monoidalPreadditiveOfCurriedTensor (C := C)
   refine ⟨(p + 1) + q,
     (𝟙 (K₁.X (p + 1)) ⊗ₘ K₂.iCycles q) ≫ P.pair (p + 1) q, ?_⟩
   have h₁ : (𝟙 (K₁.X (p + 1)) ⊗ₘ K₂.iCycles q) ≫
@@ -234,7 +234,7 @@ lemma right_factor_of_chainMap
     ∃ (i' : ℕ) (x : K₁.cycles p ⊗ K₂.X (q + 1) ⟶ K₃.X i'),
       (K₁.iCycles p ⊗ₘ K₂.d (q + 1) q) ≫ P.pair p q =
         x ≫ K₃.d i' (p + q) := by
-  letI : MonoidalPreadditive C := monoidalPreadditiveOfCurriedTensor (C := C)
+  let : MonoidalPreadditive C := monoidalPreadditiveOfCurriedTensor (C := C)
   refine ⟨p + (q + 1),
     ((-1 : ℤ) ^ p) •
       ((K₁.iCycles p ⊗ₘ 𝟙 (K₂.X (q + 1))) ≫ P.pair p (q + 1)), ?_⟩
