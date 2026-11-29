@@ -1,4 +1,16 @@
 # Genome rearrangements
 
-- [Double-cut-and-join distance formula](double-cut-and-join-distance-formula.md)
-- [Greedy breakpoint algorithm for sorting by reversals](greedy-breakpoint-bound-for-unsigned-sorting-by-reversals.md)
+Distances between genomes under rearrangement operations (signed and unsigned reversals, transpositions and double cut and join), the breakpoint, cycle and adjacency graphs that bound them, and algorithms that sort one genome into another.
+
+- [Approximation ratio for sorting by transpositions](approximation-ratio-for-sorting-by-transpositions.md)
+- [Collinear block detection](collinear-block-detection/README.md)
+- [Double-cut-and-join distance](double-cut-and-join-distance/README.md)
+- [Greedy sorting by reversals](greedy-sorting-by-reversals/README.md)
+- [Signed reversal distance](signed-reversal-distance/README.md)
+- [Sorting by transpositions](sorting-by-transpositions/README.md)
+- [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)
+- [Duplication–random loss model of genome rearrangement](duplication-random-loss-model-of-genome-rearrangement/README.md)
+- [Median and closest permutation problems](median-and-closest-permutation-problems/README.md)
+- [Permutation classes from genome rearrangement operations](permutation-classes-from-genome-rearrangement-operations/README.md)
+- [Sorting by prefix transpositions](sorting-by-prefix-transpositions/README.md)
+- [Topology of signed reversal distance](topology-of-signed-reversal-distance/README.md)

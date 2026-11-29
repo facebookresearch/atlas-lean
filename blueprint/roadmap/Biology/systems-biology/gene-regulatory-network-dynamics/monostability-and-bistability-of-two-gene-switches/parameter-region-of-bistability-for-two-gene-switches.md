@@ -24,7 +24,7 @@ and the bistable parameter region is its image under $G_1$. Explicit formulas ar
 ## Depends on
 
 - [$\gamma^{1/2}$-convexity criterion for at most bistability of two-gene switches](gamma-half-convexity-criterion-for-at-most-bistability.md)
-- [Hill repression function](../../genetic-toggle-switch/hill.md)
+- [Hill repression function](../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
 
 ## Expansion
 
