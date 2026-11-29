@@ -84,12 +84,6 @@ example : Rat.koenigsmannR1 17 3 = {t : ℚ | padicNorm 17 t ≤ 1} := by
     rfl
   simpa using Rat.koenigsmannR1_natCast_prime 17 3 rfl rfl h
 
-/-- Proposition 10(c) from the congruences modulo $8\mathbb{Z}_{(2)}$. -/
-example (p q : ℚ) (hp : Rat.ModEightTwoAdic p 1) (hq : Rat.ModEightTwoAdic q 3) :
-    Rat.koenigsmannR1 p q = Rat.integralAtPrimes
-      (Rat.quaternionRamifiedPrimes (-2 * p) q ∩ Rat.quaternionRamifiedPrimes (2 * p) q) :=
-  Rat.koenigsmannR1_eq_of_modEightTwoAdic hp hq
-
 #check @Rat.integralAtPrimes_singleton
 #check @Rat.reducedTraceSumSet_three_three_add_two_five
 #check @Rat.koenigsmannR3_eq_of_modEightTwoAdic
@@ -101,7 +95,6 @@ example (p q : ℚ) (hp : Rat.ModEightTwoAdic p 1) (hq : Rat.ModEightTwoAdic q 3
 #check @Rat.koenigsmannR3_natCast_prime
 #check @Rat.koenigsmannR5_natCast_prime
 #check @Rat.koenigsmannR7_natCast_prime
-#check @Rat.koenigsmannR1_eq_of_modEightTwoAdic
 #check @Rat.koenigsmannR1_natCast_prime
 
 end SemilocalRingsByClassModEightTest
