@@ -72,7 +72,8 @@ abbrev BkVPGInstance := ℕ × List (ℕ × ℕ)
 def Graph (i : BkVPGInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
 
-/-- Two grid points are neighbours on the grid: they differ by `1` in exactly one coordinate. -/
+/-- Two grid points of `ℕ × ℕ` are neighbours on the grid: they differ by `1` in one coordinate
+and agree in the other. -/
 def GridAdj (p q : ℕ × ℕ) : Prop :=
   (p.1 = q.1 ∧ (p.2 + 1 = q.2 ∨ q.2 + 1 = p.2)) ∨ (p.2 = q.2 ∧ (p.1 + 1 = q.1 ∨ q.1 + 1 = p.1))
 

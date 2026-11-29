@@ -83,7 +83,9 @@ def IsMultipleIntervalGraph (t : ℕ) {n : ℕ} (H : SimpleGraph (Fin n)) : Prop
       (H.Adj u v ↔
         ((⋃ j, Set.Icc (l u j) (r u j)) ∩ (⋃ j, Set.Icc (l v j) (r v j))).Nonempty)
 
-/-- The interval number of the graph is at most `t`: it is a `t`-interval graph. -/
+/-- The interval number of the graph is at most `t`: it is a `t`-interval graph. For `t = 0`,
+every vertex gets the empty union of no intervals, so exactly the instances whose graph has no
+edges are feasible. -/
 def IntervalNumberAtMostKFeasible (t : ℕ) (i : IntervalNumberAtMostKInstance) : Prop :=
   IsMultipleIntervalGraph t (Graph i)
 
