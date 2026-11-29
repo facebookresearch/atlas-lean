@@ -188,8 +188,12 @@ private theorem coefficientBaseChange_differential_word
     change coefficientBaseChangeEquiv R S L M n
         (s ⊗ₜ[R] (t • (exteriorPower.ιMulti R n (a ∘ i.succAbove) ⊗ₜ[R] ⁅a i, m⁆))) = _
     rw [hscalar, coefficientBaseChangeEquiv_tmul_ιMulti]
-    simpa only [LieAlgebra.ExtendScalars.bracket_tmul, one_mul, t, map_pow, map_neg,
-      map_one, TensorProduct.smul_tmul', smul_smul, mul_comm, Function.comp_apply]
+    have hremove : (fun j => (1 : S) ⊗ₜ[R] a (i.succAbove j)) =
+        (fun j => (1 : S) ⊗ₜ[R] a j) ∘ i.succAbove := by
+      funext j
+      rfl
+    simp only [LieAlgebra.ExtendScalars.bracket_tmul, one_mul, t, map_pow, map_neg,
+      map_one, TensorProduct.smul_tmul', smul_smul, mul_comm, hremove]
 
 /-- For `R → S`, an `R`-Lie algebra `L`, and a compatible left coefficient module
 `M`, the canonical degree identifications intertwine the actual coefficient
