@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.RodCutting
+import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework
 meta import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
 import Mathlib.Tactic
 
@@ -147,3 +148,8 @@ example : ((Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).memo
     Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod_time]
 
 end CslibTest
+
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.existsUnique_solution
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_time
+#check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution
