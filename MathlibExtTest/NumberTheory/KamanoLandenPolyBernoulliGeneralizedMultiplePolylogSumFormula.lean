@@ -31,4 +31,33 @@ example : ∑ c : Composition 2,
     generalizedMultiplePolylog testData (![1] + (3 : ℝ) • ![2]) ![0] [2] :=
   generalizedMultiplePolylog_sum_formula testData ![1] ![2] ![0] 3 2 (by decide)
 
+-- Independent coefficient checks for the `k = 2` case above, computed from the definitions
+-- rather than from the sum formula. In `testData` the form series of `g₁` is the constant `1`,
+-- so the coefficient of `X` is the weight of the last recursion step: `β = 1` for `[2]`,
+-- `γ = 2` for `[1, 1]`, and `1 + 3 • 2 = 7` for the singleton with combined weight.
+example : PowerSeries.coeff 1 (generalizedMultiplePolylog testData ![1] ![2] [2]) = 1 := by
+  have h2 : testData.polylogRev ![1] ![2] [2] =
+      integralDivX (testData.formSeries ![1] * testData.polylogRev ![1] ![2] [1]) :=
+    LandenData.polylogRev.eq_5 _ _ _ 0 []
+  rw [generalizedMultiplePolylog, List.reverse_singleton, h2, LandenData.polylogRev.eq_3]
+  simp [integralDivX, LandenData.formSeries, landenFormSeries, linearFractionalPoleSeries,
+    PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
+
+example : PowerSeries.coeff 1 (generalizedMultiplePolylog testData ![1] ![2] [1, 1]) = 2 := by
+  rw [generalizedMultiplePolylog, show ([1, 1] : List ℕ).reverse = [1, 1] from rfl,
+    LandenData.polylogRev.eq_4, LandenData.polylogRev.eq_3]
+  simp [integralDivX, LandenData.formSeries, landenFormSeries, linearFractionalPoleSeries,
+    PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
+
+example : PowerSeries.coeff 1
+    (generalizedMultiplePolylog testData (![1] + (3 : ℝ) • ![2]) ![0] [2]) = 7 := by
+  have h2 : testData.polylogRev (![1] + (3 : ℝ) • ![2]) ![0] [2] =
+      integralDivX (testData.formSeries (![1] + (3 : ℝ) • ![2]) *
+        testData.polylogRev (![1] + (3 : ℝ) • ![2]) ![0] [1]) :=
+    LandenData.polylogRev.eq_5 _ _ _ 0 []
+  rw [generalizedMultiplePolylog, List.reverse_singleton, h2, LandenData.polylogRev.eq_3]
+  simp [integralDivX, LandenData.formSeries, landenFormSeries, linearFractionalPoleSeries,
+    PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
+  norm_num
+
 end MathlibExtTest.NumberTheory.KamanoLandenPolyBernoulliGeneralizedMultiplePolylogSumFormula

@@ -407,6 +407,12 @@ $k_1 + \dots + k_r = k$) and $d(\mathbf{k}) = r$ is the depth of $\mathbf{k}$.
 The paper takes $\mu$ an indeterminate; both sides are polynomials in $\mu$, so this
 is equivalent.
 
+The paper also assumes $s \ge 1$ and that every matrix $g_0, g_1, \dots, g_s$ lies in
+$GL_2(\mathbb{R})$. `LandenData` imposes neither condition: it allows $s = 0$ and singular
+matrices, and its series reads a summand with zero numerator and zero denominator as $0$. The
+theorem holds for all such data, and the paper's formula is its restriction to data with
+$s \ge 1$ and every $g_i$ in $GL_2(\mathbb{R})$.
+
 Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
 Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Proposition 1,
 Identity (7). -/
