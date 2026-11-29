@@ -12,7 +12,6 @@ public import MathlibExt.NumberTheory.Padics.AxSenLemma
 public import MathlibExt.Analysis.Normed.Field.SpectralNormAlgEquiv
 public import Mathlib.Analysis.Normed.Algebra.Ultra
 public import Mathlib.Analysis.Normed.Group.Uniform
-public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 public import Mathlib.Topology.MetricSpace.Completion
