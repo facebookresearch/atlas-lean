@@ -90,8 +90,9 @@ private theorem card_ramificationGroup_eq (π : G →* Q) [IsGaloisGroup π.ker 
     ← Ideal.map_ramificationGroup_subgroup,
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
 
+omit [Finite Q] in
 /-- **Transitivity of the Herbrand functions** (Fontaine–Ouyang, Proposition 1.72). In the setting
-of `map_ramificationGroup_eq_ramificationGroup_herbrandFunction`, with `Q` finite,
+of `map_ramificationGroup_eq_ramificationGroup_herbrandFunction`,
 `φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}` on `ℝ`, where `φ_{L/K} = Ideal.herbrandFunction G 𝔪_B`,
 `φ_{K'/K} = Ideal.herbrandFunction Q 𝔪_C` and `φ_{L/K'} = Ideal.herbrandFunction π.ker 𝔪_B`. -/
 theorem herbrandFunction_eq_comp (π : G →* Q) [IsGaloisGroup π.ker C B]
@@ -101,6 +102,7 @@ theorem herbrandFunction_eq_comp (π : G →* Q) [IsGaloisGroup π.ker C B]
     Ideal.herbrandFunction G (maximalIdeal B) =
       Ideal.herbrandFunction Q (maximalIdeal C) ∘
         Ideal.herbrandFunction π.ker (maximalIdeal B) := by
+  have : Finite Q := Finite.of_surjective π hsurj
   set φH := Ideal.herbrandFunction π.ker (maximalIdeal B) with hφH
   set φQ := Ideal.herbrandFunction Q (maximalIdeal C) with hφQ
   have hcard := card_ramificationGroup_eq π hπ hsurj hx hy
@@ -191,13 +193,11 @@ theorem map_upperRamificationGroup_eq (π : G →* Q) [IsGaloisGroup π.ker C B]
     Ideal.herbrandFunction_herbrandPsi]
 
 /-- **Transitivity of the Herbrand functions** (Fontaine–Ouyang, §1.3.3, p. 28, Proposition 1.72:
-`Φ_{L/K} = Φ_{K'/K} ∘ Φ_{L/K'}` and `Ψ_{L/K} = Ψ_{L/K'} ∘ Ψ_{K'/K}`). For a finite Galois
-extension `L / K` and a Galois subextension `K' / K`, in the setting of
-`herbrandFunction_eq_comp` (`B` and `C` the discrete valuation rings of `L` and `K'`, `G` acting on
-`B`, `π : G →* Q` onto with kernel `Gal(L / K')`), the Herbrand functions satisfy
-`φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}` and their inverses `ψ_{L/K} = ψ_{L/K'} ∘ ψ_{K'/K}`, on all of `ℝ`,
-where `φ_{L/K}`, `φ_{K'/K}`, `φ_{L/K'}` are `Ideal.herbrandFunction` of `G` and `π.ker` at `𝔪_B`
-and of `Q` at `𝔪_C`, and the `ψ` are `Ideal.herbrandPsi`. -/
+`Φ_{L/K} = Φ_{K'/K} ∘ Φ_{L/K'}` and `Ψ_{L/K} = Ψ_{L/K'} ∘ Ψ_{K'/K}`). In the setting of
+`herbrandFunction_eq_comp`, `φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}` and `ψ_{L/K} = ψ_{L/K'} ∘ ψ_{K'/K}`
+on `ℝ`, where `φ_{L/K} = Ideal.herbrandFunction G 𝔪_B`, `φ_{K'/K} = Ideal.herbrandFunction Q 𝔪_C`,
+`φ_{L/K'} = Ideal.herbrandFunction π.ker 𝔪_B`, and the `ψ` are the corresponding
+`Ideal.herbrandPsi`. -/
 theorem herbrand_transitivity_properties (π : G →* Q) [IsGaloisGroup π.ker C B]
     (hπ : ∀ (s : G) (c : C), algebraMap C B (π s • c) = s • algebraMap C B c)
     (hsurj : Function.Surjective π)
