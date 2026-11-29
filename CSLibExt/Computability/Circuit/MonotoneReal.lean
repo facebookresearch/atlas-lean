@@ -20,6 +20,9 @@ threshold: the output is true at or above that threshold. Haken and Cook instead
 Boolean-valued final gate. Evaluation is monotone in the input bits. Substituting minimum and
 maximum for binary AND and OR gives a circuit of the same size with threshold $1$.
 
+With no inputs there is no circuit: neither a first gate nor a designated output wire can be
+supplied.
+
 ## References
 
 * Armin Haken and Stephen A. Cook, *An Exponential Lower Bound for the Size of Monotone Real
@@ -37,8 +40,7 @@ namespace Cslib.Circuits
 /-- **Monotone real circuit.** A finite acyclic circuit with $n$ input wires, one designated
 output wire, and a real threshold. Its gates compute arbitrary coordinatewise nondecreasing maps
 $\mathbb R^2 \to \mathbb R$. Each gate reads two input or earlier gate wires, with repetitions
-allowed. The designated output wire may itself be an input. With no inputs there is no circuit,
-because neither a first gate nor an output wire can be supplied.
+allowed. The designated output wire may itself be an input.
 
 For evaluation on Boolean inputs, `MonotoneRealCircuit.apply_eq_true_iff` gives the inclusive
 threshold rule on the $0/1$ encoding. -/
@@ -155,7 +157,7 @@ private theorem liftBooleanProgram {n k : ℕ} (p : Program Boolean.signature n 
 /-- **Binary monotone Boolean circuits as monotone real circuits.** For a single-output CSLib
 Boolean circuit whose every gate is binary AND or binary OR, there is a monotone real circuit
 with the same gate count and threshold $1$ that agrees with its output on every Boolean input. -/
-theorem exists_of_boolean {n : ℕ} (c : Circuit Boolean.signature n 1)
+theorem exists_of_and_or {n : ℕ} (c : Circuit Boolean.signature n 1)
     (h : ∀ i, (c.program.lines i).op = .and ∨ (c.program.lines i).op = .or) :
     ∃ d : MonotoneRealCircuit n, d.circuit.size = c.size ∧ d.threshold = 1 ∧
       ∀ x, d x = c.eval Boolean.interpretation x 0 := by
