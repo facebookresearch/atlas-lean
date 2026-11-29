@@ -14,7 +14,7 @@ public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.GFPFibSumChoose
@@ -109,22 +109,11 @@ private theorem webb_parberry_scaled (n : ℕ) :
         rw [hpow, hz2, add_mul, mul_assoc (ι (2 : ℤ[X])) z, ← pow_succ',
           QuadraticAlgebra.im_add, himul, himul]
 
-private theorem coeff_rescale (p : ℤ[X]) (a : ℤ) (m : ℕ) :
-    (p.comp (C a * X)).coeff m = a ^ m * p.coeff m := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [add_comp, coeff_add, hp, hq, mul_add]
-  | monomial k b =>
-    rw [← C_mul_X_pow_eq_monomial]
-    simp only [mul_comp, C_comp, pow_comp, X_comp, mul_pow, ← C_pow, coeff_C_mul, coeff_X_pow]
-    split_ifs with h
-    · subst m; simp [mul_comm]
-    · simp
-
 private theorem coeff_four (j m : ℕ) :
     (((4 : ℤ[X]) * X + 1) ^ j).coeff m = (4 : ℤ) ^ m * (j.choose m : ℤ) := by
-  have h := coeff_rescale ((X + 1 : ℤ[X]) ^ j) 4 m
+  have h := comp_C_mul_X_coeff (p := (X + 1 : ℤ[X]) ^ j) (r := (4 : ℤ)) (n := m)
   rw [pow_comp, add_comp, X_comp, one_comp, coeff_X_add_one_pow ℤ] at h
-  simpa only [map_ofNat] using h
+  simpa only [map_ofNat] using h.trans (mul_comm _ _)
 
 private theorem webb_parberry_of_polynomial {m n : ℕ} (hmn : m < n)
     (hpoly : (2 : ℤ[X]) ^ (n - 1) * generalizedFibonacciPolynomial 0 1 1 X n =
