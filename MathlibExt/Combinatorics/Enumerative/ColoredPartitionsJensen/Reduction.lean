@@ -25,14 +25,15 @@ The log-ratio expansion only looks at `j = 0, …, d`, and on those points every
 polynomial of degree `≤ d` in `j` (Gregory–Newton). So it holds with **zero** interpolation
 error as soon as the forward differences of `L n = log α(n)` have the right sizes:
 
-* `hasLogRatioExpansion_of_fwdDiff`: `δ → 0`, `δ > 0` eventually,
+* `hasLogRatioExpansion_of_fwdDiff`: for eventually positive `α`, `δ → 0`, `δ > 0` eventually,
   `Δ²L(n) + 2 δ(n)² = o(δ(n)²)` and `Δ^k L(n) = o(δ(n)^k)` for `3 ≤ k ≤ d` give
   `HasLogRatioExpansion α d` (`2 ≤ d`; `d ≤ 1` is `hasLogRatioExpansion_of_le_one`).
 * `exists_fwdDiff_iter_eq_iteratedDeriv`: `Δ^k f(x) = f^{(k)}(ξ)` for some
   `ξ ∈ [x, x + k]` (mean value form of the `k`-th difference), `f` of class `C^k` on `ℝ`.
-* `hasLogRatioExpansion_of_smooth_model`: if `log α(n) = Λ(n) + ε(n)` with
-  `|Λ^{(k)}(x)| ≤ C x^{β−k}` (`2 ≤ k ≤ d`), `Λ''(x) ≤ −c x^{β−2}`, `0 < β < 2`, and
-  `ε(n) = o(n^{(β−2)d/2})`, then `HasLogRatioExpansion α d`.
+* `hasLogRatioExpansion_of_smooth_model`: for `d ≥ 2`, eventually positive `α`, globally `C^d`
+  `Λ : ℝ → ℝ`, `0 < β < 2`, and `c > 0`, if `log α(n) = Λ(n) + ε(n)` with eventual derivative
+  bounds `|Λ^{(k)}(x)| ≤ C x^{β−k}` (`2 ≤ k ≤ d`), eventual curvature bound
+  `Λ''(x) ≤ −c x^{β−2}`, and `ε(n) = o(n^{(β−2)d/2})`, then `HasLogRatioExpansion α d`.
 -/
 
 open Polynomial Finset Filter Topology Asymptotics
