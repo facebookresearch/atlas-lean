@@ -65,33 +65,59 @@ theorem splitCycleLift_project (S : ShortComplex (CochainComplex C ℕ))
   exact (Category.assoc f (s n).s (S.g.f n)).trans
     ((congrArg (fun a => f ≫ a) h).trans (Category.comp_id f))
 
-set_option backward.isDefEq.respectTransparency false in
 theorem splitConnectingRepresentative_lift (S : ShortComplex (CochainComplex C ℕ))
     (s : ∀ n : ℕ, (S.map (eval C (.up ℕ) n)).Splitting)
     {Z : C} (n : ℕ) (f : Z ⟶ S.X₃.X n)
     (hf : f ≫ S.X₃.d n (n + 1) = 0) :
     splitConnectingRepresentative S s n f ≫ S.f.f (n + 1) =
       splitCycleLift S s n f ≫ S.X₂.d n (n + 1) := by
-  have hp : (splitCycleLift S s n f ≫ S.X₂.d n (n + 1)) ≫ S.g.f (n + 1) = 0 := by
-    rw [Category.assoc, ← S.g.comm, ← Category.assoc, splitCycleLift_project, hf]
+  let u : Z ⟶ S.X₂.X n := splitCycleLift S s n f
+  let x : Z ⟶ S.X₂.X (n + 1) := u ≫ S.X₂.d n (n + 1)
+  have hp : x ≫ S.g.f (n + 1) = 0 := by
+    calc
+      _ = u ≫ (S.X₂.d n (n + 1) ≫ S.g.f (n + 1)) := Category.assoc _ _ _
+      _ = u ≫ (S.g.f n ≫ S.X₃.d n (n + 1)) :=
+        congrArg (fun a : S.X₂.X n ⟶ S.X₃.X (n + 1) => u ≫ a)
+          (S.g.comm n (n + 1)).symm
+      _ = (u ≫ S.g.f n) ≫ S.X₃.d n (n + 1) := (Category.assoc _ _ _).symm
+      _ = f ≫ S.X₃.d n (n + 1) :=
+        congrArg (fun a : Z ⟶ S.X₃.X n => a ≫ S.X₃.d n (n + 1))
+          (splitCycleLift_project S s n f)
+      _ = 0 := hf
   have hr : (s (n + 1)).r ≫ S.f.f (n + 1) =
-      𝟙 _ - S.g.f (n + 1) ≫ (s (n + 1)).s := (s (n + 1)).r_f
-  change (splitCycleLift S s n f ≫ S.X₂.d n (n + 1) ≫ (s (n + 1)).r) ≫
-      S.f.f (n + 1) = _
-  rw [Category.assoc, Category.assoc, hr]
-  rw [Preadditive.comp_sub, Category.comp_id, Preadditive.comp_sub,
-    ← Category.assoc, ← Category.assoc, hp, zero_comp, sub_zero]
+      𝟙 (S.X₂.X (n + 1)) - S.g.f (n + 1) ≫ (s (n + 1)).s := (s (n + 1)).r_f
+  change (x ≫ (s (n + 1)).r) ≫ S.f.f (n + 1) = x
+  calc
+    _ = x ≫ ((s (n + 1)).r ≫ S.f.f (n + 1)) := Category.assoc _ _ _
+    _ = x ≫ (𝟙 (S.X₂.X (n + 1)) - S.g.f (n + 1) ≫ (s (n + 1)).s) :=
+      congrArg (fun a : S.X₂.X (n + 1) ⟶ S.X₂.X (n + 1) => x ≫ a) hr
+    _ = x - (x ≫ S.g.f (n + 1)) ≫ (s (n + 1)).s := by
+      simp only [Preadditive.comp_sub, Category.comp_id, Category.assoc]
+    _ = x := by rw [hp, zero_comp, sub_zero]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem splitConnectingRepresentative_cycle (S : ShortComplex (CochainComplex C ℕ))
     (s : ∀ n : ℕ, (S.map (eval C (.up ℕ) n)).Splitting)
     {Z : C} (n : ℕ) (f : Z ⟶ S.X₃.X n)
     (hf : f ≫ S.X₃.d n (n + 1) = 0) :
     splitConnectingRepresentative S s n f ≫ S.X₁.d (n + 1) (n + 2) = 0 := by
-  have : Mono (S.f.f (n + 2)) := (s (n + 2)).mono_f
-  apply (cancel_mono (S.f.f (n + 2))).mp
-  rw [zero_comp, Category.assoc, ← S.f.comm, ← Category.assoc,
-    splitConnectingRepresentative_lift S s n f hf, Category.assoc, S.X₂.d_comp_d, comp_zero]
+  have hmono : Mono (S.f.f (n + 2)) := (s (n + 2)).mono_f
+  have hz : (splitConnectingRepresentative S s n f) ≫
+      S.X₁.d (n + 1) (n + 2) ≫ S.f.f (n + 2) = 0 := by
+    calc
+      _ = (splitConnectingRepresentative S s n f) ≫
+          (S.f.f (n + 1) ≫ S.X₂.d (n + 1) (n + 2)) :=
+        congrArg (fun a : S.X₁.X (n + 1) ⟶ S.X₂.X (n + 2) =>
+          (splitConnectingRepresentative S s n f) ≫ a) (S.f.comm (n + 1) (n + 2)).symm
+      _ = ((splitConnectingRepresentative S s n f) ≫ S.f.f (n + 1)) ≫
+          S.X₂.d (n + 1) (n + 2) := (Category.assoc _ _ _).symm
+      _ = (splitCycleLift S s n f ≫ S.X₂.d n (n + 1)) ≫ S.X₂.d (n + 1) (n + 2) :=
+        congrArg (fun a : Z ⟶ S.X₂.X (n + 1) => a ≫ S.X₂.d (n + 1) (n + 2))
+          (splitConnectingRepresentative_lift S s n f hf)
+      _ = 0 := by
+        rw [Category.assoc, S.X₂.d_comp_d, comp_zero]
+  have hzero : (0 : Z ⟶ S.X₁.X (n + 2)) ≫ S.f.f (n + 2) = 0 := zero_comp
+  exact (cancel_mono (S.f.f (n + 2))).mp
+    ((Category.assoc _ _ _).trans (hz.trans hzero.symm))
 
 end HomologicalComplex
 
@@ -115,7 +141,6 @@ theorem splitDiagram_shortExact (S : ShortComplex (CochainComplex C ℕ))
   apply shortExact_of_degreewise_shortExact
   exact fun n => (s n).shortExact
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S=(A→B→D) a short complex of natural cochain complexes, split
 at every degree. Write rₙ:Bⁿ→Aⁿ and sₙ:Dⁿ→Bⁿ for the retraction and section of the degree-n
@@ -185,28 +210,56 @@ theorem cycleLift_project (S : ShortComplex (HomologicalComplex C c))
   exact (Category.assoc f (s i).s (S.g.f i)).trans
     ((congrArg (fun a => f ≫ a) h).trans (Category.comp_id f))
 
-set_option backward.isDefEq.respectTransparency false in
 theorem representative_lift (S : ShortComplex (HomologicalComplex C c))
     (s : ∀ i : ι, (S.map (eval C c i)).Splitting)
     {Z : C} (i j : ι) (f : Z ⟶ S.X₃.X i) (hf : f ≫ S.X₃.d i j = 0) :
     representative S s i j f ≫ S.f.f j = cycleLift S s i f ≫ S.X₂.d i j := by
-  have hp : (cycleLift S s i f ≫ S.X₂.d i j) ≫ S.g.f j = 0 := by
-    rw [Category.assoc, ← S.g.comm, ← Category.assoc, cycleLift_project, hf]
-  have hr : (s j).r ≫ S.f.f j = 𝟙 _ - S.g.f j ≫ (s j).s := (s j).r_f
-  change (cycleLift S s i f ≫ S.X₂.d i j ≫ (s j).r) ≫ S.f.f j = _
-  rw [Category.assoc, Category.assoc, hr]
-  rw [Preadditive.comp_sub, Category.comp_id, Preadditive.comp_sub,
-    ← Category.assoc, ← Category.assoc, hp, zero_comp, sub_zero]
+  let u : Z ⟶ S.X₂.X i := cycleLift S s i f
+  let x : Z ⟶ S.X₂.X j := u ≫ S.X₂.d i j
+  have hp : x ≫ S.g.f j = 0 := by
+    calc
+      _ = u ≫ (S.X₂.d i j ≫ S.g.f j) := Category.assoc _ _ _
+      _ = u ≫ (S.g.f i ≫ S.X₃.d i j) :=
+        congrArg (fun a : S.X₂.X i ⟶ S.X₃.X j => u ≫ a)
+          (S.g.comm i j).symm
+      _ = (u ≫ S.g.f i) ≫ S.X₃.d i j := (Category.assoc _ _ _).symm
+      _ = f ≫ S.X₃.d i j :=
+        congrArg (fun a : Z ⟶ S.X₃.X i => a ≫ S.X₃.d i j)
+          (cycleLift_project S s i f)
+      _ = 0 := hf
+  have hr : (s j).r ≫ S.f.f j =
+      𝟙 (S.X₂.X j) - S.g.f j ≫ (s j).s := (s j).r_f
+  change (x ≫ (s j).r) ≫ S.f.f j = x
+  calc
+    _ = x ≫ ((s j).r ≫ S.f.f j) := Category.assoc _ _ _
+    _ = x ≫ (𝟙 (S.X₂.X j) - S.g.f j ≫ (s j).s) :=
+      congrArg (fun a : S.X₂.X j ⟶ S.X₂.X j => x ≫ a) hr
+    _ = x - (x ≫ S.g.f j) ≫ (s j).s := by
+      simp only [Preadditive.comp_sub, Category.comp_id, Category.assoc]
+    _ = x := by rw [hp, zero_comp, sub_zero]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem representative_cycle (S : ShortComplex (HomologicalComplex C c))
     (s : ∀ i : ι, (S.map (eval C c i)).Splitting)
     {Z : C} (i j k : ι) (f : Z ⟶ S.X₃.X i) (hf : f ≫ S.X₃.d i j = 0) :
     representative S s i j f ≫ S.X₁.d j k = 0 := by
-  have : Mono (S.f.f k) := (s k).mono_f
-  apply (cancel_mono (S.f.f k)).mp
-  rw [zero_comp, Category.assoc, ← S.f.comm, ← Category.assoc,
-    representative_lift S s i j f hf, Category.assoc, S.X₂.d_comp_d, comp_zero]
+  have hmono : Mono (S.f.f k) := (s k).mono_f
+  have hz : (representative S s i j f) ≫
+      S.X₁.d j k ≫ S.f.f k = 0 := by
+    calc
+      _ = (representative S s i j f) ≫
+          (S.f.f j ≫ S.X₂.d j k) :=
+        congrArg (fun a : S.X₁.X j ⟶ S.X₂.X k =>
+          (representative S s i j f) ≫ a) (S.f.comm j k).symm
+      _ = ((representative S s i j f) ≫ S.f.f j) ≫
+          S.X₂.d j k := (Category.assoc _ _ _).symm
+      _ = (cycleLift S s i f ≫ S.X₂.d i j) ≫ S.X₂.d j k :=
+        congrArg (fun a : Z ⟶ S.X₂.X j => a ≫ S.X₂.d j k)
+          (representative_lift S s i j f hf)
+      _ = 0 := by
+        rw [Category.assoc, S.X₂.d_comp_d, comp_zero]
+  have hzero : (0 : Z ⟶ S.X₁.X k) ≫ S.f.f k = 0 := zero_comp
+  exact (cancel_mono (S.f.f k)).mp
+    ((Category.assoc _ _ _).trans (hz.trans hzero.symm))
 
 end HomologicalComplex.SplitBoundary
 
@@ -246,7 +299,6 @@ def middleCochain (S : ShortComplex (CochainComplex C ℤ))
     Cochain ((CochainComplex.singleFunctor C 0).obj Z) S.X₂ q :=
   Cochain.fromSingleMk (cycleLift S s q f) (zero_add _)
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S=(A→B→D) a short complex of integer cochain complexes, split
 degreewise with r_q:B^q→A^q and s_q:D^q→B^q. Fix Z, q∈ℤ and f:Z→D^q. Put u_q=f≫s_q and
@@ -292,7 +344,6 @@ namespace HomologicalComplex.SplitBoundary
 open CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S=(A→B→D) a short complex of integer cochain complexes, split
 degreewise with maps r_q:B^q→A^q and s_q:D^q→B^q. Fix an object Z, q∈ℤ and f:Z→D^q. Put
@@ -328,7 +379,6 @@ namespace HomologicalComplex.SplitBoundary
 open CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S=(A→B→D) a short complex of integer cochain complexes, split
 degreewise with maps r_q:B^q→A^q and s_q:D^q→B^q. Fix an object Z, q∈ℤ and f:Z→D^q. Put
@@ -368,7 +418,6 @@ namespace HomologicalComplex.SplitBoundary
 open CochainComplex.HomComplex
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory C]
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 Let C be an abelian category and S=(A→B→D) a short complex of integer cochain complexes, split
 degreewise with r_q:B^q→A^q and s_q:D^q→B^q. Fix Z, q∈ℤ and f:Z→D^q. Put u_q=f≫s_q and
