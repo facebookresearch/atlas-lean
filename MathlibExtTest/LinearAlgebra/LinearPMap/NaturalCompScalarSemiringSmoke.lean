@@ -99,9 +99,10 @@ example :
   unfold complexComposite
   rw [LinearPMap.naturalComp_apply (rho := sigma) complexOuter complexInner
       (1 + Complex.I, 0) hx hD hi]
+  change (Complex.I * ((1 + Complex.I) * sigma (1 + Complex.I)), (0 : ℂ)) =
+    (2 * Complex.I, 0)
   apply Prod.ext <;>
-    norm_num [complexInner, complexOuter, sigma, Complex.ext_iff,
-      Complex.mul_re, Complex.mul_im]
+    norm_num [sigma, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 private abbrev N := ℕ × ℕ
 private def NDomain : Submodule ℕ N := LinearMap.ker (LinearMap.snd ℕ ℕ ℕ)
@@ -155,6 +156,7 @@ example :
   have hi : scaleN 2 ⟨(5, 0), hD⟩ ∈ (scaleN 3).domain := rfl
   unfold naturalComposite
   rw [SemilinearPMap.naturalComp_apply (scaleN 3) (scaleN 2) (5, 0) hx hD hi]
-  norm_num [scaleN]
+  change ((3 * (2 * 5), 0) : ℕ × ℕ) = (30, 0)
+  norm_num
 
 end NaturalCompScalarSemiringSmoke
