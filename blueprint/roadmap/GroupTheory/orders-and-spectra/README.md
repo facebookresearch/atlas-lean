@@ -19,5 +19,6 @@ Arithmetic of finite groups through orders: cyclic numbers and groups of a given
 - [Solubility from many elements of one order](solubility-from-many-elements-of-one-order/README.md)
 - [Subgroups with all prime divisors of a simple group](subgroups-with-all-prime-divisors-of-a-simple-gr/README.md)
 - [Thompson's problem on groups of the same type](thompson-s-problem-on-groups-of-the-same-type/README.md)
+- [Sums of element orders](sums-of-element-orders/README.md)
 - [Totient sums of element orders](totient-sums-of-element-orders/README.md)
 - [The integer powers of a group element that equal the identity are the multiples of its order](element-order-divides-exponent.md)
