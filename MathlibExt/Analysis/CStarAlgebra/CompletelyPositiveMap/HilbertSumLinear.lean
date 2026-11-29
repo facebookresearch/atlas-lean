@@ -11,7 +11,7 @@ Author: @toskua
 -/
 module
 
-public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.UnitalBound
+public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Canonical
 public import MathlibExt.Analysis.CStarAlgebra.CStarMatrix.LpPositive
 public import MathlibExt.Analysis.CStarAlgebra.HilbertDirectSum
 

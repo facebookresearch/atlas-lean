@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.OfFiniteGram
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.HilbertSum
+public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.UnitalBound
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
