@@ -32,7 +32,7 @@ in `F` maps onto that of `A`; the former is formally unramified over `A` by Math
 
 ## References
 
-* J. S. Milne, *Algebraic Number Theory* (v3.08): footnote 10, p. 127; Remark 2.33(b), p. 36.
+* J. S. Milne, *Algebraic Number Theory* (v3.08): footnote 10, p. 127.
 -/
 
 @[expose] public section
