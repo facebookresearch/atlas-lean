@@ -1,5 +1,6 @@
 # Formally smooth domains of dimension one localize to DVRs
 
-Localizing a finitely presented formally smooth domain of Krull dimension at
-most one at a nonzero rational maximal ideal gives a discrete valuation
-ring.
+Let $k$ be a field and $R$ a domain that is a finitely presented, formally
+smooth $k$-algebra of Krull dimension at most one. If $\mathfrak{n}$ is a
+nonzero maximal ideal of $R$ such that $k \to R/\mathfrak{n}$ is surjective,
+then $R_{\mathfrak{n}}$ is a discrete valuation ring.
