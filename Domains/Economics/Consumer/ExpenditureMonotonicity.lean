@@ -26,9 +26,11 @@ strictly positive orthant. At fixed strictly positive prices it is nondecreasing
 strictly increasing on the attained levels at or above `u 0`, and zero at attained levels at or
 below `u 0`.
 
-The notes impose monotone, locally nonsatiated and strictly convex preferences and specify an
-exact utility target. Here the constraint is to reach at least the target; continuity on the
-orthant suffices, and strictness is limited to the attained levels at or above `u 0`.
+The notes assume a continuous utility representing weakly monotone, locally nonsatiated and
+strictly convex preferences, allow nonnegative prices, and specify an exact utility target.
+Here utility need only be continuous on the orthant, the constraint is to reach at least the
+target, and all prices must be strictly positive. With a zero price, expenditure need not be
+strictly increasing. Strict growth here is on attained levels at or above `u 0`.
 
 ## References
 
@@ -65,30 +67,29 @@ private theorem exists_minimizer {ι : Type*} [Fintype ι] {u : (ι → ℝ) →
     by_cases hyCost : p ⬝ᵥ y ≤ p ⬝ᵥ z
     · exact isMinOn_iff.mp hxMin y ⟨mem_nonnegBudgetSet.mpr ⟨hy, hyCost⟩, hyu⟩
     · exact hxBudget.2.trans (lt_of_not_ge hyCost).le
-  have hleast : IsLeast ((fun y => p ⬝ᵥ y) '' {y | y ∈ Ici 0 ∧ u z ≤ u y}) (p ⬝ᵥ x) :=
-    ⟨⟨x, ⟨hx, hxS.2⟩, rfl⟩, by
-      rintro _ ⟨y, ⟨hy, hyu⟩, rfl⟩
-      exact hmin y hy hyu⟩
-  have he : expenditure u (Ici 0) p (u z) = p ⬝ᵥ x := expenditure_eq_iff.mpr hleast.csInf_eq
+  have he : expenditure u (Ici 0) p (u z) = p ⬝ᵥ x := expenditure_eq_of_minimizer hx hxS.2 hmin
   exact ⟨x, hx, hxS.2, he, fun y hy hyu => he.trans_le (hmin y hy hyu)⟩
 
 /-- **Monotonicity of the expenditure function.** For finitely many goods, suppose `u` is
 continuous on the nonnegative orthant `X`. Let `e p v` be the real infimum of the costs `p ⬝ᵥ x`
 of bundles `x ∈ X` with `v ≤ u x`. For every strictly positive price vector `p` and attained
-utility `v ∈ u '' X`, a feasible bundle attains `e p v`. At each attained level, `e` is
-nondecreasing in coordinatewise prices on the strictly positive orthant. At each strictly
-positive price vector, `e` is nondecreasing on the attained levels, strictly increasing on
-attained levels at or above `u 0`, and zero on attained levels at or below `u 0`.
+utility `v ∈ u '' X`, there is a feasible bundle of least cost whose cost equals `e p v`. At each
+attained level, `e` is nondecreasing in coordinatewise prices on the strictly positive orthant.
+At each strictly positive price vector, `e` is nondecreasing on the attained levels, strictly
+increasing on attained levels at or above `u 0`, and zero on attained levels at or below `u 0`.
 
 Source: Susan Athey, *Handout on Consumer Theory*, MIT 14.121, Fall 1998, §V, Proposition 2(ii),
-p. 4, with an at-least utility constraint and no preference assumptions beyond continuity of `u`.
+p. 4. Unlike the notes, this result is stated at strictly positive prices, uses an at-least
+utility constraint, and needs only continuity on the orthant, not the weak monotonicity, local
+nonsatiation or strict convexity of preferences assumed there.
 -/
 theorem expenditure_monotonicity {ι : Type*} [Fintype ι] {u : (ι → ℝ) → ℝ}
     (hu : ContinuousOn u (Ici 0)) :
     let X : Set (ι → ℝ) := Ici 0
     let P : Set (ι → ℝ) := {p | ∀ i, 0 < p i}
     let e := expenditure u X
-    (∀ p ∈ P, ∀ v ∈ u '' X, ∃ x ∈ X, v ≤ u x ∧ e p v = p ⬝ᵥ x) ∧
+    (∀ p ∈ P, ∀ v ∈ u '' X, ∃ x ∈ X, v ≤ u x ∧
+      (∀ y ∈ X, v ≤ u y → p ⬝ᵥ x ≤ p ⬝ᵥ y) ∧ e p v = p ⬝ᵥ x) ∧
     (∀ v ∈ u '' X, MonotoneOn (fun p => e p v) P) ∧
     (∀ p ∈ P, MonotoneOn (e p) (u '' X)) ∧
     (∀ p ∈ P, StrictMonoOn (e p) ((u '' X) ∩ Ici (u 0))) ∧
@@ -96,8 +97,8 @@ theorem expenditure_monotonicity {ι : Type*} [Fintype ι] {u : (ι → ℝ) →
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro p hp v hv
-    obtain ⟨x, hx, hxu, he, _⟩ := exists_minimizer hu hp hv
-    exact ⟨x, hx, hxu, he⟩
+    obtain ⟨x, hx, hxu, he, hmin⟩ := exists_minimizer hu hp hv
+    exact ⟨x, hx, hxu, fun y hy hyu => he.symm.trans_le (hmin y hy hyu), he⟩
   · intro v hv p hp q hq hpq
     obtain ⟨x, hx, hxu, hqv, _⟩ := exists_minimizer hu hq hv
     obtain ⟨_, _, _, _, hpmin⟩ := exists_minimizer hu hp hv

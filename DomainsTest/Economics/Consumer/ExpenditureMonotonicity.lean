@@ -23,18 +23,23 @@ private abbrev bundle (t : ℝ) : Fin 1 → ℝ := fun _ => t
 private abbrev linearUtility (x : Fin 1 → ℝ) : ℝ := x 0
 private abbrev shiftedSquare (x : Fin 1 → ℝ) : ℝ := (x 0 - 1) ^ 2
 
+private theorem oneGoodCostMin (p t : ℝ) (hp : 0 ≤ p) :
+    ∀ y ∈ X, t ≤ linearUtility y → bundle p ⬝ᵥ bundle t ≤ bundle p ⬝ᵥ y := by
+  intro y _ hy
+  simpa only [dotProduct, Fin.sum_univ_one] using mul_le_mul_of_nonneg_left hy hp
+
 private theorem oneGoodExpenditure (p t : ℝ) (hp : 0 ≤ p) (ht : 0 ≤ t) :
     expenditure linearUtility X (bundle p) t = p * t := by
-  apply expenditure_eq_iff.mpr
-  apply IsLeast.csInf_eq
-  refine ⟨⟨bundle t, ⟨fun _ => ht, le_rfl⟩, by simp [dotProduct]⟩, ?_⟩
-  rintro _ ⟨x, ⟨_, hx⟩, rfl⟩
-  simpa only [dotProduct, Fin.sum_univ_one] using mul_le_mul_of_nonneg_left hx hp
+  calc
+    expenditure linearUtility X (bundle p) t = bundle p ⬝ᵥ bundle t :=
+      expenditure_eq_of_minimizer (fun _ => ht) le_rfl (oneGoodCostMin p t hp)
+    _ = p * t := by simp [dotProduct]
 
--- The exact cost at price 2 and utility 1 is attained by the bundle 1.
+-- The bundle 1 reaches the target, costs no more than any feasible bundle, and attains expenditure.
 example : bundle 1 ∈ X ∧ 1 ≤ linearUtility (bundle 1) ∧
+    (∀ y ∈ X, 1 ≤ linearUtility y → bundle 2 ⬝ᵥ bundle 1 ≤ bundle 2 ⬝ᵥ y) ∧
     expenditure linearUtility X (bundle 2) 1 = bundle 2 ⬝ᵥ bundle 1 := by
-  refine ⟨fun _ => zero_le_one, le_rfl, ?_⟩
+  refine ⟨fun _ => zero_le_one, le_rfl, oneGoodCostMin 2 1 (by norm_num), ?_⟩
   rw [oneGoodExpenditure 2 1 (by norm_num) zero_le_one]
   simp [dotProduct]
 
@@ -52,11 +57,13 @@ example : expenditure linearUtility X (bundle 2) 0 < expenditure linearUtility X
 
 private theorem oneGoodZeroCost {u : (Fin 1 → ℝ) → ℝ} {v : ℝ} (hv : v ≤ u 0) :
     expenditure u X (bundle 2) v = 0 := by
-  apply expenditure_eq_iff.mpr
-  apply IsLeast.csInf_eq
-  refine ⟨⟨0, ⟨mem_Ici.mpr le_rfl, hv⟩, dotProduct_zero _⟩, ?_⟩
-  rintro _ ⟨x, ⟨hx, _⟩, rfl⟩
-  exact dotProduct_nonneg_of_nonneg (fun _ => by norm_num) hx
+  calc
+    expenditure u X (bundle 2) v = bundle 2 ⬝ᵥ (0 : Fin 1 → ℝ) := by
+      apply expenditure_eq_of_minimizer (mem_Ici.mpr le_rfl) hv
+      intro y hy _
+      rw [dotProduct_zero]
+      exact dotProduct_nonneg_of_nonneg (fun _ => by norm_num) hy
+    _ = 0 := dotProduct_zero _
 
 -- Both 0 and 1 are attained; the zero bundle reaches 1, not the lower target exactly.
 -- Thus expenditure is constant (and hence nondecreasing) between these two targets.
@@ -77,6 +84,16 @@ example : (fun _ : Fin 1 → ℝ => (7 : ℝ)) '' X = {7} ∧
     exact mem_singleton 7
   · rintro rfl
     exact ⟨0, mem_Ici.mpr le_rfl, rfl⟩
+
+-- A client obtains a minimizing bundle and compares its cost with another feasible bundle.
+example : ∃ x ∈ X, 1 ≤ linearUtility x ∧
+    expenditure linearUtility X (bundle 2) 1 = bundle 2 ⬝ᵥ x ∧
+    bundle 2 ⬝ᵥ x ≤ bundle 2 ⬝ᵥ bundle 2 := by
+  have hcont : ContinuousOn linearUtility X := (continuous_apply 0).continuousOn
+  obtain ⟨hatt, _⟩ := expenditure_monotonicity hcont
+  obtain ⟨x, hx, hxu, hmin, he⟩ := hatt (bundle 2) (fun _ => by norm_num) 1
+    ⟨bundle 1, fun _ => zero_le_one, rfl⟩
+  exact ⟨x, hx, hxu, he, hmin (bundle 2) (fun _ => by norm_num) (by norm_num)⟩
 
 -- A client gets strict growth at positive prices just from continuity and attained levels.
 example : expenditure linearUtility X (bundle 2) 1 < expenditure linearUtility X (bundle 2) 2 := by
