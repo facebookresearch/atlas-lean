@@ -26,14 +26,14 @@ example (R : Type u) [CommRing R] (π : R) (X : Scheme.{u})
     (g : X ⟶ Spec (.of (Localization.Away π))) :
     Nonempty ((g ≫ Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away π)))).kaehler ≅
       g.kaehler) :=
-  ⟨g.kaehlerIsoOfFormallyUnramified⟩
+  ⟨Scheme.Hom.kaehlerIsoOfFormallyUnramified R g⟩
 
 /-- The same over the fraction field of a domain, which is a localization. -/
 example (R : Type u) [CommRing R] [IsDomain R] (X : Scheme.{u})
     (g : X ⟶ Spec (.of (FractionRing R))) :
     Nonempty ((g ≫ Spec.map (CommRingCat.ofHom (algebraMap R (FractionRing R)))).kaehler ≅
       g.kaehler) :=
-  ⟨g.kaehlerIsoOfFormallyUnramified⟩
+  ⟨Scheme.Hom.kaehlerIsoOfFormallyUnramified R g⟩
 
 /-- A derivation killing `R` kills a formally unramified `R`-algebra mapping to its source. -/
 example (R K B M : Type u) [CommRing R] [CommRing K] [Algebra R K]
@@ -42,5 +42,14 @@ example (R K B M : Type u) [CommRing R] [CommRing K] [Algebra R K]
     d (ψ a) = 0 :=
   Algebra.FormallyUnramified.map_eq_zero_of_leibniz ψ d.toLinearMap.toAddMonoidHom
     (fun a b ↦ by simp) hR a
+
+/-- The isomorphism is the canonical one: it sends `d s` to `d s`. -/
+example (R : Type u) [CommRing R] (π : R) (X : Scheme.{u})
+    (g : X ⟶ Spec (.of (Localization.Away π))) {U : X.Opens} (s : Γ(X, U)) :
+    (Scheme.Hom.kaehlerIsoOfFormallyUnramified R g).hom.val.app (Opposite.op U)
+      ((g ≫ Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away π)))).kaehlerDerivation.d
+        (X := Opposite.op U) s) =
+      g.kaehlerDerivation.d (X := Opposite.op U) s :=
+  Scheme.Hom.kaehlerIsoOfFormallyUnramified_hom_d R g s
 
 end MathlibExtTest.AlgebraicGeometry.KaehlerDifferentialFormallyUnramified
