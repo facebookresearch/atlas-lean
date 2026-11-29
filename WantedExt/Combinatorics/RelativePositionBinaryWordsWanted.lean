@@ -20,6 +20,7 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.Combinatorics.InfiniteWord.ThueMorse
 public import MathlibExt.Combinatorics.Words.AntitoneRelativePosition
+public import MathlibExt.Combinatorics.Words.BalancedPrefixPositions
 public import MathlibExt.Combinatorics.Words.BoundedRunPositions
 public import MathlibExt.Combinatorics.Words.ClonedWordPositions
 public import MathlibExt.Combinatorics.Words.EquilibriousWord
@@ -161,24 +162,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     (hu : u.length = 2 * k) :
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
-
-/-- **Prepending an equilibrious word shifts the position functions.** Let $u$ be a finite word
-over $\{a, b\}$ of length $2k$ that is equilibrious (it contains as many letters $a$ as letters
-$b$), and let $w$ be an infinite binary word in which both letters occur infinitely often. For a
-word $v$, write $p_{\alpha,v}(n)$ for the position (counted from $0$) of the $n$-th occurrence of
-the letter $\alpha$ in $v$, and $r_v(n) = p_{b,v}(n) - p_{a,v}(n)$. Then for every $n \ge 1$ the
-concatenation $uw$ satisfies $p_{a,uw}(n+k) = p_{a,w}(n) + 2k$, $p_{b,uw}(n+k) = p_{b,w}(n) + 2k$
-and $r_{uw}(n+k) = r_w(n)$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 22
-(`jis-2025-25.1.5-lem-22`). -/
-public theorem_wanted letterPosition_prepend_equilibrious (u : List Bool) {k : ℕ}
-    (hu : u.length = 2 * k) (hequi : IsEquilibriousWord (u.map fun x => if x then 0 else 1))
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (n : ℕ) (hn : 1 ≤ n) :
-    letterPosition (u ++ₛ w) true (n + k) = letterPosition w true n + 2 * k ∧
-      letterPosition (u ++ₛ w) false (n + k) = letterPosition w false n + 2 * k ∧
-      relativePosition (u ++ₛ w) (n + k) = relativePosition w n
 
 open Filter in
 /-- **Upper and lower densities of a letter from its position function.** Let $w$ be an infinite
