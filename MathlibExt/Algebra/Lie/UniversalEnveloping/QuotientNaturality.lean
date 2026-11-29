@@ -132,6 +132,7 @@ theorem envelopingQuotientEquiv_first_mk (f : M →ₗ⁅R,L⁆ N) (m : M) :
     (LieModuleEquiv.toUniversalEnvelopingLinearEquiv (LieModuleHom.quotKerEquivRange f))
         (envelopingQuotientEquiv f.ker (Submodule.Quotient.mk m)) =
       ⟨f m, (LieModuleHom.mem_range f (f m)).mpr ⟨m, rfl⟩⟩ := by
+  letI := LieModule.universalEnvelopingModule R L M
   apply Subtype.ext
   change (LieModuleHom.quotKerEquivRange f
     (envelopingQuotientEquiv f.ker (Submodule.Quotient.mk m)) : N) = f m
