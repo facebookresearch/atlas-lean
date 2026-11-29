@@ -4,13 +4,13 @@
 
 **Binary transitive reduction (BTR).** Given $G$ and a set $E_{\mathrm{critical}}\subseteq E$ of edges that must be kept, find $E'$ with $E_{\mathrm{critical}}\subseteq E'\subseteq E$ and $\mathrm{reachable}(E') = \mathrm{reachable}(E)$ minimizing $|E'|$. An edge is removable when an alternative pathway of the same sign connects its endpoints. With $w\equiv 1$ and $E_{\mathrm{critical}} = \emptyset$ this is the minimum equivalent digraph problem, so BTR is NP-hard.
 
-**Redundancy measure.** With $E_{\mathrm{critical}} = \emptyset$ and $E'$ an optimal BTR solution,
+**Redundancy measure.** For $E \neq \emptyset$, with $E_{\mathrm{critical}} = \emptyset$ and $E'$ an optimal BTR solution,
 
 $$
-\mathcal{R}_{\mathrm{new}} = 1 - \frac{|E'|}{|E|}\in[0,1),
+\mathcal{R}_{\mathrm{new}} = 1 - \frac{|E'|}{|E|}\in[0,1],
 $$
 
-larger values meaning more redundant networks. It depends on paths of arbitrary length, not only on local degree data: two graphs with identical in- and out-degree sequences can have $\mathcal{R}_{\mathrm{new}} = 0$ and $\mathcal{R}_{\mathrm{new}} = 3/11$, and the complete bipartite digraph $K_{n/2,n/2}$ (all edges directed one way) has average degree $n/2$ but $\mathcal{R}_{\mathrm{new}} = 0$.
+larger values meaning more redundant networks. If $G$ has no self-loops then $\mathcal{R}_{\mathrm{new}} < 1$, because each edge $(u,v)$ with $u \neq v$ forces a nonempty path from $u$ to $v$ in $E'$. With self-loops (autoregulation) the value $1$ occurs: for $E = \{(u,u)\}$ with sign $+1$ the empty path already gives $(u,u,1)$, so $E' = \emptyset$ and $\mathcal{R}_{\mathrm{new}} = 1$. The source states that the normalization "ensures that $0<\mathcal{R}_{\mathrm{new}}<1$"; this page writes $[0,1]$ because both endpoints are attained (the value $0$ by the examples below), and it excludes $E = \emptyset$, where the ratio is undefined. It depends on paths of arbitrary length, not only on local degree data: two graphs with identical in- and out-degree sequences can have $\mathcal{R}_{\mathrm{new}} = 0$ and $\mathcal{R}_{\mathrm{new}} = 3/11$, and the complete bipartite digraph $K_{n/2,n/2}$ (all edges directed one way) has average degree $n/2$ but $\mathcal{R}_{\mathrm{new}} = 0$.
 
 **Computation.** Every strongly connected component is either single-parity (between any two of its vertices, paths of exactly one parity exist) or multiple-parity (both parities exist). Exploiting this, a polynomial-time algorithm with worst-case time $O(n^3)$ returns a feasible $E'$ at most $3$ times the optimum size (a $3$-approximation).
 
