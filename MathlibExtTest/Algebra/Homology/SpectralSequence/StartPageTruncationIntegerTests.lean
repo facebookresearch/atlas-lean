@@ -12,15 +12,15 @@ Author: @toskua
 
 module
 
-import MathlibExt.Algebra.Homology.SpectralSequenceTruncation
+import MathlibExt.Algebra.Homology.SpectralSequence.Truncation
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 
 /-!
 # Nonzero integer maps through successive starting-page restrictions
 
-The sequence starts at−2 and has actual zero-differential integer pages with native
-homology successor data. Truncating first to−1 and then to3 keeps its page4 map sending
-1 to2. Direct truncation, the functor composite and page evaluation agree on this map.
+The sequence starts at −2 and has actual zero-differential integer pages with native
+homology successor data. Truncating first to −1 and then to 3 keeps its page 4 map sending
+1 to 2. Direct truncation, the functor composite and page evaluation agree on this map.
 -/
 
 noncomputable section
@@ -53,10 +53,10 @@ private abbrev α : S ⟶ S where
       CategoryTheory.Preadditive.add_comp, CategoryTheory.Preadditive.comp_add,
       Category.id_comp, Category.comp_id]
 
-private abbrev T₁ := S.truncate (-1) (by omega)
-private abbrev T₃ := S.truncate 3 (by omega)
-private abbrev a₁ := truncateMap α (-1) (by omega)
-private abbrev a₃ := truncateMap α 3 (by omega)
+private abbrev T₁ := S.truncate (-1)
+private abbrev T₃ := S.truncate 3
+private abbrev a₁ := truncateMap α (-1)
+private abbrev a₃ := truncateMap α 3
 
 example : T₁.truncate 3 (by omega) = T₃ :=
   S.truncate_trans (by omega) (by omega)
@@ -94,5 +94,18 @@ example : truncateMap (𝟙 S) 3 (by omega) = 𝟙 T₃ :=
   truncateMap_id S (by omega)
 
 example : S.truncate (-2) (le_refl (-2)) = S := S.truncate_refl
+
+example : (S.truncate 3).page 4 = S.page 4 := by simp
+
+example : ((truncateMap α 3).hom 4).f (-3) = (α.hom 4).f (-3) := by simp
+
+example : ((truncationFunctor C shape (-2) 3).map α).hom 4 = α.hom 4 := by simp
+
+example : ((truncationFunctorTransIso (C := C) (c := shape)
+    (show (-2 : ℤ) ≤ -1 by omega) (show (-1 : ℤ) ≤ 3 by omega)).hom.app S) =
+      𝟙 (S.truncate 3) := by simp
+
+example : ((truncationFunctorPageIso (C := C) (c := shape)
+    (show (-2 : ℤ) ≤ 3 by omega) 4 (by omega)).hom.app S) = 𝟙 (S.page 4) := by simp
 
 end StartPageTruncationIntegerTests
