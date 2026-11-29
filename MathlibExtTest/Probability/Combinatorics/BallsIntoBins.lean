@@ -14,7 +14,7 @@ public import MathlibExt.Probability.Combinatorics.BallsIntoBins
 
 namespace MathlibExt.Probability.Combinatorics.BallsIntoBins
 
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 
 #check @load
 #check @maxLoad
@@ -29,6 +29,8 @@ open Finset
 #check @exists_eventually_measureReal_exists_le_load_le
 #check @measureReal_lt_maxLoad_le_inv
 #check @eventually_measureReal_lt_maxLoad_le_inv
+#check @map_eq_uniformOn
+#check @measureReal_exists_le_load_le_rpow_of_iIndepFun
 
 example : load (fun _ : Fin 3 => (0 : Fin 3)) 0 = 3 := by decide
 example : maxLoad (fun _ : Fin 3 => (0 : Fin 3)) = 3 := by decide
@@ -78,4 +80,23 @@ example : (ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3 → Fin 3))).real
 example : (ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3 → Fin 3))).real
     {f | 3 * Real.log 3 / Real.log (Real.log 3) < maxLoad f} ≤ 1 / 3 := by
   exact_mod_cast measureReal_lt_maxLoad_le_inv le_rfl
+
+example : (Measure.pi fun _ : Fin 3 =>
+    ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3))).real
+    {ω | ∃ j, ((1 : ℝ) + 2) * Real.log 3 / Real.log (Real.log 3) ≤
+      load (fun i => ω i) j} ≤ (3 : ℝ) ^ (-1 : ℝ) := by
+  have hX : ∀ i : Fin 3, AEMeasurable (fun ω : Fin 3 → Fin 3 => ω i)
+      (Measure.pi fun _ : Fin 3 =>
+        ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3))) :=
+    fun i => (measurable_pi_apply i).aemeasurable
+  have hind : iIndepFun (fun (i : Fin 3) (ω : Fin 3 → Fin 3) => ω i)
+      (Measure.pi fun _ : Fin 3 =>
+        ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3))) :=
+    iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
+  have hunif : ∀ i : Fin 3, (Measure.pi fun _ : Fin 3 =>
+      ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3))).map (fun ω => ω i) =
+      ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3)) :=
+    fun i => (measurePreserving_eval _ i).map_eq
+  exact_mod_cast measureReal_exists_le_load_le_rpow_of_iIndepFun hX hind hunif
+    le_rfl zero_le_one
 end MathlibExt.Probability.Combinatorics.BallsIntoBins

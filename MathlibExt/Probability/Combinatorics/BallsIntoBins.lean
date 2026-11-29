@@ -47,8 +47,10 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
 * `eventually_measureReal_lt_maxLoad_le_inv`: Mitzenmacher and Upfal, Lemma 5.1: the maximum load
   exceeds `3 ln n / ln ln n` with probability at most `1 / n` for `n` sufficiently large;
   `measureReal_lt_maxLoad_le_inv` holds for every `n ≥ 3`.
-
-The independence transfer completes the packet in later parts of this module.
+* `map_eq_uniformOn`: the random placement of `n` independent uniform bins has the uniform
+  law on placements.
+* `measureReal_exists_le_load_le_rpow_of_iIndepFun`: the explicit tail bound for independent
+  uniform random placements on any probability space.
 
 ## References
 
@@ -587,5 +589,35 @@ theorem eventually_measureReal_lt_maxLoad_le_inv :
     ∀ᶠ n : ℕ in atTop, (uniformOn (Set.univ : Set (Fin n → Fin n))).real
         {f | 3 * log n / log (log n) < maxLoad f} ≤ 1 / n := by
   exact eventually_atTop.mpr ⟨3, fun n hn => measureReal_lt_maxLoad_le_inv hn⟩
+
+/-- **Independent uniform placements.** If the bins `X i` of the `n` balls are independent random
+variables, each uniform on `Fin m`, then the random placement `ω ↦ (i ↦ X i ω)` has the uniform
+law on `Fin n → Fin m`. -/
+theorem map_eq_uniformOn {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {n m : ℕ} {X : Fin n → Ω → Fin m} (hX : ∀ i, AEMeasurable (X i) μ) (hind : iIndepFun X μ)
+    (hunif : ∀ i, μ.map (X i) = uniformOn Set.univ) :
+    μ.map (fun ω i => X i ω) = uniformOn Set.univ := by
+  rw [iIndepFun.map_fun_eq_pi_map hX hind]
+  simp only [hunif]
+  rw [← uniformOn_pi, Set.pi_univ]
+
+/-- **Explicit maximum-load tail for independent uniform placements.** If `n ≥ 3` balls land in
+independent bins `X i`, each uniform on `Fin n`, then for `c ≥ 0` some bin receives at least
+`(c + 2) ln n / ln ln n` balls with probability at most `n ^ (-c)`. -/
+theorem measureReal_exists_le_load_le_rpow_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {X : Fin n → Ω → Fin n}
+    (hX : ∀ i, AEMeasurable (X i) μ) (hind : iIndepFun X μ)
+    (hunif : ∀ i, μ.map (X i) = uniformOn Set.univ) (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) :
+    μ.real {ω | ∃ j, (c + 2) * log n / log (log n) ≤ load (fun i => X i ω) j} ≤
+      (n : ℝ) ^ (-c) := by
+  have hP : AEMeasurable (fun ω i => X i ω) μ := .of_eval hX
+  have hmeas : MeasurableSet
+      {f : Fin n → Fin n | ∃ j, (c + 2) * log n / log (log n) ≤ load f j} :=
+    (Set.to_countable _).measurableSet
+  have heq : {ω | ∃ j, (c + 2) * log n / log (log n) ≤ load (fun i => X i ω) j} =
+      (fun ω i => X i ω) ⁻¹' {f | ∃ j, (c + 2) * log n / log (log n) ≤ load f j} := rfl
+  rw [heq, ← map_measureReal_apply_of_aemeasurable hP hmeas,
+    map_eq_uniformOn hX hind hunif]
+  exact measureReal_exists_le_load_le_rpow hn hc
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
