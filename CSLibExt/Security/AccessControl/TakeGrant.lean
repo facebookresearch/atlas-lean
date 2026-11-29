@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Cslib.Foundations.Semantics.LTS.Relation
+public import Cslib.Foundations.Semantics.LTS.Basic
 public import Mathlib.Data.Finset.SDiff
 
 /-!
@@ -26,9 +26,10 @@ They do not consume the copied rights. Take, Grant and Remove require their indi
 edge to exist even when the set of rights to transfer or remove is empty. Creating a vertex
 with an empty label adds an isolated vertex, and removing every right on an edge deletes it.
 
-`deJure` labels each step by the rule and its operands. `Reachable` interprets `G ⊢* H` as
-`Relation.ReflTransGen (deJure right).UnlabelledTr G H`, allowing zero steps. The theorem
-`reachable_iff_canReach` identifies this with `LTS.CanReach` for the same system.
+`deJure` labels each step by the rule and its operands. CSLib's `(deJure right).CanReach G H`
+expresses `G ⊢* H`: some finite sequence of rule instances takes `G` to `H`, allowing zero steps.
+CSLib's `LTS.reflTransGen_unlabelledTr_iff` identifies this with the reflexive-transitive closure
+of the unlabelled transition relation.
 Implicit edges, de facto rules and the can-share and can-know predicates are not included.
 
 ## References
@@ -76,17 +77,20 @@ variable {V R : Type*} [Finite R] {right : BasicRight ↪ R}
   (hsubjects : subjects ⊆ vertices)
   (hendpoints : ∀ {a b : V} {r : R}, r ∈ label a b → a ∈ vertices ∧ b ∈ vertices)
 
-/- The carrier projection of the public constructor. -/
+/-- **Carrier of a constructed graph.** The carrier is exactly the `vertices` supplied to the
+constructor. -/
 theorem vertices_mk :
     (ProtectionGraph.mk (right := right) vertices subjects hsubjects label hendpoints).vertices =
       vertices := rfl
 
-/- The subject projection of the public constructor. -/
+/-- **Subjects of a constructed graph.** The subject set is exactly the `subjects` supplied to the
+constructor. -/
 theorem subjects_mk :
     (ProtectionGraph.mk (right := right) vertices subjects hsubjects label hendpoints).subjects =
       subjects := rfl
 
-/- The edge-label projection of the public constructor. -/
+/-- **Label of a constructed graph.** On the ordered pair `(a, b)`, the label is exactly
+`label a b` for the label function supplied to the constructor. -/
 theorem label_mk (a b : V) :
     (ProtectionGraph.mk (right := right) vertices subjects hsubjects label hendpoints).label a b =
       label a b := rfl
@@ -157,23 +161,9 @@ inductive Rule.Yields : Rule V R → ProtectionGraph V right → ProtectionGraph
 def deJure (right : BasicRight ↪ R) : LTS (ProtectionGraph V right) (Rule V R) where
   Tr G rule H := rule.Yields G H
 
-/- The defining transition equation, for clients that do not unfold the system. -/
+/-- **Transition criterion.** In `deJure right`, a transition from `G` to `H` labelled by `rule`
+holds exactly when `rule.Yields G H`. -/
 theorem deJure_tr_iff {rule : Rule V R} {G H : ProtectionGraph V right} :
     (deJure right).Tr G rule H ↔ rule.Yields G H := Iff.rfl
-
-/-- **De jure reachability.** For graphs on the same vertex type and with the same fixed finite
-rights alphabet and embedding, `Reachable G H` means that zero or more applications of the four
-de jure rules take `G` to `H`, with the rule labels forgotten. This is `⊢*` in Matt Bishop,
-“Conspiracy and Information Flow in the Take-Grant Protection Model”, §2, in the definition of
-can-share (author copy, p. 4). -/
-def Reachable (G H : ProtectionGraph V right) : Prop :=
-  Relation.ReflTransGen (deJure right).UnlabelledTr G H
-
-/-- **Reachability with a trace.** Two graphs over the same vertex type and finite rights alphabet
-are de jure reachable exactly when the de jure transition system has a finite trace between them,
-including the empty trace when the graphs coincide. -/
-theorem reachable_iff_canReach {G H : ProtectionGraph V right} :
-    Reachable G H ↔ (deJure right).CanReach G H :=
-  LTS.reflTransGen_unlabelledTr_iff _
 
 end Cslib.Security.AccessControl.TakeGrant
