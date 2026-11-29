@@ -1,0 +1,345 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+-- Author: @toskua
+
+module
+
+import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexCoefficientChange
+import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.Algebra.Category.ModuleCat.Colimits
+import Mathlib.Algebra.Category.Grp.Abelian
+import Mathlib.Algebra.Homology.HomotopyCategory.MappingCone
+import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+/-!
+# A torsion boundary under exact change of coefficients
+
+The coefficient functor forgets the integer-module structure and retains the underlying
+abelian group. The complex is the mapping cone of multiplication by two on the degree-zero
+single complex with coefficient ZMod 6. Its target single complex is a genuine monic
+filtration piece. The quotient unit is a cycle, and its connecting class has coordinate
+two. The coefficient comparison transports this nonzero boundary to the group-valued
+spectral object. Scalar minus one changes the coordinate to four, while scalar three
+kills it. All complexes, monicity, quotient exactness and cycle coordinates are constructed.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive
+open CategoryTheory.ComposableArrows CategoryTheory.Abelian.SpectralObject
+open scoped ZeroObject
+
+namespace FilteredCoefficientChangeTorsionTests
+
+private abbrev R := ZMod 6
+private abbrev C := ModuleCat.{0} ℤ
+private abbrev A : C := ModuleCat.of ℤ R
+private abbrev J : CochainComplex C ℤ :=
+  (HomologicalComplex.single C (ComplexShape.up ℤ) 0).obj A
+private abbrev e₀ : J.X 0 ≅ A :=
+  HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 A
+private abbrev φ : J ⟶ J :=
+  (HomologicalComplex.single C (ComplexShape.up ℤ) 0).map ((2 : ℤ) • 𝟙 A)
+private abbrev K : CochainComplex C ℤ := CochainComplex.mappingCone φ
+private abbrev inclusion : J ⟶ K := CochainComplex.mappingCone.inr φ
+private abbrev Q : CochainComplex C ℤ := cokernel inclusion
+private abbrev π : K ⟶ Q := cokernel.π inclusion
+
+private instance : Mono inclusion := by
+  apply (HomologicalComplex.mono_iff_mono_f inclusion).2
+  intro n
+  exact mono_of_mono_fac (CochainComplex.mappingCone.inr_f_snd_v φ n)
+
+private abbrev O : CochainComplex C ℤ := 0
+private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ J) inclusion
+private abbrev f₀₁ : (0 : Fin 3) ⟶ 1 := homOfLE (by decide)
+private abbrev f₁₂ : (1 : Fin 3) ⟶ 2 := homOfLE (by decide)
+
+private theorem diagram_mono : ∀ {i j : Fin 3} (f : i ⟶ j), Mono (diagram.map f) := by
+  intro i j f
+  fin_cases i <;> fin_cases j
+  · have hf : f = 𝟙 (0 : Fin 3) := Subsingleton.elim _ _
+    rw [hf, diagram.map_id]
+    infer_instance
+  · have hf : f = f₀₁ := Subsingleton.elim _ _
+    rw [hf]
+    change Mono (0 : O ⟶ J)
+    infer_instance
+  · have hf : f = f₀₁ ≫ f₁₂ := Subsingleton.elim _ _
+    rw [hf, diagram.map_comp]
+    change Mono ((0 : O ⟶ J) ≫ inclusion)
+    infer_instance
+  · have h := leOfHom f
+    norm_num at h
+  · have hf : f = 𝟙 (1 : Fin 3) := Subsingleton.elim _ _
+    rw [hf, diagram.map_id]
+    infer_instance
+  · have hf : f = f₁₂ := Subsingleton.elim _ _
+    rw [hf]
+    change Mono inclusion
+    infer_instance
+  · have h := leOfHom f
+    norm_num at h
+  · have h := leOfHom f
+    norm_num at h
+  · have hf : f = 𝟙 (2 : Fin 3) := Subsingleton.elim _ _
+    rw [hf, diagram.map_id]
+    infer_instance
+
+private abbrev X := ofMonicComplexDiagram diagram diagram_mono
+
+private abbrev S : ShortComplex (CochainComplex C ℤ) :=
+  ShortComplex.mk inclusion π (cokernel.condition inclusion)
+
+private theorem hS : S.ShortExact :=
+  { exact := ShortComplex.exact_cokernel inclusion }
+
+private abbrev ε : A ⟶ K.X (-1) :=
+  e₀.inv ≫ (CochainComplex.mappingCone.inl φ).v 0 (-1) (by decide)
+private abbrev lowerRepresentative : A ⟶ J.X 0 := ((2 : ℤ) • 𝟙 A) ≫ e₀.inv
+private abbrev quotientRepresentative : A ⟶ Q.X (-1) := ε ≫ π.f (-1)
+
+private theorem ε_boundary : ε ≫ K.d (-1) 0 = lowerRepresentative ≫ inclusion.f 0 := by
+  have hd : J.d 0 1 = 0 := by simp
+  have h := CochainComplex.mappingCone.inl_v_d φ 0 (-1) 1 (by decide) (by decide)
+  rw [hd, zero_comp, sub_zero] at h
+  have hφ : e₀.inv ≫ φ.f 0 = ((2 : ℤ) • 𝟙 A) ≫ e₀.inv := by
+    rw [HomologicalComplex.single_map_f_self (V := C) (c := ComplexShape.up ℤ) 0
+      ((2 : ℤ) • 𝟙 A)]
+    simp only [Category.assoc, e₀.inv_hom_id, Category.id_comp]
+  calc
+    _ = e₀.inv ≫
+        ((CochainComplex.mappingCone.inl φ).v 0 (-1) (by decide) ≫ K.d (-1) 0) :=
+      Category.assoc _ _ _
+    _ = e₀.inv ≫ (φ.f 0 ≫ inclusion.f 0) := congrArg (fun q => e₀.inv ≫ q) h
+    _ = (e₀.inv ≫ φ.f 0) ≫ inclusion.f 0 := (Category.assoc _ _ _).symm
+    _ = _ := congrArg (fun q => q ≫ inclusion.f 0) hφ
+
+private theorem quotientRepresentative_closed : quotientRepresentative ≫ Q.d (-1) 0 = 0 := by
+  have hz : inclusion.f 0 ≫ π.f 0 = 0 :=
+    HomologicalComplex.congr_hom (cokernel.condition inclusion) 0
+  calc
+    _ = ε ≫ (π.f (-1) ≫ Q.d (-1) 0) := Category.assoc _ _ _
+    _ = ε ≫ (K.d (-1) 0 ≫ π.f 0) :=
+      congrArg (fun q => ε ≫ q) (π.comm (-1) 0)
+    _ = (ε ≫ K.d (-1) 0) ≫ π.f 0 := (Category.assoc _ _ _).symm
+    _ = (lowerRepresentative ≫ inclusion.f 0) ≫ π.f 0 :=
+      congrArg (fun q => q ≫ π.f 0) ε_boundary
+    _ = lowerRepresentative ≫ (inclusion.f 0 ≫ π.f 0) := Category.assoc _ _ _
+    _ = 0 := by rw [hz, comp_zero]
+
+private abbrev quotientClass : A ⟶ Q.homology (-1) :=
+  Q.liftCycles quotientRepresentative 0 (by simp) quotientRepresentative_closed ≫
+    Q.homologyπ (-1)
+private abbrev lowerHomologyIso : J.homology 0 ≅ A :=
+  HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 A
+private abbrev lowerCycle : A ⟶ J.cycles 0 :=
+  J.liftCycles lowerRepresentative 1 (by simp) (by simp)
+
+private theorem lowerCycle_coordinate :
+    lowerCycle ≫ (HomologicalComplex.singleObjCyclesSelfIso
+      (ComplexShape.up ℤ) 0 A).hom = (2 : ℤ) • 𝟙 A := by
+  let e := HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) 0 A
+  have h : lowerCycle = ((2 : ℤ) • 𝟙 A) ≫ e.inv := by
+    apply (cancel_mono (J.iCycles 0)).1
+    calc
+      lowerCycle ≫ J.iCycles 0 = lowerRepresentative := J.liftCycles_i _ _ _ _
+      _ = ((2 : ℤ) • 𝟙 A) ≫ (e.inv ≫ J.iCycles 0) := by
+        rw [HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles]
+      _ = (((2 : ℤ) • 𝟙 A) ≫ e.inv) ≫ J.iCycles 0 := (Category.assoc _ _ _).symm
+  rw [h, Category.assoc, e.inv_hom_id, Category.comp_id]
+
+private theorem boundary_coordinate :
+    quotientClass ≫ hS.δ (-1) 0 (by decide) ≫ lowerHomologyIso.hom =
+      (2 : ℤ) • 𝟙 A := by
+  have h := hS.δ_eq (-1) 0 (by decide)
+    quotientRepresentative quotientRepresentative_closed ε rfl
+    lowerRepresentative ε_boundary.symm 1 (by simp)
+  change quotientClass ≫ hS.δ (-1) 0 (by decide) = lowerCycle ≫ J.homologyπ 0 at h
+  rw [← Category.assoc, h, Category.assoc,
+    HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom]
+  exact lowerCycle_coordinate
+
+example : (quotientClass ≫ hS.δ (-1) 0 (by decide) ≫ lowerHomologyIso.hom)
+    (1 : R) = (2 : R) := by
+  rw [boundary_coordinate]
+  change (2 : ℤ) • (1 : R) = (2 : R)
+  norm_num
+
+example : quotientClass ≠ 0 := by
+  intro h
+  have hv := congrArg (fun f : A ⟶ A => f (1 : R)) boundary_coordinate
+  rw [h, zero_comp] at hv
+  change (0 : R) = (2 : ℤ) • (1 : R) at hv
+  norm_num at hv
+
+private abbrev triple := mk₂ f₀₁ f₁₂
+private abbrev T := intervalQuotientSequence diagram triple
+private theorem hT : T.ShortExact := intervalQuotientSequence_shortExact diagram diagram_mono triple
+private abbrev p₀ : J ⟶ T.X₁ := cokernel.π (diagram.map f₀₁)
+private abbrev pK : K ⟶ T.X₂ := cokernel.π (diagram.map (f₀₁ ≫ f₁₂))
+
+private instance : IsIso p₀ := cokernel.π_of_zero (by rfl)
+
+private abbrev quotientSequenceMap : S ⟶ T :=
+  { τ₁ := p₀
+    τ₂ := pK
+    τ₃ := 𝟙 Q
+    comm₁₂ := by
+      change cokernel.π (diagram.map f₀₁) ≫
+          cokernel.map (diagram.map f₀₁) (diagram.map (f₀₁ ≫ f₁₂))
+            (𝟙 O) inclusion _ = inclusion ≫ cokernel.π (diagram.map (f₀₁ ≫ f₁₂))
+      exact cokernel.π_desc _ _ _
+    comm₂₃ := by
+      change cokernel.π (diagram.map (f₀₁ ≫ f₁₂)) ≫
+          cokernel.map (diagram.map (f₀₁ ≫ f₁₂)) inclusion
+            (diagram.map f₀₁) (𝟙 K) _ = π ≫ 𝟙 Q
+      rw [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id] }
+
+private theorem factory_boundary :
+    hS.δ (-1) 0 (by decide) ≫ HomologicalComplex.homologyMap p₀ 0 =
+      X.δ f₀₁ f₁₂ (-1) 0 (by decide) := by
+  have h := HomologicalComplex.HomologySequence.δ_naturality
+    quotientSequenceMap hS hT (-1) 0 (by decide)
+  change hS.δ (-1) 0 (by decide) ≫ HomologicalComplex.homologyMap p₀ 0 =
+    HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) at h
+  simpa only [HomologicalComplex.homologyMap_id, Category.id_comp] using h
+
+private abbrev lowerDecode : (X.H 0).obj (mk₁ f₀₁) ⟶ A :=
+  (asIso (HomologicalComplex.homologyMap p₀ 0)).inv ≫ lowerHomologyIso.hom
+
+private theorem factory_coordinate :
+    quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode = (2 : ℤ) • 𝟙 A := by
+  rw [← factory_boundary]
+  simp only [lowerDecode, Category.assoc, IsIso.hom_inv_id_assoc]
+  exact boundary_coordinate
+
+example : (quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode)
+    (1 : R) = (2 : R) := by
+  rw [factory_coordinate]
+  change (2 : ℤ) • (1 : R) = (2 : R)
+  norm_num
+
+private abbrev U : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat
+private instance : U.PreservesHomology := by infer_instance
+private abbrev FU := U.mapHomologicalComplex (ComplexShape.up ℤ)
+private abbrev Y := ofMonicComplexDiagram (diagram ⋙ FU)
+  (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
+private abbrev coefficientIso := ofMonicComplexDiagramMapFunctorIso U diagram diagram_mono
+
+private abbrev upperComparison :=
+  (intervalHomologyMapFunctorIso U diagram (-1)).app (mk₁ f₁₂)
+private abbrev lowerComparison :=
+  (intervalHomologyMapFunctorIso U diagram 0).app (mk₁ f₀₁)
+private abbrev mappedCycle := U.map quotientClass ≫ upperComparison.hom
+private abbrev mappedDecode := lowerComparison.inv ≫ U.map lowerDecode
+private abbrev mappedBoundary : U.obj A ⟶ U.obj A :=
+  mappedCycle ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+
+private theorem mappedBoundary_formula : mappedBoundary = U.map ((2 : ℤ) • 𝟙 A) := by
+  have h : U.map (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫ lowerComparison.hom =
+      upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) :=
+    coefficientIso.hom.comm (-1) 0 (by decide) f₀₁ f₁₂
+  dsimp only [mappedBoundary, mappedCycle, mappedDecode]
+  calc
+    _ = U.map quotientClass ≫
+        ((upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫ lowerComparison.inv) ≫
+          U.map lowerDecode := by simp only [Category.assoc]
+    _ = U.map quotientClass ≫
+        ((U.map (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫ lowerComparison.hom) ≫
+          lowerComparison.inv) ≫ U.map lowerDecode :=
+      congrArg (fun q => U.map quotientClass ≫ (q ≫ lowerComparison.inv) ≫
+        U.map lowerDecode) h.symm
+    _ = U.map quotientClass ≫ U.map (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) ≫
+        U.map lowerDecode := by simp only [Category.assoc, Iso.hom_inv_id_assoc]
+    _ = U.map (quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode) := by
+      rw [U.map_comp, U.map_comp]
+    _ = _ := U.congr_map factory_coordinate
+
+example : mappedBoundary (1 : R) = (2 : R) := by
+  rw [mappedBoundary_formula]
+  change (2 : ℤ) • (1 : R) = (2 : R)
+  norm_num
+
+example : mappedBoundary ≠ 0 := by
+  intro h
+  have hv := congrArg (fun f : U.obj A ⟶ U.obj A => f (1 : R)) h
+  rw [mappedBoundary_formula] at hv
+  change (2 : ℤ) • (1 : R) = (0 : R) at hv
+  norm_num at hv
+
+example : mappedCycle ≠ 0 := by
+  intro h
+  have hv : mappedBoundary = 0 := by simp only [mappedBoundary, h, zero_comp]
+  have h1 := congrArg (fun f : U.obj A ⟶ U.obj A => f (1 : R)) hv
+  rw [mappedBoundary_formula] at h1
+  change (2 : ℤ) • (1 : R) = (0 : R) at h1
+  norm_num at h1
+
+private abbrev coefficientAction (a : ℤ) : U ⟶ U :=
+  (ModuleCat.smulNatTrans ℤ a).asHom
+
+example (a : ℤ) :
+    ((coefficientAction a).mapSpectralObject (Fin 3)).app X ≫ coefficientIso.hom =
+      coefficientIso.hom ≫ ofMonicComplexDiagramMap
+        (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
+        (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
+        (Functor.whiskerLeft diagram
+          (NatTrans.mapHomologicalComplex (coefficientAction a) (ComplexShape.up ℤ))) :=
+  ofMonicComplexDiagramMapFunctorIso_naturality_coefficient U
+    (coefficientAction a) diagram diagram_mono
+
+private abbrev adjustedBoundary (a : ℤ) : U.obj A ⟶ U.obj A :=
+  U.map quotientClass ≫
+    ((((coefficientAction a).mapSpectralObject (Fin 3)).app X).hom (-1)).app (mk₁ f₁₂) ≫
+      upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+
+private theorem adjustedBoundary_formula (a : ℤ) :
+    adjustedBoundary a = (coefficientAction a).app A ≫ U.map ((2 : ℤ) • 𝟙 A) := by
+  let γ := coefficientAction a
+  let suffix := upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+  have hγ : U.map quotientClass ≫ γ.app (Q.homology (-1)) =
+      γ.app A ≫ U.map quotientClass := γ.naturality quotientClass
+  change U.map quotientClass ≫ γ.app (Q.homology (-1)) ≫ suffix =
+    γ.app A ≫ U.map ((2 : ℤ) • 𝟙 A)
+  calc
+    _ = (U.map quotientClass ≫ γ.app (Q.homology (-1))) ≫ suffix :=
+      (Category.assoc _ _ _).symm
+    _ = (γ.app A ≫ U.map quotientClass) ≫ suffix := congrArg (fun q => q ≫ suffix) hγ
+    _ = γ.app A ≫ mappedBoundary := by simp only [mappedBoundary, mappedCycle, suffix,
+      Category.assoc]
+    _ = _ := congrArg (fun q => γ.app A ≫ q) mappedBoundary_formula
+
+example : adjustedBoundary (-1) (1 : R) = (4 : R) := by
+  rw [adjustedBoundary_formula]
+  change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (4 : R)
+  norm_num
+
+example : adjustedBoundary (-1) ≠ 0 := by
+  intro h
+  have hv := congrArg (fun f : U.obj A ⟶ U.obj A => f (1 : R)) h
+  rw [adjustedBoundary_formula] at hv
+  change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (0 : R) at hv
+  norm_num at hv
+
+example : adjustedBoundary 3 = 0 := by
+  rw [adjustedBoundary_formula]
+  ext x
+  change (2 : ℤ) • ((3 : ℤ) • (x : R)) = (0 : R)
+  rw [smul_smul]
+  norm_num [zsmul_eq_mul]
+
+example : (U.map ((2 : ℤ) • 𝟙 A)) (1 : R) ≠ (U.map ((-2 : ℤ) • 𝟙 A)) (1 : R) := by
+  change (2 : ℤ) • (1 : R) ≠ (-2 : ℤ) • (1 : R)
+  norm_num
+
+end FilteredCoefficientChangeTorsionTests
