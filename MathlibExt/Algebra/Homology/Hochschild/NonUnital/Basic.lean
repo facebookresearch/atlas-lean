@@ -138,12 +138,10 @@ def inclusion (n : ℕ) : chainLevel k A M n ⟶ unitizedLevel (k := k) (A := A)
   ModuleCat.ofHom (TensorProduct.map LinearMap.id
     (PiTensorProduct.map (fun _ : Fin n => Unitization.inrHom k k A)))
 
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
-The k-linear map C_n(U(A),M) → C_n(A,M) fixes M and applies
-p(λ,a) = a to every algebra factor. It is a retraction of the
-factorwise inclusion a ↦ (0,a). -/
+/-- Let k be commutative, A a nonunital associative k-algebra and M a k-module. From M ⊗[k]
+U(A)^⊗n to M ⊗[k] A^⊗n, this linear map applies the second-coordinate projection p(λ,a) = a to
+every algebra factor and keeps the coefficient. The separate theorem inclusion_retraction
+proves that it splits the factorwise inclusion. -/
 def retraction (n : ℕ) : unitizedLevel (k := k) (A := A) (M := M) n ⟶ chainLevel k A M n :=
   ModuleCat.ofHom (TensorProduct.map LinearMap.id
     (PiTensorProduct.map (fun _ : Fin n => Unitization.sndHom k k A)))
@@ -263,16 +261,11 @@ private theorem ambient_face_last (n : ℕ) (m : M) (a : Fin (n + 1) → Unitiza
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_last_tprod k (Unitization k A) M n m a
 
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
-Let l : A → End_k(M) and r : Aᵐᵒᵖ → End_k(M) be nonunital
-k-algebra representations with commuting values:
-l(a)(r(b)m) = r(b)(l(a)m) for every a ∈ A, b ∈ Aᵐᵒᵖ and m ∈ M.
-The face δ_i : C_{n+1}(A,M) → C_n(A,M) is the restriction of
-the corresponding unitized face to the included tensor submodule.
-Its first face uses r(op a_1)m, its interior faces merge a_i a_{i+1},
-and its last face uses l(a_{n+1})m. -/
+/-- For commuting nonunital coefficient representations l and r, this composite is inclusion (n +
+1) ≫ (ambient l r h).δ i ≫ retraction n. The later generator lemmas face_first_tprod,
+face_inner_tprod and face_last_tprod compute its right-action, multiplication and left-action
+values. The subsequent commuting-square proof establishes face i ≫ inclusion n = inclusion (n
++ 1) ≫ ambient.δ i and hence the restriction property. -/
 @[implicit_reducible]
 def face (n : ℕ) (i : Fin (n + 2)) : chainLevel k A M (n + 1) ⟶ chainLevel k A M n :=
   inclusion (n + 1) ≫ (ambient l r h).δ i ≫ retraction n
@@ -471,16 +464,9 @@ theorem complex_d (n : ℕ) :
   rw [AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex_obj_d]
   rfl
 
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
-Let l : A → End_k(M) and r : Aᵐᵒᵖ → End_k(M) be nonunital
-k-algebra representations with commuting values:
-l(a)(r(b)m) = r(b)(l(a)m) for every a ∈ A, b ∈ Aᵐᵒᵖ and m ∈ M.
-For m ∈ M and a : Fin 1 → A, the first boundary has value
-(r(op a_0)m − l(a_0)m) ⊗ tprod(empty).
-Under the empty-tensor identification C_0(A,M) ≃ M this is
-r(op a_0)m − l(a_0)m. -/
+/-- For commuting nonunital coefficient representations l and r, the degree-one boundary of m ⊗ a
+is (r(op(a₀))m) ⊗ tprod(empty) − (l(a₀)m) ⊗ tprod(empty). This equality is in M ⊗[k]
+TensorPower k 0 A; both displayed terms retain their empty tensor tail. -/
 theorem complex_d_one_tprod (m : M) (a : Fin 1 → A) :
     ((complex l r h).d 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
       r (MulOpposite.op (a 0)) m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 0 => a 0) -
