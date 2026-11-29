@@ -25,27 +25,30 @@ open scoped ENNReal Matrix.Norms.L2Operator
 
 namespace SimpleGraph
 
-/-- **Data for planted-clique experiments.** On the vertex set `Fin n`, this bundles a null
-law, graph laws conditional on the planted set, signed adjacency and noise matrices, and the
-alternative law, search success probability and pair of detection error probabilities for each
-prior on $k$-sets. It also records the signed matrix decomposition and operator-norm bound
-for any graph in which the specified set is a clique. -/
+/-- **Data for planted-clique experiments.** On `Fin n`, this bundles graph PMFs, two
+real matrix assignments, and extended nonnegative scores for search and detection at each
+prior on $k$-sets. The matrix assignments obey the decomposition and operator-norm bound
+for every specified clique. The record itself imposes no probability bounds or identities
+on the scores; `plantedCliqueModel` supplies their probability semantics. -/
 structure PlantedCliqueData (n : ℕ) where
-  /-- **Null law.** The graph law without planting. -/
+  /-- **Null law.** A graph PMF, used as the unplanted law by `plantedCliqueModel`. -/
   nullLaw : PMF (SimpleGraph (Fin n))
-  /-- **Conditional law.** The graph law for each fixed choice of planted set. -/
+  /-- **Conditional law.** A graph PMF for each specified subset, without a support condition. -/
   conditionalLaw : Finset (Fin n) → PMF (SimpleGraph (Fin n))
   /-- **Signed adjacency.** A real matrix for each graph. -/
   signedAdj : SimpleGraph (Fin n) → Matrix (Fin n) (Fin n) ℝ
   /-- **Noise.** A real matrix for each graph and planted set. -/
   noise : Finset (Fin n) → SimpleGraph (Fin n) → Matrix (Fin n) (Fin n) ℝ
-  /-- **Alternative law.** A graph law for each prior on $k$-sets. -/
+  /-- **Alternative law.** A graph PMF for each prior on $k$-sets, not required by this
+  record to be the mixture of the conditional laws. -/
   alternativeLaw : {k : ℕ} → PMF {S : Finset (Fin n) // S.card = k} → PMF (SimpleGraph (Fin n))
-  /-- **Search score.** A success probability for each prior and graph-only output kernel. -/
+  /-- **Search score.** An extended nonnegative score for each prior and graph-only output kernel.
+  The value is exact-recovery probability for `plantedCliqueModel`, not for an arbitrary record. -/
   searchSuccess : {k : ℕ} → PMF {S : Finset (Fin n) // S.card = k} →
     (SimpleGraph (Fin n) → PMF (Finset (Fin n))) → ℝ≥0∞
-  /-- **Detection scores.** A pair of error probabilities (false positive, false negative)
-  for each prior and graph-only Boolean output kernel. -/
+  /-- **Detection scores.** Two extended nonnegative scores for each prior and graph-only
+  Boolean output kernel. In `plantedCliqueModel` these are the false-positive and false-negative
+  probabilities, in that order. -/
   detectionErrors : {k : ℕ} → PMF {S : Finset (Fin n) // S.card = k} →
     (SimpleGraph (Fin n) → PMF Bool) → ℝ≥0∞ × ℝ≥0∞
   /-- **Matrix decomposition.** When $S$ is a clique, signed adjacency is the outer product of
