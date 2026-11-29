@@ -6,6 +6,7 @@
 - [Koszul formula](koszul-formula.md)
 - [Agreement of covariant derivatives on smooth vector fields](same-on-smooth.md)
 - [Smoothness of the Levi-Civita connection](cont-mdiff-covariant-derivative-levi-civ.md)
+- [Metric compatibility and zero torsion of the canonical connection](canonical-connection-laws.md)
 - [Fundamental theorem of Riemannian geometry (Levi-Civita)](levi-civita-exists-unique.md)
 
 ## Dually flat structures
@@ -16,4 +17,3 @@
 - [Curvature of a connection in coordinates](curvature.md)
 - [Amari's question: does every metric admit a dually flat structure?](every-metric-admits-dually-flat-structur.md)
 - [Not every Riemannian metric admits a dually flat structure](every-metric-admits-dually-flat-structur-2.md)
-- [Metric compatibility and zero torsion of the canonical connection](canonical-connection-laws.md)

@@ -4,4 +4,4 @@ On a $C^2$ manifold modelled on a finite-dimensional real normed space, give the
 
 ## Sources
 
-- The mathlib community, [the two laws for the canonical covariant derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L383-L408); the model, regularity assumptions and conjunction are given [earlier in the same file](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L148-L205).
+- The mathlib community, [the two laws for the canonical covariant derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L383-L410); the model, regularity assumptions and conjunction are given [earlier in the same file](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean#L148-L205).

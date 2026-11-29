@@ -1,6 +1,6 @@
 # Maximal geodesics and smooth dependence on initial data
 
-Let $M$ be a finite-dimensional, Hausdorff, second-countable smooth real manifold without boundary. Give it a smooth Riemannian metric and use its Levi–Civita connection. For every $z=(p,v)\in TM$ there is a unique maximal geodesic $\gamma_z:J_z\to M$ with $J_z$ an open interval containing zero, $\gamma_z(0)=p$ and $\dot\gamma_z(0)=v$. Here the velocity lift $u=(\gamma_z,\dot\gamma_z)$ has covariant derivative of its velocity zero at **each time in** $J_z$. Maximality means that any other solution on an open interval containing zero with those initial data is its restriction. Moreover,
+Let $M$ be a finite-dimensional, Hausdorff, second-countable smooth real manifold without boundary. Give it a smooth Riemannian metric and use its Levi–Civita connection. For every $z=(p,v)\in TM$ there is a unique maximal geodesic $\gamma_z:J_z\to M$ with $J_z$ an open interval containing zero, $\gamma_z(0)=p$ and $\dot\gamma_z(0)=v$. Here a geodesic is an affinely parametrised $C^2$ curve whose velocity has zero covariant derivative at each time in $J_z$; its velocity lift is $(\gamma_z,\dot\gamma_z)$. Maximality means that any other solution on an open interval containing zero with those initial data is its restriction. Moreover,
 
 $$\Omega=\{(t,z)\in\mathbb R\times TM:t\in J_z\}$$
 
@@ -8,7 +8,7 @@ is open, and $(t,z)\mapsto (\gamma_z(t),\dot\gamma_z(t))$ is smooth on $\Omega$.
 
 ## Proof
 
-Use position and velocity coordinates $(x,u)$ on the tangent bundle. The geodesic equation becomes a first-order system with vector field $(u,-\Gamma_x(u,u))$. In fact the first component forces $u=\dot x$, and the second is precisely $D_t\dot x=0$ in this chart. Under a change of coordinates $y=f(x)$ the velocity becomes $Df(x)u$ and its derivative gains $D^2f(x)[u,u]$; this is the inhomogeneous term in the transformation of the connection coefficients. Thus these local systems describe one smooth vector field, the geodesic spray.
+Use position and velocity coordinates $(x,u)$ on the tangent bundle. The geodesic equation becomes a first-order system with vector field $(u,-\Gamma_x(u,u))$. In fact the first component forces $u=\dot x$, and the second is precisely $D_t\dot x=0$ in this chart. To see the pointwise metric test, differentiate $g(\dot\gamma,W\circ\gamma)$ for a test field $W$ differentiable at the point in question. By compatibility, subtracting $g(\dot\gamma,\nabla_{\dot\gamma}W)$ leaves $g(D_t\dot\gamma,W)$. Local frame fields provide tests with values spanning the fibre (only their germs matter). Thus the tests detect exactly zero acceleration for a twice differentiable curve. Under a change of coordinates $y=f(x)$ the velocity becomes $Df(x)u$ and its derivative gains $D^2f(x)[u,u]$; this is the inhomogeneous term in the transformation of the connection coefficients. Thus these local systems describe one smooth vector field, the geodesic spray.
 
 The smooth local flow theorem for this field gives solutions on a common time interval for data in a neighbourhood, smoothly in **both** arguments. Uniqueness makes any two trajectories starting at $z$ agree on the intersection of their intervals. Their union is an interval through zero; pasting the trajectories gives the maximal one. Fix a time in it. Subdivide the compact time segment between zero and that time into finitely many steps lying in local flow boxes along this trajectory. Shrink the initial neighbourhood successively so that each step ends in the next box, using continuity of the previous steps; allow the final step's time to vary. The resulting composition is defined on a neighbourhood of the chosen pair $(t,z)$, is smooth, and is the maximal evolution there by uniqueness. This proves joint smoothness and openness, including for negative time.
 
@@ -19,6 +19,7 @@ The smooth local flow theorem for this field gives solutions on a common time in
 ## Proof depends on
 
 - [Smoothness of the canonical Levi–Civita connection](../levi-civita-connection/cont-mdiff-covariant-derivative-levi-civ.md)
+- [Metric compatibility of this connection](../levi-civita-connection/canonical-connection-laws.md)
 
 ## Expansion
 
