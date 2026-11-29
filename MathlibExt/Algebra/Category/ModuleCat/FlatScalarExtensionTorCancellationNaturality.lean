@@ -76,8 +76,8 @@ theorem scalarTensorCancellationIso_hom_naturality_coefficient
   let : IsScalarTower R S N₁ := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let : IsScalarTower R S N₂ := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let H : ModuleCat.{max u v w} S ⥤ ModuleCat.{max u v w} R := restrictScalars f
-  have h := ModuleCat.TensorRestriction.cancellationNatIso_hom_coefficient
-    (R := R) (S := S) g X
+  have h := ModuleCat.TensorRestriction.cancellationNatIso_hom_coefficient.{u,v,max u v w,max u v w}
+     (R := R) (S := S) g X
   have hR := congrArg (fun k => H.map k) h
   simpa only [CategoryTheory.Functor.map_comp] using! hR
 
