@@ -31,7 +31,7 @@ set_option autoImplicit false
 noncomputable section
 
 open CategoryTheory ModuleCat.TensorRestriction
-open scoped TensorProduct
+open scoped TensorProduct ChangeOfRings
 
 namespace MathlibExtTest.TensorRestrictionFactories
 
@@ -82,7 +82,10 @@ private abbrev doubledTensor : TN.obj L := n ⊗ₜ[R] l2
 private abbrev extendedTensor : (extended.obj N).obj L := n ⊗ₜ[S] ((2 : S) ⊗ₜ[R] l1)
 private abbrev extendedM : (extended.obj M).obj L := m ⊗ₜ[S] ((2 : S) ⊗ₜ[R] l1)
 
-private abbrev detector : N ⊗[R] L →ₗ[R] N :=
+private abbrev detector :
+    letI : Module R (N ⊗[R] L) := TensorProduct.leftModule
+    N ⊗[R] L →ₗ[R] N :=
+  letI : Module R (N ⊗[R] L) := TensorProduct.leftModule
   letI : Module R (N ⊗[R] R) := TensorProduct.leftModule
   (TensorProduct.rid R N).toLinearMap.comp
     (TensorProduct.map (LinearMap.id : N →ₗ[R] N)
@@ -184,9 +187,7 @@ example : (detector ((cN.hom.app L).hom extendedTensor)).down = (4 : S) := by
   decide
 
 example : (cN.inv.app L).hom targetTensor =
-    (let φ : R →+* S := algebraMap R S
-     letI : Algebra R S := φ.toAlgebra
-     n ⊗ₜ[S] ((1 : S) ⊗ₜ[R] l1)) := by
+    n ⊗ₜ[S] ((1 : S) ⊗ₜ[R, algebraMap R S] l1) := by
   simpa only [targetTensor] using! (cancellationNatIso_inv_tmul R S N L n l1)
 
 example : (((cancellationFactoryIso.{0, 0, 1, 2} R S).hom.app N).app L).hom
