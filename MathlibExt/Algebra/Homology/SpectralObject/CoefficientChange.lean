@@ -43,7 +43,7 @@ variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
 /-- A zero-preserving functor maps a finite complex of composable arrows to a complex.
 The composition of each pair of consecutive mapped arrows is the image of zero. -/
 theorem IsComplex.mapFunctor (hS : S.IsComplex) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] : (S ⋙ U).IsComplex where
+    [U.PreservesZeroMorphisms] : ComposableArrows.IsComplex (S ⋙ U) where
   zero i hi := by
     change U.map (S.map' i (i + 1)) ≫ U.map (S.map' (i + 1) (i + 2)) = 0
     rw [← U.map_comp, hS.zero i hi, CategoryTheory.Functor.map_zero]
@@ -52,7 +52,7 @@ theorem IsComplex.mapFunctor (hS : S.IsComplex) (U : C ⥤ D)
 finite complex of composable arrows. Each consecutive short complex is mapped using its
 homology comparison. -/
 theorem Exact.mapFunctor (hS : S.Exact) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology] : (S ⋙ U).Exact where
+    [U.PreservesZeroMorphisms] [U.PreservesHomology] : ComposableArrows.Exact (S ⋙ U) where
   toIsComplex := hS.toIsComplex.mapFunctor U
   exact i hi := by
     change ((S.sc hS.toIsComplex i hi).map U).Exact
@@ -133,7 +133,7 @@ theorem Hom.mapFunctor_hom_app {X Y : SpectralObject C ι} (φ : X ⟶ Y) (U : C
 @[simp]
 theorem Hom.mapFunctor_id (X : SpectralObject C ι) (U : C ⥤ D)
     [U.PreservesZeroMorphisms] [U.PreservesHomology] :
-    (𝟙 X).mapFunctor U = 𝟙 (X.mapFunctor U) := by
+    Hom.mapFunctor (𝟙 X) U = 𝟙 (X.mapFunctor U) := by
   apply Hom.ext
   funext n
   ext S
@@ -252,7 +252,7 @@ theorem mapSpectralObject_app_hom_app (γ : U ⟶ V) (ι : Type uI) [Category.{v
 @[simp]
 theorem mapSpectralObject_id (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
-    (𝟙 U).mapSpectralObject ι = 𝟙 (U.mapSpectralObject ι) := by
+    NatTrans.mapSpectralObject (𝟙 U) ι = 𝟙 (U.mapSpectralObject ι) := by
   apply NatTrans.ext
   funext X
   apply Abelian.SpectralObject.Hom.ext
@@ -304,9 +304,13 @@ def mapSpectralObject (e : U ≅ V) (ι : Type uI) [Category.{vI} ι] :
   hom := e.hom.mapSpectralObject ι
   inv := e.inv.mapSpectralObject ι
   hom_inv_id := by
-    rw [← NatTrans.mapSpectralObject_comp, e.hom_inv_id, NatTrans.mapSpectralObject_id]
+    exact (NatTrans.mapSpectralObject_comp e.hom e.inv ι).symm.trans
+      ((congrArg (fun τ => NatTrans.mapSpectralObject τ ι) e.hom_inv_id).trans
+        (NatTrans.mapSpectralObject_id U ι))
   inv_hom_id := by
-    rw [← NatTrans.mapSpectralObject_comp, e.inv_hom_id, NatTrans.mapSpectralObject_id]
+    exact (NatTrans.mapSpectralObject_comp e.inv e.hom ι).symm.trans
+      ((congrArg (fun τ => NatTrans.mapSpectralObject τ ι) e.inv_hom_id).trans
+        (NatTrans.mapSpectralObject_id V ι))
 
 end CategoryTheory.NatIso
 
@@ -367,36 +371,37 @@ maps in both descriptions are V(U(δ)). -/
 def mapSpectralObjectCompIso (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
     (V : D ⥤ E) [V.Additive] [V.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
-    (U ⋙ V).mapSpectralObject ι ≅ U.mapSpectralObject ι ⋙ V.mapSpectralObject ι :=
-  NatIso.ofComponents (fun X =>
-    { hom :=
-        { hom n := (Functor.associator (X.H n) U V).inv
-          comm := by
-            intro n₀ n₁ hn i j k f g
-            change V.map (U.map (X.δ f g n₀ n₁ hn)) ≫ 𝟙 _ =
-              𝟙 _ ≫ V.map (U.map (X.δ f g n₀ n₁ hn))
-            rw [Category.comp_id, Category.id_comp] }
-      inv :=
-        { hom n := (Functor.associator (X.H n) U V).hom
-          comm := by
-            intro n₀ n₁ hn i j k f g
-            change V.map (U.map (X.δ f g n₀ n₁ hn)) ≫ 𝟙 _ =
-              𝟙 _ ≫ V.map (U.map (X.δ f g n₀ n₁ hn))
-            rw [Category.comp_id, Category.id_comp] }
-      hom_inv_id := by
-        apply Abelian.SpectralObject.Hom.ext
-        funext n
-        exact (Functor.associator (X.H n) U V).inv_hom_id
-      inv_hom_id := by
-        apply Abelian.SpectralObject.Hom.ext
-        funext n
-        exact (Functor.associator (X.H n) U V).hom_inv_id }) (by
-    intro X Y φ
-    apply Abelian.SpectralObject.Hom.ext
-    funext n
-    ext S
-    change V.map (U.map ((φ.hom n).app S)) ≫ 𝟙 _ =
-      𝟙 _ ≫ V.map (U.map ((φ.hom n).app S))
-    rw [Category.comp_id, Category.id_comp])
+    (U ⋙ V).mapSpectralObject ι ≅ U.mapSpectralObject ι ⋙ V.mapSpectralObject ι := by
+  letI : (U ⋙ V).PreservesHomology := coefficientComposite_preservesHomology U V
+  exact NatIso.ofComponents (fun X =>
+      { hom :=
+          { hom n := (Functor.associator (X.H n) U V).inv
+            comm := by
+              intro n₀ n₁ hn i j k f g
+              change V.map (U.map (X.δ f g n₀ n₁ hn)) ≫ 𝟙 _ =
+                𝟙 _ ≫ V.map (U.map (X.δ f g n₀ n₁ hn))
+              rw [Category.comp_id, Category.id_comp] }
+        inv :=
+          { hom n := (Functor.associator (X.H n) U V).hom
+            comm := by
+              intro n₀ n₁ hn i j k f g
+              change V.map (U.map (X.δ f g n₀ n₁ hn)) ≫ 𝟙 _ =
+                𝟙 _ ≫ V.map (U.map (X.δ f g n₀ n₁ hn))
+              rw [Category.comp_id, Category.id_comp] }
+        hom_inv_id := by
+          apply Abelian.SpectralObject.Hom.ext
+          funext n
+          exact (Functor.associator (X.H n) U V).inv_hom_id
+        inv_hom_id := by
+          apply Abelian.SpectralObject.Hom.ext
+          funext n
+          exact (Functor.associator (X.H n) U V).hom_inv_id }) (by
+      intro X Y φ
+      apply Abelian.SpectralObject.Hom.ext
+      funext n
+      ext S
+      change V.map (U.map ((φ.hom n).app S)) ≫ 𝟙 _ =
+        𝟙 _ ≫ V.map (U.map ((φ.hom n).app S))
+      rw [Category.comp_id, Category.id_comp])
 
 end CategoryTheory.Functor
