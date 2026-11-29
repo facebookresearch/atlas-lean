@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Ring.Defs
+public import Mathlib.Logic.Small.Defs
 import MathlibExt.CategoryTheory.Abelian.LeftDerived.Linear
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -84,7 +85,7 @@ private lemma class_value : (e.hom.app V).hom x = ULift.up (3 : ℚ) := by
   have h := e.inv_hom_id_app V
   calc
     _ = (e.inv.app V ≫ e.hom.app V).hom (ULift.up (3 : ℚ)) := rfl
-    _ = (𝟙 (F.obj V)).hom (ULift.up (3 : ℚ)) :=
+    _ = (𝟙 (F.obj V) : F.obj V ⟶ F.obj V).hom (ULift.up (3 : ℚ)) :=
       congrArg (fun f : F.obj V ⟶ F.obj V => f.hom (ULift.up (3 : ℚ))) h
     _ = ULift.up (3 : ℚ) := ModuleCat.id_apply (F.obj V) _
 
