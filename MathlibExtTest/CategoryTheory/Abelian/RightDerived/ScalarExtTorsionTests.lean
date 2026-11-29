@@ -93,7 +93,7 @@ private def derivedDetector : (F.rightDerived 1).obj M ⟶
   comparison.hom ≫ detector
 
 private def coordinateHom : (F.rightDerived 1).obj M →+ ZMod 2 :=
-  (ULift.addEquiv : ULift.{1} (ZMod 2) ≃+ ZMod 2).toAddMonoidHom.comp derivedDetector.hom
+  (AddEquiv.ulift : ULift.{1} (ZMod 2) ≃+ ZMod 2).toAddMonoidHom.comp derivedDetector.hom
 
 private lemma ext_coordinate :
     (detector.hom ((quotientExtOneIso.{0, 1} ℤ M 2 regular_two).hom.hom ξ)).down = 1 := by
