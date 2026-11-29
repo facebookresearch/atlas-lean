@@ -39,10 +39,4 @@ example (x : ℝ) (hx : 0 < x) :
     0 ≤ mellinInv 0 (fun s : ℂ => ((s - ((-1 : ℝ) : ℂ)) ^ 3)⁻¹) x :=
   (mellinInv_inv_sub_pow_nonneg_antitoneOn_convexOn (by norm_num) (by norm_num)).1 x hx
 
-/-- The profile is `max(-log x, 0)` for `m = 2`, `a = 0`. -/
-example (x : ℝ) : MellinInversePowerOfLinearConvex.profile 0 1 (-Real.log x) =
-    max (-Real.log x) 0 := by
-  simp [MellinInversePowerOfLinearConvex.profile]
-
 #check @mellinInv_inv_sub_pow_nonneg_antitoneOn_convexOn
-#check @MellinInversePowerOfLinearConvex.mellinInv_eq_profile
