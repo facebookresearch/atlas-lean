@@ -5,3 +5,5 @@ Models that score, predict or select biological sequences for experiments and va
 - [Factorizable sequence library design](factorizable-sequence-library-design/README.md)
 - [Heteroscedastic models for binding affinity prediction](heteroscedastic-models-for-binding-affinity-prediction/README.md)
 - [Peptide vaccine population coverage](peptide-vaccine-population-coverage/README.md)
+- [Generic string kernel for peptides](generic-string-kernel-for-peptides/README.md)
+- [Multi-target RNA sequence design](multi-target-rna-sequence-design/README.md)

@@ -12,8 +12,8 @@ with $i_1, i_1', j_1, j_1' \in I^{(1)}$, $i_2, j_2 \in I^{(2)}$, $i_1'' \in I^{(
 
 ## Depends on
 
-- [Perfect phylogeny](../../../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
-- [Four-gamete condition for compatibility](../../../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/compatible-iff-not-four-gametes.md)
+- [Perfect phylogeny](../../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
+- [Four-gamete condition for compatibility](../../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-not-four-gametes.md)
 
 ## Expansion
 

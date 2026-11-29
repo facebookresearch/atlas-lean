@@ -28,7 +28,7 @@ Since $F(c, m)$ is binary, each $\log w(c, m)$ is a linear function of $F(c, m)$
 
 ## Depends on
 
-- [Perfect phylogeny and the four-gamete condition](../../../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
+- [Perfect phylogeny and the four-gamete condition](../../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
 
 ## Expansion
 

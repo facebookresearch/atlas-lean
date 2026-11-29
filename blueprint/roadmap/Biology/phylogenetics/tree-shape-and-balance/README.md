@@ -8,4 +8,8 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Height metaconcept for tree balance](height-metaconcept-for-tree-balance/README.md)
 - [Ordered leaf attachment encoding of trees](ordered-leaf-attachment-encoding-of-trees/README.md)
 - [Sackin and colless building blocks](sackin-and-colless-building-blocks/README.md)
+- [Tree balance indices](tree-balance-indices/README.md)
 - [Tree balance metaconcepts](tree-balance-metaconcepts/README.md)
+- [Colless-like balance indices](colless-like-balance-indices/README.md)
+- [Variance of leaf depths as a balance index](variance-of-leaf-depths-as-a-balance-index/README.md)
+- [Counting serially sampled ranked trees](counting-serially-sampled-ranked-trees/README.md)

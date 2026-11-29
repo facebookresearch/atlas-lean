@@ -3,6 +3,7 @@
 Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and Smith–Waterman, affine gaps, banded, linear-space, semi-global and wavefront algorithms.
 
 - [Pairwise sequence alignment](pairwise-sequence-alignment/README.md)
+- [Approximate string matching](approximate-string-matching/README.md)
 - [Banded sequence alignment](banded-sequence-alignment/README.md)
 - [Gotoh affine-gap alignment](gotoh-affine-gap-alignment/README.md)
 - [Hirschberg's linear-space alignment](hirschberg-s-linear-space-alignment/README.md)
@@ -13,3 +14,12 @@ Pairwise and multiple alignment of biological sequences: Needleman–Wunsch and 
 - [Smith–Waterman local alignment](smith-waterman-local-alignment/README.md)
 - [Two-sequence Karlin–Altschul statistics](two-sequence-karlin-altschul-statistics/README.md)
 - [Wavefront alignment algorithm](wavefront-alignment-algorithm/README.md)
+- [Time and space bounds for alignment dynamic programs](time-and-space-bounds-for-alignment-dynamic-programs.md)
+- [The $q$-gram of a word at an offset](q-gram.md)
+- [q-gram (seed) filtering lemma for approximate matching](q-gram-filtering-lemma-for-approximate-matching.md)
+- [Words within Hamming distance $k$ share an aligned $q$-gram](exists-q-gram-eq-of-mul-lt.md)
+- [An exhaustive $q$-gram filter loses no pair within Hamming distance $k$](set-of-hamming-dist-le-subset.md)
+- [Linear-memory Baum–Welch training](linear-memory-baum-welch-training/README.md)
+- [Linear-memory hidden Markov model training](linear-memory-hidden-markov-model-training/README.md)
+- [Low order value optimization for structural alignment](low-order-value-optimization-for-structural-alignment/README.md)
+- [Read mapping, string indexes and sequence comparison](read-mapping-string-indexes-and-sequence-comparison/README.md)
