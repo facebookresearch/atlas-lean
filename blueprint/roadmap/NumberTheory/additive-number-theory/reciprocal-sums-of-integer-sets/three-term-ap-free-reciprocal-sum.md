@@ -35,7 +35,13 @@ prerequisites before exposing the final theorem as a proof task.
 
 ## Sources
 
+- Yufei Zhao, *Graph Theory and Additive Combinatorics: Exploring Structure
+  and Randomness*, Cambridge University Press (2023), §0.2, the discussion
+  after Conjecture 0.2.5 stating the proved $k=3$ case. Readable author's
+  manuscript, Chapter 0, p. 7 (pagination differs from the published book):
+  <https://yufeizhao.com/gtacbook/0.pdf>.
 - Thomas F. Bloom and Olof Sisask, *Breaking the logarithmic barrier in
   Roth's theorem on arithmetic progressions*, Theorem 1.1 and Corollary 1.2:
   <https://arxiv.org/abs/2007.03528v2>.
-  Corollary 1.2 and its proof explicitly give the reciprocal-sum consequence.
+  This is the original preprint; Corollary 1.2 and its proof explicitly give
+  the reciprocal-sum and finite-progression consequences.

@@ -35,6 +35,7 @@ two divergent harmonic series.
 
 - Pelegrí Viader, Lluís Bibiloni and Jaume Paradís, *On a Series of Goldbach
   and Euler*, American Mathematical Monthly 113 (2006), 206–220,
-  <https://doi.org/10.2307/27641889>.
-- *Goldbach–Euler theorem*, statement (perfect powers taken without repetitions):
-  <https://en.wikipedia.org/wiki/Goldbach%E2%80%93Euler_theorem>.
+  <https://doi.org/10.2307/27641889>. Readable authors' version, §1,
+  Goldbach–Euler Theorem (explicitly avoiding repeated perfect powers),
+  and §5 for a convergent-series proof:
+  <https://econ-papers.upf.edu/papers/776.pdf>.

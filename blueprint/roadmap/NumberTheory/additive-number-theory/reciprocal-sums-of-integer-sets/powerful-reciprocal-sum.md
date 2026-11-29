@@ -31,10 +31,14 @@ reuse the standard Euler-product infrastructure.
 
 ## Sources
 
+- Hugh L. Montgomery and Robert C. Vaughan, *Multiplicative Number Theory I:
+  Classical Theory*, §2.3.1, Exercise 6(a), p. 63 (credited there to Bateman
+  and Grosswald). The exercise states
+  $\sum_{n\in\mathcal P}n^{-s}=\zeta(2s)\zeta(3s)/\zeta(6s)$ for
+  $\operatorname{Re}s>1/2$. Taking $s=1$ gives the zeta quotient above;
+  the Euler factor is $1+p^{-2}/(1-p^{-1})=1+1/(p(p-1))$.
+  Author-hosted chapter PDF:
+  <https://personal.science.psu.edu/rcv4/personal/Publications/MNTI/06.0_pp_35_75_The_elementary_theory_of_arithmetic_functions.pdf>.
 - Solomon W. Golomb, *Powerful Numbers*, American Mathematical Monthly 77
-  (1970), 848–852, <https://doi.org/10.1080/00029890.1970.11992598>.
-- Eric W. Weisstein, *Powerful Number*, MathWorld, the paragraph attributing
-  the reciprocal sum to Golomb:
-  <https://mathworld.wolfram.com/PowerfulNumber.html>.
-- OEIS A082695, Formula (Euler product, zeta quotient and powerful-number sum):
-  <https://oeis.org/A082695>.
+  (1970), 848–852, <https://doi.org/10.1080/00029890.1970.11992598>
+  (historical reference).
