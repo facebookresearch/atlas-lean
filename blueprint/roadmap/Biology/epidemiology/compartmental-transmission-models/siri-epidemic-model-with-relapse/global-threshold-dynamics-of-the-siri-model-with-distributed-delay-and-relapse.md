@@ -6,7 +6,7 @@ $$\frac{ds}{dt} = \Lambda - \mu s - \beta\int_0^h g(\tau)\,f\big(s(t), i(t-\tau)
 
 $$\frac{dr}{dt} = \gamma i - (\mu + \delta)\,r,$$
 
-with recruitment $\Lambda$, natural death $\mu$, disease death $c$, recovery $\gamma$, relapse rate $\delta$ (recovered individuals return to the infective class), transmission coefficient $\beta$, and a nonnegative delay kernel $g$ on $[0,h]$ normalised to $\int_0^h g = 1$. The incidence $f$ is $C^1$ with $f(0,i) = f(s,0) = 0$ and satisfies
+with recruitment $\Lambda$, natural death $\mu$, disease death $c$, recovery $\gamma$, relapse rate $\delta$ (recovered individuals return to the infective class), transmission coefficient $\beta$, and a nonnegative continuous delay kernel $g$ on $[0,h]$ normalised to $\int_0^h g = 1$. The incidence $f$ is $C^1$ with $f(0,i) = f(s,0) = 0$ and satisfies
 - (H1) for each fixed $i > 0$, $f(\cdot,i)$ is strictly increasing on $s > 0$, and for each fixed $s > 0$, $f(s,\cdot)$ is increasing on $i > 0$;
 - (H2) for each fixed $s > 0$, $f(s,i)/i$ is bounded and decreasing in $i > 0$.
 
