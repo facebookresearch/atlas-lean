@@ -438,10 +438,21 @@ theorem boundaryCyclesHomologyMap_comp
   calc
     e.hom ≫ ((a ≫ b) ≫ e''.inv) = e.hom ≫ (a ≫ (b ≫ e''.inv)) :=
       congrArg (fun t => e.hom ≫ t) (Category.assoc a b e''.inv)
-    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) := by
-      rw [e'.inv_hom_id, Category.id_comp]
-    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) := by
-      simp only [Category.assoc]
+    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) :=
+      (congrArg
+        (fun k : F.obj L' ⟶ L''.boundaryCyclesHomologyShortComplex j => e.hom ≫ (a ≫ k))
+        (Category.id_comp (b ≫ e''.inv)).symm).trans
+          (congrArg
+            (fun k : F.obj L' ⟶ F.obj L' => e.hom ≫ (a ≫ (k ≫ (b ≫ e''.inv))))
+            e'.inv_hom_id.symm)
+    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) :=
+      (congrArg
+        (fun k : F.obj L' ⟶ L''.boundaryCyclesHomologyShortComplex j => e.hom ≫ (a ≫ k))
+        (Category.assoc e'.inv e'.hom (b ≫ e''.inv))).trans
+          ((congrArg
+            (fun k : F.obj L ⟶ L''.boundaryCyclesHomologyShortComplex j => e.hom ≫ k)
+            (Category.assoc a e'.inv (e'.hom ≫ (b ≫ e''.inv))).symm).trans
+              (Category.assoc e.hom (a ≫ e'.inv) (e'.hom ≫ (b ≫ e''.inv))).symm)
 
 @[simp]
 theorem cyclesTermBoundaryMap_id
@@ -472,10 +483,21 @@ theorem cyclesTermBoundaryMap_comp
   calc
     e.hom ≫ ((a ≫ b) ≫ e''.inv) = e.hom ≫ (a ≫ (b ≫ e''.inv)) :=
       congrArg (fun t => e.hom ≫ t) (Category.assoc a b e''.inv)
-    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) := by
-      rw [e'.inv_hom_id, Category.id_comp]
-    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) := by
-      simp only [Category.assoc]
+    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) :=
+      (congrArg
+        (fun k : F.obj L' ⟶ L''.cyclesTermBoundaryShortComplex j => e.hom ≫ (a ≫ k))
+        (Category.id_comp (b ≫ e''.inv)).symm).trans
+          (congrArg
+            (fun k : F.obj L' ⟶ F.obj L' => e.hom ≫ (a ≫ (k ≫ (b ≫ e''.inv))))
+            e'.inv_hom_id.symm)
+    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) :=
+      (congrArg
+        (fun k : F.obj L' ⟶ L''.cyclesTermBoundaryShortComplex j => e.hom ≫ (a ≫ k))
+        (Category.assoc e'.inv e'.hom (b ≫ e''.inv))).trans
+          ((congrArg
+            (fun k : F.obj L ⟶ L''.cyclesTermBoundaryShortComplex j => e.hom ≫ k)
+            (Category.assoc a e'.inv (e'.hom ≫ (b ≫ e''.inv))).symm).trans
+              (Category.assoc e.hom (a ≫ e'.inv) (e'.hom ≫ (b ≫ e''.inv))).symm)
 
 end HomologicalComplex
 
