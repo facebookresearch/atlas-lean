@@ -50,8 +50,9 @@ def intervalQuotientNatTrans (η : F ⟶ G) : intervalQuotientFunctor F ⟶
     simp only [intervalQuotientFunctor, Category.assoc, cokernel.map,
       cokernel.π_desc_assoc, cokernel.π_desc]
     have h := η.naturality (ComposableArrows.app' φ 1)
-    exact congrArg (fun f : F.obj (S.obj' 1) ⟶ G.obj (T.obj' 1) =>
-      f ≫ cokernel.π (G.map T.hom)) h
+    simpa only [Category.assoc] using congrArg
+      (fun f : F.obj (S.obj' 1) ⟶ G.obj (T.obj' 1) =>
+        f ≫ cokernel.π (G.map T.hom)) h
 
 /-- The interval quotient map retains the actual upper-endpoint map after its projection. -/
 @[reassoc (attr := simp)]
@@ -66,6 +67,8 @@ theorem intervalQuotientNatTrans_id (F : ι ⥤ C) :
     intervalQuotientNatTrans (𝟙 F) = 𝟙 (intervalQuotientFunctor F) := by
   ext S
   apply (cancel_epi (cokernel.π (F.map S.hom))).1
+  change cokernel.π (F.map S.hom) ≫ (intervalQuotientNatTrans (𝟙 F)).app S =
+    cokernel.π (F.map S.hom) ≫ 𝟙 ((intervalQuotientFunctor F).obj S)
   simp only [intervalQuotientNatTrans_π, NatTrans.id_app, Category.id_comp, Category.comp_id]
 
 /-- Interval quotient transport preserves composition of actual diagram transformations. -/
@@ -74,7 +77,11 @@ theorem intervalQuotientNatTrans_comp (η : F ⟶ G) (θ : G ⟶ H) :
     intervalQuotientNatTrans (η ≫ θ) = intervalQuotientNatTrans η ≫ intervalQuotientNatTrans θ := by
   ext S
   apply (cancel_epi (cokernel.π (F.map S.hom))).1
-  simp only [NatTrans.comp_app, Category.assoc, intervalQuotientNatTrans_π]
+  change cokernel.π (F.map S.hom) ≫ (intervalQuotientNatTrans (η ≫ θ)).app S =
+    cokernel.π (F.map S.hom) ≫
+      ((intervalQuotientNatTrans η).app S ≫ (intervalQuotientNatTrans θ).app S)
+  simp only [NatTrans.comp_app, Category.assoc, intervalQuotientNatTrans_π,
+    intervalQuotientNatTrans_π_assoc]
 
 /-- A diagram transformation induces the corresponding morphism of interval quotient sequences. -/
 def intervalQuotientSequenceNatMap (η : F ⟶ G) (S : ComposableArrows ι 2) :
@@ -128,7 +135,7 @@ theorem ofMonicComplexDiagramMap_id (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.
   apply CategoryTheory.Abelian.SpectralObject.Hom.ext
   funext n
   ext S
-  simp only [ofMonicComplexDiagramMap_hom_app, intervalQuotientNatTrans_id,
+  simp only [id_hom, ofMonicComplexDiagramMap_hom_app, intervalQuotientNatTrans_id,
     NatTrans.id_app, HomologicalComplex.homologyMap_id]
 
 /-- The constructed spectral-object maps preserve composition. -/
@@ -142,7 +149,7 @@ theorem ofMonicComplexDiagramMap_comp
   apply CategoryTheory.Abelian.SpectralObject.Hom.ext
   funext n
   ext S
-  simp only [ofMonicComplexDiagramMap_hom_app, intervalQuotientNatTrans_comp,
+  simp only [comp_hom, ofMonicComplexDiagramMap_hom_app, intervalQuotientNatTrans_comp,
     NatTrans.comp_app, HomologicalComplex.homologyMap_comp]
 
 end Cochain

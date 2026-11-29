@@ -16,6 +16,7 @@ public import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexNaturali
 public import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexPairing
 public import MathlibExt.CategoryTheory.Monoidal.PairingDescentCoherence
 public import MathlibExt.Algebra.Homology.SpectralSequencePairingNaturality
+public import Mathlib.CategoryTheory.Limits.Shapes.NormalMono.Equalizers
 
 /-!
 # Target naturality of genuine filtered multiplication
@@ -153,6 +154,15 @@ section Descent
 variable [∀ A : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft A)]
   [∀ A : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight A)]
 
+
+private instance tensorLeft_preservesEpimorphisms (A : C) :
+    (tensorLeft A).PreservesEpimorphisms :=
+  NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels (tensorLeft A)
+
+private instance tensorRight_preservesEpimorphisms (A : C) :
+    (tensorRight A).PreservesEpimorphisms :=
+  NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels (tensorRight A)
+
 /-- Quotient-degree products commute with the output map, derived by the actual epic
 representative projections rather than assumed product compatibility. -/
 @[reassoc]
@@ -217,7 +227,7 @@ theorem intervalHomologyProduct_postcompose
         a b c d s t hab hcd hst hleft hright hupper n m k hnm := by
   let _ : Epi ((intervalComplex F a b hab).homologyπ n ⊗ₘ
       (intervalComplex G c d hcd).homologyπ m) :=
-    epi_tensorHom_of_preservesCokernels _ _
+    epi_tensorHom_of_preservesEpimorphisms
   apply (cancel_epi ((intervalComplex F a b hab).homologyπ n ⊗ₘ
     (intervalComplex G c d hcd).homologyπ m)).1
   rw [← Category.assoc, intervalHomologyProduct_π F G H hH μ hμ,

@@ -46,15 +46,18 @@ private lemma tensorHom_comp_local
     (f₁ : K₁ ⟶ L₁) (f₂ : K₂ ⟶ L₂) (g₁ : L₁ ⟶ M₁) (g₂ : L₂ ⟶ M₂) :
     HomologicalComplex.tensorHom (f₁ ≫ g₁) (f₂ ≫ g₂) =
       HomologicalComplex.tensorHom f₁ f₂ ≫ HomologicalComplex.tensorHom g₁ g₂ := by
-  let T := Functor.uncurry.obj
+  let T : (CochainComplex C ℤ × CochainComplex C ℤ) ⥤
+      HomologicalComplex₂ C (ComplexShape.up ℤ) (ComplexShape.up ℤ) := Functor.uncurry.obj
     ((curriedTensor C).mapBifunctorHomologicalComplex
       (ComplexShape.up ℤ) (ComplexShape.up ℤ))
-  have h := T.map_comp (f₁, f₂) (g₁, g₂)
+  let f : (K₁, K₂) ⟶ (L₁, L₂) := (f₁, f₂)
+  let g : (L₁, L₂) ⟶ (M₁, M₂) := (g₁, g₂)
+  have h := T.map_comp f g
   have hTotal := congrArg
     (fun φ : T.obj (K₁, K₂) ⟶ T.obj (M₁, M₂) =>
       HomologicalComplex₂.total.map φ (ComplexShape.up ℤ)) h
   rw [HomologicalComplex₂.total.map_comp] at hTotal
-  simpa only [T, Functor.uncurry_obj_map, HomologicalComplex.tensorHom,
+  simpa only [T, f, g, Functor.uncurry_obj_map, HomologicalComplex.tensorHom,
     HomologicalComplex.mapBifunctorMap] using hTotal
 
 private lemma tensorChainMap_leibniz
@@ -86,7 +89,11 @@ private lemma tensorChainMap_leibniz
       n (show (ComplexShape.up ℤ).Rel m (m + 1) from rfl) (k + 1) (by
         change n + (m + 1) = k + 1
         omega)]
-    simp only [ComplexShape.ε₁, ComplexShape.ε₂, ComplexShape.ε_up_ℤ,
+    have hε₁ : TotalComplexShape.ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+        (ComplexShape.up ℤ) (n, m) = 1 := rfl
+    have hε₂ : TotalComplexShape.ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+        (ComplexShape.up ℤ) (n, m) = n.negOnePow := rfl
+    simp only [ComplexShape.ε₁, ComplexShape.ε₂, hε₁, hε₂, Units.val_one,
       one_smul, Units.smul_def, curriedTensor_map_app, curriedTensor_obj_map,
       tensorHom_id, id_tensorHom]
   calc
@@ -245,7 +252,9 @@ theorem rawIntervalMultiply_left_zero
     finiteMultiply F G H hMonoH μ hμ a d ≫
       H.map (homOfLE (show ((a + d : ℤ) : EInt) ≤ ((b + d : ℤ) : EInt)
         by simpa using add_le_add_right hab d)) := by
-    simpa only [Functor.map_id] using hNat
+    have hself : G.map (homOfLE (show (d : EInt) ≤ (d : EInt) from le_rfl)) =
+        𝟙 (G.obj (d : EInt)) := G.map_id (d : EInt)
+    simpa only [hself] using hNat
   have hPath :
       H.map (homOfLE (show ((a + d : ℤ) : EInt) ≤ ((b + d : ℤ) : EInt)
         by simpa using add_le_add_right hab d)) ≫
@@ -278,7 +287,9 @@ theorem rawIntervalMultiply_right_zero
       finiteMultiply F G H hMonoH μ hμ b c ≫
         H.map (homOfLE (show ((b + c : ℤ) : EInt) ≤ ((b + d : ℤ) : EInt)
           by simpa using add_le_add_left hcd b)) := by
-    simpa only [Functor.map_id] using hNat
+    have hself : F.map (homOfLE (show (b : EInt) ≤ (b : EInt) from le_rfl)) =
+        𝟙 (F.obj (b : EInt)) := F.map_id (b : EInt)
+    simpa only [hself] using hNat
   have hPath :
       H.map (homOfLE (show ((b + c : ℤ) : EInt) ≤ ((b + d : ℤ) : EInt)
         by simpa using add_le_add_left hcd b)) ≫
@@ -363,9 +374,11 @@ private lemma epi_tensorHom_from_cokernel_presentations
   let c₁ : CokernelCofork (kernel.ι f) := CokernelCofork.ofπ f (kernel.condition f)
   let c₂ : CokernelCofork (kernel.ι g) := CokernelCofork.ofπ g (kernel.condition g)
   have h₁ : IsColimit c₁ :=
-    Abelian.epiIsCokernelOfKernel _ (kernelIsKernel f)
+    Abelian.epiIsCokernelOfKernel
+      (KernelFork.ofι (kernel.ι f) (kernel.condition f)) (kernelIsKernel f)
   have h₂ : IsColimit c₂ :=
-    Abelian.epiIsCokernelOfKernel _ (kernelIsKernel g)
+    Abelian.epiIsCokernelOfKernel
+      (KernelFork.ofι (kernel.ι g) (kernel.condition g)) (kernelIsKernel g)
   exact CokernelCofork.epi_tensor_π c₁ h₁ c₂ h₂
 
 private lemma epi_intervalComplex_component_projection
@@ -488,7 +501,7 @@ theorem rawIntervalMultiply_naturality
     _ = finiteMultiply F G H hMonoH μ hμ b d ≫ u ≫ intervalComplexπ H s t hst ≫
         intervalComplexMap H s t s' t' hst hst' hs ht := by
       rw [← hπ]
-    _ = _ := by simp only [rawIntervalMultiply, Category.assoc]
+    _ = _ := rfl
 
 /-- The raw degree products commute with upper input maps and the output interval map.
 This is the component equation of the proved raw chain-map naturality square. -/
@@ -561,12 +574,12 @@ def intervalComponentProduct
     (n m k : ℤ) (hnm : n + m = k) :
     (intervalComplex F a b hab).X n ⊗ (intervalComplex G c d hcd).X m ⟶
       (intervalComplex H s t hst).X k :=
-  CokernelCofork.tensorDesc
-    (intervalComponentCofork F a b hab n) (intervalComponentIsColimit F a b hab n)
-    (intervalComponentCofork G c d hcd m) (intervalComponentIsColimit G c d hcd m)
-    (rawIntervalComponent F G H hMonoH μ hμ b d s t hst hupper n m k hnm)
-    (rawIntervalComponent_relation F G H hMonoH μ hμ a b c d s t
-      hab hcd hst hleft hright hupper n m k hnm)
+  (CokernelCofork.isColimitTensor (intervalComponentIsColimit F a b hab n)
+    (intervalComponentIsColimit G c d hcd m)).desc
+      (CokernelCofork.ofπ
+        (rawIntervalComponent F G H hMonoH μ hμ b d s t hst hupper n m k hnm)
+        (rawIntervalComponent_relation F G H hMonoH μ hμ a b c d s t
+          hab hcd hst hleft hright hupper n m k hnm))
 
 /-- The constructed quotient-degree product recovers the raw product on representatives. -/
 @[reassoc]
@@ -581,9 +594,12 @@ theorem intervalComponentProduct_π
         intervalComponentProduct F G H hMonoH μ hμ a b c d s t
           hab hcd hst hleft hright hupper n m k hnm =
       rawIntervalComponent F G H hMonoH μ hμ b d s t hst hupper n m k hnm :=
-  CokernelCofork.tensor_π_desc
-    (intervalComponentCofork F a b hab n) (intervalComponentIsColimit F a b hab n)
-    (intervalComponentCofork G c d hcd m) (intervalComponentIsColimit G c d hcd m) _ _
+  (CokernelCofork.isColimitTensor (intervalComponentIsColimit F a b hab n)
+    (intervalComponentIsColimit G c d hcd m)).fac
+      (CokernelCofork.ofπ
+        (rawIntervalComponent F G H hMonoH μ hμ b d s t hst hupper n m k hnm)
+        (rawIntervalComponent_relation F G H hMonoH μ hμ a b c d s t
+          hab hcd hst hleft hright hupper n m k hnm)) WalkingParallelPair.one
 
 /-- Tensoring the two representative projections is epic, as a consequence of the two
 component cokernel presentations and tensor preservation of coequalizers. -/
@@ -695,6 +711,7 @@ theorem intervalComponentProduct_cycles_d
       (𝟙 (K.X n) ⊗ₘ L.d m (m + 1)) = 0 := by
     rw [tensorHom_comp_tensorHom, L.iCycles_d m (m + 1)]
     simp
+  dsimp only [K, L] at h1 h2
   rw [Category.assoc, intervalComponentProduct_leibniz,
     Preadditive.comp_add, Preadditive.comp_zsmul]
   simp only [← Category.assoc, h1, h2, zero_comp, zero_add, smul_zero]
@@ -763,7 +780,7 @@ theorem intervalCyclesProduct_left_boundary
         ((n - 1).negOnePow : ℤ) •
           ((𝟙 (K.X (n - 1)) ⊗ₘ L.d m (m + 1)) ≫
             p (n - 1) (m + 1) k (by omega)) := by
-    simpa only [sub_add_cancel] using
+    simpa only [p, K, L, M, sub_add_cancel] using
       intervalComponentProduct_leibniz F G H hMonoH μ hμ a b c d s t
         hab hcd hst hleft hright hupper (n - 1) m (k - 1) (by omega)
   have hkill : (𝟙 (K.X (n - 1)) ⊗ₘ L.iCycles m) ≫
@@ -779,7 +796,7 @@ theorem intervalCyclesProduct_left_boundary
   simp only [← Category.assoc, tensorHom_comp_tensorHom, K.toCycles_i,
     Category.id_comp, Category.comp_id]
   rw [Category.assoc, M.toCycles_i]
-  exact hEq.symm
+  simpa only [p, K, L, M, HomologicalComplex.toCycles_i] using hEq.symm
 
 /-- The left input-boundary relation vanishes after projecting the constructed output cycle
 to homology, because the preceding lemma identifies it with an output boundary. -/
@@ -827,7 +844,7 @@ theorem intervalCyclesProduct_right_boundary
       (K.d n (n + 1) ⊗ₘ 𝟙 (L.X (m - 1))) ≫ p (n + 1) (m - 1) k (by omega) +
         (n.negOnePow : ℤ) •
           ((𝟙 (K.X n) ⊗ₘ L.d (m - 1) m) ≫ p n m k hnm) := by
-    simpa only [sub_add_cancel] using
+    simpa only [p, K, L, M, sub_add_cancel] using
       intervalComponentProduct_leibniz F G H hMonoH μ hμ a b c d s t
         hab hcd hst hleft hright hupper n (m - 1) (k - 1) (by omega)
   have hkill : (K.iCycles n ⊗ₘ 𝟙 (L.X (m - 1))) ≫
@@ -843,7 +860,7 @@ theorem intervalCyclesProduct_right_boundary
   simp only [← Category.assoc, tensorHom_comp_tensorHom, L.toCycles_i,
     Category.id_comp, Category.comp_id]
   rw [Category.assoc, M.toCycles_i]
-  exact hEq.symm
+  simpa only [p, K, L, M, HomologicalComplex.toCycles_i] using hEq.symm
 
 /-- The second input-boundary relation vanishes in output homology. The unit sign can be
 cancelled, so no torsion-freeness or flatness is required. -/
@@ -869,7 +886,8 @@ theorem intervalCyclesProduct_right_homology_zero
     intervalCyclesProduct F G H hMonoH μ hμ a b c d s t
       hab hcd hst hleft hright hupper n m k hnm) ≫
     (intervalComplex H s t hst).homologyπ k
-  have hUnit : n.negOnePow • z = 0 := h
+  have hUnit : n.negOnePow • z = 0 := by
+    simpa only [Units.smul_def] using h
   have hInv := congrArg (fun q => n.negOnePow⁻¹ • q) hUnit
   simpa only [inv_smul_smul, smul_zero] using hInv
 
@@ -1035,7 +1053,10 @@ theorem intervalCyclesProduct_naturality
   simp only [← Category.assoc, tensorHom_comp_tensorHom, HomologicalComplex.cyclesMap_i]
   rw [Category.assoc, HomologicalComplex.cyclesMap_i,
     ← Category.assoc, intervalCyclesProduct_i]
-  rw [← tensorHom_comp_tensorHom, Category.assoc, intervalComponentProduct_naturality]
+  rw [← tensorHom_comp_tensorHom, Category.assoc,
+    intervalComponentProduct_naturality F G H hMonoH μ hμ
+      a b c d s t a' b' c' d' s' t' hab hcd hst hab' hcd' hst'
+      hleft hright hupper hleft' hright' hupper' ha hb hc hd hs ht n m k hnm]
 
 /-- The constructed interval homology products are natural in all endpoint maps.
 The proof descends the already-proved cycle square through the two homology cokernels. -/
@@ -1138,29 +1159,38 @@ private lemma intervalBoundary_representative
   let π₂ := intervalComplexπ J a₀ a₂ (ha₀₁.trans ha₁₂)
   let π₃ := intervalComplexπ J a₁ a₂ ha₁₂
   have hπ₂ : π₂ ≫ S.g = π₃ := by
-    simp only [S, intervalQuotientSequence, Abelian.cokernelTriangleSequence,
-      intervalComplexπ, cokernel.map, cokernel.π_desc, Category.id_comp]
+    change cokernel.π (J.map (f ≫ g)) ≫
+      cokernel.map (J.map (f ≫ g)) (J.map g) (J.map f) (𝟙 _) _ = cokernel.π (J.map g)
+    simp only [cokernel.map, cokernel.π_desc, Category.id_comp]
   have hπ₁ : π₁ ≫ S.f = J.map g ≫ π₂ := by
-    simp only [S, intervalQuotientSequence, Abelian.cokernelTriangleSequence,
-      intervalComplexπ, cokernel.map, cokernel.π_desc]
+    change cokernel.π (J.map f) ≫
+      cokernel.map (J.map f) (J.map (f ≫ g)) (𝟙 _) (J.map g) _ =
+        J.map g ≫ cokernel.π (J.map (f ≫ g))
+    exact cokernel.π_desc _ _ _
   have h₂ : (x ≫ π₂.f n) ≫ S.g.f n = x ≫ π₃.f n := by
-    have h := HomologicalComplex.congr_hom hπ₂ n
-    simpa only [HomologicalComplex.comp_f, Category.assoc] using
-      congrArg (fun q => x ≫ q) h
+    have h : π₂.f n ≫ S.g.f n = π₃.f n := by
+      simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom hπ₂ n
+    exact (Category.assoc _ _ _).trans (congrArg (fun q => x ≫ q) h)
   have h₁ : (dx ≫ π₁.f (n + 1)) ≫ S.f.f (n + 1) =
       (x ≫ π₂.f n) ≫ S.X₂.d n (n + 1) := by
-    have h := HomologicalComplex.congr_hom hπ₁ (n + 1)
+    have h : π₁.f (n + 1) ≫ S.f.f (n + 1) =
+        (J.map g).f (n + 1) ≫ π₂.f (n + 1) := by
+      simpa only [HomologicalComplex.comp_f] using
+        HomologicalComplex.congr_hom hπ₁ (n + 1)
     calc
       _ = dx ≫ (π₁.f (n + 1) ≫ S.f.f (n + 1)) := Category.assoc _ _ _
-      _ = dx ≫ ((J.map g).f (n + 1) ≫ π₂.f (n + 1)) := by
-        rw [← HomologicalComplex.comp_f, h, HomologicalComplex.comp_f]
+      _ = dx ≫ ((J.map g).f (n + 1) ≫ π₂.f (n + 1)) := congrArg (fun q => dx ≫ q) h
       _ = (dx ≫ (J.map g).f (n + 1)) ≫ π₂.f (n + 1) := (Category.assoc _ _ _).symm
       _ = (x ≫ (J.obj (a₂ : EInt)).d n (n + 1)) ≫ π₂.f (n + 1) :=
         congrArg (fun q => q ≫ π₂.f (n + 1)) hz
       _ = _ := by rw [Category.assoc, ← π₂.comm, ← Category.assoc]
   have hδ := hS.δ_eq n (n + 1) rfl (x ≫ π₃.f n) hx
     (x ≫ π₂.f n) h₂ (dx ≫ π₁.f (n + 1)) h₁ (n + 1 + 1) (by simp)
-  simpa only [S, f, g, intervalδ, SpectralObject.δ, ofMonicComplexDiagram] using hδ
+  change (S.X₃.liftCycles (x ≫ π₃.f n) (n + 1) (by simp) hx ≫ S.X₃.homologyπ n) ≫
+      hS.δ n (n + 1) rfl =
+    S.X₁.liftCycles (dx ≫ π₁.f (n + 1)) (n + 1 + 1) (by simp) _ ≫
+      S.X₁.homologyπ (n + 1)
+  exact hδ
 
 private def cutMultiply
     (hMonoH : ∀ {i j : EInt} (f : i ⟶ j), Mono (H.map f))
@@ -1406,7 +1436,9 @@ private lemma intervalHomologyProduct_boundary_representatives
         (n + 1) m (n + m + 1) (by omega) =
     cutComponent F G H hMonoH μ hμ a₁ b₂ s₁ h₁₂
       (n + 1) m (n + m + 1) (by omega) ≫ iH.f (n + m + 1) := by
-    simpa only [G.map_id, HomologicalComplex.id_f] using
+    have hSelf : G.map (homOfLE (show (b₂ : EInt) ≤ (b₂ : EInt) from le_rfl)) =
+        𝟙 (G.obj (b₂ : EInt)) := G.map_id (b₂ : EInt)
+    simpa only [hSelf, HomologicalComplex.id_f, iF, iH] using
       cutComponent_naturality F G H hMonoH μ hμ
         a₁ b₂ s₁ a₂ b₂ s₂ h₁₂ h₂₂ ha₁₂ le_rfl hs₁₂
         (n + 1) m (n + m + 1) (by omega)
@@ -1415,7 +1447,9 @@ private lemma intervalHomologyProduct_boundary_representatives
         n (m + 1) (n + m + 1) (by omega) =
     cutComponent F G H hMonoH μ hμ a₂ b₁ s₁ h₂₁
       n (m + 1) (n + m + 1) (by omega) ≫ iH.f (n + m + 1) := by
-    simpa only [F.map_id, HomologicalComplex.id_f] using
+    have hSelf : F.map (homOfLE (show (a₂ : EInt) ≤ (a₂ : EInt) from le_rfl)) =
+        𝟙 (F.obj (a₂ : EInt)) := F.map_id (a₂ : EInt)
+    simpa only [hSelf, HomologicalComplex.id_f, iG, iH] using
       cutComponent_naturality F G H hMonoH μ hμ
         a₂ b₁ s₁ a₂ b₂ s₂ h₂₁ h₂₂ le_rfl hb₁₂ hs₁₂
         n (m + 1) (n + m + 1) (by omega)
@@ -1471,10 +1505,11 @@ private lemma intervalHomologyProduct_boundary_representatives
               cutComponent F G H hMonoH μ hμ a₂ b₂ s₂ h₂₂
                 n (m + 1) (n + m + 1) (by omega)) := by rw [hDeriv₁, hDeriv₂]
       _ = _ := by
-        dsimp only [z]
-        rw [Category.assoc, cutComponent_leibniz, Preadditive.comp_add,
-          Preadditive.comp_zsmul]
-        simp only [Category.assoc]
+        have hLeib := cutComponent_leibniz F G H hMonoH μ hμ a₂ b₂ s₂ h₂₂
+          n m (n + m) rfl
+        have h := congrArg (fun q => (x ⊗ₘ y) ≫ q) hLeib
+        rw [Preadditive.comp_add, Preadditive.comp_zsmul] at h
+        simpa only [z, Category.assoc] using h.symm
   have hdzClosed : dz ≫ (H.obj (s₁ : EInt)).d
       (n + m + 1) (n + m + 1 + 1) = 0 :=
     liftedDifferential_closed H hMonoH s₁ s₂ hs₁₂ (n + m) z dz hdz
@@ -1513,12 +1548,26 @@ private lemma intervalHomologyProduct_boundary_representatives
     M₀.liftCycles u₁ (n + m + 1 + 1) (by simp) hz₁ +
       (n.negOnePow : ℤ) • M₀.liftCycles u₂ (n + m + 1 + 1) (by simp) hz₂ := by
     apply (cancel_mono (M₀.iCycles (n + m + 1))).1
-    rw [Preadditive.add_comp, Preadditive.zsmul_comp, M₀.liftCycles_i,
-      M₀.liftCycles_i, M₀.liftCycles_i, hu]
+    have hLeft : M₀.liftCycles
+        (dz ≫ (intervalComplexπ H s₀ s₁ hs₀₁).f (n + m + 1))
+        (n + m + 1 + 1) (by simp) (by
+          rw [Category.assoc, (intervalComplexπ H s₀ s₁ hs₀₁).comm,
+            ← Category.assoc, hdzClosed, zero_comp]) ≫ M₀.iCycles (n + m + 1) =
+      dz ≫ (intervalComplexπ H s₀ s₁ hs₀₁).f (n + m + 1) := M₀.liftCycles_i _ _ _ _
+    have hFirst : M₀.liftCycles u₁ (n + m + 1 + 1) (by simp) hz₁ ≫
+        M₀.iCycles (n + m + 1) = u₁ := M₀.liftCycles_i _ _ _ _
+    have hSecond : M₀.liftCycles u₂ (n + m + 1 + 1) (by simp) hz₂ ≫
+        M₀.iCycles (n + m + 1) = u₂ := M₀.liftCycles_i _ _ _ _
+    have hRight : (M₀.liftCycles u₁ (n + m + 1 + 1) (by simp) hz₁ +
+        (n.negOnePow : ℤ) • M₀.liftCycles u₂ (n + m + 1 + 1) (by simp) hz₂) ≫
+        M₀.iCycles (n + m + 1) = u₁ + (n.negOnePow : ℤ) • u₂ := by
+      rw [Preadditive.add_comp, Preadditive.zsmul_comp, hFirst, hSecond]
+    exact hLeft.trans (hu.trans hRight.symm)
   change ((cx ⊗ₘ cy) ≫ _) ≫ _ = ((cx ≫ _) ⊗ₘ cy) ≫ _ +
     (n.negOnePow : ℤ) • ((cx ⊗ₘ (cy ≫ _)) ≫ _)
-  rw [hTop', hδz, hLift, Preadditive.add_comp, Preadditive.zsmul_comp,
-    hδx, hδy, hLeft, hRight]
+  rw [hTop', hδz, hLift, Preadditive.add_comp, Preadditive.zsmul_comp, hδx, hδy]
+  simpa only [cdx, cy, cx, cdy, K₀, L₀, K, L, M₀, u₁, u₂] using
+    congrArg₂ (fun f g => f + (n.negOnePow : ℤ) • g) hLeft.symm hRight.symm
 
 /-- For three nested input and output intervals, the connecting map of the product is
 the sum of the two input connecting maps, with sign `(-1)^n` on the second one.
@@ -1544,16 +1593,20 @@ theorem intervalHomologyProduct_boundary
         a₁ a₂ b₁ b₂ s₁ s₂ ha₁₂ hb₁₂ hs₁₂ h₁₂ h₂₁ h₂₂ n m (n + m) rfl ≫
       (ofMonicComplexDiagram H hMonoH).intervalδ (n + m) (n + m + 1)
         s₀ s₁ s₂ hs₀₁ hs₁₂ rfl =
-    ((ofMonicComplexDiagram F hMonoF).intervalδ n (n + 1)
-        a₀ a₁ a₂ ha₀₁ ha₁₂ rfl ⊗ₘ
+    ((show (intervalComplex F a₁ a₂ ha₁₂).homology n ⟶
+        (intervalComplex F a₀ a₁ ha₀₁).homology (n + 1) from
+        (ofMonicComplexDiagram F hMonoF).intervalδ n (n + 1)
+          a₀ a₁ a₂ ha₀₁ ha₁₂ rfl) ⊗ₘ
       𝟙 ((intervalComplex G b₁ b₂ hb₁₂).homology m)) ≫
         intervalHomologyProduct F G H hMonoH μ hμ
           a₀ a₁ b₁ b₂ s₀ s₁ ha₀₁ hb₁₂ hs₀₁ h₀₂ h₁₁ h₁₂
             (n + 1) m (n + m + 1) (by omega) +
       (n.negOnePow : ℤ) •
         ((𝟙 ((intervalComplex F a₁ a₂ ha₁₂).homology n) ⊗ₘ
-          (ofMonicComplexDiagram G hMonoG).intervalδ m (m + 1)
-            b₀ b₁ b₂ hb₀₁ hb₁₂ rfl) ≫
+          (show (intervalComplex G b₁ b₂ hb₁₂).homology m ⟶
+              (intervalComplex G b₀ b₁ hb₀₁).homology (m + 1) from
+            (ofMonicComplexDiagram G hMonoG).intervalδ m (m + 1)
+              b₀ b₁ b₂ hb₀₁ hb₁₂ rfl)) ≫
           intervalHomologyProduct F G H hMonoH μ hμ
             a₁ a₂ b₀ b₁ s₀ s₁ ha₁₂ hb₀₁ hs₀₁ h₁₁ h₂₀ h₂₁
               n (m + 1) (n + m + 1) (by omega)) := by
@@ -1599,7 +1652,9 @@ private lemma intervalδ_diagonal_lower
     (ofMonicComplexDiagram J hMonoJ).intervalδ n (n + 1) a a b le_rfl hab rfl = 0 := by
   let X := ofMonicComplexDiagram J hMonoJ
   have hzero : IsZero (X.intervalH (n + 1) a a le_rfl) := by
-    simpa only [intervalH] using
+    have hSelf : homOfLE (show (a : EInt) ≤ (a : EInt) from le_rfl) =
+        𝟙 (a : EInt) := Subsingleton.elim _ _
+    simpa only [intervalH, hSelf] using
       X.isZero_H_map_mk₁_of_isIso (n + 1) (𝟙 (a : EInt))
   exact hzero.eq_zero_of_tgt _
 
@@ -1619,7 +1674,6 @@ Tensor complexes are required only for the stated filtration pieces and total ob
 The multiplication is a chain map whose restricted products vanish in the specified output
 cokernels. All interval products and boundary identities are constructed from these inputs;
 neither an interval pairing nor a connecting-map equation is assumed. -/
-@[no_expose]
 def intervalPairingOfFilteredMultiplication
     (hMonoF : ∀ {i j : EInt} (f : i ⟶ j), Mono (F.map f))
     (hMonoG : ∀ {i j : EInt} (f : i ⟶ j), Mono (G.map f))
