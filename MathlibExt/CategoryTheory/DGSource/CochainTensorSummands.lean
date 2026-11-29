@@ -83,14 +83,12 @@ lemma ι_tensorHom {K₁ K₂ L₁ L₂ : HomologicalComplex C c} (f₁ : K₁ �
   simp [tensorHom_def]
 
 /-- The tensor product of homological complexes of the zero morphism with any morphism is zero. -/
-@[simp]
 lemma zero_tensorHom {K₁ K₂ L₁ L₂ : HomologicalComplex C c} (f₂ : K₂ ⟶ L₂)
     [HasTensor K₁ K₂] [HasTensor L₁ L₂] :
     tensorHom (0 : K₁ ⟶ L₁) f₂ = 0 :=
   mapBifunctorMap_zero_left (curriedTensor C) c K₁ L₁ f₂
 
 /-- The tensor product of homological complexes of any morphism with the zero morphism is zero. -/
-@[simp]
 lemma tensorHom_zero {K₁ K₂ L₁ L₂ : HomologicalComplex C c} (f₁ : K₁ ⟶ L₁)
     [HasTensor K₁ K₂] [HasTensor L₁ L₂] :
     tensorHom f₁ (0 : K₂ ⟶ L₂) = 0 :=
