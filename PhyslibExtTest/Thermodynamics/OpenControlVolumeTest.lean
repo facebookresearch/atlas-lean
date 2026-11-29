@@ -7,14 +7,23 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Physics.Thermodynamics.OpenControlVolume
+import PhyslibExt.Thermodynamics.OpenControlVolume
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
 import PhyslibExt.FluidDynamics.PerfectGasPorts
 
-open ControlVolumes Domains.Physics.Thermodynamics
+/-!
+# Tests for `PhyslibExt.Thermodynamics.OpenControlVolume`
+
+Independent numerical balances and clients of the open first law, including the no-flow
+case and the pressure correction to stored enthalpy.
+-/
+
+namespace PhyslibExtTest.Thermodynamics.OpenControlVolume
+
+open ControlVolumes _root_.OpenControlVolume
 open scoped BigOperators
 
 /- Use the public port API at two calorically perfect-gas states with `γ = 2` and `R = 1`.
@@ -104,3 +113,37 @@ example : HasDerivAt (fun t : ℝ => 16 * t + 11 * t + 7 * t)
         portEnergyRate_eq_massFlow (by norm_num : (3 : ℝ) ≠ 0), dotProduct,
         inlet_enthalpy, outlet_enthalpy])
   simpa only [Fin.sum_univ_one] using h.1
+
+/- Client: when both port families are empty, extract the no-flow result and use the same
+first-law theorem to compute the stored-enthalpy derivative at fixed volume and changing pressure. -/
+example :
+    HasDerivAt (fun t : ℝ => 2 * t) (5 - ProcessPorts.workOut (-3)) 0 ∧
+    HasDerivAt (fun t : ℝ => 2 * t + (3 * t) * 5) 17 0 ∧
+    ¬ HasDerivAt (fun t : ℝ => 2 * t + (3 * t) * 5) 2 0 := by
+  have hU : HasDerivAt (fun t : ℝ => 2 * t) 2 0 := by
+    simpa only [mul_one] using (hasDerivAt_id' (0 : ℝ)).const_mul 2
+  have balance := open_first_law (ι := Fin 0) (ο := Fin 0)
+    (mi := Fin.elim0) (ei := Fin.elim0) (pi := Fin.elim0) (ρi := Fin.elim0)
+    (vi := Fin.elim0) (zi := Fin.elim0)
+    (mo := Fin.elim0) (eo := Fin.elim0) (po := Fin.elim0) (ρo := Fin.elim0)
+    (vo := Fin.elim0) (zo := Fin.elim0) (g := 0) (Q := 5) (w := -3) (t := 0)
+    (U := fun t => 2 * t) (K := fun _ => 0) (Φ := fun _ => 0)
+    (fun i => Fin.elim0 i) (fun o => Fin.elim0 o)
+    (fun i => Fin.elim0 i) (fun o => Fin.elim0 o) (by
+      simp only [Fin.sum_univ_zero, sub_zero, zero_add, add_zero]
+      convert hU using 1
+      norm_num)
+  obtain ⟨_, _, hNoFlow, _, hEnthalpy, hFixed⟩ := balance
+  have hP : HasDerivAt (fun t : ℝ => 3 * t) 3 0 := by
+    simpa only [mul_one] using (hasDerivAt_id' (0 : ℝ)).const_mul 3
+  have hPV := (hFixed (V := 5) (by norm_num) hP).1
+  obtain ⟨hH, hMatches⟩ := hEnthalpy (V := fun _ => 5) hU hPV
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [add_zero] using hNoFlow (fun i => Fin.elim0 i) (fun o => Fin.elim0 o)
+  · convert hH using 1
+    norm_num
+  · intro h
+    have hzero := hMatches.mp h
+    norm_num at hzero
+
+end PhyslibExtTest.Thermodynamics.OpenControlVolume
