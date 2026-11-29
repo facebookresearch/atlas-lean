@@ -44,11 +44,45 @@ example : (5 : ℚ) ∉ Rat.reducedTraceSumSet (-1) (-1) := by
   have := h ⟨by norm_num, by norm_num⟩
   norm_num at this
 
+/-- Remark 8(a) with a bounded summand: $T_{-1,-1} + T_{2,3}$ contains every integer, although
+$5 \notin T_{-1,-1}$. -/
+example (m : ℤ) : (m : ℚ) ∈ Rat.reducedTraceSumSet (-1) (-1) + Rat.reducedTraceSumSet 2 3 := by
+  rw [Rat.reducedTraceSumSet_add_reducedTraceSumSet (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)]
+  exact Rat.intCast_mem_integralAtPrimes _ m
+
+/-- The real place is no restriction on a sum with an unbounded summand. -/
+example (Δ₁ Δ₂ : Set Nat.Primes) :
+    Rat.integralAtPrimes Δ₁ + (Rat.integralAtPrimes Δ₂ ∩ {t | True → t ∈ Set.Icc (-4) 4}) =
+      Rat.integralAtPrimes (Δ₁ ∩ Δ₂) :=
+  Rat.integralAtPrimes_add_integralAtPrimes_inter_Icc Δ₁ Δ₂ True
+
+/-- $R^{[7]}_p$ for negative $p$. -/
+example : Rat.koenigsmannR7 (-3) =
+    Rat.integralAtPrimes
+      (Rat.quaternionRamifiedPrimes (-1) (-(-3)) ∩ Rat.quaternionRamifiedPrimes (-2) (-3)) :=
+  Rat.koenigsmannR7_eq (by norm_num)
+
+/-- The form over places. -/
+example : Rat.reducedTraceSumSet (-1) (-1) + Rat.reducedTraceSumSet 2 3 =
+    ⋂ v ∈ Rat.quaternionNonsplitPlaces (-1) (-1) ∩ Rat.quaternionNonsplitPlaces 2 3,
+      Rat.koenigsmannIntegralAtPlace v :=
+  Rat.reducedTraceSumSet_add_reducedTraceSumSet_eq_iInter (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+
 #check @Rat.reducedTraceSumSet
 #check @Rat.reducedTraceSumSet_eq
 #check @Rat.koenigsmannR3
 #check @Rat.koenigsmannR5
 #check @Rat.koenigsmannR7
 #check @Rat.koenigsmannR1
+#check @Rat.integralAtPrimes_add_integralAtPrimes_inter_Icc
+#check @Rat.reducedTraceSumSet_eq_of_pos
+#check @Rat.reducedTraceSumSet_add_reducedTraceSumSet
+#check @Rat.reducedTraceSumSet_add_reducedTraceSumSet_eq_iInter
+#check @Rat.koenigsmannR3_eq
+#check @Rat.koenigsmannR5_eq
+#check @Rat.koenigsmannR7_eq
+#check @Rat.koenigsmannR1_eq
 
 end SumsOfQuaternionicSemilocalRingsTest
