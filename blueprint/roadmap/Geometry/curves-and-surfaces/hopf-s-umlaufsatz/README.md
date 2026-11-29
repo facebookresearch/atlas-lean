@@ -1,6 +1,6 @@
 # Hopf's Umlaufsatz
 
-How much does the direction of travel turn along a plane curve? Signed curvature measures turning per unit length; integrating it recovers the direction, and integrating the direction recovers the arc. Around a regular loop the tangent makes an integer number of net turns. Hopf’s theorem singles out one positive turn for a positively oriented simple loop under the hypotheses below.
+How much does the direction of travel turn along a plane curve? Signed curvature measures turning per unit length. Its integral with respect to arclength gives the change in tangent angle along the arc. Around a regular loop the tangent makes an integer number of net turns. Hopf’s theorem singles out one positive turn for a positively oriented simple loop under the hypotheses below.
 
 - [Euclidean plane for the Umlaufsatz](plane.md)
 - [Parameter period for the Umlaufsatz](period.md)
