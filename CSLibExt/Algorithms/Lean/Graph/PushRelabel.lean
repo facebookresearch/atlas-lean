@@ -15,14 +15,14 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # Preflows, valid labelings, push and relabel
 
-On `Fin n` with natural capacities, an integral arc matrix is a preflow if it respects
-capacity bounds and has nonnegative net inflow off the source. A valid labeling has natural
-heights `n` at the source and `0` at the sink and can drop by at most one across a positive
-residual arc. The local rules push excess from an active vertex down a one-unit height drop,
-or relabel an active vertex with no such arc to one more than its least residual neighbor's
-height, if it has a residual neighbor.
+On `Fin n` with natural capacities, `IsPreflow` requires an integral arc matrix to respect
+capacity bounds and have nonnegative net inflow off the source. `IsValidLabeling` requires
+natural heights `n` at the source and `0` at the sink and a drop of at most one across a
+positive residual arc. `IsActive` picks out nonterminals with positive net inflow.
+`IsLegalMove` combines these conditions with the guards and updates for `Move.push` and
+`Move.relabel`.
 
-The test for a preflow weakens conservation away from the terminals in the real
+A preflow weakens conservation away from the terminals in the real
 `MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow` model and also
 requires nonnegative excess at the sink. The residual graph is the Edmonds–Karp residual
 graph of the signed difference of the two opposing arc flows. A push realizes the signed
@@ -40,7 +40,7 @@ preservation, or complexity claim is made here.
 * Andrew V. Goldberg and Robert E. Tarjan, *A New Approach to the Maximum-Flow Problem*,
   Journal of the ACM 35(4) (1988), 921–940, §2, eq. (4) and Fig. 1 (pp. 924–925).
 * Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein,
-  *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §26.4.
+  *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §§26.1 and 26.4.
 -/
 
 set_option autoImplicit false
@@ -66,70 +66,108 @@ private theorem edge_iff (c : Fin n → Fin n → ℕ) (f : Flow n) (u v : Fin n
 
 public section
 
-/-- **Preflows, valid labelings, push and relabel.** Let `c` be a natural capacity matrix on
-`Fin n`, `s` and `t` the terminals, `f` an integer arc matrix, and `h` a natural height function.
-Write `e(u)` for total inflow minus total outflow at `u`, and `r(u,v)` for the integer
-`c(u,v) - f(u,v) + f(v,u)`. Residual arcs are exactly the pairs with `r(u,v) > 0`.
-Self-loops are allowed: a loop at `u` makes no contribution to `e(u)` and is residual exactly
-when `c(u,u) > 0`. It never meets the one-unit height drop for a push, but if residual, it
-offers the old height `h(u)` as a candidate for the relabel minimum.
-The returned tuple contains, in order:
+/-- **Integral preflow.** For natural capacities `c` and integer arc entries `f` on `Fin n`,
+every entry of `f` lies between zero and the corresponding capacity, and the total inflow
+minus the total outflow is nonnegative at every vertex other than the source `s`. -/
+def IsPreflow (c : Fin n → Fin n → ℕ) (s : Fin n) (f : Flow n) : Prop :=
+  (∀ u v, 0 ≤ f u v ∧ f u v ≤ (c u v : ℤ)) ∧
+    ∀ u, u ≠ s → 0 ≤ excess f u
 
-* The preflow condition: every entry of `f` is between zero and capacity, and `e(u) ≥ 0` for
-  every `u ≠ s`, including the sink when it is distinct from the source.
-* The valid-labeling condition: `h(s) = n`, `h(t) = 0`, and `h(u) ≤ h(v) + 1` on all residual
-  arcs. Equal terminals cannot have a valid labeling.
-* The set of active vertices `u`, those other than `s,t` with `e(u) > 0`.
-* The legal moves from `(f,h)`, requiring both the preflow and valid-labeling conditions.
-  A push `.inl (u,v,d,b,g)` from active `u` requires `r(u,v) > 0` and `h(u) = h(v) + 1`.
-  It sends `d = min (e(u)) (r(u,v))` and is saturating (`b = true`) exactly when `d = r(u,v)`.
-  The new arc matrix `g` subtracts `min d (f(v,u))` from the reverse entry and adds the
-  remaining amount to the forward entry, leaving all other entries and all heights unchanged.
-  A relabel `.inr (u,k)` requires active `u` and no admissible outgoing residual arc. It
-  changes only `h(u)`, setting it to one more than the least height of an outgoing residual
-  neighbor. If no neighbor exists, there is no relabel. The flow is unchanged.
+/-- **Valid height labeling.** With natural capacities `c`, integer arc entries `f`, and
+terminals `s,t` on `Fin n`, the natural heights `h` satisfy `h s = n`, `h t = 0`, and
+`h u ≤ h v + 1` on every pair with positive `c(u,v) - f(u,v) + f(v,u)`. This imposes no
+preflow condition on `f`. A self-loop's height inequality is automatic, and equal terminals
+cannot have a valid labeling. -/
+def IsValidLabeling (c : Fin n → Fin n → ℕ) (s t : Fin n) (f : Flow n) (h : Fin n → ℕ) : Prop :=
+  h s = n ∧ h t = 0 ∧
+    ∀ u v, (residualGraph c (fun i j => f i j - f j i)).Edge u v → h u ≤ h v + 1
+
+/-- **Active vertex.** For an integer arc matrix on `Fin n`, a vertex is active when it is
+neither terminal and its total inflow exceeds its total outflow. There is no capacity,
+preflow, or height condition in this predicate. -/
+def IsActive (s t : Fin n) (f : Flow n) (u : Fin n) : Prop :=
+  u ≠ s ∧ u ≠ t ∧ 0 < excess f u
+
+/-- **Push–relabel move data.** On `Fin n`, a push records its two endpoints, integer amount,
+Boolean saturation flag, and resulting integer arc matrix. A relabel records its vertex and
+resulting natural height function. This type imposes no legality conditions. -/
+inductive Move (n : ℕ) where
+  /-- **Push data.** A proposed push from `u` to `v` with amount `d`, saturation flag
+  `saturating`, and new arc matrix `g`. The current heights are left unchanged. -/
+  | push (u v : Fin n) (d : ℤ) (saturating : Bool) (g : Flow n)
+  /-- **Relabel data.** A proposed relabel of `u` with new height function `k`.
+  The current arc matrix is left unchanged. -/
+  | relabel (u : Fin n) (k : Fin n → ℕ)
+
+/-- **Preflows, valid labelings, push and relabel.** Let `c` be a natural capacity matrix on
+`Fin n`, `s,t` its terminals, `f` an integer arc matrix, and `h` a natural height function.
+Both moves require a preflow (`0 ≤ f ≤ c` entrywise and nonnegative net inflow off `s`), a
+valid labeling (`h s = n`, `h t = 0`, and a drop of at most one on each residual arc), and an
+active origin (neither terminal, with positive net inflow). The residual capacity is
+`r(u,v) = c(u,v) - f(u,v) + f(v,u)`; a pair is residual exactly when `r(u,v) > 0`.
+
+* `Move.push u v d b g` requires a residual arc from `u` to `v` and `h u = h v + 1`.
+  The amount `d` is the minimum of `u`'s net inflow and `r(u,v)`. The flag `b` is true
+  exactly when `d = r(u,v)`. The new matrix `g` subtracts `min d (f v u)` from the reverse
+  entry and adds the remaining amount to the forward entry; all other entries and all
+  heights are unchanged.
+* `Move.relabel u k` requires no outgoing residual arc with a one-unit height drop. It
+  sets `k u` to one more than the least old height of an outgoing residual neighbor,
+  leaving the other heights and the flow unchanged. There is no relabel if the outgoing
+  residual neighborhood is empty.
+
+A self-loop cancels from net inflow; it is residual exactly when its diagonal capacity is
+positive. It cannot be used for a push, but contributes its vertex's old height to the
+relabel minimum when residual. Equal terminals admit no move because they admit no valid
+labeling.
 
 See Goldberg and Tarjan, *A New Approach to the Maximum-Flow Problem*, §2, eq. (4) and Fig. 1
 (pp. 924–925). This version uses integral arc flows and finite heights. -/
-def rules (c : Fin n → Fin n → ℕ) (s t : Fin n) (f : Flow n) (h : Fin n → ℕ) :
-    Prop × Prop × Set (Fin n) ×
-      Set (Sum (Fin n × Fin n × ℤ × Bool × Flow n) (Fin n × (Fin n → ℕ))) :=
-  let preflow := (∀ u v, 0 ≤ f u v ∧ f u v ≤ (c u v : ℤ)) ∧
-    ∀ u, u ≠ s → 0 ≤ excess f u
-  let edge := (residualGraph c (fun u v => f u v - f v u)).Edge
-  let valid := h s = n ∧ h t = 0 ∧ ∀ u v, edge u v → h u ≤ h v + 1
-  let active := {u | u ≠ s ∧ u ≠ t ∧ 0 < excess f u}
-  ⟨preflow, valid, active, {move | preflow ∧ valid ∧ match move with
-    | .inl (u, v, d, saturating, g) =>
-      let r := residual c f u v
+structure IsLegalMove (c : Fin n → Fin n → ℕ) (s t : Fin n) (f : Flow n) (h : Fin n → ℕ)
+    (move : Move n) : Prop where
+  /-- **Initial preflow.** The input arc matrix satisfies the capacity and excess bounds. -/
+  preflow : IsPreflow c s f
+  /-- **Initial labeling.** The input heights are valid for the input arc matrix. -/
+  valid : IsValidLabeling c s t f h
+  /-- **Active origin.** The vertex the proposed move operates on is active. -/
+  active : match move with
+    | .push u _ _ _ _ => IsActive s t f u
+    | .relabel u _ => IsActive s t f u
+  /-- **Local guard and update.** A push follows a residual arc down one unit in height and
+  has the prescribed amount, saturation flag and arc update. A relabel has no such arc and
+  changes only its origin's height to one more than the least old residual-neighbor height. -/
+  update :
+    let edge := (residualGraph c (fun u v => f u v - f v u)).Edge
+    match move with
+    | .push u v d saturating g =>
+      let r := (c u v : ℤ) - f u v + f v u
       let cancel := min d (f v u)
-      u ∈ active ∧ edge u v ∧ h u = h v + 1 ∧ d = min (excess f u) r ∧
+      edge u v ∧ h u = h v + 1 ∧ d = min ((∑ w, f w u) - ∑ w, f u w) r ∧
         (saturating = true ↔ d = r) ∧
         ∀ i j, g i j = if (i, j) = (v, u) then f i j - cancel
           else if (i, j) = (u, v) then f i j + (d - cancel) else f i j
-    | .inr (u, k) =>
-      u ∈ active ∧ (∀ v, edge u v → h u ≠ h v + 1) ∧
-        (∀ v, v ≠ u → k v = h v) ∧
-        ∃ v, edge u v ∧ k u = h v + 1 ∧ ∀ w, edge u w → h v ≤ h w}⟩
+    | .relabel u k =>
+      (∀ v, edge u v → h u ≠ h v + 1) ∧ (∀ v, v ≠ u → k v = h v) ∧
+        ∃ v, edge u v ∧ k u = h v + 1 ∧ ∀ w, edge u w → h v ≤ h w
 
 /-- **Integral preflow criterion.** For natural capacities `c` and integer entries `f` on
-`Fin n`, the preflow component holds exactly when all entries are in `[0,c(u,v)]` and the
-inflow is at least the outflow at each vertex other than `s`, independently of `t` and `h`. -/
-theorem preflow_iff {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n} {h : Fin n → ℕ} :
-    (rules c s t f h).1 ↔ (∀ u v, 0 ≤ f u v ∧ f u v ≤ (c u v : ℤ)) ∧
+`Fin n`, `f` is a preflow from `s` exactly when every entry is in `[0,c(u,v)]` and inflow is
+at least outflow at every vertex other than `s`. -/
+theorem preflow_iff {c : Fin n → Fin n → ℕ} {s : Fin n} {f : Flow n} :
+    IsPreflow c s f ↔ (∀ u v, 0 ≤ f u v ∧ f u v ≤ (c u v : ℤ)) ∧
       ∀ u, u ≠ s → (∑ v, f u v) ≤ ∑ v, f v u := by
-  simp only [rules, excess, sub_nonneg]
+  simp only [IsPreflow, excess, sub_nonneg]
 
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow) in
 /-- **Conserved preflows and feasible flows.** Let `c` be a natural capacity matrix, `f` an
-integer arc matrix, and `s ≠ t` distinct terminals on `Fin n`. For any natural height function
-`h`, `f` is a preflow and its inflow equals its outflow at each nonterminal vertex if and only
-if the entrywise real casts of `c` and `f` give a feasible `s`–`t` flow whose sink inflow is
-at least its sink outflow (equivalently, the integer sink excess is nonnegative). No validity
-condition on `h` or restriction on the capacity diagonal is needed. -/
+integer arc matrix, and `s ≠ t` distinct terminals on `Fin n`. The matrix `f` is a preflow
+whose inflow equals its outflow at each nonterminal vertex if and only if the entrywise real
+casts of `c` and `f` give a feasible `s`–`t` flow whose sink inflow is at least its sink
+outflow (equivalently, the integer sink excess is nonnegative). The capacity diagonal need
+not vanish. -/
 theorem preflow_conserved_iff_feasible {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n}
-    {h : Fin n → ℕ} (hst : s ≠ t) :
-    ((rules c s t f h).1 ∧ ∀ v, v ≠ s → v ≠ t → (∑ u, f u v) = ∑ u, f v u) ↔
+    (hst : s ≠ t) :
+    (IsPreflow c s f ∧ ∀ v, v ≠ s → v ≠ t → (∑ u, f u v) = ∑ u, f v u) ↔
       IsFeasibleFlow (fun u v => (c u v : ℝ)) s t (fun u v => (f u v : ℝ)) ∧
         (∑ u, f t u) ≤ ∑ u, f u t := by
   rw [preflow_iff]
@@ -160,21 +198,20 @@ theorem preflow_conserved_iff_feasible {c : Fin n → Fin n → ℕ} {s t : Fin 
         exact he
       · exact (hcons v hs ht).ge
 
-/-- **Valid-labeling criterion.** For natural capacities `c` and an arbitrary integer arc
-matrix `f` on `Fin n`, the labeling component holds exactly when the natural heights are
-`n` at `s`, zero at `t`, and satisfy `h(u) ≤ h(v) + 1` whenever unused forward capacity plus
-reverse flow is positive. -/
+/-- **Valid-labeling criterion.** For natural capacities `c` and arbitrary integer arc
+entries `f` on `Fin n`, the natural heights `h` are valid exactly when they are `n` at `s`,
+zero at `t`, and satisfy `h(u) ≤ h(v) + 1` whenever unused forward capacity plus reverse
+flow is positive. -/
 theorem valid_iff {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n} {h : Fin n → ℕ} :
-    (rules c s t f h).2.1 ↔ h s = n ∧ h t = 0 ∧
+    IsValidLabeling c s t f h ↔ h s = n ∧ h t = 0 ∧
       ∀ u v, 0 < (c u v : ℤ) - f u v + f v u → h u ≤ h v + 1 := by
-  simp only [rules, edge_iff, residual]
+  simp only [IsValidLabeling, edge_iff, residual]
 
-/-- **Active-vertex criterion.** For any integer arc matrix on `Fin n`, a vertex is in the
-active set exactly when it differs from both terminals and has strictly greater inflow than
-outflow. This criterion imposes no condition on the capacity matrix or the heights. -/
-theorem active_iff {c : Fin n → Fin n → ℕ} {s t u : Fin n} {f : Flow n} {h : Fin n → ℕ} :
-    u ∈ (rules c s t f h).2.2.1 ↔ u ≠ s ∧ u ≠ t ∧ (∑ v, f u v) < ∑ v, f v u := by
-  simp only [rules, Set.mem_ofPred_eq, excess, sub_pos]
+/-- **Active-vertex criterion.** For any integer arc matrix on `Fin n`, a vertex is active
+exactly when it differs from both terminals and its outflow is strictly less than its inflow. -/
+theorem active_iff {s t u : Fin n} {f : Flow n} :
+    IsActive s t f u ↔ u ≠ s ∧ u ≠ t ∧ (∑ v, f u v) < ∑ v, f v u := by
+  simp only [IsActive, excess, sub_pos]
 
 /-- **Push criterion.** For natural capacities `c`, integer arc entries `f`, and natural
 heights `h` on `Fin n`, a push is legal exactly when `f` is a preflow, `h` is valid, its
@@ -185,15 +222,33 @@ on the reverse entry, adds the remainder on the forward entry, and leaves every 
 unchanged. The move does not change the heights. -/
 theorem push_iff {c : Fin n → Fin n → ℕ} {s t u v : Fin n} {f g : Flow n}
     {h : Fin n → ℕ} {d : ℤ} {saturating : Bool} :
-    Sum.inl (u, v, d, saturating, g) ∈ (rules c s t f h).2.2.2 ↔
+    IsLegalMove c s t f h (.push u v d saturating g) ↔
       let r := (c u v : ℤ) - f u v + f v u
       let cancel := min d (f v u)
-      (rules c s t f h).1 ∧ (rules c s t f h).2.1 ∧ u ∈ (rules c s t f h).2.2.1 ∧
+      IsPreflow c s f ∧ IsValidLabeling c s t f h ∧ IsActive s t f u ∧
         0 < r ∧ h u = h v + 1 ∧ d = min ((∑ w, f w u) - ∑ w, f u w) r ∧
         (saturating = true ↔ d = r) ∧
         ∀ i j, g i j = if (i, j) = (v, u) then f i j - cancel
           else if (i, j) = (u, v) then f i j + (d - cancel) else f i j := by
-  simp only [rules, Set.mem_ofPred_eq, edge_iff, residual, excess]
+  constructor
+  · intro step
+    refine ⟨step.preflow, step.valid, step.active, ?_⟩
+    simpa only [edge_iff, residual] using step.update
+  · rintro ⟨hp, hv, ha, hu⟩
+    refine { preflow := hp, valid := hv, active := ha, update := ?_ }
+    simpa only [edge_iff, residual] using hu
+
+/-- **Amount and saturation of a legal push.** On a natural-capacity network on `Fin n`
+with integer arc entries and natural heights, if a push from `u` to `v` is legal, its amount
+is the minimum of the net inflow at `u` and the combined residual capacity to `v`. Its
+saturation flag is true exactly when that amount equals the combined residual capacity. -/
+theorem push_amount_and_saturation {c : Fin n → Fin n → ℕ} {s t u v : Fin n} {f g : Flow n}
+    {h : Fin n → ℕ} {d : ℤ} {saturating : Bool}
+    (step : IsLegalMove c s t f h (.push u v d saturating g)) :
+    let r := (c u v : ℤ) - f u v + f v u
+    d = min ((∑ w, f w u) - ∑ w, f u w) r ∧ (saturating = true ↔ d = r) := by
+  obtain ⟨_, _, _, _, _, amount, saturated, _⟩ := push_iff.mp step
+  exact ⟨amount, saturated⟩
 
 /-- **Relabel criterion.** For natural capacities `c`, integer arc entries `f`, and natural
 heights `h` on `Fin n`, a relabel at `u` is legal exactly when `f` is a preflow, `h` is valid,
@@ -204,12 +259,18 @@ In particular, a positive residual loop at `u` includes the old height `h u` in 
 and an empty outgoing residual neighborhood admits no relabel. The move does not change the flow. -/
 theorem relabel_iff {c : Fin n → Fin n → ℕ} {s t u : Fin n} {f : Flow n}
     {h k : Fin n → ℕ} :
-    Sum.inr (u, k) ∈ (rules c s t f h).2.2.2 ↔
+    IsLegalMove c s t f h (.relabel u k) ↔
       let edge := fun i j => 0 < (c i j : ℤ) - f i j + f j i
-      (rules c s t f h).1 ∧ (rules c s t f h).2.1 ∧ u ∈ (rules c s t f h).2.2.1 ∧
+      IsPreflow c s f ∧ IsValidLabeling c s t f h ∧ IsActive s t f u ∧
         (∀ v, edge u v → h u ≠ h v + 1) ∧ (∀ v, v ≠ u → k v = h v) ∧
         ∃ v, edge u v ∧ k u = h v + 1 ∧ ∀ w, edge u w → h v ≤ h w := by
-  simp only [rules, Set.mem_ofPred_eq, edge_iff, residual]
+  constructor
+  · intro step
+    refine ⟨step.preflow, step.valid, step.active, ?_⟩
+    simpa only [edge_iff, residual] using step.update
+  · rintro ⟨hp, hv, ha, hu⟩
+    refine { preflow := hp, valid := hv, active := ha, update := ?_ }
+    simpa only [edge_iff, residual] using hu
 
 end
 
