@@ -25,7 +25,7 @@ Missing:
 
 ## 1872: Boltzmann H-theorem
 
-Source: L. Boltzmann, *Weitere Studien über das Wärmegleichgewicht unter Gasmolekülen*, Sitzungsberichte der Kaiserlichen Akademie der Wissenschaften in Wien 66, 275–370 (1872). Derivations followed: M. Kardar, MIT 8.333 [Lecture 9](https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-9-kinetic-theory-of-gases-part-3/), Section III.E; C. Villani, *A review of mathematical topics in collisional kinetic theory* (2002), [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0).
+Source: L. Boltzmann, *Weitere Studien über das Wärmegleichgewicht unter Gasmolekülen*, Sitzungsberichte der Kaiserlichen Akademie der Wissenschaften in Wien 66, 275–370 (1872). Derivations followed: M. Kardar, MIT 8.333 [Lecture 9, Lecture Note 9 (PDF)](https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-9/), Section III.E; C. Villani, *A review of mathematical topics in collisional kinetic theory* (2002), [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0).
 
 Assumptions: spatially homogeneous gas, elastic binary collisions, cutoff kernel, positive and sufficiently integrable densities. The theorem is about the Boltzmann equation, which builds in molecular chaos; it is not a claim that reversible microscopic dynamics are irreversible.
 

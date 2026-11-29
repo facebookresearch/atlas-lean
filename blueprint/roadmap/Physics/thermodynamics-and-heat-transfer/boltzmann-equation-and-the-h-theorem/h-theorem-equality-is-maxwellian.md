@@ -37,4 +37,4 @@ A good expansion makes item 2 its own theorem page and items 1 and 3 lemmas.
 ## Sources
 
 - C. Villani, *A review of mathematical topics in collisional kinetic theory*, in *Handbook of Mathematical Fluid Dynamics*, Vol. I, North-Holland (2002), [doi:10.1016/S1874-5792(02)80004-0](https://doi.org/10.1016/S1874-5792(02)80004-0) (collision invariants and the equality case of the H-theorem).
-- M. Kardar, *Statistical Mechanics I*, MIT OpenCourseWare 8.333, Fall 2013, [Lecture 9: kinetic theory of gases, part 3](https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-9-kinetic-theory-of-gases-part-3/), Eqs. (III.50)–(III.52).
+- M. Kardar, *Statistical Mechanics I*, MIT OpenCourseWare 8.333, Fall 2013, [Lecture 9, Lecture Note 9 (PDF)](https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-9/), Section III.E, Eqs. (III.50)–(III.52).
