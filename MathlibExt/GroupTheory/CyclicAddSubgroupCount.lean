@@ -19,9 +19,9 @@ import Mathlib.Data.Set.Card
   of order `n ≠ 0`, the number of cyclic subgroups of order `n`, times Euler's totient `φ(n)`, is
   the number of elements of order `n`: each such subgroup has `φ(n)` generators
   (`IsAddCyclic.card_addOrderOf_eq_totient`), and each element of order `n` generates exactly one.
-* `natCard_addOrderOf_eq_prime_pow_succ`: in an additive commutative group, the elements of order
-  `p^(m+1)` are the `p^(m+1)`-torsion elements that are not `p^m`-torsion, so there are
-  `#G[p^(m+1)] - #G[p^m]` of them when `G[p^(m+1)]` is finite.
+* `natCard_addOrderOf_eq_prime_pow_succ`: in an additive commutative group and for a prime `p`, the
+  elements of order `p^(m+1)` are the `p^(m+1)`-torsion elements that are not `p^m`-torsion, so
+  there are `#G[p^(m+1)] - #G[p^m]` of them when `G[p^(m+1)]` is finite.
 -/
 
 @[expose] public section
