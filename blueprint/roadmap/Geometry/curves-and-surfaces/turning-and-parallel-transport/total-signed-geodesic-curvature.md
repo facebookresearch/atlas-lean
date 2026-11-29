@@ -3,7 +3,9 @@
 Choose a smooth oriented embedded surface $S\subset\mathbb R^3$. Traverse a nonempty finite cyclic chain of unit-speed arcs $\gamma_i:[0,L_i]\to S$ with $L_i>0$, smooth up to their ends and joined at matching points. At the end of arc $i$, let $u_i=\gamma_i'(L_i)$ and $v_i=\gamma_{i+1}'(0)$ be the incoming and outgoing unit tangents, both pointing in the direction of travel. Read $i+1$ cyclically. Require $v_i\ne-u_i$ at every joint.
 
 Let $\delta_i\in(-\pi,\pi)$ be the principal representative of the oriented angle from $u_i$ to $v_i$ in their common tangent plane. Equivalently its cosine is $\langle u_i,v_i\rangle$ and its sine is $\langle J u_i,v_i\rangle$. The **total signed geodesic curvature** is the real number
+
 $$B=\sum_i\int_0^{L_i}k_{g,i}(s)\,ds+\sum_i\delta_i.$$
+
 The last incoming tangent is compared with the first outgoing tangent, even when the chosen starting point is a corner. Cutting a smooth arc introduces a zero jump. At a reversal the two half-turns give the same rotation but opposite real jumps, hence the exclusion. When the curve bounds a domain on its left, a corner of interior angle $\beta\in(0,2\pi)$ contributes $\pi-\beta$, negative at a reflex corner. The definition itself requires neither a domain nor a simple loop.
 
 ## Depends on

@@ -1,7 +1,9 @@
 # Parallel transport around a loop with corners
 
 Let a closed, piecewise smooth path on a smooth oriented embedded surface in Euclidean three-space consist of finitely many regular arcs traversed at unit speed. Assume no joint, including the one at the base point $p$, has opposite one-sided tangents. Let $B\in\mathbb R$ be its total signed geodesic curvature, and $J_p$ the positive quarter-turn of $T_pS$. For any parallel tangent field $E$ on the interval of traversal $[a,b]$,
+
 $$E(b)=\cos B\,E(a)-\sin B\,J_pE(a).$$
+
 Consequently transport from $p$ back to $p$ is rotation through $-B$ in the oriented plane. It determines $B$ **only modulo $2\pi$**, not as a real number.
 
 To see the sign, first take a unit field. Measure the tangent angle from $(E,JE)$. On each smooth arc the lifted angle is continuous up to its ends and its interior derivative is the continuous function $k_g$. The fundamental theorem of calculus gives the lifted change as the integral of $k_g$; it needs no two-sided derivative at a joint. At each internal joint the frame is continuous, so continue the lift by adding the signed turn from the incoming tangent to the outgoing tangent. Finally add the last-to-first turn **in the ending frame at $p$**. The resulting tangent is the initial outgoing tangent; its angle relative to the ending frame is its angle relative to the starting frame plus $B$. The ending frame must therefore be rotated by $-B$ modulo a full turn. For an arbitrary parallel field, $\frac d{ds}\langle E,E\rangle=2\langle E,E'\rangle=0$ on each arc and its norm is continuous at the joints. A nonzero field can thus be normalised throughout; the zero field satisfies the identity as well.
