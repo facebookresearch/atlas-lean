@@ -16,6 +16,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Open first law with kinetic and potential energy
 
+## i. Overview
+
 At a fixed control volume, take the instantaneous balance of stored internal, kinetic and
 potential energy as a model input. There is no moving-boundary work. The inlet and outlet
 families are finite and may be empty; the mass-flow magnitudes are nonnegative and the stream
@@ -31,7 +33,13 @@ stored-enthalpy calculation assumes derivatives of `U` and `PV`; replacing `U'` 
 valid exactly when `(PV)' = 0`. For positive fixed `V`, a nonzero pressure derivative gives a
 nonzero correction.
 
-## References
+## ii. Key results
+
+- `OpenControlVolume.open_first_law`: group the finite-port balance into enthalpy form, then
+  specialize it to steady, no-flow and adiabatic conditions. The same theorem records the
+  pressure–volume correction to the stored-enthalpy derivative.
+
+## iii. References
 
 - James B. Rawlings and John G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*,
   2nd edition, paperback, 7th printing, Nob Hill Publishing, November 2026,
@@ -39,7 +47,7 @@ nonzero correction.
   <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/>
 -/
 
-namespace Domains.Physics.Thermodynamics
+namespace OpenControlVolume
 
 open ControlVolumes
 open scoped BigOperators
@@ -132,4 +140,4 @@ public theorem open_first_law {ι ο : Type*} [Fintype ι] [Fintype ο]
       simpa only [mul_comm P' V] using hP.mul_const V
     exact ⟨hPV, fun hP' hzero => (mul_ne_zero hV.ne' hP') (hPV.unique hzero)⟩
 
-end Domains.Physics.Thermodynamics
+end OpenControlVolume
