@@ -95,6 +95,16 @@ noncomputable def Correlation.sample (R : Type*) [CommRing R] [Fintype R] (n : �
   (Cslib.Probability.PMF.uniformOfFintype ((Fin n → R) × (Fin n → R) × R)).map
     fun t => Correlation.ofCoins t.1 t.2.1 t.2.2
 
+/-- **Sampling VOLE from uniform coins.** For a finite commutative ring `R` and any length `n`,
+`Correlation.sample R n` is the pushforward of the uniform law on two length-`n` vectors and one
+scalar, in order `(u, v, Δ)`, under `Correlation.ofCoins`. When `n = 0` the two vector factors
+are singletons. -/
+theorem Correlation.sample_eq_map_uniform (R : Type*) [CommRing R] [Fintype R] (n : ℕ) :
+    Correlation.sample R n =
+      (Cslib.Probability.PMF.uniformOfFintype ((Fin n → R) × (Fin n → R) × R)).map
+        (fun t => Correlation.ofCoins t.1 t.2.1 t.2.2) := by
+  simp only [Correlation.sample]
+
 /-- **Mass of an ideal VOLE correlation.** Each length-`n` correlation over a finite commutative
 ring `R` has probability `1 / |R|^(2*n+1)`, the reciprocal of the number of coin triples. In
 length zero this is `1 / |R|`. -/
