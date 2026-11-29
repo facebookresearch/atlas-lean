@@ -201,7 +201,7 @@ example : diagonalMap (projectors 1 (3, 5)) = (0, 25) := by
     _ = projectors 1 (diagonalMap (3, 5)) := LinearMap.congr_fun h (3, 5)
     _ = (0, 25) := by norm_num [projectors, secondProjector, diagonalMap]
 
-example : Fintype.card (TensorPower.ShuffleDegreeCut 2) = 3 := by decide
+example : Fintype.card (DoubleComplex.Diag 2) = 3 := by decide
 
 example : Fintype.card (TensorPower.ProperShuffleDegreeCut 2) = 1 := by decide
 
