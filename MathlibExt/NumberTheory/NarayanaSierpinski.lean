@@ -199,8 +199,6 @@ $384169572$, $402464772$, $425638692$, $467107812$, $476865252$, $495160452$, $5
 $587856132$, $592734852$, $611030052$, $629325252$, $652499172$, $703725732$, then $N_t$ is a
 Riesel number: $N_t$ is odd and $N_t \cdot 2^n - 1$ is not prime for every $n \ge 1$.
 
-With this indexing, $N_t$ is odd exactly when $t \bmod 7 \in \{1, 2, 3, 5\}$.
-
 Source: Katherine Franzone and Joshua Harrington, *Sierpiński and Riesel Numbers in Narayana's
 Cow Sequence*, INTEGERS 24 (2024), Article A10, Theorem 2 (`integers-2024-A10-thm-2`). -/
 public theorem isRieselNumber_narayanaCowsSequence {t : ℕ}
