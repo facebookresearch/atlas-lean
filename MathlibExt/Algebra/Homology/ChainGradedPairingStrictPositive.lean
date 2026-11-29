@@ -54,7 +54,8 @@ theorem smartToStrictPositivePairing :
     tensorHom (K₁.truncLEToStupid e₊) (K₂.truncLEToStupid e₊) ≫
         strictPositivePairing P h₁ h₂ = truncationPairing e₊ P := by
   rw [strictPositivePairing, ← Category.assoc,
-    ← mapBifunctorMap_comp (curriedTensor C) (ComplexShape.down ℕ),
+    ← mapBifunctorMap_comp
+      (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
     truncLEToStupid_comp_positiveStupidTruncInclusion,
     truncLEToStupid_comp_positiveStupidTruncInclusion]
   rfl
@@ -86,13 +87,17 @@ def truncationQuotientIsoStrictPositiveCokernel :
     { hom := tensorHom e₁.hom e₂.hom
       inv := tensorHom e₁.inv e₂.inv
       hom_inv_id := by
-        rw [← mapBifunctorMap_comp (curriedTensor C) (ComplexShape.down ℕ),
+        rw [← mapBifunctorMap_comp
+          (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
           e₁.hom_inv_id, e₂.hom_inv_id]
-        exact mapBifunctorMap_id (curriedTensor C) (ComplexShape.down ℕ) _ _
+        exact mapBifunctorMap_id
+          (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ) _ _
       inv_hom_id := by
-        rw [← mapBifunctorMap_comp (curriedTensor C) (ComplexShape.down ℕ),
+        rw [← mapBifunctorMap_comp
+          (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
           e₁.inv_hom_id, e₂.inv_hom_id]
-        exact mapBifunctorMap_id (curriedTensor C) (ComplexShape.down ℕ) _ _ }
+        exact mapBifunctorMap_id
+          (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ) _ _ }
   refine cokernel.mapIso (truncationPairing e₊ P) (strictPositivePairing P h₁ h₂)
     eT (Iso.refl K₃) ?_
   change truncationPairing e₊ P ≫ 𝟙 K₃ =
