@@ -250,4 +250,35 @@ theorem laplacian_dart_mulVec_eq_zero_iff {w : Sym2 V → ℝ} (hw : ∀ e ∈ G
       have heq : x d.fst = x d.snd := hconst d.fst d.snd hadj'.reachable
       simp [heq]
 
+/-- **Rank.** For `w` nonnegative on the edges of `G`, rank plus the number of components of
+`G.deleteEdges {e | w e ≤ 0}` is `|V|`. With unit weights this is
+`card_connectedComponent_eq_finrank_ker_toLin'_lapMatrix` read through rank–nullity. -/
+theorem rank_laplacian_dart_add_card_connectedComponent {w : Sym2 V → ℝ}
+    (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) :
+    (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2)).rank +
+      Nat.card (G.deleteEdges {e | w e ≤ 0}).ConnectedComponent = Fintype.card V := by
+  classical
+  set L := laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
+    (fun d => w d.edge / 2) with hL
+  set Gp := G.deleteEdges {e | w e ≤ 0} with hGp
+  have hker0 : ∀ x : V → ℝ, L *ᵥ x = 0 ↔
+      ∀ u v, Gp.Reachable u v → x u = x v := fun x =>
+    laplacian_dart_mulVec_eq_zero_iff G hw x
+  have hker_eq : L.mulVecLin.ker = (Gp.lapMatrix ℝ).toLin'.ker := by
+    ext x
+    simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.toLin'_apply]
+    rw [hker0 x, SimpleGraph.lapMatrix_mulVec_eq_zero_iff_forall_reachable]
+  have hfin : Module.finrank ℝ L.mulVecLin.ker
+      = Module.finrank ℝ (Gp.lapMatrix ℝ).toLin'.ker := by
+    rw [hker_eq]
+  have hcard : Fintype.card Gp.ConnectedComponent
+      = Module.finrank ℝ (Gp.lapMatrix ℝ).toLin'.ker :=
+    SimpleGraph.card_connectedComponent_eq_finrank_ker_toLin'_lapMatrix Gp
+  have hV : Module.finrank ℝ (V → ℝ) = Fintype.card V := Module.finrank_pi ℝ
+  have hrn := LinearMap.finrank_range_add_finrank_ker L.mulVecLin
+  rw [hV] at hrn
+  have hrank : L.rank = Module.finrank ℝ L.mulVecLin.range := rfl
+  rw [hrank, Nat.card_eq_fintype_card, hcard, ← hfin]
+  exact hrn
+
 end EndpointMapMultigraph
