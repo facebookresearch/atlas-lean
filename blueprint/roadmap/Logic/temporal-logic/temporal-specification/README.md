@@ -18,3 +18,6 @@
 - [Satisfiability of HyperLTL and HyperCTL*](satisfiability-of-hyperltl-and-hyperctl-star/README.md)
 - [Satisfiability of time-prefixed hypertrace formulas is undecidable](time-prefixed-hypertrace-satisfiability.md)
 - [Temporal safety and liveness in HyperLTL](temporal-safety-and-liveness-in-hyperltl/README.md)
+- [Model checking hyperlogics with pushdown automata is undecidable](model-checking-hyperlogics-with-pushdown-automata.md)
+- [Model checking HyperMTL with a quantifier alternation is undecidable](model-checking-hypermtl-with-a-quantifier.md)
+- [Temporal team logics](temporal-team-logics/README.md)
