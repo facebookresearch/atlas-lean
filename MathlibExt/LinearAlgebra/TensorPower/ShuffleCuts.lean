@@ -334,4 +334,6 @@ theorem shuffleConvolutionTwo_eq_two_add_proper (n : ℕ) (hn : 0 < n) :
         (∑ z : ProperShuffleDegreeCut n, shuffleCutEnd (k := k) (V := V) z.val) = _
   rw [shuffleCutEnd_left_unit, shuffleCutEnd_right_unit, two_smul]
 
+end
+
 end TensorPower
