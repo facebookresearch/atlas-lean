@@ -21,9 +21,13 @@ old root's copy at the seam, and appends the new root at the end.
 ## Main results
 
 This module defines the rotation operation and proves its list-level facts: the
-rotated list starts (`rotateTour_head`) and ends (`rotateTour_getLast`) at the
-new root, keeps the same length (`rotateTour_length`), and retains every entry
-except possibly the head occurrence (`rotateTour_mem`).
+rotated list starts (`rotateTour_head`) at the new root, and ends there
+(`rotateTour_getLast`) for closed inputs; it keeps the same length
+(`rotateTour_length`), with membership characterized exactly (`mem_rotateTour`).
+Rotation permutes the consecutive pairs — the edge multiset — of a closed tour
+(`perm_consecutivePairs_rotateTour`); consecutive pairs of a tour are its arc
+sequence (`consecutivePairs_tour`). Two rerooted tours are spliced by `ettLink`
+(`ettLink_length`, `ettLink_head`).
 
 The structural correctness theorem (the rotated list is the tour of a valid
 retree rooted at the new root, with the same vertices and edges) is the goal of
@@ -47,7 +51,7 @@ namespace EulerTourTree
 
 variable {V : Type u}
 
-/-- Rotation of an Euler tour so that it starts and ends at a new root. -/
+/-- Rotation of an Euler tour to start at a new root; ends there for closed inputs. -/
 def rotateTour [DecidableEq V] (l : List V) (x : V) : List V :=
   if l.head? = some x then l
   else
@@ -131,56 +135,60 @@ theorem rotateTour_length [DecidableEq V] {l : List V} {x : V} (hx : x ∈ l) :
       List.length_tail, List.length_cons, List.length_nil]
     omega
 
-/-- Every entry except possibly the head occurrence survives rotation. -/
-theorem rotateTour_mem [DecidableEq V] {l : List V} {x y : V} (hy : y ∈ l)
-    (h : some y ≠ l.head? ∨ y = x) : y ∈ rotateTour l x := by
+/-- Membership in a rotated tour is membership in the tail of the original
+list, or being the new root. -/
+theorem mem_rotateTour [DecidableEq V] {l : List V} {x y : V} :
+    y ∈ rotateTour l x ↔ y ∈ l.tail ∨ y = x := by
   unfold rotateTour
   by_cases hhead : l.head? = some x
   · rw [ite_eq_left hhead]
-    exact hy
+    cases l with
+    | nil => simp at hhead
+    | cons a as =>
+      simp only [List.head?_cons, Option.some.injEq] at hhead
+      subst hhead
+      simp only [List.mem_cons, List.tail_cons]
+      exact or_comm
   · rw [ite_eq_right hhead]
-    change y ∈ ((l.drop (l.findIdx (fun v => decide (v = x))) ++
-      (l.take (l.findIdx (fun v => decide (v = x)))).tail) ++ [x])
-    rcases h with hne | rfl
-    · cases l with
-      | nil => simp at hy
-      | cons a as =>
-        have hya : y ≠ a := fun hcon => hne (by simp [hcon])
-        have hmem : y ∈ (a :: as).take
-            (List.findIdx (fun v => decide (v = x)) (a :: as)) ++
-            (a :: as).drop
-            (List.findIdx (fun v => decide (v = x)) (a :: as)) := by
-          rw [List.take_append_drop]
-          exact hy
-        rcases List.mem_append.mp hmem with htake | hdrop
-        · have htail : y ∈ ((a :: as).take
-              (List.findIdx (fun v => decide (v = x)) (a :: as))).tail := by
-            revert htake
-            cases hn : List.findIdx (fun v => decide (v = x)) (a :: as) with
-            | zero =>
-              intro htake
-              simp at htake
-            | succ n =>
-              intro htake
-              simp only [List.take_succ_cons] at htake ⊢
-              exact List.mem_of_ne_of_mem hya htake
-          simp only [List.mem_append]
-          exact Or.inl (Or.inr htail)
-        · simp only [List.mem_append]
-          exact Or.inl (Or.inl hdrop)
-    · simp only [List.mem_append]
-      exact Or.inr (by simp)
+    cases l with
+    | nil => simp
+    | cons a as =>
+      have hax : (fun v => decide (v = x)) a ≠ true := by
+        simp only [List.head?_cons, Option.some.injEq] at hhead
+        intro hp
+        apply hhead
+        exact of_decide_eq_true hp
+      change y ∈ (List.drop (List.findIdx (fun v => decide (v = x)) (a :: as)) (a :: as) ++
+          (List.take (List.findIdx (fun v => decide (v = x)) (a :: as)) (a :: as)).tail ++
+          [x]) ↔ y ∈ (a :: as).tail ∨ y = x
+      rw [List.findIdx_cons, ite_eq_right hax, List.take_succ_cons,
+        List.drop_succ_cons]
+      simp only [List.tail_cons]
+      constructor
+      · intro hmem
+        simp only [List.mem_append, List.mem_singleton] at hmem
+        rcases hmem with (hdrop | htake) | rfl
+        · exact Or.inl (List.drop_subset _ _ hdrop)
+        · exact Or.inl (List.take_subset _ _ htake)
+        · exact Or.inr rfl
+      · rintro (hmem | rfl)
+        · have hmem' : y ∈ List.take
+              (List.findIdx (fun v => decide (v = x)) as) as ++
+              List.drop (List.findIdx (fun v => decide (v = x)) as) as := by
+            rw [List.take_append_drop]
+            exact hmem
+          simp only [List.mem_append] at hmem' ⊢
+          rcases hmem' with htake | hdrop
+          · exact Or.inl (Or.inr htake)
+          · exact Or.inl (Or.inl hdrop)
+        · simp
 
-/-- The arcs (consecutive pairs) of a list. -/
-def arcs (l : List V) : List (V × V) :=
-  l.zip l.tail
-
-/-- Rotating a closed tour at a member permutes its arcs. -/
-theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
+/-- Rotating a closed tour at a member permutes its consecutive pairs. -/
+theorem perm_consecutivePairs_rotateTour [DecidableEq V] {l : List V} {x : V}
     (hclosed : l.head? = l.getLast?) (hx : x ∈ l) :
-    (arcs (rotateTour l x)).Perm (arcs l) := by
+    (rotateTour l x).consecutivePairs.Perm l.consecutivePairs := by
   have hcons : ∀ {h : V} {t : List V} {t0 : V},
-      t.head? = some t0 → arcs (h :: t) = (h, t0) :: arcs t := by
+      t.head? = some t0 → (h :: t).consecutivePairs = (h, t0) :: t.consecutivePairs := by
     intro h t t0 ht
     cases t with
     | nil => cases ht
@@ -190,7 +198,7 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
       rfl
   have happ : ∀ {A B : List V} {a b : V},
       A.getLast? = some a → B.head? = some b →
-      arcs (A ++ B) = arcs A ++ [(a, b)] ++ arcs B := by
+      (A ++ B).consecutivePairs = A.consecutivePairs ++ [(a, b)] ++ B.consecutivePairs := by
     intro A B a b ha hb
     induction A with
     | nil => cases ha
@@ -212,18 +220,18 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
           exact ha
         have hhead : ((hd2 :: tl2) ++ B).head? = some hd2 := by simp
         have ih' := ih ha'
-        have h1 : arcs ((hd :: hd2 :: tl2) ++ B)
-            = (hd, hd2) :: arcs ((hd2 :: tl2) ++ B) := by
+        have h1 : ((hd :: hd2 :: tl2) ++ B).consecutivePairs
+            = (hd, hd2) :: ((hd2 :: tl2) ++ B).consecutivePairs := by
           have heq : (hd :: hd2 :: tl2) ++ B
               = hd :: ((hd2 :: tl2) ++ B) := rfl
           rw [heq]
           exact hcons hhead
-        have h2 : arcs (hd :: hd2 :: tl2)
-            = (hd, hd2) :: arcs (hd2 :: tl2) := hcons (by simp)
+        have h2 : (hd :: hd2 :: tl2).consecutivePairs
+            = (hd, hd2) :: (hd2 :: tl2).consecutivePairs := hcons (by simp)
         rw [h1, ih', h2]
         simp
-  have harcs_single : ∀ {a : V}, arcs [a] = [] := fun {a} => rfl
-  have harcs_nil : arcs ([] : List V) = [] := rfl
+  have hcp_single : ∀ {a : V}, [a].consecutivePairs = [] := fun {a} => rfl
+  have hcp_nil : ([] : List V).consecutivePairs = [] := rfl
   by_cases h : l.head? = some x
   · rw [rotateTour_of_head_eq h]
   · unfold rotateTour
@@ -295,11 +303,11 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
           rw [hnil] at hAhead
           simp at hAhead
         | some v => exact ⟨v, rfl⟩
-      have harcs_l : arcs (hd :: tl)
-          = arcs ((hd :: tl).take
-            ((hd :: tl).findIdx (fun v => decide (v = x))))
-            ++ [(p, x)] ++ arcs ((hd :: tl).drop
-            ((hd :: tl).findIdx (fun v => decide (v = x)))) := by
+      have hcp_l : (hd :: tl).consecutivePairs
+          = ((hd :: tl).take
+            ((hd :: tl).findIdx (fun v => decide (v = x)))).consecutivePairs
+            ++ [(p, x)] ++ ((hd :: tl).drop
+            ((hd :: tl).findIdx (fun v => decide (v = x)))).consecutivePairs := by
         have htmp := happ hp hdrop
         rw [hAB] at htmp
         exact htmp
@@ -315,18 +323,18 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
         simp at hp
         have hp_eq : p = hd := hp.symm
         subst hp_eq
-        have hArcsTake : arcs T = [] := by
+        have hcp_take : T.consecutivePairs = [] := by
           rw [hTake_single]
-          exact harcs_single
+          exact hcp_single
         have hRotEq : D ++ T' ++ [x] = D ++ [x] := by
           rw [hT]
           simp
         rw [hRotEq]
         have hSingHead : ([x] : List V).head? = some x := by simp
-        have hArcsRot := happ hBlast hSingHead
-        rw [harcs_single] at hArcsRot
-        simp only [List.append_nil] at hArcsRot
-        rw [hArcsRot, harcs_l, hArcsTake]
+        have hcp_rot := happ hBlast hSingHead
+        rw [hcp_single] at hcp_rot
+        simp only [List.append_nil] at hcp_rot
+        rw [hcp_rot, hcp_l, hcp_take]
         simp only [List.nil_append]
         exact List.perm_append_comm
       · obtain ⟨s, hs⟩ : ∃ s, T'.head? = some s := by
@@ -352,31 +360,31 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
         have hpq : p = q := by simpa using hLastEq
         have hqp : q = p := hpq.symm
         subst hqp
-        have hArcsT : arcs T = (hd, s) :: arcs T' := by
+        have hcp_T : T.consecutivePairs = (hd, s) :: T'.consecutivePairs := by
           rw [hTake_eq]
           exact hcons hs
         have hHeadTX : (T' ++ [x]).head? = some s := by
           simp [List.head?_append, hs]
         have hSingHead : ([x] : List V).head? = some x := by simp
-        have hArcsTX := happ hq hSingHead
-        rw [harcs_single] at hArcsTX
-        simp only [List.append_nil] at hArcsTX
-        have hArcsRot := happ hBlast hHeadTX
+        have hcp_TX := happ hq hSingHead
+        rw [hcp_single] at hcp_TX
+        simp only [List.append_nil] at hcp_TX
+        have hcp_rot := happ hBlast hHeadTX
         have hRotAssoc : D ++ T' ++ [x] = D ++ (T' ++ [x]) := by
           simp [List.append_assoc]
-        rw [hRotAssoc, hArcsRot, hArcsTX, harcs_l, hArcsT]
-        have hConsEq : ((hd, s) :: arcs T') = [(hd, s)] ++ arcs T' :=
+        rw [hRotAssoc, hcp_rot, hcp_TX, hcp_l, hcp_T]
+        have hConsEq : ((hd, s) :: T'.consecutivePairs) = [(hd, s)] ++ T'.consecutivePairs :=
           rfl
         rw [hConsEq]
         simp only [List.append_assoc]
-        have hM : ([(hd, s)] ++ arcs T' ++ [(q, x)]) ++ arcs D
-            = [(hd, s)] ++ (arcs T' ++ ([(q, x)] ++ arcs D)) := by
+        have hM : ([(hd, s)] ++ T'.consecutivePairs ++ [(q, x)]) ++ D.consecutivePairs
+            = [(hd, s)] ++ (T'.consecutivePairs ++ ([(q, x)] ++ D.consecutivePairs)) := by
           simp [List.append_assoc]
         rw [← hM]
         exact List.perm_append_comm
 
-/-- The arcs of a tour equal its arc tour. -/
-theorem arcs_tour (t : Tree V) : arcs (Tree.tour t) = Tree.arcTour t :=
+/-- Consecutive pairs of a tour are its arc sequence. -/
+theorem consecutivePairs_tour (t : Tree V) : (Tree.tour t).consecutivePairs = Tree.arcTour t :=
   (Tree.arcTour_eq_zip t).symm
 
 /-- Link two tours by rerooting each at its attach vertex, then splicing. -/

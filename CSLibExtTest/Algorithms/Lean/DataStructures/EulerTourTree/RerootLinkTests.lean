@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.EulerTourTree.RerootLink
-public meta import CSLibExt.Algorithms.Lean.DataStructures.EulerTourTree.RerootLink
-public meta import CSLibExt.Algorithms.Lean.DataStructures.EulerTourTree
 
 @[expose] public section
 
@@ -26,10 +24,10 @@ open EulerTourTree.Tree
 #check rotateTour_head
 #check rotateTour_getLast
 #check rotateTour_length
-#check rotateTour_mem
-#check arcs
-#check perm_arcs_rotateTour
-#check arcs_tour
+#check mem_rotateTour
+#check List.consecutivePairs
+#check perm_consecutivePairs_rotateTour
+#check consecutivePairs_tour
 #check ettLink
 #check ettLink_length
 #check ettLink_head
@@ -90,17 +88,17 @@ example : (tour path).drop 2 ++ (tour path).take 2 ≠
   rw [h1, h2]
   decide
 
-example : arcs (rotateTour (tour path) 3) =
+example : (rotateTour (tour path) 3).consecutivePairs =
     [(3, 2), (2, 1), (1, 2), (2, 3)] := by
   rw [tour_path]
   decide
 
-example : (arcs (rotateTour (tour path) 3)).Perm (arcTour path) :=
-  perm_arcs_rotateTour (by rw [tour_path]; decide)
+example : ((rotateTour (tour path) 3).consecutivePairs).Perm (arcTour path) :=
+  perm_consecutivePairs_rotateTour (by rw [tour_path]; decide)
     (by rw [tour_path]; decide)
 
-example : ettLink (tour linkA) 2 (tour linkB) 3 =
-    [2, 1, 2, 3, 4, 3, 2] := by
+example : ettLink (tour linkA) 2 (tour linkB) 4 =
+    [2, 1, 2, 4, 3, 4, 2] := by
   rw [tour_linkA, tour_linkB]
   decide
 
