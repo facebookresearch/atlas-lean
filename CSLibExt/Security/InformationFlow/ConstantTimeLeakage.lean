@@ -15,13 +15,12 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 /-!
 # Constant-time programs as leakage noninterference
 
-The small-step semantics is supplied as a labelled transition system with a store projection,
-program entry configurations, successful exit configurations, and evaluated guard values. For the
-structured language, the entries are all configurations with a store and the given program to
-execute. Exits are non-error `skip` configurations with no outgoing step: this specializes the
-source's `skip` criterion to successful exits, where array equality is defined. The predicate is
-also usable with other transition systems that supply these data; it does not enforce the
-operational rules or require determinism, safety or termination.
+The small-step semantics is supplied as a labelled transition system with an optional store
+projection, program entry configurations, complete endpoints, and evaluated guard values. In the
+structured language, the entries have an ordinary store and the given program still to execute;
+complete endpoints are all `skip` configurations, including `⟨⊥, skip⟩`. The predicate also works
+with other transition systems that supply these data. It does not enforce the operational rules
+or require determinism, safety or termination.
 
 ## References
 
@@ -76,23 +75,29 @@ end BranchObservingLeakage
 private noncomputable def publicPolicy (X : Set Var) (x : Var) : Bool :=
   open Classical in if x ∈ X then false else true
 
+private def arrayCell (arrays : Option (Var → ℕ → Val)) (x : Var) (i : ℕ) : Option Val :=
+  arrays.map (fun s => s x i)
+
 variable (lts : LTS Config Label) (initial : Prog → Set Config) (final : Set Config)
-  (store : Config → Var → ℕ → Val) {branchValue : Config → Option Bool}
+  (store : Config → Option (Var → ℕ → Val)) {branchValue : Config → Option Bool}
   (L : BranchObservingLeakage branchValue Obs) (Xᵢ Xₒ : Set Var) (p : Prog)
 
 /-- **Constant-time security.** Fix a program `p`, its entry configurations `initial p`, a set
-`final` of successful exits, a small-step transition system `lts`, and its store projection
-`store`. An array is a total function from natural indices to values. Agreement on a variable set
-is `LowEquiv` at the low Boolean level, with exactly that set public and whole arrays as values.
+`final` of complete endpoints, a small-step transition system `lts`, and an optional array store
+`store` on configurations. An ordinary store assigns each variable a total array indexed by
+naturals. Agreement on a variable set is `LowEquiv` at the low Boolean level, on whole arrays of
+optional cell values: a cell has its value tagged `some` at an ordinary store and `none` at an
+error store. Thus two error stores agree on every set, and an error and an ordinary store agree
+exactly when the public set is empty. This convention fills in array agreement at `⊥`, which the
+source does not specify; an empty public set always imposes no cell comparisons.
 
 For each pair of finite runs starting in `initial p` and ending in `final`, agreement on `Xᵢ` at
 entry and on `Xₒ` at exit requires equal concatenations of the lists emitted by `L`. A run of `n`
 steps contributes the observations of configurations `0` through `n` inclusive, even when
-`n = 0`; the sequence beyond `n` is ignored. The two lengths may differ. Figure 6 sends a failed
-assertion to `⟨⊥, skip⟩`, which §3 counts as complete but unsafe. Here only successful exits are
-compared: the source does not specify array agreement at `⊥`. A blocked assumption takes no step
-and is a stuck non-exit, not a complete run. Empty observations contribute no event to a finite
-trace.
+`n = 0`; the sequence beyond `n` is ignored. The two lengths may differ. In the while semantics,
+`final` contains all `skip` configurations, including `⟨⊥, skip⟩` after a failed assertion, which is
+complete but unsafe. A blocked assumption takes no step and is a stuck non-exit; an error with a
+residual command other than `skip` is likewise not complete. An empty list emits no event.
 
 For each pair of infinite runs starting in `initial p`, agreement on `Xᵢ` requires that the
 observation lists agree at every position, including empty lists at their respective positions.
@@ -110,13 +115,13 @@ def ConstantTimeSecure : Prop :=
   (∀ (α β : ℕ → Config) (m n : ℕ),
     α 0 ∈ initial p → β 0 ∈ initial p → lts.FiniteRun α m → lts.FiniteRun β n →
       α m ∈ final → β n ∈ final →
-      LowEquiv (publicPolicy Xᵢ) false (store (α 0)) (store (β 0)) →
-      LowEquiv (publicPolicy Xₒ) false (store (α m)) (store (β n)) →
+      LowEquiv (publicPolicy Xᵢ) false (arrayCell (store (α 0))) (arrayCell (store (β 0))) →
+      LowEquiv (publicPolicy Xₒ) false (arrayCell (store (α m))) (arrayCell (store (β n))) →
       (List.range (m + 1)).flatMap (fun i => L.observe (α i)) =
         (List.range (n + 1)).flatMap (fun i => L.observe (β i))) ∧
   (∀ (α β : ℕ → Config),
     α 0 ∈ initial p → β 0 ∈ initial p → lts.OmegaRun α → lts.OmegaRun β →
-      LowEquiv (publicPolicy Xᵢ) false (store (α 0)) (store (β 0)) →
+      LowEquiv (publicPolicy Xᵢ) false (arrayCell (store (α 0))) (arrayCell (store (β 0))) →
       ∀ i, L.observe (α i) = L.observe (β i))
 
 private theorem lowEquiv_publicPolicy_iff {X : Set Var} {s t : Var → ℕ → Val} :
@@ -134,23 +139,28 @@ private theorem lowEquiv_publicPolicy_iff {X : Set Var} {s t : Var → ℕ → V
       cases hx
 
 /-- **Constant-time security via pointwise array agreement.** For the supplied transition system,
-program entries, successful exits, total array stores and branch-observing leakage, one can use
-cellwise equality at every natural index of each public variable in place of low equivalence.
-For finite runs of `p`, require that equality on `Xᵢ` at entry and `Xₒ` at exit implies equality of
-the concatenated observations through the exit, including for zero-step runs. For infinite runs of
-`p`, equality on `Xᵢ` at entry implies equality of the observation lists at every position. -/
+program entries, complete endpoints, optional array stores and branch-observing leakage, low
+equivalence can be checked cellwise at every natural index of every public variable. Compare the
+optional cell values: `some` at an ordinary store and `none` at an error store. For complete
+finite runs of `p`, including failures ending in `skip` in the while semantics, agreement on `Xᵢ`
+at entry and `Xₒ` at the endpoint implies equality of the concatenated observations through that
+endpoint, including for zero-step runs. For infinite runs of `p`, agreement on `Xᵢ` at entry
+implies equality of the observation lists at every position. -/
 theorem constantTimeSecure_iff : ConstantTimeSecure lts initial final store L Xᵢ Xₒ p ↔
     (∀ (α β : ℕ → Config) (m n : ℕ),
       α 0 ∈ initial p → β 0 ∈ initial p → lts.FiniteRun α m → lts.FiniteRun β n →
         α m ∈ final → β n ∈ final →
-        (∀ x ∈ Xᵢ, ∀ i, store (α 0) x i = store (β 0) x i) →
-        (∀ x ∈ Xₒ, ∀ i, store (α m) x i = store (β n) x i) →
+        (∀ x ∈ Xᵢ, ∀ i, (store (α 0)).map (fun s => s x i) =
+          (store (β 0)).map (fun s => s x i)) →
+        (∀ x ∈ Xₒ, ∀ i, (store (α m)).map (fun s => s x i) =
+          (store (β n)).map (fun s => s x i)) →
         (List.range (m + 1)).flatMap (fun i => L.observe (α i)) =
           (List.range (n + 1)).flatMap (fun i => L.observe (β i))) ∧
     (∀ (α β : ℕ → Config),
       α 0 ∈ initial p → β 0 ∈ initial p → lts.OmegaRun α → lts.OmegaRun β →
-        (∀ x ∈ Xᵢ, ∀ i, store (α 0) x i = store (β 0) x i) →
+        (∀ x ∈ Xᵢ, ∀ i, (store (α 0)).map (fun s => s x i) =
+          (store (β 0)).map (fun s => s x i)) →
         ∀ i, L.observe (α i) = L.observe (β i)) := by
-  simp only [ConstantTimeSecure, lowEquiv_publicPolicy_iff]
+  simp only [ConstantTimeSecure, lowEquiv_publicPolicy_iff, arrayCell]
 
 end Cslib.Security.InformationFlow
