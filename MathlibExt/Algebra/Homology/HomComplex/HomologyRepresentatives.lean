@@ -427,7 +427,7 @@ theorem liftCycles_shiftIso_homologyProjection (K : CochainComplex C ℤ) (a q :
     rw [hn]
     exact hf
   have he : (ShiftSequence.shiftIso C a q (q + a) (by omega)).hom.app K =
-      e.homologyMap :=
+      ShortComplex.homologyMap e :=
     ShiftSequence.shiftIso_hom_app (C := C) a q (q + a) (by omega) K
   rw [he]
   exact ShortComplex.liftCycles_homologyMap e f hf'

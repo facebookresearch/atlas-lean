@@ -132,7 +132,7 @@ theorem quasiIso_toSingle₀_of_augment_acyclic
   cases i with
   | zero =>
       rw [quasiIsoAt₀_iff]
-      rw [ShortComplex.quasiIso_iff_of_zeros' _ (by simp) (by simp) (by simp)]
+      rw [ShortComplex.quasiIso_iff_of_zeros' _ (by simp) rfl rfl]
       · constructor
         · have h₁ := h 1
           rw [HomologicalComplex.exactAt_iff'
@@ -151,7 +151,7 @@ theorem quasiIso_toSingle₀_of_augment_acyclic
             HomologicalComplex.shortComplexFunctor'] at hEpi
           change Epi f at hEpi
           change Epi (π.f 0)
-          simpa only [hπ] using hEpi
+          simpa only [ChainComplex.single₀_obj_zero, hπ] using hEpi
   | succ n =>
       rw [quasiIsoAt_iff_exactAt']
       · have hn := h (n + 2)

@@ -52,6 +52,45 @@ theorem smallEtaleBaseChangeId_hom_app_left (X : Scheme.{u}) (U : X.Etale) :
     ((smallEtaleBaseChangeId X).hom.app U).left = pullback.fst U.hom (𝟙 X) := by
   rfl
 
+@[reassoc]
+private lemma baseChangeCompTo_inv_fst {X Y Z : Scheme.{u}}
+    (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z) (hfg : fg = f ≫ g) (U : Z.Etale) :
+    ((smallEtaleBaseChangeCompTo f g fg hfg).inv.app U).left ≫ pullback.fst U.hom fg =
+      pullback.fst (pullback.snd U.hom g) f ≫ pullback.fst U.hom g := by
+  dsimp only [smallEtaleBaseChangeCompTo]
+  rw [MorphismProperty.Over.pullbackComp_inv_app_left]
+  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
+    pullback.map_fst, Category.comp_id, pullbackLeftPullbackSndIso_hom_fst]
+
+@[reassoc]
+private lemma baseChangeCompTo_inv_snd {X Y Z : Scheme.{u}}
+    (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z) (hfg : fg = f ≫ g) (U : Z.Etale) :
+    ((smallEtaleBaseChangeCompTo f g fg hfg).inv.app U).left ≫ pullback.snd U.hom fg =
+      pullback.snd (pullback.snd U.hom g) f := by
+  dsimp only [smallEtaleBaseChangeCompTo]
+  rw [MorphismProperty.Over.pullbackComp_inv_app_left]
+  simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, pullback.congrHom_inv,
+    pullback.map_snd, Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
+
+@[reassoc]
+private lemma baseChange_map_fst {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {U V : Y.Etale} (g : U ⟶ V) :
+    ((smallEtaleBaseChange f).map g).left ≫ pullback.fst V.hom f =
+      pullback.fst U.hom f ≫ g.left := by
+  dsimp only [smallEtaleBaseChange]
+  rw [MorphismProperty.Over.pullback_map_left, pullback.lift_fst]
+
+@[reassoc]
+private lemma baseChange_map_snd {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {U V : Y.Etale} (g : U ⟶ V) :
+    ((smallEtaleBaseChange f).map g).left ≫ pullback.snd V.hom f =
+      pullback.snd U.hom f := by
+  dsimp only [smallEtaleBaseChange]
+  rw [MorphismProperty.Over.pullback_map_left, pullback.lift_snd]
+
+private lemma baseChangeComp_eq_compTo {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    smallEtaleBaseChangeComp f g = smallEtaleBaseChangeCompTo f g (f ≫ g) rfl := rfl
+
 /-- Base change composition with a right identity has its unitor.
 
 The inverse identified-composite comparison for `f ≫ 𝟙` is the base-change identity comparison
@@ -66,10 +105,13 @@ theorem smallEtaleBaseChange_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
   apply MorphismProperty.Over.Hom.ext
   change ((smallEtaleBaseChangeCompTo f (𝟙 Y) f (Category.comp_id f).symm).inv.app U).left =
     ((smallEtaleBaseChange f).map ((smallEtaleBaseChangeId Y).hom.app U)).left ≫ 𝟙 _
-  apply pullback.hom_ext <;>
-    simp [smallEtaleBaseChangeCompTo, id, MorphismProperty.Over.pullbackComp_inv_app_left,
-      MorphismProperty.Over.pullback_map_left, smallEtaleBaseChangeId_hom_app_left,
-      Category.assoc]
+  apply pullback.hom_ext
+  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
+      baseChangeCompTo_inv_fst, baseChange_map_fst, smallEtaleBaseChangeId_hom_app_left,
+      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
+  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
+      baseChangeCompTo_inv_snd, baseChange_map_snd,
+      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
 
 /-- Base change composition with a left identity has its unitor.
 
@@ -85,9 +127,15 @@ theorem smallEtaleBaseChange_id_comp {X Y : Scheme.{u}} (f : X ⟶ Y) :
   apply MorphismProperty.Over.Hom.ext
   change ((smallEtaleBaseChangeCompTo (𝟙 X) f f (Category.id_comp f).symm).inv.app U).left =
     ((smallEtaleBaseChangeId X).hom.app ((smallEtaleBaseChange f).obj U)).left ≫ 𝟙 _
-  apply pullback.hom_ext <;>
-    simp [smallEtaleBaseChangeCompTo, id, MorphismProperty.Over.pullbackComp_inv_app_left,
-      smallEtaleBaseChangeId_hom_app_left, Category.assoc, pullback.condition]
+  apply pullback.hom_ext
+  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
+      baseChangeCompTo_inv_fst, smallEtaleBaseChangeId_hom_app_left,
+      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
+  · simp only [Category.assoc, Category.id_comp, Category.comp_id,
+      baseChangeCompTo_inv_snd, smallEtaleBaseChangeId_hom_app_left,
+      smallEtaleBaseChange, MorphismProperty.Over.pullback_obj_hom]
+    simpa only [Category.comp_id] using
+      (pullback.condition (f := pullback.snd U.hom f) (g := 𝟙 X)).symm
 
 /-- Base change composition comparisons are associative.
 
@@ -111,10 +159,16 @@ theorem smallEtaleBaseChange_assoc {X Y Z T : Scheme.{u}}
       ((smallEtaleBaseChangeComp f g).inv.app ((smallEtaleBaseChange h).obj U)).left ≫
         ((smallEtaleBaseChangeCompTo (f ≫ g) h (f ≫ g ≫ h)
           (Category.assoc f g h).symm).inv.app U).left
-  apply pullback.hom_ext <;>
-    simp [smallEtaleBaseChangeCompTo, smallEtaleBaseChangeComp, id,
-      MorphismProperty.Over.pullbackComp_inv_app_left,
-      MorphismProperty.Over.pullback_map_left, Category.assoc]
+  rw [baseChangeComp_eq_compTo g h, baseChangeComp_eq_compTo f g]
+  apply pullback.hom_ext
+  · simp only [Category.assoc, baseChangeCompTo_inv_fst, baseChangeCompTo_inv_fst_assoc,
+      baseChange_map_fst, baseChange_map_fst_assoc,
+      smallEtaleBaseChangeComp, smallEtaleBaseChange,
+      MorphismProperty.Over.pullback_obj_hom]
+  · simp only [Category.assoc, baseChangeCompTo_inv_snd, baseChangeCompTo_inv_snd_assoc,
+      baseChange_map_snd, baseChange_map_snd_assoc,
+      smallEtaleBaseChangeComp, smallEtaleBaseChange,
+      MorphismProperty.Over.pullback_obj_hom]
 
 
 /-- Equal scheme maps have equal direct image coordinates.
@@ -227,12 +281,16 @@ theorem smallEtaleDirectImage_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
   apply (sheafToPresheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}).map_injective
   apply NatTrans.ext
   funext U
-  have h := congrArg (fun e => Q.obj.map ((e.inv.app U.unop).op))
-    (smallEtaleBaseChange_comp_id f)
-  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app, ObjectProperty.lift, id,
-    Functor.isoWhiskerLeft, Functor.rightUnitor,
-    smallEtaleDirectImageIdIso_hom_app_hom_app,
-    smallEtaleDirectImage_obj_map] using h
+  have hb := congrArg (fun e => e.inv.app U.unop) (smallEtaleBaseChange_comp_id f)
+  have hcomponent : (smallEtaleBaseChangeCompTo f (𝟙 Y) f (Category.comp_id f).symm).hom.app
+      U.unop = (smallEtaleBaseChange f).map ((smallEtaleBaseChangeId Y).inv.app U.unop) := by
+    simpa only [Iso.symm_inv, Iso.trans_inv, NatTrans.comp_app,
+      Functor.isoWhiskerRight_inv, Functor.whiskerRight_app,
+      Functor.leftUnitor_inv_app, Category.id_comp] using hb
+  change Q.obj.map
+      ((smallEtaleBaseChangeCompTo f (𝟙 Y) f (Category.comp_id f).symm).hom.app U.unop).op =
+    Q.obj.map ((smallEtaleBaseChange f).map ((smallEtaleBaseChangeId Y).inv.app U.unop)).op
+  exact congrArg (fun g => Q.obj.map g.op) hcomponent
 
 /-- Direct image left identity comparison is its unitor path.
 
@@ -249,12 +307,16 @@ theorem smallEtaleDirectImage_id_comp {X Y : Scheme.{u}} (f : X ⟶ Y) :
   apply (sheafToPresheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}).map_injective
   apply NatTrans.ext
   funext U
-  have h := congrArg (fun e => Q.obj.map ((e.inv.app U.unop).op))
-    (smallEtaleBaseChange_id_comp f)
-  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app, ObjectProperty.lift, id,
-    Functor.isoWhiskerRight, Functor.leftUnitor,
-    smallEtaleDirectImageIdIso_hom_app_hom_app,
-    smallEtaleDirectImage, Functor.sheafPushforwardContinuous] using h
+  have hb := congrArg (fun e => e.inv.app U.unop) (smallEtaleBaseChange_id_comp f)
+  have hcomponent : (smallEtaleBaseChangeCompTo (𝟙 X) f f (Category.id_comp f).symm).hom.app
+      U.unop = (smallEtaleBaseChangeId X).inv.app ((smallEtaleBaseChange f).obj U.unop) := by
+    simpa only [Iso.symm_inv, Iso.trans_inv, NatTrans.comp_app,
+      Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app,
+      Functor.rightUnitor_inv_app, Category.id_comp] using hb
+  change Q.obj.map
+      ((smallEtaleBaseChangeCompTo (𝟙 X) f f (Category.id_comp f).symm).hom.app U.unop).op =
+    Q.obj.map ((smallEtaleBaseChangeId X).inv.app ((smallEtaleBaseChange f).obj U.unop)).op
+  exact congrArg (fun g => Q.obj.map g.op) hcomponent
 
 /-- Direct image composition comparisons satisfy associativity.
 
@@ -278,12 +340,26 @@ theorem smallEtaleDirectImage_assoc {X Y Z T : Scheme.{u}}
   apply (sheafToPresheaf T.smallEtaleTopology AddCommGrpCat.{max u w}).map_injective
   apply NatTrans.ext
   funext U
-  have hh := congrArg (fun e => Q.obj.map ((e.hom.app U.unop).op))
-    (smallEtaleBaseChange_assoc f g h)
-  simpa [smallEtaleDirectImageCompTo_hom_app_hom_app, ObjectProperty.lift, id,
-    Functor.isoWhiskerLeft, Functor.isoWhiskerRight, Functor.associator,
-    smallEtaleDirectImage, Functor.sheafPushforwardContinuous, Functor.map_comp,
-    smallEtaleBaseChangeCompTo, smallEtaleBaseChangeComp] using hh
+  have hb := congrArg (fun e => e.hom.app U.unop) (smallEtaleBaseChange_assoc f g h)
+  have hcomponent :
+      (smallEtaleBaseChangeCompTo f (g ≫ h) (f ≫ g ≫ h) rfl).hom.app U.unop ≫
+        (smallEtaleBaseChange f).map ((smallEtaleBaseChangeComp g h).hom.app U.unop) =
+    (smallEtaleBaseChangeCompTo (f ≫ g) h (f ≫ g ≫ h)
+        (Category.assoc f g h).symm).hom.app U.unop ≫
+      (smallEtaleBaseChangeComp f g).hom.app ((smallEtaleBaseChange h).obj U.unop) := by
+    simpa only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
+      Functor.whiskerRight_app, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app,
+      Functor.associator_hom_app, Category.comp_id] using hb
+  change Q.obj.map
+      ((smallEtaleBaseChange f).map ((smallEtaleBaseChangeComp g h).hom.app U.unop)).op ≫
+        Q.obj.map ((smallEtaleBaseChangeCompTo f (g ≫ h) (f ≫ g ≫ h) rfl).hom.app U.unop).op =
+    𝟙 _ ≫ Q.obj.map
+      ((smallEtaleBaseChangeComp f g).hom.app ((smallEtaleBaseChange h).obj U.unop)).op ≫
+        Q.obj.map ((smallEtaleBaseChangeCompTo (f ≫ g) h (f ≫ g ≫ h)
+          (Category.assoc f g h).symm).hom.app U.unop).op
+  rw [Category.id_comp]
+  simpa only [op_comp, Functor.map_comp] using
+    congrArg (fun e => Q.obj.map e.op) hcomponent
 
 /-- Inverse image right scheme identity comparison is its unitor path.
 
