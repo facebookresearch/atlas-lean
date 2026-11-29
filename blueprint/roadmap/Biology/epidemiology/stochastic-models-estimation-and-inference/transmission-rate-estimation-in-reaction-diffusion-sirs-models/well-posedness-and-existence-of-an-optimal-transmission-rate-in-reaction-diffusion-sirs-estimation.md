@@ -4,7 +4,7 @@
 
 $$\partial_t y_1 - d_1\Delta y_1 = \mu(y - y_1) - \beta\frac{y_1 y_2}{y} + \kappa y_3, \qquad \partial_t y_2 - d_2\Delta y_2 = \beta\frac{y_1 y_2}{y} - (\gamma + \mu) y_2, \qquad \partial_t y_3 - d_3\Delta y_3 = \gamma y_2 - (\kappa + \mu) y_3,$$
 
-with homogeneous Neumann (no-flux) boundary conditions and initial data $y_{i,0}$.
+with homogeneous Neumann (no-flux) boundary conditions and initial data $y_{i,0} \in L^2(\Omega)$, $i = 1,2,3$ (the source's standing assumption in its Section 3). As the source does, set $y_1y_2/y := 0$ when $y_1 = 0$ or $y_2 = 0$. With $V = H^1(\Omega)$ and $W(0,T) = \{v \in L^2(0,T;V) : \partial_t v \in L^2(0,T;V^*)\}$, a **weak solution** is a triple with $y_i \in W(0,T)$ such that $\int_\Omega \partial_t y_i\,\varphi + d_i\int_\Omega \nabla y_i\cdot\nabla\varphi = \int_\Omega f_i\,\varphi$ for a.e. $t \in (0,T)$ and every $\varphi \in V$, where $f_i$ are the reaction terms above, and $y_i(0) = y_{i,0}$.
 
 **Estimation problem.** Given observed infected densities $y_2^d$ and $\omega > 0$, minimize
 
@@ -15,7 +15,7 @@ over $\beta \in L^\infty(0,T)$ with $\beta_{\min} \le \beta \le \beta_{\max}$ a.
 **Theorem.**
 
 1. *(Existence.)* For every admissible $\beta$ the model has a bounded weak solution.
-2. *(Uniqueness and positivity.)* If moreover $y_{i,0} \in L^2(\Omega)$ are nonnegative, the weak solution is unique and nonnegative.
+2. *(Uniqueness and positivity.)* If moreover the $y_{i,0}$ are nonnegative, the weak solution is unique and nonnegative.
 3. *(Threshold.)* For constant $\beta$, solutions remain stable near the disease-free equilibrium when $\beta/(\gamma + \mu) < 1$ and near the endemic equilibrium when $\beta/(\gamma + \mu) > 1$.
 4. *(Optimal rate.)* The estimation problem has at least one globally optimal minimizer $\beta \in L^\infty(0,T)$.
 5. *(Differentiability.)* The control-to-state maps $\beta \mapsto y_i$ from $L^\infty(0,T)$ to $W(0,T) \cap C(\bar Q)$ are Fréchet differentiable; the derivative in a direction is the solution of the linearized system $\partial_t u_i - d_i\Delta u_i = \sum_j \partial_{y_j} f_i\, u_j + \partial_\beta f_i$ with zero Neumann and initial data, where $f_i$ are the reaction terms.

@@ -16,7 +16,7 @@ $$\Phi(c,v)=A_0\int_0^Tc\,s\,Z\,dt+A_1\int_0^TQ(c)\,dt+\int_0^T\Bigl(A_{21}v+\fr
 
 new infections plus the social cost $Q$ of distancing (decreasing, vanishing at $c_0$) plus vaccination cost.
 
-**Theorem.** Assume $\beta_0\in W^{1,\infty}$, $\gamma\Gamma\in L^\infty$, $\int_0^{x_+}\gamma=\infty$, $Y_0/\Gamma\in L^\infty$, $c_->0$, and $Q$ of class $C^1$ and strictly convex on $[c_-,c_0]$ (the source's (34)).
+**Theorem.** Assume $\beta_0\ge0$, $\beta_0\in W^{1,\infty}(0,x_+)$; $\gamma\ge0$ locally integrable with $\int_0^{x_+}\gamma=\infty$ and $\gamma\Gamma\in L^\infty$; $Y_0\ge0$ with $Y_0/\Gamma\in L^\infty$ (the source's (9)–(11)); $c_->0$ and $Q$ of class $C^1$ and strictly convex on $[c_-,c_0]$ (the source's (34)); and cost weights $A_0,A_1>0$, $A_{21}>0$, $0<A_{22}\ll A_{21}$. (The source states $0<A_{22}\ll A_{21}$ and calls all four constants relative weights of the cost items; positivity of $A_0$ and $A_1$ is used where its existence proof starts from $\Phi\ge0$ and where the first-order conditions need $f_1=A_1Q'$ strictly increasing.)
 
 1. For every $(c,v)\in\mathcal U$ the state system has a unique solution, with $Z\in W^{1,\infty}(0,T)$, $0\le Z\le M=\|\beta_0\|_\infty\|Y_0\|e^{c_0\|\beta_0\|_\infty T}$ and $Z$ Lipschitz with an explicit constant.
 2. An optimal pair $(c^*,v^*)$ exists.

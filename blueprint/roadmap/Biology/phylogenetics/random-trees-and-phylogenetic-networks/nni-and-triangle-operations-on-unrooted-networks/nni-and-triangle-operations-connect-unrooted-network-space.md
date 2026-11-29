@@ -8,7 +8,12 @@
 
 **Theorem (construction).** A graph $N$ with $X$ among its vertices is a network on $X$ if and only if it can be obtained from some phylogenetic tree on $X$ by a finite sequence of NNI and $\Delta^+$ operations.
 
-**Theorem (generators).** For $k\ge2$, a multigraph is a level-$k$ generator (a bridgeless cubic multigraph with $2(k-1)$ vertices) if and only if it arises from the theta graph (two vertices joined by three parallel edges) by $k-2$ applications of two local expansion operations.
+**Theorem (generators).** For $k\ge2$, a multigraph is a level-$k$ generator (a bridgeless cubic multigraph with $2(k-1)$ vertices) if and only if it arises from the theta graph (two vertices joined by three parallel edges) by a sequence of $k-2$ operations, each an $H$ or an $L$ operation (the source's Figure 8(ii)):
+
+- *$H$:* choose two edges (they may share one or both endpoints, e.g. be parallel), subdivide each by a new vertex, and join the two new vertices by a new edge;
+- *$L$:* choose one edge, subdivide it by two new vertices $u, v$ (in this order along the edge), and add a second edge between $u$ and $v$, parallel to the edge $uv$.
+
+Each operation adds two vertices and keeps the multigraph cubic and bridgeless.
 
 **Theorem (NNI connectivity).** If $N$ and $N'$ are networks on $X$ with the same number of vertices, then $N$ can be transformed into $N'$ by a finite sequence of NNI operations.
 

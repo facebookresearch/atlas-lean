@@ -12,7 +12,7 @@ $$
 \mathcal{U}_{ad} = \{ u \in L^\infty(Q) : 0 \le u \le u_{\max} \ \text{a.e. in } Q \},
 $$
 
-where $b_1, b_2 \ge 0$, $b_3 > 0$, $u_{\max} \in L^\infty(Q)$ is nonnegative, $\phi_Q$ and $\phi_\Omega$ are target tumor distributions (clinical targets), and $\phi$ is the tumor component of the unique solution of the state system for the control $u$. The structural and initial-data hypotheses are those of the well-posedness theorem.
+where $b_1, b_2 \ge 0$, $b_3 > 0$, $u_{\max} \in L^\infty(Q)$ is nonnegative, $\phi_Q \in L^2(Q)$ and $\phi_\Omega \in H^1(\Omega)$ are target tumor distributions (clinical targets; the source's (6.3)), and $\phi$ is the tumor component of the unique solution of the state system for the control $u$. The structural and initial-data hypotheses are those of the well-posedness theorem, including its conditions on $\phi_0$ and, when $D(F) = (0,1)$, $\mu_0 = -\Delta\phi_0 + F'(\phi_0) \in W$ (the source's (2.13)–(2.16)).
 
 **Theorem (existence of an optimal control).** The problem has at least one solution: there is $u^* \in \mathcal{U}_{ad}$ with $\mathcal{J}(\phi^*,u^*) \le \mathcal{J}(\phi,u)$ for every $u \in \mathcal{U}_{ad}$.
 

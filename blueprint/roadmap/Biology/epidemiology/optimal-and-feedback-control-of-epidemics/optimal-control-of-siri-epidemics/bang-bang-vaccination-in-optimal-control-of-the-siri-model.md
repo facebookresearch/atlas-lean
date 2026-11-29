@@ -1,12 +1,12 @@
 # Optimal protection and vaccination in the SIRI model with reinfection
 
-**Controlled SIRI model.** Population fractions $x_S,x_I,x_R\in[0,1]$ with $x_S+x_I+x_R=1$ evolve under a protection input $u_P(t)\in[u_{P\min},1]$ (the factor by which contacts are scaled; $u_P=1$ means no protection) and a vaccination input $u_V(t)\in[0,u_{V\max}]$:
+**Controlled SIRI model.** Population fractions $x_S,x_I,x_R\in[0,1]$ with $x_S+x_I+x_R=1$ evolve under a protection input $u_P(t)\in[u_{P\min},1]$ (the factor by which contacts are scaled; $u_P=1$ means no protection) and a vaccination input $u_V(t)\in[0,u_{V\max}]$, both essentially bounded and measurable, where $0<u_{P\min}\le1$ and $0<u_{V\max}<1$ (the source's Section 2), and with rates $\beta>0$, $\hat\beta>0$, $\gamma>0$:
 
 $$\dot x_S=-\beta x_Sx_Iu_P-x_Su_V,\qquad \dot x_I=\beta x_Sx_Iu_P+\hat\beta x_Rx_Iu_P-\gamma x_I,\qquad \dot x_R=-\hat\beta x_Rx_Iu_P+x_Su_V+\gamma x_I .$$
 
 Recovered (or vaccinated) individuals can be reinfected at rate $\hat\beta$; $\hat\beta=0$ gives SIR and $\hat\beta=\beta$ gives SIS. The simplex $\{x \ge 0,\ x_S+x_I+x_R=1\}$ is positively invariant. (The source's Lemma 2.1 states invariance of the cube $[0,1]^3$, which fails: from $(0,1,1)$, $\dot x_I=\hat\beta u_P-\gamma>0$ when $\hat\beta u_P>\gamma$.)
 
-**Equilibria.** For constant inputs with $u_V^{\rm eq}>0$, the disease-free point $(0,0,1)$ always exists and the endemic point $\bigl(0,\,1-\tfrac{\gamma}{\hat\beta u_P^{\rm eq}},\,\tfrac{\gamma}{\hat\beta u_P^{\rm eq}}\bigr)$ exists iff $\gamma<\hat\beta u_P^{\rm eq}$. The disease-free point is locally asymptotically stable iff $\gamma>\hat\beta u_P^{\rm eq}$ and the endemic point iff $\gamma<\hat\beta u_P^{\rm eq}$: once vaccination empties the susceptible class, persistence is decided by the *reinfection* reproduction number $\hat\beta u_P^{\rm eq}/\gamma$.
+**Equilibria.** For constant inputs with $u_V^{\rm eq}>0$, the disease-free point $(0,0,1)$ always exists and the endemic point $\bigl(0,\,1-\tfrac{\gamma}{\hat\beta u_P^{\rm eq}},\,\tfrac{\gamma}{\hat\beta u_P^{\rm eq}}\bigr)$ exists iff $\gamma<\hat\beta u_P^{\rm eq}$. The disease-free point is locally asymptotically stable if $\gamma>\hat\beta u_P^{\rm eq}$, and the endemic point is locally asymptotically stable if $\gamma<\hat\beta u_P^{\rm eq}$ (Proposition 1, which proves only these sufficient conditions): once vaccination empties the susceptible class, persistence is decided by the *reinfection* reproduction number $\hat\beta u_P^{\rm eq}/\gamma$.
 
 **Optimal control problem.** Minimize over $[0,T]$ the cost of protection, infection and vaccination, proportional to the mass adopting each,
 

@@ -17,11 +17,13 @@ $$
 0 \le k_b \le \frac{2}{\mathcal{M}_0}\min\left\{ k_0 |\Gamma|,\ \frac{d_2\, \eta_i\, |\Omega|}{\gamma} \right\} \quad \text{for all } i \ge 1 .
 $$
 
-Then the system has a unique spatially homogeneous steady state, it is linearly stable to homogeneous perturbations, and no diffusion-driven (Turing) instability occurs: every eigenmode of $\Delta_\Gamma$ is linearly stable.
+Then the system has a unique nonnegative spatially homogeneous steady state $(a_1^*, a_2^*)$ (in fact $a_1^*, a_2^* > 0$), it is linearly stable to homogeneous perturbations, and no diffusion-driven (Turing) instability occurs: every eigenmode of $\Delta_\Gamma$ is linearly stable.
+
+The source's Theorem 3.1 prints "the system admits a unique steady-state"; it works under its standing convention that "all parameters and variables are non-negative real numbers" (its Section 2.2), and its proof obtains "a unique positive steady-state" from the intermediate value theorem. Without that restriction uniqueness fails: homogeneous steady states have $a_2^* = k_m (a_1^*)^2/k_2$ with $a_1^*$ a root of the quartic $P_2$ of the source's proof, whose constant term $-k_0\mathcal{M}_0$ is negative while its leading coefficient is positive ($2k_bk_m^2|\Gamma|/k_2^2$ if $k_b > 0$, $2k_0k_m|\Gamma|/k_2$ if $k_b = 0$), so $P_2$ also has a negative root, which gives a second (negative) homogeneous steady state.
 
 Consequently, spatial clustering through a Turing mechanism requires a sufficiently strong recruitment feedback $k_b$; numerically, larger $k_b$ produces a single-patch cluster on the sphere.
 
-**Uniqueness for general $N$.** Homogeneous steady states satisfy $a_j^* = C_j (a_1^*)^j$ for explicit $C_j > 0$, and $a_1^*$ is a positive root of a polynomial whose only possibly negative coefficient is $C_N(k_0|\Gamma| N - \mathcal{M}_0 k_b)$; hence the steady state is unique whenever $k_0 |\Gamma| N \ge \mathcal{M}_0 k_b$, in particular without feedback ($k_b = 0$).
+**Uniqueness for general $N$.** Homogeneous steady states satisfy $a_j^* = C_j (a_1^*)^j$ for explicit $C_j > 0$, and $a_1^*$ is a positive root of a polynomial whose only possibly negative coefficient besides the negative constant term is $C_N(k_0|\Gamma| N - \mathcal{M}_0 k_b)$; hence the nonnegative steady state is unique whenever $k_0 |\Gamma| N \ge \mathcal{M}_0 k_b$, in particular without feedback ($k_b = 0$).
 
 ## Expansion
 

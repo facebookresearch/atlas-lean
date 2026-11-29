@@ -20,11 +20,15 @@ $$\alpha_1>\frac{1}{4\sqrt2},\qquad \alpha_2>\frac{\alpha_1^2+1}{4\sqrt2\,\alpha
 
 then the linearized error dynamics is quadratically stable: one quadratic Lyapunov function works for all admissible $A(t)$, using $S,I\ge0$ and $S+I\le1$ (so $SI\le\tfrac14$).
 
-**Theorem (predictor).** Rewriting the delayed problem in a new time variable, the predictor error obeys a linear system with a bounded time-varying delay $0<\eta(\tau)\le\bar\eta$ whose matrix ranges over a polytope with vertices $C_1,C_2,C_3$. If there exist $2\times2$ matrices $P>0$, $R\ge0$, $S\ge0$, $P_2,P_3$ satisfying the linear matrix inequalities
+**Theorem (predictor).** Rewriting the delayed problem in the new time variable $\tau = g(t)$ with $dg/dt = \beta(t-h_1)$, the predictor error obeys the source's (15),
+
+$$\dot\varepsilon(\tau)=B_0(\tau)\varepsilon(\tau)+B_1\varepsilon(\tau-\eta(\tau))+H(\tau,\varepsilon(\tau))\varepsilon(\tau),$$
+
+a linear part with a bounded time-varying delay $\beta_{\min}h\le\eta(\tau)\le\beta_{\max}h=\bar\eta$ plus the higher-order term $H(\tau,\varepsilon)\varepsilon$. While the state stays in the rectangle $[0,1]\times[0,\bar I]$ ($S\in[0,1]$, $I\in[0,\bar I]$, with $I_{\max}\le\bar I\le1$), the matrix $B_0(\tau)$ ranges over the polytope with vertices $C_1,C_2,C_3$. If there exist $2\times2$ matrices $P>0$, $R\ge0$, $S\ge0$, $P_2,P_3$ satisfying the linear matrix inequalities
 
 $$Q(C_i;P,R,S,P_2,P_3)<0,\qquad i=1,2,3,$$
 
-built from the Lyapunov–Krasovskii functional $V=\varepsilon^\top P\varepsilon+\int_{\tau-\bar\eta}^\tau\varepsilon^\top S\varepsilon+\bar\eta\int_{-\bar\eta}^0\int_{\tau+\theta}^\tau\dot\varepsilon^\top R\dot\varepsilon$ with the descriptor method, then the trivial solution of the predictor error system is asymptotically stable for all delays up to $\bar\eta$, and the predicted states converge to the true states.
+built from the Lyapunov–Krasovskii functional $V=\varepsilon^\top P\varepsilon+\int_{\tau-\bar\eta}^\tau\varepsilon^\top S\varepsilon+\bar\eta\int_{-\bar\eta}^0\int_{\tau+\theta}^\tau\dot\varepsilon^\top R\dot\varepsilon$ with the descriptor method, then the trivial solution of the predictor error system (15) is (locally) asymptotically stable: the derivative of $V$ is negative definite only in a neighbourhood of the origin, because the term $H(\tau,\varepsilon)\varepsilon$ contributes $O(\|E\|^3)$. Hence the predicted states converge to the true states when the initial prediction error is small enough and the state stays in that rectangle.
 
 ## Expansion
 
