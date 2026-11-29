@@ -23366,6 +23366,7 @@
 "Cslib.Crypto.Framework.evalPMF_queryThen": "5ec596166d0a1360",
 "Cslib.Crypto.Framework.evalPMF_sampleThen": "cdd8408667e57ab1",
 "Cslib.Crypto.Framework.evalPMF_simulate": "b066d5e57e564e1d",
+"Cslib.Crypto.Framework.exists_advantage_div_le_advantage": "84eb8fd999ad54f0",
 "Cslib.Crypto.Framework.exists_polyQueryBounded_cca": "c56f63ddc920b02a",
 "Cslib.Crypto.Framework.exists_polyQueryBounded_cpa": "37f8bce45e1b4bc0",
 "Cslib.Crypto.Framework.exists_polyQueryBounded_mac": "856365fc67f36501",
