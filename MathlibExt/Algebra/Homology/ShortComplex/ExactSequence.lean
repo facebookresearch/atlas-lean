@@ -44,7 +44,8 @@ variable [HasZeroMorphisms C]
 section Data
 
 variable (S : ComposableArrows C 4) (hS : S.IsComplex)
-  [HasCokernel (S.map' 0 1)] [HasKernel (S.map' 3 4)]
+  [HasCokernel (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))]
+  [HasKernel (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))]
 
 /-- Let C have zero morphisms, and let S be A₀ —a→ A₁ —u→ A₂ —m→ A₃ —d→ A₄ with a ≫ u=u ≫ m=m ≫ d=0.
 Assume the cokernel of a and the kernel of d exist. There is a canonical short complex coker(a)
@@ -99,9 +100,12 @@ end Data
 section Naturality
 
 variable {S T V : ComposableArrows C 4}
-  [HasCokernel (S.map' 0 1)] [HasKernel (S.map' 3 4)]
-  [HasCokernel (T.map' 0 1)] [HasKernel (T.map' 3 4)]
-  [HasCokernel (V.map' 0 1)] [HasKernel (V.map' 3 4)]
+  [HasCokernel (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))]
+  [HasKernel (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))]
+  [HasCokernel (T.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))]
+  [HasKernel (T.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))]
+  [HasCokernel (V.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))]
+  [HasKernel (V.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))]
 
 /-- Let C have zero morphisms, let φ : S → T be a componentwise commuting map of four-arrow
 sequences with all adjacent composites zero, and assume their first-arrow cokernels and
@@ -216,7 +220,8 @@ end ZeroMorphisms
 section Exactness
 
 variable [Preadditive C] (S : ComposableArrows C 4)
-  [HasCokernel (S.map' 0 1)] [HasKernel (S.map' 3 4)]
+  [HasCokernel (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt))]
+  [HasKernel (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))]
 
 /-- Let C be preadditive and let A₀ —a→ A₁ —u→ A₂ —m→ A₃ —d→ A₄ be exact. Assume coker(a) and ker(d)
 exist. The canonical sequence 0 → coker(a) → A₂ → ker(d) → 0 is short exact, with the arrows
