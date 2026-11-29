@@ -11,6 +11,10 @@ with $D = \operatorname{End}_A(V)$, the simple constituents of $V$ over an exten
 and contains the values of their characters (Corollaries 2.5.10–2.5.13); over a finite field $D$ is commutative, because
 there is no finite noncommutative division algebra, so the Schur index is $1$ (Corollary 2.5.14 (a)).
 
+## Depends on
+
+This node has no prerequisites.
+
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
@@ -21,15 +25,13 @@ This node is still to be broken down. A good expansion states and links:
 
 - Wedderburn's little theorem, that a finite division ring is commutative, which Mathlib has (`littleWedderburn`);
 - the realizability of a simple module over every field containing its character values that splits the endomorphism
-  algebra of the simple module it comes from, which is the Schur-index theory of Wiese's Corollaries 2.5.10–2.5.13 and is
-  not in Mathlib;
+  algebra of the simple module it comes from, which is the Schur-index theory of Wiese's Corollaries 2.5.10–2.5.13;
 - the decomposition of a semisimple representation into $\operatorname{Gal}(k'/k)$-orbits of simple constituents, each orbit
   realizable over $k$.
 
-Mathlib has Hilbert's Theorem 90 for the multiplicative group of a finite Galois extension
-(`groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`), the one-dimensional case of such a descent, and the
-Brauer group as a type (`BrauerGroup`), but neither the triviality of the Brauer group of a finite field nor the descent
-of representations.
+Mathlib's Hilbert's Theorem 90 for the multiplicative group of a finite Galois extension
+(`groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`), the one-dimensional case of such a descent, and its
+Brauer group (`BrauerGroup`) can serve the expansion.
 
 ## Sources
 
@@ -37,5 +39,5 @@ of representations.
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): the proof of Lemme 6.13, p. 523 ("cela provient de ce que le groupe de Brauer d'un corps fini est trivial, et qu'il
   n'y a donc pas « d'indice de Schur » à considérer").
 - G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, Sommersemester 2008, version of
-  13 February 2012, <https://math.uni.lu/~wiese/notes/GalRep.pdf>: §2.5, Corollaries 2.5.10–2.5.13 and Corollary 2.5.14 (a), pp. 39–40 ("For (a) we use that there is no finite
+  13 February 2012, <https://math.uni.lu/~wiese/notes/GalRep.pdf>: §2.5, Corollaries 2.5.10–2.5.13 and Corollary 2.5.14 (a), p. 40 ("For (a) we use that there is no finite
   non-commutative division algebra").

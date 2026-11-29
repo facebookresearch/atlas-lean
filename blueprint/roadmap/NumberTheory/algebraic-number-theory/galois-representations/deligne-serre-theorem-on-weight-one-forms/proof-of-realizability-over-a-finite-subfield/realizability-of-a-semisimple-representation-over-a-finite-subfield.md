@@ -17,6 +17,10 @@ isomorphic to $\varphi$. So $\varphi$ is isomorphic to all its conjugates under 
 
 This is Lemme 6.13 of Deligne–Serre.
 
+## Depends on
+
+This node has no prerequisites.
+
 ## Proof depends on
 
 - [Semisimple representations with the same characteristic polynomials are isomorphic](semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md), for $\sigma(\varphi) \cong \varphi$

@@ -6,9 +6,16 @@ $g \in \mathrm{GL}_n(k)$ with $\psi(s) = g \varphi(s) g^{-1}$ for every $s \in \
 
 This is the Brauer–Nesbitt theorem, in the form Deligne and Serre use it (p. 523, and Lemme 3.2, p. 513). Wiese proves
 the version for an algebra $A$ over $k$ and two $A$-modules of finite dimension over $k$: if every $a \in A$ has the same
-characteristic polynomial on both, they have the same composition factors (Theorem 2.4.6). For $A = k[\Phi]$ the two
-modules of $\varphi$ and $\psi$ are semisimple, so they are determined by their composition factors. Equal traces are not
+characteristic polynomial on both, they have the same composition factors (Theorem 2.4.6). By his Remark 2.4.7 (iii) it is
+enough that the characteristic polynomials agree on a spanning set of $A$, such as the elements of $\Phi$, which span
+$k[\Phi]$: the proof uses the characteristic polynomials only through the traces, which are linear, and through $p$-th
+roots taken one element at a time. For $A = k[\Phi]$ the two modules of $\varphi$ and $\psi$ are semisimple, so they are
+determined by their composition factors. Equal traces are not
 enough in positive characteristic: in characteristic $p$, the direct sum of $p$ copies of a representation has trace $0$.
+
+## Depends on
+
+This node has no prerequisites.
 
 ## Proof depends on
 
@@ -19,16 +26,16 @@ Its proof uses the inputs listed under Expansion.
 This node is still to be broken down. A good expansion, following Wiese's proof (Theorem 2.4.6, p. 36), states and
 links:
 
+- the reduction from equal characteristic polynomials at the elements of $\Phi$ to equal characteristic polynomials on a
+  spanning set of $k[\Phi]$, which is all the proof uses (Wiese's Remark 2.4.7 (iii));
 - the reduction to a semisimple algebra $A$ of finite dimension over $k$ and modules with no common composition factor;
 - the linear independence, over a splitting field $K$ of $A$, of the characters of the simple $A_K$-modules (Wiese's
   Theorem 2.4.4), which makes all multiplicities divisible by the characteristic $p$, or zero when $p = 0$;
 - the descent on dimension that writes each module as a $p$-th power and uses that the characteristic polynomials are
   equal, not only the traces.
 
-Mathlib has the characters of finite-dimensional representations (`FDRep.character`, with `FDRep.char_iso`: isomorphic
-representations have equal characters) and their orthonormality over an algebraically closed field of characteristic
-$0$, but neither the converse for semisimple modules in positive characteristic nor the linear independence of the
-characters of the simple modules of a semisimple algebra over a splitting field.
+Mathlib's characters of finite-dimensional representations (`FDRep.character`, with `FDRep.char_iso`: isomorphic
+representations have equal characters) can serve the expansion.
 
 ## Sources
 
