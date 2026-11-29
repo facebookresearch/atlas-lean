@@ -79,4 +79,9 @@ example : |∑ _i ∈ (∅ : Finset ℕ), (3 : ℤ)| ≤ ((∅ : Finset ℕ).car
 example : (coefficientCompression 8 1).1 (4 + ((-1 : ℤ) : ZMod 8)) = 1 :=
   (half_modulus_bit_decoding (ι := ℕ) (w := 3) (by decide)).2.1 true (-1) (by decide)
 
+-- API client: the elementwise bound is vacuous, so the sum bound is 0 ≤ 0 even at B = -1.
+example : |∑ _i ∈ (∅ : Finset ℕ), (3 : ℤ)| ≤ ((∅ : Finset ℕ).card : ℤ) * (-1) :=
+  (half_modulus_bit_decoding (ι := ℕ) (w := 3) (by decide)).2.2.2
+    ∅ (fun _ ↦ 3) (-1) (by simp)
+
 end Cslib.Crypto.PublicKey.Lattice.Tests
