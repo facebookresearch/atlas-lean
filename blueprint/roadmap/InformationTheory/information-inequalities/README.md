@@ -13,7 +13,6 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [Gaussian channels and KL divergence](gaussian-channels-and-kl-divergence/README.md)
 - [Hypothesis testing, hashing and typicality](hypothesis-testing-hashing-and-typicality/README.md)
 - [Strong data processing and Dobrushin's coefficient](strong-data-processing-and-dobrushin-s-coefficie/README.md)
-- [Csiszar kullback pinsker of support](csiszar-kullback-pinsker-of-support.md)
 - [Binary Pinsker inequality on the closed interval](binary-pinsker-of-mem-icc.md)
 - [I-projections](i-projections/README.md)
 - [Rényi divergence](r-nyi-divergence/README.md)
