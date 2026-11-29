@@ -55,8 +55,9 @@ def IsMinimumSTCut [AddCommGroup β] [LinearOrder β] [IsOrderedAddMonoid β]
 
 variable [AddCommGroup β] [LinearOrder β] [IsOrderedAddMonoid β]
 
-/-- `X` is a minimum `s`-`t` cut for `f` exactly when it is an `s`-`t` cut whose value is at most
-the value of every `s`-`t` cut. -/
+/-- On a finite vertex type with decidable equality, for `f` valued in a linearly ordered
+abelian group, `X` is a minimum `s`-`t` cut for `f` exactly when it is an `s`-`t` cut whose
+value is at most the value of every `s`-`t` cut. -/
 theorem isMinimumSTCut_iff {f : Finset V → β} {s t : V} {X : Finset V} :
     IsMinimumSTCut f s t X ↔ IsSTCut s t X ∧ ∀ Y, IsSTCut s t Y → f X ≤ f Y := Iff.rfl
 
@@ -99,7 +100,8 @@ Algorithms*, §3.4, discussion of equation (3.2). -/
 def IsSymmetricSetFunction {α : Type*} (f : Finset V → α) : Prop :=
   ∀ X, f (univ \ X) = f X
 
-/-- `f` is symmetric exactly when it takes the same value on every finset and its complement. -/
+/-- On a finite vertex type with decidable equality, `f` is symmetric exactly when it takes the
+same value on every finset and its complement. -/
 theorem isSymmetricSetFunction_iff {α : Type*} {f : Finset V → α} :
     IsSymmetricSetFunction f ↔ ∀ X, f (univ \ X) = f X := Iff.rfl
 
