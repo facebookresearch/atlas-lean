@@ -46,6 +46,18 @@ model, continuity and least fixpoint results below come from that library.
 * `Program.iterate_immConseq_eq_lfp`: for a safe program, a finite input `I` and a list `A`
   containing every entry of every tuple of `I` and every constant of every rule of `P`, naive
   iteration from `I` stops within `(Program.possibleIDB P A).card` steps.
+* `Program.conseq_iUnion_possibleIDB_subset`, `Program.isModel_iUnion_possibleIDB`: for a
+  safe program, a finite input `I` and a list `A` containing every entry of every tuple of
+  `I` and every constant of every rule of `P`, consequences on the bounded construction
+  `↑I ∪ ↑(P.possibleIDB A)` stay inside it, so the bounded construction is a model of `P`.
+* `Program.minModel_subset_iUnion_possibleIDB`: under the same hypotheses, `P.minModel ↑I`
+  contains `↑I` and is contained in the bounded construction; the corollaries
+  `Program.tuple_mem_of_mem_minModel` and `Program.isIDB_of_mem_minModel_of_not_mem` say
+  its facts draw their tuple entries from `A` and its non-input facts are intensional.
+* `Program.mem_possibleIDB`, `Program.mem_possibleIDB_iff`,
+  `Program.isIDB_of_mem_possibleIDB`, `Program.edb_mem_of_mem_iUnion_possibleIDB`: possible
+  intensional facts draw their tuple entries from `A` and sit over head relations of `P`,
+  so the non-head part of the bounded construction is `I`.
 * `Rule.conseq_ofDB`: on a database, the consequences of a rule are the answers of its query.
 
 ## References
@@ -517,6 +529,121 @@ theorem Program.lfp_immConseq_subset (P : Program) (hP : P.Safe) (I : Finset Fac
     obtain ⟨t, ht, hct⟩ := hc
     rw [← hct]
     exact eval_head_mem P hP I A hI hA R hR σ hb t ht
+
+/-- **Consequences stay in the bounded construction.** Let `P` be a safe program, `I` a finite
+set of facts and `A` a list of domain elements containing every entry of every tuple of `I`
+and every constant of every rule of `P`. Then the immediate consequences of `P` on the
+bounded construction `↑I ∪ ↑(P.possibleIDB A)` lie in the bounded construction. This repeats
+the closure argument of `Program.lfp_immConseq_subset`. -/
+theorem Program.conseq_iUnion_possibleIDB_subset (P : Program) (hP : P.Safe) (I : Finset Fact)
+    (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
+    (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) :
+    P.conseq (↑I ∪ ↑(P.possibleIDB A)) ⊆ ↑I ∪ ↑(P.possibleIDB A) := by
+  rintro f ⟨R, hR, σ, hb, rfl⟩
+  refine Set.mem_union_right _ ?_
+  rw [Finset.mem_coe]
+  unfold Program.possibleIDB
+  rw [List.mem_toFinset, List.mem_flatMap]
+  refine ⟨R, hR, List.mem_map.mpr ⟨_, ?_, rfl⟩⟩
+  apply mem_tuples_of_forall_mem
+  · exact List.length_map (Term.eval σ)
+  · intro c hc
+    rw [List.mem_map] at hc
+    obtain ⟨t, ht, hct⟩ := hc
+    rw [← hct]
+    exact eval_head_mem P hP I A hI hA R hR σ hb t ht
+
+/-- **The bounded construction is a model.** Let `P` be a safe program, `I` a finite set of
+facts and `A` a list of domain elements containing every entry of every tuple of `I` and every
+constant of every rule of `P`. Then the bounded construction `↑I ∪ ↑(P.possibleIDB A)` is a
+model of `P`. -/
+theorem Program.isModel_iUnion_possibleIDB (P : Program) (hP : P.Safe) (I : Finset Fact)
+    (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
+    (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) :
+    P.IsModel (↑I ∪ ↑(P.possibleIDB A)) :=
+  (P.isModel_iff_conseq_subset _).mpr (P.conseq_iUnion_possibleIDB_subset hP I A hI hA)
+
+/-- **The minimum model lies in the bounded construction.** Let `P` be a safe program, `I` a
+finite set of facts and `A` a list of domain elements containing every entry of every tuple of
+`I` and every constant of every rule of `P`. Then `↑I ⊆ P.minModel ↑I` and
+`P.minModel ↑I ⊆ ↑I ∪ ↑(P.possibleIDB A)`. -/
+theorem Program.minModel_subset_iUnion_possibleIDB (P : Program) (hP : P.Safe) (I : Finset Fact)
+    (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
+    (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) :
+    ↑I ⊆ P.minModel ↑I ∧ P.minModel ↑I ⊆ ↑I ∪ ↑(P.possibleIDB A) := by
+  refine ⟨(P.isLeast_minModel ↑I).1.1, ?_⟩
+  rw [← P.lfp_immConseq_eq_minModel]
+  exact P.lfp_immConseq_subset hP I A hI hA
+
+/-- Every entry of the tuple of a possible intensional fact is in `A`: a fact of
+`P.possibleIDB A` has its tuple drawn from `tuples A _`. -/
+theorem Program.mem_possibleIDB (P : Program) (A : List ℕ) (f : Fact)
+    (hf : f ∈ P.possibleIDB A) : ∀ c ∈ f.2, c ∈ A :=
+  mem_of_mem_possibleIDB_tuple P A f hf
+
+/-- Membership in `P.possibleIDB A` unfolds to the defining data: `f` is a possible
+intensional fact exactly when its relation is the head relation of some rule `R` of `P` and
+its tuple is a tuple over `A` of the head length of `R`. -/
+theorem Program.mem_possibleIDB_iff (P : Program) (A : List ℕ) (f : Fact) :
+    f ∈ P.possibleIDB A ↔
+      ∃ R ∈ P, R.rel = f.1 ∧ f.2 ∈ tuples A R.query.head.length := by
+  unfold Program.possibleIDB
+  rw [List.mem_toFinset, List.mem_flatMap]
+  constructor
+  · rintro ⟨R, hR, hmap⟩
+    rw [List.mem_map] at hmap
+    obtain ⟨t, ht, rfl⟩ := hmap
+    exact ⟨R, hR, rfl, ht⟩
+  · rintro ⟨R, hR, hrel, ht⟩
+    refine ⟨R, hR, List.mem_map.mpr ⟨f.2, ht, ?_⟩⟩
+    exact Prod.ext hrel rfl
+
+/-- Every possible intensional fact is over an intensional relation: the relation of a fact
+of `P.possibleIDB A` heads a rule of `P`. -/
+theorem Program.isIDB_of_mem_possibleIDB (P : Program) (A : List ℕ) (f : Fact)
+    (hf : f ∈ P.possibleIDB A) : P.IsIDB f.1 := by
+  obtain ⟨R, hR, hrel, -⟩ := (P.mem_possibleIDB_iff A f).mp hf
+  exact ⟨R, hR, hrel⟩
+
+/-- **The non-head part of the bounded construction is the input.** A fact of
+`↑I ∪ ↑(P.possibleIDB A)` over a non-head relation of `P` is a fact of `I`, since possible
+intensional facts are all over head relations of `P`. -/
+theorem Program.edb_mem_of_mem_iUnion_possibleIDB (P : Program) (I : Finset Fact) (A : List ℕ)
+    (e : Fact) (he : e ∈ (↑I ∪ ↑(P.possibleIDB A) : Set Fact)) (hEDB : ¬ P.IsIDB e.1) :
+    e ∈ (↑I : Set Fact) := by
+  obtain hInI | hInP := he
+  · exact hInI
+  · rw [Finset.mem_coe] at hInP
+    exact absurd (P.isIDB_of_mem_possibleIDB A e hInP) hEDB
+
+/-- **Facts of the minimum model draw their entries from `A`.** Let `P` be a safe program,
+`I` a finite set of facts and `A` a list of domain elements containing every entry of every
+tuple of `I` and every constant of every rule of `P`. Then every entry of the tuple of every
+fact of `P.minModel ↑I` — in particular of every derived fact — is in `A`. -/
+theorem Program.tuple_mem_of_mem_minModel (P : Program) (hP : P.Safe) (I : Finset Fact)
+    (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
+    (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) (f : Fact)
+    (hf : f ∈ P.minModel ↑I) : ∀ c ∈ f.2, c ∈ A := by
+  have h := (P.minModel_subset_iUnion_possibleIDB hP I A hI hA).2 hf
+  obtain hInI | hInP := h
+  · rw [Finset.mem_coe] at hInI
+    exact hI f hInI
+  · rw [Finset.mem_coe] at hInP
+    exact P.mem_possibleIDB A f hInP
+
+/-- **Non-input facts of the minimum model are intensional.** Let `P` be a safe program, `I`
+a finite set of facts and `A` a list of domain elements containing every entry of every tuple
+of `I` and every constant of every rule of `P`. Then every fact of `P.minModel ↑I` outside
+`I` is over a head relation of a rule of `P`. -/
+theorem Program.isIDB_of_mem_minModel_of_not_mem (P : Program) (hP : P.Safe) (I : Finset Fact)
+    (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
+    (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) (f : Fact)
+    (hf : f ∈ P.minModel ↑I) (hfI : f ∉ (↑I : Set Fact)) : P.IsIDB f.1 := by
+  have h := (P.minModel_subset_iUnion_possibleIDB hP I A hI hA).2 hf
+  obtain hInI | hInP := h
+  · exact absurd hInI hfI
+  · rw [Finset.mem_coe] at hInP
+    exact P.isIDB_of_mem_possibleIDB A f hInP
 
 /-- **Naive iteration stabilizes within the number of possible intensional facts.** Let `P` be a
 safe program, `I` a finite set of facts and `A` a list of domain elements containing every entry
