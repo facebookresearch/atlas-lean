@@ -10,8 +10,10 @@ module
 public import CSLibExt.MachineLearning.LinearBandit.EllipticalPotential
 public import CSLibExt.MachineLearning.OnlineNewtonPotential
 public import MathlibExt.Analysis.Convex.ExpConcave
+public import MathlibExt.Analysis.Convex.GeneralizedProjection
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # Online Newton Step regret bound
@@ -23,11 +25,25 @@ Lemma 4.3 (exp-concave quadratic lower bound), the proof of Lemma 4.6
 (explicit regret bound before the parameter choice), and Theorem 4.5 (tuned
 form).
 
+In the finite-dimensional real space of the given dimension, the decision set
+is bounded and convex of diameter at most the stated bound, the
+exp-concavity parameter is positive with exp-concave losses on the set, the
+supplied directions satisfy the supporting inequality at each play with the
+stated norm bound, and the plays form an Online Newton Step run. Both bounds
+are on the cumulative regret against any point of the set. The explicit form
+additionally assumes a positive step and initial precision satisfying both
+step restrictions (twice the step at most the exp-concavity parameter, and
+twice the step times the product of the two bounds at most one). The tuned
+form instead assumes positive bounds and horizon at least four, with the two
+parameter choices `γ = min (1 / (G * D)) α / 2` and
+`ε = 1 / (γ ^ 2 * D ^ 2)` written out.
+
 The algorithm maintains the Gram matrix `A t = ε • 1 + ∑ s < t, g s * (g s)ᵀ`
 over the observed gradients and plays generalized projections of Newton steps:
 round `0` plays the initial point in `K`, and round `t + 1` plays the
 generalized projection of `x t - γ⁻¹ • (A (t + 1))⁻¹ * g t` onto `K` in the
-`A (t + 1)`-norm.
+`A (t + 1)`-norm. The generalized-projection API lives in
+`MathlibExt.Analysis.Convex.GeneralizedProjection`.
 
 Two regret forms are stated. The explicit bound is
 `d / (2 * γ) * log (1 + T * G ^ 2 / ε) + γ * ε * D ^ 2 / 2` for general
@@ -36,10 +52,6 @@ with `γ = min (1 / (G * D)) α / 2`, `ε = 1 / (γ ^ 2 * D ^ 2)` and `4 ≤ T`.
 
 ## Main results
 
-* `quadForm`: the quadratic form of a matrix at a Euclidean vector.
-* `IsGenProj`: generalized projection onto a set.
-* `exists_isGenProj`: existence of a generalized projection.
-* `quadForm_le_of_isGenProj`: generalized-projection non-expansiveness.
 * `IsONSRun`: the Online Newton Step run predicate.
 * `ons_regret_le`: the explicit regret bound.
 * `ons_regret_le_hazan`: the tuned regret bound.
@@ -56,40 +68,11 @@ open LinearBandit
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The quadratic form of a matrix at a Euclidean vector, computed on the
-underlying function. -/
-noncomputable def quadForm (A : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) : ℝ :=
-  WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp v)
-
-/-- Generalized projection of `y` onto `K`: a point `x ∈ K` minimizing the
-quadratic distance to `y` over `K`. No definiteness hypothesis on `A`. -/
-def IsGenProj (K : Set (EuclideanSpace ℝ ι)) (A : Matrix ι ι ℝ)
-    (y x : EuclideanSpace ℝ ι) : Prop :=
-  x ∈ K ∧ ∀ z ∈ K, quadForm A (x - y) ≤ quadForm A (z - y)
-
-/-- A generalized projection onto `K` exists whenever `K` is compact and
-nonempty. -/
-theorem exists_isGenProj {K : Set (EuclideanSpace ℝ ι)} (A : Matrix ι ι ℝ)
-    (hK : IsCompact K) (hne : K.Nonempty) (y : EuclideanSpace ℝ ι) :
-    ∃ x, IsGenProj K A y x := by
-  have hpoly : Continuous fun w : ι → ℝ => w ⬝ᵥ (A *ᵥ w) := by
-    have hexpand : (fun w : ι → ℝ => w ⬝ᵥ (A *ᵥ w)) =
-        (fun w => ∑ i, (w i * ∑ j, A i j * w j)) := by
-      funext w
-      simp [dotProduct, Matrix.mulVec]
-    rw [hexpand]
-    refine continuous_finsetSum Finset.univ fun i _ => ?_
-    refine Continuous.mul (continuous_apply i) ?_
-    refine continuous_finsetSum Finset.univ fun j _ => ?_
-    exact Continuous.mul continuous_const (continuous_apply j)
-  have hsub : Continuous fun z : EuclideanSpace ℝ ι => z - y :=
-    continuous_id.sub continuous_const
-  have hO : Continuous fun z : EuclideanSpace ℝ ι => WithLp.ofLp (z - y) :=
-    (PiLp.continuous_ofLp 2 (fun _ => ℝ)).comp hsub
-  have hcont : Continuous fun z : EuclideanSpace ℝ ι => quadForm A (z - y) :=
-    hpoly.comp hO
-  obtain ⟨x, hxm, hmin⟩ := hK.exists_isMinOn hne hcont.continuousOn
-  exact ⟨x, hxm, fun z hz => hmin hz⟩
+private theorem toQuadraticForm'_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Matrix ι ι ℝ) (w : ι → ℝ) :
+    Matrix.toQuadraticForm' A w = w ⬝ᵥ (A *ᵥ w) := by
+  simp only [Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply,
+    Matrix.toLinearMap₂'_apply']
 
 private theorem transpose_eq_of_posSemidef {ι : Type*}
     {A : Matrix ι ι ℝ} (hA : A.PosSemidef) : Aᵀ = A := by
@@ -106,34 +89,39 @@ private theorem dot_mulVec_symm {ι : Type*} [Fintype ι]
       WithLp.ofLp w ⬝ᵥ (A *ᵥ WithLp.ofLp v) := by
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hT, dotProduct_comm]
 
-private theorem quadForm_nonneg {ι : Type*} [Fintype ι]
+private theorem quadForm_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (v : EuclideanSpace ℝ ι) :
-    0 ≤ quadForm A v := by
+    0 ≤ Matrix.toQuadraticForm' A (WithLp.ofLp v) := by
   have h := hA.dotProduct_mulVec_nonneg (WithLp.ofLp v)
-  simpa [quadForm] using h
+  simpa [toQuadraticForm'_apply] using h
 
-private theorem quadForm_add {ι : Type*} [Fintype ι]
+private theorem quadForm_add {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
     (v w : EuclideanSpace ℝ ι) :
-    quadForm A (v + w) = quadForm A v +
-      2 * (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) + quadForm A w := by
+    Matrix.toQuadraticForm' A (WithLp.ofLp (v + w)) =
+      Matrix.toQuadraticForm' A (WithLp.ofLp v) +
+      2 * (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) +
+      Matrix.toQuadraticForm' A (WithLp.ofLp w) := by
   have hsym := dot_mulVec_symm A hT w v
-  simp only [quadForm, WithLp.ofLp_add, Matrix.mulVec_add, add_dotProduct,
-    dotProduct_add]
+  simp only [toQuadraticForm'_apply, WithLp.ofLp_add, Matrix.mulVec_add,
+    add_dotProduct, dotProduct_add]
   linarith
 
-private theorem quadForm_smul {ι : Type*} [Fintype ι]
+private theorem quadForm_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (c : ℝ) (v : EuclideanSpace ℝ ι) :
-    quadForm A (c • v) = c ^ 2 * quadForm A v := by
-  simp only [quadForm, WithLp.ofLp_smul, Matrix.mulVec_smul, dotProduct_smul,
-    smul_dotProduct, smul_eq_mul]
+    Matrix.toQuadraticForm' A (WithLp.ofLp (c • v)) =
+      c ^ 2 * Matrix.toQuadraticForm' A (WithLp.ofLp v) := by
+  simp only [toQuadraticForm'_apply, WithLp.ofLp_smul, Matrix.mulVec_smul,
+    dotProduct_smul, smul_dotProduct, smul_eq_mul]
   ring
 
-private theorem quadForm_sub {ι : Type*} [Fintype ι]
+private theorem quadForm_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
     (v w : EuclideanSpace ℝ ι) :
-    quadForm A (v - w) = quadForm A v -
-      2 * (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) + quadForm A w := by
+    Matrix.toQuadraticForm' A (WithLp.ofLp (v - w)) =
+      Matrix.toQuadraticForm' A (WithLp.ofLp v) -
+      2 * (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) +
+      Matrix.toQuadraticForm' A (WithLp.ofLp w) := by
   have hsub : v - w = v + (-1 : ℝ) • w := by module
   rw [hsub, quadForm_add A hT v ((-1 : ℝ) • w)]
   have hcross : WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp ((-1 : ℝ) • w)) =
@@ -143,77 +131,19 @@ private theorem quadForm_sub {ι : Type*} [Fintype ι]
   rw [hcross, quadForm_smul]
   ring
 
-/-- Generalized-projection non-expansiveness: the projected point is no further
-from any `u ∈ K` than the unprojected point, when `A` is positive semidefinite
-and `K` is convex. -/
-theorem quadForm_le_of_isGenProj {K : Set (EuclideanSpace ℝ ι)} {A : Matrix ι ι ℝ}
-    {y x u : EuclideanSpace ℝ ι} (hA : A.PosSemidef) (hK : Convex ℝ K)
-    (h : IsGenProj K A y x) (hu : u ∈ K) :
-    quadForm A (x - u) ≤ quadForm A (y - u) := by
-  obtain ⟨hxK, hmin⟩ := h
-  have hT : Aᵀ = A := transpose_eq_of_posSemidef hA
-  set d : EuclideanSpace ℝ ι := x - y with hd
-  set e : EuclideanSpace ℝ ι := u - x with he
-  set C : ℝ := WithLp.ofLp d ⬝ᵥ (A *ᵥ WithLp.ofLp e) with hC
-  have hseg : ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
-      (0 : ℝ) ≤ 2 * t * C + t ^ 2 * quadForm A e := by
-    intro t ht0 ht1
-    have hxt : (1 - t) • x + t • u ∈ K :=
-      hK hxK hu (by linarith) ht0 (by linarith)
-    have hle := hmin _ hxt
-    have hdecomp : (1 - t) • x + t • u - y = d + t • e := by
-      rw [hd, he]
-      module
-    rw [hdecomp] at hle
-    have hexp := quadForm_add A hT d (t • e)
-    have hsm : quadForm A (t • e) = t ^ 2 * quadForm A e :=
-      quadForm_smul A t e
-    have hcross : WithLp.ofLp d ⬝ᵥ (A *ᵥ WithLp.ofLp (t • e)) = t * C := by
-      rw [hC, WithLp.ofLp_smul, Matrix.mulVec_smul, dotProduct_smul,
-        smul_eq_mul]
-    rw [hexp, hcross, hsm] at hle
-    linarith
-  have hCnn : 0 ≤ C := by
-    by_contra hneg
-    have hneg : C < 0 := lt_of_not_ge hneg
-    by_cases hQ : quadForm A e ≤ 0
-    · have h1 := hseg 1 zero_le_one le_rfl
-      linarith
-    · have hQ : 0 < quadForm A e := lt_of_not_ge hQ
-      have hQne : quadForm A e ≠ 0 := ne_of_gt hQ
-      set t₀ : ℝ := min 1 (-C / quadForm A e)
-      have hC' : 0 < -C := neg_pos.mpr hneg
-      have ht0 : 0 < t₀ := lt_min (by norm_num) (div_pos hC' hQ)
-      have ht1 : t₀ ≤ 1 := min_le_left _ _
-      have htQ : t₀ * quadForm A e ≤ -C := by
-        calc t₀ * quadForm A e ≤ (-C / quadForm A e) * quadForm A e :=
-              mul_le_mul_of_nonneg_right (min_le_right _ _) hQ.le
-          _ = -C := by field_simp
-      have h2 := hseg t₀ ht0.le ht1
-      have h3 : t₀ * (t₀ * quadForm A e) ≤ t₀ * (-C) :=
-        mul_le_mul_of_nonneg_left htQ ht0.le
-      have h5 : t₀ * C < 0 := mul_neg_of_pos_of_neg ht0 hneg
-      linarith
-  have hdecomp2 : y - u = (x - u) - (x - y) := by module
-  rw [hdecomp2, quadForm_sub A hT (x - u) (x - y)]
-  have hcross2 : WithLp.ofLp (x - u) ⬝ᵥ (A *ᵥ WithLp.ofLp (x - y)) = -C := by
-    have hneg : x - u = (-1 : ℝ) • e := by
-      rw [he]
-      module
-    have hsym := dot_mulVec_symm A hT e d
-    rw [hneg, ← hd, WithLp.ofLp_smul, smul_dotProduct, smul_eq_mul, hsym, ← hC]
-    ring
-  rw [hcross2]
-  have hqnn : 0 ≤ quadForm A (x - y) := quadForm_nonneg hA _
-  linarith
-
 variable [DecidableEq ι]
 
-/-- An Online Newton Step run over `K` with step parameter `γ`, regularization
-`ε`, gradients `g` and plays `x`: round `0` plays the initial point in `K`, and
-each round `t + 1` plays the generalized projection onto `K`, in the norm of
-the post-update Gram matrix `ε • 1 + ∑ s < t + 1, g s * (g s)ᵀ` (which includes
-the round-`t` gradient), of the Newton step `x t - γ⁻¹ • A⁻¹ * g t`. -/
+/-- An Online Newton Step run over `K` with step parameter `γ`, initial
+precision `ε`, supplied directions `g` and plays `x`: the algebraic update
+for supplied directions, with no positivity hypotheses. Round `0` plays the
+initial point in `K`, and each round `t + 1` plays a generalized projection
+onto `K`, for the quadratic objective of the post-update Gram matrix
+`ε • 1 + ∑ s < t + 1, g s * (g s)ᵀ` (which includes the round-`t` direction),
+of the Newton step `x t - γ⁻¹ • A⁻¹ * g t`. With zero initial precision
+and every supplied direction zero, the quadratic objective is identically
+zero, so every sequence inside the feasible set satisfies the predicate
+for any step. For convex sets and positive parameters the matrices are
+positive definite and it is Algorithm 12 of the book. -/
 def IsONSRun (K : Set (EuclideanSpace ℝ ι)) (γ ε : ℝ)
     (g x : ℕ → EuclideanSpace ℝ ι) : Prop :=
   x 0 ∈ K ∧ ∀ t,
@@ -229,8 +159,19 @@ private theorem inner_eq_dotProduct {ι : Type*} [Fintype ι]
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct_comm]
 
-/-- Explicit Online Newton Step regret bound, from the proof of Lemma 4.6
-before the parameter choice. -/
+/-- Explicit Online Newton Step regret bound: cumulative regret against any
+point of the set, from the pre-tuning inequality in the proof of Lemma 4.6
+and the log-determinant estimate in the proof of Theorem 4.5 of E. Hazan,
+*Introduction to Online Convex Optimization*, second edition.
+
+In the finite-dimensional real space of the given dimension, the decision set
+is bounded and convex of diameter at most the stated bound, the
+exp-concavity parameter is positive with exp-concave losses on the set, the
+supplied directions satisfy the supporting inequality at each play with the
+stated norm bound, and the plays form an Online Newton Step run. The step
+and the initial precision are positive and satisfy both step restrictions:
+twice the step at most the exp-concavity parameter, and twice the step times
+the product of the two bounds at most one. -/
 theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSpace ℝ ι → ℝ}
     {g x : ℕ → EuclideanSpace ℝ ι} {α γ ε G D : ℝ}
     (hα : 0 < α) (hγ : 0 < γ) (hε : 0 < ε)
@@ -281,8 +222,9 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
     rw [hAdef]
     exact ellipticalGram_zero _ _
   have hround : ∀ t : ℕ, f t (x t) - f t u ≤
-      (γ / 2) * (quadForm (A t) (x t - u) -
-        quadForm (A (t + 1)) (x (t + 1) - u)) +
+      (γ / 2) * (Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) -
+        Matrix.toQuadraticForm' (A (t + 1))
+          (WithLp.ofLp (x (t + 1) - u))) +
       (2 * γ)⁻¹ * (WithLp.ofLp (g t) ⬝ᵥ
         ((A (t + 1))⁻¹ *ᵥ WithLp.ofLp (g t))) := by
     intro t
@@ -298,7 +240,8 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
     set w : ι → ℝ := At⁻¹ *ᵥ WithLp.ofLp (g t) with hw
     set ny : EuclideanSpace ℝ ι :=
       x t - γ⁻¹ • WithLp.toLp 2 w with hny
-    have hQt : quadForm At (x (t + 1) - u) ≤ quadForm At (ny - u) :=
+    have hQt : Matrix.toQuadraticForm' At (WithLp.ofLp (x (t + 1) - u)) ≤
+        Matrix.toQuadraticForm' At (WithLp.ofLp (ny - u)) :=
       quadForm_le_of_isGenProj hAtps hKcvx hproj hu
     have hAw : At *ᵥ w = WithLp.ofLp (g t) := by
       rw [hw, Matrix.mulVec_mulVec, hAA, Matrix.one_mulVec]
@@ -316,8 +259,9 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
       rw [hbil, ← mul_assoc, mul_inv_cancel₀ hγne, one_mul]
     have hpara : 2 * (WithLp.ofLp (x t - u) ⬝ᵥ
         (At *ᵥ WithLp.ofLp (x t - ny))) =
-        quadForm At (x t - u) - quadForm At (ny - u) +
-          quadForm At (x t - ny) := by
+        Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) -
+          Matrix.toQuadraticForm' At (WithLp.ofLp (ny - u)) +
+          Matrix.toQuadraticForm' At (WithLp.ofLp (x t - ny)) := by
       have hsub := quadForm_sub At hTt (x t - u) (x t - ny)
       have hde : (x t - u) - (x t - ny) = ny - u := by module
       rw [hde] at hsub
@@ -327,33 +271,35 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
         (γ / 2) * (2 * (WithLp.ofLp (x t - u) ⬝ᵥ
           (At *ᵥ WithLp.ofLp (x t - ny)))) := by ring
     have hJeq2 : ⟪g t, x t - u⟫_ℝ = (γ / 2) *
-        (quadForm At (x t - u) - quadForm At (ny - u) +
-          quadForm At (x t - ny)) := by
+        (Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) -
+          Matrix.toQuadraticForm' At (WithLp.ofLp (ny - u)) +
+          Matrix.toQuadraticForm' At (WithLp.ofLp (x t - ny))) := by
       rw [hNewton, htmp, hpara]
     have hgle : ⟪g t, x t - u⟫_ℝ ≤ (γ / 2) *
-        (quadForm At (x t - u) - quadForm At (x (t + 1) - u)) +
-        (γ / 2) * quadForm At (x t - ny) := by
-      have hgoal : (γ / 2) * (quadForm At (x t - u) -
-          quadForm At (x (t + 1) - u)) + (γ / 2) * quadForm At (x t - ny) =
-          (γ / 2) * (quadForm At (x t - u) -
-            quadForm At (x (t + 1) - u) + quadForm At (x t - ny)) := by ring
+        (Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) -
+          Matrix.toQuadraticForm' At (WithLp.ofLp (x (t + 1) - u))) +
+        (γ / 2) * Matrix.toQuadraticForm' At (WithLp.ofLp (x t - ny)) := by
+      have hgoal : (γ / 2) * (Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) -
+          Matrix.toQuadraticForm' At (WithLp.ofLp (x (t + 1) - u))) +
+          (γ / 2) * Matrix.toQuadraticForm' At (WithLp.ofLp (x t - ny)) =
+          (γ / 2) * (Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) -
+            Matrix.toQuadraticForm' At (WithLp.ofLp (x (t + 1) - u)) +
+            Matrix.toQuadraticForm' At (WithLp.ofLp (x t - ny))) := by ring
       rw [hJeq2, hgoal]
       exact mul_le_mul_of_nonneg_left (by linarith [hQt]) (by positivity)
-    have hxnyQ : quadForm At (x t - ny) = γ⁻¹ ^ 2 *
-        (WithLp.ofLp (g t) ⬝ᵥ (At⁻¹ *ᵥ WithLp.ofLp (g t))) := by
+    have hxnyQ : Matrix.toQuadraticForm' At (WithLp.ofLp (x t - ny)) =
+        γ⁻¹ ^ 2 * (WithLp.ofLp (g t) ⬝ᵥ (At⁻¹ *ᵥ WithLp.ofLp (g t))) := by
       rw [hxny, quadForm_smul]
-      have hQw : quadForm At (WithLp.toLp 2 w) =
+      have hQw : Matrix.toQuadraticForm' At (WithLp.ofLp (WithLp.toLp 2 w)) =
           WithLp.ofLp (g t) ⬝ᵥ (At⁻¹ *ᵥ WithLp.ofLp (g t)) := by
         have e1 : WithLp.ofLp (WithLp.toLp 2 w) = w := WithLp.ofLp_toLp 2 w
-        rw [show quadForm At (WithLp.toLp 2 w) =
-          WithLp.ofLp (WithLp.toLp 2 w) ⬝ᵥ
-            (At *ᵥ WithLp.ofLp (WithLp.toLp 2 w)) from rfl,
-          e1, hAw, hw, dotProduct_comm]
+        rw [toQuadraticForm'_apply, e1, hAw, hw, dotProduct_comm]
       rw [hQw]
     have hgg : (γ / 2) * (γ⁻¹ ^ 2) = (2 * γ)⁻¹ := by
       field_simp
     have hJbound : ⟪g t, x t - u⟫_ℝ ≤ (γ / 2) *
-        (quadForm At (x t - u) - quadForm At (x (t + 1) - u)) +
+        (Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) -
+          Matrix.toQuadraticForm' At (WithLp.ofLp (x (t + 1) - u))) +
         (2 * γ)⁻¹ * (WithLp.ofLp (g t) ⬝ᵥ
           (At⁻¹ *ᵥ WithLp.ofLp (g t))) := by
       rw [hxnyQ] at hgle
@@ -375,10 +321,11 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
     have hsucc : At = A t + Matrix.vecMulVec (WithLp.ofLp (g t))
         (WithLp.ofLp (g t)) :=
       ellipticalGram_succ _ _ t
-    have hgram : quadForm At (x t - u) =
-        quadForm (A t) (x t - u) + ⟪g t, x t - u⟫_ℝ ^ 2 := by
+    have hgram : Matrix.toQuadraticForm' At (WithLp.ofLp (x t - u)) =
+        Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) +
+          ⟪g t, x t - u⟫_ℝ ^ 2 := by
       rw [hsucc]
-      simp only [quadForm, Matrix.add_mulVec, dotProduct_add]
+      simp only [toQuadraticForm'_apply, Matrix.add_mulVec, dotProduct_add]
       have hN : Matrix.vecMulVec (WithLp.ofLp (g t)) (WithLp.ofLp (g t)) *ᵥ
           WithLp.ofLp (x t - u) =
           (WithLp.ofLp (g t) ⬝ᵥ WithLp.ofLp (x t - u)) •
@@ -396,35 +343,51 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
     rw [hgram] at hJbound
     linarith [hJbound]
   have hsum : ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
-      ∑ t ∈ Finset.range T, ((γ / 2) * (quadForm (A t) (x t - u) -
-        quadForm (A (t + 1)) (x (t + 1) - u)) +
+      ∑ t ∈ Finset.range T, ((γ / 2) *
+          (Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) -
+            Matrix.toQuadraticForm' (A (t + 1))
+              (WithLp.ofLp (x (t + 1) - u))) +
         (2 * γ)⁻¹ * (WithLp.ofLp (g t) ⬝ᵥ
           ((A (t + 1))⁻¹ *ᵥ WithLp.ofLp (g t)))) :=
     Finset.sum_le_sum fun t _ => hround t
   rw [Finset.sum_add_distrib] at hsum
-  have htel : ∑ t ∈ Finset.range T, ((γ / 2) * quadForm (A t) (x t - u) -
-      (γ / 2) * quadForm (A (t + 1)) (x (t + 1) - u)) =
-      (γ / 2) * quadForm (A 0) (x 0 - u) -
-        (γ / 2) * quadForm (A T) (x T - u) := by
-    have hsub : ∑ i ∈ Finset.range T, ((γ / 2) * quadForm (A (i + 1))
-        (x (i + 1) - u) - (γ / 2) * quadForm (A i) (x i - u)) =
-        (γ / 2) * quadForm (A T) (x T - u) -
-          (γ / 2) * quadForm (A 0) (x 0 - u) :=
+  have htel : ∑ t ∈ Finset.range T,
+        ((γ / 2) * Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) -
+          (γ / 2) * Matrix.toQuadraticForm' (A (t + 1))
+            (WithLp.ofLp (x (t + 1) - u))) =
+      (γ / 2) * Matrix.toQuadraticForm' (A 0) (WithLp.ofLp (x 0 - u)) -
+        (γ / 2) * Matrix.toQuadraticForm' (A T) (WithLp.ofLp (x T - u)) := by
+    have hsub : ∑ i ∈ Finset.range T,
+          ((γ / 2) * Matrix.toQuadraticForm' (A (i + 1))
+              (WithLp.ofLp (x (i + 1) - u)) -
+            (γ / 2) * Matrix.toQuadraticForm' (A i) (WithLp.ofLp (x i - u))) =
+        (γ / 2) * Matrix.toQuadraticForm' (A T) (WithLp.ofLp (x T - u)) -
+          (γ / 2) * Matrix.toQuadraticForm' (A 0) (WithLp.ofLp (x 0 - u)) :=
       Finset.sum_range_sub
-        (fun t => (γ / 2) * quadForm (A t) (x t - u)) T
-    have hneg : ∑ t ∈ Finset.range T, ((γ / 2) * quadForm (A t) (x t - u) -
-        (γ / 2) * quadForm (A (t + 1)) (x (t + 1) - u)) =
-        ∑ t ∈ Finset.range T, -((γ / 2) * quadForm (A (t + 1))
-          (x (t + 1) - u) - (γ / 2) * quadForm (A t) (x t - u)) := by
+        (fun t => (γ / 2) *
+          Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u))) T
+    have hneg : ∑ t ∈ Finset.range T,
+          ((γ / 2) * Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) -
+            (γ / 2) * Matrix.toQuadraticForm' (A (t + 1))
+              (WithLp.ofLp (x (t + 1) - u))) =
+        ∑ t ∈ Finset.range T, -((γ / 2) *
+            Matrix.toQuadraticForm' (A (t + 1))
+              (WithLp.ofLp (x (t + 1) - u)) -
+            (γ / 2) * Matrix.toQuadraticForm' (A t)
+              (WithLp.ofLp (x t - u))) := by
       apply Finset.sum_congr rfl
       intro t _
       ring
     rw [hneg, Finset.sum_neg_distrib, hsub]
     ring
-  have hconv : ∑ t ∈ Finset.range T, ((γ / 2) * (quadForm (A t) (x t - u) -
-      quadForm (A (t + 1)) (x (t + 1) - u))) =
-      ∑ t ∈ Finset.range T, ((γ / 2) * quadForm (A t) (x t - u) -
-        (γ / 2) * quadForm (A (t + 1)) (x (t + 1) - u)) := by
+  have hconv : ∑ t ∈ Finset.range T, ((γ / 2) *
+        (Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) -
+          Matrix.toQuadraticForm' (A (t + 1))
+            (WithLp.ofLp (x (t + 1) - u)))) =
+      ∑ t ∈ Finset.range T, ((γ / 2) *
+          Matrix.toQuadraticForm' (A t) (WithLp.ofLp (x t - u)) -
+        (γ / 2) * Matrix.toQuadraticForm' (A (t + 1))
+          (WithLp.ofLp (x (t + 1) - u))) := by
     apply Finset.sum_congr rfl
     intro t _
     ring
@@ -443,11 +406,13 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
       (2 * γ)⁻¹ * ((Fintype.card ι : ℝ) *
         Real.log (1 + (T : ℝ) * G ^ 2 / ε)) :=
     mul_le_mul_of_nonneg_left (le_trans hlog1' hlog2) (by positivity)
-  have hQ0 : quadForm (ε • (1 : Matrix ι ι ℝ)) (x 0 - u) =
+  have hQ0 : Matrix.toQuadraticForm' (ε • (1 : Matrix ι ι ℝ))
+      (WithLp.ofLp (x 0 - u)) =
       ε * (WithLp.ofLp (x 0 - u) ⬝ᵥ WithLp.ofLp (x 0 - u)) := by
-    simp only [quadForm, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul,
-      smul_eq_mul]
-  have hseedQ : (γ / 2) * quadForm (A 0) (x 0 - u) ≤ γ * ε * D ^ 2 / 2 := by
+    simp only [toQuadraticForm'_apply, Matrix.smul_mulVec, Matrix.one_mulVec,
+      dotProduct_smul, smul_eq_mul]
+  have hseedQ : (γ / 2) * Matrix.toQuadraticForm' (A 0)
+      (WithLp.ofLp (x 0 - u)) ≤ γ * ε * D ^ 2 / 2 := by
     have hdist : ‖x 0 - u‖ ≤ D := by
       rw [← dist_eq_norm]
       exact (Metric.dist_le_diam_of_mem hKb (hmem 0) hu).trans hD
@@ -465,7 +430,8 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
     have heq : (γ / 2) * (ε * D ^ 2) = γ * ε * D ^ 2 / 2 := by ring
     rw [hA0, hQ0, ← heq]
     exact hstep
-  have hTnn : (0 : ℝ) ≤ (γ / 2) * quadForm (A T) (x T - u) :=
+  have hTnn : (0 : ℝ) ≤ (γ / 2) * Matrix.toQuadraticForm' (A T)
+      (WithLp.ofLp (x T - u)) :=
     mul_nonneg (by positivity) (quadForm_nonneg (hA T).posSemidef _)
   have hfinal : (2 * γ)⁻¹ * ((Fintype.card ι : ℝ) *
       Real.log (1 + (T : ℝ) * G ^ 2 / ε)) =
@@ -473,8 +439,8 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
     rw [div_eq_mul_inv]
     ring
   calc ∑ t ∈ Finset.range T, (f t (x t) - f t u)
-      ≤ ((γ / 2) * quadForm (A 0) (x 0 - u) -
-          (γ / 2) * quadForm (A T) (x T - u)) +
+      ≤ ((γ / 2) * Matrix.toQuadraticForm' (A 0) (WithLp.ofLp (x 0 - u)) -
+          (γ / 2) * Matrix.toQuadraticForm' (A T) (WithLp.ofLp (x T - u))) +
         (2 * γ)⁻¹ * ∑ t ∈ Finset.range T,
           (WithLp.ofLp (g t) ⬝ᵥ ((A (t + 1))⁻¹ *ᵥ WithLp.ofLp (g t))) := hsum
     _ ≤ γ * ε * D ^ 2 / 2 + (2 * γ)⁻¹ * ((Fintype.card ι : ℝ) *
@@ -487,7 +453,14 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
 
 /-- Tuned Online Newton Step regret bound (Theorem 4.5), with the parameter
 choices `γ = min (1 / (G * D)) α / 2` and `ε = 1 / (γ ^ 2 * D ^ 2)` written
-out. -/
+out: cumulative regret against any point of the set.
+
+In the finite-dimensional real space of the given dimension, the decision set
+is bounded and convex of diameter at most the stated bound, the
+exp-concavity parameter is positive with exp-concave losses on the set, the
+supplied directions satisfy the supporting inequality at each play with the
+stated norm bound, and the plays form an Online Newton Step run. Both bounds
+are positive and the horizon is at least four. -/
 theorem ons_regret_le_hazan {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSpace ℝ ι → ℝ}
     {g x : ℕ → EuclideanSpace ℝ ι} {α G D : ℝ}
     (hα : 0 < α) (hG0 : 0 < G) (hD0 : 0 < D)
