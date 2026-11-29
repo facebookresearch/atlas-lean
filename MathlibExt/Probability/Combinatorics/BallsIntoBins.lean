@@ -39,8 +39,11 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
   balls with probability at most `m C(n, k) / m ^ k` (union bound over the bins).
 * `measureReal_exists_le_load_le_exp`: for `n` balls in `n` bins, some bin receives at
   least `k` balls with probability at most `n (e / k) ^ k`.
+* `measureReal_exists_le_load_le_rpow`: for `n ≥ 3` and `c ≥ 0`, some bin receives at
+  least `(c + 2) ln n / ln ln n` balls with probability at most `n ^ (-c)`.
 
-The tail bounds complete the packet in later parts of this module.
+The corollaries and the independence transfer complete the packet in later parts of this
+module.
 
 ## References
 
@@ -464,5 +467,38 @@ private theorem rpow_key {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) {k : 
     rw [hlogLHS, hlogRHS]
     linear_combination hheart
   exact (Real.log_le_log_iff hLHSpos hRHSpos).mp hle
+
+/-- **Explicit maximum-load tail.** For `n ≥ 3` balls in `n` bins and `c ≥ 0`, some bin receives at
+least `(c + 2) ln n / ln ln n` balls with probability at most `n ^ (-c)`. -/
+theorem measureReal_exists_le_load_le_rpow {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) :
+    (uniformOn (Set.univ : Set (Fin n → Fin n))).real
+        {f | ∃ j, (c + 2) * log n / log (log n) ≤ load f j} ≤ (n : ℝ) ^ (-c) := by
+  set T : ℝ := (c + 2) * log n / log (log n) with hT
+  set k : ℕ := ⌈T⌉₊ with hk
+  have hkT : (c + 2) * log (n : ℝ) / log (log (n : ℝ)) ≤ (k : ℝ) := by
+    rw [← hT, hk]
+    exact Nat.le_ceil _
+  have hsub : {f : Fin n → Fin n | ∃ j, T ≤ load f j} ⊆ {f | ∃ j, k ≤ load f j} := by
+    intro f hf
+    obtain ⟨j, hj⟩ := hf
+    exact ⟨j, Nat.ceil_le.mpr hj⟩
+  have hnpos : 0 < n := by omega
+  have h := uniformOn_exists_le_load_le n n k
+  have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast ne_of_gt hnpos
+  have hnT : (n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top n
+  have hpow0 : ((n : ℝ≥0∞) ^ k) ≠ 0 := pow_ne_zero _ hn0
+  have hcT : ((n.choose k : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+  have hdivT : ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k) ≠ ⊤ := by
+    rw [div_eq_mul_inv]
+    exact ENNReal.mul_ne_top hcT (ENNReal.inv_ne_top.mpr hpow0)
+  have hRT : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)) ≠ ⊤ :=
+    ENNReal.mul_ne_top hnT hdivT
+  have hfin : (uniformOn (Set.univ : Set (Fin n → Fin n))) {f | ∃ j, k ≤ load f j} ≠ ⊤ :=
+    ne_top_of_le_ne_top hRT h
+  calc (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | ∃ j, T ≤ load f j}
+        ≤ (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | ∃ j, k ≤ load f j} :=
+          measureReal_mono hsub hfin
+      _ ≤ (n : ℝ) * (exp 1 / (k : ℝ)) ^ k := measureReal_exists_le_load_le_exp n k
+      _ ≤ (n : ℝ) ^ (-c) := rpow_key hn hc hkT
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
