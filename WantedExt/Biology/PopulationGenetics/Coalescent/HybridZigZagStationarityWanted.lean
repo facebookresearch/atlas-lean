@@ -15,8 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import Mathlib.MeasureTheory.Measure.WithDensity
-public import Mathlib.Probability.Kernel.Composition.Comp
-public import Mathlib.Probability.Kernel.Composition.CompNotation
+public import Mathlib.Probability.Kernel.Invariance
 
 /-!
 # Stationarity of zig-zag processes on hybrid spaces
@@ -35,8 +34,8 @@ Theorem 1 in Section 2 of the preprint arXiv:2004.08807.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Set
-open scoped ENNReal NNReal ProbabilityTheory RealInnerProductSpace
+open Filter MeasureTheory ProbabilityTheory Set
+open scoped ENNReal NNReal ProbabilityTheory RealInnerProductSpace Topology
 
 namespace ProbabilityTheory.HybridZigZag
 
@@ -128,30 +127,46 @@ def flipRate (i : Fin d) (a : State M d) : ℝ :=
 /-- Lebesgue measure on nonnegative time, transported by the subtype inclusion. -/
 def timeVolume : Measure ℝ≥0 := (volume : Measure ℝ).comap ((↑) : ℝ≥0 → ℝ)
 
-open Classical in
-/-- Survival against coordinate flips along a flight up to time `t` or the first exit,
-whichever is earlier. An infinite cumulative rate gives survival zero. -/
-def survival (a : State M d) (t : ℝ≥0) : ℝ≥0∞ :=
-  let H := ∫⁻ s in Ioc 0 t ∩ {s | (s : ℝ≥0∞) < exitTime U a},
+/-- The cumulative coordinate-flip hazard up to time `t` or the first exit, whichever is
+first. The endpoint itself does not contribute to this Lebesgue integral. -/
+def cumulativeHazard (a : State M d) (t : ℝ≥0) : ℝ≥0∞ :=
+  ∫⁻ s in Ioc 0 t ∩ {s | (s : ℝ≥0∞) < exitTime U a},
     ENNReal.ofReal (∑ i, flipRate ρ i (flight a s)) ∂timeVolume
-  if H = ∞ then 0 else ENNReal.ofReal (Real.exp (-H.toReal))
+
+open Classical in
+/-- Survival against coordinate flips; an infinite cumulative hazard gives survival zero. -/
+def survival (a : State M d) (t : ℝ≥0) : ℝ≥0∞ :=
+  if cumulativeHazard U ρ a t = ∞ then 0
+    else ENNReal.ofReal (Real.exp (-(cumulativeHazard U ρ a t).toReal))
+
+open Classical in
+/-- The probability of reaching an exceptional exit (a corner or a tangential hit) by time
+`t` before any coordinate flip. The process is killed at such an exit rather than querying
+`Q` there. -/
+def exceptionalExitMass (t : ℝ≥0) (a : State M d) : ℝ≥0∞ :=
+  let τ := (exitTime U a).toNNReal
+  if exitTime U a ≤ (t : ℝ≥0∞) ∧ flight a τ ∉ exitStates U normal then
+    survival U ρ a τ
+  else 0
 
 variable [MeasurableSpace M]
 
+private theorem measurable_reverse : Measurable (reverse : State M d → State M d) :=
+  measurable_fst.prodMk (measurable_snd.fst.prodMk
+    ((measurable_of_finite (fun v : Velocity d => fun i => !(v i))).comp measurable_snd.snd))
+
 open Classical in
-/-- The subprobability law of the first event within time `t`, recording the remaining
-time and the new state. An interior flip has density `survival * flipRate`. If no flip
-precedes a finite exit within the time budget, `Q` supplies the new boundary state.
-The extension of `Q` off the regular outward boundary specifies a convention for
-exceptional hits. -/
+/-- The subprobability law of the first interior flip or regular outward exit within time `t`,
+recording the remaining time and the new state. The law has no boundary-jump term for a
+corner or tangential hit: the boundary kernel is never used there. -/
 def firstEventLaw (Q : Kernel (State M d) (State M d)) (t : ℝ≥0) (a : State M d) :
     Measure (ℝ≥0 × State M d) :=
+  let τ := (exitTime U a).toNNReal
   (∑ i : Fin d,
     ((timeVolume.restrict (Ioc 0 t ∩ {s | (s : ℝ≥0∞) < exitTime U a})).withDensity
       (fun s => survival U ρ a s * ENNReal.ofReal (flipRate ρ i (flight a s)))).map
       (fun s => (t - s, flip i (flight a s)))) +
-    (if exitTime U a ≤ (t : ℝ≥0∞) then
-      let τ := (exitTime U a).toNNReal
+    (if exitTime U a ≤ (t : ℝ≥0∞) ∧ flight a τ ∈ exitStates U normal then
       survival U ρ a τ • (Q (flight a τ)).map (fun b => (t - τ, b))
     else 0)
 
@@ -160,9 +175,9 @@ An exit exactly at `t` counts as an event, so this branch uses a strict inequali
 def noEventLaw (t : ℝ≥0) (a : State M d) : Measure (State M d) :=
   if (t : ℝ≥0∞) < exitTime U a then survival U ρ a t • Measure.dirac (flight a t) else 0
 
-/-- The expected number of events by time `t`, by the tail-sum formula. Iterating the
-first-event kernel `J` gives the probability that the corresponding event occurs before
-the time budget is exhausted. -/
+/-- Sum of the successive event-tail probabilities for a flight process with the first-event
+kernel `J`. With a conservative first-step law (including killing at exceptional exits),
+this is the expected number of ordinary events before the time budget or killing. -/
 def expectedEventCount (J : Kernel (ℝ≥0 × State M d) (ℝ≥0 × State M d))
     (t : ℝ≥0) (a : State M d) : ℝ≥0∞ :=
   ∑' n : ℕ, (J ^ (n + 1)) (t, a) univ
@@ -190,29 +205,45 @@ def exitSurfaceMeasure : Measure (State M d) :=
     ((μH[((d - 1 : ℕ) : ℝ)] : Measure (Position d)).restrict
       {x | (m, x, v) ∈ exitStates U normal}).map (fun x => (m, x, v))
 
-/-- Skew detailed balance in measurable rectangles: after weighting surface measure by the
-target density, the joint measure of exit and entry is invariant under swapping the two states
-and reversing both velocities. The normal speed is not included in this weight. -/
+/-- Skew detailed balance: the outward-to-outward kernel obtained by reversing the output
+velocity is reversible for the density-weighted exit surface measure. The weight does not
+include the normal speed. -/
 def IsSkewDetailedBalance (Q : Kernel (State M d) (State M d)) : Prop :=
   let σ := (exitSurfaceMeasure U normal).withDensity (ENNReal.ofReal ∘ density ρ)
-  ∀ A B : Set (State M d), MeasurableSet A → MeasurableSet B →
-    (∫⁻ a in A, Q a B ∂σ) = ∫⁻ a in reverse ⁻¹' B, Q a (reverse ⁻¹' A) ∂σ
+  (Q.map reverse).IsReversible σ
 
-/-- **Stationarity of zig-zag processes on hybrid discrete–continuous spaces**
-(Koskela, preprint Theorem 1). On finitely many open strata with piecewise Lipschitz boundaries,
-let the positive interior density be `C¹` with the indicated boundary traces. At regular exits,
-assume the boundary kernel has compactly supported laws on inward states, satisfies skew
-detailed balance, and preserves the expected magnitude of the normal speed. For surface-almost
-every exit state it does not send the process along a flight into a corner. If the expected
-number of events in each bounded time interval is finite, then the normalized target law is
-invariant under every transition of the hybrid zig-zag process.
+private theorem isSkewDetailedBalance_iff (Q : Kernel (State M d) (State M d)) :
+    IsSkewDetailedBalance U normal ρ Q ↔
+      let σ := (exitSurfaceMeasure U normal).withDensity (ENNReal.ofReal ∘ density ρ)
+      ∀ ⦃A B : Set (State M d)⦄, MeasurableSet A → MeasurableSet B →
+        (∫⁻ a in A, Q a (reverse ⁻¹' B) ∂σ) = ∫⁻ a in B, Q a (reverse ⁻¹' A) ∂σ := by
+  unfold IsSkewDetailedBalance Kernel.IsReversible
+  dsimp only
+  constructor
+  · intro h A B hA hB
+    simpa only [Kernel.map_apply' Q measurable_reverse _ hA,
+      Kernel.map_apply' Q measurable_reverse _ hB] using h hA hB
+  · intro h A B hA hB
+    simpa only [Kernel.map_apply' Q measurable_reverse _ hA,
+      Kernel.map_apply' Q measurable_reverse _ hB] using h hA hB
 
-The starting law in the invariance equation is the target itself, so its mode–position marginal
-already has a density. The boundary values in the balance equation are interior traces. The
-process is given as a Markov semigroup characterized by the first-event and no-event kernels;
-this statement does not construct that semigroup. Its conclusion is equality of probability
-measures at each time, not generator cancellation. The separate ergodicity criterion is not
-part of this statement. -/
+/-- A process-level version of Koskela's hybrid zig-zag stationarity criterion
+(preprint Theorem 1). The target puts the given position density on the open strata and
+uses independent uniform signs. The boundary kernel satisfies skew detailed balance and the
+pointwise normal-speed condition; corner avoidance in the boundary kernel is with respect to
+unweighted exit surface measure, as in (4) of the preprint.
+
+The proof and the construction of the measurable flight kernels are deferred. The formulation
+uses a local Lipschitz graph with an outward unit normal at each regular boundary point and
+requires the remaining boundary to be surface-null. It makes extra hypotheses explicit:
+finite interior traces on the regular boundary, locally finite cumulative flip hazard before
+the first exit (including inward boundary starts), and a first-step mass partition into ordinary
+jumps, no event, and exceptional exits. An exceptional exit kills the process without using `Q`;
+from the target initial law, the remaining-time law after every finite number of ordinary events
+must assign zero probability to such a hit. This is a condition on which events can occur, not
+on preservation of any marginal. The statement does not derive these extra hypotheses from
+those of the paper. The conclusion is invariance at every time, not cancellation of the extended
+generator. -/
 theorem_wanted stationarity_of_zig_zag_processes_on_hybrid_spaces
     [TopologicalSpace M] [DiscreteTopology M] [DiscreteMeasurableSpace M]
     (hOpen : ∀ m, IsOpen (U m))
@@ -225,6 +256,8 @@ theorem_wanted stationarity_of_zig_zag_processes_on_hybrid_spaces
     (hPositive : ∀ m x, x ∈ U m → 0 < ρ m x)
     (hSmooth : ∀ m, ContDiffOn ℝ 1 (ρ m) (U m))
     (hTrace : ∀ m x, x ∈ regularBoundary (U m) → ContinuousWithinAt (ρ m) (U m) x)
+    (hHazard : ∀ a ∈ admissibleStates U normal, ∀ t : ℝ≥0,
+      (t : ℝ≥0∞) < exitTime U a → cumulativeHazard U ρ a t < ∞)
     [IsProbabilityMeasure (target U ρ)]
     (Q : Kernel (State M d) (State M d)) [IsMarkovKernel Q]
     (hCompact : ∀ a ∈ exitStates U normal, ∃ K, K ⊆ entryStates U normal ∧
@@ -235,15 +268,17 @@ theorem_wanted stationarity_of_zig_zag_processes_on_hybrid_spaces
       (∫ b, normalSpeed normal b ∂Q a) = -normalSpeed normal a)
     (J : Kernel (ℝ≥0 × State M d) (ℝ≥0 × State M d))
     (N : Kernel (ℝ≥0 × State M d) (State M d))
-    (hJ : ∀ t, ∀ a ∈ admissibleStates U normal, J (t, a) = firstEventLaw U ρ Q t a)
+    (hJ : ∀ t, ∀ a ∈ admissibleStates U normal, J (t, a) = firstEventLaw U normal ρ Q t a)
     (hN : ∀ t, ∀ a ∈ admissibleStates U normal, N (t, a) = noEventLaw U ρ t a)
     (hJSupport : ∀ t, ∀ a ∈ admissibleStates U normal,
       J (t, a) (univ ×ˢ admissibleStates U normal)ᶜ = 0)
+    (hMass : ∀ t, ∀ a ∈ admissibleStates U normal,
+      J (t, a) univ + N (t, a) univ + exceptionalExitMass U normal ρ t a = 1)
     (hFinite : ∀ t, ∀ a ∈ admissibleStates U normal, expectedEventCount J t a < ∞)
-    [∀ t, IsMarkovKernel (transition J N t)]
-    (hZero : transition J N 0 = Kernel.id)
-    (hAdd : ∀ s t, transition J N (s + t) = transition J N t ∘ₖ transition J N s) :
-    ∀ t, transition J N t ∘ₘ target U ρ = target U ρ
+    (hNoExceptional : ∀ (t : ℝ≥0) (n : ℕ),
+      ∀ᵐ p ∂((J ^ n) ∘ₘ (target U ρ).map (fun a => (t, a))),
+        exceptionalExitMass U normal ρ p.1 p.2 = 0) :
+    ∀ t, (transition J N t).Invariant (target U ρ)
 
 end
 
