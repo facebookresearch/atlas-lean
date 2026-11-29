@@ -919,7 +919,7 @@ theorem barTuple_zero_face (a : Discrete PUnit.{1}) :
     simp only [barEvalData, SimplicialObject.Data.evalFunctor,
       SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
-    exact barFaceApp_of_val_zero (by simp)
+    exact barFaceApp_of_val_zero (n := n) (a := a) (i := (0 : Fin (n + 2))) rfl
   rw [hδm, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst]
   exact genZeroFst G n (PUnit.{u+1} : Type u)
     ((rCastOut G ((monadPow (tensorMonad G) (n + 1)).obj PUnit))
