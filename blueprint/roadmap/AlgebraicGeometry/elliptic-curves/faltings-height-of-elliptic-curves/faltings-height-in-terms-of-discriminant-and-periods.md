@@ -5,7 +5,7 @@ let $h_{\mathrm{Fal}}(E/L)$ be its
 [Faltings height over $L$](faltings-height-over-the-field-of-definition.md), computed with the
 [finite-type Néron model](../../not-yet-classified/neron-models/finite-type-neron-model.md) of $E$ over $\mathcal{O}_L$, with its
 [group structure](../../not-yet-classified/neron-models/group-structure.md), and the metrics $\frac{i}{2} \int s \wedge \bar s$, and let
-$\Delta_{E/L} \subseteq \mathcal{O}_L$ be its [minimal discriminant](minimal-discriminant.md). For
+$\Delta_{E/L} \subseteq \mathcal{O}_L$ be its [minimal discriminant](../reduction-of-elliptic-curves/minimal-discriminant.md). For
 $\tau$ in the upper half-plane $\mathbb{H}$ let
 
 $$\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}
@@ -55,6 +55,8 @@ The theorem computes the height over $L$, not the stable height; the two are com
 
 ## Depends on
 
+- [Absolute norm of an ideal](../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for
+  $N_{L/\mathbb{Q}}(\Delta_{E/L}) = \#(\mathcal{O}_L / \Delta_{E/L})$ and $N(IJ) = N(I) N(J)$
 - [Faltings height of an elliptic curve over its field of definition](faltings-height-over-the-field-of-definition.md),
   for $h_{\mathrm{Fal}}(E/L)$
 - [Finite-type Néron model](../../not-yet-classified/neron-models/finite-type-neron-model.md), over
@@ -62,7 +64,7 @@ The theorem computes the height over $L$, not the stable height; the two are com
   $h_{\mathrm{Fal}}(E/L)$ is defined
 - [Group structure on a Néron model](../../not-yet-classified/neron-models/group-structure.md), for the
   group law of $\mathcal{E}$ and its zero section $\varepsilon$
-- [Minimal discriminant of an elliptic curve over a number field](minimal-discriminant.md), for
+- [Minimal discriminant of an elliptic curve over a number field](../reduction-of-elliptic-curves/minimal-discriminant.md), for
   $\Delta_{E/L}$
 - [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
   for $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}$

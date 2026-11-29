@@ -13,7 +13,7 @@ $\mathfrak{p}^k \, (\omega^{\otimes 12} \otimes_{\mathcal{O}_L} \mathcal{O}_{L,\
 
 **Theorem.** For every maximal ideal $\mathfrak{p}$ of $\mathcal{O}_L$,
 $\operatorname{ord}_\mathfrak{p}(\beta_E) = v_\mathfrak{p}(\Delta_{E/L})$, the exponent of
-$\mathfrak{p}$ in the [minimal discriminant](minimal-discriminant.md) $\Delta_{E/L}$. Hence
+$\mathfrak{p}$ in the [minimal discriminant](../reduction-of-elliptic-curves/minimal-discriminant.md) $\Delta_{E/L}$. Hence
 
 $$\sum_{\mathfrak{p}} \operatorname{ord}_\mathfrak{p}(\beta_E) \log \#(\mathcal{O}_L / \mathfrak{p})
   = \log N_{L/\mathbb{Q}}(\Delta_{E/L}).$$
@@ -37,13 +37,15 @@ $\mathfrak{p}$ gives $\log \prod_\mathfrak{p} \#(\mathcal{O}_L/\mathfrak{p})^{v_
 
 ## Depends on
 
+- [Absolute norm of an ideal](../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for
+  $N_{L/\mathbb{Q}}(\Delta_{E/L}) = \#(\mathcal{O}_L / \Delta_{E/L})$ and $N(IJ) = N(I) N(J)$
 - [Faltings height of an elliptic curve over its field of definition](faltings-height-over-the-field-of-definition.md),
   for $\omega$
 - [The Faltings height of an elliptic curve computed with a rational section](faltings-height-with-a-rational-section.md),
   for $\operatorname{ord}_\mathfrak{p}$
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   for $\beta_E$
-- [Minimal discriminant of an elliptic curve over a number field](minimal-discriminant.md), for
+- [Minimal discriminant of an elliptic curve over a number field](../reduction-of-elliptic-curves/minimal-discriminant.md), for
   $\Delta_{E/L}$
 
 ## Proof depends on
