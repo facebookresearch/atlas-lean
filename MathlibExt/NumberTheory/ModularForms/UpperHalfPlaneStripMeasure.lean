@@ -40,8 +40,8 @@ noncomputable def toRealProd (z : ℍ) : ℝ × ℝ := measurableEquivRealProd (
 theorem measurableEmbedding_toRealProd : MeasurableEmbedding toRealProd :=
   measurableEquivRealProd.measurableEmbedding.comp measurableEmbedding_coe
 
-/-- `(1 / ‖y‖₊)² = y^{-2}` for `y > 0`, in `[0, ∞]`. -/
-theorem nnnorm_inv_sq_eq {y : ℝ} (hy : 0 < y) :
+-- The density `(1 / ‖y‖₊)²` of the hyperbolic measure is `y^{-2}` for `y > 0`, in `[0, ∞]`.
+private theorem nnnorm_inv_sq_eq {y : ℝ} (hy : 0 < y) :
     (((1 / ‖y‖₊) ^ 2 : NNReal) : ENNReal) = ENNReal.ofReal (y ^ (-2 : ℝ)) := by
   rw [← ENNReal.ofReal_coe_nnreal]
   congr 1
