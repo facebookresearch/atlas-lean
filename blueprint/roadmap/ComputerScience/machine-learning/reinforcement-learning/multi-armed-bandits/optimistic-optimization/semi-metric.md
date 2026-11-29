@@ -10,11 +10,7 @@ $$
 
 it contains $x$.
 
-For a norm on $\mathbb{R}^D$ and $\alpha > 0$, $\ell(x, y) = \|x - y\|^\alpha$ is a semi-metric on $\mathbb{R}^D$; it is a
-metric when $\alpha \le 1$, and fails the triangle inequality when $\alpha > 1$.
-
-The sources do not say whether balls are open or closed; balls are open here, so that partitions into half-open cells,
-such as those of the sources' examples, have well-shaped cells with constant $\nu = 1$.
+The sources do not say whether balls are open or closed; balls are open here.
 
 ## Sources
 

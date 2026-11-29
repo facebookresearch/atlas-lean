@@ -1,6 +1,6 @@
 # Poincaré's complete reducibility theorem over an algebraically closed field
 
-Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-scheme.md) over an algebraically closed field $k$. An
+Let $A$ be an [abelian variety](../../../not-yet-classified/abelian-schemes/abelian-scheme.md) over an algebraically closed field $k$. An
 [abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) of $A$ is a closed subgroup scheme
 that is itself an abelian variety, and $A$ is *simple* if it is nonzero and its only abelian
 subvarieties are $0$ and $A$.
@@ -35,7 +35,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../../../abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../not-yet-classified/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for isogenies
