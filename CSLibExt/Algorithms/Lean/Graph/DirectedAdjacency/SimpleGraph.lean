@@ -12,7 +12,6 @@ public import CSLibExt.Algorithms.Lean.Graph.DirectedAdjacency
 public import Mathlib.Combinatorics.Digraph.Orientation
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 /-!
 # Directed adjacency graphs as Mathlib simple graphs
@@ -25,8 +24,8 @@ This module bridges directed adjacency graphs to Mathlib digraphs and simple gra
 - For symmetric loopless graphs, simple-graph adjacency and reachability agree
   with the directed notions.
 - The adjacency entry count is the sum of out-degrees, the number of directed
-  edges when adjacency lists are duplicate-free, and twice the number of
-  simple-graph edges in the symmetric loopless case.
+  edges when adjacency lists are duplicate-free, and, when they are also
+  symmetric and loopless, twice the number of simple-graph edges.
 
 ## Cost model
 
