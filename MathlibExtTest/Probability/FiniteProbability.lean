@@ -416,4 +416,30 @@ example : ∃ hA : 0 < prob ![(2 : ℝ), -1] Finset.univ,
   rw [prob_condWeights]
   norm_num [prob, Fin.sum_univ_two]
 
+/-! ### Standardization -/
+
+/-- The data `(1, 3)` have mean `2` and variance `1` (divisor `2`), and standardize to
+`(-1, 1)`. -/
+example : standardize ![(1 : ℝ), 3] = ![-1, 1] := by
+  have hm : sampleMean ![(1 : ℝ), 3] = 2 := by
+    norm_num [sampleMean_eq_sum_div, Fin.sum_univ_two]
+  have hv : sampleVar ![(1 : ℝ), 3] = 1 := by
+    norm_num [sampleVar, hm, Fin.sum_univ_two]
+  ext i
+  fin_cases i <;> norm_num [standardize, hm, hv]
+
+/-- The theorems on the data `(0, 4, 8)`, of variance `32 / 3`: after standardization, mean `0`
+and variance `1`. -/
+example : sampleMean (standardize ![(0 : ℝ), 4, 8]) = 0 ∧
+    sampleVar (standardize ![(0 : ℝ), 4, 8]) = 1 := by
+  refine ⟨sampleMean_standardize _, sampleVar_standardize ?_⟩
+  have hm : sampleMean ![(0 : ℝ), 4, 8] = 4 := by
+    norm_num [sampleMean_eq_sum_div, Fin.sum_univ_three]
+  norm_num [sampleVar, hm, Fin.sum_univ_three]
+
+/-- Constant data standardize to `0`: their variance is `0`, and `x / 0 = 0`. -/
+example : standardize (fun _ : Fin 3 => (7 : ℝ)) = 0 := by
+  ext i
+  simp [standardize, sampleMean_eq_sum_div]
+
 end MathlibExtTest.Probability.FiniteProbability

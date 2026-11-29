@@ -4,15 +4,17 @@ Let two subpopulations have sizes $N_1(g)$ and $N_2(g)$ at generation $g$ in the
 
 $$M(g) = \begin{pmatrix} 1 - m_{12}(g) & m_{12}(g) \\ m_{21}(g) & 1 - m_{21}(g) \end{pmatrix},$$
 
-where $m_{12}(g)$ is the probability that a lineage currently in population $1$ had its parent in population $2$. For a lineage sampled in population $k$, let $a_i(g)$ be the row vector of probabilities that its ancestor at generation $g$ lies in each population; then $a_i(g) = a_i(0)\prod_{h=1}^{g} M(h)$. Writing $\Lambda(g)$ for the diagonal matrix with entries $1/N_1(g)$ and $1/N_2(g)$, the probability that two lineages coalesce between generations $g-1$ and $g$, given that they have not coalesced earlier, is
+where $m_{12}(g)$ is the probability that a lineage currently in population $1$ had its parent in population $2$. For lineage $i$, sampled in population $k_i$, let $a_i(0) = e_{k_i}$ and let $a_i(g)$ be the row vector of probabilities that its ancestor at generation $g$ lies in each population (ignoring coalescence); then $a_i(g) = a_i(0)\prod_{h=1}^{g} M(h)$. Writing $\Lambda(g)$ for the diagonal matrix with entries $1/N_1(g)$ and $1/N_2(g)$, the source takes as the probability that two lineages $i, j$ coalesce between generations $g-1$ and $g$
 
 $$c(g) \;=\; a_i(g)\, \Lambda(g)\, a_j(g)^{\mathsf T},$$
 
-that is, the chance that both ancestors are in the same subpopulation weighted by the reciprocal of that subpopulation's size, and the unconditional coalescence density at generation $g$ is
+that is, the chance that both ancestors are in the same subpopulation weighted by the reciprocal of that subpopulation's size, and as the coalescence probability at generation $g$
 
 $$\pi(g) \;=\; c(g) \prod_{h=1}^{g-1} \bigl( 1 - c(h) \bigr).$$
 
-Substituting $\pi$ into the discrete form of the expected-sharing integral gives the expected fraction of genome shared through segments in a length range under an arbitrary history of sizes and migration rates.
+**These are approximations, not exact conditional probabilities.** $c(1)$ is exact, but for $g \ge 2$ the formula uses the unconditional location laws $a_i(g)$, $a_j(g)$ and treats the two ancestors' locations as independent, whereas the conditional probability of coalescing at generation $g$ given no earlier coalescence must use the joint location law of the two lineages *given* that they have not coalesced, and survival is informative about where they are (pairs that shared a small deme are more likely to have coalesced already). Counterexample: sample both lineages in population $1$, take $N_1(1) = N_1(2) = 1$, $N_2(1) = N_2(2) = 2$, $m_{12}(1) = \tfrac12$, $m_{21}(1) = 0$ and no migration at $g = 2$. Then $c(1) = \tfrac14\cdot 1 + \tfrac14\cdot\tfrac12 = \tfrac38$ is exact, and the formula gives $c(2) = \tfrac38$ again; but given no coalescence at $g = 1$ (probability $\tfrac58$) the lineages are both in population $2$ with probability $\tfrac15$ and in different populations with probability $\tfrac45$, so the exact conditional probability at $g = 2$ is $\tfrac15\cdot\tfrac12 = \tfrac1{10}$, and the exact $\pi(2) = \tfrac58\cdot\tfrac1{10} = \tfrac1{16}$ against the formula's $\tfrac58\cdot\tfrac38 = \tfrac{15}{64}$. The source introduces (12)–(13) as holding "given a few reasonable assumptions" and does not discuss this conditioning; the page therefore labels them as approximations.
+
+Substituting $\pi$ into the discrete form of the expected-sharing integral gives the source's approximation to the expected fraction of genome shared through segments in a length range under an arbitrary history of sizes and migration rates.
 
 ## Depends on
 
@@ -26,4 +28,4 @@ The formulation is general enough to encode population splits and admixture puls
 
 ## Sources
 
-- P. F. Palamara, I. Pe'er, "Inference of historical migration rates via haplotype sharing", *Bioinformatics* 29 (2013), i180–i188, <https://doi.org/10.1093/bioinformatics/btt239> (PMC3694674). Methods, "IBD distributions in the presence of migration" and "The general case", Equations (4)–(14).
+- P. F. Palamara, I. Pe'er, "Inference of historical migration rates via haplotype sharing", *Bioinformatics* 29 (2013), i180–i188, <https://doi.org/10.1093/bioinformatics/btt239> (PMC3694674). Methods, "IBD distributions in the presence of migration" and "The general case", Equations (4)–(14), with the migration-matrix coalescence probability at Equations (11)–(13).
