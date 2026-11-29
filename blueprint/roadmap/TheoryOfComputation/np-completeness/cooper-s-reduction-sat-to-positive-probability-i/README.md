@@ -66,7 +66,7 @@
 - [Adding a clause keeps the accumulator last](coop-clause-acc.md)
 - [The construction keeps the accumulator last](coop-st-acc.md)
 - [The output probability is that of the accumulator](out-prob-coop-st-acc.md)
-- [Reduction correctness](cnf-sat-iff-out-prob-pos.md)
+- [Reduction correctness for arbitrary CNF formulas](cnf-sat-iff-out-prob-pos.md)
 - [Polynomial size: nodes](cooper-net-length-le.md)
 - [Size bound for the encoding of Cooper's network](encode-rat-net-cooper-net-length-le.md)
 - [Reading the roots of Cooper's example](coop-ex-root-read.md)
