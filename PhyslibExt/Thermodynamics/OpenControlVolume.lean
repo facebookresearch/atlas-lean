@@ -39,7 +39,11 @@ nonzero correction.
   specialize it to steady, no-flow and adiabatic conditions. The same theorem records the
   pressure–volume correction to the stored-enthalpy derivative.
 
-## iii. References
+## iii. Table of contents
+
+- A. Open first law
+
+## iv. References
 
 - James B. Rawlings and John G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*,
   2nd edition, paperback, 7th printing, Nob Hill Publishing, November 2026,
@@ -51,6 +55,8 @@ namespace OpenControlVolume
 
 open ControlVolumes
 open scoped BigOperators
+
+/-! ## A. Open first law -/
 
 /-- **Open first law with kinetic and potential energy.** For a fixed control volume at time `t`,
 let `E = U + K + Φ` be the stored internal, kinetic and potential energy. Take finite families
