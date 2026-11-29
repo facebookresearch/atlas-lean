@@ -27,12 +27,15 @@ and reversibility, p.586), so the same formula serves unrooted and rooted trees.
 mechanism* each character has its own parameter vector over the whole box, and characters are
 independent, so the likelihood of `χ₁, …, χ_k` is `∏ᵢ P[χᵢ | T, pᵢ]` (equation (40)).
 
-Recorded: Theorem 1 (`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one character, for unrooted
-and rooted trees); equation (42) (the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the
-total length); Theorem 5 (over any finite family of candidate trees, the maximum-likelihood trees
-under no common mechanism are exactly the maximum-parsimony trees; the family generalizes the
-source's implicit universe); and Theorem 6 (at every root vertex, leaves included, the
-maximum-likelihood and maximum-parsimony estimates of the root state agree).
+Recorded: Theorem 1 for unrooted trees (`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one
+character); its rooted case is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted`,
+which also defines the rooted trees and the single-character model used here; equation (42)
+(the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); Theorem 5 (over any
+finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
+exactly the maximum-parsimony trees; the family generalizes the source's implicit universe); and
+Theorem 6 (at every root vertex, leaves included, the maximum-likelihood and maximum-parsimony
+estimates of the root state agree).
 
 Theorem 1 concerns a single character: the paper notes that it "applies only to a single
 character, and not to a set of characters"; with one common parameter vector for `k` characters
@@ -40,8 +43,9 @@ the product is only bounded by `r ^ (-(l(X, T) + k))` (equation (14)), and equal
 attained. The printed equation (44) fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left side
 `0`); Theorem 6 still holds there, since both estimates are `{χ(ρ)}`.
 
-The trees are recorded here with their own carrier (`UnrootedPhyloTree`, `RootedPhyloTree`):
-the shared phylogenetic-tree predicate with the degree condition is not yet in the repository.
+The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
+rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
+in the repository.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees and is not the general setting of this paper.
 
