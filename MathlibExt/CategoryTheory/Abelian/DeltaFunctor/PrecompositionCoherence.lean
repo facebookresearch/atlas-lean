@@ -117,6 +117,18 @@ def precomposeCompIso (R : A ⥤ B) (R' : B ⥤ C) [R.Additive] [R'.Additive]
     Hom.app (precomposeCompIso R R' hR hR' T).hom n =
       (Functor.associator R R' (T.T n)).inv := rfl
 
+/-- For additive exact-source functors `R : A → B`, `R′ : B → C` in preadditive
+categories, the inverse degree comparison for composed precomposition is the
+forward functor associator `((R ⋙ R′) ⋙ T_q) → (R ⋙ (R′ ⋙ T_q))`. -/
+@[simp]
+theorem precomposeCompIso_inv_app
+    (R : A ⥤ B) (R' : B ⥤ C) [R.Additive] [R'.Additive]
+    (hR : ∀ S : ShortComplex A, S.ShortExact → (S.map R).ShortExact)
+    (hR' : ∀ S : ShortComplex B, S.ShortExact → (S.map R').ShortExact)
+    (T : CohomologicalDeltaFunctor C D) (n : ℕ) :
+    Hom.app (precomposeCompIso R R' hR hR' T).inv n =
+      (Functor.associator R R' (T.T n)).hom := rfl
+
 /-- For additive exact-source `R : A → B` in preadditive categories, the
 comparison induced by its identity is the identity on every cohomological
 δ-functor precomposed with `R`. -/

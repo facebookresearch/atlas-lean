@@ -64,8 +64,11 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
     (e : precompose R hR T ≅ precompose F hF U) (q : ℕ) (X : W) :
     (Hom.app (precomposeComparisonIso L hL R F hR hF T U e).hom q).app X =
       (Hom.app e.hom q).app (L.obj X) := by
-  change (𝟙 _ ≫ (Hom.app e.hom q).app (L.obj X)) ≫ 𝟙 _ = _
-  simp only [Category.id_comp, Category.comp_id]
+  simp only [precomposeComparisonIso, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_hom, Hom.comp_app, precomposeCompIso_inv_app,
+    precomposeCompIso_hom_app, delta_precompose_map_app, NatTrans.comp_app,
+    Functor.associator_hom_app, Functor.associator_inv_app, Functor.whiskerLeft_app,
+    Category.id_comp, Category.comp_id]
 
 /-- Under the preadditive and exact-source hypotheses of `precomposeComparisonIso`,
 the pulled-back comparison is natural in an arbitrary source arrow `f : X → Y`.
@@ -82,8 +85,10 @@ theorem precomposeComparisonIso_hom_naturality (L : W ⥤ A) [L.Additive]
         (Hom.app (precomposeComparisonIso L hL R F hR hF T U e).hom q).app Y =
       (Hom.app (precomposeComparisonIso L hL R F hR hF T U e).hom q).app X ≫
         (U.T q).map (F.map (L.map f)) := by
-  simpa only [precomposeComparisonIso_hom_app_app] using
-    (Hom.app e.hom q).naturality (L.map f)
+  rw [precomposeComparisonIso_hom_app_app, precomposeComparisonIso_hom_app_app]
+  have h := (Hom.app e.hom q).naturality (L.map f)
+  dsimp only [precompose, Functor.comp_obj, Functor.comp_map] at h ⊢
+  exact h
 
 /-- For additive exact-source `L,R,F` in preadditive categories, the pulled-back
 comparison commutes with every connecting map of a short exact sequence `S` in `W`.
