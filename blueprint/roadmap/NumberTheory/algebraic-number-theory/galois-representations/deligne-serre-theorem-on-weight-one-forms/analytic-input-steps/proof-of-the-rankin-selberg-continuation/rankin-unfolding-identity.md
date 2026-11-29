@@ -45,24 +45,23 @@ quote from Rankin the convergence of $\sum_n |a_n|^2 n^{-s}$ for $\operatorname{
 
 ## Proof depends on
 
+- [Absolute convergence of the Eisenstein series of Γ₀(N)](absolute-convergence-of-the-eisenstein-series-of-gamma0.md), for the absolute convergence of $E_N(z, s)$
+- [Unfolding against the Eisenstein series of Γ₀(N)](unfolding-against-the-eisenstein-series-of-gamma0.md), applied to $F = f \overline{g} y^k$
+- [Rankin's integral over the strip](rankin-integral-over-the-strip.md), for the strip integral of $f \overline{g} y^{s+k}$
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for the convergence of the series $\sum_{(m, n) \ne (0, 0)} y^s |m + n z|^{-2s}$ of $Z(z, s)$ on $\operatorname{Re}(s) > 1$, with which $E_N(z, s)$ is compared for its absolute convergence
 
 Its proof also uses the inputs listed under Expansion.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+This node is still to be broken down. The unfolding, the absolute convergence of $E_N(z, s)$ and the strip integral are
+linked under Proof depends on. A good expansion states and links the rest:
 
-- the absolute convergence of $E_N(z, s)$ for $\operatorname{Re}(s) > 1$, locally uniformly in $z$, by comparison with the
-  series $\sum_{(m, n) \ne (0, 0)} y^{\sigma} |m + n z|^{-2\sigma}$ of the
-  [Epstein zeta function](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md);
-- the boundedness of $y^{k/2} |f(z)|$ on the upper half-plane for a cusp form $f$ on $\Gamma_1(N)$, and the exponential
-  decay of $f(x + iy)$ as $y \to \infty$, which make $f \overline{g} y^k E_N(z, s)$ integrable on $D$ for
-  $\operatorname{Re}(s) > 1$;
-- the unfolding itself: the invariance of $f(z) \overline{g(z)} y^k\, d\mu$ under $\Gamma_0(N)$, the tiling of the strip by the
-  translates $\gamma D$ for $\gamma$ in a set of representatives of $\Gamma_\infty \backslash \Gamma_0(N)$, and Tonelli's and
-  Fubini's theorems;
-- the orthogonality $\int_0^1 e^{2\pi i (m - n) x}\, dx = \delta_{mn}$ and Euler's integral for $\Gamma$.
+- the absolute convergence of the $q$-expansions of $f$ and $g$ on the upper half-plane, and the boundedness of
+  $y^{k/2} |f(z)|$ on the upper half-plane for a cusp form $f$ on $\Gamma_1(N)$, which make the integrals of
+  $|f|^2 y^{\sigma + k - 2}$ and $|f \overline{g}| y^{k + \sigma}$ over the strip finite for $\sigma > 1$;
+- the invariance of $f(z) \overline{g(z)} y^k$ under $\Gamma_0(N)$, and the identification of the fundamental domain $D$ with a
+  fundamental set for $\Gamma_0(N)$.
 
 ## Sources
 
