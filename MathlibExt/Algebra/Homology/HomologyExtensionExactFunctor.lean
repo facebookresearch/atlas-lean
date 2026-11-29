@@ -181,32 +181,48 @@ private theorem homologyExtensionMapFunctor_left_square (hS : S.ShortExact) (F :
           k i j hki hij).f =
       F.map ((hS.homologyExtensionSequence k i j hki hij).f) ≫
         ((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₂).inv := by
-  let T := S.map (F.mapHomologicalComplex c)
+  let T : ShortComplex (HomologicalComplex D c) := S.map (F.mapHomologicalComplex c)
   let hT : T.ShortExact := hS.map_of_exact (F.mapHomologicalComplex c)
-  let ES := hS.homologyExtensionSequence k i j hki hij
-  let ET := hT.homologyExtensionSequence k i j hki hij
-  let e₁ := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₁
-  let e₂ := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₂
-  let eL := connectingCokernelMapFunctorIso hS F k i hki
-  let q := F.map (cokernel.π (hS.δ k i hki))
+  let ES : ShortComplex C := hS.homologyExtensionSequence k i j hki hij
+  let ET : ShortComplex D := hT.homologyExtensionSequence k i j hki hij
+  let fS : cokernel (hS.δ k i hki) ⟶ S.X₂.homology i := ES.f
+  let fT : cokernel (hT.δ k i hki) ⟶ T.X₂.homology i := ET.f
+  let e₁ : T.X₁.homology i ≅ F.obj (S.X₁.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₁
+  let e₂ : T.X₂.homology i ≅ F.obj (S.X₂.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₂
+  let eL : F.obj (cokernel (hS.δ k i hki)) ≅ cokernel (hT.δ k i hki) :=
+    connectingCokernelMapFunctorIso hS F k i hki
+  let q : F.obj (S.X₁.homology i) ⟶ F.obj (cokernel (hS.δ k i hki)) :=
+    F.map (cokernel.π (hS.δ k i hki))
   have hq : Epi q := mapped_cokernel_π_epi F (hS.δ k i hki)
-  have hL : q ≫ eL.hom =
-      e₁.inv ≫ cokernel.π (hT.δ k i hki) :=
+  have hL : q ≫ eL.hom = e₁.inv ≫ cokernel.π (hT.δ k i hki) :=
     connectingCokernelMapFunctorIso_π_hom hS F k i hki
-  have hπS : cokernel.π (hS.δ k i hki) ≫ ES.f =
+  have hπS : cokernel.π (hS.δ k i hki) ≫ fS =
       HomologicalComplex.homologyMap S.f i :=
     hS.homologyExtensionSequence_π_f k i j hki hij
-  have hπT : cokernel.π (hT.δ k i hki) ≫ ET.f =
+  have hπT : cokernel.π (hT.δ k i hki) ≫ fT =
       HomologicalComplex.homologyMap T.f i :=
     hT.homologyExtensionSequence_π_f k i j hki hij
-  have hπF : q ≫ F.map ES.f = F.map (HomologicalComplex.homologyMap S.f i) :=
+  have hπF : q ≫ F.map fS = F.map (HomologicalComplex.homologyMap S.f i) :=
     (F.map_comp _ _).symm.trans (congrArg F.map hπS)
   have hN : F.map (HomologicalComplex.homologyMap S.f i) ≫ e₂.inv =
       e₁.inv ≫ HomologicalComplex.homologyMap T.f i :=
     inverse_homology_naturality F S.f i
-  change eL.hom ≫ ET.f = F.map ES.f ≫ e₂.inv
+  change eL.hom ≫ fT = F.map fS ≫ e₂.inv
   apply (@cancel_epi D _ _ _ _ q hq _ _).1
-  rw [← Category.assoc, hL, Category.assoc, hπT, ← hN, ← hπF, Category.assoc]
+  calc
+    q ≫ (eL.hom ≫ fT) = (q ≫ eL.hom) ≫ fT := (Category.assoc _ _ _).symm
+    _ = (e₁.inv ≫ cokernel.π (hT.δ k i hki)) ≫ fT :=
+      congrArg (fun f : F.obj (S.X₁.homology i) ⟶ cokernel (hT.δ k i hki) => f ≫ fT) hL
+    _ = e₁.inv ≫ (cokernel.π (hT.δ k i hki) ≫ fT) := Category.assoc _ _ _
+    _ = e₁.inv ≫ HomologicalComplex.homologyMap T.f i :=
+      congrArg (fun f : T.X₁.homology i ⟶ T.X₂.homology i => e₁.inv ≫ f) hπT
+    _ = F.map (HomologicalComplex.homologyMap S.f i) ≫ e₂.inv := hN.symm
+    _ = (q ≫ F.map fS) ≫ e₂.inv :=
+      congrArg (fun f : F.obj (S.X₁.homology i) ⟶ F.obj (S.X₂.homology i) =>
+        f ≫ e₂.inv) hπF.symm
+    _ = q ≫ (F.map fS ≫ e₂.inv) := Category.assoc _ _ _
 
 private theorem homologyExtensionMapFunctor_right_square (hS : S.ShortExact) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -216,34 +232,51 @@ private theorem homologyExtensionMapFunctor_right_square (hS : S.ShortExact) (F 
           k i j hki hij).g =
       F.map ((hS.homologyExtensionSequence k i j hki hij).g) ≫
         (connectingKernelMapFunctorIso hS F i j hij).hom := by
-  let T := S.map (F.mapHomologicalComplex c)
+  let T : ShortComplex (HomologicalComplex D c) := S.map (F.mapHomologicalComplex c)
   let hT : T.ShortExact := hS.map_of_exact (F.mapHomologicalComplex c)
-  let ES := hS.homologyExtensionSequence k i j hki hij
-  let ET := hT.homologyExtensionSequence k i j hki hij
-  let e₂ := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₂
-  let e₃ := (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃
-  let eR := connectingKernelMapFunctorIso hS F i j hij
-  let r := kernel.ι (hT.δ i j hij)
+  let ES : ShortComplex C := hS.homologyExtensionSequence k i j hki hij
+  let ET : ShortComplex D := hT.homologyExtensionSequence k i j hki hij
+  let gS : S.X₂.homology i ⟶ kernel (hS.δ i j hij) := ES.g
+  let gT : T.X₂.homology i ⟶ kernel (hT.δ i j hij) := ET.g
+  let e₂ : T.X₂.homology i ≅ F.obj (S.X₂.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₂
+  let e₃ : T.X₃.homology i ≅ F.obj (S.X₃.homology i) :=
+    (HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃
+  let eR : F.obj (kernel (hS.δ i j hij)) ≅ kernel (hT.δ i j hij) :=
+    connectingKernelMapFunctorIso hS F i j hij
+  let r : kernel (hT.δ i j hij) ⟶ T.X₃.homology i := kernel.ι (hT.δ i j hij)
   have hr : Mono r :=
     mono_of_isLimit_fork
       (c := KernelFork.ofι r (kernel.condition (hT.δ i j hij)))
       (kernelIsKernel (hT.δ i j hij))
   have hR : eR.hom ≫ r = F.map (kernel.ι (hS.δ i j hij)) ≫ e₃.inv :=
     connectingKernelMapFunctorIso_hom_ι hS F i j hij
-  have hgS : ES.g ≫ kernel.ι (hS.δ i j hij) =
-      HomologicalComplex.homologyMap S.g i :=
+  have hgS : gS ≫ kernel.ι (hS.δ i j hij) = HomologicalComplex.homologyMap S.g i :=
     hS.homologyExtensionSequence_g_ι k i j hki hij
-  have hgT : ET.g ≫ r = HomologicalComplex.homologyMap T.g i :=
+  have hgT : gT ≫ r = HomologicalComplex.homologyMap T.g i :=
     hT.homologyExtensionSequence_g_ι k i j hki hij
-  have hgF : F.map ES.g ≫ F.map (kernel.ι (hS.δ i j hij)) =
+  have hgF : F.map gS ≫ F.map (kernel.ι (hS.δ i j hij)) =
       F.map (HomologicalComplex.homologyMap S.g i) :=
     (F.map_comp _ _).symm.trans (congrArg F.map hgS)
   have hN : F.map (HomologicalComplex.homologyMap S.g i) ≫ e₃.inv =
       e₂.inv ≫ HomologicalComplex.homologyMap T.g i :=
     inverse_homology_naturality F S.g i
-  change e₂.inv ≫ ET.g = F.map ES.g ≫ eR.hom
+  change e₂.inv ≫ gT = F.map gS ≫ eR.hom
   apply (@cancel_mono D _ _ _ _ r hr _ _).1
-  rw [Category.assoc, hgT, ← hN, ← hgF, Category.assoc, ← hR, ← Category.assoc]
+  calc
+    (e₂.inv ≫ gT) ≫ r = e₂.inv ≫ (gT ≫ r) := Category.assoc _ _ _
+    _ = e₂.inv ≫ HomologicalComplex.homologyMap T.g i :=
+      congrArg (fun f : T.X₂.homology i ⟶ T.X₃.homology i => e₂.inv ≫ f) hgT
+    _ = F.map (HomologicalComplex.homologyMap S.g i) ≫ e₃.inv := hN.symm
+    _ = (F.map gS ≫ F.map (kernel.ι (hS.δ i j hij))) ≫ e₃.inv :=
+      congrArg (fun f : F.obj (S.X₂.homology i) ⟶ F.obj (S.X₃.homology i) =>
+        f ≫ e₃.inv) hgF.symm
+    _ = F.map gS ≫ (F.map (kernel.ι (hS.δ i j hij)) ≫ e₃.inv) :=
+      Category.assoc _ _ _
+    _ = F.map gS ≫ (eR.hom ≫ r) :=
+      congrArg (fun f : F.obj (kernel (hS.δ i j hij)) ⟶ T.X₃.homology i =>
+        F.map gS ≫ f) hR.symm
+    _ = (F.map gS ≫ eR.hom) ≫ r := (Category.assoc _ _ _).symm
 
 /-- Let S be a short exact sequence of c-complexes in abelian C and F : C→D
 preserve zero morphisms and finite limits and colimits, with D abelian. For

@@ -12,17 +12,21 @@ module
 public import MathlibExt.Algebra.Homology.Functor
 public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import MathlibExt.Algebra.Homology.ShortComplex.PreservesHomology
 
 /-!
-# Composition of canonical homology comparisons
+# Composition of cycle and homology comparisons
 
-Let F : C → D and G : D → E preserve zero morphisms and finite limits and
-colimits, where C,D,E are abelian categories. For an arbitrary short complex S,
-the canonical comparison of cycles or homology for F followed by G equals the
-comparison for G on S mapped by F followed by G applied to the comparison for F.
+Let S be a short complex in abelian C and let F:C→D and G:D→E preserve
+zero morphisms and finite limits and colimits. The canonical cycle
+comparison for F⋙G equals the cycle comparison for G on S.map F followed
+by G applied to that for F.
 
-The equations identify the actual inclusion and cycle-class projection maps.
-They do not require S to be exact. The three category universes are independent.
+The homology comparison satisfies the same ordered law whenever S, S.map F
+and (S.map F).map G have homology and F,G preserve the respective left
+homology data. These individual hypotheses follow from the exactness
+assumptions above. No exactness of S or equality of category universes
+is required.
 -/
 
 @[expose] public section
@@ -84,66 +88,5 @@ theorem mapCyclesIso_comp (S : ShortComplex C) (F : C ⥤ D)
       (S.map F).mapCyclesIso G ≪≫ G.mapIso (S.mapCyclesIso F) := by
   apply Iso.ext
   exact mapCyclesIso_comp_hom S F G
-
-/-- Let S be an arbitrary short complex in abelian C, and let F : C→D,
-G : D→E preserve zero morphisms and finite limits and colimits, with D,E abelian.
-The forward homology comparison for F⋙G equals the comparison for G on S.map F
-followed by G applied to the comparison for F. This follows from their actual
-cycle-class projections and the composition law for cycle comparisons. -/
-theorem mapHomologyIso_comp_hom (S : ShortComplex C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    (G : D ⥤ E) [G.PreservesZeroMorphisms]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
-    (S.mapHomologyIso (F ⋙ G)).hom =
-      ((S.map F).mapHomologyIso G).hom ≫ G.map (S.mapHomologyIso F).hom := by
-  let SF := S.map F
-  let SFG := SF.map G
-  let eF := S.mapHomologyIso F
-  let eG := SF.mapHomologyIso G
-  let eFG := S.mapHomologyIso (F ⋙ G)
-  let cF := S.mapCyclesIso F
-  let cG := SF.mapCyclesIso G
-  let cFG := S.mapCyclesIso (F ⋙ G)
-  have hF : SF.homologyπ ≫ eF.hom = cF.hom ≫ F.map S.homologyπ :=
-    homologyπ_comp_mapHomologyIso_hom S F
-  have hG : SFG.homologyπ ≫ eG.hom = cG.hom ≫ G.map SF.homologyπ :=
-    homologyπ_comp_mapHomologyIso_hom SF G
-  have hFG : SFG.homologyπ ≫ eFG.hom =
-      cFG.hom ≫ G.map (F.map S.homologyπ) :=
-    homologyπ_comp_mapHomologyIso_hom S (F ⋙ G)
-  have hc : cFG.hom = cG.hom ≫ G.map cF.hom :=
-    mapCyclesIso_comp_hom S F G
-  change eFG.hom = eG.hom ≫ G.map eF.hom
-  apply (cancel_epi SFG.homologyπ).1
-  calc
-    SFG.homologyπ ≫ eFG.hom = cFG.hom ≫ G.map (F.map S.homologyπ) := hFG
-    _ = (cG.hom ≫ G.map cF.hom) ≫ G.map (F.map S.homologyπ) :=
-      congrArg (fun t => t ≫ G.map (F.map S.homologyπ)) hc
-    _ = cG.hom ≫ (G.map cF.hom ≫ G.map (F.map S.homologyπ)) :=
-      Category.assoc _ _ _
-    _ = cG.hom ≫ G.map (cF.hom ≫ F.map S.homologyπ) :=
-      congrArg (fun t => cG.hom ≫ t) (G.map_comp _ _).symm
-    _ = cG.hom ≫ G.map (SF.homologyπ ≫ eF.hom) :=
-      congrArg (fun t => cG.hom ≫ G.map t) hF.symm
-    _ = cG.hom ≫ (G.map SF.homologyπ ≫ G.map eF.hom) :=
-      congrArg (fun t => cG.hom ≫ t) (G.map_comp _ _)
-    _ = (cG.hom ≫ G.map SF.homologyπ) ≫ G.map eF.hom :=
-      (Category.assoc _ _ _).symm
-    _ = (SFG.homologyπ ≫ eG.hom) ≫ G.map eF.hom :=
-      congrArg (fun t => t ≫ G.map eF.hom) hG.symm
-    _ = SFG.homologyπ ≫ (eG.hom ≫ G.map eF.hom) := Category.assoc _ _ _
-
-/-- For any short complex S in abelian C and zero-preserving functors F : C→D,
-G : D→E preserving finite limits and colimits, with D,E abelian, the canonical
-homology isomorphism for F⋙G equals the two successive canonical isomorphisms.
-The intermediate map is the image under G of the comparison for F. -/
-theorem mapHomologyIso_comp (S : ShortComplex C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    (G : D ⥤ E) [G.PreservesZeroMorphisms]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
-    S.mapHomologyIso (F ⋙ G) =
-      (S.map F).mapHomologyIso G ≪≫ G.mapIso (S.mapHomologyIso F) := by
-  apply Iso.ext
-  exact mapHomologyIso_comp_hom S F G
 
 end CategoryTheory.ShortComplex
