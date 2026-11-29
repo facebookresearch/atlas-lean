@@ -31,8 +31,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 variable {P₁ : ProjectiveResolution S.X₁} {P₃ : ProjectiveResolution S.X₃}
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact,
 `P₁,P₃` endpoint projective resolutions, and `H` horseshoe data.
 A splitting of every row `P₁,n → P₂,n → P₃,n` gives an endpoint
@@ -42,7 +40,8 @@ right projection, endpoint differential diagonals, and zero
 def specOfSplittings (H : HorseshoeData hS P₁ P₃)
     (s : ∀ n : ℕ, (ShortComplex.mk (H.i.f n) (H.p.f n)
       (HomologicalComplex.congr_hom H.zero n)).Splitting) : H.Spec where
-  middleXIso n := (s n).isoBinaryBiproduct
+  middleXIso n := (show H.middle.complex.X n ≅ P₁.complex.X n ⊞ P₃.complex.X n from
+    (s n).isoBinaryBiproduct)
   i_f n := by
     have hf : (s n).isoBinaryBiproduct.hom ≫
         (biprod.fst : P₁.complex.X n ⊞ P₃.complex.X n ⟶ P₁.complex.X n) = (s n).r := by
