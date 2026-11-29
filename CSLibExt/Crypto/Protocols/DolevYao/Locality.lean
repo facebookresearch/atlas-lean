@@ -19,13 +19,15 @@ Figure 3.1 and the saturation procedure `isDeducible`. For a finite knowledge se
 
 `DeducibleWithin U S t` is deduction of `t` from `S` by a proof tree all of whose labels lie in
 `U`. The main results are completeness of the saturation (every goal deducible from `S` is
-reached); the locality lemma in the form of Definition 3.6 (a goal deducible from `S` has a proof
-tree labelled in `st(S ∪ {t})`); soundness and completeness of the procedure together; and the
+reached); Proposition 3.2, locality of the Dolev-Yao system in the sense of Definition 3.6 (a goal
+deducible from `S` has a proof tree labelled in `st(S ∪ {t})`); soundness and completeness of the
+procedure together; and the
 resulting `Decidable` instance for deduction from a finite knowledge set.
 
 Model boundaries: finite knowledge sets; the inference system of Figure 3.1 without a public-key
 composition rule, as in `Deducible`. Locality is stated in the existential form of Definition 3.6;
-the stronger form of Proposition 3.2 (every minimal proof tree is labelled in `st(S ∪ {t})`) needs
+the stronger property shown in the proof of Proposition 3.2 (every minimal proof tree is
+labelled in `st(S ∪ {t})`) needs
 proof trees with a size and is not stated here. Running time on a machine model is not stated.
 -/
 
@@ -73,6 +75,43 @@ theorem DeducibleWithin.conclusion_mem {A : Type u} {U S : Set (Msg A)} {t : Msg
     (h : DeducibleWithin U S t) : t ∈ U := by
   induction h <;> assumption
 
+/-- Every member of `S` lies in `st(S ∪ {t})`. -/
+theorem subset_subtermSet_insert {A : Type u} [DecidableEq A] (S : Finset (Msg A))
+    (t : Msg A) : S ⊆ subtermSet (insert t S) := by
+  intro s hs
+  simp only [subtermSet, Finset.mem_biUnion]
+  exact ⟨s, Finset.mem_insert_of_mem hs, Msg.mem_subterms_self s⟩
+
+/-- The goal `t` lies in `st(S ∪ {t})`. -/
+theorem mem_subtermSet_insert_self {A : Type u} [DecidableEq A] (S : Finset (Msg A))
+    (t : Msg A) : t ∈ subtermSet (insert t S) := by
+  simp only [subtermSet, Finset.mem_biUnion]
+  exact ⟨t, Finset.mem_insert_self t S, Msg.mem_subterms_self t⟩
+
+/-- `subtermSet T` is closed under subterms. -/
+theorem mem_subtermSet_of_mem_subterms {A : Type u} [DecidableEq A] {T : Finset (Msg A)}
+    {w : Msg A} (hw : w ∈ subtermSet T) {v : Msg A} (hv : v ∈ w.subterms) :
+    v ∈ subtermSet T := by
+  simp only [subtermSet, Finset.mem_biUnion] at hw ⊢
+  obtain ⟨s, hs, hws⟩ := hw
+  exact ⟨s, hs, Msg.subterms_trans hv hws⟩
+
+/-- With no bound on the labels, deduction within the bound is deduction. -/
+theorem deducibleWithin_univ_iff {A : Type u} (S : Set (Msg A)) (t : Msg A) :
+    DeducibleWithin Set.univ S t ↔ Deducible S t := by
+  constructor
+  · exact DeducibleWithin.deducible
+  · intro h
+    induction h with
+    | mem hm => exact DeducibleWithin.mem hm (Set.mem_univ _)
+    | pair _ _ ih1 ih2 => exact DeducibleWithin.pair ih1 ih2 (Set.mem_univ _)
+    | fst _ ih => exact DeducibleWithin.fst ih (Set.mem_univ _)
+    | snd _ ih => exact DeducibleWithin.snd ih (Set.mem_univ _)
+    | senc _ _ ih1 ih2 => exact DeducibleWithin.senc ih1 ih2 (Set.mem_univ _)
+    | sdec _ _ ih1 ih2 => exact DeducibleWithin.sdec ih1 ih2 (Set.mem_univ _)
+    | aenc _ _ ih1 ih2 => exact DeducibleWithin.aenc ih1 ih2 (Set.mem_univ _)
+    | adec _ _ ih1 ih2 => exact DeducibleWithin.adec ih1 ih2 (Set.mem_univ _)
+
 /-- **Local soundness of the saturation.** Every message that the saturation of `S` for `t`
 contains has a derivation from `S` all of whose labels lie in `st(S ∪ {t})`. -/
 theorem deducibleWithin_of_mem_saturation {A : Type u} [DecidableEq A] {S : Finset (Msg A)}
@@ -81,9 +120,7 @@ theorem deducibleWithin_of_mem_saturation {A : Type u} [DecidableEq A] {S : Fins
   have hSB : ∀ s : Msg A, s ∈ S →
       s ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) := by
     intro s hs
-    rw [Finset.mem_coe]
-    simp only [subtermSet, Finset.mem_biUnion]
-    exact ⟨s, Finset.mem_insert_of_mem hs, Msg.mem_subterms_self s⟩
+    exact Finset.mem_coe.mpr (subset_subtermSet_insert S t hs)
   have hgen : ∀ (n : ℕ) (v : Msg A),
       v ∈ (saturationRound (subtermSet (insert t S)))^[n] S →
       DeducibleWithin (↑(subtermSet (insert t S)) : Set (Msg A))
@@ -118,34 +155,18 @@ theorem deducibleWithin_of_mem_saturation {A : Type u} [DecidableEq A] {S : Fins
 in the saturation of `S` for that goal. -/
 theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Msg A)}
     {t : Msg A} (h : Deducible (↑S : Set (Msg A)) t) : t ∈ saturation S t := by
-  have emb : DeducibleWithin Set.univ (↑S : Set (Msg A)) t := by
-    induction h with
-    | mem hS => exact DeducibleWithin.mem hS (Set.mem_univ _)
-    | pair _ _ ih1 ih2 => exact DeducibleWithin.pair ih1 ih2 (Set.mem_univ _)
-    | fst _ ih => exact DeducibleWithin.fst ih (Set.mem_univ _)
-    | snd _ ih => exact DeducibleWithin.snd ih (Set.mem_univ _)
-    | senc _ _ ih1 ih2 => exact DeducibleWithin.senc ih1 ih2 (Set.mem_univ _)
-    | sdec _ _ ih1 ih2 => exact DeducibleWithin.sdec ih1 ih2 (Set.mem_univ _)
-    | aenc _ _ ih1 ih2 => exact DeducibleWithin.aenc ih1 ih2 (Set.mem_univ _)
-    | adec _ _ ih1 ih2 => exact DeducibleWithin.adec ih1 ih2 (Set.mem_univ _)
   have hBclosed : ∀ (w v : Msg A),
       w ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → v ∈ w.subterms →
       v ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) := by
     intro w v hw hv
-    rw [Finset.mem_coe] at hw ⊢
-    simp only [subtermSet, Finset.mem_biUnion] at hw ⊢
-    obtain ⟨s, hs, hws⟩ := hw
-    exact ⟨s, hs, Msg.subterms_trans hv hws⟩
-  have htB : t ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) := by
-    rw [Finset.mem_coe]
-    simp only [subtermSet, Finset.mem_biUnion]
-    exact ⟨t, Finset.mem_insert_self t S, Msg.mem_subterms_self t⟩
+    exact Finset.mem_coe.mpr
+      (mem_subtermSet_of_mem_subterms (Finset.mem_coe.mp hw) hv)
+  have htB : t ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
+    Finset.mem_coe.mpr (mem_subtermSet_insert_self S t)
   have hSB : ∀ s : Msg A, s ∈ S →
       s ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) := by
     intro s hs
-    rw [Finset.mem_coe]
-    simp only [subtermSet, Finset.mem_biUnion]
-    exact ⟨s, Finset.mem_insert_of_mem hs, Msg.mem_subterms_self s⟩
+    exact Finset.mem_coe.mpr (subset_subtermSet_insert S t hs)
   have hstep : ∀ (u : Msg A),
       u ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) →
       OneStep (saturation S t) u → u ∈ saturation S t := by
@@ -159,7 +180,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
     rw [hfix] at hmem
     exact hmem
   have key : ∀ {w : Msg A}
-      (d : DeducibleWithin Set.univ (↑S : Set (Msg A)) w),
+      (d : Deducible (↑S : Set (Msg A)) w),
       (w ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → w ∈ saturation S t) ∧
       (∀ a b : Msg A, Msg.pair a b ∈ w.subterms →
         Msg.pair a b ∉ (↑(subtermSet (insert t S)) : Set (Msg A)) →
@@ -176,7 +197,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
     intro w d
     induction d
     case mem =>
-      rename_i m hS _hU
+      rename_i m hS
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro _
         exact subset_saturation S t (Finset.mem_coe.mp hS)
@@ -189,7 +210,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
       · intro a k hst hnot _
         exact absurd (hBclosed m _ (hSB m (Finset.mem_coe.mp hS)) hst) hnot
     case pair =>
-      rename_i m n _d1 _d2 _hU ih1 ih2
+      rename_i m n _d1 _d2 ih1 ih2
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro hpairB
         have hmB : m ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
@@ -230,7 +251,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
         · exact ih1.2.2.2.2 a k h hnot haB
         · exact ih2.2.2.2.2 a k h hnot haB
     case fst =>
-      rename_i m n _d _hU ih
+      rename_i m n _d ih
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro hmB
         by_cases hpairB : Msg.pair m n ∈
@@ -257,7 +278,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
         exact ih.2.2.2.2 a k h2 hnot haB
     case snd =>
-      rename_i m n _d _hU ih
+      rename_i m n _d ih
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro hnB
         by_cases hpairB : Msg.pair m n ∈
@@ -284,7 +305,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
         exact ih.2.2.2.2 a k h2 hnot haB
     case senc =>
-      rename_i m k _d1 _d2 _hU ih1 ih2
+      rename_i m k _d1 _d2 ih1 ih2
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro hsencB
         have hmB : m ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
@@ -323,7 +344,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
         · exact ih1.2.2.2.2 a k' h hnot haB
         · exact ih2.2.2.2.2 a k' h hnot haB
     case sdec =>
-      rename_i m k _d1 _d2 _hU ih1 ih2
+      rename_i m k _d1 _d2 ih1 ih2
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro hmB
         by_cases hsencB : Msg.senc m k ∈
@@ -354,7 +375,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
         exact ih1.2.2.2.2 a k' h2 hnot haB
     case aenc =>
-      rename_i m k _d1 _d2 _hU ih1 ih2
+      rename_i m k _d1 _d2 ih1 ih2
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro haencB
         have hmB : m ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
@@ -394,7 +415,7 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
         · exact ih1.2.2.2.2 a k' h hnot haB
         · exact ih2.2.2.2.2 a k' h hnot haB
     case adec =>
-      rename_i m k _d1 _d2 _hU ih1 ih2
+      rename_i m k _d1 _d2 ih1 ih2
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · intro hmB
         by_cases haencB : Msg.aenc m (Msg.pk k) ∈
@@ -426,9 +447,10 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
         have h2 : Msg.aenc a (Msg.pk k') ∈ (Msg.aenc m (Msg.pk k)).subterms :=
           Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
         exact ih1.2.2.2.2 a k' h2 hnot haB
-  exact (key emb).1 htB
+  exact (key h).1 htB
 
-/-- **Locality lemma** (Cortier and Kremer, Definition 3.6, for the Dolev-Yao system). A goal `t`
+/-- **Locality** (Cortier and Kremer, Proposition 3.2, with locality as in Definition 3.6,
+for this Dolev-Yao system). A goal `t`
 is deducible from a finite knowledge set `S` exactly when it has a derivation from `S` all of whose
 labels lie in `st(S ∪ {t})`. -/
 theorem deducible_iff_deducibleWithin {A : Type u} [DecidableEq A] (S : Finset (Msg A))

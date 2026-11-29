@@ -147,22 +147,6 @@ example : ¬ Deducible (↑({Msg.atom "k"} : Finset (Msg String)) : Set (Msg Str
 
 /-! ### Universal checks -/
 
-/-- With no bound on the labels, deduction within the bound is deduction. -/
-theorem deducibleWithin_univ_iff {A : Type} (S : Set (Msg A)) (t : Msg A) :
-    DeducibleWithin Set.univ S t ↔ Deducible S t := by
-  constructor
-  · exact DeducibleWithin.deducible
-  · intro h
-    induction h with
-    | mem hm => exact DeducibleWithin.mem hm (Set.mem_univ _)
-    | pair _ _ ih1 ih2 => exact DeducibleWithin.pair ih1 ih2 (Set.mem_univ _)
-    | fst _ ih => exact DeducibleWithin.fst ih (Set.mem_univ _)
-    | snd _ ih => exact DeducibleWithin.snd ih (Set.mem_univ _)
-    | senc _ _ ih1 ih2 => exact DeducibleWithin.senc ih1 ih2 (Set.mem_univ _)
-    | sdec _ _ ih1 ih2 => exact DeducibleWithin.sdec ih1 ih2 (Set.mem_univ _)
-    | aenc _ _ ih1 ih2 => exact DeducibleWithin.aenc ih1 ih2 (Set.mem_univ _)
-    | adec _ _ ih1 ih2 => exact DeducibleWithin.adec ih1 ih2 (Set.mem_univ _)
-
 /-- The instance agrees with the procedure. -/
 theorem decide_deducible_eq_isDeducible {A : Type} [DecidableEq A] (S : Finset (Msg A))
     (t : Msg A) : decide (Deducible (↑S : Set (Msg A)) t) = isDeducible S t := by
