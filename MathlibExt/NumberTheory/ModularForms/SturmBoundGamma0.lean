@@ -242,9 +242,9 @@ private theorem exists_nat_mem_strictPeriods_conj_aux
 
 /-- **Sturm bound for arithmetic subgroups.** For an arithmetic subgroup `𝒢` of `GL(2, ℝ)` with
 `1` as a strict period, a modular form on `𝒢` of weight `k` whose period-`1` `q`-expansion
-coefficients vanish for every `n ≤ (k * [SL(2, ℤ) : 𝒢]).toNat / 12`, with `[SL(2, ℤ) : 𝒢]` the
-relative index `𝒢.relIndex 𝒮ℒ`, is zero. For negative `k` the bound is `0`, so this requires the
-constant coefficient to vanish. -/
+coefficients vanish for every `n ≤ (k * [𝒮ℒ : 𝒮ℒ ∩ 𝒢]).toNat / 12`, with `𝒮ℒ` the image of
+`SL(2, ℤ)` and `[𝒮ℒ : 𝒮ℒ ∩ 𝒢]` the relative index `𝒢.relIndex 𝒮ℒ`, is zero. For negative `k`
+the bound is `0`, so this requires the constant coefficient to vanish. -/
 theorem ModularForm.sturm_bound_of_isArithmetic {𝒢 : Subgroup (GL (Fin 2) ℝ)}
     [𝒢.IsArithmetic] {k : ℤ} {f : ModularForm 𝒢 k}
     (h1 : (1 : ℝ) ∈ 𝒢.strictPeriods)

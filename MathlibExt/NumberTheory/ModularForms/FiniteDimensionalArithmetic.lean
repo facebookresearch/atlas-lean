@@ -17,14 +17,14 @@ public import Mathlib.RingTheory.Noetherian.Basic
 /-!
 # Spaces of modular forms on arithmetic subgroups are finite-dimensional
 
-For an arithmetic subgroup `𝒢` of `GL(2, ℝ)` with `1` as a strict period:
+For an arithmetic subgroup `𝒢` of `GL(2, ℝ)` of determinant one with `1` as a strict period:
 
 * `ModularForm.finiteDimensional_of_isArithmetic`: the modular forms of weight `k` on `𝒢` form a
   finite-dimensional complex vector space, as the Sturm bound
   `ModularForm.sturm_bound_of_isArithmetic` makes the map to the first `q`-expansion
   coefficients injective;
-* `CuspForm.finiteDimensional_of_isArithmetic`: so do the cusp forms, when `𝒢` has determinant
-  one, as they embed in the modular forms.
+* `CuspForm.finiteDimensional_of_isArithmetic`: so do the cusp forms, as they embed in the modular
+  forms.
 
 For `Γ₁(N)`, `N ≥ 1`, this gives the Sturm bound `ModularForm.sturm_bound_Gamma1` and the
 instances `ModularForm.instFiniteDimensionalGamma1` and `CuspForm.instFiniteDimensionalGamma1`.
@@ -57,10 +57,10 @@ private noncomputable def qExpansionCoeffsₗ (h1 : (1 : ℝ) ∈ 𝒢.strictPer
 
 /-- **Modular forms on an arithmetic subgroup form a finite-dimensional space.** For an
 arithmetic subgroup `𝒢` of `GL(2, ℝ)` of determinant one with `1` as a strict period, the modular
-forms of weight
-`k` on `𝒢` form a finite-dimensional complex vector space: by the Sturm bound
+forms of weight `k` on `𝒢` form a finite-dimensional complex vector space: by the Sturm bound
 (`ModularForm.sturm_bound_of_isArithmetic`), a form is determined by the first
-`(k * [SL(2, ℤ) : 𝒢]).toNat / 12 + 1` coefficients of its `q`-expansion. -/
+`(k * [𝒮ℒ : 𝒮ℒ ∩ 𝒢]).toNat / 12 + 1` coefficients of its `q`-expansion, with `𝒮ℒ` the image of
+`SL(2, ℤ)` and `[𝒮ℒ : 𝒮ℒ ∩ 𝒢]` the relative index `𝒢.relIndex 𝒮ℒ`. -/
 theorem finiteDimensional_of_isArithmetic [𝒢.IsArithmetic] (h1 : (1 : ℝ) ∈ 𝒢.strictPeriods) :
     FiniteDimensional ℂ (ModularForm 𝒢 k) := by
   set B := (k * 𝒢.relIndex 𝒮ℒ).toNat / 12
@@ -70,9 +70,9 @@ theorem finiteDimensional_of_isArithmetic [𝒢.IsArithmetic] (h1 : (1 : ℝ) �
   have := congrFun hf ⟨n, Nat.lt_succ_of_le hn⟩
   simpa [qExpansionCoeffsₗ] using this
 
-/-- **Sturm bound for `Γ₁(N)`.** A modular form on `Γ₁(N)` of weight `k` whose `q`-expansion
-coefficients vanish for every `n ≤ (k * [SL(2, ℤ) : Γ₁(N)]).toNat / 12` is zero. For negative `k`
-the bound is `0`, so this requires the constant coefficient to vanish. -/
+/-- **Sturm bound for `Γ₁(N)`.** For `N ≥ 1`, a modular form on `Γ₁(N)` of weight `k` whose
+`q`-expansion coefficients vanish for every `n ≤ (k * [SL(2, ℤ) : Γ₁(N)]).toNat / 12` is zero.
+For negative `k` the bound is `0`, so this requires the constant coefficient to vanish. -/
 theorem sturm_bound_Gamma1 (N : ℕ) [NeZero N]
     (f : ModularForm (CongruenceSubgroup.Gamma1 N) k)
     (h : ∀ n : ℕ, n ≤ (k * (CongruenceSubgroup.Gamma1 N).index).toNat / 12 →
