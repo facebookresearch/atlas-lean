@@ -1,12 +1,10 @@
 # The sets $T_{a,b}$
 
-Let $N = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 = 2310$. For $a, b \in \mathbb{Q}^\times$, $T_{a,b}$ is
-the set of rational numbers of the form $s + s' + n$ with $s, s' \in S_{a,b}$ and
+For $a, b \in \mathbb{Q}$, with $N = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 = 2310$, $T_{a,b}$ is the set of rational numbers
+$s + s' + n$ with $s, s' \in S_{a,b}$, the [reduced-trace sets](reduced-trace-sets.md), and
 $n \in \{0, 1, 2, \dots, N - 1\}$.
 
-## Depends on
-
-- [The reduced-trace sets $S_{a,b}$](reduced-trace-sets.md)
+The source takes $a, b \in \mathbb{Q}^\times$; the definition makes sense for all $a, b$.
 
 ## Sources
 
