@@ -19,12 +19,14 @@ public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.FermatNumberStrongPseudoprimeAddSub
 public import MathlibExt.NumberTheory.FermatNumberStrongPseudoprimeTwoPow
 public import MathlibExt.NumberTheory.FermatPseudoprimeBaseCount
+public import MathlibExt.NumberTheory.FermatPseudoprimeBaseCountSquare
 public import MathlibExt.NumberTheory.StrongPseudoprime
 public import MathlibExt.NumberTheory.StrongPseudoprimeBaseCount
 public import MathlibExt.NumberTheory.StrongPseudoprimePrimitivePart
 public import MathlibExt.NumberTheory.StrongPseudoprimePrimitivePartPowers
 public import MathlibExt.NumberTheory.StrongPseudoprimeZPowNeg
 public import MathlibExt.NumberTheory.PseudoprimeBasesFermatNumbersFermatNumberStrongPseudoprimeBasesSubgroup
+public import MathlibExt.NumberTheory.PseudoprimeBasesFermatNumbersDensity
 
 /-!
 # Pseudoprime bases and Fermat numbers
@@ -43,17 +45,6 @@ stated; see the source audit table.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Products of two distinct primes have a square number of Fermat pseudoprime bases.** Let
-$p$ and $q$ be distinct primes. Then the number of integers $b$ with $1 \le b < pq$ such that
-$pq$ is a Fermat pseudoprime to the base $b$, that is, $b^{pq-1} \equiv 1 \pmod{pq}$, is a perfect
-square.
-
-Source: Samuel S. Wagstaff, Jr., *Pseudoprimes and Fermat Numbers*, INTEGERS 24 (2024),
-Article A23, Corollary 1 (`integers-2024-A23-cor-1`). -/
-public theorem_wanted isSquare_card_fermatPsp_bases_mul_of_prime {p q : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) :
-    IsSquare {b : ℕ | 1 ≤ b ∧ b < p * q ∧ Nat.FermatPsp (p * q) b}.ncard
 
 /-- **When the strong pseudoprime bases form a subgroup.** Let $n > 1$ be an odd number that is
 not prime, let $r$ be the number of distinct prime factors of $n$, and let $v$ be the least
@@ -76,16 +67,6 @@ public theorem_wanted strongPseudoprime_bases_subgroup_tfae {n : ℕ} (hn : 1 < 
         {b : ℕ | 1 ≤ b ∧ b < n ∧ Nat.FermatPsp n b}.ncard,
       v = 1 ∨ r = 1,
       (∃ p : ℕ, p.Prime ∧ p ∣ n ∧ p % 4 = 3) ∨ IsPrimePow n].TFAE
-
-/-- **Strong pseudoprime bases almost always form a subgroup.** The set of odd composite natural
-numbers $n$ for which the units $b$ of $\mathbb{Z}/n\mathbb{Z}$ such that $n$ is a strong
-pseudoprime to the base $b$ do not form a subgroup of the unit group has natural density $0$.
-
-Source: Samuel S. Wagstaff, Jr., *Pseudoprimes and Fermat Numbers*, INTEGERS 24 (2024),
-Article A23, Corollary 2 (`integers-2024-A23-cor-2`). -/
-public theorem_wanted hasDensity_zero_strongPseudoprime_bases_not_subgroup :
-    Set.HasDensity {n : ℕ | 1 < n ∧ ¬n.Prime ∧ Odd n ∧
-      ¬∃ H : Subgroup (ZMod n)ˣ, ∀ u : (ZMod n)ˣ, u ∈ H ↔ IsStrongPseudoprime n (u : ZMod n)} 0
 
 /-- **The subgroup criteria for strong pseudoprime bases hold almost always.** For an odd
 composite natural number $n$, let $r$ be the number of distinct prime divisors of $n$, let $v$ be
