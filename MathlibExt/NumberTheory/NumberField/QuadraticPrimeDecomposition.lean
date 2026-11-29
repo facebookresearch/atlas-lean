@@ -298,8 +298,9 @@ $\mathcal{O}_K$ as the determinant of its trace matrix, using
 $\operatorname{Tr}(1) = 2$, $\operatorname{Tr}(\omega) = -b$ (the trace of $\omega$ is minus the
 subleading coefficient of its minimal polynomial, which is $X^2 + bX + c$) and
 $\operatorname{Tr}(\omega^2) = b^2 - 2c$. Compare F. Keune, *Number Fields*, 2023,
-Proposition 1.29 (p. 16): "disc(1, ϑ, ϑ2 , . . . , ϑn−1 ) = disc(f )" for $f$ the minimal
-polynomial of $\vartheta$. -/
+Proposition 1.29 (p. 16):
+$\operatorname{disc}(1, \vartheta, \vartheta^2, \ldots, \vartheta^{n-1}) = \operatorname{disc}(f)$
+for $f$ the minimal polynomial of $\vartheta$. -/
 theorem discr_eq_of_adjoin_eq_top (hK : Module.finrank ℚ K = 2) {ω : integralClosure ℤ K}
     (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ} (hroot : ω ^ 2 + b • ω + c • 1 = 0) :
     NumberField.discr K = b ^ 2 - 4 * c := by
@@ -366,9 +367,9 @@ $4(X^2 + bX + c) = (2X + b)^2 - (b^2 - 4c)$, which gives the Legendre symbol; fo
 $(X + c)^2$ if $b$ is even, $X(X + 1)$ if $b$ is odd and $c$ is even, and the irreducible
 $X^2 + X + 1$ if $b$ and $c$ are odd, matching `MetaMathlibExt.kroneckerAtTwo`. This is the
 computation behind Keune, Theorem 3.7 (pp. 52–53), stated for $\mathbb{Q}(\sqrt m)$ with
-$m \neq 1$ squarefree: for odd $p$, "If p ∤ m and m is not a square in Fp , then p remains
-prime"; for $p = 2$, "If m ≡ 1 (mod 8), then 2 splits completely" and "If m ≡ 5 (mod 8), then 2
-remains prime". -/
+$m \neq 1$ squarefree: for odd $p$, if $p \nmid m$ and $m$ is not a square in $\mathbb{F}_p$,
+then $p$ remains prime; for $p = 2$, "If m ≡ 1 (mod 8), then 2 splits completely" and
+"If m ≡ 5 (mod 8), then 2 remains prime". -/
 theorem quadraticSplittingSign_eq_kroneckerSym_of_adjoin_eq_top (hK : Module.finrank ℚ K = 2)
     {ω : integralClosure ℤ K} (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ}
     (hroot : ω ^ 2 + b • ω + c • 1 = 0) {p : ℕ} (hp : p.Prime) :
@@ -531,8 +532,8 @@ with Kronecker symbol $\left(\frac{b^2 - 4c}{p}\right) = -1$. Then $p\mathcal{O}
 ideal of $\mathcal{O}_K$ of absolute norm $p^2$ (`Ideal.absNorm`).
 
 Keune, *Number Fields*, 2023, Theorem 3.7 a) (p. 53), for $\mathbb{Q}(\sqrt m)$ with
-$m \neq 1$ squarefree and $p$ odd: "If p ∤ m and m is not a square in Fp , then p remains
-prime". -/
+$m \neq 1$ squarefree and $p$ odd: if $p \nmid m$ and $m$ is not a square in $\mathbb{F}_p$,
+then $p$ remains prime. -/
 theorem quadraticPrimeDecomposition_inert (hK : Module.finrank ℚ K = 2)
     {ω : integralClosure ℤ K} (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ}
     (hroot : ω ^ 2 + b • ω + c • 1 = 0) {p : ℕ} (hp : p.Prime)
