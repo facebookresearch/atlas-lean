@@ -314,11 +314,12 @@ theorem card_strictSurjections_succ_eq_sum_maximal (s : Finset β) (z : ℕ) :
     · obtain ⟨x, hx⟩ := hsurj (Fin.last z)
       exact ⟨x.1, (mem_fibre_iff σ _ x).2 hx⟩
 
-/-- **Sums over nonempty subsets that see only singletons.** Let $A$ be a finite set and $f$ a
-function on the finite subsets of $A$ that vanishes on those with at least two elements. Then
+/-- **Sums over nonempty subsets that see only singletons.** Let $A$ be a finite set, $M$ an
+additive commutative monoid and $f$ a function from the finite subsets of $A$ to $M$ that vanishes
+on those with at least two elements. Then
 the sum of $f$ over the nonempty subsets of $A$ is $\sum_{x \in A} f(\{x\})$. -/
-theorem _root_.Finset.sum_powerset_nonempty_eq_sum_singleton {α : Type*} (A : Finset α)
-    (f : Finset α → ℕ) (hf : ∀ E ⊆ A, 2 ≤ #E → f E = 0) :
+theorem _root_.Finset.sum_powerset_nonempty_eq_sum_singleton {α M : Type*} [AddCommMonoid M]
+    (A : Finset α) (f : Finset α → M) (hf : ∀ E ⊆ A, 2 ≤ #E → f E = 0) :
     ∑ E ∈ A.powerset with E.Nonempty, f E = ∑ x ∈ A, f {x} := by
   rw [← sum_subset (s₁ := A.powersetCard 1)]
   · rw [powersetCard_one, sum_map]

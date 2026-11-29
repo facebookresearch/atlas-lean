@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import MathlibExt.Combinatorics.Enumerative.DisjointFamilies
 public import MathlibExt.Combinatorics.Poset.LinearExtensionCount
 public import Mathlib.Data.Fintype.Pi
@@ -22,10 +23,11 @@ import Mathlib.Tactic.Positivity
 /-!
 # Labeled histories of at-most-r-furcating trees
 
-A rooted leaf-labeled tree in which every internal node has at least two children is recorded by
-its clusters, the sets of leaves below its nodes (`IsLabeledTopology`): a family of nonempty sets
-of leaves containing the whole leaf set and every singleton, any two of which are nested or
-disjoint (Dress, Moulton, Steel and Wu 2009, §2.2). Its internal nodes are the clusters of at
+A rooted leaf-labeled tree in which every internal node has at least two children, a *labeled
+topology*, is recorded by its clusters, the sets of leaves below its nodes: a hierarchy on its leaf
+set (`Cslib.Bioinformatics.Phylogenetics.Splits.IsHierarchy`), a family of nonempty sets of
+leaves containing the whole leaf set and every singleton, any two of which are nested or disjoint
+(Dress, Moulton, Steel and Wu 2009, §2.2). Its internal nodes are the clusters of at
 least two leaves (`internalNodes`), ordered by inclusion, that is, by descent. A *labeled
 history* of the tree is a linear extension of its internal nodes (`labeledHistories`): an ordering
 of the internal nodes, from the most recent, in which every node comes after the nodes below it.
@@ -36,14 +38,14 @@ A tree is *at-most-`r`-furcating* when every internal node has at most `r` child
 
 Following Dickey and Rosenberg (2026), Propositions 1, 2 and 10 (numbering of the preprint):
 
-* `totalLabeledHistories_eq_sum`: the total number `A_r(n)` of labeled histories of the
-  at-most-`r`-furcating labeled topologies on `n` leaves satisfies `A_r(1) = 1` and
-  `A_r(n) = ∑_{i=2}^{min(n, r)} C(n, i) A_r(n + 1 - i)` for `n ≥ 2`;
+* `totalLabeledHistories_one`, `totalLabeledHistories_eq_sum`: the total number `A_r(n)` of
+  labeled histories of the at-most-`r`-furcating labeled topologies on `n` leaves satisfies
+  `A_r(1) = 1` and `A_r(n) = ∑_{i=2}^{min(n, r)} C(n, i) A_r(n + 1 - i)` for `n ≥ 2`;
 * `card_labeledHistories_eq_div`: a labeled topology `T` has
   `w(T)! / ∏_{v ∈ V⁰(T)} w(v)` labeled histories, where `w(v)` counts the internal nodes below
   `v` (`v` included) and `w(T)` all of them;
-* `totalTiePermittingHistories_eq_sum`: the total number `S_r(n)` of tie-permitting labeled
-  histories satisfies `S_r(1) = 1` and, for `n ≥ 2`,
+* `totalTiePermittingHistories_one`, `totalTiePermittingHistories_eq_sum`: the total number
+  `S_r(n)` of tie-permitting labeled histories satisfies `S_r(1) = 1` and, for `n ≥ 2`,
   `S_r(n) = ∑ₓ n! / ([∏_{j=2}^r (j!)^{x_j} x_j!] (n - ∑ j x_j)!) · S_r(n - ∑ (j - 1) x_j)`,
   over the `(x_2, …, x_r)` with `2 ≤ ∑ j x_j ≤ n`;
 * `labeledHistories_atMostFurcating`: the three statements together.
@@ -77,47 +79,36 @@ namespace Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories
 
 variable {α : Type*} [DecidableEq α]
 
-/-- **Labeled topology.** A rooted tree whose leaves are labeled by the elements of a finite set
-$\alpha$, and in which every internal node has at least two children, is recorded by its
-clusters: for each node, the set of leaves below it. A family $H$ of subsets of $\alpha$ is the
-set of clusters of such a tree, a labeled topology on $\alpha$, when it contains $\alpha$ (the
-root) and every singleton $\{a\}$ (the leaves), all its members are nonempty, and any two of its
-members are nested or disjoint. -/
-def IsLabeledTopology [Fintype α] (H : Finset (Finset α)) : Prop :=
-  univ ∈ H ∧ (∀ a, {a} ∈ H) ∧ (∀ C ∈ H, C.Nonempty) ∧
-    ∀ C ∈ H, ∀ D ∈ H, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D
+open Cslib.Bioinformatics.Phylogenetics.Splits (IsHierarchy)
 
-instance decidableIsLabeledTopology [Fintype α] (H : Finset (Finset α)) :
-    Decidable (IsLabeledTopology H) :=
-  inferInstanceAs (Decidable (univ ∈ H ∧ (∀ a, {a} ∈ H) ∧ (∀ C ∈ H, C.Nonempty) ∧
-    ∀ C ∈ H, ∀ D ∈ H, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D))
-
-/-- **Internal nodes of a labeled topology.** For a labeled topology $H$ on a finite set
-$\alpha$, recorded by its clusters, the internal nodes are the clusters with at least two leaves
-(the root among them when $\alpha$ has at least two elements). They are ordered by inclusion of
-clusters, that is, by descent: $u \subseteq v$ when $u$ is descended from $v$. -/
+/-- **Internal nodes of a labeled topology.** For a labeled topology on a finite set $\alpha$,
+recorded by its clusters $H$ (a hierarchy on $\alpha$), the internal nodes are the clusters with
+at least two leaves (the root among them when $\alpha$ has at least two elements). They are
+ordered by inclusion of clusters, that is, by descent: $u \subseteq v$ when $u$ is descended from
+$v$. -/
 def internalNodes (H : Finset (Finset α)) : Finset (Finset α) :=
   H.filter fun C => 1 < #C
 
-/-- **Children of a node.** In a labeled topology $H$ on a finite set $\alpha$, recorded by its
-clusters, the children of the node with cluster $C$ are the maximal clusters of $H$ strictly
+/-- **Children of a node.** In a labeled topology on a finite set $\alpha$, recorded by its
+clusters $H$, the children of the node with cluster $C$ are the maximal clusters of $H$ strictly
 contained in $C$. -/
 noncomputable def children (H : Finset (Finset α)) (C : Finset α) : Finset (Finset α) :=
   FinPoset.maximalElements (H.filter (· ⊂ C))
 
-/-- **At-most-$r$-furcating labeled topology.** A labeled topology $H$ on a finite set $\alpha$,
-recorded by its clusters, is at-most-$r$-furcating when every internal node has at most $r$
+/-- **At-most-$r$-furcating labeled topology.** A labeled topology on a finite set $\alpha$,
+recorded by its clusters $H$, is at-most-$r$-furcating when every internal node has at most $r$
 children (it always has at least two). -/
 def IsAtMostFurcating (r : ℕ) (H : Finset (Finset α)) : Prop :=
   ∀ C ∈ internalNodes H, #(children H C) ≤ r
 
 /-- **At-most-$r$-furcating labeled topologies.** For a finite set $\alpha$ and $r \in \mathbb{N}$,
 the finite set of the at-most-$r$-furcating labeled topologies on the leaf set $\alpha$, each
-recorded by its clusters. -/
+recorded by its clusters: the hierarchies $H$ on $\alpha$ in which every member with at least two
+elements has at most $r$ children. -/
 noncomputable def atMostFurcatingTopologies (α : Type*) [Fintype α] [DecidableEq α] (r : ℕ) :
     Finset (Finset (Finset α)) := by
   classical
-  exact univ.filter fun H => IsLabeledTopology H ∧ IsAtMostFurcating r H
+  exact univ.filter fun H => IsHierarchy univ H ∧ IsAtMostFurcating r H
 
 /-- **Labeled histories of a labeled topology.** For a labeled topology $H$ with $w$ internal
 nodes, the labeled histories are the linear extensions of the internal nodes ordered by descent:
@@ -176,18 +167,20 @@ theorem mem_children {H : Finset (Finset α)} {C D : Finset α} :
   · rintro ⟨hD, hDC, h⟩
     exact ⟨⟨hD, hDC⟩, fun E hE hDE => h E (mem_filter.1 hE).1 (mem_filter.1 hE).2 hDE⟩
 
-/-- **Every internal node has at least two children.** In a labeled topology $H$ on a finite set
-$\alpha$, recorded by its clusters, every internal node has at least two children. -/
-theorem two_le_card_children [Fintype α] {H : Finset (Finset α)} (hH : IsLabeledTopology H)
+/-- **Every internal node has at least two children.** In a labeled topology on a finite set
+$\alpha$, recorded by its clusters $H$ (a hierarchy on $\alpha$), every internal node has at least
+two children. -/
+theorem two_le_card_children [Fintype α] {H : Finset (Finset α)} (hH : IsHierarchy univ H)
     {C : Finset α} (hC : C ∈ internalNodes H) : 2 ≤ #(children H C) := by
   classical
   obtain ⟨hCH, hC1⟩ := mem_internalNodes.1 hC
-  obtain ⟨-, hsing, -, -⟩ := hH
+  obtain ⟨-, -, hsing, -⟩ := hH
   -- the child above a leaf `a` of `C`
   have hchild : ∀ a ∈ C, ∃ D ∈ children H C, a ∈ D := by
     intro a ha
     have haC : ({a} : Finset α) ∈ H.filter (· ⊂ C) := by
-      refine mem_filter.2 ⟨hsing a, ssubset_of_subset_of_ne (singleton_subset_iff.2 ha) ?_⟩
+      refine mem_filter.2 ⟨hsing a (mem_univ a),
+        ssubset_of_subset_of_ne (singleton_subset_iff.2 ha) ?_⟩
       rintro rfl
       simp at hC1
     obtain ⟨D, haD, hD⟩ := (H.filter (· ⊂ C)).exists_le_maximal haC
@@ -987,8 +980,9 @@ private theorem totalLin_eq_sum_choose {r : ℕ} {L : Finset (Finset α)} (hL : 
     ← (show (range (#L + 1)).filter (· ∈ Icc 2 r) = Icc 2 (min #L r) by
       ext i
       simp only [mem_filter, mem_range, mem_Icc, le_min_iff]
-      omega),
-    ← sum_disjointFamilies_card_eq_one L fun t => A (#L + 1 - t)]
+      omega)]
+  simp_rw [← smul_eq_mul ((#L).choose _)]
+  rw [← sum_disjointFamilies_card_eq_one L fun t => A (#L + 1 - t)]
   refine sum_congr rfl fun F _ => ?_
   by_cases h1 : #F = 1
   · have hne : F.Nonempty := card_pos.1 (by omega)
@@ -1055,7 +1049,7 @@ private theorem totalTie_eq_sum_types {r : ℕ} {L : Finset (Finset α)} (hL : I
   refine sum_congr rfl fun x hx => ?_
   have hle := (mem_filter.1 hx).2
   by_cases h0 : ∑ j, x j = 0
-  · simp only [h0, ↓reduceIte, ne_eq, not_true_eq_false, mul_zero]
+  · simp only [h0, ↓reduceIte, ne_eq, not_true_eq_false, smul_zero]
   have hsub : ∑ j : Icc 2 r, ((j : ℕ) - 1) * x j + ∑ j, x j = ∑ j : Icc 2 r, (j : ℕ) * x j := by
     rw [← sum_add_distrib]
     refine sum_congr rfl fun j _ => ?_
@@ -1063,7 +1057,7 @@ private theorem totalTie_eq_sum_types {r : ℕ} {L : Finset (Finset α)} (hL : I
     rw [← Nat.succ_mul]
     congr 1
     omega
-  simp only [h0, ↓reduceIte, ne_eq, not_false_eq_true]
+  simp only [h0, ↓reduceIte, ne_eq, not_false_eq_true, smul_eq_mul]
   rw [card_disjointFamiliesOfType_eq hI L x hle]
   congr 2
   omega
@@ -1100,27 +1094,27 @@ private theorem biUnion_leaves [Fintype α] : (leaves α).biUnion id = univ := b
   exact ⟨{a}, ⟨a, rfl⟩, mem_singleton_self a⟩
 
 private theorem isTreeOver_leaves_iff [Fintype α] {H : Finset (Finset α)} :
-    IsTreeOver (leaves α) H ↔ IsLabeledTopology H := by
+    IsTreeOver (leaves α) H ↔ IsHierarchy univ H := by
   constructor
   · intro hT
-    refine ⟨biUnion_leaves (α := α) ▸ hT.root_mem, fun a => hT.sub (mem_leaves.2 ⟨a, rfl⟩),
-      hT.nonempty, hT.laminar⟩
-  · rintro ⟨hroot, hsing, hne, hlam⟩
-    refine ⟨fun B hB => ?_, biUnion_leaves (α := α) ▸ hroot, hne, fun C _ => ?_,
-      fun C hC B hB hCB => ?_, hlam⟩
+    refine ⟨biUnion_leaves (α := α) ▸ hT.root_mem, fun C hC => ⟨hT.nonempty C hC, subset_univ C⟩,
+      fun a _ => hT.sub (mem_leaves.2 ⟨a, rfl⟩), hT.laminar⟩
+  · rintro ⟨hroot, hne, hsing, hlam⟩
+    refine ⟨fun B hB => ?_, biUnion_leaves (α := α) ▸ hroot, fun C hC => (hne C hC).1,
+      fun C _ => ?_, fun C hC B hB hCB => ?_, hlam⟩
     · obtain ⟨a, rfl⟩ := mem_leaves.1 hB
-      exact hsing a
+      exact hsing a (mem_univ a)
     · rw [biUnion_leaves]
       exact subset_univ C
     · obtain ⟨a, rfl⟩ := mem_leaves.1 hB
-      exact (hne C hC).subset_singleton_iff.1 hCB
+      exact (hne C hC).1.subset_singleton_iff.1 hCB
 
-private theorem sdiff_leaves [Fintype α] {H : Finset (Finset α)} (hH : IsLabeledTopology H) :
+private theorem sdiff_leaves [Fintype α] {H : Finset (Finset α)} (hH : IsHierarchy univ H) :
     H \ leaves α = internalNodes H := by
   ext C
   rw [mem_sdiff, mem_internalNodes, mem_leaves]
   refine and_congr_right fun hC => ?_
-  have hpos := (hH.2.2.1 C hC).card_pos
+  have hpos := (hH.2.1 C hC).1.card_pos
   rw [← card_eq_one]
   omega
 
@@ -1137,7 +1131,7 @@ private theorem treesOver_leaves [Fintype α] {r : ℕ} :
     refine ⟨isTreeOver_leaves_iff.2 hH, fun C hC => ?_⟩
     by_cases hC1 : 1 < #C
     · exact hr C (mem_internalNodes.2 ⟨hC, hC1⟩)
-    · have hpos := (hH.2.2.1 C hC).card_pos
+    · have hpos := (hH.2.1 C hC).1.card_pos
       obtain ⟨a, rfl⟩ := card_eq_one.1 (by omega : #C = 1)
       rw [(isTreeOver_leaves_iff.2 hH).children_block (mem_leaves.2 ⟨a, rfl⟩), card_empty]
       exact Nat.zero_le _
@@ -1147,7 +1141,7 @@ private theorem totalLabeledHistories_eq_totalLin (r n : ℕ) :
   rw [totalLin, treesOver_leaves, totalLabeledHistories]
   refine sum_congr rfl fun H hH => ?_
   classical
-  have hH' : IsLabeledTopology H := by
+  have hH' : IsHierarchy univ H := by
     simp only [atMostFurcatingTopologies, mem_filter, mem_univ, true_and] at hH
     exact hH.1
   rw [sdiff_leaves hH']
@@ -1158,7 +1152,7 @@ private theorem totalTiePermittingHistories_eq_totalTie (r n : ℕ) :
   rw [totalTie, treesOver_leaves, totalTiePermittingHistories]
   refine sum_congr rfl fun H hH => ?_
   classical
-  have hH' : IsLabeledTopology H := by
+  have hH' : IsHierarchy univ H := by
     simp only [atMostFurcatingTopologies, mem_filter, mem_univ, true_and] at hH
     exact hH.1
   rw [sdiff_leaves hH']
@@ -1209,29 +1203,30 @@ theorem totalLabeledHistories_eq_sum (r : ℕ) {n : ℕ} (hn : 2 ≤ n) :
     (by rw [hc]; exact hn) _ fun L' hL' _ => totalLin_eq_totalLabeledHistories r _ L' hL' rfl, hc]
 
 /-- **Labeled histories of a fixed topology, product form** (Dickey and Rosenberg,
-Proposition 2). For a labeled topology $T$, with $w(T)$ internal nodes and $w(v)$ internal nodes
+Proposition 2). For a labeled topology $T$ on a finite leaf set, recorded by its clusters (a
+hierarchy), with $w(T)$ internal nodes and $w(v)$ internal nodes
 in the subtree rooted at each internal node $v$, the number $N(T)$ of labeled histories of $T$
 satisfies $N(T) \cdot \prod_{v \in V^0(T)} w(v) = w(T)!$. -/
 theorem card_labeledHistories_mul_prod {H : Finset (Finset α)} [Fintype α]
-    (hH : IsLabeledTopology H) :
+    (hH : IsHierarchy univ H) :
     #(labeledHistories H) * ∏ v ∈ internalNodes H, subtreeInternalCount H v =
       (#(internalNodes H))! := by
   refine FinPoset.card_linearExtensions_mul_prod (internalNodes H)
     fun x hx y hy z hz hxy hxz => ?_
-  obtain ⟨-, -, hne, hlam⟩ := hH
+  obtain ⟨-, hne, -, hlam⟩ := hH
   rcases hlam y (mem_internalNodes.1 hy).1 z (mem_internalNodes.1 hz).1 with h | h | h
   · exact Or.inl h
   · exact Or.inr h
-  · obtain ⟨a, ha⟩ := hne x (mem_internalNodes.1 hx).1
+  · obtain ⟨a, ha⟩ := (hne x (mem_internalNodes.1 hx).1).1
     exact absurd (hxz ha) (disjoint_left.1 h (hxy ha))
 
 /-- **Labeled histories of a fixed topology** (Dickey and Rosenberg, Proposition 2). For a
-labeled topology $T$ on a finite leaf set, with set of internal nodes $V^0(T)$, $w(T)$ internal
-nodes and $w(v)$ internal nodes in the subtree rooted at $v$ ($v$ included), the number of labeled
-histories of $T$ is
+labeled topology $T$ on a finite leaf set, recorded by its clusters (a hierarchy), with set of
+internal nodes $V^0(T)$, $w(T)$ internal nodes and $w(v)$ internal nodes in the subtree rooted at
+$v$ ($v$ included), the number of labeled histories of $T$ is
 $$N(T) = \frac{w(T)!}{\prod_{v \in V^0(T)} w(v)}.$$ -/
 theorem card_labeledHistories_eq_div {H : Finset (Finset α)} [Fintype α]
-    (hH : IsLabeledTopology H) :
+    (hH : IsHierarchy univ H) :
     (#(labeledHistories H) : ℚ) =
       (#(internalNodes H))! / ∏ v ∈ internalNodes H, (subtreeInternalCount H v : ℚ) := by
   have hpos : (∏ v ∈ internalNodes H, (subtreeInternalCount H v : ℚ)) ≠ 0 := by
