@@ -44,17 +44,6 @@ namespace MetaMathlibExt
 
 open PerfectSubsetSumCover
 
-/-- **Existence of perfect covers.** Every finite abelian group $G$ of order $2^n$ has a perfect
-cover, and every nonzero $x \in G$ lies in some perfect cover of $G$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 1
-(`jis-2025-25.7.8-thm-1`). -/
-public theorem_wanted exists_isPerfectCover_mem {G : Type*} [AddCommGroup G] [DecidableEq G]
-    [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n) :
-    (∃ S : Finset G, IsPerfectCover S) ∧
-      ∀ x : G, x ≠ 0 → ∃ S : Finset G, IsPerfectCover S ∧ x ∈ S
-
 /-- **Number of perfect covers of a cyclic 2-group.** For every $n \ge 0$, the cyclic group
 $\mathbb{Z}_{2^n}$ has exactly $2^{n(n-1)/2}$ perfect covers.
 
