@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.Matrix.TutteMatrix
+public import MathlibExt.Combinatorics.SimpleGraph.TutteMatrix
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -19,7 +19,7 @@ from the two-by-two determinant formula. Also check that distinct edges use dist
 an isolated vertex has a zero row, and the empty determinant is one.
 -/
 
-open Cslib.Algorithms.Lean.Matrix
+open SimpleGraph
 
 private abbrev K₂ : SimpleGraph (Fin 2) := ⊤
 
@@ -74,4 +74,4 @@ example : (tutteMatrix ℤ (⊥ : SimpleGraph (Fin 0))).det.totalDegree = 0 := b
   rw [Matrix.det_isEmpty, MvPolynomial.totalDegree_one]
 
 -- Public API client, separate from the calculation giving the exact degree above.
-example : (tutteMatrix ℤ K₂).det.totalDegree ≤ 2 := tutteMatrix_det_totalDegree_le ℤ K₂
+example : (tutteMatrix ℤ K₂).det.totalDegree ≤ 2 := totalDegree_det_tutteMatrix_le ℤ K₂
