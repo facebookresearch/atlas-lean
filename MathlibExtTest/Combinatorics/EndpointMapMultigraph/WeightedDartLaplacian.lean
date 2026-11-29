@@ -23,5 +23,6 @@ open EndpointMapMultigraph
 #check @posSemidef_laplacian_dart
 #check @laplacian_dart_mulVec_eq_zero_iff
 #check @rank_laplacian_dart_add_card_connectedComponent
+#check @ker_mulVecLin_laplacian_dart
 
 end EndpointMapMultigraphWeightedDartLaplacianTest

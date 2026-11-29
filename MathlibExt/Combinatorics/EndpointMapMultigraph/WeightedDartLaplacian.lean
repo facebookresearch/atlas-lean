@@ -281,4 +281,65 @@ theorem rank_laplacian_dart_add_card_connectedComponent {w : Sym2 V → ℝ}
   rw [hrank, Nat.card_eq_fintype_card, hcard, ← hfin]
   exact hrn
 
+/-- **Kernel span.** For `w` nonnegative on the edges of `G`, the kernel is spanned by the
+indicators of the components of `G.deleteEdges {e | w e ≤ 0}`. -/
+theorem ker_mulVecLin_laplacian_dart {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) :
+    LinearMap.ker
+        (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2)).mulVecLin =
+      Submodule.span ℝ (Set.range fun c : (G.deleteEdges {e | w e ≤ 0}).ConnectedComponent =>
+        Set.indicator {v | (G.deleteEdges {e | w e ≤ 0}).connectedComponentMk v = c} 1) := by
+  classical
+  set Gp := G.deleteEdges {e | w e ≤ 0} with hGp
+  have hker : ∀ x : V → ℝ, x ∈ LinearMap.ker
+      (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
+        (fun d => w d.edge / 2)).mulVecLin ↔
+      ∀ u v, Gp.Reachable u v → x u = x v := by
+    intro x
+    simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply]
+    exact laplacian_dart_mulVec_eq_zero_iff G hw x
+  apply le_antisymm
+  · intro x hx
+    rw [hker] at hx
+    choose rep hrep using fun c : Gp.ConnectedComponent => Quot.exists_rep c
+    have hrep' : ∀ c, Gp.connectedComponentMk (rep c) = c := hrep
+    have hsum : (∑ c : Gp.ConnectedComponent,
+        x (rep c) • Set.indicator {v | Gp.connectedComponentMk v = c} 1) = x := by
+      funext v
+      rw [Finset.sum_apply]
+      simp only [Pi.smul_apply, smul_eq_mul]
+      rw [Finset.sum_eq_single (Gp.connectedComponentMk v)]
+      · have h1 : v ∈ {v' | Gp.connectedComponentMk v' = Gp.connectedComponentMk v} := rfl
+        rw [Set.indicator_of_mem h1]
+        simp only [Pi.one_apply, mul_one]
+        exact hx _ _ (SimpleGraph.ConnectedComponent.exact (hrep' _))
+      · intro c _ hne
+        have h0 : v ∉ {v' | Gp.connectedComponentMk v' = c} := fun h => hne h.symm
+        rw [Set.indicator_of_notMem h0]
+        simp
+      · intro hcon
+        simp at hcon
+    rw [← hsum]
+    refine Submodule.sum_mem _ fun c _ => ?_
+    refine Submodule.smul_mem _ _ ?_
+    exact Submodule.subset_span (Set.mem_range_self c)
+  · rw [Submodule.span_le]
+    intro g hg
+    obtain ⟨c, rfl⟩ := hg
+    show Set.indicator {v | Gp.connectedComponentMk v = c} 1 ∈ LinearMap.ker
+      (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd)
+        (fun d => w d.edge / 2)).mulVecLin
+    rw [hker]
+    intro u v hreach
+    have hcc : Gp.connectedComponentMk u = Gp.connectedComponentMk v :=
+      SimpleGraph.ConnectedComponent.sound hreach
+    by_cases hu : Gp.connectedComponentMk u = c
+    · have hv : Gp.connectedComponentMk v = c := by rwa [← hcc]
+      have hu' : u ∈ {v' | Gp.connectedComponentMk v' = c} := hu
+      have hv' : v ∈ {v' | Gp.connectedComponentMk v' = c} := hv
+      simp only [Set.indicator_of_mem hu', Set.indicator_of_mem hv', Pi.one_apply]
+    · have hv : Gp.connectedComponentMk v ≠ c := by rwa [← hcc]
+      have hu' : u ∉ {v' | Gp.connectedComponentMk v' = c} := hu
+      have hv' : v ∉ {v' | Gp.connectedComponentMk v' = c} := hv
+      simp only [Set.indicator_of_notMem hu', Set.indicator_of_notMem hv']
+
 end EndpointMapMultigraph
