@@ -20,6 +20,7 @@ module
 
 public import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRing
 public import MathlibExt.RingTheory.Perfectoid.MaximalPeriodRing
+import MathlibExt.NumberTheory.Padics.Factorial
 
 /-!
 # The Galois action on Fontaine's ring `A_cris`
@@ -352,15 +353,6 @@ theorem galoisBDeRhamPlus_mem_aCris (σ : Gal(PadicAlgCl p/ℚ_[p])) {y : 𝔹�
   obtain ⟨x, rfl⟩ := hy
   exact ⟨_, toBDeRhamPlus_galoisCrystallineCompletion _ σ x⟩
 
-/-- For a prime `p` and `k : ℕ`, `p ^ k ∣ (p k)!`. -/
-theorem pow_dvd_factorial_mul (k : ℕ) : p ^ k ∣ (p * k).factorial := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, mul_add, mul_one]
-    exact (Nat.mul_dvd_mul ih (Nat.dvd_factorial hp.out.pos le_rfl)).trans
-      (Nat.factorial_mul_factorial_dvd_factorial_add _ _)
-
 /-- For a prime `p` and a natural number `n ≠ 0`, `1/n = (n - 1)! · (1/n!)` in
 `W(𝓞_ℂ_[p]♭)[1/p]`. -/
 theorem algebraMap_inv_natCast_eq {n : ℕ} (hn : n ≠ 0) :
@@ -393,7 +385,7 @@ restricted: its coefficients tend to `0` `p`-adically, as `p^k ∣ (n-1)!` for `
 theorem restrictedLogSeries_mem (c : 𝔸) : restrictedLogSeries p c ∈ restrictedPowerSeries p := by
   refine (mem_restrictedPowerSeries p).2 fun k => ⟨p * k + 1, fun n hn => ?_⟩
   rw [restrictedLogSeries, PowerSeries.coeff_mk, ite_eq_right (by omega)]
-  obtain ⟨d, hd⟩ := (pow_dvd_factorial_mul p k).trans
+  obtain ⟨d, hd⟩ := (Nat.pow_dvd_factorial_mul hp.out.pos k).trans
     (Nat.factorial_dvd_factorial (show p * k ≤ n - 1 by omega))
   refine Dvd.dvd.mul_right (Dvd.dvd.mul_left ⟨(d : 𝔸), ?_⟩ _) _
   rw [hd, Nat.cast_mul, Nat.cast_pow]
@@ -424,37 +416,6 @@ theorem logTeichmuller_mem_aCris {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 
   exact (mem_aCris_iff p).2 ⟨restrictedLogSeries p c, restrictedLogSeries_mem p c,
     (evalBDeRhamPlus_restrictedLogSeries p h hc).symm⟩
 
-/-- If `n! = p^v m` with `p ∤ m`, then `v ≤ n`: `v` is the multiplicity of `p` in `n!`, which is
-at most `n` (`multiplicity_factorial_le`). -/
-private theorem le_of_factorial_eq_pow_mul {n v m : ℕ} (hpm : ¬p ∣ m)
-    (h : n.factorial = p ^ v * m) : v ≤ n := by
-  have hv : multiplicity p n.factorial = v := by
-    refine multiplicity_eq_of_dvd_of_not_dvd ⟨m, h⟩ fun hd => hpm ?_
-    rw [h, pow_succ] at hd
-    exact Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.out.pos v) hd
-  exact hv ▸ multiplicity_factorial_le p n
-
-/-- For a prime `p` and `n : ℕ`, `pⁿ/n! ∈ ℤ_[p]`: there is `e ∈ ℤ_[p]` with `e · n! = pⁿ` in
-`ℚ_[p]`. -/
-theorem exists_mul_factorial_eq_pow (n : ℕ) :
-    ∃ e : ℤ_[p], (e : ℚ_[p]) * (n.factorial : ℚ_[p]) = (p : ℚ_[p]) ^ n := by
-  obtain ⟨v, m, hpm, hvm⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (Nat.factorial_ne_zero n) p hp.out.ne_one
-  have hu : IsUnit (m : ℤ_[p]) := PadicInt.isUnit_iff.mpr
-    (PadicInt.norm_natCast_eq_one_iff.mpr ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hpm))
-  have hv : v ≤ n := le_of_factorial_eq_pow_mul p hpm hvm
-  refine ⟨(p : ℤ_[p]) ^ (n - v) * ((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]), ?_⟩
-  have hum : (((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) : ℚ_[p]) * (m : ℚ_[p]) = 1 := by
-    have := congrArg (fun z : ℤ_[p] => (z : ℚ_[p])) hu.val_inv_mul
-    rwa [PadicInt.coe_mul, PadicInt.coe_natCast, PadicInt.coe_one] at this
-  rw [hvm]
-  push_cast
-  calc ((p : ℚ_[p]) ^ (n - v) * (((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) : ℚ_[p])) *
-        ((p : ℚ_[p]) ^ v * (m : ℚ_[p]))
-      = (p : ℚ_[p]) ^ (n - v) * (p : ℚ_[p]) ^ v *
-          ((((hu.unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) : ℚ_[p]) * (m : ℚ_[p])) := by ring
-    _ = (p : ℚ_[p]) ^ n := by rw [hum, mul_one, ← pow_add, Nat.sub_add_cancel hv]
-
 /-- If `e · n! = pⁿ` with `e ∈ ℤ_[p]`, then `1/n! = e · p⁻ⁿ` in `W(𝓞_ℂ_[p]♭)[1/p]`. -/
 private theorem algebraMap_padicIntToAinf_mul_eq {n : ℕ} {e : ℤ_[p]}
     (he : (e : ℚ_[p]) * (n.factorial : ℚ_[p]) = (p : ℚ_[p]) ^ n) :
@@ -474,7 +435,7 @@ private theorem algebraMap_padicIntToAinf_mul_eq {n : ℕ} {e : ℤ_[p]}
 theorem aCris_le_aMax : aCris p ≤ aMax p := by
   intro y hy
   obtain ⟨f, hf, rfl⟩ := (mem_aCris_iff p).1 hy
-  choose e he using exists_mul_factorial_eq_pow p
+  choose e he using PadicInt.exists_mul_factorial_eq_pow p
   refine Subring.mem_map.2 ⟨PowerSeries.mk fun n => PowerSeries.coeff n f * padicIntToAinf p (e n),
     (mem_restrictedPowerSeries p).2 fun k => ?_, ?_⟩
   · obtain ⟨N, hN⟩ := (mem_restrictedPowerSeries p).1 hf k
