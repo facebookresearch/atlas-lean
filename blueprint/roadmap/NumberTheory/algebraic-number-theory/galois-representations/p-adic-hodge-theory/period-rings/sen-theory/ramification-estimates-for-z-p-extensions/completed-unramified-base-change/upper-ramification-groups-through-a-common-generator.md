@@ -1,18 +1,10 @@
 # Upper ramification groups through a common generator
 
-In the setting of [Ramification groups through a common generator](ramification-groups-through-a-common-generator.md), let $G$ and $G'$ be finite and $\rho \colon G' \to G$ an isomorphism. Then the Herbrand functions of the two actions agree, $\varphi_{G'} = \varphi_G$, and for every real $v \ge -1$ the upper ramification groups correspond:
+Let $B \to B'$ be a map of discrete valuation rings with $v_{B'}(b) = v_B(b)$ for $b \in B$, let finite groups $G$ and $G'$ act on $B$ and $B'$ by ring automorphisms, and let $\rho \colon G' \to G$ be an isomorphism with $\sigma(b) = \rho(\sigma)(b)$ for $\sigma \in G'$ and $b \in B$. Let $x \in B$ generate $B$ as an algebra over a ring $A$ whose image $G$ fixes, and generate $B'$ as an algebra over a ring $A'$ whose image $G'$ fixes. Then the Herbrand functions at the maximal ideals agree, $\varphi_{G'} = \varphi_G$, and for every real $v$
 
 $$\rho(G'^{\,v}) = G^v.$$
 
-## Depends on
-
-- [Upper numbering of ramification groups](../../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for the Herbrand functions and the groups $G^v$ and $G'^{\,v}$
-- [Ramification groups through a common generator](ramification-groups-through-a-common-generator.md), for the setting
-
-## Proof depends on
-
-- [Ramification groups through a common generator](ramification-groups-through-a-common-generator.md), for $\rho(G'_i) = G_i$ for every integer $i$, so that $|G'_i| = |G_i|$
-- [Upper numbering of ramification groups](../../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for $\varphi(u) = \int_0^u dt/(G_0 : G_t)$, which depends only on the orders $|G_i|$, and $G^v = G_{\psi(v)}$ with $\psi$ the inverse of $\varphi$
+On the way, for any surjective homomorphism $\rho \colon G' \to G$ with $G'_i = \rho^{-1}(G_i)$ for every integer $i$, the relative indices $(G'_0 : G'_t)$ and $(G_0 : G_t)$ agree, so the Herbrand functions and their inverses agree (`Ideal.herbrandFunction_eq_of_ramificationGroup_eq_comap`, `Ideal.herbrandPsi_eq_of_ramificationGroup_eq_comap`), and for finite groups $G'^{\,v} = \rho^{-1}(G^v)$ (`Ideal.upperRamificationGroup_eq_comap_of_ramificationGroup_eq_comap`).
 
 ## Sources
 
