@@ -1,9 +1,10 @@
 # Heuristic search and planning
 
-Search and decision procedures from artificial intelligence: A* search, game-tree search with alpha-beta pruning, arc consistency for constraint satisfaction, and dynamic programming for Markov decision processes (value and policy iteration, optimality of stationary policies, stochastic shortest path problems).
+Search and decision procedures from artificial intelligence: A* search, game-tree search with alpha-beta pruning, arc consistency and global constraint propagation for finite-domain constraint satisfaction, and dynamic programming for Markov decision processes (value and policy iteration, optimality of stationary policies, stochastic shortest path problems).
 
 - [A* search algorithm](a-search-algorithm/README.md)
 - [AC-3 algorithm](ac-3-algorithm/README.md)
+- [Global constraint propagation](global-constraint-propagation/README.md)
 - [Alpha–beta pruning](alpha-beta-pruning/README.md)
 - [Value iteration](value-iteration/README.md)
 - [Policy iteration](policy-iteration/README.md)
@@ -21,6 +22,8 @@ Search and decision procedures from artificial intelligence: A* search, game-tre
 - [Monte Carlo tree search](monte-carlo-tree-search/README.md)
 - [Trajectory generation and time scaling](trajectory-generation-and-time-scaling/README.md)
 - [Feedback plans and navigation functions](feedback-plans-and-navigation-functions/README.md)
+- [Epistemic planning](epistemic-planning/README.md)
+- [Timeline-based planning](timeline-based-planning/README.md)
 
 ## Related topics
 

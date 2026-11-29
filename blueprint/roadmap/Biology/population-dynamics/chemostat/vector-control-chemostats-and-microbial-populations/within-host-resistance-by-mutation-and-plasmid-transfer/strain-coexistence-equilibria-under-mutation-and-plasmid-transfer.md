@@ -49,7 +49,7 @@ At a plasmid-free state the nutrient level is set by the dominant plasmid-free l
 ## Depends on
 
 - [Invasion thresholds for mutation- and plasmid-mediated resistance](invasion-thresholds-for-mutation-and-plasmid-resistance.md)
-- [Basic reproduction number of the next-generation matrix](../../../../epidemiology/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 

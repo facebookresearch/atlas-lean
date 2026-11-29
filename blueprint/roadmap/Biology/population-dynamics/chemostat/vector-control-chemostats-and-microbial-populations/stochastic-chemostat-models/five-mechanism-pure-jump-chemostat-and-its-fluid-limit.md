@@ -28,7 +28,7 @@ The jumps are aggregated packets of individual events, so the process is mesosco
 
 ## Depends on
 
-- [Chemostat equilibria and the washout threshold](../../../chemostat/chemostat-equilibria-and-washout.md)
+- [Chemostat equilibria and the washout threshold](../../chemostat-equilibria-and-washout.md)
 
 ## Proof depends on
 
