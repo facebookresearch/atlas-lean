@@ -17,12 +17,15 @@ open scoped MatrixGroups
 #check @isFundamentalDomain_cuspTiles
 
 -- `Γ∞` contains `T`, `-1` and `-T⁵`, and not `S`.
-example : T ∈ GammaInf := by simpa using T_zpow_mem_GammaInf 1
+example : T ∈ GammaInf := zpow_one T ▸ T_zpow_mem_GammaInf 1
+example : (-1 : SL(2, ℤ)) ∈ GammaInf := neg_one_mem_GammaInf
 example : -T ^ (5 : ℤ) ∈ GammaInf := mem_GammaInf_iff.2 ⟨5, Or.inr rfl⟩
-example : S ∉ GammaInf := by simp [mem_GammaInf, S]
+example : S ∉ GammaInf := by simp [CongruenceSubgroup.Gamma0_mem, S]
 
--- The point `i` lies in the strip.
+-- The point `i` lies in the strip, and its translate `i + 1` does not: the right end is open.
 example : UpperHalfPlane.I ∈ strip := by simp [strip]
+example : T • UpperHalfPlane.I ∉ strip := by
+  rw [strip, Set.mem_ofPred_eq, re_T_smul]; norm_num
 
 -- A `1`-periodic function has the same integral over the tiles and over the strip.
 example (f : ℍ → ENNReal) (hf : ∀ z, f (T • z) = f z) :
