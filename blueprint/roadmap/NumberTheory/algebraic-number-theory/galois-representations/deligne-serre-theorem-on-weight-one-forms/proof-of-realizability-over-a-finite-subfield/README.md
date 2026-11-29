@@ -17,4 +17,4 @@ $k$, because the Brauer group of a finite field is trivial, so that no Schur ind
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): Lemme 6.13 and its proof, p. 523.
 - G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, Sommersemester 2008, version of
-  13 February 2012, <https://math.uni.lu/~wiese/notes/GalRep.pdf>: Theorem 2.4.6 (Brauer–Nesbitt) and its proof, p. 36; §2.5, Corollaries 2.5.10–2.5.14, pp. 39–40.
+  13 February 2012, <https://math.uni.lu/~wiese/notes/GalRep.pdf>: Theorem 2.4.6 (Brauer–Nesbitt) and its proof, p. 36; §2.5, Corollaries 2.5.10–2.5.14, p. 40.
