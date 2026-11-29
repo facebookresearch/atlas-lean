@@ -51,11 +51,11 @@ def hilbertFamilyLinearMap
     exact norm_canonical_apply_le_of_unital (phi i) (hUnit i) a⟩
   map_add' a b := by
     apply lp.ext
-    intro i
+    funext i
     exact map_add (phi i) a b
   map_smul' c a := by
     apply lp.ext
-    intro i
+    funext i
     exact map_smul (phi i) c a
 
 /-- For a complex C-star algebra A, complete complex inner product spaces Hᵢ, and unital CP maps
@@ -80,7 +80,9 @@ H 2 by coordinatewise action. -/
 def hilbertSumLinearMap
     (phi : ∀ i, Canonical A (H i →L[ℂ] H i)) (hUnit : ∀ i, phi i 1 = 1) :
     A →ₗ[ℂ] (lp H 2 →L[ℂ] lp H 2) :=
-  lp.operatorDiagonalStarAlgHom.toLinearMap.comp (hilbertFamilyLinearMap phi hUnit)
+  (LinearMap.ofClass (lp.operatorDiagonalStarAlgHom (H := H)) :
+      lp (fun i => H i →L[ℂ] H i) ∞ →ₗ[ℂ] (lp H 2 →L[ℂ] lp H 2)).comp
+    (hilbertFamilyLinearMap phi hUnit)
 
 /-- For unital CP maps from a complex C-star algebra A to operators on complete complex inner
 product spaces Hᵢ, any a ∈ A and z ∈ lp H 2 satisfy (Φ(a)z)ᵢ = φᵢ(a)(zᵢ). -/
@@ -115,7 +117,7 @@ spaces Hᵢ, the diagonal linear map obtained from unital CP maps A → B(Hᵢ) 
 theorem continuous_hilbertSumLinearMap
     (phi : ∀ i, Canonical A (H i →L[ℂ] H i)) (hUnit : ∀ i, phi i 1 = 1) :
     Continuous (hilbertSumLinearMap phi hUnit) :=
-  (hilbertSumLinearMap phi hUnit).continuous_of_bound 1 fun a => by
-    simpa only [one_mul] using norm_hilbertSumLinearMap_apply_le phi hUnit a
+  ((hilbertSumLinearMap phi hUnit).mkContinuous 1 (fun a => by
+    simpa only [one_mul] using norm_hilbertSumLinearMap_apply_le phi hUnit a)).continuous
 
 end CompletelyPositiveMap

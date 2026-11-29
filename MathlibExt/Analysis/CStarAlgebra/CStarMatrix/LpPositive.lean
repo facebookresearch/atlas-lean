@@ -15,6 +15,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.lpSpace
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 import Mathlib.Tactic.GCongr
@@ -69,7 +70,12 @@ variable {J : Type uJ} [Fintype J]
 /-- For a nonunital complex C-star algebra A, a finite index type J, and a C-star matrix M indexed
 by J × J, its norm is at most the sum of all entry norms. The empty index is allowed. -/
 theorem norm_le_sum_entry_norm {A : Type*} [NonUnitalCStarAlgebra A]
-    (M : CStarMatrix J J A) : ‖M‖ ≤ ∑ j : J, ∑ i : J, ‖M i j‖ := by
+    (M : CStarMatrix J J A) :
+    letI : PartialOrder A := CStarAlgebra.spectralOrder A
+    letI : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
+    ‖M‖ ≤ ∑ j : J, ∑ i : J, ‖M i j‖ := by
+  let : PartialOrder A := CStarAlgebra.spectralOrder A
+  let : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
   classical
   rw [norm_def]
   refine (toCLM M).opNorm_le_bound (by positivity) fun v => ?_
@@ -88,6 +94,7 @@ over lp B ∞, evaluation at i gives a C-star matrix over Bᵢ with entries Mₐ
 def lpCoordinate (M : CStarMatrix J J (lp B ∞)) (i : I) : CStarMatrix J J (B i) :=
   M.map (lp.evalStarAlgHom i)
 
+omit [Fintype J] in
 /-- For a finite C-star matrix over bounded families in nonunital complex C-star algebras Bᵢ,
 evaluating the coordinate matrix at row a and column b gives Mₐᵦ(i). -/
 @[simp]
@@ -97,7 +104,11 @@ theorem lpCoordinate_apply (M : CStarMatrix J J (lp B ∞)) (i : I) (a b : J) :
 /-- For a finite C-star matrix M over bounded families in nonunital complex C-star algebras Bᵢ,
 every coordinate matrix has norm at most the sum of the lp∞ norms of the entries of M. -/
 theorem norm_lpCoordinate_le (M : CStarMatrix J J (lp B ∞)) (i : I) :
+    letI : PartialOrder (B i) := CStarAlgebra.spectralOrder (B i)
+    letI : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing (B i)
     ‖lpCoordinate M i‖ ≤ ∑ b : J, ∑ a : J, ‖M a b‖ := by
+  let : PartialOrder (B i) := CStarAlgebra.spectralOrder (B i)
+  let : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing (B i)
   classical
   apply (norm_le_sum_entry_norm (lpCoordinate M i)).trans
   apply Finset.sum_le_sum
@@ -109,13 +120,55 @@ theorem norm_lpCoordinate_le (M : CStarMatrix J J (lp B ∞)) (i : I) :
 /-- For a finite C-star matrix over bounded families in nonunital complex C-star algebras Bᵢ,
 positivity of every coordinate matrix implies positivity of M in the canonical C-star order.
 Family indices may be arbitrary or empty. -/
-theorem nonneg_of_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞))
-    (hM : ∀ i : I, 0 ≤ lpCoordinate M i) : 0 ≤ M := by
+theorem nonneg_of_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞)) :
+    letI (i : I) : PartialOrder (B i) := CStarAlgebra.spectralOrder (B i)
+    letI (i : I) : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing (B i)
+    letI : PartialOrder (lp B ∞) := CStarAlgebra.spectralOrder (lp B ∞)
+    letI : StarOrderedRing (lp B ∞) := CStarAlgebra.spectralOrderedRing (lp B ∞)
+    (∀ i : I, 0 ≤ lpCoordinate M i) → 0 ≤ M := by
+  let (i : I) : PartialOrder (B i) := CStarAlgebra.spectralOrder (B i)
+  let (i : I) : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing (B i)
+  let : PartialOrder (lp B ∞) := CStarAlgebra.spectralOrder (lp B ∞)
+  let : StarOrderedRing (lp B ∞) := CStarAlgebra.spectralOrderedRing (lp B ∞)
+  intro hM
   classical
+  let (i : I) : NormedSpace ℝ (CStarMatrix J J (B i)) :=
+    NormedSpace.restrictScalars ℝ ℂ (CStarMatrix J J (B i))
+  let (i : I) : Module ℝ (CStarMatrix J J (B i)) :=
+    Module.complexToReal (CStarMatrix J J (B i))
+  let (i : I) : IsScalarTower ℝ ℂ (CStarMatrix J J (B i)) :=
+    IsScalarTower.restrictScalars ℝ ℂ (CStarMatrix J J (B i))
+  let (i : I) : IsScalarTower ℝ (CStarMatrix J J (B i)) (CStarMatrix J J (B i)) :=
+    ⟨by
+      intro r x y
+      change ((r : ℂ) • x) * y = (r : ℂ) • (x * y)
+      exact smul_mul_assoc (r : ℂ) x y⟩
+  let (i : I) : SMulCommClass ℝ (CStarMatrix J J (B i)) (CStarMatrix J J (B i)) :=
+    ⟨by
+      intro r x y
+      change (r : ℂ) • (x * y) = x * ((r : ℂ) • y)
+      exact smul_comm (r : ℂ) x y⟩
+  let : NormedSpace ℝ (CStarMatrix J J (lp B ∞)) :=
+    NormedSpace.restrictScalars ℝ ℂ (CStarMatrix J J (lp B ∞))
+  let : Module ℝ (CStarMatrix J J (lp B ∞)) :=
+    Module.complexToReal (CStarMatrix J J (lp B ∞))
+  let : IsScalarTower ℝ ℂ (CStarMatrix J J (lp B ∞)) :=
+    IsScalarTower.restrictScalars ℝ ℂ (CStarMatrix J J (lp B ∞))
+  let : IsScalarTower ℝ (CStarMatrix J J (lp B ∞)) (CStarMatrix J J (lp B ∞)) :=
+    ⟨by
+      intro r x y
+      change ((r : ℂ) • x) * y = (r : ℂ) • (x * y)
+      exact smul_mul_assoc (r : ℂ) x y⟩
+  let : SMulCommClass ℝ (CStarMatrix J J (lp B ∞)) (CStarMatrix J J (lp B ∞)) :=
+    ⟨by
+      intro r x y
+      change (r : ℂ) • (x * y) = x * ((r : ℂ) • y)
+      exact smul_comm (r : ℂ) x y⟩
   let C : ℝ := ∑ b : J, ∑ a : J, ‖M a b‖
   let R : ∀ i : I, CStarMatrix J J (B i) := fun i => CFC.sqrt (lpCoordinate M i)
   have hRBound (i : I) : ‖R i‖ ≤ Real.sqrt C := by
-    rw [R, CFC.norm_sqrt _ (hM i)]
+    change ‖CFC.sqrt (lpCoordinate M i)‖ ≤ Real.sqrt C
+    rw [CFC.norm_sqrt _ (hM i)]
     exact Real.sqrt_le_sqrt (norm_lpCoordinate_le M i)
   let P : CStarMatrix J J (lp B ∞) := CStarMatrix.ofMatrix (Matrix.of fun a b =>
     ⟨fun i => R i a b, memℓp_infty (by
@@ -126,7 +179,7 @@ theorem nonneg_of_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞))
     apply CStarMatrix.ext
     intro a b
     apply lp.ext
-    intro i
+    funext i
     have hRoot : star (R i) * R i = lpCoordinate M i := by
       change star (CFC.sqrt (lpCoordinate M i)) * CFC.sqrt (lpCoordinate M i) =
         lpCoordinate M i
@@ -143,7 +196,15 @@ theorem nonneg_of_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞))
 positivity in the canonical order is equivalent to positivity of every coordinate matrix. Both
 index types may be empty. -/
 theorem nonneg_iff_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞)) :
+    letI (i : I) : PartialOrder (B i) := CStarAlgebra.spectralOrder (B i)
+    letI (i : I) : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing (B i)
+    letI : PartialOrder (lp B ∞) := CStarAlgebra.spectralOrder (lp B ∞)
+    letI : StarOrderedRing (lp B ∞) := CStarAlgebra.spectralOrderedRing (lp B ∞)
     0 ≤ M ↔ ∀ i : I, 0 ≤ lpCoordinate M i := by
+  let (i : I) : PartialOrder (B i) := CStarAlgebra.spectralOrder (B i)
+  let (i : I) : StarOrderedRing (B i) := CStarAlgebra.spectralOrderedRing (B i)
+  let : PartialOrder (lp B ∞) := CStarAlgebra.spectralOrder (lp B ∞)
+  let : StarOrderedRing (lp B ∞) := CStarAlgebra.spectralOrderedRing (lp B ∞)
   refine ⟨fun h i => ?_, nonneg_of_lpCoordinate_nonneg M⟩
   exact map_nonneg (CStarMatrix.mapₙₐ (lp.evalStarAlgHom i)) h
 

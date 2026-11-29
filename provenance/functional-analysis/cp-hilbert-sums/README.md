@@ -5,7 +5,7 @@ sums of unital completely positive maps. They use canonical C-star norms and ord
 family indices, and all finite matrix sizes. Nonunital and zero coefficient algebras are allowed
 for the Gram inverse; empty families and zero Hilbert fibres are allowed for the sum.
 
-The six direct MathlibExt implementations retain their original authors and proof bodies. Their
+The six direct MathlibExt implementations retain their original authors and mathematical scope. Their
 exact original texts are entries of [source-originals.jsonl](source-originals.jsonl), keyed by
 full Lean paths. [source-records.json](source-records.json) records original and current hashes,
 entry pointers, adaptations, and Lean/Mathlib pins. The current Main FiniteGram, Canonical,
