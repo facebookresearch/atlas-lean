@@ -10,12 +10,22 @@ module
 public import CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells
 import all CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace
 
+/-!
+# Vertical decomposition cells tests
+
+Slice facts for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
+`edgeY` values on a diagonal edge, segment membership cases, and
+slice-frontier finiteness on the slanted-triangle workspace. Fixtures come
+from the `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace` test
+module.
+-/
+
 section
 
-namespace Cslib.Planning.MotionPlanning.VerticalDecomposition
+namespace Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
 
 open Set
-open PolygonalWorkspace VerticalCells
+open PolygonalWorkspace VerticalCells Cslib.Planning.MotionPlanning.VerticalDecomposition
 
 private def testEdge : plane × plane :=
   ((!₂[(0 : ℝ), 0] : plane), ((!₂[(2 : ℝ), 2] : plane)))
@@ -85,4 +95,4 @@ theorem test_finite_slant :
 #print axioms frontier_slice_subset
 #print axioms exists_finset_frontier_slice
 
-end Cslib.Planning.MotionPlanning.VerticalDecomposition
+end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests

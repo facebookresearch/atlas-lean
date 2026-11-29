@@ -1,22 +1,18 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
-This source code is licensed under the license found in the LICENSE file in
-the root directory of this source tree.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import CSLibExt.Planning.MotionPlanning.VerticalDecompositionWalls
-public import Mathlib.Algebra.GroupWithZero.Units.Basic
-public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Set.Finite.Basic
-public import Mathlib.Topology.Closure
-public import Mathlib.Topology.Constructions
-public import Mathlib.Topology.Continuous
 
 /-!
+# Vertical decomposition: vertical slices of free space
+
 Vertical slices of free space, the first step toward assembling the trapezoidal
 cells of LaValle's vertical decomposition (Planning Algorithms, Sec. 6.2.2)
 from the vertex walls; this module proves only slice foundations (cells and
@@ -57,7 +53,9 @@ private theorem continuous_slice_line (x : ℝ) :
 theorem isOpen_slice (W : Workspace) (x : ℝ) : IsOpen (slice W x) :=
   IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace
 
-/-- Y-coordinate of the line through edge `e` at x-coordinate `x`. -/
+/-- Y-coordinate of the line through edge `e` at x-coordinate `x`. The
+geometric reading needs `e.1 0 ≠ e.2 0`; for a vertical edge the formula
+totalizes by division-by-zero and returns `e.1 1` at every `x`. -/
 noncomputable def edgeY (e : plane × plane) (x : ℝ) : ℝ :=
   e.1 1 + (x - e.1 0) * (e.2 1 - e.1 1) / (e.2 0 - e.1 0)
 
