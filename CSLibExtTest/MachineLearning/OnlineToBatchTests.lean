@@ -21,7 +21,10 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Topology.MetricSpace.Lipschitz
+public import MathlibExt.Probability.Independence.IteratedIntegral
 
 /-!
 # Online-to-batch conversion tests
@@ -135,6 +138,27 @@ theorem quadLoss_mem_Icc01 (w : ℝ) (hw : w ∈ Set.Icc (0 : ℝ) 1) (z : Fin 2
   · show (w - ((1 : ℕ) : ℝ)) ^ 2 ≤ 1
     rw [Nat.cast_one]
     nlinarith [mul_nonpos_of_nonneg_of_nonpos hw.1 (show w - 2 ≤ 0 by linarith)]
+
+/-- Fair-bit measure: half mass on each of `0` and `1`. -/
+noncomputable def fairBit : Measure (Fin 2) :=
+  (1 / 2 : ℝ≥0∞) • Measure.dirac 0 + (1 / 2 : ℝ≥0∞) • Measure.dirac 1
+
+instance : IsProbabilityMeasure fairBit where
+  measure_univ := by
+    simp [fairBit, ← two_mul, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top]
+
+/-- Integral over the fair-bit measure is the average of the two values. -/
+theorem integral_fairBit (f : Fin 2 → ℝ) : ∫ z, f z ∂fairBit = (f 0 + f 1) / 2 := by
+  unfold fairBit
+  rw [integral_add_measure ((integrable_dirac (by simp)).smul_measure (by simp))
+    ((integrable_dirac (by simp)).smul_measure (by simp))]
+  simp only [integral_smul_measure, integral_dirac, ENNReal.toReal_div, ENNReal.toReal_one,
+    ENNReal.toReal_ofNat, smul_eq_mul]
+  ring
+
+/-- The i.i.d. fair-bit sequence measure on the infinite product space. -/
+noncomputable abbrev bitSeq : Measure (ℕ → Fin 2) :=
+  Measure.infinitePi fun _ : ℕ => fairBit
 
 -- Constant algorithm at the comparator: zero regret over two rounds, so the
 -- expected-risk bound collapses to `0 ≤ 0`.
@@ -462,13 +486,13 @@ example : (Measure.dirac (0 : Fin 1)).real
       (w := fun (_ : ℕ) (_ : Fin 1) => (0 : ℝ)) (u := (0 : ℝ)) (R := 0)
       (T := 1) (δ := (1 / 2 : ℝ)) (convex_Icc 0 1)
       measurable_uncurry_quadLoss (fun z => convexOn_quadLoss z)
-      zero_le_one (fun w hw z => quadLoss_mem_Icc01 w hw z)
+      (fun w hw z => quadLoss_mem_Icc01 w hw z)
       (fun _ => measurable_const) (iIndepFun_const (0 : Fin 2))
       (fun _ => by simp) (fun _ _ => by simp) (fun _ => measurable_const)
       ⟨le_rfl, zero_le_one⟩ (by norm_num) (by
         intro _
         rw [Finset.sum_range_one]
-        simp) (by norm_num) (by norm_num)
+        simp) (by norm_num)
   rw [hEq] at h
   exact ⟨hEq, by rw [hEq]; exact h⟩
 
@@ -546,9 +570,174 @@ example : (Measure.dirac (0 : Fin 1)).real
       ⟨le_rfl, zero_le_one⟩ (by norm_num) (by
         intro _
         rw [Finset.sum_range_one]
-        simp) (by norm_num) (by norm_num)
+        simp) (by norm_num)
   rw [hEq] at h
   exact ⟨hEq, by rw [hEq]; exact h⟩
+
+-- Strict-past test on the infinite fair-bit product: the round-1 iterate copies the
+-- round-0 bit, so its loss on the fresh round-1 observation is `1 / 2` while its loss
+-- on the reused round-0 bit is `0`. The two-round average risk is `3 / 8`, within the
+-- `1` the expectation bound predicts.
+example : (3 / 8 : ℝ) ≤ 1
+    ∧ (∫ ω : ℕ → Fin 2, ((((ω 0 : Fin 2) : ℝ) - ((ω 1 : Fin 2) : ℝ)) ^ 2) ∂bitSeq) = 1 / 2
+    ∧ (∫ ω : ℕ → Fin 2, ((((ω 0 : Fin 2) : ℝ) - ((ω 0 : Fin 2) : ℝ)) ^ 2) ∂bitSeq) = 0 := by
+  have hw0 : (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) 0
+      = fun _ => (0 : ℝ) := rfl
+  have h2bit : ∀ z : Fin 2, z = 0 ∨ z = 1 := by
+    intro z
+    fin_cases z
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  have hwK : ∀ (t : ℕ) (ω : ℕ → Fin 2),
+      (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t ω
+        ∈ Set.Icc (0 : ℝ) 1 := by
+    intro t ω
+    by_cases ht : t = 0
+    · subst ht
+      rw [hw0]
+      exact ⟨le_rfl, zero_le_one⟩
+    · have heq : (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t
+          = fun ω : ℕ → Fin 2 => ((ω 0 : Fin 2) : ℝ) := by
+        funext ω
+        simp only [ht, ite_false]
+      rw [heq]
+      show ((ω 0 : Fin 2) : ℝ) ∈ Set.Icc (0 : ℝ) 1
+      have hle : (ω 0).val ≤ 1 := by
+        have h := (ω 0).isLt
+        omega
+      refine ⟨by positivity, by exact_mod_cast hle⟩
+  have hwpast : ∀ t, Measurable[pastSigma (fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) t]
+      ((fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t) := by
+    intro t
+    by_cases ht : t = 0
+    · subst ht
+      rw [hw0]
+      exact measurable_const
+    · have h1t : 1 ≤ t := by omega
+      have hcast : Measurable (fun z : Fin 2 => (z : ℝ)) := measurable_of_finite _
+      have h0 : Measurable[pastSigma (fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) 1]
+          (fun ω : ℕ → Fin 2 => ((ω 0 : Fin 2) : ℝ)) :=
+        hcast.comp (measurable_past_of_lt
+          (Z := fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) (show (0 : ℕ) < 1 from zero_lt_one))
+      have hmono := h0.mono (pastSigma_mono
+        (Z := fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) h1t) le_rfl
+      have heq : (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t
+          = fun ω : ℕ → Fin 2 => ((ω 0 : Fin 2) : ℝ) := by
+        funext ω
+        simp only [ht, ite_false]
+      rw [heq]
+      exact hmono
+  have hreg : ∀ ω : ℕ → Fin 2, ∑ t ∈ Finset.range 2,
+      ((fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2)
+          ((fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t ω)
+          ((fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) t ω)
+        - (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) 0
+          ((fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) t ω)) ≤ 1 := by
+    intro ω
+    rw [Finset.sum_range_succ, Finset.sum_range_one]
+    simp only [ite_true, one_ne_zero, ite_false]
+    rcases h2bit (ω 0) with h0 | h0 <;> rcases h2bit (ω 1) with h1 | h1 <;>
+      rw [h0, h1] <;> norm_num
+  have hbound : ∫ ω : ℕ → Fin 2, risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit
+        ((((2 : ℕ)) : ℝ)⁻¹ • ∑ t ∈ Finset.range 2,
+          (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t ω)
+        ∂bitSeq
+      ≤ risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit 0
+        + (1 : ℝ) / ((2 : ℕ) : ℝ) :=
+    integral_risk_average_le (ν := fairBit) (K := Set.Icc (0 : ℝ) 1)
+      (ℓ := fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) (M := 1)
+      (Z := fun (s : ℕ) (ω : ℕ → Fin 2) => ω s)
+      (w := fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ))
+      (u := (0 : ℝ)) (R := 1) (T := 2)
+      (convex_Icc 0 1) measurable_uncurry_quadLoss (fun z => convexOn_quadLoss z)
+      (fun w hw z => bdd_quadLoss w hw z)
+      (fun t => measurable_pi_apply t)
+      (iIndepFun_infinitePi (P := fun _ : ℕ => fairBit) (X := fun _ => id)
+        (fun _ => measurable_id))
+      (fun t => Measure.infinitePi_map_eval (fun _ : ℕ => fairBit) t)
+      hwK hwpast ⟨le_rfl, zero_le_one⟩ (by norm_num) hreg
+  have havg : ∀ ω : ℕ → Fin 2, ((((2 : ℕ)) : ℝ)⁻¹ • ∑ t ∈ Finset.range 2,
+        (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t ω)
+      = ((ω 0 : Fin 2) : ℝ) / 2 := by
+    intro ω
+    rw [Finset.sum_range_succ, Finset.sum_range_one]
+    simp only [ite_true, one_ne_zero, ite_false, smul_eq_mul, zero_add]
+    ring
+  have hR : Measurable (fun z : Fin 2 =>
+      risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit ((z : ℝ) / 2)) :=
+    measurable_of_finite _
+  have hR0 : risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit (((0 : Fin 2) : ℝ) / 2)
+      = 1 / 2 := by
+    simp only [risk, integral_fairBit]
+    norm_num
+  have hR1 : risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit (((1 : Fin 2) : ℝ) / 2)
+      = 1 / 4 := by
+    simp only [risk, integral_fairBit]
+    norm_num
+  have hLHS : (∫ ω : ℕ → Fin 2, risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit
+        ((((2 : ℕ)) : ℝ)⁻¹ • ∑ t ∈ Finset.range 2,
+          (fun (t : ℕ) (ω : ℕ → Fin 2) => if t = 0 then (0 : ℝ) else ((ω 0 : Fin 2) : ℝ)) t ω)
+        ∂bitSeq) = 3 / 8 := by
+    simp only [havg]
+    have hmap_gen : ∀ R : Fin 2 → ℝ, Measurable R →
+        (∫ ω : ℕ → Fin 2, R (ω 0) ∂bitSeq) = ∫ z, R z ∂fairBit := by
+      intro R hRm
+      rw [← integral_map (measurable_pi_apply 0).aemeasurable hRm.aestronglyMeasurable,
+        Measure.infinitePi_map_eval (fun _ : ℕ => fairBit) 0]
+    have hmap : (∫ ω : ℕ → Fin 2, risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit
+          ((((ω 0 : Fin 2) : ℝ)) / 2) ∂bitSeq)
+        = ∫ z : Fin 2, risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit ((z : ℝ) / 2)
+          ∂fairBit :=
+      hmap_gen (fun z : Fin 2 =>
+        risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit ((z : ℝ) / 2)) hR
+    rw [hmap]
+    simp only [integral_fairBit]
+    rw [hR0, hR1]
+    norm_num
+  have hRHS : risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit 0
+      + (1 : ℝ) / ((2 : ℕ) : ℝ) = 1 := by
+    have hr0 : risk (fun (w : ℝ) (z : Fin 2) => (w - (z : ℝ)) ^ 2) fairBit 0 = 1 / 2 := by
+      simp only [risk, integral_fairBit]
+      norm_num
+    rw [hr0]
+    norm_num
+  have hfresh : (∫ ω : ℕ → Fin 2, ((((ω 0 : Fin 2) : ℝ) - ((ω 1 : Fin 2) : ℝ)) ^ 2) ∂bitSeq)
+      = 1 / 2 := by
+    have hF : Measurable (Function.uncurry
+        (fun (a : Fin 2) (z : Fin 2) => ((a : ℝ) - (z : ℝ)) ^ 2)) :=
+      measurable_of_finite _
+    have hFb : ∀ a z : Fin 2, |((a : ℝ) - (z : ℝ)) ^ 2| ≤ (1 : ℝ) := by
+      intro a z
+      fin_cases a <;> fin_cases z <;> norm_num
+    have hindep : IndepFun ((fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) 0)
+        ((fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) 1) bitSeq :=
+      (iIndepFun_infinitePi (P := fun _ : ℕ => fairBit) (X := fun _ => id)
+        (fun _ => measurable_id)).indepFun (by norm_num)
+    have hthm := integral_comp_eq_integral_integral_of_indepFun
+      (X := (fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) 0)
+      (Y := (fun (s : ℕ) (ω : ℕ → Fin 2) => ω s) 1)
+      (F := fun (a : Fin 2) (z : Fin 2) => ((a : ℝ) - (z : ℝ)) ^ 2) (M := 1)
+      (measurable_pi_apply 0) (measurable_pi_apply 1) hindep
+      (Measure.infinitePi_map_eval (fun _ : ℕ => fairBit) 1) hF hFb
+    rw [hthm]
+    have hinner : ∀ ω : ℕ → Fin 2, (∫ z : Fin 2,
+        ((((ω 0 : Fin 2) : ℝ) - (z : ℝ)) ^ 2) ∂fairBit) = 1 / 2 := by
+      intro ω
+      simp only [integral_fairBit]
+      rcases h2bit (ω 0) with h0 | h0 <;> rw [h0] <;> norm_num
+    simp only [hinner]
+    rw [integral_const, probReal_univ, one_smul]
+  have hreused : (∫ ω : ℕ → Fin 2, ((((ω 0 : Fin 2) : ℝ) - ((ω 0 : Fin 2) : ℝ)) ^ 2) ∂bitSeq)
+      = 0 := by
+    have hfun : (fun ω : ℕ → Fin 2 => ((((ω 0 : Fin 2) : ℝ) - ((ω 0 : Fin 2) : ℝ)) ^ 2))
+        = fun _ => (0 : ℝ) := by
+      funext ω
+      rw [sub_self]
+      norm_num
+    simp only [hfun]
+    rw [integral_const, probReal_univ, one_smul]
+  simp only [hLHS, hRHS] at hbound
+  exact ⟨hbound, hfresh, hreused⟩
 
 #print axioms integral_comp_eq_integral_integral_of_indepFun
 #print axioms integral_risk_average_le
