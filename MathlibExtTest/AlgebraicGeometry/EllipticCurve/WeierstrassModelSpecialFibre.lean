@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.WeierstrassModelSpecialFibre
+public import MathlibExt.Topology.KrullDimensionOne
 
 /-! Tests for `MathlibExt.AlgebraicGeometry.EllipticCurve.WeierstrassModelSpecialFibre`. -/
 
@@ -29,6 +30,22 @@ variable {R K : Type} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Fie
 example : TopologicalSpace.NoetherianSpace
     (pullback M.f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R))) : Scheme) :=
   inferInstance
+
+/-- The special fibre is irreducible, by instance search. -/
+example : IrreducibleSpace
+    (pullback M.f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R))) : Scheme) :=
+  inferInstance
+
+/-- The projection from the special fibre is a closed immersion, by instance search. -/
+example : IsClosedImmersion
+    (pullback.fst M.f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))) :=
+  inferInstance
+
+/-- A proper closed subset of the special fibre is finite. -/
+example {F : Set (pullback M.f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R))) : Scheme)}
+    (hF : IsClosed F) (hne : F ≠ Set.univ) : F.Finite :=
+  finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_le_one M.topologicalKrullDim_specialFibre.le
+    hF hne
 
 /-- The projection from the special fibre is injective on points. -/
 example : Function.Injective
