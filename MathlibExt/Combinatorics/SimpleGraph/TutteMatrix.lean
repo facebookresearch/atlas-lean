@@ -39,7 +39,7 @@ one have total degree zero (`MvPolynomial.totalDegree_zero`, `MvPolynomial.total
   for the analogous total-degree argument using Mathlib's determinant expansion.
 -/
 
-namespace Cslib.Algorithms.Lean.Matrix
+namespace SimpleGraph
 
 variable {n : ℕ} (R : Type*) [CommRing R] (G : SimpleGraph (Fin n))
 
@@ -52,9 +52,9 @@ matrix is empty.
 This uses the sign convention of Anupam Gupta, Definition 8.9 (p. 105), and allows any
 commutative ring in place of the integers in W. T. Tutte, §2 (pp. 108–109). -/
 public noncomputable def tutteMatrix :
-    _root_.Matrix (Fin n) (Fin n) (MvPolynomial {p : Fin n × Fin n // p.1 < p.2} R) := by
+    Matrix (Fin n) (Fin n) (MvPolynomial {p : Fin n × Fin n // p.1 < p.2} R) := by
   classical
-  exact _root_.Matrix.of fun i j ↦
+  exact Matrix.of fun i j ↦
     if ha : G.Adj i j then
       if h : i < j then MvPolynomial.X ⟨(i, j), h⟩
       else -MvPolynomial.X ⟨(j, i), lt_of_le_of_ne (le_of_not_gt h) ha.ne'⟩
@@ -87,8 +87,8 @@ variable (G)
 
 /-- **Skew symmetry of the Tutte matrix.** For a simple graph on `Fin n` and a commutative
 coefficient ring `R`, the transpose of its Tutte matrix equals its negative. -/
-public theorem tutteMatrix_transpose : (tutteMatrix R G).transpose = -tutteMatrix R G := by
-  refine _root_.Matrix.ext fun i j ↦ ?_
+public theorem transpose_tutteMatrix : (tutteMatrix R G).transpose = -tutteMatrix R G := by
+  refine Matrix.ext fun i j ↦ ?_
   change tutteMatrix R G j i = -tutteMatrix R G i j
   by_cases ha : G.Adj i j
   · rcases lt_or_gt_of_ne ha.ne with h | h
@@ -100,11 +100,11 @@ public theorem tutteMatrix_transpose : (tutteMatrix R G).transpose = -tutteMatri
 
 /-- **Total degree of the Tutte determinant.** For a simple graph on `Fin n` and a
 commutative coefficient ring `R`, the total degree of its Tutte determinant is at most $n$. -/
-public theorem tutteMatrix_det_totalDegree_le : (tutteMatrix R G).det.totalDegree ≤ n := by
+public theorem totalDegree_det_tutteMatrix_le : (tutteMatrix R G).det.totalDegree ≤ n := by
   have hX (s : {p : Fin n × Fin n // p.1 < p.2}) :
       (MvPolynomial.X s : MvPolynomial _ R).totalDegree ≤ 1 := by
     simpa [MvPolynomial.X] using MvPolynomial.totalDegree_monomial_le (Finsupp.single s 1) (1 : R)
-  rw [_root_.Matrix.det_apply]
+  rw [Matrix.det_apply]
   apply MvPolynomial.totalDegree_finsetSum_le
   intro σ _
   rw [Units.smul_def]
@@ -121,4 +121,4 @@ public theorem tutteMatrix_det_totalDegree_le : (tutteMatrix R G).det.totalDegre
       · simp [tutteMatrix_apply_of_not_adj R ha]
     _ = n := by simp
 
-end Cslib.Algorithms.Lean.Matrix
+end SimpleGraph
