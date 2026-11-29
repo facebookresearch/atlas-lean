@@ -11,6 +11,8 @@ Author: @toskua
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.Basic
+
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.LinearAlgebra.Contraction
 public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorQuotient
@@ -96,12 +98,15 @@ theorem finiteProjectiveHomTensor_bijective (M J U : ModuleCat.{v} R)
     rw [show I = Module.annihilator R M ⊓ Module.annihilator R J ⊓
       Module.annihilator R U from annihilator_tuple R M J U]
     exact inf_le_right
-  letI : Module S M := annihilatorQuotientModule R I M hM
-  letI : Module S J := annihilatorQuotientModule R I J hJ
-  letI : Module S U := annihilatorQuotientModule R I U hU
-  letI : IsScalarTower R S M := annihilatorQuotientTower R I M hM
-  letI : IsScalarTower R S J := annihilatorQuotientTower R I J hJ
-  letI : IsScalarTower R S U := annihilatorQuotientTower R I U hU
+  letI : Module S M := ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).module
+  letI : Module S J := ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).module
+  letI : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
+  letI : IsScalarTower R S M :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).isScalarTower
+  letI : IsScalarTower R S J :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).isScalarTower
+  letI : IsScalarTower R S U :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).isScalarTower
   letI : Small.{v} S := small_annihilatorQuotient R (M × J × U)
   letI : CategoryTheory.Projective (ModuleCat.of S M) :=
     annihilatorQuotient_projective R I M hM
