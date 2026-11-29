@@ -174,13 +174,13 @@ theorem IsKRegularSequenceOver.hasKLinearRepresentation [CommRing R] {k : ℕ} {
 /-- **A linear representation bounds the span of the $k$-kernel.** Let $R$ be a ring, $k$ a
 natural number and $f : \mathbb{N} \to R$ a sequence with a linear representation in base $k$.
 Then the $R$-span of the $k$-kernel of $f$ is contained in a finitely generated $R$-submodule of
-the sequences: the one spanned by the $r$ coordinate sequences of
-$n \mapsto M_{n_0} \cdots M_{n_{s-1}} w$ and the sequence that is $1$ at $n = 0$ and $0$
-elsewhere. -/
+the sequences. -/
 theorem HasKLinearRepresentation.exists_fg_ge_span_kKernel [Ring R] {k : ℕ} {f : ℕ → R}
     (h : HasKLinearRepresentation k f) :
     ∃ W : Submodule R (ℕ → R), W.FG ∧ Submodule.span R (kKernel k f) ≤ W := by
   obtain ⟨hk, r, v, w, M, hf⟩ := h
+  -- The witness is spanned by the coordinate sequences of the digit matrix product applied to `w`,
+  -- together with the indicator of zero for the empty digit expansion.
   let H : Fin r → ℕ → R := fun j n => (kDigitMatrixProd k M n *ᵥ w) j
   let δ : ℕ → R := fun n => if n = 0 then 1 else 0
   refine ⟨Submodule.span R (insert δ (Set.range H)),
