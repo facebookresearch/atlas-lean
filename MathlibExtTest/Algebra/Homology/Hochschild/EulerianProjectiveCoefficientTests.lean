@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.Hochschild.RationalEulerianComplex
+import MathlibExt.LinearAlgebra.TensorPower.EulerianAntisymmetrization
 import Mathlib.Algebra.Algebra.Prod
 import Mathlib.Algebra.Module.Projective
 import Mathlib.LinearAlgebra.FreeModule.Basic
@@ -44,13 +45,20 @@ local instance : SMulCommClass ℚ A ℚ where
 
 private def inclusion : ℚ →ₗ[A] A where
   toFun m := (m, 0)
-  map_add' _ _ := rfl
+  map_add' x y := by
+    apply Prod.ext
+    · rfl
+    · simp
   map_smul' a m := Prod.ext rfl (mul_zero a.2).symm
 private def projection : A →ₗ[A] ℚ where
   toFun a := a.1
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-private lemma split : projection.comp inclusion = LinearMap.id := by ext m; rfl
+private lemma split : projection.comp inclusion = LinearMap.id := by
+  apply LinearMap.ext
+  intro m
+  change (m, (0 : ℚ)).1 = m
+  rfl
 private lemma coefficient_projective : Module.Projective A ℚ :=
   Module.Projective.of_split inclusion projection split
 private lemma coefficient_not_free : ¬ Module.Free A ℚ := by
@@ -85,7 +93,8 @@ private def evaluate (i j : Fin 2) : C₂ →ₗ[ℚ] ℚ :=
       (TensorProduct.lid ℚ (TensorPower ℚ 2 A)).toLinearMap
 private lemma evaluate_word (i j : Fin 2) (m : ℚ) (a b : A) :
     evaluate i j (word m a b) = m * (entry i a * entry j b) := by
-  simp only [evaluate, word, LinearMap.comp_apply, TensorProduct.lid_tmul, map_smul,
+  simp only [evaluate, word, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    TensorProduct.lid_tmul, map_smul,
     PiTensorProduct.lift.tprod, MultilinearMap.compLinearMap_apply,
     MultilinearMap.mkPiAlgebra_apply, Fin.prod_univ_two, Fin.cons_zero, Fin.cons_succ,
     if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul]
@@ -95,14 +104,16 @@ private def boundaryCoordinate : C₁ →ₗ[ℚ] ℚ :=
       (TensorProduct.lid ℚ (TensorPower ℚ 1 A)).toLinearMap)
 private lemma boundaryCoordinate_word (m : ℚ) (a : A) :
     boundaryCoordinate (word₁ m a) = m * a.2 := by
-  simp only [boundaryCoordinate, word₁, LinearMap.comp_apply, TensorProduct.lid_tmul,
+  simp only [boundaryCoordinate, word₁, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    TensorProduct.lid_tmul,
     map_smul, PiTensorProduct.subsingletonEquiv_apply_tprod, LinearMap.snd_apply, smul_eq_mul]
 
 private lemma swap_word : S w = v := by
-  have he : (fun i : Fin 2 => (Fin.cons eL (fun _ : Fin 1 => eR)) (τ.symm i)) =
-      Fin.cons eR (fun _ : Fin 1 => eL) := by
+  have he : (fun i : Fin 2 =>
+      (Fin.cons eL (fun _ : Fin 1 => eR) : Fin 2 → A) (τ.symm i)) =
+      (Fin.cons eR (fun _ : Fin 1 => eL) : Fin 2 → A) := by
     funext i
-    fin_cases i <;> simp [τ]
+    fin_cases i <;> simp [τ, Equiv.swap_apply_def]
   simpa only [he] using TensorPower.coefficientPermutationRepresentation_tprod
     (k := ℚ) (M := ℚ) (V := A) 2 τ 1 (Fin.cons eL (fun _ : Fin 1 => eR))
 private lemma identity_ne_swap : (1 : Equiv.Perm (Fin 2)) ≠ τ := by
@@ -119,9 +130,10 @@ private lemma rational_single (σ : Equiv.Perm (Fin 2)) (c : ℚ) :
     TensorPower.coefficientRationalPermutationAction (k := ℚ) (M := ℚ) (V := A) 2
         (MonoidAlgebra.single σ c) =
       c • TensorPower.coefficientPermutationRepresentation (k := ℚ) (M := ℚ) (V := A) 2 σ := by
-  rw [TensorPower.coefficientRationalPermutationAction, RingHom.comp_apply,
-    MonoidAlgebra.mapRingHom_single, TensorPower.coefficientPermutationGroupAlgebraAction_single]
-  rfl
+  simpa only [algebraMap_self, RingHom.id_apply] using
+    TensorPower.coefficientRationalPermutationAction_single
+      (k := ℚ) (M := ℚ) (V := A) 2 σ c
+
 private lemma top_word : P 2 w = (1 / 2 : ℚ) • (w - v) := by
   classical
   have hs : τ.sign = (-1 : ℤˣ) := Equiv.Perm.sign_swap (by decide : (0 : Fin 2) ≠ 1)
@@ -196,8 +208,10 @@ private lemma boundary_pair (m : ℚ) (a b : A) :
   change ((ModuleCat.Algebra.Hochschild.chainComplex ℚ A ℚ).d 2 1).hom (word m a b) = _
   rw [ModuleCat.Algebra.Hochschild.chainComplex_d]
   have h := ModuleCat.Algebra.Hochschild.boundary_tprod ℚ A ℚ 1 m t
-  norm_num only [Fin.sum_univ_succ, Fin.sum_univ_two, Fin.val_zero, Fin.val_succ,
-    hfirst, hmiddle, hend, pow_zero, pow_one, one_smul, neg_one_smul] at h
+  rw [Fin.sum_univ_three] at h
+  have htwo : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
+  simp only [hfirst, hmiddle, hend, Fin.val_zero, Fin.val_one,
+    pow_zero, pow_one, htwo, one_smul, neg_one_smul] at h
   simpa only [sub_eq_add_neg] using h
 private lemma boundary_word : d w = word₁ 1 eR := by
   rw [boundary_pair]
@@ -205,7 +219,9 @@ private lemma boundary_word : d w = word₁ 1 eR := by
     apply Prod.ext <;> norm_num [eL, eR]
   have hzero : word₁ 1 (0 : A) = 0 := by
     change (1 : ℚ) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (0 : Fin 1 → A) = 0
-    rw [map_zero, TensorProduct.tmul_zero]
+    have hz : PiTensorProduct.tprod ℚ (0 : Fin 1 → A) = 0 :=
+      (PiTensorProduct.tprod ℚ).map_coord_zero (0 : Fin 1) rfl
+    rw [hz, TensorProduct.tmul_zero]
   simpa only [eL, eR, Prod.fst, mul_one, hprod, mul_zero, zero_mul,
     hzero, TensorProduct.zero_tmul, sub_zero, add_zero]
 private lemma boundary_reversed : d v = word₁ 1 eR := by
@@ -214,7 +230,9 @@ private lemma boundary_reversed : d v = word₁ 1 eR := by
     apply Prod.ext <;> norm_num [eL, eR]
   have hzero : word₁ 1 (0 : A) = 0 := by
     change (1 : ℚ) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (0 : Fin 1 → A) = 0
-    rw [map_zero, TensorProduct.tmul_zero]
+    have hz : PiTensorProduct.tprod ℚ (0 : Fin 1 → A) = 0 :=
+      (PiTensorProduct.tprod ℚ).map_coord_zero (0 : Fin 1) rfl
+    rw [hz, TensorProduct.tmul_zero]
   simpa only [eL, eR, Prod.fst, mul_one, hprod, mul_zero, zero_mul,
     hzero, TensorProduct.zero_tmul, sub_self, zero_add, add_zero]
 private lemma boundary_left_value : boundaryCoordinate (d (Λ 2 w)) = (2 : ℚ) := by
@@ -239,7 +257,9 @@ example : boundaryCoordinate (Λ 1 (d w)) = (2 : ℚ) := by
     (rationalConvolutionOperator_boundary ℚ A ℚ 1 2)
   exact h.symm.trans boundary_left_value
 example : evaluate 0 1 (((rationalConvolutionChainMap ℚ A ℚ 2).f 2).hom w) = (3 : ℚ) := by
-  rw [rationalConvolutionChainMap_f, convolution_word]
+  rw [rationalConvolutionChainMap_f]
+  change evaluate 0 1 (Λ 2 w) = 3
+  rw [convolution_word]
   simp [map_smul, map_sub, evaluate_word, entry, eL, eR, smul_eq_mul]
 
 end EulerianProjectiveCoefficientTests
