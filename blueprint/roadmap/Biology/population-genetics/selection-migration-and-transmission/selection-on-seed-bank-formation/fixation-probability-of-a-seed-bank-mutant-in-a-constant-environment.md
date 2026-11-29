@@ -6,7 +6,7 @@
 
 $$dx_0=\tfrac12\,x_0(1-x_0)\,\partial^2_{x_0}\Phi_0(\mathbf x)\,dt+\frac{\sqrt{x_0(1-x_0)}}{B(1-x_0)+1}\,dW_0 ,$$
 
-where $\Phi$ is the projection along the deterministic flow onto $\Gamma$ and $W_0$ is a Brownian motion. The drift is positive, and the noise is damped by the factor $1/(B(1-x_0)+1)$.
+where $\Phi$ is the projection along the deterministic flow onto $\Gamma$ and $W_0$ is a Brownian motion. The noise is damped by the factor $1/(B(1-x_0)+1)$. For $K\in\{1,2\}$ and $b_0<1$, $\partial^2_{x_0}\Phi_0>0$ on $[0,1]$ (formulas (2.21)–(2.22) of the source), so the drift is positive on $(0,1)$. For general $K$ the source proves only the upper bound $\partial^2_{x_0}\Phi_0\le B(B(1-x_0)+2)/(B(1-x_0)+1)^3$, from (3.36) and the positive semidefiniteness of $\Theta^\Delta$; it does not establish the sign of the drift, so no positive-drift claim is made here for $K\ge3$.
 
 **Fixation bound (Theorem 2.5).** Let $T_a=\inf\{t:x_0(t)=a\}$ and
 
@@ -24,7 +24,7 @@ Since a neutral allele without seed bank started at frequency $y$ fixes with pro
 
 ## Proof idea
 
-The deterministic part of the dynamics is a strong drift that collapses the frequency vector onto $\Gamma$ in $O(1)$ generations; Katzenberger's theorem for SDEs forced onto a manifold gives the limit on $\Gamma$, with an induced drift from the curvature of $\Phi$. The positive drift does not compensate for the smaller frequency $\psi_B(y)<y$ that the seed-bank family reaches by the end of the branching phase; bounding the scale function of the limiting diffusion yields $\Psi$. In slowly or rapidly fluctuating environments the paper derives modified limits in which seed banks can be favoured.
+The deterministic part of the dynamics is a strong drift that collapses the frequency vector onto $\Gamma$ in $O(1)$ generations; Katzenberger's theorem for SDEs forced onto a manifold gives the limit on $\Gamma$, with an induced drift from the curvature of $\Phi$. Whatever its sign, the drift (bounded above via (3.36)) does not compensate for the smaller frequency $\psi_B(y)<y$ that the seed-bank family reaches by the end of the branching phase; bounding the scale function of the limiting diffusion yields $\Psi$. In slowly or rapidly fluctuating environments the paper derives modified limits in which seed banks can be favoured.
 
 ## Sources
 

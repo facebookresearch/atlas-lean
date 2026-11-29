@@ -76,7 +76,11 @@ theorem mem_orderOfConductor {f : ℕ} {x : K} :
       ∃ (m : ℤ) (y : K), y ∈ integralClosure ℤ K ∧ x = m + f * y :=
   Iff.rfl
 
-private theorem orderOfConductor_le (f : ℕ) : orderOfConductor K f ≤ integralClosure ℤ K := by
+/-- **$\mathbb{Z} + f\mathcal{O}_K$ lies in $\mathcal{O}_K$.** For a number field $K$ and a natural
+number $f$, the subalgebra $\mathbb{Z} + f\mathcal{O}_K$ (`NumberField.orderOfConductor`) is
+contained in the ring of integers $\mathcal{O}_K$ (`integralClosure ℤ K`). -/
+theorem orderOfConductor_le_integralClosure (f : ℕ) :
+    orderOfConductor K f ≤ integralClosure ℤ K := by
   rintro _ ⟨m, y, hy, rfl⟩
   exact add_mem (intCast_mem _ m) (mul_mem (natCast_mem _ f) hy)
 
@@ -112,7 +116,7 @@ K. Conrad, *The conductor ideal of an order*, Example 2.2 (p. 2): "the order
 $O = \mathbb{Z} + c\mathcal{O}_K$" for $c \in \mathbb{Z}^+$. -/
 theorem isOrder_orderOfConductor (f : ℕ) (hf : 0 < f) : IsOrder K (orderOfConductor K f) := by
   have hfK : (f : K) ≠ 0 := Nat.cast_ne_zero.mpr hf.ne'
-  refine ⟨orderOfConductor_le f, ?_⟩
+  refine ⟨orderOfConductor_le_integralClosure f, ?_⟩
   exact
     { map_units := fun y => by
         rw [isUnit_iff_ne_zero]
@@ -137,7 +141,7 @@ theorem isOrder_orderOfConductor (f : ℕ) (hf : 0 < f) : IsOrder K (orderOfCond
 $\mathbb{Z} + f\mathcal{O}_K$ with $f = 1$ (`NumberField.orderOfConductor`) is the ring of
 integers $\mathcal{O}_K$ (`integralClosure ℤ K`), as $\mathbb{Z}$-subalgebras of $K$. -/
 theorem orderOfConductor_one : orderOfConductor K 1 = integralClosure ℤ K := by
-  refine le_antisymm (orderOfConductor_le 1) fun x hx => ⟨0, x, hx, ?_⟩
+  refine le_antisymm (orderOfConductor_le_integralClosure 1) fun x hx => ⟨0, x, hx, ?_⟩
   rw [Int.cast_zero, Nat.cast_one, one_mul, zero_add]
 
 /-- If `m * t ∈ ℤ + f𝒪_K` for every `t ∈ 𝒪_K` and `[K : ℚ] ≥ 2`, then `f ∣ m`: the quotient
