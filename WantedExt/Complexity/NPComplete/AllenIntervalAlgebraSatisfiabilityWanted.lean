@@ -23,7 +23,7 @@ doi:10.1016/B978-1-4832-1447-4.50034-1. The interval algebra is that of J. F. Al
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Basic.Real.Basic
@@ -62,8 +62,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of interval variables and the assertions `(i, j, R)`, where `R`
-lists the codes of the simple relations allowed between `Iᵢ` and `Iⱼ`. -/
+/-- An instance: a number `n` and a list of assertions `(i, j, R)`, each two natural indices
+and a list `R` of natural codes, read as the simple relations allowed between `Iᵢ` and `Iⱼ`.
+The data are raw: an index need not be below `n`, and a code can be `13` or larger, although
+only `0, ..., 12` name simple relations; index bounds and legal codes belong to `WellFormed`. -/
 abbrev AllenIntervalAlgebraSatisfiabilityInstance := ℕ × List (ℕ × ℕ × List ℕ)
 
 /-- Allen's simple relation with code `r` between the intervals `[a.1, a.2]` and `[b.1, b.2]`:

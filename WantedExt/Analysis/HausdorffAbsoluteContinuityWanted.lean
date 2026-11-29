@@ -38,8 +38,8 @@ Moments*. Knill, *Some fundamental theorems in mathematics*, §115.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Analysis.HausdorffAbsoluteContinuity
 
 @[expose] public section
 
@@ -49,60 +49,54 @@ namespace Analysis.HausdorffAbsoluteContinuity
 /-!
 # Hausdorff moment problem: absolute-continuity criterion
 
-`hausdorff_absolute_continuity`: a positive probability measure `μ` on the unit
-cube is uniformly absolutely continuous with respect to Lebesgue measure iff its
-moment differences are dominated by those of Lebesgue measure. This is the third
-statement of §115 of the Knill survey (the moment realizability and positivity
-criteria are the companion lean-eval problems). The trusted helpers (`cube`,
-`monomial`, `momentOf`, `multiChoose`, `diff`, `UniformlyAbsolutelyContinuous`)
-are non-holes. Mathlib has `SignedMeasure`, finite measures, and set integrals
-but no moment-problem machinery.
+This module re-exports `hausdorff_absolute_continuity` and `UniformlyAbsolutelyContinuous`
+from `MathlibExt.Analysis.HausdorffAbsoluteContinuity`. The theorem is stated with the
+shared definitions from `MathlibExt.Analysis.HausdorffMoments`.
 
-Category-(b) candidate from §115 of the Knill survey (additional statement 2).
+The five definitions below (`cube`, `monomial`, `momentOf`, `multiChoose`, and `diff`) are
+the original lean-eval helpers. They duplicate the corresponding shared definitions and are
+not used by the re-exported theorem.
 -/
 
 open MeasureTheory
 open scoped BigOperators NNReal
 
-/-- The closed unit cube `Iᵈ = [0,1]ᵈ ⊆ ℝᵈ`. -/
+/-- **Closed unit cube.** For $d \in \mathbb{N}$, the closed unit cube $I^d = [0,1]^d$ is the
+set of points $x \in \mathbb{R}^d$ with $0 \le x_i \le 1$ for every coordinate $i$. -/
 def cube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1}
 
-/-- The monomial `xⁿ = ∏ᵢ xᵢ^{nᵢ}`. -/
+/-- **Multivariate monomial.** For a multi-index $n = (n_1, \dots, n_d) \in \mathbb{N}^d$ and a
+point $x \in \mathbb{R}^d$, the monomial $x^n$ is the real number $\prod_{i=1}^{d} x_i^{n_i}$. -/
 def monomial {d : ℕ} (n : Fin d → ℕ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ i, (x i) ^ (n i)
 
-/-- The `n`-th moment `∫_{Iᵈ} xⁿ dμ`. -/
+/-- **Moments of a measure on the unit cube.** For a measure $\mu$ on $\mathbb{R}^d$ and a
+multi-index $n \in \mathbb{N}^d$, the $n$-th moment of $\mu$ is the real number
+$\int_{I^d} x^n \, d\mu(x)$, the integral over the closed unit cube $I^d = [0,1]^d$ of the
+monomial $x^n = \prod_{i=1}^{d} x_i^{n_i}$, taken to be $0$ when the monomial is not
+$\mu$-integrable on $I^d$. -/
 noncomputable def momentOf {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (n : Fin d → ℕ) : ℝ :=
   ∫ x in cube d, monomial n x ∂μ
 
-/-- The multi-index binomial coefficient `C(n,k) = ∏ᵢ C(nᵢ, kᵢ)`. -/
+/-- **Multi-index binomial coefficient.** For multi-indices $n, k \in \mathbb{N}^d$, the
+binomial coefficient $\binom{n}{k}$ is the natural number $\prod_{i=1}^{d} \binom{n_i}{k_i}$. -/
 def multiChoose {d : ℕ} (n k : Fin d → ℕ) : ℕ := ∏ i, (n i).choose (k i)
 
-/-- The iterated backward partial difference `(Δᵏa)ₙ` in closed form. -/
+/-- **Iterated backward difference of a multi-sequence.** For a function
+$a : \mathbb{N}^d \to \mathbb{R}$ and multi-indices $k, n \in \mathbb{N}^d$,
+$$(\Delta^k a)_n = \sum_{j \le k} (-1)^{|k| - |j|} \binom{k}{j} \, a_{n - j},$$
+where $j$ runs over the multi-indices with $j_i \le k_i$ for every $i$, $|k| = \sum_i k_i$,
+$\binom{k}{j} = \prod_i \binom{k_i}{j_i}$ is the multi-index binomial coefficient, and $n - j$
+is taken coordinatewise, with $n_i - j_i$ replaced by $0$ when $j_i > n_i$.
+
+When $k \le n$ coordinatewise, $\Delta^k$ is the composite of $k_i$ applications of
+$(\Delta_i a)_n = a_{n - e_i} - a_n$ in each coordinate $i$, where $e_i$ is the $i$-th unit
+multi-index. -/
 noncomputable def diff {d : ℕ} (a : (Fin d → ℕ) → ℝ) (k n : Fin d → ℕ) : ℝ :=
   ∑ j ∈ Finset.Iic k,
     (-1 : ℝ) ^ (∑ i, (k i - j i)) * (multiChoose k j : ℝ) * a (n - j)
-
-/-- `μ` is **uniformly absolutely continuous** w.r.t. `ν`: `μ ≤ C • ν` for some
-constant `C` (an essentially-bounded Radon–Nikodym density). -/
-def UniformlyAbsolutelyContinuous {d : ℕ}
-    (μ ν : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
-  ∃ C : ℝ≥0, μ ≤ C • ν
-
-/- **Absolute continuity criterion (Hausdorff moment problem).** A positive
-probability measure `μ` on the cube is uniformly absolutely continuous w.r.t.
-Lebesgue measure iff there is `C` with `(Δᵏμ)ₙ ≤ C·(Δᵏν)ₙ` for all `k ≤ n`. -/
-/-- Source: F. Hausdorff (1921–1923); see Shohat–Tamarkin, *The Problem of Moments*.
-Knill, *Some fundamental theorems in mathematics*, §115. Via leanprover/lean-eval@38361be, problem
-`hausdorff_absolute_continuity`. -/
-public theorem_wanted hausdorff_absolute_continuity {d : ℕ}
-    (μ : Measure (EuclideanSpace ℝ (Fin d)))
-    [IsProbabilityMeasure μ] (hμ : μ ((cube d)ᶜ) = 0) :
-    UniformlyAbsolutelyContinuous μ (volume.restrict (cube d)) ↔
-      ∃ C : ℝ, ∀ k n : Fin d → ℕ, k ≤ n →
-        diff (momentOf μ) k n ≤ C * diff (momentOf (volume.restrict (cube d))) k n
 
 end Analysis.HausdorffAbsoluteContinuity
 

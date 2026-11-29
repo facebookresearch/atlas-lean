@@ -20,6 +20,11 @@ public import Mathlib.Data.Vector.Basic
 Path semantics, the executable bottom-up matrix recurrence, and its exact event counts. The
 algorithm follows CLRS, fourth edition, Section 23.2. It counts one initialization event per
 matrix cell and one transition event per `(k, i, j)` triple.
+
+## References
+
+* Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein,
+  *Introduction to Algorithms*, 4th ed., MIT Press, 2022, §23.2.
 -/
 
 @[expose] public section
@@ -28,7 +33,12 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.FloydWarshall
 
-/-- Sum the direct weights along a vertex-list path. Empty and singleton lists have weight zero. -/
+/-- **Weight of a vertex path in an extended-integer weight matrix.** Let $w$ assign to each
+ordered pair of vertices in $\{0, \dots, n-1\}$ a weight in $\mathbb{Z} \cup \{\infty\}$. The
+weight of a list of vertices $v_0, v_1, \dots, v_m$ with $m \ge 1$ is
+$w(v_0, v_1) + w(v_1, v_2) + \cdots + w(v_{m-1}, v_m)$, computed in $\mathbb{Z} \cup \{\infty\}$
+where adding $\infty$ gives $\infty$. The empty list and every single-vertex list have
+weight $0$. -/
 def pathWeight {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     List (Fin n) → WithTop Int
   | [] => 0
@@ -36,16 +46,30 @@ def pathWeight {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
   | source :: target :: rest =>
       weight source target + pathWeight weight (target :: rest)
 
-/-- A nonempty vertex list with the given endpoints and a finite weight on every edge. -/
+/-- **Finite-weight vertex path in a weight matrix.** Let $w$ assign to each ordered pair of
+vertices in $\{0, \dots, n-1\}$ a weight in $\mathbb{Z} \cup \{\infty\}$, and let $s$ and $t$ be
+vertices. A list of vertices $p$ is a weighted path from $s$ to $t$ when $p$ is nonempty, its
+first entry is $s$, its last entry is $t$, and $w(u, v) \ne \infty$ for every pair of consecutive
+entries $u, v$ of $p$. -/
 def IsWeightedPath {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     (source target : Fin n) (path : List (Fin n)) : Prop :=
   path.IsChainFromTo (fun left right => weight left right ≠ ⊤) source target
 
-/-- Every intermediate vertex in the path has value strictly below `k`. -/
+/-- **Intermediate vertices below a bound.** For a natural number $k$, a list of vertices in
+$\{0, \dots, n - 1\}$ has all its intermediate vertices below $k$ when every entry of the list
+other than its first and its last is less than $k$. -/
 def InternalVerticesBelow {n : Nat} (k : Nat) (path : List (Fin n)) : Prop :=
   ∀ vertex ∈ path.tail.dropLast, vertex.val < k
 
-/-- `distance` is the minimum weight of paths whose intermediate vertices are below `k`. -/
+/-- **Stage-$k$ shortest-path weight.** Let $w$ assign to each ordered pair of vertices in
+$\{0, \dots, n-1\}$ a weight in $\mathbb{Z} \cup \{\infty\}$, let $k$ be a natural number, let
+$s$ and $t$ be vertices and let $d \in \mathbb{Z} \cup \{\infty\}$. A weighted path from $s$ to
+$t$ is a nonempty list of vertices that starts at $s$, ends at $t$ and has $w(u, v) \ne \infty$
+for every pair of consecutive vertices $u, v$; its weight is the sum of these values $w(u, v)$,
+and its intermediate vertices are all its entries except the first and the last. Then $d$ is the
+stage-$k$ shortest-path weight from $s$ to $t$ when $d$ is at most the weight of every weighted
+path from $s$ to $t$ whose intermediate vertices are all less than $k$, and either $d = \infty$ or
+some such path has weight exactly $d$. -/
 def IsStageShortestPathWeight {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     (k : Nat) (source target : Fin n) (distance : WithTop Int) : Prop :=
   (∀ path, IsWeightedPath weight source target path → InternalVerticesBelow k path →
@@ -53,21 +77,71 @@ def IsStageShortestPathWeight {n : Nat} (weight : Fin n → Fin n → WithTop In
   (distance = ⊤ ∨ ∃ path, IsWeightedPath weight source target path ∧
     InternalVerticesBelow k path ∧ pathWeight weight path = distance)
 
-/-- A closed, nonempty, simple vertex-list path of negative weight. -/
+/-- **Negative cycles.** For an $n \times n$ matrix $w$ of weights in $\mathbb{Z} \cup \{+\infty\}$,
+a list of vertices $v_0, \dots, v_m$ is a negative cycle when $m \ge 1$, $v_m = v_0$, every
+weight $w_{v_i v_{i+1}}$ with $i < m$ is finite, the vertices $v_0, \dots, v_{m-1}$ are
+pairwise distinct, and the path weight $\sum_{i < m} w_{v_i v_{i+1}}$ is negative. -/
 def IsNegativeCycle {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     (cycle : List (Fin n)) : Prop :=
   ∃ base, IsWeightedPath weight base base cycle ∧ 2 ≤ cycle.length ∧
     cycle.dropLast.Nodup ∧ pathWeight weight cycle < 0
 
-/-- The direct-weight matrix contains a negative cycle. -/
+/-- **Matrices with a negative cycle.** An $n \times n$ matrix $w$ of weights in
+$\mathbb{Z} \cup \{+\infty\}$ has a negative cycle when some list of vertices is a negative
+cycle for $w$. -/
 def HasNegativeCycle {n : Nat} (weight : Fin n → Fin n → WithTop Int) : Prop :=
   ∃ cycle, IsNegativeCycle weight cycle
 
-/-- The direct-weight matrix contains no negative cycle. -/
+/-- **Weight matrices without negative cycles.** Let $w$ assign to each ordered pair of vertices
+in $\{0, \dots, n-1\}$ a weight in $\mathbb{Z} \cup \{\infty\}$. Then $w$ has no negative cycle
+when there is no list of vertices $v_0, v_1, \dots, v_m$ with $m \ge 1$ such that $v_m = v_0$,
+the vertices $v_0, \dots, v_{m-1}$ are pairwise distinct, $w(v_{i-1}, v_i) \ne \infty$ for
+$1 \le i \le m$, and $w(v_0, v_1) + \cdots + w(v_{m-1}, v_m) < 0$. -/
 def NoNegativeCycle {n : Nat} (weight : Fin n → Fin n → WithTop Int) : Prop :=
   ¬HasNegativeCycle weight
 
-/-- Separate initialization and min-plus transition event counts. -/
+/-- **Chain characterization of a weighted path.** A list is a weighted path from $s$ to $t$
+precisely when it is a chain from $s$ to $t$ along edges of finite weight. -/
+theorem isWeightedPath_iff {n : Nat} {weight : Fin n → Fin n → WithTop Int}
+    {s t : Fin n} {p : List (Fin n)} :
+    IsWeightedPath weight s t p ↔ p.IsChainFromTo (fun u v => weight u v ≠ ⊤) s t :=
+  Iff.rfl
+
+/-- **Weight of a three-vertex sequence.** The weight of $[u,v,z]$ is the sum of the
+weights of $(u,v)$ and $(v,z)$, whether or not the weights are finite. -/
+theorem pathWeight_triple {n : Nat} (weight : Fin n → Fin n → WithTop Int) (u v z : Fin n) :
+    pathWeight weight [u, v, z] = weight u v + weight v z := by
+  simp [pathWeight]
+
+/-- **Full-stage shortest-path characterization.** At stage $n$ on `Fin n` there is no
+restriction on intermediate vertices. A distance $d$ is a full-stage shortest-path weight if
+and only if it is a lower bound for all weighted paths with the given endpoints and either is
+infinite or is attained by such a path. -/
+theorem isStageShortestPathWeight_full_iff {n : Nat} {weight : Fin n → Fin n → WithTop Int}
+    {s t : Fin n} {d : WithTop Int} :
+    IsStageShortestPathWeight weight n s t d ↔
+      (∀ p, IsWeightedPath weight s t p → d ≤ pathWeight weight p) ∧
+      (d = ⊤ ∨ ∃ p, IsWeightedPath weight s t p ∧ pathWeight weight p = d) := by
+  have unbounded (p : List (Fin n)) : InternalVerticesBelow n p := fun v _ => v.isLt
+  constructor
+  · rintro ⟨hlower, htop | ⟨p, hp, _, hd⟩⟩
+    · exact ⟨fun p hp => hlower p hp (unbounded p), Or.inl htop⟩
+    · exact ⟨fun p hp => hlower p hp (unbounded p), Or.inr ⟨p, hp, hd⟩⟩
+  · rintro ⟨hlower, htop | ⟨p, hp, hd⟩⟩
+    · exact ⟨fun p hp _ => hlower p hp, Or.inl htop⟩
+    · exact ⟨fun p hp _ => hlower p hp, Or.inr ⟨p, hp, unbounded p, hd⟩⟩
+
+/-- **A negative cycle is a nontrivial closed path.** Every negative cycle has a base vertex
+from which it is a weighted path back to that same vertex with at least two list entries. -/
+theorem IsNegativeCycle.exists_closed_path {n : Nat} {weight : Fin n → Fin n → WithTop Int}
+    {p : List (Fin n)} (h : IsNegativeCycle weight p) :
+    ∃ v, IsWeightedPath weight v v p ∧ 2 ≤ p.length := by
+  obtain ⟨v, hp, hlen, _, _⟩ := h
+  exact ⟨v, hp, hlen⟩
+
+/-- **Floyd–Warshall cost record.** A cost record for the Floyd–Warshall algorithm is a pair of
+natural numbers: the number of initialization events (input matrix cells copied into the initial
+distance table) and the number of min-plus transition events (table entries updated). -/
 structure Cost where
   /-- Input matrix cells copied and diagonal-normalized. -/
   initializations : Nat
@@ -80,10 +154,17 @@ instance : Zero Cost := ⟨⟨0, 0⟩⟩
 instance : Add Cost := ⟨fun left right =>
   ⟨left.initializations + right.initializations, left.transitions + right.transitions⟩⟩
 
-/-- The sum of both abstract event counts. -/
+/-- **Total Floyd–Warshall cost.** The total of a Floyd–Warshall cost record is its number of
+initialization events plus its number of min-plus transition events. -/
 def Cost.total (cost : Cost) : Nat := cost.initializations + cost.transitions
 
-/-- Compute the all-pairs distance matrix by the bottom-up Floyd-Warshall recurrence. -/
+/-- **Floyd–Warshall algorithm.** Given an $n \times n$ matrix $w$ of weights in
+$\mathbb{Z} \cup \{+\infty\}$ indexed by the vertices $0, \dots, n - 1$, the Floyd–Warshall
+algorithm starts from the table with $d^{(0)}_{ii} = \min(w_{ii}, 0)$ and $d^{(0)}_{ij} = w_{ij}$
+for $i \ne j$, and for $k = 0, \dots, n - 1$ computes the table
+$d^{(k+1)}_{ij} = \min\bigl(d^{(k)}_{ij}, d^{(k)}_{ik} + d^{(k)}_{kj}\bigr)$. It returns the
+matrix $d^{(n)}$ together with its cost: one initialization event for each entry of $d^{(0)}$
+and one transition event for each entry of each table $d^{(k+1)}$. -/
 @[no_expose]
 def floydWarshall {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     TimeM Cost (Fin n → Fin n → WithTop Int) :=
@@ -132,7 +213,9 @@ def floydWarshall {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     let final ← runStages initial n (by omega)
     pure fun i j => tableGet final i j
 
-/-- Report whether an extended-integer matrix has a negative diagonal entry. -/
+/-- **Negative-diagonal test.** For an $n \times n$ matrix $d$ with entries in
+$\mathbb{Z} \cup \{+\infty\}$, the negative-diagonal test on $d$ is the Boolean value that is
+true exactly when $d_{vv} < 0$ for some vertex $v$. -/
 def hasNegativeDiagonal {n : Nat} (distance : Fin n → Fin n → WithTop Int) : Bool :=
   (List.finRange n).any fun vertex => decide (distance vertex vertex < 0)
 
@@ -259,7 +342,9 @@ private lemma runStages_transitions {n : Nat}
       rw [ih (by omega), buildStage_transitions]
       simp [Nat.succ_mul, pow_two]
 
-/-- Floyd-Warshall initializes exactly one cell for each ordered vertex pair. -/
+/-- **Initialization count of Floyd–Warshall.** For every $n$ and every $n \times n$ matrix of
+weights in $\mathbb{Z} \cup \{+\infty\}$, the Floyd–Warshall algorithm performs exactly $n^2$
+initialization events, one for each ordered pair of vertices. -/
 theorem floydWarshall_initializations {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     (floydWarshall weight).time.initializations = n ^ 2 := by
   simp only [floydWarshall, TimeM.time_bind, TimeM.time_pure, add_initializations,
@@ -267,7 +352,9 @@ theorem floydWarshall_initializations {n : Nat} (weight : Fin n → Fin n → Wi
   rw [buildInitial_initializations, runStages_initializations]
   simp [pow_two]
 
-/-- Floyd-Warshall executes exactly one transition for each `(k, i, j)` triple. -/
+/-- **Transition count of Floyd–Warshall.** For every $n$ and every $n \times n$ matrix of weights
+in $\mathbb{Z} \cup \{+\infty\}$, the Floyd–Warshall algorithm performs exactly $n^3$ min-plus
+transition events, one for each triple $(k, i, j)$ of vertices. -/
 theorem floydWarshall_transitions {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     (floydWarshall weight).time.transitions = n ^ 3 := by
   simp only [floydWarshall, TimeM.time_bind, TimeM.time_pure, add_transitions,
@@ -275,12 +362,16 @@ theorem floydWarshall_transitions {n : Nat} (weight : Fin n → Fin n → WithTo
   rw [buildInitial_transitions, runStages_transitions]
   simp [pow_succ, Nat.mul_assoc]
 
-/-- The total abstract event count is `n^2 + n^3`. -/
+/-- **Floyd–Warshall performs $n^2 + n^3$ steps.** For every $n$ and every $n \times n$ matrix of
+weights in $\mathbb{Z} \cup \{+\infty\}$, the total number of events counted by the Floyd–Warshall
+algorithm, initialization events plus min-plus transition events, is exactly $n^2 + n^3$. -/
 theorem floydWarshall_time {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     (floydWarshall weight).time.total = n ^ 2 + n ^ 3 := by
   rw [Cost.total, floydWarshall_initializations, floydWarshall_transitions]
 
-/-- The Boolean detector is true exactly when some diagonal entry is negative. -/
+/-- **Characterization of the negative-diagonal test.** For every $n \times n$ matrix $d$ with
+entries in $\mathbb{Z} \cup \{+\infty\}$, the negative-diagonal test on $d$ returns true if and
+only if $d_{vv} < 0$ for some vertex $v$. -/
 theorem hasNegativeDiagonal_eq_true_iff {n : Nat}
     (distance : Fin n → Fin n → WithTop Int) :
     hasNegativeDiagonal distance = true ↔ ∃ vertex, distance vertex vertex < 0 := by

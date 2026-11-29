@@ -24,33 +24,137 @@ namespace MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 /-! # Max-flow min-cut theorem
 
 Proves the finite directed max-flow min-cut theorem with explicit definitions of
-feasible flow, conservation, flow value, and cut capacity.
+feasible flow, conservation, flow value, and cut capacity. For symmetric real capacities,
+the cut identities also support maximum adjacency in undirected graphs; the monotonicity
+of the singleton deficit additionally assumes nonnegative capacities.
+
+## References
+
+* L. R. Ford, Jr. and D. R. Fulkerson, *Maximal Flow Through a Network*, Canadian Journal of
+  Mathematics 8 (1956), 399–404, Theorem 1 (p. 400).
+* Mechthild Stoer and Frank Wagner, *A Simple Min-Cut Algorithm*, Journal of the ACM 44(4)
+  (1997), 585–591, §2, `MinimumCutPhase`, for the total weight from a vertex to a set.
 -/
 
-/-- A feasible flow respects  `0 ≤ f ≤ cap` and conserves flow at interior vertices. -/
+/-- **Feasible flow.** Let $V$ be a finite set, $c : V \times V \to \mathbb{R}$ a capacity
+function and $s, t \in V$. A function $f : V \times V \to \mathbb{R}$ is a feasible $s$-$t$ flow
+for $c$ if $0 \le f(u, v) \le c(u, v)$ for all $u, v \in V$ and $f$ is conserved at every vertex
+$v \ne s, t$, that is, $\sum_{u \in V} f(u, v) = \sum_{w \in V} f(v, w)$. -/
 def IsFeasibleFlow {V : Type*} [Fintype V] [DecidableEq V]
     (cap : V → V → ℝ) (s t : V) (f : V → V → ℝ) : Prop :=
   (∀ u v, 0 ≤ f u v) ∧
   (∀ u v, f u v ≤ cap u v) ∧
   (∀ v, v ≠ s → v ≠ t → ∑ u : V, f u v = ∑ w : V, f v w)
 
-/-- Net outflow from the source `s`; the flow value. -/
+/-- **Flow value.** For a finite set $V$, a vertex $s \in V$ and a function
+$f : V \times V \to \mathbb{R}$, the value of $f$ is its net outflow from the source $s$,
+$\sum_{v \in V} f(s, v) - \sum_{u \in V} f(u, s)$. -/
 def flowValue {V : Type*} [Fintype V] [DecidableEq V]
     (s : V) (f : V → V → ℝ) : ℝ :=
   (∑ v : V, f s v) - ∑ u : V, f u s
 
-/-- An `s-t` cut is a vertex set `S` with `s ∈ S`, `t ∉ S`. -/
+/-- **Source–sink cut.** For a finite set $V$ and vertices $s, t \in V$, an $s$-$t$ cut is a
+subset $S \subseteq V$ with $s \in S$ and $t \notin S$. -/
 def IsSTCut {V : Type*} [Fintype V] [DecidableEq V]
     (s t : V) (S : Finset V) : Prop :=
   s ∈ S ∧ t ∉ S
 
-/-- Capacity of cut `S`: sum of capacities of arcs leaving `S`. -/
+/-- **Cut capacity.** Let $V$ be a finite set and $c : V \times V \to \mathbb{R}$ a capacity
+function. The capacity of a subset $S \subseteq V$ is the total capacity of the arcs leaving $S$,
+$\sum_{u \in S} \sum_{v \in V \setminus S} c(u, v)$. -/
 def cutCapacity {V : Type*} [Fintype V] [DecidableEq V]
     (cap : V → V → ℝ) (S : Finset V) : ℝ :=
   ∑ u ∈ S, ∑ v ∈ (Finset.univ : Finset V) \ S, cap u v
 
-/-- Flow across a cut: for any flow conserved at interior vertices (no sign or capacity
-condition), the flow value equals forward minus backward flow. -/
+section
+
+open Finset
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- **Capacity of a singleton cut.** For a finite vertex type `V` with decidable equality,
+any real capacity function `w : V → V → ℝ`, and a vertex `x`, the capacity of `{x}` is the
+sum of the capacities of the arcs from `x` to every vertex other than `x`. -/
+theorem cutCapacity_singleton (w : V → V → ℝ) (x : V) :
+    cutCapacity w {x} = ∑ v ∈ univ \ {x}, w x v := by
+  simp only [cutCapacity, sum_singleton]
+
+/-- **Complementary cuts of a symmetric capacity function.** For a finite vertex type `V`
+with decidable equality, if the real capacities satisfy `w u v = w v u` for every pair of
+vertices, the cut capacity of any subset `S` equals that of its complement. The weights
+need not be nonnegative. -/
+theorem cutCapacity_compl_of_symmetric {w : V → V → ℝ}
+    (hsym : ∀ u v, w u v = w v u) (S : Finset V) :
+    cutCapacity w S = cutCapacity w (univ \ S) := by
+  simp only [cutCapacity, sdiff_sdiff_self_left, univ_inter]
+  calc
+    (∑ u ∈ S, ∑ v ∈ univ \ S, w u v) = ∑ v ∈ univ \ S, ∑ u ∈ S, w u v := sum_comm
+    _ = ∑ v ∈ univ \ S, ∑ u ∈ S, w v u :=
+      sum_congr rfl fun v _ => sum_congr rfl fun u _ => hsym u v
+
+/-- **Cut capacity of an insertion minus the singleton cut.** Let `V` be a finite type with
+decidable equality, `w : V → V → ℝ` a symmetric real capacity function, `S` a subset of `V`,
+and `x ∉ S`. The capacity of `S ∪ {x}` minus that of `{x}` is the capacity of `S` minus twice
+the total weight from `x` to `S`. Signed weights are allowed. -/
+theorem cutCapacity_insert_sub_singleton {w : V → V → ℝ}
+    (hsym : ∀ u v, w u v = w v u) {S : Finset V} {x : V} (hx : x ∉ S) :
+    cutCapacity w (insert x S) - cutCapacity w {x} =
+      cutCapacity w S - 2 * ∑ v ∈ S, w x v := by
+  let C := univ \ insert x S
+  have hxC : x ∉ C := by simp [C]
+  have hS : univ \ S = insert x C := by
+    ext v
+    by_cases hv : v = x
+    · subst v
+      simp [hx]
+    · simp [C, hv]
+  have hX : univ \ {x} = S ∪ C := by
+    ext v
+    by_cases hv : v = x
+    · subst v
+      simp [hx, hxC]
+    · by_cases hmem : v ∈ S <;> simp [C, hv, hmem]
+  have hdisj : Disjoint S C := disjoint_left.mpr fun v hv => by simp [C, hv]
+  calc
+    cutCapacity w (insert x S) - cutCapacity w {x} =
+        (∑ v ∈ C, w x v) + (∑ u ∈ S, ∑ v ∈ C, w u v) -
+          ((∑ v ∈ S, w x v) + ∑ v ∈ C, w x v) := by
+      rw [cutCapacity_singleton, hX, sum_union hdisj]
+      simp only [cutCapacity, sum_insert hx]
+      rfl
+    _ = cutCapacity w S - 2 * ∑ v ∈ S, w x v := by
+      rw [cutCapacity, hS]
+      simp_rw [sum_insert hxC]
+      rw [sum_add_distrib]
+      have hswap : (∑ v ∈ S, w v x) = ∑ v ∈ S, w x v :=
+        sum_congr rfl fun v _ => hsym v x
+      rw [hswap]
+      linarith only
+
+/-- **The singleton deficit of a cut is monotone.** Let `V` be a finite vertex type with
+decidable equality and `w : V → V → ℝ` a symmetric capacity function with nonnegative entries.
+For every `x : V`, the sum of the capacities of `S` and `{x}` minus the capacity of `S ∪ {x}`
+is monotone under inclusion on subsets `S` not containing `x`. -/
+theorem cutCapacity_singleton_deficit_mono {w : V → V → ℝ}
+    (hsym : ∀ u v, w u v = w v u) (hw : ∀ u v, 0 ≤ w u v) (x : V) :
+    MonotoneOn (fun S : Finset V =>
+      cutCapacity w S + cutCapacity w {x} - cutCapacity w (insert x S)) {S | x ∉ S} := by
+  intro S hxS T hxT hST
+  have hsum : (∑ v ∈ S, w x v) ≤ ∑ v ∈ T, w x v :=
+    sum_le_sum_of_subset_of_nonneg hST fun v _ _ => hw x v
+  linarith only [cutCapacity_insert_sub_singleton hsym hxS,
+    cutCapacity_insert_sub_singleton hsym hxT, hsum]
+
+end
+
+/-- **Flow across a cut.** Let $V$ be a finite set, $s, t \in V$, and
+$f : V \times V \to \mathbb{R}$ a function conserved at every vertex $v \ne s, t$, that is,
+$\sum_{u \in V} f(u, v) = \sum_{w \in V} f(v, w)$; no sign or capacity condition is imposed. Then
+for every subset $S \subseteq V$ with $s \in S$ and $t \notin S$, the flow value
+$\sum_{v \in V} f(s, v) - \sum_{u \in V} f(u, s)$ of $f$ equals
+$\sum_{u \in S} \sum_{v \in V \setminus S} f(u, v) -
+\sum_{u \in S} \sum_{v \in V \setminus S} f(v, u)$, the flow leaving $S$ minus the flow
+entering $S$. -/
 theorem cutFlow_eq {V : Type*} [Fintype V] [DecidableEq V]
     (s t : V) (f : V → V → ℝ)
     (hcons : ∀ v, v ≠ s → v ≠ t → ∑ u : V, f u v = ∑ w : V, f v w)
@@ -91,7 +195,9 @@ theorem cutFlow_eq {V : Type*} [Fintype V] [DecidableEq V]
   rw [hexpand, hSS, add_sub_add_left_eq_sub] at hsum
   exact hsum.symm
 
-/-- Weak duality: any feasible flow value is at most any s-t cut capacity. -/
+/-- **Weak duality for flows and cuts.** Let $V$ be a finite set, $c : V \times V \to \mathbb{R}$
+a capacity function and $s, t \in V$. If $f$ is a feasible $s$-$t$ flow for $c$ and $S$ is an
+$s$-$t$ cut, then the flow value of $f$ is at most the capacity of $S$ for $c$. -/
 theorem flowValue_le_cutCapacity {V : Type*} [Fintype V] [DecidableEq V]
     (cap : V → V → ℝ) (s t : V) (f : V → V → ℝ)
     (hf : IsFeasibleFlow cap s t f) (S : Finset V) (hS : IsSTCut s t S) :
@@ -622,11 +728,17 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
   exact ⟨f', ⟨h0', hle', hcons'⟩, hval⟩
 
 /--
-The maximum value of a feasible s-t flow equals the minimum capacity of an s-t cut.
-Source: L. R. Ford and D. R. Fulkerson, Canad. J. Math. 8 (1956), 399-404, DOI
-10.4153/CJM-1956-045-5.
+**Max-flow min-cut theorem.** Let $V$ be a finite set, $c : V \times V \to \mathbb{R}$ a capacity
+function with $c(u, v) \ge 0$ for all $u, v \in V$, and $s, t \in V$ with $s \ne t$. Then there is
+a feasible $s$-$t$ flow $f$ for $c$ whose value is at least the value of every feasible $s$-$t$
+flow for $c$ and at most the capacity of every $s$-$t$ cut, and there is an $s$-$t$ cut whose
+capacity equals the value of $f$. In other words, the maximum value of a feasible $s$-$t$ flow
+equals the minimum capacity of an $s$-$t$ cut.
 
 Proves `Wanted` entry `max_flow_min_cut`.
+
+Source: L. R. Ford and D. R. Fulkerson, Canad. J. Math. 8 (1956), 399-404, DOI
+10.4153/CJM-1956-045-5.
 -/
 theorem max_flow_min_cut
     {V : Type*} [Fintype V] [DecidableEq V]

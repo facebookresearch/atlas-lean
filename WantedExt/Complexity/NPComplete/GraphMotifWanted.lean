@@ -20,7 +20,7 @@ networks", IEEE/ACM Transactions on Computational Biology and Bioinformatics 3(4
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Multiset.MapFold
@@ -57,7 +57,11 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: vertex count `n` (vertices `0, …, n - 1`), edge list, the colors of the
-vertices in order, and the motif `M` as a list. -/
+vertices in order, and the motif `M` as a list. The raw type is any such tuple: the edge list may
+repeat an edge in either orientation, list a loop or an endpoint `≥ n`, and the color list may
+have any length (`color` reads a missing color as `0`); `WellFormed` asks for a simple edge list
+on `Fin n` and exactly one color per vertex. The motif is any list of colors, read as a
+multiset. -/
 abbrev GraphMotifInstance := ℕ × List (ℕ × ℕ) × List ℕ × List ℕ
 
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/

@@ -133,8 +133,9 @@ private lemma choose_ne_zero {n₁ : ℕ} (h : n₁ ≤ Fintype.card ι) :
     ((Fintype.card ι).choose n₁ : ℝ) ≠ 0 := by
   exact_mod_cast (Nat.choose_pos h).ne'
 
-/-- Number of treated sets containing a given unit. -/
-private lemma sum_powersetCard_ite_mem [DecidableEq ι] (n₁ : ℕ) (i : ι) :
+/-- The number of `n₁`-element subsets of `ι` containing `i`, times `Fintype.card ι`, is
+`(Fintype.card ι).choose n₁ * n₁`. -/
+lemma sum_powersetCard_ite_mem [DecidableEq ι] (n₁ : ℕ) (i : ι) :
     (∑ S ∈ univ.powersetCard n₁, (if i ∈ S then (1 : ℝ) else 0)) * (Fintype.card ι) =
       (Fintype.card ι).choose n₁ * n₁ := by
   rw [sum_boole]
@@ -508,8 +509,10 @@ variable {Ω β γ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 noncomputable def observed (T : Set Ω) (Y₀ Y₁ : Ω → ℝ) : Ω → ℝ :=
   T.indicator Y₁ + Tᶜ.indicator Y₀
 
-/-- The propensity of the event `T` given `W = w`, `P(T ∩ {W = w}) / P(W = w)`. Meaningful for
-`P(W = w) > 0`; it is `0` (a junk value) when `P(W = w) = 0`. -/
+/-- The propensity of the event `T` given `W = w`, `P(T ∩ {W = w}) / P(W = w)`, a ratio of
+real-valued measures (`μ.real` is `0` on a set of infinite measure). It is the probability of
+`T` given `W = w` only when the fibre `{W = w}` is measurable with positive finite mass; it is
+`0` (a junk value) when `P(W = w) = 0`. -/
 noncomputable def propensity (μ : Measure Ω) (T : Set Ω) (W : Ω → β) (w : β) : ℝ :=
   μ.real (T ∩ W ⁻¹' {w}) / μ.real (W ⁻¹' {w})
 
