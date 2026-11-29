@@ -13,6 +13,7 @@ import MathlibExt.AlgebraicGeometry.Sites.FieldFiniteEtaleBasis
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.FieldTheory.Galois.Basic
+import Mathlib.RingTheory.FinitePresentation
 meta import Mathlib.Tactic.NormNum
 
 /-!
@@ -37,7 +38,8 @@ private instance : Algebra.IsQuadraticExtension ℝ ℂ where
 private instance : IsGalois ℝ ℂ := inferInstance
 private instance : Algebra.Etale ℝ ℂ where
   formallyEtale := Algebra.FormallyEtale.of_isSeparable ℝ ℂ
-  finitePresentation := inferInstance
+  finitePresentation :=
+    (Algebra.FinitePresentation.of_finiteType (R := ℝ) (A := ℂ)).mp inferInstance
 private abbrev conjugation : Gal(ℂ/ℝ) := Complex.conjAe
 private def unitI : ℂˣ := Units.mk0 Complex.I Complex.I_ne_zero
 private def x : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ := GaloisUnits.up ℝ ℂ unitI
