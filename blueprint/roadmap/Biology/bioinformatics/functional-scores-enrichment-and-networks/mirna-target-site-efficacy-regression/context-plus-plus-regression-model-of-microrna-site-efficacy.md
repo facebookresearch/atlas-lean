@@ -6,8 +6,8 @@ $x_1(u), \dots, x_p(u)$ be its features (for example local AU content, minimum d
 3'-UTR end, 3'-supplementary pairing, predicted seed-pairing stability, target-site abundance,
 3'-UTR and ORF lengths, predicted structural accessibility, numbers of offset-6mer and ORF 8mer
 sites, site conservation and identities of key nucleotides). Features with skewed distributions
-enter on the $\log_{10}$ scale: the 3'-UTR and ORF lengths, the minimum distance to a 3'-UTR end and
-the predicted structural accessibility are replaced by their base-10 logarithms (Table 1) before
+enter on the $\log_{10}$ scale: the 3'-UTR and ORF lengths, the minimum distance to a 3'-UTR end,
+the predicted structural accessibility and the 3'-UTR target-site abundance (Table 3) are replaced by their base-10 logarithms (Table 1) before
 scaling. Each continuous feature, so transformed, is then mapped to a comparable scale by trimmed
 min-max normalization,
 
@@ -20,7 +20,7 @@ above by a site-type cap,
 
 $$s(u) \;=\; \min\Bigl(\beta^{(\tau)}_0 + \sum_{\ell=1}^{p} \beta^{(\tau)}_\ell\, \tilde x_\ell(u),\ c_\tau\Bigr),$$
 
-with $c_\tau = -0.03, -0.02, -0.01, 0$ for $\tau = $ 8mer, 7mer-m8, 7mer-A1, 6mer respectively, so
+with $c_\tau = -0.03, -0.02, -0.01, 0$ for 8mer, 7mer-m8, 7mer-A1 and 6mer sites respectively, so
 $s$ is a piecewise linear function of the scaled features and never positive; more negative scores
 predict stronger repression. For an mRNA with several sites $u_1, \dots, u_q$ to the same
 microRNA, the predicted total effect is the sum of the capped site scores
