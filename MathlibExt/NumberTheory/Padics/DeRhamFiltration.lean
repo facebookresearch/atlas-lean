@@ -46,6 +46,10 @@ inclusion `gr D_dR(V) ⊆ D_HT(V)` of Fontaine, *op. cit.*, §3.7 p. 142, degree
 The filtration of `D_dR(V)` is the general construction `Representation.periodsFiltration`
 (`Representation.periodsDecreasingFiltration`) for the filtration
 `PadicComplexInt.bDeRhamFiltration` of `B_dR`, and its graded pieces are `DecreasingFiltration.gr`.
+`Representation.deRhamGraded` is a definition, with the instances of
+`Representation.instAddCommGroupGr`, `Representation.instModuleGr` and
+`Representation.instModuleFieldGr`, so that instance search does not unfold it to a quotient of
+submodules over the large ring `B_dR^{G_K}`.
 As in `MathlibExt.RepresentationTheory.AdmissibleRepresentation`, the actions are abstract group
 actions: no topology on `G` is involved.
 -/
