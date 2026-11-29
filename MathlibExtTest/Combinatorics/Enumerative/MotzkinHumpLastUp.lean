@@ -14,25 +14,21 @@ import MathlibExt.Combinatorics.Enumerative.MotzkinHumpLastUp
 namespace MetaMathlibExt
 
 -- At length three, the adjacent hump in UDF and the nonpeak in UFD have different end steps.
-private def peak : MotzkinHumpFamily 3 :=
-  MotzkinHumpFamily.mk (1, ![2, 0, 1], 0, 1) (by decide)
-
-private def nonpeak : MotzkinHumpFamily 3 :=
-  MotzkinHumpFamily.mk (1, ![2, 1, 0], 0, 2) (by decide)
+private def peak : MotzkinHumpFamily 3 := ⟨(1, ![2, 0, 1], 0, 1), by decide⟩
+private def nonpeak : MotzkinHumpFamily 3 := ⟨(1, ![2, 1, 0], 0, 2), by decide⟩
 
 example : ∃ e : MotzkinHumpFamily 3 ≃ MotzkinLastUpEvenFamily 3,
     EndsWithUp 3 (e peak).val.2 ∧ ¬ EndsWithUp 3 (e nonpeak).val.2 := by
   obtain ⟨e, _, h⟩ := motzkinHumpFamily_equiv_lastUpEvenFamily 3
-  simp only [MotzkinLastUpEvenFamily.val_eq_coordinates, MotzkinHumpFamily.val_eq_coordinates] at h
-  simp only [MotzkinLastUpEvenFamily.val_eq_coordinates]
-  have hpeak := h peak
-  have hnonpeak := h nonpeak
-  simp only [peak, MotzkinHumpFamily.coordinates_mk] at hpeak
-  simp only [nonpeak, MotzkinHumpFamily.coordinates_mk] at hnonpeak
-  refine ⟨e, hpeak.mp ((isMotzkinPeak_iff _ _ _ _ _).mpr ⟨by decide, by decide⟩), ?_⟩
-  intro hlast
-  have hmarks := ((isMotzkinPeak_iff _ _ _ _ _).mp (hnonpeak.mpr hlast)).2
-  exact (by decide : ¬ (0 : Fin 3).val + 1 = (2 : Fin 3).val) hmarks
+  have hpeak : IsMotzkinPeak 3 peak.val.1 peak.val.2.1 peak.val.2.2.1 peak.val.2.2.2 :=
+    (isMotzkinPeak_iff _ _ _ _ _).mpr ⟨peak.property.2.2.2, rfl⟩
+  refine ⟨e, (h peak).mp hpeak, fun hlast => ?_⟩
+  have hnot : ¬ IsMotzkinPeak 3 1 ![2, 1, 0] 0 2 := by
+    rw [isMotzkinPeak_iff]
+    intro hmark
+    have := hmark.2
+    contradiction
+  exact hnot ((h nonpeak).mpr hlast)
 
 -- The proposed images UFU and UUF both end at height two, but only UFU ends in U.
 -- These checks use the concrete words, independently of the equivalence theorem.
@@ -53,14 +49,10 @@ example : ∃ e : MotzkinHumpFamily 4 ≃ MotzkinLastUpEvenFamily 4,
     ∃ q : MotzkinHumpFamily 4, q.val = (2, ![2, 2, 0, 0], 1, 2) ∧
       (e q).val.1 = 2 ∧ IsMotzkinPrefix 4 4 (e q).val.2 := by
   obtain ⟨e, h, _⟩ := motzkinHumpFamily_equiv_lastUpEvenFamily 4
-  let q : MotzkinHumpFamily 4 := MotzkinHumpFamily.mk (2, ![2, 2, 0, 0], 1, 2) (by decide)
-  have hk : (e q).coordinates.1 = 2 := by
-    simpa only [MotzkinLastUpEvenFamily.val_eq_coordinates, MotzkinHumpFamily.val_eq_coordinates,
-      q, MotzkinHumpFamily.coordinates_mk] using h q
-  simp only [MotzkinHumpFamily.val_eq_coordinates, MotzkinLastUpEvenFamily.val_eq_coordinates]
-  refine ⟨e, q, MotzkinHumpFamily.coordinates_mk _ _, hk, ?_⟩
-  have hm := (MotzkinLastUpEvenFamily.mem_range_coordinates_iff (e q).coordinates).mp ⟨e q, rfl⟩
-  have hp := hm.2.2.1
+  let q : MotzkinHumpFamily 4 := ⟨(2, ![2, 2, 0, 0], 1, 2), by decide⟩
+  have hk : (e q).val.1 = 2 := h q
+  refine ⟨e, q, rfl, hk, ?_⟩
+  have hp := (e q).property.2.2.1
   rw [hk] at hp
   exact hp
 
