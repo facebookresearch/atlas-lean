@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Geometry.IncrementalLinearProgramming
+import MathlibExt.Geometry.LinearProgrammingHalfspace
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -17,7 +18,8 @@ import Mathlib.Tactic.NormNum
 
 Maximize `x` subject to `x ≤ 2`, then insert `x ≤ 1`. Neither feasible ray is bounded
 as a set, but both objectives have finite, unique maxima. Compute the optima and active
-constraints directly, then apply the public boundary theorem to the same data.
+constraints directly, then apply the source-shaped theorem to the same data. Duplicating the old
+constraint gives two tight indices at the old maximum; the local theorem still applies.
 -/
 
 namespace MathlibExt.Geometry.LinearProgramming
@@ -138,6 +140,59 @@ example : ∃ x ∈ feasible (Iic (1 : Fin 2)), IsMaxOn (· 0) (feasible (Iic (1
       ⟨point 1, new_endpoint.1⟩
   exact ⟨x, hx, hmax, htight⟩
 
+private def repeatedBound (j : Fin 3) : ℝ := if j = 2 then 1 else 2
+
+private def repeatedPrior : Set (Fin 1 → ℝ) :=
+  ⋂ j ∈ Iio (2 : Fin 3), {x | x 0 ≤ repeatedBound j}
+
+private lemma mem_repeatedPrior {x : Fin 1 → ℝ} : x ∈ repeatedPrior ↔ x 0 ≤ 2 := by
+  refine ⟨fun hx => mem_iInter₂.1 hx 0 (by decide), fun hx => mem_iInter₂.2 fun j hj => ?_⟩
+  have hjne : j ≠ 2 := (mem_Iio.mp hj).ne
+  change x 0 ≤ repeatedBound j
+  rw [repeatedBound, ite_eq_right hjne]
+  exact hx
+
+private lemma repeated_bound_last : repeatedBound 2 = 1 := rfl
+
+private lemma repeated_old_max : IsMaxOn (· 0) repeatedPrior (point 2) :=
+  isMaxOn_iff.2 fun _ hx => mem_repeatedPrior.1 hx
+
+-- Independent check: the old maximizer has two tight indices, so the global hypothesis fails.
+example : ¬ (∀ x ∈ repeatedPrior, IsMaxOn (· 0) repeatedPrior x →
+    {j ∈ Iio (2 : Fin 3) | x 0 = repeatedBound j}.ncard = 1) := by
+  have hset : {j ∈ Iio (2 : Fin 3) | point 2 0 = repeatedBound j} = ({0, 1} : Set (Fin 3)) := by
+    ext j
+    fin_cases j <;> norm_num [mem_Iio, Fin.lt_def, repeatedBound, point]
+  have hcount : {j ∈ Iio (2 : Fin 3) | point 2 0 = repeatedBound j}.ncard = 2 := by
+    rw [hset, ncard_pair (by decide : (0 : Fin 3) ≠ 1)]
+  intro h
+  have hbad := h (point 2) (mem_repeatedPrior.2 (le_refl 2)) repeated_old_max
+  rw [hcount] at hbad
+  omega
+
+-- Client with two copies of `x ≤ 2`, followed by `x ≤ 1`.
+example : (fun _ : Fin 1 => (1 : ℝ)) ⬝ᵥ point 1 = repeatedBound 2 := by
+  have hconv : Convex ℝ repeatedPrior := by
+    have he : repeatedPrior = {x | x 0 ≤ 2} := Set.ext fun _ => mem_repeatedPrior
+    rw [he]
+    exact (convex_Iic (𝕜 := ℝ) (2 : ℝ)).linear_preimage
+      (LinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0)
+  have hold : point 2 ∈ repeatedPrior := mem_repeatedPrior.2 (le_refl 2)
+  have hle (x : Fin 1 → ℝ) (hx : x ∈ repeatedPrior ∩ {x | x 0 ≤ repeatedBound 2}) :
+      x 0 ≤ point 1 0 := by
+    have h : x 0 ≤ repeatedBound 2 := hx.2
+    rwa [repeated_bound_last] at h
+  have hnewMax : IsMaxOn (· 0) (repeatedPrior ∩ {x | x 0 ≤ repeatedBound 2}) (point 1) :=
+    isMaxOn_iff.2 hle
+  have result := dot_product_eq_of_isMaxOn_inter_halfspace hconv (fun _ => 1) (fun _ => 1)
+    (b := repeatedBound 2) (old := point 2) (new := point 1)
+  simp only [dot_one] at result
+  rw [dot_one]
+  refine result hold repeated_old_max (fun x hx hm => ?_) (by norm_num [repeatedBound, point])
+    ⟨mem_repeatedPrior.2 (by norm_num [point]), by norm_num [repeatedBound, point]⟩ hnewMax
+  exact eq_point (le_antisymm (mem_repeatedPrior.1 hx) (isMaxOn_iff.mp hm _ hold))
+
+#print axioms dot_product_eq_of_isMaxOn_inter_halfspace
 #print axioms dot_product_eq_of_violated_constraint
 
 end MathlibExt.Geometry.LinearProgramming
