@@ -13374,7 +13374,7 @@
   "MathlibExt/InformationTheory/MutualInformationDPI": {"to": "InformationTheory/information-inequalities", "title": "Data-processing inequality"},
   "MathlibExt/InformationTheory/NormalizedKLTestBound": {"to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality", "title": "Normalized KL test bound"},
   "MathlibExt/InformationTheory/PairwiseBound": {"to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality", "title": "Bhattacharyya pairwise error bound"},
-  "MathlibExt/InformationTheory/Pinsker": {"to": "InformationTheory/information-inequalities", "title": "Pinsker's inequality"},
+  "MathlibExt/InformationTheory/Pinsker": {"to": "InformationTheory/information-inequalities", "title": "Total variation and Pinsker's inequality"},
   "MathlibExt/InformationTheory/PrefixFree": {"to": "InformationTheory/source-coding", "title": "Prefix codes"},
   "MathlibExt/InformationTheory/RandomCodingBound": {"to": "InformationTheory/channel-coding", "title": "Random coding bound and Gallager's exponent"},
   "MathlibExt/InformationTheory/ReferenceOutputKL": {"to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence", "title": "Reference-output KL identity"},
