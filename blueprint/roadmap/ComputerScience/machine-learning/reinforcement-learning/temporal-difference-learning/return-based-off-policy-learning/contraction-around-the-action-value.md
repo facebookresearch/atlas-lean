@@ -16,7 +16,7 @@ moreover $\mathcal{R}Q^\pi = Q^\pi$ and every fixed point of $\mathcal{R}$ equal
 
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Causal trace](causal-trace.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 
 ## Proof depends on

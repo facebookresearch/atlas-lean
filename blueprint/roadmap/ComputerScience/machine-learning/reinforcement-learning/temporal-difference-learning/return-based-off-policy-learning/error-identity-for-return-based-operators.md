@@ -11,7 +11,7 @@ where $(\mathbb{E}_\pi \Delta Q)(y) = \sum_b \pi(b \mid y) \Delta Q(y,b)$; the s
 ## Depends on
 
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 - [Causal trace](causal-trace.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 

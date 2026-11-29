@@ -11,16 +11,16 @@ No admissibility is assumed, and the behaviour policy may give probability zero 
 ## Depends on
 
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 - [Causal trace](causal-trace.md)
 
 ## Proof depends on
 
 - [The action value is the unique fixed point of the Q-function Bellman operator](q-function-bellman-operator-fixed-point.md)
-- [History-dependent randomized policies and trajectory laws](../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Expansion
 
