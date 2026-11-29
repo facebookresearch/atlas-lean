@@ -72,7 +72,7 @@ private lemma detector_tprod (m : ℕ) (select : Fin m → A →ₗ[ℤ] ℤ)
     PiTensorProduct.lift ((MultilinearMap.mkPiAlgebra ℤ (Fin m) ℤ).compLinearMap select)
   let b : A →ₗ[ℤ] TensorPower ℤ m A →ₗ[ℤ] ℤ := (entry 0 0).smulRight L
   have ht : detector m select (a₀ ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ a) =
-      b a₀ (PiTensorProduct.tprod ℤ a) := TensorProduct.lift.tmul b a₀ _
+      b a₀ (PiTensorProduct.tprod ℤ a) := TensorProduct.lift.tmul (f' := b) a₀ _
   have hp : L (PiTensorProduct.tprod ℤ a) = ∏ i, select i (a i) :=
     PiTensorProduct.lift.tprod
       (φ := (MultilinearMap.mkPiAlgebra ℤ (Fin m) ℤ).compLinearMap select) a
