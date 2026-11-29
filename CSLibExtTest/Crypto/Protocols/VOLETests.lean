@@ -12,8 +12,8 @@ import CSLibExt.Crypto.Protocols.VOLE
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 
 namespace Cslib.Crypto.Protocols.VOLE
 
@@ -31,24 +31,57 @@ example (u v Δ : ZMod 2) :
   simp only [Correlation.ofCoins_sender, Correlation.ofCoins_receiver]
   fin_cases u <;> fin_cases v <;> fin_cases Δ <;> decide
 
--- The two length-one binary vectors and the key give 2 * 2 * 2 equally likely outcomes.
-example (u v Δ : ZMod 2) :
-    Correlation.sample (ZMod 2) 1
-      (Correlation.ofCoins (fun _ => u) (fun _ => v) Δ) = (8 : ℝ≥0∞)⁻¹ := by
-  rw [Correlation.sample_apply]
-  norm_num [Fintype.card_prod, Fintype.card_fun, ZMod.card]
+-- Flatten the two one-coordinate vectors and the key in lexicographic coin order.
+private def coinOrder : Fin 8 ≃ (Fin 1 → ZMod 2) × (Fin 1 → ZMod 2) × ZMod 2 :=
+  (finProdFinEquiv (m := 2) (n := 4)).symm.trans <|
+    Equiv.prodCongr (Equiv.funUnique (Fin 1) (ZMod 2)).symm <|
+      (finProdFinEquiv (m := 2) (n := 2)).symm.trans <|
+        Equiv.prodCongr (Equiv.funUnique (Fin 1) (ZMod 2)).symm (Equiv.refl (ZMod 2))
 
--- No vector coordinates are sampled at length zero, but each global key is still possible.
+-- In coin order 000, 001, ..., 111, each row is ((u, v), (Δ, q)). Each weighs 1/8.
+private def jointOutcomes : Fin 8 → (ZMod 2 × ZMod 2) × (ZMod 2 × ZMod 2) :=
+  ![((0, 0), (0, 0)), ((0, 0), (1, 0)), ((0, 1), (0, 1)), ((0, 1), (1, 1)),
+    ((1, 0), (0, 0)), ((1, 0), (1, 1)), ((1, 1), (0, 1)), ((1, 1), (1, 0))]
+
+-- Check both roles jointly: the other eight pairs of views have mass zero.
+example (view : (ZMod 2 × ZMod 2) × (ZMod 2 × ZMod 2)) :
+    ((Correlation.sample (ZMod 2) 1).map fun c =>
+      ((c.sender.1 0, c.sender.2 0), (c.receiver.1, c.receiver.2 0))) view =
+      ∑ i : Fin 8, if view = jointOutcomes i then (8 : ℝ≥0∞)⁻¹ else 0 := by
+  rw [Correlation.sample_eq_map_uniform, PMF.map_comp,
+    ← Cslib.Probability.PMF.uniformOfFintype_map_equiv coinOrder, PMF.map_comp]
+  have h : ((fun c : Correlation (ZMod 2) 1 =>
+      ((c.sender.1 0, c.sender.2 0), (c.receiver.1, c.receiver.2 0))) ∘
+      (fun t => Correlation.ofCoins t.1 t.2.1 t.2.2)) ∘ coinOrder = jointOutcomes := by
+    funext i
+    simp only [Function.comp_apply, Correlation.ofCoins_sender, Correlation.ofCoins_receiver]
+    fin_cases i <;> decide
+  rw [h, PMF.map_apply, tsum_fintype]
+  simp only [Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.card_fin, Nat.cast_ofNat]
+
+-- No vector coordinates are sampled at length zero.
 example (Δ : ZMod 2) :
     let empty : Fin 0 → ZMod 2 := 0
     let c := Correlation.ofCoins empty empty Δ
-    c.sender = (empty, empty) ∧ c.receiver = (Δ, empty) ∧
-      Correlation.sample (ZMod 2) 0 c = (2 : ℝ≥0∞)⁻¹ := by
+    c.sender = (empty, empty) ∧ c.receiver = (Δ, empty) := by
   dsimp only
   simp only [Correlation.ofCoins_sender, Correlation.ofCoins_receiver, Prod.mk.injEq, true_and]
-  refine ⟨Subsingleton.elim _ _, ?_⟩
-  rw [Correlation.sample_apply]
-  norm_num [Fintype.card_prod, Fintype.card_fun, ZMod.card]
+  exact Subsingleton.elim _ _
+
+-- The global key is still uniform when both vector factors are singletons.
+example (Δ : ZMod 2) :
+    ((Correlation.sample (ZMod 2) 0).map fun c => c.receiver.1) Δ = (2 : ℝ≥0∞)⁻¹ := by
+  let e : ((Fin 0 → ZMod 2) × (Fin 0 → ZMod 2) × ZMod 2) ≃ ZMod 2 :=
+    (Equiv.uniqueProd _ (Fin 0 → ZMod 2)).trans (Equiv.uniqueProd _ (Fin 0 → ZMod 2))
+  rw [Correlation.sample_eq_map_uniform, PMF.map_comp]
+  have h : (fun c : Correlation (ZMod 2) 0 => c.receiver.1) ∘
+      (fun t : (Fin 0 → ZMod 2) × (Fin 0 → ZMod 2) × ZMod 2 =>
+        Correlation.ofCoins t.1 t.2.1 t.2.2) = (e : _ → _) := by
+    funext t
+    simp only [Function.comp_apply, Correlation.ofCoins_receiver, e, Equiv.trans_apply,
+      Equiv.uniqueProd_apply]
+  rw [h, Cslib.Probability.PMF.uniformOfFintype_map_equiv,
+    Cslib.Probability.PMF.uniformOfFintype_apply, ZMod.card, Nat.cast_ofNat]
 
 private def u₅ : Fin 2 → ZMod 5 := ![1, 3]
 private def v₅ : Fin 2 → ZMod 5 := ![2, 1]
