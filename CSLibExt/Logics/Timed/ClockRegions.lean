@@ -37,6 +37,11 @@ Computer Science 126 (1994) 183-235.
 
 Time is modeled by the nonnegative reals (Section 3.1); a clock
 interpretation assigns a real value to each clock (Section 3.3).
+
+Main definitions: `ClockInterp`, `intvClass`, `regionEquiv`, `Region`.
+Main results: the equivalence with `sigEquiv`, agreement on atomic
+constraints with constants up to the ceiling, finiteness of regions, and the Lemma 4.5 bound.
+References: Alur-Dill, TCS 126 (1994) 183-235.
 -/
 
 @[expose] public section
@@ -239,11 +244,12 @@ theorem sigEquiv_equivalence {X : Type u} (c : X → ℕ) :
         exact hy
       exact (hfr1 x y d1 d2 hx hy).trans (hfr2 x y d1 d2 hxw hyw)
 
-/-- Region equivalence in paired-OR spelling: each bound guard is
-"`v x ≤ c x` or `w x ≤ c x`" at that clock. This paired-OR spelling
-is the settled reading; the literal one-sided guards of
-Definition 4.3 (guarding only on the first valuation) are not
-symmetric. -/
+/-- Region equivalence: Definition 4.3 with each guard (`v x ≤ c x`)
+asked of either interpretation. The guards as printed in
+Definition 4.3 are one-sided and not symmetric. This reading is
+equivalent to the description of regions after Example 4.4
+(regionEquiv_iff_sigEquiv), and implies that both values lie on
+the same side of each ceiling (regionEquiv_cmp_nat at `k = c x`). -/
 def regionEquiv {X : Type u} (c : X → ℕ) (v w : ClockInterp X) : Prop :=
   (∀ x, Int.floor (v.1 x) = Int.floor (w.1 x) ∨
     ((c x : ℝ) < v.1 x ∧ (c x : ℝ) < w.1 x)) ∧
@@ -255,6 +261,8 @@ def regionEquiv {X : Type u} (c : X → ℕ) (v w : ClockInterp X) : Prop :=
     (Int.fract (v.1 x) = 0 ↔ Int.fract (w.1 x) = 0)
 
 open Classical in
+/-- Agreement with the region description after Example 4.4:
+`regionEquiv` coincides with `sigEquiv`. -/
 theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
     (v w : ClockInterp X) : regionEquiv c v w ↔ sigEquiv c v w := by
   have natFloor_of_floor : ∀ {s t : ℝ}, 0 ≤ s → 0 ≤ t →
@@ -442,6 +450,7 @@ theorem regionEquiv_iff_sigEquiv (X : Type u) (c : X → ℕ)
       | openIvl d =>
         exact iff_of_false (open_ne_zero (v.2 x) hC) (open_ne_zero (w.2 x) hCw)
 
+/-- Region equivalence is an equivalence relation. -/
 theorem regionEquiv_equivalence (X : Type u) (c : X → ℕ) :
     Equivalence (regionEquiv c) := by
   have hs := sigEquiv_equivalence c
@@ -450,15 +459,16 @@ theorem regionEquiv_equivalence (X : Type u) (c : X → ℕ) :
     fun h => (e _ _).mpr (hs.symm ((e _ _).mp h)),
     fun h1 h2 => (e _ _).mpr (hs.trans ((e _ _).mp h1) ((e _ _).mp h2))⟩
 
-/-- Regions as a setoid: clock interpretations identified when they
-satisfy the region equivalence of Definition 4.3. -/
+/-- Regions as a setoid: clock interpretations identified by
+`regionEquiv`. -/
 def regionSetoid (X : Type u) (c : X → ℕ) : Setoid (ClockInterp X) :=
   ⟨regionEquiv c, regionEquiv_equivalence X c⟩
 
-/-- Regions: the quotient of clock interpretations by region
-equivalence, i.e. the equivalence classes of Definition 4.3. -/
+/-- Regions: the quotient of clock interpretations by `regionEquiv`. -/
 def Region (X : Type u) (c : X → ℕ) : Type u := Quotient (regionSetoid X c)
 
+/-- Remark after Example 4.4: equivalent interpretations agree on all
+comparisons of `x` against `k` for `k ≤ c x`. -/
 theorem regionEquiv_cmp_nat (X : Type u) (x : X) (k : ℕ) (c : X → ℕ)
     (v w : ClockInterp X) (h : regionEquiv c v w) (hkm : k ≤ c x) :
     ((v.1 x ≤ (k : ℝ) ↔ w.1 x ≤ (k : ℝ)) ∧
@@ -530,8 +540,7 @@ theorem regionEquiv_cmp_nat (X : Type u) (x : X) (k : ℕ) (c : X → ℕ)
 /-- Code of an interval class against ceiling `m`: `.atNat d` is `2 * d` when
 `d ≤ m`; `.openIvl d` is `2 * d + 1` when `d < m`; `.above` and every
 out-of-range tag are `2 * m + 1` (e.g. at ceiling `1`, `.atNat 2` and
-`.openIvl 2` both code to `3`). Classes from `intvClass m t` with `0 ≤ t`
-always meet the guards. -/
+`.openIvl 2` both code to `3`). -/
 def intvClassCode (m : ℕ) : IntvClass → Fin (2 * m + 2)
   | .atNat d => if h : d ≤ m then ⟨2 * d, by omega⟩ else ⟨2 * m + 1, by omega⟩
   | .openIvl d => if h : d < m then ⟨2 * d + 1, by omega⟩ else ⟨2 * m + 1, by omega⟩
@@ -1094,6 +1103,7 @@ theorem regionCode_injective {X : Type u} [Fintype X] (c : X → ℕ) :
   have hr : regionEquiv c a b := (regionEquiv_iff_sigEquiv X c a b).mpr hs
   exact Quotient.sound hr
 
+/-- There are finitely many regions. -/
 theorem regions_finite (X : Type u) [Fintype X] [DecidableEq X] (c : X → ℕ) :
     let _ : Fintype X := inferInstance; let _ : DecidableEq X := inferInstance;
     Finite (Region X c) :=
@@ -1115,6 +1125,8 @@ theorem tieBits_fun_card (X : Type u) [Fintype X] :
   rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card,
     Fintype.card_bool]
 
+/-- Lemma 4.5: at most `(Fintype.card X).factorial * 2 ^ Fintype.card X *
+∏ x, (2 * c x + 2)` regions. -/
 theorem regions_finite_index (X : Type u) [Fintype X] [DecidableEq X]
     (c : X → ℕ) :
     let _ : Fintype X := inferInstance; let _ : DecidableEq X := inferInstance;
