@@ -45,9 +45,7 @@ private lemma twice_value (z : Z) : twice.hom z = (2 : ℤ) * z := by
   simpa only [twice, ModuleCat.hom_ofHom, LinearMap.smul_apply, LinearMap.id_apply, two_mul]
     using (two_smul ℤ z)
 
-private lemma twice_apply (z : Z) : twice z = (2 : ℤ) * z := by
-  simpa only [twice, ModuleCat.ofHom_apply, LinearMap.smul_apply, LinearMap.id_apply, two_mul]
-    using (two_smul ℤ z)
+private lemma twice_apply (z : Z) : twice z = (2 : ℤ) * z := twice_value z
 
 private lemma reduce_value (z : Z) : reduce.hom z = (z : ZMod 2) := rfl
 
@@ -182,7 +180,8 @@ private lemma FtwiceZero : F.map twice = 0 := by
   apply TensorProduct.ext'
   intro a z
   have ha : (2 : ℤ) • a = 0 := by
-    simpa only [zsmul_eq_mul, Int.cast_ofNat] using (zero_mul (show ZMod 2 from a))
+    have htwo : (2 : ZMod 2) = 0 := by decide
+    simpa only [zsmul_eq_mul, Int.cast_ofNat, htwo] using (zero_mul (show ZMod 2 from a))
   have ht := ModuleCat.MonoidalCategory.whiskerLeft_apply N twice a z
   have hz : (2 : ℤ) * z = (2 : ℤ) • z := by rw [two_mul, two_smul]
   calc
@@ -194,8 +193,7 @@ private lemma FtwiceZero : F.map twice = 0 := by
 
 private lemma mapped_d_zero : K.d 1 0 = 0 := by
   change F.map (Q.d 1 0) = 0
-  rw [ChainComplex.of_d]
-  exact FtwiceZero
+  simpa only [Q, ChainComplex.of_d, differential] using FtwiceZero
 
 private def oneCycle : K.X 1 ⟶ K.cycles 1 :=
   K.liftCycles (𝟙 (K.X 1)) 0 (ChainComplex.next_nat_succ 0) (by
