@@ -18,7 +18,9 @@ $x_1^\tau = w_N(x_1^{\sigma'})$ for some $\sigma' \in \operatorname{Gal}(K_1/K)$
 $y_1^\tau = \varepsilon \, y_1^{\sigma'} + \varphi(0)$, where $\varphi(0)$ has finite order by the
 [finiteness of the cuspidal class](cuspidal-divisor-of-x0-n-has-finite-order.md) and
 $\varepsilon$ is the Fricke eigenvalue of the newform of $E$. Summing over $\operatorname{Gal}(K_1/K)$ by
-[the trace lemma](../heegner-point-construction/smul-sum-smul-eq-of-mul-eq-inv-mul.md) gives
+[the trace lemma](../heegner-point-construction/smul-sum-smul-eq-of-mul-eq-inv-mul.md), whose hypothesis
+$\tau h = h^{-1}\tau$ for $h \in \operatorname{Gal}(K_1/K)$ is
+[the action of complex conjugation on the Hilbert class field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/complex-conjugation-on-the-hilbert-class-field.md), gives
 $\tau(y_K) = \varepsilon y_K + t$ with $t$ of finite order, and $\varepsilon = -w(E)$ by item 2 of
 [the functional equation](../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md). When
 $w(E) = -1$, the point $y_K + \tau(y_K) = 2y_K + t$ is fixed by $\operatorname{Gal}(K/\mathbb{Q})$, so lies in $E(\mathbb{Q})$.
@@ -34,6 +36,7 @@ $w(E) = -1$, the point $y_K + \tau(y_K) = 2y_K + t$ is fixed by $\operatorname{G
 - [Atkin–Lehner involutions on a modular parametrization](atkin-lehner-involutions-on-a-modular-parametrization.md), for $\varphi(w_N x) = \varepsilon \varphi(x) + \varphi(0)$, its case $Q = N$
 - [The cuspidal divisor $(0) - (\infty)$ has finite order](cuspidal-divisor-of-x0-n-has-finite-order.md), for $\varphi(0)$ of finite order
 - [Traces under a dihedral action](../heegner-point-construction/smul-sum-smul-eq-of-mul-eq-inv-mul.md), for the passage from $y_1$ to $y_K$
+- [Complex conjugation inverts the Galois group of the Hilbert class field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/complex-conjugation-on-the-hilbert-class-field.md), for $\tau(K_1) = K_1$ and $\tau h = h^{-1}\tau$ for $h \in \operatorname{Gal}(K_1/K)$, the hypothesis of the trace lemma
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](../heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for $x_1$, $y_1$ and the trace
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for $w(E) = -\varepsilon$ (its item 2)
 
