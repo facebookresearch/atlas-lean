@@ -82,7 +82,9 @@ private lemma perm12_cases (σ : Equiv.Perm (Fin 3)) (hr : σ 1 < σ 2) :
   have hrv : (σ 1).val < (σ 2).val := hr
   generalize h0 : σ (0 : Fin 3) = a at h01v h02v
   fin_cases a
-  · have h1 : σ 1 = (1 : Fin 3) := Fin.ext (by omega)
+  · change (0 : ℕ) ≠ (σ 1).val at h01v
+    change (0 : ℕ) ≠ (σ 2).val at h02v
+    have h1 : σ 1 = (1 : Fin 3) := Fin.ext (by omega)
     have h2 : σ 2 = (2 : Fin 3) := Fin.ext (by omega)
     left
     apply Equiv.ext
@@ -91,17 +93,21 @@ private lemma perm12_cases (σ : Equiv.Perm (Fin 3)) (hr : σ 1 < σ 2) :
     · exact h0
     · exact h1
     · exact h2
-  · have h1 : σ 1 = (0 : Fin 3) := Fin.ext (by omega)
+  · change (1 : ℕ) ≠ (σ 1).val at h01v
+    change (1 : ℕ) ≠ (σ 2).val at h02v
+    have h1 : σ 1 = (0 : Fin 3) := Fin.ext (by omega)
     have h2 : σ 2 = (2 : Fin 3) := Fin.ext (by omega)
     right
     left
     apply Equiv.ext
     intro i
     fin_cases i
-    · simpa [swap01] using h0
-    · simpa [swap01] using h1
-    · simpa [swap01] using h2
-  · have h1 : σ 1 = (0 : Fin 3) := Fin.ext (by omega)
+    · simpa [swap01, Equiv.swap_apply_def] using h0
+    · simpa [swap01, Equiv.swap_apply_def] using h1
+    · simpa [swap01, Equiv.swap_apply_def] using h2
+  · change (2 : ℕ) ≠ (σ 1).val at h01v
+    change (2 : ℕ) ≠ (σ 2).val at h02v
+    have h1 : σ 1 = (0 : Fin 3) := Fin.ext (by omega)
     have h2 : σ 2 = (1 : Fin 3) := Fin.ext (by omega)
     right
     right
@@ -251,7 +257,7 @@ private lemma signed11 :
   change shuffleSignZ t0 • PiTensorProduct.tprod ℤ (Fin.append left11 right11) +
     shuffleSignZ t1 • PiTensorProduct.tprod ℤ
       (fun i => Fin.append left11 right11 (t1.perm.symm i)) = _
-  rw [sign_t0, sign_t1, append11, swapped11]
+  rw [sign_t0, sign_t1, swapped11, append11]
   simp only [one_smul, neg_one_smul, sub_eq_add_neg]
 
 private def proper11 : TensorPower.ProperShuffleDegreeCut 2 :=
@@ -271,6 +277,8 @@ private lemma proper_value :
   unfold TensorPower.properShuffleConvolutionTwo
   rw [Finset.sum_eq_single proper11]
   · rw [TensorPower.shuffleCutEnd_eq_cast]
+    dsimp only [proper11]
+    simp only [TensorPower.cast_refl]
     change TensorPower.signedShuffleEnd (k := ℤ) (V := V) 1 1
       (PiTensorProduct.tprod ℤ word01) = _
     have hp := signed11
@@ -295,22 +303,24 @@ private lemma convolution2 :
   rw [proper_value, sub_eq_add_neg, ← add_assoc]
   have hthree : (2 : ℤ) • PiTensorProduct.tprod ℤ word01 +
       PiTensorProduct.tprod ℤ word01 = (3 : ℤ) • PiTensorProduct.tprod ℤ word01 := by
-    simpa only [add_smul, one_smul] using
-      (rfl : ((2 : ℤ) + 1) • PiTensorProduct.tprod ℤ word01 =
-        (3 : ℤ) • PiTensorProduct.tprod ℤ word01)
+    simpa only [one_smul] using
+      (add_smul (2 : ℤ) 1 (PiTensorProduct.tprod ℤ word01)).symm
   rw [hthree, sub_eq_add_neg]
 
 private def read120 : TensorPower ℤ 3 V →ₗ[ℤ] ℤ :=
-  TensorPower.multilinearMapToDual ℤ V 3
-    (fun i => LinearMap.proj ((![1, 2, 0] : Fin 3 → Fin 3) i))
+  PiTensorProduct.lift
+    ((MultilinearMap.mkPiAlgebra ℤ (Fin 3) ℤ).compLinearMap
+      (fun i => LinearMap.proj ((![1, 2, 0] : Fin 3 → Fin 3) i)))
 
 private def read01 : TensorPower ℤ 2 V →ₗ[ℤ] ℤ :=
-  TensorPower.multilinearMapToDual ℤ V 2
-    (fun i => LinearMap.proj ((![0, 1] : Fin 2 → Fin 3) i))
+  PiTensorProduct.lift
+    ((MultilinearMap.mkPiAlgebra ℤ (Fin 2) ℤ).compLinearMap
+      (fun i => LinearMap.proj ((![0, 1] : Fin 2 → Fin 3) i)))
 
 private def read10 : TensorPower ℤ 2 V →ₗ[ℤ] ℤ :=
-  TensorPower.multilinearMapToDual ℤ V 2
-    (fun i => LinearMap.proj ((![1, 0] : Fin 2 → Fin 3) i))
+  PiTensorProduct.lift
+    ((MultilinearMap.mkPiAlgebra ℤ (Fin 2) ℤ).compLinearMap
+      (fun i => LinearMap.proj ((![1, 0] : Fin 2 → Fin 3) i)))
 
 example :
     TensorPower.signedShuffleProduct (k := ℤ) (V := V) 1 2
