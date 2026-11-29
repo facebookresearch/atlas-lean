@@ -165,7 +165,7 @@ example :
       (0 : BoundedMeasurableFunction Empty) = 0 ∧
     ‖(0 : BoundedMeasurableFunction Empty)‖ = 0 := by
   have hnorm : ‖(0 : BoundedMeasurableFunction Empty)‖ = 0 := by
-    change ‖(0 : lp (fun _ : Empty => ℂ) ∞)‖ = 0
+    change ‖(0 : lp (fun _ : Empty => ℂ) (⊤ : ENNReal))‖ = 0
     rw [lp.norm_eq_ciSup]
     simp
   refine ⟨conjugateComplexMeasure_twice _, ?_, complexIntegral_zero _, hnorm⟩
