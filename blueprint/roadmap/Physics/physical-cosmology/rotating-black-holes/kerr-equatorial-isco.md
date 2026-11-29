@@ -7,17 +7,18 @@ Setting: the Kerr metric of [Kerr metric in Boyer–Lindquist coordinates](kerr-
 1. Such an orbit has angular velocity $\Omega = d\phi/dt = \pm M^{1/2}/(r^{3/2} \pm a M^{1/2})$.
 2. It exists iff $r^{3/2} - 3Mr^{1/2} \pm 2aM^{1/2} > 0$, that is, iff $r$ exceeds the circular photon orbit radius $r_{\mathrm{ph}} = 2M\big(1 + \cos(\tfrac23 \arccos(\mp\chi))\big)$. Its energy per unit rest mass is
 
-$$
-\tilde E = \frac{r^{3/2} - 2Mr^{1/2} \pm a M^{1/2}}{r^{3/4}\big(r^{3/2} - 3Mr^{1/2} \pm 2aM^{1/2}\big)^{1/2}} .
-$$
+    $$
+    \tilde E = \frac{r^{3/2} - 2Mr^{1/2} \pm a M^{1/2}}{r^{3/4}\big(r^{3/2} - 3Mr^{1/2} \pm 2aM^{1/2}\big)^{1/2}} .
+    $$
 
 3. It is stable against radial perturbations iff $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 \ge 0$. The smallest such radius, the innermost stable circular orbit, is
 
-$$
-r_{\mathrm{ms}} = M\Big(3 + Z_2 \mp \sqrt{(3 - Z_1)(3 + Z_1 + 2Z_2)}\Big),
-$$
+    $$
+    r_{\mathrm{ms}} = M\Big(3 + Z_2 \mp \sqrt{(3 - Z_1)(3 + Z_1 + 2Z_2)}\Big),
+    $$
 
-with $Z_1 = 1 + (1 - \chi^2)^{1/3}\big((1 + \chi)^{1/3} + (1 - \chi)^{1/3}\big)$ and $Z_2 = \sqrt{3\chi^2 + Z_1^2}$, and there $\tilde E = \sqrt{1 - 2M/(3 r_{\mathrm{ms}})}$.
+    with $Z_1 = 1 + (1 - \chi^2)^{1/3}\big((1 + \chi)^{1/3} + (1 - \chi)^{1/3}\big)$ and $Z_2 = \sqrt{3\chi^2 + Z_1^2}$, and there $\tilde E = \sqrt{1 - 2M/(3 r_{\mathrm{ms}})}$.
+
 4. Endpoints: $r_{\mathrm{ms}} = 6M$ for $\chi = 0$; as $\chi \to 1^-$, $r_{\mathrm{ms}} \to M$ (prograde) and $r_{\mathrm{ms}} \to 9M$ (retrograde). The binding energy $1 - \tilde E$ at $r_{\mathrm{ms}}$ is $1 - \sqrt{8/9} \approx 5.7\%$ at $\chi = 0$ and tends to $1 - 1/\sqrt 3 \approx 42\%$ (prograde) and $1 - \sqrt{25/27} \approx 3.8\%$ (retrograde) as $\chi \to 1^-$.
 
 ## Depends on

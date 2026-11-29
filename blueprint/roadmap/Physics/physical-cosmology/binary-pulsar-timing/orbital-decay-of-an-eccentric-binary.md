@@ -6,21 +6,21 @@ Let $G, c > 0$, $m_1, m_2 > 0$, $M = m_1 + m_2$, $\mu = m_1 m_2 / M$, and let $f
 
 1. The semimajor axis and eccentricity obey
 
-$$
-\frac{da}{dt} = -\frac{64}{5} \frac{G^3 \mu M^2}{c^5 a^3}\, f(e), \qquad \frac{de}{dt} = -\frac{304}{15} \frac{G^3 \mu M^2}{c^5 a^4}\, \frac{e\,\big(1 + \frac{121}{304} e^2\big)}{(1 - e^2)^{5/2}} .
-$$
+    $$
+    \frac{da}{dt} = -\frac{64}{5} \frac{G^3 \mu M^2}{c^5 a^3}\, f(e), \qquad \frac{de}{dt} = -\frac{304}{15} \frac{G^3 \mu M^2}{c^5 a^4}\, \frac{e\,\big(1 + \frac{121}{304} e^2\big)}{(1 - e^2)^{5/2}} .
+    $$
 
 2. $e = 0$ is invariant, and if $e(t_0) > 0$ then $e$ is strictly decreasing. Along every solution with $e > 0$ there is a constant $C > 0$ with
 
-$$
-a = C\, \frac{e^{12/19}}{1 - e^2} \Big(1 + \frac{121}{304} e^2\Big)^{870/2299} .
-$$
+    $$
+    a = C\, \frac{e^{12/19}}{1 - e^2} \Big(1 + \frac{121}{304} e^2\Big)^{870/2299} .
+    $$
 
 3. The orbital period $P_b = 2\pi\sqrt{a^3/(GM)}$ obeys
 
-$$
-\dot P_b = -\frac{192\pi}{5} \Big(\frac{G}{c^3}\Big)^{5/3} \Big(\frac{P_b}{2\pi}\Big)^{-5/3} f(e)\, \frac{m_1 m_2}{M^{1/3}} .
-$$
+    $$
+    \dot P_b = -\frac{192\pi}{5} \Big(\frac{G}{c^3}\Big)^{5/3} \Big(\frac{P_b}{2\pi}\Big)^{-5/3} f(e)\, \frac{m_1 m_2}{M^{1/3}} .
+    $$
 
 4. *Circular limit.* At $e = 0$ part 1 is the separation law of the [leading-order quadrupole chirp](../binary-black-hole-coalescence/leading-order-quadrupole-chirp.md), and with the gravitational-wave frequency $f_{\mathrm{gw}} = 2/P_b$ part 3 is its chirp law $\dot f_{\mathrm{gw}} = \tfrac{96}{5}\pi^{8/3}(G\mathcal{M}/c^3)^{5/3} f_{\mathrm{gw}}^{11/3}$. At fixed masses and $P_b$, an eccentric orbit decays $f(e)$ times faster than a circular one.
 

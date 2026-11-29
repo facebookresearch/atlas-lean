@@ -14,11 +14,11 @@ with initial value $\varphi(0) = \varphi_i > 0$.
 2. $\epsilon_V(\varphi) = \dfrac{1}{4\pi G\varphi^2}$, so the slow-roll accelerating condition $\epsilon_V < 1$ holds exactly while $\varphi > \varphi_e = (4\pi G)^{-1/2}$.
 3. For $\varphi_i > \varphi_e$, the number of e-folds from $\varphi_i$ to $\varphi_e$ is
 
-$$
-N = \ln\frac{a(t_e)}{a(0)} = 2\pi G\big(\varphi_i^2 - \varphi_e^2\big) = 2\pi G \varphi_i^2 - \frac12 ,
-$$
+    $$
+    N = \ln\frac{a(t_e)}{a(0)} = 2\pi G\big(\varphi_i^2 - \varphi_e^2\big) = 2\pi G \varphi_i^2 - \frac12 ,
+    $$
 
-reached at $t_e = \sqrt{12\pi G}\, (\varphi_i - \varphi_e)/m$.
+    reached at $t_e = \sqrt{12\pi G}\, (\varphi_i - \varphi_e)/m$.
 
 4. $N \ge N_0$ if and only if $\varphi_i \ge \sqrt{(N_0 + \tfrac12)/(2\pi G)}$; for $N_0 = 60$ this is $\varphi_i \ge 3.10\, G^{-1/2}$ to three significant figures. The result does not depend on $m$, which sets only the time scale and the Hubble rate.
 

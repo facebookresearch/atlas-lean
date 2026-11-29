@@ -14,9 +14,9 @@ Write $X_H = (\partial H/\partial p, -\partial H/\partial q)$ for the time-depen
 2. Wherever $\Phi_{t, s}$ is defined, $\det D\Phi_{t, s} = 1$. Consequently, for every Borel set $D$ contained in the domain of $\Phi_{t, s}$, the image has the same Lebesgue measure: $\lambda^{2n}(\Phi_{t, s}(D)) = \lambda^{2n}(D)$.
 3. If $\rho_s \ge 0$ is an integrable density on $U$ and $\rho_t = \rho_s \circ \Phi_{t, s}^{-1}$ on the image, then $\int_{\Phi_{t, s}(D)} \rho_t \, d\lambda = \int_D \rho_s \, d\lambda$; if moreover $\rho(q, p, t) = \rho_t(q, p)$ is $C^1$, it satisfies
 
-$$
-\frac{\partial \rho}{\partial t} + \sum_{i} \left( \frac{\partial \rho}{\partial q_i} \frac{\partial H}{\partial p_i} - \frac{\partial \rho}{\partial p_i} \frac{\partial H}{\partial q_i} \right) = 0 .
-$$
+    $$
+    \frac{\partial \rho}{\partial t} + \sum_{i} \left( \frac{\partial \rho}{\partial q_i} \frac{\partial H}{\partial p_i} - \frac{\partial \rho}{\partial p_i} \frac{\partial H}{\partial q_i} \right) = 0 .
+    $$
 
 The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention of the cited book. The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
 

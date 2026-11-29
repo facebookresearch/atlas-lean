@@ -20,11 +20,11 @@ In SI units $2M$ stands for $r_s = 2GM/c^2$ and $A = 16\pi G^2 M^2 / c^4$. The c
 
 ## Depends on
 
-None.
+- [Einstein field equation with matter and cosmological constant](../general-relativity-foundations/einstein-equation-with-matter.md): the curvature convention and the Ricci tensor of a Lorentzian metric used in parts 1 and 2; $\mathrm{Ric}(g) = 0$ is its vacuum case with $\Lambda = 0$
 
 ## Proof depends on
 
-None.
+- [Einstein field equation with matter and cosmological constant](../general-relativity-foundations/einstein-equation-with-matter.md): the Riemann and Ricci tensors whose components the proof computes
 
 ## Expansion
 

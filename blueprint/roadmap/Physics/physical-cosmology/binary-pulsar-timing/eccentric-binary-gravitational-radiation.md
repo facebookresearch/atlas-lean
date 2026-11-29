@@ -12,17 +12,17 @@ and write $\langle\cdot\rangle$ for the time average over one period. Then:
 
 1. The orbit-averaged luminosity is
 
-$$
-\Big\langle \frac{dE}{dt} \Big\rangle = -\frac{32}{5} \frac{G^4 \mu^2 M^3}{c^5 a^5}\, f(e), \qquad f(e) = \frac{1 + \frac{73}{24} e^2 + \frac{37}{96} e^4}{(1 - e^2)^{7/2}} .
-$$
+    $$
+    \Big\langle \frac{dE}{dt} \Big\rangle = -\frac{32}{5} \frac{G^4 \mu^2 M^3}{c^5 a^5}\, f(e), \qquad f(e) = \frac{1 + \frac{73}{24} e^2 + \frac{37}{96} e^4}{(1 - e^2)^{7/2}} .
+    $$
 
 2. The orbit-averaged angular-momentum loss is along the orbital normal, with magnitude
 
-$$
-\Big| \Big\langle \frac{d\vec L}{dt} \Big\rangle \Big| = \frac{32}{5} \frac{G^{7/2} \mu^2 M^{5/2}}{c^5 a^{7/2}}\, g(e), \qquad g(e) = \frac{1 + \frac78 e^2}{(1 - e^2)^2} ,
-$$
+    $$
+    \Big| \Big\langle \frac{d\vec L}{dt} \Big\rangle \Big| = \frac{32}{5} \frac{G^{7/2} \mu^2 M^{5/2}}{c^5 a^{7/2}}\, g(e), \qquad g(e) = \frac{1 + \frac78 e^2}{(1 - e^2)^2} ,
+    $$
 
-directed opposite to the orbital angular momentum.
+    directed opposite to the orbital angular momentum.
 
 3. $f(0) = g(0) = 1$, so at $e = 0$ both reduce to the [quadrupole luminosity of a circular binary](../binary-black-hole-coalescence/quadrupole-luminosity-of-a-circular-binary.md) and its angular-momentum loss. Both $f$ and $g$ are strictly increasing on $[0, 1)$ and tend to $\infty$ as $e \to 1$.
 

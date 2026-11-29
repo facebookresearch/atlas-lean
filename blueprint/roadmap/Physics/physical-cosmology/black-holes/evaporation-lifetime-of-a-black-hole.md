@@ -12,9 +12,9 @@ with the [horizon area](schwarzschild-metric.md) and the Hawking temperature $\k
 
 1. For every $M_0 > 0$ the solution with $M(0) = M_0$ is unique on its maximal interval $[0, t_{ev})$ and equals
 
-$$
-M(t) = \big(M_0^3 - 3\alpha t\big)^{1/3}, \qquad t_{ev} = \frac{M_0^3}{3\alpha} = \frac{256\pi^3}{3\sigma} M_0^3 .
-$$
+    $$
+    M(t) = \big(M_0^3 - 3\alpha t\big)^{1/3}, \qquad t_{ev} = \frac{M_0^3}{3\alpha} = \frac{256\pi^3}{3\sigma} M_0^3 .
+    $$
 
 2. As $t \uparrow t_{ev}$, $M(t) \to 0$ and $T_H(M(t)) \to \infty$; the luminosity $\alpha / M(t)^2$ is unbounded.
 3. For $\sigma = \pi^2/60$, $t_{ev} = 5120\pi M_0^3$, which in SI units is $t_{ev} = 5120\pi G^2 M_0^3 / (\hbar c^4)$.

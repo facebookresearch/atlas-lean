@@ -8,15 +8,18 @@ Work in units $G = c = 1$. Consider a vacuum spacetime that is asymptotically fl
 - (H2) *early and late states*: $M_B(u) \to M_i$ as $u \to -\infty$ and $M_B(u) \to M_f$ as $u \to +\infty$, where $M_f$ is the mass of a final Kerr black hole of dimensionless spin $\chi_f \in [0, 1]$, whose horizon area is $A_f = 8\pi M_f^2 \big(1 + \sqrt{1 - \chi_f^2}\big)$;
 - (H3) *area increase*: the horizon area of the final hole is at least the sum $A_1 + A_2$ of the horizon areas of the two initial holes.
 
+Then:
+
 1. $M_B$ is non-increasing, and the radiated energy $E_{\mathrm{rad}} = M_i - M_f = \frac{1}{4\pi} \int_{-\infty}^{\infty} \oint |N|^2\, d\Omega\, du$ is non-negative.
 2. $A_f \le 16\pi M_f^2$, so $M_f \ge \sqrt{(A_1 + A_2)/(16\pi)}$.
 3. If the initial holes are nonspinning with masses $m_1, m_2 > 0$, so $A_j = 16\pi m_j^2$, then $M_f \ge \sqrt{m_1^2 + m_2^2}$, and when $M_i = m_1 + m_2$,
 
-$$
-\frac{E_{\mathrm{rad}}}{m_1 + m_2} \le 1 - \frac{\sqrt{m_1^2 + m_2^2}}{m_1 + m_2} \le 1 - \frac{1}{\sqrt2} \approx 0.293 ,
-$$
+    $$
+    \frac{E_{\mathrm{rad}}}{m_1 + m_2} \le 1 - \frac{\sqrt{m_1^2 + m_2^2}}{m_1 + m_2} \le 1 - \frac{1}{\sqrt2} \approx 0.293 ,
+    $$
 
-with equality in the last step exactly when $m_1 = m_2$.
+    with equality in the last step exactly when $m_1 = m_2$.
+
 4. If the initial holes are Kerr holes of masses $m_j$ and spins $\chi_j \in [0, 1]$, then $A_j \ge 8\pi m_j^2$, so $M_f \ge \sqrt{(m_1^2 + m_2^2)/2}$ and, when $M_i = m_1 + m_2$, $E_{\mathrm{rad}}/(m_1 + m_2) \le 1/2$.
 
 The bounds are far from attained in practice: numerical evolutions of quasi-circular binaries radiate a few per cent of the mass. The identification $M_i = m_1 + m_2$ neglects the binding energy of the initial orbit, which is $O(m_1 m_2 / d)$ at separation $d$.

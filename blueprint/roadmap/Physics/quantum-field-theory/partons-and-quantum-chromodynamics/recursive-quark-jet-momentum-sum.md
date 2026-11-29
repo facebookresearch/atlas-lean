@@ -13,15 +13,15 @@ $$
 1. the equation has exactly one measurable solution $F \ge 0$ with $\int_0^1 z\,F(z)\,dz < \infty$, given by the convergent series $F = \sum_{k \ge 0} K^k f(1 - \cdot)$, $(K\phi)(z) = \int_z^1 f(\eta)\phi(z/\eta)\,d\eta/\eta$;
 2. for every real $r \ge 1$, with $M(r) = \int_0^1 z^{r} F(z)\,dz$, $A(r) = \int_0^1 z^{r} f(1 - z)\,dz$ and $C(r) = \int_0^1 \eta^{r} f(\eta)\,d\eta$,
 
-$$
-M(r) = A(r) + C(r)\,M(r), \qquad M(r) = \frac{A(r)}{1 - C(r)} ;
-$$
+    $$
+    M(r) = A(r) + C(r)\,M(r), \qquad M(r) = \frac{A(r)}{1 - C(r)} ;
+    $$
 
 3. in particular, at $r = 1$,
 
-$$
-\int_0^1 z\, F(z)\, dz = 1 .
-$$
+    $$
+    \int_0^1 z\, F(z)\, dz = 1 .
+    $$
 
 Scope: the identity counts primary mesons only and holds for any $f$ with $c < 1$; it is a property of the model, not a fit. Field and Feynman note that $F$ behaves like a constant times $1/z$ at small $z$, so the number of primary mesons above a fixed momentum grows logarithmically with the quark momentum. The flavor, spin and transverse-momentum parameters of the model and the fitted shape of $f$ are not part of the theorem.
 

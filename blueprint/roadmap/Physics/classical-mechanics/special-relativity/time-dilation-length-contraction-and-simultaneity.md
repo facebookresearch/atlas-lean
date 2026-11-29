@@ -1,6 +1,6 @@
 # Time dilation, length contraction and the relativity of simultaneity
 
-Under a standard Lorentz boost with speed $v$, $|v|<c$, a clock moving with the primed frame runs slow by the factor $\gamma = (1-v^2/c^2)^{-1/2}$, a rod moving along its length is shorter by $1/\gamma$, and distinct events simultaneous in one frame are not simultaneous in the other.
+Under a standard Lorentz boost with speed $v$, $|v|<c$, a clock moving with the primed frame runs slow by the factor $\gamma = (1-v^2/c^2)^{-1/2}$, a rod moving along its length is shorter by $1/\gamma$, and, for $v \ne 0$, events simultaneous in one frame but separated along the boost axis are not simultaneous in the other.
 
 Fix $c>0$ and $v$ with $|v|<c$, and put $\gamma = 1/\sqrt{1-v^2/c^2}$. The frame $S'$ moves with velocity $v$ along the $x$-axis of $S$, and coordinates of one event are related by the standard boost
 

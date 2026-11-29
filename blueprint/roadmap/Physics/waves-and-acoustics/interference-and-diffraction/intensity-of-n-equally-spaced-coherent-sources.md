@@ -1,4 +1,4 @@
-# Intensity of N equally phased coherent sources
+# Intensity of N equally spaced coherent sources
 
 $N$ coherent unit-amplitude sources whose phases advance by $\varphi$ from one to the next give the resultant intensity $\sin^2(N\varphi/2)/\sin^2(\varphi/2)$: it equals $N^2$ at $\varphi\in2\pi\mathbb Z$, vanishes at the other multiples of $2\pi/N$, and averages to $N$.
 

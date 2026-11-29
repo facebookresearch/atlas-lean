@@ -8,7 +8,7 @@ Work in geometric units with $M>0$ on the exterior region $r>2M$ of the [Schwarz
 2. $\dot r^2 = E^2 - (1-2M/r)(1+L^2/r^2)$.
 3. If $L\ne0$, $\varphi$ is strictly monotone in $\tau$, and $u = 1/r$ as a function of $\varphi$ satisfies
 
-$$\left(\frac{du}{d\varphi}\right)^2 = \frac{E^2-1}{L^2} + \frac{2Mu}{L^2} - u^2 + 2Mu^3,\qquad \frac{d^2u}{d\varphi^2} + u = \frac{M}{L^2} + 3Mu^2.$$
+    $$\left(\frac{du}{d\varphi}\right)^2 = \frac{E^2-1}{L^2} + \frac{2Mu}{L^2} - u^2 + 2Mu^3,\qquad \frac{d^2u}{d\varphi^2} + u = \frac{M}{L^2} + 3Mu^2.$$
 
 Dropping $3Mu^2$ gives the Newtonian conic $u = (1+e\cos(\varphi-\varphi_0))/p$ with $p = L^2/M$. In SI units $M$ stands for $GM/c^2$ and $L$ for the angular momentum per unit mass divided by $c$; the extra term is $3GMu^2/c^2$.
 

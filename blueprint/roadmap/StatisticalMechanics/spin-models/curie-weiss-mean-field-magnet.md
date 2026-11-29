@@ -19,15 +19,15 @@ $$
 3. Let $h = 0$. If $\beta J \le 1$, then $m = 0$ is the only solution of $m = \tanh(\beta J m)$ and the unique minimizer. If $\beta J > 1$, the solutions are exactly $0$ and $\pm m^*(\beta)$ for a unique $m^*(\beta) \in (0, 1)$, and the minimizers are $\pm m^*(\beta)$.
 4. The spontaneous magnetization $\lim_{h \downarrow 0} m(\beta, h)$, where $m(\beta, h)$ is the minimizer for $h > 0$, equals $m^*(\beta) > 0$ if $\beta J > 1$ and $0$ if $\beta J \le 1$. The critical temperature is $T_c = J / k_B$, and $m^*(\beta)^2 / \big(3(\beta J - 1)\big) \to 1$ as $\beta J \downarrow 1$.
 
-For a lattice in which each site has $q$ nearest neighbours with coupling $J_1$, replacing the neighbours of a spin by their average gives the same equations with $J = q J_1$, so the mean-field approximation predicts $T_c = q J_1 / k_B$. That approximation is not exact for the lattice: in one dimension the [transfer-matrix solution](transfer-matrix-solution-of-the-ising-chain.md) has no transition at all.
+For a lattice in which each site has $q$ nearest neighbours with coupling $J_1$, replacing the neighbours of a spin by their average gives the same equations with $J = q J_1$, so the mean-field approximation predicts $T_c = q J_1 / k_B$. That approximation is not exact for the lattice: in one dimension the [transfer-matrix solution](../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md) has no transition at all.
 
 ## Depends on
 
-- [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): $Z_N$ is the partition function of the finite system with states $\{-1,1\}^N$ and energies $H_N$
+- [Partition function of a finite system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): $Z_N$ is the partition function of the finite system with states $\{-1,1\}^N$ and energies $H_N$
 
 ## Proof depends on
 
-- [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): the grouping of $Z_N$ by the value of the total spin
+- [Partition function of a finite system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): the grouping of $Z_N$ by the value of the total spin
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # General relativity and physical cosmology
 
-Relativistic gravitation, horizons, homogeneous cosmologies and model-dependent observables of the evolving universe.
+Applied general relativity: physical models of gravitation, horizons, gravitational radiation and homogeneous cosmologies on Lorentzian spacetimes with stated units and assumptions, and the model-dependent observables they predict. The differential geometry of pseudo-Riemannian manifolds as mathematics (connections, curvature, geodesics and Jacobi fields) is under Geometry.
 
 - [Black holes](black-holes/README.md)
 - [Plane gravitational waves in linearized gravity](plane-gravitational-waves-in-linearized-gravity.md)

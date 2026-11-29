@@ -11,12 +11,12 @@ $$
 1. The map $(\eta, \rho, y, z) \mapsto (t, x, y, z)$ is a $C^\infty$ diffeomorphism onto $W$, with inverse $\rho = \sqrt{x^2 - c^2 t^2}$, $\eta = \operatorname{artanh}(c t / x)$.
 2. In these coordinates $ds^2 = -\rho^2\, d\eta^2 + d\rho^2 + dy^2 + dz^2$.
 3. For fixed $\rho_0 > 0$ and $(y_0, z_0)$, the curve $\eta \mapsto (\eta, \rho_0, y_0, z_0)$ is a timelike worldline with proper time $\tau = \rho_0 \eta / c$ and constant proper acceleration of magnitude $c^2 / \rho_0$.
-4. The boost of rapidity $\theta$ in the $x$ direction, $c t' = c t \cosh\theta - x \sinh\theta$, $x' = x \cosh\theta - c t \sinh\theta$, maps $W$ to itself and acts by $\eta \mapsto \eta - \theta$, with $\rho$, $y$, $z$ fixed.
+4. The [standard boost](time-dilation-length-contraction-and-simultaneity.md) with speed $v = c\tanh\theta$, written in rapidity form $c t' = c t \cosh\theta - x \sinh\theta$, $x' = x \cosh\theta - c t \sinh\theta$, maps $W$ to itself and acts by $\eta \mapsto \eta - \theta$, with $\rho$, $y$, $z$ fixed.
 5. No future-directed causal curve starting at an event with $x \le c t$ meets $W$. Hence an observer of part 3 receives no signal from the region $x \le ct$, whose boundary $x = c t > 0$ is a null hypersurface: the future horizon of the wedge.
 
 ## Depends on
 
-None.
+- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md): the standard boost acting in part 4
 
 ## Proof depends on
 

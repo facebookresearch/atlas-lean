@@ -14,9 +14,9 @@ and put $b_0 = (33 - 2n_f)/(12\pi)$.
 
 1. On $Q^2 > \Lambda^2$, $\alpha_s$ is smooth and satisfies
 
-$$
-\frac{d\alpha_s}{d\ln Q^2} = -\,b_0\, \alpha_s^2 .
-$$
+    $$
+    \frac{d\alpha_s}{d\ln Q^2} = -\,b_0\, \alpha_s^2 .
+    $$
 
 2. If $n_f \le 16$, every positive solution of this differential equation on an interval of values of $\ln Q^2$ is of the form above for a unique $\Lambda$ below that interval.
 3. If $n_f \le 16$, then $b_0 > 0$, $\alpha_s > 0$, $\alpha_s$ is strictly decreasing in $Q$ and $\alpha_s(Q^2) \to 0$ as $Q \to \infty$; if $n_f \ge 17$ the formula is negative for $Q > \Lambda$ and the decreasing-to-zero behavior is lost.

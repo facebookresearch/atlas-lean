@@ -19,11 +19,11 @@ which reflects that Kerr metrics of equal spin parameter $\chi$ differ only by a
 1. At fixed $\chi$, $f_{\ell m n} \propto 1/M_f$ and $\tau_{\ell m n} \propto M_f$, and $Q_{\ell m n}$ depends on $\chi$ only.
 2. For the least-damped mode $(2, 2, 0)$ the fits of Berti, Cardoso and Will,
 
-$$
-\frac{2\pi G M_f f_{220}}{c^3} \approx 1.5251 - 1.1568\,(1 - \chi_f)^{0.1292}, \qquad Q_{220} \approx 0.7000 + 1.4187\,(1 - \chi_f)^{-0.4990} ,
-$$
+    $$
+    \frac{2\pi G M_f f_{220}}{c^3} \approx 1.5251 - 1.1568\,(1 - \chi_f)^{0.1292}, \qquad Q_{220} \approx 0.7000 + 1.4187\,(1 - \chi_f)^{-0.4990} ,
+    $$
 
-reproduce the computed spectrum with maximum errors of $1.85\%$ and $0.88\%$ for $\chi_f \in [0, 0.99]$.
+    reproduce the computed spectrum with maximum errors of $1.85\%$ and $0.88\%$ for $\chi_f \in [0, 0.99]$.
 
 3. Within the fits, $Q_{220}$ is strictly increasing in $\chi_f$, so a measured pair $(f_{220}, \tau_{220})$ with $Q_{220} > 2.1187$ determines $\chi_f = 1 - \big((Q_{220} - 0.7000)/1.4187\big)^{-1/0.4990}$ and then $M_f$ from the frequency fit. Checking that a second mode agrees with the same $(M_f, \chi_f)$ is a consistency test of the Kerr hypothesis.
 4. At $\chi_f = 0$ the fitted values $0.3683$ and $2.1187$ are within the stated errors of the computed Schwarzschild value $G M \omega_{220}/c^3 \approx 0.3737 - 0.0890\, i$, for which $Q = 0.3737/(2 \times 0.0890) \approx 2.10$.
