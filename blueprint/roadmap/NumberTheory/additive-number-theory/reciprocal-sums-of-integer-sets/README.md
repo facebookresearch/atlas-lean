@@ -1,46 +1,47 @@
 # Reciprocal sums of integer sets
 
-The sum of $1/n$ over a set of positive integers measures its size on a
-logarithmic scale. Density, prime restrictions, digit restrictions and rapid
-growth lead to different convergence and asymptotic questions. All set sums
-count each integer once; sequence sums explicitly specify their indexing.
+Some infinite sets of positive integers have a finite sum of reciprocals,
+even when it is difficult to count their members. This topic collects such
+convergence theorems and explicit bounds. Set sums count each integer once;
+pair-indexed sums are identified explicitly. None of the prime-pattern
+convergence statements assumes that the pattern occurs infinitely often.
 
 ## Prime and pseudoprime sets
 
-These links lead to the canonical result pages, rather than duplicate nodes.
-
-- [Even base-2 pseudoprimes: convergence and explicit reciprocal-sum bounds](../../primes-primality/primality-tests-pseudoprimes/even-pseudoprimes/even-pseudoprime-reciprocal-sum-bounds.md) (Cheng–Kinlaw–Nguyen).
+- [Even base-2 pseudoprimes: convergence and explicit bounds](../../primes-primality/primality-tests-pseudoprimes/even-pseudoprimes/even-pseudoprime-reciprocal-sum-bounds.md).
+- [Odd base-2 Fermat pseudoprimes](odd-pseudoprime-reciprocal-sum.md), with reciprocal sum less than $33$.
+- [Carmichael numbers](carmichael-reciprocal-sum.md), with reciprocal sum less than $28$.
 - [Twin primes: Brun's convergence theorem](../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-twin-prime-reciprocal-series-summab.md), using the pair-indexed sum $1/p+1/(p+2)$.
 - [An explicit upper bound for Brun's constant](../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-constant-upper-bound.md).
-- [Mertens' reciprocal-prime estimate](../../distribution-of-primes/prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md), contrasting divergence over all primes with convergence for twin primes.
-- [Mertens' theorem for primes in a progression](mertens-prime-progressions.md).
+- [Prime pairs with any fixed positive even gap](fixed-gap-prime-reciprocal-sum.md), not necessarily consecutive primes.
+- [Sophie Germain primes](sophie-germain-reciprocal-sum.md), and consequently safe primes.
+- [Prime-indexed primes and, more generally, almost primes of almost-prime index](../../distribution-of-primes/sieve-methods/almost-primes-of-almost-prime-index/summable-inv-almost-prime-index-set.md). This includes $p_{p_n}$, primes of semiprime index, and semiprimes of prime index.
 
-## Further integer sets
+## Divisor conditions and perfect powers
 
-### Growth and distribution
+- [Amicable numbers](amicable-reciprocal-sum.md), with reciprocal sum less than $215$.
+- [Primitive nondeficient numbers](primitive-nondeficient-reciprocal-sum.md), including all perfect numbers, even or odd.
+- [Primitive pseudoperfect numbers](../../arithmetic-functions/perfect-numbers/pseudoperfect-numbers/conjecture-holds.md), Erdős Problem 469.
+- [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
+- [Perfect powers](goldbach-euler-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
 
-- [Harmonic asymptotics for power-free integers](power-free-harmonic-asymptotic.md), including the squarefree case.
+## Digit and additive restrictions
 
-### Convergent sums over thin sets
+- [Integers avoiding a fixed decimal digit block](kempner-omitted-block.md), such as all integers with no digit $9$.
+- [Palindromes in any fixed base](palindrome-reciprocal-sum.md).
+- [Sets with no nontrivial three-term arithmetic progression](three-term-ap-free-reciprocal-sum.md).
+- [Irwin sums for a prescribed digit count](../../digits-numeration/digit-properties/irwin-series/irwin-sum.md).
 
-- [Reciprocal sum of powerful numbers](powerful-reciprocal-sum.md)
-- [Goldbach–Euler sum over perfect powers](goldbach-euler-perfect-powers.md), with shifted denominators and no repeated perfect powers.
-- [Kempner convergence for an omitted digit block](kempner-omitted-block.md)
+## Scope and background
 
-### Arithmetic of the sum
+The links outside this directory reuse canonical Atlas result pages. The new
+pages are deferred targets with sources and expansion prerequisites, not new
+Lean declarations or proofs.
 
-- [Nonintegrality of reciprocals in an arithmetic progression](arithmetic-progression-nonintegral.md)
-- [Irrationality of the Erdős–Borwein constant](erdos-borwein-irrational.md)
-- [Irrationality of the reciprocal Fibonacci sum](fibonacci-reciprocal-irrational.md), including the distinct-value convention.
-
-## Background
+Zero natural density alone does not imply convergence: the
+[reciprocal sum of all primes diverges](../../distribution-of-primes/prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md).
+The unweighted sum $\sum 1/n$ is also different from the weight $1/(n\log n)$
+used for [primitive sets](../primitive-sets/conjecture-holds.md).
 
 - [Harmonic sum of a set up to a bound](../reciprocal-lcm-sums-of-integer-sets/recip-sum-up-to.md)
 - [Natural density](../natural-and-logarithmic-density/has-density.md)
-- [Logarithmic density](../natural-and-logarithmic-density/has-log-density.md)
-- [Irwin sums for a prescribed digit count](../../digits-numeration/digit-properties/irwin-series/irwin-sum.md)
-
-The unweighted reciprocal sum is different from the weight $1/(n\log n)$
-used for [primitive sets](../primitive-sets/conjecture-holds.md). Divergence
-of a reciprocal series is also different from the existence of a finite
-subset whose reciprocal sum is exactly $1$.
