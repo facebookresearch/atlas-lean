@@ -57,6 +57,6 @@ example (x : ℝ) (hx : 0 < x) :
       ∫ t, mellinInv 1 (fun s => ((s - ((0 : ℝ) : ℂ)) ^ 2)⁻¹) (x * ∏ j, t j)
         ∂Measure.pi (fun j => (Fin.elim0 j : Measure ℝ).restrict (Ioi 0)) :=
   (mellinInv_prod_transform_inv_sub_pow (r := 0) (m := 2) le_rfl one_pos Fin.elim0
-    (fun j => Fin.elim0 j)).2.1 x hx
+    (fun j => Fin.elim0 j)).2.1 x hx |>.2
 
 #check @mellinInv_prod_transform_inv_sub_pow
