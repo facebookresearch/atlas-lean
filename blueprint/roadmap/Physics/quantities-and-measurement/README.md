@@ -4,3 +4,7 @@ Physical quantities and their dimensions in the International System of Quantiti
 
 - [Propagation of measurement uncertainty](propagation-of-measurement-uncertainty/README.md)
 - [Quantity calculus and dimensionless groups](quantity-calculus-and-dimensionless-groups/README.md)
+- [Electrical transport measurements](electrical-transport-measurements/README.md)
+- [Noise and phase-sensitive detection](noise-and-phase-sensitive-detection/README.md)
+- [Radiation counting and detector response](radiation-counting-and-detector-response/README.md)
+- [Spectral and diffraction observables](spectral-line-observables/README.md)
