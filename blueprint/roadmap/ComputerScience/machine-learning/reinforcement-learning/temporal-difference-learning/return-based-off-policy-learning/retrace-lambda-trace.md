@@ -17,15 +17,15 @@ Other traces of the same form, for comparison: importance sampling, $c = \pi/\mu
 ## Depends on
 
 - [Causal trace](causal-trace.md)
-- [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 
 ## Proof depends on
 
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 - [State-action contraction coefficient of a return-based operator](state-action-contraction-coefficient.md)
 
 ## Expansion

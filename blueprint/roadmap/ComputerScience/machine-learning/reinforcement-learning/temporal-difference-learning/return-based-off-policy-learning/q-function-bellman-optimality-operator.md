@@ -10,8 +10,8 @@ The maximum exists because $A$ is finite and nonempty. Since a policy average of
 
 ## Depends on
 
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 
 ## Proof depends on

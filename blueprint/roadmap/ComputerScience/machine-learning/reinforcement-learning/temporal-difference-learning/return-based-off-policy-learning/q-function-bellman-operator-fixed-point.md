@@ -17,16 +17,16 @@ Item 3 is the form in which the source defines $Q^\pi$; items 1 and 2 identify t
 ## Depends on
 
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
-- [Value of a stochastic policy](../stochastic-policies-and-discounted-occupancy/stoch-value.md)
-- [Neumann series for the Leontief inverse when row sums are below one](../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
+- [Value of a stochastic policy](../../stochastic-policies-and-discounted-occupancy/stoch-value.md)
+- [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
 ## Proof depends on
 
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
-- [Bellman consistency for stochastic policies](../stochastic-policies-and-discounted-occupancy/stoch-value-eq.md)
-- [Neumann series for the Leontief inverse when row sums are below one](../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
+- [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
+- [Bellman consistency for stochastic policies](../../stochastic-policies-and-discounted-occupancy/stoch-value-eq.md)
+- [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
 ## Expansion
 

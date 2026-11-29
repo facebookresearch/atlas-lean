@@ -10,13 +10,13 @@ $$T^\pi Q = r + \gamma P^\pi Q .$$
 
 As a matrix indexed by state–action pairs, $P^\pi$ has the nonnegative entries $P(x' \mid x,a)\,\pi(a' \mid x')$ and every row sums to $1$: it is the transition matrix of the chain that moves by $P$ and then draws the next action from $\pi$. Throughout this topic $\|Q\| = \max_{x,a} |Q(x,a)|$ is the sup norm, $e$ is the Q-function equal to $1$ everywhere, and an inequality between Q-functions is meant at every pair.
 
-The operator of [Bellman operator of a policy](../../../heuristic-search-and-planning/value-iteration/policy-bellman.md) is a different object: it acts on state values and takes a deterministic policy.
+The operator of [Bellman operator of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-bellman.md) is a different object: it acts on state values and takes a deterministic policy.
 
 ## Depends on
 
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 ## Proof depends on
 
