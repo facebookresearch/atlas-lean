@@ -72,7 +72,9 @@ theorem augmented_d_one_zero [HasZeroObject C] [HasZeroMorphisms C]
 theorem augmented_d_succ_succ [HasZeroObject C] [HasZeroMorphisms C]
     {Z : C} (P : ProjectiveResolution Z) (n m : ℕ) :
     P.augmented.d (n + 1) (m + 1) = P.complex.d n m := by
-  exact ChainComplex.augment_d_succ_succ _ _ _ n m
+  dsimp only [augmented]
+  exact ChainComplex.augment_d_succ_succ P.complex
+    (P.π.f 0 : P.complex.X 0 ⟶ Z) P.complex_d_comp_π_f_zero n m
 
 variable [Abelian C]
 
@@ -129,7 +131,8 @@ theorem quasiIso_toSingle₀_of_augment_acyclic
   intro i
   cases i with
   | zero =>
-      rw [quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
+      rw [quasiIsoAt₀_iff]
+      rw [ShortComplex.quasiIso_iff_of_zeros' _ (by simp) (by simp) (by simp)]
       · constructor
         · have h₁ := h 1
           rw [HomologicalComplex.exactAt_iff'
@@ -144,13 +147,11 @@ theorem quasiIso_toSingle₀_of_augment_acyclic
           rw [HomologicalComplex.exactAt_iff'
             (K.augment f w) 1 0 0 (by simp) (by simp)] at h₀
           have hEpi := ((K.augment f w).sc' 1 0 0).exact_iff_epi rfl |>.1 h₀
-          let _ : Epi f := by
-            simpa only [ChainComplex.augment, HomologicalComplex.sc',
-              HomologicalComplex.shortComplexFunctor'] using hEpi
+          dsimp only [ChainComplex.augment, HomologicalComplex.sc',
+            HomologicalComplex.shortComplexFunctor'] at hEpi
+          change Epi f at hEpi
           change Epi (π.f 0)
-          rw [hπ]
-          infer_instance
-      all_goals simp
+          simpa only [hπ] using hEpi
   | succ n =>
       rw [quasiIsoAt_iff_exactAt']
       · have hn := h (n + 2)
