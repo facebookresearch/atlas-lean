@@ -26,7 +26,7 @@ follows from Minkowski's fundamental inequality `Y₀₀ ⋯ Y_{g-1,g-1} ≤ μ_
 admissible value of the constant `c₀` of David's Lemma 6.1, from Minkowski's fundamental
 inequality. David's proof refers to J.-I. Igusa, *Theta functions*, Springer, 1972, Chapter V,
 §4 (as cited by David), and his remark after the lemma takes `c₀ = (1/2)^{g³/2+4}`, which is at
-most the constant here.
+most the constant here for `g ≥ 1`.
 
 With the lower bound `Yᵢᵢ ≥ √3/2` on `𝔉_g`, the bound
 `‖θ‖²(τ, z) ≤ (2 / (1 - exp(-π c κ)))^{2g} (det Y)^{1/2}` under the hypotheses
@@ -203,10 +203,10 @@ theorem thetaCharNorm_sq_le_pow_mul_det_rpow {τ : Matrix (Fin g) (Fin g) ℂ}
   rw [thetaCharNorm_eq_thetaNorm hτ.1]
   exact thetaNorm_sq_le_pow_mul_det_rpow hτ _
 
-/-- **The theta norm on Siegel's fundamental domain is bounded by `(det Im τ)^{1/4}`**: there is
-`C > 0`, depending only on `g`, with `‖θ‖²(τ, z) ≤ C (det Y)^{1/2}` for every `τ ∈ 𝔉_g`, with
-`Y = Im τ`, and every `z ∈ ℂ^g`; `C = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` works
-(`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`).
+/-- **On Siegel's fundamental domain the theta norm is at most a genus-dependent constant times
+`(det Im τ)^{1/4}`**: there is `C > 0`, depending only on `g`, with
+`‖θ‖²(τ, z) ≤ C (det Y)^{1/2}` for every `τ ∈ 𝔉_g`, with `Y = Im τ`, and every `z ∈ ℂ^g`;
+`C = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` works (`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`).
 
 Sources: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 (ii), p. 19; S. David, *Fonctions thêta et
