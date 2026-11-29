@@ -26,7 +26,7 @@ Every hard anomaly is a soft anomaly, since, with all hybrid weights strictly po
 induced by a displayed tree exactly when its inheritance weight is positive. The strict positivity is
 needed: a hybrid edge of weight $0$ still lets the network display, topologically, a tree using that
 edge, so a quartet could be displayed while carrying weight $\gamma(T) = 0$, and the hard and soft notions
-(and the four-taxon form below) would no longer match. Call a $4$-taxon binary network of **class $k$** when its displayed trees induce exactly $k$ of
+ would no longer match. Call a $4$-taxon binary network of **class $k$** when its displayed trees induce exactly $k$ of
 the three unrooted quartet topologies. On four taxa the definition takes the equivalent form: a class-$1$
 network $\mathcal{N}$ is anomalous if $P_\rho(T_1 \mid \mathcal{N}) < 1/3$ for its unique displayed
 topology $T_1$, and a class-$2$ network is anomalous if
