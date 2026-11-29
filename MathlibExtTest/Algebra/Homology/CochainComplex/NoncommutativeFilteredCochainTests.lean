@@ -196,6 +196,7 @@ private lemma diagram_map_f {X Y : J} (a : X ⟶ Y) (n : ℤ) :
   cases X
   cases Y
   dsimp only [diagram, moduleDiagram, SingleObj.functor, cochainAction, moduleAction]
+  simp only [MonoidHom.coe_mk, OneHom.coe_mk]
   by_cases ha : a = (0 : T)
   · rw [if_pos ha, if_pos ha]
     rfl
