@@ -242,7 +242,7 @@ theorem uniformOn_exists_le_load_le (n m k : ℕ) :
         ≤ ∑' j, uniformOn (Set.univ : Set (Fin n → Fin m)) {f | k ≤ load f j} :=
         measure_iUnion_le _
       _ ≤ ∑' _ : Fin m, (n.choose k / (m : ℝ≥0∞) ^ k) := by
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro j
         exact uniformOn_le_load_le n m k j
       _ = m * (n.choose k / (m : ℝ≥0∞) ^ k) := by
