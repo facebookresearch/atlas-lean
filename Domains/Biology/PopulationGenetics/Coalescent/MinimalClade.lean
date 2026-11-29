@@ -116,9 +116,13 @@ noncomputable section
 open Finset MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.MinimalClade
+namespace Domains.Biology.PopulationGenetics.Coalescent.MinimalClade
 
-open LambdaCoalescent PartitionCoalescent LambdaPartitionCoalescent ChineseRestaurant
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent
+open MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
+open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
+open MathlibExt.Biology.PopulationGenetics.ChineseRestaurant
 
 /-! ### The minimal clade along the jump chain -/
 
@@ -1226,4 +1230,4 @@ theorem minimalClade_bolthausenSznitman :
       Measure.map_map Measurable.of_discrete (measurable_minimalCladeSize_prod n)]
     rfl
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.MinimalClade
+end Domains.Biology.PopulationGenetics.Coalescent.MinimalClade
