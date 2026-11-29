@@ -22,8 +22,8 @@ public import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
 Let C be a preadditive braided monoidal category with tensor additive
 in both variables. Let P pair K₁,K₂ into K₃ and Q pair K₂,K₁ into L₃,
 for ℕ-indexed chain complexes whose indicated tensor products exist.
-Give P and Q descent data: they send pairs of cycles to cycles,
-and a boundary in either variable factors through a target boundary.
+Their chain-map laws send pairs of cycles to cycles, and a boundary
+in either variable factors through a target boundary.
 
 Fix p,q ≥ 0, an integer z and a chain map f : K₃ → L₃. Assume the
 bidegree square
@@ -67,7 +67,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 omit [MonoidalPreadditive C] in
 /-- In a preadditive braided monoidal category with tensor
 additive in both variables, let P : K₁,K₂ → K₃ and
-Q : K₂,K₁ → L₃ be chain pairings with descent data, and assume
+Q : K₂,K₁ → L₃ be chain pairings, and assume
 the two input tensor complexes exist. Fix p,q ≥ 0, z ∈ ℤ and
 f : K₃ → L₃. Assume H_p(K₁), H_q(K₂), H_(p+q)(K₃) and
 H_(q+p)(L₃), H_(p+q)(L₃) exist.
@@ -76,8 +76,8 @@ Z_(p+q)(f) ∘ P_Z = z·(η_Z ∘ Q_Z ∘ β_Z).
 The maps η transport the equality q+p = p+q; the input square
 is the premise and the cycle square is the conclusion. -/
 lemma pairCycles_braiding
-    (P : ChainGradedPairing K₁ K₂ K₃) (D : HomologyDescentData P)
-    (Q : ChainGradedPairing K₂ K₁ L₃) (E : HomologyDescentData Q)
+    (P : ChainGradedPairing K₁ K₂ K₃)
+    (Q : ChainGradedPairing K₂ K₁ L₃)
     (f : K₃ ⟶ L₃) (z : ℤ) (p q : ℕ)
     [K₁.HasHomology p] [K₂.HasHomology q]
     [K₃.HasHomology (p + q)]
@@ -85,9 +85,9 @@ lemma pairCycles_braiding
     (hpair : P.pair p q ≫ f.f (p + q) =
       z • ((β_ (K₁.X p) (K₂.X q)).hom ≫ Q.pair q p ≫
         (L₃.XIsoOfEq (Nat.add_comm q p)).hom)) :
-    pairCycles P D p q ≫ K₃.cyclesMap f (p + q) =
+    pairCycles P p q ≫ K₃.cyclesMap f (p + q) =
       z • ((β_ (K₁.cycles p) (K₂.cycles q)).hom ≫
-        pairCycles Q E q p ≫
+        pairCycles Q q p ≫
           (cyclesIsoOfEq L₃ (Nat.add_comm q p)).hom) := by
   rw [← cancel_mono (L₃.iCycles (p + q))]
   rw [Category.assoc, K₃.cyclesMap_i]
@@ -102,8 +102,8 @@ lemma pairCycles_braiding
 
 /-- In a preadditive braided monoidal category with additive
 tensor, let P : K₁,K₂ → K₃ and Q : K₂,K₁ → L₃ be chain pairings
-with cycle and boundary descent data, and suppose both input tensor
-complexes exist. Fix p,q ≥ 0, z ∈ ℤ and f : K₃ → L₃. Assume
+whose chain-map laws give cycle and boundary compatibility, and suppose
+both input tensor complexes exist. Fix p,q ≥ 0, z ∈ ℤ and f : K₃ → L₃. Assume
 the homologies of K₁ at p, K₂ at q, K₃ at p+q and L₃ at q+p,p+q
 exist. Write Z₁ = Z_p(K₁), Z₂ = Z_q(K₂), H₁ = H_p(K₁), H₂ = H_q(K₂).
 
@@ -116,8 +116,8 @@ H_(p+q)(f) ∘ P_H = z·(η_H ∘ Q_H ∘ β_H).
 Each η transports q+p = p+q, and β is the braiding at the
 corresponding chain or homology objects. -/
 lemma pairHomology_braiding
-    (P : ChainGradedPairing K₁ K₂ K₃) (D : HomologyDescentData P)
-    (Q : ChainGradedPairing K₂ K₁ L₃) (E : HomologyDescentData Q)
+    (P : ChainGradedPairing K₁ K₂ K₃)
+    (Q : ChainGradedPairing K₂ K₁ L₃)
     (f : K₃ ⟶ L₃) (z : ℤ) (p q : ℕ)
     [K₁.HasHomology p] [K₂.HasHomology q]
     [K₃.HasHomology (p + q)]
@@ -149,9 +149,9 @@ lemma pairHomology_braiding
     (hpair : P.pair p q ≫ f.f (p + q) =
       z • ((β_ (K₁.X p) (K₂.X q)).hom ≫ Q.pair q p ≫
         (L₃.XIsoOfEq (Nat.add_comm q p)).hom)) :
-    pairHomology P D p q ≫ K₃.homologyMap f (p + q) =
+    pairHomology P p q ≫ K₃.homologyMap f (p + q) =
       z • ((β_ (K₁.homology p) (K₂.homology q)).hom ≫
-        pairHomology Q E q p ≫
+        pairHomology Q q p ≫
           (homologyIsoOfEq L₃ (Nat.add_comm q p)).hom) := by
   apply tensor_homologyπ_hom_ext (K₁ := K₁) (K₂ := K₂) p q
   rw [Preadditive.comp_zsmul]
@@ -160,7 +160,7 @@ lemma pairHomology_braiding
   rw [BraidedCategory.braiding_naturality_assoc]
   rw [tensor_homologyπ_comp_pairHomology_assoc]
   rw [homologyπ_comp_homologyIsoOfEq_hom]
-  rw [← Category.assoc, pairCycles_braiding P D Q E f z p q hpair]
+  rw [← Category.assoc, pairCycles_braiding P Q f z p q hpair]
   simp only [Preadditive.zsmul_comp, Category.assoc]
 
 end ChainGradedPairing
