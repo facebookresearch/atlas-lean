@@ -1,8 +1,22 @@
 /-
-Copyright (c) 2022 Amelia Livingston. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`Mathlib/RepresentationTheory/Homological/Resolution.lean` (Mathlib),
+for the proof of `nativeDiagonalInverse_single`:
+Copyright (c) 2022 Amelia Livingston. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Amelia Livingston
+-/
+
+/- Author: @toskua -/
 module
 
 public import MathlibExt.RepresentationTheory.Homological.NormalizedBar.Quotient

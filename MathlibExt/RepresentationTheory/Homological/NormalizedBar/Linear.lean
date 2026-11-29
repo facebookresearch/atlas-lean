@@ -25,8 +25,9 @@ The output tuple is the input concatenation evaluated at σ⁻¹.
 A degenerate input makes every output tuple degenerate, so the operator
 descends through the projections to the nonidentity tuple modules.
 The descended map is unique with this projection characteristic.
-It agrees degreewise with the bar normalization projection and with
-the normalization-corrected section, for their stated Type 0 group scope.
+It agrees degreewise with the bar normalization projection. It is recovered through any
+section of that projection, in particular the normalization-corrected chain section, for
+the stated Type 0 group scope.
 The raw tuple operators allow arbitrary group universe v.
 
 -/
@@ -38,8 +39,8 @@ namespace Rep.NormalizedBar
 universe v
 
 open CategoryTheory Limits
-open scoped Classical
 
+open Classical in
 /-- Let G be a group in universe v and p,q∈ℕ.
 Let B_n=(G^n→₀ℤ[G]) and Q_n=(N_n→₀ℤ[G]), with N_n the
 nonidentity tuples. For a permutation σ of p+q positions,
@@ -72,6 +73,7 @@ noncomputable def shuffleLinear (G : Type v) [Group G] (p q : ℕ) :
               (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)))).comp
         (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap))
 
+open Classical in
 /-- Let G be a group in universe v and p,q∈ℕ.
 Let B_n=(G^n→₀ℤ[G]) and Q_n=(N_n→₀ℤ[G]), with N_n the
 nonidentity tuples. For a permutation σ of p+q positions,
@@ -345,6 +347,7 @@ theorem normalizedShuffleLinear_desc (G : Type v) [Group G] (p q : ℕ) :
     rw [hpa, TensorProduct.zero_tmul, N.map_zero]
     exact (shuffle_projection_zero_of_degenerate_left G p q a b ha hb hA).symm
 
+open Classical in
 /-- Let G be a group in universe v and p,q∈ℕ.
 Let B_n=(G^n→₀ℤ[G]) and Q_n=(N_n→₀ℤ[G]), with N_n the
 nonidentity tuples. For a permutation σ of p+q positions,
@@ -365,6 +368,7 @@ theorem normalizedShuffleLinear_basis (G : Type v) [Group G] (p q : ℕ)
             ((Equiv.Perm.sign σ : ℤˣ) : ℤ) •
               Finsupp.single (Rep.NormalizedBar.interleave a.val b.val σ)
                 (MonoidAlgebra.single (ha * hb) (1 : ℤ))) := by
+  classical
   let S : TensorProduct ℤ ((Fin p → G) →₀ MonoidAlgebra ℤ G)
       ((Fin q → G) →₀ MonoidAlgebra ℤ G) →ₗ[ℤ]
       ((Fin (p + q) → G) →₀ MonoidAlgebra ℤ G) := shuffleLinear G p q
@@ -391,6 +395,7 @@ theorem normalizedShuffleLinear_basis (G : Type v) [Group G] (p q : ℕ)
   exact congrArg (fun x : (Fin (p + q) → G) →₀ MonoidAlgebra ℤ G => P x)
     (shuffleLinear_basis G p q a.val b.val ha hb ca cb)
 
+open Classical in
 /-- Let G be a group in universe v and p,q∈ℕ.
 Let B_n=(G^n→₀ℤ[G]) and Q_n=(N_n→₀ℤ[G]), with N_n the
 nonidentity tuples. For a permutation σ of p+q positions,
@@ -508,9 +513,9 @@ theorem normalizedShuffleLinear_nativeProjection (G : Type) [Group G] (p q : ℕ
   exact hLeft.trans (hDesc.trans hRight)
 
 /-- Let G be a group in Type 0 and p,q∈ℕ.
-For the bar normalization projection π_B and corrected chain
-section i_B, the normalized underlying-module shuffle is
-S̄=π_B,p+q∘S∘(i_B,p⊗i_B,q). -/
+For the bar normalization projection π_B, the normalized underlying-module shuffle is
+recovered through any section of the projection, in particular the corrected chain section
+i_B: S̄=π_B,p+q∘S∘(i_B,p⊗i_B,q). -/
 theorem normalizedShuffleLinear_nativeInclusion (G : Type) [Group G] (p q : ℕ) :
     normalizedShuffleLinear G p q =
       ((Rep.NormalizedBar.nativeProjection ℤ G).f (p + q)).hom.toLinearMap.comp
