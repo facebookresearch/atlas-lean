@@ -88,11 +88,10 @@ theorem Verifier.history_bounds (V : Verifier) (P : Strategy R) (x r : List Bool
       List.length_take, ih.1, Nat.succ_mul]
     exact ⟨trivial, Nat.add_le_add ih.2 (min_le_left _ _)⟩
 
-/-- Fix a verifier and a finite range with a fixed bitstring encoding. A single polynomial
-in the common input length bounds the encoded initial claim plus the total payload bits of
-all scheduled messages, for every input, strategy and tape (of any length). Indeed the
-claim length has a uniform upper bound over the range, and each slot holds at most its
-scheduled width in bits. -/
+/-- For a fixed verifier and a finite range with a fixed bitstring encoding, there exists a
+polynomial in input length such that, for every deterministic strategy, every input and
+every tape (of any length), the bit length of the initial claim plus the total payload bits
+in all scheduled messages is at most the polynomial evaluated at that input length. -/
 theorem Verifier.communication_bound [Finite R] (V : Verifier) : ∃ q : Polynomial ℕ,
     ∀ (P : Strategy R) (x r : List Bool), (bitEncode (P.claim x)).length +
       (V.history P x r (V.messages.eval x.length)).flatten.length ≤ q.eval x.length := by
@@ -113,13 +112,11 @@ private theorem length_view (x y r : List Bool) (t : List (List Bool)) :
     | cons m t ih => simp [ih]; omega
   simp [view, aux, Nat.add_assoc]
 
-/-- Fix a verifier and a finite encoded range, so the length of an initial claim has one
-upper bound independent of the input and strategy. Write $n$ for input length and $k$ for
-the scheduled message count at $n$. Take any deterministic strategy, any tape of exactly
-the scheduled length, and the verifier view after any $i \leq k$ messages. A single
-polynomial in $n$ bounds $k+1$ times the sum of the send and decision machine clocks
-evaluated at the length of that view. This bounds the work of the verifier's TM2 routines;
-it does not count constructing or copying their views. -/
+/-- For a fixed verifier and finite encoded range, there exists a polynomial $q$ with the
+following property. For every strategy, input of length $n$, tape of the scheduled length
+and prefix of $i \leq k(n)$ messages, let $v_i$ be the supplied verifier view at that prefix.
+Then $(k(n)+1)(p_s(|v_i|)+p_d(|v_i|)) \leq q(n)$, where $k$ is the message schedule and
+$p_s,p_d$ are the send and decision machine clocks. -/
 theorem Verifier.clock_bound [Finite R] (V : Verifier) : ∃ q : Polynomial ℕ,
     ∀ (P : Strategy R) (x r : List Bool) (i : ℕ), r.length = V.coins.eval x.length →
     i ≤ V.messages.eval x.length →
@@ -153,41 +150,50 @@ noncomputable def Verifier.acceptance (V : Verifier) (P : Strategy R) (x : List 
   winProb ((Cslib.Probability.PMF.uniformOfFintype (Fin (V.coins.eval x.length) → Bool)).map
     fun r => V.out P x (List.ofFn r))
 
-/-- Statistical soundness tests all deterministic strategies at every input. The fixed-error
-asymptotic computational convention tests each uniform polynomial-time strategy at every
-sufficiently long input, with a length threshold allowed to depend on that strategy. -/
+/-- Statistical and computational soundness bound wrong-claim acceptance on every input,
+respectively for all deterministic strategies and for uniform polynomial-time ones.
+Eventual computational soundness is a separate fixed-error variant with a length threshold
+for each efficient strategy. -/
 inductive Soundness where
-  | statistical | computational
+  | statistical | computational | eventualComputational
   deriving DecidableEq
 
-/-- A private-coin proof or argument for a function on bitstrings with a finite encoded range.
-The fixed errors `δc` and `δs` lie in `[0,1]`. On every input the prescribed computable prover
-claims the correct value and is accepted with probability at least `1 - δc`; its time need
-not be polynomial. For a proof, every deterministic strategy claiming a wrong value on any
-input is accepted with probability at most `δs`. For an argument, fix a deterministic strategy
-with uniform polynomial-time Turing implementations of its claim and reply. There must be a
-threshold for this strategy beyond which the same bound holds on *all* inputs on which its
-claim is wrong. Input length is the asymptotic parameter; there is no negligible additive
-slack. This eventual bound specifies a convention for Thaler's polynomial-time restriction
-(Definition 3.2), not a threshold printed in that definition. -/
+/-- In this bounded-channel model for functions on bitstrings with a finite encoded range,
+the fixed errors `δc` and `δs` lie in `[0,1]`. On every input the prescribed computable
+prover claims the correct value and is accepted with probability at least `1 - δc`; it
+need not run in polynomial time. An interactive proof bounds the acceptance probability
+by `δs` on every wrong-claim input for every deterministic strategy. An argument keeps
+the same every-input bound, testing only strategies whose claim and reply both have
+uniform polynomial-time Turing implementations. The separate `eventualComputational`
+variant allows a length threshold per efficient strategy; it requires the fixed bound
+on all wrong-claim inputs at or above that threshold. -/
 def IsSystem [Finite R] (kind : Soundness) (V : Verifier) (P : Strategy R)
     (f : List Bool → R) (δc δs : ℝ) : Prop :=
   δc ∈ Set.Icc 0 1 ∧ δs ∈ Set.Icc 0 1 ∧
   Nonempty (TM2Computable id bitEncode P.claim) ∧ Nonempty (TM2Computable id id P.reply) ∧
   (∀ x, P.claim x = f x ∧ 1 - δc ≤ V.acceptance P x) ∧
+  let bounded := fun (A : Strategy R) x => A.claim x ≠ f x → V.acceptance A x ≤ δs
+  let efficient := fun (A : Strategy R) => Nonempty (TM2ComputableInPolyTime id bitEncode A.claim) ∧
+    Nonempty (TM2ComputableInPolyTime id id A.reply)
   match kind with
-  | .statistical => ∀ (A : Strategy R) x, A.claim x ≠ f x → V.acceptance A x ≤ δs
-  | .computational => ∀ (A : Strategy R),
-      Nonempty (TM2ComputableInPolyTime id bitEncode A.claim) →
-      Nonempty (TM2ComputableInPolyTime id id A.reply) →
-      ∃ N : ℕ, ∀ x, N ≤ x.length → A.claim x ≠ f x → V.acceptance A x ≤ δs
+  | .statistical => ∀ A x, bounded A x
+  | .computational => ∀ A, efficient A → ∀ x, bounded A x
+  | .eventualComputational => ∀ A, efficient A → ∃ N : ℕ, ∀ x, N ≤ x.length → bounded A x
 
-/-- A proof for a function with finite encoded range gives an argument with the same
-verifier, prescribed prover and errors: threshold zero suffices for every efficient strategy. -/
+/-- A statistical proof for a function with finite encoded range gives an argument with the
+same verifier, prescribed prover and errors: restrict the strategies, not the inputs. -/
 theorem IsSystem.toArgument [Finite R] {V : Verifier} {P : Strategy R} {f : List Bool → R}
     {δc δs : ℝ} (h : IsSystem .statistical V P f δc δs) :
     IsSystem .computational V P f δc δs := by
   obtain ⟨hc, hs, hclaim, hreply, hcomplete, hsound⟩ := h
-  exact ⟨hc, hs, hclaim, hreply, hcomplete, fun A _ _ => ⟨0, fun x _ => hsound A x⟩⟩
+  exact ⟨hc, hs, hclaim, hreply, hcomplete, fun A _ => hsound A⟩
+
+/-- An argument for a function with finite encoded range satisfies the eventual condition
+with the same verifier, prover and errors: take threshold zero for each efficient strategy. -/
+theorem IsSystem.toEventual [Finite R] {V : Verifier} {P : Strategy R} {f : List Bool → R}
+    {δc δs : ℝ} (h : IsSystem .computational V P f δc δs) :
+    IsSystem .eventualComputational V P f δc δs := by
+  obtain ⟨hc, hs, hclaim, hreply, hcomplete, hsound⟩ := h
+  exact ⟨hc, hs, hclaim, hreply, hcomplete, fun A hA => ⟨0, fun x _ => hsound A hA x⟩⟩
 
 end Cslib.Crypto.Interaction

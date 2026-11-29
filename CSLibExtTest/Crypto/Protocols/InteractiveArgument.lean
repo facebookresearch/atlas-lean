@@ -214,6 +214,9 @@ private theorem proofSystem : IsSystem .statistical V honest lastBit 0 (1 / 4) :
 
 example : IsSystem .computational V honest lastBit 0 (1 / 4) := proofSystem.toArgument
 
+example : IsSystem .eventualComputational V honest lastBit 0 (1 / 4) :=
+  proofSystem.toArgument.toEventual
+
 -- Prover-first and zero-message boundary cases.
 example (P : Strategy Bool) (x r : List Bool) :
     ({V with verifierFirst := false}).history P x r 1 =
@@ -254,29 +257,21 @@ private theorem exceptionProb (A : Strategy Bool) (x : List Bool) :
 
 -- Threshold one works simultaneously for all inputs of positive length. Threshold zero
 -- would incorrectly include the empty word, where even an efficient claim can be wrong.
-example : IsSystem .computational exceptionV constantProver (fun _ => true) 0 0 ∧
-    ¬ IsSystem .statistical exceptionV constantProver (fun _ => true) 0 0 := by
+example : IsSystem .eventualComputational exceptionV constantProver (fun _ => true) 0 0 ∧
+    ¬ IsSystem .computational exceptionV constantProver (fun _ => true) 0 0 := by
   constructor
   · refine ⟨by constructor <;> norm_num, by constructor <;> norm_num,
       ⟨(scanBit (fun _ b : Bool => b) true (fun _ => true)).toTM2ComputableInTime.toTM2Computable⟩,
       ⟨(scanMachine readSymbol {} (fun s => !s.last)).toTM2ComputableInTime.toTM2Computable⟩,
-      fun x => ⟨rfl, ?_⟩, fun A _ _ => ⟨1, fun x hx hy => ?_⟩⟩
+      fun x => ⟨rfl, ?_⟩, fun A _ => ⟨1, fun x hx hy => ?_⟩⟩
     · simp [exceptionProb, constantProver]
     · cases x with
       | nil => simp at hx
       | cons b xs => simp [exceptionProb, hy]
   · rintro ⟨_, _, _, _, _, hsound⟩
-    have h := hsound honest [] (by decide)
+    have h := hsound honest
+      ⟨⟨scanBit (fun _ b : Bool => b) false id⟩, ⟨scanMachine readSymbol {} (fun s => !s.last)⟩⟩
+      [] (by decide)
     norm_num [exceptionProb] at h
-
--- The exception is visible even to the fixed efficient last-bit strategy above. Thus
--- restricting the all-input soundness test to efficient routines would still fail here.
-example : ¬ (∀ A : Strategy Bool, Nonempty (TM2ComputableInPolyTime id bitEncode A.claim) →
-    Nonempty (TM2ComputableInPolyTime id id A.reply) →
-    ∀ x, A.claim x ≠ true → exceptionV.acceptance A x ≤ 0) := by
-  intro allInputs
-  have h := allInputs honest ⟨scanBit (fun _ b : Bool => b) false id⟩
-    ⟨scanMachine readSymbol {} (fun s => !s.last)⟩ [] (by decide)
-  norm_num [exceptionProb] at h
 
 end Cslib.Crypto.Interaction.Tests
