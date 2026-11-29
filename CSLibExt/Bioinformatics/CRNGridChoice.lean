@@ -1,6 +1,9 @@
 /-
 Copyright (c) Meta Platforms, Inc. and affiliates.
-SPDX-License-Identifier: Apache-2.0
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 module
 
@@ -40,21 +43,26 @@ open scoped ENNReal
 
 namespace Cslib.Bioinformatics.CRNGridChoice
 
+/-- Prefix sums of a propensity vector: entries with index below `k`. -/
 noncomputable def «prefix» {R : ℕ} (a : Fin R → ℝ) (k : ℕ) : ℝ :=
   ∑ r ∈ Finset.univ.filter (fun r => r.val < k), a r
 
+/-- The `i`-th point of the `b`-bit positive-endpoint grid, `(i+1)/2^b`. -/
 noncomputable def gridPoint (b : ℕ) (i : Fin (2 ^ b)) : ℝ :=
   (i.val + 1 : ℝ) / (2 ^ b : ℝ)
 
+/-- The empty prefix sum is zero. -/
 theorem prefix_zero {R : ℕ} (a : Fin R → ℝ) : «prefix» a 0 = 0 := by
   unfold «prefix»
   rw [Finset.filter_false_of_mem (fun r _ => Nat.not_lt_zero r.val)]
   simp
 
+/-- The full prefix sum is the total mass. -/
 theorem prefix_total {R : ℕ} (a : Fin R → ℝ) : «prefix» a R = ∑ r, a r := by
   unfold «prefix»
   rw [Finset.filter_true_of_mem (fun r _ => r.isLt)]
 
+/-- Extending a prefix by one entry adds that entry. -/
 theorem prefix_succ {R : ℕ} (a : Fin R → ℝ) {k : ℕ} (hk : k < R) :
     «prefix» a (k + 1) = «prefix» a k + a ⟨k, hk⟩ := by
   have hset : Finset.univ.filter (fun r : Fin R => r.val < k + 1)
@@ -74,6 +82,7 @@ theorem prefix_succ {R : ℕ} (a : Fin R → ℝ) {k : ℕ} (hk : k < R) :
   rw [hset, Finset.sum_insert (by simp)]
   exact add_comm _ _
 
+/-- Prefix sums of a nonnegative vector are monotone. -/
 theorem prefix_mono {R : ℕ} (a : Fin R → ℝ) (ha : ∀ r, 0 ≤ a r) :
     Monotone («prefix» a) := by
   intro k l hkl
@@ -85,10 +94,12 @@ theorem prefix_mono {R : ℕ} (a : Fin R → ℝ) (ha : ∀ r, 0 ≤ a r) :
   · intro r _ _
     exact ha r
 
+/-- Grid points are positive. -/
 theorem gridPoint_pos {b : ℕ} {i : Fin (2 ^ b)} : 0 < gridPoint b i := by
   unfold gridPoint
   apply div_pos <;> positivity
 
+/-- Grid points are at most one. -/
 theorem gridPoint_le_one {b : ℕ} {i : Fin (2 ^ b)} : gridPoint b i ≤ 1 := by
   unfold gridPoint
   refine (div_le_one (by positivity)).mpr ?_
@@ -96,6 +107,7 @@ theorem gridPoint_le_one {b : ℕ} {i : Fin (2 ^ b)} : gridPoint b i ≤ 1 := by
   have hi : i.val + 1 ≤ 2 ^ b := by omega
   exact_mod_cast hi
 
+/-- Some index's cumulative mass reaches the threshold. -/
 theorem exists_select {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) :
     ∃ k, k < R ∧ gridPoint b i * (∑ r, a r) ≤ «prefix» a (k + 1) := by
@@ -109,16 +121,20 @@ theorem exists_select {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     _ = ∑ r, a r := one_mul _
 
 open Classical in
+/-- Least index whose cumulative mass reaches the grid threshold
+(upper-inclusive): ties go to the lower index, zero-mass entries never. -/
 noncomputable def select {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) : Fin R :=
   ⟨Nat.find (exists_select a ha i), (Nat.find_spec (exists_select a ha i)).1⟩
 
 open Classical in
+/-- The selected index reaches the threshold. -/
 theorem select_spec {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) :
     gridPoint b i * (∑ r, a r) ≤ «prefix» a ((select a ha i).val + 1) :=
   (Nat.find_spec (exists_select a ha i)).2
 
+/-- No smaller index reaches the threshold. -/
 theorem select_minimal {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) :
     ∀ k, k < (select a ha i).val →
@@ -130,6 +146,7 @@ theorem select_minimal {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   have hkR : k < R := lt_trans hk' hfind.1
   exact Nat.find_min (exists_select a ha i) hk' ⟨hkR, hle⟩
 
+/-- Selection iff the threshold lies in the half-open prefix interval. -/
 theorem select_eq_iff {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) (j : Fin R)
     (htot : 0 < ∑ r, a r) :
@@ -166,13 +183,12 @@ theorem select_eq_iff {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
         lt_of_le_of_lt (le_trans hspec hle) h.1
       exact lt_irrefl _ hlt
 
-instance instNonemptyFinTwoPow (b : ℕ) : Nonempty (Fin (2 ^ b)) :=
-  ⟨⟨0, pow_pos (by norm_num) b⟩⟩
-
+/-- Law of the selected index under a uniform grid draw, as real point masses. -/
 noncomputable def gridLaw {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) : Fin R → ℝ :=
   fun j => ((PMF.uniformFintype (Fin (2 ^ b))).map (select a ha) j).toReal
 
+/-- Grid-law masses are grid-hit counts over `2^b`. -/
 theorem gridLaw_eq_card_div {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (j : Fin R) :
     gridLaw (b := b) a ha j =
@@ -190,6 +206,7 @@ theorem gridLaw_eq_card_div {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   congr 1
   norm_cast
 
+/-- Grid-hit counts are differences of floors of scaled prefix ratios. -/
 theorem card_select_eq_floor_sub {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (j : Fin R) (htot : 0 < ∑ r, a r) :
     (Finset.univ.filter (fun i : Fin (2 ^ b) => select a ha i = j)).card =
@@ -315,6 +332,7 @@ theorem card_select_eq_floor_sub {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
       hi hinj hsurj
   rw [hcard, Int.card_Ioc]
 
+/-- Each grid-law mass is within one grid step of the normalized mass. -/
 theorem abs_gridLaw_sub_lt {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (htot : 0 < ∑ r, a r) (j : Fin R) :
     |gridLaw (b := b) a ha j - a j / (∑ r, a r)| < 1 / (2 ^ b : ℝ) := by
@@ -392,6 +410,7 @@ theorem abs_gridLaw_sub_lt {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   rw [hgrid, hdiv2, ← sub_div, abs_div, abs_of_pos hM]
   exact (div_lt_div_iff_of_pos_right hM).mpr (hfrac _ _)
 
+/-- Total variation between the grid law and its normalized vector is at most `R / 2^b`. -/
 theorem tvDist_gridLaw_le {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (htot : 0 < ∑ r, a r) :
     MathlibExt.Probability.MarkovMixing.tvDist (gridLaw (b := b) a ha)
@@ -417,15 +436,15 @@ theorem tvDist_gridLaw_le {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     ≤ (R : ℝ) / (2 ^ b : ℝ)
   linarith [hle, hx]
 
+/-- Relative component error moves normalized laws by at most `η` in total variation. -/
 theorem tvDist_normalized_le {R : ℕ} (a a' : Fin R → ℝ)
     (η : ℝ) (ha' : ∀ r, 0 ≤ a' r)
-    (ha0 : 0 < ∑ r, a r) (ha'0 : 0 < ∑ r, a' r) (hη : 0 ≤ η)
+    (ha0 : 0 < ∑ r, a r) (ha'0 : 0 < ∑ r, a' r)
     (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
     MathlibExt.Probability.MarkovMixing.tvDist (fun j => a' j / (∑ r, a' r))
       (fun j => a j / (∑ r, a r)) ≤ η := by
   have hAne : (∑ r, a r) ≠ 0 := ne_of_gt ha0
   have hA'ne : (∑ r, a' r) ≠ 0 := ne_of_gt ha'0
-  have _hη := hη
   have hsum : (∑ r : Fin R, |a' r - a r|) ≤ η * (∑ r, a r) := by
     have h1 : (∑ r : Fin R, |a' r - a r|) ≤ ∑ r : Fin R, η * a r :=
       Finset.sum_le_sum (fun r _ => hrel r)
@@ -514,6 +533,7 @@ theorem tvDist_normalized_le {R : ℕ} (a a' : Fin R → ℝ)
   change (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|) / 2 ≤ η
   linarith [hS]
 
+/-- Triangle inequality for finite total variation distance. -/
 theorem tvDist_triangle {S : Type*} [Fintype S] (μ ν ρ : S → ℝ) :
     MathlibExt.Probability.MarkovMixing.tvDist μ ρ ≤
       MathlibExt.Probability.MarkovMixing.tvDist μ ν +
@@ -529,6 +549,7 @@ theorem tvDist_triangle {S : Type*} [Fintype S] (μ ν ρ : S → ℝ) :
   rw [Finset.sum_add_distrib] at h_sum
   linarith [h_sum]
 
+/-- Relative error below one keeps approximate propensities nonnegative. -/
 theorem nonneg_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     (ha : ∀ r, 0 ≤ a r) (hη1 : η < 1)
     (hrel : ∀ r, |a' r - a r| ≤ η * a r) (r : Fin R) : 0 ≤ a' r := by
@@ -540,6 +561,7 @@ theorem nonneg_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     mul_nonneg (by linarith [hη1]) (ha r)
   exact le_trans hpos h1
 
+/-- Relative error below one keeps the approximate total positive. -/
 theorem sum_pos_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     (ha0 : 0 < ∑ r, a r) (hη1 : η < 1)
     (hrel : ∀ r, |a' r - a r| ≤ η * a r) : 0 < ∑ r, a' r := by
@@ -556,9 +578,14 @@ theorem sum_pos_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
     mul_pos (by linarith [hη1]) ha0
   exact lt_of_lt_of_le hpos h_sum
 
+/-- Finite-grid categorical choice under exact-relative propensity error
+`0 ≤ η < 1` (the lower bound is implied by the other hypotheses and kept as
+part of the stated range): the grid law of the approximate propensities is
+within `R / 2^b + η` in total variation of the exact categorical law. Sums
+and comparisons are exact; rounded cumulative arithmetic is not covered. -/
 theorem tvDist_gridLaw_approx_le {R b : ℕ} [NeZero R] (a a' : Fin R → ℝ)
     (η : ℝ) (ha : ∀ r, 0 ≤ a r) (ha0 : 0 < ∑ r, a r)
-    (hη0 : 0 ≤ η) (hη1 : η < 1) (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
+    (_hη0 : 0 ≤ η) (hη1 : η < 1) (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
     MathlibExt.Probability.MarkovMixing.tvDist
       (gridLaw (b := b) a' (nonneg_of_rel_le a a' η ha hη1 hrel))
       (fun j => a j / (∑ r, a r)) ≤ (R : ℝ) / (2 ^ b : ℝ) + η := by
@@ -566,11 +593,12 @@ theorem tvDist_gridLaw_approx_le {R b : ℕ} [NeZero R] (a a' : Fin R → ℝ)
   have ha'0 : 0 < ∑ r, a' r :=
     sum_pos_of_rel_le a a' η ha0 hη1 hrel
   have h1 := tvDist_gridLaw_le (b := b) a' ha' ha'0
-  have h2 := tvDist_normalized_le a a' η ha' ha0 ha'0 hη0 hrel
+  have h2 := tvDist_normalized_le a a' η ha' ha0 ha'0 hrel
   have htri := tvDist_triangle (gridLaw (b := b) a' ha')
     (fun j => a' j / (∑ r, a' r)) (fun j => a j / (∑ r, a r))
   exact le_trans htri (add_le_add h1 h2)
 
+/-- Grid-law masses sum to one. -/
 theorem sum_gridLaw {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) :
     ∑ j, gridLaw (b := b) a ha j = 1 := by
@@ -589,6 +617,7 @@ theorem sum_gridLaw {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   rw [h2]
   exact div_self (by positivity)
 
+/-- Grid-law masses are nonnegative. -/
 theorem gridLaw_nonneg {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (j : Fin R) : 0 ≤ gridLaw (b := b) a ha j := by
   simp only [gridLaw]
