@@ -35,7 +35,7 @@ variables. QUESTION: is there `(u₁, …, uₙ) ∈ {0, 1}ⁿ` with `Pᵢ(u₁,
 `1 ≤ i ≤ m`?
 
 This is the restriction of [AN9] ALGEBRAIC EQUATIONS OVER GF[2]
-(`WantedExt.Complexity.NPComplete.AlgebraicEquationsOverGF2Wanted`) recorded in Garey and
+(`CSLibExt.Complexity.NPComplete.AlgebraicEquationsOverGF2Defs`) recorded in Garey and
 Johnson's comment. The instance, its well-formedness and the question are those of the parent:
 a term is the list of the indices of its variables (`[]` is the term `1`), with distinct indices
 below `n`, so the number of variables of a term is the length of its list. The restriction adds

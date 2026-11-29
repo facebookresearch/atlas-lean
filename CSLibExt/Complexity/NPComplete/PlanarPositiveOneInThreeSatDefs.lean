@@ -40,7 +40,7 @@ This is POSITIVE ONE-IN-THREE 3SAT (`PositiveOneInThreeSatDefs`) restricted to i
 variable-clause graph is planar (Moore and Robson's "Planar Monotone 1-in-3 SAT"). The instance
 type and the question are those of ONE-IN-THREE 3SAT (`OneInThreeSatDefs`); `WellFormed` is
 POSITIVE ONE-IN-THREE 3SAT's plus planarity of the variable-clause graph, which is PLANAR 3SAT's
-`PlanarThreeSat.IncidenceGraph` (`WantedExt.Complexity.NPComplete.PlanarThreeSatWanted`, on the
+`PlanarThreeSat.IncidenceGraph` (`CSLibExt.Complexity.NPComplete.PlanarThreeSatDefs`, on the
 same instance type): a vertex `Sum.inl u` per variable and `Sum.inr c` per clause, with `u` and
 `c` adjacent exactly when some literal of `c` has variable `u`. Planarity is the repository's
 `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists

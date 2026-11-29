@@ -42,6 +42,13 @@ example : LiteralHolds [3, 3] (2, 0, 1) := by simp [LiteralHolds]
 
 example : LiteralHolds [1, 2] (7, 0, 1) := by simp [LiteralHolds]
 
+/-- On equal sides `≤` holds and `>` and `≠` fail, which separates `≤` from `<` and `>` from `≥`. -/
+example : LiteralHolds [3, 3] (0, 0, 1) := by simp [LiteralHolds]
+
+example : ¬ LiteralHolds [3, 3] (1, 0, 1) := by simp [LiteralHolds]
+
+example : ¬ LiteralHolds [3, 3] (3, 0, 1) := by simp [LiteralHolds]
+
 /-- `x₀ ≤ 1` holds with `x₀ = 0`. -/
 example : conjunctiveSatisfiabilityDec
     (bitEncode (([(0, (0, 0), []), (1, (1, 0), [])], [(0, 0, 1)]) :

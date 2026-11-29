@@ -39,6 +39,15 @@ example : ClauseHolds (fun _ => 0) ((0, 1, 1), 2, (1, 0, 0)) := by simp [ClauseH
 
 example : ClauseHolds (fun _ => 0) ((0, 1, 0), 3, (1, 0, 0)) := by simp [ClauseHolds, termValue]
 
+/-- On equal sides `≤` holds and `>` and `≠` fail, which separates `≤` from `<` and `>` from `≥`. -/
+example : ClauseHolds (fun _ => 0) ((0, 1, 0), 0, (1, 1, 0)) := by simp [ClauseHolds, termValue]
+
+example : ¬ ClauseHolds (fun _ => 0) ((0, 1, 0), 1, (1, 1, 0)) := by
+  simp [ClauseHolds, termValue]
+
+example : ¬ ClauseHolds (fun _ => 0) ((0, 1, 0), 3, (1, 1, 0)) := by
+  simp [ClauseHolds, termValue]
+
 /-- `x₀ ≤ x₁` holds with both variables `0`. -/
 example : conjunctiveSatisfiabilityOffsetsDec (bitEncode (2, [((0, 0, 0), 0, (1, 0, 0))])) =
     true :=
