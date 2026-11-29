@@ -43,4 +43,13 @@ example :
   exact Bool.noConfusion
     (h.2 [(0, false), (1, true), (2, true)] (by simp) (0, false) (by simp))
 
+/-- `(x₀, x₁, x₂)` with exactly `x₀` true is a positive one-in-three instance, and it is
+accepted. -/
+example :
+    positiveOneInThreeSatDec
+      (bitEncode ((3, [[(0, true), (1, true), (2, true)]]) : OneInThreeSatInstance)) = true := by
+  simp only [positiveOneInThreeSatDec, bitDecode_bitEncode, decide_eq_true_eq]
+  exact ⟨by unfold WellFormed OneInThreeSat.WellFormed; decide, [true, false, false], rfl, by
+    unfold Cslib.Logic.LegacyPL.CNFLiteral.Satisfies; decide⟩
+
 end MetaMathlibExt.Complexity.NPComplete.PositiveOneInThreeSat
