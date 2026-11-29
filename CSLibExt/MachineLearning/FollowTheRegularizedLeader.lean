@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Convex.MirrorDescent
+import MathlibExt.Analysis.Convex.StrongConvexMinimizer
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.Convex.Function
@@ -56,6 +57,7 @@ set_option autoImplicit false
 namespace Cslib.MachineLearning.FollowTheRegularizedLeader
 
 open MathlibExt.Analysis.Convex.MirrorDescent
+open MathlibExt.Analysis.Convex.StrongConvexMinimizer
 open scoped InnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E]
@@ -75,11 +77,11 @@ adaptive adversaries are covered. -/
 def IsFTRLRun (K : Set E) (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) : Prop :=
   ∀ t, x t ∈ K ∧ IsMinOn (cumObj ψ ℓ t) K (x t)
 
+omit [NormedSpace ℝ E] in
 /-- Existence of an FTRL run on a nonempty compact set under continuity. -/
 theorem exists_isFTRLRun {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} (hK : IsCompact K)
     (hne : K.Nonempty) (hψ : ContinuousOn ψ K) (hℓ : ∀ t, ContinuousOn (ℓ t) K) :
     ∃ x, IsFTRLRun K ψ ℓ x := by
-  have hNormed : NormedSpace ℝ E := inferInstance
   have hcont : ∀ t, ContinuousOn (cumObj ψ ℓ t) K := by
     intro t
     exact hψ.add (continuousOn_finsetSum (Finset.range t) (fun s _ => hℓ s))
@@ -92,6 +94,7 @@ private theorem cumObj_succ (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (t : ℕ)
     cumObj ψ ℓ (t + 1) y = cumObj ψ ℓ t y + ℓ t y := by
   simp only [cumObj, Finset.sum_range_succ, add_assoc]
 
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 /-- Regret identity: regret equals the regularizer gap plus the per-round
 stability gaps of the cumulative objective plus a final underestimation term. -/
 theorem regret_eq (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) (u : E) (T : ℕ) :
@@ -99,7 +102,6 @@ theorem regret_eq (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) (u 
       ψ u - ψ (x 0) + ∑ t ∈ Finset.range T,
         (cumObj ψ ℓ (t + 1) (x t) - cumObj ψ ℓ (t + 1) (x (t + 1)))
       + (cumObj ψ ℓ T (x T) - cumObj ψ ℓ T u) := by
-  have hNormed : NormedSpace ℝ E := inferInstance
   induction T with
   | zero =>
     simp only [Finset.sum_range_zero, cumObj, add_zero]
@@ -109,6 +111,7 @@ theorem regret_eq (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) (u 
       cumObj_succ ψ ℓ n (x (n + 1)), cumObj_succ ψ ℓ n u]
     ring
 
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 /-- Be-the-leader bound (Hazan, Introduction to Online Convex Optimization,
 second edition, Lemmas 5.3 and 5.4): when the iterate sequence is an FTRL run
 and the comparator lies in the set, regret is at most the regularizer gap plus
@@ -116,7 +119,6 @@ the per-round cost of moving to the next iterate. -/
 theorem be_the_leader {K ψ ℓ x} (h : IsFTRLRun K ψ ℓ x) {u : E} (hu : u ∈ K) (T : ℕ) :
     ∑ t ∈ Finset.range T, (ℓ t (x t) - ℓ t u) ≤
       ψ u - ψ (x 0) + ∑ t ∈ Finset.range T, (ℓ t (x t) - ℓ t (x (t + 1))) := by
-  have hNormed : NormedSpace ℝ E := inferInstance
   have hid := regret_eq ψ ℓ x u T
   have hT : cumObj ψ ℓ T (x T) - cumObj ψ ℓ T u ≤ 0 := by
     have hmin := (h T).2
@@ -135,79 +137,6 @@ theorem be_the_leader {K ψ ℓ x} (h : IsFTRLRun K ψ ℓ x) {u : E} (hu : u �
   rw [hid]
   have hsum := Finset.sum_le_sum hgap
   linarith
-
-/-- Derivative-free quadratic growth at a minimizer of a strongly convex
-function, with no derivatives anywhere. -/
-theorem add_sq_le_of_isMinOn {K : Set E} {μ : ℝ} {f : E → ℝ} (hf : StrongConvexOn K μ f)
-    {x y : E} (hx : x ∈ K) (hmin : IsMinOn f K x) (hy : y ∈ K) :
-    f x + μ / 2 * ‖y - x‖ ^ 2 ≤ f y := by
-  obtain ⟨hK, hsec⟩ := hf
-  rw [isMinOn_iff] at hmin
-  rcases le_total μ 0 with hμ0 | hμnn
-  · have hμ2 : μ / 2 ≤ 0 := by linarith [hμ0]
-    have hW : μ / 2 * ‖y - x‖ ^ 2 ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg hμ2 (sq_nonneg _)
-    have hxy : f x ≤ f y := hmin y hy
-    linarith
-  · set C := μ / 2 * ‖y - x‖ ^ 2 with hCdef
-    have hCnn : 0 ≤ C := by
-      rw [hCdef]
-      exact mul_nonneg (div_nonneg hμnn (by norm_num)) (sq_nonneg _)
-    have hmem : ∀ t : ℝ, 0 < t → t < 1 → (1 - t) • x + t • y ∈ K := by
-      intro t ht0 _
-      have ha : 0 ≤ 1 - t := by linarith
-      have hab : (1 - t) + t = 1 := by ring
-      exact (convex_iff_add_mem.mp hK) hx hy ha ht0.le hab
-    have key : ∀ t : ℝ, 0 < t → t < 1 → C * (1 - t) ≤ f y - f x := by
-      intro t ht0 ht1
-      have ha : 0 ≤ 1 - t := by linarith
-      have hab : (1 - t) + t = 1 := by ring
-      have h1 := hsec hx hy ha ht0.le hab
-      simp only [smul_eq_mul] at h1
-      rw [norm_sub_rev] at h1
-      rw [← hCdef] at h1
-      have h2 := hmin _ (hmem t ht0 ht1)
-      have h5 : 0 ≤ f y - f x - C + t * C := by
-        by_contra hc
-        push Not at hc
-        have hneg := mul_neg_of_pos_of_neg ht0 hc
-        linarith [hneg]
-      linarith
-    by_contra hcon
-    push Not at hcon
-    have hδpos : 0 < C - (f y - f x) := by linarith
-    by_cases hC0 : C = 0
-    · have hkey := key (1 / 2) (by norm_num) (by norm_num)
-      rw [hC0] at hkey
-      simp only [zero_mul] at hkey
-      linarith
-    · have hCpos : 0 < C := lt_of_le_of_ne hCnn (Ne.symm hC0)
-      set δ := C - (f y - f x)
-      set tstar := δ / (C + δ + 1) with htdef
-      have hdenom : 0 < C + δ + 1 := by linarith
-      have ht0 : 0 < tstar := by rw [htdef]; exact div_pos hδpos hdenom
-      have ht1 : tstar < 1 := by
-        rw [htdef, div_lt_one hdenom]
-        linarith
-      have hsmall : C * tstar < δ := by
-        have h1 : C * tstar = C * δ / (C + δ + 1) := by
-          rw [htdef]
-          exact (mul_div_assoc _ _ _).symm
-        rw [h1, div_lt_iff₀ hdenom]
-        nlinarith [sq_nonneg δ, hδpos]
-      have hkey := key tstar ht0 ht1
-      linarith [hkey, hsmall]
-
-/-- A strongly convex function plus a convex one keeps the modulus. -/
-private theorem strongConvexOn_add_convexOn (f g : E → ℝ) (K : Set E) (μ : ℝ)
-    (hf : StrongConvexOn K μ f) (hg : ConvexOn ℝ K g) :
-    StrongConvexOn K μ (f + g) := by
-  have h := UniformConvexOn.add hf hg.uniformConvexOn_zero
-  have hφ : (fun r => μ / 2 * r ^ 2) + 0 = fun r => μ / 2 * r ^ 2 := by
-    funext r
-    simp
-  rw [StrongConvexOn, ← hφ]
-  exact h
 
 /-- The cumulative objective keeps the strong convexity modulus of the
 regularizer when every loss is convex. -/
@@ -308,13 +237,14 @@ theorem regret_le_of_strongConvexOn {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → 
   have hsum := Finset.sum_le_sum hgap
   linarith
 
-/-- An RFTL run (source Algorithm 13): every iterate lies in `K` and minimizes
-the scaled cumulative linear loss plus the regularizer over `K`. -/
+/-- An RFTL run (Hazan, Introduction to Online Convex Optimization, second
+edition, Algorithm 13): every iterate lies in `K` and minimizes the scaled
+cumulative linear loss plus the regularizer over `K`. -/
 def IsRFTLRun (K : Set E) (R : E → ℝ) (η : ℝ) (g : ℕ → E →L[ℝ] ℝ) (x : ℕ → E) : Prop :=
   ∀ t, x t ∈ K ∧ IsMinOn (fun y => η * ∑ s ∈ Finset.range t, g s y + R y) K (x t)
 
-/-- An RFTL run is an FTRL run with the regularizer scaled by one over the
-step size and with the linear maps as the losses. -/
+/-- An RFTL run with positive step size is an FTRL run with the regularizer
+scaled by one over the step size and with the linear maps as the losses. -/
 theorem IsRFTLRun.isFTRLRun {K : Set E} {R : E → ℝ} {η : ℝ} {g : ℕ → E →L[ℝ] ℝ}
     {x : ℕ → E} (hη : 0 < η) (h : IsRFTLRun K R η g x) :
     IsFTRLRun K (fun y => R y / η) (fun t y => g t y) x := by
@@ -423,9 +353,14 @@ theorem regret_le_linearized {f : ℕ → E → ℝ} {g : ℕ → E →L[ℝ] �
     rw [e1, map_neg]
   linarith [h, hneg]
 
-/-- Tuned sharp form: with regularizer range at most the squared diameter,
-gradient norms at most `G`, and the optimal step size, regret is at most the
-diameter times `G` times the root of twice the horizon over the modulus. -/
+/-- Tuned sharp form: for an RFTL run whose regularizer is strongly convex
+on the set with positive modulus, when for every comparator in the set the
+regularizer gap from the initial iterate is at most the squared diameter
+bound, every gradient norm is at most the gradient bound, both bounds and
+the horizon are positive, the step size is the diameter bound over the
+gradient bound times the root of twice the modulus over the horizon, and
+the comparator lies in the set, regret is at most the diameter bound times
+the gradient bound times the root of twice the horizon over the modulus. -/
 theorem rftl_regret_le_tuned {K : Set E} {R : E → ℝ} {σ η D G : ℝ} {g : ℕ → E →L[ℝ] ℝ}
     {x : ℕ → E} (hσ : 0 < σ) (hD : 0 < D) (hG : 0 < G) (hR : StrongConvexOn K σ R)
     (h : IsRFTLRun K R η g x) (hRrange : ∀ u ∈ K, R u - R (x 0) ≤ D ^ 2)
@@ -500,8 +435,16 @@ theorem rftl_regret_le_tuned {K : Set E} {R : E → ℝ} {σ η D G : ℝ} {g : 
     linarith
   linarith [hcomb, hfin]
 
-/-- Tuned source form at modulus one: regret at most twice the diameter times
-`G` times the root of twice the horizon. -/
+/-- Tuned source form at modulus one, the tuned bound of Theorem 5.2 of
+Hazan, Introduction to Online Convex Optimization (second edition), in
+fixed-norm form: for an RFTL run whose regularizer is one-strongly-convex
+on the set, when for every comparator in the set the regularizer gap from
+the initial iterate is at most the squared diameter bound, every gradient
+norm is at most the gradient bound, both bounds and the horizon are
+positive, the step size is the diameter bound divided by the product of
+the gradient bound and the root of twice the horizon, and the comparator
+lies in the set, regret is at most twice the diameter bound times the
+gradient bound times the root of twice the horizon. -/
 theorem rftl_regret_le_tuned_hazan {K : Set E} {R : E → ℝ} {η D G : ℝ} {g : ℕ → E →L[ℝ] ℝ}
     {x : ℕ → E} (hD : 0 < D) (hG : 0 < G) (hR : StrongConvexOn K 1 R)
     (h : IsRFTLRun K R η g x) (hRrange : ∀ u ∈ K, R u - R (x 0) ≤ D ^ 2)
@@ -556,19 +499,20 @@ theorem rftl_regret_le_tuned_hazan {K : Set E} {R : E → ℝ} {η D G : ℝ} {g
     linarith [f1, f2]
   linarith [hcomb, hfin]
 
-/-- Telescoping of the derivative selection along a lazy dual sequence. -/
-theorem lazyDual_telescope (R' : E → E →L[ℝ] ℝ) (y : ℕ → E) (θ : ℕ → E →L[ℝ] ℝ)
-    (g : ℕ → E →L[ℝ] ℝ) (η : ℝ) (hdual : ∀ t, θ t = R' (y t))
-    (hstep : ∀ t, θ (t + 1) = θ t - η • g t) (t : ℕ) :
+/-- Telescoping of the derivative selection along a lazy sequence: when the
+selection at the next lazy point is the selection at the current one minus
+the step size times the round gradient, the selection at round `t` is the
+initial selection minus the step size times the sum of gradients below `t`. -/
+theorem lazyDual_telescope (R' : E → E →L[ℝ] ℝ) (y : ℕ → E)
+    (g : ℕ → E →L[ℝ] ℝ) (η : ℝ)
+    (hstep : ∀ t, R' (y (t + 1)) = R' (y t) - η • g t) (t : ℕ) :
     R' (y t) = R' (y 0) - η • ∑ s ∈ Finset.range t, g s := by
   induction t with
   | zero =>
     simp
   | succ n ih =>
-    have e1 := hdual (n + 1)
-    have e2 := hstep n
-    have e3 := hdual n
-    rw [Finset.sum_range_succ, ← e1, e2, e3, ih, smul_add, sub_sub]
+    have hstepn := hstep n
+    rw [Finset.sum_range_succ, hstepn, ih, smul_add, sub_sub]
 
 /-- Lazy mirror descent equals RFTL for linear losses (Hazan, Introduction to
 Online Convex Optimization, second edition, Lemma 5.5): at the lazy point
@@ -584,7 +528,7 @@ theorem lazyMD_eq_rftl {K : Set E} {R : E → ℝ} {R' : E → E →L[ℝ] ℝ} 
     (hdual : ∀ t, R' (y (t + 1)) = R' (y t) - η • g t) (t : ℕ) (x : E) :
     IsMinOn (fun z => bregman R R' (y (t + 1)) z) K x ↔
       IsMinOn (fun z => η * ∑ s ∈ Finset.range (t + 1), g s z + R z) K x := by
-  have htele := lazyDual_telescope R' y (fun t => R' (y t)) g η (fun t => rfl) hdual (t + 1)
+  have htele := lazyDual_telescope R' y g η hdual (t + 1)
   rw [hinit] at htele
   have hR' : R' (y (t + 1)) = -(η • ∑ s ∈ Finset.range (t + 1), g s) := by
     rw [htele]
@@ -611,39 +555,6 @@ section Euclidean
 
 variable [InnerProductSpace ℝ E]
 
-/-- Half the squared distance is one-strongly-convex: the squared norm is,
-up to an affine perturbation. -/
-private theorem strongConvexOn_half_sq_dist_aux (x0 : E) (K : Set E)
-    (hK : Convex ℝ K) :
-    StrongConvexOn K 1 (fun x => ‖x - x0‖ ^ 2 / 2) := by
-  have hdecomp : (fun x => ‖x - x0‖ ^ 2 / 2) =
-      (fun x => ‖x‖ ^ 2 / 2) + fun x => -⟪x, x0⟫_ℝ + ‖x0‖ ^ 2 / 2 := by
-    funext x
-    simp only [Pi.add_apply]
-    rw [norm_sub_sq_real]
-    ring
-  rw [hdecomp]
-  apply strongConvexOn_add_convexOn
-  · simp only [strongConvexOn_iff_convex]
-    have hzero : (fun x : E => ‖x‖ ^ 2 / 2 - 1 / 2 * ‖x‖ ^ 2) = fun _ => (0 : ℝ) := by
-      funext x
-      ring
-    rw [hzero]
-    exact convexOn_const 0 hK
-  · refine ⟨hK, fun y hy z hz a b ha hb hab => ?_⟩
-    simp only [smul_eq_mul]
-    have hexp : (⟪a • y + b • z, x0⟫_ℝ) = a * ⟪y, x0⟫_ℝ + b * ⟪z, x0⟫_ℝ := by
-      simp [inner_add_left, inner_smul_left]
-    have hlin : -⟪a • y + b • z, x0⟫_ℝ + ‖x0‖ ^ 2 / 2 =
-        a * (-⟪y, x0⟫_ℝ + ‖x0‖ ^ 2 / 2) + b * (-⟪z, x0⟫_ℝ + ‖x0‖ ^ 2 / 2) := by
-      rw [hexp]
-      have hrw : a * (-⟪y, x0⟫_ℝ + ‖x0‖ ^ 2 / 2) + b * (-⟪z, x0⟫_ℝ + ‖x0‖ ^ 2 / 2) =
-          -(a * ⟪y, x0⟫_ℝ + b * ⟪z, x0⟫_ℝ) + (a + b) * (‖x0‖ ^ 2 / 2) := by
-        ring
-      rw [hrw, hab]
-      ring
-    linarith [hlin]
-
 /-- Lazy online gradient descent regret (Hazan, Introduction to Online Convex
 Optimization, second edition, Section 5.4.1): in a real inner product space,
 when the set is convex, the step size is positive, the run is an RFTL run with
@@ -656,7 +567,7 @@ theorem lazyOGD_regret_le {K : Set E} {η : ℝ} {g : ℕ → E} {x : ℕ → E}
     (fun x => ‖x - x0‖ ^ 2 / 2) η (fun s => innerSL ℝ (g s)) x) {u : E} (hu : u ∈ K) (T : ℕ) :
     ∑ t ∈ Finset.range T, ⟪g t, x t - u⟫_ℝ ≤
       ‖u - x0‖ ^ 2 / (2 * η) + η / 2 * ∑ t ∈ Finset.range T, ‖g t‖ ^ 2 := by
-  have hR := strongConvexOn_half_sq_dist_aux x0 K hK
+  have hR := strongConvexOn_half_sq_dist x0 hK
   have hmain := rftl_regret_le one_pos hη hR h hu T
   simp only [innerSL_apply_apply, innerSL_apply_norm] at hmain ⊢
   have hηne : η ≠ 0 := ne_of_gt hη
@@ -669,12 +580,6 @@ theorem lazyOGD_regret_le {K : Set E} {η : ℝ} {g : ℕ → E} {x : ℕ → E}
       field_simp
     linarith [hB, he]
   linarith [hmain, hdrop]
-
-/-- In a real inner product space, half the squared distance to a center is
-one-strongly-convex on every convex set. -/
-theorem strongConvexOn_half_sq_dist (x0 : E) {K : Set E} (hK : Convex ℝ K) :
-    StrongConvexOn K 1 (fun x => ‖x - x0‖ ^ 2 / 2) := by
-  exact strongConvexOn_half_sq_dist_aux x0 K hK
 
 /-- RFTL with the half squared distance regularizer is exactly lazy projected
 descent: minimizing its objective is finding the nearest point in `K` to the
