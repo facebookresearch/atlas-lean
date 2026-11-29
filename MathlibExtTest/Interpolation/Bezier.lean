@@ -28,6 +28,8 @@ namespace MathlibExtTest.Interpolation.Bezier
 #check curve_zero
 #check curve_one
 #check curve_mem_convexHull
+#check curve_deCasteljau_left
+#check curve_deCasteljau_right
 
 /-- Quadratic test control points `(0, 0)`, `(1, 2)`, `(2, 0)`. -/
 private def c : ℕ → ℝ × ℝ
@@ -70,5 +72,14 @@ example : curve 2 c (0 : ℝ) = (0, 0) := by
 example : curve 2 c (1 : ℝ) = (2, 0) := by
   rw [curve_one]
   rfl
+
+example : curve 2 (fun j => deCasteljau (1 / 2 : ℝ) c j) (1 / 2 : ℝ) =
+    curve 2 c ((1 / 2 : ℝ) * (1 / 2)) :=
+  curve_deCasteljau_left (1 / 2) (1 / 2) c 2
+
+example : curve 2 (fun j => deCasteljau (1 / 2 : ℝ) (fun i => c (i + j)) (2 - j))
+    (1 / 2 : ℝ) =
+    curve 2 c ((1 / 2 : ℝ) + (1 - 1 / 2) * (1 / 2)) :=
+  curve_deCasteljau_right (1 / 2) (1 / 2) c 2
 
 end MathlibExtTest.Interpolation.Bezier

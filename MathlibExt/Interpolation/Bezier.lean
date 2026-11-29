@@ -141,4 +141,61 @@ theorem curve_mem_convexHull {t : ℝ} (ht : t ∈ Set.Icc 0 1) (n : ℕ) (c : �
       ⟨j, Set.mem_Iic.mpr (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)), rfl⟩
     exact subset_convexHull ℝ _ hj'
 
+/-- **Subdivision, left part.** The diagonal `c^0_0, c^1_0, ..., c^n_0` of the de Casteljau
+triangle at `s` is the control polygon of `t ↦ p (s * t)`, where `p` is the Bézier curve of
+`c 0, ..., c n`. The identity holds for all real `s` and `t`; for `s ∈ (0,1)` and `t ∈ [0,1]` it
+describes the part of `p` over `[0, s]`. -/
+theorem curve_deCasteljau_left (s t : ℝ) (c : ℕ → V) (n : ℕ) :
+    curve n (fun j => deCasteljau s c j) t = curve n c (s * t) := by
+  have h : ∀ φ : Module.Dual ℝ V,
+      φ (curve n (fun j => deCasteljau s c j) t) = φ (curve n c (s * t)) := by
+    intro φ
+    rw [← deCasteljau_eq_curve t (fun j => deCasteljau s c j) n,
+      ← deCasteljau_eq_curve (s * t) c n]
+    rw [deCasteljau_map φ t _ n, deCasteljau_map φ (s * t) c n]
+    rw [deCasteljau_real t _ n, deCasteljau_real (s * t) _ n]
+    have inner : ∀ j, φ (deCasteljau s c j) =
+        bernsteinPolynomial.deCasteljau s (fun i => φ (c i)) j := by
+      intro j
+      rw [deCasteljau_map φ s c j, deCasteljau_real s _ j]
+    simp only [inner]
+    have hL := bernsteinPolynomial.deCasteljau_left s t (fun i => φ (c i)) n
+    rwa [mul_comm t s] at hL
+  have h0 : ∀ φ : Module.Dual ℝ V,
+      φ (curve n (fun j => deCasteljau s c j) t - curve n c (s * t)) = 0 := by
+    intro φ
+    rw [map_sub, h φ, sub_self]
+  have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
+  exact sub_eq_zero.mp hz
+
+/-- **Subdivision, right part.** The edge `c^n_0, c^(n-1)_1, ..., c^0_n` of the de Casteljau
+triangle at `s`, whose `j`-th point is `deCasteljau s (fun i => c (i + j)) (n - j)`, is the
+control polygon of `t ↦ p (s + (1 - s) * t)`, where `p` is the Bézier curve of `c 0, ..., c n`.
+The identity holds for all real `s` and `t`; for `s ∈ (0,1)` and `t ∈ [0,1]` it describes the
+part of `p` over `[s, 1]`. -/
+theorem curve_deCasteljau_right (s t : ℝ) (c : ℕ → V) (n : ℕ) :
+    curve n (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) t =
+      curve n c (s + (1 - s) * t) := by
+  have h : ∀ φ : Module.Dual ℝ V,
+      φ (curve n (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) t) =
+        φ (curve n c (s + (1 - s) * t)) := by
+    intro φ
+    rw [← deCasteljau_eq_curve t (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) n,
+      ← deCasteljau_eq_curve (s + (1 - s) * t) c n]
+    rw [deCasteljau_map φ t _ n, deCasteljau_map φ (s + (1 - s) * t) c n]
+    rw [deCasteljau_real t _ n, deCasteljau_real (s + (1 - s) * t) _ n]
+    have inner : ∀ j, φ (deCasteljau s (fun i => c (i + j)) (n - j)) =
+        bernsteinPolynomial.deCasteljau s (fun i => φ (c (i + j))) (n - j) := by
+      intro j
+      rw [deCasteljau_map φ s _ (n - j), deCasteljau_real s _ (n - j)]
+    simp only [inner]
+    exact bernsteinPolynomial.deCasteljau_right s t (fun i => φ (c i)) n
+  have h0 : ∀ φ : Module.Dual ℝ V,
+      φ (curve n (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) t -
+        curve n c (s + (1 - s) * t)) = 0 := by
+    intro φ
+    rw [map_sub, h φ, sub_self]
+  have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
+  exact sub_eq_zero.mp hz
+
 end MathlibExt.Interpolation.Bezier
