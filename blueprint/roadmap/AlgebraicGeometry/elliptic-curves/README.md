@@ -35,3 +35,4 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [Isogenies of elliptic curves](isogenies-of-elliptic-curves/README.md)
 - [Isogeny chains and supersingular isogeny graphs](isogeny-chains-and-supersingular-graphs/README.md)
 - [Faltings height of elliptic curves](faltings-height-of-elliptic-curves/README.md)
+- [Reduction of elliptic curves](reduction-of-elliptic-curves/README.md)

@@ -2,7 +2,6 @@
 
 Silverman's formula for the Faltings height of an elliptic curve over a number field and its steps: the minimal discriminant, the invariant differential, minimal Weierstrass models and the Néron model, the complex uniformization, and the comparison with the stable Faltings height.
 
-- [Minimal discriminant of an elliptic curve over a number field](minimal-discriminant.md)
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md)
 - [Minimal Weierstrass models and the identity component of the Néron model](minimal-weierstrass-model-and-neron-model.md)
 - [Complex uniformization of elliptic curves](complex-uniformization.md)
