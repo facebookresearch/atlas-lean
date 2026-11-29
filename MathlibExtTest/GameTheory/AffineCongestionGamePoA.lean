@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.AffineCongestionGamePoA
-public import MathlibExt.GameTheory.CorrelatedEquilibrium
 
 import Mathlib.Tactic
 
@@ -26,14 +25,16 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fi
   have h := expected_socialCost_le_of_isCoarseCorrelatedEq (G := G) ha hb hdelay hσ t
   simpa using h
 
-/-- The delays of `tightGame` are affine with slope `1` and offset `0`, and the pure Nash bound
-`socialCost_le_of_isPureNash_of_affine` holds with equality at its equilibrium. -/
+/-- The pure Nash bound `socialCost_le_of_isPureNash_of_affine` (with slope `1` and offset
+`0`, the delays of `tightGame`) holds with equality at the equilibrium of `tightGame`. -/
 example : socialCost tightGame.cost (fun _ => true) ≤
       5 / 2 * socialCost tightGame.cost (fun _ => false) ∧
     5 / 2 * socialCost tightGame.cost (fun _ => false) ≤
       socialCost tightGame.cost (fun _ => true) := by
-  rw [socialCost_tightGame_true, socialCost_tightGame_false]
-  constructor <;> norm_num
+  refine ⟨socialCost_le_of_isPureNash_of_affine (G := tightGame) (a := fun _ => 1)
+    (b := fun _ => 0) (fun _ => zero_le_one) (fun _ => le_refl 0) (fun _ n => by show (n : ℝ) = 1 * n + 0; ring)
+    isPureNash_tightGame _, ?_⟩
+  rw [socialCost_tightGame_true_eq.2.2]
 
 /-- The bound for coarse correlated equilibria is attained too: the point mass at the
 equilibrium of `tightGame` is a coarse correlated equilibrium with expected social cost
@@ -50,7 +51,7 @@ example :
         add_zero]
       exact isPureNash_tightGame i a
   · simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    exact socialCost_tightGame_true_eq
+    exact socialCost_tightGame_true_eq.2.2
 
 #print axioms expected_socialCost_le_of_isCoarseCorrelatedEq
 #print axioms isPureNash_tightGame
