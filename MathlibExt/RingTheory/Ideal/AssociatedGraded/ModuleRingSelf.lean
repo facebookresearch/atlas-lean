@@ -67,18 +67,18 @@ private theorem associatedGradedModuleDegreeZeroMap_apply
 
 /-- Let `R` be a commutative ring, `I` an ideal, `M` an `R`-module, and `s : Set M` with
 `Submodule.span R s = ⊤`. The degree-zero images `j_0([m]_0)` for `m ∈ s` span
-`I.AssociatedGradedModule M` over `I.AssociatedGraded`. Here `[m]_0` is the class in `M/IM`
+`I.AssociatedGradedModule M` over `I.adicAssociatedGraded`. Here `[m]_0` is the class in `M/IM`
 and `j_0` its direct-sum inclusion. -/
 theorem associatedGradedModule_span_degreeZero_generators_eq_top
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
     (s : Set M) (hs : Submodule.span R s = ⊤) :
-    Submodule.span I.AssociatedGraded
+    Submodule.span I.adicAssociatedGraded
       ((fun m ↦ DirectSum.of (I.AssociatedGradedModulePiece M) 0
         (I.initialFormModule M 0 ⟨m, by simp⟩)) '' s) = ⊤ := by
-  change Submodule.span I.AssociatedGraded
+  change Submodule.span I.adicAssociatedGraded
     (associatedGradedModuleDegreeZeroMap I M '' s) = ⊤
-  let P : Submodule I.AssociatedGraded (I.AssociatedGradedModule M) :=
-    Submodule.span I.AssociatedGraded
+  let P : Submodule I.adicAssociatedGraded (I.AssociatedGradedModule M) :=
+    Submodule.span I.adicAssociatedGraded
       (associatedGradedModuleDegreeZeroMap I M '' s)
   have hgen (m : M) : associatedGradedModuleDegreeZeroMap I M m ∈ P := by
     have hm : m ∈ Submodule.span R s := by
@@ -95,9 +95,9 @@ theorem associatedGradedModule_span_degreeZero_generators_eq_top
         rw [map_add]
         exact P.add_mem hx hy
     | smul r x _ hx =>
-        let a : I.AssociatedGraded :=
-          (algebraMap (R ⧸ I) I.AssociatedGraded :
-            (R ⧸ I) →+* I.AssociatedGraded) (Ideal.Quotient.mk I r)
+        let a : I.adicAssociatedGraded :=
+          (algebraMap (R ⧸ I) I.adicAssociatedGraded :
+            (R ⧸ I) →+* I.adicAssociatedGraded) (Ideal.Quotient.mk I r)
         have h := P.smul_mem a hx
         dsimp only [a] at h
         rw [associatedGradedModuleDegreeZeroMap_apply] at h
@@ -120,8 +120,8 @@ theorem associatedGradedModule_span_degreeZero_generators_eq_top
           (I.initialFormModule M n ⟨z, hz⟩) ∈ P) ?_ ?_
       · intro r hr m _
         have h := P.smul_mem
-          (DirectSum.of I.AssociatedGradedPiece n
-            (I.initialForm n ⟨r, hr⟩)) (hgen m)
+          (DirectSum.of I.adicGradedPiece n
+            (I.adicSymbol n ⟨r, hr⟩)) (hgen m)
         rw [associatedGradedModuleDegreeZeroMap_apply] at h
         rw [I.associatedGradedModule_of_smul_of,
           I.associatedGradedModuleSMul_initialForm] at h
@@ -136,12 +136,12 @@ theorem associatedGradedModule_span_degreeZero_generators_eq_top
 
 /-- For an ideal `I` in a commutative ring `R` and a finitely generated `R`-module `M`, the total
 associated graded module `gr_I M` is finitely generated over `gr_I R`: `Module.Finite
-I.AssociatedGraded (I.AssociatedGradedModule M)`. Degree-zero initial forms of a finite
+I.adicAssociatedGraded (I.AssociatedGradedModule M)`. Degree-zero initial forms of a finite
 generating set of `M` generate this module. -/
 noncomputable instance associatedGradedModule_finite
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
     [Module.Finite R M] :
-    Module.Finite I.AssociatedGraded (I.AssociatedGradedModule M) := by
+    Module.Finite I.adicAssociatedGraded (I.AssociatedGradedModule M) := by
   classical
   obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := R) (M := M)
   apply Module.Finite.of_fg_top
@@ -154,7 +154,7 @@ private theorem associatedGradedModulePieceSelfEquiv_initialFormModule
     (y : ↥(I ^ n • (⊤ : Submodule R R))) :
     I.associatedGradedModulePieceSelfEquiv n
         (I.initialFormModule R n y) =
-      I.initialForm n ⟨y, by simpa using y.2⟩ := by
+      I.adicSymbol n ⟨y, by simpa using y.2⟩ := by
   let x : (I ^ n : Ideal R) := ⟨y, by simpa using y.2⟩
   have hy : y = (⟨x, by simp [x.2]⟩ :
       ↥(I ^ n • (⊤ : Submodule R R))) := by
@@ -163,13 +163,13 @@ private theorem associatedGradedModulePieceSelfEquiv_initialFormModule
   rw [hy, I.associatedGradedModulePieceSelfEquiv_initialForm]
 
 private theorem associatedGradedModulePieceSelfEquiv_smul
-    (I : Ideal R) (m n : ℕ) (a : I.AssociatedGradedPiece m)
+    (I : Ideal R) (m n : ℕ) (a : I.adicGradedPiece m)
     (x : I.AssociatedGradedModulePiece R n) :
     I.associatedGradedModulePieceSelfEquiv (m + n)
         (I.associatedGradedModuleSMul R m n a x) =
       I.adicGradedMul m n a
         (I.associatedGradedModulePieceSelfEquiv n x) := by
-  obtain ⟨r, rfl⟩ := I.initialForm_surjective m a
+  obtain ⟨r, rfl⟩ := I.adicSymbol_surjective m a
   obtain ⟨y, rfl⟩ := I.initialFormModule_surjective R n x
   rw [I.associatedGradedModuleSMul_initialForm,
     associatedGradedModulePieceSelfEquiv_initialFormModule,
@@ -180,7 +180,7 @@ private theorem associatedGradedModulePieceSelfEquiv_smul
   rfl
 
 private def associatedGradedModuleSelfEquivTotal0 (I : Ideal R) :
-    I.AssociatedGradedModule R ≃ₗ[R ⧸ I] I.AssociatedGraded :=
+    I.AssociatedGradedModule R ≃ₗ[R ⧸ I] I.adicAssociatedGraded :=
   DirectSum.congrLinearEquiv fun n ↦
     I.associatedGradedModulePieceSelfEquiv n
 
@@ -189,21 +189,21 @@ private theorem associatedGradedModuleSelfEquivTotal0_of
     (I : Ideal R) (n : ℕ) (x : I.AssociatedGradedModulePiece R n) :
     associatedGradedModuleSelfEquivTotal0 I
         (DirectSum.of (I.AssociatedGradedModulePiece R) n x) =
-      DirectSum.of I.AssociatedGradedPiece n
+      DirectSum.of I.adicGradedPiece n
         (I.associatedGradedModulePieceSelfEquiv n x) := by
   rw [associatedGradedModuleSelfEquivTotal0,
     DirectSum.coe_congrLinearEquiv, DirectSum.lmap_of]
   rfl
 
 private theorem associatedGradedModuleSelfEquivTotal0_smul
-    (I : Ideal R) (a : I.AssociatedGraded)
+    (I : Ideal R) (a : I.adicAssociatedGraded)
     (x : I.AssociatedGradedModule R) :
     associatedGradedModuleSelfEquivTotal0 I (a • x) =
       a * associatedGradedModuleSelfEquivTotal0 I x := by
   change associatedGradedModuleSelfEquivTotal0 I
-      ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+      ((DirectSum.Gmodule.smulAddMonoidHom I.adicGradedPiece
         (I.AssociatedGradedModulePiece R)) a x) =
-    (DirectSum.mulHom I.AssociatedGradedPiece) a
+    (DirectSum.mulHom I.adicGradedPiece) a
       (associatedGradedModuleSelfEquivTotal0 I x)
   induction a using DirectSum.induction_on with
   | zero => simp only [map_zero, AddMonoidHom.zero_apply]
@@ -220,15 +220,15 @@ private theorem associatedGradedModuleSelfEquivTotal0_smul
           change associatedGradedModuleSelfEquivTotal0 I
               (DirectSum.of (I.AssociatedGradedModulePiece R) (m + n)
                 (I.associatedGradedModuleSMul R m n a x)) =
-            DirectSum.of I.AssociatedGradedPiece (m + n)
+            DirectSum.of I.adicGradedPiece (m + n)
               (I.adicGradedMul m n a
                 (I.associatedGradedModulePieceSelfEquiv n x))
           rw [associatedGradedModuleSelfEquivTotal0_of,
             associatedGradedModulePieceSelfEquiv_smul]
 
 private def associatedGradedModuleSelfMapTotal (I : Ideal R) :
-    I.AssociatedGradedModule R →ₗ[I.AssociatedGraded]
-      I.AssociatedGraded where
+    I.AssociatedGradedModule R →ₗ[I.adicAssociatedGraded]
+      I.adicAssociatedGraded where
   toFun := associatedGradedModuleSelfEquivTotal0 I
   map_add' := map_add _
   map_smul' := by
@@ -239,12 +239,12 @@ private def associatedGradedModuleSelfMapTotal (I : Ideal R) :
 
 /-- For an ideal `I` in a commutative ring `R`, the associated graded module of the regular module
 `R` is `gr_I R` as a module over itself. This is the `gr_I R`-linear equivalence
-`I.AssociatedGradedModule R ≃ₗ[I.AssociatedGraded] I.AssociatedGraded`, preserving
+`I.AssociatedGradedModule R ≃ₗ[I.adicAssociatedGraded] I.adicAssociatedGraded`, preserving
 representatives in every ideal-power degree. -/
 @[no_expose]
 noncomputable def associatedGradedModuleSelfEquivTotal (I : Ideal R) :
-    I.AssociatedGradedModule R ≃ₗ[I.AssociatedGraded]
-      I.AssociatedGraded :=
+    I.AssociatedGradedModule R ≃ₗ[I.adicAssociatedGraded]
+      I.adicAssociatedGraded :=
   LinearEquiv.ofBijective (associatedGradedModuleSelfMapTotal I)
     (associatedGradedModuleSelfEquivTotal0 I).bijective
 
@@ -257,7 +257,7 @@ theorem associatedGradedModuleSelfEquivTotal_of
     (I : Ideal R) (n : ℕ) (x : I.AssociatedGradedModulePiece R n) :
     I.associatedGradedModuleSelfEquivTotal
         (DirectSum.of (I.AssociatedGradedModulePiece R) n x) =
-      DirectSum.of I.AssociatedGradedPiece n
+      DirectSum.of I.adicGradedPiece n
         (I.associatedGradedModulePieceSelfEquiv n x) := by
   change associatedGradedModuleSelfEquivTotal0 I
       (DirectSum.of (I.AssociatedGradedModulePiece R) n x) = _
@@ -271,7 +271,7 @@ theorem associatedGradedModuleSelfEquivTotal_initialFormModule
     I.associatedGradedModuleSelfEquivTotal
         (DirectSum.of (I.AssociatedGradedModulePiece R) n
           (I.initialFormModule R n ⟨x, by simp [x.2]⟩)) =
-      DirectSum.of I.AssociatedGradedPiece n (I.initialForm n x) := by
+      DirectSum.of I.adicGradedPiece n (I.adicSymbol n x) := by
   rw [I.associatedGradedModuleSelfEquivTotal_of,
     I.associatedGradedModulePieceSelfEquiv_initialForm]
 

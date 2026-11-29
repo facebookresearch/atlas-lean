@@ -38,13 +38,13 @@ universe u
 variable {R : Type u} [CommRing R]
 
 /-- Let `R` be a commutative ring, `I : Ideal R`, and `n : ℕ`. The equality `I^n • R = I^n`
-identifies `I.AssociatedGradedModulePiece R n = I^n R/I^(n+1) R` with `I.AssociatedGradedPiece
+identifies `I.AssociatedGradedModulePiece R n = I^n R/I^(n+1) R` with `Ideal.adicGradedPiece I
 n = I^n/I^(n+1)`. This is an `R/I`-linear equivalence, acting as the identity on
 representatives in `I^n`. -/
 noncomputable def associatedGradedModulePieceSelfEquiv
     (I : Ideal R) (n : ℕ) :
     I.AssociatedGradedModulePiece R n ≃ₗ[R ⧸ I]
-      I.AssociatedGradedPiece n := by
+      Ideal.adicGradedPiece I n := by
   let A : Submodule R R := I ^ n • ⊤
   let B : Submodule R R := I ^ n
   have hAB : A = B := by
@@ -62,13 +62,13 @@ noncomputable def associatedGradedModulePieceSelfEquiv
 
 /-- Let `R` be a commutative ring, `I : Ideal R`, `n : ℕ`, and `x : (I^n : Ideal R)`. The
 regular-module equivalence satisfies `I.associatedGradedModulePieceSelfEquiv n
-(I.initialFormModule R n x) = I.initialForm n x`, where `x` on the module side is regarded as
+(I.initialFormModule R n x) = Ideal.adicSymbol I n x`, where `x` on the module side is regarded as
 an element of `I^n • R`. Both classes therefore have the same representative. -/
 theorem associatedGradedModulePieceSelfEquiv_initialForm
     (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
     I.associatedGradedModulePieceSelfEquiv n
       (I.initialFormModule R n ⟨x, by simp [x.2]⟩) =
-      I.initialForm n x := by
+      Ideal.adicSymbol I n x := by
   rfl
 
 end Ideal
