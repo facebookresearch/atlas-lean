@@ -19,6 +19,9 @@ public import WantedExt.NumberTheory.SecondOrderGenFunIntegerValuesWanted
 public import MathlibExt.NumberTheory.Recurrences.SecondOrderBinomialSumsSecondOrderBiSeqSumCentralChooseMul
 public import MathlibExt.NumberTheory.Recurrences.LucasTripleBinomialConvolution
 public import MathlibExt.NumberTheory.Recurrences.LucasEvenCatalanConvolution
+public import MathlibExt.NumberTheory.Recurrences.LucasAlternatingTwoBinomialCatalanConvolution
+public import MathlibExt.NumberTheory.Recurrences.LucasBinomialCatalanConvolution
+public import MathlibExt.NumberTheory.Recurrences.LucasReciprocalBinomialSum
 public import MathlibExt.NumberTheory.Recurrences.LucasChooseTwoSignConvolution
 
 /-!
@@ -95,36 +98,6 @@ public theorem_wanted lucasU_lucasV_sum_choose_triple_alternating (p : ℤ) (n :
       (-1) ^ n * ((2 * n).choose n * (5 * n).choose (2 * n) : ℤ) *
         lucasU ⟨p, -1, by decide⟩ (2 * n)
 
-/-- **Alternating sum with reciprocal binomial coefficients and Lucas sequences.** Let $p$ be an
-integer and let $U_n$ and $V_n$ be the Lucas sequences $U(p, -1)$ and $V(p, -1)$, so $U_0 = 0$,
-$U_1 = 1$, $V_0 = 2$, $V_1 = p$ and both satisfy $X_{j+2} = p X_{j+1} + X_j$. Then for every
-natural number $n$, in the rationals,
-$$\sum_{k=0}^{2n} (-1)^k \frac{\binom{2n}{k}}{\binom{4n}{k} \binom{4n}{2n+k}} U_k V_{2n-k} =
-\frac{4n+1}{3n+1} \cdot \frac{1}{\binom{4n}{2n}} U_{2n}.$$
-
-Source: John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly Recurrent
-Sequences*, The Fibonacci Quarterly 62 (2024), Article 62-1/campbell10202023, Proposition 2.9. -/
-public theorem_wanted lucasU_lucasV_sum_choose_inv_alternating (p : ℤ) (n : ℕ) :
-    ∑ k ∈ Finset.range (2 * n + 1),
-        ((2 * n).choose k : ℚ) / ((4 * n).choose k * (4 * n).choose (2 * n + k)) * (-1) ^ k *
-          lucasU ⟨p, -1, by decide⟩ k * lucasV ⟨p, -1, by decide⟩ (2 * n - k) =
-      (4 * n + 1 : ℚ) / (3 * n + 1) / (4 * n).choose (2 * n) * lucasU ⟨p, -1, by decide⟩ (2 * n)
-
-/-- **Binomial-Catalan sum with Lucas sequences.** Let $p$ be an integer, let $U_n$ and $V_n$ be
-the Lucas sequences $U(p, -1)$ and $V(p, -1)$, so $U_0 = 0$, $U_1 = 1$, $V_0 = 2$, $V_1 = p$ and
-both satisfy $X_{j+2} = p X_{j+1} + X_j$, and let $C_j$ be the $j$-th Catalan number. Then for
-every natural number $n$,
-$$\sum_{k=0}^{n} \binom{2n}{2k} C_k C_{n-k} U_{n-k} V_k = C_n C_{n+1} U_n.$$
-
-Source: John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly Recurrent
-Sequences*, The Fibonacci Quarterly 62 (2024), Article 62-1/campbell10202023,
-Proposition 2.11. -/
-public theorem_wanted lucasU_lucasV_sum_choose_catalan (p : ℤ) (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1),
-        ((2 * n).choose (2 * k) * catalan k * catalan (n - k) : ℤ) *
-          lucasU ⟨p, -1, by decide⟩ (n - k) * lucasV ⟨p, -1, by decide⟩ k =
-      (catalan n * catalan (n + 1) : ℤ) * lucasU ⟨p, -1, by decide⟩ n
-
 /-- **Alternating binomial-Catalan sum with Lucas sequences.** Let $p$ be an integer, let $U_n$
 and $V_n$ be the Lucas sequences $U(p, -1)$ and $V(p, -1)$, so $U_0 = 0$, $U_1 = 1$, $V_0 = 2$,
 $V_1 = p$ and both satisfy $X_{j+2} = p X_{j+1} + X_j$, and let $C_j$ be the $j$-th Catalan
@@ -139,24 +112,6 @@ public theorem_wanted lucasU_lucasV_sum_choose_catalan_alternating (p : ℤ) (n 
         (-1) ^ k * ((4 * n).choose (2 * k) * catalan k * catalan (2 * n - k) : ℤ) *
           lucasU ⟨p, -1, by decide⟩ (2 * n - k) * lucasV ⟨p, -1, by decide⟩ k =
       (-1) ^ n * (catalan n * catalan (2 * n) : ℤ) * lucasU ⟨p, -1, by decide⟩ (2 * n)
-
-/-- **Alternating two-binomial Catalan convolution of U and V.** Let $p$ be an integer and let $U$
-and $V$ be the Lucas sequences $U(p, -1)$ and $V(p, -1)$, so that $U_0 = 0$, $U_1 = 1$, $V_0 = 2$,
-$V_1 = p$, and both satisfy $X_{j+2} = p X_{j+1} + X_j$. Writing $C_j$ for the $j$-th Catalan
-number, for every natural number $n$
-$$\sum_{k=0}^{2n} (-1)^k \binom{2n}{k} \binom{4n}{2k} C_k C_{2n-k} U_{2n-k} V_k =
-(-1)^n \binom{3n+1}{n} C_n C_{2n} U_{2n}.$$
-
-Source: John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly Recurrent
-Sequences*, The Fibonacci Quarterly 62 (2024), Article 62-1/campbell10202023,
-Proposition 2.13. -/
-public theorem_wanted lucasU_lucasV_sum_choose_sq_catalan_alternating (p : ℤ) (n : ℕ) :
-    ∑ k ∈ Finset.range (2 * n + 1),
-        (-1) ^ k *
-            ((2 * n).choose k * (4 * n).choose (2 * k) * catalan k * catalan (2 * n - k) : ℤ) *
-          lucasU ⟨p, -1, by decide⟩ (2 * n - k) * lucasV ⟨p, -1, by decide⟩ k =
-      (-1) ^ n * ((3 * n + 1).choose n * catalan n * catalan (2 * n) : ℤ) *
-        lucasU ⟨p, -1, by decide⟩ (2 * n)
 
 /-- **Weighted two-sided binomial sums of products of Lucas sequences.** Let $p$ be an integer,
 let $U$ and $V$ be the two-sided second-order sequences for $p$ with $U_0 = 0$, $U_1 = 1$,
