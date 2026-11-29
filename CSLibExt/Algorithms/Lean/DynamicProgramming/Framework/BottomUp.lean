@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import Cslib.Algorithms.Lean.TimeM
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic
 
 @[expose] public section
@@ -18,8 +19,8 @@ import Mathlib.Tactic
 # Bottom-up dynamic programming evaluation
 
 Bottom-up evaluation in a topological order returns the solution, at cost
-the sum of transition costs: each subproblem is processed once, left to
-right, after all of its dependencies (the CLRS chapter 15 bottom-up
+the sum of transition costs: each entry of the order is processed once, left to
+right, after all of its dependencies (the CLRS chapter 14 bottom-up
 method). The memoized evaluator is a sibling module, not claimed here.
 -/
 
@@ -38,7 +39,7 @@ appears strictly earlier in the list. -/
 def IsTopoOrder (deps : S → List S) (order : List S) : Prop :=
   ∀ l₁ x l₂, order = l₁ ++ x :: l₂ → ∀ y ∈ deps x, y ∈ l₁
 
-/-- A pairwise-anti-chain list covering all dependencies is a topological order. -/
+/-- A dependency-closed list in which no entry depends on a later entry is a topological order. -/
 theorem isTopoOrder_of_pairwise {order : List S}
     (hclosed : ∀ x ∈ order, ∀ y ∈ P.deps x, y ∈ order)
     (hpw : order.Pairwise fun a b => b ∉ P.deps a) :

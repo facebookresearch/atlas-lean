@@ -25,5 +25,5 @@ Basic), bottom-up evaluation in a topological order with exact `TimeM` cost
 subproblems (Memoized), and rod cutting as the worked instance reproducing
 the library's revenue table at the same cost (Framework/RodCutting).
 
-Sources: CLRS ch. 15 for the method.
+Sources: CLRS, fourth edition, chapter 14, for the method.
 -/

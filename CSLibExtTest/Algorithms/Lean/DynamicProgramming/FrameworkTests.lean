@@ -115,6 +115,30 @@ example : (P3.memo 2 fun _ => none).ret.1 = 2 := by
 example : (P3.memo 2 fun _ => none).time = ∑ y ∈ P3.reach 2, P3.cost y :=
   P3.memo_time 2
 
+/-- A one-way problem: `true` depends on `false`, not conversely. -/
+def POneWay : Cslib.Algorithms.Lean.DynamicProgramming.Problem Bool ℕ where
+  deps b := if b then [false] else []
+  wf := Cslib.Algorithms.Lean.DynamicProgramming.Problem.wf_of_size
+    (fun b => if b then 1 else 0) (by decide)
+  step _ _ := 0
+  cost _ := 1
+
+example : (POneWay.memo false fun _ => none).time = 1 := by
+  rw [POneWay.memo_time]
+  have h : POneWay.reach false = {false} := by
+    ext y
+    simp only [Cslib.Algorithms.Lean.DynamicProgramming.Problem.reach,
+      Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    cases y with
+    | false => exact ⟨fun _ => rfl, fun _ => Relation.ReflTransGen.refl⟩
+    | true =>
+      have hall : ∀ b : Bool, b ∉ POneWay.deps false := by decide
+      refine ⟨fun h => ?_, fun h => by cases h⟩
+      cases h with
+      | tail _ hstep => exact absurd hstep (hall _)
+  rw [h]
+  simp [POneWay]
+
 /-- The empty problem: no subproblems at all. -/
 def PEmpty : Cslib.Algorithms.Lean.DynamicProgramming.Problem Empty ℕ where
   deps := fun x => x.elim
