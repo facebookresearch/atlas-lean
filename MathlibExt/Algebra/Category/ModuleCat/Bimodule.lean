@@ -45,6 +45,7 @@ variable (R : Type r) [Ring R]
 /-- Let R be a ring in universe r and E_R=R⊗_ℤRᵒᵖ. Let X be an E_R-module with carrier in an
 independent universe v. The left R-module structure is restriction along a↦a⊗1:R→E_R. Thus a
 acts on x by the E_R-scalar a⊗1, with the same additive carrier as X. -/
+@[instance_reducible]
 def leftModule (X : ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ)) : Module R X :=
   Module.compHom X
     (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[ℤ] Rᵐᵒᵖ)
@@ -52,6 +53,7 @@ def leftModule (X : ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ)) : Module R X :=
 /-- Let R be a ring in universe r and E_R=R⊗_ℤRᵒᵖ. Let X be an E_R-module with carrier in an
 independent universe v. The Rᵒᵖ-module structure is restriction along b↦1⊗b:Rᵒᵖ→E_R. For
 b=op(c), this is the right R-action x•c=(1⊗op(c))•x on the same carrier. -/
+@[instance_reducible]
 def rightModule (X : ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ)) : Module Rᵐᵒᵖ X :=
   Module.compHom X
     (Algebra.TensorProduct.includeRight : Rᵐᵒᵖ →ₐ[ℤ] R ⊗[ℤ] Rᵐᵒᵖ).toRingHom
@@ -88,6 +90,7 @@ theorem smul_tmul (X : ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ))
 independent universe v. Combine the left and right restricted actions to define an E_R-module on
 the same abelian group. Its pure-tensor action is (a⊗b)•x=L_a(R_b(x)); the commuting endpoint
 actions make this a module action. -/
+@[instance_reducible]
 def reconstructedModule (X : ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ)) :
     Module (R ⊗[ℤ] Rᵐᵒᵖ) X := by
   letI := leftModule R X
@@ -140,17 +143,13 @@ x to x. The equality of the reconstructed and given scalar actions makes both id
 coefficient maps E_R-linear. -/
 def reconstructedIso (X : ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ)) :
     reconstructedObject R X ≅ X where
-  hom := @ModuleCat.ofHom (R ⊗[ℤ] Rᵐᵒᵖ) _
-    (reconstructedObject R X).carrier X.carrier
-    (reconstructedObject R X).isAddCommGroup (reconstructedObject R X).isModule
-    X.isAddCommGroup X.isModule
+  hom := ConcreteCategory.ofHom (C := ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ))
+    (X := reconstructedObject R X) (Y := X)
     { toFun := id
       map_add' := fun _ _ => rfl
       map_smul' := fun z x => reconstructedModule_smul R X z x }
-  inv := @ModuleCat.ofHom (R ⊗[ℤ] Rᵐᵒᵖ) _
-    X.carrier (reconstructedObject R X).carrier
-    X.isAddCommGroup X.isModule
-    (reconstructedObject R X).isAddCommGroup (reconstructedObject R X).isModule
+  inv := ConcreteCategory.ofHom (C := ModuleCat.{v} (R ⊗[ℤ] Rᵐᵒᵖ))
+    (X := X) (Y := reconstructedObject R X)
     { toFun := id
       map_add' := fun _ _ => rfl
       map_smul' := fun z x => (reconstructedModule_smul R X z x).symm }
@@ -204,64 +203,32 @@ section GivenActions
 
 variable (M : Type v) [AddCommGroup M] [givenIntegerModule : Module ℤ M]
   [Module R M] [Module Rᵐᵒᵖ M] [SMulCommClass R Rᵐᵒᵖ M]
-  [IsScalarTower ℤ R M] [IsScalarTower ℤ Rᵐᵒᵖ M]
 
-include givenIntegerModule
+/-- The combined enveloping-ring action of the given commuting left and right actions.
+The supplied integer action is retained; its tower laws follow from native integer-module
+uniqueness. On a pure tensor, the action is `a • (b • x)`. -/
+@[instance_reducible]
+def combinedModule : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := by
+  letI : IsScalarTower ℤ R M := int_isScalarTower R M
+  letI : IsScalarTower ℤ Rᵐᵒᵖ M := int_isScalarTower Rᵐᵒᵖ M
+  exact TensorProduct.Algebra.module
 
-omit [IsScalarTower ℤ R M] [IsScalarTower ℤ Rᵐᵒᵖ M] in
-/-- Let R be a ring in universe r and M an abelian group in universe v with an integer module
-structure and commuting R- and Rᵒᵖ-module structures. Combine these actions into an
-R⊗_ℤRᵒᵖ-module. Restriction along a↦a⊗1 is equal to the given R-module structure on M. -/
+/-- Restricting the combined action to its left endpoint recovers the given left action. -/
 theorem leftModule_ofTensor :
-    letI : IsScalarTower ℤ R M := AddCommGroup.intIsScalarTower
-    letI : IsScalarTower ℤ Rᵐᵒᵖ M := AddCommGroup.intIsScalarTower
-    letI : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := @TensorProduct.Algebra.module ℤ R Rᵐᵒᵖ M
-      inferInstance (inferInstance : AddCommMonoid M) givenIntegerModule
-      inferInstance inferInstance (inferInstance : Module R M)
-      (inferInstance : Module Rᵐᵒᵖ M) inferInstance inferInstance
-      (@int_isScalarTower R _ M _ givenIntegerModule (inferInstance : Module R M))
-      (@int_isScalarTower Rᵐᵒᵖ _ M _ givenIntegerModule (inferInstance : Module Rᵐᵒᵖ M))
-      inferInstance
+    letI := combinedModule R M
     leftModule R (ModuleCat.of (R ⊗[ℤ] Rᵐᵒᵖ) M) = (inferInstance : Module R M) := by
-  let : IsScalarTower ℤ R M := AddCommGroup.intIsScalarTower
-  let : IsScalarTower ℤ Rᵐᵒᵖ M := AddCommGroup.intIsScalarTower
-  let : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := @TensorProduct.Algebra.module ℤ R Rᵐᵒᵖ M
-      inferInstance (inferInstance : AddCommMonoid M) givenIntegerModule
-      inferInstance inferInstance (inferInstance : Module R M)
-      (inferInstance : Module Rᵐᵒᵖ M) inferInstance inferInstance
-      (@int_isScalarTower R _ M _ givenIntegerModule (inferInstance : Module R M))
-      (@int_isScalarTower Rᵐᵒᵖ _ M _ givenIntegerModule (inferInstance : Module Rᵐᵒᵖ M))
-      inferInstance
+  letI := combinedModule R M
   apply Module.ext'
   intro r m
   change r • ((1 : Rᵐᵒᵖ) • m) = r • m
   exact congrArg (fun x : M => r • x) (one_smul Rᵐᵒᵖ m)
 
-omit [IsScalarTower ℤ R M] [IsScalarTower ℤ Rᵐᵒᵖ M] in
-/-- Let R be a ring in universe r and M an abelian group in universe v with an integer module
-structure and commuting R- and Rᵒᵖ-module structures. The combined R⊗_ℤRᵒᵖ-module restricts
-along b↦1⊗b to exactly the given Rᵒᵖ-module structure. -/
+/-- Restricting the combined action to its right endpoint recovers the given right action. -/
 theorem rightModule_ofTensor :
-    letI : IsScalarTower ℤ R M := AddCommGroup.intIsScalarTower
-    letI : IsScalarTower ℤ Rᵐᵒᵖ M := AddCommGroup.intIsScalarTower
-    letI : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := @TensorProduct.Algebra.module ℤ R Rᵐᵒᵖ M
-      inferInstance (inferInstance : AddCommMonoid M) givenIntegerModule
-      inferInstance inferInstance (inferInstance : Module R M)
-      (inferInstance : Module Rᵐᵒᵖ M) inferInstance inferInstance
-      (@int_isScalarTower R _ M _ givenIntegerModule (inferInstance : Module R M))
-      (@int_isScalarTower Rᵐᵒᵖ _ M _ givenIntegerModule (inferInstance : Module Rᵐᵒᵖ M))
-      inferInstance
+    letI := combinedModule R M
     rightModule R (ModuleCat.of (R ⊗[ℤ] Rᵐᵒᵖ) M) =
       (inferInstance : Module Rᵐᵒᵖ M) := by
-  let : IsScalarTower ℤ R M := AddCommGroup.intIsScalarTower
-  let : IsScalarTower ℤ Rᵐᵒᵖ M := AddCommGroup.intIsScalarTower
-  let : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := @TensorProduct.Algebra.module ℤ R Rᵐᵒᵖ M
-      inferInstance (inferInstance : AddCommMonoid M) givenIntegerModule
-      inferInstance inferInstance (inferInstance : Module R M)
-      (inferInstance : Module Rᵐᵒᵖ M) inferInstance inferInstance
-      (@int_isScalarTower R _ M _ givenIntegerModule (inferInstance : Module R M))
-      (@int_isScalarTower Rᵐᵒᵖ _ M _ givenIntegerModule (inferInstance : Module Rᵐᵒᵖ M))
-      inferInstance
+  letI := combinedModule R M
   apply Module.ext'
   intro r m
   change (1 : R) • (r • m) = r • m

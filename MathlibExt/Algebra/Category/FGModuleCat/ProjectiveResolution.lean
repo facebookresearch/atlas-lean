@@ -89,7 +89,7 @@ generated left R-modules with carriers in v. The category FGModuleCat_v(R) has e
 projectives: every object M receives an epimorphism from a projective object P. The
 presentations can be chosen from finite free covers, and this conclusion does not require
 Noetherianity. -/
-theorem enoughProjectives : EnoughProjectives (FGModuleCat.{v} R) where
+instance enoughProjectives : EnoughProjectives (FGModuleCat.{v} R) where
   presentation M := exists_projectivePresentation R M
 
 /-- Let R be a ring in universe u whose carrier has a representative in universe v, and use finitely
@@ -180,7 +180,6 @@ and apply the exact inclusion. This gives a projective resolution of M with fini
 terms in every degree n≥0. -/
 def degreewiseFiniteProjectiveResolution (M : ModuleCat.{v} R) [Module.Finite R M] :
     ProjectiveResolution M := by
-  let : EnoughProjectives (FGModuleCat.{v} R) := FGModuleCat.enoughProjectives R
   let N : FGModuleCat.{v} R := ⟨M, inferInstanceAs (Module.Finite R M)⟩
   exact FGModuleCat.toModuleCatProjectiveResolution R (projectiveResolution N)
 
@@ -192,7 +191,6 @@ complex. -/
 theorem degreewiseFiniteProjectiveResolution_finite
     (M : ModuleCat.{v} R) [Module.Finite R M] (n : ℕ) :
     Module.Finite R ((degreewiseFiniteProjectiveResolution R M).complex.X n) := by
-  let : EnoughProjectives (FGModuleCat.{v} R) := FGModuleCat.enoughProjectives R
   let N : FGModuleCat.{v} R := ⟨M, inferInstanceAs (Module.Finite R M)⟩
   exact FGModuleCat.toModuleCatProjectiveResolution_finite R (projectiveResolution N) n
 
