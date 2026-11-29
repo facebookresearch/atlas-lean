@@ -18,8 +18,12 @@ of the paper's nonempty sets of conjuncts. `Formula.SynEquiv` identifies represe
 associativity, commutativity and idempotence of conjunction, and up to swapping the endpoints of
 a shared-key or shared-secret claim, including within larger formulas. Section 4.1 uses a
 shared-key premise in the opposite order to postulate (1). `Derives` allows replacement by an
-equivalent formula, so the shared-key and shared-secret postulates apply to either order. It has
-no rule for combining two separate observations.
+equivalent formula, so the shared-key and shared-secret postulates apply to either order.
+
+The rules include belief conjunction introduction and projection, and projection inside a belief
+about what another principal believes or once said. There is no rule for joining separate
+observations or separate past utterances. Freshness propagates from either conjunct to the
+conjunction and from a payload to its ciphertext; neither rule propagates freshness backwards.
 
 Principals, keys and atomic statements range over arbitrary types. The caller supplies the map
 from a public key to its matching private key; the rules require no equations for this map.
@@ -38,9 +42,14 @@ object-language delegation statements (Section 2.3).
 
 * Michael Burrows, Martin Abadi and Roger Needham, *A Logic of Authentication*,
   *ACM Transactions on Computer Systems* 8(1):18–36, 1990, Sections 2.1–2.2 (pp. 20–22,
-  postulates (1)–(5)), 2.4–2.5 (pp. 23–24), and 4.1 (p. 27, the shared-key premise for
-  Message 2).
-  <https://www2.cs.sfu.ca/~vaughan/teaching/431.2009-3/papers/burrows90.pdf>
+  postulates (1)–(5)), 2.4–2.5 (pp. 23–24), and 4.1 (p. 27, the derivation for Message 2).
+  <https://doi.org/10.1145/77648.77649>
+* Michael Burrows, Martín Abadi and Roger Needham, *A Logic of Authentication*,
+  Digital Equipment Corporation, SRC Research Report 39, 1989, revised February 22, 1990,
+  "Logical postulates", pp. 7–8 (conjunction rules and freshness of an encrypted payload).
+* David Monniaux, *Analysis of Cryptographic Protocols using Logics of Belief: an Overview*,
+  *Journal of Telecommunications and Information Technology*, no. 4, 2002, pp. 57–67,
+  Section 2.1, rules BE1–BE3 and SG (p. 59), and FR1 and FR2 (p. 60).
 -/
 
 public section
@@ -166,8 +175,11 @@ variable {Principal : Type u} {Key : Type v} {Atom : Type w}
 /-- **Derivability in the BAN logic of authentication.** Given a map `privateKeyOf` from public
 keys to matching private keys and a set `Γ` of formulas, `Derives privateKeyOf Γ x` holds when
 `x` has a finite derivation using hypotheses in `Γ`, replacement by a `Formula.SynEquiv` formula,
-and the following postulates (Burrows, Abadi and Needham, *A Logic of Authentication*, Section 2.2,
-pp. 21–22; see also Section 4.1, p. 27, for the endpoint order of a shared-key premise):
+and the following rules. Groups 1–4 and conjunction freshness follow Burrows, Abadi and Needham,
+*A Logic of Authentication*, Section 2.2 (pp. 21–22). Ciphertext freshness is described in their
+SRC Research Report 39 (1990 revision, p. 8) and explicit in Monniaux, Section 2.1, rule FR2. The
+belief and utterance conjunction rules are given in SRC Research Report 39 (p. 7); see also
+the derivation for Message 2 in the journal article, Section 4.1 (p. 27).
 
 1. From belief by `p` that `q` and `p` share a good key or secret (using `q, p` in the rule
    premise), or that `q` has a particular public key, together with a matching observation by `p`,
@@ -182,8 +194,13 @@ pp. 21–22; see also Section 4.1, p. 27, for the endpoint order of a shared-key
    combination, respectively. For ciphertext from an originator distinct from `p`, infer that
    `p` sees the payload if `p` believes that the encryption key is a good shared key for `q, p`,
    is `p`'s own public key, or is the matching private key of a believed public key of `q`.
-5. From belief by `p` in the freshness of either conjunct, infer that `p` believes the
-   conjunction is fresh. -/
+5. From belief by `p` that a formula is fresh, infer that `p` believes any conjunction with
+   that formula as a conjunct is fresh, or that `p` believes a ciphertext with that formula as
+   payload is fresh, for any encryption key and originator.
+6. From two beliefs of `p`, infer `p`'s belief in their conjunction. From `p`'s belief in a
+   conjunction, infer `p`'s belief in the left conjunct. From `p`'s belief that `q` believes or
+   once said a conjunction, infer `p`'s belief that `q` believes or once said the left conjunct,
+   respectively. Right projections use commutativity and replacement. -/
 inductive Derives (privateKeyOf : Key → Key) (Γ : Set (Formula Principal Key Atom)) :
     Formula Principal Key Atom → Prop where
   | hyp {x} : x ∈ Γ → Derives privateKeyOf Γ x
@@ -207,6 +224,17 @@ inductive Derives (privateKeyOf : Key → Key) (Γ : Set (Formula Principal Key 
   | jurisdiction {p q x} :
       Derives privateKeyOf Γ (.believes p (.controls q x)) →
       Derives privateKeyOf Γ (.believes p (.believes q x)) → Derives privateKeyOf Γ (.believes p x)
+  | believesConj {p x y} :
+      Derives privateKeyOf Γ (.believes p x) → Derives privateKeyOf Γ (.believes p y) →
+      Derives privateKeyOf Γ (.believes p (.conj x y))
+  | believesConjLeft {p x y} :
+      Derives privateKeyOf Γ (.believes p (.conj x y)) → Derives privateKeyOf Γ (.believes p x)
+  | believesBelievesConjLeft {p q x y} :
+      Derives privateKeyOf Γ (.believes p (.believes q (.conj x y))) →
+      Derives privateKeyOf Γ (.believes p (.believes q x))
+  | believesOnceSaidConjLeft {p q x y} :
+      Derives privateKeyOf Γ (.believes p (.onceSaid q (.conj x y))) →
+      Derives privateKeyOf Γ (.believes p (.onceSaid q x))
   | seesConjLeft {p x y} :
       Derives privateKeyOf Γ (.sees p (.conj x y)) → Derives privateKeyOf Γ (.sees p x)
   | seesConjRight {p x y} :
@@ -231,5 +259,8 @@ inductive Derives (privateKeyOf : Key → Key) (Γ : Set (Formula Principal Key 
   | freshConjRight {p x y} :
       Derives privateKeyOf Γ (.believes p (.fresh y)) →
       Derives privateKeyOf Γ (.believes p (.fresh (.conj x y)))
+  | freshEncryptFrom {p x k r} :
+      Derives privateKeyOf Γ (.believes p (.fresh x)) →
+      Derives privateKeyOf Γ (.believes p (.fresh (.encryptFrom x k r)))
 
 end Cslib.Security.SymbolicProtocols.BAN
