@@ -16,7 +16,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Prime.Defs
 
 /-!
-# Group cohomology vanishes in all degrees when a central element acts by a scalar
+# Group cohomology vanishes when a central element acts by `c` with `c - 1` a unit
 
 Let `A` be a `k`-linear representation of a group `G` and let `z` lie in the centre of `G`.
 Then `z` acts on `A` by an endomorphism of representations `Rep.centralHom A z hz : A ⟶ A`, and
@@ -73,12 +73,10 @@ namespace Rep
 variable {k : Type u} {G : Type v} [CommRing k] [Group G]
 
 /-- The action of an element `z` of the centre of `G` on a representation `A`, as an
-endomorphism of representations `A ⟶ A`. -/
+endomorphism of representations `A ⟶ A`: Mathlib's intertwiner
+`Representation.IntertwiningMap.centralMul`, as a morphism of `Rep`. -/
 noncomputable def centralHom (A : Rep.{w} k G) (z : G) (hz : z ∈ Subgroup.center G) : A ⟶ A :=
-  Rep.ofHom (X := A) (ρ := A.ρ) (σ := A.ρ)
-    ⟨A.ρ z, fun g => LinearMap.ext fun v => by
-      change (A.ρ z * A.ρ g) v = (A.ρ g * A.ρ z) v
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz g]⟩
+  Rep.ofHom (X := A) (ρ := A.ρ) (σ := A.ρ) (Representation.IntertwiningMap.centralMul A.ρ z hz)
 
 /-- `Rep.centralHom A z hz` acts as `z` does. -/
 theorem centralHom_hom_apply (A : Rep.{w} k G) {z : G} (hz : z ∈ Subgroup.center G) (a : A) :
@@ -99,24 +97,16 @@ namespace groupCohomology
 variable {k G : Type u} [CommRing k] [Group G]
 
 /-- The embedding `a ↦ (x ↦ x • a)` of `A` into the representation coinduced from the trivial
-subgroup. -/
+subgroup: Mathlib's `Rep.resCoindToHom` applied to the identity of the restriction. -/
 private noncomputable def coindι (A : Rep.{u} k G) :
     A ⟶ Rep.coind (⊥ : Subgroup G).subtype (Rep.res (⊥ : Subgroup G).subtype A) :=
-  Rep.ofHom (X := A) (ρ := A.ρ)
-    ⟨{ toFun := fun a => ⟨fun x => A.ρ x a, fun s h => by simp⟩
-       map_add' := fun a b => by ext; simp
-       map_smul' := fun c a => by ext; simp },
-     fun g => by
-      ext a x
-      change A.ρ x (A.ρ g a) = A.ρ (x * g) a
-      rw [map_mul]
-      rfl⟩
+  Rep.resCoindToHom (⊥ : Subgroup G).subtype A (Rep.res (⊥ : Subgroup G).subtype A) (𝟙 _)
 
 private theorem mono_coindι (A : Rep.{u} k G) : Mono (coindι A) := by
   rw [Rep.mono_iff_injective]
   intro a b h
   have h1 := congrFun (congrArg Subtype.val h) 1
-  simpa [coindι] using h1
+  simpa [coindι, Rep.resCoindToHom_hom_apply_coe] using h1
 
 private theorem isZero_coind_succ (A : Rep.{u} k G) (n : ℕ) :
     IsZero (groupCohomology
