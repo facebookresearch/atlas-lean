@@ -1,0 +1,415 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.GameTheory.SocialChoice.GreedyManipulation
+import Mathlib.Data.Fintype.BigOperators
+
+/-!
+# Greedy manipulation for Copeland and maximin
+
+Copeland and maximin instances of `greedyManipulation` (Bartholdi, Tovey and Trick): one
+manipulator, all other ballots fixed. Copeland is the landed `copelandScore`, pairwise majority
+wins minus losses, where a tied pair counts for neither candidate (not second-order Copeland).
+Maximin is the landed `maximinScore`, the least net preference of a candidate over another one,
+defined for at least two candidates.
+
+The trial score of `a` under the manipulator's list `r` is the landed score of `a` in the profile
+with the ballot of `r` added, when `r` is a complete ballot; it is `0` on other lists, which
+greedy manipulation never reads when its scan list is complete.
+
+Adding the manipulator's ballot changes the net preference of `a` over another candidate by `1`
+or `-1` (`netPreference_addBallot_ballotOfRanking`). When the set of candidates ranked below `a`
+shrinks, each of these net preferences can only drop, and both scores are monotone in them, so
+both rules are BTT monotone.
+
+## Main results
+
+* `bttMonotone_copeland`, `bttMonotone_maximin`: the Copeland and maximin trial scores are BTT
+  monotone.
+* `greedyManipulation_copeland_iff`, `greedyManipulation_maximin_iff`: when `enum` lists every
+  candidate exactly once, greedy manipulation succeeds if and only if some strict ballot of the
+  added voter makes the target a co-winner of the landed rule;
+  `greedyManipulation_copeland_sound` and `greedyManipulation_maximin_sound` say that a returned
+  list is such a ballot.
+* `maximinScore_eq_two_mul_inf'_card_supporters_sub`: the landed maximin score is twice the
+  least number of voters preferring the candidate to another one, the source's maximin score,
+  minus the number of voters, so the two scores have the same winners.
+
+This file states correctness only. It makes no claim about the number of score evaluations or
+running time, and it does not assume that the score can be evaluated efficiently.
+
+## References
+
+* J. J. Bartholdi III, C. A. Tovey and M. A. Trick, *The computational difficulty of
+  manipulating an election*, Social Choice and Welfare 6 (1989), 227–241, §3, Algorithm
+  Greedy-Manipulation, Theorem 1 and its corollary.
+  <https://www.cs.cmu.edu/~arielpro/15896s15/docs/BTT89.pdf>
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace MathlibExt.GameTheory.SocialChoice
+
+open MathlibExt.GameTheory.SocialChoice.ArrowWanted (Profile)
+
+/-! ### Adding the manipulator's ballot -/
+
+/-- Adding the ballot of a complete list `r` raises the net preference of `a` over another
+candidate `b` by `1` when `r` lists `a` before `b`, and lowers it by `1` otherwise. -/
+theorem netPreference_addBallot_ballotOfRanking {Alt Voter : Type*} [Fintype Alt]
+    [Fintype Voter] [DecidableEq Alt] (P : Profile Alt Voter)
+    (r : {l : List Alt // IsRanking l}) {a b : Alt} (hab : a ≠ b) :
+    netPreference (addBallot P (ballotOfRanking r)) a b =
+      netPreference P a b + if r.1.idxOf a < r.1.idxOf b then 1 else -1 := by
+  classical
+  have hlt : (ballotOfRanking r).lt a b ↔ r.1.idxOf a < r.1.idxOf b := Iff.rfl
+  unfold netPreference
+  set Q : Profile Alt (Option Voter) := addBallot P (ballotOfRanking r) with hQ
+  have hQnone : Q none = ballotOfRanking r := by simp [hQ, addBallot]
+  have hQsome : ∀ i : Voter, Q (some i) = P i := fun i => by simp [hQ, addBallot]
+  have h1 : (Finset.univ.filter fun o : Option Voter => (Q o).lt a b).card
+      = (if (ballotOfRanking r).lt a b then 1 else 0)
+        + (Finset.univ.filter fun i : Voter => (P i).lt a b).card := by
+    rw [Finset.card_eq_sum_ones, Finset.card_eq_sum_ones, Finset.sum_filter,
+      Finset.sum_filter, Fintype.sum_option]
+    simp only [hQnone, hQsome]
+  have h2 : (Finset.univ.filter fun o : Option Voter => (Q o).lt b a).card
+      = (if (ballotOfRanking r).lt b a then 1 else 0)
+        + (Finset.univ.filter fun i : Voter => (P i).lt b a).card := by
+    rw [Finset.card_eq_sum_ones, Finset.card_eq_sum_ones, Finset.sum_filter,
+      Finset.sum_filter, Fintype.sum_option]
+    simp only [hQnone, hQsome]
+  rw [h1, h2]
+  by_cases h : (ballotOfRanking r).lt a b
+  · have hnb : ¬ (ballotOfRanking r).lt b a := by
+      intro hcon
+      exact (ballotOfRanking r).irrefl a ((ballotOfRanking r).trans h hcon)
+    rw [ite_eq_left h, ite_eq_right hnb, ite_eq_left (hlt.mp h)]
+    omega
+  · have hba : (ballotOfRanking r).lt b a :=
+      ((ballotOfRanking r).total hab).resolve_left h
+    rw [ite_eq_right h, ite_eq_left hba, ite_eq_right (fun hh => h (hlt.mpr hh))]
+    omega
+
+/-! ### Copeland -/
+
+/-- The Copeland score of `a` once the manipulator casts the list `r`: the landed `copelandScore`
+of the profile with the ballot of `r` added when `r` is a complete ballot, and `0` otherwise. -/
+noncomputable def copelandTrialScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] (P : Profile Alt Voter) (r : List Alt) (a : Alt) : ℤ :=
+  open scoped Classical in
+  if h : IsRanking r then copelandScore (addBallot P (ballotOfRanking ⟨r, h⟩)) a else 0
+
+/-- On a complete ranking, the Copeland trial score is the landed Copeland score of the profile
+with the manipulator's ballot added. -/
+theorem copelandTrialScore_eq_copelandScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] (P : Profile Alt Voter) (r : {l : List Alt // IsRanking l}) (a : Alt) :
+    copelandTrialScore P r.1 a = copelandScore (addBallot P (ballotOfRanking r)) a := by
+  unfold copelandTrialScore
+  rw [dite_eq_left r.2]
+
+/-- Co-winning under the Copeland trial score is membership in the landed `winners`. -/
+theorem scoreWinner_copelandTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] (P : Profile Alt Voter) (r : {l : List Alt // IsRanking l}) (p : Alt) :
+    ScoreWinner (copelandTrialScore P) p r.1 ↔
+      p ∈ winners (copelandScore (addBallot P (ballotOfRanking r))) := by
+  classical
+  unfold ScoreWinner winners
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · intro h b
+    rw [← copelandTrialScore_eq_copelandScore, ← copelandTrialScore_eq_copelandScore]
+    exact h b
+  · intro h b
+    rw [copelandTrialScore_eq_copelandScore, copelandTrialScore_eq_copelandScore]
+    exact h b
+
+/-- When the set of candidates ranked below `a` grows from `r` to `r'`, every net
+preference of `a` can only rise. -/
+private theorem netPreference_le_of_belowSet_subset {Alt Voter : Type*} [Fintype Alt]
+    [Fintype Voter] [DecidableEq Alt] (P : Profile Alt Voter)
+    {r r' : List Alt} (hr : IsRanking r) (hr' : IsRanking r') {a : Alt}
+    (hsub : ∀ b : Alt, r.idxOf a < r.idxOf b → r'.idxOf a < r'.idxOf b) (b : Alt) :
+    netPreference (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b ≤
+      netPreference (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b := by
+  by_cases hab : a = b
+  · subst hab
+    simp [netPreference_self]
+  · have e : netPreference (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b =
+        netPreference P a b + (if r.idxOf a < r.idxOf b then (1 : ℤ) else -1) :=
+      netPreference_addBallot_ballotOfRanking P ⟨r, hr⟩ hab
+    have e' : netPreference (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b =
+        netPreference P a b + (if r'.idxOf a < r'.idxOf b then (1 : ℤ) else -1) :=
+      netPreference_addBallot_ballotOfRanking P ⟨r', hr'⟩ hab
+    rw [e, e']
+    by_cases h : r.idxOf a < r.idxOf b
+    · rw [ite_eq_left h, ite_eq_left (hsub b h)]
+    · rw [ite_eq_right h]
+      by_cases h' : r'.idxOf a < r'.idxOf b
+      · rw [ite_eq_left h']
+        omega
+      · rw [ite_eq_right h']
+
+/-- Copeland scoring is BTT monotone. -/
+theorem bttMonotone_copeland {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] (P : Profile Alt Voter) : BTTMonotone (copelandTrialScore P) := by
+  classical
+  intro r r' hr hr' a hsub
+  have e1 : copelandTrialScore P r a =
+      copelandScore (addBallot P (ballotOfRanking ⟨r, hr⟩)) a :=
+    copelandTrialScore_eq_copelandScore P ⟨r, hr⟩ a
+  have e2 : copelandTrialScore P r' a =
+      copelandScore (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a :=
+    copelandTrialScore_eq_copelandScore P ⟨r', hr'⟩ a
+  rw [e1, e2]
+  have hnet : ∀ b : Alt,
+      netPreference (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b ≤
+        netPreference (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b :=
+    netPreference_le_of_belowSet_subset P hr hr' hsub
+  unfold copelandScore
+  have hW : (Finset.univ.filter fun b =>
+        CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b).card ≤
+      (Finset.univ.filter fun b =>
+        CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b).card := by
+    apply Finset.card_le_card
+    intro b hb
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
+    rw [majorityPrefers_iff_netPreference_pos] at hb ⊢
+    exact lt_of_lt_of_le hb (hnet b)
+  have hL : (Finset.univ.filter fun b =>
+        CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r', hr'⟩)) b a).card ≤
+      (Finset.univ.filter fun b =>
+        CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r, hr⟩)) b a).card := by
+    apply Finset.card_le_card
+    intro b hb
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
+    rw [majorityPrefers_iff_netPreference_pos] at hb ⊢
+    have s1 := netPreference_antisymm (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b
+    have s2 := netPreference_antisymm (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b
+    have g := hnet b
+    omega
+  have hWz : ((Finset.univ.filter fun b =>
+      CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b).card : ℤ) ≤
+      ((Finset.univ.filter fun b =>
+        CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b).card : ℤ) :=
+    Nat.cast_le.mpr hW
+  have hLz : ((Finset.univ.filter fun b =>
+      CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r', hr'⟩)) b a).card : ℤ) ≤
+      ((Finset.univ.filter fun b =>
+        CondorcetCycle.MajorityPrefers (addBallot P (ballotOfRanking ⟨r, hr⟩)) b a).card : ℤ) :=
+    Nat.cast_le.mpr hL
+  omega
+
+/-- When `enum` lists every candidate exactly once, a ballot returned by greedy manipulation
+makes the target a co-winner of the landed Copeland rule with that ballot added. -/
+theorem greedyManipulation_copeland_sound {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) (P : Profile Alt Voter)
+    {p : Alt} {r : List Alt}
+    (hr : greedyManipulation enum p (copelandTrialScore P) = some r) :
+    ∃ hr' : IsRanking r,
+      p ∈ winners (copelandScore (addBallot P (ballotOfRanking ⟨r, hr'⟩))) := by
+  obtain ⟨hrank, hwin⟩ :=
+    greedyManipulation_sound henum (bttMonotone_copeland P) hr
+  exact ⟨hrank, (scoreWinner_copelandTrialScore_iff P ⟨r, hrank⟩ p).mp hwin⟩
+
+/-- **Copeland.** When `enum` lists every candidate exactly once, greedy manipulation succeeds
+if and only if some strict ballot of the added voter makes the target a co-winner by the landed
+`copelandScore`. -/
+theorem greedyManipulation_copeland_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] {enum : List Alt} (henum : IsRanking enum) (P : Profile Alt Voter)
+    (p : Alt) :
+    (greedyManipulation enum p (copelandTrialScore P)).isSome = true ↔
+      ∃ b : MathlibExt.Order.StrictTotalOrder Alt,
+        p ∈ winners (copelandScore (addBallot P b)) := by
+  constructor
+  · intro h
+    obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp h
+    obtain ⟨hrank, hwin⟩ :=
+      greedyManipulation_sound henum (bttMonotone_copeland P) hr
+    exact ⟨ballotOfRanking ⟨r, hrank⟩,
+      (scoreWinner_copelandTrialScore_iff P ⟨r, hrank⟩ p).mp hwin⟩
+  · rintro ⟨b, hb⟩
+    obtain ⟨r, hr_eq⟩ := exists_ballotOfRanking_eq b
+    have hb' : p ∈ winners (copelandScore (addBallot P (ballotOfRanking r))) := by
+      rw [hr_eq]
+      exact hb
+    have hwin : ScoreWinner (copelandTrialScore P) p r.1 :=
+      (scoreWinner_copelandTrialScore_iff P r p).mpr hb'
+    have h := (greedyManipulation_isSome_iff henum p
+      (bttMonotone_copeland P)).mpr ⟨r.1, r.2, hwin⟩
+    exact h
+
+/-! ### Maximin -/
+
+/-- **Source score of maximin.** With at least two candidates, the landed maximin score of `a`,
+its least net preference over another candidate, is twice the least number of voters who prefer
+`a` to another candidate minus the number of voters. The source scores maximin by that least
+number; `s ↦ 2 * s - n` is strictly increasing, so both scores have the same winners. -/
+theorem maximinScore_eq_two_mul_inf'_card_supporters_sub {Alt Voter : Type*} [Fintype Alt]
+    [Fintype Voter] [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter) (a : Alt) :
+    maximinScore P a =
+      2 * (((Finset.univ.erase a).inf' Finset.univ_nontrivial.erase_nonempty
+        fun b => (CondorcetCycle.supporters P a b).card : ℕ) : ℤ) - Fintype.card Voter := by
+  classical
+  have hnet : ∀ b : Alt, b ≠ a →
+      netPreference P a b =
+        2 * ((CondorcetCycle.supporters P a b).card : ℤ) - Fintype.card Voter := by
+    intro b hb
+    have hsupp1 : CondorcetCycle.supporters P a b =
+        Finset.univ.filter (fun i => (P i).lt a b) := by
+      ext i
+      simp only [CondorcetCycle.supporters, Finset.mem_filter, Finset.mem_univ,
+        true_and]
+    have hsupp2 : CondorcetCycle.supporters P b a =
+        Finset.univ.filter (fun i => (P i).lt b a) := by
+      ext i
+      simp only [CondorcetCycle.supporters, Finset.mem_filter, Finset.mem_univ,
+        true_and]
+    have hiff : ∀ i ∈ (Finset.univ : Finset Voter),
+        ¬ (P i).lt a b ↔ (P i).lt b a := by
+      intro i _
+      constructor
+      · intro h
+        rcases (P i).total hb with h' | h'
+        · exact h'
+        · exact absurd h' h
+      · intro h1 h2
+        exact (P i).irrefl a ((P i).trans h2 h1)
+    have hneg : {x ∈ (Finset.univ : Finset Voter) | ¬ (fun i => (P i).lt a b) x} =
+        Finset.univ.filter fun i => (P i).lt b a :=
+      Finset.filter_congr hiff
+    have hsum := Finset.card_filter_add_card_filter_not
+      (s := (Finset.univ : Finset Voter)) (fun i => (P i).lt a b)
+    rw [hneg, Finset.card_univ] at hsum
+    unfold netPreference
+    rw [← hsupp1, ← hsupp2] at hsum ⊢
+    omega
+  unfold maximinScore
+  apply le_antisymm
+  · obtain ⟨b₀, hb₀, heq⟩ := Finset.exists_mem_eq_inf'
+      (Finset.univ_nontrivial.erase_nonempty : (Finset.univ.erase a).Nonempty)
+      (fun b => (CondorcetCycle.supporters P a b).card)
+    have hb₀ne : b₀ ≠ a := (Finset.mem_erase.mp hb₀).1
+    have heq' : (Finset.univ.erase a).inf' Finset.univ_nontrivial.erase_nonempty
+        (fun b => (CondorcetCycle.supporters P a b).card) =
+        (CondorcetCycle.supporters P a b₀).card := heq
+    rw [heq', ← hnet b₀ hb₀ne]
+    exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨b₀, hb₀, rfl⟩)
+  · obtain ⟨b₁, hb₁, heq₁⟩ := Finset.mem_image.mp
+      (Finset.min'_mem ((Finset.univ.erase a).image (netPreference P a)) _)
+    have hb₁ne : b₁ ≠ a := (Finset.mem_erase.mp hb₁).1
+    rw [← heq₁, hnet b₁ hb₁ne]
+    have hle : (Finset.univ.erase a).inf' Finset.univ_nontrivial.erase_nonempty
+        (fun b => (CondorcetCycle.supporters P a b).card) ≤
+        (CondorcetCycle.supporters P a b₁).card :=
+      Finset.inf'_le _ hb₁
+    have hlez : ((((Finset.univ.erase a).inf' Finset.univ_nontrivial.erase_nonempty
+        (fun b => (CondorcetCycle.supporters P a b).card) : ℕ)) : ℤ) ≤
+        (((CondorcetCycle.supporters P a b₁).card : ℕ) : ℤ) :=
+      Nat.cast_le.mpr hle
+    omega
+
+/-- The maximin score of `a` once the manipulator casts the list `r`: the landed `maximinScore`
+of the profile with the ballot of `r` added when `r` is a complete ballot, and `0` otherwise. -/
+noncomputable def maximinTrialScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter) (r : List Alt) (a : Alt) : ℤ :=
+  open scoped Classical in
+  if h : IsRanking r then maximinScore (addBallot P (ballotOfRanking ⟨r, h⟩)) a else 0
+
+/-- On a complete ranking, the maximin trial score is the landed maximin score of the profile
+with the manipulator's ballot added. -/
+theorem maximinTrialScore_eq_maximinScore {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter)
+    (r : {l : List Alt // IsRanking l}) (a : Alt) :
+    maximinTrialScore P r.1 a = maximinScore (addBallot P (ballotOfRanking r)) a := by
+  unfold maximinTrialScore
+  rw [dite_eq_left r.2]
+
+/-- Co-winning under the maximin trial score is membership in the landed `winners`. -/
+theorem scoreWinner_maximinTrialScore_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter)
+    (r : {l : List Alt // IsRanking l}) (p : Alt) :
+    ScoreWinner (maximinTrialScore P) p r.1 ↔
+      p ∈ winners (maximinScore (addBallot P (ballotOfRanking r))) := by
+  classical
+  unfold ScoreWinner winners
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · intro h b
+    rw [← maximinTrialScore_eq_maximinScore, ← maximinTrialScore_eq_maximinScore]
+    exact h b
+  · intro h b
+    rw [maximinTrialScore_eq_maximinScore, maximinTrialScore_eq_maximinScore]
+    exact h b
+
+/-- Maximin scoring is BTT monotone. -/
+theorem bttMonotone_maximin {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] [Nontrivial Alt] (P : Profile Alt Voter) :
+    BTTMonotone (maximinTrialScore P) := by
+  classical
+  intro r r' hr hr' a hsub
+  have e1 : maximinTrialScore P r a =
+      maximinScore (addBallot P (ballotOfRanking ⟨r, hr⟩)) a :=
+    maximinTrialScore_eq_maximinScore P ⟨r, hr⟩ a
+  have e2 : maximinTrialScore P r' a =
+      maximinScore (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a :=
+    maximinTrialScore_eq_maximinScore P ⟨r', hr'⟩ a
+  rw [e1, e2]
+  have hnet : ∀ b : Alt,
+      netPreference (addBallot P (ballotOfRanking ⟨r, hr⟩)) a b ≤
+        netPreference (addBallot P (ballotOfRanking ⟨r', hr'⟩)) a b :=
+    netPreference_le_of_belowSet_subset P hr hr' hsub
+  unfold maximinScore
+  refine Finset.le_min' _ _ _ (fun y hy => ?_)
+  obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
+  exact le_trans (Finset.min'_le _ _
+    (Finset.mem_image.mpr ⟨b, hb, rfl⟩)) (hnet b)
+
+/-- When `enum` lists every candidate exactly once, a ballot returned by greedy manipulation
+makes the target a co-winner of the landed maximin rule with that ballot added. -/
+theorem greedyManipulation_maximin_sound {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] [Nontrivial Alt] {enum : List Alt} (henum : IsRanking enum)
+    (P : Profile Alt Voter) {p : Alt} {r : List Alt}
+    (hr : greedyManipulation enum p (maximinTrialScore P) = some r) :
+    ∃ hr' : IsRanking r,
+      p ∈ winners (maximinScore (addBallot P (ballotOfRanking ⟨r, hr'⟩))) := by
+  obtain ⟨hrank, hwin⟩ :=
+    greedyManipulation_sound henum (bttMonotone_maximin P) hr
+  exact ⟨hrank, (scoreWinner_maximinTrialScore_iff P ⟨r, hrank⟩ p).mp hwin⟩
+
+/-- **Maximin.** With at least two candidates and an `enum` listing every candidate exactly once,
+greedy manipulation succeeds if and only if some strict ballot of the added voter makes the
+target a co-winner by the landed `maximinScore`. -/
+theorem greedyManipulation_maximin_iff {Alt Voter : Type*} [Fintype Alt] [Fintype Voter]
+    [DecidableEq Alt] [Nontrivial Alt] {enum : List Alt} (henum : IsRanking enum)
+    (P : Profile Alt Voter) (p : Alt) :
+    (greedyManipulation enum p (maximinTrialScore P)).isSome = true ↔
+      ∃ b : MathlibExt.Order.StrictTotalOrder Alt,
+        p ∈ winners (maximinScore (addBallot P b)) := by
+  constructor
+  · intro h
+    obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp h
+    obtain ⟨hrank, hwin⟩ :=
+      greedyManipulation_sound henum (bttMonotone_maximin P) hr
+    exact ⟨ballotOfRanking ⟨r, hrank⟩,
+      (scoreWinner_maximinTrialScore_iff P ⟨r, hrank⟩ p).mp hwin⟩
+  · rintro ⟨b, hb⟩
+    obtain ⟨r, hr_eq⟩ := exists_ballotOfRanking_eq b
+    have hb' : p ∈ winners (maximinScore (addBallot P (ballotOfRanking r))) := by
+      rw [hr_eq]
+      exact hb
+    have hwin : ScoreWinner (maximinTrialScore P) p r.1 :=
+      (scoreWinner_maximinTrialScore_iff P r p).mpr hb'
+    have h := (greedyManipulation_isSome_iff henum p
+      (bttMonotone_maximin P)).mpr ⟨r.1, r.2, hwin⟩
+    exact h
+
+end MathlibExt.GameTheory.SocialChoice
