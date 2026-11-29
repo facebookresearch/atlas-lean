@@ -11,17 +11,20 @@ differentials $\Omega_{B/A}$, a finite $B$-module, vanish after tensoring with e
 $\kappa(\mathfrak p)$, hence vanish by Nakayama's lemma, so $f$ is unramified, and a flat unramified
 morphism locally of finite presentation is étale.
 
-The page on [isogenies of abelian schemes](../isogenies-of-abelian-schemes.md) uses it for the
-étaleness of multiplication by $n$, from the étaleness of its restrictions to the fibres over the
-base.
-
 ## Depends on
 
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
   étaleness
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
 
+## Proof depends on
+
+- [Nakayama's lemma for finitely generated submodules](../../../RingTheory/local-rings/nakayama-lemma.md),
+  for the vanishing of the differentials
+
 ## Sources
 
 - The Stacks project, <https://stacks.math.columbia.edu>: Morphisms of Schemes, Lemma 29.37.8
-  (Tag 02GM).
+  (Tag 02GM), for "if"; Lemma 29.37.12 (Tag 02GS), that an étale morphism is flat, and the second
+  part of Lemma 29.37.7 (Tag 02GL), on the fibres of étale morphisms, with its first part, which
+  identifies them as étale schemes over the residue fields, for "only if".
