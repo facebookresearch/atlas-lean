@@ -6,6 +6,27 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Definitions/Def_AlgebraicCurve_RatFuncPlaceClassification.lean`
+(https://github.com/anthropics/fermats-last-theorem):
+Compared with the source files at commit
+`6e837e75355538c7f80bab5b956861e86c4eacc2`.
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits:
+Mathlib — https://github.com/leanprover-community/mathlib4
+Copyright (c) the respective Mathlib authors, as recorded in the headers of the
+Mathlib source files.
+Released under the Apache License, Version 2.0.
+The injectivity argument in `card_places_deg_eq_one` is the one of
+`AlgebraicCurve.RationalFunctionField.ofOption_bijective` in
+`MathlibExt/AlgebraicGeometry/Curve/RatFuncPlaceClassification.lean`, which carries the same
+notice; that lemma assumes an algebraically closed field, so the argument is repeated here.
+-/
+
 module
 
 public import MathlibExt.AlgebraicGeometry.Curve.RatFuncPlaceClassification
@@ -14,9 +35,9 @@ import MathlibExt.AlgebraicGeometry.Curve.RatFuncPlaceInftyDeg
 /-!
 # The places of degree one of $K(x)$
 
-The places of degree one of the rational function field $K(x)$ are the zeros of $x - a$ for
-$a \in K$ and the place at infinity. So for a finite field $K$ with $q$ elements there are
-exactly $q + 1$ of them (`AlgebraicCurve.RationalFunctionField.card_places_deg_eq_one`).
+For a finite field $K$ with $q$ elements, the rational function field $K(x)$ has exactly $q + 1$
+places of degree one (`AlgebraicCurve.RationalFunctionField.card_places_deg_eq_one`). The proof
+shows that they are the zeros of $x - a$ for $a \in K$ and the place at infinity.
 -/
 
 set_option autoImplicit false
@@ -46,10 +67,12 @@ private theorem eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one [DecidableEq (Rat
   · exact Or.inr h
 
 /-- **The rational places of $\mathbb{F}_q(x)$.** For a finite field $K$ with $q$ elements, the
-rational function field $K(x)$ has exactly $q + 1$ places of degree one: the zero of $x - a$ for
+rational function field $K(x)$ has exactly $q + 1$ places of degree one.
+
+The declaration gives only this count. Its proof identifies the places as the zero of $x - a$ for
 each $a \in K$ (`AlgebraicCurve.RationalFunctionField.placeOfPoint`) and the place at infinity
-(`AlgebraicCurve.RationalFunctionField.placeInfty`). Equivalently, the projective line over
-$\mathbb{F}_q$ has $q + 1$ rational points.
+(`AlgebraicCurve.RationalFunctionField.placeInfty`), but the theorem states neither this
+classification nor the correspondence with the points of the projective line.
 
 This is the standard description of the places of $K(x)$: H. Stichtenoth, *Algebraic Function
 Fields and Codes*, 2nd ed., Graduate Texts in Mathematics 254, Springer, 2009, Section 1.2 ("The
@@ -57,6 +80,8 @@ Rational Function Field"). -/
 theorem card_places_deg_eq_one [Fintype K] :
     {v : Place K (RatFunc K) | v.deg = 1}.ncard = Fintype.card K + 1 := by
   classical
+  -- As in the proof of `ofOption_bijective` (`RatFuncPlaceClassification.lean`), without
+  -- algebraic closedness, which only its surjectivity half uses.
   have hinj : Function.Injective (ofOption K) := by
     rintro (_ | a) (_ | b) h
     · rfl
