@@ -29,10 +29,10 @@ Route:
   `∏_{i<N} f_i(q)` converge to `G` (`f_i = (1 − q^{i+1})⁻¹` if `P (i+1)`, else `1`), then
   `∑ₙ #(restricted n P) qⁿ = G`. The formal identity is Mathlib's
   `Nat.Partition.hasProd_powerSeriesMk_card_restricted` (pi topology, i.e. coefficientwise);
-  the finite products are evaluated by Cauchy products (`PSum.mul`), their coefficients increase
-  to `#(restricted n P)` (`coeff_Phi_mono`), and Tannery's theorem passes to the limit.
+  the finite products are evaluated by Cauchy products (`HasAbsSum.mul`), their coefficients
+  increase to `#(restricted n P)` (`coeff_Phi_mono`), and Tannery's theorem passes to the limit.
 * `hasSum_card_partition`: `P = True` gives `∑ₙ p(n) qⁿ = F(q)`.
-* `hasSum_cnt`: `∑ₙ cnt r n · qⁿ = F(q)^r` (induction on `r`, splitting the first coordinate
+* `hasAbsSum_cnt`: `∑ₙ cnt r n · qⁿ = F(q)^r` (induction on `r`, splitting the first coordinate
   of the tuple, `sum_antidiagonalTuple_succ`).
 * `coef_eq_cnt`: uniqueness of power-series coefficients.
 -/
@@ -48,23 +48,23 @@ open scoped PowerSeries.WithPiTopology
 
 /-! ### Absolutely convergent power series with real coefficients -/
 
-section PSum
+section HasAbsSum
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- `∑ₙ c n qⁿ = G`, absolutely. -/
-def PSum (c : ℕ → ℝ) (q G : 𝕜) : Prop :=
+def HasAbsSum (c : ℕ → ℝ) (q G : 𝕜) : Prop :=
   HasSum (fun n => (c n : 𝕜) * q ^ n) G ∧ Summable (fun n => ‖(c n : 𝕜) * q ^ n‖)
 
-lemma PSum.congr {c c' : ℕ → ℝ} {q G : 𝕜} (h : PSum c q G) (hc : ∀ n, c n = c' n) :
-    PSum c' q G := by
+lemma HasAbsSum.congr {c c' : ℕ → ℝ} {q G : 𝕜} (h : HasAbsSum c q G) (hc : ∀ n, c n = c' n) :
+    HasAbsSum c' q G := by
   have : c = c' := funext hc
   exact this ▸ h
 
 /- If `∑ c n qⁿ = G` and `∑ d n qⁿ = H` absolutely, then the Cauchy product of `c` and `d` sums
 to `G · H` absolutely. -/
-lemma PSum.mul {c d : ℕ → ℝ} {q G H : 𝕜} (hc : PSum c q G) (hd : PSum d q H) :
-    PSum (fun n => ∑ kl ∈ antidiagonal n, c kl.1 * d kl.2) q (G * H) := by
+lemma HasAbsSum.mul {c d : ℕ → ℝ} {q G H : 𝕜} (hc : HasAbsSum c q G) (hd : HasAbsSum d q H) :
+    HasAbsSum (fun n => ∑ kl ∈ antidiagonal n, c kl.1 * d kl.2) q (G * H) := by
   have he : ∀ n, ((∑ kl ∈ antidiagonal n, c kl.1 * d kl.2 : ℝ) : 𝕜) * q ^ n =
       ∑ kl ∈ antidiagonal n, ((c kl.1 : 𝕜) * q ^ kl.1) * ((d kl.2 : 𝕜) * q ^ kl.2) := by
     intro n
@@ -74,14 +74,14 @@ lemma PSum.mul {c d : ℕ → ℝ} {q G H : 𝕜} (hc : PSum c q G) (hd : PSum d
     rw [← hkl, pow_add, RCLike.ofReal_mul]
     ring
   have hs := summable_norm_sum_mul_antidiagonal_of_summable_norm hc.2 hd.2
-  unfold PSum
+  unfold HasAbsSum
   simp_rw [he]
   refine ⟨?_, hs⟩
   rw [← hc.1.tsum_eq, ← hd.1.tsum_eq, tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hc.2
       hd.2]
   exact hs.of_norm.hasSum
 
-lemma PSum.delta (q : 𝕜) : PSum (fun n => if n = 0 then 1 else 0) q 1 := by
+lemma HasAbsSum.delta (q : 𝕜) : HasAbsSum (fun n => if n = 0 then 1 else 0) q 1 := by
   have h : HasSum (fun n => (((if n = 0 then 1 else 0 : ℝ)) : 𝕜) * q ^ n) 1 := by
     convert hasSum_single (f := fun n => (((if n = 0 then 1 else 0 : ℝ)) : 𝕜) * q ^ n) 0
       (fun b hb => by simp [hb]) using 1
@@ -90,7 +90,7 @@ lemma PSum.delta (q : 𝕜) : PSum (fun n => if n = 0 then 1 else 0) q 1 := by
   refine (hasSum_single (f := fun n => ‖(((if n = 0 then 1 else 0 : ℝ)) : 𝕜) * q ^ n‖) 0
     (fun b hb => by simp [hb])).summable
 
-end PSum
+end HasAbsSum
 
 /-! ### The factors `∑ⱼ q^{(i+1)j}` (or `1`) -/
 
@@ -112,8 +112,8 @@ lemma facCoef_nonneg (i n : ℕ) : 0 ≤ facCoef P i n := by
 lemma facCoef_zero (i : ℕ) : facCoef P i 0 = 1 := by
   unfold facCoef; split_ifs <;> simp_all
 
-lemma psum_geom {𝕜 : Type*} [RCLike 𝕜] (i : ℕ) {q : 𝕜} (hq : ‖q‖ < 1) :
-    PSum (fun n => if (i + 1) ∣ n then 1 else 0) q (1 - q ^ (i + 1))⁻¹ := by
+lemma hasAbsSum_geom {𝕜 : Type*} [RCLike 𝕜] (i : ℕ) {q : 𝕜} (hq : ‖q‖ < 1) :
+    HasAbsSum (fun n => if (i + 1) ∣ n then 1 else 0) q (1 - q ^ (i + 1))⁻¹ := by
   have hinj : Function.Injective fun j : ℕ => (i + 1) * j :=
     fun a b h => Nat.eq_of_mul_eq_mul_left (Nat.succ_pos i) h
   have hzero : ∀ (g : ℕ → ℝ) (n : ℕ), n ∉ Set.range (fun j : ℕ => (i + 1) * j) →
@@ -129,12 +129,12 @@ lemma psum_geom {𝕜 : Type*} [RCLike 𝕜] (i : ℕ) {q : 𝕜} (hq : ‖q‖ 
     convert summable_geometric_of_lt_one (norm_nonneg _) hqi using 1
     funext j; simp [pow_mul, norm_pow]
 
-lemma psum_fac {𝕜 : Type*} [RCLike 𝕜] (i : ℕ) {q : 𝕜} (hq : ‖q‖ < 1) :
-    PSum (facCoef P i) q (facVal P i q) := by
+lemma hasAbsSum_fac {𝕜 : Type*} [RCLike 𝕜] (i : ℕ) {q : 𝕜} (hq : ‖q‖ < 1) :
+    HasAbsSum (facCoef P i) q (facVal P i q) := by
   unfold facCoef facVal
   split_ifs with h
-  · exact psum_geom i hq
-  · exact PSum.delta q
+  · exact hasAbsSum_geom i hq
+  · exact HasAbsSum.delta q
 
 /- The `i`-th factor as a formal power series is Mathlib's. -/
 private lemma mk_facCoef (i : ℕ) :
@@ -155,7 +155,8 @@ private lemma mk_facCoef (i : ℕ) :
       rw [ite_eq_right]; rintro rfl; exact hd (dvd_mul_right _ _)
   · ext n; simp [coeff_one]
 
-/-- The finite products `∏_{i<N}` of the factors. -/
+/-- The finite product over `i < N` of the formal power series `∑ⱼ X^{(i+1)j}` if `P (i + 1)`,
+and `1` otherwise. -/
 def Phi (N : ℕ) : ℝ⟦X⟧ := ∏ i ∈ range N, PowerSeries.mk (facCoef P i)
 
 lemma coeff_Phi_succ (N n : ℕ) : coeff n (Phi P (N + 1)) =
@@ -163,15 +164,15 @@ lemma coeff_Phi_succ (N n : ℕ) : coeff n (Phi P (N + 1)) =
   rw [Phi, prod_range_succ, ← Phi, coeff_mul]
   simp only [coeff_mk]
 
-lemma psum_Phi {𝕜 : Type*} [RCLike 𝕜] {q : 𝕜} (hq : ‖q‖ < 1) (N : ℕ) :
-    PSum (fun n => coeff n (Phi P N)) q (∏ i ∈ range N, facVal P i q) := by
+lemma hasAbsSum_Phi {𝕜 : Type*} [RCLike 𝕜] {q : 𝕜} (hq : ‖q‖ < 1) (N : ℕ) :
+    HasAbsSum (fun n => coeff n (Phi P N)) q (∏ i ∈ range N, facVal P i q) := by
   induction N with
   | zero =>
     simp only [Phi, range_zero, prod_empty]
-    exact (PSum.delta q).congr fun n => by simp [coeff_one]
+    exact (HasAbsSum.delta q).congr fun n => by simp [coeff_one]
   | succ N ih =>
     rw [prod_range_succ]
-    exact (ih.mul (psum_fac P N hq)).congr fun n => (coeff_Phi_succ P N n).symm
+    exact (ih.mul (hasAbsSum_fac P N hq)).congr fun n => (coeff_Phi_succ P N n).symm
 
 lemma coeff_Phi_nonneg (N n : ℕ) : 0 ≤ coeff n (Phi P N) := by
   induction N generalizing n with
@@ -239,7 +240,7 @@ lemma summable_card_restricted {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) :
       (𝓝 (∑ n ∈ range M, (#(Nat.Partition.restricted n P) : ℝ) * t ^ n)) :=
     tendsto_finsetSum _ fun n _ => (tendsto_coeff_Phi P n).mul_const _
   refine le_of_tendsto' hlim fun N => ?_
-  have hN := psum_Phi P (𝕜 := ℝ) (q := t) (by rwa [Real.norm_of_nonneg ht0]) N
+  have hN := hasAbsSum_Phi P (𝕜 := ℝ) (q := t) (by rwa [Real.norm_of_nonneg ht0]) N
   exact (sum_le_hasSum _ (fun n _ => mul_nonneg (coeff_Phi_nonneg P _ _) (pow_nonneg ht0 _))
     hN.1).trans (prod_facVal_le P ht0 ht1 N)
 
@@ -267,7 +268,7 @@ private theorem hasSum_card_restricted {q : ℂ} (hq : ‖q‖ < 1) {G : ℂ}
   have hT' : Tendsto (fun N => ∏ i ∈ range N, facVal P i q) atTop
       (𝓝 (∑' n, (#(Nat.Partition.restricted n P) : ℂ) * q ^ n)) := by
     refine hT.congr fun N => ?_
-    exact (psum_Phi P (𝕜 := ℂ) hq N).1.tsum_eq
+    exact (hasAbsSum_Phi P (𝕜 := ℂ) hq N).1.tsum_eq
   rw [← tendsto_nhds_unique hT' hG]
   exact ⟨hsum.hasSum, hnorm ▸ hb⟩
 
@@ -277,7 +278,7 @@ end Factor
 
 /- **`∑ₙ p(n) qⁿ = F(q)`** on `‖q‖ < 1`, absolutely. -/
 private theorem hasSum_card_partition {q : ℂ} (hq : ‖q‖ < 1) :
-    PSum (fun n => (Fintype.card (Nat.Partition n) : ℝ)) q (partGen q) := by
+    HasAbsSum (fun n => (Fintype.card (Nat.Partition n) : ℝ)) q (partGen q) := by
   have hG : Tendsto (fun N => ∏ i ∈ range N, facVal (fun _ => True) i q) atTop (𝓝 (partGen q)) := by
     have h := (tendsto_eulerP hq).inv₀ (eulerP_ne_zero hq)
     simpa [facVal, partGen, prod_inv_distrib] using h
@@ -288,7 +289,7 @@ private theorem hasSum_card_partition {q : ℂ} (hq : ‖q‖ < 1) :
   simp_rw [hc] at h
   exact h
 
-/-- The colored-partition count of the statement:
+/-- The `r`-colored partition count:
 `C_r(n) = ∑_{m_1 + ⋯ + m_r = n} p(m_1) ⋯ p(m_r)`. -/
 def cnt (r n : ℕ) : ℕ :=
   ∑ x ∈ Finset.Nat.antidiagonalTuple r n, ∏ i, Fintype.card (Nat.Partition (x i))
@@ -334,10 +335,10 @@ lemma cnt_zero (n : ℕ) : cnt 0 n = if n = 0 then 1 else 0 := by
   · simp [cnt, Finset.Nat.antidiagonalTuple_zero_succ]
 
 /- **`∑ₙ C_r(n) qⁿ = F(q)^r`** on `‖q‖ < 1`, absolutely. -/
-private theorem psum_cnt (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
-    PSum (fun n => (cnt r n : ℝ)) q (partGen q ^ r) := by
+private theorem hasAbsSum_cnt (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
+    HasAbsSum (fun n => (cnt r n : ℝ)) q (partGen q ^ r) := by
   induction r with
-  | zero => exact (PSum.delta q).congr fun n => by rw [cnt_zero]; split_ifs <;> simp
+  | zero => exact (HasAbsSum.delta q).congr fun n => by rw [cnt_zero]; split_ifs <;> simp
   | succ k ih =>
     rw [pow_succ]
     refine (ih.mul (hasSum_card_partition hq)).congr fun n => ?_
@@ -348,7 +349,8 @@ private theorem psum_cnt (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
 
 /- Uniqueness of Taylor coefficients: any absolutely convergent expansion of `F(q)^r` on the unit
 disc has the coefficients `coef r n`. -/
-private lemma coef_eq_of_psum (r : ℕ) (a : ℕ → ℝ) (h : ∀ q : ℂ, ‖q‖ < 1 → PSum a q (partGen q ^ r))
+private lemma coef_eq_of_hasAbsSum (r : ℕ) (a : ℕ → ℝ)
+    (h : ∀ q : ℂ, ‖q‖ < 1 → HasAbsSum a q (partGen q ^ r))
     (n : ℕ) : coef r n = (a n : ℂ) := by
   set R : NNReal := ⟨1 / 2, by norm_num⟩
   have hR0 : (0 : NNReal) < R := by change (0 : ℝ) < 1 / 2; norm_num
@@ -375,7 +377,7 @@ private lemma coef_eq_of_psum (r : ℕ) (a : ℕ → ℝ) (h : ∀ q : ℂ, ‖q
 /-- **Count bridge.** The `n`-th Taylor coefficient of `F(q)^r`, `F(q) = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`, is
 `∑_{m₁ + ⋯ + m_r = n} p(m₁) ⋯ p(m_r)`. -/
 theorem coef_eq_cnt (r n : ℕ) : coef r n = (cnt r n : ℂ) := by
-  have := coef_eq_of_psum r (fun n => (cnt r n : ℝ)) (fun q hq => psum_cnt r hq) n
+  have := coef_eq_of_hasAbsSum r (fun n => (cnt r n : ℝ)) (fun q hq => hasAbsSum_cnt r hq) n
   simpa using this
 
 end

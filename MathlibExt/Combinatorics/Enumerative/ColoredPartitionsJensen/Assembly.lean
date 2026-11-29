@@ -20,10 +20,8 @@ With `A = rπ²/6`, `m = n − r/24`, `y = √(A/m)` (the saddle), the Cauchy in
 (`coef_eq_integral`) is split at `|θ| = y`:
 
 * **major arc** `|θ| ≤ y`: `EtaTransform` cone bound (`partGen_cone`, `M = 1`) writes the integrand
-as
-  `(2π)^{−r/2} τ^{r/2} e^{A/τ + mτ} (1 + E)^r` (`major_pt`, using `tau_div_cpow` for the power),
-with
-  `‖E‖ ≤ 4e^{−2π²/y}`; the main part is `(2π)^{−r/2} I_y(−r/2)` (`MajorArcIntegral` `iArc`);
+  as `(2π)^{−r/2} τ^{r/2} e^{A/τ + mτ} (1 + E)^r` (`major_pt`, using `tau_div_cpow` for the power),
+  with `‖E‖ ≤ 4e^{−2π²/y}`; the main part is `(2π)^{−r/2} I_y(−r/2)` (`MajorArcIntegral` `iArc`);
 * **minor arcs** `y ≤ |θ| ≤ π`: `CircleMethod` `minorArc_pow` and `EtaTransform` `partGen_real`
 bound the integrand by
   `e^{A/y + my + r − r/(8y)}` (`minor_pt`);
@@ -50,7 +48,8 @@ noncomputable section
 /-- `A = rπ²/6`. -/
 def cA (r : ℕ) : ℝ := r * Real.pi ^ 2 / 6
 
-/-- `c'_r = (2π)^{−r/2} A^{r/2+1} / (M₀((r+1)/2) Γ(r/2+2))`. -/
+/-- `c'_r = (2π)^{−r/2} A^{r/2+1} / (M₀((r+1)/2) Γ(r/2+2))`, where `A = rπ²/6` (`cA r`) and
+`M₀(a) = ∫_{−1}^{1} (1 − t²)^a dt` (`bMom a 0`). -/
 def cPrime (r : ℕ) : ℝ :=
   (2 * Real.pi) ^ (-((r : ℝ) / 2)) * cA r ^ ((r : ℝ) / 2 + 1) /
     (bMom (((r : ℝ) + 1) / 2) 0 * Real.Gamma ((r : ℝ) / 2 + 2))
@@ -319,8 +318,8 @@ private theorem coef_sub_main_le (r n : ℕ) (hr : 1 ≤ r) (hm : cA r + r / 2 +
     (hm4 : 4 * cA r ≤ (n : ℝ) - r / 24) (hAm : 1 ≤ cA r * ((n : ℝ) - r / 24)) :
     ‖coef r n - ((cPrime r *
         besselInt (((r : ℝ) + 1) / 2) (2 * √(cA r * ((n : ℝ) - r / 24))) : ℝ) : ℂ)‖ ≤
-      (2 * Real.pi) ^ (-((r : ℝ) / 2)) * (Real.exp (3 / 2 * √(cA r * ((n : ℝ) - r / 24))) / Real.pi
-          *
+      (2 * Real.pi) ^ (-((r : ℝ) / 2)) *
+        (Real.exp (3 / 2 * √(cA r * ((n : ℝ) - r / 24))) / Real.pi *
           Pr r (√(cA r / ((n : ℝ) - r / 24)))) +
         (2 * Real.pi) ^ (-((r : ℝ) / 2)) * (((n : ℝ) - r / 24) ^ (-((r : ℝ) / 2) - 1) *
           ((r + 2)! * (cA r * ((n : ℝ) - r / 24) + 1) ^ (r + 1) *
@@ -748,7 +747,11 @@ private theorem coef_asymp (r : ℕ) (hr : 1 ≤ r) : ∃ c > 0, ∀ᶠ n : ℕ 
   linarith
 
 /-- For `r ≥ 1` there is `c > 0` such that, eventually,
-`Re C_r(n) = c'_r · besselInt ((r + 1)/2) (κ_r √(n − r/24)) · (1 + ρ)` for some `|ρ| ≤ e^{−c√n}`. -/
+`Re C_r(n) = c'_r · besselInt ((r + 1)/2) (κ_r √(n − r/24)) · (1 + ρ)` for some `|ρ| ≤ e^{−c√n}`,
+where `C_r(n) = coef r n` is the `n`-th Taylor coefficient of `F(q)^r`
+(`F(q) = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`),
+`c'_r = cPrime r = (2π)^{−r/2} A^{r/2+1} / (M₀((r+1)/2) Γ(r/2+2))` with `A = rπ²/6` and
+`M₀(a) = ∫_{−1}^{1} (1 − t²)^a dt`, and `κ_r = coloredKappa r = π √(2r/3)`. -/
 theorem coef_re_asymp (r : ℕ) (hr : 1 ≤ r) : ∃ c > 0, ∀ᶠ n : ℕ in atTop, ∃ ρ : ℝ,
     |ρ| ≤ Real.exp (-(c * √n)) ∧
       (coef r n).re =

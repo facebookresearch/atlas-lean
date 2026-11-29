@@ -430,7 +430,8 @@ private theorem integral_vInt_line (A : ℝ) {m y s : ℝ} (hs : 1 < s) (hy : 0 
 
 /-! ### Tails `|θ| ≥ y` -/
 
-/-- The central-arc integral `I_y(s) = (2π)⁻¹ ∫_{−y}^{y} τ^{−s} e^{A/τ + mτ} dθ`. -/
+/-- The central-arc integral `I_y(s) = (2π)⁻¹ ∫_{−y}^{y} τ^{−s} e^{A/τ + mτ} dθ`, where
+`τ = y + iθ`. -/
 def iArc (A m y s : ℝ) : ℂ := (2 * Real.pi : ℂ)⁻¹ * ∫ θ in (-y)..y, vInt A m y s θ
 
 theorem norm_vInt_le_off {A y : ℝ} (m : ℝ) (hA : 0 ≤ A) (hy : 0 < y) (s : ℝ) {θ : ℝ} (hθ : y ^ 2 ≤
@@ -535,7 +536,8 @@ theorem intervalIntegrable_vInt (A m : ℝ) {y : ℝ} (hy : 0 < y) (s a b : ℝ)
     IntervalIntegrable (vInt A m y s) volume a b :=
   (continuous_vInt A m hy s).intervalIntegrable a b
 
-/-- The boundary term `B_y(s) = (2π)⁻¹ (v_s(y) − v_s(−y)) / i`. -/
+/-- The boundary term `B_y(s) = (2π)⁻¹ (v_s(y) − v_s(−y)) / i`, where
+`v_s(θ) = vInt A m y s θ = τ^{−s} e^{A/τ + mτ}` and `τ = y + iθ`. -/
 def bArc (A m y s : ℝ) : ℂ := (2 * Real.pi : ℂ)⁻¹ * (vInt A m y s y - vInt A m y s (-y)) / I
 
 /- **Finite-arc recurrence**: `m I_y(s) = s I_y(s+1) + A I_y(s+2) + B_y(s)` for every real `s`. -/
