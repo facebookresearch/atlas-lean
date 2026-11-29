@@ -4,16 +4,15 @@ A continuous path need not have a tangent, but an ordered sample has edge direct
 
 ## Expansion
 
-- For a continuous interval path in Euclidean space, define $\Phi$ as the supremum of the turns of its ordered inscribed chains, using the two ends of the interval and omitting zero edges. For a circle domain take cyclically ordered samples and cyclic turns. Give a constant path turn zero; a cyclic sample with just two distinct successive vertices can go out and back.
+- For a continuous path $c:[a,b]\to\mathbb R^n$ on a compact interval, define $\Phi$ as the supremum of the turns of its ordered inscribed chains, using the two ends of the interval and omitting zero edges. For a circle domain take cyclically ordered samples and cyclic turns. Give a constant path turn zero; a cyclic sample with just two distinct successive vertices can go out and back.
 - On a compact regular smooth arc, polygonal turns converge to $\int\kappa\,ds$ on equal arclength subdivisions. For a unit-speed piece with mesh $h$, the normalised secant on a cell differs from the unit tangent at its midpoint by $o(h)$ uniformly (average the first-order Taylor formula for the tangent). Thus the angle between consecutive secants is $h\kappa$ at their common vertex up to $o(h)$, even at curvature zero.
 - For a finite piecewise smooth regular traversal the polygonal supremum equals the sum of the smooth integrals and corner angles. Subdivide each piece uniformly in arclength: at a joint the adjacent secants tend to the two one-sided directions. Any given sample can be included by cutting the pieces there first. Refinement then bounds its turn by that limit. The argument works with free ends or with the seam counted as a joint.
-- A compact path with finite $\Phi$ has finite length. For an open inscribed chain in a ball of radius $R>0$, close it by an edge when its ends differ, at a cost of at most $2\pi$ in angles; for coincident ends only one joint is needed. The polygonal ball estimate gives $L_{\rm chain}\le R(\Phi_{\rm chain}+2\pi)$. Taking the supremum of the sampled lengths proves rectifiability.
+- A compact path with finite $\Phi$ has finite length. For an open inscribed chain in a ball of radius $R>0$, sum the dot product of each edge with its own unit direction and collect terms at the vertices. The endpoints contribute at most $2R$ in all (measure positions from the centre); at an interior vertex of turn $\theta$ the contribution is at most $R\,2\sin(\theta/2)\le R\theta$. Thus $L_{\rm chain}\le R(2+\Phi_{\rm chain})$, in particular $L_{\rm chain}\le R(2\pi+\Phi_{\rm chain})$. Taking the supremum of the sampled lengths proves rectifiability.
 - The converse fails even for a simple compact plane arc. Complete $e^{-t}(\cos t,\sin t)$, $0\le t<\infty$, by its limit at the origin and parametrise it on a closed interval. Its speed integrates to $\sqrt2$, but successive samples at half-revolutions alternate along a diameter, contributing arbitrarily many reversals.
 
 ## Depends on
 
 - [Turning at a joint and refinement of a chain](joints.md)
-- [The length bound for a polygon in a ball](confinement.md)
 - [Variation on an ordered set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
 - [Length as an integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
