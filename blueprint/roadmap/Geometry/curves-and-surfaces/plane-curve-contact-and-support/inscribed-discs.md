@@ -5,7 +5,7 @@ A bound on how sharply a simple loop bends forces room for a disc somewhere insi
 ## Expansion
 
 - Orient the loop with $D$ to the left. At a smooth point $p$ off the base, the closed discs in $D$ tangent there have centres $p+rN$ and form a nested family with a greatest radius $r_p>0$. If $1/r_p>k(p)$, the largest such disc touches the loop at a second point: strict local comparison would otherwise permit a larger disc at the same base point of tangency.
-- Somewhere other than the loop base, the osculating circle bounds a disc contained in $D$. If no disc osculates, each has a second contact. Taking midpoints of successively shorter return-contact arcs would force a second contact of the limiting incircle into every such arc, hence to coincide with its point of tangency.
+- Somewhere other than the loop base, the osculating circle bounds a disc contained in $D$. If no inner osculating disc exists off the base, the largest internally tangent disc at each such point has a second contact. Taking midpoints of successively shorter return-contact arcs would force a second contact of the limiting incircle into every such arc, hence to coincide with its point of tangency.
 - If $|k|\le1$ on the interval, $D$ contains a closed unit disc (its interior lies in the Jordan interior). The osculating disc at an inner supporting contact has radius at least one. This existence statement does not say that an arbitrary locally trapped disc can be enlarged continuously to that size.
 - For a smooth regular loop in a closed unit disc, not necessarily simple, $|k|\ge1$ somewhere. The same bound holds in a closed strip of width two for a smooth closed curve or an interval loop, and in a closed triangle of inradius one for a smooth closed curve.
 - Suppose two distinct embedded circular arcs of signed curvature $+1$ run from $x$ to $y$, with different lengths and otherwise disjoint. A smooth regular arc lying in the closed region they enclose, with both endpoints on the shorter circular arc, attains $|k|\ge1$.
@@ -16,6 +16,7 @@ A bound on how sharply a simple loop bends forces room for a disc somewhere insi
 
 - [Comparing two branches on one side of a tangent](side-of-contact.md)
 - [The circle of contact and its radius](offsets-and-centres.md)
+- [Inradius as a supremum of radii of inscribed discs](../../convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
 
 ## Sources
 

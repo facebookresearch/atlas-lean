@@ -17,6 +17,10 @@ Let $c(s)$ be a smooth regular plane curve parametrised by arclength. Write $T=c
 - [Velocity in the Euclidean plane](../hopf-s-umlaufsatz/velocity.md)
 - [Signed curvature of the tangent angle in arclength](../hopf-s-umlaufsatz/signed-curvature.md)
 
+## Proof depends on
+
+- [Length as the integral of speed, including zero speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+
 ## Sources
 
 - A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), §6A, Ex. 6.1, p. 55; §§6C–E, Ex. 6.7 through Ex. 6.12, pp. 59–62; semisolutions pp. 191–192. The signed displacement and the geometric radius differ when the centre is on the right.

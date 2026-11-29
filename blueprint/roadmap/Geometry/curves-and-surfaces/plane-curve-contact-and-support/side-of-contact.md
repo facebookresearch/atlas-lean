@@ -15,6 +15,10 @@ One-sided contact is an order between pieces of curves, not just an equality of 
 - [Velocity in the Euclidean plane](../hopf-s-umlaufsatz/velocity.md)
 - [Signed curvature in arclength](../hopf-s-umlaufsatz/signed-curvature.md)
 
+## Proof depends on
+
+- [Strict second-derivative test applied to the height difference](../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min-of-deriv-deriv-pos.md)
+
 ## Sources
 
 - A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7#page=64), §§7A–C, Observation 7.1, Proposition 7.3 and Ex. 7.4, pp. 64–66; semisolution to 7.4, p. 192.
