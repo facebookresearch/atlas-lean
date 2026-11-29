@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSums
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsNonnegativeZero
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
 public import MathlibExt.Combinatorics.Additive.YangChen
@@ -233,30 +234,6 @@ public theorem_wanted boundedSubsetSums_inverse_mixedSign_zero (A : Finset ℤ) 
       ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc (-(n : ℤ)) p
 
 /-! ## Direct theorems for subsequence sums -/
-
-/-- **Lower bound for bounded subsequence sums of a nonnegative sequence containing zero.** Let
-$m \ge 1$, let $t_0, \dots, t_m$ be positive integers, let $h = t_0 + \dots + t_m$, and let
-$\alpha, \beta$ be natural numbers with $1 \le \alpha$, $\beta \le h - 1$ and
-$\alpha + \beta \le h$. Put $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$. For integers
-$0 < b_1 < \dots < b_m$, let $\mathcal{A}$ be the sequence in which $0$ occurs $t_0$ times and
-$b_i$ occurs $t_i$ times. Then $|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$
-for all such $b$, and equality holds for some such $b$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$
-is the set of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$
-terms, and $L$ is the Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 14 (`integers-2024-A116-thm-14`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 ≤ m)
-    (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ)
-    (hα : 1 ≤ α) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
-    (∀ b : Fin m → ℤ, StrictMono b → (∀ i, 0 < b i) →
-      yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ≤
-        (boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card) ∧
-    ∃ b : Fin m → ℤ, StrictMono b ∧ (∀ i, 0 < b i) ∧
-      ((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)
 
 /-- **Lower bound for bounded subsequence sums of a mixed-sign sequence containing zero.** Let
 $1 \le n \le p$, let $t_0, \dots, t_{n-1}$, $t_n$ and $t_{n+1}, \dots, t_{n+p}$ be positive
