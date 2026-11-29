@@ -32,8 +32,10 @@ as `Ideal.upperRamificationGroup G P v` for every real `v`, and proves:
   valuation ring `B` and `P = 𝔪_B`, `G^v = 1` for all large `v`;
 * `Ideal.herbrandPsi_eq_integral`: `ψ(v) = ∫_0^v (G^0 : G^w) dw` for every real `v`, the index
   `(G^0 : G^w)` being the relative index of `G^w` in `G^0`;
-* `Ideal.upperRamificationGroup_properties`: these five clauses together, for a finite group acting
-  faithfully on a discrete valuation ring and its maximal ideal.
+* `Ideal.upperRamificationGroup_properties`: five of these clauses together, the reindexing
+  `G^{φ(u)} = G_u`, the two endpoint identities `G^{-1} = G` and `G^0 = G_0`, the eventual
+  triviality `G^v = 1` and the integral formula for `ψ`, for a finite group acting faithfully on a
+  discrete valuation ring and its maximal ideal; antitonicity is proved separately.
 
 These are (1.43), the three assertions after it, and (1.44) of Fontaine–Ouyang.
 
@@ -72,7 +74,7 @@ function. -/
 noncomputable def upperRamificationGroup (v : ℝ) : Subgroup G :=
   ramificationGroup G P ⌈herbrandPsi G P v⌉
 
-/-- `G^v = G_{⌈ψ(v)⌉}`, the definition of the upper numbering. -/
+-- `G^v = G_{⌈ψ(v)⌉}`, the definition of the upper numbering.
 theorem upperRamificationGroup_eq (v : ℝ) :
     upperRamificationGroup G P v = ramificationGroup G P ⌈herbrandPsi G P v⌉ :=
   rfl
@@ -224,9 +226,10 @@ automorphisms on a discrete valuation ring `B` with maximal ideal `𝔪_B`, let
 `ψ = herbrandPsi G 𝔪_B` its inverse, and `G^v = upperRamificationGroup G 𝔪_B v = G_{ψ(v)}`.
 Then `G^{φ(u)} = G_u` for every real `u`; `G^{-1} = G`; `G^0 = G_0`; there is `v₀` with `G^v = 1`
 for every `v ≥ v₀`; and `ψ(v) = ∫_0^v (G^0 : G^w) dw` for every real `v`, `(G^0 : G^w)` being the
-relative index of `G^w` in `G^0`. All clauses but `G^v = 1` hold for any ideal of any commutative
-ring (`upperRamificationGroup_herbrandFunction`, `upperRamificationGroup_neg_one`,
-`upperRamificationGroup_zero`, `herbrandPsi_eq_integral`). -/
+relative index of `G^w` in `G^0`. This theorem only treats the maximal ideal of a DVR. The four
+separate lemmas listed below, not this bundled theorem, prove the reindexing, endpoint and integral
+identities for an arbitrary ideal: `upperRamificationGroup_herbrandFunction`,
+`upperRamificationGroup_neg_one`, `upperRamificationGroup_zero` and `herbrandPsi_eq_integral`. -/
 theorem upperRamificationGroup_properties [IsDomain B] [IsDiscreteValuationRing B]
     [FaithfulSMul G B] :
     (∀ u : ℝ, upperRamificationGroup G (IsLocalRing.maximalIdeal B)
