@@ -89,6 +89,13 @@ local instance : IsFiltered J where
   cocone_maps {X Y} f g := ⟨star, (0 : T), by simp [SingleObj.comp_as_mul]⟩
   nonempty := ⟨star⟩
 
+private lemma scalar_zero_or_one (a : T) : a = 0 ∨ a = 1 := by
+  fin_cases a
+  · exact Or.inl rfl
+  · right
+    apply Fin.ext
+    rfl
+
 attribute [local instance] Classical.propDecidable
 
 private def moduleAction : T →* End V where
@@ -98,7 +105,8 @@ private def moduleAction : T →* End V where
     change (if a * b = (0 : T) then End.of e else 1) =
       (if a = (0 : T) then End.of e else 1) *
         (if b = (0 : T) then End.of e else 1)
-    fin_cases a <;> fin_cases b
+    rcases scalar_zero_or_one a with rfl | rfl <;>
+      rcases scalar_zero_or_one b with rfl | rfl
     all_goals
       simp only [zero_mul, mul_zero, one_mul, mul_one, if_pos rfl,
         if_neg (one_ne_zero : (1 : T) ≠ 0)]
@@ -173,7 +181,8 @@ private def cochainAction : T →* End K where
     change (if a * b = (0 : T) then End.of ke else 1) =
       (if a = (0 : T) then End.of ke else 1) *
         (if b = (0 : T) then End.of ke else 1)
-    fin_cases a <;> fin_cases b
+    rcases scalar_zero_or_one a with rfl | rfl <;>
+      rcases scalar_zero_or_one b with rfl | rfl
     all_goals
       simp only [zero_mul, mul_zero, one_mul, mul_one, if_pos rfl,
         if_neg (one_ne_zero : (1 : T) ≠ 0)]
@@ -186,8 +195,7 @@ private lemma diagram_map_f {X Y : J} (a : X ⟶ Y) (n : ℤ) :
     (diagram.map a).f n = moduleDiagram.map a := by
   cases X
   cases Y
-  change (if a = (0 : T) then End.of ke else 1).asHom.f n =
-    (if a = (0 : T) then End.of e else 1).asHom
+  dsimp only [diagram, moduleDiagram, SingleObj.functor, cochainAction, moduleAction]
   by_cases ha : a = (0 : T)
   · rw [if_pos ha, if_pos ha]
     rfl
