@@ -32,13 +32,13 @@ cases.
   determinant, a fortiori a given characteristic polynomial, so $(1 - \eta)|G| \le 120M$ and $|G| \le 120M/(1 - \eta)$.
 
 The remark on $\ell = 2$ in (c) is added here: Deligne and Serre state the index $2$ without restriction. Deligne and
-Serre take $M \ge 0$; for $M < 0$ no subgroup satisfies $C(\eta, M)$.
+Serre take $\eta$ and $M$ nonnegative (§7.1); for $\eta < 0$ or $M < 0$ no subgroup satisfies $C(\eta, M)$.
 
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §7.1 and the condition $C(\eta, M)$, p. 523
-  ("Il existe une partie H de G telle que |H| ≧ (1 − η)|G|, et que l'ensemble des polynômes det(1 − hT), h ∈ H, ait au
+  ("Soient η et M deux nombres positifs" … "Il existe une partie H de G telle que |H| ≧ (1 − η)|G|, et que l'ensemble des polynômes det(1 − hT), h ∈ H, ait au
   plus M éléments"); Proposition 7.2 and its proof, cases (a)–(d), p. 524 ("Soient η < 1/2 et M ≧ 0. Il existe une
   constante A = A(η, M) telle que, pour tout nombre premier l, et tout sous-groupe semi-simple G de
   $\mathbf{GL}_2(\mathbf{F}_l)$ satisfaisant à C(η, M), on ait |G| ≦ A").
