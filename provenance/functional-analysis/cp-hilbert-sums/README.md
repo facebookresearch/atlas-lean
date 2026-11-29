@@ -9,8 +9,7 @@ The two importing clients cover the original nine Gram/sum cases and a nonconsta
 nonmultiplicative family with matrix-level positivity, distinct nonreal fibre values,
 contractivity, unit recovery, zero and empty cases.
 
-The literal archive of six original MathlibExt implementations remains unchanged in
-[source-originals.jsonl](source-originals.jsonl). The withdrawn LpDiagonal entry is explicitly
-historical and archive-only. [source-records.json](source-records.json) distinguishes five
-current producers and two clients from that original, records the modified Main criterion
-and unchanged prerequisites, and scopes Mathlib attribution to the adapted proof.
+The five original MathlibExt implementations are literal UTF-8 entries in
+[source-originals.jsonl](source-originals.jsonl). [source-records.json](source-records.json)
+records their hashes and pointers, current producers and clients, the modified Main criterion
+and unchanged prerequisites, with Mathlib attribution scoped to the adapted proof.

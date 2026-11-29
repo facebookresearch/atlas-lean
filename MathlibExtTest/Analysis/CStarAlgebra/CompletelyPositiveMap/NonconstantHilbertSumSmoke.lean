@@ -63,8 +63,12 @@ attribute [local instance] familyOrder familyStarOrder sumOrder sumStarOrder
 
 private def averageLinear (s t : ℂ) : Source →ₗ[ℂ] ℂ where
   toFun a := star s * s * a.1 + star t * t * a.2
-  map_add' a b := by change _ + _ = _; ring
-  map_smul' c a := by change _ + _ = c * _; ring
+  map_add' a b := by
+    simp only [Prod.fst_add, Prod.snd_add]
+    ring
+  map_smul' c a := by
+    simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+    ring
 
 private theorem weightedGramFactor (n : ℕ) (s : ℂ) (a b : Fin n → ℂ) :
     (∑ i : Fin n, ∑ j : Fin n,
@@ -117,7 +121,7 @@ private def family (n : ℕ) : CompletelyPositiveMap.Canonical Source ScalarOper
 private theorem family_one (n : ℕ) : family n 1 = 1 := by
   apply ContinuousLinearMap.ext
   intro z
-  by_cases h : n = 0 <;> norm_num [family, h, stateCP_apply]
+  by_cases h : n = 0 <;> norm_num [family, h, scalarCP_apply, averageLinear]
 
 private theorem family_bound (n : ℕ) (a : Source) : ‖family n a‖ ≤ ‖a‖ :=
   CompletelyPositiveMap.norm_canonical_apply_le_of_unital (family n) (family_one n) a
@@ -141,19 +145,19 @@ private def packet : HilbertVector :=
   lp.single 2 0 (1 + Complex.I) + lp.single 2 1 (2 - Complex.I)
 
 example : family 0 projection 1 ≠ family 1 projection 1 := by
-  norm_num [family, stateCP_apply, projection]
+  norm_num [family, scalarCP_apply, averageLinear, projection]
 
 example : sumCP input packet 0 = 14 / 25 + (18 / 25) * Complex.I ∧
     sumCP input packet 1 = 41 / 25 + (37 / 25) * Complex.I := by
-  constructor <;> norm_num [sumCP_apply, family, stateCP_apply, input, packet,
-    lp.single_apply] <;> ring
+  constructor <;> norm_num [sumCP_apply, family, scalarCP_apply, averageLinear, input,
+    packet, lp.single_apply, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
 
 example : sumCP (projection * projection) ≠ sumCP projection * sumCP projection := by
   intro h
   have hZero := congrArg (fun T : HilbertVector →L[ℂ] HilbertVector => T unitZero 0) h
   change sumCP (projection * projection) unitZero 0 =
     sumCP projection (sumCP projection unitZero) 0 at hZero
-  norm_num [sumCP_apply, family, stateCP_apply, projection, unitZero,
+  norm_num [sumCP_apply, family, scalarCP_apply, averageLinear, projection, unitZero,
     lp.single_apply] at hZero
 
 example : sumCP 1 = 1 :=
@@ -167,7 +171,8 @@ private def gram : SourceMatrix := star gramRoot * gramRoot
 private theorem gram_nonneg : 0 ≤ gram := star_mul_self_nonneg gramRoot
 
 private theorem gram_offdiag : gram 0 1 = (Complex.I, -Complex.I) := by
-  simp [gram, gramRoot, CStarMatrix.mul_apply, CStarMatrix.star_apply, Fin.sum_univ_two]
+  simp [gram, gramRoot, CStarMatrix.mul_apply, CStarMatrix.star_apply, Fin.sum_univ_two,
+    Prod.star_def, Prod.mul_def, Prod.add_def]
 
 private theorem gram_family_coordinate (n : ℕ) :
     CStarMatrix.lpCoordinate (gram.map boundedFamily) n = gram.map (family n) := by
@@ -193,18 +198,18 @@ example : (CStarMatrix.lpCoordinate (gram.map boundedFamily) 0) 0 1 (1 : ℂ) =
       (7 / 25 : ℂ) * Complex.I := by
   constructor
   · rw [gram_family_coordinate 0, CStarMatrix.map_apply, gram_offdiag]
-    norm_num [family, stateCP_apply] <;> ring
+    norm_num [family, scalarCP_apply, averageLinear] <;> ring
   · rw [gram_family_coordinate 1, CStarMatrix.map_apply, gram_offdiag]
-    norm_num [family, stateCP_apply] <;> ring
+    norm_num [family, scalarCP_apply, averageLinear] <;> ring
 
 example : (gram.map sumCP) 0 1 unitZero 0 = -(7 / 25 : ℂ) * Complex.I ∧
     (gram.map sumCP) 0 1 unitOne 1 = (7 / 25 : ℂ) * Complex.I := by
   constructor <;> rw [CStarMatrix.map_apply, gram_offdiag, sumCP_apply]
-  · norm_num [family, stateCP_apply, unitZero, lp.single_apply] <;> ring
-  · norm_num [family, stateCP_apply, unitOne, lp.single_apply] <;> ring
+  · norm_num [family, scalarCP_apply, averageLinear, unitZero, lp.single_apply] <;> ring
+  · norm_num [family, scalarCP_apply, averageLinear, unitOne, lp.single_apply] <;> ring
 
 private theorem input_norm : ‖input‖ = 2 := by
-  have hLeft : ‖(2 : ℂ) * Complex.I‖ = 2 := by simp [norm_mul]
+  have hLeft : ‖(2 : ℂ) * Complex.I‖ = 2 := by simp
   have hRight : ‖(1 : ℂ) - Complex.I‖ ≤ 2 := by
     calc
       ‖(1 : ℂ) - Complex.I‖ ≤ ‖(1 : ℂ)‖ + ‖Complex.I‖ := norm_sub_le _ _
@@ -250,7 +255,12 @@ private abbrev zeroSum := CompletelyPositiveMap.hilbertSum
   (H := fun _ : ℕ => ZeroFibre) (fun _ => zeroCP) zero_bound
 
 example : ‖zeroSum input‖ = 0 := by
-  have h : zeroSum input = 0 := Subsingleton.elim _ _
+  have h : zeroSum input = 0 := by
+    apply ContinuousLinearMap.ext
+    intro z
+    apply lp.ext
+    funext n
+    exact Subsingleton.elim _ _
   rw [h]
   exact norm_zero
 
@@ -270,7 +280,7 @@ private theorem nonunitalSum_zero (a : Source) : nonunitalSum a = 0 := by
   apply lp.ext
   funext n
   simp only [CompletelyPositiveMap.hilbertSum_apply, scalarZeroCP_apply,
-    ContinuousLinearMap.zero_apply, lp.coeFn_zero, Pi.zero_apply]
+    zero_apply, lp.coeFn_zero, Pi.zero_apply]
 
 example : nonunitalSum 1 ≠ 1 ∧ ‖nonunitalSum input‖ = 0 := by
   constructor
