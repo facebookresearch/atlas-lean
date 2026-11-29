@@ -22,6 +22,7 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
 
 import Mathlib.NumberTheory.Padics.RingHoms
+import MathlibExt.AlgebraicGeometry.EllipticCurve.MinimalWeierstrassUnique
 import MathlibExt.RingTheory.DedekindDomain.AdicCompletionResidueField
 
 /-!
@@ -47,7 +48,8 @@ as Mathlib's local factors do. Mathlib reads the local factor at `p` from the co
 the place over `p`; the proofs compare it with `ℚ_[p]` through
 `Rat.HeightOneSpectrum.adicCompletion.padicEquiv`, after showing that minimality and good reduction
 pass along an isomorphism of fraction fields that matches the valuation rings, and that good
-reduction does not depend on the choice of a minimal model.
+reduction does not depend on the choice of a minimal model (two minimal models have discriminants
+of the same valuation, `WeierstrassCurve.valuation_Δ_eq_of_isMinimal`).
 
 ## References
 
@@ -214,52 +216,11 @@ section Transport
 variable {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
   {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
 
-/-- An element of the fraction field with valuation `1` is the image of a unit. -/
-private theorem exists_unit_of_val_eq_one {x : K}
-    (hx : valuation K (IsDiscreteValuationRing.maximalIdeal R) x = 1) :
-    ∃ u : Rˣ, algebraMap R K u = x := by
-  have hunit : ∀ r : R,
-      valuation K (IsDiscreteValuationRing.maximalIdeal R) (algebraMap R K r) = 1 → IsUnit r := by
-    intro r hr
-    rw [← IsLocalRing.notMem_maximalIdeal]
-    intro hmem
-    have h := (valuation_lt_one_iff_mem (K := K) (IsDiscreteValuationRing.maximalIdeal R) r).mpr
-      hmem
-    rw [hr] at h
-    exact lt_irrefl _ h
-  rcases ValuationRing.isInteger_or_isInteger R x with ⟨r, hr⟩ | ⟨r, hr⟩
-  · exact ⟨(hunit r (hr ▸ hx)).unit, hr⟩
-  · have hr1 : valuation K (IsDiscreteValuationRing.maximalIdeal R) (algebraMap R K r) = 1 := by
-      rw [hr, map_inv₀, hx, inv_one]
-    obtain ⟨u0, hu0⟩ := hunit r hr1
-    refine ⟨u0⁻¹, ?_⟩
-    have hx0 : x ≠ 0 := fun h => by rw [h, map_zero] at hx; exact zero_ne_one hx
-    have hmul : algebraMap R K ↑u0⁻¹ * algebraMap R K ↑u0 = 1 := by
-      rw [← map_mul, Units.inv_mul, map_one]
-    rw [hu0, hr] at hmul
-    exact (mul_inv_eq_one₀ hx0).mp hmul
-
 /-- An element of the fraction field has valuation at most `1` exactly when it is integral. -/
 private theorem val_le_one_iff_mem_range (z : K) :
     valuation K (IsDiscreteValuationRing.maximalIdeal R) z ≤ 1 ↔
-      z ∈ Set.range (algebraMap R K) := by
-  constructor
-  · intro hz
-    rcases ValuationRing.isInteger_or_isInteger R z with ⟨r, hr⟩ | ⟨r, hr⟩
-    · exact ⟨r, hr⟩
-    · by_cases hz0 : z = 0
-      · exact ⟨0, by rw [hz0, map_zero]⟩
-      have hpos : 0 < valuation K (IsDiscreteValuationRing.maximalIdeal R) z :=
-        zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hz0)
-      have hle : (valuation K (IsDiscreteValuationRing.maximalIdeal R) z)⁻¹ ≤ 1 := by
-        rw [← map_inv₀, ← hr]
-        exact valuation_le_one _ r
-      have h1 : valuation K (IsDiscreteValuationRing.maximalIdeal R) z = 1 :=
-        le_antisymm hz ((inv_le_one₀ hpos).mp hle)
-      obtain ⟨u, hu⟩ := exists_unit_of_val_eq_one h1
-      exact ⟨u, hu⟩
-  · rintro ⟨r, rfl⟩
-    exact valuation_le_one _ r
+      z ∈ Set.range (algebraMap R K) :=
+  ⟨IsDiscreteValuationRing.exists_lift_of_le_one, by rintro ⟨r, rfl⟩; exact valuation_le_one _ r⟩
 
 /-- A nonzero element of the fraction field has valuation `1` exactly when it and its inverse
 are integral. -/
@@ -289,61 +250,12 @@ private theorem isIntegral_iff_mem_range (W : WeierstrassCurve K) :
   · rintro ⟨h1, h2, h3, h4, h6⟩
     exact isIntegral_of_exists_lift R h1 h2 h3 h4 h6
 
-/-- A minimal model has the largest valuation of `Δ` among integral models. -/
-private theorem val_Δ_smul_le (W : WeierstrassCurve K) [hW : W.IsMinimal R]
-    (C : VariableChange K) (hC : (C • W).IsIntegral R) :
-    valuation K (IsDiscreteValuationRing.maximalIdeal R) (C • W).Δ ≤
-      valuation K (IsDiscreteValuationRing.maximalIdeal R) W.Δ := by
-  have h1 : ((1 : VariableChange K) • W).IsIntegral R := by
-    rw [one_smul]
-    infer_instance
-  have key : valuation_Δ_aux R (C • W) ≤ valuation_Δ_aux R ((1 : VariableChange K) • W) := by
-    rcases le_total (valuation_Δ_aux R ((1 : VariableChange K) • W))
-      (valuation_Δ_aux R (C • W)) with h' | h'
-    · exact hW.val_Δ_maximal.2 hC h'
-    · exact h'
-  rw [← Subtype.coe_le_coe, valuation_Δ_aux_eq_of_isIntegral (hW := hC),
-    valuation_Δ_aux_eq_of_isIntegral (hW := h1), one_smul] at key
-  exact key
-
-/-- A change of variables between two minimal models has `v(u) = 1`, for `Δ(W) ≠ 0`. -/
-private theorem val_u_inv_eq_one (W : WeierstrassCurve K) [W.IsMinimal R]
-    (C : VariableChange K) [(C • W).IsMinimal R] (hΔ : W.Δ ≠ 0) :
-    valuation K (IsDiscreteValuationRing.maximalIdeal R) (↑C.u⁻¹ : K) = 1 := by
-  have h1 := val_Δ_smul_le (R := R) W C inferInstance
-  have h2 := val_Δ_smul_le (R := R) (C • W) C⁻¹ (by rw [inv_smul_smul]; infer_instance)
-  rw [inv_smul_smul] at h2
-  have heq := le_antisymm h1 h2
-  rw [variableChange_Δ, map_mul, map_pow] at heq
-  have hd : valuation K (IsDiscreteValuationRing.maximalIdeal R) W.Δ ≠ 0 :=
-    (Valuation.ne_zero_iff _).mpr hΔ
-  have ha : valuation K (IsDiscreteValuationRing.maximalIdeal R) (↑C.u⁻¹ : K) ≠ 0 :=
-    (Valuation.ne_zero_iff _).mpr (Units.ne_zero _)
-  obtain ⟨A, hA⟩ : ∃ A : ℤ,
-      valuation K (IsDiscreteValuationRing.maximalIdeal R) (↑C.u⁻¹ : K) = WithZero.exp A :=
-    ⟨_, (WithZero.exp_log ha).symm⟩
-  obtain ⟨D, hD⟩ : ∃ D : ℤ,
-      valuation K (IsDiscreteValuationRing.maximalIdeal R) W.Δ = WithZero.exp D :=
-    ⟨_, (WithZero.exp_log hd).symm⟩
-  rw [hA, hD, ← WithZero.exp_nsmul, ← WithZero.exp_add] at heq
-  rw [hA, ← WithZero.exp_zero]
-  have := WithZero.exp_injective heq
-  simp only [nsmul_eq_mul] at this
-  push_cast at this
-  congr 1
-  omega
-
 /-- Good reduction passes from a minimal model to another one. -/
 private theorem hasGoodReduction_smul (W : WeierstrassCurve K) [W.IsMinimal R]
     (C : VariableChange K) [hC : (C • W).IsMinimal R] (hW : W.HasGoodReduction R) :
-    (C • W).HasGoodReduction R := by
-  have hΔ : W.Δ ≠ 0 := fun h => by
-    have := hW.goodReduction
-    rw [h, map_zero] at this
-    exact zero_ne_one this
-  refine { toIsMinimal := hC, goodReduction := ?_ }
-  rw [variableChange_Δ, map_mul, map_pow, val_u_inv_eq_one (R := R) W C hΔ, one_pow, one_mul]
-  exact hW.goodReduction
+    (C • W).HasGoodReduction R :=
+  { toIsMinimal := hC
+    goodReduction := (valuation_Δ_eq_of_isMinimal R W C).trans hW.goodReduction }
 
 /-- Two minimal models of one curve have good reduction together. -/
 private theorem hasGoodReduction_smul_iff (W : WeierstrassCurve K) [W.IsMinimal R]
@@ -373,7 +285,7 @@ private theorem isMinimal_iff_ratio (W : WeierstrassCurve K) (hΔ : W.Δ ≠ 0) 
   · intro hW
     refine ⟨inferInstance, fun C hC => ?_⟩
     rw [← val_le_one_iff_mem_range, map_div₀, div_le_one₀ hpos]
-    exact val_Δ_smul_le W C hC
+    exact valuation_Δ_le_of_isMinimal R C
   · rintro ⟨hW, h⟩
     have h1 : ((1 : VariableChange K) • W).IsIntegral R := by rwa [one_smul]
     refine ⟨⟨h1, fun C hC _ => ?_⟩⟩
