@@ -129,8 +129,9 @@ example :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    change (_ : ℚ) * ((_ : ℚ) * x) = (_ : ℚ) * ((_ : ℚ) * x)
-    ring
+    change (_ : ℚ) • ((_ : ℚ) • x) = (_ : ℚ) • ((_ : ℚ) • x)
+    simp only [smul_smul]
+    norm_num
 
 abbrev scaledAdjunction (r : ℚ) (hr : r ≠ 0) : I ⊣ I where
   unit := intoComposite r
@@ -171,21 +172,24 @@ example : (comparison.hom.app Q).hom (1 : ℚ) ≠ (1 : ℚ) := by
 example :
     ((Adjunction.rightAdjointMonadIso (scaledAdjunction 2 (by norm_num))
       (scaledAdjunction 3 (by norm_num))).hom.app Q).hom (1 : ℚ) = (3 / 2 : ℚ) := by
-  rw [Adjunction.rightAdjointMonadIso_hom_app]
-  let f := (Adjunction.rightAdjointUniq (scaledAdjunction 2 (by norm_num))
-    (scaledAdjunction 3 (by norm_num))).hom.app Q
-  have h := ConcreteCategory.congr_hom
-    (Adjunction.unit_rightAdjointUniq_hom_app (scaledAdjunction 2 (by norm_num))
-      (scaledAdjunction 3 (by norm_num)) Q) (1 : ℚ)
+  let a : I ⊣ I := scaledAdjunction 2 (by norm_num)
+  let b : I ⊣ I := scaledAdjunction 3 (by norm_num)
+  let e : a.toMonad ≅ b.toMonad := Adjunction.rightAdjointMonadIso a b
+  let f : Q ⟶ Q := (Adjunction.rightAdjointUniq a b).hom.app Q
+  have he : e.hom.app Q = f := Adjunction.rightAdjointMonadIso_hom_app a b Q
+  have hun : a.unit.app Q ≫ f = b.unit.app Q :=
+    Adjunction.unit_rightAdjointUniq_hom_app a b Q
+  have h := ConcreteCategory.congr_hom hun (1 : ℚ)
   change f.hom ((2 : ℚ) * 1) = (3 : ℚ) * 1 at h
   have h' : (2 : ℚ) * f.hom (1 : ℚ) = 3 := by
     have hs := f.hom.map_smul (2 : ℚ) (1 : ℚ)
     change f.hom ((2 : ℚ) * 1) = (2 : ℚ) * f.hom (1 : ℚ) at hs
     simpa only [mul_one] using hs.symm.trans h
-  apply (mul_left_cancel₀ (show (2 : ℚ) ≠ 0 by norm_num))
-  calc
-    (2 : ℚ) * f.hom (1 : ℚ) = 3 := h'
-    _ = (2 : ℚ) * (3 / 2) := by norm_num
+  have hf : f.hom (1 : ℚ) = (3 / 2 : ℚ) := by
+    apply (mul_left_cancel₀ (show (2 : ℚ) ≠ 0 by norm_num))
+    exact h'.trans (by norm_num)
+  have hp := congrArg (fun g : Q ⟶ Q => g.hom (1 : ℚ)) he
+  exact hp.trans hf
 
 abbrev transported := (scaledAdjunction 2 (by norm_num)).toMonad.transport
   (scaleIso 5 (by norm_num))
@@ -196,8 +200,14 @@ example : (transported.η.app Q).hom (1 : ℚ) = (10 : ℚ) := by
 
 example : ((Adjunction.monadTransportIso (scaledAdjunction 2 (by norm_num)).toMonad
     (scaleIso 5 (by norm_num))).hom.app Q).hom (1 : ℚ) = (5 : ℚ) := by
-  rw [Adjunction.monadTransportIso_hom_app]
-  change (5 : ℚ) * 1 = _
-  norm_num
+  let T : Monad C := (scaledAdjunction 2 (by norm_num)).toMonad
+  let i : T.toFunctor ≅ I := scaleIso 5 (by norm_num)
+  let e : T ≅ T.transport i := Adjunction.monadTransportIso T i
+  have he : e.hom.app Q = i.hom.app Q := Adjunction.monadTransportIso_hom_app T i Q
+  have hp := congrArg (fun g : Q ⟶ Q => g.hom (1 : ℚ)) he
+  have hi : (i.hom.app Q).hom (1 : ℚ) = (5 : ℚ) := by
+    change (5 : ℚ) * 1 = 5
+    norm_num
+  exact hp.trans hi
 
 end MathlibExtTest.ComparisonTransport
