@@ -50,8 +50,8 @@ image of `φ^*` (`WeierstrassCurve.Isogeny.degree`, with `degree 0 = 0`).
 * `WeierstrassCurve.Isogeny.pullback_id`, `WeierstrassCurve.Isogeny.degree_id`: the identity
   pulls back to the identity and has degree `1`.
 * `WeierstrassCurve.Isogeny.pullback_zsmul`, `WeierstrassCurve.Isogeny.degree_zsmul`:
-  multiplication by `n` pulls back to `WeierstrassCurve.Affine.mulPull` and has degree `n²`,
-  over an algebraically closed field.
+  over an algebraically closed field `F`, for `n ≠ 0` in `F`, multiplication by `n` pulls back to
+  `WeierstrassCurve.Affine.mulPull` and has degree `n²`.
 
 ## Proof
 
@@ -290,8 +290,8 @@ theorem zsmul_ne_zero (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [D
     (n : ℤ) (hn : (n : F) ≠ 0) : zsmul W n hn ≠ 0 := fun h =>
   (Affine.zsmul_genericPoint_good W F hn).1 (congrArg Isogeny.point h)
 
-/-- **Multiplication by `n` pulls back to `mulPull`.** Over an algebraically closed field `F`,
-with `n ≠ 0` in `F`, the pullback of `[n]` is `WeierstrassCurve.Affine.mulPull`. -/
+/-- **Over an algebraically closed field, for `n` invertible in `F`, multiplication by `n` pulls
+back to `mulPull`.** The pullback of `[n]` is `WeierstrassCurve.Affine.mulPull`. -/
 theorem pullback_zsmul (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [DecidableEq F]
     (n : ℤ) (hn : (n : F) ≠ 0) :
     (zsmul W n hn).pullback (zsmul_ne_zero W n hn) =
@@ -302,16 +302,17 @@ theorem pullback_zsmul (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [
     Affine.Point.map_some, Affine.Point.some.injEq] at h
   exact functionField_algHom_ext h.1 h.2
 
-/-- **`[n]` has degree at most `n²`.** Over an algebraically closed field `F`, with `n ≠ 0` in
-`F`, the degree of `[n]` is at most `n²`, by `WeierstrassCurve.Affine.finrank_fieldRange_mulPull_le`
-and `pullback_zsmul`. -/
+/-- **Over an algebraically closed field, for `n` invertible in `F`, `[n]` has degree at most
+`n²`.** This follows from `WeierstrassCurve.Affine.finrank_fieldRange_mulPull_le` and
+`pullback_zsmul`. -/
 theorem degree_zsmul_le (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [DecidableEq F]
     (n : ℤ) (hn : (n : F) ≠ 0) : (zsmul W n hn).degree ≤ n.natAbs ^ 2 := by
   rw [degree_of_ne_zero (zsmul_ne_zero W n hn), pullback_zsmul]
   exact (Affine.finrank_fieldRange_mulPull_le W (Affine.zsmul_genericPoint_good W F hn)).2
 
-/-- **Multiplication by `n` has degree `n²`.** Let `W` be an elliptic curve over an algebraically
-closed field `F` and `n` an integer with `n ≠ 0` in `F`. The isogeny `[n] : W → W`
+/-- **Over an algebraically closed field, for `n` invertible in `F`, multiplication by `n` has
+degree `n²`.** Let `W` be an elliptic curve over an algebraically closed field `F` and `n` an
+integer with `n ≠ 0` in `F`. The isogeny `[n] : W → W`
 (`WeierstrassCurve.Isogeny.zsmul`) has degree `n²`, by
 `WeierstrassCurve.Affine.finrank_fieldRange_mulPull` and `pullback_zsmul`. -/
 theorem degree_zsmul (W : WeierstrassCurve F) [W.IsElliptic] [IsAlgClosed F] [DecidableEq F]
