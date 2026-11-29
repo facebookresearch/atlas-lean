@@ -7,8 +7,10 @@ Fix a chromosome in one tumour genome, with its segmented copy-number profile an
 2. **Copy-number oscillation.** $N_{\text{osc}}$, the largest number of contiguous copy-number segments in the cluster region whose copy number oscillates between two states. In a near-diploid genome an event is **canonical** when more than $60\%$ of the segments of the affected region oscillate between two states.
 
 3. **Fragment joins test.** Let the four orientation classes of a join be duplication-like, deletion-like, head-to-head inversion and tail-to-tail inversion, with observed counts $(n_1, n_2, n_3, n_4)$ among the cluster's intrachromosomal SVs, summing to $n$. Random rejoining of fragments makes the four classes roughly equally likely; the test of $p_1 = p_2 = p_3 = p_4 = 1/4$ uses the goodness-of-fit statistic
-$$X^2 = \sum_{i=1}^{4} \frac{(n_i - n/4)^2}{n/4} \sim \chi^2_3 \quad \text{under the null of equal proportions,}$$
-and the criterion holds when equal proportions are not rejected.
+
+    $$X^2 = \sum_{i=1}^{4} \frac{(n_i - n/4)^2}{n/4} \sim \chi^2_3 \quad \text{under the null of equal proportions,}$$
+
+    and the criterion holds when equal proportions are not rejected.
 
 4. **Chromosomal breakpoint enrichment test.** A binomial test, corrected for mappability, of whether the chromosome's SV breakpoint rate exceeds the genome-wide rate; the criterion holds when the enrichment is significant.
 
