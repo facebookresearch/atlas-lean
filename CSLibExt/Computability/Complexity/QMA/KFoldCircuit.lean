@@ -19,7 +19,7 @@ how many copies accept: a fan-out copies the input into each copy, the copies ru
 disjoint registers, the counter reads their output qubits and flips a target when at least `T` of
 them are set, and an output swap moves the target to qubit `0`. On a state vanishing on the
 counter work cells and target, the counter followed by the swap accepts with the Born weight of
-the basis states where at least `T` copy outputs are set.
+the basis states where at least `T` copy outputs are set; this holds when `n + m + a > 0`.
 Every assembled gate is well formed when every original gate is well formed on `n + m + a`
 wires and `n + m + a > 0`.
 
@@ -88,14 +88,14 @@ private theorem kfoldBlockEq {w i i' r r' : ℕ} (hw : 0 < w)
   cases h1
   exact ⟨rfl, by omega⟩
 
-/-- The definitional inequality obtained by unfolding `kfoldWorkBase` (the slot
-    bound itself is proved by `kfoldCopyPos_mem`). -/
+/-- A block with index `i < k` and width `w` ends within `k` blocks of width `w`. -/
 private theorem kfoldBlockLe {w i k : ℕ} (hi : i < k) :
     i * w + w ≤ k * w := by
   have h := Nat.mul_le_mul_right w (show i + 1 ≤ k by omega)
   rwa [Nat.add_mul, Nat.one_mul] at h
 
-/-- The work base sits above the copy slots. -/
+/-- The definitional inequality obtained by unfolding `kfoldWorkBase`. It proves no bound
+    on copy slots by itself; the slot bound itself is proved by `kfoldCopyPos_mem`. -/
 private theorem kfoldWorkBase_ge {k n m a : ℕ} :
     n + k * m + k * (n + a) ≤ kfoldWorkBase k n m a := by
   simp only [kfoldWorkBase]
