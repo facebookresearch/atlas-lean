@@ -35,9 +35,7 @@ open scoped MatrixGroups
 namespace MetaMathlibExt
 
 /-- The map $(m, n) \mapsto (m d + n b,\ m c + n a)$ of $\mathbb{Z}^2$ for
-$\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z})$: for $w$ in
-the upper half-plane, $m + n \gamma w = (m' + n' w) / (c w + d)$ with $(m', n')$ the image of
-$(m, n)$. -/
+$\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(\mathbb{Z})$. -/
 def latticeMap (γ : SL(2, ℤ)) (p : ℤ × ℤ) : ℤ × ℤ :=
   (p.1 * γ 1 1 + p.2 * γ 0 1, p.1 * γ 1 0 + p.2 * γ 0 0)
 
@@ -76,7 +74,8 @@ def latticeEquiv (γ : SL(2, ℤ)) : {p : ℤ × ℤ // p ≠ (0, 0)} ≃ {p : �
 /-- For $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ and $w$ in the upper half-plane,
 $|m + n \gamma w|^2 / \operatorname{Im}(\gamma w) = |m' + n' w|^2 / \operatorname{Im}(w)$ with
 $(m', n')$ the image of $(m, n)$ under `latticeMap γ`: both numerator and denominator are divided by
-$|c w + d|^2$. -/
+$|c w + d|^2$. The proof uses the identity $m + n \gamma w = (m' + n' w) / (c w + d)$, which needs
+$c w + d \ne 0$. -/
 theorem normSq_div_im_smul (γ : SL(2, ℤ)) (w : ℍ) (p : ℤ × ℤ) :
     Complex.normSq ((p.1 : ℂ) + (p.2 : ℂ) * ((γ • w : ℍ) : ℂ)) / (γ • w : ℍ).im =
       Complex.normSq (((latticeMap γ p).1 : ℂ) + ((latticeMap γ p).2 : ℂ) * (w : ℂ)) / w.im := by
@@ -114,7 +113,9 @@ $Z(\gamma w, s) = Z(w, s)$, where
 $Z(w, s) = \sum_{(m, n) \ne (0, 0)} \operatorname{Im}(w)^s |m + n w|^{-2s}$ is
 `MetaMathlibExt.epsteinSeries`. The map $(m, n) \mapsto (m d + n b,\ m c + n a)$ is a bijection of
 the nonzero pairs, under which the terms agree; the identity holds for the series as defined, for
-every $s$, and the series converges absolutely for $\operatorname{Re}(s) > 1$.
+every $s$. That the series converges absolutely for $\operatorname{Re}(s) > 1$ is a separate fact,
+not proved here (it follows from `MetaMathlibExt.summable_norm_oggTerm` by swapping coordinates and
+restricting to nonzero pairs).
 
 Source: H. Darmon, *Math 726: L-functions and modular forms*, McGill University, Fall 2011, Lecture
 22 (notes by B. Mirza): "$G$, as a function of $z$ satisfies $G(\frac{az + b}{cz + d}, s) = G(z, s)$
