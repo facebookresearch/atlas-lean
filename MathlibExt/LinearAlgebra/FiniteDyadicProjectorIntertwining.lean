@@ -188,6 +188,7 @@ theorem dyadicProjectorIntertwiner_comp (p : ℕ → Module.End k V) (q : ℕ �
           exact hcross j.val i (by have hjn := j.isLt; omega)
   exact hleft.trans hright.symm
 
+omit [Algebra ℚ k] in
 private theorem orthogonal_of_fin_support (p : ℕ → Module.End k V) (N : ℕ)
     (hp : OrthogonalIdempotents (fun i : Fin (N + 1) => p i.val))
     (hsupport : ∀ i : ℕ, N < i → p i = 0) : OrthogonalIdempotents p := by
@@ -200,7 +201,7 @@ private theorem orthogonal_of_fin_support (p : ℕ → Module.End k V) (N : ℕ)
       simpa only [i₀, j₀, Fin.mk.injEq] using hp.mul_eq i₀ j₀
     · have hij : i ≠ j := fun h => hj (h ▸ hi)
       rw [hsupport j (Nat.lt_of_not_ge hj), mul_zero]
-      simp only [if_neg hij]
+      simp only [ite_eq_right hij]
   · rw [hsupport i (Nat.lt_of_not_ge hi), zero_mul]
     simp only [ite_self]
 
