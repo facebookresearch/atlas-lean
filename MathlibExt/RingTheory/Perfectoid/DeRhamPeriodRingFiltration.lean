@@ -180,22 +180,15 @@ theorem galoisBDeRham_algebraMap_logTeichmuller_epsilon_zpow (σ : Galois p) (i 
   rw [map_zpow₀, galoisBDeRham_algebraMap_logTeichmuller_epsilon, Algebra.smul_def,
     Algebra.smul_def, mul_zpow, map_zpow₀]
 
-/-- **Every nonzero element of `B_dR` is `u tⁿ`** for a unit `u` of `B_dR^+` and `n ∈ ℤ`. -/
+/-- **Every nonzero element of `B_dR` is `u tⁿ`** for a unit `u` of `B_dR^+` and `n ∈ ℤ`: the
+decomposition of the fraction field of a discrete valuation ring
+(`IsDiscreteValuationRing.exists_units_eq_smul_zpow_of_irreducible`) for `B_dR^+` and its
+uniformizer `t`. -/
 theorem exists_eq_units_mul_zpow {x : 𝔹} (hx : x ≠ 0) :
     ∃ (u : 𝔹⁺ˣ) (n : ℤ), x = algebraMap 𝔹⁺ 𝔹 u * algebraMap 𝔹⁺ 𝔹 𝕥 ^ n := by
-  have hT := irreducible_logTeichmuller_epsilon p
-  obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective 𝔹⁺ x
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact hx (by rw [map_zero, zero_div])
-  obtain ⟨j, ua, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible ha0 hT
-  obtain ⟨k, ub, rfl⟩ :=
-    IsDiscreteValuationRing.eq_unit_mul_pow_irreducible (nonZeroDivisors.ne_zero hb) hT
-  have hT0 := algebraMap_logTeichmuller_epsilon_ne_zero p
-  refine ⟨ua * ub⁻¹, (j : ℤ) - k, ?_⟩
-  rw [zpow_sub₀ hT0, zpow_natCast, zpow_natCast]
-  simp only [Units.val_mul, map_mul, map_units_inv, map_pow]
-  field_simp
+  obtain ⟨n, u, rfl⟩ := IsDiscreteValuationRing.exists_units_eq_smul_zpow_of_irreducible
+    (irreducible_logTeichmuller_epsilon p) hx
+  exact ⟨u, n, by rw [Units.smul_def, Algebra.smul_def]⟩
 
 /-! ### `B_dR^{G_K} = K` -/
 
