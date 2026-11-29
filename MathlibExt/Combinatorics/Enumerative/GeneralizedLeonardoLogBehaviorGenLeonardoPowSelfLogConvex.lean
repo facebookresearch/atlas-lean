@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedLeonardoLogBehavior
+import Mathlib.Data.Int.Fib.Lemmas
 import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -126,33 +127,6 @@ private theorem case_n4 (K : ℤ) (hK : 1 ≤ K) :
   rw [hpow2]
   linarith [h3pow, h3A]
 
-private theorem fib_cassini_neg (n : ℕ) :
-    (Nat.fib (n + 2) : ℤ) ^ 2 - Nat.fib (n + 1) * Nat.fib (n + 3)
-      = -((Nat.fib (n + 1) : ℤ) ^ 2 - Nat.fib n * Nat.fib (n + 2)) := by
-  have h1 : (Nat.fib (n + 1 + 2) : ℤ) = Nat.fib (n + 1) + Nat.fib (n + 1 + 1) := by
-    exact_mod_cast Nat.fib_add_two
-  have h2 : (Nat.fib (n + 2) : ℤ) = Nat.fib n + Nat.fib (n + 1) := by
-    exact_mod_cast Nat.fib_add_two
-  have e1 : n + 1 + 2 = n + 3 := by omega
-  have e2 : n + 1 + 1 = n + 2 := by omega
-  rw [e1, e2] at h1
-  linear_combination (Nat.fib (n + 2) : ℤ) * h2 - (Nat.fib (n + 1) : ℤ) * h1
-
-private theorem fib_cassini_le_one (n : ℕ) :
-    (Nat.fib (n + 1) : ℤ) ^ 2 - Nat.fib n * Nat.fib (n + 2) ≤ 1 := by
-  have h : ∀ n : ℕ, -1 ≤ (Nat.fib (n + 1) : ℤ) ^ 2 - Nat.fib n * Nat.fib (n + 2)
-      ∧ (Nat.fib (n + 1) : ℤ) ^ 2 - Nat.fib n * Nat.fib (n + 2) ≤ 1 := by
-    intro n
-    induction n with
-    | zero => constructor <;> norm_num
-    | succ n ih =>
-      have h := fib_cassini_neg n
-      have e1 : n + 1 + 1 = n + 2 := by omega
-      have e2 : n + 1 + 2 = n + 3 := by omega
-      rw [e1, e2]
-      constructor <;> linarith [h, ih.1, ih.2]
-  exact (h n).2
-
 private theorem fib_linear_id (m : ℕ) :
     (Nat.fib (m + 4) : ℤ) + Nat.fib (m + 6) - 2 * Nat.fib (m + 5) = Nat.fib (m + 2) := by
   have h1 : (Nat.fib (m + 4 + 2) : ℤ) = Nat.fib (m + 4) + Nat.fib (m + 4 + 1) := by
@@ -185,11 +159,13 @@ private theorem defect_le (K : ℤ) (hK : 0 ≤ K) (m : ℕ) :
   have hc' : genLeonardo K (m + 5) = (1 + K) * Nat.fib (m + 6) - K := by linarith
   rw [ha', hb', hc']
   have hC : (Nat.fib (m + 5) : ℤ) ^ 2 - Nat.fib (m + 4) * Nat.fib (m + 6) ≤ 1 := by
-    have h := fib_cassini_le_one (m + 4)
-    have f1 : m + 4 + 1 = m + 5 := by omega
-    have f2 : m + 4 + 2 = m + 6 := by omega
-    rw [f1, f2] at h
-    linarith
+    have h := Int.fib_add_sq_sub_fib_mul_fib_add_two_mul ((m + 4 : ℕ) : ℤ) 1
+    have e1 : ((m + 4 : ℕ) : ℤ) + 1 = ((m + 5 : ℕ) : ℤ) := by push_cast; ring
+    have e2 : ((m + 4 : ℕ) : ℤ) + 2 * 1 = ((m + 6 : ℕ) : ℤ) := by push_cast; ring
+    rw [e1, e2, Int.fib_natCast, Int.fib_natCast, Int.fib_natCast, Int.natAbs_natCast] at h
+    simp only [Int.fib_one, one_pow, mul_one] at h
+    rw [h]
+    rcases neg_one_pow_eq_or ℤ (m + 4) with h' | h' <;> simp [h']
   have hF := fib_linear_id m
   have hF2 : (0:ℤ) ≤ Nat.fib (m + 2) := by positivity
   have hK1 : (0:ℤ) ≤ K + 1 := by linarith
