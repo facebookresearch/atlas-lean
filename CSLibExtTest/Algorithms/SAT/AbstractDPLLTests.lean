@@ -64,6 +64,32 @@ private theorem unit_q : Step .basic (.active pPropagated pThenQ) (.active pqPro
 example : Reachable .basic pThenQ (.active pqPropagated pThenQ) :=
   ((reachable_initial .basic pThenQ).tail unit_p).tail unit_q
 
+-- With only `p ∨ q` and no assignments, `q` is undefined, so `p` cannot propagate.
+private theorem no_initial_propagation_from_binary_clause {source next : State}
+    (h : Step .basic source next) (hs : source = .active Trail.empty ({[p, q]}))
+    (ht : next = .active pPropagated ({[p, q]})) : False := by
+  cases h with
+  | @unitPropagate trail formula clause literal hc _ hfalse _ =>
+    obtain ⟨he, hf⟩ := State.active.inj hs
+    rw [hf] at hc
+    have hclause := Finset.mem_singleton.mp hc
+    have hentries := congrArg Trail.entries (State.active.inj ht).1
+    have hliteral : literal = p := by simpa [he, pPropagated] using hentries
+    rw [he, hclause, hliteral] at hfalse
+    have hq := Trail.falsifies_iff.mp hfalse q (by simp [p, q])
+    simp at hq
+  | decide _ _ =>
+    have he := congrArg Trail.entries (State.active.inj ht).1
+    simp [(State.active.inj hs).1, pPropagated] at he
+  | backjump hsplit _ _ _ _ _ _ _ =>
+    have he := congrArg List.length hsplit
+    simp [(State.active.inj hs).1] at he
+  | _ => simp_all
+
+example : ¬ Step .basic (.active Trail.empty ({[p, q]}))
+    (.active pPropagated ({[p, q]})) :=
+  fun h ↦ no_initial_propagation_from_binary_clause h rfl rfl
+
 -- Only the positive polarity occurs in the database, but a negative decision is legal.
 example : Step .basic (.active Trail.empty pUnit) (.active npDecided pUnit) := by
   have hf : np.1 ∉ Trail.empty.entries.map (fun e ↦ e.1.1) := by simp
