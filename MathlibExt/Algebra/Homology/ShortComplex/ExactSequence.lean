@@ -245,8 +245,8 @@ theorem middleKernelCokernelSequence_shortExact (hS : S.Exact) :
   have hD : D.Exact := by
     change (S.sc hS.toIsComplex 2 (by decide)).Exact
     exact hS.exact 2 (by decide)
-  letI : A.HasHomology := hA.hasHomology
-  letI : D.HasHomology := hD.hasHomology
+  let : A.HasHomology := hA.hasHomology
+  let : D.HasHomology := hD.hasHomology
   have hf : Mono K.f := by
     change Mono (cokernel.desc A.f A.g A.zero)
     exact hA.mono_cokernelDesc
