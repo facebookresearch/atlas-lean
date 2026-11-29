@@ -11,8 +11,8 @@ A hierarchical procedure is **consonant** if whenever a parent hypothesis is rej
 **Statement.**
 
 1. For a consonant hierarchical testing procedure, $\mathrm{sFDR}_{\ell-1} \le \mathrm{sFDR}_\ell$ for every $\ell \ge 1$, with equality when every level-$\ell$ family consists entirely of true nulls or entirely of false nulls.
-2. If parent $p$-values are computed by Simes' rule from their children and $0 \le q^{(0)} \le q^{(1)} \le \dots \le q^{(L)} \le 1$, TreeBH is consonant.
-3. Under (A1) and (A3) with each $q^{(\ell)} \in [0, 1]$, TreeBH guarantees $\mathrm{sFDR}_L \le q^{(L)}$.
+2. If parent $p$-values are computed by Simes' rule from their children and $q^{(0)} \le q^{(1)} \le \dots \le q^{(L)}$, TreeBH is consonant.
+3. Under (A1) and (A3) with $q^{(L)} \ge 0$, TreeBH guarantees $\mathrm{sFDR}_L \le q^{(L)}$.
 4. Under (A1), (A4) and (A3) with Simes' rule, and equal targets $q^{(0)} = \dots = q^{(L)} = q \in [0, 1]$, TreeBH guarantees $\mathrm{sFDR}_\ell \le q$ for every $\ell \in \{0, \dots, L\}$; the bound is attained when all nulls are true with independent uniform $p$-values.
 
 ## Depends on
