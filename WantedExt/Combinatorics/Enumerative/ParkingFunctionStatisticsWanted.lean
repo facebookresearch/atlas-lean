@@ -18,6 +18,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Multiset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
@@ -199,23 +200,6 @@ set_option quotPrecheck false in
 local notation "ptpfEnds" m:max r:max =>
   ((ptpfSet m).filter (fun f => ∃ i j : Fin m, i.val = 0 ∧ j.val + 1 = m ∧ r (f i) (f j))).card
 
-/-- **First and last entries of peakless-tieless parking functions.** A parking function
-$(a_1, \dots, a_m)$ is peakless-tieless if $a_i \ne a_{i+1}$ for all $1 \le i \le m - 1$ and there
-is no $i$ with $a_{i-1} < a_i > a_{i+1}$. Let $G_m$, $E_m$ and $L_m$ be the sets of
-peakless-tieless parking functions of length $m$ with $a_1 > a_m$, $a_1 = a_m$ and $a_1 < a_m$,
-respectively. Then $|E_{n+1}| = |L_n|$ for every $n \ge 1$, and $|G_{n+1}| = |L_{n+1}|$ for every
-$n \ge 0$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 40
-(`jis-2024-24.8.6-lem-40`). -/
-public theorem_wanted peakless_tieless_ends_card (n : ℕ) :
-    (1 ≤ n → ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a = b) =
-      ptpfEnds n (fun a b : Fin n => a < b)) ∧
-    ptpfEnds (n + 1) (fun a b : Fin (n + 1) => b < a) =
-      ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b)
-
 /-- **Peakless-tieless parking functions with first entry below the last.** For every
 $n \in \mathbb{N}$, the number of parking functions $(a_1, \dots, a_{n+1})$ of length $n + 1$
 with no ties (no $i$ with $a_i = a_{i+1}$), no peaks (no $i$ with $a_{i-1} < a_i$ and
@@ -378,19 +362,6 @@ set_option quotPrecheck false in
 local notation "desList" x:max =>
   Finset.image (· + 1)
     ((Finset.range (List.length x - 1)).filter fun i => List.getD x (i + 1) 0 < List.getD x i 0)
-
-/-- **The ascent-to-descent rearrangement is injective.** The ascent-to-descent rearrangement
-$\nu$ is injective on finite words over $\mathbb{N}$: if $\nu(x) = \nu(x')$, then $x = x'$.
-
-Since $\nu$ rearranges letters, this is the same as injectivity of $\nu$ on the rearrangements of
-each fixed word.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 13 (`jis-2024-24.8.6-lem-13`). -/
-public theorem_wanted ascentToDescentRearrangement_injective :
-    Function.Injective ascentToDescentRearrangement
 
 /-- **The ascent-to-descent rearrangement matches ascent and descent sets.** Let $y$ be a finite
 word over $\mathbb{N}$ and $I$ a finite set of natural numbers. For a word $x = x_1 \cdots x_m$,
