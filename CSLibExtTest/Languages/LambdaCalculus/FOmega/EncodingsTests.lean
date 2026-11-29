@@ -23,40 +23,40 @@ namespace Cslib.Languages.LambdaCalculus.FOmega.EncodingsTests
 private def ts2 : Fin 2 → Ty [.star] .star :=
   Fin.cases (.var .zero) (fun _ => .arr (.var .zero) (.var .zero))
 
--- T1: tuple typed by M1 over a type variable and an arrow type.
+-- `Record.typing_tuple` over a type variable and an arrow type.
 example (es : Fin 2 → Tm [.star] 2) (h : ∀ i, Typing ts2 (es i) (ts2 i)) :
     Typing ts2 (Record.tuple ts2 es) (Record.ty ts2) :=
   Record.typing_tuple ts2 es h
 
--- T1: each projection typed by M2.
+-- `Record.typing_proj` at each field of that tuple.
 example (i : Fin 2) (es : Fin 2 → Tm [.star] 2)
     (h : ∀ j, Typing ts2 (es j) (ts2 j)) :
     Typing ts2 (Record.proj ts2 i (Record.tuple ts2 es)) (ts2 i) :=
   Record.typing_proj ts2 i (Record.typing_tuple ts2 es h)
 
--- T2: empty record type.
+-- `Record.ty` with no fields.
 example {Δ : List Kind} (ts : Fin 0 → Ty Δ .star) :
     Record.ty (n := 0) ts =
       .all (κ := .star) (.arr (.var .zero) (.var .zero)) :=
   rfl
 
--- T2: two-field arrow telescope.
+-- `Record.fnTy` at two fields.
 example {Δ : List Kind} (us : Fin 2 → Ty Δ .star) (Y : Ty Δ .star) :
     Record.fnTy (n := 2) us Y = .arr (us 0) (.arr (us 1) Y) :=
   rfl
 
--- T2: two-argument application spine.
+-- `Record.apps` at two arguments.
 example {Δ : List Kind} {m : Nat} (f : Tm Δ m) (as : Fin 2 → Tm Δ m) :
     Record.apps (n := 2) f as = .app (.app f (as 0)) (as 1) :=
   rfl
 
--- T2: two-binder lambda prefix.
+-- `Record.lams` at two binders.
 example {Δ : List Kind} {m : Nat} (ts : Fin 2 → Ty Δ .star)
     (b : Tm Δ (m + 2)) :
     Record.lams (n := 2) ts b = .lam (ts 0) (.lam (ts 1) b) :=
   rfl
 
--- T2: iterated existentials at the empty telescope.
+-- `ExistsN.ty`, `ExistsN.pack` and `ExistsN.unpack` at the empty telescope.
 example {Δ : List Kind} (T : Ty ([].reverseAux Δ) .star) :
     ExistsN.ty [] T = T :=
   rfl
@@ -77,7 +77,7 @@ example {Δ : List Kind} {m : Nat} (ts : Fin 3 → Ty Δ .star) (t : Tm Δ m) :
       .app (.tapp t (ts 0)) (Record.lams ts (.var ⟨2, by omega⟩)) :=
   rfl
 
--- T3: pack at a higher-kinded witness, by M3.
+-- `Exists.typing_pack` at a higher-kinded witness.
 example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     (T : Ty (.arrow .star .star :: Δ) .star)
     (A : Ty Δ (.arrow .star .star)) {e : Tm Δ m}
@@ -86,7 +86,7 @@ example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
       (Exists.ty (.arrow .star .star) T) :=
   Exists.typing_pack (.arrow .star .star) T A h
 
--- T3: unpack into an outer result type, by M4.
+-- `Exists.typing_unpack` into an outer result type.
 example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     (T : Ty (.arrow .star .star :: Δ) .star) (R : Ty Δ .star)
     {e : Tm Δ m} {body : Tm (.arrow .star .star :: Δ) (m + 1)}
@@ -96,7 +96,7 @@ example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     Typing Γ (Exists.unpack (.arrow .star .star) T R e body) R :=
   Exists.typing_unpack (.arrow .star .star) T R he hb
 
--- T4: iterated pack over a two-binder telescope, by M5.
+-- `ExistsN.typing_pack` over a two-binder telescope.
 example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     (T : Ty ([.star, .arrow .star .star].reverseAux Δ) .star)
     (As : TyList Δ [.star, .arrow .star .star]) {e : Tm Δ m}
@@ -105,7 +105,7 @@ example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
       (ExistsN.ty [.star, .arrow .star .star] T) :=
   ExistsN.typing_pack [.star, .arrow .star .star] T As h
 
--- T4: iterated unpack over a two-binder telescope, by M6.
+-- `ExistsN.typing_unpack` over a two-binder telescope.
 example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     (T : Ty ([.star, .arrow .star .star].reverseAux Δ) .star)
     (R : Ty Δ .star) {e : Tm Δ m}
@@ -118,14 +118,14 @@ example {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     Typing Γ (ExistsN.unpack [.star, .arrow .star .star] T R e body) R :=
   ExistsN.typing_unpack [.star, .arrow .star .star] T R he hb
 
--- T5: projecting the middle field of a three-field record of values.
+-- `Record.proj_tuple_steps`: projecting the middle field of a three-field record of values.
 example {Δ : List Kind} {m : Nat} (ts : Fin 3 → Ty Δ .star)
     (es : Fin 3 → Tm Δ m) (hv : ∀ j, Value (es j)) :
     Relation.ReflTransGen Step (Record.proj ts 1 (Record.tuple ts es))
       (es 1) :=
   Record.proj_tuple_steps ts es 1 hv
 
--- T5: unpacking a value packed at a concrete type.
+-- `Exists.unpack_pack_steps`: unpacking a value packed at a concrete type.
 example {Δ : List Kind} {m : Nat} (T : Ty (.star :: Δ) .star)
     (R : Ty Δ .star) (e : Tm Δ m) (body : Tm (.star :: Δ) (m + 1))
     (hv : Value e) :
@@ -135,7 +135,10 @@ example {Δ : List Kind} {m : Nat} (T : Ty (.star :: Δ) .star)
       ((body.tySubst (Ty.single (.all (.var .zero)))).instantiate e) :=
   Exists.unpack_pack_steps .star T R (.all (.var .zero)) body hv
 
--- T6: commutation clauses instantiated once each.
+-- The commutation laws `Record.ty_rename`, `Record.ty_subst`, `Exists.ty_rename`,
+-- `Exists.ty_subst`, `ExistsN.ty_subst`, `Record.tuple_tySubst`, `Record.proj_tySubst`,
+-- `Exists.pack_tySubst`, `Exists.unpack_tySubst`, `ExistsN.pack_tySubst` and
+-- `ExistsN.unpack_tySubst`, instantiated once each.
 example {Δ Ε : List Kind} {n : Nat} (ρ : KRen Δ Ε)
     (ts : Fin n → Ty Δ .star) :
     (Record.ty ts).rename ρ = Record.ty (fun i => (ts i).rename ρ) :=
@@ -203,8 +206,41 @@ example {Δ Ε : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε) (κs : List Kind)
         (e.tySubst σ) (body.tySubst (Ty.liftSubN κs σ)) :=
   ExistsN.unpack_tySubst σ κs T R e body
 
--- T6: label lookup examples.
-example : Labels.pos ["a", "b", "c"] "b" = some 1 := by decide
-example : Labels.pos ["a", "b", "c"] "d" = none := by decide
+/-! ### Computation rule for a two-witness telescope -/
+
+/-- The first witness, the type `∀X. X → X` of kind `⋆`. -/
+private def witA : Ty [] .star := .all (.arr (.var .zero) (.var .zero))
+
+/-- The second witness, the operator `λX. X → X` of kind `⋆ → ⋆`. -/
+private def witF : Ty [] (.arrow .star .star) := .lam (.arr (.var .zero) (.var .zero))
+
+/-- The payload `λx : ∀X. X → X. x`, a value. -/
+private def payload : Tm [] 0 := .lam witA (.var 0)
+
+/-- The body `(λy : F A. y) x` over the telescope `A : ⋆, F : ⋆ → ⋆`: the annotation `F A` uses
+both witness variables, and the argument is the payload variable `x`. -/
+private def body2 : Tm ([.star, .arrow .star .star].reverseAux []) 1 :=
+  .app (.lam (.app (.var .zero) (.var (.succ .zero))) (.var 0)) (.var 0)
+
+-- `ExistsN.unpack_pack_steps` on that telescope: the reduct has `witF` applied to `witA` in the
+-- annotation, each witness at the position of its type variable, and the payload as the argument.
+example (T : Ty ([.star, .arrow .star .star].reverseAux []) .star) (R : Ty [] .star) :
+    Relation.ReflTransGen Step
+      (ExistsN.unpack [.star, .arrow .star .star] T R
+        (ExistsN.pack [.star, .arrow .star .star] T (.cons witA (.cons witF .nil)) payload)
+        body2)
+      (.app (.lam (.app witF witA) (.var 0)) payload) :=
+  ExistsN.unpack_pack_steps [.star, .arrow .star .star] T R (.cons witA (.cons witF .nil)) body2
+    (Value.lam _ _)
+
+-- One more beta step reaches the payload, which is a value.
+example (T : Ty ([.star, .arrow .star .star].reverseAux []) .star) (R : Ty [] .star) :
+    Relation.ReflTransGen Step
+      (ExistsN.unpack [.star, .arrow .star .star] T R
+        (ExistsN.pack [.star, .arrow .star .star] T (.cons witA (.cons witF .nil)) payload)
+        body2)
+      payload ∧ Value payload :=
+  ⟨(ExistsN.unpack_pack_steps [.star, .arrow .star .star] T R (.cons witA (.cons witF .nil))
+      body2 (Value.lam _ _)).tail (Step.beta (Value.lam _ _)), Value.lam _ _⟩
 
 end Cslib.Languages.LambdaCalculus.FOmega.EncodingsTests

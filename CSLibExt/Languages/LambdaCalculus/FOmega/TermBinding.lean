@@ -14,10 +14,27 @@ import CSLibExt.Languages.LambdaCalculus.FOmega.Binding
 
 The term analogue of the binding laws for kinded type operators: renaming and substitution of
 term variables, and substitution of kinded type variables in the annotations and type arguments of
-a term, compose, have identities, cancel against weakening, and commute with one another.
+a term, compose, have identities, cancel against weakening, and commute with one another. The
+composition law for lifted type substitutions, which these laws and the Church encodings use, is
+stated first.
 -/
 
 @[expose] public section
+
+namespace Cslib.Languages.LambdaCalculus.FOmega.Ty
+
+/-- **Lifting commutes with composition.** Substituting by the lifted `σ` and then by the lifted
+`τ` agrees, at every kinded variable beneath one new binder, with the lifted composite of `σ` and
+`τ`. -/
+theorem liftSub_comp {Δ Ε Ζ : List Kind} {μ : Kind} (σ : Ty.Sub Δ Ε) (τ : Ty.Sub Ε Ζ) :
+    ∀ {ν} (x : KVar (μ :: Δ) ν),
+      (Ty.liftSub σ x).subst (Ty.liftSub τ) = Ty.liftSub (fun {_} y => (σ y).subst τ) x := by
+  intro ν x
+  cases x with
+  | zero => rfl
+  | succ y => exact Ty.subst_lift_rename τ (σ y)
+
+end Cslib.Languages.LambdaCalculus.FOmega.Ty
 
 namespace Cslib.Languages.LambdaCalculus.FOmega.Tm
 
@@ -32,15 +49,6 @@ theorem tySubst_congr {Δ Ε : List Kind} {m : Nat} {σ τ : Ty.Sub Δ Ε}
   subst e
   rfl
 
-/-- The lifted substitutions of a composite compose pointwise. -/
-private theorem liftSub_comp {Δ Ε Ζ : List Kind} {μ : Kind} (σ : Ty.Sub Δ Ε) (τ : Ty.Sub Ε Ζ) :
-    ∀ {ν} (x : KVar (μ :: Δ) ν),
-      (Ty.liftSub σ x).subst (Ty.liftSub τ) = Ty.liftSub (fun {_} y => (σ y).subst τ) x := by
-  intro ν x
-  cases x with
-  | zero => rfl
-  | succ y => exact Ty.subst_lift_rename τ (σ y)
-
 /-- **Type substitutions compose.** Substituting `σ` and then `τ` for the kinded variables of a
 term substitutes their composite. -/
 theorem tySubst_tySubst {Δ Ε Ζ : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
@@ -52,7 +60,7 @@ theorem tySubst_tySubst {Δ Ε Ζ : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
   | app f a ihf iha => simp only [Tm.tySubst, ihf, iha]
   | tabs b ih =>
     simp only [Tm.tySubst, ih]
-    exact congrArg Tm.tabs (tySubst_congr (liftSub_comp σ τ) b)
+    exact congrArg Tm.tabs (tySubst_congr (Ty.liftSub_comp σ τ) b)
   | tapp f A ih => simp only [Tm.tySubst, Ty.subst_subst, ih]
 
 /-- **The identity type substitution.** Substituting each kinded variable by itself fixes every
@@ -200,7 +208,7 @@ theorem subst_subst {Δ : List Kind} {m k l : Nat} (σ : Fin m → Tm Δ k)
 
 /-- **The identity term substitution.** Substituting each term variable by itself fixes every
 term. -/
-@[simp] theorem subst_var {Δ : List Kind} {m : Nat} (t : Tm Δ m) :
+@[simp] theorem subst_id {Δ : List Kind} {m : Nat} (t : Tm Δ m) :
     t.subst Tm.var = t := by
   induction t with
   | var => rfl
@@ -220,6 +228,6 @@ weakened by one term binder gives the term back. -/
 @[simp] theorem instantiate_rename_succ {Δ : List Kind} {m : Nat} (t a : Tm Δ m) :
     (t.rename Fin.succ).instantiate a = t := by
   rw [Tm.instantiate, subst_rename]
-  exact (congrArg (fun σ => Tm.subst σ t) (funext fun _ => rfl)).trans (subst_var t)
+  exact (congrArg (fun σ => Tm.subst σ t) (funext fun _ => rfl)).trans (subst_id t)
 
 end Cslib.Languages.LambdaCalculus.FOmega.Tm

@@ -25,6 +25,12 @@ namespace Cslib.Languages.LambdaCalculus.FOmega.TermBindingTests
 
 /-! ### Statement pins -/
 
+-- Lifting commutes with composition.
+example : ∀ {Δ Ε Ζ : List Kind} {μ : Kind} (σ : Ty.Sub Δ Ε) (τ : Ty.Sub Ε Ζ) {ν}
+    (x : KVar (μ :: Δ) ν),
+    (Ty.liftSub σ x).subst (Ty.liftSub τ) = Ty.liftSub (fun {_} y => (σ y).subst τ) x :=
+  @Ty.liftSub_comp
+
 -- Type substitution is extensional.
 example : ∀ {Δ Ε : List Kind} {m : Nat} {σ τ : Ty.Sub Δ Ε},
     (∀ {ν} (x : KVar Δ ν), σ x = τ x) → ∀ (t : Tm Δ m), t.tySubst σ = t.tySubst τ :=
@@ -83,7 +89,7 @@ example : ∀ {Δ : List Kind} {m k l : Nat} (σ : Fin m → Tm Δ k) (τ : Fin 
 
 -- The identity term substitution.
 example : ∀ {Δ : List Kind} {m : Nat} (t : Tm Δ m), t.subst Tm.var = t :=
-  @Tm.subst_var
+  @Tm.subst_id
 
 -- Term instantiation cancels term weakening.
 example : ∀ {Δ : List Kind} {m : Nat} (t a : Tm Δ m), (t.rename Fin.succ).instantiate a = t :=
