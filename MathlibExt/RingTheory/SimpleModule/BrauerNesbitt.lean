@@ -14,7 +14,7 @@ import Mathlib.Algebra.CharP.Frobenius
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
-# Brauer–Nesbitt over an algebraically closed field, semisimple multiplicity form
+# The Brauer–Nesbitt theorem over an algebraically closed field
 
 Let `K` be an algebraically closed field, `A` a `K`-algebra, `S 0, …, S (r - 1)` pairwise
 non-isomorphic simple `A`-modules of finite dimension over `K`, and `X ⊆ A` a subset spanning `A`
@@ -227,24 +227,12 @@ theorem multiplicity_eq_of_charpoly_eq (hS : ∀ i j, Nonempty (S i ≃ₗ[A] S 
   rw [← hpow, ← hpow]
   exact h a ha
 
-/- A simple module is a quotient of `A` by a left ideal. -/
-private theorem exists_quotient_linearEquiv_of_isSimpleModule {T : Type*} [AddCommGroup T]
-    [Module A T] (hT : IsSimpleModule A T) :
-    ∃ I : Submodule A A, Nonempty ((A ⧸ I) ≃ₗ[A] T) := by
-  have : Nontrivial T := IsSimpleModule.nontrivial A T
-  obtain ⟨v, hv⟩ := exists_ne (0 : T)
-  have hsurj : Function.Surjective (LinearMap.toSpanSingleton A T v) := by
-    rw [← LinearMap.range_eq_top]
-    refine (IsSimpleOrder.eq_bot_or_eq_top _).resolve_left fun h => hv ?_
-    have : v ∈ LinearMap.range (LinearMap.toSpanSingleton A T v) := ⟨1, by simp⟩
-    rwa [h, Submodule.mem_bot] at this
-  exact ⟨_, ⟨(LinearMap.toSpanSingleton A T v).quotKerEquivOfSurjective hsurj⟩⟩
-
 /-- **The Brauer–Nesbitt theorem over an algebraically closed field: equal composition factors.**
 Let `K` be an algebraically closed field, `A` a `K`-algebra, `M` and `N` two `A`-modules of finite
 dimension over `K`, and `X ⊆ A` a subset spanning `A` over `K`. If every `a ∈ X` has the same
 characteristic polynomial on `M` and on `N`, then `M` and `N` have the same composition factors,
-with the same multiplicities: for composition series `s` of `M` and `t` of `N`, there is a
+with the same multiplicities: for composition series `s` of `M` and `t` of `N`, both running from
+`⊥` to `⊤`, there is a
 bijection `σ` between their indices such that each factor `s (i + 1) / s i` is isomorphic to
 `t (σ i + 1) / t (σ i)`.
 
@@ -271,8 +259,8 @@ theorem exists_equiv_compositionSeries_of_charpoly_eq {M N : Type*} [AddCommGrou
   have hsimt : ∀ j : Fin t.length, IsSimpleModule A
       (↥(t j.succ) ⧸ Submodule.comap (Submodule.subtype (t j.succ)) (t j.castSucc)) :=
     fun j => (covBy_iff_quot_is_simple (t.step j).le).1 (t.step j)
-  choose Js es using fun i => exists_quotient_linearEquiv_of_isSimpleModule (hsim i)
-  choose Jt et using fun j => exists_quotient_linearEquiv_of_isSimpleModule (hsimt j)
+  choose Js _ es using fun i => isSimpleModule_iff_quot_maximal.1 (hsim i)
+  choose Jt _ et using fun j => isSimpleModule_iff_quot_maximal.1 (hsimt j)
   let ι := Fin s.length ⊕ Fin t.length
   let J : ι → Submodule A A := Sum.elim Js Jt
   -- isomorphism classes of the quotients `A / J i`
@@ -292,9 +280,11 @@ theorem exists_equiv_compositionSeries_of_charpoly_eq {M N : Type*} [AddCommGrou
     rw [hi]
     exact ⟨e.symm⟩
   have hJs : ∀ i, Nonempty ((A ⧸ J (Sum.inl i)) ≃ₗ[A]
-      (↥(s i.succ) ⧸ Submodule.comap (Submodule.subtype (s i.succ)) (s i.castSucc))) := es
+      (↥(s i.succ) ⧸ Submodule.comap (Submodule.subtype (s i.succ)) (s i.castSucc))) :=
+    fun i => (es i).map LinearEquiv.symm
   have hJt : ∀ j, Nonempty ((A ⧸ J (Sum.inr j)) ≃ₗ[A]
-      (↥(t j.succ) ⧸ Submodule.comap (Submodule.subtype (t j.succ)) (t j.castSucc))) := et
+      (↥(t j.succ) ⧸ Submodule.comap (Submodule.subtype (t j.succ)) (t j.castSucc))) :=
+    fun j => (et j).map LinearEquiv.symm
   -- the family `S` of representatives
   have hfin : ∀ i, FiniteDimensional K (A ⧸ J i) := by
     rintro (i | j)
@@ -341,11 +331,9 @@ theorem exists_equiv_compositionSeries_of_charpoly_eq {M N : Type*} [AddCommGrou
     rw [Fintype.card_subtype, Fintype.card_subtype]
     exact congrFun hef c
   let σ : Fin s.length ≃ Fin t.length :=
-    (Equiv.sigmaFiberEquiv fun i => cls (Sum.inl i)).symm.trans
-      ((Equiv.sigmaCongrRight fun c => Fintype.equivOfCardEq (hcard c)).trans
-        (Equiv.sigmaFiberEquiv fun j => cls (Sum.inr j)))
-  have hσ : ∀ i, cls (Sum.inr (σ i)) = cls (Sum.inl i) := fun i => by
-    exact (Fintype.equivOfCardEq (hcard _) _).2
+    Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hcard c)
+  have hσ : ∀ i, cls (Sum.inr (σ i)) = cls (Sum.inl i) := fun i =>
+    Equiv.ofFiberEquiv_map (f := fun i => cls (Sum.inl i)) (g := fun j => cls (Sum.inr j)) _ i
   refine ⟨σ, fun i => ?_⟩
   obtain ⟨e₁⟩ := hJs i
   obtain ⟨e₂⟩ := hcls (Sum.inl i)
