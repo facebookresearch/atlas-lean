@@ -108,12 +108,6 @@ theorem isRootedTree_iff {r : V} :
       have hwu : w = u := (unique w hw).trans (unique u huv).symm
       exact ih (Relation.TransGen.head' huv (hwu ▸ path))
 
-/-- **Rooted trees have no positive-length closed walk.** In a digraph on any vertex type
-that is a rooted tree at `r`, no vertex is related to itself by the transitive closure of
-adjacency. -/
-theorem IsRootedTree.not_transGen_self {r : V} (h : G.IsRootedTree r) (v : V) :
-    ¬ Relation.TransGen G.Adj v v := h.1 v
-
 theorem mem_roots [Fintype V] [DecidableRel G.Adj] {v : V} :
     v ∈ G.roots ↔ ∀ u, ¬ G.Adj u v := by
   simp [roots]

@@ -118,7 +118,7 @@ theorem IsBranching.of_some (h : IsBranching G H (some r)) : IsBranching G H non
     have hpath := Relation.ReflTransGen.mono (fun _ _ edge => toDigraph_adj.mpr edge) _ _
       (List.relationReflTransGen_of_exists_isChain cycle hchain hne)
     have htree := (isBranching_some_iff_isRootedTree.mp h).2
-    exact htree.not_transGen_self _ (Relation.TransGen.tail' hpath (toDigraph_adj.mpr hclose))
+    exact htree.1 _ (Relation.TransGen.tail' hpath (toDigraph_adj.mpr hclose))
 
 /-- **Spanning in-arborescence criterion.** On a common finite vertex type with decidable
  equality, the transpose of `H` is a spanning out-arborescence of the transpose of `G` rooted
