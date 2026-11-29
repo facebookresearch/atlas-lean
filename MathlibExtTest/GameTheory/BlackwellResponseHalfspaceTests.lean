@@ -13,7 +13,8 @@ public import MathlibExt.GameTheory.BlackwellResponseHalfspace
 /-!
 # Tests for Blackwell's one-shot response and halfspace conditions
 
-The two finite vector-payoff games below verify the conditions independently of repeated play.
+The finite vector-payoff games below verify the conditions independently of repeated play,
+including a game where the exact response cannot be chosen independently of the column mixture.
 -/
 
 namespace MathlibExt.GameTheory.BlackwellApproachability
@@ -41,6 +42,40 @@ private theorem matching_response (q : StdSimplex ℝ (Fin 2)) :
 private theorem matching_halfspace (w c : ℝ) (hc : ∀ x ∈ ({0} : Set ℝ), ⟪w, x⟫_ℝ ≤ c) :
     ∃ p : StdSimplex ℝ (Fin 2), ∀ j, ⟪w, ∑ i, p.weights i • matchingPayoff i j⟫_ℝ ≤ c :=
   ⟨uniformTwo, fun j => by simpa only [matching_column] using hc 0 (by simp)⟩
+
+-- Payoff rows `(0, 1)` and `(-1, 0)`.
+private def dependentPayoff (i j : Fin 2) : ℝ := if i = j then 0 else if i = 0 then 1 else -1
+
+private theorem dependent_payoff_eq (p q : StdSimplex ℝ (Fin 2)) :
+    (∑ j, q.weights j • ∑ i, p.weights i • dependentPayoff i j) =
+      p.weights 0 + q.weights 1 - 1 := by
+  norm_num [Fin.sum_univ_two, dependentPayoff, smul_eq_mul]
+  rw [show p.weights 1 = 1 - p.weights 0 by linarith [p.total_fin_two],
+    show q.weights 0 = 1 - q.weights 1 by linarith [q.total_fin_two]]
+  ring
+
+-- Use the same weights for the row response: its first weight is `1 - q.weights 1`.
+private theorem dependent_response (q : StdSimplex ℝ (Fin 2)) :
+    ∃ p : StdSimplex ℝ (Fin 2),
+      (∑ j, q.weights j • ∑ i, p.weights i • dependentPayoff i j) ∈ ({0} : Set ℝ) := by
+  refine ⟨q, ?_⟩
+  rw [dependent_payoff_eq, Set.mem_singleton_iff]
+  linarith [q.total_fin_two]
+
+-- Against the two pure columns the first row weight would have to be one and zero.
+example : ¬ (∃ p : StdSimplex ℝ (Fin 2), ∀ q : StdSimplex ℝ (Fin 2),
+    (∑ j, q.weights j • ∑ i, p.weights i • dependentPayoff i j) ∈ ({0} : Set ℝ)) := by
+  rintro ⟨p, hp⟩
+  have h₀ := hp (.single 0)
+  have h₁ := hp (.single 1)
+  rw [dependent_payoff_eq, Set.mem_singleton_iff] at h₀ h₁
+  norm_num [Finsupp.single_apply] at h₀ h₁
+  linarith
+
+example (w c : ℝ) (hc : ∀ x ∈ ({0} : Set ℝ), ⟪w, x⟫_ℝ ≤ c) :
+    ∃ p : StdSimplex ℝ (Fin 2), ∀ j, ⟪w, ∑ i, p.weights i • dependentPayoff i j⟫_ℝ ≤ c :=
+  (blackwell_response_iff_halfspace dependentPayoff (Set.singleton_nonempty 0)
+    isCompact_singleton.isComplete (convex_singleton 0)).mp dependent_response w c hc
 
 private def positiveColumnPayoff (_i : Fin 2) (j : Fin 2) : ℝ := if j = 0 then 1 else -1
 
