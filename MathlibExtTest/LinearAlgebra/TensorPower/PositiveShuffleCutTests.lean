@@ -290,8 +290,13 @@ private lemma proper_value :
     change TensorPower.signedShuffleEnd (k := ℤ) (V := V) 1 1
       (TensorPower.mulEquiv (R := ℤ) (M := V) (n := 1) (m := 1)
         (PiTensorProduct.tprod ℤ left11 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ right11)) = _ at hp
-    rw [TensorPower.tprod_mul_tprod, append11] at hp
-    exact hcut.trans (hconj.trans hp)
+    have hm : TensorPower.mulEquiv (R := ℤ) (M := V) (n := 1) (m := 1)
+        (PiTensorProduct.tprod ℤ left11 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ right11) =
+        PiTensorProduct.tprod ℤ word01 :=
+      (TensorPower.tprod_mul_tprod ℤ left11 right11).trans
+        (congrArg (PiTensorProduct.tprod ℤ) append11)
+    have hw := (congrArg (TensorPower.signedShuffleEnd (k := ℤ) (V := V) 1 1) hm).symm.trans hp
+    exact hcut.trans (hconj.trans hw)
   · intro z hz hne
     exact False.elim (hne (proper2_eq z))
   · intro hnot
