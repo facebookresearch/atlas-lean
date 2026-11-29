@@ -2,7 +2,7 @@
 
 For a steady isotropic source in transparent Euclidean space, the apparent magnitude minus the magnitude at ten parsecs depends only on distance, not on intrinsic luminosity or photometric zero point.
 
-Fix a single passband with luminosity $L>0$ and reference flux $F_0>0$. At distance $d>0$ let $F(d)=L/(4\pi d^2)$ and $m(d)=-(5/2)\log_{10}(F(d)/F_0)$. With $d_0=10\,\mathrm{pc}$ and $M=m(d_0)$, the two observable ratios are related by
+Fix a source of luminosity $L>0$ in one passband and reference flux $F_0>0$. At distance $d>0$ let $F(d)=L/(4\pi d^2)$ and $m(d)=-(5/2)\log_{10}(F(d)/F_0)$. With $d_0=10\,\mathrm{pc}$ and $M=m(d_0)$, the magnitude difference and distance ratio satisfy
 
 $$
 m(d)-M=5\log_{10}(d/d_0),\qquad d/d_0=10^{(m(d)-M)/5}.
