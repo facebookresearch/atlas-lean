@@ -382,9 +382,9 @@ noncomputable def genusCharacter (x : FormClass D) (p : ℕ) : ℤ :=
 
 /-- For a fundamental discriminant $D$ and a prime factor $p$ of $|D|$, the genus character
 $\chi_p$ of a class of discriminant $D$ is $\chi_p(r)$ for any integer value $r$ of the class prime
-to $D$. Both hypotheses are needed: $x^2 + y^2$, of fundamental discriminant $-4$, represents $1$
-and $5$, both prime to $-4$, but $\left(\frac{1}{3}\right) = 1$ and
-$\left(\frac{5}{3}\right) = -1$, and $3 \nmid 4$. -/
+to $D$. The hypothesis $p \mid D$ is needed: $x^2 + y^2$, of discriminant $-4$, represents $1$ and
+$5$, both prime to $-4$, but $\left(\frac{1}{3}\right) = 1$ and $\left(\frac{5}{3}\right) = -1$,
+and $3 \nmid 4$. (The proof uses that $D$ is fundamental only at $p = 2$.) -/
 theorem genusCharacter_eq (hf : IsFundamentalDiscriminant D) {x : FormClass D} {r : ℤ}
     (hr : r ∈ intValues x) (hcop : IsCoprime r D) {p : ℕ} (hp : p ∈ D.natAbs.primeFactors) :
     genusCharacter x p = genusChar D p r := by
@@ -423,9 +423,10 @@ theorem mul_mem_intValues [Fact (¬ IsSquare D)] {x y : FormClass D} {v w : ℤ}
 
 variable [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)]
 
-/-- **The genus characters are multiplicative.** For a fundamental discriminant $D$ (not a square,
-$D \equiv 0, 1 \pmod 4$), a prime factor $p$ of $|D|$ and classes $\mathcal{C}$, $\mathcal{C}'$ of
-discriminant $D$, $\chi_p(\mathcal{C}\mathcal{C}') = \chi_p(\mathcal{C})\,\chi_p(\mathcal{C}')$.
+omit [Fact (D % 4 = 0 ∨ D % 4 = 1)] in
+/-- **The genus characters are multiplicative.** For a fundamental discriminant $D$ (not a square),
+a prime factor $p$ of $|D|$ and classes $\mathcal{C}$, $\mathcal{C}'$ of discriminant $D$,
+$\chi_p(\mathcal{C}\mathcal{C}') = \chi_p(\mathcal{C})\,\chi_p(\mathcal{C}')$.
 
 Source: Anthony W. Knapp, *Advanced Algebra*, digital second edition, 2016, Chapter I,
 Problem 36, p. 75: "the genus characters respect the operation of multiplication of proper
@@ -450,14 +451,15 @@ theorem genusCharacter_one (hf : IsFundamentalDiscriminant D) {p : ℕ}
     rw [one_def]; exact ⟨1, 0, by ring⟩
   rw [genusCharacter_eq hf h1 isCoprime_one_left hp, genusChar_one]
 
-/-- For a fundamental discriminant $D$ (not a square, $D \equiv 0, 1 \pmod 4$) and a prime factor
-$p$ of $|D|$, the genus character $\chi_p$ of every class of discriminant $D$ is $\pm 1$. -/
+omit [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)] in
+/-- For a fundamental discriminant $D$ and a prime factor $p$ of $|D|$, the genus character
+$\chi_p$ of every class of discriminant $D$ is $\pm 1$. -/
 theorem genusCharacter_eq_one_or_neg_one (hf : IsFundamentalDiscriminant D) (x : FormClass D)
     {p : ℕ} (hp : p ∈ D.natAbs.primeFactors) :
     genusCharacter x p = 1 ∨ genusCharacter x p = -1 := by
   have hD0 : D ≠ 0 := by
-    rintro rfl
-    exact (Fact.out : ¬ IsSquare (0 : ℤ)) ⟨0, rfl⟩
+    have := (Nat.mem_primeFactors.1 hp).2.2
+    omega
   obtain ⟨r, hr, hrc⟩ := exists_isCoprime_mem_intValues hD0 x
   rw [genusCharacter_eq hf hr hrc hp]
   exact genusChar_eq_one_or_neg_one hp hrc
@@ -531,6 +533,13 @@ theorem principalGenus_le_ker_genusCharacterHom (hD : D < 0)
 
 private theorem coe_genusSignUnit {z : ℤ} (hz : z = 1 ∨ z = -1) : (genusSignUnit z : ℤ) = z := by
   rcases hz with rfl | rfl <;> decide
+
+/-- For a negative fundamental discriminant $D$, the coordinate of the genus character homomorphism
+at a prime factor $p$ of $|D|$, as an integer, is the genus character $\chi_p$ of the class. -/
+@[simp] theorem coe_genusCharacterHom_apply (hD : D < 0) (hf : IsFundamentalDiscriminant D)
+    (x : posDefSubgroup D hD) (p : D.natAbs.primeFactors) :
+    ((genusCharacterHom hD hf x p : ℤˣ) : ℤ) = genusCharacter (x : FormClass D) p :=
+  coe_genusSignUnit (genusCharacter_eq_one_or_neg_one hf _ p.2)
 
 private theorem genusSignUnit_coe (u : ℤˣ) : genusSignUnit (u : ℤ) = u := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> decide
@@ -644,16 +653,16 @@ theorem ker_genusCharacterHom (hD : D < 0) (hf : IsFundamentalDiscriminant D) :
     exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
   exact (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
 
-/-- **Gauss's genus characters determine the genus (Cox, Theorem 3.15; Knapp, Problem 40).** For
+/-- **Gauss's genus characters determine the genus (Knapp, Problem 40).** For
 a negative fundamental discriminant $D$, two positive definite classes of discriminant $D$ are in
 the same genus, that is, their forms are properly equivalent over $\mathbb{Q}$, exactly when they
 have the same genus characters $\chi_p$ for every prime $p \mid D$.
 
 Source: Anthony W. Knapp, *Advanced Algebra*, digital second edition, 2016, Chapter I,
 Problem 40, p. 75: the classes "relative to proper equivalence over $\mathbb{Q}$, i.e., genera"
-and the classes "relative to similarity modulo $D$" (equal genus characters, Problem 35)
-coincide. Problem 35 shows that each genus character is well defined on a similarity class; that
-the characters separate the genera comes from the counting argument of Problems 37–40. The proof
+and the classes "relative to similarity modulo $D$" (on which Problem 35 shows the genus
+characters are defined) coincide; that the characters separate the genera comes from the counting
+argument of Problems 37–40. Similarity modulo $D$ is not formalized here. The proof
 here follows that count: the genus characters form a homomorphism whose kernel contains the
 principal genus, the subgroup of squares (Knapp's Theorem 1.14), and whose image has at least
 $2^{\omega(D) - 1}$ elements by Dirichlet's theorem (Problems 38–39), the number of genera. -/
