@@ -86,26 +86,27 @@ private lemma permTwo_cases (σ : Equiv.Perm (Fin 2)) :
   have hdistinct : σ (0 : Fin 2) ≠ σ 1 := by
     intro h
     exact (by decide : (0 : Fin 2) ≠ 1) (σ.injective h)
-  fin_cases h₀ : σ (0 : Fin 2)
+  generalize h₀ : σ (0 : Fin 2) = x at hdistinct
+  fin_cases x
   · have h₁ : σ (1 : Fin 2) = 1 := by
-      fin_cases hh : σ (1 : Fin 2)
-      · exfalso
-        apply hdistinct
-        rw [h₀, hh]
+      generalize hh : σ (1 : Fin 2) = y at hdistinct ⊢
+      fin_cases y
+      · exact False.elim (hdistinct rfl)
       · rfl
     left
-    ext i
+    apply Equiv.ext
+    intro i
     fin_cases i
     · exact h₀
     · exact h₁
   · have h₁ : σ (1 : Fin 2) = 0 := by
-      fin_cases hh : σ (1 : Fin 2)
+      generalize hh : σ (1 : Fin 2) = y at hdistinct ⊢
+      fin_cases y
       · rfl
-      · exfalso
-        apply hdistinct
-        rw [h₀, hh]
+      · exact False.elim (hdistinct rfl)
     right
-    ext i
+    apply Equiv.ext
+    intro i
     fin_cases i
     · simpa [swapTwo] using h₀
     · simpa [swapTwo] using h₁
@@ -141,7 +142,10 @@ private lemma raw_shuffle11 (x y : Fin 1 → G) (hx hy : G) :
         Finsupp.single (interleave x y swapTwo) (MonoidAlgebra.single (hx * hy) 1) := by
   classical
   rw [shuffleLinear_basis]
-  simp [shuffles11, sign_swapTwo, swapTwo_ne_one, sub_eq_add_neg]
+  have hne : (1 : Equiv.Perm (Fin 2)) ∉ ({swapTwo} : Finset (Equiv.Perm (Fin 2))) := by
+    simpa only [Finset.mem_singleton] using Ne.symm swapTwo_ne_one
+  rw [shuffles11, Finset.sum_insert hne, Finset.sum_singleton]
+  simp [sign_swapTwo, Units.smul_def, sub_eq_add_neg]
 
 private lemma normalized_shuffle11 (x y : Tuple G 1) (hx hy : G) :
     normalizedShuffleLinear G 1 1
@@ -151,7 +155,10 @@ private lemma normalized_shuffle11 (x y : Tuple G 1) (hx hy : G) :
         Finsupp.single (interleaveTuple x y swapTwo) (MonoidAlgebra.single (hx * hy) 1) := by
   classical
   rw [normalizedShuffleLinear_nonidentity_basis]
-  simp [shuffles11, sign_swapTwo, swapTwo_ne_one, sub_eq_add_neg]
+  have hne : (1 : Equiv.Perm (Fin 2)) ∉ ({swapTwo} : Finset (Equiv.Perm (Fin 2))) := by
+    simpa only [Finset.mem_singleton] using Ne.symm swapTwo_ne_one
+  rw [shuffles11, Finset.sum_insert hne, Finset.sum_singleton]
+  simp [sign_swapTwo, Units.smul_def, sub_eq_add_neg]
 
 private lemma interleave_ab_one : interleave a b 1 = ab := by
   funext i
@@ -205,14 +212,16 @@ example :
   signed_normalized_value
 
 example :
-    let v := normalizedShuffleLinear G 1 1
-      (Finsupp.single aN (MonoidAlgebra.single s 1) ⊗ₜ[ℤ]
-        Finsupp.single bN (MonoidAlgebra.single t 1))
-    (v abN) (s * t) = 1 ∧ (v baN) (s * t) = -1 ∧ (v abN) (t * s) = 0 := by
+    let v : Tuple G 2 →₀ MonoidAlgebra ℤ G :=
+      normalizedShuffleLinear G 1 1
+        (Finsupp.single aN (MonoidAlgebra.single s 1) ⊗ₜ[ℤ]
+          Finsupp.single bN (MonoidAlgebra.single t 1))
+    (v abN).coeff (s * t) = 1 ∧ (v baN).coeff (s * t) = -1 ∧
+      (v abN).coeff (t * s) = 0 := by
   classical
-  dsimp
+  dsimp only
   rw [signed_normalized_value]
-  simp [Finsupp.single_apply, abN_ne_baN, Ne.symm abN_ne_baN,
+  simp [Finsupp.single_apply, MonoidAlgebra.coeff_single, abN_ne_baN, Ne.symm abN_ne_baN,
     st_ne_ts, Ne.symm st_ne_ts]
 
 private lemma diagonal_interleaves :
@@ -224,7 +233,10 @@ example :
       (Finsupp.single aN (MonoidAlgebra.single (1 : G) 1) ⊗ₜ[ℤ]
         Finsupp.single aN (MonoidAlgebra.single (1 : G) 1)) = 0 := by
   rw [normalized_shuffle11, diagonal_interleaves.1, diagonal_interleaves.2]
-  simp
+  change (Finsupp.single aaN (MonoidAlgebra.single (1 : G) 1) :
+      Tuple G 2 →₀ MonoidAlgebra ℤ G) -
+    Finsupp.single aaN (MonoidAlgebra.single (1 : G) 1) = 0
+  exact sub_self _
 
 example :
     (2 : ℤ) •
@@ -232,8 +244,8 @@ example :
         Tuple G 2 →₀ MonoidAlgebra ℤ G) ≠ 0 := by
   classical
   intro h
-  have hv := congrArg (fun f : Tuple G 2 →₀ MonoidAlgebra ℤ G => (f aaN) (1 : G)) h
-  norm_num [Finsupp.single_apply] at hv
+  have hv := congrArg (fun f : Tuple G 2 →₀ MonoidAlgebra ℤ G => (f aaN).coeff (1 : G)) h
+  norm_num [Finsupp.single_apply, MonoidAlgebra.coeff_single] at hv
 
 example :
     shuffleLinear G 1 1
@@ -254,8 +266,8 @@ example :
         (Fin 2 → G) →₀ MonoidAlgebra ℤ G) ≠ 0 := by
   classical
   intro hh
-  have hv := congrArg (fun f : (Fin 2 → G) →₀ MonoidAlgebra ℤ G => (f aa) (1 : G)) hh
-  norm_num [Finsupp.single_apply] at hv
+  have hv := congrArg (fun f : (Fin 2 → G) →₀ MonoidAlgebra ℤ G => (f aa).coeff (1 : G)) hh
+  norm_num [Finsupp.single_apply, MonoidAlgebra.coeff_single] at hv
 
 private def cycleShuffle : Equiv.Perm (Fin 3) :=
   Equiv.swap 0 1 * Equiv.swap 0 2
@@ -276,8 +288,9 @@ private lemma cycle_is_shuffle :
     fin_cases j
     simp at hij
   · intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      norm_num [cycleShuffle, Equiv.swap_apply_def] at hij ⊢
+    fin_cases i <;> fin_cases j
+    all_goals try norm_num at hij
+    all_goals norm_num [cycleShuffle, Equiv.swap_apply_def]
 
 private lemma cycle_interleave : interleave a12 b12 cycleShuffle = inverseWord := by
   funext i
@@ -302,7 +315,7 @@ private lemma interleave12_injective :
     apply concat12_injective
     simpa only [interleave, Function.comp_apply, Equiv.symm_apply_apply] using hc
   have ht := congrArg τ hi
-  simpa only [Equiv.apply_symm_apply] using ht.symm
+  simpa only [Equiv.apply_symm_apply] using congrArg Fin.val ht.symm
 
 private lemma cycle_sign : Equiv.Perm.sign cycleShuffle = (1 : ℤˣ) := by
   rw [cycleShuffle, map_mul, Equiv.Perm.sign_swap (by decide),
@@ -311,9 +324,12 @@ private lemma cycle_sign : Equiv.Perm.sign cycleShuffle = (1 : ℤˣ) := by
 
 private def readTriple (w : Fin 3 → G) (g : G) :
     ((Fin 3 → G) →₀ MonoidAlgebra ℤ G) →+ ℤ :=
-  { toFun := fun f => (f w) g
-    map_zero' := rfl
-    map_add' := fun _ _ => rfl }
+  { toFun := fun f => (f w).coeff g
+    map_zero' := by
+      change (0 : G →₀ ℤ) g = 0
+      exact Finsupp.zero_apply
+    map_add' x y := by
+      rw [Finsupp.add_apply, MonoidAlgebra.coeff_add, Finsupp.add_apply] }
 
 private lemma shuffle12_cycle_coordinate :
     readTriple inverseWord (s * t)
@@ -343,11 +359,11 @@ private lemma shuffle12_cycle_coordinate :
       have hw : interleave a12 b12 σ ≠ inverseWord := by
         intro h
         exact hne (interleave12_injective (h.trans cycle_interleave.symm))
-      simp [readTriple, Finsupp.single_apply, hw]
+      simp [readTriple, Finsupp.single_apply, MonoidAlgebra.coeff_single, hw, Ne.symm hw]
     · intro hnot
       exact False.elim (hnot hm)
   rw [hsum, cycle_sign, cycle_interleave]
-  simp [readTriple, Finsupp.single_apply]
+  simp [readTriple, Finsupp.single_apply, MonoidAlgebra.coeff_single]
 
 example : cycleShuffle 0 = 2 ∧ cycleShuffle 1 = 0 ∧ cycleShuffle 2 = 1 :=
   cycle_images
