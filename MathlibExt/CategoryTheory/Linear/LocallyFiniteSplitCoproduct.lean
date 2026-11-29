@@ -54,7 +54,7 @@ theorem finiteSplitCoproductInverse_desc (F : ℕ → C) [HasCoproduct F] {X : C
     (hsum : (∑ j : Fin (N + 1), p j.val ≫ i j.val) = 𝟙 X) :
     finiteSplitCoproductInverse F p N ≫ Sigma.desc i = 𝟙 X := by
   rw [finiteSplitCoproductInverse, Preadditive.sum_comp]
-  simp only [Category.assoc, Sigma.ι_desc]
+  simp only [Category.assoc, Sigma.ι_comp_desc]
   exact hsum
 
 /-- The coproduct inverse identity from split orthogonal projections.
@@ -71,7 +71,7 @@ theorem desc_finiteSplitCoproductInverse (F : ℕ → C) [HasCoproduct F] {X : C
     Sigma.desc i ≫ finiteSplitCoproductInverse F p N = 𝟙 (∐ F) := by
   apply Sigma.hom_ext
   intro j
-  rw [Sigma.ι_desc_assoc, finiteSplitCoproductInverse, Preadditive.comp_sum]
+  rw [Sigma.ι_comp_desc_assoc, finiteSplitCoproductInverse, Preadditive.comp_sum]
   by_cases hj : j ≤ N
   · let j₀ : Fin (N + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
     rw [Finset.sum_eq_single j₀]

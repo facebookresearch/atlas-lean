@@ -12,7 +12,6 @@ module
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import MathlibExt.CategoryTheory.Linear.LocallyFiniteSplitCoproduct
 
 /-!
 # Degreewise finite splittings of complex coproducts

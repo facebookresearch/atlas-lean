@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Algebra.Algebra.NonUnitalIdeal
 public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.Algebra.Exact.Basic
 
 /-!
 # Linear decomposition along a split nonunital ideal
@@ -39,9 +40,9 @@ variable {k : Type u} [CommRing k] {A : Type v} [NonUnitalRing A] [Module k A]
 For `q : A → A/I` and a `k`-linear section `s`, the projection sends `a` to `a - s(q(a))`,
 which belongs to `I` because `q ∘ s = id`. -/
 def projection : A →ₗ[k] I.toSubmodule :=
-  (LinearMap.id - s.sectionMap.comp I.quotientLinearMap).codRestrict I.toSubmodule (fun a => by
+  (LinearMap.id - s.sectionMap.comp (Quotient.mkL I)).codRestrict I.toSubmodule (fun a => by
     apply (Submodule.Quotient.mk_eq_zero I.toSubmodule).mp
-    change I.quotientLinearMap (a - s.sectionMap (I.quotientLinearMap a)) = 0
+    change (Quotient.mkL I) (a - s.sectionMap ((Quotient.mkL I) a)) = 0
     rw [map_sub, s.quotient_section, sub_self])
 
 omit [I.IsTwoSided] in
@@ -50,7 +51,7 @@ omit [I.IsTwoSided] in
 The underlying element of `π(a) ∈ I` is `a - s(q(a))`. -/
 @[simp]
 theorem projection_val (a : A) :
-    (s.projection a : A) = a - s.sectionMap (I.quotientLinearMap a) := rfl
+    (s.projection a : A) = a - s.sectionMap ((Quotient.mkL I) a) := rfl
 
 omit [I.IsTwoSided] in
 /-- The split projection on the ideal.
@@ -60,7 +61,7 @@ For `x ∈ I`, applying the projection to its value in `A` returns `x`. -/
 theorem projection_subtype (x : I.toSubmodule) : s.projection x.val = x := by
   apply Subtype.ext
   rw [s.projection_val]
-  have hx : I.quotientLinearMap x.val = 0 :=
+  have hx : (Quotient.mkL I) x.val = 0 :=
     (Submodule.Quotient.mk_eq_zero I.toSubmodule).mpr x.property
   rw [hx, map_zero, sub_zero]
 
@@ -79,14 +80,14 @@ omit [I.IsTwoSided] in
 
 For every `a ∈ A`, the inclusion of `π(a)` plus `s(q(a))` equals `a`. -/
 theorem reconstruct (a : A) :
-    (s.projection a : A) + s.sectionMap (I.quotientLinearMap a) = a := by
+    (s.projection a : A) + s.sectionMap ((Quotient.mkL I) a) = a := by
   rw [s.projection_val, sub_add_cancel]
 
 /-- The component map of a split ideal sequence.
 
 The `k`-linear map `A → I × (A/I)` sends `a` to `(π(a), q(a))`. -/
 def toProduct : A →ₗ[k] I.toSubmodule × I.Quotient :=
-  s.projection.prod I.quotientLinearMap
+  s.projection.prod (Quotient.mkL I)
 
 /-- The reconstruction map of a split ideal sequence.
 
@@ -109,17 +110,9 @@ theorem fromProduct_apply (x : I.toSubmodule) (q : I.Quotient) :
 A `k`-linear section of `A → A/I` gives `I × (A/I) ≃ₗ[k] A`, with forward map `(x, y) ↦ x.val
 + s(y)` and inverse `a ↦ (π(a), q(a))`. -/
 def productEquiv : (I.toSubmodule × I.Quotient) ≃ₗ[k] A :=
-  { s.fromProduct with
-    invFun := s.toProduct
-    left_inv := fun ⟨x, q⟩ => by
-      apply Prod.ext
-      · change s.projection (x.val + s.sectionMap q) = x
-        rw [map_add, s.projection_subtype, s.projection_section, add_zero]
-      · change I.quotientLinearMap (x.val + s.sectionMap q) = q
-        have hx : I.quotientLinearMap x.val = 0 :=
-          (Submodule.Quotient.mk_eq_zero I.toSubmodule).mpr x.property
-        rw [map_add, hx, s.quotient_section, zero_add]
-    right_inv := fun a => s.reconstruct a }
+  ((Function.Exact.splitSurjectiveEquiv
+    (LinearMap.exact_subtype_mkQ I.toSubmodule) I.toSubmodule.injective_subtype)
+      ⟨s.sectionMap, s.section_spec⟩).1.symm
 
 omit [I.IsTwoSided] in
 /-- The forward formula for the split ideal equivalence.
@@ -135,6 +128,8 @@ omit [I.IsTwoSided] in
 The inverse product equivalence sends `a ∈ A` to `(π(a), q(a))`. -/
 @[simp]
 theorem productEquiv_symm_apply (a : A) :
-    s.productEquiv.symm a = (s.projection a, I.quotientLinearMap a) := rfl
+    s.productEquiv.symm a = (s.projection a, (Quotient.mkL I) a) := by
+  apply s.productEquiv.injective
+  rw [s.productEquiv.apply_symm_apply, s.productEquiv_apply, s.reconstruct]
 
 end NonUnitalSubalgebra.KSplit

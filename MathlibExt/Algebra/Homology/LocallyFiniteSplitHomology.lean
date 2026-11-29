@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.HomologyMapComponent
+public import MathlibExt.Algebra.Homology.CyclicComplexHomology
 public import MathlibExt.CategoryTheory.Linear.LocallyFiniteSplitCoproduct
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.Additive
@@ -53,6 +53,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (hsum : (∑ j : Fin (N + 1), (p j).f n ≫ (i j).f n) = 𝟙 (K.X n))
   [HasCoproduct (fun j : ℕ => (F j).homology n)]
 
+omit [HasCoproduct (fun j : ℕ => (F j).homology n)] in
 include hsum in
 /-- For complexes F_j,K of any common shape in an abelian
 category C, let i_j : F_j → K and p_j : K → F_j be chain maps.
@@ -68,7 +69,11 @@ theorem finiteSplitHomology_projector_sum :
       (fun j : Fin (N + 1) => p j.val ≫ i j.val) Finset.univ).trans
         ((Finset.sum_congr rfl (fun j _ => by
           exact HomologicalComplex.comp_f (p j.val) (i j.val) n)).trans hsum)
-  have hhom := homologyMap_eq_id_of_component n s hs
+  have hhom : homologyMap s n = 𝟙 (K.homology n) := by
+    calc
+      _ = homologyMap (𝟙 K) n :=
+        homologyMap_eq_of_iCycles_comp (by rw [hs, HomologicalComplex.id_f])
+      _ = _ := homologyMap_id n
   simp_rw [← homologyMap_comp]
   change (∑ j : Fin (N + 1), (homologyFunctor C c n).map (p j.val ≫ i j.val)) = _
   rw [← Functor.map_sum]
@@ -92,7 +97,7 @@ def finiteSplitHomologyCoproductIso : (∐ (fun j : ℕ => (F j).homology n)) �
       rw [← homologyMap_comp, hcross j k hjk, homologyMap_zero])
     (by
       intro j hj
-      exact homologyMap_eq_zero_of_component n (p j) (hsupport j hj))
+      exact homologyMap_eq_zero_of_f_eq_zero (p j) n (hsupport j hj))
     (finiteSplitHomology_projector_sum K F i p n N hsum)
 
 include hsplit hcross hsupport hsum in
