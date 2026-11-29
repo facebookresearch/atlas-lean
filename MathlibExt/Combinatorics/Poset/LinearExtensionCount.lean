@@ -24,7 +24,7 @@ public import Mathlib.Order.Preorder.Finite
 Linear extensions of a finite poset, and their analogue with ties: the strictly monotone
 surjections `σ : α → {0, …, z - 1}`, which rank the elements in `z` levels so that every element
 lies strictly above the elements below it. For `z` the number of elements these are exactly the
-linear extensions (`strictSurjections_card`).
+linear extensions (`strictSurjections_card_eq_linearExtensions`).
 
 Removing the elements of rank `0` peels a nonempty set of minimal elements off a finite poset
 (`card_strictSurjections_succ_eq_sum_minimal`, and over all numbers of ranks together
@@ -76,7 +76,7 @@ theorem mem_strictSurjections [Preorder α] {z : ℕ} (σ : α → Fin z) :
 finite poset with $n$ elements. A map $\sigma : \alpha \to \{0, 1, \dots, n-1\}$ is a linear
 extension of $\alpha$ (bijective and monotone) if and only if it is surjective and strictly
 monotone. -/
-theorem strictSurjections_card [PartialOrder α] :
+theorem strictSurjections_card_eq_linearExtensions [PartialOrder α] :
     strictSurjections α (Fintype.card α) = linearExtensions α := by
   ext σ
   rw [mem_strictSurjections, mem_linearExtensions]
@@ -88,9 +88,9 @@ theorem strictSurjections_card [PartialOrder α] :
   · rintro ⟨hb, hm⟩
     exact ⟨hb.2, hm.strictMono_of_injective hb.1⟩
 
-/-- **No surjection onto more ranks than elements.** Let $\alpha$ be a finite poset with $n$
-elements and let $z > n$. Then there is no surjective (in particular no strictly monotone
-surjective) map $\alpha \to \{0, 1, \dots, z-1\}$. -/
+/-- **No strictly monotone surjection onto more ranks than elements.** Let $\alpha$ be a finite
+poset with $n$ elements and let $z > n$. Then there is no strictly monotone surjective map
+$\alpha \to \{0, 1, \dots, z-1\}$, since there is no surjective map at all. -/
 theorem card_strictSurjections_eq_zero [Preorder α] {z : ℕ} (hz : Fintype.card α < z) :
     #(strictSurjections α z) = 0 := by
   rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
@@ -104,7 +104,7 @@ number of ranks equal to the number of elements. -/
 theorem card_strictSurjections_of_card_eq [PartialOrder α] {z : ℕ} (hz : Fintype.card α = z) :
     #(strictSurjections α z) = #(linearExtensions α) := by
   subst hz
-  rw [strictSurjections_card]
+  rw [strictSurjections_card_eq_linearExtensions]
 
 end StrictSurjections
 
@@ -140,9 +140,13 @@ theorem mem_minimalElements {P : Type*} [PartialOrder P] (A : Finset P) (x : P) 
   classical
   simp only [minimalElements, Finset.mem_filter]
 
+/-- **The minimal elements of a finite set lie in it.** For a finite subset $A$ of a partially
+ordered set, the set of minimal elements of $A$ is a subset of $A$. -/
 theorem minimalElements_subset {P : Type*} [PartialOrder P] (A : Finset P) :
     minimalElements A ⊆ A := fun x hx => ((mem_minimalElements A x).1 hx).1
 
+/-- **The maximal elements of a finite set lie in it.** For a finite subset $A$ of a partially
+ordered set, the set of maximal elements of $A$ is a subset of $A$. -/
 theorem maximalElements_subset {P : Type*} [PartialOrder P] (A : Finset P) :
     maximalElements A ⊆ A := fun x hx => ((mem_maximalElements A x).1 hx).1
 
@@ -388,7 +392,8 @@ theorem card_linearExtensions_eq_sum_maximal (s : Finset β) (hs : s.Nonempty) :
 finite subset of a partially ordered set. The number of strictly monotone surjections of $s$ onto
 $\{0, 1, \dots, z-1\}$, summed over all $z \le |s|$, equals the sum, over the nonempty sets $E$
 of minimal elements of $s$, of the same number for $s \setminus E$, summed over all
-$z \le |s \setminus E|$ (there are none onto more ranks than elements). -/
+$z \le |s \setminus E|$ (there are none onto more ranks than elements, by
+`FinPoset.card_strictSurjections_eq_zero`). -/
 theorem sum_card_strictSurjections_eq_sum_minimal (s : Finset β) (hs : s.Nonempty) :
     ∑ z ∈ range (#s + 1), #(strictSurjections s z) =
       ∑ E ∈ (minimalElements s).powerset with E.Nonempty,
