@@ -140,8 +140,8 @@ private theorem choose_ratio {n r : ℕ} (hn : 2 ≤ n) (hr : 2 ≤ r) (hrn : r 
 by `Fin n`, and let `E` contain their unordered crossing pairs, with distinct labels in each pair.
 The identity uses only these pairs, so it also holds for any such `E` without requiring a geometric
 realization. In a uniformly random rearrangement of the labels, `kᵣ` counts the pairs in `E` with
-both labels among the first `r ≤ n` entries. A prefix of length less than two has no crossings, so
-its expected count is zero. For `2 ≤ r ≤ n`, the finite expectation of `kᵣ`, read in `ℝ`, is both
+both labels among the first `r ≤ n` entries. For `r < 2`, the expected count is zero. For
+`2 ≤ r ≤ n`, the finite expectation of `kᵣ`, read in `ℝ`, is both
 `|E| * choose (n - 2) (r - 2) / choose n r` and `|E| * (r * (r - 1) / (n * (n - 1)))`.
 
 Source: Bernd Gärtner and Michael Hoffmann, *Computational Geometry*, Chapter 10,
