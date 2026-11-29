@@ -28,7 +28,7 @@ that the observer cannot distinguish termination or running time.
 
 ## References
 
-* Dennis Volpano, Geoffrey Smith, and Cynthia Irvine, *A Sound Type System for Secure Flow
+* Dennis Volpano, Cynthia Irvine, and Geoffrey Smith, *A Sound Type System for Secure Flow
   Analysis*, Journal of Computer Security 4(2–3):167–187, 1996, §3.1, Figures 2–3,
   Lemmas 4.1–4.2, 6.3–6.4 and Theorem 6.8. The typing rules and soundness argument here
   use the fixed-location IMP fragment in place of the paper's block-structured language.
@@ -149,7 +149,7 @@ of a memory on $D$; the typing uses only locations in $D$. Let $\tau \in SC$ be 
 class. If $c$ has command class $k$ under $\Gamma : D \to SC$, both IMP runs of $c$ from
 $s$ and $t$ terminate, and $s$ and $t$ agree on every location in $D$ of class at most $\tau$,
 then their final stores agree on every such location. This is the fixed-location IMP form
-of Volpano, Smith and Irvine, *A Sound Type System for Secure Flow Analysis*, Theorem 6.8;
+of Volpano, Irvine and Smith, *A Sound Type System for Secure Flow Analysis*, Theorem 6.8;
 it does not compare divergence or running time. -/
 theorem poset_termination_insensitive_noninterference {c : IMP.Cmd}
     (hc : PosetCmdSecure Γ k c) (hs : IMP.BigStep c s s') (ht : IMP.BigStep c t t')
