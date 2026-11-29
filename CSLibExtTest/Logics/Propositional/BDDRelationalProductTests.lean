@@ -91,7 +91,7 @@ example :
     rw [h 1 (by simp), h 2 (by simp)]
   have htf := isROBDD_ofProposition (x ∧ p : Proposition Nat)
   have htg := isROBDD_ofProposition (p ∧ q : Proposition Nat)
-  have h := relational_product_spec [0] [1, 2] (by simp) htf.orderedFrom htg.orderedFrom hf hg
+  have h := relational_product_spec [0] [1, 2] (by simp) hf hg
   refine ⟨(h.1 _).mpr ⟨fun _ ↦ true, ?_, ?_, ?_⟩, (h.2 htf htg).1⟩
   · simp
   · simp [eval_ofProposition, x, p]
