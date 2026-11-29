@@ -36,6 +36,7 @@ public section
 set_option autoImplicit false
 
 open Polynomial
+open scoped IsMulCommutative
 
 namespace minpoly
 
@@ -100,8 +101,9 @@ variable {F L V : Type*} [Field F] [Field L] [IsAlgClosed L] [Algebra F L]
   [AddCommGroup V] [Module F V] [FiniteDimensional F V]
 
 omit [IsAlgClosed L] in
-/-- An eigenvalue of the `L`-linear extension `L ⊗[F] V → L ⊗[F] V` of an endomorphism `T` of a
-finite-dimensional `F`-vector space `V` is a root of the minimal polynomial of `T` over `F`. -/
+/-- **Eigenvalues of a base change are roots of the minimal polynomial.** Let `F ⊆ L` be fields and
+`T` an endomorphism of a finite-dimensional `F`-vector space `V`. Every eigenvalue of the `L`-linear
+extension `L ⊗[F] V → L ⊗[F] V` of `T` is a root of the minimal polynomial of `T` over `F`. -/
 theorem aeval_minpoly_eq_zero_of_hasEigenvalue_baseChange (T : Module.End F V) {μ : L}
     (hμ : Module.End.HasEigenvalue (T.baseChange L) μ) : aeval μ (minpoly F T) = 0 := by
   rw [Module.End.hasEigenvalue_iff_isRoot] at hμ
@@ -115,6 +117,7 @@ theorem aeval_minpoly_eq_zero_of_hasEigenvalue_baseChange (T : Module.End F V) {
   simp only [eval_mul, hμ.eq_zero, zero_mul, eval_map_algebraMap] at this
   exact this
 
+variable (L) in
 /-- **Eigenvalues of commuting endomorphisms lie in one finite extension.** Let `V` be a
 finite-dimensional vector space over a field `F`, `L` an algebraically closed field containing `F`,
 and `(T i)_{i ∈ ι}` a family, possibly infinite, of pairwise commuting endomorphisms of `V`. Then
@@ -131,15 +134,8 @@ theorem exists_finiteDimensional_intermediateField_hasEigenvalue_mem {ι : Type*
       ∀ i (μ : L), Module.End.HasEigenvalue ((T i).baseChange L) μ → μ ∈ K := by
   classical
   set A : Subalgebra F (Module.End F V) := Algebra.adjoin F (Set.range T)
-  have hcomm : ∀ x ∈ A, ∀ y ∈ A, Commute x y := by
-    intro x hx y hy
-    refine Algebra.commute_of_mem_adjoin_of_forall_mem_commute hy fun b hb => ?_
-    refine (Algebra.commute_of_mem_adjoin_of_forall_mem_commute hx fun c hc => ?_).symm
-    obtain ⟨i, rfl⟩ := hb
-    obtain ⟨j, rfl⟩ := hc
-    exact hT i j
-  let _ : CommRing A :=
-    { (inferInstance : Ring A) with mul_comm := fun x y => Subtype.ext (hcomm _ x.2 _ y.2).eq }
+  have : IsMulCommutative A :=
+    Algebra.isMulCommutative_adjoin F (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ -; exact hT i j)
   let b := Module.finBasis F A
   set S : Set L := ⋃ j, (minpoly F (b j)).rootSet L
   have hSfin : S.Finite := Set.finite_iUnion fun j => rootSet_finite _ _

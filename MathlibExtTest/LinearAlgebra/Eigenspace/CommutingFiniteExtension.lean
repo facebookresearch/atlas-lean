@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.LinearAlgebra.Eigenspace.CommutingRationalEigenvalues
+public import MathlibExt.LinearAlgebra.Eigenspace.CommutingFiniteExtension
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 -- An infinite commuting family of rational endomorphisms: all eigenvalues over `ℂ` lie in one
@@ -17,7 +17,7 @@ example {V : Type*} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
     (T : ℕ → Module.End ℚ V) (hT : ∀ i j, Commute (T i) (T j)) :
     ∃ K : IntermediateField ℚ ℂ, FiniteDimensional ℚ K ∧
       ∀ i (μ : ℂ), Module.End.HasEigenvalue ((T i).baseChange ℂ) μ → μ ∈ K :=
-  Module.End.exists_finiteDimensional_intermediateField_hasEigenvalue_mem T hT
+  Module.End.exists_finiteDimensional_intermediateField_hasEigenvalue_mem ℂ T hT
 
 -- A complex root of the minimal polynomial of an element of a finite-dimensional commutative
 -- `ℚ`-algebra is the value of a `ℚ`-algebra homomorphism into `ℂ`.
