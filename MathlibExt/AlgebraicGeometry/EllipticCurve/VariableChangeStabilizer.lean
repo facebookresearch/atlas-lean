@@ -18,18 +18,21 @@ Let `W` be a Weierstrass curve over a field `F`. The variable changes `C = (u, r
 act on Weierstrass curves (`C • W`), and those with `C • W = W` form the stabilizer subgroup
 `MulAction.stabilizer (VariableChange F) W`. This file shows:
 
-* `WeierstrassCurve.stabilizerAddEquiv`: each `C` in the stabilizer acts on the points of `W` as
-  an additive automorphism, fixing the point at infinity and sending an affine point `(x, y)` to
-  `(u² x + r, u³ y + u² s x + t)` (`WeierstrassCurve.stabilizerAddEquiv_some`); it is the additive
-  equivalence `WeierstrassCurve.Affine.Point.variableChangeAddEquiv` of `C • W = W` with `W`,
-  composed with `WeierstrassCurve.pointAddEquivOfEq`;
-* `WeierstrassCurve.negVariableChange`: the variable change `C₋ = (-1, 0, -a₁, -a₃)` lies in the
-  stabilizer (`WeierstrassCurve.negVariableChange_mem_stabilizer`), and it acts on the points of
-  `W` as negation (`WeierstrassCurve.stabilizerAddEquiv_negVariableChange`).
+* `WeierstrassCurve.stabilizerAddEquiv`: each `C` in the stabilizer induces an additive
+  automorphism of the group `W(F)` of nonsingular `F`-points of `W` (the point at infinity
+  included), which fixes the point at infinity and sends a nonsingular affine point `(x, y)` to
+  `(u² x + r, u³ y + u² s x + t)` (`WeierstrassCurve.stabilizerAddEquiv_some`); it is the
+  additive equivalence `WeierstrassCurve.Affine.Point.variableChangeAddEquiv` of `C • W = W` with
+  `W`, composed with `WeierstrassCurve.pointAddEquivOfEq`;
+* `WeierstrassCurve.negVariableChange`: over any commutative ring, the variable change
+  `C₋ = (-1, 0, -a₁, -a₃)` fixes `W` (`WeierstrassCurve.negVariableChange_smul`); over a field, the
+  automorphism of `W(F)` it induces is negation
+  (`WeierstrassCurve.stabilizerAddEquiv_negVariableChange`).
 
-So the variable changes fixing `W` act on its group of points by automorphisms, and this action
-contains `[-1]`. That every automorphism of an elliptic curve fixing the origin arises this way is
-not proved here.
+No identity or composition law for `C ↦ stabilizerAddEquiv W C` is proved here (by
+`VariableChange.mapAffineCoordinates_mul`, composition would be a right action), and that every
+automorphism of an elliptic curve fixing the origin arises from a variable change is not proved
+here either.
 
 ## References
 
@@ -38,7 +41,8 @@ not proved here.
   transformation formulas for `u, r, s, t`).
 * S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0, Chapter 9,
   <https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch9.pdf>, Example 9.4.2 (`P ↦ -P` is an
-  automorphism that is not the identity map).
+  automorphism of the curve that is not the identity map; on the group of `F`-points it can act
+  trivially).
 -/
 
 @[expose] public section
@@ -51,10 +55,11 @@ open VariableChange
 
 variable (W : WeierstrassCurve F) [DecidableEq F]
 
-/-- **A variable change fixing a Weierstrass curve acts on its points.** For a Weierstrass curve
-`W` over a field `F` and a variable change `C = (u, r, s, t)` in the stabilizer of `W`, that is,
-with `C • W = W`, the additive automorphism of the points of `W` that fixes the point at infinity
-and sends an affine point `(x, y)` to `(u² x + r, u³ y + u² s x + t)`
+/-- **The automorphism of the points induced by a variable change fixing the curve.** For a
+Weierstrass curve `W` over a field `F` and a variable change `C = (u, r, s, t)` in the stabilizer
+of `W`, that is, with `C • W = W`, the additive automorphism of the group of nonsingular
+`F`-points of `W` (the point at infinity included) that fixes the point at infinity and sends a
+nonsingular affine point `(x, y)` to `(u² x + r, u³ y + u² s x + t)`
 (`WeierstrassCurve.stabilizerAddEquiv_some`): the additive equivalence
 `WeierstrassCurve.Affine.Point.variableChangeAddEquiv` of the points of `C • W = W` with those
 of `W`. -/
@@ -79,15 +84,19 @@ theorem stabilizerAddEquiv_some (C : MulAction.stabilizer (VariableChange F) W) 
     Affine.Point.variableChangeAddEquiv_some]
   rfl
 
-/-- The variable change `C₋ = (-1, 0, -a₁, -a₃)` of a Weierstrass curve
-`y² + a₁ x y + a₃ y = x³ + a₂ x² + a₄ x + a₆`. -/
-def negVariableChange : VariableChange F :=
-  ⟨-1, 0, -W.a₁, -W.a₃⟩
+section CommRing
 
-omit [DecidableEq F] in
-/-- `C₋ = (-1, 0, -a₁, -a₃)` fixes `W`. -/
-theorem negVariableChange_smul : negVariableChange W • W = W := by
-  have hu : ((negVariableChange W).u⁻¹ : Fˣ) = -1 := by simp [negVariableChange]
+variable {R : Type*} [CommRing R] (V : WeierstrassCurve R)
+
+/-- The variable change `C₋ = (-1, 0, -a₁, -a₃)` of a Weierstrass curve
+`y² + a₁ x y + a₃ y = x³ + a₂ x² + a₄ x + a₆` over a commutative ring. -/
+def negVariableChange : VariableChange R :=
+  ⟨-1, 0, -V.a₁, -V.a₃⟩
+
+/-- Over a commutative ring, the variable change `C₋ = (-1, 0, -a₁, -a₃)` fixes the Weierstrass
+curve `y² + a₁ x y + a₃ y = x³ + a₂ x² + a₄ x + a₆`. -/
+theorem negVariableChange_smul : negVariableChange V • V = V := by
+  have hu : ((negVariableChange V).u⁻¹ : Rˣ) = -1 := by simp [negVariableChange]
   ext
   · rw [variableChange_a₁, hu]; simp [negVariableChange]; ring
   · rw [variableChange_a₂, hu]; simp [negVariableChange]; ring
@@ -95,20 +104,18 @@ theorem negVariableChange_smul : negVariableChange W • W = W := by
   · rw [variableChange_a₄, hu]; simp [negVariableChange]; ring
   · rw [variableChange_a₆, hu]; simp [negVariableChange]; ring
 
-omit [DecidableEq F] in
-/-- `C₋ = (-1, 0, -a₁, -a₃)` lies in the stabilizer of `W`. -/
+/-- Over a commutative ring, `C₋ = (-1, 0, -a₁, -a₃)` lies in the stabilizer of the Weierstrass
+curve. -/
 theorem negVariableChange_mem_stabilizer :
-    negVariableChange W ∈ MulAction.stabilizer (VariableChange F) W :=
-  MulAction.mem_stabilizer_iff.mpr (negVariableChange_smul W)
+    negVariableChange V ∈ MulAction.stabilizer (VariableChange R) V :=
+  MulAction.mem_stabilizer_iff.mpr (negVariableChange_smul V)
 
-/-- **Variable changes fixing a Weierstrass curve.** Let `W : y² + a₁ x y + a₃ y = x³ + a₂ x² + a₄ x
-+ a₆` be a Weierstrass curve over a field `F`. The variable changes `C = (u, r, s, t)` with
-`C • W = W` form the stabilizer subgroup `MulAction.stabilizer (VariableChange F) W` of the group
-of variable changes; each of its elements acts on the points of `W` as an additive automorphism
-fixing the point at infinity and sending an affine point `(x, y)` to `(u² x + r, u³ y + u² s x + t)`
-(`WeierstrassCurve.stabilizerAddEquiv`, `WeierstrassCurve.stabilizerAddEquiv_some`). The variable
-change `C₋ = (-1, 0, -a₁, -a₃)` lies in the stabilizer and acts on the points as negation
-`P ↦ -P`, which sends `(x, y)` to `(x, -y - a₁ x - a₃)`. -/
+end CommRing
+
+/-- **The variable change `(-1, 0, -a₁, -a₃)` induces negation.** For a Weierstrass curve
+`W : y² + a₁ x y + a₃ y = x³ + a₂ x² + a₄ x + a₆` over a field `F`, the automorphism induced by
+`(-1, 0, -a₁, -a₃)` on its group of nonsingular `F`-points is negation `P ↦ -P`, which sends a
+nonsingular affine point `(x, y)` to `(x, -y - a₁ x - a₃)`. -/
 theorem stabilizerAddEquiv_negVariableChange :
     stabilizerAddEquiv W ⟨negVariableChange W, negVariableChange_mem_stabilizer W⟩ =
       AddEquiv.neg W.toAffine.Point := by
