@@ -57,7 +57,7 @@ noncomputable def expenditure {ι : Type*} [Fintype ι] (u : (ι → ℝ) → �
     (X : Set (ι → ℝ)) (p : ι → ℝ) (ubar : ℝ) : ℝ :=
   sInf ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x})
 
-/-- **Expenditure at a minimizing bundle.** If `x ∈ X` reaches `ubar` and costs no more at `p`
+/- **Expenditure at a minimizing bundle.** If `x ∈ X` reaches `ubar` and costs no more at `p`
 than any other bundle in `X` reaching `ubar`, then `expenditure u X p ubar` equals `p ⬝ᵥ x`.
 No separate feasibility or boundedness hypothesis is needed: the minimizing bundle supplies both. -/
 theorem expenditure_eq_of_minimizer {ι : Type*} [Fintype ι] {u : (ι → ℝ) → ℝ}
