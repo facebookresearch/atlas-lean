@@ -329,8 +329,10 @@ theorem generatedSemigroup_le_generatedMonoid :
     T.generatedSemigroup ≤ T.generatedMonoid.toSubsemigroup :=
   (T.generatedSemigroup_le_iff _).mpr fun q => (T.generatedMonoid_le_iff _).mp le_rfl q
 
-/-- **Totality of generated actions.** In a complete table every product in the generated
-monoid, hence also every product in the generated semigroup, is defined on every finite word. -/
+/-- **Totality in the generated monoid.** In a complete table, every element of the generated
+monoid is defined on every finite word.
+
+By `generatedSemigroup_le_generatedMonoid`, this also applies to the generated semigroup. -/
 theorem generatedMonoid_apply_ne_none (h : T.transition.Complete)
     {f : Function.End (Option (List A))} (hf : f ∈ T.generatedMonoid) (w : List A) :
     f (some w) ≠ none := by
