@@ -50,8 +50,7 @@ for `SL(2, ℤ) ⧸ Γ`. -/
 public noncomputable def gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) : Set ℍ :=
   ⋃ q : SL(2, ℤ) ⧸ Γ, (Quotient.out q)⁻¹ • 𝒟
 
-/-- `SL(2, ℤ)` preserves the hyperbolic measure on `ℍ`: `volume (γ • s) = volume s`. -/
-theorem ModularGroup.volume_smul (γ : SL(2, ℤ)) (s : Set ℍ) :
+private theorem volume_smul_sl2z (γ : SL(2, ℤ)) (s : Set ℍ) :
     volume (γ • s) = volume s := by
   have h : γ • s = (Matrix.SpecialLinearGroup.mapGL ℝ γ) • s := by
     ext z
@@ -115,43 +114,19 @@ theorem ModularGroup.measurableSet_smul_fd (γ : SL(2, ℤ)) :
     MeasurableSet (γ • (𝒟 : Set ℍ)) :=
   (ModularGroup.isClosed_fd.smul γ).measurableSet
 
-/-- The action of `γ ∈ SL(2, ℤ)` on `ℍ` preserves the hyperbolic measure. -/
-theorem ModularGroup.measurePreserving_smul (γ : SL(2, ℤ)) :
-    MeasurePreserving (fun w : ℍ => γ • w) volume volume := by
-  have hemb : MeasurableEmbedding (fun w : ℍ => γ • w) :=
-    (Homeomorph.smul γ (α := ℍ)).measurableEmbedding
-  exact ⟨hemb.measurable, by
-    ext s hs
-    rw [Measure.map_apply hemb.measurable hs, Set.preimage_smul,
-      ModularGroup.volume_smul]⟩
+/-- The hyperbolic measure on `ℍ` is invariant under `SL(2, ℤ)`. -/
+instance ModularGroup.instSMulInvariantMeasure : SMulInvariantMeasure SL(2, ℤ) ℍ volume :=
+  ⟨fun γ _ _ => by
+    rw [Set.preimage_smul]
+    exact volume_smul_sl2z γ⁻¹ _⟩
 
 /-- The integral over a translate `γ • 𝒟` is the integral over `𝒟` of the translated integrand. -/
 theorem ModularGroup.setIntegral_smul_fd {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (γ : SL(2, ℤ)) (f : ℍ → E) :
     ∫ u in γ • (𝒟 : Set ℍ), f u = ∫ w in (𝒟 : Set ℍ), f (γ • w) := by
   rw [← Set.image_smul]
-  exact (ModularGroup.measurePreserving_smul γ).setIntegral_image_emb
+  exact (measurePreserving_smul γ volume).setIntegral_image_emb
     (Homeomorph.smul γ (α := ℍ)).measurableEmbedding f _
-
-/-- `SL(2, ℤ)` acts on `ℍ` by measurable maps. -/
-instance ModularGroup.instMeasurableConstSMul : MeasurableConstSMul SL(2, ℤ) ℍ :=
-  ContinuousConstSMul.toMeasurableConstSMul
-
-/-- The hyperbolic measure on `ℍ` is invariant under `SL(2, ℤ)`. -/
-instance ModularGroup.instSMulInvariantMeasure : SMulInvariantMeasure SL(2, ℤ) ℍ volume :=
-  ⟨fun γ _ _ => by
-    rw [Set.preimage_smul]
-    exact ModularGroup.volume_smul γ⁻¹ _⟩
-
-/-- A subgroup of `SL(2, ℤ)` acts on `ℍ` by measurable maps. -/
-instance ModularGroup.instMeasurableConstSMulSubgroup (Γ : Subgroup SL(2, ℤ)) :
-    MeasurableConstSMul Γ ℍ :=
-  ⟨fun γ => measurable_const_smul (γ : SL(2, ℤ))⟩
-
-/-- The hyperbolic measure on `ℍ` is invariant under every subgroup of `SL(2, ℤ)`. -/
-instance ModularGroup.instSMulInvariantMeasureSubgroup (Γ : Subgroup SL(2, ℤ)) :
-    SMulInvariantMeasure Γ ℍ volume :=
-  ⟨fun γ _ hs => SMulInvariantMeasure.measure_preimage_smul (γ : SL(2, ℤ)) hs⟩
 
 /-- **The translates of `𝒟` cover `ℍ`.** Every point of the upper half-plane has a translate under
 `SL(2, ℤ)` in the standard fundamental domain `𝒟` (`ModularGroup.exists_smul_mem_fd`). -/
@@ -163,8 +138,8 @@ theorem ModularGroup.iUnion_smul_fd : ⋃ g : SL(2, ℤ), g • (𝒟 : Set ℍ)
 /-- **Distinct translates of `𝒟` are almost everywhere disjoint.** For `g ∈ SL(2, ℤ)` with `g ≠ 1`
 and `g ≠ -1`, the translate `g • 𝒟` meets `𝒟` only in the boundary `𝒟 \ 𝒟ᵒ`, a null set for the
 hyperbolic measure: a point of the interior `𝒟ᵒ` whose translate by `g⁻¹` lies in `𝒟` forces
-`g = ± 1` (`ModularGroup.eq_one_or_neg_one_of_mem_fdo_mem_fd`). The elements `± 1` act trivially, so
-`𝒟` is a fundamental domain for `SL(2, ℤ) / {± 1}`. -/
+`g = ± 1` (`ModularGroup.eq_one_or_neg_one_of_mem_fdo_mem_fd`). Both exclusions are necessary
+because `1` and `-1` act trivially. -/
 theorem ModularGroup.aedisjoint_smul_fd {g : SL(2, ℤ)} (h1 : g ≠ 1) (h2 : g ≠ -1) :
     AEDisjoint volume (g • (𝒟 : Set ℍ)) 𝒟 := by
   refine measure_mono_null ?_ ModularGroup.volume_fd_diff_fdo
@@ -199,7 +174,7 @@ private theorem aedisjoint_tiles {Γ : Subgroup SL(2, ℤ)}
   have h1 : a * b⁻¹ ≠ 1 := hne 1 Γ.one_mem (Subgroup.one_mem _)
   have h2 : a * b⁻¹ ≠ -1 := hne (-1) hΓ (by
     rw [Subgroup.mem_center_iff]; intro g; simp)
-  rw [AEDisjoint, hset, ModularGroup.volume_smul]
+  rw [AEDisjoint, hset, measure_smul]
   exact ModularGroup.aedisjoint_smul_fd h1 h2
 
 /-- Unfolding the integral over the fundamental set of a finite-index

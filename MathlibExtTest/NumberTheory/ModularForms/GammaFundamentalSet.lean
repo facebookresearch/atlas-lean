@@ -49,6 +49,14 @@ example : AEDisjoint volume (ModularGroup.S • (ModularGroup.fd : Set ℍ)) Mod
     have := congrArg (fun g : SL(2, ℤ) => (g : Matrix (Fin 2) (Fin 2) ℤ) 0 1) h
     simp [ModularGroup.S] at this
 
--- The hyperbolic measure is invariant under `SL(2, ℤ)` and under its subgroups.
+-- The hyperbolic measure is invariant under `SL(2, ℤ)` and under its subgroups, which act by
+-- measurable maps; Mathlib infers the measurability and the subgroup instances.
 example : SMulInvariantMeasure SL(2, ℤ) ℍ volume := inferInstance
 example (Γ : Subgroup SL(2, ℤ)) : SMulInvariantMeasure Γ ℍ volume := inferInstance
+example : MeasurableConstSMul SL(2, ℤ) ℍ := inferInstance
+example (Γ : Subgroup SL(2, ℤ)) : MeasurableConstSMul Γ ℍ := inferInstance
+
+-- The generic theorems give the measure-preserving action.
+example (γ : SL(2, ℤ)) : MeasurePreserving (fun w : ℍ => γ • w) volume volume :=
+  measurePreserving_smul γ volume
+example (γ : SL(2, ℤ)) (s : Set ℍ) : volume (γ • s) = volume s := measure_smul volume γ s
