@@ -32,5 +32,5 @@ Hydrostatic equilibrium is equivalent to $r^2\rho^{-1}\,dP/dr = -Gm$; differenti
 
 ## Sources
 
-- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), Section 4.1, Eqs. (4.1)–(4.7) and (4.11).
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), Section 4.1, Eqs. (4.1)–(4.7) (the equation) and Eq. (4.12) (the mass formula).
 - MIT OpenCourseWare, 8.284 *Modern Astrophysics*, Spring 2006, [readings by session](https://ocw.mit.edu/courses/8-284-modern-astrophysics-spring-2006/pages/readings/), sessions 9 (polytropic stars) and 11 (application of the Lane–Emden solution).

@@ -18,7 +18,7 @@ Each function solves the equation on its interval of positivity and satisfies bo
 
 ## Proof depends on
 
-None.
+- [Uniqueness of the regular central solution in the Lane–Emden first-zero theorem](lane-emden-first-zero-below-index-five.md): identifies each checked formula with $\theta_n$ throughout its interval of positivity.
 
 ## Expansion
 

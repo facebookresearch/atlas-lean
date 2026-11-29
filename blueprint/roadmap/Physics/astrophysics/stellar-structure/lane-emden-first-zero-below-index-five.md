@@ -13,8 +13,8 @@ understood through the equivalent integral equation $\theta(\xi) = 1 - \int_0^\x
 **Theorem.**
 
 1. For every $n \ge 0$ there is a unique solution on a maximal interval $[0, \xi_1)$ on which $\theta > 0$; it is strictly decreasing there, with $\theta(\xi) = 1 - \xi^2/6 + n\xi^4/120 + O(\xi^6)$.
-2. If $0 \le n < 5$, then $\xi_1 < \infty$, $\theta(\xi) \to 0$ as $\xi \to \xi_1$, and $\omega_n := -\xi_1^2\theta'(\xi_1) > 0$.
-3. If $n = 5$, $\xi_1 = \infty$ (the closed form $(1 + \xi^2/3)^{-1/2}$).
+2. If $0 \le n < 5$, then $\xi_1 < \infty$ and $\theta(\xi)\to0$ as $\xi\uparrow\xi_1$. Its one-sided derivative has a finite strictly negative limit, so $\omega_n:=-\xi_1^2\theta'(\xi_1^-)>0$.
+3. If $n=5$, the regular solution stays positive for every finite $\xi$, so $\xi_1=\infty$.
 
 Part 2 is what defines the radius $R = \alpha\xi_1$ and the mass constant $\omega_n$ used in the [polytropic mass–radius relation](polytrope-mass-radius-relation.md); numerical values for $n = 1.5$ and $n = 3$ come from integrating the problem.
 
@@ -25,17 +25,16 @@ Part 2 is what defines the radius $R = \alpha\xi_1$ and the mass constant $\omeg
 ## Proof depends on
 
 - [Lane–Emden equation of a polytropic star](lane-emden-equation.md)
+- [Subcritical Hénon–Lane–Emden nonexistence off the origin](../../../Analysis/partial-differential-equations/elliptic-rigidity-extrema-and-inverse-problems/subcritical-henon-lane-emden-nonexistence.md): use its unweighted three-dimensional case for $0<n<5$.
 
 ## Expansion
 
-This node needs pages that state:
+A formalization needs the following steps:
 
-1. **Local existence and uniqueness at the singular point.** A contraction-mapping argument for the integral equation on $[0, \delta]$ (the kernel $s(1 - s/\xi)$ is bounded by $\xi$), giving a $C^2$ solution with the stated series, and continuation by standard ODE theory while $\theta > 0$.
-2. **Monotonicity.** From $(\xi^2\theta')' = -\xi^2\theta^n < 0$, $\theta' < 0$ for $\xi > 0$.
-3. **Finite zero for $n < 5$.** A Pohozaev-type identity, or the Emden–Fowler transformation $\theta = \xi^{-2/(n - 1)}w(\ln\xi)$ for $1 < n < 5$ with an energy argument, shows that a positive solution on $[0, \infty)$ is impossible; the cases $n \le 1$ follow by comparison with the closed forms for $n = 0$ and $n = 1$.
-4. **Negative slope at the zero.** Uniqueness for the regular ODE at $\xi_1 > 0$ rules out $\theta'(\xi_1) = 0$.
-
-A good expansion splits these into a local-existence page, a monotonicity lemma and the finite-zero theorem.
+1. **Regular centre and continuation.** Obtain local uniqueness and the central series from the integral equation near $\theta=1$. Away from the centre continue the solution while it stays positive. At a finite positive endpoint, a positive limiting value would allow continuation by the regular ODE.
+2. **Monotonicity and surface slope.** The integral identity $-\xi^2\theta'(\xi)=\int_0^\xi s^2\theta(s)^n\,ds$ makes the slope negative on the positive interval. At a finite first zero the integral has a finite positive limit, giving the strictly negative one-sided derivative without assuming uniqueness at $\theta=0$ for fractional $n$.
+3. **Subcritical indices.** If the regular solution stayed positive on $[0,\infty)$ for $0<n<5$, put $u(x)=v(x)=\theta(|x|)$ on $\mathbb R^3$. The central conditions give continuity at the origin, and the radial Laplacian gives $-\Delta u=u^n$ off it. Apply the linked nonexistence result with weights $A=B=0$ and exponents $p=q=n$: its strict inequality is $6/(n+1)>1$. For $n=0$ the cited nonexistence result does not apply; directly integrating $(\xi^2\theta')'=-\xi^2$ gives the first zero at $\sqrt{6}$.
+4. **Critical index.** The strict subcritical inequality does not apply at $n=5$. On this page verify directly that $f(\xi)=(1+\xi^2/3)^{-1/2}$ satisfies $(\xi^2 f')'=-\xi^2 f^5$ and both central conditions. Since $f>0$ on $[0,\infty)$, local uniqueness and continuation from step 1 identify it with the regular solution for all finite $\xi$. This argument uses no result from the closed-form solutions page.
 
 ## Sources
 
