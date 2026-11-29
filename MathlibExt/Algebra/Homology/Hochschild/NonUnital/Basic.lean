@@ -61,7 +61,7 @@ for its unitization.
 A nonunital left representation l : A → End_k(M) gives the
 U(A)-module structure (λ,a)m = λm + l(a)m. -/
 abbrev leftModule (l : A →ₙₐ[k] Module.End k M) : Module (Unitization k A) M :=
-  Module.compHom M (unitizationLeft l).toRingHom
+  Module.compHom M (Unitization.lift l).toRingHom
 
 /-- Let k be commutative, A a nonunital associative ring with
 k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
@@ -76,7 +76,7 @@ theorem leftGroundComm (l : A →ₙₐ[k] Module.End k M) :
     letI := leftModule l
     SMulCommClass k (Unitization k A) M := by
   let := leftModule l
-  exact ⟨fun c a m => (unitizationLeft l a).map_smul c m |>.symm⟩
+  exact ⟨fun c a m => (Unitization.lift l a).map_smul c m |>.symm⟩
 
 theorem rightGroundComm (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     letI := rightModule r
@@ -89,7 +89,7 @@ theorem leftTower (l : A →ₙₐ[k] Module.End k M) :
     IsScalarTower k (Unitization k A) M := by
   let := leftModule l
   refine ⟨fun c a m => ?_⟩
-  change unitizationLeft l (c • a) m = c • unitizationLeft l a m
+  change Unitization.lift l (c • a) m = c • Unitization.lift l a m
   rw [map_smul]
   rfl
 
@@ -178,14 +178,6 @@ theorem inclusion_retraction (n : ℕ) :
   rw [inclusion_tprod, retraction_tprod]
   rfl
 
-omit [IsScalarTower k A A] [SMulCommClass k A A] in
-private theorem inclusion_injective (n : ℕ) :
-    Function.Injective (inclusion (k := k) (A := A) (M := M) n).hom := by
-  apply Function.LeftInverse.injective (g := (retraction n).hom)
-  intro x
-  exact LinearMap.congr_fun
-    (congrArg ModuleCat.Hom.hom (inclusion_retraction (k := k) (A := A) (M := M) n)) x
-
 section Bar
 
 variable (l : A →ₙₐ[k] Module.End k M)
@@ -203,7 +195,7 @@ Hochschild semisimplicial object with degree-n term
 M ⊗[k] U(A)^{⊗n}. -/
 @[implicit_reducible]
 def ambient : SemiSimplicialObject (ModuleCat.{max u v w} k) := by
-  letI := Module.compHom M (unitizationLeft l).toRingHom
+  letI := Module.compHom M (Unitization.lift l).toRingHom
   letI := Module.compHom M (unitizationRight r).toRingHom
   letI := leftGroundComm l
   letI := rightGroundComm r
@@ -258,7 +250,7 @@ private theorem ambient_face_inner (n : ℕ) (i : Fin n) (m : M)
 private theorem ambient_face_last (n : ℕ) (m : M) (a : Fin (n + 1) → Unitization k A) :
     ((ambient l r h).δ (Fin.last (n + 1))).hom
       (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-      unitizationLeft l (a (Fin.last n)) m ⊗ₜ[k]
+      Unitization.lift l (a (Fin.last n)) m ⊗ₜ[k]
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropLast a) := by
   let := leftModule l
   let := rightModule r
@@ -320,7 +312,11 @@ theorem face_last_tprod (n : ℕ) (m : M) (a : Fin (n + 1) → A) :
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropLast a) := by
   simp only [face, ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [inclusion_tprod, ambient_face_last]
-  rw [unitizationLeft_inr]
+  have hlift : Unitization.lift l (Unitization.inr (a (Fin.last n))) m =
+      l (a (Fin.last n)) m := by
+    change (0 : k) • m + l (a (Fin.last n)) m = l (a (Fin.last n)) m
+    simp only [zero_smul, zero_add]
+  rw [hlift]
   change (retraction n).hom
       (l (a (Fin.last n)) m ⊗ₜ[k]
         PiTensorProduct.tprod k (fun i => Unitization.inr (a i.castSucc))) = _
@@ -332,6 +328,10 @@ private theorem inclusion_face (n : ℕ) (i : Fin (n + 2)) :
   apply ModuleCat.hom_ext
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a
+  have hlift : Unitization.lift l (Unitization.inr (a (Fin.last n))) m =
+      l (a (Fin.last n)) m := by
+    change (0 : k) • m + l (a (Fin.last n)) m = l (a (Fin.last n)) m
+    simp only [zero_smul, zero_add]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   change (inclusion n).hom ((face l r h n i).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a)) =
     ((ambient l r h).δ i).hom
@@ -342,7 +342,7 @@ private theorem inclusion_face (n : ℕ) (i : Fin (n + 2)) :
     rfl
   · simp only [Fin.succ_last]
     rw [face_last_tprod, inclusion_tprod, inclusion_tprod, ambient_face_last,
-      unitizationLeft_inr]
+      hlift]
     rfl
   · rw [face_inner_tprod, inclusion_tprod, inclusion_tprod, ambient_face_inner]
     congr 2

@@ -122,9 +122,8 @@ example : unitizationRight right (MulOpposite.op (Unitization.mk (2, E 0 1))) (E
   change (2 : ℤ) • E 0 0 + E 0 0 * E 0 1 = _
   rw [first_product]
 
-example : unitizationLeft left (Unitization.mk (3, E 1 0)) (E 0 0) =
+example : Unitization.lift left (Unitization.mk (3, E 1 0)) (E 0 0) =
     (3 : ℤ) • E 0 0 + E 1 0 := by
-  rw [unitizationLeft_apply]
   change (3 : ℤ) • E 0 0 + E 1 0 * E 0 0 = _
   rw [last_product]
 
