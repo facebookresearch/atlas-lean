@@ -11,6 +11,7 @@ module
 public import MathlibExt.AlgebraicTopology.SimplicialObject.NormalizedAugmentation
 public import MathlibExt.AlgebraicTopology.ModuleMooreComplex
 public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Normalized obstruction fillers from module asphericity
@@ -68,8 +69,9 @@ variable {R : Type u} [Ring R]
 local notation "normalized" P => AlgebraicTopology.NormalizedAugmentation.complex P
 local notation "augmentation" P => AlgebraicTopology.NormalizedAugmentation.augmentation P
 local notation "underlying" P =>
-  ((SimplicialObject.Augmented.whiskering (ModuleCat.{v} R) (Type v)).obj
-    (forget (ModuleCat.{v} R))).obj P
+  Functor.obj
+    (Functor.obj (SimplicialObject.Augmented.whiskering (ModuleCat.{v} R) (Type v))
+      (forget (ModuleCat.{v} R))) P
 
 variable [QuasiIso (augmentation P)]
 
