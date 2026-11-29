@@ -216,4 +216,85 @@ theorem finite_frontier_slice (W : Workspace) (x : ℝ)
   obtain ⟨s, hsub, _⟩ := exists_finset_frontier_slice W x hx
   exact s.finite_toSet.subset hsub
 
+/-- Edges whose open x-range contains `x`. -/
+noncomputable def crossingEdges (W : Workspace) (x : ℝ) :
+    List (plane × plane) :=
+  open Classical in (edges W).filter fun e =>
+    decide ((e.1 0 < x ∧ x < e.2 0) ∨ (e.2 0 < x ∧ x < e.1 0))
+
+/-- Membership in `crossingEdges` unfolds to the open-range condition. -/
+theorem mem_crossingEdges {W : Workspace} {x : ℝ} {e : plane × plane} :
+    e ∈ crossingEdges W x ↔
+      e ∈ edges W ∧
+        (e.1 0 < x ∧ x < e.2 0 ∨ e.2 0 < x ∧ x < e.1 0) := by
+  simp only [crossingEdges, List.mem_filter, decide_eq_true_eq]
+
+/-- Frontier points of a slice lie on crossing edges at `x`, when no vertex
+lies on the line at `x`. -/
+theorem frontier_slice_subset_crossing (W : Workspace) (x : ℝ)
+    (hx : ∀ e ∈ edges W, e.1 0 ≠ x ∨ e.2 0 ≠ x)
+    (hv : ∀ v ∈ W.allVertices, v 0 ≠ x) :
+    frontier (slice W x) ⊆
+      (fun e => edgeY e x) '' {e | e ∈ crossingEdges W x} := by
+  intro y hy
+  obtain ⟨e, he_mem, hy_eq, hbounds⟩ := frontier_slice_subset W x hx hy
+  have hcross : e ∈ crossingEdges W x := by
+    rw [mem_crossingEdges]
+    refine ⟨he_mem, ?_⟩
+    have hmem := mem_allVertices_of_mem_edges he_mem
+    rcases hbounds with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · by_cases hleft : e.1 0 = x
+      · exact absurd hleft (hv e.1 hmem.1)
+      · by_cases hright : x = e.2 0
+        · exact absurd hright.symm (hv e.2 hmem.2)
+        · exact Or.inl ⟨lt_of_le_of_ne h1 hleft, lt_of_le_of_ne h2 hright⟩
+    · by_cases hleft : e.2 0 = x
+      · exact absurd hleft (hv e.2 hmem.2)
+      · by_cases hright : x = e.1 0
+        · exact absurd hright.symm (hv e.1 hmem.1)
+        · exact Or.inr ⟨lt_of_le_of_ne h1 hleft, lt_of_le_of_ne h2 hright⟩
+  exact ⟨e, hcross, hy_eq.symm⟩
+
+/-- The affine map of the line through edge `e`. -/
+noncomputable def affineEdge (e : plane × plane) : ℝ →ᵃ[ℝ] ℝ where
+  toFun x := e.1 1 + (x - e.1 0) * ((e.2 1 - e.1 1) / (e.2 0 - e.1 0))
+  linear := ((e.2 1 - e.1 1) / (e.2 0 - e.1 0)) • LinearMap.id
+  map_vadd' p v := by
+    simp only [vadd_eq_add, LinearMap.smul_apply, LinearMap.id_apply,
+      smul_eq_mul]
+    ring
+
+/-- `affineEdge` agrees with `edgeY` at every `x`. -/
+theorem affineEdge_apply (e : plane × plane) (x : ℝ) :
+    affineEdge e x = edgeY e x := by
+  change e.1 1 + (x - e.1 0) * ((e.2 1 - e.1 1) / (e.2 0 - e.1 0)) = edgeY e x
+  rw [edgeY_eq]
+  ring
+
+/-- Trapezoid cell over `[a, b]` between the lines of two edges. -/
+noncomputable def slabTrap (a b : ℝ) (eBot eTop : plane × plane)
+    (hab : a < b) (h1 : edgeY eBot a ≤ edgeY eTop a)
+    (h2 : edgeY eBot b ≤ edgeY eTop b)
+    (hnd : edgeY eBot a < edgeY eTop a ∨ edgeY eBot b < edgeY eTop b) :
+    VTrap where
+  x₁ := a
+  x₂ := b
+  bot := affineEdge eBot
+  top := affineEdge eTop
+  x₁_lt_x₂ := hab
+  bot_le_top₁ := by simpa only [affineEdge_apply] using h1
+  bot_le_top₂ := by simpa only [affineEdge_apply] using h2
+  nondegenerate := by simpa only [affineEdge_apply] using hnd
+
+/-- Membership in a slab cell unfolds to the edge-height bounds. -/
+theorem mem_slabTrap_carrier {a b : ℝ} {eBot eTop : plane × plane}
+    {hab : a < b} {h1 : edgeY eBot a ≤ edgeY eTop a}
+    {h2 : edgeY eBot b ≤ edgeY eTop b}
+    {hnd : edgeY eBot a < edgeY eTop a ∨ edgeY eBot b < edgeY eTop b}
+    {p : plane} :
+    p ∈ (slabTrap a b eBot eTop hab h1 h2 hnd).carrier ↔
+      a < p 0 ∧ p 0 < b ∧ edgeY eBot (p 0) < p 1 ∧
+        p 1 < edgeY eTop (p 0) := by
+  simp only [slabTrap, VTrap.carrier, affineEdge_apply, Set.mem_ofPred_eq]
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition

@@ -154,9 +154,67 @@ theorem test_slice_slant_not_mem : (1 / 3 : ℝ) ∉ slice slantTriWorkspace 1 :
   obtain ⟨h1, -, -⟩ := h
   norm_num [pt_apply_zero, pt_apply_one] at h1
 
+/-- Crossing edges at `x = 1` on the slant triangle. -/
+theorem test_crossingEdges_slant :
+    crossingEdges slantTriWorkspace 1 = [(slA, slB), (slC, slA)] := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  have h1 : (slA 0 < (1 : ℝ) ∧ (1 : ℝ) < slB 0) ∨ slB 0 < 1 ∧ 1 < slA 0 :=
+    Or.inl ⟨by norm_num [slA_x], by norm_num [slB_x]⟩
+  have h2 : ¬((slB 0 < (1 : ℝ) ∧ (1 : ℝ) < slC 0) ∨ slC 0 < 1 ∧ 1 < slB 0) := by
+    norm_num [slB_x, slC_x]
+  have h3 : (slC 0 < (1 : ℝ) ∧ (1 : ℝ) < slA 0) ∨ slA 0 < 1 ∧ 1 < slC 0 :=
+    Or.inr ⟨by norm_num [slA_x], by norm_num [slC_x]⟩
+  have n2 : ¬(decide
+      ((slB 0 < (1 : ℝ) ∧ (1 : ℝ) < slC 0) ∨ slC 0 < 1 ∧ 1 < slB 0) = true) :=
+    fun h => absurd (of_decide_eq_true h) h2
+  rw [crossingEdges, hedges]
+  simp only [List.filter_cons, List.filter_nil]
+  rw [ite_eq_left (decide_eq_true h1), ite_eq_right n2,
+    ite_eq_left (decide_eq_true h3)]
+
+/-- `affineEdge` values on the slant edge. -/
+theorem test_affineEdge_slant :
+    affineEdge (slA, slB) 3 = 1 ∧ affineEdge (slA, slB) 0 = 0 := by
+  constructor
+  · rw [affineEdge_apply, edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+  · rw [affineEdge_apply, edgeY_eq]
+    norm_num [slA_x, slB_x, slA_y, slB_y]
+
+/-- Slab cell membership on the slant triangle, interior height. -/
+theorem test_slabTrap_slant_mem :
+    (!₂[(1 : ℝ), 1 / 2] : plane) ∈
+      (slabTrap 0 3 (slA, slB) (slC, slA) (by norm_num)
+        (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y])
+        (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y])
+        (Or.inr
+            (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y]))).carrier := by
+  rw [mem_slabTrap_carrier, pt_apply_zero, pt_apply_one, edgeY_eq, edgeY_eq]
+  norm_num [slA_x, slB_x, slC_x, slA_y, slB_y, slC_y]
+
+/-- Slab cell non-membership on the slant triangle, bottom-edge height. -/
+theorem test_slabTrap_slant_not_mem :
+    (!₂[(1 : ℝ), 1 / 3] : plane) ∉
+      (slabTrap 0 3 (slA, slB) (slC, slA) (by norm_num)
+        (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y])
+        (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y])
+        (Or.inr
+            (by norm_num [edgeY_eq, slA_x, slB_x, slC_x, slA_y, slB_y, slC_y]))).carrier := by
+  rw [mem_slabTrap_carrier]
+  intro h
+  obtain ⟨-, -, hgt, -⟩ := h
+  simp only [edgeY_eq] at hgt
+  norm_num [pt_apply_zero, pt_apply_one, slA_x, slB_x, slC_x, slA_y, slB_y,
+    slC_y] at hgt
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
 #print axioms exists_finset_frontier_slice
+#print axioms frontier_slice_subset_crossing
+#print axioms mem_slabTrap_carrier
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
