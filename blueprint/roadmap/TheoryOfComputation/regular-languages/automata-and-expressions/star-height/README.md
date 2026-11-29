@@ -1,7 +1,6 @@
 # Star height
 
-The languages of generalized star height zero over a finite alphabet, the locally star-free languages, have a topic of
-their own in the list below.
+The locally star-free languages, generated from the empty language and the one-letter languages by complement, union and concatenation, have generalized star height zero over every alphabet, but not conversely over an infinite alphabet; they have a topic of their own in the list below.
 
 ## Language
 
