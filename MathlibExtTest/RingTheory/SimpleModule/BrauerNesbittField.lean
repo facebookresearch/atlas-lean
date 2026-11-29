@@ -29,4 +29,4 @@ example {k A M N : Type*} [Field k] [Ring A] [Algebra k A] [AddCommGroup M] [Mod
     (h : ∀ a ∈ X, (DistribSMul.toLinearMap k M a).charpoly =
       (DistribSMul.toLinearMap k N a).charpoly) (a : A) :
     (DistribSMul.toLinearMap k M a).charpoly = (DistribSMul.toLinearMap k N a).charpoly :=
-  Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top_baseChange hX h a
+  Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top hX h a

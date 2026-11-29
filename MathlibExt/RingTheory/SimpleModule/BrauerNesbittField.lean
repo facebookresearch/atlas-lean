@@ -13,18 +13,16 @@ public import MathlibExt.RingTheory.SimpleModule.SeparatingElement
 public import MathlibExt.RingTheory.TensorProduct.BaseChangeModule
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.LinearAlgebra.Charpoly.BaseChange
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.RingTheory.FiniteLength
 
 /-!
-# The Brauer–Nesbitt theorem over an arbitrary field
+# The Brauer–Nesbitt theorem for semisimple modules over an arbitrary field
 
-* `Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top`: over an algebraically closed field, two
-  modules of finite dimension on which the elements of a spanning set of the algebra have the same
-  characteristic polynomials give every element of the algebra the same characteristic polynomial;
-* `Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top_baseChange`: the same over any field,
-  through an algebraic closure;
+* `Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top`: over any field, two modules of finite
+  dimension on which the elements of a spanning set of the algebra have the same characteristic
+  polynomials give every element of the algebra the same characteristic polynomial; the proof
+  extends scalars to an algebraic closure, where the modules have the same composition factors;
 * `IsSemisimpleModule.nonempty_linearEquiv_of_charpoly_eq`: two semisimple modules of finite
   dimension over a field `k`, for a `k`-algebra `A`, on which the elements of a spanning set of `A`
   have the same characteristic polynomials are isomorphic.
@@ -49,14 +47,12 @@ open Polynomial
 
 namespace Module.End
 
-/-- **Equal characteristic polynomials on a spanning set, over an algebraically closed field.** Let
-`K` be an algebraically closed field, `B` a `K`-algebra, `M` and `N` two `B`-modules of finite
-dimension over `K`, and `Y ⊆ B` a subset spanning `B` over `K`. If every `b ∈ Y` has the same
-characteristic polynomial on `M` and on `N`, then so does every `b ∈ B`: the two modules have the
-same composition factors (`exists_equiv_compositionSeries_of_charpoly_eq`), and the characteristic
-polynomials are the products over them (`charpoly_eq_prod_compositionSeries`). -/
-theorem charpoly_eq_of_charpoly_eq_of_span_eq_top {K B M N : Type*} [Field K] [IsAlgClosed K]
-    [Ring B] [Algebra K B] [AddCommGroup M] [Module B M] [Module K M] [IsScalarTower K B M]
+/- Equal characteristic polynomials on a spanning set, over an algebraically closed field: the two
+modules have the same composition factors (`exists_equiv_compositionSeries_of_charpoly_eq`), and
+the characteristic polynomials are the products over them (`charpoly_eq_prod_compositionSeries`). -/
+private theorem charpoly_eq_of_charpoly_eq_of_span_eq_top_of_isAlgClosed {K B M N : Type*} [Field K]
+    [IsAlgClosed K] [Ring B] [Algebra K B] [AddCommGroup M] [Module B M] [Module K M]
+    [IsScalarTower K B M]
     [FiniteDimensional K M] [AddCommGroup N] [Module B N] [Module K N] [IsScalarTower K B N]
     [FiniteDimensional K N] {Y : Set B} (hY : Submodule.span K Y = ⊤)
     (h : ∀ b ∈ Y, (DistribSMul.toLinearMap K M b).charpoly =
@@ -90,8 +86,12 @@ open scoped TensorProduct TensorProduct.BaseChange in
 /-- **Equal characteristic polynomials on a spanning set, over any field.** Let `k` be a field,
 `A` a `k`-algebra, `M` and `N` two `A`-modules of finite dimension over `k`, and `X ⊆ A` a subset
 spanning `A` over `k`. If every `a ∈ X` has the same characteristic polynomial on `M` and on `N`,
-then so does every `a ∈ A`. The proof extends scalars to an algebraic closure of `k`. -/
-theorem charpoly_eq_of_charpoly_eq_of_span_eq_top_baseChange {k A M N : Type*} [Field k] [Ring A]
+then so does every `a ∈ A`. The proof extends scalars to an algebraic closure of `k`.
+
+Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
+version of 13 February 2012, Theorem 2.4.6 and its proof, p. 36, over a splitting field, with the
+hypothesis on a spanning set as in Remark 2.4.7 (iii), p. 37. -/
+theorem charpoly_eq_of_charpoly_eq_of_span_eq_top {k A M N : Type*} [Field k] [Ring A]
     [Algebra k A] [AddCommGroup M] [Module A M] [Module k M] [IsScalarTower k A M]
     [FiniteDimensional k M] [AddCommGroup N] [Module A N] [Module k N] [IsScalarTower k A N]
     [FiniteDimensional k N] {X : Set A} (hX : Submodule.span k X = ⊤)
@@ -104,8 +104,8 @@ theorem charpoly_eq_of_charpoly_eq_of_span_eq_top_baseChange {k A M N : Type*} [
     have := (Submodule.baseChange_span (R := k) (M := A) K X).symm
     rw [hX, Submodule.baseChange_top] at this
     exact this
-  have hK := charpoly_eq_of_charpoly_eq_of_span_eq_top (K := K) (B := K ⊗[k] A) (M := K ⊗[k] M)
-    (N := K ⊗[k] N) hspan
+  have hK := charpoly_eq_of_charpoly_eq_of_span_eq_top_of_isAlgClosed (K := K) (B := K ⊗[k] A)
+    (M := K ⊗[k] M) (N := K ⊗[k] N) hspan
     (by
       rintro _ ⟨a, ha, rfl⟩
       rw [toLinearMap_one_tmul (K := K) (V := M) a, toLinearMap_one_tmul (K := K) (V := N) a,
@@ -235,8 +235,8 @@ private theorem nonempty_linearEquiv_aux (n : ℕ) :
 and `N` are isomorphic as `A`-modules.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
-version of 13 February 2012, Theorem 2.4.6 and its proof, p. 36, with Remark 2.4.7, pp. 36–37:
-semisimple modules are determined by their composition factors. -/
+version of 13 February 2012, Theorem 2.4.6 and its proof, p. 36, over a splitting field, with the
+hypothesis on a spanning set as in Remark 2.4.7 (iii), p. 37. -/
 theorem nonempty_linearEquiv_of_charpoly_eq {M N : Type*} [AddCommGroup M] [Module A M]
     [Module k M] [IsScalarTower k A M] [FiniteDimensional k M] [IsSemisimpleModule A M]
     [AddCommGroup N] [Module A N] [Module k N] [IsScalarTower k A N] [FiniteDimensional k N]
@@ -245,6 +245,6 @@ theorem nonempty_linearEquiv_of_charpoly_eq {M N : Type*} [AddCommGroup M] [Modu
       (DistribSMul.toLinearMap k N a).charpoly) :
     Nonempty (M ≃ₗ[A] N) :=
   nonempty_linearEquiv_aux (k := k) _ le_rfl
-    (Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top_baseChange hX h)
+    (Module.End.charpoly_eq_of_charpoly_eq_of_span_eq_top hX h)
 
 end IsSemisimpleModule
