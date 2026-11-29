@@ -32,7 +32,7 @@ namely $\bar x(t) = \bar x_0 + \alpha t$, $\bar y(t) = (\bar x_0 + \alpha t)^2 -
 3. *(Transitions through canards.)* If MMO periodic orbits of rotation types $k$ and $k-1$ exist at $\bar\mu_1$ and $\bar\mu_2$, and along $[\bar\mu_1, \bar\mu_2]$ the special solution of $(\ast)$ has only nondegenerate critical points in $\bar x$, then for $\varepsilon$ small the transition between them passes through a canard.
 4. *(Limit of canards.)* If $\bar\mu(\varepsilon)$ is continuous and the full rescaled system (with the $\varepsilon D_1\bar x^3$ term) has a primary canard at each $(\bar\mu(\varepsilon), \varepsilon)$, then as $\varepsilon \to 0$ system $(\ast)$ has a singular canard.
 
-The authors conjecture, with numerical evidence, that $\bar\mu_0$ is the $\varepsilon \to 0$ limit of the parameter at which MMOs give way to spiking. Unlike the folded-node mechanism, where canards persist over open parameter ranges, here canards from $S_{1D,\varepsilon}$ to $S_{r,\varepsilon}$ occur only on exponentially small $\bar\mu$-intervals.
+The authors conjecture, with numerical evidence, that $\bar\mu_0$ is the $\varepsilon \to 0$ limit of the parameter at which MMOs give way to spiking. They also conjecture (Introduction: "we conjecture they occur on parameter intervals of exponentially small width") that, unlike in the folded-node mechanism, where canards persist over open parameter ranges, canards from $S_{1D,\varepsilon}$ to $S_{r,\varepsilon}$ occur only on $\bar\mu$-intervals of width $O(e^{-c/\varepsilon})$; this is not proved.
 
 ## Proof sketch
 

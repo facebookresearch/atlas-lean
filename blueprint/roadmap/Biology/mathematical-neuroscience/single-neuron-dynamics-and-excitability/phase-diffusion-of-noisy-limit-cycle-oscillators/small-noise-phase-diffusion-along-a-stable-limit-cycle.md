@@ -19,7 +19,11 @@ $$\sigma^2 = \frac1T\int_0^T D\theta(q_s)\,G(q_s)G(q_s)^{\top}D\theta(q_s)^{\top
 
 $$\lim_{\varepsilon\to 0}\frac{\mathcal{W}_\varepsilon(t_\varepsilon) - t_\varepsilon/T}{\varepsilon^2 t_\varepsilon/T} = b.$$
 
-In addition, trajectories started within $\varepsilon^{\beta_0}$ of $M$ stay within $\varepsilon^{\beta_1}$ of $M$ up to times $\exp(\varepsilon^{-\zeta})$ for $\beta_1 < \beta_0$ and $\zeta < 2(1 - \beta_1)$.
+In addition (Proposition 4.1 of the source), if $\operatorname{dist}(X^\varepsilon_0, M) \le \varepsilon^{\beta_0}$ for some $\beta_0 \in (0,1)$ and all small $\varepsilon$, then for every $\beta_1 \in (0, \beta_0)$ and every positive $\zeta < 2(1 - \beta_1)$,
+
+$$\lim_{\varepsilon \to 0}\mathbb{P}\Big(\sup_{t \in [0, \exp(\varepsilon^{-\zeta})]}\operatorname{dist}(X^\varepsilon_t, M) \le \varepsilon^{\beta_1}\Big) = 1.$$
+
+This is a statement in probability, not about every trajectory: the source notes that the deterministic confinement near $M$ "is no longer true in the stochastic setting".
 
 ## Proof sketch
 

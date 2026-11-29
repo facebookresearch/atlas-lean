@@ -16,7 +16,7 @@ $$P(T_{\mathrm{tot}} = i) = \sum_{k \ge \max(i-1,0)} P(K = k)\int_0^\infty \Big[
 
 where the term $k = i-1$ contributes only through backward tracing, so that the probabilities sum to $1$ over $i \ge 0$.
 
-**Corollary (identifiability).** After rescaling age by $\beta$, $P(T = i)$ and $P(T_{\mathrm{tot}} = i)$ depend on $(\alpha, \beta, \sigma)$ only through $R_0 = \mathbb E[K]\beta/(\alpha+\sigma+\beta)$, besides the degree distribution and $p$. Counts of traced contacts per index case therefore identify $R_0$ and $p$ by maximum likelihood, but not the individual rates.
+**Corollary (identifiability).** After rescaling age by $\beta$, $P(T = i)$ and $P(T_{\mathrm{tot}} = i)$ depend on $(\alpha, \beta, \sigma)$ only through $R_0 = \mathbb E[K]\beta/(\alpha+\sigma+\beta)$, besides the degree distribution and $p$. Counts of traced contacts per index case therefore involve the rates only through $R_0$, so $\alpha$, $\beta$ and $\sigma$ are not identifiable from them. In the source's maximum-likelihood estimator $R_0$ is taken as given (from the literature), and the tracing probability $p$ and the degree distribution (in particular $\mathbb E[K]$) are estimated.
 
 ## Depends on
 

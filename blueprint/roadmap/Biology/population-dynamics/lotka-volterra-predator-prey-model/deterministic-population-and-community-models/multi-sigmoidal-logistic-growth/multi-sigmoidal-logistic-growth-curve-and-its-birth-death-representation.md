@@ -10,9 +10,9 @@ $$l_m(t) = l_0\,\frac{\eta + e^{-Q_\beta(t_0)}}{\eta + e^{-Q_\beta(t)}},$$
 
 so $l_m(t) \to l_0\big(\eta + e^{-Q_\beta(t_0)}\big)/\eta$ as $t\to\infty$: the carrying capacity depends on the initial size, unlike the classical logistic curve. For $p = 1$ this is the logistic curve; for $p \ge 2$ the polynomial $Q_\beta$ can produce several growth phases and hence several inflection points, which fits plant growth data with multiple sigmoidal stages.
 
-**Birth–death representation.** Let $N(t)$ be a time-inhomogeneous linear birth–death process on $\mathbb N_0$ with rates $b_n(t) = n\lambda(t)$, $d_n(t) = n\mu(t)$, with $\lambda, \mu$ positive and locally integrable. Its conditional mean $E(t) = \mathbb E[N(t) \mid N(0) = n_0]$ solves $E'(t) = \xi(t)E(t)$ with net growth rate $\xi = \lambda - \mu$.
+**Birth–death representation.** Let $N(t)$ be a time-inhomogeneous linear birth–death process on $\mathbb N_0$ with rates $b_n(t) = n\lambda(t)$, $d_n(t) = n\mu(t)$, with $\lambda, \mu$ positive and locally integrable. Fix an initial state $n_0 \ge 1$ (the source takes $n_0 \in \mathbb N$; for $n_0 = 0$ the mean is identically $0$, which is not of multi-sigmoidal type since $l_0 > 0$). Its conditional mean $E(t) = \mathbb E[N(t) \mid N(0) = n_0]$ solves $E'(t) = \xi(t)E(t)$ with net growth rate $\xi = \lambda - \mu$.
 
-**Proposition.** The process has conditional mean of multi-sigmoidal logistic type if and only if its net growth rate equals $h_\theta$:
+**Proposition.** Started from $n_0 \ge 1$, the process has conditional mean of multi-sigmoidal logistic type if and only if its net growth rate equals $h_\theta$:
 
 $$\xi(t) = \lambda(t) - \mu(t) = h_\theta(t), \qquad t \ge 0 .$$
 
