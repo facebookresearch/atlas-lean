@@ -82,24 +82,6 @@ private theorem mem_map_fst_singleton {Msg Digest : Type*} (m₀ m₁ : Msg) (t 
   rw [hmap, List.mem_singleton]
   exact h
 
-/-- Win probability of a mixture with a constant branch probability: if every branch of a bind
-wins with probability `c`, so does the mixture. -/
-private theorem winProb_bind_eq_of_forall_eq {α : Type*} (μ : PMF α) (H : α → PMF Bool)
-    {c : ℝ} (hα : Nonempty α) (h : ∀ x, winProb (H x) = c) :
-    winProb (μ.bind H) = c := by
-  obtain ⟨x₀⟩ := hα
-  have hc : 0 ≤ c := by
-    rw [← h x₀]
-    exact winProb_nonneg _
-  have hH : ∀ x, H x true = ENNReal.ofReal c := fun x => by
-    rw [← h x]
-    show H x true = ENNReal.ofReal (H x true).toReal
-    exact (ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)).symm
-  show ((μ.bind H) true).toReal = c
-  rw [PMF.bind_apply]
-  simp only [hH, ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul,
-    ENNReal.toReal_ofReal hc]
-
 /-- Ask for the tag `t₀` of `m₀`, then submit `f t₀` as the tag of `m₁`. -/
 noncomputable def queryForger {Msg Digest : Type*} (m₀ m₁ : Msg) (f : Digest → Digest) :
     MACForger Msg Digest Unit where
@@ -333,64 +315,6 @@ theorem macAdvantage_affine_twoQueryForger :
   · show (2 : ZMod 3) ∉ [(0 : ZMod 3), 1]
     decide
 
-/-- **A forger without queries wins with probability `1 / |T|`** against the padded MAC, for every
-hash: the pad makes the tag of each message uniform. -/
-theorem macAdvantage_padHash_of_queryBounded_zero {Key Msg Digest R : Type*} [Fintype Key]
-    [Nonempty Key] [Fintype Digest] [AddCommGroup Digest] [DecidableEq Digest] [DecidableEq Msg]
-    (hash : Key → Msg → Digest) (A : MACForger Msg Digest R) (hA : A.QueryBounded 0) :
-    macAdvantage (prfMac (padHash hash)) A = 1 / Fintype.card Digest := by
-  have hpure : ∀ r, ∃ x : Msg × Digest, A.forge r = .pure x := fun r => by
-    have h0 : FreeM.IsQueryBoundedWith (fun _ _ => True) 0 (A.forge r) := hA r
-    obtain ⟨x, hx, -⟩ := FreeM.eq_pure_of_isQueryBoundedWith_zero h0
-    exact ⟨x, hx⟩
-  choose f hf using hpure
-  have hgame : ∀ (k : Key × Digest) (r : R),
-      ((OracleComp.evalLog (fun m => PMF.pure (padHash hash k m)) (A.forge r)).map fun p =>
-        decide (p.1.2 = padHash hash k p.1.1) && decide (p.1.1 ∉ p.2.map Prod.fst)) =
-      PMF.pure (decide ((f r).2 = padHash hash k (f r).1)) := fun k r => by
-    rw [hf r, OracleComp.evalLog_pure, PMF.pure_map]
-    congr 1
-    simp
-  simp only [macAdvantage, macGame, prfMac, EncryptThenMac.detMac_gen,
-    EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify, hgame]
-  rw [PMF.bind_comm]
-  obtain ⟨r₀, -⟩ := A.coins.support_nonempty
-  refine winProb_bind_eq_of_forall_eq _ _ ⟨r₀⟩ ?_
-  intro r
-  rw [winProb_bind_pure_uniform]
-  show ((Finset.univ.filter (fun k : Key × Digest =>
-    decide ((f r).2 = padHash hash k (f r).1) = true)).card : ℝ) /
-      Fintype.card (Key × Digest) = 1 / Fintype.card Digest
-  have hfilter : Finset.univ.filter (fun k : Key × Digest =>
-      decide ((f r).2 = padHash hash k (f r).1) = true) =
-      Finset.univ.filter (fun k : Key × Digest => k.2 = (f r).2 - hash k.1 (f r).1) := by
-    apply Finset.filter_congr
-    intro k _
-    simp only [decide_eq_true_eq]
-    simp only [padHash]
-    constructor
-    · intro h
-      rw [h, add_sub_cancel_left]
-    · intro h
-      rw [h, add_comm (hash k.1 (f r).1), sub_add_cancel]
-  have hmap : Finset.univ.filter (fun k : Key × Digest => k.2 = (f r).2 - hash k.1 (f r).1) =
-      Finset.map ⟨fun k1 : Key => (k1, (f r).2 - hash k1 (f r).1),
-        fun a b h => congrArg Prod.fst h⟩ Finset.univ := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_map]
-    constructor
-    · rintro ⟨-, hk⟩
-      exact ⟨k.1, Finset.mem_univ k.1, Prod.ext rfl hk.symm⟩
-    · rintro ⟨a, -, rfl⟩
-      exact ⟨Finset.mem_univ _, rfl⟩
-  rw [hfilter, hmap, Finset.card_map, Finset.card_univ, Fintype.card_prod]
-  have hK : (Fintype.card Key : ℝ) ≠ 0 := by
-    exact_mod_cast ne_of_gt (Fintype.card_pos_iff.mpr inferInstance)
-  have hD : (Fintype.card Digest : ℝ) ≠ 0 := by
-    exact_mod_cast ne_of_gt (Fintype.card_pos_iff.mpr inferInstance)
-  push_cast
-  field_simp
-
 /-- On a single message every hash is a `0`-DUF: there are no two distinct messages. -/
 theorem unit_isDifferenceUnpredictable_zero :
     IsDifferenceUnpredictable (fun (_ : Unit) (_ : Unit) => (0 : ZMod 2)) 0 := by
@@ -411,40 +335,10 @@ theorem not_forall_macAdvantage_padHash_unit_le_zero :
   have hle := h _ h1
   have heq : macAdvantage (prfMac (padHash fun (_ : Unit) (_ : Unit) => (0 : ZMod 2)))
       (guessForger (() : Unit) (0 : ZMod 2)) = 1 / Fintype.card (ZMod 2) :=
-    macAdvantage_padHash_of_queryBounded_zero _ _ h0
+    macAdvantage_prfMac_padHash_of_queryBounded_zero _ _ h0
   rw [heq] at hle
   have hcard : Fintype.card (ZMod 2) = 2 := ZMod.card 2
   rw [hcard] at hle
   norm_num at hle
-
-/-- **A PUF is a DUF** (Boneh and Shoup, Section 7.6.1): the adversary that asks for the hash of
-`m₀` and guesses its answer plus `δ` for `m₁` wins exactly when the difference is `δ`. -/
-theorem isDifferenceUnpredictable_of_isPairwiseUnpredictable {Key Msg Digest : Type*}
-    [Fintype Key] [AddCommGroup Digest] {hash : Key → Msg → Digest} {ε : ℝ}
-    (h : IsPairwiseUnpredictable hash ε) : IsDifferenceUnpredictable hash ε := by
-  obtain ⟨hne, hε, hbound⟩ := h
-  refine ⟨hne, hε, fun m₀ m₁ hne' δ => ?_⟩
-  have hle := hbound m₀ (fun t₀ => (m₁, t₀ + δ))
-  have heq : pairwisePredictionProbability hash m₀ (fun t₀ => (m₁, t₀ + δ)) =
-      differenceProbability hash m₀ m₁ δ := by
-    unfold pairwisePredictionProbability differenceProbability
-    congr 1
-    congr 1
-    congr 1
-    classical
-    apply Finset.filter_congr
-    intro k _
-    constructor
-    · intro hcon
-      have h2 : hash k m₁ = hash k m₀ + δ := hcon.2
-      rw [h2, add_sub_cancel_left]
-    · intro hdiff
-      refine ⟨?_, ?_⟩
-      · exact Ne.symm hne'
-      · have hgoal : hash k m₁ = hash k m₀ + δ := by
-          rw [← hdiff, add_comm (hash k m₀) (hash k m₁ - hash k m₀), sub_add_cancel]
-        exact hgoal
-  rw [heq] at hle
-  exact hle
 
 end Cslib.Crypto.CarterWegman.Tests
