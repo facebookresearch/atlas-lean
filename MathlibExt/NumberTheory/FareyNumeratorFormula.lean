@@ -25,7 +25,7 @@ Möbius function. For `0 < h < n`, `0 < k` and `k * h < n`,
 ## References
 
 * Rogelio Tomás García, *Farey Fractions with Equal Numerators and the Rank of Unit Fractions*,
-  INTEGERS 24 (2024), Article A63, pp. 1–9, Section 1, Theorem 1 and Corollary 5.
+  INTEGERS 24 (2024), Article A63, pp. 1–9, Section 2, Theorem 1 and Corollary 5 (p. 6).
   The proof of Corollary 5 uses the direct Möbius count from the proof of Theorem 1.
 -/
 
