@@ -39,6 +39,15 @@ The `n`-torsion points have integral coordinates by
 `MetaMathlibExt.x_mem_valuationSubring_of_nsmul_eq_zero` (in
 `AlgebraicGeometry/EllipticCurve/NeronOggShafarevich`); additivity compares the chord and tangent
 constructions over `O` with those over `L`.
+
+## References
+
+* J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006,
+  https://www.jmilne.org/math/Books/ectext6.pdf: Chapter II, Corollary 4.2, p. 63 (for a prime `p`
+  and an integer `m` not divisible by `p`, multiplication by `m` is a bijection of the subgroup
+  `E¹(ℚ_p)` of points reducing to the origin), and Corollary 5.7, p. 66 (for an elliptic curve `E`
+  over `ℚ` with good reduction at `p`, that is `p ≠ 2` and `p ∤ Δ`, the reduction map
+  `E(ℚ)_tors → Ē(𝔽_p)` is injective).
 -/
 
 public section
@@ -455,7 +464,12 @@ theorem coe_reduceTorsion [DecidableEq K] [DecidableEq L] {n : ℕ} (hn : (n : K
 `hW : W.IsGoodModel O`, and `hρ : hW.model.toAffine.map ρ = Er⁄L` for `ρ : O →+* L`), let `n` be
 a natural number that is a unit of `O` (`(n : K) ∉ O.nonunits`). Then `reduceTorsion hρ hn`,
 `W(K)[n] →+ Er(L)[n]`, is injective: an `n`-torsion point is `0` or affine with `x ∈ O`, and an
-affine point with `x ∈ O` reduces to an affine point. -/
+affine point with `x ∈ O` reduces to an affine point.
+
+Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter II, Corollary 5.7,
+p. 66, which states that the reduction map `E(ℚ)_tors → Ē(𝔽_p)` is injective for an elliptic curve
+`E` over `ℚ` with good reduction at `p` (`p ≠ 2` and `p ∤ Δ`). For `K = ℚ`, `O = ℤ_(p)` and `ρ` the
+reduction modulo `p`, this theorem is that corollary restricted to the `n`-torsion with `p ∤ n`. -/
 theorem reduceTorsion_injective [DecidableEq K] [DecidableEq L] {n : ℕ}
     (hn : (n : K) ∉ O.nonunits) : Function.Injective (reduceTorsion hρ hn) := by
   refine (injective_iff_map_eq_zero _).mpr fun P hP => ?_
