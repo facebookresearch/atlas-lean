@@ -152,6 +152,23 @@ example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x
     IsFloatIn 53 (-1074) 971 (fl 53 (x + y)) ∧
       ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x + y) = (x + y) * (1 + δ) :=
   exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x - y|)
+    (hhi : |x - y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x - y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x - y) = (x - y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x * y|)
+    (hhi : |x * y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x * y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x * y) = (x * y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x / y|)
+    (hhi : |x / y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x / y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x / y) = (x / y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
 
 #print axioms abs_fl_sub_le
 #print axioms abs_fl_sub_le_of_isFloat
