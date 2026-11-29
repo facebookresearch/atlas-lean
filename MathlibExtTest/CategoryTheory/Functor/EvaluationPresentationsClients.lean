@@ -42,8 +42,8 @@ abbrev A : I → Type := fun _ => Bool
 def negation : Bool ≅ Bool where
   hom := ↾not
   inv := ↾not
-  hom_inv_id := by ext b <;> cases b <;> rfl
-  inv_hom_id := by ext b <;> cases b <;> rfl
+  hom_inv_id := by ext b; cases b <;> rfl
+  inv_hom_id := by ext b; cases b <;> rfl
 
 def coordinateIso (k : I) : Bool ≅ Bool := if k = 0 then negation else Iso.refl Bool
 
@@ -76,15 +76,17 @@ example : (((evaluationAdjunctionRight Type (1 : I)).unit.app (A 1) ≫
   have h := CategoryTheory.Functor.evaluationCoproductMap_recover F A e (1 : I)
   exact (congrArg (fun f : Bool ⟶ Bool => f true) h).trans (by rfl)
 
-example : Mono productMap :=
-  CategoryTheory.Functor.evaluationProductMap_mono F A e (fun k => by
-    dsimp only [e]
-    infer_instance)
+local instance : ∀ k : I, Mono (e k) := fun k => by
+  dsimp only [e]
+  infer_instance
 
-example : Epi coproductMap :=
-  CategoryTheory.Functor.evaluationCoproductMap_epi F A e (fun k => by
-    dsimp only [e]
-    infer_instance)
+local instance : ∀ k : I, Epi (e k) := fun k => by
+  dsimp only [e]
+  infer_instance
+
+example : Mono productMap := by infer_instance
+
+example : Epi coproductMap := by infer_instance
 
 /-- Negation is also a nonidentity map of the entire diagram. -/
 def φ : F ⟶ F := (CategoryTheory.Functor.const I).map (↾not : Bool ⟶ Bool)
@@ -93,10 +95,10 @@ def a (k : I) : A k ⟶ A k := ↾not
 
 lemma coordinate_square (k : I) : φ.app k ≫ e k = e k ≫ a k := by
   by_cases hk : k = 0
-  · simp only [e, coordinateIso, hk, if_pos]
-    ext b <;> cases b <;> rfl
-  · simp only [e, coordinateIso, hk, if_neg]
-    ext b <;> cases b <;> rfl
+  · simp only [e, coordinateIso, hk, ite_eq_left]
+    ext b; cases b <;> rfl
+  · simp only [e, coordinateIso, hk]
+    ext b; cases b <;> rfl
 
 example : φ ≫ productMap = productMap ≫
     CategoryTheory.Limits.Pi.map (fun k => (evaluationRightAdjoint Type k).map (a k)) :=
@@ -110,6 +112,20 @@ example : CategoryTheory.Limits.Sigma.map
     exact coordinate_square k
   exact CategoryTheory.Functor.evaluationCoproductMap_naturality
     (I := I) (C := Type) (F := F) (G := F) (A := A) (B := A) e e φ a hw
+
+example (k : I) : productMap ≫
+    Pi.π (fun j => (evaluationRightAdjoint Type j).obj (A j)) k ≫
+      (evaluationRightAdjoint Type k).map (a k) =
+    (evaluationAdjunctionLeft Type k).unit.app F ≫
+      (evaluationRightAdjoint Type k).map (e k) ≫
+        (evaluationRightAdjoint Type k).map (a k) := by
+  simp
+
+example (k : I) :
+    Sigma.ι (fun j => (evaluationLeftAdjoint Type j).obj (A j)) k ≫ coproductMap ≫ φ =
+      (evaluationLeftAdjoint Type k).map (e k) ≫
+        (evaluationAdjunctionRight Type k).counit.app F ≫ φ := by
+  simp
 
 example : φ.app (0 : I) true ≠ true := by
   change false ≠ true
