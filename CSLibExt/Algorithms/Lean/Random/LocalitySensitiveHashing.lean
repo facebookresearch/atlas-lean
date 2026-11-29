@@ -28,7 +28,7 @@ when `0 ≤ d₁ < d₂ ≤ 1`. This follows from the existing MinHash collision
 ## References
 
 * Jure Leskovec, Anand Rajaraman and Jeffrey D. Ullman, *Mining of Massive Datasets*,
-  2nd ed., Cambridge University Press, 2014, §§3.6.1–3.6.2 (pp. 112–113).
+  2nd ed., Cambridge University Press, 2014, §§3.6.1–3.6.2.
 * Piotr Indyk and Rajeev Motwani, *Approximate Nearest Neighbors: Towards Removing the Curse of
   Dimensionality*, Proceedings of the 30th Annual ACM Symposium on Theory of Computing, 1998,
   604–613, §4.2, Definition 7, an original source for locality-sensitive hashing.
@@ -50,7 +50,7 @@ probability mass function `H` on hashes `X → Y` into a finite type `Y`, sensit
 `{h | h x = h y}` is at least `p₁`, and if `d₂ ≤ d x y` it is at most `p₂`. The event mass
 is read as a real number. No bound is required in the open gap, and no metric axioms or
 additional restrictions on the parameters are imposed. If `X` is empty only `d₁ < d₂` remains.
-This is the hash-collision case of Leskovec, Rajaraman and Ullman, §3.6.1 (p. 112). -/
+This is the hash-collision case of Leskovec, Rajaraman and Ullman, §3.6.1. -/
 def IsLocalitySensitive [Finite Y]
     (d : X → X → ℝ) (H : PMF (X → Y)) (d₁ d₂ p₁ p₂ : ℝ) : Prop :=
   d₁ < d₂ ∧ ∀ x y,
@@ -82,7 +82,7 @@ by the minimum of its permuted image, represented in `WithTop U`. For Jaccard di
 `(d₁, d₂, 1 - d₁, 1 - d₂)`-sensitive. The union is nonempty, so the denominator is never
 zero. The PMF is the pushforward of the uniform law on the permutations with the discrete
 measurable structure; no probability assumption on the input subsets is needed.
-This is the example in Leskovec, Rajaraman and Ullman, §3.6.2 (pp. 112–113). -/
+This is the example in Leskovec, Rajaraman and Ullman, §3.6.2. -/
 theorem isLocalitySensitive_minHash {U : Type*} [Finite U] [LinearOrder U] {d₁ d₂ : ℝ}
     (_h₁ : 0 ≤ d₁) (h₁₂ : d₁ < d₂) (_h₂ : d₂ ≤ 1) :
     letI : MeasurableSpace (Equiv.Perm U) := ⊤
