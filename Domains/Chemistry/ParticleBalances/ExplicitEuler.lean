@@ -43,7 +43,8 @@ Daughter coefficients `d k i` must be nonnegative only for active parents (`0 < 
 At this state each gain and per-particle loss is nonnegative. For `0 ≤ Δt`, the update is
 `(1 - Δt * loss k) * n k + Δt * gain k`, hence it is nonnegative in every bin if
 `Δt * loss k ≤ 1` for every `k`. This bound uses the current state and must be checked again at
-each step. It is sufficient, not necessary, and exceeding it can give a negative population.
+each step. This theorem proves sufficiency only; it does not prove either outcome when the bound
+fails (the tests separately exhibit a step beyond it that makes a population negative).
 
 The step preserves the mass-weighted sum exactly when `Δt = 0` or the weighted sum of the same
 right-hand side is zero. Positivity requires no kernel symmetry, kernel cutoff, daughter support
