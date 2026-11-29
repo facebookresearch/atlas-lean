@@ -249,7 +249,9 @@ theorem inner_fisherInformation_self {ν : Measure 𝓧} {p : E → 𝓧 → ℝ
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-/-- **Cramér–Rao inequality, directional form.** Let `p θ' x > 0` for every `θ'` and `x`, with
+/-- **Cramér–Rao inequality, directional form.** Let the parameter space `E` be a
+finite-dimensional real inner-product space with its Borel σ-algebra, and let `p θ' x > 0` for
+every `θ'` and `x`, with
 `∫ p θ' dν = 1` for `θ'` near `θ`, `p θ` measurable and `p · x` differentiable at `θ` for every
 `x`, with a measurable score of finite second moment under `p θ ν`, and let `T` be an estimator
 with finite second moment that is unbiased for `g θ'` near `θ`, with `g` differentiable at `θ`. If,

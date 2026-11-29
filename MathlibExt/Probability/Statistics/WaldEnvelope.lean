@@ -287,13 +287,13 @@ theorem exists_isWaldCover {S K : Set Θ} (hK : IsCompact K) {ℓ : Θ → α �
     · rw [Set.mem_singleton_iff.1 hp]
       exact ⟨huT, hintT, henvT, hltT⟩
 
-/-- **Wald consistency on a compact parameter set from local envelopes**, almost surely. Let `K`
-be compact, the population criterion have the unique maximizer `θ₀` on `K`, `ℓ θ₀` be
-measurable, `ℓ θ (X 0)` be integrable for every `θ ∈ K`, local envelopes exist at every
-`θ ∈ K` other than `θ₀`, and the observations be pairwise independent and identically
-distributed. Then every MLE on `K`
-converges to `θ₀` almost surely. Unlike `MLEConsistency.ae_tendsto_of_isMLEOn`, no uniform law of
-large numbers and no continuity of `θ ↦ ℓ θ x` is assumed. -/
+/-- **Wald consistency on a compact parameter set from local envelopes**, almost surely. Let `P`
+be a probability measure, `K` compact, the population criterion have the unique maximizer `θ₀`
+on `K`, `ℓ θ₀` be measurable, `ℓ θ (X 0)` be integrable for every `θ ∈ K`, local envelopes exist
+at every `θ ∈ K` other than `θ₀`, and the observations be pairwise independent and identically
+distributed. Then every MLE on `K` converges to `θ₀` almost surely. Unlike
+`MLEConsistency.ae_tendsto_of_isMLEOn`, no uniform law of large numbers and no continuity of
+`θ ↦ ℓ θ x` is assumed. -/
 theorem ae_tendsto_of_isMLEOn_of_hasLocalEnvelope [IsProbabilityMeasure P] {K : Set Θ}
     (hK : IsCompact K) {ℓ : Θ → α → ℝ} {X : ℕ → Ω → α} {θ₀ : Θ}
     (hId : IsIdentifiedOn K (popCrit P ℓ X) θ₀) (hℓ₀ : Measurable (ℓ θ₀))
