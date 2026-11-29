@@ -45,12 +45,13 @@ private abbrev powers := Submonoid.powers (2 : ℤ)
 private abbrev L := Module.AwayDirectLimit M (2 : ℤ)
 private abbrev LM := LocalizedModule.Away (2 : ℤ) M
 
-local instance : Module ℤ L :=
-  Module.DirectLimit.module (R := ℤ) (G := fun _ : ℕ => M)
-    (f := Module.awayTransition M (2 : ℤ))
+local instance : Module ℤ (Module.AwayDirectLimit (ULift.{1} (ZMod 6)) (2 : ℤ)) :=
+  Module.DirectLimit.module (R := ℤ) (G := fun _ : ℕ => ULift.{1} (ZMod 6))
+    (f := Module.awayTransition (ULift.{1} (ZMod 6)) (2 : ℤ))
 
-local instance : Module ℤ LM :=
-  OreLocalization.instModuleOfIsScalarTower (R₀ := ℤ) (R := ℤ) (X := M) (S := powers)
+local instance : Module ℤ (LocalizedModule.Away (2 : ℤ) (ULift.{1} (ZMod 6))) :=
+  OreLocalization.instModuleOfIsScalarTower (R₀ := ℤ) (R := ℤ)
+    (X := ULift.{1} (ZMod 6)) (S := Submonoid.powers (2 : ℤ))
 private def stage (n : ℕ) : M →ₗ[ℤ] L :=
   Module.DirectLimit.of ℤ ℕ (fun _ => M) (Module.awayTransition M (2 : ℤ)) n
 private def denominator : powers := ⟨2, ⟨1, by simp⟩⟩
@@ -66,7 +67,7 @@ private lemma double_squared (x : D) : (2 : ℤ) • ((2 : ℤ) • x) = x := by
   change (2 : ℤ) • ((2 : ℤ) • x.down) = x.down
   rw [smul_smul]
   change (4 : ℤ) • x.down = x.down
-  rw [zsmul_eq_mul, show ((4 : ℤ) : ZMod 3) = 1 by norm_num, one_mul]
+  rw [zsmul_eq_mul, show ((4 : ℤ) : ZMod 3) = 1 by decide, one_mul]
 private lemma two_unit : IsUnit (algebraMap ℤ (Module.End ℤ D) (2 : ℤ)) := by
   rw [Module.End.isUnit_iff]
   change Function.Bijective (fun x : D => (2 : ℤ) • x)
@@ -83,13 +84,14 @@ private def fractionDetector : LM →ₗ[ℤ] D := LocalizedModule.lift powers r
 private def limitDetector : L →ₗ[ℤ] D := fractionDetector.comp e.toLinearMap
 
 private lemma fraction_value : fractionDetector fraction = d₂ := by
-  erw [fractionDetector, fraction, LocalizedModule.lift_mk,
+  erw [fractionDetector, fraction,
+    LocalizedModule.lift_mk (S := powers) reduceThree units m₁ denominator,
     Module.End.algebraMap_isUnit_inv_apply_eq_iff]
   apply ULift.ext
   change (1 : ZMod 3) = (2 : ℤ) • (2 : ZMod 3)
   decide
 private lemma forward_value : e (stage 1 m₁) = fraction := by
-  simpa only [e, stage, fraction, denominator, pow_one] using
+  simpa only [e, stage, fraction, denominator, pow_one] using!
     Module.awayDirectLimitLinearEquiv_of M (2 : ℤ) 1 m₁
 private lemma d₂_ne_zero : d₂ ≠ 0 := by
   intro h
@@ -113,7 +115,7 @@ private lemma killed_three : stage 0 m₃ = 0 := by
 private lemma six_smul (x : M) : (6 : ℤ) • x = 0 := by
   apply ULift.ext
   change (6 : ℤ) • x.down = 0
-  rw [zsmul_eq_mul, show ((6 : ℤ) : ZMod 6) = 0 by norm_num, zero_mul]
+  rw [zsmul_eq_mul, show ((6 : ℤ) : ZMod 6) = 0 by decide, zero_mul]
 private lemma six_operator : LinearMap.lsmul ℤ M (6 : ℤ) = 0 := by
   apply LinearMap.ext
   intro x
@@ -184,6 +186,7 @@ example : e.symm fraction = stage 1 m₁ := by
 /-- Both localization models have a nonzero unit detector value two modulo three. -/
 example : limitDetector (stage 1 m₁) = d₂ ∧ stage 1 m₁ ≠ 0 ∧ fraction ≠ 0 := by
   have hv : limitDetector (stage 1 m₁) = d₂ := by
+    dsimp only [limitDetector]
     change fractionDetector (e (stage 1 m₁)) = d₂
     rw [forward_value, fraction_value]
   refine ⟨hv, ?_, ?_⟩
@@ -198,7 +201,7 @@ example : m₃ ≠ 0 ∧ stage 0 m₃ = 0 := ⟨m₃_ne_zero, killed_three⟩
 
 /-- Multiplication clears the stage of the actual nonzero direct-limit unit. -/
 example : (2 : ℤ) • stage 1 m₁ = stage 0 m₁ := by
-  simpa only [L, stage, pow_one, Module.awayDirectLimitMap] using
+  simpa only [L, stage, pow_one, Module.awayDirectLimitMap] using!
     Module.pow_smul_of_eq_awayDirectLimitMap M (2 : ℤ) 1 m₁
 
 /-- The torsion coefficient is genuinely nonflat over the integer ring. -/
