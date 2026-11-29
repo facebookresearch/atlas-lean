@@ -147,11 +147,5 @@ theorem cech_exact [Module.FaithfullyFlat A B] :
   Module.FaithfullyFlat.lTensor_reflects_exact A B (cechUnit A B M) (cechDifference A B M)
     (cech_lTensor_exact A B M)
 
-/-- Let A and B be commutative rings with an A-algebra structure on B,
-and M an A-module with additive commutative group structure.
-If B is faithfully flat over A, the unit m ↦ 1 ⊗ m from M
-to B ⊗[A] M is injective. -/
-theorem cechUnit_injective [Module.FaithfullyFlat A B] : Function.Injective (cechUnit A B M) :=
-  Module.FaithfullyFlat.tensorProduct_mk_injective M
 
 end TensorProduct
