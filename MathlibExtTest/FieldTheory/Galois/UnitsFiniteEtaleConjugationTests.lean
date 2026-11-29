@@ -35,6 +35,9 @@ private instance : Algebra.IsQuadraticExtension ℝ ℂ where
   toFree := inferInstance
   finrank_eq_two' := Complex.finrank_real_complex
 private instance : IsGalois ℝ ℂ := inferInstance
+private instance : Algebra.Etale ℝ ℂ where
+  formallyEtale := Algebra.FormallyEtale.of_isSeparable ℝ ℂ
+  finitePresentation := inferInstance
 private abbrev conjugation : Gal(ℂ/ℝ) := Complex.conjAe
 private def unitI : ℂˣ := Units.mk0 Complex.I Complex.I_ne_zero
 private def x : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ := GaloisUnits.up ℝ ℂ unitI
@@ -51,6 +54,8 @@ example : conjugation • x ≠ x := by
   have hv := congrArg (fun y : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ =>
     (GaloisUnits.down ℝ ℂ y).val) h
   rw [action_value] at hv
+  have hx : (GaloisUnits.down ℝ ℂ x).val = Complex.I := rfl
+  rw [hx] at hv
   have hi := congrArg Complex.im hv
   norm_num at hi
 
