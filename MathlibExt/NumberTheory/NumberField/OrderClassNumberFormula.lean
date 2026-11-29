@@ -28,8 +28,9 @@ $$h(O)\,[\mathcal{O}_K^\times : O^\times] = h(\mathcal{O}_K)\,
 [(\mathcal{O}_K/\mathfrak{c})^\times : (O/\mathfrak{c})^\times].$$
 
 * `NumberField.IsOrder.residueClassHom`: the homomorphism `(𝒪_K/𝔠)ˣ → Cl(O)`,
-  `α mod 𝔠 ↦ [α𝒪_K ∩ O]`, well defined by `NumberField.IsOrder.spanSingleton_mul_coe_comap_eq`
-  (Conrad's first claim, p. 15);
+  `α mod 𝔠 ↦ [α𝒪_K ∩ O]` for a nonzero lift `α` (for any lift `α`, the value is
+  `NumberField.IsOrder.coprimeClass α`, `NumberField.IsOrder.residueClassHom_apply`), well
+  defined by `NumberField.IsOrder.spanSingleton_mul_coe_comap_eq` (Conrad's first claim, p. 15);
 * `NumberField.IsOrder.range_residueClassHom`: its image is the kernel of
   `Cl(O) → Cl(𝒪_K)` (exactness at `Cl(O)`), and `NumberField.IsOrder.classGroup_map_surjective`
   gives exactness at `Cl(𝒪_K)`;
@@ -62,7 +63,7 @@ set_option hygiene false in
 local notation "clMap" => ClassGroup.map (Subalgebra.inclusion hO.le_integralClosure).toRingHom
   (Subalgebra.inclusion_injective hO.le_integralClosure)
 
-/-- An ideal of `𝒪_K` coprime to the conductor contracts to an invertible ideal of `O`. -/
+/-- A nonzero ideal of `𝒪_K` coprime to the conductor contracts to an invertible ideal of `O`. -/
 theorem isUnit_coe_comap [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {a : Ideal (integralClosure ℤ K)} (ha : a ⊔ 𝔠 = ⊤) (ha0 : a ≠ ⊥) :
     IsUnit ((a.comap (Subalgebra.inclusion hO.le_integralClosure) : Ideal O) :
@@ -70,12 +71,6 @@ theorem isUnit_coe_comap [IsFractionRing O K] (hO : NumberField.IsOrder K O)
   obtain ⟨h1, -, -⟩ := hO.ideals_coprime_conductor.1 a ha
   exact (hO.prod_and_isUnit_of_sup_conductor_eq_top
     (hO.ideals_coprime_conductor.2.2.1 a ha ha0) h1).2
-
-omit [NumberField K] in
-/-- A nonzero element generates a nonzero ideal. -/
-theorem span_singleton_ne_bot {α : integralClosure ℤ K} (hα : α ≠ 0) :
-    Ideal.span {α} ≠ ⊥ := by
-  rwa [Ne, Ideal.span_singleton_eq_bot]
 
 open Classical in
 /-- **The class of `α𝒪_K ∩ O`.** For `α ∈ 𝒪_K`, nonzero with `α𝒪_K` coprime to the conductor,
@@ -86,14 +81,14 @@ Source: K. Conrad, *The conductor ideal of an order*, §5, pp. 15–16 (the clas
 noncomputable def coprimeClass [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (α : integralClosure ℤ K) : ClassGroup O :=
   if h : α ≠ 0 ∧ Ideal.span {α} ⊔ 𝔠 = ⊤ then
-    ClassGroup.mk K (hO.isUnit_coe_comap h.2 (span_singleton_ne_bot h.1)).unit
+    ClassGroup.mk K (hO.isUnit_coe_comap h.2 (mt Ideal.span_singleton_eq_bot.mp h.1)).unit
   else 1
 
 /-- The value of `coprimeClass` at a nonzero `α` with `α𝒪_K` coprime to the conductor. -/
 private theorem coprimeClass_of_ne [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {α : integralClosure ℤ K} (hα : α ≠ 0) (h : Ideal.span {α} ⊔ 𝔠 = ⊤) :
     hO.coprimeClass α =
-      ClassGroup.mk K (hO.isUnit_coe_comap h (span_singleton_ne_bot hα)).unit := by
+      ClassGroup.mk K (hO.isUnit_coe_comap h (mt Ideal.span_singleton_eq_bot.mp hα)).unit := by
   rw [coprimeClass, dite_eq_left_of_eq_true (eq_true ⟨hα, h⟩)]
 
 /-- Membership in `α𝒪_K ∩ O`, inside `K`. -/
@@ -200,7 +195,9 @@ private theorem coprimeClass_of_conductor_eq_top [IsFractionRing O K] (hO : Numb
     rfl
   · simp only [coprimeClass, h, dite_false]
 
-/-- **The class `[α𝒪_K ∩ O]` depends only on `α mod 𝔠`** (Conrad, §5, p. 15). -/
+/-- **The class `[α𝒪_K ∩ O]` depends only on `α mod 𝔠`** (Conrad, §5, p. 15): if `α𝒪_K` and
+`β𝒪_K` are coprime to the conductor and `α ≡ β mod 𝔠`, then
+`coprimeClass α = coprimeClass β`. -/
 theorem coprimeClass_eq_of_sub_mem [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {α β : integralClosure ℤ K} (hα : Ideal.span {α} ⊔ 𝔠 = ⊤)
     (hβ : Ideal.span {β} ⊔ 𝔠 = ⊤) (h : α - β ∈ 𝔠) :
@@ -222,8 +219,10 @@ theorem coprimeClass_eq_of_sub_mem [IsFractionRing O K] (hO : NumberField.IsOrde
   simp only [IsUnit.unit_spec]
   exact hO.spanSingleton_mul_coe_comap_eq h
 
-/-- **The classes `[α𝒪_K ∩ O]` are multiplicative**: `(α𝒪_K ∩ O)(α'𝒪_K ∩ O) = αα'𝒪_K ∩ O`
-(Conrad, §5, p. 15, from Theorem 3.8). -/
+/-- **The classes `[α𝒪_K ∩ O]` are multiplicative**: if `α𝒪_K` and `β𝒪_K` are coprime to the
+conductor, then `coprimeClass (αβ) = coprimeClass α * coprimeClass β` (Conrad, §5, p. 15, from
+Theorem 3.8). Under these hypotheses the ideals satisfy `(α𝒪_K ∩ O)(β𝒪_K ∩ O) = αβ𝒪_K ∩ O`
+(`NumberField.IsOrder.comap_mul_of_sup_eq_top`); without them that identity can fail. -/
 theorem coprimeClass_mul [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     {α β : integralClosure ℤ K} (hα : Ideal.span {α} ⊔ 𝔠 = ⊤)
     (hβ : Ideal.span {β} ⊔ 𝔠 = ⊤) :
@@ -267,19 +266,8 @@ theorem span_sup_eq_top_of_isUnit {α : integralClosure ℤ K}
     (Ideal.mem_sup_right h1)
 
 omit [NumberField K] in
-/-- Conversely, an element generating an ideal coprime to the conductor has a unit residue. -/
-private theorem isUnit_mk_of_span_sup_eq_top {α : integralClosure ℤ K}
-    (h : Ideal.span {α} ⊔ 𝔠 = ⊤) : IsUnit (Ideal.Quotient.mk 𝔠 α) := by
-  obtain ⟨x, hx, c, hc, hxc⟩ := Submodule.mem_sup.mp (h ▸ Submodule.mem_top (x := 1))
-  obtain ⟨γ, rfl⟩ := Ideal.mem_span_singleton'.mp hx
-  refine IsUnit.of_mul_eq_one (Ideal.Quotient.mk 𝔠 γ) ?_
-  rw [← map_mul, ← map_one (Ideal.Quotient.mk 𝔠), Ideal.Quotient.eq]
-  have : α * γ - 1 = -c := by rw [← hxc]; ring
-  rw [this]
-  exact neg_mem hc
-
-omit [NumberField K] in
-private theorem isUnit_mk_of_span_sup_eq_top' {R : Type*} [CommRing R] {I : Ideal R} {α : R}
+/-- An element generating an ideal coprime to `I` has a unit residue modulo `I`. -/
+private theorem isUnit_mk_of_span_sup_eq_top {R : Type*} [CommRing R] {I : Ideal R} {α : R}
     (h : Ideal.span {α} ⊔ I = ⊤) : IsUnit (Ideal.Quotient.mk I α) := by
   obtain ⟨x, hx, c, hc, hxc⟩ := Submodule.mem_sup.mp (h ▸ Submodule.mem_top (x := 1))
   obtain ⟨γ, rfl⟩ := Ideal.mem_span_singleton'.mp hx
@@ -289,16 +277,6 @@ private theorem isUnit_mk_of_span_sup_eq_top' {R : Type*} [CommRing R] {I : Idea
   rw [this]
   exact neg_mem hc
 
-/-- A chosen representative in `𝒪_K` of a residue class modulo the conductor. -/
-noncomputable def residueLift (t : integralClosure ℤ K ⧸ 𝔠) : integralClosure ℤ K :=
-  (Ideal.Quotient.mk_surjective t).choose
-
-omit [NumberField K] in
-/-- The chosen representative maps to the residue class. -/
-theorem mk_residueLift (t : integralClosure ℤ K ⧸ 𝔠) :
-    Ideal.Quotient.mk 𝔠 (residueLift (K := K) (O := O) t) = t :=
-  (Ideal.Quotient.mk_surjective t).choose_spec
-
 /-- `[1𝒪_K ∩ O] = [O]` is the trivial class. -/
 theorem coprimeClass_one [IsFractionRing O K] (hO : NumberField.IsOrder K O) :
     hO.coprimeClass 1 = 1 := by
@@ -307,22 +285,24 @@ theorem coprimeClass_one [IsFractionRing O K] (hO : NumberField.IsOrder K O) :
   rw [IsUnit.unit_spec, Ideal.span_singleton_one, Ideal.comap_top,
     FractionalIdeal.coeIdeal_top, map_one]
 
-/-- **The homomorphism `(𝒪_K/𝔠)ˣ → Cl(O)`**, `α mod 𝔠 ↦ [α𝒪_K ∩ O]` (Conrad, (5.4), p. 15). -/
+/-- **The homomorphism `(𝒪_K/𝔠)ˣ → Cl(O)`**, `α mod 𝔠 ↦ [α𝒪_K ∩ O]` for a nonzero lift `α`
+(Conrad, (5.4), p. 15); for any lift `α` the value is `coprimeClass α`
+(`residueClassHom_apply`). -/
 noncomputable def residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O) :
     (integralClosure ℤ K ⧸ 𝔠)ˣ →* ClassGroup O where
-  toFun t := hO.coprimeClass (residueLift (O := O) (t : integralClosure ℤ K ⧸ 𝔠))
+  toFun t := hO.coprimeClass (Quotient.out (t : integralClosure ℤ K ⧸ 𝔠))
   map_one' := by
     have h1 : Ideal.span {(1 : integralClosure ℤ K)} ⊔ 𝔠 = ⊤ := by
       rw [Ideal.span_singleton_one, top_sup_eq]
-    have hl := mk_residueLift (K := K) (O := O) ((1 : (integralClosure ℤ K ⧸ 𝔠)ˣ) :
+    have hl := Ideal.Quotient.mk_out ((1 : (integralClosure ℤ K ⧸ 𝔠)ˣ) :
       integralClosure ℤ K ⧸ 𝔠)
     rw [hO.coprimeClass_eq_of_sub_mem
       (span_sup_eq_top_of_isUnit (by rw [hl]; exact Units.isUnit _)) h1
       (by rw [← Ideal.Quotient.eq, hl, map_one, Units.val_one]), hO.coprimeClass_one]
   map_mul' s t := by
-    have hs := mk_residueLift (K := K) (O := O) (s : integralClosure ℤ K ⧸ 𝔠)
-    have ht := mk_residueLift (K := K) (O := O) (t : integralClosure ℤ K ⧸ 𝔠)
-    have hst := mk_residueLift (K := K) (O := O) ((s * t : (integralClosure ℤ K ⧸ 𝔠)ˣ) :
+    have hs := Ideal.Quotient.mk_out (s : integralClosure ℤ K ⧸ 𝔠)
+    have ht := Ideal.Quotient.mk_out (t : integralClosure ℤ K ⧸ 𝔠)
+    have hst := Ideal.Quotient.mk_out ((s * t : (integralClosure ℤ K ⧸ 𝔠)ˣ) :
       integralClosure ℤ K ⧸ 𝔠)
     have cs := span_sup_eq_top_of_isUnit (by rw [hs]; exact s.isUnit)
     have ct := span_sup_eq_top_of_isUnit (by rw [ht]; exact t.isUnit)
@@ -337,7 +317,7 @@ noncomputable def residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder
 theorem residueClassHom_apply [IsFractionRing O K] (hO : NumberField.IsOrder K O)
     (t : (integralClosure ℤ K ⧸ 𝔠)ˣ) {α : integralClosure ℤ K}
     (hα : Ideal.Quotient.mk 𝔠 α = t) : hO.residueClassHom t = hO.coprimeClass α := by
-  have hl := mk_residueLift (K := K) (O := O) (t : integralClosure ℤ K ⧸ 𝔠)
+  have hl := Ideal.Quotient.mk_out (t : integralClosure ℤ K ⧸ 𝔠)
   exact hO.coprimeClass_eq_of_sub_mem (span_sup_eq_top_of_isUnit (by rw [hl]; exact t.isUnit))
     (span_sup_eq_top_of_isUnit (by rw [hα]; exact t.isUnit))
     (by rw [← Ideal.Quotient.eq, hl, hα])
@@ -437,20 +417,6 @@ noncomputable def unitsMkMap :
 /-- The inclusion `Oˣ → 𝒪_Kˣ`. -/
 noncomputable def unitsInclMap (hO : NumberField.IsOrder K O) : Oˣ →* (integralClosure ℤ K)ˣ :=
   Units.map (Subalgebra.inclusion hO.le_integralClosure : O →+* integralClosure ℤ K).toMonoidHom
-
-omit [NumberField K] in
-private theorem span_sup_eq_top_of_isUnit' {R : Type*} [CommRing R] {I : Ideal R} {α : R}
-    (h : IsUnit (Ideal.Quotient.mk I α)) : Ideal.span {α} ⊔ I = ⊤ := by
-  obtain ⟨u, hu⟩ := h
-  obtain ⟨γ, hγ⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : R ⧸ I)
-  have h1 : Ideal.Quotient.mk I (α * γ) = 1 := by
-    rw [map_mul, hγ, ← hu, Units.mul_inv]
-  rw [← map_one (Ideal.Quotient.mk I), Ideal.Quotient.eq] at h1
-  rw [Ideal.eq_top_iff_one]
-  have : (1 : R) = α * γ - (α * γ - 1) := by ring
-  rw [this]
-  exact Ideal.sub_mem _ (Ideal.mem_sup_left (Ideal.mem_span_singleton'.mpr ⟨γ, mul_comm _ _⟩))
-    (Ideal.mem_sup_right h1)
 
 /-- An element of `𝒪_K` congruent modulo the conductor to an element of `O` lies in `O`. -/
 private theorem exists_eq_of_sub_mem (hO : NumberField.IsOrder K O)
@@ -568,7 +534,7 @@ theorem ker_residueClassHom [IsFractionRing O K] (hO : NumberField.IsOrder K O) 
       rw [← hcomap]; exact hO.sup_comap_eq_top_of_sup_eq_top hαc
     have hgu : IsUnit (Ideal.Quotient.mk
         (Ideal.comap (Subalgebra.inclusion hO.le_integralClosure) 𝔠) g) :=
-      isUnit_mk_of_span_sup_eq_top' hgc
+      isUnit_mk_of_span_sup_eq_top hgc
     have ht' : t = hO.residueUnitsMap hgu.unit * unitsMkMap O u := by
       ext1
       rw [Units.val_mul, ← hα, ← hu, map_mul]
@@ -669,14 +635,10 @@ theorem natCard_classGroup_mul_index [IsFractionRing O K] (hO : NumberField.IsOr
   ring
 
 
-/-- The ring of integers is an order. -/
-private theorem isOrder_integralClosure : NumberField.IsOrder K (integralClosure ℤ K) :=
-  ⟨le_rfl, inferInstance⟩
-
 /-- The ring of integers modulo the conductor of an order is finite. -/
 private theorem finite_quotient_conductorIdeal (hO : NumberField.IsOrder K O) :
     Finite (integralClosure ℤ K ⧸ 𝔠) :=
-  isOrder_integralClosure.finite_quotient hO.conductorIdeal_ne_bot
+  (NumberField.isOrder_integralClosure K).finite_quotient hO.conductorIdeal_ne_bot
 
 /-- **Finiteness of the class group and of the unit index of an order** (Conrad, Theorem 5.3,
 p. 16, and its proof): `Cl(O)` is finite and `[𝒪_Kˣ : Oˣ]` is finite. -/
