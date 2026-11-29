@@ -23,6 +23,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def steinerTreeBipartiteDec :
   | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
   | none => false
 
-/-- **STEINER TREE IN GRAPHS with unit weights on bipartite graphs is NP-complete.** Source:
-Garey and Johnson (1979), [ND12]; Müller and Brandstädt (1987). -/
-public theorem_wanted steinerTreeBipartite_npComplete :
-    steinerTreeBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L steinerTreeBipartiteDec
+/-- **STEINER TREE IN GRAPHS with unit weights on bipartite graphs belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted steinerTreeBipartite_mem_NP :
+    steinerTreeBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STEINER TREE IN GRAPHS with unit weights on bipartite graphs.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND12]; Müller and Brandstädt
+(1987). -/
+public theorem_wanted satDec_polyManyOneRed_steinerTreeBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec steinerTreeBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeBipartite

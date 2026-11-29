@@ -19,6 +19,7 @@ Proposition 3.3 (reduction from 3SAT).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,12 +97,18 @@ noncomputable def triangleQueryResilienceDec :
   | some i => decide (WellFormed i ∧ TriangleQueryResilienceFeasible i)
   | none => false
 
-/-- **RESILIENCE OF THE TRIANGLE QUERY is NP-complete.** Source: Freire, Gatterbauer, Immerman
-and Meliou (2015), Proposition 10. -/
-public theorem_wanted triangleQueryResilience_npComplete :
-    triangleQueryResilienceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L triangleQueryResilienceDec
+/-- **RESILIENCE OF THE TRIANGLE QUERY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted triangleQueryResilience_mem_NP :
+    triangleQueryResilienceDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to RESILIENCE OF THE TRIANGLE QUERY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Freire, Gatterbauer, Immerman and Meliou (2015),
+Proposition 10. -/
+public theorem_wanted sat3Dec_polyManyOneRed_triangleQueryResilience :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec triangleQueryResilienceDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangleQueryResilience

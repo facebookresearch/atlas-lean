@@ -18,6 +18,7 @@ NETWORK and its Theorem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -99,11 +100,17 @@ noncomputable def trainingThreeNodeNeuralNetworkDec :
   | some i => decide (WellFormed i ∧ TrainingThreeNodeNeuralNetworkFeasible i)
   | none => false
 
-/-- **TRAINING A 3-NODE NEURAL NETWORK is NP-complete.** Source: Blum and Rivest (1992). -/
-public theorem_wanted trainingThreeNodeNeuralNetwork_npComplete :
-    trainingThreeNodeNeuralNetworkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L trainingThreeNodeNeuralNetworkDec
+/-- **TRAINING A 3-NODE NEURAL NETWORK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted trainingThreeNodeNeuralNetwork_mem_NP :
+    trainingThreeNodeNeuralNetworkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TRAINING A 3-NODE NEURAL NETWORK.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Blum and Rivest (1992). -/
+public theorem_wanted satDec_polyManyOneRed_trainingThreeNodeNeuralNetwork :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec trainingThreeNodeNeuralNetworkDec
 
 end MetaMathlibExt.Complexity.NPComplete.TrainingThreeNodeNeuralNetwork

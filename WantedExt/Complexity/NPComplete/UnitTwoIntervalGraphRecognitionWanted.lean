@@ -20,6 +20,7 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_877
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -91,12 +92,18 @@ noncomputable def unitTwoIntervalGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ UnitTwoIntervalGraphRecognitionFeasible i)
   | none => false
 
-/-- **UNIT 2-INTERVAL GRAPH RECOGNITION is NP-complete.** Source: Ardévol Martínez, Rizzi,
-Sikora and Vialette (2025), Theorem 17. -/
-public theorem_wanted unitTwoIntervalGraphRecognition_npComplete :
-    unitTwoIntervalGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitTwoIntervalGraphRecognitionDec
+/-- **UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted unitTwoIntervalGraphRecognition_mem_NP :
+    unitTwoIntervalGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ardévol Martínez, Rizzi, Sikora and Vialette (2025),
+Theorem 17. -/
+public theorem_wanted satDec_polyManyOneRed_unitTwoIntervalGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitTwoIntervalGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitTwoIntervalGraphRecognition

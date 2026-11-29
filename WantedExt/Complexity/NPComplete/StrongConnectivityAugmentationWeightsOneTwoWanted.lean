@@ -20,6 +20,7 @@ K. P. Eswaran and R. E. Tarjan, "Augmentation problems", SIAM Journal on Computi
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -83,12 +84,18 @@ noncomputable def strongConnectivityAugmentationWeightsOneTwoDec :
   | some i => decide (WellFormed i ∧ StrongConnectivityAugmentationFeasible i)
   | none => false
 
-/-- **STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs is NP-complete.**
-Source: Garey and Johnson (1979), [ND19]; Eswaran and Tarjan (1976). -/
-public theorem_wanted strongConnectivityAugmentationWeightsOneTwo_npComplete :
-    strongConnectivityAugmentationWeightsOneTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L strongConnectivityAugmentationWeightsOneTwoDec
+/-- **STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted strongConnectivityAugmentationWeightsOneTwo_mem_NP :
+    strongConnectivityAugmentationWeightsOneTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND19]; Eswaran and Tarjan
+(1976). -/
+public theorem_wanted satDec_polyManyOneRed_strongConnectivityAugmentationWeightsOneTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec strongConnectivityAugmentationWeightsOneTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.StrongConnectivityAugmentationWeightsOneTwo

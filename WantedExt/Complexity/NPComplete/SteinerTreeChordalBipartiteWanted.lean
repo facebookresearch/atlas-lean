@@ -17,6 +17,7 @@ doi:10.1016/0304-3975(87)90067-3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,12 +96,17 @@ noncomputable def steinerTreeChordalBipartiteDec :
   | some i => decide (WellFormed i ∧ SteinerTreeFeasible (toEdgeBudget i))
   | none => false
 
-/-- **STEINER TREE IN CHORDAL BIPARTITE GRAPHS is NP-complete.** Source:
-Müller and Brandstädt (1987). -/
-public theorem_wanted steinerTreeChordalBipartite_npComplete :
-    steinerTreeChordalBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L steinerTreeChordalBipartiteDec
+/-- **STEINER TREE IN CHORDAL BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted steinerTreeChordalBipartite_mem_NP :
+    steinerTreeChordalBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STEINER TREE IN CHORDAL BIPARTITE GRAPHS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Müller and Brandstädt (1987). -/
+public theorem_wanted satDec_polyManyOneRed_steinerTreeChordalBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec steinerTreeChordalBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeChordalBipartite

@@ -16,6 +16,7 @@ on Information and Systems E95-D(11) (2012), 2712-2715, doi:10.1587/transinf.E95
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -103,11 +104,17 @@ noncomputable def shisenShoDec :
   | some i => decide (WellFormed i ∧ ShisenShoFeasible i)
   | none => false
 
-/-- **GENERALIZED SHISEN-SHO is NP-complete.** Source: Iwamoto, Wada and Morita (2012). -/
-public theorem_wanted shisenSho_npComplete :
-    shisenShoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L shisenShoDec
+/-- **GENERALIZED SHISEN-SHO belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted shisenSho_mem_NP :
+    shisenShoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED SHISEN-SHO.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Iwamoto, Wada and Morita (2012). -/
+public theorem_wanted satDec_polyManyOneRed_shisenSho :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec shisenShoDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShisenSho

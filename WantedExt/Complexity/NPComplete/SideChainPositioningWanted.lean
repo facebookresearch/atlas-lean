@@ -19,6 +19,7 @@ doi:10.1287/ijoc.1040.0096.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Fin
@@ -103,12 +104,18 @@ noncomputable def sideChainPositioningDec :
   | some i => decide (WellFormed i ∧ SideChainPositioningFeasible i)
   | none => false
 
-/-- **SIDE-CHAIN POSITIONING (PROTEIN DESIGN) is NP-complete.** Source: Pierce and Winfree
-(2002); Chazelle, Kingsford and Singh (2004). -/
-public theorem_wanted sideChainPositioning_npComplete :
-    sideChainPositioningDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sideChainPositioningDec
+/-- **SIDE-CHAIN POSITIONING (PROTEIN DESIGN) belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted sideChainPositioning_mem_NP :
+    sideChainPositioningDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIDE-CHAIN POSITIONING (PROTEIN DESIGN).** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Pierce and Winfree (2002); Chazelle, Kingsford and Singh
+(2004). -/
+public theorem_wanted satDec_polyManyOneRed_sideChainPositioning :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sideChainPositioningDec
 
 end MetaMathlibExt.Complexity.NPComplete.SideChainPositioning

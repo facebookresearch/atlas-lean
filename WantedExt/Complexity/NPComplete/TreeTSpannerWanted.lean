@@ -19,6 +19,7 @@ attribution of NP-completeness for each `t ≥ 4` to Cai and Corneil, and Defini
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -91,12 +92,17 @@ noncomputable def treeTSpannerDec (t : ℕ) :
   | some i => decide (WellFormed i ∧ TreeTSpannerFeasible t i)
   | none => false
 
-/-- **TREE t-SPANNER is NP-complete for every fixed integer `t ≥ 4`.** Source: Cai and Corneil
-(1995); Papoutsakis, Section 1. -/
-public theorem_wanted treeTSpanner_npComplete (t : ℕ) (_ht : 4 ≤ t) :
-    treeTSpannerDec t ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (treeTSpannerDec t)
+/-- **TREE t-SPANNER belongs to NP for every fixed integer `t ≥ 4`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted treeTSpanner_mem_NP (t : ℕ) (_ht : 4 ≤ t) :
+    treeTSpannerDec t ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREE t-SPANNER for every fixed integer `t ≥ 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cai and Corneil (1995); Papoutsakis, Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_treeTSpanner (t : ℕ) (_ht : 4 ≤ t) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (treeTSpannerDec t)
 
 end MetaMathlibExt.Complexity.NPComplete.TreeTSpanner

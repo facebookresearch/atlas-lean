@@ -20,6 +20,7 @@ V. G. P. de Sá, G. D. da Fonseca, R. C. S. Machado and C. M. H. de Figueiredo,
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -84,12 +85,18 @@ noncomputable def unitLengthTreeGridEmbeddingDec :
   | some i => decide (WellFormed i ∧ UnitLengthTreeGridEmbeddingFeasible i)
   | none => false
 
-/-- **UNIT-LENGTH TREE EMBEDDING IN THE GRID is NP-complete.** Source: Bhatt and Cosmadakis
-(1987); de Sá, da Fonseca, Machado and de Figueiredo (2011). -/
-public theorem_wanted unitLengthTreeGridEmbedding_npComplete :
-    unitLengthTreeGridEmbeddingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitLengthTreeGridEmbeddingDec
+/-- **UNIT-LENGTH TREE EMBEDDING IN THE GRID belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitLengthTreeGridEmbedding_mem_NP :
+    unitLengthTreeGridEmbeddingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIT-LENGTH TREE EMBEDDING IN THE GRID.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bhatt and Cosmadakis (1987); de Sá, da Fonseca, Machado and
+de Figueiredo (2011). -/
+public theorem_wanted satDec_polyManyOneRed_unitLengthTreeGridEmbedding :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitLengthTreeGridEmbeddingDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding

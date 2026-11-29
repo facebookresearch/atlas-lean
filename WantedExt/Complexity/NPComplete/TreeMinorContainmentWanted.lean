@@ -24,6 +24,7 @@ graphs are trees, citing P. D. Seymour and P. W. Shor, private communications (1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,12 +88,18 @@ noncomputable def treeMinorContainmentDec :
   | some i => decide (WellFormed i ∧ GraphMinorTestingFeasible i)
   | none => false
 
-/-- **TREE MINOR CONTAINMENT is NP-complete.** Source: Matoušek and Thomas (1992); Gima,
-Kumabe, Kurita, Okada and Otachi (2024), Section 1; Johnson (1987), Section 1. -/
-public theorem_wanted treeMinorContainment_npComplete :
-    treeMinorContainmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treeMinorContainmentDec
+/-- **TREE MINOR CONTAINMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted treeMinorContainment_mem_NP :
+    treeMinorContainmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TREE MINOR CONTAINMENT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Matoušek and Thomas (1992); Gima, Kumabe, Kurita, Okada and
+Otachi (2024), Section 1; Johnson (1987), Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_treeMinorContainment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treeMinorContainmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreeMinorContainment

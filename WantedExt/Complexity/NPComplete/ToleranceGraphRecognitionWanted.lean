@@ -18,6 +18,7 @@ NP-complete", membership in NP citing Hayward and Shamir).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -93,11 +94,17 @@ noncomputable def toleranceGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ ToleranceGraphRecognitionFeasible i)
   | none => false
 
-/-- **TOLERANCE GRAPH RECOGNITION is NP-complete.** Source: Mertzios, Sau and Zaks (2011). -/
-public theorem_wanted toleranceGraphRecognition_npComplete :
-    toleranceGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L toleranceGraphRecognitionDec
+/-- **TOLERANCE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted toleranceGraphRecognition_mem_NP :
+    toleranceGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TOLERANCE GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Mertzios, Sau and Zaks (2011). -/
+public theorem_wanted satDec_polyManyOneRed_toleranceGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec toleranceGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ToleranceGraphRecognition

@@ -23,6 +23,7 @@ Yannakakis).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -114,12 +115,18 @@ noncomputable def unionOfConjunctiveQueriesContainmentDec :
   | some i => decide (WellFormed i ∧ UnionOfConjunctiveQueriesContainmentFeasible i)
   | none => false
 
-/-- **UNION OF CONJUNCTIVE QUERIES CONTAINMENT is NP-complete.** Source: Sagiv and Yannakakis
-(1980); Abo Khamis, Kolaitis, Ngo and Suciu (2020), Section 1. -/
-public theorem_wanted unionOfConjunctiveQueriesContainment_npComplete :
-    unionOfConjunctiveQueriesContainmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unionOfConjunctiveQueriesContainmentDec
+/-- **UNION OF CONJUNCTIVE QUERIES CONTAINMENT belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted unionOfConjunctiveQueriesContainment_mem_NP :
+    unionOfConjunctiveQueriesContainmentDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNION OF CONJUNCTIVE QUERIES CONTAINMENT.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Sagiv and Yannakakis (1980); Abo Khamis, Kolaitis, Ngo and
+Suciu (2020), Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_unionOfConjunctiveQueriesContainment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unionOfConjunctiveQueriesContainmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnionOfConjunctiveQueriesContainment
