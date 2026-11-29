@@ -20,8 +20,9 @@ import Mathlib.Tactic.LinearCombination
 For $q$ odd, the curve $X$ of the proof of Lemma 2.3 of Poonen's "Characterizing integers among
 rational numbers with a universal-existential formula" is the part of the intersection of the
 quadrics `PoonenCurve.quadricsOdd c a` where $y_1y_2z \ne 0$. Over any field, for $c \ne 0$, the
-common zeros of the quadrics in $\mathbb{P}^3(K)$ with $y_1y_2z = 0$ form a finite set of at most
-$12$ points (`PoonenCurve.ncard_boundary_le_twelve`).
+common zeros of the quadrics in $\mathbb{P}^3(K)$ with $y_1y_2z = 0$ form a set of extended
+cardinality at most $12$, so a finite set of at most $12$ points
+(`PoonenCurve.encard_boundary_le_twelve`).
 -/
 
 set_option autoImplicit false
@@ -162,8 +163,8 @@ private theorem boundary_z {c : K} (hc : c ≠ 0) (a : K) : ∃ v₁ v₂ v₃ v
 
 /-- **At most $12$ boundary points, for $q$ odd.** Let $K$ be a field and $c \ne 0$. The set of
 points $(x_1 : y_1 : y_2 : z)$ of $\mathbb{P}^3(K)$ that lie on both quadrics
-`PoonenCurve.quadricsOdd c a` and on one of the hyperplanes $y_1 = 0$, $y_2 = 0$, $z = 0$ is finite
-and has at most $12$ elements.
+`PoonenCurve.quadricsOdd c a` and on one of the hyperplanes $y_1 = 0$, $y_2 = 0$, $z = 0$ has
+extended cardinality (`Set.encard`) at most $12$: it is finite, with at most $12$ elements.
 
 The proof bounds each hyperplane separately: on $y_1 = 0$ and on $y_2 = 0$ a point has $z \ne 0$
 and $x_1/z$ has at most two possible values, each leaving at most two for the remaining
@@ -177,11 +178,10 @@ formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the 
 June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
 "$X = \overline{X}' - S$ for some finite subscheme with at most 12 geometric points, contained in
 the inverse images of three hyperplanes: $y_1 = 0$, $y_2 = 0$, and the one at infinity." -/
-theorem ncard_boundary_le_twelve {c : K} (hc : c ≠ 0) (a : K) :
+theorem encard_boundary_le_twelve {c : K} (hc : c ≠ 0) (a : K) :
     {p : Projectivization K (Fin 4 → K) | (∀ i, eval p.rep (quadricsOdd c a i) = 0) ∧
-      p.rep 1 * p.rep 2 * p.rep 3 = 0}.Finite ∧
-    {p : Projectivization K (Fin 4 → K) | (∀ i, eval p.rep (quadricsOdd c a i) = 0) ∧
-      p.rep 1 * p.rep 2 * p.rep 3 = 0}.ncard ≤ 12 := by
+      p.rep 1 * p.rep 2 * p.rep 3 = 0}.encard ≤ 12 := by
+  refine Set.encard_le_coe_iff_finite_ncard_le.2 ?_
   set S : Fin 4 → Set (Projectivization K (Fin 4 → K)) :=
     fun j => {p | (∀ i, eval p.rep (quadricsOdd c a i) = 0) ∧ p.rep j = 0}
   obtain ⟨_, _, _, _, h₁⟩ := boundary_y₁ hc a

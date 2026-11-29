@@ -23,4 +23,10 @@ open AlgebraicCurve AlgebraicCurve.RationalFunctionField
 
 /-- $\mathbb{F}_2(x)$ has $3$ places of degree one: $x$, $x + 1$ and the place at infinity. -/
 example : {v : Place (ZMod 2) (RatFunc (ZMod 2)) | v.deg = 1}.ncard = 3 := by
-  rw [card_places_deg_eq_one, ZMod.card]
+  rw [ncard_places_deg_eq_one, Nat.card_zmod]
+
+/-- Over any field, a place of degree one of $K(x)$ is the zero of some $x - a$ or the place at
+infinity. -/
+example {K : Type*} [Field K] [DecidableEq (RatFunc K)] {v : Place K (RatFunc K)}
+    (hv : v.deg = 1) : (∃ a : K, v = placeOfPoint K a) ∨ v = placeInfty K :=
+  eq_placeOfPoint_or_eq_placeInfty_of_deg_eq_one hv
