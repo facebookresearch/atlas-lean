@@ -63,7 +63,7 @@ private theorem conjugate_variation_le (mu : ComplexMeasure X) :
   intro s hs
   rw [conjugateComplexMeasure_apply]
   have hnorm : ‖star (mu s)‖ₑ = ‖mu s‖ₑ := by
-    simp only [enorm, nnnorm_star]
+    simp only [eNorm_eq_nnNorm, nnNorm_star]
   rw [hnorm]
   exact MeasureTheory.VectorMeasure.eNorm_measure_le_variation mu s
 
