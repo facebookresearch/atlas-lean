@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import MathlibExt.Combinatorics.DixonSummation
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum
 
 /-!
 # Alternating two-binomial Catalan convolution with Lucas sequences
@@ -26,9 +26,10 @@ import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 For every integer $p$ and natural number $n$, the alternating convolution of
 $U_{2n-k}(p,-1)V_k(p,-1)$ with weights $\binom{2n}{k}\binom{4n}{2k} C_k C_{2n-k}$
 over $0\le k\le 2n$ is $(-1)^n\binom{3n+1}{n} C_n C_{2n} U_{2n}(p,-1)$,
-where $C_k$ denotes the $k$-th Catalan number. Reflecting the sum and using Lucas addition
-reduces it to a scalar convolution. After cancellation of factorials and the shift $j=k-n$,
-that scalar sum is Dixon's inverse-factorial sum at parameters $(n,n,n+1)$.
+where $C_k$ denotes the $k$-th Catalan number. The signed weights are invariant under
+$k \mapsto 2n-k$, so the symmetric-weight Lucas convolution reduces the calculation to a scalar
+sum. After cancellation of factorials and the shift $j=k-n$, that scalar sum is Dixon's
+inverse-factorial sum at parameters $(n,n,n+1)$.
 
 ## References
 
@@ -39,20 +40,18 @@ that scalar sum is Dixon's inverse-factorial sum at parameters $(n,n,n+1)$.
   Proposition 2.13).
 * Abdelmalek Abdesselam, *An algebraic independence result related to a conjecture of Dixmier on
   binary form invariants*, Research in the Mathematical Sciences 6 (2019), Article 26,
-  Proposition 5 (Dixon's summation). The proof uses `dixon_kernel_sum` from
+  Proposition 5 (Dixon's summation). The proof uses `dixon_summation_invFact` from
   `MathlibExt.Combinatorics.DixonSummation`.
 * Vladimir V. Kruchinin and Maria Y. Perminova, *Identities and Hadamard Product of the Generalized
   Fibonacci, Lucas, Catalan, and Harmonic Numbers*, Journal of Integer Sequences 28 (2025),
   Article 25.8.8, 1–17, Proposition 1 (Lucas addition).
-* The reflection argument follows `lucasU_lucasV_sum_choose_cube_alternating` in
-  `MathlibExt.NumberTheory.Recurrences.LucasDixonBinomialSum` and uses `two_mul_lucasU_add` from
-  `MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition`.
+* The formal proof uses `sum_mul_lucasU_mul_lucasV_of_symm` from
+  `MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum`.
 -/
 
 namespace MetaMathlibExt
 
 open Finset
-open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted (two_mul_lucasU_add)
 
 private theorem sum_signed_two_binomial_catalan (n : ℕ) :
     ∑ k ∈ range (2 * n + 1), (-1 : ℚ) ^ k *
@@ -62,8 +61,7 @@ private theorem sum_signed_two_binomial_catalan (n : ℕ) :
     invFact ((n : ℤ) + j) * invFact ((n : ℤ) - j) *
     invFact ((n : ℤ) + 1 + j) * invFact ((n : ℤ) + 1 - j)
   let c : ℚ := (-1 : ℚ) ^ n * (2 * n).factorial * (4 * n).factorial
-  have hd := dixon_kernel_sum (n : ℤ) n ((n : ℤ) + 1)
-    (by positivity) (by positivity) (by positivity)
+  have hd := dixon_summation_invFact (n : ℤ) n ((n : ℤ) + 1)
   change (∑ j ∈ Icc (-(n : ℤ)) (n : ℤ), f j) = _ at hd
   rw [Int.Icc_eq_finset_map, sum_map,
     show ((n : ℤ) + 1 - -(n : ℤ)).toNat = 2 * n + 1 by omega] at hd
@@ -131,19 +129,13 @@ public theorem lucasU_lucasV_sum_choose_sq_catalan_alternating (p : ℤ) (n : �
           lucasU ⟨p, -1, by decide⟩ (2 * n - k) * lucasV ⟨p, -1, by decide⟩ k =
       (-1) ^ n * ((3 * n + 1).choose n * catalan n * catalan (2 * n) : ℤ) *
         lucasU ⟨p, -1, by decide⟩ (2 * n) := by
-  let P : LucasSequenceParams := ⟨p, -1, by decide⟩
   let a (k : ℕ) : ℤ := (-1) ^ k *
     ((2 * n).choose k * (4 * n).choose (2 * k) * catalan k * catalan (2 * n - k) : ℤ)
-  have hrefl :
-      ∑ k ∈ range (2 * n + 1), a k * lucasV P (2 * n - k) * lucasU P k =
-        ∑ k ∈ range (2 * n + 1), a k * lucasU P (2 * n - k) * lucasV P k := by
-    rw [← sum_range_reflect]
-    refine sum_congr rfl fun k hk => ?_
-    have hkn := mem_range_succ_iff.mp hk
+  have ha (k : ℕ) (hk : k ≤ 2 * n) : a (2 * n - k) = a k := by
     have hsign : (-1 : ℤ) ^ (2 * n - k) = (-1) ^ k := by
       rw [neg_one_pow_eq_pow_mod_two (2 * n - k), neg_one_pow_eq_pow_mod_two k,
         show (2 * n - k) % 2 = k % 2 by omega]
-    simp only [a, Nat.add_sub_cancel, Nat.sub_sub_self hkn, Nat.choose_symm hkn,
+    simp only [a, Nat.sub_sub_self hk, Nat.choose_symm hk,
       show 2 * (2 * n - k) = 4 * n - 2 * k by omega,
       Nat.choose_symm (show 2 * k ≤ 4 * n by omega), hsign]
     ac_rfl
@@ -151,19 +143,6 @@ public theorem lucasU_lucasV_sum_choose_sq_catalan_alternating (p : ℤ) (n : �
       (-1 : ℤ) ^ n * ((3 * n + 1).choose n * catalan n * catalan (2 * n) : ℤ) := by
     dsimp only [a]
     exact_mod_cast sum_signed_two_binomial_catalan n
-  change (∑ k ∈ range (2 * n + 1), a k * lucasU P (2 * n - k) * lucasV P k) = _
-  apply mul_left_cancel₀ (two_ne_zero (α := ℤ))
-  calc
-    2 * (∑ k ∈ range (2 * n + 1), a k * lucasU P (2 * n - k) * lucasV P k) =
-        ∑ k ∈ range (2 * n + 1), a k *
-          (lucasU P (2 * n - k) * lucasV P k + lucasV P (2 * n - k) * lucasU P k) := by
-      rw [two_mul]
-      simp only [mul_add, ← mul_assoc, sum_add_distrib, hrefl]
-    _ = ∑ k ∈ range (2 * n + 1), a k * (2 * lucasU P (2 * n)) := by
-      refine sum_congr rfl fun k hk => ?_
-      rw [← two_mul_lucasU_add, Nat.sub_add_cancel (mem_range_succ_iff.mp hk)]
-    _ = _ := by
-      rw [← sum_mul, hscalar]
-      ac_rfl
+  rw [sum_mul_lucasU_mul_lucasV_of_symm _ (2 * n) a ha, hscalar]
 
 end MetaMathlibExt
