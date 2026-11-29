@@ -1,17 +1,16 @@
-# Completely positive maps and Hilbert sums
+# Completely positive contractions, bounded families and Hilbert sums
 
-These APIs construct completely positive maps from finite Gram inequalities and form Hilbert
-sums of unital completely positive maps. They use canonical C-star norms and orders, arbitrary
-family indices, and all finite matrix sizes. Nonunital and zero coefficient algebras are allowed
-for the Gram inverse; empty families and zero Hilbert fibres are allowed for the sum.
+The five exported MathlibExt modules form bounded families of CP contractions from arbitrary
+nonunital source and coefficient algebras, and specialize them to Hilbert sums on complete
+fibres. Unit conclusions are separate. The existing Main Hilbert direct-sum representation
+is reused, and Main FiniteGram is expanded with a public finite-matrix positivity criterion.
 
-The six direct MathlibExt implementations retain their original authors and mathematical scope. Their
-exact original texts are entries of [source-originals.jsonl](source-originals.jsonl), keyed by
-full Lean paths. [source-records.json](source-records.json) records original and current hashes,
-entry pointers, adaptations, and Lean/Mathlib pins. The current Main FiniteGram, Canonical,
-Bounded, and Basic modules are prerequisites and are reused without replacement.
+The two importing clients cover the original nine Gram/sum cases and a nonconstant,
+nonmultiplicative family with matrix-level positivity, distinct nonreal fibre values,
+contractivity, unit recovery, zero and empty cases.
 
-The importing client derives the doubling map from its Gram inequalities, checks a nonreal two-
-by-two positive matrix, and exercises a Hilbert sum indexed by all natural numbers. It checks
-two nonreal packet coordinates, the other coordinates, and a sharp operator norm, with zero-map
-and empty-family cases.
+The literal archive of six original MathlibExt implementations remains unchanged in
+[source-originals.jsonl](source-originals.jsonl). The withdrawn LpDiagonal entry is explicitly
+historical and archive-only. [source-records.json](source-records.json) distinguishes five
+current producers and two clients from that original, records the modified Main criterion
+and unchanged prerequisites, and scopes Mathlib attribution to the adapted proof.

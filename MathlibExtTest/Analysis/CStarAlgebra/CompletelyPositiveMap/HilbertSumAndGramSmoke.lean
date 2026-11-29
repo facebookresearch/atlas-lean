@@ -122,10 +122,13 @@ private theorem scalarCP_one : scalarCP 1 = 1 := by
   rw [one_smul]
   rfl
 
+private theorem scalarCP_bound (a : ℂ) : ‖scalarCP a‖ ≤ ‖a‖ :=
+  CompletelyPositiveMap.norm_canonical_apply_le_of_unital scalarCP scalarCP_one a
+
 private abbrev HilbertVector := lp (fun _ : ℕ => ℂ) 2
 
 private abbrev sumCP : CompletelyPositiveMap.Canonical ℂ (HilbertVector →L[ℂ] HilbertVector) :=
-  CompletelyPositiveMap.hilbertSum (fun _ : ℕ => scalarCP) (fun _ => scalarCP_one)
+  CompletelyPositiveMap.hilbertSum (fun _ : ℕ => scalarCP) (fun _ a => scalarCP_bound a)
 
 private def packet : HilbertVector :=
   lp.single 2 0 (1 + Complex.I) + lp.single 2 2 (2 - Complex.I)
@@ -172,7 +175,7 @@ example : ‖sumCP (2 : ℂ)‖ = 2 := by
   rw [hValue] at hLower
   norm_num at hLower
   have hUpper := CompletelyPositiveMap.norm_hilbertSum_apply_le
-    (fun _ : ℕ => scalarCP) (fun _ => scalarCP_one) (2 : ℂ)
+    (fun _ : ℕ => scalarCP) (fun _ a => scalarCP_bound a) (2 : ℂ)
   change ‖sumCP (2 : ℂ)‖ ≤ ‖(2 : ℂ)‖ at hUpper
   norm_num at hUpper
   exact le_antisymm hUpper hLower

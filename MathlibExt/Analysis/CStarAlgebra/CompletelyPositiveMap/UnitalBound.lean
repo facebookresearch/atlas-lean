@@ -20,9 +20,9 @@ public import Mathlib.Tactic.NoncommRing
 /-!
 # Contractivity of unital completely positive maps
 
-A unital completely positive map between complex C-star algebras preserves
-adjoints, satisfies the Schwarz inequality, and is contractive. These estimates
-use the existing star-compatible orders and allow zero coefficient algebras.
+A unit-preserving completely positive map φ between unital complex C-star algebras
+satisfies star (φ a) * φ a ≤ φ (star a * a) and ‖φ a‖ ≤ ‖a‖.
+The estimates use the existing star-compatible orders. Either algebra may be zero.
 -/
 
 @[expose] public section
