@@ -28,7 +28,9 @@ H_{n,r} ≫ d_{r+1}^Q. FacesOnGenerators(d) records the same equations after pre
 Faces(d), together with FacesOnGenerators(d+1), gives Faces(d+1). Degenerate restrictions
 reduce to degree d+1 using the simplex face-degeneracy identities. The analogous argument
 extends an augmentation equation from degree d+1 and its restrictions on N_{d+2} to all of
-P_{d+2}. The category worlds are independent.
+P_{d+2}. The constructor `toHomotopy` combines these face equations with the descended
+degeneracy laws and two degree-zero endpoints into the native simplicial homotopy from f to g.
+Object and morphism universes are independent.
 -/
 
 @[expose] public section
@@ -470,6 +472,7 @@ theorem descend (old : Faces s p f g d) (new : FacesOnGenerators s p f g (d + 1)
 
 The two degree-zero endpoint equations and the successor-degree face laws complete the
 degeneracy compatibility already provided by `prismDegree`. -/
+@[simps h]
 def toHomotopy
     (hzero : s.prismDegree p (0 : Fin 1) ≫ Q.δ (0 : Fin 2) = g.app (op ⦋0⦌))
     (hlast : s.prismDegree p (0 : Fin 1) ≫ Q.δ (Fin.last 1) = f.app (op ⦋0⦌))

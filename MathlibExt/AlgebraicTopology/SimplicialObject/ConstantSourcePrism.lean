@@ -46,7 +46,7 @@ followed by X applied contravariantly to the unique simplex map [n] → [0]. -/
 def fromZero (z : B ⟶ X.obj (op ⦋0⦌)) : (SimplicialObject.const C).obj B ⟶ X where
   app Δ := z ≫ X.map (SimplexCategory.isTerminalZero.from Δ.unop).op
   naturality {Δ Δ'} θ := by
-    simp only [Functor.const_obj_map, Category.id_comp, Category.assoc, ← X.map_comp]
+    simp only [Functor.const_obj_map, Category.assoc, ← X.map_comp]
     have h : (SimplexCategory.isTerminalZero.from Δ.unop).op ≫ θ =
         (SimplexCategory.isTerminalZero.from Δ'.unop).op := by
       apply Quiver.Hom.unop_inj
@@ -136,6 +136,7 @@ For f,g : const(B) → X and e : B → X₁ satisfying e ≫ d₁ = f₀ and e �
 e ≫ X(κ_i.op) for i ∈ Fin(n+1), with κ_i the cut at i+1. These components satisfy every face
 and degeneracy law of a homotopy from f to g, including h_{n,0} ≫ d₀ = g_n and h_{n,n} ≫
 d_{n+1} = f_n. -/
+@[simps h]
 def homotopy : SimplicialObject.Homotopy f g where
   h i := e ≫ X.map (SimplexCategory.toMk₁ i.castSucc.succ).op
   h_zero_comp_δ_zero n := by
