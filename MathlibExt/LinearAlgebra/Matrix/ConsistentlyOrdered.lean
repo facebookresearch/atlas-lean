@@ -41,10 +41,11 @@ into layers. See Saad, *Iterative Methods for Sparse Linear Systems*, §4.2.5, D
 def IsConsistentlyOrdered (A : Matrix ι ι R) : Prop :=
   ∃ layer : ι → ℕ, ∀ ⦃i j⦄, i < j → (A i j ≠ 0 ∨ A j i ≠ 0) → layer j = layer i + 1
 
-/-- A block-tridiagonal matrix with diagonal diagonal blocks is consistently ordered when the
-blocks occur consecutively in index order. The monotone block map is the layer labeling, and
-`hzero` allows off-diagonal entries only between successive blocks. Singleton blocks give
-ordinary tridiagonal matrices, and two blocks give Saad's form (4.42). -/
+/-- A block-tridiagonal matrix with diagonal diagonal blocks is consistently ordered if the
+blocks are indexed in order by `Fin p`. The monotone block map `ι → Fin p` supplies the layer
+labels without requiring `ι` to be finite. The hypothesis `hzero` allows off-diagonal entries
+only between successive blocks. Singleton blocks give finite tridiagonal matrices, and two
+blocks give Saad's form (4.42). -/
 theorem IsConsistentlyOrdered.of_block_tridiagonal {p : ℕ} {A : Matrix ι ι R}
     (block : ι → Fin p) (hblock : Monotone block)
     (hzero : ∀ ⦃i j⦄, i ≠ j → (block i : ℕ) + 1 ≠ (block j : ℕ) →
