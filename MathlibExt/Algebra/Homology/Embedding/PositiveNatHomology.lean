@@ -39,18 +39,17 @@ class map as its cokernel projection. The hypothesis makes the outgoing map zero
 private def positiveRestrictionZeroData (h : K.d 1 0 = 0) :
     (K.sc' 2 1 0).LeftHomologyData := by
   let P := K.restriction ChainComplex.kernelTailEmbedding
-  let S := K.sc' 2 1 0
-  let c : CokernelCofork S.f := CokernelCofork.ofπ (homologyZeroClass P)
-    (d_comp_homologyZeroClass P)
-  have hc : IsColimit c := homologyZeroCoforkIsColimit P
-  exact ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork S h c hc
+  exact ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork (K.sc' 2 1 0) h
+    (homologyZeroCofork P) (homologyZeroCoforkIsColimit P)
 
 /-- With `K.d 1 0 = 0`, the canonical positive restriction has degree-zero homology
 isomorphic to `K.homology 1`, using its existing degree-zero class-map cokernel. -/
 def positiveRestrictionHomologyZeroIso (h : K.d 1 0 = 0) :
-    (K.restriction ChainComplex.kernelTailEmbedding).homology 0 ≅ K.homology 1 :=
-  (positiveRestrictionZeroData K h).homologyIso.symm ≪≫
-    (K.homologyIsoSc' 2 1 0 (by simp) (by simp)).symm
+    (K.restriction ChainComplex.kernelTailEmbedding).homology 0 ≅ K.homology 1 := by
+  let P := K.restriction ChainComplex.kernelTailEmbedding
+  let D := ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork (K.sc' 2 1 0) h
+    (homologyZeroCofork P) (homologyZeroCoforkIsColimit P)
+  exact D.homologyIso.symm ≪≫ (K.homologyIsoSc' 2 1 0 (by simp) (by simp)).symm
 
 /--
 Let K be a nonnegative chain complex in an abelian category C and let e(n)=n+1 be the
@@ -81,10 +80,12 @@ def positiveRestrictionHomologyIso (h : K.d 1 0 = 0) : ∀ n : ℕ,
 
 /-- The chosen cycle comparison in degree zero, when the omitted outgoing map vanishes. -/
 def positiveRestrictionCyclesZeroIso (h : K.d 1 0 = 0) :
-    (K.restriction ChainComplex.kernelTailEmbedding).cycles 0 ≅ K.cycles 1 :=
-  (K.restriction ChainComplex.kernelTailEmbedding).cycles₀Iso ≪≫
-    (positiveRestrictionZeroData K h).cyclesIso.symm ≪≫
-      (K.cyclesIsoSc' 2 1 0 (by simp) (by simp)).symm
+    (K.restriction ChainComplex.kernelTailEmbedding).cycles 0 ≅ K.cycles 1 := by
+  let P := K.restriction ChainComplex.kernelTailEmbedding
+  let D := ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork (K.sc' 2 1 0) h
+    (homologyZeroCofork P) (homologyZeroCoforkIsColimit P)
+  exact ChainComplex.cycles₀Iso P ≪≫ D.cyclesIso.symm ≪≫
+    (K.cyclesIsoSc' 2 1 0 (by simp) (by simp)).symm
 
 /-- The chosen cycle comparison for the native positive restriction in every degree.
 The degree-zero comparison uses `K.d 1 0 = 0`; positive degrees reuse restrictionCyclesIso. -/
@@ -106,21 +107,21 @@ theorem positiveRestrictionCyclesIso_i (h : K.d 1 0 = 0) (n : ℕ) :
       let P := K.restriction ChainComplex.kernelTailEmbedding
       let D := positiveRestrictionZeroData K h
       let e := K.cyclesIsoSc' 2 1 0 (by simp) (by simp)
-      change (P.cycles₀Iso.hom ≫ D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1 = P.iCycles 0
+      change ((ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1 = P.iCycles 0
       simp only [Category.assoc]
       rw [HomologicalComplex.cyclesIsoSc'_inv_iCycles, D.cyclesIso_inv_comp_iCycles]
       change P.iCycles 0 ≫ 𝟙 (K.X 1) = P.iCycles 0
       exact Category.comp_id _
   | succ n =>
       simpa only [positiveRestrictionCyclesIso, HomologicalComplex.restrictionXIso,
-        Iso.refl_hom, Category.comp_id] using
+        eqToIso_refl, Iso.refl_hom, Category.comp_id] using!
         K.restrictionCyclesIso_hom_iCycles ChainComplex.kernelTailEmbedding
           (n + 1) n (by simp)
           (show ChainComplex.kernelTailEmbedding.f (n + 1) = n + 2 from rfl)
           (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl) (by simp)
 
 private theorem cycles₀_homologyZeroClass (P : ChainComplex C ℕ) :
-    P.cycles₀Iso.hom ≫ homologyZeroClass P = P.homologyπ 0 := by
+    (ChainComplex.cycles₀Iso P).hom ≫ homologyZeroClass P = P.homologyπ 0 := by
   change P.iCycles 0 ≫ (P.pOpcycles 0 ≫ P.isoHomologyι₀.inv) = P.homologyπ 0
   rw [← Category.assoc, ← P.homology_π_ι 0]
   change (P.homologyπ 0 ≫ P.isoHomologyι₀.hom) ≫ P.isoHomologyι₀.inv = P.homologyπ 0
@@ -143,19 +144,19 @@ theorem positiveRestrictionHomologyIso_π (h : K.d 1 0 = 0) (n : ℕ) :
         (HomologicalComplex.π_homologyIsoSc'_inv K 2 1 0 (by simp) (by simp)).symm
       have h₂ : D.cyclesIso.inv ≫ S.homologyπ = D.π ≫ D.homologyIso.inv :=
         D.π_comp_homologyIso_inv.symm
-      have h₃ : P.cycles₀Iso.hom ≫ D.π = P.homologyπ 0 := by
-        change P.cycles₀Iso.hom ≫ homologyZeroClass P = P.homologyπ 0
+      have h₃ : (ChainComplex.cycles₀Iso P).hom ≫ D.π = P.homologyπ 0 := by
+        change (ChainComplex.cycles₀Iso P).hom ≫ homologyZeroClass P = P.homologyπ 0
         exact cycles₀_homologyZeroClass P
-      change (P.cycles₀Iso.hom ≫ D.cyclesIso.inv ≫ eC.inv) ≫ K.homologyπ 1 =
+      change ((ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ eC.inv) ≫ K.homologyπ 1 =
         P.homologyπ 0 ≫ D.homologyIso.inv ≫ eH.inv
       calc
-        _ = P.cycles₀Iso.hom ≫ D.cyclesIso.inv ≫ (eC.inv ≫ K.homologyπ 1) := by
+        _ = (ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ (eC.inv ≫ K.homologyπ 1) := by
           simp only [Category.assoc]
-        _ = P.cycles₀Iso.hom ≫ D.cyclesIso.inv ≫ (S.homologyπ ≫ eH.inv) := by rw [h₁]
-        _ = (P.cycles₀Iso.hom ≫ (D.cyclesIso.inv ≫ S.homologyπ)) ≫ eH.inv := by
+        _ = (ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ (S.homologyπ ≫ eH.inv) := by rw [h₁]
+        _ = ((ChainComplex.cycles₀Iso P).hom ≫ (D.cyclesIso.inv ≫ S.homologyπ)) ≫ eH.inv := by
           simp only [Category.assoc]
-        _ = (P.cycles₀Iso.hom ≫ (D.π ≫ D.homologyIso.inv)) ≫ eH.inv := by rw [h₂]
-        _ = (P.cycles₀Iso.hom ≫ D.π) ≫ D.homologyIso.inv ≫ eH.inv := by
+        _ = ((ChainComplex.cycles₀Iso P).hom ≫ (D.π ≫ D.homologyIso.inv)) ≫ eH.inv := by rw [h₂]
+        _ = ((ChainComplex.cycles₀Iso P).hom ≫ D.π) ≫ D.homologyIso.inv ≫ eH.inv := by
           simp only [Category.assoc]
         _ = _ := by rw [h₃]
   | succ n =>

@@ -294,8 +294,18 @@ noncomputable def cyclesTermBoundaryShortComplexIso (L : ChainComplex C ℕ) (j 
     simp only [Category.id_comp, Category.comp_id]
   · change (𝟙 _) ≫ Abelian.factorThruImage (L.dFrom j) =
       factorThruImage (L.dFrom j) ≫ (Abelian.imageIsoImage (L.dFrom j)).inv
-    rw [← factorThruImage_abelianImageIso_hom, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id, Category.id_comp]
+    calc
+      (𝟙 _) ≫ Abelian.factorThruImage (L.dFrom j) =
+          Abelian.factorThruImage (L.dFrom j) := Category.id_comp _
+      _ = factorThruImage (L.dFrom j) ≫ (Abelian.imageIsoImage (L.dFrom j)).inv := by
+        apply (cancel_mono (Abelian.image.ι (L.dFrom j))).1
+        calc
+          Abelian.factorThruImage (L.dFrom j) ≫ Abelian.image.ι (L.dFrom j) =
+              L.dFrom j := Abelian.image.fac _
+          _ = factorThruImage (L.dFrom j) ≫ image.ι (L.dFrom j) := (image.fac _).symm
+          _ = (factorThruImage (L.dFrom j) ≫
+              (Abelian.imageIsoImage (L.dFrom j)).inv) ≫ Abelian.image.ι (L.dFrom j) := by
+            rw [Category.assoc, Abelian.imageIsoImage_inv, kernel.lift_ι]
 
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. For every j ∈
@@ -342,8 +352,8 @@ theorem boundaryCyclesHomologyMap_τ₂ {L L' : ChainComplex C ℕ}
   change (𝟙 (L.cycles j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
       (j + 1) j).map f).τ₂ ≫ (𝟙 (L'.cycles j))) = cyclesMap f j
-  simpa only [Category.id_comp, Category.comp_id] using
-    boundariesCyclesHomologySequenceFunctor_map_τ₂ f (j + 1) j
+  exact (Category.id_comp _).trans
+    ((Category.comp_id _).trans (boundariesCyclesHomologySequenceFunctor_map_τ₂ f (j + 1) j))
 
 /-- Transport leaves the incoming sequence's homology component equal to the native homology map. -/
 @[simp]
@@ -352,8 +362,8 @@ theorem boundaryCyclesHomologyMap_τ₃ {L L' : ChainComplex C ℕ}
   change (𝟙 (L.homology j)) ≫ (
     ((boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ)
       (j + 1) j).map f).τ₃ ≫ (𝟙 (L'.homology j))) = homologyMap f j
-  simpa only [Category.id_comp, Category.comp_id] using
-    boundariesCyclesHomologySequenceFunctor_map_τ₃ f (j + 1) j
+  exact (Category.id_comp _).trans
+    ((Category.comp_id _).trans (boundariesCyclesHomologySequenceFunctor_map_τ₃ f (j + 1) j))
 
 /-- The transported incoming-image map is exactly the original outgoing-successor image map. -/
 @[simp]
@@ -374,8 +384,9 @@ theorem cyclesTermBoundaryMap_τ₂ {L L' : ChainComplex C ℕ}
   change (𝟙 (L.X j)) ≫ (
     ((cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
       j ((ComplexShape.down ℕ).next j)).map f).τ₂ ≫ (𝟙 (L'.X j))) = f.f j
-  simpa only [Category.id_comp, Category.comp_id] using
-    cyclesImageSequenceFunctor_map_τ₂ f j ((ComplexShape.down ℕ).next j)
+  exact (Category.id_comp _).trans
+    ((Category.comp_id _).trans
+      (cyclesImageSequenceFunctor_map_τ₂ f j ((ComplexShape.down ℕ).next j)))
 
 /-- Transport leaves the outgoing sequence's cycle component equal to the native cycle map. -/
 @[simp]
@@ -403,7 +414,10 @@ theorem cyclesTermBoundaryMap_τ₃ {L L' : ChainComplex C ℕ}
 theorem boundaryCyclesHomologyMap_id
     (L : ChainComplex C ℕ) (j : ℕ) :
     boundaryCyclesHomologyMap (𝟙 L) j = 𝟙 _ := by
-  simp [boundaryCyclesHomologyMap]
+  dsimp only [boundaryCyclesHomologyMap]
+  rw [CategoryTheory.Functor.map_id]
+  let e := L.boundaryCyclesHomologyShortComplexIso j
+  exact (congrArg (fun t => e.hom ≫ t) (Category.id_comp e.inv)).trans e.hom_inv_id
 
 @[reassoc, simp]
 theorem boundaryCyclesHomologyMap_comp
@@ -413,13 +427,30 @@ theorem boundaryCyclesHomologyMap_comp
       boundaryCyclesHomologyMap f j ≫ boundaryCyclesHomologyMap g j := by
   dsimp only [boundaryCyclesHomologyMap]
   rw [CategoryTheory.Functor.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  let e := L.boundaryCyclesHomologyShortComplexIso j
+  let e' := L'.boundaryCyclesHomologyShortComplexIso j
+  let e'' := L''.boundaryCyclesHomologyShortComplexIso j
+  let F := boundariesCyclesHomologySequenceFunctor (C := C) (c := ComplexShape.down ℕ) (j + 1) j
+  let a := F.map f
+  let b := F.map g
+  change e.hom ≫ ((a ≫ b) ≫ e''.inv) =
+    (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv))
+  calc
+    e.hom ≫ ((a ≫ b) ≫ e''.inv) = e.hom ≫ (a ≫ (b ≫ e''.inv)) :=
+      congrArg (fun t => e.hom ≫ t) (Category.assoc a b e''.inv)
+    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) := by
+      rw [e'.inv_hom_id, Category.id_comp]
+    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) := by
+      simp only [Category.assoc]
 
 @[simp]
 theorem cyclesTermBoundaryMap_id
     (L : ChainComplex C ℕ) (j : ℕ) :
     cyclesTermBoundaryMap (𝟙 L) j = 𝟙 _ := by
-  simp [cyclesTermBoundaryMap]
+  dsimp only [cyclesTermBoundaryMap]
+  rw [CategoryTheory.Functor.map_id]
+  let e := L.cyclesTermBoundaryShortComplexIso j
+  exact (congrArg (fun t => e.hom ≫ t) (Category.id_comp e.inv)).trans e.hom_inv_id
 
 @[reassoc, simp]
 theorem cyclesTermBoundaryMap_comp
@@ -429,7 +460,22 @@ theorem cyclesTermBoundaryMap_comp
       cyclesTermBoundaryMap f j ≫ cyclesTermBoundaryMap g j := by
   dsimp only [cyclesTermBoundaryMap]
   rw [CategoryTheory.Functor.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  let e := L.cyclesTermBoundaryShortComplexIso j
+  let e' := L'.cyclesTermBoundaryShortComplexIso j
+  let e'' := L''.cyclesTermBoundaryShortComplexIso j
+  let F := cyclesImageSequenceFunctor (C := C) (c := ComplexShape.down ℕ)
+    j ((ComplexShape.down ℕ).next j)
+  let a := F.map f
+  let b := F.map g
+  change e.hom ≫ ((a ≫ b) ≫ e''.inv) =
+    (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv))
+  calc
+    e.hom ≫ ((a ≫ b) ≫ e''.inv) = e.hom ≫ (a ≫ (b ≫ e''.inv)) :=
+      congrArg (fun t => e.hom ≫ t) (Category.assoc a b e''.inv)
+    _ = e.hom ≫ (a ≫ ((e'.inv ≫ e'.hom) ≫ (b ≫ e''.inv))) := by
+      rw [e'.inv_hom_id, Category.id_comp]
+    _ = (e.hom ≫ (a ≫ e'.inv)) ≫ (e'.hom ≫ (b ≫ e''.inv)) := by
+      simp only [Category.assoc]
 
 end HomologicalComplex
 
