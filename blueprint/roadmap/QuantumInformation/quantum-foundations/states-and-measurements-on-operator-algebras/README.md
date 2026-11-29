@@ -2,6 +2,7 @@
 
 - [States on star-ordered algebras, state-dependent norm and approximation](algebraic-states-and-state-dependent-norm.md)
 - [Tsirelson's inequality for self-adjoint contractions in any state](tsirelson-inequality-for-states.md)
+- [Hardy's nonlocality without inequalities](hardy-nonlocality.md)
 - [Robust rigidity of near-optimal CHSH observables](robust-chsh-rigidity.md)
 - [Measurements, agreement and character observables in a star-ordered algebra](algebraic-measurements-and-agreement.md)
 - [Near-optimal CHSH observables nearly anticommute](chsh-near-optimal-anticommutation.md)

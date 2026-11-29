@@ -8,7 +8,7 @@ Notation is that of [twistor space and the incidence relation](twistor-space-and
 - for $h < 0$, a holomorphic symmetric spinor field $\varphi_{AB \dots C}$ with $2|h|$ indices and $\nabla^{AA'} \varphi_{AB \dots C} = 0$;
 - for $h = 0$, a holomorphic function $\varphi$ with $\square \varphi = 0$.
 
-There is an isomorphism, equivariant under the subgroup of $SU(2,2)$ preserving $\mathbb{PT}^{+}$, from $H^1(\mathbb{PT}^{+}, \mathcal{O}(-2h-2))$ onto the space of these fields. For $h > 0$ and a Čech representative $f$ on a two-set cover, it is given by the contour integral
+There is an isomorphism, equivariant under $SU(2,2)$ (which preserves $\Sigma$ and hence $\mathbb{PT}^{+}$), from $H^1(\mathbb{PT}^{+}, \mathcal{O}(-2h-2))$ onto the space of these fields. For $h > 0$ and a Čech representative $f$ on a two-set cover, it is given by the contour integral
 
 $$
 \varphi_{A' \dots C'}(x) = \frac{1}{2 \pi i} \oint \pi_{A'} \cdots \pi_{C'}\, f(i x \pi, \pi)\, \pi_{E'}\, d\pi^{E'},

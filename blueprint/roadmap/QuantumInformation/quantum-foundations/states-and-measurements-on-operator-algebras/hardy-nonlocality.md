@@ -15,7 +15,7 @@ $$
 
 ## Depends on
 
-None.
+- [Two-player nonlocal games: classical and entangled values](../two-player-nonlocal-games-classical-and-entangled-values.md)
 
 ## Proof depends on
 
@@ -23,7 +23,7 @@ None.
 
 ## Expansion
 
-This node is to be broken down into: part 1 for deterministic and then mixed local models (ready to state and prove); an explicit two-qubit state and pair of measurement bases attaining $q = (5\sqrt 5 - 11)/2$; the two-qubit optimization showing no larger $q$ for qubits, with part 4; and the dimension-free bound of part 2, whose standard proof route needs a page for Jordan's lemma reducing two binary projective measurements per party to qubit blocks, plus Naimark dilation for general measurements.
+This node is to be broken down into: part 1 for deterministic and then mixed local models, using the deterministic and tensor-product strategies of [two-player nonlocal games](../two-player-nonlocal-games-classical-and-entangled-values.md); an explicit two-qubit state and pair of measurement bases attaining $q = (5\sqrt 5 - 11)/2$; the two-qubit optimization showing no larger $q$ for qubits, with part 4; and the dimension-free bound of part 2, whose standard proof route needs a page for Jordan's lemma reducing two binary projective measurements per party to qubit blocks, plus Naimark dilation for general measurements.
 
 Part 1 reduces to deterministic hidden variables, which are extreme points of the local set. For one with $a_0 = b_0 = 1$, the second condition forces $b_1 = 1$, the third forces $a_1 = 1$, and then the fourth fails; so this outcome has probability zero. Part 4 and the two-qubit value are Hardy's; the bound for arbitrary dimensions in part 2 is the device-independent result of Rabelo, Zhi and Scarani. The value $(5\sqrt 5 - 11)/2 = 0.0901\ldots$ is about nine percent. The contradiction comes from outcomes assigned probability zero together with one positive probability, not from a violated average, which is why the argument is called nonlocality without inequalities. The CHSH inequality and Tsirelson's bound give the statistical form of the same phenomenon.
 
