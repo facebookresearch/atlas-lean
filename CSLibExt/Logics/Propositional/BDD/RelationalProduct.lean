@@ -20,8 +20,8 @@ For two diagrams ordered by the natural order on variable indices, conjoin them 
 kept and primed variable lists, suppose the two input functions depend only on the kept
 and primed variables and on the primed variables, respectively. The result is true
 precisely when one assignment to the primed variables makes both inputs true at the
-given assignment to the kept variables. The result is the unique ROBDD for this function,
-even if the ordered inputs are not reduced.
+given assignment to the kept variables. If both inputs are ROBDDs, the result is the
+unique ROBDD for this function.
 
 ## References
 
@@ -72,21 +72,22 @@ paths. Suppose their evaluations depend only on `kept` together with `primed` an
 the variables of `primed`, with the first listed variable outermost. The result `r` is true
 under a total valuation $\sigma$ iff both inputs are true under a common total valuation
 agreeing with $\sigma$ on `kept`. Thus only the kept values of $\sigma$ matter. If `primed`
-is empty, no quantification is performed and `tg` is constant.
+is empty, the result is just the conjunction and `tg.eval` is constant.
 
-The result is an ROBDD already for ordered inputs, whether or not they are reduced. It is
-unique: any ROBDD evaluating to the same function on all total valuations equals `r`.
+If both inputs are ROBDDs, the result is an ROBDD and is unique: any ROBDD evaluating to
+the same function on all total valuations equals `r`.
 
 See Joost-Pieter Katoen, *Model Checking* (2019/20), Lecture 18, slides 10/47 and 34/47,
 and Lecture 19, slide 22/40. -/
 theorem relational_product_spec (kept primed : List Nat) (hdisj : kept.Disjoint primed)
-    {tf tg : BDD} (hf : OrderedFrom 0 tf) (hg : OrderedFrom 0 tg)
+    {tf tg : BDD} (_hf : OrderedFrom 0 tf) (_hg : OrderedFrom 0 tg)
     (hdepF : DependsOn tf.eval {i | i ∈ kept ∨ i ∈ primed})
     (hdepG : DependsOn tg.eval {i | i ∈ primed}) :
     let r := primed.foldr existsVar (apply (· && ·) tf tg)
     (∀ σ : Nat → Bool, r.eval σ = true ↔
       ∃ ρ : Nat → Bool, (∀ i ∈ kept, ρ i = σ i) ∧ tf.eval ρ = true ∧ tg.eval ρ = true) ∧
-    IsROBDD r ∧ ∀ u, IsROBDD u → (∀ σ, u.eval σ = r.eval σ) → u = r := by
+    (IsROBDD tf → IsROBDD tg →
+      IsROBDD r ∧ ∀ u, IsROBDD u → (∀ σ, u.eval σ = r.eval σ) → u = r) := by
   dsimp only
   constructor
   · intro σ
@@ -107,9 +108,10 @@ theorem relational_product_spec (kept primed : List Nat) (hdisj : kept.Disjoint 
         change i ∈ primed at hi
         simp [τ, hi]
       exact ⟨τ, hτ, hF.trans htf, hG.trans htg⟩
-  · have hR (xs : List Nat) : IsROBDD (xs.foldr existsVar (apply (· && ·) tf tg)) := by
+  · intro htf htg
+    have hR (xs : List Nat) : IsROBDD (xs.foldr existsVar (apply (· && ·) tf tg)) := by
       induction xs with
-      | nil => exact ⟨orderedFrom_apply _ hf hg, reduced_apply _ tf tg⟩
+      | nil => exact isROBDD_apply _ htf htg
       | cons i xs ih => exact isROBDD_existsVar i ih.orderedFrom
     exact ⟨hR primed, fun u hu heq ↦ (eq_iff_eval_eq hu (hR primed)).mpr heq⟩
 
