@@ -38,16 +38,19 @@ namespace MathlibExtTest.SequentialFunctorRangeInteger
 private abbrev C := ModuleCat.{0} ℤ
 private abbrev D := ModuleCat.{1} ℤ
 private abbrev N : C := ModuleCat.of ℤ ℤ
-private abbrev F : C ⥤ D := ModuleCat.uliftFunctor.{1, 0} ℤ
+private abbrev F : C ⥤ D := ModuleCat.uliftFunctor.{1, 0, 0} ℤ
+private instance : HasLimits D := ModuleCat.hasLimitsOfSize.{1, 1, 1, 0}
+private instance : HasLimitsOfSize.{0, 0} D := ModuleCat.hasLimitsOfSize.{0, 0, 1, 0}
+
 private def scale (c : ℤ) : N ⟶ N := ModuleCat.ofHom (c • LinearMap.id)
 private abbrev A : ℕᵒᵖ ⥤ C :=
   Functor.ofOpSequence (X := fun _ => N) (fun _ => scale 2)
 private def vector : N ⟶ sequentialProduct A := Pi.lift (fun _ => scale 3)
-private def π (n : ℕ) : sequentialProduct A ⟶ N := Pi.π (fun n => A.obj (op n)) n
+private def π (n : ℕ) : sequentialProduct A ⟶ N := Pi.π (fun n : ℕ => A.obj (op n)) n
 private def κ : F.obj (sequentialProduct A) ⟶ sequentialProduct (A ⋙ F) :=
-  piComparison F (fun n => A.obj (op n))
+  piComparison F (fun n : ℕ => A.obj (op n))
 private def πF (n : ℕ) : sequentialProduct (A ⋙ F) ⟶ F.obj N :=
-  Pi.π (fun n => F.obj (A.obj (op n))) n
+  Pi.π (fun n : ℕ => F.obj (A.obj (op n))) n
 
 private theorem vector_projection (n : ℕ) : vector ≫ π n = scale 3 := Pi.lift_comp_π _ n
 
@@ -66,7 +69,8 @@ private theorem source_difference : vector ≫ sequentialDifference A ≫ π 0 =
           (congrArg (fun f : N ⟶ N => f ≫ scale 2) (vector_projection 1))
   apply h.trans
   apply ModuleCat.hom_ext
-  ext x
+  apply LinearMap.ext
+  intro x
   change (3 : ℤ) * x - 2 * (3 * x) = -3 * x
   ring
 
