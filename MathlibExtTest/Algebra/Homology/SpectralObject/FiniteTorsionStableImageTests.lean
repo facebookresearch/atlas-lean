@@ -44,7 +44,7 @@ private def γ : G ⟶ (Functor.const ℕᵒᵖ).obj M where
   app _ := twice
   naturality _ _ _ := by simp
 
-private def constantCone : Cone G where
+private abbrev constantCone : Cone G where
   pt := M
   π := 𝟙 G
 
@@ -52,12 +52,19 @@ private def constantConeIsLimit : IsLimit constantCone where
   lift d := d.π.app (op 0)
   fac d j := by
     have hj := d.w ((homOfLE (Nat.zero_le j.unop)).op)
-    simpa only [G, Functor.const_obj_map, Category.comp_id] using hj.symm
+    change d.π.app (op 0) ≫ 𝟙 M = d.π.app j
+    change d.π.app j ≫ 𝟙 M = d.π.app (op 0) at hj
+    have hright : d.π.app j ≫ 𝟙 M = d.π.app j := Category.comp_id _
+    have hleft : d.π.app (op 0) ≫ 𝟙 M = d.π.app (op 0) := Category.comp_id _
+    exact hleft.trans ((hright.symm.trans hj).symm)
   uniq d m hm := by
     have h := hm (op 0)
-    simpa only [constantCone, NatTrans.id_app, Category.comp_id] using h
+    change m ≫ 𝟙 M = d.π.app (op 0) at h
+    exact (Category.comp_id m).symm.trans h
 
-private theorem finiteStages (j : ℕᵒᵖ) : Finite (G.obj j) := inferInstance
+private theorem finiteStages (j : ℕᵒᵖ) : Finite (G.obj j) := by
+  change Finite (ZMod 6)
+  infer_instance
 
 private theorem kernelMittagLeffler :
     (stableImageKernelTower γ).IsSequentialMittagLeffler :=
@@ -78,7 +85,8 @@ private theorem triple_restriction : triple ≫ stableImageConeRestriction γ co
   intro x
   change (3 : ZMod 6) * x + 3 * x = 0
   rw [← add_mul]
-  norm_num
+  have h6 : (3 : ZMod 6) + 3 = 0 := by decide
+  exact (congrArg (fun a : ZMod 6 => a * x) h6).trans (zero_mul x)
 
 private def tripleKernel : M ⟶ kernel (stableImageConeRestriction γ constantCone) :=
   kernel.lift _ triple triple_restriction
@@ -115,21 +123,38 @@ example : IsLimit (stableImageKernelCone γ constantCone) :=
 example : tripleKernel (1 : ZMod 6) ≠ 0 := by
   intro h
   have he := congrArg (fun f : M ⟶ M => f (1 : ZMod 6)) tripleKernel_ι
-  change kernel.ι (stableImageConeRestriction γ constantCone) (tripleKernel 1) = 3 at he
+  simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply] at he
+  change kernel.ι (stableImageConeRestriction γ constantCone) (tripleKernel 1) =
+    (3 : ZMod 6) at he
   rw [h, map_zero] at he
   exact (by decide : (0 : ZMod 6) ≠ 3) he
 
-example : stableImageKernelConeEdge γ constantCone (tripleKernel (1 : ZMod 6)) = 3 := by
+example : stableImageKernelConeEdge γ constantCone (tripleKernel (1 : ZMod 6)) =
+    (3 : ZMod 6) := by
   have he := congrArg (fun f : M ⟶ M => f (1 : ZMod 6)) tripleKernel_ι
-  simpa only [stableImageKernelConeEdge, constantCone, NatTrans.id_app,
-    Category.comp_id] using he
+  change kernel.ι (stableImageConeRestriction γ constantCone) (tripleKernel 1) =
+    (3 : ZMod 6)
+  simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply] at he
+  change kernel.ι (stableImageConeRestriction γ constantCone) (tripleKernel 1) =
+    (3 : ZMod 6) at he
+  exact he
 
 example : kernel.ι (γ.app (op 0))
     (limit.π (stableImageKernelTower γ) (op 0) limitClass) = (3 : ZMod 6) := by
   have hfac : kernelLimitIso.hom ≫ limit.π (stableImageKernelTower γ) (op 0) ≫
       kernel.ι (γ.app (op 0)) = kernel.ι (stableImageConeRestriction γ constantCone) := by
-    rw [stableImageKernelLimitIso_hom_π_assoc, stableImageKernelCone_π_ι]
-    simp only [constantCone, NatTrans.id_app, Category.comp_id]
+    have hf := stableImageKernelLimitIso_hom_π γ constantCone constantConeIsLimit (op 0)
+    have hc := stableImageKernelCone_π_ι γ constantCone (op 0)
+    change kernelLimitIso.hom ≫ limit.π (stableImageKernelTower γ) (op 0) =
+      (stableImageKernelCone γ constantCone).π.app (op 0) at hf
+    have hfirst := congrArg
+      (fun f : kernel (stableImageConeRestriction γ constantCone) ⟶
+        (stableImageKernelTower γ).obj (op 0) => f ≫ kernel.ι (γ.app (op 0))) hf
+    have hlast : kernel.ι (stableImageConeRestriction γ constantCone) ≫ 𝟙 M =
+        kernel.ι (stableImageConeRestriction γ constantCone) := Category.comp_id _
+    exact (Category.assoc kernelLimitIso.hom (limit.π (stableImageKernelTower γ) (op 0))
+      (kernel.ι (γ.app (op 0)))).symm.trans (hfirst.trans (hc.trans hlast))
+
   have he := congrArg (fun f : kernel (stableImageConeRestriction γ constantCone) ⟶ M =>
     f (tripleKernel (1 : ZMod 6))) hfac
   have ht := congrArg (fun f : M ⟶ M => f (1 : ZMod 6)) tripleKernel_ι
@@ -146,13 +171,16 @@ example : limitClass ≠ 0 := by
   change kernelLimitIso.inv limitClass = tripleKernel 1 at hx
   rw [h, map_zero] at hx
   have ht := congrArg (fun f : M ⟶ M => f (1 : ZMod 6)) tripleKernel_ι
-  change kernel.ι (stableImageConeRestriction γ constantCone) (tripleKernel 1) = 3 at ht
+  simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply] at ht
+  change kernel.ι (stableImageConeRestriction γ constantCone) (tripleKernel 1) =
+    (3 : ZMod 6) at ht
   rw [← hx, map_zero] at ht
   exact (by decide : (0 : ZMod 6) ≠ 3) ht
 
 example : ∃ N : ℕ, ∀ k : ℕ, N ≤ k → IsIso (G.map (homOfLE (Nat.le_succ k)).op) := by
-  apply finiteCoefficient_eventually_isIso_transition G
+  apply AddCommGrpCat.finiteCoefficient_eventually_isIso_transition G
   · intro k
+    change Finite (ZMod 6)
     infer_instance
   · intro k
     change Mono (𝟙 M)

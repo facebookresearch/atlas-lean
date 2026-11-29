@@ -17,7 +17,7 @@ import Mathlib.Algebra.Homology.HomotopyCategory.SpectralObject
 import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
 import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import Mathlib.Algebra.Homology.Single
-import Mathlib.Algebra.Category.ModuleCat.Basic
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 
 /-!
 # Integral endpoint-filtration coordinates
@@ -30,6 +30,8 @@ isomorphism or nonvanishing result is supplied as a hypothesis.
 -/
 
 noncomputable section
+
+open scoped ZeroObject
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
 open CategoryTheory.Abelian.SpectralObject
@@ -51,16 +53,23 @@ private abbrev P := CochainComplex.mappingCone u
 
 private theorem cone_d (i j : ℤ) : P.d i j = 0 := by
   change HomologicalComplex.homotopyCofiber.d u i j = 0
-  unfold HomologicalComplex.homotopyCofiber.d
-  split <;> simp [u, O, K, HomologicalComplex.zero,
-    HomologicalComplex.single_obj_d]
+  apply HomologicalComplex.homotopyCofiber.ext_from_X u (i + 1) i rfl
+  · exact (CategoryTheory.Limits.isZero_zero C).eq_of_src _ _
+  · have h := HomologicalComplex.homotopyCofiber.inrX_d u i j
+    have hd : K.d i j = 0 := rfl
+    have hz : HomologicalComplex.homotopyCofiber.inrX u i ≫
+        (0 : P.X i ⟶ P.X j) = 0 := CategoryTheory.Limits.comp_zero
+    have hzero : K.d i j ≫ HomologicalComplex.homotopyCofiber.inrX u j = 0 := by
+      rw [hd]
+      exact CategoryTheory.Limits.zero_comp
+    exact (h.trans hzero).trans hz.symm
 
 private def biprodZeroIso : O.X 1 ⊞ K.X 0 ≅ K.X 0 where
   hom := biprod.snd
   inv := biprod.inr
   hom_inv_id := by
     apply biprod.hom_ext
-    · exact (isZero_zero : IsZero (0 : C)).eq_of_tgt _ _
+    · exact (CategoryTheory.Limits.isZero_zero C).eq_of_tgt _ _
     · simp
   inv_hom_id := by simp
 
@@ -70,20 +79,21 @@ private def coneObjectIso : P.X 0 ≅ Z :=
 
 private def coneHomologyIso : P.homology 0 ≅ P.X 0 :=
   (ShortComplex.HomologyData.ofZeros (P.sc 0)
-    (by change P.d (-1) 0 = 0; exact cone_d (-1) 0)
-    (by change P.d 0 1 = 0; exact cone_d 0 1)).left.homologyIso
+    (by change P.d (c.prev 0) 0 = 0; exact cone_d _ _)
+    (by change P.d 0 (c.next 0) = 0; exact cone_d _ _)).left.homologyIso
 
-private def abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
+private abbrev abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
   show (H.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C c).obj P) ≅ Z from
   (H.isoShiftZero ℤ).app ((HomotopyCategory.quotient C c).obj P) ≪≫
     (HomotopyCategory.homologyFunctorFactors C c 0).app P ≪≫
       coneHomologyIso ≪≫ coneObjectIso
 
-private def twice : Y ⟶ Y where
+private abbrev twice : Y ⟶ Y where
   hom n := 𝟙 (Y.H n) + 𝟙 (Y.H n)
-  comm n₀ n₁ h f g := by
-    simp only [NatTrans.add_app, NatTrans.id_app, CategoryTheory.Preadditive.comp_add,
-      CategoryTheory.Preadditive.add_comp, Category.comp_id, Category.id_comp]
+  comm n₀ n₁ h _ _ _ f g := by
+    change Y.δ f g n₀ n₁ h ≫ (𝟙 _ + 𝟙 _) = (𝟙 _ + 𝟙 _) ≫ Y.δ f g n₀ n₁ h
+    simp only [CategoryTheory.Preadditive.comp_add, CategoryTheory.Preadditive.add_comp,
+      Category.comp_id, Category.id_comp]
 
 private theorem twice_app (n : ℤ) (D : ComposableArrows (Fin 2) 1) :
     (twice.hom n).app D = 𝟙 _ + 𝟙 _ := rfl
@@ -126,12 +136,14 @@ example : Y.stableIntervalKernelFiltration 0 (⊤ : Fin 2) = ⊤ :=
 
 example : abutmentIso.hom.hom (abutmentIso.inv.hom (1 : ℤ)) = 1 := by
   have h := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) abutmentIso.inv_hom_id
-  simpa only [ModuleCat.comp_apply, ModuleCat.id_apply] using h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] using h
 
 example : abutmentIso.inv.hom (1 : ℤ) ≠ 0 := by
   intro h
   have hh := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) abutmentIso.inv_hom_id
-  simp only [ModuleCat.comp_apply, ModuleCat.id_apply] at hh
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_id, LinearMap.id_apply] at hh
   rw [h, map_zero] at hh
   exact (by decide : (0 : ℤ) ≠ 1) hh
 
@@ -143,8 +155,11 @@ example :
       (Y.stableIntervalKernelFiltration 0 (⊤ : Fin 2)).arrow ≫ abutmentIso.hom =
         𝟙 Z + 𝟙 Z := by
     rw [twice.stableIntervalKernelMap_arrow_assoc, filteredUnit_arrow_assoc,
-      twice_app, CategoryTheory.Preadditive.comp_add, CategoryTheory.Preadditive.add_comp]
-    simp only [Category.comp_id, Category.id_comp, Iso.inv_hom_id]
+      twice_app]
+    change abutmentIso.inv ≫ (𝟙 (Y.stableIntervalAbutment 0) +
+        𝟙 (Y.stableIntervalAbutment 0)) ≫ abutmentIso.hom = 𝟙 Z + 𝟙 Z
+    simp only [CategoryTheory.Preadditive.comp_add, CategoryTheory.Preadditive.add_comp,
+      Category.comp_id, Category.id_comp, Iso.inv_hom_id]
   rw [he]
   rfl
 
@@ -156,8 +171,11 @@ example :
       (Y.stableIntervalKernelFiltration 0 (⊤ : Fin 2)).arrow ≫ abutmentIso.hom =
         𝟙 Z + 𝟙 Z := by
     rw [twice.stableIntervalKernelMap_arrow_assoc, filteredUnit_arrow_assoc,
-      twice_app, CategoryTheory.Preadditive.comp_add, CategoryTheory.Preadditive.add_comp]
-    simp only [Category.comp_id, Category.id_comp, Iso.inv_hom_id]
+      twice_app]
+    change abutmentIso.inv ≫ (𝟙 (Y.stableIntervalAbutment 0) +
+        𝟙 (Y.stableIntervalAbutment 0)) ≫ abutmentIso.hom = 𝟙 Z + 𝟙 Z
+    simp only [CategoryTheory.Preadditive.comp_add, CategoryTheory.Preadditive.add_comp,
+      Category.comp_id, Category.id_comp, Iso.inv_hom_id]
   rw [he]
   exact (by decide : (2 : ℤ) ≠ 0)
 
