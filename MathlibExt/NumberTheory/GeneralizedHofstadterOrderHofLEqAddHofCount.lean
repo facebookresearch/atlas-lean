@@ -36,6 +36,10 @@ This module proves that the image length `L_k(n) = |τ_k(x_k[0:n))|` equals `n` 
 number of letters `k` in the prefix, and `n` plus the `(k-1)`-fold iterate of `F_k`
 (`hofL_eq_add_hofCount`).
 
+It also proves the basic properties of the iterates `F_k^j` for `j, k ≥ 1`
+(`hofstadterF_iterate_basic`): adjacent values differ by zero or one, and each iterate is
+monotone and surjective but not injective, with a collision at `1` and `2`.
+
 Statements from Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
 Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3
 (arXiv:2410.00529; TeX source read for the definitions).
@@ -706,6 +710,40 @@ private theorem hofCount_eq_iterate (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
       exact hofcount_eq_steiner_aux hk2 (by omega : 0 < n + 1)
 
 
+private theorem hofstadterF_diff_aux (k n : ℕ) (hn : 1 ≤ n) :
+    (hofstadterF k (n + 1) : ℤ) - hofstadterF k n =
+      1 - (((hofstadterF k)^[k] n : ℤ) - (hofstadterF k)^[k] (n - 1)) := by
+  have hnext := hofstadterF_succ_eq k n
+  have hprev := hofstadterF_eq k hn
+  have hle := iterate_le_aux k k n
+  have hle' := iterate_le_aux k k (n - 1)
+  omega
+
+private theorem hofstadterF_surjective_aux (k : ℕ) (hk : 1 ≤ k) :
+    Function.Surjective (hofstadterF k) := by
+  -- The unit-step property ensures that no value below a reached value is skipped.
+  have reach (n : ℕ) : ∀ y ≤ hofstadterF k n, ∃ m, hofstadterF k m = y := by
+    induction n with
+    | zero =>
+      intro y hy
+      rw [hofstadterF_zero] at hy
+      exact ⟨0, (hofstadterF_zero k).trans (Nat.le_zero.mp hy).symm⟩
+    | succ n ih =>
+      intro y hy
+      by_cases hle : y ≤ hofstadterF k n
+      · exact ih y hle
+      · refine ⟨n + 1, ?_⟩
+        rcases hofstadterF_step_aux k n with h | h <;> omega
+  intro y
+  -- A positive iterate is bounded by its first application, so the recurrence gives
+  -- `2 * y + 1 ≤ F (2 * y + 1) + F (2 * y)`.
+  have hle : (hofstadterF k)^[k] (y + y) ≤ hofstadterF k (y + y) := by
+    rw [iterate_succ_right_aux k (y + y) hk]
+    exact iterate_le_aux k (k - 1) _
+  have hrec := hofstadterF_succ_eq k (y + y)
+  apply reach (y + y + 1) y
+  rcases hofstadterF_step_aux k (y + y) with h | h <;> omega
+
 @[expose] public section
 
 /-- **The image length $L_k$ as a letter count.** Let $k \ge 1$. Let $F_k$ be the generalized
@@ -723,6 +761,44 @@ public theorem hofL_eq_add_hofCount {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     hofL k n = n + hofCount k (· = k) n ∧ hofL k n = n + (hofstadterF k)^[k - 1] n := by
   have h : hofL k n = n + hofCount k (· = k) n := image_eq_add_count k n
   exact ⟨h, by rw [h, hofCount_eq_iterate k hk n]⟩
+
+/-- **Basic properties of the iterated Hofstadter functions.** Let $j, k \ge 1$, let $F_k$ be the
+generalized Hofstadter function, and write $F_k^i$ for its $i$-fold iterate. Then
+$F_k^j(1) = F_k^j(2) = 1$; $F_k^j(n) \ge 1$ for every $n \ge 1$; $F_k^j(n) < n$ for every
+$n \ge 2$; $F_k(n+1) - F_k(n) = 1 - \bigl(F_k^k(n) - F_k^k(n-1)\bigr)$ in $\mathbb{Z}$ for every
+$n \ge 1$; $F_k^j(n+1)$ equals $F_k^j(n)$ or $F_k^j(n) + 1$ for every $n \ge 0$; and $F_k^j$ is
+monotone and surjective from $\mathbb{N}$ to $\mathbb{N}$ but not injective.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Proposition 2 (`jis-2026-26.3.3-prop-2`). -/
+public theorem hofstadterF_iterate_basic {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
+    (hofstadterF k)^[j] 1 = 1 ∧ (hofstadterF k)^[j] 2 = 1 ∧
+      (∀ n, 1 ≤ n → 1 ≤ (hofstadterF k)^[j] n) ∧
+      (∀ n, 2 ≤ n → (hofstadterF k)^[j] n < n) ∧
+      (∀ n, 1 ≤ n →
+        (hofstadterF k (n + 1) : ℤ) - hofstadterF k n =
+          1 - (((hofstadterF k)^[k] n : ℤ) - (hofstadterF k)^[k] (n - 1))) ∧
+      (∀ n, (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n ∨
+        (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n + 1) ∧
+      Monotone (hofstadterF k)^[j] ∧ Function.Surjective (hofstadterF k)^[j] ∧
+      ¬ Function.Injective (hofstadterF k)^[j] := by
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
+  have hone := iterate_one_eq_aux k (i + 1)
+  have htwo := iterate_succ_two_aux k i
+  have hmono : Monotone (hofstadterF k)^[i + 1] := by
+    apply monotone_nat_of_le_succ
+    intro n
+    rcases iterate_step_aux k (i + 1) n with h | h <;> omega
+  refine ⟨hone, htwo, ?_, ?_, hofstadterF_diff_aux k, iterate_step_aux k (i + 1),
+    hmono, (hofstadterF_surjective_aux k hk).iterate (i + 1), ?_⟩
+  · intro n hn
+    simpa only [hone] using hmono hn
+  · intro n hn
+    rw [Function.iterate_succ_apply]
+    exact (iterate_le_aux k i _).trans_lt (hofstadterF_lt_aux k n hn)
+  · intro hinj
+    exact (by decide : (1 : ℕ) ≠ 2) (hinj (hone.trans htwo.symm))
 
 end
 

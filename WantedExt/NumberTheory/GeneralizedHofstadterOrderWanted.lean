@@ -17,7 +17,6 @@ public import Mathlib.Order.GaloisConnection.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
-public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateBasic
 
 /-!
 # Pointwise order of generalized Hofstadter functions
