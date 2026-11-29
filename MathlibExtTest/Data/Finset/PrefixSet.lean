@@ -12,7 +12,11 @@ import MathlibExt.Data.Finset.PrefixSet
 
 /-! # Tests for finite prefix sets -/
 
-open StatMech.OSSS.Coding
+open Finset
+
+-- No positions or values are taken from the constant sequence at prefix length zero.
+example : prefixIdx 2 0 = ∅ ∧ prefixSet (fun _ : Fin 2 => true) 0 = ∅ := by
+  exact ⟨prefixIdx_zero 2, prefixSet_zero _⟩
 
 -- A prefix longer than the input still has just the two available indices.
 example : prefixIdx 2 3 = {0, 1} ∧ (prefixIdx 2 3).card = 2 := by
