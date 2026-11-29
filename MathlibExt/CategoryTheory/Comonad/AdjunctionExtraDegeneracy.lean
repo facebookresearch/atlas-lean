@@ -56,19 +56,23 @@ theorem powerUnitInsertion_naturality (adj : L ⊣ U) (n : ℕ) {Y Z : C} (f : Y
 private theorem epsilon_castSucc (adj : L ⊣ U) (n : ℕ) (Y : C) (i : Fin (n + 1)) :
     cobarEpsilonAtPos adj.toComonad (n + 1) i.castSucc Y =
       cobarEpsilonAtPos adj.toComonad n i (adj.toComonad.obj Y) := by
-  simp only [cobarEpsilonAtPos, Fin.rev_castSucc, epsilonAtPos]
+  simp only [cobarEpsilonAtPos, Fin.rev_castSucc]
+  rfl
 private theorem epsilon_last (adj : L ⊣ U) (n : ℕ) (Y : C) :
     cobarEpsilonAtPos adj.toComonad (n + 1) (Fin.last (n + 1)) Y =
       (comonadPow adj.toComonad (n + 1)).map (adj.toComonad.ε.app Y) := by
-  simp only [cobarEpsilonAtPos, Fin.rev_last, epsilonAtPos]
+  simp only [cobarEpsilonAtPos, Fin.rev_last]
+  rfl
 private theorem delta_castSucc (adj : L ⊣ U) (n : ℕ) (Y : C) (i : Fin n) :
     cobarDeltaAtPos adj.toComonad (n + 1) i.castSucc Y =
       cobarDeltaAtPos adj.toComonad n i (adj.toComonad.obj Y) := by
-  simp only [cobarDeltaAtPos, Fin.rev_castSucc, deltaAtPos]
+  simp only [cobarDeltaAtPos, Fin.rev_castSucc]
+  rfl
 private theorem delta_last (adj : L ⊣ U) (n : ℕ) (Y : C) :
     cobarDeltaAtPos adj.toComonad (n + 1) (Fin.last n) Y =
       (comonadPow adj.toComonad n).map (adj.toComonad.δ.app Y) := by
-  simp only [cobarDeltaAtPos, Fin.rev_last, deltaAtPos]
+  simp only [cobarDeltaAtPos, Fin.rev_last]
+  rfl
 
 /-- The outer counit cancels the unit insertion after the right adjoint. -/
 theorem powerUnitInsertion_first_face (adj : L ⊣ U) (n : ℕ) (Y : C) :
@@ -95,7 +99,7 @@ private theorem powerUnitInsertion_last_face (adj : L ⊣ U) (n : ℕ) (Y : C) :
 theorem powerUnitInsertion_face (adj : L ⊣ U) (n : ℕ) (Y : C) (i : Fin (n + 2)) :
     powerUnitInsertion adj (n + 1) Y ≫ U.map (cobarEpsilonAtPos adj.toComonad (n + 2) i.succ Y) =
       U.map (cobarEpsilonAtPos adj.toComonad (n + 1) i Y) ≫ powerUnitInsertion adj n Y := by
-  induction n generalizing Y i with
+  induction n generalizing Y with
   | zero =>
     refine Fin.lastCases (powerUnitInsertion_last_face adj 0 Y) (fun j => ?_) i
     rw [show j.castSucc.succ = j.succ.castSucc from rfl, epsilon_castSucc, epsilon_castSucc]
@@ -121,7 +125,7 @@ private theorem powerUnitInsertion_last_degeneracy (adj : L ⊣ U) (n : ℕ) (Y 
 theorem powerUnitInsertion_degeneracy (adj : L ⊣ U) (n : ℕ) (Y : C) (i : Fin (n + 1)) :
     powerUnitInsertion adj n Y ≫ U.map (cobarDeltaAtPos adj.toComonad (n + 2) i.succ Y) =
       U.map (cobarDeltaAtPos adj.toComonad (n + 1) i Y) ≫ powerUnitInsertion adj (n + 1) Y := by
-  induction n generalizing Y i with
+  induction n generalizing Y with
   | zero =>
     refine Fin.lastCases (powerUnitInsertion_last_degeneracy adj 0 Y) (fun j => Fin.elim0 j) i
   | succ n ih =>
@@ -143,27 +147,59 @@ def resolutionExtraDegeneracy (adj : L ⊣ U) (M : C) :
     rw [Category.comp_id, resolutionAugmented_hom_zero]
     exact adj.right_triangle_components M
   s₀_comp_δ₁ := by
-    change powerUnitInsertion adj 0 M ≫ U.map ((resolutionBar adj.toComonad M).δ (1 : Fin 2)) =
-      (U.map ((resolutionAugmented adj.toComonad M).hom.app (op ⦋0⦌)) ≫ 𝟙 _) ≫
-        adj.unit.app (U.obj M)
-    rw [Category.comp_id, resolutionAugmented_hom_zero, resolutionBar_face_one_degree_one]
-    exact adj.unit_naturality (U.map (adj.toComonad.ε.app M))
+    let B := resolutionBar adj.toComonad M
+    have hFace := congrArg (fun d : B.obj (op ⦋1⦌) ⟶ B.obj (op ⦋0⦌) => U.map d)
+      (resolutionBar_face_one_degree_one adj.toComonad M)
+    have hComp := congrArg (fun d : U.obj (B.obj (op ⦋1⦌)) ⟶ U.obj (B.obj (op ⦋0⦌)) =>
+      (powerUnitInsertion adj 0 M : U.obj (B.obj (op ⦋0⦌)) ⟶
+        U.obj (B.obj (op ⦋1⦌))) ≫ d) hFace
+    have hAug : (((SimplicialObject.Augmented.whiskering C D).obj U).obj
+        (resolutionAugmented adj.toComonad M)).hom.app (op ⦋0⦌) =
+      U.map (adj.toComonad.ε.app M) := by
+      change U.map ((resolutionAugmented adj.toComonad M).hom.app (op ⦋0⦌)) ≫ 𝟙 _ = _
+      rw [Category.comp_id, resolutionAugmented_hom_zero]
+    have hAugComp := congrArg (fun a : U.obj (B.obj (op ⦋0⦌)) ⟶ U.obj M =>
+      a ≫ adj.unit.app (U.obj M)) hAug
+    exact hComp.trans ((adj.unit_naturality (U.map (adj.toComonad.ε.app M))).trans
+      hAugComp.symm)
   s_comp_δ₀ n := by
-    change powerUnitInsertion adj n M ≫
-      U.map ((resolutionBar adj.toComonad M).δ (0 : Fin (n + 2))) = 𝟙 _
-    rw [resolutionBar_map_δ_op]
-    exact powerUnitInsertion_first_face adj n M
+    let B := resolutionBar adj.toComonad M
+    have hFace := congrArg (fun d : B.obj (op ⦋n + 1⦌) ⟶ B.obj (op ⦋n⦌) => U.map d)
+      (resolutionBar_map_δ_op adj.toComonad M (0 : Fin (n + 2)))
+    have hComp := congrArg (fun d : U.obj (B.obj (op ⦋n + 1⦌)) ⟶ U.obj (B.obj (op ⦋n⦌)) =>
+      (powerUnitInsertion adj n M : U.obj (B.obj (op ⦋n⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 1⦌))) ≫ d) hFace
+    exact hComp.trans (powerUnitInsertion_first_face adj n M)
   s_comp_δ n i := by
-    change powerUnitInsertion adj (n + 1) M ≫
-      U.map ((resolutionBar adj.toComonad M).δ i.succ) =
-        U.map ((resolutionBar adj.toComonad M).δ i) ≫ powerUnitInsertion adj n M
-    rw [resolutionBar_map_δ_op, resolutionBar_map_δ_op]
-    exact powerUnitInsertion_face adj n M i
+    let B := resolutionBar adj.toComonad M
+    have hNext := congrArg (fun d : B.obj (op ⦋n + 2⦌) ⟶ B.obj (op ⦋n + 1⦌) => U.map d)
+      (resolutionBar_map_δ_op adj.toComonad M i.succ)
+    have hPrev := congrArg (fun d : B.obj (op ⦋n + 1⦌) ⟶ B.obj (op ⦋n⦌) => U.map d)
+      (resolutionBar_map_δ_op adj.toComonad M i)
+    have hLeft := congrArg (fun d : U.obj (B.obj (op ⦋n + 2⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 1⦌)) =>
+      (powerUnitInsertion adj (n + 1) M : U.obj (B.obj (op ⦋n + 1⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 2⦌))) ≫ d) hNext
+    have hRight := congrArg (fun d : U.obj (B.obj (op ⦋n + 1⦌)) ⟶
+        U.obj (B.obj (op ⦋n⦌)) => d ≫
+      (powerUnitInsertion adj n M : U.obj (B.obj (op ⦋n⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 1⦌)))) hPrev
+    exact hLeft.trans ((powerUnitInsertion_face adj n M i).trans hRight.symm)
   s_comp_σ n i := by
-    change powerUnitInsertion adj n M ≫ U.map ((resolutionBar adj.toComonad M).σ i.succ) =
-      U.map ((resolutionBar adj.toComonad M).σ i) ≫ powerUnitInsertion adj (n + 1) M
-    rw [resolutionBar_map_σ_op, resolutionBar_map_σ_op]
-    exact powerUnitInsertion_degeneracy adj n M i
+    let B := resolutionBar adj.toComonad M
+    have hNext := congrArg (fun d : B.obj (op ⦋n + 1⦌) ⟶ B.obj (op ⦋n + 2⦌) => U.map d)
+      (resolutionBar_map_σ_op adj.toComonad M i.succ)
+    have hPrev := congrArg (fun d : B.obj (op ⦋n⦌) ⟶ B.obj (op ⦋n + 1⦌) => U.map d)
+      (resolutionBar_map_σ_op adj.toComonad M i)
+    have hLeft := congrArg (fun d : U.obj (B.obj (op ⦋n + 1⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 2⦌)) =>
+      (powerUnitInsertion adj n M : U.obj (B.obj (op ⦋n⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 1⦌))) ≫ d) hNext
+    have hRight := congrArg (fun d : U.obj (B.obj (op ⦋n⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 1⦌)) => d ≫
+      (powerUnitInsertion adj (n + 1) M : U.obj (B.obj (op ⦋n + 1⦌)) ⟶
+        U.obj (B.obj (op ⦋n + 2⦌)))) hPrev
+    exact hLeft.trans ((powerUnitInsertion_degeneracy adj n M i).trans hRight.symm)
 
 /-- The degree-zero augmentation section is the adjunction unit at U(M). -/
 @[simp]

@@ -47,13 +47,16 @@ def homologyDiagram (P : J ⥤ SimplicialObject.Augmented C) (H : C ⥤ E) [H.Ad
     H.mapHomologicalComplex (ComplexShape.down ℕ) ⋙
       HomologicalComplex.homologyFunctor E (ComplexShape.down ℕ) n
 
-private theorem augmentation_map_zero {P Q : SimplicialObject.Augmented C} (f : P ⟶ Q) :
+/-- The degree-zero components of the normalized augmentation satisfy the point-map
+comparison for every augmented morphism in an abelian category. -/
+theorem augmentation_map_zero {P Q : SimplicialObject.Augmented C} (f : P ⟶ Q) :
     ((normalizedMooreComplex C).map f.left).f 0 ≫
         (NormalizedAugmentation.augmentation Q).f 0 =
       (NormalizedAugmentation.augmentation P).f 0 ≫ f.right := by
   have h := congrArg
     (fun g : NormalizedAugmentation.complex P ⟶ (ChainComplex.single₀ C).obj Q.right => g.f 0)
     (NormalizedAugmentation.augmentation_naturality f)
+  dsimp only [NormalizedAugmentation.complex] at h
   simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] using h
 
 variable [HasProjectiveResolutions C]

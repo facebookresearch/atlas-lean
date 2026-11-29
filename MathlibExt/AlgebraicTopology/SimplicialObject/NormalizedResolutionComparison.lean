@@ -58,9 +58,15 @@ def normalizedProjectiveResolutionLiftHomotopy
       (ProjectiveResolution.lift f.right
         (normalizedProjectiveResolution F P hP edP)
         (normalizedProjectiveResolution F Q hQ edQ)) :=
-  ProjectiveResolution.liftHomotopy f.right _ _
+  ProjectiveResolution.liftHomotopy
+    (P := normalizedProjectiveResolution F P hP edP)
+    (Q := normalizedProjectiveResolution F Q hQ edQ) f.right
+    ((normalizedMooreComplex C).map f.left)
+    (ProjectiveResolution.lift f.right
+      (normalizedProjectiveResolution F P hP edP) (normalizedProjectiveResolution F Q hQ edQ))
     (normalizedProjectiveResolution_map_comp_π F f hP hQ edP edQ)
-    (ProjectiveResolution.lift_commutes f.right _ _)
+    (ProjectiveResolution.lift_commutes f.right
+      (normalizedProjectiveResolution F P hP edP) (normalizedProjectiveResolution F Q hQ edQ))
 
 /-- For native left extra degeneracies, the actual normalized map is homotopic to the
 native projective lift. No compatibility of the chosen contractions with f is needed. -/
@@ -71,9 +77,17 @@ def normalizedProjectiveResolutionOfExtraDegeneracyLiftHomotopy
       (ProjectiveResolution.lift f.right
         (normalizedProjectiveResolutionOfExtraDegeneracy F P hP edP)
         (normalizedProjectiveResolutionOfExtraDegeneracy F Q hQ edQ)) :=
-  ProjectiveResolution.liftHomotopy f.right _ _
+  ProjectiveResolution.liftHomotopy
+    (P := normalizedProjectiveResolutionOfExtraDegeneracy F P hP edP)
+    (Q := normalizedProjectiveResolutionOfExtraDegeneracy F Q hQ edQ) f.right
+    ((normalizedMooreComplex C).map f.left)
+    (ProjectiveResolution.lift f.right
+      (normalizedProjectiveResolutionOfExtraDegeneracy F P hP edP)
+      (normalizedProjectiveResolutionOfExtraDegeneracy F Q hQ edQ))
     (normalizedProjectiveResolutionOfExtraDegeneracy_map_comp_π F f hP hQ edP edQ)
-    (ProjectiveResolution.lift_commutes f.right _ _)
+    (ProjectiveResolution.lift_commutes f.right
+      (normalizedProjectiveResolutionOfExtraDegeneracy F P hP edP)
+      (normalizedProjectiveResolutionOfExtraDegeneracy F Q hQ edQ))
 
 /-- The right-extra-degeneracy normalized map and native lift induce the same homology map. -/
 theorem normalizedProjectiveResolution_homologyMap_eq_lift
