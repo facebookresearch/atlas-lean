@@ -52,7 +52,7 @@ example : #(linearExtensions (univ : Finset (Fin 3))) = 1 := by
   omega
 
 /-- The antichain of three singletons ordered by inclusion. -/
-def singletons : Finset (Finset (Fin 3)) := {{0}, {1}, {2}}
+private def singletons : Finset (Finset (Fin 3)) := {{0}, {1}, {2}}
 
 /-- The hook-length formula on an antichain: every hook is `1`, so all `3! = 6` orderings are
 linear extensions. -/

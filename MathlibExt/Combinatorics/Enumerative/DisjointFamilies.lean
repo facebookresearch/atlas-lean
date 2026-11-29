@@ -29,9 +29,10 @@ finite set of the families of pairwise disjoint subsets of `X` (blocks) whose si
 
 When `0 ∉ I`, the families of a given type `x` number
 `|X|! / (∏_{j ∈ I} (j!)^{x_j} x_j! · (|X| - ∑_j j x_j)!)` (`card_disjointFamiliesOfType_mul`,
-`card_disjointFamiliesOfType_eq`): completed by singletons, such a family is a set partition of
-`X` with `x_j` blocks of each size `j ∈ I` (and `|X| - ∑_j j x_j` singletons when `1 ∉ I`). The
-proof double counts the families with a chosen block of size `j`
+`card_disjointFamiliesOfType_eq`). When moreover `1 ∉ I`, completing such a family by singletons
+gives exactly the set partitions of `X` with `x_j` blocks of each size `j ∈ I` and
+`|X| - ∑_j j x_j` singletons, so this is the number of set partitions of that type. The proof
+double counts the families with a chosen block of size `j`
 (`card_disjointFamiliesOfType_mul_eq_sum`). A sum over the families of a function of their number
 of blocks and of their total size is then a sum over the types
 (`sum_disjointFamilies_eq_sum_blockType`), and the families of one block are counted by binomial
@@ -315,15 +316,16 @@ theorem card_disjointFamiliesOfType_eq (hI : 0 ∉ I) (X : Finset γ) (x : I →
   rw [← h, Nat.mul_div_cancel _ hpos]
 
 /-- **Grouping families of disjoint blocks by their type.** Let $X$ be a finite set, $I$ a finite
-set of positive integers and $h : \mathbb{N} \to \mathbb{N} \to \mathbb{N}$. The sum, over the
-families $F$ of disjoint blocks of $X$ with sizes in $I$, of $h$ at the number of blocks of $F$ and
-their total size is the sum, over the types $x : I \to \mathbb{N}$ with
-$\sum_{j \in I} j x_j \le |X|$, of the number of families of type $x$ times
-$h\bigl(\sum_j x_j, \sum_j j x_j\bigr)$. -/
-theorem sum_disjointFamilies_eq_sum_blockType (hI : 0 ∉ I) (X : Finset γ) (h : ℕ → ℕ → ℕ) :
+set of positive integers, $M$ an additive commutative monoid and
+$h : \mathbb{N} \to \mathbb{N} \to M$. The sum, over the families $F$ of disjoint blocks of $X$
+with sizes in $I$, of $h$ at the number of blocks of $F$ and their total size is the sum, over the
+types $x : I \to \mathbb{N}$ with $\sum_{j \in I} j x_j \le |X|$, of the number of families of
+type $x$ times $h\bigl(\sum_j x_j, \sum_j j x_j\bigr)$. -/
+theorem sum_disjointFamilies_eq_sum_blockType {M : Type*} [AddCommMonoid M] (hI : 0 ∉ I)
+    (X : Finset γ) (h : ℕ → ℕ → M) :
     ∑ F ∈ disjointFamilies X I, h #F (∑ S ∈ F, #S) =
       ∑ x ∈ (Fintype.piFinset fun _ : I => range (#X + 1)) with ∑ j : I, (j : ℕ) * x j ≤ #X,
-        #(disjointFamiliesOfType X I x) * h (∑ j, x j) (∑ j : I, (j : ℕ) * x j) := by
+        #(disjointFamiliesOfType X I x) • h (∑ j, x j) (∑ j : I, (j : ℕ) * x j) := by
   classical
   have hsizes : ∀ F ∈ disjointFamilies X I, ∀ S ∈ F, #S ∈ I := fun F hF S hS =>
     (mem_disjointFamilies.1 hF).2.1 S hS
@@ -368,15 +370,16 @@ theorem sum_disjointFamilies_eq_sum_blockType (hI : 0 ∉ I) (X : Finset γ) (h 
     rw [mem_filter, mem_disjointFamiliesOfType]
   rw [sum_congr rfl fun F hF => by
     rw [hcard F (mem_filter.1 hF).1, hsize F (mem_filter.1 hF).1, (mem_filter.1 hF).2],
-    sum_const, smul_eq_mul, hfib]
+    sum_const, hfib]
 
-/-- **Families of one block.** Let $X$ be a finite set, $I$ a finite set of natural numbers and
-$h : \mathbb{N} \to \mathbb{N}$. The sum, over the families of disjoint blocks of $X$ with sizes
-in $I$ that have exactly one block, of $h$ at the size of the block is
+/-- **Families of one block.** Let $X$ be a finite set, $I$ a finite set of natural numbers, $M$ an
+additive commutative monoid and $h : \mathbb{N} \to M$. The sum, over the families of disjoint
+blocks of $X$ with sizes in $I$ that have exactly one block, of $h$ at the size of the block is
 $\sum_{i \in I,\ i \le |X|} \binom{|X|}{i} h(i)$. -/
-theorem sum_disjointFamilies_card_eq_one (X : Finset γ) (h : ℕ → ℕ) :
+theorem sum_disjointFamilies_card_eq_one {M : Type*} [AddCommMonoid M] (X : Finset γ)
+    (h : ℕ → M) :
     ∑ F ∈ disjointFamilies X I, (if #F = 1 then h (∑ S ∈ F, #S) else 0) =
-      ∑ i ∈ (range (#X + 1)).filter (· ∈ I), (#X).choose i * h i := by
+      ∑ i ∈ (range (#X + 1)).filter (· ∈ I), (#X).choose i • h i := by
   classical
   rw [← sum_filter]
   have hfilter : (disjointFamilies X I).filter (#· = 1) =
@@ -400,9 +403,9 @@ theorem sum_disjointFamilies_card_eq_one (X : Finset γ) (h : ℕ → ℕ) :
   simp only [Function.Embedding.coeFn_mk, sum_singleton]
   rw [sum_filter, sum_powerset_apply_card (fun m => if m ∈ I then h m else 0)]
   have hite : ∀ m, (#X).choose m • (if m ∈ I then h m else 0) =
-      if m ∈ I then (#X).choose m * h m else 0 := by
+      if m ∈ I then (#X).choose m • h m else 0 := by
     intro m
-    split_ifs <;> simp [smul_eq_mul]
+    split_ifs <;> simp
   simp_rw [hite]
   rw [← sum_filter]
 
