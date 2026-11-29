@@ -18,10 +18,11 @@ public import MathlibExt.Probability.Statistics.BinomialSizeMLE
 
 Of `y` putative singlet de novo mutations called in a parent, exactly `w` are true. We work
 at this fixed unknown size, without a prior on `w`. A true call is *observed* in the child
-with probability `q`, accounting for both inheritance and detection. The model treats a false
-call as never observed. Independent observations across true calls give a binomial count;
-the plug-in false discovery estimate is the fraction of candidates not explained by the
-fitted true count. It is not a multiple-testing error guarantee.
+with probability `q`, accounting for both inheritance and detection. False calls are almost
+surely not observed. Mutually independent observations across true calls give a binomial count
+over all candidates. For `0 < q < 1`, `0 < y` and `z ≤ y` observed calls, the largest size fit
+on `[z, y]` gives the least fitted false fraction. This is a per-trio point estimate, not a
+multiple-testing error guarantee.
 
 With two siblings the trial for one true call is a **pair** of Boolean observations. Its two
 components need not be independent merely because their marginal observation probabilities
@@ -44,9 +45,10 @@ open MeasureTheory ProbabilityTheory Finset
 
 namespace Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR
 
-/-- The count over **all** `y` candidate calls has binomial size `w`. The embedding enumerates
-the genuine calls in any order. Only their observation events must be measurable, mutually
-independent, and of probability `q`; every other event is almost surely absent. -/
+/-- Fix an embedding of the `w` true calls among `y` candidates. If their observation events
+are measurable, mutually independent and each of probability `q ∈ [0, 1]`, and every other
+candidate is almost surely unobserved, the number observed among all `y` has law `Binomial(w, q)`.
+Here `w` is a fixed count, not a random variable on which the measure is conditioned. -/
 theorem hasLaw_observedCount {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {w y : ℕ}
     (trueCalls : Fin w ↪ Fin y) (seen : Fin y → Set Ω)
     {q : unitInterval} (hm : ∀ i, MeasurableSet (seen (trueCalls i)))
@@ -65,19 +67,20 @@ theorem hasLaw_observedCount {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
       by_contra h
       exact hω i h hi)).symm
 
-/-- False fraction among the `y` candidates for a fitted number of true calls. Its statistical
-interpretation requires `0 < y` and `fitted ≤ y`; theorems below enforce that domain. -/
+/-- The fitted false fraction is `(y - fitted) / y`, with subtraction in the natural numbers
+and division in the reals. For `0 < y` and `fitted ≤ y` it estimates the proportion of spurious
+candidates; it returns zero if `y = 0` or `fitted > y`. -/
 noncomputable def falseDiscoveryFraction (y fitted : ℕ) : ℝ := ((y - fitted : ℕ) : ℝ) / y
 
-/-- With at least one candidate, the plug-in false fraction is one minus the fitted true
-proportion, as used by Wu et al. -/
+/-- For `0 < y` candidates and a feasible fitted true count `w ≤ y`, the fitted false fraction
+is `1 - w/y`, with real division. -/
 theorem falseDiscoveryFraction_eq {w y : ℕ} (hy : 0 < y) (hw : w ≤ y) :
     falseDiscoveryFraction y w = 1 - (w : ℝ) / y := by
   have hy' : (y : ℝ) ≠ 0 := by positivity
   rw [falseDiscoveryFraction, Nat.cast_sub hw, sub_div, div_self hy']
 
-/-- Every feasible fitted count gives a false fraction in `[0, 1 - z/y]`: none of the `z`
-observed calls can be spurious in this model. -/
+/-- For `0 < y` candidates, `z` observed calls and a fitted true count `z ≤ w ≤ y`, the fitted
+false fraction lies in `[0, 1 - z/y]`. -/
 theorem falseDiscoveryFraction_mem {w y z : ℕ} (hy : 0 < y) (hw : w ∈ Set.Icc z y) :
     falseDiscoveryFraction y w ∈ Set.Icc 0 (1 - (z : ℝ) / y) := by
   rw [falseDiscoveryFraction_eq hy hw.2]
@@ -85,8 +88,8 @@ theorem falseDiscoveryFraction_mem {w y z : ℕ} (hy : 0 < y) (hw : w ∈ Set.Ic
   exact ⟨sub_nonneg.mpr ((div_le_one hden).mpr (Nat.cast_le.mpr hw.2)),
     sub_le_sub_left (div_le_div_of_nonneg_right (Nat.cast_le.mpr hw.1) hden.le) _⟩
 
-/-- Capping a fitted count at the candidate count clips the estimated false fraction at zero.
-At the larger binomial MLE, `k` is the floor of `z / q`. -/
+/-- For `0 < y` and any natural `k`, the false fraction at `min y k` is `max 0 (1 - k/y)`.
+This clipping identity does not assume that `k` was chosen by fitting a likelihood. -/
 theorem falseDiscoveryFraction_min {y : ℕ} (hy : 0 < y) (k : ℕ) :
     falseDiscoveryFraction y (min y k) = max 0 (1 - (k : ℝ) / y) := by
   have hden : (0 : ℝ) < y := by exact_mod_cast hy
@@ -97,9 +100,9 @@ theorem falseDiscoveryFraction_min {y : ℕ} (hy : 0 < y) (k : ℕ) :
   · rw [min_eq_right h, max_eq_right]
     exact sub_nonneg.mpr ((div_le_one hden).mpr (Nat.cast_le.mpr h))
 
-/-- **Transmission-based FDR estimate.** Among maximum-likelihood fits, choosing the largest
-true count gives the *least* fitted false fraction, `max 0 (1 - ⌊z/q⌋ / y)`. This convention
-matters at an integer tie: the paper specifies maximization, not a unique false fraction. -/
+/-- For `0 < q < 1`, `0 < y` candidates and `z ≤ y` observed calls, consider all sizes in
+`[z, y]` maximizing the binomial mass at `z`. The least of their fitted false fractions is
+`max 0 (1 - ⌊z/q⌋₊ / y)`, attained at `min y ⌊z/q⌋₊`. The size fit need not be unique. -/
 theorem isLeast_fitted_falseDiscoveryFraction {y z : ℕ} {q : unitInterval}
     (hq : 0 < (q : ℝ))
     (hq' : (q : ℝ) < 1) (hy : 0 < y) (hzy : z ≤ y) :
@@ -117,13 +120,14 @@ theorem isLeast_fitted_falseDiscoveryFraction {y z : ℕ} {q : unitInterval}
   rw [← hformula, falseDiscoveryFraction_eq hy (min_le_left _ _), falseDiscoveryFraction_eq hy hw.2]
   exact sub_le_sub_left (div_le_div_of_nonneg_right (Nat.cast_le.mpr hle) hden.le) _
 
-/-- Under independent observation in the two siblings, the joint probabilities are products
-of the appropriate marginal success or failure probabilities. The two coordinates are ordered
-(first child, second child), so the four patterns are distinct also for unequal marginals. -/
+/-- Product-model probability of an ordered pair of sibling observations. For `q₁, q₂ ∈ [0, 1]`,
+the factor for child `j` is `qⱼ` if observed and `1 - qⱼ` otherwise. The cell weight is the
+product of the two factors; this defines the table rather than asserting independence. -/
 noncomputable def siblingPatternProb (q₁ q₂ : unitInterval) (pattern : Bool × Bool) : ℝ :=
   (if pattern.1 then (q₁ : ℝ) else 1 - q₁) * (if pattern.2 then (q₂ : ℝ) else 1 - q₂)
 
-/-- The atom at a sibling pattern under the product of the two Boolean observation laws. -/
+/-- For `q₁, q₂ ∈ [0, 1]`, the product of the two Bernoulli laws with these true probabilities
+assigns the singleton `{b}` mass `siblingPatternProb q₁ q₂ b` for each ordered Boolean pair `b`. -/
 theorem siblingProduct_atom (q₁ q₂ : unitInterval) (b : Bool × Bool) :
     ((bernoulliMeasure true false q₁).prod (bernoulliMeasure true false q₂)).real {b} =
       siblingPatternProb q₁ q₂ b := by
@@ -148,8 +152,9 @@ private theorem hasLaw_status {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω
     rw [hc, measureReal_compl (hm (measurableSet_singleton true)), hq]
     simp
 
-/-- For one true call, independence of the two children's observation statuses, not just
-knowledge of their marginal probabilities, yields the four sibling pattern probabilities. -/
+/-- On a probability space, let the two sibling statuses for one call be independent,
+measurable Booleans with true probabilities `q₁` and `q₂`. The probability of observing
+any ordered pattern `b` is its product weight `siblingPatternProb q₁ q₂ b`. -/
 theorem measureReal_siblingPattern {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X Y : Ω → Bool}
     (hmX : Measurable X) (hmY : Measurable Y) (hsib : IndepFun X Y μ) {q₁ q₂ : unitInterval}
@@ -159,10 +164,10 @@ theorem measureReal_siblingPattern {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   rw [h.measureReal_eq (p := (· = b)) (measurableSet_singleton b), Set.ofPred_eq_eq_singleton]
   exact siblingProduct_atom q₁ q₂ b
 
-/-- **Sibling count law for the `w` true calls.** Within each pair, sibling observations are
-independent with the specified marginal success probabilities. Across calls the *pairs* are
-mutually independent. The resulting random histogram is multinomial on the four patterns,
-including patterns of probability zero when a marginal is zero or one. -/
+/-- For `w` true calls, suppose the two measurable Boolean observations for each call are
+independent with true probabilities `q₁` and `q₂` common across calls. Suppose also that the
+ordered pairs are mutually independent across calls. Their four cell counts have the multinomial
+law of size `w` with weights `siblingPatternProb q₁ q₂`, including when a marginal is 0 or 1. -/
 theorem hasLaw_siblingCounts {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {w : ℕ}
     {X Y : Fin w → Ω → Bool} (hmX : ∀ i, Measurable (X i))
     (hmY : ∀ i, Measurable (Y i)) (hsib : ∀ i, IndepFun (X i) (Y i) μ)

@@ -18,8 +18,8 @@ open Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR
 private noncomputable def quarter : unitInterval := ⟨1 / 4, by constructor <;> norm_num⟩
 private noncomputable def twoThirds : unitInterval := ⟨2 / 3, by constructor <;> norm_num⟩
 
--- Put the single true call last, not first. Neither spurious call can be observed, so the
--- probability of exactly one transmission among all three candidates is 1/4, not 3/4.
+-- Put the single true call last, not first. The two spurious calls are never observed, so
+-- the probability of observing exactly one of the three candidates is 1/4.
 example :
     let μ := bernoulliMeasure true false quarter
     let seen := fun i : Fin 3 => if i = 2 then ({true} : Set Bool) else ∅
@@ -42,18 +42,18 @@ example :
     _ = (binomial 1 quarter).real {1} := hm
     _ = _ := by simp [quarter]
 
--- With positive candidate count but no transmissions, the sole fit gives FDR one.
+-- For y > 0, q = 1/4 and no observed calls, the least fitted false fraction is one.
 example {y : ℕ} (hy : 0 < y) :
     IsLeast (falseDiscoveryFraction y '' {n ∈ Set.Icc 0 y |
       IsMaxOn (fun m => (binomial m quarter).real {0}) (Set.Icc 0 y) n}) 1 := by
   simpa using isLeast_fitted_falseDiscoveryFraction (q := quarter) (z := 0)
     (by norm_num [quarter]) (by norm_num [quarter]) hy (Nat.zero_le _)
 
--- Choosing the larger fitted count in the (4,5) tie gives zero false fraction rather than 1/5.
+-- With five candidates, fitted counts 5 and 4 give false fractions 0 and 1/5, respectively.
 example : falseDiscoveryFraction 5 5 = 0 ∧ falseDiscoveryFraction 5 4 = 1 / 5 := by
   norm_num [falseDiscoveryFraction]
 
--- Three observations with q = 2/3 put the crossing at 4.5 and the fitted false fraction at 1/3.
+-- With y = 6, z = 3 and q = 2/3, the least fitted false fraction is 1/3.
 example : IsLeast (falseDiscoveryFraction 6 '' {n ∈ Set.Icc 3 6 |
     IsMaxOn (fun m => (binomial m twoThirds).real {3}) (Set.Icc 3 6) n}) (1 / 3) := by
   have h := isLeast_fitted_falseDiscoveryFraction (q := twoThirds) (z := 3) (y := 6)
@@ -70,7 +70,7 @@ example : siblingPatternProb quarter twoThirds (false, false) = 1 / 4 ∧
     siblingPatternProb quarter twoThirds (true, true) = 1 / 6 := by
   norm_num [siblingPatternProb, quarter, twoThirds]
 
--- If the first child is never observed and the second always observed, all mass lies in C.
+-- If a call is never observed in the first child and always in the second, all mass is second-only.
 example (b : Bool × Bool) : siblingPatternProb 0 1 b = if b = (false, true) then 1 else 0 := by
   obtain ⟨b, c⟩ := b
   cases b <;> cases c <;> norm_num [siblingPatternProb]

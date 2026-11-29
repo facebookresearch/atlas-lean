@@ -13,10 +13,10 @@ public import Mathlib.Probability.Distributions.Binomial
 /-!
 # Maximum likelihood for a bounded binomial size
 
-Fix a success probability `0 < q < 1` and observation `z`; it is the number of trials, not `q`,
-that varies. On the integer interval from `z` to `y`, the larger maximizer of the binomial
-mass at `z` is `min y ⌊z / q⌋₊`. A second maximizer occurs exactly when the likelihood ratio
-is one at a feasible step. All likelihoods below are singleton masses of Mathlib's `binomial`.
+For `0 < q < 1` and natural counts `z ≤ y`, fix the observation `z` and vary the number of
+trials `n` from `z` to `y`. The likelihood is the binomial mass at `z`. Its greatest maximizer
+is `min y ⌊z / q⌋₊`; the only tie occurs when `z / q` is a positive integer at or below `y`,
+in which case that integer and its predecessor both maximize the likelihood.
 -/
 
 public section
@@ -30,8 +30,8 @@ private theorem binomial_mass_pos {q : unitInterval} {z n : ℕ}
   exact mul_pos (mul_pos (Nat.cast_pos.mpr (Nat.choose_pos hzn)) (pow_pos hq _))
     (pow_pos (sub_pos.mpr hq') _)
 
-/-- Ratio of neighboring likelihoods when the number of successes is fixed and the number of
-trials increases from `n` to `n + 1`. The denominator mass is positive for `z ≤ n`. -/
+/-- For `0 < q < 1` and `z ≤ n`, the likelihood of `z` successes at size `n + 1` divided by
+its likelihood at size `n` is `(n + 1)(1 - q)/(n + 1 - z)`. The size-`n` mass is positive. -/
 theorem binomial_size_likelihoodRatio {q : unitInterval} {z n : ℕ}
     (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < 1) (hzn : z ≤ n) :
     (binomial (n + 1) q).real {z} / (binomial n q).real {z} =
@@ -76,9 +76,8 @@ private theorem binomial_mass_le_on_right {q : unitInterval} {z : ℕ}
     have hn : (a : ℝ) ≤ n := by exact_mod_cast han
     exact ((binomial_step hq hq' (ha.trans han)).2.mpr (by linarith)).trans ih
 
-/-- On the feasible interval, a size is a global maximizer exactly when it is no higher than
-`z/q` and either it is the cap or its successor is at least `z/q`. Non-strict comparisons
-retain ties at an integral crossing, including a crossing exactly at the cap. -/
+/-- For `0 < q < 1` and natural counts `z ≤ w ≤ y`, size `w` maximizes the binomial mass at
+`z` among sizes in `[z, y]` if and only if `w ≤ z/q` and either `w = y` or `z/q ≤ w + 1`. -/
 theorem isMaxOn_binomial_size_iff {q : unitInterval} {z w y : ℕ}
     (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < 1)
     (hzw : z ≤ w) (hwy : w ≤ y) :
@@ -100,9 +99,9 @@ theorem isMaxOn_binomial_size_iff {q : unitInterval} {z w y : ℕ}
     · exact binomial_mass_le_on_left hq hq' hzn h hleft
     · exact binomial_mass_le_on_right hq hq' hzw h.le (hright.resolve_left (by omega))
 
-/-- **All constrained binomial size MLEs.** Among `z ≤ w ≤ y`, take the smaller of the cap and
-`⌊z/q⌋`. The only other possibility is the predecessor of an integral `z/q` within the cap.
-In particular the latter alternative is impossible for `z = 0` or a crossing above `y`. -/
+/-- For `0 < q < 1` and natural counts `z ≤ w ≤ y`, size `w` maximizes the binomial mass at `z`
+on `[z, y]` if and only if `w = min y ⌊z/q⌋₊` or both `w < y` and `w + 1 = z/q`. The second
+case is the predecessor in a tie at a positive integral crossing, including a crossing at `y`. -/
 theorem isMaxOn_binomial_size_iff_floor {q : unitInterval} {z w y : ℕ}
     (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < 1)
     (hzw : z ≤ w) (hwy : w ≤ y) :
@@ -130,8 +129,8 @@ theorem isMaxOn_binomial_size_iff_floor {q : unitInterval} {z w y : ℕ}
         exact (Nat.lt_floor_add_one t).le
     · exact ⟨by linarith, Or.inr he.ge⟩
 
-/-- The upper choice of maximizer is always feasible and maximizes the actual likelihood,
-including when there are no successes or the unconstrained optimum is above the cap. -/
+/-- For `0 < q < 1` and natural counts `z ≤ y`, the size `min y ⌊z/q⌋₊` lies in `[z, y]` and
+maximizes the binomial mass at `z` over that interval. This asserts optimality, not uniqueness. -/
 theorem binomial_size_mle {q : unitInterval} {z y : ℕ}
     (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < 1) (hzy : z ≤ y) :
     min y ⌊z / (q : ℝ)⌋₊ ∈ Set.Icc z y ∧

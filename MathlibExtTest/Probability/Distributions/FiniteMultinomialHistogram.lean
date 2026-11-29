@@ -26,7 +26,7 @@ example (ν : Measure Bool) [IsProbabilityMeasure ν] :
   funext b c
   by_cases he : b = c <;> simp [he]
 
--- No draws produce a deterministic zero histogram on any probability space.
+-- With no draws on the one-point probability space, both Boolean cell counts are zero.
 example (ν : Measure Bool) [IsProbabilityMeasure ν] :
     HasLaw (fun _ : Unit => (0 : Bool → ℕ))
       (multinomial 0 (fun c => ν.real {c}) (fun _ => measureReal_nonneg)
