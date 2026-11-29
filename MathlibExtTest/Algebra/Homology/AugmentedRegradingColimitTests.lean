@@ -119,8 +119,9 @@ private lemma normalized_d10 (M : C) : (normalizedComplex M).d 1 0 = 0 := by
   have hc := inc.comm 1 0
   rw [hd, comp_zero] at hc
   apply (cancel_mono ((⊤ : Subobject M).arrow)).mp
-  simpa only [zero_comp, AlgebraicTopology.inclusionOfMooreComplexMap_f,
-    AlgebraicTopology.NormalizedMooreComplex.objX_zero] using hc.symm
+  rw [zero_comp]
+  simpa only [inc, AlgebraicTopology.inclusionOfMooreComplexMap_f,
+    AlgebraicTopology.NormalizedMooreComplex.objX_zero] using! hc.symm
 
 private lemma normalized_d00 (M : C) : (normalizedComplex M).d 0 0 = 0 :=
   (normalizedComplex M).shape 0 0 (by decide)
@@ -128,14 +129,16 @@ private lemma normalized_d00 (M : C) : (normalizedComplex M).d 0 0 = 0 :=
 private lemma normalized_sc_f (M : C) : ((normalizedComplex M).sc 0).f = 0 := by
   have hp : (ComplexShape.down ℕ).prev 0 = 1 :=
     (ComplexShape.down ℕ).prev_eq' (by rfl)
-  simpa only [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor_obj_f, hp] using
-    normalized_d10 M
+  change (normalizedComplex M).d ((ComplexShape.down ℕ).prev 0) 0 = 0
+  rw [hp]
+  exact normalized_d10 M
 
 private lemma normalized_sc_g (M : C) : ((normalizedComplex M).sc 0).g = 0 := by
   have hn : (ComplexShape.down ℕ).next 0 = 0 :=
     (ComplexShape.down ℕ).next_eq_self' 0 (by intro j; simp)
-  simpa only [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor_obj_g, hn] using
-    normalized_d00 M
+  change (normalizedComplex M).d 0 ((ComplexShape.down ℕ).next 0) = 0
+  rw [hn]
+  exact normalized_d00 M
 
 private def normalizedHomologyIso (M : C) : (normalizedComplex M).homology 0 ≅ M :=
   zeroHomologyCoordinate (normalizedComplex M) (normalized_sc_f M) (normalized_sc_g M) ≪≫
@@ -160,7 +163,7 @@ private lemma normalized_augmentation_coordinate :
       (normalizedZeroIso N2).hom = reduction := by
   have hmap : normalizedPresentation.hom = CategoryTheory.Abelian.DoldKan.N.map
       ((SimplicialObject.const C).map reduction) := by
-    simpa only [augmented] using
+    simpa only [normalizedPresentation] using!
       SimplicialObject.Augmented.normalizedAugmentationFunctor_obj_hom augmented
   have hzero : normalizedPresentation.hom.f 0 ≫ (normalizedZeroIso N2).hom =
       (normalizedZeroIso N6).hom ≫ reduction := by
@@ -202,7 +205,7 @@ private lemma homology_augmentation_coordinate :
           HomologicalComplex.homologyMap f 0 ≫
           (zeroHomologyCoordinate (normalizedComplex N2)
             (normalized_sc_f N2) (normalized_sc_g N2)).hom) ≫
-        (normalizedZeroIso N2).hom := by simp only [Category.assoc]
+        (normalizedZeroIso N2).hom := by simp only [f, Category.assoc]
     _ = (normalizedZeroIso N6).inv ≫ f.f 0 ≫ (normalizedZeroIso N2).hom :=
       congrArg (fun k => (normalizedZeroIso N6).inv ≫ k ≫ (normalizedZeroIso N2).hom) h
     _ = reduction := coordinate_conjugate _ _ _ _ normalized_zero_naturality
@@ -217,25 +220,30 @@ private abbrev cofaceComplex (M : C) :=
 private lemma coface_d00 (M : C) : (cofaceComplex M).d 0 0 = 0 :=
   (cofaceComplex M).shape 0 0 (by decide)
 private lemma coface_d01 (M : C) : (cofaceComplex M).d 0 1 = 0 := by
-  change CochainComplex.of.d (fun _ : ℕ => M)
-    (AlgebraicTopology.AlternatingCofaceMapComplex.objD
-      ((CosimplicialObject.const C).obj M)) 0 1 = 0
-  rw [CochainComplex.of_d]
-  rw [AlgebraicTopology.AlternatingCofaceMapComplex.objD, Fin.sum_univ_two]
+  have hd : (cofaceComplex M).d 0 1 =
+      AlgebraicTopology.AlternatingCofaceMapComplex.objD
+        ((CosimplicialObject.const C).obj M) 0 := by
+    simpa only [Nat.zero_add] using!
+      (CochainComplex.of_d (fun _ : ℕ => M)
+        (AlgebraicTopology.AlternatingCofaceMapComplex.objD
+          ((CosimplicialObject.const C).obj M)) 0)
+  rw [hd, AlgebraicTopology.AlternatingCofaceMapComplex.objD, Fin.sum_univ_two]
   change (1 : ℤ) • 𝟙 M + (-1 : ℤ) • 𝟙 M = 0
   simp only [one_smul, neg_smul, add_neg_cancel]
 
 private lemma coface_sc_f (M : C) : ((cofaceComplex M).sc 0).f = 0 := by
   have hp : (ComplexShape.up ℕ).prev 0 = 0 :=
     (ComplexShape.up ℕ).prev_eq_self' 0 (by intro j; simp)
-  simpa only [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor_obj_f, hp] using
-    coface_d00 M
+  change (cofaceComplex M).d ((ComplexShape.up ℕ).prev 0) 0 = 0
+  rw [hp]
+  exact coface_d00 M
 
 private lemma coface_sc_g (M : C) : ((cofaceComplex M).sc 0).g = 0 := by
   have hn : (ComplexShape.up ℕ).next 0 = 1 :=
     (ComplexShape.up ℕ).next_eq' (by rfl)
-  simpa only [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor_obj_g, hn] using
-    coface_d01 M
+  change (cofaceComplex M).d 0 ((ComplexShape.up ℕ).next 0) = 0
+  rw [hn]
+  exact coface_d01 M
 
 private def cofaceHomologyIso (M : C) : (cofaceComplex M).homology 0 ≅ M :=
   zeroHomologyCoordinate (cofaceComplex M) (coface_sc_f M) (coface_sc_g M)
@@ -244,15 +252,18 @@ private lemma cohomologyPresentation_hom_eq :
     cohomologyPresentation.hom = HomologicalComplex.homologyMap cochainPresentation.hom 0 := by
   have hcochain : cochainPresentation.hom =
       (AlgebraicTopology.alternatingCofaceMapComplex C).map coaugmented.hom := by
-    simp only [cochainPresentation,
-      CosimplicialObject.Augmented.cochainCoaugmentationFunctor, Comma.map_obj_hom,
-      Iso.refl_hom, NatTrans.id_app, Category.id_comp, Category.comp_id]
+    change 𝟙 _ ≫ (AlgebraicTopology.alternatingCofaceMapComplex C).map coaugmented.hom ≫
+      𝟙 _ = _
+    rw [Category.id_comp, Category.comp_id]
   have hcohomology : cohomologyPresentation.hom = HomologicalComplex.homologyMap
       ((AlgebraicTopology.alternatingCofaceMapComplex C).map coaugmented.hom) 0 := by
-    simp only [cohomologyPresentation,
-      CosimplicialObject.Augmented.cohomologyCoaugmentationFunctor, Comma.map_obj_hom,
-      Iso.refl_hom, NatTrans.id_app, Category.id_comp, Category.comp_id, Functor.comp_map]
+    change 𝟙 _ ≫
+      ((AlgebraicTopology.alternatingCofaceMapComplex C ⋙
+        HomologicalComplex.homologyFunctor C (.up ℕ) 0).map coaugmented.hom) ≫ 𝟙 _ = _
+    rw [Category.id_comp, Category.comp_id]
+    rfl
   exact hcohomology.trans (congrArg (fun f => HomologicalComplex.homologyMap f 0) hcochain.symm)
+
 
 private lemma cohomology_augmentation_coordinate :
     (cofaceHomologyIso N6).inv ≫ cohomologyPresentation.hom ≫
@@ -394,13 +405,19 @@ private lemma concentrated_antitone (n : ℤ) : Antitone (concentratedFiltration
 private lemma other_grades_zero (n p : ℤ) (hp : p ≠ n) :
     IsZero (cokernel (Subobject.ofLE (concentratedFiltration n (p + 1))
       (concentratedFiltration n p) (concentrated_antitone n (by omega)))) := by
-  by_cases h : p ≤ n
-  · have h' : p + 1 ≤ n := by omega
-    simpa [concentratedFiltration, h, h', Subobject.ofLE_refl] using
-      (isZero_cokernel_of_epi (𝟙 ((⊤ : Subobject gradeZ) : C)))
-  · have h' : ¬ p + 1 ≤ n := by omega
-    simpa [concentratedFiltration, h, h', Subobject.ofLE_refl] using
-      (isZero_cokernel_of_epi (𝟙 ((⊥ : Subobject gradeZ) : C)))
+  have heq : concentratedFiltration n (p + 1) = concentratedFiltration n p := by
+    by_cases h : p ≤ n
+    · have h' : p + 1 ≤ n := by omega
+      simp only [concentratedFiltration, ite_eq_left h, ite_eq_left h']
+    · have h' : ¬ p + 1 ≤ n := by omega
+      simp only [concentratedFiltration, ite_eq_right h, ite_eq_right h']
+  let e := Subobject.isoOfEq (concentratedFiltration n (p + 1))
+    (concentratedFiltration n p) heq
+  letI : IsIso (Subobject.ofLE (concentratedFiltration n (p + 1))
+      (concentratedFiltration n p) (concentrated_antitone n (by omega))) := by
+    change IsIso e.hom
+    infer_instance
+  exact isZero_cokernel_of_epi _
 
 private def singleGradeIso (n : ℕ) :
     cokernel (Subobject.ofLE (concentratedFiltration (n : ℤ) ((n : ℤ) + 1))
@@ -475,9 +492,11 @@ private abbrev identityQ : QCat ⥤ QCat := 𝟭 QCat
 private abbrev mappedQ := (identityQ.mapHomologicalComplex (.up ℤ)).obj singleQ
 private abbrev beta : mappedQ ⟶ mappedQ := 𝟙 mappedQ
 private def zeroHomotopy :
-    Homotopy ((identityQ.mapHomologicalComplex (.up ℤ)).map zeroMap ≫ beta) 0 := by
-  simpa only [Functor.map_zero, zero_comp] using
-    Homotopy.refl (0 : mappedQ ⟶ mappedQ)
+    Homotopy ((identityQ.mapHomologicalComplex (.up ℤ)).map zeroMap ≫ beta) 0 :=
+  Homotopy.ofEq (by rw [Functor.map_zero, zero_comp])
+
+private lemma zeroHomotopy_hom (i j : ℤ) : zeroHomotopy.hom i j = 0 := rfl
+
 private def coneAugmentation :=
   CochainComplex.mappingCone.mappedAugmentation zeroMap identityQ beta zeroHomotopy
 
@@ -485,8 +504,15 @@ example : coneAugmentation.f 0 =
     identityQ.map ((CochainComplex.mappingCone.snd zeroMap).v 0 0 (add_zero 0)) := by
   have h := CochainComplex.mappingCone.mappedAugmentation_f
     zeroMap identityQ beta zeroHomotopy 0
-  simpa only [zeroHomotopy, beta, Homotopy.refl, comp_zero, zero_add,
-    HomologicalComplex.id_f, Category.comp_id] using h
+  change coneAugmentation.f 0 =
+    identityQ.map ((CochainComplex.mappingCone.fst zeroMap).1.v 0 1 rfl) ≫
+        zeroHomotopy.hom 1 0 +
+      identityQ.map ((CochainComplex.mappingCone.snd zeroMap).v 0 0 (add_zero 0)) ≫ beta.f 0
+    at h
+  rw [zeroHomotopy_hom, comp_zero, zero_add] at h
+  have hbeta : beta.f 0 = 𝟙 (mappedQ.X 0) := rfl
+  rw [hbeta, Category.comp_id] at h
+  exact h
 
 example : (identityQ.mapHomologicalComplex (.up ℤ)).map
     (CochainComplex.mappingCone.inr zeroMap) ≫ coneAugmentation = 𝟙 mappedQ :=
