@@ -33,7 +33,7 @@ Released under the Apache License, Version 2.0.
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery
 removed and the names restated in Mathlib style. The module form of the criterion in a
-tower, `Module.flat_of_flat_of_flat_quotient_maximalIdeal_smul`, and the generalization to
+tower, `Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul`, and the generalization to
 modules of the helpers it shares with the ring form are additions to the adapted code.
 -/
 
@@ -64,8 +64,6 @@ import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.TensorProduct.Quotient
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import Mathlib.RingTheory.Nakayama
-import Mathlib.RingTheory.Jacobson.Radical
-import Mathlib.LinearAlgebra.TensorProduct.Quotient
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import Mathlib.RingTheory.Noetherian.Basic
 
@@ -1010,7 +1008,7 @@ private abbrev KwFF13ResidueQuotKerTensorInjPinned : Prop :=
 
 section BaseChange
 set_option synthInstance.maxHeartbeats 240000
-variable {S S' : Type u} [CommRing S] [AddCommGroup S'] [Module S S']
+variable {S M : Type u} [CommRing S] [AddCommGroup M] [Module S M]
 variable (I : Ideal S)
 
 private theorem kwFF13_idealMap_restrictScalars_eq_submoduleMap (J : Ideal S) :
@@ -1022,21 +1020,21 @@ private theorem kwFF13_idealMap_restrictScalars_eq_submoduleMap (J : Ideal S) :
     fun ⟨x, hx, hxz⟩ => hxz ▸ Ideal.mem_map_of_mem _ hx⟩
 
 private theorem kwFF13_restrictScalars_subtype_rTensor_inj_of_flat
-    (K' : Ideal (S ⧸ I)) [Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] S')] :
+    (K' : Ideal (S ⧸ I)) [Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] M)] :
     Function.Injective
-      ((Submodule.subtype ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor S') := by
+      ((Submodule.subtype ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor M) := by
 
-  have hinjQ : Function.Injective (K'.subtype.rTensor ((S ⧸ I) ⊗[S] S')) :=
+  have hinjQ : Function.Injective (K'.subtype.rTensor ((S ⧸ I) ⊗[S] M)) :=
     Module.Flat.rTensor_preserves_injective_linearMap K'.subtype
       (Submodule.injective_subtype K')
 
-  let eK : ↥K' ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] S') →ₗ[S ⧸ I] ↥K' ⊗[S] S' :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' S').toLinearMap
-  let eQ : (S ⧸ I) ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] S') →ₗ[S ⧸ I] (S ⧸ I) ⊗[S] S' :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) (S ⧸ I) S').toLinearMap
+  let eK : ↥K' ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] M) →ₗ[S ⧸ I] ↥K' ⊗[S] M :=
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).toLinearMap
+  let eQ : (S ⧸ I) ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] M) →ₗ[S ⧸ I] (S ⧸ I) ⊗[S] M :=
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) (S ⧸ I) M).toLinearMap
   have hnat : ∀ w, (Submodule.subtype
-        ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor S' (eK w)
-      = eQ (K'.subtype.rTensor ((S ⧸ I) ⊗[S] S') w) := fun w => by
+        ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor M (eK w)
+      = eQ (K'.subtype.rTensor ((S ⧸ I) ⊗[S] M) w) := fun w => by
     induction w using TensorProduct.induction_on with
     | zero => simp only [map_zero]; exact map_zero _
     | tmul k ab =>
@@ -1051,12 +1049,12 @@ private theorem kwFF13_restrictScalars_subtype_rTensor_inj_of_flat
 
   intro z₁ z₂ hz
   obtain ⟨w₁, rfl⟩ :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' S').surjective z₁
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).surjective z₁
   obtain ⟨w₂, rfl⟩ :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' S').surjective z₂
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).surjective z₂
   exact congrArg eK (hinjQ
     ((TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I)
-      (S ⧸ I) S').injective ((hnat w₁).symm.trans (hz.trans (hnat w₂)))))
+      (S ⧸ I) M).injective ((hnat w₁).symm.trans (hz.trans (hnat w₂)))))
 
 end BaseChange
 
@@ -1122,9 +1120,7 @@ private theorem faithfullyFlat_of_finite_of_isLocalHom {S S' M : Type u} [CommRi
         Submodule.mem_top
     · intro x y hx hy
       exact Submodule.add_mem _ hx hy
-  have hj : IsLocalRing.maximalIdeal S' ≤ Ring.jacobson S' := by
-    rw [Ring.jacobson_eq_sInf_isMaximal]
-    exact le_sInf fun m hm => (IsLocalRing.eq_maximalIdeal hm).ge
+  have hj := (IsLocalRing.ringJacobson_eq_maximalIdeal S').ge
   exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal S') ⊤
     Module.Finite.fg_top hle hj)
 
@@ -1202,7 +1198,7 @@ of local rings with `S` and `S'` Noetherian, `𝔪` the maximal ideal of `R`, `I
 nonzero finite `S'`-module. If `M` is flat over `R` and `M ⧸ I M` is flat over `S ⧸ I`, then `S` is
 flat over `R` and `M` is flat over `S`. This is the Stacks project, Algebra, Lemma 10.99.15
 (Tag 00MP), critère de platitude par fibres, there stated with `R` Noetherian too. -/
-public theorem Module.flat_of_flat_of_flat_quotient_maximalIdeal_smul
+public theorem Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul
     {R S : Type u} (S' : Type u) {M : Type u} [CommRing R] [CommRing S] [CommRing S'] [Algebra R S]
     [Algebra S S'] [IsLocalRing R] [IsLocalRing S] [IsLocalRing S']
     [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap S S')]
