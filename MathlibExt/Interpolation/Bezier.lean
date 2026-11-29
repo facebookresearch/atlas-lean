@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.RingTheory.Polynomial.BernsteinSubdivision
 public import Mathlib.Analysis.Convex.Hull
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Bézier curves and the de Casteljau algorithm
@@ -74,5 +75,27 @@ theorem deCasteljau_real (t : ℝ) (c : ℕ → ℝ) (n : ℕ) :
 theorem curve_map (f : V →ₗ[ℝ] W) (n : ℕ) (c : ℕ → V) (t : ℝ) :
     f (curve n c t) = curve n (fun j => f (c j)) t := by
   simp only [curve, map_sum, map_smul]
+
+/-- **De Casteljau evaluation.** For control points `c 0, ..., c n` in a real vector space and
+every real `t`, the last point `c^n_0` of the de Casteljau triangle is the point at `t` of the
+Bézier curve of degree `n`. Applied to `fun j => c (i + j)`, it says that `c^r_i` is the point at
+`t` of the Bézier curve of `c i, ..., c (i + r)`. These are the vector-valued forms of Floater's
+Theorems 1.6 and 1.7, which are stated for real coefficients. -/
+theorem deCasteljau_eq_curve (t : ℝ) (c : ℕ → V) (n : ℕ) :
+    deCasteljau t c n = curve n c t := by
+  have h : ∀ φ : Module.Dual ℝ V, φ (deCasteljau t c n) = φ (curve n c t) := by
+    intro φ
+    have e1 := deCasteljau_map φ t c n
+    have e2 := curve_map φ n c t
+    have e3 := deCasteljau_real t (fun j => φ (c j)) n
+    rw [e1, e2, e3, bernsteinPolynomial.deCasteljau_eq_sum]
+    simp only [curve]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [smul_eq_mul, mul_comm]
+  have h0 : ∀ φ : Module.Dual ℝ V, φ (deCasteljau t c n - curve n c t) = 0 := by
+    intro φ
+    rw [map_sub, h φ, sub_self]
+  have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
+  exact sub_eq_zero.mp hz
 
 end MathlibExt.Interpolation.Bezier
