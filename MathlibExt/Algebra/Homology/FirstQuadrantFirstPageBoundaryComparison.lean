@@ -31,6 +31,13 @@ Consequently the adjacent connecting homomorphism, identified with a
 map H_q(K_(p+1)) → H_q(K_p), is
 δ_adj = (−1)^(q+1) H_q(d_h).
 The formulas include p=0, the edge from column one to column zero.
+
+The public sign-removing coordinates are χ_p^n=(-1)^(pn). In the supported
+degree n=-p-q, χ_p=(-1)^p(-1)^(pq). The signed-row coordinates ε(p)^q use
+ε(p)=(-1)^p, so they differ from χ_p by the factor (-1)^p. Changing both
+adjacent vertical coordinates by these column factors changes the connecting
+map by -1, converting the displayed (-1)^(q+1) coefficient to (-1)^q.
+The statements here use the χ_p coordinate maps of the public column API.
 -/
 
 @[expose] public section
