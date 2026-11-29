@@ -16416,7 +16416,6 @@
   "MathlibExt/RingTheory/AdicCompletion/InverseLimit": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
   "MathlibExt/RingTheory/AdicCompletion/IsInvariant": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
   "MathlibExt/RingTheory/AdicCompletion/Localization": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
-  "MathlibExt/RingTheory/AdicCompletion/ModuleFinite": {"to": "RingTheory/local-rings", "title": "Adic completeness of finite modules and finite local extensions"},
   "MathlibExt/RingTheory/AdicCompletion/RestrictScalars": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
   "MathlibExt/RingTheory/Adjoin/LinearRelations": {"to": "RingTheory/algebras-and-differentials", "title": "Algebra homomorphisms into an algebraically closed field"},
   "MathlibExt/RingTheory/AdjoinRoot/BitVec": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Binary polynomial arithmetic on bitvectors"},

@@ -11,5 +11,5 @@ operator is `burgersRhs ν x u = ν ∂²u/∂X_x² - u ∂u/∂X_x`, and `coleH
 φ = -2ν (∂φ/∂X_x) φ⁻¹`. `heatSolution ν t x b` is the Picard construction along `t` for
 `∂φ/∂X_t = heatRhs ν x φ` with the coefficients of `b` at exponents with
 `n t = 0`; it solves that equation in characteristic zero when `t ≠ x`. The
-transformed-slice identity needs distinct axes and a nonzero boundary constant coefficient, but not
-characteristic zero.
+transformed-slice identity needs distinct axes, but not characteristic
+zero.

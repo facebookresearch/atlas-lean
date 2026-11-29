@@ -9,4 +9,8 @@ expressed through the heat residual of `φ`:
 ∂²φ/∂X_x²))`.
 
 No heat equation for `φ` is assumed. This is a formal power series version
-of Lemma 3.1 of Gesztesy and Holden.
+of Lemma 3.1, (3.2), of Gesztesy and Holden.
+
+## Sources
+
+- F. Gesztesy and H. Holden, *The Cole–Hopf and Miura transformations revisited*, arXiv:solv-int/9812025, Lemma 3.1, (3.2).
