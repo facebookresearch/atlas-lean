@@ -53,7 +53,8 @@ theorem maximumMap_naturality (θ : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) :
       intro j
       exact maximum_image θ i (p.obj j)
 
-/-- Postcomposition by an Hom simplex preserves the same operator comparison. -/
+/-- For any simplicial map `τ : Δ[m] ⟶ Y`, postcomposition by `τ` preserves the naturality equation
+for `maximumMap` under `θ`. -/
 theorem maximumMap_postcompose {Y : SSet.{u}} (τ : (Δ[m] : SSet.{u}) ⟶ Y)
     (θ : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) :
     nerveMap (imageFunctor.{u} θ i) ≫ (maximumMap (θ.toOrderHom i) ≫ τ) =

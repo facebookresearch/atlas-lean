@@ -15,8 +15,8 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCompositionFace
 
 Order embeddings act on the path subsets by direct image. The
 positive and negative face maps retain their supplied middle or omitted
-vertex. The positive-face product comparison commutes with the 
-enriched composition and its two Hom maps. These are 
+vertex. The positive-face product comparison commutes with the
+enriched composition and its two Hom maps. These are
 scalar equations, not compatibility certificates.
 -/
 
@@ -74,7 +74,7 @@ def negativeMap : (HomBoxDecomposition.negative i j k : SSet.{u}) ⟶
     apply Subtype.ext
     exact congr($((imageMap e i k).naturality f) p.val)
 
-/-- The negative-face embedding followed by inclusion reads back the same 
+/-- The negative-face embedding followed by inclusion reads back the same
 Hom direct image. -/
 theorem negativeMap_ι : negativeMap e i j k ≫ (HomBoxDecomposition.negative (e i) (e j) (e k)).ι =
     (HomBoxDecomposition.negative i j k).ι ≫ imageMap e i k := rfl

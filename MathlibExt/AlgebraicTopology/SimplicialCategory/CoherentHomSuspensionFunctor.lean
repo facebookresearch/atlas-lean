@@ -14,8 +14,8 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSuspensionUnit
 # Enriched suspension functors of Hom maps
 
 A supplied simplicial map into one enriched Hom extends to a
-enriched functor from its free two-object suspension. The 
-free universal property gives every path map and both 
+enriched functor from its free two-object suspension. The
+free universal property gives every path map and both
 inverse readbacks. Object labels and cells are retained.
 -/
 

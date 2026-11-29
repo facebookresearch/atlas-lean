@@ -1,3 +1,3 @@
 # Coherent Nerve eq mathlib
 
-This nerve is literally the pinned Mathlib coherent nerve on the same enrichment.
+The coherent nerve of C equals SimplicialNerve (ForgetEnrichment SSet C).

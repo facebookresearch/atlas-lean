@@ -14,7 +14,7 @@ import Mathlib.CategoryTheory.Monad.Adjunction
 # Fixed-object free-path algebras are simplicial enrichments
 
 The monad comes from the canonical free/Hom adjunction. Its unit
-retains the generators and its multiplication evaluates 
+retains the generators and its multiplication evaluates
 nested paths. The two algebra equations derive the enriched identity,
 binary composition and associativity on the unchanged Hom family.
 
@@ -33,7 +33,8 @@ variable {O : Type u}
 /-- The free-path monad, induced by the canonical free/Hom adjunction. -/
 def pathMonad (O : Type u) : Monad (Families O) := (adjunction.{u} (O := O)).toMonad
 
-/-- Two generators concatenate in the same canonical free enrichment. -/
+/-- The two-edge free-path map obtained by concatenating the generating inclusions at x, y
+and z. -/
 def pairWord (Q : SimplicialQuiver.Data O) (x y z : O) :
     Q.Hom x y ⊗ Q.Hom y z ⟶ SimplicialQuiver.freeHom Q x z :=
   (SimplicialQuiver.generator Q x y ⊗ₘ SimplicialQuiver.generator Q y z) ≫
@@ -49,7 +50,13 @@ theorem pairWord_evaluate (C : FixedObjects O) (x y z : O) :
   erw [generator_evaluate, generator_evaluate]
   exact Category.id_comp (compositionMap C x y z)
 
-/-- The same two-letter word retains the generator maps under every free functor. -/
+/-- Two-edge free words are natural under componentwise simplicial-quiver maps `f`:
+
+```lean
+pairWord Q x y z ≫ homMap (FreeQuiver.map f) x z =
+  (f x y ⊗ₘ f y z) ≫ pairWord R x y z
+```
+-/
 theorem pairWord_map {Q R : SimplicialQuiver.Data O}
     (f : ∀ x y : O, Q.Hom x y ⟶ R.Hom x y) (x y z : O) :
     pairWord Q x y z ≫ homMap (FreeQuiver.map f) x z =
@@ -63,7 +70,7 @@ variable (A : (pathMonad O).Algebra)
 def action (x y : O) : SimplicialQuiver.freeHom (quiver A.A) x y ⟶ A.A (x, y) :=
   A.a (x, y)
 
-/-- Algebra unit retains the identical complete generating Hom. -/
+/-- A path-monad algebra action restricts to the identity on each generating Hom object. -/
 theorem generator_action (x y : O) :
     SimplicialQuiver.generator (quiver A.A) x y ≫ action A x y = 𝟙 (A.A (x, y)) :=
   congrArg (fun f => f (x, y)) A.unit
@@ -105,8 +112,8 @@ theorem action_generator_apply (n : SimplexCategoryᵒᵖ) {x y : O} (f : (A.A (
     (action A x y).app n ((SimplicialQuiver.generator (quiver A.A) x y).app n f) = f :=
   congrArg (fun k => k.app n f) (generator_action A x y)
 
-/-- The two algebra equations construct the simplicial enrichment on the 
-Objects. -/
+/-- The enrichment on O with Hom A.A (x, y), identity given by the action on an empty path,
+and composition given by the action on a two-edge path. -/
 @[instance_reducible]
 def algebraEnrichment : EnrichedCategory SSet.{u} O where
   Hom x y := A.A (x, y)

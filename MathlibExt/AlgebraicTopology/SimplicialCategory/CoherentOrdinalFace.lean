@@ -29,7 +29,7 @@ namespace CategoryTheory.CoherentRealization.OrdinalFace
 open SimplicialEnrichment
 variable {n : ℕ}
 
-/-- The lifted ordinal face embedding on the same coherent-simplex vertex labels. -/
+/-- The order embedding of lifted finite ordinals that skips the vertex `t`. -/
 def embedding (t : Fin (n + 2)) : ULift.{u} (Fin (n + 1)) ↪o ULift.{u} (Fin (n + 2)) where
   toFun x := ULift.up (t.succAbove x.down)
   inj' x y h := by

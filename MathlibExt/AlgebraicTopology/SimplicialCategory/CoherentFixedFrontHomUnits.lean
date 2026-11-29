@@ -39,8 +39,8 @@ theorem front_vertex (n : ℕ) (i : Fin (n + 1)) :
       SimplicialThickening.mk (ULift.up i.castSucc) := by
   exact congrArg (fun j => SimplicialThickening.mk (ULift.up.{u} j)) (Fin.succAbove_last_apply i)
 
-/-- Each coherent front Hom map is an isomorphism, including residual
-height zero. -/
+/-- For every pair of front vertices, including `n = 0`, the Hom map of the last-face inclusion
+is an isomorphism of simplicial sets. -/
 theorem front_isIso (n : ℕ) (i j : Fin (n + 1)) :
     IsIso ((front.{u} n).map (SimplicialThickening.mk (ULift.up i))
       (SimplicialThickening.mk (ULift.up j))) := by
@@ -52,9 +52,9 @@ theorem front_isIso (n : ℕ) (i j : Fin (n + 1)) :
     (Or.inr h)) ▸ (IntervalFaceCover.outsideIso (Fin.last (n + 1)) (ULift.up i) (ULift.up
       j) (Or.inr h)).isIso_hom
 
-/-- Every front interval map into realization is the structural source
-Identity after
- its exact endpoint transports. -/
+/-- For `i j : Fin (n + 1)`, the distinguished insertion's Hom map from `i.castSucc` to
+`j.castSucc`, retargeted by `front_obj` at both endpoints, is the unique map to the tensor unit
+followed by the enriched identity at `source n` in `realization (FixedFrontCollapse.object n)`. -/
 theorem front_hom (n : ℕ) (i j : Fin (n + 1)) :
     retargetMap (functor.{u} n) (SimplicialThickening.mk (ULift.up i.castSucc))
       (SimplicialThickening.mk (ULift.up j.castSucc)) (front_obj n i) (front_obj n j) =
@@ -83,8 +83,9 @@ theorem front_hom (n : ℕ) (i j : Fin (n + 1)) :
     (front_vertex n i) (front_vertex n j))) _).trans
     (hr.trans (he.trans (by ext q p; rfl)))
 
-/-- The last diagonal Hom map is the structural target identity on every scalar
-simplex. -/
+/-- The distinguished insertion's diagonal Hom map at `Fin.last (n + 1)`, retargeted by
+`last_obj` at both endpoints, is the unique map to the tensor unit followed by the enriched
+identity at `target n` in `realization (FixedFrontCollapse.object n)`. -/
 theorem last_hom (n : ℕ) :
     retargetMap (functor.{u} n) (SimplicialThickening.mk (ULift.up (Fin.last (n + 1))))
       (SimplicialThickening.mk (ULift.up (Fin.last (n + 1)))) (last_obj n) (last_obj n) =

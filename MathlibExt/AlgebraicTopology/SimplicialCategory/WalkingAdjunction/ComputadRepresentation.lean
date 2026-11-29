@@ -223,7 +223,8 @@ theorem readback_toFunctor (d : Assignment A (C := C)) :
     funext Δ x y g
     exact evaluate_single d.obj Δ (d.atom Δ) g
 
-/-- The strict functors and their primitive interpretations are genuinely equivalent. -/
+/-- Enriched functors from the category of `A` to `C` correspond bijectively to assignments of
+object and atomic images satisfying the prescribed equations for simplex operators. -/
 def functorEquiv : (EnrichedFunctor SSet.{max u w} A.Object C) ≃ Assignment A (C := C) where
   toFun := readback A
   invFun := Assignment.toFunctor A

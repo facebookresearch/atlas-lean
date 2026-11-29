@@ -25,7 +25,8 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialEnrichment.HomTransportEndpoints
 variable {A B C : Carrier.{u}} (E : A ⟶ B) (F : A ⟶ C)
 
-/-- The transported Hom map at the supplied individual source and target endpoints. -/
+/-- When E.map a b is invertible, transport inv (E.map a b) followed by F.map a b to the
+supplied endpoints using their four image equalities. -/
 def map (a b : A) [IsIso (E.map a b)] {x₀ x₁ : B} {y₀ y₁ : C}
     (hx₀ : E.obj a = x₀) (hx₁ : E.obj b = x₁)
     (hy₀ : F.obj a = y₀) (hy₁ : F.obj b = y₁) :
@@ -34,7 +35,9 @@ def map (a b : A) [IsIso (E.map a b)] {x₀ x₁ : B} {y₀ y₁ : C}
     HomTransport.map E F a b ≫
       eqToHom (congrArg₂ (fun x y : C => x ⟶[SSet.{u}] y) hy₀ hy₁)
 
-/-- The supplied source endpoints read back the enriched Hom map. -/
+/-- When `E.map a b` is invertible, precomposing the transported map with
+`E.map a b` and transport along `hx₀` and `hx₁` gives `F.map a b` followed by
+transport along `hy₀` and `hy₁`. -/
 theorem readback (a b : A) [IsIso (E.map a b)] {x₀ x₁ : B} {y₀ y₁ : C}
     (hx₀ : E.obj a = x₀) (hx₁ : E.obj b = x₁)
     (hy₀ : F.obj a = y₀) (hy₁ : F.obj b = y₁) :
@@ -48,7 +51,8 @@ theorem readback (a b : A) [IsIso (E.map a b)] {x₀ x₁ : B} {y₀ y₁ : C}
   simpa only [map, eqToHom_refl, Category.id_comp, Category.comp_id] using
     HomTransport.map_readback E F a b
 
-/-- The transported map preserves the identity at the specified vertex. -/
+/-- When E.map a a is invertible, endpoint transport sends the enriched identity at x to that
+at y under the supplied image equalities. -/
 theorem map_id (a : A) [IsIso (E.map a a)] {x : B} {y : C}
     (hx : E.obj a = x) (hy : F.obj a = y) :
     eId SSet.{u} x ≫ map E F a a hx hx hy hy = eId SSet.{u} y := by
@@ -56,7 +60,8 @@ theorem map_id (a : A) [IsIso (E.map a a)] {x : B} {y : C}
   subst y
   simpa only [map, eqToHom_refl, Category.id_comp, Category.comp_id] using HomTransport.map_id E F a
 
-/-- The transported maps preserve the composition at the same three specified vertices. -/
+/-- When the three indicated E Hom maps are invertible, the transported maps preserve
+composition at the endpoints specified by the six image equalities. -/
 theorem map_comp (a b c : A)
     [IsIso (E.map a b)] [IsIso (E.map b c)] [IsIso (E.map a c)]
     {x₀ x₁ x₂ : B} {y₀ y₁ y₂ : C}

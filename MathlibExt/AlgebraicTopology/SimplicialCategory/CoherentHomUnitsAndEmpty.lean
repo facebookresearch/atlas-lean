@@ -12,8 +12,8 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentVertices
 /-!
 # Literal identity and empty coherent Hom objects
 
-A same-endpoint interval path is the singleton path. Its 
-Hom nerve is the tensor unit. A reverse interval has no 
+A same-endpoint interval path is the singleton path. Its
+Hom nerve is the tensor unit. A reverse interval has no
 path simplex in any scalar degree. These facts keep the objects
 and do not use a Kan or enriched-model assumption.
 -/
@@ -68,8 +68,8 @@ def unitIso (a : J) : 𝟙_ SSet.{u} ≅ nerve (SimplicialThickening.Path a a) w
     intro p
     exact diagonalSimplex_unique a q _ _
 
-/-- The enriched identity map is genuinely an isomorphism on its same-endpoint
-Hom. -/
+/-- For `a` in a linear order, the enriched identity from the simplicial tensor unit to the nerve of
+paths from `a` to itself is an isomorphism. -/
 theorem unit_isIso (a : J) : IsIso (eId SSet.{u} (SimplicialThickening.mk a)) :=
   (unitIso a).isIso_hom
 
@@ -86,8 +86,8 @@ def emptyMap {a b : J} (h : ¬a ≤ b) (Y : SSet.{u}) : nerve (SimplicialThicken
     intro p
     exact False.elim (h (source_order p))
 
-/-- Two maps from a genuinely reverse interval Hom are equal in every scalar
-degree. -/
+/-- If `¬ a ≤ b` in a linear order, any two simplicial maps from the path nerve between `a` and `b`
+to `Y` are equal. -/
 theorem empty_hom_ext {a b : J} (h : ¬a ≤ b) {Y : SSet.{u}}
     (f g : nerve (SimplicialThickening.Path a b) ⟶ Y) : f = g := by
   apply SSet.hom_ext

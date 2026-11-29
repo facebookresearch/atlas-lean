@@ -12,9 +12,9 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectPresentations
 
 /-! # Path presentation for arbitrary-label enriched pushforward
 
-Each generator retains its source label, target label and 
+Each generator retains its source label, target label and
 Hom simplex, together with the prescribed two image equalities. Free
-paths use the target labels. Only identity and 
+paths use the target labels. Only identity and
 Composition equations generate the simplicial congruence; distinct
 source objects with equal images are not treated as the same source.
 -/
@@ -39,7 +39,7 @@ structure Generator (x y : O) (q : SimplexCategoryᵒᵖ) where
   source_eq : a source = x
   /-- Its target has the specified target label. -/
   target_eq : a target = y
-  /-- The Hom simplex in the same scalar degree. -/
+  /-- A degree-q simplex in hom C source target. -/
   simplex : (hom C source target).obj q
 
 /-- All Hom generators at two target labels, with every scalar operator. -/
@@ -64,7 +64,8 @@ def generatedHom (x y : O) : SSet.{u} where
 /-- The generating quiver on all prescribed target labels. -/
 def quiver : Data O := ⟨generatedHom a C⟩
 
-/-- A Hom maps to its same generator at its two prescribed target labels. -/
+/-- The simplicial map sending a source Hom simplex to its generator with source s, target t
+and target labels a s and a t. -/
 def inclusion (s t : A) : hom C s t ⟶ (quiver a C).Hom (a s) (a t) where
   app q := ↾fun c => ⟨s, t, rfl, rfl, c⟩
   naturality q r f := by ext c; rfl
@@ -73,7 +74,7 @@ def inclusion (s t : A) : hom C s t ⟶ (quiver a C).Hom (a s) (a t) where
 def freeSourceHom (s t : A) : hom C s t ⟶ freeHom (quiver a C) (a s) (a t) :=
   inclusion a C s t ≫ SimplicialQuiver.generator (quiver a C) (a s) (a t)
 
-/-- Each identity is identified with the empty path at its same target image. -/
+/-- A source identity generator at s is related to the empty path at a s. -/
 inductive UnitRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
     Path (quiver a C) q x y → Path (quiver a C) q x y → Prop where
   | mk (q : SimplexCategoryᵒᵖ) (s : A) :
@@ -81,7 +82,9 @@ inductive UnitRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
         ((freeSourceHom a C s s).app q ((identityMap C s).app q PUnit.unit))
         (@Quiver.Path.nil O (quiverAt (quiver a C) q) (a s))
 
-/-- Each composable pair is identified with its composite. -/
+/-- For degree-q Hom simplices composable in the source C, relate the generator of their source
+composite to the concatenation of their image generators. Relabelling can make further pairs
+composable without providing a source composite for them. -/
 inductive CompositionRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
     Path (quiver a C) q x y → Path (quiver a C) q x y → Prop where
   | mk (q : SimplexCategoryᵒᵖ) (s t r : A)
@@ -91,8 +94,8 @@ inductive CompositionRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
         (@Quiver.Path.comp O (quiverAt (quiver a C) q) (a s) (a t) (a r)
           ((freeSourceHom a C s t).app q f) ((freeSourceHom a C t r).app q g))
 
-/-- Only the supplied identity and composition families generate the canonical
-congruence. -/
+/-- The generating relation is the disjunction of the source identity and source composition
+relations in each degree and at each target label pair. -/
 def relations : Relations (quiver a C) := fun q x y p r =>
   UnitRelation a C q x y p r ∨ CompositionRelation a C q x y p r
 
@@ -119,12 +122,12 @@ private theorem unitHom_composition (s t r : A) :
   exact Presentations.relation_eq (quiver a C) (relations a C) q (a s) (a r) _ _
     (Or.inr (CompositionRelation.mk (a := a) (C := C) q s t r f g))
 
-/-- The source map into the restricted presented target preserves the full 
+/-- The source map into the restricted presented target preserves the full
 enriched laws. -/
 def unit : C ⟶ LabelRestriction.object a (object a C) :=
   ofHomMaps (unitHom a C) (unitHom_identity a C) (unitHom_composition a C)
 
-/-- Every source Hom is read back as the identical generator inclusion. -/
+/-- The unit’s Hom map at source labels s and t is unitHom a C s t. -/
 @[simp]
 theorem homMap_unit (s t : A) : homMap (unit a C) s t = unitHom a C s t :=
   homMap_ofHomMaps _ _ _ s t

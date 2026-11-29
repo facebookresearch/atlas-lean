@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFixedFrontCollaps
 
 The front of Δ[1] consists of the single source
 vertex in every scalar degree. Its quotient relation is
-therefore equality. Both full inverse maps retain the 
+therefore equality. Both full inverse maps retain the
 projection, every simplex and all scalar operators.
 -/
 
@@ -46,7 +46,7 @@ theorem zero_front_eq {q : SimplexCategoryᵒᵖ} (a b : (Δ[1] : SSet.{u}).obj 
   have hbx : (b.down.toOrderHom i).val ≠ 1 := fun h => hb' (Fin.ext h)
   omega
 
-/-- The inverse from the zero-front quotient retains every 
+/-- The inverse from the zero-front quotient retains every
 simplex. -/
 def zeroObjectInverse : FixedFrontCollapse.object.{u} 0 ⟶ (Δ[1] : SSet.{u}) where
   app q := ↾_root_.Quotient.lift id (by
@@ -59,7 +59,7 @@ def zeroObjectInverse : FixedFrontCollapse.object.{u} 0 ⟶ (Δ[1] : SSet.{u}) w
     induction p using _root_.Quotient.inductionOn' with
     | h a => rfl
 
-/-- Both inverse maps identify the same zero-front quotient with the 
+/-- Both inverse maps identify the same zero-front quotient with the
 walking arrow. -/
 def zeroObjectIso : FixedFrontCollapse.object.{u} 0 ≅ (Δ[1] : SSet.{u}) where
   hom := zeroObjectInverse

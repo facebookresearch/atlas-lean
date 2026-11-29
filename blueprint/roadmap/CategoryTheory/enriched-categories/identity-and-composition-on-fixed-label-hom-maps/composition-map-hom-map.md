@@ -1,3 +1,3 @@
 # Composition Map hom Map
 
-The same fixed-object map preserves the enriched binary composition.
+A fixed-label enriched map preserves enriched composition at every label triple.

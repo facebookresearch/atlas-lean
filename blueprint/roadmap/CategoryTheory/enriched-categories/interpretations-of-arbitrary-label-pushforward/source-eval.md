@@ -1,3 +1,3 @@
 # Source eval
 
-The length-one Hom path evaluates by the same source functor.
+The interpretation sends the length-one image of c to (homMap F s t).app q c.

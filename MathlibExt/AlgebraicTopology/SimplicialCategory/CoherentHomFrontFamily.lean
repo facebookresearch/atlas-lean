@@ -43,7 +43,7 @@ structure Family {C : Carrier.{u}} (x y : C) (n : ℕ) where
 
 variable {C : Carrier.{u}} {n : ℕ} (x y : C) (family : Family x y n)
 
-/-- The supplied source at every front vertex and supplied target at the 
+/-- The supplied source at every front vertex and supplied target at the
 last vertex. -/
 abbrev object (a : Fin (n + 2)) : C := Fin.lastCases y (fun _ => x) a
 
@@ -53,8 +53,8 @@ theorem object_front (i : Fin (n + 1)) : object x y i.castSucc = x := Fin.lastCa
 /-- The last object reads the supplied target. -/
 theorem object_last : object x y (Fin.last (n + 1)) = y := Fin.lastCases_last
 
-/-- The Hom maps, including constant front identities and genuinely
-empty reverse intervals. -/
+/-- Hom maps given by the supplied family on front-to-last intervals, constant identities between
+front objects and at the last object, and the unique maps from empty reverse intervals. -/
 def homMap (a b : Fin (n + 2)) :
     nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b)) ⟶
       (object x y a ⟶[SSet.{u}] object x y b) := by
@@ -79,8 +79,8 @@ def homMap (a b : Fin (n + 2)) :
       exact (toUnit _ ≫ eId SSet.{u} x) ≫
         EqualityTransport.hom (object_front x y i).symm (object_front x y j).symm
 
-/-- The last Hom map reads back the maximum map after the exact endpoint
-equalities. -/
+/-- After identifying the front object with `x` and the last object with `y`, the front-to-last Hom
+map equals `family.map i`. -/
 theorem homMap_last (i : Fin (n + 1)) :
     homMap x y family i.castSucc (Fin.last (n + 1)) ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
@@ -90,9 +90,8 @@ theorem homMap_last (i : Fin (n + 1)) :
     Category.assoc,
     eqToHom_trans, eqToHom_refl, Category.comp_id]
 
-/-- The front Hom map reads back the supplied source identity after the same
-exact endpoint
- equalities. -/
+/-- After identifying both front objects with `x`, the front Hom map is the constant map with value
+the enriched identity of `x`. -/
 theorem homMap_front (i j : Fin (n + 1)) :
     homMap x y family i.castSucc j.castSucc ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
@@ -113,7 +112,7 @@ theorem homMap_last_last :
     eqToHom_trans, eqToHom_refl,
     Category.comp_id]
 
-/-- The constructed Hom maps preserve the enriched identity at every 
+/-- The constructed Hom maps preserve the enriched identity at every
 vertex. -/
 theorem homMap_id (a : Fin (n + 2)) :
     eId SSet.{u} (SimplicialThickening.mk (ULift.up.{u} a)) ≫ homMap x y family a a =

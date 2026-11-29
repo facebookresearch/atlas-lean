@@ -1,4 +1,4 @@
 # Constant vertex Of
 
-Every zero coherent simplex is exactly the constant simplex at its individual 
+Every zero coherent simplex is exactly the constant simplex at its individual
 object.

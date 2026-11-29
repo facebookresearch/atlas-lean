@@ -13,16 +13,19 @@ import Mathlib.CategoryTheory.Pi.Basic
 /-!
 # Interval-subset coherent Hom coordinates
 
-The coherent paths between supplied ordered vertices are
-identified with subsets of their strict interior. This is a 
-isomorphism of their Hom nerves, retaining the endpoints and the 
-scalar simplex data.
+For vertices `i ≤ j` in an arbitrary linear order, restriction to the strict
+interior and reinsertion of the endpoints identify coherent paths from `i`
+to `j` with subsets of `{k // i < k ∧ k < j}`. These inverse functors induce
+an isomorphism of nerves, retaining the endpoints and the scalar simplex
+data.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Example II.1.4 (the
-  finite-ordinal interval-subset model),
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Example II.1.4,
   https://emilyriehl.github.io/files/coherent-structures.pdf.
+  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering. The example gives the finite-ordinal interval-subset model; the extension to
+  arbitrary linear orders is a generalization in this module.
 -/
 
 noncomputable section
@@ -126,7 +129,9 @@ theorem reinsert_restrict_functor (hij : i ≤ j) :
   intro p q f
   exact Subsingleton.elim _ _
 
-/-- The coherent Hom nerve is the nerve of its strict interior subset cube. -/
+/-- If `i ≤ j` in a linear order, restriction to the strict interior and endpoint reinsertion induce
+an isomorphism between the coherent path nerve and the nerve of subsets of `{k // i < k ∧ k < j}`.
+-/
 def intervalNerveIso (hij : i ≤ j) :
     nerve (SimplicialThickening.Path i j) ≅ nerve (Set (Interior i j)) where
   hom := nerveMap (restrictPath i j)

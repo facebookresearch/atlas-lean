@@ -1,3 +1,3 @@
 # Identity object
 
-The unit at the prescribed image is unchanged.
+The restricted identity at s is the enriched identity of D at a s.

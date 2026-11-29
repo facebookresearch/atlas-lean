@@ -1,3 +1,3 @@
 # Of Vertex Equation val
 
-The same complete enriched functor is retained literally.
+The underlying enriched carrier functor of ofVertexEquation F h is F.

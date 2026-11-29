@@ -1,3 +1,3 @@
 # Vertex
 
-Read the same finite vertex label of a supplied interior point.
+The underlying finite ordinal label of an interior vertex.

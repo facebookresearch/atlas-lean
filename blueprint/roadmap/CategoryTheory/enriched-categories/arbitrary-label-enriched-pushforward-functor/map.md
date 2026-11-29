@@ -1,3 +1,3 @@
 # Map
 
-Push forward the source functor by the presented extension.
+The map between label pushforwards induced by a fixed-source-label enriched functor.

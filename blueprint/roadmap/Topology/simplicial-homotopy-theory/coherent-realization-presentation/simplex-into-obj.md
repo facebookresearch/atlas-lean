@@ -1,4 +1,3 @@
 # Simplex Into obj
 
-The inserted coherent Hom keeps precisely its source and target, not their
-component classes.
+The functor determined by `σ` sends the coherent vertex `i` to `vertex K σ i`.

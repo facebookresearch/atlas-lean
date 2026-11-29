@@ -26,7 +26,8 @@ open CategoryTheory MonoidalCategory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- A bundled object type with its simplicial enrichment. -/
+/-- A bundled enriched category with object type `C : Type u` and enrichment over
+`SSet.{u}`. -/
 abbrev Carrier := EnrichedCat.{u, u + 1, u} SSet.{u}
 
 /-- Regard a simplicial enriched category as a carrier. -/
@@ -39,7 +40,8 @@ abbrev Carrier.toEnrichedCat (C : Carrier.{u}) : EnrichedCat.{u, u + 1, u} SSet.
 def of (C : Type u) [EnrichedCategory SSet.{u} C] : Carrier :=
   EnrichedCat.of SSet.{u} C
 
-/-- Ordinary composition is the same enriched composition on every Hom map. -/
+/-- The Hom map of a composite of enriched functors is the composite of their Hom maps, with the
+second evaluated at the first functor's object images. -/
 theorem comp_map {C D E : Carrier} (F : C ⟶ D) (G : D ⟶ E) (x y : C) :
     (F ≫ G).map x y = F.map x y ≫ G.map (F.obj x) (F.obj y) := rfl
 

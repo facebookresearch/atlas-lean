@@ -14,18 +14,17 @@ import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 /-!
 # Coherent Hom cubes
 
-The nerve of strict interior subsets is identified with the 
-product of scalar intervals. Coordinates retain precisely the membership
-of each supplied interior vertex. The construction uses 
-inverse functors and the nerve/product comparison, including an
-empty coordinate family. It supplies no horn-filler or enriched-model
-conclusion as a hypothesis.
+The nerve of strict interior subsets is isomorphic to the product of scalar
+intervals. Each coordinate records precisely the membership of its supplied
+interior vertex. The isomorphism includes the empty coordinate family.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Example II.1.4 (the
-  finite-ordinal mapping cubes),
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Example II.1.4,
   https://emilyriehl.github.io/files/coherent-structures.pdf.
+  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering. The example gives the finite-ordinal mapping cubes; the construction for
+  arbitrary linear orders is a generalization in this module.
 -/
 
 noncomputable section
@@ -36,7 +35,8 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.MappingCube
 variable {I : Type u}
 
-/-- The strict interior Boolean coordinate family. -/
+/-- Boolean coordinate families `I → ULift.{u} (Fin 2)` indexed by an arbitrary type `I : Type u`.
+-/
 abbrev Coordinates (I : Type u) := I → ULift.{u} (Fin 2)
 
 private instance (x y : Coordinates I) : Subsingleton (x ⟶ y) where
@@ -151,7 +151,8 @@ def subsetCubeIso (I : Type u) : nerve (Set I) ≅ cube I :=
   coordinateNerveIso ≪≫ NerveProducts.nervePiIso (fun _ : I => ULift.{u} (Fin 2)) ≪≫
     Limits.Pi.mapIso (fun _ : I => (SSet.stdSimplex.isoNerve.{u} 1).symm)
 
-/-- The coherent Hom nerve is the scalar cube on its strict interior labels. -/
+/-- If `i ≤ j` in a linear order, the nerve of coherent paths from `i` to `j` is isomorphic to the
+product of copies of `Δ[1]` indexed by `{k // i < k ∧ k < j}`. -/
 def intervalCubeIso {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j) :
     nerve (SimplicialThickening.Path i j) ≅ cube (IntervalHom.Interior i j) :=
   IntervalHom.intervalNerveIso hij ≪≫ subsetCubeIso _

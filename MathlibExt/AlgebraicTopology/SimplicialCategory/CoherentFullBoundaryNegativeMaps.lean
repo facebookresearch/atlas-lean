@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornBoxFaces
 # Full boundary negative Hom maps
 
 Every interior boundary face has its complete negative
-Hom map, through the same chart and its true 
+Hom map, through the same chart and its true
 endpoints. It agrees with the same map extracted from any retaining
 horn; no compatibility or weak outcome is assumed.
 -/

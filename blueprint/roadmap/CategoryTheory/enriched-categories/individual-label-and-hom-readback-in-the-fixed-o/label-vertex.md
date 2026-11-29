@@ -1,3 +1,3 @@
 # Label vertex
 
-Restoring and reading a label returns exactly that same label.
+Reading the label of vertex C x returns x.

@@ -23,8 +23,7 @@ open CategoryTheory Limits
 
 namespace CategoryTheory.SimplicialEnrichment.CarrierColimit
 
-/-- All small colimits exist in the changing-object category of simplicial
-enrichments. -/
+/-- `Carrier.{u}` has colimits indexed by categories whose objects and morphisms lie in `Type u`. -/
 instance hasSmallColimits : HasColimitsOfSize.{u, u} Carrier.{u} where
   has_colimits_of_shape _J _ := inferInstance
 

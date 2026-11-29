@@ -26,8 +26,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 open FixedObjectFree
 variable {O : Type u} {C D : FixedObjects O}
 
-/-- Every same fixed-label map is an isomorphism when all its Hom
-Maps are. -/
+/-- A fixed-label enriched map is an isomorphism if every simplicial Hom map is an
+isomorphism. -/
 theorem isIso_of_homMap (f : C ⟶ D) (h : ∀ x y : O, IsIso (homMap f x y)) : IsIso f := by
   let _ : (comparison (O := O)).IsEquivalence := comparison_isEquivalence (O := O)
   let _ : IsIso ((pathMonad O).forget.map ((comparison (O := O)).map f)) :=

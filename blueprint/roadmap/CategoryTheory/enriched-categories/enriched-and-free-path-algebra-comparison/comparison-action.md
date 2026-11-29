@@ -1,3 +1,3 @@
 # Comparison action
 
-The comparison action is the same path evaluation.
+The comparison algebra action at (x, y) is the Hom map of evaluate C.

@@ -45,7 +45,8 @@ def extend (Q : Data O) (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom
   ext x
   rfl
 
-/-- Every generator is read back by its same supplied simplicial map. -/
+/-- The extension restricts to the prescribed simplicial map m x y on each generating
+Hom object. -/
 theorem generator_extend (Q : Data O) (D : FixedObjects O)
     (m : ∀ x y : O, Q.Hom x y ⟶ hom D x y) (x y : O) :
     generator Q x y ≫ homMap (extend Q D m) x y = m x y := by
@@ -55,7 +56,8 @@ theorem generator_extend (Q : Data O) (D : FixedObjects O)
   exact I.generator_eval x y
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- Free enriched maps are determined by their same generators. -/
+/-- Two fixed-label functors from the free enrichment are equal if their Hom maps agree on
+every generating inclusion. -/
 theorem generators_ext (Q : Data O) {D : FixedObjects O} {F G : object Q ⟶ D}
     (h : ∀ x y : O, generator Q x y ≫ homMap F x y = generator Q x y ≫ homMap G x y) :
     F = G := by
@@ -80,12 +82,13 @@ theorem generators_ext (Q : Data O) {D : FixedObjects O} {F G : object Q ⟶ D}
     SimplicialQuiver.generator Q x y ≫ (mapG x y ≫ 𝟙 (hom D x y)) at hh
   simpa only [Category.comp_id] using hh
 
-/-- Extend the same componentwise simplicial-quiver map. -/
+/-- A componentwise simplicial-quiver map induces a fixed-label functor between the free
+enrichments. -/
 def map {Q R : Data O} (i : ∀ x y : O, Q.Hom x y ⟶ R.Hom x y) : object Q ⟶ object R :=
   extend Q (object R) (fun x y => i x y ≫ generator R x y)
 
-/-- Every source generator maps to its same target generator after the supplied
-quiver map. -/
+/-- On generators, the induced free functor is the supplied quiver map followed by the target
+generating inclusion. -/
 theorem generator_map {Q R : Data O} (i : ∀ x y : O, Q.Hom x y ⟶ R.Hom x y) (x y : O) :
     generator Q x y ≫ homMap (map i) x y = i x y ≫ generator R x y :=
   generator_extend Q (object R) _ x y

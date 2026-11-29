@@ -12,7 +12,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentUnit
 /-!
 # Full coherent beads
 
-Each bead retains its input simplex, both 
+Each bead retains its input simplex, both
 endpoint equations, and its scalar coherent Hom coefficient.
 The evaluation is the same generator in coherent realization.
 -/
@@ -28,11 +28,11 @@ namespace CategoryTheory.CoherentRealization.OriginalBead
 
 open SimplicialEnrichment SimplicialQuiver
 
-/-- The initial coherent object of a standard bead. -/
+/-- The first vertex of the coherent `n`-simplex, labelled by `0`. -/
 def initial (n : ℕ) : coherentSimplex.{u} ⦋n⦌ :=
   SimplicialThickening.mk (ULift.up (0 : Fin (n + 1)))
 
-/-- The terminal coherent object of a standard bead. -/
+/-- The last vertex of the coherent `n`-simplex, labelled by `Fin.last n`. -/
 def terminal (n : ℕ) : coherentSimplex.{u} ⦋n⦌ :=
   SimplicialThickening.mk (ULift.up (Fin.last n))
 
@@ -68,7 +68,7 @@ def map (f : q ⟶ r) (b : Bead K x y q) : Bead K x y r :=
   ⟨b.dimension, b.simplex, b.source_eq, b.target_eq,
     ((initial b.dimension) ⟶[SSet.{u}] (terminal b.dimension)).map f b.coefficient⟩
 
-/-- Scalar operators retain the generator. -/
+/-- Converting a bead to a generating arrow commutes with every simplicial operator. -/
 theorem toArrow_map (f : q ⟶ r) (b : Bead K x y q) :
     (b.map f).toArrow = b.toArrow.map f := rfl
 

@@ -1,3 +1,3 @@
 # Hom Cone
 
-Evaluate the supplied cone at the same two individual labels.
+Evaluating the supplied cone at x and y gives a cone over homDiagram F x y.

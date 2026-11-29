@@ -76,7 +76,7 @@ theorem mapHom_comp {q r s : SimplexCategoryᵒᵖ} (f : q ⟶ r) (g : r ⟶ s)
     {x y : C} (a : Hom C q x y) : mapHom C (f ≫ g) a = mapHom C g (mapHom C f a) :=
   eq_of_heq (Functor.hcongr_hom (operator_comp C f g) a)
 
-/-- The same native completed Hom is a full simplicial set using every 
+/-- The same native completed Hom is a full simplicial set using every
 canonical operator. -/
 def hom (x y : C) : SSet.{u} where
   obj q := Hom C q x y

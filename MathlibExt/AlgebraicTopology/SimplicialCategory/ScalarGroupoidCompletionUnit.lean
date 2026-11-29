@@ -39,8 +39,8 @@ def unitHom (x y : C) : (x ⟶[SSet.{u}] y) ⟶ hom C x y where
     ext a
     rfl
 
-/-- The complete unit is an enriched functor on the same objects
-and Homs. -/
+/-- The enriched functor from `C` to its degreewise groupoid completion, identity on objects and
+given on Hom simplices by the scalar completion units. -/
 def unit : C ⟶ object C where
   obj x := x
   map := unitHom C

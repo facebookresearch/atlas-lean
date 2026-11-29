@@ -1,3 +1,3 @@
 # Terminal
 
-The terminal coherent object of a standard bead.
+The last vertex of the coherent `n`-simplex, labelled by `Fin.last n`.

@@ -27,8 +27,7 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable [HasLimit (F ⋙ forgetObjects)] [HasLimitsOfShape J SSet.{u}]
 
-/-- The object cone of the full enriched limit is genuinely the same
-object limit. -/
+/-- Forgetting the enrichment from `cone F` gives a limit cone for the diagram of object types. -/
 def objectConeIsLimit : IsLimit (forgetObjects.mapCone (cone F)) := by
   apply IsLimit.ofIsoLimit (limit.isLimit (F ⋙ forgetObjects))
   refine Cone.ext (verticesEquiv (fixedObject F)).toIso ?_
@@ -41,27 +40,27 @@ def objectConeIsLimit : IsLimit (forgetObjects.mapCone (cone F)) := by
 instance forgetObjectsPreservesLimit : PreservesLimit F forgetObjects :=
   preservesLimit_of_preserves_limit_cone (isLimit F) (objectConeIsLimit F)
 
-/-- Object and scalar limits give changing-object enriched limits of the
-full supported shape. -/
+/-- For `J : Type v` with `[SmallCategory J]`, if `Type u` and `SSet.{u}` admit limits of shape
+`J`, then `Carrier.{u}` admits limits of shape `J`. -/
 instance hasLimitsOfShape [HasLimitsOfShape J (Type u)] : HasLimitsOfShape J Carrier.{u} where
   has_limit F := ⟨⟨cone F, isLimit F⟩⟩
 
-/-- Object forgetting preserves every enriched limit of the supported
-indexing shape. -/
+/-- For `J : Type v` with `[SmallCategory J]`, if `Type u` and `SSet.{u}` admit limits of shape
+`J`, object forgetting preserves limits of that shape. -/
 instance forgetObjectsPreservesLimitsOfShape [HasLimitsOfShape J (Type u)] :
     PreservesLimitsOfShape J forgetObjects.{u} where
   preservesLimit {F} := forgetObjectsPreservesLimit F
 
-/-- Every small diagram has its genuinely constructed varying-object enriched limit. -/
+/-- `Carrier.{u}` has limits indexed by categories whose objects and morphisms lie in `Type u`. -/
 instance hasSmallLimits : HasLimitsOfSize.{u, u} Carrier.{u} where
   has_limits_of_shape _J _ := inferInstance
 
-/-- The same object-forgetting functor preserves all small enriched limits. -/
+/-- Object forgetting preserves limits indexed by categories whose objects and morphisms lie in
+`Type u`. -/
 instance forgetObjectsPreservesSmallLimits : PreservesLimitsOfSize.{u, u} forgetObjects.{u} where
   preservesLimitsOfShape := inferInstance
 
-/-- The global enriched carrier has all finite limits required by the
-model-category axioms. -/
+/-- The category of simplicial enrichments in universe `u` has finite limits. -/
 theorem hasFiniteLimits_original : HasFiniteLimits Carrier.{u} := inferInstance
 
 end CategoryTheory.SimplicialEnrichment.CarrierLimit

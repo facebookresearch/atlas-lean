@@ -1,3 +1,3 @@
 # Fin Two vertices
 
-Every interval path between zero and one has no other vertex.
+Every element of `ULift.{u} (Fin 2)` is either `ULift.up 0` or `ULift.up 1`.

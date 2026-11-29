@@ -37,7 +37,7 @@ theorem vertex_label (C : FixedObjects O) (a : C.val) : vertex C (label C a) = a
       𝟙 (forgetObjects.obj C.val) := by simp
   exact congrArg (fun k => k a) h
 
-/-- Restoring and reading a label returns exactly that same label. -/
+/-- Reading the label of vertex C x returns x. -/
 @[simp]
 theorem label_vertex (C : FixedObjects O) (x : O) : label C (vertex C x) = x := by
   have h : eqToHom C.property.symm ≫ eqToHom C.property = 𝟙 O := by simp
@@ -56,7 +56,7 @@ theorem map_label {C D : FixedObjects O} (F : C ⟶ D) (a : C.val) :
   have h := congrArg (label D) (map_vertex F (label C a))
   simpa only [vertex_label, label_vertex] using h
 
-/-- Identity-on-label maps are actually bijective on the object types. -/
+/-- Every fixed-label enriched map has a bijective carrier object function. -/
 theorem objects_bijective {C D : FixedObjects O} (F : C ⟶ D) :
     Function.Bijective F.val.obj := by
   constructor
@@ -75,7 +75,9 @@ theorem homMap_property_iff (P : MorphismProperty SSet.{u}) [P.RespectsIso]
   P.cancel_right_of_respectsIso (F.val.map (vertex C x) (vertex C y))
     (eqToHom (by rw [map_vertex F x, map_vertex F y]))
 
-/-- Evaluation tests every Hom, not only selected representatives or object classes. -/
+/-- For an isomorphism-invariant property P of simplicial-set morphisms, every label-indexed
+Hom map of F satisfies P if and only if every carrier Hom map at individual objects
+satisfies P. -/
 theorem all_homMap_property_iff (P : MorphismProperty SSet.{u}) [P.RespectsIso]
     {C D : FixedObjects O} (F : C ⟶ D) :
     (∀ x y : O, P (homMap F x y)) ↔ ∀ a b : C.val, P (F.val.map a b) := by

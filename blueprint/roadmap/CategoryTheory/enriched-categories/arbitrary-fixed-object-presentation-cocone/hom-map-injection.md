@@ -1,3 +1,3 @@
 # Hom Map injection
 
-Each cocone leg is the same stage Hom injection.
+The Hom map of the stage cocone leg is injectionHom F j x y.

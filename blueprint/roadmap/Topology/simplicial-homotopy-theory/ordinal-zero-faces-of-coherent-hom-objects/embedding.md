@@ -1,3 +1,3 @@
 # Embedding
 
-The lifted ordinal face embedding on the same coherent-simplex vertex labels.
+The order embedding of lifted finite ordinals that skips the vertex `t`.

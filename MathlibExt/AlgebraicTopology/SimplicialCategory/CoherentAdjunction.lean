@@ -13,15 +13,16 @@ import Mathlib.CategoryTheory.Adjunction.Basic
 /-!
 # The coherent realization and nerve adjunction
 
-The left adjoint is the simplicial presentation on the 
-input vertices. Its unit and evaluation counit are the constructed maps.
-Both full triangle identities follow from literal generator evaluation
-and endpoint equations; neither is an assumption.
+Coherent realization, the simplicial presentation on the input vertices, is
+left adjoint to the coherent nerve. The unit and evaluation counit satisfy
+both triangle identities.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Definition II.2.1 and
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Definition II.2.1 and
   Corollary II.2.6, https://emilyriehl.github.io/files/coherent-structures.pdf.
+  These labels use the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering.
 -/
 
 noncomputable section

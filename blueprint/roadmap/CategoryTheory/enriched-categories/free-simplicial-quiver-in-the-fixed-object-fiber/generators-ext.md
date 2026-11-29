@@ -1,3 +1,4 @@
 # Generators ext
 
-Free enriched maps are determined by their same generators.
+Two fixed-label functors from the free enrichment are equal if their Hom maps agree on
+every generating inclusion.

@@ -1,4 +1,4 @@
 # Composition retarget
 
-The two-factor enriched composition equation survives the three exact 
-endpoint equalities.
+If f, g and h satisfy the enriched composition equation, transporting their target
+endpoints along the three supplied equalities preserves that equation.

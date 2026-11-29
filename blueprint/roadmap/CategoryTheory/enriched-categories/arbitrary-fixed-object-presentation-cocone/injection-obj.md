@@ -1,3 +1,3 @@
 # Injection obj
 
-Each cocone leg retains the same supplied individual object label.
+Each stage cocone leg sends an object to the vertex with its original label.

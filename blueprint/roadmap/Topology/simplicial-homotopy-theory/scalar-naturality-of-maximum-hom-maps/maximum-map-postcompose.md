@@ -1,3 +1,4 @@
 # Maximum Map postcompose
 
-Postcomposition by an Hom simplex preserves the same operator comparison.
+For any simplicial map `τ : Δ[m] ⟶ Y`, postcomposition by `τ` preserves the naturality equation
+for `maximumMap` under `θ`.

@@ -1,3 +1,3 @@
 # Is Pushout
 
-The same fixed-object square is a varying-object carrier pushout.
+A pushout square in FixedObjects O remains a pushout square in Carrier.

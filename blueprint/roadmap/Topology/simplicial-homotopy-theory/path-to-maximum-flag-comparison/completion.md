@@ -1,5 +1,5 @@
 # Completion
 
 The inclusion of every path into its complete maximum flag, natural on
-all 
+all
  path-poset arrows.

@@ -40,7 +40,7 @@ abbrev object (j : J) : FixedObjects s.pt :=
 def projection (j : J) : (object F s j).val ⟶ F.obj j :=
   CarrierReindexing.toTarget (F.obj j) (label F s j)
 
-/-- The supplied object cone gives the exact object equation of every 
+/-- The supplied object cone gives the exact object equation of every
 diagram map. -/
 theorem input_object_eq {j k : J} (f : j ⟶ k) (x : s.pt) :
     (projection F s j ≫ F.map f).obj (vertex (object F s j) x) = label F s k x := by
@@ -72,7 +72,7 @@ theorem homMap_map {j k : J} (f : j ⟶ k) (x y : s.pt) :
           (input_object_eq F s f x) (input_object_eq F s f y)))
         (Category.id_comp ((F.map f).map (label F s j x) (label F s j y))))
 
-/-- The complete changing-object diagram on its compatible cone labels. -/
+/-- The diagram of simplicial enrichments reindexed on the common cone-label type `s.pt`. -/
 def functor : J ⥤ FixedObjects s.pt where
   obj := object F s
   map := map F s

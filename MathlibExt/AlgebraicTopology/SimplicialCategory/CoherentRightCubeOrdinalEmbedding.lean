@@ -43,8 +43,8 @@ def ofInjective {J : Type u} {K : Type v} [LinearOrder J] [LinearOrder K]
     · intro h
       exact f.monotone h
 
-/-- The right-join extension of a genuinely injective front operator is
-injective. -/
+/-- Extending an injective simplex operator by a new greatest vertex gives an injective
+ordinal map. -/
 theorem extension_injective (θ : ⦋n⦌ ⟶ ⦋m⦌) (hθ : Function.Injective θ.toOrderHom) :
     Function.Injective (extension θ).toOrderHom := by
   intro a b hab
@@ -67,20 +67,21 @@ theorem extension_injective (θ : ⦋n⦌ ⟶ ⦋m⦌) (hθ : Function.Injective
         (extension_front θ i).symm.trans (hab.trans (extension_front θ j))
       exact congrArg Fin.castSucc (hθ (Fin.castSucc_injective _ h))
 
-/-- The finite right-join order embedding of the same operator. -/
+/-- The order embedding between the right-join ordinals induced by an injective simplex
+operator. -/
 def rightJoin (θ : ⦋n⦌ ⟶ ⦋m⦌) (hθ : Function.Injective θ.toOrderHom) : Fin (n + 2) ↪o Fin (m + 2) :=
   ofInjective (extension θ).toOrderHom (extension_injective θ hθ)
 
-/-- The lifted right-join embedding on the path labels. -/
+/-- The right-join order embedding of an injective simplex operator, lifted to the path-label
+universe using `ULift.{u}`. -/
 def lifted (θ : ⦋n⦌ ⟶ ⦋m⦌) (hθ : Function.Injective θ.toOrderHom) :
     ULift.{u} (Fin (n + 2)) ↪o ULift.{u} (Fin (m + 2)) where
   toFun x := ULift.up ((rightJoin θ hθ) x.down)
   inj' _ _ h := ULift.ext ((rightJoin θ hθ).injective (congrArg ULift.down h))
   map_rel_iff' := (rightJoin θ hθ).map_rel_iff'
 
-/-- The lifted order embedding is the very same right-join path-label
-function used by the
- quotient operator. -/
+/-- For an injective operator θ, the lifted embedding agrees pointwise with
+(extension θ).toOrderHom.uliftMap. -/
 theorem lifted_apply (θ : ⦋n⦌ ⟶ ⦋m⦌) (hθ : Function.Injective θ.toOrderHom)
     (x : ULift.{u} (Fin (n + 2))) : lifted θ hθ x = (extension θ).toOrderHom.uliftMap x := rfl
 

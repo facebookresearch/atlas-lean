@@ -27,8 +27,8 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialEnrichment
 variable (C : Type v) [EnrichedCategory SSet.{u} C]
 
-/-- The explicit common-universe enrichment of the same individual objects and Hom
-simplices. -/
+/-- For `C : Type v` enriched over `SSet.{u}`, lift objects to `ULift.{max u w} C` and lift Hom
+simplices to obtain enrichment over `SSet.{max u v w}`. -/
 @[instance_reducible]
 def liftedEnrichment : EnrichedCategory SSet.{max u v w} (ULift.{max u w} C) where
   Hom x y := SSet.uliftFunctor.{max v w, u}.obj (x.down ⟶[SSet.{u}] y.down)
@@ -58,7 +58,7 @@ def liftedEnrichment : EnrichedCategory SSet.{max u v w} (ULift.{max u w} C) whe
     exact congr($(e_assoc SSet.{u} a.down b.down c.down d.down).app n
       (p.1.down, p.2.1.down, p.2.2.down))
 
-/-- Bundle the common-universe lift for the coherent realization and nerve adjunction. -/
+/-- The bundled carrier of `liftedEnrichment.{u, v, w} C`, with object universe `max u v w`. -/
 def liftedCarrier : Carrier.{max u v w} := by
   letI := liftedEnrichment.{u, v, w} C
   exact SimplicialEnrichment.of (ULift.{max u w} C)

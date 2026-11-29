@@ -1,3 +1,4 @@
 # Is Iso of original is Iso
 
-The same fixed-label map is an isomorphism from its carrier inverse.
+A fixed-label morphism is an isomorphism whenever its carrier functor is an
+isomorphism.

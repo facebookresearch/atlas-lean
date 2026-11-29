@@ -40,7 +40,7 @@ theorem vertex_originalVertex (q : SimplexCategoryᵒᵖ) (a : category C q) :
   cases a
   rfl
 
-/-- The same enriched map acts on every native completed arrow in one 
+/-- The same enriched map acts on every native completed arrow in one
 scalar degree. -/
 def nativeFunctor (H : object C ⟶ D) (q : SimplexCategoryᵒᵖ) :
     category C q ⥤ SSet.ScalarObject D q where
@@ -63,16 +63,16 @@ theorem scalarUnit_nativeFunctor (H : object C ⟶ D) (q : SimplexCategoryᵒᵖ
 
 variable [∀ q, IsGroupoid (SSet.ScalarObject D q)]
 
-/-- Every native completed arrow is recovered by the same scalar lift of the 
-unit restriction. -/
+/-- If every scalar category of `D` is a groupoid, the lift in degree `q` of the restriction of `H`
+along `unit C` equals `nativeFunctor H q`. -/
 theorem scalarLift_restriction (H : object C ⟶ D) (q : SimplexCategoryᵒᵖ) :
     scalarLift (unit C ≫ H) q = nativeFunctor H q := by
   let _ : Groupoid (SSet.ScalarObject D q) := Groupoid.ofIsGroupoid
   exact (FreeGroupoid.lift_unique (SSet.scalarFunctor (unit C ≫ H) q)
     (nativeFunctor H q) (scalarUnit_nativeFunctor H q)).symm
 
-/-- The enriched lift of the same full unit restriction recovers the 
-completion map. -/
+/-- If every scalar category of `D` is a groupoid, lifting the restriction `unit C ≫ H` recovers the
+entire enriched functor `H`. -/
 theorem lift_unit (H : object C ⟶ D) : lift (unit C ≫ H) = H := by
   apply EnrichedFunctor.ext SSet.{u} (F := lift (unit C ≫ H)) (G := H) (fun _ => rfl)
   intro x y
@@ -83,7 +83,7 @@ theorem lift_unit (H : object C ⟶ D) : lift (unit C ≫ H) = H := by
   exact (congrArg (fun m => m ≫ eqToHom (rfl : (H.obj x ⟶[SSet.{u}] H.obj y) =
     (H.obj x ⟶[SSet.{u}] H.obj y))) hm).trans (Category.comp_id _)
 
-/-- Both full inverse maps identify completion functors with same 
+/-- Both full inverse maps identify completion functors with same
 enriched functors into
 scalar-groupoid targets. -/
 def homEquiv : (object C ⟶ D) ≃ (C ⟶ D) where
@@ -92,8 +92,8 @@ def homEquiv : (object C ⟶ D) ≃ (C ⟶ D) where
   left_inv := lift_unit
   right_inv := unit_lift
 
-/-- The same unit restriction detects equality of complete enriched
-completion functors. -/
+/-- If every scalar category of `D` is a groupoid, precomposition with `unit C` is injective on
+enriched functors from `object C` to `D`. -/
 theorem unit_restriction_injective : Function.Injective (fun H : object C ⟶ D => unit C ≫ H) :=
   homEquiv.injective
 

@@ -13,8 +13,8 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCategoryFunctoriali
 # Cofree scalar enrichment on the complete ordinal-operator family
 
 Every Hom in scalar degree n is the full family of ordinary
-Homs indexed by ALL operators n→q. Operators act by their 
-precomposition. Identity and composition use the same 
+Homs indexed by ALL operators n→q. Operators act by their
+precomposition. Identity and composition use the same
 ordinary maps at each operator. Hom and object universes are independent.
 -/
 
@@ -26,7 +26,8 @@ namespace SSet.ScalarCofree
 
 variable (q : SimplexCategoryᵒᵖ) (E : Type v) [Category.{u} E]
 
-/-- The same Hom family at every ordinal operator. -/
+/-- For `n, q : SimplexCategoryᵒᵖ`, the Hom in degree `n` is `(n ⟶ q) → (x ⟶ y)`.
+For `f : n ⟶ m`, its operator map sends `h` to `θ ↦ h (f ≫ θ)`, where `θ : m ⟶ q`. -/
 def homObject (x y : E) : SSet.{u} where
   obj n := (n ⟶ q) → (x ⟶ y)
   map f := ↾fun h θ => h (f ≫ θ)

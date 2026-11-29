@@ -45,7 +45,7 @@ theorem target_trans {A B : Carrier.{u}} (F : A ⟶ B) (a b : A) {x y x' y' : B}
       retargetMap F a b (ha.trans hx) (hb.trans hy) := by
   rw [retargetMap, retargetMap, Category.assoc, eqToHom_trans]
 
-/-- The source restriction and its two source endpoint equations read back the 
+/-- The source restriction and its two source endpoint equations read back the
  composite enriched functor map. -/
 theorem restriction_reindex {A B C : Carrier.{u}} (F : A ⟶ B) (G : B ⟶ C) (a b : A)
     {a' b' : B} (ha : F.obj a = a') (hb : F.obj b = b') {x y : C}

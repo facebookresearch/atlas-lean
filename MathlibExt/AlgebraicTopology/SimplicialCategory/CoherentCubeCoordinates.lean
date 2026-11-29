@@ -49,7 +49,7 @@ theorem subset_coordinate_word {I : Type u} {q : SimplexCategoryᵒᵖ}
   exact congrArg (fun a : Δ[1].obj q => (SSet.stdSimplex.objEquiv a).toOrderHom k) h
 
 /-- Each coherent interval coordinate word records the same interior vertex
-in the 
+in the
  path chain. -/
 theorem interval_coordinate_word {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j)
     {q : SimplexCategoryᵒᵖ} (p : (nerve (SimplicialThickening.Path i j)).obj q)

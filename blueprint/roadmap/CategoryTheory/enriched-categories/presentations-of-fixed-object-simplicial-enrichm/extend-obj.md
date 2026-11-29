@@ -1,3 +1,3 @@
 # Extend obj
 
-The constructed map retains the same individual object label.
+The presented extension sends each label a : O to vertex D a.

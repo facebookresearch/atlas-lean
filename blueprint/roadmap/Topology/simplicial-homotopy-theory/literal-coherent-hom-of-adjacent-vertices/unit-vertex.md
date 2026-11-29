@@ -1,4 +1,3 @@
 # Unit vertex
 
-The supplied endpoint path is the degree-zero forward vertex of the full unit
-comparison.
+For `hab : a ≤ b`, the degree-zero value of `fromUnit a b hab` is the endpoint-only path.

@@ -1,3 +1,3 @@
 # Of Hom Maps obj
 
-The constructed enriched map carries the same individual object label.
+The enriched functor constructed from Hom maps sends a to vertex D (label C a).

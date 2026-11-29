@@ -74,7 +74,7 @@ def ofHomMaps {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ hom D x y)
   ext a
   rfl
 
-/-- The constructed enriched map carries the same individual object label. -/
+/-- The enriched functor constructed from Hom maps sends a to vertex D (label C a). -/
 @[simp]
 theorem ofHomMaps_obj {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ hom D x y)
     (hi : ∀ x, identityMap C x ≫ m x x = identityMap D x)

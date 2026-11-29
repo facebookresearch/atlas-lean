@@ -81,7 +81,7 @@ target isomorphisms. -/
 theorem transportObjects_hom (x y : C) :
     (transportObjects F b e).map x y = F.map x y ≫ (Iso.eHomCongr SSet.{u} (e x) (e y)).hom := rfl
 
-/-- Every scalar coefficient retains its complete canonical 
+/-- Every scalar coefficient retains its complete canonical
 object-conjugation formula. -/
 theorem transportObjects_scalar (q : SimplexCategoryᵒᵖ) (x y : C) (h : (x ⟶[SSet.{u}] y).obj q) :
     ((transportObjects F b e).map x y).app q h =

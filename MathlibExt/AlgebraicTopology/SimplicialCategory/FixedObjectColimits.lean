@@ -34,14 +34,14 @@ def desc (s : Cocone F) : object F ⟶ s.pt :=
   Presentations.extend (quiver F) (relations F) s.pt (interpretation F s).map
     (interpretation_relations F s)
 
-/-- Each generator is read back by its same cocone interpretation. -/
+/-- The universal map evaluates each generating Hom object by the cocone interpretation. -/
 theorem generator_desc (s : Cocone F) (x y : O) :
     Presentations.generator (quiver F) (relations F) x y ≫ homMap (desc F s) x y =
       (interpretation F s).map x y :=
   Presentations.generator_extend (quiver F) (relations F) s.pt
     (interpretation F s).map (interpretation_relations F s) x y
 
-/-- The universal map retains each same individual object label. -/
+/-- The universal map sends each label a to vertex s.pt a. -/
 @[simp]
 theorem desc_obj (s : Cocone F) (a : O) : (desc F s).val.obj a = vertex s.pt a := rfl
 
@@ -77,7 +77,8 @@ def isColimit : IsColimit (cocone F) where
   fac := desc_fac F
   uniq := desc_uniq F
 
-/-- Fixed-object simplicial enrichments have these arbitrary small colimits. -/
+/-- For O : Type u, fixed-label simplicial enrichments have colimits of any indexing category
+whose objects are small in universe u, with arbitrary morphism universe. -/
 instance hasColimitsOfShape : HasColimitsOfShape J (FixedObjects O) where
   has_colimit F := HasColimit.mk ⟨cocone F, isColimit F⟩
 

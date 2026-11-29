@@ -34,7 +34,7 @@ def fixedDesc (s : Cocone F) : fixedObject F ⟶ (targetCocone F s).pt :=
 def desc (s : Cocone F) : object F ⟶ s.pt :=
   (fixedDesc F s).val ≫ CarrierReindexing.toTarget s.pt (targetLabels F s)
 
-/-- The universal functor retains the prescribed target image of every 
+/-- The universal functor retains the prescribed target image of every
 colimit label. -/
 theorem desc_obj (s : Cocone F) (x : (labelCocone F).pt) :
     (desc F s).obj x = targetLabels F s x := by
@@ -115,8 +115,8 @@ def isColimit : IsColimit (cocone F) where
   fac := desc_fac F
   uniq := desc_unique F
 
-/-- Small diagram colimits exist in the ordinary carrier category of 
-simplicial enrichments. -/
+/-- Every diagram in `Carrier.{u}` indexed by a category whose objects and morphisms lie in
+`Type u` has a colimit. -/
 instance hasColimitsOfShape : HasColimitsOfShape J Carrier.{u} where
   has_colimit F := HasColimit.mk ⟨cocone F, isColimit F⟩
 

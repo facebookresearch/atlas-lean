@@ -47,7 +47,7 @@ def coherentSimplices : SimplexCategory ⥤ Carrier.{u} where
 abbrev coherentNerveFunctor : Carrier.{u} ⥤ SSet.{u} :=
   CategoryTheory.simplicialNerveFunctor.{u, u}
 
-/-- This nerve is literally the pinned Mathlib coherent nerve on the same enrichment. -/
+/-- The coherent nerve of C equals SimplicialNerve (ForgetEnrichment SSet C). -/
 theorem coherentNerve_eq_mathlib (C : Carrier.{u}) :
     coherentNerveFunctor.obj C = SimplicialNerve (ForgetEnrichment SSet.{u} C) := rfl
 

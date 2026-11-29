@@ -48,8 +48,7 @@ def fixedUnit (C : FixedObjects O) : C ⟶ fixedObject C := by
   ext x
   rfl
 
-/-- Every fixed label retains the same native completed object under its
-map. -/
+/-- The enriched functor underlying `fixedMap F` is `map F.val`. -/
 theorem fixedMap_val {C D : FixedObjects O} (F : C ⟶ D) : (fixedMap F).val = map F.val := rfl
 
 /-- The fixed unit reads back to the same raw native unit. -/
@@ -83,7 +82,7 @@ theorem fixedUnit_naturality {C D : FixedObjects O} (F : C ⟶ D) :
   exact (congrArg (fun m => m ≫ map F.val) (fixedUnit_val C)).trans
     ((unit_naturality F.val).trans (congrArg (fun m => F.val ≫ m) (fixedUnit_val D)).symm)
 
-/-- The same unit is a natural transformation of the full 
+/-- The same unit is a natural transformation of the full
 fixed-label category. -/
 def fixedNaturalUnit : 𝟭 (FixedObjects O) ⟶ fixedFunctor where
   app := fixedUnit

@@ -13,7 +13,7 @@ import MathlibExt.CategoryTheory.Enriched.HomEqualityTransport
 /-!
 # Enriched identity and composition under object equalities
 
-Equality transports change only the supplied endpoint labels. The 
+Equality transports change only the supplied endpoint labels. The
 Identity and both composition factors obey the enriched laws;
 no equivalence or coherence conclusion is assumed.
 -/
@@ -46,15 +46,16 @@ theorem cancel {x x' y y' : C} (hx : x = x') (hy : y = y') :
     hom hx.symm hy.symm ≫ hom hx hy = 𝟙 (x' ⟶[SSet.{u}] y') :=
   EnrichedHomEqualityTransport.inverse hx.symm hy.symm
 
-/-- Equality transports retain arbitrary Hom maps in an identity equation. -/
+/-- If d sends the enriched identity at a to the identity at x, following d by transport along
+x = x′ sends it to the identity at x′. -/
 theorem identity_retarget {A : Carrier.{u}} (a : A) {x x' : C} (hx : x = x')
     (d : (a ⟶[SSet.{u}] a) ⟶ (x ⟶[SSet.{u}] x))
     (hd : eId SSet.{u} a ≫ d = eId SSet.{u} x) :
     eId SSet.{u} a ≫ (d ≫ hom hx hx) = eId SSet.{u} x' :=
   (Category.assoc _ _ _).symm.trans ((congrArg (fun f => f ≫ hom hx hx) hd).trans (identity hx))
 
-/-- The two-factor enriched composition equation survives the three exact 
-endpoint equalities. -/
+/-- If f, g and h satisfy the enriched composition equation, transporting their target
+endpoints along the three supplied equalities preserves that equation. -/
 theorem composition_retarget {A : Carrier.{u}} (a b c : A) {x x' y y' z z' : C}
     (hx : x = x') (hy : y = y') (hz : z = z')
     (f : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y))

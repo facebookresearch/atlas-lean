@@ -16,7 +16,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomRetargetAlgebr
 The supplied negative Hom-box chart reads back the ordinal face
 operator with its two outer endpoint transports. Its constructed
 map is precisely the supplied negative-face map under those same
-source and object transports. 
+source and object transports.
 -/
 
 noncomputable section
@@ -38,7 +38,7 @@ def endpointIso :
     (HomBoxDecomposition.negative a k.val b : SSet.{u}))
     (ULift.ext (source_zero k)) (ULift.ext (target_last k)))
 
-/-- The negative chart followed by its inclusion is the 
+/-- The negative chart followed by its inclusion is the
 ordinal Hom map with
  exact outer endpoint transport. -/
 theorem chart_operator :

@@ -1,3 +1,3 @@
 # Functor
 
-The left functor on all enrichments with the prescribed source labels.
+The label-pushforward functor from enrichments on A to enrichments on O.

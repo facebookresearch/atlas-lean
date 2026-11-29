@@ -1,3 +1,4 @@
 # Projection comp
 
-The two identityHom reindexing projections compose to their same object function.
+Composing the reindexing projections along `a` and `b` gives the enriched projection along
+`fun x => b (a x)`.

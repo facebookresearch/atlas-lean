@@ -1,3 +1,4 @@
 # Object hom
 
-The limit Hom is the native scalar limit at those same labels.
+At labels `x` and `y`, the Hom simplicial set is the limit in `SSet.{u}` of the stage Hom
+diagram.

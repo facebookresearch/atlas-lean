@@ -26,14 +26,14 @@ open FixedObjects
 
 variable {A O : Type u} (D : Carrier.{u}) (a : O → D) (b : A → O)
 
-/-- Nested reindexing has the same literal individual labels and 
+/-- Nested reindexing has the same literal individual labels and
 enrichment. -/
 theorem nested_object :
     object (object D a).val (fun s => vertex (object D a) (b s)) =
       object D (fun s => a (b s)) := rfl
 
-/-- Both identityHom projections compose to the same complete 
-object function. -/
+/-- Composing the two reindexing projections gives the enriched projection along
+`fun s => a (b s)`. -/
 theorem nested_projection :
     toTarget (object D a).val (fun s => vertex (object D a) (b s)) ≫ toTarget D a =
       toTarget D (fun s => a (b s)) := by

@@ -15,7 +15,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornShortLegs
 
 The full boundary contains both endpoint faces. Every inner-horn
 Restriction therefore extracts the same short Hom maps and
-the same complete positive composition-face map. All 
+the same complete positive composition-face map. All
 vertices, scalar maps and endpoint equations are retained.
 -/
 
@@ -80,7 +80,10 @@ theorem rightMap_horn (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.las
   rw [HornShortLegs.rightMap_eq_firstFace]
   rfl
 
-/-- The complete positive composition-face map uses both same short Hom maps. -/
+/-- Given `f : ∂Δ[n + 2] ⟶ coherentNerveFunctor.obj C` and an interior vertex `b`, the map
+from the positive path face at `b` to the Hom in `C` from boundary vertex `0` to
+`Fin.last (n + 2)`, formed by splitting the face, applying `leftMap f b` and `rightMap f b`,
+and composing. -/
 def positiveMap (b : Interior.{u} n) :
     (CompositionFace.positive (ULift.up 0) b.val (ULift.up (Fin.last (n + 2))) : SSet.{u}) ⟶
       (BoundaryFaces.object f 0 ⟶[SSet.{u}] BoundaryFaces.object f (Fin.last (n + 2))) :=

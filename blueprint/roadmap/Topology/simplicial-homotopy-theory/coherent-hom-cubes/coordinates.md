@@ -1,3 +1,3 @@
 # Coordinates
 
-The strict interior Boolean coordinate family.
+Boolean coordinate families `I → ULift.{u} (Fin 2)` indexed by an arbitrary type `I : Type u`.

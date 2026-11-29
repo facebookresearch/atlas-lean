@@ -63,7 +63,7 @@ def quiverAt (Q : Data O) (n : SimplexCategoryᵒᵖ) : Quiver O where
 def Path (Q : Data O) (n : SimplexCategoryᵒᵖ) (x y : O) : Type u :=
   @Quiver.Path O (quiverAt Q n) x y
 
-/-- A simplex operator acts on the generating arrows and keeps each 
+/-- A simplex operator acts on the generating arrows and keeps each
 vertex fixed. -/
 def operator (Q : Data O) {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
     @Prefunctor O (quiverAt Q n) O (quiverAt Q m) :=
@@ -126,7 +126,8 @@ theorem toNativePath_fromNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ)
     change Quiver.Path.cons (toNativePath Q n (fromNativePath Q n q)) g = q.cons g
     rw [ih]
 
-/-- The native label relabeling is an equivalence on complete paths. -/
+/-- The bijection between paths in the quiver in degree `n` and paths in its computad, induced by
+wrapping and unwrapping vertex labels. -/
 def nativePathEquiv (Q : Data O) (n : SimplexCategoryᵒᵖ) (x y : O) :
     Path Q n x y ≃ SSet.SimplicialComputad.Path ((computad Q).generator n) x y where
   toFun := toNativePath Q n

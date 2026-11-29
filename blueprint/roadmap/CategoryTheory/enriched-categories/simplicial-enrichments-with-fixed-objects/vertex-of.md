@@ -1,3 +1,3 @@
 # Vertex of
 
-Bundle an enrichment on `O` as an object in the fibre over `O`.
+For an enrichment on `O`, the vertex of `of O` labelled by `x` is `x`.

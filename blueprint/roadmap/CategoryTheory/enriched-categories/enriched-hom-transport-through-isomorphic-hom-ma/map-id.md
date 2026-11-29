@@ -1,3 +1,3 @@
 # Map id
 
-The transported Hom map preserves the enriched identity at that supplied object.
+When E.map a a is invertible, the transported map preserves the enriched identity.

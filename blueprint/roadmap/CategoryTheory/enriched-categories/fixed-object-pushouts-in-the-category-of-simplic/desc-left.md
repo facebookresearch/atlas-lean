@@ -1,3 +1,3 @@
 # Desc left
 
-The left carrier cocone leg factors through this same descender.
+The induced carrier map factors the left cocone leg: j.val ≫ desc sq s = s.inl.

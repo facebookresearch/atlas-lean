@@ -1,3 +1,4 @@
 # Left triangle
 
-The left triangle is retained by the constructed adjunction.
+Pushforward of the unit followed by the counit at the pushforward enrichment equals its
+identity map.

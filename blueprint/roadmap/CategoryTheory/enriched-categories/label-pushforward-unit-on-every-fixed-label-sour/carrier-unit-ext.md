@@ -1,3 +1,4 @@
 # Carrier Unit ext
 
-The fixed-label target map is determined by its same carrier unit.
+Precomposition with carrierUnit a C is injective on fixed-label maps from object a C
+to D.

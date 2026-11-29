@@ -25,7 +25,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 
 variable {A O : Type u} (a : A → O)
 
-/-- The path pushforward is left adjoint to the literal label restriction. -/
+/-- For a : A → O with A and O in universe u, label pushforward along a is left adjoint to
+label restriction along a. -/
 def adjunction : functor a ⊣ LabelRestriction.functor a :=
   Adjunction.mkOfHomEquiv {
     homEquiv := homEquiv a
@@ -38,7 +39,7 @@ def adjunction : functor a ⊣ LabelRestriction.functor a :=
       rw [← homEquiv_symm_apply, Equiv.apply_symm_apply]
     homEquiv_naturality_right := homEquiv_target a }
 
-/-- The adjunction unit is the same source-generator map. -/
+/-- The adjunction unit at C is unit a C. -/
 theorem unit_app (C : FixedObjects A) : (adjunction a).unit.app C = unit a C := by
   change unit a C ≫ (LabelRestriction.functor a).map (𝟙 (object a C)) = unit a C
   exact (congrArg (fun k => unit a C ≫ k)
@@ -64,14 +65,16 @@ theorem counit_composition (D : FixedObjects O) (x y z : O) :
           homMap ((adjunction a).counit.app D) y z) ≫ compositionMap D x y z :=
   compositionMap_homMap ((adjunction a).counit.app D) x y z
 
-/-- The left triangle is retained by the constructed adjunction. -/
+/-- Pushforward of the unit followed by the counit at the pushforward enrichment equals its
+identity map. -/
 theorem left_triangle (C : FixedObjects A) :
     (functor a).map (unit a C) ≫
       (adjunction a).counit.app ((functor a).obj C) = 𝟙 ((functor a).obj C) := by
   rw [← unit_app]
   exact (adjunction a).left_triangle_components C
 
-/-- The right triangle is retained by the constructed adjunction. -/
+/-- The unit at a restricted enrichment followed by restriction of the counit equals the
+identity on that restricted enrichment. -/
 theorem right_triangle (D : FixedObjects O) :
     unit a ((LabelRestriction.functor a).obj D) ≫
       (LabelRestriction.functor a).map ((adjunction a).counit.app D) =

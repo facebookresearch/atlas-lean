@@ -54,8 +54,8 @@ def liftHom (F : C ⟶ D) (x y : C) : hom C x y ⟶ (F.obj x ⟶[SSet.{u}] F.obj
     ext a
     exact eq_of_heq (Functor.hcongr_hom (scalarLift_operator F f) a)
 
-/-- The supplied enriched functor has a completion lift with the same
-object map. -/
+/-- If every scalar category of `D` is a groupoid, an enriched functor `F` from `C` to `D` extends
+to an enriched functor from `object C` to `D` with object map `F.obj`. -/
 def lift (F : C ⟶ D) : object C ⟶ D where
   obj := F.obj
   map := liftHom F

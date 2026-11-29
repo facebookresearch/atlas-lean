@@ -1,5 +1,4 @@
 # Relation
 
-The source-prefix relation, identifying a union chain with its same
-last factor at
- zero source.
+The degreewise relation pairing the union of a zero-to-i front chain and an i-to-last
+chain r with the chain obtained by prepending zero to r.

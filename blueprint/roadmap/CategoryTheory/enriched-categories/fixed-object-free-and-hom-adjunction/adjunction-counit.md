@@ -1,3 +1,3 @@
 # Adjunction counit
 
-The adjunction counit is the same path evaluation.
+The adjunction counit at C is its enriched path-evaluation map.

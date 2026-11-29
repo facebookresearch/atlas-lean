@@ -1,3 +1,3 @@
 # Unit app
 
-The adjunction unit is the same source-generator map.
+The adjunction unit at C is unit a C.

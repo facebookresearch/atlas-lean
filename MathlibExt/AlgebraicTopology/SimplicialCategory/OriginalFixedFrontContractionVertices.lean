@@ -29,7 +29,7 @@ namespace CategoryTheory.CoherentRealization.OriginalFixedFrontContraction
 
 open FixedFrontCollapse
 
-/-- The full contraction keeps the last vertex and the time-one front. -/
+/-- Return `j` when `j` is the last vertex or `t = 1`, and return `0` otherwise. -/
 def vertex (n : ℕ) (j : Fin (n + 2)) (t : Fin 2) : Fin (n + 2) :=
   if j = Fin.last (n + 1) ∨ t = 1 then j else 0
 
@@ -53,8 +53,8 @@ theorem vertex_monotone (n : ℕ) {j k : Fin (n + 2)} {s t : Fin 2}
   · rw [vertex, ite_eq_right h]
     exact Fin.zero_le _
 
-/-- The same full simplex and time parameter give their literal full contraction
-simplex. -/
+/-- Apply `vertex n` pointwise to the order maps representing a simplex of `Δ[n + 1]` and a simplex
+of `Δ[1]`. -/
 def simplex {n : ℕ} {q : SimplexCategoryᵒᵖ}
     (a : (Δ[n + 1] : SSet.{u}).obj q) (t : (Δ[1] : SSet.{u}).obj q) : (Δ[n + 1] : SSet.{u}).obj q :=
   SSet.stdSimplex.objMk (show Fin (q.unop.len + 1) →o Fin (n + 2) from

@@ -1,3 +1,4 @@
 # Simplex Hom reindex
 
-Changing the two literal endpoint labels changes only their equality transports.
+Postcomposing the simplex Hom map with transport along the two endpoint equalities gives
+the Hom map at the identified endpoints.

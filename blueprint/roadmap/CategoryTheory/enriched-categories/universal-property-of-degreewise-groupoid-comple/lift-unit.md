@@ -1,4 +1,4 @@
 # Lift unit
 
-The enriched lift of the same full unit restriction recovers the 
-completion map.
+If every scalar category of `D` is a groupoid, lifting the restriction `unit C ≫ H` recovers the
+entire enriched functor `H`.

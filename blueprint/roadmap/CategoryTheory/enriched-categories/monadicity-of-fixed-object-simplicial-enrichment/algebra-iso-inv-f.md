@@ -1,3 +1,3 @@
 # Algebra Iso inv f
 
-The inverse algebra comparison is the identity on that same Hom family.
+The inverse algebra isomorphism acts by the identity on A.A.

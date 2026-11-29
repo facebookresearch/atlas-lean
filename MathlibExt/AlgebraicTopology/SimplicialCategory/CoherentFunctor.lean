@@ -79,7 +79,7 @@ theorem unit_simplex_naturality {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCateg
           (vertex_image f σ i rfl) (vertex_image f σ j rfl)
           (vertex_map f σ i).symm (vertex_map f σ j).symm)
 
-/-- The unit is a natural transformation on the simplicial and enriched carriers. -/
+/-- The natural unit map from a simplicial set to the homotopy coherent nerve of its realization. -/
 def unitNatTrans : 𝟭 SSet.{u} ⟶ realizationFunctor ⋙ coherentNerveFunctor where
   app := unit
   naturality K L f := by

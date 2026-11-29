@@ -13,9 +13,9 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeUniversalProperty
 /-!
 # The simplicial presentation universal property
 
-enriched functors from the presentation correspond to 
+enriched functors from the presentation correspond to
 generator interpretations satisfying its explicit generating equations.
-The proof descends the path evaluation and establishes both 
+The proof descends the path evaluation and establishes both
 inverse equations, rather than providing a comparison certificate.
 -/
 
@@ -88,8 +88,8 @@ theorem restrictPresented_descend (I : Interpretation Q C)
         (Interpretation.quotient_descend ⟨obj, map⟩ R hR x y)).trans
           (Interpretation.generator_eval ⟨obj, map⟩ x y)
 
-/-- The Hom equivalence for the simplicial presentation and its 
-generators. -/
+/-- Enriched functors from `presented R` to `C` correspond bijectively to interpretations of `Q` in
+`C` whose path evaluation identifies every pair related by `R`. -/
 def presentedInterpretationEquiv : EnrichedFunctor SSet.{u} (presented R) C ≃
     {I : Interpretation Q C // ∀ n x y p q, R n x y p q → I.evalPath n p = I.evalPath n q} where
   toFun F := ⟨restrictPresented R F, restrictPresented_relations R F⟩

@@ -1,4 +1,4 @@
 # Desc unique
 
-Every extension retaining the source functor is the presented
-Extension.
+Any fixed-label map G satisfying unit a C ≫ LabelRestriction.map a G = F equals
+desc a C F.

@@ -1,3 +1,4 @@
 # Top Simplex
 
-The same native top simplex of the full standard simplex.
+The `n`-simplex of the standard simplex corresponding to its identity map under the Yoneda
+equivalence.

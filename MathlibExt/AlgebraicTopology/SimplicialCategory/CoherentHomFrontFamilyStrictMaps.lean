@@ -61,7 +61,8 @@ private theorem postcomp_retarget {X : SSet.{u}} {a a' b b' : C} (ha : a = a') (
   dsimp only [EqualityTransport.hom, EnrichedHomEqualityTransport.hom] at h₀
   exact (heq_of_eq h₀).trans (comp_eqToHom_heq _ _)
 
-/-- The maximum simplex follows the same supplied strict enriched map. -/
+/-- Postcomposing the simplex associated to a front-compatible family with `F` gives the simplex
+associated to the family obtained by postcomposing each last-interval map with `F.map x y`. -/
 theorem simplex_postcompose (family : Family x y n) :
     simplex x y family ≫ F = simplex (F.obj x) (F.obj y) (postFamily F x y family) := by
   let L := simplex x y family ≫ F

@@ -1,3 +1,4 @@
 # Right triangle
 
-The right triangle is retained by the constructed adjunction.
+The unit at a restricted enrichment followed by restriction of the counit equals the
+identity on that restricted enrichment.

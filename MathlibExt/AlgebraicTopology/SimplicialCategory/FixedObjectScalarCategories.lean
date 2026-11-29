@@ -27,7 +27,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u}
 
-/-- The scalar category at the same individually supplied fixed object labels. -/
+/-- The category on O whose morphisms from x to y are degree-q simplices of hom C x y, with
+identities and composition induced in degree q. -/
 @[instance_reducible]
 def scalarCategory (C : FixedObjects O) (q : SimplexCategoryᵒᵖ) : Category.{u} O where
   Hom x y := (hom C x y).obj q
@@ -41,8 +42,8 @@ def scalarCategory (C : FixedObjects O) (q : SimplexCategoryᵒᵖ) : Category.{
     @Category.assoc (SSet.ScalarObject C.val q) inferInstance
       ⟨vertex C w⟩ ⟨vertex C x⟩ ⟨vertex C y⟩ ⟨vertex C z⟩ a b c
 
-/-- The scalar operator keeps the same labels and acts on their Hom
-simplices. -/
+/-- The functor fixing O and acting on Hom simplices by the scalar map associated to
+f : q ⟶ r. -/
 def scalarOperator (C : FixedObjects O) {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) :
     @Functor O (scalarCategory C q) O (scalarCategory C r) :=
   @Functor.mk O (scalarCategory C q) O (scalarCategory C r) (fun x => x)
@@ -51,7 +52,8 @@ def scalarOperator (C : FixedObjects O) {q r : SimplexCategoryᵒᵖ} (f : q ⟶
     (fun {x y z} a b => (SSet.scalarOperator (C := C.val) f).map_comp
       (X := ⟨vertex C x⟩) (Y := ⟨vertex C y⟩) (Z := ⟨vertex C z⟩) a b)
 
-/-- Every fixed-object map gives its same-label scalar functor. -/
+/-- In degree q, a fixed-label enriched map induces an identity-on-objects functor with
+Hom action (homMap F x y).app q. -/
 def scalarFunctor {C D : FixedObjects O} (F : C ⟶ D) (q : SimplexCategoryᵒᵖ) :
     @Functor O (scalarCategory C q) O (scalarCategory D q) :=
   @Functor.mk O (scalarCategory C q) O (scalarCategory D q) (fun x => x)
@@ -59,7 +61,13 @@ def scalarFunctor {C D : FixedObjects O} (F : C ⟶ D) (q : SimplexCategoryᵒ�
     (fun x => congr($(identityMap_homMap F x).app q PUnit.unit))
     (fun {x y z} a b => congr($(compositionMap_homMap F x y z).app q (a, b)))
 
-/-- The same scalar functor commutes with every simplex operator. -/
+/-- The degreewise Hom maps of `F` commute with every scalar simplex operator `f : q ⟶ r`:
+
+```lean
+(homMap F x y).app r ((hom C x y).map f a) =
+  (hom D x y).map f ((homMap F x y).app q a)
+```
+-/
 theorem scalarFunctor_operator {C D : FixedObjects O} (F : C ⟶ D)
     {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) (x y : O) (a : (hom C x y).obj q) :
     (homMap F x y).app r ((hom C x y).map f a) =

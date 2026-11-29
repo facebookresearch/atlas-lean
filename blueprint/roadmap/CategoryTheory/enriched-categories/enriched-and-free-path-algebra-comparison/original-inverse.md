@@ -1,3 +1,4 @@
 # Original Inverse
 
-The inverse comparison map retains the same complete Hom maps and labels.
+The map from C to its reconstructed comparison enrichment with identity maps on every
+Hom object.

@@ -1,3 +1,3 @@
 # Labels
 
-The native limit of the individual-object diagram.
+The limit in `Type u` of the diagram of object types.

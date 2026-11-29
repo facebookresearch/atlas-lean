@@ -1,4 +1,4 @@
 # Unit
 
-The complete unit is an enriched functor on the same objects
-and Homs.
+The enriched functor from `C` to its degreewise groupoid completion, identity on objects and
+given on Hom simplices by the scalar completion units.

@@ -45,7 +45,7 @@ def vertex (C : FixedObjects O) (x : O) : C.val :=
 def of (O : Type u) [EnrichedCategory SSet.{u} O] : FixedObjects O :=
   ⟨SimplicialEnrichment.of O, rfl⟩
 
-/-- Bundle an enrichment on `O` as an object in the fibre over `O`. -/
+/-- For an enrichment on `O`, the vertex of `of O` labelled by `x` is `x`. -/
 @[simp]
 theorem vertex_of (O : Type u) [EnrichedCategory SSet.{u} O] (x : O) :
     vertex (of O) x = x := rfl

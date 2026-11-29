@@ -1,4 +1,4 @@
 # Hom Congr composition
 
-The canonical same Hom isomorphisms preserve the enriched
-Composition object.
+Hom transport along `α`, `β`, and `γ` commutes with enriched composition, using `β` at the
+shared endpoint.

@@ -1,3 +1,3 @@
 # Desc labels
 
-Any carrier cocone extension has the same common label function.
+Any H satisfying j.val ≫ H = s.inl sends vertex P o to labels s o.

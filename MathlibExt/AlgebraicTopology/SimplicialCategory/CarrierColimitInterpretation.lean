@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelLift
 
 The target object function is obtained from the Type
 colimit. Each complete cocone leg has that exact label equation.
-Its enriched extension supplies a fixed-label cocone; the 
+Its enriched extension supplies a fixed-label cocone; the
 source equations prove its naturality, including all Hom maps.
 -/
 

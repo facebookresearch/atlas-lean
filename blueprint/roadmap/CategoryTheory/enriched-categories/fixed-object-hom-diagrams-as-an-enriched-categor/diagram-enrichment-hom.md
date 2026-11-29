@@ -1,3 +1,3 @@
 # Diagram Enrichment hom
 
-The pointwise enriched Hom is the same Hom diagram.
+The Hom object of diagramEnrichment F at x and y is homDiagram F x y.

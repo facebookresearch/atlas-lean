@@ -1,3 +1,3 @@
 # Original Inverse vertex
 
-The same inverse preserves each label exactly.
+If F.val is invertible, its inverse sends vertex D o to vertex C o.

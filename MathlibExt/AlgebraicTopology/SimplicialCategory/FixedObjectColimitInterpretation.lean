@@ -34,7 +34,7 @@ def interpretation (s : Cocone F) : Interpretation (quiver F) s.pt.val where
   map x y := Sigma.desc (fun j : J => homMap (s.ι.app j) x y)
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- The generator interpretation reads back the same cocone leg. -/
+/-- The interpretation restricted to a stage Hom object is the Hom map of that cocone leg. -/
 theorem stage_interpretation (s : Cocone F) (j : J) (x y : O) :
     stageHom F j x y ≫ (interpretation F s).map x y = homMap (s.ι.app j) x y := by
   change Sigma.ι (fun k : J => hom (F.obj k) x y) j ≫

@@ -27,26 +27,27 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialEnrichment.HomTransport
 variable {A B C : Carrier.{u}} (E : A ⟶ B) (F : A ⟶ C)
 
-/-- The Hom map transported through the inverse of the supplied Hom
-isomorphism. -/
+/-- When E.map a b is invertible, its inverse followed by F.map a b defines a map between the
+corresponding image Hom objects. -/
 def map (a b : A) [IsIso (E.map a b)] :
     (E.obj a ⟶[SSet.{u}] E.obj b) ⟶ (F.obj a ⟶[SSet.{u}] F.obj b) :=
   inv (E.map a b) ≫ F.map a b
 
-/-- Transport reads back the enriched functor Hom map. -/
+/-- When E.map a b is invertible, precomposing the transported map with E.map a b gives
+F.map a b. -/
 theorem map_readback (a b : A) [IsIso (E.map a b)] : E.map a b ≫ map E F a b = F.map a b := by
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun h => h ≫ F.map a b) (IsIso.hom_inv_id (E.map a b))).trans (Category.id_comp _))
 
-/-- The transported Hom map preserves the enriched identity at that supplied object. -/
+/-- When E.map a a is invertible, the transported map preserves the enriched identity. -/
 theorem map_id (a : A) [IsIso (E.map a a)] :
     eId SSet.{u} (E.obj a) ≫ map E F a a = eId SSet.{u} (F.obj a) := by
   exact (congrArg (fun h => h ≫ map E F a a) (E.map_id a).symm).trans
     ((Category.assoc _ _ _).trans
       ((congrArg (fun h => eId SSet.{u} a ≫ h) (map_readback E F a a)).trans (F.map_id a)))
 
-/-- The transported maps preserve the enriched composition at the same three
-supplied objects. -/
+/-- If E.map a b, E.map b c and E.map a c are invertible, the transported Hom maps preserve
+enriched composition. -/
 theorem map_comp (a b c : A) [IsIso (E.map a b)] [IsIso (E.map b c)] [IsIso (E.map a c)] :
     eComp SSet.{u} (E.obj a) (E.obj b) (E.obj c) ≫ map E F a c =
       (map E F a b ⊗ₘ map E F b c) ≫ eComp SSet.{u} (F.obj a) (F.obj b) (F.obj c) := by

@@ -1,4 +1,4 @@
 # From Product
 
-Assemble the same coordinate simplices by the pinned categorical product
-functor.
+Assemble coordinate nerve simplices into a simplex of the nerve of the pointwise product
+category.

@@ -1,3 +1,3 @@
 # Zero endpoints
 
-A genuinely zero-dimensional bead has the same endpoints.
+A bead of dimension zero has equal source and target vertices.

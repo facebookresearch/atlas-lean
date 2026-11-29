@@ -46,8 +46,8 @@ theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
           (∀ a, t.val.val ∉ (p.obj a).I) ∨ (∀ a, t.val.val ∈ (p.obj a).I) :=
   HomOpenBox.mem_iff hij k p
 
-/-- The coherent Hom-box subcomplex is exactly its retained negative and 
-Composition faces. -/
+/-- For `i ≤ j` and an interior vertex `k`, the Hom open box is the union of the positive face at
+`k` and the negative and positive faces at every other interior vertex. -/
 theorem subcomplex_eq (hij : i ≤ j) (k : Interior i j) :
     HomOpenBox.subcomplex hij k =
       CompositionFace.positive i k.val j ⊔
@@ -72,8 +72,8 @@ theorem positive_le (hij : i ≤ j) (k t : Interior i j) :
     exact Or.inl hp
   · exact Or.inr ⟨⟨t, h⟩, Or.inr hp⟩
 
-/-- The retained negative face keeps its label different from the missing interior
-label. -/
+/-- For `i ≤ j` and distinct interior vertices `t` and `k`, the negative face at `t` is contained
+in the Hom open box distinguished by `k`. -/
 theorem negative_le (hij : i ≤ j) (k t : Interior i j) (ht : t ≠ k) :
     negative i t.val j ≤ HomOpenBox.subcomplex hij k := by
   intro q p hp

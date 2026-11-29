@@ -1,3 +1,4 @@
 # Corepresented By Simplex
 
-The coherent simplex genuinely corepresents its enriched simplex functors.
+The coherent simplex `coherentSimplex n` corepresents degree-`n` simplices of the coherent
+nerve.

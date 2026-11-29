@@ -1,5 +1,5 @@
 # Interval coordinate word
 
 Each coherent interval coordinate word records the same interior vertex
-in the 
+in the
  path chain.

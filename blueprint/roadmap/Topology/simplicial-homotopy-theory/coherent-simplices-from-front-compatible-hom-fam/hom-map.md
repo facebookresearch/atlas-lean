@@ -1,4 +1,4 @@
 # Hom Map
 
-The Hom maps, including constant front identities and genuinely
-empty reverse intervals.
+Hom maps given by the supplied family on front-to-last intervals, constant identities between
+front objects and at the last object, and the unique maps from empty reverse intervals.

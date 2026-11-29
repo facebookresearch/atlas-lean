@@ -19,9 +19,10 @@ recovers identities and composition from empty and two-edge paths.
 
 ## References
 
-- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched
-  categories*, Section 3.3(e), for the fixed-object free enriched category
-  construction, https://arxiv.org/abs/1201.2134.
+- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched categories*,
+  Section 3.3(e) of arXiv:1201.2134v3, https://arxiv.org/abs/1201.2134v3.
+  This passage describes the fixed-object free/forgetful construction and graph-monoid
+  interpretation. It does not explicitly state this module's monad-equivalence theorem.
 -/
 
 noncomputable section
@@ -52,7 +53,7 @@ def algebraIso (A : (pathMonad O).Algebra) : comparison.obj (ofAlgebra A) ≅ A 
 theorem algebraIso_hom_f (A : (pathMonad O).Algebra) :
     (algebraIso A).hom.f = 𝟙 A.A := rfl
 
-/-- The inverse algebra comparison is the identity on that same Hom family. -/
+/-- The inverse algebra isomorphism acts by the identity on A.A. -/
 theorem algebraIso_inv_f (A : (pathMonad O).Algebra) :
     (algebraIso A).inv.f = 𝟙 A.A := rfl
 

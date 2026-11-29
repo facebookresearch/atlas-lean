@@ -14,7 +14,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomUnitsAndEmpty
 # The zero-bead identity relation
 
 A zero-dimensional bead has the same two vertices.
-Its complete singleton coefficient evaluates to the 
+Its complete singleton coefficient evaluates to the
 empty path, by the identity relation.
 -/
 
@@ -29,7 +29,7 @@ namespace CategoryTheory.CoherentRealization.OriginalBead
 
 open SimplicialEnrichment SimplicialQuiver
 
-/-- A genuinely zero-dimensional bead has the same endpoints. -/
+/-- A bead of dimension zero has equal source and target vertices. -/
 theorem zero_endpoints {K : SSet.{u}} {x y : K _⦋0⦌} {q : SimplexCategoryᵒᵖ}
     (b : Bead K x y q) (h : b.dimension = 0) : x = y := by
   cases b with
@@ -38,7 +38,8 @@ theorem zero_endpoints {K : SSet.{u}} {x y : K _⦋0⦌} {q : SimplexCategoryᵒ
     subst n
     exact hx.symm.trans hy
 
-/-- The complete zero bead is the presented empty path. -/
+/-- A bead of dimension zero with both endpoints `x` evaluates to the quotient class of the empty
+path at `x`. -/
 theorem zero_evaluation {K : SSet.{u}} {x : K _⦋0⦌} {q : SimplexCategoryᵒᵖ}
     (b : Bead K x x q) (h : b.dimension = 0) :
     b.evaluation =

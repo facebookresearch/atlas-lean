@@ -1,3 +1,3 @@
 # Desc obj
 
-The universal map retains each same individual object label.
+The universal map sends each label a to vertex s.pt a.

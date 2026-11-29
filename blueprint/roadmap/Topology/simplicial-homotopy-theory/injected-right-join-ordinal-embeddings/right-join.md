@@ -1,3 +1,4 @@
 # Right Join
 
-The finite right-join order embedding of the same operator.
+The order embedding between the right-join ordinals induced by an injective simplex
+operator.

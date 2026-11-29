@@ -1,4 +1,4 @@
 # Unit is Iso
 
-The enriched identity map is genuinely an isomorphism on its same-endpoint
-Hom.
+For `a` in a linear order, the enriched identity from the simplicial tensor unit to the nerve of
+paths from `a` to itself is an isomorphism.

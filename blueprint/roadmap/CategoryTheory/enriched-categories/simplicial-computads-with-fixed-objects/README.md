@@ -28,9 +28,11 @@
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Definition II.1.1,
- https://emilyriehl.github.io/files/coherent-structures.pdf.
-- Emily Riehl and Dominic Verity, *Homotopy coherent adjunctions and the formal
- theory of monads*, Section 2.1, https://arxiv.org/abs/1310.8279.
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Definition II.1.1,
+  https://emilyriehl.github.io/files/coherent-structures.pdf.
+  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering.
+- Emily Riehl and Dominic Verity, *Homotopy coherent adjunctions and the formal theory of
+  monads*, Section 2.1 of arXiv:1310.8279v4, https://arxiv.org/abs/1310.8279v4.
 
 - [Operator epi length](operator-epi-length.md)

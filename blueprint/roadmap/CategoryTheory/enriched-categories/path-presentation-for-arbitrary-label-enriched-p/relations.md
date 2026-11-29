@@ -1,4 +1,4 @@
 # Relations
 
-Only the supplied identity and composition families generate the canonical
-congruence.
+The generating relation is the disjunction of the source identity and source composition
+relations in each degree and at each target label pair.

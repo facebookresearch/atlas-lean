@@ -60,7 +60,8 @@ def glue : triple i j k l ⟶ face i j k l where
 
 variable {i j k l}
 
-/-- The right interval path retains the second supplied middle vertex. -/
+/-- If `j ≤ k`, the right interval restriction of a chain in the double face contains `k` in
+every path. -/
 theorem middle_mem (hjk : j ≤ k) {q : SimplexCategoryᵒᵖ}
     (p : (face i j k l : SSet.{u}).obj q) (t : Fin (q.unop.len + 1)) :
     k ∈ (rightPath (p.val.obj t) (p.property.1 t)).I :=
@@ -68,12 +69,14 @@ theorem middle_mem (hjk : j ≤ k) {q : SimplexCategoryᵒᵖ}
 
 variable (i j k l)
 
-/-- The second and third path chains after the first interval split. -/
+/-- For `j ≤ k`, restricting a double-face chain to the interval from `j` to `l` gives a chain in
+the positive face at `k`. -/
 def rightFace (hjk : j ≤ k) {q : SimplexCategoryᵒᵖ}
     (p : (face i j k l : SSet.{u}).obj q) : (positive j k l : SSet.{u}).obj q :=
   ⟨rightChain i j l ⟨p.val, p.property.1⟩, middle_mem hjk p⟩
 
-/-- Split the same double face into its three interval Hom chains. -/
+/-- For `j ≤ k`, split a double-face chain into its path chains from `i` to `j`, from `j` to `k`,
+and from `k` to `l`. -/
 def split (hjk : j ≤ k) : (face i j k l : SSet.{u}) ⟶ triple i j k l where
   app q := ↾fun p =>
     (leftChain i j l ⟨p.val, p.property.1⟩,
@@ -93,8 +96,8 @@ def split (hjk : j ≤ k) : (face i j k l : SSet.{u}) ⟶ triple i j k l where
         intro x y g
         exact Subsingleton.elim _ _
 
-/-- The tripleHom isomorphism onto the intersection of the two 
-Composition faces. -/
+/-- For `j ≤ k`, the right-associated tensor product of the three interval path nerves is
+isomorphic to the subcomplex of path chains containing both middle vertices. -/
 def faceIso (hjk : j ≤ k) : triple i j k l ≅ face i j k l where
   hom := glue i j k l
   inv := split i j k l hjk
@@ -160,8 +163,8 @@ Composition. -/
 theorem faceIso_composition (hjk : j ≤ k) :
     (faceIso i j k l hjk).hom ≫ (face i j k l).ι = composition i j k l := rfl
 
-/-- Both parenthesizations give exactly the same coherent Hom map on the
-double face. -/
+/-- After precomposition with the inverse associator, the left-associated composition equals the
+right-associated composition on the three Hom objects. -/
 theorem left_composition :
     (α_ (nerve (SimplicialThickening.Path i j)) (nerve (SimplicialThickening.Path j k))
       (nerve (SimplicialThickening.Path k l))).inv ≫

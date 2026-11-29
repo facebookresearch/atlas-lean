@@ -10,5 +10,7 @@
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures*, Definition II.2.1 and
+- Emily Riehl, *Homotopy coherent structures* (2018 version), Definition II.2.1 and
   Corollary II.2.6, https://emilyriehl.github.io/files/coherent-structures.pdf.
+  These labels use the author PDF's Part II numbering; the revised 2023 text uses different
+  numbering.

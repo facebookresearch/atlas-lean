@@ -1,3 +1,3 @@
 # To Terminal vertex
 
-Every individually supplied label is retained literally.
+The terminal map sends vertex C x to the label x.

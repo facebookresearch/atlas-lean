@@ -30,7 +30,8 @@ namespace CategoryTheory.CoherentRealization
 
 open SimplicialEnrichment
 
-/-- The same native standard-simplex nerve chart of the identity coherent simplex. -/
+/-- The map from the standard `n`-simplex to the coherent nerve of `coherentSimplex n` corresponding
+under Yoneda to the identity enriched functor. -/
 def standardChart (n : SimplexCategory) : SSet.stdSimplex.{u}.obj n ⟶
     coherentNerveFunctor.obj (coherentSimplex.{u} n) :=
   SSet.yonedaEquiv.symm (𝟙 (coherentSimplex.{u} n))
@@ -41,8 +42,9 @@ theorem simplexIso_hom_evaluation (n : SimplexCategory) :
   rw [simplexIso_hom_eq]
   rfl
 
-/-- EVERY standard-simplex Hom retains the evaluation chart and
-endpoint equations. -/
+/-- For a simplex `σ` of the standard `n`-simplex with the supplied endpoint equalities, its
+`simplexHom` map composed with the Hom map of `simplexIso n` equals the Hom map of its image under
+`standardChart n`, transported along the endpoint equalities. -/
 theorem simplexIso_hom_simplexHom (n : SimplexCategory) {m : SimplexCategory}
     (σ : (SSet.stdSimplex.{u}.obj n).obj (op m)) (i j : coherentSimplex.{u} m)
     {x y : (SSet.stdSimplex.{u}.obj n) _⦋0⦌}

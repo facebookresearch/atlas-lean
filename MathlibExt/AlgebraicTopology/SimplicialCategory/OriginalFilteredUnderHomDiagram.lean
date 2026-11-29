@@ -13,7 +13,7 @@ import Mathlib.CategoryTheory.Filtered.Final
 /-!
 # The same filtered Hom diagram on the under-source tail
 
-Each indexing arrow out of j gives its complete 
+Each indexing arrow out of j gives its complete
 enriched functor. The full Under triangle and functor laws
 retain every source object, Hom map and ordinal coefficient.
 -/

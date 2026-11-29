@@ -1,3 +1,3 @@
 # Generator desc
 
-Each generator is read back by its same cocone interpretation.
+The universal map evaluates each generating Hom object by the cocone interpretation.

@@ -1,3 +1,4 @@
 # Scalar Category
 
-The scalar category at the same individually supplied fixed object labels.
+The category on O whose morphisms from x to y are degree-q simplices of hom C x y, with
+identities and composition induced in degree q.

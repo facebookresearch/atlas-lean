@@ -1,5 +1,4 @@
 # Hom Map front
 
-The front Hom map reads back the supplied source identity after the same
-exact endpoint
- equalities.
+After identifying both front objects with `x`, the front Hom map is the constant map with value
+the enriched identity of `x`.

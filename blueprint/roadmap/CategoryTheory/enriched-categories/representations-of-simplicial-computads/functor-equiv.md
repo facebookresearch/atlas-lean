@@ -1,3 +1,4 @@
 # Functor Equiv
 
-The strict functors and their primitive interpretations are genuinely equivalent.
+Enriched functors from the category of `A` to `C` correspond bijectively to assignments of
+object and atomic images satisfying the prescribed equations for simplex operators.

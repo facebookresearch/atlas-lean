@@ -28,16 +28,16 @@ open SimplicialEnrichment
 variable {C : Carrier.{u}} {n : ℕ}
   (f : (∂Δ[n + 2] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The same full-boundary vertex, read from the canonical inner-horn
-Restriction. -/
+/-- The object of `C` assigned to `t : Fin (n + 3)` by the supplied boundary map
+`f : ∂Δ[n + 2] ⟶ coherentNerveFunctor.obj C`, read through its horn restriction at index `1`. -/
 def object (t : Fin (n + 3)) : C := HornFaces.object (horn f (1 : Fin (n + 3))) t
 
 /-- Every full horn restriction retains the same literal individual boundary vertex. -/
 theorem object_horn (i t : Fin (n + 3)) :
     HornFaces.object (horn f i) t = object f t := rfl
 
-/-- The supplied face reads every same vertex under its 
-ordinal face map. -/
+/-- The object map of the `j`-th boundary face sends `t` to the boundary object indexed by
+`j.succAbove t.as.down`. -/
 theorem faceFunctor_obj (j : Fin (n + 3)) (t : coherentSimplex.{u} ⦋n + 1⦌) :
     (faceFunctor f j).obj t = object f (j.succAbove t.as.down) := by
   classical

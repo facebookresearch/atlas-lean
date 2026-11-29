@@ -27,7 +27,7 @@ open PathLastMaximum PathMaximumFlags
 variable {n : ℕ}
 
 /-- The inclusion of every path into its complete maximum flag, natural on
-all 
+all
  path-poset arrows. -/
 def completion : 𝟭 (LastPath.{u} (0 : Fin (n + 1))) ⟶
     maximumFunctor (0 : Fin (n + 1)) ⋙ flagFunctor.{u} where

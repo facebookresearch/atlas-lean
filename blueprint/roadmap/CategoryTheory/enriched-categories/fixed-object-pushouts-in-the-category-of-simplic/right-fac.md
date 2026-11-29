@@ -1,4 +1,3 @@
 # Right fac
 
-The same right carrier map is recovered literally through that same
-projection.
+The lifted right leg followed by the reindexing projection equals s.inr.

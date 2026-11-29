@@ -13,7 +13,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFixedFrontCollaps
 # Cosimplicial operators of the fixed-front coherent resolution
 
 The right-join operator sends front simplices to front simplices
-and retains the structural last vertex. It therefore acts on the 
+and retains the structural last vertex. It therefore acts on the
 fixed-front quotient. The identity and composition equations use
 the simplex maps, with no resolution-comparison outcome.
 -/
@@ -31,7 +31,7 @@ variable {n m k : ℕ}
 theorem front_preimage (j : Fin (n + 2)) (hj : j ≠ Fin.last (n + 1)) :
     ∃ i : Fin (n + 1), i.castSucc = j := ⟨j.castPred hj, Fin.castSucc_castPred j hj⟩
 
-/-- The right-join operator retains the front condition of every 
+/-- The right-join operator retains the front condition of every
 resolving simplex. -/
 theorem inFront_operator (θ : ⦋n⦌ ⟶ ⦋m⦌) {q : SimplexCategoryᵒᵖ}
     (a : (Δ[n + 1] : SSet.{u}).obj q) (ha : InFront a) :
@@ -57,7 +57,8 @@ def map (θ : ⦋n⦌ ⟶ ⦋m⦌) : FixedFrontCollapse.object.{u} n ⟶ FixedFr
       exact congrArg (fun a => _root_.Quotient.mk _ a) (congr($((SSet.stdSimplex.map
         (extension θ)).naturality ψ) a))
 
-/-- The successor-simplex map is the projected quotient operator. -/
+/-- Projection to the fixed-front quotient commutes with the right-join extension of the simplex
+operator. -/
 theorem projection_map (θ : ⦋n⦌ ⟶ ⦋m⦌) : projection.{u} n ≫ map θ =
     SSet.stdSimplex.map (extension θ) ≫ projection m := by ext q a; rfl
 

@@ -1,4 +1,4 @@
 # Original Iso
 
-The comparison and reconstruction preserve the enriched category
-in both directions.
+Reconstructing C from its comparison algebra gives an enrichment isomorphic to C through
+identity Hom maps.

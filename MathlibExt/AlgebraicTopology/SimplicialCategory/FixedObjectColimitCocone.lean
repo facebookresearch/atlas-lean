@@ -29,10 +29,11 @@ open SimplicialQuiver
 variable {O : Type u} {J : Type v} [Category.{w} J] [Small.{u} J]
   (F : J ⥤ FixedObjects O)
 
-/-- The presentation of the diagram on its same individual object labels. -/
+/-- The presentation of the diagram F on object labels O. -/
 abbrev object : FixedObjects O := Presentations.object (quiver F) (relations F)
 
-/-- The same stage Hom injection into the presented enrichment. -/
+/-- The canonical map from a stage Hom object into the presented Hom object, obtained from
+the coproduct inclusion and presentation generator. -/
 def injectionHom (j : J) (x y : O) : hom (F.obj j) x y ⟶ hom (object F) x y :=
   stageHom F j x y ≫ Presentations.generator (quiver F) (relations F) x y
 
@@ -56,12 +57,12 @@ relations. -/
 def injection (j : J) : F.obj j ⟶ object F :=
   ofHomMaps (injectionHom F j) (injection_identity F j) (injection_composition F j)
 
-/-- Each cocone leg is the same stage Hom injection. -/
+/-- The Hom map of the stage cocone leg is injectionHom F j x y. -/
 @[simp]
 theorem homMap_injection (j : J) (x y : O) :
     homMap (injection F j) x y = injectionHom F j x y := homMap_ofHomMaps _ _ _ x y
 
-/-- Each cocone leg retains the same supplied individual object label. -/
+/-- Each stage cocone leg sends an object to the vertex with its original label. -/
 @[simp]
 theorem injection_obj (j : J) (a : (F.obj j).val) :
     (injection F j).val.obj a = vertex (object F) (label (F.obj j) a) := rfl
@@ -72,7 +73,8 @@ private theorem injection_naturality {j k : J} (f : j ⟶ k) (x y : O) :
   exact (Presentations.relation_eq (quiver F) (relations F) q x y _ _
     (Relation.diagram f q x y a)).symm
 
-/-- The fixed-object cocone over the arbitrary small diagram. -/
+/-- The presentation cocone for F when O : Type u and the objects of J are small in universe u;
+J’s morphism universe may be arbitrary. -/
 def cocone : Cocone F where
   pt := object F
   ι := {

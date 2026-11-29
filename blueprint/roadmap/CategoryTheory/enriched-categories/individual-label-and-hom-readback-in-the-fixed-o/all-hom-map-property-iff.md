@@ -1,3 +1,5 @@
 # All hom Map property iff
 
-Evaluation tests every Hom, not only selected representatives or object classes.
+For an isomorphism-invariant property P of simplicial-set morphisms, every label-indexed
+Hom map of F satisfies P if and only if every carrier Hom map at individual objects
+satisfies P.

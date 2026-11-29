@@ -53,7 +53,8 @@ def quiver (K : SSet.{u}) : SimplicialQuiver.Data Objects.{u} where
 theorem quiver_forward (K : SSet.{u}) : (quiver K).Hom left right = K := by
   simp only [quiver, and_self, ite_true]
 
-/-- Every other generating Hom is genuinely empty. -/
+/-- If `(a, b)` differs from `(left, right)`, the generating Hom from `a` to `b` is the empty
+simplicial set. -/
 theorem quiver_other (K : SSet.{u}) (a b : Objects.{u}) (h : ¬(a = left ∧ b = right)) :
     (quiver K).Hom a b = empty.{u} := by
   simp only [quiver, ite_eq_right h]
@@ -86,9 +87,7 @@ theorem no_generator_to_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a : Obj
     (x : ((quiver K).Hom a left).obj n) : False :=
   left_ne_right (generator_endpoints K x).2
 
-/-- Every free path ending at the left label is its empty path,
-with exact 
- starting-label equality. -/
+/-- A free path ending at `left` must also start at `left`. -/
 theorem path_to_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a : Objects.{u}}
     (p : SimplicialQuiver.Path (quiver K) n a left) : a = left := by
   let _ : Quiver Objects.{u} := SimplicialQuiver.quiverAt (quiver K) n

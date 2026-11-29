@@ -83,7 +83,7 @@ theorem toFunctor_ofFunctor (F : ScalarObject C q ⥤ E) :
   exact heq_of_eq (congrArg (fun a : x ⟶ y => F.map a)
     (Functor.map_id_apply (x.obj ⟶[SSet.{u}] y.obj) q h))
 
-/-- Extending and reading every coefficient recovers the same 
+/-- Extending and reading every coefficient recovers the same
 enriched functor. -/
 theorem ofFunctor_toFunctor :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
@@ -102,8 +102,8 @@ theorem ofFunctor_toFunctor :
     (NatTrans.naturality_apply (G.map x y) θ h)
   exact hn.trans (congrArg ((G.map x y).app n h) (Category.comp_id θ))
 
-/-- The complete cofree Hom bijection retains both full inverse
-functors. -/
+/-- Enriched functors from `C` to the cofree enrichment of `E` at `q` correspond bijectively to
+ordinary functors `ScalarObject C q ⥤ E`. -/
 def homEquiv :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     EnrichedFunctor SSet.{u} C E ≃ (ScalarObject C q ⥤ E) := by

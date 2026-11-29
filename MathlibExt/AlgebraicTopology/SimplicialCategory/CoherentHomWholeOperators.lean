@@ -13,7 +13,7 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomFrontRestricti
 # All simplex-operator laws of the Hom construction
 
 The enriched simplex constructed from a supplied Hom
-simplex commutes with every right-join operator. 
+simplex commutes with every right-join operator.
 front, last and empty reverse intervals remain separate in the proof.
 -/
 

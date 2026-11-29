@@ -14,7 +14,7 @@ import Mathlib.CategoryTheory.Enriched.HomCongr
 # Canonical enriched Hom isomorphisms retain every scalar composition map
 
 The Iso.eHomCongr has its same complete Hom maps and
-both inverse identities. Read those maps in the canonical 
+both inverse identities. Read those maps in the canonical
 scalar categories using the unit-coefficient functor. The full
 unit and all two-input composition equations follow there by
 the supplied isomorphism identities, for every simplex.
@@ -48,7 +48,8 @@ theorem homCongr_scalar (q : SimplexCategoryᵒᵖ)
   change (a.inv ≫ f) ≫ b.hom = a.inv ≫ f ≫ b.hom
   exact Category.assoc _ _ _
 
-/-- The canonical same Hom isomorphism retains every enriched identity map. -/
+/-- Using the same object isomorphism `α` at both endpoints carries the enriched identity of `x` to
+that of `x'`. -/
 theorem homCongr_identity {x x' : ForgetEnrichment SSet.{u} C} (α : x ≅ x') :
     eId SSet.{u} x ≫ (Iso.eHomCongr SSet.{u} α α).hom = eId SSet.{u} x' := by
   apply NatTrans.ext
@@ -63,8 +64,8 @@ theorem homCongr_identity {x x' : ForgetEnrichment SSet.{u} C} (α : x ≅ x') :
   change a.inv ≫ 𝟙 ((unitScalarFunctor C q).obj x) ≫ a.hom = 𝟙 ((unitScalarFunctor C q).obj x')
   exact (congrArg (fun h => a.inv ≫ h) (Category.id_comp a.hom)).trans a.inv_hom_id
 
-/-- The canonical same Hom isomorphisms preserve the enriched
-Composition object. -/
+/-- Hom transport along `α`, `β`, and `γ` commutes with enriched composition, using `β` at the
+shared endpoint. -/
 theorem homCongr_composition {x y z x' y' z' : ForgetEnrichment SSet.{u} C}
     (α : x ≅ x') (β : y ≅ y') (γ : z ≅ z') :
     eComp SSet.{u} x y z ≫ (Iso.eHomCongr SSet.{u} α γ).hom =

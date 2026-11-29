@@ -1,5 +1,4 @@
 # Image Functor eq
 
-The thickening direct image becomes exactly the maximum-image path
-functor under the
- specified endpoint equations.
+After transporting the front and last endpoint equalities, the thickening's direct-image functor
+for `extension θ` equals `imageFunctor θ i`.

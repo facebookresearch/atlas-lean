@@ -1,3 +1,4 @@
 # Map readback
 
-Transport reads back the enriched functor Hom map.
+When E.map a b is invertible, precomposing the transported map with E.map a b gives
+F.map a b.

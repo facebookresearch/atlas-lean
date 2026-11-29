@@ -34,7 +34,7 @@ def toUnit (X : SSet.{u}) : X ⟶ 𝟙_ SSet.{u} :=
   (CartesianMonoidalCategory.isTerminalTensorUnit :
     CategoryTheory.Limits.IsTerminal (𝟙_ SSet.{u})).from X
 
-/-- The literal unitHom enrichment on the supplied labels. -/
+/-- The codiscrete enrichment on `O`, with terminal simplicial sets as all Hom objects. -/
 @[instance_reducible]
 def enrichment (O : Type u) : EnrichedCategory SSet.{u} O where
   Hom _ _ := 𝟙_ SSet.{u}

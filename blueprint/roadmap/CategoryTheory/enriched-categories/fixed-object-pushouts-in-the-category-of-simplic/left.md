@@ -1,3 +1,3 @@
 # Left
 
-Reindex the same full left cocone map through its common object function.
+The fixed-label lift of s.inl to the enrichment reindexed by labels s.

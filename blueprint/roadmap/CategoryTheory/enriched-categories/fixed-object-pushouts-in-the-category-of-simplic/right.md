@@ -1,3 +1,3 @@
 # Right
 
-Reindex the same full right cocone map through that same object function.
+The fixed-label lift of s.inr to the enrichment reindexed by labels s.

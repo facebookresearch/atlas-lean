@@ -1,4 +1,3 @@
 # Fixed Map val
 
-Every fixed label retains the same native completed object under its
-map.
+The enriched functor underlying `fixedMap F` is `map F.val`.

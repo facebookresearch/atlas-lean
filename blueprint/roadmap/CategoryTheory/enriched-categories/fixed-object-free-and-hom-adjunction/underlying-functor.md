@@ -1,3 +1,4 @@
 # Underlying Functor
 
-The right adjoint reads every complete Hom map at both supplied labels.
+The functor sending a fixed-label enrichment to its Hom family and an enriched map to its
+family of Hom maps.
