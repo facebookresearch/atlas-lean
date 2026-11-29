@@ -53,20 +53,23 @@ private instance : LieModule ℤ ℤ V := by
   exact LieModule.compLieHom V twiceLie
 
 private def ρ := LieModule.universalEnvelopingAction ℤ ℤ V
+private theorem ρ_ι (x : ℤ) (m : V) : ρ (UniversalEnvelopingAlgebra.ι ℤ x) m = ⁅x, m⁆ :=
+  LieModule.universalEnvelopingAction_ι ℤ ℤ V x m
 private def detector : T →ₗ[ℤ] V := (Algebra.TensorProduct.lmul' (S := V) ℤ).toLinearMap
 private theorem detector_tmul (m n : V) : detector (m ⊗ₜ[ℤ] n) = m * n :=
   Algebra.TensorProduct.lmul'_apply_tmul m n
 private def detectorThree : T ⊗[ℤ] V →ₗ[ℤ] V := detector.comp (detector.rTensor V)
 private theorem detectorThree_tmul (m n p : V) :
     detectorThree ((m ⊗ₜ[ℤ] n) ⊗ₜ[ℤ] p) = (m * n) * p := by
-  rw [detectorThree, LinearMap.comp_apply, LinearMap.rTensor_tmul,
-    detector_tmul, detector_tmul]
+  change detector (detector (m ⊗ₜ[ℤ] n) ⊗ₜ[ℤ] p) = (m * n) * p
+  rw [detector_tmul, detector_tmul]
 
 private theorem pairValue :
     detector (Bialgebra.tensorRepresentation ρ ρ (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ))
       ((1 : V) ⊗ₜ[ℤ] (1 : V))) = (4 : V) := by
   rw [Bialgebra.tensorRepresentation_primitive ρ ρ
     (UniversalEnvelopingAlgebra.isPrimitiveElem_ι ℤ ℤ (1 : ℤ)), map_add]
+  simp only [ρ_ι]
   change detector (⁅(1 : ℤ), (1 : V)⁆ ⊗ₜ[ℤ] (1 : V)) +
     detector ((1 : V) ⊗ₜ[ℤ] ⁅(1 : ℤ), (1 : V)⁆) = (4 : V)
   rw [detector_tmul, detector_tmul]
@@ -103,6 +106,7 @@ example : detector (Bialgebra.tensorRepresentation ρ ρ
     (UniversalEnvelopingAlgebra.ι ℤ (3 : ℤ)) ((1 : V) ⊗ₜ[ℤ] (1 : V))) = 0 := by
   rw [Bialgebra.tensorRepresentation_primitive ρ ρ
     (UniversalEnvelopingAlgebra.isPrimitiveElem_ι ℤ ℤ (3 : ℤ)), map_add]
+  simp only [ρ_ι]
   change detector (⁅(3 : ℤ), (1 : V)⁆ ⊗ₜ[ℤ] (1 : V)) +
     detector ((1 : V) ⊗ₜ[ℤ] ⁅(3 : ℤ), (1 : V)⁆) = 0
   rw [detector_tmul, detector_tmul]
@@ -111,8 +115,10 @@ example : detector (Bialgebra.tensorRepresentation ρ ρ
 
 example : detector (LieModule.universalEnvelopingAction ℤ ℤ T
     (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) ((1 : V) ⊗ₜ[ℤ] (1 : V))) = (4 : V) := by
-  rw [← LieModule.tensorAction_eq ℤ ℤ]
-  exact pairValue
+  rw [LieModule.universalEnvelopingAction_ι]
+  simp only [TensorProduct.LieModule.lie_tmul_right, map_add, detector_tmul]
+  change ((2 : ℤ) • (1 : V)) * (1 : V) + (1 : V) * ((2 : ℤ) • (1 : V)) = (4 : V)
+  decide
 
 example : TensorProduct.map double.toLinearMap (LinearMap.id : V →ₗ[ℤ] V)
       (Bialgebra.tensorRepresentation ρ ρ (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ))
@@ -128,6 +134,7 @@ example : detector (TensorProduct.map double.toLinearMap (LinearMap.id : V →�
       ((1 : V) ⊗ₜ[ℤ] (1 : V)))) = (2 : V) := by
   rw [Bialgebra.tensorRepresentation_primitive ρ ρ
     (UniversalEnvelopingAlgebra.isPrimitiveElem_ι ℤ ℤ (1 : ℤ))]
+  simp only [ρ_ι]
   change detector (TensorProduct.map double.toLinearMap (LinearMap.id : V →ₗ[ℤ] V)
     (⁅(1 : ℤ), (1 : V)⁆ ⊗ₜ[ℤ] (1 : V) + (1 : V) ⊗ₜ[ℤ] ⁅(1 : ℤ), (1 : V)⁆)) = (2 : V)
   rw [map_add, TensorProduct.map_tmul, TensorProduct.map_tmul,
@@ -158,7 +165,8 @@ example :
       ULift.{3} T ≃ₗ[U] ULift.{1} V ⊗[ℤ] ULift.{2} V)
         (ULift.up ((1 : V) ⊗ₜ[ℤ] (1 : V))) =
       (ULift.up (1 : V) : ULift.{1} V) ⊗ₜ[ℤ] (ULift.up (1 : V) : ULift.{2} V) := by
-  exact LieModule.universalEnvelopingTensorLiftEquiv_up_tmul ℤ ℤ (1 : V) (1 : V)
+  exact LieModule.universalEnvelopingTensorLiftEquiv_up_tmul.{0, 0, 0, 0, 3, 1, 2}
+    ℤ ℤ (1 : V) (1 : V)
 
 example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ (T ⊗[ℤ] V)
@@ -178,7 +186,7 @@ example :
       (TrivialLieModule ℤ ℤ ℤ ⊗[ℤ] V)
     letI := LieModule.universalEnvelopingModule ℤ ℤ V
     LieModule.universalEnvelopingTensorLeftUnit ℤ ℤ
-      ((2 : TrivialLieModule ℤ ℤ ℤ) ⊗ₜ[ℤ] (1 : V)) = (2 : V) := by
+      (((TrivialLieModule.equiv ℤ ℤ ℤ).symm (2 : ℤ)) ⊗ₜ[ℤ] (1 : V)) = (2 : V) := by
   change (2 : ℤ) • (1 : V) = (2 : V)
   decide
 
