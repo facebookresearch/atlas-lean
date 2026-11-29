@@ -52,16 +52,23 @@ private abbrev P := CochainComplex.mappingCone u
 
 private theorem cone_d (i j : ℤ) : P.d i j = 0 := by
   change HomologicalComplex.homotopyCofiber.d u i j = 0
-  unfold HomologicalComplex.homotopyCofiber.d
-  split <;> simp [u, O, K, HomologicalComplex.zero,
-    HomologicalComplex.single_obj_d, comp_zero, zero_comp, neg_zero]
+  apply HomologicalComplex.homotopyCofiber.ext_from_X u (i + 1) i rfl
+  · exact (CategoryTheory.Limits.isZero_zero C).eq_of_src _ _
+  · have h := HomologicalComplex.homotopyCofiber.inrX_d u i j
+    have hd : K.d i j = 0 := rfl
+    have hz : HomologicalComplex.homotopyCofiber.inrX u i ≫
+        (0 : P.X i ⟶ P.X j) = 0 := CategoryTheory.Limits.comp_zero
+    have hzero : K.d i j ≫ HomologicalComplex.homotopyCofiber.inrX u j = 0 := by
+      rw [hd]
+      exact CategoryTheory.Limits.zero_comp
+    exact (h.trans hzero).trans hz.symm
 
 private def biprodZeroIso : O.X 1 ⊞ K.X 0 ≅ K.X 0 where
   hom := biprod.snd
   inv := biprod.inr
   hom_inv_id := by
     apply biprod.hom_ext
-    · exact (isZero_zero : IsZero (0 : C)).eq_of_tgt _ _
+    · exact (CategoryTheory.Limits.isZero_zero C).eq_of_tgt _ _
     · simp
   inv_hom_id := by simp
 
@@ -74,7 +81,8 @@ private def coneHomologyIso : P.homology 0 ≅ P.X 0 :=
     (by change P.d (c.prev 0) 0 = 0; exact cone_d _ _)
     (by change P.d 0 (c.next 0) = 0; exact cone_d _ _)).left.homologyIso
 
-private abbrev abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
+private abbrev abutmentIso :
+    (Y.H 0).obj (mk₁ (homOfLE (bot_le : (⊥ : Fin 2) ≤ (⊤ : Fin 2)))) ≅ Z :=
   show (H.shift (0 : ℤ)).obj ((HomotopyCategory.quotient C c).obj P) ≅ Z from
   (H.isoShiftZero ℤ).app ((HomotopyCategory.quotient C c).obj P) ≪≫
     (HomotopyCategory.homologyFunctorFactors C c 0).app P ≪≫
@@ -99,14 +107,15 @@ private theorem recovered : quotientMap ≫ chart.hom = abutmentIso.hom := by
       (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom = 𝟙 _ := by
     change Y.stepClassToE 0 (le_refl (⊥ : Fin 2)) full (le_refl (⊤ : Fin 2)) ≫
       (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom = 𝟙 _
-    exact he.trans (by rw [h, Functor.map_id])
-  calc
-    quotientMap ≫ (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom ≫
-        abutmentIso.hom =
-      (quotientMap ≫ (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom) ≫
-        abutmentIso.hom := (Category.assoc _ _ _).symm
-    _ = 𝟙 _ ≫ abutmentIso.hom := congrArg (fun f => f ≫ abutmentIso.hom) hr
-    _ = abutmentIso.hom := Category.id_comp _
+    have hid : (Y.H 0).map (𝟙 (mk₁ (homOfLE full))) =
+        𝟙 ((Y.H 0).obj (mk₁ (homOfLE full))) := (Y.H 0).map_id _
+    exact he.trans ((congrArg (Y.H 0).map h).trans hid)
+  have hc := congrArg
+    (fun f : Y.stableIntervalStep 0 (⊤ : Fin 2) ⟶
+      (Y.H 0).obj (mk₁ (homOfLE full)) => f ≫ abutmentIso.hom) hr
+  exact (Category.assoc quotientMap
+    (Y.EIsoH (homOfLE full) (-1) 0 1 (by omega) (by omega)).hom abutmentIso.hom).symm.trans
+      (hc.trans (Category.id_comp abutmentIso.hom))
 
 private def unitStep : ↥(Y.stableIntervalStep 0 (⊤ : Fin 2)) := abutmentIso.inv.hom 1
 

@@ -53,18 +53,18 @@ private abbrev S : CohomologicalSpectralSequence C 1 where
 
 private abbrev twice : S ⟶ S where
   hom r hr := 𝟙 (S.page r hr) + 𝟙 (S.page r hr)
-  comm r r' pq h _ := by
+  comm r r' pq h hr := by
     subst r'
-    change HomologicalComplex.homologyMap (𝟙 (S.page r) + 𝟙 (S.page r)) pq ≫
-        (S.iso r (r + 1) pq rfl).hom =
-      (S.iso r (r + 1) pq rfl).hom ≫ (𝟙 _ + 𝟙 _)
+    change HomologicalComplex.homologyMap (𝟙 (S.page r hr) + 𝟙 (S.page r hr)) pq ≫
+        (S.iso r (r + 1) pq rfl hr).hom =
+      (S.iso r (r + 1) pq rfl hr).hom ≫ (𝟙 _ + 𝟙 _)
     simp only [HomologicalComplex.homologyMap_add, HomologicalComplex.homologyMap_id,
       CategoryTheory.Preadditive.add_comp, CategoryTheory.Preadditive.comp_add,
       Category.id_comp, Category.comp_id]
 
 private theorem rowSupport (p q : ℤ) (hq : q ≠ 0) : IsZero ((S.page 1).X (p, q)) := by
   change IsZero (if q = 0 then Z else (0 : C))
-  simpa only [ite_eq_right hq] using (isZero_zero : IsZero (0 : C))
+  simpa only [ite_eq_right hq] using (CategoryTheory.Limits.isZero_zero C)
 
 private abbrev R := S.firstPageRow 0
 
