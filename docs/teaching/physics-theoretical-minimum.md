@@ -91,6 +91,8 @@ Leonard Susskind and Art Friedman, Basic Books, 2017, ISBN 978-0-465-09334-2.
 
 ### General Relativity: The Theoretical Minimum
 
+**General relativity roadmap.** Begin with the [field equation, local conservation, proper time and tidal acceleration](../../blueprint/roadmap/Physics/physical-cosmology/general-relativity-foundations/README.md). Then compare [black-hole solutions](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/README.md), [linearized gravitational waves](../../blueprint/roadmap/Physics/physical-cosmology/plane-gravitational-waves-in-linearized-gravity.md) and [cosmological models](../../blueprint/roadmap/Physics/physical-cosmology/expanding-universe/README.md). The four foundations are planned and explicitly need Lorentzian prerequisites; the links do not give proof credit.
+
 Leonard Susskind and André Cabannes, Basic Books, 2023, ISBN 978-1-5416-0177-2.
 
 | Locator | Content | Where |
@@ -103,7 +105,7 @@ Leonard Susskind and André Cabannes, Basic Books, 2023, ISBN 978-1-5416-0177-2.
 | Lecture 6 | Black holes: the horizon and orbits of light. | new [Photon sphere of a Schwarzschild black hole](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/photon-sphere-of-a-schwarzschild-black-hole.md) |
 | Lecture 7 | Falling through the horizon: near-horizon geometry as a Rindler wedge. | new [Rindler limit near the Schwarzschild horizon](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/rindler-limit-near-the-schwarzschild-horizon.md)<br>follow-up: Finite proper time of radial infall from rest at r_0 to r = 2M and to r = 0 (under `Physics/physical-cosmology/black-holes/`) |
 | Lecture 8 | Black-hole formation; Kruskal coordinates and compactified diagrams. | new [Kruskal–Szekeres coordinates](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/kruskal-szekeres-coordinates.md)<br>context: conformal (Penrose) diagrams left to the Penrose-frontier batch; not duplicated here |
-| Lecture 9 | Einstein's field equations and the energy–momentum tensor. | upstream [Physlib.Cosmology.FLRW.MatterContent](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Cosmology/FLRW/MatterContent.lean) (`continuityEquation_of_friedmann`); conservation for FLRW matter<br>follow-up: Contracted Bianchi identity: the Einstein tensor of a smooth metric is divergence-free (under `Physics/physical-cosmology/`) |
+| Lecture 9 | Einstein's field equations and the energy–momentum tensor. | upstream [Physlib.Cosmology.FLRW.MatterContent](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Cosmology/FLRW/MatterContent.lean) (`continuityEquation_of_friedmann`); conservation for FLRW matter<br>new [contracted Bianchi identity and local stress-energy conservation](../../blueprint/roadmap/Physics/physical-cosmology/general-relativity-foundations/contracted-bianchi-conservation.md) |
 | Lecture 10 | Linearized gravity and gravitational waves. | new [Plane gravitational waves in linearized gravity](../../blueprint/roadmap/Physics/physical-cosmology/plane-gravitational-waves-in-linearized-gravity.md) |
 
 ## Lecture courses
