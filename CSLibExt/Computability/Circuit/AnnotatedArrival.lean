@@ -222,7 +222,10 @@ theorem Circuit.outputArrivals_le_add_mul_outputDepths_of_nonneg_bound {σ : Sig
     a0 D ha0 hinput hD hdelay_le (c.outputs o)
 
 /-- Under the same premises every designated output arrives no later than
-`a0 + D` times the circuit depth. -/
+`a0 + D` times the circuit depth. The depth of an input wire is `0`, and the depth of a gate is
+one plus the maximum of `0` and the depths of its input wires (so a gate with no inputs has depth
+`1`); the depth of a circuit is the largest depth of its designated outputs (`0` if there are
+none). -/
 theorem Circuit.outputArrivals_le_add_mul_depth_of_nonneg_bound {σ : Signature.{v}}
     {inputCount outputCount : Nat} (c : Circuit σ inputCount outputCount)
     (delay : Fin c.size → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
@@ -249,7 +252,10 @@ theorem Circuit.outputArrivals_le_add_mul_outputDepths {σ : Signature.{v}}
     a0 D ha0 hinput hdelay_nonneg hdelay_le (c.outputs o)
 
 /-- Under the same premises every designated output arrives no later than
-`a0 + D` times the circuit depth. -/
+`a0 + D` times the circuit depth. The depth of an input wire is `0`, and the depth of a gate is
+one plus the maximum of `0` and the depths of its input wires (so a gate with no inputs has depth
+`1`); the depth of a circuit is the largest depth of its designated outputs (`0` if there are
+none). -/
 theorem Circuit.outputArrivals_le_add_mul_depth {σ : Signature.{v}}
     {inputCount outputCount : Nat} (c : Circuit σ inputCount outputCount)
     (delay : Fin c.size → ℝ) (inputArrival : Fin inputCount → ℝ) (a0 D : ℝ)
