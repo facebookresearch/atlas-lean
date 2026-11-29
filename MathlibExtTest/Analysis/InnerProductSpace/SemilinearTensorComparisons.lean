@@ -25,7 +25,7 @@ comparisons retain actual nonreal values, including an infinite product index.
 
 @[expose] public section
 
-open scoped TensorProduct ComplexConjugate
+open scoped TensorProduct ComplexConjugate InnerProductSpace
 
 namespace MathlibExtTest.SemilinearTensorComparisons
 
