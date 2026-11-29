@@ -94,20 +94,31 @@ theorem costPolynomial_none_block_linear (c : ι → (∀ j, A j) → ℝ) (i j 
   rw [← (mem_filter.mp hs).2, ← mul_prod_erase univ (fun k => X (Sigma.mk k (s k))) (mem_univ j)]
   ac_rfl
 
-/-- **Expected payoff at a pure profile.** In a finite game with real payoffs, when every player
-plays the point mass at their action in `s`, player `i`'s expected payoff is the table entry
-`c i s`. -/
-theorem expectedPayoff_single (c : ι → (∀ j, A j) → ℝ) (s : ∀ j, A j) (i : ι) :
-    expectedPayoff c (fun j => StdSimplex.single (s j)) i = c i s := by
-  classical
-  unfold expectedPayoff
-  rw [sum_eq_single s]
-  · simp [StdSimplex.weights_single]
-  · intro t _ hts
-    obtain ⟨j, hj⟩ := Function.ne_iff.mp hts
-    rw [prod_eq_zero (mem_univ j), zero_mul]
-    simp [StdSimplex.weights_single, Finsupp.single_eq_of_ne hj]
-  · simp
+/-- **Evaluate the current-profile polynomial at arbitrary weights.** In a finite game with
+real costs, substituting real weights `x` gives the sum over all pure profiles of the cost to
+player `i` times the product of the chosen weights. The weights need not be probabilities. -/
+theorem eval_costPolynomial_none_eq_sum (c : ι → (∀ j, A j) → ℝ) (x : ∀ j, A j → ℝ) (i : ι) :
+    eval (fun v => x v.1 v.2) (costPolynomial c i none) =
+      ∑ s : (∀ j, A j), c i s * ∏ j, x j (s j) := by
+  simp only [costPolynomial, eval_sum, eval_mul, eval_C, eval_prod, eval_X]
+
+open scoped Classical in
+/-- **Evaluate the pure-deviation polynomial at arbitrary weights.** In a finite game with real
+costs, substituting real weights `x` into the polynomial for `i` switching to `a` gives the sum
+over profiles with `s i = a` of the cost to `i` times the product of the chosen weights of the
+other players. There is no sign or normalization condition on `x`. -/
+theorem eval_costPolynomial_some_eq_sum (c : ι → (∀ j, A j) → ℝ) (x : ∀ j, A j → ℝ)
+    (i : ι) (a : A i) : eval (fun v => x v.1 v.2) (costPolynomial c i (some a)) =
+      ∑ s ∈ univ.filter (fun s : (∀ j, A j) => s i = a), c i s * ∏ j ∈ univ.erase i, x j (s j) := by
+  simp only [costPolynomial, eval_sum, eval_mul, eval_C, eval_prod, eval_X]
+
+/-- **An empty action set makes the cost polynomials zero.** In a finite game with real costs,
+if some player's action set `A j` is empty, every current-profile or pure-deviation cost
+polynomial for any selected player is the zero polynomial. -/
+theorem costPolynomial_eq_zero_of_isEmpty (c : ι → (∀ j, A j) → ℝ) (j : ι) [IsEmpty (A j)]
+    (i : ι) (deviation : Option (A i)) : costPolynomial c i deviation = 0 := by
+  let _ : IsEmpty (∀ k, A k) := ⟨fun s => isEmptyElim (s j)⟩
+  cases deviation <;> simp [costPolynomial]
 
 /-- **Evaluate the expected-cost polynomial on a mixed profile.** In a finite game with real
 costs, substituting the weights of the independent standard-simplex strategies `σ` into the
@@ -115,8 +126,8 @@ current-profile polynomial gives the expected value of the numerical costs `c` f
 theorem eval_costPolynomial_none (c : ι → (∀ j, A j) → ℝ) (σ : ∀ j, StdSimplex ℝ (A j))
     (i : ι) : eval (fun v => (σ v.1).weights v.2) (costPolynomial c i none) =
       expectedPayoff c σ i := by
-  simp only [costPolynomial, expectedPayoff, eval_sum, eval_mul, eval_C, eval_prod, eval_X,
-    mul_comm]
+  rw [eval_costPolynomial_none_eq_sum c (fun j a => (σ j).weights a)]
+  exact sum_congr rfl fun s _ => mul_comm (c i s) _
 
 /-- **Evaluate the pure-deviation polynomial on a mixed profile.** In a finite game with real
 costs, substituting the weights of the independent standard-simplex strategies `σ` into the
@@ -126,9 +137,8 @@ theorem eval_costPolynomial_some (c : ι → (∀ j, A j) → ℝ) (σ : ∀ j, 
     (i : ι) (a : A i) : eval (fun v => (σ v.1).weights v.2) (costPolynomial c i (some a)) =
       pureExpectedPayoff c σ i a := by
   classical
-  simp only [costPolynomial, eval_sum, eval_mul, eval_C, eval_prod, eval_X, pureExpectedPayoff,
-    expectedPayoff]
-  rw [sum_filter]
+  rw [eval_costPolynomial_some_eq_sum c (fun j b => (σ j).weights b), sum_filter]
+  simp only [pureExpectedPayoff, expectedPayoff]
   refine sum_congr rfl fun s _ => ?_
   rw [← mul_prod_erase univ (fun j => (Function.update σ i (StdSimplex.single a) j).weights (s j))
     (mem_univ i), Function.update_self]
