@@ -19,7 +19,7 @@ A measurement selection $\mathcal I$ is a set of tests $x_i[k]$ (cost $c_{k,i}$)
 
 $$f_{Pd}(\mathcal Y^g)\ \ge\ \tfrac12\bigl(1-e^{-1}\bigr)f_{Pd}(\mathcal Y^\star)-\Bigl(\frac{B}{c_{\min}}+\frac32\Bigr)\varepsilon,$$
 
-where $\varepsilon$ bounds the error of evaluating $f_{Pd}$ and $c_{\min}$ is the smallest measurement cost; for the A-optimal (trace) criterion the guarantee degrades through submodularity ratios.
+where $\varepsilon \ge 0$ satisfies $|\hat f_{Pd}(\mathcal Y) - f_{Pd}(\mathcal Y)| \le \varepsilon/2$ for every $\mathcal Y$, with $\hat f_{Pd}$ the evaluated approximation of $f_{Pd}$ that the greedy algorithm uses, and $c_{\min}$ is the smallest measurement cost; for the A-optimal (trace) criterion the guarantee degrades through submodularity ratios.
 
 ## Expansion
 
