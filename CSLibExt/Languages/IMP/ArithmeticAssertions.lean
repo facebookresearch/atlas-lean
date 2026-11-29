@@ -33,10 +33,8 @@ namespace Cslib.IMP.ArithmeticLanguage
 with natural-number variable identifiers holds in the integer store `s : Nat → Int` when it is
 true in the standard model $\mathbb{Z}$ with each free variable `x` assigned `s x`. The store is
 arbitrary, and quantified variables range over all integers. The signature has $0$, $1$, $+$,
-$\cdot$, $<$ and logical equality; numerical expressions are terms and Boolean expressions are
-quantifier-free formulas. Mathlib's substitution replaces free variables simultaneously without
-capture: map unchanged variables to themselves. Source: Stephen A. Cook, *Soundness and
-Completeness of an Axiom System for Program Verification*, §2, pp. 71–72 and §3, pp. 72–73. -/
+$\cdot$, $<$ and logical equality. Source: Stephen A. Cook, *Soundness and Completeness of an
+Axiom System for Program Verification*, §2, pp. 71–72 and §3, pp. 72–73. -/
 def Holds (φ : ArithmeticLanguage.Formula Nat) (s : Nat → Int) : Prop :=
   φ.Realize s
 
