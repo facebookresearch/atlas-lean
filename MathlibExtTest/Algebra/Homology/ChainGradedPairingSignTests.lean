@@ -48,18 +48,23 @@ private abbrev rightTerm : (V ⊗ V : C) ⟶ B.X 1 :=
 private lemma detector_inclusion :
     HomologicalComplex.ιTensorObj L R 1 0 1 rfl ≫ detector = unitor := by
   rw [detector, HomologicalComplex.ι_mapBifunctorDesc]
-  simp
+  erw [if_pos (show (1 : ℕ) = 1 ∧ (0 : ℕ) = 0 from ⟨rfl, rfl⟩)]
 
 private lemma right_value : detector.hom (rightTerm.hom pure) = (24 : ℤ) := by
   change detector.hom
     ((HomologicalComplex.ιTensorObj L R 1 0 1 rfl).hom ((𝟙 V ⊗ₘ twice).hom pure)) = 24
   have h := ConcreteCategory.congr_hom detector_inclusion ((𝟙 V ⊗ₘ twice).hom pure)
-  rw [h]
+  erw [h]
   simp [unitor, pure, twice, ModuleCat.tensorHom_tmul]
 
 private lemma signed_boundary : P.pair 1 1 ≫ B.d 2 1 = -rightTerm := by
   have h := P.pair_comp_d_of_eq 1 1 1 rfl
-  simpa [P, L, R, rightTerm, ChainComplex.of_d] using h
+  have hR : R.d 1 0 = twice := by
+    change ChainComplex.of.d (fun _ : ℕ => V)
+      (fun n => if n = 0 then twice else 0) (0 + 1) 0 = twice
+    rw [ChainComplex.of_d, if_pos rfl]
+  erw [hR] at h
+  simpa [P, L, rightTerm] using! h
 
 example : detector.hom (rightTerm.hom pure) = (24 : ℤ) := right_value
 
