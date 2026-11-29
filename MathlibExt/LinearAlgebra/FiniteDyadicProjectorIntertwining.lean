@@ -204,10 +204,10 @@ private theorem orthogonal_of_fin_support (p : ℕ → Module.End k V) (N : ℕ)
   · rw [hsupport i (Nat.lt_of_not_ge hi), zero_mul]
     simp only [ite_self]
 
-/-- Over a commutative ℚ-algebra k, native orthogonal-idempotent families p,q with the
-original support bounds give the same
-off-diagonal vanishing for a map intertwining their dyadically weighted sums. Completeness
-is unnecessary, and the two module carrier universes remain independent. -/
+/-- For modules over a commutative ℚ-algebra k, let p and q be orthogonal idempotent
+families with p i = 0 for i > N and q j = 0 for j > M. If T intertwines their dyadically
+weighted sums, then q j ∘ T ∘ p i = 0 for i ≠ j. The two module carrier universes are
+independent. -/
 theorem dyadicProjectorIntertwiner_cross_zero_of_orthogonalIdempotents
     (p : ℕ → Module.End k V) (q : ℕ → Module.End k W) (N M : ℕ) (T : V →ₗ[k] W)
     (hp : OrthogonalIdempotents p) (hq : OrthogonalIdempotents q)
@@ -219,10 +219,10 @@ theorem dyadicProjectorIntertwiner_cross_zero_of_orthogonalIdempotents
     (fun i j => hp.mul_eq i j) (fun i j => hq.mul_eq i j)
     hpsupport hqsupport hT i j hij
 
-/-- Over a commutative ℚ-algebra k, complete orthogonal-idempotent families on the
-actual finite support intervals,
-together with the original support bounds and weighted intertwining equation, give
-matching-projector naturality at every natural index, including outside either interval. -/
+/-- For modules over a commutative ℚ-algebra k, suppose p on Fin (N + 1) and q on
+Fin (M + 1) are complete orthogonal-idempotent families, with p i = 0 for i > N and
+q j = 0 for j > M. If T intertwines their dyadically weighted sums, then
+T ∘ p i = q i ∘ T for every i : ℕ, including indices outside either support interval. -/
 theorem dyadicProjectorIntertwiner_comp_of_completeOrthogonalIdempotents
     (p : ℕ → Module.End k V) (q : ℕ → Module.End k W) (N M : ℕ) (T : V →ₗ[k] W)
     (hp : CompleteOrthogonalIdempotents (fun i : Fin (N + 1) => p i.val))
