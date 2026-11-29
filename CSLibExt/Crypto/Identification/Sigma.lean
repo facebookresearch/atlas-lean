@@ -97,6 +97,17 @@ structure SigmaProtocol (X W K Cm Ch Z : Type*) where
 
 namespace SigmaProtocol
 
+/-- **Fields of a directly constructed Sigma protocol.** If a protocol is built with relation
+`R`, prover functions `commit` and `respond`, and verifier function `verify`, its four fields
+are respectively `R`, `commit`, `respond`, and `verify`. -/
+theorem mk_fields {X W K Cm Ch Z : Type*} (R : X → W → Prop) (commit : X → W → K → Cm)
+    (respond : X → W → K → Ch → Z) (verify : X → Cm → Ch → Z → Bool) :
+    (SigmaProtocol.mk R commit respond verify).Rel = R ∧
+      (SigmaProtocol.mk R commit respond verify).commit = commit ∧
+      (SigmaProtocol.mk R commit respond verify).respond = respond ∧
+      (SigmaProtocol.mk R commit respond verify).verify = verify :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
 variable {X W K Cm Ch Z : Type*} (P : SigmaProtocol X W K Cm Ch Z)
 
 /-- **Completeness of a Sigma protocol**: for every statement–witness pair in the relation, all
@@ -104,12 +115,27 @@ prover coins and all challenges, the honest transcript is accepted. -/
 def Complete : Prop :=
   ∀ x w, P.Rel x w → ∀ k e, P.verify x (P.commit x w k) e (P.respond x w k e) = true
 
+/-- **Completeness criterion.** A Sigma protocol is complete exactly when, for each related pair
+`(x, w)` and every coin value `k` and challenge `e`, its verifier accepts the commitment
+`P.commit x w k` and response `P.respond x w k e` for `x` and `e`. -/
+theorem complete_iff : P.Complete ↔
+    ∀ x w, P.Rel x w → ∀ k e, P.verify x (P.commit x w k) e (P.respond x w k e) = true :=
+  Iff.rfl
+
 /-- **Special soundness of a Sigma protocol** with extractor `ext`: from two accepting transcripts
 `(a, e, z)` and `(a, e', z')` for `x` with the same commitment and different challenges,
 `ext x a e z e' z'` is a witness for `x`. -/
 def SpecialSound (ext : X → Cm → Ch → Z → Ch → Z → W) : Prop :=
   ∀ x a e z e' z', e ≠ e' → P.verify x a e z = true → P.verify x a e' z' = true →
     P.Rel x (ext x a e z e' z')
+
+/-- **Special soundness criterion.** A Sigma protocol is specially sound with `ext` exactly when
+`ext x a e z e' z'` is a witness for `x` whenever the two transcripts for `x` share commitment
+`a`, have distinct challenges `e, e'`, and both pass the verifier. -/
+theorem specialSound_iff (ext : X → Cm → Ch → Z → Ch → Z → W) : P.SpecialSound ext ↔
+    ∀ x a e z e' z', e ≠ e' → P.verify x a e z = true → P.verify x a e' z' = true →
+      P.Rel x (ext x a e z e' z') :=
+  Iff.rfl
 
 /-- **A witness from two accepting transcripts**: a statement with two accepting transcripts that
 share a commitment and differ in the challenge has a witness. -/
@@ -151,6 +177,14 @@ output `(commit x w k, respond x w k e)`. -/
 noncomputable def challengeTranscript (x : X) (w : W) (e : Ch) : PMF (Cm × Z) :=
   (Cslib.Probability.PMF.uniformOfFintype K).map fun k => (P.commit x w k, P.respond x w k e)
 
+omit [Fintype Ch] [Nonempty Ch] in
+/-- **Law of the honest transcript at a fixed challenge.** For finite nonempty prover coins `K`,
+the commitment and response at `(x, w, e)` have the distribution obtained by sending a uniform
+`k : K` to `(P.commit x w k, P.respond x w k e)`. -/
+theorem challengeTranscript_eq_map (x : X) (w : W) (e : Ch) : P.challengeTranscript x w e =
+    (Cslib.Probability.PMF.uniformOfFintype K).map (fun k => (P.commit x w k, P.respond x w k e)) :=
+  rfl
+
 /-- **Perfect special honest-verifier zero knowledge** with simulator `sim` (Damgård, *On
 Σ-protocols*): the simulator receives the statement and the challenge `e`, and for every
 statement–witness pair in the relation and **every** challenge `e`, the honest
@@ -158,6 +192,14 @@ commitment–response distribution for `e` equals `sim x e`. This is stronger th
 only constrains a uniform challenge; `SpecialHVZK.hvzk` derives `HVZK` from it. -/
 def SpecialHVZK (sim : X → Ch → PMF (Cm × Z)) : Prop :=
   ∀ x w, P.Rel x w → ∀ e, P.challengeTranscript x w e = sim x e
+
+omit [Fintype Ch] [Nonempty Ch] in
+/-- **Perfect special HVZK criterion.** For finite nonempty uniform prover coins, `sim` gives
+perfect special HVZK exactly when the honest commitment–response distribution at every related
+`(x, w)` and every fixed challenge `e` equals `sim x e`. -/
+theorem specialHVZK_iff {sim : X → Ch → PMF (Cm × Z)} : P.SpecialHVZK sim ↔
+    ∀ x w, P.Rel x w → ∀ e, P.challengeTranscript x w e = sim x e :=
+  Iff.rfl
 
 /-- **The uniform-challenge simulator** built from a per-challenge simulator `sim`: draw a uniform
 challenge `e`, then `(a, z) ← sim x e`, and output `(a, e, z)`. -/
