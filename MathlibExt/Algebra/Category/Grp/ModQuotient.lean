@@ -65,13 +65,6 @@ theorem multipleHom_modQuotientMk_exact (A : AddCommGrpCat) (ell : ℕ) :
     Function.Exact (multipleHom A ell) (modQuotientMk A ell) :=
   LinearMap.exact_map_mkQ_range (LinearMap.lsmul ℤ A (ell : ℤ))
 
-/-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
-The projection q_A:A→A/ℓA is surjective: for every quotient coefficient x there exists a∈A with
-q_A(a)=x. -/
-theorem modQuotientMk_surjective (A : AddCommGrpCat) (ell : ℕ) :
-    Function.Surjective (modQuotientMk A ell) :=
-  (LinearMap.range (LinearMap.lsmul ℤ A (ell : ℤ))).mkQ_surjective
-
 /-- The induced quotient map of an additive morphism.
 Mathlib's native `ModN.liftEquiv'` descends the additive map into `ModN B ell`, whose values
 are annihilated by `ell`. On every representative, it sends `[a]` to `[f(a)]`. -/
@@ -101,7 +94,7 @@ noncomputable def modQuotientFunctor (ell : ℕ) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
-    obtain ⟨x, rfl⟩ := modQuotientMk_surjective A ell q
+    obtain ⟨x, rfl⟩ := (LinearMap.range (LinearMap.lsmul ℤ A (ell : ℤ))).mkQ_surjective q
     change modQuotientMap (𝟙 A) ell (modQuotientMk A ell x) = modQuotientMk A ell x
     rw [modQuotientMap_mk]
     rfl
@@ -109,7 +102,7 @@ noncomputable def modQuotientFunctor (ell : ℕ) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
-    obtain ⟨x, rfl⟩ := modQuotientMk_surjective X ell q
+    obtain ⟨x, rfl⟩ := (LinearMap.range (LinearMap.lsmul ℤ X (ell : ℤ))).mkQ_surjective q
     change modQuotientMap (f ≫ g) ell (modQuotientMk X ell x) =
       modQuotientMap g ell (modQuotientMap f ell (modQuotientMk X ell x))
     rw [modQuotientMap_mk, modQuotientMap_mk, modQuotientMap_mk]
@@ -124,7 +117,7 @@ noncomputable instance modQuotientFunctor_additive (ell : ℕ) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
-    obtain ⟨x, rfl⟩ := modQuotientMk_surjective A ell q
+    obtain ⟨x, rfl⟩ := (LinearMap.range (LinearMap.lsmul ℤ A (ell : ℤ))).mkQ_surjective q
     change modQuotientMap (f + g) ell (modQuotientMk A ell x) =
       modQuotientMap f ell (modQuotientMk A ell x) + modQuotientMap g ell (modQuotientMk A ell x)
     rw [modQuotientMap_mk, modQuotientMap_mk, modQuotientMap_mk]
