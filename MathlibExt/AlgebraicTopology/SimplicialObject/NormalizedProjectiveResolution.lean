@@ -102,7 +102,8 @@ private theorem normalizedAugmentation_quasiIso_of_mapped_alternatingAugmentatio
   letI : QuasiIso (N.map (Functor.whiskerRight P.hom F) ≫
       N.map (NormalizedAugmentation.constantMapIso F P.right).hom) := hcomp ▸ hQN
   have hFN : QuasiIso (N.map (Functor.whiskerRight P.hom F)) :=
-    quasiIso_of_comp_right _ _
+    quasiIso_of_comp_right (N.map (Functor.whiskerRight P.hom F))
+      (N.map (NormalizedAugmentation.constantMapIso F P.right).hom)
   have hPN : QuasiIso (NormalizedAugmentation.normalizationMap P) := by
     dsimp only [NormalizedAugmentation.normalizationMap]
     exact (DoldKan.quasiIso_normalizedMap_iff_of_preservesHomology F P.hom).mp hFN
