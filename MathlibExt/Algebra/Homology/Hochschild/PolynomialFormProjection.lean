@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialAntisymmetrization
 public import MathlibExt.Algebra.Homology.Hochschild.DifferentialFormProjection
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 
 /-!
 # The factorial in polynomial differential-form projection
@@ -91,7 +92,7 @@ theorem freeExteriorFormProjection_factorial (n : ℕ) :
     TensorProduct.mk k M (TensorPower k n A) m
   let P : TensorPower k n V →ₗ[k] TensorPower k n A :=
     PiTensorProduct.map (fun _ : Fin n => polynomialGeneratorLinear k σ)
-  let b : (⋀[k]^n V) →ₗ[k] TensorPower k n V := TensorPower.exteriorAntisymmetrization k V n
+  let b : (⋀[k]^n V) →ₗ[k] TensorPower k n V := exteriorPower.toTensorPower k V n
   let G : (⋀[k]^n V) →ₗ[k] TensorPower k n A :=
     AdjacentBar.exteriorAntisymmetrizationAlong k A V (polynomialGeneratorLinear k σ) n
   let qA : (⋀[A]^n Ω) →ₗ[k] M ⊗[A] (⋀[A]^n Ω) :=
@@ -192,10 +193,10 @@ theorem coefficientFormHomologyMap_signed_class
     Symmetric.coefficientDifferentialFormHomologyLinearMap k A M n
       (polynomialAntisymmetricExteriorClass k σ M n x) =
         freeExteriorFormProjection k σ M n x := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   let C : ChainComplex (ModuleCat.{max u v w} k) ℕ := symmetricCoefficientComplex k σ M
   let H : ChainComplex (ModuleCat.{max u v w} k) ℕ := Symmetric.chainComplex k A M
   let D : ChainComplex (ModuleCat.{max u v w} k) ℕ :=
