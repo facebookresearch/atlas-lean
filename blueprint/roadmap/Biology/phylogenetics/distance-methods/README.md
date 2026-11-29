@@ -11,3 +11,4 @@ Tree reconstruction from pairwise distances and its statistical behaviour: neigh
 - [Polyhedral covers of BHV tree space](polyhedral-covers-of-bhv-tree-space/README.md)
 - [Principal geodesic analysis in BHV tree space](principal-geodesic-analysis-in-bhv-tree-space/README.md)
 - [Tree-space geometry near a polytomy](tree-space-geometry-near-a-polytomy/README.md)
+- [Tree reconstruction, rates, and comparisons](tree-reconstruction-rates-and-comparisons/README.md)
