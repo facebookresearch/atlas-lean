@@ -13,7 +13,6 @@ Deterministic models of predation, competition and resource use: predator–prey
 - [Canards in slow–fast predator–prey models](canards-in-slow-fast-predator-prey-models/README.md)
 - [Chemostat with biofilm driven dilution](chemostat-with-biofilm-driven-dilution/README.md)
 - [Competition on stream patch networks](competition-on-stream-patch-networks/README.md)
-- [Dispersal and total population size in two patch models](dispersal-and-total-population-size-in-two-patch-models/README.md)
 - [Dual fear in eco-epidemiological models](dual-fear-in-eco-epidemiological-models/README.md)
 - [Fear, refuge and additional food in predator–prey models](fear-refuge-and-additional-food-in-predator-prey-models/README.md)
 - [Inflation in two-patch periodic sink environments](inflation-in-two-patch-periodic-sink-environments/README.md)

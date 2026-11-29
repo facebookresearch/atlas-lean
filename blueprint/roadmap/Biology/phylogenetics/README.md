@@ -37,5 +37,4 @@ Reconstruction of evolutionary trees from sequence data: substitution models, li
 - [Orchard phylogenetic networks](orchard-phylogenetic-networks/README.md)
 - [Ranked nearest neighbour interchange](ranked-nearest-neighbour-interchange/README.md)
 - [Tree balance indices](tree-balance-indices/README.md)
-- [Phylogenetic networks](phylogenetic-networks/README.md)
 - [Tree shapes, characters and parsimony](tree-shapes-characters-and-parsimony/README.md)
