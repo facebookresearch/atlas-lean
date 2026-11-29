@@ -111,8 +111,9 @@ section Lenglart
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {F : Filtration ℕ m0}
 
-/-- **Lenglart's domination inequality** (discrete time, predictable dominating process). Let `X` be
-adapted and almost surely nonnegative and `A` predictable (`A (k + 1)` is `F k`-measurable), almost
+/-- **Lenglart's domination inequality** (discrete time, predictable dominating process). On a
+probability space, let `X` be adapted and almost surely nonnegative and `A` predictable
+(`A (k + 1)` is `F k`-measurable), almost
 surely nondecreasing, with `A 0 = 0` almost surely, and let every `X k` and `A k` be integrable. If
 `X` is dominated by `A` up to `K`,
 `E X_τ ≤ E A_τ` for every stopping time `τ ≤ K`, then for `ε, η > 0`
@@ -197,7 +198,8 @@ theorem measure_le_sup_le {X A : ℕ → Ω → ℝ} (K : ℕ)
         · exact Or.inl (hω hmem (not_le.1 hAK))
     _ ≤ _ := (measure_union_le _ _).trans (add_le_add hmarkov le_rfl)
 
-/-- **Lenglart's inequality for a Doob compensator.** If `A - X` is a submartingale, `X` is
+/-- **Lenglart's inequality for a Doob compensator.** On a probability space, if `A - X` is a
+submartingale, `X` is
 adapted and almost surely nonnegative with `X 0 = 0` almost surely, `A` is predictable and
 almost surely nondecreasing with `A 0 = 0` almost surely, and every `X k` and `A k` is integrable,
 then for `ε, η > 0`, `P(max_{k ≤ K} X_k ≥ ε) ≤ E[A_K ∧ η] / ε + P(A_K ≥ η)`. The domination
@@ -289,7 +291,8 @@ theorem martingale_sq_sub_predictableQuadraticVariation {M : ℕ → Ω → ℝ}
     simp
 
 /-- **Lenglart's inequality for a martingale and its predictable quadratic variation**
-(maximal form). For a square-integrable martingale `M` with `M 0 = 0` almost surely and
+(maximal form). On a probability space, for a square-integrable martingale `M` with `M 0 = 0`
+almost surely and
 `ε, η > 0`,
 `P(max_{k ≤ K} |M_k| ≥ ε) ≤ η / ε² + P(⟨M⟩_K ≥ η)`. -/
 theorem measure_le_sup_abs_le_of_martingale {M : ℕ → Ω → ℝ} (K : ℕ)
@@ -711,7 +714,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityM
   {d : (n : ℕ) → Ω → Fin n → Bool} {z : (n : ℕ) → Ω → Fin n → ℝ} {dα : ℕ → ℕ → ℝ} {β₀ B : ℝ}
   {K : ℕ → ℕ} {r : ℝ} {s : ℕ → ℕ → ℕ → ℝ → ℝ} {κ Λ : ℝ} {i : ℝ → ℝ} {v : NNReal}
 
-/-- **T145's limit hypotheses from counting-process conditions.** Under `IsCoxCountingProcess`, with
+/-- **T145's limit hypotheses from counting-process conditions.** On a probability space, under
+`IsCoxCountingProcess`, with
 every observed event time `1 ≤ tᵢ ≤ K n` (grid step `k` covers time `k + 1`), Andersen–Gill
 regularity on `[β₀ - r, β₀ + r]` with `r > 0` and `i β₀ = v` gives, for any `Z ~ N(0, v)`: the score
 CLT (`hscore`), the uniform information limit (`hinfo`) and continuity of `i` at `β₀` (`hi`). -/

@@ -1415,8 +1415,8 @@ theorem abs_sum_infoMartIncr_sub_le (h : IsCoxCountingProcess P F t d z dα β�
     _ = L * (1 + totalCompensator (t n ω) (z n ω) (dα n) β₀ K / n) := by
         field_simp
 
-/-- **Uniform convergence of the information martingale on a neighborhood.** For a Cox counting
-process (`IsCoxCountingProcess P F t d z dα β₀ B`) and every `η > 0`,
+/-- **Uniform convergence of the information martingale on a neighborhood.** On a probability
+space, for a Cox counting process (`IsCoxCountingProcess P F t d z dα β₀ B`) and every `η > 0`,
 `P(∃ b ∈ [β₀ - r, β₀ + r], |Mₙ(b)| ≥ η) → 0`, where `Mₙ(b)` is the information increments summed
 over `k < K n` minus the compensator at `K n`, divided by `n`. Lenglart's inequality gives the
 convergence at each point of a finite net of mesh `h`; the Lipschitz bound
