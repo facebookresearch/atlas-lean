@@ -192,8 +192,8 @@ theorem cosetToPair_bijective (N : ℕ) : Function.Bijective (cosetToPair N) := 
     · rw [show bottomRow ((r.out : Gamma0 N) : SL(2, ℤ)) = -p by rw [hb, neg_neg],
         normPair_neg (ne_zero_of_mem_eisensteinPairs hp)]
 
-/-- The formula `Im(g z)^s = |cz + d|^{-2s} Im(z)^s`, written as `oggTerm z s` at the bottom row
-`(c, d)` of `g ∈ SL(2, ℤ)`. -/
+/-- For `z` in the upper half-plane, the formula `Im(g z)^s = |cz + d|^{-2s} Im(z)^s`, written as
+`oggTerm z s` at the bottom row `(c, d)` of `g ∈ SL(2, ℤ)`. -/
 theorem im_smul_cpow (g : SL(2, ℤ)) (z : ℍ) (s : ℂ) :
     (((g • z).im : ℝ) : ℂ) ^ s = oggTerm (z : ℂ) s (bottomRow g) := by
   have hden : UpperHalfPlane.denom (Matrix.SpecialLinearGroup.toGL
@@ -228,7 +228,7 @@ private theorem GammaInf_le_Gamma0 (N : ℕ) : GammaInf ≤ Gamma0 N := fun g hg
   change (g : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 0 at hg
   simp [Gamma0_mem, hg]
 
-/-- `‖Im(w)^s‖ = Im(w)^{Re s}`. -/
+/-- For `w` in the upper half-plane, `‖Im(w)^s‖ = Im(w)^{Re s}`. -/
 theorem enorm_im_cpow (w : ℍ) (s : ℂ) :
     ‖((w.im : ℝ) : ℂ) ^ s‖ₑ = ENNReal.ofReal (w.im ^ s.re) := by
   rw [← ofReal_norm, Complex.norm_cpow_eq_rpow_re_of_pos w.im_pos]
