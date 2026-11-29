@@ -32,8 +32,8 @@ Here, for every `a ≥ 0` and `κ > 0`:
 
 * `inS_besselModel`: `log besselInt a (κ √x) ∈ S_{1/2}` to every order;
 * `besselModel_concave`: its second derivative is `≤ −(κ/8) x^{−3/2}` far out;
-* the same for the shifted colored model `coloredModel r` (`x ↦ x − r/24`), and its consequence
-  `eventually_card_roots_of_coloredModel`.
+* for `r ≥ 1`, the same for the shifted colored model `coloredModel r` (`x ↦ x − r/24`), and (for
+  `r ≥ 1`, `d ≥ 1`) its consequence `eventually_card_roots_of_coloredModel`.
 
 Route. With `s = 1 − t`, `besselInt a z = e^z N₀(z)`,
 `N_j(z) = ∫_0^2 s^j (s(2−s))^a e^{−zs} ds`. Then `N_j' = −N_{j+1}`, so the normalised moments

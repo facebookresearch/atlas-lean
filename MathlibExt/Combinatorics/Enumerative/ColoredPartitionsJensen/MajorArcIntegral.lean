@@ -35,10 +35,9 @@ This file proves, with no hypothesis beyond the stated inequalities:
 * `norm_sSer_sub_iArc_le`: **tails** `‖S(s, m) − I_y(s)‖ ≤ e^{A/(2y)+my} y^{1−s}/(π(s−1))`
   (`s > 1`, `A ≥ 0`, `m > 0`), from `Re(A/τ) = Ay/(y²+θ²) ≤ A/(2y)` off the arc;
 * `iArc_rec`: the **finite-arc recurrence** `m I_y(s) = s I_y(s+1) + A I_y(s+2) + B_y(s)` for every
-real `s`
-  (FTC on `[−y, y]`), `‖B_y(s)‖ ≤ (√2 y)^{−s} e^{A/(2y)+my}/π` (`norm_bArc_le`); the series obeys
-the same
-  recurrence without boundary term (`sSer_rec`, from `bT_rec`);
+  real `s` (FTC on `[−y, y]`), with `‖B_y(s)‖ ≤ (√2 y)^{−s} e^{A/(2y)+my}/π` for `A ≥ 0`
+  (`norm_bArc_le`); for `m > 0`, the series obeys the same recurrence without boundary term
+  (`sSer_rec`, from `bT_rec`);
 * `norm_iArc_sub_sSer_le`, `norm_iArc_sub_sSer_neg_half`: **descent** from two values `s₀, s₀+1 > 1`
   down to `s = −r/2` (`s₀ = ⌊r/2⌋ + 2 − r/2 ∈ {3/2, 2}`), every constant explicit: for `A ≥ 0`,
   `y > 0`, and `m ≥ A + r/2 + 2`, `‖I_y(−r/2) − S(−r/2, m)‖ ≤ e^{A/(2y)+my} P_r(y)/π`;

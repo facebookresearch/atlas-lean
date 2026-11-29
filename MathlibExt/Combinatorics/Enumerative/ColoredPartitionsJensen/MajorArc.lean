@@ -41,7 +41,7 @@ integral over an unbounded line:
   `bH (ν+1) w = −ν bH ν w + w bH (ν−1) w` (`bH_rec`, `w > 0`), vanishes at every natural `ν`
   (`bH_nat`, `w > 0`), and `bH (1/2) w = e^{−2√w}/√Real.pi` (`bH_half`, `w ≥ 0`);
   so `|bH (r/2 + 1) w| ≤ (r+2)! (w+1)^{r+1} e^{−2√w}` (`abs_bH_le`, `w ≥ 1`);
-* `bT_neg_half_eq`: for `w ≥ 0`,
+* `bT_neg_half_eq`: for `w > 0`,
   `bT (−r/2) w = w^{r/2+1} besselInt ((r+1)/2) (2√w) / (M₀ Γ(r/2+2)) + bH (r/2+1) w`.
 
 So for `w = Am ≥ 1`, the major-arc series is the `BesselMain` model

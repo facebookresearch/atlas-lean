@@ -31,9 +31,9 @@ Route:
   `Nat.Partition.hasProd_powerSeriesMk_card_restricted` (pi topology, i.e. coefficientwise);
   the finite products are evaluated by Cauchy products (`HasAbsSum.mul`), their coefficients
   increase to `#(restricted n P)` (`coeff_Phi_mono`), and Tannery's theorem passes to the limit.
-* `hasSum_card_partition`: `P = True` gives `∑ₙ p(n) qⁿ = F(q)`.
-* `hasAbsSum_cnt`: `∑ₙ cnt r n · qⁿ = F(q)^r` (induction on `r`, splitting the first coordinate
-  of the tuple, `sum_antidiagonalTuple_succ`).
+* `hasSum_card_partition`: for `‖q‖ < 1`, `P = True` gives `∑ₙ p(n) qⁿ = F(q)`.
+* `hasAbsSum_cnt`: for `‖q‖ < 1`, `∑ₙ cnt r n · qⁿ = F(q)^r` (induction on `r`, splitting the first
+  coordinate of the tuple, `sum_antidiagonalTuple_succ`).
 * `coef_eq_cnt`: uniqueness of power-series coefficients.
 -/
 
