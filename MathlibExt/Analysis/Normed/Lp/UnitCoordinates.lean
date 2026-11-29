@@ -11,7 +11,7 @@ Author: @toskua
 -/
 module
 
-public import Mathlib.Analysis.Normed.Lp.lpHolder
+public import MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator
 
 /-!
 # Unit-coordinate isometries of square-summable families
@@ -27,20 +27,23 @@ infinite index types are allowed.
 noncomputable section
 namespace MathlibExt.Analysis.Normed.Lp
 open scoped ENNReal
+open MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator
 universe u
 
 /-- For any index type I and β : I → ℂ with ‖β_i‖ = 1 for all i,
 coordinate multiplication x_i ↦ β_i x_i defines a continuous complex-linear
-map on the square-summable space ℓ²(I,ℂ). -/
-def unitCoordinateMap {I : Type u} (beta : I → ℂ) (hunit : ∀ i, ‖beta i‖ = 1) :
+map on the square-summable space ℓ²(I,ℂ). This is the existing bounded
+`LpDiagonalOperator.diagonalCLM`, using the bound one even when I is empty. -/
+noncomputable abbrev unitCoordinateMap {I : Type u} (beta : I → ℂ)
+    (hunit : ∀ i, ‖beta i‖ = 1) :
     lp (fun _ : I => ℂ) 2 →L[ℂ] lp (fun _ : I => ℂ) 2 :=
-  lp.mapCLM 2 (fun i => beta i • ContinuousLinearMap.id ℂ ℂ) (by norm_num : (0 : ℝ) ≤ 1)
-    (fun i => by simpa only [norm_smul, ContinuousLinearMap.norm_id, mul_one] using (hunit i).le)
+  diagonalCLM beta ⟨1, fun i => (hunit i).le⟩
 
 /-- Let I be any index type and β : I → ℂ have norm-one values.
 For x ∈ ℓ²(I,ℂ) and i : I, (unitCoordinateMap β x)_i = β_i x_i. -/
 theorem unitCoordinateMap_apply {I : Type u} (beta : I → ℂ) (hunit : ∀ i, ‖beta i‖ = 1)
-    (x : lp (fun _ : I => ℂ) 2) (i : I) : unitCoordinateMap beta hunit x i = beta i * x i := rfl
+    (x : lp (fun _ : I => ℂ) 2) (i : I) : unitCoordinateMap beta hunit x i = beta i * x i :=
+  diagonalCLM_apply beta ⟨1, fun j => (hunit j).le⟩ x i
 
 /-- For any index type I and β : I → ℂ with ‖β_i‖ = 1 for every i,
 each β_i is nonzero. -/
@@ -98,8 +101,9 @@ coordinate multiplication by β is a complex-linear isometric equivalence
 of ℓ²(I,ℂ), with inverse multiplication by the reciprocal family. -/
 def unitCoordinateEquiv {I : Type u} (beta : I → ℂ) (hunit : ∀ i, ‖beta i‖ = 1) :
     lp (fun _ : I => ℂ) 2 ≃ₗᵢ[ℂ] lp (fun _ : I => ℂ) 2 where
-  toFun := unitCoordinateMap beta hunit
-  invFun := unitCoordinateMap (fun i => (beta i)⁻¹) (inverseUnitCoordinates beta hunit)
+  toFun := diagonalCLM beta ⟨1, fun i => (hunit i).le⟩
+  invFun := diagonalCLM (fun i => (beta i)⁻¹)
+    ⟨1, fun i => (inverseUnitCoordinates beta hunit i).le⟩
   left_inv := unitCoordinateMap_left_inv beta hunit
   right_inv := unitCoordinateMap_right_inv beta hunit
   map_add' := (unitCoordinateMap beta hunit).map_add
@@ -109,12 +113,15 @@ def unitCoordinateEquiv {I : Type u} (beta : I → ℂ) (hunit : ∀ i, ‖beta 
 /-- For any index type I, norm-one family β : I → ℂ, x ∈ ℓ²(I,ℂ)
 and i : I, the forward isometric equivalence has coordinate β_i x_i. -/
 theorem unitCoordinateEquiv_apply {I : Type u} (beta : I → ℂ) (hunit : ∀ i, ‖beta i‖ = 1)
-    (x : lp (fun _ : I => ℂ) 2) (i : I) : unitCoordinateEquiv beta hunit x i = beta i * x i := rfl
+    (x : lp (fun _ : I => ℂ) 2) (i : I) : unitCoordinateEquiv beta hunit x i = beta i * x i :=
+  diagonalCLM_apply beta ⟨1, fun j => (hunit j).le⟩ x i
 
 /-- For any index type I, norm-one family β : I → ℂ, x ∈ ℓ²(I,ℂ)
 and i : I, the inverse isometric equivalence has coordinate β_i⁻¹ x_i. -/
 theorem unitCoordinateEquiv_symm_apply {I : Type u} (beta : I → ℂ) (hunit : ∀ i, ‖beta i‖ = 1)
     (x : lp (fun _ : I => ℂ) 2) (i : I) :
-    (unitCoordinateEquiv beta hunit).symm x i = (beta i)⁻¹ * x i := rfl
+    (unitCoordinateEquiv beta hunit).symm x i = (beta i)⁻¹ * x i :=
+  diagonalCLM_apply (fun j => (beta j)⁻¹)
+    ⟨1, fun j => (inverseUnitCoordinates beta hunit j).le⟩ x i
 
 end MathlibExt.Analysis.Normed.Lp
