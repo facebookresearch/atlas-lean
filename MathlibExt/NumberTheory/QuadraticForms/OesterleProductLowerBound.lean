@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.QuadraticForms.GenusTwoRank
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # A lower bound for Oesterlé's product
@@ -157,8 +157,8 @@ $P(|D|)$ be the set of primes dividing $|D|$ other than the largest one, and let
 largest integer $k$ with $2^k \mid h(D)$, where $h(D)$ is the Gauss class number. Then
 $$\vartheta(|D|) = \prod_{p \in P(|D|)} \left(1 - \frac{\lfloor 2\sqrt p \rfloor}{p + 1}\right)
   \ge \frac16\, 2^{-v_2(h(D))}.$$
-Here $P(|D|)$ is `|D|.primeFactors` with its largest element `|D|.primeFactors.sup id` erased,
-$2^{-v_2(h(D))}$ is written $(1/2)^{v_2(h(D))}$ and $v_2(h(D))$ is
+Here $P(|D|)$ is `D.natAbs.primeFactors` with its largest element `D.natAbs.primeFactors.sup id`
+erased, $2^{-v_2(h(D))}$ is written $(1/2)^{v_2(h(D))}$ and $v_2(h(D))$ is
 `padicValNat 2 (gaussClassNumber D)`.
 
 The proof: $P(|D|)$ has $\omega(D) - 1 \le v_2(h(D))$ elements by genus theory
