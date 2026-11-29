@@ -16,11 +16,11 @@ import Mathlib.Tactic.NormNum
 and the mean at concrete parameters, the empty site at time `0`, and a family of three clones
 for which the hypotheses of the main theorem hold (non-vacuity). -/
 
-namespace MathlibExtTest.Biology.CancerGenomics.ConsecutiveSeeding
+namespace DomainsTest.Biology.CancerGenomics.ConsecutiveSeeding
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
-open MathlibExt.Biology.CancerGenomics.ConsecutiveSeeding
+open Domains.Biology.CancerGenomics.ConsecutiveSeeding
 
 /-- At time `0` the success probability is `1`: the site is empty. -/
 example : successProb 2 1 0 = 1 := by
@@ -71,4 +71,4 @@ example : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (T : Fin 3 �
     hind).2 0).2.1 i 0
   simpa using this
 
-end MathlibExtTest.Biology.CancerGenomics.ConsecutiveSeeding
+end DomainsTest.Biology.CancerGenomics.ConsecutiveSeeding

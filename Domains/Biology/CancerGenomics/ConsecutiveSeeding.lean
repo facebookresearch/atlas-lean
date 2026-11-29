@@ -13,9 +13,8 @@ public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
 public import Mathlib.Probability.ProductMeasure
+import MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocals
 import MathlibExt.Probability.Distributions.NegativeBinomial
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -54,7 +53,8 @@ model exists for all rates `λ_i > 0` and `b, d ≥ 0` (`exists_isClonalSeeding`
 (`LinearBirthDeath.hasSum_prob_mul_pow_of_ne`) give
 `E z^{y(t)} = (q / (1 - (1 - q) z))^{λ / b}` (`IsClonalSeeding.pgf_cloneSize`), the generating
 function of the negative binomial law (`hasSum_negBinomialPMF_mul_pow`); a law on `ℕ` is
-determined by its generating function on `(0, 1)` (isolated zeros of analytic functions).
+determined by its generating function on `(0, 1)` (`coeff_eq_of_tsum_eq_on_inv_nat_add_two` in
+`MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocals`).
 
 ## Main definitions
 
@@ -90,9 +90,11 @@ open scoped NNReal ENNReal Nat
 
 universe u
 
-namespace MathlibExt.Biology.CancerGenomics.ConsecutiveSeeding
+namespace Domains.Biology.CancerGenomics.ConsecutiveSeeding
 
 open MathlibExt.Probability ProbabilityTheory.PoissonProcess
+open MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted
+  (coeff_eq_of_tsum_eq_on_inv_nat_add_two)
 
 /-! ### The generating function of a seeded lineage -/
 
@@ -121,7 +123,8 @@ private lemma lineageDenom_pos {b d u z : ℝ} (hdb : d < b) (hb : 0 < b) (hu : 
 private lemma hasSum_prob_mul_pow_lineagePGF {b d u z : ℝ} (hd : 0 ≤ d) (hdb : d < b)
     (hu : 0 ≤ u) (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
     HasSum (fun m : ℕ ↦ LinearBirthDeath.prob b d u m * z ^ m) (lineagePGF b d u z) :=
-  LinearBirthDeath.hasSum_prob_mul_pow_of_ne (by linarith) hd hu hdb.ne' hz0 hz1
+  LinearBirthDeath.hasSum_prob_mul_pow_of_ne (by linarith) hd hu hdb.ne'
+    (abs_le.2 ⟨by linarith, hz1⟩)
 
 /-- `1 - E z^{X(u)}` integrates in closed form: `∫_0^t (1 - lineagePGF b d u z) du =
 log (lineageDenom b d t z / (b - d)) / b`. -/
@@ -191,7 +194,7 @@ private lemma tsum_prod_fin (n : ℕ) (f : Fin n → ℕ → ℝ≥0∞) :
     simp only [Fin.consEquiv, Equiv.coe_fn_mk, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
     simp_rw [ENNReal.tsum_mul_left, ih (fun j ↦ f j.succ), ENNReal.tsum_mul_right]
 
-/-! ### Negative binomial generating function and uniqueness -/
+/-! ### The success probability and the mean -/
 
 /-- The formula `q(t) = ρ / (ρ + e^{r t} - 1)` with `ρ = 1 - d / b` and `r = b - d`. For
 `0 ≤ d < b` and `t ≥ 0` it lies in `(0, 1]` and is the success probability of the negative
@@ -283,54 +286,6 @@ theorem hasDerivAt_meanSize {lam b d : ℝ} (hdb : d < b) (hb : 0 < b) (s : ℝ)
   simp only [mul_one]
   field_simp
   ring
-
-/-- **A law on `ℕ` is determined by its generating function on `(0, 1)`.** If two sequences
-bounded in absolute value by `1` have equal power series on `(0, 1)`, they are equal. -/
-private theorem eq_of_tsum_mul_pow_eq {p q : ℕ → ℝ} (hp : ∀ m, |p m| ≤ 1) (hq : ∀ m, |q m| ≤ 1)
-    (h : ∀ z ∈ Ioo (0 : ℝ) 1, ∑' m, p m * z ^ m = ∑' m, q m * z ^ m) : p = q := by
-  set c : ℕ → ℝ := p - q with hc
-  have hcb : ∀ n, ‖c n‖ ≤ 2 := fun n ↦ by
-    simp only [hc, Pi.sub_apply, Real.norm_eq_abs]
-    calc |p n - q n| ≤ |p n| + |q n| := abs_sub _ _
-      _ ≤ 2 := by linarith [hp n, hq n]
-  set F := FormalMultilinearSeries.ofScalars ℝ c with hF
-  have hrad : ((1 / 2 : ℝ≥0) : ℝ≥0∞) ≤ F.radius := by
-    refine F.le_radius_of_bound 2 fun n ↦ ?_
-    rw [hF, FormalMultilinearSeries.ofScalars_norm]
-    calc ‖c n‖ * (((1 / 2 : ℝ≥0)) : ℝ) ^ n ≤ 2 * 1 := by
-          apply mul_le_mul (hcb n) _ (by positivity) (by norm_num)
-          apply pow_le_one₀ (by positivity)
-          norm_num
-      _ = 2 := by ring
-  have hpos : 0 < F.radius := lt_of_lt_of_le (by norm_num) hrad
-  have hser := F.hasFPowerSeriesOnBall hpos
-  have hsum : ∀ z ∈ Ioo (0 : ℝ) (1 / 2), F.sum z = 0 := by
-    intro z hz
-    have hz1 : z < 1 := by linarith [hz.2]
-    have hsp : Summable fun m ↦ p m * z ^ m := by
-      refine Summable.of_norm_bounded (g := fun m ↦ z ^ m)
-        (summable_geometric_of_lt_one hz.1.le hz1) fun m ↦ ?_
-      rw [norm_mul, norm_pow, Real.norm_of_nonneg hz.1.le, Real.norm_eq_abs]
-      exact mul_le_of_le_one_left (pow_nonneg hz.1.le m) (hp m)
-    have hsq : Summable fun m ↦ q m * z ^ m := by
-      refine Summable.of_norm_bounded (g := fun m ↦ z ^ m)
-        (summable_geometric_of_lt_one hz.1.le hz1) fun m ↦ ?_
-      rw [norm_mul, norm_pow, Real.norm_of_nonneg hz.1.le, Real.norm_eq_abs]
-      exact mul_le_of_le_one_left (pow_nonneg hz.1.le m) (hq m)
-    have := FormalMultilinearSeries.ofScalars_sum_eq (E := ℝ) c z
-    rw [FormalMultilinearSeries.ofScalarsSum] at this
-    rw [hF, this]
-    simp only [hc, Pi.sub_apply, smul_eq_mul, sub_mul]
-    rw [hsp.tsum_sub hsq, h z ⟨hz.1, hz1⟩, sub_self]
-  have hfreq : ∃ᶠ z in 𝓝[≠] (0 : ℝ), F.sum z = 0 := by
-    have hev : ∀ᶠ z in 𝓝[>] (0 : ℝ), F.sum z = 0 := by
-      filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 2 by norm_num)] with z hz
-      exact hsum z hz
-    exact hev.frequently.filter_mono (nhdsWithin_mono _ fun x hx ↦ ne_of_gt hx)
-  have hzero := hser.analyticAt.frequently_zero_iff_eventually_zero.1 hfreq
-  have hF0 : F = 0 := hser.hasFPowerSeriesAt.eq_zero_of_eventually hzero
-  rw [hF, FormalMultilinearSeries.ofScalars_series_eq_zero] at hF0
-  exact sub_eq_zero.1 hF0
 
 private lemma intervalIntegrable_lineagePGF {b d z t : ℝ} (hdb : d < b) (hb : 0 < b) (hz1 : z ≤ 1)
     (ht : 0 ≤ t) : IntervalIntegrable (fun u ↦ lineagePGF b d u z) volume 0 t := by
@@ -597,22 +552,31 @@ theorem measureReal_cloneSize (h : IsClonalSeeding P lam b d T X) (hlam : 0 < la
   suffices p = nb from congr_fun this m
   have hp0 : ∀ m, 0 ≤ p m := fun m ↦ measureReal_nonneg
   have hnb0 : ∀ m, 0 ≤ nb m := negBinomialPMF_nonneg hk hq.le hq1
-  apply eq_of_tsum_mul_pow_eq
-  · intro m
+  have hp1 : ∀ m, |p m| ≤ 1 := fun m ↦ by
     rw [abs_of_nonneg (hp0 m)]
     exact measureReal_le_one
-  · intro m
+  have hnb1 : ∀ m, |nb m| ≤ 1 := fun m ↦ by
     rw [abs_of_nonneg (hnb0 m)]
     exact le_hasSum (hasSum_negBinomialPMF hk hq hq1) m fun j _ ↦ hnb0 j
-  · intro z hz
-    have hz0 := hz.1.le
-    have hzabs : |z| ≤ 1 := by rw [abs_of_nonneg hz0]; exact hz.2.le
-    have hpgf := h.pgf_cloneSize hlam hd hdb hz0 hz.2.le t
-    rw [pgf_eq_tsum _ P hY hzabs,
-      ← (hasSum_negBinomialPMF_mul_pow (r := (lam : ℝ) / b) hq hq1 hzabs).tsum_eq] at hpgf
-    calc ∑' m, p m * z ^ m = ∑' m, z ^ m * P.real {ω | cloneSize T X t ω = m} :=
-          tsum_congr fun m ↦ mul_comm _ _
-      _ = ∑' m, nb m * z ^ m := hpgf
+  have hsum : ∀ c : ℕ → ℝ, (∀ m, |c m| ≤ 1) → ∀ x : ℝ, |x| < 1 →
+      Summable fun m ↦ c m * x ^ m := fun c hc x hx ↦
+    Summable.of_norm_bounded (g := fun m ↦ |x| ^ m)
+      (summable_geometric_of_lt_one (abs_nonneg x) hx) fun m ↦ by
+        rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs]
+        exact mul_le_of_le_one_left (pow_nonneg (abs_nonneg x) m) (hc m)
+  funext m
+  refine coeff_eq_of_tsum_eq_on_inv_nat_add_two p nb (hsum p hp1) (hsum nb hnb1) (fun n ↦ ?_) m
+  have hz : (1 : ℝ) / (n + 2) ∈ Ioo (0 : ℝ) 1 :=
+    ⟨by positivity, by rw [div_lt_one (by positivity)]; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]⟩
+  generalize (1 : ℝ) / (n + 2) = z at hz ⊢
+  have hz0 := hz.1.le
+  have hzabs : |z| ≤ 1 := by rw [abs_of_nonneg hz0]; exact hz.2.le
+  have hpgf := h.pgf_cloneSize hlam hd hdb hz0 hz.2.le t
+  rw [pgf_eq_tsum _ P hY hzabs,
+    ← (hasSum_negBinomialPMF_mul_pow (r := (lam : ℝ) / b) hq hq1 hzabs).tsum_eq] at hpgf
+  calc ∑' m, p m * z ^ m = ∑' m, z ^ m * P.real {ω | cloneSize T X t ω = m} :=
+        tsum_congr fun m ↦ mul_comm _ _
+    _ = ∑' m, nb m * z ^ m := hpgf
 
 private lemma meanSize_nonneg {lam b d t : ℝ} (hlam : 0 ≤ lam) (hdb : d < b) (hb : 0 < b)
     (ht : 0 ≤ t) : 0 ≤ meanSize lam b d t := by
@@ -1123,4 +1087,4 @@ theorem exists_isClonalSeeding {ι : Type u} (lam : ι → ℝ≥0) (hlam : ∀ 
 
 end Model
 
-end MathlibExt.Biology.CancerGenomics.ConsecutiveSeeding
+end Domains.Biology.CancerGenomics.ConsecutiveSeeding

@@ -56,7 +56,7 @@ rate `r`: the `n`-th arrival happens at `S n = T 0 + ⋯ + T (n - 1)` and `N t =
 * `IsPoissonProcess.thinning`: keeping each point independently with probability `p` turns a
   Poisson process of rate `r` into a Poisson process of rate `p r`.
 * `PoissonProcess.setLIntegral_prod_arrivalTime`: the generating functional of the arrival times,
-  `E[1{N t = n} ∏_{j ≤ n} g (S j)] = e^{-r t} r^n (∫_0^t g)^n / n!` for continuous `g ≥ 0`.
+  `E[1{N t = n} ∏_{j = 1}^{n} g (S j)] = e^{-r t} r^n (∫_0^t g)^n / n!` for continuous `g ≥ 0`.
 
 ## Implementation notes
 
@@ -1517,7 +1517,7 @@ theorem isPoissonProcess_count {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < 
 /-! ### The generating functional of the arrival times
 
 Integrating out the interarrival times one at a time, as above, gives for continuous `g ≥ 0` the
-expectation of `∏_{j ≤ n} g(S_j)` on the event that exactly `n` arrivals fall in `[0, t]`. -/
+expectation of `∏_{j = 1}^{n} g(S_j)` on the event that exactly `n` arrivals fall in `[0, t]`. -/
 
 /-- The partial sum `x 0 + ⋯ + x (n - 1)`: the `n`-th arrival time of the interarrival
 sequence `x`. -/
@@ -1688,7 +1688,7 @@ private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ}
       ENNReal.ofReal_zero]
 
 /-- The generating functional on the canonical space of interarrival sequences: for continuous
-`h ≥ 0`, `E[1{S n ≤ t < S (n + 1)} ∏_{j ≤ n} h(a + S_j)]` is
+`h ≥ 0`, `E[1{S n ≤ t < S (n + 1)} ∏_{j = 1}^{n} h(a + S_j)]` is
 `e^{-r t} r^n (∫_a^{a+t} h)^n / n!` for `t ≥ 0` and `0` for `t < 0`, where the gap event is empty
 as the interarrival times are nonnegative almost surely. The gap event is identified with the
 count event `N t = n` only for `t ≥ 0` (`count_ae_eq_gap`). -/
