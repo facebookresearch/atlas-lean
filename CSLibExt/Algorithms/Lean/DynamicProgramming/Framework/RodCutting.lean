@@ -55,4 +55,33 @@ def dpProblem [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
             exact ⟨i, trivial, Fin.ext (by simp)⟩)
   cost j := j.val
 
+abbrev table [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
+    Fin (n + 1) → α :=
+  fun j => (extendedBottomUpCutRod prices).ret.1[j.val]
+
+/-- The table entry for the empty rod is zero. -/
+theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
+    (prices : Vector α n) : table prices 0 = 0 := by
+  obtain ⟨c, hc⟩ := (extendedBottomUpCutRod_correct prices 0 (Nat.zero_le n)).1
+  have h0 : (0 : Fin (n + 1)).val = 0 := by simp
+  simp only [table, h0]
+  exact hc.symm.trans (compositionRevenue_zero prices c)
+
+/-- Every first-cut candidate is attained by a composition, so the
+table bounds every candidate. -/
+theorem candidate_le_table [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
+    (prices : Vector α n) (j : Fin (n + 1)) (i : Fin j.val) :
+    prices[i.val]'(by omega) + table prices ⟨j.val - (i.val + 1), by omega⟩
+      ≤ table prices j := by
+  have hcast : (i.val + 1) + (j.val - (i.val + 1)) = j.val := by omega
+  obtain ⟨c, hc⟩ :=
+    (extendedBottomUpCutRod_correct prices (j.val - (i.val + 1)) (by omega)).1
+  dsimp only at hc
+  have hub := (extendedBottomUpCutRod_correct prices j.val (by omega)).2
+  have hle := hub (Set.mem_range_self
+    (((Composition.single (i.val + 1) (by omega)).append c).cast hcast))
+  rw [compositionRevenue_cast, compositionRevenue_append, compositionRevenue_single,
+    hc] at hle
+  simpa only [table, Nat.add_sub_cancel] using hle
+
 end Cslib.Algorithms.Lean.RodCutting
