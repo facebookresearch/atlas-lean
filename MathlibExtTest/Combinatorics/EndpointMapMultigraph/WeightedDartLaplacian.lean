@@ -20,5 +20,7 @@ open EndpointMapMultigraph
 
 #check @laplacian_dart_apply
 #check @laplacian_dart_eq_diagonal_sub
+#check @posSemidef_laplacian_dart
+#check @laplacian_dart_mulVec_eq_zero_iff
 
 end EndpointMapMultigraphWeightedDartLaplacianTest
