@@ -20,8 +20,8 @@ public section
 
 Over a finite field of size $q$ with an additive identification with $b$ binary coordinates,
 concatenate the Reed–Solomon code on the nonzero field elements with the Wozencraft encoders
-indexed by those same elements. The binary length is $2b(q-1)$; for $K \le q-1$ there are
-$q^K = 2^{bK}$ words. The inner encoder is fixed by each evaluation point.
+indexed by those same elements. For outer dimension $K \le q-1$ the binary length is $2b(q-1)$
+and the code has $q^K = 2^{bK}$ words. The inner encoder is fixed by each evaluation point.
 
 ## References
 
@@ -60,26 +60,26 @@ private theorem concat_injective [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) :
     u, Equiv.apply_symm_apply] using hj
 
 /-- **Binary Justesen code.** Given a finite field $F$, an additive bijection
-$\varphi : F \simeq \mathbb{F}_2^b$, and a natural number $K$, the code consists of the
-concatenations, over $u \in F^\times$, of the Wozencraft blocks
+$\varphi : F \simeq \mathbb{F}_2^b$, and an outer dimension $K \le |F|-1$, the code consists
+of the concatenations, over $u \in F^\times$, of the Wozencraft blocks
 $(\varphi(p(u)),\varphi(up(u)))$ for polynomials $p$ of degree strictly less than $K$.
 The outer code is `ReedSolomon.code` evaluated at all nonzero field elements. The bit indices
 are a nonzero field element and a position in its $2b$-bit block. The inner map at $u$ is fixed
 by $u$, rather than selected by a search. At $K=0$, only the zero polynomial contributes.
 
-See *Essential Coding Theory*, §10.3.1, specialized to binary; the definition also allows the
-endpoint dimensions $K=0$ and $K=|F|-1$, and uses the same degree bound even beyond $|F|-1$. -/
-noncomputable def code [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) (K : ℕ) :
-    LinearCode (ZMod 2) (Fˣ × Fin (b + b)) :=
+See *Essential Coding Theory*, §10.3.1, specialized to binary; this includes both endpoint
+dimensions $K=0$ and $K=|F|-1$. -/
+noncomputable def code [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) (K : ℕ)
+    (_hK : K ≤ Nat.card F - 1) : LinearCode (ZMod 2) (Fˣ × Fin (b + b)) :=
   AddSubgroup.toZModSubmodule 2 ((ReedSolomon.code (evalPoints F) K).toAddSubgroup.map (concat φ))
 
-/-- **Membership in the binary Justesen code.** For a finite field additively identified with
-$b$ binary coordinates and any natural $K$, a binary word belongs to the code exactly when some
-polynomial of degree less than $K$ gives each of its blocks by Wozencraft encoding its value at
-that nonzero evaluation point. -/
+/-- **Membership in the binary Justesen code.** For a finite field $F$ additively identified
+with $b$ binary coordinates and an outer dimension $K \le |F|-1$, a binary word belongs to the
+code exactly when some polynomial of degree less than $K$ gives each of its blocks by
+Wozencraft encoding its value at that nonzero evaluation point. -/
 theorem mem_code_iff [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) {K : ℕ}
-    {w : Fˣ × Fin (b + b) → ZMod 2} :
-    w ∈ code φ K ↔ ∃ p : F[X], p.degree < K ∧
+    (hK : K ≤ Nat.card F - 1) {w : Fˣ × Fin (b + b) → ZMod 2} :
+    w ∈ code φ K hK ↔ ∃ p : F[X], p.degree < K ∧
       ∀ u j, w (u, j) = wozencraftEncode φ u (p.eval (u : F)) j := by
   simp only [code, AddSubgroup.mem_toZModSubmodule, AddSubgroup.mem_map,
     Submodule.mem_toAddSubgroup, ReedSolomon.mem_code]
@@ -102,14 +102,14 @@ theorem length (F : Type*) [Field F] [Finite F] (b : ℕ) :
 size $q$, an additive identification with $b$ binary coordinates, and $K \le q-1$, the code has
 $q^K$ words. -/
 theorem card_code [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) {K : ℕ}
-    (hK : K ≤ Nat.card F - 1) : Nat.card (code φ K) = Nat.card F ^ K := by
+    (hK : K ≤ Nat.card F - 1) : Nat.card (code φ K hK) = Nat.card F ^ K := by
   let C := ReedSolomon.code (evalPoints F) K
   have heval : Function.Injective (evalPoints F) :=
     Units.val_injective.comp (Finite.equivFin Fˣ).symm.injective
   have hdim : Module.finrank F C = K :=
     ReedSolomon.finrank_code heval (Nat.card_units (α := F) ▸ hK)
   calc
-    Nat.card (code φ K) = Nat.card C :=
+    Nat.card (code φ K hK) = Nat.card C :=
       (Nat.card_congr
         (C.toAddSubgroup.equivMapOfInjective (concat φ) (concat_injective φ)).toEquiv).symm
     _ = Nat.card F ^ K := by rw [Module.natCard_eq_pow_finrank (K := F), hdim]
@@ -117,7 +117,7 @@ theorem card_code [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) {K : ℕ}
 /-- **Size of the binary Justesen code in bits.** For a finite field $F$ additively identified
 with $b$ binary coordinates and $K \le |F|-1$, there are $2^{bK}$ codewords. -/
 theorem card_code_binary [Finite F] (φ : F ≃+ (Fin b → ZMod 2)) {K : ℕ}
-    (hK : K ≤ Nat.card F - 1) : Nat.card (code φ K) = 2 ^ (b * K) := by
+    (hK : K ≤ Nat.card F - 1) : Nat.card (code φ K hK) = 2 ^ (b * K) := by
   rw [card_code φ hK, Nat.card_congr φ.toEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_fin, pow_mul]
 
 end Cslib.CodingTheory.Justesen
