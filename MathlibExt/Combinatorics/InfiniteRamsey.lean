@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Finite.Basic
+public import MathlibExt.SetTheory.InfinitaryCombinatorics.PartitionCalculus
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Order.Monotone.Basic
 
@@ -23,63 +23,28 @@ that point to a subset of the previous arity always gives the same color.
 
 namespace MetaMathlibExt
 
-/-- The infinite Ramsey theorem: for a positive `k`, every finite coloring of the `k`-element
-subsets of an infinite set `X` is constant on the `k`-element subsets of some infinite `Y ⊆ X`.
-
-See R. Diestel, *Graph Theory*, 5th ed., Springer, 2017, §9.1, Theorem 9.1.2. -/
+/-- For a coloring of all finite subsets with a finite palette and any infinite set `X`,
+there is an infinite `Y ⊆ X` on which all `k`-element subsets have the same color. At `k = 0`,
+the only such finite subset is `∅`, so `Y = X` works. The positive-arity case is the infinite
+Ramsey theorem (R. Diestel, *Graph Theory*, 5th ed., Springer, 2017, §9.1, Theorem 9.1.2). -/
 public theorem infinite_ramsey {α ι : Type*} [Finite ι] {X : Set α} (hX : X.Infinite)
-    {k : ℕ} (hk : 0 < k) (χ : {s : Finset α // s.card = k ∧ (↑s : Set α) ⊆ X} → ι) :
-    ∃ Y : Set α, Y ⊆ X ∧ Y.Infinite ∧ ∃ c : ι, ∀ s, (↑s.1 : Set α) ⊆ Y → χ s = c := by
+    (k : ℕ) (χ : Finset α → ι) :
+    ∃ Y ⊆ X, Y.Infinite ∧ ∃ c, IsHomogeneousFor k χ Y c := by
   classical
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-  clear hk
-  induction n generalizing X with
+  induction k generalizing X χ with
   | zero =>
-    -- In arity one, apply the infinite pigeonhole principle to the singleton colors.
-    have := hX.to_subtype
-    let f (x : X) : ι := χ ⟨{x.val}, Finset.card_singleton _, by simp⟩
-    obtain ⟨c, hc⟩ := Finite.exists_infinite_fiber f
-    let I : Set X := f ⁻¹' {c}
-    have hI : I.Infinite := Set.infinite_coe_iff.mp hc
-    refine ⟨Subtype.val '' I, ?_, hI.image Subtype.val_injective.injOn, c, ?_⟩
-    · rintro _ ⟨x, _, rfl⟩
-      exact x.property
-    · intro s hs
-      obtain ⟨x, hx⟩ := Finset.card_eq_one.mp s.property.1
-      have hxs : x ∈ s.val := by simp [hx]
-      obtain ⟨y, hy, hyx⟩ := hs hxs
-      calc
-        χ s = f y := congrArg χ (Subtype.ext (by
-          change s.val = {y.val}
-          rw [hx, hyx]))
-        _ = c := hy
-  | succ n ih =>
+    refine ⟨X, Set.Subset.rfl, hX, χ ∅, ?_⟩
+    intro s hs _
+    rw [Finset.card_eq_zero.mp hs]
+  | succ k ih =>
     let State := {U : Set α // U.Infinite ∧ U ⊆ X}
     have step (U : State) :
         ∃ x ∈ U.val, ∃ V : State, V.val ⊆ U.val \ {x} ∧ ∃ c : ι,
-          ∀ s : {s : Finset α // s.card = (n + 1) + 1 ∧ (↑s : Set α) ⊆ X},
-            x ∈ s.val → (↑(s.val.erase x) : Set α) ⊆ V.val → χ s = c := by
+          IsHomogeneousFor k (fun s ↦ χ (insert x s)) V.val c := by
       obtain ⟨x, hx⟩ := U.property.1.nonempty
-      let addPoint (s : {s : Finset α // s.card = n + 1 ∧ (↑s : Set α) ⊆ U.val \ {x}}) :
-          {s : Finset α // s.card = (n + 1) + 1 ∧ (↑s : Set α) ⊆ X} := by
-        have hnot : x ∉ s.val := fun h ↦ (s.property.2 h).2 (Set.mem_singleton x)
-        refine ⟨insert x s.val, (Finset.card_insert_of_notMem hnot).trans ?_, ?_⟩
-        · rw [s.property.1]
-        · intro y hy
-          rcases Finset.mem_insert.mp hy with rfl | hy
-          · exact U.property.2 hx
-          · exact U.property.2 (s.property.2 hy).1
       obtain ⟨V, hVU, hV, c, hc⟩ :=
-        ih (U.property.1.sdiff (Set.finite_singleton x)) (fun s ↦ χ (addPoint s))
-      refine ⟨x, hx, ⟨V, hV, fun _ hy ↦ U.property.2 (hVU hy).1⟩, hVU, c, ?_⟩
-      intro s hxs hs
-      have hcard : (s.val.erase x).card = n + 1 :=
-        Nat.add_right_cancel ((Finset.card_erase_add_one hxs).trans s.property.1)
-      let t : {t : Finset α // t.card = n + 1 ∧ (↑t : Set α) ⊆ U.val \ {x}} :=
-        ⟨s.val.erase x, hcard, hs.trans hVU⟩
-      calc
-        χ s = χ (addPoint t) := congrArg χ (Subtype.ext (Finset.insert_erase hxs).symm)
-        _ = c := hc t hs
+        ih (U.property.1.sdiff (Set.finite_singleton x)) (fun s ↦ χ (insert x s))
+      exact ⟨x, hx, ⟨V, hV, fun _ hy ↦ U.property.2 (hVU hy).1⟩, hVU, c, hc⟩
     choose x hx next hnext col hcol using step
     -- The next set excludes the current point; all later points lie in that next set.
     let chain : ℕ → State := Nat.rec ⟨X, hX, Set.Subset.rfl⟩ (fun _ U ↦ next U)
@@ -102,20 +67,46 @@ public theorem infinite_ramsey {α ι : Type*} [Finite ι] {X : Set α} (hX : X.
     refine ⟨point '' I, ?_, hI.image hinj.injOn, c, ?_⟩
     · rintro _ ⟨m, _, rfl⟩
       exact (chain m).property.2 (hx (chain m))
-    · intro s hs
-      have hex : ∃ m, m ∈ I ∧ point m ∈ s.val := by
-        obtain ⟨a, ha⟩ := Finset.card_pos.mp (by rw [s.property.1]; exact Nat.succ_pos _)
+    · intro s hcard hs
+      have hex : ∃ m, m ∈ I ∧ point m ∈ s := by
+        have hpos : 0 < s.card := by rw [hcard]; exact Nat.succ_pos k
+        obtain ⟨a, ha⟩ := Finset.card_pos.mp hpos
         obtain ⟨m, hm, rfl⟩ := hs ha
         exact ⟨m, hm, ha⟩
       -- The least index of this subset gives its color; the other points lie in its tail.
       let m := Nat.find hex
       have hm := Nat.find_spec hex
-      refine (hcol (chain m) s hm.2 ?_).trans hm.1
-      intro y hy
-      obtain ⟨hne, hys⟩ := Finset.mem_erase.mp hy
-      obtain ⟨l, hl, rfl⟩ := hs hys
-      have hml : m < l := lt_of_le_of_ne (Nat.find_min' hex ⟨hl, hys⟩)
-        (fun e ↦ hne (congrArg point e.symm))
-      exact hA (Nat.succ_le_of_lt hml) (hx (chain l))
+      have htail : (↑(s.erase (point m)) : Set α) ⊆ A (m + 1) := by
+        intro y hy
+        obtain ⟨hne, hys⟩ := Finset.mem_erase.mp hy
+        obtain ⟨l, hl, rfl⟩ := hs hys
+        have hml : m < l := lt_of_le_of_ne (Nat.find_min' hex ⟨hl, hys⟩)
+          (fun e ↦ hne (congrArg point e.symm))
+        exact hA (Nat.succ_le_of_lt hml) (hx (chain l))
+      have herase : (s.erase (point m)).card = k :=
+        Nat.add_right_cancel ((Finset.card_erase_add_one hm.2).trans hcard)
+      calc
+        χ s = χ (insert (point m) (s.erase (point m))) :=
+          congrArg χ (Finset.insert_erase hm.2).symm
+        _ = color m := hcol (chain m) _ herase htail
+        _ = c := hm.1
+
+/-- For a finite coloring defined only on the `k`-element subsets of an infinite set `X`,
+there is an infinite `Y ⊆ X` on whose `k`-element subsets the coloring is constant.
+
+For positive `k` this is the formulation in R. Diestel, *Graph Theory*, 5th ed., Springer,
+2017, §9.1, Theorem 9.1.2. For `k = 0`, only the empty subset is colored. -/
+public theorem infinite_ramsey_subsets {α ι : Type*} [Finite ι] {X : Set α} (hX : X.Infinite)
+    {k : ℕ} (χ : {s : Finset α // s.card = k ∧ (↑s : Set α) ⊆ X} → ι) :
+    ∃ Y : Set α, Y ⊆ X ∧ Y.Infinite ∧ ∃ c : ι, ∀ s, (↑s.1 : Set α) ⊆ Y → χ s = c := by
+  classical
+  obtain ⟨s₀, hs₀X, hs₀card⟩ := hX.exists_subset_card_eq k
+  let extend (s : Finset α) : ι :=
+    if hs : s.card = k ∧ (↑s : Set α) ⊆ X then χ ⟨s, hs⟩
+    else χ ⟨s₀, hs₀card, hs₀X⟩
+  obtain ⟨Y, hYX, hY, c, hc⟩ := infinite_ramsey hX k extend
+  refine ⟨Y, hYX, hY, c, ?_⟩
+  intro s hs
+  simpa only [extend, dite_eq_left s.property] using hc s.val s.property.1 hs
 
 end MetaMathlibExt
