@@ -125,7 +125,13 @@ theorem computedDoubleAdjoint_eq (T : RegularOperator (B := B) (E := E)) :
   exact (DenselyDefinedRightPartialOperator.maximalAdjoint_eq_adjoint
     T.toDenselyDefinedAdjoint T.toPartial hmax).symm
 
-/-- The original canonical graph is closed because it is the full double-adjoint graph. -/
+/-- **Closed graph of a regular operator.**
+
+Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
+and let T be a regular operator on a complete complex right C-star module E.
+Its graph is closed in E×E with the product norm topology, because the computed
+full double adjoint is T itself.
+-/
 theorem isClosed_graph (T : RegularOperator (B := B) (E := E)) :
     IsClosed (T.toPartial.graph : Set (E × E)) := by
   have h := DenselyDefinedRightPartialOperator.isClosed_adjoint_graph T.toDenselyDefinedAdjoint

@@ -39,8 +39,11 @@ variable [NonUnitalCStarAlgebra B] [PartialOrder Bᵐᵒᵖ]
 variable [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E]
   [CStarModule Bᵐᵒᵖ E]
 
-/-- A densely-defined complex-linear operator before regularity hypotheses
-are imposed. -/
+/-- **Complex-linear partial endomorphism.**
+
+A complex-linear partial endomorphism of E whose domain is a complex submodule.
+No density assumption is imposed on this carrier.
+-/
 abbrev PartialOperator := E →ₗ.[ℂ] E
 
 /-- `S` is the maximal adjoint of `T`: its domain is exactly the vectors
@@ -78,8 +81,12 @@ namespace RegularOperator
 
 variable [CompleteSpace E] [StarOrderedRing Bᵐᵒᵖ]
 
-/-- The domain of a regular operator is stable under the source-order right
-coefficient action. -/
+/-- **Right-action stability of a regular operator's domain.**
+
+Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
+and let T be a regular operator on a complete complex right C-star module E.
+If x∈dom(T), then x<•b∈dom(T) for every b∈B.
+-/
 theorem mem_domain_right_smul (T : RegularOperator (B := B) (E := E))
     {x : E} (hx : x ∈ T.toPartial.domain) (b : B) :
     x <• b ∈ T.toPartial.domain := by
@@ -114,8 +121,12 @@ theorem mem_domain_right_smul (T : RegularOperator (B := B) (E := E))
       exact (hz ⟨u, hu⟩).symm.trans (hWitness ⟨u, hu⟩))
   exact congrFun hContinuous v
 
-/-- A regular operator intertwines the source-order right coefficient
-action on its domain. -/
+/-- **Right-linearity of a regular operator.**
+
+Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
+and let T be a regular operator on a complete complex right C-star module E.
+For x∈dom(T) and b∈B, T(x<•b)=T(x)<•b, with domain membership given by right-action stability.
+-/
 theorem map_right_smul (T : RegularOperator (B := B) (E := E))
     (x : T.toPartial.domain) (b : B) :
     T.toPartial
@@ -158,8 +169,19 @@ def IsSpectrallyNonnegative
   @LE.le (AdjointableOperator.End B E)
     (CStarAlgebra.spectralOrder (AdjointableOperator.End B E)).toLE 0 T
 
-/-- Domain-aware bounded-transform data for a regular operator.  The range
-clauses make `h⁻¹` and `l⁻¹` partial inverses on their natural domains. -/
+/-- **Bounded-transform data and their domains.**
+
+Let B be a nonunital C-star algebra,
+and let T be a regular operator on a complete complex right C-star module E. The data
+record positive adjointable h and l, their bijections onto dom(T) and dom(T*), and an
+adjointable F extending Th, with F* extending T*l. The squared-inverse fields express
+(1+T*T)h²=id and (1+TT*)l²=id on the specified domains.
+
+The formulas h=(1+T*T)⁻¹/², l=(1+TT*)⁻¹/² and F=Th are from B. Blackadar,
+*K-Theory for Operator Algebras*, 2nd ed., §13.3, especially Proposition 13.3.2.
+This structure records operators satisfying these conditions; it does not construct
+bounded-transform data for every regular operator.
+-/
 structure BoundedTransformData (T : RegularOperator (B := B) (E := E)) where
   /-- The bounded extension of `(1 + T* T)⁻¹/²`. -/
   h : AdjointableOperator.End B E

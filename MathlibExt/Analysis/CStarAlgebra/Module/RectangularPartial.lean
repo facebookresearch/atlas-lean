@@ -21,8 +21,8 @@ public import Mathlib.LinearAlgebra.LinearPMap
 
 The operator has its original dense complex submodule as domain and an
 actual complex-linear map from that domain to the independent codomain.
-Right coefficient stability and linearity express the original nonunital
-module action; no `Module B` structure or coefficient unit is imposed.
+The domain is stable under the given right actions, and the partial map
+intertwines them; coefficient module laws and a coefficient unit are not imposed.
 This carrier uses only normed additive groups, complex modules and right actions.
 The adjoint construction supplies the original normed C-star-module context.
 -/
@@ -39,7 +39,13 @@ namespace CStarModule
 
 universe uB uE uF
 
-/-- A densely defined right-linear operator between the original right modules. -/
+/-- **Dense partial map intertwining two right actions.**
+
+For a coefficient type B and complex modules E,F with normed additive groups, a
+complex-linear partial map T has a dense domain D⊆E stable under the given right action.
+It satisfies T(x<•b)=T(x)<•b for x∈D and b∈B. The two given actions are not required
+by this carrier to satisfy coefficient module laws.
+-/
 structure DenselyDefinedRightPartialOperator
     (B : Type uB) (E : Type uE) (F : Type uF)
     [NormedAddCommGroup E] [Module ℂ E] [SMul Bᵐᵒᵖ E]
