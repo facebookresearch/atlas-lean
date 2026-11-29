@@ -6,7 +6,7 @@ Let $G > 0$, $k \in \mathbb{R}$, and let $a \colon I \to (0, \infty)$ be $C^2$ w
 
 1. $\Omega - 1 = \dfrac{k}{a^2 H^2} = \dfrac{k}{\dot a^2}$ on $I$. In particular the sign of $\Omega - 1$ is the sign of $k$ at all times.
 2. $\dfrac{d}{dt}(\Omega - 1) = -\dfrac{2k\, \ddot a}{\dot a^3}$. Hence, for $k \neq 0$, $|\Omega - 1|$ is strictly increasing on any subinterval where $\ddot a < 0$ and strictly decreasing on any subinterval where $\ddot a > 0$.
-3. For $t_1, t_2 \in I$, $\dfrac{|\Omega(t_2) - 1|}{|\Omega(t_1) - 1|} = \Big(\dfrac{\dot a(t_1)}{\dot a(t_2)}\Big)^2$.
+3. If $k \neq 0$, then for $t_1, t_2 \in I$, $\dfrac{|\Omega(t_2) - 1|}{|\Omega(t_1) - 1|} = \Big(\dfrac{\dot a(t_1)}{\dot a(t_2)}\Big)^2$.
 4. If on $[t_1, t_2]$ the Hubble rate is constant, $H \equiv H_0 > 0$, then $|\Omega(t_2) - 1| = e^{-2N} |\Omega(t_1) - 1|$ with $N = H_0(t_2 - t_1) = \ln(a(t_2)/a(t_1))$ the number of e-folds.
 
 When the curvature term is small, the expansion is close to $a \propto t^{1/2}$ in a radiation era and $a \propto t^{2/3}$ in a matter era, and part 3 then makes $|\Omega - 1|$ grow roughly like $t$ and $t^{2/3}$ respectively; these rates are approximations, since those power laws solve the Friedmann equation exactly only for $k = 0$.

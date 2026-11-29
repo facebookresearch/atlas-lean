@@ -18,7 +18,7 @@ the proper distance from the horizon along a radial line of constant $t$.
     g = -\rho^2 \big(1 + O(\rho^2/M^2)\big)\, d\omega^2 + d\rho^2 + \big(4M^2 + O(\rho^2)\big)\, d\Omega^2 ,
     $$
 
-    so on a region $\rho \le \rho_0 \ll M$ and over a patch of the sphere of size $\ll M$ it agrees with the [Rindler metric](../../classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md) $-\rho^2 d\eta^2 + d\rho^2 + dy^2 + dz^2$ (with $c = 1$) up to small relative errors.
+    so on a region $\rho \le \rho_0 \ll M$ and over a patch of the sphere of size $\ll M$ it agrees with the [Rindler metric](../../classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md) $-\rho^2 d\eta^2 + d\rho^2 + dy^2 + dz^2$ (with $c = 1$, $\eta = \omega$, and $(y, z)$ normal coordinates on a patch of the sphere of radius $2M$ of diameter $\ell$): the $d\omega^2$ coefficient has relative error $O(\rho_0^2/M^2)$ and the transverse part relative error $O((\rho_0^2 + \ell^2)/M^2)$.
 
 4. A static observer at fixed $\rho$ has proper acceleration $\rho^{-1}(1 + O(\rho^2/M^2))$, and the surface gravity of the horizon, the limit of that acceleration times the redshift factor $\sqrt{1 - 2M/r}$, is $\kappa = 1/(4M)$.
 
@@ -35,7 +35,7 @@ In SI units $\kappa = c^4/(4GM)$ as an acceleration, and $\omega = c^3 t/(4GM)$.
 
 ## Expansion
 
-Part 1: the integrand is positive and behaves like $\sqrt{2M/(s - 2M)}$ near $s = 2M$, so $\rho \approx 2\sqrt{2M(r - 2M)}$; differentiating the closed form recovers the integrand. Part 2 follows from $1 - 2M/r = (r - 2M)/r$ and part 1. Part 3 rewrites $dr = \sqrt{1 - 2M/r}\, d\rho$ and substitutes. Part 4: the acceleration of the static worldline is $|\nabla \ln \sqrt{-g_{tt}}| = (M/r^2)(1 - 2M/r)^{-1/2}$, and multiplying by $\sqrt{1 - 2M/r}$ gives $M/r^2 \to 1/(4M)$. The identification $\eta = \kappa t$ gives the regular Euclidean period of [Euclidean regularity at a non-extremal horizon](euclidean-regularity-at-a-nonextremal-horizon.md).
+Part 1: the integrand is positive and behaves like $\sqrt{2M/(s - 2M)}$ near $s = 2M$, so $\rho \approx 2\sqrt{2M(r - 2M)}$; differentiating the closed form recovers the integrand. Part 2 follows from $1 - 2M/r = (r - 2M)/r$ and part 1. Part 3 rewrites $dr = \sqrt{1 - 2M/r}\, d\rho$ and substitutes. Part 4: the acceleration of the static worldline is $|\nabla \ln \sqrt{-g_{tt}}| = (M/r^2)(1 - 2M/r)^{-1/2}$, and multiplying by $\sqrt{1 - 2M/r}$ gives $M/r^2 \to 1/(4M)$. The identification $\eta = \kappa t$ matches the regular Euclidean period $2\pi/\kappa = 8\pi M$ of the [Euclidean Schwarzschild section](euclidean-schwarzschild-periodicity.md).
 
 ## Sources
 

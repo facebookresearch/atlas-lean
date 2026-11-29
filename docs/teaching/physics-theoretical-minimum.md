@@ -428,7 +428,7 @@ Leonard Susskind and André Cabannes, Basic Books, 2023, ISBN 978-1-5416-0177-2.
 |---|---|---|
 | Lecture 1 | Special relativity and string theory. | context: overview |
 | Lecture 2 | Black holes. | new [Schwarzschild metric](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/schwarzschild-metric.md) |
-| Lecture 3 | Black-hole horizons. | new [Euclidean regularity at a non-extremal horizon](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/euclidean-regularity-at-a-nonextremal-horizon.md)<br>new [Rindler limit near the Schwarzschild horizon](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/rindler-limit-near-the-schwarzschild-horizon.md) |
+| Lecture 3 | Black-hole horizons. | new [Regularity of the Euclidean Schwarzschild metric fixes its period](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/euclidean-schwarzschild-periodicity.md)<br>new [Rindler limit near the Schwarzschild horizon](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/rindler-limit-near-the-schwarzschild-horizon.md) |
 | Lecture 4 | Black holes and light. | new [Photon sphere of a Schwarzschild black hole](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/photon-sphere-of-a-schwarzschild-black-hole.md) |
 | Lecture 5 | Black-hole entropy. | new [Bekenstein–Hawking entropy and the first law of black-hole mechanics](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/bekenstein-hawking-entropy-and-the-first-law.md) |
 | Lecture 6 | Black-hole entropy continued; radiation and evaporation. | new [Evaporation lifetime of a Schwarzschild black hole](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/evaporation-lifetime-of-a-black-hole.md)<br>new [Page's average entanglement entropy](../../blueprint/roadmap/QuantumInformation/quantum-states-distances-and-entropy/page-average-entanglement-entropy.md) |
@@ -443,7 +443,7 @@ Leonard Susskind and André Cabannes, Basic Books, 2023, ISBN 978-1-5416-0177-2.
 - [Action of a free relativistic particle](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/action-of-a-free-relativistic-particle.md)
 - [Rindler coordinates of a uniformly accelerated frame](../../blueprint/roadmap/Physics/classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md)
 - [Bekenstein–Hawking entropy and the first law of black-hole mechanics](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/bekenstein-hawking-entropy-and-the-first-law.md)
-- [Euclidean regularity at a non-extremal horizon](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/euclidean-regularity-at-a-nonextremal-horizon.md)
+- [Regularity of the Euclidean Schwarzschild metric fixes its period](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/euclidean-schwarzschild-periodicity.md)
 - [Evaporation lifetime of a Schwarzschild black hole](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/evaporation-lifetime-of-a-black-hole.md)
 - [Kruskal–Szekeres coordinates](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/kruskal-szekeres-coordinates.md)
 - [Photon sphere of a Schwarzschild black hole](../../blueprint/roadmap/Physics/physical-cosmology/black-holes/photon-sphere-of-a-schwarzschild-black-hole.md)

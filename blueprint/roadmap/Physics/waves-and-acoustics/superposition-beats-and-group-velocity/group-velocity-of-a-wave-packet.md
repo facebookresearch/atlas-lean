@@ -1,6 +1,6 @@
 # Group velocity of a narrow-band wave packet
 
-For waves with dispersion relation $\omega = \omega(k)$, the group velocity at $k_0$ is $v_g = \omega'(k_0)$: the envelope of a packet built from wavenumbers near $k_0$ moves rigidly at $v_g$ for times short compared with $1/(|\omega''|\delta^2)$, while crests move at $v_p = \omega(k_0)/k_0$.
+For waves with dispersion relation $\omega = \omega(k)$, the group velocity at $k_0$ is $v_g = \omega'(k_0)$: the envelope of a packet built from wavenumbers within $\delta$ of $k_0$ moves approximately rigidly at $v_g$, up to an error that grows linearly in time with rate $\tfrac12\delta^2\sup|\omega''|$ relative to $\|a\|_1$, while crests move at $v_p = \omega(k_0)/k_0$.
 
 **Definition.** Let $\omega$ be $C^2$ on an open interval containing $[k_0-\delta,k_0+\delta]$, $\delta>0$. The group velocity at $k_0$ is $v_g = \omega'(k_0)$ and, for $k_0\ne0$, the phase velocity is $v_p = \omega(k_0)/k_0$.
 

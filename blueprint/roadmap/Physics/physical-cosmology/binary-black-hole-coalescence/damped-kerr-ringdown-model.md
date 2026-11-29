@@ -10,7 +10,7 @@ $$
 
 with amplitudes $A_k \ge 0$, phases $\varphi_k$, frequencies $f_k > 0$ and damping times $\tau_k > 0$, the index $k$ running over mode labels $(\ell, m, n)$. Write $Q_k = \pi f_k \tau_k$ for the quality factor.
 
-**Held input.** The *Kerr quasi-normal-mode frequencies* are complex numbers $\omega_{\ell m n}(M, \chi)$, $M > 0$, $\chi \in [0, 1)$, defined as the eigenvalues of the spin-weight $-2$ perturbation equations of the [Kerr metric](../rotating-black-holes/kerr-metric-boyer-lindquist.md) of mass $M$ and spin parameter $a = \chi G M / c^2$ with ingoing conditions at the horizon and outgoing conditions at infinity. The spectral problem and its boundary conditions are prerequisites for deriving the input frequencies. Here the page assumes only that these frequencies exist, have negative imaginary part, and obey the scaling law
+**Assumed input.** The *Kerr quasi-normal-mode frequencies* are complex numbers $\omega_{\ell m n}(M, \chi)$, $M > 0$, $\chi \in [0, 1)$, defined as the eigenvalues of the spin-weight $-2$ perturbation equations of the [Kerr metric](../rotating-black-holes/kerr-metric-boyer-lindquist.md) of mass $M$ and spin parameter $a = \chi G M / c^2$ with ingoing conditions at the horizon and outgoing conditions at infinity. The spectral problem and its boundary conditions are prerequisites for deriving the input frequencies. Here the page assumes only that these frequencies exist, have negative imaginary part, and obey the scaling law
 
 $$
 \frac{G M}{c^3}\, \omega_{\ell m n}(M, \chi) = \hat\omega_{\ell m n}(\chi) \quad \text{for all } M > 0 ,

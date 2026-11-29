@@ -6,7 +6,7 @@ For real $A$, $\omega_1,\omega_2$, $k_1,k_2$, with $\bar\omega = (\omega_1+\omeg
 
 $$A\cos(\omega_1t-k_1x) + A\cos(\omega_2t-k_2x) = 2A\cos\left(\frac{\Delta\omega\,t-\Delta k\,x}{2}\right)\cos(\bar\omega t-\bar kx).$$
 
-The squared envelope is $4A^2\cos^2((\Delta\omega t-\Delta kx)/2) = 2A^2(1+\cos(\Delta\omega t-\Delta kx))$; at fixed $x$ it is periodic with angular frequency $|\Delta\omega|$ when $\Delta\omega\ne0$, and for $\Delta k\ne0$ it is a function of $x-(\Delta\omega/\Delta k)t$. For unequal complex amplitudes, $|A_1e^{i\phi_1}+A_2e^{i\phi_2}|^2 = A_1^2+A_2^2+2A_1A_2\cos(\phi_1-\phi_2)$ swings between $(A_1-A_2)^2$ and $(A_1+A_2)^2$. Amplitude modulation produces side bands: $(1+\mu\cos\Omega t)\cos\omega t = \cos\omega t + \tfrac{\mu}{2}\cos(\omega+\Omega)t + \tfrac{\mu}{2}\cos(\omega-\Omega)t$.
+The squared envelope is $4A^2\cos^2((\Delta\omega t-\Delta kx)/2) = 2A^2(1+\cos(\Delta\omega t-\Delta kx))$; at fixed $x$ it is periodic with angular frequency $|\Delta\omega|$ when $\Delta\omega\ne0$, and for $\Delta k\ne0$ it is a function of $x-(\Delta\omega/\Delta k)t$. For unequal amplitudes, with real $A_1,A_2\ge0$ and real phases $\phi_1,\phi_2$, $|A_1e^{i\phi_1}+A_2e^{i\phi_2}|^2 = A_1^2+A_2^2+2A_1A_2\cos(\phi_1-\phi_2)$ swings between $(A_1-A_2)^2$ and $(A_1+A_2)^2$. Amplitude modulation produces side bands: $(1+\mu\cos\Omega t)\cos\omega t = \cos\omega t + \tfrac{\mu}{2}\cos(\omega+\Omega)t + \tfrac{\mu}{2}\cos(\omega-\Omega)t$.
 
 ## Depends on
 

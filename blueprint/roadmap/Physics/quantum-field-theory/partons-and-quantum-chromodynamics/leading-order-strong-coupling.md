@@ -37,6 +37,6 @@ Item 1 is differentiation. Item 2: $d(1/\alpha_s)/d\ln Q^2 = b_0$ integrates to 
 
 ## Sources
 
-- R. P. Feynman, R. D. Field and G. C. Fox, "Quantum-chromodynamic approach for the large-transverse-momentum production of particles and jets", Physical Review D 18 (1978), 3320–3343, Eq. (3.1), p. 3323. https://doi.org/10.1103/PhysRevD.18.3320
+- R. P. Feynman, R. D. Field and G. C. Fox, "Quantum-chromodynamic approach for the large-transverse-momentum production of particles and jets", Physical Review D 18 (1978), 3320–3343, Eq. (3.1), p. 3323. https://doi.org/10.1103/PhysRevD.18.3320. Open copy of the published article in the authors' institutional repository: https://authors.library.caltech.edu/records/a8xmb-q6107
 - D. J. Gross and F. Wilczek, "Ultraviolet Behavior of Non-Abelian Gauge Theories", Physical Review Letters 30 (1973), 1343–1346. https://doi.org/10.1103/PhysRevLett.30.1343
 - H. D. Politzer, "Reliable Perturbative Results for Strong Interactions?", Physical Review Letters 30 (1973), 1346–1349. https://doi.org/10.1103/PhysRevLett.30.1346

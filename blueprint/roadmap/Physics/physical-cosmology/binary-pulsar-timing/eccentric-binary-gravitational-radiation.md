@@ -16,7 +16,7 @@ and write $\langle\cdot\rangle$ for the time average over one period. Then:
     \Big\langle \frac{dE}{dt} \Big\rangle = -\frac{32}{5} \frac{G^4 \mu^2 M^3}{c^5 a^5}\, f(e), \qquad f(e) = \frac{1 + \frac{73}{24} e^2 + \frac{37}{96} e^4}{(1 - e^2)^{7/2}} .
     $$
 
-2. *(Leading-order angular-momentum clause, pending source review.)* The target for the orbit-averaged angular-momentum loss is a vector along the orbital normal, with magnitude
+2. The orbit-averaged angular-momentum loss is a vector along the orbital normal, with magnitude
 
     $$
     \Big| \Big\langle \frac{d\vec L}{dt} \Big\rangle \Big| = \frac{32}{5} \frac{G^{7/2} \mu^2 M^{5/2}}{c^5 a^{7/2}}\, g(e), \qquad g(e) = \frac{1 + \frac78 e^2}{(1 - e^2)^2} ,
@@ -26,7 +26,7 @@ and write $\langle\cdot\rangle$ for the time average over one period. Then:
 
 3. $f(0) = g(0) = 1$, so at $e = 0$ both reduce to the [quadrupole luminosity of a circular binary](../binary-black-hole-coalescence/quadrupole-luminosity-of-a-circular-binary.md) and its angular-momentum loss. Both $f$ and $g$ are strictly increasing on $[0, 1)$ and tend to $\infty$ as $e \to 1$.
 
-Since $\mu^2 M^3 = m_1^2 m_2^2 M$, part 1 is the formula $\tfrac{32}{5} G^4 m_1^2 m_2^2 (m_1 + m_2)\, f(e) / (c^5 a^5)$ of Peters and Mathews. For PSR B1913+16, $e \approx 0.617$ gives $f(e) \approx 11.86$.
+Since $\mu^2 M^3 = m_1^2 m_2^2 M$, part 1 is the formula $\tfrac{32}{5} G^4 m_1^2 m_2^2 (m_1 + m_2)\, f(e) / (c^5 a^5)$ of Peters and Mathews. For PSR B1913+16, $e = 0.617134$ gives $f(e) \approx 11.86$ (at $e = 0.617$, $f \approx 11.84$).
 
 ## Depends on
 

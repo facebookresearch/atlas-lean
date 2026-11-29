@@ -18,7 +18,7 @@ and the *Hubble slow-roll parameter* is $\epsilon_H = -\dot H / H^2$.
 
 1. $\dot\rho = -3H(\rho + p) = -3H\dot\varphi^2$ and $\dot H = -4\pi G\, \dot\varphi^2 \le 0$.
 2. $\epsilon_H = \dfrac{3}{2}\, \dfrac{\dot\varphi^2}{\tfrac12\dot\varphi^2 + V(\varphi)}$, where the denominator is $\rho = 3H^2/(8\pi G) > 0$. Hence $\epsilon_H \ge 0$, and $\epsilon_H < 3$ exactly where $V(\varphi) > 0$. Moreover $\ddot a / a = H^2 (1 - \epsilon_H)$, so $\ddot a > 0$ if and only if $\epsilon_H < 1$, if and only if $\dot\varphi^2 < V(\varphi)$, equivalently $p < -\rho/3$.
-3. The *slow-roll system* replaces the two equations by $H^2 = \tfrac{8\pi G}{3} V(\varphi)$ and $3H\dot\varphi = -V'(\varphi)$. Along any solution of it with $V > 0$, $\epsilon_H = \epsilon_V(\varphi)$, and the number of e-folds between field values $\varphi_1$ and $\varphi_2$ on one monotone stretch is
+3. The *slow-roll system* replaces the two equations by $H^2 = \tfrac{8\pi G}{3} V(\varphi)$ and $3H\dot\varphi = -V'(\varphi)$. Along any solution of it with $V > 0$, $\epsilon_H = \epsilon_V(\varphi)$, and on an interval of times where $\varphi$ is strictly monotone and $V' \neq 0$, the number of e-folds from $t_1$ to $t_2 > t_1$, with $\varphi_1 = \varphi(t_1)$ and $\varphi_2 = \varphi(t_2)$, is
 
     $$
     N = \int H\, dt = 8\pi G \int_{\varphi_2}^{\varphi_1} \frac{V(\varphi)}{V'(\varphi)}\, d\varphi .

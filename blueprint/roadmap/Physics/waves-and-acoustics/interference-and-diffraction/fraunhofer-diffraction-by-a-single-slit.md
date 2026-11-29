@@ -6,7 +6,7 @@ Let $a,\lambda>0$ and $\beta = \pi a\sin\theta/\lambda$. The normalised continuu
 
 $$\frac1a\int_{-a/2}^{a/2}e^{2\pi iy\sin\theta/\lambda}\,dy = \frac{\sin\beta}{\beta}\quad(\beta\ne0),$$
 
-and $1$ at $\beta = 0$. With $N$ coherent unit sources spaced $a/N$ across the slit, the phase step is $\varphi_N = 2\beta/N$ and the [$N$-source intensity](intensity-of-n-equally-spaced-coherent-sources.md) satisfies $I_N(\varphi_N)/N^2 = \sin^2\beta/(N^2\sin^2(\beta/N))\to\sin^2\beta/\beta^2$ as $N\to\infty$, for every $\beta\notin\pi N\mathbb Z$ eventually. The intensity vanishes exactly at $\beta\in\pi\mathbb Z\setminus\{0\}$, so the central maximum has angular half-width given by $\sin\theta = \lambda/a$; this sets the diffraction limit of resolution for an aperture of width $a$.
+and $1$ at $\beta = 0$. With $N$ coherent unit sources spaced $a/N$ across the slit, the phase step is $\varphi_N = 2\beta/N$ and the [$N$-source intensity](intensity-of-n-equally-spaced-coherent-sources.md) satisfies $I_N(\varphi_N)/N^2 = \sin^2\beta/(N^2\sin^2(\beta/N))$ whenever $\sin(\beta/N)\ne0$. For every real $\beta\ne0$ this holds for all large $N$, and the ratio tends to $\sin^2\beta/\beta^2$ as $N\to\infty$; at $\beta = 0$ both sides equal $1$. The intensity vanishes exactly at $\beta\in\pi\mathbb Z\setminus\{0\}$, so the central maximum has angular half-width given by $\sin\theta = \lambda/a$; this sets the diffraction limit of resolution for an aperture of width $a$.
 
 ## Depends on
 

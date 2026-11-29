@@ -24,4 +24,5 @@ Along the slope $ma = mg\sin\alpha - f$, and about the centre $I\dot\omega = fR$
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 19-4: [Chapter 19](https://www.feynmanlectures.caltech.edu/I_19.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 19-4 (rotational kinetic energy $\tfrac12I\omega^2$, used in item 3): [Chapter 19](https://www.feynmanlectures.caltech.edu/I_19.html).
+- W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*, OpenStax, 2016, Section 11.1 "Rolling Motion": Example 11.1 and Eq. (11.4) (acceleration and the static-friction condition for a cylinder rolling without slipping down an incline), and the subsection "Conservation of Mechanical Energy in Rolling Motion" ([section page](https://openstax.org/books/university-physics-volume-1/pages/11-1-rolling-motion)).

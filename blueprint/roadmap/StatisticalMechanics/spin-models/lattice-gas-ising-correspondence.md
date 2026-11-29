@@ -2,7 +2,7 @@
 
 A lattice gas of particles with nearest-neighbour attraction on a finite graph is an Ising model in disguise: writing occupation numbers as $n_x = (1 + \sigma_x)/2$ turns its grand partition function into an Ising partition function times an explicit factor, with the chemical potential acting as a magnetic field.
 
-Let $G = (V, E)$ be a finite simple graph, $d_x$ the degree of $x \in V$, and let $\varepsilon, \mu \in \mathbb{R}$ and $\beta > 0$. A lattice-gas configuration is $n \in \{0, 1\}^V$, with energy $-\varepsilon \sum_{\{x, y\} \in E} n_x n_y$ and particle number $\sum_{x} n_x$, and the grand partition function is
+Let $G = (V, E)$ be a finite simple graph with $V\ne\varnothing$, $d_x$ the degree of $x \in V$, and let $\varepsilon, \mu \in \mathbb{R}$ and $\beta > 0$. A lattice-gas configuration is $n \in \{0, 1\}^V$, with energy $-\varepsilon \sum_{\{x, y\} \in E} n_x n_y$ and particle number $\sum_{x} n_x$, and the grand partition function is
 
 $$
 \Xi = \sum_{n \in \{0, 1\}^V} \exp\Big( \beta \varepsilon \sum_{\{x, y\} \in E} n_x n_y + \beta \mu \sum_{x \in V} n_x \Big) .
@@ -16,7 +16,7 @@ For $\sigma \in \{-1, 1\}^V$ let $H^{\mathrm{Is}}(\sigma) = -J \sum_{\{x, y\} \i
     \Xi = e^{\beta C} Z^{\mathrm{Is}} .
     $$
 
-2. Under the bijection $n_x = (1 + \sigma_x)/2$ the grand-canonical lattice-gas measure is the Ising Gibbs measure with these couplings, so $\langle n_x \rangle = (1 + \langle \sigma_x \rangle)/2$ and $\langle n_x n_y \rangle - \langle n_x \rangle \langle n_y \rangle = \tfrac14 \big( \langle \sigma_x \sigma_y \rangle - \langle \sigma_x \rangle \langle \sigma_y \rangle \big)$.
+2. Let the grand-canonical lattice-gas measure give $n$ the probability $\Xi^{-1}\exp\big(\beta\varepsilon\sum_{\{x,y\}\in E}n_xn_y + \beta\mu\sum_xn_x\big)$, and the Ising Gibbs measure give $\sigma$ the probability $e^{-\beta H^{\mathrm{Is}}(\sigma)}/Z^{\mathrm{Is}}$, with the couplings of part 1. Under the bijection $n_x = (1 + \sigma_x)/2$ the first measure is the image of the second, so $\langle n_x \rangle = (1 + \langle \sigma_x \rangle)/2$ and $\langle n_x n_y \rangle - \langle n_x \rangle \langle n_y \rangle = \tfrac14 \big( \langle \sigma_x \sigma_y \rangle - \langle \sigma_x \rangle \langle \sigma_y \rangle \big)$.
 3. If $G$ is $q$-regular, the field is uniform, $h = \mu/2 + q\varepsilon/4$, and it vanishes exactly at $\mu = -q\varepsilon/2$. The pressure $p = (\beta|V|)^{-1}\ln\Xi$ and the density $\rho = |V|^{-1}\sum_x \langle n_x \rangle$ are $p = \varepsilon q / 8 + \mu/2 + (\beta |V|)^{-1} \ln Z^{\mathrm{Is}}$ and $\rho = (1 + m)/2$, with $m$ the Ising magnetization per site.
 
 For an attractive gas, $\varepsilon > 0$, the coupling $J$ is ferromagnetic, the line $\mu = -q\varepsilon/2$ is the particle–hole symmetric line, and a jump of the magnetization across zero field below the Curie temperature becomes, in the infinite-volume limit, a jump of density from gas to liquid: the liquid–gas coexistence curve.
