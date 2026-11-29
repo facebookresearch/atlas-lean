@@ -12,3 +12,4 @@ Mathematical physics describes mechanical, electromagnetic and quantum systems t
 - [Nuclear reactor physics](nuclear-reactor-physics/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 - [Electromagnetism](fields-electromagnetism/README.md)
+- [Atomic, radiation and quantum physics](atomic-and-quantum-physics/README.md)
