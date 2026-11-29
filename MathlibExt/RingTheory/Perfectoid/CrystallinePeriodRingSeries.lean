@@ -67,8 +67,7 @@ abbrev pIdeal : Ideal (finiteDividedPowers p w) :=
   Ideal.span ({(p : finiteDividedPowers p w)} : Set (finiteDividedPowers p w))
 
 /-- For a prime `p` and `w ∈ W(𝓞_ℂ_[p]♭)`, every ring endomorphism `f` of
-`D = W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` of `D` into itself, as `f(p) = p`; so `f` induces
-an endomorphism of the completion `CrystallineCompletion p w` (`AdicCompletion.mapRingHom`). -/
+`D = W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` of `D` into itself, as `f(p) = p`. -/
 theorem map_pIdeal_le (f : finiteDividedPowers p w →+* finiteDividedPowers p w) :
     (pIdeal w).map f ≤ pIdeal w := by
   rw [Ideal.map_span, Set.image_singleton, map_natCast]
