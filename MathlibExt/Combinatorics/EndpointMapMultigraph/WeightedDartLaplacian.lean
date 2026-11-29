@@ -186,4 +186,68 @@ theorem laplacian_dart_eq_diagonal_sub (w : Sym2 V → ℝ) :
     · simp only [hadj, ↓reduceIte]
       ring
 
+/-- **Positive semidefiniteness.** Weights nonnegative on the edges of `G` give a positive
+semidefinite Laplacian (Spielman, Fact 1.3.3, stated there for positive weights). -/
+theorem posSemidef_laplacian_dart {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) :
+    (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2)).PosSemidef := by
+  apply posSemidef_laplacian
+  intro d
+  exact div_nonneg (hw d.edge d.edge_mem) (by norm_num)
+
+/-- **Kernel, zero weights allowed.** For `w` nonnegative on the edges of `G`, `L x = 0` iff `x`
+is constant on each component of `G.deleteEdges {e | w e ≤ 0}`, the positive-weight edges.
+Generalizes the kernel step of Spielman's proof of Lemma 3.1.1. -/
+theorem laplacian_dart_mulVec_eq_zero_iff {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
+    (x : V → ℝ) :
+    laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2) *ᵥ x = 0 ↔
+      ∀ u v, (G.deleteEdges {e | w e ≤ 0}).Reachable u v → x u = x v := by
+  set L := laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2)
+  have hPSD : L.PosSemidef := posSemidef_laplacian_dart G hw
+  have hzero : x ⬝ᵥ (L *ᵥ x) = 0 ↔ L *ᵥ x = 0 := by
+    have h := hPSD.dotProduct_mulVec_zero_iff (x := x)
+    rwa [star_trivial] at h
+  have hquad : x ⬝ᵥ (L *ᵥ x) = ∑ d : G.Dart, (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 :=
+    dotProduct_mulVec_laplacian _ _ _ x
+  have hnonneg : ∀ d ∈ (Finset.univ : Finset G.Dart),
+      0 ≤ (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 := fun d _ =>
+    mul_nonneg (div_nonneg (hw d.edge d.edge_mem) (by norm_num)) (sq_nonneg _)
+  constructor
+  · intro hLx u v hreach
+    have hq0 : x ⬝ᵥ (L *ᵥ x) = 0 := by rw [hLx, dotProduct_zero]
+    have hq0sum : ∑ d : G.Dart, (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 = 0 := by
+      rwa [hquad] at hq0
+    have hterm : ∀ d ∈ (Finset.univ : Finset G.Dart),
+        (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg hnonneg).1 hq0sum
+    rw [reachable_iff_reflTransGen] at hreach
+    refine Relation.ReflTransGen.head_induction_on (motive := fun a _ => x a = x v) hreach
+      ?_ ?_
+    · exact rfl
+    · intro a c hadj _ ih
+      rw [deleteEdges_adj] at hadj
+      obtain ⟨hadj, hmem⟩ := hadj
+      have hpos : 0 < w s(a, c) := not_le.1 hmem
+      have hd : (w s(a, c) / 2) * (x a - x c) ^ 2 = 0 :=
+        hterm ⟨(a, c), hadj⟩ (Finset.mem_univ _)
+      have hsq : (x a - x c) ^ 2 = 0 := by
+        rcases mul_eq_zero.1 hd with h | h
+        · have hne : w s(a, c) / 2 ≠ 0 := ne_of_gt (by linarith)
+          exact absurd h hne
+        · exact h
+      have hac : x a = x c := sub_eq_zero.1 (sq_eq_zero_iff.1 hsq)
+      exact hac.trans ih
+  · intro hconst
+    rw [← hzero, hquad]
+    refine Finset.sum_eq_zero fun d _ => ?_
+    show (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 = 0
+    by_cases hle : w d.edge ≤ 0
+    · have hw0 : w d.edge = 0 := le_antisymm hle (hw d.edge d.edge_mem)
+      simp [hw0]
+    · rw [not_le] at hle
+      have hadj' : (G.deleteEdges {e | w e ≤ 0}).Adj d.fst d.snd := by
+        rw [deleteEdges_adj]
+        exact ⟨d.adj, not_le.mpr hle⟩
+      have heq : x d.fst = x d.snd := hconst d.fst d.snd hadj'.reachable
+      simp [heq]
+
 end EndpointMapMultigraph
