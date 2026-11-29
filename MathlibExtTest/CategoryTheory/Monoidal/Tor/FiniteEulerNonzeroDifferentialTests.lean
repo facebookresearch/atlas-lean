@@ -75,7 +75,8 @@ private lemma termIso_tmul (m : M) (r : regular) :
 private lemma differential_unit : (L.d 1 0).hom unitTerm = twoM ⊗ₜ[R] oneRegular := by
   have hd : L.d 1 0 = F.map multiplication := by
     change F.map (P.complex.d 1 0) = F.map multiplication
-    rw [ModuleCat.RegularElement.projectiveResolution_d_one_zero]
+    exact congrArg F.map
+      (ModuleCat.RegularElement.projectiveResolution_d_one_zero.{0, 0} ℤ 2 two_regular)
   rw [hd]
   change TensorProduct.map LinearMap.id multiplication.hom
     (oneM ⊗ₜ[R] oneRegular) = twoM ⊗ₜ[R] oneRegular
@@ -98,7 +99,7 @@ private lemma differential_ne_zero : L.d 1 0 ≠ 0 := by
     exact termIso.hom.hom.map_zero
   exact (by decide : twoM ≠ 0) (differential_value.symm.trans (hz.trans hzero))
 
-private abbrev B : C := Abelian.image (L.d 1 0)
+private abbrev B : C := Abelian.image (C := C) (L.d 1 0)
 private abbrev boundaryUnit : B := (Abelian.factorThruImage (L.d 1 0)).hom unitTerm
 
 private lemma boundaryUnit_value :
@@ -116,8 +117,11 @@ private lemma boundaryUnit_ne_zero : boundaryUnit ≠ 0 := by
       termIso.hom.hom.map_zero
   exact (by decide : twoM ≠ 0) (boundaryUnit_value.symm.trans (hz.trans hzero))
 
-private theorem coefficient_finiteLength : IsFiniteLength R M :=
-  isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩
+private theorem coefficient_finiteLength : IsFiniteLength R M := by
+  let : Finite M :=
+    Finite.of_injective (fun x : M => x.unop) MulOpposite.unop_injective
+  exact isFiniteLength_iff_isNoetherian_isArtinian.mpr
+    ⟨isNoetherian_of_finite R M, isArtinian_of_finite (R := R) (M := M)⟩
 private theorem supportTwo (j : ℕ) (hj : 2 ≤ j) : IsZero (P.complex.X j) :=
   ModuleCat.RegularElement.projectiveResolution_isZero_above.{0, 0}
     ℤ 2 two_regular j (by omega)
@@ -143,7 +147,8 @@ private lemma partial_euler_positive :
     (fun i hi => tensorTermsTwo i (Nat.lt_of_le_of_lt hi (by decide : 0 < 2)))
   have hcalc : ((Module.length R (L.X 0)).toNat : ℤ) -
       (Module.length R (L.homology 0)).toNat = (Module.length R B).toNat := by
-    simpa using he
+    simpa only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero,
+      one_mul, zero_add] using! he
   rw [hcalc]
   exact hp
 
@@ -153,7 +158,12 @@ private lemma euler_value : torEulerCharacteristic R dataTwo = 0 := by
     ∑ j ∈ Finset.range 2, (-1 : ℤ) ^ j * (Module.length R (L.X j)).toNat at h
   have h₀ : Module.length R (L.X 0) = Module.length R M := termIso.toLinearEquiv.length_eq
   have h₁ : Module.length R (L.X 1) = Module.length R M := termIso.toLinearEquiv.length_eq
-  exact h.trans (by simp [Finset.sum_range_succ, h₀, h₁])
+  have hterms : ((Module.length R (L.X 0)).toNat : ℤ) +
+      -((Module.length R (L.X 1)).toNat : ℤ) = 0 := by
+    rw [h₀, h₁, add_neg_cancel]
+  exact h.trans (by
+    simpa only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      pow_zero, pow_one, one_mul, neg_one_mul] using! hterms)
 
 private abbrev coefficient : M ⟶ M := (op (3 : ℤ) : R) • (𝟙 M)
 private abbrev termCoefficient : F.obj regular ⟶ F.obj regular :=
