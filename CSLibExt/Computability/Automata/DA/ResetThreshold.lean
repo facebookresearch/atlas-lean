@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Cslib.Foundations.Semantics.FLTS.Basic
+public import Cslib.Foundations.Semantics.FLTS.SyncTrace
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Order.Bounds.Basic
 import Mathlib.Data.Fintype.Powerset
@@ -41,6 +41,22 @@ instance (A : FLTS Q L) [Fintype Q] [DecidableEq Q] (w : List L) : Decidable (A.
 
 /-- A synchronizing automaton admits a reset word, possibly the empty word. -/
 @[expose] def IsSynchronizing (A : FLTS Q L) : Prop := ∃ w, A.IsResetWord w
+
+/-- On nonempty state spaces, a word has a common target exactly when every pair of states
+agrees after reading it. Without a state, pairwise agreement does not supply a target. -/
+theorem isResetWord_iff_isSyncTrace [Nonempty Q] (A : FLTS Q L) (w : List L) :
+    A.IsResetWord w ↔ A.IsSyncTrace w := by
+  constructor
+  · rintro ⟨s, hs⟩ p q
+    exact (hs p).trans (hs q).symm
+  · intro h
+    obtain ⟨q⟩ := ‹Nonempty Q›
+    exact ⟨A.mtr q w, fun p ↦ h p q⟩
+
+/-- For a nonempty state space, existence of a reset word agrees with CSLib's `HasSyncTrace`. -/
+theorem isSynchronizing_iff_hasSyncTrace [Nonempty Q] (A : FLTS Q L) :
+    A.IsSynchronizing ↔ A.HasSyncTrace :=
+  exists_congr fun w ↦ A.isResetWord_iff_isSyncTrace w
 
 /-- The lengths realized by reset words of `A`. -/
 @[expose] def resetLengths (A : FLTS Q L) : Set ℕ := {k | ∃ w, A.IsResetWord w ∧ w.length = k}

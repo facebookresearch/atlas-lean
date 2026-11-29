@@ -100,4 +100,37 @@ example : 1 ≤ (cernyFunction 2 (by decide)).value := by
   have h := ((cernyFunction 2 (by decide)).bound constantMachine (by decide) constant_sync).2
   rwa [constant_threshold] at h
 
+-- Use the CSLib trace API in both directions, without choosing a distinguished start state.
+example {Q L : Type*} [Nonempty Q] (A : FLTS Q L) (w : List L) (h : A.IsSyncTrace w) :
+    ∃ s, ∀ q, A.mtr q w = s := (A.isResetWord_iff_isSyncTrace w).mpr h
+
+example {Q L : Type*} [Nonempty Q] (A : FLTS Q L) (w : List L) (h : A.IsResetWord w) :
+    A.IsSyncTrace w := (A.isResetWord_iff_isSyncTrace w).mp h
+
+private theorem shortest_of_hasSyncTrace {Q L : Type*} [Fintype Q] [Nonempty Q] [Finite L]
+    [Nonempty L] (A : FLTS Q L) (hs : A.HasSyncTrace) (n : ℕ) (hn : 0 < n)
+    (card : Fintype.card Q = n) :
+    ∃ w, A.IsResetWord w ∧ IsLeast A.resetLengths w.length ∧
+      w.length ≤ (cernyFunction n hn).value := by
+  have h := A.isSynchronizing_iff_hasSyncTrace.mpr hs
+  obtain ⟨least, bound⟩ := (cernyFunction n hn).bound_of_card A card h
+  obtain ⟨w, hw, length⟩ := least.1
+  exact ⟨w, hw, length ▸ least, length ▸ bound⟩
+
+-- The word merging two states in the hypothesis is allowed to depend on the pair.
+example {Q L : Type*} [Fintype Q] [Nonempty Q] [Finite L] [Nonempty L] (A : FLTS Q L)
+    (hp : A.PairwiseHasSyncTrace) (n : ℕ) (hn : 0 < n) (card : Fintype.card Q = n) :
+    ∃ w, A.IsResetWord w ∧ IsLeast A.resetLengths w.length ∧
+      w.length ≤ (cernyFunction n hn).value :=
+  shortest_of_hasSyncTrace A (A.hasSyncTrace_iff_pairwiseHasSyncTrace.mpr hp) n hn card
+
+-- With no states the trace condition is vacuous, but there is no common target for any word.
+private def emptyMachine : FLTS Empty Unit := ⟨fun q ↦ nomatch q⟩
+
+example : (∀ w, emptyMachine.IsSyncTrace w ∧ ¬emptyMachine.IsResetWord w) ∧
+    emptyMachine.HasSyncTrace ∧ ¬emptyMachine.IsSynchronizing := by
+  have word (w : List Unit) : emptyMachine.IsSyncTrace w ∧ ¬emptyMachine.IsResetWord w :=
+    ⟨fun q ↦ q.elim, fun ⟨s, _⟩ ↦ s.elim⟩
+  exact ⟨word, ⟨[], (word []).1⟩, fun ⟨w, hw⟩ ↦ (word w).2 hw⟩
+
 end ResetThresholdTest
