@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/LinearAlgebra/Determinant.lean` (Mathlib):
+Copyright (c) 2019 Johannes Hölzl. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Johannes Hölzl, Patrick Massot, Casper Putz, Anne Baanen
+-/
+
 module
 
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
@@ -19,8 +28,8 @@ import Mathlib.RingTheory.Noetherian.Basic
 # The characteristic polynomial along a composition series
 
 * `LinearMap.charpoly_eq_charpoly_restrict_mul_charpoly_mapQ`: for an endomorphism `f` of a finite
-  free module `V` and an `f`-invariant submodule `W` with free quotient, the characteristic
-  polynomial of `f` is the product of those of `f` on `W` and on `V ⧸ W`;
+  free module `V` and an `f`-invariant submodule `W` with `W` and `V ⧸ W` finite free, the
+  characteristic polynomial of `f` is the product of those of `f` on `W` and on `V ⧸ W`;
 * `Module.End.charpoly_eq_prod_compositionSeries`: for an algebra `A` over a field `K`, an
   `A`-module `M` of finite dimension over `K` with a composition series and `a ∈ A`, the
   characteristic polynomial of `a` on `M` is the product of its characteristic polynomials on the
@@ -95,8 +104,8 @@ namespace Module.End
 
 variable {K A : Type*} [Field K] [Ring A] [Algebra K A]
 
--- A submodule of a module of finite dimension over a field `K`, for an algebra over `K`, has
--- finite dimension over `K`.
+/-- For an algebra `A` over a field `K` and an `A`-module `M` that is finite over `K` through a
+scalar tower `K → A → M`, every `A`-submodule of `M` is finite over `K`. -/
 instance _root_.Submodule.finite_of_isScalarTower {M : Type*} [AddCommGroup M] [Module A M]
     [Module K M] [IsScalarTower K A M] [Module.Finite K M] (Q : Submodule A M) :
     Module.Finite K Q :=
