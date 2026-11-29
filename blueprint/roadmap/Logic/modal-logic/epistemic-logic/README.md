@@ -1,5 +1,7 @@
 # Epistemic logic
 
+Kripke models of knowledge for several agents and their formulas, common knowledge with its fixed-point property and induction rules, computing common knowledge on finite models, and public announcements.
+
 ## Epistemic
 
 - [Epistemic models](model.md)
@@ -35,6 +37,7 @@
 
 - [Computing common knowledge on finite models](computing-common-knowledge-on-finite-models/README.md)
 - [Public announcement logic](public-announcement-logic/README.md)
+- [Common knowledge](common-knowledge/README.md)
 
 ## Related topics
 
