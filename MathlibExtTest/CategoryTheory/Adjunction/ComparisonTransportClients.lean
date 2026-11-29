@@ -106,11 +106,11 @@ example : intoComposite (21 / 2) ≫ Functor.whiskerLeft I (intoComposite (55 / 
     simp only [smul_smul]
     norm_num
 
-example : ((intoComposite (385 / 2)).app Q).hom 1 = (385 / 2 : ℚ) := by
+example : ((intoComposite (385 / 2)).app Q).hom (1 : ℚ) = (385 / 2 : ℚ) := by
   change (385 / 2 : ℚ) * 1 = _
   norm_num
 
-example : ((intoComposite (385 / 2)).app Q).hom 1 ≠ 0 := by
+example : ((intoComposite (385 / 2)).app Q).hom (1 : ℚ) ≠ 0 := by
   change (385 / 2 : ℚ) * 1 ≠ 0
   norm_num
 
@@ -126,11 +126,13 @@ example :
     ((scaleIso 6 (by norm_num)).app Q) ((scaleIso 6 (by norm_num)).app Q)
     ((scale 7).app Q) ((scale 7).app Q) ((scale 7).app Q)
   all_goals
-    ext x
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
     change (_ : ℚ) * ((_ : ℚ) * x) = (_ : ℚ) * ((_ : ℚ) * x)
     ring
 
-def scaledAdjunction (r : ℚ) (hr : r ≠ 0) : I ⊣ I where
+abbrev scaledAdjunction (r : ℚ) (hr : r ≠ 0) : I ⊣ I where
   unit := intoComposite r
   counit := (Functor.leftUnitor I).hom ≫ scale r⁻¹
   left_triangle_components M := by
@@ -158,42 +160,42 @@ def comparison : (scaledAdjunction 2 (by norm_num)).toMonad ≅
       simp only [smul_smul]
       norm_num)
 
-example : (comparison.hom.app Q).hom 1 = (3 / 2 : ℚ) := by
+example : (comparison.hom.app Q).hom (1 : ℚ) = (3 / 2 : ℚ) := by
   change (3 / 2 : ℚ) * 1 = _
   norm_num
 
-example : (comparison.hom.app Q).hom 1 ≠ 1 := by
+example : (comparison.hom.app Q).hom (1 : ℚ) ≠ (1 : ℚ) := by
   change (3 / 2 : ℚ) * 1 ≠ 1
   norm_num
 
 example :
     ((Adjunction.rightAdjointMonadIso (scaledAdjunction 2 (by norm_num))
-      (scaledAdjunction 3 (by norm_num))).hom.app Q).hom 1 = (3 / 2 : ℚ) := by
+      (scaledAdjunction 3 (by norm_num))).hom.app Q).hom (1 : ℚ) = (3 / 2 : ℚ) := by
   rw [Adjunction.rightAdjointMonadIso_hom_app]
   let f := (Adjunction.rightAdjointUniq (scaledAdjunction 2 (by norm_num))
     (scaledAdjunction 3 (by norm_num))).hom.app Q
   have h := ConcreteCategory.congr_hom
     (Adjunction.unit_rightAdjointUniq_hom_app (scaledAdjunction 2 (by norm_num))
-      (scaledAdjunction 3 (by norm_num)) Q) 1
+      (scaledAdjunction 3 (by norm_num)) Q) (1 : ℚ)
   change f.hom ((2 : ℚ) * 1) = (3 : ℚ) * 1 at h
-  have h' : (2 : ℚ) * f.hom 1 = 3 := by
+  have h' : (2 : ℚ) * f.hom (1 : ℚ) = 3 := by
     have hs := f.hom.map_smul (2 : ℚ) (1 : ℚ)
-    change f.hom ((2 : ℚ) * 1) = (2 : ℚ) * f.hom 1 at hs
+    change f.hom ((2 : ℚ) * 1) = (2 : ℚ) * f.hom (1 : ℚ) at hs
     simpa only [mul_one] using hs.symm.trans h
   apply (mul_left_cancel₀ (show (2 : ℚ) ≠ 0 by norm_num))
   calc
-    (2 : ℚ) * f.hom 1 = 3 := h'
+    (2 : ℚ) * f.hom (1 : ℚ) = 3 := h'
     _ = (2 : ℚ) * (3 / 2) := by norm_num
 
-def transported := (scaledAdjunction 2 (by norm_num)).toMonad.transport
+abbrev transported := (scaledAdjunction 2 (by norm_num)).toMonad.transport
   (scaleIso 5 (by norm_num))
 
-example : (transported.η.app Q).hom 1 = (10 : ℚ) := by
+example : (transported.η.app Q).hom (1 : ℚ) = (10 : ℚ) := by
   change (5 : ℚ) * ((2 : ℚ) * 1) = _
   norm_num
 
 example : ((Adjunction.monadTransportIso (scaledAdjunction 2 (by norm_num)).toMonad
-    (scaleIso 5 (by norm_num))).hom.app Q).hom 1 = (5 : ℚ) := by
+    (scaleIso 5 (by norm_num))).hom.app Q).hom (1 : ℚ) = (5 : ℚ) := by
   rw [Adjunction.monadTransportIso_hom_app]
   change (5 : ℚ) * 1 = _
   norm_num

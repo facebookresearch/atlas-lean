@@ -87,7 +87,8 @@ example : oneCohomClassMor X c cocycle joint_continuity ≠ 0 := by
     change (K.d 1 2).hom (r.down • y) = 0
     have hy : (K.d 1 2).hom y = 0 :=
       homOneCochain_mem_ker X c cocycle joint_continuity
-    rw [map_smul, hy, smul_zero]
+    rw [map_smul, hy]
+    exact smul_zero r.down
   have hz_one : z.hom (ULift.up 1) = y := by
     change (1 : ℤ) • y = y
     exact one_smul ℤ y

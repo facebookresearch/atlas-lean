@@ -32,7 +32,7 @@ namespace MathlibExtTest.SkyscraperGerm
 abbrev C := Discrete Bool
 abbrev U : C := Discrete.mk false
 abbrev J : GrothendieckTopology C := ⊥
-def Q : Sheaf J (Type 0) :=
+abbrev Q : Sheaf J (Type 0) :=
   ⟨(Functor.const Cᵒᵖ).obj ℤ, Presheaf.isSheaf_bot _⟩
 
 abbrev Φ : J.Point := GrothendieckTopology.pointBot.{0} U
@@ -48,15 +48,20 @@ lemma germ_coordinate : Φ.toPresheafFiber U z Q.obj ≫ coordinate.hom = 𝟙 �
 lemma unit_coordinate (n : ℤ) :
     (((Φ.skyscraperSheafAdjunction.unit.app Q).hom.app (op U) ≫
       Pi.π (fun (_ : Φ.fiber.obj U) => Φ.sheafFiber.obj Q) z) ≫ coordinate.hom) n = n := by
-  rw [GrothendieckTopology.Point.skyscraperSheafAdjunction_unit_app_π, germ_coordinate]
-  rfl
+  have h := GrothendieckTopology.Point.skyscraperSheafAdjunction_unit_app_π Φ Q U z
+  have ht :
+      ((Φ.skyscraperSheafAdjunction.unit.app Q).hom.app (op U) ≫
+        Pi.π (fun (_ : Φ.fiber.obj U) => Φ.sheafFiber.obj Q) z) ≫ coordinate.hom = 𝟙 ℤ :=
+    (congrArg (fun g : ℤ ⟶ Φ.sheafFiber.obj Q => g ≫ coordinate.hom) h).trans
+      germ_coordinate
+  exact ConcreteCategory.congr_hom ht n
 
 example :
     (((Φ.skyscraperSheafAdjunction.unit.app Q).hom.app (op U) ≫
-      Pi.π (fun (_ : Φ.fiber.obj U) => Φ.sheafFiber.obj Q) z) ≫ coordinate.hom) 7 = 7 :=
+      Pi.π (fun (_ : Φ.fiber.obj U) => Φ.sheafFiber.obj Q) z) ≫ coordinate.hom) (7 : ℤ) = 7 :=
   unit_coordinate 7
 
-example : (Φ.toPresheafFiber U z Q.obj) 1 ≠ (Φ.toPresheafFiber U z Q.obj) 0 := by
+example : (Φ.toPresheafFiber U z Q.obj) (1 : ℤ) ≠ (Φ.toPresheafFiber U z Q.obj) (0 : ℤ) := by
   intro h
   have he := congrArg coordinate.hom h
   have h₁ := ConcreteCategory.congr_hom germ_coordinate (1 : ℤ)
