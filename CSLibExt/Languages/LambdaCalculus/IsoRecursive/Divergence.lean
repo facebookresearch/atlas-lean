@@ -24,7 +24,7 @@ that is safe but not normalizing.
 
 ## Main results
 
-- `Ty.substAt_shift` and `selfTy_unfold`: the unfolding of `self(τ)` is `self(τ) → τ`;
+- `selfTy_unfold`: the unfolding of `self(τ)` is `self(τ) → τ`;
 - `HasType.selfIntro` and `HasType.unroll`: the derived rules (20.4a) and (20.4b);
 - `unroll_selfIntro`: the reduction of `unroll (self{τ}(y.e))`;
 - `fixSelf_hasType`, `fixSelf_steps`, `fixSelf_not_normalizable`, `fixSelf_not_SN` and
@@ -36,22 +36,6 @@ that is safe but not normalizing.
 @[expose] public section
 
 namespace Cslib.Languages.LambdaCalculus.IsoRecursive
-
-/-- Shifting the free type variables of `a` at or above `c` up by one and then substituting `s`
-for variable `c` gives back `a`: after the shift, variable `c` does not occur in `a`. -/
-theorem Ty.substAt_shift (a : Ty) (c : ℕ) (s : Ty) : (a.shift 1 c).substAt c s = a := by
-  induction a generalizing c s with
-  | unit => rfl
-  | arr a b iha ihb => simp [Ty.shift, Ty.substAt, iha, ihb]
-  | var n =>
-      by_cases h : n < c
-      · simp [Ty.shift, Ty.substAt, h]
-      · have h₁ : ¬ n + 1 < c := by omega
-        have h₂ : n + 1 ≠ c := by omega
-        simp [Ty.shift, Ty.substAt, h, h₁, h₂]
-  | mu a ih => simp [Ty.shift, Ty.substAt, ih]
-  | prod a b iha ihb => simp [Ty.shift, Ty.substAt, iha, ihb]
-  | sum a b iha ihb => simp [Ty.shift, Ty.substAt, iha, ihb]
 
 /-- The self type `self(τ) = μX. X → τ` of terms that can be applied to themselves; the free type
 variables of `τ` are shifted under the binder. -/
@@ -126,19 +110,7 @@ theorem fixSelf_not_normalizable : ¬ Relation.Normalizable Step fixSelf := by
 /-- `fix{τ}(x.x)` is not strongly normalizing: it is not accessible for the converse of `Step`, so
 reduction from it does not always terminate. -/
 theorem fixSelf_not_SN : ¬ Relation.SN Step fixSelf := by
-  obtain ⟨h₁, h₂⟩ := fixSelf_steps
-  have key : ∀ x, Acc (fun a b => Step b a) x →
-      x ≠ fixSelf ∧ x ≠ .app (.lam (unroll (.var 0))) (selfIntro (unroll (.var 0))) := by
-    intro x hx
-    induction hx with
-    | intro x _ ih =>
-      constructor
-      · rintro rfl
-        exact (ih _ h₁).2 rfl
-      · rintro rfl
-        exact (ih _ h₂).1 rfl
-  intro h
-  exact (key _ h).1 rfl
+  exact fun h => fixSelf_not_normalizable (Relation.SN.normalizable h)
 
 /-- Not every closed term that has a type is strongly normalizing. -/
 theorem typed_not_terminating :
@@ -146,9 +118,10 @@ theorem typed_not_terminating :
   intro h
   exact fixSelf_not_SN (h fixSelf .unit (fixSelf_hasType .unit))
 
-/-- Safety without normalization (Harper, Theorem 20.1 and Section 20.3): reduction preserves
-types in every context; a closed term that has a type is a value or takes a step; and the closed
-term `fix{τ}(x.x)` has every type `τ` while its evaluation never reaches a normal form. -/
+/-- Safety without normalization, after Harper, Theorem 20.1 and Section 20.3: reduction preserves
+types in every context, which generalizes part 1 of the theorem from closed terms; a closed term
+that has a type is a value or takes a step; and the closed term `fix{τ}(x.x)` has every type `τ`
+while its evaluation never reaches a normal form. -/
 theorem safety_without_normalization :
     (∀ (Γ : List Ty) (t t' : Tm) (a : Ty), HasType Γ t a → Step t t' → HasType Γ t' a) ∧
       (∀ (t : Tm) (a : Ty), HasType [] t a → Value t ∨ ∃ t', Step t t') ∧

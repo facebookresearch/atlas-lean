@@ -32,9 +32,10 @@ at a given index, shift the substituted type or term under binders so that its f
 not captured, and lower the free variables above that index by one. `Ty.subst` and `Tm.subst` are
 the index-`0` cases used by unfolding and beta reduction.
 
-The result here, `progress`, states that a closed well-typed term is a value or takes a step.
-Preservation and safety are in `IsoRecursive.Safety`. `IsoRecursive.Divergence` gives a closed
-term of every type whose evaluation never terminates.
+The results here are `Ty.substAt_shift`, the canonical forms of values (`Value.canonical_arr`,
+`Value.canonical_mu`, `Value.canonical_prod` and `Value.canonical_sum`), and `progress`: a closed
+well-typed term is a value or takes a step. Preservation and safety are in `IsoRecursive.Safety`.
+`IsoRecursive.Divergence` gives a closed term of every type whose evaluation never terminates.
 -/
 
 @[expose] public section
@@ -113,6 +114,22 @@ def Ty.substAt : Ty → ℕ → Ty → Ty
   | .mu a, j, s => .mu (a.substAt (j + 1) (s.shift 1 0))
   | .prod a b, j, s => .prod (a.substAt j s) (b.substAt j s)
   | .sum a b, j, s => .sum (a.substAt j s) (b.substAt j s)
+
+/-- Shifting the free type variables of `a` at or above `c` up by one and then substituting `s`
+for variable `c` gives back `a`. -/
+theorem Ty.substAt_shift (a : Ty) (c : ℕ) (s : Ty) : (a.shift 1 c).substAt c s = a := by
+  induction a generalizing c s with
+  | unit => rfl
+  | arr a b iha ihb => simp [Ty.shift, Ty.substAt, iha, ihb]
+  | var n =>
+      by_cases h : n < c
+      · simp [Ty.shift, Ty.substAt, h]
+      · have h₁ : ¬ n + 1 < c := by omega
+        have h₂ : n + 1 ≠ c := by omega
+        simp [Ty.shift, Ty.substAt, h, h₁, h₂]
+  | mu a ih => simp [Ty.shift, Ty.substAt, ih]
+  | prod a b iha ihb => simp [Ty.shift, Ty.substAt, iha, ihb]
+  | sum a b iha ihb => simp [Ty.shift, Ty.substAt, iha, ihb]
 
 /-- `a.subst s` substitutes `s` for type variable `0` of `a`, the variable
 bound by an enclosing `mu`, and lowers the other free type variables. -/
@@ -239,16 +256,57 @@ inductive Step : Tm → Tm → Prop
   | caseInl {v f g : Tm} (hv : Value v) : Step (.case (.inl v) f g) (.app f v)
   | caseInr {v f g : Tm} (hv : Value v) : Step (.case (.inr v) f g) (.app g v)
 
-/-- Canonical forms at arrow type: a value of arrow type is a lambda. -/
-private theorem canonicalArr {Γ : List Ty} {v : Tm} {a b : Ty}
-    (hv : Value v) (ht : HasType Γ v (.arr a b)) : ∃ t, v = .lam t := by
+namespace Value
+
+/-- Canonical forms at function type: a value of type `a → b`, in any context, is an
+abstraction. -/
+theorem canonical_arr {Γ : List Ty} {v : Tm} {a b : Ty} (hv : Value v)
+    (h : HasType Γ v (.arr a b)) : ∃ t, v = .lam t := by
   cases hv with
-  | unit => cases ht
+  | unit => cases h
   | lam t => exact ⟨t, rfl⟩
-  | fold _ => cases ht
-  | pair _ _ => cases ht
-  | inl _ => cases ht
-  | inr _ => cases ht
+  | fold _ => cases h
+  | pair _ _ => cases h
+  | inl _ => cases h
+  | inr _ => cases h
+
+/-- Canonical forms at recursive type: a value of type `μX. a`, in any context, is `fold w` for a
+value `w`. -/
+theorem canonical_mu {Γ : List Ty} {v : Tm} {a : Ty} (hv : Value v) (h : HasType Γ v (.mu a)) :
+    ∃ w, v = .fold w ∧ Value w := by
+  cases hv with
+  | unit => cases h
+  | lam _ => cases h
+  | fold hw => exact ⟨_, rfl, hw⟩
+  | pair _ _ => cases h
+  | inl _ => cases h
+  | inr _ => cases h
+
+/-- Canonical forms at product type: a value of type `a × b`, in any context, is a pair of
+values. -/
+theorem canonical_prod {Γ : List Ty} {v : Tm} {a b : Ty} (hv : Value v)
+    (h : HasType Γ v (.prod a b)) : ∃ w₁ w₂, v = .pair w₁ w₂ ∧ Value w₁ ∧ Value w₂ := by
+  cases hv with
+  | unit => cases h
+  | lam _ => cases h
+  | fold _ => cases h
+  | pair h₁ h₂ => exact ⟨_, _, rfl, h₁, h₂⟩
+  | inl _ => cases h
+  | inr _ => cases h
+
+/-- Canonical forms at sum type: a value of type `a + b`, in any context, is `inl w` or `inr w`
+for a value `w`. -/
+theorem canonical_sum {Γ : List Ty} {v : Tm} {a b : Ty} (hv : Value v)
+    (h : HasType Γ v (.sum a b)) : (∃ w, v = .inl w ∧ Value w) ∨ (∃ w, v = .inr w ∧ Value w) := by
+  cases hv with
+  | unit => cases h
+  | lam _ => cases h
+  | fold _ => cases h
+  | pair _ _ => cases h
+  | inl hw => exact Or.inl ⟨_, rfl, hw⟩
+  | inr hw => exact Or.inr ⟨_, rfl, hw⟩
+
+end Value
 
 /-- Progress generalized over the context, with closedness as a premise. -/
 private theorem progressAux {Γ : List Ty} {t : Tm} {a : Ty}
@@ -261,7 +319,7 @@ private theorem progressAux {Γ : List Ty} {t : Tm} {a : Ty}
       intro hempty; subst hempty
       rcases ihf rfl with hv | ⟨t', hs⟩
       · rcases ihu rfl with huv | ⟨u', hsu⟩
-        · obtain ⟨t0, rfl⟩ := canonicalArr hv hf
+        · obtain ⟨t0, rfl⟩ := Value.canonical_arr hv hf
           exact Or.inr ⟨_, Step.beta huv⟩
         · exact Or.inr ⟨_, Step.appR hv hsu⟩
       · exact Or.inr ⟨_, Step.appL hs⟩
@@ -273,13 +331,8 @@ private theorem progressAux {Γ : List Ty} {t : Tm} {a : Ty}
   | unfold h ih =>
       intro hempty; subst hempty
       rcases ih rfl with hv | ⟨t', hs⟩
-      · cases hv with
-        | unit => cases h
-        | lam _ => cases h
-        | fold h0 => exact Or.inr ⟨_, Step.unfoldFold h0⟩
-        | pair _ _ => cases h
-        | inl _ => cases h
-        | inr _ => cases h
+      · obtain ⟨_, rfl, hw⟩ := Value.canonical_mu hv h
+        exact Or.inr ⟨_, Step.unfoldFold hw⟩
       · exact Or.inr ⟨_, Step.unfoldL hs⟩
   | pair _ _ iht ihu =>
       intro hempty; subst hempty
@@ -291,24 +344,14 @@ private theorem progressAux {Γ : List Ty} {t : Tm} {a : Ty}
   | fst h ih =>
       intro hempty; subst hempty
       rcases ih rfl with hv | ⟨t', hs⟩
-      · cases hv with
-        | unit => cases h
-        | lam _ => cases h
-        | fold _ => cases h
-        | pair hv hw => exact Or.inr ⟨_, Step.fstPair hv hw⟩
-        | inl _ => cases h
-        | inr _ => cases h
+      · obtain ⟨_, _, rfl, h₁, h₂⟩ := Value.canonical_prod hv h
+        exact Or.inr ⟨_, Step.fstPair h₁ h₂⟩
       · exact Or.inr ⟨_, Step.fstL hs⟩
   | snd h ih =>
       intro hempty; subst hempty
       rcases ih rfl with hv | ⟨t', hs⟩
-      · cases hv with
-        | unit => cases h
-        | lam _ => cases h
-        | fold _ => cases h
-        | pair hv hw => exact Or.inr ⟨_, Step.sndPair hv hw⟩
-        | inl _ => cases h
-        | inr _ => cases h
+      · obtain ⟨_, _, rfl, h₁, h₂⟩ := Value.canonical_prod hv h
+        exact Or.inr ⟨_, Step.sndPair h₁ h₂⟩
       · exact Or.inr ⟨_, Step.sndL hs⟩
   | inl _ ih =>
       intro hempty; subst hempty
@@ -323,13 +366,9 @@ private theorem progressAux {Γ : List Ty} {t : Tm} {a : Ty}
   | case h _ _ ih _ _ =>
       intro hempty; subst hempty
       rcases ih rfl with hv | ⟨t', hs⟩
-      · cases hv with
-        | unit => cases h
-        | lam _ => cases h
-        | fold _ => cases h
-        | pair _ _ => cases h
-        | inl hv => exact Or.inr ⟨_, Step.caseInl hv⟩
-        | inr hv => exact Or.inr ⟨_, Step.caseInr hv⟩
+      · rcases Value.canonical_sum hv h with ⟨_, rfl, hw⟩ | ⟨_, rfl, hw⟩
+        · exact Or.inr ⟨_, Step.caseInl hw⟩
+        · exact Or.inr ⟨_, Step.caseInr hw⟩
       · exact Or.inr ⟨_, Step.caseL hs⟩
 
 /-- Progress (Harper, Theorem 20.1, part 2): a closed well-typed term of the calculus with
