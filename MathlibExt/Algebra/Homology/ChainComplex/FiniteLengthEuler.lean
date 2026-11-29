@@ -50,11 +50,12 @@ theorem finiteLengthEuler_boundary {R : Type u} [Ring R]
     (∑ i ∈ Finset.range (n + 1), (-1 : ℤ) ^ i * (Module.length R (K.X i)).toNat) -
       (∑ i ∈ Finset.range (n + 1), (-1 : ℤ) ^ i *
         (Module.length R (K.homology i)).toNat) =
-      (-1 : ℤ) ^ n * (Module.length R (Abelian.image (K.d (n + 1) n))).toNat := by
+      (-1 : ℤ) ^ n * (Module.length R (Abelian.image (C := ModuleCat.{v} R) (K.d (n + 1) n))).toNat
+        := by
   let C := ModuleCat.{v} R
   let l : C → ℤ := fun X => (Module.length R X).toNat
   let a : ℕ → ℤ := fun i => l (K.X i) - l (K.homology i)
-  let r : ℕ → ℤ := fun i => l (Abelian.image (K.d (i + 1) i))
+  let r : ℕ → ℤ := fun i => l (Abelian.image (C := ModuleCat.{v} R) (K.d (i + 1) i))
   have hlength (S : ShortComplex C) (hS : S.ShortExact) (hM : IsFiniteLength R S.X₂) :
       l S.X₂ = l S.X₁ + l S.X₃ := by
     have hf := (ModuleCat.mono_iff_injective S.f).mp hS.mono_f
@@ -127,12 +128,12 @@ theorem finiteLengthEuler_eq_homology {R : Type u} [Ring R]
       have : Subsingleton (K.X (n + 1)) := ModuleCat.isZero_iff_subsingleton.mp hz
       let f := Abelian.factorThruImage (K.d (n + 1) n)
       have hf : Function.Surjective f := (ModuleCat.epi_iff_surjective f).mp inferInstance
-      have hB : Subsingleton (Abelian.image (K.d (n + 1) n)) :=
+      have hB : Subsingleton (Abelian.image (C := ModuleCat.{v} R) (K.d (n + 1) n)) :=
         ⟨fun x y => by
           obtain ⟨a, rfl⟩ := hf x
           obtain ⟨b, rfl⟩ := hf y
           exact congrArg f (Subsingleton.elim a b)⟩
-      have hl : Module.length R (Abelian.image (K.d (n + 1) n)) = 0 :=
+      have hl : Module.length R (Abelian.image (C := ModuleCat.{v} R) (K.d (n + 1) n)) = 0 :=
         Module.length_eq_zero_iff.mpr hB
       rw [hl] at hs
       simpa only [ENat.toNat_zero, Nat.cast_zero, mul_zero, sub_eq_zero] using hs
