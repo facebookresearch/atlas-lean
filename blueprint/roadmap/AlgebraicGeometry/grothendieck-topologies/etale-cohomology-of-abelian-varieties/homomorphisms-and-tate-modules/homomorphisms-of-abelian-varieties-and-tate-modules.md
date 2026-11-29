@@ -22,8 +22,8 @@ $\alpha \mapsto \alpha_{\bar k}$ is injective. The group scheme $A[\ell^n]$ is �
 $\bar k$ are those over $k^{\mathrm{sep}}$, and $T_\ell(\alpha_{\bar k}) = T_\ell \alpha$. We may
 therefore assume $k$ algebraically closed. Then there are simple abelian subvarieties
 $A_1, \dots, A_r$ of $A$ such that the sum map $A_1 \times \dots \times A_r \to A$ is an isogeny
-([Poincaré's complete reducibility theorem over an algebraically closed field](poincare-reducibility.md),
-item 2). If $T_\ell \alpha = 0$, then $\alpha$ kills $A_{\ell^n}(k)$ for every $n$, so the kernel of
+([Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/poincare-reducibility.md),
+which holds over any perfect field). If $T_\ell \alpha = 0$, then $\alpha$ kills $A_{\ell^n}(k)$ for every $n$, so the kernel of
 its restriction to $A_i$ contains the $\ell^{2 n \dim A_i}$ points of $A_i$ killed by $\ell^n$ for
 every $n$ ([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), item 3), infinitely many
 as $\dim A_i \ge 1$, and that restriction is $0$
@@ -48,8 +48,8 @@ with torsion-free cokernel, is
 
 ## Proof depends on
 
-- [Poincaré's complete reducibility theorem over an algebraically closed field](poincare-reducibility.md),
-  for the isogeny from a product of simple abelian subvarieties (its item 2)
+- [Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/poincare-reducibility.md),
+  for the isogeny from a product of simple abelian subvarieties, over the algebraically closed field $k$
 - [A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md),
   for the vanishing of $\alpha$ on each $A_i$ (its item 1)
 - [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the
