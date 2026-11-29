@@ -43,8 +43,8 @@ namespace Matrix.GeneralLinearGroup
 
 variable {F : Type*} [Field F]
 
-/-- **The reversed characteristic polynomial of a `2 × 2` matrix.**
-`det(1 - X M) = 1 - tr(M) X + det(M) X²`. -/
+/-- **The reversed characteristic polynomial of a `2 × 2` matrix.** For a `2 × 2` matrix `M` over
+a field `F`, `det(1 - X M) = 1 - tr(M) X + det(M) X²`. -/
 theorem charpolyRev_fin_two (M : Matrix (Fin 2) (Fin 2) F) :
     M.charpolyRev = 1 - C M.trace * X + C M.det * X ^ 2 := by
   rw [Matrix.charpolyRev, Matrix.det_fin_two, Matrix.trace_fin_two, Matrix.det_fin_two]
@@ -53,7 +53,8 @@ theorem charpolyRev_fin_two (M : Matrix (Fin 2) (Fin 2) F) :
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), map_add, map_sub, map_mul]
   ring
 
-/-- Matrices with the same `det(1 - X M)` have the same trace and determinant. -/
+/-- Two `2 × 2` matrices over a field `F` with the same reversed characteristic polynomial
+`det(1 - X M)` have the same trace and determinant. -/
 theorem trace_eq_and_det_eq_of_charpolyRev_eq {M M' : Matrix (Fin 2) (Fin 2) F}
     (h : M.charpolyRev = M'.charpolyRev) : M.trace = M'.trace ∧ M.det = M'.det := by
   rw [charpolyRev_fin_two, charpolyRev_fin_two] at h
@@ -356,10 +357,11 @@ theorem exists_mem_cartan_not_scalar [Fintype F] (hF : 2 < Fintype.card F)
     abel
 
 /-- **Normalizers of Cartan subgroups.** If `F` is finite with more than `2` elements, `T` is a
-Cartan subgroup of `GL₂(F)` and `G ≤ N(T)`, then `|G| ≤ 4 |G ∩ T|`. Conjugation by `g ∈ G` sends a
-non-scalar `x ∈ T` to an element of `T` with the trace and determinant of `x`, of which there are at
-most `4` (`card_le_four_of_isCartanSubalgebra`); and `g x g⁻¹ = g' x g'⁻¹` forces `g'⁻¹ g` to
-commute with `x`, hence to lie in `T` (`exists_eq_smul_one_add_smul_of_commute`). -/
+Cartan subgroup of `GL₂(F)` and `G ≤ N(T)`, then `|G| ≤ 2 |G ∩ T|`. Conjugation by `g ∈ G` sends a
+non-scalar `x ∈ T` to a non-scalar element of `T` with the trace and determinant of `x`, as
+conjugation preserves non-scalarity, trace and determinant; there are at most `2` such elements
+(`card_le_two_of_isCartanSubalgebra`). And `g x g⁻¹ = g' x g'⁻¹` forces `g'⁻¹ g` to commute with
+`x`, hence to lie in `T` (`exists_eq_smul_one_add_smul_of_commute`). -/
 theorem card_le_two_mul_card_inf_of_le_normalizer [Fintype F]
     (hF : 2 < Fintype.card F) {T : Subgroup (GL (Fin 2) F)} (hT : IsCartanSubgroup T)
     {G : Subgroup (GL (Fin 2) F)} (hG : G ≤ Subgroup.normalizer (T : Set (GL (Fin 2) F))) :
@@ -445,9 +447,9 @@ theorem card_le_two_mul_card_inf_of_le_normalizer [Fintype F]
 
 /-- **Few elements of a subgroup share a determinant, when its image in `PGL₂` is small.** For a
 subgroup `G` of `GL₂(F)` over a finite field, at most `2 |π(G)|` elements of `G` have a given
-determinant, with `π : GL₂(F) → GL₂(F)/Z` the quotient by the center: they form a coset of the
-elements of determinant `1`, and two of those with the same image in `GL₂(F)/Z` differ by a scalar
-`λ` with `λ² = 1`, so by `±1`. -/
+determinant, with `π : GL₂(F) → GL₂(F)/Z` the quotient by the center: the fiber is empty or is a
+coset of the determinant-one subgroup of `G`, and two of its elements with the same image in
+`GL₂(F)/Z` differ by a scalar `λ` with `λ² = 1`, so by `±1`. -/
 theorem card_filter_det_eq_le [Fintype F] [DecidableEq F] (G : Subgroup (GL (Fin 2) F))
     [DecidablePred (· ∈ G)] (δ : F) :
     (Finset.univ.filter fun g : GL (Fin 2) F =>
