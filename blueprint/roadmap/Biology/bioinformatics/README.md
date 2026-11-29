@@ -8,7 +8,6 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [Profile scores for amino acid substitutions](profile-scores-for-amino-acid-substitutions/README.md)
 
 - [Genome rearrangements](genome-rearrangements/README.md)
-- [Signed reversal distance: the Hannenhalli–Pevzner formula and polynomial-time sorting](remaining-clauses-of-complexity-of-reversal-distance-signed.md)
 - [Count splitting for latent variable inference](count-splitting-for-latent-variable-inference/README.md)
 - [DNA sample contamination](dna-sample-contamination/README.md)
 - [Rare variant discovery probability in population sequencing](rare-variant-discovery-probability-in-population-sequencing/README.md)
