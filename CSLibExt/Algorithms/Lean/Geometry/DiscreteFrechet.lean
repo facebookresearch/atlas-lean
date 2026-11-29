@@ -40,8 +40,9 @@ indices. At each step one index increases by one and the other is unchanged, wit
 backward moves, or simultaneous advances. The leash length is the maximum of `dist (p i) (q j)`
 over all visited cells `(i, j)`, including both endpoints. The distance is the minimum leash
 length over all walks; at least one walk exists, even when either sequence is a singleton.
-For identical sequences `(0, 10)` in `ℝ` the value is `10`, since each walk visits an
-unequal pair. Allowing simultaneous advances would give `0` in this example.
+The tests prove that the value for two copies of `(0, 10)` in `ℝ` is `10`. Allowing
+simultaneous advances would instead give `0`; this declaration does not formalize or prove that
+comparison.
 
 This is the variant of Sariel Har-Peled, *Geometric Approximation Algorithms*, revised online
 chapter 33, Definitions 33.1.1–33.1.2 (p. 628), with `dist` in place of Euclidean distance. -/
