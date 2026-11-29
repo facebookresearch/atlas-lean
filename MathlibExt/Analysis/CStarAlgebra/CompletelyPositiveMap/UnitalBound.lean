@@ -77,9 +77,11 @@ theorem norm_apply_le_of_unital (phi : A →CP B) (hUnit : phi 1 = 1) (a : A) :
     ‖phi a‖ ≤ ‖a‖ := by
   have hUnitNorm : ‖(1 : B)‖ ≤ 1 := by
     rcases subsingleton_or_nontrivial B with hB | hB
-    · letI := hB
-      simp
-    · letI := hB
+    · let : Subsingleton B := hB
+      have hOne : (1 : B) = 0 := Subsingleton.elim _ _
+      rw [hOne, norm_zero]
+      exact zero_le_one
+    · let : Nontrivial B := hB
       simp
   have hOrder := star_mul_self_le_map_star_mul_self_of_unital phi hUnit a
   have hNorm := CStarAlgebra.norm_le_norm_of_le_of_nonneg hOrder
@@ -112,10 +114,10 @@ omit [PartialOrder A] [StarOrderedRing A] [PartialOrder B] [StarOrderedRing B] i
 map φ with φ(1) = 1 satisfies ‖φ(a)‖ ≤ ‖a‖ for every a. -/
 theorem norm_canonical_apply_le_of_unital
     (phi : Canonical A B) (hUnit : phi 1 = 1) (a : A) : ‖phi a‖ ≤ ‖a‖ := by
-  letI : PartialOrder A := CStarAlgebra.spectralOrder A
-  letI : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
-  letI : PartialOrder B := CStarAlgebra.spectralOrder B
-  letI : StarOrderedRing B := CStarAlgebra.spectralOrderedRing B
+  let : PartialOrder A := CStarAlgebra.spectralOrder A
+  let : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
+  let : PartialOrder B := CStarAlgebra.spectralOrder B
+  let : StarOrderedRing B := CStarAlgebra.spectralOrderedRing B
   exact norm_apply_le_of_unital phi hUnit a
 
 end CompletelyPositiveMap

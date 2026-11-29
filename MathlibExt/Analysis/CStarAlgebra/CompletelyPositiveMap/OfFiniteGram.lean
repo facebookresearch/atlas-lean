@@ -12,6 +12,7 @@ Author: @toskua
 module
 
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Canonical
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.PosPart.Basic
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.Algebra.Star.BigOperators
@@ -42,6 +43,23 @@ section MatrixCriterion
 
 variable {B : Type uB} [NonUnitalCStarAlgebra B]
 variable {J : Type uJ} [Fintype J]
+
+private local instance matrixCoefficientOrder : PartialOrder B :=
+  CStarAlgebra.spectralOrder B
+
+private local instance matrixCoefficientStarOrder : StarOrderedRing B :=
+  CStarAlgebra.spectralOrderedRing B
+
+private local instance matrixRealModule : Module ℝ (CStarMatrix J J B) :=
+  Module.complexToReal (CStarMatrix J J B)
+
+private local instance matrixRealTower :
+    IsScalarTower ℝ (CStarMatrix J J B) (CStarMatrix J J B) :=
+  IsScalarTower.complexToReal
+
+private local instance matrixRealCommutes :
+    SMulCommClass ℝ (CStarMatrix J J B) (CStarMatrix J J B) :=
+  SMulCommClass.complexToReal
 
 /-- The actual coefficient sesquilinear form of the canonical C-star matrix. -/
 private def coefficientForm (P : CStarMatrix J J B) (b c : J → B) : B :=
@@ -82,18 +100,19 @@ private theorem coefficientForm_eq_zero_of_diagonal_eq_zero (P : CStarMatrix J J
   have hCross : coefficientForm P b c + coefficientForm P c b = 0 := by
     have hAdd := h (b + c)
     simpa only [coefficientForm_add_left, coefficientForm_add_right, h b, h c,
-      zero_add, add_zero] using hAdd
+      zero_add, add_zero, add_comm] using hAdd
   have hImag : Complex.I • coefficientForm P b c +
       star Complex.I • coefficientForm P c b = 0 := by
     have hAdd := h (b + Complex.I • c)
     simpa only [coefficientForm_add_left, coefficientForm_add_right,
       coefficientForm_smul_left, coefficientForm_smul_right, h b, h c,
-      smul_zero, zero_add, add_zero] using hAdd
+      smul_zero, zero_add, add_zero, add_comm] using hAdd
   have hStarI : star Complex.I = -Complex.I := by simp
   have hDifference : coefficientForm P b c - coefficientForm P c b = 0 := by
     have hScalar : Complex.I •
         (coefficientForm P b c - coefficientForm P c b) = 0 := by
-      simpa only [hStarI, neg_smul, smul_sub, sub_eq_add_neg] using hImag
+      rw [smul_sub]
+      simpa only [sub_eq_add_neg, hStarI, neg_smul] using hImag
     exact (smul_eq_zero.mp hScalar).resolve_left (by
       intro hI
       have hIm := congrArg Complex.im hI
@@ -108,8 +127,14 @@ private theorem matrix_eq_zero_of_coefficientForm_eq_zero (P : CStarMatrix J J B
     (h : ∀ b c : J → B, coefficientForm P b c = 0) : P = 0 := by
   classical
   have hEntry (i j : J) (x y : B) : star x * P i j * y = 0 := by
-    simpa [coefficientForm, Pi.single_apply, mul_ite, ite_mul] using
-      h (Pi.single i x) (Pi.single j y)
+    have hSum : (∑ k : J, star (if k = i then x else 0) * P k j * y) = 0 := by
+      simpa [coefficientForm, Pi.single_apply, mul_ite] using
+        h (Pi.single i x) (Pi.single j y)
+    rw [Finset.sum_eq_single i] at hSum
+    · simpa using hSum
+    · intro k _ hki
+      simp [hki]
+    · simp
   apply CStarMatrix.ext
   intro i j
   let u : B := P i j * star (P i j)
@@ -149,7 +174,8 @@ private theorem matrix_eq_zero_of_nonneg_of_diagonal_eq_zero (P : CStarMatrix J 
     have hTerm : star (S i j) * S i j ≤ 0 := by
       calc
         star (S i j) * S i j ≤ ∑ k : J, star (S k j) * S k j :=
-          Finset.single_le_sum (fun k _ => star_mul_self_nonneg _) (Finset.mem_univ i)
+          Finset.single_le_sum (f := fun k : J => star (S k j) * S k j)
+            (fun k _ => star_mul_self_nonneg (S k j)) (Finset.mem_univ i)
         _ = 0 := hSum
     exact star_mul_self_eq_zero.mp (le_antisymm hTerm (star_mul_self_nonneg _))
   rw [hS, hSZero, star_zero, zero_mul]
@@ -226,17 +252,37 @@ private theorem coefficientForm_map_star_mul_self
     _ = ∑ r : Fin k, ∑ i : Fin k, ∑ j : Fin k,
         star (b i) * phi (star (R r i) * R r j) * b j := Finset.sum_comm
 
+section CanonicalGramCriterion
+
+private local instance gramSourceOrder : PartialOrder A := CStarAlgebra.spectralOrder A
+
+private local instance gramSourceStarOrder : StarOrderedRing A :=
+  CStarAlgebra.spectralOrderedRing A
+
+private local instance gramTargetOrder : PartialOrder B := CStarAlgebra.spectralOrder B
+
+private local instance gramTargetStarOrder : StarOrderedRing B :=
+  CStarAlgebra.spectralOrderedRing B
+
 private theorem map_nonneg_of_finiteGram
     (phi : A →ₗ[ℂ] B)
     (hGram : ∀ (n : ℕ) (a : Fin n → A) (b : Fin n → B),
       0 ≤ ∑ i : Fin n, ∑ j : Fin n, star (b i) * phi (star (a i) * a j) * b j)
     (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) A) (hM : 0 ≤ M) :
     0 ≤ M.map phi := by
-  apply matrix_nonneg_of_coefficientForm_nonneg
+  let : Module ℝ (CStarMatrix (Fin k) (Fin k) A) :=
+    Module.complexToReal (CStarMatrix (Fin k) (Fin k) A)
+  let : IsScalarTower ℝ (CStarMatrix (Fin k) (Fin k) A)
+      (CStarMatrix (Fin k) (Fin k) A) := IsScalarTower.complexToReal
+  let : SMulCommClass ℝ (CStarMatrix (Fin k) (Fin k) A)
+      (CStarMatrix (Fin k) (Fin k) A) := SMulCommClass.complexToReal
+  apply matrix_nonneg_of_coefficientForm_nonneg (M.map phi)
   intro b
   obtain ⟨R, hR⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hM
   rw [hR, coefficientForm_map_star_mul_self]
   exact Finset.sum_nonneg fun r _ => hGram k (fun i => R r i) b
+
+end CanonicalGramCriterion
 
 /-- For nonunital complex C-star algebras A and B, a complex-linear map φ satisfying every finite
 Gram inequality ∑ᵢⱼ bᵢ* φ(aᵢ* aⱼ) bⱼ ≥ 0 defines a CP map in canonical spectral orders. Its
@@ -244,6 +290,7 @@ linear map is φ; zero algebras and size zero are included. -/
 def ofFiniteGram
     (phi : A →ₗ[ℂ] B)
     (hGram : ∀ (n : ℕ) (a : Fin n → A) (b : Fin n → B),
+      letI : PartialOrder B := CStarAlgebra.spectralOrder B
       0 ≤ ∑ i : Fin n, ∑ j : Fin n, star (b i) * phi (star (a i) * a j) * b j) :
     Canonical A B := by
   letI : PartialOrder A := CStarAlgebra.spectralOrder A
@@ -252,7 +299,8 @@ def ofFiniteGram
   letI : StarOrderedRing B := CStarAlgebra.spectralOrderedRing B
   exact
     { toLinearMap := phi
-      map_cstarMatrix_nonneg' := map_nonneg_of_finiteGram phi hGram }
+      map_cstarMatrix_nonneg' := by
+        exact map_nonneg_of_finiteGram phi hGram }
 
 /-- For nonunital complex C-star algebras A and B, let φ : A → B be complex-linear and satisfy all
 finite Gram inequalities. The underlying linear map of the resulting canonical CP map is
@@ -261,7 +309,12 @@ exactly φ. -/
 theorem ofFiniteGram_toLinearMap
     (phi : A →ₗ[ℂ] B)
     (hGram : ∀ (n : ℕ) (a : Fin n → A) (b : Fin n → B),
+      letI : PartialOrder B := CStarAlgebra.spectralOrder B
       0 ≤ ∑ i : Fin n, ∑ j : Fin n, star (b i) * phi (star (a i) * a j) * b j) :
+    letI : PartialOrder A := CStarAlgebra.spectralOrder A
+    letI : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
+    letI : PartialOrder B := CStarAlgebra.spectralOrder B
+    letI : StarOrderedRing B := CStarAlgebra.spectralOrderedRing B
     (ofFiniteGram phi hGram).toLinearMap = phi := rfl
 
 /-- For nonunital complex C-star algebras A and B, a complex-linear map φ satisfying all finite
@@ -270,6 +323,7 @@ Gram inequalities, and any a ∈ A, the resulting canonical CP map evaluates to 
 theorem ofFiniteGram_apply
     (phi : A →ₗ[ℂ] B)
     (hGram : ∀ (n : ℕ) (a : Fin n → A) (b : Fin n → B),
+      letI : PartialOrder B := CStarAlgebra.spectralOrder B
       0 ≤ ∑ i : Fin n, ∑ j : Fin n, star (b i) * phi (star (a i) * a j) * b j)
     (a : A) : ofFiniteGram phi hGram a = phi a := rfl
 

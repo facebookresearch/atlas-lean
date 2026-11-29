@@ -33,6 +33,13 @@ open scoped CStarAlgebra ENNReal BigOperators
 
 namespace MathlibExtTest.CPHilbertSum
 
+private abbrev complexSpectralOrder : PartialOrder ℂ := CStarAlgebra.spectralOrder ℂ
+
+private theorem complexSpectralStarOrder :
+    @StarOrderedRing ℂ _ complexSpectralOrder _ := CStarAlgebra.spectralOrderedRing ℂ
+
+attribute [local instance] complexSpectralOrder complexSpectralStarOrder
+
 private def doubled : ℂ →ₗ[ℂ] ℂ := LinearMap.id + LinearMap.id
 
 private theorem doubledGram (n : ℕ) (a b : Fin n → ℂ) :
@@ -88,11 +95,15 @@ example :
 
 private def scalarOperatorHom : ℂ →⋆ₙₐ[ℂ] (ℂ →L[ℂ] ℂ) where
   toFun c := c • ContinuousLinearMap.id ℂ ℂ
-  map_zero' := zero_smul ℂ _
-  map_add' c d := add_smul c d _
-  map_smul' c d := smul_smul c d _
+  map_zero' := zero_smul ℂ (ContinuousLinearMap.id ℂ ℂ)
+  map_add' c d := add_smul c d (ContinuousLinearMap.id ℂ ℂ)
+  map_smul' c d := by
+    change (c * d) • ContinuousLinearMap.id ℂ ℂ =
+      c • (d • ContinuousLinearMap.id ℂ ℂ)
+    exact (smul_smul c d (ContinuousLinearMap.id ℂ ℂ)).symm
   map_mul' c d := by
-    ext z
+    apply ContinuousLinearMap.ext
+    intro z
     change (c * d) * z = c * (d * z)
     exact mul_assoc c d z
   map_star' c := by
@@ -143,9 +154,9 @@ example (n : ℕ) (h0 : n ≠ 0) (h2 : n ≠ 2) : sumCP Complex.I packet n = 0 :
   simp [packet, lp.single_apply, h0, h2]
 
 example : ‖sumCP (2 : ℂ)‖ = 2 := by
-  let v : HilbertVector := lp.single 2 0 (1 : ℂ)
+  let v : HilbertVector := lp.single (E := fun _ : ℕ => ℂ) 2 0 (1 : ℂ)
   have hv : ‖v‖ = 1 := by
-    change ‖lp.single (2 : ℝ≥0∞) (0 : ℕ) (1 : ℂ)‖ = 1
+    change ‖lp.single (E := fun _ : ℕ => ℂ) (2 : ℝ≥0∞) (0 : ℕ) (1 : ℂ)‖ = 1
     rw [lp.norm_single (by norm_num)]
     norm_num
   have hValue : sumCP (2 : ℂ) v 0 = 2 := by

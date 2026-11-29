@@ -56,8 +56,8 @@ def hilbertFamily
       map_cstarMatrix_nonneg' := fun k M hM => by
         apply CStarMatrix.nonneg_of_lpCoordinate_nonneg
         intro i
-        letI : PartialOrder (H i →L[ℂ] H i) := CStarAlgebra.spectralOrder _
-        letI : StarOrderedRing (H i →L[ℂ] H i) := CStarAlgebra.spectralOrderedRing _
+        let : PartialOrder (H i →L[ℂ] H i) := CStarAlgebra.spectralOrder _
+        let : StarOrderedRing (H i →L[ℂ] H i) := CStarAlgebra.spectralOrderedRing _
         have h := (phi i).map_cstarMatrix_nonneg M hM
         have hCoordinate :
             CStarMatrix.lpCoordinate (M.map (hilbertFamilyLinearMap phi hUnit)) i =
@@ -106,6 +106,10 @@ product spaces Hᵢ, the underlying complex-linear map of their CP Hilbert sum i
 linear map. -/
 theorem hilbertSum_toLinearMap
     (phi : ∀ i, Canonical A (H i →L[ℂ] H i)) (hUnit : ∀ i, phi i 1 = 1) :
+    letI : PartialOrder A := CStarAlgebra.spectralOrder A
+    letI : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
+    letI : PartialOrder (lp H 2 →L[ℂ] lp H 2) := CStarAlgebra.spectralOrder _
+    letI : StarOrderedRing (lp H 2 →L[ℂ] lp H 2) := CStarAlgebra.spectralOrderedRing _
     (hilbertSum phi hUnit).toLinearMap = hilbertSumLinearMap phi hUnit := rfl
 
 /-- For unital CP maps from a complex C-star algebra A into operators on complete complex inner
