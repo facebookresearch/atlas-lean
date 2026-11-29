@@ -21,17 +21,20 @@ open CategoryTheory Limits _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Sch
 
 universe u
 
-/-- An `S`-morphism from `Spec 𝒪_{S,s} ×_S X` to a scheme locally of finite presentation comes from
-some affine open neighbourhood of `s`. -/
+/-- For `g : X ⟶ S` quasi-compact and quasi-separated, an `S`-morphism `a` from
+`Spec 𝒪_{S,s} ×_S X` to a scheme locally of finite presentation over `S` is the restriction of an
+`S`-morphism from `W ×_S X`, for some affine open neighbourhood `W` of `s`. -/
 example {S X Y : Scheme.{u}} (s : S) (g : X ⟶ S) (h : Y ⟶ S) [QuasiCompact g] [QuasiSeparated g]
     [LocallyOfFinitePresentation h] (a : pullback (S.fromSpecStalk s) g ⟶ Y)
     (ha : a ≫ h = pullback.snd _ _ ≫ g) :
-    ∃ (W : AffineOpenNhds S s) (φ : pullback W.1.ι g ⟶ Y), φ ≫ h = pullback.snd _ _ ≫ g := by
-  obtain ⟨W, φ, -, hφ⟩ := exists_pullback_specStalkCone_π_comp_eq a ha
+    ∃ (W : AffineOpenNhds S s) (φ : pullback W.1.ι g ⟶ Y),
+      pullback.map (S.fromSpecStalk s) g W.1.ι g (W.1.fromSpecStalkOfMem s W.2.2) (𝟙 X) (𝟙 S)
+        (by simp) (by simp) ≫ φ = a := by
+  obtain ⟨W, φ, hφ, -⟩ := exists_pullback_specStalkCone_π_comp_eq a ha
   exact ⟨W, φ, hφ⟩
 
-/-- Over `X = S` itself, two sections of `Y` over an affine neighbourhood `W` of `s` that agree on
-`Spec 𝒪_{S,s}` agree on a smaller affine neighbourhood. -/
+/-- Over `X = S` itself, for `h : Y ⟶ S` locally of finite type, two sections of `Y` over an affine
+neighbourhood `W` of `s` that agree on `Spec 𝒪_{S,s}` agree on a smaller affine neighbourhood. -/
 example {S Y : Scheme.{u}} (s : S) (h : Y ⟶ S) [LocallyOfFiniteType h] {W : AffineOpenNhds S s}
     (a b : pullback W.1.ι (𝟙 S) ⟶ Y) (ha : a ≫ h = pullback.snd _ _ ≫ 𝟙 S)
     (hb : b ≫ h = pullback.snd _ _ ≫ 𝟙 S)
