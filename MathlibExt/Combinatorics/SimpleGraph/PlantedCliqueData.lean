@@ -33,8 +33,8 @@ namespace SimpleGraph
 variable {n : ℕ}
 
 /-- **Signed adjacency matrix.** For a graph on `Fin n`, the adjacency matrix over $\mathbb R$
-minus the adjacency matrix of the complement, giving zero on the diagonal, $+1$ on edges and
-$-1$ on distinct nonadjacent pairs. -/
+minus the adjacency matrix of the complement. By `signedAdjMatrix_apply`, it is zero on the
+diagonal, $+1$ on edges and $-1$ on distinct nonadjacent pairs. -/
 noncomputable def signedAdjMatrix (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   open scoped Classical in G.adjMatrix ℝ - Gᶜ.adjMatrix ℝ
 
