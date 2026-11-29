@@ -9,11 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Complex.RiemannTheta
+public import MathlibExt.Analysis.Complex.SiegelRiemannForm
+public import MathlibExt.Analysis.SpecialFunctions.Gaussian.PosDef
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
@@ -54,14 +54,14 @@ is symmetric with `Im τ` positive definite.
 * `Siegel.normalizedTheta_add_lattice`: `F_τ(z + τ m + n) = F_τ(z) exp(-2iπ ᵗm q)` for
   `m, n ∈ ℤ^g`; `Siegel.norm_normalizedTheta_add_lattice`: `|F_τ|` is invariant under
   `ℤ^g + τ ℤ^g`.
+* `Siegel.appellHumbertForm_eq_riemannForm`: for symmetric `τ`,
+  `H(z, w) = Siegel.riemannForm τ w z`.
 * `Siegel.norm_appellHumbertTheta`: `|ϑ_τ(z)| = |F_τ(z)| exp(π/2 H(z, z))`.
 * `Siegel.appellHumbertTheta_eq`: `ϑ_τ(z) = det(2y)^{1/4} exp(π/2 ᵗz y⁻¹ z) θ(τ, z)`;
   `Siegel.differentiable_appellHumbertTheta`: `ϑ_τ` is holomorphic.
 * `Siegel.appellHumbertTheta_add_lattice`:
   `ϑ_τ(z + ω) = ϑ_τ(z) χ(ω) exp(π H(ω, z) + π/2 H(ω, ω))` for `ω = τ m + n`, `m, n ∈ ℤ^g`.
 * `Siegel.integral_norm_sq_normalizedTheta`: `∫_{[0, 1)^g × [0, 1)^g} |F_τ(τ p + q)|² dp dq = 1`.
-* `Matrix.PosDef.integral_exp_neg_two_pi_dotProduct_mulVec`:
-  `∫_{ℝ^g} exp(-2π ᵗp y p) dp = det(2y)^{-1/2}` for positive definite `y`.
 * `Siegel.thetaNorm_eq_two_rpow_mul_norm_normalizedTheta`,
   `Siegel.thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta`: `‖θ‖(τ, z) = 2^{-g/4} |F_τ(z)|`,
   so `‖θ‖(τ, z)² = 2^{-g/2} |F_τ(z)|²`.
@@ -95,14 +95,14 @@ complex matrix `τ`, with `p = Siegel.coordP τ z`. -/
 noncomputable def coordQ (τ : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ) : Fin g → ℝ :=
   re ∘ z - (τ.map re) *ᵥ coordP τ z
 
-/-- For a real vector `v`, `Re(τ v) = (Re τ) v`. -/
-theorem re_comp_mulVec_ofReal (τ : Matrix (Fin g) (Fin g) ℂ) (v : Fin g → ℝ) :
+/-- For a complex matrix `τ` and a real vector `v`, `Re(τ v) = (Re τ) v`. -/
+theorem _root_.Matrix.re_comp_mulVec_ofReal (τ : Matrix (Fin g) (Fin g) ℂ) (v : Fin g → ℝ) :
     re ∘ (τ *ᵥ (ofReal ∘ v)) = (τ.map re) *ᵥ v := by
   ext i
   simp [mulVec, dotProduct, re_sum]
 
-/-- For a real vector `v`, `Im(τ v) = (Im τ) v`. -/
-theorem im_comp_mulVec_ofReal (τ : Matrix (Fin g) (Fin g) ℂ) (v : Fin g → ℝ) :
+/-- For a complex matrix `τ` and a real vector `v`, `Im(τ v) = (Im τ) v`. -/
+theorem _root_.Matrix.im_comp_mulVec_ofReal (τ : Matrix (Fin g) (Fin g) ℂ) (v : Fin g → ℝ) :
     im ∘ (τ *ᵥ (ofReal ∘ v)) = (τ.map im) *ᵥ v := by
   ext i
   simp [mulVec, dotProduct, im_sum]
@@ -365,7 +365,10 @@ theorem norm_normalizedTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ}
 
 /-- **The Hermitian form of the Appell–Humbert data** `H(z, z') = ᵗz̄ y⁻¹ z'` on `ℂ^g`, with
 `y = Im τ`. The formula is defined for every matrix `τ`; for `τ ∈ 𝔖_g` it is the Hermitian form of
-the Appell–Humbert data, while for other `τ` it need not be Hermitian.
+the Appell–Humbert data, while for other `τ` it need not be Hermitian. For symmetric `τ` it is
+`Siegel.riemannForm τ w z = ᵗw y⁻¹ z̄` with its arguments swapped
+(`Siegel.appellHumbertForm_eq_riemannForm`): the same form, conjugate-linear in its first argument
+here and in its second there.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, §8, p. 396. -/
@@ -424,15 +427,21 @@ theorem appellHumbertForm_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upp
   rw [appellHumbertForm, hstar, sub_dotProduct, smul_dotProduct, him, dotProduct_mulVec_mulVec,
     hmul, one_mulVec, smul_eq_mul]
 
-/-- `H(z, z)` is real, for `τ ∈ 𝔖_g`. -/
+/-- **The Appell–Humbert form is the Riemann form with its arguments swapped**: for symmetric `τ`,
+`H(z, w) = ᵗz̄ y⁻¹ w = ᵗw y⁻¹ z̄ = Siegel.riemannForm τ w z`, as `y⁻¹` is symmetric. -/
+theorem appellHumbertForm_eq_riemannForm {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ.IsSymm)
+    (z w : Fin g → ℂ) : appellHumbertForm τ z w = riemannForm τ w z := by
+  rw [appellHumbertForm, riemannForm, dotProduct_mulVec, ← mulVec_transpose,
+    ((hτ.map im).inv.map ofReal).eq, dotProduct_comm]
+
+/-- `H(z, z)` is real, for `τ ∈ 𝔖_g`: it is `Siegel.riemannForm τ z z`, which is its own conjugate
+(`Siegel.riemannForm_swap`). -/
 theorem im_appellHumbertForm_self {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g)
     (z : Fin g → ℂ) : (appellHumbertForm τ z z).im = 0 := by
-  have hH : ((τ.map im)⁻¹.map ofReal).IsHermitian := by
-    refine Matrix.IsHermitian.ext fun i j ↦ ?_
-    have := congrFun (congrFun ((hτ.1.map im).inv.eq) i) j
-    simp only [transpose_apply] at this
-    simp [this]
-  exact Matrix.IsHermitian.im_star_dotProduct_mulVec_self hH z
+  have h := congrArg im (riemannForm_swap hτ z z)
+  rw [conj_im] at h
+  rw [appellHumbertForm_eq_riemannForm hτ.1]
+  linarith
 
 /-- With `z = τ p + q`: `π/2 ᵗz y⁻¹ z - iπ ᵗp τ p = π/2 H(z, z) + iπ ᵗp q`, for `τ ∈ 𝔖_g`.
 
@@ -547,73 +556,6 @@ theorem appellHumbertTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ}
   ring
 
 /-! ### The `L²` normalization -/
-
-/-- **The Gaussian integral of a positive definite form**: for a positive definite real symmetric
-`g × g` matrix `y`, `∫_{ℝ^g} exp(-2π ᵗp y p) dp = det(2y)^{-1/2}`. -/
-theorem _root_.Matrix.PosDef.integral_exp_neg_two_pi_dotProduct_mulVec
-    {y : Matrix (Fin g) (Fin g) ℝ} (hy : y.PosDef) :
-    ∫ p : Fin g → ℝ, Real.exp (-2 * π * (p ⬝ᵥ y *ᵥ p)) =
-      (((2 : ℝ) • y).det ^ (1 / 2 : ℝ))⁻¹ := by
-  classical
-  have hA := hy.isHermitian
-  set U : Matrix (Fin g) (Fin g) ℝ := (hA.eigenvectorUnitary : Matrix (Fin g) (Fin g) ℝ)
-    with hU
-  set ev := hA.eigenvalues with hev
-  have hUU : U * Uᵀ = 1 := by
-    have := Matrix.mem_unitaryGroup_iff.mp hA.eigenvectorUnitary.2
-    simpa [hU, Matrix.star_eq_conjTranspose] using this
-  have hspec : y = U * diagonal ev * Uᵀ := by
-    have := hA.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at this
-    simpa [RCLike.ofReal_real_eq_id, Matrix.star_eq_conjTranspose] using this
-  have hquad : ∀ p, p ⬝ᵥ y *ᵥ p = ∑ i, ev i * (Uᵀ *ᵥ p) i ^ 2 := by
-    intro p
-    rw [hspec, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose]
-    simp only [dotProduct, mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    ring
-  have hdetU : |(Uᵀ).det| = 1 := by
-    have h := congrArg det hUU
-    rw [det_mul, det_one, det_transpose] at h
-    rw [det_transpose]
-    rcases mul_self_eq_one_iff.mp h with h1 | h1 <;> simp [h1]
-  have hmap : Measure.map (toLin' Uᵀ) (volume : Measure (Fin g → ℝ)) = volume := by
-    rw [Real.map_matrix_volume_pi_eq_smul_volume_pi (by
-      intro h0; rw [h0, abs_zero] at hdetU; exact zero_ne_one hdetU)]
-    rw [abs_inv, hdetU, inv_one, ENNReal.ofReal_one, one_smul]
-  set h : (Fin g → ℝ) → ℝ := fun x ↦ Real.exp (-2 * π * ∑ i, ev i * x i ^ 2) with hh
-  have hcont : Continuous h := by
-    rw [hh]; fun_prop
-  calc ∫ p : Fin g → ℝ, Real.exp (-2 * π * (p ⬝ᵥ y *ᵥ p))
-        = ∫ p : Fin g → ℝ, h (toLin' Uᵀ p) := by
-          refine integral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)
-          simp only [hh, hquad, toLin'_apply]
-    _ = ∫ x, h x ∂(Measure.map (toLin' Uᵀ) volume) :=
-          (integral_map (toLin' Uᵀ).continuous_of_finiteDimensional.measurable.aemeasurable
-            hcont.aestronglyMeasurable).symm
-    _ = ∫ x : Fin g → ℝ, ∏ i, Real.exp (-(2 * π * ev i) * x i ^ 2) := by
-          rw [hmap]
-          refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-          simp only [hh, Finset.mul_sum, ← Real.exp_sum]
-          congr 1
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          ring
-    _ = ∏ i, ∫ t : ℝ, Real.exp (-(2 * π * ev i) * t ^ 2) := by
-          rw [volume_pi]
-          exact integral_fintype_prod_eq_prod (fun i t ↦ Real.exp (-(2 * π * ev i) * t ^ 2))
-    _ = ∏ i, ((2 * ev i) ^ (1 / 2 : ℝ))⁻¹ := by
-          refine Finset.prod_congr rfl fun i _ ↦ ?_
-          have hpos : 0 < ev i := hy.eigenvalues_pos i
-          rw [integral_gaussian, ← Real.sqrt_eq_rpow, ← Real.sqrt_inv]
-          congr 1
-          field_simp
-    _ = (((2 : ℝ) • y).det ^ (1 / 2 : ℝ))⁻¹ := by
-          rw [Finset.prod_inv_distrib, Real.finsetProd_rpow _ _
-            (fun i _ ↦ by have := hy.eigenvalues_pos i; positivity)]
-          congr 2
-          rw [det_smul, hA.det_eq_prod_eigenvalues, Finset.prod_mul_distrib, Finset.prod_const,
-            Finset.card_univ, Fintype.card_fin]
-          simp [hev]
 
 /-- `∫_0^1 exp(2iπ k t) dt = δ_{k, 0}` for `k ∈ ℤ`. -/
 private theorem integral_Ico_cexp_two_pi_I_mul (k : ℤ) :
@@ -857,7 +799,8 @@ theorem integral_pi_Ico_norm_sq_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ
 `∫_{[0, 1)^g × [0, 1)^g} |F_τ(τ p + q)|² dp dq = 1`, the cube `[0, 1)^g` standing for the torus
 `ℝ^g / ℤ^g`. The proof integrates in `q` (`Siegel.integral_pi_Ico_norm_sq_normalizedTheta`),
 unfolds the sum over `ℤ^g` into an integral over `ℝ^g`, and uses
-`∫_{ℝ^g} exp(-2π ᵗp y p) dp = det(2y)^{-1/2}`.
+`∫_{ℝ^g} exp(-2π ᵗp y p) dp = det(2y)^{-1/2}`
+(`Matrix.PosDef.integral_exp_neg_two_pi_dotProduct_mulVec`).
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (1) and its proof, p. 396. -/
