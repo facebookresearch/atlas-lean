@@ -1,5 +1,7 @@
 # Curvature of hypersurfaces
 
+A defining function measures the bending of a regular level locally. On a closed surface in three-space the derivative of the unit normal also has a global meaning: its signed sheets measure degree, while counting all sheets measures absolute curvature.
+
 - [Local defining function](is-local-defining-function.md)
 - [A point with a local defining function lies in the set](mem.md)
 - [Second fundamental form of a level set](level-set-second-fundamental-form.md)
@@ -10,3 +12,6 @@
 - [Reversing the normal negates the mean curvature](level-set-mean-curvature-neg.md)
 - [Mean curvature of the unit sphere](level-set-mean-curvature-sphere.md)
 - [Hyperplanes have zero mean curvature](level-set-mean-curvature-affine.md)
+- [Counting the sheets of a surface normal map](signed-normal-fibres.md)
+- [Zeros of a constant vector projected onto a surface](projected-vector-indices.md)
+- [How many times does curvature count the normal sphere?](total-curvature-and-multiplicity.md)
