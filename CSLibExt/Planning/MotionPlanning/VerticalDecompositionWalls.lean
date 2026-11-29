@@ -22,8 +22,9 @@ decomposition (Planning Algorithms, Sec. 6.2.2) are the nonempty maximal upward
 and downward free extensions of the input vertices, stopping at the first
 outer/hole boundary point. This module defines them index-free (`IsUpExt`,
 `IsDownExt`), constructs them (`upExt`, `downExt` via `sSup`/`sInf`), and lists
-them (`wallList`, at most two per vertex). Traps, exact cover and the count are
-later stages.
+them (`wallList`, at most two per vertex). Traps, the exact cover of F and the
+total cell count are later stages; this module proves only the wall-list bound
+`length_wallList_le` (at most 2n).
 -/
 
 namespace Cslib.Planning.MotionPlanning.VerticalDecomposition
@@ -65,6 +66,7 @@ theorem map_length_cyclicEdges (l : List Poly) :
   | nil => simp
   | cons h t ih => simp [Function.comp_apply, length_cyclicEdges h.vertices, ih]
 
+/-- The number of directed edges equals the vertex count. -/
 theorem length_edges (W : Workspace) : (edges W).length = W.vertexCount := by
   simp only [edges, Workspace.vertexCount, vertexCountOf, List.length_append,
     List.length_flatten, List.map_map, length_cyclicEdges, map_length_cyclicEdges]
@@ -221,41 +223,6 @@ theorem boundary_eq (W : Workspace) :
   · rintro ⟨h, hh, hp⟩
     exact ⟨h, hh, by rw [h.boundary_eq] at hp; exact hp⟩
 
-/-- Closed segments are compact (no pinned Mathlib name; image of `Icc 0 1`). -/
-theorem isCompact_segment' (a b : plane) : IsCompact (segment ℝ a b) := by
-  rw [segment_eq_image ℝ a b]
-  apply IsCompact.image isCompact_Icc
-  continuity
-
-/-- A finite union of closed segments over a list is closed. -/
-theorem isClosed_listUnion_segment (l : List (plane × plane)) :
-    IsClosed {p | ∃ e ∈ l, p ∈ segment ℝ e.1 e.2} := by
-  induction l with
-  | nil =>
-    have hempty : {p : plane | ∃ e ∈ ([] : List (plane × plane)),
-        p ∈ segment ℝ e.1 e.2} = ∅ := by
-      ext p
-      simp
-    rw [hempty]
-    exact isClosed_empty
-  | cons e l ih =>
-    have hsplit : {p | ∃ e' ∈ e :: l, p ∈ segment ℝ e'.1 e'.2}
-        = segment ℝ e.1 e.2 ∪ {p | ∃ e' ∈ l, p ∈ segment ℝ e'.1 e'.2} := by
-      ext p
-      simp only [Set.mem_ofPred_eq, List.mem_cons, Set.mem_union]
-      constructor
-      · rintro ⟨e', rfl | he', hp⟩
-        · exact Or.inl hp
-        · exact Or.inr ⟨e', he', hp⟩
-      · rintro (hp | ⟨e', he', hp⟩)
-        · exact ⟨e, Or.inl rfl, hp⟩
-        · exact ⟨e', Or.inr he', hp⟩
-    rw [hsplit]
-    exact IsClosed.union (isCompact_segment' e.1 e.2).isClosed ih
-
-theorem isClosed_boundary (W : Workspace) : IsClosed (boundary W) := by
-  exact isClosed_listUnion_segment (edges W)
-
 /-- A hole region lies in the hole union. -/
 theorem subset_holeUnion_of_mem {l : List Poly} {h : Poly} (hh : h ∈ l) :
     h.region ⊆ holeUnion l := by
@@ -328,84 +295,6 @@ theorem frontier_freeSpace_subset (W : Workspace) : frontier W.freeSpace ⊆ bou
 
 theorem isBounded_freeSpace (W : Workspace) : Bornology.IsBounded W.freeSpace := by
   exact W.outer.bounded.subset (Set.Subset.trans Set.sdiff_subset interior_subset)
-
-/-- KEY (no Jordan theorem): `F` is clopen in the boundary complement, so a
-preconnected set missing the boundary lies in `F` or misses it. -/
-theorem preconnected_subset_freeSpace_or_disjoint {W : Workspace} {S : Set plane}
-    (hS : IsPreconnected S) (hB : Disjoint S (boundary W)) :
-    S ⊆ W.freeSpace ∨ Disjoint S W.freeSpace := by
-  have hSsubU : ∀ x : plane, x ∈ S → x ∉ boundary W :=
-    fun x hx hbx => (Set.disjoint_left.mp hB) hx hbx
-  have hbridge : ∀ x : plane, x ∈ (boundary W)ᶜ → x ∈ closure W.freeSpace →
-      x ∈ W.freeSpace := by
-    intro x hxU hxcl
-    by_contra hxF
-    have hxFc : x ∈ (W.freeSpace)ᶜ := hxF
-    have h1 : x ∈ frontier W.freeSpace := by
-      rw [frontier_eq_closure_inter_closure, Set.mem_inter_iff]
-      exact ⟨hxcl, subset_closure hxFc⟩
-    exact hxU (frontier_freeSpace_subset W h1)
-  have hsub : (boundary W)ᶜ \ W.freeSpace ⊆ (boundary W)ᶜ \ closure W.freeSpace := by
-    intro x hx
-    have hx' := (Set.mem_sdiff x).mp hx
-    apply (Set.mem_sdiff x).mpr
-    exact ⟨hx'.1, fun h => hx'.2 (hbridge x hx'.1 h)⟩
-  have hcover : S ⊆ W.freeSpace ∪ ((boundary W)ᶜ \ closure W.freeSpace) := by
-    intro x hx
-    rw [Set.mem_union]
-    by_cases hxF : x ∈ W.freeSpace
-    · exact Or.inl hxF
-    · have hxU : x ∈ (boundary W)ᶜ := hSsubU x hx
-      exact Or.inr (hsub ((Set.mem_sdiff x).mpr ⟨hxU, hxF⟩))
-  have hopenV : IsOpen ((boundary W)ᶜ \ closure W.freeSpace) :=
-    IsOpen.sdiff (isClosed_boundary W).isOpen_compl isClosed_closure
-  have hdisj : Disjoint (S ∩ W.freeSpace)
-      (S ∩ ((boundary W)ᶜ \ closure W.freeSpace)) := by
-    have hbase : Disjoint (closure W.freeSpace) (closure W.freeSpace)ᶜ :=
-      Set.disjoint_left.mpr (fun x hx hxd => hxd hx)
-    have h1 : S ∩ W.freeSpace ⊆ closure W.freeSpace :=
-      Set.Subset.trans Set.inter_subset_right subset_closure
-    have h2 : S ∩ ((boundary W)ᶜ \ closure W.freeSpace)
-        ⊆ (closure W.freeSpace)ᶜ := by
-      intro x hx
-      have hxV : x ∈ (boundary W)ᶜ \ closure W.freeSpace :=
-        Set.inter_subset_right hx
-      exact ((Set.mem_sdiff x).mp hxV).2
-    exact Disjoint.mono h1 h2 hbase
-  have hempty : ∀ y : plane,
-      y ∈ S ∩ (W.freeSpace ∩ ((boundary W)ᶜ \ closure W.freeSpace)) → False := by
-    intro y hy
-    have hyF : y ∈ S ∩ W.freeSpace := Set.mem_inter (Set.inter_subset_left hy)
-      (Set.inter_subset_left (Set.inter_subset_right hy))
-    have hyV : y ∈ S ∩ ((boundary W)ᶜ \ closure W.freeSpace) := Set.mem_inter
-      (Set.inter_subset_left hy) (Set.inter_subset_right (Set.inter_subset_right hy))
-    exact (Set.disjoint_left.mp hdisj) hyF hyV
-  by_cases hSF : S ⊆ W.freeSpace
-  · exact Or.inl hSF
-  · apply Or.inr
-    by_contra hcon
-    have hne1 : (S ∩ W.freeSpace).Nonempty := by
-      by_contra hcon2
-      apply hcon
-      rw [Set.disjoint_left]
-      intro y hyS hyF
-      apply hcon2
-      exact ⟨y, Set.mem_inter hyS hyF⟩
-    have hex : ∃ x ∈ S, x ∉ W.freeSpace := by
-      by_contra hcon2
-      apply hSF
-      intro x hx
-      by_contra hxF
-      exact hcon2 ⟨x, hx, hxF⟩
-    obtain ⟨x, hxS, hxF⟩ := hex
-    have hxU : x ∈ (boundary W)ᶜ := hSsubU x hxS
-    have hxV : x ∈ (boundary W)ᶜ \ closure W.freeSpace :=
-      hsub ((Set.mem_sdiff x).mpr ⟨hxU, hxF⟩)
-    have hne2 : (S ∩ ((boundary W)ᶜ \ closure W.freeSpace)).Nonempty :=
-      ⟨x, Set.mem_inter hxS hxV⟩
-    have hne := hS _ _ W.isOpen_freeSpace hopenV hcover hne1 hne2
-    obtain ⟨z, hz⟩ := hne
-    exact hempty z hz
 
 /-! ## General-position consequences -/
 
@@ -587,6 +476,7 @@ noncomputable def upExt (W : Workspace) (v : plane) (h : UpFree W v) : VSeg :=
 noncomputable def downExt (W : Workspace) (v : plane) (h : DownFree W v) : VSeg :=
   ⟨v 0, downBot W v, v 1, downBot_lt h⟩
 
+/-- The constructed upward extension is an up-extension. -/
 theorem isUpExt_upExt {W : Workspace} {v : plane} (h : UpFree W v) :
     IsUpExt W v (upExt W v h) := by
   have hx0 : (upExt W v h).x = v 0 := rfl
@@ -626,6 +516,7 @@ theorem isUpExt_upExt {W : Workspace} {v : plane} (h : UpFree W v) :
       le_csSup (upSet_bddAbove W v) hmem
     linarith [hδ]
 
+/-- The constructed downward extension is a down-extension. -/
 theorem isDownExt_downExt {W : Workspace} {v : plane} (h : DownFree W v) :
     IsDownExt W v (downExt W v h) := by
   have hx0 : (downExt W v h).x = v 0 := rfl
@@ -666,6 +557,7 @@ theorem isDownExt_downExt {W : Workspace} {v : plane} (h : DownFree W v) :
       csInf_le (downSet_bddBelow W v) hmem
     linarith [hδ]
 
+/-- Upward freeness is equivalent to the existence of an up-extension. -/
 theorem upFree_iff {W : Workspace} {v : plane} : UpFree W v ↔ ∃ s, IsUpExt W v s := by
   constructor
   · intro h
@@ -677,6 +569,7 @@ theorem upFree_iff {W : Workspace} {v : plane} : UpFree W v ↔ ∃ s, IsUpExt W
       exact ⟨hsx.symm, by rw [hsy1]; exact hy1', by linarith⟩
     exact hssub hmem
 
+/-- Downward freeness is equivalent to the existence of a down-extension. -/
 theorem downFree_iff {W : Workspace} {v : plane} : DownFree W v ↔ ∃ s, IsDownExt W v s := by
   constructor
   · intro h
@@ -688,6 +581,7 @@ theorem downFree_iff {W : Workspace} {v : plane} : DownFree W v ↔ ∃ s, IsDow
       exact ⟨hsx.symm, by linarith, by rw [hsy2]; exact hy2'⟩
     exact hssub hmem
 
+/-- Up-extensions from the same vertex are unique. -/
 theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsUpExt W v s) (ht : IsUpExt W v t) : s = t := by
   obtain ⟨hsx, hsy1, hssub, hstop⟩ := hs
@@ -722,6 +616,7 @@ theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
   cases t
   simp_all
 
+/-- Down-extensions from the same vertex are unique. -/
 theorem IsDownExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsDownExt W v s) (ht : IsDownExt W v t) : s = t := by
   obtain ⟨hsx, hsy2, hssub, hsbot⟩ := hs
@@ -811,6 +706,7 @@ theorem isUpExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     have hcon : s.y₂ + δ / 2 ≤ s.y₂ := hle
     linarith [hδ]
 
+/-- A down-extension is exactly a maximal downward free segment ending at the vertex. -/
 theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     IsDownExt W v s ↔ s.x = v 0 ∧ s.y₂ = v 1 ∧ s.carrier ⊆ W.freeSpace ∧
       ∀ s' : VSeg, s'.x = v 0 → s'.y₂ = v 1 → s'.carrier ⊆ W.freeSpace → s.y₁ ≤ s'.y₁ := by
@@ -904,6 +800,7 @@ theorem IsUpExt.top_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
   · rw [W.isOpen_freeSpace.interior_eq]
     exact hstop
 
+/-- The bottom endpoint of a down-extension lies on the boundary. -/
 theorem IsDownExt.bot_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
     (h : IsDownExt W v s) : (!₂[v 0, s.y₁] : plane) ∈ boundary W := by
   obtain ⟨hsx, hsy2, hssub, hsbot⟩ := h
@@ -985,6 +882,8 @@ theorem IsUpExt.top_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
       exact ⟨a, b, lt_of_le_of_ne ha (Ne.symm ha0), lt_of_le_of_ne hb (Ne.symm hb0),
         hab, heq⟩
 
+/-- In general position, the bottom endpoint of a down-extension from a vertex
+lies in the interior of an edge. -/
 theorem IsDownExt.bot_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
     {v : plane} (hv : v ∈ W.allVertices) {s : VSeg} (h : IsDownExt W v s) :
     ∃ e ∈ edges W, (!₂[v 0, s.y₁] : plane) ∈ openSegment ℝ e.1 e.2 := by
@@ -1084,12 +983,13 @@ theorem mem_vertexWalls {W : Workspace} {v : plane} {s : VSeg} :
       · exact absurd hu' hu
       · exact absurd hd' hd
 
-/-- Walls of `v` sit above `v`'s x-coordinate. -/
+/-- Walls of `v` lie on the vertical line through `v`. -/
 theorem vertexWalls_mem_x {W : Workspace} {v : plane} {s : VSeg}
     (hmem : s ∈ vertexWalls W v) : s.x = v 0 := by
   rw [mem_vertexWalls] at hmem
   rcases hmem with ⟨h, rfl⟩ | ⟨h, rfl⟩ <;> rfl
 
+/-- Membership in the wall list is membership in the wall set. -/
 theorem mem_wallList_iff {W : Workspace} {s : VSeg} : s ∈ wallList W ↔ s ∈ wallSet W := by
   simp only [wallList, List.mem_flatMap, wallSet, Set.mem_ofPred_eq]
   constructor
@@ -1117,6 +1017,7 @@ theorem length_vertexWalls_le (W : Workspace) (v : plane) : (vertexWalls W v).le
   · rw [dite_eq_right hu, dite_eq_right hd, List.append_nil]
     decide
 
+/-- The wall list has at most twice as many walls as vertices. -/
 theorem length_wallList_le (W : Workspace) : (wallList W).length ≤ 2 * W.vertexCount := by
   have h : ∀ l : List plane,
       ((l.map fun a => (vertexWalls W a).length).sum ≤ 2 * l.length) := by
@@ -1130,6 +1031,7 @@ theorem length_wallList_le (W : Workspace) : (wallList W).length ≤ 2 * W.verte
   rw [wallList, List.length_flatMap, ← length_allVertices]
   exact h _
 
+/-- In general position, the wall list has no duplicates. -/
 theorem wallList_nodup {W : Workspace} (hGP : W.GeneralPosition) : (wallList W).Nodup := by
   rw [wallList, List.nodup_flatMap]
   constructor
@@ -1178,50 +1080,7 @@ theorem wallList_nodup {W : Workspace} (hGP : W.GeneralPosition) : (wallList W).
         · exact ih hnod.2 (fun c hc => hall c (List.mem_cons.mpr (Or.inr hc)))
     exact gen _ hnodup (fun a ha => ha)
 
-theorem wallSet_disjoint {W : Workspace} (hGP : W.GeneralPosition) {s t : VSeg}
-    (hs : s ∈ wallSet W) (ht : t ∈ wallSet W) (hne : s ≠ t) :
-    Disjoint s.carrier t.carrier := by
-  simp only [wallSet, Set.mem_ofPred_eq] at hs ht
-  obtain ⟨v, hv, hvs⟩ := hs
-  obtain ⟨w, hw, hwt⟩ := ht
-  by_cases heq : v = w
-  · subst heq
-    rcases hvs with hvs | hvs <;> rcases hwt with hwt | hwt
-    · exact absurd (IsUpExt.unique hvs hwt) hne
-    · rw [Set.disjoint_left]
-      intro p hps hpt
-      simp only [VSeg.carrier, Set.mem_ofPred_eq] at hps hpt
-      have g1 : v 1 < p 1 := by
-        rw [← hvs.2.1]
-        exact hps.2.1
-      have g2 : p 1 < v 1 := by
-        rw [← hwt.2.1]
-        exact hpt.2.2
-      linarith
-    · rw [Set.disjoint_left]
-      intro p hps hpt
-      simp only [VSeg.carrier, Set.mem_ofPred_eq] at hps hpt
-      have g1 : p 1 < v 1 := by
-        rw [← hvs.2.1]
-        exact hps.2.2
-      have g2 : v 1 < p 1 := by
-        rw [← hwt.2.1]
-        exact hpt.2.1
-      linarith
-    · exact absurd (IsDownExt.unique hvs hwt) hne
-  · have hx : v 0 ≠ w 0 := fun heq' => heq (eq_of_x_eq_of_gp hGP hv hw heq')
-    have hsx : s.x = v 0 := by
-      rcases hvs with h | h <;> exact h.1
-    have htx : t.x = w 0 := by
-      rcases hwt with h | h <;> exact h.1
-    rw [Set.disjoint_left]
-    intro p hps hpt
-    simp only [VSeg.carrier, Set.mem_ofPred_eq] at hps hpt
-    have e1 : p 0 = v 0 := hps.1.trans hsx
-    have e2 : p 0 = w 0 := hpt.1.trans htx
-    exact hx (e1.symm.trans e2)
-
-/-- Wall carriers lie in free space; both open endpoints lie outside it. -/
+/-- Wall carriers lie in free space. -/
 theorem wallSet_carrier_subset {W : Workspace} {s : VSeg} (hs : s ∈ wallSet W) :
     s.carrier ⊆ W.freeSpace := by
   simp only [wallSet, Set.mem_ofPred_eq] at hs
@@ -1229,6 +1088,7 @@ theorem wallSet_carrier_subset {W : Workspace} {s : VSeg} (hs : s ∈ wallSet W)
   · exact h.2.2.1
   · exact h.2.2.1
 
+/-- Both endpoints of a wall's open carrier lie outside free space. -/
 theorem wallSet_endpoints_not_mem {W : Workspace} {s : VSeg} (hs : s ∈ wallSet W) :
     (!₂[s.x, s.y₁] : plane) ∉ W.freeSpace ∧ (!₂[s.x, s.y₂] : plane) ∉ W.freeSpace := by
   simp only [wallSet, Set.mem_ofPred_eq] at hs
@@ -1251,5 +1111,51 @@ theorem wallSet_endpoints_not_mem {W : Workspace} {s : VSeg} (hs : s ∈ wallSet
       exact hsbot
     · rw [hsx, hsy2, pt_self]
       exact hvF
+
+/-- Distinct walls are disjoint. -/
+theorem wallSet_disjoint {W : Workspace} {s t : VSeg}
+    (hs : s ∈ wallSet W) (ht : t ∈ wallSet W) (hne : s ≠ t) :
+    Disjoint s.carrier t.carrier := by
+  rw [Set.disjoint_left]
+  intro p hps hpt
+  simp only [VSeg.carrier, Set.mem_ofPred_eq] at hps hpt
+  obtain ⟨hpsx, hpsy1, hpsy2⟩ := hps
+  obtain ⟨hptx, hpty1, hpty2⟩ := hpt
+  have hxx : s.x = t.x := hpsx.symm.trans hptx
+  have hsubS := wallSet_carrier_subset hs
+  have hsubT := wallSet_carrier_subset ht
+  obtain ⟨hsbot, hstop⟩ := wallSet_endpoints_not_mem hs
+  obtain ⟨htbot, httop⟩ := wallSet_endpoints_not_mem ht
+  have hy1 : s.y₁ = t.y₁ := by
+    apply le_antisymm
+    · by_contra hlt
+      replace hlt := lt_of_not_ge hlt
+      have hmem : (!₂[s.x, s.y₁] : plane) ∈ t.carrier := by
+        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        exact ⟨hxx, hlt, lt_trans hpsy1 hpty2⟩
+      exact hsbot (hsubT hmem)
+    · by_contra hlt
+      replace hlt := lt_of_not_ge hlt
+      have hmem : (!₂[t.x, t.y₁] : plane) ∈ s.carrier := by
+        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        exact ⟨hxx.symm, hlt, lt_trans hpty1 hpsy2⟩
+      exact htbot (hsubS hmem)
+  have hy2 : s.y₂ = t.y₂ := by
+    apply le_antisymm
+    · by_contra hlt
+      replace hlt := lt_of_not_ge hlt
+      have hmem : (!₂[t.x, t.y₂] : plane) ∈ s.carrier := by
+        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        exact ⟨hxx.symm, lt_trans hpsy1 hpty2, hlt⟩
+      exact httop (hsubS hmem)
+    · by_contra hlt
+      replace hlt := lt_of_not_ge hlt
+      have hmem : (!₂[s.x, s.y₂] : plane) ∈ t.carrier := by
+        rw [VSeg.carrier, Set.mem_ofPred_eq, pt_apply_zero, pt_apply_one]
+        exact ⟨hxx, lt_trans hpty1 hpsy2, hlt⟩
+      exact hstop (hsubT hmem)
+  cases s
+  cases t
+  simp_all
 
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
