@@ -16,12 +16,13 @@ public import MathlibExt.Algebra.Homology.Embedding.UpNatToInt
 public import MathlibExt.Algebra.Homology.Embedding.ExtendExact
 
 /-!
-# Cohomological δ-functors of nonnegative cochain families
+# δ-functors of nonnegative chain and cochain families
 
-Let `A` be preadditive, `B` abelian, and `F : A → CochainComplex B ℕ`
-additive and preserving short exact sequences. Extension by zero outside
-nonnegative degrees gives a cohomological δ-functor with degree functor
-`Hⁿ(F(-))` and the connecting maps of the original cochain sequence.
+Let `A` be preadditive, `B` abelian, and `F` an additive short-exact-sequence-preserving
+family of chain or cochain complexes over `B` indexed by `ℕ`. The direct constructors retain
+literal nonnegative homology or cohomology and their native connecting maps.
+The existing extension-by-zero cochain construction and its comparison maps
+remain available.
 -/
 
 @[expose] public section
@@ -32,10 +33,108 @@ open CategoryTheory Limits
 
 universe v₁ v₂ u₁ u₂
 
+namespace CategoryTheory
+
+private theorem chainZeroEpi {C : Type u₂} [Category.{v₂} C] [Abelian C]
+    {K L : ChainComplex C ℕ} (φ : K ⟶ L) [Epi (φ.f 0)] :
+    Epi (HomologicalComplex.homologyMap φ 0) := by
+  let _ : Epi (HomologicalComplex.opcyclesMap φ 0) := inferInstance
+  have h : HomologicalComplex.homologyMap φ 0 =
+      K.isoHomologyι₀.hom ≫ HomologicalComplex.opcyclesMap φ 0 ≫ L.isoHomologyι₀.inv := by
+    apply (cancel_epi K.isoHomologyι₀.inv).1
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    exact ChainComplex.isoHomologyι₀_inv_naturality φ
+  rw [h]
+  infer_instance
+
+private theorem cochainZeroMono {C : Type u₂} [Category.{v₂} C] [Abelian C]
+    {K L : CochainComplex C ℕ} (φ : K ⟶ L) [Mono (φ.f 0)] :
+    Mono (HomologicalComplex.homologyMap φ 0) := by
+  let _ : Mono (HomologicalComplex.cyclesMap φ 0) := inferInstance
+  have h : HomologicalComplex.homologyMap φ 0 =
+      K.isoHomologyπ₀.inv ≫ HomologicalComplex.cyclesMap φ 0 ≫ L.isoHomologyπ₀.hom := by
+    apply (cancel_mono L.isoHomologyπ₀.inv).1
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    exact CochainComplex.isoHomologyπ₀_inv_naturality φ
+  rw [h]
+  infer_instance
+
+namespace HomologicalDeltaFunctor
+
+variable (A : Type u₁) [Category.{v₁} A] [Preadditive A]
+  (B : Type u₂) [Category.{v₂} B] [Abelian B]
+
+/-- For preadditive `A`, abelian `B`, and an additive short-exact-sequence-preserving family `F : A
+→ ChainComplex B ℕ`, the original `H_n(F(-))` form a homological δ-functor. The degree-zero
+opcycles comparison makes the endpoint epi without an extra vanishing hypothesis. -/
+noncomputable def ofNonnegativeChains (F : A ⥤ ChainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) :
+    HomologicalDeltaFunctor A B :=
+  ofHomologyOfEpiZero A B F hF id (fun n => by rfl) (fun S => by
+    let _ : Epi (S.obj.map F).g := (hF S).epi_g
+    let _ : Epi ((S.obj.map F).g.f 0) := inferInstance
+    exact chainZeroEpi (S.obj.map F).g)
+
+/-- For preadditive `A`, abelian `B`, and additive short-exact-sequence-preserving `F : A →
+ChainComplex B ℕ`, the degree-`n` functor of the homological δ-functor is literally `F ⋙
+homologyFunctor B (down ℕ) n`. -/
+@[simp]
+theorem ofNonnegativeChains_T (F : A ⥤ ChainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) (n : ℕ) :
+    (ofNonnegativeChains A B F hF).T n =
+      F ⋙ HomologicalComplex.homologyFunctor B (ComplexShape.down ℕ) n := rfl
+
+/-- For preadditive `A`, abelian `B`, and additive short-exact-sequence-preserving `F : A →
+ChainComplex B ℕ`, the connecting map on a short exact sequence `S` is its mapped boundary
+`H_(n+1)(F(S.X₃)) → H_n(F(S.X₁))`. -/
+@[simp]
+theorem ofNonnegativeChains_connecting_app (F : A ⥤ ChainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact)
+    (n : ℕ) (S : ShortComplex.ShortExactSequences A) :
+    ((ofNonnegativeChains A B F hF).connecting n).app S =
+      (hF S).δ (n + 1) n (by rfl) := rfl
+
+end HomologicalDeltaFunctor
+
+end CategoryTheory
+
 namespace CategoryTheory.CohomologicalDeltaFunctor
 
 variable (A : Type u₁) [Category.{v₁} A] [Preadditive A]
   (B : Type u₂) [Category.{v₂} B] [Abelian B]
+
+/-- For preadditive `A`, abelian `B`, and an additive short-exact-sequence-preserving family `F : A
+→ CochainComplex B ℕ`, the original `H^n(F(-))` form a cohomological δ-functor. The degree-zero
+cycles comparison makes the endpoint mono without extending the complex or requiring extra
+vanishing. -/
+noncomputable def ofNonnegativeCochainsDirect
+    (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) :
+    CohomologicalDeltaFunctor A B :=
+  ofHomologyOfMonoZero A B F hF id (fun n => by rfl) (fun S => by
+    let _ : Mono (S.obj.map F).f := (hF S).mono_f
+    let _ : Mono ((S.obj.map F).f.f 0) := inferInstance
+    exact cochainZeroMono (S.obj.map F).f)
+
+/-- For preadditive `A`, abelian `B`, and additive short-exact-sequence-preserving `F : A →
+CochainComplex B ℕ`, the degree-`n` functor of the direct cohomological δ-functor is literally
+`F ⋙ homologyFunctor B (up ℕ) n`. -/
+@[simp]
+theorem ofNonnegativeCochainsDirect_T (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) (n : ℕ) :
+    (ofNonnegativeCochainsDirect A B F hF).T n =
+      F ⋙ HomologicalComplex.homologyFunctor B (ComplexShape.up ℕ) n := rfl
+
+/-- For preadditive `A`, abelian `B`, and additive short-exact-sequence-preserving `F : A →
+CochainComplex B ℕ`, the connecting map on a short exact sequence `S` is its original boundary
+`H^n(F(S.X₃)) → H^(n+1)(F(S.X₁))`. -/
+@[simp]
+theorem ofNonnegativeCochainsDirect_connecting_app
+    (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact)
+    (n : ℕ) (S : ShortComplex.ShortExactSequences A) :
+    ((ofNonnegativeCochainsDirect A B F hF).connecting n).app S =
+      (hF S).δ n (n + 1) (by rfl) := rfl
 
 /-- For a preadditive category `A`, an abelian category `B`, and an
 additive functor `F : A → CochainComplex B ℕ` preserving short

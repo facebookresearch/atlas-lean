@@ -1,0 +1,306 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.CategoryTheory.Abelian.LeftDerived.BifunctorColimits
+import MathlibExt.CategoryTheory.Abelian.LeftDerived.Linear
+import MathlibExt.Algebra.Category.ModuleCat.RegularElementResolution
+import MathlibExt.Algebra.Category.ModuleCat.RegularElementExt
+import Mathlib.Algebra.Category.ModuleCat.AB
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+import Mathlib.Algebra.Module.Opposite
+import Mathlib.Algebra.Ring.Opposite
+import Mathlib.CategoryTheory.Filtered.Basic
+import Mathlib.CategoryTheory.Category.Preorder
+import Mathlib.Data.ZMod.Basic
+meta import Lean.Elab.Tactic.Omega
+
+/-!
+# A first-Tor class dying in a filtered coefficient diagram
+
+The regular two-term resolution of the principal integer quotient by `2`
+computes first Tor with coefficients `ℤ/6ℤ`. Its class detected by `3` is nonzero.
+The coefficient diagram is indexed by `ℕ`, with every transition multiplying
+by `2`. The next transition kills this Tor class, although the transition is
+nonzero on the coefficient module.
+
+The filtered diagram has no terminal object. Exact filtered module colimits
+and tensor colimit preservation on projective terms give the derived
+coefficient-colimit comparison. Both the original coefficient-injection route
+and the Tor-colimit injection kill the represented class; the canonical
+comparison identifies these actual routes.
+-/
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory MulOpposite
+open scoped ZeroObject
+
+noncomputable section
+set_option autoImplicit false
+
+namespace MathlibExtTest.FilteredTorOne
+
+private abbrev S := ℤᵐᵒᵖ
+private abbrev C := ModuleCat.{0} S
+private abbrev X : C :=
+  letI : Module S (ZMod 6)ᵐᵒᵖ :=
+    Module.compHom _ (Int.castRingHom (ZMod 6)).op
+  ModuleCat.of S (ZMod 6)ᵐᵒᵖ
+
+local instance : Module S X := X.isModule
+
+private abbrev U : C := ModuleCat.RegularElement.rightRegular.{0, 0} ℤ
+private abbrev Y : C := ModuleCat.RegularElement.quotient.{0, 0} ℤ 2
+
+private theorem twoRegular : IsLeftRegular (2 : ℤ) := by
+  intro x y h
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h
+
+private def P : ProjectiveResolution Y :=
+  ModuleCat.RegularElement.projectiveResolution.{0, 0} ℤ 2 twoRegular
+
+private abbrev F : C ⥤ C ⥤ C := curriedTensor C
+private abbrev G : C ⥤ C := (F.leftDerivedBifunctor 1).obj Y
+private abbrev H : C ⥤ C := F.flip.obj X
+private abbrev K : ChainComplex C ℕ :=
+  (H.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex
+private abbrev T : C := G.obj X
+
+private def regularUnitIso : U ≅ 𝟙_ C where
+  hom := ModuleCat.ofHom
+    { toFun := ULift.down
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  inv := ModuleCat.ofHom
+    { toFun := ULift.up
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  hom_inv_id := by ext x; rfl
+  inv_hom_id := by ext x; rfl
+
+private def unitIso : K.X 1 ≅ X := (H.mapIso regularUnitIso) ≪≫ (λ_ X)
+private def oneU : U := ULift.up (1 : S)
+private def three : X := op (3 : ZMod 6)
+private def tau : K.X 1 := unitIso.inv.hom three
+
+private lemma twoThree : (op (2 : ℤ) : S) • three = 0 := by
+  apply MulOpposite.unop_injective
+  decide
+
+private lemma three_ne_zero : three ≠ 0 := by
+  intro h
+  have hz := congrArg (fun x : X => x.unop) h
+  exact (by decide : (3 : ZMod 6) ≠ 0) hz
+
+private lemma resolving_d : P.complex.d 1 0 = (op (2 : ℤ) : S) • (𝟙 U) := by
+  change ModuleCat.RegularElement.leftMultiplication.{0, 0} ℤ 2 =
+    (op (2 : ℤ) : S) • (𝟙 U)
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  apply ULift.ext
+  change x.down * op (2 : ℤ) = op (2 : ℤ) * x.down
+  exact mul_comm _ _
+
+private lemma tensor_d : K.d 1 0 = (op (2 : ℤ) : S) • (𝟙 (K.X 1)) := by
+  have hd := congrArg (fun f : U ⟶ U => H.map f) resolving_d
+  have hs := CategoryTheory.Functor.map_smul H (op (2 : ℤ)) (𝟙 U)
+  have hi := CategoryTheory.Functor.map_id H U
+  exact hd.trans (hs.trans (congrArg (fun f : H.obj U ⟶ H.obj U =>
+    (op (2 : ℤ) : S) • f) hi))
+
+private lemma tau_cycle : (K.d 1 0).hom tau = 0 := by
+  let u : X →ₗ[S] K.X 1 := unitIso.inv.hom
+  have h : (K.d 1 0).hom tau = (op (2 : ℤ) : S) • u three :=
+    congrArg (fun f : K.X 1 ⟶ K.X 0 => f.hom tau) tensor_d
+  exact h.trans ((u.map_smul (op (2 : ℤ)) three).symm.trans
+    ((congrArg u twoThree).trans u.map_zero))
+
+private def representative : U ⟶ K.X 1 :=
+  ModuleCat.RegularElement.regularHomFrom ℤ (K.X 1) tau
+
+private lemma representative_one : representative.hom oneU = tau := by
+  change (1 : S) • tau = tau
+  exact one_smul S tau
+
+private lemma representative_closed : representative ≫ K.d 1 0 = 0 := by
+  apply (ModuleCat.RegularElement.regularHomEquiv ℤ (K.X 0)).injective
+  change (K.d 1 0).hom (representative.hom oneU) = 0
+  exact (congrArg (K.d 1 0).hom representative_one).trans tau_cycle
+
+private def cycleLift : U ⟶ K.cycles 1 :=
+  K.liftCycles representative 0 (ChainComplex.next_nat_succ 0) representative_closed
+
+private lemma higher_d_zero : K.d 2 1 = 0 := by
+  have h : IsZero (K.X 2) :=
+    H.map_isZero (ModuleCat.RegularElement.projectiveResolution_isZero_above.{0, 0}
+      ℤ 2 twoRegular 2 (by decide))
+  exact h.eq_of_src _ _
+
+private def cyclesIso : K.cycles 1 ≅ K.homology 1 :=
+  K.isoHomologyπ 2 1 (ChainComplex.prev ℕ 1) higher_d_zero
+
+private def comparison : T ≅ K.homology 1 := P.isoLeftDerivedObj H 1
+private def classMap : U ⟶ T := cycleLift ≫ cyclesIso.hom ≫ comparison.inv
+private def detector : T ⟶ X :=
+  comparison.hom ≫ cyclesIso.inv ≫ K.iCycles 1 ≫ unitIso.hom
+private def xi : T := classMap.hom oneU
+
+private lemma classMap_detector : classMap ≫ detector = representative ≫ unitIso.hom := by
+  dsimp only [classMap, detector]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
+  simpa only [cycleLift, Category.assoc] using
+    congrArg (fun f : U ⟶ K.X 1 => f ≫ unitIso.hom)
+      (K.liftCycles_i representative 0 (ChainComplex.next_nat_succ 0) representative_closed)
+
+private lemma detector_xi : detector.hom xi = three := by
+  have h := congrArg (fun f : U ⟶ X => f.hom oneU) classMap_detector
+  have hu := congrArg (fun f : X ⟶ X => f.hom three) unitIso.inv_hom_id
+  exact h.trans ((congrArg unitIso.hom.hom representative_one).trans hu)
+
+private instance detector_mono : Mono detector := by
+  dsimp only [detector]
+  infer_instance
+
+private lemma detector_injective : Function.Injective detector.hom :=
+  (ModuleCat.mono_iff_injective detector).mp inferInstance
+
+private lemma xi_ne_zero : xi ≠ 0 := by
+  intro h
+  have hx : detector.hom xi = 0 := (congrArg detector.hom h).trans detector.hom.map_zero
+  exact three_ne_zero (detector_xi.symm.trans hx)
+
+private lemma G_map_scalar (r : S) : G.map (r • (𝟙 X)) = r • (𝟙 T) := by
+  have h : F.flip.map (r • (𝟙 X)) = r • (𝟙 (F.flip.obj X)) := by
+    ext A
+    change (F.obj A).map (r • (𝟙 X)) = r • (𝟙 ((F.obj A).obj X))
+    rw [CategoryTheory.Functor.map_smul, CategoryTheory.Functor.map_id]
+  change (NatTrans.leftDerived (F.flip.map (r • (𝟙 X))) 1).app Y = r • (𝟙 T)
+  rw [h, NatTrans.leftDerived_smul, NatTrans.leftDerived_id,
+    NatTrans.app_smul, NatTrans.id_app]
+
+private lemma scalar_kills_xi : (G.map ((op (2 : ℤ) : S) • (𝟙 X))).hom xi = 0 := by
+  apply detector_injective
+  rw [G_map_scalar]
+  have h : detector.hom (((op (2 : ℤ) : S) • (𝟙 T)).hom xi) =
+      (op (2 : ℤ) : S) • three := by
+    change detector.hom ((op (2 : ℤ) : S) • xi) = _
+    rw [map_smul, detector_xi]
+  exact h.trans (twoThree.trans detector.hom.map_zero.symm)
+
+private def coefficients : ℕ ⥤ C where
+  obj _ := X
+  map {n m} _ := (op (2 : ℤ) : S) ^ (m - n) • (𝟙 X)
+  map_id n := by simp
+  map_comp {n m k} f g := by
+    have hnm : n ≤ m := leOfHom f
+    have hmk : m ≤ k := leOfHom g
+    have he : (m - n) + (k - m) = k - n := by omega
+    change (op (2 : ℤ) : S) ^ (k - n) • (𝟙 X) =
+      ((op (2 : ℤ) : S) ^ (m - n) • (𝟙 X)) ≫
+        ((op (2 : ℤ) : S) ^ (k - m) • (𝟙 X))
+    rw [Linear.smul_comp, Linear.comp_smul, Category.id_comp,
+      smul_smul, ← pow_add, he]
+
+private def step : (0 : ℕ) ⟶ 1 := homOfLE (by omega)
+
+private lemma coefficient_step : coefficients.map step = (op (2 : ℤ) : S) • (𝟙 X) := by
+  simp [coefficients]
+
+private def oneX : X := op (1 : ZMod 6)
+
+private lemma coefficient_step_value : (coefficients.map step).hom oneX = op (2 : ZMod 6) := by
+  rw [coefficient_step]
+  apply MulOpposite.unop_injective
+  decide
+
+private lemma tor_step : ((coefficients ⋙ G).map step).hom xi = 0 := by
+  change (G.map (coefficients.map step)).hom xi = 0
+  rw [coefficient_step]
+  exact scalar_kills_xi
+
+private theorem hF : ∀ A : C, Projective A → PreservesColimitsOfShape ℕ (F.obj A) :=
+  fun _ _ => by infer_instance
+
+local instance : (colim (J := ℕ) (C := C)).PreservesHomology := by
+  letI : HasExactColimitsOfShape ℕ C := by infer_instance
+  infer_instance
+
+private def coefficientColimitComparison :
+    G.obj (colimit coefficients) ≅ colimit (coefficients ⋙ G) :=
+  F.leftDerivedBifunctorCoefficientColimitIso (hF := hF) ℕ Y 1 coefficients
+
+private lemma derived_injection_zero :
+    (G.map (colimit.ι coefficients 0)).hom xi = 0 := by
+  have h := congrArg (fun f : X ⟶ colimit coefficients => G.map f)
+    (colimit.w coefficients step)
+  rw [CategoryTheory.Functor.map_comp] at h
+  have hv := congrArg (fun f : T ⟶ G.obj (colimit coefficients) => f.hom xi) h
+  change (G.map (colimit.ι coefficients 1)).hom
+      ((G.map (coefficients.map step)).hom xi) =
+    (G.map (colimit.ι coefficients 0)).hom xi at hv
+  rw [coefficient_step, scalar_kills_xi, map_zero] at hv
+  exact hv.symm
+
+private lemma tor_colimit_injection_zero : (colimit.ι (coefficients ⋙ G) 0).hom xi = 0 := by
+  have h := congrArg (fun f : T ⟶ colimit (coefficients ⋙ G) => f.hom xi)
+    (colimit.w (coefficients ⋙ G) step)
+  change (colimit.ι (coefficients ⋙ G) 1).hom
+      (((coefficients ⋙ G).map step).hom xi) =
+    (colimit.ι (coefficients ⋙ G) 0).hom xi at h
+  rw [tor_step, map_zero] at h
+  exact h.symm
+
+example (n : ℕ) : ¬ IsTerminal n := by
+  intro h
+  have hn : n + 1 ≤ n := leOfHom (h.from (n + 1))
+  omega
+
+example : IsFiltered ℕ := inferInstance
+
+example : xi ≠ 0 ∧ detector.hom xi = op (3 : ZMod 6) := ⟨xi_ne_zero, detector_xi⟩
+
+example : (coefficients.map step).hom (op (1 : ZMod 6)) ≠ 0 := by
+  rw [coefficient_step]
+  intro h
+  have hz := congrArg (fun x : X => x.unop) h
+  exact (by decide : (2 : ZMod 6) ≠ 0) hz
+
+example : coefficients.map step ≠ 𝟙 X := by
+  intro h
+  have hx := congrArg (fun f : X ⟶ X => f.hom oneX) h
+  rw [coefficient_step_value] at hx
+  change op (2 : ZMod 6) = op (1 : ZMod 6) at hx
+  exact (by decide : (2 : ZMod 6) ≠ 1) (congrArg MulOpposite.unop hx)
+
+example : ((coefficients ⋙ G).map step).hom xi = 0 := tor_step
+
+example : (G.map (colimit.ι coefficients 0)).hom xi = 0 := derived_injection_zero
+
+example : (colimit.ι (coefficients ⋙ G) 0).hom xi = 0 := tor_colimit_injection_zero
+
+example :
+    coefficientColimitComparison.hom.hom ((G.map (colimit.ι coefficients 0)).hom xi) =
+      (colimit.ι (coefficients ⋙ G) 0).hom xi := by
+  have h := F.map_ι_leftDerivedBifunctorCoefficientColimitIso_hom
+    (hF := hF) ℕ Y 1 coefficients 0
+  exact congrArg (fun f : T ⟶ colimit (coefficients ⋙ G) => f.hom xi) h
+
+example : coefficientColimitComparison.hom.hom
+    ((G.map (colimit.ι coefficients 0)).hom xi) = 0 := by
+  rw [derived_injection_zero, map_zero]
+
+example : coefficientColimitComparison.inv.hom
+    ((colimit.ι (coefficients ⋙ G) 0).hom xi) =
+      (G.map (colimit.ι coefficients 0)).hom xi := by
+  have h := F.ι_leftDerivedBifunctorCoefficientColimitIso_inv
+    (hF := hF) ℕ Y 1 coefficients 0
+  exact congrArg (fun f : T ⟶ G.obj (colimit coefficients) => f.hom xi) h
+
+end MathlibExtTest.FilteredTorOne
