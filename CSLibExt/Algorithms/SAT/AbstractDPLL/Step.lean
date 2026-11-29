@@ -17,6 +17,10 @@ This is the nondeterministic propositional transition system with semantic entai
 premise. Backjump does not itself learn a clause or require a resolution certificate, and no
 priority between applicable rules is imposed.
 
+Consequences of the rules, not stated by `Step` itself: Learn or Forget is a self-loop when the
+clause is already in the database; Restart also applies to an empty trail; no rule leaves the
+failure state; and the empty clause is falsified on every trail.
+
 ## References
 
 - Robert Nieuwenhuis, Albert Oliveras, Cesare Tinelli, *Solving SAT and SAT Modulo Theories:
@@ -47,11 +51,9 @@ consistent annotated trail and a finite clause set. For every rule set, Basic DP
 
 Both learning systems also permit Learn, which inserts an entailed clause mentioning only
 variables of the current clauses or trail, and Forget, which goes from the retained database
-with an inserted clause to the retained database when it entails that clause. Either rule
-can leave the database unchanged when the clause is already present. Only the restart-enabled
-system permits Restart, which clears the trail without changing the clauses, even if the
-trail is already empty. There are no steps out of failure. A clause is falsified when every
-literal has its complement on the trail, including vacuously for the empty clause. Entailment
+with an inserted clause to the retained database when it entails that clause. Only the
+restart-enabled system permits Restart, which clears the trail without changing the clauses.
+A clause is falsified when every literal has its complement on the trail. Entailment
 quantifies over all consistent partial assignments that contain a true literal of every clause
 of the relevant database.
 
@@ -97,9 +99,7 @@ inductive Step (rules : RuleSet) : State → State → Prop where
       (hentails : Entails formula clause) :
       Step rules (.active trail formula) (.active trail (insert clause formula))
   /-- **Forgetting.** In a learning system, step from the retained database with a clause
-  inserted to the retained database itself, provided the retained database entails that clause.
-  If the retained database already contains the clause, insertion leaves it unchanged and the
-  rule is a self-loop. -/
+  inserted to the retained database itself, provided the retained database entails that clause. -/
   | forget {trail : Trail} {formula : Finset CNFClause} {clause : CNFClause}
       (henabled : rules ≠ .basic)
       (hentails : Entails formula clause) :
