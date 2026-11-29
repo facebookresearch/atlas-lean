@@ -16,9 +16,8 @@ public import Mathlib.Algebra.Module.LinearMap.Basic
 /-!
 # Bijectivity transported through a linear retraction
 
-Let R be a semiring and α:D→C, β:E→F linear maps of R-semimodules. Suppose iD:D→E,rD:E→D and
-iC:C→F,rC:F→C satisfy rD iD=id,rC iC=id, β iD=iC α and α rD=rC β. If β is bijective, then α is
-bijective.
+For linear comparisons α:D→C and β:E→F between semimodules over a semiring, compatible
+retractions of the source and target comparisons transport bijectivity from β to α.
 -/
 
 @[expose] public section
@@ -32,11 +31,8 @@ variable {R : Type uR} [Semiring R]
   [AddCommMonoid D] [Module R D] [AddCommMonoid E] [Module R E]
   [AddCommMonoid C] [Module R C] [AddCommMonoid F] [Module R F]
 
-/-- **A retract of a bijective linear comparison is bijective.**
-
-Let R be a semiring and α:D→C, β:E→F R-linear. For retractions rD∘iD=id_D,rC∘iC=id_C with
-β∘iD=iC∘α and α∘rD=rC∘β, bijectivity of β implies bijectivity of α.
--/
+/-- For R-linear maps α:D→C and β:E→F between semimodules over a semiring R, suppose rD∘iD=id_D,
+rC∘iC=id_C, β∘iD=iC∘α and α∘rD=rC∘β. If β is bijective, then α is bijective. -/
 theorem comparison_bijective_of_retract
     (α : D →ₗ[R] C) (β : E →ₗ[R] F)
     (iD : D →ₗ[R] E) (rD : E →ₗ[R] D)

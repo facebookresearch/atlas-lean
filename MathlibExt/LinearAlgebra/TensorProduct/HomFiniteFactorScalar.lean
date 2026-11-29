@@ -17,10 +17,10 @@ public import MathlibExt.LinearAlgebra.TensorProduct.SurjectiveScalarHom
 /-!
 # Hom–tensor comparison through a scalar quotient
 
-Let R,S be commutative rings with surjective algebra map R→S, and P,N,U S-modules with
-compatible restricted R-actions. Assume U is finitely generated projective over S; P and N are
-otherwise arbitrary. The R-linear map C_R:Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U), C_R(f⊗u)(p)=f(p)⊗u,
-is an isomorphism.
+Let R,S be commutative rings with surjective algebra map R→S, and let P,N,U be S-modules
+with compatible restricted R-actions. If U is finitely generated projective over S, the
+R-linear coefficient comparison Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U) is an isomorphism, with
+pure value (f⊗u)(p)=f(p)⊗u. The Hom source P and target N remain arbitrary.
 -/
 
 @[expose] public section
@@ -41,13 +41,9 @@ variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S] [Algebra R S]
   [Module S P] [Module S N] [Module S U]
   [IsScalarTower R S P] [IsScalarTower R S N] [IsScalarTower R S U]
 
-/-- **Hom–tensor equivalence for projectivity over quotient scalars.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and P,N,U S-modules with
-compatible restricted R-actions. Assume U is finitely generated projective over S; P and N are
-otherwise arbitrary. The equivalence homTensorFiniteFactorEquivOfSurjectiveScalars identifies
-Hom_R(P,N)⊗_R U with Hom_R(P,N⊗_R U), by (f⊗u)(p)↦f(p)⊗u.
--/
+/-- For commutative rings R,S with surjective algebra map R→S, S-modules P,N,U with compatible
+restricted R-actions, and U finitely generated projective over S, identify Hom_R(P,N)⊗_R U with
+Hom_R(P,N⊗_R U) by the R-linear coefficient comparison. -/
 def homTensorFiniteFactorEquivOfSurjectiveScalars
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) :
@@ -56,13 +52,9 @@ def homTensorFiniteFactorEquivOfSurjectiveScalars
     (homTensorFiniteFactorEquiv S P N U).restrictScalars R ≪≫ₗ
       rTensorHomScalarOutputEquiv h
 
-/-- **Pure tensor evaluation in the scalar-quotient Hom equivalence.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and P,N,U S-modules with
-compatible restricted R-actions. Assume U is finitely generated projective over S; P and N are
-otherwise arbitrary. For R-linear f:P→N, u∈U and p∈P,
-homTensorFiniteFactorEquivOfSurjectiveScalars(f⊗_Ru)(p)=f(p)⊗_Ru.
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+P,N,U, with U finitely generated projective over S, the scalar-quotient Hom equivalence
+satisfies (f⊗_R u)(p)↦f(p)⊗_R u for R-linear f:P→N. -/
 theorem homTensorFiniteFactorEquivOfSurjectiveScalars_tmul
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) (f : P →ₗ[R] N) (u : U) (p : P) :
@@ -74,13 +66,9 @@ theorem homTensorFiniteFactorEquivOfSurjectiveScalars_tmul
     TensorProduct.equivOfCompatibleSMul, LinearEquiv.arrowCongr,
     LinearMap.extendScalarsOfSurjectiveEquiv]
 
-/-- **Forward map of the scalar-quotient Hom–tensor equivalence.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and P,N,U S-modules with
-compatible restricted R-actions. Assume U is finitely generated projective over S; P and N are
-otherwise arbitrary. The R-linear map of homTensorFiniteFactorEquivOfSurjectiveScalars equals
-rTensorHomToHomRTensor(.id R) P N U, with pure values f⊗u↦(p↦f(p)⊗u).
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+P,N,U, with U finitely generated projective over S, the forward linear map of the
+scalar-quotient Hom equivalence is the coefficient comparison f⊗u↦(p↦f(p)⊗u). -/
 theorem homTensorFiniteFactorEquivOfSurjectiveScalars_toLinearMap
     [Module.Finite S U] [Module.Projective S U]
     (h : Function.Surjective (algebraMap R S)) :

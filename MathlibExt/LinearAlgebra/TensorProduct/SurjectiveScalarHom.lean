@@ -17,10 +17,11 @@ public import Mathlib.Algebra.Algebra.Tower
 /-!
 # Tensor–Hom scalar change through a quotient
 
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. Scalar restriction identifies R-linear and S-linear Hom
-spaces and R/S tensor products. If M is finitely generated projective over S,
-Hom_R(M,J)⊗_RU≃Hom_R(M,J⊗_RU) by f⊗u↦(m↦f(m)⊗u).
+Let R,S be commutative rings with surjective algebra map R→S, and let M,J,U be S-modules
+with compatible restricted R-actions. Scalar-change equivalences identify the R- and
+S-linear Hom spaces and their tensor products. If M is finitely generated projective over
+S, the R-linear Hom–tensor comparison is an isomorphism with pure value
+f⊗u↦(m↦f(m)⊗u). The tensor factor U and target J remain arbitrary.
 -/
 
 @[expose] public section
@@ -39,58 +40,36 @@ variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S] [Algebra R S]
   [Module S M] [Module S J] [Module S U]
   [IsScalarTower R S M] [IsScalarTower R S J] [IsScalarTower R S U]
 
-/-- **Surjective scalars give tensor scalar compatibility.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. For s∈S,m∈M,j∈J, (s•m)⊗_Rj=m⊗_R(s•j), so CompatibleSMul R S M
-J holds.
--/
-theorem compatibleSMul_of_surjective_algebraMap
-    (h : Function.Surjective (algebraMap R S)) : CompatibleSMul R S M J where
-  smul_tmul s m j := by
-    obtain ⟨r, rfl⟩ := h s
-    simpa only [algebraMap_smul] using (TensorProduct.smul_tmul (R := R) r m j)
-
-/-- **Scalar-change equivalence on the input Hom tensor.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. The R-linear equivalence rTensorHomScalarInputEquiv
-identifies Hom_R(M,J)⊗_RU with Hom_S(M,J)⊗_SU, preserving f⊗u.
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+M,J,U, identify Hom_R(M,J)⊗_R U with Hom_S(M,J)⊗_S U as R-modules, extending f to S-linearity
+and preserving the pure tensor f⊗u. -/
 def rTensorHomScalarInputEquiv
     (h : Function.Surjective (algebraMap R S)) :
     (M →ₗ[R] J) ⊗[R] U ≃ₗ[R] (M →ₗ[S] J) ⊗[S] U := by
   letI : CompatibleSMul R S (M →ₗ[S] J) U :=
-    compatibleSMul_of_surjective_algebraMap (M := M →ₗ[S] J) (J := U) h
+    CompatibleSMul.of_algebraMap_surjective _ _ h
   let eHom : (M →ₗ[R] J) ≃ₗ[R] M →ₗ[S] J :=
     LinearMap.extendScalarsOfSurjectiveEquiv h
   exact TensorProduct.congr eHom (LinearEquiv.refl R U) ≪≫ₗ
     TensorProduct.equivOfCompatibleSMul S R R (M →ₗ[S] J) U
 
-/-- **Scalar-change equivalence on the output Hom space.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. The R-linear equivalence rTensorHomScalarOutputEquiv
-identifies Hom_S(M,J⊗_SU) with Hom_R(M,J⊗_RU), using the pure-preserving tensor scalar
-comparison.
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+M,J,U, identify Hom_S(M,J⊗_S U) with Hom_R(M,J⊗_R U) as R-modules, using the tensor
+scalar-change map that preserves pure tensors. -/
 def rTensorHomScalarOutputEquiv
     (h : Function.Surjective (algebraMap R S)) :
     (M →ₗ[S] J ⊗[S] U) ≃ₗ[R] M →ₗ[R] J ⊗[R] U := by
   letI : CompatibleSMul R S J U :=
-    compatibleSMul_of_surjective_algebraMap (M := J) (J := U) h
+    CompatibleSMul.of_algebraMap_surjective _ _ h
   let eTensor : J ⊗[S] U ≃ₗ[R] J ⊗[R] U :=
     TensorProduct.equivOfCompatibleSMul R S R J U
   exact (LinearMap.extendScalarsOfSurjectiveEquiv
     (R := R) (S := S) (M := M) (N := J ⊗[S] U) h).symm ≪≫ₗ
       (LinearEquiv.refl R M).arrowCongr eTensor
 
-/-- **Tensor–Hom equivalence for projectivity over quotient scalars.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. If M is finitely generated projective over S,
-rTensorHomEquivOfSurjectiveScalars:Hom_R(M,J)⊗_RU≃ₗ[R]Hom_R(M,J⊗_RU) sends f⊗u to m↦f(m)⊗u.
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+M,J,U, if M is finitely generated projective over S, the R-linear Hom–tensor comparison gives
+Hom_R(M,J)⊗_R U≃Hom_R(M,J⊗_R U), f⊗u↦(m↦f(m)⊗u). -/
 def rTensorHomEquivOfSurjectiveScalars
     [Module.Projective S M] [Module.Finite S M]
     (h : Function.Surjective (algebraMap R S)) :
@@ -99,12 +78,9 @@ def rTensorHomEquivOfSurjectiveScalars
     (_root_.rTensorHomEquivHomRTensor S M J U).restrictScalars R ≪≫ₗ
       rTensorHomScalarOutputEquiv h
 
-/-- **Pure tensor evaluation in the quotient-scalar tensor–Hom equivalence.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. If M is finitely generated projective over S, then
-rTensorHomEquivOfSurjectiveScalars(f⊗_Ru)(m)=f(m)⊗_Ru.
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+M,J,U, with M finitely generated projective over S, the scalar-change Hom–tensor equivalence
+sends f⊗_R u to m↦f(m)⊗_R u. -/
 theorem rTensorHomEquivOfSurjectiveScalars_tmul
     [Module.Projective S M] [Module.Finite S M]
     (h : Function.Surjective (algebraMap R S)) (f : M →ₗ[R] J) (u : U) (m : M) :
@@ -116,12 +92,9 @@ theorem rTensorHomEquivOfSurjectiveScalars_tmul
     TensorProduct.equivOfCompatibleSMul, LinearEquiv.arrowCongr,
     LinearMap.extendScalarsOfSurjectiveEquiv]
 
-/-- **Forward map of the quotient-scalar tensor–Hom equivalence.**
-
-Let R,S be commutative rings with surjective algebra map R→S, and M,J,U S-modules with
-compatible restricted R-actions. For M finitely generated projective over S, the forward map
-is rTensorHomToHomRTensor(.id R) M J U, the evaluation f⊗u↦(m↦f(m)⊗u).
--/
+/-- For commutative rings R,S with surjective algebra map R→S and compatible S- and R-actions on
+M,J,U, with M finitely generated projective over S, the forward linear map of the scalar-change
+Hom–tensor equivalence is f⊗u↦(m↦f(m)⊗u). -/
 theorem rTensorHomEquivOfSurjectiveScalars_toLinearMap
     [Module.Projective S M] [Module.Finite S M]
     (h : Function.Surjective (algebraMap R S)) :
