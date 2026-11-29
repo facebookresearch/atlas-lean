@@ -103,7 +103,8 @@ noncomputable def upperPerronSolution
 
 A probability measure μ is a harmonic measure ω_Ωˣ when it is concentrated on ∂Ω and represents
 the generalized Dirichlet solution. This is a predicate on a candidate measure, not a statement that
-one exists; for n = 0 and Ω = ℝ⁰ the boundary is empty and no measure qualifies.
+one exists; for n = 0 and Ω = ℝ⁰ the boundary is empty and no measure qualifies. This
+nonexistence is a separate consequence, not proved by this definition.
 
 More precisely, for every continuous boundary datum f:∂Ω→ℝ, one has
 
