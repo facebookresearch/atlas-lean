@@ -7,7 +7,6 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
 public import Mathlib.AlgebraicTopology.SimplicialObject.DeltaZeroIter
-public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
 
 /-!
 # Alexander–Whitney front and back face interface

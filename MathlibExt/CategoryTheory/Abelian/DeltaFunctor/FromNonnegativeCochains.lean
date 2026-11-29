@@ -107,7 +107,7 @@ variable (A : Type u₁) [Category.{v₁} A] [Preadditive A]
 → CochainComplex B ℕ`, the original `H^n(F(-))` form a cohomological δ-functor. The degree-zero
 cycles comparison makes the endpoint mono without extending the complex or requiring extra
 vanishing. -/
-noncomputable def ofNonnegativeCochainsDirect
+noncomputable def ofNonnegativeCochains
     (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) :
     CohomologicalDeltaFunctor A B :=
@@ -120,27 +120,29 @@ noncomputable def ofNonnegativeCochainsDirect
 CochainComplex B ℕ`, the degree-`n` functor of the direct cohomological δ-functor is literally
 `F ⋙ homologyFunctor B (up ℕ) n`. -/
 @[simp]
-theorem ofNonnegativeCochainsDirect_T (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+theorem ofNonnegativeCochains_T (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) (n : ℕ) :
-    (ofNonnegativeCochainsDirect A B F hF).T n =
+    (ofNonnegativeCochains A B F hF).T n =
       F ⋙ HomologicalComplex.homologyFunctor B (ComplexShape.up ℕ) n := rfl
 
 /-- For preadditive `A`, abelian `B`, and additive short-exact-sequence-preserving `F : A →
 CochainComplex B ℕ`, the connecting map on a short exact sequence `S` is its original boundary
 `H^n(F(S.X₃)) → H^(n+1)(F(S.X₁))`. -/
 @[simp]
-theorem ofNonnegativeCochainsDirect_connecting_app
+theorem ofNonnegativeCochains_connecting_app
     (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact)
     (n : ℕ) (S : ShortComplex.ShortExactSequences A) :
-    ((ofNonnegativeCochainsDirect A B F hF).connecting n).app S =
+    ((ofNonnegativeCochains A B F hF).connecting n).app S =
       (hF S).δ n (n + 1) (by rfl) := rfl
 
-/-- For a preadditive category `A`, an abelian category `B`, and an
-additive functor `F : A → CochainComplex B ℕ` preserving short
-exact sequences, the nonnegative cohomology functors of `F` form
-a cohomological δ-functor `A → B`. -/
-def ofNonnegativeCochains (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+/-- For a preadditive category A, an abelian category B and an additive
+short-exact-sequence-preserving family F of nonnegative cochain complexes,
+extend F(X) by zero to integer degrees and take its degree-(n : ℤ) homology.
+The resulting cohomological δ-functor has its degree-n comparison to the
+original Hⁿ(F(X)) through the extension homology isomorphism. Its connecting
+maps are those of the integer extension, transported by that comparison. -/
+def ofExtendedNonnegativeCochains (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) :
     CohomologicalDeltaFunctor A B :=
   ofHomology A B (F ⋙ ComplexShape.embeddingUpNat.extendFunctor B)
@@ -158,9 +160,9 @@ def ofNonnegativeCochains (F : A ⥤ CochainComplex B ℕ) [F.Additive]
 `F : A → CochainComplex B ℕ`, with `A` preadditive and `B` abelian,
 the degree-`n` functor of the resulting δ-functor is naturally
 isomorphic to `F ⋙ homologyFunctor B (up ℕ) n`. -/
-def ofNonnegativeCochainsHomologyIso (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+def ofExtendedNonnegativeCochainsHomologyIso (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) (n : ℕ) :
-    (ofNonnegativeCochains A B F hF).T n ≅
+    (ofExtendedNonnegativeCochains A B F hF).T n ≅
       F ⋙ HomologicalComplex.homologyFunctor B (ComplexShape.up ℕ) n := by
   change (F ⋙ ComplexShape.embeddingUpNat.extendFunctor B) ⋙
       HomologicalComplex.homologyFunctor B (ComplexShape.up ℤ) (n : ℤ) ≅ _
@@ -173,11 +175,11 @@ def ofNonnegativeCochainsHomologyIso (F : A ⥤ CochainComplex B ℕ) [F.Additiv
 `F : A → CochainComplex B ℕ`, with `A` preadditive and `B` abelian,
 the degree-`n` comparison at `X ∈ A` is the homology isomorphism
 from the extension-by-zero complex of `F(X)` to its original degree-`n` homology. -/
-theorem ofNonnegativeCochainsHomologyIso_hom_app
+theorem ofExtendedNonnegativeCochainsHomologyIso_hom_app
     (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact)
     (n : ℕ) (X : A) :
-    (ofNonnegativeCochainsHomologyIso A B F hF n).hom.app X =
+    (ofExtendedNonnegativeCochainsHomologyIso A B F hF n).hom.app X =
       ((F.obj X).extendHomologyIso ComplexShape.embeddingUpNat rfl).hom := by
   change (Functor.associator F (ComplexShape.embeddingUpNat.extendFunctor B)
       (HomologicalComplex.homologyFunctor B (ComplexShape.up ℤ) (n : ℤ))).hom.app X ≫
@@ -198,16 +200,16 @@ theorem ofNonnegativeCochainsHomologyIso_hom_app
 the degree-`n` comparison carries the constructed connecting map
 to the boundary `Hⁿ(F(S.X₃)) → Hⁿ⁺¹(F(S.X₁))` of every
 short exact sequence `S` in `A`. -/
-theorem ofNonnegativeCochains_connecting_app
+theorem ofExtendedNonnegativeCochains_connecting_app
     (F : A ⥤ CochainComplex B ℕ) [F.Additive]
     (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact)
     (n : ℕ) (S : ShortComplex.ShortExactSequences A) :
-    (ofNonnegativeCochainsHomologyIso A B F hF n).hom.app S.obj.X₃ ≫
+    (ofExtendedNonnegativeCochainsHomologyIso A B F hF n).hom.app S.obj.X₃ ≫
         (hF S).δ n (n + 1) (by rfl) =
-      ((ofNonnegativeCochains A B F hF).connecting n).app S ≫
-        (ofNonnegativeCochainsHomologyIso A B F hF (n + 1)).hom.app S.obj.X₁ := by
-  rw [ofNonnegativeCochainsHomologyIso_hom_app,
-    ofNonnegativeCochainsHomologyIso_hom_app]
+      ((ofExtendedNonnegativeCochains A B F hF).connecting n).app S ≫
+        (ofExtendedNonnegativeCochainsHomologyIso A B F hF (n + 1)).hom.app S.obj.X₁ := by
+  rw [ofExtendedNonnegativeCochainsHomologyIso_hom_app,
+    ofExtendedNonnegativeCochainsHomologyIso_hom_app]
   change ((F.obj S.obj.X₃).extendHomologyIso ComplexShape.embeddingUpNat rfl).hom ≫
       (hF S).δ n (n + 1) (by rfl) =
     (ShortComplex.ShortExact.map_extendFunctor ComplexShape.embeddingUpNat
