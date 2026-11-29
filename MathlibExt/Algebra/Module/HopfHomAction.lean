@@ -37,24 +37,22 @@ variable {R : Type u} [CommRing R]
   {M : Type w} [AddCommGroup M] [Module R M]
   {N : Type w'} [AddCommGroup N] [Module R N]
 
-private def homPostcomp : Module.End R N →ₐ[R] Module.End R (M →ₗ[R] N) :=
-  AlgHom.ofLinearMap (LinearMap.llcomp R M N N)
-    (by apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
-    (by intro a b; apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
-
-private def homPrecomp : (Module.End R M)ᵐᵒᵖ →ₐ[R] Module.End R (M →ₗ[R] N) :=
-  AlgHom.ofLinearMap (((LinearMap.llcomp R M M N).flip).comp
-    (MulOpposite.opLinearEquiv R : Module.End R M ≃ₗ[R] (Module.End R M)ᵐᵒᵖ).symm.toLinearMap)
-    (by apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
-    (by intro a b; apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
-
 variable {A : Type v} [Ring A] [HopfAlgebra R A]
 
 /-- Combine target postcomposition and antipode-source precomposition as actual operators. -/
 def homOperator (ρ : A →ₐ[R] Module.End R M) (σ : A →ₐ[R] Module.End R N) :
-    A ⊗[R] A →ₐ[R] Module.End R (M →ₗ[R] N) :=
-  Algebra.TensorProduct.lift ((homPostcomp (R := R) (M := M) (N := N)).comp σ)
-    ((homPrecomp (R := R) (M := M) (N := N)).comp
+    A ⊗[R] A →ₐ[R] Module.End R (M →ₗ[R] N) := by
+  let homPostcomp : Module.End R N →ₐ[R] Module.End R (M →ₗ[R] N) :=
+    AlgHom.ofLinearMap (LinearMap.llcomp R M N N)
+      (by apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
+      (by intro a b; apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
+  let homPrecomp : (Module.End R M)ᵐᵒᵖ →ₐ[R] Module.End R (M →ₗ[R] N) :=
+    AlgHom.ofLinearMap (((LinearMap.llcomp R M M N).flip).comp
+      (MulOpposite.opLinearEquiv R : Module.End R M ≃ₗ[R] (Module.End R M)ᵐᵒᵖ).symm.toLinearMap)
+      (by apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
+      (by intro a b; apply LinearMap.ext; intro f; apply LinearMap.ext; intro m; rfl)
+  exact Algebra.TensorProduct.lift (homPostcomp.comp σ)
+    (homPrecomp.comp
       (ρ.op.comp (HopfAlgebra.antipodeAlgHomOp R A))) (by
       intro a b
       change (homPostcomp (σ a)).comp

@@ -90,6 +90,9 @@ example :
     letI : Module U N := Module.compHom N (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom
     (LieHom.toRestrictedEnvelopingLinearMap twiceLie inclusion inclusion_lie)
       ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (1 : M)) = ULift.up (2 : M) := by
+  letI := LieModule.universalEnvelopingModule ℤ ℤ M
+  letI := LieModule.universalEnvelopingModule ℤ ℤ N
+  letI : Module U N := Module.compHom N (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom
   change inclusion ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (1 : M)) = ULift.up (2 : M)
   rw [LieModule.universalEnvelopingModule_smul_ι]
   change ULift.up ((2 : ℤ) • (1 : M)) = ULift.up (2 : M)
@@ -101,6 +104,9 @@ example :
     letI : Module U N := Module.compHom N (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom
     (LieHom.toRestrictedEnvelopingLinearMap twiceLie inclusion inclusion_lie)
       ((UniversalEnvelopingAlgebra.ι ℤ (3 : ℤ)) • (1 : M)) = 0 := by
+  letI := LieModule.universalEnvelopingModule ℤ ℤ M
+  letI := LieModule.universalEnvelopingModule ℤ ℤ N
+  letI : Module U N := Module.compHom N (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom
   change inclusion ((UniversalEnvelopingAlgebra.ι ℤ (3 : ℤ)) • (1 : M)) = 0
   rw [LieModule.universalEnvelopingModule_smul_ι]
   change ULift.up ((6 : ℤ) • (1 : M)) = ULift.up (0 : M)
@@ -129,7 +135,13 @@ example :
     (((ModuleCat.restrictScalars (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom).obj X).smul
       (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ))).asHom (ULift.up (1 : M)) = ULift.up (2 : M) := by
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
-  rw [UniversalEnvelopingAlgebra.restrictedCoefficient_generator]
+  change ((ModuleCat.of U N).smul
+    (UniversalEnvelopingAlgebra.map ℤ twiceLie (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)))).asHom
+      (ULift.up (1 : M) : N) = ULift.up (2 : M)
+  have h := UniversalEnvelopingAlgebra.map_ι ℤ twiceLie (1 : ℤ)
+  have hv := congrArg (fun a : U => ((ModuleCat.of U N).smul a).asHom
+    (ULift.up (1 : M) : N)) h
+  rw [hv]
   change (UniversalEnvelopingAlgebra.ι ℤ (twiceLie 1)) • (ULift.up (1 : M) : N) =
     ULift.up (2 : M)
   rw [LieModule.universalEnvelopingModule_smul_ι]
@@ -139,8 +151,9 @@ example :
 example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ N
     let X := ModuleCat.of U N
-    ((ModuleCat.restrictScalarsUliftIso (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom)
-      .hom.app X).hom (ULift.up (ULift.up (2 : M)) : ULift.{2} N) =
+    (((ModuleCat.restrictScalarsUliftIso
+      (UniversalEnvelopingAlgebra.map ℤ twiceLie).toRingHom).hom.app X).hom)
+        (ULift.up (ULift.up (2 : M)) : ULift.{2} N) =
       ULift.up (ULift.up (2 : M)) := rfl
 
 example :

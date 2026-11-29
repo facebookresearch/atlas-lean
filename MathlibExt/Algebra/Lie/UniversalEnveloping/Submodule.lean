@@ -13,6 +13,7 @@ module
 public import MathlibExt.Algebra.Lie.UniversalEnveloping.ModuleAction
 public import Mathlib.Algebra.Lie.Submodule
 public import Mathlib.Algebra.Lie.Quotient
+public import Mathlib.Algebra.Module.Submodule.RestrictScalars
 
 /-!
 # Lie submodules and enveloping submodules
@@ -57,19 +58,13 @@ def ofEnvelopingSubmodule :
     letI := LieModule.universalEnvelopingModule R L M
     Submodule (UniversalEnvelopingAlgebra R L) M → LieSubmodule R L M := by
   letI := LieModule.universalEnvelopingModule R L M
+  letI := LieModule.universalEnvelopingScalarTower R L M
   intro S
   exact
-    { carrier := S
-      zero_mem' := S.zero_mem
-      add_mem' := S.add_mem
-      smul_mem' := by
-        intro r m hm
-        have h := S.smul_mem (algebraMap R (UniversalEnvelopingAlgebra R L) r) hm
-        change LieModule.universalEnvelopingAction R L M
-          (algebraMap R (UniversalEnvelopingAlgebra R L) r) m ∈ S at h
-        simpa only [LieModule.universalEnvelopingAction_algebraMap] using h
+    { S.restrictScalars R with
       lie_mem := by
         intro x m hm
+        change ⁅x, m⁆ ∈ S
         have h := S.smul_mem (UniversalEnvelopingAlgebra.ι R x) hm
         change LieModule.universalEnvelopingAction R L M (UniversalEnvelopingAlgebra.ι R x) m ∈ S
           at h
