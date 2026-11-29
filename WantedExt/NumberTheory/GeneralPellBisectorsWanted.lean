@@ -17,29 +17,15 @@ public import MathlibExt.NumberTheory.Diophantine.BisectorEquationIntZero
 public import MathlibExt.NumberTheory.Diophantine.BisectorEquationPythagorean
 public import MathlibExt.NumberTheory.Diophantine.NegativePellGcd
 public import MathlibExt.NumberTheory.Diophantine.NegativePellRational
+public import MathlibExt.NumberTheory.Diophantine.GeneralPellClasses
 public import MathlibExt.NumberTheory.GeneralPellBisectors
+public import MathlibExt.NumberTheory.GeneralPellBisectorsRatSolution
 public import MathlibExt.NumberTheory.NegativePellDivisibility
 public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormTen
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Rational solutions of the bisector equation.** Let $a, b, c$ be rational numbers with
-$|a| \ne |b|$ and $(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$. Then there are a square-free
-natural number $d > 0$ and rational numbers $a_2, b_2$ with $a^2 - d a_2^2 = -1$ and
-$b^2 - d b_2^2 = -1$ such that either $a_2 + b_2 \ne 0$ and
-$c = (a b_2 + a_2 b) / (a_2 + b_2)$, or $b_2 - a_2 \ne 0$ and $c = (a b_2 - a_2 b) / (b_2 - a_2)$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 1(b)
-(`integers-2024-A111-prop-1`). -/
-public theorem_wanted bisector_equation_rat_solution (a b c : ℚ) (hab : |a| ≠ |b|)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) :
-    ∃ d : ℕ, 0 < d ∧ Squarefree d ∧ ∃ a₂ b₂ : ℚ, a ^ 2 - d * a₂ ^ 2 = -1 ∧
-      b ^ 2 - d * b₂ ^ 2 = -1 ∧
-      ((b₂ + a₂ ≠ 0 ∧ c = (a * b₂ + a₂ * b) / (b₂ + a₂)) ∨
-        (b₂ - a₂ ≠ 0 ∧ c = (a * b₂ - a₂ * b) / (b₂ - a₂)))
 
 /-- **Integer solutions of the bisector equation.** For a natural number $d > 1$ such that
 $x^2 - d y^2 = -1$ has an integer solution, let $(X, Y)$ be its solution in positive integers
@@ -93,27 +79,6 @@ public theorem_wanted bisector_equation_form_nine (d m n : ℕ) (hd : 1 < d)
     let c := negPellG d ((2 * m - 1) * (2 * n)) / negPellG d (2 * m - 1)
     negPellG d (2 * m - 1) ∣ negPellG d ((2 * m - 1) * (2 * n)) ∧
       (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)
-
-/-- **Finitely many classes of solutions of a general Pell equation.** Let $d > 0$ be an integer
-that is not a perfect square, let $\varepsilon$ be the fundamental solution of $x^2 - dy^2 = 1$,
-viewed as a unit of $\mathbb{Z}[\sqrt d]$, and let $z \ne 0$ be an integer such that
-$x^2 - dy^2 = z$ has an integral solution. Then there is a finite set $S$ of integral solutions
-$(a, b)$ of $x^2 - dy^2 = z$ such that every integral solution $(x, y)$ satisfies
-$x + y\sqrt d = \pm \varepsilon^n (a + b\sqrt d)$ in $\mathbb{Z}[\sqrt d]$ for some $(a, b) \in S$,
-some sign and some $n \in \mathbb{Z}$.
-
-The paper uses the fundamental unit of norm $\pm 1$; the powers of $\varepsilon$ are among its
-powers, so this form implies the paper's.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 6 (quoting its reference [4,
-Corollary 3.5]) (`integers-2024-A111-thm-6`). -/
-public theorem_wanted generalPell_finitely_many_classes (d : ℤ) (hd₀ : 0 < d)
-    (hd : ¬IsSquare d) (ε : Pell.Solution₁ d) (hε : Pell.IsFundamental ε) (z : ℤ) (hz : z ≠ 0)
-    (hsol : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = z) :
-    ∃ s : Finset (ℤ × ℤ), (∀ p ∈ s, p.1 ^ 2 - d * p.2 ^ 2 = z) ∧
-      ∀ x y : ℤ, x ^ 2 - d * y ^ 2 = z → ∃ p ∈ s, ∃ n : ℤ, ∃ σ : ℤ√d, (σ = 1 ∨ σ = -1) ∧
-        (⟨x, y⟩ : ℤ√d) = σ * ((ε ^ n : Pell.Solution₁ d) : ℤ√d) * ⟨p.1, p.2⟩
 
 /-- **Basic properties of the negative Pell sequences.** Let $d > 1$ be a natural number such that
 $x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural numbers with
