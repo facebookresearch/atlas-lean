@@ -84,7 +84,7 @@ Physics developments. **Implemented examples:**
 
 **Planned physics for PhyslibExt:**
 
-- [Stellar observables](../roadmap/Physics/quantities-and-measurement/stellar-observables/README.md): parallax, photometric distance and the mass combination measured by a circular binary's radial velocities.
+- [Astrophysics](../roadmap/Physics/astrophysics/README.md): the structure of stars and compact remnants, radiation and galactic dynamics, and the distance and mass information available from [stellar observables](../roadmap/Physics/astrophysics/stellar-observables/README.md).
 
 **Related mathematical topics**, whose links do not assign library membership:
 
