@@ -159,11 +159,13 @@ theorem smallEtaleGodementHomEquiv_naturality_left_symm (X : Scheme.{u})
     ((f ≫ g) ≫ Pi.π _ x) =
       p.sheafFiber.map f ≫ (p.skyscraperSheafAdjunction.homEquiv Q' (M x)).symm
         (g ≫ Pi.π _ x)
-  rw [Category.assoc]
-  exact (smallEtaleGeometricPointCommon.{u, w}
-    (smallEtaleCanonicalGeometricMorphism X
-        x)).skyscraperSheafAdjunction.homEquiv_naturality_left_symm
-      f (g ≫ Pi.π _ x)
+  let π : (smallEtaleGodementSkyscrapers.{u, w} X).obj M ⟶
+      p.skyscraperSheafFunctor.obj (M x) :=
+    Pi.π (fun y : X => (smallEtaleGeometricPointCommon.{u, w}
+      (smallEtaleCanonicalGeometricMorphism X y)).skyscraperSheafFunctor.obj (M y)) x
+  have ha : (f ≫ g) ≫ π = f ≫ (g ≫ π) := Category.assoc f g π
+  exact (congrArg (p.skyscraperSheafAdjunction.homEquiv Q (M x)).symm ha).trans
+    (p.skyscraperSheafAdjunction.homEquiv_naturality_left_symm f (g ≫ π))
 
 /-- Skyscraper product map at a point coordinate.
 
