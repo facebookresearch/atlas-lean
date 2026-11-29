@@ -13,7 +13,8 @@ import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRing
 the kernel of `θ`: the map is injective, agrees with the canonical map on
 `W(𝓞_ℂ_[p]♭)[ξ^n/n!]`, sends the element of a restricted series to the value of its
 divided-power series, and has the expected image; the divided powers satisfy their defining
-identities. -/
+identities, and the map of `W(𝓞_ℂ_[p]♭)[1/p]` induced by a ring endomorphism `f` sends `w^n/n!` to
+`f(w)^n/n!`; every ring endomorphism of `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` into itself. -/
 
 open Ideal PowerSeries WittVector
 
@@ -86,6 +87,33 @@ example (w : 𝔸) (n : ℕ) :
   PadicComplexInt.factorial_mul_dividedPower w n
 
 example (w : 𝔸) : PadicComplexInt.dividedPower w 0 = 1 := PadicComplexInt.dividedPower_zero w
+
+-- The map of `W(𝓞_ℂ_[p]♭)[1/p]` induced by a ring endomorphism `f` sends `w^n/n!` to `f(w)^n/n!`;
+-- for `f = id` both sides are `w^n/n!`.
+example (f : 𝔸 →+* 𝔸) (w : 𝔸) (n : ℕ) :
+    Localization.awayMapNatCast f p (PadicComplexInt.dividedPower w n) =
+      PadicComplexInt.dividedPower (f w) n :=
+  PadicComplexInt.awayMapNatCast_dividedPower f w n
+
+example (w : 𝔸) (n : ℕ) :
+    Localization.awayMapNatCast (RingHom.id 𝔸) p (PadicComplexInt.dividedPower w n) =
+      PadicComplexInt.dividedPower w n :=
+  PadicComplexInt.awayMapNatCast_dividedPower (RingHom.id 𝔸) w n
+
+-- Every ring endomorphism `f` of `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps `(p)` into itself, so it induces an
+-- endomorphism of the completion `CrystallineCompletion p w`, which extends `f`.
+example (w : 𝔸)
+    (f : PadicComplexInt.finiteDividedPowers p w →+* PadicComplexInt.finiteDividedPowers p w) :
+    (PadicComplexInt.pIdeal w).map f ≤ PadicComplexInt.pIdeal w :=
+  PadicComplexInt.map_pIdeal_le w f
+
+example (w : 𝔸)
+    (f : PadicComplexInt.finiteDividedPowers p w →+* PadicComplexInt.finiteDividedPowers p w)
+    (x : PadicComplexInt.finiteDividedPowers p w) :
+    AdicCompletion.mapRingHom _ _ f (PadicComplexInt.map_pIdeal_le w f)
+        (algebraMap _ (PadicComplexInt.CrystallineCompletion p w) x) =
+      algebraMap _ (PadicComplexInt.CrystallineCompletion p w) (f x) :=
+  AdicCompletion.mapRingHom_of _ _ _ _ x
 
 -- A generator of `ker θ` is a non-zero-divisor modulo `p ^ k`.
 example (k : ℕ) (u : 𝔸) (h : (p : 𝔸) ^ k ∣ PadicComplexInt.xi p * u) : (p : 𝔸) ^ k ∣ u :=
