@@ -96,7 +96,7 @@ example :
   · rw [conjugateRegularComplexMeasure_coe, conjugateComplexMeasure_apply]
     change star (VectorMeasure.dirac false (1 + 2 * Complex.I) {false} +
       VectorMeasure.dirac true (-3 + Complex.I) {false}) = _
-    simp [VectorMeasure.dirac, Complex.star_def]
+    apply Complex.ext <;> norm_num [VectorMeasure.dirac, Complex.star_def]
 
 private def halfProbability : unitInterval :=
   ⟨(1 / 2 : ℝ), by constructor <;> norm_num⟩
@@ -130,7 +130,7 @@ private theorem geometricComplex_univ : geometricComplex univ = 1 + Complex.I :=
 private theorem geometricIntegral_one :
     complexIntegral geometricComplex (1 : BoundedMeasurableFunction ℕ) =
       1 + Complex.I := by
-  have h : BoundedMeasurableFunction.indicator univ measurableSet_univ =
+  have h : BoundedMeasurableFunction.indicator univ MeasurableSet.univ =
       (1 : BoundedMeasurableFunction ℕ) := by
     ext n
     rw [BoundedMeasurableFunction.indicator_apply]
@@ -164,7 +164,11 @@ example :
     complexIntegral (conjugateComplexMeasure (0 : ComplexMeasure Empty))
       (0 : BoundedMeasurableFunction Empty) = 0 ∧
     ‖(0 : BoundedMeasurableFunction Empty)‖ = 0 := by
-  refine ⟨conjugateComplexMeasure_twice _, ?_, complexIntegral_zero _, norm_zero⟩
+  have hnorm : ‖(0 : BoundedMeasurableFunction Empty)‖ = 0 := by
+    change ‖(0 : lp (fun _ : Empty => ℂ) ∞)‖ = 0
+    rw [lp.norm_eq_ciSup]
+    simp
+  refine ⟨conjugateComplexMeasure_twice _, ?_, complexIntegral_zero _, hnorm⟩
   rw [conjugateComplexMeasure_variation, VectorMeasure.variation_zero]
 
 end MathlibExtTest.ComplexConjugateIntegral
