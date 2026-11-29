@@ -10,7 +10,6 @@ module
 
 import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.DixonSummation
-import MathlibExt.NumberTheory.LucasSequenceInitialValues
 import MathlibExt.NumberTheory.Recurrences.LucasAlternatingTwoBinomialCatalanConvolution
 
 /-! # Tests for the alternating two-binomial Catalan convolution -/
@@ -43,41 +42,28 @@ example :
   rw [dixon_summation_invFact 2 (-1) 2]
   simp
 
--- Compute the sum and the closed form independently, with odd `n` and Pell parameters.
+-- At `n = 1` with Pell parameters, the signed summands are `8`, `-24`, and `0`.
 example :
     (∑ k ∈ range (2 * 1 + 1), (-1 : ℤ) ^ k *
         ((2 * 1).choose k * (4 * 1).choose (2 * k) * catalan k * catalan (2 * 1 - k) : ℤ) *
         lucasU ⟨2, -1, by decide⟩ (2 * 1 - k) * lucasV ⟨2, -1, by decide⟩ k) = -16 ∧
       (-1 : ℤ) ^ (1 : ℕ) * ((3 * 1 + 1).choose 1 * catalan 1 * catalan (2 * 1) : ℤ) *
         lucasU ⟨2, -1, by decide⟩ (2 * 1) = -16 := by
-  obtain ⟨⟨u0, u1, us⟩, ⟨v0, v1, _⟩⟩ := lucasU_lucasV_initial_and_recurrence 2 (-1) (by decide)
-  have u2 := us 0
-  norm_num [u0, u1] at u2
   constructor <;>
     norm_num [sum_range_succ, catalan_eq_centralBinom_div, Nat.centralBinom, Nat.choose,
-      u0, u1, u2, v0, v1]
+      lucasU, lucasV]
 
--- Check the positive sign at even `n` with Fibonacci parameters, again without the new theorem.
+-- At `n = 2` with Fibonacci parameters, the signed summands are `84`, `-1120`,
+-- `5040`, `-2240`, and `0`. Evaluate the sum and the closed form independently.
 example :
     (∑ k ∈ range (2 * 2 + 1), (-1 : ℤ) ^ k *
         ((2 * 2).choose k * (4 * 2).choose (2 * k) * catalan k * catalan (2 * 2 - k) : ℤ) *
         lucasU ⟨1, -1, by decide⟩ (2 * 2 - k) * lucasV ⟨1, -1, by decide⟩ k) = 1764 ∧
       (-1 : ℤ) ^ (2 : ℕ) * ((3 * 2 + 1).choose 2 * catalan 2 * catalan (2 * 2) : ℤ) *
         lucasU ⟨1, -1, by decide⟩ (2 * 2) = 1764 := by
-  obtain ⟨⟨u0, u1, us⟩, ⟨v0, v1, vs⟩⟩ := lucasU_lucasV_initial_and_recurrence 1 (-1) (by decide)
-  have u2 := us 0
-  norm_num [u0, u1] at u2
-  have u3 := us 1
-  norm_num [u1, u2] at u3
-  have u4 := us 2
-  norm_num [u2, u3] at u4
-  have v2 := vs 0
-  norm_num [v0, v1] at v2
-  have v3 := vs 1
-  norm_num [v1, v2] at v3
   constructor <;>
     norm_num [sum_range_succ, catalan_eq_centralBinom_div, Nat.centralBinom, Nat.choose,
-      u0, u1, u2, u3, u4, v0, v1, v2, v3]
+      lucasU, lucasV]
 
 -- The public theorem also evaluates the single summand at the endpoint `n = 0`.
 example :
@@ -85,4 +71,4 @@ example :
       ((2 * 0).choose k * (4 * 0).choose (2 * k) * catalan k * catalan (2 * 0 - k) : ℤ) *
       lucasU ⟨-2, -1, by decide⟩ (2 * 0 - k) * lucasV ⟨-2, -1, by decide⟩ k = 0 := by
   rw [lucasU_lucasV_sum_choose_sq_catalan_alternating]
-  norm_num [(lucasU_lucasV_initial_and_recurrence (-2) (-1) (by decide)).1.1]
+  norm_num [lucasU]
