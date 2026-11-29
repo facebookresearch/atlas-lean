@@ -66,9 +66,11 @@ lemma toPresheafFiber_skyscraperSheafAdjunction_counit (Φ : Point.{w} J)
       g.app (op U) ≫ Pi.π (fun (_ : Φ.fiber.obj U) => M) x :=
     Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm (P := Q.obj) (M := M) g U x
   have hgU : g.app (op U) = 𝟙 (Q.obj.obj (op U)) := NatTrans.congr_app hg (op U)
+  let π : Q.obj.obj (op U) ⟶ M := Pi.π (fun (_ : Φ.fiber.obj U) => M) x
   have hi : g.app (op U) ≫ Pi.π (fun (_ : Φ.fiber.obj U) => M) x =
-      Pi.π (fun (_ : Φ.fiber.obj U) => M) x := by
-    rw [hgU, Category.id_comp]
+      Pi.π (fun (_ : Φ.fiber.obj U) => M) x :=
+    (congrArg (fun f : Q.obj.obj (op U) ⟶ Q.obj.obj (op U) => f ≫ π) hgU).trans
+      (Category.id_comp π)
   exact hs.trans (hp.trans hi)
 
 /-- Let J be a topology on C and A have w-sized products and colimits of size (w,w). For points
