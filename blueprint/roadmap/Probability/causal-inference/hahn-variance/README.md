@@ -37,4 +37,4 @@
 - [Integral augmented IPWScore aux](integral-augmented-ipwscore-aux.md)
 - [Every augmented IPW score is unbiased](integral-augmented-ipwscore.md)
 - [Variance in the augmented IPW class](variance-augmented-ipwscore.md)
-- [Hahn's bound is the minimum variance in the augmented IPW class](hahn-bound-le-variance-augmented-ipwscor.md)
+- [Hahn's bound is a lower bound on the variance in the augmented IPW class](hahn-bound-le-variance-augmented-ipwscor.md)

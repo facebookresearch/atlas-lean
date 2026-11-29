@@ -13,7 +13,10 @@ For identically distributed observations the sample mean is unbiased, a case of 
 - [Student TPivot](student-tpivot.md)
 - [Student-t interval from the first n observations](student-tinterval.md)
 - [Student-t pivot prerequisites](student-tpivot-law.md)
+- [The pivot has Student's `t` law](has-law-pivot.md)
 - [Ae sample Std Dev pos](ae-sample-std-dev-pos.md)
+- [Coverage of the t-interval](measure-mem-student-tinterval.md)
+- [Exact nominal coverage `1 - α`](measure-real-mem-student-tinterval.md)
 
 ## C. Strong law of large numbers
 
