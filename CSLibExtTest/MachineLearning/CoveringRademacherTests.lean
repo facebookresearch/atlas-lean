@@ -29,7 +29,7 @@ open scoped NNReal
 /-! Empty set -/
 
 /-- The empty set has covering number zero at any scale. -/
-example : empiricalCoveringNumber 1 (∅ : Set (Fin 2 → ℝ)) = 0 := by
+example (α : ℝ≥0) : empiricalCoveringNumber α (∅ : Set (Fin 2 → ℝ)) = 0 := by
   simp [empiricalCoveringNumber]
 
 /-- The covering-number bound on the empty set at a positive scale. -/
@@ -39,6 +39,24 @@ example : rademacherComplexity (∅ : Set (Fin 2 → ℝ)) ≤ 1 := by
   have hle :=
     rademacherComplexity_le_add_sqrt_log_coveringNumber (A := ∅) (α := 1)
       (fun a ha => absurd ha (Set.notMem_empty a)) (by rw [hN]; decide)
+  rw [hN] at hle
+  simpa using hle
+
+/-! Empty sample -/
+
+/-- At sample size zero the complexity is zero, so the bound reads zero at most the scale. -/
+example (α : ℝ≥0) : rademacherComplexity ({0} : Set (Fin 0 → ℝ)) ≤ α := by
+  have hN : empiricalCoveringNumber α ({0} : Set (Fin 0 → ℝ)) = 1 := by
+    simp [empiricalCoveringNumber]
+  have hle :=
+    rademacherComplexity_le_add_sqrt_log_coveringNumber (A := ({0} : Set (Fin 0 → ℝ)))
+      (α := α)
+      (by
+        intro a ha
+        simp only [Set.mem_singleton_iff] at ha
+        subst ha
+        simp)
+      (by rw [hN]; decide)
   rw [hN] at hle
   simpa using hle
 
@@ -130,6 +148,25 @@ example : √2 * √(2 * Real.log 3) / 2 = √(2 * Real.log 3 / 2) := by
     ring
   rw [← e2, Real.sqrt_sq e1]
 
+/-- The general form at norm bound two through the explicit covering-number upper bound five. -/
+example : rademacherComplexity threePoints ≤ 0 + 2 * √(2 * Real.log 5 / 2) := by
+  have hN3 : empiricalCoveringNumber 0 threePoints = ((3 : ℕ) : ℕ∞) := by
+    have hfin : (WithLp.toLp 2 '' threePoints).Finite := threePoints_fin.image _
+    have hEcard : (WithLp.toLp 2 '' threePoints).ncard = 3 := by
+      rw [Set.ncard_image_of_injective _ (WithLp.toLp_injective 2), threePoints_ncard]
+    simp only [empiricalCoveringNumber, zero_mul, Metric.coveringNumber_zero,
+      ← hfin.cast_ncard_eq, hEcard]
+  have hN : empiricalCoveringNumber 0 threePoints ≤ ((5 : ℕ) : ℕ∞) := by
+    rw [hN3]
+    decide
+  have hnorm : ∀ a ∈ threePoints, ((2 : ℕ) : ℝ)⁻¹ * ∑ i, a i ^ 2 ≤ (2 : ℝ) ^ 2 := by
+    intro a ha
+    simp only [threePoints, Set.mem_insert_iff, Set.mem_singleton_iff] at ha
+    rcases ha with rfl | rfl | rfl <;> norm_num [Fin.sum_univ_two]
+  have hle := rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le (B := 2)
+    (N := 5) (by norm_num) hnorm hN
+  simpa using hle
+
 /-! Large scale -/
 
 /-- Two points in dimension two with coordinates in the unit interval. -/
@@ -199,6 +236,32 @@ example : rademacherComplexity twoPoints ≤ 2 := by
   rw [hlog] at hle
   simpa using hle
 
+private lemma twoPoints_ediam_one : Metric.ediam (WithLp.toLp 2 '' twoPoints) ≤
+    ↑((1 : ℝ≥0) * NNReal.sqrt (↑(2 : ℕ))) := by
+  have hdist :
+      dist (WithLp.toLp 2 (![0, 0] : Fin 2 → ℝ)) (WithLp.toLp 2 ![1, 1]) = √2 := by
+    rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+    show √(dist (0 : ℝ) 1 ^ 2 + dist (0 : ℝ) 1 ^ 2) = √2
+    norm_num [Real.dist_eq]
+  have hpair : WithLp.toLp 2 '' twoPoints =
+      {WithLp.toLp 2 ![0, 0], WithLp.toLp 2 ![1, 1]} := by
+    simp [twoPoints]
+  have hle : (√2 : ℝ) ≤ (((1 : ℝ≥0) * NNReal.sqrt (↑(2 : ℕ))) : ℝ) := by
+    have h2 : (((1 : ℝ≥0) * NNReal.sqrt (↑(2 : ℕ))) : ℝ) = 1 * √2 := by
+      simp only [Real.coe_sqrt, NNReal.coe_natCast]
+      norm_num
+    rw [h2, one_mul]
+  rw [hpair, Metric.ediam_pair, edist_dist, hdist, ← ENNReal.ofReal_coe_nnreal]
+  exact ENNReal.ofReal_le_ofReal hle
+
+/-- At scale one the two-point set has covering number one: the radius `√2` meets the
+Euclidean distance exactly, so this check fails without the `√n` factor in the radius. -/
+example : empiricalCoveringNumber 1 twoPoints ≤ 1 := by
+  have hle : Metric.coveringNumber ((1 : ℝ≥0) * NNReal.sqrt (↑(2 : ℕ)))
+      (WithLp.toLp 2 '' twoPoints) ≤ 1 :=
+    Metric.coveringNumber_le_one_of_ediam_le twoPoints_ediam_one
+  simpa [empiricalCoveringNumber] using hle
+
 /-! Value-vector adapter -/
 
 /-- A constant-function class through `sampleValues`. -/
@@ -230,8 +293,11 @@ example : rademacherComplexity
 /-- Direct `empiricalL2Dist` computation on a two-dimensional example. -/
 example : empiricalL2Dist (![0, 0] : Fin 2 → ℝ) ![1, 1] = 1 := twoPoints_edist
 
-#print axioms rademacherComplexity_le_of_isCover
+#print axioms rademacherComplexity_le_of_finiteCover
+#print axioms sqrt_mul_empiricalL2Dist
+#print axioms rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le
 #print axioms rademacherComplexity_le_add_sqrt_log_coveringNumber
+#print axioms rademacherComplexity_sampleValues_le_of_le
 #print axioms rademacherComplexity_sampleValues_le
 
 end Cslib.MachineLearning.Rademacher
