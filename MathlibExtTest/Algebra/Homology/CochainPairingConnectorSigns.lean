@@ -48,12 +48,14 @@ private abbrev V := ModuleCat.of ℤ (ℤ × ℤ)
 private lemma leftUnitor_apply (A : C) (r : ℤ) (x : A) :
     (λ_ A).hom.hom (r ⊗ₜ[ℤ] x) = r • x := by
   rw [ModuleCat.hom_hom_leftUnitor]
-  exact TensorProduct.lid_tmul x r
+  exact (TensorProduct.lid_tmul x r).trans
+    (by simpa using (Int.cast_smul_eq_zsmul (R := ℤ) r x))
 
 private lemma rightUnitor_apply (A : C) (x : A) (r : ℤ) :
     (ρ_ A).hom.hom (x ⊗ₜ[ℤ] r) = r • x := by
   rw [ModuleCat.hom_hom_rightUnitor]
-  exact TensorProduct.rid_tmul x r
+  exact (TensorProduct.rid_tmul x r).trans
+    (by simpa using (Int.cast_smul_eq_zsmul (R := ℤ) r x))
 
 private abbrev constant : CochainComplex C ℕ where
   X _ := Z
@@ -195,7 +197,7 @@ private theorem compatible_inclusion (p q : ℕ) :
     exact (MonoidalCategory.leftUnitor_naturality inl).symm
   · simp only [pairedZ, pairedMiddle, scalarPair_of_ne Z p hp,
       scalarPair_of_ne V p hp]
-    exact (zero_comp _).trans (comp_zero _).symm
+    exact zero_comp.trans comp_zero.symm
 
 private theorem compatible_projection (p q : ℕ) :
     pairedMiddle.pair p q ≫ (sequence 1 (-1)).g.f (p + q) =
@@ -206,7 +208,7 @@ private theorem compatible_projection (p q : ℕ) :
     exact (MonoidalCategory.leftUnitor_naturality snd).symm
   · simp only [pairedZ, pairedMiddle, scalarPair_of_ne Z p hp,
       scalarPair_of_ne V p hp]
-    exact (zero_comp _).trans (comp_zero _).symm
+    exact zero_comp.trans comp_zero.symm
 
 private def leftScalarPair (A : C) (p q : ℕ) : A ⊗ K.X q ⟶ A :=
   if h : q = 1 then by subst q; exact ((-1 : ℤ) ^ p) • (ρ_ A).hom else 0
@@ -261,7 +263,7 @@ private theorem left_compatible_inclusion (p q : ℕ) :
     exact congrArg (fun f : (Z ⊗ Z : C) ⟶ V => ((-1 : ℤ) ^ p) • f) hnat
   · simp only [leftPairedZ, leftPairedMiddle, leftScalarPair_of_ne Z p q hq,
       leftScalarPair_of_ne V p q hq]
-    exact (zero_comp _).trans (comp_zero _).symm
+    exact zero_comp.trans comp_zero.symm
 
 private theorem left_compatible_projection (p q : ℕ) :
     leftPairedMiddle.pair p q ≫ (sequence 1 (-1)).g.f (p + q) =
@@ -276,7 +278,7 @@ private theorem left_compatible_projection (p q : ℕ) :
     exact congrArg (fun f : (V ⊗ Z : C) ⟶ Z => ((-1 : ℤ) ^ p) • f) hnat
   · simp only [leftPairedZ, leftPairedMiddle, leftScalarPair_of_ne Z p q hq,
       leftScalarPair_of_ne V p q hq]
-    exact (zero_comp _).trans (comp_zero _).symm
+    exact zero_comp.trans comp_zero.symm
 
 private def cycleIso (n : ℕ) : constant.cycles n ≅ Z :=
   constant.iCyclesIso n (n + 1) (CochainComplex.next ℕ n) rfl
@@ -532,13 +534,13 @@ example : targetClass ≠ 0 := by
   intro h
   have h' := congrArg (coordinate 2).hom.hom h
   rw [target_coordinate, map_zero] at h'
-  norm_num at h'
+  exact (one_ne_zero : (1 : ℤ) ≠ 0) (neg_eq_zero.mp h')
 
 example : pairedSourceClass ≠ 0 := by
   intro h
   have h' := congrArg (coordinate 2).hom.hom h
   rw [pairedSource_coordinate, map_zero] at h'
-  norm_num at h'
+  exact (one_ne_zero : (1 : ℤ) ≠ 0) h'
 
 example : (𝟙 (K.homology 1) ⊗ₘ δS) ≫ pairedZ.pairHomology 1 1 ≠
     pairedZ.pairHomology 1 0 ≫ δT := by
