@@ -37,6 +37,8 @@ private def twiceLie : ℤ →ₗ⁅ℤ⁆ ℤ where
   map_lie' := by
     intro x y
     simp only [LieRing.of_associative_ring_bracket, mul_comm, sub_self, map_zero]
+    change (2 : ℤ) • (0 : ℤ) = 0
+    exact smul_zero (2 : ℤ)
 
 private abbrev M := ZMod 6
 private abbrev N := ULift.{1} (ZMod 6)
@@ -82,26 +84,24 @@ example : (LieHom.jointULiftMap twiceLie inclusion inclusion_intertwines :
       ULift.up (ULift.up (2 : M)) := by
   change ULift.up (ULift.up ((2 : ℤ) • (1 : M))) = ULift.up (ULift.up (2 : M))
   congr 2
-  norm_num
 
 example : (LieHom.jointULiftMap twiceLie inclusion inclusion_intertwines :
     ULift.{2} M →ₗ[ℤ] ULift.{3} N) (ULift.up (1 : M)) ≠ 0 := by
   intro h
   have hv := congrArg (fun x : ULift.{3} N => x.down.down) h
   change (1 : M) = 0 at hv
-  norm_num at hv
+  have hval := congrArg (fun m : ZMod 6 => m.val) hv
+  norm_num [ZMod.val_one_eq_one_mod] at hval
 
 example : (LieModuleHom.uliftAt coefficientTwice :
     ULift.{2} M →ₗ⁅ℤ,ℤ⁆ ULift.{4} M) (ULift.up (1 : M)) = ULift.up (2 : M) := by
   change ULift.up ((2 : ℤ) • (1 : M)) = ULift.up (2 : M)
   congr 1
-  norm_num
 
 example : (LieModuleHom.uliftAt coefficientTwice :
     ULift.{2} M →ₗ⁅ℤ,ℤ⁆ ULift.{4} M) (ULift.up (3 : M)) = 0 := by
   change ULift.up ((2 : ℤ) • (3 : M)) = ULift.up (0 : M)
   congr 1
-  norm_num
 
 example : (ULift.lieModuleHeightEquiv ℤ ℤ N :
     ULift.{3} N ≃ₗ⁅ℤ,ℤ⁆ ULift.{5} N)
@@ -117,6 +117,5 @@ example : (ULift.flattenLieModuleEquiv ℤ M ℤ :
         (ULift.up (ULift.up (1 : M)))) = ULift.up (2 : M) := by
   change ULift.up ((2 : ℤ) • (1 : M)) = ULift.up (2 : M)
   congr 1
-  norm_num
 
 end MathlibExtTest.LieModuleULiftNaturality
