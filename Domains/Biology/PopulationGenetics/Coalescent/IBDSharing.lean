@@ -46,8 +46,9 @@ library's convention), so two lineages coalesce with probability `1 / N_e` per g
 
 ## Main definitions
 
-* `IsSiteModel P π T X Y`: at one site, `T` has density `π` on `(0, ∞)` and, given `T = t`,
-  the left and right breakpoint distances `X`, `Y` are independent `Exp(2t)` variables.
+* `IsSiteModel P π T X Y`: at one site, `T` has the measurable, nonnegative density `π` on
+  `(0, ∞)` and, given `T = t`, the left and right breakpoint distances `X`, `Y` are independent
+  `Exp(2t)` variables.
 * `IsGenomeModel ν P π T X Y`: every site of a genome, with genetic measure `ν`, follows the
   site model with the same `π`, and the breakpoint distances are jointly measurable in the site
   and the outcome.
@@ -55,7 +56,7 @@ library's convention), so two lineages coalesce with probability `1 / N_e` per g
 * `coveringLengthDensity π`: `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`, the density of the length of the
   segment covering a site.
 * `sampledLengthDensity π u v`, `sampledLengthLaw π u v`: the density proportional to
-  `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` on `[u, v]`, and its law.
+  `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` on `[u, v]`, and its law (for `0 < u < v`).
 * `segmentCountMean π u v γ`: `γ` times the per-site probability divided by the mean of the
   sampled-segment law.
 * `IsPoissonSegmentModel Q π u v γ N L`: a Poisson number `N` of independent segments of
@@ -88,17 +89,22 @@ namespace Domains.Biology.PopulationGenetics.Coalescent.IBDSharing
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 
-universe u
+universe u w
 
 variable {Ω : Type u} {S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
 
 /-- **Site model.** At one genomic site, `T` is the coalescence time (in generations) of the
 two genomes, `X` and `Y` are the genetic distances (in Morgans) from the site to the first
-recombination breakpoint on its left and on its right. The joint law says that `T` has density
-`π` on `(0, ∞)` and that, given `T = t`, the pair `(X, Y)` has the law `Exp(2t) ⊗ Exp(2t)`:
-for measurable `A` and `B`,
-`P(T ∈ A, (X, Y) ∈ B) = ∫_{A ∩ (0, ∞)} π(t) (Exp(2t) ⊗ Exp(2t))(B) dt`. -/
+recombination breakpoint on its left and on its right. The function `π` is measurable and
+nonnegative on `(0, ∞)`, and the joint law says that `T` has density `π` on `(0, ∞)` and that,
+given `T = t`, the pair `(X, Y)` has the law `Exp(2t) ⊗ Exp(2t)`: for measurable `A` and `B`,
+`P(T ∈ A, (X, Y) ∈ B) = ∫_{A ∩ (0, ∞)} π(t) (Exp(2t) ⊗ Exp(2t))(B) dt`. When `P` is a
+probability measure, `π` therefore integrates to `1` over `(0, ∞)`. -/
 structure IsSiteModel (P : Measure Ω) (π : ℝ → ℝ) (T X Y : Ω → ℝ) : Prop where
+  /-- The coalescence-time density is measurable. -/
+  measurable_density : Measurable π
+  /-- The coalescence-time density is nonnegative on `(0, ∞)`. -/
+  density_nonneg : ∀ t, 0 < t → 0 ≤ π t
   /-- The coalescence time is measurable. -/
   measurable_T : Measurable T
   /-- The left breakpoint distance is measurable. -/
@@ -123,39 +129,58 @@ structure IsGenomeModel (ν : Measure S) (P : Measure Ω) (π : ℝ → ℝ) (T 
   /-- Every site follows the site model. -/
   site : ∀ x, IsSiteModel P π (T x) (X x) (Y x)
 
-/-- The probability `∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt` that a site lies in a shared segment
-whose length is in `[u, v]`, where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2tℓ}` is the
-Erlang density of shape `2` and rate `2t`. -/
+/-- The double integral `∫₀^∞ π(t) ∫_{[u, v]} f(ℓ | t) dℓ dt`, where
+`f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2tℓ}` is the Erlang density of shape `2` and rate
+`2t`. When `π` is the coalescence-time density of a site model (`IsSiteModel`) under a
+probability measure, it is the probability that the site lies in a shared segment whose length is
+in `[u, v]` (`expected_ibd_sharing`). For other `π` it need not be a probability: it is `≤ 0`
+when `π ≤ 0`, for example. -/
 noncomputable def ibdSharingProb (π : ℝ → ℝ) (u v : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * ∫ ℓ in Icc u v, gammaPDFReal 2 (2 * t) ℓ
 
-/-- The density `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt` of the length of the shared segment covering a
-site, where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the Erlang density of shape `2` and
-rate `2t`. -/
+/-- The function `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`, where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the
+Erlang density of shape `2` and rate `2t`. When `π` is the coalescence-time density of a site
+model (`IsSiteModel`) under a probability measure, it is a density of the length of the shared
+segment covering the site (`expected_ibd_sharing`); for other `π` it need not be a density. -/
 noncomputable def coveringLengthDensity (π : ℝ → ℝ) (ℓ : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * gammaPDFReal 2 (2 * t) ℓ
 
-/-- The density of the length of a randomly sampled shared segment with length in `[u, v]`:
-proportional to `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` on `[u, v]` and zero elsewhere. -/
+/-- The function equal to `ℓ⁻¹ h(ℓ) / ∫_{[u, v]} ℓ'⁻¹ h(ℓ') dℓ'` on `[u, v]` and to `0`
+elsewhere, where `h = coveringLengthDensity π`. When `π` is the coalescence-time density of a
+site model (`IsSiteModel`) under a probability measure and `0 < u < v`, the normalising integral
+is positive and finite, and this is the probability density of the length of a randomly sampled
+shared segment with length in `[u, v]`, proportional to `ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` there
+(`expected_ibd_sharing`). Otherwise it need not be a probability density: when the normalising
+integral is `0` or diverges (Lean's integral is then `0`), as for `u = v`, it is the zero
+function. -/
 noncomputable def sampledLengthDensity (π : ℝ → ℝ) (u v : ℝ) (ℓ : ℝ) : ℝ :=
   (Icc u v).indicator (fun ℓ => coveringLengthDensity π ℓ / ℓ) ℓ /
     ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ
 
-/-- The law of the length of a randomly sampled shared segment with length in `[u, v]`, of
-density `sampledLengthDensity π u v`. -/
+/-- The measure of density `sampledLengthDensity π u v`. When `π` is the coalescence-time
+density of a site model (`IsSiteModel`) under a probability measure and `0 < u < v`, it is a
+probability law on `[u, v]`, the law of the length of a randomly sampled shared segment with
+length in `[u, v]` (`expected_ibd_sharing`). Otherwise it need not be a probability law: for
+`u = v` it is the zero measure. -/
 noncomputable def sampledLengthLaw (π : ℝ → ℝ) (u v : ℝ) : Measure ℝ :=
   volume.withDensity fun ℓ => ENNReal.ofReal (sampledLengthDensity π u v ℓ)
 
-/-- The mean number of shared segments with length in `[u, v]` over a region of genetic length
-`γ`: `γ` times the per-site probability `ibdSharingProb π u v`, divided by the mean length of a
-randomly sampled segment in `[u, v]`. -/
+/-- `γ` times `ibdSharingProb π u v`, divided by the mean `∫ ℓ d(sampledLengthLaw π u v)`, and
+truncated to `ℝ≥0` by `Real.toNNReal` (a negative value becomes `0`; so does a division by a
+zero mean). When `π` is the coalescence-time density of a site model (`IsSiteModel`) under a
+probability measure, `0 < u < v` and `0 < γ`, the quotient is positive, no truncation occurs, and
+this is the mean number of shared segments with length in `[u, v]` over a region of genetic
+length `γ`: `γ` times the per-site probability divided by the mean length of a randomly sampled
+segment in `[u, v]` (`IsPoissonSegmentModel`, `expected_ibd_sharing`). -/
 noncomputable def segmentCountMean (π : ℝ → ℝ) (u v γ : ℝ) : ℝ≥0 :=
   (γ * ibdSharingProb π u v / ∫ ℓ, ℓ ∂sampledLengthLaw π u v).toNNReal
 
 /-- **Poisson model of shared segments.** Over a region of genetic length `γ`, the number `N`
 of shared segments with length in `[u, v]` is Poisson with mean `segmentCountMean π u v γ`,
 and the segment lengths `L 0, L 1, …` are independent, independent of `N`, and have the
-sampled-segment law `sampledLengthLaw π u v`. -/
+sampled-segment law `sampledLengthLaw π u v`. These are the page's quantities when `π` is the
+coalescence-time density of a site model, `0 < u < v` and `0 < γ`, as in
+`expected_ibd_sharing`. -/
 structure IsPoissonSegmentModel (Q : Measure Ω) (π : ℝ → ℝ) (u v γ : ℝ) (N : Ω → ℕ)
     (L : ℕ → Ω → ℝ) : Prop where
   /-- The number of segments is Poisson. -/
@@ -631,7 +656,6 @@ private lemma sampled_norm {P : Measure Ω} [IsProbabilityMeasure P]
   rw [integral_div, h.integral_Icc_coveringLengthDensity hπ hπ0] at hle
   exact lt_of_lt_of_le (div_pos hp (hu.trans huv)) hle
 
-
 private lemma sampledLengthDensity_facts {P : Measure Ω} [IsProbabilityMeasure P]
     {π : ℝ → ℝ} {T X Y : Ω → ℝ} (h : IsSiteModel P π T X Y) (hπ : Measurable π)
     (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {u v : ℝ} (hu : 0 < u) (huv : u < v) :
@@ -864,9 +888,9 @@ private lemma poisson_fraction {P : Measure Ω} [IsProbabilityMeasure P]
 
 Take a genome with sites `x` measured by the finite, nonzero genetic map `ν`, and at each site
 a coalescence time `T x` with density `π` on `(0, ∞)` (measurable, nonnegative) and left and
-right breakpoint distances `X x`, `Y x` that, given `T x = t`, are independent `Exp(2t)`
-(`IsGenomeModel`). Write `ℓ = X x + Y x` for the length of the shared segment covering `x`,
-`f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2tℓ}` and
+right breakpoint distances `X x`, `Y x` that, given `T x = t`, are independent `Exp(2t)`, under
+a probability measure `P` (`IsGenomeModel`). Write `ℓ = X x + Y x` for the length of the shared
+segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ = (2t)² ℓ e^{-2tℓ}` and
 `p = ibdSharingProb π u v = ∫₀^∞ π(t) ∫_u^v f(ℓ | t) dℓ dt`. Then:
 
 1. given `T x = t`, `ℓ` has the Erlang density `f(· | t)` of shape `2` and rate `2t`:
@@ -885,15 +909,13 @@ right breakpoint distances `X x`, `Y x` that, given `T x = t`, are independent `
    and it is the only probability law `μ` on `[u, v]` whose length-biased law
    `(ℓ / ∫ ℓ' dμ(ℓ')) μ(dℓ)` is the law of `ℓ` given `ℓ ∈ [u, v]`;
 7. for `0 < u < v` and `γ > 0`, under the Poisson model of the number of shared segments over a
-   region of genetic length `γ` (`IsPoissonSegmentModel`, on any probability space in the
-   universe of `Ω`), the shared genome fraction
+   region of genetic length `γ` (`IsPoissonSegmentModel`), the shared genome fraction
    `(L 0 + ⋯ + L (N - 1)) / γ` has a law determined by `π`, the image of
    `Po(segmentCountMean π u v γ) ⊗ sampledLengthLaw π u v ^ ℕ` under
    `(n, l) ↦ (l 0 + ⋯ + l (n - 1)) / γ`, and its mean is `p`. -/
 theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
-    {P : Measure Ω} [IsProbabilityMeasure P] {π : ℝ → ℝ} (hπ : Measurable π)
-    (hπ0 : ∀ t, 0 < t → 0 ≤ π t) {T X Y : S → Ω → ℝ} (hG : IsGenomeModel ν P π T X Y)
-    (u v γ : ℝ) :
+    {P : Measure Ω} [IsProbabilityMeasure P] {π : ℝ → ℝ} {T X Y : S → Ω → ℝ}
+    (hG : IsGenomeModel ν P π T X Y) (u v γ : ℝ) :
     (∀ x A C, MeasurableSet A → MeasurableSet C →
       P {ω | T x ω ∈ A ∧ X x ω + Y x ω ∈ C} =
         ∫⁻ t in A ∩ Ioi 0, ENNReal.ofReal (π t) *
@@ -915,7 +937,7 @@ theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
             (P.map fun ω => X x ω + Y x ω)[|Icc u v] ↔
           μ = sampledLengthLaw π u v)) ∧
     (0 < u → u < v → 0 < γ →
-      ∀ {Ω' : Type u} [MeasurableSpace Ω'] (Q : Measure Ω') [IsProbabilityMeasure Q]
+      ∀ {Ω' : Type w} [MeasurableSpace Ω'] (Q : Measure Ω') [IsProbabilityMeasure Q]
         (N : Ω' → ℕ) (L : ℕ → Ω' → ℝ), IsPoissonSegmentModel Q π u v γ N L →
         Q.map (fun ω => (∑ i ∈ Finset.range (N ω), L i ω) / γ) =
             ((poissonMeasure (segmentCountMean π u v γ)).prod
@@ -927,6 +949,8 @@ theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
     rw [not_nonempty_iff] at hS
     exact NeZero.ne ν (Measure.eq_zero_of_isEmpty ν)
   have h₀ := hG.site x₀
+  have hπ := h₀.measurable_density
+  have hπ0 := h₀.density_nonneg
   refine ⟨fun x A C hA hC => (hG.site x).measure_mem_add_mem hA hC, fun x => ?_,
     integral_sharedFraction hπ hπ0 hG u v, fun Ne hNe hπN => ⟨fun x s hs => ?_,
       fun hu huv => ibdSharingProb_const_size hNe hπN hu huv⟩,
