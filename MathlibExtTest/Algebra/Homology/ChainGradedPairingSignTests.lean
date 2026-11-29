@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /- Author: @toskua, Codex -/
 module
 
-import MathlibExt.Algebra.Homology.ChainGradedPairingHomologyAdapter
+import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 meta import Mathlib.Tactic.NormNum
@@ -48,7 +48,7 @@ private abbrev rightTerm : (V ⊗ V : C) ⟶ B.X 1 :=
 private lemma detector_inclusion :
     HomologicalComplex.ιTensorObj L R 1 0 1 rfl ≫ detector = unitor := by
   rw [detector, HomologicalComplex.ι_mapBifunctorDesc]
-  erw [if_pos (show (1 : ℕ) = 1 ∧ (0 : ℕ) = 0 from ⟨rfl, rfl⟩)]
+  erw [ite_eq_left (show (1 : ℕ) = 1 ∧ (0 : ℕ) = 0 from ⟨rfl, rfl⟩)]
 
 private lemma right_value : detector.hom (rightTerm.hom pure) = (24 : ℤ) := by
   have h := ConcreteCategory.congr_hom detector_inclusion ((𝟙 V ⊗ₘ twice).hom pure)
@@ -68,7 +68,7 @@ private lemma signed_boundary : P.pair 1 1 ≫ B.d 2 1 = -rightTerm := by
   have hR : R.d 1 0 = twice := by
     change ChainComplex.of.d (fun _ : ℕ => V)
       (fun n => if n = 0 then twice else 0) (0 + 1) 0 = twice
-    rw [ChainComplex.of_d, if_pos rfl]
+    rw [ChainComplex.of_d, ite_eq_left rfl]
   erw [hR] at h
   simpa [P, L, rightTerm] using! h
 
@@ -85,8 +85,5 @@ example : detector.hom ((P.pair 1 1 ≫ B.d 2 1).hom pure) ≠
   change detector.hom (-(rightTerm.hom pure)) ≠ detector.hom (rightTerm.hom pure)
   rw [map_neg, right_value]
   norm_num
-
-example : HomologicalComplex.ChainGradedPairing.HomologyDescentData P :=
-  P.homologyDescentData
 
 end MathlibExtTest.ChainGradedPairingSign

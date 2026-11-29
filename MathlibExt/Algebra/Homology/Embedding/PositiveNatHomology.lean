@@ -34,22 +34,21 @@ namespace ChainComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
   (K : ChainComplex C ℕ)
 
-/-- Homology data for original degree one, with the positive restriction's degree-zero
-class map as its cokernel projection. The hypothesis makes the outgoing map zero. -/
-private def positiveRestrictionZeroData (h : K.d 1 0 = 0) :
+/-- For an abelian-category chain complex `K` with `K.d 1 0 = 0`, homology data on
+`K₂ → K₁ → K₀` have cycle object `K₁`, homology object `H₀(K restricted along n ↦ n+1)` and
+quotient map given by the restriction's degree-zero class map. -/
+def positiveRestrictionZeroData (h : K.d 1 0 = 0) :
     (K.sc' 2 1 0).LeftHomologyData := by
   let P := K.restriction ChainComplex.kernelTailEmbedding
   exact ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork (K.sc' 2 1 0) h
     (homologyZeroCofork P) (homologyZeroCoforkIsColimit P)
 
-/-- With `K.d 1 0 = 0`, the canonical positive restriction has degree-zero homology
-isomorphic to `K.homology 1`, using its existing degree-zero class-map cokernel. -/
+/-- For a chain complex `K` indexed by `ℕ` in an abelian category with `K.d 1 0 = 0`,
+`H₀(K restricted along n ↦ n+1)` is canonically isomorphic to `H₁(K)`. -/
 def positiveRestrictionHomologyZeroIso (h : K.d 1 0 = 0) :
-    (K.restriction ChainComplex.kernelTailEmbedding).homology 0 ≅ K.homology 1 := by
-  let P := K.restriction ChainComplex.kernelTailEmbedding
-  let D := ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork (K.sc' 2 1 0) h
-    (homologyZeroCofork P) (homologyZeroCoforkIsColimit P)
-  exact D.homologyIso.symm ≪≫ (K.homologyIsoSc' 2 1 0 (by simp) (by simp)).symm
+    (K.restriction ChainComplex.kernelTailEmbedding).homology 0 ≅ K.homology 1 :=
+  (positiveRestrictionZeroData K h).homologyIso.symm ≪≫
+    (K.homologyIsoSc' 2 1 0 (by simp) (by simp)).symm
 
 /--
 Let K be a nonnegative chain complex in an abelian category C and let e(n)=n+1 be the
@@ -78,17 +77,16 @@ def positiveRestrictionHomologyIso (h : K.d 1 0 = 0) : ∀ n : ℕ,
   | 0 => positiveRestrictionHomologyZeroIso K h
   | n + 1 => positiveRestrictionHomologySuccIso K n
 
-/-- The chosen cycle comparison in degree zero, when the omitted outgoing map vanishes. -/
+/-- For an abelian-category chain complex `K` with `K.d 1 0 = 0`, the positive restriction's
+zero cycles are canonically isomorphic to `Z₁(K)`. -/
 def positiveRestrictionCyclesZeroIso (h : K.d 1 0 = 0) :
-    (K.restriction ChainComplex.kernelTailEmbedding).cycles 0 ≅ K.cycles 1 := by
-  let P := K.restriction ChainComplex.kernelTailEmbedding
-  let D := ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork (K.sc' 2 1 0) h
-    (homologyZeroCofork P) (homologyZeroCoforkIsColimit P)
-  exact ChainComplex.cycles₀Iso P ≪≫ D.cyclesIso.symm ≪≫
-    (K.cyclesIsoSc' 2 1 0 (by simp) (by simp)).symm
+    (K.restriction ChainComplex.kernelTailEmbedding).cycles 0 ≅ K.cycles 1 :=
+  ChainComplex.cycles₀Iso (K.restriction kernelTailEmbedding) ≪≫
+    (positiveRestrictionZeroData K h).cyclesIso.symm ≪≫
+      (K.cyclesIsoSc' 2 1 0 (by simp) (by simp)).symm
 
-/-- The chosen cycle comparison for the native positive restriction in every degree.
-The degree-zero comparison uses `K.d 1 0 = 0`; positive degrees reuse restrictionCyclesIso. -/
+/-- For an abelian-category chain complex `K` with `K.d 1 0 = 0`, restriction along
+`n ↦ n+1` gives `Zₙ(K restricted) ≅ Z_{n+1}(K)` for every `n : ℕ`, including zero. -/
 def positiveRestrictionCyclesIso (h : K.d 1 0 = 0) : ∀ n : ℕ,
     (K.restriction ChainComplex.kernelTailEmbedding).cycles n ≅ K.cycles (n + 1)
   | 0 => positiveRestrictionCyclesZeroIso K h
@@ -97,7 +95,8 @@ def positiveRestrictionCyclesIso (h : K.d 1 0 = 0) : ∀ n : ℕ,
         (show ChainComplex.kernelTailEmbedding.f (n + 1) = n + 2 from rfl)
         (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl) (by simp)
 
-/-- The chosen cycle comparison preserves the actual cycle inclusions. -/
+/-- For an abelian-category chain complex `K` with `K.d 1 0 = 0`, the comparison
+`Zₙ(K restricted along n ↦ n+1) ≅ Z_{n+1}(K)` commutes with inclusions into `K_{n+1}`. -/
 @[reassoc]
 theorem positiveRestrictionCyclesIso_i (h : K.d 1 0 = 0) (n : ℕ) :
     (positiveRestrictionCyclesIso K h n).hom ≫ K.iCycles (n + 1) =
@@ -146,7 +145,9 @@ private theorem cycles₀_homologyZeroClass (P : ChainComplex C ℕ) :
   change (P.homologyπ 0 ≫ P.isoHomologyι₀.hom) ≫ P.isoHomologyι₀.inv = P.homologyπ 0
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- The chosen native restriction cycle and homology comparisons preserve the homology quotient. -/
+/-- For an abelian-category chain complex `K` with `K.d 1 0 = 0`, the cycle and homology
+comparisons for restriction along `n ↦ n+1` commute with the quotient maps
+`Zₙ(K restricted) → Hₙ(K restricted)` and `Z_{n+1}(K) → H_{n+1}(K)`. -/
 @[reassoc]
 theorem positiveRestrictionHomologyIso_π (h : K.d 1 0 = 0) (n : ℕ) :
     (positiveRestrictionCyclesIso K h n).hom ≫ K.homologyπ (n + 1) =
@@ -196,7 +197,9 @@ theorem positiveRestrictionHomologyIso_π (h : K.d 1 0 = 0) (n : ℕ) :
           (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl)
           (by simp) (by simp)).symm
 
-/-- Chain maps commute with the chosen positive-restriction cycle comparisons. -/
+/-- A chain map `f : K → L` between abelian-category complexes with zero differentials
+`K.d 1 0` and `L.d 1 0` commutes with the positive-restriction isomorphisms
+`Zₙ(K restricted) ≅ Z_{n+1}(K)` and `Zₙ(L restricted) ≅ Z_{n+1}(L)`. -/
 theorem positiveRestrictionCyclesIso_naturality {K L : ChainComplex C ℕ}
     (f : K ⟶ L) (hK : K.d 1 0 = 0) (hL : L.d 1 0 = 0) (n : ℕ) :
     HomologicalComplex.cyclesMap (HomologicalComplex.restrictionMap f kernelTailEmbedding) n ≫
@@ -216,7 +219,9 @@ theorem positiveRestrictionCyclesIso_naturality {K L : ChainComplex C ℕ}
             (positiveRestrictionCyclesIso_i K hK n))))
   exact hLeft.trans hRight.symm
 
-/-- Chain maps commute with the chosen positive-restriction homology comparisons. -/
+/-- A chain map `f : K → L` between abelian-category complexes with zero differentials
+`K.d 1 0` and `L.d 1 0` commutes with the positive-restriction isomorphisms
+`Hₙ(K restricted) ≅ H_{n+1}(K)` and `Hₙ(L restricted) ≅ H_{n+1}(L)`. -/
 theorem positiveRestrictionHomologyIso_naturality {K L : ChainComplex C ℕ}
     (f : K ⟶ L) (hK : K.d 1 0 = 0) (hL : L.d 1 0 = 0) (n : ℕ) :
     HomologicalComplex.homologyMap (HomologicalComplex.restrictionMap f kernelTailEmbedding) n ≫

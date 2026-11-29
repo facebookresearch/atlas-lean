@@ -53,7 +53,7 @@ local instance hasProjectiveResolutions : HasProjectiveResolutions (ModuleCat.{m
 in universe `v`, and `X` an `R`-module in universe `max(u,w)`. If `X` is flat, any projective
 resolution `P` of `X` computes
 zero values `L_(n+1)(M ⊗[R] -)(X)` in every positive degree. -/
-theorem isZero_leftDerived_obj_of_projectiveResolution
+private theorem isZero_leftDerived_obj_of_projectiveResolution
     (X : ModuleCat.{max u w} R) [Module.Flat R X]
     (P : ProjectiveResolution X) (n : ℕ) :
     IsZero ((((tensorBifunctorAt.{u, v, max u w} R).obj M).leftDerived (n + 1)).obj X) := by
@@ -70,25 +70,6 @@ theorem isZero_leftDerived_obj (X : ModuleCat.{max u w} R) [Module.Flat R X] (n 
     IsZero ((((tensorBifunctorAt.{u, v, max u w} R).obj M).leftDerived (n + 1)).obj X) :=
   isZero_leftDerived_obj_of_projectiveResolution R M X (projectiveResolution X) n
 
-/-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. For flat `X`, the entire family of
-positive left-derived
-values of the fixed-coefficient tensor functor is zero. -/
-theorem all_positive_isZero (X : ModuleCat.{max u w} R) [Module.Flat R X] :
-    ∀ n : ℕ,
-      IsZero ((((tensorBifunctorAt.{u, v, max u w} R).obj M).leftDerived (n + 1)).obj X) :=
-  fun n => isZero_leftDerived_obj R M X n
-
-/-- Let `R` be commutative in universe `u`, `M` an `R`-module in
-universe `v`, and `Q` a chain complex in `ModuleCat_max(u,w)(R)`.
-If every term `Q_q` is flat, then
-`L_(n+1)(M ⊗[R] -)(Q_q)=0` for every `q,n`. -/
-theorem termwise_all_positive_isZero (Q : ChainComplex (ModuleCat.{max u w} R) ℕ)
-    [∀ q, Module.Flat R (Q.X q)] :
-    ∀ q n : ℕ,
-      IsZero ((((tensorBifunctorAt.{u, v, max u w} R).obj M).leftDerived (n + 1)).obj (Q.X q)) :=
-  fun q n => isZero_leftDerived_obj R M (Q.X q) n
-
 section OriginalCarriers
 
 variable (M₀ : Type v) (X₀ : Type w)
@@ -104,7 +85,8 @@ theorem originalCarrier_all_positive_isZero [Module.Flat R X₀] :
         (n + 1)).obj (ModuleCat.of R (ULift.{u} X₀))) := by
   let : Module.Flat R (ModuleCat.of R (ULift.{u} X₀)) :=
     Module.Flat.of_linearEquiv (ULift.moduleEquiv : ULift.{u} X₀ ≃ₗ[R] X₀)
-  exact all_positive_isZero R (ModuleCat.of R M₀) (ModuleCat.of R (ULift.{u} X₀))
+  exact fun n => isZero_leftDerived_obj R (ModuleCat.of R M₀)
+    (ModuleCat.of R (ULift.{u} X₀)) n
 
 end OriginalCarriers
 

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /- Author: @toskua, Codex -/
 module
 
-import MathlibExt.Algebra.Homology.ChainComplex.PositiveTail
+import MathlibExt.Algebra.Homology.Embedding.PositiveNatHomology
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.SingleHomology
 meta import Mathlib.Tactic.NormNum
