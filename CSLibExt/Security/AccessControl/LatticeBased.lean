@@ -15,8 +15,9 @@ public import Mathlib.Basic.Finite.Defs
 # Lattice-based access control
 
 Security labels lie in a finite lattice, ordered by `≤` (may flow to), so `b` dominates `a`
-when `a ≤ b`. Subject and object labels are fixed (tranquillity). Clearance makes a subject
-eligible to run for a user exactly when the subject's label is at most the user's clearance.
+when `a ≤ b`. Subject and object labels are fixed (tranquillity). Clearance alone permits
+login at any label at most the user's clearance, even if no subject has that label. For a
+particular subject, evaluate this rule at its label.
 A read is permitted only downwards or at the same label; a liberal write only upwards or at
 the same label; a strict write only at the same label. The read and write rules constrain
 permission relations without granting access or modeling discretionary access control.
@@ -40,49 +41,51 @@ variable {User Subject Object Level : Type*} [Lattice Level]
 
 /-- **Lattice-based access control.** Let user clearances and fixed subject and object labels
 lie in a finite lattice of security labels with dominance `≥` and join `⊔`. For every user `u`
-and subject `s`, clearance alone makes `s` eligible to run exactly when its label is at most
-`clearance u`. For every subject `s` and object `o`, a permitted read implies that the object
-label is at most the subject label. A permitted write implies that the subject label is at
-most the object label in liberal mode (`strict = false`), and that the labels are equal in
-strict mode (`strict = true`). These implications do not grant reads or writes; in particular,
-empty read or write relations satisfy their respective rules vacuously. There is no requirement
-that an eligible subject actually run or that users, subjects or objects be finite or nonempty.
+and every requested lattice label `ℓ`, `mayLoginAt u ℓ` holds exactly when `ℓ ≤ clearance u`,
+including labels that no subject uses. Eligibility to run a subject `s` is the special case
+`mayLoginAt u (subjectLabel s)`. For every subject `s` and object `o`, a permitted read implies
+that the object label is at most the subject label. A permitted write implies that the subject
+label is at most the object label in liberal mode (`strict = false`), and that the labels are
+equal in strict mode (`strict = true`). These implications do not grant reads or writes; in
+particular, empty read or write relations satisfy their respective rules vacuously. There is no
+requirement that a user actually log in or that users, subjects or objects be finite or nonempty.
 
 Source: Osborn, Sandhu and Munawer, §3, pp. 90–91, Definitions 2–5, and §4.1, pp. 92–93
 (clearance eligibility). -/
 def SatisfiesLatticeAccessControl [Finite Level]
     (subjectLabel : Subject → Level) (objectLabel : Object → Level)
-    (clearance : User → Level) (eligibleToRun : User → Subject → Prop)
+    (clearance : User → Level) (mayLoginAt : User → Level → Prop)
     (canRead canWrite : Subject → Object → Prop) (strict : Bool) : Prop :=
-  (∀ u s, eligibleToRun u s ↔ subjectLabel s ≤ clearance u) ∧
+  (∀ u ℓ, mayLoginAt u ℓ ↔ ℓ ≤ clearance u) ∧
   (∀ s o, canRead s o → objectLabel o ≤ subjectLabel s) ∧
   ∀ s o, canWrite s o →
     if strict then subjectLabel s = objectLabel o else subjectLabel s ≤ objectLabel o
 
 variable {subjectLabel : Subject → Level} {objectLabel : Object → Level} {clearance : User → Level}
-  {eligibleToRun : User → Subject → Prop} {canRead canWrite : Subject → Object → Prop}
+  {mayLoginAt : User → Level → Prop} {canRead canWrite : Subject → Object → Prop}
   {strict : Bool}
 
-/-- **Access control in terms of dominance.** On a finite lattice, besides the clearance and
-read conditions, a permitted write always requires the destination to dominate the subject;
-strict mode additionally requires the subject to dominate the destination. -/
+/-- **Access control in terms of dominance.** On a finite lattice, login eligibility at every
+requested label and read permission are subject to their respective dominance conditions. A
+permitted write always requires the destination to dominate the subject; strict mode additionally
+requires the subject to dominate the destination. -/
 theorem satisfiesLatticeAccessControl_iff [Finite Level] :
-    SatisfiesLatticeAccessControl subjectLabel objectLabel clearance eligibleToRun
+    SatisfiesLatticeAccessControl subjectLabel objectLabel clearance mayLoginAt
       canRead canWrite strict ↔
-    (∀ u s, eligibleToRun u s ↔ subjectLabel s ≤ clearance u) ∧
+    (∀ u ℓ, mayLoginAt u ℓ ↔ ℓ ≤ clearance u) ∧
     (∀ s o, canRead s o → objectLabel o ≤ subjectLabel s) ∧
     ∀ s o, canWrite s o →
       subjectLabel s ≤ objectLabel o ∧ (strict = true → objectLabel o ≤ subjectLabel s) := by
   constructor
-  · rintro ⟨hrun, hread, hwrite⟩
-    refine ⟨hrun, hread, fun s o hw => ?_⟩
+  · rintro ⟨hlogin, hread, hwrite⟩
+    refine ⟨hlogin, hread, fun s o hw => ?_⟩
     have h := hwrite s o hw
     cases strict
     · exact ⟨h, by simp⟩
     · change subjectLabel s = objectLabel o at h
       exact ⟨h.le, fun _ => h.ge⟩
-  · rintro ⟨hrun, hread, hwrite⟩
-    refine ⟨hrun, hread, fun s o hw => ?_⟩
+  · rintro ⟨hlogin, hread, hwrite⟩
+    refine ⟨hlogin, hread, fun s o hw => ?_⟩
     obtain ⟨hle, hge⟩ := hwrite s o hw
     cases strict
     · exact hle
@@ -95,7 +98,7 @@ objects with decidable equality are low equivalent at level `ℓ`, then in each 
 `src` into `dst` leaves the two stores low equivalent at `ℓ`. -/
 theorem SatisfiesLatticeAccessControl.lowEquiv_update_of_read_write [Finite Level]
     [DecidableEq Object] {Value : Type*}
-    (h : SatisfiesLatticeAccessControl subjectLabel objectLabel clearance eligibleToRun
+    (h : SatisfiesLatticeAccessControl subjectLabel objectLabel clearance mayLoginAt
       canRead canWrite strict) {s : Subject} {src dst : Object}
     (hr : canRead s src) (hw : canWrite s dst) {ℓ : Level} {σ₁ σ₂ : Object → Value}
     (hσ : InformationFlow.LowEquiv objectLabel ℓ σ₁ σ₂) :
