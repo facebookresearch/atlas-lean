@@ -34,6 +34,7 @@ IntervalPairing or its naturality/Leibniz outcomes are assumed.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
+open CategoryTheory.MonoidalCategory
 open CategoryTheory.Abelian.SpectralObject
 open scoped Classical ZeroObject TensorProduct
 
@@ -50,12 +51,12 @@ private def cut (i : EInt) : Fin 2 := if i < (0 : EInt) then 0 else 1
 
 private theorem cut_monotone : Monotone cut := by
   intro i j hij
-  unfold cut
-  split_ifs with hi hj
-  · exact le_rfl
-  · decide
-  · exact False.elim (hi (lt_of_le_of_lt hij hj))
-  · exact le_rfl
+  by_cases hi : i < (0 : EInt)
+  · by_cases hj : j < (0 : EInt)
+    · simpa only [cut, if_pos hi, if_pos hj] using (le_rfl : (0 : Fin 2) ≤ 0)
+    · simpa only [cut, if_pos hi, if_neg hj] using (by decide : (0 : Fin 2) ≤ 1)
+  · have hj : ¬ j < (0 : EInt) := fun hj => hi (lt_of_le_of_lt hij hj)
+    simpa only [cut, if_neg hi, if_neg hj] using (le_rfl : (1 : Fin 2) ≤ 1)
 
 private def cutFunctor : EInt ⥤ Fin 2 where
   obj := cut
@@ -66,7 +67,7 @@ private def cutFunctor : EInt ⥤ Fin 2 where
 private abbrev F := cutFunctor ⋙ mk₁ u
 private abbrev T := (HomotopyCategory.spectralObjectMappingCone C).precomp F
 private abbrev H := HomotopyCategory.homologyFunctor C c 0
-private abbrev Y : SpectralObject C EInt := T.mapHomologicalFunctor H
+private abbrev Y : CategoryTheory.Abelian.SpectralObject C EInt := T.mapHomologicalFunctor H
 private abbrev P := CochainComplex.mappingCone u
 
 private theorem cone_d (i j : ℤ) : P.d i j = 0 := by
@@ -100,11 +101,15 @@ private abbrev coneHomologyIso : P.homology 0 ≅ P.X 0 :=
     (by change P.d 0 (c.next 0) = 0; exact cone_d _ _)).left.homologyIso
 
 private theorem intervalCone :
-    T.ω₁.obj (mk₁ (homOfLE (show (-1 : EInt) ≤ (0 : EInt) by simp))) =
+    T.ω₁.obj (mk₁ (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by simp))) =
       (HomotopyCategory.quotient C c).obj P := by
+  have hmap : F.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) = u := by
+    change (mk₁ u).map (homOfLE (show (0 : Fin 2) ≤ 1 by decide)) = u
+    rfl
   change (HomotopyCategory.quotient C c).obj
-      (CochainComplex.mappingCone (F.map (homOfLE (show (-1 : EInt) ≤ 0 by simp)))) = _
-  simp [F, cutFunctor, cut, ComposableArrows.mk₁, ComposableArrows.Mk₁.map]
+      (CochainComplex.mappingCone (F.map (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)))) = _
+  rw [hmap]
+  rfl
 
 private abbrev intervalIso : Y.intervalH 0 (-1) 0 (by omega) ≅ Z :=
   (H.shift (0 : ℤ)).mapIso (eqToIso intervalCone) ≪≫
@@ -112,27 +117,27 @@ private abbrev intervalIso : Y.intervalH 0 (-1) 0 (by omega) ≅ Z :=
       (HomotopyCategory.homologyFunctorFactors C c 0).app P ≪≫
         coneHomologyIso ≪≫ coneObjectIso
 
-private abbrev cycles := Y.windowCycles 0 0 1 (by omega)
-private abbrev W := Y.windowE 0 0 1 1 (by omega) (by omega)
+private abbrev cycles : C := Y.windowCycles 0 0 1 (by omega)
+private abbrev W : C := Y.windowE 0 0 1 1 (by omega) (by omega)
 private abbrev lift := Y.windowToCycles 0 0 1 (by omega)
 private abbrev π := Y.windowπ 0 0 1 1 (by omega) (by omega)
 private abbrev boundary := Y.windowBoundary 0 0 1 1 (by omega) (by omega)
 
 private abbrev chart : W ≅ Z :=
-  Y.EIsoH (homOfLE (show (-1 : EInt) ≤ 0 by simp)) (-1) 0 1 (by omega) (by omega) ≪≫
+  Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) (-1) 0 1 (by omega) (by omega) ≪≫
     intervalIso
 
 private theorem representative_chart : lift ≫ π ≫ chart.hom = intervalIso.hom := by
   have hπ := Y.πE_EIsoH_hom
-    (homOfLE (show (-1 : EInt) ≤ (0 : EInt) by simp)) (-1) 0 1 (by omega) (by omega)
+    (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by simp)) (-1) 0 1 (by omega) (by omega)
   have hc := Y.cyclesIsoH_inv_hom_id
-    (homOfLE (show (-1 : EInt) ≤ (0 : EInt) by simp)) 0 1 (by omega)
-  change π ≫ (Y.EIsoH (homOfLE (show (-1 : EInt) ≤ 0 by simp))
+    (homOfLE (show ((-1 : ℤ) : EInt) ≤ (0 : EInt) by simp)) 0 1 (by omega)
+  change π ≫ (Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp))
     (-1) 0 1 (by omega) (by omega)).hom =
-      (Y.cyclesIsoH (homOfLE (show (-1 : EInt) ≤ 0 by simp)) 0 1 (by omega)).hom at hπ
+      (Y.cyclesIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) 0 1 (by omega)).hom at hπ
   change lift ≫
-      (Y.cyclesIsoH (homOfLE (show (-1 : EInt) ≤ 0 by simp)) 0 1 (by omega)).hom = 𝟙 _ at hc
-  have h : lift ≫ π ≫ (Y.EIsoH (homOfLE (show (-1 : EInt) ≤ 0 by simp))
+      (Y.cyclesIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp)) 0 1 (by omega)).hom = 𝟙 _ at hc
+  have h : lift ≫ π ≫ (Y.EIsoH (homOfLE (show ((-1 : ℤ) : EInt) ≤ 0 by simp))
       (-1) 0 1 (by omega) (by omega)).hom = 𝟙 _ := by
     rw [hπ]
     exact hc
