@@ -13,6 +13,7 @@ public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 import CSLibExt.Algorithms.Lean.Random.ExpectedCost
 import CSLibExt.MachineLearning.GeneralizationBounds.FiniteClass
 import CSLibExt.MachineLearning.GeneralizationBounds.SGDStability
+import CSLibExt.Probability.PMF
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.OfFn
@@ -104,11 +105,8 @@ private theorem orderHistory_eq_uniform (n T : ℕ) :
     rw [orderHistory, PMF.pure_apply, uniformOfFintype_apply, Fintype.card_pi_const]
     simp [Subsingleton.elim π (fun i => Fin.elim0 i)]
   | succ T ih =>
-    rw [orderHistory, orderLaw_eq_uniform, ih,
-      ← Cslib.Probability.PMF.uniformOfFintype_map_equiv (Fin.consEquiv fun _ : Fin (T + 1) =>
-        Equiv.Perm (Fin n)), ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind]
-    simp only [PMF.map_comp]
-    rfl
+    rw [orderHistory, orderLaw_eq_uniform, ih]
+    exact (Cslib.Probability.PMF.uniformOfFintype_fin_succ (Equiv.Perm (Fin n)) T).symm
 
 private noncomputable def epochStarts
     (epoch : (Fin d → ℝ) → Equiv.Perm (Fin n) → Fin (n + 1) → (Fin d → ℝ))
@@ -129,6 +127,7 @@ for each label `k : Fin n` (label `k.val + 1` in one-based notation). Fix a step
 initial point `x₀` and a number `T` of epochs. The objective is `(1/n) ∑ k, f k`. For a prescribed
 start `x` and permutation `π`, the epoch trace starts at `x` and at position `i < n` takes the
 step `xⁱ⁺¹ = xⁱ - γ • ∇ f (π i) (xⁱ)`. It includes the start and the final prefix of length `n`.
+The returned data carry proofs of the initial value and the coordinate-gradient recurrence.
 
 The run law records the `T` orders, the `T + 1` epoch starts (including `x₀` and the final point),
 and all `T` prefix traces. Each final prefix is the next epoch's start. Orders are sampled
@@ -142,13 +141,21 @@ Source: Konstantin Mishchenko, Ahmed Khaled and Peter Richtárik,
 equation (1) and §1.1, p. 2, Algorithm 1. The iteration only needs differentiability, not the
 smoothness assumed for the paper's analysis. -/
 noncomputable def randomReshuffling [NeZero n] (f : Fin n → (Fin d → ℝ) → ℝ)
-    (_hf : ∀ k, Differentiable ℝ (f k)) (γ : ℝ) (_hγ : 0 < γ) (x₀ : Fin d → ℝ) (T : ℕ) :
-    RandomReshufflingData n d T where
-  objective := empiricalRisk (fun x k => f k x) id
-  epoch := epochTrace f γ
-  law := (orderHistory n T).map fun π =>
-    let starts := epochStarts (epochTrace f γ) x₀ π
-    (π, starts, fun t => epochTrace f γ (starts t.castSucc) (π t))
+    (hf : ∀ k, Differentiable ℝ (f k)) (γ : ℝ) (_hγ : 0 < γ) (x₀ : Fin d → ℝ) (T : ℕ) :
+    {run : RandomReshufflingData n d T // ∀ x π,
+      run.epoch x π 0 = x ∧ ∀ i : Fin n,
+        run.epoch x π i.succ = run.epoch x π i.castSucc - γ •
+          grad (f (π i)) (run.epoch x π i.castSucc)} := by
+  let run : RandomReshufflingData n d T := {
+    objective := empiricalRisk (fun x k => f k x) id
+    epoch := epochTrace f γ
+    law := (orderHistory n T).map fun π =>
+      let starts := epochStarts (epochTrace f γ) x₀ π
+      (π, starts, fun t => epochTrace f γ (starts t.castSucc) (π t)) }
+  refine ⟨run, fun x π => ⟨?_, fun i => ?_⟩⟩
+  · simp only [run, epochTrace, Fin.val_zero, sgmIterate, WithLp.ofLp_toLp]
+  · simp only [run, epochTrace, Fin.val_succ, Fin.val_castSucc, sgmIterate, i.isLt,
+      dite_true, Fin.eta, id_eq, WithLp.ofLp_sub, WithLp.ofLp_smul, ofLp_gradient _ _ (hf (π i))]
 
 variable [NeZero n] {f : Fin n → (Fin d → ℝ) → ℝ} {hf : ∀ k, Differentiable ℝ (f k)}
   {γ : ℝ} {hγ : 0 < γ} {x₀ : Fin d → ℝ}
@@ -156,33 +163,32 @@ variable [NeZero n] {f : Fin n → (Fin d → ℝ) → ℝ} {hf : ∀ k, Differe
 /-- **Objective in a reshuffling run.** At any point `x`, the objective of the run with `n ≥ 1`
 components is the average of the component values at `x`. -/
 theorem randomReshuffling_objective (x : Fin d → ℝ) :
-    (randomReshuffling f hf γ hγ x₀ T).objective x = (1 / n : ℝ) * ∑ k, f k x := by
+    (randomReshuffling f hf γ hγ x₀ T).val.objective x = (1 / n : ℝ) * ∑ k, f k x := by
   simp only [randomReshuffling, empiricalRisk, id_eq]
 
 /-- **Empty prefix of a prescribed epoch.** Before the first step, the prefix trace at any order
 is the prescribed start, regardless of the run's initial point. -/
 theorem randomReshuffling_epoch_zero (x : Fin d → ℝ) (π : Equiv.Perm (Fin n)) :
-    (randomReshuffling f hf γ hγ x₀ T).epoch x π 0 = x := by
-  simp only [randomReshuffling, epochTrace, Fin.val_zero, sgmIterate, WithLp.ofLp_toLp]
+    (randomReshuffling f hf γ hγ x₀ T).val.epoch x π 0 = x :=
+  ((randomReshuffling f hf γ hγ x₀ T).property x π).1
 
 /-- **Component gradient step in a prescribed epoch.** At each `i : Fin n`, the next prefix is
 obtained from the current prefix by subtracting `γ` times the gradient of component `π i` at that
 current prefix. -/
 theorem randomReshuffling_epoch_succ (x : Fin d → ℝ) (π : Equiv.Perm (Fin n)) (i : Fin n) :
-    let epoch := (randomReshuffling f hf γ hγ x₀ T).epoch x π
-    epoch i.succ = epoch i.castSucc - γ • grad (f (π i)) (epoch i.castSucc) := by
-  simp only [randomReshuffling, epochTrace, Fin.val_succ, Fin.val_castSucc, sgmIterate, i.isLt,
-    dite_true, Fin.eta, id_eq, WithLp.ofLp_sub, WithLp.ofLp_smul, ofLp_gradient _ _ (hf (π i))]
+    let epoch := (randomReshuffling f hf γ hγ x₀ T).val.epoch x π
+    epoch i.succ = epoch i.castSucc - γ • grad (f (π i)) (epoch i.castSucc) :=
+  ((randomReshuffling f hf γ hγ x₀ T).property x π).2 i
 
 /-- **Coordinate form of the step with a known derivative.** If `L` is the Fréchet derivative of
 component `π i` at the current prefix, then at coordinate `j` the step subtracts `γ * L eⱼ`, where
 `eⱼ` is the coordinate unit vector. -/
 theorem randomReshuffling_epoch_succ_apply (x : Fin d → ℝ) (π : Equiv.Perm (Fin n)) (i : Fin n)
     (L : (Fin d → ℝ) →L[ℝ] ℝ)
-    (hL : HasFDerivAt (f (π i)) L ((randomReshuffling f hf γ hγ x₀ T).epoch x π i.castSucc))
+    (hL : HasFDerivAt (f (π i)) L ((randomReshuffling f hf γ hγ x₀ T).val.epoch x π i.castSucc))
     (j : Fin d) :
-    (randomReshuffling f hf γ hγ x₀ T).epoch x π i.succ j =
-      (randomReshuffling f hf γ hγ x₀ T).epoch x π i.castSucc j - γ * L (Pi.single j 1) := by
+    (randomReshuffling f hf γ hγ x₀ T).val.epoch x π i.succ j =
+      (randomReshuffling f hf γ hγ x₀ T).val.epoch x π i.castSucc j - γ * L (Pi.single j 1) := by
   rw [randomReshuffling_epoch_succ]
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, grad, pderiv, hL.fderiv]
 
@@ -194,9 +200,9 @@ prescribed-order trace from `xs t.castSucc` along `π t`, and `xs t.succ = ys t 
 no epochs, and the mass is `1` exactly at the prescribed initial point. -/
 theorem randomReshuffling_law_apply (π : Fin T → Equiv.Perm (Fin n))
     (xs : Fin (T + 1) → Fin d → ℝ) (ys : Fin T → Fin (n + 1) → Fin d → ℝ) :
-    (randomReshuffling f hf γ hγ x₀ T).law (π, xs, ys) =
+    (randomReshuffling f hf γ hγ x₀ T).val.law (π, xs, ys) =
       if xs 0 = x₀ ∧ ∀ t : Fin T,
-        ys t = (randomReshuffling f hf γ hγ x₀ T).epoch (xs t.castSucc) (π t) ∧
+        ys t = (randomReshuffling f hf γ hγ x₀ T).val.epoch (xs t.castSucc) (π t) ∧
           xs t.succ = ys t (Fin.last n)
       then (↑(n.factorial ^ T) : ℝ≥0∞)⁻¹ else 0 := by
   let epoch := epochTrace f γ
