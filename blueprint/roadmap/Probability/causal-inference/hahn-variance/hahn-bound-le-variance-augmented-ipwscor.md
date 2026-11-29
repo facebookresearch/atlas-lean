@@ -1,4 +1,4 @@
-# Hahn's bound is the minimum variance in the augmented IPW class
+# Hahn's bound is a lower bound on the variance in the augmented IPW class
 
 Let $(\Omega, \mu)$ be a probability space, $X : \Omega \to \mathcal{X}$ a covariate with values in a measurable space, $T \subseteq \Omega$ the treatment event, $Y$ the observed outcome, $Y_0, Y_1$ the potential outcomes, and $e, m_0, m_1, s_0, s_1 : \mathcal{X} \to \mathbb{R}$. Assume the setting of Hahn's variance formula:
 

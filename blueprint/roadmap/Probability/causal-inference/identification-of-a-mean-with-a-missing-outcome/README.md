@@ -13,12 +13,13 @@
 
 - [Integral indicator eq measure Real mul of indep](integral-indicator-eq-measure-real-mul-o.md)
 - [Complete-case identification](complete-case-mean-eq-integral-of-indep.md)
+- [Complete-case identification under MCAR](complete-case-mean-eq-integral-of-mcar.md)
 
 ## Inverse-response weighting under MAR, finitely-valued covariate
 
 - [Integrable ipw of mar](integrable-ipw-of-mar.md)
+- [Identification by inverse-response weighting under MAR](ipw-mean-eq-integral-of-mar.md)
 
 ## Inverse-response weighting under MAR, general covariate
 
-- [Complete-case identification under MCAR](complete-case-mean-eq-integral-of-mcar.md)
-- [Identification by inverse-response weighting under MAR](ipw-mean-eq-integral-of-mar.md)
+For a general covariate, inverse-response weighting under MAR is a case of [inverse probability weighting with a general covariate](../../nonparametric-survival/potential-outcomes-and-causal-identification/integral-ipw-treated-cond-exp.md), with the response event as the treatment and the missing outcome as the treated potential outcome.
