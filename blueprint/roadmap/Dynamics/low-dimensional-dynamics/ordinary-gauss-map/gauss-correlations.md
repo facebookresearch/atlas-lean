@@ -21,7 +21,7 @@ There is also a cylinder proof of mixing. Distortion for a fixed initial cylinde
 
 ## Proof depends on
 
-The cylinder proof also uses two general measure results: [weak convergence gives convergence on sets whose boundary has zero limiting mass](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Portmanteau.lean#L348-L355), and [an invariant probability dominated in the sense of absolute continuity by an ergodic probability equals it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/Ergodic/Extreme.lean#L90-L92). They apply to the continuity rectangles and the product law, respectively.
+The graph-limit argument uses the continuity-set and ergodic-probability lemmas cited below; they concern the alternative proof, not the operator-norm estimate.
 
 - [Continuous approximation on a compact interval](../../../MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/exists-continuous-vanishing-endpoints-e.md) (linear interpolation then gives Lipschitz approximants).
 - [One-dimensional substitution with absolute Jacobian](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
@@ -30,5 +30,6 @@ The cylinder proof also uses two general measure results: [weak convergence give
 
 ## Sources
 
+- For the graph-limit proof: Mathlib’s [continuity-set lemma](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Portmanteau.lean#L350 "MeasureTheory.ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto") applies to rectangles whose boundary has zero limiting mass. Its [ergodic-probability lemma](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/Ergodic/Extreme.lean#L90 "Ergodic.eq_of_absolutelyContinuous") applies to an invariant graph limit absolutely continuous with respect to the ergodic product law.
 - Orsay, *Dynamical Systems 2026*, [TD 04, problem sheet](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD04_2026.pdf), p. 2, Gauss problems 4–5; [TD 4, worked sheet](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD04_2026_corr.pdf), p. 6, the transfer identity and splitting. The approximation above extends the Lipschitz calculation to integrable densities.
 - Frédéric Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27 notes, §6.2.3, pp. 156–157, Proposition 6.10 and (72)–(73); Yves Benoist and Frédéric Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §6.3.4, pp. 52–53, Proposition 6.10 and Lemmas 6.11–6.14 (the cylinder argument).
