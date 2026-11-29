@@ -101,8 +101,10 @@ example : (e.inv ≫ (BV.verticalHomologyComplexOfShapes 0).d 1 0 ≫ e.hom) (1 
 
 example : (BV.verticalHomologyComplexOfShapes 0).d 1 0 ≠ 0 := by
   intro hz
-  have hn : (2 : ℤ) • 𝟙 Z = 0 := vertical_coordinate.symm.trans (by
-    rw [hz, comp_zero, zero_comp])
+  change HomologicalComplex.homologyMap h 0 = (0 : V.homology 0 ⟶ V.homology 0) at hz
+  have hzero : e.inv ≫ HomologicalComplex.homologyMap h 0 ≫ e.hom = 0 := by
+    rw [hz, zero_comp, comp_zero]
+  have hn : (2 : ℤ) • 𝟙 Z = 0 := vertical_coordinate.symm.trans hzero
   have hv := congrArg (fun f : Z ⟶ Z => f (1 : ℤ)) hn
   change (2 : ℤ) = 0 at hv
   exact (by decide : (2 : ℤ) ≠ 0) hv
