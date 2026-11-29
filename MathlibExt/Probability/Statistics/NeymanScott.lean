@@ -11,10 +11,14 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# The Neyman–Scott log-likelihood for equal pairs
+# The Neyman–Scott joint log-likelihood
 
 When all pairs agree, the joint Gaussian log-likelihood is unbounded above as the common
 variance decreases to zero.
+
+When the sum of squared within-pair differences is positive, `logLik_max` gives a unique
+maximizer over all pair means and positive variances, with pairwise midpoint means and variance
+`mleVariance y`.
 -/
 
 @[expose] public section
