@@ -142,8 +142,9 @@ theorem frobeniusLocalization_injective : Function.Injective (frobeniusLocalizat
 
 /-! ### The Frobenius of `D = A_inf[w^n/n!]` -/
 
-/-- For a prime `p` and `n : ℕ`, `p ^ n / n! ∈ ℤ_p`: there is `e ∈ W(𝓞_ℂ_[p]♭)` with
-`n! e = p ^ n`, the image of the element of `ℤ_[p]` given by `exists_mul_factorial_eq_pow`. -/
+/-- For a prime `p` and `n : ℕ`, there is `e ∈ W(𝓞_ℂ_[p]♭)` with `n! e = p ^ n`. (The proof takes
+the image under `padicIntToAinf` of the element of `ℤ_[p]` given by
+`PadicComplexInt.exists_mul_factorial_eq_pow`, which states `pⁿ/n! ∈ ℤ_[p]`.) -/
 theorem exists_factorial_mul_eq_pow (n : ℕ) :
     ∃ e : 𝔸, ((n.factorial : ℕ) : 𝔸) * e = (p : 𝔸) ^ n := by
   obtain ⟨e, he⟩ := exists_mul_factorial_eq_pow p n
@@ -162,8 +163,8 @@ theorem exists_natCast_pow_mul_inverse_factorial (n : ℕ) :
   rw [← h, mul_comm (((n.factorial : ℕ) : 𝔸ₚ)), mul_assoc,
     Ring.mul_inverse_cancel _ (isUnit_natCast_factorial n), mul_one]
 
-/-- `φ(w) = p z` for some `z ∈ W(𝓞_ℂ_[p]♭)[w^n/n!]`: if `φ(w) = w ^ p + p a`, then
-`z = a + (p - 1)! · w^p/p!`. -/
+/-- `φ(w) = p z` for some `z ∈ W(𝓞_ℂ_[p]♭)[w^n/n!]`. (The proof takes `z = a + (p - 1)! · w^p/p!`,
+where `φ(w) = w ^ p + p a`.) -/
 theorem exists_frobenius_eq_natCast_mul (w : 𝔸) :
     ∃ z ∈ finiteDividedPowers p w,
       algebraMap 𝔸 𝔸ₚ (WittVector.frobenius w) = (p : 𝔸ₚ) * z := by
