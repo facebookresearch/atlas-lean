@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import CSLibExt.Computability.Complexity.Defs
+public import Mathlib.Order.Partition.Finpartition
 public import MathlibExt.Combinatorics.Order.Dilworth
 public import MathlibExt.Computability.BinaryNatEncoding
 
@@ -119,18 +120,12 @@ noncomputable def maximalSupports (M : Fin m → Fin n → Bool) : Finset (Finse
   classical
   exact (supports M).filter fun u ↦ ¬ ∃v ∈ supports M, u ⊂ v
 
-/-- A partition of the supports into nonempty inclusion chains. -/
-def IsChainPartition (S : Finset (Finset (Fin m)))
-    (P : Finset (Finset (Finset (Fin m)))) : Prop :=
-  (∀ C ∈ P, C.Nonempty ∧ C ⊆ S ∧ IsChain (· ≤ ·) (C : Set (Finset (Fin m)))) ∧
-  ∀ u ∈ S, ∃! C, C ∈ P ∧ u ∈ C
-
-/-- Join consecutive supports in each chain of a partition, in increasing inclusion order. -/
-noncomputable def consecutiveArcs (S : Finset (Finset (Fin m)))
-    (P : Finset (Finset (Finset (Fin m)))) : Arcs m := by
+/-- Join consecutive supports in each part, in increasing inclusion order. For a chain partition,
+these are exactly the arcs of the corresponding linear branching. -/
+noncomputable def consecutiveArcs {S : Finset (Finset (Fin m))} (P : Finpartition S) : Arcs m := by
   classical
   exact (S.product S).filter fun (u, v) ↦ u ⊂ v ∧
-    ∃ C ∈ P, u ∈ C ∧ v ∈ C ∧ ¬ ∃w ∈ C, u ⊂ w ∧ w ⊂ v
+    ∃ C ∈ P.parts, u ∈ C ∧ v ∈ C ∧ ¬ ∃ w ∈ C, u ⊂ w ∧ w ⊂ v
 
 /-- `N` is a conflict-free row split of `M` if its rows can be assigned to the rows of `M` so
 that each input row is the bitwise OR of its fiber and the column supports of `N` are nested or
@@ -179,7 +174,8 @@ inputs within their respective promises. -/
 public theorem_wanted minimumUncoveringBranching_bounds_and_boundedWidth :
     (∀ {m n : ℕ} (M : Fin m → Fin n → Bool) (B : Arcs m),
       IsBranching M B ∧ HasAtMostOneIncoming B ↔
-        ∃! P, IsChainPartition (supports M) P ∧ consecutiveArcs (supports M) P = B) ∧
+        ∃! P : Finpartition (supports M),
+          (∀ C ∈ P.parts, IsChain (· ≤ ·) (C : Set (Finset (Fin m)))) ∧ consecutiveArcs P = B) ∧
     (∀ {m n : ℕ} (M : Fin m → Fin n → Bool) (B : Arcs m), IsBranching M B →
       ∃ N : Fin (uncoveredPairs M B).card → Fin n → Bool, IsConflictFreeRowSplit M N) ∧
     (∀ {m n s : ℕ} (M : Fin m → Fin n → Bool) (N : Fin s → Fin n → Bool),
