@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Logic.Equiv.Prod
 import MathlibExt.GameTheory.ExpectedCostPolynomials
+import MathlibExt.GameTheory.MixedPayoffComputations
 
 /-! Concrete evaluations of the cost polynomials and a one-player boundary case. -/
 
@@ -16,6 +18,50 @@ open Convexity MathlibExt.GameTheory.MixedNashExistence MvPolynomial
 
 private def table (_ : Bool) (s : Bool → Bool) : ℝ :=
   if s false then (if s true then 19 else 11) else (if s true then 7 else 2)
+
+private def actions (a b j : Bool) : Bool := if j then b else a
+
+private theorem sum_bool_profiles (f : (Bool → Bool) → ℝ) :
+    ∑ s, f s = (f (actions true true) + f (actions true false)) +
+      (f (actions false true) + f (actions false false)) := by
+  rw [← (Equiv.boolArrowEquivProd Bool).symm.sum_comp f, Fintype.sum_prod_type]
+  simp only [Fintype.univ_bool, Finset.sum_insert (by decide : true ∉ ({false} : Finset Bool)),
+    Finset.sum_singleton]
+  rfl
+
+private def unnormalized (j a : Bool) : ℝ :=
+  if j then (if a then 5 else 4) else (if a then -3 else 2)
+
+-- The blocks (2, -3) and (4, 5) have sums -1 and 9. Enumerate the four monomials:
+-- 2·2·4 + 7·2·5 - 11·3·4 - 19·3·5 = -331.
+example : eval (fun v => unnormalized v.1 v.2) (costPolynomial table false none) = -331 := by
+  rw [eval_costPolynomial_none_eq_sum table unnormalized, sum_bool_profiles]
+  norm_num [table, actions, unnormalized, Fintype.univ_bool,
+    Finset.prod_insert (by decide : true ∉ ({false} : Finset Bool))]
+
+-- Only the row for action true remains: 11·4 + 19·5 = 139. Neither term uses (2, -3).
+example : eval (fun v => unnormalized v.1 v.2)
+    (costPolynomial table false (some true)) = 139 := by
+  classical
+  rw [eval_costPolynomial_some_eq_sum table unnormalized, Finset.sum_filter, sum_bool_profiles]
+  rw [show (Finset.univ : Finset Bool).erase false = {true} by decide]
+  norm_num [table, actions, unnormalized]
+
+-- Even with nonzero cost data and an available deviation for player false, no pure profile
+-- exists because player true has no actions. Both polynomials are zero, not just one evaluation.
+private def withEmpty (j : Bool) : Type := if j then Empty else Unit
+
+private instance (j : Bool) : Fintype (withEmpty j) := by
+  cases j
+  · exact inferInstanceAs (Fintype Unit)
+  · exact inferInstanceAs (Fintype Empty)
+
+private def emptyTable (_ : Bool) (_ : ∀ j, withEmpty j) : ℝ := 13
+
+example : costPolynomial emptyTable false none = 0 ∧
+    costPolynomial emptyTable false (some (show withEmpty false from ())) = 0 := by
+  let _ : IsEmpty (withEmpty true) := inferInstanceAs (IsEmpty Empty)
+  constructor <;> exact costPolynomial_eq_zero_of_isEmpty emptyTable true false _
 
 private noncomputable def half : StdSimplex ℝ Bool :=
   StdSimplex.duple (s := 1 / 2) (t := 1 / 2) false true (by norm_num) (by norm_num) (by norm_num)
