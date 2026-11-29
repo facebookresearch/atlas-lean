@@ -30,7 +30,7 @@ attains the bound at `ε = 0` and has strict equilibria with ratios approaching 
   *Algorithmic Game Theory*, Cambridge University Press, 2007, §19.3.1, Figure 19.3(a)
   and Exercise 19.9.
 * Tim Roughgarden and Éva Tardos, "Introduction to the Inefficiency of Equilibria",
-  *Algorithmic Game Theory*, Cambridge University Press, 2007, Example 17.2, p. 447.
+  *Algorithmic Game Theory*, Cambridge University Press, 2007, Example 17.2.
   They credit Elliot Anshelevich, Anirban Dasgupta, Éva Tardos and Tom Wexler,
   "Near-Optimal Network Design with Selfish Agents", *Theory of Computing* 4 (2008),
   77–109, Figure 3 and the paragraph "The price of anarchy" (STOC 2003).
