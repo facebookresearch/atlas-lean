@@ -37,12 +37,13 @@ def totientEqSigmaInfinite : Prop :=
   {nm : ℕ × ℕ | 0 < nm.1 ∧ 0 < nm.2 ∧ nm.1.totient = ArithmeticFunction.sigma 1 nm.2}.Infinite
 
 /--
-Resolved true: Ford, Luca and Pomerance proved that at least `exp((log log x) ^ c)` integers `a ≤ x`
-are of the form `a = φ(n) = σ(m)`, for an absolute `c > 0`. Source: T. F. Bloom, Erdős Problems,
-Problem #48, https://www.erdosproblems.com/48 (status PROVED (LEAN)); resolution: K. Ford, F. Luca
-and C. Pomerance, Common values of the arithmetic functions φ and σ, Bull. Lond. Math. Soc. (2010),
-478-488, erdosproblems.com/48: at least exp((log log x)^c) values a ≤ x with a = φ(n) = σ(m),
-https://www.erdosproblems.com/48.
+Resolved true: Ford, Luca and Pomerance proved that there are infinitely many pairs of positive
+integers `(n, m)` with `φ(n) = σ(m)`. Their bound, at least `exp((log log x) ^ c)` integers `a ≤ x`
+of the form `a = φ(n) = σ(m)` for an absolute `c > 0`, is stronger than this statement and is not
+proved here. Source: T. F. Bloom, Erdős Problems, Problem #48, https://www.erdosproblems.com/48
+(status PROVED (LEAN)); resolution: K. Ford, F. Luca and C. Pomerance, Common values of the
+arithmetic functions φ and σ, Bull. Lond. Math. Soc. (2010), 478-488, erdosproblems.com/48: at least
+exp((log log x)^c) values a ≤ x with a = φ(n) = σ(m), https://www.erdosproblems.com/48.
 -/
 public theorem_wanted totientEqSigmaInfinite_holds : totientEqSigmaInfinite
 

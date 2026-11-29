@@ -34,8 +34,8 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 `ErdosProblems/1102.lean` (`def HasPropertyP`, `HasPropertyQ`, `theorem
 erdos_1102.density_zero_of_P`, `exists_sequence_with_P`, `upper_density_Q`,
 `lower_density_Q_exists`) and checked against erdosproblems.com/1102. The
-four growth-rate claims are separate targets (all established by van
-Doorn–Tao [vDTa25]). Status: resolved true as formalized (whether
+four growth-rate claims are separate targets (all proved in the van
+Doorn–Tao preprint [vDTa25]). Status: resolved true as formalized (whether
 `2^n ± 1` or `n! ± 1` have property `P` remains open and is not
 formalized). -/
 
@@ -43,31 +43,30 @@ formalized). -/
 def HasPropertyP (A : Set ℕ) : Prop :=
   ∀ n ≥ 1, {a ∈ A | Squarefree (n + a)}.Finite
 
-/-- `A` has property Q if squarefree shifts occur infinitely often above
-every element. -/
+/-- `A` has property Q if there are infinitely many `n` such that `n + a`
+is squarefree for every `a ∈ A` with `a < n`. -/
 def HasPropertyQ (A : Set ℕ) : Prop :=
   {n : ℕ | ∀ a ∈ A, a < n → Squarefree (n + a)}.Infinite
 
-/-- Property-P sequences have density zero (established). -/
+/-- Property-P sequences have density zero. -/
 def densityZeroOfP : Prop :=
   ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A)),
     Tendsto (fun j => (A j / j : ℝ)) atTop atTop
 
-/-- Property-P sequences exist with arbitrarily slow decay (established). -/
+/-- Property-P sequences exist with arbitrarily slow decay. -/
 def arbitrarilySlowP : Prop :=
   ∀ (f : ℕ → ℕ) (_ : Tendsto f atTop atTop) (_ : ∀ n, f n ≠ 0),
     ∃ A : ℕ → ℕ, StrictMono A ∧
     HasPropertyP (Set.range A) ∧
     ∀ j : ℕ, (A j : ℝ) / j ≤ f j
 
-/-- Property-Q sequences have upper density at most `6 / π ^ 2`
-(established). -/
+/-- Property-Q sequences have upper density at most `6 / π ^ 2`. -/
 def upperDensityQ : Prop :=
   ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyQ (Set.range A)),
     limsup (fun j : ℕ ↦ (j / A j : ℝ)) atTop ≤ 6 / Real.pi ^ 2
 
-/-- Property-Q sequences exist with density exactly `6 / π ^ 2`
-(established). -/
+/-- Property-Q sequences of squarefree numbers exist with density
+exactly `6 / π ^ 2`. -/
 def sharpDensityQ : Prop :=
   ∃ A : ℕ → ℕ, StrictMono A ∧
     (∀ j, Squarefree (A j)) ∧

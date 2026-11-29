@@ -52,8 +52,9 @@ divisor count of `m`, and `n` is the sum of the `k` smallest divisors of `m`
 def IsDivisorInitialSum (m n k : ℕ) : Prop :=
   1 ≤ k ∧ k ≤ (Nat.divisors m).card ∧ smallestDivisorPartialSum m k = n
 
-/-- `IsAdmissibleTarget m n` holds when `n` is a sum of an initial segment of
-the divisors of `m` ([EP-1054] achievability). -/
+/-- `IsAdmissibleTarget m n` holds when `n` is the sum of a nonempty initial segment of the divisors
+of `m` in increasing order: of its `k` smallest divisors for some `k` with `1 ≤ k ≤ τ(m)` ([EP-1054]
+achievability). -/
 def IsAdmissibleTarget (m n : ℕ) : Prop :=
   ∃ k : ℕ, IsDivisorInitialSum m n k
 
@@ -62,13 +63,9 @@ def IsAdmissibleTarget (m n : ℕ) : Prop :=
 def IsErdosValue (n m : ℕ) : Prop :=
   IsAdmissibleTarget m n ∧ ∀ m' : ℕ, IsAdmissibleTarget m' n → m ≤ m'
 
-/-- The historical question of [EP-1054] (cf. [Gu04] B2, [468], OEIS A167485):
-exceptional values `2` and `5`, well-definedness for every `6 ≤ n`, universal little-o versus
-almost-all little-o together with `limsup f(n) / n = ∞`. The universal little-o branch is now
-known to be false: Tao proved that the upper density of `{n | f(n) ≤ δ • n}` is `O(δ ^ 2)`,
-which also rules out the density-one branch (a density-one set on which `f(n) / n → 0` would
-force that upper density to be `1` for every `δ > 0`). The historical disjunction below is
-therefore false as a whole; it is retained as the source record's statement. -/
+/-- The historical question of [EP-1054] (cf. [Gu04] B2, [468], OEIS A167485): exceptional values
+`2` and `5`, well-definedness for every `6 ≤ n`, universal little-o versus almost-all little-o
+together with `limsup f(n) / n = ∞`. -/
 def conjecture : Prop :=
   (¬ ∃ m : ℕ, IsAdmissibleTarget m 2) ∧
     (¬ ∃ m : ℕ, IsAdmissibleTarget m 5) ∧

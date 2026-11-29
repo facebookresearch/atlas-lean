@@ -1,6 +1,6 @@
 # Positive rationals as ratios of Kronecker numbers
 
-Every positive rational number $q$ equals $k_1/k_2$ for some Kronecker numbers $k_1$ and $k_2 > 0$, where an even natural number $n$ is a Kronecker number when $n = p - q$ for infinitely many pairs of primes $(p, q)$.
+Every positive rational number $r$ equals $k_1/k_2$ for some Kronecker numbers $k_1$ and $k_2 > 0$, where an even natural number $n$ is a Kronecker number when $n = p - q$ for infinitely many pairs of primes $(p, q)$.
 
 ## Sources
 

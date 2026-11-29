@@ -9,4 +9,4 @@ This resolves [Pencils of quadrics in eight variables with a common zero, as a s
 ## Sources
 
 - AIM workshop Rational and integral points on higher dimensional varieties (2002), problem list, Question 3(b) (J.-L. Colliot-Thélène), https://aimath.org/WWN/qptsurface2/qptsurface2.pdf.
-- J.-L. Colliot-Thélène, Retour sur l'arithmétique des intersections de deux quadriques (with an appendix by A. Kuznetsov), J. reine angew. Math. (2024), https://doi.org/10.1515/crelle-2023-0081.
+- J.-L. Colliot-Thélène, Retour sur l'arithmétique des intersections de deux quadriques (with an appendix by A. Kuznetsov), J. reine angew. Math. (2024), https://doi.org/10.1515/crelle-2023-0081, arXiv:2208.04121v4, Theorem 7.3(b).

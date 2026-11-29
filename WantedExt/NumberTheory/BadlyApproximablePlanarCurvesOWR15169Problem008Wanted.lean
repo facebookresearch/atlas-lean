@@ -62,9 +62,10 @@ def davenportProblemPlanarCurves : Prop :=
       ¬ Set.Countable {p ∈ badSet i j | ∃ x ∈ Set.Ioo a b, p = (x, f x)}
 
 /--
-Resolved true: for every `C^(2)` non-degenerate planar curve `C_f`, `dim (Bad(i, j) ∩ C_f) = 1`
-(Badziahin and Velani; An, Beresnevich and Velani), and the report concludes "In particular, the
-answer to the Davenport's question in this case is positive" (p. 2780). Source: H. Husakova,
+Resolved true: Badziahin and Velani (and An, Beresnevich and Velani) proved that `C_f ∩ Bad(i, j)`
+is uncountable for every `C^(2)` non-degenerate planar curve `C_f`, as a consequence of a stronger
+result that is not proved here, `dim (Bad(i, j) ∩ C_f) = 1`; the report concludes "In particular,
+the answer to the Davenport's question in this case is positive" (p. 2780). Source: H. Husakova,
 Davenport's problem: an overview, in Arbeitsgemeinschaft: Diophantine Approximation, Fractal
 Geometry and Dynamics, Oberwolfach Reports 13 (2016), no. 48, pp. 2779-2780, Problem 1 and
 Definition 1, DOI 10.4171/OWR/2016/48; resolution: D. Badziahin and S. Velani, Badly approximable

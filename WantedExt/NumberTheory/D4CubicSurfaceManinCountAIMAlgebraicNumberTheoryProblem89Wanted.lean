@@ -55,8 +55,9 @@ def d4CubicManinAsymptotic : Prop :=
 
 /--
 Resolved true: Le Boudec proved Manin's conjecture for this split `D₄` cubic surface, `N_{U,H}(B) =
-c B (log B)⁶ (1 + o(1))` with `c` Peyre's constant, answering Tschinkel's AIM problem; `c > 0` also
-follows from Browning's lower bound `N_{U,H}(B) ≫ B (log B)⁶` recorded in the AIM list. Source: AIM
+c B (log B)⁶ (1 + o(1))` with `c > 0`, answering Tschinkel's AIM problem; that `c` is Peyre's
+constant is not proved here. `c > 0` also follows from Browning's bound `N_{U,H}(B) ≍ B (log B)⁶`,
+recorded in Le Boudec's introduction. Source: AIM
 workshop Rational and integral points on higher dimensional varieties (2002), problem list,
 https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 5 (Y. Tschinkel); resolution: P. Le
 Boudec, Affine congruences and rational points on a certain cubic surface, Algebra Number Theory 8

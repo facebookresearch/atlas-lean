@@ -44,12 +44,14 @@ def dyadicDivisorClassCountSmallAlmostAlways : Prop :=
     {n : ℕ | (dyadicDivisorClassCount n : ℝ) < ε * n.divisors.card}.HasDensity 1
 
 /--
-Resolved false: Erdős and Tenenbaum showed that the upper density of `{n : τ⁺(n) < ε τ(n)}` is `≍
-ε^{1 - o(1)}`, in particular less than `1` for small `ε`; Hall and Tenenbaum sharpened this to `≪ ε
-log(2/ε)` (erdosproblems.com/448). Source: T. F. Bloom, Erdős Problems, Problem #448,
-https://www.erdosproblems.com/448 (status DISPROVED (LEAN)); resolution: P. Erdős and G. Tenenbaum,
-Sur la structure de la suite des diviseurs d'un entier, Ann. Inst. Fourier (Grenoble) 31 (1981),
-17-37, the upper density of {n : τ⁺(n) < ε τ(n)} is ≍ ε^{1-o(1)} (erdosproblems.com/448).
+Resolved false: Erdős and Tenenbaum (Théorème 1) proved that for every `η > 0` there is `c(η)` such
+that for every `0 < ε < 1` the upper density of `{n : τ⁺(n) < ε τ(n)}` is at most `c(η) ε^{1 - η}`,
+which is less than `1` for small `ε`; Hall and Tenenbaum sharpened this to `≪ ε log(2/ε)`
+(erdosproblems.com/448). These bounds are not proved here. Source: T. F. Bloom, Erdős Problems,
+Problem #448, https://www.erdosproblems.com/448 (status DISPROVED (LEAN)); resolution: P. Erdős and
+G. Tenenbaum, Sur la structure de la suite des diviseurs d'un entier, Ann. Inst. Fourier (Grenoble)
+31 (1981), 17-37, Théorème 1: for every η > 0, the upper density of {n : τ⁺(n) < ε τ(n)} is at most
+c(η) ε^{1-η} for 0 < ε < 1.
 -/
 public theorem_wanted dyadicDivisorClassCountSmallAlmostAlways_refuted :
     ¬ dyadicDivisorClassCountSmallAlmostAlways

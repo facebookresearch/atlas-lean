@@ -31,10 +31,10 @@ DISPROVED (LEAN)). UnsolvedMath record UM-30006981 (`EP-692`), dataset ulamai/Un
 
 `(n, m)` is the open interval `{n + 1, …, m - 1}`. `δ₁(n, m)` is the natural density, the limit
 (`Filter.limUnder`) of the proportion of `x < N` in the set, which exists because the set is
-periodic modulo `lcm(n + 1, …, m - 1)`. Unimodal on `m ≥ n + 2` means weakly increasing up to some
-index and weakly decreasing from it on. The first question is stated for every `n ≥ 1` and refuted;
-Cambie's positive case `n = 1` is a second target; the location of the maximum (second question) is
-not formalized.
+periodic on the positive integers modulo `lcm(n + 1, …, m - 1)` (not proved here). Unimodal on
+`m ≥ n + 2` means weakly increasing up to some index and weakly decreasing from it on. The first
+question is stated for every `n ≥ 1` and refuted; Cambie's positive case `n = 1` is a second target;
+the location of the maximum (second question) is not formalized.
 -/
 
 /-- The set of positive integers with exactly one divisor in the open interval `(n, m)`, i.e.
@@ -43,7 +43,8 @@ def exactlyOneDivisorIn (n m : ℕ) : Set ℕ :=
   {x | 0 < x ∧ ((Finset.Ioo n m).filter (· ∣ x)).card = 1}
 
 /-- `δ₁(n, m)`: the natural density of `exactlyOneDivisorIn n m`, the limit of the proportion of
-`x < N` in the set. The set is periodic modulo `lcm(n + 1, …, m - 1)`, so the limit exists. -/
+`x < N` in the set. The set is periodic modulo `lcm(n + 1, …, m - 1)`, so the limit exists
+(not proved here). -/
 noncomputable def deltaOne (n m : ℕ) : ℝ :=
   Filter.limUnder Filter.atTop fun N : ℕ => ((exactlyOneDivisorIn n m ∩ Set.Iio N).ncard : ℝ) / N
 

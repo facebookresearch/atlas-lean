@@ -6,4 +6,5 @@ This page records the statement as a proposition. Its resolution: [Weighted badl
 
 ## Sources
 
-- AIM workshop Emerging applications of measure rigidity, open problems, Conjecture 32 (W. Schmidt).
+- AIM workshop Emerging applications of measure rigidity, open problems, Conjecture 32 (W. Schmidt), where the problem was posed.
+- D. Badziahin, A. Pollington and S. Velani, On a problem in simultaneous Diophantine approximation: Schmidt's conjecture, Ann. of Math. (2) 174 (2011), 1837–1883, §1.

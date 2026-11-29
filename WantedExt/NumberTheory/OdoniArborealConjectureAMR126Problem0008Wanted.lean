@@ -46,7 +46,9 @@ open Polynomial
 
 /-- `K` is Hilbertian (Serre's thin-set form): `K` is not the union of a finite set and finitely
 many sets `{a ∈ K : f(a, x) = 0 for some x ∈ K}` with `f(T, X) ∈ K[T][X]` irreducible of degree at
-least two in `X` (the images of the `K`-points of degree `≥ 2` covers of the line). -/
+least two in `X` (the images of the `K`-points of degree `≥ 2` covers of the line). No separability
+in `X` is required, so in characteristic `p > 0` this is stronger than the usual notion (not proved
+here: over a perfect field `X^p - T` has a root at every specialisation). -/
 def IsHilbertian (K : Type*) [Field K] : Prop :=
   ∀ s : Finset (Polynomial (Polynomial K)), (∀ f ∈ s, Irreducible f ∧ 2 ≤ f.natDegree) →
     ∀ S : Finset K, ∃ a : K, a ∉ S ∧ ∀ f ∈ s, ∀ x : K, (f.map (evalRingHom a)).eval x ≠ 0
@@ -61,28 +63,29 @@ def OdoniIndexOne {K : Type*} [Field K] (f : K[X]) (P : K) : Prop :=
       f.natDegree.factorial ^ (∑ i ∈ Finset.range n, f.natDegree ^ i)
 
 /-- Odoni's conjecture (in characteristic zero): for every Hilbertian field `K` of characteristic
-zero and every `d ≥ 2` there are a monic `f ∈ K[X]` of degree `d` and `P ∈ K` with
-`ι_K(f, P) = 1`. -/
+zero (here `K : Type`, so fields in the lowest universe) and every `d ≥ 2` there are a monic
+`f ∈ K[X]` of degree `d` and `P ∈ K` with `ι_K(f, P) = 1`. -/
 def odoniConjecture : Prop :=
   ∀ (K : Type) [Field K] [CharZero K], IsHilbertian K → ∀ d : ℕ, 2 ≤ d →
     ∃ f : K[X], f.Monic ∧ f.natDegree = d ∧ ∃ P : K, OdoniIndexOne f P
 
 /--
-Resolved false: Dittmann and Kadets construct a Hilbertian field of characteristic zero (an
-algebraic extension of ℚ) over which no polynomial of degree at least two has an arboreal Galois
-representation of finite index, let alone a surjective one. Source: R. Benedetto, P. Ingram, R.
-Jones, M. Manes, J. H. Silverman, T. J. Tucker, Current trends and open problems in arithmetic
-dynamics, Bull. Amer. Math. Soc. 56 (2019), 611-685, arXiv:1806.04980, section 'Arboreal
-Representations', Conjecture (Odoni, 1985); resolution: P. Dittmann, B. Kadets, Odoni's conjecture
-on arboreal Galois representations is false, Proc. Amer. Math. Soc. 150 (2022), 3335-3343,
-arXiv:2012.03076, Theorem 1.2: for every countable Hilbertian field k of characteristic zero there
-is a Hilbertian algebraic extension F/k such that for every f ∈ F[x] of degree d ≥ 2 the image of
-the arboreal representation has infinite index in Aut T_∞(d); the abstract presents it as the
-refutation of Odoni's conjecture ('Odoni conjectured that for all Hilbertian fields K there exists a
-polynomial f for which φ_f is surjective. We show that this conjecture is false.'). Their
-representation is the one at basepoint 0; for a basepoint P apply the theorem to the translate x ↦
-f(x + P) − P, whose iterated preimages of 0 are those of P under f, shifted by −P,
-https://arxiv.org/abs/2012.03076.
+Resolved false: some Hilbertian field `K` of characteristic zero and some `d ≥ 2` admit no monic
+`f ∈ K[X]` of degree `d` and `P ∈ K` with `ι_K(f, P) = 1`. Not proved here: Dittmann and Kadets
+construct a Hilbertian field of characteristic zero (an algebraic extension of ℚ) over which no
+polynomial of degree at least two has an arboreal Galois representation of finite index, let alone a
+surjective one. Source: R. Benedetto, P. Ingram, R. Jones, M. Manes, J. H. Silverman, T. J. Tucker,
+Current trends and open problems in arithmetic dynamics, Bull. Amer. Math. Soc. 56 (2019), 611-685,
+arXiv:1806.04980, section 'Arboreal Representations', Conjecture (Odoni, 1985); resolution: P.
+Dittmann, B. Kadets, Odoni's conjecture on arboreal Galois representations is false, Proc. Amer.
+Math. Soc. 150 (2022), 3335-3343, arXiv:2012.03076, Theorem 1.2: for every countable Hilbertian
+field k of characteristic zero there is a Hilbertian algebraic extension F/k such that for every f ∈
+F[x] of degree d ≥ 2 the image of the arboreal representation has infinite index in Aut T_∞(d); the
+abstract presents it as the refutation of Odoni's conjecture ('Odoni conjectured that for all
+Hilbertian fields K there exists a polynomial f for which φ_f is surjective. We show that this
+conjecture is false.'). Their representation is the one at basepoint 0; for a basepoint P apply the
+theorem to the translate x ↦ f(x + P) − P, whose iterated preimages of 0 are those of P under f,
+shifted by −P, https://arxiv.org/abs/2012.03076.
 -/
 public theorem_wanted odoniConjecture_refuted : ¬ odoniConjecture
 

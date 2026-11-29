@@ -37,7 +37,7 @@ def AvoidsPowerOfTwoSums (A : Set ℕ) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, ∀ k : ℕ, a + b ≠ 2 ^ k
 
 /-- Erdős Problem 1136: some `A ⊆ ℕ` of lower density greater than `1/3` has no two elements
-summing to a power of two. -/
+(equal elements allowed) summing to a power of two. -/
 def powerOfTwoSumFreeLowerDensityAboveThird : Prop :=
   ∃ A : Set ℕ, 1 / 3 < A.lowerDensity ∧ AvoidsPowerOfTwoSums A
 
