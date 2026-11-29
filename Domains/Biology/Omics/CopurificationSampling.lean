@@ -23,8 +23,9 @@ In “Sampling framework” and Figure 4, a count of `n` provides `n` independen
 prey–experiment observation. This models confidence in the observation, not the probability of a
 direct physical interaction. Matrices are indexed by `(prey, purification experiment)`.
 
-Each binary realization is scored separately. From the product law of the trials we derive exact
-unbiasedness and almost-sure convergence of the ensemble mean for any fixed pair's real score.
+Each binary realization is scored separately. Under the product law of the trials, every
+positive-size ensemble mean is unbiased for the single-matrix expectation of a fixed pair's
+real-valued score, and the prefix means converge almost surely to that expectation.
 The optional statistic in `Hart` uses the strict Poisson tail from the Discussion (“Low rank plus
 sparse matrix framework”); neither the sampling law nor the averaging results depend on it.
 -/
@@ -37,8 +38,8 @@ open MeasureTheory ProbabilityTheory Filter
 open MathlibExt.Probability.Combinatorics.RandomSubset
 open scoped unitInterval Topology
 
-/-- Probability that at least one of `n` spectra is genuine when the per-spectrum probability
-is `p`. The endpoint parameters `0` and `1` are allowed as deterministic cases. -/
+/-- Probability that at least one of `n` independent spectra is genuine when each is genuine
+with probability `p`. The endpoint parameters `0` and `1` are allowed as deterministic cases. -/
 noncomputable def observationProb (p : I) (n : ℕ) : I :=
   ⟨1 - (1 - (p : ℝ)) ^ n, sub_nonneg.mpr (pow_le_one₀ (sub_nonneg.mpr p.2.2)
     (sub_le_self _ p.2.1)), sub_le_self _ (pow_nonneg (sub_nonneg.mpr p.2.2) _)⟩
@@ -52,8 +53,8 @@ noncomputable def observationProb (p : I) (n : ℕ) : I :=
   ext
   simp [observationProb]
 
-/-- Under independent spectral observations, the event that at least one spectrum is genuine
-has exactly the retention probability used for its matrix cell, including at zero count. -/
+/-- For `n` independent spectra, each genuine with probability `p`, the probability that at
+least one is genuine equals `observationProb p n`, including when `n = 0`. -/
 theorem prob_any_genuine (p : I) (n : ℕ) :
     (randomSubsetLaw (fun _ : Fin n => p)).real {b | ∃ i, b i = true} = observationProb p n := by
   have hevent : {b : Fin n → Bool | ∃ i, b i = true} = (avoidEvent Finset.univ)ᶜ := by
@@ -63,8 +64,8 @@ theorem prob_any_genuine (p : I) (n : ℕ) :
     randomSubsetLaw_real_avoidEvent]
   simp [observationProb]
 
-/-- With a per-spectrum probability strictly between zero and one, each additional spectrum
-strictly increases the chance of retaining the cell. -/
+/-- For fixed `0 < p < 1`, the independent-spectrum retention probability `observationProb p n`
+is strictly increasing in the count `n`. -/
 theorem observationProb_strictMono {p : I} (hp : 0 < (p : ℝ)) (hp' : (p : ℝ) < 1) :
     StrictMono (observationProb p) := by
   apply strictMono_nat_of_lt_succ
@@ -74,8 +75,8 @@ theorem observationProb_strictMono {p : I} (hp : 0 < (p : ℝ)) (hp' : (p : ℝ)
   exact sub_lt_sub_left (mul_lt_of_lt_one_right (pow_pos (sub_pos.mpr hp') n)
     (sub_lt_self _ hp)) _
 
-/-- For positive per-spectrum confidence, the retention probability tends to one with the count.
-This limit concerns a single cell, not the number of sampled matrices. -/
+/-- For fixed `0 < p ≤ 1`, the independent-spectrum retention probability `observationProb p n`
+tends to one as the count `n` tends to infinity. -/
 theorem tendsto_observationProb {p : I} (hp : 0 < (p : ℝ)) :
     Tendsto (fun n => (observationProb p n : ℝ)) atTop (𝓝 1) := by
   simpa [observationProb] using (tendsto_const_nhds (x := (1 : ℝ))).sub
@@ -84,8 +85,8 @@ theorem tendsto_observationProb {p : I} (hp : 0 < (p : ℝ)) :
 /-- A binary AP-MS data set has one retention flag per prey row and experiment column. -/
 abbrev BinaryMatrix (Prey Experiment : Type*) := Prey × Experiment → Bool
 
-/-- The law of one binary realization. Each cell has the Bernoulli parameter obtained from its
-own spectral count; cells in the same row or column are sampled independently as well. -/
+/-- Product law on a finite prey-by-experiment matrix: each cell `c` is sampled independently
+with retention probability `observationProb p (counts c)`. -/
 noncomputable def matrixLaw {R E : Type*} [Fintype R] [Fintype E]
     (p : I) (counts : R × E → ℕ) : Measure (BinaryMatrix R E) :=
   randomSubsetLaw fun c => observationProb p (counts c)
@@ -93,8 +94,9 @@ noncomputable def matrixLaw {R E : Type*} [Fintype R] [Fintype E]
 instance {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ) :
     IsProbabilityMeasure (matrixLaw p counts) := by unfold matrixLaw; infer_instance
 
-/-- The exact mass of a specified binary matrix. A dropped cell contributes the probability
-that all of its spectra were artifacts; a retained cell contributes the complementary factor. -/
+/-- Under `matrixLaw p counts`, the probability of a specified finite binary matrix is a
+product over cells. A dropped cell of count `n` contributes `(1 - p)^n`; a retained cell
+contributes `1 - (1 - p)^n`. -/
 theorem matrixLaw_singleton {R E : Type*} [Fintype R] [Fintype E] (p : I)
     (counts : R × E → ℕ) (B : BinaryMatrix R E) :
     (matrixLaw p counts).real {B} =
@@ -102,20 +104,21 @@ theorem matrixLaw_singleton {R E : Type*} [Fintype R] [Fintype E] (p : I)
   simpa [matrixLaw, observationProb] using
     randomSubsetLaw_real_singleton (fun c => observationProb p (counts c)) B
 
-/-- The retention flags have the specified cellwise Bernoulli marginals. -/
+/-- Under `matrixLaw p counts`, the flag at cell `c` is Bernoulli with probability
+`observationProb p (counts c)` of being true. -/
 theorem cell_hasLaw {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ)
     (c : R × E) : HasLaw (fun B : BinaryMatrix R E => B c)
       (bernoulliMeasure true false (observationProb p (counts c))) (matrixLaw p counts) :=
   (measurePreserving_eval (fun j => bernoulliMeasure true false (observationProb p (counts j)))
     c).hasLaw
 
-/-- All cell flags in a single realization are mutually independent. -/
+/-- Under `matrixLaw p counts`, the retention flags of all cells are mutually independent. -/
 theorem cells_independent {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ) :
     iIndepFun (fun c (B : BinaryMatrix R E) => B c) (matrixLaw p counts) :=
   iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable)
 
-/-- Repeated sampling with the count matrix held fixed. An ensemble of size `T` uses the first
-`T` coordinates of this single probability space, so different prefix sizes are coupled. -/
+/-- Infinite product of the same finite-matrix law `matrixLaw p counts` over trials indexed
+by `ℕ`, with the spectral counts and per-spectrum probability held fixed. -/
 noncomputable def trialLaw {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ) :
     Measure (ℕ → BinaryMatrix R E) :=
   Measure.infinitePi fun _ : ℕ => matrixLaw p counts
@@ -123,14 +126,13 @@ noncomputable def trialLaw {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts
 instance {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ) :
     IsProbabilityMeasure (trialLaw p counts) := by unfold trialLaw; infer_instance
 
-/-- Each trial is distributed as one sampled binary matrix. -/
+/-- Under `trialLaw p counts`, the matrix at each trial `t` has law `matrixLaw p counts`. -/
 theorem trial_hasLaw {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ)
     (t : ℕ) : HasLaw (fun B : ℕ → BinaryMatrix R E => B t) (matrixLaw p counts)
       (trialLaw p counts) :=
   (measurePreserving_eval_infinitePi (fun _ : ℕ => matrixLaw p counts) t).hasLaw
 
-/-- Whole matrix realizations, not just the flags within each realization, are independent
-across trials. -/
+/-- Under `trialLaw p counts`, the whole matrices at different trials are mutually independent. -/
 theorem trials_independent {R E : Type*} [Fintype R] [Fintype E] (p : I) (counts : R × E → ℕ) :
     iIndepFun (fun t (B : ℕ → BinaryMatrix R E) => B t) (trialLaw p counts) :=
   iIndepFun_infinitePi (X := fun _ => id) (fun _ => measurable_id)
@@ -142,8 +144,8 @@ noncomputable def ensembleScore {R E : Type*} (score : BinaryMatrix R E → ℝ)
     (B : ℕ → BinaryMatrix R E) (T : ℕ) : ℝ :=
   (∑ t ∈ Finset.range T, score (B t)) / T
 
-/-- At every positive trial count, the ensemble score has exactly the single-matrix expected
-score as its expectation. This is not an equality for each sampled ensemble. -/
+/-- For any real-valued score on a finite binary matrix and `T > 0`, the expected mean of the
+first `T` scores under `trialLaw p counts` equals the expected score under `matrixLaw p counts`. -/
 theorem integral_ensembleScore {R E : Type*} [Fintype R] [Fintype E] (p : I)
     (counts : R × E → ℕ) (score : BinaryMatrix R E → ℝ) {T : ℕ} (hT : 0 < T) :
     ∫ B, ensembleScore score B T ∂trialLaw p counts = ∫ b, score b ∂matrixLaw p counts := by
@@ -156,9 +158,9 @@ theorem integral_ensembleScore {R E : Type*} [Fintype R] [Fintype E] (p : I)
       (fun t => (trial_hasLaw p counts t).integrable_comp hs)
       (fun t => (trial_hasLaw p counts t).integral_comp hs.aestronglyMeasurable))
 
-/-- Derived strong-law consequence: for any real-valued score of one fixed pair, its prefix
-means converge almost surely to its expectation under the spectral-count matrix law. Finiteness
-of the binary matrix space makes every such score integrable. This gives no finite trial cutoff. -/
+/-- For any fixed real-valued score on a finite binary matrix, the prefix means of independent
+trials drawn from `matrixLaw p counts` converge, almost surely under `trialLaw p counts`, to the
+expected score of one draw from `matrixLaw p counts`. -/
 theorem ae_tendsto_ensembleScore {R E : Type*} [Fintype R] [Fintype E] (p : I)
     (counts : R × E → ℕ) (score : BinaryMatrix R E → ℝ) :
     ∀ᵐ B ∂trialLaw p counts, Tendsto (ensembleScore score B) atTop
@@ -175,15 +177,15 @@ namespace Hart
 
 /-- Hart's optional Poisson approximation, evaluated on one realization's sufficient counts:
 `x` experiments contain both proteins, `nA` and `nB` count pair occurrences involving each,
-and `total` counts all co-purifying pairs. The approximate null mean is `nA * nB / total`.
-There is no finite score (`none`) when the total is zero or the strict upper tail is zero.
-This statistic is not an exact tail calculation for Hart's original hypergeometric null. -/
+and `total` counts all co-purifying pairs. The score is `none` if `nA`, `nB`, or `total` is zero.
+Otherwise it is the negative logarithm of the probability of more than `x` under a Poisson law
+with mean `nA * nB / total`, not an exact score for the original hypergeometric null. -/
 noncomputable def poissonScore (x nA nB total : ℕ) : Option ℝ :=
   if total = 0 ∨ nA = 0 ∨ nB = 0 then none
   else some (-Real.log (1 - (poissonMeasure ((nA : NNReal) * nB / total)).real (Set.Iic x)))
 
-/-- Exponentiating the negative finite score recovers the Poisson probability of *more than*
-`x` co-purifications, not of at least `x`. This identity is exact within the approximation. -/
+/-- For positive `nA`, `nB`, and `total`, exponentiating the negative score gives the strict
+upper-tail probability `P(Y > x)` for a Poisson variable `Y` with mean `nA * nB / total`. -/
 theorem exp_neg_poissonScore {nA nB total : ℕ} (ha : 0 < nA) (hb : 0 < nB) (ht : 0 < total)
     (x : ℕ) : (poissonScore x nA nB total).map (fun s => Real.exp (-s)) =
       some ((poissonMeasure ((nA : NNReal) * nB / total)).real (Set.Ioi x)) := by
