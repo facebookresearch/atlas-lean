@@ -27,8 +27,8 @@ not a general network solver or a regulatory criterion.
 
 ## References
 
-- *Atkinson resistance*, Wikipedia, opening square-law equation and the
-  definitions of the duct and standard air densities in “Système International”.
+- *Atkinson resistance*, Wikipedia, the opening equation and its immediately
+  following variable definitions.
   <https://en.wikipedia.org/wiki/Atkinson_resistance>
   The coefficient absorbs the actual-to-reference density ratio. The signed
   extension and the series and parallel reductions follow from the stipulated model.
@@ -66,9 +66,9 @@ flow, the flows sum to `Q`, and they have a common direction. Such a split exist
 for every signed `Q`, is unique with one ideal branch, and is not unique with at
 least two ideal branches and `Q ≠ 0`.
 
-Source: *Atkinson resistance*, Wikipedia, opening square-law equation and
-“Système International”, definitions of duct and standard air densities. The
-signed law and local reductions use the stipulated finite-branch model. -/
+Source: *Atkinson resistance*, Wikipedia, the opening equation and its
+immediately following variable definitions. The signed law and local reductions
+use the stipulated finite-branch model. -/
 public theorem ventilation_square_law {E : Type*} [Fintype E] [DecidableEq E]
     (R : E → ℝ) (hR : ∀ e, 0 ≤ R e) :
     let Parallel (d Q : ℝ) (q : E → ℝ) :=
