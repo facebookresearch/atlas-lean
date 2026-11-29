@@ -13629,7 +13629,7 @@
   "MathlibExt/Logic/LKSoundness": {"to": "Logic/proof-theory", "title": "Soundness of the propositional sequent calculus LK"},
   "MathlibExt/Logic/Relation/BoundedReachability": {"to": "Order/fixed-points-domain-theory", "title": "Bounded reachability in finite relations"},
   "MathlibExt/Logic/Relation/FiniteReachability": {"to": "Order/fixed-points-domain-theory", "title": "Transitive closure of finite relations"},
-  "MathlibExt/Logic/Resolution": {"to": "Logic/proof-theory", "title": "Resolution"},
+  "MathlibExt/Logic/Resolution": {"to": "Logic/propositional-logic", "title": "Resolution"},
   "MathlibExt/MeasureTheory/ConvolutionIntegrableBoundedUniform": {"to": "MeasureTheory/integration", "title": "Convolution"},
   "MathlibExt/MeasureTheory/ConvolutionIntegrandIntegrableEuclidean": {"to": "MeasureTheory/integration", "title": "Convolution"},
   "MathlibExt/MeasureTheory/Function/AbsContLusinNProperty": {"to": "MeasureTheory/real-functions", "title": "Absolutely continuous functions"},
