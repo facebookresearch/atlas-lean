@@ -82,6 +82,10 @@ Physics developments. **Implemented examples:**
 - [Uniqueness of pipe-network flows and heads with one anchored head](../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pipe-flow-equations-unique-of-anchor.md),
   in `PhyslibExt/FluidDynamics/Hydraulics/PipeNetworkHeads.lean`.
 
+**Planned physics for PhyslibExt:**
+
+- [Stellar observables](../roadmap/Physics/quantities-and-measurement/stellar-observables/README.md): parallax, photometric distance and the mass combination measured by a circular binary's radial velocities.
+
 **Related mathematical topics**, whose links do not assign library membership:
 
 - [Linear-system stability](../roadmap/Analysis/ordinary-differential-equations/stability-of-linear-systems/README.md)
