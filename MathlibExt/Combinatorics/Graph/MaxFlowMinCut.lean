@@ -59,7 +59,8 @@ def IsSTCut {V : Type*} [Fintype V] [DecidableEq V]
     (s t : V) (S : Finset V) : Prop :=
   s ∈ S ∧ t ∉ S
 
-/-- A finset `S` is an `s`-`t` cut exactly when `s ∈ S` and `t ∉ S`. -/
+/-- On a finite vertex type with decidable equality, a finset `S` is an `s`-`t` cut exactly when
+`s ∈ S` and `t ∉ S`. -/
 theorem isSTCut_iff {V : Type*} [Fintype V] [DecidableEq V] {s t : V} {S : Finset V} :
     IsSTCut s t S ↔ s ∈ S ∧ t ∉ S := Iff.rfl
 
