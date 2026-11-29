@@ -17,27 +17,36 @@ import Mathlib.Order.Lattice
 
 namespace Cslib.Security.AccessControl.Tests
 
--- In the two-point lattice, low is below high. These truth tables give the expected
--- eligibility and access outcomes independently of the policy's implementation.
-example (clear s : Bool) :
-    SatisfiesLatticeAccessControl (fun _ : Unit => s) (fun _ : Unit => false)
-      (fun _ : Unit => clear) (fun _ _ => !s || clear) (fun _ _ => False) (fun _ _ => False) false := by
+-- Low clearance permits login at low only; high clearance permits both levels.
+-- In either case the only existing subject has label high.
+example (clear : Bool) :
+    SatisfiesLatticeAccessControl (fun _ : Unit => true) (fun _ : Unit => false)
+      (fun _ : Unit => clear) (fun _ ℓ => !ℓ || clear) (fun _ _ => False) (fun _ _ => False) false := by
   rw [satisfiesLatticeAccessControl_iff]
-  cases clear <;> cases s <;> decide
+  cases clear <;> decide
 
--- A low clearance cannot make a high subject eligible; a high clearance cannot make a
--- low subject ineligible by the clearance rule alone.
+-- A low clearance cannot make a high login eligible.
 example :
     ¬ SatisfiesLatticeAccessControl (fun _ : Unit => true) (fun _ : Unit => false)
       (fun _ : Unit => false) (fun _ _ => True) (fun _ _ => False) (fun _ _ => False) false := by
   rw [satisfiesLatticeAccessControl_iff]
   decide
 
+-- A high clearance must allow login at low even though the only subject has label high.
 example :
-    ¬ SatisfiesLatticeAccessControl (fun _ : Unit => false) (fun _ : Unit => true)
-      (fun _ : Unit => true) (fun _ _ => False) (fun _ _ => False) (fun _ _ => False) false := by
+    ¬ SatisfiesLatticeAccessControl (fun _ : Unit => true) (fun _ : Unit => false)
+      (fun _ : Unit => true) (fun _ ℓ => ℓ = true) (fun _ _ => False) (fun _ _ => False) false := by
   rw [satisfiesLatticeAccessControl_iff]
   decide
+
+-- Client: recover clearance eligibility for a particular subject from the label-based rule.
+example {User Subject Object Level : Type*} [Lattice Level] [Finite Level]
+    {subjectLabel : Subject → Level} {objectLabel : Object → Level} {clearance : User → Level}
+    {mayLoginAt : User → Level → Prop} {canRead canWrite : Subject → Object → Prop} {strict : Bool}
+    (h : SatisfiesLatticeAccessControl subjectLabel objectLabel clearance mayLoginAt
+      canRead canWrite strict) (u : User) (s : Subject) :
+    mayLoginAt u (subjectLabel s) ↔ subjectLabel s ≤ clearance u :=
+  (satisfiesLatticeAccessControl_iff.mp h).1 u (subjectLabel s)
 
 -- With just one possible access, a read is safe except from a high object to a low subject.
 example (s o : Bool) :
@@ -73,7 +82,7 @@ example :
 -- Even at matching labels, the policy need not grant either permission.
 example :
     SatisfiesLatticeAccessControl (fun _ : Unit => false) (fun _ : Unit => false)
-      (fun _ : Unit => false) (fun _ _ => True) (fun _ _ => False) (fun _ _ => False) true := by
+      (fun _ : Unit => false) (fun _ ℓ => ℓ = false) (fun _ _ => False) (fun _ _ => False) true := by
   rw [satisfiesLatticeAccessControl_iff]
   decide
 
@@ -96,5 +105,49 @@ example (σ₁ σ₂ : Bool → Bool) (hσ : InformationFlow.LowEquiv id false �
     rw [satisfiesLatticeAccessControl_iff]
     decide
   exact h.lowEquiv_update_of_read_write (s := ()) (src := false) (dst := true) rfl rfl hσ
+
+private inductive CopyObject where
+  | source | destination
+  deriving DecidableEq
+
+private def strictStore₁ : CopyObject → Bool
+  | .source => true
+  | .destination => false
+
+private def strictStore₂ (o : CopyObject) : Bool := decide (o = .source)
+
+private def copyToDestination (store : CopyObject → Bool) : CopyObject → Bool :=
+  Function.update store .destination (store .source)
+
+-- Both objects are visible in the strict-mode fixture. In both stores the destination
+-- starts at false, then takes the common source value true. Compute both complete stores
+-- independently of the copy-preservation theorem.
+example :
+    strictStore₁ .source = true ∧ strictStore₂ .source = true ∧
+    strictStore₁ .destination = false ∧ strictStore₂ .destination = false ∧
+    copyToDestination strictStore₁ = (fun _ => true) ∧
+    copyToDestination strictStore₂ = (fun _ => true) := by
+  refine ⟨rfl, rfl, rfl, rfl, ?_, ?_⟩ <;> funext o <;> cases o <;> decide
+
+-- Strict-mode client: the two distinct objects and the subject have the same label as the
+-- observer, so the copy must preserve agreement at the visible destination as well.
+example :
+    InformationFlow.LowEquiv (fun _ : CopyObject => false) false
+      (copyToDestination strictStore₁) (copyToDestination strictStore₂) := by
+  have h : SatisfiesLatticeAccessControl (fun _ : Unit => false) (fun _ : CopyObject => false)
+      (fun _ : Unit => false) (fun _ ℓ => ℓ = false)
+      (fun _ o => o = .source) (fun _ o => o = .destination) true := by
+    refine satisfiesLatticeAccessControl_iff.mpr ⟨?_, ?_, ?_⟩
+    · intro _ ℓ
+      cases ℓ <;> decide
+    · intro _ _ _
+      exact le_rfl
+    · intro _ _ _
+      exact ⟨le_rfl, fun _ => le_rfl⟩
+  have hσ : InformationFlow.LowEquiv (fun _ : CopyObject => false) false strictStore₁ strictStore₂ := by
+    apply InformationFlow.lowEquiv_iff.mpr
+    intro o _
+    cases o <;> decide
+  exact h.lowEquiv_update_of_read_write (s := ()) (src := .source) (dst := .destination) rfl rfl hσ
 
 end Cslib.Security.AccessControl.Tests
