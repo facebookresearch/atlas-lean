@@ -36,27 +36,28 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
   {F : C ⥤ D} {U : D ⥤ C} [U.Additive]
   (T : D ⥤ E) [T.Additive]
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Applying `T`
-to the free bar chain complex gives the nonnegative chain complex `T(Bar(M))` in `E`. -/
+/-- Let `D,E` be preadditive, let `F : C → D` be left adjoint to
+`U : D → C`, and let `T : D → E` be additive. Applying `T` degreewise to the free bar
+chain complex gives the nonnegative complex `T(Bar(M))` in `E`. -/
 abbrev mappedFreeBarResolution (adj : F ⊣ U) (M : D) : ChainComplex E ℕ :=
   Functor.mappedResolution T (freeBarResolutionChain adj M)
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
-be an augmentation contractingly split after `U`, and `f : M → Y`. Applying `T` to the
-comparison from `Bar(M)` gives a chain map `T(Bar(M)) → T(P)` over the mapped endpoint arrow. -/
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`. Let `E` be preadditive and
+`T : D → E` additive. A contractingly `U`-split augmentation `β : P → Y[0]` and
+`f : M → Y` give the mapped comparison `T(Bar(M)) → T(P)`, with every component
+obtained by applying `T` to the original bar comparison. -/
 def mappedFreeBarResolutionComparison (adj : F ⊣ U) (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)
     (f : M ⟶ Y) : mappedFreeBarResolution T adj M ⟶ Functor.mappedResolution T P :=
   (T.mapHomologicalComplex (ComplexShape.down ℕ)).map
     (freeBarResolutionComparison adj M Y P β σ f)
 
-/-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
-be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
-homologies of `T(Bar(M))` and `T(P)` exist. The mapped comparison induces
-`H_n(T(Bar(M))) → H_n(T(P))`. -/
+/-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
+`F : C → D` be left adjoint to additive `U : D → C`. Let `E` be preadditive and
+`T : D → E` additive. For a contractingly `U`-split augmentation `β : P → Y[0]`
+and `f : M → Y`, if both degree-`n` mapped homologies exist, the comparison induces
+`H_n(T(comparison_f)) : H_n(T(Bar(M))) → H_n(T(P))`. -/
 def freeBarResolutionComparisonHomologyMap (adj : F ⊣ U) (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)
     (f : M ⟶ Y) (n : ℕ) [(mappedFreeBarResolution T adj M).HasHomology n]
@@ -67,7 +68,7 @@ def freeBarResolutionComparisonHomologyMap (adj : F ⊣ U) (M Y : D) (P : ChainC
 omit [HasZeroObject C] in
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
 `F : C → D` be left adjoint to additive `U : D → C`.
- Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Any two chain maps `Bar(M) → P` over `f` induce the
 same homology map after applying `T`. -/
@@ -87,7 +88,7 @@ theorem freeBarResolution_mappedHomologyMap_independent (adj : F ⊣ U)
 omit [HasZeroObject C] in
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
 `F : C → D` be left adjoint to additive `U : D → C`.
- Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Any augmentation-compatible chain map
 `g : Bar(M) → P` over `f` computes the canonical comparison homology map as `H_n(T(g))`. -/
@@ -106,7 +107,7 @@ theorem freeBarResolutionComparisonHomologyMap_eq_of_augmentation (adj : F ⊣ U
 omit [HasZeroObject C] in
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
 `F : C → D` be left adjoint to additive `U : D → C`.
- Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. The mapped comparison
 satisfies `T(comparison_f) ≫ T(β) = T(ε_M) ≫ T(f[0])` for the target augmentation `β` and bar
 counit augmentation `ε_M`. -/
@@ -127,7 +128,7 @@ theorem mappedFreeBarResolutionComparison_augmentation (adj : F ⊣ U)
 omit [HasZeroObject C] in
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
 `F : C → D` be left adjoint to additive `U : D → C`.
- Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
+Let `E` be preadditive and `T : D → E` additive. Let `P → Y[0]`
 be an augmentation contractingly split after `U`, and `f : M → Y`. Suppose the degree-`n`
 homologies of `T(Bar(M))` and `T(P)` exist. Suppose also the degree-`n` homologies of
 `T(M[0]),T(Y[0])` exist. Taking homology of the comparison augmentation square gives
@@ -176,7 +177,7 @@ theorem freeBarResolutionComparisonHomologyMap_id (adj : F ⊣ U) (M : D) (n : �
     (fun _ => inferInstance) n
 
 /-- Let `C,D` be preadditive with zero objects, let `D` have kernels, and let `F : C → D` be left
-adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive. For
+adjoint to additive `U : D → C`. Let `E` be preadditive and `T : D → E` additive.
 For `f : M → N` and `g : N → Z`, if the three displayed mapped bar homologies
 exist in degree `n`, then on degree-`n` homology the comparison over `f ≫ g`
 is the composite of the comparisons over `f` and `g`. -/

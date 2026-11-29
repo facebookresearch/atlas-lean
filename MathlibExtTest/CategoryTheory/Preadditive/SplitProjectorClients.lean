@@ -43,7 +43,8 @@ private theorem idempotent : p ≫ p = p := by
   intro x
   rfl
 
-private def comparison : cokernel p ≅ kernel p :=
+private def comparison :
+    cokernel (C := ModuleCat.{0} ℤ) p ≅ kernel (C := ModuleCat.{0} ℤ) p :=
   projectorCokernelIsoKernel p idempotent
 
 private theorem forward_inclusion (x : X) :
@@ -57,11 +58,12 @@ private theorem forward_inclusion (x : X) :
     x - p.hom x at hx
   exact hx
 
-private def survivor : cokernel p := (cokernel.π p).hom ((0, 7) : X)
+private def survivor : cokernel (C := ModuleCat.{0} ℤ) p := (cokernel.π p).hom ((0, 7) : X)
 
-private def kernelSurvivor : kernel p := comparison.hom.hom survivor
+private def kernelSurvivor : kernel (C := ModuleCat.{0} ℤ) p := comparison.hom.hom survivor
 
-private theorem survivor_inclusion : (kernel.ι p).hom kernelSurvivor = ((0, 7) : X) := by
+private theorem survivor_inclusion :
+    (kernel.ι p).hom kernelSurvivor = ((0, 7) : X) := by
   have h := forward_inclusion ((0, 7) : X)
   have hp : p.hom ((0, 7) : X) = 0 := rfl
   rw [hp, sub_zero] at h
@@ -69,7 +71,12 @@ private theorem survivor_inclusion : (kernel.ι p).hom kernelSurvivor = ((0, 7) 
 
 private def vertical : X ⟶ X := ModuleCat.ofHom
   { toFun := fun x => (2 * x.1, 3 * x.2)
-    map_add' x y := by simp only [Prod.fst_add, Prod.snd_add, mul_add]
+    map_add' x y := by
+      apply Prod.ext
+      · change 2 * (x.1 + y.1) = 2 * x.1 + 2 * y.1
+        exact mul_add 2 x.1 y.1
+      · change 3 * (x.2 + y.2) = 3 * x.2 + 3 * y.2
+        exact mul_add 3 x.2 y.2
     map_smul' r x := by
       change (2 * (r * x.1), 3 * (r * x.2)) = (r * (2 * x.1), r * (3 * x.2))
       simp only [← mul_assoc, mul_comm 2 r, mul_comm 3 r] }
@@ -81,12 +88,12 @@ private theorem intertwines : p ≫ vertical = vertical ≫ p := by
   change (2 * x.1, 3 * 0) = (2 * x.1, 0)
   simp only [mul_zero]
 
-private def kernelMap : kernel p ⟶ kernel p :=
+private def kernelMap : kernel (C := ModuleCat.{0} ℤ) p ⟶ kernel (C := ModuleCat.{0} ℤ) p :=
   mappedProjectorKernelMap (𝟭 (ModuleCat ℤ)) (𝟭 (ModuleCat ℤ)) p p vertical intertwines
 
 private theorem mapped_survivor :
     (kernel.ι p).hom (kernelMap.hom kernelSurvivor) = ((0, 21) : X) := by
-  have h := congrArg (fun f : kernel p ⟶ X => f.hom kernelSurvivor)
+  have h := congrArg (fun f : kernel (C := ModuleCat.{0} ℤ) p ⟶ X => f.hom kernelSurvivor)
     (mappedProjectorKernelMap_ι (𝟭 (ModuleCat ℤ)) (𝟭 (ModuleCat ℤ)) p p
       vertical intertwines)
   change (kernel.ι p).hom (kernelMap.hom kernelSurvivor) =
@@ -97,7 +104,7 @@ private theorem mapped_survivor :
 example : p.hom ((7, 0) : X) = ((7, 0) : X) := rfl
 
 example : (cokernel.π p).hom ((7, 0) : X) = 0 := by
-  have h := congrArg (fun f : X ⟶ cokernel p => f.hom ((7, 0) : X))
+  have h := congrArg (fun f : X ⟶ cokernel (C := ModuleCat.{0} ℤ) p => f.hom ((7, 0) : X))
     (cokernel.condition p)
   change (cokernel.π p).hom (p.hom ((7, 0) : X)) = 0 at h
   exact h
@@ -107,7 +114,7 @@ example : (kernel.ι p).hom (comparison.hom.hom survivor) = ((0, 7) : X) :=
 
 example : survivor ≠ 0 := by
   intro h
-  have hv := congrArg (fun z : cokernel p =>
+  have hv := congrArg (fun z : cokernel (C := ModuleCat.{0} ℤ) p =>
     ((kernel.ι p).hom (comparison.hom.hom z)).2) h
   simp only [map_zero] at hv
   change ((kernel.ι p).hom kernelSurvivor).2 = 0 at hv
@@ -122,7 +129,7 @@ example : (kernel.ι p).hom (kernelMap.hom kernelSurvivor) = ((0, 21) : X) :=
 
 example : kernelMap.hom kernelSurvivor ≠ 0 := by
   intro h
-  have hv := congrArg (fun z : kernel p => ((kernel.ι p).hom z).2) h
+  have hv := congrArg (fun z : kernel (C := ModuleCat.{0} ℤ) p => ((kernel.ι p).hom z).2) h
   simp only [map_zero] at hv
   rw [mapped_survivor] at hv
   change (21 : ℤ) = 0 at hv
