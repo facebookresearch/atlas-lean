@@ -87,13 +87,13 @@ private theorem coefficientActionSum_cons (n : ℕ) (x : L)
     · rw [Function.comp_apply, Fin.succ_succAbove_succ]
       rfl
   rw [coefficientActionSum, Fin.sum_univ_succ, hzero]
-  simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul,
-    Fin.cons_zero, sub_eq_add_neg]
+  simp only [Fin.val_zero, zero_add, pow_one, Fin.cons_zero, sub_eq_add_neg]
   congr 1
   rw [coefficientActionSum, map_sum, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, Fin.tail_cons]
+  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero]
+  simp only [Matrix.vecTail, Fin.cons_succ]
   simp only [Fin.cons_succ, map_smul, coefficientInsertion_tmul, Fin.val_succ]
   rw [pow_succ, mul_neg_one]
   simp only [neg_smul, TensorProduct.neg_tmul]
@@ -114,7 +114,12 @@ private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
           ((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v i, m⁆)) = _
         rw [Fin.sum_univ_one (fun i : Fin 1 => (-1 : R) ^ (i.val + 1) •
           ((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v i, m⁆))]
-        simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul]
+        simp only [Fin.val_zero, zero_add, pow_one]
+        change (((-1 : R) • (1 : ExteriorAlgebra R L)) ⊗ₜ[R] ⁅v 0, m⁆) =
+          -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆)
+        exact (congrArg (fun a : ExteriorAlgebra R L => a ⊗ₜ[R] ⁅v 0, m⁆)
+          (neg_one_smul R (1 : ExteriorAlgebra R L))).trans
+            (TensorProduct.neg_tmul (1 : ExteriorAlgebra R L) ⁅v 0, m⁆)
       have hboundary : boundary R L (ExteriorAlgebra.ιMulti R 1 v) = 0 := by
         rw [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
           mul_one, boundary_ι]
@@ -123,13 +128,18 @@ private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
             -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
         rw [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
           mul_one, coefficientBoundary_ι_tmul]
-      rw [hcoefficient, hboundary, TensorProduct.zero_tmul, zero_add, haction]
+      have hrhs : boundary R L (ExteriorAlgebra.ιMulti R 1 v) ⊗ₜ[R] m +
+          coefficientActionSum R L M 0 v m =
+            -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
+        simp only [hboundary, TensorProduct.zero_tmul, zero_add, haction]
+      exact hcoefficient.trans hrhs.symm
   | succ n ih =>
       intro v m
       obtain ⟨x, v, rfl⟩ := Fin.exists_cons v
       have hword : ExteriorAlgebra.ιMulti R (n + 1 + 1) (Fin.cons x v) =
           ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R (n + 1) v := by
-        rw [ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, Fin.tail_cons]
+        rw [ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero]
+        simp only [Matrix.vecTail, Fin.cons_succ]
       simp only [hword]
       rw [coefficientBoundary_ι_mul_tmul, boundary_ι_mul,
         coefficientDiagonalAction_tmul,
