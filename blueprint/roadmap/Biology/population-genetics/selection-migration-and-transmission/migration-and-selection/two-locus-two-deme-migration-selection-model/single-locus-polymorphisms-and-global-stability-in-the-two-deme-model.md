@@ -28,7 +28,7 @@ $|\tau_1 + \tau_2| < 1$; a single-locus polymorphism if exactly one of the two c
 monomorphic equilibrium if both fail.
 
 **Weak migration.** For arbitrary recombination rate $\rho \ge 0$ and sufficiently weak migration,
-there is a unique fully polymorphic equilibrium, which is globally attracting on the interior of the state space (trajectories with all alleles initially present; Sect. 3.1), at which the linkage
+there is a unique fully polymorphic equilibrium, which is globally attracting on the interior of the state space (trajectories starting with all four gametes present in both demes; Sect. 3.1), at which the linkage
 disequilibria within demes are positive.
 
 ## Depends on

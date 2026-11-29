@@ -24,4 +24,4 @@ With $v_j = 1/w_j$ the normalized inverse-variance weights are $w_j / \sum_k w_k
 ## Sources
 
 - J. Bowden, F. Del Greco M, C. Minelli, G. Davey Smith, N. Sheehan and J. Thompson, *A framework for the investigation of pleiotropy in two-sample summary data Mendelian randomization*, Stat. Med. 36 (2017), 1783–1802. <https://doi.org/10.1002/sim.7221>, PMCID: PMC5434863.
-- J. Bowden, F. Del Greco M, C. Minelli, Q. Zhao, D. A. Lawlor, N. A. Sheehan, J. Thompson and G. Davey Smith, *Improving the accuracy of two-sample summary-data Mendelian randomization: moving beyond the NOME assumption*, Int. J. Epidemiol. 48 (2019), 728–742. <https://doi.org/10.1093/ije/dyy258>, PMCID: PMC6659379.
+- J. Bowden, F. Del Greco M, C. Minelli, Q. Zhao, D. A. Lawlor, N. A. Sheehan, J. Thompson and G. Davey Smith, *Improving the accuracy of two-sample summary-data Mendelian randomization: moving beyond the NOME assumption*, Int. J. Epidemiol. 48 (2019), 728–742. <https://doi.org/10.1093/ije/dyy258>, PMCID: PMC6659376.
