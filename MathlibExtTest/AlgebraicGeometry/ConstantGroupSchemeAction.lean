@@ -21,7 +21,8 @@ open CategoryTheory CartesianMonoidalCategory MonoidalCategory _root_.AlgebraicG
 
 universe u
 
-/-- A morphism on which the unit acts trivially is the second projection. -/
+/-- For a monoid scheme `E` with connected underlying scheme, a morphism `E ⊗ ∐_γ S ⟶ ∐_γ S` to a
+constant scheme on which the unit acts trivially is the second projection. -/
 example (S : Scheme.{u}) (G : Type u) (E : Over S) [MonObj E] [ConnectedSpace E.left]
     (a : E ⊗ Scheme.constant S G ⟶ Scheme.constant S G)
     (hone : lift (toUnit _ ≫ MonObj.one) (𝟙 _) ≫ a = 𝟙 (Scheme.constant S G)) :
