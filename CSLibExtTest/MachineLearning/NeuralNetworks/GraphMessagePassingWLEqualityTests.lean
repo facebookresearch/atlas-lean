@@ -46,42 +46,6 @@ private instance : DecidableRel triEdge.Adj := fun v w => by
   change Decidable (v.val / 3 = w.val / 3 ∧ v ≠ w)
   infer_instance
 
-private theorem p5_n0 : path5.neighborFinset 0 = {1} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem p5_n1 : path5.neighborFinset 1 = {0, 2} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem p5_n2 : path5.neighborFinset 2 = {1, 3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem p5_n3 : path5.neighborFinset 3 = {2, 4} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem p5_n4 : path5.neighborFinset 4 = {3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem te_n0 : triEdge.neighborFinset 0 = {1, 2} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem te_n1 : triEdge.neighborFinset 1 = {0, 2} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem te_n2 : triEdge.neighborFinset 2 = {0, 1} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem te_n3 : triEdge.neighborFinset 3 = {4} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
-private theorem te_n4 : triEdge.neighborFinset 4 = {3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
-
--- Both graphs have degree multiset `[1, 1, 2, 2, 2]`.
-private theorem p5_te_degrees :
-    (Finset.univ.val.map (fun v => (path5.neighborFinset v).card) : Multiset ℕ) =
-      Finset.univ.val.map (fun w => (triEdge.neighborFinset w).card) := by
-  decide
-
 -- United at depth one: equal degree multisets give equal round-one colors.
 private theorem p5_te_united1 :
     ¬ wlDistinguishesAt path5 triEdge (fun _ => (0:ℕ)) (fun _ => (0:ℕ)) 1 := by
@@ -91,8 +55,10 @@ private theorem p5_te_united1 :
     WLColor]
   decide
 
--- Separated at depth two: the path center sees two degree-two neighbors while
--- every triangle vertex sees two triangle vertices, and leaves differ too.
+-- Separated at depth two: the path centre and the triangle vertices share the
+-- same round-two colour; the graphs separate at the path vertices adjacent to a
+-- leaf and at the leaves themselves, whose neighbour has degree two in the path
+-- but degree one in the disjoint edge.
 private theorem p5_te_sep2 :
     wlDistinguishesAt path5 triEdge (fun _ => (0:ℕ)) (fun _ => (0:ℕ)) 2 := by
   simp only [wlDistinguishesAt, wlColors, wlColor, nodeFeatures, Layer.step,
@@ -214,11 +180,6 @@ example : wlColors path5 (fun _ => (0:ℕ)) 1 =
   wlColors_eq_of_graphEmbedding_eq path5 triEdge layersA φ0A _ _ 1 id hφ0A
     (fun i _ => haggA i) (fun i _ => hcombA i) Function.injective_id hembA1
 
--- The complete graph on four vertices.
-private def k4 : SimpleGraph (Fin 4) := ⊤
-
-private instance : DecidableRel k4.Adj := fun v w => decidable_of_iff (v ≠ w) (by rfl)
-
 -- The four-cycle.
 private def cycle4 : SimpleGraph (Fin 4) where
   Adj v w := (v.val + 1) % 4 = w.val ∨ (w.val + 1) % 4 = v.val
@@ -230,90 +191,152 @@ private instance : DecidableRel cycle4.Adj := fun v w => by
   change Decidable ((v.val + 1) % 4 = w.val ∨ (w.val + 1) % 4 = v.val)
   infer_instance
 
-private theorem hk0 : k4.neighborFinset 0 = {1, 2, 3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+-- Joint injectivity is necessary: the aggregate is the identity on multisets of
+-- naturals and the combine conses the vertex feature onto the neighbour
+-- multiset. The combine is injective in each argument separately, not jointly.
+private def FCons : ℕ → Type
+  | 0 => ℕ
+  | _ + 1 => Multiset ℕ
 
-private theorem hk1 : k4.neighborFinset 1 = {0, 2, 3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+private def consLayer : Layer ℕ (Multiset ℕ) where
+  Message := Multiset ℕ
+  aggregate := id
+  combine := fun x m => x ::ₘ m
 
-private theorem hk2 : k4.neighborFinset 2 = {0, 1, 3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+private def consLayerTail : Layer (Multiset ℕ) (Multiset ℕ) where
+  Message := Multiset ℕ
+  aggregate := Multiset.sum
+  combine := (· + ·)
 
-private theorem hk3 : k4.neighborFinset 3 = {0, 1, 2} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+private def consLayers : (k : ℕ) → Layer (FCons k) (FCons (k + 1))
+  | 0 => consLayer
+  | _ + 1 => consLayerTail
 
-private theorem hc0 : cycle4.neighborFinset 0 = {1, 3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+private theorem cons_agg : consLayer.aggregate = id := rfl
 
-private theorem hc1 : cycle4.neighborFinset 1 = {0, 2} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+private theorem cons_comb : consLayer.combine = fun x m => x ::ₘ m := rfl
 
-private theorem hc2 : cycle4.neighborFinset 2 = {1, 3} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+-- The cons combine is separately injective in each argument ...
+private theorem cons_combine_sepL (m : Multiset ℕ) :
+    Function.Injective (fun x => consLayer.combine x m) := by
+  rw [cons_comb]
+  intro a b hab
+  exact (Multiset.cons_inj_left m).mp hab
 
-private theorem hc3 : cycle4.neighborFinset 3 = {0, 2} := by
-  rw [SimpleGraph.neighborFinset_eq_filter]; decide
+private theorem cons_combine_sepR (x : ℕ) :
+    Function.Injective (fun m => consLayer.combine x m) := by
+  rw [cons_comb]
+  intro a b hab
+  exact (Multiset.cons_inj_right x).mp hab
+
+-- ... but not jointly injective.
+private theorem cons_combine_njoint :
+    ¬ Function.Injective (Function.uncurry consLayer.combine) := by
+  intro hcon
+  have harg : Function.uncurry consLayer.combine (0, ([1] : Multiset ℕ)) =
+      Function.uncurry consLayer.combine (1, ([0] : Multiset ℕ)) := by
+    show (0 ::ₘ ([1] : Multiset ℕ)) = (1 ::ₘ ([0] : Multiset ℕ))
+    decide
+  have hne : ((0, ([1] : Multiset ℕ)) : ℕ × Multiset ℕ) ≠ (1, ([0] : Multiset ℕ)) := by
+    decide
+  exact hne (hcon harg)
+
+-- Two labellings of the four-cycle: alternating zero and one ...
+private def altLabel : Fin 4 → ℕ := fun v => v.val % 2
+
+-- ... against two zeros then two ones.
+private def blockLabel : Fin 4 → ℕ := fun v => v.val / 2
+
+-- Both depth-one embeddings consist of two copies each of the three-element
+-- multisets `[0, 0, 1]` and `[0, 1, 1]`, so the embeddings agree.
+private theorem cons_emb1 :
+    graphEmbedding cycle4 consLayers (id ∘ altLabel) 1 id =
+      graphEmbedding cycle4 consLayers (id ∘ blockLabel) 1 id := by
+  simp only [graphEmbedding, nodeFeatures, Layer.step, neighborFeatures,
+    consLayers, consLayer, altLabel, blockLabel, Function.comp_apply, id, FCons]
+  decide
+
+-- The round-one colour multisets differ, so 1-WL separates the labellings.
+private theorem cons_colors1 :
+    wlDistinguishesAt cycle4 cycle4 altLabel blockLabel 1 := by
+  simp only [wlDistinguishesAt, wlColors, wlColor, nodeFeatures, Layer.step,
+    neighborFeatures, id, WLColor, altLabel, blockLabel]
+  decide
+
+-- The complete graph on four vertices.
+private def k4 : SimpleGraph (Fin 4) := ⊤
+
+private instance : DecidableRel k4.Adj := fun v w => decidable_of_iff (v ≠ w) (by rfl)
+
+-- Aggregate injectivity is necessary: mean aggregate with the pairing combine.
+-- Every vertex of both graphs receives the pair `(1, 1)` at depth one.
+private def FPair : ℕ → Type
+  | 0 => ℚ
+  | _ + 1 => ℚ × ℚ
+
+private def pairMeanLayer : Layer ℚ (ℚ × ℚ) where
+  Message := ℚ
+  aggregate := fun s => s.sum / (s.card : ℚ)
+  combine := Prod.mk
+
+private def pairMeanLayers : (k : ℕ) → Layer (FPair k) (FPair (k + 1))
+  | 0 => pairMeanLayer
+  | _ + 1 => { Message := Multiset (ℚ × ℚ), aggregate := id, combine := fun x _ => x }
+
+-- The mean aggregate is not injective ...
+private theorem pairMean_agg_ninj :
+    ¬ Function.Injective pairMeanLayer.aggregate := by
+  intro hcon
+  have harg : pairMeanLayer.aggregate ((1 : ℚ) ::ₘ (1 : ℚ) ::ₘ 0) =
+      pairMeanLayer.aggregate
+        ((1 : ℚ) ::ₘ (1 : ℚ) ::ₘ (1 : ℚ) ::ₘ (1 : ℚ) ::ₘ 0) := by
+    simp [pairMeanLayer, Multiset.sum_cons, Multiset.card_cons]
+    norm_num
+  have hne : (((1 : ℚ) ::ₘ (1 : ℚ) ::ₘ 0) : Multiset ℚ) ≠
+      ((1 : ℚ) ::ₘ (1 : ℚ) ::ₘ (1 : ℚ) ::ₘ (1 : ℚ) ::ₘ 0) := by
+    decide
+  exact hne (hcon harg)
+
+-- ... while the pairing combine is jointly injective.
+private theorem pairMean_comb_inj :
+    Function.Injective (Function.uncurry pairMeanLayer.combine) :=
+  uncurry_mk_injective _ _
+
+-- Depth-one features are constantly `(1, 1)` on both graphs ...
+private theorem pairMean1K :
+    nodeFeatures (F := FPair) k4 pairMeanLayers (fun _ => (1 : ℚ)) 1 =
+      fun _ => ((1, 1) : ℚ × ℚ) := by
+  have eK (v : Fin 4) : (k4.neighborFinset v).val.map (fun _ => (1 : ℚ)) =
+      ([(1 : ℚ), 1, 1] : Multiset ℚ) := by
+    fin_cases v <;> decide
+  funext v
+  simp [nodeFeatures, Layer.step, neighborFeatures, pairMeanLayers,
+    pairMeanLayer, FPair, eK]
+  norm_num
+
+private theorem pairMean1C :
+    nodeFeatures (F := FPair) cycle4 pairMeanLayers (fun _ => (1 : ℚ)) 1 =
+      fun _ => ((1, 1) : ℚ × ℚ) := by
+  have eC (v : Fin 4) : (cycle4.neighborFinset v).val.map (fun _ => (1 : ℚ)) =
+      ([(1 : ℚ), 1] : Multiset ℚ) := by
+    fin_cases v <;> decide
+  funext v
+  simp [nodeFeatures, Layer.step, neighborFeatures, pairMeanLayers,
+    pairMeanLayer, FPair, eC]
+
+-- ... so every readout collapses the 1-WL-distinguishable pair at depth one.
+example {O : Type*} (readout : Multiset (ℚ × ℚ) → O) :
+    graphEmbedding (F := FPair) k4 pairMeanLayers (fun _ => (1 : ℚ)) 1 readout =
+      graphEmbedding (F := FPair) cycle4 pairMeanLayers (fun _ => (1 : ℚ)) 1
+        readout := by
+  simp only [graphEmbedding, pairMean1K, pairMean1C]
 
 -- 1-WL separates K4 from C4 at round one: degrees three against two.
 private theorem k4_c4_dist1 :
-    wlDistinguishesAt k4 cycle4 (fun _ => (0:ℕ)) (fun _ => (0:ℕ)) 1 := by
+    wlDistinguishesAt k4 cycle4 (fun _ => (1 : ℚ)) (fun _ => (1 : ℚ)) 1 := by
   simp only [wlDistinguishesAt, wlColors, wlColor, nodeFeatures, Layer.step,
     neighborFeatures, id, WLColor]
   decide
-
--- Mean aggregation over rational features.
-private def meanLayer : Layer ℚ ℚ where
-  Message := ℚ
-  aggregate := fun s => s.sum / (s.card : ℚ)
-  combine := (· + ·)
-
-private def meanLayers (_ : ℕ) : Layer ℚ ℚ := meanLayer
-
--- Depth-one mean features are constantly `2` on both graphs.
-private theorem mean1K :
-    nodeFeatures (F := fun _ => ℚ) k4 meanLayers (fun _ => (1 : ℚ)) 1 =
-      fun _ => 2 := by
-  funext v
-  fin_cases v <;>
-    simp [nodeFeatures, Layer.step, neighborFeatures, meanLayers, meanLayer,
-      hk0, hk1, hk2, hk3] <;>
-    norm_num
-
-private theorem mean1C :
-    nodeFeatures (F := fun _ => ℚ) cycle4 meanLayers (fun _ => (1 : ℚ)) 1 =
-      fun _ => 2 := by
-  funext v
-  fin_cases v <;>
-    simp [nodeFeatures, Layer.step, neighborFeatures, meanLayers, meanLayer,
-      hc0, hc1, hc2, hc3] <;>
-    norm_num
-
--- ... so every readout collapses the 1-WL-distinguishable pair at depth one.
-example {O : Type*} (readout : Multiset ℚ → O) :
-    graphEmbedding (F := fun _ => ℚ) k4 meanLayers (fun _ => (1 : ℚ)) 1 readout =
-      graphEmbedding (F := fun _ => ℚ) cycle4 meanLayers (fun _ => (1 : ℚ)) 1
-        readout := by
-  simp only [graphEmbedding, mean1K, mean1C]
-
--- The mean combine is separately injective in each argument ...
-private theorem mean_combine_sepL (m : ℚ) :
-    Function.Injective (fun x => meanLayer.combine x m) :=
-  add_left_injective m
-
-private theorem mean_combine_sepR (x : ℚ) :
-    Function.Injective (fun m => meanLayer.combine x m) :=
-  add_right_injective x
-
--- ... but not jointly injective, so Theorem 3 need not hold for it.
-private theorem mean_combine_njoint :
-    ¬ Function.Injective (Function.uncurry meanLayer.combine) := by
-  intro hcon
-  have harg : Function.uncurry meanLayer.combine (((0 : ℚ), (1 : ℚ)) : ℚ × ℚ) =
-      Function.uncurry meanLayer.combine (((1 : ℚ), (0 : ℚ)) : ℚ × ℚ) := by
-    show (0 : ℚ) + 1 = 1 + 0
-    norm_num
-  have hne : (((0 : ℚ), (1 : ℚ)) : ℚ × ℚ) ≠ ((1 : ℚ), (0 : ℚ)) := by decide
-  exact hne (hcon harg)
 
 -- A constant readout collapses the depth-two separation.
 example : graphEmbedding path5 layersA (φ0A ∘ fun _ => (0:ℕ)) 2
