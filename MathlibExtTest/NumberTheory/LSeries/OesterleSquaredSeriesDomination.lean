@@ -17,19 +17,25 @@ public import MathlibExt.NumberTheory.LSeries.OesterleSquaredSeriesDomination
 @[expose] public section
 
 open MetaMathlibExt
-open scoped Classical
+open scoped LSeries.notation
 
-/-- The coefficients of the dominating series are nonnegative, here at `n = 2` with `U = 3`. -/
-example (ψ g : ℕ → ℂ) (z b b₀ : ℕ → ℝ) (hz : ∀ n, 0 ≤ z n) (hb₀ : ∀ n, 0 ≤ b₀ n)
-    (hb₀b : ∀ n, b₀ n ≤ b n) (hψ : ∀ n, ‖ψ n‖ ≤ z n)
-    (hg : ∀ n, ‖g n‖ ≤ ∑ x ∈ n.divisorsAntidiagonal, b x.1 * b x.2) :
-    0 ≤ ∑ x ∈ (2 : ℕ).divisorsAntidiagonal, z x.1 *
-        (∑ y ∈ x.2.divisorsAntidiagonal, b y.1 * b y.2 -
-          if (x.2 : ℝ) < 3 then ∑ y ∈ x.2.divisorsAntidiagonal, b₀ y.1 * b₀ y.2 else 0) :=
-  (norm_sum_mul_tail_le_sum_mul_squared_sub_deleted 3 hz hb₀ hb₀b hψ hg 2).2
+/-- With `g = 1` and `b = 1` (the coefficients of `ζ`, which satisfy `|g_n| ≤ (b ⍟ b)_n` only for
+`n ≥ 1`), `ψ = z = 1` and `b₀ = 0`, the bound applies at every `n`. -/
+example (U : ℝ) (n : ℕ) :
+    ‖((fun _ => (1 : ℂ)) ⍟ fun m => if m ∈ Nat.smoothNumbers ⌈U⌉₊ then 0 else (1 : ℂ)) n‖ ≤
+      ((fun _ => (1 : ℝ)) ⍟ fun m => ((fun _ => (1 : ℝ)) ⍟ fun _ => 1) m -
+        if (m : ℝ) < U then ((fun _ => (0 : ℝ)) ⍟ fun _ => 0) m else 0) n := by
+  refine norm_convolution_tail_le_convolution_squared_sub_deleted U (fun _ _ => le_rfl)
+    (fun _ _ => zero_le_one) (fun _ _ => by simp) (fun m hm => ?_) n
+  rw [LSeries.convolution_def]
+  simp only [norm_one, mul_one, Finset.sum_const, nsmul_eq_mul]
+  exact_mod_cast Nat.one_le_iff_ne_zero.2
+    (Finset.card_ne_zero.2 ⟨(1, m), Nat.mem_divisorsAntidiagonal.2 ⟨one_mul m, hm⟩⟩)
 
-/-- The tail coefficients at `n = 5` with `U = 5`: `5` is its own prime factor `≥ 5`. -/
-example : (if ∃ p : ℕ, p.Prime ∧ p ∣ 5 ∧ (5 : ℝ) ≤ p then (7 : ℂ) else 0) = 7 :=
-  ite_eq_left_iff.2 fun h => absurd ⟨5, Nat.prime_five, dvd_rfl, le_rfl⟩ h
+/-- `5` is not `5`-smooth, so it is a coefficient index of `G(U*, ·)` for `U = 5`. -/
+example : 5 ∉ Nat.smoothNumbers ⌈(5 : ℝ)⌉₊ := by
+  rw [Nat.ceil_ofNat, Nat.mem_smoothNumbers']
+  push Not
+  exact ⟨5, Nat.prime_five, dvd_rfl, le_rfl⟩
 
-#check @norm_sum_mul_tail_le_sum_mul_squared_sub_deleted
+#check @norm_convolution_tail_le_convolution_squared_sub_deleted
