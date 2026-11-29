@@ -55,6 +55,8 @@ alone counts the rank, not geometric points.
   the flatness on the fibres of a surjective homomorphism onto a smooth group scheme and the
   étaleness of $n_A$ on a fibre through its differential (item 3); and for the passage from the
   fibres to $S$ (item 2)
+- [Étale morphisms are the flat morphisms with étale fibres](flatness-and-etaleness-criteria-steps/etale-morphisms-are-the-flat-morphisms-with-etale-fibres.md),
+  for the étaleness of $n_A$ from that of its restrictions to the fibres (item 2)
 - [Homomorphisms of abelian schemes and commutativity](homomorphisms-of-abelian-schemes.md), for the
   commutativity of $A$ (item 3), which makes $n_A$ a homomorphism, to which the criteria for
   homomorphisms of group schemes apply
