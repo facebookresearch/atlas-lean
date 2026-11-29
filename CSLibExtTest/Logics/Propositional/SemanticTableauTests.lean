@@ -13,6 +13,8 @@ import CSLibExt.Logics.Propositional.SemanticTableau
 
 namespace Cslib.Logic.PL.Tableau
 
+open Calculus Tree
+
 private abbrev P : Formula Bool := .atom false
 private abbrev Q : Formula Bool := .atom true
 private abbrev A : Formula Bool := .neg (.imp P P)
@@ -21,11 +23,11 @@ private abbrev N : Formula Bool := .neg .bot
 local notation "𝒯" => propositionalTableau Bool
 
 -- Truth and falsum do not depend on the valuation; the mixed connectives do.
-example : (𝒯).evalBool id (.neg (.imp (.and .top Q) (.or .bot P))) = true := by
-  simp [evalBool_eq]
+example : (.neg (.imp (.and .top Q) (.or .bot P)) : Formula Bool).evalBool id = true := by
+  simp [Formula.evalBool_eq]
 
-example : (𝒯).evalBool (! ·) (.neg (.imp (.and .top Q) (.or .bot P))) = false := by
-  simp [evalBool_eq]
+example : (.neg (.imp (.and .top Q) (.or .bot P)) : Formula Bool).evalBool (! ·) = false := by
+  simp [Formula.evalBool_eq]
 
 example : (𝒯).rule (.neg (.neg P)) = some (.unary P) ∧
     (𝒯).rule (.neg .top) = some (.unary .bot) ∧ (𝒯).rule N = some (.unary .top) := by
@@ -46,19 +48,32 @@ example : (𝒯).rule P = none ∧ (𝒯).rule (.neg P) = none ∧
 
 private abbrev prefixes (p : List Bool) : Set (List Bool) := {q | q <+: p}
 
--- The empty input has exactly the unlabelled root and no closure witnesses.
-example : (𝒯).IsBranch ((𝒯).seed []) (prefixes []) ∧ (𝒯).BranchOpen ((𝒯).seed []) (prefixes []) := by
-  constructor
-  · apply (isBranch_iff _ _).2
-    exact Or.inl ⟨[], by simp [Tree.isLeaf_iff, Tree.isNode_iff, mem_seed_labels], rfl⟩
-  · simp [branchOpen_iff, branchClosed_iff, Tree.hasOn_iff, mem_seed_labels]
+-- With empty input the only node is the unlabelled root. Its branch is open, but there is
+-- no formula left to expand, so the tableau is maximal.
+private abbrev emptySeed : Tree Bool := Tree.seed []
+
+private theorem empty_no_formula (path : Set (List Bool)) (F : Formula Bool) :
+    ¬ emptySeed.HasOn path F := by
+  simp [Tree.hasOn_iff, Tree.mem_seed_labels]
+
+example : (𝒯).IsTableau ∅ emptySeed ∧ ¬ emptySeed.Closed ∧ (𝒯).Maximal emptySeed := by
+  have hb : emptySeed.IsBranch (prefixes []) :=
+    (isBranch_iff _ _).2 (Or.inl ⟨[], by simp [Tree.isLeaf_iff, Tree.isNode_iff, mem_seed_labels], rfl⟩)
+  have ho : emptySeed.BranchOpen (prefixes []) := by
+    simp [branchOpen_iff, branchClosed_iff, empty_no_formula]
+  refine ⟨(isTableau_iff _ _ _).2 ⟨[], by simp, fun _ ↦ by simp, .refl⟩, ?_, ?_⟩
+  · intro hc
+    exact (branchOpen_iff _ _).1 ho ((closed_iff _).1 hc _ hb)
+  · apply (maximal_iff _ _).2
+    intro path _
+    exact Or.inr ((branchMaximal_iff _ _ _).2 fun F _ hF _ ↦ (empty_no_formula path F hF).elim)
 
 -- The alpha expansion of ¬(p → p) adds first p and then ¬p, with no sibling.
 private abbrev beforeAlpha : Tree Bool := ⟨{([false], A)}, ∅⟩
 private abbrev afterAlpha : Tree Bool :=
   ⟨{([false], A), ([false, false], P), ([false, false, false], .neg P)}, {([false], A)}⟩
 
-private theorem singletonSeed : (𝒯).seed [A] = beforeAlpha := by
+private theorem singletonSeed : Tree.seed [A] = beforeAlpha := by
   apply Tree.ext
   · ext ⟨p, F⟩
     rw [mem_seed_labels]
@@ -73,7 +88,7 @@ private theorem singletonSeed : (𝒯).seed [A] = beforeAlpha := by
   · exact seed_expansions _
 
 private theorem alphaStep : (𝒯).Step beforeAlpha afterAlpha := by
-  apply (step_iff _ _).2
+  apply (step_iff _ _ _).2
   refine ⟨[false], A, .alpha P (.neg P), ?_, ?_, ?_, ?_⟩
   · simp [Tree.isLeaf_iff, Tree.isNode_iff]
   · exact (Tree.hasOn_iff _ _ _).2 ⟨[false], List.prefix_refl _, by simp⟩
@@ -84,7 +99,7 @@ private theorem alphaStep : (𝒯).Step beforeAlpha afterAlpha := by
       tauto
     · simp
 
-private theorem alphaClosure : (𝒯).Closed afterAlpha := by
+private theorem alphaClosure : afterAlpha.Closed := by
   apply (closed_iff _).2
   intro path hpath
   rcases (isBranch_iff _ _).1 hpath with ⟨p, hp, rfl⟩ | ⟨b, hb, _⟩
@@ -109,22 +124,22 @@ private theorem alphaClosure : (𝒯).Closed afterAlpha := by
 
 -- Use the public tableau API after independently verifying the closing branch.
 example : (𝒯).IsProof (.imp P P) afterAlpha := by
-  apply (isProof_iff _ _).2
-  refine ⟨(isTableau_iff _ _).2 ⟨[A], by simp, fun F ↦ by simp, ?_⟩, alphaClosure⟩
+  apply (isProof_iff _ _ _).2
+  refine ⟨(isTableau_iff _ _ _).2 ⟨[A], by simp, fun F ↦ by simp, ?_⟩, alphaClosure⟩
   rw [singletonSeed]
   exact Relation.ReflTransGen.single alphaStep
 
 example : (𝒯).Maximal afterAlpha := by
-  exact (maximal_iff _).2 fun path hb ↦ Or.inl ((closed_iff _).1 alphaClosure path hb)
+  exact (maximal_iff _ _).2 fun path hb ↦ Or.inl ((closed_iff _).1 alphaClosure path hb)
 
 -- Falsum closes the branch without a complementary pair.
-example : (𝒯).BranchClosed (⟨{([false], .bot)}, ∅⟩ : Tree Bool) (prefixes [false]) := by
+example : (⟨{([false], .bot)}, ∅⟩ : Tree Bool).BranchClosed (prefixes [false]) := by
   apply (branchClosed_iff _ _).2
   exact Or.inl ((Tree.hasOn_iff _ _ _).2 ⟨[false], List.prefix_refl _, by simp⟩)
 
 -- The same set admits either order of its initial path. The first formula has address [false].
-example : (𝒯).IsTableau {P, Q} ((𝒯).seed [Q, P]) ∧ ([false], Q) ∈ ((𝒯).seed [Q, P]).labels := by
-  exact ⟨(isTableau_iff _ _).2 ⟨[Q, P], by simp, fun F ↦ by simp [or_comm], .refl⟩,
+example : (𝒯).IsTableau {P, Q} (Tree.seed [Q, P]) ∧ ([false], Q) ∈ (Tree.seed [Q, P]).labels := by
+  exact ⟨(isTableau_iff _ _ _).2 ⟨[Q, P], by simp, fun F ↦ by simp [or_comm], .refl⟩,
     (mem_seed_labels _ _ _).2 ⟨0, rfl, rfl⟩⟩
 
 -- A conclusion already on the path does not count as applying the rule.
@@ -134,7 +149,7 @@ example : ¬ (𝒯).BranchMaximal unexpanded (prefixes [false, false]) := by
   intro h
   have hN := (Tree.hasOn_iff unexpanded (prefixes [false, false]) N).2
     ⟨[false], by decide, by simp⟩
-  obtain ⟨_, _, hrecord⟩ := (branchMaximal_iff _ _).1 h N (.unary .top) hN (by simp [rule_some_iff])
+  obtain ⟨_, _, hrecord⟩ := (branchMaximal_iff _ _ _).1 h N (.unary .top) hN (by simp [rule_some_iff])
   exact hrecord
 
 -- A beta rule acts at a leaf even when its premise is an ancestor, and adds siblings.
@@ -144,7 +159,7 @@ private abbrev afterBeta : Tree Bool :=
     {([false, false], .or P Q)}⟩
 
 example : (𝒯).Step beforeBeta afterBeta := by
-  apply (step_iff _ _).2
+  apply (step_iff _ _ _).2
   refine ⟨[false, false], .or P Q, .beta P Q, ?_, ?_, by simp [rule_some_iff], ?_⟩
   · simp [Tree.isLeaf_iff, Tree.isNode_iff]
   · exact (Tree.hasOn_iff _ _ _).2 ⟨[false], by decide, by simp⟩
@@ -162,7 +177,7 @@ private abbrev splitRecords : Tree Bool :=
     {([false, false], .or P Q), ([false, false, false], N), ([false, false, true], N)}⟩
 
 private theorem branch_linear (T : Tree Bool) (path : Set (List Bool))
-    (hb : (𝒯).IsBranch T path) {p q : List Bool} (hp : p ∈ path) (hq : q ∈ path) :
+    (hb : T.IsBranch path) {p q : List Bool} (hp : p ∈ path) (hq : q ∈ path) :
     p <+: q ∨ q <+: p := by
   rcases (isBranch_iff _ _).1 hb with ⟨k, _, rfl⟩ | ⟨b, _, rfl⟩
   · exact List.prefix_or_prefix_of_prefix hp hq
@@ -173,7 +188,7 @@ private theorem branch_linear (T : Tree Bool) (path : Set (List Bool))
       List.prefix_iff_getElem.2 ⟨by simpa using h, fun k _ ↦ by simp [List.getElem_ofFn]⟩
     exact (le_total n m).imp hprefix hprefix
 
-example : (𝒯).Strict splitRecords := by
+example : splitRecords.Strict := by
   apply (strict_iff _).2
   intro path hb F p q hp hq hep heq
   have hcmp := branch_linear _ _ hb hp hq
@@ -194,9 +209,9 @@ private def chainStage (n : ℕ) : Tree Bool where
   expansions := {q | ∃ i < n, q = (line (i + 1), N)}
 
 private theorem chainStart : (𝒯).IsTableau {N} (chainStage 0) := by
-  apply (isTableau_iff _ _).2
+  apply (isTableau_iff _ _ _).2
   refine ⟨[N], by simp, fun F ↦ by simp, ?_⟩
-  have hs : (𝒯).seed [N] = chainStage 0 := by
+  have hs : Tree.seed [N] = chainStage 0 := by
     apply Tree.ext
     · ext ⟨p, F⟩
       rw [mem_seed_labels]
@@ -215,7 +230,7 @@ private theorem chainStart : (𝒯).IsTableau {N} (chainStage 0) := by
   rw [hs]
 
 private theorem chainStep (n : ℕ) : (𝒯).Step (chainStage n) (chainStage (n + 1)) := by
-  apply (step_iff _ _).2
+  apply (step_iff _ _ _).2
   refine ⟨line (n + 1), N, .unary .top, ?_, ?_, by simp [rule_some_iff], ?_⟩
   · rw [Tree.isLeaf_iff]
     have hchild (b : Bool) : ¬ (chainStage n).IsNode (line (n + 1) ++ [b]) := by
@@ -261,7 +276,7 @@ private theorem chainStep (n : ℕ) : (𝒯).Step (chainStage n) (chainStage (n 
         · exact ⟨n, Nat.lt_succ_self n, h⟩
         · exact ⟨i, Nat.lt_succ_of_lt hi, h⟩
 
-private theorem chainBranch : (𝒯).IsBranch ((𝒯).limit chainStage) (Set.range line) := by
+private theorem chainBranch : (Tree.limit chainStage).IsBranch (Set.range line) := by
   apply (isBranch_iff _ _).2
   refine Or.inr ⟨fun _ ↦ false, ?_, ?_⟩
   · intro n
@@ -277,9 +292,9 @@ private theorem chainBranch : (𝒯).IsBranch ((𝒯).limit chainStage) (Set.ran
           ⟨n, Nat.lt_succ_self n, rfl⟩⟩⟩
   · simp [List.ofFn_const]
 
-example : (𝒯).IsLimit {N} ((𝒯).limit chainStage) ∧
-    (𝒯).IsBranch ((𝒯).limit chainStage) (Set.range line) ∧ ¬ (𝒯).Strict ((𝒯).limit chainStage) := by
-  refine ⟨(isLimit_iff _ _).2 ⟨chainStage, chainStart, chainStep, rfl⟩, chainBranch, ?_⟩
+example : (𝒯).IsLimit {N} (Tree.limit chainStage) ∧
+    (Tree.limit chainStage).IsBranch (Set.range line) ∧ ¬ (Tree.limit chainStage).Strict := by
+  refine ⟨(isLimit_iff _ _ _).2 ⟨chainStage, chainStart, chainStep, rfl⟩, chainBranch, ?_⟩
   intro h
   have h₁ := (mem_limit_expansions chainStage (line 1) N).2 ⟨1, 0, by decide, rfl⟩
   have h₂ := (mem_limit_expansions chainStage (line 2) N).2 ⟨2, 1, by decide, rfl⟩
