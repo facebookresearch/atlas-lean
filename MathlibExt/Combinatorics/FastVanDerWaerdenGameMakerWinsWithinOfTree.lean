@@ -79,6 +79,16 @@ private theorem one_le_abs_of_isInt_ne_zero (q : ℚ) (k : ℤ) (hk : q = (k : �
   rw [he]
   exact_mod_cast h1
 
+private theorem isRatCopy_image_scale (A C : Finset ℚ) (u r : ℚ) (hu : 0 < u)
+    (h : IsRatCopy A C) : IsRatCopy A (C.image fun v => u * (v - r)) := by
+  obtain ⟨a, b, ha, hCeq⟩ := h
+  refine ⟨u * a, u * (b - r), mul_pos hu ha, ?_⟩
+  rw [hCeq, image_image]
+  congr 1
+  funext x
+  simp only [Function.comp_apply]
+  ring
+
 open scoped Classical in
 private theorem makerWinsWithin_of_tree_of_allDegree (S : Finset ℕ) (p : ℕ) (r : ℚ)
     (N : Finset (List ℚ)) (hroot : [r] ∈ N) (hstart : ∀ l ∈ N, [r] <+: l)
@@ -329,24 +339,24 @@ private theorem makerWinsWithin_of_tree_of_allDegree (S : Finset ℕ) (p : ℕ) 
       have hxB : x ∉ B := Finset.disjoint_left.mp (disjoint_comm.mp hDB) hxEf
       refine Or.inr ⟨x, hxM, hxB, ?_⟩
       intro y hyx hyM hyB
+      have hM' : ∀ v ∈ l.toFinset, f v ∈ insert x M := by
+        intro v hv
+        have hmem : v ∈ l := List.mem_toFinset.mp hv
+        have hdecomp := hdrop l hlnil
+        rw [← hdecomp] at hmem
+        have hmem2 := List.mem_append.mp hmem
+        cases hmem2 with
+        | inl hdropMem =>
+          have hvDrop : v ∈ l.dropLast.toFinset := List.mem_toFinset.mpr hdropMem
+          have hfvM := hM v hvDrop
+          exact mem_insert_of_mem hfvM
+        | inr hlastMem =>
+          have hveq : v = l.getLastD 0 := by
+            simpa using hlastMem
+          rw [hveq]
+          simp only [hx, mem_insert_self]
       by_cases hleaf : ∀ x, l ++ [x] ∉ N
-      · have hM' : ∀ v ∈ l.toFinset, f v ∈ insert x M := by
-          intro v hv
-          have hmem : v ∈ l := List.mem_toFinset.mp hv
-          have hdecomp := hdrop l hlnil
-          rw [← hdecomp] at hmem
-          have hmem2 := List.mem_append.mp hmem
-          cases hmem2 with
-          | inl hdropMem =>
-            have hvDrop : v ∈ l.dropLast.toFinset := List.mem_toFinset.mpr hdropMem
-            have hfvM := hM v hvDrop
-            exact mem_insert_of_mem hfvM
-          | inr hlastMem =>
-            have hveq : v = l.getLastD 0 := by
-              simpa using hlastMem
-            rw [hveq]
-            simp only [hx, mem_insert_self]
-        have hCC := hLeafCopy l hlN hleaf (insert x M) hM'
+      · have hCC := hLeafCopy l hlN hleaf (insert x M) hM'
         exact makerWinsWithin_of_containsCopy S k' _ _ hCC
       · have hex : ∃ x, l ++ [x] ∈ N := by
           by_contra h
@@ -385,12 +395,6 @@ private theorem makerWinsWithin_of_tree_of_allDegree (S : Finset ℕ) (p : ℕ) 
           have hveq : v1 = v2 := hfinj v1 hv1V v2 hv2V hfeq
           subst hveq
           exact Finset.disjoint_left.mp hdisjE hv1 hv2
-        have hchoice : y ∉ Ef c1 ∨ y ∉ Ef c2 := by
-          by_contra h
-          push Not at h
-          obtain ⟨h1, h2⟩ := h
-          have hmem := Finset.disjoint_left.mp hdisjEf h1 h2
-          exact hmem
         have hdropChild : ∀ c : List ℚ, l <+: c → c.length = l.length + 1 →
             c.dropLast = l := by
           intro c hlc hlen
@@ -430,61 +434,30 @@ private theorem makerWinsWithin_of_tree_of_allDegree (S : Finset ℕ) (p : ℕ) 
             exact Nat.min_le_right _ _
           rw [heqLL, hlen] at hlenLE
           omega
-        have hM'l : ∀ v ∈ l.toFinset, f v ∈ insert x M := by
-          intro v hv
-          have hmem : v ∈ l := List.mem_toFinset.mp hv
-          have hdecomp := hdrop l hlnil
-          rw [← hdecomp] at hmem
-          have hmem2 := List.mem_append.mp hmem
-          cases hmem2 with
-          | inl hdropMem =>
-            have hvDrop : v ∈ l.dropLast.toFinset := List.mem_toFinset.mpr hdropMem
-            have hfvM := hM v hvDrop
-            exact mem_insert_of_mem hfvM
-          | inr hlastMem =>
-            have hveq : v = l.getLastD 0 := by
-              simpa using hlastMem
-            rw [hveq]
-            simp only [hx, mem_insert_self]
-        cases hchoice with
-        | inl hy1 =>
-          have hlenC1 : c1.length ≤ p := hheight.1 c1 hc1N
-          have hk'c1 : k' = p - c1.length + 1 := by omega
-          have hdrop1 := hdropChild c1 hlc1 hlen1
-          have hMc1 : ∀ v ∈ c1.dropLast.toFinset, f v ∈ insert x M := by
-            rw [hdrop1]
-            exact hM'l
-          have hEfSub1 : Ef c1 ⊆ Ef l := by
-            simp only [hEf]
-            apply Finset.image_subset_image
-            exact hEsub l c1 hlc1
-          have hDMc1 : Disjoint M (Ef c1) := Disjoint.mono_right hEfSub1 hDM
-          have hx1 : x ∉ Ef c1 := hxEfC c1 hc1N hlc1 hlen1
-          have hDM'1 : Disjoint (insert x M) (Ef c1) :=
-            Finset.disjoint_insert_left.mpr ⟨hx1, hDMc1⟩
-          have hDBc1 : Disjoint B (Ef c1) := Disjoint.mono_right hEfSub1 hDB
-          have hDB'1 : Disjoint (insert y B) (Ef c1) :=
-            Finset.disjoint_insert_left.mpr ⟨hy1, hDBc1⟩
-          exact ih c1 (insert x M) (insert y B) hc1N hk'c1 hMc1 hDM'1 hDB'1
-        | inr hy2 =>
-          have hlenC2 : c2.length ≤ p := hheight.1 c2 hc2N
-          have hk'c2 : k' = p - c2.length + 1 := by omega
-          have hdrop2 := hdropChild c2 hlc2 hlen2
-          have hMc2 : ∀ v ∈ c2.dropLast.toFinset, f v ∈ insert x M := by
-            rw [hdrop2]
-            exact hM'l
-          have hEfSub2 : Ef c2 ⊆ Ef l := by
-            simp only [hEf]
-            apply Finset.image_subset_image
-            exact hEsub l c2 hlc2
-          have hDMc2 : Disjoint M (Ef c2) := Disjoint.mono_right hEfSub2 hDM
-          have hx2 : x ∉ Ef c2 := hxEfC c2 hc2N hlc2 hlen2
-          have hDM'2 : Disjoint (insert x M) (Ef c2) :=
-            Finset.disjoint_insert_left.mpr ⟨hx2, hDMc2⟩
-          have hDBc2 : Disjoint B (Ef c2) := Disjoint.mono_right hEfSub2 hDB
-          have hDB'2 : Disjoint (insert y B) (Ef c2) :=
-            Finset.disjoint_insert_left.mpr ⟨hy2, hDBc2⟩
-          exact ih c2 (insert x M) (insert y B) hc2N hk'c2 hMc2 hDM'2 hDB'2
+        obtain ⟨c, hcN, hlc, hlenEq, hy⟩ : ∃ c ∈ N, l <+: c ∧ c.length = l.length + 1 ∧
+            y ∉ Ef c := by
+          by_cases hy1 : y ∈ Ef c1
+          · have hy2 : y ∉ Ef c2 := fun h2 => Finset.disjoint_left.mp hdisjEf hy1 h2
+            exact ⟨c2, hc2N, hlc2, hlen2, hy2⟩
+          · exact ⟨c1, hc1N, hlc1, hlen1, hy1⟩
+        have hlenC : c.length ≤ p := hheight.1 c hcN
+        have hk'c : k' = p - c.length + 1 := by omega
+        have hdropc := hdropChild c hlc hlenEq
+        have hMc : ∀ v ∈ c.dropLast.toFinset, f v ∈ insert x M := by
+          rw [hdropc]
+          exact hM'
+        have hEfSub : Ef c ⊆ Ef l := by
+          simp only [hEf]
+          apply Finset.image_subset_image
+          exact hEsub l c hlc
+        have hDMc : Disjoint M (Ef c) := Disjoint.mono_right hEfSub hDM
+        have hxc : x ∉ Ef c := hxEfC c hcN hlc hlenEq
+        have hDM' : Disjoint (insert x M) (Ef c) :=
+          Finset.disjoint_insert_left.mpr ⟨hxc, hDMc⟩
+        have hDBc : Disjoint B (Ef c) := Disjoint.mono_right hEfSub hDB
+        have hDB' : Disjoint (insert y B) (Ef c) :=
+          Finset.disjoint_insert_left.mpr ⟨hy, hDBc⟩
+        exact ih c (insert x M) (insert y B) hcN hk'c hMc hDM' hDB'
   have hk0 : p = p - [r].length + 1 := by
     simp
     omega
@@ -528,15 +501,38 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
       intro l hl he
       obtain ⟨t, ht⟩ := hstart l hl
       simp [he] at ht
-    have hx0ne : x0 ≠ r := by
-      intro he
-      rw [he] at hx0
-      have h1 : ([r] ++ [r]).getLast? = [r].getLast? := by simp
-      have heq := hdistinct _ hx0 _ hroot h1
+    have hchildNe : ∀ v : ℚ, [r, v] ∈ N → v ≠ r := by
+      intro v hv he
+      rw [he] at hv
+      have h1 : ([r, r].getLast?) = [r].getLast? := by simp
+      have heq := hdistinct _ hv _ hroot h1
       have hlenEq := congrArg List.length heq
-      have hlen1 : ([r] ++ [r]).length = 2 := by simp
-      have hlen2 : ([r] : List ℚ).length = 1 := by simp
-      omega
+      simp at hlenEq
+    have hx0ne : x0 ≠ r := by
+      have heq : [r] ++ [x0] = [r, x0] := rfl
+      have hmem : [r, x0] ∈ N := heq ▸ hx0
+      exact hchildNe x0 hmem
+    have hdecomp : ∀ l ∈ N, 2 ≤ l.length → ∃ v t, l = [r, v] ++ t ∧ [r, v] ∈ N := by
+      intro l hlN hlen
+      obtain ⟨tl, htl⟩ := hstart l hlN
+      have hlenTl : 1 ≤ tl.length := by
+        have h1 : l.length = 1 + tl.length := by
+          have h2 : l = [(r : ℚ)] ++ tl := htl.symm
+          calc l.length = ([(r : ℚ)] ++ tl).length := by rw [h2]
+            _ = 1 + tl.length := by simp; omega
+        omega
+      have htlne : tl ≠ [] := by
+        intro he
+        have h1 : tl.length = 0 := by simp [he]
+        omega
+      obtain ⟨v1, tl', rfl⟩ := List.exists_cons_of_ne_nil htlne
+      have hl_eq : l = [r, v1] ++ tl' := by
+        have h1 : l = [(r : ℚ)] ++ (v1 :: tl') := htl.symm
+        simpa [List.append_assoc] using h1
+      have hrv1N : [r, v1] ∈ N := by
+        apply hprefix l hlN [r, v1] _ (by simp)
+        exact ⟨tl', hl_eq.symm⟩
+      exact ⟨v1, tl', hl_eq, hrv1N⟩
     set V0 : Finset ℚ := N.biUnion (fun l => l.toFinset) with hV0
     have hmemV0 : ∀ l ∈ N, ∀ v ∈ l.toFinset, v ∈ V0 := by
       intro l hl v hv
@@ -610,220 +606,169 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
         rw [habs]
         exact lt_of_le_of_lt hleM hK
       linarith only [hgeK, hlt]
-    set f1 : ℚ → ℚ := fun v => v - r with hf1
-    set f2 : ℚ → ℚ := fun v => (K : ℚ) * (v - r) with hf2
-    have hf1inj : Function.Injective f1 := by
-      intro a b h
-      simpa [hf1] using h
-    have hf2inj : Function.Injective f2 := by
-      intro a b h
-      simp only [hf2] at h
-      have hKne : (K : ℚ) ≠ 0 := ne_of_gt hKposQ
-      have hsub : a - r = b - r := mul_left_cancel₀ hKne h
+    set g : ℚ → ℚ → ℚ := fun u v => u * (v - r) with hg
+    have hginj : ∀ u : ℚ, u ≠ 0 → Function.Injective (g u) := by
+      intro u hu a b h
+      simp only [hg] at h
+      have hsub : a - r = b - r := mul_left_cancel₀ hu h
       linarith only [hsub]
-    have hf1r : f1 r = 0 := by simp [hf1]
-    have hf2r : f2 r = 0 := by simp [hf2]
-    set N1 : Finset (List ℚ) := N.image (fun l => l.map f1) with hN1
-    set N2 : Finset (List ℚ) := N.image (fun l => l.map f2) with hN2
-    set N' : Finset (List ℚ) := N1 ∪ N2 with hN'
+    have hgr : ∀ u : ℚ, g u r = 0 := by
+      intro u
+      simp [hg]
+    have hpos : ∀ u : ℚ, u = 1 ∨ u = (K : ℚ) → 0 < u := by
+      intro u hu
+      obtain (rfl | rfl) := hu
+      · exact one_pos
+      · exact hKposQ
+    have hginjAdm : ∀ u : ℚ, u = 1 ∨ u = (K : ℚ) → Function.Injective (g u) := by
+      intro u hu
+      exact hginj u (ne_of_gt (hpos u hu))
+    set N' : Finset (List ℚ) :=
+      (N.image fun l => l.map (g 1)) ∪ (N.image fun l => l.map (g (K : ℚ))) with hN'
+    have hmemN' : ∀ l ∈ N, ∀ u : ℚ, u = 1 ∨ u = (K : ℚ) → l.map (g u) ∈ N' := by
+      intro l hl u hu
+      simp only [hN', mem_union, mem_image]
+      cases hu with
+      | inl h =>
+        left
+        exact ⟨l, hl, by rw [h]⟩
+      | inr h =>
+        right
+        exact ⟨l, hl, by rw [h]⟩
+    have helimN' : ∀ l' ∈ N', ∃ l ∈ N, ∃ u : ℚ, (u = 1 ∨ u = (K : ℚ)) ∧ l' = l.map (g u) := by
+      intro l' hl'
+      simp only [hN', mem_union, mem_image] at hl'
+      cases hl' with
+      | inl h =>
+        obtain ⟨l, hlN, rfl⟩ := h
+        exact ⟨l, hlN, 1, Or.inl rfl, rfl⟩
+      | inr h =>
+        obtain ⟨l, hlN, rfl⟩ := h
+        exact ⟨l, hlN, (K : ℚ), Or.inr rfl, rfl⟩
+    have hseparate : ∀ u w : ℚ, (u = 1 ∨ u = (K : ℚ)) → (w = 1 ∨ w = (K : ℚ)) →
+        u ≠ w → ∀ v ∈ V0, ∀ v' ∈ V0, g u v = g w v' → v = r ∧ v' = r := by
+      intro u w hu hw hne v hv v' hv' heq
+      simp only [hg] at heq
+      cases hu with
+      | inl hu1 =>
+        cases hw with
+        | inl hw1 =>
+          have hcontra : u = w := hu1.trans hw1.symm
+          exact (hne hcontra).elim
+        | inr hw1 =>
+          subst hu1
+          subst hw1
+          have heqV : (K : ℚ) * (v' - r) = v - r := by
+            have h := heq.symm
+            rwa [one_mul] at h
+          have hv'r : v' = r := hdisjV _ hv' _ hv heqV
+          rw [hv'r, sub_self, mul_zero] at heqV
+          have hvr : v = r := by linarith only [heqV]
+          exact ⟨hvr, hv'r⟩
+      | inr hu1 =>
+        cases hw with
+        | inl hw1 =>
+          subst hu1
+          subst hw1
+          have heqV : (K : ℚ) * (v - r) = v' - r := by
+            have h := heq
+            rwa [one_mul] at h
+          have hvr : v = r := hdisjV _ hv _ hv' heqV
+          rw [hvr, sub_self, mul_zero] at heqV
+          have hv'r : v' = r := by linarith only [heqV]
+          exact ⟨hvr, hv'r⟩
+        | inr hw1 =>
+          have hcontra : u = w := hu1.trans hw1.symm
+          exact (hne hcontra).elim
     have hroot' : [(0 : ℚ)] ∈ N' := by
-      simp only [hN', mem_union, hN1, hN2, mem_image]
-      left
-      refine ⟨[r], hroot, ?_⟩
-      simp [hf1r]
+      have hmem := hmemN' [r] hroot 1 (Or.inl rfl)
+      simpa [hgr 1] using hmem
     have hstart' : ∀ l' ∈ N', [(0 : ℚ)] <+: l' := by
       intro l' hl'
-      simp only [hN', mem_union, hN1, hN2, mem_image] at hl'
-      cases hl' with
-      | inl h1 =>
-        obtain ⟨l, hlN, rfl⟩ := h1
-        have hpre := hstart l hlN
-        have hmap := hpre.map f1
-        have hsingleton : ([r].map f1) = [(0 : ℚ)] := by simp [hf1r]
-        rw [hsingleton] at hmap
-        exact hmap
-      | inr h2 =>
-        obtain ⟨l, hlN, rfl⟩ := h2
-        have hpre := hstart l hlN
-        have hmap := hpre.map f2
-        have hsingleton : ([r].map f2) = [(0 : ℚ)] := by simp [hf2r]
-        rw [hsingleton] at hmap
-        exact hmap
+      obtain ⟨l, hlN, u, hu, rfl⟩ := helimN' l' hl'
+      have hpre := hstart l hlN
+      have hmap := hpre.map (g u)
+      have hsingleton : ([r].map (g u)) = [(0 : ℚ)] := by simp [hgr u]
+      rw [hsingleton] at hmap
+      exact hmap
     have hheight' : (∀ l' ∈ N', l'.length ≤ p) ∧ ∃ l' ∈ N', l'.length = p := by
       constructor
       · intro l' hl'
-        simp only [hN', mem_union, hN1, hN2, mem_image] at hl'
-        cases hl' with
-        | inl h1 =>
-          obtain ⟨l, hlN, rfl⟩ := h1
-          simp only [List.length_map]
-          exact hheight.1 l hlN
-        | inr h2 =>
-          obtain ⟨l, hlN, rfl⟩ := h2
-          simp only [List.length_map]
-          exact hheight.1 l hlN
+        obtain ⟨l, hlN, u, hu, rfl⟩ := helimN' l' hl'
+        simp only [List.length_map]
+        exact hheight.1 l hlN
       · obtain ⟨l, hlN, hlen⟩ := hheight.2
-        refine ⟨l.map f1, ?_, ?_⟩
-        · simp only [hN', mem_union, hN1, mem_image]
-          left
-          exact ⟨l, hlN, rfl⟩
+        refine ⟨l.map (g 1), ?_, ?_⟩
+        · exact hmemN' l hlN 1 (Or.inl rfl)
         · simp only [List.length_map]
           exact hlen
-    have hdistinct' : ∀ l₁' ∈ N', ∀ l₂' ∈ N', l₁'.getLast? = l₂'.getLast? → l₁' = l₂' := by
-      intro l₁' hl₁' l₂' hl₂' heq
-      simp only [hN', mem_union, hN1, hN2, mem_image] at hl₁' hl₂'
-      cases hl₁' with
-      | inl h1 =>
-        cases hl₂' with
-        | inl h2 =>
-          obtain ⟨l₁, hl₁N, rfl⟩ := h1
-          obtain ⟨l₂, hl₂N, rfl⟩ := h2
-          simp only [List.getLast?_map] at heq
-          have hinj := Option.map_injective hf1inj
-          have heq2 := hinj heq
-          have heq3 := hdistinct l₁ hl₁N l₂ hl₂N heq2
-          rw [heq3]
-        | inr h2 =>
-          obtain ⟨l₁, hl₁N, rfl⟩ := h1
-          obtain ⟨l₂, hl₂N, rfl⟩ := h2
-          have hn1 := hne l₁ hl₁N
-          have hn2 := hne l₂ hl₂N
-          simp only [List.getLast?_map] at heq
-          have e1 := List.getLast?_eq_some_getLast hn1
-          have e2 := List.getLast?_eq_some_getLast hn2
-          rw [e1, e2] at heq
-          simp only [Option.map_some] at heq
-          have hfeq : f1 (l₁.getLast hn1) = f2 (l₂.getLast hn2) := Option.some_inj.mp heq
-          have hv1V : l₁.getLast hn1 ∈ V0 :=
-            hmemV0 l₁ hl₁N _ (List.mem_toFinset.mpr (List.getLast_mem hn1))
-          have hv2V : l₂.getLast hn2 ∈ V0 :=
-            hmemV0 l₂ hl₂N _ (List.mem_toFinset.mpr (List.getLast_mem hn2))
-          have heqV : (K : ℚ) * (l₂.getLast hn2 - r) = l₁.getLast hn1 - r := by
-            have h1 : f1 (l₁.getLast hn1) = l₁.getLast hn1 - r := rfl
-            have h2 : f2 (l₂.getLast hn2) = (K : ℚ) * (l₂.getLast hn2 - r) := rfl
-            rw [h1, h2] at hfeq
-            exact hfeq.symm
-          have hv2r : l₂.getLast hn2 = r := hdisjV _ hv2V _ hv1V heqV
-          have hv1r : l₁.getLast hn1 = r := by
-            have h0 : f1 (l₁.getLast hn1) = 0 := by
-              rw [hfeq, hv2r]
-              simp [hf2r]
-            have h1 : l₁.getLast hn1 - r = 0 := by simpa [hf1] using h0
-            linarith only [h1]
-          have hl1eq : l₁ = [r] := by
-            have h1 : l₁.getLast? = [r].getLast? := by
-              rw [e1, hv1r]
-              simp
-            exact hdistinct l₁ hl₁N [r] hroot h1
-          have hl2eq : l₂ = [r] := by
-            have h1 : l₂.getLast? = [r].getLast? := by
-              rw [e2, hv2r]
-              simp
-            exact hdistinct l₂ hl₂N [r] hroot h1
-          rw [hl1eq, hl2eq]
-          simp [hf1r, hf2r]
-      | inr h1 =>
-        cases hl₂' with
-        | inl h2 =>
-          obtain ⟨l₁, hl₁N, rfl⟩ := h1
-          obtain ⟨l₂, hl₂N, rfl⟩ := h2
-          have hn1 := hne l₁ hl₁N
-          have hn2 := hne l₂ hl₂N
-          simp only [List.getLast?_map] at heq
-          have e1 := List.getLast?_eq_some_getLast hn1
-          have e2 := List.getLast?_eq_some_getLast hn2
-          rw [e1, e2] at heq
-          simp only [Option.map_some] at heq
-          have hfeq : f2 (l₁.getLast hn1) = f1 (l₂.getLast hn2) := Option.some_inj.mp heq
-          have hv1V : l₁.getLast hn1 ∈ V0 :=
-            hmemV0 l₁ hl₁N _ (List.mem_toFinset.mpr (List.getLast_mem hn1))
-          have hv2V : l₂.getLast hn2 ∈ V0 :=
-            hmemV0 l₂ hl₂N _ (List.mem_toFinset.mpr (List.getLast_mem hn2))
-          have heqV : (K : ℚ) * (l₁.getLast hn1 - r) = l₂.getLast hn2 - r := by
-            have h1 : f2 (l₁.getLast hn1) = (K : ℚ) * (l₁.getLast hn1 - r) := rfl
-            have h2 : f1 (l₂.getLast hn2) = l₂.getLast hn2 - r := rfl
-            rw [h1, h2] at hfeq
-            exact hfeq
-          have hv1r : l₁.getLast hn1 = r := hdisjV _ hv1V _ hv2V heqV
-          have hv2r : l₂.getLast hn2 = r := by
-            have h0 : f1 (l₂.getLast hn2) = 0 := by
-              rw [← hfeq, hv1r]
-              simp [hf2r]
-            have h1 : l₂.getLast hn2 - r = 0 := by simpa [hf1] using h0
-            linarith only [h1]
-          have hl1eq : l₁ = [r] := by
-            have h1 : l₁.getLast? = [r].getLast? := by
-              rw [e1, hv1r]
-              simp
-            exact hdistinct l₁ hl₁N [r] hroot h1
-          have hl2eq : l₂ = [r] := by
-            have h1 : l₂.getLast? = [r].getLast? := by
-              rw [e2, hv2r]
-              simp
-            exact hdistinct l₂ hl₂N [r] hroot h1
-          rw [hl1eq, hl2eq]
-          simp [hf1r, hf2r]
-        | inr h2 =>
-          obtain ⟨l₁, hl₁N, rfl⟩ := h1
-          obtain ⟨l₂, hl₂N, rfl⟩ := h2
-          simp only [List.getLast?_map] at heq
-          have hinj := Option.map_injective hf2inj
-          have heq2 := hinj heq
-          have heq3 := hdistinct l₁ hl₁N l₂ hl₂N heq2
-          rw [heq3]
+    have hdistinct' : ∀ l1' ∈ N', ∀ l2' ∈ N', l1'.getLast? = l2'.getLast? → l1' = l2' := by
+      intro l1' hl1' l2' hl2' heq
+      obtain ⟨l1, hl1N, u, hu, rfl⟩ := helimN' l1' hl1'
+      obtain ⟨l2, hl2N, w, hw, rfl⟩ := helimN' l2' hl2'
+      by_cases hsame : u = w
+      · rw [hsame] at heq
+        simp only [List.getLast?_map] at heq
+        have hinj := Option.map_injective (hginjAdm w hw)
+        have heq2 := hinj heq
+        have heq3 := hdistinct l1 hl1N l2 hl2N heq2
+        rw [heq3, hsame]
+      · have hn1 := hne l1 hl1N
+        have hn2 := hne l2 hl2N
+        simp only [List.getLast?_map] at heq
+        have e1 := List.getLast?_eq_some_getLast hn1
+        have e2 := List.getLast?_eq_some_getLast hn2
+        rw [e1, e2] at heq
+        simp only [Option.map_some] at heq
+        have hfeq : g u (l1.getLast hn1) = g w (l2.getLast hn2) := Option.some_inj.mp heq
+        have hv1V : l1.getLast hn1 ∈ V0 :=
+          hmemV0 l1 hl1N _ (List.mem_toFinset.mpr (List.getLast_mem hn1))
+        have hv2V : l2.getLast hn2 ∈ V0 :=
+          hmemV0 l2 hl2N _ (List.mem_toFinset.mpr (List.getLast_mem hn2))
+        have hboth := hseparate u w hu hw hsame _ hv1V _ hv2V hfeq
+        obtain ⟨hv1r, hv2r⟩ := hboth
+        have hl1eq : l1 = [r] := by
+          have h1 : l1.getLast? = [r].getLast? := by
+            rw [e1, hv1r]
+            simp
+          exact hdistinct l1 hl1N [r] hroot h1
+        have hl2eq : l2 = [r] := by
+          have h1 : l2.getLast? = [r].getLast? := by
+            rw [e2, hv2r]
+            simp
+          exact hdistinct l2 hl2N [r] hroot h1
+        rw [hl1eq, hl2eq]
+        simp [hgr u, hgr w]
     have hcopy' : ∀ l' ∈ N', (∀ x, l' ++ [x] ∉ N') →
         ∃ C ⊆ l'.toFinset, IsRatCopy (S.image fun s : ℕ => (s : ℚ)) C := by
       intro l' hl' hleaf'
-      simp only [hN', mem_union, hN1, hN2, mem_image] at hl'
-      cases hl' with
-      | inl h1 =>
-        obtain ⟨l, hlN, rfl⟩ := h1
-        have hleaf : ∀ x, l ++ [x] ∉ N := by
-          intro x hx
-          have hmem : (l.map f1 ++ [f1 x]) ∈ N' := by
-            simp only [hN', mem_union, hN1, mem_image]
-            left
-            refine ⟨l ++ [x], hx, ?_⟩
-            simp
-          exact hleaf' (f1 x) hmem
-        obtain ⟨C, hCsub, a, b, ha, hCeq⟩ := hcopy l hlN hleaf
-        refine ⟨C.image f1, ?_, a, b - r, ha, ?_⟩
-        · intro v hv
-          simp only [mem_image] at hv
-          obtain ⟨c, hcC, rfl⟩ := hv
-          have hcL := hCsub hcC
-          have hcmem : c ∈ l := List.mem_toFinset.mp hcL
-          have hmapmem : f1 c ∈ l.map f1 := List.mem_map.mpr ⟨c, hcmem, rfl⟩
-          exact List.mem_toFinset.mpr hmapmem
-        · rw [hCeq, image_image]
-          congr 1
-          funext x
-          simp only [Function.comp_apply, hf1]
-          ring
-      | inr h2 =>
-        obtain ⟨l, hlN, rfl⟩ := h2
-        have hleaf : ∀ x, l ++ [x] ∉ N := by
-          intro x hx
-          have hmem : (l.map f2 ++ [f2 x]) ∈ N' := by
-            simp only [hN', mem_union, hN2, mem_image]
-            right
-            refine ⟨l ++ [x], hx, ?_⟩
-            simp
-          exact hleaf' (f2 x) hmem
-        obtain ⟨C, hCsub, a, b, ha, hCeq⟩ := hcopy l hlN hleaf
-        refine ⟨C.image f2, ?_, (K : ℚ) * a, (K : ℚ) * (b - r), mul_pos hKposQ ha, ?_⟩
-        · intro v hv
-          simp only [mem_image] at hv
-          obtain ⟨c, hcC, rfl⟩ := hv
-          have hcL := hCsub hcC
-          have hcmem : c ∈ l := List.mem_toFinset.mp hcL
-          have hmapmem : f2 c ∈ l.map f2 := List.mem_map.mpr ⟨c, hcmem, rfl⟩
-          exact List.mem_toFinset.mpr hmapmem
-        · rw [hCeq, image_image]
-          congr 1
-          funext x
-          simp only [Function.comp_apply, hf2]
-          ring
+      obtain ⟨l, hlN, u, hu, rfl⟩ := helimN' l' hl'
+      have hleaf : ∀ x, l ++ [x] ∉ N := by
+        intro x hx
+        have h1 := hmemN' (l ++ [x]) hx u hu
+        have heq : ((l ++ [x]).map (g u)) = l.map (g u) ++ [g u x] := by simp
+        have hmem : (l.map (g u) ++ [g u x]) ∈ N' := heq ▸ h1
+        exact hleaf' (g u x) hmem
+      obtain ⟨C, hCsub, a, b, ha, hCeq⟩ := hcopy l hlN hleaf
+      have hsub : C.image (g u) ⊆ (l.map (g u)).toFinset := by
+        intro v hv
+        simp only [mem_image] at hv
+        obtain ⟨c, hcC, rfl⟩ := hv
+        have hcL := hCsub hcC
+        have hcmem : c ∈ l := List.mem_toFinset.mp hcL
+        have hmapmem : g u c ∈ l.map (g u) := List.mem_map.mpr ⟨c, hcmem, rfl⟩
+        exact List.mem_toFinset.mpr hmapmem
+      have hposu := hpos u hu
+      have hbase : IsRatCopy (S.image fun s : ℕ => (s : ℚ)) C := ⟨a, b, ha, hCeq⟩
+      have hIsExplicit : IsRatCopy (S.image fun s : ℕ => (s : ℚ))
+          (C.image fun v => u * (v - r)) :=
+        isRatCopy_image_scale _ _ u r hposu hbase
+      have heqImg : C.image (g u) = C.image (fun v => u * (v - r)) := by
+        congr 1
+      have hcopyU : IsRatCopy (S.image fun s : ℕ => (s : ℚ)) (C.image (g u)) := by
+        rw [heqImg]
+        exact hIsExplicit
+      exact ⟨C.image (g u), hsub, hcopyU⟩
     have hdegAll' : ∀ l' ∈ N', (∃ x, l' ++ [x] ∈ N') →
         2 ≤ (N'.filter fun l'' => l' <+: l'' ∧ l''.length = l'.length + 1).card := by
       intro l' hl' hex'
@@ -833,43 +778,40 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
           have h2 : (2 : ℚ) ≤ (K : ℚ) := by exact_mod_cast hK2
           linarith only [h2]
         have hx0sub : x0 - r ≠ 0 := sub_ne_zero.mpr hx0ne
-        have hne12 : f1 x0 ≠ f2 x0 := by
-          simp only [hf1, hf2]
+        have hne12 : g 1 x0 ≠ g (K : ℚ) x0 := by
+          simp only [hg]
           intro he
-          have h1 : (K : ℚ) * (x0 - r) = 1 * (x0 - r) := by linarith only [he]
+          have h1 : (K : ℚ) * (x0 - r) = 1 * (x0 - r) := he.symm
           have h2 : (K : ℚ) = 1 := mul_right_cancel₀ hx0sub h1
           exact hKne1 h2
-        have hc1mem : ([(0 : ℚ), f1 x0]) ∈ N'.filter
+        have hrx0N : [r, x0] ∈ N := by
+          have heq : [r] ++ [x0] = [r, x0] := rfl
+          exact heq ▸ hx0
+        have heq1 : ([r, x0].map (g (1 : ℚ))) = [(0 : ℚ), g 1 x0] := by
+          simp [hgr 1]
+        have heqK : ([r, x0].map (g (K : ℚ))) = [(0 : ℚ), g (K : ℚ) x0] := by
+          simp [hgr (K : ℚ)]
+        have hc1mem : ([(0 : ℚ), g 1 x0]) ∈ N'.filter
             (fun l'' => [(0 : ℚ)] <+: l'' ∧ l''.length = [(0 : ℚ)].length + 1) := by
           simp only [mem_filter]
           constructor
-          · simp only [hN', mem_union, hN1, mem_image]
-            left
-            refine ⟨[r, x0], ?_, ?_⟩
-            · have heq : [r] ++ [x0] = [r, x0] := rfl
-              rw [← heq]
-              exact hx0
-            · simp [hf1r]
+          · rw [← heq1]
+            exact hmemN' [r, x0] hrx0N 1 (Or.inl rfl)
           · constructor
-            · exact ⟨[f1 x0], rfl⟩
+            · exact ⟨[g 1 x0], rfl⟩
             · simp
-        have hc2mem : ([(0 : ℚ), f2 x0]) ∈ N'.filter
+        have hc2mem : ([(0 : ℚ), g (K : ℚ) x0]) ∈ N'.filter
             (fun l'' => [(0 : ℚ)] <+: l'' ∧ l''.length = [(0 : ℚ)].length + 1) := by
           simp only [mem_filter]
           constructor
-          · simp only [hN', mem_union, hN2, mem_image]
-            right
-            refine ⟨[r, x0], ?_, ?_⟩
-            · have heq : [r] ++ [x0] = [r, x0] := rfl
-              rw [← heq]
-              exact hx0
-            · simp [hf2r]
+          · rw [← heqK]
+            exact hmemN' [r, x0] hrx0N (K : ℚ) (Or.inr rfl)
           · constructor
-            · exact ⟨[f2 x0], rfl⟩
+            · exact ⟨[g (K : ℚ) x0], rfl⟩
             · simp
-        have hneC : [(0 : ℚ), f1 x0] ≠ [(0 : ℚ), f2 x0] := by
+        have hneC : [(0 : ℚ), g 1 x0] ≠ [(0 : ℚ), g (K : ℚ) x0] := by
           intro he
-          have h1 : f1 x0 = f2 x0 := by
+          have h1 : g 1 x0 = g (K : ℚ) x0 := by
             have h2 := congrArg List.tail he
             simpa using h2
           exact hne12 h1
@@ -877,384 +819,132 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
             (fun l'' => [(0 : ℚ)] <+: l'' ∧ l''.length = [(0 : ℚ)].length + 1)).card :=
           Finset.one_lt_card.mpr ⟨_, hc1mem, _, hc2mem, hneC⟩
         omega
-      · simp only [hN', mem_union, hN1, hN2, mem_image] at hl'
-        cases hl' with
-        | inl h1 =>
-          obtain ⟨l, hlN, rfl⟩ := h1
-          have hlne : l ≠ [r] := by
+      · obtain ⟨l, hlN, u, hu, rfl⟩ := helimN' l' hl'
+        have hlne : l ≠ [r] := by
+          intro he
+          subst he
+          simp [hgr u] at heq0
+        obtain ⟨x', hx'⟩ := hex'
+        obtain ⟨l0, hl0N, w, hw, heqM⟩ := helimN' _ hx'
+        by_cases hsame : w = u
+        · rw [hsame] at heqM
+          have hpre' : l.map (g u) <+: l.map (g u) ++ [x'] := ⟨[x'], rfl⟩
+          have hpreM : l.map (g u) <+: l0.map (g u) := heqM.symm ▸ hpre'
+          have hpreO : l <+: l0 := (List.prefix_map_iff_of_injective (hginjAdm u hu)).mp hpreM
+          have hlenM : (l.map (g u) ++ [x']).length = (l0.map (g u)).length := by
+            rw [← heqM]
+          have hlen0 : l0.length = l.length + 1 := by
+            have h1 : (l.map (g u) ++ [x']).length = l.length + 1 := by
+              simp [List.length_map]
+            have h2 : (l0.map (g u)).length = l0.length := by simp
+            omega
+          obtain ⟨t, ht⟩ := hpreO
+          have hlenT : t.length = 1 := by
+            have h1 : l0.length = (l ++ t).length := by rw [← ht]
+            rw [List.length_append] at h1
+            omega
+          have htne : t ≠ [] := by
             intro he
-            subst he
-            simp [hf1r] at heq0
-          obtain ⟨x', hx'⟩ := hex'
-          simp only [hN', mem_union, hN1, hN2, mem_image] at hx'
-          cases hx' with
-          | inl hx1 =>
-            obtain ⟨l0, hl0N, heqM⟩ := hx1
-            have hpre' : l.map f1 <+: l.map f1 ++ [x'] := ⟨[x'], rfl⟩
-            have hpreM : l.map f1 <+: l0.map f1 := heqM.symm ▸ hpre'
-            have hpreO : l <+: l0 := (List.prefix_map_iff_of_injective hf1inj).mp hpreM
-            have hlenM : (l.map f1 ++ [x']).length = (l0.map f1).length := by
-              rw [← heqM]
-            have hlen0 : l0.length = l.length + 1 := by
-              have h1 : (l.map f1 ++ [x']).length = l.length + 1 := by
-                simp [List.length_map]
-              have h2 : (l0.map f1).length = l0.length := by simp
-              omega
-            obtain ⟨t, ht⟩ := hpreO
-            have hlenT : t.length = 1 := by
-              have h1 : l0.length = (l ++ t).length := by rw [← ht]
-              rw [List.length_append] at h1
-              omega
+            simp [he] at hlenT
+          obtain ⟨z, t', rfl⟩ := List.exists_cons_of_ne_nil htne
+          have ht'nil : t' = [] := by
+            have h1 : (z :: t').length = 1 := hlenT
+            simpa using h1
+          subst ht'nil
+          have hexO : ∃ x, l ++ [x] ∈ N := ⟨z, ht.symm ▸ hl0N⟩
+          have hcardO := hdeg l hlN hlne hexO
+          have h1ltO : 1 < (N.filter
+              fun l' => l <+: l' ∧ l'.length = l.length + 1).card := by omega
+          obtain ⟨c1, hc1, c2, hc2, hne12⟩ := Finset.one_lt_card.mp h1ltO
+          simp only [mem_filter] at hc1 hc2
+          obtain ⟨hc1N, hlc1, hlen1⟩ := hc1
+          obtain ⟨hc2N, hlc2, hlen2⟩ := hc2
+          have hmapInj := (hginjAdm u hu).list_map
+          have hneM : c1.map (g u) ≠ c2.map (g u) := fun he => hne12 (hmapInj he)
+          have hc1mem : c1.map (g u) ∈ N'.filter
+              (fun l'' => l.map (g u) <+: l'' ∧ l''.length = (l.map (g u)).length + 1) := by
+            simp only [mem_filter]
+            constructor
+            · exact hmemN' c1 hc1N u hu
+            · constructor
+              · exact hlc1.map (g u)
+              · simp [List.length_map, hlen1]
+          have hc2mem : c2.map (g u) ∈ N'.filter
+              (fun l'' => l.map (g u) <+: l'' ∧ l''.length = (l.map (g u)).length + 1) := by
+            simp only [mem_filter]
+            constructor
+            · exact hmemN' c2 hc2N u hu
+            · constructor
+              · exact hlc2.map (g u)
+              · simp [List.length_map, hlen2]
+          have h1lt : 1 < (N'.filter
+              (fun l'' => l.map (g u) <+: l'' ∧ l''.length = (l.map (g u)).length + 1)).card :=
+            Finset.one_lt_card.mpr ⟨_, hc1mem, _, hc2mem, hneM⟩
+          omega
+        · have hneUW : u ≠ w := fun h => hsame h.symm
+          have hl'N' : l.map (g u) ∈ N' := hmemN' l hlN u hu
+          have hpre0 := hstart' _ hl'N'
+          have hlen_ge2 : 2 ≤ (l.map (g u)).length := by
+            obtain ⟨t, ht⟩ := hpre0
             have htne : t ≠ [] := by
               intro he
-              simp [he] at hlenT
-            obtain ⟨w, t', rfl⟩ := List.exists_cons_of_ne_nil htne
-            have ht'nil : t' = [] := by
-              have h1 : (w :: t').length = 1 := hlenT
-              simpa using h1
-            subst ht'nil
-            have hexO : ∃ x, l ++ [x] ∈ N := ⟨w, ht.symm ▸ hl0N⟩
-            have hcardO := hdeg l hlN hlne hexO
-            have h1ltO : 1 < (N.filter
-                fun l' => l <+: l' ∧ l'.length = l.length + 1).card := by omega
-            obtain ⟨c1, hc1, c2, hc2, hne12⟩ := Finset.one_lt_card.mp h1ltO
-            simp only [mem_filter] at hc1 hc2
-            obtain ⟨hc1N, hlc1, hlen1⟩ := hc1
-            obtain ⟨hc2N, hlc2, hlen2⟩ := hc2
-            have hmapInj := hf1inj.list_map
-            have hneM : c1.map f1 ≠ c2.map f1 := fun he => hne12 (hmapInj he)
-            have hc1mem : c1.map f1 ∈ N'.filter
-                (fun l'' => l.map f1 <+: l'' ∧ l''.length = (l.map f1).length + 1) := by
-              simp only [mem_filter]
-              constructor
-              · simp only [hN', mem_union, hN1, mem_image]
-                left
-                exact ⟨c1, hc1N, rfl⟩
-              · constructor
-                · exact hlc1.map f1
-                · simp [List.length_map, hlen1]
-            have hc2mem : c2.map f1 ∈ N'.filter
-                (fun l'' => l.map f1 <+: l'' ∧ l''.length = (l.map f1).length + 1) := by
-              simp only [mem_filter]
-              constructor
-              · simp only [hN', mem_union, hN1, mem_image]
-                left
-                exact ⟨c2, hc2N, rfl⟩
-              · constructor
-                · exact hlc2.map f1
-                · simp [List.length_map, hlen2]
-            have h1lt : 1 < (N'.filter
-                (fun l'' => l.map f1 <+: l'' ∧ l''.length = (l.map f1).length + 1)).card :=
-              Finset.one_lt_card.mpr ⟨_, hc1mem, _, hc2mem, hneM⟩
-            omega
-          | inr hx2 =>
-            obtain ⟨l0, hl0N, heqM⟩ := hx2
-            have hl'N' : l.map f1 ∈ N' := by
-              simp only [hN', mem_union, hN1, mem_image]
-              left
-              exact ⟨l, hlN, rfl⟩
-            have hpre0 := hstart' _ hl'N'
-            have hlen_ge2 : 2 ≤ (l.map f1).length := by
-              obtain ⟨t, ht⟩ := hpre0
-              have htne : t ≠ [] := by
+              subst he
+              simp at ht
+              exact heq0 ht.symm
+            have hlenT : 1 ≤ t.length := by
+              have h1 : t.length ≠ 0 := by
                 intro he
-                subst he
-                simp at ht
-                exact heq0 ht.symm
-              have hlenT : 1 ≤ t.length := by
-                have h1 : t.length ≠ 0 := by
-                  intro he
-                  exact htne (List.length_eq_zero_iff.mp he)
-                omega
-              have hlenE : (l.map f1).length = 1 + t.length := by
-                have h1 : l.map f1 = [(0 : ℚ)] ++ t := ht.symm
-                calc (l.map f1).length = ([(0 : ℚ)] ++ t).length := by rw [h1]
-                  _ = 1 + t.length := by simp; omega
+                exact htne (List.length_eq_zero_iff.mp he)
               omega
-            have hlenL : 2 ≤ l.length := by
-              have h1 : (l.map f1).length = l.length := by simp
-              omega
-            obtain ⟨tl, htl⟩ := hstart l hlN
-            have hlenTl : 1 ≤ tl.length := by
-              have h1 : l.length = 1 + tl.length := by
-                have h2 : l = [(r : ℚ)] ++ tl := htl.symm
-                calc l.length = ([(r : ℚ)] ++ tl).length := by rw [h2]
-                  _ = 1 + tl.length := by simp; omega
-              omega
-            have htlne : tl ≠ [] := by
-              intro he
-              have h1 : tl.length = 0 := by simp [he]
-              omega
-            obtain ⟨v1, tl', rfl⟩ := List.exists_cons_of_ne_nil htlne
-            have hl_eq : l = [r, v1] ++ tl' := by
-              have h1 : l = [(r : ℚ)] ++ (v1 :: tl') := htl.symm
-              simpa [List.append_assoc] using h1
-            have hrv1N : [r, v1] ∈ N := by
-              apply hprefix l hlN [r, v1] _ (by simp)
-              exact ⟨tl', hl_eq.symm⟩
-            have hv1ne : v1 ≠ r := by
-              intro he
-              rw [he] at hrv1N
-              have h1 : ([r, r].getLast?) = [r].getLast? := by simp
-              have heq := hdistinct _ hrv1N _ hroot h1
-              have hlenEq := congrArg List.length heq
-              simp at hlenEq
-            have hv1V : v1 ∈ V0 := by
-              have hmem : v1 ∈ ([r, v1].toFinset) := by simp
-              exact hmemV0 _ hrv1N _ hmem
-            have hlen0 : 3 ≤ l0.length := by
-              have h1 : (l0.map f2).length = l0.length := by simp
-              have h2 : (l.map f1 ++ [x']).length = (l.map f1).length + 1 := by
-                simp
-              have heqL : (l0.map f2).length = (l.map f1 ++ [x']).length := by
-                rw [heqM]
-              omega
-            obtain ⟨t0, ht0⟩ := hstart l0 hl0N
-            have hlenT0 : 2 ≤ t0.length := by
-              have h1 : l0.length = 1 + t0.length := by
-                have h2 : l0 = [(r : ℚ)] ++ t0 := ht0.symm
-                calc l0.length = ([(r : ℚ)] ++ t0).length := by rw [h2]
-                  _ = 1 + t0.length := by simp; omega
-              omega
-            have ht0ne : t0 ≠ [] := by
-              intro he
-              have h1 : t0.length = 0 := by simp [he]
-              omega
-            obtain ⟨w1, t0', rfl⟩ := List.exists_cons_of_ne_nil ht0ne
-            have hl0_eq : l0 = [r, w1] ++ t0' := by
-              have h1 : l0 = [(r : ℚ)] ++ (w1 :: t0') := ht0.symm
-              simpa [List.append_assoc] using h1
-            have hrw1N : [r, w1] ∈ N := by
-              apply hprefix l0 hl0N [r, w1] _ (by simp)
-              exact ⟨t0', hl0_eq.symm⟩
-            have hw1ne : w1 ≠ r := by
-              intro he
-              rw [he] at hrw1N
-              have h1 : ([r, r].getLast?) = [r].getLast? := by simp
-              have heq := hdistinct _ hrw1N _ hroot h1
-              have hlenEq := congrArg List.length heq
-              simp at hlenEq
-            have hw1V : w1 ∈ V0 := by
-              have hmem : w1 ∈ ([r, w1].toFinset) := by simp
-              exact hmemV0 _ hrw1N _ hmem
-            have hmap1 : l.map f1 = [(0 : ℚ), f1 v1] ++ (tl'.map f1) := by
-              have h1 : l = [r, v1] ++ tl' := hl_eq
-              calc l.map f1 = ([r, v1] ++ tl').map f1 := by rw [h1]
-                _ = [(0 : ℚ), f1 v1] ++ (tl'.map f1) := by simp [hf1r]
-            have hmap0 : l0.map f2 = [(0 : ℚ), f2 w1] ++ (t0'.map f2) := by
-              have h1 : l0 = [r, w1] ++ t0' := hl0_eq
-              calc l0.map f2 = ([r, w1] ++ t0').map f2 := by rw [h1]
-                _ = [(0 : ℚ), f2 w1] ++ (t0'.map f2) := by simp [hf2r]
-            have hpre' : l.map f1 <+: l.map f1 ++ [x'] := ⟨[x'], rfl⟩
-            have hpreM : l.map f1 <+: l0.map f2 := heqM.symm ▸ hpre'
-            have hp1 : [(0 : ℚ), f1 v1] <+: l0.map f2 := by
-              have h1 : [(0 : ℚ), f1 v1] <+: l.map f1 := ⟨tl'.map f1, hmap1.symm⟩
-              exact h1.trans hpreM
-            have hp2 : [(0 : ℚ), f2 w1] <+: l0.map f2 := ⟨t0'.map f2, hmap0.symm⟩
-            have e1 := List.prefix_iff_eq_take.mp hp1
-            have e2 := List.prefix_iff_eq_take.mp hp2
-            have hlenEq : [(0 : ℚ), f1 v1].length = [(0 : ℚ), f2 w1].length := by
-              simp
-            have heq2 : [(0 : ℚ), f1 v1] = [(0 : ℚ), f2 w1] :=
-              e1.trans (by rw [hlenEq]; exact e2.symm)
-            have hfeq : f1 v1 = f2 w1 := by
-              have h2 := congrArg List.tail heq2
-              simpa using h2
-            have heqV : (K : ℚ) * (w1 - r) = v1 - r := by
-              have h1 : f1 v1 = v1 - r := rfl
-              have h2 : f2 w1 = (K : ℚ) * (w1 - r) := rfl
-              rw [h1, h2] at hfeq
-              exact hfeq.symm
-            have hw1r : w1 = r := hdisjV _ hw1V _ hv1V heqV
-            exact (hw1ne hw1r).elim
-        | inr h2 =>
-          obtain ⟨l, hlN, rfl⟩ := h2
-          have hlne : l ≠ [r] := by
-            intro he
-            subst he
-            simp [hf2r] at heq0
-          obtain ⟨x', hx'⟩ := hex'
-          simp only [hN', mem_union, hN1, hN2, mem_image] at hx'
-          cases hx' with
-          | inl hx1 =>
-            obtain ⟨l0, hl0N, heqM⟩ := hx1
-            have hl'N' : l.map f2 ∈ N' := by
-              simp only [hN', mem_union, hN2, mem_image]
-              right
-              exact ⟨l, hlN, rfl⟩
-            have hpre0 := hstart' _ hl'N'
-            have hlen_ge2 : 2 ≤ (l.map f2).length := by
-              obtain ⟨t, ht⟩ := hpre0
-              have htne : t ≠ [] := by
-                intro he
-                subst he
-                simp at ht
-                exact heq0 ht.symm
-              have hlenT : 1 ≤ t.length := by
-                have h1 : t.length ≠ 0 := by
-                  intro he
-                  exact htne (List.length_eq_zero_iff.mp he)
-                omega
-              have hlenE : (l.map f2).length = 1 + t.length := by
-                have h1 : l.map f2 = [(0 : ℚ)] ++ t := ht.symm
-                calc (l.map f2).length = ([(0 : ℚ)] ++ t).length := by rw [h1]
-                  _ = 1 + t.length := by simp; omega
-              omega
-            have hlenL : 2 ≤ l.length := by
-              have h1 : (l.map f2).length = l.length := by simp
-              omega
-            obtain ⟨tl, htl⟩ := hstart l hlN
-            have hlenTl : 1 ≤ tl.length := by
-              have h1 : l.length = 1 + tl.length := by
-                have h2 : l = [(r : ℚ)] ++ tl := htl.symm
-                calc l.length = ([(r : ℚ)] ++ tl).length := by rw [h2]
-                  _ = 1 + tl.length := by simp; omega
-              omega
-            have htlne : tl ≠ [] := by
-              intro he
-              have h1 : tl.length = 0 := by simp [he]
-              omega
-            obtain ⟨v1, tl', rfl⟩ := List.exists_cons_of_ne_nil htlne
-            have hl_eq : l = [r, v1] ++ tl' := by
-              have h1 : l = [(r : ℚ)] ++ (v1 :: tl') := htl.symm
-              simpa [List.append_assoc] using h1
-            have hrv1N : [r, v1] ∈ N := by
-              apply hprefix l hlN [r, v1] _ (by simp)
-              exact ⟨tl', hl_eq.symm⟩
-            have hv1ne : v1 ≠ r := by
-              intro he
-              rw [he] at hrv1N
-              have h1 : ([r, r].getLast?) = [r].getLast? := by simp
-              have heq := hdistinct _ hrv1N _ hroot h1
-              have hlenEq := congrArg List.length heq
-              simp at hlenEq
-            have hv1V : v1 ∈ V0 := by
-              have hmem : v1 ∈ ([r, v1].toFinset) := by simp
-              exact hmemV0 _ hrv1N _ hmem
-            have hlen0 : 3 ≤ l0.length := by
-              have h1 : (l0.map f1).length = l0.length := by simp
-              have h2 : (l.map f2 ++ [x']).length = (l.map f2).length + 1 := by
-                simp
-              have heqL : (l0.map f1).length = (l.map f2 ++ [x']).length := by
-                rw [heqM]
-              omega
-            obtain ⟨t0, ht0⟩ := hstart l0 hl0N
-            have hlenT0 : 2 ≤ t0.length := by
-              have h1 : l0.length = 1 + t0.length := by
-                have h2 : l0 = [(r : ℚ)] ++ t0 := ht0.symm
-                calc l0.length = ([(r : ℚ)] ++ t0).length := by rw [h2]
-                  _ = 1 + t0.length := by simp; omega
-              omega
-            have ht0ne : t0 ≠ [] := by
-              intro he
-              have h1 : t0.length = 0 := by simp [he]
-              omega
-            obtain ⟨w1, t0', rfl⟩ := List.exists_cons_of_ne_nil ht0ne
-            have hl0_eq : l0 = [r, w1] ++ t0' := by
-              have h1 : l0 = [(r : ℚ)] ++ (w1 :: t0') := ht0.symm
-              simpa [List.append_assoc] using h1
-            have hrw1N : [r, w1] ∈ N := by
-              apply hprefix l0 hl0N [r, w1] _ (by simp)
-              exact ⟨t0', hl0_eq.symm⟩
-            have hw1ne : w1 ≠ r := by
-              intro he
-              rw [he] at hrw1N
-              have h1 : ([r, r].getLast?) = [r].getLast? := by simp
-              have heq := hdistinct _ hrw1N _ hroot h1
-              have hlenEq := congrArg List.length heq
-              simp at hlenEq
-            have hw1V : w1 ∈ V0 := by
-              have hmem : w1 ∈ ([r, w1].toFinset) := by simp
-              exact hmemV0 _ hrw1N _ hmem
-            have hmap1 : l.map f2 = [(0 : ℚ), f2 v1] ++ (tl'.map f2) := by
-              have h1 : l = [r, v1] ++ tl' := hl_eq
-              calc l.map f2 = ([r, v1] ++ tl').map f2 := by rw [h1]
-                _ = [(0 : ℚ), f2 v1] ++ (tl'.map f2) := by simp [hf2r]
-            have hmap0 : l0.map f1 = [(0 : ℚ), f1 w1] ++ (t0'.map f1) := by
-              have h1 : l0 = [r, w1] ++ t0' := hl0_eq
-              calc l0.map f1 = ([r, w1] ++ t0').map f1 := by rw [h1]
-                _ = [(0 : ℚ), f1 w1] ++ (t0'.map f1) := by simp [hf1r]
-            have hpre' : l.map f2 <+: l.map f2 ++ [x'] := ⟨[x'], rfl⟩
-            have hpreM : l.map f2 <+: l0.map f1 := heqM.symm ▸ hpre'
-            have hp1 : [(0 : ℚ), f2 v1] <+: l0.map f1 := by
-              have h1 : [(0 : ℚ), f2 v1] <+: l.map f2 := ⟨tl'.map f2, hmap1.symm⟩
-              exact h1.trans hpreM
-            have hp2 : [(0 : ℚ), f1 w1] <+: l0.map f1 := ⟨t0'.map f1, hmap0.symm⟩
-            have e1 := List.prefix_iff_eq_take.mp hp1
-            have e2 := List.prefix_iff_eq_take.mp hp2
-            have hlenEq : [(0 : ℚ), f2 v1].length = [(0 : ℚ), f1 w1].length := by
-              simp
-            have heq2 : [(0 : ℚ), f2 v1] = [(0 : ℚ), f1 w1] :=
-              e1.trans (by rw [hlenEq]; exact e2.symm)
-            have hfeq : f2 v1 = f1 w1 := by
-              have h2 := congrArg List.tail heq2
-              simpa using h2
-            have heqV : (K : ℚ) * (v1 - r) = w1 - r := by
-              have h1 : f2 v1 = (K : ℚ) * (v1 - r) := rfl
-              have h2 : f1 w1 = w1 - r := rfl
-              rw [h1, h2] at hfeq
-              exact hfeq
-            have hv1r : v1 = r := hdisjV _ hv1V _ hw1V heqV
-            exact (hv1ne hv1r).elim
-          | inr hx2 =>
-            obtain ⟨l0, hl0N, heqM⟩ := hx2
-            have hpre' : l.map f2 <+: l.map f2 ++ [x'] := ⟨[x'], rfl⟩
-            have hpreM : l.map f2 <+: l0.map f2 := heqM.symm ▸ hpre'
-            have hpreO : l <+: l0 := (List.prefix_map_iff_of_injective hf2inj).mp hpreM
-            have hlenM : (l.map f2 ++ [x']).length = (l0.map f2).length := by
-              rw [← heqM]
-            have hlen0 : l0.length = l.length + 1 := by
-              have h1 : (l.map f2 ++ [x']).length = l.length + 1 := by
-                simp [List.length_map]
-              have h2 : (l0.map f2).length = l0.length := by simp
-              omega
-            obtain ⟨t, ht⟩ := hpreO
-            have hlenT : t.length = 1 := by
-              have h1 : l0.length = (l ++ t).length := by rw [← ht]
-              rw [List.length_append] at h1
-              omega
-            have htne : t ≠ [] := by
-              intro he
-              simp [he] at hlenT
-            obtain ⟨w, t', rfl⟩ := List.exists_cons_of_ne_nil htne
-            have ht'nil : t' = [] := by
-              have h1 : (w :: t').length = 1 := hlenT
-              simpa using h1
-            subst ht'nil
-            have hexO : ∃ x, l ++ [x] ∈ N := ⟨w, ht.symm ▸ hl0N⟩
-            have hcardO := hdeg l hlN hlne hexO
-            have h1ltO : 1 < (N.filter
-                fun l' => l <+: l' ∧ l'.length = l.length + 1).card := by omega
-            obtain ⟨c1, hc1, c2, hc2, hne12⟩ := Finset.one_lt_card.mp h1ltO
-            simp only [mem_filter] at hc1 hc2
-            obtain ⟨hc1N, hlc1, hlen1⟩ := hc1
-            obtain ⟨hc2N, hlc2, hlen2⟩ := hc2
-            have hmapInj := hf2inj.list_map
-            have hneM : c1.map f2 ≠ c2.map f2 := fun he => hne12 (hmapInj he)
-            have hc1mem : c1.map f2 ∈ N'.filter
-                (fun l'' => l.map f2 <+: l'' ∧ l''.length = (l.map f2).length + 1) := by
-              simp only [mem_filter]
-              constructor
-              · simp only [hN', mem_union, hN2, mem_image]
-                right
-                exact ⟨c1, hc1N, rfl⟩
-              · constructor
-                · exact hlc1.map f2
-                · simp [List.length_map, hlen1]
-            have hc2mem : c2.map f2 ∈ N'.filter
-                (fun l'' => l.map f2 <+: l'' ∧ l''.length = (l.map f2).length + 1) := by
-              simp only [mem_filter]
-              constructor
-              · simp only [hN', mem_union, hN2, mem_image]
-                right
-                exact ⟨c2, hc2N, rfl⟩
-              · constructor
-                · exact hlc2.map f2
-                · simp [List.length_map, hlen2]
-            have h1lt : 1 < (N'.filter
-                (fun l'' => l.map f2 <+: l'' ∧ l''.length = (l.map f2).length + 1)).card :=
-              Finset.one_lt_card.mpr ⟨_, hc1mem, _, hc2mem, hneM⟩
+            have hlenE : (l.map (g u)).length = 1 + t.length := by
+              have h1 : l.map (g u) = [(0 : ℚ)] ++ t := ht.symm
+              calc (l.map (g u)).length = ([(0 : ℚ)] ++ t).length := by rw [h1]
+                _ = 1 + t.length := by simp; omega
             omega
+          have hlenL : 2 ≤ l.length := by
+            have h1 : (l.map (g u)).length = l.length := by simp
+            omega
+          obtain ⟨v1, tl', hl_eq, hrv1N⟩ := hdecomp l hlN hlenL
+          have hv1ne : v1 ≠ r := hchildNe v1 hrv1N
+          have hv1V : v1 ∈ V0 := by
+            have hmem : v1 ∈ ([r, v1].toFinset) := by simp
+            exact hmemV0 _ hrv1N _ hmem
+          have hlen0 : 3 ≤ l0.length := by
+            have h1 : (l0.map (g w)).length = l0.length := by simp
+            have h2 : (l.map (g u) ++ [x']).length = (l.map (g u)).length + 1 := by
+              simp
+            have heqL : (l0.map (g w)).length = (l.map (g u) ++ [x']).length := by
+              rw [heqM]
+            omega
+          have hlenL0 : 2 ≤ l0.length := by omega
+          obtain ⟨w1, t0', hl0_eq, hrw1N⟩ := hdecomp l0 hl0N hlenL0
+          have hw1V : w1 ∈ V0 := by
+            have hmem : w1 ∈ ([r, w1].toFinset) := by simp
+            exact hmemV0 _ hrw1N _ hmem
+          have hmap1 : l.map (g u) = [(0 : ℚ), g u v1] ++ (tl'.map (g u)) := by
+            calc l.map (g u) = ([r, v1] ++ tl').map (g u) := by rw [hl_eq]
+              _ = [(0 : ℚ), g u v1] ++ (tl'.map (g u)) := by simp [hgr u]
+          have hmap0 : l0.map (g w) = [(0 : ℚ), g w w1] ++ (t0'.map (g w)) := by
+            calc l0.map (g w) = ([r, w1] ++ t0').map (g w) := by rw [hl0_eq]
+              _ = [(0 : ℚ), g w w1] ++ (t0'.map (g w)) := by simp [hgr w]
+          have hpre' : l.map (g u) <+: l.map (g u) ++ [x'] := ⟨[x'], rfl⟩
+          have hpreM : l.map (g u) <+: l0.map (g w) := heqM.symm ▸ hpre'
+          have hp1 : [(0 : ℚ), g u v1] <+: l0.map (g w) := by
+            have h1 : [(0 : ℚ), g u v1] <+: l.map (g u) := ⟨tl'.map (g u), hmap1.symm⟩
+            exact h1.trans hpreM
+          have hp2 : [(0 : ℚ), g w w1] <+: l0.map (g w) := ⟨t0'.map (g w), hmap0.symm⟩
+          have e1 := List.prefix_iff_eq_take.mp hp1
+          have e2 := List.prefix_iff_eq_take.mp hp2
+          have hlenEq : [(0 : ℚ), g u v1].length = [(0 : ℚ), g w w1].length := by
+            simp
+          have heq2 : [(0 : ℚ), g u v1] = [(0 : ℚ), g w w1] :=
+            e1.trans (by rw [hlenEq]; exact e2.symm)
+          have hfeq : g u v1 = g w w1 := by
+            have h2 := congrArg List.tail heq2
+            simpa using h2
+          have hboth := hseparate u w hu hw hneUW v1 hv1V w1 hw1V hfeq
+          obtain ⟨hv1r, -⟩ := hboth
+          exact (hv1ne hv1r).elim
     exact makerWinsWithin_of_tree_of_allDegree S p 0 N' hroot' hstart' hdistinct'
       hheight' hcopy' hdegAll'
   · have hdegAll : ∀ l ∈ N, (∃ x, l ++ [x] ∈ N) →
