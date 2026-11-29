@@ -115,7 +115,8 @@ private lemma multiplication_smul (x : regular) :
 private lemma differential_zero : L.d 1 0 = 0 := by
   have hd : L.d 1 0 = F.map multiplication := by
     change F.map (P.complex.d 1 0) = F.map multiplication
-    rw [ModuleCat.RegularElement.projectiveResolution_d_one_zero]
+    exact congrArg F.map
+      (ModuleCat.RegularElement.projectiveResolution_d_one_zero.{0, 0} ℤ 6 six_regular)
   rw [hd]
   apply ModuleCat.hom_ext
   change TensorProduct.map LinearMap.id multiplication.hom = 0
@@ -124,6 +125,7 @@ private lemma differential_zero : L.d 1 0 = 0 := by
   intro m
   apply LinearMap.ext
   intro x
+  change TensorProduct.map LinearMap.id multiplication.hom (m ⊗ₜ[R] x) = 0
   rw [TensorProduct.map_tmul, LinearMap.id_apply, multiplication_smul,
     TensorProduct.tmul_smul, six_smul_zero, TensorProduct.zero_tmul]
 
@@ -194,8 +196,10 @@ private lemma torOne_ne_zero : torOne ≠ 0 := by
     h.trans comparison.inv.hom.map_zero.symm
   exact classOne_ne_zero (comparison.symm.toLinearEquiv.injective he)
 
-private theorem coefficient_finiteLength : IsFiniteLength R M :=
-  isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩
+private theorem coefficient_finiteLength : IsFiniteLength R M := by
+  letI : Finite M := by change Finite A; infer_instance
+  exact isFiniteLength_iff_isNoetherian_isArtinian.mpr
+    ⟨isNoetherian_of_finite R M, isArtinian_of_finite (R := R) (M := M)⟩
 
 private theorem tensorTermsTwo (j : ℕ) (hj : j < 2) : IsFiniteLength R (L.X j) := by
   have h : j = 0 ∨ j = 1 := by omega
