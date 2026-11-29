@@ -315,8 +315,8 @@ private theorem pow_div_exp_one_le_factorial (k : ℕ) :
         _ ≤ ((k : ℝ) + 1) * (k.factorial : ℝ) :=
             mul_le_mul_of_nonneg_left IH (by positivity)
 
-/-- **Factorial form for `n` balls in `n` bins.** Some bin receives at least `k` balls with
-probability at most `n (e / k) ^ k`. -/
+/-- **Exponential form for `n` balls in `n` bins.** Under the uniform law on placements, some
+bin receives at least `k` balls with probability at most `n (e / k) ^ k`. -/
 theorem measureReal_exists_le_load_le_exp (n k : ℕ) :
     (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | ∃ j, k ≤ load f j} ≤
       n * (exp 1 / k) ^ k := by
@@ -475,8 +475,9 @@ private theorem rpow_key {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) {k : 
     linear_combination hheart
   exact (Real.log_le_log_iff hLHSpos hRHSpos).mp hle
 
-/-- **Explicit maximum-load tail.** For `n ≥ 3` balls in `n` bins and `c ≥ 0`, some bin receives at
-least `(c + 2) ln n / ln ln n` balls with probability at most `n ^ (-c)`. -/
+/-- **Explicit maximum-load tail.** For `n ≥ 3` balls in `n` bins and `c ≥ 0`, under the uniform
+law on placements, some bin receives at least `(c + 2) ln n / ln ln n` balls with probability at
+most `n ^ (-c)`. -/
 theorem measureReal_exists_le_load_le_rpow {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) :
     (uniformOn (Set.univ : Set (Fin n → Fin n))).real
         {f | ∃ j, (c + 2) * log n / log (log n) ≤ load f j} ≤ (n : ℝ) ^ (-c) := by
@@ -517,8 +518,8 @@ theorem exists_eventually_measureReal_exists_le_load_le {c : ℝ} (hc : 0 < c) :
   exact ⟨c + 2, eventually_atTop.mpr ⟨3, fun n hn =>
     measureReal_exists_le_load_le_rpow hn hc.le⟩⟩
 
-/-- For `n ≥ 3` balls in `n` bins, the maximum load exceeds `3 ln n / ln ln n` with probability at
-most `1 / n`. -/
+/-- For `n ≥ 3` balls in `n` bins, under the uniform law on placements, the maximum load exceeds
+`3 ln n / ln ln n` with probability at most `1 / n`. -/
 theorem measureReal_lt_maxLoad_le_inv {n : ℕ} (hn : 3 ≤ n) :
     (uniformOn (Set.univ : Set (Fin n → Fin n))).real
         {f | 3 * log n / log (log n) < maxLoad f} ≤ 1 / n := by
