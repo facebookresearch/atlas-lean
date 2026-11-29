@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.ConnesComparisonWorkingHeightNaturality
+public import
+  MathlibExt.Algebra.Homology.Hochschild.NonUnital.ConnesComparisonWorkingHeightNaturality
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.SBI
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Homology.SingleHomology
