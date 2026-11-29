@@ -4,6 +4,12 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 
 - [Homophily-stratified contact matrices](homophily-stratified-contact-matrices/README.md)
 - [Multiclass diagnostic classification](multiclass-diagnostic-classification/README.md)
+- [Poisson reporting of epidemic incidence](poisson-reporting-of-epidemic-incidence/README.md)
 - [Semi-quantitative group testing](semi-quantitative-group-testing/README.md)
 - [Structural identifiability with forcing inputs](structural-identifiability-with-forcing-inputs/README.md)
 - [Time-dependent serological prevalence estimation](time-dependent-serological-prevalence-estimation/README.md)
+- [Optimal diagnostic classification with indeterminates](optimal-diagnostic-classification-with-indeterminates/README.md)
+- [Subtype-free causal effects](subtype-free-causal-effects/README.md)
+- [Surveillance sensor selection for outbreak detection](surveillance-sensor-selection-for-outbreak-detection/README.md)
+- [Survivor selection bias of hazard ratios](survivor-selection-bias-of-hazard-ratios/README.md)
+- [Transmission trees under a weak bottleneck](transmission-trees-under-a-weak-bottleneck/README.md)

@@ -14,3 +14,5 @@ Predation, competition and mutualism between species: Lotka–Volterra and preda
 - [Predator-mediated apparent competition](predator-mediated-apparent-competition/README.md)
 - [Savanna grazing and browsing dynamics](savanna-grazing-and-browsing-dynamics/README.md)
 - [Stochastic stage-structured predator-prey model](stochastic-stage-structured-predator-prey-model/README.md)
+- [Long transients in consumer–resource systems](long-transients-in-consumer-resource-systems/README.md)
+- [Stoichiometric producer–grazer models](stoichiometric-producer-grazer-models/README.md)
