@@ -25,6 +25,7 @@ open Finset
 #check @uniformOn_le_load_le
 #check @uniformOn_exists_le_load_le
 #check @measureReal_exists_le_load_le_exp
+#check @measureReal_exists_le_load_le_rpow
 
 example : load (fun _ : Fin 3 => (0 : Fin 3)) 0 = 3 := by decide
 example : maxLoad (fun _ : Fin 3 => (0 : Fin 3)) = 3 := by decide
@@ -66,5 +67,9 @@ example : ProbabilityTheory.uniformOn (Set.univ : Set (Fin 2 → Fin 3))
 example : (ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3 → Fin 3))).real
     {f | ∃ j, 2 ≤ load f j} ≤ 3 * (Real.exp 1 / 2) ^ 2 :=
   measureReal_exists_le_load_le_exp 3 2
+example : (ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3 → Fin 3))).real
+    {f | ∃ j, ((1 : ℝ) + 2) * Real.log 3 / Real.log (Real.log 3) ≤ load f j} ≤
+    (3 : ℝ) ^ (-1 : ℝ) := by
+  exact_mod_cast measureReal_exists_le_load_le_rpow le_rfl zero_le_one
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
