@@ -358,10 +358,10 @@ noncomputable def projectiveSchemeVariableChangeIso (C : VariableChange R) :
 
 end WeierstrassCurve
 
-section AwayLift
+section
 
 variable {A σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ)
-  [GradedRing 𝒜] {T : Type u} [CommRing T]
+  [GradedRing 𝒜]
 
 private lemma fromZeroRingHom_eq_mk {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (c : 𝒜 0) :
     fromZeroRingHom 𝒜 (Submonoid.powers s) c = Away.mk 𝒜 hs 0 c (by simp) := by
@@ -370,7 +370,7 @@ private lemma fromZeroRingHom_eq_mk {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (c : �
   simp only [pow_zero]
   rfl
 
-end AwayLift
+end
 
 namespace WeierstrassCurve
 
