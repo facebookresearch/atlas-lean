@@ -22,6 +22,8 @@ To pass from rays to the last statement, order real functions between multiples 
 
 ## Proof depends on
 
+The shared cone inputs are Birkhoff’s contraction theorem for the Hilbert metric and the normal-cone eigenvector theorem (Lemmens–Nussbaum, Theorems 2.9 and 2.11 below). The second applies to $K_5$ because $L_s$ is continuous, has finite image diameter and does not kill a nonzero cone member on either of its first two iterates. Neither general theorem requires a new Gauss-specific version.
+
 - [Spectral radius from norms of powers](../../../Analysis/operator-algebras/spectral-radius-formula.md)
 
 ## Sources
