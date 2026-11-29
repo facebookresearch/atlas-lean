@@ -11,3 +11,6 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Forest malaria with cyclic migration](forest-malaria-with-cyclic-migration/README.md)
 - [SCAR model of adolescent substance use](scar-model-of-adolescent-substance-use/README.md)
 - [Vector-borne transmission with protective behaviour](vector-borne-transmission-with-protective-behaviour/README.md)
+- [Kinetic crowd evacuation with contagion](kinetic-crowd-evacuation-with-contagion/README.md)
+- [Games and behaviour in epidemics](games-and-behaviour-in-epidemics/README.md)
+- [Optimal and feedback control of epidemics](optimal-and-feedback-control-of-epidemics/README.md)

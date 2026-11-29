@@ -4,6 +4,8 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 
 - [Homophily-stratified contact matrices](homophily-stratified-contact-matrices/README.md)
 - [Multiclass diagnostic classification](multiclass-diagnostic-classification/README.md)
+- [Poisson reporting of epidemic incidence](poisson-reporting-of-epidemic-incidence/README.md)
 - [Semi-quantitative group testing](semi-quantitative-group-testing/README.md)
+- [Stochastic models, estimation and inference](stochastic-models-estimation-and-inference/README.md)
 - [Structural identifiability with forcing inputs](structural-identifiability-with-forcing-inputs/README.md)
 - [Time-dependent serological prevalence estimation](time-dependent-serological-prevalence-estimation/README.md)

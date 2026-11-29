@@ -12,3 +12,6 @@ Statistical models, scores and significance tests for functional-genomics measur
 - [Population distributions of splicing levels](population-distributions-of-splicing-levels/README.md)
 - [Protein interaction scoring from affinity purification](protein-interaction-scoring-from-affinity-purification/README.md)
 - [Significance of signed causal graph predictions](significance-of-signed-causal-graph-predictions/README.md)
+- [Intron-cluster splicing quantification](intron-cluster-splicing-quantification/README.md)
+- [Aberrant splicing detection](aberrant-splicing-detection/README.md)
+- [Zero-inflated Poisson factor model for microbiome read counts](zero-inflated-poisson-factor-model-for-microbiome-counts.md)
