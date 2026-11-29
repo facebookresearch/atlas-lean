@@ -378,4 +378,91 @@ theorem measureReal_exists_le_load_le_exp (n k : ℕ) :
           _ ≤ (n : ℝ) * (exp 1 / k) ^ k :=
               mul_le_mul_of_nonneg_left hrec (Nat.cast_nonneg _)
 
+/-- Key analytic estimate for the explicit tail bound: once the integer threshold `k` reaches
+`(c + 2) * log n / log (log n)`, the exponential form bound is at most `n ^ (-c)`. -/
+private theorem rpow_key {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) {k : ℕ}
+    (hk : (c + 2) * log n / log (log n) ≤ (k : ℝ)) :
+    (n : ℝ) * (exp 1 / (k : ℝ)) ^ k ≤ (n : ℝ) ^ (-c) := by
+  set L : ℝ := log n with hL
+  set l : ℝ := log L with hldef
+  set a : ℝ := c + 2 with hadef
+  set T : ℝ := a * L / l with hT
+  have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have hexp : exp 1 < (3 : ℝ) := Real.exp_one_lt_three
+  have hL1 : (1 : ℝ) < L := by
+    have h : log (exp 1) < log (n : ℝ) :=
+      Real.log_lt_log (Real.exp_pos 1) (lt_of_lt_of_le hexp hnR)
+    rw [Real.log_exp] at h
+    rwa [← hL] at h
+  have hLpos : (0 : ℝ) < L := by linarith
+  have hlpos : (0 : ℝ) < l := by
+    rw [hldef]
+    exact Real.log_pos hL1
+  have ha2 : (2 : ℝ) ≤ a := by
+    rw [hadef]
+    linarith
+  have hapos : (0 : ℝ) < a := by linarith
+  have hTpos : (0 : ℝ) < T := by
+    rw [hT]
+    exact div_pos (mul_pos hapos hLpos) hlpos
+  have hkRpos : (0 : ℝ) < k := lt_of_lt_of_le hTpos hk
+  have hlogT : log T = log a + l - log l := by
+    rw [hT, Real.log_div (ne_of_gt (mul_pos hapos hLpos)) (ne_of_gt hlpos),
+      Real.log_mul (ne_of_gt hapos) (ne_of_gt hLpos), ← hldef]
+  have hlogT1 : (0 : ℝ) ≤ log T - 1 := by
+    have h1 : log l ≤ l - 1 := Real.log_le_sub_one_of_pos hlpos
+    have h2 : (0 : ℝ) < log a := Real.log_pos (by linarith)
+    linarith
+  have hlogmono : log T ≤ log k := Real.log_le_log hTpos hk
+  have hstep1 : T * (log T - 1) ≤ (k : ℝ) * (log k - 1) := by
+    have h2 : log T - 1 ≤ log (k : ℝ) - 1 := by linarith
+    have hd0 : (0 : ℝ) ≤ log (k : ℝ) - 1 := by linarith
+    exact mul_le_mul_of_nonneg hk h2 (le_of_lt hTpos) hd0
+  have hstep2 : (a - 1) * L ≤ T * (log T - 1) := by
+    have hlne : l ≠ 0 := ne_of_gt hlpos
+    have hane : a ≠ 0 := ne_of_gt hapos
+    have hTl : T * l = a * L := by rw [hT, div_mul_cancel₀ _ hlne]
+    have hlogla : log (l / a) = log l - log a :=
+      Real.log_div (ne_of_gt hlpos) (ne_of_gt hapos)
+    have hlogt : log (l / a) ≤ l / a - 1 :=
+      Real.log_le_sub_one_of_pos (div_pos hlpos hapos)
+    have heq : (a * L) * (log a + l - log l - 1) - (a - 1) * L * l =
+        L * (a * (l / a - 1 - log (l / a))) := by
+      rw [hlogla]
+      field_simp
+      ring
+    have hnn : (0 : ℝ) ≤ L * (a * (l / a - 1 - log (l / a))) :=
+      mul_nonneg (le_of_lt hLpos)
+        (mul_nonneg (le_of_lt hapos) (sub_nonneg.mpr hlogt))
+    refine (mul_le_mul_iff_left₀ hlpos).mp ?_
+    have hRHS : T * (log T - 1) * l = (a * L) * (log T - 1) := by
+      linear_combination (log T - 1) * hTl
+    rw [hRHS, hlogT]
+    apply sub_nonneg.mp
+    rw [heq]
+    exact hnn
+  have hheart : (c + 1) * L ≤ (k : ℝ) * (log k - 1) := by
+    have ha1 : (c + 1 : ℝ) * L = (a - 1) * L := by
+      rw [hadef]
+      ring
+    rw [ha1]
+    exact le_trans hstep2 hstep1
+  have hnRpos : (0 : ℝ) < n := by linarith
+  have hepos : (0 : ℝ) < exp 1 := Real.exp_pos 1
+  have hdivpos : (0 : ℝ) < exp 1 / (k : ℝ) := div_pos hepos hkRpos
+  have hLHSpos : (0 : ℝ) < (n : ℝ) * (exp 1 / (k : ℝ)) ^ k :=
+    mul_pos hnRpos (pow_pos hdivpos k)
+  have hRHSpos : (0 : ℝ) < (n : ℝ) ^ (-c) := Real.rpow_pos_of_pos hnRpos _
+  have hlogLHS :
+      log ((n : ℝ) * (exp 1 / (k : ℝ)) ^ k) = L + (k : ℝ) * (1 - log k) := by
+    rw [Real.log_mul (ne_of_gt hnRpos) (ne_of_gt (pow_pos hdivpos k)),
+      Real.log_pow, Real.log_div (ne_of_gt hepos) (ne_of_gt hkRpos),
+      Real.log_exp, ← hL]
+  have hlogRHS : log ((n : ℝ) ^ (-c)) = -c * L := by
+    rw [Real.log_rpow hnRpos _, ← hL]
+  have hle : log ((n : ℝ) * (exp 1 / (k : ℝ)) ^ k) ≤ log ((n : ℝ) ^ (-c)) := by
+    rw [hlogLHS, hlogRHS]
+    linear_combination hheart
+  exact (Real.log_le_log_iff hLHSpos hRHSpos).mp hle
+
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
