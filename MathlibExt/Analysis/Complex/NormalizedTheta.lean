@@ -184,10 +184,11 @@ noncomputable def normalizedThetaTerm (τ : Matrix (Fin g) (Fin g) ℂ) (p q : F
     2 * π * I * ((ofReal ∘ fun i ↦ (n i : ℝ)) ⬝ᵥ (ofReal ∘ q)))
 
 /-- **The normalized theta function**
-`F_τ(z) = det(2y)^{1/4} ∑_{n ∈ ℤ^g} exp(iπ ᵗ(n + p) τ (n + p) + 2iπ ᵗn q)`, with `y = Im τ` and
-`z = τ p + q`, `p = Siegel.coordP τ z`, `q = Siegel.coordQ τ z`. For `τ ∈ 𝔖_g` the series converges
-absolutely (`Siegel.hasSum_normalizedTheta`); for other `τ` the value is the same formula, with
-Mathlib's `tsum` and real power.
+`F_τ(z) = det(2y)^{1/4} ∑_{n ∈ ℤ^g} exp(iπ ᵗ(n + p) τ (n + p) + 2iπ ᵗn q)`, with `y = Im τ`,
+`p = Siegel.coordP τ z` and `q = Siegel.coordQ τ z`. For `τ ∈ 𝔖_g`, `z = τ p + q`
+(`Siegel.mulVec_coordP_add_coordQ`) and the series converges absolutely
+(`Siegel.hasSum_normalizedTheta`). For other `τ` the value is the same formula, with Mathlib's
+`tsum` and real power; there `p` and `q` need not decompose `z`.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, §8, p. 395. -/
@@ -195,8 +196,10 @@ noncomputable def normalizedTheta (τ : Matrix (Fin g) (Fin g) ℂ) (z : Fin g �
   (((2 : ℝ) • τ.map im).det ^ (1 / 4 : ℝ) : ℝ) *
     ∑' n : Fin g → ℤ, normalizedThetaTerm τ (coordP τ z) (coordQ τ z) n
 
-/-- For symmetric `τ`, the term of index `n` of `F_τ(τ p + q)` is `exp(iπ ᵗp τ p)` times the term
-of index `n` of `θ(τ, τ p + q)`. -/
+/-- **The raw summand identity.** For symmetric `τ` and real vectors `p`, `q`,
+`normalizedThetaTerm τ p q n` is `exp(iπ ᵗp τ p)` times the term of index `n` of the series of
+`θ(τ, τ p + q)`. The left side is the term of index `n` of `F_τ(τ p + q)` only when `p` and `q` are
+the real coordinates of `τ p + q`, as for `τ ∈ 𝔖_g`. -/
 theorem normalizedThetaTerm_eq (τ : Matrix (Fin g) (Fin g) ℂ) (hτ : τ.IsSymm)
     (p q : Fin g → ℝ) (n : Fin g → ℤ) :
     normalizedThetaTerm τ p q n =
@@ -309,7 +312,8 @@ theorem tsum_normalizedThetaTerm_add_intCast (τ : Matrix (Fin g) (Fin g) ℂ) (
     (normalizedThetaTerm τ (p + fun i ↦ (m i : ℝ)) (q + fun i ↦ (n i : ℝ)))]
   exact tsum_congr fun k ↦ normalizedThetaTerm_add_intCast τ p q m n k
 
-/-- The real coordinates of `z + τ m + n`, for `m, n ∈ ℤ^g`, are `(p + m, q + n)`. -/
+/-- For `τ ∈ 𝔖_g`, the real coordinates of `z + τ m + n`, for `m, n ∈ ℤ^g`, are
+`(p + m, q + n)`. -/
 theorem coordP_coordQ_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g)
     (z : Fin g → ℂ) (m n : Fin g → ℤ) :
     coordP τ z + (fun i ↦ (m i : ℝ)) =
@@ -327,7 +331,7 @@ theorem coordP_coordQ_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ �
   conv_rhs => rw [← mulVec_coordP_add_coordQ hτ z]
   abel
 
-/-- The coordinate `p` of a lattice vector `τ m + n` is `m`. -/
+/-- For `τ ∈ 𝔖_g`, the coordinate `p` of a lattice vector `τ m + n` is `m`. -/
 theorem coordP_lattice {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g)
     (m n : Fin g → ℤ) :
     coordP τ (τ *ᵥ (fun i ↦ (m i : ℂ)) + fun i ↦ (n i : ℂ)) = fun i ↦ (m i : ℝ) := by
@@ -360,15 +364,17 @@ theorem norm_normalizedTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ}
 /-! ### The Appell–Humbert data and the theta function `ϑ_τ` -/
 
 /-- **The Hermitian form of the Appell–Humbert data** `H(z, z') = ᵗz̄ y⁻¹ z'` on `ℂ^g`, with
-`y = Im τ`.
+`y = Im τ`. The formula is defined for every matrix `τ`; for `τ ∈ 𝔖_g` it is the Hermitian form of
+the Appell–Humbert data, while for other `τ` it need not be Hermitian.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, §8, p. 396. -/
 noncomputable def appellHumbertForm (τ : Matrix (Fin g) (Fin g) ℂ) (z z' : Fin g → ℂ) : ℂ :=
   star z ⬝ᵥ ((τ.map im)⁻¹.map ofReal) *ᵥ z'
 
-/-- **The character of the Appell–Humbert data** `χ(τ m + n) = (-1)^{ᵗm n}`, as a function of
-`m, n ∈ ℤ^g`.
+/-- **The semicharacter of the Appell–Humbert data** `χ(τ m + n) = (-1)^{ᵗm n}`, as a function of
+`m, n ∈ ℤ^g`. It is not a group character: in genus one it is `1` on `(1, 0)` and `(0, 1)` but `-1`
+on their sum.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, §8, p. 396. -/
@@ -376,7 +382,8 @@ noncomputable def appellHumbertChar (m n : Fin g → ℤ) : ℂ :=
   (-1) ^ (m ⬝ᵥ n)
 
 /-- **The theta function `ϑ_τ`** `ϑ_τ(z) = F_τ(z) exp(π/2 ᵗz y⁻¹ z - iπ ᵗp τ p)`, with
-`y = Im τ` and `z = τ p + q`.
+`y = Im τ` and `p = Siegel.coordP τ z`; for `τ ∈ 𝔖_g`, `z = τ p + q` with `q = Siegel.coordQ τ z`.
+The formula is defined for every matrix `τ`.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (2), p. 396. -/
@@ -394,7 +401,7 @@ private theorem dotProduct_mulVec_mulVec (A B : Matrix (Fin g) (Fin g) ℂ) (u v
     (A *ᵥ u) ⬝ᵥ (B *ᵥ v) = u ⬝ᵥ (Aᵀ * B) *ᵥ v := by
   rw [← vecMul_transpose, ← dotProduct_mulVec, mulVec_mulVec]
 
-/-- `H(w, w') = ᵗw y⁻¹ w' - 2i ᵗp w'`, with `w = τ p + q`. -/
+/-- For `τ ∈ 𝔖_g`, `H(w, w') = ᵗw y⁻¹ w' - 2i ᵗp w'`, with `w = τ p + q`. -/
 theorem appellHumbertForm_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g)
     (w w' : Fin g → ℂ) :
     appellHumbertForm τ w w' =
@@ -494,8 +501,9 @@ theorem appellHumbertChar_eq_exp (m n : Fin g → ℤ) :
   ring
 
 /-- **The functional equation of `ϑ_τ`**: for `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `ω = τ m + n` with
-`m, n ∈ ℤ^g`, `ϑ_τ(z + ω) = ϑ_τ(z) χ(ω) exp(π H(ω, z) + π/2 H(ω, ω))`. So `ϑ_τ` is a theta
-function for the Appell–Humbert data `(H, χ)`.
+`m, n ∈ ℤ^g`, `ϑ_τ(z + ω) = ϑ_τ(z) χ(ω) exp(π H(ω, z) + π/2 H(ω, ω))`. This proves the
+transformation law for the Appell–Humbert data `(H, χ)`; holomorphy is proved separately in
+`Siegel.differentiable_appellHumbertTheta`.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (2) and its proof, pp. 396–397. -/
