@@ -110,7 +110,11 @@ private def quotientTrace : A ⧸ P →ₗ[ℤ] ℤ := P.liftQ traceMap trace_ki
 
 private lemma signed_boundary :
     boundary (E 1 0 ⊗ₜ[ℤ] E 0 1) = E 1 1 - E 0 0 := by
-  rw [ModuleCat.Algebra.Hochschild.FaceValues.boundaryLinearMap_tmul]
+  have hf : boundary (E 1 0 ⊗ₜ[ℤ] E 0 1) =
+      MulOpposite.op (E 0 1) • E 1 0 - E 0 1 • E 1 0 :=
+    ModuleCat.Algebra.Hochschild.FaceValues.boundaryLinearMap_tmul
+      (k := ℤ) (A := A) (M := A) X e₀ e₁ right_formula left_formula (E 1 0) (E 0 1)
+  rw [hf]
   change E 1 0 * E 0 1 - E 0 1 * E 1 0 = E 1 1 - E 0 0
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -119,8 +123,9 @@ private lemma signed_boundary :
 private lemma surviving_trace :
     quotientTrace (comparison.hom.hom (classOf (E 0 0))) = 1 := by
   rw [comparison_class]
-  change Matrix.trace (E 0 0) = 1
+  change Matrix.trace (Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℤ)) = 1
   exact Matrix.trace_single_eq_same
+    (n := Fin 2) (α := ℤ) (i := (0 : Fin 2)) (c := (1 : ℤ))
 
 example : boundary (E 1 0 ⊗ₜ[ℤ] E 0 1) = E 1 1 - E 0 0 := signed_boundary
 
@@ -135,7 +140,9 @@ example : quotientTrace (comparison.hom.hom (classOf (E 0 0))) = 1 := surviving_
 example : classOf (E 0 0) ≠ 0 := by
   intro h
   have ht := congrArg (fun x => quotientTrace (comparison.hom.hom x)) h
-  rw [surviving_trace, map_zero, map_zero] at ht
+  rw [surviving_trace, map_zero] at ht
+  have hzero : quotientTrace (0 : A ⧸ P) = 0 := quotientTrace.map_zero
+  rw [hzero] at ht
   exact (by decide : (1 : ℤ) ≠ 0) ht
 
 example : classOf (boundary (E 1 0 ⊗ₜ[ℤ] E 0 1)) = 0 := by
@@ -144,9 +151,10 @@ example : classOf (boundary (E 1 0 ⊗ₜ[ℤ] E 0 1)) = 0 := by
     comparison.hom.hom 0
   rw [comparison_class, map_zero]
   have hmem : boundary (E 1 0 ⊗ₜ[ℤ] E 0 1) ∈ P := by
-    rw [← ModuleCat.Algebra.Hochschild.FaceValues.range_boundaryLinearMap
-      X e₀ e₁ right_formula left_formula]
-    exact ⟨E 1 0 ⊗ₜ[ℤ] E 0 1, rfl⟩
+    have hrange : LinearMap.range boundary = P :=
+      ModuleCat.Algebra.Hochschild.FaceValues.range_boundaryLinearMap
+        (k := ℤ) (A := A) (M := A) X e₀ e₁ right_formula left_formula
+    exact hrange.le ⟨E 1 0 ⊗ₜ[ℤ] E 0 1, rfl⟩
   change (Submodule.Quotient.mk (boundary (E 1 0 ⊗ₜ[ℤ] E 0 1)) : A ⧸ P) = 0
   simpa only [Submodule.Quotient.mk_eq_zero] using hmem
 
