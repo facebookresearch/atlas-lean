@@ -9,3 +9,4 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [Completeness of the halting set](completeness-of-the-halting-set/README.md)
 - [Turing degrees and the Turing jump](turing-degrees-and-the-turing-jump/README.md)
 - [Analytical hierarchy](analytical-hierarchy/README.md)
+- [The theory of the primitive recursive m-degrees of computable sets is hereditarily undecidable](the-theory-of-the-primitive-recursive-m-degrees.md)
