@@ -9,3 +9,4 @@ Electric and magnetic fields, electromagnetic boundary conditions, material resp
 - [Magnetic materials](magnetic-materials/README.md)
 - [Magnetostatics and induction](magnetostatics-and-induction/README.md)
 - [Motion of charges in electromagnetic fields](charged-particle-motion/README.md)
+- [Foundations of electromagnetic radiation](electromagnetic-radiation-foundations/README.md)

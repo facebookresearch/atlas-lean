@@ -11,3 +11,6 @@ Static charge distributions in vacuum: fields of symmetric charges, harmonic pot
 - [Electrostatic energy of a uniformly charged ball](electrostatic-energy-of-a-uniformly-charged-ball.md)
 - [Electrostatic energy of a charge distribution as field energy](electrostatic-field-energy.md)
 - [Debye screening near a charged plane in an electrolyte](debye-screening-near-a-charged-plane.md)
+- [Green's reciprocity theorem for conductors](green-reciprocity-theorem-for-conductors.md)
+- [Referenced conductor system in a linear dielectric](referenced-conductor-system-in-a-linear-dielectric.md)
+- [The capacitance matrix is symmetric and positive definite](capacitance-matrix-is-symmetric-and-positive-definite.md)
