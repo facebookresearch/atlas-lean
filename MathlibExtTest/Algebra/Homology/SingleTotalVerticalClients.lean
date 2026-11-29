@@ -87,8 +87,13 @@ lemma vertical_coordinate :
   change e.inv ≫ HomologicalComplex.homologyMap h 0 ≫ e.hom = (2 : ℤ) • 𝟙 Z
   have hn := HomologicalComplex.singleObjHomologySelfIso_inv_naturality
     (ComplexShape.down ℕ) 0 ((2 : ℤ) • 𝟙 Z)
-  have ht := congrArg (fun f : Z ⟶ V.homology 0 => f ≫ e.hom) hn
-  simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using ht
+  change e.inv ≫ HomologicalComplex.homologyMap h 0 = ((2 : ℤ) • 𝟙 Z) ≫ e.inv at hn
+  calc
+    e.inv ≫ HomologicalComplex.homologyMap h 0 ≫ e.hom =
+        (((2 : ℤ) • 𝟙 Z) ≫ e.inv) ≫ e.hom :=
+      (Category.assoc _ _ _).symm.trans (congrArg (fun f => f ≫ e.hom) hn)
+    _ = ((2 : ℤ) • 𝟙 Z) ≫ (e.inv ≫ e.hom) := Category.assoc _ _ _
+    _ = (2 : ℤ) • 𝟙 Z := by rw [e.inv_hom_id, Category.comp_id]
 
 example : (e.inv ≫ (BV.verticalHomologyComplexOfShapes 0).d 1 0 ≫ e.hom) (1 : ℤ) = 2 := by
   rw [vertical_coordinate]
@@ -96,8 +101,8 @@ example : (e.inv ≫ (BV.verticalHomologyComplexOfShapes 0).d 1 0 ≫ e.hom) (1 
 
 example : (BV.verticalHomologyComplexOfShapes 0).d 1 0 ≠ 0 := by
   intro hz
-  have h := congrArg (fun f : V.homology 0 ⟶ V.homology 0 => e.inv ≫ f ≫ e.hom) hz
-  have hn : (2 : ℤ) • 𝟙 Z = 0 := vertical_coordinate.symm.trans (by simpa using h)
+  have hn : (2 : ℤ) • 𝟙 Z = 0 := vertical_coordinate.symm.trans (by
+    rw [hz, comp_zero, zero_comp])
   have hv := congrArg (fun f : Z ⟶ Z => f (1 : ℤ)) hn
   change (2 : ℤ) = 0 at hv
   exact (by decide : (2 : ℤ) ≠ 0) hv
