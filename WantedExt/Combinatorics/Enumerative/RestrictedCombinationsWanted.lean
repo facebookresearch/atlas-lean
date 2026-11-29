@@ -93,34 +93,6 @@ public theorem_wanted restrictedCombinationCount_one_q_eq_card_windowedAdjacentS
           i₀ ≤ (j : ℕ) → (j : ℕ) < i₀ + q → (π i : ℕ) ≤ π j + q) ∧
         excedanceCount (n + 1) π = k}
 
-/-- **Generating function for subsets avoiding differences 1 and 6.** Let $S^{\{1,6\}}_n$ be the
-number of subsets of $\{1, \dots, n\}$ in which no two elements differ by $1$ or by $6$. Then,
-in the ring $\mathbb{Z}[[x]]$ of formal power series,
-$$\Bigl(\sum_{n \ge 0} S^{\{1,6\}}_n x^n\Bigr)
-(1 - x - x^4 - x^5 + 2x^6 - 4x^7 + 2x^8 - 2x^{10} + 2x^{11} - 4x^{12} + 3x^{13} - x^{14} +
-2x^{16} - x^{17} + x^{18}) =
-1 + x + x^2 + 2x^3 + 2x^4 + 2x^5 + 5x^6 + 3x^8 + 2x^9 - x^{10} + x^{11} - 4x^{12} - x^{13} -
-2x^{14} - 2x^{15} - x^{17}.$$
-
-This is the paper's formula for $\sum_{n \ge 0} S^{\{1,6\}}_n x^n$ as a quotient of a polynomial
-of degree $17$ by a polynomial of degree $18$, with the denominator cleared.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Proposition 11. -/
-public theorem_wanted restrictedCombinationTotal_one_six_genFun :
-    PowerSeries.mk (fun n => (restrictedCombinationTotal {1, 6} n : ℤ)) *
-        (1 - PowerSeries.X - PowerSeries.X ^ 4 - PowerSeries.X ^ 5 + 2 * PowerSeries.X ^ 6 -
-          4 * PowerSeries.X ^ 7 + 2 * PowerSeries.X ^ 8 - 2 * PowerSeries.X ^ 10 +
-          2 * PowerSeries.X ^ 11 - 4 * PowerSeries.X ^ 12 + 3 * PowerSeries.X ^ 13 -
-          PowerSeries.X ^ 14 + 2 * PowerSeries.X ^ 16 - PowerSeries.X ^ 17 +
-          PowerSeries.X ^ 18) =
-      1 + PowerSeries.X + PowerSeries.X ^ 2 + 2 * PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 4 +
-        2 * PowerSeries.X ^ 5 + 5 * PowerSeries.X ^ 6 + 3 * PowerSeries.X ^ 8 +
-        2 * PowerSeries.X ^ 9 - PowerSeries.X ^ 10 + PowerSeries.X ^ 11 -
-        4 * PowerSeries.X ^ 12 - PowerSeries.X ^ 13 - 2 * PowerSeries.X ^ 14 -
-        2 * PowerSeries.X ^ 15 - PowerSeries.X ^ 17
-
 /-- **Forbidden differences m, 2m, …, jm and strongly restricted permutations.** For natural
 numbers $m \ge 1$, $j \ge 1$, $n$ and $k$, the number of $k$-subsets of $\{1, \dots, n\}$ in
 which no two elements differ by an element of $\{m, 2m, \dots, jm\}$ equals the number of
