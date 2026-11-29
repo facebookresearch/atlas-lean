@@ -19,11 +19,13 @@ All terminology is defined in the statement.
 
 ## Proof depends on
 
-The upper-bound sieve specialization and summation bridge are specified under Expansion.
+- [Selberg's upper bound with the optimal level weights](../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md).
+
+The two-linear-form specialization and summation bridge are specified under Expansion.
 
 ## Expansion
 
-Expand the upper-bound sieve for the two linear forms $n$ and $n+2h$,
+Specialize the linked Selberg upper bound to the two linear forms $n$ and $n+2h$,
 including primes dividing $2h$, to obtain
 $\#(T_h\cap[1,x])=O_h(x/(\log x)^2)$. Add the partial-summation or dyadic
 summation lemma turning that estimate into summability. The comparison

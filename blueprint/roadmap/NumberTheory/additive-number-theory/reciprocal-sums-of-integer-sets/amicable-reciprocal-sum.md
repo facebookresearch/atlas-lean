@@ -19,15 +19,17 @@ All terminology is defined in the statement.
 
 ## Proof depends on
 
-The distribution and explicit reciprocal-sum estimates are specified under Expansion.
+- [Nguyen–Pomerance bound for reciprocal sums of smooth numbers](../../primes-primality/primality-tests-pseudoprimes/even-pseudoprimes/smooth-reciprocal-tail-lt-nguyen-pomeran.md).
+
+The distribution, subfamily and finite-range estimates are specified under Expansion.
 
 ## Expansion
 
 Add the amicable-number predicate using the existing divisor-sum function.
 For qualitative convergence, expand Pomerance's counting bound and its
 partial-summation consequence. For the explicit bound $215$, expand the
-subfamilies and tail estimates in Nguyen–Pomerance, including their
-smooth-number estimates. A density-zero theorem alone is insufficient.
+subfamilies and tail estimates in Nguyen–Pomerance, reusing the linked
+smooth-number bound. A density-zero theorem alone is insufficient.
 Link the analytic and finite-range prerequisites before exposing the
 numerical bound as a proof task.
 
