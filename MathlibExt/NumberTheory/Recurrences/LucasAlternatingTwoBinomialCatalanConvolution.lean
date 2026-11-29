@@ -44,7 +44,7 @@ inverse-factorial sum at parameters $(n,n,n+1)$.
   `MathlibExt.Combinatorics.DixonSummation`.
 * Vladimir V. Kruchinin and Maria Y. Perminova, *Identities and Hadamard Product of the Generalized
   Fibonacci, Lucas, Catalan, and Harmonic Numbers*, Journal of Integer Sequences 28 (2025),
-  Article 25.8.8, 1–17, Proposition 1 (Lucas addition).
+  Article 25.8.8, 1–17, Proposition 1 (Lucas addition) and Theorem 2 (symmetric weights).
 * The formal proof uses `sum_mul_lucasU_mul_lucasV_of_symm` from
   `MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum`.
 -/
