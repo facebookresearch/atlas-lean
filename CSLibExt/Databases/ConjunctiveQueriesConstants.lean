@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.ConjunctiveQueries
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Group.Nat
 
 /-!
 # Answer sets of conjunctive queries, and conjunctive queries with constants
@@ -53,10 +55,11 @@ namespace Cslib.Databases.ConjunctiveQueries
 
 /-- The answer set of a constant-free conjunctive query `Q` on a database `D`: the head tuples
 `Q.head.map σ` of the assignments `σ` that satisfy the body of `Q` in `D`. Assignments range
-over all of `ℕ`; no safety condition is assumed, so the set may be infinite when a head
-variable does not occur in the body. -/
+over all of `ℕ`; no safety condition is assumed. -/
 def answers (D : DB) (Q : CQ) : Set (List ℕ) :=
   {t | ∃ σ : Assign, Satisfies D Q σ ∧ Q.head.map σ = t}
+
+/- The set may be infinite when a head variable does not occur in the body. -/
 
 /-- Membership in the answer set of a constant-free query: `t ∈ answers D Q` holds exactly
 when some assignment `σ`, ranging over all of `ℕ`, satisfies the body of `Q` in `D` and maps
@@ -178,10 +181,11 @@ def Hom (Q' Q : Query) (h : ℕ → Term) : Prop :=
   Q'.head.map (Term.subst h) = Q.head ∧
     ∀ a ∈ Q'.body, (a.1, a.2.map (Term.subst h)) ∈ Q.body
 
-/-- The freezing assignment above `N`: the variable `v` takes the domain element `N + v`. When
-`N` exceeds every constant in play, frozen variables are distinct from each other and from
-those constants. -/
+/-- The freezing assignment above `N`: the variable `v` takes the domain element `N + v`. -/
 def freeze (N : ℕ) : Assign := fun v => N + v
+
+/- When `N` exceeds every constant in play, frozen variables are distinct from each other and
+from those constants. -/
 
 /-- The canonical database of `Q` frozen above `N`: each body atom of `Q` becomes a fact, with
 its variables replaced by their frozen values `N + v` and its constants kept. -/
@@ -340,24 +344,9 @@ private theorem hom_of_mem_answers_canonDB {Q Q' : Query} {N : ℕ} {τ : Assign
     rw [heq]
     exact hbQ
 
-/-- A member of a list of naturals is at most the list's sum. -/
-private theorem le_sum_of_mem {l : List ℕ} {c : ℕ} (h : c ∈ l) : c ≤ l.sum := by
-  revert h
-  induction l with
-  | nil => intro h; simp at h
-  | cons b as ih =>
-    intro h
-    simp only [List.sum_cons]
-    rw [List.mem_cons] at h
-    rcases h with rfl | h
-    · omega
-    · have hle := ih h
-      omega
-
 /-- **Frozen-body criterion.** Let `N` exceed every constant of `Q` and of `Q'`. Then `Q` is
 contained in `Q'` exactly when the frozen head of `Q` is an answer of `Q'` on the canonical
-database of `Q` frozen above `N`. The bound is needed: a constant of `Q'` equal to a frozen
-value could create a spurious answer. Assignments range over all of `ℕ`, not over the active
+database of `Q` frozen above `N`. Assignments range over all of `ℕ`, not over the active
 domain; no safety condition is assumed. -/
 theorem contained_iff_mem_answers_canonDB (Q Q' : Query) (N : ℕ)
     (hN : ∀ c ∈ Q.consts ++ Q'.consts, c < N) :
@@ -371,17 +360,19 @@ theorem contained_iff_mem_answers_canonDB (Q Q' : Query) (N : ℕ)
     obtain ⟨τ, hτ, hhead⟩ := hmem
     exact contained_of_hom (hom_of_mem_answers_canonDB hN hτ hhead)
 
+/- The bound is needed: a constant of `Q'` equal to a frozen value could create a spurious
+answer. -/
+
 /-- **Homomorphism theorem with constants** (Chandra and Merlin). A conjunctive query with
 constants `Q` is contained in `Q'` exactly when some homomorphism, fixing every constant, maps
-`Q'` to `Q` (head onto head). No hypothesis on the queries is needed: finitely many constants
-occur in `Q` and `Q'`, so a freezing bound always exists. Assignments range over all of `ℕ`,
-not over the active domain; no safety condition is assumed. -/
+`Q'` to `Q` (head onto head). No hypothesis on the queries is needed. Assignments range over
+all of `ℕ`, not over the active domain; no safety condition is assumed. -/
 theorem contained_iff_hom (Q Q' : Query) : Contained Q Q' ↔ ∃ h, Hom Q' Q h := by
   constructor
   · intro hC
     have hN : ∀ c ∈ Q.consts ++ Q'.consts, c < (Q.consts ++ Q'.consts).sum + 1 := by
       intro c hc
-      have hle := le_sum_of_mem hc
+      have hle := List.le_sum_of_mem hc
       omega
     have hmem := (contained_iff_mem_answers_canonDB Q Q' _ hN).mp hC
     rw [mem_answers] at hmem
@@ -389,6 +380,8 @@ theorem contained_iff_hom (Q Q' : Query) : Contained Q Q' ↔ ∃ h, Hom Q' Q h 
     refine ⟨_, hom_of_mem_answers_canonDB hN hτ hhead⟩
   · rintro ⟨_, hh⟩
     exact contained_of_hom hh
+
+/- Finitely many constants occur in `Q` and `Q'`, so a freezing bound always exists. -/
 
 /-- The embedding of a constant-free conjunctive query: every variable `v` becomes `var v`. -/
 def ofCQ (Q : CQ) : Query :=

@@ -105,6 +105,21 @@ theorem answers_withSeven_oneFact : answers oneFact withSeven = ∅ := by
   · intro ht
     simp at ht
 
+/-- On the empty database, the body-free query with head `[7, x]` answers exactly `[7, n]`
+for `n : ℕ`: it exercises a head constant and a body-free head variable, showing the
+all-of-`ℕ` assignment semantics. -/
+theorem answers_headConst_emptyDB :
+    answers (fun _ => ∅) (⟨[.const 7, .var 0], []⟩ : Query) = {t | ∃ n : ℕ, t = [7, n]} := by
+  ext t
+  simp only [WithConstants.mem_answers, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨σ, -, rfl⟩
+    exact ⟨σ 0, rfl⟩
+  · rintro ⟨n, rfl⟩
+    refine ⟨fun _ => n, ?_, rfl⟩
+    intro a ha
+    simp at ha
+
 /-- `Q(x) :- R(x, y)` is not contained in `Q(x) :- R(x, 7)`, read off the answer sets on
 `oneFact`. -/
 theorem not_contained_anyEdge_withSeven : ¬ Contained anyEdge withSeven := by
