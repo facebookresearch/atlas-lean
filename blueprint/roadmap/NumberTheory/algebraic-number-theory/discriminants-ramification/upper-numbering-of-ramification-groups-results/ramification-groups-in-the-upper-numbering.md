@@ -3,7 +3,7 @@
 Here a local field is a field complete for a discrete valuation, with perfect residue field of characteristic
 $p > 0$. Let $L/K$ be a finite Galois extension of local fields, $G = \operatorname{Gal}(L/K)$, $G_u$ ($u \ge -1$
 real) its ramification groups in the lower numbering, and $\psi_{L/K}$ the inverse of Herbrand's function
-$\varphi_{L/K}$, as in [Herbrand's functions](upper-numbering-of-ramification-groups-results/herbrand-functions.md). The
+$\varphi_{L/K}$, as in [Herbrand's functions](herbrand-functions.md). The
 **ramification groups in the upper numbering** are
 
 $$G^v = G_{\psi_{L/K}(v)} \qquad (v \ge -1),$$
@@ -48,16 +48,16 @@ closure. For $K = \mathbb{Q}_p$, Darmon, Diamond and Taylor write $P_p = \bigcup
 
 ## Depends on
 
-- [Herbrand's functions](upper-numbering-of-ramification-groups-results/herbrand-functions.md), for the groups $G_u$ and the functions $\varphi_{L/K}$ and $\psi_{L/K}$
-- [Ramification groups of local fields](ramification-groups-of-local-fields.md), for the lower-numbering groups $G_i$ and the inertia group $G_0$
-- [Inertia and tame inertia of a p-adic field](../galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for the inertia group $I_K$ and the wild inertia group $P_K$
+- [Herbrand's functions](herbrand-functions.md), for the groups $G_u$ and the functions $\varphi_{L/K}$ and $\psi_{L/K}$
+- [Ramification groups of local fields](../ramification-groups-of-local-fields.md), for the lower-numbering groups $G_i$ and the inertia group $G_0$
+- [Inertia and tame inertia of a p-adic field](../../galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for the inertia group $I_K$ and the wild inertia group $P_K$
 
 ## Proof depends on
 
-- [Herbrand's functions](upper-numbering-of-ramification-groups-results/herbrand-functions.md), for $\psi_{L/K}$ being an increasing homeomorphism of $[-1, +\infty)$ onto itself with $\psi_{L/K}(v) = v$ for $-1 \le v \le 0$ and derivative $(G_0 : G_{\psi_{L/K}(v)})$ away from finitely many points, which give $G^{-1} = G$, $G^0 = G_0$, $G^v = 1$ for large $v$, the left continuity of $v \mapsto G^v$, inherited from that of $u \mapsto G_u$, the integral formula for $\psi_{L/K}$, and $G^v = G_1$ for $0 < v \le \varphi_{L/K}(1)$, where $0 < \psi_{L/K}(v) \le 1$
-- [Herbrand's theorem](upper-numbering-of-ramification-groups-results/herbrand-s-theorem.md), for $(G/H)_x = G_w H/H$ with $w = \psi_{L/K'}(x)$, and [Transitivity of Herbrand's functions](upper-numbering-of-ramification-groups-results/transitivity-of-herbrand-functions.md), for $\psi_{L/K'}(\psi_{K'/K}(v)) = \psi_{L/K}(v)$: with $x = \psi_{K'/K}(v)$ they give $(G/H)^v = (G/H)_x = G^v H/H$, hence the surjectivity of the restriction maps between finite levels and the compatibility with quotients by closed normal subgroups in the infinite case; the transitivity also gives $\varphi_{L/K'} \circ \psi_{L/K} = \psi_{K'/K}$, for $G^v \cap H = H^{\psi_{K'/K}(v)}$
-- [Ramification groups of local fields](ramification-groups-of-local-fields.md), for $H_u = G_u \cap H$ for a subgroup $H$ of $G$, which gives $G^v \cap H = H_{\psi_{L/K}(v)}$, for $G_0$ being the inertia group, for $G_i \subseteq G_1$ when $i \ge 1$, and for $G_1$ being a normal $p$-subgroup of $G_0$ of index prime to $p$, which makes $G_1$ the image of the wild inertia group
-- [Inertia and tame inertia of a p-adic field](../galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$, whose image in each $\operatorname{Gal}(L'/K)$ is the inertia group $G_0$ of $L'/K$, and for $P_K$ being a closed normal pro-$p$ subgroup of $I_K$ with $I_K/P_K$ a product of groups $T_\ell(\mu(\bar k))$, $\ell \ne p$, so that the image of $P_K$ is the $p$-subgroup $G_1$ of $G_0$
+- [Herbrand's functions](herbrand-functions.md), for $\psi_{L/K}$ being an increasing homeomorphism of $[-1, +\infty)$ onto itself with $\psi_{L/K}(v) = v$ for $-1 \le v \le 0$ and derivative $(G_0 : G_{\psi_{L/K}(v)})$ away from finitely many points, which give $G^{-1} = G$, $G^0 = G_0$, $G^v = 1$ for large $v$, the left continuity of $v \mapsto G^v$, inherited from that of $u \mapsto G_u$, the integral formula for $\psi_{L/K}$, and $G^v = G_1$ for $0 < v \le \varphi_{L/K}(1)$, where $0 < \psi_{L/K}(v) \le 1$
+- [Herbrand's theorem](herbrand-s-theorem.md), for $(G/H)_x = G_w H/H$ with $w = \psi_{L/K'}(x)$, and [Transitivity of Herbrand's functions](transitivity-of-herbrand-functions.md), for $\psi_{L/K'}(\psi_{K'/K}(v)) = \psi_{L/K}(v)$: with $x = \psi_{K'/K}(v)$ they give $(G/H)^v = (G/H)_x = G^v H/H$, hence the surjectivity of the restriction maps between finite levels and the compatibility with quotients by closed normal subgroups in the infinite case; the transitivity also gives $\varphi_{L/K'} \circ \psi_{L/K} = \psi_{K'/K}$, for $G^v \cap H = H^{\psi_{K'/K}(v)}$
+- [Ramification groups of local fields](../ramification-groups-of-local-fields.md), for $H_u = G_u \cap H$ for a subgroup $H$ of $G$, which gives $G^v \cap H = H_{\psi_{L/K}(v)}$, for $G_0$ being the inertia group, for $G_i \subseteq G_1$ when $i \ge 1$, and for $G_1$ being a normal $p$-subgroup of $G_0$ of index prime to $p$, which makes $G_1$ the image of the wild inertia group
+- [Inertia and tame inertia of a p-adic field](../../galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$, whose image in each $\operatorname{Gal}(L'/K)$ is the inertia group $G_0$ of $L'/K$, and for $P_K$ being a closed normal pro-$p$ subgroup of $I_K$ with $I_K/P_K$ a product of groups $T_\ell(\mu(\bar k))$, $\ell \ne p$, so that the image of $P_K$ is the $p$-subgroup $G_1$ of $G_0$
 
 ## Sources
 

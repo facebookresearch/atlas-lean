@@ -90,12 +90,12 @@ The proof follows Carayol. Fix a prime $p \neq \ell$.
    $\sigma^{\lambda'} \otimes L$ is irreducible and $\sigma^{\lambda'} \otimes L \cong (\rho \otimes \epsilon^{-1}) \otimes L$.
 4. Since $\epsilon$ is trivial on $I_p$, the representations $\rho$ and $\rho \otimes \epsilon^{-1}$ agree on the groups
    $I_p^u$, and extension of scalars changes no codimension of a fixed subspace, so $m_p(\rho) = m_p(\sigma^{\lambda'})$.
-   By [the comparison of conductors](conductor-through-the-weil-deligne-representation.md), $m_p(\sigma^{\lambda'})$ is
+   By [the comparison of conductors](weil-deligne-representations/conductor-through-the-weil-deligne-representation.md), $m_p(\sigma^{\lambda'})$ is
    the conductor of the Weil–Deligne representation of $\sigma^{\lambda'}|_{G_p}$. That representation is determined
    by $\sigma^{\lambda'}|_{W_p} \cong \sigma^{\lambda'}(\pi_p)$, the $\lambda'$-adic realization of a model of $\sigma(\pi_p)$
    over $E$, so it is that model with scalars extended to $\overline{\mathbb{Q}}_\ell$, by the uniqueness of the
    [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md);
-   its [conductor](conductor-of-a-weil-deligne-representation.md) is $a(\sigma(\pi_p))$.
+   its [conductor](weil-deligne-representations/conductor-of-a-weil-deligne-representation.md) is $a(\sigma(\pi_p))$.
 5. Finally $a(\sigma(\pi_p))$ is the exponent $f(\pi_p)$ of the $\varepsilon$-factor of $\pi_p$ (expansion item 2);
    by [Casselman's theorem](local-newforms-for-gl-2.md) that exponent is the exponent of $\mathfrak{c}(\pi_p)$, which is
    $v_p(N)$ by step 2. So $m_p(\rho) = v_p(N)$.
@@ -140,9 +140,9 @@ that states them in the form used. A good expansion states and links:
 - [Carayol's Hecke correspondence for GL₂](carayol-s-hecke-correspondence.md), for $\sigma(\pi_q)$ on the unramified principal series and the $\lambda'$-adic realizations
 - [Cyclotomic character and Tate twists](cyclotomic-character-and-tate-twists.md), for the cyclotomic character $\epsilon$, unramified at every $q \neq \ell$ with $\epsilon(\mathrm{Frob}_q) = q$
 - [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the isomorphism of $\rho$ with $\rho_f$ (step 1 and the remark on Darmon, Diamond and Taylor's form), and for the isomorphism of the semisimplification of $\sigma^{\lambda'} \otimes L$ with $(\rho \otimes \epsilon^{-1}) \otimes L$ (step 3)
-- [Conductor of an ℓ-adic representation through its Weil–Deligne representation](conductor-through-the-weil-deligne-representation.md), for $m_p(\sigma^{\lambda'})$ being the conductor of the Weil–Deligne representation of $\sigma^{\lambda'}|_{G_p}$
+- [Conductor of an ℓ-adic representation through its Weil–Deligne representation](weil-deligne-representations/conductor-through-the-weil-deligne-representation.md), for $m_p(\sigma^{\lambda'})$ being the conductor of the Weil–Deligne representation of $\sigma^{\lambda'}|_{G_p}$
 - [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md), for the uniqueness of the Weil–Deligne representation, which identifies that of $\sigma^{\lambda'}|_{G_p}$ with a model of $\sigma(\pi_p)$
-- [Conductor of a Weil–Deligne representation](conductor-of-a-weil-deligne-representation.md), for the invariance of the conductor under isomorphism and extension of scalars
+- [Conductor of a Weil–Deligne representation](weil-deligne-representations/conductor-of-a-weil-deligne-representation.md), for the invariance of the conductor under isomorphism and extension of scalars
 - [Casselman's theorem on local newforms for GL₂](local-newforms-for-gl-2.md), for $f(\pi_p)$ being the exponent of the conductor $\mathfrak{c}(\pi_p)$
 
 ## Sources

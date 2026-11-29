@@ -2,12 +2,12 @@
 
 Let $K$ be a finite extension of $\mathbb{Q}_p$, $\ell \ne p$ a prime, and $\rho \colon G_K \to \operatorname{GL}(V)$
 a continuous representation on a finite-dimensional $\overline{\mathbb{Q}}_\ell$-vector space, with
-[Weil–Deligne representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md)
+[Weil–Deligne representation](weil-deligne-representation-of-an-l-adic-representation.md)
 $\mathrm{WD}(V, \rho) = (V, r, N)$, defined through a lift $\varphi \in W_K$ of the geometric Frobenius and a
 continuous surjective homomorphism $t \colon I_K \to \mathbb{Z}_\ell$ by
 $\rho(\varphi^n \sigma) = r(\varphi^n \sigma) \exp(t(\sigma) N)$ for $n \in \mathbb{Z}$ and $\sigma \in I_K$. Let
 $G_K^u$ be the ramification groups in the
-[upper numbering](../discriminants-ramification/ramification-groups-in-the-upper-numbering.md) and $a(V, r, N)$
+[upper numbering](../../discriminants-ramification/upper-numbering-of-ramification-groups-results/ramification-groups-in-the-upper-numbering.md) and $a(V, r, N)$
 the [conductor of a Weil–Deligne representation](conductor-of-a-weil-deligne-representation.md). Then:
 
 1. $\rho$ and $r$ agree on the wild inertia group $P_K$;
@@ -19,7 +19,7 @@ the [conductor of a Weil–Deligne representation](conductor-of-a-weil-deligne-r
 The same holds for a representation on a vector space over a finite extension of $\mathbb{Q}_\ell$, after
 extension of scalars to $\overline{\mathbb{Q}}_\ell$, which changes no codimension of a fixed subspace. In
 particular, for an $\ell$-adic representation $\rho$ of $G_{\mathbb{Q}}$ and a prime $p \ne \ell$, the conductor
-$m_p(\rho)$ of [Conductor of an ℓ-adic representation](conductor-of-an-l-adic-representation.md), whose
+$m_p(\rho)$ of [Conductor of an ℓ-adic representation](../conductor-of-an-l-adic-representation.md), whose
 integrand differs from the one above only at $u = -1$, is the conductor of the Weil–Deligne representation of
 $\rho|_{G_p}$, with $G_p \cong G_{\mathbb{Q}_p}$.
 
@@ -36,18 +36,18 @@ $\overline{\mathbb{Q}}_\ell$ as written.
 
 ## Depends on
 
-- [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md), for $\mathrm{WD}(V, \rho)$
+- [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representation-of-an-l-adic-representation.md), for $\mathrm{WD}(V, \rho)$
 - [Conductor of a Weil–Deligne representation](conductor-of-a-weil-deligne-representation.md), for $a(V, r, N)$
-- [Upper numbering of ramification groups](../discriminants-ramification/ramification-groups-in-the-upper-numbering.md), for the groups $G_K^u$
-- [Inertia and tame inertia of a p-adic field](weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for the inertia group $I_K$ and the wild inertia group $P_K$ in items 1 and 2
-- [Conductor of an ℓ-adic representation](conductor-of-an-l-adic-representation.md), for $m_p(\rho)$ in the global form
+- [Upper numbering of ramification groups](../../discriminants-ramification/upper-numbering-of-ramification-groups-results/ramification-groups-in-the-upper-numbering.md), for the groups $G_K^u$
+- [Inertia and tame inertia of a p-adic field](inertia-and-tame-inertia-of-a-p-adic-field.md), for the inertia group $I_K$ and the wild inertia group $P_K$ in items 1 and 2
+- [Conductor of an ℓ-adic representation](../conductor-of-an-l-adic-representation.md), for $m_p(\rho)$ in the global form
 
 ## Proof depends on
 
-- [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representations/weil-deligne-representation-of-an-l-adic-representation.md), for the formula $\rho(\varphi^n \sigma) = r(\varphi^n \sigma) \exp(t(\sigma) N)$ and the openness of $\ker r$
-- [Weil–Deligne representations](weil-deligne-representations/weil-deligne-representations.md), for the nilpotence of $N$
-- [Inertia and tame inertia of a p-adic field](weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $P_K$ being a pro-$p$ group
-- [Upper numbering of ramification groups](../discriminants-ramification/ramification-groups-in-the-upper-numbering.md), for $G_K^u = I_K$ when $-1 < u \le 0$ and $G_K^u \subseteq P_K$ when $u > 0$
+- [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representation-of-an-l-adic-representation.md), for the formula $\rho(\varphi^n \sigma) = r(\varphi^n \sigma) \exp(t(\sigma) N)$ and the openness of $\ker r$
+- [Weil–Deligne representations](weil-deligne-representations.md), for the nilpotence of $N$
+- [Inertia and tame inertia of a p-adic field](inertia-and-tame-inertia-of-a-p-adic-field.md), for $P_K$ being a pro-$p$ group
+- [Upper numbering of ramification groups](../../discriminants-ramification/upper-numbering-of-ramification-groups-results/ramification-groups-in-the-upper-numbering.md), for $G_K^u = I_K$ when $-1 < u \le 0$ and $G_K^u \subseteq P_K$ when $u > 0$
 
 ## Sources
 
