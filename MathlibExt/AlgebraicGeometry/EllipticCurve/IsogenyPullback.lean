@@ -19,11 +19,9 @@ https://github.com/leanprover-community/mathlib4
 Copyright (c) the respective Mathlib authors, as recorded in the headers of the
 Mathlib source files.
 Released under the Apache License, Version 2.0.
-The adapted portions are `evalEval_baseChange_polynomial'`, `eval₂_polynomial_of_ne_zero` and
-`Isogeny.map_pullback_genericPoint`, which generalize `WeierstrassCurve.Affine`'s
-`evalEval_baseChange_polynomial`, `eval₂_polynomial_of_point` and `map_pointPull_genericPoint`
-(in `MathlibExt/AlgebraicGeometry/EllipticCurve/FunctionFieldPullback.lean`, adapted from that
-source) from points over the function field of `W` to points over any field over `F`.
+The adapted portions generalize declarations of
+`MathlibExt/AlgebraicGeometry/EllipticCurve/FunctionFieldPullback.lean` (adapted from that source)
+from points over the function field of `W` to points over any field over `F`.
 -/
 
 module
@@ -121,14 +119,24 @@ theorem coordinateRingEval_mk (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0)
       g.eval₂ (aeval (R := F) Q.xc).toRingHom Q.yc :=
   AdjoinRoot.liftAlgHom_mk _ _ _ _ g
 
-/-- `coordinateRingEval` sends `x` to `f`. -/
+/-- `coordinateRingEval` on the class of a polynomial `p(x)`: the value is `p(f)`. -/
 @[simp]
+theorem coordinateRingEval_of (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) (p : F[X]) :
+    coordinateRingEval W Q hQ (AdjoinRoot.of _ p) = aeval Q.xc p :=
+  AdjoinRoot.liftAlgHom_of _ _ _ _ p
+
+/-- `coordinateRingEval` sends the root `y` to `g`. -/
+@[simp]
+theorem coordinateRingEval_root (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
+    coordinateRingEval W Q hQ (AdjoinRoot.root _) = Q.yc :=
+  AdjoinRoot.liftAlgHom_root _ _ _ _
+
+/-- `coordinateRingEval` sends `x` to `f`. -/
 theorem coordinateRingEval_mk_C_X (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
     coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) (C X)) = Q.xc := by
   rw [coordinateRingEval_mk, eval₂_C, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X]
 
 /-- `coordinateRingEval` sends `y` to `g`. -/
-@[simp]
 theorem coordinateRingEval_mk_Y (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
     coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) X) = Q.yc := by
   rw [coordinateRingEval_mk, eval₂_X]
@@ -140,11 +148,7 @@ theorem coordinateRingEval_smul_basis (Q : (Affine.baseChange W L).Point) (hQ : 
         (p • 1 + q • Affine.CoordinateRing.mk (Affine.baseChange W F) X) =
       aeval Q.xc p + aeval Q.xc q * Q.yc := by
   rw [Algebra.smul_def, Algebra.smul_def, mul_one, map_add, map_mul, AdjoinRoot.algebraMap_eq,
-    coordinateRingEval_mk, eval₂_X]
-  have h : ∀ r : F[X], coordinateRingEval W Q hQ (AdjoinRoot.of _ r) = aeval Q.xc r := fun r => by
-    rw [← AdjoinRoot.mk_C, ← Affine.CoordinateRing.mk, coordinateRingEval_mk, eval₂_C]
-    rfl
-  rw [h, h]
+    coordinateRingEval_mk, eval₂_X, coordinateRingEval_of, coordinateRingEval_of]
 
 /-- **Evaluation at a point with transcendental `x`-coordinate is injective.** For a Weierstrass
 curve `W` over a field `F` and a nonzero point `(f, g)` of `W` over a field `L ⊇ F`, if `f` is
@@ -182,12 +186,9 @@ end Eval
 `F`. -/
 instance isTrivialOn_valuationAtInfinity (W : WeierstrassCurve F) :
     W.valuationAtInfinity.IsTrivialOn F :=
-  Valuation.IsTrivialOn.of_le_one _ fun c => by
-    rcases eq_or_ne c 0 with rfl | hc
-    · rw [map_zero, Valuation.map_zero]
-      exact zero_le_one
-    · rw [IsScalarTower.algebraMap_apply F W.toAffine.CoordinateRing,
-        W.valuationAtInfinity_algebraMap_constant hc]
+  ⟨fun c hc => by
+    rw [IsScalarTower.algebraMap_apply F W.toAffine.CoordinateRing]
+    exact W.valuationAtInfinity_algebraMap_constant hc⟩
 
 namespace Isogeny
 

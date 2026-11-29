@@ -15,6 +15,8 @@ open WeierstrassCurve
 #check @WeierstrassCurve.eval₂_polynomial_of_ne_zero
 #check @WeierstrassCurve.coordinateRingEval
 #check @WeierstrassCurve.coordinateRingEval_mk
+#check @WeierstrassCurve.coordinateRingEval_of
+#check @WeierstrassCurve.coordinateRingEval_root
 #check @WeierstrassCurve.coordinateRingEval_mk_C_X
 #check @WeierstrassCurve.coordinateRingEval_mk_Y
 #check @WeierstrassCurve.coordinateRingEval_smul_basis
@@ -61,3 +63,12 @@ example {F : Type*} [Field F] (W : WeierstrassCurve F) [W.IsElliptic] :
   have h := Isogeny.one_lt_valuationAtInfinity_xc (Isogeny.id_ne_zero W)
   Valuation.transcendental_of_ne_one F (v := W.valuationAtInfinity) _
     ((Valuation.ne_zero_iff _).mp (zero_lt_one.trans h).ne') h.ne'
+
+/-- Bare `simp` evaluates `coordinateRingEval` at `x` and at `y`. -/
+example {F L : Type*} [Field F] [Field L] [Algebra F L] (W : WeierstrassCurve F)
+    (Q : (Affine.baseChange W L).Point) (hQ : Q ≠ 0) :
+    coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) (Polynomial.C
+        Polynomial.X)) = Q.xc ∧
+      coordinateRingEval W Q hQ (Affine.CoordinateRing.mk (Affine.baseChange W F) Polynomial.X) =
+        Q.yc := by
+  simp
