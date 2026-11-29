@@ -10,22 +10,23 @@ module
 
 public import MathlibExt.Analysis.Complex.RiemannThetaUpperBound
 public import MathlibExt.Analysis.Complex.SiegelFundamentalDomainBounds
-public import MathlibExt.LinearAlgebra.Matrix.PosDef.DiagonalComparison
-public import MathlibExt.LinearAlgebra.Matrix.PosDef.MinkowskiReduced
+public import MathlibExt.LinearAlgebra.Matrix.PosDef.ReducedDiagonalComparison
 
 /-!
 # David's upper bound for the Riemann theta function on Siegel's fundamental domain
 
 For `τ` in Siegel's fundamental domain `𝔉_g`, write `Y = Im τ`. Condition S. 3 of `𝔉_g` says that
-`Y` is reduced in the sense of Minkowski, and `Y` is positive definite, so Minkowski's fundamental
-inequality `Y₀₀ ⋯ Y_{g-1,g-1} ≤ μ_g det Y`, with `μ_g = g^g (9/4)^((g-1)(g-2)/2)`
-(`Matrix.minkowskiReducedConst`), and the comparison of a positive definite form with its
-diagonal give, for every `v ∈ ℝ^g`, `ᵗv Y v ≥ c₀ ∑ᵢ Yᵢᵢ vᵢ²` with `c₀ = (g μ_g)⁻¹`
-(`Siegel.davidC₀`). This is Lemme 6.1 of S. David, *Fonctions thêta et points de torsion des
-variétés abéliennes*, Compositio Math. 78 (1991), 121–160, §6, p. 157, with an explicit constant
-depending only on `g`. David's proof refers to J.-I. Igusa, *Theta functions*, Springer, 1972,
-Chapter V, §4 (as cited by David), and his remark after the lemma takes `c₀ = (1/2)^{g³/2+4}`,
-which is at most the constant here.
+`Y` is reduced in the sense of Minkowski, and `Y` is positive definite, so the comparison of a
+reduced form with its diagonal, `Matrix.IsMinkowskiReduced.inv_mul_sum_diag_mul_sq_le`, which
+follows from Minkowski's fundamental inequality `Y₀₀ ⋯ Y_{g-1,g-1} ≤ μ_g det Y`, with
+`μ_g = g^g (9/4)^((g-1)(g-2)/2)` (`Matrix.minkowskiReducedConst`), gives, for every `v ∈ ℝ^g`,
+`ᵗv Y v ≥ c₀ ∑ᵢ Yᵢᵢ vᵢ²` with `c₀ = (g μ_g)⁻¹` (`Siegel.davidC₀`). This is Lemme 6.1 of S. David,
+*Fonctions thêta et points de torsion des variétés abéliennes*, Compositio Math. 78 (1991),
+121–160, §6, p. 157, with an explicit constant depending only on `g`: `c₀ = (g μ_g)⁻¹` is an
+admissible value of the constant `c₀` of David's Lemma 6.1, from Minkowski's fundamental
+inequality. David's proof refers to J.-I. Igusa, *Theta functions*, Springer, 1972, Chapter V,
+§4 (as cited by David), and his remark after the lemma takes `c₀ = (1/2)^{g³/2+4}`, which is at
+most the constant here.
 
 With the lower bound `Yᵢᵢ ≥ √3/2` on `𝔉_g`, the bound
 `‖θ‖²(τ, z) ≤ (2 / (1 - exp(-π c κ)))^{2g} (det Y)^{1/2}` under the hypotheses
@@ -34,11 +35,14 @@ With the lower bound `Yᵢᵢ ≥ √3/2` on `𝔉_g`, the bound
 p. 128, for `|θ_{(m₁, m₂)}(τ, 0)|`. It gives the bound `‖θ‖²(τ, z) ≤ c(g) (det Y)^{1/2}` on `𝔉_g`
 of F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
 read in arXiv:0907.1458v2, Proposition 5.5 (ii), p. 19, here with the constant
-`c(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` of David's argument; Pazuki states another constant.
+`c(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`, the constant of this proof (David's argument with
+`c₀ = (g μ_g)⁻¹` and the bound `2/(1 - e^{-πcκ})` for each Gaussian sum); Pazuki states another
+constant.
 
 ## Main definitions
 
-* `Siegel.davidC₀ g`: the constant `c₀ = (g μ_g)⁻¹` of David's Lemma 6.1.
+* `Siegel.davidC₀ g`: `c₀ = (g μ_g)⁻¹`, an admissible value of the constant `c₀` of David's
+  Lemma 6.1, from Minkowski's fundamental inequality.
 
 ## Main results
 
@@ -78,9 +82,9 @@ private theorem minkowskiReducedConst_pos (hg : 0 < g) : 0 < minkowskiReducedCon
   have hg' : (0 : ℝ) < g := by exact_mod_cast hg
   exact mul_pos (pow_pos hg' g) (pow_pos (by norm_num) _)
 
-/-- The constant `c₀ = (g μ_g)⁻¹` of David's Lemma 6.1, with `μ_g = g^g (9/4)^((g-1)(g-2)/2)` the
-constant of Minkowski's fundamental inequality (`Matrix.minkowskiReducedConst`); it is `0` for
-`g = 0`. -/
+/-- `c₀ = (g μ_g)⁻¹`, an admissible value of the constant `c₀` of David's Lemma 6.1, from
+Minkowski's fundamental inequality, with `μ_g = g^g (9/4)^((g-1)(g-2)/2)` the constant of that
+inequality (`Matrix.minkowskiReducedConst`); it is `0` for `g = 0`. -/
 noncomputable def davidC₀ (g : ℕ) : ℝ :=
   ((g : ℝ) * minkowskiReducedConst g)⁻¹
 
@@ -91,13 +95,15 @@ theorem davidC₀_pos (hg : 0 < g) : 0 < davidC₀ g :=
 /-- **David's Lemma 6.1: comparison with the diagonal on Siegel's fundamental domain**: for every
 `τ ∈ 𝔉_g`, with `Y = Im τ`, and every `v ∈ ℝ^g`,
 `(g μ_g)⁻¹ ∑ᵢ Yᵢᵢ vᵢ² ≤ ᵗv Y v`, with `μ_g = g^g (9/4)^((g-1)(g-2)/2)`
-(`Matrix.minkowskiReducedConst`). Condition S. 3 makes `Y` reduced in the sense of Minkowski, so
-`Y₀₀ ⋯ Y_{g-1,g-1} ≤ μ_g det Y`
-(`Matrix.IsMinkowskiReduced.prod_diag_le_minkowskiReducedConst_mul_det`), and then
-`∑ᵢ Yᵢᵢ vᵢ² ≤ g μ_g ᵗv Y v` (`Matrix.PosDef.sum_diag_mul_sq_le_of_prod_diag_le`). For
+(`Matrix.minkowskiReducedConst`). Condition S. 3 makes `Y` reduced in the sense of Minkowski
+(`Siegel.SiegelS3.isMinkowskiReduced`), and `Y` is positive definite, so this is
+`Matrix.IsMinkowskiReduced.inv_mul_sum_diag_mul_sq_le` for `Y`, the comparison of a reduced form
+with its diagonal from Minkowski's fundamental inequality `Y₀₀ ⋯ Y_{g-1,g-1} ≤ μ_g det Y`. For
 `g = 0` both sides are `0`.
 
-The constant is derived here. Source: S. David, *Fonctions thêta et points de torsion des
+The constant is that of `Matrix.IsMinkowskiReduced.inv_mul_sum_diag_mul_sq_le`.
+
+Source: S. David, *Fonctions thêta et points de torsion des
 variétés abéliennes*, Compositio Math. 78 (1991), 121–160, §6, Lemme 6.1, p. 157 (a constant
 `c₀ > 0` depending only on `g` with `ᵗn Y n ≥ c₀ ∑ᵢ nᵢ² yᵢ` for `τ ∈ 𝔉_g` and `n ∈ ℝ^g`); David's
 proof refers to J.-I. Igusa, *Theta functions*, Springer, 1972, Chapter V, §4, as cited by David. -/
@@ -106,14 +112,9 @@ theorem inv_mul_sum_le_of_mem_fundamentalDomain {τ : Matrix (Fin g) (Fin g) ℂ
     ((g : ℝ) * minkowskiReducedConst g)⁻¹ * ∑ i, (τ i i).im * v i ^ 2 ≤
       v ⬝ᵥ (τ.map im) *ᵥ v := by
   obtain ⟨hτ', -, -, h3⟩ := hτ
-  have hY : (τ.map im).PosDef := hτ'.2
-  have h := hY.sum_diag_mul_sq_le_of_prod_diag_le
-    (h3.isMinkowskiReduced.prod_diag_le_minkowskiReducedConst_mul_det hY) v
+  have h := h3.isMinkowskiReduced.inv_mul_sum_diag_mul_sq_le hτ'.2 v
   simp only [map_apply] at h
-  rcases Nat.eq_zero_or_pos g with rfl | hg
-  · simp [dotProduct]
-  · rw [inv_mul_le_iff₀ (mul_pos (by exact_mod_cast hg) (minkowskiReducedConst_pos hg))]
-    exact h
+  exact h
 
 /-- **David's numerical constant is admissible**: for `g ≥ 1`, `(1/2)^{g³/2+4} ≤ c₀`, so the
 constant `c₀ = (1/2)^{g³/2+4}` of David's remark after Lemma 6.1 is at most `Siegel.davidC₀ g`.
@@ -167,7 +168,8 @@ Lemma 6.1 (`Siegel.inv_mul_sum_le_of_mem_fundamentalDomain`), and `κ = √3/2`
 (`Siegel.sqrt_three_div_two_le_im_of_mem_fundamentalDomain`). For `g = 0` the constant is `1`.
 
 Pazuki states this bound with the constant `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing
-Graftieaux; the constant here is the one David's argument gives, not Pazuki's.
+Graftieaux; the constant here is the constant of this proof (David's argument with
+`c₀ = (g μ_g)⁻¹` and the bound `2/(1 - e^{-πcκ})` for each Gaussian sum), not Pazuki's.
 
 Sources: S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio
 Math. 78 (1991), 121–160, Lemma 3.4 and its proof, p. 128, and §6, Lemme 6.1, p. 157; F. Pazuki,
