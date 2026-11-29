@@ -73,7 +73,8 @@ example : recentEffectiveSizeEstimate univ univ pairTimes 1 () = 0 := by
   norm_num [pairTimes, Set.indicator_apply]
 
 /-- With exponential coalescence times of mean `N`, the shared fraction is unbiased for
-`1 - exp (-T / N)` (here on the probability space `(ℝ, Exp(1/2))`, one site per coordinate). -/
+`1 - exp (-T / N)`. Here, on the probability space `(ℝ, Exp(1/2))`, all three sites take the same
+coordinate `x`, so the sites need not be independent. -/
 example : (expMeasure 2⁻¹)[ibdSharedFraction (univ : Finset (Fin 3)) (fun _ x => x) 1] =
     1 - Real.exp (-1 / 2) := by
   have : IsProbabilityMeasure (expMeasure (2 : ℝ)⁻¹) :=

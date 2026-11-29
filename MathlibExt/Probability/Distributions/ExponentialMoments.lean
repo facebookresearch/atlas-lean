@@ -24,8 +24,8 @@ density `r * exp (-(r * x))` on `[0, ∞)`. This file computes its moments: the 
 `n! / r ^ n`; in particular the mean is `r⁻¹`, the second moment is `2 / r ^ 2` and the variance
 is `r⁻¹ ^ 2`. The results are transported to random variables via `HasLaw`. It also gives the
 characteristic function `r / (r - i u)`, the probability that the first of two independent
-exponential clocks rings first, and the distribution function `1 - exp (-(r x))` of a random
-variable with law `expMeasure r`.
+exponential clocks rings first, and the distribution function of a random variable with law
+`expMeasure r`, which is `1 - exp (-(r x))` at every `x ≥ 0`.
 
 ## Main results
 
