@@ -281,8 +281,15 @@ private theorem trace_hasSum (lo hi : ℝ) {s t : ℝ≥0} (hst : s ≤ t) (j i 
   apply (he.hasSum_iff hout).mp
   simpa only [Function.comp_def, e, level_at_finish, D] using hsum
 
-example : IsTotallyAsynchronousRun id univ update trace writes := by
-  apply isTotallyAsynchronousRun_iff.mpr
+-- The accepted run starts at a fixed point but eventually has a different value.
+example : (update ⟨0, mem_univ _⟩).val = 0 ∧
+    trace 0 0 0 = 0 ∧ ∀ t ≥ 2, trace t 0 0 = 1 := by
+  refine ⟨?_, level_eq_zero (by norm_num), fun _ ht ↦ level_eq_one ht⟩
+  funext i
+  norm_num [update]
+
+example : IsAbsolutelySummableAsynchronousRun id univ update trace writes := by
+  apply isAbsolutelySummableAsynchronousRun_iff.mpr
   refine ⟨writes_positive, writes_pairwise, ?_, ?_, ?_, ?_, ?_⟩
   · intro j m hne
     exact (hne (Subsingleton.elim _ _)).elim
