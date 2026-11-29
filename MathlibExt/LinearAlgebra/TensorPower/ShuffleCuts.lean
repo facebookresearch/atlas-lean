@@ -41,14 +41,6 @@ open scoped TensorProduct BigOperators
 
 universe u v w
 
-namespace DoubleComplex
-
-/-- The natural antidiagonal computably enumerates the existing degree diagonal. -/
-instance diagFintype (n : ℕ) : Fintype (Diag n) :=
-  Fintype.subtype (Finset.antidiagonal n) (fun _ => Finset.mem_antidiagonal)
-
-end DoubleComplex
-
 namespace TensorPower
 
 /-- For `n ∈ ℕ`, a proper shuffle degree cut is a weak cut

@@ -72,19 +72,25 @@ abbrev rightModule (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     Module (Unitization k A)ᵐᵒᵖ M :=
   Module.compHom M (unitizationRight r).toRingHom
 
-theorem leftGroundComm (l : A →ₙₐ[k] Module.End k M) :
+/-- For the unitized left module structure leftModule l on M, the ground k-scalars commute with
+the Unitization k A action. -/
+theorem smulCommClass_leftModule (l : A →ₙₐ[k] Module.End k M) :
     letI := leftModule l
     SMulCommClass k (Unitization k A) M := by
   let := leftModule l
   exact ⟨fun c a m => (Unitization.lift l a).map_smul c m |>.symm⟩
 
-theorem rightGroundComm (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
+/-- For the unitized right module structure rightModule r on M, the ground k-scalars commute with
+the opposite Unitization k A action. -/
+theorem smulCommClass_rightModule (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     letI := rightModule r
     SMulCommClass k (Unitization k A)ᵐᵒᵖ M := by
   let := rightModule r
   exact ⟨fun c a m => (unitizationRight r a).map_smul c m |>.symm⟩
 
-theorem leftTower (l : A →ₙₐ[k] Module.End k M) :
+/-- The unitized left module structure from l makes the k action and Unitization k A action on M
+an associative scalar tower. -/
+theorem isScalarTower_leftModule (l : A →ₙₐ[k] Module.End k M) :
     letI := leftModule l
     IsScalarTower k (Unitization k A) M := by
   let := leftModule l
@@ -93,7 +99,9 @@ theorem leftTower (l : A →ₙₐ[k] Module.End k M) :
   rw [map_smul]
   rfl
 
-theorem rightTower (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
+/-- The unitized right module structure from r makes the k action and the opposite Unitization k A
+action on M an associative scalar tower. -/
+theorem isScalarTower_rightModule (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     letI := rightModule r
     IsScalarTower k (Unitization k A)ᵐᵒᵖ M := by
   let := rightModule r
@@ -102,7 +110,10 @@ theorem rightTower (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
   rw [map_smul]
   rfl
 
-theorem actionsComm (l : A →ₙₐ[k] Module.End k M)
+/-- If the nonunital left and right representations commute on M, the unitized leftModule l and
+rightModule r actions commute as well. -/
+theorem smulCommClass_leftModule_rightModule
+    (l : A →ₙₐ[k] Module.End k M)
     (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M)
     (h : ∀ a b m, l a (r b m) = r b (l a m)) :
     letI := leftModule l
@@ -203,11 +214,11 @@ M ⊗[k] U(A)^{⊗n}. -/
 def ambient : SemiSimplicialObject (ModuleCat.{max u v w} k) := by
   letI := Module.compHom M (Unitization.lift l).toRingHom
   letI := Module.compHom M (unitizationRight r).toRingHom
-  letI := leftGroundComm l
-  letI := rightGroundComm r
-  letI := leftTower l
-  letI := rightTower r
-  letI := actionsComm l r h
+  letI := smulCommClass_leftModule l
+  letI := smulCommClass_rightModule r
+  letI := isScalarTower_leftModule l
+  letI := isScalarTower_rightModule r
+  letI := smulCommClass_leftModule_rightModule l r h
   let S := SemiSimplexCategory.toSimplexCategory.op ⋙
     ModuleCat.Algebra.Hochschild.coefficientBar k (Unitization k A) M
   let e (a : SemiSimplexCategoryᵒᵖ) : S.obj a ≅ unitizedLevel a.unop.len :=
@@ -228,11 +239,11 @@ private theorem ambient_face_first (n : ℕ) (m : M) (a : Fin (n + 1) → Unitiz
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropFirst a) := by
   let := leftModule l
   let := rightModule r
-  let := leftGroundComm l
-  let := rightGroundComm r
-  let := leftTower l
-  let := rightTower r
-  let := actionsComm l r h
+  let := smulCommClass_leftModule l
+  let := smulCommClass_rightModule r
+  let := isScalarTower_leftModule l
+  let := isScalarTower_rightModule r
+  let := smulCommClass_leftModule_rightModule l r h
   change (ModuleCat.Algebra.Hochschild.face k (Unitization k A) M n 0).hom
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_first_tprod k (Unitization k A) M n m a
@@ -244,11 +255,11 @@ private theorem ambient_face_inner (n : ℕ) (i : Fin n) (m : M)
         (ModuleCat.Algebra.Hochschild.hochschildMulAdjacent i a) := by
   let := leftModule l
   let := rightModule r
-  let := leftGroundComm l
-  let := rightGroundComm r
-  let := leftTower l
-  let := rightTower r
-  let := actionsComm l r h
+  let := smulCommClass_leftModule l
+  let := smulCommClass_rightModule r
+  let := isScalarTower_leftModule l
+  let := isScalarTower_rightModule r
+  let := smulCommClass_leftModule_rightModule l r h
   change (ModuleCat.Algebra.Hochschild.face k (Unitization k A) M n i.castSucc.succ).hom
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_inner_tprod k (Unitization k A) M n i m a
@@ -260,11 +271,11 @@ private theorem ambient_face_last (n : ℕ) (m : M) (a : Fin (n + 1) → Unitiza
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropLast a) := by
   let := leftModule l
   let := rightModule r
-  let := leftGroundComm l
-  let := rightGroundComm r
-  let := leftTower l
-  let := rightTower r
-  let := actionsComm l r h
+  let := smulCommClass_leftModule l
+  let := smulCommClass_rightModule r
+  let := isScalarTower_leftModule l
+  let := isScalarTower_rightModule r
+  let := smulCommClass_leftModule_rightModule l r h
   change (ModuleCat.Algebra.Hochschild.face k (Unitization k A) M n (Fin.last (n + 1))).hom
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_last_tprod k (Unitization k A) M n m a
