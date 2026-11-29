@@ -12,7 +12,7 @@ the Freidlin–Wentzell action of a path $\varphi$ on $[0,T]$ is $S(\varphi) = \
 
 $$Q_a(x) = \frac{4}{\sigma^2}\big(U(x) - U(a)\big),$$
 
-the minimum-action path being the time reversal of $\dot\varphi = \nabla U + f_U$.
+the infimum being approached along solutions of $\dot\varphi = \nabla U + f_U$ leaving $a$ (along which $U$ increases), which take infinite time to leave the fixed point $a$.
 
 **Lemma (linear systems).** Let $f(x) = Ax$ with $A$ stable and $U(x) = \tfrac12x^\top Px$, $P = P^\top$. If $P$ maximizes $\mathrm{tr}(P)$ subject to the linear matrix inequality $P(A + P) \preceq 0$, then
 
@@ -22,7 +22,7 @@ i.e. $\nabla U\cdot f_U = 0$: the optimization returns the exact orthogonal deco
 
 ## Proof sketch
 
-Expanding $|\dot\varphi + \nabla U - f_U|^2 = |\dot\varphi - \nabla U - f_U|^2 + 4\nabla U\cdot\dot\varphi - 4\nabla U\cdot f_U$ and using orthogonality, the action is at least $4\sigma^{-2}\int\nabla U\cdot\dot\varphi = 4\sigma^{-2}(U(x) - U(a))$, with equality along the reversed path. In the linear case the stationary covariance $\Sigma$ solves the Lyapunov equation $A\Sigma + \Sigma A^\top + \sigma^2I = 0$, and the orthogonal $P$ is a scaled $\Sigma^{-1}$; the maximal solution of the Riccati equation (Gohberg–Lancaster–Rodman) shows that the trace-maximizing feasible $P$ attains it. Sum-of-squares programming makes the construction tractable beyond linear systems.
+Expanding $|\dot\varphi + \nabla U - f_U|^2 = |\dot\varphi - \nabla U - f_U|^2 + 4\nabla U\cdot\dot\varphi - 4\nabla U\cdot f_U$ and using orthogonality, the action is at least $4\sigma^{-2}\int\nabla U\cdot\dot\varphi = 4\sigma^{-2}(U(x) - U(a))$, with equality along solutions of $\dot\varphi = \nabla U + f_U$; these leave $a$ only in infinite time, so the infimum is approached by paths started near $a$ rather than attained. In the linear case the stationary covariance $\Sigma$ solves the Lyapunov equation $A\Sigma + \Sigma A^\top + \sigma^2I = 0$, and the orthogonal $P$ is a scaled $\Sigma^{-1}$; the maximal solution of the Riccati equation (Gohberg–Lancaster–Rodman) shows that the trace-maximizing feasible $P$ attains it. Sum-of-squares programming makes the construction tractable beyond linear systems.
 
 ## Sources
 

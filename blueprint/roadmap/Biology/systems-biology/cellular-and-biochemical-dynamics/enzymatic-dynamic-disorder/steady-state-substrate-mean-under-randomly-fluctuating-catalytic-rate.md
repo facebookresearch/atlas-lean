@@ -8,7 +8,7 @@ $$
 m_{\rm eq}(c)=k_{\rm in}\,\pi^\top(D-cQ)^{-1}\mathbf 1 .
 $$
 
-If $\tilde Q=D^{-1}Q$ is diagonalizable with eigenvalues $\lambda_i$, right eigenvectors $u_i$ and left eigenvectors $w_i$, then
+If $\tilde Q=D^{-1}Q$ is diagonalizable, write $\tilde Q=U\Lambda U^{-1}$ with $\Lambda=\mathrm{diag}(\lambda_1,\dots,\lambda_n)$, $u_i$ the $i$-th column of $U$ and $w_i^\top$ the $i$-th row of $U^{-1}$ (so $w_i^\top u_j=\delta_{ij}$; the formula is not invariant under rescaling $u_i$ or $w_i$ separately). Then
 
 $$
 m_{\rm eq}(c)=k_{\rm in}\sum_{i=1}^n\frac{\alpha_i}{1-c\lambda_i},\qquad \alpha_i=(\pi^\top u_i)(w_i^\top D^{-1}\mathbf 1).

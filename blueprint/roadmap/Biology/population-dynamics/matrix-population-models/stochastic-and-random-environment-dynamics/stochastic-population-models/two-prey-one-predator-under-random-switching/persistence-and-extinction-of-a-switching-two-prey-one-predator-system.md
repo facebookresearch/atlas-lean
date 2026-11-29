@@ -29,7 +29,7 @@ $$
 $$
 
 If both are positive, the three species persist stochastically: for every $\varepsilon > 0$ there is $\delta > 0$ with $\liminf_{t\to\infty}\mathbb{P}_{\mathbf{x}}\{X_i(t) \ge \delta,\ i = 1,2,3\} \ge 1 - \varepsilon$; under a Hörmander-type bracket condition the system is strongly stochastically persistent.
-4. *(Extinction.)* If $\lambda_2(\mu_{13}) < 0$, then for initial conditions with $X_2$ small, with probability close to $1$, $X_2(t) \to 0$ with $\frac{1}{t}\log X_2(t) \to \lambda_2(\mu_{13})$; symmetrically for $\lambda_1(\mu_{23}) < 0$.
+4. *(Extinction.)* If $\lambda_2(\mu_{13}) < 0$, then for every compact set $K_{13}$ in the open face $\{x_1, x_3 > 0,\ x_2 = 0\}$ and every $\varepsilon > 0$ there is $\delta > 0$ (depending on $K_{13}$ and $\varepsilon$) such that for all initial states with $(x_1, x_3) \in K_{13}$, $0 < x_2 < \delta$ and any initial environment, with probability at least $1 - \varepsilon$, $X_2(t) \to 0$ with $\frac{1}{t}\log X_2(t) \to \lambda_2(\mu_{13})$; symmetrically for $\lambda_1(\mu_{23}) < 0$, with a compact set $K_{23}$ in the face $\{x_2, x_3 > 0,\ x_1 = 0\}$. The source's extinction theorem prints the limit as "$\lim_{t\to\infty} \frac{X_2(t)}{t}=\lambda_2(\mu_{13})<0$"; since $X_2$ is bounded, $X_2(t)/t \to 0$, so the printed limit is a typo for the logarithmic rate stated here, which is what its proof and the invasion-rate interpretation give.
 
 ## Proof sketch
 

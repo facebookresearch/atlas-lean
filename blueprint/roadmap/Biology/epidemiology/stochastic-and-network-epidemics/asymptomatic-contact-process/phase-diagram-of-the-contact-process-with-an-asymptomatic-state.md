@@ -6,7 +6,7 @@ $$0 \to 1 \ \text{at rate}\ \beta_1 f_1(x,\xi) + \beta_2 f_2(x,\xi), \qquad 1 \t
 
 New infections are always asymptomatic; asymptomatic and symptomatic individuals infect at rates $\beta_1$ and $\beta_2$ (social distancing or quarantine can make $\beta_2 < \beta_1$). Let $\beta_c \in (0,\infty)$ be the critical infection rate of the basic contact process on $\mathbb{Z}^d$. By monotone coupling with the basic process, $\beta_1, \beta_2 \le \beta_c$ gives extinction and $\beta_1, \beta_2 > \beta_c$ gives survival for every $\gamma$; the cases $\gamma = 0$ and $\gamma = \infty$ reduce to the basic process with rate $\beta_1$ or $\beta_2$.
 
-**Mean-field contrast.** In the homogeneously mixing limit the infection-free state is the only equilibrium unless $\beta_1 + \gamma\beta_2 > 1 + \gamma$, in which case a globally stable endemic equilibrium exists; so without space an epidemic occurs whenever either infection rate is large enough.
+**Mean-field contrast.** In the homogeneously mixing limit the infection-free state is the only equilibrium unless $\beta_1 + \gamma\beta_2 > 1 + \gamma$, in which case a globally stable endemic equilibrium exists; so without space, for every $0 < \gamma < \infty$, an epidemic occurs whenever either infection rate is large enough (at $\gamma = 0$ the condition reads $\beta_1 > 1$ whatever $\beta_2$ is).
 
 **Theorem.** Start with a positive density of infected sites (states $1$ and $2$).
 1. If $\beta_1 < \beta_c < \beta_2$: the infection survives locally for all sufficiently large $\gamma < \infty$ and dies out locally for all sufficiently small $\gamma > 0$.

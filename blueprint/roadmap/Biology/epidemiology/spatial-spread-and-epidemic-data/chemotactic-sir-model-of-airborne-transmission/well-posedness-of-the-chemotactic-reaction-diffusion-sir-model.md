@@ -1,6 +1,6 @@
 # Well-posedness of the chemotactic reaction–diffusion SIR model
 
-**Model.** On a bounded smooth domain $\Omega$ and time interval $(0,T)$, with $Q = \Omega \times (0,T)$, consider densities $s, i, r$ of susceptible, infected and removed individuals:
+**Model.** On a bounded smooth domain $\Omega \subset \mathbb R^d$, $d \in \{1, 2, 3\}$, and time interval $(0,T)$, with $Q = \Omega \times (0,T)$, consider densities $s, i, r$ of susceptible, infected and removed individuals:
 
 $$
 \begin{aligned}

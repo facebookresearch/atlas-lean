@@ -16,14 +16,22 @@ which under regime switching has no closed-form solution.
 
 **Assumptions.** $b(\cdot,\alpha)$ and $\sigma(\cdot,\alpha)$ are locally Lipschitz, the uncontrolled equation has a unique global solution from every $(x,\alpha)$, and $p(\cdot,\alpha,\cdot)$ is bounded and continuous.
 
-**Theorem.** Let $\{(X^h_n, \alpha^h_n)\}$ be a controlled Markov chain on a grid of mesh $h$ whose transition probabilities are locally consistent with the controlled diffusion (matching conditional mean and variance of increments to first order in the interpolation interval), with value function $V^h$. Then for every $(x,\alpha) \in \mathbb R_+ \times \mathcal M$,
+**Theorem.** Let $\{(X^h_n, \alpha^h_n)\}$ be a controlled Markov chain on a grid of mesh $h$ with interpolation intervals $\Delta t^h(x,k,u)$ and value function $V^h$, and suppose the chain is locally consistent with the controlled switching diffusion in the sense of the source (Appendix A, local consistency conditions): writing $\Delta X^h_n = X^h_{n+1} - X^h_n$ and conditioning on the past with $X^h_n = x$, $\alpha^h_n = k$, $U^h_n = u$,
+
+$$\begin{aligned}
+\mathbb E\,\Delta X^h_n &= \big(b(x,k) - u\big)\Delta t^h + o(\Delta t^h), \qquad \mathrm{Var}\,\Delta X^h_n = \sigma^2(x,k)\Delta t^h + o(\Delta t^h),\\
+\mathbb P(\alpha^h_{n+1} = l) &= q_{kl}\Delta t^h + o(\Delta t^h)\ \ (l \ne k), \qquad \mathbb P(\alpha^h_{n+1} = k) = 1 + q_{kk}\Delta t^h + o(\Delta t^h),\\
+&\sup_{n,\omega}|\Delta X^h_n| \to 0 \quad (h \to 0).
+\end{aligned}$$
+
+Then for every $(x,\alpha) \in \mathbb R_+ \times \mathcal M$,
 
 $$V^h(x, \alpha) \to V(x, \alpha) \qquad (h \to 0),$$
 
-so a near-optimal harvesting–stocking policy of the chain is near-optimal for the diffusion. The same convergence holds in two extensions:
+so a near-optimal harvesting–stocking policy of the chain is near-optimal for the diffusion. The switching and jump-size conditions cannot be dropped: a chain that never changes regime matches the mean and variance conditions, and its values converge to those of the problem with the environment frozen, not to $V$. The same convergence holds in two extensions:
 
-- *Uncertain price.* The per-unit price is $p_0(x, \alpha, u) + \Phi(t)$, where $d\Phi(t) = b_0(\Phi(t), \alpha(t))\,dt + \sigma_0(\Phi(t), \alpha(t))\,dw_0(t)$, $\Phi(0) = \varphi \ge 0$, with $w_0$ a Brownian motion independent of $W$; the revenue rate is $p_0(X, \alpha, U) + \Phi U$. If the assumptions above hold, $b_0(\cdot, \alpha)$ and $\sigma_0(\cdot, \alpha)$ are locally Lipschitz, and the price equation has a unique solution with $\Phi(t) \ge 0$ and $\sup_{t\ge0}E|\Phi(t)| < \infty$, then the value functions of locally consistent chains on $(\Phi, X, \alpha)$ converge to the value function $\hat V(\varphi, x, \alpha)$.
-- *Seasonality.* If $b(t, x, \alpha)$, $\sigma(t, x, \alpha)$ and $p(t, x, \alpha, u)$ are locally Lipschitz (for $b, \sigma$), bounded and continuous (for $p$), periodic in $t$ with period $T > 0$, and the uncontrolled system has a unique global solution from every $(\gamma, x, \alpha) \in [0, T) \times \mathbb R_+ \times \mathcal M$, then the value functions converge for every such initial state.
+- *Uncertain price.* The per-unit price is $p_0(x, \alpha, u) + \Phi(t)$, where $d\Phi(t) = b_0(\Phi(t), \alpha(t))\,dt + \sigma_0(\Phi(t), \alpha(t))\,dw_0(t)$, $\Phi(0) = \varphi \ge 0$, with $w_0$ a Brownian motion independent of $W$; the revenue rate is $p_0(X, \alpha, U) + \Phi U$. If the assumptions above hold, $b_0(\cdot, \alpha)$ and $\sigma_0(\cdot, \alpha)$ are locally Lipschitz, and the price equation has a unique solution with $\Phi(t) \ge 0$ and $\sup_{t\ge0}E|\Phi(t)| < \infty$, then the value functions of chains on $(\Phi, X, \alpha)$ that are locally consistent in the sense of the source's Appendix A, uncertain-price subsection (the conditions above, the analogous mean and variance conditions for $\Delta\Phi^h_n$ with $b_0$ and $\sigma_0^2$, and $\sup_{n,\omega}(|\Delta X^h_n| + |\Delta\Phi^h_n|) \to 0$) converge to the value function $\hat V(\varphi, x, \alpha)$.
+- *Seasonality.* If $b(t, x, \alpha)$, $\sigma(t, x, \alpha)$ and $p(t, x, \alpha, u)$ are locally Lipschitz (for $b, \sigma$), bounded and continuous (for $p$), periodic in $t$ with period $T > 0$, and the uncontrolled system has a unique global solution from every $(\gamma, x, \alpha) \in [0, T) \times \mathbb R_+ \times \mathcal M$, then the value functions of chains on $(\gamma, X, \alpha)$ that are locally consistent in the sense of the source's Appendix A, seasonality subsection (the conditions above with the time-dependent coefficients, the phase advancing by $\Delta t^h$ modulo $T$, and vanishing increments) converge for every such initial state.
 
 ## Proof sketch
 
