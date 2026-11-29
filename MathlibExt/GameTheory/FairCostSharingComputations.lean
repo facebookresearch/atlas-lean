@@ -66,8 +66,7 @@ private theorem parallelLinks_load (s : ι → Bool) (b : Bool) :
   simp only [CongestionGame.load, toCongestionGame, parallelLinks, mem_singleton, eq_comm]
 
 /-- **Individual cost on parallel links.** For finitely many players, player `i` pays
-its chosen link's cost divided by the number of players choosing that link. The divisor
-is positive because it counts `i` itself. -/
+its chosen link's cost divided by the number of players choosing that link. -/
 public theorem parallelLinks_cost (s : ι → Bool) (i : ι) :
     (parallelLinks ι c₀ c₁ h₀ h₁).toCongestionGame.cost i s =
       (if s i then c₁ else c₀) / (#{j | s j = s i} : ℝ) := by
