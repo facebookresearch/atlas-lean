@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua, Avocado
 module
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleSectionsClassMap
+public import MathlibExt.CategoryTheory.Abelian.Injective.ResolutionComparison
 
 /-!
 # Naturality and uniqueness of positive étale comparisons
@@ -107,11 +108,7 @@ private theorem representativeComparison_naturality
   intro Q Q' τ n α
   let R : InjectiveResolution Q := injectiveResolution Q
   let R' : InjectiveResolution Q' := injectiveResolution Q'
-  let φ : R.Hom R' τ :=
-    { hom := InjectiveResolution.desc τ R' R
-      ι_f_zero_comp_hom_f_zero := by
-        simpa only [CochainComplex.single₀_map_f_zero] using
-          InjectiveResolution.desc_commutes_zero τ R' R }
+  let φ : R.Hom R' τ := InjectiveResolution.descHom τ R R'
   let a : G.obj (R.cocomplex.X (n + 1)) ⟶ G.obj (R'.cocomplex.X (n + 1)) :=
     G.map (φ.hom.f (n + 1))
   let d : (G.rightDerived (n + 1)).obj Q ⟶ (G.rightDerived (n + 1)).obj Q' :=
@@ -212,8 +209,8 @@ theorem positive_ext_original_map_naturality :
       (∀ (Q Q' : C) (τ : Q ⟶ Q') (n : ℕ) (α),
         e Q' n (Sheaf.H.map τ (n + 1) α) = (Γ.rightDerived (n + 1)).map τ (e Q n α)) ∧
       ∀ p' e', positiveExtPacket.{u, w} X p' e' → e' = e := by
-  intro C hExt Γ
-  letI : HasExt.{max u w} C := hExt
+  intro C Γ
+  let : HasExt.{max u w} C := smallEtaleHasExt.{u, w} X
   obtain ⟨p, e, hPacket⟩ := positive_ext_cycle_comparison.{u, w} X
   let G : C ⥤ AddCommGrpCat.{max u w} := Γ
   let Z : C := integralSheaf.{u, w} X
