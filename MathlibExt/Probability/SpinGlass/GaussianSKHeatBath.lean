@@ -6,6 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from the following files in OpenAI's `openai/math`, revision
+`3344da59991ed94f9ba711217b29c1d760badfa6`:
+* `lean/ComparatorChallenges/CriticalSK.lean`: disorder, energy, kernel and mixing-time definitions.
+* `lean/ComparatorChallenges/CriticalSKMixing.lean`: worst-start continuous and discrete cutoffs.
+* `lean/ComparatorChallenges/SKBarriers.lean`: reflected couplings and the local-field site update.
+* `lean/ComparatorChallenges/SKHighTemperature.lean`: conditional variance and Rayleigh formulas.
+* `lean/ComparatorChallenges/SKRatio.lean`: mixing at a specified total variation tolerance.
+Copyright (c) OpenAI.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (the repository credits its artifacts to an unnamed OpenAI model).
+Adapted portions: `symCoupling`, `energySum`, `fieldSum`, `gibbsMass`, `siteUpdate`,
+`averageUpdate`, `rateSum`, and the disorder, distance, mixing and variance formulas used by
+`gaussianSKHeatBath`.
+-/
+
 module
 
 public import MathlibExt.Probability.SpinGlass.SKHeatBathData
@@ -13,6 +29,7 @@ public import MathlibExt.Probability.MarkovMixing
 public import MathlibExt.Probability.FiniteProbability
 
 import MathlibExt.Analysis.SpecialFunctions.LogSumExp
+import MathlibExt.Probability.DirichletForm.SpectralGap
 import Mathlib.Tactic.Ring
 
 /-!
@@ -39,7 +56,7 @@ and average them in discrete time.
 
 public section
 
-open Finset MeasureTheory ProbabilityTheory
+open Finset Matrix MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 namespace MathlibExt.Probability.SherringtonKirkpatrick
@@ -207,6 +224,99 @@ private noncomputable def expectedSiteVariance (β : ℝ) (J : Disorder n) (f : 
   ∑ i, FiniteProbability.expectation (gibbsMass β J)
     (fun x => FiniteProbability.variance (siteUpdate β J i x) f)
 
+private noncomputable def skGap (β : ℝ) (J : Disorder n) : ℝ :=
+  DirichletForm.spectralGap (gibbsMass β J)
+    (fun x => (Real.softmax_pos (fun z => β * energySum J z) x).le)
+    (Real.sum_softmax (fun z => β * energySum J z)) (averageUpdate β J)
+
+private lemma weightedVariance_eq (w f : Config n → ℝ) (hw : ∑ x, w x = 1) :
+    DirichletForm.weightedVariance w f = FiniteProbability.variance w f := by
+  rw [DirichletForm.weightedVariance, FiniteProbability.variance_eq_sub hw]
+  simp only [FiniteProbability.expectation_eq_dotProduct, dotProduct]
+  have expandTerm (x y : Config n) : (f x - f y) ^ 2 * (w x * w y) =
+      (w x * (f x * f x)) * w y - 2 * (w x * f x) * (w y * f y) +
+        w x * (w y * (f y * f y)) := by ring
+  simp only [expandTerm, sum_add_distrib, sum_sub_distrib, ← mul_sum, hw, mul_one]
+  simp only [← sum_mul, hw, one_mul]
+  rw [← mul_sum]
+  ring_nf
+
+-- A row has a common conditional mean on its support. Detailed balance then transports
+-- the row's second moment and the product with this mean back to Gibbs expectation.
+private lemma site_variance_eq_form (β : ℝ) (J : Disorder n) (i : Fin n) (f : Config n → ℝ) :
+    FiniteProbability.expectation (gibbsMass β J)
+        (fun x => FiniteProbability.variance (siteUpdate β J i x) f) =
+      DirichletForm.form (gibbsMass β J) (siteUpdate β J i - 1) f f := by
+  let w := gibbsMass β J
+  let p := siteUpdate β J i
+  let m := p *ᵥ f
+  have rowSum (x : Config n) : ∑ y, p x y = 1 := siteUpdate_sum β J i x
+  have balance : IsDetailedBalance w p := siteUpdate_balance β J i
+  have meanEq (x : Config n) (g : Config n → ℝ) :
+      FiniteProbability.expectation (p x) g = (p *ᵥ g) x :=
+    FiniteProbability.expectation_eq_dotProduct _ _
+  have transport (g : Config n → ℝ) : (∑ x, w x * (p *ᵥ g) x) = ∑ y, w y * g y := by
+    simp only [Matrix.mulVec, dotProduct, mul_sum, ← mul_assoc]
+    calc
+      (∑ x, ∑ y, w x * p x y * g y) = ∑ x, ∑ y, w y * p y x * g y :=
+        sum_congr rfl fun x _ => sum_congr rfl fun y _ => congrArg (· * g y) (balance x y)
+      _ = ∑ y, ∑ x, w y * p y x * g y := sum_comm
+      _ = ∑ y, w y * g y := by
+        apply sum_congr rfl
+        intro y _
+        rw [← sum_mul, ← mul_sum, rowSum, mul_one]
+  have sameRow (x y : Config n) (h : ∀ j, j ≠ i → y j = x j) : p x = p y := by
+    funext z
+    have hz : (∀ j, j ≠ i → z j = x j) ↔ ∀ j, j ≠ i → z j = y j := by
+      exact ⟨fun hx j hj => (hx j hj).trans (h j hj).symm, fun hy j hj => (hy j hj).trans (h j hj)⟩
+    simp only [p, siteUpdate, Matrix.of_apply, fieldSum_eq J h, hz]
+  have meanProduct (x : Config n) : (p *ᵥ (fun y => f y * m y)) x = m x ^ 2 := by
+    change (∑ y, p x y * (f y * m y)) = _
+    calc
+      (∑ y, p x y * (f y * m y)) = ∑ y, p x y * f y * m x := by
+        apply sum_congr rfl
+        intro y _
+        by_cases h : ∀ j, j ≠ i → y j = x j
+        · have hm : m x = m y := congrArg (fun q => q ⬝ᵥ f) (sameRow x y h)
+          rw [← hm, mul_assoc]
+        · have hp : p x y = 0 := by simp only [p, siteUpdate, Matrix.of_apply, ite_eq_right h]
+          simp [hp]
+      _ = m x ^ 2 := by rw [← sum_mul, sq]; rfl
+  change FiniteProbability.expectation w (fun x => FiniteProbability.variance (p x) f) =
+    DirichletForm.form w (p - 1) f f
+  have hvar (x : Config n) : FiniteProbability.variance (p x) f =
+      (p *ᵥ (fun y => f y * f y)) x - (p *ᵥ (fun y => f y * m y)) x := by
+    rw [FiniteProbability.variance_eq_sub (rowSum x), meanEq, meanEq, meanProduct]
+    simp only [m, pow_two]
+  rw [DirichletForm.form_sub_one_self_eq_sum_mul_sub_mulVec rowSum balance]
+  simp only [FiniteProbability.expectation_eq_dotProduct, dotProduct, hvar,
+    mul_sub, sum_sub_distrib, transport, mul_assoc, m]
+
+private lemma average_form (hn : 0 < n) (β : ℝ) (J : Disorder n) (f : Config n → ℝ) :
+    DirichletForm.form (gibbsMass β J) (averageUpdate β J - 1) f f =
+      expectedSiteVariance β J f / n := by
+  have hsum := (Matrix.mem_rowStochastic_iff_sum.mp (averageUpdate_stochastic hn β J)).2
+  let a (i : Fin n) (x y : Config n) :=
+    gibbsMass β J x * siteUpdate β J i x y * (f x - f y) * (f x - f y)
+  have reorder : (∑ x, ∑ y, ∑ i, a i x y) = ∑ i, ∑ x, ∑ y, a i x y := by
+    calc
+      (∑ x, ∑ y, ∑ i, a i x y) = ∑ x, ∑ i, ∑ y, a i x y :=
+        sum_congr rfl fun _ _ => sum_comm
+      _ = ∑ i, ∑ x, ∑ y, a i x y := sum_comm
+  rw [DirichletForm.form_sub_one _ hsum]
+  have site (i : Fin n) :
+      FiniteProbability.expectation (gibbsMass β J)
+        (fun x => FiniteProbability.variance (siteUpdate β J i x) f) =
+      (1 / 2 : ℝ) * ∑ x, ∑ y, a i x y := by
+    rw [site_variance_eq_form, DirichletForm.form_sub_one _ (siteUpdate_sum β J i)]
+  have entry (x y : Config n) :
+      gibbsMass β J x * averageUpdate β J x y * (f x - f y) * (f x - f y) =
+        (n : ℝ)⁻¹ * ∑ i, a i x y := by
+    simp only [averageUpdate, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, sum_mul, mul_sum]
+    exact sum_congr rfl fun _ _ => by dsimp [a]; ring
+  simp only [entry, ← mul_sum, reorder, expectedSiteVariance, site, div_eq_mul_inv]
+  ring
+
 /-- **Gaussian SK energy and the single-site heat bath.** For `0 < n` and real inverse temperature
 `β`, the disorder consists of independent centered Gaussians of variance `1/n`, one per `i < j`.
 For a realization `J`, reflect these entries symmetrically with zero diagonal, and use the energy
@@ -253,12 +363,8 @@ noncomputable def gaussianSKHeatBath (n : ℕ) (hn : 0 < n) (β : ℝ) : SKHeatB
   continuousMixingTime J ε := sInf {t : ℝ | 0 ≤ t ∧
     ∀ x, MarkovMixing.tvDist (ctmcTransition (rateSum β J) t x) (gibbsMass β J) ≤ ε}
   conditionalVariance J i f x := FiniteProbability.variance (siteUpdate β J i x) f
-  discreteGap J := sInf {r : ℝ | ∃ f : Config n → ℝ,
-    0 < FiniteProbability.variance (gibbsMass β J) f ∧
-    r = (expectedSiteVariance β J f / n) / FiniteProbability.variance (gibbsMass β J) f}
-  continuousGap J := sInf {r : ℝ | ∃ f : Config n → ℝ,
-    0 < FiniteProbability.variance (gibbsMass β J) f ∧
-    r = expectedSiteVariance β J f / FiniteProbability.variance (gibbsMass β J) f}
+  discreteGap J := skGap β J
+  continuousGap J := (n : ℝ) * skGap β J
 
 variable {hn : 0 < n} {β : ℝ}
 
@@ -404,7 +510,27 @@ theorem gaussianSKHeatBath_discreteGap_eq (J : Disorder n) :
       0 < FiniteProbability.variance ((gaussianSKHeatBath n hn β).gibbs J) f ∧
       r = ((∑ i, FiniteProbability.expectation ((gaussianSKHeatBath n hn β).gibbs J)
         ((gaussianSKHeatBath n hn β).conditionalVariance J i f)) / n) /
-        FiniteProbability.variance ((gaussianSKHeatBath n hn β).gibbs J) f} := by rfl
+        FiniteProbability.variance ((gaussianSKHeatBath n hn β).gibbs J) f} := by
+  change skGap β J = sInf _
+  unfold skGap DirichletForm.spectralGap
+  congr 1
+  ext r
+  have hsum : ∑ x, gibbsMass β J x = 1 := Real.sum_softmax _
+  have hnonneg (f : Config n → ℝ) : 0 ≤ FiniteProbability.variance (gibbsMass β J) f :=
+    FiniteProbability.variance_nonneg (fun x => (Real.softmax_pos _ x).le) f
+  have hpos (f : Config n → ℝ) : FiniteProbability.variance (gibbsMass β J) f ≠ 0 ↔
+      0 < FiniteProbability.variance (gibbsMass β J) f :=
+    ⟨fun h => lt_of_le_of_ne (hnonneg f) (Ne.symm h), ne_of_gt⟩
+  change _ ↔ ∃ f : Config n → ℝ, 0 < FiniteProbability.variance (gibbsMass β J) f ∧
+    r = (expectedSiteVariance β J f / n) / FiniteProbability.variance (gibbsMass β J) f
+  simp only [Set.mem_image, Set.mem_ofPred_eq, weightedVariance_eq _ _ hsum, hpos,
+    average_form hn β J, eq_comm]
+
+/-- **Rate-one versus one-step SK gap.** For `0 < n`, the rate-one-per-site gap is `n` times
+ the gap of the uniformly averaged site updates. -/
+theorem gaussianSKHeatBath_continuousGap_eq_mul_discreteGap (J : Disorder n) :
+    (gaussianSKHeatBath n hn β).continuousGap J =
+      (n : ℝ) * (gaussianSKHeatBath n hn β).discreteGap J := by rfl
 
 /-- **Rayleigh quotient for the continuous SK gap.** The numerator sums the Gibbs-expected
 site variances, and the real infimum is over observables of strictly positive Gibbs variance. -/
@@ -413,7 +539,46 @@ theorem gaussianSKHeatBath_continuousGap_eq (J : Disorder n) :
       0 < FiniteProbability.variance ((gaussianSKHeatBath n hn β).gibbs J) f ∧
       r = (∑ i, FiniteProbability.expectation ((gaussianSKHeatBath n hn β).gibbs J)
         ((gaussianSKHeatBath n hn β).conditionalVariance J i f)) /
-        FiniteProbability.variance ((gaussianSKHeatBath n hn β).gibbs J) f} := by rfl
+        FiniteProbability.variance ((gaussianSKHeatBath n hn β).gibbs J) f} := by
+  rw [gaussianSKHeatBath_continuousGap_eq_mul_discreteGap, gaussianSKHeatBath_discreteGap_eq]
+  change (n : ℝ) * sInf {r : ℝ | ∃ f : Config n → ℝ,
+      0 < FiniteProbability.variance (gibbsMass β J) f ∧
+      r = (expectedSiteVariance β J f / n) / FiniteProbability.variance (gibbsMass β J) f} = _
+  let s : Set ℝ := {r | ∃ f : Config n → ℝ,
+    0 < FiniteProbability.variance (gibbsMass β J) f ∧
+    r = (expectedSiteVariance β J f / n) / FiniteProbability.variance (gibbsMass β J) f}
+  change (n : ℝ) * sInf s = _
+  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  let scale := OrderIso.mulLeft₀ (n : ℝ) hn'
+  have himage : scale '' s = {r : ℝ | ∃ f : Config n → ℝ,
+      0 < FiniteProbability.variance (gibbsMass β J) f ∧
+      r = expectedSiteVariance β J f / FiniteProbability.variance (gibbsMass β J) f} := by
+    ext r
+    have cancel (f : Config n → ℝ) :
+        scale ((expectedSiteVariance β J f / n) / FiniteProbability.variance (gibbsMass β J) f) =
+          expectedSiteVariance β J f / FiniteProbability.variance (gibbsMass β J) f := by
+      change (n : ℝ) * (_ / n / _) = _
+      rw [← mul_div_assoc]
+      congr 1
+      field_simp
+    constructor
+    · rintro ⟨_, ⟨f, hf, rfl⟩, rfl⟩
+      exact ⟨f, hf, cancel f⟩
+    · rintro ⟨f, hf, rfl⟩
+      exact ⟨_, ⟨f, hf, rfl⟩, cancel f⟩
+  change scale (sInf s) = sInf {r : ℝ | ∃ f : Config n → ℝ,
+    0 < FiniteProbability.variance (gibbsMass β J) f ∧
+    r = expectedSiteVariance β J f / FiniteProbability.variance (gibbsMass β J) f}
+  rw [← himage]
+  rcases s.eq_empty_or_nonempty with hs | hs
+  · simp [hs, Real.sInf_empty, scale]
+  · apply scale.map_csInf' hs
+    refine ⟨0, ?_⟩
+    rintro _ ⟨f, hf, rfl⟩
+    refine div_nonneg (div_nonneg ?_ hn'.le) hf.le
+    unfold expectedSiteVariance FiniteProbability.expectation
+    exact sum_nonneg fun i _ => sum_nonneg fun x _ => mul_nonneg
+      (Real.softmax_pos _ x).le (FiniteProbability.variance_nonneg (siteUpdate_nonneg β J i x) f)
 
 /-- **Scaling realized couplings.** Replacing `J` by `cJ` multiplies its energy and local field
 by `c`. The Gibbs weights and site transitions at inverse temperature `β` for `cJ` are therefore

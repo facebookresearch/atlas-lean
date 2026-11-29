@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.SpinGlass.GaussianSKHeatBath
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -46,6 +48,39 @@ example : (One).disorderLaw = Measure.dirac J₀ := by
 -- With two sites there is exactly one coupling, of variance 1/2, not variance 1 or 1/4.
 example : Var[id; (Two).disorderLaw.map (fun J => J ⟨(0, 1), by decide⟩)] = 1 / 2 := by
   rw [gaussianSKHeatBath_disorder_map_eval, variance_id_gaussianReal, NNReal.coe_inv]
+  norm_num
+
+-- A standard Gaussian divided by √4 = 2 has variance 1/4.
+example : Var[id; (gaussianSKHeatBath 4 (by decide) 1).disorderLaw.map
+    (fun J => J ⟨(0, 1), by decide⟩)] = 1 / 4 := by
+  let e : {p : Fin 4 × Fin 4 // p.1 < p.2} := ⟨(0, 1), by decide⟩
+  change Var[id; (gaussianSKHeatBath 4 (by decide) 1).disorderLaw.map (fun J => J e)] = _
+  rw [gaussianSKHeatBath_disorder_eq_map_standard, Measure.map_map (by fun_prop) (by fun_prop)]
+  let μ : Measure ({p : Fin 4 × Fin 4 // p.1 < p.2} → ℝ) :=
+    Measure.pi fun _ => gaussianReal 0 1
+  have hm : μ.map (Function.eval e) = gaussianReal 0 1 := (measurePreserving_eval _ e).map_eq
+  change Var[id; μ.map ((· / Real.sqrt (4 : ℝ)) ∘ Function.eval e)] = _
+  rw [← Measure.map_map (by fun_prop) (by fun_prop), hm, gaussianReal_map_div_const,
+    variance_id_gaussianReal]
+  have hs : Real.sqrt (4 : ℝ) = 2 := by
+    have := Real.sqrt_sq (show (0 : ℝ) ≤ 2 by norm_num)
+    norm_num at this ⊢
+    exact this
+  rw [hs]
+  norm_num
+
+-- Absorbing inverse temperature -2 into a two-spin coupling gives variance (-2)^2/2 = 2.
+example : Var[id; ((gaussianSKHeatBath 2 (by decide) (-2)).disorderLaw.map
+    (fun J e => -2 * J e)).map (fun J => J ⟨(0, 1), by decide⟩)] = 2 := by
+  rw [gaussianSKHeatBath_disorder_map_mul]
+  let e : {p : Fin 2 × Fin 2 // p.1 < p.2} := ⟨(0, 1), by decide⟩
+  let v : ℝ≥0 := Real.toNNReal ((-2 : ℝ) ^ 2 / 2)
+  let μ : Measure ({p : Fin 2 × Fin 2 // p.1 < p.2} → ℝ) :=
+    Measure.pi fun _ => gaussianReal 0 v
+  have hm : μ.map (Function.eval e) = gaussianReal 0 v := (measurePreserving_eval _ e).map_eq
+  change Var[id; μ.map (Function.eval e)] = 2
+  rw [hm, variance_id_gaussianReal]
+  dsimp [v]
   norm_num
 
 private def allTrue : Fin 2 → Bool := fun _ => true
@@ -188,6 +223,75 @@ example : (One).continuousMixingTime J₀ (1 / 2) = 0 := by
     · exact ⟨0, le_rfl, fun x => by rw [ctmcTransition_zero, one_tv_diag]⟩
     · exact fun _ ht => ht.1
 
+-- Solve the two-state forward equation entrywise. Relative to the uniform Gibbs row,
+-- the deviation has derivative equal to its negative and initial value δxy - 1/2.
+open scoped Matrix.Norms.Elementwise in
+private lemma one_transition_sub (t : ℝ) (x y : Fin 1 → Bool) :
+    ctmcTransition ((One).generator J₀) t x y - 1 / 2 =
+      Real.exp (-t) * ((1 : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℝ) x y - 1 / 2) := by
+  let Q := (One).generator J₀
+  let p (u : ℝ) := ctmcTransition Q u x y
+  have hQ (a b : Fin 1 → Bool) : Q a b =
+      1 / 2 - (1 : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℝ) a b := by
+    change (One).generator J₀ a b = _
+    rw [gaussianSKHeatBath_generator_eq, Matrix.smul_apply, Matrix.sub_apply,
+      gaussianSKHeatBath_discreteKernel_apply, Fintype.sum_unique]
+    norm_num [show (default : Fin 1) = 0 from Subsingleton.elim .., one_site]
+  have hD (u : ℝ) : HasDerivAt p (1 / 2 - p u) u := by
+    let coord : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℝ →L[ℝ] ℝ :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 → Bool => ℝ) y).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 → Bool => (Fin 1 → Bool) → ℝ) x)
+    have hd := coord.hasFDerivAt.comp_hasDerivAt u (hasDerivAt_ctmcTransition_forward Q u)
+    change HasDerivAt p ((ctmcTransition Q u * Q) x y) u at hd
+    have hentry : (ctmcTransition Q u * Q) x y = 1 / 2 - p u := by
+      rw [Matrix.mul_apply]
+      simp only [hQ, mul_sub, sum_sub_distrib, ← sum_mul, Matrix.one_apply, mul_ite,
+        mul_one, mul_zero, sum_ite_eq', mem_univ, ite_true]
+      rw [(One).generator_rate J₀ |>.sum_ctmcTransition u x, one_mul]
+    rwa [hentry] at hd
+  let F (u : ℝ) := Real.exp u * (p u - 1 / 2)
+  have hF (u : ℝ) : HasDerivAt F 0 u := by
+    convert (Real.hasDerivAt_exp u).mul ((hD u).sub_const (1 / 2)) using 1
+    ring
+  have h := is_const_of_deriv_eq_zero (fun u => (hF u).differentiableAt)
+    (fun u => (hF u).deriv) t 0
+  change Real.exp t * (p t - 1 / 2) = Real.exp 0 * (ctmcTransition Q 0 x y - 1 / 2) at h
+  rw [ctmcTransition_zero, Real.exp_zero, one_mul] at h
+  change p t - 1 / 2 = _
+  rw [Real.exp_neg, inv_mul_eq_div, eq_div_iff (Real.exp_ne_zero t), mul_comm]
+  exact h
+
+-- The worst-start distance is e^(-t)/2, so the times at tolerance 1/4 are exactly [log 2, ∞).
+example : (One).continuousMixingTime J₀ (1 / 4) = Real.log 2 := by
+  have hTV (t : ℝ) (x : Fin 1 → Bool) :
+      (One).totalVariation J₀ (ctmcTransition ((One).generator J₀) t x) = Real.exp (-t) / 2 := by
+    rw [gaussianSKHeatBath_totalVariation_eq]
+    have habs (y : Fin 1 → Bool) :
+        |ctmcTransition ((One).generator J₀) t x y - (One).gibbs J₀ y| = Real.exp (-t) / 2 := by
+      rw [one_gibbs, one_transition_sub, abs_mul, abs_of_pos (Real.exp_pos _), Matrix.one_apply]
+      split <;> norm_num <;> ring
+    simp only [habs, sum_oneSpin]
+    ring
+  have hcut (t : ℝ) : Real.exp (-t) / 2 ≤ 1 / 4 ↔ Real.log 2 ≤ t := by
+    have he : Real.exp (-Real.log 2) / 2 = 1 / 4 := by
+      rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+      norm_num
+    conv_lhs => rw [← he, div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 2), Real.exp_le_exp]
+    exact neg_le_neg_iff
+  rw [gaussianSKHeatBath_continuousMixingTime_eq]
+  have hset : {t : ℝ | 0 ≤ t ∧ ∀ x,
+      (One).totalVariation J₀ (ctmcTransition ((One).generator J₀) t x) ≤ 1 / 4} =
+      Set.Ici (Real.log 2) := by
+    ext t
+    constructor
+    · intro ht
+      exact (hcut t).mp (by simpa only [hTV] using ht.2 (fun _ => false))
+    · intro ht
+      refine ⟨(Real.log_nonneg (by norm_num)).trans ht, fun x => ?_⟩
+      rw [hTV, hcut]
+      exact ht
+  rw [hset, csInf_Ici]
+
 -- A negative tolerance makes both cutoff sets empty; neither convention means infinity.
 example : (One).discreteMixingTime J₀ (-1) = 0 ∧ (One).continuousMixingTime J₀ (-1) = 0 := by
   have h (p : (Fin 1 → Bool) → ℝ) : 0 ≤ (One).totalVariation J₀ p := by
@@ -259,6 +363,74 @@ private lemma sum_twoSpin (f : (Fin 2 → Bool) → ℝ) :
       right_inv := fun ab => by cases ab; rfl }
   rw [Fintype.sum_equiv e f (fun ab => f (pairSpin ab.1 ab.2)) (fun x => congrArg f (e.left_inv x).symm),
     Fintype.sum_prod_type]
+
+private lemma two_energy_one (a b : Bool) :
+    (Two).energy J₁ (pairSpin a b) = if a = b then 1 else -1 := by
+  rw [gaussianSKHeatBath_energy_eq]
+  simp only [Fin.sum_univ_two]
+  cases a <;> cases b <;> norm_num [pairSpin, spin_values.1, spin_values.2]
+
+private lemma two_field_first (β : ℝ) (a : Bool) :
+    (gaussianSKHeatBath 2 (by decide) β).localField J₁ (pairSpin a true) 0 = 1 := by
+  rw [gaussianSKHeatBath_localField_eq,
+    show (univ : Finset (Fin 2)).erase 0 = {1} by decide, sum_singleton,
+    gaussianSKHeatBath_coupling_apply]
+  norm_num [pairSpin, spin_values.2]
+
+private lemma two_site_first_one (β : ℝ) (a c : Bool) :
+    (gaussianSKHeatBath 2 (by decide) β).siteKernel J₁ 0 (pairSpin a true) (pairSpin c true) =
+      Real.exp (β * spin c) / (Real.exp β + Real.exp (-β)) := by
+  have hs : ∀ j : Fin 2, j ≠ 0 → pairSpin c true j = pairSpin a true j := by
+    intro j hj
+    fin_cases j
+    · exact (hj rfl).elim
+    · rfl
+  rw [gaussianSKHeatBath_siteKernel_apply, ite_eq_left hs, two_field_first, mul_one, mul_one,
+    Real.cosh_eq]
+  simp only [pairSpin, ite_true]
+  ring_nf
+
+-- At J₀₁ = 1 and β = 1, the two directed fluxes between ++ and -+ are both
+-- 1/(2 (e + e⁻¹)²). Compute from the four Gibbs weights and the two conditional entries.
+example :
+    (Two).gibbs J₁ (pairSpin true true) * (Two).siteKernel J₁ 0
+      (pairSpin true true) (pairSpin false true) = 1 / (2 * (Real.exp 1 + Real.exp (-1)) ^ 2) ∧
+    (Two).gibbs J₁ (pairSpin false true) * (Two).siteKernel J₁ 0
+      (pairSpin false true) (pairSpin true true) = 1 / (2 * (Real.exp 1 + Real.exp (-1)) ^ 2) := by
+  have hprod : Real.exp 1 * Real.exp (-1) = 1 := by
+    rw [← Real.exp_add]; norm_num
+  have hprod' : Real.exp (-1) * Real.exp 1 = 1 := (mul_comm _ _).trans hprod
+  have hden : (∑ x, Real.exp (1 * (Two).energy J₁ x)) =
+      2 * (Real.exp 1 + Real.exp (-1)) := by
+    simp [sum_twoSpin, two_energy_one]
+    ring
+  constructor
+  · rw [gaussianSKHeatBath_gibbs_eq, hden, two_site_first_one]
+    simp only [two_energy_one, ite_true, one_mul, spin_values.1, div_mul_div_comm, hprod]
+    rw [pow_two, ← mul_assoc]
+  · rw [gaussianSKHeatBath_gibbs_eq, hden, two_site_first_one]
+    simp only [two_energy_one, ite_eq_right (by decide : false ≠ true), one_mul, spin_values.2,
+      div_mul_div_comm, hprod']
+    rw [pow_two, ← mul_assoc]
+
+-- Changing the sign and doubling the coupling changes +1 to -2 and makes the formerly
+-- disfavored flip have weight e²/(e²+e^-²). The scaling lemma compares the same numbers at β = -2.
+example :
+    (Two).energy ((-2 : ℝ) • J₁) (pairSpin true true) = -2 ∧
+    (Two).localField ((-2 : ℝ) • J₁) (pairSpin true true) 0 = -2 ∧
+    (Two).siteKernel ((-2 : ℝ) • J₁) 0 (pairSpin true true) (pairSpin false true) =
+      Real.exp 2 / (Real.exp (-2) + Real.exp 2) ∧
+    (Two).gibbs ((-2 : ℝ) • J₁) (pairSpin true true) =
+      Real.exp (-2) / (2 * (Real.exp (-2) + Real.exp 2)) := by
+  have h := gaussianSKHeatBath_scale (n := 2) (hn := by decide) (β := 1) J₁ (-2)
+  rw [h.1, h.2.1, two_energy_one, two_field_first, h.2.2.2, h.2.2.1]
+  norm_num [two_site_first_one, spin_values.1]
+  rw [gaussianSKHeatBath_gibbs_eq]
+  have hener (x : Fin 2 → Bool) : (gaussianSKHeatBath 2 (by decide) (-2)).energy J₁ x =
+      (Two).energy J₁ x := by
+    rw [gaussianSKHeatBath_energy_eq, gaussianSKHeatBath_energy_eq]
+  simp [hener, two_energy_one, sum_twoSpin]
+  ring_nf
 
 private lemma two_gibbs_zero (x : Fin 2 → Bool) : (Two).gibbs J₀ x = 1 / 4 := by
   have hz (y : Fin 2 → Bool) : (Two).energy J₀ y = 0 := by
