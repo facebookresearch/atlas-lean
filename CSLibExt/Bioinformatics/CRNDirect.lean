@@ -98,7 +98,7 @@ threshold at or below the total always selects a reaction. A threshold above the
 total can still be reached with signed rates, but a positive threshold at or
 below the total selects a reaction for any rates: the first cumulative
 propensity that reaches a positive threshold has a positive increment, and
-`selectAux_some_of_le_total` proves it under nonnegative rates. -/
+`selectAux_some_of_le_total` proves it for any rates. -/
 noncomputable def selectAux {S ρ : Type*} [Fintype S]
     (N : ReactionNetwork S ρ) (k : ρ → ℝ) (rs : List ρ) (x : S → ℕ)
     (thresh : ℝ) : Option ρ :=
@@ -194,10 +194,10 @@ theorem selectAux_none_of_total_lt {S ρ : Type*} [Fintype S]
           (N.propensity k head x)]
       exact lt_sub_iff_add_lt.mpr h4
 
-/-- For nonnegative rates, a positive threshold at or below the total
+/-- For any rates, a positive threshold at or below the total
 propensity always selects a reaction. -/
 theorem selectAux_some_of_le_total {S ρ : Type*} [Fintype S]
-    (N : ReactionNetwork S ρ) (k : ρ → ℝ) (hk : ∀ r, 0 ≤ k r)
+    (N : ReactionNetwork S ρ) (k : ρ → ℝ)
     (rs : List ρ) (x : S → ℕ) (thresh : ℝ)
     (hpos : 0 < thresh) (hle : thresh ≤ totalPropensity N k rs x) :
     ∃ r, selectAux N k rs x thresh = some r := by
@@ -234,10 +234,7 @@ theorem selectAux_some_of_le_total {S ρ : Type*} [Fintype S]
           rw [sub_pos]
           exact hlt
         · have hale : N.propensity k head x ≤ 0 := le_of_not_gt ha
-          have h0 : N.propensity k head x = 0 :=
-            le_antisymm hale (N.propensity_nonneg hk head x)
-          rw [h0, sub_zero]
-          exact hpos
+          exact sub_pos.mpr (lt_of_le_of_lt hale hpos)
       exact ih _ hpos2 hle2
 
 /-- Direct-method step as a function of uniforms `u1 u2`, with draw domains
@@ -316,10 +313,10 @@ theorem step_some_sound {S ρ : Type*} [Fintype S]
       rw [← hτ]
       exact ⟨hdiv, hpos, hx.symm⟩
 
-/-- For nonnegative rates and `0 < u2 ≤ 1`, a positive total always
-step: some waiting time, reaction, and fired state. -/
+/-- For `0 < u2 ≤ 1`, a positive total always gives a step: some
+waiting time, reaction and fired state. -/
 theorem step_some_of_pos {S ρ : Type*} [Fintype S]
-    (N : ReactionNetwork S ρ) (k : ρ → ℝ) (hk : ∀ r, 0 ≤ k r)
+    (N : ReactionNetwork S ρ) (k : ρ → ℝ)
     (rs : List ρ) (x : S → ℕ) (u1 u2 : ℝ)
     (h2a : 0 < u2) (h2b : u2 ≤ 1)
     (ha0 : 0 < totalPropensity N k rs x) :
@@ -336,7 +333,7 @@ theorem step_some_of_pos {S ρ : Type*} [Fintype S]
       mul_le_mul_of_nonneg_right h2b (le_of_lt ha0)
     rwa [one_mul] at hmul
   obtain ⟨r, hsel⟩ :=
-    selectAux_some_of_le_total N k hk rs x _ hthresh_pos hthresh_le
+    selectAux_some_of_le_total N k rs x _ hthresh_pos hthresh_le
   rw [hsel]
   exact ⟨_, _, rfl⟩
 
@@ -356,7 +353,7 @@ theorem step_eq_none_iff {S ρ : Type*} [Fintype S]
         lt_of_le_of_ne (totalPropensity_nonneg N k hk rs x) (Ne.symm htotal)
       have hle : u2 * totalPropensity N k rs x ≤ totalPropensity N k rs x :=
         mul_le_of_le_one_left hpos.le h2b
-      obtain ⟨r, hr⟩ := selectAux_some_of_le_total N k hk rs x _
+      obtain ⟨r, hr⟩ := selectAux_some_of_le_total N k rs x _
         (mul_pos h2a hpos) hle
       rw [ite_eq_right htotal] at h
       simp [hr] at h
