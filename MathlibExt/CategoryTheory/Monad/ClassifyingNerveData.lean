@@ -916,7 +916,8 @@ theorem barTuple_zero_face (a : Discrete PUnit.{1}) :
       rightActionPow (tensorMonad G)
         (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
           (ractPt_assoc G)) n PUnit := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_δ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
     exact barFaceApp_of_val_zero (by simp)
   rw [hδm, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst]
@@ -938,7 +939,8 @@ theorem barTuple_last_face (a : Discrete PUnit.{1}) (n : ℕ)
         (ractPt_assoc G)).functor.map
         ((monadPow (tensorMonad G) n).map
           ((leftPointModule G PUnit).action.app a)) := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_δ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
     exact barFaceApp_of_val_last hL
   rw [hδ, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst]
@@ -960,7 +962,8 @@ theorem barTuple_middle_face (a : Discrete PUnit.{1}) (n : ℕ)
       (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
         (ractPt_assoc G)).functor.map
         (barMuAtPos (tensorMonad G) n k PUnit) := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_δ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
     exact barFaceApp_of_middle hk
   rw [hδ, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst, barMuAtPos_rev]
@@ -987,7 +990,8 @@ theorem barTuple_degen (a : Discrete PUnit.{1}) (n : ℕ)
       (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
         (ractPt_assoc G)).functor.map
         (barEtaAtPos (tensorMonad G) n i PUnit) := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_σ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_σ,
       barData_σ_app]
     exact barData_σ_app (tensorMonad G)
       (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
