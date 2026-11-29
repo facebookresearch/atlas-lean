@@ -12,18 +12,31 @@ public import MathlibExt.RingTheory.SimpleModule.BaseChangeQuotient
 
 open scoped TensorProduct TensorProduct.BaseChange
 
--- The action of `c ⊗ a` on a module with commuting actions.
-example {k K A W : Type*} [CommRing k] [CommRing K] [Algebra k K] [Ring A] [Algebra k A]
-    [AddCommGroup W] [Module k W] [Module K W] [Module A W] [IsScalarTower k K W]
-    [IsScalarTower k A W] [SMulCommClass A K W] (c : K) (a : A) (w : W) :
-    (c ⊗ₜ[k] a) • w = c • a • w := by
-  simp
+attribute [local instance] TensorProduct.Algebra.module
 
 -- A simple module over `K ⊗[k] A` is a quotient of the base change of a simple `A`-module.
 example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [FiniteDimensional k K] [Ring A]
     [Algebra k A] [AddCommGroup W] [Module k W] [Module K W] [Module A W] [IsScalarTower k K W]
-    [IsScalarTower k A W] [SMulCommClass A K W] [FiniteDimensional K W]
+    [IsScalarTower k A W] [SMulCommClass K A W] [FiniteDimensional K W]
     [IsSimpleModule (K ⊗[k] A) W] :
     ∃ (V : Submodule A W) (f : K ⊗[k] V →ₗ[K ⊗[k] A] W),
       IsSimpleModule A V ∧ Function.Surjective f :=
   IsSimpleModule.exists_isSimpleModule_baseChange_surjective k K
+
+-- The same over any field extension when `A` is finite-dimensional.
+example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k A]
+    [FiniteDimensional k A] [AddCommGroup W] [Module k W] [Module K W] [Module A W]
+    [IsScalarTower k K W] [IsScalarTower k A W] [SMulCommClass K A W]
+    [IsSimpleModule (K ⊗[k] A) W] :
+    ∃ (V : Submodule A W) (f : K ⊗[k] V →ₗ[K ⊗[k] A] W),
+      IsSimpleModule A V ∧ Function.Surjective f :=
+  IsSimpleModule.exists_isSimpleModule_baseChange_surjective_of_finiteDimensional k K
+
+-- A nonzero submodule generates, through `c ⊗ v ↦ c • v`.
+example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k A]
+    [AddCommGroup W] [Module k W] [Module K W] [Module A W] [IsScalarTower k K W]
+    [IsScalarTower k A W] [SMulCommClass K A W] [IsSimpleModule (K ⊗[k] A) W]
+    (V : Submodule A W) [Nontrivial V] :
+    ∃ f : K ⊗[k] V →ₗ[K ⊗[k] A] W,
+      Function.Surjective f ∧ ∀ (c : K) (v : V), f (c ⊗ₜ v) = c • (v : W) :=
+  IsSimpleModule.exists_baseChange_surjective k K V
