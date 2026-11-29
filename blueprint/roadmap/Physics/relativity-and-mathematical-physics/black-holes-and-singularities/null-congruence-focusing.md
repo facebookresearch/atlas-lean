@@ -1,6 +1,6 @@
 # Focusing of null geodesic congruences
 
-**Theorem.** In an $n$-dimensional spacetime satisfying the null energy condition, along a geodesic of a twist-free null geodesic congruence whose expansion is $\theta_0 < 0$ at affine parameter $\lambda_0$, the expansion cannot stay finite beyond parameter $\lambda_0 + (n-2)/|\theta_0|$. Then a caustic forms there if the geodesic extends that far.
+**Theorem.** In an $n$-dimensional spacetime satisfying the null energy condition, along a geodesic of a twist-free null geodesic congruence whose expansion is $\theta_0 < 0$ at affine parameter $\lambda_0$, the expansion cannot stay finite beyond parameter $\lambda_0 + (n-2)/|\theta_0|$. Then a caustic forms at or before that parameter if the geodesic extends that far.
 
 Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of dimension $n \ge 3$ with $R_{ab} k^a k^b \ge 0$ for every null vector $k$ (null energy condition). Let $k^a$ be the affinely parametrized tangent field of a smooth congruence of null geodesics with zero twist (for instance the null normals of a spacelike codimension-two surface), with expansion $\theta$ and shear $\sigma_{ab}$ defined on the $(n-2)$-dimensional screen space.
 
@@ -21,6 +21,8 @@ None.
 None.
 
 ## Expansion
+
+This node is to be broken down. Its statement needs pages for: time-oriented Lorentzian manifolds; the Ricci tensor of a Lorentzian metric and the null energy condition; smooth congruences of null geodesics with their screen space, expansion, shear and twist; and the Raychaudhuri equation for such congruences. Once those exist, the comparison argument below proves part 2.
 
 The shear term is nonnegative because $\sigma_{ab}$ is a real symmetric tensor on a spacelike screen. Since $\theta' \le 0$, $\theta$ stays negative after $\lambda_0$, and $\tfrac{d}{d\lambda}(1/\theta) = -\theta'/\theta^2 \ge 1/(n-2)$ gives $1/\theta(\lambda) \ge 1/\theta_0 + (\lambda - \lambda_0)/(n-2)$; the left side is negative, so $\lambda - \lambda_0 < (n-2)/|\theta_0|$. For the null normals of a surface, the divergence of $\theta$ marks a focal point of the surface along that geodesic. This is the step of the [Penrose singularity theorem](penrose-singularity-theorem.md) that uses curvature. The twist term, absent here, would enter with the opposite sign.
 

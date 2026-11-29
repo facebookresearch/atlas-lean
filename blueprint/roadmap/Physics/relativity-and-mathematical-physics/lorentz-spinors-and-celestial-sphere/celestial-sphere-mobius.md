@@ -12,7 +12,7 @@ The celestial sphere $S^{+}$ is the set of future-pointing null vectors modulo m
 
 1. For each future-pointing null $k$ there is $\xi \in \mathbb{C}^2 \setminus \{0\}$ with $X(k) = \xi \xi^\dagger$, unique up to a phase. The map $[k] \mapsto [\xi]$ is a homeomorphism $S^{+} \to \mathbb{CP}^1$, given in the affine coordinate $\zeta = \xi^0/\xi^1$ by $\zeta = (x + i y)/(t - z)$, which is stereographic projection of the direction $(x, y, z)/t$ from the direction of the positive $z$-axis.
 2. For $A \in SL(2, \mathbb{C})$ the map $X \mapsto A X A^\dagger$ defines $\Lambda(A) \in SO^{+}(1,3)$, and $\Lambda : SL(2, \mathbb{C}) \to SO^{+}(1,3)$ is surjective with kernel $\{\pm I\}$.
-3. For $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, $\Lambda(A)$ acts on $S^{+}$ by $\zeta \mapsto (a\zeta + b)/(c\zeta + d)$. Matrices in $SU(2)$ act by rigid rotations of the sphere of directions, and positive Hermitian matrices (pure boosts) act by conformal maps that are not isometries. Every restricted Lorentz transformation acts on the sphere of directions as an orientation-preserving conformal map, and the induced homomorphism $SO^{+}(1,3) \to PSL(2, \mathbb{C})$ is an isomorphism.
+3. For $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, $\Lambda(A)$ acts on $S^{+}$ by $\zeta \mapsto (a\zeta + b)/(c\zeta + d)$. Matrices in $SU(2)$ act by rigid rotations of the sphere of directions, and positive Hermitian matrices other than $I$ (pure boosts) act by conformal maps that are not isometries. Every restricted Lorentz transformation acts on the sphere of directions as an orientation-preserving conformal map, and the induced homomorphism $SO^{+}(1,3) \to PSL(2, \mathbb{C})$ is an isomorphism.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-A future-pointing null $k$ gives a positive semidefinite Hermitian $X(k)$ of rank one, which is $\xi \xi^\dagger$; then $\xi^0 \bar\xi^0 = t + z$, $\xi^0 \bar\xi^1 = x + i y$ and $\xi^1 \bar\xi^1 = t - z$, so $\zeta = (x + i y)/(t - z)$. Since $(A\xi)(A\xi)^\dagger = A X A^\dagger$, the action on $\xi$ is linear and the action on $\zeta$ is the Möbius map of $A$. Part 2 is the spinor covering; the celestial content is parts 1 and 3. The same holds for the past celestial sphere, the field of view of an observer, which is used by the [apparent shape of a moving sphere](apparent-shape-of-moving-sphere.md). Möbius maps send circles to circles, and the two-spinor $\xi$ is the spinor $\pi_{A'}$ of a null twistor ([real points and light rays](../twistor-geometry/null-twistors-and-light-rays.md)).
+A future-pointing null $k$ gives a positive semidefinite Hermitian $X(k)$ of rank one, which is $\xi \xi^\dagger$; then $\xi^0 \bar\xi^0 = t + z$, $\xi^0 \bar\xi^1 = x + i y$ and $\xi^1 \bar\xi^1 = t - z$, so $\zeta = (x + i y)/(t - z)$. Since $(A\xi)(A\xi)^\dagger = A X A^\dagger$, the action on $\xi$ is linear and the action on $\zeta$ is the Möbius map of $A$. Part 2 is the spinor covering; the celestial content is parts 1 and 3. The same holds for the past celestial sphere, the field of view of an observer, which is used by the [apparent shape of a moving sphere](apparent-shape-of-moving-sphere.md). Möbius maps send circles to circles. Up to the normalization factor of the twistor pages, $\xi$ corresponds to the conjugate $\bar\pi^A$ of the spinor part $\pi_{A'}$ of a null twistor, whose light ray has direction $\bar\pi^A \pi^{A'}$ ([real points and light rays](../twistor-geometry/null-twistors-and-light-rays.md)).
 
 ## Sources
 

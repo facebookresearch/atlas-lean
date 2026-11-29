@@ -18,9 +18,10 @@ None.
 
 ## Expansion
 
-Since $r_{+}^2 - 2M r_{+} + a^2 = 0$, $r_{+}^2 + a^2 = 2M r_{+}$, which is part 1. Then $M_{\mathrm{irr}}^2 = M r_{+}/2$ and $J^2/(4 M_{\mathrm{irr}}^2) = M a^2/(2 r_{+})$, whose sum is $M (r_{+}^2 + a^2)/(2 r_{+}) = M^2$. Part 3 follows from $M \le r_{+} \le 2M$. Christodoulou showed that processes such as the [Penrose process](negative-killing-energy.md) can lower $M$ toward $M_{\mathrm{irr}}$ but never below it, and that reversible processes keep $M_{\mathrm{irr}}$ fixed; with Hawking's area theorem (horizon area does not decrease under the null energy condition) this bounds the extractable rotational energy by about $29\%$ of the mass of an extremal hole. The area theorem is a separate result that a fuller treatment adds as its own page.
+Since $r_{+}^2 - 2M r_{+} + a^2 = 0$, $r_{+}^2 + a^2 = 2M r_{+}$, which is part 1. Then $M_{\mathrm{irr}}^2 = M r_{+}/2$ and $J^2/(4 M_{\mathrm{irr}}^2) = M a^2/(2 r_{+})$, whose sum is $M (r_{+}^2 + a^2)/(2 r_{+}) = M^2$. Part 3 follows from $M \le r_{+} \le 2M$. Christodoulou showed that processes such as the [Penrose process](negative-killing-energy.md) can lower $M$ toward $M_{\mathrm{irr}}$ but never below it, and that reversible processes keep $M_{\mathrm{irr}}$ fixed; with Hawking's area theorem (horizon area does not decrease under the null energy condition) this bounds the extractable rotational energy by about $29\%$ of the mass of an extremal hole. The area theorem is Hawking's (1971) and is not used in the proof above.
 
 ## Sources
 
 - D. Christodoulou, "Reversible and irreversible transformations in black-hole physics", Physical Review Letters 25 (1970), 1596–1597. https://doi.org/10.1103/PhysRevLett.25.1596
+- S. W. Hawking, "Gravitational radiation from colliding black holes", Physical Review Letters 26 (1971), 1344–1346. https://doi.org/10.1103/PhysRevLett.26.1344
 - D. Christodoulou and R. Ruffini, "Reversible transformations of a charged black hole", Physical Review D 4 (1971), 3552–3555. https://doi.org/10.1103/PhysRevD.4.3552

@@ -1,4 +1,4 @@
-# Spacetime and mathematical physics
+# Relativity and mathematical physics
 
 Spacetime geometry, relativistic fields and the mathematical structures used to state classical and quantum theories. Proposed physical theories are distinguished from deductions within a specified model.
 
