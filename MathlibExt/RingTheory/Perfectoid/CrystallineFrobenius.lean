@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRingGalois
 public import MathlibExt.RingTheory.Perfectoid.LogTeichmullerMultiple
+public import MathlibExt.RingTheory.WittVector.Frobenius
 public import MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller
 
 /-!
@@ -27,7 +28,9 @@ p. 78). We show:
   so that `φ(w) = w^p + p a` (`PadicComplexInt.exists_frobenius_eq_pow_add`); for
   `ξ = p - [p♭]`, `φ(ξ) = p - [p♭ ^ p]` (`PadicComplexInt.frobenius_xi`), as `φ([x]) = [x ^ p]`
   (`WittVector.frobenius_teichmuller_eq`). The Witt vector Frobenius is natural
-  (`WittVector.map_frobenius`), so it commutes with the Galois action on `A_inf`.
+  (`WittVector.map_frobenius`), so it commutes with the Galois action on `A_inf`. These general
+  facts about the Witt vector Frobenius are in `MathlibExt.RingTheory.WittVector.Frobenius` and
+  `MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller`.
 * `φ` preserves `D`: `φ(w) = p z` with `z = a + (p - 1)! w^p/p! ∈ D`, hence
   `φ(w^n/n!) = (p^n/n!) zⁿ ∈ D` since `p^n/n! ∈ ℤ_p`
   (`PadicComplexInt.frobeniusLocalization_mem_finiteDividedPowers`; J.-M. Fontaine and Y. Ouyang,
@@ -55,31 +58,6 @@ envelope (`HullFrobenius`); here the Frobenius of Fontaine's `A_cris` of `𝓞_�
 
 open Ideal PowerSeries
 open WittVector (fontaineTheta)
-
-/-! ### The Frobenius of Witt vectors -/
-
-namespace WittVector
-
-universe u
-
-variable {p : ℕ} [hp : Fact p.Prime] {R S : Type u} [CommRing R] [CommRing S]
-
-/-- **The Witt vector Frobenius is natural**: `W(f)(φ x) = φ(W(f) x)` for a ring map `f`. -/
-theorem map_frobenius (f : R →+* S) (x : WittVector p R) :
-    map f (frobenius x) = frobenius (map f x) :=
-  (frobenius_isPoly p).map f x
-
-/-- For a perfect ring `R` of characteristic `p`, the Witt vector Frobenius lifts the Frobenius
-of `R`: `φ(x) ≡ x ^ p` modulo `p` in `W(R)`. -/
-theorem frobenius_sub_pow_mem_span [CharP R p] [PerfectRing R p] (x : WittVector p R) :
-    frobenius x - x ^ p ∈ Ideal.span {(p : WittVector p R)} := by
-  rw [mem_span_p_iff_coeff_zero_eq_zero]
-  change constantCoeff (frobenius x - x ^ p) = 0
-  rw [map_sub, map_pow]
-  change (frobenius x).coeff 0 - x.coeff 0 ^ p = 0
-  rw [coeff_frobenius_charP, sub_self]
-
-end WittVector
 
 namespace PadicComplexInt
 

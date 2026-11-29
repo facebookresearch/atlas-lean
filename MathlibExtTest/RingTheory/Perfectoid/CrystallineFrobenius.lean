@@ -46,12 +46,6 @@ example : fontaineTheta 𝓞_ℂ_[p] p (WittVector.frobenius (xi p)) ≠ 0 := by
   rw [pow_one, ← h] at h1
   exact lt_irrefl _ h1
 
--- The Witt vector Frobenius is natural, hence commutes with the Galois action on `A_inf`.
-example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (x : 𝔸) :
-    WittVector.frobenius (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) x) =
-      WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) (WittVector.frobenius x) :=
-  (WittVector.map_frobenius _ x).symm
-
 -- `φ([x]) = [x^p]`, also over rings not of characteristic `p`, such as `ℤ`.
 example (x : PreTilt 𝓞_ℂ_[p] p) :
     WittVector.frobenius (WittVector.teichmuller p x) = WittVector.teichmuller p (x ^ p) :=
