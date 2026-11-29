@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.SpectralObjectMap
+public import MathlibExt.Algebra.Homology.SpectralObject.Functor
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
@@ -19,7 +20,9 @@ public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 Let U : C → D be a functor between abelian categories which preserves zero morphisms,
 kernels and cokernels. Applying U to the interval objects and connecting morphisms of a
 spectral object preserves its three exact sequences. Thus U induces a functor on spectral
-objects. A natural transformation between such coefficient functors induces a natural
+objects through the general core in `SpectralObject.Functor`. This file packages
+its functor and coefficient-comparison APIs. A natural transformation between such
+coefficient functors induces a natural
 transformation of the resulting spectral-object functors, without an additional boundary
 compatibility premise. The coefficient categories and indexing category have independent
 object and morphism universes.
@@ -34,123 +37,11 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
 
 universe uC vC uD vD uE vE uI vI
 
-namespace CategoryTheory.ComposableArrows
-
-variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
-  {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D]
-  {n : ℕ} {S : ComposableArrows C n}
-
-/-- A zero-preserving functor maps a finite complex of composable arrows to a complex.
-The composition of each pair of consecutive mapped arrows is the image of zero. -/
-theorem IsComplex.mapFunctor (hS : S.IsComplex) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] : ComposableArrows.IsComplex (S ⋙ U) where
-  zero i hi := by
-    change U.map (S.map' i (i + 1)) ≫ U.map (S.map' (i + 1) (i + 2)) = 0
-    rw [← U.map_comp, hS.zero i hi, CategoryTheory.Functor.map_zero]
-
-/-- A functor preserving zero morphisms, kernels and cokernels preserves exactness of a
-finite complex of composable arrows. Each consecutive short complex is mapped using its
-homology comparison. -/
-theorem Exact.mapFunctor (hS : S.Exact) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology] : ComposableArrows.Exact (S ⋙ U) where
-  toIsComplex := hS.toIsComplex.mapFunctor U
-  exact i hi := by
-    change ((S.sc hS.toIsComplex i hi).map U).Exact
-    exact (hS.exact i hi).map U
-
-end CategoryTheory.ComposableArrows
-
 namespace CategoryTheory.Abelian.SpectralObject
 
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
   {ι : Type uI} [Category.{vI} ι]
-
-/-- Applying a zero-, kernel- and cokernel-preserving functor U to a spectral object X
-gives the spectral object with interval functors X.H(n) followed by U and connecting maps
-U(δ_X). Exactness is a consequence of the preservation hypotheses on U. -/
-def mapFunctor (X : SpectralObject C ι) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology] : SpectralObject D ι where
-  H n := X.H n ⋙ U
-  δ' n₀ n₁ hn := Functor.whiskerRight (X.δ' n₀ n₁ hn) U
-  exact₁' n₀ n₁ hn S := by
-    have h := (X.exact₁' n₀ n₁ hn S).mapFunctor U
-    exact ComposableArrows.exact₂_mk _ (h.zero 0 (by decide)) (h.exact 0 (by decide))
-  exact₂' n S := by
-    have h := (X.exact₂' n S).mapFunctor U
-    exact ComposableArrows.exact₂_mk _ (h.zero 0 (by decide)) (h.exact 0 (by decide))
-  exact₃' n₀ n₁ hn S := by
-    have h := (X.exact₃' n₀ n₁ hn S).mapFunctor U
-    exact ComposableArrows.exact₂_mk _ (h.zero 0 (by decide)) (h.exact 0 (by decide))
-
-/-- The interval object after coefficient change is U applied to the original interval
-object, with the same degree and index arrow. -/
-@[simp]
-theorem mapFunctor_H_obj (X : SpectralObject C ι) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    (n : ℤ) (S : ComposableArrows ι 1) :
-    ((X.mapFunctor U).H n).obj S = U.obj ((X.H n).obj S) := rfl
-
-/-- The map between interval objects after coefficient change is U applied to the
-original interval map. -/
-@[simp]
-theorem mapFunctor_H_map (X : SpectralObject C ι) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    (n : ℤ) {S T : ComposableArrows ι 1} (φ : S ⟶ T) :
-    ((X.mapFunctor U).H n).map φ = U.map ((X.H n).map φ) := rfl
-
-/-- For composable index arrows f,g and adjacent degrees n₀,n₁, coefficient change
-sends the connecting map δ_X(f,g) to U(δ_X(f,g)). -/
-@[simp]
-theorem mapFunctor_δ (X : SpectralObject C ι) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k)
-    (n₀ n₁ : ℤ) (hn : n₀ + 1 = n₁) :
-    (X.mapFunctor U).δ f g n₀ n₁ hn = U.map (X.δ f g n₀ n₁ hn) := rfl
-
-/-- A spectral-object morphism maps under coefficient change by applying U to every
-interval component. The connecting square is U applied to the original square. -/
-def Hom.mapFunctor {X Y : SpectralObject C ι} (φ : X ⟶ Y) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology] :
-    X.mapFunctor U ⟶ Y.mapFunctor U where
-  hom n := Functor.whiskerRight (φ.hom n) U
-  comm := by
-    intro n₀ n₁ hn i j k f g
-    change U.map (X.δ f g n₀ n₁ hn) ≫ U.map ((φ.hom n₁).app (mk₁ f)) =
-      U.map ((φ.hom n₀).app (mk₁ g)) ≫ U.map (Y.δ f g n₀ n₁ hn)
-    exact (U.map_comp _ _).symm.trans
-      ((U.congr_map (φ.comm n₀ n₁ hn f g)).trans (U.map_comp _ _))
-
-/-- The interval component of a coefficient-changed spectral-object map is the image
-under U of its original component. -/
-@[simp]
-theorem Hom.mapFunctor_hom_app {X Y : SpectralObject C ι} (φ : X ⟶ Y) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology]
-    (n : ℤ) (S : ComposableArrows ι 1) :
-    ((φ.mapFunctor U).hom n).app S = U.map ((φ.hom n).app S) := rfl
-
-/-- Coefficient change preserves identity spectral-object maps. -/
-@[simp]
-theorem Hom.mapFunctor_id (X : SpectralObject C ι) (U : C ⥤ D)
-    [U.PreservesZeroMorphisms] [U.PreservesHomology] :
-    Hom.mapFunctor (𝟙 X) U = 𝟙 (X.mapFunctor U) := by
-  apply Hom.ext
-  funext n
-  ext S
-  change U.map (𝟙 ((X.H n).obj S)) = 𝟙 (U.obj ((X.H n).obj S))
-  exact U.map_id _
-
-/-- Coefficient change preserves composition of spectral-object maps. -/
-@[simp]
-theorem Hom.mapFunctor_comp {X Y Z : SpectralObject C ι} (φ : X ⟶ Y) (ψ : Y ⟶ Z)
-    (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology] :
-    (φ ≫ ψ).mapFunctor U = φ.mapFunctor U ≫ ψ.mapFunctor U := by
-  apply Hom.ext
-  funext n
-  ext S
-  change U.map ((φ.hom n).app S ≫ (ψ.hom n).app S) =
-    U.map ((φ.hom n).app S) ≫ U.map ((ψ.hom n).app S)
-  exact U.map_comp _ _
 
 /-- Let U preserve zero morphisms, kernels and cokernels between abelian categories.
 For three composable index arrows and three consecutive degrees, the E object of the
@@ -372,7 +263,8 @@ maps in both descriptions are V(U(δ)). -/
 def mapSpectralObjectCompIso (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
     (V : D ⥤ E) [V.Additive] [V.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
-    (U ⋙ V).coefficientChangeSpectralObject ι ≅ U.coefficientChangeSpectralObject ι ⋙ V.coefficientChangeSpectralObject ι := by
+    (U ⋙ V).coefficientChangeSpectralObject ι ≅
+      U.coefficientChangeSpectralObject ι ⋙ V.coefficientChangeSpectralObject ι := by
   letI : (U ⋙ V).PreservesHomology := coefficientComposite_preservesHomology U V
   exact NatIso.ofComponents (fun X =>
       { hom :=
