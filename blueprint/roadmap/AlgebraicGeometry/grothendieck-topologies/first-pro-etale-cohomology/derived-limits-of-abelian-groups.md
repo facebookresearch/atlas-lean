@@ -24,7 +24,10 @@ This node is still to be broken down. Its counterparts, for towers indexed from 
 `LimOne.mem_ker_differenceMap_iff` identifies with the compatible families, and
 `LimOne.subsingleton_limOne`, the triviality of that cokernel when every transition map is
 surjective, through the surjectivity of the map, `LimOne.differenceMap_surjective`; they are in
-`MathlibExt/Algebra/Homology/LimOne.lean`, after Lemma 15.88.1, items (2) and (3). A good expansion
+`MathlibExt/Algebra/Homology/LimOne.lean`, after Lemma 15.88.1, items (2) and (3).
+`LimOne.subsingleton_limOne_of_isMittagLeffler`, in `MathlibExt/Algebra/Homology/LimOneMittagLeffler.lean`,
+is that triviality for every tower satisfying `LimOne.IsMittagLeffler`, the condition that the images of
+the maps $A_{n+k} \to A_n$ stabilize (Stacks, Definition 10.86.1), after Lemma 15.88.1, item (3). A good expansion
 states and links:
 
 - the identification of $R\varprojlim A_n$ with the complex of 2, that is, of $R^1\varprojlim A_n$
@@ -36,8 +39,10 @@ states and links:
   $B_n = A_n \oplus A_{n-1} \oplus \dots \oplus A_1$ and $C_n = A_{n-1} \oplus \dots \oplus A_1$ and
   the projections as transition maps; for surjective transition maps, 3 is then
   `LimOne.subsingleton_limOne`;
-- 3 for Mittag-Leffler systems in general, which the same proof gives, a generality that the
-  computation of first pro-étale cohomology in this folder does not use;
+- 3 for Mittag-Leffler systems in general, which the same proof gives: through 2 it is
+  `LimOne.subsingleton_limOne_of_isMittagLeffler`, as 3 for surjective transition maps is
+  `LimOne.subsingleton_limOne`; the computation of first pro-étale cohomology in this folder does
+  not use this generality;
 - the extension of $R\varprojlim$ to the unbounded derived category (Derived Categories, Lemma
   13.32.2).
 
