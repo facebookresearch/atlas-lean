@@ -18,18 +18,20 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Topology.Instances.NNReal.Lemmas
 
 /-!
-# The totally asynchronous iteration model
+# The totally asynchronous iteration model: absolutely summable variant
 
-`IsTotallyAsynchronousRun` is the continuous-time buffer model for a self-map of a set of
-extended-real vectors. Its schedule records the start and finish of each buffer write. The
-completion times of each buffer are unbounded, and the input times of writes to that buffer
-escape every bound as their completion times tend to infinity. Neither condition bounds the
-duration of individual operations. Immediately before Assumption A (p. 112), Bertsekas says
-there are no other assumptions on the length, timing, or sequencing of the intervals. The
-model therefore does not use sequence indexing or require local finiteness. The clipped
-pure-jump condition below is the formalization's interpretation of rule (3) in the presence
-of accumulation, not a summability hypothesis stated by Bertsekas. No convergence of the
-vector estimates is asserted.
+`IsTotallyAsynchronousRun` is the absolutely summable variant of Bertsekas's continuous-time
+buffer model for a self-map of a set of extended-real vectors. After clipping a coordinate to
+any finite real interval, its jumps over each `(s, t]` must be absolutely summable and sum to
+its change. Rule (3) in Bertsekas's §2 does not impose summability, so the variant excludes
+runs with write jumps that converge only conditionally after clipping.
+
+The schedule records the start and finish of each buffer write. Immediately before Assumption A
+(p. 112), Bertsekas says there are no other assumptions on the length, timing, or sequencing
+of the intervals. The variant does not require sequence indexing or local finiteness. The
+completion times of each buffer are unbounded, and the input times of its writes escape every
+bound as the completion times tend to infinity. Neither condition bounds the duration of
+individual operations. No convergence of the vector estimates is asserted.
 
 ## References
 
@@ -46,11 +48,12 @@ open scoped NNReal
 
 variable {I : Type*} {n : ℕ}
 
-/-- **The totally asynchronous iteration model.** For a self-map `f` of a set `X` of
-extended-real vectors indexed by `I`, the fibers of `owner : I → Fin n` are the coordinate
-blocks of the `n` nodes. Blocks may be empty. `x t j i` is node `j`'s estimate of coordinate
-`i` at nonnegative real time `t`; the buffer `Bⱼₘ` at `j` consists of the coordinates owned by
-`m`. The set `writes j m` records pairs `(s, t)` of input and completion times for this buffer.
+/-- **The totally asynchronous iteration model (absolutely summable variant).** For a
+self-map `f` of a set `X` of extended-real vectors indexed by `I`, the fibers of
+`owner : I → Fin n` are the coordinate blocks of the `n` nodes. Blocks may be empty.
+`x t j i` is node `j`'s estimate of coordinate `i` at nonnegative real time `t`; the buffer
+`Bⱼₘ` at `j` consists of the coordinates owned by `m`. The set `writes j m` records pairs
+`(s, t)` of input and completion times for this buffer.
 Its update times are `Prod.snd '' writes j m`; `(s, t)` records a sample from time `s`, with
 elapsed delay `t - s`. There is no sample time assigned at times that are not updates.
 
@@ -70,14 +73,18 @@ transmitting. Time outside a node's computations and outgoing transmissions is i
   (when there are times to the left). Thus the coordinate holds the latest changed value
   when there is a latest change, and the initial value if there has been no change.
   Completion times may accumulate from either side; the corresponding one-sided limits
-  still apply. To give rule (3) a meaning for accumulating schedules, the formalization uses
-  a pure-jump convention: for every pair of finite bounds `lo ≤ hi`, clip the coordinate to
-  `[lo, hi]` and read the result as a real number. On each `(s, t]` the change in the clipped
-  value is the unconditionally convergent sum of its changes at write completions there.
-  This includes coordinates with infinite values without subtracting infinities. Values at
-  completions are the new values, including when an operation starts at that time. Initial
-  buffers need not match across nodes; membership in `X` is required at computation starts,
-  not at every time.
+  still apply. In this **absolutely summable variant**, for every pair of finite bounds
+  `lo ≤ hi`, clip the coordinate to `[lo, hi]` and read the result as a real number. On each
+  `(s, t]` the clipped jumps at write completions there must be absolutely summable and sum
+  to the clipped change. Clipping handles infinite values without subtracting infinities.
+  Bertsekas §2, rule (3) (p. 112), imposes no summability requirement. This variant therefore
+  excludes runs whose accumulating clipped jumps converge only conditionally. For example,
+  starting at zero, jumps $(-1)^{n+1}/(n+1)$ at $t_n = 1 - 1/(n+1)$ for $n \ge 1$ converge
+  in time order, but their absolute values do not sum to a finite real even after clipping
+  to $[0,1]$.
+  Values at completions are the new values, including when an operation starts at that time.
+  Initial buffers need not match across nodes; membership in `X` is required at computation
+  starts, not at every time.
 * For each sender `m` and time `a`, one window `[a, b]` with `b > a` contains a whole
   computation of `m` and a whole transmission from `m` to each other node (Assumption A).
   Thus every buffer is written at unbounded times, and the sample times of writes to each
