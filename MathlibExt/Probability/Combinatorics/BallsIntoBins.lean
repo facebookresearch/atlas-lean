@@ -37,6 +37,8 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
   `k` balls with probability at most `C(n, k) / m ^ k`.
 * `uniformOn_exists_le_load_le`: under the uniform law, some bin receives at least `k`
   balls with probability at most `m C(n, k) / m ^ k` (union bound over the bins).
+* `measureReal_exists_le_load_le_exp`: for `n` balls in `n` bins, some bin receives at
+  least `k` balls with probability at most `n (e / k) ^ k`.
 
 The tail bounds complete the packet in later parts of this module.
 
@@ -302,5 +304,78 @@ private theorem pow_div_exp_one_le_factorial (k : ℕ) :
             mul_le_mul_of_nonneg_right hA hnonneg
         _ ≤ ((k : ℝ) + 1) * (k.factorial : ℝ) :=
             mul_le_mul_of_nonneg_left IH (by positivity)
+
+/-- **Factorial form for `n` balls in `n` bins.** Some bin receives at least `k` balls with
+probability at most `n (e / k) ^ k`. -/
+theorem measureReal_exists_le_load_le_exp (n k : ℕ) :
+    (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | ∃ j, k ≤ load f j} ≤
+      n * (exp 1 / k) ^ k := by
+  by_cases hn : n = 0
+  · subst hn
+    have hev : {f : Fin 0 → Fin 0 | ∃ j, k ≤ load f j} = ∅ := by
+      ext f
+      simp
+    rw [hev, measureReal_empty]
+    simp
+  · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
+    have h := uniformOn_exists_le_load_le n n k
+    rw [measureReal_def]
+    have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast ne_of_gt hnpos
+    have hnT : (n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top n
+    have hpow0 : ((n : ℝ≥0∞) ^ k) ≠ 0 := pow_ne_zero _ hn0
+    have hcT : ((n.choose k : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+    have hdivT : ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k) ≠ ⊤ := by
+      rw [div_eq_mul_inv]
+      exact ENNReal.mul_ne_top hcT (ENNReal.inv_ne_top.mpr hpow0)
+    have hRT : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)) ≠ ⊤ :=
+      ENNReal.mul_ne_top hnT hdivT
+    have hLT :
+        (uniformOn (Set.univ : Set (Fin n → Fin n)) {f | ∃ j, k ≤ load f j}) ≠ ⊤ :=
+      ne_top_of_le_ne_top hRT h
+    have hR : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)).toReal
+        = (n : ℝ) * ((n.choose k : ℝ) / (n : ℝ) ^ k) := by
+      rw [ENNReal.toReal_mul, ENNReal.toReal_natCast, div_eq_mul_inv,
+        ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast,
+        ENNReal.toReal_pow, ENNReal.toReal_natCast, ← div_eq_mul_inv]
+    have hle := (ENNReal.toReal_le_toReal hLT hRT).mpr h
+    rw [hR] at hle
+    refine hle.trans ?_
+    by_cases hk : k = 0
+    · subst hk
+      simp [Nat.choose_zero_right]
+    · have hkpos : 0 < k := Nat.pos_of_ne_zero hk
+      by_cases hnk : n < k
+      · have hch : n.choose k = 0 := Nat.choose_eq_zero_of_lt hnk
+        have hzero : (n : ℝ) * ((n.choose k : ℝ) / (n : ℝ) ^ k) = 0 := by
+          rw [hch, Nat.cast_zero, zero_div, mul_zero]
+        rw [hzero]
+        exact mul_nonneg (Nat.cast_nonneg _)
+          (pow_nonneg (div_nonneg (Real.exp_pos 1).le (Nat.cast_nonneg _)) k)
+      · have hnposR : (0 : ℝ) < n := by exact_mod_cast hnpos
+        have hnkR : (0 : ℝ) < (n : ℝ) ^ k := pow_pos hnposR k
+        have hN0 : (n : ℝ) ^ k ≠ 0 := hnkR.ne'
+        have hchoose : (n.choose k : ℝ) ≤ (n : ℝ) ^ k / (k.factorial : ℝ) :=
+          Nat.choose_le_pow_div k n
+        have hle1 : (n.choose k : ℝ) / (n : ℝ) ^ k
+            ≤ ((n : ℝ) ^ k / (k.factorial : ℝ)) / (n : ℝ) ^ k := by
+          rw [div_le_iff₀ hnkR, div_mul_cancel₀ _ hN0]
+          exact hchoose
+        have hcancel : ((n : ℝ) ^ k / (k.factorial : ℝ)) / (n : ℝ) ^ k
+            = 1 / (k.factorial : ℝ) := by
+          rw [div_eq_mul_inv, div_mul_eq_mul_div, mul_inv_cancel₀ hN0]
+        have hkR : (0 : ℝ) < k := by exact_mod_cast hkpos
+        have hhelp := pow_div_exp_one_le_factorial k
+        have hpowpos : (0 : ℝ) < ((k : ℝ) / exp 1) ^ k :=
+          pow_pos (div_pos hkR (Real.exp_pos 1)) k
+        have hrec := one_div_le_one_div_of_le hpowpos hhelp
+        have heq : (1 : ℝ) / (((k : ℝ) / exp 1) ^ k) = (exp 1 / k) ^ k := by
+          rw [div_pow, div_pow, one_div_div]
+        rw [heq] at hrec
+        calc (n : ℝ) * ((n.choose k : ℝ) / (n : ℝ) ^ k)
+            ≤ (n : ℝ) * (((n : ℝ) ^ k / (k.factorial : ℝ)) / (n : ℝ) ^ k) :=
+              mul_le_mul_of_nonneg_left hle1 (Nat.cast_nonneg _)
+          _ = (n : ℝ) * (1 / (k.factorial : ℝ)) := by rw [hcancel]
+          _ ≤ (n : ℝ) * (exp 1 / k) ^ k :=
+              mul_le_mul_of_nonneg_left hrec (Nat.cast_nonneg _)
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
