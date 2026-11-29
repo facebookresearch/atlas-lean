@@ -289,7 +289,7 @@ theorem surjective_jFunction : Function.Surjective jFunction :=
   ModularForm.levelOne_hauptmodul_package.2.2.1
 
 /-- **The image of the $j$-function is open.** `Set.range WLight.jFunction` is an open subset of
-$\mathbb{C}$; it is all of $\mathbb{C}$ (`WLight.surjective_jFunction`).
+$\mathbb{C}$.
 
 Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
 Lecture 15, proof of Theorem 15.11, p. 8 ("The open mapping theorem implies that j(H) is an open
@@ -299,7 +299,7 @@ theorem isOpen_range_jFunction : IsOpen (Set.range jFunction) := by
   exact isOpen_univ
 
 /-- **The image of the $j$-function is closed.** `Set.range WLight.jFunction` is a closed subset
-of $\mathbb{C}$; it is all of $\mathbb{C}$ (`WLight.surjective_jFunction`).
+of $\mathbb{C}$.
 
 Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
 Lecture 15, proof of Theorem 15.11, p. 8 ("We claim that j(H) is also a closed subset of C"). -/
