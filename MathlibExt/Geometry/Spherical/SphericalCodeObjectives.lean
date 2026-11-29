@@ -36,7 +36,7 @@ real cutoff $s<1$ there is a strictly feasible array at each level, including le
 ## References
 
 * OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, §1.2,
-  pp. 30–31 (equation (9) and the formulas preceding Theorem 1.2), and §7.2, equation (83).
+  pp. 30–31 (equation (9) and the formulas preceding Theorem 1.2), and §7, p. 59, equation (83).
   <https://cdn.openai.com/pdf/ten-proofs-oai.pdf>
 * OpenAI, `ten-proofs`, `ComparatorChallenges/B_SphericalCodes.lean`, `sphericalEntropy`
   (lines 28–29) and `HigherHierarchy` (lines 190–237 and 246–250).

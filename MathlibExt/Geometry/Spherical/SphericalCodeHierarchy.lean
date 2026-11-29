@@ -41,14 +41,16 @@ still requiring strict interlacing. At level zero only $a_0\ge 0$ is required fo
 
 With $q(u)=u(1+u)$, the weight at $\ell$ is
 $w_\ell=\prod_{j<r}(q(a_\ell)-q(b_j))/\prod_{j\ne\ell}(q(a_\ell)-q(a_j))$, where the
-denominator ranges over $j\le r$ other than $\ell$. Empty products are one and the
-denominators are nonzero on interlacing arrays. The spectral objective is
-$\Gamma(a,b)=\sum_{\ell\le r} w_\ell\sqrt{q(a_\ell)}/(1+2a_\ell)$, and the entropy
+denominator ranges over $j\le r$ other than $\ell$. Empty products are one. The spectral objective
+is $\Gamma(a,b)=\sum_{\ell\le r} w_\ell\sqrt{q(a_\ell)}/(1+2a_\ell)$, and the entropy
 objective is $\Phi(a,b)=\sum_{\ell\le r}h_S(a_\ell)-\sum_{j<r}h_S(b_j)$, with
 $h_S(u)=(1+u)\log_2(1+u)-u\log_2(u)$ and the logarithmic product at zero taken as zero.
 
-The infima are real `sInf`, with value zero for an empty feasible set. For $s<1$ both
-kinds of feasible set are nonempty and bounded below by zero.
+The infima are real `sInf`, with value zero for an empty feasible set.
+`Interlacing.weight_denominator_ne_zero` proves that the weight denominators do not vanish
+on interlacing arrays. `levelObjectives_nonempty` and `closedObjectives_nonempty` prove
+feasibility for $s<1$. `zero_mem_lowerBounds_levelObjectives` and
+`zero_mem_lowerBounds_closedObjectives` prove that zero is a lower bound for any cutoff.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2,
 §1.2, equation (9) and Theorem 1.2 (pp. 30–31); strict fixed-level and weak all-level infima
