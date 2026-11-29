@@ -31,6 +31,25 @@ leaves a word of the same kind; the deleted letters stand in blocks immediately 
 letters `a + 1`, so the word is recovered from the shorter word and the sizes of the blocks.
 When the number of parts is the staircase height, the zero rows form a fixed suffix, and
 removing it leaves an arrangement with one fewer copy of each letter and no prescribed ending.
+
+For a diagonal normal form of staircase height `q ≥ 1` with arbitrary natural multiplicities
+`s₁, …, s_q` after the staircase, capping each at two preserves the size of the diagonal class.
+In the binomial product, deleting a copy from three equal consecutive heights removes a unit
+factor.
+
+For a diagonal normal form of staircase height `q ≥ 1`, if each multiplicity `sᵢ` with
+`1 ≤ i < q` is at least two, two consecutive steps after the staircase cannot both drop.
+Thus exactly one partition in the class has `q` parts. If also `s_q ≥ 1`, the first drop
+is zero, and the class size is the product of one plus each drop from `q` to the last
+nonzero diagonal (including the drop from that diagonal to zero).
+
+## References
+
+* Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
+  (2025), Article A60, pp. 1–17. Corollary 3 (p. 5), Proposition 8 (p. 10), Theorem 1 (p. 12),
+  and Corollary 6 (1)–(2) (pp. 12–13) and (5) (p. 13).
+* The staircase sum uses the same reduction to `Finset.sum_range_id` as `staircase_sum` in
+  `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexSum`.
 -/
 
 namespace MetaMathlibExt
@@ -927,10 +946,6 @@ private theorem rowLen_ofRowLens_getD {l : List ℕ} (hl : l.SortedGE) (i : ℕ)
     obtain ⟨h', _⟩ := hmem
     exact hi h'
 
-private theorem mem_diagonalClass_iff {n : ℕ} {p β : Nat.Partition n} :
-    β ∈ diagonalClass p ↔ diagonalSequence β.parts = diagonalSequence p.parts := by
-  simp [diagonalClass]
-
 -- The partitions in the class of `p` correspond to the words with the letters of
 -- `rowEnds p L` that end at `L`.
 private theorem rowEnds_bijOn {n : ℕ} (p : Nat.Partition n) (L : ℕ)
@@ -1321,5 +1336,258 @@ public theorem card_diagonalClass_filter_card_parts_eq_q {n : ℕ} (p : Nat.Part
     (fun i => diagonalSequence p.parts i - diagonalSequence p.parts (i + 1))
   rw [Nat.add_sub_of_le (staircase_le_last hq hL')] at h
   exact h
+
+open diagonalSequence_max_eq_min_and_multiset Finset in
+/-- **Diagonal classes whose multiplicities are at least two.** Let $q \ge 1$, let
+$s = (s_1, s_2, \dots)$ be a sequence of natural numbers, and let $\alpha$ be a partition of $n$
+whose diagonal sequence $\delta(\alpha) = (d_i)_{i \ge 1}$ is
+$(1, 2, \dots, q, q^{(s_q)}, (q-1)^{(s_{q-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
+$v^{(r)}$ means $r$ copies of $v$. Put $L = q + s_1 + \dots + s_q$. If $s_i \ge 2$ for all
+$1 \le i < q$, then exactly one partition of $n$ with diagonal sequence $\delta(\alpha)$ has
+exactly $q$ parts; if moreover $s_q \ge 1$, then the number of partitions of $n$ with diagonal
+sequence $\delta(\alpha)$ is $\prod_{i=q}^{L} (\max(d_i - d_{i+1}, 0) + 1)$.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Corollary 6 (1), (2). -/
+public theorem card_diagonalClass_of_two_le_s {n : ℕ} (p : Nat.Partition n) (q : ℕ)
+    (hq : 1 ≤ q) (s : ℕ → ℕ)
+    (hd : diagonalSequence p.parts = diagonalOfList (diagonalNormalForm q s))
+    (hs : ∀ i ∈ Finset.Ico 1 q, 2 ≤ s i) :
+    ((diagonalClass p).filter fun β => β.parts.card = q).card = 1 ∧
+      (1 ≤ s q → (diagonalClass p).card =
+        ∏ i ∈ Finset.Icc q (q + ∑ j ∈ Finset.Icc 1 q, s j),
+          (diagonalSequence p.parts i - diagonalSequence p.parts (i + 1) + 1)) := by
+  let d := diagonalSequence p.parts
+  let L := q + ∑ j ∈ Icc 1 q, s j
+  let b (i : ℕ) := d i - d (i + 1)
+  have hqL : q ≤ L := Nat.le_add_right _ _
+  have threshold (h k : ℕ) (hh : 0 < h) :
+      h ≤ d k ↔ h ≤ k ∧ h ≤ q ∧ k ≤ q + ∑ j ∈ Icc h q, s j := by
+    simpa only [d, hd] using le_normalForm q s h k hh
+  have hstair (j : ℕ) (hj : j ∈ Icc 1 q) : d j = j := by
+    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
+    have hlo := (threshold j j hj₁).mpr ⟨le_rfl, hj₂, hj₂.trans (Nat.le_add_right _ _)⟩
+    have hhi (h : j < d j) := ((threshold (j + 1) j (Nat.succ_pos _)).mp h).1
+    omega
+  have hnext : d (q + 1) ≠ q + 1 := by
+    intro heq
+    have := ((threshold (q + 1) (q + 1) (Nat.succ_pos _)).mp heq.ge).2.1
+    omega
+  have hlast : d L ≠ 0 :=
+    Nat.ne_of_gt ((threshold 1 L Nat.one_pos).mpr ⟨hq.trans hqL, hq, le_rfl⟩)
+  have hend : d (L + 1) = 0 := by
+    apply Nat.eq_zero_of_not_pos
+    intro h
+    exact (Nat.not_succ_le_self L) ((threshold 1 (L + 1) Nat.one_pos).mp h).2.2
+  -- Crossing both heights `h + 1` and `h` in two steps would skip the block at `h`.
+  have hgap (i : ℕ) : b i = 0 ∨ b (i + 1) = 0 := by
+    by_contra! hb
+    let h := d (i + 2) + 1
+    have hle : h + 1 ≤ d i := by
+      simp only [b, show i + 1 + 1 = i + 2 from rfl] at hb
+      dsimp only [h]
+      omega
+    obtain ⟨hhi, hhq, hi⟩ := (threshold (h + 1) i (Nat.succ_pos _)).mp hle
+    have hh : 1 ≤ h := Nat.succ_pos _
+    have hsh := hs h (mem_Ico.mpr ⟨hh, Nat.lt_of_succ_le hhq⟩)
+    have hsum : ∑ j ∈ Icc h q, s j = s h + ∑ j ∈ Icc (h + 1) q, s j := by
+      simpa only [Nat.succ_eq_add_one, Ico_add_one_right_eq_Icc] using
+        sum_eq_sum_Ico_succ_bot (Nat.lt_succ_of_le (Nat.le_of_succ_le hhq)) s
+    have : h ≤ d (i + 2) := (threshold h (i + 2) hh).mpr
+      ⟨by omega, by omega, by rw [hsum]; omega⟩
+    exact (Nat.not_succ_le_self _) this
+  constructor
+  · rw [card_diagonalClass_filter_card_parts_eq_q p q L hstair hnext hlast hend]
+    apply prod_eq_one
+    intro i _
+    change (b i + b (i + 1)).choose (b i) = 1
+    rcases hgap i with hi | hi <;> simp [hi]
+  · intro hsq
+    have hfirst : b q = 0 := by
+      have htop := hstair q (mem_Icc.mpr ⟨hq, le_rfl⟩)
+      have hrep := (threshold q (q + 1) hq).mpr ⟨Nat.le_succ q, le_rfl, by simpa using hsq⟩
+      exact Nat.sub_eq_zero_of_le (htop.trans_le hrep)
+    rw [card_diagonalClass_eq_prod_choose p q L hstair hnext hlast hend]
+    change (∏ i ∈ Ico q L, (b i + b (i + 1) + 1).choose (b i + 1)) =
+      ∏ i ∈ Icc q L, (b i + 1)
+    calc
+      _ = ∏ i ∈ Ico q L, (b (i + 1) + 1) := by
+        apply prod_congr rfl
+        intro i _
+        rcases hgap i with hi | hi <;> simp [hi]
+      _ = ∏ i ∈ Icc (q + 1) L, (b i + 1) := by
+        rw [prod_Ico_add' (fun i => b i + 1), Ico_add_one_right_eq_Icc]
+      _ = _ := by
+        simpa only [Nat.succ_eq_add_one, Ico_add_one_right_eq_Icc, hfirst, zero_add, one_mul] using
+          (prod_eq_prod_Ico_succ_bot (Nat.lt_succ_of_le hqL) (fun i => b i + 1)).symm
+
+namespace card_diagonalClassOf_min_two
+
+open Finset diagonalSequence_max_eq_min_and_multiset
+
+-- Start at the last staircase entry. The default 0 accounts for the final drop to zero.
+private def tailWeight (l : List ℕ) : ℕ :=
+  ∏ i ∈ range (l.length - 1),
+    let a := l.getD i 0 - l.getD (i + 1) 0
+    let b := l.getD (i + 1) 0 - l.getD (i + 2) 0
+    (a + b + 1).choose (a + 1)
+
+private theorem tailWeight_cons_cons (a b : ℕ) (l : List ℕ) :
+    tailWeight (a :: b :: l) =
+      ((a - b) + (b - l.getD 0 0) + 1).choose (a - b + 1) * tailWeight (b :: l) := by
+  unfold tailWeight
+  rw [show (a :: b :: l).length - 1 = ((b :: l).length - 1) + 1 by simp,
+    prod_range_succ', mul_comm]
+  rfl
+
+-- Removing one of three equal entries deletes the factor for two consecutive zero drops.
+private theorem tailWeight_triple (pre suf : List ℕ) (x : ℕ) :
+    tailWeight (pre ++ x :: x :: x :: suf) = tailWeight (pre ++ x :: x :: suf) := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, tailWeight_cons_cons, List.getD_cons_zero, Nat.sub_self,
+      Nat.zero_add, Nat.choose_self, one_mul]
+  | cons a pre ih =>
+    cases pre with
+    | nil =>
+      simp only [List.cons_append, List.nil_append] at ih ⊢
+      rw [tailWeight_cons_cons a, tailWeight_cons_cons a, ih]
+      simp only [List.getD_cons_zero]
+    | cons b pre =>
+      simp only [List.cons_append] at ih ⊢
+      rw [tailWeight_cons_cons a, tailWeight_cons_cons a, ih]
+      cases pre <;> rfl
+
+private theorem tailWeight_replicate_min_two (pre suf : List ℕ) (x k : ℕ) :
+    tailWeight (pre ++ List.replicate k x ++ suf) =
+      tailWeight (pre ++ List.replicate (min k 2) x ++ suf) := by
+  by_cases hk : k ≤ 2
+  · rw [min_eq_left hk]
+  have hk' : 2 ≤ k := by omega
+  rw [min_eq_right hk']
+  clear hk
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk'
+  clear hk'
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [← ih, show 2 + (m + 1) = m + 3 by omega, show 2 + m = m + 2 by omega]
+    simpa only [List.replicate_succ, List.cons_append, List.append_assoc] using
+      tailWeight_triple pre (List.replicate m x ++ suf) x
+
+private theorem tailWeight_blocks_min_two (q : ℕ) (s : ℕ → ℕ) (pre : List ℕ) :
+    tailWeight (pre ++ blocks q s) = tailWeight (pre ++ blocks q (fun j => min (s j) 2)) := by
+  induction q generalizing pre with
+  | zero => rfl
+  | succ q ih =>
+    simp only [blocks_succ, ← List.append_assoc]
+    rw [tailWeight_replicate_min_two, ih]
+
+private theorem sum_blocks (q : ℕ) (s : ℕ → ℕ) :
+    (blocks q s).sum = ∑ j ∈ Icc 1 q, j * s j := by
+  induction q with
+  | zero => simp [blocks]
+  | succ q ih =>
+    rw [blocks_succ, List.sum_append, List.sum_const_nat, ih,
+      sum_Icc_succ_top (by omega : 1 ≤ q + 1), Nat.mul_comm (s (q + 1)), Nat.add_comm]
+
+private theorem card_eq_tailWeight (q : ℕ) (s : ℕ → ℕ) :
+    (diagonalClassOf ((q + 1) * (q + 2) / 2 + ∑ j ∈ Icc 1 (q + 1), j * s j)
+      (diagonalOfList (diagonalNormalForm (q + 1) s))).card =
+        tailWeight ((q + 1) :: blocks (q + 1) s) := by
+  have hpos (x : ℕ) (hx : x ∈ diagonalMinPartition (q + 1) s) : 0 < x := by
+    unfold diagonalMinPartition at hx
+    obtain ⟨j, _, hxj⟩ := List.mem_flatMap.mp hx
+    rw [(List.mem_replicate.mp hxj).2]
+    exact Nat.succ_pos _
+  have hsum : (diagonalMinPartition (q + 1) s).sum =
+      (q + 1) * (q + 2) / 2 + ∑ j ∈ Icc 1 (q + 1), j * s j := by
+    change (blocks (q + 1) (fun j => s j + 1)).sum = _
+    rw [sum_blocks]
+    conv_lhs => simp only [Nat.mul_add, Nat.mul_one, sum_add_distrib]
+    have htri : ∑ j ∈ Icc 1 (q + 1), j = (q + 1) * (q + 2) / 2 := by
+      simpa [sum_range_id, Ico_add_one_right_eq_Icc, Nat.mul_comm] using
+        (sum_range_eq_add_Ico id (Nat.zero_lt_succ (q + 1))).symm
+    rw [htri, Nat.add_comm]
+  let p : Nat.Partition ((q + 1) * (q + 2) / 2 + ∑ j ∈ Icc 1 (q + 1), j * s j) :=
+    { parts := ↑(diagonalMinPartition (q + 1) s)
+      parts_pos := fun hx => hpos _ (Multiset.mem_coe.mp hx)
+      parts_sum := by simpa using hsum }
+  obtain ⟨_, hd, hparts⟩ := diagonalSequence_max_eq_min_and_multiset (q + 1) s
+  change diagonalSequence p.parts = _ at hd
+  have hclass : diagonalClassOf _ (diagonalOfList (diagonalNormalForm (q + 1) s)) =
+      diagonalClass p := by
+    rw [← hd]
+    rfl
+  have hsplit : diagonalNormalForm (q + 1) s =
+      List.range' 1 q ++ ((q + 1) :: blocks (q + 1) s) := by
+    change List.range' 1 (q + 1) ++ blocks (q + 1) s = _
+    rw [List.range'_concat]
+    simp [List.append_assoc, Nat.add_comm]
+  let L := (diagonalNormalForm (q + 1) s).length
+  have hlen : L - (q + 1) = ((q + 1) :: blocks (q + 1) s).length - 1 := by
+    simp only [L, hsplit, List.length_append, List.length_range', List.length_cons]
+    omega
+  have hget (i : ℕ) : diagonalOfList (diagonalNormalForm (q + 1) s) (q + 1 + i) =
+      ((q + 1) :: blocks (q + 1) s).getD i 0 := by
+    rw [diagonalOfList, hsplit]
+    change ((0 :: List.range' 1 q) ++ _).getD _ _ = _
+    rw [List.getD_append_right _ _ _ _ (by simp)]
+    simp
+  have hstair (j : ℕ) (hj : j ∈ Icc 1 (q + 1)) : diagonalSequence p.parts j = j := by
+    rw [hd]
+    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
+    have hlo := (le_normalForm (q + 1) s j j hj₁).mpr ⟨le_rfl, hj₂, by omega⟩
+    by_contra hne
+    have hhi : j + 1 ≤ diagonalOfList (diagonalNormalForm (q + 1) s) j := by omega
+    have := (le_normalForm (q + 1) s (j + 1) j (by omega)).mp hhi
+    omega
+  have hnext : diagonalSequence p.parts (q + 1 + 1) ≠ q + 1 + 1 := by
+    rw [hd]
+    intro heq
+    have hle : q + 1 + 1 ≤ diagonalOfList (diagonalNormalForm (q + 1) s) (q + 1 + 1) :=
+      heq.ge
+    have := (le_normalForm (q + 1) s _ _ (by omega)).mp hle
+    omega
+  have hlast : diagonalSequence p.parts L ≠ 0 := by
+    rw [hd, diagonalOfList]
+    have hL : 0 < L := by simp [L, hsplit]
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
+    have hm' : m < (diagonalNormalForm (q + 1) s).length := by omega
+    rw [hm, List.getD_cons_succ, List.getD_eq_getElem _ _ hm']
+    have hmem := List.getElem_mem hm'
+    rw [← Multiset.mem_coe, hparts] at hmem
+    exact (hpos _ (Multiset.mem_coe.mp hmem)).ne'
+  have hend : diagonalSequence p.parts (L + 1) = 0 := by
+    rw [hd, diagonalOfList, List.getD_cons_succ]
+    exact List.getD_eq_default _ _ le_rfl
+  rw [hclass, card_diagonalClass_eq_prod_choose p (q + 1) L hstair hnext hlast hend, hd,
+    prod_Ico_eq_prod_range, hlen, tailWeight]
+  apply prod_congr rfl
+  intro i _
+  rw [Nat.add_assoc (q + 1) i 1, Nat.add_assoc (q + 1) i 2]
+  simp only [hget]
+
+end card_diagonalClassOf_min_two
+
+open card_diagonalClassOf_min_two diagonalSequence_max_eq_min_and_multiset in
+/-- **Capping the multiplicities of a diagonal sequence at two.** For $m \ge 0$ and a sequence
+$s = (s_1, s_2, \dots)$ of natural numbers, let $d(m, s)$ be the sequence
+$(1, 2, \dots, m, m^{(s_m)}, (m-1)^{(s_{m-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
+$v^{(r)}$ means $r$ copies of $v$, and let $n(m, s) = m(m+1)/2 + \sum_{j=1}^{m} j s_j$. Let
+$q \ge 1$ and $\sigma_j = \min(s_j, 2)$ for all $j$. Then the number of partitions of $n(q, s)$
+with diagonal sequence $d(q, s)$ equals the number of partitions of $n(q, \sigma)$ with diagonal
+sequence $d(q, \sigma)$.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Corollary 6 (5). -/
+public theorem card_diagonalClassOf_min_two (q : ℕ) (hq : 1 ≤ q) (s : ℕ → ℕ) :
+    (diagonalClassOf (q * (q + 1) / 2 + ∑ j ∈ Finset.Icc 1 q, j * s j)
+        (diagonalOfList (diagonalNormalForm q s))).card =
+      (diagonalClassOf (q * (q + 1) / 2 + ∑ j ∈ Finset.Icc 1 q, j * min (s j) 2)
+        (diagonalOfList (diagonalNormalForm q fun j => min (s j) 2))).card := by
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : q ≠ 0)
+  rw [card_eq_tailWeight, card_eq_tailWeight]
+  exact tailWeight_blocks_min_two (q + 1) s [q + 1]
 
 end MetaMathlibExt
