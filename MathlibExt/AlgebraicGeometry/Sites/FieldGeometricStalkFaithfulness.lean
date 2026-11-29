@@ -25,6 +25,7 @@ set_option autoImplicit false
 open CategoryTheory
 universe u w
 namespace AlgebraicGeometry.Scheme.DerivedSections
+attribute [local instance] IsSepClosure.sep_closed
 variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω]
 
 /-- The common-height prescribed geometric stalk distinguishes additive sheaf morphisms. -/
