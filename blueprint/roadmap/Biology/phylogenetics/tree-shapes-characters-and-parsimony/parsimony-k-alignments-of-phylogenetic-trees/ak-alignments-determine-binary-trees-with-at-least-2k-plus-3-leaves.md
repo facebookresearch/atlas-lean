@@ -18,7 +18,7 @@ $$A_k(T) = A_k(\widetilde T) \iff s(T,\widetilde T) < k-2 .$$
 
 ## Expansion
 
-Since $|A_k(T)|$ does not depend on $T$, the sizes alone never distinguish trees; the question is purely about which characters occur. The NNI criterion counts how many edge-disjoint leaf-to-leaf paths can be packed inside the four pending subtrees: if fewer than $k-2$ fit there, every score-$k$ character must use the central edge structure in the same way on both trees, so the alignments coincide. When $n \ge 2k+3$ the inequality fails for every NNI neighbour, and a cherry-reduction induction (a shared cherry reduces the question to $A_k$ and $A_{k-1}$ on smaller trees) extends the uniqueness from NNI neighbours to all pairs. The bound $2k+3$ is sharp: for $n = 2k+2$ there are distinct trees with equal $A_k$-alignments.
+Since $|A_k(T)|$ does not depend on $T$, the sizes alone never distinguish trees; the question is purely about which characters occur. The NNI criterion counts how many edge-disjoint leaf-to-leaf paths can be packed inside the four pending subtrees: if fewer than $k-2$ fit there, every score-$k$ character must use the central edge structure in the same way on both trees, so the alignments coincide. When $n \ge 2k+3$ the inequality fails for every NNI neighbour, and a cherry-reduction induction (a shared cherry reduces the question to $A_k$ and $A_{k-1}$ on smaller trees) extends the uniqueness from NNI neighbours to all pairs. For every $k \ge 3$ the bound $2k+3$ is sharp: for $n = 2k+2$ there are distinct trees with equal $A_k$-alignments.
 
 ## Sources
 
