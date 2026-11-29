@@ -19,13 +19,12 @@ example {k K A V : Type*} [Field k] [Field K] [Algebra k K] [FiniteDimensional k
     IsSemisimpleModule (K ⊗[k] A) (K ⊗[k] V) :=
   IsSemisimpleModule.baseChange k K
 
--- `σ ⊗ id` is semilinear over `σ ⊗ id` on `K ⊗[k] A`.
+-- `σ ⊗ id` is semilinear over `σ ⊗ id` on `K ⊗[k] A`, and `simp` evaluates it on pure tensors.
 example {k K A V : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k A]
     [AddCommGroup V] [Module A V] [Module k V] [IsScalarTower k A V] (σ : K ≃ₐ[k] K)
     (c c' : K) (a : A) (v : V) :
     TensorProduct.BaseChange.galoisSemilinear (A := A) σ ((c ⊗ₜ[k] a) • (c' ⊗ₜ[k] v)) =
       (σ c ⊗ₜ[k] a) • (σ c' ⊗ₜ[k] v) := by
-  rw [map_smulₛₗ, TensorProduct.BaseChange.galoisSemilinear_tmul]
   simp
 
 -- `σ ⊗ id` on `K ⊗[k] A`, on a pure tensor.
