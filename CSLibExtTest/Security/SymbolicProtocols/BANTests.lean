@@ -83,12 +83,15 @@ private theorem valid_of_derives {Δ : Set F} (hΔ : ∀ f ∈ Δ, valid f) {f :
     exact hne ih
   | messageMeaningSharedSecret _ _ _ ih | nonceVerification _ _ _ _ ih => exact False.elim ih
   | jurisdiction _ _ _ ih => exact ih
+  | believesConj _ _ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
+  | believesConjLeft _ ih | believesBelievesConjLeft _ ih => exact ih.1
+  | believesOnceSaidConjLeft _ ih => exact False.elim ih
   | seesConjLeft _ ih => exact ih.1
   | seesConjRight _ ih => exact ih.2
   | seesCombined _ ih => exact False.elim ih
   | seesSharedKey _ _ hne _ ih | seesOwnPublicKey _ _ hne _ ih | seesInverseKey _ _ hne _ ih =>
     exact False.elim (hne ih)
-  | freshConjLeft _ _ | freshConjRight _ _ => exact True.intro
+  | freshConjLeft _ _ | freshConjRight _ _ | freshEncryptFrom _ _ => exact True.intro
 
 -- Include the right key beliefs for every encrypted rule and both matching ciphertexts.
 -- Origin is the only reason the encrypted rules cannot use these observations.
@@ -124,6 +127,24 @@ example (hSecret : believes 0 (.sharedSecret 0 1 s) ∈ Γ)
     (hSeen : sees 0 (.combineWithSecret x s) ∈ Γ) : ⊢₀ Γ (.believes 0 (.onceSaid 1 x)) :=
   .messageMeaningSharedSecret (.congr (.hyp hSecret) (.believes (.swapSharedSecret 0 1 s))) (.hyp hSeen)
 
+-- Two distinct beliefs can be joined, with no other hypotheses.
+example : ⊢₀ ({f : F | f = believes 0 x ∨ f = believes 0 y} : Set F)
+    (.believes 0 (.conj x y)) :=
+  .believesConj (.hyp (Or.inl rfl)) (.hyp (Or.inr rfl))
+
+example (h : believes 0 (.conj x y) ∈ Γ) : ⊢₀ Γ (.believes 0 x) ∧ ⊢₀ Γ (.believes 0 y) :=
+  ⟨.believesConjLeft (.hyp h), .believesConjLeft (.congr (.hyp h) (.believes (.comm x y)))⟩
+
+example (h : believes 0 (.believes 1 (.conj x y)) ∈ Γ) :
+    ⊢₀ Γ (.believes 0 (.believes 1 x)) ∧ ⊢₀ Γ (.believes 0 (.believes 1 y)) :=
+  ⟨.believesBelievesConjLeft (.hyp h),
+    .believesBelievesConjLeft (.congr (.hyp h) (.believes (.believes (.comm x y))))⟩
+
+example (h : believes 0 (.onceSaid 1 (.conj x y)) ∈ Γ) :
+    ⊢₀ Γ (.believes 0 (.onceSaid 1 x)) ∧ ⊢₀ Γ (.believes 0 (.onceSaid 1 y)) :=
+  ⟨.believesOnceSaidConjLeft (.hyp h),
+    .believesOnceSaidConjLeft (.congr (.hyp h) (.believes (.onceSaid (.comm x y))))⟩
+
 example (hSeen : sees 0 (.conj x y) ∈ Γ) : ⊢₀ Γ (.sees 0 x) ∧ ⊢₀ Γ (.sees 0 y) :=
   ⟨.seesConjLeft (.hyp hSeen), .seesConjRight (.hyp hSeen)⟩
 
@@ -148,6 +169,11 @@ example (hFresh : believes 0 (.fresh x) ∈ Γ) : ⊢₀ Γ (.believes 0 (.fresh
 example (hFresh : believes 0 (.fresh y) ∈ Γ) : ⊢₀ Γ (.believes 0 (.fresh (.conj x y))) :=
   .freshConjRight (.hyp hFresh)
 
+-- Freshness of the payload alone suffices: no key belief, observation or origin check is needed.
+example : ⊢₀ ({f : F | f = believes 0 (.fresh x)} : Set F)
+    (.believes 0 (.fresh (.encryptFrom x false 0))) :=
+  .freshEncryptFrom (.hyp rfl)
+
 example (hSeen : sees 0 (.conj x y) ∈ Γ) : ⊢₀ Γ (.sees 0 (.conj y x)) :=
   .congr (.hyp hSeen) (.sees (.comm x y))
 
@@ -167,5 +193,35 @@ example (hKey : believes 0 (.goodSharedKey 1 0 false) ∈ Γ)
   .jurisdiction (.hyp hAuthority)
     (.nonceVerification (.hyp hFresh)
       (.messageMeaningSharedKey (.hyp hKey) (.hyp hSeen) (by decide)) (by simp))
+
+-- The belief about the session key in the idealized Kerberos Message 2 example
+-- (Burrows, Abadi and Needham, Section 4.1, p. 27). The delegation is already instantiated.
+section Kerberos
+
+local notation "KF" => Formula Nat Nat Nat
+local notation "timestamp" => (Formula.atom 0 : KF)
+local notation "sessionKey" => (Formula.goodSharedKey 0 1 1 : KF)
+local notation "clearPart" => Formula.conj timestamp sessionKey
+local notation "ticket" => Formula.encryptFrom clearPart 2 2
+
+private def messageTwoContext : Set KF := {f |
+  f = .believes 0 (.goodSharedKey 0 2 0) ∨ f = .believes 0 (.fresh timestamp) ∨
+  f = .believes 0 (.controls 2 sessionKey) ∨
+  f = .sees 0 (.encryptFrom (.conj clearPart ticket) 0 2)}
+
+example : Derives id messageTwoContext (.believes 0 sessionKey) := by
+  have hKey : Derives id messageTwoContext (.believes 0 (.goodSharedKey 2 0 0)) :=
+    .congr (.hyp (Or.inl rfl)) (.believes (.swapSharedKey 0 2 0))
+  have hSaid : Derives id messageTwoContext (.believes 0 (.onceSaid 2 (.conj clearPart ticket))) :=
+    .messageMeaningSharedKey hKey (.hyp (Or.inr (Or.inr (Or.inr rfl)))) (by decide)
+  have hFresh : Derives id messageTwoContext (.believes 0 (.fresh clearPart)) :=
+    .freshConjLeft (.hyp (Or.inr (Or.inl rfl)))
+  have hBelief : Derives id messageTwoContext (.believes 0 (.believes 2 clearPart)) :=
+    .nonceVerification hFresh (.believesOnceSaidConjLeft hSaid) (by simp)
+  have hBeliefKey : Derives id messageTwoContext (.believes 0 (.believes 2 sessionKey)) :=
+    .believesBelievesConjLeft (.congr hBelief (.believes (.believes (.comm _ _))))
+  exact .jurisdiction (.hyp (Or.inr (Or.inr (Or.inl rfl)))) hBeliefKey
+
+end Kerberos
 
 end Cslib.Security.SymbolicProtocols.BAN.Tests
