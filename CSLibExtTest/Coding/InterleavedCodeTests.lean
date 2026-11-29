@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Coding.InterleavedCode
-import CSLibExt.Coding.LinearCode
-import Mathlib.Algebra.Field.ZMod
 
 /-! # Regression tests for interleaved linear codes -/
 
@@ -99,12 +97,12 @@ example : (∑ r : Fin 2, ![-3, 2] r • (fun _ : Fin 3 ↦ (![2, 5] : Fin 2 →
   sum_smul_rows_mem (W := (fun _ ↦ ![2, 5] : Blocks))
     (mem_interleave.mpr fun _ _ ↦ rfl) ![-3, 2]
 
--- A field-valued client can pass a lower bound from the existing LinearCode API through the
--- interleaving theorem without unfolding either Atlas definition.
-example {C : Submodule (ZMod 2) (Fin 3 → ZMod 2)} (h : 2 ≤ LinearCode.minDist C) :
-    2 ≤ ⨅ (W ∈ interleave (κ := Fin 2) C) (V ∈ interleave (κ := Fin 2) C) (_ : W ≠ V),
+-- A field-valued client can pass any lower bound on the base minimum distance through the
+-- field-facing interleaving theorem, without unfolding either Atlas definition.
+example {F ι κ : Type*} [Field F] [DecidableEq F] [Fintype ι] [Fintype κ] [Nonempty κ]
+    {C : Submodule F (ι → F)} {d : ℕ∞} (h : d ≤ LinearCode.minDist C) :
+    d ≤ ⨅ (W ∈ interleave (κ := κ) C) (V ∈ interleave (κ := κ) C) (_ : W ≠ V),
       (hammingDist W V : ℕ∞) := by
-  rw [minDist_interleave]
-  simpa only [le_iInf_iff] using LinearCode.le_minDist_iff.mp h
+  rwa [LinearCode.minDist_interleave]
 
 end Cslib.CodingTheory.InterleavedCodeTests
