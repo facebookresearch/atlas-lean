@@ -22,6 +22,7 @@ An agent with a value $t \in [a, b]$ who reports $s$ to a single-parameter mecha
 - [Dominant-strategy incentive compatibility of a single-parameter auction](dsic.md)
 - [Myerson payment of an allocation rule](myerson-payment.md)
 - [The Myerson payment of a zero bid is zero](myerson-payment-zero.md)
+- [Myerson payments make a monotone allocation rule incentive compatible](myerson-payment-dsic.md)
 
 ## Related topics
 
