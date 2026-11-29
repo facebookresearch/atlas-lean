@@ -6,9 +6,10 @@
 
 ## B. Sample mean and the Student-t pivot
 
-For identically distributed observations the sample mean is [unbiased](../../../laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean-2.md), a case of the [expectation of a sample mean with a common mean](../../../laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md). For $n \ge 2$ independent $N(\mu, \sigma^2)$ observations with $\sigma > 0$, the law of the Student-$t$ pivot and the coverage of the $t$ interval at every threshold are the published [one-sample $t$ law](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/map-t-statistic-pi-gaussian-real.md) and [coverage of the one-sample $t$ interval at every threshold](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/one-sample-t-interval-measure-real-eq.md).
+For identically distributed observations the sample mean is [unbiased](integral-sample-mean.md), a case of the [expectation of a sample mean with a common mean](../../../laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md). For $n \ge 2$ independent $N(\mu, \sigma^2)$ observations with $\sigma > 0$, the law of the Student-$t$ pivot and the coverage of the $t$ interval at every threshold are the published [one-sample $t$ law](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/map-t-statistic-pi-gaussian-real.md) and [coverage of the one-sample $t$ interval at every threshold](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/one-sample-t-interval-measure-real-eq.md).
 
 - [Sample Mean fin eq sum range div](sample-mean-fin-eq-sum-range-div.md)
+- [Unbiasedness of the sample mean of identically distributed observations](integral-sample-mean.md)
 - [Variance of the sample mean](variance-sample-mean.md)
 - [Student TPivot](student-tpivot.md)
 - [Student-t interval from the first n observations](student-tinterval.md)
