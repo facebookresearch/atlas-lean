@@ -33,7 +33,7 @@ flatness premise.
 -/
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open scoped TensorProduct
+open scoped TensorProduct Simplicial
 
 noncomputable section
 set_option autoImplicit false
@@ -58,10 +58,9 @@ private def a₂ : A := algebraMap k A (2 : k)
 private def a₃ : A := algebraMap k A (3 : k)
 
 private lemma coordinate_variable : coordinate (KaehlerDifferential.D k A x) = 1 := by
-  change (KaehlerDifferential.mvPolynomialBasis k (Fin 1)).repr
-    (KaehlerDifferential.D k A (MvPolynomial.X (0 : Fin 1))) 0 = 1
-  rw [KaehlerDifferential.mvPolynomialBasis_repr_D_X]
-  simp
+  have h := KaehlerDifferential.mvPolynomialBasis_repr_D_X k (Fin 1) (0 : Fin 1)
+  exact (congrArg (fun v : Fin 1 →₀ MvPolynomial (Fin 1) k => v 0) h).trans
+    Finsupp.single_eq_same
 
 private lemma square_differential : differentialSquare =
     x • KaehlerDifferential.D k A x + x • KaehlerDifferential.D k A x :=
@@ -72,16 +71,19 @@ private lemma coordinate_square : coordinate differentialSquare = x + x := by
   rw [square_differential, coordinate.map_add, coordinate.map_smul, coordinate_variable]
   simp only [smul_eq_mul, mul_one]
 
-private lemma evaluation_variable : evaluation x = 1 := by
-  simp only [evaluation, x, MvPolynomial.aeval_X]
+private lemma evaluation_variable : evaluation x = 1 :=
+  MvPolynomial.aeval_X (fun _ : Fin 1 => (1 : k)) (0 : Fin 1)
 
 private def detector : M ⊗[A] Ω →ₗ[A] M :=
   (TensorProduct.rid A M).toLinearMap.comp
     (TensorProduct.map (LinearMap.id : M →ₗ[A] M) coordinate)
 
 private lemma detector_tmul (m : M) (ω : Ω) : detector (m ⊗ₜ[A] ω) = coordinate ω • m := by
-  simp only [detector, LinearMap.comp_apply, TensorProduct.map_tmul,
-    LinearMap.id_apply, TensorProduct.rid_tmul]
+  have hmap : (TensorProduct.map (LinearMap.id : M →ₗ[A] M) coordinate)
+      (m ⊗ₜ[A] ω) = m ⊗ₜ[A] coordinate ω :=
+    TensorProduct.map_tmul (LinearMap.id : M →ₗ[A] M) coordinate m ω
+  exact (congrArg (fun z : M ⊗[A] A => TensorProduct.rid A M z) hmap).trans
+    (TensorProduct.rid_tmul (R := A) (M := M) m (coordinate ω))
 
 private def cotangentElement : M ⊗[A] Ω := oneM ⊗ₜ[A] differentialSquare
 
@@ -89,8 +91,12 @@ private lemma detected_square : (detector cotangentElement).down = (2 : k) := by
   have h := congrArg ULift.down (detector_tmul oneM differentialSquare)
   have hc : (coordinate differentialSquare • oneM).down = (2 : k) := by
     change evaluation (coordinate differentialSquare) * (1 : k) = 2
-    rw [coordinate_square, evaluation.map_add, evaluation_variable, mul_one]
-    decide
+    have hcoord : evaluation (coordinate differentialSquare) = (2 : k) :=
+      (congrArg evaluation coordinate_square).trans
+        ((map_add evaluation x x).trans
+          ((congrArg₂ (fun a b : k => a + b) evaluation_variable evaluation_variable).trans
+            (by decide : (1 : k) + 1 = 2)))
+    exact (congrArg (fun z : k => z * (1 : k)) hcoord).trans (mul_one _)
   exact h.trans hc
 
 private lemma cotangentElement_ne_zero : cotangentElement ≠ 0 := by
@@ -121,7 +127,7 @@ private lemma three_kills_differential : a₃ • differentialSquare = 0 :=
 private lemma three_kills_tensor : a₃ • cotangentElement = 0 :=
   (TensorProduct.tmul_smul a₃ oneM differentialSquare).symm.trans
     ((congrArg (fun ω : Ω => oneM ⊗ₜ[A] ω) three_kills_differential).trans
-      (TensorProduct.tmul_zero _))
+      (TensorProduct.tmul_zero (R := A) Ω oneM))
 
 private abbrev P : Over A := Over.mk (𝟙 A)
 private abbrev generator := CommAlgCat.polynomialResolutionGenerator k A 0 (x ^ 2)
