@@ -34,9 +34,12 @@ zero. For `C ≥ 0` and `κ > 0` its denominator is positive. The source takes t
 positive, `0 < p < 1`, `β₂ ≤ β₁`, and `α₂ ≤ α₁`. The solution predicate records the
 ODEs. Each result takes only the hypotheses it needs, so the no-vaccination case allows `σ = 0`.
 
-The next-generation matrices are in order `(E, I, C)`. New infections enter `E`; shedding into
-`C` is a transfer. This gives the infected block of a block lower-triangular Jacobian in order
-`(E, I, C, S, V)`. The cross block from the infected variables to `(S, V)` need not vanish.
+The matrix formulas use coordinates `(E, I, C)`, with new exposures in `E` and shedding treated
+as a transfer. They are defined for all `Parameters`. Their interpretation as a disease-free
+linearization uses `n > 0` and `κ > 0` (`hasFDerivAt_infected`, `hasFDerivAt_dfe`), with the
+nonzero demographic denominator from `isSolution_const_iff` for the equilibrium. The full
+Jacobian is block lower triangular in order `(E, I, C, S, V)`: the cross block from infected
+variables to `(S, V)` need not vanish.
 
 ## Main definitions
 
@@ -48,7 +51,7 @@ The next-generation matrices are in order `(E, I, C)`. New infections enter `E`;
   disease-free state, before multiplication by the infectious population or the Hill response.
 * `Rc`: the control reproduction number, including the environmental term only when `n = 1`.
 * `newInfectionMatrix`, `transitionMatrix`: the matrices used to compute `Rc`.
-* `jacobianAtDiseaseFree`, `demographicBlock`, `crossBlock`: the full linearization and its
+* `jacobianAtDiseaseFree`, `demographicBlock`, `crossBlock`: the full matrix formula and its
   demographic and coupling blocks.
 
 ## Main results
@@ -112,7 +115,10 @@ structure Parameters where
   /-- Environmental decay rate. -/
   ω : ℝ
 
-/-- The Hill response in Eq. (1), `C^n / (C^n + κ^n)`, as a function of real concentration. -/
+/-- The Hill response in Eq. (1), `C^n / (C^n + κ^n)`, models concentrations `C ≥ 0`
+with `κ > 0`. The formula extends to real inputs for differentiation at zero. Lean's division
+returns zero at a zero denominator; for odd `n` and `κ > 0` the underlying rational
+function has a pole at `C = -κ`. -/
 noncomputable def hill (P : Parameters) (C : ℝ) : ℝ := C ^ P.n / (C ^ P.n + P.κ ^ P.n)
 
 /-- The Hill slope at zero for a positive exponent and half-saturation constant. -/
@@ -279,8 +285,9 @@ end IsSolution
 
 /-! ### The next-generation matrices -/
 
-/-- The new-infection matrix `F` in coordinates `(E, I, C)` at the disease-free state.
-New exposures enter `E`; the environmental entry uses the Hill slope at zero. -/
+/-- Formula for the new-infection matrix `F` in coordinates `(E, I, C)`. Only the row for new
+exposures is nonzero in general. Its environmental entry uses `hillSlopeAtZero`, which is the
+Hill derivative at zero for `n > 0` and `κ > 0`. -/
 noncomputable def newInfectionMatrix (P : Parameters) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, directExposureCoefficient P, environmentalExposureCoefficient P * hillSlopeAtZero P;
     0, 0, 0; 0, 0, 0]
@@ -376,8 +383,9 @@ private theorem R0_first_row {a b c k q B G : ℝ} (ha : 0 < a) (hb : 0 < b) (hc
     Set.union_singleton, Set.insert_eq_of_mem (by simp), iSup_insert, iSup_singleton]
   simp [abs_of_nonneg hR]
 
-/-- `Rc` is `NextGenerationMatrix.R0 F V` for the infected coordinates `(E, I, C)`, with the
-Hill slope at the disease-free state in `F` and shedding counted as a transfer in `V`. -/
+/-- The `Rc` formula equals `NextGenerationMatrix.R0` applied to the two matrix formulas
+`newInfectionMatrix` and `transitionMatrix`. This algebraic identity does not require `n > 0`;
+the model interpretation uses `hasFDerivAt_infected`. -/
 theorem Rc_eq_R0 (hκ : 0 < P.κ) (ha : 0 < P.ξ + P.μ) (hb : 0 < P.γ + P.d + P.μ)
     (hω : 0 < P.ω) (hξ : 0 ≤ P.ξ) (hφ : 0 ≤ P.φ) (hβ : 0 ≤ directExposureCoefficient P)
     (hα : 0 ≤ environmentalExposureCoefficient P) :
@@ -401,7 +409,8 @@ private theorem newInfectionMatrix_nonneg (hκ : 0 < P.κ) (hβ : 0 ≤ directEx
   fin_cases i <;> fin_cases j
   all_goals first | exact he | simp [hβ]
 
-/-- The infected Jacobian block of the disease-free equilibrium is Hurwitz iff `Rc < 1`. -/
+/-- The matrix `newInfectionMatrix P - transitionMatrix P` is Hurwitz iff `Rc P < 1`.
+For `n > 0` and `κ > 0`, `hasFDerivAt_infected` identifies it as the infected derivative. -/
 theorem infected_isHurwitz_iff (hκ : 0 < P.κ) (ha : 0 < P.ξ + P.μ) (hb : 0 < P.γ + P.d + P.μ)
     (hω : 0 < P.ω) (hξ : 0 ≤ P.ξ) (hφ : 0 ≤ P.φ) (hβ : 0 ≤ directExposureCoefficient P)
     (hα : 0 ≤ environmentalExposureCoefficient P) :
@@ -411,7 +420,9 @@ theorem infected_isHurwitz_iff (hκ : 0 < P.κ) (ha : 0 < P.ξ + P.μ) (hb : 0 <
   exact NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one (newInfectionMatrix_nonneg hκ hβ hα)
     (transfer_isNonsingularMMatrix ha hb hω hξ hφ)
 
-/-- The infected Jacobian block has an eigenvalue with positive real part iff `Rc > 1`. -/
+/-- The matrix `newInfectionMatrix P - transitionMatrix P` has an eigenvalue with positive
+real part iff `Rc P > 1`. For `n > 0` and `κ > 0`, see `hasFDerivAt_infected` for the
+identification with the infected derivative. -/
 theorem infected_exists_re_pos_iff (hκ : 0 < P.κ) (ha : 0 < P.ξ + P.μ)
     (hb : 0 < P.γ + P.d + P.μ) (hω : 0 < P.ω) (hξ : 0 ≤ P.ξ) (hφ : 0 ≤ P.φ)
     (hβ : 0 ≤ directExposureCoefficient P)
@@ -425,22 +436,25 @@ theorem infected_exists_re_pos_iff (hκ : 0 < P.κ) (ha : 0 < P.ξ + P.μ)
 
 /-! ### The full linearization -/
 
-/-- The disease-free state `(0, 0, 0, S₀, V₀)` in coordinates `(E, I, C, S, V)`. -/
+/-- The candidate disease-free state `(0, 0, 0, S₀, V₀)` in order `(E, I, C, S, V)`.
+It is an equilibrium under the hypotheses of `isSolution_const_iff`. -/
 noncomputable def diseaseFreeState (P : Parameters) : Fin 3 ⊕ Fin 2 → ℝ :=
   Sum.elim ![0, 0, 0] ![S₀ P, V₀ P]
 
-/-- The demographic Jacobian in coordinates `(S, V)` at the disease-free state. -/
+/-- Formula for the demographic block in coordinates `(S, V)` at `diseaseFreeState P`.
+Its interpretation as a Jacobian block is given by `hasFDerivAt_dfe`. -/
 def demographicBlock (P : Parameters) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![-(P.σ + P.μ), (1 - P.p) * P.η; P.σ, -(P.η + P.μ)]
 
-/-- The derivative of the `(S, V)` equations with respect to `(E, I, C)` at the
-disease-free state. -/
+/-- Formula for the block coupling `(E, I, C)` to `(S, V)` at `diseaseFreeState P`.
+Its interpretation as a Jacobian block is given by `hasFDerivAt_dfe`. -/
 noncomputable def crossBlock (P : Parameters) : Matrix (Fin 2) (Fin 3) ℝ :=
   !![0, -(P.β₁ * S₀ P), -(P.α₁ * S₀ P * hillSlopeAtZero P);
     0, -(P.β₂ * V₀ P), -(P.α₂ * V₀ P * hillSlopeAtZero P)]
 
-/-- The full disease-free Jacobian in coordinates `(E, I, C, S, V)`, with infected block
-`F - V` and a zero upper-right block. -/
+/-- Formula for the block lower-triangular matrix in order `(E, I, C, S, V)`, with infected
+block `F - V`. For `n > 0` and `κ > 0`, `hasFDerivAt_dfe` identifies it as the derivative
+at `diseaseFreeState P`. -/
 noncomputable def jacobianAtDiseaseFree (P : Parameters) :
     Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks (newInfectionMatrix P - transitionMatrix P) 0 (crossBlock P)
@@ -543,8 +557,9 @@ private theorem uninfected_isHurwitz (hμ : 0 < P.μ) (hσ : 0 ≤ P.σ) (hη : 
     unfold demographicDenominator at hD
     nlinarith
 
-/-- The full disease-free Jacobian is Hurwitz iff `Rc < 1`, with the demographic block
-Hurwitz under `μ > 0`, `σ, η, p ≥ 0`. -/
+/-- The matrix formula `jacobianAtDiseaseFree P` is Hurwitz iff `Rc P < 1`. Its demographic
+block is Hurwitz under `μ > 0`, `σ, η, p ≥ 0`. The identification with the model derivative
+requires `n > 0` and `κ > 0` (`hasFDerivAt_dfe`). -/
 theorem jacobian_isHurwitz_iff (hμ : 0 < P.μ) (hσ : 0 ≤ P.σ) (hη : 0 ≤ P.η)
     (hp : 0 ≤ P.p) (hκ : 0 < P.κ) (hb : 0 < P.γ + P.d + P.μ) (hω : 0 < P.ω)
     (hξ : 0 ≤ P.ξ) (hφ : 0 ≤ P.φ) (hβ : 0 ≤ directExposureCoefficient P)
@@ -555,7 +570,8 @@ theorem jacobian_isHurwitz_iff (hμ : 0 < P.μ) (hσ : 0 ≤ P.σ) (hη : 0 ≤ 
   rw [NextGenerationMatrix.isHurwitz_fromBlocks_zero₁₂_iff, and_iff_left hD]
   exact infected_isHurwitz_iff hκ (by positivity) hb hω hξ hφ hβ hα
 
-/-- If `Rc > 1`, the full disease-free Jacobian has an eigenvalue with positive real part. -/
+/-- If `Rc P > 1`, the matrix formula `jacobianAtDiseaseFree P` has an eigenvalue with
+positive real part. For `n > 0` and `κ > 0`, this is the model derivative in `hasFDerivAt_dfe`. -/
 theorem jacobian_exists_re_pos (hκ : 0 < P.κ) (ha : 0 < P.ξ + P.μ) (hb : 0 < P.γ + P.d + P.μ)
     (hω : 0 < P.ω) (hξ : 0 ≤ P.ξ) (hφ : 0 ≤ P.φ) (hβ : 0 ≤ directExposureCoefficient P)
     (hα : 0 ≤ environmentalExposureCoefficient P)
