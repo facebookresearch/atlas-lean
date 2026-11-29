@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Data.Finset.PrefixSet
 public import MathlibExt.Probability.OSSS.Monotonic
 public import CSLibExt.Complexity.BooleanFunctions.OSSS
 
@@ -42,8 +43,6 @@ determined by the queried coordinates.
 
 open scoped BigOperators
 open Finset MeasureTheory
-
-set_option linter.style.longLine false
 
 namespace StatMech
 namespace OSSS.Coding
@@ -128,72 +127,6 @@ lemma condProbClosed_congr (μ : ConfigSpace E → ℝ) (F : Finset E) (η η' :
     condProbClosed μ F η e = condProbClosed μ F η' e :=
   condProbBit_congr μ F η η' e false h
 
-/-- The indices `s : Fin n` with `(s : ℕ) < t`: the first `t` positions. -/
-def prefixIdx (n : ℕ) (t : ℕ) : Finset (Fin n) := Finset.univ.filter (fun s => (s : ℕ) < t)
-
-/-- The first `t` coordinates of `σ`: the image of `prefixIdx n t` under `σ`. -/
-def prefixSet {n : ℕ} (σ : Fin n → E) (t : ℕ) : Finset E := (prefixIdx n t).image σ
-
-omit [Fintype E] in
-lemma prefixIdx_zero (n : ℕ) : prefixIdx n 0 = ∅ := by
-  unfold prefixIdx; apply Finset.filter_false_of_mem; intro s _; omega
-
-omit [Fintype E] in
-lemma prefixIdx_succ_lt (n t : ℕ) (ht : t < n) :
-    prefixIdx n (t+1) = insert (⟨t, ht⟩ : Fin n) (prefixIdx n t) := by
-  unfold prefixIdx; ext s
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-  constructor
-  · intro hs; rcases Nat.lt_succ_iff_lt_or_eq.mp hs with h | h
-    · exact Or.inr h
-    · left; exact Fin.ext h
-  · rintro (rfl | h)
-    · exact Nat.lt_succ_self t
-    · exact Nat.lt_succ_of_lt h
-
-omit [Fintype E] in
-lemma prefixIdx_ge (n t : ℕ) (ht : n ≤ t) : prefixIdx n t = Finset.univ := by
-  unfold prefixIdx; apply Finset.filter_true_of_mem; intro s _; exact lt_of_lt_of_le s.2 ht
-
-omit [Fintype E] in
-lemma prefixIdx_self (n : ℕ) : prefixIdx n n = Finset.univ := prefixIdx_ge n n le_rfl
-
-omit [Fintype E] in
-lemma prefixIdx_succ_ge (n t : ℕ) (ht : n ≤ t) : prefixIdx n (t+1) = prefixIdx n t := by
-  rw [prefixIdx_ge n t ht, prefixIdx_ge n (t+1) (by omega)]
-
-omit [Fintype E] in
-lemma mem_prefixIdx_lt (n t : ℕ) (ht : t < n) : (⟨t, ht⟩ : Fin n) ∉ prefixIdx n t := by
-  unfold prefixIdx; simp
-
-omit [Fintype E] in
-lemma mem_prefixSet_iff {n : ℕ} (σ : Fin n → E) (k : ℕ) (e : E) :
-    e ∈ prefixSet σ k ↔ ∃ s : Fin n, (s : ℕ) < k ∧ σ s = e := by
-  unfold prefixSet prefixIdx
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-
-omit [Fintype E] in
-lemma prefixSet_zero {n : ℕ} (σ : Fin n → E) : prefixSet σ 0 = ∅ := by
-  unfold prefixSet; rw [prefixIdx_zero, Finset.image_empty]
-
-omit [Fintype E] in
-lemma prefixSet_succ_lt {n : ℕ} (σ : Fin n → E) (t : ℕ) (ht : t < n) :
-    prefixSet σ (t+1) = insert (σ ⟨t, ht⟩) (prefixSet σ t) := by
-  unfold prefixSet; rw [prefixIdx_succ_lt n t ht, Finset.image_insert]
-
-omit [Fintype E] in
-lemma prefixSet_succ_ge {n : ℕ} (σ : Fin n → E) (t : ℕ) (ht : n ≤ t) :
-    prefixSet σ (t+1) = prefixSet σ t := by
-  unfold prefixSet; rw [prefixIdx_succ_ge n t ht]
-
-lemma prefixSet_card {n : ℕ} (σ : Fin n ≃ E) :
-    prefixSet (σ : Fin n → E) n = Finset.univ := by
-  unfold prefixSet prefixIdx
-  apply Finset.eq_univ_of_forall
-  intro e
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨σ.symm e, (σ.symm e).2, by simp⟩
-
 lemma condNorm_insert (μ : ConfigSpace E → ℝ) (F : Finset E) (η : ConfigSpace E) (e : E) :
     condNorm μ (insert e F) η = ∑ ω, if (Agree F η ω ∧ ω e = η e) then μ ω else 0 := by
   unfold condNorm
@@ -228,7 +161,7 @@ lemma condNorm_prefix_telescope (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 <
     rw [prefixIdx_zero, Finset.prod_empty, one_mul, prefixSet_zero]
   | succ t ih =>
     by_cases ht : t < n
-    · rw [prefixIdx_succ_lt n t ht, Finset.prod_insert (mem_prefixIdx_lt n t ht),
+    · rw [prefixIdx_succ_lt n t ht, Finset.prod_insert (notMem_prefixIdx_self n t ht),
           prefixSet_succ_lt σ t ht,
           telescope_step μ (prefixSet σ t) η (σ ⟨t, ht⟩)
             (OSSS.Monotonic.condNorm_pos hpos _ _).ne', ih]
@@ -327,7 +260,10 @@ lemma recon (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n → E) (hσ : Fun
         x (σ ⟨t, by omega⟩) = decide (u ⟨t, by omega⟩ ≥ thr μ σ x ⟨t, by omega⟩)) :
     Agree (prefixSet σ m) x (codePrefix μ σ u m) := by
   induction m with
-  | zero => intro f hf; simp [prefixSet, prefixIdx] at hf
+  | zero =>
+    intro f hf
+    rw [prefixSet_zero] at hf
+    exact (Finset.notMem_empty f hf).elim
   | succ m ih =>
     have hmn : m < n := by omega
     have ihA : Agree (prefixSet σ m) x (codePrefix μ σ u m) := by
@@ -392,7 +328,7 @@ lemma codeMap_eq_iff (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     have hag : Agree (prefixSet (σ : Fin n → E) n) x (codeMap μ (σ : Fin n → E) u) := by
       unfold codeMap
       exact recon μ (σ : Fin n → E) hσ x u n le_rfl (fun t ht => H ⟨t, ht⟩)
-    rw [prefixSet_card σ] at hag
+    rw [prefixSet_self_eq_univ σ] at hag
     funext e
     exact hag e (Finset.mem_univ e)
 
@@ -479,7 +415,7 @@ theorem codeProb_eq_mass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
         ((σ : Fin n → E) t) (x ((σ : Fin n → E) t)))
       = μ x := by
   have htel := condNorm_prefix_telescope μ hpos (σ : Fin n → E) x n
-  rw [prefixSet_card σ, condNorm_univ, prefixIdx_self, condNorm_empty, hμ1, mul_one] at htel
+  rw [prefixSet_self_eq_univ σ, condNorm_univ, prefixIdx_self, condNorm_empty, hμ1, mul_one] at htel
   rw [← htel]
 
 /-- The volume of a code fibre equals the mass of its configuration. -/
@@ -530,6 +466,21 @@ noncomputable def stoppingTime (T : DecisionTree E) (ω : ConfigSpace E) : ℕ :
 omit [Fintype E] in
 lemma stoppingTime_eq_card (T : DecisionTree E) (ω : ConfigSpace E) :
     stoppingTime T ω = (T.queried ω).card := rfl
+
+-- Preserve the original qualified spellings for clients of the arithmetic-coding module.
+export Finset (prefixIdx prefixSet prefixIdx_zero prefixIdx_succ_lt prefixIdx_ge prefixIdx_self
+  prefixIdx_succ_ge mem_prefixSet_iff prefixSet_zero prefixSet_succ_lt prefixSet_succ_ge)
+
+/-- **First index outside the prefix.** If `t < n`, the index `t` is outside the index prefix
+of length `t`. Compatibility name for `Finset.notMem_prefixIdx_self`. -/
+@[deprecated (since := "2026-11-29")]
+alias mem_prefixIdx_lt := Finset.notMem_prefixIdx_self
+
+/-- **Full value prefix of an equivalence.** For a finite type `E` with decidable equality and
+`σ : Fin n ≃ E`, the prefix of length `n` contains every element of `E`.
+Compatibility name for `Finset.prefixSet_self_eq_univ`. -/
+@[deprecated (since := "2026-11-29")]
+alias prefixSet_card := Finset.prefixSet_self_eq_univ
 
 end OSSS.Coding
 end StatMech
