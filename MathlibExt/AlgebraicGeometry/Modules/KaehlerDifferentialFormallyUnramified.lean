@@ -14,7 +14,8 @@ public import Mathlib.RingTheory.Unramified.Basic
 /-!
 # Relative differentials over a formally unramified extension of the base
 
-* `map_eq_zero_of_formallyUnramified`: if `K` is formally unramified over `R`, an additive map
+* `Algebra.FormallyUnramified.map_eq_zero_of_leibniz`: if `K` is formally unramified over `R`, an
+  additive map
   `d : B →+ M` satisfying the Leibniz rule and killing the image of `R` under a ring map
   `K →+* B` kills the image of `K` (it gives an `R`-derivation of `K`, and `Ω[K⁄R] = 0`);
 * `AlgebraicGeometry.Scheme.Hom.derivationEquivOfFormallyUnramified`: for `g : X ⟶ Spec K`, the
@@ -41,7 +42,8 @@ universe u
 /-- Let `K` be formally unramified over `R`, `ψ : K →+* B` a ring map and `d : B →+ M` an additive
 map to a `B`-module satisfying the Leibniz rule and killing the image of `R`. Then `d` kills the
 image of `K`: `a ↦ d (ψ a)` is an `R`-derivation of `K`, and `Ω[K⁄R] = 0`. -/
-lemma map_eq_zero_of_formallyUnramified {R K B M : Type*} [CommRing R] [CommRing K] [Algebra R K]
+lemma Algebra.FormallyUnramified.map_eq_zero_of_leibniz {R K B M : Type*} [CommRing R]
+    [CommRing K] [Algebra R K]
     [Algebra.FormallyUnramified R K] [CommRing B] [AddCommGroup M] [Module B M] (ψ : K →+* B)
     (d : B →+ M) (hmul : ∀ a b, d (a * b) = a • d b + b • d a)
     (hR : ∀ r : R, d (ψ (algebraMap R K r)) = 0) (a : K) : d (ψ a) = 0 := by
@@ -93,7 +95,7 @@ noncomputable def derivationEquivOfFormallyUnramified
     { d := D.d
       d_mul := D.d_mul
       d_map := D.d_map
-      d_app := fun {U} a ↦ map_eq_zero_of_formallyUnramified (R := R) (K := K)
+      d_app := fun {U} a ↦ Algebra.FormallyUnramified.map_eq_zero_of_leibniz (R := R) (K := K)
         (show K →+* _ from (g.constToPresheaf.app U).hom) D.d D.d_mul (fun r ↦ by
           have h := D.d_app (X := U) r
           rwa [constToPresheaf_comp_Spec_map_app] at h) a }
