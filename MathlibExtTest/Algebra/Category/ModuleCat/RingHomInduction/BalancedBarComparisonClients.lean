@@ -20,7 +20,7 @@ The identity homomorphism of the integers has the actual induction bar of the in
 Its comparison target is the integer module in degree zero, with an identity augmentation and
 an explicitly constructed contraction. Balanced tensoring uses the right coefficient ZMod 6.
 The descended multiplication pairing detects a nonzero degree-zero bar class. Multiplication
-by two in the coefficient preserves a nonzero class, while multiplication by three kills it.
+by two gives a nonzero image, and multiplication by three kills that doubled image.
 -/
 
 set_option autoImplicit false
