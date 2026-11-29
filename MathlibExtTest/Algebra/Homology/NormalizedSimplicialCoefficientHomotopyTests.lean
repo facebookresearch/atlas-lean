@@ -175,6 +175,7 @@ private lemma edge_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
   let b : (TY M).obj (op ⦋1⦌) := m ⊗ₜ[ℤ] rawDegenerate
   let t : (TY M).obj (op ⦋1⦌) ⟶ (TY M).obj (op ⦋1⦌) :=
     (TY M).δ (1 : Fin 2) ≫ (TY M).σ (0 : Fin 1)
+  let identity : ModuleCat.Hom ((TY M).obj (op ⦋1⦌)) ((TY M).obj (op ⦋1⦌)) := 𝟙 _
   have h : (inclusion (TY M) 1).hom (edge M m) =
       (𝟙 ((TY M).obj (op ⦋1⦌)) - t).hom a :=
     congrArg (fun f => f.hom a) (projection_one (TY M))
@@ -185,9 +186,9 @@ private lemma edge_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
     rw [ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply, edge_face_one,
       ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply]
   have hs := congrArg (fun u => u a)
-    (ModuleCat.hom_sub (𝟙 ((TY M).obj (op ⦋1⦌))) t)
-  have hp := LinearMap.sub_apply (𝟙 ((TY M).obj (op ⦋1⦌))).hom t.hom a
-  have hi : (𝟙 ((TY M).obj (op ⦋1⦌))).hom a = a := ModuleCat.id_apply _ a
+    (ModuleCat.hom_sub identity t)
+  have hp := LinearMap.sub_apply identity.hom t.hom a
+  have hi : identity.hom a = a := ModuleCat.id_apply _ a
   exact h.trans (hs.trans (hp.trans
     (congrArg₂ (fun x y : (TY M).obj (op ⦋1⦌) => x - y) hi ht)))
 
@@ -200,8 +201,13 @@ private lemma normalized_at_projection
   have ha : (show W.obj (op ⦋0⦌) ⟶ V.obj (op ⦋1⦌) from
       J.toChainHomotopy.hom 0 1) = -J.h (0 : Fin 1) := by
     dsimp only [SimplicialObject.Homotopy.toChainHomotopy]
+    let q (i : Fin 1) : ModuleCat.Hom (W.obj (op ⦋0⦌)) (V.obj (op ⦋1⦌)) := J.h i
+    have hsum : (∑ i : Fin 1, (-1 : ℤ) ^ i.val • q i) = q 0 := by
+      have h := Fin.sum_univ_one (fun i : Fin 1 => (-1 : ℤ) ^ i.val • q i)
+      have hunit : (1 : ℤ) • q 0 = q 0 := one_smul ℤ (q 0)
+      exact h.trans hunit
     exact (SimplicialObject.Homotopy.ToChainHomotopy.hom_eq J 0).trans
-      (by simp only [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_smul])
+      (congrArg Neg.neg hsum)
   have hi : (inclusion W 0).hom ((projection W 0).hom a) = a :=
     congrArg (fun z => z.hom a) (projection_zero W)
   have hh := congrArg (fun z => z.hom ((projection W 0).hom a))
@@ -261,12 +267,12 @@ private lemma edge_value : readMoore (edge Z 1) = 1 := by
   let b : (TY Z).obj (op ⦋1⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawDegenerate
   have ha : readRaw a = 1 := by
     change edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawEdge)) = _
-    rw [TensorProduct.lid_tmul, one_smul]
-    exact coordinate_edge
+    rw [TensorProduct.lid_tmul]
+    exact (congrArg edgeCoordinate.hom (one_smul ℤ rawEdge)).trans coordinate_edge
   have hb : readRaw b = 0 := by
     change edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawDegenerate)) = _
-    rw [TensorProduct.lid_tmul, one_smul]
-    exact coordinate_degenerate
+    rw [TensorProduct.lid_tmul]
+    exact (congrArg edgeCoordinate.hom (one_smul ℤ rawDegenerate)).trans coordinate_degenerate
   change readRaw ((inclusion (TY Z) 1).hom (edge Z 1)) = _
   exact (congrArg readRaw (edge_inclusion Z 1)).trans
     ((readRaw.map_sub a b).trans
@@ -276,10 +282,16 @@ example : ((moore (TY Z)).d 1 0).hom (edge Z 1) =
     vertex Z 1 rawLast - vertex Z 1 rawFirst := by
   have hd : ((alternatingFaceMapComplex C).obj (TY Z)).d 1 0 =
       (TY Z).δ (0 : Fin 2) - (TY Z).δ (1 : Fin 2) := by
+    let q (i : Fin 2) : ModuleCat.Hom ((TY Z).obj (op ⦋1⦌)) ((TY Z).obj (op ⦋0⦌)) :=
+      (TY Z).δ i
+    have hsum : (∑ i : Fin 2, (-1 : ℤ) ^ i.val • q i) = q 0 - q 1 := by
+      have h := Fin.sum_univ_two (fun i : Fin 2 => (-1 : ℤ) ^ i.val • q i)
+      have h₀ : (1 : ℤ) • q 0 = q 0 := one_smul ℤ (q 0)
+      have h₁ : (-1 : ℤ) • q 1 = -q 1 := neg_one_smul ℤ (q 1)
+      exact h.trans ((congrArg₂ (fun a b => a + b) h₀ h₁).trans
+        ((sub_eq_add_neg _ _).symm))
     have h := AlternatingFaceMapComplex.obj_d_eq (TY Z) 0
-    exact h.trans (by
-      simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-        one_smul, neg_one_smul, sub_eq_add_neg])
+    exact h.trans hsum
   have hv : (((alternatingFaceMapComplex C).obj (TY Z)).d 1 0).hom
       ((1 : ℤ) ⊗ₜ[ℤ] rawEdge) = 1 ⊗ₜ[ℤ] rawLast - 1 ⊗ₜ[ℤ] rawFirst := by
     let a : (TY Z).obj (op ⦋1⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawEdge
