@@ -18,8 +18,6 @@ local notation "U" => Cslib.Probability.PMF.uniformOfFintype
 
 private def table (k : Bool × Bool) (x : Bool) : Bool := if x then k.2 else k.1
 
-private def point (_ : ℕ) (x : Bool) : Finset Bool := {x}
-
 private def puncture (k : Bool × Bool) (x : Bool) : Bool := table k (!x)
 
 private def evaluate (kept : Bool) (_ : Bool) : Option Bool := some kept
@@ -30,21 +28,29 @@ example : evaluate (puncture (false, true) false) true = some true ∧
     evaluate (puncture (false, true) true) false = some false ∧
     evaluate (puncture (false, true) false) false = some true := by decide
 
--- A client extracts ordinary PRF security and off-point evaluation from the public API.
+-- A client can instantiate correctness at either singleton, without a target-selection map.
 example {AdmPRF : ((n : ℕ) → Unit → OracleComp Bool Bool Bool) → Prop}
-    {Adm : ((n : ℕ) → Bool → Σ t : Bool, Bool → (point n t → Bool) → Bool) → Prop}
-    (h : IsPuncturablePRF point (fun _ => table) (fun _ => puncture) (fun _ => evaluate)
-      AdmPRF Adm) : PRFSecure (fun _ => table) AdmPRF ∧
-        evaluate (puncture (false, true) false) true = some true :=
-  ⟨h.prfSecure, h.eval_puncture (n := 0) (t := false) (x := true) (false, true) (by decide)⟩
+    {Adm : (ℕ → Bool → (Σ _ : Bool, Bool → Bool → Bool)) → Prop}
+    (h : IsPuncturablePRF (fun _ => table) (fun _ => puncture) (fun _ => evaluate) AdmPRF Adm) :
+    PRFSecure (fun _ => table) AdmPRF ∧
+      (∀ xStar x, x ≠ xStar →
+        evaluate (puncture (false, true) xStar) x = some (table (false, true) x)) :=
+  ⟨h.prfSecure, fun _ _ hx => h.eval_puncture (n := 0) (false, true) hx⟩
 
--- A constant-none evaluator fails regardless of the admissibility classes.
+private def punctureOnlyFalse (k : Bool × Bool) (_ : Bool) : Bool := k.2
+
+-- Always retaining the value at true is correct for puncturing false, but not true.
+example (k : Bool × Bool) : evaluate (punctureOnlyFalse k false) true = some (table k true) := rfl
+
+example : evaluate (punctureOnlyFalse (false, true) true) false ≠ some false := by decide
+
+-- The bad true-puncture cannot be omitted, regardless of the two admissible classes.
 example {AdmPRF : ((n : ℕ) → Unit → OracleComp Bool Bool Bool) → Prop}
-    {Adm : ((n : ℕ) → Bool → Σ t : Bool, Bool → (point n t → Bool) → Bool) → Prop} :
-    ¬ IsPuncturablePRF point (fun _ => table) (fun _ => puncture) (fun _ _ _ => none)
+    {Adm : (ℕ → Bool → (Σ _ : Bool, Bool → Bool → Bool)) → Prop} :
+    ¬ IsPuncturablePRF (fun _ => table) (fun _ => punctureOnlyFalse) (fun _ => evaluate)
       AdmPRF Adm := by
   intro h
-  have bad := h.eval_puncture (n := 0) (t := false) (x := true) (false, true) (by decide)
+  have bad := h.eval_puncture (n := 0) (xStar := true) (x := false) (false, true) (by decide)
   cases bad
 
 -- The coin picks the puncture and the pair the continuation accepts. For each coin, one
@@ -60,8 +66,8 @@ example : winProb (punctureGame puncture (fun k x => PMF.pure (table k x)) point
       2 := by decide
   norm_num [h, Fintype.card_prod, Fintype.card_bool]
 
-example : winProb (punctureGame puncture (fun _ _ => (U Bool).map id) pointTest) = 1 / 4 := by
-  rw [punctureGame_map_uniform, winProb_map_uniform]
+example : winProb (punctureGame puncture (fun _ _ => U Bool) pointTest) = 1 / 4 := by
+  rw [← PMF.map_id (U Bool), punctureGame_map_uniform, winProb_map_uniform]
   have h : (Finset.univ.filter fun p : Bool × ((Bool × Bool) × Bool) =>
     (pointTest p.1).2 (puncture p.2.1 (pointTest p.1).1) p.2.2 = true).card = 4 := by decide
   norm_num [h, Fintype.card_prod, Fintype.card_bool]
@@ -74,6 +80,15 @@ private def setPuncture (k : Bool × Bool) (s : Finset Bool) : Bool × (Bool →
 example (x : Bool) : (setPuncture (false, true) ∅).2 x = some x ∧
     (setPuncture (false, true) Finset.univ).2 x = none := by
   cases x <;> decide
+
+-- The set-puncturability API requires evaluation at every input for an empty puncture.
+example {AdmPRF : ((n : ℕ) → Unit → OracleComp Bool Bool Bool) → Prop}
+    {Adm : (ℕ → Unit → Σ s : Finset Bool, (Bool × (Bool → Option Bool)) →
+      (s → Bool) → Bool) → Prop}
+    (h : IsSetPuncturablePRF (fun _ => table) (fun _ => setPuncture) (fun _ pk => pk.2)
+      AdmPRF Adm) (k : Bool × Bool) (x : Bool) :
+    (setPuncture k ∅).2 x = some (table k x) :=
+  h.eval_puncture (n := 0) (t := ∅) k (Finset.notMem_empty x)
 
 -- An empty set has just one possible challenge vector, for any key or random tape.
 example (test : (Bool × (Bool → Option Bool)) → ((∅ : Finset Bool) → Bool) → Bool) :

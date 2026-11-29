@@ -15,11 +15,11 @@ import CSLibExt.Crypto.Framework.Presampling
 # Puncturable pseudorandom functions
 
 `IsPuncturablePRF` adds exact correctness off the puncture and selective security to `PRFSecure`.
-A target `t` determines the set `points t` to puncture. For single-point puncturing use targets
-`x : X` and `points x = {x}`: a challenge vector on the singleton contains just one value. For
-set puncturing use targets `S : Finset X` and `points S = S`. The set challenge is joint: it
-compares all the true evaluations in `S` with independent uniform replacements, not just one
-coordinate chosen within `S` as in Sahai and Waters, Definition 7 of the ePrint version.
+The puncturing algorithm takes any input point, and the selective adversary can name any input
+point as its target. `IsSetPuncturablePRF` separately treats finite subsets as targets. Its
+challenge is joint: it compares all the true evaluations in the chosen set with independent
+uniform replacements, not just one coordinate chosen within the set as in Sahai and Waters,
+Definition 7 of the ePrint version.
 
 `punctureGame` uses the same finite uniform-key convention as `PRFSecure`. The first phase uses
 only its own coins and returns both the target and a continuation, so the test can retain its
@@ -85,63 +85,102 @@ end GameLaws
 
 section Security
 
-variable {K X Y PK T S R : ℕ → Type*}
+variable {K X Y PK S R : ℕ → Type*}
 variable [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)]
 variable [∀ n, Fintype (X n)] [∀ n, DecidableEq (X n)]
 variable [∀ n, Fintype (Y n)] [∀ n, Nonempty (Y n)]
 variable [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)] [∀ n, Fintype (R n)] [∀ n, Nonempty (R n)]
-variable (points : (n : ℕ) → T n → Finset (X n))
-variable (F : (n : ℕ) → K n → X n → Y n) (puncture : (n : ℕ) → K n → T n → PK n)
+variable (F : (n : ℕ) → K n → X n → Y n)
+
+section Point
+
+variable (puncture : (n : ℕ) → K n → X n → PK n)
 variable (eval : (n : ℕ) → PK n → X n → Option (Y n))
 variable (AdmPRF : ((n : ℕ) → S n → OracleComp (X n) (Y n) Bool) → Prop)
-variable (AdmPuncture : ((n : ℕ) → R n → Σ t : T n, PK n → (points n t → Y n) → Bool) → Prop)
+variable (AdmPuncture : ((n : ℕ) → R n → Σ _ : X n, PK n → Y n → Bool) → Prop)
 
-/-- **Puncturable pseudorandom functions.** At every security parameter the keys, outputs and
-both coin types are finite and nonempty, and the input type is finite with decidable equality.
-`F` must be `PRFSecure` relative to `AdmPRF`. For every key `k` and target `t`, evaluation with
-`puncture n k t` must return `some (F n k x)` whenever `x ∉ points n t`; it is unrestricted on the
-puncture set. For every family in `AdmPuncture`, the absolute difference in acceptance
-probability of the two selective experiments must be negligible. The real challenge is the
-restriction of `F n k` to `points n t`; the ideal challenge is the restriction of an independent
-uniform function on the input type. The empty set gives an empty challenge in both worlds and
-requires correctness everywhere. A singleton gives a one-value challenge. There is no direct
-running-time condition: the two adversary classes are parameters.
+/-- **Puncturable pseudorandom functions.** At each security parameter the key, output and both
+coin types are finite and nonempty, and the input type is finite with decidable equality.
+`F` must be `PRFSecure` relative to `AdmPRF`. For every key `k` and every input `xStar` chosen as
+its singleton puncture, evaluating `puncture n k xStar` at a different input `x` must return
+`some (F n k x)`. Evaluation at `xStar` is unrestricted. An admissible selective adversary chooses
+an input `xStar` with only its own coins, before seeing the key. Its continuation receives the
+punctured key and either `F n k xStar` or a fresh independent uniform output. The absolute
+difference in acceptance probabilities must be negligible for every family in `AdmPuncture`.
+There is no direct running-time condition; the two admissible classes are parameters. If an input
+type is empty, there is no selective adversary family and the selective condition is vacuous.
 
-This is the selective notion of Sahai and Waters, Definition 7 (IACR ePrint 2013/454), with
-explicit ordinary PRF security and a joint challenge in the set case. -/
+This is the singleton case of Sahai and Waters, Definition 7 (IACR ePrint 2013/454), with
+explicit ordinary PRF security. -/
 def IsPuncturablePRF : Prop :=
   PRFSecure F AdmPRF ∧
-    (∀ n k t x, x ∉ points n t → eval n (puncture n k t) x = some (F n k x)) ∧
+    (∀ n k xStar x, x ≠ xStar → eval n (puncture n k xStar) x = some (F n k x)) ∧
     AsymptoticallySecure (fun n A =>
       advantage
-        (punctureGame (puncture n) (fun k t => PMF.pure (fun x : points n t => F n k x)) A)
-        (punctureGame (puncture n) (fun _ t =>
-          (U (X n → Y n)).map fun f (x : points n t) => f x) A)) AdmPuncture
+        (punctureGame (puncture n) (fun k xStar => PMF.pure (F n k xStar)) A)
+        (punctureGame (puncture n) (fun _ _ => U (Y n)) A)) AdmPuncture
 
-variable {points F puncture eval AdmPRF AdmPuncture}
+variable {F puncture eval AdmPRF AdmPuncture}
 
 /-- **Ordinary PRF security.** A family satisfying the puncturable PRF predicate is a secure PRF
 against its ordinary admissible distinguisher families. -/
-theorem IsPuncturablePRF.prfSecure
-    (h : IsPuncturablePRF points F puncture eval AdmPRF AdmPuncture) :
+theorem IsPuncturablePRF.prfSecure (h : IsPuncturablePRF F puncture eval AdmPRF AdmPuncture) :
     PRFSecure F AdmPRF := h.1
 
-/-- **Evaluation off the puncture.** For a puncturable PRF, evaluating the punctured key at an
-input outside its target set gives the original keyed function value. -/
-theorem IsPuncturablePRF.eval_puncture
-    (h : IsPuncturablePRF points F puncture eval AdmPRF AdmPuncture)
-    {n : ℕ} (k : K n) {t : T n} {x : X n} (hx : x ∉ points n t) :
+/-- **Evaluation off the puncture.** For every key and every puncture point of a puncturable PRF,
+evaluating the punctured key at a different input gives the original keyed function value. -/
+theorem IsPuncturablePRF.eval_puncture (h : IsPuncturablePRF F puncture eval AdmPRF AdmPuncture)
+    {n : ℕ} (k : K n) {xStar x : X n} (hx : x ≠ xStar) :
+    eval n (puncture n k xStar) x = some (F n k x) := h.2.1 n k xStar x hx
+
+/-- **Selective security.** For a puncturable PRF, the games supplying the punctured key with
+either the true value at the adversary's chosen point or an independent uniform replacement
+satisfy `AsymptoticallySecure` relative to the given selective adversary class. -/
+theorem IsPuncturablePRF.selectivelySecure
+    (h : IsPuncturablePRF F puncture eval AdmPRF AdmPuncture) :
+    AsymptoticallySecure (fun n A => advantage
+      (punctureGame (puncture n) (fun k xStar => PMF.pure (F n k xStar)) A)
+      (punctureGame (puncture n) (fun _ _ => U (Y n)) A)) AdmPuncture := h.2.2
+
+end Point
+
+section Set
+
+variable (puncture : (n : ℕ) → K n → Finset (X n) → PK n)
+variable (eval : (n : ℕ) → PK n → X n → Option (Y n))
+variable (AdmPRF : ((n : ℕ) → S n → OracleComp (X n) (Y n) Bool) → Prop)
+variable (AdmPuncture : ((n : ℕ) → R n → Σ t : Finset (X n), PK n → (t → Y n) → Bool) → Prop)
+
+/-- **Joint finite-set puncturability.** With finite key, input, output and both coin types, keys,
+outputs and coins nonempty, and decidable equality on inputs, require ordinary `PRFSecure` and
+exact evaluation off every finite puncture set `t`. Evaluation inside `t` is unrestricted.
+The selective adversary chooses `t` using its own coins and receives the punctured key and a
+vector on `t`. It must have negligible distinguishing advantage between the restriction of the
+true keyed function and the restriction of an independent uniformly random function. For `t = ∅`
+the challenge is the empty vector and correctness is required everywhere. The security conditions
+are relative to the supplied admissible classes, with no direct running-time condition.
+
+Unlike Definition 7 of Sahai and Waters (IACR ePrint 2013/454), which challenges one chosen
+coordinate in the set, this variant supplies the whole vector. -/
+def IsSetPuncturablePRF : Prop :=
+  PRFSecure F AdmPRF ∧
+    (∀ n k t x, x ∉ t → eval n (puncture n k t) x = some (F n k x)) ∧
+    AsymptoticallySecure (fun n A =>
+      advantage
+        (punctureGame (puncture n) (fun k t => PMF.pure (fun x : t => F n k x)) A)
+        (punctureGame (puncture n) (fun _ t =>
+          (U (X n → Y n)).map fun f (x : t) => f x) A)) AdmPuncture
+
+variable {F puncture eval AdmPRF AdmPuncture}
+
+/-- **Evaluation off a finite puncture set.** For a jointly set-puncturable PRF, the punctured key
+at any finite set evaluates correctly at every input outside that set. -/
+theorem IsSetPuncturablePRF.eval_puncture
+    (h : IsSetPuncturablePRF F puncture eval AdmPRF AdmPuncture)
+    {n : ℕ} (k : K n) {t : Finset (X n)} {x : X n} (hx : x ∉ t) :
     eval n (puncture n k t) x = some (F n k x) := h.2.1 n k t x hx
 
-/-- **Selective security.** For a puncturable PRF, the two games supplying the punctured key
-with its true values or independent uniform replacements satisfy `AsymptoticallySecure`
-relative to the given selective adversary class. -/
-theorem IsPuncturablePRF.selectivelySecure
-    (h : IsPuncturablePRF points F puncture eval AdmPRF AdmPuncture) :
-    AsymptoticallySecure (fun n A => advantage
-      (punctureGame (puncture n) (fun k t => PMF.pure (fun x : points n t => F n k x)) A)
-      (punctureGame (puncture n) (fun _ t =>
-        (U (X n → Y n)).map fun f (x : points n t) => f x) A)) AdmPuncture := h.2.2
+end Set
 
 end Security
 
