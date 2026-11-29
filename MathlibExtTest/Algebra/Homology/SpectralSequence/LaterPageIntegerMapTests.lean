@@ -69,29 +69,35 @@ private theorem firstEqual : α.hom (-1) (by omega) = β.hom (-1) (by omega) := 
   exact (two_nsmul (𝟙 K)).symm
 
 example : α.hom 0 (by omega) = β.hom 0 (by omega) :=
-  α.hom_eq_successor_of_hom_eq β (-1) (by omega) firstEqual
+  CategoryTheory.SpectralSequence.Hom.hom_eq_successor_of_hom_eq firstEqual
 
 example : α.hom (-1 + (0 : ℕ)) (by omega) = β.hom (-1 + (0 : ℕ)) (by omega) :=
-  α.hom_eq_add_nat_of_hom_eq β (-1) (by omega) firstEqual 0
+  CategoryTheory.SpectralSequence.Hom.hom_eq_at_later_page firstEqual (by omega)
 
 example : α.hom (-1 + (5 : ℕ)) (by omega) = β.hom (-1 + (5 : ℕ)) (by omega) :=
-  α.hom_eq_add_nat_of_hom_eq β (-1) (by omega) firstEqual 5
+  CategoryTheory.SpectralSequence.Hom.hom_eq_at_later_page firstEqual (by omega)
 
 example : α.hom 3 (by omega) = β.hom 3 (by omega) :=
-  α.hom_eq_at_later_page β (-1) (by omega) firstEqual 3 (by omega)
+  CategoryTheory.SpectralSequence.Hom.hom_eq_at_later_page firstEqual (by omega)
 
 example : (α.hom 3 (by omega)).f (-4) = (β.hom 3 (by omega)).f (-4) :=
-  α.hom_f_eq_at_later_page β (-1) (by omega) firstEqual 3 (by omega) (-4)
+  HomologicalComplex.congr_hom
+    (CategoryTheory.SpectralSequence.Hom.hom_eq_at_later_page firstEqual
+      (r := 3) (by omega)) (-4)
 
 example : ((β.hom 3 (by omega)).f (-4)).hom (1 : ℤ) = (2 : ℤ) := by
-  have he := α.hom_f_eq_at_later_page β (-1) (by omega) firstEqual 3 (by omega) (-4)
+  have he := HomologicalComplex.congr_hom
+    (CategoryTheory.SpectralSequence.Hom.hom_eq_at_later_page firstEqual
+      (r := 3) (by omega)) (-4)
   rw [← he]
   change (1 : ℤ) + 1 = 2
   rfl
 
 example : (β.hom 3 (by omega)).f (-4) ≠ 𝟙 Z := by
   intro h
-  have he := α.hom_f_eq_at_later_page β (-1) (by omega) firstEqual 3 (by omega) (-4)
+  have he := HomologicalComplex.congr_hom
+    (CategoryTheory.SpectralSequence.Hom.hom_eq_at_later_page firstEqual
+      (r := 3) (by omega)) (-4)
   have hx := congrArg (fun f : Z ⟶ Z => f.hom (1 : ℤ)) (he.trans h)
   change (1 : ℤ) + 1 = 1 at hx
   exact (by decide : (2 : ℤ) ≠ 1) hx
