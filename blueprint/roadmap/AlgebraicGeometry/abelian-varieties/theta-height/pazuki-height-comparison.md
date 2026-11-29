@@ -56,6 +56,7 @@ $C_2(g, r)$.
   symmetric line bundles
 - [Polarization](../polarization.md), for principal polarizations
 - [Abelian scheme](../abelian-scheme.md), for abelian varieties over a field
+- [C₂](../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-3.md), for $C_2(g, r)$
 
 ## Proof depends on
 
@@ -63,6 +64,8 @@ $C_2(g, r)$.
   for item (1) in the form of Remark 1.5
 - [Pazuki's lemma on logarithmic errors](pazuki-comparison/logarithmic-error-with-the-minimum.md),
   for the passage to $\log(\min\{H_\Theta, H_F\} + 2)$
+- [Pazuki's constant $C_2(g, r)$](../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/second-comparison-constant-le.md), for the
+  constant below $C_2(g, r)$
 
 ## Sources
 

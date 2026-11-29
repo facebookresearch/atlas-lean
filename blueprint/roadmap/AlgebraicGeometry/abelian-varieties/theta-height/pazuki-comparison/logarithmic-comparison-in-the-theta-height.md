@@ -41,6 +41,7 @@ $h_F^{\mathrm{Del}}(A)$ by $H_F$ uses a lower bound for $h_F^{\mathrm{Del}}(A)$,
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-scheme.md), for abelian varieties over a field
+- [C₁](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-2.md), for $C_1(g, r)$
 
 ## Proof depends on
 
@@ -49,6 +50,8 @@ $h_F^{\mathrm{Del}}(A)$ by $H_F$ uses a lower bound for $h_F^{\mathrm{Del}}(A)$,
 - [Bost's lower bound for the Faltings height](../../stable-faltings-height/bost-lower-bound.md), for
   the form with $H_F$
 - [Theta height](../theta-height.md), for $h_\Theta(A, L) \ge 0$
+- [Pazuki's constant $C_1(g, r)$](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/first-comparison-constant-le.md), for the
+  arithmetic of the constants in item (1) and Remark 1.5
 
 ## Sources
 

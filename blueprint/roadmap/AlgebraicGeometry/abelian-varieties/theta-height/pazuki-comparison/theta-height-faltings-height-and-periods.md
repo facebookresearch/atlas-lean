@@ -60,6 +60,8 @@ c(g)$.
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-scheme.md), for abelian varieties over a field
+- [M](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/m.md), for $m(r, g)$
+- [M](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/m-2.md), for $M(r, g)$
 
 ## Proof depends on
 

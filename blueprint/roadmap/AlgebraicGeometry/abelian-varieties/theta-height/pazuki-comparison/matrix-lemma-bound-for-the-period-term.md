@@ -1,9 +1,13 @@
 # Matrix lemma bound for the period term
 
-Let $g$, $r$, $K$, $A$, $L$ and the [period matrices](../period-matrices.md) $\tau_\sigma \in
-\mathfrak{F}_g$, $\sigma \colon K \to \mathbb{C}$, be as in
-[Pazuki's comparison with the periods](theta-height-faltings-height-and-periods.md), and let
-$h_\Theta(A, L)$ be the [theta height](../theta-height.md) of level $r$. Then
+Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
+[abelian variety](../../abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
+$A$ that is [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) and
+defines a principal [polarization](../../polarization.md). For every embedding
+$\sigma \colon K \to \mathbb{C}$ let $\tau_\sigma$ be a [period matrix](../period-matrices.md) of
+$(A_\sigma, L_\sigma)$ in Siegel's fundamental domain $\mathfrak{F}_g$, and let $h_\Theta(A, L)$ be
+the [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
+$\overline{\mathbb{Q}}$. Then
 
 $$\frac{1}{[K : \mathbb{Q}]} \sum_{\sigma \colon K \to \mathbb{C}} \bigl| \log
 \det(\operatorname{Im} \tau_\sigma) \bigr| \le C(g) \log \bigl( \max\{h_\Theta(A, L), 1\} + 2
@@ -34,11 +38,14 @@ height, and does not by itself bound the period term by the theta height.
 
 ## Depends on
 
-- [Pazuki's comparison of the theta height, the Faltings height and the periods](theta-height-faltings-height-and-periods.md),
-  for the setting and the $\tau_\sigma$
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md), for
   $\tau_\sigma$
 - [Theta height](../theta-height.md), for $h_\Theta(A, L)$
+- [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
+  symmetric line bundles
+- [Polarization](../../polarization.md), for principal polarizations
+- [Abelian scheme](../../abelian-scheme.md), for abelian varieties over a field
+- [C](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c.md), for $C(g)$
 
 ## Sources
 
