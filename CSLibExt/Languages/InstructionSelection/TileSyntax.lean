@@ -71,4 +71,38 @@ inductive Matches (L : Language) : L.Term Unit → L.Term Empty → List (L.Term
       (children : ∀ i, Matches L (ps i) (ts i) (holes i)) :
       Matches L (.func op ps) (.func op ts) (List.ofFn holes).flatten
 
+/-- **Semantic validity of a tile.** Relative to a pure expression evaluator `eval`, a statement
+state transformer `effect`, and a target instruction step `step`, consider every well-sorted tree
+matched by the tile and every starting address, source state `s`, and temporary store. Assume
+that the temporary at each hole address `addr ++ [i]` holds the value of that hole's tree at `s`.
+Execute the instantiated template left to right using `List.foldl step`, with the optional
+result address `some addr` for an expression or `none` for a statement. For an expression the
+final source state must still be `s` and the destination must hold `eval tree s`. For a
+statement the final source state must be `effect tree s`; no result is required. In both cases
+all temporaries outside the tiling's address prefix must be preserved. These conditions do not
+restrict the tile's priority or cost. The semantics are total functions, with control effects
+represented by changes to the source state if needed.
+
+Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022),
+“Tiles as translations”. -/
+inductive Tile.Valid {L : Language} {Instr State Value : Type*}
+    (returnsValue : ∀ {n}, L.Functions n → Bool)
+    (eval : L.Term Empty → State → Value) (effect : L.Term Empty → State → State)
+    (step : State × (List Nat → Value) → Instr → State × (List Nat → Value)) :
+    Tile L Instr → Prop
+  /-- **Certify a template.** Prove the value or effect and the temporary frame condition after
+  executing the template at every well-sorted match with the hole temporaries initialized. -/
+  | intro {n : Nat} {op : L.Functions n} {operands : Fin n → L.Term Unit} {priority cost : Nat}
+      {emit : Option (List Nat) → List (List Nat) → List Instr}
+      (correct : ∀ {tree holes}, Matches L (.func op operands) tree holes →
+        WellSorted returnsValue tree (returnsValue op) →
+        ∀ (addr : List Nat) (s : State) (reg : List Nat → Value),
+        (∀ i : Fin holes.length, reg (addr ++ [i.val]) = eval (holes.get i) s) →
+        let result := if returnsValue op then some addr else none
+        let targets := List.ofFn fun i : Fin holes.length ↦ addr ++ [i.val]
+        let out := (emit result targets).foldl step (s, reg)
+        (if returnsValue op then out.1 = s ∧ out.2 addr = eval tree s else out.1 = effect tree s) ∧
+          ∀ t, ¬ addr <+: t → out.2 t = reg t) :
+      Tile.Valid returnsValue eval effect step (.mk op operands priority cost emit)
+
 end Cslib.InstructionSelection
