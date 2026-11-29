@@ -78,8 +78,9 @@ def IsFTRLRun (K : Set E) (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ �
   ∀ t, x t ∈ K ∧ IsMinOn (cumObj ψ ℓ t) K (x t)
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- Existence of an FTRL run on a nonempty compact set under continuity, in a
-topological space. -/
+/-- In a topological space, if the set is nonempty and compact and the
+regularizer and every loss are continuous on the set, then an FTRL run on the
+set exists. -/
 theorem exists_isFTRLRun [TopologicalSpace E]
     {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} (hK : IsCompact K)
     (hne : K.Nonempty) (hψ : ContinuousOn ψ K) (hℓ : ∀ t, ContinuousOn (ℓ t) K) :
@@ -140,8 +141,9 @@ theorem be_the_leader {K ψ ℓ x} (h : IsFTRLRun K ψ ℓ x) {u : E} (hu : u �
   have hsum := Finset.sum_le_sum hgap
   linarith
 
-/-- The cumulative objective keeps the strong convexity modulus of the
-regularizer when every loss is convex. -/
+/-- If the regularizer is strongly convex with that modulus on the set and
+every loss is convex on the set, then the cumulative objective of every round
+is strongly convex with that modulus on the set. -/
 theorem strongConvexOn_cumObj {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} {μ : ℝ}
     (hψ : StrongConvexOn K μ ψ)
     (hℓ : ∀ t, ConvexOn ℝ K (ℓ t)) (t : ℕ) : StrongConvexOn K μ (cumObj ψ ℓ t) := by
@@ -341,8 +343,11 @@ theorem rftl_regret_le_hazan {K : Set E} {η : ℝ} {R : E → ℝ} {g : ℕ →
     exact mul_le_mul_of_nonneg_right hle hS
   linarith [hmain, hη2]
 
-/-- Linearization: when each loss has a linear underestimator at the
-iterate, regret is bounded by the linearized regret. -/
+/-- Linearization: at every round the loss at the comparator is at least its
+value at the iterate plus the linear map applied to the comparator minus the
+iterate; then the regret against the comparator is at most the linearized
+regret, `∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤
+∑ t ∈ Finset.range T, g t (x t - u)`. -/
 theorem regret_le_linearized {f : ℕ → E → ℝ} {g : ℕ → E →L[ℝ] ℝ} {x : ℕ → E} {u : E}
     (hsub : ∀ t, f t (x t) + g t (u - x t) ≤ f t u) (T : ℕ) :
     ∑ t ∈ Finset.range T, (f t (x t) - f t u) ≤ ∑ t ∈ Finset.range T, g t (x t - u) := by
