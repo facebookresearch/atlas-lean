@@ -92,11 +92,25 @@ private theorem coefficientActionSum_cons (n : ℕ) (x : L)
   rw [coefficientActionSum, map_sum, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero]
-  simp only [Matrix.vecTail, Fin.cons_succ]
+  have htail : Matrix.vecTail (Fin.cons x (v ∘ i.succAbove)) = v ∘ i.succAbove := by
+    funext j
+    rfl
+  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, htail]
   simp only [Fin.cons_succ, map_smul, coefficientInsertion_tmul, Fin.val_succ]
   rw [pow_succ, mul_neg_one]
-  simp only [neg_smul, TensorProduct.neg_tmul]
+  change (((-((-1 : R) ^ (i.val + 1))) •
+      (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))
+      ⊗ₜ[R] ⁅v i, m⁆) =
+    -((((-1 : R) ^ (i.val + 1)) •
+      (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))
+      ⊗ₜ[R] ⁅v i, m⁆)
+  exact (congrArg (fun a : ExteriorAlgebra R L => a ⊗ₜ[R] ⁅v i, m⁆)
+    (neg_smul ((-1 : R) ^ (i.val + 1))
+      (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))).trans
+        (TensorProduct.neg_tmul
+          (((-1 : R) ^ (i.val + 1)) •
+            (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))
+          ⁅v i, m⁆)
 
 private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
     ∀ (v : Fin (n + 1) → L) (m : M),
@@ -138,8 +152,10 @@ private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
       obtain ⟨x, v, rfl⟩ := Fin.exists_cons v
       have hword : ExteriorAlgebra.ιMulti R (n + 1 + 1) (Fin.cons x v) =
           ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R (n + 1) v := by
-        rw [ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero]
-        simp only [Matrix.vecTail, Fin.cons_succ]
+        have htail : Matrix.vecTail (Fin.cons x v) = v := by
+          funext j
+          rfl
+        rw [ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, htail]
       simp only [hword]
       rw [coefficientBoundary_ι_mul_tmul, boundary_ι_mul,
         coefficientDiagonalAction_tmul,
