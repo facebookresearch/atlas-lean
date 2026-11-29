@@ -29,7 +29,12 @@ file gives them explicitly:
 * for $q$ even, `PoonenCurve.quadricsEven` in the coordinates $(x_1 : x_2 : y_1 : z)$.
 
 It proves that they are homogeneous of degree $2$, that on the chart $z = 1$ they cut out the
-equations of $X$ with one coordinate eliminated, and the Jacobian criterion at every point of $X$.
+equations of $X$ with one coordinate eliminated (affine elimination lemmas, existential
+equivalences), and that a $2 \times 2$ minor of the Jacobian matrix of the two equations on that
+chart is nonzero where $y_1 y_2 \ne 0$. These lemmas do not state that $X$ is smooth or that the
+elimination is a bijection of points; Poonen's smoothness claim is the geometric statement these
+computations support. The definitions, the homogeneity lemmas and the first chart lemma hold over
+any field; the labels "odd" and "even" name the source's two models.
 Coordinates are indexed by `Fin 4`, and by `Fin 3` on the chart $z = 1$, in the order above.
 -/
 
@@ -125,12 +130,12 @@ theorem eval_quadricsOdd_eq_zero_iff (c a x₁ y₁ y₂ : K) :
       x₁ ^ 2 - c * y₁ ^ 2 = 1 ∧ (a / 2 - x₁) ^ 2 - c * y₂ ^ 2 = 1 := by
   simp [Fin.forall_fin_two, quadricsOdd, sub_eq_zero]
 
-/-- **$X$ as an open subset of the two quadrics, for $q$ odd.** If $2 \ne 0$ in $K$, both quadrics
+/-- **Affine elimination of $x_2$, for $q$ odd.** If $2 \ne 0$ in $K$, both quadrics
 `PoonenCurve.quadricsOdd c a` vanish at $(x_1 : y_1 : y_2 : 1)$ if and only if some $x_2 \in K$
-satisfies $x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$ and $2x_1 + 2x_2 = a$; such an $x_2$ is
-$a/2 - x_1$. So $(x_1, y_1, x_2, y_2) \mapsto (x_1 : y_1 : y_2 : 1)$ is a bijection from the
-points of $X$ (these equations and $y_1, y_2 \ne 0$) onto the common zeros of the two quadrics
-with $y_1y_2z \ne 0$.
+satisfies $x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$ and $2x_1 + 2x_2 = a$.
+
+This lemma states only this existential equivalence; it does not state that the points of $X$
+(these equations and $y_1, y_2 \ne 0$) correspond bijectively to points of the quadrics.
 
 Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
 formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
@@ -156,12 +161,12 @@ private theorem two_eq_zero (hK : ringChar K = 2) : (2 : K) = 0 := by
   have h := ringChar.Nat.cast_ringChar (R := K)
   rwa [hK, Nat.cast_ofNat] at h
 
-/-- **$X$ as an open subset of the two quadrics, for $q$ even.** In characteristic $2$, both
-quadrics `PoonenCurve.quadricsEven c a` vanish at $(x_1 : x_2 : y_1 : 1)$ if and only if some
-$y_2 \in K$ satisfies $x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$ and
-$y_1 + y_2 = a$; such a $y_2$ is $a + y_1$. So $(x_1, y_1, x_2, y_2) \mapsto (x_1 : x_2 : y_1 : 1)$
-is a bijection from the points of $X$ (these equations and $y_1, y_2 \ne 0$) onto the common zeros
-of the two quadrics with $y_1(az + y_1)z \ne 0$.
+/-- **Affine elimination of $y_2$, for $q$ even.** In characteristic $2$, both quadrics
+`PoonenCurve.quadricsEven c a` vanish at $(x_1 : x_2 : y_1 : 1)$ if and only if some $y_2 \in K$
+satisfies $x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$ and $y_1 + y_2 = a$.
+
+This lemma states only this existential equivalence; it does not state that the points of $X$
+(these equations and $y_1, y_2 \ne 0$) correspond bijectively to points of the quadrics.
 
 Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
 formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
@@ -185,19 +190,23 @@ theorem eval_quadricsEven_eq_zero_iff (hK : ringChar K = 2) (c a x₁ x₂ y₁ 
   obtain rfl : y₂ = a + y₁ := by linear_combination hy - y₁ * h2
   exact ⟨e₁, by linear_combination e₂⟩
 
-/-- **$X$ is smooth, for $q$ odd: the Jacobian criterion.** Let $f_1 = x_1^2 - cy_1^2 - 1$ and
-$f_2 = (a/2 - x_1)^2 - cy_2^2 - 1$ be the quadrics `PoonenCurve.quadricsOdd c a` on the chart
-$z = 1$, in the variables $(x_1, y_1, y_2)$ (indices $0, 1, 2$). If $2 \ne 0$ in $K$ and
+/-- **A nonzero Jacobian minor on the chart $z = 1$, for $q$ odd.** Let
+$f_1 = x_1^2 - cy_1^2 - 1$ and $f_2 = (a/2 - x_1)^2 - cy_2^2 - 1$ be the quadrics
+`PoonenCurve.quadricsOdd c a` on the chart $z = 1$, in the variables $(x_1, y_1, y_2)$
+(indices $0, 1, 2$). If $2 \ne 0$ in $K$ and
 $c \ne 0$, then at every point with $y_1y_2 \ne 0$ the $2 \times 2$ minor
 $$\det \begin{pmatrix} \partial f_1/\partial y_1 & \partial f_1/\partial y_2 \\
-\partial f_2/\partial y_1 & \partial f_2/\partial y_2 \end{pmatrix} = 4c^2y_1y_2$$
-of the Jacobian matrix is nonzero, so the Jacobian matrix has rank $2$ there.
+\partial f_2/\partial y_1 & \partial f_2/\partial y_2 \end{pmatrix}$$
+of the Jacobian matrix is nonzero (in the proof it computes to $4c^2y_1y_2$).
+
+The lemma states only that this determinant is nonzero; it does not mention curve membership,
+the rank of the Jacobian matrix or smoothness, which is Poonen's geometric claim below.
 
 Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
 formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
 June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"These conditions define a smooth curve $X$ in $\mathbb{A}^4$." The minor is the computation of the
-Jacobian criterion for this claim, which the source leaves to the reader. -/
+"These conditions define a smooth curve $X$ in $\mathbb{A}^4$." The source leaves the Jacobian
+computation behind this claim to the reader. -/
 theorem jacobian_minor_quadricsOdd_ne_zero (hK : ringChar K ≠ 2) {c : K} (hc : c ≠ 0) (a : K)
     {x₁ y₁ y₂ : K} (hy : y₁ * y₂ ≠ 0) :
     (Matrix.of fun i j : Fin 2 => eval ![x₁, y₁, y₂]
@@ -210,21 +219,23 @@ theorem jacobian_minor_quadricsOdd_ne_zero (hK : ringChar K ≠ 2) {c : K} (hc :
   · exact mul_ne_zero (mul_ne_zero (by rw [show (4 : K) = 2 * 2 by ring]; exact mul_ne_zero h2 h2)
       (pow_ne_zero 2 hc)) hy
 
-/-- **$X$ is smooth, for $q$ even: the Jacobian criterion.** Let
+/-- **A nonzero Jacobian minor on the chart $z = 1$, for $q$ even.** Let
 $f_1 = x_1^2 + x_1y_1 + cy_1^2 + 1$ and $f_2 = x_2^2 + x_2(a + y_1) + c(a + y_1)^2 + 1$ be the
 quadrics `PoonenCurve.quadricsEven c a` on the chart $z = 1$, in the variables $(x_1, x_2, y_1)$
 (indices $0, 1, 2$). In characteristic $2$, at every point with $y_1y_2 \ne 0$, where
 $y_2 = a + y_1$, the $2 \times 2$ minor
 $$\det \begin{pmatrix} \partial f_1/\partial x_1 & \partial f_1/\partial x_2 \\
-\partial f_2/\partial x_1 & \partial f_2/\partial x_2 \end{pmatrix} = y_1(a + y_1)$$
-of the Jacobian matrix $\begin{pmatrix} y_1 & 0 & x_1 \\ 0 & a + y_1 & x_2 \end{pmatrix}$ is
-nonzero, so the Jacobian matrix has rank $2$ there.
+\partial f_2/\partial x_1 & \partial f_2/\partial x_2 \end{pmatrix}$$
+of the Jacobian matrix is nonzero (in the proof it computes to $y_1(a + y_1)$).
+
+The lemma states only that this determinant is nonzero; it does not mention curve membership,
+the rank of the Jacobian matrix or smoothness, which is Poonen's geometric claim below.
 
 Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
 formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
 June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
 "The geometric properties of $X$ are the same as in the odd $q$ case", among them that $X$ is
-smooth. The minor is the computation of the Jacobian criterion for this claim. -/
+smooth. The source leaves the Jacobian computation behind this claim to the reader. -/
 theorem jacobian_minor_quadricsEven_ne_zero (hK : ringChar K = 2) (c a : K) {x₁ x₂ y₁ : K}
     (hy : y₁ * (a + y₁) ≠ 0) :
     (Matrix.of fun i j : Fin 2 => eval ![x₁, x₂, y₁]
