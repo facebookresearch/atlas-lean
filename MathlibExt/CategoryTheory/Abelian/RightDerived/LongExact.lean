@@ -91,7 +91,6 @@ end NatTrans
 
 namespace InjectiveResolution
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with injective resolutions in `C`, and
 `R` an injective resolution of `X`. For additive `F₁,F₂,G₁,G₂ : C → D`,
 transformations `α : F₂ → F₁`, `β : G₂ → G₁`, and maps
@@ -113,16 +112,29 @@ lemma conjugateHomology_naturality
         (NatTrans.rightDerived β m).app X =
       (NatTrans.rightDerived α n).app X ≫
         ((R.isoRightDerivedObj F₁ n).hom ≫ d₁ ≫ (R.isoRightDerivedObj G₁ m).inv) := by
-  exact Iso.conjugate_naturality
-    (R.isoRightDerivedObj F₁ n) (R.isoRightDerivedObj F₂ n)
-    (R.isoRightDerivedObj G₁ m) (R.isoRightDerivedObj G₂ m) d₁ d₂
-    ((NatTrans.rightDerived α n).app X) ((NatTrans.rightDerived β m).app X)
-    (HomologicalComplex.homologyMap
-      ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app R.cocomplex) n)
-    (HomologicalComplex.homologyMap
-      ((NatTrans.mapHomologicalComplex β (ComplexShape.up ℕ)).app R.cocomplex) m)
-    (R.isoRightDerivedObj_hom_naturality_functor α n)
-    (R.isoRightDerivedObj_inv_naturality_functor β m) h
+  let HF₁ := ((F₁.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex).homology n
+  let HF₂ := ((F₂.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex).homology n
+  let HG₁ := ((G₁.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex).homology m
+  let HG₂ := ((G₂.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex).homology m
+  let e₁ : (F₁.rightDerived n).obj X ≅ HF₁ := R.isoRightDerivedObj F₁ n
+  let e₂ : (F₂.rightDerived n).obj X ≅ HF₂ := R.isoRightDerivedObj F₂ n
+  let t₁ : (G₁.rightDerived m).obj X ≅ HG₁ := R.isoRightDerivedObj G₁ m
+  let t₂ : (G₂.rightDerived m).obj X ≅ HG₂ := R.isoRightDerivedObj G₂ m
+  let f : (F₂.rightDerived n).obj X ⟶ (F₁.rightDerived n).obj X :=
+    (NatTrans.rightDerived α n).app X
+  let g : (G₂.rightDerived m).obj X ⟶ (G₁.rightDerived m).obj X :=
+    (NatTrans.rightDerived β m).app X
+  let a : HF₂ ⟶ HF₁ := HomologicalComplex.homologyMap
+    ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app R.cocomplex) n
+  let b : HG₂ ⟶ HG₁ := HomologicalComplex.homologyMap
+    ((NatTrans.mapHomologicalComplex β (ComplexShape.up ℕ)).app R.cocomplex) m
+  have hsource : f ≫ e₁.hom = e₂.hom ≫ a :=
+    R.isoRightDerivedObj_hom_naturality_functor α n
+  have htarget : b ≫ t₁.inv = t₂.inv ≫ g :=
+    R.isoRightDerivedObj_inv_naturality_functor β m
+  have hboundary : d₂ ≫ b = a ≫ d₁ := h
+  exact Iso.conjugate_naturality e₁ e₂ t₁ t₂ d₁ d₂ f g a b
+    hsource htarget hboundary
 
 end InjectiveResolution
 
