@@ -27,9 +27,8 @@ of an undirected graph with nonnegative real weights: it is symmetric and submod
 * R. E. Gomory and T. C. Hu, *Multi-Terminal Network Flows*, Journal of the Society for
   Industrial and Applied Mathematics 9(4) (1961), 551–570, for the network setting.
 * David P. Williamson, *Network Flow Algorithms*, Cambridge University Press (2019), §3.2
-  (p. 75) and §3.4 (Lemma 3.32, pp. 85–86, and the discussion of equation (3.2), p. 86),
-  and Exercise 3.4(b)–(c), p. 92. The cut objective here is generalized from graph capacities
-  to arbitrary set functions.
+  and §3.4 (Lemma 3.32 and the discussion of equation (3.2)), and Exercise 3.4(b)–(c). The cut
+  objective here is generalized from graph capacities to arbitrary set functions.
 -/
 
 public section
@@ -49,7 +48,7 @@ variable {V β : Type*} [Fintype V] [DecidableEq V]
 `s`–`t` cut exactly when `s ∈ X`, `t ∉ X`, and `f X ≤ f Y` for every set `Y` with `s ∈ Y`
 and `t ∉ Y`. In particular, coincident terminals have no cut. Ties are allowed, and neither
 symmetry nor submodularity is assumed. This generalizes the graph cut objective in David P.
-Williamson, *Network Flow Algorithms*, §3.2 (p. 75) and §3.4 (Lemma 3.32). -/
+Williamson, *Network Flow Algorithms*, §3.2 and §3.4 (Lemma 3.32). -/
 def IsMinimumSTCut [AddCommGroup β] [LinearOrder β] [IsOrderedAddMonoid β]
     (f : Finset V → β) (s t : V) (X : Finset V) : Prop :=
   IsSTCut s t X ∧ ∀ Y, IsSTCut s t Y → f X ≤ f Y
@@ -95,7 +94,7 @@ theorem minSTCutValue_eq {f : Finset V → β} {s t : V} {X : Finset V} (hst : s
 /-- **Symmetric set function.** A function on the subsets of a finite vertex type with
 decidable equality is symmetric when the value on `V \ X` equals the value on `X` for
 every `X`. No order on the codomain is needed. See David P. Williamson, *Network Flow
-Algorithms*, §3.4, p. 86. -/
+Algorithms*, §3.4, discussion of equation (3.2). -/
 def IsSymmetricSetFunction {α : Type*} (f : Finset V → α) : Prop :=
   ∀ X, f (univ \ X) = f X
 
