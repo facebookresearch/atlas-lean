@@ -12,6 +12,7 @@ public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Order.WellFoundedSet
 public import Mathlib.Topology.ContinuousOn
 public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Topology.Instances.NNReal.Lemmas
@@ -57,13 +58,18 @@ transmitting. Time outside a node's computations and outgoing transmissions is i
   owned coordinates by the corresponding coordinates of `f (x s j)`.
 * An off-diagonal interval `(s, t) ∈ writes j m` copies the coordinates owned by `m` from
   `x s m` into `x t j`.
-* A buffer is unchanged between two times if it has no update in the left-open, right-closed
-  interval between them. Each coordinate is right-continuous, and at a time without a write it
-  also agrees with its left limit if there are times to its left. These requirements rule out
-  jumps at unscheduled times even when write times accumulate; they do not require locally
-  finite schedules. Values at write completions are the new values, including when a new
-  operation starts at the same time. Initial buffers need not match across nodes; membership
-  in `X` is required at computation starts, not at every time.
+* A completion is value-changing for a coordinate if the values in its buffer at the start
+  and end of that write differ. A coordinate holds its value across every interval `(s, t]`
+  with no such completion. The value-changing completion times of each coordinate in each
+  buffer are well-ordered in chronological order, so any nonempty set of them has a first
+  element. This does not constrain the timing of no-op writes or preclude accumulation from
+  below. Values are right-continuous and at nonchanging times agree with their left limits
+  (if there are times to their left). Thus after the last value-changing write the buffer
+  holds that write's value, or the initial value if none has occurred. If there are earlier
+  value-changing writes but no last one, the value at their accumulation point is their
+  left limit, held until the next change. Values at completions are the new values, including
+  when an operation starts at that time. Initial buffers need not match across nodes;
+  membership in `X` is required at computation starts, not at every time.
 * For each sender `m` and time `a`, one window `[a, b]` with `b > a` contains a whole
   computation of `m` and a whole transmission from `m` to each other node (Assumption A).
   Thus every buffer is written at unbounded times, and the sample times of writes to each
@@ -80,11 +86,12 @@ def IsTotallyAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : 
   (∀ j s t, (s, t) ∈ writes j j →
     ∃ hs : x s j ∈ X, ∀ i, owner i = j → x t j i = (f ⟨x s j, hs⟩).val i) ∧
   (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
-  ((∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
-      x t j i = x s j i) ∧
-    (∀ j i t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
-    ∀ j i t, t ∉ Prod.snd '' writes j (owner i) →
-      ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
+  (∀ j i,
+    let changed := Prod.snd '' {p ∈ writes j (owner i) | x p.1 j i ≠ x p.2 j i}
+    changed.IsWF ∧
+      (∀ s t, s ≤ t → Disjoint (Set.Ioc s t) changed → x t j i = x s j i) ∧
+      (∀ t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
+      ∀ t, t ∉ changed → ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
   ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b
 
 /- Public introduction and elimination interface for the run predicate. -/
@@ -97,11 +104,12 @@ theorem isTotallyAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal
       (∀ j s t, (s, t) ∈ writes j j →
         ∃ hs : x s j ∈ X, ∀ i, owner i = j → x t j i = (f ⟨x s j, hs⟩).val i) ∧
       (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
-      ((∀ j i s t, s ≤ t → Disjoint (Set.Ioc s t) (Prod.snd '' writes j (owner i)) →
-          x t j i = x s j i) ∧
-        (∀ j i t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
-        ∀ j i t, t ∉ Prod.snd '' writes j (owner i) →
-          ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
+      (∀ j i,
+        let changed := Prod.snd '' {p ∈ writes j (owner i) | x p.1 j i ≠ x p.2 j i}
+        changed.IsWF ∧
+          (∀ s t, s ≤ t → Disjoint (Set.Ioc s t) changed → x t j i = x s j i) ∧
+          (∀ t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
+          ∀ t, t ∉ changed → ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
       ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b :=
   Iff.rfl
 
