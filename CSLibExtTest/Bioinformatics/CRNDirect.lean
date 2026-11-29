@@ -90,7 +90,7 @@ theorem birth_tau_nonneg : 0 ≤ Real.log (1 / (1 / 2 : ℝ)) / 2 := by
     show (0 : ℝ) ≤ 2
     norm_num
   have h := step_some_sound birthNet birthK hk [()] initState (1 / 2) (1 / 2)
-    _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    _ _ _ (by norm_num) (by norm_num)
     birth_step_some
   exact h.1
 
