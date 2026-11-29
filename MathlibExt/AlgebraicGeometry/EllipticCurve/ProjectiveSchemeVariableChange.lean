@@ -399,8 +399,8 @@ lemma HomogeneousLocalization.Away.lift_congr {ρ ρ' : A →+* T} (h : ρ = ρ'
   subst h
   rfl
 
-/-- `HomogeneousLocalization.Away.lift` is compatible with the localization map
-`awayMap : A_(f) → A_(f g)`. -/
+/-- For homogeneous `f` and `g`, `HomogeneousLocalization.Away.lift` is compatible with the
+localization map `awayMap : A_(f) → A_(f g)`. -/
 lemma HomogeneousLocalization.Away.lift_comp_awayMap (ρ : A →+* T) {f g x : A} {d e : ℕ}
     (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 e) (hx : x = f * g) (hux : IsUnit (ρ x)) (huf : IsUnit (ρ f)) :
     (Away.lift 𝒜 ρ x hux).comp (awayMap 𝒜 hg hx) = Away.lift 𝒜 ρ f huf := by
@@ -414,8 +414,8 @@ lemma HomogeneousLocalization.Away.lift_comp_awayMap (ρ : A →+* T) {f g x : A
   rw [← h2]
   ring
 
-/-- `HomogeneousLocalization.Away.lift` is compatible with the map `Away.map f s : A_(s) → B_(f s)`
-induced by a graded ring map `f`. -/
+/-- For homogeneous `s`, `HomogeneousLocalization.Away.lift` is compatible with the map
+`Away.map f s : A_(s) → B_(f s)` induced by a graded ring map `f`. -/
 lemma HomogeneousLocalization.Away.lift_comp_map {B τ : Type u} [CommRing B] [SetLike τ B]
     [AddSubgroupClass τ B] {ℬ : ℕ → τ} [GradedRing ℬ] (f : 𝒜 →+*ᵍ ℬ) (ρ : B →+* T)
     {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (hu : IsUnit (ρ (f s))) :
@@ -429,7 +429,8 @@ lemma HomogeneousLocalization.Away.lift_comp_map {B τ : Type u} [CommRing B] [S
   have h2 := Away.lift_mk_mul 𝒜 (ρ.comp (f : A →+* B)) hu hs n a ha
   simpa using h2.symm
 
-/-- Composing `HomogeneousLocalization.Away.lift` with a ring map `φ` is the lift of `φ ∘ ρ`. -/
+/-- For homogeneous `s`, composing `HomogeneousLocalization.Away.lift` with a ring map `φ` is the
+lift of `φ ∘ ρ`. -/
 lemma HomogeneousLocalization.Away.comp_lift {T' : Type u} [CommRing T'] (φ : T →+* T')
     (ρ : A →+* T) {s : A} {d : ℕ} (hd : s ∈ 𝒜 d) (hu : IsUnit (ρ s)) :
     φ.comp (Away.lift 𝒜 ρ s hu) = Away.lift 𝒜 (φ.comp ρ) s (hu.map φ) := by
