@@ -11,7 +11,8 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.RowCol
-import MathlibExt.Data.Nat.Digits.FixedWidth
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Nat.Digits.Lemmas
 
 /-!
 # The binary gadget vector and gadget matrix
@@ -99,8 +100,11 @@ theorem gadgetMatrix_mulVec_bitDecomp {ℓ w : ℕ} (u : Fin ℓ → ZMod (2 ^ w
     gadgetMatrix ℓ w *ᵥ bitDecomp u = u := by
   funext i
   simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type_right, gadgetMatrix_apply,
-    ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, bitDecomp]
-  have h := Nat.sum_getD_digits_mul_pow (b := 2) (w := w) (by decide) (ZMod.val_lt (u i))
+    ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, bitDecomp_apply]
+  let a : Fin (2 ^ w) := ⟨(u i).val, ZMod.val_lt (u i)⟩
+  have h : (∑ j : Fin w, ((u i).val / 2 ^ (j : ℕ) % 2) * 2 ^ (j : ℕ)) = (u i).val := by
+    simpa only [finFunctionFinEquiv_apply, finFunctionFinEquiv_symm_apply_val, a] using
+      congrArg Fin.val ((finFunctionFinEquiv (m := 2) (n := w)).apply_symm_apply a)
   calc
     _ = ((u i).val : ZMod (2 ^ w)) := by
       simpa only [Nat.cast_sum, Nat.cast_mul, mul_comm] using
