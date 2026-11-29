@@ -68,7 +68,7 @@ private lemma positive_second_page (p q : ℕ) (hp : 1 ≤ p) :
     exact (HomologicalComplex.homologyFunctor C c q).map_isZero hK
   have hH : IsZero ((K.verticalHomologyComplex q).homology p) := by
     change IsZero ((K.verticalHomologyComplex q).sc p).homology
-    exact ShortComplex.isZero_homology_of_isZero_X₂ hmid
+    exact ShortComplex.isZero_homology_of_isZero_X₂ ((K.verticalHomologyComplex q).sc p) hmid
   exact IsZero.of_iso hH
     (HomologicalComplex₂.horizontalSecondPageVerticalHorizontalHomologyIso K p q)
 
