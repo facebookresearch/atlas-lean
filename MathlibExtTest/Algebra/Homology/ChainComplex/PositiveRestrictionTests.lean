@@ -39,6 +39,7 @@ private abbrev classPoint : T.homology 0 := T.homologyπ 0 (cyclePoint)
 
 private lemma comparison_class :
     T.homologyπ 0 ≫ eH.hom ≫ hX.hom = T.iCycles 0 ≫ eX.hom := by
+  rw [← Category.assoc]
   rw [← ChainComplex.positiveRestrictionHomologyIso_π K outgoing_zero 0,
     Category.assoc, HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom,
     HomologicalComplex.singleObjCyclesSelfIso_hom, ← Category.assoc,
