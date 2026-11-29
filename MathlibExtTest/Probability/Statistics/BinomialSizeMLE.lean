@@ -16,6 +16,11 @@ open ProbabilityTheory
 
 private noncomputable def third : unitInterval := ⟨1 / 3, by constructor <;> norm_num⟩
 
+-- At the integral crossing q = 1/3 and z = 2, the neighboring sizes 5 and 6 have ratio one.
+example : (binomial 6 third).real {2} / (binomial 5 third).real {2} = 1 := by
+  rw [binomial_size_likelihood_ratio (by norm_num [third]) (by norm_num [third]) (by decide)]
+  norm_num [third]
+
 -- With two successes and q = 1/3, the crossing is the cap 6; exactly sizes 5 and 6 maximize.
 example (w : ℕ) (hw : w ∈ Set.Icc 2 6) :
     IsMaxOn (fun n => (binomial n third).real {2}) (Set.Icc 2 6) w ↔ w = 5 ∨ w = 6 := by

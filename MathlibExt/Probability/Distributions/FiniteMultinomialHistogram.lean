@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Statistics.ExactTests.MultinomialTotals
+public import MathlibExt.Probability.Distributions.Multinomial
+
 import Mathlib.Probability.Independence.InfinitePi
+import MathlibExt.Probability.Statistics.ExactTests.MultinomialTotals
 
 /-!
 # Multinomial histograms of a finite independent sample

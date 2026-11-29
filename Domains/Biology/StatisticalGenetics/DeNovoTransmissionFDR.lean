@@ -9,9 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Distributions.Bernoulli
-public import MathlibExt.Probability.Distributions.BinomialEventCount
-public import MathlibExt.Probability.Distributions.FiniteMultinomialHistogram
-public import MathlibExt.Probability.Statistics.BinomialSizeMLE
+public import Mathlib.Probability.Distributions.Binomial
+public import MathlibExt.Probability.Distributions.Multinomial
+
+import MathlibExt.Probability.Distributions.BinomialEventCount
+import MathlibExt.Probability.Distributions.FiniteMultinomialHistogram
+import MathlibExt.Probability.Statistics.BinomialSizeMLE
 
 /-!
 # Estimating a trio's false discovery fraction from offspring observations
@@ -126,6 +129,21 @@ product of the two factors; this defines the table rather than asserting indepen
 noncomputable def siblingPatternProb (q₁ q₂ : unitInterval) (pattern : Bool × Bool) : ℝ :=
   (if pattern.1 then (q₁ : ℝ) else 1 - q₁) * (if pattern.2 then (q₂ : ℝ) else 1 - q₂)
 
+/-- For observation probabilities `q₁, q₂ ∈ [0, 1]`, the product weight of each ordered pair
+of observed or unobserved sibling statuses is nonnegative. -/
+theorem siblingPatternProb_nonneg (q₁ q₂ : unitInterval) (b : Bool × Bool) :
+    0 ≤ siblingPatternProb q₁ q₂ b := by
+  exact mul_nonneg (ite_nonneg q₁.2.1 (sub_nonneg.mpr q₁.2.2))
+    (ite_nonneg q₂.2.1 (sub_nonneg.mpr q₂.2.2))
+
+/-- For any `q₁, q₂ ∈ [0, 1]`, the product weights of the four ordered sibling observation
+patterns (neither, first only, second only, both) sum to one. -/
+theorem sum_siblingPatternProb (q₁ q₂ : unitInterval) :
+    ∑ b, siblingPatternProb q₁ q₂ b = 1 := by
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, siblingPatternProb, ↓reduceIte,
+    Bool.false_eq_true]
+  ring
+
 /-- For `q₁, q₂ ∈ [0, 1]`, the product of the two Bernoulli laws with these true probabilities
 assigns the singleton `{b}` mass `siblingPatternProb q₁ q₂ b` for each ordered Boolean pair `b`. -/
 theorem siblingProduct_atom (q₁ q₂ : unitInterval) (b : Bool × Bool) :
@@ -175,8 +193,7 @@ theorem hasLaw_siblingCounts {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (h₁ : ∀ i, μ.real (X i ⁻¹' {true}) = q₁) (h₂ : ∀ i, μ.real (Y i ⁻¹' {true}) = q₂) :
     HasLaw (fun ω b => #{i | (X i ω, Y i ω) = b})
       (multinomial w (siblingPatternProb q₁ q₂)
-        (fun b => (siblingProduct_atom q₁ q₂ b) ▸ measureReal_nonneg)
-        (by simp_rw [← siblingProduct_atom]; simp)).toMeasure μ := by
+        (siblingPatternProb_nonneg q₁ q₂) (sum_siblingPatternProb q₁ q₂)).toMeasure μ := by
   have := hcalls.isProbabilityMeasure
   convert hcalls.hasLaw_fin_histogram (fun i => (hsib i).hasLaw_prod
     (hasLaw_status (hmX i) (h₁ i)) (hasLaw_status (hmY i) (h₂ i))) using 1
