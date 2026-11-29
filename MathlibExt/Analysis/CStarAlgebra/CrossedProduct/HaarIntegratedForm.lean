@@ -172,11 +172,15 @@ theorem haarIntegratedOperator_mul (f g : HaarTwistedCore.Carrier μ α) :
           rfl
   exact hLeft.trans (hSwap.trans hRight)
 
-/-- **Involution becomes the Hilbert adjoint.**
+/-- **Involution becomes the Hilbert adjoint for regular Haar integration.**
 
-For the Haar-integrated covariant operator Iρ and a compactly supported coefficient f,
-Iρ(f*)=Iρ(f)*. The involution f* is the modularly weighted Haar involution of the
-twisted-convolution algebra.
+Let G be a locally compact topological group with its Borel σ-algebra, μ a regular left
+Haar measure, and A a nonunital complex C-star algebra. Let α be a point-norm continuous
+action of G on A and ρ=(π,U) a covariant representation on a complete complex
+inner-product space H: π:A→B(H) is a nonunital complex star homomorphism, U is a strongly
+continuous unitary representation, and U_g π(a) U_g*=π(α_g(a)). For f∈C_c(G,A), put
+Iρ(f)ξ=∫ s, π(f(s))(U_s ξ) ∂μ. Then Iρ(f*)=Iρ(f)*, where f* is the modularly weighted
+involution of the compactly supported twisted-convolution algebra.
 -/
 theorem haarIntegratedOperator_star (f : HaarTwistedCore.Carrier μ α) :
     StronglyContinuousUnitaryRepresentation.integratedOperator μ ρ.group ρ.algebra
@@ -254,12 +258,17 @@ theorem haarIntegratedOperator_star (f : HaarTwistedCore.Carrier μ α) :
       integral_modularCharacter_smul_inv_of_hasCompactSupport μ hFcont hFcompact
     _ = _ := hRight
 
-/-- **Integrated star-algebra homomorphism.**
+/-- **Integrated star-algebra homomorphism for a regular left Haar measure.**
 
-For an action α on A and a covariant representation ρ=(π,U) on a complex Hilbert space H, the
-compactly supported Haar twisted-convolution algebra maps to bounded operators by f↦Iρ(f),
-with Iρ(f)ξ=∫ s, π(f(s))(Us ξ) ∂μ. This map preserves addition, complex scalar multiplication,
-multiplication and involution.
+Let G be a locally compact topological group with its Borel σ-algebra, μ a regular left
+Haar measure, and A a nonunital complex C-star algebra. Let α be a point-norm continuous
+action of G on A and ρ=(π,U) a covariant representation on a complete complex
+inner-product space H: π:A→B(H) is a nonunital complex star homomorphism and U is a
+strongly continuous unitary representation satisfying U_g π(a) U_g*=π(α_g(a)). The
+compactly supported coefficient core C_c(G,A), with twisted convolution and modular
+involution, maps to B(H) by f↦Iρ(f), where Iρ(f)ξ=∫ s, π(f(s))(U_s ξ) ∂μ. This is a
+nonunital complex star-algebra homomorphism, preserving addition, complex scalar
+multiplication, multiplication and involution.
 -/
 def haarIntegratedHom : HaarTwistedCore.Carrier μ α →⋆ₙₐ[ℂ] (H →L[ℂ] H) where
   toFun f := StronglyContinuousUnitaryRepresentation.integratedOperator μ ρ.group ρ.algebra
