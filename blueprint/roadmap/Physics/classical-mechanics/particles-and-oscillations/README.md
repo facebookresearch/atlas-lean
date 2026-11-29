@@ -15,3 +15,4 @@ Newtonian dynamics of particles and lumped systems: kinetic energy, power and th
 - [Work of a conservative force](work-of-a-conservative-force/README.md)
 
 - [Stationary covariance of a randomly forced mass–spring–damper](stationary-covariance-of-a-randomly-forced-mass-spring-damper.md)
+- [Numerical integration of oscillators](numerical-integration-of-oscillators/README.md)
