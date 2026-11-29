@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Probability.Renewal.Process
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Distributions.Geometric
 import Mathlib.Probability.HasLawExists
 import Mathlib.Probability.Independence.InfinitePi
@@ -94,6 +95,62 @@ example : count (fun _ (_ : Unit) ↦ (0 : ℝ)) 0 () = 0 := by
     (Set.infinite_univ : (univ : Set ℕ).Infinite)
 
 private noncomputable def half : unitInterval := ⟨1 / 2, by constructor <;> norm_num⟩
+
+local notation "coinTosses" => Measure.infinitePi (fun _ : ℕ ↦ bernoulliMeasure true false half)
+
+private def coinGap (b : Bool) : ℝ := if b then 1 else 0
+
+private theorem coinGap_hasLaw (n : ℕ) :
+    HasLaw (fun ω : ℕ → Bool ↦ coinGap (ω n)) (bernoulliMeasure (1 : ℝ) 0 half) coinTosses := by
+  have hmap : HasLaw coinGap (bernoulliMeasure (1 : ℝ) 0 half)
+      (bernoulliMeasure true false half) := by
+    refine ⟨(measurable_of_countable _).aemeasurable, ?_⟩
+    simpa only [show coinGap true = 1 from rfl, show coinGap false = 0 from rfl] using
+      map_bernoulliMeasure true false coinGap half
+  exact hmap.fun_comp
+    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ bernoulliMeasure true false half) n).hasLaw
+
+private noncomputable def fairGaps : RenewalProcess coinTosses where
+  gap n ω := coinGap (ω n)
+  measurable_gap n := (measurable_of_countable coinGap).comp (measurable_pi_apply n)
+  gap_nonneg n ω := by cases ω n <;> norm_num [coinGap]
+  indep_gap := iIndepFun_infinitePi (X := fun _ ↦ coinGap) fun _ ↦ measurable_of_countable _
+  identDistrib_gap n := (coinGap_hasLaw n).identDistrib (coinGap_hasLaw 0)
+  measure_gap_pos := by
+    rw [(coinGap_hasLaw 0).measure_eq (p := fun x : ℝ ↦ 0 < x) measurableSet_Ioi]
+    change 0 < bernoulliMeasure (1 : ℝ) 0 half (Ioi 0)
+    rw [bernoulliMeasure_apply_of_mem_of_notMem half measurableSet_Ioi
+      (by norm_num : (1 : ℝ) ∈ Ioi 0) (by simp : (0 : ℝ) ∉ Ioi 0), ENNReal.coe_nnreal_eq]
+    change 0 < ENNReal.ofReal (1 / 2)
+    positivity
+
+-- The first interarrival really has an atom of mass 1/2 at zero.
+example : coinTosses {ω | fairGaps.gap 0 ω = 0} = ENNReal.ofReal (1 / 2) := by
+  change coinTosses {ω | coinGap (ω 0) = 0} = _
+  rw [(coinGap_hasLaw 0).measure_eq (p := fun x : ℝ ↦ x = 0) (measurableSet_singleton 0)]
+  change bernoulliMeasure (1 : ℝ) 0 half {0} = _
+  rw [bernoulliMeasure_apply_of_notMem_of_mem half (measurableSet_singleton (0 : ℝ))
+    (by norm_num : (1 : ℝ) ∉ ({0} : Set ℝ)) (by simp : (0 : ℝ) ∈ ({0} : Set ℝ)),
+    ENNReal.coe_nnreal_eq]
+  change ENNReal.ofReal (1 - (1 / 2 : ℝ)) = ENNReal.ofReal (1 / 2)
+  congr 1
+  norm_num
+
+example : ∀ᵐ ω ∂coinTosses, Tendsto (fun n ↦ arrivalTime fairGaps.gap n ω) atTop atTop :=
+  fairGaps.ae_tendsto_arrivalTime
+
+-- The prefix 0,0,1 has S₀ = S₁ = S₂ = 0 and S₃ = 1, regardless of the remaining tosses.
+example (ω : ℕ → Bool) (h₀ : ω 0 = false) (h₁ : ω 1 = false) (h₂ : ω 2 = true) :
+    count fairGaps.gap 0 ω = 2 := by
+  have hS₂ : arrivalTime fairGaps.gap (0 + 1 + 1) ω = 0 := by
+    rw [arrivalTime_succ, arrivalTime_succ, arrivalTime_zero]
+    norm_num [fairGaps, coinGap, h₀, h₁]
+  have hS₃ : arrivalTime fairGaps.gap (0 + 1 + 1 + 1) ω = 1 := by
+    rw [arrivalTime_succ, hS₂]
+    norm_num [fairGaps, coinGap, h₂]
+  apply count_of_gap _ _ _ (fairGaps.gap_nonneg · ω) 2
+  rw [hS₂, hS₃]
+  norm_num
 
 -- For a geometric(1/2) variable K on ℕ, the expectation of 2^K has summands all equal to 1/2.
 private theorem geometric_lintegral :
