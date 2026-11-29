@@ -72,14 +72,14 @@ private def coefficientActionSum (n : ℕ) (v : Fin (n + 1) → L) (m : M) :
 omit [LieModule R L M] in
 private theorem coefficientActionSum_cons (n : ℕ) (x : L)
     (v : Fin (n + 1) → L) (m : M) :
-    coefficientActionSum R L M (n + 1) (Matrix.vecCons x v) m =
+    coefficientActionSum R L M (n + 1) (Fin.cons x v) m =
       -(ExteriorAlgebra.ιMulti R (n + 1) v ⊗ₜ[R] ⁅x, m⁆) -
         coefficientInsertion R L M x (coefficientActionSum R L M n v m) := by
-  have hzero : Matrix.vecCons x v ∘ (0 : Fin (n + 2)).succAbove = v := by
+  have hzero : Fin.cons x v ∘ (0 : Fin (n + 2)).succAbove = v := by
     funext j
     rfl
   have hsucc (i : Fin (n + 1)) :
-      Matrix.vecCons x v ∘ i.succ.succAbove = Matrix.vecCons x (v ∘ i.succAbove) := by
+      Fin.cons x v ∘ i.succ.succAbove = Fin.cons x (v ∘ i.succAbove) := by
     funext j
     refine Fin.cases ?_ (fun k => ?_) j
     · rw [Function.comp_apply, Fin.succ_succAbove_zero]
@@ -88,14 +88,15 @@ private theorem coefficientActionSum_cons (n : ℕ) (x : L)
       rfl
   rw [coefficientActionSum, Fin.sum_univ_succ, hzero]
   simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul,
-    Matrix.cons_val_zero, sub_eq_add_neg]
+    Fin.cons_zero, sub_eq_add_neg]
   congr 1
   rw [coefficientActionSum, map_sum, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Matrix.cons_val_zero, Matrix.tail_cons]
-  simp only [Matrix.cons_val_succ, map_smul, coefficientInsertion_tmul, Fin.val_succ]
-  rw [pow_succ, mul_neg_one, neg_smul]
+  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, Fin.tail_cons]
+  simp only [Fin.cons_succ, map_smul, coefficientInsertion_tmul, Fin.val_succ]
+  rw [pow_succ, mul_neg_one]
+  simp only [neg_smul, TensorProduct.neg_tmul]
 
 private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
     ∀ (v : Fin (n + 1) → L) (m : M),
@@ -105,17 +106,32 @@ private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
   induction n with
   | zero =>
       intro v m
-      simp only [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
-        mul_one, coefficientBoundary_ι_tmul, boundary_ι, TensorProduct.zero_tmul,
-        zero_add, coefficientActionSum, Fin.sum_univ_one, Fin.val_zero,
-        pow_one, neg_one_smul]
+      have haction : coefficientActionSum R L M 0 v m =
+          -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
+        unfold coefficientActionSum
+        simp only [ExteriorAlgebra.ιMulti_zero_apply]
+        change (∑ i : Fin 1, (-1 : R) ^ (i.val + 1) •
+          ((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v i, m⁆)) = _
+        rw [Fin.sum_univ_one (fun i : Fin 1 => (-1 : R) ^ (i.val + 1) •
+          ((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v i, m⁆))]
+        simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul]
+      have hboundary : boundary R L (ExteriorAlgebra.ιMulti R 1 v) = 0 := by
+        rw [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
+          mul_one, boundary_ι]
+      have hcoefficient :
+          coefficientBoundary R L M (ExteriorAlgebra.ιMulti R 1 v ⊗ₜ[R] m) =
+            -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
+        rw [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
+          mul_one, coefficientBoundary_ι_tmul]
+      rw [hcoefficient, hboundary, TensorProduct.zero_tmul, zero_add, haction]
   | succ n ih =>
       intro v m
       obtain ⟨x, v, rfl⟩ := Fin.exists_cons v
-      have hword : ExteriorAlgebra.ιMulti R (n + 2) (Matrix.vecCons x v) =
+      have hword : ExteriorAlgebra.ιMulti R (n + 1 + 1) (Fin.cons x v) =
           ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R (n + 1) v := by
-        rw [ExteriorAlgebra.ιMulti_succ_apply, Matrix.cons_val_zero, Matrix.tail_cons]
-      rw [hword, hword, coefficientBoundary_ι_mul_tmul, boundary_ι_mul,
+        rw [ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, Fin.tail_cons]
+      simp only [hword]
+      rw [coefficientBoundary_ι_mul_tmul, boundary_ι_mul,
         coefficientDiagonalAction_tmul,
         ih v m, map_add, coefficientInsertion_tmul, coefficientActionSum_cons]
       simp only [TensorProduct.sub_tmul, TensorProduct.neg_tmul]

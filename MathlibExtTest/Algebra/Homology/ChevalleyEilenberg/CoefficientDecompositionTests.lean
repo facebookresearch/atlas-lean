@@ -12,7 +12,7 @@ module
 
 import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientComplex
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 meta import Mathlib.Tactic.NormNum
 meta import Mathlib.Tactic.Abel
 meta import Mathlib.Tactic.FinCases
