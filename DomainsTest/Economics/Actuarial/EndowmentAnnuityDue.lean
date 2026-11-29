@@ -10,11 +10,12 @@ module
 
 import Domains.Economics.Actuarial.EndowmentAnnuityDue
 import Mathlib.MeasureTheory.Measure.Real
+import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Tactic.NormNum
 
 /-! # Deterministic lifetimes and endowment insurance -/
 
-open Actuarial Finset MeasureTheory
+open Actuarial Finset MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 private noncomputable abbrev law : Measure Unit := Measure.dirac ()
@@ -95,3 +96,66 @@ example : termValue 2 1 (3 / 4) = (∑ k ∈ range 1, (3 / 4 : ℝ) ^ (k + 1) *
   obtain ⟨hA, hB, _, h⟩ :=
     endowment_annuityDue_identity law (T := fun _ ↦ 2) measurable_const 1 (3 / 4) (by norm_num) h₀
   exact ⟨hA, hB, h⟩
+
+private noncomputable def half : unitInterval := ⟨1 / 2, by constructor <;> norm_num⟩
+private noncomputable abbrev mixedLaw := bernoulliMeasure true false half
+private noncomputable abbrev discount : ℝ := 3 / 4
+
+-- The two outcomes die at dates 1 and 3, respectively.
+private def mixedLifetime : Bool → ℝ≥0 | true => 1 | false => 3
+
+private noncomputable def mixedSurvival (k : ℕ) : ℝ :=
+  mixedLaw.real {ω | (k : ℝ≥0) < mixedLifetime ω}
+
+private noncomputable def mixedDeathValue : ℝ :=
+  ∫ ω, ∑ k ∈ range 2,
+    {x | (k : ℝ≥0) < mixedLifetime x ∧ mixedLifetime x ≤ ((k + 1 : ℕ) : ℝ≥0)}.indicator
+      (fun _ ↦ discount ^ (k + 1)) ω ∂mixedLaw
+
+private noncomputable def mixedMaturityValue : ℝ :=
+  ∫ ω, {x | (2 : ℝ≥0) < mixedLifetime x}.indicator (fun _ ↦ discount ^ 2) ω ∂mixedLaw
+
+private noncomputable def mixedDueValue : ℝ :=
+  lifeAnnuityValue mixedLaw (range 2) (fun k ↦ (k : ℝ≥0)) (fun _ ↦ 1)
+    (fun k ↦ discount ^ k) mixedLifetime
+
+private theorem mixedSurvival_values :
+    mixedSurvival 0 = 1 ∧ mixedSurvival 1 = 1 / 2 ∧ mixedSurvival 2 = 1 / 2 := by
+  classical
+  norm_num [mixedSurvival, mixedLaw, bernoulliMeasure_real_apply, MeasurableSet.of_discrete,
+    mixedLifetime, half]
+
+-- Price the benefits independently: the early death earns (1/2)(3/4), the survivor
+-- earns (1/2)(3/4)^2, and the annuity earns 1 at date zero and (1/2)(3/4) at date one.
+private theorem mixedValues :
+    mixedDeathValue = 3 / 8 ∧ mixedMaturityValue = 9 / 32 ∧ mixedDueValue = 11 / 8 := by
+  classical
+  obtain ⟨h₀, h₁, _⟩ := mixedSurvival_values
+  have hDue : mixedDueValue = ∑ k ∈ range 2, discount ^ k * mixedSurvival k := by
+    simpa only [mixedDueValue, mixedSurvival, mul_one] using lifeAnnuityValue_eq_sum mixedLaw
+      (range 2) (fun k ↦ (k : ℝ≥0)) (fun _ ↦ 1) (fun k ↦ discount ^ k) Measurable.of_discrete
+  refine ⟨?_, ?_, ?_⟩
+  · norm_num [mixedDeathValue, mixedLaw, integral_bernoulliMeasure, sum_range_succ,
+      Set.indicator_apply, mixedLifetime, half, smul_eq_mul]
+  · norm_num [mixedMaturityValue, mixedLaw, integral_bernoulliMeasure, Set.indicator_apply,
+      mixedLifetime, half, smul_eq_mul]
+  · rw [hDue]
+    norm_num [sum_range_succ, h₀, h₁]
+
+private theorem mixedIdentityValues : mixedDeathValue + mixedMaturityValue = 21 / 32 ∧
+    1 - (1 - discount) * mixedDueValue = 21 / 32 := by
+  obtain ⟨hA, hB, ha⟩ := mixedValues
+  norm_num [hA, hB, ha]
+
+-- Check each of the four theorem conclusions against the independent calculations.
+example :
+    (∑ k ∈ range 2, discount ^ (k + 1) * (mixedSurvival k - mixedSurvival (k + 1))) = 3 / 8 ∧
+    discount ^ 2 * mixedSurvival 2 = 9 / 32 ∧
+    (∑ k ∈ range 2, discount ^ k * mixedSurvival k) = 11 / 8 ∧
+    mixedDeathValue + mixedMaturityValue = 21 / 32 := by
+  have h₀ : mixedLaw.real {ω | (0 : ℝ≥0) < mixedLifetime ω} = 1 := by
+    simpa only [mixedSurvival, Nat.cast_zero] using mixedSurvival_values.1
+  obtain ⟨hA, hB, ha, h⟩ := endowment_annuityDue_identity mixedLaw (T := mixedLifetime)
+    Measurable.of_discrete 2 discount (by norm_num) h₀
+  obtain ⟨hA', hB', ha'⟩ := mixedValues
+  exact ⟨hA.symm.trans hA', hB.symm.trans hB', ha.symm.trans ha', h.trans mixedIdentityValues.2⟩
