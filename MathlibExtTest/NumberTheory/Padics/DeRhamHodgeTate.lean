@@ -14,8 +14,8 @@ import MathlibExt.NumberTheory.Padics.DeRhamHodgeTate
 
 The filtration of `D_dR(V)` is finite, `dim_K D_dR(V) = Σᵢ dim_K gr^i D_dR(V)`,
 `dim_K gr^i D_dR(V) ≤ h_{-i}` and `dim_K D_dR(V) ≤ dim_K D_HT(V)`; a de Rham representation is
-Hodge–Tate with `dim_K gr^i D_dR(V) = h_{-i}` and `gr^i D_dR(V) ≅ (ℂ_p(i) ⊗ V)^{G_K}`; `ℚ_p(1)` is
-de Rham, `t⁻¹ ⊗ 1 ∈ D_dR(ℚ_p(1))`, and its filtration jumps at `-1`.
+Hodge–Tate with `dim_K gr^i D_dR(V) = h_{-i}`, and each `gr^i D_dR(V) → (ℂ_p(i) ⊗ V)^{G_K}` is
+bijective; `ℚ_p(1)` is de Rham, `t⁻¹ ⊗ 1 ∈ D_dR(ℚ_p(1))`, and its filtration jumps at `-1`.
 -/
 
 open LaurentPolynomial MathlibExt.AlgebraicGeometry.HodgeTateComparison PadicComplexInt
