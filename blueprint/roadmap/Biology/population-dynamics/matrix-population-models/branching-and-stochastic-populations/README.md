@@ -13,3 +13,4 @@ Populations as random processes: branching processes and branching random walks,
 - [Resilience through adaptation](resilience-through-adaptation/README.md)
 - [Spinal decomposition of colonial populations](spinal-decomposition-of-colonial-populations/README.md)
 - [Wasserstein measures of population synchrony](wasserstein-measures-of-population-synchrony/README.md)
+- [Branching processes for cell proliferation](branching-processes-for-cell-proliferation/README.md)
