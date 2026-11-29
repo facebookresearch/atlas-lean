@@ -29,13 +29,20 @@ populations but excluding the two globally monomorphic corners. Lengths are in g
 when the mutation rate is per site per generation. `Fin (z + 1)` indexes a nonempty batch.
 
 The raw estimator pools lengths before dividing; it does not average tree-wise fractions or
-apply the paper's numerical floor for unobserved classes. On a given tree the Poisson
-no-mutation probability is `exp (-(μ * T))`. Uniformly averaging this conditional probability
-is a marginalization step, distinct from substituting the mean tree length into the exponential.
-The composite model allocates the remaining mass in proportion to pooled class lengths. This
-allocation has the correct first-order slope at zero mutation rate; it is not asserted to be
-an exact finite-rate mixture of class probabilities. The product over observed counts omits
-the data-only multinomial coefficient and does not assert independence of linked sites.
+apply the paper's numerical floor for unobserved classes. At nonnegative rate `μ` on a tree of
+nonnegative length `T`, the Poisson no-mutation probability is `exp (-(μ * T))`. Averaging these
+probabilities over equiprobable trees differs in general from using the mean length in the
+exponential. When the pooled total length is positive, setting the monomorphic weight `q` to
+the mean no-mutation probability gives each segregating weight a derivative at `μ = 0` equal
+to its mean class length. This does not identify the working allocation with a finite-rate
+mixture of class probabilities.
+
+The cell weights and their product over observed counts are defined over the reals. For
+nonnegative class lengths, positive pooled total length and `0 ≤ q ≤ 1`, the weights are cell
+probabilities and the product is a composite likelihood up to a data-only coefficient. When
+the pooled total is zero, every segregating weight is zero, so the weights sum to one exactly
+when `q = 1`. The Poisson model gives `q = 1` when all trees have zero length. A composite
+likelihood does not require linked sites to be independent.
 -/
 
 @[expose] public noncomputable section
@@ -46,11 +53,14 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent.SiteFrequencySpectrum
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.SFSCompositeLikelihood
 
-/-- Total length of a genealogy partitioned by its segregating frequency classes. -/
+/-- Sum of the real entries over a finite set of classes. For branch lengths partitioned by
+segregating frequency class, this is the total tree length. -/
 def treeLength {ι : Type*} [Fintype ι] (t : ι → ℝ) : ℝ := ∑ i, t i
 
-/-- For a single-population block history, summing the unfolded frequency classes gives the
-usual tree length: epoch `k` contributes the lengths of its `k` contemporaneous branches. -/
+/-- Suppose that for each `2 ≤ k ≤ n` the epoch list `ps.getD (n - k) []` consists of `k`
+positive block sizes summing to `n`. For any real epoch weights `T`, the sum of the unfolded
+class lengths over `1 ≤ i < n` is the sum of `k * T k` over these epochs. This is the
+`sum_sum_count_mul_eq_sum_mul` identity from `SFSFolded` written using `treeLength`. -/
 theorem treeLength_sfsLength (n : ℕ) (ps : List (List ℕ)) (T : ℕ → ℝ)
     (hpos : ∀ k ∈ Icc 2 n, ∀ x ∈ ps.getD (n - k) [], 1 ≤ x)
     (hsum : ∀ k ∈ Icc 2 n, (ps.getD (n - k) []).sum = n)
@@ -59,21 +69,23 @@ theorem treeLength_sfsLength (n : ℕ) (ps : List (List ℕ)) (T : ℕ → ℝ)
   rw [treeLength, sum_coe_sort (Ico 1 n) (fun i => sfsLength n i ps T)]
   exact sum_sum_count_mul_eq_sum_mul ps T hpos hsum hlen
 
-/-- Equation (2): fraction of all simulated branch length belonging to class `i`.
-At zero pooled length this is zero in each class, not a conditional probability law. -/
+/-- Raw ratio in equation (2): sum the class-`i` entries across trees and divide by the pooled
+total over all classes and trees. With nonnegative entries and positive pooled total this is
+the fraction of branch length in class `i`. At zero pooled total the ratio is defined as zero. -/
 def pooledFraction {ι : Type*} [Fintype ι] {z : ℕ} (t : Fin (z + 1) → ι → ℝ) (i : ι) : ℝ :=
   (∑ k, t k i) / ∑ k, treeLength (t k)
 
-/-- At the uniform empirical genealogy law, the ratio of mean lengths in (1) is exactly the
-ratio of pooled lengths in (2). This identity does not assert unbiasedness or convergence. -/
+/-- For a nonempty finite batch of equally weighted trees, the pooled class-`i` ratio equals
+the empirical mean class-`i` length divided by the empirical mean total tree length. -/
 theorem pooledFraction_eq_ratio_of_means {ι : Type*} [Fintype ι] {z : ℕ}
     (t : Fin (z + 1) → ι → ℝ) (i : ι) :
     pooledFraction t i = (𝔼 k, t k i) / (𝔼 k, treeLength (t k)) := by
   simp only [pooledFraction, Fintype.expect_eq_sum_div_card]
   rw [div_div_div_cancel_right₀ (by positivity : (Fintype.card (Fin (z + 1)) : ℝ) ≠ 0)]
 
-/-- Equation (1) at a fixed demographic law `P`: the ratios of expected class lengths sum to
-one if the class lengths are integrable and the expected total length is positive. -/
+/-- Normalization consequence of equation (1): for finitely many `P`-integrable class lengths
+with positive integral of their total, the ratios of the class integrals to the total integral
+sum to one. This identity holds for any measure `P`. -/
 theorem sum_expected_length_ratios {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
     (P : Measure Ω) (t : Ω → ι → ℝ) (ht : ∀ i, Integrable (fun ω => t ω i) P)
     (hT : 0 < ∫ ω, treeLength (t ω) ∂P) :
@@ -94,15 +106,15 @@ theorem sum_pooledFraction {ι : Type*} [Fintype ι] {z : ℕ} (t : Fin (z + 1) 
   rw [sum_comm]
   exact div_self hT.ne'
 
-/-- With zero pooled length every raw fraction is zero. This sentinel is not a probability
-conditional on observing a polymorphism. -/
+/-- If the pooled total length is zero, every pooled class ratio equals zero by the convention
+for division by zero. -/
 theorem pooledFraction_of_zero_length {ι : Type*} [Fintype ι] {z : ℕ}
     (t : Fin (z + 1) → ι → ℝ) (hT : ∑ k, treeLength (t k) = 0) (i : ι) :
     pooledFraction t i = 0 := by simp [pooledFraction, hT]
 
-/-- Marginalizing the fixed-tree Poisson count over a random genealogy gives the integral
-of the exponential, with no finite-mean-length hypothesis. Here `P` is the genealogy law
-and `T` its measurable nonnegative total branch length. -/
+/-- For a genealogy with probability law `P`, measurable nonnegative total length `T` and
+nonnegative rate `μ`, mixing the Poisson laws of mean `μ * T` gives zero-count probability
+equal to the integral of `exp (-(μ * T))` under `P`. No finite mean of `T` is required. -/
 theorem poissonMixture_zero {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (μ : ℝ≥0) (T : Ω → ℝ≥0) (hT : Measurable T) :
     ((ProbabilityTheory.poissonMeasureKernel.comap (fun ω => μ * T ω)
@@ -118,29 +130,30 @@ theorem poissonMixture_zero {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   simp [K, ProbabilityTheory.Kernel.comap_apply, ProbabilityTheory.poissonMeasureKernel_apply,
     ProbabilityTheory.poissonMeasure_real_singleton]
 
-/-- Uniform empirical marginal of the fixed-tree no-mutation probability. The formula
-extends to real `μ` for differentiation; its probability interpretation requires `μ ≥ 0`
-and nonnegative tree lengths. -/
+/-- Uniform mean of `exp (-(μ * T k))` over a nonempty finite batch. For nonnegative `μ` and
+nonnegative tree lengths `T k`, it is the empirical Poisson no-mutation probability. The real
+formula also permits differentiation at zero. -/
 def meanNoMutation {z : ℕ} (μ : ℝ) (T : Fin (z + 1) → ℝ) : ℝ :=
   𝔼 k, Real.exp (-(μ * T k))
 
-/-- Averaging the zero atoms of the fixed-tree Poisson laws gives `meanNoMutation`.
-No independence assumption on the simulated trees or on observed sites is needed. -/
+/-- For a nonnegative rate `μ` and a nonempty finite batch of nonnegative tree lengths `T k`,
+`meanNoMutation` equals the uniform mean of the zero-count probabilities of the Poisson laws
+with means `μ * T k`. -/
 theorem meanNoMutation_eq_mean_poisson_zero {z : ℕ} (μ : ℝ≥0) (T : Fin (z + 1) → ℝ≥0) :
     meanNoMutation μ (fun k => T k) =
       𝔼 k, (ProbabilityTheory.poissonMeasure (μ * T k)).real {0} := by
   simp [meanNoMutation, ProbabilityTheory.poissonMeasure_real_singleton]
 
-/-- The empirical no-mutation probability is positive and at most one at biological rates
-and tree lengths, including zero. -/
+/-- For a nonnegative rate and a nonempty finite batch of nonnegative tree lengths,
+`meanNoMutation` is strictly positive and at most one. -/
 theorem meanNoMutation_mem_Ioc {z : ℕ} {μ : ℝ} (hμ : 0 ≤ μ) {T : Fin (z + 1) → ℝ}
     (hT : ∀ k, 0 ≤ T k) : meanNoMutation μ T ∈ Set.Ioc 0 1 :=
   ⟨expect_pos (fun _ _ => Real.exp_pos _) univ_nonempty,
     expect_le univ_nonempty fun k _ =>
       Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hμ (hT k)))⟩
 
-/-- Substituting the mean length in the exponential underestimates (or equals) the empirical
-marginal. This is Jensen's inequality, not the fixed-tree formula of the source. -/
+/-- For any real `μ` and nonempty finite batch of real lengths `T k`, the exponential of
+`-(μ * mean length)` is at most the mean of `exp (-(μ * T k))` (Jensen's inequality). -/
 theorem exp_mean_le_meanNoMutation {z : ℕ} (μ : ℝ) (T : Fin (z + 1) → ℝ) :
     Real.exp (-(μ * 𝔼 k, T k)) ≤ meanNoMutation μ T := by
   let w := (Fintype.card (Fin (z + 1)) : ℝ)⁻¹
@@ -153,15 +166,18 @@ theorem exp_mean_le_meanNoMutation {z : ℕ} (μ : ℝ) (T : Fin (z + 1) → ℝ
   simpa only [meanNoMutation, Fintype.expect_eq_sum_div_card, smul_eq_mul, ← mul_sum,
     sum_neg_distrib, div_eq_inv_mul, w, mul_neg, mul_left_comm _ μ] using h
 
-/-- Working SFS cell masses: `none` is monomorphic, and `some i` receives the remaining mass
-in proportion to its pooled compatible branch length. -/
+/-- Real-valued cell weights: the monomorphic cell `none` has weight `q`; segregating cell
+`some i` has weight `(1 - q) * pooledFraction t i`. Nonnegative class lengths, positive pooled
+total length and `0 ≤ q ≤ 1` give a probability distribution on cells. At zero pooled total
+length every segregating weight vanishes, so normalization then requires `q = 1`, as in the
+Poisson no-mutation model for trees of zero length. -/
 def cellMass {ι : Type*} [Fintype ι] {z : ℕ} (q : ℝ) (t : Fin (z + 1) → ι → ℝ) :
     Option ι → ℝ
   | none => q
   | some i => (1 - q) * pooledFraction t i
 
-/-- Biological lengths and a monomorphic probability between zero and one give nonnegative
-working cell masses, even when the pooled length vanishes. -/
+/-- If every class length is nonnegative and `0 ≤ q ≤ 1`, every cell weight is nonnegative,
+including when the pooled total length is zero. -/
 theorem cellMass_nonneg {ι : Type*} [Fintype ι] {z : ℕ} {t : Fin (z + 1) → ι → ℝ}
     (ht : ∀ k i, 0 ≤ t k i) {q : ℝ} (hq : q ∈ Set.Icc 0 1) (a : Option ι) :
     0 ≤ cellMass q t a := by
@@ -169,8 +185,8 @@ theorem cellMass_nonneg {ι : Type*} [Fintype ι] {z : ℕ} {t : Fin (z + 1) →
   | none => exact hq.1
   | some i => exact mul_nonneg (sub_nonneg.mpr hq.2) (pooledFraction_nonneg ht i)
 
-/-- The monomorphic cell and the segregating cells exhaust the mass when the pooled length
-is positive. This normalization does not use a joint law for sites. -/
+/-- If the pooled total length is positive, the monomorphic and segregating weights sum to one
+for any real `q`. The identity does not require the weights to be nonnegative. -/
 theorem sum_cellMass {ι : Type*} [Fintype ι] {z : ℕ} (q : ℝ) (t : Fin (z + 1) → ι → ℝ)
     (hT : 0 < ∑ k, treeLength (t k)) : (∑ a, cellMass q t a) = 1 := by
   rw [Fintype.sum_option]
@@ -184,9 +200,9 @@ private theorem hasDerivAt_meanNoMutation_zero {z : ℕ} (T : Fin (z + 1) → �
   simpa only [meanNoMutation, Fintype.expect_eq_sum_div_card, ← neg_div, sum_neg_distrib] using
     (HasDerivAt.fun_sum (u := univ) (fun k _ => h k)).div_const (Fintype.card (Fin (z + 1)) : ℝ)
 
-/-- First-order meaning of the working allocation: at zero mutation rate the slope of the
-class-`i` mass is the empirical mean length of branches compatible with `i`. This is an
-exact derivative of the model, not a finite-rate law for class assignments. -/
+/-- If the pooled total length is positive and the monomorphic weight at rate `μ` is the mean
+of `exp (-(μ * T k))` over the trees of total lengths `T k`, the derivative at `μ = 0` of the
+working segregating weight for class `i` is the empirical mean of its lengths `t k i`. -/
 theorem hasDerivAt_cellMass_zero {ι : Type*} [Fintype ι] {z : ℕ} (t : Fin (z + 1) → ι → ℝ)
     (hT : 0 < ∑ k, treeLength (t k)) (i : ι) :
     HasDerivAt (fun μ => cellMass (meanNoMutation μ (fun k => treeLength (t k))) t (some i))
@@ -198,15 +214,18 @@ theorem hasDerivAt_cellMass_zero {ι : Type*} [Fintype ι] {z : ℕ} (t : Fin (z
   · simp only [neg_neg, pooledFraction, Fintype.expect_eq_sum_div_card]
     field_simp [hT.ne']
 
-/-- Composite likelihood kernel of observed counts (up to a count-only coefficient).
-The `none` count is the number of monomorphic sites; hence no truncated subtraction can
-silently turn inconsistent `L < S` counts into valid data. -/
+/-- Product of real cell weights raised to their observed counts; `m none` directly records
+the monomorphic count. For nonnegative class lengths, positive pooled total length and
+`0 ≤ q ≤ 1`, this is a composite likelihood up to a count-only coefficient. At zero pooled
+total length the segregating weights vanish and the cell weights are normalized only at
+`q = 1`, the Poisson no-mutation value for trees of zero length. -/
 def compositeLikelihood {ι : Type*} [Fintype ι] {z : ℕ} (q : ℝ) (t : Fin (z + 1) → ι → ℝ)
     (m : Option ι → ℕ) : ℝ := ∏ a, cellMass q t a ^ m a
 
-/-- Equations (3)–(4): factoring the product over cells separates the monomorphic count
-`L - S` (recorded as `m none`) and the total segregating count `S` from the conditional
-spectrum. The same identity applies to a finite subtype of segregating joint count pairs. -/
+/-- Algebraic factorization underlying equations (3)–(4): for real `q` and class entries,
+the count product equals `q` to the monomorphic count times `1 - q` to the total segregating
+count times the product of the pooled class ratios raised to their respective counts. The
+identity is over any finite class set and does not require the weights to be probabilities. -/
 theorem compositeLikelihood_factorization {ι : Type*} [Fintype ι] {z : ℕ} (q : ℝ)
     (t : Fin (z + 1) → ι → ℝ) (m : Option ι → ℕ) :
     compositeLikelihood q t m = q ^ m none * (1 - q) ^ (∑ i, m (some i)) *
