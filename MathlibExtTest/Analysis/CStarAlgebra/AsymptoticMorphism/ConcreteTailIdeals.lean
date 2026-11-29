@@ -53,7 +53,8 @@ private def cutoff : AsymptoticTime →ᵇ ℂ :=
     2 (fun t => by
       rw [Complex.norm_real, Real.norm_of_nonneg (le_max_right _ _)]
       apply max_le
-      · linarith [t.property]
+      · have ht : (1 : ℝ) ≤ (t : ℝ) := t.property
+        linarith [ht]
       · norm_num)
 
 private theorem cutoff_one : cutoff ⟨1, le_rfl⟩ = 2 := by
@@ -64,8 +65,9 @@ private theorem cutoff_mem : cutoff ∈ tailIdeal 3 ℂ := by
   apply (mem_tailIdeal_iff 3 cutoff).2
   intro t ht
   change ((max (3 - (t : ℝ)) 0 : ℝ) : ℂ) = 0
-  rw [max_eq_right (sub_nonpos.mpr ht)]
-  norm_num
+  have hm : max (3 - (t : ℝ)) 0 = (0 : ℝ) :=
+    max_eq_right (sub_nonpos.mpr ht)
+  exact congrArg (fun r : ℝ => (r : ℂ)) hm
 
 example : ‖cutoff ⟨1, le_rfl⟩‖ = 2 := by
   rw [cutoff_one]
