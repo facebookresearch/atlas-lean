@@ -14,12 +14,13 @@ public import Mathlib.Geometry.Manifold.ChartedSpace
 /-!
 # Pluriharmonic functions on a compact connected complex manifold are constant
 
-Let `M` be a compact connected topological space charted on a complex normed space `E`, as a
-complex manifold is, and let `f : M → ℝ` be of class `C²` in the charts. In a chart, the Levi form
-of `f` at `y` in the direction `v` is `D²f(y)(v, v) + D²f(y)(i v, i v)`, which is
-`4 ∑_{j,k} ∂²f/∂z_j∂z̄_k (y) v_j v̄_k`; it vanishes for every `v` exactly when the Hermitian form
-`(∂²f/∂z_j∂z̄_k (y))` does, that is, when `∂∂̄f = 0` (equivalently `dd^c f = 0`) at `y`. If it
-vanishes at every point of every chart, then `f` is constant.
+Let `M` be a compact connected topological space charted on a complex normed space `E` (for
+instance a compact connected complex manifold, with the charts of a holomorphic atlas), and let
+`f : M → ℝ` be of class `C²` in the preferred charts. In a chart, the Levi form of `f` at `y` in
+the direction `v` is `D²f(y)(v, v) + D²f(y)(i v, i v)`. In finite-dimensional complex coordinates
+`z_1, …, z_n` it is `4 ∑_{j,k} ∂²f/∂z_j∂z̄_k (y) v_j v̄_k`, so it vanishes for every `v` exactly
+when the Hermitian form `(∂²f/∂z_j∂z̄_k (y))` does, that is, when `∂∂̄f = 0` (equivalently
+`dd^c f = 0`) at `y`. If it vanishes at every point of every preferred chart, then `f` is constant.
 
 Proof: `f` attains its maximum `m` on the compact space `M`, and the set where `f = m` is closed
 and, by the strong maximum principle for planar harmonic functions applied on complex lines
@@ -29,8 +30,9 @@ it is harmonic.
 
 ## Main results
 
-* `harmonicOnNhd_comp_line`: a `C²` function with vanishing Levi form on an open subset `U` of a
-  complex normed space is harmonic on every complex line, `{t | y + t v ∈ U}`.
+* `InnerProductSpace.harmonicOnNhd_comp_line_of_pluriharmonic`: a `C²` function with vanishing
+  Levi form on an open subset `U` of a complex normed space is harmonic on every complex line,
+  `{t | y + t v ∈ U}`.
 * `ChartedSpace.exists_eq_const_of_pluriharmonic`: a function with vanishing Levi form in the
   charts of a compact connected space charted on a complex normed space is constant.
 
@@ -58,8 +60,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 Then for all `y, v ∈ E` the function `t ↦ F (y + t v)` is harmonic on the open set
 `{t ∈ ℂ | y + t v ∈ U}`: its Laplacian at `t` is the Levi form of `F` at `y + t v` in the
 direction `v`. -/
-theorem harmonicOnNhd_comp_line {F : E → ℝ} {U : Set E} (hU : IsOpen U)
-    (hF : ContDiffOn ℝ 2 F U)
+theorem InnerProductSpace.harmonicOnNhd_comp_line_of_pluriharmonic {F : E → ℝ} {U : Set E}
+    (hU : IsOpen U) (hF : ContDiffOn ℝ 2 F U)
     (hlevi : ∀ y ∈ U, ∀ v : E,
       iteratedFDeriv ℝ 2 F y ![v, v] + iteratedFDeriv ℝ 2 F y ![Complex.I • v, Complex.I • v] = 0)
     (y v : E) : HarmonicOnNhd (fun t : ℂ => F (y + t • v)) {t : ℂ | y + t • v ∈ U} := by
@@ -102,9 +104,9 @@ namespace ChartedSpace
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
-/-- A function of class `C²` in the charts of a space charted on a complex normed space is
-continuous. -/
-theorem continuous_of_contDiffOn_chart {f : M → ℝ}
+/-- A real-valued function of class `C²` in the preferred charts of a space charted on a complex
+normed space is continuous. -/
+private theorem continuous_of_contDiffOn_chart {f : M → ℝ}
     (hf : ∀ x : M, ContDiffOn ℝ 2 (f ∘ (chartAt E x).symm) (chartAt E x).target) :
     Continuous f := by
   refine continuous_iff_continuousAt.2 fun x => ?_
@@ -117,11 +119,15 @@ theorem continuous_of_contDiffOn_chart {f : M → ℝ}
   simp [(chartAt E x).left_inv hz]
 
 /-- **Pluriharmonic functions on a compact connected complex manifold are constant.** Let `M` be
-a compact connected space charted on a complex normed space `E` (a compact connected complex
-manifold, whose charts are those of a holomorphic atlas), and let `f : M → ℝ` be of class `C²` in
-the charts (for instance smooth) with `∂∂̄f = 0`: in each chart `φ = chartAt E x`, the Levi form
-`D²(f ∘ φ⁻¹)(y)(v, v) + D²(f ∘ φ⁻¹)(y)(i v, i v)` vanishes for every `y` in the chart's target and
-every `v ∈ E`. Then `f` is constant.
+a compact connected topological space charted on a complex normed space `E`, and let `f : M → ℝ`
+be such that, in every preferred chart `φ = chartAt E x`, the function `F = f ∘ φ⁻¹` is of class
+`C²` on the target of `φ` and its Hessian sum vanishes there:
+`D²F(y)(v, v) + D²F(y)(i v, i v) = 0` for every `y` in the target of `φ` and every `v ∈ E`.
+Then `f` is constant.
+
+This applies for instance to a compact connected complex manifold, with the charts of a
+holomorphic atlas, where this condition is `∂∂̄f = 0`; compatibility of the charts is not used,
+and only the charts `chartAt E x` enter.
 
 This is the lemma used in the proof of Proposition 2.1 of L. Moret-Bailly, *Pinceaux de variétés
 abéliennes*, Astérisque 129 (1985), Chapitre II, p. 49 ("`f` est harmonique, donc `f = 1`"); the
@@ -155,8 +161,8 @@ theorem exists_eq_const_of_pluriharmonic [CompactSpace M] [ConnectedSpace M] {f 
       have hDc : IsPreconnected D :=
         ((convex_ball (0 : E) r).linear_preimage (L.toLinearMap.restrictScalars ℝ)).isPreconnected
       have hharm : HarmonicOnNhd (fun t : ℂ => (f ∘ φ.symm) (φ p + t • v)) D :=
-        fun t ht => harmonicOnNhd_comp_line φ.open_target (hf p) (hlevi p) (φ p) v t
-          (hrU ((hmemD t).1 ht))
+        fun t ht => harmonicOnNhd_comp_line_of_pluriharmonic φ.open_target (hf p) (hlevi p)
+          (φ p) v t (hrU ((hmemD t).1 ht))
       have h0 : (0 : ℂ) ∈ D := (hmemD 0).2 (by rw [zero_smul, add_zero]; exact mem_ball_self hr)
       have hval0 : (fun t : ℂ => (f ∘ φ.symm) (φ p + t • v)) 0 = f x₀ := by
         simp only [Function.comp_apply, zero_smul, add_zero]
