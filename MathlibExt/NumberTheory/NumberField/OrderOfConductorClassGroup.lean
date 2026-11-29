@@ -30,8 +30,8 @@ Let `K` be a number field with `[K : ℚ] ≥ 2`, `𝒪_K` its ring of integers,
   \to \mathrm{Cl}(O) \to \mathrm{Cl}(\mathcal{O}_K) \to 1$$
   is exact;
 * `NumberField.classGroup_orderOfConductor_exact_of_units`: when every unit of `𝒪_K` is `±1`
-  (for a quadratic field: `K` imaginary quadratic and different from `ℚ(i)` and `ℚ(√−3)`), the
-  kernel is the image of `(ℤ/nℤ)ˣ` alone, and the sequence
+  (by Dirichlet's unit theorem, exactly the imaginary quadratic fields other than `ℚ(i)` and
+  `ℚ(√−3)`), the kernel is the image of `(ℤ/nℤ)ˣ` alone, and the sequence
   $$1 \to (\mathcal{O}_K/n\mathcal{O}_K)^\times / (\mathbb{Z}/n\mathbb{Z})^\times \to \mathrm{Cl}(O)
   \to \mathrm{Cl}(\mathcal{O}_K) \to 1$$
   is exact.
@@ -49,7 +49,7 @@ These are the case `𝔠 = n𝒪_K` of Conrad's exact sequence for an order
   (Durham, 1989), London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256:
   §1, p. 235 ("For simplicity, we assume that `D ≠ 3, 4`, so the integers `O` of `K` have unit
   group `O* = (±1)`"), and §3, p. 238, the field diagram with `(𝒪_K/n𝒪_K)ˣ/(ℤ/nℤ)ˣ` and
-  `Pic(𝒪_n)` (described; its labels do not extract), for
+  `Pic(𝒪_n)`, for
   `NumberField.classGroup_orderOfConductor_exact_of_units`.
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, AMS, 2004, author's version, Chapter 3, Exercise 1, p. 42 (cited as stated):
@@ -61,8 +61,6 @@ These are the case `𝔠 = n𝒪_K` of Conrad's exact sequence for an order
 @[expose] public section
 
 namespace NumberField
-
-open scoped nonZeroDivisors
 
 variable {K : Type*} [Field K]
 
@@ -180,9 +178,9 @@ theorem classGroup_orderOfConductor_exact (hK : 2 ≤ Module.finrank ℚ K) (n :
     simpa using hy⟩
 
 /-- **The class group of the order of conductor `n`, when `𝒪_Kˣ = {±1}`.** Let `K` be a
-number field with `[K : ℚ] ≥ 2` whose ring of integers `𝒪_K` has only the units `±1` (for a
-quadratic field: `K` imaginary quadratic and different from `ℚ(i)` and `ℚ(√−3)`), let `n ≥ 1` and
-`O = ℤ + n𝒪_K`. Then `Cl(O) → Cl(𝒪_K)` is surjective, its kernel is the image of
+number field with `[K : ℚ] ≥ 2` whose ring of integers `𝒪_K` has only the units `±1` (by
+Dirichlet's unit theorem, exactly the imaginary quadratic fields other than `ℚ(i)` and `ℚ(√−3)`),
+let `n ≥ 1` and `O = ℤ + n𝒪_K`. Then `Cl(O) → Cl(𝒪_K)` is surjective, its kernel is the image of
 `NumberField.classGroupResidueHom : (𝒪_K/n𝒪_K)ˣ → Cl(O)`, `α mod n ↦ [α𝒪_K ∩ O]`, and the kernel
 of `classGroupResidueHom` is the image of `(ℤ/nℤ)ˣ` (under `NumberField.intQuotientMapSpanNat`).
 So `1 → (𝒪_K/n𝒪_K)ˣ / (ℤ/nℤ)ˣ → Cl(O) → Cl(𝒪_K) → 1` is exact. -/
