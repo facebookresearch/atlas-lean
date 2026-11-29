@@ -111,7 +111,8 @@ theorem hilbertSum_toLinearMap (phi : ∀ i, Canonical A (H i →L[ℂ] H i))
     letI : StarOrderedRing (lp H 2 →L[ℂ] lp H 2) := CStarAlgebra.spectralOrderedRing _
     (hilbertSum phi hBound).toLinearMap = hilbertSumLinearMap phi hBound := rfl
 
-/-- The original Hilbert-sum CP map is contractive at every source element. -/
+/-- If the coordinate maps satisfy `∀ i a, ‖phi i a‖ ≤ ‖a‖` (the hypothesis `hBound`), then the
+original Hilbert-sum CP map is contractive at every source element. -/
 theorem norm_hilbertSum_apply_le (phi : ∀ i, Canonical A (H i →L[ℂ] H i))
     (hBound : ∀ i a, ‖phi i a‖ ≤ ‖a‖) (a : A) :
     ‖hilbertSum phi hBound a‖ ≤ ‖a‖ :=
