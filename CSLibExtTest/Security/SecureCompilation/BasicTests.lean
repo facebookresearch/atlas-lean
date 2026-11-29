@@ -48,6 +48,26 @@ example : ¬ (Prefix.open [true, false] : ToyPrefix).IsPrefixOf (.infinite fun _
   have hm := Prefix.open_isPrefixOf_infinite_iff.mp h ⟨1, by decide⟩
   cases hm
 
+-- A nonconstant stream distinguishes index zero and the order of the first two events.
+private def firstTrue : Nat → Bool
+  | 0 => true
+  | _ + 1 => false
+
+example : (Prefix.open [true, false] : ToyPrefix).IsPrefixOf (.infinite firstTrue) := by
+  apply Prefix.open_isPrefixOf_infinite_iff.mpr
+  intro i
+  cases i using Fin.cases with
+  | zero => rfl
+  | succ i =>
+    cases i using Fin.cases with
+    | zero => rfl
+    | succ i => exact Fin.elim0 i
+
+example : ¬ (Prefix.open [false, true] : ToyPrefix).IsPrefixOf (.infinite firstTrue) := by
+  intro h
+  have hm := Prefix.open_isPrefixOf_infinite_iff.mp h ⟨0, by decide⟩
+  cases hm
+
 example : (Prefix.open [false] : ToyPrefix).IsPrefixOf (.terminated [false, true] false) :=
   Prefix.open_isPrefixOf_terminated_iff.mpr ⟨[true], rfl⟩
 
