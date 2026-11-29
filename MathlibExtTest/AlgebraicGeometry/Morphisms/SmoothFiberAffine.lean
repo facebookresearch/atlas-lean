@@ -18,8 +18,8 @@ namespace SmoothFiberAffineTest
 
 #check @AlgebraicGeometry.Spec.mem_smoothLocus_of_mem_smoothLocus_fiber
 
-/-- The morphism of affine schemes of a ring map of finite presentation is locally of finite
-presentation, so its smooth locus and those of its fibres are defined. -/
+/-- The fibres of the morphism of affine schemes of a ring map of finite presentation are locally
+of finite presentation, so their smooth loci are defined. -/
 example (R S : Type) [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S]
     (y : Spec (CommRingCat.of R)) :
     LocallyOfFinitePresentation
