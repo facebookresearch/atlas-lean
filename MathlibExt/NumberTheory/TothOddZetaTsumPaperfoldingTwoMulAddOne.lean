@@ -17,7 +17,7 @@ import Mathlib.NumberTheory.Bernoulli
 import Mathlib.NumberTheory.BernoulliPolynomials
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import MathlibExt.Analysis.Asymptotics.CatalanAsymptoticExpansion
+import MathlibExt.NumberTheory.TothOddZeta
 
 /-!
 # A paperfolding Dirichlet series at odd integers
@@ -28,39 +28,20 @@ greater than one in terms of an even-index Euler number and a power of π.
 Source: László Tóth, *Evaluating ζ(s) at Odd Positive Integers Using Automatic Dirichlet
 Series*, Journal of Integer Sequences 28 (2025), Article 25.4.4, Lemma 5 (`jis-2025-25.4.4-lem-5`);
 `bₙ` read from arXiv:2508.04151v1.
+
+The private helpers `term`, `progression`, `summable_progression`, `sine_sum` and
+`odd_difference` below are copies of the private helpers of the same names in
+`MathlibExt/NumberTheory/TothOddZeta.lean` (Tóth, Corollary 7 there); they are private in that
+module and so cannot be imported.
 -/
 
 namespace MetaMathlibExt
 
 open MathlibExt.Analysis.Ramanujan.Part1Ch5.Entry10bEuleriansymmetry
-open MathlibExt.Combinatorics.ReducedComplexitiesWanted (paperfoldingSeq)
+open MathlibExt.Combinatorics.ReducedComplexitiesWanted
+  (paperfoldingSeq paperfoldingSeq_even paperfoldingSeq_odd)
 
 namespace tsum_paperfolding_two_mul_add_one
-
--- Extend the even-index sequence by zero at odd indices.
-private lemma bernoulli_quarter (k : ℕ) :
-    (Polynomial.bernoulli (2 * k + 1)).eval (1 / 4) =
-      -(2 * k + 1 : ℚ) * chapter5EulerEven k / 4 ^ (2 * k + 1) := by
-  let E (n : ℕ) := if n % 2 = 0 then chapter5EulerEven (n / 2) else 0
-  have hE (n : ℕ) (hn : 0 < n) :
-      ∑ j ∈ Finset.range (n / 2 + 1), (n.choose (2 * j) : ℤ) * E (n - 2 * j) = 0 := by
-    by_cases he : n % 2 = 0
-    · obtain ⟨m, rfl⟩ := even_iff_two_dvd.mp (Nat.even_iff.mpr he)
-      rw [Nat.mul_div_cancel_left _ (by decide : 0 < 2), ← Finset.sum_range_reflect]
-      convert (chapter5EulerEven_recurrence m).trans (ite_eq_right (by omega)) using 1
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hjm : j ≤ m := Finset.mem_range_succ_iff.mp hj
-      rw [show m + 1 - 1 - j = m - j by omega,
-        show 2 * (m - j) = 2 * m - 2 * j by omega,
-        Nat.choose_symm (by omega), show 2 * m - (2 * m - 2 * j) = 2 * j by omega]
-      simp [E]
-    · apply Finset.sum_eq_zero
-      intro j hj
-      have hjn : j < n / 2 + 1 := Finset.mem_range.mp hj
-      simp [E, show (n - 2 * j) % 2 ≠ 0 by omega]
-  simpa [E] using EulerNumbers.bernoulli_eval_quarter_of_recurrence E
-    ⟨by simp [E, chapter5EulerEven_zero], hE⟩ k
 
 private noncomputable def term (s n : ℕ) : ℝ := 1 / (n : ℝ) ^ s
 
@@ -111,7 +92,7 @@ private lemma odd_difference (k : ℕ) (hk : 1 ≤ k) :
       -(s : ℝ) * (chapter5EulerEven k : ℝ) / (4 : ℝ) ^ s := by
     change (Polynomial.map (algebraMap ℚ ℝ) _).eval _ = _
     rw [show (1 / 4 : ℝ) = (algebraMap ℚ ℝ) (1 / 4 : ℚ) by norm_num,
-      Polynomial.eval_map_apply, bernoulli_quarter]
+      Polynomial.eval_map_apply, bernoulli_eval_quarter_eq_chapter5EulerEven]
     simp [s]
   have h := (sine_sum hs).unique
     (hasSum_one_div_nat_pow_mul_sin (k := k) (by omega)
@@ -129,26 +110,6 @@ private lemma odd_difference (k : ℕ) (hk : 1 ≤ k) :
   dsimp only [s]
   rw [Nat.factorial_succ, Nat.cast_mul]
   field_simp
-
-private theorem paperfoldingSeq_even (j : ℕ) :
-    paperfoldingSeq (2 * j) = decide (j % 2 = 1) := by
-  have h : (2 * j + 1).factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_remainder j (by decide)
-  rw [Bool.eq_iff_iff]
-  simp only [paperfoldingSeq, h, pow_zero, Nat.div_one, decide_eq_true_eq]
-  omega
-
-private theorem paperfoldingSeq_odd (j : ℕ) :
-    paperfoldingSeq (2 * j + 1) = paperfoldingSeq j := by
-  have hj1 : j + 1 ≠ 0 := by omega
-  have hmul : (2 * (j + 1)).factorization 2 = (j + 1).factorization 2 + 1 := by
-    rw [Nat.factorization_mul (by norm_num) hj1, Finsupp.add_apply,
-      Nat.Prime.factorization_self Nat.prime_two]
-    omega
-  have h2j : 2 * j + 1 + 1 = 2 * (j + 1) := by ring
-  simp only [paperfoldingSeq, h2j, hmul, pow_add, pow_one]
-  rw [show (2 : ℕ) ^ (j + 1).factorization 2 * 2 = 2 * 2 ^ (j + 1).factorization 2 by ring,
-    Nat.mul_div_mul_left _ _ (by positivity)]
 
 private noncomputable def pfterm (s n : ℕ) : ℝ :=
   (2 * ((paperfoldingSeq n).toNat : ℝ) - 1) / ((n + 1 : ℕ) : ℝ) ^ s
