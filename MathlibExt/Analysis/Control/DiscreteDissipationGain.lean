@@ -277,9 +277,10 @@ satisfying the storage LMI, the finite-horizon bound keeps both endpoint storage
 From zero state this gives finite-horizon gain, square summability, and the Hilbert norm
 bound. For the scalar filter with pole `1/2`, the displayed block matrix is nonpositive,
 `2` is the supremum of the finite-energy gain ratios, and its transfer modulus attains
-its unit-circle maximum at `1`. -/
+its unit-circle maximum at `1`. The bundled statement uses finite coordinate types in `Type`,
+including `Fin d` for every dimension `d`. The component lemmas allow arbitrary universes. -/
 public theorem discrete_time_dissipation_gain_certificate :
-    (∀ {n m p : Type*} [Fintype n] [Fintype m] [Fintype p] [DecidableEq m]
+    (∀ {n m p : Type} [Fintype n] [Fintype m] [Fintype p] [DecidableEq m]
         {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ} {D : Matrix p m ℝ}
         {P : Matrix n n ℝ} {γ : ℝ},
       P.PosSemidef → 0 ≤ γ → (-(dissipationMatrix A B C D P γ)).PosSemidef →
