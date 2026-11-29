@@ -34,7 +34,7 @@ private lemma outgoing_zero : K.d 1 0 = 0 := by simp [K]
 private abbrev eX := HomologicalComplex.singleObjXSelf (.down ℕ) 1 V
 private abbrev eH := ChainComplex.positiveRestrictionHomologyIso K outgoing_zero 0
 private abbrev hX := HomologicalComplex.singleObjHomologySelfIso (.down ℕ) 1 V
-private abbrev cyclePoint : T.cycles 0 := T.cycles₀Iso.inv.hom (eX.inv.hom (1 : ℤ))
+private abbrev cyclePoint : T.cycles 0 := (ChainComplex.cycles₀Iso T).inv.hom (eX.inv.hom (1 : ℤ))
 private abbrev classPoint : T.homology 0 := T.homologyπ 0 (cyclePoint)
 
 private lemma comparison_class :
@@ -44,9 +44,10 @@ private lemma comparison_class :
     Category.assoc, HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom,
     HomologicalComplex.singleObjCyclesSelfIso_hom, ← Category.assoc,
     ChainComplex.positiveRestrictionCyclesIso_i K outgoing_zero 0]
+  rfl
 
 private lemma cycle_value : eX.hom.hom (T.iCycles 0 (cyclePoint)) = (1 : ℤ) := by
-  have h := ConcreteCategory.congr_hom T.cycles₀Iso.inv_hom_id (eX.inv.hom (1 : ℤ))
+  have h := ConcreteCategory.congr_hom (ChainComplex.cycles₀Iso T).inv_hom_id (eX.inv.hom (1 : ℤ))
   change T.iCycles 0 (cyclePoint) = eX.inv.hom (1 : ℤ) at h
   exact (congrArg eX.hom.hom h).trans (ConcreteCategory.congr_hom eX.inv_hom_id (1 : ℤ))
 
@@ -58,11 +59,11 @@ example : hX.hom.hom (eH.hom.hom classPoint) = (1 : ℤ) := by
 
 example : classPoint ≠ 0 := by
   intro h
+  have hv : hX.hom.hom (eH.hom.hom classPoint) = (1 : ℤ) :=
+    (ConcreteCategory.congr_hom comparison_class cyclePoint).trans cycle_value
   have hz := congrArg (fun z => hX.hom.hom (eH.hom.hom z)) h
-  have hv := ConcreteCategory.congr_hom comparison_class cyclePoint
-  change hX.hom.hom (eH.hom.hom classPoint) = _ at hv
-  rw [cycle_value] at hv
-  rw [hv, map_zero, map_zero] at hz
-  norm_num at hz
+  have hz0 : hX.hom.hom (eH.hom.hom 0) = 0 :=
+    (congrArg hX.hom.hom eH.hom.hom.map_zero).trans hX.hom.hom.map_zero
+  exact (by decide : (1 : ℤ) ≠ 0) (hv.symm.trans (hz.trans hz0))
 
 end MathlibExtTest.PositiveRestriction
