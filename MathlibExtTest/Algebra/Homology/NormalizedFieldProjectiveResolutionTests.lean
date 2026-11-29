@@ -117,7 +117,7 @@ private lemma augmentation_unit : augmentationDetector.hom normalizedUnit = (1 :
       (((inclusionOfMooreComplexMap P.left).f 0).hom normalizedUnit)) = (1 : M)
   rw [inclusion_unit, Comonad.resolutionAugmented_hom_zero]
   have hb : (Comonad.resolutionBarObjIso G M 0).inv.hom rawUnit = rawUnit := by
-    change (𝟙 (G.obj M)).hom rawUnit = rawUnit
+    change ModuleCat.Hom.hom (𝟙 (G.obj M)) rawUnit = rawUnit
     rfl
   have hp : pointIso.hom = (𝟙 M : M ⟶ M) := by
     unfold pointIso
