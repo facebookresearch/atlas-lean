@@ -122,7 +122,9 @@ This identity uses the two coefficient actions without requiring
 them to commute or to form scalar towers over k. -/
 theorem conjugation_coefficient_corner_entry (c : (Matrix I I A)ˣ) (m : M) (i j : I) :
     letI := Coefficients.leftModule A M I
-  letI := Coefficients.rightModule A M I
+    letI := Coefficients.rightModule A M I
+    (c.inv • (op c.val • Matrix.singleLinearMap k b b m)) i j =
+      c.inv i b • (op (c.val b j) • m) := by
   let cv : Matrix I I A := c.val
   let ci : Matrix I I A := c.inv
   change (ci • (op cv • Matrix.single b b m)) i j =
@@ -166,8 +168,6 @@ theorem normalizedFrame_coefficient_corner (m : M) :
         (op (Matrix.normalizedFrameUnit μ «λ» h).val • Matrix.singleLinearMap k b b m) =
       Matrix.fromBlocks (0 : Matrix PUnit PUnit M) 0 0
         (Matrix.of (fun i j : J => «λ» i • (op (μ j) • m))) := by
-  letI := Coefficients.leftModule A M I
-  letI := Coefficients.rightModule A M I
   ext i j
   rw [conjugation_coefficient_corner_entry]
   cases i with
@@ -244,20 +244,16 @@ theorem normalizedFrame_corner_eq (x : A) :
     cases j with
     | inl j =>
       cases j
-      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
-        Matrix.fromBlocks_apply₁₁, Matrix.of_apply, ite_true]
+      simp [Matrix.singleLinearMap_apply, Matrix.single, Matrix.normalizedFrameCorner]
     | inr j =>
-      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
-        Matrix.fromBlocks_apply₁₂, Sum.inr_ne_inl, ite_false, ite_true, Matrix.zero_apply]
+      simp [Matrix.singleLinearMap_apply, Matrix.single, Matrix.normalizedFrameCorner]
   | inr i =>
     cases j with
     | inl j =>
       cases j
-      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
-        Matrix.fromBlocks_apply₂₁, Sum.inr_ne_inl, ite_false, Matrix.zero_apply]
+      simp [Matrix.singleLinearMap_apply, Matrix.single, Matrix.normalizedFrameCorner]
     | inr j =>
-      simp only [Matrix.singleLinearMap_apply, Matrix.normalizedFrameCorner,
-        Matrix.fromBlocks_apply₂₂, Sum.inr_ne_inl, ite_false, Matrix.zero_apply]
+      simp [Matrix.singleLinearMap_apply, Matrix.single, Matrix.normalizedFrameCorner]
 
 /-- For a k-algebra A, finite J and μ, λ : J → A with
 ∑ᵢ μᵢ λᵢ = 1, conjugation of E_bb(x) by the normalized-frame block
