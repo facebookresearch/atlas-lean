@@ -44,12 +44,15 @@ share their recombination endpoints, by four results, which this file proves.
   carry the same endpoint above `c` with probability `v / (2 u + v)`. With `u / 2` and
   `u / 2 + v / 2` the expected times `E[T⁺_{n:(k+1)}]` and `E[T⁺_{n:(j+1)}]`, `j < k ≤ n`, this
   is `(k - j) n / (n k + n j - 2 k j)`, which is `1` at `j = 1`, `k = n` and tends to `1` when
-  `j / k → 0`.
+  `j / k → 0`. At `k = n` the branches below `c` have length `u = 0` and carry no crossover
+  (an endpoint at distance `∞`), and the shared branch has the first crossover with probability
+  `1`.
 * **Cost of deep coalescences** (Theorem 1). If `B₀ = n` and, given `B_{j-1}`, `B_j` is binomial
   with `B_{j-1}` trials and success probability `1/2` (the size of one of the two subtrees of a
-  random halving), then `E[B_j (B_{j-1} - B_j)] = n (n - 1) 2^{-2j}`, and for each fixed `j ≥ 1`
-  this mean plus `c n` times the standard deviation, for any sequence `c = O(1)`, divided by
-  `n² 2^{-2j}`, tends to `1` as `n → ∞`: the standard deviation is `O(n^{3/2})`.
+  random halving), then `E[B_j (B_{j-1} - B_j)] = n (n - 1) 2^{-2j}`, and for a bounded depth
+  `j ≥ 1`, fixed or varying with `n` below a fixed bound, this mean plus `c n` times the standard
+  deviation, for any sequence `c = O(1)`, divided by `n² 2^{-2j}`, tends to `1` as `n → ∞`: the
+  standard deviation is `O(n^{3/2})`.
 
 Time is measured in units of `N` generations for a population of `N` haploids. This is the time
 scale of `KingmanTimes`: `M` generations for `M` gene copies, where `M = 2N'` for `N'` diploid
@@ -73,6 +76,7 @@ individuals and `M = N` here. The binomial step is written through its probabili
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Topology Finset Asymptotics
+open scoped ENNReal
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.IBDSharedEndpoints
@@ -620,32 +624,38 @@ private lemma variance_bound (n i : ℕ) :
     nlinarith
   linarith
 
--- Eq. (9), for explicit mean and variance.
-private lemma tendsto_cost {j : ℕ} (c : ℕ → ℝ) (hc : c =O[atTop] fun _ => (1 : ℝ))
-    {E V : ℕ → ℝ} (hE : ∀ n : ℕ, E n = n * (n - 1) / 2 ^ (2 * j))
-    (hV : ∀ n : ℕ, 0 ≤ V n ∧ V n ≤ 3 * (n : ℝ) ^ 3) :
-    Tendsto (fun n : ℕ => (E n + c n * √(V n)) / ((n : ℝ) ^ 2 / 2 ^ (2 * j))) atTop (𝓝 1) := by
-  set a : ℝ := 2 ^ (2 * j) with ha
-  have ha0 : 0 < a := by positivity
-  set g : ℕ → ℝ := fun n => √(V n) / ((n : ℝ) ^ 2 / a) with hg
-  have hgle : ∀ n : ℕ, 1 ≤ n → g n ≤ √(3 * a ^ 2 / n) := by
-    intro n hn
+-- Eq. (9), for explicit mean and variance and a depth `j n ≤ J`.
+private lemma tendsto_cost {J : ℕ} {j : ℕ → ℕ} (hj : ∀ᶠ n in atTop, j n ≤ J) (c : ℕ → ℝ)
+    (hc : c =O[atTop] fun _ => (1 : ℝ)) {E V : ℕ → ℝ}
+    (hE : ∀ᶠ n in atTop, E n = n * (n - 1) / 2 ^ (2 * j n))
+    (hV : ∀ᶠ n in atTop, 0 ≤ V n ∧ V n ≤ 3 * (n : ℝ) ^ 3) :
+    Tendsto (fun n : ℕ => (E n + c n * √(V n)) / ((n : ℝ) ^ 2 / 2 ^ (2 * j n))) atTop
+      (𝓝 1) := by
+  set a : ℝ := 2 ^ (2 * J) with ha
+  set g : ℕ → ℝ := fun n => √(V n) / ((n : ℝ) ^ 2 / 2 ^ (2 * j n)) with hg
+  have hgle : ∀ᶠ n in atTop, g n ≤ √(3 * a ^ 2 / n) := by
+    filter_upwards [eventually_ge_atTop 1, hj, hV] with n hn hjn hVn
     have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    have hb0 : (0 : ℝ) < 2 ^ (2 * j n) := by positivity
+    have hb : (2 : ℝ) ^ (2 * j n) ≤ a := pow_le_pow_right₀ (by norm_num) (by omega)
+    have hb2 : ((2 : ℝ) ^ (2 * j n)) ^ 2 ≤ a ^ 2 := pow_le_pow_left₀ hb0.le hb 2
     refine Real.le_sqrt_of_sq_le ?_
-    rw [hg, div_pow, Real.sq_sqrt (hV n).1, div_le_div_iff₀ (by positivity) (by positivity)]
-    have := (hV n).2
-    have hpow : ((n : ℝ) ^ 2 / a) ^ 2 = (n : ℝ) ^ 4 / a ^ 2 := by ring
-    rw [hpow]
-    field_simp
-    nlinarith
+    have e : g n ^ 2 = V n * ((2 : ℝ) ^ (2 * j n)) ^ 2 / (n : ℝ) ^ 4 := by
+      rw [hg, div_pow, Real.sq_sqrt hVn.1]
+      field_simp
+    rw [e]
+    calc V n * ((2 : ℝ) ^ (2 * j n)) ^ 2 / (n : ℝ) ^ 4
+        ≤ 3 * (n : ℝ) ^ 3 * a ^ 2 / (n : ℝ) ^ 4 :=
+          div_le_div_of_nonneg_right (mul_le_mul hVn.2 hb2 (by positivity) (by positivity))
+            (by positivity)
+      _ = 3 * a ^ 2 / n := by
+          field_simp
   have hgt : Tendsto g atTop (𝓝 0) := by
     have hup : Tendsto (fun n : ℕ => √(3 * a ^ 2 / n)) atTop (𝓝 0) := by
       have := (Real.continuous_sqrt.tendsto 0).comp
         (tendsto_const_div_atTop_nhds_zero_nat (3 * a ^ 2))
       simpa only [Function.comp_def, Real.sqrt_zero] using this
-    refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_ hup
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    exact hgle n hn
+    exact squeeze_zero' (Eventually.of_forall fun n => by positivity) hgle hup
   have hcg : Tendsto (fun n => c n * g n) atTop (𝓝 0) :=
     (hc.mul (isBigO_refl g atTop)).trans_tendsto (by simpa using hgt)
   have hmain : Tendsto (fun n : ℕ => 1 - 1 / (n : ℝ) + c n * g n) atTop (𝓝 1) := by
@@ -653,9 +663,9 @@ private lemma tendsto_cost {j : ℕ} (c : ℕ → ℝ) (hc : c =O[atTop] fun _ =
       (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ))).add hcg
     simpa using this
   refine hmain.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
+  filter_upwards [eventually_ge_atTop 1, hE] with n hn hEn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [hE n, hg]
+  rw [hEn, hg]
   field_simp
 
 end Halving
@@ -683,17 +693,20 @@ generations for a population of `N` haploids. The statement has four parts.
    sample of `n` and `1 ≤ j < k ≤ n`, if `u / 2 = E[T⁺_{n:(k+1)}]` and
    `v / 2 = E[T⁺_{n:(j+1)}] - E[T⁺_{n:(k+1)}]`, then
    `v / (2 u + v) = (1 - j/k) / (1 + j/k - 2j/n) = (k - j) n / (n k + n j - 2 k j)`; `u = 0`
-   when `k = n`, and the ratio is `1` when `j = 1` and `k = n`. Along any filter, if
-   `1 ≤ j < k ≤ n` and `j / k → 0`, then `(k - j) n / (n k + n j - 2 k j) → 1`.
+   when `k = n`, and the ratio is `1` when `j = 1` and `k = n`. When `u = 0`, as at `k = n`,
+   the branches below `c` have length zero and carry no crossover: as extended distances in
+   `[0, ∞]`, `R_{a,c} = R_{b,c} = ∞` almost surely, and then
+   `min(R_{a,c}, R_{b,c}, R_{c,e}) = R_{c,e}` with probability `1`, whatever `R_{c,e}`. Along any
+   filter, if `1 ≤ j < k ≤ n` and `j / k → 0`, then `(k - j) n / (n k + n j - 2 k j) → 1`.
 4. **Cost of deep coalescences.** Let the sizes `B i` be measurable, `B 0 = n` almost surely and,
    for every `i` and all `m, k`,
    `P(B i = m, B (i + 1) = k) = P(B i = m) C(m, k) 2^{-m}`: given `B i = m`, `B (i + 1)` is
    binomial with `m` trials and success probability `1/2`. Then for every `j ≥ 1`,
-   `E[B j (B (j - 1) - B j)] = n (n - 1) 2^{-2j}`. If such sizes are given for every `n` (on
-   probability spaces that may depend on `n`), then for every fixed `j ≥ 1` and every sequence
-   `c n` that is bounded for large `n` (`c = O(1)`),
-   `(E[B j (B (j - 1) - B j)] + c n · Var[B j (B (j - 1) - B j)]^{1/2}) / (n² 2^{-2j}) → 1`
-   as `n → ∞`. -/
+   `E[B j (B (j - 1) - B j)] = n (n - 1) 2^{-2j}`. If such sizes `B_n` are given for every `n`
+   (on probability spaces that may depend on `n`), then for every bounded depth, a sequence
+   `j n` with `1 ≤ j n ≤ J` for all large `n` and a fixed `J`, and every sequence `c n` that is
+   bounded for large `n` (`c = O(1)`), with `X_n = B_n (j n) (B_n (j n - 1) - B_n (j n))`,
+   `(E[X_n] + c n · Var[X_n]^{1/2}) / (n² 2^{-2 j n}) → 1` as `n → ∞`. -/
 theorem shared_recombination_endpoints :
     (∀ {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (N t : ℝ)
         (m : ℕ) (D E : Fin m → Ω → ℝ), 0 < m → (m : ℝ) = N * t →
@@ -713,6 +726,9 @@ theorem shared_recombination_endpoints :
         HasLaw Rac (expMeasure u) μ → HasLaw Rbc (expMeasure u) μ →
         HasLaw Rce (expMeasure v) μ → iIndepFun ![Rac, Rbc, Rce] μ →
           μ.real {ω | min (min (Rac ω) (Rbc ω)) (Rce ω) = Rce ω} = v / (2 * u + v)) ∧
+    (∀ {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+        (Rac Rbc Rce : Ω → ℝ≥0∞), (∀ᵐ ω ∂μ, Rac ω = ∞) → (∀ᵐ ω ∂μ, Rbc ω = ∞) →
+          μ.real {ω | min (min (Rac ω) (Rbc ω)) (Rce ω) = Rce ω} = 1) ∧
     (∀ {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω) (n : ℕ) (K : KingmanTimes μ n)
         (j k : ℕ) (u v : ℝ), 1 ≤ j → j < k → k ≤ n →
         u / 2 = ∫ ω, ∑ l ∈ Icc (k + 1) n, K.T l ω ∂μ →
@@ -735,12 +751,13 @@ theorem shared_recombination_endpoints :
         (∀ n i, Measurable (B n i)) → (∀ n, ∀ᵐ ω ∂μ n, B n 0 ω = n) →
         (∀ n i m k, (μ n).real {ω | B n i ω = m ∧ B n (i + 1) ω = k} =
           (μ n).real {ω | B n i ω = m} * ((m.choose k : ℝ) / 2 ^ m)) →
-        ∀ j, 1 ≤ j → ∀ c : ℕ → ℝ, c =O[atTop] (fun _ => (1 : ℝ)) →
+        ∀ (J : ℕ) (j : ℕ → ℕ), (∀ᶠ n in atTop, 1 ≤ j n ∧ j n ≤ J) →
+        ∀ c : ℕ → ℝ, c =O[atTop] (fun _ => (1 : ℝ)) →
           Tendsto (fun n : ℕ =>
-            (∫ ω, (B n j ω : ℝ) * ((B n (j - 1) ω : ℝ) - B n j ω) ∂μ n +
-              c n * √(Var[fun ω => (B n j ω : ℝ) * ((B n (j - 1) ω : ℝ) - B n j ω); μ n])) /
-              ((n : ℝ) ^ 2 / 2 ^ (2 * j))) atTop (𝓝 1)) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+            (∫ ω, (B n (j n) ω : ℝ) * ((B n (j n - 1) ω : ℝ) - B n (j n) ω) ∂μ n +
+              c n * √(Var[fun ω => (B n (j n) ω : ℝ) * ((B n (j n - 1) ω : ℝ) - B n (j n) ω);
+                μ n])) / ((n : ℝ) ^ 2 / 2 ^ (2 * j n))) atTop (𝓝 1)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro Ω _ μ _ N t m D E hm hNt hDm hEm hD hE hind w hw
     rw [← hNt]
     exact segment_lengths hm hDm hEm hD hE hind hw
@@ -748,6 +765,12 @@ theorem shared_recombination_endpoints :
     exact ⟨integral_sum_Icc K hk, sum_Icc_inv_choose_two hk (by omega)⟩
   · intro Ω _ μ _ u v X Y Z hu hv hXm hYm hZm hX hY hZ hind
     exact measureReal_min_eq hu hv hXm hYm hZm hX hY hZ hind
+  · intro Ω _ μ _ X Y Z hX hY
+    have hset : {ω | min (min (X ω) (Y ω)) (Z ω) = Z ω} =ᵐ[μ] (Set.univ : Set Ω) := by
+      rw [Filter.eventuallyEqSet_iff]
+      filter_upwards [hX, hY] with ω h1 h2
+      simp [h1, h2]
+    rw [measureReal_congr hset, probReal_univ]
   · intro Ω _ μ n K j k u v hj hjk hkn hu hv
     exact merge_ratio K hj hjk hkn hu hv
   · intro ι l j k n h hjk
@@ -755,12 +778,17 @@ theorem shared_recombination_endpoints :
   · intro Ω _ μ _ n B hB h0 hstep j hj
     obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
     simpa using integral_comparisons hB h0 hstep i
-  · intro Ω _ μ _ B hB h0 hstep j hj c hc
-    obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
-    refine tendsto_cost c hc (fun n => integral_comparisons (hB n) (h0 n) (hstep n) i)
-      (fun n => ⟨variance_nonneg _ _, ?_⟩)
-    rw [variance_comparisons (hB n) (h0 n) (hstep n) i]
-    exact variance_bound n i
+  · intro Ω _ μ _ B hB h0 hstep J j hj c hc
+    refine tendsto_cost (hj.mono fun _ h => h.2) c hc ?_ ?_
+    · filter_upwards [hj] with n hn
+      obtain ⟨i, hi⟩ : ∃ i, j n = i + 1 := ⟨j n - 1, by omega⟩
+      rw [hi, Nat.add_sub_cancel]
+      exact integral_comparisons (hB n) (h0 n) (hstep n) i
+    · filter_upwards [hj] with n hn
+      obtain ⟨i, hi⟩ : ∃ i, j n = i + 1 := ⟨j n - 1, by omega⟩
+      rw [hi, Nat.add_sub_cancel]
+      refine ⟨variance_nonneg _ _, ?_⟩
+      rw [variance_comparisons (hB n) (h0 n) (hstep n) i]
+      exact variance_bound n i
 
 end Domains.Biology.PopulationGenetics.Coalescent.IBDSharedEndpoints
