@@ -3,4 +3,4 @@
 Equivalent form: every unilateral deviation gives the deviator at most
 their equilibrium payoff.
 
-The same characterization, stated for the pure Nash equilibria of the payoff functions of a strategic game `G`, is `isNash_iff_dominantStrategy_isNash`: both sides have the same players, profiles and unilateral payoff inequalities.
+The pure Nash equilibria do not depend on how the payoff functions are packaged: a profile is a pure Nash equilibrium of a strategic game exactly when it is one of the normal-form game with the same players, strategy profiles and payoffs, since both conditions are the same unilateral payoff inequalities.
