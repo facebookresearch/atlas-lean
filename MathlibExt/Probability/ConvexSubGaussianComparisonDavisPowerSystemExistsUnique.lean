@@ -152,7 +152,8 @@ private lemma integrable_exp_neg_sq :
   rw [e]
   exact h
 
-/-- The derivative of an upper-tail integral is the negated integrand. -/
+/-- For a continuous, Lebesgue-integrable `f : ℝ → ℝ`, the derivative at `x₀` of the upper-tail
+integral of `f` over `[x, ∞)` is `-f x₀`. -/
 private lemma hasDerivAt_tailIntegral {f : ℝ → ℝ} (hf : Continuous f)
     (hint : Integrable f volume) (x0 : ℝ) :
     HasDerivAt (fun x => ∫ t in Ici x, f t ∂volume) (-f x0) x0 := by
@@ -286,7 +287,9 @@ private lemma tendsto_mul_exp_neg_sq :
     rw [hexp, ← div_eq_mul_inv]
     exact (div_le_div_iff₀ hEpos hx0).mpr hxx
 
-/-- Set integrals vanish along a filter when their indicators tend to zero. -/
+/-- For measurable sets `s x`, a Lebesgue-integrable `f`, and a countably generated filter along
+which the restrictions of `f` to `s x` tend pointwise to zero, the set integrals of `f` over `s x`
+tend to zero. -/
 private lemma tendsto_setIntegral_of_indicator_tendsto_zero {s : ℝ → Set ℝ}
     (hs : ∀ x, MeasurableSet (s x)) {f : ℝ → ℝ} (hint : Integrable f volume)
     {l : Filter ℝ} [l.IsCountablyGenerated]
@@ -311,7 +314,8 @@ private lemma tendsto_setIntegral_of_indicator_tendsto_zero {s : ℝ → Set ℝ
       exact hlim t
   simpa using hlim0
 
-/-- Upper-tail integrals vanish at infinity. -/
+/-- For Lebesgue-integrable `f : ℝ → ℝ`, the integral of `f` over `[x, ∞)` tends to zero as
+`x → +∞`. -/
 private lemma tendsto_Ici_atTop_zero {f : ℝ → ℝ} (hint : Integrable f volume) :
     Tendsto (fun x : ℝ => ∫ t in Ici x, f t ∂volume) atTop (𝓝 0) := by
   apply tendsto_setIntegral_of_indicator_tendsto_zero (fun x => measurableSet_Ici) hint
@@ -321,7 +325,8 @@ private lemma tendsto_Ici_atTop_zero {f : ℝ → ℝ} (hint : Integrable f volu
     exact indicator_of_notMem (not_le_of_gt hx) f
   exact tendsto_const_nhds.congr' (hev.mono fun x hx => hx.symm)
 
-/-- Lower-tail integrals vanish at negative infinity. -/
+/-- For Lebesgue-integrable `f : ℝ → ℝ`, the integral of `f` over `(−∞, x)` tends to zero as
+`x → −∞`. -/
 private lemma tendsto_Iio_atBot_zero {f : ℝ → ℝ} (hint : Integrable f volume) :
     Tendsto (fun x : ℝ => ∫ t in Iio x, f t ∂volume) atBot (𝓝 0) := by
   apply tendsto_setIntegral_of_indicator_tendsto_zero (fun x => measurableSet_Iio) hint
@@ -380,7 +385,7 @@ private lemma integrableOn_envelope_Ici0 :
     rw [Real.norm_eq_abs, abs_of_nonneg hnn]
     exact hle
 
-/-- The envelope equals $1$ below the transition threshold. -/
+/-- The envelope equals $1$ for $0 \le t < t_0$. -/
 private lemma envelope_eq_one_of_mem_Ico {t : ℝ} (ht : t ∈ Ico (0 : ℝ) davisPowerT0) :
     gaussianTailEnvelope t = 1 := by
   have ht0 : 0 ≤ t := ht.1
