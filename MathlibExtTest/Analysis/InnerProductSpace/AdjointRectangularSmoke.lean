@@ -84,8 +84,9 @@ example (z : ℂ) :
       WithLp.toLp 2 (Complex.I * z, (0 : H₂)) := rfl
 
 example (z : ℂ) :
-    ((rectangular.restrict forward_mem).adjoint
-      ⟨WithLp.toLp 2 (z, (0 : H₂)), rfl⟩ : H₂) =
+    (ContinuousLinearMap.adjoint (E := sourceAxis) (F := targetAxis)
+      (rectangular.restrict forward_mem)
+      (⟨WithLp.toLp 2 (z, (0 : H₂)), rfl⟩ : targetAxis)).val =
         WithLp.toLp 2 (-Complex.I * z, (0 : ℂ)) := by
   rw [ContinuousLinearMap.adjoint_restrict rectangular forward_mem adjoint_mem]
   change rectangular.adjoint (WithLp.toLp 2 (z, (0 : H₂))) = _
