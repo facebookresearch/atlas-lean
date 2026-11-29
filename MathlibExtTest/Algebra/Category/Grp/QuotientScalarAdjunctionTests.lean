@@ -100,4 +100,14 @@ example : modQuotientMk A 0 17 ≠ 0 := by
   change (17 : ZMod 0) = 0 at hh
   norm_num at hh
 
+-- Native APIs apply to the quotient object without a carrier comparison isomorphism.
+example : (q 5 : ModN ℤ 6) = ModN.mkQ 6 (5 : ℤ) := rfl
+
+example : Finite (modQuotientObj A 6) := inferInstance
+
+example : Nat.card (modQuotientObj A 6) = 6 := by
+  change Nat.card (ModN ℤ 6) = 6
+  rw [ModN.natCard_eq]
+  simp
+
 end MathlibExtTest.QuotientScalarAdjunction

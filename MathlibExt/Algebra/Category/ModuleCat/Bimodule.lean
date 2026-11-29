@@ -221,7 +221,7 @@ def combinedModule : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := by
 theorem leftModule_ofTensor :
     letI := combinedModule R M
     leftModule R (ModuleCat.of (R ⊗[ℤ] Rᵐᵒᵖ) M) = (inferInstance : Module R M) := by
-  letI := combinedModule R M
+  let := combinedModule R M
   apply Module.ext'
   intro r m
   change r • ((1 : Rᵐᵒᵖ) • m) = r • m
@@ -232,7 +232,7 @@ theorem rightModule_ofTensor :
     letI := combinedModule R M
     rightModule R (ModuleCat.of (R ⊗[ℤ] Rᵐᵒᵖ) M) =
       (inferInstance : Module Rᵐᵒᵖ M) := by
-  letI := combinedModule R M
+  let := combinedModule R M
   apply Module.ext'
   intro r m
   change (1 : R) • (r • m) = r • m

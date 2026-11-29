@@ -39,40 +39,15 @@ namespace AddCommGrpCat
 
 universe u
 
-/-- Let ℓ∈ℕ, A be an abelian group in universe u, and M a ZMod(ℓ)-module with carrier in u. Write
-Q_ℓ(A)=A/ℓA and U for the abelian-group forgetful functor. For an additive map g:A→U(M), the
-subgroup ℓA is contained in ker(g). Indeed g(ℓa)=ℓg(a)=0 because M is a ZMod(ℓ)-module. -/
-theorem multiples_le_ker_of_zmod (ell : ℕ) {A : AddCommGrpCat.{u}}
-    {M : ModuleCat.{u} (ZMod ell)}
-    (g : A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M) :
-    multiples A ell ≤ g.hom.ker := by
-  intro x hx
-  rw [multiples] at hx
-  rcases AddMonoidHom.mem_range.mp hx with ⟨y, rfl⟩
-  rw [AddMonoidHom.mem_ker]
-  change g ((ell : ℤ) • y) = 0
-  rw [map_zsmul]
-  simpa using ZModModule.char_nsmul_eq_zero ell (show M from g y)
-
-/-- Let ℓ∈ℕ, A be an abelian group in universe u, and M a ZMod(ℓ)-module with carrier in u. Write
-Q_ℓ(A)=A/ℓA and U for the abelian-group forgetful functor. For g:A→U(M), the descended map
-ḡ:Q_ℓ(A)→M is ZMod(ℓ)-linear and satisfies ḡ([a])=g(a) for every a∈A. An additive map into M
-kills ℓA, so this quotient descent is well defined and unique. -/
+/-- The native `ModN` descent of an additive map into a `ZMod ell`-module.
+The torsion condition in `ModN.liftEquiv'` follows from the given module structure, including
+modulus zero. The descended linear map sends every quotient class `[a]` to `g(a)`. -/
 noncomputable def modQuotientDesc (ell : ℕ) {A : AddCommGrpCat.{u}}
     {M : ModuleCat.{u} (ZMod ell)}
     (g : A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M) :
-    modQuotientObj A ell ⟶ M := by
-  letI : Module (ZMod ell) (ModQuotientCarrier A ell) :=
-    QuotientAddGroup.zmodModule (H := multiples A ell) (by
-      intro x
-      exact AddMonoidHom.mem_range.mpr ⟨x, natCast_zsmul x ell⟩)
-  let g' : A →+ M := g.hom
-  let h : ModQuotientCarrier A ell →+ M :=
-    QuotientAddGroup.lift (multiples A ell) g'
-      (multiples_le_ker_of_zmod ell g)
-  let hlin : ModQuotientCarrier A ell →ₗ[ZMod ell] M :=
-    h.toZModLinearMap ell
-  exact ModuleCat.ofHom hlin
+    modQuotientObj A ell ⟶ M :=
+  ModuleCat.ofHom (ModN.liftEquiv'.symm
+    ⟨g.hom, fun x => ZModModule.char_nsmul_eq_zero ell (show M from g x)⟩)
 
 @[simp]
 theorem modQuotientDesc_mk (ell : ℕ) {A : AddCommGrpCat.{u}}
@@ -80,12 +55,7 @@ theorem modQuotientDesc_mk (ell : ℕ) {A : AddCommGrpCat.{u}}
     (g : A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M)
     (x : A) :
     (modQuotientDesc ell g).hom (modQuotientMk A ell x) = g x := by
-  unfold modQuotientDesc
-  dsimp only
-  change (QuotientAddGroup.lift (multiples A ell) g.hom
-      (multiples_le_ker_of_zmod ell g))
-      (QuotientAddGroup.mk' (multiples A ell) x) = g x
-  exact QuotientAddGroup.lift_mk' _ _ x
+  rfl
 
 /-- Let ℓ∈ℕ, A be an abelian group in universe u, and M a ZMod(ℓ)-module with carrier in u. Write
 Q_ℓ(A)=A/ℓA and U for the abelian-group forgetful functor. The hom-set equivalence
@@ -94,29 +64,17 @@ descent ḡ, characterized by ḡ(q_A(a))=g(a). -/
 noncomputable def modQuotientHomEquiv (ell : ℕ)
     (A : AddCommGrpCat.{u}) (M : ModuleCat.{u} (ZMod ell)) :
     ((modQuotientFunctor ell).obj A ⟶ M) ≃
-      (A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M) where
-  toFun f := AddCommGrpCat.ofHom
-    (f.hom.toAddMonoidHom.comp (modQuotientMk A ell))
-  invFun g := modQuotientDesc ell g
-  left_inv f := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro q
-    induction q using QuotientAddGroup.induction_on with
-    | H x =>
-        change (modQuotientDesc ell
-          (AddCommGrpCat.ofHom
-            (f.hom.toAddMonoidHom.comp (modQuotientMk A ell)))).hom
-              (modQuotientMk A ell x) = f (modQuotientMk A ell x)
-        rw [modQuotientDesc_mk]
-        rfl
-  right_inv g := by
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro x
-    change (modQuotientDesc ell g).hom
-      (modQuotientMk A ell x) = g x
-    exact modQuotientDesc_mk ell g x
+      (A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M) := by
+  let E : (ModN A ell →ₗ[ZMod ell] M) ≃
+      {g : A →+ M // ∀ x, ell • g x = 0} := ModN.liftEquiv'
+  let T : {g : A →+ M // ∀ x, ell • g x = 0} ≃
+      (A ⟶ (forget₂ (ModuleCat (ZMod ell)) AddCommGrpCat).obj M) :=
+    { toFun := fun g => AddCommGrpCat.ofHom g.val
+      invFun := fun g =>
+        ⟨g.hom, fun x => ZModModule.char_nsmul_eq_zero ell (show M from g x)⟩
+      left_inv := fun g => Subtype.ext rfl
+      right_inv := fun g => by rfl }
+  exact ModuleCat.homEquiv.trans (E.trans T)
 
 /-- For any natural ℓ, Q_ℓ:Ab_u→ModuleCat_u(ZMod(ℓ)), A↦A/ℓA, is left adjoint to the abelian-group
 forgetful functor U. The adjunction bijection sends f:Q_ℓ(A)→M to f∘q_A:A→U(M), and sends an
@@ -131,15 +89,11 @@ noncomputable def modQuotientAdjunction (ell : ℕ) :
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro q
-        induction q using QuotientAddGroup.induction_on with
-        | H x =>
-            change (modQuotientDesc ell (f ≫ g)).hom
-                (modQuotientMk A' ell x) =
-              (modQuotientDesc ell g).hom
-                (modQuotientMap f ell (modQuotientMk A' ell x))
-            rw [modQuotientDesc_mk, modQuotientMap_mk,
-              modQuotientDesc_mk]
-            rfl
+        obtain ⟨x, rfl⟩ := modQuotientMk_surjective A' ell q
+        change (modQuotientDesc ell (f ≫ g)).hom (modQuotientMk A' ell x) =
+          (modQuotientDesc ell g).hom (modQuotientMap f ell (modQuotientMk A' ell x))
+        rw [modQuotientDesc_mk, modQuotientMap_mk, modQuotientDesc_mk]
+        rfl
       homEquiv_naturality_right := by
         intro A M M' f g
         apply AddCommGrpCat.hom_ext

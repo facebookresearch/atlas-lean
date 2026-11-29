@@ -16,7 +16,7 @@ public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Exact.Basic
-public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.LinearAlgebra.FreeModule.ModN
 
 /-!
 # Abelian groups modulo natural-number multiples
@@ -42,91 +42,44 @@ open CategoryTheory
 
 namespace AddCommGrpCat
 
-/-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
-The subgroup ℓA is the range of the additive endomorphism a↦(ℓ:ℤ)•a. It includes precisely the
-elements that are ℓ times another coefficient. -/
-def multiples (A : AddCommGrpCat) (ell : ℕ) : AddSubgroup A :=
-  (zsmulAddGroupHom (α := A) (ell : ℤ)).range
+/-- The native `ModN A ell` quotient as a `ZMod ell`-module object.
+Its carrier is the quotient of the abelian group by the image of multiplication by `ell`;
+the coefficient universe is unchanged, and modulus zero is included. -/
+abbrev modQuotientObj (A : AddCommGrpCat) (ell : ℕ) : ModuleCat (ZMod ell) :=
+  ModuleCat.of (ZMod ell) (ModN A ell)
 
-/-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
-The carrier of the mod-ℓ quotient is the additive quotient group A/ℓA. It retains the
-coefficient universe of A and identifies two representatives exactly when their difference
-belongs to ℓA. -/
-abbrev ModQuotientCarrier (A : AddCommGrpCat) (ell : ℕ) :=
-  A ⧸ multiples A ell
-
-/-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
-The object A/ℓA has a canonical ZMod(ℓ)-module structure because ℓ[a]=0 for every quotient
-class. It is a module object in the same carrier universe as A, including ℓ=0 with integer
-coefficients. -/
-noncomputable def modQuotientObj (A : AddCommGrpCat) (ell : ℕ) :
-    ModuleCat (ZMod ell) := by
-  letI : Module (ZMod ell) (ModQuotientCarrier A ell) :=
-    QuotientAddGroup.zmodModule (H := multiples A ell) (by
-      intro x
-      exact AddMonoidHom.mem_range.mpr ⟨x, natCast_zsmul x ell⟩)
-  exact ModuleCat.of (ZMod ell) (ModQuotientCarrier A ell)
-
-/-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
-The additive quotient projection q_A:A→A/ℓA is a↦[a]. Its target is the underlying abelian group
-of the canonical ZMod(ℓ)-module object. -/
-noncomputable def modQuotientMk (A : AddCommGrpCat) (ell : ℕ) :
-    A →+ modQuotientObj A ell :=
-  QuotientAddGroup.mk' (multiples A ell)
+/-- The native additive projection to `ModN A ell`. -/
+abbrev modQuotientMk (A : AddCommGrpCat) (ell : ℕ) : A →+ modQuotientObj A ell :=
+  ModN.mkQ ell
 
 /-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
 The endomorphism m_ℓ:A→A sends a to ℓa, equivalently (ℓ:ℤ)•a. Its range is the subgroup ℓA and
 it is zero when ℓ=0. -/
 def multipleHom (A : AddCommGrpCat) (ell : ℕ) : A →+ A :=
-  zsmulAddGroupHom (α := A) (ell : ℤ)
+  (LinearMap.lsmul ℤ A (ell : ℤ)).toAddMonoidHom
 
 /-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
 For m_ℓ(a)=ℓa and q_A(a)=[a], im(m_ℓ)=ker(q_A). Equivalently q_A(b)=0 if and only if b=ℓa for
 some a∈A. This is exactness of A --m_ℓ→ A --q_A→ A/ℓA at the middle A. -/
 theorem multipleHom_modQuotientMk_exact (A : AddCommGrpCat) (ell : ℕ) :
-    Function.Exact (multipleHom A ell) (modQuotientMk A ell) := by
-  unfold multipleHom modQuotientMk modQuotientObj
-  intro y
-  constructor
-  · intro hy
-    exact (QuotientAddGroup.eq_zero_iff (x := y)).mp hy
-  · intro hy
-    exact (QuotientAddGroup.eq_zero_iff (x := y)).mpr hy
+    Function.Exact (multipleHom A ell) (modQuotientMk A ell) :=
+  LinearMap.exact_map_mkQ_range (LinearMap.lsmul ℤ A (ell : ℤ))
 
 /-- Let A be an abelian group in its coefficient universe and ℓ a natural number. Put ℓA={ℓa | a∈A}.
 The projection q_A:A→A/ℓA is surjective: for every quotient coefficient x there exists a∈A with
 q_A(a)=x. -/
 theorem modQuotientMk_surjective (A : AddCommGrpCat) (ell : ℕ) :
     Function.Surjective (modQuotientMk A ell) :=
-  QuotientAddGroup.mk'_surjective _
+  (LinearMap.range (LinearMap.lsmul ℤ A (ell : ℤ))).mkQ_surjective
 
-/-- For abelian groups A,B, an additive morphism f:A→B, and ℓ∈ℕ, one has ℓA⊆f⁻¹(ℓB). Indeed
-f(ℓa)=ℓf(a), so every ℓ-multiple has an ℓ-multiple image. -/
-theorem multiples_map_le {A B : AddCommGrpCat} (f : A ⟶ B) (ell : ℕ) :
-    multiples A ell ≤ AddSubgroup.comap f.hom (multiples B ell) := by
-  intro x hx
-  rw [multiples] at hx ⊢
-  rcases AddMonoidHom.mem_range.mp hx with ⟨y, rfl⟩
-  rw [AddSubgroup.mem_comap]
-  apply AddMonoidHom.mem_range.mpr
-  refine ⟨f y, ?_⟩
-  exact (map_zsmul f.hom (ell : ℤ) y).symm
-
-/-- For abelian groups A,B, an additive morphism f:A→B, and ℓ∈ℕ, the induced map Q_ℓ(f):A/ℓA→B/ℓB is
-ZMod(ℓ)-linear. It is obtained by quotient descent using f(ℓA)⊆ℓB. -/
+/-- The induced quotient map of an additive morphism.
+Mathlib's native `ModN.liftEquiv'` descends the additive map into `ModN B ell`, whose values
+are annihilated by `ell`. On every representative, it sends `[a]` to `[f(a)]`. -/
 noncomputable def modQuotientMap {A B : AddCommGrpCat}
-    (f : A ⟶ B) (ell : ℕ) : modQuotientObj A ell ⟶ modQuotientObj B ell := by
-  letI : Module (ZMod ell) (ModQuotientCarrier A ell) :=
-    QuotientAddGroup.zmodModule (H := multiples A ell) (by
-      intro x
-      exact AddMonoidHom.mem_range.mpr ⟨x, natCast_zsmul x ell⟩)
-  letI : Module (ZMod ell) (ModQuotientCarrier B ell) :=
-    QuotientAddGroup.zmodModule (H := multiples B ell) (by
-      intro x
-      exact AddMonoidHom.mem_range.mpr ⟨x, natCast_zsmul x ell⟩)
-  exact ModuleCat.ofHom
-    ((QuotientAddGroup.map (multiples A ell) (multiples B ell)
-      f.hom (multiples_map_le f ell)).toZModLinearMap ell)
+    (f : A ⟶ B) (ell : ℕ) : modQuotientObj A ell ⟶ modQuotientObj B ell :=
+  ModuleCat.ofHom (ModN.liftEquiv'.symm
+    ⟨(ModN.mkQ ell).comp f.hom,
+      fun x => ZModModule.char_nsmul_eq_zero ell (ModN.mkQ ell (f x))⟩)
 
 /-- For f:A→B additive, ℓ∈ℕ, and a∈A, the induced quotient map satisfies Q_ℓ(f)(q_A(a))=q_B(f(a)).
 Thus [a] is sent to [f(a)] in B/ℓB. -/
@@ -135,9 +88,7 @@ theorem modQuotientMap_mk {A B : AddCommGrpCat}
     (f : A ⟶ B) (ell : ℕ) (x : A) :
     modQuotientMap f ell (modQuotientMk A ell x) =
       modQuotientMk B ell (f x) :=
-  by
-    unfold modQuotientMap modQuotientMk
-    rfl
+  by rfl
 
 /-- For ℓ∈ℕ, the functor Q_ℓ sends an abelian group A to its canonical ZMod(ℓ)-module A/ℓA and an
 additive morphism f to [a]↦[f(a)]. These quotient maps preserve identities and composition, with
@@ -150,23 +101,19 @@ noncomputable def modQuotientFunctor (ell : ℕ) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
-    induction q using QuotientAddGroup.induction_on with
-    | H x =>
-        change modQuotientMap (𝟙 A) ell (modQuotientMk A ell x) =
-          modQuotientMk A ell x
-        rw [modQuotientMap_mk]
-        rfl
+    obtain ⟨x, rfl⟩ := modQuotientMk_surjective A ell q
+    change modQuotientMap (𝟙 A) ell (modQuotientMk A ell x) = modQuotientMk A ell x
+    rw [modQuotientMap_mk]
+    rfl
   map_comp {X Y Z} f g := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
-    induction q using QuotientAddGroup.induction_on with
-    | H x =>
-        change modQuotientMap (f ≫ g) ell (modQuotientMk X ell x) =
-          modQuotientMap g ell
-            (modQuotientMap f ell (modQuotientMk X ell x))
-        rw [modQuotientMap_mk, modQuotientMap_mk, modQuotientMap_mk]
-        rfl
+    obtain ⟨x, rfl⟩ := modQuotientMk_surjective X ell q
+    change modQuotientMap (f ≫ g) ell (modQuotientMk X ell x) =
+      modQuotientMap g ell (modQuotientMap f ell (modQuotientMk X ell x))
+    rw [modQuotientMap_mk, modQuotientMap_mk, modQuotientMap_mk]
+    rfl
 
 /-- For ℓ∈ℕ and parallel additive maps f,g:A→B, Q_ℓ(f+g)=Q_ℓ(f)+Q_ℓ(g) as ZMod(ℓ)-linear quotient
 maps. On a class [a], both sides are [f(a)+g(a)]. -/
@@ -177,13 +124,11 @@ noncomputable instance modQuotientFunctor_additive (ell : ℕ) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
-    induction q using QuotientAddGroup.induction_on with
-    | H x =>
-        change modQuotientMap (f + g) ell (modQuotientMk A ell x) =
-          modQuotientMap f ell (modQuotientMk A ell x) +
-            modQuotientMap g ell (modQuotientMk A ell x)
-        rw [modQuotientMap_mk, modQuotientMap_mk, modQuotientMap_mk]
-        rfl
+    obtain ⟨x, rfl⟩ := modQuotientMk_surjective A ell q
+    change modQuotientMap (f + g) ell (modQuotientMk A ell x) =
+      modQuotientMap f ell (modQuotientMk A ell x) + modQuotientMap g ell (modQuotientMk A ell x)
+    rw [modQuotientMap_mk, modQuotientMap_mk, modQuotientMap_mk]
+    rfl
 
 /-- For ℓ∈ℕ, the maps m_ℓ^A:A→A form a natural endomorphism of the identity functor on abelian
 groups. For every additive f:A→B, m_ℓ^A≫f=f≫m_ℓ^B, since f(ℓa)=ℓf(a). -/
