@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.Logics.Propositional.BDD.Quantify
 public import Mathlib.Logic.Function.DependsOn
-import CSLibExt.Logics.Propositional.BDDOrder
 
 /-!
 # Relational product of ROBDDs
@@ -38,6 +37,10 @@ public section
 set_option autoImplicit false
 
 namespace Cslib.Logic.LegacyPL.BDD
+
+/-- **Ordering of an ROBDD.** In a reduced ordered binary decision diagram, all variable
+indices are at least zero and strictly increase along every path. -/
+theorem IsROBDD.orderedFrom {t : BDD} (h : IsROBDD t) : OrderedFrom 0 t := h.1
 
 private theorem eval_foldr_existsVar (xs : List Nat) (t : BDD) (σ : Nat → Bool) :
     (xs.foldr existsVar t).eval σ = true ↔
