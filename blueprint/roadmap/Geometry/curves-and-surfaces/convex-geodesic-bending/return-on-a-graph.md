@@ -1,0 +1,21 @@
+# When a geodesic on a convex graph can meet itself
+
+A nonconstant geodesic on a smooth locally convex height graph cannot be periodic. Indeed its height is convex in arclength; if periodic, it is constant. This does **not** rule out a flat piece: what finishes the argument is that the acceleration is normal and the upward normal has nonzero vertical component. Zero height acceleration then makes the whole path straight. Returning once with a *different* velocity is another matter. Here simplicity means that distinct parameter values on an interval give distinct points, not merely that the velocity never vanishes.
+
+## Expansion
+
+- On the graph of a smooth convex $m$-Lipschitz function on the whole plane, every unit-speed geodesic is injective if $2m\le\pi$; in particular $m=3/2$ suffices. Indeed the slope estimate gives ambient turn $\Phi\le2m$ on every compact subarc, whereas a smooth regular arc returning to its starting point needs $\Phi>\pi$. There is no corner added at its endpoints in this comparison.
+- On the regular part of $z=m\sqrt{x^2+y^2}$, one turn about the axis identifies developed polar angles differing by $\beta=2\pi/\sqrt{1+m^2}$. A developed straight line at positive distance $d$ from the origin has polar radius $d/\cos u$ for $-\pi/2<u<\pi/2$. If $m>\sqrt3$, the two points at $u=\pm\beta/2$ therefore project to the same point of the cone. Their radial velocities have opposite signs: this is a self-intersection of a regular geodesic, not a periodic geodesic or a path through the apex.
+- For each such $m$, including $m=2$, the crossing occurs on a **smooth entire** convex $m$-Lipschitz graph as well. Round the tip inside a radius smaller than the minimum horizontal radius of the developed line's lift: take a smooth nondecreasing radial derivative that is zero near zero and equals $m$ outside that radius, and fix the additive constant to match the cone there. The radial profile is convex and nondecreasing, so its graph function is convex. The lifted path and its crossing lie wholly in the unchanged sheet.
+
+The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including equality (Petrunin–Zamora Barrera, Exercise 17.7). The turning estimate alone does not give that endpoint. The cone construction explains the failure above it; the positive result uses a different argument.
+
+## Depends on
+
+- [Local geodesic motion at a specified speed](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-on-with-speed.md) (in the induced length metric)
+- [Curvature of a regular space curve](../f-ry-milnor-theorem/curvature.md) (at unit speed this is the norm of the acceleration)
+- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (for the unit tangent on an interval)
+
+## Sources
+
+- A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7), Exercises 3.22(b) and 4.6, pp. 38, 43 (the strict return inequality); §§15F–G, pp. 131–132, especially Exercise 15.26, with semisolutions pp. 201–202 (slope, injectivity and rounding); Exercise 14.1, p. 118, for cone development, and Exercise 17.7, p. 141, for the sharp sufficient slope.
