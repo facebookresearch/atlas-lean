@@ -176,7 +176,10 @@ theorem restrictedCoefficient_generator (f : L →ₗ⁅R⁆ L')
     (N : ModuleCat.{w} (UniversalEnvelopingAlgebra R L')) (x : L) (m : N) :
     (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul (ι R x)).asHom m =
       (N.smul (ι R (f x))).asHom m := by
-  rw [ModuleCat.smul_restrictScalars, map_ι]
+  change (N.smul ((map R f).toRingHom (ι R x))).asHom m =
+    (N.smul (ι R (f x))).asHom m
+  exact congrArg (fun a : UniversalEnvelopingAlgebra R L' => (N.smul a).asHom m)
+    (map_ι R f x)
 
 /-- The native coefficient-change functor retains the ground scalar image. -/
 theorem restrictedCoefficient_scalar (f : L →ₗ⁅R⁆ L')
@@ -184,6 +187,10 @@ theorem restrictedCoefficient_scalar (f : L →ₗ⁅R⁆ L')
     (((ModuleCat.restrictScalars (map R f).toRingHom).obj N).smul
         (algebraMap R (UniversalEnvelopingAlgebra R L) r)).asHom m =
       (N.smul (algebraMap R (UniversalEnvelopingAlgebra R L') r)).asHom m := by
-  rw [ModuleCat.smul_restrictScalars, (map R f).commutes]
+  change (N.smul ((map R f).toRingHom
+      (algebraMap R (UniversalEnvelopingAlgebra R L) r))).asHom m =
+    (N.smul (algebraMap R (UniversalEnvelopingAlgebra R L') r)).asHom m
+  exact congrArg (fun a : UniversalEnvelopingAlgebra R L' => (N.smul a).asHom m)
+    ((map R f).commutes r)
 
 end UniversalEnvelopingAlgebra

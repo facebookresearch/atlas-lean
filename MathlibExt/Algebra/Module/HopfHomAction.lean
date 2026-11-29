@@ -53,8 +53,9 @@ variable {A : Type v} [Ring A] [HopfAlgebra R A]
 /-- Combine target postcomposition and antipode-source precomposition as actual operators. -/
 def homOperator (ρ : A →ₐ[R] Module.End R M) (σ : A →ₐ[R] Module.End R N) :
     A ⊗[R] A →ₐ[R] Module.End R (M →ₗ[R] N) :=
-  Algebra.TensorProduct.lift (homPostcomp.comp σ)
-    (homPrecomp.comp (ρ.op.comp (HopfAlgebra.antipodeAlgHomOp R A))) (by
+  Algebra.TensorProduct.lift ((homPostcomp (R := R) (M := M) (N := N)).comp σ)
+    ((homPrecomp (R := R) (M := M) (N := N)).comp
+      (ρ.op.comp (HopfAlgebra.antipodeAlgHomOp R A))) (by
       intro a b
       change (homPostcomp (σ a)).comp
           (homPrecomp (ρ.op (HopfAlgebra.antipodeAlgHomOp R A b))) =
