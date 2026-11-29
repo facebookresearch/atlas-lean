@@ -7,7 +7,6 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Dickson's classification of finite subgroups of PGL₂](dickson-s-classification-of-finite-subgroups-of/README.md)
 - [Double commutators of transvections](double-commutators-of-transvections/README.md)
 - [Eigenvalues of elements of prime order](eigenvalues-of-elements-of-prime-order/README.md)
-- [Jordan's theorem on finite linear groups](jordan-s-theorem-on-finite-linear-groups/README.md)
 - [Linear groups inside division rings](linear-groups-inside-division-rings/README.md)
 - [Linearity of one-relator groups](linearity-of-one-relator-groups/README.md)
 - [Linearity of Sapir's group](linearity-of-sapir-s-group/README.md)
