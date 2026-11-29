@@ -14,6 +14,10 @@ identity when $c = 0$, so $\det D = \det M = 1$, and $D$ is a product of element
 The inverse of an elementary transvection $1 + a e_{ij}$ is the elementary transvection
 $1 - a e_{ij}$.
 
+## Informally uses
+
+- [Every square matrix is a product of transvections and a diagonal matrix](../transvection-diagonal-factorization.md), for the row reduction
+
 ## Sources
 
 - K. Conrad, *Simplicity of $\mathrm{PSL}_n(F)$*, expository note,
