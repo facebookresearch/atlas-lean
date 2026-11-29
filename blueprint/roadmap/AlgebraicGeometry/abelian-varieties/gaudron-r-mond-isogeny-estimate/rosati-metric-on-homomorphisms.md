@@ -30,8 +30,9 @@ function of degree $2 \dim X$ on $\operatorname{End}_K(X) \otimes \mathbb{R}$.
    \mathbb{R}$. It depends on $A$, $B$ and the two polarizations.
 4. **Minima and covolume.** For a lattice $\Gamma$ of rank $n$ in a Euclidean space,
    $\Lambda(\Gamma)$ is the least real number $\lambda \ge 0$ such that $\Gamma$ contains $n$
-   linearly independent elements of norm at most $\lambda$ (its last successive minimum), and
-   $\operatorname{vol}(\Gamma)$ is its covolume. For $n \ge 1$, $\lambda(\Gamma)$ is the least norm
+   linearly independent elements of norm at most $\lambda$ (its [last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md)),
+   and $\operatorname{vol}(\Gamma)$ is its covolume. For $n \ge 1$, the
+   [first minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md) $\lambda(\Gamma)$ is the least norm
    of a nonzero element of $\Gamma$, and $\Lambda(\Gamma) > 0$ agrees with Gaudron and Rémond's
    definition (§3, p. 2069). For the zero lattice, $n = 0$ and $\Lambda(0) = 0$; this case occurs,
    for instance $\operatorname{Hom}_K(A, B) = 0$ for non-isogenous elliptic curves $A$ and $B$. With
@@ -69,6 +70,8 @@ This node is still to be broken down. A good expansion states and links:
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat A$, $\phi_L$ and dual homomorphisms
 - [Polarization](../polarization.md)
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
+- [Last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md), for $\Lambda(\Gamma)$
+- [First minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md), for $\lambda(\Gamma)$
 
 ## Sources
 

@@ -24,8 +24,12 @@ the target.
   h_F(A) + \frac{1}{2} \log Q$ when $Q$ bounds the degree of an isogeny $A \to A'$, and the same
   bound for $h_F(A'')$ and $h_F(A''')$ (Lemme 9.4, pp. 2100–2101), which removes these heights from
   $P$; with the elementary Lemme 8.5 (p. 2096), the resulting inequality for $M$ gives $\kappa(A)$
-- [Isogeny degrees from last minima](isogeny-degree-from-last-minima.md), item 1, over $K$ and over
-  $k_1$, for isogenies $A \to A''$ and $A \to A'''$ of degree at most $Q$ in Lemme 9.4
+- [Isogeny degrees from last minima](isogeny-degree-from-last-minima.md), items 1 and 3 (with
+  $\Lambda_i \ge 1$, as in that page's remark), over $K$ and over $k_1$, for isogenies $A \to A''$
+  and $A \to A'''$ of degree at most $Q$ in Lemme 9.4
+- [Lemme 8.5 of Gaudron and Rémond](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md), for $x \le 2u\,(\log u + v)$ when
+  $x \le u\,(v + \log x)$, $u \ge \sqrt e$ and $v \ge 0$ (p. 2096), which turns the inequality
+  for $M$ into $\kappa(A)$
 - [Bost's lower bound for the Faltings height](../stable-faltings-height/bost-lower-bound.md), for
   $h_F(A) \ge -\frac{3}{2} g$ in Lemme 9.4
 

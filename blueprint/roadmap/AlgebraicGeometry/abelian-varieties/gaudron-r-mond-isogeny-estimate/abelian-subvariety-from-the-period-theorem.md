@@ -48,7 +48,8 @@ This node is still to be broken down. A good expansion states and links:
 - Lemme 8.4 (p. 2094): the bound $\lVert \varpi_i \rVert^2_{\sigma_0} \le e^{12.5} b^4 \max(1,
   h_F(A), h_F(B))$ for the eight periods, through [Autissier's matrix
   lemma](autissier-matrix-lemma.md) and the choice of $\sigma_0$;
-- the elementary Lemme 8.5 (p. 2096) and the final numerical estimates (pp. 2096–2097).
+- the elementary [Lemme 8.5](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md) (p. 2096), which has a page, and the final numerical
+  estimates (pp. 2096–2097).
 
 If $\operatorname{Hom}_k(A, B) = \{0\}$, then $H = Z(A) \times \{0\}$ works. Otherwise $H$ is the
 smallest abelian subvariety of $Z$ whose tangent space at one embedding $\sigma_0$ contains eight
