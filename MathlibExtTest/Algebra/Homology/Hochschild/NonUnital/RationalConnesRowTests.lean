@@ -65,8 +65,9 @@ private lemma rotate_word (a b : A) : T (word a b) = -(word b a) := by
   simp only [pow_one] at ht
   change T (word a b) = (-1 : ℚ) •
     (b ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun i : Fin 1 => v i.castSucc)) at ht
-  rw [hs, neg_one_smul] at ht
-  exact ht
+  rw [hs] at ht
+  have ht' : T (word a b) = (-1 : ℚ) • word b a := ht
+  exact ht'.trans (neg_one_smul ℚ (word b a))
 
 private lemma anti_cyclic : anti.comp T = anti := by
   apply TensorProduct.ext'
@@ -80,6 +81,7 @@ private lemma anti_cyclic : anti.comp T = anti := by
   ring
 
 private lemma anti_relation : anti.comp f = 0 := by
+  change anti.comp (((cyclicBicomplex ℚ A).d 1 0).f 1).hom = 0
   rw [connesComplex_levelMap ℚ A 1, LinearMap.comp_sub, LinearMap.comp_id, anti_cyclic]
   exact sub_self anti
 
@@ -99,7 +101,7 @@ private lemma augmentation_coordinate :
     rw [cyclicRowAugmentation_f_zero]
     exact connesComplex_X_isoRangeQuotient_π ℚ A 1
   exact (ModuleCat.comp_apply _ _ (word x y)).symm.trans
-    (congrArg (fun g : chainLevel ℚ A A 1 ⟶ ModuleCat.of ℚ (V ⧸ LinearMap.range f) =>
+    (congrArg (fun g : NonUnital.chainLevel ℚ A A 1 ⟶ ModuleCat.of ℚ (V ⧸ LinearMap.range f) =>
       g.hom (word x y)) hπ)
 
 private lemma detected : detector (E.hom.hom augmented) = (1 : ℚ) := by
@@ -108,7 +110,8 @@ private lemma detected : detector (E.hom.hom augmented) = (1 : ℚ) := by
   rw [anti_word]
   norm_num [x, y, Matrix.single_apply]
 
-local instance : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
+local instance : Invertible (((1 + 1 : ℕ) : ℚ)) :=
+  invertibleOfNonzero (by norm_num)
 private lemma even_operator : (cyclicRowContractionOperator ℚ A 1 0).hom = -((1 / 2 : ℚ) • T) := by
   have hw : (∑ i ∈ Finset.range 2, i • T ^ i) = T := by
     simp [Finset.sum_range_succ]
@@ -126,7 +129,9 @@ private lemma odd_operator :
 example : detector (E.hom.hom augmented) = (1 : ℚ) := detected
 example : augmented ≠ 0 := by
   intro h
-  have hz : detector (E.hom.hom augmented) = 0 := by rw [h, map_zero, map_zero]
+  have hz : detector (E.hom.hom augmented) = 0 :=
+    (congrArg (fun z => detector (E.hom.hom z)) h).trans
+      ((congrArg detector E.hom.hom.map_zero).trans detector.map_zero)
   exact (by norm_num : (1 : ℚ) ≠ 0) (detected.symm.trans hz)
 example : anti ((cyclicRowContractionOperator ℚ A 1 0).hom (word x y)) = -(1 / 2 : ℚ) := by
   rw [even_operator]
@@ -145,7 +150,8 @@ example : ((cyclicTwoColumnSequence ℚ A).g.f 2).hom
     (((cyclicBicomplex ℚ A).ιTotal (ComplexShape.down ℕ) 1 1 2 (by decide)).hom (word x y)) =
       0 := by
   have h := cyclicTwoColumnProjection_retained ℚ A (1 : Fin 2) 1 2 (by decide)
-  have hx := congrArg (fun g : chainLevel ℚ A A 1 ⟶ (cyclicTwoColumnSequence ℚ A).X₃.X 2 =>
+  have hx := congrArg (fun g : NonUnital.chainLevel ℚ A A 1 ⟶
+      (cyclicTwoColumnSequence ℚ A).X₃.X 2 =>
     g.hom (word x y)) h
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
     LinearMap.zero_apply] using hx
