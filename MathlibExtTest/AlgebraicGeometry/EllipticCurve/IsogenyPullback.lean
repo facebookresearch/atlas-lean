@@ -1,0 +1,55 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.AlgebraicGeometry.EllipticCurve.IsogenyPullback
+
+open WeierstrassCurve
+
+#check @WeierstrassCurve.eval₂_polynomial_of_ne_zero
+#check @WeierstrassCurve.coordinateRingEval
+#check @WeierstrassCurve.coordinateRingEval_mk
+#check @WeierstrassCurve.coordinateRingEval_smul_basis
+#check @WeierstrassCurve.coordinateRingEval_injective
+#check @WeierstrassCurve.transcendental_of_one_lt_valuationAtInfinity
+#check @WeierstrassCurve.Isogeny.point_ne_zero
+#check @WeierstrassCurve.Isogeny.one_lt_valuationAtInfinity_xc
+#check @WeierstrassCurve.Isogeny.pullback
+#check @WeierstrassCurve.Isogeny.pullback_algebraMap
+#check @WeierstrassCurve.Isogeny.map_pullback_genericPoint
+#check @WeierstrassCurve.Isogeny.degree
+#check @WeierstrassCurve.Isogeny.degree_zero
+#check @WeierstrassCurve.Isogeny.degree_of_ne_zero
+#check @WeierstrassCurve.Isogeny.id_ne_zero
+#check @WeierstrassCurve.Isogeny.pullback_id
+#check @WeierstrassCurve.Isogeny.degree_id
+#check @WeierstrassCurve.Isogeny.zsmul_ne_zero
+#check @WeierstrassCurve.Isogeny.pullback_zsmul
+#check @WeierstrassCurve.Isogeny.degree_zsmul_le
+
+/-- The zero isogeny has degree `0`. -/
+example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic] :
+    (0 : Isogeny W₁ W₂).degree = 0 := Isogeny.degree_zero
+
+/-- The identity of `y² + y = x³ - x` (Cremona `37a1`) over `ℚ` has degree `1`. -/
+example [(⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ).IsElliptic] :
+    (Isogeny.id (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ)).degree = 1 :=
+  Isogeny.degree_id _
+
+/-- Over an algebraically closed field of characteristic zero, `[2]` has degree at most `4`. -/
+example {F : Type*} [Field F] [IsAlgClosed F] [DecidableEq F] [CharZero F]
+    (W : WeierstrassCurve F) [W.IsElliptic] :
+    (Isogeny.zsmul W 2 (by norm_num)).degree ≤ 4 :=
+  Isogeny.degree_zsmul_le W 2 _
+
+/-- A function with a pole at the origin, here the coordinate `x`, is transcendental. -/
+example {F : Type*} [Field F] (W : WeierstrassCurve F) [W.IsElliptic] :
+    Transcendental F (Affine.genericX W F) :=
+  transcendental_of_one_lt_valuationAtInfinity W
+    (Isogeny.one_lt_valuationAtInfinity_xc (Isogeny.id_ne_zero W))
