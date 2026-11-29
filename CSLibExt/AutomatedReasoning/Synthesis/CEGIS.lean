@@ -10,6 +10,20 @@ module
 public import Mathlib.ModelTheory.Semantics
 public import Mathlib.Data.Finset.Card
 
+/-!
+# Counterexample-guided synthesis
+
+One-sorted syntax-guided synthesis following Alur et al., _Syntax-Guided
+Synthesis_, FMCAD 2013, Sections II and III.B, with the CEGIS loop of
+Solar-Lezama's thesis, Section 4.2.
+
+The grammar is a set of candidate terms, and the background theory is taken
+as axioms with no satisfiability requirement. Substitution `φ[f/e]` is read
+semantically, via the expanded structure. The abstract loop's soundness uses
+a finite candidate space `S : Finset C`; finiteness is otherwise needed only
+for termination.
+-/
+
 @[expose] public section
 
 open FirstOrder FirstOrder.Language
@@ -49,10 +63,10 @@ def SyGuSInstance.SatisfiedIn {L : Language.{u, v}} {k m : ℕ}
   ∀ x : Fin m → M, I.φ.Realize x
 
 /-- `e` solves `I`: it lies in the grammar and `φ[f/e]` (read as in
-`SatisfiedIn`) holds in every model of `T`. -/
+`SatisfiedIn`) holds in every `Type (max u v)` model of `T`. -/
 def SyGuSInstance.IsSolution {L : Language.{u, v}} {k m : ℕ}
     (I : SyGuSInstance L k m) (e : L.Term (Fin k)) : Prop :=
-  e ∈ I.G ∧ ∀ (M : Type w) [L.Structure M] [Nonempty M], M ⊨ I.T → I.SatisfiedIn M e
+  e ∈ I.G ∧ ∀ (M : Type (max u v)) [L.Structure M] [Nonempty M], M ⊨ I.T → I.SatisfiedIn M e
 
 /-- Result of the abstract CEGIS loop. -/
 inductive CegisResult (C : Type*) where
@@ -147,7 +161,9 @@ theorem cegis_sound_noSolution {C X : Type*} {S : Finset C} {ok : C → X → Pr
         simp only [hv] at h
         exact ih h
 
-/-- Soundness of CEGIS: solutions are correct and `noSolution` means none. -/
+/-- Soundness of CEGIS under `SynthSpec S ok synth` and `VerifySpec ok verify`:
+reported solutions are globally correct, and `noSolution` excludes a globally
+correct member of `S`. -/
 theorem cegis_sound {C X : Type*} {S : Finset C} {ok : C → X → Prop}
     {synth : List X → Option C} {verify : C → Option X}
     (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify)
@@ -220,7 +236,8 @@ theorem cegis_terminates_finite_aux {C X : Type*} {S : Finset C}
         simp only [hv, ne_eq]
         exact ih'
 
-/-- With enough fuel the loop never runs out. -/
+/-- Termination under `SynthSpec S ok synth` and `VerifySpec ok verify`: fuel
+`S.card + 1` (any `n` above it) suffices from any example list. -/
 theorem cegis_terminates_finite {C X : Type*} {S : Finset C}
     {ok : C → X → Prop} {synth : List X → Option C} {verify : C → Option X}
     (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify)
@@ -233,7 +250,9 @@ theorem cegis_terminates_finite {C X : Type*} {S : Finset C}
     Finset.card_le_card hsub
   omega
 
-/-- The loop returns a solution iff one exists in `S`. -/
+/-- Completeness under `SynthSpec S ok synth` and `VerifySpec ok verify`: from
+the empty example list with `S.card + 1` fuel, the loop succeeds iff some
+member of `S` is globally correct. -/
 theorem cegis_complete {C X : Type*} {S : Finset C} {ok : C → X → Prop}
     {synth : List X → Option C} {verify : C → Option X}
     (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify) :
