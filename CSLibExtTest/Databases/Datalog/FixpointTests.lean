@@ -413,4 +413,55 @@ theorem not_mem_conseq_ofDB_constBody :
   simp [constBodyRule, Term.eval] at hhead
   simp [constDB, Term.eval, hhead] at h0
 
+/-- The singleton input `{T(0, 3)}`: an intensional fact with no `E` facts. -/
+def tSingleton : Finset Fact := {(1, [0, 3])}
+
+/-- The relation `T` heads a rule of `tc`. -/
+private theorem tc_isIDB_one : tc.IsIDB 1 := ⟨tcBase, by simp [tc], rfl⟩
+
+/-- No rule of `tc` fires on the singleton `{T(0, 3)}`: both rules need an `E` fact. -/
+private theorem conseq_tSingleton_eq_empty : tc.conseq ↑tSingleton = ∅ := by
+  ext f
+  simp only [Set.mem_empty_iff_false, iff_false]
+  rintro ⟨R, hR, σ, hb, rfl⟩
+  simp [tc] at hR
+  rcases hR with rfl | rfl
+  · have h := hb (0, [.var 0, .var 1]) (by simp [tcBase])
+    rw [Finset.mem_coe, tSingleton, Finset.mem_singleton] at h
+    simp at h
+  · have h := hb (0, [.var 0, .var 1]) (by simp [tcStep])
+    rw [Finset.mem_coe, tSingleton, Finset.mem_singleton] at h
+    simp at h
+
+/-- With input `{T(0, 3)}` and no `E` facts, `tc.T` is empty: the input fact is intensional,
+so it is dropped, and no rule fires. -/
+theorem T_tSingleton_eq_empty : tc.T ↑tSingleton = ∅ := by
+  have hIDB : {f | f ∈ (↑tSingleton : Set Fact) ∧ ¬ tc.IsIDB f.1} = ∅ := by
+    ext f
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨hf, hnIDB⟩
+    rw [Finset.mem_coe, tSingleton, Finset.mem_singleton] at hf
+    subst hf
+    exact hnIDB tc_isIDB_one
+  change ({f | f ∈ (↑tSingleton : Set Fact) ∧ ¬ tc.IsIDB f.1} ∪ tc.conseq ↑tSingleton) = ∅
+  rw [hIDB, conseq_tSingleton_eq_empty, Set.empty_union]
+
+/-- With input `{T(0, 3)}` and no `E` facts, the operator with input fixes the input: no rule
+fires, so `I ∪ tc.conseq I = I`. -/
+theorem immConseq_tSingleton_self : tc.immConseq ↑tSingleton ↑tSingleton = ↑tSingleton := by
+  change (↑tSingleton ∪ tc.conseq ↑tSingleton) = ↑tSingleton
+  rw [conseq_tSingleton_eq_empty, Set.union_empty]
+
+/-- On the singleton fixture, every fact of the bounded construction is intensional: the
+construction adds no non-head facts to the input. -/
+theorem all_isIDB_union_tSingleton :
+    ∀ e ∈ (↑tSingleton ∪ ↑(tc.possibleIDB [0, 3]) : Set Fact), tc.IsIDB e.1 := by
+  intro e he
+  obtain hI | hP := he
+  · rw [Finset.mem_coe, tSingleton, Finset.mem_singleton] at hI
+    subst hI
+    exact tc_isIDB_one
+  · rw [Finset.mem_coe] at hP
+    exact Program.isIDB_of_mem_possibleIDB tc [0, 3] e hP
+
 end Cslib.Databases.DatalogFixpointTests
