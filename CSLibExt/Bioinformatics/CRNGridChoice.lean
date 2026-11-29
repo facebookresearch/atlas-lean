@@ -174,7 +174,7 @@ noncomputable def gridLaw {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
   fun j => ((PMF.uniformFintype (Fin (2 ^ b))).map (select a ha) j).toReal
 
 theorem gridLaw_eq_card_div {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
-    (ha : ∀ r, 0 ≤ a r) (j : Fin R) (htot : 0 < ∑ r, a r) :
+    (ha : ∀ r, 0 ≤ a r) (j : Fin R) :
     gridLaw (b := b) a ha j =
       ((Finset.univ.filter (fun i : Fin (2 ^ b) => select a ha i = j)).card : ℝ) /
         (2 ^ b : ℝ) := by
@@ -315,13 +315,269 @@ theorem card_select_eq_floor_sub {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
       hi hinj hsurj
   rw [hcard, Int.card_Ioc]
 
-theorem sum_gridLaw {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
+theorem abs_gridLaw_sub_lt {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
+    (ha : ∀ r, 0 ≤ a r) (htot : 0 < ∑ r, a r) (j : Fin R) :
+    |gridLaw (b := b) a ha j - a j / (∑ r, a r)| < 1 / (2 ^ b : ℝ) := by
+  have hM : (0 : ℝ) < (2 ^ b : ℝ) := by positivity
+  have hMne : (2 ^ b : ℝ) ≠ 0 := ne_of_gt hM
+  have hpre : «prefix» a j.val ≤ «prefix» a (j.val + 1) :=
+    prefix_mono a ha (Nat.le_succ _)
+  have hdiv : «prefix» a j.val / (∑ r, a r)
+      ≤ «prefix» a (j.val + 1) / (∑ r, a r) :=
+    (div_le_div_iff_of_pos_right htot).mpr hpre
+  have hmul : (2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))
+      ≤ (2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r)) :=
+    mul_le_mul_of_nonneg_left hdiv (le_of_lt hM)
+  have hfloor : ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋
+      ≤ ⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋ :=
+    Int.floor_mono hmul
+  have hnonneg : (0 : ℤ)
+      ≤ ⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋
+        - ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋ :=
+    sub_nonneg.mpr hfloor
+  have hcast : ((((⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋
+      - ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋).toNat : ℕ)) : ℝ)
+      = (⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋ : ℝ)
+        - (⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋ : ℝ) := by
+    have h1 : ((((⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋
+        - ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋).toNat : ℕ)) : ℤ)
+        = ⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋
+          - ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋ :=
+      Int.toNat_of_nonneg hnonneg
+    have h2 : ((((⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋
+        - ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋).toNat : ℕ)) : ℝ)
+        = ((⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋
+          - ⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋ : ℤ) : ℝ) := by
+      exact_mod_cast h1
+    rw [h2, Int.cast_sub]
+  have hsucc : «prefix» a (j.val + 1) = «prefix» a j.val + a j := by
+    have h := prefix_succ a j.isLt
+    rwa [Fin.eta j j.isLt] at h
+  have hdiff : a j / (∑ r, a r)
+      = «prefix» a (j.val + 1) / (∑ r, a r)
+        - «prefix» a j.val / (∑ r, a r) := by
+    rw [hsucc, add_div]
+    ring
+  have hgrid : gridLaw (b := b) a ha j
+      = ((⌊(2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))⌋ : ℝ)
+        - (⌊(2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))⌋ : ℝ))
+        / (2 ^ b : ℝ) := by
+    rw [gridLaw_eq_card_div a ha j, card_select_eq_floor_sub a ha j htot,
+      hcast]
+  have hlo : ∀ y : ℝ, -1 < (⌊y⌋ : ℝ) - y := fun y => by
+    have h := Int.lt_floor_add_one y
+    linarith
+  have hhi : ∀ y : ℝ, (⌊y⌋ : ℝ) - y ≤ 0 := fun y => by
+    have h := Int.floor_le y
+    linarith
+  have hfrac : ∀ u v : ℝ, |(⌊u⌋ : ℝ) - (⌊v⌋ : ℝ) - (u - v)| < 1 := by
+    intro u v
+    have hu1 := hlo u
+    have hu2 := hhi u
+    have hv1 := hlo v
+    have hv2 := hhi v
+    have heq : (⌊u⌋ : ℝ) - (⌊v⌋ : ℝ) - (u - v)
+        = ((⌊u⌋ : ℝ) - u) - ((⌊v⌋ : ℝ) - v) := by ring
+    rw [heq, abs_lt]
+    constructor <;> linarith
+  have hxx : (2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))
+      - (2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))
+      = (2 ^ b : ℝ) * (a j / (∑ r, a r)) := by
+    rw [hdiff]
+    ring
+  have hdiv2 : a j / (∑ r, a r)
+      = ((2 ^ b : ℝ) * («prefix» a (j.val + 1) / (∑ r, a r))
+        - (2 ^ b : ℝ) * («prefix» a j.val / (∑ r, a r))) / (2 ^ b : ℝ) := by
+    rw [hxx, mul_div_cancel_left₀ _ hMne]
+  rw [hgrid, hdiv2, ← sub_div, abs_div, abs_of_pos hM]
+  exact (div_lt_div_iff_of_pos_right hM).mpr (hfrac _ _)
+
+theorem tvDist_gridLaw_le {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (htot : 0 < ∑ r, a r) :
+    MathlibExt.Probability.MarkovMixing.tvDist (gridLaw (b := b) a ha)
+      (fun j => a j / (∑ r, a r)) ≤ (R : ℝ) / (2 ^ b : ℝ) := by
+  rw [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
+  have hM : (0 : ℝ) < (2 ^ b : ℝ) := by positivity
+  have hR : (0 : ℝ) ≤ (R : ℝ) := Nat.cast_nonneg _
+  have h_each : ∀ j : Fin R,
+      |gridLaw (b := b) a ha j - a j / (∑ r, a r)| ≤ 1 / (2 ^ b : ℝ) :=
+    fun j => le_of_lt (abs_gridLaw_sub_lt a ha htot j)
+  have h_sum : (∑ j : Fin R, |gridLaw (b := b) a ha j - a j / (∑ r, a r)|)
+      ≤ ∑ _j : Fin R, (1 / (2 ^ b : ℝ)) :=
+    Finset.sum_le_sum (fun j _ => h_each j)
+  have h_rhs : (∑ _j : Fin R, (1 / (2 ^ b : ℝ))) = (R : ℝ) / (2 ^ b : ℝ) := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      mul_one_div]
+  have hx : (0 : ℝ) ≤ (R : ℝ) / (2 ^ b : ℝ) :=
+    div_nonneg hR (le_of_lt hM)
+  have hle : (∑ j : Fin R, |gridLaw (b := b) a ha j - a j / (∑ r, a r)|)
+      ≤ (R : ℝ) / (2 ^ b : ℝ) :=
+    le_trans h_sum (le_of_eq h_rhs)
+  change (∑ j : Fin R, |gridLaw (b := b) a ha j - a j / (∑ r, a r)|) / 2
+    ≤ (R : ℝ) / (2 ^ b : ℝ)
+  linarith [hle, hx]
+
+theorem tvDist_normalized_le {R : ℕ} (a a' : Fin R → ℝ)
+    (η : ℝ) (ha' : ∀ r, 0 ≤ a' r)
+    (ha0 : 0 < ∑ r, a r) (ha'0 : 0 < ∑ r, a' r) (hη : 0 ≤ η)
+    (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
+    MathlibExt.Probability.MarkovMixing.tvDist (fun j => a' j / (∑ r, a' r))
+      (fun j => a j / (∑ r, a r)) ≤ η := by
+  have hAne : (∑ r, a r) ≠ 0 := ne_of_gt ha0
+  have hA'ne : (∑ r, a' r) ≠ 0 := ne_of_gt ha'0
+  have _hη := hη
+  have hsum : (∑ r : Fin R, |a' r - a r|) ≤ η * (∑ r, a r) := by
+    have h1 : (∑ r : Fin R, |a' r - a r|) ≤ ∑ r : Fin R, η * a r :=
+      Finset.sum_le_sum (fun r _ => hrel r)
+    have h2 : (∑ r : Fin R, η * a r) = η * (∑ r, a r) :=
+      (Finset.mul_sum Finset.univ a η).symm
+    exact le_trans h1 (le_of_eq h2)
+  have hA : |(∑ r, a' r) - (∑ r, a r)| ≤ ∑ r, |a' r - a r| := by
+    rw [← Finset.sum_sub_distrib a' a]
+    exact Finset.abs_sum_le_sum_abs _ _
+  have hAη : |(∑ r, a' r) - (∑ r, a r)| ≤ η * (∑ r, a r) :=
+    le_trans hA hsum
+  have hdecomp : ∀ j : Fin R, a' j / (∑ r, a' r) - a j / (∑ r, a r)
+      = (a' j - a j) / (∑ r, a r)
+        + a' j * (1 / (∑ r, a' r) - 1 / (∑ r, a r)) := by
+    intro j
+    field_simp
+    ring
+  have htri : ∀ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|
+      ≤ |a' j - a j| / (∑ r, a r)
+        + a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))| := by
+    intro j
+    rw [hdecomp j]
+    have h2 : |(a' j - a j) / (∑ r, a r)|
+        = |a' j - a j| / (∑ r, a r) := by
+      rw [abs_div, abs_of_pos ha0]
+    have h3 : |a' j * (1 / (∑ r, a' r) - 1 / (∑ r, a r))|
+        = a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))| := by
+      rw [abs_mul, abs_of_nonneg (ha' j)]
+    have h1 := abs_add_le ((a' j - a j) / (∑ r, a r))
+      (a' j * (1 / (∑ r, a' r) - 1 / (∑ r, a r)))
+    rwa [h2, h3] at h1
+  have hsum_tri : (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|)
+      ≤ ∑ j : Fin R, (|a' j - a j| / (∑ r, a r)
+        + a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|) :=
+    Finset.sum_le_sum (fun j _ => htri j)
+  have hsplit : (∑ j : Fin R, (|a' j - a j| / (∑ r, a r)
+      + a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|))
+      = (∑ j : Fin R, |a' j - a j| / (∑ r, a r))
+        + (∑ j : Fin R, a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|) :=
+    Finset.sum_add_distrib
+  have hfirst : (∑ j : Fin R, |a' j - a j| / (∑ r, a r))
+      = (∑ j : Fin R, |a' j - a j|) / (∑ r, a r) := by
+    simp only [div_eq_mul_inv, ← Finset.sum_mul]
+  have hK : (1 / (∑ r, a' r) - 1 / (∑ r, a r))
+      = ((∑ r, a r) - (∑ r, a' r)) / ((∑ r, a' r) * (∑ r, a r)) := by
+    field_simp
+  have hKeq : (∑ r, a' r) * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|
+      = |(∑ r, a' r) - (∑ r, a r)| / (∑ r, a r) := by
+    rw [hK, abs_div, abs_of_pos (mul_pos ha'0 ha0),
+      abs_sub_comm (∑ r, a r) (∑ r, a' r)]
+    field_simp
+  have hsecond : (∑ j : Fin R,
+      a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|)
+      = |(∑ r, a' r) - (∑ r, a r)| / (∑ r, a r) := by
+    have hs : (∑ j : Fin R, a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|)
+        = (∑ j : Fin R, a' j) * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))| :=
+      (Finset.sum_mul Finset.univ a'
+        |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|).symm
+    rw [hs, hKeq]
+  have hS : (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|)
+      ≤ 2 * η := by
+    have h12 : (∑ j : Fin R, |a' j - a j| / (∑ r, a r))
+        + (∑ j : Fin R, a' j * |(1 / (∑ r, a' r) - 1 / (∑ r, a r))|)
+        = ((∑ j : Fin R, |a' j - a j|)
+          + |(∑ r, a' r) - (∑ r, a r)|) / (∑ r, a r) := by
+      rw [hfirst, hsecond, add_div]
+    have hle : (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|)
+        ≤ ((∑ j : Fin R, |a' j - a j|)
+          + |(∑ r, a' r) - (∑ r, a r)|) / (∑ r, a r) := by
+      have h := le_trans hsum_tri (le_of_eq hsplit)
+      rwa [h12] at h
+    have hnum : (∑ j : Fin R, |a' j - a j|)
+        + |(∑ r, a' r) - (∑ r, a r)| ≤ 2 * (η * (∑ r, a r)) := by
+      linarith [hsum, hAη]
+    have hfrac : ((∑ j : Fin R, |a' j - a j|)
+        + |(∑ r, a' r) - (∑ r, a r)|) / (∑ r, a r) ≤ 2 * η := by
+      have h4 : ((∑ j : Fin R, |a' j - a j|)
+          + |(∑ r, a' r) - (∑ r, a r)|) / (∑ r, a r)
+          ≤ (2 * (η * (∑ r, a r))) / (∑ r, a r) :=
+        (div_le_div_iff_of_pos_right ha0).mpr hnum
+      have h5 : (2 * (η * (∑ r, a r))) / (∑ r, a r) = 2 * η := by
+        field_simp
+      rwa [h5] at h4
+    exact le_trans hle hfrac
+  rw [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
+  change (∑ j : Fin R, |a' j / (∑ r, a' r) - a j / (∑ r, a r)|) / 2 ≤ η
+  linarith [hS]
+
+theorem tvDist_triangle {S : Type*} [Fintype S] (μ ν ρ : S → ℝ) :
+    MathlibExt.Probability.MarkovMixing.tvDist μ ρ ≤
+      MathlibExt.Probability.MarkovMixing.tvDist μ ν +
+        MathlibExt.Probability.MarkovMixing.tvDist ν ρ := by
+  rw [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two,
+    MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two,
+    MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
+  have h_each : ∀ y : S, |μ y - ρ y| ≤ |μ y - ν y| + |ν y - ρ y| :=
+    fun y => abs_sub_le _ _ _
+  have h_sum : (∑ y : S, |μ y - ρ y|)
+      ≤ ∑ y : S, (|μ y - ν y| + |ν y - ρ y|) :=
+    Finset.sum_le_sum (fun y _ => h_each y)
+  rw [Finset.sum_add_distrib] at h_sum
+  linarith [h_sum]
+
+theorem nonneg_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
+    (ha : ∀ r, 0 ≤ a r) (hη1 : η < 1)
+    (hrel : ∀ r, |a' r - a r| ≤ η * a r) (r : Fin R) : 0 ≤ a' r := by
+  have h := hrel r
+  have h1 : a' r ≥ (1 - η) * a r := by
+    have hneg := neg_le_of_abs_le h
+    linarith [ha r]
+  have hpos : (0 : ℝ) ≤ (1 - η) * a r :=
+    mul_nonneg (by linarith [hη1]) (ha r)
+  exact le_trans hpos h1
+
+theorem sum_pos_of_rel_le {R : ℕ} (a a' : Fin R → ℝ) (η : ℝ)
+    (ha0 : 0 < ∑ r, a r) (hη1 : η < 1)
+    (hrel : ∀ r, |a' r - a r| ≤ η * a r) : 0 < ∑ r, a' r := by
+  have h_each : ∀ r : Fin R, (1 - η) * a r ≤ a' r := by
+    intro r
+    have hneg := neg_le_of_abs_le (hrel r)
+    linarith
+  have h_sum : (1 - η) * (∑ r, a r) ≤ ∑ r, a' r := by
+    have h2 : (1 - η) * (∑ r, a r) = ∑ r : Fin R, (1 - η) * a r :=
+      Finset.mul_sum Finset.univ a (1 - η)
+    rw [h2]
+    exact Finset.sum_le_sum (fun r _ => h_each r)
+  have hpos : (0 : ℝ) < (1 - η) * (∑ r, a r) :=
+    mul_pos (by linarith [hη1]) ha0
+  exact lt_of_lt_of_le hpos h_sum
+
+theorem tvDist_gridLaw_approx_le {R b : ℕ} [NeZero R] (a a' : Fin R → ℝ)
+    (η : ℝ) (ha : ∀ r, 0 ≤ a r) (ha0 : 0 < ∑ r, a r)
+    (hη0 : 0 ≤ η) (hη1 : η < 1) (hrel : ∀ r, |a' r - a r| ≤ η * a r) :
+    MathlibExt.Probability.MarkovMixing.tvDist
+      (gridLaw (b := b) a' (nonneg_of_rel_le a a' η ha hη1 hrel))
+      (fun j => a j / (∑ r, a r)) ≤ (R : ℝ) / (2 ^ b : ℝ) + η := by
+  have ha' : ∀ r, 0 ≤ a' r := nonneg_of_rel_le a a' η ha hη1 hrel
+  have ha'0 : 0 < ∑ r, a' r :=
+    sum_pos_of_rel_le a a' η ha0 hη1 hrel
+  have h1 := tvDist_gridLaw_le (b := b) a' ha' ha'0
+  have h2 := tvDist_normalized_le a a' η ha' ha0 ha'0 hη0 hrel
+  have htri := tvDist_triangle (gridLaw (b := b) a' ha')
+    (fun j => a' j / (∑ r, a' r)) (fun j => a j / (∑ r, a r))
+  exact le_trans htri (add_le_add h1 h2)
+
+theorem sum_gridLaw {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
+    (ha : ∀ r, 0 ≤ a r) :
     ∑ j, gridLaw (b := b) a ha j = 1 := by
   have hrewrite : ∀ j : Fin R, gridLaw (b := b) a ha j
       = ((Finset.univ.filter
         (fun i : Fin (2 ^ b) => select a ha i = j)).card : ℝ) /
-        (2 ^ b : ℝ) := fun j => gridLaw_eq_card_div a ha j htot
+        (2 ^ b : ℝ) := fun j => gridLaw_eq_card_div a ha j
   simp only [hrewrite]
   rw [← Finset.sum_div, ← Nat.cast_sum]
   have hmap : Set.MapsTo (select (b := b) a ha)
