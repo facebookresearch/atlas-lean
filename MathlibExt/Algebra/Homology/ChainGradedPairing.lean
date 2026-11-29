@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.Monoidal
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import MathlibExt.Algebra.Homology.TensorDifferentialDownNat
 
@@ -139,11 +140,12 @@ lemma pair_comp_d_of_eq
           rw [← Category.assoc, ιTensorObj_comp_XIsoOfEq]
     _ = _ := by rw [← Category.assoc, ιTensorObj_comp_d_down_nat]
 
+@[instance_reducible]
 private def monoidalPreadditiveOfCurriedTensor : MonoidalPreadditive C where
   whiskerLeft_zero := by
     intro X Y Z
     change ((curriedTensor C).obj X).map (0 : Y ⟶ Z) = 0
-    exact CategoryTheory.Functor.map_zero _
+    exact CategoryTheory.Functor.map_zero ((curriedTensor C).obj X) Y Z
   zero_whiskerRight := by
     intro X Y Z
     change ((curriedTensor C).map (0 : Y ⟶ Z)).app X = 0
@@ -152,7 +154,7 @@ private def monoidalPreadditiveOfCurriedTensor : MonoidalPreadditive C where
     intro X Y Z f g
     change ((curriedTensor C).obj X).map (f + g) =
       ((curriedTensor C).obj X).map f + ((curriedTensor C).obj X).map g
-    exact CategoryTheory.Functor.map_add _ _ _
+    exact CategoryTheory.Functor.map_add ((curriedTensor C).obj X)
   add_whiskerRight := by
     intro X Y Z f g
     change ((curriedTensor C).map (f + g)).app X =

@@ -14,8 +14,9 @@ public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.Data.ZMod.Basic
-public meta import Lean.Elab.Tactic.Omega
 
 /-!
 # Nonzero homology of a nonflat mapped augmentation
@@ -40,38 +41,55 @@ private abbrev N : C := ModuleCat.of ℤ (ZMod 2)
 private def twice : Z ⟶ Z := ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)
 private def reduce : Z ⟶ N := ModuleCat.ofHom ((Int.castAddHom (ZMod 2)).toIntLinearMap)
 
+private lemma twice_value (z : Z) : twice.hom z = (2 : ℤ) * z := by
+  simpa only [twice, ModuleCat.hom_ofHom, LinearMap.smul_apply, LinearMap.id_apply, two_mul]
+    using (two_smul ℤ z)
+
+private lemma twice_apply (z : Z) : twice z = (2 : ℤ) * z := by
+  simpa only [twice, ModuleCat.ofHom_apply, LinearMap.smul_apply, LinearMap.id_apply, two_mul]
+    using (two_smul ℤ z)
+
+private lemma reduce_value (z : Z) : reduce.hom z = (z : ZMod 2) := rfl
+
+private lemma reduce_apply (z : Z) : reduce z = (z : ZMod 2) := rfl
+
 private lemma twice_reduce : twice ≫ reduce = 0 := by
   apply ModuleCat.hom_ext
+  rw [ModuleCat.hom_comp, ModuleCat.hom_zero]
   apply LinearMap.ext
   intro z
-  change ((2 : ZMod 2) * (z : ZMod 2)) = 0
-  rw [show (2 : ZMod 2) = 0 by decide, zero_mul]
+  rw [LinearMap.comp_apply, LinearMap.zero_apply, twice_value, reduce_value, Int.cast_mul]
+  rw [show ((2 : ℤ) : ZMod 2) = 0 by decide, zero_mul]
 
 private lemma twice_mono : Mono twice := by
   apply (ModuleCat.mono_iff_injective twice).2
-  change Function.Injective (fun z : ℤ => (2 : ℤ) * z)
   intro x y h
-  omega
+  rw [twice_apply, twice_apply] at h
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h
 
-private lemma reduce_epi : Epi reduce :=
-  (ModuleCat.epi_iff_surjective reduce).2 ZMod.intCast_surjective
+private lemma reduce_epi : Epi reduce := by
+  apply (ModuleCat.epi_iff_surjective reduce).2
+  intro a
+  obtain ⟨z, hz⟩ :=
+    (ZMod.intCast_surjective : Function.Surjective (Int.cast : ℤ → ZMod 2)) a
+  exact ⟨z, (reduce_apply z).trans hz⟩
 
 private abbrev coefficientSequence := ShortComplex.mk twice reduce twice_reduce
 private lemma coefficient_exact : coefficientSequence.Exact := by
   apply (ShortComplex.moduleCat_exact_iff coefficientSequence).2
   intro z hz
-  change (z : ZMod 2) = 0 at hz
+  rw [reduce_apply] at hz
   obtain ⟨a, ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd z 2).1 hz
   refine ⟨a, ?_⟩
-  change (2 : ℤ) * a = z
+  rw [twice_apply]
   exact ha.symm
 
-private def terms : ℕ → C
+private abbrev terms : ℕ → C
   | 0 => Z
   | 1 => Z
   | _ + 2 => 0
 
-private def differential : ∀ n, terms (n + 1) ⟶ terms n
+private abbrev differential : ∀ n, terms (n + 1) ⟶ terms n
   | 0 => twice
   | _ + 1 => 0
 
@@ -100,7 +118,8 @@ private instance : QuasiIsoAt augment 0 :=
     ⟨coefficient_exact, reduce_epi⟩
 
 private lemma source_one_exact : Q.ExactAt 1 := by
-  apply (HomologicalComplex.exactAt_iff' Q 2 1 0 (by decide) (by decide)).2
+  apply (HomologicalComplex.exactAt_iff' Q 2 1 0
+    (ChainComplex.prev ℕ 1) (ChainComplex.next_nat_succ 0)).2
   change (ShortComplex.mk (0 : (0 : C) ⟶ Z) twice (by simp)).Exact
   exact (ShortComplex.exact_iff_mono _ rfl).2 twice_mono
 
@@ -118,7 +137,7 @@ private abbrev e₀ := ChainComplex.homologyZeroIsoOfPreservedAugmentation F aug
 private abbrev e₁ := ChainComplex.homologyOneIsoOfPreservedKernelTail F augment
 
 private def multiply : F.obj N ⟶ N :=
-  ModuleCat.ofHom (TensorProduct.lift (LinearMap.mul ℤ (ZMod 2)))
+  ModuleCat.ofHom (LinearMap.mul' ℤ (ZMod 2))
 
 private def degreeZeroClass : K.homology 0 :=
   K.isoHomologyι₀.inv.hom ((K.pOpcycles 0).hom ((1 : ZMod 2) ⊗ₜ[ℤ] (1 : ℤ)))
@@ -141,10 +160,9 @@ private lemma degreeZero_value :
       (1 : ZMod 2) ⊗ₜ[ℤ] reduce.hom (1 : ℤ) at ht
     exact ht.trans (congrArg (fun a : ZMod 2 => (1 : ZMod 2) ⊗ₜ[ℤ] a) hr)
   refine (congrArg multiply.hom (hv.trans hmap)).trans ?_
-  change TensorProduct.lift (LinearMap.mul ℤ (ZMod 2))
+  change LinearMap.mul' ℤ (ZMod 2)
     ((1 : ZMod 2) ⊗ₜ[ℤ] (1 : ZMod 2)) = 1
-  rw [TensorProduct.lift.tmul]
-  rfl
+  simp only [LinearMap.mul'_apply, mul_one]
 
 private def kernelLift : Q.X 1 ⟶ kernel (augment.f 0) :=
   kernel.lift (augment.f 0) (Q.d 1 0)
@@ -164,24 +182,30 @@ private lemma FtwiceZero : F.map twice = 0 := by
   apply TensorProduct.ext'
   intro a z
   have ha : (2 : ℤ) • a = 0 := by
-    rw [zsmul_eq_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
+    simpa only [zsmul_eq_mul, Int.cast_ofNat] using (zero_mul (show ZMod 2 from a))
   have ht := ModuleCat.MonoidalCategory.whiskerLeft_apply N twice a z
-  change (F.map twice).hom (a ⊗ₜ[ℤ] z) = a ⊗ₜ[ℤ] ((2 : ℤ) • z) at ht
+  have hz : (2 : ℤ) * z = (2 : ℤ) • z := by rw [two_mul, two_smul]
   calc
-    (F.map twice).hom (a ⊗ₜ[ℤ] z) = a ⊗ₜ[ℤ] ((2 : ℤ) • z) := ht
+    (F.map twice).hom (a ⊗ₜ[ℤ] z) = a ⊗ₜ[ℤ] twice z := ht
+    _ = a ⊗ₜ[ℤ] ((2 : ℤ) • z) :=
+      congrArg (fun q : ℤ => a ⊗ₜ[ℤ] q) ((twice_apply z).trans hz)
     _ = ((2 : ℤ) • a) ⊗ₜ[ℤ] z := (TensorProduct.smul_tmul (2 : ℤ) a z).symm
     _ = 0 := by rw [ha, TensorProduct.zero_tmul]
 
+private lemma mapped_d_zero : K.d 1 0 = 0 := by
+  change F.map (Q.d 1 0) = 0
+  rw [ChainComplex.of_d]
+  exact FtwiceZero
+
 private def oneCycle : K.X 1 ⟶ K.cycles 1 :=
-  K.liftCycles (𝟙 (K.X 1)) 0 (by decide) (by
-    change 𝟙 (K.X 1) ≫ F.map twice = 0
-    rw [FtwiceZero, comp_zero])
+  K.liftCycles (𝟙 (K.X 1)) 0 (ChainComplex.next_nat_succ 0) (by
+    rw [mapped_d_zero, CategoryTheory.Limits.comp_zero])
 
 private def degreeOneClass : K.homology 1 :=
   (K.homologyπ 1).hom (oneCycle.hom ((1 : ZMod 2) ⊗ₜ[ℤ] (1 : ℤ)))
 
 private lemma oneCycle_i : oneCycle ≫ K.iCycles 1 = 𝟙 (K.X 1) :=
-  K.liftCycles_i (𝟙 (K.X 1)) 0 (by decide) _
+  K.liftCycles_i (𝟙 (K.X 1)) 0 (ChainComplex.next_nat_succ 0) _
 
 private def detectOne : kernel (F.map (kernel.ι (augment.f 0))) ⟶ N :=
   kernel.ι (F.map (kernel.ι (augment.f 0))) ≫ inv (F.map kernelLift) ≫
@@ -206,8 +230,8 @@ private lemma degreeOne_value :
   rw [hv]
   have hx : (inv (F.map kernelLift)).hom ((F.map kernelLift).hom t) = t :=
     ModuleCat.inv_hom_apply (asIso (F.map kernelLift)) t
-  rw [hx]
-  simpa only [one_smul] using TensorProduct.rid_tmul (1 : ZMod 2) (1 : ℤ)
+  exact (congrArg (TensorProduct.rid ℤ (ZMod 2)) hx).trans (by
+    simpa only [t, one_smul] using TensorProduct.rid_tmul (1 : ZMod 2) (1 : ℤ))
 
 example : ∀ n, Projective (Q.X n) := by
   intro n
