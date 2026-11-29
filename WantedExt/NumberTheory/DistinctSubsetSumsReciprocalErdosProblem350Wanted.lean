@@ -42,13 +42,14 @@ def reciprocalSumLtTwoOfDistinctSubsetSums : Prop :=
   ∀ A : Finset ℕ, HasDistinctSubsetSums A → ∑ n ∈ A, (1 : ℝ) / n < 2
 
 /--
-Resolved true: Ryavec proved (the proof is reproduced by Benkoski and Erdős) that such `A` has `∑_{n
-∈ A} 1/n ≤ 2 - 2^{1 - |A|} < 2`, with equality only for `A = {1, 2, …, 2^k}`; erdosproblems.com/350
-lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #350,
+Resolved true: Ryavec proved (the proof is reproduced by Benkoski and Erdős, Theorem 1) that such
+`A` has `∑_{n ∈ A} 1/n < 2`; erdosproblems.com/350 lists the problem as proved. The same argument
+gives more, not proved here (Benkoski and Erdős, p. 619): `∑_{n ∈ A} 1/n ≤ 2 - 2^{1 - |A|}`, with
+equality only for `A = {1, 2, 4, …, 2^k}`. Source: T. F. Bloom, Erdős Problems, Problem #350,
 https://www.erdosproblems.com/350 (status PROVED (LEAN)); resolution: S. J. Benkoski and P. Erdős,
-On weird and pseudoperfect numbers, Math. Comp. (1974), 617-623, reproducing Ryavec's unpublished
-proof; formal proof plby/lean-proofs, src/v4.24.0/ErdosProblems/Erdos350.lean, Ryavec: ∑_{n ∈ A} 1/n
-≤ 2 - 2^{1-|A|} (erdosproblems.com/350),
+On weird and pseudoperfect numbers, Math. Comp. 28, no. 126 (1974), 617-623, reproducing Ryavec's
+unpublished proof; formal proof plby/lean-proofs, src/v4.24.0/ErdosProblems/Erdos350.lean, Ryavec:
+∑_{n ∈ A} 1/n ≤ 2 - 2^{1-|A|} (erdosproblems.com/350),
 https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos350.lean.
 -/
 public theorem_wanted reciprocalSumLtTwoOfDistinctSubsetSums_holds :

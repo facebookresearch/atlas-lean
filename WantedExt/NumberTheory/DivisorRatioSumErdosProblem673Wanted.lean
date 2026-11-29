@@ -47,14 +47,16 @@ def divisorRatioSumTendsToInfinityAlmostAll : Prop :=
   ∀ K : ℝ, {n : ℕ | K < divisorRatioSum n}.HasDensity 1
 
 /--
-Resolved true: by Tao's bounds `τ(n/m)/m ≤ G(n) ≤ τ(n)` for every divisor `m > 1` of `n` (for
-example `τ(n)/4 ≤ G(n)` for even `n`), `G(n)` grows like `τ(n)`; erdosproblems.com/673 records that
-the answer to the first question is yes, and Erdős himself called it trivial in 1982. Source: T. F.
-Bloom, Erdős Problems, Problem #673, https://www.erdosproblems.com/673 (status PROVED); resolution:
-erdosproblems.com/673 (T. Tao's observation); P. Erdős, Some of my favourite problems which recently
-have been solved (1982), 59-79, erdosproblems.com/673: Tao observed τ(n/m)/m ≤ G(n) ≤ τ(n) for every
-divisor m > 1 of n, so G(n) behaves like τ(n) and 'the answer to the first question is yes'; in
-[Er82e] Erdős observes that G(n) → ∞ for almost all n is trivial, https://www.erdosproblems.com/673.
+Resolved true: for every `K` the `n` with `G(n) > K` have natural density `1`; erdosproblems.com/673
+records that the answer to the first question is yes, and Erdős himself called it trivial in 1982.
+Tao's bounds `τ(n/m)/m ≤ G(n) ≤ τ(n)` for every divisor `m > 1` of `n` (for example `τ(n)/4 ≤ G(n)`
+for even `n`), from which that page concludes that `G(n)` grows like `τ(n)`, are not proved
+here. Source: T. F. Bloom, Erdős Problems, Problem #673, https://www.erdosproblems.com/673 (status
+PROVED); resolution: erdosproblems.com/673 (T. Tao's observation); P. Erdős, Some of my favourite
+problems which recently have been solved (1982), 59-79, erdosproblems.com/673: Tao observed τ(n/m)/m
+≤ G(n) ≤ τ(n) for every divisor m > 1 of n, so G(n) behaves like τ(n) and 'the answer to the first
+question is yes'; in [Er82e] Erdős observes that G(n) → ∞ for almost all n is trivial,
+https://www.erdosproblems.com/673.
 -/
 public theorem_wanted divisorRatioSumTendsToInfinityAlmostAll_holds :
     divisorRatioSumTendsToInfinityAlmostAll

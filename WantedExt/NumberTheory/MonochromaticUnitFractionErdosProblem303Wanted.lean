@@ -44,9 +44,9 @@ monochromatic solution of `1/a = 1/b + 1/c` with `a, b, c` distinct. erdosproble
 problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #303,
 https://www.erdosproblems.com/303 (status PROVED (LEAN)); P. Erdős and R. L. Graham, Old and new
 problems and results in combinatorial number theory (1980), p. 37; resolution: T. C. Brown and V.
-Rödl, Monochromatic solutions to equations with unit fractions, Bull. Austral. Math. Soc. (1991),
-387-392, erdosproblems.com/303: the colouring version is true, as proved by Brown and Rödl,
-https://www.erdosproblems.com/303.
+Rödl, Monochromatic solutions to equations with unit fractions, Bull. Austral. Math. Soc. 43 (1991),
+387-392, Corollary 2.3, erdosproblems.com/303: the colouring version is true, as proved by Brown and
+Rödl, https://www.erdosproblems.com/303.
 -/
 public theorem_wanted monochromaticUnitFractionTriple_holds : monochromaticUnitFractionTriple
 

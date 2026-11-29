@@ -55,14 +55,15 @@ def divisorsIrreducibleCoveringInfinitelyOften : Prop :=
 
 /--
 Resolved true: Sun proved that for every odd prime `p` the divisors `> 1` of `2^{p-1} p` form an
-irreducible covering set, so there are infinitely many such `n`. Source: T. F. Bloom, Erdős
-Problems, Problem #1189, https://www.erdosproblems.com/1189 (status OPEN); resolution: Z.-W. Sun,
-On covering numbers, in Combinatorial Number Theory (B. Landman et al., eds.), de Gruyter, 2007,
-443-453, abstract: 'In 1980 P. Erdős asked whether there are infinitely many positive integers n
-such that among the subsets of D_n = {d ≥ 2 : d | n} only D_n can be the set of all the moduli in
-a cover of Z with distinct moduli; we answer this question affirmatively'; erdosproblems.com/1189:
-for any odd prime p the divisors (which are > 1) of 2^{p-1} p form an irreducible covering set,
-'settling the final question', https://doi.org/10.1515/9783110925098.443.
+irreducible covering set (a stronger result, not proved here), so there are infinitely many such
+`n`. Source: T. F. Bloom, Erdős Problems, Problem #1189, https://www.erdosproblems.com/1189 (status
+OPEN); resolution: Z.-W. Sun, On covering numbers, in Combinatorial Number Theory (B. Landman et
+al., eds.), de Gruyter, 2007, 443-453, abstract: 'In 1980 P. Erdős asked whether there are
+infinitely many positive integers n such that among the subsets of D_n = {d ≥ 2 : d | n} only D_n
+can be the set of all the moduli in a cover of Z with distinct moduli; we answer this question
+affirmatively'; erdosproblems.com/1189: for any odd prime p the divisors (which are > 1) of 2^{p-1}
+p form an irreducible covering set, 'settling the final question',
+https://doi.org/10.1515/9783110925098.443.
 -/
 public theorem_wanted divisorsIrreducibleCoveringInfinitelyOften_holds :
     divisorsIrreducibleCoveringInfinitelyOften
