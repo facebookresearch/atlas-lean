@@ -39,8 +39,11 @@ private abbrev AId := AdditiveFunctor.of (𝟭 C)
 private def scalar (k : ℤ) : (𝟭 C) ⟶ (𝟭 C) where
   app X := k • 𝟙 X
   naturality {X Y} f := by
-    simp only [Functor.id_map, Preadditive.comp_zsmul, Preadditive.zsmul_comp,
-      Category.comp_id, Category.id_comp]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change (k : ℤ) • f.hom x = f.hom (k • x)
+    exact (f.hom.map_smul k x).symm
 
 private abbrev Phi : J ⥤ (C ⥤+ C) :=
   cospan (ObjectProperty.homMk (scalar 2) : AId ⟶ AId)

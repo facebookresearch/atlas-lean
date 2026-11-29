@@ -377,6 +377,7 @@ Z[0] be the complex concentrated at Z in degree zero and Q the canonical derived
 functor. In the long exact Hom(Q(Z[0]),−) sequence of the derived short-exact triangle, the
 connecting map sends the shifted class of f to the shifted class of ρ_q.
 -/
+@[no_expose]
 theorem derived_SES_original_cocycle_boundary
     (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
     (s : ∀ i : ℤ, (S.map (eval C (.up ℤ) i)).Splitting)
