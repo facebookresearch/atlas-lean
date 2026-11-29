@@ -32,11 +32,14 @@ than one it could have queried, so the one-time bounds assume at least two messa
 
 * `differenceProbability`, `IsDifferenceUnpredictable`: Definition 7.5, in the per-pair form;
   `IsDifferenceUnpredictable.isBoundedUniversal`: every `ε`-DUF is an `ε`-UHF.
+  `IsPairwiseUnpredictable.isDifferenceUnpredictable`: every `ε`-PUF is an `ε`-DUF.
 * `pairwisePredictionProbability`, `IsPairwiseUnpredictable`: Attack Game 7.5 and
   Definition 7.7.
 * `padHash`: the padded hash `H'((k₁, k₂), m) = H(k₁, m) + k₂` of equation (7.32);
   `IsDifferenceUnpredictable.isPairwiseUnpredictable_padHash`: Lemma 7.11.
 * `IsPairwiseUnpredictable.macAdvantage_prfMac_le`: Theorem 7.12.
+  `macAdvantage_prfMac_padHash_of_queryBounded_zero`: a query-free forger wins with probability
+  exactly `1 / |T|`.
 * `IsDifferenceUnpredictable.macAdvantage_prfMac_padHash_le`: the Carter–Wegman MAC with a truly
   random pad is a one-time MAC.
 * `macStrongGame_prfMac`: for a deterministic MAC the strong forgery experiment, Boneh and Shoup's
@@ -269,6 +272,36 @@ private theorem queryBounded_one_cases {X Y α : Type*} (c : OracleComp X Y α)
   | liftBind m₀ k =>
       exact Or.inr ⟨m₀, k, rfl, fun t₀ => isQueryBounded_one_liftBind.mp hc t₀⟩
 
+/-- **A PUF is a DUF** (Boneh and Shoup, Section 7.6.1): the adversary that asks for the hash of
+`m₀` and guesses its answer plus `δ` for `m₁` wins exactly when the difference is `δ`. -/
+theorem IsPairwiseUnpredictable.isDifferenceUnpredictable {Key Msg Digest : Type*}
+    [Fintype Key] [AddCommGroup Digest] {hash : Key → Msg → Digest} {ε : ℝ}
+    (h : IsPairwiseUnpredictable hash ε) : IsDifferenceUnpredictable hash ε := by
+  obtain ⟨hne, hε, hbound⟩ := h
+  refine ⟨hne, hε, fun m₀ m₁ hne' δ => ?_⟩
+  have hle := hbound m₀ (fun t₀ => (m₁, t₀ + δ))
+  have heq : pairwisePredictionProbability hash m₀ (fun t₀ => (m₁, t₀ + δ)) =
+      differenceProbability hash m₀ m₁ δ := by
+    unfold pairwisePredictionProbability differenceProbability
+    congr 1
+    congr 1
+    congr 1
+    classical
+    apply Finset.filter_congr
+    intro k _
+    constructor
+    · intro hcon
+      have h2 : hash k m₁ = hash k m₀ + δ := hcon.2
+      rw [h2, add_sub_cancel_left]
+    · intro hdiff
+      refine ⟨?_, ?_⟩
+      · exact Ne.symm hne'
+      · have hgoal : hash k m₁ = hash k m₀ + δ := by
+          rw [← hdiff, add_comm (hash k m₀) (hash k m₁ - hash k m₀), sub_add_cancel]
+        exact hgoal
+  rw [heq] at hle
+  exact hle
+
 /-- **A pairwise-unpredictable hash is a one-time MAC** (Boneh and Shoup, Theorem 7.12). Let
 `hash` be an `ε`-PUF on a message type with at least two elements, and let the MAC tag `m` with
 `hash k m` under a uniform key `k` and verify by recomputing the tag (`Framework.Migration.prfMac`).
@@ -389,31 +422,92 @@ theorem IsDifferenceUnpredictable.macAdvantage_prfMac_padHash_le {Key Msg Digest
   exact IsPairwiseUnpredictable.macAdvantage_prfMac_le
     h.isPairwiseUnpredictable_padHash A hA
 
-/-- A verifying pair on a queried message repeats the oracle's answer: the tagged transcript
-contains `(m, O m)` exactly for the queried messages `m`. -/
-private theorem mem_map_tag_iff {Msg Digest : Type*} (O : Msg → Digest) (m : Msg)
-    (qs : List Msg) : ((m, O m) ∈ qs.map (fun x => (x, O x))) ↔ m ∈ qs := by
-  rw [List.mem_map]
-  constructor
-  · rintro ⟨x, hx, hxx⟩
-    have hxeq : x = m := congrArg Prod.fst hxx
-    rwa [hxeq] at hx
-  · intro hm
-    exact ⟨m, hm, rfl⟩
+/-- Win probability of a uniform key followed by a pure outcome: the fraction of keys
+passing the test. -/
+private theorem winProb_bind_pure_uniform {Ω : Type*} [Fintype Ω] [Nonempty Ω] (g : Ω → Bool) :
+    winProb ((Cslib.Probability.PMF.uniformOfFintype Ω).bind fun ω => PMF.pure (g ω)) =
+      ((Finset.univ.filter fun ω => g ω = true).card : ℝ) / Fintype.card Ω := by
+  have h : ((Cslib.Probability.PMF.uniformOfFintype Ω).bind fun ω => PMF.pure (g ω)) =
+      (Cslib.Probability.PMF.uniformOfFintype Ω).map g :=
+    PMF.bind_pure_comp g _
+  rw [h, winProb_map_uniform]
 
-/-- For a deterministic tagging oracle, the strong and weak win bits agree: a verifying pair is
-fresh as a pair exactly when its message is fresh. -/
-private theorem strongFresh_iff_weakFresh {Msg Digest : Type*} [DecidableEq Msg]
-    [DecidableEq Digest] (O : Msg → Digest) (out : Msg × Digest) (qs : List Msg) :
-    (decide (out.2 = O out.1) && decide ((out.1, out.2) ∉ qs.map (fun x => (x, O x)))) =
-      (decide (out.2 = O out.1) &&
-        decide (out.1 ∉ (qs.map (fun x => (x, O x))).map Prod.fst)) := by
-  by_cases hv : out.2 = O out.1
-  · have hfst : (Prod.fst ∘ fun x => (x, O x)) = id := rfl
-    simp only [hv, decide_true, Bool.true_and, List.map_map, hfst, List.map_id]
+/-- Win probability of a mixture with a constant branch probability: if every branch of a bind
+wins with probability `c`, so does the mixture. -/
+private theorem winProb_bind_eq_of_forall_eq {α : Type*} (μ : PMF α) (H : α → PMF Bool)
+    {c : ℝ} (hα : Nonempty α) (h : ∀ x, winProb (H x) = c) :
+    winProb (μ.bind H) = c := by
+  obtain ⟨x₀⟩ := hα
+  have hc : 0 ≤ c := by
+    rw [← h x₀]
+    exact winProb_nonneg _
+  have hH : ∀ x, H x true = ENNReal.ofReal c := fun x => by
+    rw [← h x]
+    change H x true = ENNReal.ofReal (H x true).toReal
+    exact (ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)).symm
+  change ((μ.bind H) true).toReal = c
+  rw [PMF.bind_apply]
+  simp only [hH, ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul,
+    ENNReal.toReal_ofReal hc]
+
+/-- **A forger without queries wins with probability `1 / |T|`** against the padded MAC, for every
+hash: the pad makes the tag of each message uniform. -/
+theorem macAdvantage_prfMac_padHash_of_queryBounded_zero {Key Msg Digest R : Type*}
+    [Fintype Key] [Nonempty Key] [Fintype Digest] [AddCommGroup Digest] [DecidableEq Digest]
+    [DecidableEq Msg] (hash : Key → Msg → Digest) (A : MACForger Msg Digest R)
+    (hA : A.QueryBounded 0) :
+    macAdvantage (prfMac (padHash hash)) A = 1 / Fintype.card Digest := by
+  have hpure : ∀ r, ∃ x : Msg × Digest, A.forge r = .pure x := fun r => by
+    have h0 : FreeM.IsQueryBoundedWith (fun _ _ => True) 0 (A.forge r) := hA r
+    obtain ⟨x, hx, -⟩ := FreeM.eq_pure_of_isQueryBoundedWith_zero h0
+    exact ⟨x, hx⟩
+  choose f hf using hpure
+  have hgame : ∀ (k : Key × Digest) (r : R),
+      ((OracleComp.evalLog (fun m => PMF.pure (padHash hash k m)) (A.forge r)).map fun p =>
+        decide (p.1.2 = padHash hash k p.1.1) && decide (p.1.1 ∉ p.2.map Prod.fst)) =
+      PMF.pure (decide ((f r).2 = padHash hash k (f r).1)) := fun k r => by
+    rw [hf r, OracleComp.evalLog_pure, PMF.pure_map]
     congr 1
-    exact propext (not_congr (mem_map_tag_iff O out.1 qs))
-  · simp [hv]
+    simp
+  simp only [macAdvantage, macGame, prfMac, EncryptThenMac.detMac_gen,
+    EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify, hgame]
+  rw [PMF.bind_comm]
+  obtain ⟨r₀, -⟩ := A.coins.support_nonempty
+  refine winProb_bind_eq_of_forall_eq _ _ ⟨r₀⟩ ?_
+  intro r
+  rw [winProb_bind_pure_uniform]
+  change ((Finset.univ.filter (fun k : Key × Digest =>
+    decide ((f r).2 = padHash hash k (f r).1) = true)).card : ℝ) /
+      Fintype.card (Key × Digest) = 1 / Fintype.card Digest
+  have hfilter : Finset.univ.filter (fun k : Key × Digest =>
+      decide ((f r).2 = padHash hash k (f r).1) = true) =
+      Finset.univ.filter (fun k : Key × Digest => k.2 = (f r).2 - hash k.1 (f r).1) := by
+    apply Finset.filter_congr
+    intro k _
+    simp only [decide_eq_true_eq]
+    simp only [padHash]
+    constructor
+    · intro h
+      rw [h, add_sub_cancel_left]
+    · intro h
+      rw [h, add_comm (hash k.1 (f r).1), sub_add_cancel]
+  have hmap : Finset.univ.filter (fun k : Key × Digest => k.2 = (f r).2 - hash k.1 (f r).1) =
+      Finset.map ⟨fun k1 : Key => (k1, (f r).2 - hash k1 (f r).1),
+        fun a b h => congrArg Prod.fst h⟩ Finset.univ := by
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_map]
+    constructor
+    · rintro ⟨-, hk⟩
+      exact ⟨k.1, Finset.mem_univ k.1, Prod.ext rfl hk.symm⟩
+    · rintro ⟨a, -, rfl⟩
+      exact ⟨Finset.mem_univ _, rfl⟩
+  rw [hfilter, hmap, Finset.card_map, Finset.card_univ, Fintype.card_prod]
+  have hK : (Fintype.card Key : ℝ) ≠ 0 := by
+    exact_mod_cast ne_of_gt (Fintype.card_pos_iff.mpr inferInstance)
+  have hD : (Fintype.card Digest : ℝ) ≠ 0 := by
+    exact_mod_cast ne_of_gt (Fintype.card_pos_iff.mpr inferInstance)
+  push_cast
+  field_simp
 
 /-- **Strong and weak forgeries agree for a deterministic MAC.** For the MAC that tags `m` with
 `F k m` and verifies by recomputing the tag, the strong forgery experiment `macStrongGame`, Boneh
@@ -423,14 +517,6 @@ theorem macStrongGame_prfMac {Key Msg Digest R : Type*} [Fintype Key] [Nonempty 
     [DecidableEq Msg] [DecidableEq Digest] (F : Key → Msg → Digest)
     (A : MACForger Msg Digest R) :
     macStrongGame (prfMac F) A = macGame (prfMac F) A := by
-  simp only [macStrongGame, macGame, prfMac, EncryptThenMac.detMac_gen,
-    EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify,
-    OracleComp.evalLog_pure_comp, PMF.pure_map]
-  congr 1
-  funext k
-  congr 1
-  funext r
-  congr 1
-  apply strongFresh_iff_weakFresh
+  exact EncryptThenMac.macStrongGame_detMac _ _ _
 
 end Cslib.Crypto.CarterWegman
