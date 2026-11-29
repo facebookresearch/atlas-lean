@@ -196,8 +196,7 @@ variable [IsFinite F.hom] [Etale F.hom]
 instance : IsAffine F.left := isAffine_of_isAffineHom F.hom
 
 /-- The global sections of a finite étale scheme `F` over `Spec k` form an étale `k`-algebra, for
-the
-`k`-algebra structure `F.hom.sectionsAlgebra ⊤`. -/
+the `k`-algebra structure `F.hom.sectionsAlgebra ⊤`. -/
 lemma etale_sectionsAlgebra :
     letI := F.hom.sectionsAlgebra ⊤
     Algebra.Etale k Γ(F.left, ⊤) := by
