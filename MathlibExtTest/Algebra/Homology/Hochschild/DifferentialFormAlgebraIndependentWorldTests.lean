@@ -36,6 +36,9 @@ private abbrev A := Polynomial k
 private abbrev B := ULift.{1} A
 private abbrev N := ULift.{2} A
 
+private instance groundModule : Module k N :=
+  inferInstanceAs (Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))))
+
 private instance : Module B N :=
   Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
 

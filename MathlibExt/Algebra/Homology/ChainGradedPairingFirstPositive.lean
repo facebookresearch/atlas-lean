@@ -169,9 +169,19 @@ theorem firstPositiveCokernelMap_comp
     firstPositiveCokernelMap P h₁ Q g₁ f₁ f₂ f₃ hf ≫
         firstPositiveCokernelMap Q g₁ S s₁ j₁ j₂ j₃ hj =
       firstPositiveCokernelMap P h₁ S s₁ (f₁ ≫ j₁) (f₂ ≫ j₂) (f₃ ≫ j₃)
-        (by rw [mapBifunctorMap_comp
-          (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
-          Category.assoc, hj, ← Category.assoc, hf, Category.assoc]) := by
+        (by
+          have hc : tensorHom (f₁ ≫ j₁) (f₂ ≫ j₂) =
+              tensorHom f₁ f₂ ≫ tensorHom j₁ j₂ :=
+            mapBifunctorMap_comp (CategoryTheory.MonoidalCategory.curriedTensor C)
+              (ComplexShape.down ℕ) f₁ j₁ f₂ j₂
+          calc
+            _ = (tensorHom f₁ f₂ ≫ tensorHom j₁ j₂) ≫ S :=
+              congrArg (fun f => f ≫ S) hc
+            _ = tensorHom f₁ f₂ ≫ (Q ≫ j₃) :=
+              (Category.assoc _ _ _).trans (congrArg (fun f => tensorHom f₁ f₂ ≫ f) hj)
+            _ = (P ≫ f₃) ≫ j₃ :=
+              (Category.assoc _ _ _).symm.trans (congrArg (fun f => f ≫ j₃) hf)
+            _ = _ := Category.assoc _ _ _) := by
   apply (cancel_epi (cokernel.π (firstPositivePairing P h₁))).1
   change firstPositiveProjection P h₁ ≫
       (firstPositiveCokernelMap P h₁ Q g₁ f₁ f₂ f₃ hf ≫
