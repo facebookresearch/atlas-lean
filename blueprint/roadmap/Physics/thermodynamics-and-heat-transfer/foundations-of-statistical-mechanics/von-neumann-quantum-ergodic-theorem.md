@@ -21,7 +21,7 @@ fails has upper density at most $\delta'$ in $[0, \infty)$. The case $A = 0$ is 
 2. There is a universal constant $C_1$ such that, whenever $d_1 + \dots + d_n = D$ and for every $\nu$
 
     $$
-    \max\Big( C_1, \frac{10 n^2}{\varepsilon^2 \delta \delta'} \log D \Big) < d_\nu < \frac{D}{C_1},
+    \max\!\left(C_1,\frac{10 n^2}{\varepsilon^2\delta'\delta}\right)\log D < d_\nu < \frac{D}{C_1},
     $$
 
     the decompositions with these dimensions satisfying the condition of part 1 have probability at least $1 - \delta$ under the unitarily invariant distribution (the image of Haar measure on $U(D)$).
@@ -44,4 +44,4 @@ This node is to be broken down. Part 1 is close to ready: for $A = \sum_\nu a_\n
 
 - J. von Neumann, "Beweis des Ergodensatzes und des H-Theorems in der neuen Mechanik", *Zeitschrift für Physik* 57 (1929), 30–70. [doi:10.1007/BF01339852](https://doi.org/10.1007/BF01339852)
 - J. von Neumann, "Proof of the ergodic theorem and the H-theorem in quantum mechanics", translated by R. Tumulka, *The European Physical Journal H* 35 (2010), 201–237; arXiv:1003.2133v2. [doi:10.1140/epjh/e2010-00008-5](https://doi.org/10.1140/epjh/e2010-00008-5)
-- S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, Appendix A, Definition 1 and Theorem 1, where eq. (73) is stated for every $A$; the case $A = 0$ has to be excluded; arXiv:1003.2129v2. [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)
+- S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, [Appendix A, Definition 1 and Theorem 1](https://arxiv.org/abs/1003.2129v2), especially Eqs. (75)–(76) on p. 27 for the two hypotheses. The strict inequality of Eq. (73) is used for nonzero $A$. [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)
