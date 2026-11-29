@@ -127,12 +127,14 @@ example : Function.Exact η δ := TensorProduct.cech_exact ℤ B M
 example : Function.Exact (η.lTensor B) (δ.lTensor B) :=
   TensorProduct.cech_lTensor_exact ℤ B M
 
-example : Function.Injective η := TensorProduct.cechUnit_injective ℤ B M
+example : Function.Injective η :=
+  Module.FaithfullyFlat.tensorProduct_mk_injective (A := ℤ) (B := B) M
 
 example : η m ≠ 0 := by
   intro h
   apply m_ne_zero
-  exact (TensorProduct.cechUnit_injective ℤ B M) (h.trans (map_zero η).symm)
+  exact (Module.FaithfullyFlat.tensorProduct_mk_injective (A := ℤ) (B := B) M)
+    (h.trans (map_zero η).symm)
 
 example : (first (η m)).down = (1 : ZMod 6) := by
   exact (congrArg ULift.down (first_tmul (1 : B) m)).trans
