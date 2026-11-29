@@ -2,7 +2,7 @@
 
 Let $f$ be a newform of weight $2$ and level $N$ with [Fricke eigenvalue](fricke-eigenvalue-of-a-newform.md)
 $\varepsilon \in \{1, -1\}$, and let $\Lambda(f, s) = N^{s/2} \int_0^\infty f(it) t^{s-1} \, dt$ as in the
-[Mellin transform page](mellin-transform-of-a-weight-two-cusp-form.md). Then the integral converges for every
+[Mellin transform page](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md). Then the integral converges for every
 $s \in \mathbb{C}$ and defines an entire function, which agrees with $(2\pi)^{-s}\Gamma(s)N^{s/2}L(f, s)$ where the
 Dirichlet series converges absolutely, and
 
@@ -18,12 +18,12 @@ $s \mapsto 2 - s$.
 ## Depends on
 
 - [Fricke eigenvalue of a newform](fricke-eigenvalue-of-a-newform.md), for $\varepsilon$
-- [Mellin transform of a weight-two cusp form](mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$
+- [Mellin transform of a weight-two cusp form](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$
 
 ## Proof depends on
 
 - [Fricke eigenvalue of a newform](fricke-eigenvalue-of-a-newform.md), for $f \mid_2 W_N = \varepsilon f$
-- [Mellin transform of a weight-two cusp form](mellin-transform-of-a-weight-two-cusp-form.md), for the agreement with $(2\pi)^{-s}\Gamma(s)N^{s/2}L(f, s)$
+- [Mellin transform of a weight-two cusp form](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md), for the agreement with $(2\pi)^{-s}\Gamma(s)N^{s/2}L(f, s)$
 - [Cusp form](../../modular-forms-q-series/modular-forms/cusp-form.md), for the vanishing of $f$ at the cusp $\infty$, which gives the exponential decay of $f(it)$
 
 ## Sources
