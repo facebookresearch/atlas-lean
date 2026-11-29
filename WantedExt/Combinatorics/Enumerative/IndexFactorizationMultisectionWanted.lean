@@ -13,8 +13,10 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
 public import MathlibExt.Analysis.Series.TwoAdicDoubleMultisection
+public import MathlibExt.Analysis.Series.TwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.TwoAdicMultiples
 public import MathlibExt.Analysis.Series.TwoAdicNonmultiples
 public import MathlibExt.Analysis.Series.TwoAdicTruncatedRegroup
@@ -119,22 +121,6 @@ public theorem_wanted lambert_sigma_eq_tsum_twoAdic (q : ℂ) (hq : ‖q‖ < 1)
             - 4 * lambertG ⟨q ^ 2 ^ (x.1 + x.2 + 1),
               (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩)
 
-/-- **2-adic dissection of the Euler function.** For every complex number $q$ with $|q| < 1$,
-with the infinite q-Pochhammer symbol $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$, the
-unconditional infinite product over $j \ge 0$ satisfies
-$$\prod_{j \ge 0} \left( \frac{(q^{2^j}; q^{2^{j+1}})_\infty}
-{(q^{2^{j+1}}; q^{2^{j+1}})_\infty} \right)^{2^j} = (q; q)_\infty.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, first display (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic (q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, (QPochhammer.qPochhammerInf (q ^ 2 ^ j) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-        / QPochhammer.qPochhammerInf (q ^ 2 ^ (j + 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))) ^ 2 ^ j
-      = QPochhammer.qPochhammerInf q q hq
-
 /-- **Parametric 2-adic dissection of the Euler function for real q.** Let $q$ and $p$ be real
 numbers with $0 < q < 1$, and write $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$ for real $a$
 and $r$ (an unconditional infinite product). Then, with real exponents $p - 1$ and $p^j$,
@@ -198,34 +184,6 @@ public theorem_wanted gamma_ratio_eq_tprod_twoAdic (a z : ℂ)
           / (Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 - Complex.I * (z / 2 ^ (j + 1)))
             * Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 + Complex.I * (z / 2 ^ (j + 1))))
 
-
-/-- **Two-adic multisection of the power-weighted Lambert series.** For every integer $\mu \ge 1$
-and every complex number $q$ with $|q| < 1$, the power-weighted Lambert series
-$f_\mu(q) = \sum_{n \ge 1} n^\mu q^n / (1 - q^n)$ and
-$g_\mu(q) = \sum_{n \ge 1} n^\mu q^n / (1 + q^n)$ satisfy
-$$
-f_\mu(q) = \sum_{j, k \ge 0} 2^{(\mu+1)j+k}
-\left(g_\mu\left(q^{2^{j+k}}\right) - 2^{\mu+1} g_\mu\left(q^{2^{j+k+1}}\right)\right),
-$$
-the sum running over all pairs $(j, k)$ of natural numbers.
-
-The paper prints the weight $2^{2j+k}$, its value for $\mu = 1$ (Corollary 16), which is false
-for $\mu \ge 2$: for $\mu = 2$ the coefficient of $q^2$ is $\sigma_2(2) = 1^2 + 2^2 = 5$ on the
-left and $1$ on the right. The weight $2^{(\mu+1)j+k}$ is what the paper's proof of Corollary 16
-gives with $n^\mu$ in place of $n$: there $2^{2j+k} = 2^{j+k} \cdot 2^j$, where $2^j$ is the
-factor of the index $(2n-1) 2^j$ in the summand $n$, which becomes $2^{\mu j}$ for $n^\mu$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5, Corollary 17
-(`jis-2024-24.5.5-cor-17`). -/
-public theorem_wanted lambertMu_sigma_eq_tsum_twoAdic (μ : {μ : ℕ // 1 ≤ μ}) (q : ℂ)
-    (hq : ‖q‖ < 1) :
-    lambertFMu ⟨q, hq⟩ μ
-      = ∑' x : ℕ × ℕ, (2 : ℂ) ^ (((μ : ℕ) + 1) * x.1 + x.2)
-          * (lambertGMu ⟨q ^ 2 ^ (x.1 + x.2),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩ μ
-            - 2 ^ ((μ : ℕ) + 1) * lambertGMu ⟨q ^ 2 ^ (x.1 + x.2 + 1),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩ μ)
 
 /-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex
 numbers and let $C$ and $K$ be real numbers with $|a_n| \le C n^K$ and $|b_n| \le C n^K$ for every
