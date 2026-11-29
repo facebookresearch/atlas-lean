@@ -19,9 +19,10 @@ public import MathlibExt.LinearAlgebra.LinearMap.RetractComparison
 /-!
 # Hom–tensor comparison with a finite-projective factor
 
-Let R be a commutative ring and P,N R-modules. For an R-module U, define C_U:Hom_R(P,N)⊗_R
-U→Hom_R(P,N⊗_R U) by C_U(f⊗u)(p)=f(p)⊗u. If U is finitely generated projective over R, C_U is
-an R-linear isomorphism. The Hom source P has no finiteness requirement.
+For a commutative ring R and R-modules P,N,U, the coefficient comparison
+C_U:Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U) sends f⊗u to p↦f(p)⊗u. It is natural in U and
+is an R-linear isomorphism when U is finitely generated projective over R, while P and N
+remain arbitrary. The equivalence has the comparison as its forward map.
 -/
 
 @[expose] public section
@@ -41,12 +42,8 @@ variable (R : Type uR) [CommRing R]
 
 attribute [local ext high] TensorProduct.ext
 
-/-- **Naturality of the Hom–tensor comparison in its tensor factor.**
-
-Let R be a commutative ring and P,N R-modules. For an R-module U, define C_U:Hom_R(P,N)⊗_R
-U→Hom_R(P,N⊗_R U) by C_U(f⊗u)(p)=f(p)⊗u. For R-modules U,V and R-linear g:U→V,
-C_V∘(id⊗g)=postcompose(id_N⊗g)∘C_U.
--/
+/-- For a commutative ring R, R-modules P,N,U,V and a linear g:U→V, the comparison
+C_U(f⊗u)(p)=f(p)⊗u satisfies C_V∘(id⊗g)=postcompose(id_N⊗g)∘C_U. -/
 theorem homTensorCoefficient_naturality
     {U : Type uU} {V : Type uV}
     [AddCommGroup U] [Module R U] [AddCommGroup V] [Module R V]
@@ -59,11 +56,8 @@ theorem homTensorCoefficient_naturality
   intro p
   rfl
 
-/-- **Hom–tensor comparison for a finite-free factor.**
-
-Let R be a commutative ring and P,N R-modules. For an R-module U, define C_U:Hom_R(P,N)⊗_R
-U→Hom_R(P,N⊗_R U) by C_U(f⊗u)(p)=f(p)⊗u. For n∈ℕ and U=R^(Fin n), C_U is bijective.
--/
+/-- For a commutative ring R, arbitrary R-modules P,N and n∈ℕ, the comparison Hom_R(P,N)⊗_R R^(Fin
+n)→Hom_R(P,N⊗_R R^(Fin n)), f⊗u↦(p↦f(p)⊗u), is bijective. -/
 theorem homTensorFiniteFree_bijective (n : ℕ) :
     Function.Bijective (rTensorHomToHomRTensor (.id R) P N (Fin n → R)) := by
   let e : (P →ₗ[R] N) ⊗[R] (Fin n → R) ≃ₗ[R] (Fin n → (P →ₗ[R] N)) :=
@@ -97,12 +91,8 @@ theorem homTensorFiniteFree_bijective (n : ℕ) :
     obtain ⟨x, hx⟩ := hb.surjective (t y)
     exact ⟨x, t.injective hx⟩
 
-/-- **Hom–tensor comparison for a finite-projective factor.**
-
-Let R be a commutative ring and P,N R-modules. For an R-module U, define C_U:Hom_R(P,N)⊗_R
-U→Hom_R(P,N⊗_R U) by C_U(f⊗u)(p)=f(p)⊗u. If U is finitely generated projective over R, C_U is
-bijective.
--/
+/-- For a commutative ring R, arbitrary R-modules P,N and finitely generated projective U over R,
+the comparison Hom_R(P,N)⊗_R U→Hom_R(P,N⊗_R U), f⊗u↦(p↦f(p)⊗u), is bijective. -/
 theorem homTensorFiniteFactor_bijective
     (U : Type uU) [AddCommGroup U] [Module R U]
     [Module.Finite R U] [Module.Projective R U] :
@@ -128,13 +118,9 @@ theorem homTensorFiniteFactor_bijective
     (rTensorHomToHomRTensor (.id R) P N (Fin n → R))
     dG dF cG cF hd hc hNatG hNatF hFree
 
-/-- **Hom–tensor linear equivalence for a finite-projective factor.**
-
-Let R be a commutative ring and P,N R-modules. For an R-module U, define C_U:Hom_R(P,N)⊗_R
-U→Hom_R(P,N⊗_R U) by C_U(f⊗u)(p)=f(p)⊗u. For U finitely generated projective over R,
-homTensorFiniteFactorEquiv R P N U:Hom_R(P,N)⊗_R U≃ₗ[R]Hom_R(P,N⊗_R U) is C_U, with
-C_U(f⊗u)(p)=f(p)⊗u.
--/
+/-- For a commutative ring R, arbitrary R-modules P,N and finitely generated projective U over R,
+the coefficient comparison gives an R-linear equivalence Hom_R(P,N)⊗_R U≃Hom_R(P,N⊗_R U) with
+value (f⊗u)(p)=f(p)⊗u. -/
 def homTensorFiniteFactorEquiv
     (U : Type uU) [AddCommGroup U] [Module R U]
     [Module.Finite R U] [Module.Projective R U] :
@@ -147,5 +133,14 @@ theorem homTensorFiniteFactorEquiv_toLinearMap
     [Module.Finite R U] [Module.Projective R U] :
     (homTensorFiniteFactorEquiv R P N U).toLinearMap =
       rTensorHomToHomRTensor (.id R) P N U := rfl
+
+/-- Over a commutative ring R, with arbitrary P,N and finitely generated projective tensor factor U,
+the Hom–tensor equivalence evaluates by the coefficient comparison C_U. -/
+@[simp]
+theorem homTensorFiniteFactorEquiv_apply
+    (U : Type uU) [AddCommGroup U] [Module R U]
+    [Module.Finite R U] [Module.Projective R U]
+    (x : (P →ₗ[R] N) ⊗[R] U) :
+    homTensorFiniteFactorEquiv R P N U x = rTensorHomToHomRTensor (.id R) P N U x := rfl
 
 end TensorProduct

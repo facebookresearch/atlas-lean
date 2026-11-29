@@ -8,6 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Author: @toskua
+
+Partial-map data, domain restriction and ring conversion adapted from
+Mathlib/LinearAlgebra/LinearPMap.lean:
+Copyright (c) 2020 Yury Kudryashov. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yury Kudryashov, Moritz Doll
 -/
 module
 
@@ -16,11 +22,10 @@ public import Mathlib.LinearAlgebra.LinearPMap
 /-!
 # Partial semilinear maps over semirings
 
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Restriction replaces the domain by its
-intersection with a chosen submodule, retaining the values. For rings and additive groups this
-is equivalent to the LinearPMap presentation.
+For semirings R,S, a homomorphism σ:R→S and semimodules E over R and F over S, a partial
+σ-semilinear map consists of an R-submodule D⊆E and a σ-semilinear map D→F. Domain restriction
+intersects D with a chosen submodule and retains the values. Over rings and additive groups,
+the same data convert to and from Mathlib's LinearPMap, preserving domains and values.
 -/
 
 @[expose] public section
@@ -28,31 +33,14 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 universe uR uS uE uF
 
-/-- **Semilinear value map on a submodule.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). This domain and value map are the structure
-SemilinearPMap σ E F.
--/
+/-- A partial σ-semilinear map between an R-semimodule E and an S-semimodule F, for semirings R,S
+and σ:R→S, consists of an R-submodule D⊆E and a σ-semilinear map D→F. -/
 structure SemilinearPMap {R : Type uR} {S : Type uS} [Semiring R] [Semiring S]
     (sigma : R →+* S) (E : Type uE) [AddCommMonoid E] [Module R E]
     (F : Type uF) [AddCommMonoid F] [Module S F] where
-  /-- **Domain submodule of a partial semilinear map.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). The field domain is D_f⊆E, the R-submodule on
-which f is defined.
--/
+  /-- The R-submodule of E on which the partial σ-semilinear map is defined. -/
   domain : Submodule R E
-  /-- **Semilinear map on the partial domain.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). The field toFun:D_f→ₛₗ[σ]F gives the values on the
-domain.
--/
+  /-- The σ-semilinear value map from the domain submodule to the target semimodule F. -/
   toFun : domain →ₛₗ[sigma] F
 
 namespace SemilinearPMap
@@ -60,43 +48,21 @@ variable {R : Type uR} {S : Type uS} [Semiring R] [Semiring S]
 variable {sigma : R →+* S} {E : Type uE} [AddCommMonoid E] [Module R E]
 variable {F : Type uF} [AddCommMonoid F] [Module S F]
 
-/-- **Function on the partial semilinear domain.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). The map toFun′ f:D_f→F is the underlying function
-x↦f(x).
--/
+/-- The underlying function D_f→F of a partial σ-semilinear map f between semimodules. -/
 @[coe]
 def toFun' (f : SemilinearPMap sigma E F) : f.domain → F := f.toFun
 
-/-- **Evaluation on a partial semilinear domain.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). A value f(x) is defined for x∈D_f, by its domain
-value map.
--/
+/-- Evaluate a partial semilinear map only on vectors in its domain submodule. -/
 instance instCoeFun : CoeFun (SemilinearPMap sigma E F) (fun f => f.domain → F) :=
   ⟨toFun'⟩
 
-/-- **Semilinear and function views of a partial map agree.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). The function obtained from f.toFun:D_f→F equals
-the evaluation function of f.
--/
+/-- The underlying function of the σ-semilinear value map agrees with evaluation of the partial map.
+ -/
 theorem apply_toFun (f : SemilinearPMap sigma E F) :
     (f.toFun : f.domain → F) = f := rfl
 
-/-- **Domain and values determine a partial semilinear map.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). If f,g have equal domains and agree whenever
-domain vectors represent the same x∈E, then f=g.
--/
+/-- Two partial σ-semilinear maps between the same semimodules are equal if their domains are equal
+and their values agree on domain vectors with the same underlying source vector. -/
 @[ext (iff := false)]
 theorem ext {f g : SemilinearPMap sigma E F} (hdom : f.domain = g.domain)
     (hvalue : ∀ x : f.domain, ∀ y : g.domain, (x : E) = y → f x = g y) : f = g := by
@@ -112,13 +78,8 @@ theorem ext {f g : SemilinearPMap sigma E F} (hdom : f.domain = g.domain)
       cases hfg
       rfl
 
-/-- **Equality criterion for partial semilinear maps.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). The equality f=g holds exactly when D_f=D_g and
-f(x)=g(y) whenever x∈D_f,y∈D_g have the same underlying vector in E.
--/
+/-- Equality of partial σ-semilinear maps between the same semimodules is equivalent to equality of
+their domains and agreement of their values on equal underlying source vectors. -/
 theorem ext_iff {f g : SemilinearPMap sigma E F} :
     f = g ↔ f.domain = g.domain ∧
       (∀ x : f.domain, ∀ y : g.domain, (x : E) = y → f x = g y) := by
@@ -131,34 +92,19 @@ theorem ext_iff {f g : SemilinearPMap sigma E F} :
   · rintro ⟨hdom, hvalue⟩
     exact ext hdom hvalue
 
-/-- **Restriction of a partial semilinear domain.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). For a submodule D⊆E, domRestrict f D has domain
-D∩D_f and retains f on that intersection.
--/
+/-- Restrict a partial σ-semilinear map f between semimodules to D∩D_f, where D is a submodule of
+its source, retaining its value map on that intersection. -/
 def domRestrict (f : SemilinearPMap sigma E F) (D : Submodule R E) :
     SemilinearPMap sigma E F where
   domain := D ⊓ f.domain
   toFun := f.toFun.comp (Submodule.inclusion inf_le_right)
 
-/-- **Domain of a restricted partial map.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). For D⊆E, (domRestrict f D).domain=D∩D_f.
--/
+/-- Restricting a partial σ-semilinear map f to a source submodule D gives the domain D∩D_f. -/
 theorem domRestrict_domain (f : SemilinearPMap sigma E F) (D : Submodule R E) :
     (f.domRestrict D).domain = D ⊓ f.domain := rfl
 
-/-- **Value preserved by partial-domain restriction.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). If x belongs to D∩D_f, domRestrict f D x=f(x),
-with domain inclusions understood.
--/
+/-- A domain restriction of a partial σ-semilinear map retains its value whenever the
+restricted-domain vector and original-domain vector represent the same source vector. -/
 theorem domRestrict_apply (f : SemilinearPMap sigma E F) (D : Submodule R E)
     (x : (f.domRestrict D).domain) (y : f.domain) (hxy : (x : E) = y) :
     f.domRestrict D x = f y := by
@@ -173,90 +119,40 @@ variable {R : Type uR} {S : Type uS} [Ring R] [Ring S]
 variable {sigma : R →+* S} {E : Type uE} [AddCommGroup E] [Module R E]
 variable {F : Type uF} [AddCommGroup F] [Module S F]
 
-/-- **Partial ring map in the semilinear presentation.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. The map ofLinearPMap takes a ring partial map to the same domain and value map as
-a SemilinearPMap.
--/
+/-- For rings R,S and modules E,F with additive group structures, view a partial σ-semilinear
+LinearPMap as a SemilinearPMap with the same domain and values. -/
 def ofLinearPMap (f : E →ₛₗ.[sigma] F) : SemilinearPMap sigma E F :=
   ⟨f.domain, f.toFun⟩
 
-/-- **Semilinear partial map in the ring presentation.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. The map toLinearPMap takes f to the ring partial map with domain D_f and values
-f(x).
--/
+/-- For rings R,S and modules E,F with additive group structures, view a partial σ-semilinear
+SemilinearPMap as a LinearPMap with the same domain and values. -/
 def toLinearPMap (f : SemilinearPMap sigma E F) : E →ₛₗ.[sigma] F :=
   ⟨f.domain, f.toFun⟩
 
-/-- **Ring partial map recovered after both presentations.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. For a LinearPMap f, toLinearPMap(ofLinearPMap f)=f.
--/
+/-- Over rings and additive groups, converting a partial σ-semilinear LinearPMap to SemilinearPMap
+and back recovers the original partial map. -/
 theorem toLinearPMap_ofLinearPMap (f : E →ₛₗ.[sigma] F) :
     (ofLinearPMap f).toLinearPMap = f := by cases f; rfl
 
-/-- **Semilinear partial map recovered after both presentations.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. For f a SemilinearPMap, ofLinearPMap(toLinearPMap f)=f.
--/
+/-- Over rings and additive groups, converting a partial σ-semilinear SemilinearPMap to LinearPMap
+and back recovers the original partial map. -/
 theorem ofLinearPMap_toLinearPMap (f : SemilinearPMap sigma E F) :
     ofLinearPMap f.toLinearPMap = f := by cases f; rfl
 
-/-- **Domain preserved on entry to the semilinear presentation.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. The domain of ofLinearPMap f equals the domain of the ring partial map f.
--/
+/-- Over rings and additive groups, conversion from LinearPMap to SemilinearPMap preserves the
+partial σ-semilinear domain. -/
 theorem domain_ofLinearPMap (f : E →ₛₗ.[sigma] F) : (ofLinearPMap f).domain = f.domain := rfl
 
-/-- **Domain preserved on entry to the ring presentation.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. The domain of toLinearPMap f equals D_f.
--/
+/-- Over rings and additive groups, conversion from SemilinearPMap to LinearPMap preserves the
+partial σ-semilinear domain. -/
 theorem domain_toLinearPMap (f : SemilinearPMap sigma E F) : f.toLinearPMap.domain = f.domain := rfl
 
-/-- **Values preserved on entry to the semilinear presentation.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. For x in the domain of a ring partial map f, ofLinearPMap f x=f(x).
--/
+/-- Over rings and additive groups, conversion from LinearPMap to SemilinearPMap preserves the value
+at every vector in the partial σ-semilinear domain. -/
 theorem ofLinearPMap_apply (f : E →ₛₗ.[sigma] F) (x : f.domain) : ofLinearPMap f x = f x := rfl
 
-/-- **Values preserved on entry to the ring presentation.**
-
-Let R,S be semirings, σ:R→S a semiring homomorphism, E an R-semimodule and F an S-semimodule.
-A partial σ-semilinear map f consists of a submodule D_f⊆E and a σ-semilinear value map D_f→F,
-with f(x+y)=f(x)+f(y) and f(r•x)=σ(r)•f(x). Assume additionally R,S are rings and E,F additive
-groups. The same domain and σ-semilinear value map give the ring partial-map presentation
-LinearPMap. For x∈D_f, toLinearPMap f x=f(x).
--/
+/-- Over rings and additive groups, conversion from SemilinearPMap to LinearPMap preserves the value
+at every vector in the partial σ-semilinear domain. -/
 theorem toLinearPMap_apply (f : SemilinearPMap sigma E F) (x : f.domain) :
     f.toLinearPMap x = f x := rfl
 

@@ -41,40 +41,42 @@ private def rotate : ℂ →ₗ[ℝ] ℂ where
 
 private def realAxis : Submodule ℝ ℂ := LinearMap.ker Complex.imLm
 
-private def axisMap : SemilinearPMap (RingHom.id ℝ) ℂ ℂ :=
+private def axisMap : ℂ →ₗ.[ℝ] ℂ :=
   ⟨realAxis, realAxis.subtype⟩
 
-private def fullRotation : SemilinearPMap (RingHom.id ℝ) ℂ ℂ :=
+private def fullRotation : ℂ →ₗ.[ℝ] ℂ :=
   ⟨⊤, rotate.comp (⊤ : Submodule ℝ ℂ).subtype⟩
 
 private theorem imagInRotationDomain :
-    Complex.I ∈ (axisMap.naturalComp fullRotation).domain := by
-  rw [SemilinearPMap.mem_domain_naturalComp]
+    Complex.I ∈ (axisMap.naturalComp (rho := RingHom.id ℝ) fullRotation).domain := by
+  rw [LinearPMap.mem_domain_naturalComp (rho := RingHom.id ℝ)]
   refine ⟨by simp [fullRotation], ?_⟩
   change (Complex.I * Complex.I).im = 0
   norm_num
 
 example :
-    (1 : ℂ) ∉ (axisMap.toLinearPMap.naturalComp fullRotation.toLinearPMap).domain := by
-  rw [LinearPMap.mem_domain_naturalComp]
+    (1 : ℂ) ∉ (axisMap.naturalComp (rho := RingHom.id ℝ) fullRotation).domain := by
+  rw [LinearPMap.mem_domain_naturalComp (rho := RingHom.id ℝ)]
   rintro ⟨hx, hvalue⟩
   change (Complex.I * (1 : ℂ)).im = 0 at hvalue
   norm_num at hvalue
 
 private theorem partialRotationValue :
-    axisMap.naturalComp fullRotation ⟨Complex.I, imagInRotationDomain⟩ = -1 := by
+    axisMap.naturalComp (rho := RingHom.id ℝ) fullRotation
+      ⟨Complex.I, imagInRotationDomain⟩ = -1 := by
   have hx : Complex.I ∈ fullRotation.domain := by simp [fullRotation]
   have hvalue : fullRotation ⟨Complex.I, hx⟩ ∈ axisMap.domain := by
     change (Complex.I * Complex.I).im = 0
     norm_num
-  rw [SemilinearPMap.naturalComp_apply axisMap fullRotation Complex.I
+  rw [LinearPMap.naturalComp_apply (rho := RingHom.id ℝ) axisMap fullRotation Complex.I
     imagInRotationDomain hx hvalue]
   change Complex.I * Complex.I = -1
   exact Complex.I_mul_I
 
 example :
-    ⟪axisMap.naturalComp fullRotation ⟨Complex.I, imagInRotationDomain⟩,
-      axisMap.naturalComp fullRotation ⟨Complex.I, imagInRotationDomain⟩⟫_ℝ = 1 := by
+    ⟪axisMap.naturalComp (rho := RingHom.id ℝ) fullRotation ⟨Complex.I, imagInRotationDomain⟩,
+      axisMap.naturalComp (rho := RingHom.id ℝ) fullRotation
+        ⟨Complex.I, imagInRotationDomain⟩⟫_ℝ = 1 := by
   rw [partialRotationValue, Complex.inner]
   norm_num
 
@@ -110,10 +112,7 @@ example :
     TensorProduct.lid ℂ ℂ
       ((TensorProduct.homTensorFiniteFactorEquiv ℂ ℂ ℂ ℂ)
         (imagScale ⊗ₜ[ℂ] Complex.I) (1 + Complex.I)) = -1 - Complex.I := by
-  change TensorProduct.lid ℂ ℂ
-    ((TensorProduct.homTensorFiniteFactorEquiv ℂ ℂ ℂ ℂ).toLinearMap
-      (imagScale ⊗ₜ[ℂ] Complex.I) (1 + Complex.I)) = -1 - Complex.I
-  rw [TensorProduct.homTensorFiniteFactorEquiv_toLinearMap,
+  rw [TensorProduct.homTensorFiniteFactorEquiv_apply,
     TensorProduct.rTensorHomToHomRTensor_apply, TensorProduct.lid_tmul]
   change ((1 + Complex.I) * Complex.I) * Complex.I = -1 - Complex.I
   calc
@@ -128,10 +127,7 @@ example (n : ℕ) :
       ((TensorProduct.piRightFiniteFactor ℂ (fun _ : ℕ => ℂ) ℂ)
         (Complex.I ⊗ₜ[ℂ] infiniteCoefficients) n) =
       -1 + ((n : ℂ) + 1) * Complex.I := by
-  change TensorProduct.lid ℂ ℂ
-    ((TensorProduct.piRightFiniteFactor ℂ (fun _ : ℕ => ℂ) ℂ).toLinearMap
-      (Complex.I ⊗ₜ[ℂ] infiniteCoefficients) n) = _
-  rw [TensorProduct.piRightFiniteFactor_toLinearMap, TensorProduct.piRightHom_tmul,
+  rw [TensorProduct.piRightFiniteFactor_apply, TensorProduct.piRightHom_tmul,
     TensorProduct.lid_tmul]
   change Complex.I * ((n : ℂ) + 1 + Complex.I) = -1 + ((n : ℂ) + 1) * Complex.I
   calc

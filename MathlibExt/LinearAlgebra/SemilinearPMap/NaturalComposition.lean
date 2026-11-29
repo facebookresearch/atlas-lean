@@ -16,10 +16,10 @@ public import MathlibExt.LinearAlgebra.SemilinearPMap.Basic
 /-!
 # Natural-domain composition of partial semilinear maps
 
-Let R,S,T be semirings with σ:R→S and τ:S→T, E,F,G semimodules over them, B:D_B⊆E→F a partial
-σ-semilinear map and A:D_A⊆F→G a partial τ-semilinear map. Their natural composite has domain
-D={x∈D_B:B(x)∈D_A} and value x↦A(B(x)), semilinear for τ∘σ. No full-domain range inclusion is
-imposed; membership is tested within D_B.
+For semirings R,S,T and homomorphisms σ:R→S, τ:S→T, let B:E⇀F and A:F⇀G be partial
+semilinear maps between the respective semimodules. The τ∘σ-semilinear composite is defined
+on D={x∈D_B | B(x)∈D_A} and evaluates as A(B(x)). Its domain, membership and value formulas
+retain this actual partial domain.
 -/
 
 @[expose] public section
@@ -34,13 +34,8 @@ variable {E : Type uE} [AddCommMonoid E] [Module R E]
 variable {F : Type uF} [AddCommMonoid F] [Module S F]
 variable {G : Type uG} [AddCommMonoid G] [Module T G]
 
-/-- **Partial semilinear map on the natural composition domain.**
-
-Let R,S,T be semirings with σ:R→S and τ:S→T, E,F,G semimodules over them, B:D_B⊆E→F a partial
-σ-semilinear map and A:D_A⊆F→G a partial τ-semilinear map. Their natural composite has domain
-D={x∈D_B:B(x)∈D_A} and value x↦A(B(x)), semilinear for τ∘σ. The map naturalComp A B is the
-partial τ∘σ-semilinear composite.
--/
+/-- For semirings R,S,T and partial σ-semilinear B:E⇀F and τ-semilinear A:F⇀G between the respective
+semimodules, construct the τ∘σ-semilinear map on {x∈D_B | B(x)∈D_A} with value A(B(x)). -/
 def naturalComp (A : SemilinearPMap tau F G) (B : SemilinearPMap sigma E F) :
     SemilinearPMap (tau.comp sigma) E G := by
   let D : Submodule R E := (Submodule.comap B.toFun A.domain).map B.domain.subtype
@@ -59,23 +54,13 @@ def naturalComp (A : SemilinearPMap tau F G) (B : SemilinearPMap sigma E F) :
   letI : RingHomCompTriple sigma tau (tau.comp sigma) := ⟨rfl⟩
   exact ⟨D, A.toFun.comp (b.codRestrict A.domain hb)⟩
 
-/-- **Submodule formula for natural semilinear composition.**
-
-Let R,S,T be semirings with σ:R→S and τ:S→T, E,F,G semimodules over them, B:D_B⊆E→F a partial
-σ-semilinear map and A:D_A⊆F→G a partial τ-semilinear map. Their natural composite has domain
-D={x∈D_B:B(x)∈D_A} and value x↦A(B(x)), semilinear for τ∘σ. Its domain is B⁻¹(D_A) as a
-submodule of D_B, included into E by the domain inclusion.
--/
+/-- For partial semilinear maps B:E⇀F and A:F⇀G over semirings, the natural composite domain is
+B⁻¹(D_A) inside D_B, included into E as a submodule. -/
 theorem domain_naturalComp (A : SemilinearPMap tau F G) (B : SemilinearPMap sigma E F) :
     (A.naturalComp B).domain = (Submodule.comap B.toFun A.domain).map B.domain.subtype := rfl
 
-/-- **Membership in a natural semilinear composition domain.**
-
-Let R,S,T be semirings with σ:R→S and τ:S→T, E,F,G semimodules over them, B:D_B⊆E→F a partial
-σ-semilinear map and A:D_A⊆F→G a partial τ-semilinear map. Their natural composite has domain
-D={x∈D_B:B(x)∈D_A} and value x↦A(B(x)), semilinear for τ∘σ. For x∈E, x belongs to the
-composite domain exactly when x∈D_B and B(x)∈D_A.
--/
+/-- For partial semilinear maps B:E⇀F and A:F⇀G over semirings, a vector x∈E belongs to the natural
+composite domain exactly when x∈D_B and B(x)∈D_A. -/
 theorem mem_domain_naturalComp (A : SemilinearPMap tau F G) (B : SemilinearPMap sigma E F) (x : E) :
     x ∈ (A.naturalComp B).domain ↔ ∃ hx : x ∈ B.domain, B ⟨x, hx⟩ ∈ A.domain := by
   rw [domain_naturalComp]
@@ -86,13 +71,8 @@ theorem mem_domain_naturalComp (A : SemilinearPMap tau F G) (B : SemilinearPMap 
   · rintro ⟨hx, hBx⟩
     exact ⟨⟨x, hx⟩, hBx, rfl⟩
 
-/-- **Value of natural semilinear composition.**
-
-Let R,S,T be semirings with σ:R→S and τ:S→T, E,F,G semimodules over them, B:D_B⊆E→F a partial
-σ-semilinear map and A:D_A⊆F→G a partial τ-semilinear map. Their natural composite has domain
-D={x∈D_B:B(x)∈D_A} and value x↦A(B(x)), semilinear for τ∘σ. For x∈D, naturalComp A B
-x=A(B(x)).
--/
+/-- For partial semilinear maps B:E⇀F and A:F⇀G over semirings, the natural composite has value
+A(B(x)) at any x in its domain, with supplied witnesses of x∈D_B and B(x)∈D_A. -/
 theorem naturalComp_apply (A : SemilinearPMap tau F G) (B : SemilinearPMap sigma E F)
     (x : E) (hx : x ∈ (A.naturalComp B).domain)
     (hxB : x ∈ B.domain) (hBx : B ⟨x, hxB⟩ ∈ A.domain) :
