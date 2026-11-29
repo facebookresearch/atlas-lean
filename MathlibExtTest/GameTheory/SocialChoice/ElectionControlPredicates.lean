@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.SocialChoice.ElectionControlPredicates
 public import MathlibExtTest.GameTheory.SocialChoice.ElectionControl
+public import MathlibExt.GameTheory.SocialChoice.GreedyManipulation
 
 /-! # Election control predicates: susceptibility bindings
 
@@ -188,8 +189,63 @@ theorem condorcet_constructive_deletion_susceptible :
     rw [h]
     exact (condorcetOn_eq_singleton_iff P S ⟨c, hS⟩).mpr hWin
 
+
+/-- Toy rule for the voter tests: with at least two active voter identities it elects every
+active candidate; with fewer it elects nobody. It needs both identities, whatever they rank. -/
+private def pairRule : ElectionRule (Fin 2) (Fin 2) :=
+  fun _ V _ => if 2 ≤ V.card then Finset.univ else ∅
+
+/-- Both voter identities cast the same ranking `0` over `1`. -/
+private def pairProfile : Profile (Fin 2) (Fin 2) :=
+  fun _ => ballotOfRanking ⟨[0, 1], by unfold IsRanking; decide⟩
+
+private theorem winnersOn_pairRule (C V : Finset (Fin 2)) :
+    winnersOn pairRule pairProfile C V = if 2 ≤ V.card then C else ∅ := by
+  by_cases h : 2 ≤ V.card
+  · simp only [h, ite_true, winnersOn, pairRule]
+    ext a
+    simp only [Finset.mem_map, Finset.mem_univ, Function.Embedding.coeFn_mk, true_and]
+    exact ⟨fun ⟨b, hb⟩ => hb ▸ b.2, fun ha => ⟨⟨a, ha⟩, rfl⟩⟩
+  · simp only [h, ite_false, winnersOn, pairRule, Finset.map_empty]
+
+/-- Constructive voter addition for the toy rule: two identities sharing one ranking are
+both needed; adding the second succeeds with budget `1` and fails with budget `0`. -/
+theorem pairRule_constructive_addingVoters :
+    ConstructiveControlByAddingVoters pairRule pairProfile {0} {0} {1} 0 1 ∧
+      ¬ ConstructiveControlByAddingVoters pairRule pairProfile {0} {0} {1} 0 0 := by
+  constructor
+  · exact ⟨by decide, by decide, {1}, by decide, by decide, by
+      rw [winnersOn_pairRule]; decide⟩
+  · rintro ⟨-, -, A, hA, hcard, hwin⟩
+    have hA0 : A = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+    rw [hA0, winnersOn_pairRule] at hwin
+    simp at hwin
+
+/-- Destructive voter deletion for the toy rule: from both identities, deleting one with
+budget `1` makes the candidate a non-winner; budget `0` cannot. -/
+theorem pairRule_destructive_deletingVoters :
+    (0 : Fin 2) ∈ winnersOn pairRule pairProfile {0} {0, 1} ∧
+      DestructiveControlByDeletingVoters pairRule pairProfile {0} {0, 1} 0 1 ∧
+      ¬ DestructiveControlByDeletingVoters pairRule pairProfile {0} {0, 1} 0 0 := by
+  refine ⟨by rw [winnersOn_pairRule]; decide, ⟨by decide, {1}, by decide, by decide, by
+    rw [winnersOn_pairRule]; decide⟩, ?_⟩
+  rintro ⟨-, A, hA, hcard, hwin⟩
+  have hA0 : A = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+  rw [hA0, winnersOn_pairRule] at hwin
+  simp at hwin
+
+
+/-- Destructive candidate addition on the spoiler example: on `{0, 1}`, candidate `1` wins;
+adding the spoiler `2` makes `0` the unique winner, so `1` loses outright. -/
+theorem plurality_spoiler_destructive_addition :
+    DestructiveControlByAddingCandidates pluralityRule plurP {0, 1} {2} Finset.univ 1 1 := by
+  refine ⟨by decide, by decide, {2}, by decide, by decide, ?_⟩
+  have h : ({0, 1} : Finset (Fin 3)) ∪ {2} = Finset.univ := by decide
+  rw [h, pluralityOn_univ_univ, t3_plurality_spoiler.1]
+  decide
+
 end MathlibExtTest.GameTheory.SocialChoice.ElectionControl
 
 #print axioms MathlibExt.GameTheory.SocialChoice.ElectionControl.mem_winnersOn_iff
 #print axioms
-  MathlibExt.GameTheory.SocialChoice.ElectionControl.condorcet_no_constructive_addition_flip
+  MathlibExt.GameTheory.SocialChoice.ElectionControl.condorcet_no_constructive_candidate_addition_flip
