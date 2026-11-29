@@ -387,6 +387,7 @@ theorem derived_SES_original_cocycle_boundary
       (Cocycle.mappedShiftedHom DerivedCategory.Q
         (Cocycle.fromSingleMk f (zero_add q) (q + 1) rfl hf)) =
     Cocycle.mappedShiftedHom DerivedCategory.Q (representativeCocycle S s q f hf) := by
+  have hdeg : (1 : ℤ) + q = q + 1 := add_comm 1 q
   let z := originalConeCocycle S s q f hf
   have hp := Cocycle.mappedShiftedHom_postcomp (D := DerivedCategory C) DerivedCategory.Q z
     (CochainComplex.mappingCone.descShortComplex S)
@@ -409,28 +410,32 @@ theorem derived_SES_original_cocycle_boundary
   simp only [Category.assoc]
   rw [reassoc_of% hc]
   dsimp only [Triangle.mk_obj₁]
-  let x := Cocycle.equivHomShift.symm z
+  let x : (CochainComplex.singleFunctor C 0).obj Z ⟶
+      (CochainComplex.mappingCone S.f)⟦q⟧ := Cocycle.equivHomShift.symm z
   let d : CochainComplex.mappingCone S.f ⟶ S.X₁⟦(1 : ℤ)⟧ :=
     (CochainComplex.mappingCone.triangle S.f).mor₃
-  have hs : ShiftedHom.comp x d (by omega) =
+  have hs : ShiftedHom.comp x d hdeg =
       Cocycle.equivHomShift.symm (representativeCocycle S s q f hf) := by
     have hcomp := Cocycle.equivHomShift_symm_postcomp_rightUnshift z d
     have hsource := congrArg (fun t => Cocycle.equivHomShift.symm t)
       (originalConeCocycle_boundary S s q f hf)
     exact hcomp.symm.trans hsource
-  have hm :
-      (ShiftedHom.map (D := DerivedCategory C) x DerivedCategory.Q).comp
-          (ShiftedHom.map (D := DerivedCategory C) d DerivedCategory.Q) (by omega) =
-        ShiftedHom.map (D := DerivedCategory C) (ShiftedHom.comp x d (by omega))
-          DerivedCategory.Q :=
-    (ShiftedHom.map_comp (D := DerivedCategory C) x d (by omega) DerivedCategory.Q).symm
+  let xD : DerivedCategory.Q.obj ((CochainComplex.singleFunctor C 0).obj Z) ⟶
+      (DerivedCategory.Q.obj (CochainComplex.mappingCone S.f))⟦q⟧ :=
+    ShiftedHom.map (D := DerivedCategory C) x DerivedCategory.Q
+  let dD : DerivedCategory.Q.obj (CochainComplex.mappingCone S.f) ⟶
+      (DerivedCategory.Q.obj S.X₁)⟦(1 : ℤ)⟧ :=
+    ShiftedHom.map (D := DerivedCategory C) d DerivedCategory.Q
+  have hm : ShiftedHom.comp xD dD hdeg =
+      ShiftedHom.map (D := DerivedCategory C) (ShiftedHom.comp x d hdeg)
+        DerivedCategory.Q :=
+    (ShiftedHom.map_comp (D := DerivedCategory C) x d hdeg DerivedCategory.Q).symm
   calc
-    _ = (ShiftedHom.map (D := DerivedCategory C) x DerivedCategory.Q).comp
-        (ShiftedHom.map (D := DerivedCategory C) d DerivedCategory.Q) (by omega) := by
-      dsimp only [x, d, Cocycle.mappedShiftedHom, ShiftedHom.comp, ShiftedHom.map,
+    _ = ShiftedHom.comp xD dD hdeg := by
+      dsimp only [xD, dD, x, d, Cocycle.mappedShiftedHom, ShiftedHom.comp, ShiftedHom.map,
         CochainComplex.mappingCone.triangle, Triangle.mk_mor₃]
       simp only [Functor.map_comp, Category.assoc]
-    _ = ShiftedHom.map (D := DerivedCategory C) (ShiftedHom.comp x d (by omega))
+    _ = ShiftedHom.map (D := DerivedCategory C) (ShiftedHom.comp x d hdeg)
         DerivedCategory.Q := hm
     _ = _ := congrArg
       (fun t => ShiftedHom.map (D := DerivedCategory C) t DerivedCategory.Q) hs
