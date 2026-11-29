@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 * The mod-prime family meets the UHF hypothesis in its exact `(1 + α)/N` shape with `α = 0`.
 * The UHF hypothesis forces `α ≥ -1`.
 * The vacuity threshold at its boundary, and why it needs `0 < m`.
-* The biased bit `(3/4, 1/4)`: collision probability `5/8` below guessing probability `3/4`.
+* The biased bit `(3/4, 1/4)`: collision probability `5/8`, at most the guessing probability.
 -/
 
 @[expose] public section
@@ -30,23 +30,6 @@ open Cslib.Algorithms.Lean.UniversalHashing
 open Cslib.Crypto.BoundedUniversalHashing
 open Cslib.Crypto.LeftoverHash
 open Cslib.Security.QuantitativeInformationFlow
-
-/-- Indexed universal families over all indices are bounded universal. -/
-private theorem aux_isBoundedUniversal_of_isUniversalOn {ι α : Type*} [Fintype ι] {m : ℕ}
-    {h : ι → α → Fin m} (hu : IsUniversalOn (Finset.univ : Finset ι) h) :
-    IsBoundedUniversal h (1 / m : ℝ) := by
-  obtain ⟨hm, hne, hbound⟩ := hu
-  obtain ⟨i₀, -⟩ := hne
-  have hne' : Nonempty ι := ⟨i₀⟩
-  refine ⟨hne', div_nonneg zero_le_one (Nat.cast_nonneg _), fun x y hxy => ?_⟩
-  have h := hbound x y hxy
-  rw [Finset.card_univ] at h
-  have hcard : (0 : ℝ) < Fintype.card ι := by
-    exact_mod_cast Fintype.card_pos_iff.mpr hne'
-  have hmpos : (0 : ℝ) < m := by exact_mod_cast hm
-  unfold collisionProbability
-  rw [Finset.filter_congr_decidable, div_le_div_iff₀ hcard hmpos, one_mul]
-  exact_mod_cast h
 
 /-- The product joint law of any finite family of source laws exists. -/
 example {S : Type*} [Fintype S] {m : ℕ} (μ : Fin m → PMF S) :
@@ -79,13 +62,11 @@ example : ((1 : ℕ) : ℝ) / 2 * Real.sqrt (2 * (1 / 2 ^ 4) + 0) < 1 := by
 /-- The mod-prime family for `p = 5` and `m = 2` is a `(1 + 0)/|Fin 2|`-UHF. -/
 example : IsBoundedUniversal (modPrimeHashes 5 2 (by norm_num))
     ((1 + 0) / Fintype.card (Fin 2) : ℝ) := by
-  have hfact : Fact (Nat.Prime 5) := ⟨by decide⟩
-  have h := @modPrime_isUniversalOn 5 2 hfact (by norm_num)
-  have h2 := aux_isBoundedUniversal_of_isUniversalOn h
-  have hε : ((1 + 0) / Fintype.card (Fin 2) : ℝ) = 1 / ((2 : ℕ) : ℝ) := by
-    norm_num [Fintype.card_fin]
-  rw [hε]
-  exact h2
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have hbound : ((1 + 0) / Fintype.card (Fin 2) : ℝ) = 1 / ((2 : ℕ) : ℝ) := by
+    simp [Fintype.card_fin]
+  rw [hbound]
+  exact modPrime_isBoundedUniversal (by norm_num)
 
 /-- The UHF hypothesis of the leftover hash lemma forces `α ≥ -1`. -/
 example {K S T : Type*} [Fintype K] [Fintype T] [Nonempty T] (H : K → S → T) (α : ℝ)
@@ -95,12 +76,18 @@ example {K S T : Type*} [Fintype K] [Fintype T] [Nonempty T] (H : K → S → T)
   rw [le_div_iff₀ hT, zero_mul] at hε
   linarith
 
-/-- At `m = 1` the bound equals `1` exactly at the threshold `Nγ + α = 4`. -/
+/-- At `m = 1` the bound `(1/2)·√4` evaluates to `1`. -/
 example : ((1 : ℕ) : ℝ) / 2 * Real.sqrt 4 = 1 := by
   have h4 : Real.sqrt (4 : ℝ) = 2 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   rw [h4]
   norm_num
+
+/-- At `m = 1` and `Nγ + α = 4 ≥ 4/1²`, the threshold equivalence
+`one_le_leftoverHash_bound_iff` gives `1 ≤` the bound. -/
+example : 1 ≤ ((1 : ℕ) : ℝ) / 2 * Real.sqrt (2 * 2 + 0) := by
+  have hnum : 4 / ((1 : ℕ) : ℝ) ^ 2 ≤ 2 * 2 + 0 := by norm_num
+  exact (one_le_leftoverHash_bound_iff (m := 1) (by norm_num) 2 2 0).mpr hnum
 
 /-- At `m = 0` the bound is `0`, below `1`, although `4 / 0 ^ 2 = 0 ≤ Nγ + α` can hold: the
 threshold needs `0 < m`. -/
@@ -110,8 +97,8 @@ example (x : ℝ) (hx : 0 ≤ x) :
   · simp
   · simpa using hx
 
-/-- The biased bit with masses `3/4` and `1/4`: collision probability `5/8`, below the guessing
-probability `3/4`. -/
+/-- The biased bit with masses `3/4` and `1/4`: collision probability `5/8`, at most the
+guessing probability `vulnerability p` by `sum_toReal_sq_le_vulnerability`. -/
 example (p : PMF Bool) (h1 : p true = 3 / 4) (h0 : p false = 1 / 4) :
     ∑ x, (p x).toReal ^ 2 = 5 / 8 ∧ (5 / 8 : ℝ) ≤ vulnerability p := by
   have c3 : (3 : ENNReal) = ((3 : ℕ) : ENNReal) := by simp
@@ -128,9 +115,11 @@ example (p : PMF Bool) (h1 : p true = 3 / 4) (h0 : p false = 1 / 4) :
   constructor
   · rw [Fintype.sum_bool, e3, e1]
     norm_num
-  · calc (5 / 8 : ℝ) ≤ (p true).toReal := by rw [e3]; norm_num
-      _ ≤ vulnerability p := by
-          unfold vulnerability
-          exact Finset.le_sup' (fun x => (p x).toReal) (Finset.mem_univ true)
+  · have hsum : ∑ x, (p x).toReal ^ 2 = 5 / 8 := by
+      rw [Fintype.sum_bool, e3, e1]
+      norm_num
+    have h := sum_toReal_sq_le_vulnerability p
+    rw [hsum] at h
+    exact h
 
 end

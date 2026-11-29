@@ -37,8 +37,8 @@ library:
 * `sum_toReal_sq_le_of_le` and `sum_toReal_sq_le_vulnerability`: the collision probability
   `∑ x, Pr[s = x]²` is at most any bound on the masses, and so at most the guessing
   probability (`InformationTheory.collision_le_of_le` for the masses of a `PMF`);
-* `one_le_leftoverHash_bound_iff`: the bound `(m/2)·√(Nγ + α)` is at least `1`, and so constrains
-  no statistical distance, exactly when `Nγ + α ≥ 4/m²`.
+* `one_le_leftoverHash_bound_iff`: for `m > 0`, the bound `(m/2)·√(Nγ + α)` is at least `1`, and
+  so constrains no statistical distance, exactly when `Nγ + α ≥ 4/m²`.
 
 ## References
 
