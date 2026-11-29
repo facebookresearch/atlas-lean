@@ -21,8 +21,8 @@ import Mathlib.LinearAlgebra.Dimension.Free
   two non-isomorphic simple `A`-modules `S`, `S'` of finite dimension over `k`, some `a ∈ A` acts as
   the identity on `S` and as `0` on `S'`;
 * `Submodule.subsingleton_of_linearEquiv_of_smul_eq_self_of_smul_eq_zero`: an element acting as the
-  identity on one module and as `0` on another separates their subquotients, so the two modules
-  have no composition factor in common.
+  identity on one module and as `0` on another separates their subquotients: an isomorphism between
+  a subquotient of the first and one of the second forces the first to be zero.
 
 These are the two inputs of the separation of non-isomorphic simple modules under extension of
 scalars, in the proof of the Brauer–Nesbitt theorem.
@@ -114,8 +114,8 @@ theorem IsSimpleModule.exists_smul_eq_self_and_smul_eq_zero (k : Type*) {A S S' 
 /-- **An element acting as the identity on one module and as zero on another separates their
 subquotients.** Let `B` be a ring, `M` and `M'` two `B`-modules and `b ∈ B` acting as the identity
 on `M` and as `0` on `M'`. If a subquotient `Q / P` of `M` is isomorphic to a subquotient
-`Q' / P'` of `M'`, then `Q / P` is zero. In particular `M` and `M'` have no composition factor in
-common. -/
+`Q' / P'` of `M'`, then `Q / P` is zero. This implies that `M` and `M'` have no composition factor
+in common (not proved here). -/
 theorem Submodule.subsingleton_of_linearEquiv_of_smul_eq_self_of_smul_eq_zero {B M M' : Type*}
     [Ring B] [AddCommGroup M] [Module B M] [AddCommGroup M'] [Module B M'] (b : B)
     (hb : ∀ x : M, b • x = x) (hb' : ∀ y : M', b • y = 0) {P Q : Submodule B M}
