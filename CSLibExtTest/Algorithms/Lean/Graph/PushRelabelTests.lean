@@ -14,6 +14,8 @@ import Mathlib.Data.Fin.VecNotation
 
 namespace Cslib.Algorithms.Lean.PushRelabel
 
+open scoped BigOperators
+
 -- The vertices 0, 1, 2 are the source, an intermediate vertex, and the sink.
 private def chainCap (a : ℕ) : Fin 3 → Fin 3 → ℕ :=
   ![![0, a, 0], ![0, 0, 3], ![0, 0, 0]]
@@ -77,6 +79,28 @@ example (c : Fin 3 → Fin 3 → ℕ) :
   refine ⟨preflow_iff.mpr ?_, isFeasibleFlow_realFlow (EdmondsKarp.zeroFlow_feasible c 0 2)⟩
   simp [hz]
 
+-- Equal incoming and outgoing flow (three units each) at 1 gives a feasible real flow.
+open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow) in
+example : IsFeasibleFlow (fun u v => (chainCap 3 u v : ℝ)) 0 2
+    (fun u v => (chainFlow 3 3 u v : ℝ)) := by
+  have hp : (rules (chainCap 3) 0 2 (chainFlow 3 3) low).1 := by
+    rw [preflow_iff]
+    decide
+  exact ((preflow_conserved_iff_feasible (by decide : (0 : Fin 3) ≠ 2)).mp
+    ⟨hp, by decide⟩).1
+
+-- Sending five units into 1 and none out is a preflow, not a feasible real flow.
+-- Its sink excess is already nonnegative, so the converse tests conservation at 1.
+open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow) in
+example : ¬ IsFeasibleFlow (fun u v => (chainCap 5 u v : ℝ)) 0 2
+    (fun u v => (chainFlow 5 0 u v : ℝ)) := by
+  intro hf
+  have he : (∑ u : Fin 3, chainFlow 5 0 2 u) ≤ ∑ u : Fin 3, chainFlow 5 0 u 2 := by decide
+  have hc := ((preflow_conserved_iff_feasible (h := low) (by decide : (0 : Fin 3) ≠ 2)).mpr
+    ⟨hf, he⟩).2
+  exact (by decide : ¬ ((∑ u : Fin 3, chainFlow 5 0 u 1) = ∑ u : Fin 3, chainFlow 5 0 1 u))
+    (hc 1 (by decide) (by decide))
+
 -- The only residual neighbors of 1 are the source at height 3 and the sink at height 0.
 -- The new height is therefore 1, not 4, and it is illegal to relabel 1 again while 1 → 2 is admissible.
 example : Sum.inr (1, high) ∈ (rules (chainCap 5) 0 2 (chainFlow 5 0) low).2.2.2 := by
@@ -134,6 +158,20 @@ example : Sum.inr (1, raised) ∈ (rules returnCap 0 2 (chainFlow 5 0) low).2.2.
   decide
 
 example : Sum.inl (1, 0, 5, true, chainFlow 0 0) ∈ (rules returnCap 0 2 (chainFlow 5 0) raised).2.2.2 := by
+  rw [push_iff, preflow_iff, valid_iff, active_iff]
+  decide
+
+-- A positive-capacity loop at 1 contributes its own old height 0 to the minimum,
+-- so the same relabel sets height 1 instead of 4. The loop itself is not admissible.
+private def loopCap : Fin 3 → Fin 3 → ℕ := ![![0, 5, 0], ![0, 2, 0], ![0, 0, 0]]
+private def loopFlow : Fin 3 → Fin 3 → ℤ := ![![0, 5, 0], ![0, 2, 0], ![0, 0, 0]]
+
+example : Sum.inr (1, high) ∈ (rules loopCap 0 2 loopFlow low).2.2.2 ∧
+    Sum.inr (1, raised) ∉ (rules loopCap 0 2 loopFlow low).2.2.2 := by
+  simp only [relabel_iff, preflow_iff, valid_iff, active_iff]
+  decide
+
+example : Sum.inl (1, 1, 2, true, chainFlow 5 0) ∉ (rules loopCap 0 2 loopFlow low).2.2.2 := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
