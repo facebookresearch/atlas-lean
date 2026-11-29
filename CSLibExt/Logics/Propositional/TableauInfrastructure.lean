@@ -101,16 +101,18 @@ theorem Formula.evalBool_eq (v : Atom → Bool) (F : Formula Atom) :
 @[simp] theorem Formula.evalBool_neg (v : Atom → Bool) (F : Formula Atom) :
     F.neg.evalBool v = !F.evalBool v := by rw [evalBool_eq]
 
-/-- **Truth value of conjunction.** Both conjuncts must evaluate to `true`. -/
+/-- **Truth value of conjunction.** A conjunction evaluates to `true` exactly when both
+conjuncts do. -/
 @[simp] theorem Formula.evalBool_and (v : Atom → Bool) (F G : Formula Atom) :
     (F.and G).evalBool v = (F.evalBool v && G.evalBool v) := by rw [evalBool_eq]
 
-/-- **Truth value of disjunction.** At least one disjunct must evaluate to `true`. -/
+/-- **Truth value of disjunction.** A disjunction evaluates to `true` exactly when at least one
+disjunct does. -/
 @[simp] theorem Formula.evalBool_or (v : Atom → Bool) (F G : Formula Atom) :
     (F.or G).evalBool v = (F.evalBool v || G.evalBool v) := by rw [evalBool_eq]
 
-/-- **Truth value of implication.** The antecedent evaluates to `false` or the consequent
-to `true`. -/
+/-- **Truth value of implication.** An implication evaluates to `true` exactly when its
+antecedent evaluates to `false` or its consequent to `true`. -/
 @[simp] theorem Formula.evalBool_imp (v : Atom → Bool) (F G : Formula Atom) :
     (F.imp G).evalBool v = (!F.evalBool v || G.evalBool v) := by rw [evalBool_eq]
 
