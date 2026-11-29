@@ -169,6 +169,38 @@ example : (𝒯).Step beforeBeta afterBeta := by
       tauto
     · simp
 
+-- Splitting p ∨ ¬⊥ puts ¬⊥ only on the right branch. It cannot be used at the left leaf.
+private abbrev beforeSiblingSplit : Tree Bool := ⟨{([false], .or P N)}, ∅⟩
+private abbrev siblingSplit : Tree Bool :=
+  ⟨{([false], .or P N), ([false, false], P), ([false, true], N)}, {([false], .or P N)}⟩
+
+example : (𝒯).Step beforeSiblingSplit siblingSplit ∧ siblingSplit.IsLeaf [false, false] ∧
+    (𝒯).rule N = some (.unary .top) ∧
+    ¬ (𝒯).Step siblingSplit (siblingSplit.graft [false, false] N (.unary .top)) := by
+  refine ⟨?_, by simp [Tree.isLeaf_iff, Tree.isNode_iff], by simp [rule_some_iff], ?_⟩
+  · apply (step_iff _ _ _).2
+    refine ⟨[false], .or P N, .beta P N, ?_, ?_, by simp [rule_some_iff], ?_⟩
+    · simp [Tree.isLeaf_iff, Tree.isNode_iff]
+    · exact (Tree.hasOn_iff _ _ _).2 ⟨[false], List.prefix_refl _, by simp⟩
+    · apply Tree.ext
+      · ext q
+        simp only [Tree.labels_graft, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
+        tauto
+      · simp
+  · intro h
+    obtain ⟨p, F, r, hp, hF, _, hg⟩ := (step_iff _ _ _).1 h
+    -- A hypothetical step must record its site and premise in the proposed result.
+    have he : (p, F) ∈ (siblingSplit.graft [false, false] N (.unary .top)).expansions := by
+      rw [hg, Tree.expansions_graft]
+      exact Set.mem_insert _ _
+    simp only [Tree.expansions_graft, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq] at he
+    rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · obtain ⟨q, hq, hlabel⟩ := (Tree.hasOn_iff _ _ _).1 hF
+      have hright : q = [false, true] := by simpa using hlabel
+      subst q
+      exact (by decide : ¬ [false, true] <+: [false, false]) hq
+    · exact (by simp [Tree.isLeaf_iff, Tree.isNode_iff] : ¬ siblingSplit.IsLeaf [false]) hp
+
 -- Branchwise strictness allows the same premise to be used at incomparable sites.
 private abbrev splitRecords : Tree Bool :=
   ⟨{([false], .or P Q), ([false, false], N), ([false, false, false], P),
