@@ -41,10 +41,10 @@ set_option autoImplicit false
 algebra over a field `k` and `S`, `S'` two non-isomorphic simple `A`-modules of finite dimension
 over `k`. Then some `a ∈ A` acts as the identity on `S` and as `0` on `S'`.
 
-The proof applies Jacobson's density theorem to the map that is the identity on `S` and `0` on
-`S'`, which commutes with every `A`-endomorphism of `S × S'` since there are no nonzero `A`-linear
-maps between `S` and `S'`. Wiese obtains the element as a central idempotent of the semisimple
-image of `A` in `End_k(S ⊕ S')`.
+The proof applies Jacobson's density theorem, for a module finite over its endomorphism ring, to
+the map that is the identity on `S` and `0` on `S'`, which commutes with every `A`-endomorphism of
+`S × S'` since there are no nonzero `A`-linear maps between `S` and `S'`. Wiese obtains the
+element as a central idempotent of the semisimple image of `A` in `End_k(S ⊕ S')`.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
 version of 13 February 2012, Proposition 2.1.19, pp. 24–25, and Lemma 2.1.22, p. 25. -/
@@ -93,20 +93,10 @@ theorem IsSimpleModule.exists_smul_eq_self_and_smul_eq_zero (k : Type*) {A S S' 
       (IsSemisimpleModule.range (LinearMap.inr A S S'))
     rw [LinearMap.sup_range_inl_inr] at h
     exact IsSemisimpleModule.congr Submodule.topEquiv.symm
-  -- density on a `k`-basis
-  let b := Module.finBasis k (S × S')
-  obtain ⟨a, ha⟩ := jacobson_density f (Finset.univ.image b)
-  have hall : ∀ m, a • m = F m := by
-    let g₁ : (S × S') →ₗ[k] (S × S') := DistribSMul.toLinearMap k (S × S') a
-    let g₂ : (S × S') →ₗ[k] (S × S') :=
-      { toFun := F
-        map_add' := F.map_add
-        map_smul' := fun c m => by
-          have := hF (algebraMap k (Module.End A (S × S')) c) m
-          simpa [Algebra.algebraMap_eq_smul_one] using this }
-    have : g₁ = g₂ := b.ext fun i =>
-      (ha (b i) (Finset.mem_image_of_mem _ (Finset.mem_univ i))).symm
-    exact fun m => congrArg (fun g : (S × S') →ₗ[k] (S × S') => g m) this
+  -- Mathlib's density corollary, `S × S'` being finite over its `A`-endomorphisms
+  have : Module.Finite (Module.End A (S × S')) (S × S') := .of_restrictScalars_finite k _ _
+  obtain ⟨a, ha⟩ := Module.Finite.toModuleEnd_moduleEnd_surjective f
+  have hall : ∀ m, a • m = F m := fun m => LinearMap.congr_fun ha m
   refine ⟨a, fun x => ?_, fun y => ?_⟩
   · simpa [F] using congrArg Prod.fst (hall (x, 0))
   · simpa [F] using congrArg Prod.snd (hall (0, y))
@@ -114,8 +104,8 @@ theorem IsSimpleModule.exists_smul_eq_self_and_smul_eq_zero (k : Type*) {A S S' 
 /-- **An element acting as the identity on one module and as zero on another separates their
 subquotients.** Let `B` be a ring, `M` and `M'` two `B`-modules and `b ∈ B` acting as the identity
 on `M` and as `0` on `M'`. If a subquotient `Q / P` of `M` is isomorphic to a subquotient
-`Q' / P'` of `M'`, then `Q / P` is zero. This implies that `M` and `M'` have no composition factor
-in common (not proved here). -/
+`Q' / P'` of `M'`, then `Q / P` is zero. So no nonzero subquotient of `M` is isomorphic to a
+subquotient of `M'`. -/
 theorem Submodule.subsingleton_of_linearEquiv_of_smul_eq_self_of_smul_eq_zero {B M M' : Type*}
     [Ring B] [AddCommGroup M] [Module B M] [AddCommGroup M'] [Module B M'] (b : B)
     (hb : ∀ x : M, b • x = x) (hb' : ∀ y : M', b • y = 0) {P Q : Submodule B M}
