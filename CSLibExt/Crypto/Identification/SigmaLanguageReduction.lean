@@ -50,49 +50,28 @@ witness for `g x` to a valid witness for `x` is supplied. These statements asser
 bounds and impose no finiteness assumption on challenges. -/
 theorem derive_properties (P : SigmaProtocol X' W' K Cm Ch Z)
     (R : X → W → Prop) (g : X → X') (f : X → W → W') :
-    let Q := P.derive R g f
     ((∀ x w, R x w → P.Rel (g x) (f x w)) →
-      (P.Complete → Q.Complete) ∧
+      (P.Complete → (P.derive R g f).Complete) ∧
       (∀ [Fintype K] [Nonempty K] (sim : X' → Ch → PMF (Cm × Z)),
-        P.SpecialHVZK sim → Q.SpecialHVZK (fun x e => sim (g x) e))) ∧
+        P.SpecialHVZK sim → (P.derive R g f).SpecialHVZK (fun x e => sim (g x) e))) ∧
     (∀ ext, P.SpecialSound ext →
-      (∀ x a e z e' z', e ≠ e' → Q.verify x a e z = true → Q.verify x a e' z' = true →
+      (∀ x a e z e' z', e ≠ e' → (P.derive R g f).verify x a e z = true →
+        (P.derive R g f).verify x a e' z' = true →
         P.Rel (g x) (ext (g x) a e z e' z') ∧
           ((∀ y, (∃ w', P.Rel (g y) w') → ∃ w, R y w) → ∃ w, R x w)) ∧
       (∀ back : X → W' → W, (∀ x w', P.Rel (g x) w' → R x (back x w')) →
-        Q.SpecialSound (fun x a e z e' z' => back x (ext (g x) a e z e' z')))) := by
-  dsimp only
-  refine ⟨?_, ?_⟩
-  · intro forward
-    constructor
-    · intro hComplete
-      apply ((P.derive R g f).complete_iff).2
-      intro x w hw k e
-      simpa only [derive_verify, derive_commit, derive_respond] using
-        P.complete_iff.1 hComplete (g x) (f x w) (forward x w ((P.derive_rel_iff R g f x w).1 hw))
-          k e
-    · intro _ _ sim hSim
-      apply ((P.derive R g f).specialHVZK_iff).2
-      intro x w hw e
-      calc
-        (P.derive R g f).challengeTranscript x w e = P.challengeTranscript (g x) (f x w) e := by
-          simp only [challengeTranscript_eq_map, derive_commit, derive_respond]
-        _ = sim (g x) e :=
-          P.specialHVZK_iff.1 hSim (g x) (f x w) (forward x w ((P.derive_rel_iff R g f x w).1 hw)) e
+        (P.derive R g f).SpecialSound (fun x a e z e' z' => back x (ext (g x) a e z e' z')))) := by
+  constructor
+  · intro hf
+    refine ⟨P.derive_complete R g f hf, ?_⟩
+    intro _ _ sim hSim
+    exact P.derive_specialHVZK R g f hf hSim
   · intro ext hSound
-    have extracts x a e z e' z' (he : e ≠ e')
-        (h₁ : (P.derive R g f).verify x a e z = true)
-        (h₂ : (P.derive R g f).verify x a e' z' = true) :
-        P.Rel (g x) (ext (g x) a e z e' z') :=
-      (P.specialSound_iff ext).1 hSound (g x) a e z e' z' he
-        (by simpa only [derive_verify] using h₁) (by simpa only [derive_verify] using h₂)
     constructor
     · intro x a e z e' z' he h₁ h₂
-      have hw := extracts x a e z e' z' he h₁ h₂
-      exact ⟨hw, fun reflect => reflect x ⟨_, hw⟩⟩
+      exact ⟨P.rel_ext_of_derive_verify_of_verify R g f hSound he h₁ h₂,
+        fun reflect => P.exists_witness_of_derive_verify_of_verify R g f hSound reflect he h₁ h₂⟩
     · intro back hBack
-      apply ((P.derive R g f).specialSound_iff _).2
-      intro x a e z e' z' he h₁ h₂
-      exact (P.derive_rel_iff R g f x _).2 (hBack x _ (extracts x a e z e' z' he h₁ h₂))
+      exact P.derive_specialSound R g f hSound hBack
 
 end Cslib.Crypto.Identification.SigmaProtocol
