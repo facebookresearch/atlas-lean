@@ -104,12 +104,15 @@ private theorem diagram_mono {i j : Fin 3} (f : i ⟶ j) : Mono (diagram.map f) 
   have hf : f = homOfLE (leOfHom f) := Subsingleton.elim _ _
   rw [hf]
   fin_cases i <;> fin_cases j
+  all_goals dsimp only at hle
   all_goals first
     | exact False.elim (by omega)
     | exact h01
     | exact h02
     | exact h12
-    | exact (show Mono (diagram.map (𝟙 _)) from by rw [Functor.map_id]; infer_instance)
+    | exact (show Mono (diagram.map (𝟙 _)) from by
+        rw [CategoryTheory.Functor.map_id]
+        infer_instance)
 
 private abbrev Y : CategoryTheory.Abelian.SpectralObject C (Fin 3) :=
   CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagram diagram (fun f => diagram_mono f)
