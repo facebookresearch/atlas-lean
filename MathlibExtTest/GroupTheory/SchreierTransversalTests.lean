@@ -12,6 +12,7 @@ import MathlibExt.GroupTheory.SchreierTransversal
 import Mathlib.GroupTheory.Perm.Finite
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sets
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Data.ZMod.Basic
 meta import Mathlib.Tactic.FinCases

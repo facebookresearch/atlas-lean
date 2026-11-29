@@ -57,8 +57,8 @@ private lemma positiveTwo (X : Rep ℤ G) (r : ℤ) (a b : X) :
       by
         have hzero := Rep.tensorPowObjPositiveCarrierEquiv_zero_tmul X r a
         change Rep.tensorPowObjPositiveCarrierEquiv X 0 (r ⊗ₜ[ℤ] a) =
-          PiTensorProduct.tprod ℤ (fun _ : Fin 1 => X.V.isModule.smul r a) at hzero
-        rw [int_smul_eq_zsmul X.V.isModule r a] at hzero
+          PiTensorProduct.tprod ℤ (fun _ : Fin 1 => X.hV2.smul r a) at hzero
+        rw [int_smul_eq_zsmul X.hV2 r a] at hzero
         exact congrArg (fun z : (⨂[ℤ] _ : Fin 1, X.V) => e.symm (z ⊗ₜ[ℤ] b)) hzero
     _ = _ := by
       apply e.symm_apply_eq.mpr
