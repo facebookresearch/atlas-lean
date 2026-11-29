@@ -76,7 +76,7 @@ def homologyWindowMap (φ : S ⟶ T) (hS : S.ShortExact) (hT : T.ShortExact)
     (HomologicalComplex.HomologySequence.δ_naturality φ hS hT k i hki)
     (ComposableArrows.naturality'
       (HomologicalComplex.HomologySequence.mapComposableArrows₂ φ i)
-      0 1 (Nat.zero_le 2) (Nat.le_succ 1))
+      0 1 (Nat.le_succ 0) (Nat.le_succ 1))
     (ComposableArrows.naturality'
       (HomologicalComplex.HomologySequence.mapComposableArrows₂ φ i)
       1 2 (Nat.le_succ 1) (Nat.le_refl 2))
@@ -89,7 +89,7 @@ theorem homologyWindowMap_id (hS : S.ShortExact) (k i j : ι)
     (hki : c.Rel k i) (hij : c.Rel i j) :
     homologyWindowMap (𝟙 S) hS hS k i j hki hij = 𝟙 _ := by
   apply NatTrans.ext
-  intro a
+  funext a
   fin_cases a <;> exact HomologicalComplex.homologyMap_id _ _
 
 /-- Window maps preserve composition of morphisms of short exact sequences in an abelian
@@ -101,7 +101,7 @@ theorem homologyWindowMap_comp (φ : S ⟶ T) (ψ : T ⟶ U)
       homologyWindowMap φ hS hT k i j hki hij ≫
         homologyWindowMap ψ hT hU k i j hki hij := by
   apply NatTrans.ext
-  intro a
+  funext a
   fin_cases a <;> exact HomologicalComplex.homologyMap_comp _ _ _
 
 /-- For a short exact sequence S of c-complexes in an abelian category and arrows k→i→j,
