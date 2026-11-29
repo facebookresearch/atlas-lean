@@ -35,6 +35,13 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [Regret matching meets Blackwell's condition with equality](inner-pos-part-mixed-payoff-urm.md)
 - [Unconditional regret matching has vanishing expected regret](average-regret-le-of-urm.md)
 
+## Subtopics
+
+- [External and swap regret](external-and-swap-regret/README.md)
+- [Blum-Mansour swap-regret decomposition](blum-mansour-swap-regret-decomposition/README.md)
+- [Blum-Mansour swap-regret bound](blum-mansour-swap-regret-bound/README.md)
+- [Induced losses for regret in games](induced-losses-for-regret-in-games/README.md)
+
 ## Related topics
 
 - [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md): a no-regret algorithm with its loss bounds.
@@ -43,7 +50,3 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [Atomic congestion games with affine delays](../atomic-congestion-games-with-affine-delays/README.md): a smooth class of games, with robust price of anarchy $5/2$.
 - [Correlated equilibria](../correlated-equilibria/README.md): the conditional version, reached when conditional regrets vanish; correlated equilibria are coarse correlated equilibria.
 - [Blackwell approachability](../blackwell-approachability/README.md): the vector-payoff theorem behind regret-based strategies.
-- [External and swap regret](external-and-swap-regret/README.md)
-- [Blum-Mansour swap-regret decomposition](blum-mansour-swap-regret-decomposition/README.md)
-- [Blum-Mansour swap-regret bound](blum-mansour-swap-regret-bound/README.md)
-- [Induced losses for regret in games](induced-losses-for-regret-in-games/README.md)
