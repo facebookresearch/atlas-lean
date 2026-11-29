@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Security.AccessControl.TakeGrant
+import Cslib.Foundations.Semantics.LTS.Relation
 import Mathlib.Data.Fintype.Basic
 
 /-! # Regression tests for the de jure take–grant rules -/
@@ -158,16 +159,15 @@ example (H : ProtectionGraph Vertex right) : ¬(Rule.remove 0 2 ∅).Yields noTa
   contradiction
 
 -- Check the empty run and a two-step run, using the independently specified graphs above.
-example : Reachable initial initial :=
-  reachable_iff_canReach.mpr (LTS.CanReach.refl _ _)
+example : (deJure right).CanReach initial initial := LTS.CanReach.refl _ _
 
 private theorem twoSteps : Relation.ReflTransGen (deJure right).UnlabelledTr initial granted := by
   apply Relation.ReflTransGen.tail (b := taken)
   · exact Relation.ReflTransGen.single ⟨_, deJure_tr_iff.mpr take_test⟩
   · exact ⟨_, deJure_tr_iff.mpr grant_test⟩
 
--- A client can pass that run across the existing CSLib reachability API.
-example : Reachable initial granted :=
-  reachable_iff_canReach.mpr ((LTS.reflTransGen_unlabelledTr_iff _).mp twoSteps)
+-- A client can pass that run directly to CSLib's reachability API.
+example : (deJure right).CanReach initial granted :=
+  (LTS.reflTransGen_unlabelledTr_iff _).mp twoSteps
 
 end Cslib.Security.AccessControl.TakeGrant.Tests
