@@ -51,7 +51,8 @@ grids). -/
 def strongGrid {k : ℕ} (n : Fin k → ℕ) : SimpleGraph ((i : Fin k) → Fin (n i)) :=
   SimpleGraph.fromRel fun x y => ∀ i, (x i : ℕ) ≤ y i + 1 ∧ (y i : ℕ) ≤ x i + 1
 
-instance {k : ℕ} (n : Fin k → ℕ) : DecidableRel (strongGrid n).Adj := fun x y =>
+instance instDecidableRelStrongGridAdj {k : ℕ} (n : Fin k → ℕ) :
+    DecidableRel (strongGrid n).Adj := fun x y =>
   inferInstanceAs (Decidable (x ≠ y ∧ _))
 
 /-- **Almost opposability of strong grids.** Let $k \ge 1$ and $n_1, \dots, n_k \ge 1$. Then the
