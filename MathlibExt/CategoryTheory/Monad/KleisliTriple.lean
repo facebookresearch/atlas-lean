@@ -40,9 +40,10 @@ of an object map `T`, a unit `η_X : X ⟶ T X` for each object, and an extensio
 `η_X ≫ f* = f`, and `f* ≫ g* = (f ≫ g*)*` for `g : Y ⟶ T Z`, with `≫` denoting
 composition in diagrammatic order. The units need not be monic.
 
-The associated Kleisli category keeps the objects of `C` and represents arrows `X ⟶ Y` by
-arrows `X ⟶ T Y` in `C`, identities by `η_X`, and composition by `f ≫ g*`.
-See Moggi, *Notions of computation and monads*, Section 1, Definitions 1.2–1.3. -/
+For a triple `T`, the category is constructed separately as `Kleisli T.toMonad`.
+The lemmas `KleisliTriple.kleisli_id_of` and `KleisliTriple.kleisli_comp_of` identify its
+identities and composition. See Moggi, *Notions of computation and monads*, Section 1,
+Definitions 1.2–1.3. -/
 structure KleisliTriple (C : Type u) [Category.{v} C] where
   /-- The object of computations returning values in a given object. -/
   obj : C → C
@@ -64,32 +65,7 @@ attribute [reassoc (attr := simp)] KleisliTriple.extend_comp
 
 namespace KleisliTriple
 
-variable {C : Type u} [Category.{v} C]
-
-section Constructor
-
-variable (obj : C → C) (unit : (X : C) → X ⟶ obj X)
-  (extend : {X Y : C} → (X ⟶ obj Y) → (obj X ⟶ obj Y))
-  (h₁ : ∀ X, extend (unit X) = 𝟙 (obj X))
-  (h₂ : ∀ {X Y} (f : X ⟶ obj Y), unit X ≫ extend f = f)
-  (h₃ : ∀ {X Y Z} (f : X ⟶ obj Y) (g : Y ⟶ obj Z),
-    extend f ≫ extend g = extend (f ≫ extend g))
-
-/-- **Constructor computation for a Kleisli triple.** The object map is the supplied map,
-and the projected units and extensions compute to the supplied ones across those object equalities.
-For extension, `f` and `g` are the same input arrow at the projected and supplied targets. -/
-lemma mk_components :
-    (∀ X, (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).obj X = obj X) ∧
-    (∀ X, (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).unit X ≍ unit X) ∧
-    (∀ {X Y : C} (f : X ⟶ (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).obj Y)
-      (g : X ⟶ obj Y), f ≍ g →
-      (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).extend f ≍ extend g) :=
-  ⟨fun _ => rfl, fun _ => HEq.rfl,
-    fun {X Y} _ _ h => heq_of_eq (congrArg (@extend X Y) (eq_of_heq h))⟩
-
-end Constructor
-
-variable (T : KleisliTriple C)
+variable {C : Type u} [Category.{v} C] (T : KleisliTriple C)
 
 /-- **Mono requirement.** Every unit of the Kleisli triple is a monomorphism in the base
 category, as in Moggi, *Notions of computation and monads*, Definition 1.2. -/
@@ -133,12 +109,6 @@ def toMonad : CategoryTheory.Monad C where
   right_unit X := by
     change T.extend (T.unit X ≫ T.unit (T.obj X)) ≫ T.extend (𝟙 (T.obj X)) = 𝟙 (T.obj X)
     rw [T.extend_comp_of_unit, Category.comp_id, T.extend_unit]
-
-/-- **Transporting the induced monad's unit.** Postcomposing its unit component with the
-object identification `toMonad_obj` gives the unit of the triple. -/
-lemma toMonad_unit_transport (X : C) :
-    T.toMonad.η.app X ≫ eqToHom (T.toMonad_obj X) = T.unit X :=
-  Category.comp_id _
 
 /-- **Transporting the induced monad's extension.** Extending `f : X ⟶ T.toMonad.obj Y`
 by the monad map and multiplication and then transporting the target gives the triple's
