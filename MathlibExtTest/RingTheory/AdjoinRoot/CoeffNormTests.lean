@@ -14,12 +14,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Tests of coefficient norms in the degree-two negacyclic ring
+# Tests of polynomial quotient coefficient norms and centered lifts
 
 Because `X² = -1`, multiplication by `1 + X` sends coordinates `(x,y)` to `(x-y,x+y)`.
 Both coordinates have absolute value at most `2 max(|x|,|y|)`, and `(1,1)` attains the bound.
 Folding `1 + X` with challenge and second input both `1 + X` gives `1 + 3X`, of norm three.
-For the modular lift, `3` modulo `5` is centered at `-2`, and `2` modulo `4` lifts to `+2`.
+The class of `3` modulo `5` lifts to `-2` and reduces back to `3`. The class of `2` modulo `4`
+lifts to `+2`, and at modulus zero the integer `-7` lifts to itself. In the quotient by the
+constant polynomial `1`, both the coefficient and operator norms vanish.
 -/
 
 open AdjoinRoot Polynomial
@@ -144,7 +146,8 @@ private lemma centeredLift_const (q : ℕ) [Nontrivial (ZMod q)] (z : ZMod q) :
   · rw [hmap, ← map_one C, degree_X_pow_add_C (by decide : 0 < 2)]
     exact degree_C_le.trans_lt (by decide)
 
-example : centeredLift hf (mk (f.map (Int.castRingHom (ZMod 5))) (C 3)) = mk f (C (-2)) := by
+private lemma centeredLift_three_mod_five :
+    centeredLift hf (mk (f.map (Int.castRingHom (ZMod 5))) (C 3)) = mk f (C (-2)) := by
   rw [centeredLift_const]
   exact congrArg (fun z => mk f (C z)) (by decide)
 
@@ -152,6 +155,37 @@ example : centeredLift hf (mk (f.map (Int.castRingHom (ZMod 4))) (C 2)) = mk f (
   rw [centeredLift_const]
   exact congrArg (fun z => mk f (C z)) (by decide)
 
+-- Compute the round trip independently: lift `3` to `-2`, then cast `-2` back to `3`.
+example : AdjoinRoot.map (Int.castRingHom (ZMod 5)) f _ dvd_rfl
+      (centeredLift hf (mk (f.map (Int.castRingHom (ZMod 5))) (C 3))) =
+    mk (f.map (Int.castRingHom (ZMod 5))) (C 3) := by
+  rw [centeredLift_three_mod_five]
+  simp only [mk_C, map_of]
+  have h : Int.castRingHom (ZMod 5) (-2) = 3 := by decide
+  rw [h]
+
+-- At modulus zero the negative integer is unchanged, with no residue reduction.
+example : centeredLift hf (mk (f.map (Int.castRingHom (ZMod 0))) (C (-7))) = mk f (C (-7)) := by
+  rw [centeredLift_const]
+  rfl
+
 example (r : AdjoinRoot (f.map (Int.castRingHom (ZMod 5)))) :
     AdjoinRoot.map (Int.castRingHom (ZMod 5)) f _ dvd_rfl (centeredLift hf r) = r :=
   map_centeredLift hf r
+
+-- The quotient by the monic constant `1` has zero remainder for every input.
+private lemma coeffSupNorm_mod_one (a : AdjoinRoot (1 : ℤ[X])) :
+    coeffSupNorm monic_one a = 0 := by
+  obtain ⟨p, rfl⟩ := (mk_surjective (g := (1 : ℤ[X]))) a
+  simp only [coeffSupNorm_mk, modByMonic_one, coeff_zero]
+  exact norm_zero
+
+example : coeffSupNorm monic_one (mk (1 : ℤ[X]) (C 7)) = 0 :=
+  coeffSupNorm_mod_one _
+
+example (a : AdjoinRoot (1 : ℤ[X])) : mulCoeffOpNorm monic_one a = 0 := by
+  apply le_antisymm
+  · apply (mulCoeffOpNorm_le_iff monic_one le_rfl).2
+    intro b
+    simp only [coeffSupNorm_mod_one, mul_zero, le_refl]
+  · simpa only [coeffSupNorm_mod_one, zero_div] using div_le_mulCoeffOpNorm monic_one a 0
