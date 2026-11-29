@@ -31,7 +31,7 @@ real supremum. Compared with the formal-conjectures statement `ErdosProblems/230
 no code imported).
 -/
 
-/-- `max_{|z| = 1} |∑_{k=1}^n a_k z^k|`. -/
+/-- For `n ∈ ℕ` and complex coefficients `a_1, …, a_n`, `sup_{|z| = 1} |∑_{k=1}^n a_k z^k|`. -/
 noncomputable def circleSupNorm (n : ℕ) (a : ℕ → ℂ) : ℝ :=
   ⨆ z : Metric.sphere (0 : ℂ) 1, ‖∑ k ∈ Finset.Icc 1 n, a k * (z : ℂ) ^ k‖
 
