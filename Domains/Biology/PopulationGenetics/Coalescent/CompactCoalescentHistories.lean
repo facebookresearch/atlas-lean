@@ -11,17 +11,21 @@ module
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 
 /-!
-# Gene tree probabilities as sums over compact coalescent histories
+# Compact coalescent histories: regrouping the sum over coalescent histories
 
-Degnan and Salter (2005) compute the probability of a gene tree topology `T_g` given a species
-tree `T_s` under the multispecies coalescent as a sum over **coalescent histories** `h`, the
-assignments of the coalescences of `T_g` to branches of `T_s`:
+Degnan and Salter (2005) compute the probability of a gene tree topology given a species tree
+under the multispecies coalescent, with one gene sampled per species, as a sum over
+**coalescent histories**, the assignments of the coalescences of the gene tree to branches of the
+species tree. Wu (2016, Section 2.2, eq. (1)) states this sum for a gene tree `T_g` with several
+sampled lineages per species, whose coalescences may happen on leaf branches too:
 `P(T_g | T_s) = ∑_h ∏_b (w_b(h) / d_b(h)) p_{u_b(h) v_b(h)}(λ_b)`, where `u_b(h)` and `v_b(h)`
 are the numbers of lineages at the bottom and the top of the branch `b`, `p_{uv}(λ)` is Tavaré's
 probability that `u` lineages have `v` ancestors after time `λ`,
 `d_b = ∏_{i = v_b + 1}^{u_b} C(i, 2)` counts the orders of pairwise mergers from `u_b` to `v_b`
 lineages, and `w_b(h) = c_b(h)! ∏_{x ∈ C_b(h)} 1 / n_x(h, b)` counts those compatible with
-`T_g`. Wu (2016) groups the histories by their **compact histories**,
+`T_g`. This file takes the right side of eq. (1), the **coalescent-history sum**, as given: that
+it is the probability under the multispecies coalescent is not derived here. Wu (2016) groups
+the histories by their **compact histories**,
 the upper lineage counts `v_b` of the non-root branches: these determine all lineage counts
 (Lemma 3.1), so the factors `p_{u_b v_b}(λ_b) / d_b` come out of the sum over the histories with a
 given compact history, and what is left, the coalescent coefficient `C(ch)`, satisfies a
@@ -43,33 +47,37 @@ gene tree with a branch assigned to each coalescence (`History`, `histories`).
 * `upperCount`, `lowerCount`, `coalCount`: the counts `v_b(h)`, `u_b(h)` and `|C_b(h)|`;
   `invCoalProd b h = ∏_{x ∈ C_b(h)} 1 / n_x(h, b)`, `mergeWeight b h = w_b(h)`,
   `numMergeSeqs u v = d_{uv}`, `branchProb` the factor `p_{uv}(λ_b)`, and `historyTerm` the term
-  of Degnan and Salter's sum.
+  of a history in the coalescent-history sum.
 * `compact T pop h` and `compactHistories T pop g`: compact histories; `upperOf`, `lowerOf`,
   `coalOf`: the counts they determine; `coalescentCoeff`: the coalescent coefficient `C(ch)`.
-* `restrictedCoeff`: Wu's coefficient `C₂(g, b, n)`, by his recurrence over the gene tree.
+* `restrictedCoeff`: Wu's coefficient `C₂(g, b, n)`, by his recurrence over the gene tree, for
+  counts `n` on the branches extended by zero to the other sets of species.
 
 ## Main results
 
-* `sum_histories_eq_sum_compactHistories`: Lemma 3.1, the regrouping (eq. (5)), the recurrence
-  for the coalescent coefficient, and the bound `(n + 1)^(m - 1)` on the number of compact
-  histories, together. Its parts are `upperCount_eq_upperOf`, `lowerCount_eq_lowerOf`,
-  `coalCount_eq_coalOf`, `sum_historyTerm_eq_sum_compactHistories`,
+* `sum_histories_eq_sum_compactHistories`: Lemma 3.1, the regrouping of the coalescent-history
+  sum (eq. (5)), the recurrence for the coalescent coefficient, and the bound `(n + 1)^(m - 1)` on
+  the number of compact histories, together. Its parts are `upperCount_eq_upperOf`,
+  `lowerCount_eq_lowerOf`, `coalCount_eq_coalOf`, `sum_historyTerm_eq_sum_compactHistories`,
   `coalescentCoeff_eq_sum_restrictedCoeff` (with `restrictedCoeff_eq_sum`) and
   `card_compactHistories_le`.
 * `coalescentCoeff_eq_restrictedCoeff_taxa`: Wu's eq. (7), when every species is sampled.
 
-Not covered: Degnan and Salter's identification of their sum with the probability of the gene
+Not covered: the identification of the coalescent-history sum with the probability of the gene
 tree under the multispecies coalescent (`geneTreeProb` in `MultispeciesCoalescent` samples one
 lineage per species, and its agreement with the sum is checked on three species in the tests);
-the running time of Wu's algorithm; multifurcating gene trees.
+the running time `O(m³ n^(2m+1))` of Wu's algorithm, of which the bound on the number of compact
+histories is only one ingredient; multifurcating gene trees.
 
 ## References
 
 * J. H. Degnan and L. A. Salter, "Gene tree distributions under the coalescent process",
-  Evolution 59 (2005) 24–37.
+  Evolution 59 (2005) 24–37: the sum over coalescent histories for one gene sampled per
+  species.
 * Y. Wu, "An algorithm for computing the gene tree probability under the multispecies coalescent
   and its application in the inference of population tree", Bioinformatics 32(12) (2016)
-  i225–i233, Equations (1)–(9), Lemma 3.1 and Section 3.4.
+  i225–i233: Section 2.2, eqs. (1)–(4), the sum for several lineages per species; Section 3,
+  eqs. (5)–(9), Lemma 3.1 and Section 3.4.
 -/
 
 @[expose] public section
@@ -135,8 +143,8 @@ def loc (pop : α → Fin s) : History α s → Finset (Fin s)
   | .leaf a => {pop a}
   | .node b _ _ => b
 
-/-- The **coalescent histories** (Degnan and Salter 2005) of the gene tree `g` in the species
-tree `T`, where the sampled lineage `a` comes from the species `pop a`: the assignments of a
+/-- The **coalescent histories** (Degnan and Salter 2005; Wu 2016) of the gene tree `g` in the
+species tree `T`, where the sampled lineage `a` comes from the species `pop a`: the assignments of a
 branch of `T`, named by its cluster, to each coalescence (internal node) of `g`, such that each
 child of a coalescence sits on the branch of that coalescence or below it (`loc ⊆`). For a sampled
 lineage this says that its species is below the branch of the coalescence; when each species
@@ -193,28 +201,33 @@ noncomputable def invCoalProd (b : Finset (Fin s)) : History α s → ℝ
     (if c = b then ((coalCount b (.node c l r) : ℕ) : ℝ)⁻¹ else 1) * invCoalProd b l *
       invCoalProd b r
 
-/-- Degnan and Salter's weight `w_b(h) = c_b(h)! ∏_{x ∈ C_b(h)} 1 / n_x(h, b)`: the number of orders
-of the coalescences of the history `h` on the branch `b` that are compatible with its gene tree,
-with `c_b(h) = |C_b(h)|`. -/
+/-- The weight `w_b(h) = c_b(h)! ∏_{x ∈ C_b(h)} 1 / n_x(h, b)` (Wu 2016, eq. (4)): the number of
+orders of the coalescences of the history `h` on the branch `b` that are compatible with its gene
+tree, with `c_b(h) = |C_b(h)|`. -/
 noncomputable def mergeWeight (b : Finset (Fin s)) (h : History α s) : ℝ :=
   ((coalCount b h).factorial : ℝ) * invCoalProd b h
 
-/-- `d_{uv} = ∏_{i = v + 1}^{u} C(i, 2)`: the number of sequences of pairwise mergers that take
-`u` lineages to `v` lineages. -/
+/-- `d_{uv} = ∏_{i = v + 1}^{u} C(i, 2)` (Wu 2016, eq. (3)): for `v ≤ u`, the number of sequences
+of pairwise mergers that take `u` lineages to `v` lineages (`0` for `v = 0 < u`). For `v > u`,
+where no sequence exists, the empty product `1` is a convention; such counts do not occur on the
+branches of a coalescent history. -/
 def numMergeSeqs (u v : ℕ) : ℕ :=
   ∏ i ∈ Ioc v u, i.choose 2
 
 /-- The factor `p_{uv}(λ_b)` of the branch `b`, for `u` lineages entering it and `v` leaving it:
-Tavaré's closed form `tavareProb u v λ_b` on a non-root branch that some lineage enters, `1` on a
-branch that no lineage enters (`p_{00} = 1`), and `1` on the root branch, which lasts until a
-single lineage is left (it has infinite length, and `p_{u1}(∞) = 1`). Tavaré's closed form is the
-probability that `u` lineages have `v` ancestors after time `λ_b` for `1 ≤ v ≤ u` and
-`λ_b ≥ 0`. -/
+`1` on the root branch, `1` when no lineage enters (`u = 0`), and Tavaré's closed form
+`tavareProb u v λ_b` otherwise. On the counts of a coalescent history these are probabilities:
+the root branch has infinite length and its lineages coalesce to one (`p_{u1}(∞) = 1` for
+`u ≥ 1`), an empty branch stays empty (`p_{00} = 1`), and Tavaré's closed form is the probability
+that `u` lineages have `v` ancestors after time `λ_b` for `1 ≤ v ≤ u` and `λ_b ≥ 0`. Its other
+values are conventions, not probabilities in general: `1` on the root branch for `v ≠ 1`, `1`
+for `u = 0 < v`, and Tavaré's closed form outside `1 ≤ v ≤ u` or for `λ_b < 0`; such counts do
+not occur on the branches of a coalescent history. -/
 noncomputable def branchProb (T : SpeciesTree s) (leafLength : Fin s → ℝ) (b : Finset (Fin s))
     (u v : ℕ) : ℝ :=
   if b = T.taxa ∨ u = 0 then 1 else tavareProb u v (branchLength leafLength T b)
 
-/-- The term of the history `h` in Degnan and Salter's formula,
+/-- The term of the history `h` in the coalescent-history sum (Wu 2016, eq. (1)),
 `∏_b (w_b(h) / d_b(h)) p_{u_b(h) v_b(h)}(λ_b)`, the product over the branches `b` of `T`, with
 `d_b(h) = d_{u_b(h) v_b(h)}`. -/
 noncomputable def historyTerm (T : SpeciesTree s) (leafLength : Fin s → ℝ) (pop : α → Fin s)
@@ -647,9 +660,13 @@ def coalCounts (T : SpeciesTree s) (pop : α → Fin s) (g : PlaneTree α)
   fun b => if b ∈ T.clusters then coalOf T pop g ch b else 0
 
 /-- Wu's **restricted coalescent coefficient** `C₂(g, b, n)` (2016, Section 3.2), defined by the
-recurrence of his eqs. (8)–(9) over the nodes of the gene tree `g`: for histories of `g` whose
-root sits on the branch `b` and with `n x` coalescences on each branch `x`, the sum of
-`∏_x ∏_{y ∈ C_x(h)} 1 / n_y(h)` (`restrictedCoeff_eq_sum`). A sampled lineage contributes `1` at
+recurrence of his eqs. (8)–(9) over the nodes of the gene tree `g`. The counts `n` are a function
+on all sets of species: on the branches of `T` (its clusters) they are the numbers of
+coalescences, and they must vanish on the other sets, as `coalCounts` does. For such `n`, the
+coefficient is the sum of `∏_x ∏_{y ∈ C_x(h)} 1 / n_y(h)` over the histories of `g` whose root
+sits on the branch `b` and with `n x` coalescences on each branch `x`; for `n` nonzero on a set
+that is not a branch it is `0` (`restrictedCoeff_eq_sum`,
+`restrictedCoeff_eq_zero_of_notMem_clusters`). A sampled lineage contributes `1` at
 the bottom of the leaf branch of its species, with no coalescence. At a coalescence on a branch
 `b` of `T` with `n b ≥ 1`, the counts `n'` of `n` less this coalescence are split as
 `n₁ + (n' - n₁)` with `n₁ ≤ n'` between the two subtrees, whose roots sit on branches `b₁, b₂`
@@ -727,8 +744,9 @@ private theorem sum_split {β δ : Type*} [DecidableEq β] [DecidableEq δ] [Sub
     by_cases hm : y₂ = m - y₁ <;> simp [hx₁, hx₂, hy, hm]
 
 -- **Wu's recurrence (8)–(9)** for the restricted coalescent coefficient: `restrictedCoeff g b n`
--- is the sum, over the histories of `g` whose root sits on `b` and with `n x` coalescences on
--- each branch `x`, of `∏_x ∏_{y ∈ C_x(h)} 1 / n_y(h)`.
+-- is the sum, over the histories of `g` whose root sits on `b` and with `coalCount x h = n x` for
+-- every set `x` of species, of `∏_x ∏_{y ∈ C_x(h)} 1 / n_y(h)`. As `coalCount x h = 0` when `x` is
+-- not a branch, only the `n` that vanish off the branches of `T` have histories.
 theorem restrictedCoeff_eq_sum : ∀ (g : PlaneTree α) (b : Finset (Fin s))
     (n : Finset (Fin s) → ℕ), restrictedCoeff T pop g b n =
       ∑ h ∈ (histories T pop g).filter (fun h => loc pop h = b ∧ (fun x => coalCount x h) = n),
@@ -853,6 +871,17 @@ theorem restrictedCoeff_eq_sum : ∀ (g : PlaneTree α) (b : Finset (Fin s))
         ite_eq_left ⟨h1, h2, (hcv hl hr).2 ⟨hn, h3⟩⟩, prod_invCoalProd_node hb, hnb, mul_assoc]
     · rw [ite_eq_right fun h => hc ⟨hlB.1 h.1, hrB.1 h.2.1, hsplit.1 h.2.2⟩,
         ite_eq_right fun h => hc ⟨h.1, h.2.1, ((hcv hl hr).1 h.2.2).2⟩, mul_zero]
+
+-- The restricted coalescent coefficient vanishes for counts that are nonzero on a set of species
+-- that is not a branch of `T`.
+theorem restrictedCoeff_eq_zero_of_notMem_clusters (g : PlaneTree α) (b : Finset (Fin s))
+    {n : Finset (Fin s) → ℕ} {x : Finset (Fin s)} (hx : x ∉ T.clusters) (hn : n x ≠ 0) :
+    restrictedCoeff T pop g b n = 0 := by
+  rw [restrictedCoeff_eq_sum]
+  refine sum_eq_zero fun h hh => absurd ?_ hn
+  obtain ⟨hh, -, hcv⟩ := mem_filter.1 hh
+  rw [← hcv]
+  exact coalCount_eq_zero_of_not_mem hx hh
 
 /-- The numbers of coalescences on the branches determine the upper lineage counts at the top of
 every vertex, by induction from the leaves. -/
@@ -1011,10 +1040,9 @@ theorem card_compactHistories_le (g : PlaneTree α) :
     _ = (N + 1) ^ (T.clusters.card - 1) := by
         rw [card_univ, Fintype.card_fun, Fintype.card_coe, Fintype.card_fin, hE]
 
-/-! ### The gene tree probability as a sum over compact histories -/
+/-! ### Regrouping the coalescent-history sum -/
 
--- **Wu's eq. (5)**: Degnan and Salter's sum over coalescent histories, regrouped by compact
--- histories.
+-- **Wu's eq. (5)**: the coalescent-history sum, regrouped by compact histories.
 theorem sum_historyTerm_eq_sum_compactHistories (hT : T.shape.leaves.Nodup)
     (leafLength : Fin s → ℝ) (g : PlaneTree α) :
     ∑ h ∈ histories T pop g, historyTerm T leafLength pop h =
@@ -1034,32 +1062,34 @@ theorem sum_historyTerm_eq_sum_compactHistories (hT : T.shape.leaves.Nodup)
     coalCount_eq_coalOf hT hmem hb]
   ring
 
-/-- **Gene tree probability as a sum over compact coalescent histories** (Wu 2016, Lemma 3.1,
-eqs. (5)–(9) and the count of Section 3.4). Let `T` be a rooted binary species tree in which each
-species labels at most one leaf, with the branch lengths `λ_b = branchLength leafLength T b`
-(branches are named by their clusters `b`), and `g` a rooted binary gene tree on `n` sampled
-lineages, the lineage `a` coming from the species `pop a`. For the coalescent histories `h` of
-`g` (`histories`) and their compact histories `ch` (`compact`, `compactHistories`):
+/-- **Regrouping the coalescent-history sum by compact histories** (Wu 2016, Lemma 3.1, eqs. (5)–(9)
+and the count of compact histories in Section 3.4). Let `T` be a rooted binary species tree in
+which each species labels at most one leaf, with the branch lengths
+`λ_b = branchLength leafLength T b` (branches are named by their clusters `b`), and `g` a rooted
+binary gene tree on `n` sampled lineages, the lineage `a` coming from the species `pop a`. For the
+coalescent histories `h` of `g` (`histories`) and their compact histories `ch` (`compact`,
+`compactHistories`):
 
 1. A compact history determines the lineage counts: on every branch `b`, the lower and upper
    lineage counts and the number of coalescences of `h` are `u_b(ch)`, `v_b(ch)` and
    `c_b(ch) = u_b(ch) - v_b(ch)` for its compact history `ch` (`lowerOf`, `upperOf`, `coalOf`: the
    sample size on a leaf branch, the sum of the two daughters' upper counts on an internal
    branch, and `1` at the top of the root branch).
-2. Degnan and Salter's sum over coalescent histories equals the sum over compact histories:
+2. The coalescent-history sum equals the sum over compact histories:
    `∑_h ∏_b (w_b(h) / d_b(h)) p_{u_b(h) v_b(h)}(λ_b)` is
    `∑_{ch} (∏_b p_{u_b(ch) v_b(ch)}(λ_b) / d_b(ch)) C(ch)`,
    with the products over the branches of `T` and the coalescent coefficient
    `C(ch) = ∏_b c_b(ch)! ∑_{h ∈ H(ch)} ∏_b ∏_{x ∈ C_b(h)} 1 / n_x(h)` (`coalescentCoeff`).
 3. The coalescent coefficient is computed by Wu's recurrence over the nodes of `g`:
    `C(ch) = ∏_b c_b(ch)! ∑_b C₂(g, b, c(ch))` (`restrictedCoeff`, `coalCounts`).
-4. There are at most `(n + 1)^(m - 1)` compact histories, `m` the number of branches of `T`:
-   polynomially many in `n` for a fixed species tree.
+4. There are at most `(n + 1)^(m - 1)` compact histories, `m` the number of branches of `T`.
 
-The factors `p_{uv}` are Tavaré's probabilities (`branchProb`). Degnan and Salter (2005) show that
-their sum over histories is the probability of the gene tree topology `g` under the multispecies
-coalescent for nonnegative branch lengths; that identity is not derived here, and the statements
-above hold for all real branch lengths. The running time of Wu's algorithm is not formalized. -/
+The left side of 2 is the right side of Wu's eq. (1) (`historyTerm`), with Tavaré's closed form
+in the factors `p_{uv}` (`branchProb`); the statements hold for all real branch lengths. That this
+sum is the probability of the gene tree topology `g` under the multispecies coalescent (Degnan
+and Salter 2005 for one gene per species; Wu 2016, eq. (1), for several) is not derived here, and
+neither is the running time of Wu's algorithm: 4 bounds the number of compact histories, not the
+cost of enumerating them or of evaluating their coefficients. -/
 theorem sum_histories_eq_sum_compactHistories (hT : T.shape.leaves.Nodup)
     (leafLength : Fin s → ℝ) (pop : α → Fin s) (g : PlaneTree α) :
     (∀ h ∈ histories T pop g, ∀ b ∈ T.clusters,
