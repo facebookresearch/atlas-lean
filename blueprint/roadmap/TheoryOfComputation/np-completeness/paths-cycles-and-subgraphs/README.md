@@ -8,6 +8,7 @@ Hamiltonian paths and cycles, longest paths and cycles, disjoint paths and path 
 - [Directed Hamiltonian cycle](directed-hamiltonian-cycle/README.md)
 - [Directed subgraph isomorphism of a directed tree into an acyclic digraph](directed-subgraph-isomorphism-of-a-directed-tree/README.md)
 - [Disjoint paths and integral flows](disjoint-paths-and-integral-flows/README.md)
+- [Graph class recognition and order dimension](graph-class-recognition-and-order-dimension/README.md)
 - [Edge-subgraph on graphs of maximum degree 4](edge-subgraph-on-graphs-of-maximum-degree-4/README.md)
 - [Edge-subgraph](edge-subgraph/README.md)
 - [Euclidean Steiner tree](euclidean-steiner-tree/README.md)
