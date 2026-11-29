@@ -37,3 +37,12 @@ example : ∀ᶠ n in atTop,
       have := Real.log_two_lt_d9
       rw [Real.log_inv]
       linarith⟩
+
+-- Direct check of `newtonPoly` on shifted quadratic data `L m = m²`, `d = 2`, `n = 3`:
+-- the first two forward differences at `3` are `7` and `2`, giving `X² + 6X`, which is `16` at `2`.
+example : (newtonPoly (fun m : ℕ => (m : ℝ) ^ 2) 2 3).eval 2 = 16 := by
+  rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, newtonPoly,
+    show Finset.Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by decide : 1 ≠ 2)]
+  simp only [eval_add, eval_mul, eval_C, descPochhammer_eval_eq_descFactorial,
+    Function.iterate_succ_apply', Function.iterate_zero, id_eq, fwdDiff]
+  norm_num [Nat.descFactorial, Nat.factorial]
