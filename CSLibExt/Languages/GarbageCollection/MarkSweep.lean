@@ -15,10 +15,11 @@ public import CSLibExt.Languages.IMP.HeapGraph.Observable
 
 A stop-the-world mark-sweep collection on a fixed finite heap graph has two phases. The mark
 phase of `CSLibExt.Languages.GarbageCollection.MarkPhase` marks exactly the cells reachable from
-the roots. The sweep phase (`sweep`) then examines every cell, in a given order that lists each
-allocated cell exactly once: it reclaims each unmarked cell onto the free list and clears the
-mark of each marked cell. The heap after the collection (`reclaim`) is the restriction of the
-heap graph to the cells that are not on the free list.
+the roots. The sweep phase (`sweep`) then examines every cell, in any order that lists each
+allocated cell exactly once, independently of the order in which the mark phase schedules cells:
+it reclaims each unmarked cell onto the free list and clears the mark of each marked cell. The
+heap after the collection (`reclaim`) is the restriction of the heap graph to the cells that are
+not on the free list.
 
 Sweeping frees exactly the unmarked cells (`mem_sweep_free`) and leaves no cell marked
 (`sweep_marked_eq_empty`). Composed with the mark phase (`mark_sweep_correct`), the collection
@@ -70,80 +71,76 @@ the free list holds the cells of `order` that are not marked, in the reverse of 
 `order`. -/
 theorem sweep_eq {Cell : Type*} [DecidableEq Cell] {order : List Cell} (hNodup : order.Nodup)
     (marked : Finset Cell) :
-    sweep order marked = ⟨marked \ order.toFinset, (order.filter (· ∉ marked)).reverse⟩ :=
-  by
-    have key : ∀ (l : List Cell) (s : SweepState Cell), l.Nodup →
-        l.foldl sweepStep s =
-          ⟨s.marked \ l.toFinset, (l.filter (· ∉ s.marked)).reverse ++ s.free⟩ := by
-      intro l
-      induction l with
-      | nil =>
-          intro s _
-          cases s
-          simp
-      | cons c cs ih =>
-          intro s hl
-          obtain ⟨hc, hcs⟩ := List.nodup_cons.mp hl
-          rw [List.foldl_cons, ih _ hcs, List.toFinset_cons]
-          by_cases hm : c ∈ s.marked
-          · have hstep : sweepStep s c = ⟨s.marked.erase c, s.free⟩ := ite_eq_left hm
-            rw [hstep, List.filter_cons_of_neg (by simpa using hm)]
-            dsimp only
-            rw [Finset.sdiff_insert, Finset.erase_sdiff_comm]
-            congr 3
-            apply List.filter_congr
-            intro x hx
-            have hxc : x ≠ c := fun h => hc (h ▸ hx)
-            simp [Finset.mem_erase, hxc]
-          · have hstep : sweepStep s c = ⟨s.marked, c :: s.free⟩ := ite_eq_right hm
-            rw [hstep, List.filter_cons_of_pos (by simpa using hm)]
-            dsimp only
-            rw [Finset.sdiff_insert_of_notMem hm, List.reverse_cons, List.append_assoc,
-              List.singleton_append]
-    rw [sweep, key order _ hNodup, List.append_nil]
+    sweep order marked = ⟨marked \ order.toFinset, (order.filter (· ∉ marked)).reverse⟩ := by
+  have key : ∀ (l : List Cell) (s : SweepState Cell), l.Nodup →
+      l.foldl sweepStep s =
+        ⟨s.marked \ l.toFinset, (l.filter (· ∉ s.marked)).reverse ++ s.free⟩ := by
+    intro l
+    induction l with
+    | nil =>
+        intro s _
+        cases s
+        simp
+    | cons c cs ih =>
+        intro s hl
+        obtain ⟨hc, hcs⟩ := List.nodup_cons.mp hl
+        rw [List.foldl_cons, ih _ hcs, List.toFinset_cons]
+        by_cases hm : c ∈ s.marked
+        · have hstep : sweepStep s c = ⟨s.marked.erase c, s.free⟩ := ite_eq_left hm
+          rw [hstep, List.filter_cons_of_neg (by simpa using hm)]
+          dsimp only
+          rw [Finset.sdiff_insert, Finset.erase_sdiff_comm]
+          congr 3
+          apply List.filter_congr
+          intro x hx
+          have hxc : x ≠ c := fun h => hc (h ▸ hx)
+          simp [Finset.mem_erase, hxc]
+        · have hstep : sweepStep s c = ⟨s.marked, c :: s.free⟩ := ite_eq_right hm
+          rw [hstep, List.filter_cons_of_pos (by simpa using hm)]
+          dsimp only
+          rw [Finset.sdiff_insert_of_notMem hm, List.reverse_cons, List.append_assoc,
+            List.singleton_append]
+  rw [sweep, key order _ hNodup, List.append_nil]
 
 /-- **Sweep frees exactly the unmarked cells.** If `order` lists every cell exactly once, then a
 cell is on the free list after the sweep if and only if it was not marked. -/
 theorem mem_sweep_free {Cell : Type*} [DecidableEq Cell] {order : List Cell}
     (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) {marked : Finset Cell} {v : Cell} :
-    v ∈ (sweep order marked).free ↔ v ∉ marked :=
-  by
-    rw [sweep_eq hNodup]
-    simp [hOrder v]
+    v ∈ (sweep order marked).free ↔ v ∉ marked := by
+  rw [sweep_eq hNodup]
+  simp [hOrder v]
 
 /-- **No cell is reclaimed twice.** If `order` has no duplicates, then the free list after the
 sweep has no duplicates. -/
 theorem sweep_free_nodup {Cell : Type*} [DecidableEq Cell] {order : List Cell}
-    (hNodup : order.Nodup) (marked : Finset Cell) : (sweep order marked).free.Nodup :=
-  by
-    rw [sweep_eq hNodup]
-    exact List.nodup_reverse.mpr (hNodup.filter _)
+    (hNodup : order.Nodup) (marked : Finset Cell) : (sweep order marked).free.Nodup := by
+  rw [sweep_eq hNodup]
+  exact List.nodup_reverse.mpr (hNodup.filter _)
 
 /-- **Sweep clears every mark.** If `order` lists every cell, then no cell is marked after the
 sweep. -/
 theorem sweep_marked_eq_empty {Cell : Type*} [DecidableEq Cell] {order : List Cell}
-    (hOrder : ∀ v, v ∈ order) (marked : Finset Cell) : (sweep order marked).marked = ∅ :=
-  by
-    have key : ∀ (l : List Cell) (s : SweepState Cell),
-        (l.foldl sweepStep s).marked = s.marked \ l.toFinset := by
-      intro l
-      induction l with
-      | nil =>
-          intro s
-          simp
-      | cons c cs ih =>
-          intro s
-          rw [List.foldl_cons, ih, List.toFinset_cons, Finset.sdiff_insert]
-          by_cases hm : c ∈ s.marked
-          · have hstep : sweepStep s c = ⟨s.marked.erase c, s.free⟩ := ite_eq_left hm
-            rw [hstep]
-            exact Finset.erase_sdiff_comm s.marked cs.toFinset c
-          · have hstep : sweepStep s c = ⟨s.marked, c :: s.free⟩ := ite_eq_right hm
-            rw [hstep]
-            exact (Finset.erase_eq_of_notMem fun h => hm (Finset.mem_sdiff.mp h).1).symm
-    rw [sweep, key, Finset.sdiff_eq_empty_iff_subset]
-    intro x _
-    exact List.mem_toFinset.mpr (hOrder x)
+    (hOrder : ∀ v, v ∈ order) (marked : Finset Cell) : (sweep order marked).marked = ∅ := by
+  have key : ∀ (l : List Cell) (s : SweepState Cell),
+      (l.foldl sweepStep s).marked = s.marked \ l.toFinset := by
+    intro l
+    induction l with
+    | nil =>
+        intro s
+        simp
+    | cons c cs ih =>
+        intro s
+        rw [List.foldl_cons, ih, List.toFinset_cons, Finset.sdiff_insert]
+        by_cases hm : c ∈ s.marked
+        · have hstep : sweepStep s c = ⟨s.marked.erase c, s.free⟩ := ite_eq_left hm
+          rw [hstep]
+          exact Finset.erase_sdiff_comm s.marked cs.toFinset c
+        · have hstep : sweepStep s c = ⟨s.marked, c :: s.free⟩ := ite_eq_right hm
+          rw [hstep]
+          exact (Finset.erase_eq_of_notMem fun h => hm (Finset.mem_sdiff.mp h).1).symm
+  rw [sweep, key, Finset.sdiff_eq_empty_iff_subset]
+  intro x _
+  exact List.mem_toFinset.mpr (hOrder x)
 
 open scoped Classical in
 /-- **The heap after reclaiming.** For a heap graph `H` and a list `free` of cells of `H`, the
@@ -161,16 +158,15 @@ noncomputable def reclaim {Addr : Type*} (H : HeapGraph Addr)
 reclaiming `free` if and only if `a` is allocated in `H` and its cell is not on `free`. -/
 theorem mem_reclaim_cells {Addr : Type*} {H : HeapGraph Addr} {free : List {a // a ∈ H.cells}}
     {a : Addr} :
-    a ∈ (reclaim H free).cells ↔ ∃ ha : a ∈ H.cells, (⟨a, ha⟩ : {x // x ∈ H.cells}) ∉ free :=
-  by
-    classical
-    unfold reclaim
-    rw [Finset.mem_filter]
-    constructor
-    · rintro ⟨-, h⟩
-      exact h
-    · rintro ⟨ha, h⟩
-      exact ⟨ha, ha, h⟩
+    a ∈ (reclaim H free).cells ↔ ∃ ha : a ∈ H.cells, (⟨a, ha⟩ : {x // x ∈ H.cells}) ∉ free := by
+  classical
+  unfold reclaim
+  rw [Finset.mem_filter]
+  constructor
+  · rintro ⟨-, h⟩
+    exact h
+  · rintro ⟨ha, h⟩
+    exact ⟨ha, ha, h⟩
 
 /-- **Pointers of the heap after reclaiming.** In the heap after reclaiming `free`, an address
 `a` points to an address `b` if and only if both are allocated there and `a` points to `b` in
@@ -178,116 +174,117 @@ theorem mem_reclaim_cells {Addr : Type*} {H : HeapGraph Addr} {free : List {a //
 theorem pointsTo_reclaim_iff {Addr : Type*} {H : HeapGraph Addr}
     {free : List {a // a ∈ H.cells}} {a b : Addr} :
     (reclaim H free).PointsTo a b ↔
-      a ∈ (reclaim H free).cells ∧ b ∈ (reclaim H free).cells ∧ H.PointsTo a b :=
-  by
-    classical
-    constructor
-    · rintro ⟨ha, hb, hadj⟩
-      exact ⟨ha, hb, Finset.mem_of_mem_filter a ha, Finset.mem_of_mem_filter b hb, hadj⟩
-    · rintro ⟨ha, hb, _, _, hadj⟩
-      exact ⟨ha, hb, hadj⟩
+      a ∈ (reclaim H free).cells ∧ b ∈ (reclaim H free).cells ∧ H.PointsTo a b := by
+  classical
+  constructor
+  · rintro ⟨ha, hb, hadj⟩
+    exact ⟨ha, hb, Finset.mem_of_mem_filter a ha, Finset.mem_of_mem_filter b hb, hadj⟩
+  · rintro ⟨ha, hb, _, _, hadj⟩
+    exact ⟨ha, hb, hadj⟩
 
 /-- **Roots of the heap after reclaiming.** An address is a root of the heap after reclaiming
 `free` if and only if it is allocated there and is a root of `H`. -/
 theorem isRoot_reclaim_iff {Addr : Type*} {H : HeapGraph Addr}
     {free : List {a // a ∈ H.cells}} {a : Addr} :
-    (reclaim H free).IsRoot a ↔ a ∈ (reclaim H free).cells ∧ H.IsRoot a :=
-  by
-    classical
-    constructor
-    · rintro ⟨ha, hr⟩
-      exact ⟨ha, Finset.mem_of_mem_filter a ha, hr⟩
-    · rintro ⟨ha, _, hr⟩
-      exact ⟨ha, hr⟩
+    (reclaim H free).IsRoot a ↔ a ∈ (reclaim H free).cells ∧ H.IsRoot a := by
+  classical
+  constructor
+  · rintro ⟨ha, hr⟩
+    exact ⟨ha, Finset.mem_of_mem_filter a ha, hr⟩
+  · rintro ⟨ha, _, hr⟩
+    exact ⟨ha, hr⟩
 
 /-- **Reclaiming exactly the unreachable cells gives the observable heap.** If the cells on
 `free` are exactly the cells of `H` that are not reachable, then the heap after reclaiming
 `free` is the observable heap of `H`. -/
 theorem reclaim_eq_observable {Addr : Type*} {H : HeapGraph Addr}
     {free : List {a // a ∈ H.cells}} (hfree : ∀ v, v ∈ free ↔ ¬ H.Reachable v) :
-    reclaim H free = H.observable :=
-  by
-    have hcells : ∀ a, a ∈ (reclaim H free).cells ↔ H.ReachableAddr a := by
-      intro a
-      rw [mem_reclaim_cells]
-      constructor
-      · rintro ⟨ha, hna⟩
-        exact ⟨ha, not_not.mp fun h => hna ((hfree _).mpr h)⟩
-      · rintro ⟨ha, hr⟩
-        exact ⟨ha, fun h => (hfree _).mp h hr⟩
-    refine HeapGraph.ext_addr ?_ ?_ ?_
-    · ext a
-      exact (hcells a).trans HeapGraph.mem_reachableCells.symm
-    · intro a b
-      rw [pointsTo_reclaim_iff, HeapGraph.pointsTo_observable_iff, hcells, hcells]
-      constructor
-      · rintro ⟨ha, -, hab⟩
-        exact ⟨ha, hab⟩
-      · rintro ⟨ha, hab⟩
-        exact ⟨ha, ha.pointsTo hab, hab⟩
-    · intro a
-      rw [isRoot_reclaim_iff, HeapGraph.isRoot_observable_iff, hcells]
-      exact ⟨fun h => h.2, fun h => ⟨h.reachableAddr, h⟩⟩
+    reclaim H free = H.observable := by
+  have hcells : ∀ a, a ∈ (reclaim H free).cells ↔ H.ReachableAddr a := by
+    intro a
+    rw [mem_reclaim_cells]
+    constructor
+    · rintro ⟨ha, hna⟩
+      exact ⟨ha, not_not.mp fun h => hna ((hfree _).mpr h)⟩
+    · rintro ⟨ha, hr⟩
+      exact ⟨ha, fun h => (hfree _).mp h hr⟩
+  refine HeapGraph.ext_addr ?_ ?_ ?_
+  · ext a
+    exact (hcells a).trans HeapGraph.mem_reachableCells.symm
+  · intro a b
+    rw [pointsTo_reclaim_iff, HeapGraph.pointsTo_observable_iff, hcells, hcells]
+    constructor
+    · rintro ⟨ha, -, hab⟩
+      exact ⟨ha, hab⟩
+    · rintro ⟨ha, hab⟩
+      exact ⟨ha, ha.pointsTo hab, hab⟩
+  · intro a
+    rw [isRoot_reclaim_iff, HeapGraph.isRoot_observable_iff, hcells]
+    exact ⟨fun h => h.2, fun h => ⟨h.reachableAddr, h⟩⟩
 
 /-- **Reclaiming exactly the unreachable cells leaves the observable heap unchanged.** If the
 cells on `free` are exactly the cells of `H` that are not reachable, then `H` and the heap after
 reclaiming `free` are observationally equivalent and have the same observable heap. -/
 theorem obsEquiv_reclaim {Addr : Type*} {H : HeapGraph Addr}
     {free : List {a // a ∈ H.cells}} (hfree : ∀ v, v ∈ free ↔ ¬ H.Reachable v) :
-    H.ObsEquiv (reclaim H free) ∧ (reclaim H free).observable = H.observable :=
-  by
-    rw [reclaim_eq_observable hfree]
-    exact ⟨HeapGraph.obsEquiv_observable H, HeapGraph.observable_observable H⟩
+    H.ObsEquiv (reclaim H free) ∧ (reclaim H free).observable = H.observable := by
+  rw [reclaim_eq_observable hfree]
+  exact ⟨HeapGraph.obsEquiv_observable H, HeapGraph.observable_observable H⟩
 
 /-- **Correctness of mark-sweep collection.** On a fixed finite heap `H` with decidable address
-equality, root membership and pointer edges, let `order` list every allocated cell exactly once.
-Run the mark phase from the roots with a stack (`stack = true`) or a queue (`stack = false`)
-worklist, and then sweep the cells in the order of `order`. The mark phase ends within
-`H.cells.card` steps. The sweep then reclaims exactly the cells that are not reachable from a
-root, no cell remains marked, and the heap after reclaiming the free list is the observable heap
-of `H`: its reachable cells, the pointers among them and its roots. -/
+equality, root membership and pointer edges, let `order` and `sweepOrder` each list every
+allocated cell exactly once. Run the mark phase from the roots with a stack (`stack = true`) or a
+queue (`stack = false`) worklist that schedules cells by `order`, and then sweep the cells in the
+order of `sweepOrder`, which need not be `order`. The mark phase ends within `H.cells.card`
+steps. The sweep then reclaims exactly the cells that are not reachable from a root, no cell
+remains marked, and the heap after reclaiming the free list is the observable heap of `H`: its
+reachable cells, the pointers among them and its roots. -/
 theorem mark_sweep_correct {Addr : Type*} (H : HeapGraph Addr) [DecidableEq Addr]
     [DecidablePred (· ∈ H.roots)] [DecidableRel H.graph.Adj] (order : List {a // a ∈ H.cells})
-    (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool) :
+    (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool)
+    (sweepOrder : List {a // a ∈ H.cells}) (hSweep : ∀ v, v ∈ sweepOrder)
+    (hSweepNodup : sweepOrder.Nodup) :
     ∃ k ≤ H.cells.card,
       let s := (markStep H order stack)^[k] (markInitial H order)
-      let r := sweep order s.marked
+      let r := sweep sweepOrder s.marked
       s.work = [] ∧ (∀ v, v ∈ r.free ↔ ¬ H.Reachable v) ∧ r.marked = ∅ ∧
-        reclaim H r.free = H.observable :=
-  by
-    obtain ⟨k, hk, hwork, hmarks⟩ := mark_phase_correct H order hOrder hNodup stack
-    have hfree := fun v => (mem_sweep_free hOrder hNodup).trans (not_congr (hmarks v))
-    exact ⟨k, hk, hwork, hfree, sweep_marked_eq_empty hOrder _, reclaim_eq_observable hfree⟩
+        reclaim H r.free = H.observable := by
+  obtain ⟨k, hk, hwork, hmarks⟩ := mark_phase_correct H order hOrder hNodup stack
+  have hfree := fun v => (mem_sweep_free hSweep hSweepNodup).trans (not_congr (hmarks v))
+  exact ⟨k, hk, hwork, hfree, sweep_marked_eq_empty hSweep _, reclaim_eq_observable hfree⟩
 
 /-- **Collection without garbage.** If every cell of `H` is reachable, then the collection of
 `mark_sweep_correct` reclaims no cell and leaves `H` unchanged. -/
 theorem mark_sweep_of_forall_reachable {Addr : Type*} (H : HeapGraph Addr) [DecidableEq Addr]
     [DecidablePred (· ∈ H.roots)] [DecidableRel H.graph.Adj] (order : List {a // a ∈ H.cells})
     (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool)
-    (hall : ∀ v : {a // a ∈ H.cells}, H.Reachable v) :
+    (sweepOrder : List {a // a ∈ H.cells}) (hSweep : ∀ v, v ∈ sweepOrder)
+    (hSweepNodup : sweepOrder.Nodup) (hall : ∀ v : {a // a ∈ H.cells}, H.Reachable v) :
     ∃ k ≤ H.cells.card,
       let s := (markStep H order stack)^[k] (markInitial H order)
-      let r := sweep order s.marked
-      s.work = [] ∧ r.free = [] ∧ reclaim H r.free = H :=
-  by
-    obtain ⟨k, hk, hwork, hfree, -, hheap⟩ := mark_sweep_correct H order hOrder hNodup stack
-    exact ⟨k, hk, hwork, List.eq_nil_iff_forall_not_mem.mpr fun v hv => (hfree v).mp hv (hall v),
-      hheap.trans (HeapGraph.observable_eq_self_iff.mpr hall)⟩
+      let r := sweep sweepOrder s.marked
+      s.work = [] ∧ r.free = [] ∧ reclaim H r.free = H := by
+  obtain ⟨k, hk, hwork, hfree, -, hheap⟩ :=
+    mark_sweep_correct H order hOrder hNodup stack sweepOrder hSweep hSweepNodup
+  exact ⟨k, hk, hwork, List.eq_nil_iff_forall_not_mem.mpr fun v hv => (hfree v).mp hv (hall v),
+    hheap.trans (HeapGraph.observable_eq_self_iff.mpr hall)⟩
 
 /-- **Collection without roots.** If `H` has no roots, then the collection of
 `mark_sweep_correct` reclaims every cell and leaves a heap with no allocated addresses. -/
 theorem mark_sweep_of_roots_eq_empty {Addr : Type*} (H : HeapGraph Addr) [DecidableEq Addr]
     [DecidablePred (· ∈ H.roots)] [DecidableRel H.graph.Adj] (order : List {a // a ∈ H.cells})
-    (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool) (hroots : H.roots = ∅) :
+    (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool)
+    (sweepOrder : List {a // a ∈ H.cells}) (hSweep : ∀ v, v ∈ sweepOrder)
+    (hSweepNodup : sweepOrder.Nodup) (hroots : H.roots = ∅) :
     ∃ k ≤ H.cells.card,
       let s := (markStep H order stack)^[k] (markInitial H order)
-      let r := sweep order s.marked
-      s.work = [] ∧ (∀ v, v ∈ r.free) ∧ (reclaim H r.free).cells = ∅ :=
-  by
-    obtain ⟨k, hk, hwork, hfree, -, hheap⟩ := mark_sweep_correct H order hOrder hNodup stack
-    exact ⟨k, hk, hwork,
-      fun v => (hfree v).mpr (HeapGraph.not_reachable_of_roots_eq_empty hroots v),
-      (congrArg HeapGraph.cells hheap).trans
-        (HeapGraph.observable_cells_eq_empty_of_roots_eq_empty hroots)⟩
+      let r := sweep sweepOrder s.marked
+      s.work = [] ∧ (∀ v, v ∈ r.free) ∧ (reclaim H r.free).cells = ∅ := by
+  obtain ⟨k, hk, hwork, hfree, -, hheap⟩ :=
+    mark_sweep_correct H order hOrder hNodup stack sweepOrder hSweep hSweepNodup
+  exact ⟨k, hk, hwork,
+    fun v => (hfree v).mpr (HeapGraph.not_reachable_of_roots_eq_empty hroots v),
+    (congrArg HeapGraph.cells hheap).trans
+      (HeapGraph.observable_cells_eq_empty_of_roots_eq_empty hroots)⟩
 
 end Cslib.GarbageCollection
