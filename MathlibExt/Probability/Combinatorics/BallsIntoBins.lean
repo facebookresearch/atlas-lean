@@ -41,9 +41,14 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
   least `k` balls with probability at most `n (e / k) ^ k`.
 * `measureReal_exists_le_load_le_rpow`: for `n ≥ 3` and `c ≥ 0`, some bin receives at
   least `(c + 2) ln n / ln ln n` balls with probability at most `n ^ (-c)`.
+* `exists_eventually_measureReal_exists_le_load_le`: for every `c > 0` there is a constant `C`
+  such that, for all sufficiently large `n`, the probability that some bin receives at least
+  `C ln n / ln ln n` balls is at most `n ^ (-c)`.
+* `eventually_measureReal_lt_maxLoad_le_inv`: Mitzenmacher and Upfal, Lemma 5.1: the maximum load
+  exceeds `3 ln n / ln ln n` with probability at most `1 / n` for `n` sufficiently large;
+  `measureReal_lt_maxLoad_le_inv` holds for every `n ≥ 3`.
 
-The corollaries and the independence transfer complete the packet in later parts of this
-module.
+The independence transfer completes the packet in later parts of this module.
 
 ## References
 
@@ -500,5 +505,87 @@ theorem measureReal_exists_le_load_le_rpow {n : ℕ} (hn : 3 ≤ n) {c : ℝ} (h
           measureReal_mono hsub hfin
       _ ≤ (n : ℝ) * (exp 1 / (k : ℝ)) ^ k := measureReal_exists_le_load_le_exp n k
       _ ≤ (n : ℝ) ^ (-c) := rpow_key hn hc hkT
+
+/-- **Maximum load of balls into bins.** Throw `n` balls independently and uniformly at random
+into `n` bins. For every `c > 0` there is a constant `C` such that, for all sufficiently large `n`,
+the probability that some bin receives at least `C ln n / ln ln n` balls is at most `n ^ (-c)`. -/
+theorem exists_eventually_measureReal_exists_le_load_le {c : ℝ} (hc : 0 < c) :
+    ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, (uniformOn (Set.univ : Set (Fin n → Fin n))).real
+        {f | ∃ j, C * log n / log (log n) ≤ load f j} ≤ (n : ℝ) ^ (-c) := by
+  exact ⟨c + 2, eventually_atTop.mpr ⟨3, fun n hn =>
+    measureReal_exists_le_load_le_rpow hn hc.le⟩⟩
+
+/-- For `n ≥ 3` balls in `n` bins, the maximum load exceeds `3 ln n / ln ln n` with probability at
+most `1 / n`. -/
+theorem measureReal_lt_maxLoad_le_inv {n : ℕ} (hn : 3 ≤ n) :
+    (uniformOn (Set.univ : Set (Fin n → Fin n))).real
+        {f | 3 * log n / log (log n) < maxLoad f} ≤ 1 / n := by
+  set T : ℝ := 3 * log n / log (log n) with hT
+  set k : ℕ := ⌈T⌉₊ with hk
+  have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : 0 < n := by omega
+  have hnRpos : (0 : ℝ) < n := by exact_mod_cast hnpos
+  have hexp : exp 1 < (3 : ℝ) := Real.exp_one_lt_three
+  have hL1 : (1 : ℝ) < log n := by
+    have h : log (exp 1) < log (n : ℝ) :=
+      Real.log_lt_log (Real.exp_pos 1) (lt_of_lt_of_le hexp hnR)
+    rwa [Real.log_exp] at h
+  have hLnpos : (0 : ℝ) < log (n : ℝ) := by linarith
+  have hlpos : (0 : ℝ) < log (log n) := Real.log_pos hL1
+  have hTpos : (0 : ℝ) < T := by
+    rw [hT]
+    exact div_pos (mul_pos (by norm_num) hLnpos) hlpos
+  have hkpos : 0 < k := Nat.ceil_pos.mpr hTpos
+  have h12 : ((1 : ℝ) + 2) * log n / log (log n) = T := by
+    rw [hT, show ((1 : ℝ) + 2) = 3 by norm_num]
+  have hsub : {f : Fin n → Fin n | T < maxLoad f} ⊆
+      {f | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤ load f j} := by
+    intro f hf
+    have hkle : k ≤ maxLoad f := Nat.ceil_le.mpr (le_of_lt hf)
+    obtain ⟨j, hj⟩ := (le_maxLoad_iff hkpos f).mp hkle
+    have hTk : T ≤ (k : ℝ) := Nat.le_ceil T
+    refine ⟨j, ?_⟩
+    rw [h12]
+    exact le_trans hTk (Nat.cast_le.mpr hj)
+  have hsub2 : {f : Fin n → Fin n | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤
+      load f j} ⊆ {f | ∃ j, k ≤ load f j} := by
+    intro f hf
+    obtain ⟨j, hj⟩ := hf
+    refine ⟨j, Nat.ceil_le.mpr ?_⟩
+    rw [← h12]
+    exact hj
+  have hub := uniformOn_exists_le_load_le n n k
+  have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast ne_of_gt hnpos
+  have hnT : (n : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top n
+  have hpow0 : ((n : ℝ≥0∞) ^ k) ≠ 0 := pow_ne_zero _ hn0
+  have hcT : ((n.choose k : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+  have hdivT : ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k) ≠ ⊤ := by
+    rw [div_eq_mul_inv]
+    exact ENNReal.mul_ne_top hcT (ENNReal.inv_ne_top.mpr hpow0)
+  have hRT : ((n : ℝ≥0∞) * ((n.choose k : ℝ≥0∞) / (n : ℝ≥0∞) ^ k)) ≠ ⊤ :=
+    ENNReal.mul_ne_top hnT hdivT
+  have hfinK : (uniformOn (Set.univ : Set (Fin n → Fin n)))
+      {f | ∃ j, k ≤ load f j} ≠ ⊤ :=
+    ne_top_of_le_ne_top hRT hub
+  have hfin : (uniformOn (Set.univ : Set (Fin n → Fin n)))
+      {f | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤ load f j} ≠ ⊤ :=
+    ne_top_of_le_ne_top hfinK (measure_mono hsub2)
+  have hkey := measureReal_exists_le_load_le_rpow hn (c := (1 : ℝ)) zero_le_one
+  have hrpow : (n : ℝ) ^ (-1 : ℝ) = 1 / n := by
+    rw [Real.rpow_neg_one, one_div]
+  calc (uniformOn (Set.univ : Set (Fin n → Fin n))).real {f | T < maxLoad f}
+        ≤ (uniformOn (Set.univ : Set (Fin n → Fin n))).real
+          {f | ∃ j, ((1 : ℝ) + 2) * log n / log (log n) ≤ load f j} :=
+          measureReal_mono hsub hfin
+      _ ≤ (n : ℝ) ^ (-1 : ℝ) := hkey
+      _ = 1 / n := hrpow
+
+/-- **Mitzenmacher and Upfal, Lemma 5.1.** When `n` balls are thrown independently and uniformly at
+random into `n` bins, the probability that the maximum load is more than `3 ln n / ln ln n` is at
+most `1 / n` for `n` sufficiently large. -/
+theorem eventually_measureReal_lt_maxLoad_le_inv :
+    ∀ᶠ n : ℕ in atTop, (uniformOn (Set.univ : Set (Fin n → Fin n))).real
+        {f | 3 * log n / log (log n) < maxLoad f} ≤ 1 / n := by
+  exact eventually_atTop.mpr ⟨3, fun n hn => measureReal_lt_maxLoad_le_inv hn⟩
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
