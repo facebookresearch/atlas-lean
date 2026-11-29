@@ -26,29 +26,41 @@ example (x : ℝ) (hx : Real.sin x ≠ 0) :
     iteratedDeriv_zero, cotangentPowerCoeff_one_one] at h
   linear_combination h
 
--- At `r = 2` the identity recovers `(i cot x)^2 = -cot x ^ 2`, using `c_{2,1} = 0`,
--- `c_{2,2} = -1` and the derivative of `cot`.
+-- At `r = 2` the identity reads `(i cot x)^2 = 1 + cot' x`: the even constant term is `1` and
+-- the coefficient row is `(c_{2,1}, c_{2,2}) = (0, -1)`.
 example (x : ℝ) (hx : Real.sin x ≠ 0) :
-    (Complex.I * (Real.cot x : ℂ)) ^ 2 = -((Real.cot x : ℂ)) ^ 2 := by
-  have hderiv : iteratedDeriv 1 Real.cot x = -(1 + Real.cot x ^ 2) := by
-    rw [iteratedDeriv_succ, iteratedDeriv_zero]
-    have h : HasDerivAt Real.cot (-(1 + Real.cot x ^ 2)) x := by
-      rw [show Real.cot = fun y => Real.cos y / Real.sin y from
-        funext Real.cot_eq_cos_div_sin]
-      convert (Real.hasDerivAt_cos x).div (Real.hasDerivAt_sin x) hx using 1
-      field_simp
-      ring
-    exact h.deriv
+    (Complex.I * (Real.cot x : ℂ)) ^ 2 = 1 + ((deriv Real.cot x : ℝ) : ℂ) := by
   have hc21 : cotangentPowerCoeff 2 1 = 0 :=
     cotangentPowerCoeff_eq_zero_of_mod_two_ne (by decide) (by decide) (by decide)
   have hc22 : cotangentPowerCoeff 2 2 = -1 := cotangentPowerCoeff_two_two
-  have hI : (Complex.I)^2 = -1 := by rw [pow_two, Complex.I_mul_I]
   have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 2 (by decide) x hx
-  rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by decide : (1:ℕ) ≠ 2),
+  rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2),
     show (1 : ℕ) - 1 = 0 by decide, show (2 : ℕ) - 1 = 1 by decide,
-    iteratedDeriv_zero, hderiv, hc21, hc22] at h
+    iteratedDeriv_zero, iteratedDeriv_one, hc21, hc22] at h
   push_cast at h ⊢
-  rw [hI] at h
-  linear_combination h
+  linear_combination h - ((deriv Real.cot x : ℝ) : ℂ) * Complex.I_sq
+
+-- At `r = 3` the identity reads `(i cot x)^3 = i cot x - (i / 2) cot'' x`: the odd constant term
+-- is `0` and the coefficient row is `(c_{3,1}, c_{3,2}, c_{3,3}) = (1, 0, 1/2)`.
+example (x : ℝ) (hx : Real.sin x ≠ 0) :
+    (Complex.I * (Real.cot x : ℂ)) ^ 3 =
+      Complex.I * (Real.cot x : ℂ) - Complex.I / 2 * ((deriv (deriv Real.cot) x : ℝ) : ℂ) := by
+  have hc31 : cotangentPowerCoeff 3 1 = 1 := by
+    rw [cotangentPowerCoeff, show Finset.Icc 1 3 = {1, 2, 3} by decide]
+    simp [Finset.sum_insert, Nat.stirlingFirst, Nat.choose]
+    norm_num
+  have hc32 : cotangentPowerCoeff 3 2 = 0 :=
+    cotangentPowerCoeff_eq_zero_of_mod_two_ne (by decide) (by decide) (by decide)
+  have hc33 : cotangentPowerCoeff 3 3 = 1 / 2 := by
+    simp [cotangentPowerCoeff, Nat.stirlingFirst]
+  have hd2 : iteratedDeriv 2 Real.cot x = deriv (deriv Real.cot) x := by
+    rw [iteratedDeriv_succ, iteratedDeriv_one]
+  have h := I_mul_cot_pow_eq_sum_iteratedDeriv_cot 3 (by decide) x hx
+  rw [show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.sum_insert (by decide),
+    Finset.sum_pair (by decide : (2 : ℕ) ≠ 3),
+    show (1 : ℕ) - 1 = 0 by decide, show (2 : ℕ) - 1 = 1 by decide,
+    show (3 : ℕ) - 1 = 2 by decide, iteratedDeriv_zero, hd2, hc31, hc32, hc33] at h
+  push_cast at h ⊢
+  linear_combination h + Complex.I * ((deriv (deriv Real.cot) x : ℝ) : ℂ) / 2 * Complex.I_sq
 
 end MathlibExtTest.NumberTheory.CotangentPowerSumsIMulCotPowEqSumIteratedDerivCot
