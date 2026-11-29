@@ -40,8 +40,9 @@ Proof:
 * hence `log C_r(n) = log c'_r + coloredModel r n + O(e^{−c√n})` (`log_cnt_bound`), and
   `e^{−c√n} = o(n^{(1/2 − 2)d/2})` (`exp_neg_sqrt_isLittleO`);
 * `ColoredPartitionsJensen.eventually_card_roots_of_coloredModel`: the model is in the smooth class
-  `S_{1/2}` and strictly concave, so forward differences give the log-ratio expansion of Griffin,
-  Ono, Rolen and Zagier, and `eventually_jensen_hyperbolic_of_log_ratio_expansion` concludes.
+  `S_{1/2}` and eventually strictly concave on the half-line used by the expansion, so forward
+  differences give the log-ratio expansion of Griffin, Ono, Rolen and Zagier, and
+  `eventually_jensen_hyperbolic_of_log_ratio_expansion` concludes.
 -/
 
 open Filter Asymptotics Polynomial Topology

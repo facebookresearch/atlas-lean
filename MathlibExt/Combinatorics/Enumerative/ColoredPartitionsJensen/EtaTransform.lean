@@ -45,7 +45,8 @@ open scoped Real
 /-- Euler's product `∏_{n ≥ 1} (1 − q^n)`. -/
 def eulerP (q : ℂ) : ℂ := ∏' n : ℕ, (1 - q ^ (n + 1))
 
-/-- The partition generating function `∏_{n ≥ 1} (1 − q^n)⁻¹ = 1 / eulerP q`. -/
+/-- The reciprocal Euler product `(eulerP q)⁻¹`; for `‖q‖ < 1`, this is the convergent partition
+generating function `∏_{n ≥ 1} (1 − q^n)⁻¹`. -/
 def partGen (q : ℂ) : ℂ := (eulerP q)⁻¹
 
 lemma summable_norm_pow_succ {q : ℂ} (hq : ‖q‖ < 1) : Summable fun n : ℕ ↦ ‖-q ^ (n + 1)‖ := by
