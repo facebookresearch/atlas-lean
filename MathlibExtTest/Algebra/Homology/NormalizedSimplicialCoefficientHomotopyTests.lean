@@ -49,11 +49,13 @@ private abbrev Interval : SSet.{0} := Δ[1]
 private abbrev X : SimplicialObject C := Point ⋙ F
 private abbrev Y : SimplicialObject C := Interval ⋙ F
 
-private def leftEndpoint : Point ⟶ Interval := SSet.ι₀ ≫ SSet.snd Point Interval
-private def rightEndpoint : Point ⟶ Interval := SSet.ι₁ ≫ SSet.snd Point Interval
+private def leftEndpoint : Point ⟶ Interval :=
+  SSet.ι₀ ≫ CartesianMonoidalCategory.snd Point Interval
+private def rightEndpoint : Point ⟶ Interval :=
+  SSet.ι₁ ≫ CartesianMonoidalCategory.snd Point Interval
 
 private def intervalHomotopy : SSet.Homotopy leftEndpoint rightEndpoint where
-  h := SSet.snd Point Interval
+  h := CartesianMonoidalCategory.snd Point Interval
   h₀ := rfl
   h₁ := rfl
   rel := by
@@ -109,11 +111,14 @@ example : ((Functor.whiskerRight leftEndpoint F).app (op ⦋0⦌)).hom rawPoint 
   rw [prism_raw, edge_face_zero] at hg
   exact ⟨hf.symm, hg.symm⟩
 
-private abbrev moore (W : SimplicialObject (ModuleCat.{v} ℤ)) :=
+private abbrev moore (W : SimplicialObject (ModuleCat.{v} ℤ)) :
+    ChainComplex (ModuleCat.{v} ℤ) ℕ :=
   (normalizedMooreComplex (ModuleCat.{v} ℤ)).obj W
-private abbrev inclusion (W : SimplicialObject (ModuleCat.{v} ℤ)) (n : ℕ) :=
+private abbrev inclusion (W : SimplicialObject (ModuleCat.{v} ℤ)) (n : ℕ) :
+    (moore W).X n ⟶ W.obj (op ⦋n⦌) :=
   (inclusionOfMooreComplexMap W).f n
-private abbrev projection (W : SimplicialObject (ModuleCat.{v} ℤ)) (n : ℕ) :=
+private abbrev projection (W : SimplicialObject (ModuleCat.{v} ℤ)) (n : ℕ) :
+    W.obj (op ⦋n⦌) ⟶ (moore W).X n :=
   (DoldKan.PInftyToNormalizedMooreComplex W).f n
 
 private lemma projection_inclusion (W : SimplicialObject (ModuleCat.{v} ℤ)) (n : ℕ) :
@@ -133,17 +138,23 @@ private lemma projection_one (W : SimplicialObject (ModuleCat.{v} ℤ)) :
     intro j hj
     omega
   have hh := hv.comp_Hσ_eq (a := 0) rfl
-  have hh' : (DoldKan.Hσ (X := W) 0).f 1 =
+  change (𝟙 (W.obj (op ⦋1⦌))) ≫
+      (show W.obj (op ⦋1⦌) ⟶ W.obj (op ⦋1⦌) from (DoldKan.Hσ (X := W) 0).f 1) =
+    -𝟙 (W.obj (op ⦋1⦌)) ≫ W.δ (1 : Fin 2) ≫ W.σ (0 : Fin 1) at hh
+  have hh' : (show W.obj (op ⦋1⦌) ⟶ W.obj (op ⦋1⦌) from (DoldKan.Hσ (X := W) 0).f 1) =
       -(W.δ (1 : Fin 2) ≫ W.σ (0 : Fin 1)) := by
     simpa only [Category.id_comp, Preadditive.neg_comp] using hh
-  rw [projection_inclusion, DoldKan.PInfty_f, DoldKan.P_succ, DoldKan.P_zero]
-  simp only [Category.id_comp, HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
-    hh', sub_eq_add_neg]
+  have hp := projection_inclusion W 1
+  rw [DoldKan.PInfty_f, DoldKan.P_succ, DoldKan.P_zero] at hp
+  change projection W 1 ≫ inclusion W 1 = 𝟙 (W.obj (op ⦋1⦌)) +
+    (show W.obj (op ⦋1⦌) ⟶ W.obj (op ⦋1⦌) from (DoldKan.Hσ (X := W) 0).f 1) at hp
+  exact hp.trans ((congrArg (fun z => 𝟙 (W.obj (op ⦋1⦌)) + z) hh').trans
+    ((sub_eq_add_neg _ _).symm))
 
 private abbrev tensor (M : ModuleCat.{v} ℤ) : C ⥤ ModuleCat.{v} ℤ :=
   (ModuleCat.tensorBifunctorAt.{0, v, 0} ℤ).obj M
-private abbrev TX (M : ModuleCat.{v} ℤ) := X ⋙ tensor M
-private abbrev TY (M : ModuleCat.{v} ℤ) := Y ⋙ tensor M
+private abbrev TX (M : ModuleCat.{v} ℤ) : SimplicialObject (ModuleCat.{v} ℤ) := X ⋙ tensor M
+private abbrev TY (M : ModuleCat.{v} ℤ) : SimplicialObject (ModuleCat.{v} ℤ) := Y ⋙ tensor M
 private abbrev HM (M : ModuleCat.{v} ℤ) := H.whiskerRight (tensor M)
 private abbrev unit (M : ModuleCat.{v} ℤ) (m : M) : (moore (TX M)).X 0 :=
   (projection (TX M) 0).hom (m ⊗ₜ[ℤ] rawPoint)
@@ -173,25 +184,47 @@ private lemma edge_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
       ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply]
   exact h.trans (congrArg (fun z => m ⊗ₜ[ℤ] rawEdge - z) ht)
 
+private lemma normalized_at_projection
+    {W V : SimplicialObject (ModuleCat.{v} ℤ)} {f g : W ⟶ V}
+    (J : SimplicialObject.Homotopy f g) (a : W.obj (op ⦋0⦌)) (b : V.obj (op ⦋1⦌))
+    (hab : (J.h (0 : Fin 1)).hom a = b) :
+    (J.toNormalizedChainHomotopy.hom 0 1).hom ((projection W 0).hom a) =
+      -(projection V 1).hom b := by
+  have ha : (show W.obj (op ⦋0⦌) ⟶ V.obj (op ⦋1⦌) from
+      J.toChainHomotopy.hom 0 1) = -J.h (0 : Fin 1) := by
+    dsimp only [SimplicialObject.Homotopy.toChainHomotopy]
+    exact (SimplicialObject.Homotopy.ToChainHomotopy.hom_eq J 0).trans
+      (by simp only [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_zsmul])
+  have hi : (inclusion W 0).hom ((projection W 0).hom a) = a :=
+    congrArg (fun z => z.hom a) (projection_zero W)
+  have hh := congrArg (fun z => z.hom ((projection W 0).hom a))
+    (SimplicialObject.Homotopy.toNormalizedChainHomotopy_hom J 0 1)
+  change (J.toNormalizedChainHomotopy.hom 0 1).hom ((projection W 0).hom a) =
+    (projection V 1).hom ((J.toChainHomotopy.hom 0 1).hom
+      ((inclusion W 0).hom ((projection W 0).hom a))) at hh
+  have hv : (J.toChainHomotopy.hom 0 1).hom a = -b :=
+    (congrArg (fun z => z.hom a) ha).trans (congrArg Neg.neg hab)
+  exact hh.trans ((congrArg (projection V 1).hom
+    ((congrArg (J.toChainHomotopy.hom 0 1).hom hi).trans hv)).trans
+      ((projection V 1).hom.map_neg b))
+
 private lemma normalized_prism (M : ModuleCat.{v} ℤ) (m : M) :
     ((HM M).toNormalizedChainHomotopy.hom 0 1).hom (unit M m) = -edge M m := by
-  have ha : (HM M).toChainHomotopy.hom 0 1 = -(HM M).h (0 : Fin 1) := by
-    rw [SimplicialObject.Homotopy.ToChainHomotopy.hom_eq]
-    simp only [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_smul]
   have hp : ((HM M).h (0 : Fin 1)).hom (m ⊗ₜ[ℤ] rawPoint) = m ⊗ₜ[ℤ] rawEdge := by
     change (ModuleCat.tensorHomAt ℤ (𝟙 M) (H.h (0 : Fin 1))).hom
       (m ⊗ₜ[ℤ] rawPoint) = _
     rw [ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply, prism_raw]
-  rw [SimplicialObject.Homotopy.toNormalizedChainHomotopy_hom, ha]
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
-    LinearMap.neg_apply, unit_inclusion, hp, map_neg]
+  exact normalized_at_projection (HM M) (m ⊗ₜ[ℤ] rawPoint) (m ⊗ₜ[ℤ] rawEdge) hp
 
 private def edgeCoordinate : Y.obj (op ⦋1⦌) ⟶ Z :=
   ModuleCat.freeDesc (R := ℤ) (↾fun s => if s = edgeSimplex then (1 : ℤ) else 0)
 
 private lemma coordinate_edge : edgeCoordinate.hom rawEdge = 1 := by
-  rw [ModuleCat.freeDesc_apply]
-  simp only [if_pos rfl]
+  have h : edgeCoordinate.hom rawEdge =
+      (if edgeSimplex = edgeSimplex then (1 : ℤ) else 0) :=
+    ModuleCat.freeDesc_apply (R := ℤ) (X := Interval.obj (op ⦋1⦌)) (M := Z)
+      (↾fun s => if s = edgeSimplex then (1 : ℤ) else 0) edgeSimplex
+  exact h.trans (if_pos rfl)
 
 private lemma coordinate_degenerate : edgeCoordinate.hom rawDegenerate = 0 := by
   have hd : Interval.σ (0 : Fin 1) firstVertex =
@@ -202,10 +235,14 @@ private lemma coordinate_degenerate : edgeCoordinate.hom rawDegenerate = 0 := by
     have h' := congrArg (fun s : Interval.obj (op ⦋1⦌) => s (1 : Fin 2)) (hd.symm.trans h)
     change (0 : Fin 2) = 1 at h'
     norm_num at h'
-  change edgeCoordinate.hom ((F.map (Interval.σ (0 : Fin 1))).hom
-    (ModuleCat.freeMk (R := ℤ) firstVertex)) = _
-  rw [ModuleCat.free_map_apply, ModuleCat.freeDesc_apply]
-  exact if_neg hn
+  have hm := ModuleCat.free_map_apply (R := ℤ) (Interval.σ (0 : Fin 1)) firstVertex
+  have hc : edgeCoordinate.hom
+      (ModuleCat.freeMk (R := ℤ) (Interval.σ (0 : Fin 1) firstVertex)) =
+      (if Interval.σ (0 : Fin 1) firstVertex = edgeSimplex then (1 : ℤ) else 0) :=
+    ModuleCat.freeDesc_apply (R := ℤ) (X := Interval.obj (op ⦋1⦌)) (M := Z)
+      (↾fun s => if s = edgeSimplex then (1 : ℤ) else 0)
+      (Interval.σ (0 : Fin 1) firstVertex)
+  exact (congrArg edgeCoordinate.hom hm).trans (hc.trans (if_neg hn))
 
 private def readRaw : (TY Z).obj (op ⦋1⦌) →ₗ[ℤ] ℤ :=
   edgeCoordinate.hom.comp (TensorProduct.lid ℤ (Y.obj (op ⦋1⦌))).toLinearMap
@@ -215,8 +252,8 @@ private def readMoore : (moore (TY Z)).X 1 →ₗ[ℤ] ℤ :=
 private lemma edge_value : readMoore (edge Z 1) = 1 := by
   change readRaw ((inclusion (TY Z) 1).hom (edge Z 1)) = _
   rw [edge_inclusion, map_sub]
-  change edgeCoordinate.hom ((TensorProduct.lid ℤ _)(1 ⊗ₜ[ℤ] rawEdge)) -
-    edgeCoordinate.hom ((TensorProduct.lid ℤ _)(1 ⊗ₜ[ℤ] rawDegenerate)) = _
+  change edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawEdge)) -
+    edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawDegenerate)) = _
   rw [TensorProduct.lid_tmul, TensorProduct.lid_tmul, one_smul, one_smul,
     coordinate_edge, coordinate_degenerate, sub_zero]
 
@@ -235,22 +272,15 @@ example : ((moore (TY Z)).d 1 0).hom (edge Z 1) =
       ModuleCat.id_apply, edge_face_zero, edge_face_one]
   have hc := congrArg (fun f => f.hom ((1 : ℤ) ⊗ₜ[ℤ] rawEdge))
     ((DoldKan.PInftyToNormalizedMooreComplex (TY Z)).comm 1 0)
-  change (projection (TY Z) 0).hom
-      ((((alternatingFaceMapComplex C).obj (TY Z)).d 1 0).hom (1 ⊗ₜ[ℤ] rawEdge)) =
-    ((moore (TY Z)).d 1 0).hom (edge Z 1) at hc
-  exact hc.symm.trans ((congrArg (projection (TY Z) 0).hom hv).trans
+  change ((moore (TY Z)).d 1 0).hom (edge Z 1) =
+    (projection (TY Z) 0).hom
+      ((((alternatingFaceMapComplex C).obj (TY Z)).d 1 0).hom (1 ⊗ₜ[ℤ] rawEdge)) at hc
+  exact hc.trans ((congrArg (projection (TY Z) 0).hom hv).trans
     ((projection (TY Z) 0).hom.map_sub _ _))
 
 example : ((H.toNormalizedChainHomotopy).hom 0 1).hom
-    ((projection X 0).hom rawPoint) = -(projection Y 1).hom rawEdge := by
-  have hi := congrArg (fun f => f.hom rawPoint) (projection_zero X)
-  change (inclusion X 0).hom ((projection X 0).hom rawPoint) = rawPoint at hi
-  have ha : H.toChainHomotopy.hom 0 1 = -H.h (0 : Fin 1) := by
-    rw [SimplicialObject.Homotopy.ToChainHomotopy.hom_eq]
-    simp only [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_smul]
-  rw [SimplicialObject.Homotopy.toNormalizedChainHomotopy_hom, ha]
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
-    LinearMap.neg_apply, hi, prism_raw, map_neg]
+    ((projection X 0).hom rawPoint) = -(projection Y 1).hom rawEdge :=
+  normalized_at_projection H rawPoint rawEdge prism_raw
 
 example : readMoore (((HM Z).toNormalizedChainHomotopy.hom 0 1).hom (unit Z 1)) = -1 := by
   rw [normalized_prism, map_neg, edge_value]
@@ -291,7 +321,18 @@ private lemma lifted_projection (W : SimplicialObject C) (n : ℕ) :
     _ = (s.app (op ⦋n⦌) ≫
         (U.map (projection (W ⋙ tensor Z) n) ≫ e.hom.f n)) ≫ e.inv.f n :=
       congrArg (fun z => (s.app (op ⦋n⦌) ≫ z) ≫ e.inv.f n) he.symm
-    _ = _ := by simp only [Category.assoc, hei, Category.comp_id]
+    _ = s.app (op ⦋n⦌) ≫
+        ((U.map (projection (W ⋙ tensor Z) n) ≫ e.hom.f n) ≫ e.inv.f n) :=
+      Category.assoc (s.app (op ⦋n⦌))
+        (U.map (projection (W ⋙ tensor Z) n) ≫ e.hom.f n) (e.inv.f n)
+    _ = s.app (op ⦋n⦌) ≫
+        (U.map (projection (W ⋙ tensor Z) n) ≫ (e.hom.f n ≫ e.inv.f n)) :=
+      congrArg (fun z => s.app (op ⦋n⦌) ≫ z)
+        (Category.assoc (U.map (projection (W ⋙ tensor Z) n)) (e.hom.f n) (e.inv.f n))
+    _ = s.app (op ⦋n⦌) ≫ (U.map (projection (W ⋙ tensor Z) n) ≫ 𝟙 _) :=
+      congrArg (fun z => s.app (op ⦋n⦌) ≫ (U.map (projection (W ⋙ tensor Z) n) ≫ z)) hei
+    _ = _ := congrArg (fun z => s.app (op ⦋n⦌) ≫ z)
+      (Category.comp_id (U.map (projection (W ⋙ tensor Z) n)))
 
 private abbrev EX :=
   ModuleCat.SimplicialCoefficientLift.normalizedIso.{0, 0, 0, 1} ℤ Z X
@@ -325,9 +366,17 @@ private lemma lifted_homotopy_value :
     ULift.up (((HM Z).toNormalizedChainHomotopy.hom 0 1).hom (unit Z 1)) at h
   exact h.trans (congrArg ULift.up (normalized_prism Z 1))
 
-private def readLifted : (moore (TY LZ)).X 1 →ₗ[ℤ] ℤ :=
-  readMoore.comp ((ULift.moduleEquiv : ULift.{1} ((moore (TY Z)).X 1) ≃ₗ[ℤ]
-    (moore (TY Z)).X 1).toLinearMap.comp (EY.hom.f 1).hom)
+private def readLifted : (moore (TY LZ)).X 1 →+ ℤ where
+  toFun z := readMoore (((EY.hom.f 1).hom z).down)
+  map_zero' := by
+    have h := congrArg (fun z : U.obj ((moore (TY Z)).X 1) => readMoore z.down)
+      (EY.hom.f 1).hom.map_zero
+    exact h.trans readMoore.map_zero
+  map_add' z w := by
+    have h := congrArg (fun z : U.obj ((moore (TY Z)).X 1) => readMoore z.down)
+      ((EY.hom.f 1).hom.map_add z w)
+    exact h.trans
+      (readMoore.map_add (((EY.hom.f 1).hom z).down) (((EY.hom.f 1).hom w).down))
 
 private lemma lifted_value :
     readLifted (((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom (unit LZ (ULift.up 1))) =
@@ -344,20 +393,23 @@ example : (EY.hom.f 1).hom
 private def doubleLift : ℤ →ₗ[ℤ] ULift.{1} ℤ :=
   (ULift.moduleEquiv : ULift.{1} ℤ ≃ₗ[ℤ] ℤ).symm.toLinearMap.comp
     ((2 : ℤ) • LinearMap.id)
-private def doubleCoefficient : LZ ⟶ LZ :=
-  ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : LZ →ₗ[ℤ] LZ))
+private def doubleCoefficient : LZ ⟶ LZ := 𝟙 LZ + 𝟙 LZ
 private abbrev coefficient (W : SimplicialObject C) :=
   ((ModuleCat.SimplicialCoefficientFamilies.normalized.{0, 0, 1} ℤ).obj W).map
     doubleCoefficient
 
 example (x : ℤ) : doubleCoefficient.hom (ULift.up x) = doubleLift x ∧
     doubleLift x = ULift.up (2 * x) := by
-  refine ⟨rfl, ?_⟩
-  change ULift.up ((2 : ℤ) • x) = ULift.up (2 * x)
-  rw [smul_eq_mul]
+  have hx : doubleLift x = ULift.up (2 * x) := by
+    change ULift.up ((2 : ℤ) • x) = ULift.up (2 * x)
+    rw [smul_eq_mul]
+  refine ⟨?_, hx⟩
+  change ULift.up (x + x) = doubleLift x
+  exact (congrArg ULift.up (two_mul x).symm).trans hx.symm
 
 private lemma coefficient_unit :
-    ((coefficient X).f 0).hom (unit LZ (ULift.up 1)) = (2 : ℤ) • unit LZ (ULift.up 1) := by
+    ((coefficient X).f 0).hom (unit LZ (ULift.up 1)) =
+      unit LZ (ULift.up 1) + unit LZ (ULift.up 1) := by
   let t := Functor.whiskerLeft X
     ((ModuleCat.tensorBifunctorAt.{0, 1, 0} ℤ).map doubleCoefficient)
   have h := congrArg (fun f => f.hom ((ULift.up (1 : ℤ)) ⊗ₜ[ℤ] rawPoint))
@@ -368,12 +420,27 @@ private lemma coefficient_unit :
     ((coefficient X).f 0).hom (unit LZ (ULift.up 1)) at h
   have hr : (ModuleCat.tensorHomAt ℤ doubleCoefficient (𝟙 (X.obj (op ⦋0⦌)))).hom
       ((ULift.up (1 : ℤ)) ⊗ₜ[ℤ] rawPoint) =
-      (2 : ℤ) • ((ULift.up (1 : ℤ)) ⊗ₜ[ℤ] rawPoint) := by
-    rw [ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply]
-    change ((2 : ℤ) • (ULift.up (1 : ℤ))) ⊗ₜ[ℤ] rawPoint = _
-    exact (TensorProduct.smul_tmul' _ _ _).symm
+      ((ULift.up (1 : ℤ)) ⊗ₜ[ℤ] rawPoint) +
+        ((ULift.up (1 : ℤ)) ⊗ₜ[ℤ] rawPoint) := by
+    have hm := ModuleCat.tensorHomAt_tmul (R := ℤ) doubleCoefficient
+      (𝟙 (X.obj (op ⦋0⦌))) (ULift.up (1 : ℤ)) rawPoint
+    have hc : doubleCoefficient.hom (ULift.up (1 : ℤ)) =
+        (ULift.up (1 : ℤ)) + (ULift.up (1 : ℤ)) := rfl
+    rw [hc, ModuleCat.id_apply] at hm
+    exact hm.trans (TensorProduct.add_tmul _ _ _)
   exact h.symm.trans ((congrArg (projection (TX LZ) 0).hom hr).trans
-    ((projection (TX LZ) 0).hom.map_smul _ _))
+    ((projection (TX LZ) 0).hom.map_add _ _))
+
+private lemma doubled_homotopy_value :
+    readLifted (((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom
+      (unit LZ (ULift.up 1) + unit LZ (ULift.up 1))) = -2 := by
+  let a := ((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom (unit LZ (ULift.up 1))
+  have h := ((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom.map_add
+    (unit LZ (ULift.up 1)) (unit LZ (ULift.up 1))
+  have hv : readLifted a = -1 := lifted_value
+  exact (congrArg readLifted h).trans
+    ((readLifted.map_add a a).trans
+      ((congrArg₂ (fun x y : ℤ => x + y) hv hv).trans (by norm_num)))
 
 example : (HM LZ).toNormalizedChainHomotopy.hom 0 1 ≫ (coefficient Y).f 1 =
     (coefficient X).f 0 ≫ (HM LZ).toNormalizedChainHomotopy.hom 0 1 :=
@@ -389,13 +456,13 @@ example : readLifted (((coefficient Y).f 1).hom
       (((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom (unit LZ (ULift.up 1))) =
     ((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom
       (((coefficient X).f 0).hom (unit LZ (ULift.up 1))) at h
-  rw [h, coefficient_unit, map_smul, map_smul, lifted_value]
-  norm_num
+  rw [h, coefficient_unit]
+  exact doubled_homotopy_value
 
 example : readLifted (((HM LZ).toNormalizedChainHomotopy.hom 0 1).hom
     (((coefficient X).f 0).hom (unit LZ (ULift.up 1)))) = -2 := by
-  rw [coefficient_unit, map_smul, map_smul, lifted_value]
-  norm_num
+  rw [coefficient_unit]
+  exact doubled_homotopy_value
 
 end MathlibExtTest.Algebra.Homology.NormalizedSimplicialCoefficientHomotopyTests
 
