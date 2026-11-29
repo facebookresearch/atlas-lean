@@ -23,3 +23,4 @@ If $r_p = 0$ then $n_2\cos\theta_1 = n_1\cos\theta_2$; dividing Snell's law by t
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 33-2 and 33-6: [Chapter 33](https://www.feynmanlectures.caltech.edu/I_33.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. II, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 33-4, Eqs. (33.51), (33.53) and (33.55) (the reflection amplitudes for general real indices $n_1$, $n_2$, in terms of $k_x = \omega n_1\cos\theta_1/c$ and $k_x'' = \omega n_2\cos\theta_2/c$): [Chapter 33](https://www.feynmanlectures.caltech.edu/II_33.html).

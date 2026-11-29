@@ -14,7 +14,7 @@ The same formula on $\mathbb{R}_t \times (0, 2M)_r \times S^2$ defines the inter
 2. The Kretschmann scalar is $R_{abcd} R^{abcd} = 48 M^2 / r^6$; it stays bounded as $r \to 2M$ and is unbounded as $r \to 0$.
 3. $\partial_t$ is a Killing field, timelike for $r > 2M$, and the rotations of $S^2$ act by isometries.
 4. The area of the sphere $\{t = t_0, r = r_0\}$ is $4\pi r_0^2$, and as $r_0 \downarrow 2M$ it tends to the *horizon area* $A = 16\pi M^2$.
-5. For large $r$, $g_{tt} = -(1 + 2\Phi)$ with $\Phi = -M/r$, the Newtonian potential of a point mass $M$.
+5. $g_{tt} = -(1 + 2\Phi)$ with $\Phi = -M/r$, the Newtonian potential of a point mass $M$.
 
 In SI units $2M$ stands for $r_s = 2GM/c^2$ and $A = 16\pi G^2 M^2 / c^4$. The coordinate singularity at $r = 2M$ is removed by [Kruskal–Szekeres coordinates](kruskal-szekeres-coordinates.md); the curvature singularity at $r = 0$ is not.
 

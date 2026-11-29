@@ -10,7 +10,7 @@ $$
 
 1. $\mathcal{M}$ is symmetric in $(m_1, m_2)$ and positively homogeneous of degree one: $\mathcal{M}(\lambda m_1, \lambda m_2) = \lambda\, \mathcal{M}(m_1, m_2)$ for $\lambda > 0$.
 2. $0 < \eta \le \tfrac14$, with equality exactly when $m_1 = m_2$. Hence $\mathcal{M} \le 4^{-3/5} M \approx 0.435\, M$, with equality exactly for equal masses.
-3. For fixed $\mathcal{M}$ and $\eta \in (0, \tfrac14]$ the masses are recovered as $M = \eta^{-3/5}\mathcal{M}$ and $m_{1,2} = \tfrac12 M\big(1 \pm \sqrt{1 - 4\eta}\big)$; the chirp mass alone does not determine the pair.
+3. For fixed $\mathcal{M}$ and $\eta \in (0, \tfrac14]$ the masses, labelled so that $m_1 \ge m_2$, are recovered as $M = \eta^{-3/5}\mathcal{M}$ and $m_{1,2} = \tfrac12 M\big(1 \pm \sqrt{1 - 4\eta}\big)$; the chirp mass alone does not determine the pair.
 4. $\mathcal{M}^{10/3} = \mu^2 M^{4/3}$, the combination that appears in the quadrupole luminosity of a circular binary.
 
 For a source at cosmological redshift $z$, the masses inferred from the waveform are the *detector-frame* masses $(1+z)\, m_j$, and the detector-frame chirp mass is $(1+z)\mathcal{M}$, by part 1.

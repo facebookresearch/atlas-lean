@@ -6,7 +6,6 @@ The Schwarzschild black hole: its geometry, light orbits and horizon structure, 
 - [Photon sphere of a Schwarzschild black hole](photon-sphere-of-a-schwarzschild-black-hole.md)
 - [Rindler limit near the Schwarzschild horizon](rindler-limit-near-the-schwarzschild-horizon.md)
 - [Kruskal–Szekeres coordinates](kruskal-szekeres-coordinates.md)
-- [Euclidean regularity at a non-extremal horizon](euclidean-regularity-at-a-nonextremal-horizon.md)
 - [Regularity of the Euclidean Schwarzschild metric fixes its period](euclidean-schwarzschild-periodicity.md)
 - [Bekenstein–Hawking entropy and the first law of black-hole mechanics](bekenstein-hawking-entropy-and-the-first-law.md)
 - [Evaporation lifetime of a Schwarzschild black hole](evaporation-lifetime-of-a-black-hole.md)

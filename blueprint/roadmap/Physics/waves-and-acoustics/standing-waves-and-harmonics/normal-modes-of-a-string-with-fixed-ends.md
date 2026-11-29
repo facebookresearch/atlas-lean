@@ -18,8 +18,6 @@ Let $c,L>0$ and $\omega_n = n\pi c/L$.
 
     is a $C^2$ solution on $[0,L]\times\mathbb R$ with fixed ends and initial data $f$, $g$: a sum of two waves travelling in opposite directions, reflected at each end with a change of sign.
 
-**Scope.** This page does not state that every solution is the full sine series $\sum_{n\ge1}$ of the same form, nor its convergence, uniqueness among $C^2$ solutions, or the conservation of energy; those claims are held back until a source stating them with their regularity hypotheses is cited.
-
 ## Depends on
 
 None.
@@ -30,7 +28,7 @@ None.
 
 ## Expansion
 
-Part 1: separation gives $X''/X = T''/(c^2T)$, a constant, and the boundary conditions leave the Dirichlet eigenfunctions $\sin(n\pi x/L)$. Part 2: each term solves the equation and vanishes at both ends, and the sums are finite. Part 3: $F$ is odd and $2L$-periodic, so $F'$ is even and continuous and $F''$ is odd, which is continuous at $0$ and $L$ exactly when $f''(0) = f''(L) = 0$; likewise $G$ is continuous iff $g(0) = g(L) = 0$. Differentiating the formula gives the equation and the initial data. The odd periodic extensions are odd about each endpoint. At $x=0$ or $x=L$, the two values of $F$ cancel, and the integral of $G$ over the interval symmetric about that endpoint vanishes. This gives the fixed-end conditions; the formula is a sum of [travelling waves](../travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md) of speed $c$. A future page on the full expansion needs, from a cited source: the uniform convergence of the sine series of $F$ and $G$ under these hypotheses, the identification of the series with the formula of part 3, and uniqueness, for instance from energy conservation for the difference of two solutions.
+Part 1: separation gives $X''/X = T''/(c^2T)$, a constant, and the boundary conditions leave the Dirichlet eigenfunctions $\sin(n\pi x/L)$. Part 2: each term solves the equation and vanishes at both ends, and the sums are finite. Part 3: $F$ is odd and $2L$-periodic, so $F'$ is even and continuous and $F''$ is odd, which is continuous at $0$ and $L$ exactly when $f''(0) = f''(L) = 0$; likewise $G$ is continuous iff $g(0) = g(L) = 0$. Differentiating the formula gives the equation and the initial data. The odd periodic extensions are odd about each endpoint. At $x=0$ or $x=L$, the two values of $F$ cancel, and the integral of $G$ over the interval symmetric about that endpoint vanishes. This gives the fixed-end conditions; the formula is a sum of [travelling waves](../travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md) of speed $c$. The page does not state the infinite sine-series form of the solution of part 3. An expansion to that form must establish the uniform convergence of the sine series of $F$ and $G$ under the hypotheses of part 3, identify the resulting series with the formula of part 3, and prove uniqueness among $C^2$ solutions, for instance from energy conservation for the difference of two solutions.
 
 ## Sources
 

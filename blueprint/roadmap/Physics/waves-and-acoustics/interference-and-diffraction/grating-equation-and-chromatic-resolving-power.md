@@ -6,7 +6,7 @@ Use [the $N$-source intensity](intensity-of-n-equally-spaced-coherent-sources.md
 
 1. Principal maxima ($I = N^2$) occur exactly at $\sin\theta = m\lambda/d$ for integers $m$ with $|m\lambda|\le d$.
 2. The zeros adjacent to the order-$m$ maximum lie at $d\sin\theta = m\lambda\pm\lambda/N$.
-3. Rayleigh criterion: for $\Delta\lambda>0$, the order-$m$ maximum of $\lambda+\Delta\lambda$ lies at or beyond the first zero of $\lambda$ next to its order-$m$ maximum, $m(\lambda+\Delta\lambda)\ge m\lambda+\lambda/N$, iff $\Delta\lambda\ge\lambda/(mN)$, provided both positions satisfy $|\sin\theta|\le1$.
+3. Rayleigh criterion: for an order $m\ge1$ and $\Delta\lambda>0$, the order-$m$ maximum of $\lambda+\Delta\lambda$ lies at or beyond the first zero of $\lambda$ next to its order-$m$ maximum, $m(\lambda+\Delta\lambda)\ge m\lambda+\lambda/N$, iff $\Delta\lambda\ge\lambda/(mN)$, provided both positions satisfy $|\sin\theta|\le1$.
 
 ## Depends on
 

@@ -5,7 +5,7 @@
 Setting: the Kerr metric and conventions of [Kerr metric in Boyer–Lindquist coordinates](kerr-metric-boyer-lindquist.md).
 
 1. If $|a| < M$, $\Delta$ has two distinct zeros $r_{-} < r_{+}$, with $0 \le r_{-} < M < r_{+} \le 2M$ and $r_- = 0$ only for $a = 0$. If $|a| = M$ (extremal), $\Delta = (r - M)^2$ has the double zero $r = M$. If $|a| > M$, $\Delta > 0$ for every real $r$.
-2. For a constant $c \neq 0$ with $\Delta(c) \neq 0$, the hypersurface $\{r = c\}$ of the Boyer–Lindquist chart is timelike if $\Delta(c) > 0$ and spacelike if $\Delta(c) < 0$; so for $|a| < M$ the coordinate $r$ is a time function in $r_- < r < r_+$.
+2. For a constant $c \neq 0$ with $\Delta(c) \neq 0$, the hypersurface $\{r = c\}$ of the Boyer–Lindquist chart is timelike if $\Delta(c) > 0$ and spacelike if $\Delta(c) < 0$; so for $|a| < M$ the differential $dr$ is timelike in $r_- < r < r_+$, $r$ is strictly monotone along every causal curve there, and $r$ or $-r$, according to the time orientation, is a time function on that region.
 3. In ingoing Kerr coordinates $v = t + \int (r^2 + a^2)\Delta^{-1} dr$, $\tilde\phi = \phi + \int a \Delta^{-1} dr$, the metric extends analytically across the zeros of $\Delta$, and for $a \neq 0$, $|a| \le M$, each hypersurface $\{r = r_\pm\}$ is a smooth null hypersurface. For $a = 0$ only $\{r = 2M\}$ is such a hypersurface: $r_- = 0$ lies on $\Sigma = 0$, which the chart excludes.
 4. At the endpoint $|a| = M$ the region between the horizons is empty; for $|a| > M$ the ring singularity at $\Sigma = 0$ is not hidden behind any horizon.
 

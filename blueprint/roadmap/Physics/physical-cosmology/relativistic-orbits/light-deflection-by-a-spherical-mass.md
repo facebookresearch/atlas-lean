@@ -30,4 +30,5 @@ A good expansion of this node first states, as pages of their own, affinely para
 
 - A. Einstein, Die Grundlage der allgemeinen Relativitätstheorie, *Annalen der Physik* 354 (1916) 769–822, [doi:10.1002/andp.19163540702](https://doi.org/10.1002/andp.19163540702).
 - S. M. Carroll, Lecture Notes on General Relativity (1997), [arXiv:gr-qc/9712019v1](https://arxiv.org/abs/gr-qc/9712019v1), chapter on the Schwarzschild solution.
+- C. R. Keeton and A. O. Petters, Formalism for testing theories of gravity using lensing by compact objects: static, spherically symmetric black holes, *Physical Review D* 72 (2005) 104006, [arXiv:gr-qc/0511019v1](https://arxiv.org/abs/gr-qc/0511019v1), Eq. (20) (exact bending integral) and Eqs. (24)–(25) (series with $A_1 = 4$, $A_2 = 15\pi/4$), [doi:10.1103/PhysRevD.72.104006](https://doi.org/10.1103/PhysRevD.72.104006).
 - C. M. Will, The Confrontation between General Relativity and Experiment, *Living Reviews in Relativity* 17 (2014) 4, [doi:10.12942/lrr-2014-4](https://doi.org/10.12942/lrr-2014-4).

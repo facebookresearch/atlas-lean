@@ -18,7 +18,7 @@ Write $X_H = (\partial H/\partial p, -\partial H/\partial q)$ for the time-depen
     \frac{\partial \rho}{\partial t} + \sum_{i} \left( \frac{\partial \rho}{\partial q_i} \frac{\partial H}{\partial p_i} - \frac{\partial \rho}{\partial p_i} \frac{\partial H}{\partial q_i} \right) = 0 .
     $$
 
-The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention of the cited book. The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
+The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention of Susskind and Hrabovsky's book (Lecture 10). The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
 
 ## Depends on
 

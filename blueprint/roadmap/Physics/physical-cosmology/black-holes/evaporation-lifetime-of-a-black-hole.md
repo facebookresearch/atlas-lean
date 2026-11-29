@@ -10,7 +10,7 @@ $$
 
 with the [horizon area](schwarzschild-metric.md) and the Hawking temperature $\kappa/(2\pi)$, $\kappa = 1/(4M)$, as defined on the [entropy page](bekenstein-hawking-entropy-and-the-first-law.md). It reads $\dot M = -\alpha / M^2$ with $\alpha = \sigma / (256 \pi^3)$.
 
-1. For every $M_0 > 0$ the solution with $M(0) = M_0$ is unique on its maximal interval $[0, t_{ev})$ and equals
+1. For every $M_0 > 0$ the solution with $M(0) = M_0$ and $M > 0$ is unique, its maximal forward interval of existence is $[0, t_{ev})$, and on it
 
     $$
     M(t) = \big(M_0^3 - 3\alpha t\big)^{1/3}, \qquad t_{ev} = \frac{M_0^3}{3\alpha} = \frac{256\pi^3}{3\sigma} M_0^3 .

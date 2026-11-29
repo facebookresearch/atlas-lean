@@ -7,7 +7,8 @@ Let $m,\omega_0,\gamma>0$, $F_0\ne0$ real and $\omega>0$. The steady-state solut
 1. $P$ has a unique maximum on $(0,\infty)$ at $\omega_0$, with $P(\omega_0) = F_0^2/(2m\gamma)$.
 2. $P(\omega) = P(\omega_0)/2$ exactly at $\omega_\pm = \tfrac12\left(\sqrt{\gamma^2+4\omega_0^2}\pm\gamma\right)$, so $\omega_+-\omega_- = \gamma$ and $\omega_+\omega_- = \omega_0^2$.
 3. With $Q = \omega_0/\gamma$, the relative full width at half power is $(\omega_+-\omega_-)/\omega_0 = 1/Q$.
-4. For the free motion the energy $\mathcal E = \tfrac12 m(\dot x^2+\omega_0^2x^2)$ satisfies $\dot{\mathcal E} = -m\gamma\dot x^2\le0$.
+
+For the free motion, the energy $\mathcal E = \tfrac12 m(\dot x^2+\omega_0^2x^2)$ decays at the rate $\dot{\mathcal E} = -m\gamma\dot x^2$: this is the [energy dissipation of the damped oscillator](energy-dissipation.md) with damping coefficient $c = m\gamma$ and stiffness $k = m\omega_0^2$.
 
 ## Depends on
 

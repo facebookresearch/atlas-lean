@@ -1,6 +1,6 @@
 # Innermost stable circular orbit around a Kerr black hole
 
-**Theorem (Bardeen, Press and Teukolsky).** For a Kerr black hole with $0 \le a < M$, equatorial circular geodesics are radially stable exactly when $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 \ge 0$, with the upper sign for prograde orbits. The innermost stable orbit decreases from $6M$ at $a = 0$ toward $M$ (prograde) and increases toward $9M$ (retrograde) as $a \to M$.
+**Theorem (Bardeen, Press and Teukolsky).** For a Kerr black hole with $0 \le a < M$, equatorial circular geodesics are radially stable exactly when $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 > 0$ and marginally stable when it vanishes, with the upper sign for prograde orbits. The innermost stable orbit decreases from $6M$ at $a = 0$ toward $M$ (prograde) and increases toward $9M$ (retrograde) as $a \to M$.
 
 Setting: the Kerr metric of [Kerr metric in Boyer–Lindquist coordinates](kerr-metric-boyer-lindquist.md) with $0 \le a < M$ (the case $a < 0$ follows by $\phi \mapsto -\phi$), the exterior $r > r_+$ of [horizons and extremality](kerr-horizons-and-extremality.md), and future-directed timelike geodesics in the equatorial plane $\theta = \pi/2$ with constant $r$. Upper signs refer to prograde orbits ($d\phi/dt > 0$, co-rotating with the hole), lower signs to retrograde ones. Put $\chi = a/M$.
 
@@ -11,7 +11,7 @@ Setting: the Kerr metric of [Kerr metric in Boyer–Lindquist coordinates](kerr-
     \tilde E = \frac{r^{3/2} - 2Mr^{1/2} \pm a M^{1/2}}{r^{3/4}\big(r^{3/2} - 3Mr^{1/2} \pm 2aM^{1/2}\big)^{1/2}} .
     $$
 
-3. It is stable against radial perturbations iff $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 \ge 0$. The smallest such radius, the innermost stable circular orbit, is
+3. It is stable against radial perturbations iff $r^2 - 6Mr \pm 8a\sqrt{Mr} - 3a^2 > 0$, marginally stable iff this quantity is $0$, and unstable iff it is negative. The marginally stable radius, the inner boundary of the stable orbits (the innermost stable circular orbit), is
 
     $$
     r_{\mathrm{ms}} = M\Big(3 + Z_2 \mp \sqrt{(3 - Z_1)(3 + Z_1 + 2Z_2)}\Big),
@@ -34,7 +34,7 @@ Setting: the Kerr metric of [Kerr metric in Boyer–Lindquist coordinates](kerr-
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for: conserved energy $E = -g(p, \partial_t)$ and angular momentum $L = g(p, \partial_\phi)$ along geodesics of a metric with these Killing fields; the reduction of equatorial Kerr geodesics to one radial equation $\dot r^2 = R(r; E, L)$; circular orbits as double roots of $R$ and radial stability as $R'' \le 0$ there; then the explicit formulas above. Checks: at $\chi = 0$, $Z_1 = Z_2 = 3$ and both signs give $6M$; at $\chi = 1$, $Z_1 = 1$ and $Z_2 = 2$, giving $M(5 \mp 4)$. The extremal values are limits only: as $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and $r_+$ both tend to $M$ in Boyer–Lindquist coordinates while the proper radial distance between them diverges, so the orbit does not approach the horizon physically. Using $r_{\mathrm{ms}}$ as the inner edge of a thin accretion disk, and the resulting radiative efficiency, is an astrophysical model assumption, not part of the theorem.
+This node is to be broken down. A good expansion adds pages for: conserved energy $E = -g(p, \partial_t)$ and angular momentum $L = g(p, \partial_\phi)$ along geodesics of a metric with these Killing fields; the reduction of equatorial Kerr geodesics to one radial equation $\dot r^2 = R(r; E, L)$; circular orbits as double roots of $R$, radial stability as $R'' < 0$ there and marginal stability as $R'' = 0$; then the explicit formulas above. Checks: at $\chi = 0$, $Z_1 = Z_2 = 3$ and both signs give $6M$; at $\chi = 1$, $Z_1 = 1$ and $Z_2 = 2$, giving $M(5 \mp 4)$. The extremal values are limits only: as $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and $r_+$ both tend to $M$ in Boyer–Lindquist coordinates while the proper radial distance between them diverges, so the orbit does not approach the horizon physically. Using $r_{\mathrm{ms}}$ as the inner edge of a thin accretion disk, and the resulting radiative efficiency, is an astrophysical model assumption, not part of the theorem.
 
 ## Sources
 

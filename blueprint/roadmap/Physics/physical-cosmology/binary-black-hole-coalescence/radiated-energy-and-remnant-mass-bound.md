@@ -28,14 +28,15 @@ The bounds are far from attained in practice: numerical evolutions of quasi-circ
 
 - [Kerr metric in Boyer–Lindquist coordinates](../rotating-black-holes/kerr-metric-boyer-lindquist.md): the final Kerr black hole of hypothesis (H2) and its spin
 - [Horizons and extremality of the Kerr metric](../rotating-black-holes/kerr-horizons-and-extremality.md): the outer horizon $r_+$ and the range $|a| \le M$, which give $\chi_f \in [0, 1]$ and the horizon whose area enters (H2) and (H3)
+- [Christodoulou irreducible mass of a Kerr black hole](../rotating-black-holes/kerr-irreducible-mass.md): the Kerr horizon area $A = 8\pi M r_+ = 8\pi M^2(1 + \sqrt{1 - \chi^2})$ quoted in (H2)
 
 ## Proof depends on
 
-None.
+- [Christodoulou irreducible mass of a Kerr black hole](../rotating-black-holes/kerr-irreducible-mass.md): the area formula for the initial Kerr holes in part 4
 
 ## Expansion
 
-This node is to be broken down. Given (H1) to (H3) the proof is short: part 1 integrates (H1); part 2 uses $\sqrt{1 - \chi_f^2} \le 1$; part 3 combines part 2 with $\sqrt{m_1^2 + m_2^2} \ge (m_1 + m_2)/\sqrt2$; part 4 uses $1 + \sqrt{1 - \chi_j^2} \ge 1$ and the same mean inequality. The pages a good expansion adds are the hypotheses themselves: the Bondi–Sachs asymptotic expansion and the definition of the Bondi mass and news, the mass-loss formula, and Hawking's area theorem (with its assumptions of the null energy condition and of a regular future null infinity). Hypothesis (H2) assumes the Kerr horizon area element. The [irreducible-mass relation](../rotating-black-holes/kerr-irreducible-mass.md) expresses the same area in terms of $M$ and $J$; it does not prove the Bondi or area-increase assumptions. The [numerical-relativity coalescence problem](numerical-relativity-coalescence-problem.md) computes $E_{\mathrm{rad}}$ and $M_f$ for given initial data. When the final hole is nonspinning the area bound reduces to the merger bound already stated with the [Bekenstein–Hawking entropy](../black-holes/bekenstein-hawking-entropy-and-the-first-law.md).
+This node is to be broken down. Given (H1) to (H3) the proof is short: part 1 integrates (H1); part 2 uses $\sqrt{1 - \chi_f^2} \le 1$; part 3 combines part 2 with $\sqrt{m_1^2 + m_2^2} \ge (m_1 + m_2)/\sqrt2$; part 4 uses $1 + \sqrt{1 - \chi_j^2} \ge 1$ and the same mean inequality. The pages a good expansion adds are the hypotheses themselves: the Bondi–Sachs asymptotic expansion and the definition of the Bondi mass and news, the mass-loss formula, and Hawking's area theorem (with its assumptions of the null energy condition and of a regular future null infinity). The Kerr area formula used in (H2) and part 4 is part of the [irreducible-mass page](../rotating-black-holes/kerr-irreducible-mass.md); that page does not prove the Bondi or area-increase assumptions. The [numerical-relativity coalescence problem](numerical-relativity-coalescence-problem.md) computes $E_{\mathrm{rad}}$ and $M_f$ for given initial data. When the final hole is nonspinning the area bound reduces to the merger bound already stated with the [Bekenstein–Hawking entropy](../black-holes/bekenstein-hawking-entropy-and-the-first-law.md).
 
 ## Sources
 

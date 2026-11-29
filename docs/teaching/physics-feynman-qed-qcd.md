@@ -3,8 +3,8 @@
 This guide maps Richard P. Feynman's research papers on quantum electrodynamics, partons and strong-interaction phenomenology to planned graph pages. It keeps four kinds of content apart:
 
 1. **Feynman's QED** (1948–1950): fixed-order space-time rules, the pole prescription, regularization.
-2. **Feynman's scaling proposal** (1969): a hypothesis about inclusive distributions in hadron collisions.
-3. **Field–Feynman phenomenology** (1977–1978): the hard-scattering model and the recursive fragmentation ansatz, with fitted inputs.
+2. **Feynman's scaling proposal** (1969): a hypothesis about inclusive distributions in hadron collisions (no planned page; see the open questions below).
+3. **Field–Feynman phenomenology** (1977–1978): the hard-scattering model with fitted inputs, and the recursive fragmentation ansatz (no planned page; see the open questions below).
 4. **Perturbative QCD by other authors** that Feynman, Field and Fox applied in 1978: asymptotic freedom (Gross and Wilczek; Politzer) and leading-order evolution (Altarelli and Parisi). Feynman did not invent QCD or discover asymptotic freedom, and the pages do not say he did.
 
 No page asserts that interacting four-dimensional QED or QCD has been constructed, and no fit to data is stated as a theorem. Every planned page is a fixed-order identity, a conditional theorem about an explicitly stated model, or a definition.
@@ -18,14 +18,11 @@ No page asserts that interacting four-dimensional QED or QCD has been constructe
 | [Gauge cancellation in the Compton amplitude](../../blueprint/roadmap/Physics/quantum-field-theory/quantum-electrodynamics/compton-gauge-cancellation.md) | theorem | Space-Time Approach, Eq. (15), p. 776; p. 780; Eq. (34), p. 781 | Feynman QED |
 | [Forced-oscillator vacuum amplitude](../../blueprint/roadmap/Physics/quantum-mechanics/harmonic-oscillator-eigenstates/forced-oscillator-vacuum-amplitude.md) | theorem | Mathematical Formulation (1950), Sec. 3, Eqs. (7)–(15), pp. 442–443 | Feynman QED |
 | [Second-order electron mass shift](../../blueprint/roadmap/Physics/quantum-field-theory/quantum-electrodynamics/second-order-electron-mass-shift.md) | theorem, to expand | Space-Time Approach, Eqs. (16)–(21), pp. 776–777 | Feynman QED |
-| [Feynman scaling and logarithmic multiplicity](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/feynman-scaling-logarithmic-multiplicity.md) | exact coefficient deferred | Very High-Energy Collisions of Hadrons (1969), pp. 1415–1416 | scaling proposal |
 | [Hard-scattering model](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/hard-scattering-model.md) | definition | Field and Feynman (1977), Eqs. (4.1)–(4.5), pp. 2601–2602 | phenomenology |
-| [Power-law transverse-momentum scaling](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/hard-scattering-power-law.md) | exact scaling deferred | Field and Feynman (1977), Eqs. (4.6)–(4.7), p. 2602 | phenomenology |
-| [Recursive quark-jet momentum sum](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/recursive-quark-jet-momentum-sum.md) | conditional moments; analytic existence deferred | Field and Feynman (1978), Sec. 2, Eqs. (2.1)–(2.7), preprint numbering | fragmentation ansatz |
 | [Leading-order strong coupling](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/leading-order-strong-coupling.md) | definition | Feynman, Field and Fox (1978), Eq. (3.1), p. 3323; Gross and Wilczek; Politzer | later QCD |
 | [Leading-log parton evolution](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/leading-log-parton-evolution.md) | definition, to expand | Feynman, Field and Fox (1978), Eqs. (3.4)–(3.5), (3.8); Altarelli and Parisi | later QCD |
 
-Five pages have deferred prerequisites or source checks: the electron mass shift, the exact multiplicity coefficient, exact transverse-momentum scaling, existence and uniqueness of a density in the recursive jet model, and the explicit leading-logarithmic evolution matrix. The historical models and fits are distinguished from those stronger targets.
+Two pages, the electron mass shift and the leading-logarithmic evolution, are planned nodes whose Expansion sections name the prerequisites they need. The Field–Feynman article of 1977 and Feynman, Field and Fox (1978) are open in the authors' institutional repository ([1977](https://authors.library.caltech.edu/records/sh6yj-zya21), [1978](https://authors.library.caltech.edu/records/a8xmb-q6107)), as is Feynman's 1969 letter ([1969](https://authors.library.caltech.edu/records/nbmw6-ghd35)).
 
 ## Related Physlib modules
 
@@ -33,6 +30,10 @@ At the [pinned Physlib revision](https://github.com/leanprover-community/physlib
 
 ## Follow-ups not written as pages
 
+- Transverse-momentum scaling: Field and Feynman, Sec. IV B, p. 2602, Eqs. (4.6)–(4.7), describe the high-energy asymptotic form at fixed scaled transverse momentum and angle. What bounds on the convolution would justify that limit? The fitted exponent is not an exact scaling theorem.
+
+- Feynman's 1969 scaling proposal: Very High-Energy Collisions of Hadrons (p. 1416) states that inclusive densities are distributed as $dP_z/E$ times a function of the transverse momentum and $P_z/W$ that becomes independent of $W$, and concludes that the mean multiplicity rises logarithmically with $W$. An exact theorem needs a source that states the hypotheses and the limit it reaches; which precise form of the logarithmic rise does a published text state?
+- Field and Feynman's recursive quark jet (Nuclear Physics B 136 (1978), 1–76): the density of primary mesons in their chain-decay model and its moments. Which statements about that model, in the journal's numbering, can be checked against the published text?
 - Regulated one-loop vacuum polarization and its transversality (Space-Time Approach, Sec. 7), at fixed order.
 - The infrared-regulated vertex correction, Space-Time Approach, Eq. (22), as an identity; comparison with measured Lamb shifts is out of scope.
 - Lowest-order QCD two-to-two cross sections (Feynman, Field and Fox, Table I, from Combridge, Kripfganz and Ranft and from Cutler and Sivers), one page per subprocess, starting from the $SU(3)$ completeness relation.

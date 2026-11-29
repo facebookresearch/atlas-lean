@@ -6,7 +6,7 @@ Apply [paraxial refraction at a spherical surface](paraxial-refraction-at-a-sphe
 
 $$\frac1s + \frac1{s'} = \Pi,$$
 
-with $s'$ infinite when $1/s = \Pi$; if $\Pi\ne0$ the focal length is $f = 1/\Pi$. The transverse magnification is $-s'/s$. Two thin lenses of powers $\Pi_1,\Pi_2$ separated by distance $d\ge0$ along the axis form a system of effective power $\Pi_1+\Pi_2-d\,\Pi_1\Pi_2$, the inverse of its effective focal length measured from the second principal plane; in contact ($d=0$) the powers add.
+with $s'$ infinite when $1/s = \Pi$; if $\Pi\ne0$ the focal length is $f = 1/\Pi$. For $1/s\ne\Pi$ the transverse magnification is $-s'/s$. Two thin lenses of powers $\Pi_1,\Pi_2$ separated by distance $d\ge0$ along the axis form a system of effective power $\Pi_{\mathrm{eff}} = \Pi_1+\Pi_2-d\,\Pi_1\Pi_2$; if $\Pi_{\mathrm{eff}}\ne0$, its inverse is the effective focal length, measured from the second principal plane; in contact ($d=0$) the powers add.
 
 ## Depends on
 
