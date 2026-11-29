@@ -22,9 +22,12 @@ numerators lie in `Finset.Icc 1 m`.
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
 
 /-- **Corollary 4**: for `0 < m < n`, the number of
-fractions of `F_n` with numerator at most `m` is
-`1 + n ∑_{h ≤ m} φ(h)/h - Φ(m)
-  - ∑_{h ≤ m} ∑_{d ∣ h} μ(d) {n/d}`.
+fractions of `F_n` with numerator between `1` and `m`
+(the source excludes `0/1` from `F_n`) is
+`1 + n ∑_{h=1}^{m} φ(h)/h - Φ(m)
+  - ∑_{h=1}^{m} ∑_{d ∣ h} μ(d) {n/d}`, where
+`Φ(m) = ∑_{h=1}^{m} φ(h)` and `{n/d} = (n % d)/d` is
+the fractional part of `n/d`.
 
 Source: Rogelio Tomás García, "Farey Fractions with
 Equal Numerators and the Rank of Unit Fractions",
