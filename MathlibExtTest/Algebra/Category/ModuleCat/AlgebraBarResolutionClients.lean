@@ -75,9 +75,18 @@ theorem ground_not_free : ¬ Module.Free ℤ GY := by
   letI : Module.Free ℤ GY := h
   let b := Module.Free.chooseBasis ℤ GY
   let i := b.index_nonempty.some
+  have hv : b.sumCoords (b i) = (1 : ℤ) := b.sumCoords_self_apply i
+  have hs : b.sumCoords ((6 : ℤ) • b i) = (6 : ℤ) • b.sumCoords (b i) :=
+    b.sumCoords.map_smul (6 : ℤ) (b i)
   have ht := congrArg b.sumCoords (ground_six_smul (b i))
   have h6 : (6 : ℤ) = 0 := by
-    simpa only [map_smul, b.sumCoords_self_apply, map_zero, smul_eq_mul, mul_one] using ht
+    calc
+      (6 : ℤ) = (6 : ℤ) • (1 : ℤ) :=
+        ((smul_eq_mul (6 : ℤ) (1 : ℤ)).trans (mul_one (6 : ℤ))).symm
+      _ = (6 : ℤ) • b.sumCoords (b i) := congrArg (fun x : ℤ => (6 : ℤ) • x) hv.symm
+      _ = b.sumCoords ((6 : ℤ) • b i) := hs.symm
+      _ = b.sumCoords (0 : GY) := ht
+      _ = 0 := b.sumCoords.map_zero
   norm_num at h6
 
 example :
