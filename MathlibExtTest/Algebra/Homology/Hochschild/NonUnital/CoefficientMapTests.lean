@@ -137,6 +137,23 @@ example :
     simp only [map_add, map_sub, map_neg]
     norm_num [l, r, chainMap,
       ModuleCat.Algebra.Hochschild.NonUnital.complexMap_f_tprod, scale_up, coordinate1_pure]
+    have hmap :
+        ((ModuleCat.Algebra.Hochschild.NonUnital.complexMap l r commute l r commute
+          gId (scale 3) (leftCompatibility gId 3) (rightCompatibility gId 3)).f 1).hom
+          (ULift.up 1 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => 6)) =
+        ULift.up 3 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => 6) := by
+      have hm := ModuleCat.Algebra.Hochschild.NonUnital.complexMap_f_tprod
+        l r commute l r commute gId (scale 3)
+        (leftCompatibility gId 3) (rightCompatibility gId 3)
+        1 (ULift.up 1) (fun _ : Fin 1 => 6)
+      change
+        ((ModuleCat.Algebra.Hochschild.NonUnital.complexMap l r commute l r commute
+          gId (scale 3) (leftCompatibility gId 3) (rightCompatibility gId 3)).f 1).hom
+          (ULift.up 1 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => 6)) =
+        scale 3 (ULift.up 1) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => 6) at hm
+      rw [scale_up] at hm
+      exact hm
+    exact (congrArg coordinate1 hmap).trans (by simpa using coordinate1_pure 3 6)
   · rw [ModuleCat.Algebra.Hochschild.NonUnital.complexMap_f_tprod, scale_up]
     change coordinate1
       ((C.d 2 1).hom
@@ -144,6 +161,7 @@ example :
     rw [ModuleCat.Algebra.Hochschild.NonUnital.complex_d_two_tprod]
     simp only [map_add, map_sub]
     norm_num [l, r, coordinate1_pure]
+    simpa using coordinate1_pure 3 6
 
 example :
     coordinate0 (((chainMap gZero 2 ≫ chainMap gId 3).f 0).hom word0) = 6 := by
