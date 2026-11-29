@@ -20,8 +20,9 @@ point as its target. Nonempty input types at every parameter prevent an empty do
 parameter from ruling out all selective adversary families. The admissibility class itself can
 still be empty. `IsSetPuncturablePRF` separately treats finite subsets as targets. Its
 challenge is joint: it compares all the true evaluations in the chosen set with independent
-uniform replacements, not just one coordinate chosen within the set as in Sahai and Waters,
-Definition 7 of the ePrint version.
+uniform replacements. Sahai and Waters, Definition 7 of the ePrint version, also challenges the
+whole set; here the vector is indexed by its members rather than serialized in lexicographic
+order.
 
 `punctureGame` uses the same finite uniform-key convention as `PRFSecure`. The first phase uses
 only its own coins and returns both the target and a continuation, so the test can retain its
@@ -166,8 +167,8 @@ true keyed function and the restriction of an independent uniformly random funct
 the challenge is the empty vector and correctness is required everywhere. The security conditions
 are relative to the supplied admissible classes, with no direct running-time condition.
 
-Unlike Definition 7 of Sahai and Waters (IACR ePrint 2013/454), which challenges one chosen
-coordinate in the set, this variant supplies the whole vector. -/
+Definition 7 of Sahai and Waters (IACR ePrint 2013/454) challenges the whole set; here the vector
+is indexed by its members rather than serialized in lexicographic order. -/
 def IsSetPuncturablePRF : Prop :=
   PRFSecure F AdmPRF ∧
     (∀ n k t x, x ∉ t → eval n (puncture n k t) x = some (F n k x)) ∧
