@@ -48,8 +48,8 @@ private def f : Q ⟶ Q := Over.homMk (CommAlgCat.ofHom square) (by
 private abbrev M : ModuleCat.{0} A := ModuleCat.of A A
 
 private def evalOneDerivation : CotangentDerivations k A Q M := by
-  letI : Module Q.left M := Module.compHom M Q.hom.hom.toRingHom
-  letI : Module k M := Module.compHom M (algebraMap k A)
+  letI : Module P k := Module.compHom k augment.toRingHom
+  letI : Module k k := Module.compHom k (algebraMap k k)
   change Derivation k P k
   exact
     { toLinearMap := augment.toLinearMap.comp Polynomial.derivative
@@ -63,8 +63,9 @@ private def evalOneDerivation : CotangentDerivations k A Q M := by
 private def detector : cotangent k A Q →ₗ[A] M :=
   (cotangentHomEquivDerivation k A Q M).symm evalOneDerivation
 private lemma derivation_value (p : P) :
-    cotangentDerivationValue k A Q M evalOneDerivation p = augment (Polynomial.derivative p) :=
-  rfl
+    cotangentDerivationValue k A Q M evalOneDerivation p = augment (Polynomial.derivative p) := by
+  unfold cotangentDerivationValue evalOneDerivation
+  simp only [LinearMap.comp_apply, AlgHom.coe_toLinearMap]
 private lemma detector_tensor (p : P) :
     detector (cotangentTensor k A Q 1 p) = augment (Polynomial.derivative p) := by
   have h := cotangentHomEquivDerivation_apply k A Q M detector p
@@ -77,7 +78,7 @@ private lemma detector_tensor (p : P) :
 private lemma square_tensor (R : Over A) (p : R.left) (hp : R.hom.hom p = 1) :
     cotangentTensor k A R 1 (p ^ 2) = (2 : k) • cotangentTensor k A R 1 p := by
   letI := cotangentAlgebra k A R
-  letI := cotangentScalarTower k A R
+  let := cotangentScalarTower k A R
   have hcoeff : p • (1 : A) = 1 := by
     change R.hom.hom p * 1 = 1
     exact (mul_one _).trans hp
@@ -109,10 +110,13 @@ private lemma detector_image : detector image = (2 : k) := by
   exact mul_one _
 
 private abbrev res := polynomialResolution.{0, 0} k B
-private abbrev g0 := polynomialResolutionGenerator.{0, 0} k B 0 (Polynomial.X : P)
+private abbrev g0 : MvPolynomial P k :=
+  polynomialResolutionGenerator.{0, 0} k B 0 (Polynomial.X : P)
 private abbrev u : MvPolynomial P k := g0 ^ 2
-private abbrev g1 := polynomialResolutionGenerator.{0, 0} k B 1 u
-private abbrev g0square := polynomialResolutionGenerator.{0, 0} k B 0 ((Polynomial.X : P) ^ 2)
+private abbrev g1 : MvPolynomial (MvPolynomial P k) k :=
+  polynomialResolutionGenerator.{0, 0} k B 1 u
+private abbrev g0square : MvPolynomial P k :=
+  polynomialResolutionGenerator.{0, 0} k B 0 ((Polynomial.X : P) ^ 2)
 private lemma face_zero :
     (res.left.map (SimplexCategory.δ (0 : Fin 2)).op).hom g1 = u :=
   polynomialResolution_face_zero_generator.{0, 0} k B 0 u
@@ -122,19 +126,25 @@ private lemma face_one :
   change (res.left.map (SimplexCategory.δ (1 : Fin 2)).op).hom g1 =
     polynomialResolutionGenerator k B 0 (((polynomialComonad k).ε.app B).hom u) at h
   have hu : ((polynomialComonad k).ε.app B).hom u = (Polynomial.X : P) ^ 2 := by
-    simp only [u, map_pow, polynomialResolutionGenerator_zero, polynomialComonad_counit_X]
+    let ε : MvPolynomial P k →ₐ[k] P := ((polynomialComonad k).ε.app B).hom
+    have hx : ε g0 = (Polynomial.X : P) :=
+      (congrArg ε (polynomialResolutionGenerator_zero k B (Polynomial.X : P))).trans
+        (polynomialComonad_counit_X k B (Polynomial.X : P))
+    exact (map_pow ε g0 2).trans (congrArg (fun p : P => p ^ 2) hx)
   exact h.trans (congrArg (polynomialResolutionGenerator k B 0) hu)
 private abbrev freeEval : MvPolynomial P k →ₐ[k] k := MvPolynomial.aeval (fun _ : P => (2 : k))
 private lemma distinct_faces : u ≠ g0square := by
   intro h
-  have hL : freeEval u = (4 : k) := by
-    change freeEval (g0 ^ 2) = 4
-    rw [map_pow, polynomialResolutionGenerator_zero]
-    rw [MvPolynomial.aeval_X]
-    decide
-  have hR : freeEval g0square = (2 : k) := by
-    rw [polynomialResolutionGenerator_zero]
-    exact MvPolynomial.aeval_X _ _
+  have hEval : freeEval g0 = (2 : k) :=
+    (congrArg freeEval (polynomialResolutionGenerator_zero k B (Polynomial.X : P))).trans
+      (MvPolynomial.aeval_X _ _)
+  have hL : freeEval u = (4 : k) :=
+    (map_pow freeEval g0 2).trans
+      ((congrArg (fun a : k => a ^ 2) hEval).trans (by decide : (2 : k) ^ 2 = 4))
+  have hR : freeEval g0square = (2 : k) :=
+    (congrArg freeEval
+      (polynomialResolutionGenerator_zero k B ((Polynomial.X : P) ^ 2))).trans
+        (MvPolynomial.aeval_X _ _)
   have hv := congrArg freeEval h
   exact (by decide : (4 : k) ≠ 2) (hL.symm.trans (hv.trans hR))
 
@@ -179,9 +189,10 @@ example : (CS.map (SimplexCategory.δ (0 : Fin 2)).op).hom
   have hface : (R.left.map (SimplexCategory.δ (0 : Fin 2)).op).hom g1 = u := by
     change (res.left.map (SimplexCategory.δ (0 : Fin 2)).op).hom g1 = u
     exact face_zero
-  change ((cotangentSimplicial k A R).map (SimplexCategory.δ (0 : Fin 2)).op).hom
-    (cotangentTensor k A R1 1 g1) = _
-  rw [cotangentSimplicial_map_tensor, hface]
-  exact square_tensor R0 g0 g0_augmentation
+  have hmap := cotangentSimplicial_map_tensor k A R
+    (SimplexCategory.δ (0 : Fin 2)).op 1 g1
+  exact hmap.trans
+    ((congrArg (cotangentTensor k A R0 1) hface).trans
+      (square_tensor R0 g0 g0_augmentation))
 
 end PolynomialCotangentModelTests
