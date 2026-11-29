@@ -158,7 +158,9 @@ theorem complexMap_id :
   change (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex _).map
     (barMap lA rA hA lA rA hA (NonUnitalAlgHom.id k A) LinearMap.id
       (fun _ _ => rfl) (fun _ _ => rfl)) = _
-  rw [barMap_id, Functor.map_id]
+  rw [barMap_id]
+  exact (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex
+    (ModuleCat.{max u v w} k)).map_id (bar lA rA hA)
 
 variable {C : Type v} [NonUnitalRing C] [Module k C]
   [IsScalarTower k C C] [SMulCommClass k C C]
@@ -199,6 +201,13 @@ theorem complexMap_comp :
     (barMap lA rA hA lC rC hC (g'.comp g) (f'.comp f)
       (fun a m => (congrArg f' (hl a m)).trans (hl' (g a) (f m)))
       (fun a m => (congrArg f' (hr a m)).trans (hr' (g a) (f m)))) = _
-  rw [barMap_comp, Functor.map_comp]
+  rw [barMap_comp
+    (lA := lA) (rA := rA) (hA := hA) (lB := lB) (rB := rB) (hB := hB)
+    (g := g) (f := f) (hl := hl) (hr := hr)
+    (lC := lC) (rC := rC) (hC := hC) (g' := g') (f' := f') (hl' := hl') (hr' := hr')]
+  exact (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex
+    (ModuleCat.{max u v w} k)).map_comp
+      (barMap lA rA hA lB rB hB g f hl hr)
+      (barMap lB rB hB lC rC hC g' f' hl' hr')
 
 end ModuleCat.Algebra.Hochschild.NonUnital
