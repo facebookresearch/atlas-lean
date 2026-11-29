@@ -73,7 +73,7 @@ theorem finiteSplitHomology_projector_sum :
     calc
       _ = homologyMap (𝟙 K) n :=
         homologyMap_eq_of_iCycles_comp (by rw [hs, HomologicalComplex.id_f])
-      _ = _ := homologyMap_id n
+      _ = _ := HomologicalComplex.homologyMap_id (K := K) (i := n)
   simp_rw [← homologyMap_comp]
   change (∑ j : Fin (N + 1), (homologyFunctor C c n).map (p j.val ≫ i j.val)) = _
   rw [← Functor.map_sum]

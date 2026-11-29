@@ -59,20 +59,26 @@ example : frame.val * frame.val = 1 :=
   Matrix.splitInvolution_mul_self (Matrix.normalizedRow u) (Matrix.normalizedColumn v)
     (Matrix.normalizedRow_mul_column u v normalized)
 
-private abbrev corner :=
+private abbrev corner : Matrix (PUnit.{2} ⊕ Fin 2) (PUnit.{2} ⊕ Fin 2) ℤ :=
   frame.inv * Matrix.normalizedFrameCorner (J := Fin 2) (5 : ℤ) * frame.val
 
+private lemma corner_eq :
+    corner = Matrix.fromBlocks (0 : Matrix PUnit.{2} PUnit.{2} ℤ)
+      (0 : Matrix PUnit.{2} (Fin 2) ℤ) (0 : Matrix (Fin 2) PUnit.{2} ℤ)
+        (Matrix.of (fun i j : Fin 2 => v i * 5 * u j)) :=
+  Matrix.normalizedFrameUnit_conjugateCorner.{0, 0, 1} u v normalized 5
+
 example : corner (Sum.inr 1) (Sum.inr 0) = 10 := by
-  rw [Matrix.normalizedFrameUnit_conjugateCorner u v normalized 5]
-  rfl
+  exact congrArg (fun m : Matrix (PUnit.{2} ⊕ Fin 2) (PUnit.{2} ⊕ Fin 2) ℤ =>
+    m (Sum.inr 1) (Sum.inr 0)) corner_eq
 
 example : corner (Sum.inr 1) (Sum.inr 1) = 5 := by
-  rw [Matrix.normalizedFrameUnit_conjugateCorner u v normalized 5]
-  rfl
+  exact congrArg (fun m : Matrix (PUnit.{2} ⊕ Fin 2) (PUnit.{2} ⊕ Fin 2) ℤ =>
+    m (Sum.inr 1) (Sum.inr 1)) corner_eq
 
 example : corner (Sum.inl PUnit.unit) (Sum.inl PUnit.unit) = 0 := by
-  rw [Matrix.normalizedFrameUnit_conjugateCorner u v normalized 5]
-  rfl
+  exact congrArg (fun m : Matrix (PUnit.{2} ⊕ Fin 2) (PUnit.{2} ⊕ Fin 2) ℤ =>
+    m (Sum.inl PUnit.unit) (Sum.inl PUnit.unit)) corner_eq
 
 private abbrev B := Matrix (Fin 2) (Fin 2) ℤ
 private def shear : B := ![![1, 1], ![0, 1]]

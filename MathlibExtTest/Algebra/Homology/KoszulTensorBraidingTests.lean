@@ -50,22 +50,25 @@ private def tensorCoordinate : ((ℤ × ℤ) ⊗[ℤ] (ℤ × ℤ)) →ₗ[ℤ] 
 
 private lemma coordinate_tmul (v w : ℤ × ℤ) :
     tensorCoordinate (v ⊗ₜ[ℤ] w) = v.2 * w.1 := by
-  simp [tensorCoordinate, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul, smul_eq_mul]
+  change (TensorProduct.lid ℤ ℤ)
+    (TensorProduct.map (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ) (v ⊗ₜ[ℤ] w)) =
+      v.2 * w.1
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  rfl
 
 private def leg (i j : ℤ) (_h : ComplexShape.π c c c (i, j) = 2) :
     (T.X i).X j ⟶ Z :=
   if i = 1 ∧ j = 1 then ModuleCat.ofHom tensorCoordinate else 0
 
-private def detector : (tensorObj K K).X 2 ⟶ Z :=
+private def detector : (HomologicalComplex.tensorObj K K).X 2 ⟶ Z :=
   T.totalDesc (c₁₂ := c) (i₁₂ := 2) leg
 
-private abbrev inclusion : M ⊗ M ⟶ (tensorObj K K).X 2 :=
+private abbrev inclusion : (M ⊗ M : C) ⟶ (HomologicalComplex.tensorObj K K).X 2 :=
   ιTensorObj K K 1 1 2 (by rfl)
 
 private lemma inclusion_detector : inclusion ≫ detector = ModuleCat.ofHom tensorCoordinate := by
   change T.ιTotal c 1 1 2 (by rfl) ≫ T.totalDesc leg = ModuleCat.ofHom tensorCoordinate
-  simpa only [leg, and_self, ite_true] using T.ι_totalDesc leg 1 1 (by rfl)
+  simpa [leg] using T.ι_totalDesc leg 1 1 (by rfl)
 
 private lemma odd_cell :
     inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 =
@@ -73,6 +76,7 @@ private lemma odd_cell :
   have h := ιTensorObj_koszulTensorBraidingIso_hom K K (1 : ℤ) 1 2 (by rfl)
   have hs : c.σ c c 1 1 = (-1 : ℤˣ) := rfl
   rw [hs] at h
+  dsimp only [K, zeroDifferentialFunctor, inclusion] at h ⊢
   simpa only [Units.neg_smul, one_smul] using h
 
 private lemma braid_tmul (v w : ℤ × ℤ) :
@@ -80,10 +84,10 @@ private lemma braid_tmul (v w : ℤ × ℤ) :
 
 private def v : ℤ × ℤ := (1, 0)
 private def w : ℤ × ℤ := (0, 1)
-private def input : (tensorObj K K).X 2 := inclusion.hom (v ⊗ₜ[ℤ] w)
+private def input : (HomologicalComplex.tensorObj K K).X 2 := inclusion.hom (v ⊗ₜ[ℤ] w)
 
 private lemma input_value : detector.hom input = 0 := by
-  have h := congrArg (fun f : M ⊗ M ⟶ Z => f.hom (v ⊗ₜ[ℤ] w)) inclusion_detector
+  have h := congrArg (fun f : (M ⊗ M : C) ⟶ Z => f.hom (v ⊗ₜ[ℤ] w)) inclusion_detector
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   exact h.trans (coordinate_tmul v w)
 
@@ -91,9 +95,11 @@ private lemma braided_value :
     detector.hom (((koszulTensorBraidingIso K K).hom.f 2).hom input) = -1 := by
   have h : inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 ≫ detector =
       -((β_ M M).hom ≫ ModuleCat.ofHom tensorCoordinate) := by
-    rw [← Category.assoc, odd_cell, Preadditive.neg_comp, Category.assoc,
-      inclusion_detector]
-  have hv := congrArg (fun f : M ⊗ M ⟶ Z => f.hom (v ⊗ₜ[ℤ] w)) h
+    have hc := congrArg
+      (fun t : (M ⊗ M : C) ⟶ (HomologicalComplex.tensorObj K K).X 2 => t ≫ detector)
+      odd_cell
+    simpa only [Category.assoc, Preadditive.neg_comp, inclusion_detector] using hc
+  have hv := congrArg (fun f : (M ⊗ M : C) ⟶ Z => f.hom (v ⊗ₜ[ℤ] w)) h
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
     LinearMap.neg_apply] at hv
   rw [braid_tmul, coordinate_tmul] at hv
@@ -119,21 +125,48 @@ private instance : TotalComplexShapeSymmetrySymmetry c c c where
     exact congrArg Int.negOnePow (mul_comm j i)
 
 example : (koszulTensorBraidingIso K K).hom ≫ (koszulTensorBraidingIso K K).hom =
-    𝟙 (tensorObj K K) :=
+    𝟙 (HomologicalComplex.tensorObj K K) :=
   koszulTensorBraidingIso_hom_hom K K
+
+private abbrev cℕ := ComplexShape.down ℕ
+
+private instance : TotalComplexShapeSymmetry cℕ cℕ cℕ where
+  symm p q := add_comm q p
+  σ p q := (-1 : ℤˣ) ^ (p * q)
+  σ_ε₁ := by
+    intro p p' hp q
+    change p' + 1 = p at hp
+    subst p
+    change ((-1 : ℤˣ) ^ ((p' + 1) * q)) * 1 =
+      (-1 : ℤˣ) ^ q * (-1 : ℤˣ) ^ (p' * q)
+    rw [mul_one, Nat.add_mul, Nat.one_mul, pow_add]
+    exact mul_comm _ _
+  σ_ε₂ := by
+    intro p q q' hq
+    change q' + 1 = q at hq
+    subst q
+    change ((-1 : ℤˣ) ^ (p * (q' + 1))) * (-1 : ℤˣ) ^ p =
+      1 * (-1 : ℤˣ) ^ (p * q')
+    rw [Nat.mul_add, Nat.mul_one, pow_add, one_mul, mul_assoc,
+      Int.units_mul_self, mul_one]
+
+private instance : TotalComplexShapeSymmetrySymmetry cℕ cℕ cℕ where
+  σ_symm p q := by
+    change (-1 : ℤˣ) ^ (q * p) = (-1 : ℤˣ) ^ (p * q)
+    exact congrArg (fun n : ℕ => (-1 : ℤˣ) ^ n) (Nat.mul_comm q p)
 
 private abbrev Kℕ : ChainComplex C ℕ :=
   (zeroDifferentialFunctor (C := C) (ComplexShape.down ℕ)).obj (fun _ => M)
 
 example : (koszulTensorBraidingIso Kℕ Kℕ).hom ≫ (koszulTensorBraidingIso Kℕ Kℕ).hom =
-    𝟙 (tensorObj Kℕ Kℕ) :=
+    𝟙 (HomologicalComplex.tensorObj Kℕ Kℕ) :=
   koszulTensorBraidingIso_hom_hom Kℕ Kℕ
 
 private abbrev twice : K ⟶ K := 𝟙 K + 𝟙 K
 private abbrev thrice : K ⟶ K := (3 : ℕ) • 𝟙 K
 
-example : tensorHom twice thrice ≫ (koszulTensorBraidingIso K K).hom =
-    (koszulTensorBraidingIso K K).hom ≫ tensorHom thrice twice :=
+example : HomologicalComplex.tensorHom twice thrice ≫ (koszulTensorBraidingIso K K).hom =
+    (koszulTensorBraidingIso K K).hom ≫ HomologicalComplex.tensorHom thrice twice :=
   koszulTensorBraidingIso_hom_naturality twice thrice
 
 end KoszulTensorBraidingTests

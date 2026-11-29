@@ -132,8 +132,8 @@ example : (splitting.productEquiv.symm (2, 3)).1.val = (2, 0) ∧
   rw [splitting.productEquiv_symm_apply, splitting.projection_val]
   constructor <;> rfl
 
-example : mapQuotient J swap preserves ((Quotient.mk I) (2, 3)) =
-    (Quotient.mk J) (3, 2) :=
+example : mapQuotient J swap preserves ((NonUnitalSubalgebra.Quotient.mk I) (2, 3)) =
+    (NonUnitalSubalgebra.Quotient.mk J) (3, 2) :=
   mapQuotient_quotientMap J swap preserves (2, 3)
 
 example : J.subtypeHom (mapIdeal J swap preserves ⟨(2, 0), rfl⟩) = (0, 2) :=

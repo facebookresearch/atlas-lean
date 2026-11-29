@@ -84,8 +84,12 @@ example : tensorValue ((ComonObj.comul (X := Y)).hom (ULift.up (1 : ℤ))) = -1 
   change tensorValue ((e.hom ⊗ₘ e.hom).hom
     ((ComonObj.comul (X := X)).hom (e.inv.hom (ULift.up (1 : ℤ))))) = -1
   rw [inverse, unitComul, tensorForward]
-  simp [tensorValue, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul, smul_eq_mul]
+  change (TensorProduct.lid ℤ ℤ)
+    (TensorProduct.map (ULift.moduleEquiv (R := ℤ) (M := ℤ)).toLinearMap
+      (ULift.moduleEquiv (R := ℤ) (M := ℤ)).toLinearMap
+        ((ULift.up (-1 : ℤ) : Y) ⊗ₜ[ℤ] (ULift.up (1 : ℤ) : Y))) = -1
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  rfl
 
 example : epiTransport.counit.hom (ULift.up (1 : ℤ)) = -1 := by
   change e.inv.hom (ULift.up (1 : ℤ)) = -1

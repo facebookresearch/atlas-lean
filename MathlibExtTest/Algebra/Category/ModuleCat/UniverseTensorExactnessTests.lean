@@ -60,14 +60,27 @@ example : (unitIso.{0, 1} ℤ).hom (ULift.up (7 : ℤ)) = ULift.up (7 : ℤ) :=
 
 example : ((TensorProduct.lid S S)
     ((tensorIso.{0, 1} ℤ M M).hom (a ⊗ₜ[ℤ] b))).down = 6 := by
-  rw [tensorIso_hom_tmul, TensorProduct.lid_tmul]
-  rfl
+  have ht : (tensorIso.{0, 1} ℤ M M).hom (a ⊗ₜ[ℤ] b) =
+      (ULift.up (2 : ℤ) : S) ⊗ₜ[S] (ULift.up (3 : ℤ) : S) :=
+    tensorIso_hom_tmul ℤ M M a b
+  calc
+    _ = ((TensorProduct.lid S S)
+        ((ULift.up (2 : ℤ) : S) ⊗ₜ[S] (ULift.up (3 : ℤ) : S))).down :=
+      congrArg (fun t : S ⊗[S] S => ((TensorProduct.lid S S) t).down) ht
+    _ = 6 := by
+      rw [TensorProduct.lid_tmul]
+      rfl
 
 example : originalValue
     ((tensorIso.{0, 1} ℤ M M).inv ((ULift.up (2 : ℤ)) ⊗ₜ[S] (ULift.up (3 : ℤ)))) = 6 := by
-  rw [tensorIso_inv_tmul]
-  simp [originalValue, down, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul, smul_eq_mul]
+  have hi : (tensorIso.{0, 1} ℤ M M).inv
+      ((ULift.up (2 : ℤ) : S) ⊗ₜ[S] (ULift.up (3 : ℤ) : S)) = a ⊗ₜ[ℤ] b :=
+    tensorIso_inv_tmul ℤ M M (ULift.up 2) (ULift.up 3)
+  have hv : originalValue (a ⊗ₜ[ℤ] b) = 6 := by
+    change (TensorProduct.lid ℤ ℤ) (TensorProduct.map down down (a ⊗ₜ[ℤ] b)) = 6
+    rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+    rfl
+  exact (congrArg originalValue hi).trans hv
 
 private def twice : M ⟶ M :=
   ModuleCat.ofHom ((ULift.up (2 : ℤ) : S) • (LinearMap.id : S →ₗ[S] S))
