@@ -190,9 +190,14 @@ theorem hazardMeasure_restrict_Iic_eq_peterson [IsFiniteMeasure F] [IsFiniteMeas
   obtain ⟨hF0, hG0⟩ := mul_ne_zero_iff.1 hpos
   exact inv_eq_mul_inv_mul hF0 hG0 (measure_ne_top _ _) (measure_ne_top _ _)
 
-/-- **The hazard is identified under an unknown censoring law.** Two pairs `(F, G)` and
-`(F', G')` with the same observed-data law `P` have the same hazard on `(-∞, h]` whenever
-`P(X ≥ h) ≠ 0`. -/
+/-- **The hazard is identified under an unknown censoring law.** Let `F`, `F'`, `G` and `G'` be
+finite measures on `ℝ` with the same observed-data measure `P`: `censoredObsLaw F G` and
+`censoredObsLaw F' G'`, the images of `F ⊗ G` and `F' ⊗ G'` under
+`(t, c) ↦ (min t c, decide (t ≤ c))`, are both `P`. If `obsAtRisk P h = P([h, ∞) × univ)` is
+not `0`, then `F` and `F'` have the same hazard measure on `(-∞, h]`; the censoring measures `G`
+and `G'` may differ. When `F` and `G` (and `F'` and `G'`) are probability laws, `P` is the law
+of `(X, δ) = (min T C, decide (T ≤ C))` for independent `T ~ F` and `C ~ G`, and the condition
+reads `P(X ≥ h) ≠ 0`. -/
 theorem hazardMeasure_restrict_Iic_eq_of_censoredObsLaw_eq_of_atRisk [IsFiniteMeasure F]
     [IsFiniteMeasure F'] [IsFiniteMeasure G] [IsFiniteMeasure G']
     (heq : censoredObsLaw F G = censoredObsLaw F' G') {h : ℝ}
