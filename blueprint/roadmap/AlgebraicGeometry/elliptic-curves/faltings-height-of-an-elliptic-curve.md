@@ -129,7 +129,7 @@ $\mathbb{Z} + \mathbb{Z}\tau$ is $\operatorname{Im} \tau$.
   $h_{\mathrm{Fal}}(E/L)$ is defined
 - [Group structure on a Néron model](../not-yet-classified/neron-models/group-structure.md), for the
   group law of $\mathcal{E}$ and its zero section $\varepsilon$
-- [Semistable reduction theorem for abelian varieties](../abelian-varieties/semistable-reduction/semistable-reduction-theorem.md),
+- [Semistable reduction of an abelian variety](../abelian-varieties/semistable-reduction/has-semistable-reduction.md),
   for semistable reduction at a finite place, over the local ring, in the relation with the stable
   height
 - [Stable Faltings height](../abelian-varieties/stable-faltings-height/faltings-height.md), for $h_F(E)$ and
