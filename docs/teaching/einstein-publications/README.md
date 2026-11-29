@@ -1,6 +1,6 @@
 # Einstein's scientific publications: a chronological index
 
-This index covers 359 separately printed records from 1901 to 1955: Einstein's scientific publications and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 227 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
+This index covers 359 bibliographic records from 1901 to 1955, including Einstein's scientific publications, accounts of his talks and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 226 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries, a meeting notice and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
 
 ## Periods
 
@@ -13,16 +13,17 @@ This index covers 359 separately printed records from 1901 to 1955: Einstein's s
 
 ## What a record is
 
-- A record is one separately printed text: a paper, a book, a chapter, a review, a newspaper contribution, a translation that Schilpp numbers, or a separately printed correction, supplement or comment on one of Einstein's own papers. Each correction or addendum has its own record, which names the record it corrects; its pages are not repeated in the venue of that record.
-- Discussion remarks printed after a lecture, and notes added in proof, belong to the record of the lecture or paper; their pages are given separately in its venue. Remarks in other speakers' discussions are not listed.
-- Year is the year of the printing the venue cites, not the date of writing or of the lecture. A reprint or later edition is a record only when Schilpp numbers it; otherwise it is mentioned in the venue.
-- Talk summaries are the short session reports of the Prussian Academy that Schilpp numbers; the cited page carries the report of a talk, not a paper.
+- For a separately printed work, one record identifies one text: a paper, a book, a chapter, a review, a newspaper contribution, a translation that Schilpp numbers, or a separately printed correction, supplement or comment on one of Einstein's own papers. Each correction or addendum has its own record, which names the record it corrects; its pages are not repeated in the venue of that record.
+- Discussion remarks printed after a lecture, and notes added in proof, belong to the record of the lecture or paper; their pages are given separately in its venue where known. Remarks in other speakers' discussions are not listed.
+- Year is the publication year of the edition cited, not the date of writing or of the lecture. For Schilpp 72 and 73 the volume is dated by the 1913 meeting, as in the Princeton edition list for Schilpp 73; the scanned title pages give no separate printing year. A reprint or later edition is a record only when Schilpp numbers it; otherwise it is mentioned in the venue.
+- Talk summaries are the short session reports of the Prussian Academy that Schilpp numbers; the cited page carries the report of a talk, not a paper. Schilpp 72 is a meeting notice, not another paper: its separate roster number is kept so that readers can follow the minutes on p. 146 to Schilpp 73.
+- Within each publication year, entries with Schilpp numbers come first, then Collected Papers numbers in numeric volume and document order, then Weil numbers and unnumbered entries. This order does not imply a month or day of publication.
 - Authors other than Einstein are listed under *With*. An interviewer is named in the title, not as a coauthor.
 
 ## Sources
 
 - **Roster.** The English Wikipedia *List of scientific publications by Albert Einstein*, [revision 1386849003](https://en.wikipedia.org/w/index.php?title=List_of_scientific_publications_by_Albert_Einstein&oldid=1386849003), used as a structured index of three bibliographies whose numbers are kept as given:
-  - P. A. Schilpp (ed.), *Albert Einstein: Philosopher-Scientist* (Library of Living Philosophers, Evanston, 1949; 2nd edition, Tudor, New York, 1951), numbered `Schilpp 1` to `Schilpp 320` with one lettered entry;
+  - P. A. Schilpp (ed.), *Albert Einstein: Philosopher-Scientist* (Library of Living Philosophers, Evanston, 1949; 2nd edition, Tudor, New York, 1951). The identifiers `Schilpp 1` through `Schilpp 320`, including a lettered entry, are the roster’s labels. Neither edition can document numbers assigned to publications after 1951.
   - *The Collected Papers of Albert Einstein* (Princeton University Press), document numbers written `CP 2, 23`;
   - E. Weil, *Albert Einstein: A Bibliography of His Scientific Papers, 1901–1954* (London, 1960), written `Weil *39`.
 - **Second list.** The German Wikisource author page for Albert Einstein, [revision 5118043](https://de.wikisource.org/w/index.php?title=Albert_Einstein&oldid=5118043). It is itself a wiki; agreement with it is reported as such, not as verification.
@@ -34,18 +35,18 @@ This index covers 359 separately printed records from 1901 to 1955: Einstein's s
 
 ## What was checked
 
-The *Checked against* column names, for title and venue (or date, for a newspaper), each source that agrees with the row: *edition list*, *publisher record*, *scan*, *catalogue* or *second list*. *none* means nothing beyond the roster; *none (second list only)* marks the records taken from the second list alone. A dagger (†) marks a spelling correction that could not be checked against a primary record, among them the Dutch title of `Schilpp 78`, whose printed volume was not available.
+The *Checked against* column names, for title and venue (or date, for a newspaper), each source that agrees with the specified field. The first publication date, discussion and notes in proof are labelled separately when they use a different source. The sources are *edition list*, *publisher record*, *scan*, *catalogue* or *second list*. *none* means nothing beyond the roster; *none (second list only)* marks the records taken from the second list alone. A dagger (†) marks a spelling correction that could not be checked against a primary record, among them the Dutch title of `Schilpp 78`, whose printed volume was not available.
 
 | | Records |
 |---|---|
 | All records | 359 |
-| Checked against the edition list, a publisher record, a scan or a catalogue | 244 |
+| Checked against the edition list, a publisher record, a scan or a catalogue | 245 |
 | of which against the edition list (writings to 1921) | 160 |
 | of which identify Einstein as an author and match volume, first page or column, and year in the DOI record | 111 |
-| of which with a page confirmed in a scan | 35 |
+| of which checked against a scan | 40 |
 | of which against a catalogue | 12 |
 | Agreeing only with the second list | 27 |
-| Resting on the roster or the second list alone | 88 |
+| Resting on the roster or the second list alone | 87 |
 | Carrying an unverified correction (†) | 4 |
 
 114 records link a DOI. Three fall outside the four-field count: `Schilpp 146` is a book chapter with no numbered volume; `Schilpp 318` is an interview written by I. Bernard Cohen, not by Einstein; and `Schilpp 310` has no author in the publisher record. Its page is also unresolved: the publisher gives 113 and both lists give U114.
@@ -56,7 +57,7 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 
 | Kind | Records |
 |---|---|
-| article | 227 |
+| article | 226 |
 | chapter | 35 |
 | review | 30 |
 | translation | 24 |
@@ -65,11 +66,12 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 | newspaper | 8 |
 | talk summary | 4 |
 | interview | 1 |
+| meeting notice | 1 |
 
 | Identifiers and coauthors | Records |
 |---|---|
 | with a Schilpp number | 320 |
-| with a Collected Papers number | 141 |
+| with a Collected Papers number | 160 |
 | with a Weil number | 31 |
 | with one or more coauthors | 51 |
 
