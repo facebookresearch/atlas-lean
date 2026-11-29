@@ -27,15 +27,15 @@ private def low : Fin 3 → ℕ := ![3, 0, 0]
 private def high : Fin 3 → ℕ := ![3, 1, 0]
 
 -- The middle vertex has excess 5; the source's excess of -5 is allowed.
-example : (rules (chainCap 5) 0 2 (chainFlow 5 0) low).1 := by
+example : IsPreflow (chainCap 5) 0 (chainFlow 5 0) := by
   rw [preflow_iff]
   decide
 
-example : ¬ (rules (chainCap 4) 0 2 (chainFlow 5 0) low).1 := by
+example : ¬ IsPreflow (chainCap 4) 0 (chainFlow 5 0) := by
   rw [preflow_iff]
   decide
 
-example : ¬ (rules (chainCap 5) 0 2 (chainFlow (-1) 0) low).1 := by
+example : ¬ IsPreflow (chainCap 5) 0 (chainFlow (-1) 0) := by
   rw [preflow_iff]
   decide
 
@@ -44,25 +44,25 @@ example : ¬ (rules (chainCap 5) 0 2 (chainFlow (-1) 0) low).1 := by
 private def sinkToSourceCap : Fin 3 → Fin 3 → ℕ := ![![0, 0, 0], ![0, 0, 0], ![1, 0, 0]]
 private def sinkToSourceFlow : Fin 3 → Fin 3 → ℤ := ![![0, 0, 0], ![0, 0, 0], ![1, 0, 0]]
 
-example : ¬ (rules sinkToSourceCap 0 2 sinkToSourceFlow low).1 ∧
-    (0 : Fin 3) ∉ (rules sinkToSourceCap 0 2 sinkToSourceFlow low).2.2.1 := by
+example : ¬ IsPreflow sinkToSourceCap 0 sinkToSourceFlow ∧
+    ¬ IsActive 0 2 sinkToSourceFlow 0 := by
   rw [preflow_iff, active_iff]
   decide
 
-example : (rules (chainCap 5) 0 2 (chainFlow 5 0) low).2.1 ∧
-    (1 : Fin 3) ∈ (rules (chainCap 5) 0 2 (chainFlow 5 0) low).2.2.1 := by
+example : IsValidLabeling (chainCap 5) 0 2 (chainFlow 5 0) low ∧
+    IsActive 0 2 (chainFlow 5 0) 1 := by
   rw [valid_iff, active_iff]
   decide
 
 -- A wrong source label, a wrong sink label, or a drop of two along 1 → 2 is invalid.
-example : ¬ (rules (chainCap 5) 0 2 (chainFlow 5 0) ![2, 1, 0]).2.1 ∧
-    ¬ (rules (chainCap 5) 0 2 (chainFlow 5 0) ![3, 1, 1]).2.1 ∧
-    ¬ (rules (chainCap 5) 0 2 (chainFlow 5 0) ![3, 2, 0]).2.1 := by
+example : ¬ IsValidLabeling (chainCap 5) 0 2 (chainFlow 5 0) ![2, 1, 0] ∧
+    ¬ IsValidLabeling (chainCap 5) 0 2 (chainFlow 5 0) ![3, 1, 1] ∧
+    ¬ IsValidLabeling (chainCap 5) 0 2 (chainFlow 5 0) ![3, 2, 0] := by
   simp only [valid_iff]
   decide
 
 -- Equal terminals cannot carry both required height labels.
-example : ¬ (rules (chainCap 5) 0 0 (chainFlow 5 0) low).2.1 := by
+example : ¬ IsValidLabeling (chainCap 5) 0 0 (chainFlow 5 0) low := by
   rw [valid_iff]
   decide
 
@@ -71,7 +71,7 @@ example : ¬ (rules (chainCap 5) 0 0 (chainFlow 5 0) low).2.1 := by
 open Cslib.Algorithms.Lean.Graph.MaxFlowMinCut (realCap realFlow isFeasibleFlow_realFlow) in
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow) in
 example (c : Fin 3 → Fin 3 → ℕ) :
-    (rules c 0 2 (EdmondsKarp.zeroFlow 3) low).1 ∧
+    IsPreflow c 0 (EdmondsKarp.zeroFlow 3) ∧
       IsFeasibleFlow (realCap c) 0 2 (realFlow (EdmondsKarp.zeroFlow 3)) := by
   have hz (u v : Fin 3) : EdmondsKarp.zeroFlow 3 u v = 0 := by
     have h := (EdmondsKarp.zeroFlow_feasible (fun _ _ => 0) (0 : Fin 3) 2).capacity_bounds u v
@@ -83,7 +83,7 @@ example (c : Fin 3 → Fin 3 → ℕ) :
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow) in
 example : IsFeasibleFlow (fun u v => (chainCap 3 u v : ℝ)) 0 2
     (fun u v => (chainFlow 3 3 u v : ℝ)) := by
-  have hp : (rules (chainCap 3) 0 2 (chainFlow 3 3) low).1 := by
+  have hp : IsPreflow (chainCap 3) 0 (chainFlow 3 3) := by
     rw [preflow_iff]
     decide
   exact ((preflow_conserved_iff_feasible (by decide : (0 : Fin 3) ≠ 2)).mp
@@ -96,54 +96,48 @@ example : ¬ IsFeasibleFlow (fun u v => (chainCap 5 u v : ℝ)) 0 2
     (fun u v => (chainFlow 5 0 u v : ℝ)) := by
   intro hf
   have he : (∑ u : Fin 3, chainFlow 5 0 2 u) ≤ ∑ u : Fin 3, chainFlow 5 0 u 2 := by decide
-  have hc := ((preflow_conserved_iff_feasible (h := low) (by decide : (0 : Fin 3) ≠ 2)).mpr
-    ⟨hf, he⟩).2
+  have hc := ((preflow_conserved_iff_feasible (by decide : (0 : Fin 3) ≠ 2)).mpr ⟨hf, he⟩).2
   exact (by decide : ¬ ((∑ u : Fin 3, chainFlow 5 0 u 1) = ∑ u : Fin 3, chainFlow 5 0 1 u))
     (hc 1 (by decide) (by decide))
 
 -- The only residual neighbors of 1 are the source at height 3 and the sink at height 0.
 -- The new height is therefore 1, not 4, and it is illegal to relabel 1 again while 1 → 2 is admissible.
-example : Sum.inr (1, high) ∈ (rules (chainCap 5) 0 2 (chainFlow 5 0) low).2.2.2 := by
+example : IsLegalMove (chainCap 5) 0 2 (chainFlow 5 0) low (.relabel 1 high) := by
   rw [relabel_iff, preflow_iff, valid_iff, active_iff]
   decide
 
-example : Sum.inr (1, ![3, 4, 0]) ∉ (rules (chainCap 5) 0 2 (chainFlow 5 0) low).2.2.2 := by
+example : ¬ IsLegalMove (chainCap 5) 0 2 (chainFlow 5 0) low (.relabel 1 ![3, 4, 0]) := by
   rw [relabel_iff, preflow_iff, valid_iff, active_iff]
   decide
 
-example : Sum.inr (1, high) ∉ (rules (chainCap 5) 0 2 (chainFlow 5 0) high).2.2.2 := by
+example : ¬ IsLegalMove (chainCap 5) 0 2 (chainFlow 5 0) high (.relabel 1 high) := by
   rw [relabel_iff, preflow_iff, valid_iff, active_iff]
   decide
 
 -- An empty residual neighborhood supplies no witness for a finite relabel height.
-example (k : Fin 3 → ℕ) :
-    Sum.inr (1, k) ∉ (rules (fun _ _ => 0) 0 2 (chainFlow 0 0) low).2.2.2 := by
+example (k : Fin 3 → ℕ) : ¬ IsLegalMove (fun _ _ => 0) 0 2 (chainFlow 0 0) low (.relabel 1 k) := by
   intro step
-  obtain ⟨_, _, _, _, _, v, hv, _, _⟩ := relabel_iff.mp step
-  exact (by decide : ∀ v : Fin 3, ¬ (0 < (0 : ℤ) - chainFlow 0 0 1 v + chainFlow 0 0 v 1)) v hv
+  have noEdge : ∀ v : Fin 3, ¬ (0 < (0 : ℤ) - chainFlow 0 0 1 v + chainFlow 0 0 v 1) := by decide
+  simpa only [Int.natCast_zero, noEdge, false_and, exists_false, and_false] using relabel_iff.mp step
 
 -- With excess 5 and residual capacity 3, exactly 3 units move and the push saturates.
-example : Sum.inl (1, 2, 3, true, chainFlow 5 3) ∈
-    (rules (chainCap 5) 0 2 (chainFlow 5 0) high).2.2.2 := by
+example : IsLegalMove (chainCap 5) 0 2 (chainFlow 5 0) high (.push 1 2 3 true (chainFlow 5 3)) := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
-example : Sum.inl (1, 2, 3, false, chainFlow 5 3) ∉
-    (rules (chainCap 5) 0 2 (chainFlow 5 0) high).2.2.2 := by
+example : ¬ IsLegalMove (chainCap 5) 0 2 (chainFlow 5 0) high (.push 1 2 3 false (chainFlow 5 3)) := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
 -- With excess 2 and residual capacity 3, exactly 2 units move without saturation.
-example : Sum.inl (1, 2, 2, false, chainFlow 2 2) ∈
-    (rules (chainCap 2) 0 2 (chainFlow 2 0) high).2.2.2 := by
+example : IsLegalMove (chainCap 2) 0 2 (chainFlow 2 0) high (.push 1 2 2 false (chainFlow 2 2)) := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
 -- There is still positive excess at 1 after saturating 1 → 2. The sink took 3
 -- units but is not active, and the now-full forward arc cannot be used again.
-example : (1 : Fin 3) ∈ (rules (chainCap 5) 0 2 (chainFlow 5 3) high).2.2.1 ∧
-    (2 : Fin 3) ∉ (rules (chainCap 5) 0 2 (chainFlow 5 3) high).2.2.1 ∧
-    Sum.inl (1, 2, 0, true, chainFlow 5 3) ∉ (rules (chainCap 5) 0 2 (chainFlow 5 3) high).2.2.2 := by
+example : IsActive 0 2 (chainFlow 5 3) 1 ∧ ¬ IsActive 0 2 (chainFlow 5 3) 2 ∧
+    ¬ IsLegalMove (chainCap 5) 0 2 (chainFlow 5 3) high (.push 1 2 0 true (chainFlow 5 3)) := by
   simp only [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
@@ -153,11 +147,11 @@ example : (1 : Fin 3) ∈ (rules (chainCap 5) 0 2 (chainFlow 5 3) high).2.2.1 �
 private def returnCap : Fin 3 → Fin 3 → ℕ := ![![0, 5, 0], ![0, 0, 0], ![0, 0, 0]]
 private def raised : Fin 3 → ℕ := ![3, 4, 0]
 
-example : Sum.inr (1, raised) ∈ (rules returnCap 0 2 (chainFlow 5 0) low).2.2.2 := by
+example : IsLegalMove returnCap 0 2 (chainFlow 5 0) low (.relabel 1 raised) := by
   rw [relabel_iff, preflow_iff, valid_iff, active_iff]
   decide
 
-example : Sum.inl (1, 0, 5, true, chainFlow 0 0) ∈ (rules returnCap 0 2 (chainFlow 5 0) raised).2.2.2 := by
+example : IsLegalMove returnCap 0 2 (chainFlow 5 0) raised (.push 1 0 5 true (chainFlow 0 0)) := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
@@ -166,12 +160,12 @@ example : Sum.inl (1, 0, 5, true, chainFlow 0 0) ∈ (rules returnCap 0 2 (chain
 private def loopCap : Fin 3 → Fin 3 → ℕ := ![![0, 5, 0], ![0, 2, 0], ![0, 0, 0]]
 private def loopFlow : Fin 3 → Fin 3 → ℤ := ![![0, 5, 0], ![0, 2, 0], ![0, 0, 0]]
 
-example : Sum.inr (1, high) ∈ (rules loopCap 0 2 loopFlow low).2.2.2 ∧
-    Sum.inr (1, raised) ∉ (rules loopCap 0 2 loopFlow low).2.2.2 := by
+example : IsLegalMove loopCap 0 2 loopFlow low (.relabel 1 high) ∧
+    ¬ IsLegalMove loopCap 0 2 loopFlow low (.relabel 1 raised) := by
   simp only [relabel_iff, preflow_iff, valid_iff, active_iff]
   decide
 
-example : Sum.inl (1, 1, 2, true, chainFlow 5 0) ∉ (rules loopCap 0 2 loopFlow low).2.2.2 := by
+example : ¬ IsLegalMove loopCap 0 2 loopFlow low (.push 1 1 2 true (chainFlow 5 0)) := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
@@ -181,17 +175,17 @@ private def oppositeCap : Fin 3 → Fin 3 → ℕ := ![![0, 5, 4], ![0, 0, 4], !
 private def oppositeFlow : Fin 3 → Fin 3 → ℤ := ![![0, 5, 4], ![0, 0, 1], ![0, 2, 0]]
 private def oppositeAfter : Fin 3 → Fin 3 → ℤ := ![![0, 5, 4], ![0, 0, 4], ![0, 0, 0]]
 
-example : Sum.inl (1, 2, 5, true, oppositeAfter) ∈ (rules oppositeCap 0 2 oppositeFlow high).2.2.2 := by
+example : IsLegalMove oppositeCap 0 2 oppositeFlow high (.push 1 2 5 true oppositeAfter) := by
   rw [push_iff, preflow_iff, valid_iff, active_iff]
   decide
 
--- Client: the public characterization determines the amount and saturation of any
--- legal push along the antiparallel example's residual arc, without knowing its output matrix.
+-- Client: use the named starting-state fields and read just the amount and saturation.
 example {d : ℤ} {b : Bool} {g : Fin 3 → Fin 3 → ℤ}
-    (step : Sum.inl (1, 2, d, b, g) ∈ (rules oppositeCap 0 2 oppositeFlow high).2.2.2) :
-    d = 5 ∧ b = true := by
-  obtain ⟨_, _, _, _, _, hd, hb, _⟩ := push_iff.mp step
+    (step : IsLegalMove oppositeCap 0 2 oppositeFlow high (.push 1 2 d b g)) :
+    IsPreflow oppositeCap 0 oppositeFlow ∧ IsValidLabeling oppositeCap 0 2 oppositeFlow high ∧
+      IsActive 0 2 oppositeFlow 1 ∧ d = 5 ∧ b = true := by
+  obtain ⟨hd, hb⟩ := push_amount_and_saturation step
   have hd5 : d = 5 := hd.trans (by decide)
-  exact ⟨hd5, hb.mpr (hd5.trans (by decide))⟩
+  exact ⟨step.preflow, step.valid, step.active, hd5, hb.mpr (hd5.trans (by decide))⟩
 
 end Cslib.Algorithms.Lean.PushRelabel
