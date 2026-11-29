@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.DirichletCharacter.Quadratic
 public import Mathlib.NumberTheory.KummerDedekind
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.RamificationInertia.Galois
+import Mathlib.Algebra.Polynomial.SpecificDegree
 
 @[expose] public section
 
@@ -111,18 +112,10 @@ private theorem quad_eq_mul {F : Type*} [Field F] {b c r s : F} (h1 : b = -(r + 
 /-- A monic quadratic polynomial over a field without roots is irreducible. -/
 private theorem quad_irreducible {F : Type*} [Field F] {b c : F}
     (hr : ∀ x : F, x ^ 2 + b * x + c ≠ 0) : Irreducible (X ^ 2 + C b * X + C c : F[X]) := by
-  rw [(quad_monic b c).irreducible_iff_natDegree']
-  refine ⟨fun h => ?_, fun g h _ _ hgh hdeg => ?_⟩
-  · have := quad_natDegree b c
-    rw [h, natDegree_one] at this
-    exact absurd this (by decide)
-  · rw [quad_natDegree, Finset.mem_Ioc] at hdeg
-    have h1 : h.natDegree = 1 := by omega
-    obtain ⟨x, hx⟩ := exists_root_of_degree_eq_one
-      ((degree_eq_iff_natDegree_eq_of_pos one_pos).mpr h1)
-    have := root_mul_left_of_isRoot g hx
-    rw [hgh, IsRoot.def] at this
-    exact hr x (by simpa using this)
+  refine irreducible_of_degree_le_three_of_not_isRoot ?_ fun x hx => hr x ?_
+  · rw [quad_natDegree, Finset.mem_Icc]
+    omega
+  · simpa using hx
 
 private theorem polySign_quad_no_root {F : Type*} [Field F] {b c : F}
     (hr : ∀ x : F, x ^ 2 + b * x + c ≠ 0) : polySign (X ^ 2 + C b * X + C c : F[X]) = -1 :=
@@ -361,19 +354,21 @@ equals the Kronecker symbol `MetaMathlibExt.kroneckerSym (b ^ 2 - 4 * c) p`.
 
 The proof applies the Kummer–Dedekind theorem
 (`KummerDedekind.normalizedFactors_ideal_map_eq_normalizedFactors_min_poly_mk_map`), in the
-form of F. Keune, *Number Fields*, 2023, Theorem 3.6 (p. 51): "Assume the prime number p
-satisfies p ∤ (OK : Z[ϑ]). Let f = g1^e1 · · · gr^er be the factorization of the polynomial
-f ∈ Fp [X] as a product of irreducible polynomials [...] Then pOK = (p, g1 (ϑ))e1 · · ·
-(p, gr (ϑ))er is the factorization of pOK as a product of prime ideals." (Exponents and the bars
-over the reductions mod $p$ are lost in the text extraction.) Here $\mathbb{Z}[\omega]
+form of F. Keune, *Number Fields*, 2023, Theorem 3.6 (p. 51): if the prime $p$ does not divide
+the index $(\mathcal{O}_K : \mathbb{Z}[\vartheta])$ and the reduction modulo $p$ of the minimal
+polynomial $f$ of $\vartheta$ factors in $\mathbb{F}_p[X]$ as
+$\bar f = \bar g_1^{e_1} \cdots \bar g_r^{e_r}$ with distinct monic irreducible $\bar g_i$, then
+$p\mathcal{O}_K = (p, g_1(\vartheta))^{e_1} \cdots (p, g_r(\vartheta))^{e_r}$ is the factorization
+of $p\mathcal{O}_K$ into prime ideals. Here $\mathbb{Z}[\omega]
 = \mathcal{O}_K$, so the conductor hypothesis holds for every $p$, and the minimal polynomial of
 $\omega$ is $X^2 + bX + c$. For odd $p$ its factorization modulo $p$ is read off from
 $4(X^2 + bX + c) = (2X + b)^2 - (b^2 - 4c)$, which gives the Legendre symbol; for $p = 2$ it is
 $(X + c)^2$ if $b$ is even, $X(X + 1)$ if $b$ is odd and $c$ is even, and the irreducible
 $X^2 + X + 1$ if $b$ and $c$ are odd, matching `MetaMathlibExt.kroneckerAtTwo`. This is the
-computation behind Keune, Theorem 3.7 (pp. 52–53), there for $\mathbb{Q}(\sqrt m)$: "If p ∤ m
-and m is not a square in Fp , then p remains prime", "If m ≡ 1 (mod 8), then 2 splits
-completely", "If m ≡ 5 (mod 8), then 2 remains prime". -/
+computation behind Keune, Theorem 3.7 (pp. 52–53), stated for $\mathbb{Q}(\sqrt m)$ with
+$m \neq 1$ squarefree: for odd $p$, "If p ∤ m and m is not a square in Fp , then p remains
+prime"; for $p = 2$, "If m ≡ 1 (mod 8), then 2 splits completely" and "If m ≡ 5 (mod 8), then 2
+remains prime". -/
 theorem quadraticSplittingSign_eq_kroneckerSym_of_adjoin_eq_top (hK : Module.finrank ℚ K = 2)
     {ω : integralClosure ℤ K} (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ}
     (hroot : ω ^ 2 + b • ω + c • 1 = 0) {p : ℕ} (hp : p.Prime) :
@@ -428,8 +423,8 @@ with Kronecker symbol $\left(\frac{b^2 - 4c}{p}\right) = 0$. Then
 $p\mathcal{O}_K = \mathfrak{p}^2$ for a prime ideal $\mathfrak{p}$ of $\mathcal{O}_K$ with
 absolute norm $N(\mathfrak{p}) = p$ (`Ideal.absNorm`).
 
-Keune, *Number Fields*, 2023, Theorem 3.7 c) (p. 53), for $\mathbb{Q}(\sqrt m)$: "If p | m,
-then p ramifies". -/
+Keune, *Number Fields*, 2023, Theorem 3.7 c) (p. 53), for $\mathbb{Q}(\sqrt m)$ with
+$m \neq 1$ squarefree and $p$ odd: "If p | m, then p ramifies". -/
 theorem quadraticPrimeDecomposition_ramified (hK : Module.finrank ℚ K = 2)
     {ω : integralClosure ℤ K} (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ}
     (hroot : ω ^ 2 + b • ω + c • 1 = 0) {p : ℕ} (hp : p.Prime)
@@ -506,8 +501,8 @@ of $\sigma$ to $\mathcal{O}_K$ (`galRestrict`). (There is exactly one such $\sig
 $K/\mathbb{Q}$ is Galois of degree $2$; the proof uses that the Galois group acts transitively on
 the primes above $p$, `Ideal.exists_comap_galRestrict_eq`.)
 
-Keune, *Number Fields*, 2023, Theorem 3.7 b) (p. 53), for $\mathbb{Q}(\sqrt m)$: "If p ∤ m and
-m ≡ n² (mod p), then p splits completely". -/
+Keune, *Number Fields*, 2023, Theorem 3.7 b) (p. 53), for $\mathbb{Q}(\sqrt m)$ with
+$m \neq 1$ squarefree and $p$ odd: "If p ∤ m and m ≡ n² (mod p), then p splits completely". -/
 theorem quadraticPrimeDecomposition_split (hK : Module.finrank ℚ K = 2)
     {ω : integralClosure ℤ K} (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ}
     (hroot : ω ^ 2 + b • ω + c • 1 = 0) {p : ℕ} (hp : p.Prime)
@@ -535,8 +530,9 @@ theorem quadraticPrimeDecomposition_split (hK : Module.finrank ℚ K = 2)
 with Kronecker symbol $\left(\frac{b^2 - 4c}{p}\right) = -1$. Then $p\mathcal{O}_K$ is a prime
 ideal of $\mathcal{O}_K$ of absolute norm $p^2$ (`Ideal.absNorm`).
 
-Keune, *Number Fields*, 2023, Theorem 3.7 a) (p. 53), for $\mathbb{Q}(\sqrt m)$: "If p ∤ m and
-m is not a square in Fp , then p remains prime". -/
+Keune, *Number Fields*, 2023, Theorem 3.7 a) (p. 53), for $\mathbb{Q}(\sqrt m)$ with
+$m \neq 1$ squarefree and $p$ odd: "If p ∤ m and m is not a square in Fp , then p remains
+prime". -/
 theorem quadraticPrimeDecomposition_inert (hK : Module.finrank ℚ K = 2)
     {ω : integralClosure ℤ K} (hω : Algebra.adjoin ℤ {ω} = ⊤) {b c : ℤ}
     (hroot : ω ^ 2 + b • ω + c • 1 = 0) {p : ℕ} (hp : p.Prime)
