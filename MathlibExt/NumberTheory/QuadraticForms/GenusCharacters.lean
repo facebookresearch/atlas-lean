@@ -24,6 +24,12 @@ characters of a class (`BinaryQuadraticForm.FormClass.genusCharacter`). For a ne
 discriminant, two positive definite classes are in the same genus, that is, properly equivalent
 over $\mathbb{Q}$, exactly when all their genus characters agree
 (`BinaryQuadraticForm.FormClass.sameGenus_iff_genusCharacter_eq`): Knapp's genus is Gauss's genus.
+
+The representative lemma for form classes and the aligned-representative proof that a product of
+represented values is a value of the product class
+(`BinaryQuadraticForm.FormClass.mul_mem_intValues`) are adapted from the private `exists_eq_mk`
+and from `BinaryQuadraticForm.FormClass.mul_mem_ratValues` in
+`MathlibExt.NumberTheory.QuadraticForms.Genera`.
 -/
 
 set_option autoImplicit false
@@ -298,7 +304,8 @@ theorem genusChar_eq_of_values {D : ℤ} (hf : IsFundamentalDiscriminant D) {a b
   · exact jacobiSym_eq_of_values hpp h2 (hd ▸ hpD) hprim
       (not_dvd_of_isCoprime hpu hr hpD) (not_dvd_of_isCoprime hpu hr' hpD)
 
-/-- The genus characters $\chi_p$, $p \mid D$, of an integer prime to $D$ are $\pm 1$. -/
+/-- For a prime factor $p$ of $|D|$ and an integer $r$ prime to $D$, the genus character
+$\chi_p(r)$ is $\pm 1$. -/
 theorem genusChar_eq_one_or_neg_one {D : ℤ} {p : ℕ}
     (hp : p ∈ D.natAbs.primeFactors) {r : ℤ} (hr : IsCoprime r D) :
     genusChar D p r = 1 ∨ genusChar D p r = -1 := by
@@ -373,7 +380,11 @@ paragraph before Problem 35 and Problem 35, p. 74. -/
 noncomputable def genusCharacter (x : FormClass D) (p : ℕ) : ℤ :=
   if h : ∃ r ∈ intValues x, IsCoprime r D then genusChar D p h.choose else 1
 
-/-- The genus character of a class is that of any of its integer values prime to $D$. -/
+/-- For a fundamental discriminant $D$ and a prime factor $p$ of $|D|$, the genus character
+$\chi_p$ of a class of discriminant $D$ is $\chi_p(r)$ for any integer value $r$ of the class prime
+to $D$. Both hypotheses are needed: $x^2 + y^2$, of fundamental discriminant $-4$, represents $1$
+and $5$, both prime to $-4$, but $\left(\frac{1}{3}\right) = 1$ and
+$\left(\frac{5}{3}\right) = -1$, and $3 \nmid 4$. -/
 theorem genusCharacter_eq (hf : IsFundamentalDiscriminant D) {x : FormClass D} {r : ℤ}
     (hr : r ∈ intValues x) (hcop : IsCoprime r D) {p : ℕ} (hp : p ∈ D.natAbs.primeFactors) :
     genusCharacter x p = genusChar D p r := by
@@ -412,7 +423,9 @@ theorem mul_mem_intValues [Fact (¬ IsSquare D)] {x y : FormClass D} {v w : ℤ}
 
 variable [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)]
 
-/-- The genus characters are multiplicative.
+/-- **The genus characters are multiplicative.** For a fundamental discriminant $D$ (not a square,
+$D \equiv 0, 1 \pmod 4$), a prime factor $p$ of $|D|$ and classes $\mathcal{C}$, $\mathcal{C}'$ of
+discriminant $D$, $\chi_p(\mathcal{C}\mathcal{C}') = \chi_p(\mathcal{C})\,\chi_p(\mathcal{C}')$.
 
 Source: Anthony W. Knapp, *Advanced Algebra*, digital second edition, 2016, Chapter I,
 Problem 36, p. 75: "the genus characters respect the operation of multiplication of proper
@@ -429,14 +442,16 @@ theorem genusCharacter_mul (hf : IsFundamentalDiscriminant D) (x y : FormClass D
     genusCharacter_eq hf (mul_mem_intValues hr ht) (hrc.mul_left htc) hp, genusChar_mul]
 
 omit [Fact (¬ IsSquare D)] in
-/-- The genus characters of the identity class are $1$. -/
+/-- For a fundamental discriminant $D$ ($D \equiv 0, 1 \pmod 4$) and a prime factor $p$ of $|D|$,
+the genus character $\chi_p$ of the identity class is $1$. -/
 theorem genusCharacter_one (hf : IsFundamentalDiscriminant D) {p : ℕ}
     (hp : p ∈ D.natAbs.primeFactors) : genusCharacter (1 : FormClass D) p = 1 := by
   have h1 : (1 : ℤ) ∈ intValues (1 : FormClass D) := by
     rw [one_def]; exact ⟨1, 0, by ring⟩
   rw [genusCharacter_eq hf h1 isCoprime_one_left hp, genusChar_one]
 
-/-- The genus characters $\chi_p$, $p \mid D$, of a class are $\pm 1$. -/
+/-- For a fundamental discriminant $D$ (not a square, $D \equiv 0, 1 \pmod 4$) and a prime factor
+$p$ of $|D|$, the genus character $\chi_p$ of every class of discriminant $D$ is $\pm 1$. -/
 theorem genusCharacter_eq_one_or_neg_one (hf : IsFundamentalDiscriminant D) (x : FormClass D)
     {p : ℕ} (hp : p ∈ D.natAbs.primeFactors) :
     genusCharacter x p = 1 ∨ genusCharacter x p = -1 := by
@@ -477,8 +492,10 @@ noncomputable def genusCharacterHom (hD : D < 0) (hf : IsFundamentalDiscriminant
     exact genusSignUnit_mul (genusCharacter_eq_one_or_neg_one hf _ p.2)
       (genusCharacter_eq_one_or_neg_one hf _ p.2)
 
-/-- Two positive definite classes have the same image under the genus character homomorphism
-exactly when all their genus characters agree. -/
+/-- For a negative fundamental discriminant $D$, two elements of the subgroup of positive definite
+classes have the same image under the genus character homomorphism exactly when their genus
+characters $\chi_p$ agree at every prime factor $p$ of $|D|$, the coordinates of the homomorphism.
+-/
 theorem genusCharacterHom_eq_iff (hD : D < 0) (hf : IsFundamentalDiscriminant D)
     (x y : posDefSubgroup D hD) :
     genusCharacterHom hD hf x = genusCharacterHom hD hf y ↔
@@ -496,8 +513,10 @@ theorem genusCharacterHom_eq_iff (hD : D < 0) (hf : IsFundamentalDiscriminant D)
     exact (genusSignUnit_inj (genusCharacter_eq_one_or_neg_one hf _ p.2)
       (genusCharacter_eq_one_or_neg_one hf _ p.2)).2 (h p p.2)
 
-/-- The principal genus lies in the kernel of the genus characters: squares have trivial
-characters. -/
+/-- For a negative fundamental discriminant $D$, the principal genus (the squares of classes),
+intersected with the subgroup of positive definite classes, lies in the kernel of the genus
+character homomorphism on that subgroup: squares have trivial characters at every prime factor of
+$|D|$. -/
 theorem principalGenus_le_ker_genusCharacterHom (hD : D < 0)
     (hf : IsFundamentalDiscriminant D) :
     (principalGenus D).subgroupOf (posDefSubgroup D hD) ≤ (genusCharacterHom hD hf).ker := by
@@ -633,7 +652,9 @@ have the same genus characters $\chi_p$ for every prime $p \mid D$.
 Source: Anthony W. Knapp, *Advanced Algebra*, digital second edition, 2016, Chapter I,
 Problem 40, p. 75: the classes "relative to proper equivalence over $\mathbb{Q}$, i.e., genera"
 and the classes "relative to similarity modulo $D$" (equal genus characters, Problem 35)
-coincide. The proof here: the genus characters form a homomorphism whose kernel contains the
+coincide. Problem 35 shows that each genus character is well defined on a similarity class; that
+the characters separate the genera comes from the counting argument of Problems 37–40. The proof
+here follows that count: the genus characters form a homomorphism whose kernel contains the
 principal genus, the subgroup of squares (Knapp's Theorem 1.14), and whose image has at least
 $2^{\omega(D) - 1}$ elements by Dirichlet's theorem (Problems 38–39), the number of genera. -/
 theorem sameGenus_iff_genusCharacter_eq (hD : D < 0) (hf : IsFundamentalDiscriminant D)

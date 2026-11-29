@@ -45,6 +45,26 @@ example : ¬ RatProperlyEquivalent (toRat (1, 0, 14)) (toRat (3, 2, 5)) := by
   have h7 := h 7 (Nat.mem_primeFactors.2 ⟨by decide, by decide, by decide⟩)
   norm_num [genusChar] at h7
 
+/-- The class of $3x^2 + 2xy + 5y^2$ at $D = -56$, a positive definite class. -/
+theorem mem_posDefSubgroup_three_two_five :
+    mk (D := -56) 3 2 5 (by norm_num [discrim]) (by norm_num) ∈
+      posDefSubgroup (-56) (by norm_num) :=
+  (mk_mem_posDefSubgroup _).2 (by norm_num)
+
+/-- The coordinate at $2$ of the genus character homomorphism on the class of $(3, 2, 5)$ at
+$D = -56$ is $-1$: the form represents $3$ at $(1, 0)$, and $D/4 = -14 \equiv 2 \pmod 8$, so the
+character at $2$ is $\chi_8(3) = -1$. -/
+example : genusCharacterHom (D := -56) (by norm_num) isFundamental_neg_fiftysix
+    ⟨_, mem_posDefSubgroup_three_two_five⟩
+    ⟨2, Nat.mem_primeFactors.2 ⟨Nat.prime_two, by decide, by decide⟩⟩ = -1 := by
+  change genusSignUnit (genusCharacter (mk (D := -56) 3 2 5 (by norm_num [discrim])
+    (by norm_num)) 2) = -1
+  rw [genusCharacter_eq isFundamental_neg_fiftysix (r := 3)
+    (mem_intValues_mk.2 ⟨1, 0, by ring⟩)
+    (Int.isCoprime_iff_gcd_eq_one.2 (by norm_num))
+    (Nat.mem_primeFactors.2 ⟨Nat.prime_two, by decide, by decide⟩)]
+  decide
+
 #check @genusChar_eq_of_values
 #check @genusCharacter_eq
 #check @genusCharacter_mul
