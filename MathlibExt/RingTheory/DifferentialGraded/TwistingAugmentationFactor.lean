@@ -22,8 +22,8 @@ when η followed by f and f followed by ε are zero as degree-m cochains.
 
 When I has a comonoid structure making η a comonoid morphism and ε is a monoid morphism,
 convolution of degree-m and degree-n cochains is reduced if either factor is reduced. The
-total degree is m+n. Each twisting cochain is reduced for its own maps, and convolution
-against either of its zero outer composites vanishes.
+total degree is m+n. Each twisting cochain is reduced for its own maps; convolution against a zero
+outer composite is governed by the general zero-convolution laws.
 -/
 
 @[expose] public section
@@ -60,7 +60,9 @@ def IsReducedCochain {m : ℤ} (η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) �
     f.comp (HomComplex.Cochain.ofHom ε) (add_zero m) = 0
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).obj X)] [MonObj A] [ComonObj C] in
 /-- Reduction of the zero homogeneous cochain.
 
 For any η,ε and integer m, the zero degree-m cochain is reduced because both outer composites
@@ -70,26 +72,6 @@ theorem IsReducedCochain.zero {m : ℤ}
     (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)) :
     IsReducedCochain (m := m) η ε 0 :=
   ⟨HomComplex.Cochain.comp_zero _ _, HomComplex.Cochain.zero_comp _ _⟩
-
-/-- Convolution vanishing from a twisting coaugmentation composite.
-
-For a twisting cochain τ, its composite (ofHom τ.coaug).comp τ.tau is zero in degree one.
-Convolving this on the left with any degree-n cochain I → A gives zero. A comonoid structure
-on I is assumed to define this convolution source. -/
-theorem conv_reduced_left (τ : TwistingCochain (R := R) (C := C) (A := A))
-    [ComonObj (𝟙_ (CochainComplex (ModuleCat R) ℤ))]
-    {n : ℤ} (g : HomComplex.Cochain (𝟙_ (CochainComplex (ModuleCat R) ℤ)) A n) :
-    conv ((HomComplex.Cochain.ofHom τ.coaug).comp τ.tau (zero_add 1)) g = 0 := by
-  rw [τ.coaug_vanish, conv_zero_left]
-
-/-- Convolution vanishing from a twisting augmentation composite.
-
-For τ, the degree-one composite τ.tau.comp(ofHom τ.aug) is zero. Convolution of any degree-n
-cochain C → I with this zero right factor is zero, using the tensor-unit monoid. -/
-theorem conv_reduced_right (τ : TwistingCochain (R := R) (C := C) (A := A))
-    {n : ℤ} (g : HomComplex.Cochain C (𝟙_ (CochainComplex (ModuleCat R) ℤ)) n) :
-    conv g (τ.tau.comp (HomComplex.Cochain.ofHom τ.aug) (add_zero 1)) = 0 := by
-  rw [τ.aug_vanish, conv_zero_right]
 
 /-- Reduction of a twisting cochain in its own maps.
 

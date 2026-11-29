@@ -32,6 +32,7 @@ degree n+1. The Maurer–Cartan equation is δτ+τ⋆τ=0. It implies Dᵣ_ττ
 
 For background on twisting morphisms, see J.-L. Loday and B. Vallette, Algebraic Operads,
 Springer, 2012, <https://doi.org/10.1007/978-3-642-30362-3>.
+The name bar denotes the right convolution perturbation on homogeneous Hom cochains.
 -/
 
 @[expose] public section
