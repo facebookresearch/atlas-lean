@@ -1,8 +1,6 @@
 # Flatness and étaleness criteria for homomorphisms of group schemes
 
-This node is still to be broken down: the statements are precise, but their proofs are not.
-
-Let $S$ be a scheme. The targets are:
+Let $S$ be a scheme.
 
 1. (Fibrewise criterion of flatness.) Let $X$ and $Y$ be $S$-schemes locally of finite presentation,
    $f \colon X \to Y$ a morphism over $S$, $x \in X$, $y = f(x)$ and $s \in S$ the image of $x$.
@@ -19,41 +17,40 @@ Let $S$ be a scheme. The targets are:
    and $H$ are smooth, then $f$ is étale if and only if its differential $\operatorname{Lie}(G) \to
    \operatorname{Lie}(H)$ at the identity is an isomorphism. For morphisms $\alpha, \beta \colon G
    \to H$ of $k$-schemes preserving the identity, the product $\alpha \beta = m_H \circ (\alpha,
-   \beta)$ has differential $d\alpha_e + d\beta_e$ at the identity, as the differential of the
-   multiplication $m_H$ at $(e, e)$ is the addition of $\operatorname{Lie}(H)$; in particular
-   multiplication by $n$ on a commutative $G$ has differential $n$.
+   \beta)$ has differential $d\alpha_e + d\beta_e$ at the identity; in particular multiplication by
+   $n$ on a commutative $G$ has differential $n$.
 
-The page on [isogenies of abelian schemes](isogenies-of-abelian-schemes.md) uses them as follows. By
-3 on the fibres and 1 over $S$, a surjective homomorphism of abelian schemes and multiplication by
-$n$ are flat; by 3, $n_A$ is étale on a fibre $A_s$ exactly when $n$ is invertible in $k(s)$ or
-$A_s$ has dimension $0$, and 2 passes from the fibres to $S$.
+Item 1 is the [fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md); item 2 is
+[étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
+and [étaleness through the fibres](etaleness-through-the-fibres.md); item 3 is
+[the flatness of surjective homomorphisms onto reduced groups](surjective-homomorphisms-onto-reduced-groups-are-flat.md)
+(a smooth group scheme is reduced), [étale homomorphisms of smooth groups](etale-homomorphisms-of-smooth-groups.md)
+and [the differential of a product](differential-of-a-product-of-morphisms.md).
 
 ## Depends on
 
-- [Flat morphisms of schemes](../schemes-and-morphisms/flat-morphism-of-schemes.md), for the flat
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for the flat
   morphisms of the statement
-- [Smooth morphisms of schemes](../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for its smooth morphisms
-- [Étale morphisms of schemes](../schemes-and-morphisms/etale-morphism-of-schemes.md), for its étale
-  morphisms
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for its
+  étale morphisms
+- [Group schemes over a base](group-schemes-over-a-base.md), for the group schemes and their
+  homomorphisms
+- [Tangent space at the identity of a group scheme](tangent-space-at-the-identity.md), for
+  $\operatorname{Lie}(G)$ and the differentials
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-A good expansion has pages for: the local criterion of flatness and its fibrewise form (EGA IV₃,
-§11.3, Théorème (11.3.10); Stacks Project, Section 37.16); the description of étale morphisms
-through flatness and their fibres (Stacks Project, Section 29.37, Lemma 29.37.15, Tag 02GU); and,
-over a field, the flatness of a surjective homomorphism onto a smooth group scheme, through generic
-flatness and translations, and the Jacobian criterion for étaleness at the identity, carried to
-every point by translations.
-
-A good expansion also states and links:
-
-- group schemes over a base (Stacks Project, Section 39.4), with their Lie algebras, for the
-  statement
+- [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md), for item 1
+- [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
+  and [étaleness through the fibres](etaleness-through-the-fibres.md), for item 2
+- [Surjective homomorphisms onto reduced group schemes are flat](surjective-homomorphisms-onto-reduced-groups-are-flat.md),
+  for the flatness in item 3
+- [Étale homomorphisms of smooth group schemes](etale-homomorphisms-of-smooth-groups.md), for the
+  étaleness in item 3
+- [Differential of a product of morphisms](differential-of-a-product-of-morphisms.md), for the
+  differentials in item 3
 
 ## Sources
 
@@ -61,14 +58,11 @@ A good expansion also states and links:
   Étude locale des schémas et des morphismes de schémas, troisième partie*, Publications
   Mathématiques de l'IHÉS 28 (1966): Théorème (11.3.10) (critère de platitude par fibres), in the
   case 2° (morphisms locally of finite presentation), with $\mathcal{F} = \mathcal{O}_X$.
-- The Stacks Project, Theorem 37.16.2, <https://stacks.math.columbia.edu/tag/039C> (critère de
-  platitude par fibres), and Lemma 29.37.15, <https://stacks.math.columbia.edu/tag/02GU> (étaleness
-  at a point through flatness and the fibre).
+- The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Theorem 37.16.2
+  (Tag 039C); Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU).
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>: the
-  proof of Proposition 2.3.15, p. 17, which cites his Proposition B.1.4 for the flatness on the
-  fibres of a surjective homomorphism onto a smooth group scheme, and Mumford–Fogarty–Kirwan, Lemma
-  6.12.
+  proof of Proposition 2.3.15, p. 17, and Proposition B.1.4 with its proof.
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the proof of Theorem I.7.2, p. 33 (the
   differential of $n_A$, its additivity and étaleness by homogeneity).
