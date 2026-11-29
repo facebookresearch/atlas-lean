@@ -276,17 +276,22 @@ private lemma proper_value :
   classical
   unfold TensorPower.properShuffleConvolutionTwo
   rw [Finset.sum_eq_single proper11]
-  · rw [TensorPower.shuffleCutEnd_eq_cast]
-    dsimp only [proper11]
-    simp only [TensorPower.cast_refl]
-    change TensorPower.signedShuffleEnd (k := ℤ) (V := V) 1 1
-      (PiTensorProduct.tprod ℤ word01) = _
+  · have hcast : TensorPower.cast ℤ V (rfl : (1 + 1 : ℕ) = 2) =
+        LinearEquiv.refl ℤ (TensorPower ℤ 2 V) :=
+      TensorPower.cast_refl ℤ V (rfl : (2 : ℕ) = 2)
+    have hcut := congrArg
+      (fun f : TensorPower ℤ 2 V →ₗ[ℤ] TensorPower ℤ 2 V => f (PiTensorProduct.tprod ℤ word01))
+      (TensorPower.shuffleCutEnd_eq_cast (k := ℤ) (V := V) proper11.val)
+    have hconj := congrArg
+      (fun e : TensorPower ℤ 2 V ≃ₗ[ℤ] TensorPower ℤ 2 V =>
+        e (TensorPower.signedShuffleEnd (k := ℤ) (V := V) 1 1
+          (e.symm (PiTensorProduct.tprod ℤ word01)))) hcast
     have hp := signed11
     change TensorPower.signedShuffleEnd (k := ℤ) (V := V) 1 1
       (TensorPower.mulEquiv (R := ℤ) (M := V) (n := 1) (m := 1)
         (PiTensorProduct.tprod ℤ left11 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ right11)) = _ at hp
     rw [TensorPower.tprod_mul_tprod, append11] at hp
-    exact hp
+    exact hcut.trans (hconj.trans hp)
   · intro z hz hne
     exact False.elim (hne (proper2_eq z))
   · intro hnot
@@ -303,8 +308,14 @@ private lemma convolution2 :
   rw [proper_value, sub_eq_add_neg, ← add_assoc]
   have hthree : (2 : ℤ) • PiTensorProduct.tprod ℤ word01 +
       PiTensorProduct.tprod ℤ word01 = (3 : ℤ) • PiTensorProduct.tprod ℤ word01 := by
-    simpa only [one_smul] using
-      (add_smul (2 : ℤ) 1 (PiTensorProduct.tprod ℤ word01)).symm
+    have hsum : ((2 : ℤ) + 1) • PiTensorProduct.tprod ℤ word01 =
+        (3 : ℤ) • PiTensorProduct.tprod ℤ word01 :=
+      congrArg (fun r : ℤ => r • PiTensorProduct.tprod ℤ word01)
+        (by decide : (2 : ℤ) + 1 = 3)
+    exact (congrArg (fun y : TensorPower ℤ 2 V =>
+      (2 : ℤ) • PiTensorProduct.tprod ℤ word01 + y)
+        (one_smul ℤ (PiTensorProduct.tprod ℤ word01)).symm).trans
+      ((add_smul (2 : ℤ) 1 (PiTensorProduct.tprod ℤ word01)).symm.trans hsum)
   rw [hthree, sub_eq_add_neg]
 
 private def read120 : TensorPower ℤ 3 V →ₗ[ℤ] ℤ :=
