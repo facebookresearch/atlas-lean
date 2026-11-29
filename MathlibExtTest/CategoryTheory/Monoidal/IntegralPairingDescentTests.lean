@@ -14,6 +14,7 @@ module
 
 import MathlibExt.CategoryTheory.Monoidal.PairingDescentCoherence
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.LinearAlgebra.BilinearMap
 import Mathlib.Data.ZMod.Basic

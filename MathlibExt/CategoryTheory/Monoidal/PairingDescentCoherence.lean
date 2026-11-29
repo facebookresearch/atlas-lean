@@ -136,7 +136,7 @@ lemma epi_tensorHom_of_preservesEpimorphisms {A B D F : C} {f : A ⟶ B} {g : D 
     [Epi f] [Epi g] [(tensorRight D).PreservesEpimorphisms]
     [(tensorLeft B).PreservesEpimorphisms] : Epi (f ⊗ₘ g) := by
   rw [tensorHom_def]
-  infer_instance
+  exact epi_comp' ((tensorRight D).map_epi f) ((tensorLeft B).map_epi g)
 
 end TensorEpimorphisms
 
