@@ -27,8 +27,9 @@ the total space of `M`, since `M` is flat over `R`
 
 ## Main results
 
-* `WeierstrassCurve.WeierstrassModel.subsingleton_hom`: there is at most one morphism between two
-  Weierstrass models; in particular, isomorphic Weierstrass models are uniquely isomorphic.
+* `WeierstrassCurve.WeierstrassModel.subsingleton_hom`: any two morphisms between two Weierstrass
+  models of `E` are equal. Together with `CategoryTheory.Iso.ext`, it follows that isomorphic
+  Weierstrass models are uniquely isomorphic.
 
 ## References
 
@@ -55,15 +56,14 @@ instance isReduced (M : E.WeierstrassModel R) : IsReduced M.𝒲 :=
 
 /-- **There is at most one morphism between Weierstrass models.** Let `R` be a discrete valuation
 ring with fraction field `K` and `E` an elliptic curve over `K`. For abstract integral Weierstrass
-models `M` and `M'` of `E` over `R`, any two morphisms `M ⟶ M'` are equal. In particular, an
-isomorphism `M ≅ M'` is unique: isomorphic Weierstrass models are uniquely isomorphic.
+models `M` and `M'` of `E` over `R`, any two morphisms `M ⟶ M'`, that is morphisms of schemes over
+`R` respecting the identifications of the generic fibres with `E`, are equal. Together with
+`CategoryTheory.Iso.ext`, it follows that isomorphic Weierstrass models are uniquely isomorphic.
 
 Source: B. Conrad, *Minimal models for elliptic curves* (21 November 2015), Example 2.5, p. 2:
 "Note also that R-flatness and R-separatedness ensure that there can be at most one map between
-abstract Weierstrass models of E. Thus, in the above setup, f is the unique isomorphism between W
-and W′; in this sense, we may say that isomorphic abstract integral Weierstrass models of E are
-uniquely isomorphic." -/
-instance subsingleton_hom (M M' : E.WeierstrassModel R) : Subsingleton (M ⟶ M') := by
+abstract Weierstrass models of E." -/
+theorem subsingleton_hom (M M' : E.WeierstrassModel R) : Subsingleton (M ⟶ M') := by
   refine ⟨fun φ ψ => Hom.ext ?_⟩
   -- both morphisms induce `i'⁻¹ ∘ i` on the generic fibres
   have h : pullback.map M.f (Spec.map (CommRingCat.ofHom (algebraMap R K))) M'.f
@@ -78,5 +78,7 @@ instance subsingleton_hom (M M' : E.WeierstrassModel R) : Subsingleton (M ⟶ M'
   refine ext_of_isDominant_of_isSeparated M'.f (by rw [Hom.hom_f, Hom.hom_f])
     (pullback.fst M.f (Spec.map (CommRingCat.ofHom (algebraMap R K)))) ?_
   simpa using congrArg (· ≫ pullback.fst M'.f (Spec.map (CommRingCat.ofHom (algebraMap R K)))) h
+
+attribute [instance] subsingleton_hom
 
 end WeierstrassCurve.WeierstrassModel
