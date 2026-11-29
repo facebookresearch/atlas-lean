@@ -24,6 +24,7 @@ import Mathlib.RingTheory.Ideal.Over
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.RingTheory.Ideal.Maps
 import Mathlib.Data.Finset.Card
+import Mathlib.Order.Filter.AtTopBot.Finite
 
 /-!
 # Prime norm powers eventually fall below the quadratic primorial
@@ -91,36 +92,6 @@ private theorem nth_prime_le_two_pow (n : ℕ) : Nat.nth Nat.Prime n ≤ 2 ^ (n 
       _ ≤ 2 * 2 ^ (n + 1) := by omega
       _ = 2 ^ (n + 1 + 1) := hexp
 
-/-- A fixed-base exponential eventually falls below the factorial. -/
-private theorem pow_lt_factorial (C : ℕ) (hC : 2 ≤ C) (m : ℕ)
-    (hm : C ^ (2 * C - 1) + 2 * C ≤ m) :
-    C ^ m < Nat.factorial m := by
-  have h2C1 : 2 * C - 1 ≤ m := by omega
-  have h1 : (2 * C) ^ (m - (2 * C - 1)) ≤ Nat.factorial m := by
-    have hsub : Finset.Ico (2 * C - 1) m ⊆ Finset.range m := by
-      intro x hx
-      exact Finset.mem_range.mpr (Finset.mem_Ico.mp hx).2
-    calc (2 * C) ^ (m - (2 * C - 1))
-        = ∏ _i ∈ Finset.Ico (2 * C - 1) m, (2 * C) := by
-          rw [Finset.prod_const, Nat.card_Ico]
-      _ ≤ ∏ i ∈ Finset.Ico (2 * C - 1) m, (i + 1) :=
-          Finset.prod_le_prod (fun i hi => by
-            have h' := (Finset.mem_Ico.mp hi).1
-            omega)
-      _ ≤ ∏ i ∈ Finset.range m, (i + 1) :=
-          Finset.prod_le_prod_of_subset_of_one_le hsub (fun i _ _ => by omega)
-      _ = Nat.factorial m := Finset.prod_range_add_one_eq_factorial m
-  have hCpow : C ^ m = C ^ (2 * C - 1) * C ^ (m - (2 * C - 1)) := by
-    rw [← pow_add, Nat.add_sub_cancel' h2C1]
-  have hk : C ^ (2 * C - 1) ≤ m - (2 * C - 1) := by omega
-  have h2 : C ^ (2 * C - 1) < 2 ^ (m - (2 * C - 1)) :=
-    lt_of_lt_of_le Nat.lt_two_pow_self (pow_le_pow_right₀ (by omega) hk)
-  calc C ^ m = C ^ (2 * C - 1) * C ^ (m - (2 * C - 1)) := hCpow
-    _ < 2 ^ (m - (2 * C - 1)) * C ^ (m - (2 * C - 1)) :=
-        mul_lt_mul_of_pos_right h2 (pow_pos (by omega) _)
-    _ = (2 * C) ^ (m - (2 * C - 1)) := (mul_pow 2 C _).symm
-    _ ≤ Nat.factorial m := h1
-
 /-- A prime divides every integer above one that divides its square. -/
 private theorem prime_dvd_of_dvd_sq {q m : ℕ} (hq : q.Prime) (hdvd : m ∣ q ^ 2)
     (hm : 1 < m) : q ∣ m := by
@@ -172,33 +143,6 @@ private theorem exists_prime_ideal_over {K : Type*} [Field K] [NumberField K]
     omega
   exact ⟨Q, hQprime, hQbot, hdvd, hgt1⟩
 
-/-- The set of absolute norms of nonzero prime ideals of a quadratic number field
-is infinite: above every rational prime there is a prime ideal whose norm is a
-multiple of that prime. -/
-private theorem primeNormSet_infinite {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) :
-    (Set.ofPred (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
-      Ideal.absNorm P = x)).Infinite := by
-  apply Set.infinite_of_not_bddAbove
-  rintro ⟨B, hB⟩
-  obtain ⟨p, hpB, hp⟩ := Nat.exists_infinite_primes (B + 1)
-  obtain ⟨Q, hQprime, hQbot, hdvd, hgt1⟩ := exists_prime_ideal_over hK p hp
-  have hpdvd : p ∣ Ideal.absNorm Q := prime_dvd_of_dvd_sq hp hdvd hgt1
-  have hpos : 0 < Ideal.absNorm Q := by omega
-  have hle : p ≤ Ideal.absNorm Q := Nat.le_of_dvd hpos hpdvd
-  have hmem : Ideal.absNorm Q ∈ Set.ofPred
-      (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) :=
-    ⟨Q, hQprime, hQbot, rfl⟩
-  have hle' := hB hmem
-  omega
-
-/-- For `n ≥ 1`, the prime norm `quadPrimeNorm K n` is the `(n - 1)`-st element of the
-set of prime ideal norms. -/
-private theorem primeNorm_eq_nth {K : Type*} [Field K] [NumberField K] (n : ℕ) :
-    quadPrimeNorm K (n + 1) =
-      Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) n := by
-  simp only [quadPrimeNorm, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
-
 /-- The `(n + 1)`-st prime norm is at most `4 ^ (n + 1)`: the first `n + 1` rational primes give
 distinct ideal norms at most the square of the last prime, so
 `quadPrimeNorm K (n + 1) ≤ 4 ^ (n + 1)`. -/
@@ -206,7 +150,7 @@ private theorem primeNorm_le_four_pow {K : Type*} [Field K] [NumberField K]
     (hK : Module.finrank ℚ K = 2) (n : ℕ) :
     quadPrimeNorm K (n + 1) ≤ 4 ^ (n + 1) := by
   have hinfS : (Set.ofPred (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
-      Ideal.absNorm P = x)).Infinite := primeNormSet_infinite hK
+      Ideal.absNorm P = x)).Infinite := infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq
   have hinfP : (Set.ofPred Nat.Prime).Infinite := Nat.infinite_setOfPred_prime
   have hchoice : ∀ q : ℕ, q.Prime → ∃ m : ℕ,
       (∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = m) ∧ m ∣ q ^ 2 ∧
@@ -258,7 +202,7 @@ private theorem primeNorm_le_four_pow {K : Type*} [Field K] [NumberField K]
         _ ≤ (Nat.nth Nat.Prime n) ^ 2 :=
             Nat.pow_le_pow_left ((Nat.nth_le_nth hinfP).mpr hi') _
   have hnth := nth_le_of_mem_card hinfS _ _ _ hmem hle hcard
-  rw [← primeNorm_eq_nth] at hnth
+  rw [← quadPrimeNorm_succ_eq_nth] at hnth
   have hprime : Nat.nth Nat.Prime n ≤ 2 ^ (n + 1) := nth_prime_le_two_pow n
   have h4 : ((2 ^ (n + 1)) ^ 2) = 4 ^ (n + 1) := by
     rw [show (4 : ℕ) = 2 ^ 2 by decide, ← pow_mul, ← pow_mul]
@@ -268,13 +212,12 @@ private theorem primeNorm_le_four_pow {K : Type*} [Field K] [NumberField K]
     _ ≤ (2 ^ (n + 1)) ^ 2 := Nat.pow_le_pow_left hprime _
     _ = 4 ^ (n + 1) := h4
 
-/-- The `n`-th prime norm is at least `n + 2`. -/
-private theorem primeNorm_ge_add_two {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) (n : ℕ) :
+/-- The `(n + 1)`-st prime norm is at least `n + 2`. -/
+private theorem primeNorm_ge_add_two {K : Type*} [Field K] [NumberField K] (n : ℕ) :
     n + 2 ≤ Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
       Ideal.absNorm P = x) n := by
   have hinfS : (Set.ofPred (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
-      Ideal.absNorm P = x)).Infinite := primeNormSet_infinite hK
+      Ideal.absNorm P = x)).Infinite := infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq
   have h2 : ∀ k : ℕ, 2 ≤ Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
       Ideal.absNorm P = x) k := by
     intro k
@@ -298,12 +241,11 @@ private theorem primeNorm_ge_add_two {K : Type*} [Field K] [NumberField K]
 
 /-- The primorial norm is at least `(n + 1)!`: it is a product over distinct prime
 ideals, one for each of the first `n` prime norms, each at least the next integer. -/
-private theorem factorial_le_primorialNorm {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) (n : ℕ) :
+private theorem factorial_le_primorialNorm {K : Type*} [Field K] [NumberField K] (n : ℕ) :
     Nat.factorial (n + 1) ≤ quadPrimorialNorm K n := by
   classical
   have hinfS : (Set.ofPred (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
-      Ideal.absNorm P = x)).Infinite := primeNormSet_infinite hK
+      Ideal.absNorm P = x)).Infinite := infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq
   have hchoice : ∀ j : ℕ, ∃ P : Ideal (𝓞 K),
       P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P =
         Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
@@ -329,7 +271,7 @@ private theorem factorial_le_primorialNorm {K : Type*} [Field K] [NumberField K]
     by_cases hn : n = 0
     · omega
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-      rw [primeNorm_eq_nth]
+      rw [quadPrimeNorm_succ_eq_nth]
       apply (Nat.nth_le_nth hinfS).mpr
       have h := Finset.mem_range.mp hj
       omega
@@ -356,7 +298,7 @@ private theorem factorial_le_primorialNorm {K : Type*} [Field K] [NumberField K]
   calc Nat.factorial (n + 1) = ∏ j ∈ Finset.range n, (j + 2) := hfacteq n
     _ ≤ ∏ j ∈ Finset.range n, Nat.nth (fun x => ∃ P : Ideal (𝓞 K),
           P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) j :=
-        Finset.prod_le_prod (fun j _ => primeNorm_ge_add_two hK j)
+        Finset.prod_le_prod (fun j _ => primeNorm_ge_add_two j)
     _ = ∏ Q ∈ (Finset.range n).image P, Ideal.absNorm Q := by
         rw [Finset.prod_image hPInj]
         apply Finset.prod_congr rfl
@@ -389,18 +331,13 @@ public theorem exists_quadPrimeNorm_pow_lt_quadPrimorialNorm {K : Type*} [Field 
     (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (ℓ : ℕ) :
     ∃ n₀ : ℕ, ∀ n ≥ n₀, quadPrimeNorm K (n + 1) ^ (ℓ + 1) < quadPrimorialNorm K n := by
   set C : ℕ := 4 ^ (ℓ + 1) with hC
-  have hC4 : 4 ≤ C := by
-    rw [hC]
-    calc (4 : ℕ) = 4 ^ 1 := (pow_one 4).symm
-      _ ≤ 4 ^ (ℓ + 1) := pow_le_pow_right₀ (by omega) (by omega)
-  refine ⟨C ^ (2 * C - 1) + 2 * C, fun n hn => ?_⟩
-  have hm : C ^ (2 * C - 1) + 2 * C ≤ n + 1 := by omega
-  have hfactorial :=
-    exists_quadPrimeNorm_pow_lt_quadPrimorialNorm.pow_lt_factorial C (by omega)
-      (n + 1) hm
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (Nat.eventually_pow_lt_factorial_sub C 0)
+  refine ⟨N, fun n hn => ?_⟩
+  have hfactorial : C ^ (n + 1) < Nat.factorial (n + 1) := by
+    simpa only [Nat.sub_zero] using hN (n + 1) (by omega)
   have hupper := exists_quadPrimeNorm_pow_lt_quadPrimorialNorm.primeNorm_le_four_pow hK n
   have hlower :=
-    exists_quadPrimeNorm_pow_lt_quadPrimorialNorm.factorial_le_primorialNorm hK n
+    exists_quadPrimeNorm_pow_lt_quadPrimorialNorm.factorial_le_primorialNorm (K := K) n
   have hexp : (4 ^ (n + 1)) ^ (ℓ + 1) = C ^ (n + 1) := by
     rw [hC, ← pow_mul, ← pow_mul]
     congr 1
