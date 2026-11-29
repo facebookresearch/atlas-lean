@@ -14,14 +14,16 @@ public import CSLibExt.Languages.InstructionSelection.StructuralTilings
 # Tilings of intermediate-code trees
 
 A tiling combines a structural cover of a well-sorted intermediate-code tree
-with a finite catalog of semantically valid tiles. Validity is relative to an
-abstract IR evaluator and target instruction semantics, not a concrete ISA.
+with a finite catalog of semantically valid schematic tiles. Arity-indexed
+predicates let one pattern cover many operator symbols, including unbounded
+families of literals or labels, and the emitter receives the matched tree.
+Validity is relative to abstract IR and target instruction semantics.
 
 ## References
 
 * Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 lecture
   notes (2022), “Mapping instructions to tiles”, “Tiles as translations”,
-  “Greedy tiling”, and the additive cost model in “Optimal tiling”,
+  “Tiling branches”, “Greedy tiling”, and “Optimal tiling”,
   <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>.
 -/
 
@@ -33,30 +35,31 @@ open FirstOrder
 
 variable {L : Language} {Id Instr State Value : Type*}
 
-/-- **Tilings of intermediate-code trees.** For a finite catalog of tile identifiers and their
-tile descriptions, `Tiles` requires a structural cover and semantic validity of every catalog
-entry. The Boolean `returnsValue` classifies the IR operators. Every operand of the input tree
+/-- **Tilings of intermediate-code trees.** For a finite catalog of tile identifiers and
+schematic descriptions, `Tiles` requires a structural cover and validity of every catalog entry.
+A covered operator must satisfy its pattern node's predicate at the same arity. There need not
+be finitely many operators, and an emitter receives the whole matched closed tree. Every operand
 must be a well-sorted expression; a statement may occur only at the root. Recursively tile the
 root match's holes in the same mode, give hole number `i` the fresh temporary `addr ++ [i]`, and
-emit their code left to right before the instantiated root template. The result is `some addr`
-for an expression root and `none` for a statement root. Costs add as natural numbers. With no
-holes the prefix code and cost are empty and zero; an empty catalog has no tiling.
+emit their code left to right before the instantiated root template. Expression roots return
+`some addr` and statement roots return `none`. The natural-number costs of matched instances add.
+With no holes their code and cost contributions are empty and zero; an empty catalog has no tiling.
 
 Validity is relative to the total IR expression evaluator `eval`, IR statement transformer
-`effect`, and instruction step `step` on the source state and temporary store. At every
-well-sorted match, whenever the hole temporaries contain the respective expression values in the
-initial state, the template must either preserve the source state and compute the expression's
-value into its result temporary, or perform the statement's state transformation with no result.
-Temporaries outside the tile's address prefix must be preserved. This can describe control effects
-via the state, but does not fix a target ISA.
+`effect`, and target instruction step `step` on the source state and temporary store. At every
+well-sorted match, when the hole temporaries contain their IR values, executing the template
+must preserve the source state and put the expression value into its result temporary, or
+perform the statement's state transformation without a result. Both cases preserve temporaries
+outside the tile's address prefix. Control effects can be represented in the state; no ISA is fixed.
 
-In greedy mode (`greedy = true`), the root tile must have maximal priority among all matching
-catalog entries before attempting to tile the holes; ties are allowed. In unrestricted mode
-(`greedy = false`) no priority comparison is required. The catalog is complete for a compiler
-if each well-sorted tree it produces admits an unrestricted tiling.
+Greedy mode (`greedy = true`) requires highest priority among all matching catalog entries before
+attempting the holes; ties are allowed. Unrestricted mode (`greedy = false`) imposes no priority
+comparison. A catalog is complete for a compiler if every well-sorted tree it produces has an
+unrestricted tiling.
 
 Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Mapping
-instructions to tiles”, “Tiles as translations”, “Greedy tiling”, and “Optimal tiling”. -/
+instructions to tiles”, “Tiles as translations”, “Tiling branches”, “Greedy tiling”, and
+“Optimal tiling”. -/
 inductive Tiles (catalog : Finset Id) (tile : Id → Tile L Instr)
     (returnsValue : ∀ {n}, L.Functions n → Bool)
     (eval : L.Term Empty → State → Value) (effect : L.Term Empty → State → State)
@@ -69,23 +72,24 @@ inductive Tiles (catalog : Finset Id) (tile : Id → Tile L Instr)
       (cover : StructuralTiles catalog tile returnsValue greedy addr tree result code cost) :
       Tiles catalog tile returnsValue eval effect step greedy addr tree result code cost
 
-/-- **Completeness from valid primitive tiles.** Suppose every member of the finite catalog is
-valid for the supplied IR and instruction semantics and there is a primitive tile for every
-ranked operator, with one hole per operand. Every well-sorted tree then has an unrestricted
-tiling from any starting address `addr`: its result is `some addr` for an expression and `none`
-for a statement. -/
-theorem Tiles.of_primitive_tiles {catalog : Finset Id} {tile : Id → Tile L Instr}
+/-- **Completeness from valid schematic primitive tiles.** Suppose every member of the finite
+catalog is valid for the supplied IR and instruction semantics, and every ranked operator is
+accepted by a catalog pattern with a hole at each immediate operand. The same entry can accept
+arbitrarily many operators of its arity. Then every well-sorted tree has an unrestricted tiling
+from any starting address `addr`: the result is `some addr` for an expression and `none` for a
+statement. -/
+theorem Tiles.exists_of_primitive_tiles {catalog : Finset Id} {tile : Id → Tile L Instr}
     {returnsValue : ∀ {n}, L.Functions n → Bool}
     {eval : L.Term Empty → State → Value} {effect : L.Term Empty → State → State}
     {step : State × (List Nat → Value) → Instr → State × (List Nat → Value)}
     (valid : ∀ id ∈ catalog, Tile.Valid returnsValue eval effect step (tile id))
-    (primitive : ∀ {n} (op : L.Functions n), ∃ id ∈ catalog, ∃ priority cost emit,
-      tile id = .mk op (fun _ ↦ .var ()) priority cost emit)
+    (primitive : ∀ {n} (op : L.Functions n), ∃ id ∈ catalog, ∃ accepts : L.Functions n → Prop,
+      accepts op ∧ (tile id).pattern = .func accepts (fun _ ↦ .hole))
     {tree : L.Term Empty} {value : Bool} (sorted : WellSorted returnsValue tree value)
     (addr : List Nat) :
     ∃ code cost, Tiles catalog tile returnsValue eval effect step false addr tree
       (if value then some addr else none) code cost := by
-  obtain ⟨code, cost, cover⟩ := StructuralTiles.of_primitive_tiles primitive sorted addr
+  obtain ⟨code, cost, cover⟩ := StructuralTiles.exists_of_primitive_tiles primitive sorted addr
   exact ⟨code, cost, .intro valid cover⟩
 
 end Cslib.InstructionSelection
