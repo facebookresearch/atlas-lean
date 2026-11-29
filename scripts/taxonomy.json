@@ -20428,7 +20428,7 @@
   "WantedExt/GroupTheory/SimpleTwoGeneratorEmbeddingKourovka4Problem59Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Boone–Higman theorem"},
   "WantedExt/GroupTheory/SimpleTwoThreeGeneratedCardinalityKourovka4Problem60Wanted": {"to": "GroupTheory/generation", "title": "(2,3)-generation of groups"},
   "WantedExt/GroupTheory/SingularBraidDesingularizationAMR10Problem1223Wanted": {"to": "GroupTheory/presentations-and-decision-problems/braid-and-artin", "title": "Singular braid monoids"},
-  "WantedExt/GroupTheory/SkewFieldFiniteLinearSolubleKourovka3Problem14Wanted": {"to": "GroupTheory/linear-groups", "title": "Jordan's theorem on finite linear groups"},
+  "WantedExt/GroupTheory/SkewFieldFiniteLinearSolubleKourovka3Problem14Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Jordan's theorem on finite linear groups"},
   "WantedExt/GroupTheory/SmallCriticalExponentVirtuallyFreeAMR10Problem0506Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Kleinian groups of small critical exponent"},
   "WantedExt/GroupTheory/SolubleMinNormalUncountableKourovka5Problem60Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/SolubleProductMinimaxKourovka9Problem54Wanted": {"to": "GroupTheory/factorized-groups", "title": "Products of minimax groups"},
