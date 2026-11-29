@@ -27,3 +27,4 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Strict positivity of the finite spherical Laughlin charge gap](spherical-laughlin-charge-gap-positive.md)
 - [Eventual lower bound for the spherical Laughlin charge gap](spherical-laughlin-eventual-charge-gap-lower-bound.md)
 - [Undecidable problems in quantum physics](undecidable-problems-in-quantum-physics/README.md)
+- [Uncertainty estimate of the hydrogen ground state](uncertainty-estimate-of-the-hydrogen-ground-state.md)

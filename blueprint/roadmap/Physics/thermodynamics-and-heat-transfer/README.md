@@ -13,3 +13,5 @@ Thermodynamic states and balances of engineering systems, power and refrigeratio
 - [Thermal resistance of layers and films in series](thermal-resistance-of-layers-and-films-in-series/README.md)
 
 - [Coupled heat and moisture transport](coupled-heat-and-moisture-transport/README.md)
+- [Kinetic theory, fluctuations and transport](kinetic-theory-fluctuations-and-transport/README.md)
+- [Statistical models of magnets and fluids](statistical-models-of-magnets-and-fluids/README.md)
