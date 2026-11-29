@@ -144,28 +144,21 @@ theorem original_small_etale_derived_sections :
           e F (n + 1) = ep (L.obj F) n := by
   intro J Γ L
   obtain ⟨p, ep, hPacket, hn, hU⟩ := positive_ext_original_map_naturality.{u, w} X
-  let H : Sheaf J AddCommGrpCat.{w} → ℕ → Type (max u w) :=
-    fun F q => Sheaf.H.{max u w, max u w, u, u + 1} (L.obj F) q
-  let D : Sheaf J AddCommGrpCat.{w} → ℕ → Type (max u w) :=
-    fun F q => (Γ.rightDerived q).obj (L.obj F)
-  let e : ∀ (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ), H F q ≃+ D F q :=
-    fun F q => joinDegree (H := H F) (D := D F)
+  let H := fun (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ) =>
+    Sheaf.H.{max u w, max u w, u, u + 1} (L.obj F) q
+  let D := fun (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ) =>
+    (Γ.rightDerived q).obj (L.obj F)
+  let e := fun (F : Sheaf J AddCommGrpCat.{w}) (q : ℕ) =>
+    joinDegree (H := H F) (D := D F)
       (zeroDerivedEquiv.{u, w} X (L.obj F)) (fun n => ep (L.obj F) n) q
   have hNatural :
       ∀ (F F' : Sheaf J AddCommGrpCat.{w}) (f : F ⟶ F') (q : ℕ) (x : H F q),
         e F' q (Sheaf.H.map (L.map f) q x) =
           (Γ.rightDerived q).map (L.map f) (e F q x) := by
     intro F F' f q x
-    have h := joinDegree_naturality
-      (H := H F) (H' := H F') (D := D F) (D' := D F')
-      (zeroDerivedEquiv.{u, w} X (L.obj F))
-      (zeroDerivedEquiv.{u, w} X (L.obj F'))
-      (fun n => ep (L.obj F) n) (fun n => ep (L.obj F') n)
-      (fun q y => Sheaf.H.map (L.map f) q y)
-      (fun q y => (Γ.rightDerived q).map (L.map f) y)
-      (fun y => zeroDerivedEquiv_naturality.{u, w} X (L.map f) y)
-      (fun n y => hn (L.obj F) (L.obj F') (L.map f) n y) q x
-    exact h
+    cases q with
+    | zero => exact zeroDerivedEquiv_naturality.{u, w} X (L.map f) x
+    | succ n => exact hn (L.obj F) (L.obj F') (L.map f) n x
   have hZero :
       ∀ (F : Sheaf J AddCommGrpCat.{w}) (x : H F 0),
         (Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{max u w}
