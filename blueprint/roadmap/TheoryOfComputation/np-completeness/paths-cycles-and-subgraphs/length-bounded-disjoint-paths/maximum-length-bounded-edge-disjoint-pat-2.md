@@ -16,6 +16,7 @@ The proof has two independent parts: [MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS
 
 ## Depends on
 
+- [The decision problem MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS with a fixed length bound](fixed-bound-dec-2.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

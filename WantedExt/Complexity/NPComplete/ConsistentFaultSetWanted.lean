@@ -19,6 +19,7 @@ diagnosable systems and probabilistic fault diagnosis", IEEE Transactions on Com
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,11 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
 -/
 
 /-- An instance: the number `n` of units, the tests `((u_i, u_j), a_ij)` (unit `u_i` tests unit
@@ -96,5 +95,23 @@ noncomputable def consistentFaultSetDec :
 checkable in polynomial time. -/
 public theorem_wanted consistentFaultSet_mem_NP :
     consistentFaultSetDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to CONSISTENT FAULT SET.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+An instance of VERTEX COVER with a graph on `n` vertices and a bound `k` with `1 ≤ k ≤ n` maps to
+the system on the units `Fin n` with the two tests `((u, v), true)` and `((v, u), true)` for every
+edge `uv`, and bound `t = k`. With every outcome `1`, a set of units is a consistent fault set
+exactly when it is a vertex cover, and for `k ≤ n` a graph has a vertex cover of exactly `k`
+vertices exactly when it has one of at most `k`. Every other bit string, including an instance
+with `k = 0` or `k > n`, maps to a fixed yes-instance or a fixed no-instance according to its
+answer, which is decided in polynomial time.
+
+For the underlying NP-hardness result: Fujiwara and Kinoshita (1978), Problem 1 and Theorem 1;
+Maheshwari and Hakimi (1976). VERTEX COVER is NP-complete by Karp, *Reducibility among
+combinatorial problems* (1972), Main Theorem (NODE COVER). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_consistentFaultSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec consistentFaultSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentFaultSet

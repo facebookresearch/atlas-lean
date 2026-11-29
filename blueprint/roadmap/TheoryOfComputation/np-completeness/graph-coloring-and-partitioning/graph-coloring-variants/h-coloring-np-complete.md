@@ -9,6 +9,7 @@ The proof has two independent parts: [H-COLORING belongs to NP for every fixed n
 ## Depends on
 
 - [H-COLORING as a decision problem](h-coloring-dec.md)
+- [Valid H-COLORING patterns](valid-pattern.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
