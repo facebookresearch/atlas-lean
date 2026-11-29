@@ -25,8 +25,8 @@ The source results are stated for *admissible* queries over a schema (`Query.Adm
 nonempty body, a head made of variables (repetitions allowed), every head variable occurring
 in the body, and every body atom naming a relation of the schema with its arity. Constants may
 occur in body atoms. The native `Query` type is broader (empty bodies, head constants, head
-variables missing from the body, arbitrary arities); those queries are not graded as source
-cases here.
+variables missing from the body, arbitrary arities); the results on minimizations and cores
+assume `Query.Admissible`.
 
 * `Query.atoms`, `Query.size`: the atom set and its size; a repeated body atom counts once.
 * `Query.Admissible.of_equivalent`: a query equivalent to an admissible one is admissible, so
@@ -36,10 +36,11 @@ cases here.
 * `exists_isCore`, `IsCore.isMinimization`, `exists_isMinimization_sub`: existence of cores, and
   every core of an admissible query is a minimization of it.
 * `Iso`, `IsMinimization.iso`, `IsCore.iso`: minimizations, and cores, are unique up to
-  isomorphism (variable renaming, constants fixed).
-* `UContained`, `ucontained_iff`: for nonempty unions of admissible queries, each union with one
-  shared head list, a union is contained in another exactly when each of its disjuncts is
-  contained in some disjunct of the other.
+  isomorphism (variable renaming, constants fixed). Homomorphisms both ways without the inverse
+  conditions give only equivalence (`equivalent_iff_hom`).
+* `UContained`, `ucontained_iff`: a union of queries is contained in another exactly when each
+  of its disjuncts is contained in some disjunct of the other; nonempty unions of admissible
+  queries with one shared head list (`UCQAdmissible`) are a special case.
 
 Algorithms for computing cores, cores of unions and complexity bounds are not treated here.
 
@@ -51,6 +52,11 @@ Algorithms for computing cores, cores of unions and complexity bounds are not tr
   Proposition 29.1.
 * S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
   Section 6.2 (Theorem 6.2.6, Proposition 6.2.9) and Exercise 6.14.
+* A. K. Chandra and P. M. Merlin, *Optimal implementation of conjunctive queries in relational
+  data bases*, Proceedings of the 9th Annual ACM Symposium on Theory of Computing (STOC), 1977,
+  77–90, doi:10.1145/800105.803397.
+* Y. Sagiv and M. Yannakakis, *Equivalences among relational expressions with the union and
+  difference operators*, Journal of the ACM 27(4), 1980, 633–655, doi:10.1145/322217.322221.
 -/
 
 @[expose] public section
@@ -147,12 +153,12 @@ theorem equivalent_iff_hom (Q Q' : Query) :
     exact ⟨(contained_iff_hom Q Q').mpr hE.1, (contained_iff_hom Q' Q).mpr hE.2⟩
 
 /-- Equivalence of queries with constants is symmetric. -/
-private theorem Equivalent.symm {Q Q' : Query} (h : Equivalent Q Q') : Equivalent Q' Q :=
+theorem Equivalent.symm {Q Q' : Query} (h : Equivalent Q Q') : Equivalent Q' Q :=
   ⟨h.2, h.1⟩
 
 /-- Equivalence of queries with constants is transitive: satisfying assignments and head
 equations compose. -/
-private theorem Equivalent.trans {Q Q' Q'' : Query} (h1 : Equivalent Q Q')
+theorem Equivalent.trans {Q Q' Q'' : Query} (h1 : Equivalent Q Q')
     (h2 : Equivalent Q' Q'') : Equivalent Q Q'' := by
   constructor
   · intro D σ hσ
@@ -701,8 +707,7 @@ private theorem mem_vars_of_map_var {S : Schema} {Q Q' : Query} {m : ℕ → Ter
 /-- **Isomorphism.** `Q₁` and `Q₂` are isomorphic when a homomorphism `h` maps `Q₁` to `Q₂`, a
 homomorphism `g` maps `Q₂` to `Q₁`, `h` sends every variable occurring in `Q₁` to a variable
 that `g` sends back, and `g` sends every variable occurring in `Q₂` to a variable that `h` sends
-back. Constants are fixed by both maps. Homomorphisms both ways without the inverse conditions
-give equivalence only. -/
+back. Constants are fixed by both maps. -/
 def Iso (Q₁ Q₂ : Query) : Prop :=
   ∃ h g : ℕ → Term, Hom Q₁ Q₂ h ∧ Hom Q₂ Q₁ g ∧
     (∀ v, Q₁.HasVar v → ∃ w, h v = .var w ∧ g w = .var v) ∧
@@ -715,7 +720,7 @@ theorem Iso.equivalent {Q₁ Q₂ : Query} (hI : Iso Q₁ Q₂) : Equivalent Q�
 
 /-- **Minimizations are unique up to isomorphism.** If `Q₁` and `Q₂` are minimizations over `S`
 of the same query `Q`, then `Q₁` and `Q₂` are isomorphic. Minimizations are admissible over `S`
-by definition, so `Q` is admissible as well. -/
+by definition. -/
 theorem IsMinimization.iso {S : Schema} {Q Q₁ Q₂ : Query} (h₁ : IsMinimization S Q₁ Q)
     (h₂ : IsMinimization S Q₂ Q) : Iso Q₁ Q₂ := by
   obtain ⟨hadm₁, heq₁, hmin₁⟩ := h₁
@@ -959,13 +964,11 @@ structure UCQAdmissible (S : Schema) (H : List Term) (U : List Query) : Prop whe
   /-- Every disjunct has the head list `H`. -/
   head_eq : ∀ q ∈ U, q.head = H
 
-/-- **Containment of unions of conjunctive queries.** Let `U` be a union over `S` with head list
-`H` and `U'` a union over `S` with head list `H'`, where `H` and `H'` have the same length (they
-may differ in variables and in their pattern of repetitions). Then `U` is contained in `U'`
-exactly when every disjunct of `U` is contained in some disjunct of `U'`. The proof does not
-need the three hypotheses, which state the source class; hence their underscore names. -/
-theorem ucontained_iff {S : Schema} {H H' : List Term} {U U' : List Query}
-    (_hU : UCQAdmissible S H U) (_hU' : UCQAdmissible S H' U') (_hlen : H.length = H'.length) :
+/-- **Containment of unions of conjunctive queries.** On every database, a union `U` of queries
+is contained in a union `U'` exactly when every disjunct of `U` is contained in some disjunct
+of `U'`. Unions of conjunctive queries over a schema with a shared head list (`UCQAdmissible`)
+are a special case. -/
+theorem ucontained_iff (U U' : List Query) :
     UContained U U' ↔ ∀ q ∈ U, ∃ q' ∈ U', Contained q q' := by
   constructor
   · intro hU q hq
@@ -993,14 +996,12 @@ theorem ucontained_iff {S : Schema} {H H' : List Term} {U U' : List Query}
     obtain ⟨q', hq', hC⟩ := h q hq
     exact ⟨q', hq', (contained_iff_answers_subset q q').mp hC D hmem⟩
 
-/-- **Containment of unions by homomorphisms.** Let `U` be a union over `S` with head list
-`H` and `U'` a union over `S` with head list `H'`, where `H` and `H'` have the same length.
-Then `U` is contained in `U'` exactly when for every disjunct `q` of `U` some homomorphism
-maps some disjunct of `U'` to `q`. -/
-theorem ucontained_iff_hom {S : Schema} {H H' : List Term} {U U' : List Query}
-    (_hU : UCQAdmissible S H U) (_hU' : UCQAdmissible S H' U') (_hlen : H.length = H'.length) :
+/-- **Containment of unions by homomorphisms.** A union `U` of queries is contained in a union
+`U'` exactly when for every disjunct `q` of `U` some homomorphism maps some disjunct of `U'` to
+`q`. Unions over a schema with a shared head list (`UCQAdmissible`) are a special case. -/
+theorem ucontained_iff_hom (U U' : List Query) :
     UContained U U' ↔ ∀ q ∈ U, ∃ q' ∈ U', ∃ h, Hom q' q h := by
-  rw [ucontained_iff _hU _hU' _hlen]
+  rw [ucontained_iff U U']
   constructor
   · intro h q hq
     obtain ⟨q', hq', hC⟩ := h q hq

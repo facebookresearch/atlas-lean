@@ -28,6 +28,15 @@ Unions over `binR`: `Q(x, x) :- R(x, x)` is contained in the union of
 `(y, z)` have different patterns of repetitions; `Q(y, z) :- R(y, z)` is not contained in
 `Q(x, x) :- R(x, x)`. Over a schema with a unary `R` and a binary `S`, the list of
 `Q(x, x) :- R(x)` and `Q(y, z) :- S(y, z)` is not a union with a shared head list.
+
+Constants, which homomorphisms and isomorphisms fix, over `binR`:
+* `Q() :- R(x, 0), R(x, y)` has the core `Q() :- R(x, 0)`, through `y ↦ 0`; its sub-body
+  `Q() :- R(x, y)` is not a core, since no homomorphism sends the constant `0` to a variable.
+* `Q() :- R(x, 0), R(x, 1)` is its own core: the constants block the fold that `q₁` allows.
+* `Q() :- R(x, 0)` and `Q() :- R(x, 1)` are not isomorphic.
+* `Q(x) :- R(x, 0)` is contained in the union of `Q(y) :- R(y, 1)` and `Q(y) :- R(y, 0)`, but
+  not in `Q(y) :- R(y, 1)` alone.
+* `Q(0) :- R(x, 0)`, with a constant in the head, is not admissible.
 -/
 
 @[expose] public section
@@ -353,7 +362,7 @@ theorem ucontained_diag : UContained [diag] [sym, edge] := by
   have hhom : Hom edge diag (fun _ => .var 0) := by
     unfold WithConstants.Hom
     decide
-  refine (ucontained_iff_hom ucqAdmissible_diag ucqAdmissible_sym_edge rfl).mpr ?_
+  refine (ucontained_iff_hom [diag] [sym, edge]).mpr ?_
   intro q hq
   have hq' : q = diag := by simpa using hq
   rw [hq']
@@ -362,7 +371,7 @@ theorem ucontained_diag : UContained [diag] [sym, edge] := by
 /-- `Q(y, z) :- R(y, z)` is not contained in `Q(x, x) :- R(x, x)`. -/
 theorem not_ucontained_edge : ¬ UContained [edge] [diag] := by
   intro hU
-  have hC := (ucontained_iff ucqAdmissible_edge ucqAdmissible_diag rfl).mp hU
+  have hC := (ucontained_iff [edge] [diag]).mp hU
   obtain ⟨q', hq', hcon⟩ := hC edge (by simp)
   have hq'' : q' = diag := by simpa using hq'
   rw [hq''] at hcon
@@ -395,6 +404,121 @@ theorem not_ucqAdmissible_diagR_pairS : ¬ ∃ H, UCQAdmissible unRbinS H [diagR
   have e1 := hU.head_eq diagR (by simp)
   have e2 := hU.head_eq pairS (by simp)
   have e : [Term.var 0, Term.var 0] = [Term.var 1, Term.var 2] := e1.trans e2.symm
+  exact absurd e (by decide)
+
+/-- `Q() :- R(x, 0), R(x, y)`. -/
+def qc₁ : Query := ⟨[], [(0, [.var 0, .const 0]), (0, [.var 0, .var 1])]⟩
+
+/-- `Q() :- R(x, 0)`. -/
+def cc₀ : Query := ⟨[], [(0, [.var 0, .const 0])]⟩
+
+/-- `Q() :- R(x, 1)`. -/
+def cc₁ : Query := ⟨[], [(0, [.var 0, .const 1])]⟩
+
+/-- `Q() :- R(x, 0)` is a core of `Q() :- R(x, 0), R(x, y)`, through `x ↦ x, y ↦ 0`. -/
+theorem isCore_cc₀ : IsCore cc₀ qc₁ := by
+  have hhom : Hom qc₁ cc₀ (fun v => if v = 1 then .const 0 else .var v) := by
+    unfold WithConstants.Hom
+    decide
+  refine ⟨rfl, by decide, ⟨_, hhom⟩, min_of_forced cc₀ ?_⟩
+  intro Q'' h _ hss hh
+  have hF : (0, [h 0, .const 0]) ∈ Q''.atoms := by
+    have m := hh.2 (0, [.var 0, .const 0]) (by decide)
+    have m' : (0, [h 0, .const 0]) ∈ Q''.body := m
+    exact List.mem_toFinset.mpr m'
+  have hsub := (Finset.ssubset_iff_subset_ne.mp hss).1
+  have hFeq : (0, [h 0, .const 0]) = (0, [.var 0, .const 0]) := by
+    have hm := hsub hF
+    have hm' : (0, [h 0, .const 0]) ∈ cc₀.body := List.mem_toFinset.mp hm
+    have e : (0, [h 0, .const 0]) ∈ [(0, [.var 0, .const 0])] := hm'
+    simpa using e
+  have ha1 : (0, [.var 0, .const 0]) ∈ Q''.atoms := by rw [← hFeq]; exact hF
+  intro x hx
+  have hx' : x ∈ cc₀.body := List.mem_toFinset.mp hx
+  have e : x ∈ [(0, [.var 0, .const 0])] := hx'
+  have ex : x = (0, [.var 0, .const 0]) := by simpa using e
+  rw [ex]
+  exact ha1
+
+/-- `Q() :- R(x, y)` is not a core of `Q() :- R(x, 0), R(x, y)`: a homomorphism fixes the
+constant `0`, so it cannot send `R(x, 0)` to `R(x, y)`. -/
+theorem not_isCore_core₁_qc₁ : ¬ IsCore core₁ qc₁ := by
+  rintro ⟨-, -, ⟨h, hh⟩, -⟩
+  have m : (0, [h 0, Term.const 0]) ∈ core₁.body := hh.2 (0, [.var 0, .const 0]) (by decide)
+  have e : (0, [h 0, Term.const 0]) ∈ [(0, [Term.var 0, Term.var 1])] := m
+  simp at e
+
+/-- `Q() :- R(x, 0), R(x, 1)`. -/
+def qc₂ : Query := ⟨[], [(0, [.var 0, .const 0]), (0, [.var 0, .const 1])]⟩
+
+/-- `Q() :- R(x, 0), R(x, 1)` is its own core: a homomorphism fixes the constants `0` and `1`,
+so it cannot fold one atom onto the other as it does for `q₁`. -/
+theorem isCore_qc₂ : IsCore qc₂ qc₂ := by
+  refine ⟨rfl, Finset.Subset.rfl, ⟨_, Hom.refl qc₂⟩, min_of_forced qc₂ ?_⟩
+  intro Q'' h _ hss hh
+  have hcard2 : qc₂.atoms.card = 2 := by decide
+  have hle : Q''.atoms.card ≤ 1 := by
+    have hlt := Finset.card_lt_card hss
+    omega
+  have hF1 : (0, [h 0, .const 0]) ∈ Q''.atoms := by
+    have m := hh.2 (0, [.var 0, .const 0]) (by decide)
+    have m' : (0, [h 0, .const 0]) ∈ Q''.body := m
+    exact List.mem_toFinset.mpr m'
+  have hF2 : (0, [h 0, .const 1]) ∈ Q''.atoms := by
+    have m := hh.2 (0, [.var 0, .const 1]) (by decide)
+    have m' : (0, [h 0, .const 1]) ∈ Q''.body := m
+    exact List.mem_toFinset.mpr m'
+  have heq : (0, [h 0, .const 0]) = (0, [h 0, .const 1]) :=
+    (Finset.card_le_one.mp hle) _ hF1 _ hF2
+  simp at heq
+
+/-- `Q() :- R(x, 0)` and `Q() :- R(x, 1)` are not isomorphic: a homomorphism fixes the
+constants, so none sends `R(x, 0)` to `R(x, 1)`. -/
+theorem not_iso_cc₀_cc₁ : ¬ Iso cc₀ cc₁ := by
+  rintro ⟨h, _, hh, -, -, -⟩
+  have m : (0, [h 0, Term.const 0]) ∈ cc₁.body := hh.2 (0, [.var 0, .const 0]) (by decide)
+  have e : (0, [h 0, Term.const 0]) ∈ [(0, [Term.var 0, Term.const 1])] := m
+  simp at e
+
+/-- `Q(x) :- R(x, 0)`. -/
+def sel₀ : Query := ⟨[.var 0], [(0, [.var 0, .const 0])]⟩
+
+/-- `Q(y) :- R(y, 1)`. -/
+def sel₁' : Query := ⟨[.var 1], [(0, [.var 1, .const 1])]⟩
+
+/-- `Q(y) :- R(y, 0)`. -/
+def sel₀' : Query := ⟨[.var 1], [(0, [.var 1, .const 0])]⟩
+
+/-- `Q(x) :- R(x, 0)` is contained in the union of `Q(y) :- R(y, 1)` and `Q(y) :- R(y, 0)`,
+through `y ↦ x` into the second disjunct. -/
+theorem ucontained_sel₀ : UContained [sel₀] [sel₁', sel₀'] := by
+  have hhom : Hom sel₀' sel₀ (fun _ => .var 0) := by
+    unfold WithConstants.Hom
+    decide
+  refine (ucontained_iff_hom [sel₀] [sel₁', sel₀']).mpr ?_
+  intro q hq
+  have hq' : q = sel₀ := by simpa using hq
+  rw [hq']
+  exact ⟨sel₀', by simp, _, hhom⟩
+
+/-- `Q(x) :- R(x, 0)` is not contained in `Q(y) :- R(y, 1)`: a homomorphism fixes the
+constants, so it cannot send `R(y, 1)` to `R(x, 0)`. -/
+theorem not_ucontained_sel₀ : ¬ UContained [sel₀] [sel₁'] := by
+  intro hU
+  obtain ⟨q', hq', h, hh⟩ := (ucontained_iff_hom [sel₀] [sel₁']).mp hU sel₀ (by simp)
+  have hq'' : q' = sel₁' := by simpa using hq'
+  rw [hq''] at hh
+  have m : (0, [h 1, Term.const 1]) ∈ sel₀.body := hh.2 (0, [.var 1, .const 1]) (by decide)
+  have e : (0, [h 1, Term.const 1]) ∈ [(0, [Term.var 0, Term.const 0])] := m
+  simp at e
+
+/-- `Q(0) :- R(x, 0)`, with the constant `0` in the head. -/
+def headConst : Query := ⟨[.const 0], [(0, [.var 0, .const 0])]⟩
+
+/-- `Q(0) :- R(x, 0)` is not admissible over `binR`: every head term must be a variable. -/
+theorem not_admissible_headConst : ¬ headConst.Admissible binR := by
+  intro h
+  have e := h.head_isVar (.const 0) (by decide)
   exact absurd e (by decide)
 
 end Cslib.Databases.ConjunctiveQueryCoresTests
