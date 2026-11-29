@@ -171,7 +171,8 @@ private def quadrant (k : Fin 2 → Bool) : Set Plane :=
   box (fun i => if k i then 1 / 2 else 0) (fun i => if k i then 1 else 1 / 2)
 
 -- All four half-side cells meet the ball at the center, with no interior overlap.
-example : (Set.range quadrant).encard = 4 ∧ (Set.range quadrant).PairwiseDisjoint interior ∧
+private theorem quadrant_geometry :
+    (Set.range quadrant).encard = 4 ∧ (Set.range quadrant).PairwiseDisjoint interior ∧
     ∀ A ∈ Set.range quadrant,
       (A ∩ Metric.ball (WithLp.toLp 2 (fun _ => 1 / 2)) (1 / 8)).Nonempty := by
   refine ⟨?_, ?_, ?_⟩
@@ -209,6 +210,26 @@ example : (Set.range quadrant).encard = 4 ∧ (Set.range quadrant).PairwiseDisjo
     · change (1 / 2 : ℝ) ∈ Icc _ _
       cases a i <;> norm_num
     · norm_num [Metric.mem_ball]
+
+-- Here 2 * r / x = 1 / 2, not an integer. Require both public conclusion types directly,
+-- before simplification can discharge the numerical majorant independently of the theorem.
+example : (Set.range quadrant).encard ≤ ((1 + ⌈2 * (1 / 8 : ℝ) / (1 / 2)⌉₊) ^ 2 : ℕ) ∧
+    ((1 + ⌈2 * (1 / 8 : ℝ) / (1 / 2)⌉₊ : ℕ) : ℝ) ^ 2 ≤
+      (3 * max 2 ((1 / 8 : ℝ) / (1 / 2))) ^ 2 := by
+  have hcell (A : Set Plane) (hA : A ∈ Set.range quadrant) :
+      ∃ (j : ℕ) (k : Fin 2 → Fin (2 ^ j)),
+        (1 / 2 : ℝ) ≤ ((2 : ℝ) ^ j)⁻¹ ∧ A = box
+          (fun i => (k i).val / (2 : ℝ) ^ j) (fun i => ((k i).val + 1) / (2 : ℝ) ^ j) := by
+    obtain ⟨bits, rfl⟩ := hA
+    refine ⟨1, fun i => if bits i then 1 else 0, by norm_num, ?_⟩
+    ext p
+    simp only [quadrant, mem_box]
+    apply forall_congr'
+    intro i
+    cases hi : bits i <;> norm_num [hi]
+  exact encard_quadtreeCells_meeting_ball_le (WithLp.toLp 2 (fun _ => 1 / 2))
+    (by norm_num) (by norm_num) (Set.range quadrant)
+    quadrant_geometry.2.1 hcell quadrant_geometry.2.2
 
 end
 
