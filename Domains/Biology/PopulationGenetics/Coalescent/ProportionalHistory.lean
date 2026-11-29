@@ -41,8 +41,8 @@ namespace MathlibExt.Biology.PopulationGenetics.Coalescent.ProportionalHistory
 
 noncomputable section
 
-/-- The joint law of the `J` independent pairwise times after time change, each exponential
-with **rate** `r`. The two histories give `r = 1` and `r = c⁻¹`. -/
+/-- For `r > 0`, the joint probability law of the `J` independent pairwise times after time
+change, each exponential with **rate** `r`. The two histories give `r = 1` and `r = c⁻¹`. -/
 def observationLaw (J : ℕ) (r : ℝ) : Measure (Fin J → ℝ) :=
   Measure.pi fun _ : Fin J ↦ expMeasure r
 
@@ -54,8 +54,8 @@ including equality, chooses the smaller history `c N₁`. -/
 def baselineRegion (J : ℕ) (c : ℝ) : Set (Fin J → ℝ) :=
   (fun x ↦ ∑ i, x i) ⁻¹' Ioi (cutoff J c)
 
-/-- The probability of a correct decision with equal priors, for a measurable set `A` on
-which the classifier chooses `N₁` and whose complement chooses `c N₁`. -/
+/-- For `0 < c < 1` and a measurable decision region `A`, the probability of a correct decision
+with equal priors when the classifier chooses `N₁` on `A` and `c N₁` on its complement. -/
 def accuracy (J : ℕ) (c : ℝ) (A : Set (Fin J → ℝ)) : ℝ :=
   ((observationLaw J 1).real A + (observationLaw J c⁻¹).real Aᶜ) / 2
 
