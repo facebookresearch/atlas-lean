@@ -45,7 +45,8 @@ namespace MetaMathlibExt
 
 open WeierstrassCurve
 
-/-- The `p`-torsion of an elliptic curve over `ℚ̄` has dimension `2` over `ℤ/pℤ`. -/
+/-- For an elliptic curve over `ℚ` and a prime `p`, the `p`-torsion over `ℚ̄` has dimension `2`
+over `ℤ/pℤ`. -/
 private theorem finrank_torsionPts (W : WeierstrassCurve ℚ) [W.IsElliptic] (p : ℕ)
     [Fact p.Prime] : Module.finrank (ZMod p) (torsionPts W p) = 2 := by
   have hp := (Fact.out : p.Prime)
@@ -61,7 +62,8 @@ private theorem finrank_torsionPts (W : WeierstrassCurve ℚ) [W.IsElliptic] (p 
   rw [hcard, Nat.card_zmod] at h
   exact (Nat.pow_right_injective hp.two_le h).symm
 
-/-- If `galRep` is surjective, every matrix in a basis of `E[p]` is that of a Galois element. -/
+/-- If `galRep` is surjective, every invertible matrix in a basis of `E[p]` is that of a Galois
+element. -/
 private theorem exists_toMatrix_galRep_eq (W : WeierstrassCurve ℚ) {p : ℕ} [Fact p.Prime]
     (hρ : Function.Surjective (galRep W p)) (b : Module.Basis (Fin 2) (ZMod p) (torsionPts W p))
     (g : GL (Fin 2) (ZMod p)) :
