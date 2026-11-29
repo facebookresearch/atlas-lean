@@ -14,6 +14,7 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Kingman's subadditive ergodic theorem](kingman-s-subadditive-ergodic-theorem/README.md)
 - [Furstenberg multiple recurrence theorem](furstenberg-multiple-recurrence.md)
 - [Krylov–Bogolyubov theorem](krylov-bogolyubov.md)
+- [Invariant laws and extensions](invariant-laws-and-extensions/README.md)
 - [Mixing](mixing/README.md)
 - [Multiple ergodic averages and recurrence](multiple-ergodic-averages-and-recurrence/README.md)
 - [Kolmogorov–Sinai entropy](kolmogorov-sinai-entropy/README.md)
