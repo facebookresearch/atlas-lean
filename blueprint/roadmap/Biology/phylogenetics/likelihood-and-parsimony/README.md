@@ -7,3 +7,4 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Maximum-likelihood ancestral reconstruction](maximum-likelihood-ancestral-reconstruction/README.md)
 - [PhyloCSF coding classifier](phylocsf-coding-classifier/README.md)
 - [Evolutionary conservation scores](evolutionary-conservation-scores/README.md)
+- [Models, estimators and characters on trees](models-estimators-and-characters-on-trees/README.md)
