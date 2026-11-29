@@ -67,9 +67,9 @@ theorem nodeFeatures_eq_wlDecode_comp {C : Type u} {F : ℕ → Type u}
 
 variable {W : Type*} [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj]
 
-/-- Equal color multisets force equal embeddings for every readout. The initial
-features are obtained by applying one fixed encoder to the initial WL colours, and
-both graphs use the same layers, the same round, and the same multiset readout. -/
+-- Equal color multisets force equal embeddings for every readout. The initial
+-- features are obtained by applying one fixed encoder to the initial WL colours, and
+-- both graphs use the same layers, the same round, and the same multiset readout.
 theorem graphEmbedding_eq_of_wlColors_eq {C : Type u} {F : ℕ → Type u} {O : Type*}
     (layers : (k : ℕ) → Layer (F k) (F (k + 1))) (φ0 : C → F 0)
     (initialG : V → C) (initialH : W → C) (depth : ℕ)
