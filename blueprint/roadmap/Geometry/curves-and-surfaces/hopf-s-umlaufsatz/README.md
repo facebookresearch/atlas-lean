@@ -1,5 +1,7 @@
 # Hopf's Umlaufsatz
 
+How much does the direction of travel turn along a plane curve? Signed curvature measures turning per unit length; integrating it recovers the direction, and integrating the direction recovers the arc. Around a regular loop the tangent makes an integer number of net turns. Hopf’s theorem singles out one positive turn for a positively oriented simple loop under the hypotheses below.
+
 - [Euclidean plane for the Umlaufsatz](plane.md)
 - [Parameter period for the Umlaufsatz](period.md)
 - [Velocity of a plane curve](velocity.md)
@@ -9,4 +11,6 @@
 - [Tangent-angle lift](is-tangent-angle-lift.md)
 - [Signed curvature](signed-curvature.md)
 - [Total signed curvature of a tangent-angle lift](total-curvature.md)
+- [Signed bending at arbitrary speed](bending-at-arbitrary-speed.md)
+- [Tangent turning number of an immersed loop](tangent-turning-number.md)
 - [Hopf's Umlaufsatz](hopf-umlaufsatz.md)
