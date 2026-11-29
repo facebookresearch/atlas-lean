@@ -130,14 +130,45 @@ private lemma square_form : (cotangentHigherMap k A 2 squareX).hom form = (2 : k
       (cotangentHigherTensor k A 1 P 1 (fun i => squareX.left.hom (MvPolynomial.X i))) =
     (2 : k) • (cotangentHigherExteriorIso k A 2 P).hom.hom
       (cotangentHigherTensor k A 1 P 1 MvPolynomial.X)
-  simp only [cotangentHigherExteriorIso_tensor, one_smul]
   let v : Fin 2 → cotangent k A P := fun i => cotangentTensor k A P 1 (MvPolynomial.X i)
   have hv : (fun i : Fin 2 => cotangentTensor k A P 1
       (squareX.left.hom (MvPolynomial.X i))) = Function.update v 0 ((2 : k) • v 0) := by
     funext i
-    fin_cases i <;> simp [squareX, v, squared_differential]
-  rw [hv, (exteriorPower.ιMulti A 2).map_update_smul]
-  rw [Function.update_eq_self]
+    fin_cases i
+    · have hx : squareX.left.hom (MvPolynomial.X (0 : Fin 2)) =
+          (MvPolynomial.X (0 : Fin 2) : S) ^ 2 := by
+        change (MvPolynomial.aeval
+          (fun i : Fin 2 => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i))
+            (MvPolynomial.X 0) = _
+        rw [MvPolynomial.aeval_X]
+        rfl
+      change cotangentTensor k A P 1 (squareX.left.hom (MvPolynomial.X 0)) =
+        (2 : k) • cotangentTensor k A P 1 (MvPolynomial.X 0)
+      exact (congrArg (cotangentTensor k A P 1) hx).trans squared_differential
+    · have hy : squareX.left.hom (MvPolynomial.X (1 : Fin 2)) =
+          (MvPolynomial.X (1 : Fin 2) : S) := by
+        change (MvPolynomial.aeval
+          (fun i : Fin 2 => if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X i))
+            (MvPolynomial.X 1) = _
+        rw [MvPolynomial.aeval_X]
+        rfl
+      change cotangentTensor k A P 1 (squareX.left.hom (MvPolynomial.X 1)) =
+        cotangentTensor k A P 1 (MvPolynomial.X 1)
+      exact congrArg (cotangentTensor k A P 1) hy
+  have hSource : (cotangentHigherExteriorIso k A 2 P).hom.hom
+      (cotangentHigherTensor k A 1 P 1
+        (fun i => squareX.left.hom (MvPolynomial.X i))) =
+      exteriorPower.ιMulti A 2
+        (fun i => cotangentTensor k A P 1 (squareX.left.hom (MvPolynomial.X i))) :=
+    (cotangentHigherExteriorIso_tensor k A 1 P 1 _).trans (one_smul A _)
+  have hTarget : (cotangentHigherExteriorIso k A 2 P).hom.hom
+      (cotangentHigherTensor k A 1 P 1 MvPolynomial.X) = exteriorPower.ιMulti A 2 v :=
+    (cotangentHigherExteriorIso_tensor k A 1 P 1 _).trans (one_smul A _)
+  have hWedge : exteriorPower.ιMulti A 2
+      (fun i => cotangentTensor k A P 1 (squareX.left.hom (MvPolynomial.X i))) =
+      (2 : k) • exteriorPower.ιMulti A 2 v := by
+    rw [hv, (exteriorPower.ιMulti A 2).map_update_smul, Function.update_eq_self]
+  exact hSource.trans (hWedge.trans (congrArg (fun z => (2 : k) • z) hTarget.symm))
 
 /-- The native two-variable Kähler basis survives coefficient base change. -/
 example (i : Fin 2) :
