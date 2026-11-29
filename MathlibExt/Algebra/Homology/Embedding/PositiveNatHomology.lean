@@ -107,18 +107,33 @@ theorem positiveRestrictionCyclesIso_i (h : K.d 1 0 = 0) (n : ℕ) :
       let P := K.restriction ChainComplex.kernelTailEmbedding
       let D := positiveRestrictionZeroData K h
       let e := K.cyclesIsoSc' 2 1 0 (by simp) (by simp)
-      change ((ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1 = P.iCycles 0
-      simp only [Category.assoc]
-      rw [HomologicalComplex.cyclesIsoSc'_inv_iCycles, D.cyclesIso_inv_comp_iCycles]
-      change P.iCycles 0 ≫ 𝟙 (K.X 1) = P.iCycles 0
-      exact Category.comp_id _
+      let a := (ChainComplex.cycles₀Iso P).hom
+      have he : e.inv ≫ K.iCycles 1 = (K.sc' 2 1 0).iCycles :=
+        HomologicalComplex.cyclesIsoSc'_inv_iCycles K 2 1 0 (by simp) (by simp)
+      have hD : D.cyclesIso.inv ≫ (K.sc' 2 1 0).iCycles = 𝟙 (K.X 1) :=
+        D.cyclesIso_inv_comp_iCycles
+      change (a ≫ (D.cyclesIso.inv ≫ e.inv)) ≫ K.iCycles 1 = P.iCycles 0
+      calc
+        _ = a ≫ ((D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1) :=
+          Category.assoc a _ _
+        _ = a ≫ (D.cyclesIso.inv ≫ (e.inv ≫ K.iCycles 1)) :=
+          congrArg (fun z => a ≫ z) (Category.assoc _ _ _)
+        _ = a ≫ (D.cyclesIso.inv ≫ (K.sc' 2 1 0).iCycles) :=
+          congrArg (fun z => a ≫ (D.cyclesIso.inv ≫ z)) he
+        _ = a ≫ 𝟙 (K.X 1) := congrArg (fun z => a ≫ z) hD
+        _ = a := Category.comp_id a
+        _ = P.iCycles 0 := rfl
   | succ n =>
-      simpa only [positiveRestrictionCyclesIso, HomologicalComplex.restrictionXIso,
-        eqToIso_refl, Iso.refl_hom, Category.comp_id] using!
-        K.restrictionCyclesIso_hom_iCycles ChainComplex.kernelTailEmbedding
-          (n + 1) n (by simp)
-          (show ChainComplex.kernelTailEmbedding.f (n + 1) = n + 2 from rfl)
-          (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl) (by simp)
+      have hn := K.restrictionCyclesIso_hom_iCycles ChainComplex.kernelTailEmbedding
+        (n + 1) n (by simp)
+        (show ChainComplex.kernelTailEmbedding.f (n + 1) = n + 2 from rfl)
+        (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl) (by simp)
+      change (K.restrictionCyclesIso ChainComplex.kernelTailEmbedding (n + 1) n (by simp)
+        (show ChainComplex.kernelTailEmbedding.f (n + 1) = n + 2 from rfl)
+        (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl) (by simp)).hom ≫
+          K.iCycles (n + 2) =
+        (K.restriction ChainComplex.kernelTailEmbedding).iCycles (n + 1) ≫ 𝟙 (K.X (n + 2)) at hn
+      exact hn.trans (Category.comp_id _)
 
 private theorem cycles₀_homologyZeroClass (P : ChainComplex C ℕ) :
     (ChainComplex.cycles₀Iso P).hom ≫ homologyZeroClass P = P.homologyπ 0 := by
@@ -147,18 +162,26 @@ theorem positiveRestrictionHomologyIso_π (h : K.d 1 0 = 0) (n : ℕ) :
       have h₃ : (ChainComplex.cycles₀Iso P).hom ≫ D.π = P.homologyπ 0 := by
         change (ChainComplex.cycles₀Iso P).hom ≫ homologyZeroClass P = P.homologyπ 0
         exact cycles₀_homologyZeroClass P
-      change ((ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ eC.inv) ≫ K.homologyπ 1 =
-        P.homologyπ 0 ≫ D.homologyIso.inv ≫ eH.inv
+      let a := (ChainComplex.cycles₀Iso P).hom
+      change (a ≫ (D.cyclesIso.inv ≫ eC.inv)) ≫ K.homologyπ 1 =
+        P.homologyπ 0 ≫ (D.homologyIso.inv ≫ eH.inv)
       calc
-        _ = (ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ (eC.inv ≫ K.homologyπ 1) := by
-          simp only [Category.assoc]
-        _ = (ChainComplex.cycles₀Iso P).hom ≫ D.cyclesIso.inv ≫ (S.homologyπ ≫ eH.inv) := by rw [h₁]
-        _ = ((ChainComplex.cycles₀Iso P).hom ≫ (D.cyclesIso.inv ≫ S.homologyπ)) ≫ eH.inv := by
-          simp only [Category.assoc]
-        _ = ((ChainComplex.cycles₀Iso P).hom ≫ (D.π ≫ D.homologyIso.inv)) ≫ eH.inv := by rw [h₂]
-        _ = ((ChainComplex.cycles₀Iso P).hom ≫ D.π) ≫ D.homologyIso.inv ≫ eH.inv := by
-          simp only [Category.assoc]
-        _ = _ := by rw [h₃]
+        _ = a ≫ ((D.cyclesIso.inv ≫ eC.inv) ≫ K.homologyπ 1) :=
+          Category.assoc a _ _
+        _ = a ≫ (D.cyclesIso.inv ≫ (eC.inv ≫ K.homologyπ 1)) :=
+          congrArg (fun z => a ≫ z) (Category.assoc _ _ _)
+        _ = a ≫ (D.cyclesIso.inv ≫ (S.homologyπ ≫ eH.inv)) :=
+          congrArg (fun z => a ≫ (D.cyclesIso.inv ≫ z)) h₁
+        _ = a ≫ ((D.cyclesIso.inv ≫ S.homologyπ) ≫ eH.inv) :=
+          congrArg (fun z => a ≫ z) (Category.assoc _ _ _).symm
+        _ = a ≫ ((D.π ≫ D.homologyIso.inv) ≫ eH.inv) :=
+          congrArg (fun z => a ≫ (z ≫ eH.inv)) h₂
+        _ = a ≫ (D.π ≫ (D.homologyIso.inv ≫ eH.inv)) :=
+          congrArg (fun z => a ≫ z) (Category.assoc _ _ _)
+        _ = (a ≫ D.π) ≫ (D.homologyIso.inv ≫ eH.inv) :=
+          (Category.assoc _ _ _).symm
+        _ = P.homologyπ 0 ≫ (D.homologyIso.inv ≫ eH.inv) :=
+          congrArg (fun z => z ≫ (D.homologyIso.inv ≫ eH.inv)) h₃
   | succ n =>
       simpa only [positiveRestrictionCyclesIso, positiveRestrictionHomologyIso,
         positiveRestrictionHomologySuccIso] using
