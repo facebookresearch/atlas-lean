@@ -82566,7 +82566,7 @@
 "MetaMathlibExt.Complexity.NPComplete.FaultDetectionDirectedGraphs.WellFormed": "2b4d079068df037b",
 "MetaMathlibExt.Complexity.NPComplete.FaultDetectionDirectedGraphs.faultDetectionDirectedGraphsDec": "670eca9e1f83bff3",
 "MetaMathlibExt.Complexity.NPComplete.FaultDetectionDirectedGraphs.faultDetectionDirectedGraphs_mem_NP": "8fcc8b3bfc8f2f8a",
-"MetaMathlibExt.Complexity.NPComplete.FaultDetectionDirectedGraphs.satDec_polyManyOneRed_faultDetectionDirectedGraphs": "68f8356dac940085",
+"MetaMathlibExt.Complexity.NPComplete.FaultDetectionDirectedGraphs.satDec_polyManyOneRed_faultDetectionDirectedGraphs": "f6c26874011f8313",
 "MetaMathlibExt.Complexity.NPComplete.FaultDetectionWithTestPoints.FaultDetectionWithTestPointsFeasible": "c853f8aae6c33368",
 "MetaMathlibExt.Complexity.NPComplete.FaultDetectionWithTestPoints.FaultDetectionWithTestPointsInstance": "3e73f4649c89fa63",
 "MetaMathlibExt.Complexity.NPComplete.FaultDetectionWithTestPoints.Graph": "ab0d134d776eeebe",
