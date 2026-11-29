@@ -42,7 +42,7 @@ private abbrev F : C₀ ⥤ C₁ := ModuleCat.uliftFunctor.{1,0} ℤ
 private abbrev G : C₁ ⥤ C₂ := ModuleCat.uliftFunctor.{2,1} ℤ
 
 private abbrev S : ShortComplex C₀ :=
-  ShortComplex.mk (0 : N ⟶ N) (0 : N ⟶ N) (zero_comp _)
+  ShortComplex.mk (0 : N ⟶ N) (0 : N ⟶ N) (zero_comp)
 private abbrev SF := S.map F
 private abbrev T := SF.map G
 
