@@ -28,6 +28,7 @@ Write f⋆g=μ_A(f⊗g)Δ_C for convolution. For degrees |f|=m, |g|=n, the grade
 
 For τ of degree one, the left-twisted operator on f of degree n is Dₗ_τf=δf+τ⋆f, of degree 1+n.
 The Maurer–Cartan equation δτ+τ⋆τ=0 implies Dₗ_ττ=0 and (Dₗ_τ)²f=0 in degree 1+(1+n).
+The name cobar denotes the left convolution perturbation on homogeneous Hom cochains.
 -/
 
 @[expose] public section

@@ -53,16 +53,24 @@ variable [MonObj A] [ComonObj C]
 variable {B : CochainComplex (ModuleCat R) ℤ} [MonObj B]
 variable {C' : CochainComplex (ModuleCat R) ℤ} [ComonObj C']
 
-/-- Let R be commutative, C a dg coalgebra and A a dg algebra in a common integer cochain R-module
-category. Use all required graded tensor coproducts, zero-object preservation in both variables,
-the two triple-coproduct conditions, and fourfold tensor extensionality. Write Hom^n(C,A) for
-the degree-n cochains and f⋆g=μ_A(f⊗g)Δ_C for convolution. Let ψ:C'→C be a dg coalgebra map and
-φ:A→B a dg algebra map. For a Maurer–Cartan bundle x with τ, put τ'=φτψ and Φ_n(f)=φfψ. For any
-n∈ℤ and f∈Hom^n(C,A), Φ_n(f)=φ∘f∘ψ∈Hom^n(C',B). The supplied MC bundle fixes the twists used by
-the later complex map. -/
+omit
+  [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).obj X)]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).flip.obj X)]
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+  [MonObj A] [ComonObj C] [MonObj B] [ComonObj C'] in
+/-- For integer cochain complexes C,C′,A,B of R-modules, chain maps ψ:C′→C and φ:A→B
+transport a degree-n cochain f:C→A to φ∘f∘ψ:C′→B. Its component in degree p is
+ψ_p followed by f_{p,p+n} and φ_{p+n}. This transport uses the additive Hom cochains. -/
 noncomputable def twistedHomComplexMapCochain {n : ℤ}
-    (_x : MaurerCartan (R := R) (C := C) (A := A))
-    (ψ : C' ⟶ C) [IsComonHom ψ] (φ : A ⟶ B) [IsMonHom φ]
+    (ψ : C' ⟶ C) (φ : A ⟶ B)
     (f : HomComplex.Cochain C A n) : HomComplex.Cochain C' B n :=
   (HomComplex.Cochain.ofHom ψ).comp
     (f.comp (HomComplex.Cochain.ofHom φ) (add_zero n)) (zero_add n)
@@ -80,74 +88,83 @@ theorem twistedHomComplexMapCochain_twistedDifferential {n : ℤ}
     (x : MaurerCartan (R := R) (C := C) (A := A))
     (ψ : C' ⟶ C) [IsComonHom ψ] (φ : A ⟶ B) [IsMonHom φ]
     (f : HomComplex.Cochain C A n) :
-    twistedHomComplexMapCochain x ψ φ (twistedDifferential x.tau f) =
+    twistedHomComplexMapCochain ψ φ (twistedDifferential x.tau f) =
       twistedDifferential (x.map ψ φ).tau
-        (twistedHomComplexMapCochain x ψ φ f) := by
+        (twistedHomComplexMapCochain ψ φ f) := by
   have hδ : ∀ (g : HomComplex.Cochain C A n),
-      twistedHomComplexMapCochain x ψ φ (HomComplex.δ n (n + 1) g) =
-        HomComplex.δ n (n + 1) (twistedHomComplexMapCochain x ψ φ g) := by
+      twistedHomComplexMapCochain ψ φ (HomComplex.δ n (n + 1) g) =
+        HomComplex.δ n (n + 1) (twistedHomComplexMapCochain ψ φ g) := by
     intro g
     unfold twistedHomComplexMapCochain
     rw [← HomComplex.δ_comp_ofHom, ← HomComplex.δ_ofHom_comp]
   have hconv : ∀ {m k : ℤ} (a : HomComplex.Cochain C A m)
       (b : HomComplex.Cochain C A k),
-      twistedHomComplexMapCochain x ψ φ (conv a b) =
-        conv (twistedHomComplexMapCochain x ψ φ a)
-          (twistedHomComplexMapCochain x ψ φ b) := by
+      twistedHomComplexMapCochain ψ φ (conv a b) =
+        conv (twistedHomComplexMapCochain ψ φ a)
+          (twistedHomComplexMapCochain ψ φ b) := by
     intro m k a b
     unfold twistedHomComplexMapCochain
     rw [conv_postcomp, conv_precomp]
   have hcast : ∀ {a b : ℤ} (hab : a = b) (y : HomComplex.Cochain C A a),
-      twistedHomComplexMapCochain x ψ φ
+      twistedHomComplexMapCochain ψ φ
           (cast (congrArg (HomComplex.Cochain C A) hab) y) =
         cast (congrArg (HomComplex.Cochain C' B) hab)
-          (twistedHomComplexMapCochain x ψ φ y) := by
+          (twistedHomComplexMapCochain ψ φ y) := by
     intro a b hab y
     cases hab
     rfl
   have hadd : ∀ (a b : HomComplex.Cochain C A (n + 1)),
-      twistedHomComplexMapCochain x ψ φ (a + b) =
-        twistedHomComplexMapCochain x ψ φ a +
-          twistedHomComplexMapCochain x ψ φ b := by
+      twistedHomComplexMapCochain ψ φ (a + b) =
+        twistedHomComplexMapCochain ψ φ a +
+          twistedHomComplexMapCochain ψ φ b := by
     intro a b
     unfold twistedHomComplexMapCochain
     rw [HomComplex.Cochain.add_comp, HomComplex.Cochain.comp_add]
   have hsub : ∀ (a b : HomComplex.Cochain C A (n + 1)),
-      twistedHomComplexMapCochain x ψ φ (a - b) =
-        twistedHomComplexMapCochain x ψ φ a -
-          twistedHomComplexMapCochain x ψ φ b := by
+      twistedHomComplexMapCochain ψ φ (a - b) =
+        twistedHomComplexMapCochain ψ φ a -
+          twistedHomComplexMapCochain ψ φ b := by
     intro a b
     rw [sub_eq_add_neg, hadd, sub_eq_add_neg]
     congr 1
     unfold twistedHomComplexMapCochain
     rw [HomComplex.Cochain.neg_comp, HomComplex.Cochain.comp_neg]
   have hsmul : ∀ (k : ℤˣ) (y : HomComplex.Cochain C A (n + 1)),
-      twistedHomComplexMapCochain x ψ φ (k • y) =
-        k • twistedHomComplexMapCochain x ψ φ y := by
+      twistedHomComplexMapCochain ψ φ (k • y) =
+        k • twistedHomComplexMapCochain ψ φ y := by
     intro k y
     unfold twistedHomComplexMapCochain
     rcases Int.units_eq_one_or k with rfl | rfl
     · simp only [one_smul]
     · simp only [Units.neg_smul, one_smul,
         HomComplex.Cochain.neg_comp, HomComplex.Cochain.comp_neg]
-  have htau : twistedHomComplexMapCochain x ψ φ x.tau = (x.map ψ φ).tau :=
+  have htau : twistedHomComplexMapCochain ψ φ x.tau = (x.map ψ φ).tau :=
     rfl
   unfold twistedDifferential
   simp only [MaurerCartan.map_tau]
   rw [hsub, hadd, hδ, hcast (add_comm 1 n), hsmul, hconv, hconv, htau,
     MaurerCartan.map_tau]
 
-/-- Let R be commutative, C a dg coalgebra and A a dg algebra in a common integer cochain R-module
-category. Use all required graded tensor coproducts, zero-object preservation in both variables,
-the two triple-coproduct conditions, and fourfold tensor extensionality. Write Hom^n(C,A) for
-the degree-n cochains and f⋆g=μ_A(f⊗g)Δ_C for convolution. Let ψ:C'→C be a dg coalgebra map and
-φ:A→B a dg algebra map. For a Maurer–Cartan bundle x with τ, put τ'=φτψ and Φ_n(f)=φfψ. For each
-n∈ℤ, Φ_n:Hom^n(C,A)→Hom^n(C',B) is an additive group homomorphism, given by φfψ. -/
+omit
+  [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).obj X)]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).flip.obj X)]
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+  [MonObj A] [ComonObj C] [MonObj B] [ComonObj C'] in
+/-- Chain maps ψ:C′→C and φ:A→B induce the additive homomorphism
+Homⁿ(C,A)→Homⁿ(C′,B), f↦φ∘f∘ψ, for every integer n. Addition and zero are preserved
+because composition in the category of R-module complexes is bilinear. -/
 noncomputable def twistedHomComplexMapHom {n : ℤ}
-    (x : MaurerCartan (R := R) (C := C) (A := A))
-    (ψ : C' ⟶ C) [IsComonHom ψ] (φ : A ⟶ B) [IsMonHom φ] :
+    (ψ : C' ⟶ C) (φ : A ⟶ B) :
     HomComplex.Cochain C A n →+ HomComplex.Cochain C' B n where
-  toFun := twistedHomComplexMapCochain x ψ φ
+  toFun := twistedHomComplexMapCochain ψ φ
   map_zero' := by
     unfold twistedHomComplexMapCochain
     simp only [HomComplex.Cochain.zero_comp, HomComplex.Cochain.comp_zero]
@@ -168,28 +185,28 @@ noncomputable def twistedHomComplexMap
     (ψ : C' ⟶ C) [IsComonHom ψ] (φ : A ⟶ B) [IsMonHom φ] :
     twistedHomComplex x.tau x.isMC ⟶
       twistedHomComplex (x.map ψ φ).tau (x.map ψ φ).isMC where
-  f n := AddCommGrpCat.ofHom (twistedHomComplexMapHom x ψ φ (n := n))
+  f n := AddCommGrpCat.ofHom (twistedHomComplexMapHom ψ φ (n := n))
   comm' := by
     intro i j hij
     have h1 : i + 1 = j := by simpa [ComplexShape.up_Rel] using hij
     subst h1
-    change (AddCommGrpCat.ofHom (twistedHomComplexMapHom (n := i) x ψ φ) ≫
+    change (AddCommGrpCat.ofHom (twistedHomComplexMapHom (n := i) ψ φ) ≫
         AddCommGrpCat.ofHom
           (twistedDifferentialHom (x.map ψ φ).tau i (i + 1))) =
       (AddCommGrpCat.ofHom (twistedDifferentialHom x.tau i (i + 1)) ≫
-        AddCommGrpCat.ofHom (twistedHomComplexMapHom (n := i + 1) x ψ φ))
+        AddCommGrpCat.ofHom (twistedHomComplexMapHom (n := i + 1) ψ φ))
     ext g p q hpq z
     rw [← AddCommGrpCat.ofHom_comp, AddCommGrpCat.ofHom_apply,
       AddMonoidHom.comp_apply, ← AddCommGrpCat.ofHom_comp,
       AddCommGrpCat.ofHom_apply, AddMonoidHom.comp_apply]
     have e1 : (twistedDifferentialHom (x.map ψ φ).tau i (i + 1))
-          ((twistedHomComplexMapHom (n := i) x ψ φ) g) =
+          ((twistedHomComplexMapHom (n := i) ψ φ) g) =
         twistedDifferential (x.map ψ φ).tau
-          (twistedHomComplexMapCochain x ψ φ g) := by
+          (twistedHomComplexMapCochain ψ φ g) := by
       simp [twistedDifferentialHom, twistedHomComplexMapHom]
-    have e2 : (twistedHomComplexMapHom (n := i + 1) x ψ φ)
+    have e2 : (twistedHomComplexMapHom (n := i + 1) ψ φ)
           ((twistedDifferentialHom x.tau i (i + 1)) g) =
-        twistedHomComplexMapCochain x ψ φ (twistedDifferential x.tau g) := by
+        twistedHomComplexMapCochain ψ φ (twistedDifferential x.tau g) := by
       simp [twistedDifferentialHom, twistedHomComplexMapHom]
     rw [e1, e2]
     have hC := twistedHomComplexMapCochain_twistedDifferential x ψ φ g
@@ -201,33 +218,50 @@ noncomputable def twistedHomComplexMap
 variable {B' : CochainComplex (ModuleCat R) ℤ} [MonObj B']
 variable {C'' : CochainComplex (ModuleCat R) ℤ} [ComonObj C'']
 
-/-- Let R be commutative, C a dg coalgebra and A a dg algebra in a common integer cochain R-module
-category. Use all required graded tensor coproducts, zero-object preservation in both variables,
-the two triple-coproduct conditions, and fourfold tensor extensionality. Write Hom^n(C,A) for
-the degree-n cochains and f⋆g=μ_A(f⊗g)Δ_C for convolution. For a Maurer–Cartan bundle x and
-f∈Hom^n(C,A), the degreewise transport using id_C and id_A sends f to f. -/
+omit
+  [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).obj X)]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).flip.obj X)]
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+  [MonObj A] [ComonObj C] [MonObj B] [ComonObj C'] in
+/-- Transport of a degree-n cochain by the identity maps of its source and target
+equals that cochain: id_A∘f∘id_C=f. -/
 theorem twistedHomComplexMapCochain_id
-    (x : MaurerCartan (R := R) (C := C) (A := A))
     {n : ℤ} (f : HomComplex.Cochain C A n) :
-    twistedHomComplexMapCochain x (𝟙 C) (𝟙 A) f = f := by
+    twistedHomComplexMapCochain (𝟙 C) (𝟙 A) f = f := by
   unfold twistedHomComplexMapCochain
   simp only [HomComplex.Cochain.comp_id, HomComplex.Cochain.id_comp]
 
-/-- Let R be commutative, C a dg coalgebra and A a dg algebra in a common integer cochain R-module
-category. Use all required graded tensor coproducts, zero-object preservation in both variables,
-the two triple-coproduct conditions, and fourfold tensor extensionality. Write Hom^n(C,A) for
-the degree-n cochains and f⋆g=μ_A(f⊗g)Δ_C for convolution. Let ψ₂:C'→C,ψ₁:C''→C' be coalgebra
-maps and φ₂:A→B,φ₁:B→B' algebra maps. For x and f∈Hom^n(C,A),
-Φ_{ψ₁,φ₁}(Φ_{ψ₂,φ₂}(f))=Φ_{ψ₁≫ψ₂,φ₂≫φ₁}(f), with the second transport based on the mapped MC
-bundle. -/
+omit
+  [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).obj X)]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+    ((curriedTensor (ModuleCat R)).flip.obj X)]
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+  [MonObj A] [ComonObj C] [MonObj B] [ComonObj C'] [MonObj B'] [ComonObj C''] in
+/-- For chain maps ψ₂:C′→C, ψ₁:C″→C′, φ₂:A→B and φ₁:B→B′, the two transports
+of a degree-n cochain compose as
+φ₁∘(φ₂∘f∘ψ₂)∘ψ₁=(φ₂≫φ₁)∘f∘(ψ₁≫ψ₂), with ≫ denoting categorical composition. -/
 theorem twistedHomComplexMapCochain_comp
-    (x : MaurerCartan (R := R) (C := C) (A := A))
-    (ψ₂ : C' ⟶ C) [IsComonHom ψ₂] (φ₂ : A ⟶ B) [IsMonHom φ₂]
-    (ψ₁ : C'' ⟶ C') [IsComonHom ψ₁] (φ₁ : B ⟶ B') [IsMonHom φ₁]
+    (ψ₂ : C' ⟶ C) (φ₂ : A ⟶ B)
+    (ψ₁ : C'' ⟶ C') (φ₁ : B ⟶ B')
     {n : ℤ} (f : HomComplex.Cochain C A n) :
-    twistedHomComplexMapCochain (x.map ψ₂ φ₂) ψ₁ φ₁
-        (twistedHomComplexMapCochain x ψ₂ φ₂ f) =
-      twistedHomComplexMapCochain x (ψ₁ ≫ ψ₂) (φ₂ ≫ φ₁) f := by
+    twistedHomComplexMapCochain ψ₁ φ₁
+        (twistedHomComplexMapCochain ψ₂ φ₂ f) =
+      twistedHomComplexMapCochain (ψ₁ ≫ ψ₂) (φ₂ ≫ φ₁) f := by
   unfold twistedHomComplexMapCochain
   simp only [HomComplex.Cochain.ofHom_comp,
     HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain,
@@ -242,8 +276,8 @@ theorem twistedHomComplexMap_id_f
     (x : MaurerCartan (R := R) (C := C) (A := A))
     (n : ℤ) (f : HomComplex.Cochain C A n) :
     ((twistedHomComplexMap x (𝟙 C) (𝟙 A)).f n) f = f := by
-  change twistedHomComplexMapCochain x (𝟙 C) (𝟙 A) f = f
-  exact twistedHomComplexMapCochain_id x f
+  change twistedHomComplexMapCochain (𝟙 C) (𝟙 A) f = f
+  exact twistedHomComplexMapCochain_id f
 
 /-- Let R be commutative, C a dg coalgebra and A a dg algebra in a common integer cochain R-module
 category. Use all required graded tensor coproducts, zero-object preservation in both variables,
@@ -260,9 +294,9 @@ theorem twistedHomComplexMap_comp_f
         (twistedHomComplexMap (x.map ψ₂ φ₂) ψ₁ φ₁)).f n) f =
       ((twistedHomComplexMap x (ψ₁ ≫ ψ₂) (φ₂ ≫ φ₁)).f n) f := by
   rw [HomologicalComplex.comp_f]
-  change twistedHomComplexMapCochain (x.map ψ₂ φ₂) ψ₁ φ₁
-        (twistedHomComplexMapCochain x ψ₂ φ₂ f) =
-      twistedHomComplexMapCochain x (ψ₁ ≫ ψ₂) (φ₂ ≫ φ₁) f
-  exact twistedHomComplexMapCochain_comp x ψ₂ φ₂ ψ₁ φ₁ f
+  change twistedHomComplexMapCochain ψ₁ φ₁
+        (twistedHomComplexMapCochain ψ₂ φ₂ f) =
+      twistedHomComplexMapCochain (ψ₁ ≫ ψ₂) (φ₂ ≫ φ₁) f
+  exact twistedHomComplexMapCochain_comp ψ₂ φ₂ ψ₁ φ₁ f
 
 end CochainComplex
