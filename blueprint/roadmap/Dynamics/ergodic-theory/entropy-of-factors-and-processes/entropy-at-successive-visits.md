@@ -4,7 +4,7 @@ Let $T$ preserve an **ergodic** probability $\mu$, and let $A$ be measurable wit
 
 ## Expansion
 
-- For a finite partition $P$ refining $\{A,A^c\}$, record at a visit the entire $P$-word **including both endpoints** up to the next visit. The resulting countable partition $W$ has finite entropy: the return length $r$ has mean $1/a$ by Kac, so $H(r)\le (\ln 2)\mathbb E_{\mu_A}r$ by comparison with the probability weights $2^{-j}$ on positive integers. Given $r$, there are at most $|P|^{r+1}$ words. A block of $n$ such records is exactly one ambient word through the $n$th return $R_n$, with common endpoints read only once; it lies in $A$, so its probability under $\mu_A$ is the ambient cylinder mass divided by $a$.
+- For a finite partition $P$ refining $\{A,A^c\}$, record at a visit the entire $P$-word **including both endpoints** up to the next visit. The resulting countable partition $W$ has finite entropy: the $n$th visit time $R_n$ satisfies $R_n/n\to 1/a$ by ambient visit frequencies. Induced Birkhoff for $r\wedge M$ bounds its mean by this limit; monotone convergence gives integrability and a second application to $r$ gives mean $1/a$. Thus $H(r)\le (\ln 2)\mathbb E_{\mu_A}r$ by comparison with the probability weights $2^{-j}$ on positive integers. Given $r$, there are at most $|P|^{r+1}$ words. A block of $n$ such records is exactly one ambient word through the $n$th return $R_n$, with common endpoints read only once; it lies in $A$, so its probability under $\mu_A$ is the ambient cylinder mass divided by $a$.
 - Prove $h_{\mu_A}(S,W)=h_\mu(T,P)/a$. Birkhoff gives $R_n/n\to1/a$. The finite-alphabet Shannon–McMillan–Breiman theorem for $P$ gives the almost-sure limit of minus the log of the return-block mass divided by $n$, by taking ambient word lengths $R_n+1$. To identify it with the rate of $W$, truncate the word alphabet to a finite partition $V$ by merging its tail. The difference of the two $n$-block informations is nonnegative and its mean divided by $n$ is at most $H(W\mid V)$. This tends to zero under successive truncations. Finite-alphabet convergence in $L^1$ for $V$ therefore identifies the limit with the supremum of the truncated rates, without assuming a finite return alphabet.
 - Deduce $a\,h_{\mu_A}(S)=h_\mu(T)$: the truncations have rates bounded by $h_{\mu_A}(S)$, and every ambient observation can be refined to mark $A$. Conversely, extend any finite partition of $A$ by the complement; its return words determine the initial visit label, so its induced rate is bounded by the return-word rate. Ergodicity here ensures that $A$ sweeps the space. Without a sweep condition the formula can fail even for an automorphism: put equal masses on a fixed point and a bilateral fair-coin shift, and take just the point as $A$. Its return rate is zero while the ambient entropy is $(\ln 2)/2$.
 
@@ -16,7 +16,7 @@ Let $T$ preserve an **ergodic** probability $\mu$, and let $A$ be measurable wit
 ## Proof depends on
 
 - [Time averages in an ergodic probability space](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
-- [Entropy comparison for observations](information-in-orbit-names.md)
+- [Almost-sure and mean convergence of finite-name information](information-in-orbit-names.md)
 - [Invariant mixtures](powers-products-and-mixtures.md)
 - [Two-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
 
