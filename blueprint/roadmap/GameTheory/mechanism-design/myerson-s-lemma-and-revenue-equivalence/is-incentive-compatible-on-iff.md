@@ -5,7 +5,6 @@ For all reals $a, b$, the mechanism $(Q, P)$ is incentive compatible on $[a, b]$
 monotone (nondecreasing) on $[a, b]$ and $U(t) = U(a) + \int_a^t Q(x)\,dx$ for every $t \in [a, b]$
 (Myerson 1981, Lemma 2, conditions (4.2) and (4.3); Nisan 2007, Theorem 9.39; Hartline and Karlin 2007,
 Theorem 13.6). No regularity of $Q$ beyond monotonicity is needed.
-Conversely, for an allocation rule $x$ that is nondecreasing on $[0, \infty)$, with the Myerson payment $p(z) = z\,x(z) - \int_0^z x$, truthful bidding is optimal: for every value $v \ge 0$ and every bid $b \ge 0$, $v\,x(b) - p(b) \le v\,x(v) - p(v)$.
 
 ## Informally uses
 
