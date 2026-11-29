@@ -32,8 +32,8 @@ trajectory `N_e`.
 
 ## Main definitions
 
-* `thinningTime Ne lam n E U k`: the time `t_k` that the thinning algorithm assigns to the
-  coalescence that leaves `k - 1` lineages, for `1 ≤ k ≤ n`.
+* `thinningTime Ne lam n E U k`: the time `t_k` from which `k` lineages remain: `t_n = 0`, and
+  for `1 ≤ k < n` the coalescence that leaves `k` lineages.
 
 ## Main results
 
@@ -73,8 +73,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- **Coalescent times by thinning** (Palacios–Minin 2013, Algorithm 1). For a sample of `n`
 lineages, a population size trajectory `Ne` and a bound `lam` on `1 / Ne`,
-`thinningTime Ne lam n E U k ω` is the time `t_k` at which the algorithm passes from `k` to
-`k - 1` lineages, for `1 ≤ k ≤ n`: `t_n = 0`, and `t_{k-1}` is the first proposal kept after
+`thinningTime Ne lam n E U k ω` is the time `t_k` from which `k` lineages remain, for
+`1 ≤ k ≤ n`: `t_n = 0` is the sampling time, and for `k < n`, `t_k` is the coalescence at which
+the algorithm passes from `k + 1` to `k` lineages; `t_{k-1}` is the first proposal kept after
 `t_k` (`ProbabilityTheory.PoissonProcess.firstAccepted`) when the proposals are made at
 `t_k + E k 0 + ⋯ + E k j` and proposal `j` at time `t` is kept when `U k j ≤ 1 / (lam Ne(t))`
 (with `1 / 0 = 0`).
