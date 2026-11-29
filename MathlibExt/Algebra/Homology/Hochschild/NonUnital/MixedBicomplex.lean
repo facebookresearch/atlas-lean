@@ -2359,7 +2359,9 @@ def mixedLevelInclusionLift.{lift, ground, algebra}
     (HomologicalComplex₂.ιTotal
         ((((ModuleCat.uliftFunctor.{lift, max ground algebra} k).mapHomologicalComplex
       (ComplexShape.down ℕ)).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-        (connesMixedBicomplex k A))) (ComplexShape.down ℕ) p (r + p) n (by omega)
+        (connesMixedBicomplex k A))) (ComplexShape.down ℕ) p (r + p) n (by
+      change p + (r + p) = n
+      omega)
 
 /-- Let `k` be a commutative ring in height `u`, `A` a unital
 ring in `v` with compatible central `k`-action, and `ℓ` an extra
