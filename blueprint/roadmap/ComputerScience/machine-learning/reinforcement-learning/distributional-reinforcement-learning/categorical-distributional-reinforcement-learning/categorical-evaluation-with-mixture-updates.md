@@ -20,6 +20,7 @@ Every $\eta_t^{(x,a)}$ is a probability measure supported in $[z_1, z_K]$. The s
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Law of a random element](../../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 - [Greedy policies for a return-distribution function](../distributional-control/greedy-policies-for-return-distributions.md)
+- [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
