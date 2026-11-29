@@ -34,6 +34,8 @@ formulas are instantiated with the earned support, regularity and finite-length 
 
 noncomputable section
 
+open scoped Classical
+
 open Module
 open scoped BigOperators
 
@@ -56,7 +58,8 @@ private theorem dimensionBound : Module.supportDim ℚ ℚ ≤ 1 := by
   exact zero_le_one
 
 private theorem lsmul_zero : LinearMap.lsmul ℚ ℚ 0 = 0 := by
-  ext x
+  apply LinearMap.ext
+  intro x
   exact zero_smul ℚ x
 
 example : (1 : ℚ) ≠ 0 := by decide
@@ -79,15 +82,17 @@ example : ∃ f ∈ d.factors, f.prime = q :=
 example (f : ElementEulerPrimeFactor ℚ 0) : f.value = 0 := by
   have hf := f.value_eq_ite ℚ
   have hz : (0 : ℚ) ∈ f.prime.asIdeal := f.prime.asIdeal.zero_mem
-  simpa only [ite_eq_left hz] using hf
+  simpa only [ite_eq_left hz, Nat.cast_zero] using hf
 
 example (f : ElementEulerPrimeFactor ℚ 0) : f.localLengthAt ℚ f.prime = 1 :=
   f.localLengthAt_eq_one ℚ
 
 example : Module.length (Localization.AtPrime q.asIdeal)
     (LocalizedModule q.asIdeal.primeCompl ℚ) =
-      (d.factors.countP (fun f => decide (f.prime = q)) : ℕ) :=
-  d.localized_length_eq_countP_of_minimal ℚ q (fun p _ _ => Subsingleton.elim _ _)
+      (d.factors.countP (fun f => decide (f.prime = q)) : ℕ) := by
+  have h := d.localized_length_eq_countP_of_minimal ℚ q
+    (fun p _ _ => Subsingleton.elim _ _)
+  simpa only using h
 
 example : elementEulerCharacteristic ℚ ℚ 0 d.finiteLength =
     ∑ f ∈ d.factors.toFinset,
@@ -116,13 +121,16 @@ private abbrev m : Ideal R := IsLocalRing.maximalIdeal R
 private theorem x_nonzero : x ≠ 0 := PowerSeries.X_ne_zero
 
 private theorem x_mem : x ∈ m := by
+  change (PowerSeries.X : PowerSeries ℚ) ∈ IsLocalRing.maximalIdeal (PowerSeries ℚ)
   rw [PowerSeries.maximalIdeal_eq_span_X]
   exact Ideal.subset_span (by simp)
 
 private theorem ring_dimension : ringKrullDim R = 1 :=
-  IsPrincipalIdealRing.ringKrullDim_eq_one R (IsDiscreteValuationRing.not_a_field R)
+  IsPrincipalIdealRing.ringKrullDim_eq_one R (IsDiscreteValuationRing.not_isField R)
 
 private theorem range_eq_maximal : (LinearMap.lsmul R R x).range = (m : Submodule R R) := by
+  change (LinearMap.lsmul R R x).range =
+    (IsLocalRing.maximalIdeal (PowerSeries ℚ) : Submodule R R)
   rw [PowerSeries.maximalIdeal_eq_span_X]
   ext y
   rw [LinearMap.mem_range, Ideal.mem_span_singleton]
@@ -135,7 +143,7 @@ private theorem range_eq_maximal : (LinearMap.lsmul R R x).range = (m : Submodul
 
 private theorem cokernel_length : Module.length R (R ⧸ (LinearMap.lsmul R R x).range) = 1 := by
   rw [range_eq_maximal]
-  letI : IsSimpleModule R (R ⧸ (m : Submodule R R)) := by
+  let : IsSimpleModule R (R ⧸ (m : Submodule R R)) := by
     rw [isSimpleModule_iff_isCoatom, ← Ideal.isMaximal_def]
     infer_instance
   exact Module.length_eq_one R _
@@ -162,7 +170,7 @@ example : x ∈ IsLocalRing.maximalIdeal R := x_mem
 example : ringKrullDim R = 1 := ring_dimension
 
 example : m.height = 1 :=
-  IsPrincipalIdealRing.height_eq_one_of_isMaximal m (IsDiscreteValuationRing.not_a_field R)
+  IsPrincipalIdealRing.height_eq_one_of_isMaximal m (IsDiscreteValuationRing.not_isField R)
 
 example : Function.Injective (LinearMap.lsmul R R x) := multiplication_injective
 
