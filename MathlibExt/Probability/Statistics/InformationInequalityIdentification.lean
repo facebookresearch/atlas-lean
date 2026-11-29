@@ -84,23 +84,27 @@ section Gibbs
 
 variable {μ ν : Measure α} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f g : α → ℝ}
 
-/-- If `f - g` is the log-likelihood ratio `llr μ ν` `μ`-almost everywhere, the difference of
-the `μ`-integrals of `f` and `g` is the Kullback–Leibler divergence `KL(μ ‖ ν)`. -/
+/-- Let `μ` and `ν` be probability measures with `μ ≪ ν` (`hac`), and let `f` and `g` be
+`μ`-integrable (`hf`, `hg`). If `f - g` is the log-likelihood ratio `llr μ ν` `μ`-almost
+everywhere (`hllr`), the difference of the `μ`-integrals of `f` and `g` is the
+Kullback–Leibler divergence `KL(μ ‖ ν)`. -/
 theorem integral_sub_eq_toReal_klDiv (hac : μ ≪ ν) (hf : Integrable f μ) (hg : Integrable g μ)
     (hllr : (fun x => f x - g x) =ᵐ[μ] llr μ ν) :
     ∫ x, f x ∂μ - ∫ x, g x ∂μ = (klDiv μ ν).toReal := by
   rw [← integral_sub hf hg, integral_congr_ae hllr,
     toReal_klDiv_of_measure_eq hac (by simp only [measure_univ])]
 
-/-- **The information inequality**: if `f - g = llr μ ν` `μ`-almost everywhere then
-`∫ g dμ ≤ ∫ f dμ`. -/
+/-- **The information inequality**: let `μ` and `ν` be probability measures with `μ ≪ ν`
+(`hac`), and let `f` and `g` be `μ`-integrable (`hf`, `hg`). If `f - g = llr μ ν` `μ`-almost
+everywhere (`hllr`) then `∫ g dμ ≤ ∫ f dμ`. -/
 theorem integral_le_of_llr (hac : μ ≪ ν) (hf : Integrable f μ) (hg : Integrable g μ)
     (hllr : (fun x => f x - g x) =ᵐ[μ] llr μ ν) : ∫ x, g x ∂μ ≤ ∫ x, f x ∂μ := by
   have h := integral_sub_eq_toReal_klDiv hac hf hg hllr
   linarith [ENNReal.toReal_nonneg (a := klDiv μ ν)]
 
-/-- **The strict information inequality**: if `f - g = llr μ ν` `μ`-almost everywhere and
-`μ ≠ ν` then `∫ g dμ < ∫ f dμ`. -/
+/-- **The strict information inequality**: let `μ` and `ν` be probability measures with
+`μ ≪ ν` (`hac`), and let `f` and `g` be `μ`-integrable (`hf`, `hg`). If `f - g = llr μ ν`
+`μ`-almost everywhere (`hllr`) and `μ ≠ ν` (`hne`) then `∫ g dμ < ∫ f dμ`. -/
 theorem integral_lt_of_llr (hac : μ ≪ ν) (hf : Integrable f μ) (hg : Integrable g μ)
     (hllr : (fun x => f x - g x) =ᵐ[μ] llr μ ν) (hne : μ ≠ ν) :
     ∫ x, g x ∂μ < ∫ x, f x ∂μ := by
@@ -118,7 +122,8 @@ section PopCrit
 
 variable [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → α} {ℓ : Θ → α → ℝ}
 
-/-- Under correct specification (the law of `X 0` under `P` is `μ₀`), the population criterion
+/-- Let `X 0` be a.e. measurable under `P` (`hX`) and `ℓ θ` be `μ₀`-integrable (`hint`). Under
+correct specification (the law of `X 0` under `P` is `μ₀`, `hlaw`), the population criterion
 is the `μ₀`-integral of the log-likelihood. -/
 theorem popCrit_eq_integral {μ₀ : Measure α} (hX : AEMeasurable (X 0) P)
     (hlaw : P.map (X 0) = μ₀) {θ : Θ} (hint : Integrable (ℓ θ) μ₀) :
@@ -128,9 +133,11 @@ theorem popCrit_eq_integral {μ₀ : Measure α} (hX : AEMeasurable (X 0) P)
 
 variable {μ : Θ → Measure α} {θ₀ θ : Θ}
 
-/-- **The gap of the population criterion is a Kullback–Leibler divergence**: under correct
-specification at `θ₀`, if `ℓ θ₀ - ℓ θ = llr (μ θ₀) (μ θ)` `μ θ₀`-a.e., then
-`popCrit θ₀ - popCrit θ = KL(μ θ₀ ‖ μ θ)`. -/
+/-- **The gap of the population criterion is a Kullback–Leibler divergence**: let `μ θ₀` and
+`μ θ` be probability measures with `μ θ₀ ≪ μ θ` (`hac`), let `X 0` be a.e. measurable under
+`P` (`hX`), and let `ℓ θ₀` and `ℓ θ` be `μ θ₀`-integrable (`hint₀`, `hint`). Under correct
+specification at `θ₀` (`hlaw`), if `ℓ θ₀ - ℓ θ = llr (μ θ₀) (μ θ)` `μ θ₀`-a.e. (`hllr`),
+then `popCrit θ₀ - popCrit θ = KL(μ θ₀ ‖ μ θ)`. -/
 theorem popCrit_sub_popCrit_eq_toReal_klDiv [IsProbabilityMeasure (μ θ₀)]
     [IsProbabilityMeasure (μ θ)] (hX : AEMeasurable (X 0) P) (hlaw : P.map (X 0) = μ θ₀)
     (hint₀ : Integrable (ℓ θ₀) (μ θ₀)) (hint : Integrable (ℓ θ) (μ θ₀)) (hac : μ θ₀ ≪ μ θ)
@@ -140,10 +147,11 @@ theorem popCrit_sub_popCrit_eq_toReal_klDiv [IsProbabilityMeasure (μ θ₀)]
   exact integral_sub_eq_toReal_klDiv hac hint₀ hint hllr
 
 /-- **Identifiability of the population criterion from identifiability of the law**
-(abstract form). Let the law of `X 0` under `P` be `μ θ₀` with `θ₀ ∈ K`, and for every
-`θ ∈ K` let `μ θ` be a probability measure with `μ θ₀ ≪ μ θ`, `ℓ θ` be `μ θ₀`-integrable, and
-`ℓ θ₀ - ℓ θ = llr (μ θ₀) (μ θ)` `μ θ₀`-a.e. If `μ θ = μ θ₀` with `θ ∈ K` forces `θ = θ₀`, then
-`θ₀` is the unique maximizer of the population criterion on `K`. -/
+(abstract form). Let `X 0` be a.e. measurable under `P` (`hX`) with law `μ θ₀` (`hlaw`), where
+`θ₀ ∈ K` (`hθ₀`), and for every `θ ∈ K` let `μ θ` be a probability measure (`hprob`) with
+`μ θ₀ ≪ μ θ` (`hac`), `ℓ θ` be `μ θ₀`-integrable (`hint`), and
+`ℓ θ₀ - ℓ θ = llr (μ θ₀) (μ θ)` `μ θ₀`-a.e. (`hllr`). If `μ θ = μ θ₀` with `θ ∈ K` forces
+`θ = θ₀` (`hident`), then `θ₀` is the unique maximizer of the population criterion on `K`. -/
 theorem isIdentifiedOn_popCrit_of_llr {K : Set Θ} (hθ₀ : θ₀ ∈ K)
     (hprob : ∀ θ ∈ K, IsProbabilityMeasure (μ θ)) (hX : AEMeasurable (X 0) P)
     (hlaw : P.map (X 0) = μ θ₀) (hint : ∀ θ ∈ K, Integrable (ℓ θ) (μ θ₀))
@@ -174,15 +182,17 @@ noncomputable def logDensity (p : Θ → α → ℝ) (θ : Θ) (x : α) : ℝ :=
 
 variable {ν : Measure α} {p : Θ → α → ℝ}
 
-/-- A density model with `ν`-a.e. positive density and `ν` are mutually absolutely continuous;
-this is the direction `ν ≪ densityModel ν p θ`. -/
+/-- A density model whose density `p θ` is measurable (`hmeas`) and `ν`-a.e. positive (`hpos`)
+and `ν` are mutually absolutely continuous; this is the direction `ν ≪ densityModel ν p θ`. -/
 theorem absolutelyContinuous_densityModel {θ : Θ} (hmeas : Measurable (p θ))
     (hpos : ∀ᵐ x ∂ν, 0 < p θ x) : ν ≪ densityModel ν p θ :=
   withDensity_absolutelyContinuous' hmeas.ennreal_ofReal.aemeasurable
     (hpos.mono fun _ hx => ENNReal.ofReal_ne_zero_iff.2 hx)
 
 /-- **The log-likelihood ratio of two positive densities** is the difference of the
-log-densities: `llr (P_θ₀) (P_θ) = log p θ₀ - log p θ`, `ν`-almost everywhere. -/
+log-densities: for a σ-finite `ν` and densities `p θ₀` and `p θ` that are measurable
+(`hmeas₀`, `hmeas`) and `ν`-a.e. positive (`hpos₀`, `hpos`),
+`llr (P_θ₀) (P_θ) = log p θ₀ - log p θ`, `ν`-almost everywhere. -/
 theorem llr_densityModel_ae_eq_of_ae [SigmaFinite ν] {θ₀ θ : Θ} (hmeas₀ : Measurable (p θ₀))
     (hmeas : Measurable (p θ)) (hpos₀ : ∀ᵐ x ∂ν, 0 < p θ₀ x) (hpos : ∀ᵐ x ∂ν, 0 < p θ x) :
     llr (densityModel ν p θ₀) (densityModel ν p θ)
@@ -217,7 +227,8 @@ theorem llr_densityModel_ae_eq [SigmaFinite ν] {θ₀ θ : Θ} (hmeas₀ : Meas
     (llr_densityModel_ae_eq_of_ae hmeas₀ hmeas hpos₀ hpos).symm
 
 /-- Two density models with `ν`-a.e. positive densities are mutually absolutely continuous;
-this is the direction `densityModel ν p θ₀ ≪ densityModel ν p θ`. -/
+this is the direction `densityModel ν p θ₀ ≪ densityModel ν p θ`, which needs only `p θ` to be
+measurable (`hmeas`) and `ν`-a.e. positive (`hpos`). -/
 theorem densityModel_absolutelyContinuous {θ₀ θ : Θ} (hmeas : Measurable (p θ))
     (hpos : ∀ᵐ x ∂ν, 0 < p θ x) : densityModel ν p θ₀ ≪ densityModel ν p θ :=
   (withDensity_absolutelyContinuous ν _).trans (absolutelyContinuous_densityModel hmeas hpos)
@@ -242,7 +253,9 @@ theorem isIdentifiedOn_popCrit_of_densityModel [SigmaFinite ν] {K : Set Θ} {θ
     (fun θ hθ => llr_densityModel_ae_eq (hmeas θ₀ hθ₀) (hmeas θ hθ) (hpos θ₀ hθ₀) (hpos θ hθ))
     hident
 
-/-- Equal density models with `ν`-a.e. positive densities have `ν`-a.e. equal densities. -/
+/-- For a σ-finite `ν`, equal density models (`h`) whose densities `p θ₀` and `p θ` are
+measurable (`hmeas₀`, `hmeas`) and `ν`-a.e. positive (`hpos₀`, `hpos`) have `ν`-a.e. equal
+densities. -/
 theorem ae_eq_of_densityModel_eq [SigmaFinite ν] {θ₀ θ : Θ} (hmeas₀ : Measurable (p θ₀))
     (hmeas : Measurable (p θ)) (hpos₀ : ∀ᵐ x ∂ν, 0 < p θ₀ x) (hpos : ∀ᵐ x ∂ν, 0 < p θ x)
     (h : densityModel ν p θ = densityModel ν p θ₀) : p θ =ᵐ[ν] p θ₀ := by
