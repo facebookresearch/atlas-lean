@@ -110,7 +110,7 @@ private abbrev modelMap : complex ⟶ complex :=
 
 private lemma complex_d :
     complex.d 2 1 = ModuleCat.ofHom (differential ℤ A 1) :=
-  ChainData.complex_d_succ (canonicalChainData ℤ A) 1
+  ChainData.complex_d_succ ℤ A (canonicalChainData ℤ A) 1
 
 private lemma modelMap_component (n : ℕ) :
     modelMap.f n = chainObjectMap ℤ A negativeTranspose n :=
@@ -128,7 +128,9 @@ private lemma model_square :
       decode ((modelMap.f 1).hom ((complex.d 2 1).hom word)) := by
   have hs := congrArg (fun f : complex.X 2 ⟶ complex.X 1 => decode (f.hom word))
     (modelMap.comm 2 1)
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hs
+  change decode ((complex.d 2 1).hom ((modelMap.f 2).hom word)) =
+    decode ((modelMap.f 1).hom ((complex.d 2 1).hom word)) at hs
+  exact hs
 
 /-- The off-diagonal matrix units have the nonzero diagonal commutator. -/
 example : ⁅x, y⁆ = h ∧ ⁅x, y⁆ 0 0 = 1 := by
@@ -150,8 +152,10 @@ example : decode (differential ℤ A 1 word) 0 0 = -1 := by
 example : differential ℤ A 1 word ≠ 0 := by
   intro hz
   have hv := differential_word
-  rw [hz, map_zero] at hv
-  have hc := congrArg (fun a : A => a 0 0) hv
+  have hzero : decodeCoefficientZero
+      ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) = 0 :=
+    (congrArg decodeCoefficientZero hz).trans (map_zero decodeCoefficientZero)
+  have hc := congrArg (fun a : A => a 0 0) (hv.symm.trans hzero)
   norm_num [h] at hc
 
 /-- The canonical chain-data boundary retains the computed negative commutator. -/
@@ -220,8 +224,12 @@ private def decodeCoefficientZero : ((⋀[ℤ]^0 A) ⊗[ℤ] A) →ₗ[ℤ] A :=
 
 private lemma decodeCoefficientZero_tmul (a : ⋀[ℤ]^0 A) (m : A) :
     decodeCoefficientZero (a ⊗ₜ[ℤ] m) = (exteriorPower.zeroEquiv ℤ A a) • m := by
-  simp [decodeCoefficientZero, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul]
+  change (TensorProduct.lid ℤ A)
+      (TensorProduct.map (exteriorPower.zeroEquiv ℤ A).toLinearMap LinearMap.id
+        (a ⊗ₜ[ℤ] m)) = _
+  rw [TensorProduct.map_tmul, LinearMap.id_apply]
+  exact (TensorProduct.lid_tmul m (exteriorPower.zeroEquiv ℤ A a)).trans
+    (Int.cast_smul_eq_zsmul ℤ (exteriorPower.zeroEquiv ℤ A a) m)
 
 private def coefficientCoordinate : ((⋀[ℤ]^1 A) ⊗[ℤ] A) →ₗ[ℤ] ℤ :=
   (TensorProduct.lid ℤ ℤ).toLinearMap.comp
@@ -229,8 +237,11 @@ private def coefficientCoordinate : ((⋀[ℤ]^1 A) ⊗[ℤ] A) →ₗ[ℤ] ℤ 
 
 private lemma coefficientCoordinate_tmul (a : ⋀[ℤ]^1 A) (m : A) :
     coefficientCoordinate (a ⊗ₜ[ℤ] m) = decode a 0 1 * m 1 0 := by
-  simp [coefficientCoordinate, entry, LinearMap.comp_apply,
-    TensorProduct.map_tmul, TensorProduct.lid_tmul, smul_eq_mul]
+  change (TensorProduct.lid ℤ ℤ)
+      (TensorProduct.map ((entry 0 1).comp decode.toLinearMap) (entry 1 0)
+        (a ⊗ₜ[ℤ] m)) = _
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  rfl
 
 private lemma coefficient_boundary :
     (coefficientC.d 1 0).hom coefficientWord =
@@ -244,10 +255,27 @@ private lemma coefficient_mapped_boundary :
     decodeCoefficientZero
       ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) =
         -(2 : ℤ) • h := by
-  rw [coefficient_boundary, map_neg, coefficientComplexMap_f_tmul,
-    map_neg, decodeCoefficientZero_tmul, exteriorPower.zeroEquiv_ιMulti,
-    one_smul, coefficientTwice_apply]
-  exact (neg_smul (2 : ℤ) h).symm
+  let z : coefficientC.X 0 := exteriorPower.ιMulti ℤ 0 Fin.elim0 ⊗ₜ[ℤ] h
+  have hz : (coefficientC.d 1 0).hom coefficientWord = -z := coefficient_boundary
+  have hm : (coefficientMap.f 0).hom z =
+      exteriorPower.ιMulti ℤ 0 Fin.elim0 ⊗ₜ[ℤ] coefficientTwice h :=
+    coefficientComplexMap_f_tmul ℤ A A coefficientTwice 0
+      (exteriorPower.ιMulti ℤ 0 Fin.elim0) h
+  have hd : decodeCoefficientZero ((coefficientMap.f 0).hom z) = (2 : ℤ) • h := by
+    have hp := congrArg decodeCoefficientZero hm
+    have he := decodeCoefficientZero_tmul (exteriorPower.ιMulti ℤ 0 Fin.elim0)
+      (coefficientTwice h)
+    have hval : (exteriorPower.zeroEquiv ℤ A
+        (exteriorPower.ιMulti ℤ 0 Fin.elim0)) • coefficientTwice h = (2 : ℤ) • h := by
+      rw [exteriorPower.zeroEquiv_ιMulti, one_smul, coefficientTwice_apply]
+    exact hp.trans (he.trans hval)
+  have hinput := congrArg
+    (fun a : coefficientC.X 0 => decodeCoefficientZero ((coefficientMap.f 0).hom a)) hz
+  have hnegative : decodeCoefficientZero ((coefficientMap.f 0).hom (-z)) =
+      -((2 : ℤ) • h) :=
+    (congrArg decodeCoefficientZero ((coefficientMap.f 0).hom.map_neg z)).trans
+      ((map_neg decodeCoefficientZero _).trans (congrArg Neg.neg hd))
+  exact (hinput.trans hnegative).trans (neg_smul (2 : ℤ) h).symm
 
 private lemma coefficient_square :
     decodeCoefficientZero
@@ -258,7 +286,11 @@ private lemma coefficient_square :
     (fun f : coefficientC.X 1 ⟶ coefficientC.X 0 =>
       decodeCoefficientZero (f.hom coefficientWord))
     (coefficientMap.comm 1 0)
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hs
+  change decodeCoefficientZero
+      ((coefficientC.d 1 0).hom ((coefficientMap.f 1).hom coefficientWord)) =
+    decodeCoefficientZero
+      ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) at hs
+  exact hs
 
 /-- Scalar multiplication by two is a nonidentity adjoint Lie-module morphism. -/
 example : coefficientTwice x ≠ x := by
@@ -297,8 +329,10 @@ example :
 example : (coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord) ≠ 0 := by
   intro hz
   have hv := coefficient_mapped_boundary
-  rw [hz, map_zero] at hv
-  have hc := congrArg (fun a : A => a 0 0) hv
+  have hzero : decodeCoefficientZero
+      ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) = 0 :=
+    (congrArg decodeCoefficientZero hz).trans (map_zero decodeCoefficientZero)
+  have hc := congrArg (fun a : A => a 0 0) (hv.symm.trans hzero)
   norm_num [h] at hc
 
 universe u v w w'
