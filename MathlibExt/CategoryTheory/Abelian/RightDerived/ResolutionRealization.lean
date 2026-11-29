@@ -234,9 +234,6 @@ def homologyResolutionPresentationIso (q : ℕ) {X : C}
       (HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) q).obj
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex)) h)
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
--- V4 homologyFunctor.obj versus homology object was not visible under implicit transparency.
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 and `F : C → D` additive. For equal resolutions `I=J` and `c : N ≅ R^qF(X)`, the
 comparison to actual `H^q(F(I))` followed by the equality-induced
@@ -248,20 +245,13 @@ theorem actualHomologyResolutionIso_presentation (q : ℕ) {X : C}
     actualHomologyResolutionIso F q I c ≪≫ homologyResolutionPresentationIso F q I J h =
       c ≪≫ J.isoRightDerivedObj F q := by
   cases h
-  have hp : homologyResolutionPresentationIso F q I I rfl = Iso.refl _ := by
+  let Y : D := ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology q
+  have hp : (homologyResolutionPresentationIso F q I I rfl : Y ≅ Y) = Iso.refl Y := by
     apply Iso.ext
-    simp only [homologyResolutionPresentationIso, Iso.trans_hom, eqToIso.hom]
-    change eqToHom (show (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology
-      q) =
-      (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology q) from rfl) ≫
-      eqToHom (show (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology q) =
-      (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology q) from rfl) = 𝟙 _
+    change eqToHom (show Y = Y from rfl) ≫ eqToHom (show Y = Y from rfl) = 𝟙 Y
     simp only [eqToHom_refl, Category.id_comp]
-  rw [hp]
-  apply Iso.ext
-  change (c.hom ≫ (I.isoRightDerivedObj F q).hom) ≫ 𝟙 _ =
-    c.hom ≫ (I.isoRightDerivedObj F q).hom
-  exact Category.comp_id _
+  have ht := congrArg (fun e : Y ≅ Y => actualHomologyResolutionIso F q I c ≪≫ e) hp
+  exact ht.trans (Iso.trans_refl (actualHomologyResolutionIso F q I c))
 
 end CategoryTheory.InjectiveResolution
 
