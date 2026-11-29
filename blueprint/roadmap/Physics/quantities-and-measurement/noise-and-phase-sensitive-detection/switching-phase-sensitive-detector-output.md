@@ -13,7 +13,7 @@ $$
 1. $D[V_0\sin(\omega t + \phi)] = \dfrac{2V_0}{\pi}\cos\phi$;
 2. for every integer $m \ge 1$, $D[V_m\sin(m\omega t + \psi)] = \dfrac{(1 - (-1)^m)\,V_m\cos\psi}{m\pi}$, which is $\dfrac{2V_m\cos\psi}{m\pi}$ for odd $m$ and $0$ for even $m$;
 3. $D[c] = 0$ for every constant $c$;
-4. $D$ is linear, so for an input that is a finite sum of such terms the output is the sum of the outputs; a quadrature channel, with reference $s(t + T_m/4)$, gives $(2V_0/\pi)\sin\phi$ for the input of part 1, and the two channels together determine $V_0$ and $\phi$.
+4. $D$ is linear, so for an input that is a finite sum of such terms the output is the sum of the outputs; a quadrature channel, with reference $s(t + T_m/4)$, gives $(2V_0/\pi)\sin\phi$ for the input of part 1. When $V_0>0$, the two channels together determine the amplitude $V_0$ uniquely and the phase $\phi$ modulo $2\pi$; when $V_0=0$, both outputs vanish for every $\phi$, so the phase is undetermined.
 
 The odd-harmonic response of part 2 is the reason a sinusoidal reference is preferred when the input contains harmonics at $3\omega$, $5\omega$, and so on; with the reference $2\sin(\omega t)$ instead of $s$, orthogonality on whole periods gives $V_0\cos\phi$ and rejects every harmonic $m \ne 1$.
 
