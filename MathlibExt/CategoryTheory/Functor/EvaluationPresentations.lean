@@ -79,8 +79,7 @@ theorem evaluationProductMap_recover (F : I ⥤ C) (A : I → C)
       (Pi.π (fun k => (evaluationRightAdjoint C k).obj (A k)) k).app k =
       ((evaluationAdjunctionLeft C k).unit.app F).app k ≫
         ((evaluationRightAdjoint C k).map (e k)).app k := by
-    have h := congrArg (fun η => η.app k) (evaluationProductMap_π F A e k)
-    simpa using h
+    exact NatTrans.congr_app (evaluationProductMap_π F A e k) k
   have hnat : ((evaluationRightAdjoint C k).map (e k)).app k ≫
       (evaluationAdjunctionLeft C k).counit.app (A k) =
       (evaluationAdjunctionLeft C k).counit.app (F.obj k) ≫ e k :=
@@ -99,7 +98,7 @@ instance evaluationProductMap_mono (F : I ⥤ C) (A : I → C)
     (e : ∀ k, F.obj k ⟶ A k) [∀ k, Mono (e k)]
     [HasProduct (fun k => (evaluationRightAdjoint C k).obj (A k))] :
     Mono (evaluationProductMap F A e) := by
-  letI : ∀ k, Mono ((evaluationProductMap F A e).app k) := fun k => by
+  let : ∀ k, Mono ((evaluationProductMap F A e).app k) := fun k => by
     exact mono_of_mono_fac (evaluationProductMap_recover F A e k)
   exact NatTrans.mono_of_mono_app _
 
@@ -194,8 +193,7 @@ theorem evaluationCoproductMap_recover (F : I ⥤ C) (A : I → C)
       (evaluationCoproductMap F A e).app k =
       ((evaluationLeftAdjoint C k).map (e k)).app k ≫
         ((evaluationAdjunctionRight C k).counit.app F).app k := by
-    have h := congrArg (fun η => η.app k) (evaluationCoproductMap_ι F A e k)
-    simpa using h
+    exact NatTrans.congr_app (evaluationCoproductMap_ι F A e k) k
   have hnat : (evaluationAdjunctionRight C k).unit.app (A k) ≫
       ((evaluationLeftAdjoint C k).map (e k)).app k =
       e k ≫ (evaluationAdjunctionRight C k).unit.app (F.obj k) :=
@@ -214,7 +212,7 @@ instance evaluationCoproductMap_epi (F : I ⥤ C) (A : I → C)
     (e : ∀ k, A k ⟶ F.obj k) [∀ k, Epi (e k)]
     [HasCoproduct (fun k => (evaluationLeftAdjoint C k).obj (A k))] :
     Epi (evaluationCoproductMap F A e) := by
-  letI : ∀ k, Epi ((evaluationCoproductMap F A e).app k) := fun k => by
+  let : ∀ k, Epi ((evaluationCoproductMap F A e).app k) := fun k => by
     exact epi_of_epi_fac (evaluationCoproductMap_recover F A e k)
   exact NatTrans.epi_of_epi_app _
 
