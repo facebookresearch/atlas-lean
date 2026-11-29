@@ -18,7 +18,7 @@ This node is still to be broken down. A good expansion states and links:
   $J_0(N)$ is an isogeny, that is, has finite kernel, which then contains the class of $(0) - (\infty)$. Its action on the
   cotangent space of $J_0(N)$ at the origin, the space $S_2(\Gamma_0(N))$ of differentials $f(z)\,dz$, has the
   eigenvalues $\lambda - (p + 1)$ for the eigenvalues $\lambda$ of $T_p$, which are nonzero as
-  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
+  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](../../modular-forms-q-series/modular-forms/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
   (Eichler–Shimura with the Hasse–Weil bound); an endomorphism of an abelian variety that is invertible on the
   tangent space has finite kernel (worked out here; Darmon uses $T_p - (p + 1)$ in this way in the proof of Theorem 2.20,
   p. 24, citing Manin);
@@ -31,7 +31,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/hecke-endomorphisms-of-the-modular-jacobian.md), for the Hecke operators on $J_0(N)$
-- [Ramanujan bound for the Hecke eigenvalues of weight two](ramanujan-bound-for-weight-two-hecke-eigenvalues.md), for $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$, so that $T_p - (p + 1)$ is an isogeny of $J_0(N)$
+- [Ramanujan bound for the Hecke eigenvalues of weight two](../../modular-forms-q-series/modular-forms/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md), for $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$, so that $T_p - (p + 1)$ is an isogeny of $J_0(N)$
 
 The rest of its proof is that of the sources below, as the Expansion describes.
 

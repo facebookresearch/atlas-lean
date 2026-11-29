@@ -1,7 +1,7 @@
 # No rational $p$-torsion under surjective mod-$p$ Galois image
 
 Let $E$ be an elliptic curve over $\mathbb{Q}$ and $p$ an odd prime such that the
-[mod-$p$ Galois representation](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-rep.md)
+[mod-$p$ Galois representation](gal-rep.md)
 of $\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ on $E[p]$ is surjective onto the group of
 $\mathbb{Z}/p\mathbb{Z}$-linear automorphisms of $E[p]$. Then for every quadratic field $F \subseteq \overline{\mathbb{Q}}$, no
 point of $E(F)$ has order $p$.

@@ -19,3 +19,4 @@
 - [Galois automorphisms as linear automorphisms of $p$-torsion points](gal-linear-equiv.md)
 - [The mod-$p$ Galois representation](gal-rep.md)
 - [Determinant character of the mod-$p$ Galois representation](gal-det-hom.md)
+- [No rational $p$-torsion under surjective mod-$p$ Galois image](no-p-torsion-under-surjective-galois-image.md)

@@ -23,7 +23,7 @@ $L(f, s) = L(E, s)$ that the modularity theorem provides.
    $w(E) = -1$. In particular, if $L(E, s)$ has a simple zero at $s = 1$, then $w(E) = -1$.
 
 Proof, from the pages beside this one: by modularity
-$L(E, s) = L(f, s)$, so $\Lambda(E, s) = \Lambda(f, s)$, the [Mellin transform](mellin-transform-of-a-weight-two-cusp-form.md)
+$L(E, s) = L(f, s)$, so $\Lambda(E, s) = \Lambda(f, s)$, the [Mellin transform](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md)
 of $f$ on the half-plane where the Euler product converges, and the
 [functional equation of $L(f, s)$](functional-equation-of-the-l-function-of-a-newform.md) gives
 items 1 and 2 with $w(E) = -\varepsilon$, $\varepsilon$ the [Fricke eigenvalue](fricke-eigenvalue-of-a-newform.md)
@@ -44,7 +44,7 @@ equation gives $c_k = w(E)(-1)^k c_k$ for every $k$, and $c_m \ne 0$ forces $(-1
 ## Proof depends on
 
 - [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), for $L(E, s) = L(f, s)$
-- [Mellin transform of a weight-two cusp form](mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$ as an integral
+- [Mellin transform of a weight-two cusp form](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$ as an integral
 - [Functional equation of the $L$-function of a newform](functional-equation-of-the-l-function-of-a-newform.md), for the continuation and $\Lambda(f, s) = -\varepsilon\Lambda(f, 2 - s)$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for the identification of the dual-isogeny involution with $z \mapsto -1/(Nz)$, so that the Fricke eigenvalue is the $\varepsilon$ of item 2
 

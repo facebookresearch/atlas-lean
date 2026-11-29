@@ -32,7 +32,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Complex conjugation on the Heegner point](../complex-conjugation-and-the-trace/complex-conjugation-on-the-heegner-point.md), for the case $n = 1$ of the eigenvalue of complex conjugation
 - [Local Tate duality](../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-tate-duality.md), for the duality of $H^1(K_\lambda, E_p)$ with itself through the Weil pairing
 - [Chebotarev density theorem](../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md), for the Kolyvagin primes
-- [No rational $p$-torsion under surjective mod-$p$ Galois image](no-p-torsion-under-surjective-galois-image.md), for $E(K)_p = 0$
+- [No rational $p$-torsion under surjective mod-$p$ Galois image](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/no-p-torsion-under-surjective-galois-image.md), for $E(K)_p = 0$
 - [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the primes dividing $N$, which split and so are unramified and prime to $D_K$, so that $D_K$ is prime to $Np$ when $p \nmid D_K$
 
 The rest of its proof is that of the sources below, as the Expansion describes.
