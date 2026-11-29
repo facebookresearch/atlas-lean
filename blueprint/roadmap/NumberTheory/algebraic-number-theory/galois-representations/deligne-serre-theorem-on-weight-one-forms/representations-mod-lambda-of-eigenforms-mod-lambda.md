@@ -29,23 +29,32 @@ with unramified and $F_{\rho,p}$ as on
 This is Théorème 6.7 of Deligne–Serre. That $\varepsilon$ takes values in $K$ is implicit there, as the statement
 reduces the $\varepsilon(p)$ modulo $\lambda$.
 
-Their proof (pp. 522–523) has four steps. (6.8) If $K'$ contains $K$, $\lambda'$ extends $\lambda$ and $f'$ is a form of
-type $(k', \varepsilon')$ as above with eigenvalues $a'_p$, $a_p \equiv a'_p$ and
-$\varepsilon(p)p^{k-1} \equiv \varepsilon'(p)p^{k'-1}$ (mod $\lambda'$) for all $p \nmid N\ell$, then the theorem for $f$ is
-equivalent to the theorem for $f'$; the second condition holds when $\varepsilon = \varepsilon'$ and
-$k \equiv k' \pmod{\ell - 1}$, and it implies the first when $f \equiv f'$ (mod $\lambda'$). (6.9) Multiplying by an
-[Eisenstein series congruent to 1 modulo ℓ](eisenstein-series-congruent-to-one-modulo-l.md) reduces to $k \ge 2$.
-(6.10) [Lifting the eigenvalues](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
-the $\mathcal{O}_\lambda$-module of forms of type $(k, \varepsilon)$ with coefficients in $\mathcal{O}_\lambda$, reduces to an
-$f$ that is an eigenvector of the $T_p$, $p \nmid N\ell$; as $T_\ell$ commutes with them, $f$ may also be taken to be an
-eigenvector of $T_\ell$ if $\ell \nmid N$ (6.12). (6.12) Then the
-[λ-adic representation](proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md) $\rho_\lambda$ of $f$ can be
-conjugated into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$, $\hat{\mathcal{O}}_\lambda$ the ring of integers of $K_\lambda$; its
-reduction modulo $\lambda$ has a semisimplification $\varphi$, unramified outside $N\ell$ and satisfying the congruences,
-with finite image; by the [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md)
-every element of $\varphi(G)$ is a Frobenius element $F_{\varphi,p}$ with $p \nmid N\ell$, so the coefficients of every
-$\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1), and $\varphi$ is
-[realizable over $k_f$](realizability-of-a-semisimple-representation-over-a-finite-subfield.md).
+Their proof (pp. 522–523), whose steps are the pages of
+[the proof of the representations modulo λ](proof-of-the-representations-mod-lambda/README.md):
+
+- (6.8) [The theorem for $f$ is the theorem for any $f'$](proof-of-the-representations-mod-lambda/congruent-eigenforms-modulo-lambda.md) as above, over
+  an extension $K'$ of $K$ and a place $\lambda'$ extending $\lambda$, with $a_p \equiv a'_p$ and
+  $\varepsilon(p)p^{k-1} \equiv \varepsilon'(p)p^{k'-1}$ (mod $\lambda'$) for all $p \nmid N\ell$. The second congruence
+  holds when $\varepsilon = \varepsilon'$ and $k \equiv k' \pmod{\ell - 1}$, and it implies the first when
+  $f \equiv f'$ (mod $\lambda'$), as
+  [congruent forms modulo λ have the same eigenvalues](proof-of-the-representations-mod-lambda/congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
+- (6.9) Multiplying by an [Eisenstein series congruent to 1 modulo ℓ](eisenstein-series-congruent-to-one-modulo-l.md)
+  reduces to $k \ge 2$.
+- (6.10) [Lifting the eigenvalues](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
+  the [free module of λ-integral forms of type $(k, \varepsilon)$](proof-of-the-representations-mod-lambda/lambda-integral-modular-forms-of-type-k-epsilon.md),
+  gives [a true eigenvector with the same eigenvalues modulo λ](proof-of-the-representations-mod-lambda/eigenvalues-modulo-lambda-lift-to-a-true-eigenform.md),
+  which may also be taken to be an eigenvector of $T_\ell$ if $\ell \nmid N$.
+- (6.12) The
+  [λ-adic representation](proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md)
+  $\rho_\lambda$ of $f$ [preserves a lattice](proof-of-the-representations-mod-lambda/stable-lattice-of-a-representation-of-a-compact-group.md), so it can be
+  conjugated into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$, $\hat{\mathcal{O}}_\lambda$ the ring of integers of $K_\lambda$. The
+  [semisimplification of its reduction modulo λ](proof-of-the-representations-mod-lambda/semisimplified-reduction-of-an-integral-representation.md) is a
+  semisimple representation $\varphi$, unramified outside $N\ell$ and satisfying the congruences, with finite image; every
+  element of $\varphi(G)$ is a
+  [Frobenius element](proof-of-the-representations-mod-lambda/frobenius-elements-fill-the-image-of-a-finite-galois-representation.md) $F_{\varphi,p}$ with
+  $p \nmid N\ell$, so the coefficients of every $\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1).
+- (6.13) Then $\varphi$ is
+  [realizable over $k_f$](realizability-of-a-semisimple-representation-over-a-finite-subfield.md).
 
 ## Depends on
 
@@ -54,21 +63,15 @@ $\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1), and $\varphi$ is
 
 ## Proof depends on
 
+- [Eigenforms modulo λ with congruent eigenvalues have the same representations modulo λ](proof-of-the-representations-mod-lambda/congruent-eigenforms-modulo-lambda.md), for the reduction principle (6.8)
+- [Congruent forms modulo λ have the same eigenvalues modulo λ](proof-of-the-representations-mod-lambda/congruent-forms-modulo-lambda-have-the-same-eigenvalues.md), for the congruent forms of 6.9 (6.8)
 - [Eisenstein series congruent to 1 modulo ℓ](eisenstein-series-congruent-to-one-modulo-l.md), for the reduction to weight at least $2$ (6.9)
-- [Lifting common eigenvalues from the residue field of a discrete valuation ring](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), for the reduction to a true eigenvector (6.10)
+- [Eigenvalues modulo λ are reductions of the eigenvalues of a true eigenform](proof-of-the-representations-mod-lambda/eigenvalues-modulo-lambda-lift-to-a-true-eigenform.md), for the reduction to a true eigenvector (6.10, 6.11)
 - [λ-adic representations attached to eigenforms of weight at least two](proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md), for $\rho_\lambda$ (6.12)
-- [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md), applied to the finite Galois extension cut out by $\varphi$, for (6.12.1)
+- [A continuous representation of a compact group stabilizes a lattice](proof-of-the-representations-mod-lambda/stable-lattice-of-a-representation-of-a-compact-group.md), for the conjugation of $\rho_\lambda$ into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$ (6.12)
+- [Semisimplified reduction modulo λ of an integral λ-adic representation](proof-of-the-representations-mod-lambda/semisimplified-reduction-of-an-integral-representation.md), for $\varphi$ (6.12)
+- [Frobenius elements fill the image of a finite Galois representation](proof-of-the-representations-mod-lambda/frobenius-elements-fill-the-image-of-a-finite-galois-representation.md), for (6.12.1)
 - [Realizability of a semisimple representation over a finite subfield](realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the reduction principle 6.8, comparing the conditions of the theorem for two congruent forms;
-- the freeness of finite type of the $\mathcal{O}_\lambda$-module of forms of type $(k, \varepsilon)$ with coefficients in
-  $\mathcal{O}_\lambda$, to which the lifting lemma is applied, and its stability under the $T_p$;
-- the existence of a $G$-stable $\hat{\mathcal{O}}_\lambda$-lattice for a continuous representation of the compact group $G$
-  over $K_\lambda$, and the semisimplification of its reduction, with its characteristic polynomials.
 
 ## Sources
 
