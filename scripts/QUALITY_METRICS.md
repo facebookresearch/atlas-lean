@@ -12,7 +12,7 @@ control) and [`quality_review.py`](quality_review/RUBRICS.md) (rubric scores).
 # Measures of the four libraries at HEAD, and of the Mathlib commit lake-manifest.json pins.
 python3 scripts/quality_metrics.py --out ../quality-metrics/2026-11-27 --mathlib ../mathlib4
 
-# The same, plus what a branch adds of each measured regression.
+# The same, plus what the branch adds since its merge base with origin/main.
 python3 scripts/quality_metrics.py --out ../quality-metrics/my-branch --base origin/main --ref HEAD
 ```
 
@@ -26,22 +26,27 @@ cannot read reliably is listed under `scan_errors` and left out of the counts.
 | Measure | What is counted | Why |
 | --- | --- | --- |
 | `have`/`suffices` per theorem | `have` and `suffices` in the proofs of `theorem` and `lemma` declarations, per declaration | An intermediate result stated inside a proof cannot be found, reused or documented. Lean Census reports this as inline claims. |
-| Median proof tokens; proofs over 40 and over 100 lines | Tokens, and nonblank lines after the first `:=`, of each theorem's proof | A long proof is easier to read as named, documented steps. |
+| Median proof tokens; proofs over 40 and over 100 lines | Tokens and nonblank lines of each theorem's proof: what follows the first `:=` (or `where`) outside brackets, or its match arms (`\| … =>`) when it is defined by pattern matching | A long proof is easier to read as named, documented steps. |
 | `simp only` lists of 8 or more | `simp only [...]` and `simp_all only [...]` calls with at least eight items | Usually the expansion of a `simp` call made to save time. It is harder to read and breaks when lemma names change. |
 | Technical-debt markers | `erw`, `set_option maxHeartbeats`, `set_option backward.*`, `set_option linter.* false`, `attribute [-instance]`, `local instance`, `with_unfolding_all`, `omit ... in` | Each one hides a problem in one place instead of fixing it where it starts: a slow instance search, a missing lemma, a definition unfolded by force. |
 | Code lines repeated in another file | Share of code lines of 40 or more characters, other than `import`, `open` and `set_option` lines, that occur word for word in another file | Copied code instead of a shared lemma. This follows the compression report of lean-quality-indicators. |
-| Private declarations; documented public declarations | Declarations marked `private`; public theorems, definitions and types with a `/--` docstring | A useful private helper is hidden from reuse. An undocumented public one makes readers guess what it is for. |
+| Private declarations; documented public declarations | Declarations that are private, whether written `private` or by module visibility (in a `module` file, outside every `public section` and not written `public`); public theorems, definitions and types with a `/--` docstring | A useful private helper is hidden from reuse. An undocumented public one makes readers guess what it is for. |
 
 Explicit unfoldings of a definition outside its own file (a proof that depends on how a
 definition is implemented instead of on its API) are measured best by `def_unfolds.py` from
-the lean-quality-indicators suite that `quality_eval.py` already pins. Its `ilean` backend reads
-Lean's own name resolution from a build, such as the one `scripts/get_build.sh` fetches; a
-lexical count confuses local hypotheses with definitions of the same name, so this tool does not
-make one.
+lean-quality-indicators, added there in `9c875472`, after the revision `quality_eval.py` pins.
+Its `ilean` backend reads Lean's own name resolution from a build, such as the one
+`scripts/get_build.sh` fetches; a lexical count confuses local hypotheses with definitions of
+the same name, so this tool does not make one.
 
-The change report (`--base`) lists, per file, what a branch adds of the proofs over 40 and
-over 100 lines, the long `simp only` lists, the `have`/`suffices` claims and each debt marker,
-and the documented public declarations it removes. Removing a documented declaration is welcome
+The change report (`--base`) compares each library file the branch changes with its state at
+the merge base with `--base`, so what the base changed after the branch point is not charged to
+the branch, and a renamed file is compared with its old path. It lists, per file, what the
+branch adds of the proofs over 40 and over 100 lines, the long `simp only` lists, the
+`have`/`suffices` claims and each debt marker, and the documented public declarations it
+removes. A documented declaration that the branch adds again in another file counts as moved,
+not removed. `--base` needs the history back to the merge base: in a shallow clone, fetch it
+first (for example `git fetch --unshallow`). Removing a documented declaration is welcome
 when nothing uses it or a dependency already has it. It is a regression when the declaration is
 inlined into its caller. The report lists both kinds, so a reviewer can tell them apart, for
 example by whether the same file gains claims or a long proof.

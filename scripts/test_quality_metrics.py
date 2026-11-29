@@ -69,6 +69,55 @@ theorem uses_again (n : Nat) : Foo.double n = 2 * n := by
 """
 
 
+MODULE = """module
+
+public import Mathlib
+
+theorem hidden_by_module : True := trivial
+
+/-- Documented, but private by module visibility. -/
+def hiddenDef : Nat := 0
+
+@[expose] public section
+
+/-- Public. -/
+theorem shown : True := trivial
+
+private theorem written_private : True := trivial
+
+namespace A.B
+
+theorem in_dotted_namespace : True := trivial
+
+end B
+
+end A
+
+mutual
+theorem in_mutual_a : True := trivial
+theorem in_mutual_b : True := trivial
+end
+
+section Inner
+
+theorem in_nested_section : True := trivial
+
+end Inner
+
+theorem still_public : True := trivial
+
+end
+
+noncomputable section
+
+theorem in_plain_section : True := trivial
+
+public theorem written_public : True := trivial
+
+end
+"""
+
+
 class MeasureFileTest(unittest.TestCase):
     def test_counts(self) -> None:
         f = qm.measure_file(BASIC)
@@ -96,6 +145,36 @@ class MeasureFileTest(unittest.TestCase):
             qm.measure_file("theorem t : True := by\n  /- never closed\n  trivial\n")
 
 
+class VisibilityTest(unittest.TestCase):
+    def test_module_visibility(self) -> None:
+        f = qm.measure_file(MODULE)
+        c = f["counts"]
+        # Private: hidden_by_module and hiddenDef, outside every public section; written_private;
+        # in_plain_section. A dotted namespace closed one component at a time, a mutual block and
+        # a nested section all stay inside the public section.
+        self.assertEqual((c["declarations"], c["private"], c["public"], c["public_documented"]), (11, 4, 7, 1))
+        self.assertEqual(f["documented_names"], ["shown"])
+
+    def test_module_after_a_long_header(self) -> None:
+        header = "/-\n" + "Copyright and licence text.\n" * 50 + "-/\n"
+        self.assertEqual(qm.measure_file(header + MODULE)["counts"]["private"], 4)
+
+    def test_only_written_private_outside_a_balanced_module(self) -> None:
+        self.assertEqual(qm.measure_file(MODULE.replace("module\n", "", 1))["counts"]["private"], 1)
+        # An `end` with nothing to close: the scopes cannot be followed, so module visibility is not used.
+        self.assertEqual(qm.measure_file(MODULE + "end\n")["counts"]["private"], 1)
+
+
+class ProofStartTest(unittest.TestCase):
+    def test_absolute_value_in_the_statement(self) -> None:
+        text = "theorem t (x : Int) :\n    |x| = |x| ∧\n    True := by\n  exact ⟨rfl, trivial⟩\n"
+        self.assertEqual(text[qm.proof_offset(text):].split(), ["by", "exact", "⟨rfl,", "trivial⟩"])
+
+    def test_match_arms(self) -> None:
+        text = "theorem u : ∀ n : Nat, n = n\n  | 0 => rfl\n  | n + 1 => rfl\n"
+        self.assertTrue(text[qm.proof_offset(text):].startswith("| 0 => rfl"))
+
+
 class SummaryTest(unittest.TestCase):
     def test_summary_across_files(self) -> None:
         files = {"A.lean": qm.measure_file(BASIC), "B.lean": qm.measure_file(OTHER)}
@@ -119,19 +198,25 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout
 
 
+def make_repo(tmp: Path) -> Path:
+    """A repository whose one commit holds BASIC in MathlibExt and OTHER in Domains."""
+    repo = tmp / "repo"
+    (repo / "MathlibExt").mkdir(parents=True)
+    (repo / "Domains").mkdir()
+    git(tmp, "init", "-q", str(repo))
+    git(repo, "config", "user.email", "t@example.com")
+    git(repo, "config", "user.name", "t")
+    (repo / "MathlibExt" / "A.lean").write_text(BASIC)
+    (repo / "Domains" / "B.lean").write_text(OTHER)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "base")
+    return repo
+
+
 class RunTest(unittest.TestCase):
     def test_run_and_change(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp) / "repo"
-            (repo / "MathlibExt").mkdir(parents=True)
-            (repo / "Domains").mkdir()
-            git(repo.parent, "init", "-q", str(repo))
-            git(repo, "config", "user.email", "t@example.com")
-            git(repo, "config", "user.name", "t")
-            (repo / "MathlibExt" / "A.lean").write_text(BASIC)
-            (repo / "Domains" / "B.lean").write_text(OTHER)
-            git(repo, "add", "-A")
-            git(repo, "commit", "-q", "-m", "base")
+            repo = make_repo(Path(tmp))
             base = git(repo, "rev-parse", "HEAD").strip()
             # The change drops the docstring of `double` and adds a second erw.
             (repo / "MathlibExt" / "A.lean").write_text(
@@ -153,6 +238,41 @@ class RunTest(unittest.TestCase):
             self.assertIn("removes documented `MathlibExt/A.lean: double`", (out / "summary.md").read_text())
             with self.assertRaises(SystemExit):  # never overwrite a previous run
                 qm.run(argparse.Namespace(out=str(out), ref="HEAD", base=None, mathlib=None), repo=repo)
+
+    def test_change_is_counted_from_the_merge_base_and_follows_renames(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_repo(Path(tmp))
+            start = git(repo, "rev-parse", "--abbrev-ref", "HEAD").strip()
+            branch_point = git(repo, "rev-parse", "HEAD").strip()
+            # The branch moves A.lean unchanged and adds an erw to B.lean.
+            git(repo, "checkout", "-q", "-b", "feature")
+            (repo / "MathlibExt" / "Sub").mkdir()
+            git(repo, "mv", "MathlibExt/A.lean", "MathlibExt/Sub/A.lean")
+            with open(repo / "Domains" / "B.lean", "a") as f:
+                f.write("\ntheorem uses_erw (n : Nat) : Foo.double n = 2 * n := by\n  erw [Foo.double]\n")
+            git(repo, "commit", "-q", "-am", "feature")
+            # Meanwhile the base gains a documented declaration and loses A.lean's erw.
+            git(repo, "checkout", "-q", start)
+            (repo / "MathlibExt" / "New.lean").write_text("/-- Fresh. -/\ntheorem fresh : True := trivial\n")
+            (repo / "MathlibExt" / "A.lean").write_text(BASIC.replace("  erw [double]\n", ""))
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "the base moves on")
+            ch = qm.change(repo, start, "feature")
+            self.assertEqual(ch["merge_base"], branch_point)
+            self.assertEqual((ch["files"], ch["renamed"]), (2, 1))
+            self.assertEqual(ch["added"], [dict(path="Domains/B.lean", measure="erw", added=1)])
+            self.assertEqual(ch["removed_documented"], [])
+
+    def test_moved_documented_declaration_is_not_removed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_repo(Path(tmp))
+            base = git(repo, "rev-parse", "HEAD").strip()
+            doc = "/-- The doubling map. -/\ndef double (n : Nat) : Nat := 2 * n\n"
+            (repo / "MathlibExt" / "A.lean").write_text(BASIC.replace(doc, ""))
+            with open(repo / "Domains" / "B.lean", "a") as f:
+                f.write("\n" + doc)
+            git(repo, "commit", "-q", "-am", "move double")
+            self.assertEqual(qm.change(repo, base, "HEAD")["removed_documented"], [])
 
 
 if __name__ == "__main__":

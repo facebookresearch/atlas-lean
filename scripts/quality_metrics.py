@@ -22,8 +22,9 @@ library, the measures described in scripts/QUALITY_METRICS.md: proof length, inl
 long `simp only` lists, technical-debt options, code repeated verbatim across files, private
 declarations and docstrings.
 With `--mathlib`, it measures the Mathlib commit pinned by lake-manifest.json the same way,
-as a control. With `--base`, it also measures the files that differ between `--base` and
-`--ref`, before and after, and lists what the change adds of each regression.
+as a control. With `--base`, it also measures the library files that `--ref` changes since its
+merge base with `--base`, before and after (a renamed file against its old path), and lists what
+the change adds of each regression and the documented public declarations it removes.
 
 It writes summary.json and summary.md into a new `--out` directory. The measures are
 lexical, not elaborated: they describe the source text, are advisory, and gate nothing.
@@ -45,7 +46,7 @@ from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from source_diagnostics import COMMAND, HEADER_TOKEN, ScanError, clean_source  # noqa: E402
+from source_diagnostics import COMMAND, HEADER_TOKEN, ModuleVisibility, ScanError, clean_source  # noqa: E402
 
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
 MATHLIB_EXCLUDED = ("Mathlib/Tactic/", "Mathlib/Util/", "Mathlib/Lean/", "Mathlib/Testing/", "Mathlib/Deprecated/")
@@ -105,8 +106,13 @@ def lean_paths(repo: Path, ref: str, roots: Iterable[str], excluded: Tuple[str, 
 
 # --------------------------------------------------------------------------- one file
 
-def body_offset(code: str) -> Optional[int]:
-    """Offset just after the first `:=` (or `where`, `|`) outside binders, if any."""
+def proof_offset(code: str) -> Optional[int]:
+    """Where a theorem's proof starts in its cleaned source, if anywhere.
+
+    Just after the first `:=` or `where` outside brackets, or at the first match arm: a `|` that
+    starts its line and is followed by `=>` before any `:=`. Any other `|`, such as an absolute
+    value in the statement, belongs to the statement.
+    """
     depth = 0
     for match in HEADER_TOKEN.finditer(code):
         token = match.group()
@@ -114,9 +120,20 @@ def body_offset(code: str) -> Optional[int]:
             depth += 1
         elif token in (")", "}", "]", "⦄"):
             depth = max(0, depth - 1)
-        elif depth == 0 and token in (":=", "where", "|"):
+        elif depth == 0 and token in (":=", "where"):
             return match.end()
+        elif depth == 0 and token == "|" and match_arm(code, match.start()):
+            return match.start()
     return None
+
+
+def match_arm(code: str, pos: int) -> bool:
+    """Whether the `|` at `pos` starts its line and opens a match arm `| … =>`."""
+    if code[code.rfind("\n", 0, pos) + 1:pos].strip():
+        return False
+    rest = code[pos:]
+    arrow, assign = rest.find("=>"), rest.find(":=")
+    return arrow >= 0 and (assign < 0 or arrow < assign)
 
 
 def documented(lines: List[str], line: int) -> bool:
@@ -136,27 +153,28 @@ def measure_file(text: str) -> Dict:
     code = clean_source(text)
     lines, code_lines = text.splitlines(), code.splitlines()
     commands = list(COMMAND.finditer(code))
+    visibility = ModuleVisibility(code)
     m: Dict = Counter()
     decls, proofs = [], []
     for index, command in enumerate(commands):
         kind = command.group("kind")
+        head = code[command.start():command.end()]
+        visibility.follow(command, code)
         if kind not in DECLARATION_KINDS:
             continue
         end = commands[index + 1].start() if index + 1 < len(commands) else len(code)
         span = code[command.start():end]
         line = code.count("\n", 0, command.start())
-        head = code[command.start():command.end()]
         name_match = re.match(r"\s*([^\s:({\[⦃]+)", code[command.end():end])
         name = name_match.group(1) if name_match and kind != "instance" else ""
-        decls.append(dict(kind=kind, name=name, line=line, private=bool(re.search(r"\bprivate\b", head)),
+        decls.append(dict(kind=kind, name=name, line=line, private=not visibility.public(head),
                           documented=documented(lines, line)))
         if kind in THEOREM_KINDS:
-            offset = body_offset(span)
+            offset = proof_offset(span)
             proof = span[offset:] if offset is not None else ""
-            proofs.append(dict(name=name, lines=sum(1 for l in proof.splitlines() if l.strip()),
+            proofs.append(dict(lines=sum(1 for l in proof.splitlines() if l.strip()),
                                tokens=len(TOKEN.findall(proof)), claims=len(CLAIM.findall(proof))))
     m["code_lines"] = sum(1 for l in code_lines if l.strip())
-    m["long_lines"] = sum(1 for l in lines if len(l) > 100)
     m["declarations"] = len(decls)
     m["theorems"] = len(proofs)
     m["definitions"] = sum(d["kind"] in DEFINITION_KINDS for d in decls)
@@ -175,9 +193,8 @@ def measure_file(text: str) -> Dict:
     keylines = [l for l in stripped if len(l) >= REPEATED_LINE_CHARS
                 and not l.startswith(("import ", "public import ", "open ", "set_option "))]
     documented_names = sorted(d["name"] for d in public if d["documented"] and d["name"])
-    theorem_names = sorted(d["name"] for d in decls if d["kind"] in THEOREM_KINDS and d["name"])
     return dict(counts=dict(m), proof_tokens=[p["tokens"] for p in proofs], keylines=keylines,
-                documented_names=documented_names, theorem_names=theorem_names)
+                documented_names=documented_names)
 
 
 # --------------------------------------------------------------------------- aggregation
@@ -207,7 +224,6 @@ def summarize(files: Dict[str, Dict]) -> Dict:
                repeated_line_share=round(repeated / keylines, 4) if keylines else None,
                private_share=round(total["private"] / total["declarations"], 4) if total["declarations"] else None,
                documented_share=round(total["public_documented"] / total["public"], 4) if total["public"] else None,
-               long_lines_per_1000_code_lines=round(1000 * total["long_lines"] / total["code_lines"], 2) if total["code_lines"] else None,
                debt={k: total[k] for k in DEBT})
     return out
 
@@ -227,15 +243,44 @@ def measure_tree(repo: Path, ref: str, roots: Iterable[str], excluded: Tuple[str
 REGRESSIONS = ("long_proofs_40", "long_proofs_100", "long_simp_only", "claims", *DEBT.keys())
 
 
+def changed_files(repo: Path, merge_base: str, ref: str) -> List[Tuple[Optional[str], Optional[str]]]:
+    """(path at the merge base, path at `ref`) of each library `.lean` file the change touches.
+
+    A renamed file keeps its old path on the left; an added file has None there, a removed one
+    None on the right.
+    """
+    pairs = []
+    for line in git(repo, "diff", "--name-status", "-M", merge_base, ref, "--", *LIBRARIES).splitlines():
+        status, *paths = line.split("\t")
+        old, new = paths[0], paths[-1]
+        if status[0] in "AC":
+            old = None
+        elif status[0] == "D":
+            new = None
+        old = old if old and old.endswith(".lean") else None
+        new = new if new and new.endswith(".lean") else None
+        if old or new:
+            pairs.append((old, new))
+    return pairs
+
+
 def change(repo: Path, base: str, ref: str) -> Dict:
-    """Before/after counts on the library files that differ between `base` and `ref`."""
-    changed = [p for p in git(repo, "diff", "--name-only", "--no-renames", base, ref, "--", *LIBRARIES).splitlines()
-               if p.endswith(".lean")]
-    before = {}
-    after = {}
+    """What `ref` changes in the libraries since its merge base with `base`, file by file.
+
+    Files are compared with their state at the merge base, so what `base` changed after the
+    branch point is not charged to the branch, and a renamed file is compared with its old path.
+    """
+    try:
+        merge_base = git(repo, "merge-base", base, ref).strip()
+    except subprocess.CalledProcessError:
+        sys.exit(f"{base} and {ref} have no merge base here; fetch their history (for example `git fetch --unshallow`)")
+    pairs = changed_files(repo, merge_base, ref)
+    before: Dict[str, Dict] = {}
+    after: Dict[str, Dict] = {}
     errors = []
-    for which, rev in ((before, base), (after, ref)):
-        for path, text in blobs(repo, rev, changed):
+    for which, rev, paths in ((before, merge_base, [old for old, _ in pairs if old]),
+                              (after, ref, [new for _, new in pairs if new])):
+        for path, text in blobs(repo, rev, paths):
             try:
                 which[path] = measure_file(text)
             except ScanError as exc:
@@ -247,19 +292,23 @@ def change(repo: Path, base: str, ref: str) -> Dict:
         total_after.update(f["counts"])
     keys = sorted(set(total_before) | set(total_after))
     delta = {k: total_after[k] - total_before[k] for k in keys if total_after[k] != total_before[k]}
-    added = []
-    for path in changed:
-        b = before.get(path, {}).get("counts", {})
-        a = after.get(path, {}).get("counts", {})
+    added, removed, gained = [], [], set()
+    for old, new in pairs:
+        b = before.get(old, {}) if old else {}
+        a = after.get(new, {}) if new else {}
+        b_counts, a_counts = b.get("counts", {}), a.get("counts", {})
         for key in REGRESSIONS:
-            if a.get(key, 0) > b.get(key, 0):
-                added.append(dict(path=path, measure=key, added=a[key] - b.get(key, 0)))
-    removed_documented = sorted(
-        f"{path}: {name}" for path in changed
-        for name in set(before.get(path, {}).get("documented_names", [])) - set(after.get(path, {}).get("documented_names", [])))
-    return dict(base=git(repo, "rev-parse", base).strip(), ref=git(repo, "rev-parse", ref).strip(),
-                files=len(changed), delta=delta, added=added, removed_documented=removed_documented,
-                scan_errors=errors)
+            if a_counts.get(key, 0) > b_counts.get(key, 0):
+                added.append(dict(path=new or old, measure=key, added=a_counts[key] - b_counts.get(key, 0)))
+        b_names, a_names = set(b.get("documented_names", [])), set(a.get("documented_names", []))
+        removed += [(old, name) for name in b_names - a_names]
+        gained |= a_names - b_names
+    # A documented declaration that the change adds again elsewhere has moved, not gone.
+    removed_documented = sorted(f"{path}: {name}" for path, name in removed if name not in gained)
+    return dict(base=git(repo, "rev-parse", base).strip(), merge_base=merge_base,
+                ref=git(repo, "rev-parse", ref).strip(), files=len(pairs),
+                renamed=sum(1 for old, new in pairs if old and new and old != new), delta=delta,
+                added=added, removed_documented=removed_documented, scan_errors=errors)
 
 
 # --------------------------------------------------------------------------- report
@@ -291,7 +340,7 @@ def markdown(summary: Dict) -> str:
         out.append(f"| `{key}` | " + " | ".join(str(groups[g]["debt"][key]) for g in names) + " |")
     ch = summary.get("change")
     if ch:
-        out += ["", f"## Change `{ch['base'][:12]}`..`{ch['ref'][:12]}` ({ch['files']} files)", ""]
+        out += ["", f"## Change since the merge base `{ch['merge_base'][:12]}`, at `{ch['ref'][:12]}` ({ch['files']} files)", ""]
         out += [f"- adds {a['added']} `{a['measure']}` in `{a['path']}`" for a in ch["added"]] or ["- adds none of the measured regressions"]
         out += [f"- removes documented `{x}`" for x in ch["removed_documented"]]
     return "\n".join(out) + "\n"
@@ -331,7 +380,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", required=True, help="new directory for summary.json and summary.md")
     parser.add_argument("--ref", default="HEAD", help="commit to measure (default HEAD)")
-    parser.add_argument("--base", help="also report the change from this commit to --ref")
+    parser.add_argument("--base", help="also report what --ref changes since its merge base with this commit")
     parser.add_argument("--mathlib", help="a mathlib4 Git checkout holding the commit lake-manifest.json pins")
     run(parser.parse_args(argv))
 

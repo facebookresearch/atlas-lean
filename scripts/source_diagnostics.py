@@ -208,3 +208,71 @@ def scan(roots: list[Path]) -> tuple[int, list[Declaration]]:
     files = lean_files(roots)
     found = [declaration for path in files for declaration in declarations(path)]
     return len(files), found
+
+
+class ModuleVisibility:
+    """Lean's declaration visibility, followed command by command through cleaned source.
+
+    In a file whose first command is `module`, a declaration is public if it is written
+    `public`, or if it is not written `private` and sits in a `public section`, directly or in a
+    `section`, `namespace` or `mutual` block nested in one. In any other file, and in a module
+    whose scopes do not balance (an `end` with nothing to close), it is public unless it is
+    written `private`. A dotted name opens or closes one scope per component. This is the rule of
+    `generate_wiki.module_private_lines`, which imports more than these diagnostics may.
+    """
+
+    SCOPE_KINDS = ("namespace", "section", "mutual", "end")
+    SCOPE_NAME = re.compile(r"[ \t]*((?:«[^»\n]*»|[^\s«])*)")
+    NAME_COMPONENT = re.compile(r"«[^»\n]*»|[^.«]+")
+
+    def __init__(self, code: str) -> None:
+        first = next((line for line in code.splitlines() if line.strip()), "")
+        self.scopes: list[bool] = []  # whether each open scope is public
+        self.module = first.strip() == "module" and self._balanced(code)
+
+    @staticmethod
+    def _words(head: str) -> list[str]:
+        return re.sub(r"@\[[^\]\n]*\]", " ", head).split()
+
+    def _scopes(self, match: re.Match[str], code: str) -> int:
+        """How many scopes a `namespace`, `section`, `mutual` or `end` command opens or closes."""
+        name_match = self.SCOPE_NAME.match(code, match.end())
+        name = name_match.group(1) if name_match else ""
+        if match.group("kind") == "mutual" or not name:
+            return 1
+        return max(1, len(self.NAME_COMPONENT.findall(name)))
+
+    def _balanced(self, code: str) -> bool:
+        depth = 0
+        for match in COMMAND.finditer(code):
+            kind = match.group("kind")
+            if kind in self.SCOPE_KINDS:
+                count = self._scopes(match, code)
+                if kind != "end":
+                    depth += count
+                elif count > depth:
+                    return False
+                else:
+                    depth -= count
+        return True
+
+    def follow(self, match: re.Match[str], code: str) -> None:
+        """Follow one COMMAND match of `code`; only scope commands change anything."""
+        kind = match.group("kind")
+        if kind not in self.SCOPE_KINDS:
+            return
+        count = self._scopes(match, code)
+        if kind == "end":
+            del self.scopes[max(0, len(self.scopes) - count):]
+            return
+        written_public = kind == "section" and "public" in self._words(code[match.start():match.end()])
+        self.scopes.extend([written_public or (bool(self.scopes) and self.scopes[-1])] * count)
+
+    def public(self, head: str) -> bool:
+        """Whether the declaration whose text up to its keyword is `head` is public."""
+        words = self._words(head)
+        if "private" in words:
+            return False
+        if "public" in words or not self.module:
+            return True
+        return bool(self.scopes) and self.scopes[-1]
