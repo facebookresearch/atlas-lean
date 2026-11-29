@@ -1,21 +1,10 @@
 # Transitivity of the Herbrand functions
 
-Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields are perfect of
-characteristic $p > 0$ and $K'/K$ a Galois subextension. With the Herbrand functions $\varphi$ and their inverses
-$\psi$ of [Properties of the Herbrand function](properties-of-the-herbrand-function.md),
+Let $A \to C \to B$ be a tower of commutative rings with $B$ and $C$ discrete valuation rings, with maximal ideals $\mathfrak{m}_B$ and $\mathfrak{m}_C$, $B$ a finite flat torsion-free $C$-module with separable residue field extension and $C \to B$ a local homomorphism. Let a finite group $G$ act on $B$ fixing the image of $A$, a finite group $Q$ act on $C$ fixing the image of $A$, and $\pi \colon G \to Q$ a surjective homomorphism with $\pi(s)(c) = s(c)$ in $B$ for $s \in G$ and $c \in C$, whose kernel is a Galois group of $B$ over $C$. Let $x$ generate $B$ and $y$ generate $C$ as $A$-algebras. With $\varphi_{L/K}$, $\varphi_{K'/K}$ and $\varphi_{L/K'}$ the Herbrand functions of $G$ at $\mathfrak{m}_B$, of $Q$ at $\mathfrak{m}_C$ and of $\ker \pi$ at $\mathfrak{m}_B$, and $\psi$ the corresponding inverses, on all of $\mathbb{R}$
 
 $$\varphi_{L/K} = \varphi_{K'/K} \circ \varphi_{L/K'}, \qquad \psi_{L/K} = \psi_{L/K'} \circ \psi_{K'/K}.$$
 
-## Depends on
-
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\varphi$ and $\psi$ of $L/K$, $K'/K$ and $L/K'$
-
-## Proof depends on
-
-- [Herbrand's theorem](herbrand-s-theorem.md), for $G_u/H_u = (G/H)_v$ with $v = \varphi_{L/K'}(u)$
-- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for $H_u = G_u \cap H$
-- [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $|G_0| = e_{L/K}$, $|H_0| = e_{L/K'}$ and $|(G/H)_0| = e_{K'/K}$, with $e_{L/K} = e_{K'/K} e_{L/K'}$ (Mathlib's `Ideal.ramificationIdx_tower` for the multiplicativity), so that $\frac{1}{e_{L/K}}|G_u| = \frac{1}{e_{K'/K}}|(G/H)_v| \cdot \frac{1}{e_{L/K'}}|H_u|$
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for the derivatives of the $\varphi$ functions and their values at $0$
+For a finite Galois extension $L/K$ of complete discretely valued fields with perfect residue fields and a Galois subextension $K'/K$, with $B$, $C$ the rings of integers of $L$, $K'$ and $\pi$ the restriction map, these are the Herbrand functions of [Properties of the Herbrand function](properties-of-the-herbrand-function.md).
 
 ## Sources
 
