@@ -27,6 +27,7 @@ sample of four.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Finset
+open scoped ENNReal
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.IBDSharedEndpoints
@@ -118,7 +119,7 @@ example :
     let e₃ := ∫ ω, ∑ l ∈ Icc 3 4, (KingmanTimes.ofPi 4).T l ω ∂piMeasure 4
     2 * (e₂ - e₃) / (2 * (2 * e₃) + 2 * (e₂ - e₃)) = 1 / 2 := by
   intro e₂ e₃
-  have h := (shared_recombination_endpoints.2.2.2.1 (piMeasure 4) 4 (KingmanTimes.ofPi 4) 1 2
+  have h := (shared_recombination_endpoints.2.2.2.2.1 (piMeasure 4) 4 (KingmanTimes.ofPi 4) 1 2
     (2 * e₃) (2 * (e₂ - e₃)) le_rfl one_lt_two (by norm_num) (by ring) (by ring)).2.1
   rw [h]
   norm_num
@@ -129,15 +130,42 @@ example (n : ℕ) (hn : 2 ≤ n) :
     let e₁ := ∫ ω, ∑ l ∈ Icc (n + 1) n, (KingmanTimes.ofPi n).T l ω ∂piMeasure n
     2 * (e₂ - e₁) / (2 * (2 * e₁) + 2 * (e₂ - e₁)) = 1 := by
   intro e₂ e₁
-  exact (shared_recombination_endpoints.2.2.2.1 (piMeasure n) n (KingmanTimes.ofPi n) 1 n
+  exact (shared_recombination_endpoints.2.2.2.2.1 (piMeasure n) n (KingmanTimes.ofPi n) 1 n
     (2 * e₁) (2 * (e₂ - e₁)) le_rfl (by omega) le_rfl (by ring) (by ring)).2.2.2 rfl rfl
+
+/-- The rate-two exponential law is a probability measure. -/
+instance : IsProbabilityMeasure (expMeasure 2) := isProbabilityMeasure_expMeasure two_pos
+
+/-- Zero-length branches below `c` carry no crossover, an endpoint at distance `∞`; with the
+shared branch's endpoint exponential with rate `v = 2`, as an extended distance, the shared
+branch has the first crossover with probability `1`. -/
+example : (expMeasure 2).real
+    {x : ℝ | min (min (∞ : ℝ≥0∞) ∞) (ENNReal.ofReal x) = ENNReal.ofReal x} = 1 :=
+  shared_recombination_endpoints.2.2.2.1 (expMeasure 2) (fun _ => ∞) (fun _ => ∞)
+    (fun x => ENNReal.ofReal x) (ae_of_all _ fun _ => rfl) (ae_of_all _ fun _ => rfl)
+
+/-- A sample of four, `j = 1` and `k = n = 4`: at twice the expected coalescent times the
+branches below `c` have length `u = 0`, and then the shared branch has the first crossover with
+probability `1`, equal to `v / (2 u + v)`. -/
+example :
+    let e₂ := ∫ ω, ∑ l ∈ Icc 2 4, (KingmanTimes.ofPi 4).T l ω ∂piMeasure 4
+    let e₅ := ∫ ω, ∑ l ∈ Icc 5 4, (KingmanTimes.ofPi 4).T l ω ∂piMeasure 4
+    2 * e₅ = 0 ∧ 2 * (e₂ - e₅) / (2 * (2 * e₅) + 2 * (e₂ - e₅)) = 1 ∧
+      (expMeasure 2).real
+        {x : ℝ | min (min (∞ : ℝ≥0∞) ∞) (ENNReal.ofReal x) = ENNReal.ofReal x} = 1 := by
+  intro e₂ e₅
+  have h := shared_recombination_endpoints.2.2.2.2.1 (piMeasure 4) 4 (KingmanTimes.ofPi 4) 1 4
+    (2 * e₅) (2 * (e₂ - e₅)) le_rfl (by norm_num) le_rfl (by ring) (by ring)
+  exact ⟨h.2.2.1 rfl, h.2.2.2 rfl rfl, shared_recombination_endpoints.2.2.2.1 (expMeasure 2)
+    (fun _ => ∞) (fun _ => ∞) (fun x => ENNReal.ofReal x) (ae_of_all _ fun _ => rfl)
+    (ae_of_all _ fun _ => rfl)⟩
 
 /-- `j = 1`, `k = m + 2`, `n = 2 (m + 2)`: `j / k → 0`, so the merging probability tends to
 `1`. -/
 example : Tendsto (fun m : ℕ => (((m + 2 : ℕ) : ℝ) - (1 : ℕ)) * ((2 * (m + 2) : ℕ) : ℝ) /
     (((2 * (m + 2) : ℕ) : ℝ) * (m + 2 : ℕ) + ((2 * (m + 2) : ℕ) : ℝ) * (1 : ℕ) -
       2 * (m + 2 : ℕ) * (1 : ℕ))) atTop (𝓝 1) := by
-  refine shared_recombination_endpoints.2.2.2.2.1 atTop (fun _ => 1) (fun m => m + 2)
+  refine shared_recombination_endpoints.2.2.2.2.2.1 atTop (fun _ => 1) (fun m => m + 2)
     (fun m => 2 * (m + 2)) (fun m => ⟨le_rfl, by omega, by omega⟩) ?_
   have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)
   refine h.congr fun m => ?_
@@ -149,7 +177,7 @@ example : Tendsto (fun m : ℕ => (((m + 2 : ℕ) : ℝ) - (1 : ℕ)) * ((2 * (m
 /-- `n = 0`: the sizes are all `0` on a one-point space. -/
 example : ∫ _ : Unit, ((0 : ℕ) : ℝ) * (((0 : ℕ) : ℝ) - (0 : ℕ)) ∂Measure.dirac () =
     (0 : ℕ) * ((0 : ℕ) - 1) / 2 ^ (2 * 1) := by
-  refine shared_recombination_endpoints.2.2.2.2.2.1 (Measure.dirac ()) 0 (fun _ _ => 0)
+  refine shared_recombination_endpoints.2.2.2.2.2.2.1 (Measure.dirac ()) 0 (fun _ _ => 0)
     (fun _ => measurable_const) (ae_of_all _ fun _ => rfl) (fun i m k => ?_) 1 le_rfl
   by_cases hm : 0 = m <;> by_cases hk : 0 = k
   · subst hm hk
@@ -167,13 +195,13 @@ current size `m`. -/
 noncomputable def halvingMeasure : Measure (ℕ → ℕ → ℕ) :=
   Measure.infinitePi fun _ : ℕ => Measure.infinitePi fun m : ℕ => binomial m half
 
-/-- The sizes of the random halving from `n`: `B 0 = n` and `B (i + 1) = ω i (B i)`, a
-`Bin(B i, 1/2)` draw. -/
+/-- The sizes of the random halving from `n`: `B 0 = n` and `B (i + 1) = ω i (B i)`, which under
+`halvingMeasure` is a `Bin(B i, 1/2)` draw. -/
 def halvingSizes (n : ℕ) : ℕ → (ℕ → ℕ → ℕ) → ℕ
   | 0, _ => n
   | i + 1, ω => ω i (halvingSizes n i ω)
 
-/-- The draws up to step `i`. -/
+/-- The draws of the steps strictly before `i`. -/
 abbrev pastDraws (i : ℕ) : MeasurableSpace (ℕ → ℕ → ℕ) :=
   ⨆ l ∈ Set.Iio i, MeasurableSpace.comap (fun ω : ℕ → ℕ → ℕ => ω l) MeasurableSpace.pi
 
@@ -253,7 +281,7 @@ instance : IsProbabilityMeasure halvingMeasure := by
 /-- A sample of four, one halving: `E[B₁ (B₀ - B₁)] = 4 · 3 / 4 = 3`. -/
 example : ∫ ω, (halvingSizes 4 1 ω : ℝ) * ((halvingSizes 4 0 ω : ℝ) - halvingSizes 4 1 ω)
     ∂halvingMeasure = 3 := by
-  rw [shared_recombination_endpoints.2.2.2.2.2.1 halvingMeasure 4 (halvingSizes 4)
+  rw [shared_recombination_endpoints.2.2.2.2.2.2.1 halvingMeasure 4 (halvingSizes 4)
     (measurable_halvingSizes 4) (ae_of_all _ fun _ => rfl) (halvingSizes_step 4) 1 le_rfl]
   norm_num
 
@@ -266,8 +294,26 @@ example : Tendsto (fun n : ℕ =>
       1 * √(Var[fun ω => (halvingSizes n 2 ω : ℝ) *
         ((halvingSizes n 1 ω : ℝ) - halvingSizes n 2 ω); halvingMeasure])) /
       ((n : ℝ) ^ 2 / 2 ^ (2 * 2))) atTop (𝓝 1) :=
-  shared_recombination_endpoints.2.2.2.2.2.2 (fun _ => ℕ → ℕ → ℕ) (fun _ => halvingMeasure)
+  shared_recombination_endpoints.2.2.2.2.2.2.2 (fun _ => ℕ → ℕ → ℕ) (fun _ => halvingMeasure)
     halvingSizes (fun n => measurable_halvingSizes n) (fun _ => ae_of_all _ fun _ => rfl)
-    (fun n => halvingSizes_step n) 2 one_le_two (fun _ => 1) (Asymptotics.isBigO_refl _ _)
+    (fun n => halvingSizes_step n) 2 (fun _ => 2)
+    (Eventually.of_forall fun _ => ⟨one_le_two, le_rfl⟩) (fun _ => 1) (Asymptotics.isBigO_refl _ _)
+
+/-- A depth that alternates between the first and the second halving with the sample size,
+`j n = 1 + n % 2 ≤ 2`, and a coefficient alternating in sign: the limit is still `1`. -/
+example : Tendsto (fun n : ℕ =>
+    (∫ ω, (halvingSizes n (1 + n % 2) ω : ℝ) *
+        ((halvingSizes n (1 + n % 2 - 1) ω : ℝ) - halvingSizes n (1 + n % 2) ω)
+        ∂halvingMeasure +
+      (-1) ^ n * √(Var[fun ω => (halvingSizes n (1 + n % 2) ω : ℝ) *
+        ((halvingSizes n (1 + n % 2 - 1) ω : ℝ) - halvingSizes n (1 + n % 2) ω);
+          halvingMeasure])) /
+      ((n : ℝ) ^ 2 / 2 ^ (2 * (1 + n % 2)))) atTop (𝓝 1) := by
+  refine shared_recombination_endpoints.2.2.2.2.2.2.2 (fun _ => ℕ → ℕ → ℕ)
+    (fun _ => halvingMeasure) halvingSizes (fun n => measurable_halvingSizes n)
+    (fun _ => ae_of_all _ fun _ => rfl) (fun n => halvingSizes_step n) 2 (fun n => 1 + n % 2)
+    (Eventually.of_forall fun n => ⟨by omega, by omega⟩) (fun n => (-1) ^ n) ?_
+  refine Asymptotics.IsBigO.of_bound 1 (Eventually.of_forall fun n => ?_)
+  simp
 
 end DomainsTest.Biology.PopulationGenetics.Coalescent.IBDSharedEndpoints
