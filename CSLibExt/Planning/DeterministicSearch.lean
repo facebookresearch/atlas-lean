@@ -48,6 +48,33 @@ structure Problem (State : Type*) where
 
 namespace Problem
 
+section
+
+variable {State : Type*} (s₀ : State) (actions : State → Type*)
+  (step : ∀ s, actions s → State) (goal : State → Prop) (decGoal : DecidablePred goal)
+  (cost : ∀ s, actions s → ℝ≥0)
+
+/-- **Initial state of a constructed problem.** The initial state is the supplied `s₀`. -/
+theorem initial_mk : (Problem.mk s₀ actions step goal decGoal cost).initial = s₀ := rfl
+
+/-- **Action family of a constructed problem.** Its action family is the supplied `actions`. -/
+theorem action_mk : (Problem.mk s₀ actions step goal decGoal cost).Action = actions := rfl
+
+/-- **Transition of a constructed problem.** Its transition function is the supplied `step`. -/
+theorem step_mk : (Problem.mk s₀ actions step goal decGoal cost).step = step := rfl
+
+/-- **Goal of a constructed problem.** Its goal predicate is the supplied `goal`. -/
+theorem goal_mk : (Problem.mk s₀ actions step goal decGoal cost).goal = goal := rfl
+
+/-- **Goal decision of a constructed problem.** Its goal decision function is `decGoal`. -/
+theorem goalDecidable_mk :
+    (Problem.mk s₀ actions step goal decGoal cost).goalDecidable = decGoal := rfl
+
+/-- **Step cost of a constructed problem.** Its step cost function is the supplied `cost`. -/
+theorem stepCost_mk : (Problem.mk s₀ actions step goal decGoal cost).stepCost = cost := rfl
+
+end
+
 variable {State : Type*} (P : Problem State)
 
 /-- A finite legal plan from a state: stop there, or take an applicable action and continue
