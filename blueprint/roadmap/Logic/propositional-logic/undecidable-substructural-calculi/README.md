@@ -21,3 +21,8 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](positive-relevant-logics-above-twj-are.md)
 - [Urquhart's semilattice relevant logic is undecidable](semilattice-relevant-logic-is-undecidable.md)
 - [Provability in the logic of bunched implications is undecidable](provability-in-bunched-implications-is.md)
+
+## Related topics
+
+- [Logic of bunched implications](../../proof-theory/logic-of-bunched-implications.md): the logic whose provability is shown undecidable here.
+- [Substructural sequent calculi beyond classical linear logic](../../proof-theory/substructural-calculi-beyond-classical-linear-logic.md): sequent calculi that restrict the structural rules, and the proof theory of the calculi whose decision problems are studied here.
