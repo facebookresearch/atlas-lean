@@ -1,8 +1,9 @@
 # Finite étale coverings of a normal scheme and its function field
 
 Let $V$ be a connected, locally noetherian, normal scheme with generic point $\eta$ and function
-field $K$, and let $K^{\mathrm{sep}}$ be a separable closure of $K$, which defines a geometric point
-$a'$ of $\operatorname{Spec} K$ and its image $a$ in $V$.
+field $K$, let $\Omega$ be an algebraically closed field containing $K$, and let $K^{\mathrm{sep}}$ be
+the separable closure of $K$ in $\Omega$; $\Omega$ defines geometric points $a'$ of
+$\operatorname{Spec} K$ and $a$ of $V$, and $\pi_1(\operatorname{Spec} K, a') = \operatorname{Gal}(K^{\mathrm{sep}}/K)$.
 
 1. The homomorphism $\pi_1(\operatorname{Spec} K, a') = \operatorname{Gal}(K^{\mathrm{sep}}/K) \to \pi_1(V, a)$
    is surjective, and its kernel is $\operatorname{Gal}(K^{\mathrm{sep}}/K^{\mathrm{un}})$, where

@@ -52,6 +52,11 @@ identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
   $M = \mathbb{Z}_\ell$
 - [Cohomology](../../not-yet-classified/pro-etale-cohomology-functoriality/cohomology.md), for the
   cohomology $H^1(X_{\text{proét}}, -)$ of a sheaf of modules on the small pro-étale site
+- [Continuous étale cohomology is pro-étale cohomology](continuous-etale-cohomology-as-pro-etale-cohomology.md),
+  for Jannsen's continuous étale cohomology
+  $H^1_{\mathrm{cont}}(X_{\mathrm{et}}, (\mathbb{Z}/\ell^n\mathbb{Z})_n)$
+- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md), for
+  $R\varprojlim$ and $R^1\varprojlim$
 
 ## Proof depends on
 
