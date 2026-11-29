@@ -23,8 +23,10 @@ public import MathlibExt.NumberTheory.Padics.HodgeTate.Decomposition
 # De Rham representations are Hodge–Tate
 
 Let `K` be finite over `ℚ_p` inside `ℚ̄_p`, `G_K = Gal(ℚ̄_p/K)` and `ρ` a finite-dimensional
-`ℚ_p`-linear representation of `Gal(ℚ̄_p/ℚ_p)` on `V`. The statements take dimensions over the
-rings of invariants `B_dR^{G_K}`, `B_HT^{G_K}` and `ℂ_p^{G_K}`; each of them is `K`, since `K` is
+`ℚ_p`-linear representation of `Gal(ℚ̄_p/ℚ_p)` on `V`. Fontaine states the results below for
+representations of `G_K`; here they are proved for the restriction of `ρ` to `G_K`, whose
+invariants define `D_dR(V)` and `D_HT(V)`. The statements take dimensions over the rings of
+invariants `B_dR^{G_K}`, `B_HT^{G_K}` and `ℂ_p^{G_K}`; each of them is `K`, since `K` is
 finite over `ℚ_p` (`PadicComplexInt.deRhamFixedSubalgebraEquiv`,
 `PadicComplex.fixedSubalgebra_hodgeTateAction`, `PadicComplex.fixedSubalgebra_galoisAlgHom`), and
 `dim_K` below denotes these dimensions. With the filtration
@@ -54,8 +56,9 @@ pieces `gr^i D_dR(V)` (`Representation.deRhamGraded`), following J.-M. Fontaine,
 
 The Hodge–Tate numbers are those of `Representation.hodgeTateNumber`:
 `hᵢ = dim_K (ℂ_p(-i) ⊗_{ℚ_p} V)^{G_K}`, so that `ℚ_p(1)` has `h₁ = 1`. The graded piece of the
-de Rham filtration in degree `i` has dimension `h_{-i}`: for `ℚ_p(1)`, `t⁻¹ ∈ Fil^{-1} B_dR` and
-`t⁻¹ ∉ Fil^0 B_dR`, so the jump is at `-1`.
+de Rham filtration in degree `i` has dimension at most `h_{-i}`, and exactly `h_{-i}` for a de Rham
+`V`: then `h_{-i}` is the multiplicity of the jump of the filtration at `i`. For `ℚ_p(1)` the jump
+is at `-1`, in accordance with `t⁻¹ ∈ Fil^{-1} B_dR` and `t⁻¹ ∉ Fil^0 B_dR`.
 -/
 
 @[expose] public noncomputable section
@@ -93,8 +96,9 @@ variable (ρ : Representation ℚ_[p] (Galois p) V) (K : IntermediateField ℚ_[
   [FiniteDimensional ℚ_[p] K]
 
 /-- **The filtration of `D_dR(V)` is exhaustive** (Fontaine, *Représentations p-adiques
-semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141): for `K` finite over `ℚ_p` inside `ℚ̄_p`
-and a finite-dimensional `V`, `Fil^i D_dR(V) = D_dR(V)` for `i` small enough. -/
+semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141): for `K` finite over `ℚ_p` inside `ℚ̄_p` and
+a finite-dimensional representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`,
+`Fil^i D_dR(V) = D_dR(V)` for `i` small enough. -/
 theorem exists_deRhamFiltration_eq_periods [FiniteDimensional ℚ_[p] V] :
     ∃ a, ∀ i ≤ a,
       ρ.deRhamFiltration K i = ρ.periods (galoisBDeRham p) K.fixingSubgroup :=
@@ -102,27 +106,28 @@ theorem exists_deRhamFiltration_eq_periods [FiniteDimensional ℚ_[p] V] :
     (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
 /-- **The filtration of `D_dR(V)` is separated** (Fontaine, *Représentations p-adiques
-semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141): for `K` finite over `ℚ_p` inside `ℚ̄_p`
-and a finite-dimensional `V`, `Fil^i D_dR(V) = 0` for `i` large enough. -/
+semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141): for `K` finite over `ℚ_p` inside `ℚ̄_p` and
+a finite-dimensional representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`, `Fil^i D_dR(V) = 0`
+for `i` large enough. -/
 theorem exists_deRhamFiltration_eq_bot [FiniteDimensional ℚ_[p] V] :
     ∃ b, ∀ i, b ≤ i → ρ.deRhamFiltration K i = ⊥ :=
   ρ.exists_periodsFiltration_eq_bot (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
     (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
 /-- Only finitely many graded pieces `gr^i D_dR(V)` are nonzero, for `K` finite over `ℚ_p` inside
-`ℚ̄_p` and a finite-dimensional `V`: the dimension of `gr^i D_dR(V)` over `B_dR^{G_K} = K` vanishes
-for all but finitely many `i`. -/
+`ℚ̄_p` and a finite-dimensional representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`: the
+dimension of `gr^i D_dR(V)` over `B_dR^{G_K} = K` vanishes for all but finitely many `i`. -/
 theorem finite_support_finrank_deRhamGraded [FiniteDimensional ℚ_[p] V] :
     (Function.support fun i => Module.finrank
       (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup) (ρ.deRhamGraded K i)).Finite :=
   ρ.finite_support_finrank_gr (isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup)
     (bDeRhamFiltration p) (fixedSubalgebra_mul_mem_filBDeRham p K)
 
-/-- **`dim_K D_dR(V) = Σᵢ dim_K gr^i D_dR(V)`**: for `K` finite over `ℚ_p` and a
-finite-dimensional `V`, the dimension of `D_dR(V)` over `B_dR^{G_K} = K` is the sum of the
-dimensions of the graded pieces of its filtration, which is decreasing, exhaustive and separated:
-`D_dR(V)` is a filtered `K`-vector space in the sense of Fontaine, *Représentations p-adiques
-semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141. -/
+/-- **`dim_K D_dR(V) = Σᵢ dim_K gr^i D_dR(V)`**: for `K` finite over `ℚ_p` inside `ℚ̄_p` and a
+finite-dimensional representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`, the dimension of
+`D_dR(V)` over `B_dR^{G_K} = K` is the sum of the dimensions of the graded pieces of its filtration,
+which is decreasing, exhaustive and separated: `D_dR(V)` is a filtered `K`-vector space in the sense
+of Fontaine, *Représentations p-adiques semi-stables*, Exposé III, §3.4 p. 140 and §3.7 p. 141. -/
 theorem finrank_periods_galoisBDeRham_eq_finsum [FiniteDimensional ℚ_[p] V] :
     Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
         (ρ.periods (galoisBDeRham p) K.fixingSubgroup) =
@@ -166,10 +171,11 @@ private theorem finrank_padic_deRhamGraded (i : ℤ) :
     (fixedSubalgebra_mul_mem_filBDeRham p K) i).symm
 
 /-- **`dim_K gr^i D_dR(V) ≤ h_{-i}`** (Fontaine, *Représentations p-adiques semi-stables*,
-Exposé III, §3.7 p. 142): for `K` finite over `ℚ_p` inside `ℚ̄_p` and a finite-dimensional `V`,
-`gr^i D_dR(V)` embeds in `(ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}`
-(`Representation.deRhamGradedToTwistPeriods_injective`), whose dimension over `ℂ_p^{G_K} = K` is
-`h_{-i}`; the dimension of `gr^i D_dR(V)` is taken over `B_dR^{G_K} = K`. -/
+Exposé III, §3.7 p. 142): for `K` finite over `ℚ_p` inside `ℚ̄_p` and a finite-dimensional
+representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`, `gr^i D_dR(V)` embeds in
+`(ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` (`Representation.deRhamGradedToTwistPeriods_injective`), whose
+dimension over `ℂ_p^{G_K} = K` is `h_{-i}`; the dimension of `gr^i D_dR(V)` is taken over
+`B_dR^{G_K} = K`. -/
 theorem finrank_deRhamGraded_le [FiniteDimensional ℚ_[p] V] (i : ℤ) :
     Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
       (ρ.deRhamGraded K i) ≤ ρ.hodgeTateNumber K (-i) := by
@@ -190,7 +196,8 @@ private theorem finsum_hodgeTateNumber_neg :
   finsum_comp_equiv (Equiv.neg ℤ) (f := ρ.hodgeTateNumber K)
 
 /-- **`dim_K D_dR(V) ≤ dim_K D_HT(V)`** (Fontaine, *Représentations p-adiques semi-stables*,
-Exposé III, §3.7 p. 142): for `K` finite over `ℚ_p` and a finite-dimensional `V`,
+Exposé III, §3.7 p. 142): for `K` finite over `ℚ_p` inside `ℚ̄_p` and a finite-dimensional
+representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`,
 `dim_K D_dR(V) = Σᵢ dim_K gr^i D_dR(V) ≤ Σᵢ h_{-i} = dim_K D_HT(V)`, the dimensions being taken
 over `B_dR^{G_K} = K` and `B_HT^{G_K} = K`. -/
 theorem finrank_periods_galoisBDeRham_le [FiniteDimensional ℚ_[p] V] :
@@ -208,22 +215,25 @@ end FiniteDimensional
 variable {ρ : Representation ℚ_[p] (Galois p) V} {K : IntermediateField ℚ_[p] (PadicAlgCl p)}
   [FiniteDimensional ℚ_[p] K]
 
-/-- **De Rham representations are Hodge–Tate** (Fontaine, *Représentations p-adiques
-semi-stables*, Astérisque 223, Exposé III, Théorème 3.8 (i) p. 142): for `K` finite over `ℚ_p`,
-if `V` is de Rham over `K`, then `dim_{ℚ_p} V = dim_K D_dR(V) ≤ dim_K D_HT(V) ≤ dim_{ℚ_p} V`, the
-dimensions over `K` being taken over `B_dR^{G_K} = K` and `B_HT^{G_K} = K`, so `V` is Hodge–Tate
-over `K`. -/
+/-- **De Rham representations are Hodge–Tate** (Fontaine, *Représentations p-adiques semi-stables*,
+Astérisque 223, Exposé III, Théorème 3.8 (i) p. 142, here for a representation of `Gal(ℚ̄_p/ℚ_p)`
+restricted to `G_K`): for `K` finite over `ℚ_p` inside `ℚ̄_p` and a representation `V` of
+`Gal(ℚ̄_p/ℚ_p)` restricted to `G_K` that is de Rham over `K`,
+`dim_{ℚ_p} V = dim_K D_dR(V) ≤ dim_K D_HT(V) ≤ dim_{ℚ_p} V`, the dimensions over `K` being taken
+over `B_dR^{G_K} = K` and `B_HT^{G_K} = K`, so `V` is Hodge–Tate over `K`. -/
 theorem IsDeRham.isHodgeTate (h : ρ.IsDeRham K) : ρ.IsHodgeTate K := by
   obtain ⟨hV, hdim⟩ := h
   refine ⟨hV, le_antisymm (finrank_periods_hodgeTateAction_le K ρ) ?_⟩
   rw [← hdim]
   exact finrank_periods_galoisBDeRham_le ρ K
 
-/-- **The Hodge–Tate numbers of a de Rham representation are the jumps of its filtration**
-(Fontaine, *Représentations p-adiques semi-stables*, Exposé III, Théorème 3.8 (i) p. 142): for `K`
-finite over `ℚ_p` and `V` de Rham over `K`, `dim_K gr^i D_dR(V) = h_{-i}`, the dimension of
-`(ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` over `ℂ_p^{G_K} = K`, the dimension of `gr^i D_dR(V)` being taken over
-`B_dR^{G_K} = K`. -/
+/-- **For a de Rham representation, the degree-`i` graded piece of `D_dR(V)` has dimension
+`h_{-i}`** (Fontaine, *Représentations p-adiques semi-stables*, Exposé III, Théorème 3.8 (i) p. 142,
+here for a representation of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`): for `K` finite over `ℚ_p` inside
+`ℚ̄_p` and a representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K` that is de Rham over `K`,
+`dim_K gr^i D_dR(V) = h_{-i}`, the dimension of `(ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` over `ℂ_p^{G_K} = K`, the
+dimension of `gr^i D_dR(V)` being taken over `B_dR^{G_K} = K`; so `h_{-i}` is the multiplicity of
+the jump of the filtration at `i`. -/
 theorem IsDeRham.finrank_deRhamGraded (h : ρ.IsDeRham K) (i : ℤ) :
     Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
       (ρ.deRhamGraded K i) = ρ.hodgeTateNumber K (-i) := by
@@ -234,9 +244,10 @@ theorem IsDeRham.finrank_deRhamGraded (h : ρ.IsDeRham K) (i : ℤ) :
     (isHodgeTate_iff_finsum_hodgeTateNumber K ρ).1 h.isHodgeTate]
 
 /-- **`gr^i D_dR(V) ≅ (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` for a de Rham representation** (Fontaine,
-*Représentations p-adiques semi-stables*, Exposé III, Théorème 3.8 (i) p. 142): for `K` finite
-over `ℚ_p` and `V` de Rham over `K`, the inclusion `gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` is
-bijective, so that `gr D_dR(V) ≅ D_HT(V)`. -/
+*Représentations p-adiques semi-stables*, Exposé III, Théorème 3.8 (i) p. 142, here for a
+representation of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`): for `K` finite over `ℚ_p` inside `ℚ̄_p` and
+a representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K` that is de Rham over `K`, the inclusion
+`gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` is bijective, so that `gr D_dR(V) ≅ D_HT(V)`. -/
 theorem IsDeRham.deRhamGradedToTwistPeriods_bijective (h : ρ.IsDeRham K) (i : ℤ) :
     Function.Bijective (deRhamGradedToTwistPeriods ρ K i) := by
   have := h.1
@@ -250,8 +261,8 @@ theorem IsDeRham.deRhamGradedToTwistPeriods_bijective (h : ρ.IsDeRham K) (i : �
 
 omit [FiniteDimensional ℚ_[p] K] in
 variable (K) in
-/-- **`t⁻¹ ⊗ 1 ∈ D_dR(ℚ_p(1))`**: for every subfield `K` of `ℚ̄_p`, `σ(t⁻¹) ⊗ χ(σ) = t⁻¹ ⊗ 1`
-since `σ(t) = χ(σ) t`. -/
+/-- **`t⁻¹ ⊗ 1 ∈ D_dR(ℚ_p(1))`**: for every intermediate field `ℚ_p ⊆ K ⊆ ℚ̄_p`,
+`σ(t⁻¹) ⊗ χ(σ) = t⁻¹ ⊗ 1` for `σ ∈ G_K`, since `σ(t) = χ(σ) t`. -/
 theorem zpow_neg_one_tmul_mem_periods_cyclotomic :
     (algebraMap 𝔹⁺ 𝔹 𝕥 ^ (-1 : ℤ)) ⊗ₜ[ℚ_[p]] (1 : ℚ_[p]) ∈
       (cyclotomic p).periods (galoisBDeRham p) K.fixingSubgroup := by
@@ -265,8 +276,8 @@ theorem zpow_neg_one_tmul_mem_periods_cyclotomic :
 
 omit [FiniteDimensional ℚ_[p] K] in
 variable (K) in
-/-- **`ℚ_p(1)` is de Rham** over every subfield `K` of `ℚ̄_p`: `D_dR(ℚ_p(1))` contains the nonzero
-vector `t⁻¹ ⊗ 1`, so it has dimension `1 = dim_{ℚ_p} ℚ_p(1)` over `B_dR^{G_K}`. -/
+/-- **`ℚ_p(1)` is de Rham** over every intermediate field `ℚ_p ⊆ K ⊆ ℚ̄_p`: `D_dR(ℚ_p(1))` contains
+the nonzero vector `t⁻¹ ⊗ 1`, so it has dimension `1 = dim_{ℚ_p} ℚ_p(1)` over `B_dR^{G_K}`. -/
 theorem isDeRham_cyclotomic : (cyclotomic p).IsDeRham K := by
   have hS := isRegularPeriodRing_galoisBDeRhamHom p K.fixingSubgroup
   have hne : (algebraMap 𝔹⁺ 𝔹 𝕥 ^ (-1 : ℤ)) ⊗ₜ[ℚ_[p]] (1 : ℚ_[p]) ≠ 0 := by
