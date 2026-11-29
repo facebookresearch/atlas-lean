@@ -240,21 +240,21 @@ private lemma sequenceMap_τ₁ (n : ℕ) : (sequenceMap n).τ₁ = n • 𝟙 s
     { toFun f := f.τ₁
       map_zero' := rfl
       map_add' _ _ := rfl }
-  exact map_nsmul p (𝟙 sequence) n
+  exact map_nsmul p n (𝟙 sequence)
 
 private lemma sequenceMap_τ₂ (n : ℕ) : (sequenceMap n).τ₂ = n • 𝟙 sequence.X₂ := by
   let p : (sequence ⟶ sequence) →+ (sequence.X₂ ⟶ sequence.X₂) :=
     { toFun f := f.τ₂
       map_zero' := rfl
       map_add' _ _ := rfl }
-  exact map_nsmul p (𝟙 sequence) n
+  exact map_nsmul p n (𝟙 sequence)
 
 private lemma sequenceMap_τ₃ (n : ℕ) : (sequenceMap n).τ₃ = n • 𝟙 sequence.X₃ := by
   let p : (sequence ⟶ sequence) →+ (sequence.X₃ ⟶ sequence.X₃) :=
     { toFun f := f.τ₃
       map_zero' := rfl
       map_add' _ _ := rfl }
-  exact map_nsmul p (𝟙 sequence) n
+  exact map_nsmul p n (𝟙 sequence)
 
 private lemma map_left (n : ℕ) : (extensionMap n).τ₁ = n • 𝟙 extension.X₁ := by
   let t : cokernel previousBoundary ⟶ cokernel previousBoundary := (extensionMap n).τ₁
@@ -359,14 +359,14 @@ example : (extensionMap 2).τ₃ = 0 := right_map_two
 
 example : (decodeMiddle.hom ((extensionMap 3).τ₂.hom oneClass)).down = (3 : ℤ) := by
   rw [map_middle]
-  have h := map_nsmul decodeMiddle.hom.toAddMonoidHom oneClass 3
+  have h := map_nsmul decodeMiddle.hom.toAddMonoidHom (3 : ℕ) oneClass
   change (decodeMiddle.hom ((3 : ℕ) • oneClass)).down = (3 : ℤ)
   exact (congrArg ULift.down h).trans
     ((congrArg (fun z : Z => ((3 : ℕ) • z).down) middle_value).trans (by decide))
 
 example : (decodeLeft.hom ((extensionMap 3).τ₁.hom leftClass)).down = (6 : ℤ) := by
   rw [map_left]
-  have h := map_nsmul decodeLeft.hom.toAddMonoidHom leftClass 3
+  have h := map_nsmul decodeLeft.hom.toAddMonoidHom (3 : ℕ) leftClass
   change (decodeLeft.hom ((3 : ℕ) • leftClass)).down = (6 : ℤ)
   exact (congrArg ULift.down h).trans
     ((congrArg (fun z : ℤ => (3 : ℕ) • z) left_value).trans (by decide))
@@ -385,7 +385,7 @@ example :
         (1 : ℤ) 0 (-1) h10 h0n).map (sourceMap 3)).hom.τ₂.hom oneClass)).down = (3 : ℤ) := by
   change (decodeMiddle.hom ((extensionMap 3).τ₂.hom oneClass)).down = (3 : ℤ)
   rw [map_middle]
-  have h := map_nsmul decodeMiddle.hom.toAddMonoidHom oneClass 3
+  have h := map_nsmul decodeMiddle.hom.toAddMonoidHom (3 : ℕ) oneClass
   exact (congrArg ULift.down h).trans
     ((congrArg (fun z : Z => ((3 : ℕ) • z).down) middle_value).trans (by decide))
 

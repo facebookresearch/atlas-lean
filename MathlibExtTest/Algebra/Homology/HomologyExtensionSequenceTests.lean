@@ -64,7 +64,7 @@ private lemma double_mono : Mono double := by
 private lemma residue_epi : Epi residue := by
   apply (ModuleCat.epi_iff_surjective residue).2
   intro z
-  obtain ⟨a, ha⟩ := ZMod.intCast_surjective z
+  obtain ⟨a, ha⟩ := ZMod.intCast_surjective (n := 2) (show ZMod 2 from z)
   refine ⟨a, ?_⟩
   change (a : ZMod 2) = z
   exact ha
@@ -164,8 +164,16 @@ private lemma right_class_value : decodeRight.hom kernelClass = (1 : ZMod 2) := 
   rfl
 
 private lemma kernelClass_two : kernelClass + kernelClass = 0 := by
-  have hfac : decodeRight ≫ residueIso.inv = kernel.ι nextBoundary := by
-    simp only [decodeRight, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  let A : C := sequence.X₃.homology 0
+  let B : C := sequence.X₁.homology (-1)
+  let δ : A ⟶ B := nextBoundary
+  have hk : Mono (kernel.ι δ) := Fork.IsLimit.mono (kernelIsKernel δ)
+  have hfac : decodeRight ≫ residueIso.inv = kernel.ι δ := by
+    change (kernel.ι δ ≫ residueIso.hom) ≫ residueIso.inv = kernel.ι δ
+    exact (Category.assoc _ _ _).trans
+      ((congrArg (fun m : A ⟶ A => kernel.ι δ ≫ m) residueIso.hom_inv_id).trans
+        (Category.comp_id _))
+  let _ : Mono (kernel.ι δ) := hk
   have hm : Mono decodeRight := mono_of_mono_fac hfac
   have hi : Function.Injective decodeRight.hom :=
     (ModuleCat.mono_iff_injective decodeRight).1 hm
@@ -197,7 +205,10 @@ example : ¬ ∃ s : extension.X₃ ⟶ extension.X₂, s ≫ extension.g = 𝟙
   have h := congrArg (fun z : extension.X₃ => decodeMiddle.hom (s.hom z)) kernelClass_two
   rw [map_add, map_add, map_zero, map_zero] at h
   change decodeMiddle.hom (s.hom kernelClass) + decodeMiddle.hom (s.hom kernelClass) = 0 at h
-  have hz : decodeMiddle.hom (s.hom kernelClass) = 0 := by omega
+  let z : ℤ := decodeMiddle.hom (s.hom kernelClass)
+  have hz2 : z + z = 0 := h
+  have hzInt : z = 0 := by omega
+  have hz : decodeMiddle.hom (s.hom kernelClass) = 0 := hzInt
   have hr := ConcreteCategory.congr_hom hs kernelClass
   simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at hr
   have hv := congrArg decodeRight.hom hr
@@ -215,19 +226,20 @@ private lemma mapped_middle (z : extension.X₂) :
     ShortComplex.ShortExact.homologyExtensionSequenceMap_τ₂
       sequenceMap sequence_shortExact sequence_shortExact (1 : ℤ) 0 (-1) h10 h0n
   rw [he]
-  let H : C := (single.obj Z).homology 0
-  let e : H ≅ Z := HomologicalComplex.singleObjHomologySelfIso shape (0 : ℤ) Z
-  have hn : HomologicalComplex.homologyMap (single.map ((3 : ℤ) • 𝟙 Z)) 0 ≫ e.hom =
-      e.hom ≫ ((3 : ℤ) • 𝟙 Z) :=
-    HomologicalComplex.singleObjHomologySelfIso_hom_naturality
-      shape (0 : ℤ) ((3 : ℤ) • 𝟙 Z)
-  have hv := congrArg (fun m : H ⟶ Z => m.hom z) hn
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
-    LinearMap.smul_apply, ModuleCat.hom_id, LinearMap.id_apply, zsmul_eq_mul] at hv
+  have hn := HomologicalComplex.singleObjHomologySelfIso_hom_naturality
+    shape (0 : ℤ) ((3 : ℤ) • 𝟙 Z)
+  change HomologicalComplex.homologyMap sequenceMap.τ₂ 0 ≫ decodeMiddle =
+    decodeMiddle ≫ ((3 : ℤ) • 𝟙 Z) at hn
+  have hv := congrArg (fun m : extension.X₂ ⟶ Z => m.hom z) hn
   change decodeMiddle.hom
     ((HomologicalComplex.homologyMap sequenceMap.τ₂ 0).hom z) =
-      (3 : ℤ) * decodeMiddle.hom z at hv
-  exact hv
+      ((3 : ℤ) • 𝟙 Z).hom (decodeMiddle.hom z) at hv
+  have h3 (x : ℤ) : ((3 : ℤ) • 𝟙 Z).hom x = (3 : ℤ) * x := by
+    rw [ModuleCat.hom_smul, ModuleCat.hom_id]
+    change (((3 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ)) x) = (3 : ℤ) * x
+    rw [LinearMap.smul_apply, LinearMap.id_apply]
+    exact smul_eq_mul _ _
+  exact hv.trans (h3 _)
 
 private def source : ShortComplex.ShortExactSequences (ChainComplex C ℤ) :=
   ⟨sequence, sequence_shortExact⟩
