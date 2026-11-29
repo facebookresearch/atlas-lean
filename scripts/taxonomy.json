@@ -19839,7 +19839,11 @@
   "MathlibExt/Analysis/InnerProductSpace/CompleteNumericalRangeSharpness": {"to": "Analysis/operator-theory/spectral-theory", "title": "Numerical range and numerical radius"},
   "MathlibExt/Analysis/InnerProductSpace/NumericalRangeRationalDenominators": {"to": "Analysis/operator-theory/spectral-theory", "title": "Numerical range and numerical radius"},
   "MathlibExt/InformationTheory/GaussianRowMessageRefinement": {"to": "Probability/linear-models-multivariate", "title": "Row relative entropy under deterministic message refinement"},
-  "MathlibExt/Combinatorics/EuclideanRamsey": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Euclidean Ramsey configurations"}
+  "MathlibExt/Combinatorics/EuclideanRamsey": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Euclidean Ramsey configurations"},
+  "CSLibExt/Bioinformatics/IntronQuantification": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
+  "Domains/Biology/Epidemiology/HouseholdReproductionNumber": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Household reproduction number and threshold"},
+  "Domains/Biology/Epidemiology/NextGenerationOperator": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation operator and basic reproduction number"},
+  "Domains/Biology/Omics/ActivityByContact": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Activity-by-contact enhancer–gene model"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",
