@@ -77,6 +77,16 @@ example : (∀ i, (0 : Fin 4) ∈ trio.called i) ∧ trio.trueDetections Finset.
     obtain ⟨s, c⟩ := i
     cases s <;> fin_cases c <;> norm_num [trio, mutations, calls]
 
+-- Both copies at a surveyed site mutate, but neither is called. The exact correction applies
+-- with no nonemptiness proof; the ratio in its hypothesis is the conventional zero, not data.
+example : let missed : Observation Unit Unit :=
+      ⟨fun _ => Set.univ, fun _ => ∅, fun _ => .univ, fun _ => .empty⟩
+    (missed.candidates {()} ()).card * (1 - ((0 : unitInterval) : ℝ)) =
+      missed.trueDetections {()} () := by
+  intro missed
+  apply missed.correctedCount_of_exactFDR
+  simp [Observation.candidates, missed]
+
 -- A null mutation event needs no conditional calibration, even with a perfect detector supplied.
 example : let allFalse : Observation Bool (Fin 4) :=
       ⟨fun _ => ∅, fun _ => Set.univ, fun _ => .empty, fun _ => .univ⟩
@@ -87,27 +97,39 @@ example : let allFalse : Observation Bool (Fin 4) :=
   simp
 
 -- The aggregate residual loss is 1/4, not an extra correction to the site-wise exposure.
-example : (residualFNR Finset.univ (by simp) sensitivity : ℝ) = 1 / 4 := by
+example : (residualFNR Finset.univ sensitivity : ℝ) = 1 / 4 := by
   norm_num [residualFNR, Fintype.sum_bool, sensitivity, half]
 
-example : estimate 2 quarter Finset.univ (some sensitivity) = some (1 / 2) := by
+-- An empty callable mask has a conventional mean of zero even if every site would be missed.
+example : (residualFNR (∅ : Finset Bool) (fun _ => 0) : ℝ) = 0 := by
+  simp [residualFNR]
+
+-- An empty mask inside a nonempty survey gives zero exposure if all surveyed sites have zero pass.
+example (pass : Bool → unitInterval) (h : ∀ s, pass s = 0) :
+    effectiveExposure Finset.univ pass = 0 := by
+  simpa using effectiveExposure_eq_callable (Finset.empty_subset (Finset.univ : Finset Bool))
+    pass (fun s _ _ => h s)
+
+example : estimate 2 quarter Finset.univ sensitivity = some (1 / 2) := by
   norm_num [estimate, effectiveExposure_eq_two_mul_sum, Fintype.sum_bool,
     sensitivity, half, quarter]
 
--- A zero numerator is an estimated zero, but zero or unknown exposure cannot identify a rate.
-example : estimate 0 quarter Finset.univ (some sensitivity) = some 0 := by
+-- A zero numerator is an estimated zero on positive exposure, but not on zero exposure.
+example : estimate 0 quarter Finset.univ sensitivity = some 0 := by
   norm_num [estimate, effectiveExposure_eq_two_mul_sum, Fintype.sum_bool, sensitivity, half]
 
-example : estimate 2 1 Finset.univ (some sensitivity) = some 0 := by
+example : estimate 2 1 Finset.univ sensitivity = some 0 := by
   norm_num [estimate, effectiveExposure_eq_two_mul_sum, Fintype.sum_bool, sensitivity, half]
 
-example : estimate 2 0 (∅ : Finset Bool) (some sensitivity) = none := by
+example : estimate 2 0 (∅ : Finset Bool) sensitivity = none := by
   simp [estimate, effectiveExposure_eq_two_mul_sum]
 
-example : estimate 0 0 (Finset.univ : Finset Bool) (some fun _ => 0) = none := by
+example : estimate 0 0 (Finset.univ : Finset Bool) (fun _ => 0) = none := by
   simp [estimate, effectiveExposure_eq_two_mul_sum]
 
-example : estimate 0 0 (Finset.univ : Finset Bool) none = none := rfl
+-- A caller with no sensitivity data gets no estimate, even with the same zero count that
+-- gives a defined zero above when sensitivities are known.
+example : (none : Option (Bool → unitInterval)).bind (estimate 0 quarter Finset.univ) = none := rfl
 
 -- Two distinct inherited sites have the same boundary measurement. Both fail the open band
 -- and both pass the closed band. The panel is not compressed to its set of distinct balances.
