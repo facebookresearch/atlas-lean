@@ -6,3 +6,4 @@
 - [Impagliazzo–Matthews–Paturi extended switching lemma](impagliazzo-matthews-paturi-extended-switching-lemma.md)
 - [AC0 circuits have DNFs with few terms](ac0-circuits-have-dnfs-with-few-terms.md)
 - [Depth-d circuit size of parity](depth-d-circuit-size-of-parity.md)
+- [Average-case depth hierarchy for constant-depth circuits](average-case-depth-hierarchy.md)
