@@ -58,17 +58,15 @@ theorem ringKrullDim_stalk_eq_add_of_flat (x : X) [IsNoetherianRing (Y.presheaf.
   have : Module.Flat (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) := Flat.stalkMap f x
   have : Algebra.HasGoingDown (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) :=
     Algebra.HasGoingDown.of_flat
-  have hl : IsLocalHom (f.stalkMap x).hom := inferInstance
   have hc : (maximalIdeal (X.presheaf.stalk x)).comap (f.stalkMap x).hom =
       maximalIdeal (Y.presheaf.stalk (f x)) :=
-    ((IsLocalRing.local_hom_tfae (f.stalkMap x).hom).out 1 5).mp hl
+    IsLocalRing.maximalIdeal_comap _
   have : (maximalIdeal (X.presheaf.stalk x)).LiesOver (maximalIdeal (Y.presheaf.stalk (f x))) :=
     ⟨hc.symm⟩
   have h := Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown
     (maximalIdeal (Y.presheaf.stalk (f x))) (maximalIdeal (X.presheaf.stalk x))
   set I := (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom
-  have hI : I ≤ maximalIdeal (X.presheaf.stalk x) :=
-    ((IsLocalRing.local_hom_tfae (f.stalkMap x).hom).out 1 3).mp hl
+  have hI : I ≤ maximalIdeal (X.presheaf.stalk x) := IsLocalRing.map_maximalIdeal_le _
   have : Nontrivial (X.presheaf.stalk x ⧸ I) :=
     Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top (maximalIdeal.isMaximal _).ne_top hI)
   have : IsLocalRing (X.presheaf.stalk x ⧸ I) :=
@@ -85,15 +83,13 @@ theorem ringKrullDim_stalk_eq_add_of_flat (x : X) [IsNoetherianRing (Y.presheaf.
 omit [Flat f] in
 /-- For any morphism `f : X ⟶ Y` and `x : X`, the local ring `𝒪_{X,x} / m_{f x} 𝒪_{X,x}` of the
 fibre over `f x` at `x` has dimension `0` if and only if `x` is a generic point of the fibre: no
-other point of the fibre generizes to `x`. -/
+other point of the fibre specializes to `x` (`x` has no proper generalization in its fibre). -/
 theorem ringKrullDim_stalk_quotient_eq_zero_iff (x : X) :
     ringKrullDim (X.presheaf.stalk x ⧸
         (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom) = 0 ↔
       ∀ y, y ⤳ x → f y = f x → y = x := by
   set I := (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom
-  have hl : IsLocalHom (f.stalkMap x).hom := inferInstance
-  have hI : I ≤ maximalIdeal (X.presheaf.stalk x) :=
-    ((IsLocalRing.local_hom_tfae (f.stalkMap x).hom).out 1 3).mp hl
+  have hI : I ≤ maximalIdeal (X.presheaf.stalk x) := IsLocalRing.map_maximalIdeal_le _
   have : Nontrivial (X.presheaf.stalk x ⧸ I) :=
     Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top (maximalIdeal.isMaximal _).ne_top hI)
   have hinjX := (X.fromSpecStalk x).isEmbedding.injective
@@ -192,8 +188,7 @@ omit [IsDedekindDomain R] [Flat g] [LocallyOfFiniteType g] in
 private lemma ringKrullDim_stalk_quotient_nonneg (x : X) :
     0 ≤ ringKrullDim (X.presheaf.stalk x ⧸
       (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) := by
-  have hl : IsLocalHom (g.stalkMap x).hom := inferInstance
-  have hI := ((IsLocalRing.local_hom_tfae (g.stalkMap x).hom).out 1 3).mp hl
+  have hI := IsLocalRing.map_maximalIdeal_le (g.stalkMap x).hom
   have : Nontrivial (X.presheaf.stalk x ⧸
       (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) :=
     Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top (maximalIdeal.isMaximal _).ne_top hI)
@@ -201,7 +196,7 @@ private lemma ringKrullDim_stalk_quotient_nonneg (x : X) :
 
 /-- With `g` and `x` as in `ringKrullDim_stalk_eq_one_add_of_isDedekindDomain`, the point `x` has
 codimension `1` (`dim 𝒪_{X,x} = 1`) if and only if it is a generic point of the fibre over `g x`:
-no other point of the fibre generizes to `x`. -/
+no other point of the fibre specializes to `x`. -/
 theorem ringKrullDim_stalk_eq_one_iff_of_isDedekindDomain (x : X) (hx : (g x).asIdeal ≠ ⊥) :
     ringKrullDim (X.presheaf.stalk x) = 1 ↔ ∀ y, y ⤳ x → g y = g x → y = x := by
   rw [← ringKrullDim_stalk_quotient_eq_zero_iff,
@@ -240,7 +235,7 @@ theorem eq_bot_or_of_ringKrullDim_stalk_le_one_of_isDedekindDomain (x : X)
 closed point other than the generic point),
 `dim 𝒪_{X,x} = 1 + dim 𝒪_{X,x} / m_{g x} 𝒪_{X,x}`, where `𝒪_{X,x} / m_{g x} 𝒪_{X,x}` is the local
 ring of the fibre at `x`; hence `x` has codimension `1` if and only if it is a generic point of the
-fibre over `g x` (no other point of that fibre generizes to `x`). Every point of codimension at
+fibre over `g x` (no other point of that fibre specializes to `x`). Every point of codimension at
 most `1` lies either over the generic point of `Spec R` or is a generic point of a closed fibre. -/
 theorem ringKrullDim_stalk_of_flat_of_isDedekindDomain :
     (∀ x : X, (g x).asIdeal ≠ ⊥ →
