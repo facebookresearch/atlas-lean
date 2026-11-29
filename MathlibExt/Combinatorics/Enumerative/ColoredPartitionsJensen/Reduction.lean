@@ -467,27 +467,6 @@ theorem hasLogRatioExpansion_of_smooth_model {α : ℕ → ℝ} {d : ℕ} (hd : 
     refine (hΛk.add (hεk k hkd)).congr' (Eventually.of_forall fun n => ?_) EventuallyEq.rfl
     exact (fwdDiff_iter_log_split α Λ k n).symm
 
-/- **Smooth model, assembled.** Under the hypotheses of `hasLogRatioExpansion_of_smooth_model`
-(for `d ≥ 2`; every sequence has the expansion when `d = 1`), if `α` is eventually positive and
-`log (α (n + 1) / α n)` is eventually bounded below, then for all large `n` the Jensen polynomial
-of degree `d` and shift `n` of `α` has as many real roots, with multiplicity, as its degree. -/
-private theorem eventually_card_roots_of_smooth_model {α : ℕ → ℝ} {d : ℕ} (hd : 1 ≤ d)
-    (hα : ∀ᶠ n in atTop, 0 < α n)
-    (hlow : ∃ c, ∀ᶠ n in atTop, -c ≤ Real.log (α (n + 1) / α n))
-    {Λ : ℝ → ℝ} (hΛ : ContDiff ℝ d Λ)
-    {β c K : ℝ} (hβ0 : 0 < β) (hβ2 : β < 2) (hc : 0 < c)
-    (hupper : ∀ k ∈ Icc 2 d, ∀ᶠ x in atTop, |iteratedDeriv k Λ x| ≤ K * x ^ (β - k))
-    (hlower : ∀ᶠ x in atTop, iteratedDeriv 2 Λ x ≤ -c * x ^ (β - 2))
-    (hε : (fun n : ℕ => Real.log (α n) - Λ n) =o[atTop]
-      (fun n : ℕ => (n : ℝ) ^ ((β - 2) * d / 2))) :
-    ∀ᶠ n in atTop,
-      (∑ j ∈ range (d + 1), C ((d.choose j : ℝ) * α (n + j)) * X ^ j).roots.card =
-        (∑ j ∈ range (d + 1), C ((d.choose j : ℝ) * α (n + j)) * X ^ j).natDegree := by
-  rcases le_or_gt d 1 with h | h
-  · exact (hasLogRatioExpansion_of_le_one α h).eventually_card_roots hd hα hlow
-  · exact (hasLogRatioExpansion_of_smooth_model (by omega) hα hΛ hβ0 hβ2 hc hupper hlower
-      hε).eventually_card_roots hd hα hlow
-
 end
 
 end MetaMathlibExt.ColoredPartitionsJensen

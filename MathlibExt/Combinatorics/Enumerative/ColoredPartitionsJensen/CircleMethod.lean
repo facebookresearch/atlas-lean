@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
-# coefficients of `F(q)^r` and the minor arc
+# Coefficients of `F(q)^r` and the minor arc
 
 `F = partGen` (see `EtaTransform`). Here:
 
@@ -69,11 +69,13 @@ lemma cauchyPowerSeries_partGen_pow (r : ℕ) {R : ℝ} (hR0 : 0 < R) (hR1 : R <
     (by change (1 / 2 : ℝ) < 1; norm_num)).hasFPowerSeriesAt
   exact h1.eq_formalMultilinearSeries h2
 
-/-- `C_r(n)`: the `n`-th Taylor coefficient of `F(q)^r` at `q = 0`. -/
+/-- `C_r(n)`: the `n`-th Taylor coefficient at `q = 0` of `F(q)^r`, where
+`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
 def coef (r n : ℕ) : ℂ := (cauchyPowerSeries (fun q ↦ partGen q ^ r) 0 (1 / 2)).coeff n
 
-/- **Power series.** `F(q)^r = ∑ₙ C_r(n) qⁿ` for `‖q‖ < 1`. -/
-private theorem hasSum_coef (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
+/-- **Power series.** For `‖q‖ < 1`, `F(q)^r = ∑ₙ C_r(n) qⁿ`, where
+`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹` and `C_r(n) = coef r n`. -/
+theorem hasSum_coef (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n ↦ coef r n * q ^ n) (partGen q ^ r) := by
   obtain ⟨R, hqR, hR1⟩ := exists_between hq
   have hR0 : 0 < R := (norm_nonneg q).trans_lt hqR
@@ -86,7 +88,8 @@ private theorem hasSum_coef (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
   rw [cauchyPowerSeries_partGen_pow r hR0 hR1] at h
   simpa [coef, FormalMultilinearSeries.apply_eq_pow_smul_coeff, mul_comm] using h
 
-/-- The circle integrand `θ ↦ F(e^{−(y+iθ)})^r e^{n(y+iθ)}`. -/
+/-- The circle integrand `θ ↦ F(e^{−(y+iθ)})^r e^{n(y+iθ)}`, where
+`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
 def circleIntegrand (r n : ℕ) (y θ : ℝ) : ℂ :=
   partGen (cexp (-(y + θ * I))) ^ r * cexp (n * (y + θ * I))
 
@@ -105,7 +108,9 @@ lemma circleIntegrand_periodic (r n : ℕ) (y : ℝ) :
   simp only [circleIntegrand, h1, h2]
 
 /-- **Cauchy coefficient formula** on `|q| = e^{−y}`, any `y > 0`:
-`C_r(n) = (2π)⁻¹ ∫_{−π}^{π} F(e^{−(y+iθ)})^r e^{n(y+iθ)} dθ`. -/
+`C_r(n) = (2π)⁻¹ ∫_{−π}^{π} F(e^{−(y+iθ)})^r e^{n(y+iθ)} dθ`, where
+`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹` and `C_r(n) = coef r n` is the `n`-th Taylor
+coefficient of `F(q)^r`. -/
 theorem coef_eq_integral (r n : ℕ) {y : ℝ} (hy : 0 < y) :
     coef r n = (2 * π)⁻¹ * ∫ θ in (-π)..π,
       partGen (cexp (-(y + θ * I))) ^ r * cexp (n * (y + θ * I)) := by
@@ -326,7 +331,8 @@ private theorem minorArc {y θ : ℝ} (hy : 0 < y) (hy2 : y ≤ 1 / 2) (hθ1 : y
   gcongr
   exact minorArc_saving hy hy2 hθ1 hθ2
 
-/-- For `0 < y ≤ 1/2` and `y ≤ |θ| ≤ π`: `‖F(e^{−(y+iθ)})^r‖ ≤ ‖F(e^{−y})‖^r e^{−r/(8y)}`. -/
+/-- For `0 < y ≤ 1/2` and `y ≤ |θ| ≤ π`: `‖F(e^{−(y+iθ)})^r‖ ≤ ‖F(e^{−y})‖^r e^{−r/(8y)}`,
+where `F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
 theorem minorArc_pow (r : ℕ) {y θ : ℝ} (hy : 0 < y) (hy2 : y ≤ 1 / 2) (hθ1 : y ≤ |θ|)
     (hθ2 : |θ| ≤ π) :
     ‖partGen (cexp (-(y + θ * I))) ^ r‖ ≤

@@ -14,25 +14,23 @@ public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
-# the partition generating function under `τ ↦ 4π²/τ` (from Mathlib's η)
+# The partition generating function under `τ ↦ 4π²/τ` (from Mathlib's η)
 
 `eulerP q = ∏_{n ≥ 1} (1 − q^n)` and `partGen q = 1 / eulerP q`, the generating function of the
-partition
-numbers. From Mathlib's `η(−1/z) = (√I)⁻¹ √z η(z)` (`ModularForm.eta_comp_eq_csqrt_I_inv`, constant
-pinned)
-at `z = iτ/2π`:
+partition numbers. From Mathlib's `η(−1/z) = (√I)⁻¹ √z η(z)` (`ModularForm.eta_comp_eq_csqrt_I_inv`,
+constant pinned) at `z = iτ/2π`:
 
 * `partGen_transform`: for `Re τ > 0`,
   `F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24} F(e^{−4π²/τ})` (principal power, no unknown
-constant);
+  constant);
 * `norm_partGen_sub_one_le`: `‖F(q) − 1‖ ≤ 4‖q‖` for `‖q‖ ≤ 1/8`;
 * `partGen_main`: for `Re τ > 0`, `Re(4π²/τ) ≥ 3`,
   `F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24} (1 + E)`, `‖E‖ ≤ 4 e^{−Re(4π²/τ)}`;
 * `partGen_cone`: in the cone `|Im τ| ≤ M Re τ`, `Re τ ≤ 4π²/(3(1+M²))`,
-`‖E‖ ≤ 4 e^{−4π²/((1+M²) Re τ)}`;
+  `‖E‖ ≤ 4 e^{−4π²/((1+M²) Re τ)}`;
 * `partGen_real`: for `0 < y ≤ 1`, `F(e^{−y}) = exp(π²/(6y) + ½ log(y/2π) − y/24 + e)` with
-`|e| ≤ 8 e^{−4π²/y}`;
-* `partGen_pow_main`: the `r`-th power form used by the circle method.
+  `|e| ≤ 8 e^{−4π²/y}`;
+* `partGen_pow_eq`: the `r`-th power form used by the circle method.
 -/
 
 noncomputable section
@@ -246,9 +244,10 @@ private lemma re_dual_ge {M : ℝ} {τ : ℂ} (hτ : 0 < τ.re) (hcone : |τ.im|
   rw [mul_div_assoc', div_le_div_iff₀ (by positivity) hpos]
   nlinarith [sq_nonneg τ.re, mul_pos (mul_pos (by norm_num : (0:ℝ) < 4) (pow_pos hπ 2)) hτ]
 
-/-- **Cone bound** (major arc of the circle method): for `Re τ > 0`, `|Im τ| ≤ M Re τ` and
+/-- **Cone bound** (major arc of the circle method): for `Re τ > 0`, `|Im τ| ≤ M Re τ`, and
 `Re τ ≤ 4π²/(3(1+M²))`,
-`F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24}(1 + E)`, `‖E‖ ≤ 4 e^{−4π²/((1+M²) Re τ)}`. -/
+`F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24}(1 + E)` with `‖E‖ ≤ 4 e^{−4π²/((1+M²) Re τ)}`, where
+`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
 theorem partGen_cone {M : ℝ} {τ : ℂ} (hτ : 0 < τ.re) (hcone : |τ.im| ≤ M * τ.re)
     (hsmall : τ.re ≤ 4 * π ^ 2 / (3 * (1 + M ^ 2))) :
     ∃ E : ℂ, ‖E‖ ≤ 4 * Real.exp (-(4 * π ^ 2 / ((1 + M ^ 2) * τ.re))) ∧
@@ -264,7 +263,8 @@ theorem partGen_cone {M : ℝ} {τ : ℂ} (hτ : 0 < τ.re) (hcone : |τ.im| ≤
   refine ⟨E, hE.trans ?_, hF⟩
   gcongr
 
-/-- If `F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24} (1 + E)`, then
+/-- For `F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`: if
+`F(e^{−τ}) = (τ/2π)^{1/2} e^{π²/(6τ) − τ/24} (1 + E)`, then
 `F(e^{−τ})^r = (τ/2π)^{r/2} e^{r(π²/(6τ) − τ/24)} (1 + E)^r`. -/
 theorem partGen_pow_eq (r : ℕ) {τ E : ℂ}
     (hF : partGen (cexp (-τ)) =
@@ -316,8 +316,9 @@ lemma abs_log_le_two_mul {p : ℝ} (hp : 1 / 2 ≤ p) : |Real.log p| ≤ 2 * |p 
       nlinarith
   rw [abs_le]; constructor <;> [linarith; linarith [le_abs_self (p - 1)]]
 
-/-- **Real bound.** For `0 < y ≤ 1`, `F(e^{−y}) = exp(π²/(6y) + ½ log(y/2π) − y/24 + e)`,
-`|e| ≤ 8 e^{−4π²/y}`. -/
+/-- **Real bound.** For `0 < y ≤ 1`,
+`F(e^{−y}) = exp(π²/(6y) + ½ log(y/2π) − y/24 + e)` with `|e| ≤ 8 e^{−4π²/y}`, where
+`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
 theorem partGen_real {y : ℝ} (hy : 0 < y) (hy1 : y ≤ 1) :
     ∃ e : ℝ, |e| ≤ 8 * Real.exp (-(4 * π ^ 2 / y)) ∧
       partGen (cexp (-(y : ℂ))) =

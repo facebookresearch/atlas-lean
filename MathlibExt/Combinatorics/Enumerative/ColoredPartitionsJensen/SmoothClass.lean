@@ -25,16 +25,14 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 `1/g` and `log (1 + h)` are only smooth where `g ≠ 0`, `1 + h > 0`.
 
 * gluing: `exists_contDiff_eqOn` (a function `C^n` on `(x₀, ∞)` agrees on `[x₁, ∞)`, `x₁ > x₀`,
-  with a
-  globally `C^n` one, by a smooth cutoff), and from it the half-line forms of the reduction:
-  `exists_fwdDiff_iter_eq_iteratedDeriv_of_contDiffOn`, `hasLogRatioExpansion_of_smooth_model'`,
-  `eventually_card_roots_of_smooth_model'`, `eventually_card_roots_of_InS`;
+  with a globally `C^n` one, by a smooth cutoff), and from it the half-line forms of the reduction:
+  `hasLogRatioExpansion_of_smooth_model'`, `eventually_card_roots_of_smooth_model'`,
+  `eventually_card_roots_of_InS`;
 * closure: `InS.congr` (equality on a half-line), `InS.mono` (`β ≤ β'`), `InS.of_le` (`d' ≤ d`),
   `InS.add`, `InS.const_mul`, `InS.sub`, `InS.mul` (`S_β · S_γ ⊆ S_{β+γ}`, Leibniz),
-  `InS.deriv_mem`,
-  `InS.of_deriv`, `InS.comp_add` (`x ↦ x + a`), `InS.inv` (`1/g`, `g ∈ S_0`, `g ≥ c > 0`),
-  `InS.log_one_add` (`log (1 + h) ∈ S_{−η}` for `h ∈ S_{−η}`, `η > 0`);
-* members: `inS_rpow` (`x^γ ∈ S_β`, `γ ≤ β`), `inS_sqrt`, `inS_log` (`log ∈ S_ε`, `ε > 0`);
+  `InS.deriv_mem`, `InS.of_deriv`, `InS.comp_add` (`x ↦ x + a`), `InS.inv` (`1/g`, `g ∈ S_0`,
+  `g ≥ c > 0`);
+* members: `inS_rpow` (`x^γ ∈ S_β`, `γ ≤ β`);
 -/
 
 open Filter Topology Asymptotics Set
@@ -78,21 +76,6 @@ private theorem exists_contDiff_eqOn {f : ℝ → ℝ} {x₀ x₁ : ℝ} {n : �
 private theorem iteratedDeriv_eq_of_eqOn_Ici {f g : ℝ → ℝ} {x₁ : ℝ} (h : EqOn g f (Ici x₁)) (k : ℕ)
     {x : ℝ} (hx : x₁ < x) : iteratedDeriv k g x = iteratedDeriv k f x :=
   (h.mono Ioi_subset_Ici_self).iteratedDeriv_of_isOpen isOpen_Ioi k hx
-
-/- Mean value form of the `k`-th difference for `f` of class `C^k` on a half-line `(x₀, ∞)`:
-`Δ^k f(x) = f^{(k)}(ξ)` with `ξ ∈ [x, x + k]`, for every `x > x₀`. -/
-private theorem exists_fwdDiff_iter_eq_iteratedDeriv_of_contDiffOn {k : ℕ} {f : ℝ → ℝ} {x₀ : ℝ}
-    (hf : ContDiffOn ℝ k f (Ioi x₀)) {x : ℝ} (hx : x₀ < x) :
-    ∃ ξ ∈ Icc x (x + k), (fwdDiff (1 : ℝ))^[k] f x = iteratedDeriv k f ξ := by
-  obtain ⟨g, hg, hgf⟩ := exists_contDiff_eqOn hf (show x₀ < (x₀ + x) / 2 by linarith)
-  obtain ⟨ξ, hξ, heq⟩ := exists_fwdDiff_iter_eq_iteratedDeriv k hg x
-  refine ⟨ξ, hξ, ?_⟩
-  have hdiff : (fwdDiff (1 : ℝ))^[k] f x = (fwdDiff (1 : ℝ))^[k] g x := by
-    simp only [fwdDiff_iter_eq_sum_shift]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hgf (show x + i • (1 : ℝ) ∈ Ici ((x₀ + x) / 2) by
-      simp only [nsmul_eq_mul, mul_one, Set.mem_Ici]; linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)])]
-  rw [hdiff, heq, iteratedDeriv_eq_of_eqOn_Ici hgf k (by linarith [hξ.1])]
 
 /- **Half-line model.** As `hasLogRatioExpansion_of_smooth_model`, but `Λ` only needs to be
 `C^d` on some `(x₀, ∞)`. -/
@@ -308,26 +291,6 @@ theorem inS_rpow_self (γ : ℝ) (d : ℕ) : InS γ d (fun x => x ^ γ) := by
 theorem inS_rpow {γ β : ℝ} (hγ : γ ≤ β) (d : ℕ) : InS β d (fun x => x ^ γ) :=
   (inS_rpow_self γ d).mono hγ
 
-/- `√x ∈ S_{1/2}`, to every order. -/
-private theorem inS_sqrt (d : ℕ) : InS (1 / 2) d Real.sqrt :=
-  (inS_rpow_self (1 / 2) d).congr (a := 0) fun x _ => (Real.sqrt_eq_rpow x).symm
-
-/- `log x ∈ S_ε` for every `ε > 0`, to every order. -/
-private theorem inS_log {ε : ℝ} (hε : 0 < ε) (d : ℕ) : InS ε d Real.log := by
-  have h1 : InS ε (d + 1) Real.log := by
-    refine InS.of_deriv (a := 1) (C₀ := 1 / ε)
-      (fun x hx =>
-        (Real.differentiableAt_log (ne_of_gt (lt_trans one_pos hx))).differentiableWithinAt)
-      (fun x hx => ?_) ?_
-    · rw [abs_of_nonneg (Real.log_nonneg (le_of_lt hx))]
-      have := Real.log_le_rpow_div (le_of_lt (lt_trans one_pos hx)) hε
-      rw [div_eq_mul_inv, mul_comm] at this
-      rwa [one_div]
-    · rw [Real.deriv_log']
-      exact (inS_rpow (by linarith : (-1 : ℝ) ≤ ε - 1) d).congr (a := 0)
-        fun x _ => Real.rpow_neg_one x
-  exact h1.of_le (Nat.le_succ d)
-
 /-! ### Shift, inverse, `log (1 + h)` -/
 
 /- For `x > 0`, `2|a| ≤ x` and `|e| ≤ B`: `(x + a)^e ≤ 2^B · x^e`. -/
@@ -408,67 +371,6 @@ theorem InS.inv {d : ℕ} : ∀ {g : ℝ → ℝ}, InS 0 d g → ∀ {c : ℝ}, 
       rw [hd]
       have := (hgpos x hx).ne'
       field_simp
-
-/- `|log (1 + t)| ≤ 2|t|` for `|t| ≤ 1/2`. -/
-private theorem abs_log_one_add_le {t : ℝ} (ht : |t| ≤ 1 / 2) : |Real.log (1 + t)| ≤ 2 * |t| := by
-  have hy : 1 / 2 ≤ 1 + t := by linarith [neg_abs_le t]
-  have hypos : 0 < 1 + t := by linarith
-  have h1 := Real.one_sub_inv_le_log_of_pos hypos
-  have h2 := Real.log_le_sub_one_of_pos hypos
-  have hinv : (1 + t)⁻¹ ≤ 2 := by
-    rw [inv_le_comm₀ hypos (by norm_num)]; linarith
-  have hinv0 : 0 < (1 + t)⁻¹ := inv_pos.2 hypos
-  have hid : 1 - (1 + t)⁻¹ = t * (1 + t)⁻¹ := by field_simp; ring
-  rw [abs_le]
-  constructor
-  · nlinarith [mul_nonneg (by linarith [neg_abs_le t] : 0 ≤ t + |t|) hinv0.le,
-      mul_nonneg (abs_nonneg t) (by linarith : 0 ≤ 2 - (1 + t)⁻¹)]
-  · linarith [le_abs_self t, abs_nonneg t]
-
-/- `log (1 + h) ∈ S_{−η}` for `h ∈ S_{−η}`, `η > 0`. -/
-private theorem InS.log_one_add {η : ℝ} (hη : 0 < η) {d : ℕ} {h : ℝ → ℝ} (hh : InS (-η) d h) :
-    InS (-η) d (fun x => Real.log (1 + h x)) := by
-  -- `|h| ≤ 1/2` far out
-  obtain ⟨x₀, C, -, h0, hC, hs, hb⟩ := hh.exists_ge 0
-  have hsmall : ∀ᶠ x in atTop, C * x ^ (-η) < 1 / 2 := by
-    have ht := (tendsto_rpow_neg_atTop hη).const_mul C
-    rw [mul_zero] at ht
-    exact ht.eventually (gt_mem_nhds (by norm_num))
-  obtain ⟨b, hbsmall⟩ := eventually_atTop.1 hsmall
-  set y₀ := max x₀ b with hy₀
-  have hhx : ∀ x, y₀ < x → |h x| ≤ 1 / 2 ∧ |h x| ≤ C * x ^ (-η) := fun x hx => by
-    have h1 := hb 0 (Nat.zero_le _) x (lt_of_le_of_lt (le_max_left _ _) hx)
-    simp only [iteratedDeriv_zero, Nat.cast_zero, sub_zero] at h1
-    exact ⟨h1.trans (hbsmall x (le_of_lt (lt_of_le_of_lt (le_max_right _ _) hx))).le, h1⟩
-  have hpos : ∀ x, y₀ < x → 0 < 1 + h x := fun x hx => by
-    linarith [neg_abs_le (h x), (hhx x hx).1]
-  have hy0 : 0 < y₀ := lt_of_lt_of_le h0 (le_max_left _ _)
-  have hbound : ∀ x, y₀ < x → |Real.log (1 + h x)| ≤ 2 * C * x ^ (-η) := fun x hx => by
-    rw [mul_assoc]
-    exact (abs_log_one_add_le (hhx x hx).1).trans
-      (mul_le_mul_of_nonneg_left (hhx x hx).2 (by norm_num))
-  rcases d with _ | d
-  · refine InS.intro (C := 2 * C) hy0 ?_ fun k hk x hx => ?_
-    · exact ((contDiffOn_const.add hs).mono (Ioi_subset_Ioi (le_max_left _ _))).log
-        fun x hx => (hpos x hx).ne'
-    · obtain rfl : k = 0 := by omega
-      simp only [iteratedDeriv_zero, Nat.cast_zero, sub_zero]
-      exact hbound x hx
-  · have hone : InS 0 (d + 1) (fun _ => (1 : ℝ)) :=
-      (inS_rpow_self 0 (d + 1)).congr (a := 0) fun x _ => Real.rpow_zero x
-    have h1 : InS 0 (d + 1) (fun x => 1 + h x) := hone.add (hh.mono (by linarith))
-    have hinv : InS 0 (d + 1) (fun x => (1 + h x)⁻¹) :=
-      h1.inv (c := 1 / 2) (by norm_num) ((eventually_gt_atTop y₀).mono fun x hx => by
-        linarith [neg_abs_le (h x), (hhx x hx).1])
-    have hprod : InS (-η - 1 + 0) d (fun x => deriv h x * (1 + h x)⁻¹) :=
-      hh.deriv_mem.mul (hinv.of_le (Nat.le_succ d))
-    have hdiff : ∀ x, y₀ < x → HasDerivAt (fun y => 1 + h y) (deriv h x) x := fun x hx =>
-      (((hs.contDiffAt (Ioi_mem_nhds (lt_of_le_of_lt (le_max_left _ _) hx))).differentiableAt
-        (by simp)).hasDerivAt).const_add 1
-    refine InS.of_deriv (a := y₀) (C₀ := 2 * C) (fun x hx => ?_) hbound ?_
-    · exact ((hdiff x hx).log (hpos x hx).ne').differentiableAt.differentiableWithinAt
-    · refine (hprod.of_eq (by ring)).congr (a := y₀) fun x hx => ?_
-      rw [((hdiff x hx).log (hpos x hx).ne').deriv, div_eq_mul_inv]
 
 /-! ### Real-rootedness from a model in `S_β` -/
 

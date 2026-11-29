@@ -185,11 +185,13 @@ noncomputable def bW (a s : ℝ) : ℝ := s ^ a * (2 - s) ^ a
 noncomputable def bN (a : ℝ) (j : ℕ) (z : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..2, (s ^ j * bW a s) * Real.exp (-(z * s))
 
-/-- The normalised moments `M_j = N_j / N_0`. -/
+/-- The normalised moments `M_j(z) = N_j(z) / N_0(z)`, where
+`N_j(z) = bN a j z = ∫_0^2 s^j (s(2 − s))^a e^{−zs} ds`. -/
 noncomputable def bM (a : ℝ) (j : ℕ) (z : ℝ) : ℝ := bN a j z / bN a 0 z
 
-/-- **The Bessel-type integral** `∫_{−1}^{1} (1 − t²)^a e^{zt} dt`. For `a > −1` and `a = ν − 1/2`
-this is `√π Γ(ν + 1/2) (z/2)^{−ν} I_ν(z)`. -/
+/-- **The Bessel-type integral** `∫_{−1}^{1} (1 − t²)^a e^{zt} dt`. For `a > −1`, `a = ν − 1/2`,
+and `z > 0`, this equals `√π Γ(ν + 1/2) (z/2)^{−ν} I_ν(z)` (with continuous limit
+`∫_{−1}^{1} (1 − t²)^a dt` at `z = 0`, e.g. `2` at `a = 0, z = 0`). -/
 noncomputable def besselInt (a z : ℝ) : ℝ := ∫ t in (-1 : ℝ)..1, (1 - t ^ 2) ^ a * Real.exp (z * t)
 
 section Moments
@@ -409,7 +411,8 @@ private theorem inS_bM (ha : 0 ≤ a) : ∀ (d j : ℕ), InS (-(j : ℝ)) d (bM 
       (fun x hx => by rw [abs_of_nonneg (bM_nonneg j x)]; exact bM_le ha j hx) ?_
     exact (hprod.sub hnext).congr (a := 0) fun x _ => (hasDerivAt_bM ha j x).deriv.symm
 
-/-- For `a ≥ 0`: `besselInt a z = e^z N_0(z)` (substitute `t = 1 − s`). -/
+/-- For `a ≥ 0`: `besselInt a z = e^z N_0(z)`, where
+`N_0(z) = bN a 0 z = ∫_0^2 (s(2 − s))^a e^{−zs} ds` (substitute `t = 1 − s`). -/
 theorem besselInt_eq (_ha : 0 ≤ a) (z : ℝ) : besselInt a z = Real.exp z * bN a 0 z := by
   unfold besselInt bN
   have h := intervalIntegral.integral_comp_sub_left

@@ -24,7 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Assem
 /-!
 # Eventual hyperbolicity of Jensen polynomials for colored partitions
 
-`MetaMathlibExt.eventually_jensen_hyperbolic_coloredPartitions`: for `r ≥ 1` and every `d`, the
+`MetaMathlibExt.eventually_jensen_hyperbolic_coloredPartitions`: for `r ≥ 1` and every `d ≥ 1`, the
 Jensen polynomials of degree `d` of the number `C_r(n)` of `r`-colored partitions are hyperbolic for
 all large shifts `n` (Bal, Haraldson, Males and Thompson, *Jensen Polynomials Associated with
 Wright's Circle Method: Hyperbolicity and Turán Inequalities*, INTEGERS 25 (2025), Article A36,
