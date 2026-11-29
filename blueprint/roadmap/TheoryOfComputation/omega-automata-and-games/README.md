@@ -28,3 +28,6 @@ Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infini
 - [McNaughton's theorem](mc-naughton-wanted.md)
 - [Safra/Piterman determinization of Büchi automata](safra-piterman-determinization-of-b-chi-automata/README.md)
 - [Randomized quasipolynomial computation of the mean-payoff winning set](randomized-quasipolynomial-mean-payoff-winning-set.md)
+- [Imperfect-information and multiplayer games](imperfect-information-and-multiplayer-games/README.md)
+- [Infinite-state games](infinite-state-games/README.md)
+- [Weighted and counter ω-automata](weighted-and-counter-omega-automata/README.md)

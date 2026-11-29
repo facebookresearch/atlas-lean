@@ -13,3 +13,5 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [An immune set exists](immune-exists.md)
 - [Myhill's isomorphism theorem, hard direction](myhill-back-and-forth.md)
 - [Post's theorem: $\Delta_{n+1}$ sets and the jump](post-jump.md)
+- [Analytical hierarchy](analytical-hierarchy/README.md)
+- [The theory of the primitive recursive m-degrees of computable sets is hereditarily undecidable](the-theory-of-the-primitive-recursive-m-degrees.md)
