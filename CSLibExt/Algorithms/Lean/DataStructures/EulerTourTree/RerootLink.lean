@@ -199,7 +199,7 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
       | nil =>
         simp only [List.getLast?_singleton, Option.some.injEq] at ha
         subst ha
-        simp [arcs]
+        simp only [List.cons_append, List.nil_append, List.append_assoc]
         cases B with
         | nil => cases hb
         | cons bhd btl =>
