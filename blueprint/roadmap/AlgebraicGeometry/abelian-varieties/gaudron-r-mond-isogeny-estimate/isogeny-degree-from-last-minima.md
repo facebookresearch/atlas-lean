@@ -15,15 +15,20 @@ $$\Lambda = \Lambda\bigl(\operatorname{Hom}_K(Z(A''), Z(A))\bigr), \quad \Lambda
 \Lambda\bigl(\operatorname{End}_K(Z(A_i))\bigr)$$
 
 be the last minima for the [Rosati metrics](rosati-metric-on-homomorphisms.md) of these principal
-polarizations. Fix also auxiliary [polarizations](../polarization.md) $L_i$ of $A_i$ and
-$\widehat L_i$ of $\widehat A_i$ over $K$ such that $\phi_{L_i} \circ \phi_{\widehat L_i}$ is
-multiplication by an integer, and put
+polarizations. Fix also ample invertible sheaves $L_i$ on $A_{i, \bar K}$ and $\widehat L_i$ on
+$\widehat A_{i, \bar K}$, over an algebraic closure $\bar K$ of $K$, whose
+[polarizations](../polarization.md) $\phi_{L_i}$ and $\phi_{\widehat L_i}$ are defined over $K$ and
+such that $\phi_{L_i} \circ \phi_{\widehat L_i}$ is multiplication by an integer, and put
 
 $$V_i = \operatorname{vol}(\operatorname{End}_K A_i), \qquad W_i = \Bigl(\frac{h^0(A_i,
 L_i)}{h^0(\widehat A_i, \widehat L_i)}\Bigr)^{d_i / 2g_i}
 \operatorname{vol}\bigl(\operatorname{Hom}_K(A_i, \widehat A_i)\bigr),$$
 
 and let $\widehat W_i$ be the quantity obtained from $W_i$ by exchanging $A_i$ and $\widehat A_i$.
+Here $h^0(A_i, L_i) = (\deg \phi_{L_i})^{1/2}$ and $h^0(\widehat A_i, \widehat L_i) = (\deg
+\phi_{\widehat L_i})^{1/2}$ depend only on the polarizations, and the covolumes in $W_i$ and
+$\widehat W_i$ are for the Rosati metrics of the polarizations $\phi_{L_i}$ and $\phi_{\widehat
+L_i}$. Gaudron and Rémond identify a polarization with an ample sheaf that defines it (p. 2064).
 Then:
 
 1. There is an [isogeny](../isogenies-of-abelian-schemes.md) $A \to A''$ defined over $K$ of degree
@@ -68,7 +73,8 @@ This node is still to be broken down. A good expansion states and links:
 - the bound $\deg \varphi \le \frac{|\varphi|^{2g}}{(2g)^g} \frac{h^0(A, L)}{h^0(B, M)}$
   (Proposition 2.11, pp. 2068–2069, after Masser and Wüstholz);
 - Minkowski's first and second theorems in the weak form of Lemme 3.1 (pp. 2069–2070, after
-  Martinet's *Perfect lattices in Euclidean spaces*, Theorem 2.6.8);
+  Martinet's *Perfect lattices in Euclidean spaces*, Theorem 2.6.8), whose first inequality is
+  [Minkowski's bound for the first minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md);
 - the avoidance lemma 3.2 (p. 2070), which gives an isogeny of degree at most $(2g)^g \frac{h^0(A,
   L)}{h^0(B, M)} \Lambda(\operatorname{Hom}_K(A, B))^{2g}$ from the Siegel avoidance lemma of
   Gaudron and Rémond (*Lemmes de Siegel d'évitement*, Théorème 1.1);
@@ -78,8 +84,9 @@ This node is still to be broken down. A good expansion states and links:
   estimates*, and Reiner's *Maximal orders*);
 - the proof of item 3 (Lemme 6.1, p. 2084): $V_i \ge 1$ (Proposition 2.9), $W_i, \widehat W_i \ge
   1$ (Proposition 4.1 (1)), $V_i^2 W_i \widehat W_i = \operatorname{vol}(\operatorname{End}_K
-  Z(A_i))^{1/16}$ (Corollaire 2.10), and the Hadamard inequality $\operatorname{vol}(\Gamma) \le
-  \Lambda(\Gamma)^n$ for a lattice of rank $n$.
+  Z(A_i))^{1/16}$ (Corollaire 2.10), and the bound [$\operatorname{vol}(\Gamma) \le
+  \Lambda(\Gamma)^n$](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/covolume-le-last-minimum-pow.md) for a lattice of rank $n$, from
+  Hadamard's inequality.
 
 ## Depends on
 
@@ -98,8 +105,9 @@ This node is still to be broken down. A good expansion states and links:
   of homomorphisms with their Rosati metrics
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarizations, which make the bounds
   independent of the polarizations of $A$ and $A'$
-- [Hadamard's determinant inequality](../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md),
-  for $\operatorname{vol}(\Gamma) \le \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
+- [The covolume of a lattice is at most a power of its last
+  minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/covolume-le-last-minimum-pow.md), for $\operatorname{vol}(\Gamma) \le
+  \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
 
 ## Sources
 
