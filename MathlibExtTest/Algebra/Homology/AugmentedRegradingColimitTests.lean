@@ -118,10 +118,10 @@ private lemma normalized_d10 (M : C) : (normalizedComplex M).d 1 0 = 0 := by
     simp only [one_smul, neg_smul, add_neg_cancel]
   have hc := inc.comm 1 0
   rw [hd, comp_zero] at hc
-  apply (cancel_mono ((⊤ : Subobject M).arrow)).mp
-  rw [zero_comp]
-  simpa only [inc, AlgebraicTopology.inclusionOfMooreComplexMap_f,
-    AlgebraicTopology.NormalizedMooreComplex.objX_zero] using! hc.symm
+  apply (cancel_mono (normalizedZeroIso M).hom).mp
+  have hc' := hc.symm
+  change (normalizedComplex M).d 1 0 ≫ (normalizedZeroIso M).hom = 0 at hc'
+  exact hc'.trans (zero_comp (normalizedZeroIso M).hom).symm
 
 private lemma normalized_d00 (M : C) : (normalizedComplex M).d 0 0 = 0 :=
   (normalizedComplex M).shape 0 0 (by decide)
@@ -205,7 +205,9 @@ private lemma homology_augmentation_coordinate :
           HomologicalComplex.homologyMap f 0 ≫
           (zeroHomologyCoordinate (normalizedComplex N2)
             (normalized_sc_f N2) (normalized_sc_g N2)).hom) ≫
-        (normalizedZeroIso N2).hom := by simp only [f, Category.assoc]
+        (normalizedZeroIso N2).hom := by
+      simp only [f, Category.assoc]
+      rfl
     _ = (normalizedZeroIso N6).inv ≫ f.f 0 ≫ (normalizedZeroIso N2).hom :=
       congrArg (fun k => (normalizedZeroIso N6).inv ≫ k ≫ (normalizedZeroIso N2).hom) h
     _ = reduction := coordinate_conjugate _ _ _ _ normalized_zero_naturality
@@ -511,8 +513,12 @@ example : coneAugmentation.f 0 =
     at h
   rw [zeroHomotopy_hom, comp_zero, zero_add] at h
   have hbeta : beta.f 0 = 𝟙 (mappedQ.X 0) := rfl
-  rw [hbeta, Category.comp_id] at h
-  exact h
+  rw [hbeta] at h
+  let s : ((identityQ.mapHomologicalComplex (.up ℤ)).obj
+      (CochainComplex.mappingCone zeroMap)).X 0 ⟶ mappedQ.X 0 :=
+    identityQ.map ((CochainComplex.mappingCone.snd zeroMap).v 0 0 (add_zero 0))
+  change coneAugmentation.f 0 = s ≫ 𝟙 (mappedQ.X 0) at h
+  exact h.trans (Category.comp_id s)
 
 example : (identityQ.mapHomologicalComplex (.up ℤ)).map
     (CochainComplex.mappingCone.inr zeroMap) ≫ coneAugmentation = 𝟙 mappedQ :=
