@@ -8,9 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.AlgebraicGeometry.EllipticCurve.FrobeniusTrace
 public import MathlibExt.FieldTheory.CyclotomicCharacter
-public import MathlibExt.RingTheory.Valuation.FrobeniusRootsOfUnity
-public import MathlibExt.RingTheory.Valuation.InertiaRootsOfUnity
+public import MathlibExt.RingTheory.Valuation.InertiaSubgroupIn
+public import MathlibExt.RingTheory.Valuation.LiesOverPrime
+
+import MathlibExt.RingTheory.Valuation.FrobeniusRootsOfUnity
+import MathlibExt.RingTheory.Valuation.InertiaRootsOfUnity
 
 /-!
 # The cyclotomic character on inertia and Frobenius at a valuation subring not over `ℓ`
@@ -59,7 +63,7 @@ private theorem natCast_ne_zero_of_not_liesOverPrime {ℓ : ℕ}
   exact zero_lt_one
 
 /-- If `A` does not lie over `ℓ`, then `ℓ ^ n` is a unit of `A`. -/
-private theorem pow_not_mem_nonunits {ℓ : ℕ} {A : ValuationSubring (AlgebraicClosure k)}
+private theorem pow_notMem_nonunits {ℓ : ℕ} {A : ValuationSubring (AlgebraicClosure k)}
     (hA : ¬ A.LiesOverPrime ℓ) (n : ℕ) : ((ℓ ^ n : ℕ) : AlgebraicClosure k) ∉ A.nonunits := by
   have hv : A.valuation (ℓ : AlgebraicClosure k) = 1 := by
     refine le_antisymm ((A.valuation_le_one_iff _).mpr (natCast_mem A.toSubring ℓ)) ?_
@@ -94,7 +98,7 @@ theorem ellAdicCyclotomicCharacter_eq_one_of_mem_inertiaSubgroupIn (ℓ : ℕ) [
     fun n ζ hζ => ?_).symm
   rw [pow_toZModPow_natCast_val hζ, pow_one]
   exact ValuationSubring.apply_eq_self_of_pow_eq_one_of_mem_inertiaSubgroupIn_of_not_mem_nonunits
-    hσ (pow_ne_zero n (Fact.out : ℓ.Prime).ne_zero) (pow_not_mem_nonunits hA n) hζ
+    hσ (pow_ne_zero n (Fact.out : ℓ.Prime).ne_zero) (pow_notMem_nonunits hA n) hζ
 
 /-- **The `ℓ`-adic cyclotomic character of a Frobenius at `q` for a valuation subring not lying
 over `ℓ` is `q`.** Let `k` be a field, `ℓ` a prime (`Fact ℓ.Prime`), `A` a valuation subring of
@@ -112,6 +116,6 @@ theorem ellAdicCyclotomicCharacter_eq_of_isFrobeniusAt (ℓ : ℕ) [Fact ℓ.Pri
   refine (eq_ellAdicCyclotomicCharacter k ℓ (natCast_ne_zero_of_not_liesOverPrime hA) σ _
     fun n ζ hζ => ?_).symm
   rw [pow_toZModPow_natCast_val hζ]
-  exact hσ.apply_of_pow_eq_one (pow_not_mem_nonunits hA n) hζ
+  exact hσ.apply_of_pow_eq_one (pow_notMem_nonunits hA n) hζ
 
 end Field

@@ -10,6 +10,7 @@ module
 
 import MathlibExt.FieldTheory.CyclotomicCharacterFrobenius
 import MathlibExt.RingTheory.Valuation.FrobeniusExists
+import MathlibExt.RingTheory.Valuation.FrobeniusRootsOfUnity
 
 #check @Field.ellAdicCyclotomicCharacter_eq_one_of_mem_inertiaSubgroupIn
 #check @Field.ellAdicCyclotomicCharacter_eq_of_isFrobeniusAt
