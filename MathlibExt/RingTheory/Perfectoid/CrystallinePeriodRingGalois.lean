@@ -94,13 +94,6 @@ private theorem dividedPower_mul_right (w c : 𝔸) (n : ℕ) :
   rw [dividedPower, dividedPower, map_mul, mul_pow, map_pow]
   ring
 
-/-- `σ(w^n/n!) = σ(w)^n/n!`. -/
-private theorem galoisLocalization_dividedPower (σ : Gal(PadicAlgCl p/ℚ_[p])) (w : 𝔸) (n : ℕ) :
-    galoisLocalization p σ (dividedPower w n) =
-      dividedPower (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) w) n := by
-  rw [dividedPower, dividedPower, map_mul, map_pow, Localization.awayMapNatCast_algebraMap,
-    IsUnit.map_ringInverse _ (isUnit_natCast_factorial n), map_natCast]
-
 /-- For a generator `w` of the kernel of `θ`, the action of `σ ∈ Gal(ℚ̄_p/ℚ_p)` on
 `W(𝓞_ℂ_[p]♭)[1/p]` preserves `W(𝓞_ℂ_[p]♭)[w^n/n!]`. -/
 theorem awayMapNatCast_mem_finiteDividedPowers
@@ -114,7 +107,7 @@ theorem awayMapNatCast_mem_finiteDividedPowers
     rintro y (⟨a, rfl⟩ | ⟨n, rfl⟩)
     · rw [SetLike.mem_coe, Subring.mem_comap, Localization.awayMapNatCast_algebraMap]
       exact algebraMap_mem_finiteDividedPowers w _
-    · rw [SetLike.mem_coe, Subring.mem_comap, galoisLocalization_dividedPower, hc,
+    · rw [SetLike.mem_coe, Subring.mem_comap, awayMapNatCast_dividedPower, hc,
         dividedPower_mul_right]
       exact Subring.mul_mem _ (algebraMap_mem_finiteDividedPowers w _) (dividedPower_mem w _)
   exact h hx
@@ -147,11 +140,13 @@ section Completion
 
 variable {p} {w : WittVector p (PreTilt 𝓞_ℂ_[p] p)}
 
-/-- The action of `σ` on `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)` into itself. -/
+/-- For a prime `p`, a generator `w` of the kernel of `θ` (`hgen`) and `σ ∈ Gal(ℚ̄_p/ℚ_p)`, the
+action `galoisFiniteDividedPowers p hgen σ` of `σ` on `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps the ideal `(p)`
+into itself: the case of `PadicComplexInt.map_pIdeal_le` for this endomorphism. -/
 theorem map_pIdeal_galoisFiniteDividedPowers_le
     (hgen : RingHom.ker (fontaineTheta 𝓞_ℂ_[p] p) = span {w}) (σ : Gal(PadicAlgCl p/ℚ_[p])) :
-    (pIdeal w).map (galoisFiniteDividedPowers p hgen σ) ≤ pIdeal w := by
-  rw [Ideal.map_span, Set.image_singleton, map_natCast]
+    (pIdeal w).map (galoisFiniteDividedPowers p hgen σ) ≤ pIdeal w :=
+  map_pIdeal_le w _
 
 variable (p) in
 /-- **The action of `σ ∈ Gal(ℚ̄_p/ℚ_p)` on `A_cris`**: for a generator `w` of the kernel of `θ`,
@@ -182,33 +177,33 @@ private theorem galoisLocalization_dividedPowerSum (σ : Gal(PadicAlgCl p/ℚ_[p
         (PowerSeries.map (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom)) f)) N := by
   rw [dividedPowerSum, dividedPowerSum, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
-  rw [map_mul, Localization.awayMapNatCast_algebraMap, galoisLocalization_dividedPower, hc,
+  rw [map_mul, Localization.awayMapNatCast_algebraMap, awayMapNatCast_dividedPower, hc,
     dividedPower_mul_right, PowerSeries.coeff_rescale, PowerSeries.coeff_map, map_mul]
   ring
 
 /-- For a prime `p`, `w ∈ W(𝓞_ℂ_[p]♭)` and a ring endomorphism `F` of `W(𝓞_ℂ_[p]♭)[1/p]` that maps
 `D = W(𝓞_ℂ_[p]♭)[w^n/n!]` into itself (`hF`), let `F|_D` be its restriction to `D`, which maps
-the ideal `(p)` of `D` into itself (`hFp`). If `F` maps the partial sums `Σ_{n<N} aₙ w^n/n!` of a
+the ideal `(p)` of `D` into itself, as every ring endomorphism of `D` does
+(`PadicComplexInt.map_pIdeal_le`). If `F` maps the partial sums `Σ_{n<N} aₙ w^n/n!` of a
 restricted series `f = Σ aₙ Xⁿ` to the partial sums of a restricted series `g`, then the map of
 `p`-adic completions induced by `F|_D` sends the element of `A_cris = CrystallineCompletion p w`
 defined by `f` to the element defined by `g`. -/
 theorem mapRingHom_restrict_ofRestricted (F : 𝔸ₚ →+* 𝔸ₚ)
     (hF : ∀ x ∈ finiteDividedPowers p w, F x ∈ finiteDividedPowers p w)
-    (hFp : (pIdeal w).map (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) ≤
-      pIdeal w)
     {f g : 𝔸⟦X⟧} (hf : f ∈ restrictedPowerSeries p) (hg : g ∈ restrictedPowerSeries p)
     (h : ∀ N, F (dividedPowerSum w f N) = dividedPowerSum w g N) :
     AdicCompletion.mapRingHom (pIdeal w) (pIdeal w)
-        (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp
+        (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) (map_pIdeal_le w _)
         (ofRestricted w hf) =
       ofRestricted w hg := by
   refine AdicCompletion.ext_evalₐ fun k => ?_
   -- Rewriting with these equations is very slow at this ring, so they are chained by
   -- transitivity.
   have h₁ := AdicCompletion.evalₐ_mapRingHom (pIdeal w) (pIdeal w)
-    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp k (ofRestricted w hf)
+    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) (map_pIdeal_le w _) k
+    (ofRestricted w hf)
   have h₂ := congrArg (MathlibExt.RingTheory.AdicCompletionMaps.quotientMap (pIdeal w) (pIdeal w)
-    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) hFp k)
+    (F.restrict (finiteDividedPowers p w) (finiteDividedPowers p w) hF) (map_pIdeal_le w _) k)
     (evalₐ_ofRestricted w hf k _ (le_max_left (decayBound hf k) (decayBound hg k)))
   have h₃ := evalₐ_ofRestricted w hg k _ (le_max_right (decayBound hf k) (decayBound hg k))
   refine h₁.trans (h₂.trans (Eq.trans ?_ h₃.symm))
@@ -224,8 +219,7 @@ private theorem galoisCrystallineCompletion_ofRestricted
       (PreTilt.map p (integralGalois p σ).toRingHom)) f) ∈ restrictedPowerSeries p) :
     galoisCrystallineCompletion p hgen σ (ofRestricted w hf) = ofRestricted w hf' :=
   mapRingHom_restrict_ofRestricted (galoisLocalization p σ)
-    (fun _ hx => awayMapNatCast_mem_finiteDividedPowers hgen σ hx)
-    (map_pIdeal_galoisFiniteDividedPowers_le hgen σ) hf hf'
+    (fun _ hx => awayMapNatCast_mem_finiteDividedPowers hgen σ hx) hf hf'
     (galoisLocalization_dividedPowerSum σ hc f)
 
 /-- For a prime `p`, a series `f = Σ aₖ Xᵏ` over `W(𝓞_ℂ_[p]♭)`, `w ∈ W(𝓞_ℂ_[p]♭)` and `n : ℕ`, the
@@ -246,7 +240,7 @@ private theorem galoisLocalization_coeff_mul_pow (σ : Gal(PadicAlgCl p/ℚ_[p])
           (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) (PowerSeries.coeff n f)) *
         dividedPower (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) w) n := by
   rw [← map_pow, ← map_mul, coeff_dividedPowerSeries_mul_pow, map_mul,
-    Localization.awayMapNatCast_algebraMap, galoisLocalization_dividedPower]
+    Localization.awayMapNatCast_algebraMap, awayMapNatCast_dividedPower]
 
 /-- **The map `A_cris → B_dR^+` is Galois equivariant**: `j(σ x) = σ(j x)`. -/
 theorem toBDeRhamPlus_galoisCrystallineCompletion
