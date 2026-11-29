@@ -61,8 +61,6 @@ example : ⁅(2 : ℤ), (1 : M)⁆ = (2 : M) := by
 example : ⁅(2 : ℤ), (ULift.up (1 : M) : ULift.{1} M)⁆ = ULift.up (2 : M) := by
   rw [ULift.lie_up]
   congr 1
-  change (2 : ℤ) • (1 : M) = 2
-  norm_num
 example : (ULift.downLieModuleHom ℤ M ℤ)
     ⁅(2 : ℤ), (ULift.up (1 : M) : ULift.{1} M)⁆ = (2 : M) := by
   change (2 : ℤ) • (1 : M) = 2
@@ -71,8 +69,6 @@ example : (LieModuleHom.ulift twice : ULift.{1} M →ₗ⁅ℤ,ℤ⁆ ULift.{1} 
     (ULift.up (1 : M)) = ULift.up (2 : M) := by
   rw [LieModuleHom.ulift_up]
   congr 1
-  change (2 : ℤ) • (1 : M) = 2
-  norm_num
 example : (ULift.flattenLieModuleEquiv ℤ M ℤ :
     ULift.{2} (ULift.{1} M) ≃ₗ⁅ℤ,ℤ⁆ ULift.{2} M)
       (ULift.up (ULift.up (2 : M))) = ULift.up (2 : M) := rfl
@@ -83,21 +79,28 @@ example : (LieModuleHom.ulift twice : ULift.{1} M →ₗ⁅ℤ,ℤ⁆ ULift.{1} 
   intro h
   have hv := congrArg ULift.down h
   change (2 : ℤ) • (1 : M) = 0 at hv
-  norm_num at hv
-example : (6 : ℤ) • (1 : M) = 0 := by norm_num
+  have hval := congrArg (fun m : ZMod 6 => m.val) hv
+  norm_num [ZMod.val_two_eq_two_mod] at hval
+example : (6 : ℤ) • (1 : M) = 0 := by
+  norm_num
+  exact ZMod.natCast_self 6
 
 example : ¬ Module.Free ℤ M := by
   intro hFree
   let : Module.Free ℤ M := hFree
   let b := Module.Free.chooseBasis ℤ M
   have hs : (6 : ℤ) • b.repr (1 : M) = 0 := by
-    rw [← map_smul, show (6 : ℤ) • (1 : M) = 0 by norm_num, map_zero]
+    have h6 : (6 : ℤ) • (1 : M) = 0 := by
+      norm_num
+      exact ZMod.natCast_self 6
+    rw [← map_smul, h6, map_zero]
   have hz : b.repr (1 : M) = 0 := by
     ext i
     have hi := congrArg (fun f => f i) hs
     change (6 : ℤ) * (b.repr (1 : M)) i = 0 at hi
     exact (mul_eq_zero.mp hi).resolve_left (by norm_num)
   have hM : (1 : M) = 0 := b.repr.injective (hz.trans b.repr.map_zero.symm)
-  norm_num at hM
+  have hval := congrArg (fun m : ZMod 6 => m.val) hM
+  norm_num [ZMod.val_one_eq_one_mod] at hval
 
 end MathlibExtTest.LieModuleULiftTorsion
