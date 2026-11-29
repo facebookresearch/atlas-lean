@@ -21,14 +21,7 @@ import MathlibExt.GroupTheory.LargeNormalSubsetSquareKourovka20Problem74
 open MathlibExt.GroupTheory.LargeNormalSubsetSquareKourovka20Problem74Wanted
 open scoped MatrixGroups Pointwise
 
-example (G : Type) [Group G] : HasLargeInverseClosedNormalSubsetWithSmallSquare G ↔
-    ∃ S : Set G, (∀ g s : G, s ∈ S → g * s * g⁻¹ ∈ S) ∧ (∀ s ∈ S, s⁻¹ ∈ S) ∧
-      (Nat.card G : ℝ) / Real.logb 2 (Nat.card G) < S.ncard ∧ S * S ≠ Set.univ :=
-  Iff.rfl
-
-example : ¬ ∃ N : ℕ, ∀ (G : Type) [Group G] [Finite G], IsSimpleGroup G →
-    (∃ a b : G, a * b ≠ b * a) → HasLargeInverseClosedNormalSubsetWithSmallSquare G →
-    Nat.card G ≤ N :=
+example : ¬ finitelyManySimpleGroupsWithLargeNormalSubset :=
   finitelyManySimpleGroupsWithLargeNormalSubset_refuted
 
 section
@@ -120,8 +113,9 @@ example : (∀ g s : PSL(2, ZMod 5), s ∈ traceOne → g * s * g⁻¹ ∈ trace
     traceZero.val.trace = 0 ∧ project traceZero ∈ traceOne * traceOne := by
   have hchar : ringChar (ZMod 5) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; decide
   have hT : project (traceOneLift 0 1) ∈ traceOne := ⟨_, trace_traceOneLift _ _, rfl⟩
-  have hcover := psl2_square_eq_univ_of_trace hchar traceOne_normal traceOne_inv
-    (traceOneLift 0 1) hT (by simp [trace_traceOneLift]) (by rw [trace_traceOneLift]; decide)
+  have hcover := Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace hchar
+    traceOne_normal traceOne_inv (traceOneLift 0 1) hT (by simp [trace_traceOneLift])
+    (by rw [trace_traceOneLift]; decide)
   refine ⟨traceOne_normal, traceOne_inv, traceOne_large, ?_, ?_, ?_, ?_, ?_⟩
   · decide
   · intro h

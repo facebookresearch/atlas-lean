@@ -823,7 +823,7 @@ open scoped MatrixGroups Pointwise
 
 section
 
-variable {K : Type} [Field K]
+variable {K : Type*} [Field K]
 
 local notation "M₂" => Matrix (Fin 2) (Fin 2) K
 
@@ -977,8 +977,6 @@ private theorem conjSL_mul (P : M₂ˣ) (A B : SL(2, K)) :
 
 private abbrev project : SL(2, K) →* PSL(2, K) := QuotientGroup.mk' (Subgroup.center SL(2, K))
 
-local instance : Fact (Even (Fintype.card (Fin 2))) := ⟨by decide⟩
-
 private theorem traceSL_neg (A : SL(2, K)) : traceSL (-A) = -traceSL A := by
   simp only [traceSL, Matrix.SpecialLinearGroup.coe_neg, Matrix.trace_neg]
 
@@ -990,10 +988,11 @@ private theorem project_neg (A : SL(2, K)) : project (-A) = project A := by
   rw [← neg_one_mul, map_mul, show project (-1 : SL(2, K)) = 1 from
     (QuotientGroup.eq_one_iff _).mpr h, one_mul]
 
-/-- Over a finite field of odd characteristic, an inverse-closed normal subset of `PSL(2, K)`
-whose preimage in `SL(2, K)` contains a matrix of trace different from `0` and `±2`
-has square equal to the whole group. -/
-public theorem psl2_square_eq_univ_of_trace [Finite K] (hchar : ringChar K ≠ 2)
+/-- **Covering `PSL(2, K)` by squaring a normal subset.** Over a finite field `K` of odd
+characteristic, an inverse-closed normal subset of `PSL(2, K)` whose preimage in `SL(2, K)`
+contains a matrix of trace different from `0` and `±2` has square equal to the whole group. -/
+public theorem _root_.Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace
+    [Finite K] (hchar : ringChar K ≠ 2)
     {S : Set PSL(2, K)} (hnormal : ∀ g s : PSL(2, K), s ∈ S → g * s * g⁻¹ ∈ S)
     (hinv : ∀ s ∈ S, s⁻¹ ∈ S) (T : SL(2, K)) (hT : (T : PSL(2, K)) ∈ S)
     (ht : T.val.trace ≠ 0) (hdisc : T.val.trace ^ 2 ≠ 4) : S * S = Set.univ := by
@@ -1178,7 +1177,8 @@ public theorem finitelyManyPSL2WithLargeNormalSubset_holds :
   obtain ⟨S, hnormal, hinv, hsize, hsquare⟩ := hS
   by_cases hgood : ∃ T : SL(2, ZMod p), project T ∈ S ∧ traceSL T ≠ 0 ∧ traceSL T ^ 2 ≠ 4
   · obtain ⟨T, hT, ht, hdisc⟩ := hgood
-    exact hsquare (psl2_square_eq_univ_of_trace hchar hnormal hinv T hT ht hdisc)
+    exact hsquare (Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace
+      hchar hnormal hinv T hT ht hdisc)
   let fiber (t : ZMod p) : Set SL(2, ZMod p) := {A | traceSL A = t}
   have hbad (A : SL(2, ZMod p)) (hA : project A ∈ S) : A ∈ fiber 0 ∪ (fiber 2 ∪ fiber (-2)) := by
     by_cases h₀ : traceSL A = 0
