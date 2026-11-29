@@ -49,7 +49,8 @@ namespace AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.CurveVectorBundles (IsVectorBundle trivialBundle)
 
 /-- Restriction from the global sections of an affine scheme to an affine open is formally
-unramified (it is étale, the open immersion being étale). -/
+unramified. (The proof deduces this from the étaleness of the open immersion `U.ι`; this lemma
+states only formal unramifiedness.) -/
 lemma formallyUnramified_presheaf_map_of_isAffineOpen {Y : Scheme.{u}} [IsAffine Y]
     {U : Y.Opens} (hU : IsAffineOpen U) :
     (Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.FormallyUnramified := by
@@ -75,8 +76,8 @@ end AlgebraicGeometry
 
 namespace KaehlerDifferential
 
-/-- If `S` is formally unramified over `R`, then for an `S`-algebra `A` the Kähler differentials of
-`A` over `R` and over `S` agree. -/
+/-- If `S` is formally unramified over `R`, then for an `S`-algebra `A`, viewed as an `R`-algebra
+through `S`, the Kähler differentials of `A` over `R` and over `S` agree. -/
 noncomputable def linearEquivOfFormallyUnramified (R S A : Type*) [CommRing R] [CommRing S]
     [CommRing A] [Algebra R S] [Algebra S A] [Algebra R A] [IsScalarTower R S A]
     [Algebra.FormallyUnramified R S] : Ω[A⁄R] ≃ₗ[A] Ω[A⁄S] :=
@@ -94,9 +95,9 @@ open MathlibExt.AlgebraicGeometry.CurveVectorBundles (IsVectorBundle trivialBund
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}}
 
-/-- On an affine open `V` of `X` with `f : X ⟶ Spec R` standard smooth of relative dimension `n` on
-`V` over an affine open `U` of `Spec R`, the Kähler differentials of `Γ(X, V)` over `R` have a basis
-indexed by a type of cardinality `n`. -/
+/-- On an open `V` of `X` with `Γ(X, V)` nontrivial, where `f : X ⟶ Spec R` is standard smooth of
+relative dimension `n` over an affine open `U` of `Spec R`, the Kähler differentials of `Γ(X, V)`
+over `R` have a basis indexed by a type of cardinality `n`. -/
 lemma exists_basis_kaehlerDifferential_appLE (f : X ⟶ Spec (.of R)) {n : ℕ}
     {U : (Spec (.of R)).Opens}
     (hU : IsAffineOpen U) {V : X.Opens} (e : V ≤ f ⁻¹ᵁ U) [Nontrivial Γ(X, V)]
@@ -128,7 +129,8 @@ lemma exists_basis_kaehlerDifferential_appLE (f : X ⟶ Spec (.of R)) {n : ℕ}
 
 /-- On an affine open `V`, a morphism `f : X ⟶ Spec R` is `Spec` of `R → Γ(X, V)` under
 `V ≅ Spec Γ(X, V)`. -/
-lemma isoSpec_hom_SpecMap_eq (f : X ⟶ Spec (.of R)) {V : X.Opens} (hV : IsAffineOpen V) :
+lemma IsAffineOpen.isoSpec_hom_SpecMap_eq {V : X.Opens} (hV : IsAffineOpen V)
+    (f : X ⟶ Spec (.of R)) :
     hV.isoSpec.hom ≫ Spec.map ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ V le_top) = V.ι ≫ f := by
   rw [← cancel_epi hV.isoSpec.inv, Iso.inv_hom_id_assoc, ← Category.assoc,
     IsAffineOpen.isoSpec_inv_ι, ← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) hV
@@ -151,7 +153,7 @@ theorem Scheme.Hom.isVectorBundle_kaehler (f : X ⟶ Spec (.of R)) (n : ℕ)
       (Scheme.Hom.toRingCatSheafHom hV.isoSpec.hom)).IsRightAdjoint :=
     (Scheme.Modules.pullbackPushforwardAdjunction hV.isoSpec.hom).isRightAdjoint
   exact ((Scheme.Modules.restrictFunctorIsoPullback V.ι).app f.kaehler).symm ≪≫
-    f.kaehlerRestrictIso V.ι ≪≫ Scheme.Hom.kaehlerCongr (isoSpec_hom_SpecMap_eq f hV).symm ≪≫
+    f.kaehlerRestrictIso V.ι ≪≫ Scheme.Hom.kaehlerCongr (hV.isoSpec_hom_SpecMap_eq f).symm ≪≫
     Scheme.Hom.kaehlerIsoOfIso (Spec.map φ) hV.isoSpec ≪≫
     (Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapIso (Scheme.kaehlerSpecIsoFree φ b) ≪≫
     (Scheme.Modules.restrictFunctorIsoPullback hV.isoSpec.hom).app _ ≪≫
