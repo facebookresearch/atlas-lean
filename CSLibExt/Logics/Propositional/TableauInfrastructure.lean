@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Propositional.NaturalDeduction.Semantics
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Logic.Relation
 
 /-!
 # Propositional tableau syntax and trees
@@ -63,6 +65,25 @@ def Formula.toProposition : Formula Atom → LegacyPL.Proposition (Option Atom)
   | .and F G => .and F.toProposition G.toProposition
   | .or F G => .or F.toProposition G.toProposition
   | .imp F G => .imp F.toProposition G.toProposition
+
+/-- **Boolean evaluation of parsed formulas.** Evaluate the translation in the existing truth-table
+semantics, assigning `false` to the fresh falsum atom and `v a` to each translated atom `some a`. -/
+def Formula.evalBool (v : Atom → Bool) (F : Formula Atom) : Bool :=
+  F.toProposition.evalBool (fun a ↦ a.elim false v)
+
+/-- **Truth tables of parsed formulas.** An atom takes its valuation, truth and falsum give
+`true` and `false`, and negation, conjunction, disjunction and implication have their Boolean
+truth tables. -/
+theorem Formula.evalBool_eq (v : Atom → Bool) (F : Formula Atom) :
+    F.evalBool v = match F with
+      | .atom a => v a
+      | .top => true
+      | .bot => false
+      | .neg G => !G.evalBool v
+      | .and G H => G.evalBool v && H.evalBool v
+      | .or G H => G.evalBool v || H.evalBool v
+      | .imp G H => !G.evalBool v || H.evalBool v := by
+  cases F <;> simp [Formula.evalBool, Formula.toProposition, LegacyPL.Proposition.evalBool]
 
 /-- **Conclusions of a tableau expansion.** A negation elimination appends one formula, an
 alpha rule appends two formulas in succession, and a beta rule appends one on each child. -/
@@ -138,41 +159,156 @@ at the expansion site. -/
 @[simp] theorem Tree.expansions_graft (p : List Bool) (F : Formula Atom) (r : Rule Atom) :
     (T.graft p F r).expansions = insert (p, F) T.expansions := rfl
 
-/-- **Operations and predicates of a propositional tableau calculus.** The fields describe
-valuation, rule selection, seeding and one-step expansion, finite and limit tableaux, and
-branch and tableau predicates. The record type does not constrain these fields to a particular
-choice of calculus. -/
+/-- **Initial chain.** Place list entry `i` at the address of `i + 1` false bits, with no
+expansion records. The empty list gives only the implicit unlabelled root. -/
+def Tree.seed (xs : List (Formula Atom)) : Tree Atom where
+  labels := {q | ∃ i, q.1 = List.replicate (i + 1) false ∧ xs[i]? = some q.2}
+  expansions := ∅
+
+/-- **Labels of the initial chain.** The label at a nonempty address of `i + 1` false bits is
+entry `i` of the list if that entry exists. No other address carries a label. -/
+theorem Tree.mem_seed_labels (xs : List (Formula Atom)) (p : List Bool) (F : Formula Atom) :
+    (p, F) ∈ (seed xs).labels ↔ ∃ i, p = List.replicate (i + 1) false ∧ xs[i]? = some F := Iff.rfl
+
+/-- **No initial expansions.** The initial chain has no expansion records. -/
+@[simp] theorem Tree.seed_expansions (xs : List (Formula Atom)) : (seed xs).expansions = ∅ := rfl
+
+/-- **Union of tableau stages.** Take the unions of the label sets and of the expansion records
+of a sequence of stages. This operation does not check that the sequence is legal. -/
+def Tree.limit (stages : ℕ → Tree Atom) : Tree Atom where
+  labels := ⋃ n, (stages n).labels
+  expansions := ⋃ n, (stages n).expansions
+
+/-- **Label in a limit.** A label is in the union of stages if and only if it is in some stage. -/
+theorem Tree.mem_limit_labels (stages : ℕ → Tree Atom) (p : List Bool) (F : Formula Atom) :
+    (p, F) ∈ (limit stages).labels ↔ ∃ n, (p, F) ∈ (stages n).labels := Set.mem_iUnion
+
+/-- **Expansion in a limit.** An expansion record is in the union of stages if and only if it is
+in some stage. -/
+theorem Tree.mem_limit_expansions (stages : ℕ → Tree Atom) (p : List Bool) (F : Formula Atom) :
+    (p, F) ∈ (limit stages).expansions ↔ ∃ n, (p, F) ∈ (stages n).expansions := Set.mem_iUnion
+
+/-- **Branch of a tableau tree.** The set consists of all prefixes of a leaf address or all
+finite prefixes of an infinite sequence of bits whose prefixes are nodes of the tree. -/
+def Tree.IsBranch (path : Set (List Bool)) : Prop :=
+  (∃ p, T.IsLeaf p ∧ path = {q | q <+: p}) ∨
+    ∃ b : ℕ → Bool, (∀ n, T.IsNode (List.ofFn fun i : Fin n ↦ b i)) ∧
+      path = Set.range (fun n ↦ List.ofFn fun i : Fin n ↦ b i)
+
+/-- **Branch criterion.** A branch consists of all prefixes of a leaf address or all finite
+prefixes of an infinite sequence of bits whose prefixes are nodes of the tree. -/
+theorem Tree.isBranch_iff (path : Set (List Bool)) : T.IsBranch path ↔
+    (∃ p, T.IsLeaf p ∧ path = {q | q <+: p}) ∨
+      ∃ b : ℕ → Bool, (∀ n, T.IsNode (List.ofFn fun i : Fin n ↦ b i)) ∧
+        path = Set.range (fun n ↦ List.ofFn fun i : Fin n ↦ b i) := Iff.rfl
+
+/-- **Closure on a path.** The path contains $\bot$, or it contains a formula $F$ and its
+syntactic negation $\neg F$. The path need not be a whole branch for this predicate. -/
+def Tree.BranchClosed (path : Set (List Bool)) : Prop :=
+  T.HasOn path .bot ∨ ∃ F, T.HasOn path F ∧ T.HasOn path (.neg F)
+
+/-- **Branch closure criterion.** Closure is witnessed by falsum or by a formula and its
+syntactic negation on the path. -/
+theorem Tree.branchClosed_iff (path : Set (List Bool)) : T.BranchClosed path ↔
+    T.HasOn path .bot ∨ ∃ F, T.HasOn path F ∧ T.HasOn path (.neg F) := Iff.rfl
+
+/-- **Openness on a path.** The path is not closed. The path need not be a whole branch for
+this predicate. -/
+def Tree.BranchOpen (path : Set (List Bool)) : Prop := ¬ T.BranchClosed path
+
+/-- **Branch openness criterion.** A path is open exactly when it is not closed. -/
+theorem Tree.branchOpen_iff (path : Set (List Bool)) : T.BranchOpen path ↔ ¬ T.BranchClosed path :=
+  Iff.rfl
+
+/-- **Closed tableau.** Every full branch of the tree is closed. -/
+def Tree.Closed : Prop := ∀ path, T.IsBranch path → T.BranchClosed path
+
+/-- **Tableau closure criterion.** Every full branch must be closed. -/
+theorem Tree.closed_iff : T.Closed ↔ ∀ path, T.IsBranch path → T.BranchClosed path := Iff.rfl
+
+/-- **Strict tableau.** On any full branch, an expansion premise is recorded at at most one
+address. -/
+def Tree.Strict : Prop :=
+  ∀ path, T.IsBranch path → ∀ F p q, p ∈ path → q ∈ path →
+    (p, F) ∈ T.expansions → (q, F) ∈ T.expansions → p = q
+
+/-- **Tableau strictness criterion.** For a branch and a premise, two records of expanding the
+premise at addresses on that branch must have the same address. -/
+theorem Tree.strict_iff : T.Strict ↔
+    ∀ path, T.IsBranch path → ∀ F p q, p ∈ path → q ∈ path →
+      (p, F) ∈ T.expansions → (q, F) ∈ T.expansions → p = q := Iff.rfl
+
+/-- **Rule table of a propositional tableau calculus.** Each premise is assigned its expansion
+rule or no rule. Legal steps, tableau judgments and maximality are derived from this table;
+closure and strictness use only the tree data. -/
 structure Calculus (Atom : Type*) where
-  /-- **Truth-table value.** Evaluate a formula under a Boolean valuation of the atoms. -/
-  evalBool : (Atom → Bool) → Formula Atom → Bool
   /-- **Rule classification.** Select a rule and its conclusions, or no rule. -/
   rule : Formula Atom → Option (Rule Atom)
-  /-- **Initial tree.** Make a tree from a list of formulas. -/
-  seed : List (Formula Atom) → Tree Atom
-  /-- **Expansion step.** One legal expansion between two trees. -/
-  Step : Tree Atom → Tree Atom → Prop
-  /-- **Finite tableau.** A tableau for the given input set. -/
-  IsTableau : Set (Formula Atom) → Tree Atom → Prop
-  /-- **Union of stages.** The candidate limit tree of a sequence of stages. -/
-  limit : (ℕ → Tree Atom) → Tree Atom
-  /-- **Limit tableau.** A tree obtained as the limit of a legal infinite sequence for an
-  input set. -/
-  IsLimit : Set (Formula Atom) → Tree Atom → Prop
-  /-- **Branch.** The set of addresses of a full branch of the tree. -/
-  IsBranch : Tree Atom → Set (List Bool) → Prop
-  /-- **Closed branch.** The branch meets a closure condition. -/
-  BranchClosed : Tree Atom → Set (List Bool) → Prop
-  /-- **Open branch.** The branch does not meet a closure condition. -/
-  BranchOpen : Tree Atom → Set (List Bool) → Prop
-  /-- **Closed tableau.** All branches of the tree are closed. -/
-  Closed : Tree Atom → Prop
-  /-- **Tableau proof.** A tree serving as a proof of the given formula. -/
-  IsProof : Formula Atom → Tree Atom → Prop
-  /-- **Maximal branch.** Every applicable formula on the branch has been expanded there. -/
-  BranchMaximal : Tree Atom → Set (List Bool) → Prop
-  /-- **Maximal tableau.** Each branch is closed or maximal. -/
-  Maximal : Tree Atom → Prop
-  /-- **Strict tableau.** No branch has two expansions of the same formula. -/
-  Strict : Tree Atom → Prop
+
+namespace Calculus
+
+variable (C : Calculus Atom)
+
+/-- **Legal tableau expansion.** Select a leaf and a premise on the path to it, and graft the
+conclusions of that premise's rule onto the leaf, recording the expansion. -/
+def Step (T U : Tree Atom) : Prop :=
+  ∃ p F r, T.IsLeaf p ∧ T.HasOn {q | q <+: p} F ∧ C.rule F = some r ∧ U = T.graft p F r
+
+/-- **One-step criterion.** A step is precisely the graft of the classified rule for a premise
+on the path to the chosen leaf, keeping the old labels and records. -/
+theorem step_iff (T U : Tree Atom) : C.Step T U ↔
+    ∃ p F r, T.IsLeaf p ∧ T.HasOn {q | q <+: p} F ∧ C.rule F = some r ∧ U = T.graft p F r := Iff.rfl
+
+/-- **Finite tableau for an input set.** Start from a chain enumerating the set without
+repetitions and take finitely many, possibly zero, legal expansion steps. -/
+def IsTableau (Γ : Set (Formula Atom)) (T : Tree Atom) : Prop :=
+  ∃ xs, xs.Nodup ∧ (∀ F, F ∈ Γ ↔ F ∈ xs) ∧ Relation.ReflTransGen C.Step (Tree.seed xs) T
+
+/-- **Finite tableau criterion.** A tableau for a set is reached by the reflexive transitive
+closure of expansion steps from a duplicate-free list enumerating that set. -/
+theorem isTableau_iff (Γ : Set (Formula Atom)) (T : Tree Atom) : C.IsTableau Γ T ↔
+    ∃ xs, xs.Nodup ∧ (∀ F, F ∈ Γ ↔ F ∈ xs) ∧ Relation.ReflTransGen C.Step (Tree.seed xs) T :=
+  Iff.rfl
+
+/-- **Limit tableau for an input set.** A union of stages starting with a finite tableau for
+the set, with one legal expansion step at every successor. -/
+def IsLimit (Γ : Set (Formula Atom)) (T : Tree Atom) : Prop :=
+  ∃ stages : ℕ → Tree Atom, C.IsTableau Γ (stages 0) ∧
+    (∀ n, C.Step (stages n) (stages (n + 1))) ∧ T = Tree.limit stages
+
+/-- **Limit tableau criterion.** The stages start at a finite tableau for the set, every successor
+is one legal step, and the given tree is their union. -/
+theorem isLimit_iff (Γ : Set (Formula Atom)) (T : Tree Atom) : C.IsLimit Γ T ↔
+    ∃ stages : ℕ → Tree Atom, C.IsTableau Γ (stages 0) ∧
+      (∀ n, C.Step (stages n) (stages (n + 1))) ∧ T = Tree.limit stages := Iff.rfl
+
+/-- **Tableau proof of a formula.** A closed finite tableau for the singleton containing the
+syntactic negation of the formula. -/
+def IsProof (F : Formula Atom) (T : Tree Atom) : Prop := C.IsTableau {Formula.neg F} T ∧ T.Closed
+
+/-- **Tableau proof criterion.** The tree is a finite tableau for the singleton containing the
+negated goal, and all its branches are closed. -/
+theorem isProof_iff (F : Formula Atom) (T : Tree Atom) :
+    C.IsProof F T ↔ C.IsTableau {Formula.neg F} T ∧ T.Closed := Iff.rfl
+
+/-- **Maximality on a path.** Each formula on the path that has a rule has an expansion record
+on the path. The path need not be a whole branch for this predicate. -/
+def BranchMaximal (T : Tree Atom) (path : Set (List Bool)) : Prop :=
+  ∀ F r, T.HasOn path F → C.rule F = some r → ∃ p ∈ path, (p, F) ∈ T.expansions
+
+/-- **Branch maximality criterion.** Each rule premise on the path has an expansion record at
+some address on the path. -/
+theorem branchMaximal_iff (T : Tree Atom) (path : Set (List Bool)) : C.BranchMaximal T path ↔
+    ∀ F r, T.HasOn path F → C.rule F = some r → ∃ p ∈ path, (p, F) ∈ T.expansions := Iff.rfl
+
+/-- **Maximal tableau.** Every full branch is closed or maximal for this rule table. -/
+def Maximal (T : Tree Atom) : Prop :=
+  ∀ path, T.IsBranch path → T.BranchClosed path ∨ C.BranchMaximal T path
+
+/-- **Tableau maximality criterion.** Each branch is closed or maximal for this rule table. -/
+theorem maximal_iff (T : Tree Atom) :
+    C.Maximal T ↔ ∀ path, T.IsBranch path → T.BranchClosed path ∨ C.BranchMaximal T path := Iff.rfl
+
+end Calculus
 
 end Cslib.Logic.PL.Tableau
