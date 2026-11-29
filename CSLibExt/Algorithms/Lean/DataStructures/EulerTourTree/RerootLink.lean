@@ -183,9 +183,9 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
       t.head? = some t0 → arcs (h :: t) = (h, t0) :: arcs t := by
     intro h t t0 ht
     cases t with
-    | nil => simp at ht
+    | nil => cases ht
     | cons hd tl =>
-      simp at ht
+      simp only [List.head?_cons, Option.some.injEq] at ht
       subst ht
       rfl
   have happ : ∀ {A B : List V} {a b : V},
@@ -193,17 +193,17 @@ theorem perm_arcs_rotateTour [DecidableEq V] {l : List V} {x : V}
       arcs (A ++ B) = arcs A ++ [(a, b)] ++ arcs B := by
     intro A B a b ha hb
     induction A with
-    | nil => simp at ha
+    | nil => cases ha
     | cons hd tl ih =>
       cases tl with
       | nil =>
-        simp at ha
+        simp only [List.getLast?_singleton, Option.some.injEq] at ha
         subst ha
         simp [arcs]
         cases B with
-        | nil => simp at hb
+        | nil => cases hb
         | cons bhd btl =>
-          simp at hb
+          simp only [List.head?_cons, Option.some.injEq] at hb
           subst hb
           rfl
       | cons hd2 tl2 =>
