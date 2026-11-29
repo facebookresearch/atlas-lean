@@ -6,5 +6,7 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Next-generation operator and basic reproduction number](next-generation-operator-and-basic-reproduction/README.md)
 - [Household reproduction number and threshold](household-reproduction-number-and-threshold/README.md)
 - [Euler–Lotka equation and the reproduction number](euler-lotka-equation-and-the-reproduction-number/README.md)
+- [Discrete-time next-generation matrix](discrete-time-next-generation-matrix/README.md)
+- [Reporting-fraction bias in reproduction number estimation](reporting-fraction-bias-in-reproduction-number-estimation/README.md)
 - [Growth rate and staged infection periods](growth-rate-and-staged-infection-periods/README.md)
 - [Multiplicative regression for the effective reproduction number](multiplicative-regression-for-the-effective-reproduction-number/README.md)
