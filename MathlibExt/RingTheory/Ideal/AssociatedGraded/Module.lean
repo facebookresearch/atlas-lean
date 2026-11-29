@@ -32,8 +32,6 @@ References: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapter
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.privateInPublic true
-set_option backward.privateInPublic.warn false
 
 noncomputable section
 
@@ -104,6 +102,7 @@ private def associatedGradedModuleMapRestricted
 /-- Let `R` be a commutative ring, `I : Ideal R`, `M,N` be `R`-modules, and `f : M →ₗ[R] N`. For
 `n : ℕ`, this is the induced `R/I`-linear map `I^n M/I^(n+1) M → I^n N/I^(n+1) N`, sending
 `[x]_n` to `[f x]_n`. -/
+@[no_expose]
 def associatedGradedModuleMap (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
@@ -242,6 +241,7 @@ private def firstOrderLayerMapRestricted (I : Ideal R)
 /-- Let `R` be a commutative ring, `I` an ideal, `M,N` be `R`-modules, and `f : M →ₗ[R] N`. The
 induced `R/I`-linear map `IM/I²M → IN/I²N` sends a class represented by `x ∈ IM` to the class
 represented by `f x ∈ IN`. -/
+@[no_expose]
 def firstOrderLayerMap (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
