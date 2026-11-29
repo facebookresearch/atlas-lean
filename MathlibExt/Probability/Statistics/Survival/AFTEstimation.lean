@@ -313,8 +313,9 @@ private lemma hasFDerivAt_logLikContrib {f₀ f₀' S₀ : ℝ → ℝ} (σ y : 
 real functions `f₀`, `f₀'` and `S₀` (in the model, the error density, its derivative and the
 error survival; nothing here requires that) and any real `σ`, at a point where every
 contribution is regular at its standardized residual (`RegularAt`), `ℓ(·, σ)` has derivative
-`v ↦ ⟪v, U_β⟫`. Division by zero, `0⁻¹` and `log 0` are `0` and `log x = log |x|` for `x < 0`;
-at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is constant and `U_β = 0`. -/
+`v ↦ ⟪v, U_β⟫`. Division by zero, `0⁻¹` and `log 0` are `0` and `log x = log |x|` for `x < 0`.
+Separately, the following follows from the definitions, not from this theorem: at `σ = 0` every
+`zᵢ` is `0`, `ℓ(·, 0)` is constant and `U_β = 0`. -/
 theorem hasFDerivAt_logLik {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) (σ : ℝ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i)) :
@@ -333,8 +334,8 @@ gradient on `EuclideanSpace ℝ (Fin p)`: for real functions `f₀`, `f₀'` and
 the error density, its derivative and the error survival; nothing here requires that) and any
 real `σ`, if every contribution is regular at its standardized residual, then `U_β` is the
 gradient of `ℓ(·, σ)` at `β`. Division by zero, `0⁻¹` and `log 0` are `0` and
-`log x = log |x|` for `x < 0`; at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is constant and
-`U_β = 0`. -/
+`log x = log |x|` for `x < 0`. Separately, the following follows from the definitions, not from
+this theorem: at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is constant and `U_β = 0`. -/
 theorem hasGradientAt_logLik {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) (σ : ℝ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i)) :
@@ -380,8 +381,9 @@ theorem hasDerivAt_logLik_scale {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → �
 /-- **Score equations.** For real functions `f₀`, `f₀'` and `S₀` (in the model, the error
 density, its derivative and the error survival; nothing here requires that) and any real `σ`, a
 regular local maximizer `β̂` of `ℓ(·, σ)` solves `U_β(β̂) = 0`. Division by zero, `0⁻¹` and
-`log 0` are `0` and `log x = log |x|` for `x < 0`; at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is
-constant and `U_β = 0`. -/
+`log 0` are `0` and `log x = log |x|` for `x < 0`. Separately, the following follows from the
+definitions, not from this theorem: at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is constant and
+`U_β = 0`. -/
 theorem score_eq_zero_of_isLocalMax {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) (σ : ℝ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i))
