@@ -36,8 +36,9 @@ namespace Chemistry.ParticleBalances
 /-- **Aggregation and breakage gain.** For real populations `n`, kernel `K`, breakage rates `b`
 and daughter coefficients `d` on `Fin M` (bin mass `k.val + 1`), the gain in bin `k` is half the
 sum over ordered pairs whose masses add to `k.val + 1`, plus `∑ i, d k i * (b i * n i)`.
-The factor of one half also applies to diagonal pairs. A daughter coefficient `d k i` counts
-bin-`k` daughters from a parent in bin `i`; its contribution vanishes if `b i = 0`. -/
+The factor of one half also applies to diagonal pairs. The coefficient `d k i` multiplies
+`b i * n i` in bin `k`; in physical model data it is the mean number of bin-`k` daughters from
+a breaking parent in bin `i`. Its contribution vanishes if `b i = 0`. -/
 @[expose] public noncomputable def aggregationBreakageGain {M : ℕ} (n : Fin M → ℝ)
     (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (d : Fin M → Fin M → ℝ) (k : Fin M) : ℝ :=
   (∑ i : Fin M, ∑ j : Fin M,
