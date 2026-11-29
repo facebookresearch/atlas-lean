@@ -100,6 +100,7 @@ example : ¬ Module.Free ℤ M := by
     change (6 : ℤ) * (b.repr (1 : M)) i = 0 at hi
     exact (mul_eq_zero.mp hi).resolve_left (by norm_num)
   have hM : (1 : M) = 0 := b.repr.injective (hz.trans b.repr.map_zero.symm)
-  exact one_ne_zero hM
+  have hval := congrArg (fun m : ZMod 6 => m.val) hM
+  norm_num [ZMod.val_one_eq_one_mod] at hval
 
 end MathlibExtTest.LieModuleULiftTorsion
