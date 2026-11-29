@@ -68,23 +68,16 @@ theorem matrixUnitNormalization (b : ι) :
   simp only [Matrix.single_mul_single_same, one_mul]
   exact Matrix.sum_single_one
 
-private theorem cornerLinear_eq_single {N : Type*} [AddCommGroup N] [Module k N]
-    (b : ι) (x : N) : cornerLinear k ι b x = Matrix.single b b x := by
-  ext p q
-  simp only [cornerLinear_apply, Matrix.single_apply,
-    (eq_comm : b = p ↔ p = b), (eq_comm : b = q ↔ q = b), ite_and]
-  split_ifs <;> rfl
-
 private theorem matrixUnitAlgebraSandwich (b i j : ι) (a : Matrix ι ι A) :
     Matrix.single b i (1 : A) * a * Matrix.single j b (1 : A) =
-      cornerLinear k ι b (a i j) := by
-  simp only [Matrix.single_mul_mul_single, one_mul, mul_one, cornerLinear_eq_single]
+      Matrix.singleLinearMap k b b (a i j) := by
+  simp only [Matrix.single_mul_mul_single, one_mul, mul_one, Matrix.singleLinearMap_apply]
 
 private theorem matrixUnitCoefficientSandwich (b i j : ι) (X : Matrix ι ι M) :
     Matrix.single b i (1 : A) • (op (Matrix.single j b (1 : A)) • X) =
-      cornerLinear k ι b (X i j) := by
+      Matrix.singleLinearMap k b b (X i j) := by
   ext p q
-  rw [Coefficients.left_smul_apply, cornerLinear_apply]
+  rw [Coefficients.left_smul_apply, Matrix.singleLinearMap_apply]
   simp_rw [Coefficients.right_smul_apply]
   by_cases hp : p = b
   · subst p
@@ -103,7 +96,7 @@ def cornerChainMapAt (b : ι) :
     chainComplex k A (ULift.{max u v w z t} M) ⟶
       chainComplex k (Matrix ι ι A) (ULift.{max u v w z t} (Matrix ι ι M)) :=
   liftedMapAt.{t} (cornerAlgHom k A ι b)
-    (cornerLinear k ι b : M →ₗ[k] Matrix ι ι M)
+    (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix ι ι M)
     (corner_left k A M ι b) (corner_right k A M ι b)
 
 /-- For a k-algebra A, a compatible A-bimodule M and finite
@@ -122,11 +115,11 @@ Both coefficient modules are lifted to H=max(u,v,w,z,t). -/
 theorem cornerChainMapAt_f_tprod (b : ι) (n : ℕ) (m : M) (a : Fin n → A) :
     ((cornerChainMapAt.{t} k A M ι b).f n).hom
       (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-      ULift.up (cornerLinear k ι b m) ⊗ₜ[k]
-        PiTensorProduct.tprod k (fun j => cornerLinear k ι b (a j)) := by
+      ULift.up (Matrix.singleLinearMap k b b m) ⊗ₜ[k]
+        PiTensorProduct.tprod k (fun j => Matrix.singleLinearMap k b b (a j)) := by
   simpa only [cornerChainMapAt, cornerAlgHom_apply] using
     (liftedMapAt_f_tprod.{_, _, _, _, _, t}
-      (cornerAlgHom k A ι b) (cornerLinear k ι b : M →ₗ[k] Matrix ι ι M)
+      (cornerAlgHom k A ι b) (Matrix.singleLinearMap k b b : M →ₗ[k] Matrix ι ι M)
       (corner_left k A M ι b) (corner_right k A M ι b) n (ULift.up m) a)
 
 /-- For a k-algebra A, a compatible A-bimodule M and finite
@@ -162,21 +155,21 @@ theorem cornerChainMapAt_down (b : ι) (n : ℕ)
     change eT (c (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a)) =
       cornerTensor k ι b n (eS (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a))
     have hCorner : c (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-        ULift.up (cornerLinear k ι b m) ⊗ₜ[k]
-          PiTensorProduct.tprod k (fun j => cornerLinear k ι b (a j)) :=
+        ULift.up (Matrix.singleLinearMap k b b m) ⊗ₜ[k]
+          PiTensorProduct.tprod k (fun j => Matrix.singleLinearMap k b b (a j)) :=
       cornerChainMapAt_f_tprod.{t} k A M ι b n m a
     have hSource : eS (ULift.up m ⊗ₜ[k] PiTensorProduct.tprod k a) =
         m ⊗ₜ[k] PiTensorProduct.tprod k a :=
       coefficientUnliftEquiv_tprod k A M n (ULift.up m) a
-    have hTarget : eT (ULift.up (cornerLinear k ι b m) ⊗ₜ[k]
-        PiTensorProduct.tprod k (fun j => cornerLinear k ι b (a j))) =
-        cornerLinear k ι b m ⊗ₜ[k]
-          PiTensorProduct.tprod k (fun j => cornerLinear k ι b (a j)) :=
+    have hTarget : eT (ULift.up (Matrix.singleLinearMap k b b m) ⊗ₜ[k]
+        PiTensorProduct.tprod k (fun j => Matrix.singleLinearMap k b b (a j))) =
+        Matrix.singleLinearMap k b b m ⊗ₜ[k]
+          PiTensorProduct.tprod k (fun j => Matrix.singleLinearMap k b b (a j)) :=
       coefficientUnliftEquiv_tprod k (Matrix ι ι A) (Matrix ι ι M) n
-        (ULift.up (cornerLinear k ι b m)) (fun j => cornerLinear k ι b (a j))
+        (ULift.up (Matrix.singleLinearMap k b b m)) (fun j => Matrix.singleLinearMap k b b (a j))
     have hTensor : cornerTensor k ι b n (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-        cornerLinear k ι b m ⊗ₜ[k]
-          PiTensorProduct.tprod k (fun j => cornerLinear k ι b (a j)) :=
+        Matrix.singleLinearMap k b b m ⊗ₜ[k]
+          PiTensorProduct.tprod k (fun j => Matrix.singleLinearMap k b b (a j)) :=
       cornerTensor_tmul_tprod k ι b n m a
     exact (congrArg eT hCorner).trans
       (hTarget.trans (hTensor.symm.trans ((congrArg (cornerTensor k ι b n) hSource).symm)))
@@ -244,14 +237,14 @@ theorem frameMap_eq_traceCorner (b : ι) :
         (fun i => Matrix.single i b (1 : A))
         (fun i => Matrix.single b i (1 : A)) (matrixUnitNormalization A ι b) n X a
     _ = ∑ γ : Fin (n + 1) → ι,
-        cornerLinear k ι b (X (γ 0) (γ 1)) ⊗ₜ[k]
+        Matrix.singleLinearMap k b b (X (γ 0) (γ 1)) ⊗ₜ[k]
           PiTensorProduct.tprod k (fun j =>
-            cornerLinear k ι b (a j (γ j.succ) (γ (j.succ + 1)))) := by
+            Matrix.singleLinearMap k b b (a j (γ j.succ) (γ (j.succ + 1)))) := by
       apply Finset.sum_congr rfl
       intro γ _
       rw [matrixUnitCoefficientSandwich k A M ι b (γ 0) (γ 1) X]
       apply congrArg (fun q : TensorPower k n (Matrix ι ι A) =>
-        cornerLinear k ι b (X (γ 0) (γ 1)) ⊗ₜ[k] q)
+        Matrix.singleLinearMap k b b (X (γ 0) (γ 1)) ⊗ₜ[k] q)
       apply congrArg (PiTensorProduct.tprod k)
       funext j
       exact matrixUnitAlgebraSandwich k A ι b (γ j.succ) (γ (j.succ + 1)) (a j)
