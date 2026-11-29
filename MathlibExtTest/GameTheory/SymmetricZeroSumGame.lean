@@ -139,8 +139,41 @@ example :
 example : second.weights ⬝ᵥ (payoffMatrix *ᵥ second.weights) = 0 :=
   symmetric_zero_sum_saddle_payoff_eq_zero payoffMatrix_skew second_solves.isSaddlePointOn
 
+-- A rational cyclic game has a fully mixed solution: each row payoff is 1/3 - 1/3.
+private def cyclicPayoff : Matrix (Fin 3) (Fin 3) ℚ := !![0, 1, -1; -1, 0, 1; 1, -1, 0]
+
+private theorem cyclicPayoff_skew : cyclicPayoffᵀ = -cyclicPayoff := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [cyclicPayoff]
+
+private noncomputable def uniformThree : StdSimplex ℚ (Fin 3) where
+  weights := Finsupp.equivFunOnFinite.symm fun _ => 1 / 3
+  nonneg i := by norm_num
+  total := by norm_num [Finsupp.sum_fintype, Fin.sum_univ_three]
+
+private theorem cyclicPayoff_mulVec_uniform : cyclicPayoff *ᵥ uniformThree.weights = 0 := by
+  funext i
+  fin_cases i <;> norm_num [cyclicPayoff, uniformThree, mulVec, dotProduct, Fin.sum_univ_three]
+
+-- Independent witness, constructed by computing the payoffs rather than invoking existence.
+example : IsSymmetricZeroSumSolution cyclicPayoff uniformThree := by
+  apply is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mpr
+  exact ⟨cyclicPayoff_skew, by simp [cyclicPayoff_mulVec_uniform]⟩
+
+-- Client: ordered-field existence gives the row and column guarantees over ℚ.
+example : ∃ z : StdSimplex ℚ (Fin 3),
+    (∀ q : StdSimplex ℚ (Fin 3), z.weights ⬝ᵥ (cyclicPayoff *ᵥ q.weights) ≤ 0) ∧
+    (∀ p : StdSimplex ℚ (Fin 3), 0 ≤ p.weights ⬝ᵥ (cyclicPayoff *ᵥ z.weights)) := by
+  obtain ⟨z, hz⟩ := exists_symmetric_zero_sum_solution cyclicPayoff_skew
+  have hs := hz.isSaddlePointOn
+  have hz0 := symmetric_zero_sum_saddle_payoff_eq_zero cyclicPayoff_skew hs
+  refine ⟨z, fun q => ?_, fun p => ?_⟩
+  · simpa only [hz0] using hs z (Set.mem_univ z) q (Set.mem_univ q)
+  · simpa only [hz0] using hs p (Set.mem_univ p) z (Set.mem_univ z)
+
 #print axioms IsSymmetricZeroSumSolution
 #print axioms is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg
 #print axioms IsSymmetricZeroSumSolution.isSaddlePointOn
 #print axioms symmetric_zero_sum_saddle_payoff_eq_zero
 #print axioms symmetric_zero_sum_real_value_eq_zero
+#print axioms exists_symmetric_zero_sum_solution
