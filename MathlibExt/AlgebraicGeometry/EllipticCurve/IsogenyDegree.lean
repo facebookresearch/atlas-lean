@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.IsogenyComp
+import MathlibExt.FieldTheory.FinrankAlong
 
 /-!
 # Degrees of isogenies multiply under composition
@@ -23,9 +24,9 @@ for the zero isogeny). This file proves `deg (ψ ∘ φ) = deg ψ · deg φ`
 * `WeierstrassCurve.Isogeny.pullback_comp`: `(ψ ∘ φ)^* = φ^* ∘ ψ^*` for nonzero `φ` and `ψ`.
 * `WeierstrassCurve.Isogeny.comp_ne_zero`: the composite of nonzero isogenies is nonzero.
 * `WeierstrassCurve.Isogeny.degree_comp`, from the tower law along the embeddings
-  `F(W₃) → F(W₂) → F(W₁)`, as products of `Module.finrank` (which is `0` on an infinite
-  extension); Mathlib's `IntermediateField.relfinrank_mul_finrank_top` is the same law for
-  intermediate fields of one extension.
+  `F(W₃) → F(W₂) → F(W₁)` (`AlgebraicCurve.finrankAlong_comp`), after identifying the degree with
+  the degree `AlgebraicCurve.finrankAlong` along the pullback (both are `Module.finrank`, `0` on an
+  infinite extension).
 
 ## References
 
@@ -37,38 +38,20 @@ for the zero isogeny). This file proves `deg (ψ ∘ φ) = deg ψ · deg φ`
 
 @[expose] public section
 
-open Polynomial
-
 section Tower
 
-variable {F K L E : Type*} [Field F] [Field K] [Field L] [Field E] [Algebra F K] [Algebra F L]
-  [Algebra F E]
+variable {F K E : Type*} [Field F] [Field K] [Field E] [Algebra F K] [Algebra F E]
 
 /-- For an embedding of fields `f : K → E` over `F`, the dimension of `E` over the image `f(K)` is
-the dimension of `E` as a `K`-algebra through `f`. -/
-private theorem finrank_fieldRange_eq_finrank_toAlgebra (f : K →ₐ[F] E) :
-    Module.finrank f.fieldRange E =
-      @Module.finrank K E _ _ (f.toRingHom.toAlgebra.toModule) := by
+the degree `AlgebraicCurve.finrankAlong f` of `E` over `K` along `f`. -/
+private theorem finrank_fieldRange_eq_finrankAlong (f : K →ₐ[F] E) :
+    Module.finrank f.fieldRange E = AlgebraicCurve.finrankAlong f := by
   let _ : Algebra K E := f.toRingHom.toAlgebra
   have hinj : Function.Injective f := f.toRingHom.injective
   let i : K ≃+* f.fieldRange :=
     RingEquiv.ofBijective (f.toRingHom.codRestrict f.fieldRange.toSubfield fun x => ⟨x, rfl⟩)
       ⟨fun a b h => hinj (congrArg Subtype.val h), fun ⟨y, ⟨x, hx⟩⟩ => ⟨x, Subtype.ext hx⟩⟩
   exact (Algebra.finrank_eq_of_equiv_equiv i (RingEquiv.refl E) (RingHom.ext fun _ => rfl)).symm
-
-/-- **The tower law along embeddings of fields.** For embeddings of fields `f : K → L` and
-`g : L → E` over a field `F`, `[E : (g ∘ f)(K)] = [L : f(K)] · [E : g(L)]`, where `[E : M]` is
-`Module.finrank` (and is `0` when the extension is infinite). -/
-private theorem finrank_fieldRange_comp (f : K →ₐ[F] L) (g : L →ₐ[F] E) :
-    Module.finrank (g.comp f).fieldRange E =
-      Module.finrank f.fieldRange L * Module.finrank g.fieldRange E := by
-  rw [finrank_fieldRange_eq_finrank_toAlgebra,
-    finrank_fieldRange_eq_finrank_toAlgebra, finrank_fieldRange_eq_finrank_toAlgebra]
-  let _ : Algebra K L := f.toRingHom.toAlgebra
-  let _ : Algebra L E := g.toRingHom.toAlgebra
-  let _ : Algebra K E := (g.comp f).toRingHom.toAlgebra
-  have : IsScalarTower K L E := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  exact (Module.finrank_mul_finrank K L E).symm
 
 end Tower
 
@@ -123,7 +106,8 @@ theorem degree_comp (ψ : Isogeny W₂ W₃) (φ : Isogeny W₁ W₂) :
   by_cases hψ : ψ = 0
   · rw [hψ, zero_comp, degree_zero, degree_zero, zero_mul]
   rw [degree_of_ne_zero (comp_ne_zero hψ hφ), degree_of_ne_zero hψ, degree_of_ne_zero hφ,
-    pullback_comp hψ hφ, finrank_fieldRange_comp]
+    pullback_comp hψ hφ, finrank_fieldRange_eq_finrankAlong, finrank_fieldRange_eq_finrankAlong,
+    finrank_fieldRange_eq_finrankAlong, AlgebraicCurve.finrankAlong_comp]
 
 end Isogeny
 
