@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Graph.EdmondsKarp
+public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Preflows, valid labelings, push and relabel
@@ -26,9 +28,12 @@ requires nonnegative excess at the sink. The residual graph is the Edmonds–Kar
 graph of the signed difference of the two opposing arc flows. A push realizes the signed
 update by canceling reverse flow first and then adding any remainder to the forward entry.
 This permits simultaneous flow in both directions, unlike the antisymmetric representation
-in Goldberg and Tarjan. Heights are natural numbers, so an empty minimum does not give an
-infinite label; the relabel requires an attaining neighbor. No initialization, scheduling,
-invariant preservation, or complexity claim is made here.
+in Goldberg and Tarjan. Unlike the loopless networks of Cormen et al., §26.1, this dense
+model allows self-loops. A self-loop cancels from net inflow and cannot be an admissible
+push, but a positive residual self-loop contributes its vertex's old height to the relabel
+minimum. Heights are natural numbers, so an empty minimum does not give an infinite label;
+the relabel requires an attaining neighbor. No initialization, scheduling, invariant
+preservation, or complexity claim is made here.
 
 ## References
 
@@ -65,6 +70,9 @@ public section
 `Fin n`, `s` and `t` the terminals, `f` an integer arc matrix, and `h` a natural height function.
 Write `e(u)` for total inflow minus total outflow at `u`, and `r(u,v)` for the integer
 `c(u,v) - f(u,v) + f(v,u)`. Residual arcs are exactly the pairs with `r(u,v) > 0`.
+Self-loops are allowed: a loop at `u` makes no contribution to `e(u)` and is residual exactly
+when `c(u,u) > 0`. It never meets the one-unit height drop for a push, but if residual, it
+offers the old height `h(u)` as a candidate for the relabel minimum.
 The returned tuple contains, in order:
 
 * The preflow condition: every entry of `f` is between zero and capacity, and `e(u) ≥ 0` for
@@ -112,6 +120,46 @@ theorem preflow_iff {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n} {h 
       ∀ u, u ≠ s → (∑ v, f u v) ≤ ∑ v, f v u := by
   simp only [rules, excess, sub_nonneg]
 
+open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow) in
+/-- **Conserved preflows and feasible flows.** Let `c` be a natural capacity matrix, `f` an
+integer arc matrix, and `s ≠ t` distinct terminals on `Fin n`. For any natural height function
+`h`, `f` is a preflow and its inflow equals its outflow at each nonterminal vertex if and only
+if the entrywise real casts of `c` and `f` give a feasible `s`–`t` flow whose sink inflow is
+at least its sink outflow (equivalently, the integer sink excess is nonnegative). No validity
+condition on `h` or restriction on the capacity diagonal is needed. -/
+theorem preflow_conserved_iff_feasible {c : Fin n → Fin n → ℕ} {s t : Fin n} {f : Flow n}
+    {h : Fin n → ℕ} (hst : s ≠ t) :
+    ((rules c s t f h).1 ∧ ∀ v, v ≠ s → v ≠ t → (∑ u, f u v) = ∑ u, f v u) ↔
+      IsFeasibleFlow (fun u v => (c u v : ℝ)) s t (fun u v => (f u v : ℝ)) ∧
+        (∑ u, f t u) ≤ ∑ u, f u t := by
+  rw [preflow_iff]
+  constructor
+  · rintro ⟨⟨hb, he⟩, hc⟩
+    refine ⟨⟨fun u v => ?_, fun u v => ?_, fun v hs ht => ?_⟩, he t hst.symm⟩
+    · change (0 : ℝ) ≤ (f u v : ℝ)
+      exact_mod_cast (hb u v).1
+    · change (f u v : ℝ) ≤ (c u v : ℝ)
+      exact_mod_cast (hb u v).2
+    · change (∑ u, (f u v : ℝ)) = ∑ u, (f v u : ℝ)
+      rw [← Int.cast_sum, ← Int.cast_sum, hc v hs ht]
+  · rintro ⟨⟨hn, hb, hc⟩, he⟩
+    have hcons (v : Fin n) (hs : v ≠ s) (ht : v ≠ t) : (∑ u, f u v) = ∑ u, f v u := by
+      have hv := hc v hs ht
+      change (∑ u, (f u v : ℝ)) = ∑ u, (f v u : ℝ) at hv
+      rw [← Int.cast_sum, ← Int.cast_sum] at hv
+      exact_mod_cast hv
+    refine ⟨⟨fun u v => ⟨?_, ?_⟩, fun v hs => ?_⟩, hcons⟩
+    · have hv := hn u v
+      change (0 : ℝ) ≤ (f u v : ℝ) at hv
+      exact_mod_cast hv
+    · have hv := hb u v
+      change (f u v : ℝ) ≤ (c u v : ℝ) at hv
+      exact_mod_cast hv
+    · by_cases ht : v = t
+      · subst v
+        exact he
+      · exact (hcons v hs ht).ge
+
 /-- **Valid-labeling criterion.** For natural capacities `c` and an arbitrary integer arc
 matrix `f` on `Fin n`, the labeling component holds exactly when the natural heights are
 `n` at `s`, zero at `t`, and satisfy `h(u) ≤ h(v) + 1` whenever unused forward capacity plus
@@ -152,8 +200,8 @@ heights `h` on `Fin n`, a relabel at `u` is legal exactly when `f` is a preflow,
 `u` is active, and there is no residual arc from `u` that drops by one in height. All heights
 other than `u` are unchanged, and the new height at `u` is one more than the old height of
 an attaining neighbor whose height is no greater than that of any outgoing residual neighbor.
-In particular, an empty outgoing residual neighborhood admits no relabel. The move does not
-change the flow. -/
+In particular, a positive residual loop at `u` includes the old height `h u` in that comparison,
+and an empty outgoing residual neighborhood admits no relabel. The move does not change the flow. -/
 theorem relabel_iff {c : Fin n → Fin n → ℕ} {s t u : Fin n} {f : Flow n}
     {h k : Fin n → ℕ} :
     Sum.inr (u, k) ∈ (rules c s t f h).2.2.2 ↔
