@@ -12,7 +12,12 @@ public import Mathlib.Data.Nat.Choose.Sum
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 
-/-! # Catalan identity for Fibonacci-type generalized Fibonacci polynomials -/
+/-!
+# Catalan identity for Fibonacci-type generalized Fibonacci polynomials
+
+The proof adapts the real-part argument in `MathlibExt.NumberTheory.Recurrences.GFPLucasCatalan`
+to the imaginary part.
+-/
 
 namespace MetaMathlibExt
 
