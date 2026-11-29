@@ -103,8 +103,11 @@ def curvatureIntegralBoundedByA : Prop :=
         ∫⁻ ν in Ioi (0 : ℝ), ENNReal.ofReal (curvature x s ν / ν) ≤ ENNReal.ofReal K
 
 /-- Second, more specific question (the conjecture of the report): there is an absolute constant
-`C` with `F(∞, 0) ≤ C · n^{3.5} · log(χ̄*_A + n)` for every linear program satisfying the standing
-assumptions, i.e. `F(∞, 0) = O(n^{3.5} log(χ̄*_A + n))`. -/
+`C > 0` such that for all `A ∈ ℝ^{m×n}`, `b`, `c` satisfying the standing assumptions
+(`rank A = m`, strictly feasible primal and dual), with `(x(ν), y(ν), s(ν))` the central path of
+`min cᵀx`, `Ax = b`, `x ≥ 0`, `κ(ν) = ‖ν ẋ(ν) ∘ ṡ(ν)‖₂^{1/2}` its curvature,
+`F(∞, 0) = ∫₀^∞ κ(ν)/ν dν` and `χ̄*_A`, we have `F(∞, 0) ≤ C n^{3.5} log(χ̄*_A + n)`, i.e.
+`F(∞, 0) = O(n^{3.5} log(χ̄*_A + n))`. -/
 def curvatureIntegralBigO : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
     StandingAssumptions A b c → ∀ (x s : ℝ → Fin n → ℝ) (y : ℝ → Fin m → ℝ),
