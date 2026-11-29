@@ -16,3 +16,5 @@ Newtonian dynamics of particles and lumped systems: kinetic energy, power and th
 
 - [Stationary covariance of a randomly forced mass–spring–damper](stationary-covariance-of-a-randomly-forced-mass-spring-damper.md)
 - [Numerical integration of oscillators](numerical-integration-of-oscillators/README.md)
+- [Fermi–Pasta–Ulam–Tsingou chains](fermi-pasta-ulam-tsingou-chains/README.md)
+- [Noether symmetries and conservation laws](noether-symmetries-and-conservation/README.md)

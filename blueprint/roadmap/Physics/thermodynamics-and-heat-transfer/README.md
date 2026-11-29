@@ -13,3 +13,5 @@ Thermodynamic states and balances of engineering systems, power and refrigeratio
 - [Thermal resistance of layers and films in series](thermal-resistance-of-layers-and-films-in-series/README.md)
 
 - [Coupled heat and moisture transport](coupled-heat-and-moisture-transport/README.md)
+- [Boltzmann equation and the H-theorem](boltzmann-equation-and-the-h-theorem/README.md)
+- [Foundations of statistical mechanics](foundations-of-statistical-mechanics/README.md)
