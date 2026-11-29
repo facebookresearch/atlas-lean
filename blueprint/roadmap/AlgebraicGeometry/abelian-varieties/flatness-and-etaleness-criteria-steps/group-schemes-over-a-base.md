@@ -8,10 +8,6 @@ compatible with the multiplications. A group scheme is smooth, flat or separated
 morphism to $S$ is, and of finite type over a field $k$ when $S = \operatorname{Spec} k$ and its
 structure morphism is of finite type.
 
-In Lean, a group scheme over $S$ is a group object `CategoryTheory.GrpObj` in the category
-`CategoryTheory.Over S` of schemes over $S$, with its cartesian monoidal structure given by fibre
-products over $S$.
-
 ## Sources
 
 - The Stacks project, <https://stacks.math.columbia.edu>: Groupoid Schemes, Section 39.4

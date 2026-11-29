@@ -13,6 +13,8 @@ smooth $G$ of dimension $d$, $T_e G$ has dimension $d$.
 ## Depends on
 
 - [Group schemes over a base](group-schemes-over-a-base.md), for the identity of $G$
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+  for the dimension of $T_e G$ when $G$ is smooth
 
 ## Sources
 

@@ -13,6 +13,8 @@ $df_e \colon \operatorname{Lie}(G) \to \operatorname{Lie}(H)$ at the identity is
   differential
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
   étaleness
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+  for smooth group schemes
 
 ## Proof depends on
 
