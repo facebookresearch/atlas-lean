@@ -56,9 +56,9 @@ public import Mathlib.Topology.GDelta.Basic
 # A supercongruence for the factorial ratio `(30n)! n! / ((15n)! (10n)! (6n)!)`
 
 [A211417](https://oeis.org/A211417) is the integral factorial ratio
-`a n = (30n)! n! / ((15n)! (10n)! (6n)!)`. Peter Bala conjectured (Jan 24 2020)
-the supercongruence `a (p ^ k) ≡ a (p ^ (k - 1)) [MOD p ^ (3 k)]` for every prime
-`p ≥ 5` and every `k ≥ 1`. This file proves it.
+`a n = (30n)! n! / ((15n)! (10n)! (6n)!)`. Peter Bala stated (Jan 24 2020), with a
+proof hint, the supercongruence `a (p ^ k) ≡ a (p ^ (k - 1)) [MOD p ^ (3 k)]` for every
+prime `p ≥ 5` and every `k ≥ 1`. This file proves it.
 
 The proof follows Bala's sketch: write `a n * C(6n, n) = C(30n, 15n) * C(15n, 10n)`,
 apply the Jacobsthal–Wolstenholme prime-power supercongruence to each binomial
@@ -927,8 +927,8 @@ private lemma prime_not_dvd_choose_six (p k : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p
 
 /--
 **Bala's supercongruence for A211417.** For every prime `p ≥ 5` and every `k ≥ 1`,
-`a (p ^ k) ≡ a (p ^ (k - 1))` modulo `p ^ (3 k)`. Conjectured by Peter Bala
-(Jan 24 2020) in [A211417](https://oeis.org/A211417).
+`a (p ^ k) ≡ a (p ^ (k - 1))` modulo `p ^ (3 k)`. Stated by Peter Bala, with a proof
+hint, in [A211417](https://oeis.org/A211417) (Jan 24 2020).
 
 Statement copied verbatim from `FormalConjectures/OEIS/211417.lean`
 (`OeisA211417.supercongruence`).

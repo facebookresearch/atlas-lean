@@ -196,9 +196,7 @@ def combineFirst {n d : ℕ} (m : ℕ) (hm : m ≤ n)
 
 /-- For $m \le n$ and an arbitrary vector `ψ` (zero included), the partial trace of
 $\psi\psi^*$ over the last $n - m$ parties: the entry at `(x, y)` is
-$\sum_z \psi(x, z) \overline{\psi(y, z)}$, where `(x, z)` is `combineFirst m hm x z`. It is a
-density matrix (positive semidefinite of trace $1$) exactly when `ψ` is normalized; in
-general its trace is $\lVert\psi\rVert^2$. -/
+$\sum_z \psi(x, z) \overline{\psi(y, z)}$, where `(x, z)` is `combineFirst m hm x z`. -/
 noncomputable def reducedDensityFirst {n d : ℕ} (m : ℕ) (hm : m ≤ n) (ψ : StateVector n d) :
     Matrix (Config m d) (Config m d) ℂ :=
   fun x y =>

@@ -181,7 +181,8 @@ theorem listSort_small_correct
 /-- Forward mode composes initialization, the complete scan/collapse theorem,
 and cleanup without adding any premise beyond the signed input, the size bound
 `input.slice.entries.size ≤ PY_LIST_MAX`, and the strict-weak-order contract
-`BoolStrictWeakOrder lt`. -/
+`BoolStrictWeakOrder lt`. Its conclusion is that some result satisfies
+`ListSortCorrectnessPost lt false input result`. -/
 theorem listSort_forward_correct
     (lt : BoolComparator alpha) (horder : BoolStrictWeakOrder lt)
     (input : ListSortInput alpha nu)
@@ -247,7 +248,8 @@ theorem listSort_forward_correct
 /-- Reverse mode uses the actual initial paired-entry reversal, the
 reverse-oriented scan theorem, and the actual final reversal.  It assumes the
 size bound `input.slice.entries.size ≤ PY_LIST_MAX` and the strict-weak-order
-contract `BoolStrictWeakOrder lt`. -/
+contract `BoolStrictWeakOrder lt`. Its conclusion is that some result satisfies
+`ListSortCorrectnessPost lt true input result`. -/
 theorem listSort_reverse_correct
     (lt : BoolComparator alpha) (horder : BoolStrictWeakOrder lt)
     (input : ListSortInput alpha nu)

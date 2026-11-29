@@ -72,7 +72,8 @@ theorem layout
     PendingLayout state scanned :=
   h.1
 
-/-- Every run named by the pending stack is sorted under the value comparator. -/
+/-- Under `PendingRunsCorrect lt input state scanned`, every run named by the pending stack is
+sorted under the value comparator. -/
 theorem runSorted
     {α : Type u} {ν : Type v} {lt : BoolComparator α}
     {input : Array α} {state : MergeState (Occurrence α) ν}
@@ -82,9 +83,9 @@ theorem runSorted
     Sorted (occurrenceComparator lt) (pendingRunOccurrenceKeys state run) :=
   h.2.1 run hrun
 
-/-- The stability component is exactly the shared predicate exported by the
-stability-specification node, instantiated with the absolute-origin consumed
-segment. -/
+/-- Under `PendingRunsCorrect lt input state scanned`, the stability component is exactly
+`StableOccurrencePermutation` (from `Assembly/Order.lean`), instantiated with the
+absolute-origin consumed segment. -/
 theorem stableOccurrencePermutation
     {α : Type u} {ν : Type v} {lt : BoolComparator α}
     {input : Array α} {state : MergeState (Occurrence α) ν}
@@ -95,8 +96,8 @@ theorem stableOccurrencePermutation
       (pendingOccurrenceKeys state) :=
   h.2.2
 
-/-- The concatenated pending keys are a permutation of exactly the canonical
-absolute-origin tags for the consumed segment. -/
+/-- Under `PendingRunsCorrect lt input state scanned`, the concatenated pending keys are a
+permutation of exactly the canonical absolute-origin tags for the consumed segment. -/
 theorem pending_perm_canonical
     {α : Type u} {ν : Type v} {lt : BoolComparator α}
     {input : Array α} {state : MergeState (Occurrence α) ν}
@@ -106,8 +107,8 @@ theorem pending_perm_canonical
       (canonicalOccurrenceSegment input state.basekeys scanned) :=
   h.stableOccurrencePermutation.1
 
-/-- Comparator-equivalent pending occurrences retain increasing absolute
-origins in their current concatenated order. -/
+/-- Under `PendingRunsCorrect lt input state scanned`, comparator-equivalent pending
+occurrences retain increasing absolute origins in their current concatenated order. -/
 theorem pending_stable
     {α : Type u} {ν : Type v} {lt : BoolComparator α}
     {input : Array α} {state : MergeState (Occurrence α) ν}
