@@ -28,14 +28,12 @@ private def heapRoots : Set ↥heapCells := {a | a.val = 0 ∨ a.val = 1}
 private def heap : HeapGraph Nat := ⟨heapCells, heapPointers, heapRoots⟩
 private abbrev Cell := {a // a ∈ heap.cells}
 
-private theorem heap_cells : heap.cells = heapCells :=
-  HeapGraph.mk_cells heapCells heapPointers heapRoots
+-- These local facts reduce only the projections of the heap constructed above.
+private theorem heap_cells : heap.cells = heapCells := rfl
 
-private theorem heap_adj_iff (a b : Cell) : heap.graph.Adj a b ↔ heapEdge a.val b.val :=
-  HeapGraph.mk_adj_iff heapCells heapPointers heapRoots a b
+private theorem heap_adj_iff (a b : Cell) : heap.graph.Adj a b ↔ heapEdge a.val b.val := Iff.rfl
 
-private theorem heap_root_iff (a : Cell) : a ∈ heap.roots ↔ a.val = 0 ∨ a.val = 1 :=
-  HeapGraph.mem_roots_mk_iff heapCells heapPointers heapRoots a
+private theorem heap_root_iff (a : Cell) : a ∈ heap.roots ↔ a.val = 0 ∨ a.val = 1 := Iff.rfl
 
 private local instance : DecidableRel heap.graph.Adj := fun a b =>
   decidable_of_iff (heapEdge a.val b.val) (heap_adj_iff a b).symm
@@ -96,15 +94,13 @@ private def rootlessPointers : Digraph ↥rootlessCells := ⟨fun a b => a.val �
 private def rootless : HeapGraph Nat := ⟨rootlessCells, rootlessPointers, ∅⟩
 private abbrev RootlessCell := {a // a ∈ rootless.cells}
 
-private theorem rootless_cells : rootless.cells = rootlessCells :=
-  HeapGraph.mk_cells rootlessCells rootlessPointers ∅
+private theorem rootless_cells : rootless.cells = rootlessCells := rfl
 
 private local instance : DecidableRel rootless.graph.Adj := fun a b =>
-  decidable_of_iff (a.val ≠ b.val)
-    (HeapGraph.mk_adj_iff rootlessCells rootlessPointers ∅ a b).symm
+  decidable_of_iff (a.val ≠ b.val) (Iff.rfl : rootless.graph.Adj a b ↔ a.val ≠ b.val).symm
 
 private local instance : DecidablePred (· ∈ rootless.roots) := fun a =>
-  decidable_of_iff False ((HeapGraph.mem_roots_mk_iff rootlessCells rootlessPointers ∅ a).symm)
+  decidable_of_iff False (Iff.rfl : a ∈ rootless.roots ↔ False).symm
 
 private def rootlessOrder : List RootlessCell :=
   [⟨0, rootless_cells.symm ▸ (by decide : 0 ∈ rootlessCells)⟩,

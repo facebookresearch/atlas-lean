@@ -213,13 +213,14 @@ private theorem exists_work_nil [DecidableRel H.graph.Adj]
       by rwa [iterate_succ_apply]⟩
 
 /-- **Correctness of the mark phase.** On a fixed finite heap `H` with decidable address
- equality, root membership and pointer edges, let `order` enumerate all allocated cells without
- duplicates. Starting from no marks, mark and schedule all roots. On each removal from the
- worklist, mark and schedule all previously unmarked successors: at the front for a stack
- (`stack = true`), at the back for a queue (`stack = false`). Within `H.cells.card` steps the
- worklist is empty and a cell is marked if and only if a directed walk from some root reaches
- it, including a walk of length zero. See Wilson, *Uniprocessor Garbage Collection Techniques*,
- extended version, §§1 and 2.2. -/
+equality, root membership and pointer edges, let `order` enumerate all allocated cells without
+duplicates. Starting from no marks, mark all roots and schedule them in the order of `order`.
+On each removal from the worklist, mark all previously unmarked successors and schedule them
+in the order of `order`, at the front for a stack (`stack = true`) or at the back for a queue
+(`stack = false`). For every such enumeration the worklist is empty within `H.cells.card` steps,
+and a cell is then marked if and only if a directed walk from some root reaches it, including a
+walk of length zero. See Wilson, *Uniprocessor Garbage Collection Techniques*, extended version,
+§§1 and 2.2. -/
 theorem mark_phase_correct [DecidablePred (· ∈ H.roots)] [DecidableRel H.graph.Adj]
     (order : List Cell) (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool) :
     ∃ k ≤ H.cells.card,
