@@ -35,6 +35,8 @@ open scoped TensorProduct
 
 namespace LieModule
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 variable (R : Type u) [CommRing R] (L : Type v) [LieRing L] [LieAlgebra R L]
   {M : Type w} [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
   {N : Type w'} [AddCommGroup N] [Module R N] [LieRingModule L N] [LieModule R L N]
@@ -102,11 +104,12 @@ def universalEnvelopingCurryEquiv :
   letI := universalEnvelopingModule R L P
   letI := universalEnvelopingModule R L M
   letI := universalEnvelopingModule R L (N →ₗ[R] P)
-  exact (LieModuleHom.universalEnvelopingHomEquiv
-    (R := R) (L := L) (M := M ⊗[R] N) (N := P)).symm.trans
-      ((TensorProduct.LieModule.liftLie (R := R) (L := L) (M := M) (N := N) (P := P)).symm
-        .toEquiv.trans (LieModuleHom.universalEnvelopingHomEquiv
-          (R := R) (L := L) (M := M) (N := N →ₗ[R] P)))
+  let curry : (M ⊗[R] N →ₗ⁅R,L⁆ P) ≃ (M →ₗ⁅R,L⁆ N →ₗ[R] P) :=
+    (TensorProduct.LieModule.liftLie R L M N P).symm.toEquiv
+  exact ((LieModuleHom.universalEnvelopingHomEquiv
+    (R := R) (L := L) (M := M ⊗[R] N) (N := P)).symm.trans curry).trans
+      (LieModuleHom.universalEnvelopingHomEquiv
+        (R := R) (L := L) (M := M) (N := N →ₗ[R] P))
 
 /-- Curried enveloping maps retain their value on every pure tensor. -/
 theorem universalEnvelopingCurryEquiv_apply :
@@ -116,12 +119,16 @@ theorem universalEnvelopingCurryEquiv_apply :
     letI := universalEnvelopingModule R L (N →ₗ[R] P)
     ∀ (f : M ⊗[R] N →ₗ[UniversalEnvelopingAlgebra R L] P) (m : M) (n : N),
       universalEnvelopingCurryEquiv R L f m n = f (m ⊗ₜ[R] n) := by
-  letI := universalEnvelopingModule R L (M ⊗[R] N)
-  letI := universalEnvelopingModule R L P
-  letI := universalEnvelopingModule R L M
-  letI := universalEnvelopingModule R L (N →ₗ[R] P)
   intro f m n
-  rfl
+  let fLie : M ⊗[R] N →ₗ⁅R,L⁆ P :=
+    LieModuleHom.ofUniversalEnvelopingLinearMap (R := R) (L := L) f
+  let e := TensorProduct.LieModule.liftLie R L M N P
+  change (e.symm fLie) m n = f (m ⊗ₜ[R] n)
+  have h := LieModuleHom.congr_fun (e.apply_symm_apply fLie) (m ⊗ₜ[R] n)
+  change TensorProduct.LieModule.liftLie R L M N P (e.symm fLie) (m ⊗ₜ[R] n) =
+    fLie (m ⊗ₜ[R] n) at h
+  rw [TensorProduct.LieModule.liftLie_apply] at h
+  exact h
 
 end Currying
 
@@ -130,18 +137,6 @@ section CoefficientMaps
 variable {M' : Type w''} [AddCommGroup M'] [Module R M'] [LieRingModule L M'] [LieModule R L M']
   {N' : Type w3} [AddCommGroup N'] [Module R N'] [LieRingModule L N'] [LieModule R L N']
 
-private def homCoefficientLieMap (f : M' →ₗ⁅R,L⁆ M) (g : N →ₗ⁅R,L⁆ N') :
-    (M →ₗ[R] N) →ₗ⁅R,L⁆ M' →ₗ[R] N' where
-  toLinearMap := (LinearMap.compRight R g.toLinearMap).comp
-    ((LinearMap.llcomp R M' M N).flip f.toLinearMap)
-  map_lie' := by
-    intro x h
-    apply LinearMap.ext
-    intro m
-    change g.toLinearMap (⁅x, h⁆ (f m)) = ⁅x, g.toLinearMap.comp (h.comp f.toLinearMap)⁆ m
-    simp only [LieHom.lie_apply, LinearMap.comp_apply, map_sub,
-      LieModuleHom.coe_toLinearMap, LieModuleHom.map_lie]
-
 /-- Actual coefficient Lie maps give an enveloping-linear contravariant/covariant Hom map. -/
 def universalEnvelopingHomMap (f : M' →ₗ⁅R,L⁆ M) (g : N →ₗ⁅R,L⁆ N') :
     letI := universalEnvelopingModule R L (M →ₗ[R] N)
@@ -149,7 +144,17 @@ def universalEnvelopingHomMap (f : M' →ₗ⁅R,L⁆ M) (g : N →ₗ⁅R,L⁆ 
     (M →ₗ[R] N) →ₗ[UniversalEnvelopingAlgebra R L] M' →ₗ[R] N' := by
   letI := universalEnvelopingModule R L (M →ₗ[R] N)
   letI := universalEnvelopingModule R L (M' →ₗ[R] N')
-  exact LieModuleHom.toUniversalEnvelopingLinearMap (homCoefficientLieMap R L f g)
+  let e : (M →ₗ[R] N) →ₗ⁅R,L⁆ M' →ₗ[R] N' :=
+    { toLinearMap := (LinearMap.compRight R g.toLinearMap).comp
+        ((LinearMap.llcomp R M' M N).flip f.toLinearMap)
+      map_lie' := by
+        intro x h
+        apply LinearMap.ext
+        intro m
+        change g.toLinearMap (⁅x, h⁆ (f m)) = ⁅x, g.toLinearMap.comp (h.comp f.toLinearMap)⁆ m
+        simp only [LieHom.lie_apply, LinearMap.comp_apply, map_sub,
+          LieModuleHom.coe_toLinearMap, LieModuleHom.map_lie] }
+  exact LieModuleHom.toUniversalEnvelopingLinearMap e
 
 /-- Hom coefficient transport is actual precomposition followed by postcomposition. -/
 theorem universalEnvelopingHomMap_apply (f : M' →ₗ⁅R,L⁆ M) (g : N →ₗ⁅R,L⁆ N')
