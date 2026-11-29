@@ -35,6 +35,8 @@ set_option autoImplicit false
 #check @Equiv.Perm.normal_subgroupOf_sup_zpowers
 #check @Equiv.Perm.index_subgroupOf_sup_zpowers
 #check @Equiv.Perm.exists_mulEquiv_generalizedDihedralGroup
+#check @MulAction.commutingHom_properties
+#check @Equiv.Perm.sup_zpowers_properties
 
 /-- The regular action of `ℤ/3ℤ` on itself commutes with itself, so `g ↦ c_g` is injective. -/
 example : Function.Injective
@@ -65,3 +67,16 @@ example :
       SemidirectProduct.inr (Multiplicative.ofAdd 1)
     t * SemidirectProduct.inl a * t⁻¹ = SemidirectProduct.inl a⁻¹ ∧ a ≠ a⁻¹ := by
   decide
+
+/-- For the regular action of `ℤ/3ℤ` on itself, `g ↦ c_g` is bijective (step (a), item 4). -/
+example : Function.Bijective
+    (MulAction.commutingHom (Multiplicative (ZMod 3)) (Multiplicative (ZMod 3))
+      (Multiplicative (ZMod 3))) :=
+  (MulAction.commutingHom_properties _ _ _).2.2.2 inferInstance inferInstance
+
+/-- Inversion on `ℤ/3ℤ` inverts the regular action (step (b), item 1). -/
+example {g : Equiv.Perm (Multiplicative (ZMod 3))}
+    (hg : g ∈ (MulAction.toPermHom (Multiplicative (ZMod 3)) (Multiplicative (ZMod 3))).range) :
+    Equiv.inv _ * g * (Equiv.inv _)⁻¹ = g⁻¹ :=
+  (Equiv.Perm.sup_zpowers_properties le_rfl (fun c s => by simp [mul_comm])
+    (by ext x; simp [sq])).1 g hg
