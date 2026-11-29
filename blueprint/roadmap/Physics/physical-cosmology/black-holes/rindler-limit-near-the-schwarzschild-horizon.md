@@ -1,0 +1,44 @@
+# Rindler limit near the Schwarzschild horizon
+
+Measured by proper radial distance $\rho$ from the horizon, the time–radius part of the Schwarzschild metric is $-(\rho/4M)^2 dt^2 + d\rho^2$ up to relative corrections of order $\rho^2/M^2$. Near the horizon a black hole looks like a Rindler wedge whose boost time is $t/(4M)$.
+
+Use [the Schwarzschild metric](schwarzschild-metric.md) of mass $M > 0$ in geometric units. For $r > 2M$ let
+
+$$
+\rho(r) = \int_{2M}^{r} \Big(1 - \frac{2M}{s}\Big)^{-1/2} ds = \sqrt{r(r - 2M)} + 2M \ln\frac{\sqrt{r} + \sqrt{r - 2M}}{\sqrt{2M}} ,
+$$
+
+the proper distance from the horizon along a radial line of constant $t$.
+
+1. $\rho$ is an increasing $C^\infty$ bijection from $(2M, \infty)$ onto $(0, \infty)$, and $r - 2M = \rho^2/(8M) + O(\rho^4/M^3)$ as $\rho \to 0$.
+2. As $\rho \to 0$, $1 - 2M/r = (\rho/4M)^2 \big(1 + O(\rho^2/M^2)\big)$.
+3. In the coordinates $(\omega, \rho, \theta, \varphi)$ with $\omega = t/(4M)$ the metric is
+
+$$
+g = -\rho^2 \big(1 + O(\rho^2/M^2)\big)\, d\omega^2 + d\rho^2 + \big(4M^2 + O(\rho^2)\big)\, d\Omega^2 ,
+$$
+
+so on a region $\rho \le \rho_0 \ll M$ and over a patch of the sphere of size $\ll M$ it agrees with the [Rindler metric](../../classical-mechanics/relativistic-mechanics/rindler-coordinates-of-uniform-acceleration.md) $-\rho^2 d\eta^2 + d\rho^2 + dy^2 + dz^2$ (with $c = 1$) up to small relative errors.
+
+4. A static observer at fixed $\rho$ has proper acceleration $\rho^{-1}(1 + O(\rho^2/M^2))$, and the surface gravity of the horizon, the limit of that acceleration times the redshift factor $\sqrt{1 - 2M/r}$, is $\kappa = 1/(4M)$.
+
+In SI units $\kappa = c^4/(4GM)$ as an acceleration, and $\omega = c^3 t/(4GM)$.
+
+## Depends on
+
+- [Schwarzschild metric](schwarzschild-metric.md): the metric being approximated
+- [Rindler coordinates of a uniformly accelerated frame](../../classical-mechanics/relativistic-mechanics/rindler-coordinates-of-uniform-acceleration.md): the limiting form of the metric
+
+## Proof depends on
+
+- [Schwarzschild metric](schwarzschild-metric.md): the metric components used in the expansions
+
+## Expansion
+
+Part 1: the integrand is positive and behaves like $\sqrt{2M/(s - 2M)}$ near $s = 2M$, so $\rho \approx 2\sqrt{2M(r - 2M)}$; differentiating the closed form recovers the integrand. Part 2 follows from $1 - 2M/r = (r - 2M)/r$ and part 1. Part 3 rewrites $dr = \sqrt{1 - 2M/r}\, d\rho$ and substitutes. Part 4: the acceleration of the static worldline is $|\nabla \ln \sqrt{-g_{tt}}| = (M/r^2)(1 - 2M/r)^{-1/2}$, and multiplying by $\sqrt{1 - 2M/r}$ gives $M/r^2 \to 1/(4M)$. The identification $\eta = \kappa t$ gives the regular Euclidean period of [Euclidean regularity at a non-extremal horizon](euclidean-regularity-at-a-nonextremal-horizon.md).
+
+## Sources
+
+- W. Rindler, "Kruskal Space and the Uniformly Accelerated Frame", *American Journal of Physics* 34 (1966), 1174–1178. [doi:10.1119/1.1972547](https://doi.org/10.1119/1.1972547)
+- L. Susskind and A. Cabannes, *General Relativity: The Theoretical Minimum*, Basic Books, New York, 2023, ISBN 978-1-5416-0177-2, Lecture 7 (falling into a black hole; the near-horizon region). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
+- L. Susskind, The Theoretical Minimum, General Relativity (Fall 2012), lecture 7, "Falling in to a black hole". [lecture page](https://theoreticalminimum.com/courses/general-relativity/2012/fall/lecture-7)

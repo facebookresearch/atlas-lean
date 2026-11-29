@@ -67,3 +67,4 @@
 - [The resonant response meets its envelope at the envelope-touch times](abs-resonant-response-resonance-envelope.md)
 - [For ω₀ > 0, the envelope-touch times tend to infinity](tendsto-resonance-envelope-time.md)
 - [For m, ω₀ > 0 and F ≠ 0, the resonant amplitude grows without bound](tendsto-abs-resonant-response-resonance.md)
+- [Absorbed power and half-power width of a driven damped oscillator](half-power-width-of-a-driven-oscillator.md)

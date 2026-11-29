@@ -9,3 +9,4 @@
 
 - [Gradient (GM/‖x‖³) x of the point-mass potential off the origin](has-gradient-at-point-mass-potential.md)
 - [For G, M > 0 the point-mass acceleration −∇Φ points inward](point-mass-gradient-inward.md)
+- [Newton's shell theorem](shell-theorem.md)

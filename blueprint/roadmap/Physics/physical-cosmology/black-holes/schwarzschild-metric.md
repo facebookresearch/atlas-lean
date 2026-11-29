@@ -1,0 +1,37 @@
+# Schwarzschild metric
+
+The Schwarzschild metric of mass $M > 0$ is the static, spherically symmetric vacuum solution of Einstein's equations outside a spherical mass. In geometric units it is $-(1 - 2M/r)\,dt^2 + (1 - 2M/r)^{-1} dr^2 + r^2 d\Omega^2$, with horizon radius $r_s = 2GM/c^2$.
+
+Work in geometric units $G = c = 1$ and fix $M > 0$. The *Schwarzschild exterior* is the manifold $\mathbb{R}_t \times (2M, \infty)_r \times S^2$ with the Lorentzian metric
+
+$$
+g = -\Big(1 - \frac{2M}{r}\Big) dt^2 + \Big(1 - \frac{2M}{r}\Big)^{-1} dr^2 + r^2 \big(d\theta^2 + \sin^2\theta\, d\varphi^2\big) .
+$$
+
+The same formula on $\mathbb{R}_t \times (0, 2M)_r \times S^2$ defines the interior region, where $r$ is a time coordinate.
+
+1. $g$ is Ricci-flat on both regions: $\mathrm{Ric}(g) = 0$.
+2. The Kretschmann scalar is $R_{abcd} R^{abcd} = 48 M^2 / r^6$; it stays bounded as $r \to 2M$ and is unbounded as $r \to 0$.
+3. $\partial_t$ is a Killing field, timelike for $r > 2M$, and the rotations of $S^2$ act by isometries.
+4. The area of the sphere $\{t = t_0, r = r_0\}$ is $4\pi r_0^2$, and as $r_0 \downarrow 2M$ it tends to the *horizon area* $A = 16\pi M^2$.
+5. For large $r$, $g_{tt} = -(1 + 2\Phi)$ with $\Phi = -M/r$, the Newtonian potential of a point mass $M$.
+
+In SI units $2M$ stands for $r_s = 2GM/c^2$ and $A = 16\pi G^2 M^2 / c^4$. The coordinate singularity at $r = 2M$ is removed by [Kruskal–Szekeres coordinates](kruskal-szekeres-coordinates.md); the curvature singularity at $r = 0$ is not.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+Parts 1 and 2 are curvature computations for a diagonal metric $-e^{2a(r)}dt^2 + e^{2b(r)}dr^2 + r^2 d\Omega^2$, with $e^{2a} = e^{-2b} = 1 - 2M/r$; a good expansion first states the Christoffel symbols and Ricci components of that ansatz as a page, then specializes. Parts 3 to 5 are immediate. Birkhoff's theorem, that every spherically symmetric vacuum metric is locally isometric to this one, is a separate result and is not part of this page. The pages of this folder use this metric as their common model.
+
+## Sources
+
+- C. G. Darwin, "The gravity field of a particle", *Proceedings of the Royal Society of London A* 249 (1959), 180–194. [doi:10.1098/rspa.1959.0015](https://doi.org/10.1098/rspa.1959.0015)
+- L. Susskind and A. Cabannes, *General Relativity: The Theoretical Minimum*, Basic Books, New York, 2023, ISBN 978-1-5416-0177-2, Lecture 5 (metric for a gravitational field) and Lecture 6 (black holes). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
+- L. Susskind, The Theoretical Minimum, General Relativity (Fall 2012), lecture 5, "Metric for a gravitational field". [lecture page](https://theoreticalminimum.com/courses/general-relativity/2012/fall/lecture-5)

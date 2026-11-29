@@ -1,0 +1,26 @@
+# Fraunhofer diffraction by a single slit
+
+A slit of width $a$ illuminated normally by light of wavelength $\lambda$ has far-field intensity proportional to $\sin^2\beta/\beta^2$ with $\beta = \pi a\sin\theta/\lambda$; this is the limit of $N$ coherent sources filling the slit, and its first zeros are at $\sin\theta = \pm\lambda/a$.
+
+Let $a,\lambda>0$ and $\beta = \pi a\sin\theta/\lambda$. The normalised continuum amplitude is
+
+$$\frac1a\int_{-a/2}^{a/2}e^{2\pi iy\sin\theta/\lambda}\,dy = \frac{\sin\beta}{\beta}\quad(\beta\ne0),$$
+
+and $1$ at $\beta = 0$. With $N$ coherent unit sources spaced $a/N$ across the slit, the phase step is $\varphi_N = 2\beta/N$ and the [$N$-source intensity](intensity-of-n-equally-spaced-coherent-sources.md) satisfies $I_N(\varphi_N)/N^2 = \sin^2\beta/(N^2\sin^2(\beta/N))\to\sin^2\beta/\beta^2$ as $N\to\infty$, for every $\beta\notin\pi N\mathbb Z$ eventually. The intensity vanishes exactly at $\beta\in\pi\mathbb Z\setminus\{0\}$, so the central maximum has angular half-width given by $\sin\theta = \lambda/a$; this sets the diffraction limit of resolution for an aperture of width $a$.
+
+## Depends on
+
+- [Intensity of N equally phased coherent sources](intensity-of-n-equally-spaced-coherent-sources.md)
+
+## Proof depends on
+
+- [Intensity of N equally phased coherent sources](intensity-of-n-equally-spaced-coherent-sources.md)
+
+## Expansion
+
+The integral is elementary. The limit uses $N\sin(\beta/N)\to\beta$. The zeros of $\sin\beta/\beta$ are the nonzero multiples of $\pi$. Half-width is measured from the centre to the first zero, as in the Rayleigh criterion.
+
+## Sources
+
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 30-1 and 30-6: [Chapter 30](https://www.feynmanlectures.caltech.edu/I_30.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 27-7: [Chapter 27](https://www.feynmanlectures.caltech.edu/I_27.html).

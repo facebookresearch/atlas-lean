@@ -1,0 +1,25 @@
+# Mean free path of hard-sphere molecules
+
+For a dilute gas of hard spheres of diameter $d$ at number density $n$, the collision cross-section is $\sigma = \pi d^2$, the mean collision rate per molecule is $\sqrt2\,n\sigma\bar v$ and the mean free path is $\ell = 1/(\sqrt2\,n\sigma)$, where $\bar v$ is the Maxwell–Boltzmann mean speed.
+
+**Definitions.** For $d,n>0$ set $\sigma = \pi d^2$. A test particle moving at speed $w$ through fixed targets placed independently and uniformly at density $n$ travels a free distance that is exponential with survival probability $e^{-n\sigma x}$ and mean $1/(n\sigma)$. In a gas in Maxwell–Boltzmann equilibrium at temperature $T$ with molecular mass $m$, the mean relative speed of two molecules is $\sqrt2\,\bar v$ with $\bar v = \sqrt{8k_BT/(\pi m)}$ the [mean speed](../../../Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/mean-speed.md); the collision rate per molecule is $\nu = \sqrt2\,n\sigma\bar v$, the mean free time $\tau = 1/\nu$ and the mean free path
+
+$$\ell = \frac{\bar v}{\nu} = \frac{1}{\sqrt2\,n\sigma}.$$
+
+The elementary estimate $\ell\approx1/(n\sigma)$ ignores the motion of the targets and differs by the factor $\sqrt2$.
+
+## Depends on
+
+- [Mean speed of the Maxwell–Boltzmann distribution](../../../Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/mean-speed.md)
+
+## Proof depends on
+
+- [Mean speed of the Maxwell–Boltzmann distribution](../../../Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/mean-speed.md)
+
+## Expansion
+
+Survival over $[x,x+dx]$ has probability $1-n\sigma\,dx$, giving the exponential law. The relative velocity of two independent Maxwellian velocities is Maxwellian with the reduced mass $m/2$, so its mean speed is $\sqrt2\,\bar v$. Dilute means $nd^3\ll1$, so that collisions are binary and $\ell\gg d$.
+
+## Sources
+
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 43-1 and 43-2: [Chapter 43](https://www.feynmanlectures.caltech.edu/I_43.html).
