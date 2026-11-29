@@ -149,7 +149,6 @@ theorem forgetCoindEvaluate_apply (A : DiscreteAbelianAction.{u, max u w} G)
     (forgetCoindEvaluate.{u, w} G A M f).hom a =
       coindFunction.{u, w} (trivialObject.{u, max u w} G M) (homToAdd.{u, max u w} f a) 1 := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -171,7 +170,6 @@ theorem forgetCoindEquivariantValue (A : DiscreteAbelianAction.{u, max u w} G)
         ((g⁻¹)⁻¹ * 1))
   exact h.trans (hc.trans (ht.trans (by rw [inv_inv, mul_one])))
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -187,7 +185,6 @@ theorem coindHom_ext (A B : DiscreteAbelianAction.{u, max u w} G)
   intro a
   exact coindFunction_ext.{u, w} G B (he a)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -200,7 +197,6 @@ theorem forgetCoindEvaluate_transpose (A : DiscreteAbelianAction.{u, max u w} G)
   intro a
   rw [forgetCoindEvaluate_apply.{u, w}, forgetCoindTranspose_apply.{u, w}, inv_one, one_smul]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -260,7 +256,6 @@ theorem forgetCoindAdjunction_counit_apply (M : AddCommGrpCat.{max u w})
     (forgetCoindAdjunction.{u, w} G).counit.app M f =
       coindFunction.{u, w} (trivialObject.{u, max u w} G M) f 1 := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -324,7 +319,6 @@ def coindUntwistInverseAddHom (A : DiscreteAbelianAction.{u, max u w} G) :
     change (g⁻¹ • (f g + h g) : underlying A) = _
     exact smul_add g⁻¹ _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -334,9 +328,8 @@ def coindUntwistHom (A : DiscreteAbelianAction.{u, max u w} G) :
     coind.{u, w}.obj (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)) ⟶
         coind.{u, w}.obj A := by
   let Z := trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)
-  let h : underlying (coind.{u, w}.obj Z) →+ underlying (coind.{u, w}.obj A) := by
-    change C(G, underlying Z) →+ C(G, underlying A)
-    exact coindUntwistAddHom.{u, w} G A
+  let h : underlying (coind.{u, w}.obj Z) →+ underlying (coind.{u, w}.obj A) :=
+    coindUntwistAddHom.{u, w} G A
   exact ofAddHom.{u, max u w} ⟨h, fun a f => by
     apply coindFunction_ext.{u, w} G A
     intro g
@@ -356,7 +349,6 @@ theorem coindUntwistHom_apply (A : DiscreteAbelianAction.{u, max u w} G)
         coindFunction.{u, w} (trivialObject.{u, max u w} G
             ((forget.{u, max u w} G).obj A)) f g) := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -366,9 +358,8 @@ def coindUntwistInv (A : DiscreteAbelianAction.{u, max u w} G) :
     coind.{u, w}.obj A ⟶ coind.{u, w}.obj
         (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)) := by
   let Z := trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)
-  let i : underlying (coind.{u, w}.obj A) →+ underlying (coind.{u, w}.obj Z) := by
-    change C(G, underlying A) →+ C(G, underlying Z)
-    exact coindUntwistInverseAddHom.{u, w} G A
+  let i : underlying (coind.{u, w}.obj A) →+ underlying (coind.{u, w}.obj Z) :=
+    coindUntwistInverseAddHom.{u, w} G A
   exact ofAddHom.{u, max u w} ⟨i, fun a f => by
     apply coindFunction_ext.{u, w} G Z
     intro g
@@ -376,7 +367,6 @@ def coindUntwistInv (A : DiscreteAbelianAction.{u, max u w} G) :
       (a⁻¹ * g)⁻¹ • coindFunction.{u, w} A f (a⁻¹ * g)
     rw [smul_smul, mul_inv_rev, inv_inv]⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -388,7 +378,6 @@ theorem coindUntwistInv_apply (A : DiscreteAbelianAction.{u, max u w} G)
         (show underlying (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)) from
           g⁻¹ • coindFunction.{u, w} A f g) := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -428,7 +417,6 @@ theorem coindUntwistIso_hom_apply (A : DiscreteAbelianAction.{u, max u w} G)
         coindFunction.{u, w} (trivialObject.{u, max u w} G ((forget.{u, max u w} G).obj A)) f g) :=
   coindUntwistHom_apply.{u, w} G A f g
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
@@ -442,7 +430,6 @@ theorem coindUntwistIso_inv_apply (A : DiscreteAbelianAction.{u, max u w} G)
           g⁻¹ • coindFunction.{u, w} A f g) :=
   coindUntwistInv_apply.{u, w} G A f g
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. The
@@ -459,7 +446,6 @@ def coindUntwistNatIso : forget.{u, max u w} G ⋙ forgetCoindFunctor.{u, w} G �
     intro g
     exact (homToAdd_equivariant.{u, max u w} f g _).symm)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let G be a compact totally disconnected topological group in universe u and W=max(u,w) a
 coefficient universe with w independent. Write U for the forgetful functor to abelian groups in
 W, C for diagonal continuous coinduction and C₀(M)=C(trivial M) for left-shift coinduction. For
