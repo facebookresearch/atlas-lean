@@ -51,7 +51,7 @@ noncomputable def naturalComp (A : F →ₛₗ.[tau] G) (B : E →ₛₗ.[sigma]
   refine A.comp (B.domRestrict D) ?_
   intro x
   obtain ⟨y, hy, hyx⟩ := x.property.1
-  rw [LinearPMap.domRestrict_apply (f := B) (S := D) (x := x) (y := y) hyx.symm]
+  rw [LinearPMap.domRestrict_apply (f := B) (x := x) (y := y) hyx.symm]
   exact hy
 
 /-- For partial σ- and τ-semilinear maps over rings and additive groups with composition triple
