@@ -25,7 +25,10 @@ rectangle group is needed.
   equation (3) (pp. 13–14), and Lemma 25 (pp. 16–17).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
 * The proof uses `fixedTilingsEquiv` and `reflection_shift_solutions_even_even` from
-  `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
+  `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`. Its counting argument, which
+  bijects representatives with their complement before applying `fixedTilingsEquiv`, is adapted
+  from the private `fixedTilingCount_shiftedHalfTurn` in
+  `MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven`.
 -/
 
 namespace MetaMathlibExt
