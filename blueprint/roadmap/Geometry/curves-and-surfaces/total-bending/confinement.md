@@ -5,12 +5,14 @@ A long curve in a small ball cannot keep travelling nearly straight. What matter
 ## Expansion
 
 - Let $c:[0,L]\to\mathbb R^n$ be smooth and unit speed in the closed ball of centre $o$ and radius $R>0$. With $T=c'$, differentiation gives $(\langle c-o,T\rangle)'=1+\langle c-o,T'\rangle\ge 1-R\kappa$. Thus $L-R\Phi\le\langle c(L)-o,T(L)\rangle-\langle c(0)-o,T(0)\rangle$.
-- For a regular smooth closed traversal in that ball, position and forward unit tangent agree at the seam, so $\Phi\ge L/R$. This dimension-independent inequality is sharp: a great circle on the boundary sphere has equality. Merely returning to the starting point on an interval does not cancel the endpoint term.
+- For a regular smooth closed traversal in that ball, position and forward unit tangent agree at the seam, so $\Phi\ge L/R$. This dimension-independent inequality is sharp for $n\ge2$: a circle of radius $R$ centred at $o$ in a two-plane has equality. Merely returning to the starting point on an interval does not cancel the endpoint term.
 - Every nonconstant closed polygon in the ball satisfies the strict inequality $L<R\Phi$. For successive forward unit edges $u_i$ from vertices $p_i$, summing edge lengths cyclically gives $L=\sum_i\langle p_i-o,u_{i-1}-u_i\rangle$. At a turn $\theta_i$, the direction jump has norm $2\sin(\theta_i/2)\le\theta_i$, strictly less for $\theta_i>0$; a nonconstant closed chain has at least one such turn.
-- Let $K$ be a compact convex plane region with nonempty interior, whose boundary $b$ is traversed once. For a regular smooth closed plane curve $c$ of positive length contained in $K$, the planar DNA comparison reads $\Phi(c)/L(c)\ge 2\pi/L(b)$: the numerator on the boundary side is the unsigned turn of one circuit, with corners counted for a polygon. The inner curve need not bound a convex region or lie strictly inside $K$.
+- Let $K$ be a compact convex plane region with nonempty interior, whose boundary $b$ is traversed once. For any continuous closed plane traversal $c$ in $K$ of finite positive length, the planar DNA comparison reads $\Phi(c)/L(c)\ge 2\pi/L(b)$. Here $\Phi$ counts the seam for polygonal or piecewise regular data and is the polygonal supremum in general. Indeed the polygon case suffices: inscribed polygons stay in $K$, their lengths approach $L(c)$ along suitable samples, and their turns are bounded by $\Phi(c)$. The numerator on the boundary side is the turn of one circuit. The inner curve need not be convex or disjoint from the boundary.
 
 ## Depends on
 
+- [A convex body in the plane](../../convex-geometry/hyperplane-slicing-problem/is-convex-body.md)
+- [Ordered samples and their supremum](polygonal-samples.md)
 - [Smooth pieces, cyclic turns and polygonal angles](joints.md)
 - [Length of a differentiable traversal](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
