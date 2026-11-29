@@ -29,7 +29,7 @@ public import MathlibExt.Probability.MarkovMixing
 public import MathlibExt.Probability.FiniteProbability
 
 import MathlibExt.Analysis.SpecialFunctions.LogSumExp
-import MathlibExt.Probability.DirichletForm.SpectralGap
+import MathlibExt.Probability.DirichletForm.LogSobolevGap
 import Mathlib.Tactic.Ring
 
 /-!
@@ -229,18 +229,6 @@ private noncomputable def skGap (β : ℝ) (J : Disorder n) : ℝ :=
     (fun x => (Real.softmax_pos (fun z => β * energySum J z) x).le)
     (Real.sum_softmax (fun z => β * energySum J z)) (averageUpdate β J)
 
-private lemma weightedVariance_eq (w f : Config n → ℝ) (hw : ∑ x, w x = 1) :
-    DirichletForm.weightedVariance w f = FiniteProbability.variance w f := by
-  rw [DirichletForm.weightedVariance, FiniteProbability.variance_eq_sub hw]
-  simp only [FiniteProbability.expectation_eq_dotProduct, dotProduct]
-  have expandTerm (x y : Config n) : (f x - f y) ^ 2 * (w x * w y) =
-      (w x * (f x * f x)) * w y - 2 * (w x * f x) * (w y * f y) +
-        w x * (w y * (f y * f y)) := by ring
-  simp only [expandTerm, sum_add_distrib, sum_sub_distrib, ← mul_sum, hw, mul_one]
-  simp only [← sum_mul, hw, one_mul]
-  rw [← mul_sum]
-  ring_nf
-
 -- A row has a common conditional mean on its support. Detailed balance then transports
 -- the row's second moment and the product with this mean back to Gibbs expectation.
 private lemma site_variance_eq_form (β : ℝ) (J : Disorder n) (i : Fin n) (f : Config n → ℝ) :
@@ -329,8 +317,10 @@ differences.
 
 At tolerance `ε : ℝ`, take the natural infimum over steps `k` for which every row of `K^k` is
 within `ε` of Gibbs, and the real infimum over `t ≥ 0` for which every row of `exp (t L)` is within
-`ε` of Gibbs, using the respective `sInf ∅` conventions if a cutoff set is empty. The discrete
-and continuous gaps are real infima of the average and sum, respectively, of Gibbs-expected site
+`ε` of Gibbs, using the respective `sInf ∅` conventions if a cutoff set is empty. The discrete gap
+field uses `DirichletForm.spectralGap` for `K`; the continuous gap field is defined as `n` times the
+discrete one. `gaussianSKHeatBath_discreteGap_eq` and `gaussianSKHeatBath_continuousGap_eq`
+identify them with real infima of the average and sum, respectively, of Gibbs-expected site
 conditional variances divided by the Gibbs variance, over real observables of positive variance.
 
 The critical model is `β = 1`. Equivalently one may divide standard Gaussian couplings by `√n`,
@@ -516,6 +506,11 @@ theorem gaussianSKHeatBath_discreteGap_eq (J : Disorder n) :
   congr 1
   ext r
   have hsum : ∑ x, gibbsMass β J x = 1 := Real.sum_softmax _
+  have hvariance (f : Config n → ℝ) :
+      DirichletForm.weightedVariance (gibbsMass β J) f =
+        FiniteProbability.variance (gibbsMass β J) f := by
+    rw [DirichletForm.weightedVariance_eq_sum_sq_sub hsum, FiniteProbability.variance_eq_sub hsum]
+    simp only [FiniteProbability.expectation_eq_dotProduct, dotProduct]
   have hnonneg (f : Config n → ℝ) : 0 ≤ FiniteProbability.variance (gibbsMass β J) f :=
     FiniteProbability.variance_nonneg (fun x => (Real.softmax_pos _ x).le) f
   have hpos (f : Config n → ℝ) : FiniteProbability.variance (gibbsMass β J) f ≠ 0 ↔
@@ -523,8 +518,7 @@ theorem gaussianSKHeatBath_discreteGap_eq (J : Disorder n) :
     ⟨fun h => lt_of_le_of_ne (hnonneg f) (Ne.symm h), ne_of_gt⟩
   change _ ↔ ∃ f : Config n → ℝ, 0 < FiniteProbability.variance (gibbsMass β J) f ∧
     r = (expectedSiteVariance β J f / n) / FiniteProbability.variance (gibbsMass β J) f
-  simp only [Set.mem_image, Set.mem_ofPred_eq, weightedVariance_eq _ _ hsum, hpos,
-    average_form hn β J, eq_comm]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, hvariance, hpos, average_form hn β J, eq_comm]
 
 /-- **Rate-one versus one-step SK gap.** For `0 < n`, the rate-one-per-site gap is `n` times
  the gap of the uniformly averaged site updates. -/

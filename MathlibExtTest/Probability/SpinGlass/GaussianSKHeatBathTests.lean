@@ -50,7 +50,7 @@ example : Var[id; (Two).disorderLaw.map (fun J => J ⟨(0, 1), by decide⟩)] = 
   rw [gaussianSKHeatBath_disorder_map_eval, variance_id_gaussianReal, NNReal.coe_inv]
   norm_num
 
--- A standard Gaussian divided by √4 = 2 has variance 1/4.
+-- Client: the standard-disorder scaling theorem gives a marginal of variance 1/4 at n = 4.
 example : Var[id; (gaussianSKHeatBath 4 (by decide) 1).disorderLaw.map
     (fun J => J ⟨(0, 1), by decide⟩)] = 1 / 4 := by
   let e : {p : Fin 4 × Fin 4 // p.1 < p.2} := ⟨(0, 1), by decide⟩
@@ -69,7 +69,7 @@ example : Var[id; (gaussianSKHeatBath 4 (by decide) 1).disorderLaw.map
   rw [hs]
   norm_num
 
--- Absorbing inverse temperature -2 into a two-spin coupling gives variance (-2)^2/2 = 2.
+-- Client: the temperature-absorption theorem gives variance (-2)^2/2 = 2.
 example : Var[id; ((gaussianSKHeatBath 2 (by decide) (-2)).disorderLaw.map
     (fun J e => -2 * J e)).map (fun J => J ⟨(0, 1), by decide⟩)] = 2 := by
   rw [gaussianSKHeatBath_disorder_map_mul]
@@ -82,6 +82,46 @@ example : Var[id; ((gaussianSKHeatBath 2 (by decide) (-2)).disorderLaw.map
   rw [hm, variance_id_gaussianReal]
   dsimp [v]
   norm_num
+
+-- Independent check: start from the standard marginal, divide by √4 = 2, and compare
+-- the entire resulting marginal with the model's n = 4 marginal.
+example :
+    let e : {p : Fin 4 × Fin 4 // p.1 < p.2} := ⟨(0, 1), by decide⟩
+    let μ := Measure.pi fun _ : {p : Fin 4 × Fin 4 // p.1 < p.2} => gaussianReal 0 1
+    ((μ.map (fun J i => J i / Real.sqrt 4)).map (Function.eval e) = gaussianReal 0 (1 / 4)) ∧
+      (gaussianSKHeatBath 4 (by decide) 1).disorderLaw.map (Function.eval e) =
+        gaussianReal 0 (1 / 4) := by
+  intro e μ
+  have hm : μ.map (Function.eval e) = gaussianReal 0 1 := (measurePreserving_eval _ e).map_eq
+  constructor
+  · rw [Measure.map_map (by fun_prop) (by fun_prop)]
+    change μ.map ((· / Real.sqrt 4) ∘ Function.eval e) = _
+    rw [← Measure.map_map (by fun_prop) (by fun_prop), hm, gaussianReal_map_div_const]
+    have hs : Real.sqrt (4 : ℝ) = 2 := by
+      have := Real.sqrt_sq (show (0 : ℝ) ≤ 2 by norm_num)
+      norm_num at this ⊢
+      exact this
+    rw [hs, zero_div]
+    congr 1
+    ext
+    norm_num [NNReal.coe_div]
+  · rw [gaussianSKHeatBath_disorder_map_eval]
+    norm_num [one_div]
+
+-- Independent check: first project the variance-1/2 Gaussian, then multiply it by -2.
+-- The resulting marginal is the centered Gaussian of variance 2.
+example : ((gaussianSKHeatBath 2 (by decide) (-2)).disorderLaw.map
+    (fun J e => -2 * J e)).map (fun J => J ⟨(0, 1), by decide⟩) = gaussianReal 0 2 := by
+  let e : {p : Fin 2 × Fin 2 // p.1 < p.2} := ⟨(0, 1), by decide⟩
+  change (((gaussianSKHeatBath 2 (by decide) (-2)).disorderLaw.map
+    (fun J i => -2 * J i)).map (Function.eval e)) = _
+  rw [Measure.map_map (by fun_prop) (by fun_prop)]
+  change Measure.map ((-2 * ·) ∘ Function.eval e) _ = _
+  rw [← Measure.map_map (by fun_prop) (by fun_prop), gaussianSKHeatBath_disorder_map_eval,
+    gaussianReal_map_const_mul, mul_zero]
+  congr 1
+  ext
+  norm_num [NNReal.coe_mul, NNReal.coe_inv]
 
 private def allTrue : Fin 2 → Bool := fun _ => true
 private def firstFalse : Fin 2 → Bool := ![false, true]
@@ -413,8 +453,7 @@ example :
       div_mul_div_comm, hprod']
     rw [pow_two, ← mul_assoc]
 
--- Changing the sign and doubling the coupling changes +1 to -2 and makes the formerly
--- disfavored flip have weight e²/(e²+e^-²). The scaling lemma compares the same numbers at β = -2.
+-- Client: the realized scaling theorem transports the following hand values to β = -2.
 example :
     (Two).energy ((-2 : ℝ) • J₁) (pairSpin true true) = -2 ∧
     (Two).localField ((-2 : ℝ) • J₁) (pairSpin true true) 0 = -2 ∧
@@ -431,6 +470,38 @@ example :
     rw [gaussianSKHeatBath_energy_eq, gaussianSKHeatBath_energy_eq]
   simp [hener, two_energy_one, sum_twoSpin]
   ring_nf
+
+-- Independent check of the same realized input, using the energy, field, Gibbs and
+-- single-site formulas at β = 1, without transporting through the scaling theorem.
+example :
+    let J : {p : Fin 2 × Fin 2 // p.1 < p.2} → ℝ := (-2 : ℝ) • J₁
+    (Two).energy J (pairSpin true true) = -2 ∧
+    (Two).localField J (pairSpin true true) 0 = -2 ∧
+    (Two).siteKernel J 0 (pairSpin true true) (pairSpin false true) =
+      Real.exp 2 / (Real.exp (-2) + Real.exp 2) ∧
+    (Two).gibbs J (pairSpin true true) = Real.exp (-2) / (2 * (Real.exp (-2) + Real.exp 2)) := by
+  intro J
+  have hE (a b : Bool) : (Two).energy J (pairSpin a b) = if a = b then -2 else 2 := by
+    rw [gaussianSKHeatBath_energy_eq]
+    simp only [Fin.sum_univ_two]
+    cases a <;> cases b <;> norm_num [J, pairSpin, spin_values.1, spin_values.2]
+  have hF : (Two).localField J (pairSpin true true) 0 = -2 := by
+    rw [gaussianSKHeatBath_localField_eq,
+      show (univ : Finset (Fin 2)).erase 0 = {1} by decide, sum_singleton,
+      gaussianSKHeatBath_coupling_apply]
+    norm_num [J, pairSpin, spin_values.2]
+  have hs : ∀ j : Fin 2, j ≠ 0 → pairSpin false true j = pairSpin true true j := by
+    intro j hj
+    fin_cases j
+    · exact (hj rfl).elim
+    · rfl
+  refine ⟨by simpa only [ite_true] using hE true true, hF, ?_, ?_⟩
+  · rw [gaussianSKHeatBath_siteKernel_apply, ite_eq_left hs, hF, Real.cosh_eq]
+    norm_num [pairSpin, spin_values.1]
+    ring_nf
+  · rw [gaussianSKHeatBath_gibbs_eq]
+    simp [hE, sum_twoSpin]
+    ring_nf
 
 private lemma two_gibbs_zero (x : Fin 2 → Bool) : (Two).gibbs J₀ x = 1 / 4 := by
   have hz (y : Fin 2 → Bool) : (Two).energy J₀ y = 0 := by
