@@ -332,13 +332,41 @@ private def diagram : ℕ ⥤ C where
   map f := biprod.map (𝟙 X) (coefficients.map f)
   map_id n := by
     apply biprod.hom_ext
-    · simp only [biprod.map_fst, Category.id_comp, Category.comp_id]
-    · simp only [Functor.map_id, biprod.map_snd, Category.id_comp, Category.comp_id]
-  map_comp f g := by
+    · exact (biprod.map_fst (𝟙 X) (coefficients.map (𝟙 n))).trans
+        ((Category.comp_id fst).trans (Category.id_comp fst).symm)
+    · exact (biprod.map_snd (𝟙 X) (coefficients.map (𝟙 n))).trans
+        ((congrArg (fun f : X ⟶ X => snd ≫ f) (coefficients.map_id n)).trans
+          ((Category.comp_id snd).trans (Category.id_comp snd).symm))
+  map_comp {n m k} (f : n ⟶ m) (g : m ⟶ k) := by
+    let mf : pairCoefficient ⟶ pairCoefficient := biprod.map (𝟙 X) (coefficients.map f)
+    let mg : pairCoefficient ⟶ pairCoefficient := biprod.map (𝟙 X) (coefficients.map g)
+    let mfg : pairCoefficient ⟶ pairCoefficient := biprod.map (𝟙 X) (coefficients.map (f ≫ g))
+    have h0f : mf ≫ fst = fst :=
+      (biprod.map_fst (𝟙 X) (coefficients.map f)).trans (Category.comp_id fst)
+    have h0g : mg ≫ fst = fst :=
+      (biprod.map_fst (𝟙 X) (coefficients.map g)).trans (Category.comp_id fst)
+    have h0fg : mfg ≫ fst = fst :=
+      (biprod.map_fst (𝟙 X) (coefficients.map (f ≫ g))).trans (Category.comp_id fst)
+    have h1f : mf ≫ snd = snd ≫ coefficients.map f :=
+      biprod.map_snd (𝟙 X) (coefficients.map f)
+    have h1g : mg ≫ snd = snd ≫ coefficients.map g :=
+      biprod.map_snd (𝟙 X) (coefficients.map g)
+    have h1fg : mfg ≫ snd = snd ≫ coefficients.map (f ≫ g) :=
+      biprod.map_snd (𝟙 X) (coefficients.map (f ≫ g))
+    change mfg = mf ≫ mg
     apply biprod.hom_ext
-    · simp only [Category.assoc, biprod.map_fst, biprod.map_fst_assoc,
-        Category.comp_id]
-    · simp only [Category.assoc, biprod.map_snd, biprod.map_snd_assoc, Functor.map_comp]
+    · have hr : (mf ≫ mg) ≫ fst = fst :=
+        (Category.assoc mf mg fst).trans
+          ((congrArg (fun u : pairCoefficient ⟶ X => mf ≫ u) h0g).trans h0f)
+      exact h0fg.trans hr.symm
+    · have hr : (mf ≫ mg) ≫ snd = snd ≫ (coefficients.map f ≫ coefficients.map g) :=
+        (Category.assoc mf mg snd).trans
+          ((congrArg (fun u : pairCoefficient ⟶ X => mf ≫ u) h1g).trans
+            ((Category.assoc mf snd (coefficients.map g)).symm.trans
+              ((congrArg (fun u : pairCoefficient ⟶ X => u ≫ coefficients.map g) h1f).trans
+                (Category.assoc snd (coefficients.map f) (coefficients.map g)))))
+      exact h1fg.trans
+        ((congrArg (fun u : X ⟶ X => snd ≫ u) (coefficients.map_comp f g)).trans hr.symm)
 
 private def survivor : pairTor := (G.map inl).hom xi
 private def dying : pairTor := (G.map inr).hom xi
@@ -438,24 +466,26 @@ private def projectionCocone : Cocone diagram where
   pt := X
   ι :=
     { app _ := fst
-      naturality f := biprod.map_fst (𝟙 X) (coefficients.map f) }
+      naturality {n m} (f : n ⟶ m) := biprod.map_fst (𝟙 X) (coefficients.map f) }
 
 private def coefficientProjection : colimit diagram ⟶ X :=
   colimit.desc diagram projectionCocone
 
-private def torProjection : colimit (diagram ⋙ G) ⟶ T :=
+private abbrev torColimit : C := colimit (diagram ⋙ G)
+
+private def torProjection : torColimit ⟶ T :=
   colimit.desc (diagram ⋙ G) (G.mapCocone projectionCocone)
 
 private def originalImage : G.obj (colimit diagram) :=
   (G.map (colimit.ι diagram 0)).hom survivor
 
-private def torImage : colimit (diagram ⋙ G) :=
+private def torImage : torColimit :=
   (colimit.ι (diagram ⋙ G) 0).hom survivor
 
 private def originalDetector : G.obj (colimit diagram) →+ ZMod 2 :=
   normalDetector.comp (G.map coefficientProjection).hom.toAddMonoidHom
 
-private def colimitDetector : colimit (diagram ⋙ G) →+ ZMod 2 :=
+private def colimitDetector : torColimit →+ ZMod 2 :=
   normalDetector.comp torProjection.hom.toAddMonoidHom
 
 private lemma original_projection : (G.map coefficientProjection).hom originalImage = xi := by
