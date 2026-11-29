@@ -8,7 +8,7 @@
 - [Gödel's first incompleteness theorem](godel-first-incompleteness.md)
 - [Gödel numbering of sentences of arithmetic](pacode.md)
 
-The abstract theorems above cover any theory with the stated coding and derivability conditions; the pages on Peano arithmetic state Gödel's first incompleteness theorem for PA in classical natural deduction, with the provability, consistency and Gödel-numbering notions it uses.
+The abstract theorems above cover any theory with the stated coding and derivability conditions; the pages on Peano arithmetic state Gödel's first incompleteness theorem for PA in classical natural deduction, with the provability and consistency notions it uses. The Gödel numbering of sentences on this list is the coding of the second incompleteness module, whose theorem has no page here.
 
 ## Related topics
 
