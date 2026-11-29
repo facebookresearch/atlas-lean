@@ -1,0 +1,29 @@
+# The three branches of return to a closed arc
+
+On the circle $\mathbb R/\mathbb Z$ let $R(x)=x+\theta$ where $0<\theta<1$ is irrational. Embed $I=[0,\beta]$ in the circle, with $0<\beta<1$ and **both endpoints included**. For a starting point $x\in I$ write $r(x)=\min\{n\ge1:R^n x\in I\}$. The two endpoint clocks determine the entire return map, including any branch consisting of a single point. Consequently the list of times attained somewhere in $I$ can differ from the list attained on sets of positive length. These are integer times between visits to one fixed arc, not the spatial gaps between consecutive members of a finite orbit in the [three-gap theorem](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/three-gap-theorem/three-gap.md).
+
+## Depends on
+
+- [Lebesgue measure on the real line](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the initial law is length restricted to $I$ and divided by $\beta$.
+
+## Proof depends on
+
+- [Weyl's criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md) gives density of both the positive and negative orbits. For each nonzero integer $h$, the character average at $x+n\theta$ is a geometric sum divided by its length, with ratio $e^{2\pi i h\theta}\ne1$; the same holds for $-\theta$.
+- [Translation invariance of length](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/translation-invariance-of-lebesgue-measure/lebesgue-translation-invariance.md) applies on each translated piece, splitting at the circle cut when necessary.
+- [Additivity of a measure on disjoint sets](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) sums the levels of the return towers after translation.
+
+## Expansion
+
+1. **Detect a hit at an endpoint.** Write $s_n=\{n\theta\}$ for fractional part. A point $x\in I$ returns at positive time $n$ (not necessarily for the first time) precisely if $s_n\le\beta-x$ or $1-s_n\le x$. These give displacements $s_n$ to the right and $-(1-s_n)$ to the left. Thus if some $x\in[c,d]\subseteq I$ hits $I$ at time $n$, then $c$ or $d$ hits it at that time. Density ensures a positive hit for every starting point.
+2. **Locate the cuts.** Let $a=r(0)$, $b=r(\beta)$, $u=s_a$ and $v=1-s_b$. Then $0<u,v\le\beta$ and $u+v>\beta$. If $a<b$ and $u+v\le\beta$, time $b-a$ sends $\beta$ to $\beta-v-u\in I$ too soon. If $b<a$, time $a-b$ would send $0$ to $u+v\in I$ too soon. If $a=b$ then $u+v=1$.
+3. **First returns at the edges.** On $[0,\beta-u]$ the first time is $a$, with return $x+u$. An earlier rightward hit contradicts the definition of $a$; an earlier leftward hit at $n<a$ would give $1-s_n\le x\le\beta-u$, so $0$ hits at $a-n$ with displacement $u+1-s_n\le\beta$. On $[v,\beta]$ the first time is $b$, with return $x-v$: an earlier rightward hit would likewise give a return of $\beta$ at $b-n$, while an earlier leftward hit is excluded by $b$.
+4. **First return in the middle.** For $\beta-u<x<v$, a rightward hit at $n$ has $s_n<u$. Hence $n>a$ and $n-a$ sends $\beta$ into $I$, so $n\ge a+b$. A leftward hit has $1-s_n<v$, giving $n>b$ and a hit of $0$ at $n-b$. Time $a+b$ works in either case: $x+u-v$ lies in $(\beta-v,u)$. Thus the middle time is exactly $a+b$.
+5. **Exchange of intervals.** The images of the right, middle and left pieces are respectively $[0,\beta-v]$, $(\beta-v,u)$ and $[u,\beta]$. They partition $I$, so the return map is a length-preserving bijection. An edge with zero length is still an actual singleton with its own assigned return time.
+6. **Two times or three?** There are exactly two distinct pointwise times if and only if $1-\beta\le\theta\le\beta$. Indeed, each edge contains its endpoint and the middle is nonempty, so two times means $a=b$. A common first time requires $[0,\beta]$ and $[1-\beta,1]$ to overlap, hence $\beta\ge1/2$; their union then already contains $s_1$. Thus $a=b$ forces both to be one. Conversely the displayed condition gives $a=b=1$, so the times are $1$ and $2$. In every other case $a,b,a+b$ are all attained and distinct.
+7. **The law need not see all three values.** Under normalised length the masses contributed at $a,b,a+b$ are, in that order, $(\beta-u)/\beta$, $(\beta-v)/\beta$, and $(u+v-\beta)/\beta$; add coincident contributions. For $\theta=\beta=\sqrt2-1$, one has $a=1$, $b=2$, $u=\beta$, $v=1-2\theta$. The point $0$ has time $1$, but only $2$ and $3$ have positive probability.
+8. **The tower has unit length.** Integrating the piecewise clock gives $\int_I r(x)\,dx=a v+b u=1$, and hence mean return $1/\beta$ under the section law. For the unit-length equality, send each piece along its orbit up to, but not including, its first return. The levels partition the circle because every point has a most recent visit in backward time. In integer coordinates the same identity reads $a\lceil b\theta\rceil-b\lfloor a\theta\rfloor=1$.
+
+## Sources
+
+- Frédéric Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf#page=35), preliminary 2026–27 M2 course, §1.2 pp. 33–34 (positive clock and mean); E.7(1–3) p. 35 and the return-map calculation on pp. 36–38. Part (3) asks for the two-time case; the endpoint comparison above supplies the criterion for the **closed** interval.
+- Université Paris-Saclay, 2024–25 M2, [*Transformations préservant la mesure*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD1_TheoErg2024.pdf), TD 1, exercise 3 p. 1 ([English sheet](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD1_TheoErg2024_en.pdf)). Both sheets ask for endpoint detection and the three-value bound, not the two-value classification.
