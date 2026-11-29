@@ -28,6 +28,9 @@ id), in both directions. In an abelian category this gives cycles and homology i
 between degree k of C^d and degree d−k of C. Their cycle-inclusion and quotient squares
 commute, retaining the identity middle coordinate. The comparisons are natural in chain maps
 for every integer d and k.
+
+The native ChainComplex.cochainComplexEquivalence reindexes by n ↦ -n. This signed transport
+also permits an arbitrary translation and applies its prescribed degree signs.
 -/
 
 @[expose] public section
