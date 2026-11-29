@@ -59,12 +59,13 @@ theorem mem_tautologyLanguage_iff {Δ : Type}
 /-- **A propositional proof system.** For a formula encoding over a finite alphabet $\Sigma$
 with a canonical bitstring encoding of its symbols, this is a Cook–Reckhow system on the
 finite proof alphabet $\Gamma$ (also with a canonical bitstring encoding) whose conclusions
-are exactly the encoded propositional tautologies. No efficiency condition is imposed on the
+are exactly the encoded propositional tautologies. The parent projection exposes the
+underlying Cook–Reckhow system at that language. No efficiency condition is imposed on the
 formula encoding itself. -/
-abbrev PropositionalProofSystem (Γ : Type) {Δ : Type} [Fintype Γ] [Fintype Δ]
+structure PropositionalProofSystem (Γ : Type) {Δ : Type} [Fintype Γ] [Fintype Δ]
     [BitstringEncoding Γ] [BitstringEncoding Δ]
-    (e : Computability.Encoding (Proposition (WithBot ℕ)) Δ) :=
-  CookReckhowSystem Γ (tautologyLanguage e)
+    (e : Computability.Encoding (Proposition (WithBot ℕ)) Δ) extends
+    CookReckhowSystem Γ (tautologyLanguage e)
 
 namespace CookReckhowSystem
 
