@@ -122,7 +122,8 @@ theorem exists_select {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
 
 open Classical in
 /-- Least index whose cumulative mass reaches the grid threshold
-(upper-inclusive): ties go to the lower index, zero-mass entries never. -/
+(upper-inclusive): ties go to the lower index; a zero-mass entry is never
+selected when the total is positive. -/
 noncomputable def select {R b : ℕ} [NeZero R] (a : Fin R → ℝ)
     (ha : ∀ r, 0 ≤ a r) (i : Fin (2 ^ b)) : Fin R :=
   ⟨Nat.find (exists_select a ha i), (Nat.find_spec (exists_select a ha i)).1⟩
