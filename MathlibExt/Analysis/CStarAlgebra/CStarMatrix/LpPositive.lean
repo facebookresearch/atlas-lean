@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-For the adapted portions of Mathlib/Analysis/CStarAlgebra/CStarMatrix.lean:
-norm_le_sum_entry_norm uses the entry-norm estimate in
-antilipschitzWith_toMatrixAux.
+Portions of this file are adapted from:
 
+`Mathlib/Analysis/CStarAlgebra/CStarMatrix.lean` (Mathlib, `antilipschitzWith_toMatrixAux`):
 Copyright (c) 2025 Frédéric Dupuis. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Frédéric Dupuis, @toskua
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Frédéric Dupuis
+
+The norm_le_sum_entry_norm proof adapts the entry-norm estimate.
+-/
+
+/-
+Author: @toskua
 -/
 module
 
@@ -48,7 +53,7 @@ variable {I : Type uI} {B : I → Type uB} [∀ i, NonUnitalCStarAlgebra (B i)]
 /-- For an arbitrary family of nonunital complex C-star algebras Bᵢ and an index i, coordinate
 evaluation on lp B ∞ is a nonunital complex star-algebra homomorphism to Bᵢ. Its function is
 the stock continuous linear evaluation. -/
-def evalStarAlgHom (i : I) : lp B ∞ →⋆ₙₐ[ℂ] B i where
+def evalNonUnitalStarAlgHom (i : I) : lp B ∞ →⋆ₙₐ[ℂ] B i where
   toFun := lp.evalCLM ℂ B ∞ i
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -59,7 +64,8 @@ def evalStarAlgHom (i : I) : lp B ∞ →⋆ₙₐ[ℂ] B i where
 /-- For nonunital complex C-star algebras Bᵢ, a bounded family x ∈ lp B ∞, and an index i, the
 evaluation star-algebra homomorphism sends x to xᵢ. -/
 @[simp]
-theorem evalStarAlgHom_apply (i : I) (x : lp B ∞) : evalStarAlgHom i x = x i := rfl
+theorem evalNonUnitalStarAlgHom_apply (i : I) (x : lp B ∞) :
+    evalNonUnitalStarAlgHom i x = x i := rfl
 
 end lp
 
@@ -96,7 +102,7 @@ theorem norm_le_sum_entry_norm {A : Type*} [NonUnitalCStarAlgebra A]
 /-- For an index type J, a family of nonunital complex C-star algebras Bᵢ, and a matrix M
 over lp B ∞, evaluation at i gives a C-star matrix over Bᵢ with entries Mₐᵦ(i). -/
 def lpCoordinate (M : CStarMatrix J J (lp B ∞)) (i : I) : CStarMatrix J J (B i) :=
-  M.map (lp.evalStarAlgHom i)
+  M.map (lp.evalNonUnitalStarAlgHom i)
 
 omit [Fintype J] in
 /-- For a C-star matrix over bounded families in nonunital complex C-star algebras Bᵢ,
@@ -210,6 +216,6 @@ theorem nonneg_iff_lpCoordinate_nonneg (M : CStarMatrix J J (lp B ∞)) :
   let : PartialOrder (lp B ∞) := CStarAlgebra.spectralOrder (lp B ∞)
   let : StarOrderedRing (lp B ∞) := CStarAlgebra.spectralOrderedRing (lp B ∞)
   refine ⟨fun h i => ?_, nonneg_of_lpCoordinate_nonneg M⟩
-  exact map_nonneg (CStarMatrix.mapₙₐ (lp.evalStarAlgHom i)) h
+  exact map_nonneg (CStarMatrix.mapₙₐ (lp.evalNonUnitalStarAlgHom i)) h
 
 end CStarMatrix
