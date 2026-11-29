@@ -175,8 +175,8 @@ private lemma kernelClass_two : kernelClass + kernelClass = 0 := by
     exact (Category.assoc _ _ _).trans
       ((congrArg (fun m : A ⟶ A => kernel.ι δ ≫ m) residueIso.hom_inv_id).trans
         (Category.comp_id _))
-  let _ : Mono (kernel.ι δ) := hk
-  have hm : Mono decodeRight := mono_of_mono_fac hfac
+  have hm : Mono decodeRight :=
+    @mono_of_mono_fac C _ _ _ _ _ _ _ hk hfac
   have hi : Function.Injective decodeRight.hom :=
     (ModuleCat.mono_iff_injective decodeRight).1 hm
   apply hi
@@ -229,8 +229,14 @@ private lemma mapped_middle (z : extension.X₂) :
       sequenceMap sequence_shortExact sequence_shortExact (1 : ℤ) 0 (-1) h10 h0n
   rw [he]
   have hp : coefficientMap.τ₂ = (3 : ℤ) • 𝟙 Z := by
-    change (ShortComplex.π₂ C).map ((3 : ℤ) • 𝟙 coefficients) = _
-    rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
+    let π : ShortComplex C ⥤ C := ShortComplex.π₂
+    have hπ : π.Additive := ⟨by intros; rfl⟩
+    have hsmul := @CategoryTheory.Functor.map_zsmul
+      (ShortComplex C) C _ _ _ _ π hπ coefficients coefficients
+      (𝟙 coefficients) (3 : ℤ)
+    change π.map ((3 : ℤ) • 𝟙 coefficients) = _
+    exact hsmul.trans (congrArg (fun f : Z ⟶ Z => (3 : ℤ) • f)
+      (CategoryTheory.Functor.map_id π coefficients))
   have hseq : sequenceMap.τ₂ = single.map ((3 : ℤ) • 𝟙 Z) := by
     change single.map coefficientMap.τ₂ = _
     exact congrArg (fun m : Z ⟶ Z => single.map m) hp
