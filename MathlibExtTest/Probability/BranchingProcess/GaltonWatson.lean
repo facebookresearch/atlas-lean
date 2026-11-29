@@ -96,4 +96,17 @@ example (ν : Measure ℕ) [IsProbabilityMeasure ν] :
     (pgf id ν)^[5] (1 / 2) ∈ Icc (0 : ℝ) 1 ∧ (law ν 2).real {0} ≤ (law ν 3).real {0} :=
   ⟨iterate_pgf_mem_Icc ν 5 ⟨by norm_num, by norm_num⟩, monotone_law_real_zero ν (by norm_num)⟩
 
+/-! ### The branching property at the root -/
+
+/-- `Z_2` is the sum of `ξ` independent copies of `Z_1`. -/
+example (ν : Measure ℕ) [IsProbabilityMeasure ν] :
+    law ν 2 = ν.bind (Measure.convPow (law ν 1)) :=
+  law_succ_eq_bind_convPow ν 1
+
+/-- Binary splitting: `Z_2` is the sum of two independent copies of `Z_1 = 2`, so `δ₄`. -/
+example : law (Measure.dirac 2) 2 = Measure.dirac 4 := by
+  rw [law_succ_eq_bind_convPow, Measure.dirac_bind measurable_from_nat]
+  simp [law, Measure.dirac_bind measurable_from_nat, Measure.convPow_succ, Measure.convPow_zero,
+    Measure.conv_dirac, Measure.map_dirac]
+
 end MathlibExtTest.Probability.BranchingProcess.GaltonWatson
