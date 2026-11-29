@@ -164,17 +164,22 @@ A commuting square of interval arrows induces the canonical map of cokernels. -/
 def intervalQuotientFunctor (F : ι ⥤ C) : ComposableArrows ι 1 ⥤ C where
   obj S := cokernel (F.map S.hom)
   map {S T} φ := cokernel.map (F.map S.hom) (F.map T.hom)
-    (F.map (φ.app 0)) (F.map (φ.app 1)) (by
-      have h : S.hom ≫ φ.app 1 = φ.app 0 ≫ T.hom :=
+    (F.map (ComposableArrows.app' φ 0)) (F.map (ComposableArrows.app' φ 1)) (by
+      have h : S.hom ≫ ComposableArrows.app' φ 1 =
+          ComposableArrows.app' φ 0 ≫ T.hom :=
         ComposableArrows.naturality' φ 0 1
       exact (F.map_comp _ _).symm.trans ((F.congr_map h).trans (F.map_comp _ _)))
   map_id S := by
     apply (cancel_epi (cokernel.π (F.map S.hom))).1
-    simp only [NatTrans.id_app, cokernel.map, cokernel.π_desc, Category.comp_id]
-    rw [CategoryTheory.Functor.map_id, Category.id_comp]
+    simp only [ComposableArrows.app', NatTrans.id_app, cokernel.map,
+      cokernel.π_desc, Category.comp_id]
+    have hId : F.map (𝟙 (S.obj' 1)) = 𝟙 (F.obj (S.obj' 1)) := F.map_id (S.obj' 1)
+    exact (congrArg (fun q => q ≫ cokernel.π (F.map S.hom)) hId).trans
+      (Category.id_comp _)
   map_comp {S T U} φ ψ := by
     apply (cancel_epi (cokernel.π (F.map S.hom))).1
-    simp only [NatTrans.comp_app, CategoryTheory.Functor.map_comp, Category.assoc,
+    simp only [ComposableArrows.app', NatTrans.comp_app,
+      CategoryTheory.Functor.map_comp, Category.assoc,
       cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc]
 
 /-- The quotient projection is natural with respect to a commuting square of interval arrows.
@@ -184,7 +189,8 @@ theorem intervalQuotientFunctor_π_map (F : ι ⥤ C)
     {S T : ComposableArrows ι 1} (φ : S ⟶ T) :
     cokernel.π (F.map S.hom) ≫ (intervalQuotientFunctor F).map φ =
       F.map (φ.app 1) ≫ cokernel.π (F.map T.hom) := by
-  simp only [intervalQuotientFunctor, cokernel.map, cokernel.π_desc]
+  simpa only [intervalQuotientFunctor, cokernel.map, cokernel.π_desc,
+    ComposableArrows.app']
 
 /-- A diagram assigns a quotient short complex to every pair of composable interval arrows.
 The three objects are the quotients of the first, composite and second arrow. -/
@@ -208,15 +214,15 @@ def intervalQuotientSequenceMap (F : ι ⥤ C)
     {S T : ComposableArrows ι 2} (φ : S ⟶ T) :
     intervalQuotientSequence F S ⟶ intervalQuotientSequence F T where
   τ₁ := cokernel.map (F.map (S.map' 0 1)) (F.map (T.map' 0 1))
-    (F.map (φ.app 0)) (F.map (φ.app 1)) (by
+    (F.map (ComposableArrows.app' φ 0)) (F.map (ComposableArrows.app' φ 1)) (by
       simpa only [← F.map_comp] using F.congr_map
         (ComposableArrows.naturality' φ 0 1))
   τ₂ := cokernel.map (F.map (S.map' 0 2)) (F.map (T.map' 0 2))
-    (F.map (φ.app 0)) (F.map (φ.app 2)) (by
+    (F.map (ComposableArrows.app' φ 0)) (F.map (ComposableArrows.app' φ 2)) (by
       simpa only [← F.map_comp] using F.congr_map
         (ComposableArrows.naturality' φ 0 2))
   τ₃ := cokernel.map (F.map (S.map' 1 2)) (F.map (T.map' 1 2))
-    (F.map (φ.app 1)) (F.map (φ.app 2)) (by
+    (F.map (ComposableArrows.app' φ 1)) (F.map (ComposableArrows.app' φ 2)) (by
       simpa only [← F.map_comp] using F.congr_map
         (ComposableArrows.naturality' φ 1 2))
   comm₁₂ := by
