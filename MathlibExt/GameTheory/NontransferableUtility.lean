@@ -111,10 +111,12 @@ variable [DecidableEq Player]
 /-- **Balanced nontransferable-utility game.** On a finite player type, take any collection `B`
 of nonempty coalitions carrying `IsBalancedWeights` after extending the weights by zero outside
 `B`. All coalitions in `B`, including those with zero weight, enter the intersection of feasible
-sets, which must be contained in the grand coalition's feasible set. This is Shapley,
-"On Balanced Games Without Side Payments", §3, (3.1)–(3.2). Requiring strictly positive weights
-on `B` gives the same game condition by discarding zero-weight coalitions. With no players, the
-empty collection tests inclusion of the whole space in `V(∅)`. -/
+sets, which must be contained in the grand coalition's feasible set. This is the blueprint's
+feasible-set adaptation of the balancedness criterion in Shapley, "On Balanced Games Without
+Side Payments", §3, (3.1)–(3.2), whose condition (3.2) intersects strict dominance sets instead.
+Restricting to strictly positive weights on `B` would discard only zero-weight coalitions; that
+equivalence is not stated here. With no players, the empty collection tests inclusion of the
+whole space in `V(∅)`. -/
 def IsBalanced (G : NTUGame Player) : Prop :=
   ∀ (B : Finset (Finset Player)) (w : Finset Player → ℝ),
     ∅ ∉ B → IsBalancedWeights (fun S => if S ∈ B then w S else 0) →
