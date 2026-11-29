@@ -34,9 +34,12 @@ high-order qubits; the verifier accepts when qubit `0` measures `1`.
   instances whose Hamiltonian has ground energy at most `a`, respectively at least `b`; they are
   disjoint (`disjoint_localHamYes_localHamNo`).
 
-Since `initState x m a ψ` is by definition the image of `ψ` under `witnessEmbedding x m a`, the
-acceptance probability of a verifier on it is the quadratic form of the acceptance operator
-`acceptOp` (`acceptProb_applyCircuit_initState_eq_re_star_dotProduct_acceptOp_mulVec`).
+`initState x m a ψ` unfolds to the tensor product of the basis state of `x`, the witness `ψ` and
+the all-zero ancilla state. By `witnessEmbedding_mulVec`, that tensor product is the image of `ψ`
+under `witnessEmbedding x m a`. The acceptance weight of a verifier on that state is therefore
+the quadratic form of the acceptance operator `acceptOp`, and for a unit witness that weight is
+the acceptance probability, by `acceptProb_applyCircuit_eq_re_star_dotProduct_acceptOp_mulVec`
+applied after unfolding `initState`.
 
 This file states definitions and basic properties; it proves no membership, hardness or
 error-reduction result.
@@ -281,17 +284,6 @@ theorem sqNorm_initState (x : List Bool) (m a : ℕ) (ψ : Fin (2 ^ m) → ℂ) 
   unfold initState
   rw [sqNorm_tensorProd, sqNorm_tensorProd, sqNorm_basisState,
     sqNorm_zeroState, one_mul, mul_one]
-
-/-- **Acceptance through the acceptance operator.** For well-formed gates and every witness
-vector `ψ` (normalized or not), `Re ⟪ψ, Q_x ψ⟫` for the acceptance operator
-`Q_x = acceptOp x m a gs` is the acceptance weight of the verifier on `initState x m a ψ`; for a
-unit vector this is the acceptance probability. -/
-theorem acceptProb_applyCircuit_initState_eq_re_star_dotProduct_acceptOp_mulVec
-    {x : List Bool} {m a : ℕ} {gs : List QGate}
-    (hgs : ∀ g ∈ gs, QGateWellFormed (x.length + m + a) g) (ψ : Fin (2 ^ m) → ℂ) :
-    acceptProb (applyCircuit (x.length + m + a) gs (initState x m a ψ)) =
-      (star ψ ⬝ᵥ (acceptOp x m a gs *ᵥ ψ)).re :=
-  acceptProb_applyCircuit_eq_re_star_dotProduct_acceptOp_mulVec hgs ψ
 
 /-- Bit `k` of `i` is zero when `i < 2 ^ k`. -/
 private theorem qBit_eq_zero_of_lt_pow (k i : ℕ) (h : i < 2 ^ k) :
