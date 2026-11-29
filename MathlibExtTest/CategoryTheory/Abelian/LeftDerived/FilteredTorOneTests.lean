@@ -82,7 +82,7 @@ private def regularUnitIso : U ≅ 𝟙_ C where
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   hom_inv_id := by ext x; rfl
-  inv_hom_id := by ext x; rfl
+  inv_hom_id := by ext; rfl
 
 private def unitIso : K.X 1 ≅ X := (H.mapIso regularUnitIso) ≪≫ (λ_ X)
 private def oneU : U := ULift.up (1 : S)
@@ -178,12 +178,14 @@ private lemma xi_ne_zero : xi ≠ 0 := by
 
 private lemma G_map_scalar (r : S) : G.map (r • (𝟙 X)) = r • (𝟙 T) := by
   have h : F.flip.map (r • (𝟙 X)) = r • (𝟙 (F.flip.obj X)) := by
-    ext A
+    apply NatTrans.ext
+    funext A
     change (F.obj A).map (r • (𝟙 X)) = r • (𝟙 ((F.obj A).obj X))
     rw [CategoryTheory.Functor.map_smul, CategoryTheory.Functor.map_id]
   change (NatTrans.leftDerived (F.flip.map (r • (𝟙 X))) 1).app Y = r • (𝟙 T)
   rw [h, NatTrans.leftDerived_smul, NatTrans.leftDerived_id,
     NatTrans.app_smul, NatTrans.id_app]
+  rfl
 
 private lemma scalar_kills_xi : (G.map ((op (2 : ℤ) : S) • (𝟙 X))).hom xi = 0 := by
   apply detector_injective
@@ -229,7 +231,7 @@ private theorem hF : ∀ A : C, Projective A → PreservesColimitsOfShape ℕ (F
   fun _ _ => by infer_instance
 
 local instance : (colim (J := ℕ) (C := C)).PreservesHomology := by
-  letI : HasExactColimitsOfShape ℕ C := by infer_instance
+  let : HasExactColimitsOfShape ℕ C := by infer_instance
   infer_instance
 
 private def coefficientColimitComparison :
@@ -240,13 +242,17 @@ private lemma derived_injection_zero :
     (G.map (colimit.ι coefficients 0)).hom xi = 0 := by
   have h := congrArg (fun f : X ⟶ colimit coefficients => G.map f)
     (colimit.w coefficients step)
-  rw [CategoryTheory.Functor.map_comp] at h
-  have hv := congrArg (fun f : T ⟶ G.obj (colimit coefficients) => f.hom xi) h
+  have hmap : G.map (coefficients.map step) ≫ G.map (colimit.ι coefficients 1) =
+      G.map (colimit.ι coefficients 0) :=
+    (G.map_comp (coefficients.map step) (colimit.ι coefficients 1)).symm.trans h
+  have hv := congrArg (fun f : T ⟶ G.obj (colimit coefficients) => f.hom xi) hmap
   change (G.map (colimit.ι coefficients 1)).hom
       ((G.map (coefficients.map step)).hom xi) =
     (G.map (colimit.ι coefficients 0)).hom xi at hv
-  rw [coefficient_step, scalar_kills_xi, map_zero] at hv
-  exact hv.symm
+  have hzero : (G.map (coefficients.map step)).hom xi = 0 :=
+    (congrArg (fun f : X ⟶ X => (G.map f).hom xi) coefficient_step).trans scalar_kills_xi
+  exact hv.symm.trans ((congrArg (G.map (colimit.ι coefficients 1)).hom hzero).trans
+    (G.map (colimit.ι coefficients 1)).hom.map_zero)
 
 private lemma tor_colimit_injection_zero : (colimit.ι (coefficients ⋙ G) 0).hom xi = 0 := by
   have h := congrArg (fun f : T ⟶ colimit (coefficients ⋙ G) => f.hom xi)
@@ -257,8 +263,8 @@ private lemma tor_colimit_injection_zero : (colimit.ι (coefficients ⋙ G) 0).h
   rw [tor_step, map_zero] at h
   exact h.symm
 
-example (n : ℕ) : ¬ IsTerminal n := by
-  intro h
+example (n : ℕ) : ¬ Nonempty (IsTerminal n) := by
+  intro ⟨h⟩
   have hn : n + 1 ≤ n := leOfHom (h.from (n + 1))
   omega
 
@@ -274,10 +280,10 @@ example : (coefficients.map step).hom (op (1 : ZMod 6)) ≠ 0 := by
 
 example : coefficients.map step ≠ 𝟙 X := by
   intro h
-  have hx := congrArg (fun f : X ⟶ X => f.hom oneX) h
-  rw [coefficient_step_value] at hx
-  change op (2 : ZMod 6) = op (1 : ZMod 6) at hx
-  exact (by decide : (2 : ZMod 6) ≠ 1) (congrArg MulOpposite.unop hx)
+  have hx : (coefficients.map step).hom oneX = oneX :=
+    congrArg (fun f : X ⟶ X => f.hom oneX) h
+  have hx' : op (2 : ZMod 6) = op (1 : ZMod 6) := coefficient_step_value.symm.trans hx
+  exact (by decide : (2 : ZMod 6) ≠ 1) (congrArg MulOpposite.unop hx')
 
 example : ((coefficients ⋙ G).map step).hom xi = 0 := tor_step
 

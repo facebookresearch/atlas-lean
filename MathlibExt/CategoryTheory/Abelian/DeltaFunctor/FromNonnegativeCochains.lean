@@ -42,7 +42,7 @@ private theorem chainZeroEpi {C : Type u₂} [Category.{v₂} C] [Abelian C]
   have h : HomologicalComplex.homologyMap φ 0 =
       K.isoHomologyι₀.hom ≫ HomologicalComplex.opcyclesMap φ 0 ≫ L.isoHomologyι₀.inv := by
     apply (cancel_epi K.isoHomologyι₀.inv).1
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    simp only [Iso.inv_hom_id_assoc]
     exact ChainComplex.isoHomologyι₀_inv_naturality φ
   rw [h]
   infer_instance

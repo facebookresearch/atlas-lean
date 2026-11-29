@@ -43,9 +43,9 @@ theorem pairing_naturality_mono (A B D : CosimplicialObject C)
     (hm : ∀ n (i : Fin (n + 2)), (A.δ i ⊗ₘ B.δ i) ≫ m (n + 1) = m n ≫ D.δ i)
     {x y : SimplexCategory} (f : x ⟶ y) [Mono f] :
     (A.map f ⊗ₘ B.map f) ≫ m y.len = m x.len ≫ D.map f := by
-  let e : CofaceComparison (A ⊗ B) D where
-    app := m
-    coface := hm
+  let e : CofaceComparison (A ⊗ B) D :=
+    { app := m
+      coface := hm }
   exact e.naturality_mono f
 
 /-- Let C be monoidal, A,B,D cosimplicial objects, and m_n : Aⁿ⊗Bⁿ → Dⁿ any degreewise maps. For
