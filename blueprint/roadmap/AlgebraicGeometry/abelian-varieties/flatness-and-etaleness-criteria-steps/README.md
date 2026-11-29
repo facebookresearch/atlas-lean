@@ -14,6 +14,7 @@ passes from the fibres to $S$.
 - [Fibrewise criterion of flatness for local rings, finite presentation case](fibrewise-criterion-of-flatness-finite-presentation-case.md)
 - [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md)
 - [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
+- [Étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md)
 - [Étaleness through the fibres](etaleness-through-the-fibres.md)
 - [Group schemes over a base](group-schemes-over-a-base.md)
 - [Flatness of homomorphisms of group schemes spreads by translations](flatness-of-homomorphisms-spreads-by-translations.md)

@@ -4,9 +4,13 @@ Let $S$ be a scheme, $X$ and $Y$ schemes locally of finite presentation over $S$
 $f \colon X \to Y$ a flat morphism over $S$. Then $f$ is étale at a point $x$ of a fibre $X_s$ if
 and only if $f_s \colon X_s \to Y_s$ is étale at $x$.
 
-Both conditions say, by [étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md),
-that the fibre over $y = f(x)$ is étale at $x$, as the fibre of $f$ over $y$ is the fibre of $f_s$
-over $y$ and $f_s$, a base change of $f$, is flat.
+On affine opens $\operatorname{Spec} B \to \operatorname{Spec} A$ around $x$ and $y = f(x)$, with
+primes $\mathfrak q$ and $\mathfrak p$, both $f$ and its base change $f_s$ are flat and of finite
+presentation, so by [étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md)
+each is étale at $x$ exactly when $\kappa(x) / \kappa(y)$ is separable and the maximal ideal of
+$\mathcal{O}_{Y,y}$, respectively of $\mathcal{O}_{Y_s,y}$, generates that of the local ring at $x$;
+the two conditions agree, as the local rings of $X_s$ and $Y_s$ are those of $X$ and $Y$ modulo the
+maximal ideal of $\mathcal{O}_{S,s}$.
 
 ## Depends on
 
@@ -16,7 +20,7 @@ over $y$ and $f_s$, a base change of $f$, is flat.
 
 ## Proof depends on
 
-- [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
+- [Étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md)
 
 ## Sources
 
