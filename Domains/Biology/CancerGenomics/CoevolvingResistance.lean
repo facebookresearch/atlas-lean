@@ -37,8 +37,8 @@ Writing `x = (u, n)`, this module defines
   equilibria of the reduced fields;
 * `Model.criticalDose` (`a⋆(u)`), given by its formula, and `Model.criticalLevel`
   (`h⋆(u) = h(u, a⋆(u))`): under `Model.Hypotheses`, `a⋆(u)` is the dose at which `u` is a
-  critical point of `h(·, a)`, and the equilibria of the reduced fields are the points
-  `Model.equilibrium u = (u, h⋆(u))` at the dose `a⋆(u)`;
+  critical point of `h(·, a)`, and, for `ε ≠ 0`, the equilibria of the reduced fields are the
+  points `Model.equilibrium u = (u, h⋆(u))` at the dose `a⋆(u)`;
 * `Model.feasibleTraits aMin aMax`, the traits `u` with `a⋆(u) ∈ [aMin, aMax]`, and
   `Model.IsHyperbolicRange aMin aMax`, the source's hyperbolic input range;
 * `Model.curableSet`, the states of `X = ℝ × [0, ∞)` from which the reduced system can reach the
@@ -204,8 +204,9 @@ structure Hypotheses : Prop where
 
 /-- **Feasible traits.** The traits `u` with `a⋆(u) ∈ [aMin, aMax]`. Under `Model.Hypotheses`
 these are the traits whose equilibrium `(u, h⋆(u))` belongs to a dose of the input range
-`[aMin, aMax]`: their image under `u ↦ ((u, h⋆(u)), a⋆(u))` is the set `P_A` of feasible
-equilibria, and its connected components are the images of those of this set. -/
+`[aMin, aMax]`, and, for `ε ≠ 0`, their image under `u ↦ ((u, h⋆(u)), a⋆(u))` is the set `P_A` of
+all feasible equilibria of the reduced fields, whose connected components are the images of
+those of this set. -/
 noncomputable def feasibleTraits (aMin aMax : ℝ) : Set ℝ := M.criticalDose ⁻¹' Icc aMin aMax
 
 /-- **Hyperbolic input range.** `a⋆'(u) ≠ 0` whenever `a⋆(u) = aMin` or `a⋆(u) = aMax`. The input
