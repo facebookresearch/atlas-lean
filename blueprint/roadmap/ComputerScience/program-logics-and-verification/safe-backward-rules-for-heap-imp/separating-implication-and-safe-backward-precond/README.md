@@ -23,4 +23,4 @@
 
 ## Related topics
 
-- [Frame rule](../separation-logic/frame.md): the frame property of safe preconditions, in its separating-conjunction and separating-implication forms.
+- [Frame rule](../../separation-logic/frame.md): the frame property of safe preconditions, in its separating-conjunction and separating-implication forms.
