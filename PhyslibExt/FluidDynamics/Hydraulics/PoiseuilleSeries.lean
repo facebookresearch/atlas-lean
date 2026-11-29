@@ -18,8 +18,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Pump power in a series of Poiseuille pipes
 
-For horizontal cylindrical tubes in series, the common signed flow times the total pressure drop
-is the square of that flow times the sum of the hydraulic resistances.
+For incompressible laminar Poiseuille flow through a series of uniform horizontal circular tubes,
+the common signed flow times the total pressure drop is the square of that flow times the sum
+of the hydraulic resistances.
 
 ## i. Overview
 
@@ -188,9 +189,10 @@ lemma seriesDrop_eq_iff {n : ℕ} (t : Fin (n + 1) → Tube) (p₀ Q Δp : ℝ) 
     seriesDrop t p₀ Q = Δp ↔ Q = Δp / ∑ i, (t i).resistance := by
   rw [seriesDrop_eq, eq_div_iff (sum_resistance_pos t).ne']
 
-/-- **Poiseuille series law and pump power.** For horizontal tubes of positive viscosity, length
-and radius in series at common signed flow `Q`, the inlet-minus-outlet drop is `Q ∑ Rᵢ`, with
-`Rᵢ = 8 μᵢ Lᵢ / (π rᵢ⁴)`. The hydraulic power is `Q² ∑ Rᵢ`: it is nonnegative and vanishes
+/-- **Poiseuille series law and pump power.** Consider a finite series of uniform horizontal
+circular tubes, each obeying the incompressible laminar Poiseuille law. With positive viscosity,
+length and radius in each tube and common signed flow `Q`, the inlet-minus-outlet drop is `Q ∑ Rᵢ`,
+with `Rᵢ = 8 μᵢ Lᵢ / (π rᵢ⁴)`. The hydraulic power is `Q² ∑ Rᵢ`: it is nonnegative and vanishes
 exactly at zero flow or for an empty series. Reversing the flow reverses the drop and leaves
 the power unchanged. A single tube is the case `n = 1`. -/
 theorem poiseuille_series_pump_power {n : ℕ} (t : Fin n → Tube) (p₀ Q : ℝ) :
