@@ -314,8 +314,8 @@ private theorem trace_eq_of_emits_assign_high {Γ : Nat → Bool} {x : Nat} (hx 
 
 /-- **Terminating trace language of a high assignment.** If `Γ x = true`, then the standalone
 IMP assignment of `e` to `x`, marked or unmarked, has just the complete trace `[.terminate]`
-from the low class represented by `low₀`. Under the IMP high-target convention the write itself
-is silent. -/
+from the low class represented by `low₀`. This theorem describes the complete trace; the separate
+one-step silence result follows from `ObservationConfig.tr_assign`. -/
 theorem traceLanguage_assign_high (Γ : Nat → Bool) {x : Nat} (hx : Γ x = true) (e : IMP.AExp)
     (release : Bool) (low₀ : IMP.State) :
     traceLanguage Γ (.assign (x := x) (e := e) release) low₀ =
