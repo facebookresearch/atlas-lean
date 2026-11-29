@@ -32,7 +32,7 @@ open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 
 namespace Domains.Biology.StatisticalGenetics.ReadGenotypeLikelihood
 
-/-- Probability of calling the reference allele in a read of a heterozygote. -/
+/-- The number `1/2` in the unit interval. -/
 abbrev half : I := ⟨1 / 2, by constructor <;> norm_num⟩
 
 /-- Conditional reference-read probability under equal sampling of the two homologues
@@ -90,7 +90,8 @@ private theorem observedLaw_mass {m : ℕ} (p ε : I) (n x : ℕ) (t r : Fin m �
 
 /-- Mathieson et al.'s observed-data likelihood: the singleton mass is the binomial
 probability of the aggregate call count times one three-genotype mixture per read-only
-individual. It is normalized over the data, not over the parameter `p`. -/
+individual. Normalization over the data is supplied by the `IsProbabilityMeasure` instance
+on `observedLaw`, not by this singleton-mass identity. -/
 theorem observedLaw_likelihood {m : ℕ} (p ε : I) (n x : ℕ) (t r : Fin m → ℕ) :
     (observedLaw p ε n t).real {(x, r)} = (binomial (2 * n) p).real {x} * ∏ i,
       ((p : ℝ) ^ 2 * (binomial (t i) (unitInterval.symm ε)).real {r i} +
@@ -179,8 +180,7 @@ theorem continuous_likelihood {m : ℕ} (ε : I) (n x : ℕ) (t r : Fin m → �
   simp only [observedLaw_likelihood, binomial_real_singleton]
   fun_prop
 
-/-- An MLE exists on the closed interval, including the endpoints. It need not be unique,
-for example if there are no hard calls and every sequencing depth is zero. -/
+/-- An MLE exists on the closed interval, including the endpoints. -/
 theorem exists_max_likelihood {m : ℕ} (ε : I) (n x : ℕ) (t r : Fin m → ℕ) :
     ∃ p : I, ∀ q : I, (observedLaw q ε n t).real {(x, r)} ≤
       (observedLaw p ε n t).real {(x, r)} := by
