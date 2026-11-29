@@ -7,6 +7,8 @@ Membership is [CONSISTENT FAULT SET belongs to NP](consistent-fault-set-mem-np.m
 ## Depends on
 
 - [CONSISTENT FAULT SET as a decision problem](consistent-fault-set-dec.md)
+- [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 
