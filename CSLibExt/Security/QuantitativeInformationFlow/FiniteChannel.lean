@@ -63,24 +63,48 @@ weight of `y` in the channel's row at `x`. -/
 def matrix (C : FiniteChannel X Y) : Matrix X Y ℝ :=
   Matrix.of fun x y ↦ (C.row x).weights y
 
-omit [Fintype X] [Nonempty X] in
-private theorem row_mem_range (M : Matrix X Y ℝ) (hn : ∀ x y, 0 ≤ M x y)
-    (hs : ∀ x, ∑ y, M x y = 1) (x : X) :
-    M x ∈ Set.range (fun w : StdSimplex ℝ Y ↦ (w.weights : Y → ℝ)) := by
-  simpa only [StdSimplex.range_toFun_comp_weights, Set.mem_inter_iff, Set.mem_iInter,
-    Set.mem_ofPred_eq] using And.intro (hn x) (hs x)
+/-- **Matrix entry of a channel row.** For a finite channel with nonempty input alphabet,
+the matrix entry at input `x` and output `y` equals the weight of `y` in the row at `x`. -/
+theorem matrix_apply (C : FiniteChannel X Y) (x : X) (y : Y) :
+    C.matrix x y = (C.row x).weights y := by
+  unfold matrix
+  rfl
+
+/-- **Channel extensionality.** Two channels on the same finite alphabets, with nonempty
+input alphabet, are equal if their matrix entries agree at every input and output. -/
+@[ext] theorem ext {C D : FiniteChannel X Y}
+    (h : ∀ x y, C.matrix x y = D.matrix x y) : C = D := by
+  have hrow : C.row = D.row := by
+    funext x
+    apply StdSimplex.ext
+    apply Finsupp.ext
+    intro y
+    simpa only [matrix_apply] using h x y
+  cases C
+  cases D
+  congr
+
+/-- **The channel matrix determines the channel.** For fixed finite input and output alphabets
+with nonempty inputs, the map from a channel to its matrix is injective. -/
+theorem matrix_injective : Function.Injective (matrix (X := X) (Y := Y)) :=
+  fun _ _ h ↦ ext fun x y ↦ congrFun (congrFun h x) y
 
 /-- **Channel from a matrix.** A nonnegative real matrix on finite alphabets with nonempty
 inputs defines a channel if every row sums to `1`. -/
 noncomputable def ofMatrix (M : Matrix X Y ℝ) (hn : ∀ x y, 0 ≤ M x y)
     (hs : ∀ x, ∑ y, M x y = 1) : FiniteChannel X Y where
-  row x := Classical.choose (row_mem_range M hn hs x)
+  row x :=
+    { weights := Finsupp.equivFunOnFinite.symm (M x)
+      nonneg y := hn x y
+      total := (Finsupp.sum_fintype _ _ (fun _ ↦ rfl)).trans (hs x) }
 
 /-- **Matrix construction preserves entries.** The channel constructed from a nonnegative
 row-normalized matrix on finite alphabets with nonempty inputs has that same matrix. -/
 @[simp] theorem matrix_ofMatrix (M : Matrix X Y ℝ) (hn : ∀ x y, 0 ≤ M x y)
-    (hs : ∀ x, ∑ y, M x y = 1) : (ofMatrix M hn hs).matrix = M :=
-  Matrix.ext fun x y ↦ congrFun (Classical.choose_spec (row_mem_range M hn hs x)) y
+    (hs : ∀ x, ∑ y, M x y = 1) : (ofMatrix M hn hs).matrix = M := by
+  apply Matrix.ext
+  intro x y
+  simp only [matrix_apply, ofMatrix, Finsupp.coe_equivFunOnFinite_symm]
 
 /-- **Channel entries are probabilities.** For a finite channel with nonempty input alphabet
 all matrix entries lie in `[0, 1]`. -/
@@ -117,6 +141,11 @@ if every entry of its channel matrix is `0` or `1`. Source: [Alvim et al.][alvim
 [alvim2012]: https://www.chatzi.org/papers/csf12_gleakage.pdf -/
 def IsDeterministic (C : FiniteChannel X Y) : Prop :=
   ∀ x y, C.matrix x y = 0 ∨ C.matrix x y = 1
+
+/-- **Binary entries characterize determinism.** A finite channel with nonempty input alphabet
+is deterministic exactly when each entry of its matrix is `0` or `1`. -/
+theorem isDeterministic_iff (C : FiniteChannel X Y) :
+    C.IsDeterministic ↔ ∀ x y, C.matrix x y = 0 ∨ C.matrix x y = 1 := Iff.rfl
 
 /-- **Determinism gives a unique output.** A finite channel with nonempty input alphabet is
 deterministic exactly when, for each input, exactly one output has nonzero probability. -/
