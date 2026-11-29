@@ -11,6 +11,7 @@ module
 public import MathlibExt.RingTheory.Polynomial.BernsteinSubdivision
 public import Mathlib.Analysis.Convex.Hull
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Analysis.Convex.Combination
 
 /-!
 # Bézier curves and the de Casteljau algorithm
@@ -97,5 +98,47 @@ theorem deCasteljau_eq_curve (t : ℝ) (c : ℕ → V) (n : ℕ) :
     rw [map_sub, h φ, sub_self]
   have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
   exact sub_eq_zero.mp hz
+
+/-- **Endpoint property at `0`.** A Bézier curve passes through its first control point at
+`t = 0`. -/
+theorem curve_zero (n : ℕ) (c : ℕ → V) : curve n c 0 = c 0 := by
+  simp only [curve, bernsteinPolynomial.eval_at_0]
+  rw [Finset.sum_eq_single 0]
+  · simp
+  · intro j _ hne
+    simp [hne]
+  · intro h
+    exact absurd (Finset.mem_range.mpr (Nat.zero_lt_succ n)) h
+
+/-- **Endpoint property at `1`.** A Bézier curve of degree `n` passes through its last control
+point `c n` at `t = 1`; for `n = 0` both endpoints are `c 0`. -/
+theorem curve_one (n : ℕ) (c : ℕ → V) : curve n c 1 = c n := by
+  simp only [curve, bernsteinPolynomial.eval_at_1]
+  rw [Finset.sum_eq_single n]
+  · simp
+  · intro j _ hne
+    simp [hne]
+  · intro h
+    exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) h
+
+/-- **Convex-hull property.** For `t ∈ [0,1]`, the point at `t` of the Bézier curve of degree
+`n` lies in the convex hull of its control points `c 0, ..., c n`. Outside `[0,1]` some Bernstein
+weights are negative and the property can fail. -/
+theorem curve_mem_convexHull {t : ℝ} (ht : t ∈ Set.Icc 0 1) (n : ℕ) (c : ℕ → V) :
+    curve n c t ∈ convexHull ℝ (c '' Set.Iic n) := by
+  simp only [curve]
+  apply (convex_convexHull ℝ _).sum_mem
+  · intro j _
+    have ht0 : 0 ≤ t := ht.1
+    have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
+    simp only [bernsteinPolynomial, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_natCast, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_X]
+    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg ht0 _)) (pow_nonneg ht1 _)
+  · have h := congrArg ⇑(Polynomial.evalRingHom t) (bernsteinPolynomial.sum ℝ n)
+    simpa [map_sum] using h
+  · intro j hj
+    have hj' : c j ∈ c '' Set.Iic n :=
+      ⟨j, Set.mem_Iic.mpr (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)), rfl⟩
+    exact subset_convexHull ℝ _ hj'
 
 end MathlibExt.Interpolation.Bezier
