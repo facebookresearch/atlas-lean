@@ -86,10 +86,10 @@ abbrev tensorRightTower (P : CommAlgCat.{max u v w} k) :
 
 attribute [local instance] tensorGroundTower tensorRightTower
 
-@[simp]
 /-- The pure-tensor value of a pushout algebra map.
 
 Extending f : P → Q sends s ⊗ p to s ⊗ f(p) in K ⊗[k] Q. -/
+@[simp]
 theorem algebraFunctor_map_tmul {P Q : CommAlgCat.{max u v w} k}
     (f : P ⟶ Q) (x : K) (p : P) :
     ((algebraFunctor.{u, v, w} k K).map f).hom (x ⊗ₜ[k] p) = x ⊗ₜ[k] f.hom p :=
