@@ -31,7 +31,9 @@ as `Ideal.upperRamificationGroup G P v` for every real `v`, and proves:
 * `Ideal.exists_upperRamificationGroup_eq_bot`: for a finite group acting faithfully on a discrete
   valuation ring `B` and `P = 𝔪_B`, `G^v = 1` for all large `v`;
 * `Ideal.herbrandPsi_eq_integral`: `ψ(v) = ∫_0^v (G^0 : G^w) dw` for every real `v`, the index
-  `(G^0 : G^w)` being the relative index of `G^w` in `G^0`.
+  `(G^0 : G^w)` being the relative index of `G^w` in `G^0`;
+* `Ideal.upperRamificationGroup_properties`: these five clauses together, for a finite group acting
+  faithfully on a discrete valuation ring and its maximal ideal.
 
 These are (1.43), the three assertions after it, and (1.44) of Fontaine–Ouyang.
 
@@ -213,5 +215,32 @@ theorem herbrandPsi_eq_integral (v : ℝ) :
       (by simp [hF_def]) (herbrandPsi G P v) ⟨hpsi, le_rfl⟩
     simp only [herbrandFunction_herbrandPsi] at key
     exact key.symm
+
+/-- **The ramification groups in the upper numbering of a finite Galois extension**
+(Fontaine–Ouyang, §1.3.3, p. 28: (1.43), "Then `G^{Φ(u)} = G_u`. We have `G^{−1} = G`,
+`G^0 = G_0` and `G^v = 1` for `v ≫ 0`", and (1.44)). Let a finite group `G` act faithfully by ring
+automorphisms on a discrete valuation ring `B` with maximal ideal `𝔪_B`, let
+`G_u = ramificationGroup G 𝔪_B ⌈u⌉` for real `u`, `φ = herbrandFunction G 𝔪_B`,
+`ψ = herbrandPsi G 𝔪_B` its inverse, and `G^v = upperRamificationGroup G 𝔪_B v = G_{ψ(v)}`.
+Then `G^{φ(u)} = G_u` for every real `u`; `G^{-1} = G`; `G^0 = G_0`; there is `v₀` with `G^v = 1`
+for every `v ≥ v₀`; and `ψ(v) = ∫_0^v (G^0 : G^w) dw` for every real `v`, `(G^0 : G^w)` being the
+relative index of `G^w` in `G^0`. All clauses but `G^v = 1` hold for any ideal of any commutative
+ring (`upperRamificationGroup_herbrandFunction`, `upperRamificationGroup_neg_one`,
+`upperRamificationGroup_zero`, `herbrandPsi_eq_integral`). -/
+theorem upperRamificationGroup_properties [IsDomain B] [IsDiscreteValuationRing B]
+    [FaithfulSMul G B] :
+    (∀ u : ℝ, upperRamificationGroup G (IsLocalRing.maximalIdeal B)
+        (herbrandFunction G (IsLocalRing.maximalIdeal B) u) =
+          ramificationGroup G (IsLocalRing.maximalIdeal B) ⌈u⌉) ∧
+      upperRamificationGroup G (IsLocalRing.maximalIdeal B) (-1) = ⊤ ∧
+      upperRamificationGroup G (IsLocalRing.maximalIdeal B) 0 =
+        ramificationGroup G (IsLocalRing.maximalIdeal B) 0 ∧
+      (∃ v₀ : ℝ, ∀ v, v₀ ≤ v → upperRamificationGroup G (IsLocalRing.maximalIdeal B) v = ⊥) ∧
+      ∀ v : ℝ, herbrandPsi G (IsLocalRing.maximalIdeal B) v = ∫ w in (0 : ℝ)..v,
+        ((upperRamificationGroup G (IsLocalRing.maximalIdeal B) w).relIndex
+          (upperRamificationGroup G (IsLocalRing.maximalIdeal B) 0) : ℝ) :=
+  ⟨upperRamificationGroup_herbrandFunction G _, upperRamificationGroup_neg_one G _,
+    upperRamificationGroup_zero G _, exists_upperRamificationGroup_eq_bot G,
+    herbrandPsi_eq_integral G _⟩
 
 end Ideal
