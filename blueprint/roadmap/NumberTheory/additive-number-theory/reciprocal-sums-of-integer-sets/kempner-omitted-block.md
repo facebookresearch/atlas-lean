@@ -34,10 +34,11 @@ not an equivalent condition.
 
 ## Sources
 
+- Jean-Paul Allouche, Yining Hu and Claude Morin, *Ellipsephic harmonic
+  series revisited*, Acta Mathematica Hungarica 173 (2024), 461–470,
+  <https://doi.org/10.1007/s10474-024-01448-5>. Section 2, opening paragraph,
+  states convergence for a fixed number of possibly overlapping occurrences
+  of any nonempty block; take base $B=10$ and occurrence count $k=0$.
+  Readable authors' version: <https://arxiv.org/pdf/2403.05678>.
 - A. J. Kempner, *A Curious Convergent Series*, American Mathematical Monthly
-  21 (1914), 48–50.
-- Thomas Schmelzer and Robert Baillie, *Summing a Curious, Slowly Convergent
-  Series*, American Mathematical Monthly 115 (2008), 525–540,
-  <https://doi.org/10.1080/00029890.2008.11920559>.
-- *Kempner series*, Convergence (omitted-string argument):
-  <https://en.wikipedia.org/wiki/Kempner_series#Convergence>.
+  21 (1914), 48–50 (the classical single omitted digit).

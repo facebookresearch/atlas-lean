@@ -34,8 +34,11 @@ sieve upper bound.
 
 ## Sources
 
+- Samuel S. Wagstaff, Jr., *Sum of Reciprocals of Germain Primes*, Journal of
+  Integer Sequences 24 (2021), Article 21.9.5, §2, Theorem 1, with
+  $(a,b)=(2,1)$. The safe-prime conclusion follows by reciprocal comparison:
+  <https://cs.uwaterloo.ca/journals/JIS/VOL24/Wagstaff/wag4.pdf>.
 - Noam D. Elkies, *Math 229: Introduction to Analytic Number Theory*, sieve
   notes, the discussion following Exercise 4: sieve upper bounds for
-  simultaneous prime values of distinct linear polynomials. The convergence
-  statement here is the partial-summation corollary for $n$ and $2n+1$:
+  simultaneous prime values of distinct linear polynomials:
   <https://people.math.harvard.edu/~elkies/M229.15/sieve.pdf>.

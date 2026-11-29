@@ -14,7 +14,7 @@ pseudoprimes defined by $2^n\equiv2\pmod n$.
 
 ## Depends on
 
-All terminology is defined in the statement.
+- [Composite numbers](../../primes-primality/composite-numbers/is-composite.md).
 
 ## Proof depends on
 

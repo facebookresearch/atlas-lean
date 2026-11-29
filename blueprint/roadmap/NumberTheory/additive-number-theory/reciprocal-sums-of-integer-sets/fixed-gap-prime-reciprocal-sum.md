@@ -15,7 +15,7 @@ recovers the convergence in Brun's theorem.
 
 ## Depends on
 
-All terminology is defined in the statement.
+- [Prime number](../../primes-primality/prime-number.md).
 
 ## Proof depends on
 
@@ -35,6 +35,10 @@ the Hardy–Littlewood asymptotic nor infinitude of the pairs is required.
 
 ## Sources
 
+- Samuel S. Wagstaff, Jr., *Sum of Reciprocals of Germain Primes*, Journal of
+  Integer Sequences 24 (2021), Article 21.9.5, §2, Theorem 1, with
+  $(a,b)=(1,2h)$. The theorem covers both $S_{a,b}$ and the pair-indexed
+  $S'_{a,b}$: <https://cs.uwaterloo.ca/journals/JIS/VOL24/Wagstaff/wag4.pdf>.
 - Noam D. Elkies, *Math 229: Introduction to Analytic Number Theory*, sieve
   notes, Exercise 3 (the fixed-gap counting bound and reciprocal-sum
   consequence): <https://people.math.harvard.edu/~elkies/M229.15/sieve.pdf>.
