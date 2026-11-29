@@ -85,10 +85,41 @@ theorem Formula.evalBool_eq (v : Atom → Bool) (F : Formula Atom) :
       | .imp G H => !G.evalBool v || H.evalBool v := by
   cases F <;> simp [Formula.evalBool, Formula.toProposition, LegacyPL.Proposition.evalBool]
 
-/-- **Conclusions of a tableau expansion.** A negation elimination appends one formula, an
-alpha rule appends two formulas in succession, and a beta rule appends one on each child. -/
+/-- **Truth value of an atom.** The atom takes its value from the valuation. -/
+@[simp] theorem Formula.evalBool_atom (v : Atom → Bool) (a : Atom) :
+    (Formula.atom a).evalBool v = v a := by rw [evalBool_eq]
+
+/-- **Truth value of truth.** The formula $\top$ evaluates to `true`. -/
+@[simp] theorem Formula.evalBool_top (v : Atom → Bool) :
+    (Formula.top : Formula Atom).evalBool v = true := by rw [evalBool_eq]
+
+/-- **Truth value of falsum.** The formula $\bot$ evaluates to `false`. -/
+@[simp] theorem Formula.evalBool_bot (v : Atom → Bool) :
+    (Formula.bot : Formula Atom).evalBool v = false := by rw [evalBool_eq]
+
+/-- **Truth value of negation.** Negation complements the Boolean value of its operand. -/
+@[simp] theorem Formula.evalBool_neg (v : Atom → Bool) (F : Formula Atom) :
+    F.neg.evalBool v = !F.evalBool v := by rw [evalBool_eq]
+
+/-- **Truth value of conjunction.** Both conjuncts must evaluate to `true`. -/
+@[simp] theorem Formula.evalBool_and (v : Atom → Bool) (F G : Formula Atom) :
+    (F.and G).evalBool v = (F.evalBool v && G.evalBool v) := by rw [evalBool_eq]
+
+/-- **Truth value of disjunction.** At least one disjunct must evaluate to `true`. -/
+@[simp] theorem Formula.evalBool_or (v : Atom → Bool) (F G : Formula Atom) :
+    (F.or G).evalBool v = (F.evalBool v || G.evalBool v) := by rw [evalBool_eq]
+
+/-- **Truth value of implication.** The antecedent evaluates to `false` or the consequent
+to `true`. -/
+@[simp] theorem Formula.evalBool_imp (v : Atom → Bool) (F G : Formula Atom) :
+    (F.imp G).evalBool v = (!F.evalBool v || G.evalBool v) := by rw [evalBool_eq]
+
+/-- **Conclusions of a tableau expansion.** The constructors store the formulas to append as
+one child (unary), as two nodes in succession (alpha), or as two siblings (beta). The type
+specifies conclusions, not which premises are allowed to select them. -/
 inductive Rule (Atom : Type*) where
-  /-- **Negation elimination.** Append the single conclusion. -/
+  /-- **Unary conclusion.** Append one formula. The classical `propositionalTableau` uses this
+  shape for negation elimination. -/
   | unary (F : Formula Atom)
   /-- **Alpha conclusions.** Append the first formula and then the second. -/
   | alpha (F G : Formula Atom)
@@ -96,15 +127,17 @@ inductive Rule (Atom : Type*) where
   `true` child. -/
   | beta (F G : Formula Atom)
 
-/-- **Addressed tableau data.** The labels record pairs of an address and a formula occurring
-there. A raw expansion record is just an address–formula pair; in a tree obtained by legal
-expansion, it records an expanded leaf and a premise on its path. The empty address is the
-implicit, unlabelled root in trees constructed by the calculus. -/
+/-- **Addressed tableau data.** Two arbitrary sets of binary-address–formula pairs, used for
+labels and expansion records. In a tree reached from `Tree.seed` by `Calculus.Step`, an
+expansion record gives the address of a former leaf and a premise selected on its path. The
+empty address is the implicit, unlabelled root of such a tree. -/
 @[ext] structure Tree (Atom : Type*) where
-  /-- **Formula labels.** Pairs of a binary address and the formula at that address. -/
+  /-- **Formula labels.** Binary-address–formula pairs used as labels. The raw set need not
+  assign a unique formula to an address. -/
   labels : Set (List Bool × Formula Atom)
-  /-- **Expansion records.** Address–formula pairs. In a tree obtained by legal expansion, each
-  records the address of a leaf at the time of expansion and the premise selected on its path. -/
+  /-- **Expansion records.** Binary-address–formula pairs. In a tree reached from a seed by
+  legal expansions, each records a leaf at the time of expansion and the premise selected on
+  its path. -/
   expansions : Set (List Bool × Formula Atom)
 
 variable (T : Tree Atom)
@@ -122,9 +155,9 @@ path. The path need not be a full branch for this predicate. -/
 def Tree.HasOn (path : Set (List Bool)) (F : Formula Atom) : Prop :=
   ∃ p ∈ path, (p, F) ∈ T.labels
 
-/-- **Extend a leaf with one rule.** Add the rule's conclusions at the appropriate addresses
-and record the premise at the expansion site. This operation does not check that the site is a
-leaf or that the premise occurs on its path. -/
+/-- **Graft rule conclusions.** Add the rule's conclusions below the given address and record
+the supplied premise there. This operation does not check that the address is a leaf or that
+the premise occurs on its path. -/
 def Tree.graft (p : List Bool) (F : Formula Atom) (r : Rule Atom) : Tree Atom where
   labels := T.labels ∪ match r with
     | .unary G => {(p ++ [false], G)}

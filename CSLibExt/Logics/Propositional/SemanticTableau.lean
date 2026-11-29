@@ -75,9 +75,9 @@ def propositionalTableau (Atom : Type*) : Calculus Atom where
     | .imp F G => some (.beta (.neg F) G)
     | _ => none
 
-/-- **Expansion rules and their premises.** The indicated unary, alpha or beta rule is selected
-exactly for the corresponding syntactic premises and conclusion formulas. -/
-theorem rule_some_iff (F : Formula Atom) (r : Rule Atom) :
+/-- **Expansion rules of the propositional tableau.** The classical table selects the indicated
+unary, alpha or beta rule exactly for the corresponding syntactic premises and conclusions. -/
+theorem propositionalTableau_rule_eq_some_iff (F : Formula Atom) (r : Rule Atom) :
     (propositionalTableau Atom).rule F = some r ↔ match r with
     | .unary G => F = .neg (.neg G) ∨ (F = .neg .top ∧ G = .bot) ∨
         (F = .neg .bot ∧ G = .top)
@@ -89,10 +89,11 @@ theorem rule_some_iff (F : Formula Atom) (r : Rule Atom) :
   | neg F => cases F <;> simp [propositionalTableau, eq_comm, and_comm]
   | _ => simp [propositionalTableau, eq_comm, and_comm]
 
-/-- **Formulas without an expansion.** A rule is absent exactly for atoms, negated atoms, truth
-and falsum. -/
-theorem rule_none_iff (F : Formula Atom) : (propositionalTableau Atom).rule F = none ↔
-    (∃ a, F = .atom a ∨ F = .neg (.atom a)) ∨ F = .top ∨ F = .bot := by
+/-- **Formulas without a propositional tableau expansion.** The classical table has no rule
+exactly for atoms, negated atoms, truth and falsum. -/
+theorem propositionalTableau_rule_eq_none_iff (F : Formula Atom) :
+    (propositionalTableau Atom).rule F = none ↔
+      (∃ a, F = .atom a ∨ F = .neg (.atom a)) ∨ F = .top ∨ F = .bot := by
   cases F with
   | neg F => cases F <;> simp [propositionalTableau]
   | _ => simp [propositionalTableau]
