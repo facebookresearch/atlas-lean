@@ -16,3 +16,7 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 - [Semi-directed phylogenetic networks](semi-directed-phylogenetic-networks/README.md)
 - [Spinal phylogenetic networks](spinal-phylogenetic-networks/README.md)
 - [Trees displayed by tree-child networks](trees-displayed-by-tree-child-networks/README.md)
+- [Classes of phylogenetic networks](classes-of-phylogenetic-networks/README.md)
+- [Enumeration of level-k phylogenetic networks](enumeration-of-level-k-phylogenetic-networks/README.md)
+- [Orchard phylogenetic networks](orchard-phylogenetic-networks/README.md)
+- [Trinet encoding of phylogenetic networks](trinet-encoding-of-phylogenetic-networks/README.md)
