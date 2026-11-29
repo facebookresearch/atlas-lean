@@ -16,6 +16,7 @@ import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplex
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.CategoryTheory.Abelian.Exact
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 import Mathlib.Algebra.Homology.Monoidal
@@ -90,9 +91,11 @@ private instance zero_mono : Mono (0 : O ⟶ F₀) :=
 private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ F₀) inclusion
 
 private theorem diagram_mono {i j : Fin 3} (f : i ⟶ j) : Mono (diagram.map f) := by
+  have hle : i.val ≤ j.val := leOfHom f
   have hf : f = homOfLE (leOfHom f) := Subsingleton.elim _ _
   rw [hf]
   fin_cases i <;> fin_cases j
+  all_goals try omega
   all_goals dsimp [diagram, ComposableArrows.mk₂, ComposableArrows.precomp,
     ComposableArrows.Precomp.map, ComposableArrows.map']
   all_goals first
@@ -214,7 +217,7 @@ example : (lowerCycle ≫ F₀.homologyπ 0 ≫ lowerHomologyIso.hom).hom (1 : R
 example : (lowerCycle ≫ F₀.homologyπ 0).hom (1 : R) ≠ 0 := by
   intro h
   have hx := congrArg (fun f : A ⟶ A => f.hom (1 : R)) lower_homology_coordinate
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h hx
   rw [h, map_zero] at hx
   change (0 : R) = 2 at hx
   exact (by decide : (0 : R) ≠ 2) hx
@@ -244,16 +247,15 @@ private def quotientSequenceMap : S ⟶ T where
   τ₂ := cokernel.π (diagram.map (f01 ≫ f12))
   τ₃ := 𝟙 Q
   comm₁₂ := by
-    change cokernel.π (diagram.map f01) ≫ T.f =
-      inclusion ≫ cokernel.π (diagram.map (f01 ≫ f12))
-    rw [← CategoryTheory.Abelian.SpectralObject.intervalQuotientSequence_f]
-    simp only [CategoryTheory.Abelian.SpectralObject.intervalQuotientFunctor,
-      cokernel.map, cokernel.π_desc, Category.id_comp]
+    change cokernel.π (0 : O ⟶ F₀) ≫
+      cokernel.map (0 : O ⟶ F₀) ((0 : O ⟶ F₀) ≫ inclusion) (𝟙 O) inclusion _ =
+        inclusion ≫ cokernel.π ((0 : O ⟶ F₀) ≫ inclusion)
+    exact cokernel.π_desc _ _ _
   comm₂₃ := by
-    change cokernel.π (diagram.map (f01 ≫ f12)) ≫ T.g = π ≫ 𝟙 Q
-    rw [← CategoryTheory.Abelian.SpectralObject.intervalQuotientSequence_g]
-    simp only [CategoryTheory.Abelian.SpectralObject.intervalQuotientFunctor,
-      cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
+    change cokernel.π ((0 : O ⟶ F₀) ≫ inclusion) ≫
+      cokernel.map ((0 : O ⟶ F₀) ≫ inclusion) inclusion (0 : O ⟶ F₀) (𝟙 K) _ =
+        π ≫ 𝟙 Q
+    simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
 
 private theorem factory_boundary_transport :
     shortExact.δ (-1) 0 (by rfl) ≫
@@ -261,8 +263,14 @@ private theorem factory_boundary_transport :
     (Y.δ f01 f12 (-1) 0 (by rfl)) := by
   have h := HomologicalComplex.HomologySequence.δ_naturality quotientSequenceMap
     shortExact triple_shortExact (-1) 0 (by rfl)
-  simpa only [quotientSequenceMap, HomologicalComplex.homologyMap_id,
-    Category.id_comp, Y, CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagram] using h
+  change shortExact.δ (-1) 0 (by rfl) ≫
+      HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
+    HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫ triple_shortExact.δ (-1) 0 (by rfl) at h
+  rw [HomologicalComplex.homologyMap_id, Category.id_comp] at h
+  change shortExact.δ (-1) 0 (by rfl) ≫
+    HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
+      triple_shortExact.δ (-1) 0 (by rfl)
+  exact h
 
 example : shortExact.δ (-1) 0 (by rfl) ≫
     HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
@@ -298,10 +306,12 @@ example : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫
 
 example : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R) ≠ 0 := by
   intro h
+  let z : A ⟶ (Y.H 0).obj (mk₁ f01) := factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)
+  let post : (Y.H 0).obj (mk₁ f01) ⟶ A := lowerFactoryIso.inv ≫ lowerHomologyIso.hom
   have hc := congrArg (fun f : A ⟶ A => f.hom (1 : R)) factory_boundary_coordinate
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
-  rw [h, map_zero, map_zero] at hc
-  change (0 : R) = 2 at hc
+  change post.hom (z.hom (1 : R)) = (2 : R) at hc
+  change z.hom (1 : R) = 0 at h
+  rw [h, map_zero] at hc
   exact (by decide : (0 : R) ≠ 2) hc
 
 private def productValue (i j : ℤ) (a b : R) : R :=
@@ -314,14 +324,14 @@ private def productBilinear (i j : ℤ) : R →ₗ[R] R →ₗ[R] R :=
     (by intro a b z; unfold productValue; split_ifs <;> simp [mul_add])
     (by intro r a b; unfold productValue; split_ifs <;> simp [mul_assoc, mul_left_comm])
 
-private abbrev multiplication00 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear 0 0))
-private abbrev multiplication10 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear (-1) 0))
-private abbrev multiplication01 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear 0 (-1)))
-private abbrev multiplication11 : (A ⊗ A) ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (productBilinear (-1) (-1)))
+private abbrev multiplication00 : MonoidalCategory.tensorObj A A ⟶ A :=
+  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear 0 0))
+private abbrev multiplication10 : MonoidalCategory.tensorObj A A ⟶ A :=
+  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear (-1) 0))
+private abbrev multiplication01 : MonoidalCategory.tensorObj A A ⟶ A :=
+  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear 0 (-1)))
+private abbrev multiplication11 : MonoidalCategory.tensorObj A A ⟶ A :=
+  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear (-1) (-1)))
 
 example : multiplication00.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
 example : multiplication10.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
@@ -330,9 +340,7 @@ example : multiplication11.hom ((1 : R) ⊗ₜ[R] 1) = 0 := by rfl
 
 private theorem odd_leibniz (a b : R) :
     productValue 0 (-1) (2 * a) b - productValue (-1) 0 a (2 * b) = 0 := by
-  simp only [productValue, show ¬ ((0 : ℤ) = -1 ∧ (-1 : ℤ) = -1) by decide,
-    show ¬ ((-1 : ℤ) = -1 ∧ (0 : ℤ) = -1) by decide, ↓reduceIte]
-  ring
+  simp [productValue] <;> ring
 
 example : productValue 0 (-1) (2 * (1 : R)) 1 = 2 := by rfl
 example : productValue (-1) 0 (1 : R) (2 * 1) = 2 := by rfl
