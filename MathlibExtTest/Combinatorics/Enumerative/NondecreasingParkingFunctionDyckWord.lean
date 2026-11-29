@@ -111,4 +111,23 @@ example : ∃ g : DyckWord → Fin 2 → Fin 2, g alternating 1 = 1 := by
   obtain ⟨g, hcount, _⟩ := exists_dyckWord_nondecreasing_parkingFunction_bijOn 2
   exact ⟨g, Fin.ext (hcount alternating (by decide) 1 2 (by decide) (by decide))⟩
 
+-- Use surjectivity and the count equation for the very same bijection.
+example : ∃ g : DyckWord → Fin 2 → Fin 2,
+    g alternating = ![0, 1] ∧ g nested = ![0, 0] := by
+  obtain ⟨g, hcount, hbij⟩ := exists_dyckWord_nondecreasing_parkingFunction_bijOn 2
+  have hn : g nested = ![0, 0] := by
+    funext i
+    have hi : ∀ j : Fin 2, j = 0 ∨ j = 1 := by decide
+    rcases hi i with rfl | rfl
+    · exact Fin.ext (hcount nested (by decide) 0 0 (by decide) (by decide))
+    · exact Fin.ext (hcount nested (by decide) 1 1 (by decide) (by decide))
+  have hf := (parking_length_two ![0, 1]).mpr (Or.inr rfl)
+  obtain ⟨w, hw, hgw⟩ := hbij.surjOn
+    (Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩))
+  refine ⟨g, ?_, hn⟩
+  rcases words_length_two hw with rfl | rfl
+  · have hne : (![0, 0] : Fin 2 → Fin 2) ≠ ![0, 1] := by decide
+    exact (hne (hn.symm.trans hgw)).elim
+  · exact hgw
+
 end MetaMathlibExt
