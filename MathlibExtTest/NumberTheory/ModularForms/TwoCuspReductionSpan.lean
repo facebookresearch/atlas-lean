@@ -108,17 +108,11 @@ example (M : ℕ) [NeZero M] (k : ℤ) (d : (ZMod M)ˣ)
 
 open scoped ModularForm in
 /-- Slashing a cusp form on `Γ₁(M)` by an element of `Γ₀(M)` gives a cusp form on `Γ₁(M)`. -/
-example (M : ℕ) [NeZero M] (k : ℤ) (f : CuspForm (CongruenceSubgroup.Gamma1 M) k)
+example (M : ℕ) (k : ℤ) (f : CuspForm (CongruenceSubgroup.Gamma1 M) k)
     (γ : CongruenceSubgroup.Gamma0 M) :
     ∃ g : CuspForm (CongruenceSubgroup.Gamma1 M) k,
       ⇑g = ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (γ : SL(2, ℤ)) : GL (Fin 2) ℝ)) :=
   CuspForm.exists_coe_eq_slash_of_mem_Gamma0 f γ
-
-/-- `Γ₁(M)` is normal in `Γ₀(M)`. -/
-example (M : ℕ) (σ : CongruenceSubgroup.Gamma0 M) (γ : SL(2, ℤ))
-    (hγ : γ ∈ CongruenceSubgroup.Gamma1 M) :
-    (σ : SL(2, ℤ)) * γ * (σ : SL(2, ℤ))⁻¹ ∈ CongruenceSubgroup.Gamma1 M :=
-  CongruenceSubgroup.conj_mem_Gamma1_of_mem_Gamma0 σ hγ
 
 open scoped ModularForm in
 /-- Slashing a cusp form on `Γ_H` by an element of `Γ₀(M)` gives a cusp form on `Γ_H`. -/

@@ -270,8 +270,9 @@ form of weight `k` for `GammaH M H`. It is a cusp form for the conjugate group `
 `Gamma0 M`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), 507–530, §1.4, p. 508, and W. A. Stein, *Explicitly Computing Modular Forms*, §9.1,
-Lemma 9.1 and the paragraph before it, pp. 157–158, for `Γ₁(N)` and modular forms. -/
+(1974), 507–530, §1.4, p. 508, and W. A. Stein, *Explicitly Computing Modular Forms* (2006 draft of
+*Modular Forms, a Computational Approach*), §9.1, Lemma 9.1 and the paragraph before it,
+pp. 157–158, for `Γ₁(N)` and modular forms. -/
 public theorem exists_gammaH_coe_eq_slash_of_mem_Gamma0 {H : Subgroup (ZMod M)ˣ} {k : ℤ}
     (f : CuspForm (CongruenceSubgroup.GammaH M H) k) (σ : Gamma0 M) :
     ∃ F : CuspForm (CongruenceSubgroup.GammaH M H) k,
@@ -303,7 +304,8 @@ which is `Γ₁(M)` again, as `Γ₁(M)` is normal in `Γ₀(M)` (`conj_mem_Gamm
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
 (1974), 507–530, §1.4, p. 508 (the operators `R_d`), and W. A. Stein, *Explicitly Computing
-Modular Forms*, §9.1, Lemma 9.1 and the paragraph before it, pp. 157–158, for modular forms. -/
+Modular Forms* (2006 draft of *Modular Forms, a Computational Approach*), §9.1, Lemma 9.1 and the
+paragraph before it, pp. 157–158, for modular forms. -/
 public theorem exists_coe_eq_slash_of_mem_Gamma0 {k : ℤ}
     (f : CuspForm (CongruenceSubgroup.Gamma1 M) k) (γ : Gamma0 M) :
     ∃ g : CuspForm (CongruenceSubgroup.Gamma1 M) k,
