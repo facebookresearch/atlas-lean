@@ -52,7 +52,9 @@ private def evalOneDerivation : CotangentDerivations k A Q M :=
   letI : Module k M := Module.compHom M (algebraMap k A)
   { toLinearMap := augment.toLinearMap.comp Polynomial.derivative
     map_one_eq_zero' := by
-      simp only [LinearMap.comp_apply, Polynomial.derivative_one, map_zero]
+      have hd : Polynomial.derivative (1 : P) = 0 := Polynomial.derivative_one
+      have hz : augment.toLinearMap (0 : P) = 0 := map_zero augment.toLinearMap
+      exact (congrArg augment.toLinearMap hd).trans hz
     leibniz' p q := by
       change augment (Polynomial.derivative (p * q)) =
         augment p * augment (Polynomial.derivative q) +
