@@ -332,8 +332,11 @@ example : (coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord) �
   intro hz
   have hv := coefficient_mapped_boundary
   have hdecode : decodeCoefficientZero (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A) = (0 : A) := by
-    have hs := decodeCoefficientZero.map_smul' (0 : ℤ) (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A)
-    simpa only [zero_smul, RingHom.id_apply] using hs
+    have hs := LinearMapClass.map_smul (R := ℤ)
+      (M := (⋀[ℤ]^0 A) ⊗[ℤ] A) (M₂ := A)
+      (F := ((⋀[ℤ]^0 A) ⊗[ℤ] A) →ₗ[ℤ] A)
+      decodeCoefficientZero (0 : ℤ) (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A)
+    simpa only [zero_smul] using hs
   have hzero : decodeCoefficientZero
       ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) = 0 :=
     (congrArg decodeCoefficientZero hz).trans hdecode
