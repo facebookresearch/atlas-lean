@@ -18,7 +18,7 @@ where $(\mathbf{f})_i=f(u_i,v_i)$ and $(\mathbf{g})_i=g(u_i,v_i)$, and $D$ is th
 
 **Corollaries.**
 
-- If $W$ is a Lyapunov function for the reactions and is additively separable, $W=w_1(u)+w_2(v)$, with (P2), then $W$ is an LLF. An example is $\alpha u^m+\beta v^p$ with $\alpha,\beta>0$ and $m,p\ge2$.
+- If $W$ is a Lyapunov function for the reactions and is additively separable, $W=w_1(u)+w_2(v)$, with (P2), then $W$ is an LLF. An example is $\alpha u^2+\beta v^2$ with $\alpha,\beta>0$.
 - No LLF exists if, for some $v\ge0$, $\liminf_{u\to\infty}f(u,v)>0$ and $|f(u,v)/g(u,v)|\to\infty$ as $u\to\infty$, or if the symmetric condition holds with $u$ and $v$ exchanged.
 
 **Examples.**
@@ -34,6 +34,8 @@ The usual Lyapunov argument fails because diffusion moves mass between compartme
 $$\mathcal{W}(t)=n_tM^{(K)}+\sum_{i\notin\Omega_K(t)}W(u_i,v_i),$$
 
 where $n_t$ counts the compartments inside $\Omega_K=\{\|(u,v)\|<K\}$. Convexity (P2) makes the diffusion contribution to $\frac{d}{dt}\sum W$ nonpositive up to boundary-flux terms. Properties (P4) and (P5) bound those terms through the slopes of the level sets. While some compartment exceeds a threshold $\underline{C}$, (P1) then makes $\mathcal{W}$ nonincreasing across every interval between crossings of $\partial\Omega_K$. As a result, $\sum_iW(u_i,v_i)\le n\max_{\|(u,v)\|=\underline{C}}W$ for all time, and (P3) turns this into a uniform bound $B$. The obstruction corollary works because a reaction field that points outward in $u$ with vanishing relative $v$-component cannot satisfy (P1) and (P4) together. A continuous reaction-diffusion system can blow up even when the discretized one stays bounded, so the discrete system must be analyzed on its own terms.
+
+After Corollary 4.1 the source prints the example "$W(u,v)=\alpha u^m+\beta v^p$ where $\alpha,\beta\in\mathbb R^+$ and $m,p=2,3,\dots$" and says that "it follows immediately from Corollary 4.1 that $W$ is a LLF". The page keeps only $m=p=2$: for $m>2$, $\partial_{uu}W=\alpha m(m-1)u^{m-2}$ vanishes at $u=0$ (likewise $\partial_{vv}W$ at $v=0$ for $p>2$), so the strict inequalities of (P2), which the source requires "for all $(u,v)\in\mathbb R^2_{\ge0}$", fail on the axes and the corollary does not apply.
 
 ## Sources
 
