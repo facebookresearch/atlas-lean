@@ -113,14 +113,6 @@ example (φ : M ⟶ M') : φ ≫ 𝟙 M' = φ := Category.comp_id φ
 
 end Abstract
 
-#check @baseChangeSection
-#check @baseChangeSection_fst
-#check @baseChangeSection_snd
-#check @baseChangeMap
-#check @baseChangeMap_fst
-#check @baseChangeMap_snd
-#check @baseChangeMap_id
-#check @baseChangeMap_comp
 #check @WeierstrassCurve.PlanarWeierstrassModel
 #check @WeierstrassCurve.PlanarWeierstrassModel.Hom
 #check @WeierstrassCurve.PlanarWeierstrassModel.id_hom

@@ -419,8 +419,9 @@ structure map `R → B_W`. -/
 theorem chartAtInfinity_projectiveSchemeToSpec :
     W.chartAtInfinity ≫ W.projectiveSchemeToSpec =
       Spec.map (CommRingCat.ofHom (algebraMap R W.CoordinateRingAtInfinity)) := by
-  rw [chartAtInfinity, projectiveSchemeToSpec, Category.assoc, Proj.awayι_toSpecZero_assoc,
-    ← Spec.map_comp, ← Spec.map_comp]
+  rw [chartAtInfinity, projectiveSchemeToSpec,
+    MathlibExt.AlgebraicGeometry.ProjectiveSpace.projToSpec, Category.assoc,
+    Proj.awayι_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 1
   ext r
   exact W.awayYRingEquiv_algebraMap r

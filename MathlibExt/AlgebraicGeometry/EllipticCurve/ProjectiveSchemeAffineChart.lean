@@ -343,7 +343,8 @@ is the morphism `Spec A_W ⟶ Spec R` induced by `R → A_W`. -/
 theorem affineChart_projectiveSchemeToSpec :
     W.affineChart ≫ W.projectiveSchemeToSpec =
       Spec.map (CommRingCat.ofHom (algebraMap R W.toAffine.CoordinateRing)) := by
-  simp only [affineChart, projectiveSchemeToSpec]
+  simp only [affineChart, projectiveSchemeToSpec,
+    MathlibExt.AlgebraicGeometry.ProjectiveSpace.projToSpec]
   rw [Category.assoc, ← Category.assoc (Proj.awayι _ _ _ _),
     Proj.awayι_toSpecZero, ← Spec.map_comp, ← Spec.map_comp]
   congr 1
