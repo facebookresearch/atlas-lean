@@ -21,9 +21,11 @@ The cancellation works for densities, including on a nonorientable parameter sur
 ## Proof depends on
 
 - [Smooth partitions of unity on a manifold with boundary](../../../differential-topology/partition-of-unity-existence.md) (localise the tangential divergence and choose interior normal tests)
+- [Interchanging the coordinate integrations](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): first use the product-integral form of Fubini on the compactly supported density in each chart, extended by zero outside its coordinate domain, then take the differentiating coordinate first. At a boundary chart this coordinate ranges over a half-line when it is transverse to the boundary.
 
 ## Sources
 
+- The mathlib Community, [Fubini’s product-integral formulas](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Prod.lean#L438-L468), for the equality of a product integral with either iterated integral of an integrable function.
 - Frédéric Paulin, [*Groupes et géométries*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf), M2, 2026–27, §3.6.6, pp. 322–325, especially Theorem 3.56. Its vector is the full trace and its variations are compactly supported ambient flows; the calculation here uses the induced metric of a surface variation with fixed boundary.
 - Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, §8.5, pp. 336–338 (boundary constraint and averaged scalar).
 - Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), §10C–D, pp. 93–94 (product versus sum of principal curvatures, and the sign of the shape operator).
