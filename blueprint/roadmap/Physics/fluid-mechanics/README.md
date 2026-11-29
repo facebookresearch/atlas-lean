@@ -26,3 +26,4 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Passive pipe networks on an arc incidence matrix](passive-pipe-networks-on-an-arc-incidence-matrix/README.md)
 - [Scalar shocks: jump relations for one-dimensional conservation laws](scalar-shocks-jump-relations-for-one-dimensional/README.md)
 - [Turbomachine rotors and actuator disks](rotor-ports/README.md)
+- [Rotational fluid motion](rotational-fluid-motion/README.md)

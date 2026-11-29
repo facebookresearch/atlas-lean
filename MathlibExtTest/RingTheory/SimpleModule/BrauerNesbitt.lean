@@ -27,3 +27,18 @@ example {K A X Y : Type*} [Field K] [Ring A] [Algebra K A] [AddCommGroup X] [Mod
     [Module K Y] [IsScalarTower K A Y] [FiniteDimensional K Y] (e : X ≃ₗ[A] Y) (a : A) :
     (DistribSMul.toLinearMap K X a).charpoly = (DistribSMul.toLinearMap K Y a).charpoly :=
   Module.End.charpoly_eq_of_linearEquiv e a
+
+-- Equal characteristic polynomials give the same composition factors, factor by factor.
+example {K A M N : Type*} [Field K] [IsAlgClosed K] [Ring A] [Algebra K A] [AddCommGroup M]
+    [Module A M] [Module K M] [IsScalarTower K A M] [FiniteDimensional K M] [AddCommGroup N]
+    [Module A N] [Module K N] [IsScalarTower K A N] [FiniteDimensional K N]
+    (h : ∀ a : A, (DistribSMul.toLinearMap K M a).charpoly =
+      (DistribSMul.toLinearMap K N a).charpoly)
+    (s : CompositionSeries (Submodule A M)) (hs₀ : s.head = ⊥) (hs : s.last = ⊤)
+    (t : CompositionSeries (Submodule A N)) (ht₀ : t.head = ⊥) (ht : t.last = ⊤) :
+    ∃ σ : Fin s.length ≃ Fin t.length, ∀ i, Nonempty
+      ((↥(s i.succ) ⧸ Submodule.comap (Submodule.subtype (s i.succ)) (s i.castSucc)) ≃ₗ[A]
+        (↥(t (σ i).succ) ⧸
+          Submodule.comap (Submodule.subtype (t (σ i).succ)) (t (σ i).castSucc))) :=
+  Module.End.exists_equiv_compositionSeries_of_charpoly_eq (X := Set.univ)
+    Submodule.span_univ (fun a _ => h a) s hs₀ hs t ht₀ ht

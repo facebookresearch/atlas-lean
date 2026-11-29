@@ -30,6 +30,8 @@ from $A$ are closed under the usual operations of positive-existential logic:
   under coordinate maps $x \mapsto x \circ \sigma$ (`MetaMathlibExt.IsDiophantine.comp`);
 * `MetaMathlibExt.IsDiophantine.image_eval₂`: images under polynomial maps, in particular
   projections (`MetaMathlibExt.IsDiophantine.exists_proj`);
+* `MetaMathlibExt.isDiophantineSet_compl_setOf_not_exists_mul_eq_one`: the elements with an
+  inverse in a Diophantine set;
 * over a formally real ring (for instance a linearly ordered ring such as $\mathbb{Q}$), one
   polynomial suffices (`MetaMathlibExt.IsDiophantine.iff_single`), and
   over a field, $\{x \mid x_i \neq 0\}$ is Diophantine
@@ -253,6 +255,52 @@ theorem IsDiophantine.exists_proj {φ : A →+* R} {k m : ℕ} {S : Set (Fin (k 
     refine ⟨fun i => t (Fin.natAdd k i), ?_⟩
     have : x = fun i => t (Fin.castAdd m i) := funext hx
     rwa [this, Fin.append_castAdd_natAdd]
+
+/-- **Elements with an inverse in a Diophantine set form a Diophantine set.** Let
+$\varphi : A \to R$ be a ring homomorphism of commutative rings and let $J \subseteq R$ be
+Diophantine over $R$ with coefficients from $A$ through $\varphi$. Then the set
+$\{x \in R \mid \exists y \in J,\ x y = 1\}$, the complement of
+$\{x \in R \mid \neg\exists y \in J,\ x y = 1\}$, is Diophantine as well; so the latter set is
+defined by a universal formula.
+
+The proof: if $y \in J$ exactly when $P(y, z) = 0$ for some $z$, then $x$ has an inverse in $J$
+exactly when $P(y, z) = 0$ and $x y - 1 = 0$ for some $y, z$.
+
+Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
+<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
+p. 15, Lemma 17(a): "If $J(R)$ is diophantine in $\mathbb{Q}$ then $\tilde R$ is defined by a
+universal formula in $\mathbb{Q}$", with proof "(a) is obvious from the definition of
+$\tilde R$". -/
+theorem isDiophantineSet_compl_setOf_not_exists_mul_eq_one (φ : A →+* R) {J : Set R}
+    (hJ : IsDiophantineSet φ J) :
+    IsDiophantineSet φ {x : R | ¬∃ y ∈ J, x * y = 1}ᶜ := by
+  classical
+  obtain ⟨n, P, hP⟩ := hJ
+  set f : Fin 1 ⊕ Fin n → Fin 1 ⊕ Fin (n + 1) :=
+    Sum.elim (fun _ => Sum.inr 0) (fun i => Sum.inr i.succ) with hf
+  refine ⟨n + 1, insert (X (Sum.inl 0) * X (Sum.inr 0) - 1) (P.image (rename f)), fun x => ?_⟩
+  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_not, Finset.forall_mem_insert,
+    Finset.forall_mem_image]
+  constructor
+  · rintro ⟨y, hyJ, hxy⟩
+    obtain ⟨z, hz⟩ := (hP (fun _ => y)).1 hyJ
+    refine ⟨Fin.cons y z, ?_, fun p hp => ?_⟩
+    · simp only [eval₂_sub, eval₂_mul, eval₂_X, eval₂_one, Sum.elim_inl, Sum.elim_inr,
+        Fin.cons_zero, hxy, sub_self]
+    rw [eval₂_rename]
+    convert hz p hp using 2
+    funext s
+    rcases s with s | s <;> simp [hf]
+  · rintro ⟨y', h1, h2⟩
+    refine ⟨y' 0, (hP (fun _ => y' 0)).2 ⟨fun i => y' i.succ, fun p hp => ?_⟩, ?_⟩
+    · have := h2 hp
+      rw [eval₂_rename] at this
+      convert this using 2
+      funext s
+      rcases s with s | s <;> rfl
+    · simp only [eval₂_sub, eval₂_mul, eval₂_X, eval₂_one, Sum.elim_inl, Sum.elim_inr,
+        sub_eq_zero] at h1
+      exact h1
 
 /-- In a formally real commutative ring, $\sum_{i \in I} a_i^2 = 0$ if and only if $a_i = 0$ for
 every $i \in I$. -/
