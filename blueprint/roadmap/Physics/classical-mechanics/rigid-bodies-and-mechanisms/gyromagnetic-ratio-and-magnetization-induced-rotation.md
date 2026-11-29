@@ -1,0 +1,32 @@
+# Gyromagnetic ratio and magnetization-induced rotation
+
+For point charges sharing one charge-to-mass ratio $\gamma$, the magnetic moment is $\gamma/2$ times the angular momentum. So in a body free of external torque, a change $\Delta\mu$ in the carriers' moment along an axis turns the rest of the body with angular momentum $-(2/\gamma)\Delta\mu$.
+
+**Identity.** Let finitely many point particles $i$ have masses $m_i>0$, charges $q_i$, and $C^1$ trajectories $r_i(t)\in\mathbb R^3$ with velocities $v_i=\dot r_i$, and suppose $q_i=\gamma m_i$ for one real $\gamma$ and all $i$. Define, about the origin, the orbital angular momentum and the (nonrelativistic) magnetic dipole moment
+
+$$L=\sum_i m_i\,r_i\times v_i,\qquad \mu=\frac12\sum_i q_i\,r_i\times v_i .$$
+
+Then $\mu(t)=\tfrac\gamma2L(t)$ for all $t$.
+
+**Rotation.** Suppose $\gamma\ne0$ and a body consists of such carriers, whose angular momentum is exactly the orbital $L$ above, and of the remaining matter (the lattice) with angular momentum $L_{\mathrm{lat}}$. Let $\hat e$ be a unit vector and suppose $\hat e\cdot(L+L_{\mathrm{lat}})$ is the same at times $t_0<t_1$ (no external torque about $\hat e$, and no angular momentum stored in the electromagnetic field). Then, with $\Delta f=f(t_1)-f(t_0)$,
+
+$$\hat e\cdot\Delta L_{\mathrm{lat}}=-\frac2\gamma\,\hat e\cdot\Delta\mu .$$
+
+For electrons, $\gamma=-e/m_e$ and $\hat e\cdot\Delta L_{\mathrm{lat}}=(2m_e/e)\,\hat e\cdot\Delta\mu$: reversing the magnetization of a suspended iron cylinder must twist it. Einstein and de Haas built this experiment to test Ampère's hypothesis that magnetization is carried by orbiting charges, and reported agreement with the orbital ratio $2m_e/e$; later measurements gave about half of it, $m_e/e$, the signature of electron spin, whose moment is about $\gamma$ times its angular momentum rather than $\gamma/2$ times it.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+The identity is termwise: $\tfrac12q_i\,r_i\times v_i=\tfrac\gamma2m_i\,r_i\times v_i$. For the rotation, $\hat e\cdot\Delta L_{\mathrm{lat}}=-\hat e\cdot\Delta L=-\tfrac2\gamma\hat e\cdot\Delta\mu$. The identity holds about any origin used for both sides. The spin correction is the factor $g\approx2$ in $\mu=g\tfrac\gamma2S$; for magnetization carried by spins the predicted rotation is $\hat e\cdot\Delta L_{\mathrm{lat}}=-\tfrac2{g\gamma}\hat e\cdot\Delta\mu$, which this classical page does not derive.
+
+## Sources
+
+- A. Einstein and W. J. de Haas, Experimenteller Nachweis der Ampèreschen Molekularströme, *Verhandlungen der Deutschen Physikalischen Gesellschaft* 17 (1915) 152–170. English translation: Experimental Proof of Ampère's Molecular Currents (1915), in D. K. Buchwald and T. Sauer (eds.), *The Essential Einstein: Scientific Writings*, Princeton University Press (2025) 198–202, [doi:10.1515/9780691272184-014](https://doi.org/10.1515/9780691272184-014).
+- V. Ya. Frenkel, On the history of the Einstein–de Haas effect, *Soviet Physics Uspekhi* 22 (1979) 580–587, [doi:10.1070/PU1979v022n07ABEH005587](https://doi.org/10.1070/PU1979v022n07ABEH005587).
