@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Decidability.ContextFree
 public import CSLibExt.Databases.ConjunctiveQueriesConstants
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.List.Dedup
@@ -93,19 +94,34 @@ def Query.varOrder (Q : Query) : List ℕ :=
 theorem Query.nodup_headOrder (Q : Query) : Q.headOrder.Nodup := by
   exact List.nodup_dedup _
 
+/-- On a listed variable, `idxOf?` returns the position `idxOf` computes. -/
+private theorem idxOf?_eq_some_idxOf_of_mem {xs : List ℕ} {v : ℕ} (hv : v ∈ xs) :
+    xs.idxOf? v = some (xs.idxOf v) := by
+  match hj : xs.idxOf? v with
+  | none =>
+    rw [List.idxOf?_eq_none_iff] at hj
+    exact absurd hv hj
+  | some j =>
+    have h := List.idxOf_eq_getD_idxOf? v xs
+    rw [hj, Option.getD_some] at h
+    rw [h]
+
 /-- The total assignment extending values `vals` for the variables `xs` by the chosen default
 `d`: the variable at position `i` of `xs` takes the value at position `i` of `vals`, and every
 other variable, or one whose position is past the end of `vals`, takes `d`. A variable repeated
 in `xs` takes the value at its first position. -/
 def extend (xs vals : List ℕ) (d : ℕ) : Assign :=
-  fun v => vals.getD (xs.idxOf v) d
+  fun v => match xs.idxOf? v with
+    | none => d
+    | some i => vals.getD i d
 
 /-- On a listed variable, extending the values `xs.map σ` gives back `σ`, for every default `d`
 and with no condition on `xs`. -/
 theorem extend_map_apply (xs : List ℕ) (σ : Assign) (d : ℕ) {v : ℕ} (hv : v ∈ xs) :
     extend xs (xs.map σ) d v = σ v := by
   have hlt := List.idxOf_lt_length_of_mem hv
-  simp [extend, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
+  have hi := idxOf?_eq_some_idxOf_of_mem hv
+  simp [extend, hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
     List.getElem_idxOf hlt]
 
 /-- For a duplicate-free variable list `xs` and a value list `vals` of the same length, the
@@ -116,12 +132,12 @@ theorem map_extend {xs vals : List ℕ} (d : ℕ) (hxs : xs.Nodup) (hlen : vals.
   · simp [hlen]
   · intro i h1 h2
     have h1' : i < xs.length := by simpa using h1
-    have hidx : xs.idxOf (xs[i]'h1') = i := hxs.idxOf_getElem i h1'
+    have hidx : xs.idxOf? (xs[i]'h1') = some i := by
+      rw [idxOf?_eq_some_idxOf_of_mem (List.getElem_mem h1'), hxs.idxOf_getElem i h1']
     have hget : vals.getD i d = vals[i]'h2 := by
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
-    rw [List.getElem_map]
-    unfold extend
-    rw [hidx, hget]
+    simp only [List.getElem_map, extend, hidx]
+    exact hget
 
 /-- **Head reconstruction.** The head tuple of `Q` rebuilt from values `vals` of the head
 variables, listed in the order `Q.headOrder`: a variable term takes the value of its variable,
@@ -222,44 +238,18 @@ theorem mem_activeDomain_of_mem_answers {D : DB} {Q : Query} (hQ : Q.Safe) {t : 
     exact ⟨Term.var v, htm, by simp [Term.vars]⟩
 
 /-- All lists of length `n` whose entries lie in `s`. -/
-def tuples (s : Finset ℕ) : ℕ → Finset (List ℕ)
-  | 0 => {[]}
-  | n + 1 => s.biUnion fun x => (tuples s n).image (x :: ·)
+def tuples (s : Finset ℕ) (n : ℕ) : Finset (List ℕ) :=
+  (Cslib.Language.EncodedCFG.wordsOver (s.sort (· ≤ ·)) n).toFinset
 
 /-- Membership in `tuples s n`: the lists of length `n` with every entry in `s`. -/
 theorem mem_tuples {s : Finset ℕ} {n : ℕ} {l : List ℕ} :
     l ∈ tuples s n ↔ l.length = n ∧ ∀ x ∈ l, x ∈ s := by
-  induction n generalizing l with
-  | zero =>
-    cases l <;> simp [tuples]
-  | succ n ih =>
-    cases l with
-    | nil =>
-      simp only [tuples, Finset.mem_biUnion, Finset.mem_image, ih]
-      constructor
-      · rintro ⟨x, -, tl, -, hcon⟩
-        simp at hcon
-      · rintro ⟨hlen, -⟩
-        simp at hlen
-    | cons hd tl =>
-      simp only [tuples, Finset.mem_biUnion, Finset.mem_image, ih]
-      constructor
-      · rintro ⟨x, hxs, tl', ⟨htllen, htladom⟩, hcon⟩
-        rw [List.cons_eq_cons] at hcon
-        obtain ⟨rfl, rfl⟩ := hcon
-        constructor
-        · simp [htllen]
-        · intro y hy
-          simp only [List.mem_cons] at hy
-          cases hy with
-          | inl heq => rw [heq]; exact hxs
-          | inr hmem => exact htladom y hmem
-      · rintro ⟨hlen, hadom⟩
-        refine ⟨hd, hadom hd (by simp), tl, ⟨?_, ?_⟩, rfl⟩
-        · rw [List.length_cons] at hlen
-          omega
-        · intro y hy
-          exact hadom y (List.mem_cons_of_mem hd hy)
+  simp only [tuples, List.mem_toFinset, Cslib.Language.EncodedCFG.mem_wordsOver]
+  constructor
+  · rintro ⟨hlen, h⟩
+    exact ⟨hlen, fun x hx => (Finset.mem_sort _).1 (h x hx)⟩
+  · rintro ⟨hlen, h⟩
+    exact ⟨hlen, fun x hx => (Finset.mem_sort _).2 (h x hx)⟩
 
 /-- The satisfying tuples of `Q` on `D` over the active domain: value lists for the variables
 `Q.varOrder`, with entries in `activeDomain D Q`, whose extension by the default `0` satisfies
@@ -293,7 +283,8 @@ theorem mem_activeDomain_of_mem_headVals {D : DB} {Q : Query} {vals : List ℕ}
     exact List.idxOf_lt_length_of_mem hvar
   subst hx
   have hEq : extend Q.varOrder w 0 v = w[Q.varOrder.idxOf v]'hlt := by
-    simp only [extend, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
+    have hi := idxOf?_eq_some_idxOf_of_mem hvar
+    simp only [extend, hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
       Option.getD_some]
   rw [hEq]
   exact hwadom _ (List.getElem_mem hlt)
