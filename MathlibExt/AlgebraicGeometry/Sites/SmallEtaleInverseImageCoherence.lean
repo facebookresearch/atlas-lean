@@ -37,11 +37,12 @@ baseChange f`. -/
 def smallEtaleBaseChangeCompTo {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (fg : X ⟶ Z) (hfg : fg = f ≫ g) :
     smallEtaleBaseChange fg ≅ smallEtaleBaseChange g ⋙ smallEtaleBaseChange f := by
-  change MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ fg ≅
-    MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ g ⋙
-      MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ f
-  exact MorphismProperty.Over.pullbackComp
-    (P := @AlgebraicGeometry.Etale.{u}) (Q := ⊤) f g fg hfg
+  let P : MorphismProperty Scheme.{u} := @AlgebraicGeometry.Etale.{u}
+  let Q : MorphismProperty Scheme.{u} := ⊤
+  change MorphismProperty.Over.pullback (T := Scheme.{u}) P Q fg ≅
+    MorphismProperty.Over.pullback (T := Scheme.{u}) P Q g ⋙
+      MorphismProperty.Over.pullback (T := Scheme.{u}) P Q f
+  exact MorphismProperty.Over.pullbackComp (T := Scheme.{u}) (P := P) (Q := Q) f g fg hfg
 
 /-- Identity base change comparison has the pullback projection.
 

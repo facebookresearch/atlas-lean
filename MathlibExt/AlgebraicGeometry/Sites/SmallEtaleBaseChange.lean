@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Sites.Etale
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # Base change of small étale sites
@@ -33,19 +34,21 @@ namespace AlgebraicGeometry.Scheme.DerivedSections
 functor Etale(Y) → Etale(X) sending an étale Y-scheme U to U ×_Y X,
 and sending an étale-over-Y morphism to its base change. -/
 abbrev smallEtaleBaseChange {X Y : Scheme.{u}} (f : X ⟶ Y) : Y.Etale ⥤ X.Etale := by
-  change MorphismProperty.Over (@AlgebraicGeometry.Etale.{u}) ⊤ Y ⥤
-    MorphismProperty.Over (@AlgebraicGeometry.Etale.{u}) ⊤ X
-  exact MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ f
+  let P : MorphismProperty Scheme.{u} := @AlgebraicGeometry.Etale.{u}
+  let Q : MorphismProperty Scheme.{u} := ⊤
+  change P.Over Q Y ⥤ P.Over Q X
+  exact MorphismProperty.Over.pullback (T := Scheme.{u}) P Q f
 
 /-- For a scheme X, base change along id_X is naturally isomorphic
 to the identity functor of Etale(X). On an étale X-scheme U, the comparison
 is the canonical identification U ×_X X ≅ U. -/
 def smallEtaleBaseChangeId (X : Scheme.{u}) :
     smallEtaleBaseChange (𝟙 X) ≅ 𝟭 X.Etale := by
+  let P : MorphismProperty Scheme.{u} := @AlgebraicGeometry.Etale.{u}
+  let Q : MorphismProperty Scheme.{u} := ⊤
   refine NatIso.ofComponents (fun U => ?_) ?_
-  · change (MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤
-      (𝟙 X)).obj U ≅ U
-    exact MorphismProperty.Over.isoMk (asIso (pullback.fst U.hom (𝟙 X)))
+  · change (MorphismProperty.Over.pullback (T := Scheme.{u}) P Q (𝟙 X)).obj U ≅ U
+    exact MorphismProperty.Over.isoMk (P := P) (Q := Q) (asIso (pullback.fst U.hom (𝟙 X)))
       (by simpa only [asIso_hom, Category.comp_id] using pullback.condition U.hom (𝟙 X))
   · intro U V g
     apply MorphismProperty.Over.Hom.ext
@@ -60,19 +63,29 @@ and then along f. On U ∈ Etale(Z), this identifies
 U ×_Z X with (U ×_Z Y) ×_Y X. -/
 def smallEtaleBaseChangeComp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleBaseChange (f ≫ g) ≅ smallEtaleBaseChange g ⋙ smallEtaleBaseChange f := by
-  change MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ (f ≫ g) ≅
-    MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ g ⋙
-      MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ f
-  exact MorphismProperty.Over.pullbackComp
-    (P := @AlgebraicGeometry.Etale.{u}) (Q := ⊤) f g
+  let P : MorphismProperty Scheme.{u} := @AlgebraicGeometry.Etale.{u}
+  let Q : MorphismProperty Scheme.{u} := ⊤
+  change MorphismProperty.Over.pullback (T := Scheme.{u}) P Q (f ≫ g) ≅
+    MorphismProperty.Over.pullback (T := Scheme.{u}) P Q g ⋙
+      MorphismProperty.Over.pullback (T := Scheme.{u}) P Q f
+  exact MorphismProperty.Over.pullbackComp (T := Scheme.{u}) (P := P) (Q := Q) f g
 
 /-- For every morphism f : X → Y of schemes in universe u,
 the functor Etale(Y) → Etale(X), U ↦ U ×_Y X, preserves finite limits.
 Thus terminal étale objects and finite fiber-product diagrams are preserved. -/
 theorem smallEtaleBaseChange_preservesFiniteLimits {X Y : Scheme.{u}} (f : X ⟶ Y) :
     PreservesFiniteLimits (smallEtaleBaseChange f) := by
-  change PreservesFiniteLimits
-    (MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ f)
-  infer_instance
+  let P : MorphismProperty Scheme.{u} := @AlgebraicGeometry.Etale.{u}
+  let Q : MorphismProperty Scheme.{u} := ⊤
+  let F : Y.Etale ⥤ CategoryTheory.Over Y := Scheme.Etale.forget Y
+  let G : X.Etale ⥤ CategoryTheory.Over X := Scheme.Etale.forget X
+  let K : CategoryTheory.Over Y ⥤ CategoryTheory.Over X := CategoryTheory.Over.pullback f
+  letI : K.IsRightAdjoint := (CategoryTheory.Over.mapPullbackAdj f).isRightAdjoint
+  letI : PreservesFiniteLimits (F ⋙ K) := by infer_instance
+  let e : smallEtaleBaseChange f ⋙ G ≅ F ⋙ K :=
+    MorphismProperty.Over.pullbackCompForgetIso (T := Scheme.{u}) (P := P) (Q := Q) f
+  letI : PreservesFiniteLimits (smallEtaleBaseChange f ⋙ G) :=
+    preservesFiniteLimits_of_natIso e.symm
+  exact preservesFiniteLimits_of_reflects_of_preserves (smallEtaleBaseChange f) G
 
 end AlgebraicGeometry.Scheme.DerivedSections
