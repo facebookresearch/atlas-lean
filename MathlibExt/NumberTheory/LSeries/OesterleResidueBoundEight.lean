@@ -37,10 +37,12 @@ open scoped ComplexOrder
 
 namespace OesterleResidueBoundEight
 
--- The measure `ν = δ_1 + λ_{[1, ∞)}`, of transform `s/(s - 1)`.
-private noncomputable def nu : Measure ℝ := Measure.dirac 1 + volume.restrict (Ici 1)
+-- The measure `ν = δ_1 + λ_{[1, ∞)}`, of transform `s/(s - 1)`; public for (3.4.9) and
+-- Proposition 1.
+noncomputable def nu : Measure ℝ := Measure.dirac 1 + volume.restrict (Ici 1)
 
-private theorem nu_restrict : nu.restrict (Ioi 0) = Measure.dirac 1 + volume.restrict (Ioi 1) := by
+-- `ν` restricted to `(0, ∞)`.
+theorem nu_restrict : nu.restrict (Ioi 0) = Measure.dirac 1 + volume.restrict (Ioi 1) := by
   rw [nu, Measure.restrict_add, Measure.restrict_eq_self_of_ae_mem
     ((ae_dirac_iff measurableSet_Ioi).2 one_pos), Measure.restrict_restrict measurableSet_Ioi,
     show Ioi (0 : ℝ) ∩ Ici 1 = Ici 1 by
@@ -48,13 +50,15 @@ private theorem nu_restrict : nu.restrict (Ioi 0) = Measure.dirac 1 + volume.res
       exact ⟨fun h => h.2, fun h => ⟨one_pos.trans_le h, h⟩⟩]
   exact congrArg _ (Measure.restrict_congr_set Ioi_ae_eq_Ici.symm)
 
-private theorem integrableOn_nu {σ : ℝ} (hσ : 1 < σ) :
+-- `t^{-σ}` is integrable on `(0, ∞)` for `ν` when `σ > 1`.
+theorem integrableOn_nu {σ : ℝ} (hσ : 1 < σ) :
     IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) nu := by
   rw [IntegrableOn, nu_restrict]
   exact (integrable_dirac eNorm_lt_top).add_measure
     (integrableOn_Ioi_rpow_of_lt (by linarith) one_pos)
 
-private theorem transform_nu {s : ℂ} (hs : 1 < s.re) :
+-- `ν̂(s) = s/(s - 1)` for `Re s > 1`.
+theorem transform_nu {s : ℂ} (hs : 1 < s.re) :
     ∫ t in Ioi 0, (t : ℂ) ^ (-s) ∂nu = s / (s - 1) := by
   have hint : IntegrableOn (fun t : ℝ => (t : ℂ) ^ (-s)) (Ioi 1) :=
     integrableOn_Ioi_cpow_of_lt (by simp; linarith) one_pos
@@ -66,6 +70,30 @@ private theorem transform_nu {s : ℂ} (hs : 1 < s.re) :
   simp only [ofReal_one, one_cpow]
   field_simp
   ring
+
+-- The kernel `(s/(s - 1)) (s - 1/2)^{-3}` is integrable on `Re s = σ > 1`.
+theorem integrable_div_sub_one_mul_inv_sub_half_pow_three {σ : ℝ} (hσ : 1 < σ) :
+    Integrable fun y : ℝ => ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1) *
+      (((σ : ℂ) + y * I - 1 / 2) ^ 3)⁻¹ := by
+  have h3 : Integrable fun y : ℝ => (((σ : ℂ) + y * I - 1 / 2) ^ 3)⁻¹ := by
+    simpa using (MellinInversePowerOfLinear.integrable_inv_sub_pow_vertical
+      (m := 3) (a := 1 / 2) (σ := σ) (by norm_num) (by linarith))
+  refine h3.bdd_mul (c := 1 + 1 / (σ - 1))
+    (by fun_prop : Measurable fun y : ℝ =>
+      ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1)).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun y => ?_)
+  have hne : (σ : ℂ) + y * I - 1 ≠ 0 := fun h => by
+    have := congrArg Complex.re h; simp at this; linarith
+  have hre : σ - 1 ≤ ‖(σ : ℂ) + y * I - 1‖ := by
+    have h := Complex.abs_re_le_norm ((σ : ℂ) + y * I - 1)
+    have hr : ((σ : ℂ) + y * I - 1).re = σ - 1 := by simp
+    rw [hr, abs_of_pos (by linarith)] at h
+    exact h
+  rw [show ((σ : ℂ) + y * I) / ((σ : ℂ) + y * I - 1) = 1 + 1 / ((σ : ℂ) + y * I - 1) by
+    field_simp; ring]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_one, norm_div, norm_one]
+  gcongr
 
 -- Lemme 1's kernel `K(z)` for `(s - 1/2)^{-3}`.
 private noncomputable def K (σ z : ℝ) : ℂ := mellinInv σ (fun s => ((s - 1 / 2) ^ 3)⁻¹) z
