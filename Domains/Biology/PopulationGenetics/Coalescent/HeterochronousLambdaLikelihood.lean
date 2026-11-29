@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Process.HazardMarkedPointProcess
 public import Domains.Biology.PopulationGenetics.Coalescent.BetaCoalescent
+public import Domains.Biology.PopulationGenetics.Coalescent.LambdaSFS
 
 /-!
 # The heterochronous Λ-coalescent likelihood with variable effective population size
@@ -72,6 +73,8 @@ open MeasureTheory ProbabilityTheory Set unitInterval
 open scoped ENNReal
 open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent
 open MathlibExt.Biology.PopulationGenetics.Coalescent.BetaCoalescent
+open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaSFS (mergerRate_of_lt_two
+  totalMergerRate_of_lt_two)
 
 noncomputable section
 
@@ -262,16 +265,6 @@ lemma card_filter_card_subset {n b : ℕ} (hb : b ≤ n) (k : ℕ) :
     simp [Finset.mem_powersetCard, and_comm]
   rw [this, Finset.card_powersetCard, card_positions hb]
 
-/- Pitman's rate vanishes with no lineages. -/
-lemma mergerRate_zero_left (k : ℕ) : mergerRate Λ 0 k = 0 := by
-  simp only [mergerRate]
-  exact ite_eq_right (by omega)
-
-/- Pitman's rates of mergers of fewer than two lineages vanish. -/
-lemma mergerRate_of_lt_two {b k : ℕ} (hk : k < 2) : mergerRate Λ b k = 0 := by
-  simp only [mergerRate]
-  exact ite_eq_right (by omega)
-
 /- The total rate of the labelled rates is the total merger rate over `Ne`. -/
 lemma totalRate_labelledRate (r : ℕ) (u : ℝ) :
     HazardProcess.totalRate (labelledRate s c Λ Ne) r u =
@@ -287,18 +280,15 @@ lemma totalRate_labelledRate (r : ℕ) (u : ℝ) :
     exact Finset.mem_range.2 (by omega)
   · have h1 := Finset.mem_range.1 hk
     have h2 : ¬(2 ≤ k ∧ k ≤ sampledBefore s c u - r) := fun h => hk' (Finset.mem_Icc.2 h)
-    rw [mergerRate_of_lt_two (by omega), zero_div, mul_zero]
-
-/- The total merger rate vanishes with no lineages. -/
-lemma totalMergerRate_zero_left : totalMergerRate Λ 0 = 0 := by
-  simp [totalMergerRate]
+    rw [mergerRate_of_lt_two Λ (by omega), zero_div, mul_zero]
 
 lemma labelledRate_nonneg (hs : ∀ ℓ, 0 ≤ s ℓ) (hNe_pos : ∀ u, 0 < u → 0 < Ne u) (r : ℕ)
     (u : ℝ) (S : Finset (Fin (∑ ℓ, c ℓ))) : 0 ≤ labelledRate s c Λ Ne r u S := by
   unfold labelledRate
   split_ifs
   · rcases le_or_gt u 0 with hu | hu
-    · rw [sampledBefore_eq_zero s c hs hu, Nat.zero_sub, mergerRate_zero_left, zero_div]
+    · rw [sampledBefore_eq_zero s c hs hu, Nat.zero_sub,
+        show mergerRate Λ 0 S.card = 0 from ite_eq_right (by omega), zero_div]
     · exact div_nonneg (mergerRate_nonneg Λ _ _) (hNe_pos u hu).le
   · exact le_rfl
 
@@ -306,7 +296,8 @@ lemma forcedRate_nonneg (hs : ∀ ℓ, 0 ≤ s ℓ) (hNe_pos : ∀ u, 0 < u → 
     (p : List ℕ × ℕ) (u : ℝ) (y : Unit) : 0 ≤ forcedRate s c Λ Ne p u y := by
   unfold forcedRate
   rcases le_or_gt u 0 with hu | hu
-  · rw [sampledBefore_eq_zero s c hs hu, Nat.zero_sub, totalMergerRate_zero_left, zero_div]
+  · rw [sampledBefore_eq_zero s c hs hu, Nat.zero_sub,
+      totalMergerRate_of_lt_two Λ (by omega), zero_div]
   · exact div_nonneg (totalMergerRate_nonneg Λ _) (hNe_pos u hu).le
 
 lemma measurable_labelledRate (hNe_meas : Measurable Ne) (r : ℕ)
@@ -341,7 +332,7 @@ lemma locallyIntegrable_totalMergerRate_div
   refine IntegrableOn.union ?_ ?_
   · refine (integrableOn_zero (μ := volume) (s := Icc (-R) 0)).congr_fun
       (fun u hu => ?_) measurableSet_Icc
-    simp [hβ0 u hu.2, totalMergerRate_zero_left]
+    simp [hβ0 u hu.2, totalMergerRate_of_lt_two Λ (show 0 < 2 by omega)]
   · have hint : IntegrableOn (fun u => (Ne u)⁻¹) (Ioc 0 R) := (hNe_int R hR).1
     have := hint.bdd_mul (c := totalMergerRate Λ n)
       ((measurable_from_nat (f := fun b => totalMergerRate Λ b)).comp hβ).aestronglyMeasurable

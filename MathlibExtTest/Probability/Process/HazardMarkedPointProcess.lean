@@ -29,7 +29,8 @@ open HazardProcess
 /-- With rate `0`, the process has no event almost surely. -/
 example : inputMeasure (eventSet (X := Unit) (Y := Unit) (fun _ _ _ => (0 : ℝ))
     (fun _ _ => ()) () 0 0 (fun _ => ()) univ) = 1 := by
-  have hint : ∀ x : Unit, LocallyIntegrable (totalRate (fun _ _ (_ : Unit) => (0 : ℝ)) x) volume := by
+  have hint : ∀ x : Unit,
+      LocallyIntegrable (totalRate (fun _ _ (_ : Unit) => (0 : ℝ)) x) volume := by
     intro x
     have : totalRate (fun (_ : Unit) _ (_ : Unit) => (0 : ℝ)) x = fun _ => 0 :=
       funext fun _ => by simp [totalRate]
@@ -57,7 +58,8 @@ example {t : Fin 1 → ℝ} (ht : 0 < t 0) :
 example (K : ℕ) (t : Fin K → ℝ) :
     density (X := Unit) (Y := Unit) (fun _ _ _ => (1 : ℝ)) (fun _ _ => ()) K () 0
       (fun _ => ()) t = 0 := by
-  have hint : ∀ x : Unit, LocallyIntegrable (totalRate (fun _ _ (_ : Unit) => (1 : ℝ)) x) volume := by
+  have hint : ∀ x : Unit,
+      LocallyIntegrable (totalRate (fun _ _ (_ : Unit) => (1 : ℝ)) x) volume := by
     intro x
     have : totalRate (fun (_ : Unit) _ (_ : Unit) => (1 : ℝ)) x = fun _ => 1 :=
       funext fun _ => by simp [totalRate]

@@ -63,17 +63,19 @@ theorem likelihood_pair {t : ℝ} (ht : 0 < t) :
     simp only [lineageCount, sampledBefore_atZero, two, Finset.univ_unique,
       Finset.sum_singleton]
     split_ifs <;> omega
-  have hint : ∫⁻ u in Ioi 0, ENNReal.ofReal
-      (totalMergerRate (Measure.dirac 0) (lineageCount atZero two (fun _ : Fin 1 => 2) (fun _ : Fin 1 => t) u) /
-        1) = ENNReal.ofReal t := by
+  have hint : ∫⁻ u in Ioi 0, ENNReal.ofReal (totalMergerRate (Measure.dirac 0)
+      (lineageCount atZero two (fun _ : Fin 1 => 2) (fun _ : Fin 1 => t) u) / 1) =
+        ENNReal.ofReal t := by
     rw [← Ioc_union_Ioi_eq_Ioi ht.le, lintegral_union measurableSet_Ioi (Ioc_disjoint_Ioi le_rfl)]
     have h1 : ∫⁻ u in Ioc 0 t, ENNReal.ofReal (totalMergerRate (Measure.dirac 0)
-        (lineageCount atZero two (fun _ : Fin 1 => 2) (fun _ : Fin 1 => t) u) / 1) = ∫⁻ _ in Ioc 0 t, 1 :=
+        (lineageCount atZero two (fun _ : Fin 1 => 2) (fun _ : Fin 1 => t) u) / 1) =
+          ∫⁻ _ in Ioc 0 t, 1 :=
       setLIntegral_congr_fun measurableSet_Ioc fun u hu => by
         rw [hA u, ite_eq_left hu.1, ite_eq_right (not_lt.2 hu.2), totalMergerRate_dirac_zero]
         norm_num
     have h2 : ∫⁻ u in Ioi t, ENNReal.ofReal (totalMergerRate (Measure.dirac 0)
-        (lineageCount atZero two (fun _ : Fin 1 => 2) (fun _ : Fin 1 => t) u) / 1) = ∫⁻ _ in Ioi t, 0 :=
+        (lineageCount atZero two (fun _ : Fin 1 => 2) (fun _ : Fin 1 => t) u) / 1) =
+          ∫⁻ _ in Ioi t, 0 :=
       setLIntegral_congr_fun measurableSet_Ioi fun u hu => by
         rw [hA u, ite_eq_left (ht.trans hu), ite_eq_left (show t < u from hu),
           totalMergerRate_dirac_zero]

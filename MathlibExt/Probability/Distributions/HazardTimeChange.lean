@@ -70,17 +70,11 @@ def hazardTime (h : ℝ → ℝ) (τ e : ℝ) : ℝ≥0∞ :=
 
 variable {h : ℝ → ℝ}
 
-/- A locally integrable function is interval integrable on every interval. -/
-lemma intervalIntegrable_of_locallyIntegrable (hi : LocallyIntegrable h volume) (a b : ℝ) :
-    IntervalIntegrable h volume a b :=
-  (hi.integrableOn_isCompact isCompact_uIcc).intervalIntegrable
-
-/- For a nonnegative rate, the cumulative rate is monotone in the end point. -/
-lemma integral_mono_right_of_nonneg (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable h volume)
-    (τ : ℝ) {t s : ℝ} (hts : t ≤ s) : ∫ u in τ..t, h u ≤ ∫ u in τ..s, h u := by
-  have hII := intervalIntegrable_of_locallyIntegrable hi
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hII τ t) (hII t s)]
-  linarith [intervalIntegral.integral_nonneg (μ := volume) hts fun u _ => hh u]
+/-- A locally integrable function on `ℝ` is interval integrable on every interval. -/
+theorem _root_.MeasureTheory.LocallyIntegrable.intervalIntegrable {E : Type*}
+    [NormedAddCommGroup E] {μ : Measure ℝ} {f : ℝ → E} (hf : LocallyIntegrable f μ) (a b : ℝ) :
+    IntervalIntegrable f μ a b :=
+  (hf.integrableOn_isCompact isCompact_uIcc).intervalIntegrable
 
 /-- **Galois connection of the time change**: for `s ≥ 0`, the waiting time is at most `s` iff
 `s` comes after the start and the cumulative rate up to `s` reaches the clock value. -/
@@ -96,14 +90,15 @@ theorem hazardTime_le_ofReal_iff (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable
       · have hlt : ∫ u in τ..s, h u < e := by
           by_contra hle; exact hcon ⟨hτs, not_lt.1 hle⟩
         have hcont : ContinuousAt (fun t => ∫ u in τ..t, h u) s :=
-          (intervalIntegral.continuous_primitive (intervalIntegrable_of_locallyIntegrable hi)
+          (intervalIntegral.continuous_primitive (hi.intervalIntegrable)
             τ).continuousAt
         obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hcont.eventually (gt_mem_nhds hlt))
-        refine ⟨δ, hδ, fun t _ het => ?_⟩
+        refine ⟨δ, hδ, fun t hτt het => ?_⟩
         by_contra hts
         push Not at hts
         rcases le_or_gt t s with hts' | hts'
-        · exact absurd (het.trans (integral_mono_right_of_nonneg hh hi τ hts')) (not_le.2 hlt)
+        · exact absurd (het.trans (intervalIntegral.integral_mono_interval le_rfl hτt hts'
+            (ae_of_all _ fun u => hh u) (hi.intervalIntegrable τ s))) (not_le.2 hlt)
         · have : dist t s < δ := by rw [Real.dist_eq, abs_lt]; constructor <;> linarith
           exact absurd het (not_le.2 (hball this))
       · push Not at hτs
@@ -139,7 +134,7 @@ theorem measurable_hazardTime (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable h 
       ENNReal.ofReal_toReal ha]
   rw [hset]
   have hcont : Continuous fun τ => ∫ u in τ..a.toReal, h u := by
-    have := (intervalIntegral.continuous_primitive (intervalIntegrable_of_locallyIntegrable hi)
+    have := (intervalIntegral.continuous_primitive (hi.intervalIntegrable)
       a.toReal).neg
     refine this.congr fun τ => ?_
     simp [intervalIntegral.integral_symm τ]
@@ -152,7 +147,7 @@ absolutely continuous function `u ↦ exp (-∫_τ^u h)`). -/
 theorem integral_mul_exp_neg_integral (hi : LocallyIntegrable h volume) (τ s : ℝ) :
     ∫ u in τ..s, h u * Real.exp (-∫ v in τ..u, h v) = 1 - Real.exp (-∫ v in τ..s, h v) := by
   set H : ℝ → ℝ := fun u => ∫ v in τ..u, h v with hH
-  have hII := intervalIntegrable_of_locallyIntegrable hi
+  have hII := hi.intervalIntegrable
   have hHac : AbsolutelyContinuousOnInterval H τ s :=
     (hII τ s).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   -- `-H` maps `[τ, s]` into a bounded interval, on which `exp` is Lipschitz
@@ -182,11 +177,11 @@ theorem integral_mul_exp_neg_integral (hi : LocallyIntegrable h volume) (τ s : 
   linarith
 
 /- The cumulative rate `∫_τ^s h`, for `τ ≤ s`, is the lower integral of `h` over `(τ, s]`. -/
-lemma ofReal_integral_eq_lintegral (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable h volume)
+private lemma ofReal_integral_eq_lintegral (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegrable h volume)
     {τ s : ℝ} (hτs : τ ≤ s) :
     ENNReal.ofReal (∫ u in τ..s, h u) = ∫⁻ u in Ioc τ s, ENNReal.ofReal (h u) := by
   rw [intervalIntegral.integral_of_le hτs, ofReal_integral_eq_lintegral_ofReal
-    ((intervalIntegrable_of_locallyIntegrable hi τ s).1) (ae_of_all _ fun u => hh u)]
+    ((hi.intervalIntegrable τ s).1) (ae_of_all _ fun u => hh u)]
 
 /- The density `h(t) exp (-∫_τ^t h)` of the waiting time integrates to `1 - exp (-∫_τ^s h)`
 over `(τ, s]`. -/
@@ -196,7 +191,7 @@ private lemma lintegral_Ioc_density (hh : ∀ u, 0 ≤ h u) (hi : LocallyIntegra
       ENNReal.ofReal (1 - Real.exp (-∫ u in τ..s, h u)) := by
   have hint : IntegrableOn (fun t => h t * Real.exp (-∫ u in τ..t, h u)) (Ioc τ s) := by
     have hcont : ContinuousOn (fun t => Real.exp (-∫ u in τ..t, h u)) (Icc τ s) :=
-      ((intervalIntegral.continuous_primitive (intervalIntegrable_of_locallyIntegrable hi)
+      ((intervalIntegral.continuous_primitive (hi.intervalIntegrable)
         τ).neg.rexp).continuousOn
     exact ((hi.integrableOn_isCompact isCompact_Icc).mul_continuousOn hcont
       isCompact_Icc).mono_set Ioc_subset_Icc_self
@@ -395,7 +390,7 @@ theorem lintegral_expMeasure_hazardTime (hh : ∀ u, 0 ≤ h u) (hm : Measurable
   have hT := measurable_hazardTime_right hh hi τ
   have hdens : Measurable fun t => ENNReal.ofReal (h t * Real.exp (-∫ u in τ..t, h u)) :=
     ENNReal.measurable_ofReal.comp (hm.mul (intervalIntegral.continuous_primitive
-      (intervalIntegrable_of_locallyIntegrable hi) τ).neg.rexp.measurable)
+      (hi.intervalIntegrable) τ).neg.rexp.measurable)
   rw [← lintegral_map hF hT, map_expMeasure_hazardTime hh hi τ, lintegral_add_measure,
     lintegral_smul_measure, lintegral_dirac, lintegral_map hF ENNReal.measurable_ofReal,
     lintegral_withDensity_eq_lintegral_mul _ hdens (g := fun a => F (ENNReal.ofReal a))

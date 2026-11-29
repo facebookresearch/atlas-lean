@@ -12,7 +12,7 @@ public import MathlibExt.Probability.Distributions.HazardTimeChange
 public import MathlibExt.Probability.Distributions.ListSelection
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Probability.Independence.InfinitePi
+import MathlibExt.Probability.Independence.InfinitePiHeadTail
 
 /-!
 # Marked point processes with history-dependent rates, and their likelihood
@@ -176,40 +176,6 @@ private lemma measurable_seqCons {α : Type*} [MeasurableSpace α] :
   | zero => exact measurable_fst
   | succ n => exact (measurable_pi_apply n).comp measurable_snd
 
-/-- Under an i.i.d. product law, the head and the tail are independent, with laws the step law
-and the law of the whole sequence. -/
-private lemma infinitePi_map_head_tail {α : Type*} [MeasurableSpace α] (μ : Measure α)
-    [IsProbabilityMeasure μ] :
-    (Measure.infinitePi fun _ : ℕ => μ).map (fun f => (f 0, fun i => f (i + 1))) =
-      μ.prod (Measure.infinitePi fun _ : ℕ => μ) := by
-  set P := Measure.infinitePi fun _ : ℕ => μ
-  have htail : Measurable fun f : ℕ → α => fun i => f (i + 1) :=
-    Measurable.of_eval fun i => measurable_pi_apply (i + 1)
-  have hind : IndepFun (fun f : ℕ → α => f 0) (fun f => fun i => f (i + 1)) P := by
-    have h := iIndepFun_infinitePi (P := fun _ : ℕ => μ) (X := fun _ x => x)
-      (fun _ => measurable_id)
-    rw [iIndepFun_iff_iIndep] at h
-    have hI := indep_iSup_of_disjoint (fun k => (measurable_pi_apply k).comap_le) h
-      (S := Set.Iio 1) (T := Set.Ici 1)
-      (Set.disjoint_left.mpr fun k hk hk' => absurd (Set.mem_Iio.mp hk) (not_lt.mpr hk'))
-    rw [IndepFun_iff_Indep]
-    refine indep_of_indep_of_le_right (indep_of_indep_of_le_left hI ?_) ?_
-    · exact le_iSup₂ (f := fun k (_ : k ∈ Set.Iio 1) =>
-        MeasurableSpace.comap (fun f : ℕ → α => f k) inferInstance) 0
-        (Set.mem_Iio.mpr Nat.zero_lt_one)
-    · rw [MeasurableSpace.comap_le_iff_le_map, MeasurableSpace.pi]
-      refine iSup_le fun j => ?_
-      rw [← MeasurableSpace.comap_le_iff_le_map, MeasurableSpace.comap_comp]
-      exact le_iSup₂ (f := fun k (_ : k ∈ Set.Ici 1) =>
-        MeasurableSpace.comap (fun f : ℕ → α => f k) inferInstance) (j + 1)
-        (Set.mem_Ici.mpr (Nat.le_add_left 1 j))
-  rw [(indepFun_iff_map_prod_eq_prod_map_map (measurable_pi_apply 0).aemeasurable
-    htail.aemeasurable).1 hind]
-  congr 1
-  · exact Measure.infinitePi_map_eval _ 0
-  · exact Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ => μ)
-      (f := fun j => j + 1) (add_left_injective 1)
-
 /-- The probability of a measurable set of input sequences, conditioned on the first step. -/
 private lemma inputMeasure_eq_lintegral {S : Set (ℕ → ℝ × ℝ)} (hS : MeasurableSet S) :
     inputMeasure S = ∫⁻ z, inputMeasure {ω | seqCons z ω ∈ S} ∂stepLaw := by
@@ -225,7 +191,7 @@ private lemma inputMeasure_eq_lintegral {S : Set (ℕ → ℝ × ℝ)} (hS : Mea
   have hmeas : Measurable fun f : ℕ → ℝ × ℝ => (f 0, fun i => f (i + 1)) :=
     (measurable_pi_apply 0).prodMk (Measurable.of_eval fun i => measurable_pi_apply (i + 1))
   conv_lhs => rw [hpre]
-  rw [← Measure.map_apply hmeas hS', inputMeasure, infinitePi_map_head_tail,
+  rw [← Measure.map_apply hmeas hS', inputMeasure, Measure.infinitePi_map_head_tail,
     Measure.prod_apply hS']
   rfl
 
@@ -331,7 +297,7 @@ omit [Nonempty Y] [MeasurableSpace Y] [MeasurableSingletonClass Y] in
 /- The cumulative rate `∫_τ^t totalRate x` is jointly measurable in `τ` and `t`. -/
 lemma measurable_integral_totalRate (hri : ∀ x, LocallyIntegrable (totalRate rate x) volume)
     (x : X) : Measurable fun p : ℝ × ℝ => ∫ u in p.1..p.2, totalRate rate x u := by
-  have hII := intervalIntegrable_of_locallyIntegrable (hri x)
+  have hII := (hri x).intervalIntegrable
   have hc := intervalIntegral.continuous_primitive hII 0
   have : (fun p : ℝ × ℝ => ∫ u in p.1..p.2, totalRate rate x u) =
       fun p => (∫ u in (0 : ℝ)..p.2, totalRate rate x u) - ∫ u in (0 : ℝ)..p.1, totalRate rate x u
@@ -687,8 +653,9 @@ theorem density_eq (hr0 : ∀ x t y, 0 ≤ rate x t y)
               ∫⁻ u in Ioi (t 0), ENNReal.ofReal (totalRate rate
                 (stateBefore next K (next x (y 0)) (Fin.tail y) (Fin.tail t) u) u) := by
           rw [← Ioc_union_Ioi_eq_Ioi hτ.le, lintegral_union measurableSet_Ioi
-            (Ioc_disjoint_Ioi le_rfl), ofReal_integral_eq_lintegral (totalRate_nonneg hr0 x)
-            (hri x) hτ.le]
+            (Ioc_disjoint_Ioi le_rfl), intervalIntegral.integral_of_le hτ.le,
+            ofReal_integral_eq_lintegral_ofReal ((hri x).intervalIntegrable τ (t 0)).1
+              (ae_of_all _ fun u => totalRate_nonneg hr0 x u)]
           congr 1
           · refine setLIntegral_congr_fun measurableSet_Ioc fun u hu => ?_
             simp only [stateBefore, not_lt.2 hu.2, ite_false]
