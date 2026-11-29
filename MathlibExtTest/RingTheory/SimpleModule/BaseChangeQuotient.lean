@@ -21,7 +21,7 @@ example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [FiniteDimensional k
     [IsSimpleModule (K ⊗[k] A) W] :
     ∃ (V : Submodule A W) (f : K ⊗[k] V →ₗ[K ⊗[k] A] W),
       IsSimpleModule A V ∧ Function.Surjective f :=
-  IsSimpleModule.exists_isSimpleModule_baseChange_surjective k K
+  IsSimpleModule.exists_isSimpleModule_baseChange_surjective k K A W
 
 -- The same over any field extension when `A` is finite-dimensional.
 example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k A]
@@ -30,7 +30,7 @@ example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k 
     [IsSimpleModule (K ⊗[k] A) W] :
     ∃ (V : Submodule A W) (f : K ⊗[k] V →ₗ[K ⊗[k] A] W),
       IsSimpleModule A V ∧ Function.Surjective f :=
-  IsSimpleModule.exists_isSimpleModule_baseChange_surjective_of_finiteDimensional k K
+  IsSimpleModule.exists_isSimpleModule_baseChange_surjective_of_finiteDimensional k K A W
 
 -- A nonzero submodule generates, through `c ⊗ v ↦ c • v`.
 example {k K A W : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k A]
