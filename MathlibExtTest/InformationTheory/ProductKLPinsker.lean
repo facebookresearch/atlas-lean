@@ -10,6 +10,7 @@ module
 
 import MathlibExt.InformationTheory.ProductKLPinsker
 import MathlibExt.InformationTheory.MeasurePinsker
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
 import Mathlib.MeasureTheory.Measure.Decomposition.Hahn
 
 /-! # Tests for KL tensorization and product Pinsker bounds -/
@@ -185,3 +186,51 @@ example :
   subst a
   refine (PMF.mem_support_iff _ _).2 ?_
   by_cases hi : i = 0 <;> simp [mixed, hi, threePoint]
+
+-- Both factors of P are fair on {0, 1}. Q biases only the first factor. The four
+-- nonzero P atoms have mass 1/4, with Q masses 3/8, 3/8, 1/8, and 1/8.
+example :
+    let fair := threePoint (1 / 2) (by norm_num) (by norm_num)
+    let p : Fin 2 → PMF (Fin 3) := fun _ ↦ fair
+    let q : Fin 2 → PMF (Fin 3) := fun i ↦ if i = 0 then repeated else fair
+    let P := Measure.pi (fun i ↦ (p i).toMeasure)
+    let Q := Measure.pi (fun i ↦ (q i).toMeasure)
+    (klDiv P Q).toReal = (1 / 2 : ℝ) * Real.log (4 / 3) ∧
+      (∑ i, (klDiv (p i).toMeasure (q i).toMeasure).toReal) =
+        (1 / 2 : ℝ) * Real.log (4 / 3) := by
+  classical
+  intro fair p q P Q
+  have hzero (i : Fin 2) (a : Fin 3) : q i a = 0 → p i a = 0 := by
+    by_cases hi : i = 0
+    · fin_cases a <;> norm_num [p, q, hi, fair, repeated, threePoint, ENNReal.ofReal_eq_zero]
+    · simp [p, q, hi]
+  have hac : P ≪ Q := pi_absolutelyContinuous_fintype _ _
+    (fun i ↦ toMeasure_absolutelyContinuous (hzero i))
+  have hjoint : (klDiv P Q).toReal = (1 / 2 : ℝ) * Real.log (4 / 3) := by
+    rw [toReal_klDiv_eq_sum hac (by simp)]
+    let w (x : Fin 2 → Fin 3) := P.real {x} * Real.log (P.real {x} / Q.real {x})
+    change (∑ x, w x) = _
+    have hmass (r : Fin 2 → PMF (Fin 3)) (a b : Fin 3) :
+        (Measure.pi (fun i ↦ (r i).toMeasure)).real {![a, b]} =
+          (r 0).toMeasure.real {a} * (r 1).toMeasure.real {b} := by
+      rw [pi_real_singleton, Fin.prod_univ_two]
+      rfl
+    calc
+      ∑ x, w x = ∑ a : Fin 3, ∑ b : Fin 3, w ![a, b] := by
+        rw [← (piFinTwoEquiv (fun _ ↦ Fin 3)).symm.sum_comp w, Fintype.sum_prod_type]
+        rfl
+      _ = (1 / 4 : ℝ) * Real.log (2 / 3) + 1 / 4 * Real.log (2 / 3) +
+          (1 / 4 * Real.log 2 + 1 / 4 * Real.log 2) := by
+        simp only [w, P, Q, hmass, toMeasure_real_singleton]
+        norm_num [Fin.sum_univ_three, p, q, fair, repeated, threePoint, ENNReal.toReal_ofReal]
+      _ = (1 / 2 : ℝ) * Real.log (4 / 3) := by
+        have hlog : Real.log (2 / 3) + Real.log 2 = Real.log (4 / 3) := by
+          rw [← Real.log_mul (by norm_num) (by norm_num)]
+          norm_num
+        rw [← hlog]
+        ring
+  have hs (i : Fin 2) : (p i).support ⊆ (q i).support := by
+    intro a ha
+    rw [PMF.mem_support_iff] at ha ⊢
+    exact mt (hzero i a) ha
+  exact ⟨hjoint, (klDiv_pi_eq_sum_and_tv_le.1 p q hs).1.symm.trans hjoint⟩
