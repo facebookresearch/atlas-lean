@@ -1,6 +1,6 @@
 # Emptiness of Büchi automata
 
-A Büchi automaton accepts some word exactly when an accepting state is reachable and lies on a cycle, which reduces emptiness to reachability; a second decision procedure finds the strongly connected components with the Kosaraju–Sharir algorithm and counts its graph-search steps.
+A Büchi automaton with finitely many states accepts some infinite word exactly when an accepting state is reachable from a start state and lies on a nonempty cycle, which reduces emptiness to reachability; a second decision procedure finds the strongly connected components with the Kosaraju–Sharir algorithm and counts its graph-search steps.
 
 - [Symbol-forgetting transition graph of a Büchi automaton](step.md)
 - [Lasso of a Büchi automaton](has-lasso.md)
