@@ -839,11 +839,12 @@ def windowPair (n m k : ℤ) (hnm : n + m = k)
     (a b ℓ u : ℤ) (hℓ : 1 ≤ ℓ) (hu : 1 ≤ u) (huℓ : u ≤ ℓ) :
     X.windowE n a ℓ u hℓ hu ⊗ Y.windowE m b ℓ u hℓ hu ⟶
       Z.windowE k (a + b) ℓ u hℓ hu :=
-  CokernelCofork.tensorDesc
-    (X.windowCofork n a ℓ u hℓ hu) (X.windowCoforkIsColimit n a ℓ u hℓ hu)
-    (Y.windowCofork m b ℓ u hℓ hu) (Y.windowCoforkIsColimit m b ℓ u hℓ hu)
-    (P.cyclesPair n m k hnm a b ℓ hℓ ≫ Z.windowπ k (a + b) ℓ u hℓ hu)
-    (P.boundaries_quotient_zero n m k hnm a b ℓ u hℓ hu huℓ)
+  (CokernelCofork.isColimitTensor
+    (X.windowCoforkIsColimit n a ℓ u hℓ hu)
+    (Y.windowCoforkIsColimit m b ℓ u hℓ hu)).desc
+      (CokernelCofork.ofπ
+        (P.cyclesPair n m k hnm a b ℓ hℓ ≫ Z.windowπ k (a + b) ℓ u hℓ hu)
+        (P.boundaries_quotient_zero n m k hnm a b ℓ u hℓ hu huℓ))
 
 /-- The window product preserves quotient representatives.
 
@@ -855,11 +856,12 @@ lemma quotient_windowPair (n m k : ℤ) (hnm : n + m = k)
     (X.windowπ n a ℓ u hℓ hu ⊗ₘ Y.windowπ m b ℓ u hℓ hu) ≫
         P.windowPair n m k hnm a b ℓ u hℓ hu huℓ =
       P.cyclesPair n m k hnm a b ℓ hℓ ≫ Z.windowπ k (a + b) ℓ u hℓ hu :=
-  CokernelCofork.tensor_π_desc
-    (X.windowCofork n a ℓ u hℓ hu) (X.windowCoforkIsColimit n a ℓ u hℓ hu)
-    (Y.windowCofork m b ℓ u hℓ hu) (Y.windowCoforkIsColimit m b ℓ u hℓ hu)
-    (P.cyclesPair n m k hnm a b ℓ hℓ ≫ Z.windowπ k (a + b) ℓ u hℓ hu)
-    (P.boundaries_quotient_zero n m k hnm a b ℓ u hℓ hu huℓ)
+  (CokernelCofork.isColimitTensor
+    (X.windowCoforkIsColimit n a ℓ u hℓ hu)
+    (Y.windowCoforkIsColimit m b ℓ u hℓ hu)).fac
+      (CokernelCofork.ofπ
+        (P.cyclesPair n m k hnm a b ℓ hℓ ≫ Z.windowπ k (a + b) ℓ u hℓ hu)
+        (P.boundaries_quotient_zero n m k hnm a b ℓ u hℓ hu huℓ)) WalkingParallelPair.one
 
 /-- The window product on long-interval representatives.
 
