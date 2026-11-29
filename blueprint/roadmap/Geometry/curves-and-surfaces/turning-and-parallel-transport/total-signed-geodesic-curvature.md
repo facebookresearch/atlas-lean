@@ -8,11 +8,13 @@ The last incoming tangent is compared with the first outgoing tangent, even when
 
 ## Depends on
 
+- [Orientation and positive quarter-turn of the tangent plane](../orientation-of-an-embedded-surface.md)
 - [Signed geodesic curvature on each arc](signed-geodesic-curvature.md)
 - [Oriented angle from incoming to outgoing tangent](../../euclidean-geometry/euclidean-affine-spaces/oriented-angle-of-vectors.md)
 - [Principal real representative of an angle](../../euclidean-geometry/euclidean-affine-spaces/principal-real-angle.md)
 
 ## Sources
 
+- [Oriented interval integral, definition in Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L661-L665).
 - Petrunin and Zamora Barrera, *What is differential geometry?: curves and surfaces*, [v7, §16D, p. 137](https://arxiv.org/pdf/2012.11814v7#page=137).
 - Tau Ceti, [Riemannian surfaces: orientation and corner conventions](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/Surfaces/README.md#L93-L118).
