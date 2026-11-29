@@ -65,12 +65,12 @@ private instance : Injective M :=
   (AddCommGrpCat.injective_as_module_iff ℚ).mpr inferInstance
 
 private lemma termsProjective (p : ℤ) : Projective (P.X p) :=
-  ModuleCat.projective_of_free (Basis.singleton (Fin 1) ℤ)
+  ModuleCat.projective_of_free (Module.Basis.singleton (Fin 1) ℤ)
 
 private lemma imagesProjective (p q : ℤ) : Projective (Abelian.image (P.d p q)) := by
   let f := P.d p q
   obtain ⟨n, ⟨b⟩⟩ := Submodule.nonempty_basis_of_pid
-    (Basis.singleton (Fin 1) ℤ) f.hom.range
+    (Module.Basis.singleton (Fin 1) ℤ) f.hom.range
   let e : Abelian.image f ≅ ModuleCat.of ℤ f.hom.range :=
     Abelian.imageIsoImage f ≪≫ ModuleCat.imageIsoRange f
   exact Projective.of_iso e.symm (ModuleCat.projective_of_free b)
@@ -89,7 +89,7 @@ example : ((homFixedCoefficient P M).d 0 1).hom unitMap = 0 := by
   have h := homFixedCoefficient_d_apply P M 0 1 unitMap
   have hz : P.d 1 0 ≫ unitMap = 0 := by
     change (0 : V ⟶ V) ≫ unitMap = 0
-    exact zero_comp _
+    exact zero_comp
   exact h.trans hz
 
 private abbrev sourceMap : P ⟶ P := (-2 : ℤ) • 𝟙 P
@@ -164,6 +164,8 @@ private def minusIdentity : P ≅ P where
 example : QuasiIso (homFixedCoefficientMap minusIdentity.hom (𝟙 M)) := by
   letI : QuasiIso minusIdentity.hom := inferInstance
   exact homFixedCoefficientMap_quasiIso minusIdentity.hom M
+
+local instance : HasExt.{1} C := HasExt.standard C
 
 private abbrev UCT : ShortComplex AddCommGrpCat.{1} :=
   homFixedCoefficientUniversalCoefficientSequence.{1, 0, 1} (C := C) P M 1
