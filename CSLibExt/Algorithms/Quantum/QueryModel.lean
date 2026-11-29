@@ -1243,7 +1243,10 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Bounded-error query complexity `Q_ε(f)`.** For a promise domain `D` of Boolean inputs and
 `f : (ι → Bool) → Bool`, the least `T` such that some `T`-query algorithm with the bit oracle
-and a finite workspace computes `f` on `D` with error at most `ε`; `⊤` when there is none. -/
+and a finite workspace computes `f` on `D` with error at most `ε`; `⊤` when there is none.
+When `ι` is empty, `(ι × Bool) × W` is empty for every workspace `W`, so no such algorithm
+exists and the value is `⊤`, even for a constant function; this is the empty-index boundary
+of the register encoding; the usual query-complexity reading takes the index type nonempty. -/
 noncomputable def queryComplexity (D : Set (ι → Bool)) (f : (ι → Bool) → Bool) (ε : ℝ) : ℕ∞ :=
   ⨅ (T : ℕ) (_ : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QueryAlgorithm ((ι × Bool) × W) T), A.ComputesWithin bitOracle D f ε), (T : ℕ∞)
@@ -1251,7 +1254,11 @@ noncomputable def queryComplexity (D : Set (ι → Bool)) (f : (ι → Bool) →
 /-- **Bounded-error value query complexity.** For a promise domain `D` of inputs
 `x : ι → Fin m` and `f : (ι → Fin m) → Bool`, the least `T` such that some `T`-query algorithm
 with the value oracle `valueOracle k` and a finite workspace computes `f` on `D` with error at
-most `ε`; `⊤` when there is none. -/
+most `ε`; `⊤` when there is none.
+When `ι` is empty, `(ι × (Fin k → Bool)) × W` is empty for every workspace `W`, so no
+such algorithm exists and the value is `⊤`, even for a constant function; this is the
+empty-index boundary of the register encoding; the usual query-complexity reading
+takes the index type nonempty. -/
 noncomputable def valueQueryComplexity {m : ℕ} (k : ℕ) (D : Set (ι → Fin m))
     (f : (ι → Fin m) → Bool) (ε : ℝ) : ℕ∞ :=
   ⨅ (T : ℕ) (_ : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
