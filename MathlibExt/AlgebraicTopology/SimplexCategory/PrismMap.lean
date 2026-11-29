@@ -87,7 +87,6 @@ def map (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) : ⦋n + 1⦌ ⟶ ⦋m + 1�
           exact Nat.sub_le_sub_right (Fin.le_iff_val_le_val.mp hrs) 1 }
 
 /-- Vertex formula for the duplicated-vertex map. The cut determines which copy is used. -/
-@[simp]
 theorem map_apply (e : ⦋n⦌ ⟶ ⦋m⦌) (i : Fin (n + 1)) (r : Fin (n + 2)) :
     (map e i).toOrderHom r =
       if h : r ≤ i.castSucc then

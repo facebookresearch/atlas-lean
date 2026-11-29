@@ -78,9 +78,9 @@ def pullbackCoordinates (τ : L ⟶ m) :
     Fin (L.len + 1) × Fin (q.len + 1) →o Fin (m.len + 1) × Fin (q.len + 1) :=
   (sourceCoordinate τ).prod externalCoordinate
 
-/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, and `ρ : L ⟶ q`, the monotone map `Fin (L.len +
-1) × Fin (q.len + 1) →o Fin (m.len + 1) × Fin (q.len + 1)` given by `(x, k) ↦ (τ.toOrderHom x,
-ρ.toOrderHom x)`. -/
+/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, and `ρ : L ⟶ q`, the monotone map
+`Fin (L.len + 1) × Fin (q.len + 1) →o Fin (m.len + 1) × Fin (q.len + 1)`
+given by `(x, k) ↦ (τ.toOrderHom x, ρ.toOrderHom x)`. -/
 def domainCoordinates (τ : L ⟶ m) (ρ : L ⟶ q) :
     Fin (L.len + 1) × Fin (q.len + 1) →o Fin (m.len + 1) × Fin (q.len + 1) :=
   (sourceCoordinate τ).prod (domainCoordinate ρ)
@@ -98,15 +98,15 @@ theorem pullbackCoordinates_apply (τ : L ⟶ m)
     (p : Fin (L.len + 1) × Fin (q.len + 1)) :
     pullbackCoordinates τ p = (τ.toOrderHom p.1, p.2) := rfl
 
-/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and `p : Fin (L.len + 1) × Fin (q.len
-+ 1)`,
+/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and
+`p : Fin (L.len + 1) × Fin (q.len + 1)`,
 `domainCoordinates τ ρ p = (τ.toOrderHom p.1, ρ.toOrderHom p.1)`. -/
 theorem domainCoordinates_apply (τ : L ⟶ m) (ρ : L ⟶ q)
     (p : Fin (L.len + 1) × Fin (q.len + 1)) :
     domainCoordinates τ ρ p = (τ.toOrderHom p.1, ρ.toOrderHom p.1) := rfl
 
-/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and `p : Fin (L.len + 1) × Fin (q.len
-+ 1)`,
+/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and
+`p : Fin (L.len + 1) × Fin (q.len + 1)`,
 `minimumCoordinates τ ρ p = (τ.toOrderHom p.1, min (ρ.toOrderHom p.1) p.2)`. -/
 theorem minimumCoordinates_apply (τ : L ⟶ m) (ρ : L ⟶ q)
     (p : Fin (L.len + 1) × Fin (q.len + 1)) :
@@ -144,8 +144,8 @@ def minimumToPullback (τ : L ⟶ m) (ρ : L ⟶ q) :
     (minimumCoordinates τ ρ).toFunctor ⟶ (pullbackCoordinates τ).toFunctor :=
   OrderHom.equivalenceFunctor.functor.map (homOfLE (minimum_le_pullback τ ρ))
 
-/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and `p : Fin (L.len + 1) × Fin (q.len
-+ 1)`,
+/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and
+`p : Fin (L.len + 1) × Fin (q.len + 1)`,
 `(minimumToDomain τ ρ).app p = homOfLE (minimum_le_domain τ ρ p)`.
 The component is the unique arrow in the componentwise preorder category from the minimum
 coordinates to the source-parameter coordinates. -/
@@ -153,8 +153,8 @@ theorem minimumToDomain_app (τ : L ⟶ m) (ρ : L ⟶ q)
     (p : Fin (L.len + 1) × Fin (q.len + 1)) :
     (minimumToDomain τ ρ).app p = homOfLE (minimum_le_domain τ ρ p) := rfl
 
-/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and `p : Fin (L.len + 1) × Fin (q.len
-+ 1)`,
+/-- For `L, m, q : SimplexCategory`, `τ : L ⟶ m`, `ρ : L ⟶ q`, and
+`p : Fin (L.len + 1) × Fin (q.len + 1)`,
 `(minimumToPullback τ ρ).app p = homOfLE (minimum_le_pullback τ ρ p)`.
 This is the unique preorder arrow from the minimum coordinates to the coordinates with external
 parameter `p.2`. -/

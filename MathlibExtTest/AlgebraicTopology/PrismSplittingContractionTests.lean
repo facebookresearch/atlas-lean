@@ -53,7 +53,7 @@ private abbrev split := P.splitting
 private abbrev Q : SimplicialObject (Type) := (SimplicialObject.const (Type)).obj Bool
 private def constantTrue : P ⟶ Q where
   app _ := ↾fun _ => true
-  naturality _ := by ext x; rfl
+  naturality _ _ _ := by ext x; rfl
 private def prescribed (n : ℕ) (_ : Fin (n + 1)) :
     split.N n ⟶ Q.obj (op ⦋n + 1⦌) := ↾fun _ => true
 
@@ -65,13 +65,13 @@ private lemma prism_constant {n : ℕ} (i : Fin (n + 1)) :
   ext x
   rfl
 
-private def faceLaws (d : ℕ) :
-    SplittingPrismFaceDescent.Faces split prescribed constantTrue constantTrue d where
-  zero := by rw [prism_constant]; ext x; rfl
-  last := by rw [prism_constant]; ext x; rfl
-  early r hr j hj := by rw [prism_constant, prism_constant]; ext x; rfl
-  late r hr j hj hj' := by rw [prism_constant, prism_constant]; ext x; rfl
-  middle r hr := by rw [prism_constant, prism_constant]; ext x; rfl
+private theorem faceLaws (d : ℕ) :
+    SplittingPrismFaceDescent.Faces split prescribed constantTrue constantTrue d :=
+  { zero := by rw [prism_constant]; ext x; rfl
+    last := by rw [prism_constant]; ext x; rfl
+    early := fun r hr j hj => by rw [prism_constant, prism_constant]; ext x; rfl
+    late := fun r hr j hj hj' => by rw [prism_constant, prism_constant]; ext x; rfl
+    middle := fun r hr => by rw [prism_constant, prism_constant] }
 
 private def splitHomotopy : SimplicialObject.Homotopy constantTrue constantTrue :=
   SplittingPrismFaceDescent.toHomotopy split prescribed constantTrue constantTrue
@@ -122,7 +122,7 @@ example (i : Fin 3) : SSet.stdSimplex.asOrderHom
 
 private def fromFalse : (SimplicialObject.const (Type)).obj PUnit ⟶ Q where
   app _ := ↾fun _ => false
-  naturality _ := by ext x; rfl
+  naturality _ _ _ := by ext x; rfl
 private def falseEdge : PUnit ⟶ Q.obj (op ⦋1⦌) := ↾fun _ => false
 private def constantSourceHomotopy := ConstantSourcePrism.homotopy fromFalse fromFalse falseEdge
   (by ext x; rfl) (by ext x; rfl)
