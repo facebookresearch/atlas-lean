@@ -22,7 +22,9 @@ of an invertible lower triangular matrix with ones on the diagonal.
 ## References
 
 * Scott Aaronson and Daniel Gottesman, *Improved simulation of stabilizer circuits*,
-  Physical Review A **70** (2004), 052328, Section VI, Lemma 7 and its proof.
+  arXiv:quant-ph/0406196v5, Section VI, Lemma 7 and its proof (the corrected version).
+  https://arxiv.org/abs/quant-ph/0406196v5
+  Published as Physical Review A **70** (2004), 052328,
   https://doi.org/10.1103/PhysRevA.70.052328
 -/
 
@@ -38,7 +40,8 @@ invertible lower triangular matrix `M` with ones on the diagonal such that
 `A + Matrix.diagonal d = M * Mᵀ`. The statement includes `n = 0`.
 
 This is Lemma 7 and the choice of factor in its proof, Section VI of Scott Aaronson and
-Daniel Gottesman, *Improved simulation of stabilizer circuits*. -/
+Daniel Gottesman, *Improved simulation of stabilizer circuits*, in the corrected version
+arXiv:quant-ph/0406196v5. -/
 theorem exists_diagonal_add_eq_mul_transpose {n : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod 2))
     (hA : A.IsSymm) :
     ∃ (d : Fin n → ZMod 2) (M : Matrix (Fin n) (Fin n) (ZMod 2)),
