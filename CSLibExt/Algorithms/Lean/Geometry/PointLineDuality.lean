@@ -71,8 +71,7 @@ private theorem span_eq_line {L : AffineLine} {p q : ℝ × ℝ}
   exact Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le hle)
     ((finrank_line hne).trans L.property.2.symm)
 
-/-- Points with different abscissae determine a unique nonvertical line. Its underlying affine
-subspace is the span of the two points. -/
+/-- Points with different abscissae determine a unique nonvertical line. -/
 theorem existsUnique_join (p q : ℝ × ℝ) (hx : p.1 ≠ q.1) :
     ∃! L : NonverticalLine, p ∈ L.val.val ∧ q ∈ L.val.val := by
   have hne : p ≠ q := fun e ↦ hx (congrArg Prod.fst e)
@@ -134,7 +133,7 @@ open NonverticalLine
   change graph s t = graph s (- -t)
   rw [neg_neg]
 
-/-- Incidence reverses the roles of points and lines. -/
+/-- Incidence reverses the roles of points and nonvertical lines. -/
 theorem incidence (p : ℝ × ℝ) (L : NonverticalLine) :
     p ∈ L.val.val ↔ pointLineDuality.symm L ∈ (pointLineDuality p).val.val := by
   obtain ⟨q, rfl⟩ := pointLineDuality.surjective L
@@ -164,7 +163,7 @@ private theorem graph_direction (s t : ℝ) :
   congr 2
   ext <;> simp [vsub_eq_sub]
 
-/-- Parallelism in the affine plane is equality of the abscissae of the dual points. -/
+/-- Two nonvertical lines are parallel exactly when their dual points have equal abscissae. -/
 theorem parallel_iff (L M : NonverticalLine) :
     L.val.val.Parallel M.val.val ↔ (pointLineDuality.symm L).1 = (pointLineDuality.symm M).1 := by
   obtain ⟨p, rfl⟩ := pointLineDuality.surjective L
