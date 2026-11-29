@@ -4,4 +4,4 @@ Let $(\Omega, \mu)$ be a measure space and $X_0, X_1, X_2, \dots$ real random va
 
 $$\int \frac{1}{n} \sum_{i=0}^{n-1} X_i \, d\mu = \int X_0 \, d\mu.$$
 
-Neither independence nor a probability measure is assumed: identical distribution makes each $X_i$ integrable with the integral of $X_0$, and the identity follows by linearity. This is a case of the [expectation of a sample mean with a common mean](integral-sample-mean.md).
+Neither independence nor a probability measure is assumed: identical distribution makes each $X_i$ integrable with the integral of $X_0$, and the identity follows by linearity. This is a case of the [expectation of a sample mean with a common mean](../../../laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md).
