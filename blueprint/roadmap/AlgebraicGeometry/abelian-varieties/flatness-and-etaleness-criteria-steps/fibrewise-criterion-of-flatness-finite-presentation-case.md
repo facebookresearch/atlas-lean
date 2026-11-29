@@ -14,10 +14,12 @@ Its proof uses the inputs listed under Expansion.
 
 ## Expansion
 
-A good expansion has pages for: the reduction to the case where $R$ is Noetherian by absolute
-Noetherian approximation of the data (Stacks project, Algebra, Section 10.127), and then the
-[Noetherian case](fibrewise-criterion-of-flatness-noetherian-case.md), as in the proof of the
-Stacks project, Algebra, Lemma 10.128.9.
+A good expansion has pages for: the case where $S$ is essentially of finite presentation over $R$
+(Stacks project, Algebra, Lemma 10.128.8), by absolute Noetherian approximation of the data
+(Section 10.127), Lemma 10.128.3 (Tag 00R6), which passes the flatness of a module to a stage of
+the approximation, and the [Noetherian case](fibrewise-criterion-of-flatness-noetherian-case.md);
+and Lemma 10.128.4 (Tag 046Y), which shows that $S$ is essentially of finite presentation over $R$,
+as in the proof of the Stacks project, Algebra, Lemma 10.128.9.
 
 ## Sources
 

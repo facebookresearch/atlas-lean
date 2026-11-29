@@ -4,11 +4,13 @@ Let $R \to S \to S'$ be local homomorphisms of Noetherian local rings, $\mathfra
 ideal of $R$ and $M$ a nonzero finite $S'$-module. If $M / \mathfrak m M$ is flat over
 $S / \mathfrak m S$ and $M$ is flat over $R$, then $S$ is flat over $R$ and $M$ is flat over $S$.
 
-The proof applies the
+The proof applies the variant of the
 [local criterion for flatness](../../../RingTheory/not-yet-classified/flat-of-comap-maximal-ideal-r-tensor-inj.md)
-to $M$ over $S$: with $I = \mathfrak m S$, $M / IM$ is flat over $S / I$, and the flatness of $M$
-over $R$ gives the vanishing of $\operatorname{Tor}_1^S(S/I, M)$. For $M = S'$, flatness of $S'$
-over $S$ alone is `IsLocalRing.flat_of_isScalarTower_of_flat_of_flat_quotient_maximalIdeal_map`.
+for an ideal (the Stacks project, Algebra, Lemma 10.99.10, Tag 00ML) to $M$ over $S$: with
+$I = \mathfrak m S$, $M / IM$ is flat over $S / I$, and the flatness of $M$ over $R$ gives the
+vanishing of $\operatorname{Tor}_1^S(S/I, M)$. The variant follows from the local criterion, as
+that vanishing gives the vanishing of $\operatorname{Tor}_1^S(\kappa, M)$ for the residue field
+$\kappa$ of $S$ (Lemma 10.99.8).
 
 ## Proof depends on
 

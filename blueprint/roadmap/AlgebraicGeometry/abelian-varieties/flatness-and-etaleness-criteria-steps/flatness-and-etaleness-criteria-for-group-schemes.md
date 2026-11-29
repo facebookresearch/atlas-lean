@@ -47,6 +47,8 @@ and [the differential of a product](differential-of-a-product-of-morphisms.md).
   and [étaleness through the fibres](etaleness-through-the-fibres.md), for item 2
 - [Surjective homomorphisms onto reduced group schemes are flat](surjective-homomorphisms-onto-reduced-groups-are-flat.md),
   for the flatness in item 3
+- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
+  for the reducedness of a smooth target in item 3
 - [Étale homomorphisms of smooth group schemes](etale-homomorphisms-of-smooth-groups.md), for the
   étaleness in item 3
 - [Differential of a product of morphisms](differential-of-a-product-of-morphisms.md), for the
@@ -62,7 +64,7 @@ and [the differential of a product](differential-of-a-product-of-morphisms.md).
   (Tag 039C); Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU).
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>: the
-  proof of Proposition 2.3.15, p. 17, and Proposition B.1.4 with its proof.
+  proof of Proposition 2.3.15, pp. 16–17, and Proposition B.1.4 with its proof.
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the proof of Theorem I.7.2, p. 33 (the
   differential of $n_A$, its additivity and étaleness by homogeneity).
