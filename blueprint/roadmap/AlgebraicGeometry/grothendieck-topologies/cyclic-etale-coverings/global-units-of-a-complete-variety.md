@@ -17,6 +17,11 @@ This node is still to be broken down. A good expansion states and links:
 - that for $a \in k^\times$ the polynomial $T^n - a$ is separable, as its derivative $n T^{n-1}$
   vanishes only at $0$, so that it has a root in the separably closed field $k$.
 
+## Depends on
+
+- [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+  for varieties over a field
+
 ## Sources
 
 - The Stacks Project, Tag 0363 (Lemma 33.7.6), <https://stacks.math.columbia.edu/tag/0363>, and
