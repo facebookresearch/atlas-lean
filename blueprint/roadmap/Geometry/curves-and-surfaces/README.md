@@ -5,6 +5,7 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
+- [Geodesics and small distance circles on embedded surfaces](embedded-surface-geodesics/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
 - [Optimal paper Möbius band](optimal-paper-m-bius-band/README.md)
