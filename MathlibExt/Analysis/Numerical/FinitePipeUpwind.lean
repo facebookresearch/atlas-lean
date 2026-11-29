@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
+import MathlibExt.Analysis.Numerical.Certified
 
 /-!
 # Error of upwind transport in a finite pipe
@@ -35,8 +36,8 @@ accumulated nodal error without any periodic extension of the data.
 - Leif Rune Hellevik, *Numerical Methods for Engineers*, §7.3, equations (7.18)–(7.21):
   bounds for a convex combination of grid values.
   <https://leifh.folk.ntnu.no/teaching/tkt4140/._main060.html#ch5:sec23>
-- `MathlibExt.Analysis.first_order_propagation_remainder_bound`: the whole-line counterpart
-  of the Taylor estimate used here.
+- `Certified.abs_sub_taylorWithinEval_le`: the Taylor truncation bound specialized here to
+  degree one.
 -/
 
 public section
@@ -54,26 +55,19 @@ private theorem abs_taylor_sub_le {f : ℝ → ℝ} {L x y B : ℝ}
   have hsub : uIcc x y ⊆ Icc 0 L := uIcc_subset_Icc hx hy
   have hdiff := hf.differentiableOn (by norm_num) x hx
   have hderiv := derivWithin_subset hsub ((uniqueDiffOn_uIcc hxy) x left_mem_uIcc) hdiff
-  obtain ⟨z, hz, hrem⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 1) hxy (hf.mono hsub)
-  have hz' : z ∈ Icc 0 L := hsub (Ioo_subset_Icc_self hz)
-  have huniq : UniqueDiffOn ℝ (Icc 0 L) := uniqueDiffOn_Icc hL
-  have hzDiff := hf.contDiffAt (Filter.mem_of_superset (Icc_mem_nhds_iff.2 hz) hsub)
-  have hbound : |iteratedDeriv 2 f z| ≤ B := by
-    rw [← iteratedDerivWithin_eq_iteratedDeriv huniq hzDiff hz']
+  have hbound (z : ℝ) (hz : z ∈ uIoo x y) : |iteratedDeriv 2 f z| ≤ B := by
+    have hz' : z ∈ Icc 0 L := hsub (Ioo_subset_Icc_self hz)
+    have hzDiff := hf.contDiffAt (Filter.mem_of_superset (Icc_mem_nhds_iff.2 hz) hsub)
+    rw [← iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc hL) hzDiff hz']
     exact hB z hz'
   have hpoly : taylorWithinEval f 1 (uIcc x y) x y =
       f x + derivWithin f (Icc 0 L) x * (y - x) := by
     rw [show (1 : ℕ) = 0 + 1 from rfl, taylorWithinEval_succ, taylor_within_zero_eval,
       iteratedDerivWithin_one, hderiv]
     simp [smul_eq_mul, mul_comm]
-  rw [← hpoly, hrem, show (1 + 1 : ℕ) = 2 from rfl, Nat.factorial_two]
-  rw [abs_div, abs_mul, abs_of_nonneg (sq_nonneg (y - x)),
-    abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℕ))]
-  calc
-    _ ≤ B * (y - x) ^ 2 / (2 : ℕ) :=
-      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hbound (sq_nonneg _))
-        (Nat.cast_nonneg _)
-    _ = _ := by norm_num [div_mul_eq_mul_div]
+  have hrem := Certified.abs_sub_taylorWithinEval_le (n := 1) (hf.mono hsub) hbound
+  rw [hpoly, show (1 + 1 : ℕ) = 2 from rfl, Nat.factorial_two, sq_abs] at hrem
+  simpa [div_mul_eq_mul_div] using hrem
 
 /-- **Error of upwind transport in a finite pipe.** Let `ℓ`, `T`, `dt` and `a` be positive and
 `N > 0`. Put `dx = ℓ / N` and `ν = a * dt / dx` with `ν ≤ 1` (so `0 < ν ≤ 1`). Let `u` be
