@@ -77,9 +77,11 @@ adaptive adversaries are covered. -/
 def IsFTRLRun (K : Set E) (ψ : E → ℝ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) : Prop :=
   ∀ t, x t ∈ K ∧ IsMinOn (cumObj ψ ℓ t) K (x t)
 
-omit [NormedSpace ℝ E] in
-/-- Existence of an FTRL run on a nonempty compact set under continuity. -/
-theorem exists_isFTRLRun {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} (hK : IsCompact K)
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- Existence of an FTRL run on a nonempty compact set under continuity, in a
+topological space. -/
+theorem exists_isFTRLRun [TopologicalSpace E]
+    {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} (hK : IsCompact K)
     (hne : K.Nonempty) (hψ : ContinuousOn ψ K) (hℓ : ∀ t, ContinuousOn (ℓ t) K) :
     ∃ x, IsFTRLRun K ψ ℓ x := by
   have hcont : ∀ t, ContinuousOn (cumObj ψ ℓ t) K := by
@@ -156,15 +158,14 @@ theorem strongConvexOn_cumObj {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → 
       rw [Pi.add_apply]
       exact cumObj_succ ψ ℓ n y
     rw [hfun]
-    exact strongConvexOn_add_convexOn _ _ _ _ ih (hℓ n)
+    exact strongConvexOn_add_convexOn ih (hℓ n)
 
 /-- Stability of FTRL iterates: when the iterate sequence is an FTRL run on
 the set, the regularizer is strongly convex on the set with positive modulus,
 every loss is convex on the set, and the per-round constants are nonnegative
 numbers bounding the loss difference at the current iterate against any point
 of the set by the constant times the distance, consecutive iterates move at
-most the per-round constant over the modulus, which bounds the per-round
-cost. -/
+most `L t / μ`, and the per-round cost drop is at most `L t ^ 2 / μ`. -/
 theorem stability {K : Set E} {ψ : E → ℝ} {ℓ : ℕ → E → ℝ} {x : ℕ → E} {μ : ℝ} {L : ℕ → ℝ}
     (h : IsFTRLRun K ψ ℓ x) (hμ : 0 < μ)
     (hψ : StrongConvexOn K μ ψ) (hℓ : ∀ t, ConvexOn ℝ K (ℓ t)) (hL0 : ∀ t, 0 ≤ L t)
@@ -582,8 +583,9 @@ theorem lazyOGD_regret_le {K : Set E} {η : ℝ} {g : ℕ → E} {x : ℕ → E}
   linarith [hmain, hdrop]
 
 /-- RFTL with the half squared distance regularizer is exactly lazy projected
-descent: minimizing its objective is finding the nearest point in `K` to the
-center minus the step size times the cumulative gradient. -/
+descent: minimizing its objective is, for points in the feasible set, finding
+the nearest point in `K` to the center minus the step size times the
+cumulative gradient. -/
 theorem rftl_eq_lazyProjGD {K : Set E} {η : ℝ} {g : ℕ → E} {x0 x : E} (t : ℕ) :
     IsMinOn (fun y => η * ∑ s ∈ Finset.range t, innerSL ℝ (g s) y + ‖y - x0‖ ^ 2 / 2)
       K x ↔

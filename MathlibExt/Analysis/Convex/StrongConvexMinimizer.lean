@@ -20,7 +20,8 @@ Derivative-free companions to the gradient form in
 `MathlibExt.Analysis.Convex.GradientDescentStronglyConvex`: a strongly
 convex function plus a convex one keeps the modulus, quadratic growth at
 a minimizer of a strongly convex function, and one-strong convexity of
-half the squared distance to a center on every convex set.
+half the squared distance to a center on every convex set in a real
+inner product space.
 -/
 
 @[expose] public section
@@ -37,8 +38,10 @@ section StrongConvex
 
 variable [NormedSpace ℝ E]
 
-/-- A strongly convex function plus a convex one keeps the modulus. -/
-theorem strongConvexOn_add_convexOn (f g : E → ℝ) (K : Set E) (μ : ℝ)
+/-- If one function is strongly convex with that modulus on the set and the
+other is convex on the set, then their sum is strongly convex with that
+modulus on the set. -/
+theorem strongConvexOn_add_convexOn {f g : E → ℝ} {K : Set E} {μ : ℝ}
     (hf : StrongConvexOn K μ f) (hg : ConvexOn ℝ K g) :
     StrongConvexOn K μ (f + g) := by
   have h := UniformConvexOn.add hf hg.uniformConvexOn_zero
