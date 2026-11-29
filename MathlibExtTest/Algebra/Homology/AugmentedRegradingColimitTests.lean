@@ -362,10 +362,15 @@ example : corner ≫ cornerRetraction = 𝟙 (cornerZ ⊞ cornerZ) :=
 
 example : (biprod.inr : cornerZ ⟶ cornerZ ⊞ cornerZ) ≫ corner ≫
     (biprod.snd : (cornerZ ⊞ cornerZ) ⊞ cornerZ ⟶ cornerZ) = 𝟙 cornerZ := by
-  change ((biprod.inr : cornerZ ⟶ cornerZ ⊞ cornerZ) ≫ corner) ≫
-    (biprod.snd : (cornerZ ⊞ cornerZ) ⊞ cornerZ ⟶ cornerZ) = 𝟙 cornerZ
-  rw [cornerPushout.inNew_biprodInrCorner]
-  exact biprod.inr_snd
+  have hnew : (biprod.inr : cornerZ ⟶ cornerZ ⊞ cornerZ) ≫ corner =
+      (biprod.inr : cornerZ ⟶ (cornerZ ⊞ cornerZ) ⊞ cornerZ) :=
+    cornerPushout.inNew_biprodInrCorner (biprod.inl : cornerZ ⟶ cornerZ ⊞ cornerZ)
+  calc
+    _ = ((biprod.inr : cornerZ ⟶ cornerZ ⊞ cornerZ) ≫ corner) ≫ biprod.snd :=
+      (Category.assoc _ _ _).symm
+    _ = (biprod.inr : cornerZ ⟶ (cornerZ ⊞ cornerZ) ⊞ cornerZ) ≫ biprod.snd :=
+      congrArg (fun f => f ≫ biprod.snd) hnew
+    _ = 𝟙 cornerZ := biprod.inr_snd
 
 example : biprod.map (𝟙 cornerZ) b ≫ (cornerPushout.biprodInrIso).hom =
     biprod.map (𝟙 cornerZ) b :=
@@ -441,9 +446,11 @@ private lemma secondKernelLift_inclusion :
     (KernelFork.ofι (biprod.inr : kernelZ ⟶ kernelZ ⊞ kernelZ) (by simp)) WalkingParallelPair.zero
 
 example : secondKernelLift ≫ liftedKernel.ι ≫ biprod.snd = 𝟙 kernelZ := by
-  change (secondKernelLift ≫ liftedKernel.ι) ≫ biprod.snd = 𝟙 kernelZ
-  rw [secondKernelLift_inclusion]
-  exact biprod.inr_snd
+  calc
+    _ = (secondKernelLift ≫ liftedKernel.ι) ≫ biprod.snd := (Category.assoc _ _ _).symm
+    _ = (biprod.inr : kernelZ ⟶ kernelZ ⊞ kernelZ) ≫ biprod.snd :=
+      congrArg (fun f => f ≫ biprod.snd) secondKernelLift_inclusion
+    _ = 𝟙 kernelZ := biprod.inr_snd
 
 example : (liftedKernel.shortComplex.map idFunctor).ShortExact :=
   idFunctor.kernelLiftOfEpi_mappedShortExact idKernelClosure _
