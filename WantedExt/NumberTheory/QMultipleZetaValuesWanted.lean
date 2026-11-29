@@ -470,23 +470,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
 
-/-- **Quasi-shuffle relations for general qMZVs.** Consider words in letters $(k, Q)$ with
-$k \in \mathbb{N}$ and $Q \in \mathbb{Q}[X]$, and let $u$ and $v$ be words in which every letter
-satisfies $\deg Q \le k$ and the first letter, if any, satisfies $Q(0) = 0$. Let $u \ast v$ be
-the quasi-shuffle product of $u$ and $v$ with letter product
-$(k_1, Q_1) \diamond (k_2, Q_2) = (k_1 + k_2, Q_1 Q_2)$, a formal sum of words. Then
-$\zeta_q(u)\,\zeta_q(v) = \zeta_q(u \ast v)$, where $\zeta_q$ sends a word
-$(k_1, Q_1) \cdots (k_r, Q_r)$ to the general qMZV $\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$
-and is extended linearly to formal sums of words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 2 (`integers-2024-A6-prop-2`). -/
-public theorem_wanted qMZV_mul_eq_sum_quasiShuffle (u v : List (ℕ × Polynomial ℚ))
-    (hu : ∀ p ∈ u, p.2.natDegree ≤ p.1) (hu0 : ∀ p ∈ u.head?, p.2.coeff 0 = 0)
-    (hv : ∀ p ∈ v, p.2.natDegree ≤ p.1) (hv0 : ∀ p ∈ v.head?, p.2.coeff 0 = 0) :
-    qMZV u * qMZV v =
-      ((quasiShuffle (fun a b => [(a.1 + b.1, a.2 * b.2)]) u v).map qMZV).sum
-
 /-- **Stuffle product formula for Schlesinger–Zudilin qMZVs.** Write $\zeta_q^{SZ}$ for the
 Schlesinger–Zudilin qMZV. Let $v$ and $w$ be finite lists of natural numbers that are
 SZ-admissible, that is, each is empty or has first entry at least $1$. Then
