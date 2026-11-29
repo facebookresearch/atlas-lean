@@ -127,9 +127,10 @@ theorem dependability_eq_generalizability_of_itemVariance_eq_zero
       = generalizabilityCoefficient sigmaP2 sigmae2 m := by
   simp only [dependabilityCoefficient, generalizabilityCoefficient, attenuationFactor, zero_add]
 
-/-- In the crossed person-by-item model, the dependability and generalizability coefficients
-with `m = Fintype.card Item` are the variance ratios of the person effect against the absolute
-error `Delta_p` and the relative error `delta_p`. -/
+/-- Under a probability measure `μ`, in the crossed person-by-item model with square-integrable
+item effects `I i` and residuals `e p i` (`hI_mem`, `he_mem`), the dependability and
+generalizability coefficients with `m = Fintype.card Item` are the variance ratios of the person
+effect against the absolute error `Delta_p` and the relative error `delta_p`. -/
 theorem dependability_generalizability_eq_variance_ratio
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ]

@@ -114,7 +114,9 @@ theorem ae_tendsto_card_smul_jackCov_apply {Z : ℕ → Ω → n → ℝ} (hinde
   rw [Fin.sum_univ_eq_sum_range (fun b => Z b ω i * Z b ω j) B,
     Fin.sum_univ_eq_sum_range (fun b => Z b ω i) B, Fin.sum_univ_eq_sum_range (fun b => Z b ω j) B]
 
-/-- **Consistency in the matrix topology**: almost surely `B · V_jack → Cov(Z 0)` as matrices. -/
+/-- **Consistency in the matrix topology**: under a probability measure `μ`, for mutually
+independent (`hindep`), identically distributed (`hident`) vectors `Z b` with square-integrable
+coordinates (`hL2`), almost surely `B · V_jack → Cov(Z 0)` as matrices. -/
 theorem ae_tendsto_card_smul_jackCov {Z : ℕ → Ω → n → ℝ} (hindep : iIndepFun Z μ)
     (hident : ∀ b, IdentDistrib (Z b) (Z 0) μ μ) (hL2 : ∀ i, MemLp (fun ω => Z 0 ω i) 2 μ) :
     ∀ᵐ ω ∂μ, Tendsto (fun B : ℕ => (B : ℝ) • jackCov (fun b : Fin B => Z b ω)) atTop
