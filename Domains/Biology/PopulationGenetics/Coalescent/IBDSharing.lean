@@ -195,9 +195,10 @@ segments with length in `[u, v]` over a region of genetic length `γ`: `γ` time
 conditions below are the per-site probability and the mean length of a randomly sampled segment.
 The site model has no count, so it does not make this the mean of one. When `π` is the
 coalescence-time density of a site model under a probability measure and the conditions of items
-6 and 7 of `expected_ibd_sharing` hold, that theorem gives `0 < ibdSharingProb π u v`, a positive
-normaliser `Z` and the mean `ibdSharingProb π u v / Z` of `sampledLengthLaw π u v`, so the
-quotient is `γ Z > 0` for `0 < γ` and no truncation occurs. -/
+6 and 7 of `expected_ibd_sharing` hold, that theorem, applied to the one-site genome of that site
+(`ν` a Dirac mass), gives `0 < ibdSharingProb π u v`, a positive normaliser `Z` and the mean
+`ibdSharingProb π u v / Z` of `sampledLengthLaw π u v`, so the quotient is `γ Z > 0` for
+`0 < γ` and no truncation occurs. -/
 noncomputable def segmentCountMean (π : ℝ → ℝ) (u v γ : ℝ) : ℝ≥0 :=
   (γ * ibdSharingProb π u v / ∫ ℓ, ℓ ∂sampledLengthLaw π u v).toNNReal
 
@@ -598,10 +599,10 @@ theorem coveringLengthDensity_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 
   field_simp
   ring
 
-/-- **Finite normaliser in a constant population.** If the coalescence-time density is
-`π(t) = e^{-t/N_e} / N_e` on `(0, ∞)`, then for every `u ≥ 0`, the endpoint `u = 0` included, and
-every `v`, the function `ℓ ↦ ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` is integrable on `[u, v]`: away from
-`ℓ = 0` it is `8 N_e² / (1 + 2 N_e ℓ)³`. -/
+/-- **Finite normaliser in a constant population.** If `0 < N_e` and the coalescence-time
+density is `π(t) = e^{-t/N_e} / N_e` on `(0, ∞)`, then for every `u ≥ 0`, the endpoint `u = 0`
+included, and every `v`, the function `ℓ ↦ ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` is integrable on `[u, v]`:
+on `[u, v]`, away from `ℓ = 0`, it is `8 N_e² / (1 + 2 N_e ℓ)³`. -/
 theorem integrableOn_coveringLengthDensity_div_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 < Ne)
     (hπ : ∀ t, 0 < t → π t = Real.exp (-t / Ne) / Ne) {u : ℝ} (hu : 0 ≤ u) (v : ℝ) :
     IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) := by
