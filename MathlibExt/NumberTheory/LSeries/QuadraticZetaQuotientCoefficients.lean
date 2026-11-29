@@ -9,27 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.DirichletCharacter.QuadraticCharacterAux
-public import MathlibExt.NumberTheory.DirichletCharacter.QuadraticDirichletCharacter
 public import Mathlib.NumberTheory.EulerProduct.Basic
 public import Mathlib.NumberTheory.LSeries.Convolution
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-!
-# Coefficients of `ζ_K(s)/ζ(2s)` for a quadratic field
+# Values and Euler product of `|μ| ⋆ χ_D`
 
 For a fundamental discriminant `D`, let `χ_D(n) = (D/n)` be the Kronecker symbol and
 `ν_D = |μ| ⋆ χ_D` the Dirichlet convolution of the absolute value of the Möbius function with
 `χ_D`. Then `ν_D` is multiplicative, `ν_D(p^k) = χ_D(p)^{k-1} (1 + χ_D(p))` for `k ≥ 1`, every
-`ν_D(n)` is a nonnegative integer, and for `Re s > 1` its L-series is the Euler product
-`∏_p (1 + p^{-s}) / (1 - χ_D(p) p^{-s})`. With `ζ_K(s) = ζ(s) L(s, χ_D)`, that product is
-`ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2)), so `ν_D(n)` is the coefficient Oesterlé writes `ν_n` (§1.4 b)).
-This file does not prove that identification.
+`ν_D(n)` is a nonnegative integer, and for `Re s > 1` its L-series is the convergent Euler product
+`∏_p (1 + p^{-s}) / (1 - χ_D(p) p^{-s})`.
+
+For `D ≠ 1` and `K = ℚ(√D)`, the factorization `ζ_K = ζ · L(s, χ_D)` makes this product
+`ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2), stated there for imaginary `K`), so that `ν_D(n)` is the
+coefficient Oesterlé writes `ν_n` (§1.4 b)). This file does not prove that identification.
 
 ## Proof
 
 `|μ|` and `χ_D` are multiplicative, so `ν_D` is; at `p^k` only the divisors `1` and `p` contribute,
 giving `χ_D(p)^k + χ_D(p)^{k-1}`. The Euler product comes from Mathlib's
-`ArithmeticFunction.IsMultiplicative.eulerProduct_tprod`, with the local factor
+`ArithmeticFunction.IsMultiplicative.eulerProduct_hasProd`, with the local factor
 `∑_k ν_D(p^k) x^k = (1 + x)/(1 - χ_D(p) x)` summed as a geometric series.
 
 ## Source
@@ -44,28 +45,30 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction Complex
 
-namespace QuadraticZetaQuotient
+namespace AbsMoebiusKronecker
 
 -- The Kronecker symbol `n ↦ (D/n)` as an arithmetic function, with value `0` at `0`. Neither main
 -- nor Mathlib packages it as an `ArithmeticFunction`.
-private noncomputable def kroneckerArith (D : ℤ) : ArithmeticFunction ℤ :=
+noncomputable def kroneckerArith (D : ℤ) : ArithmeticFunction ℤ :=
   ⟨fun n => if n = 0 then 0 else kroneckerSym D n, by simp⟩
 
 -- The absolute value `|μ|` of the Möbius function, as an arithmetic function. Mathlib has the
 -- values (`ArithmeticFunction.abs_moebius`) but no arithmetic function for `|μ|`.
-private noncomputable def absMoebius : ArithmeticFunction ℤ :=
+noncomputable def absMoebius : ArithmeticFunction ℤ :=
   ⟨fun n => |moebius n|, by simp⟩
 
--- `ν_D = |μ| ⋆ χ_D`, the coefficients of `ζ_K(s)/ζ(2s)` for the quadratic field of discriminant
--- `D`; it appears in the statement of `MetaMathlibExt.quadraticZetaQuotient_coefficients`.
-noncomputable def nu (D : ℤ) : ArithmeticFunction ℤ :=
-  HMul.hMul (α := ArithmeticFunction ℤ) (β := ArithmeticFunction ℤ)
-    ⟨fun n => |moebius n|, by simp⟩ ⟨fun n => if n = 0 then 0 else kroneckerSym D n, by simp⟩
+-- `ν_D = |μ| ⋆ χ_D`.
+noncomputable def nu (D : ℤ) : ArithmeticFunction ℤ := absMoebius * kroneckerArith D
 
-private theorem nu_eq (D : ℤ) : nu D = absMoebius * kroneckerArith D := rfl
+-- The values of `ν_D` as a divisor sum.
+theorem nu_apply (D : ℤ) (n : ℕ) :
+    nu D n = ∑ x ∈ n.divisorsAntidiagonal, |moebius x.1| *
+      (if x.2 = 0 then 0 else kroneckerSym D x.2) := by
+  rw [nu, ArithmeticFunction.mul_apply]
+  rfl
 
 -- A fundamental discriminant is not `-1`.
-private theorem ne_neg_one_of_isFundamental {D : ℤ} (hD : IsFundamentalDiscriminant D) :
+theorem ne_neg_one_of_isFundamental {D : ℤ} (hD : IsFundamentalDiscriminant D) :
     D ≠ -1 := by
   rcases hD with ⟨-, h⟩ | ⟨m, rfl, -, -⟩ <;> omega
 
@@ -89,8 +92,8 @@ private theorem isMultiplicative_absMoebius : absMoebius.IsMultiplicative := by
   rw [isMultiplicative_moebius.map_mul_of_coprime h, abs_mul]
 
 -- `ν_D` is multiplicative.
-private theorem isMultiplicative_nu {D : ℤ} (hD : D ≠ -1) : (nu D).IsMultiplicative :=
-  nu_eq D ▸ isMultiplicative_absMoebius.mul (isMultiplicative_kroneckerArith hD)
+theorem isMultiplicative_nu {D : ℤ} (hD : D ≠ -1) : (nu D).IsMultiplicative :=
+  isMultiplicative_absMoebius.mul (isMultiplicative_kroneckerArith hD)
 
 private theorem kroneckerSym_pow {D : ℤ} (hD : D ≠ -1) (p k : ℕ) :
     kroneckerSym D (p ^ k) = kroneckerSym D p ^ k := by
@@ -109,10 +112,10 @@ private theorem absMoebius_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
     simp [this]
   · simp [show i ≠ 1 by omega, show ¬ i ≤ 1 by omega]
 
--- `ν_D(p^k) = χ_D(p)^k + χ_D(p)^{k-1}` for `k ≥ 1`.
-private theorem nu_prime_pow {D : ℤ} (hD : D ≠ -1) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1 ≤ k) :
+-- `ν_D(p^k) = χ_D(p)^{k-1} (1 + χ_D(p))` for `k ≥ 1`.
+theorem nu_prime_pow {D : ℤ} (hD : D ≠ -1) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1 ≤ k) :
     nu D (p ^ k) = kroneckerSym D p ^ (k - 1) * (1 + kroneckerSym D p) := by
-  rw [nu_eq, ArithmeticFunction.mul_apply,
+  rw [nu, ArithmeticFunction.mul_apply,
     Nat.sum_divisorsAntidiagonal (fun a b => absMoebius a * kroneckerArith D b),
     Nat.sum_divisors_prime_pow hp]
   have hterm : ∀ i ∈ Finset.range (k + 1), absMoebius (p ^ i) * kroneckerArith D (p ^ k / p ^ i) =
@@ -155,7 +158,7 @@ private theorem nu_prime_pow_nonneg {D : ℤ} (hD : D ≠ -1) {p : ℕ} (hp : p.
   · norm_num
 
 -- Every `ν_D(n)` is a nonnegative integer.
-private theorem nu_nonneg {D : ℤ} (hD : D ≠ -1) (n : ℕ) : 0 ≤ nu D n := by
+theorem nu_nonneg {D : ℤ} (hD : D ≠ -1) (n : ℕ) : 0 ≤ nu D n := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   rw [(isMultiplicative_nu hD).multiplicative_factorization (nu D) hn, Finsupp.prod]
@@ -189,32 +192,16 @@ private theorem norm_absMoebius_le (n : ℕ) : ‖((absMoebius n : ℤ) : ℂ)�
   rw [Complex.norm_intCast, ← Int.cast_abs, abs_abs]
   exact_mod_cast abs_moebius_le_one
 
-private theorem lseriesSummable_of_norm_le_one {f : ℕ → ℂ} (hf : ∀ n, ‖f n‖ ≤ 1) {s : ℂ}
-    (hs : 1 < s.re) : LSeriesSummable f s :=
-  LSeriesSummable_of_le_const_mul_rpow hs ⟨1, fun n hn => by simpa using hf n⟩
-
--- `ν_D` as a complex arithmetic function.
-private noncomputable def nuC (D : ℤ) : ArithmeticFunction ℂ :=
-  ⟨fun n => (nu D n : ℂ), by simp⟩
-
-private noncomputable def absMoebiusC : ArithmeticFunction ℂ :=
-  ⟨fun n => (absMoebius n : ℂ), by simp⟩
-
-private noncomputable def kroneckerArithC (D : ℤ) : ArithmeticFunction ℂ :=
-  ⟨fun n => (kroneckerArith D n : ℂ), by simp⟩
-
-private theorem nuC_eq_mul (D : ℤ) : nuC D = absMoebiusC * kroneckerArithC D := by
-  ext n
-  rw [ArithmeticFunction.mul_apply]
-  simp [nuC, absMoebiusC, kroneckerArithC, nu_eq, ArithmeticFunction.mul_apply]
-
 private theorem lseriesSummable_nu {D : ℤ} (hD : D ≠ -1) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun n => (nu D n : ℂ)) s := by
-  have h := ArithmeticFunction.LSeriesSummable_mul (f := absMoebiusC) (g := kroneckerArithC D)
-    (lseriesSummable_of_norm_le_one norm_absMoebius_le hs)
-    (lseriesSummable_of_norm_le_one (norm_kroneckerArith_le D hD) hs)
-  rw [← nuC_eq_mul] at h
-  exact h
+  have h := ArithmeticFunction.LSeriesSummable_mul
+    (f := (absMoebius : ArithmeticFunction ℂ)) (g := (kroneckerArith D : ArithmeticFunction ℂ))
+    (LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => by
+      simpa using norm_absMoebius_le n) hs)
+    (LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => by
+      simpa using norm_kroneckerArith_le D hD n) hs)
+  rw [← intCoe_mul] at h
+  simpa [nu] using h
 
 -- `n ↦ ν_D(n) n^{-s}` as a complex arithmetic function.
 private noncomputable def nuTerm (D : ℤ) (s : ℂ) : ArithmeticFunction ℂ :=
@@ -242,13 +229,6 @@ private theorem term_eq_nuTerm (D : ℤ) (s : ℂ) (n : ℕ) :
   · simp [nuTerm]
   rw [LSeries.term_of_ne_zero hn, nuTerm_apply hn, cpow_neg, div_eq_mul_inv]
 
--- `(p^k)^s = (p^s)^k` for natural numbers `p`, `k`.
-private theorem natCast_pow_cpow (p k : ℕ) (s : ℂ) :
-    (((p ^ k : ℕ)) : ℂ) ^ s = ((p : ℂ) ^ s) ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, Nat.cast_mul, natCast_mul_natCast_cpow (p ^ k) p s, ih, pow_succ]
-
 -- The local factor: `∑_k ν_D(p^k) x^k = (1 + x)/(1 - χ x)` for `‖x‖ < 1`, `|χ| ≤ 1`.
 private theorem hasSum_local_factor {c x : ℂ} (hx : ‖c * x‖ < 1)
     (a : ℕ → ℂ) (ha0 : a 0 = 1) (ha : ∀ k, 1 ≤ k → a k = c ^ (k - 1) * (1 + c)) :
@@ -268,37 +248,37 @@ private theorem hasSum_local_factor {c x : ℂ} (hx : ‖c * x‖ < 1)
   rw [div_eq_mul_inv]
   linear_combination (mul_inv_cancel₀ hne)
 
-end QuadraticZetaQuotient
+end AbsMoebiusKronecker
 
-open QuadraticZetaQuotient
+open AbsMoebiusKronecker
 
-/-- **Coefficients of `ζ_K(s)/ζ(2s)` for a quadratic field.** Let `D` be a fundamental
-discriminant, let `χ_D(n) = (D/n)` be the Kronecker symbol, and let `ν_D = |μ| ⋆ χ_D` be the
-Dirichlet convolution of the absolute value of the Möbius function with `χ_D`. Then `ν_D` is
-multiplicative; for every prime `p` and `k ≥ 1`,
+/-- **Values and Euler product of `|μ| ⋆ χ_D`.** Let `D` be a fundamental discriminant, let
+`χ_D(n) = (D/n)` be the Kronecker symbol, and let `ν_D = |μ| ⋆ χ_D` be the Dirichlet convolution of
+the absolute value of the Möbius function with `χ_D`. Then `ν_D` is multiplicative; for every prime
+`p` and `k ≥ 1`,
 $$\nu_D(p^k) = \chi_D(p)^{k-1}\bigl(1 + \chi_D(p)\bigr);$$
-every `ν_D(n)` is a nonnegative integer; and for `Re s > 1`,
-$$\sum_{n \ge 1} \nu_D(n)\, n^{-s} = \prod_p \frac{1 + p^{-s}}{1 - \chi_D(p)\, p^{-s}}.$$
+every `ν_D(n)` is a nonnegative integer; and for `Re s > 1` the Euler product
+$$\prod_p \frac{1 + p^{-s}}{1 - \chi_D(p)\, p^{-s}}$$
+converges, to the L-series $\sum_{n \ge 1} \nu_D(n)\, n^{-s}$.
 
-Here `χ_D` is main's Kronecker symbol `MetaMathlibExt.kroneckerSym D` (which
-`MetaMathlibExt.quadraticDirichletCharacter` identifies with the quadratic Dirichlet character of
-`D` on the natural numbers), `ν_D` is `MetaMathlibExt.QuadraticZetaQuotient.nu D`, the
-convolution of `n ↦ |μ(n)|` with `n ↦ χ_D(n)` (`0` at `0`), and the product runs over
-`Nat.Primes`. With the factorization `ζ_K(s) = ζ(s) L(s, χ_D)`, the Euler product is
-`ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2)), so `ν_D(n)` is the `n`-th coefficient of `ζ_K(s)/ζ(2s)`; that
-identification is not part of this statement.
+Here `χ_D` is the Kronecker symbol `MetaMathlibExt.kroneckerSym D`, `ν_D` is
+`MetaMathlibExt.AbsMoebiusKronecker.nu D`, and the product, over `Nat.Primes`, is stated with
+`HasProd`. For `D ≠ 1` and `K = ℚ(√D)`, the factorization `ζ_K = ζ · L(s, χ_D)` makes the product
+`ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2), stated there for imaginary `K`), so that `ν_D(n)` is the
+coefficient Oesterlé writes `ν_n`; that identification is not part of this statement. For `D = 1`,
+`χ_1 = 1` and the product is `ζ(s)²/ζ(2s)`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) and §1.4 b) (p. 312). -/
-theorem quadraticZetaQuotient_coefficients {D : ℤ} (hD : IsFundamentalDiscriminant D) :
+theorem absMoebius_mul_kroneckerSym_values_hasProd {D : ℤ} (hD : IsFundamentalDiscriminant D) :
     (nu D).IsMultiplicative ∧
       (∀ p : ℕ, p.Prime → ∀ k : ℕ, 1 ≤ k →
         nu D (p ^ k) = kroneckerSym D p ^ (k - 1) * (1 + kroneckerSym D p)) ∧
       (∀ n : ℕ, 0 ≤ nu D n) ∧
       (∀ s : ℂ, 1 < s.re →
-        LSeries (fun n => (nu D n : ℂ)) s =
-          ∏' p : Nat.Primes, (1 + ((p : ℕ) : ℂ) ^ (-s)) /
-            (1 - (kroneckerSym D p : ℂ) * ((p : ℕ) : ℂ) ^ (-s))) := by
+        HasProd (fun p : Nat.Primes => (1 + ((p : ℕ) : ℂ) ^ (-s)) /
+            (1 - (kroneckerSym D p : ℂ) * ((p : ℕ) : ℂ) ^ (-s)))
+          (LSeries (fun n => (nu D n : ℂ)) s)) := by
   have hD1 := ne_neg_one_of_isFundamental hD
   refine ⟨isMultiplicative_nu hD1, fun p hp k hk => nu_prime_pow hD1 hp hk,
     nu_nonneg hD1, fun s hs => ?_⟩
@@ -310,10 +290,12 @@ theorem quadraticZetaQuotient_coefficients {D : ℤ} (hD : IsFundamentalDiscrimi
       rw [he]
       exact h
     exact summable_norm_iff.2 h'
-  rw [LSeries]
-  simp only [term_eq_nuTerm]
-  rw [← (isMultiplicative_nuTerm hD1 s).eulerProduct_tprod hsum]
-  refine tprod_congr fun p => ?_
+  have hL : LSeries (fun n => (nu D n : ℂ)) s = ∑' n, nuTerm D s n := by
+    rw [LSeries]
+    exact tsum_congr fun n => term_eq_nuTerm D s n
+  rw [hL]
+  refine ((isMultiplicative_nuTerm hD1 s).eulerProduct_hasProd hsum).congr_fun fun p => ?_
+  symm
   have hp := p.prop
   have hx : ‖((p : ℕ) : ℂ) ^ (-s)‖ < 1 := by
     rw [norm_natCast_cpow_of_pos hp.pos, neg_re]
@@ -329,6 +311,7 @@ theorem quadraticZetaQuotient_coefficients {D : ℤ} (hD : IsFundamentalDiscrimi
     (by simp [(isMultiplicative_nu hD1).map_one])
     (fun k hk => by rw [nu_prime_pow hD1 hp hk]; push_cast; ring)
   refine h.congr_fun fun k => ?_
-  rw [nuTerm_apply (pow_ne_zero _ hp.ne_zero), natCast_pow_cpow]
+  rw [nuTerm_apply (pow_ne_zero _ hp.ne_zero), Nat.cast_pow, ← Complex.natCast_cpow_natCast_mul,
+    Complex.cpow_nat_mul]
 
 end MetaMathlibExt
