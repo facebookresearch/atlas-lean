@@ -16,6 +16,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Images
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.Grp.Injective
 public import Mathlib.Algebra.Field.Rat
+public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.Tactic.NormNum
 
@@ -77,14 +78,19 @@ private lemma imagesProjective (p q : ℤ) : Projective (Abelian.image (P.d p q)
 -- Multiplication by two is seen with the positive precomposition convention.
 example : ModuleCat.Hom.hom
     (((homFixedCoefficient P M).d (-1) 0).hom unitMap) (3 : ℤ) = (6 : ℚ) := by
-  rw [homFixedCoefficient_d_apply]
-  change ((2 : ℤ) * 3) • (1 : ℚ) = (6 : ℚ)
-  norm_num
+  have h := congrArg (fun k : P.X 0 ⟶ M => ModuleCat.Hom.hom k (3 : ℤ))
+    (homFixedCoefficient_d_apply P M (-1) 0 unitMap)
+  have hv : ModuleCat.Hom.hom (P.d 0 (-1) ≫ unitMap) (3 : ℤ) = (6 : ℚ) := by
+    change ((2 : ℤ) * 3) • (1 : ℚ) = (6 : ℚ)
+    norm_num
+  exact h.trans hv
 
 example : ((homFixedCoefficient P M).d 0 1).hom unitMap = 0 := by
-  rw [homFixedCoefficient_d_apply]
-  change (0 : V ⟶ V) ≫ unitMap = 0
-  exact zero_comp _
+  have h := homFixedCoefficient_d_apply P M 0 1 unitMap
+  have hz : P.d 1 0 ≫ unitMap = 0 := by
+    change (0 : V ⟶ V) ≫ unitMap = 0
+    exact zero_comp _
+  exact h.trans hz
 
 private abbrev sourceMap : P ⟶ P := (-2 : ℤ) • 𝟙 P
 private abbrev coefficientMap : M ⟶ M := (3 : ℤ) • 𝟙 M
@@ -92,9 +98,13 @@ private abbrev coefficientMap : M ⟶ M := (3 : ℤ) • 𝟙 M
 example : ModuleCat.Hom.hom
     (((homFixedCoefficientMap sourceMap coefficientMap).f 1).hom unitMap)
       (1 : ℤ) = (-6 : ℚ) := by
-  rw [homFixedCoefficientMap_f_apply]
-  change (3 : ℤ) • ((-2 : ℤ) • (1 : ℚ)) = (-6 : ℚ)
-  norm_num
+  have h := congrArg (fun k : P.X 1 ⟶ M => ModuleCat.Hom.hom k (1 : ℤ))
+    (homFixedCoefficientMap_f_apply sourceMap coefficientMap 1 unitMap)
+  have hv : ModuleCat.Hom.hom (sourceMap.f 1 ≫ unitMap ≫ coefficientMap)
+      (1 : ℤ) = (-6 : ℚ) := by
+    change (3 : ℤ) • ((-2 : ℤ) • (1 : ℚ)) = (-6 : ℚ)
+    norm_num
+  exact h.trans hv
 
 -- At degree one both adjacent source differentials are zero, so native homology
 -- data gives the actual coefficient coordinate; no coordinate isomorphism is assumed.
@@ -155,23 +165,36 @@ example : QuasiIso (homFixedCoefficientMap minusIdentity.hom (𝟙 M)) := by
   letI : QuasiIso minusIdentity.hom := inferInstance
   exact homFixedCoefficientMap_quasiIso minusIdentity.hom M
 
-private abbrev UCT := homFixedCoefficientUniversalCoefficientSequence.{0, 0, 0} P M 1
-  termsProjective (fun p => imagesProjective p (p - 1))
-private abbrev coefficientComparison := homFixedCoefficientUniversalCoefficientSequenceMap.{0, 0, 0}
-  (𝟙 P) coefficientMap 1 termsProjective (fun p => imagesProjective p (p - 1))
-  termsProjective (fun p => imagesProjective p (p - 1))
+private abbrev UCT : ShortComplex AddCommGrpCat.{1} :=
+  homFixedCoefficientUniversalCoefficientSequence.{1, 0, 1} (C := C) P M 1
+    termsProjective (fun p => imagesProjective p (p - 1))
+private abbrev coefficientComparison : UCT ⟶ UCT :=
+  homFixedCoefficientUniversalCoefficientSequenceMap.{1, 0, 1} (C := C)
+    (𝟙 P) coefficientMap 1 termsProjective (fun p => imagesProjective p (p - 1))
+    termsProjective (fun p => imagesProjective p (p - 1))
 
 example : UCT.ShortExact :=
-  homFixedCoefficientUniversalCoefficientSequence_shortExact P M 1
+  homFixedCoefficientUniversalCoefficientSequence_shortExact.{1, 0, 1} (C := C) P M 1
     termsProjective (fun p => imagesProjective p (p - 1))
 
 example : ModuleCat.Hom.hom
-    (ULift.down (coefficientComparison.τ₃.hom (ULift.up homologyFunctional)))
+    (ULift.down ((coefficientComparison.τ₃).hom (ULift.up homologyFunctional)))
       homologyUnit = (3 : ℚ) := by
-  rw [homFixedCoefficientUniversalCoefficientSequenceMap_τ₃]
-  simp only [homologyMap_id, Functor.map_id, Category.id_comp]
-  change (3 : ℤ) • (ModuleCat.Hom.hom homologyFunctional homologyUnit) = (3 : ℚ)
-  rw [homologyFunctional_unit]
-  norm_num
+  let eval (f : UCT.X₃ ⟶ UCT.X₃) : ℚ :=
+    ModuleCat.Hom.hom (ULift.down (f.hom (ULift.up homologyFunctional))) homologyUnit
+  let rmap : UCT.X₃ ⟶ UCT.X₃ := AddCommGrpCat.uliftFunctor.{1, 0}.map
+    ((preadditiveYoneda.obj M).map (homologyMap (𝟙 P) 1).op ≫
+      (preadditiveYoneda.map coefficientMap).app (op (P.homology 1)))
+  have h : eval coefficientComparison.τ₃ = eval rmap :=
+    congrArg eval (homFixedCoefficientUniversalCoefficientSequenceMap_τ₃
+      (𝟙 P) coefficientMap 1 termsProjective (fun p => imagesProjective p (p - 1))
+      termsProjective (fun p => imagesProjective p (p - 1)))
+  have hv : eval rmap = (3 : ℚ) := by
+    dsimp only [eval, rmap]
+    simp only [homologyMap_id, Functor.map_id, Category.id_comp]
+    change (3 : ℤ) • (ModuleCat.Hom.hom homologyFunctional homologyUnit) = (3 : ℚ)
+    rw [homologyFunctional_unit]
+    norm_num
+  exact h.trans hv
 
 end MathlibExtTest.HomFixedCoefficientRational
