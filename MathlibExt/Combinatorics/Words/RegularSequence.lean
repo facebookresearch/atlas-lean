@@ -35,7 +35,10 @@ $e \ge 0$ and $0 \le i < k^e$.
 
 Source: Daniel Krenn and Jeffrey Shallit, *Decidability and $k$-regular sequences*,
 Theoretical Computer Science 907 (2022), 34–44, Section 1,
-<https://doi.org/10.1016/j.tcs.2022.01.018>. -/
+<https://doi.org/10.1016/j.tcs.2022.01.018>, for the $k$-kernel. There a $k$-regular sequence
+is one whose $k$-kernel is contained in a finitely generated module; over a Noetherian ring,
+such as a field or $\mathbb{Z}$, this is equivalent to the finite generation of the span used
+here. -/
 def IsKRegularSequenceOver {R : Type*} [CommRing R] (k : ℕ) (f : ℕ → R) : Prop :=
   2 ≤ k ∧ (Submodule.span R (kKernel k f)).FG
 
