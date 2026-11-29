@@ -10,7 +10,8 @@ module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.FrobeniusTrace
 public import MathlibExt.RingTheory.Valuation.LiesOverPrime
-import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.RingTheory.Valuation.LocalSubring
+import MathlibExt.RingTheory.Valuation.InertiaRootsOfUnity
 
 /-!
 # Frobenius elements on roots of unity whose order is a unit of the valuation subring
@@ -19,9 +20,11 @@ Let `L/K` be fields, `A` a valuation subring of `L` and `σ : L ≃ₐ[K] L` a F
 `A` (`ValuationSubring.IsFrobeniusAt`: `σ` lies in the decomposition subgroup of `A` and acts on
 the residue field of `A` by `x ↦ x ^ q`). This file shows that `σ ζ = ζ ^ q` for every root of
 unity `ζ` of `L` whose order is a unit of `A`: the roots of unity of such an order are distinct
-modulo the maximal ideal of `A`, and `σ ζ` and `ζ ^ q` agree modulo it. This is the analogue,
-for valuation subrings, of Mathlib's `AlgHom.IsArithFrobAt.apply_of_pow_eq_one`. It also shows
-that a valuation subring lies over at most one rational prime.
+modulo the maximal ideal of `A`, and `σ ζ` and `ζ ^ q` agree modulo it. The last step is
+`ValuationSubring.eq_one_of_pow_eq_one_of_residue_eq_one`, shared with the action of inertia on
+roots of unity in `RingTheory/Valuation/InertiaRootsOfUnity`. This is the analogue, for valuation
+subrings, of Mathlib's `AlgHom.IsArithFrobAt.apply_of_pow_eq_one`. It also shows that a valuation
+subring lies over at most one rational prime.
 
 ## Main results
 
@@ -61,18 +64,15 @@ theorem IsFrobeniusAt.apply_of_pow_eq_one {A : ValuationSubring L} {σ : L ≃�
     apply hn
     rw [Nat.cast_zero, mem_nonunits_iff, map_zero]
     exact zero_lt_one
-  have hζ0 : ζ ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hn0] at hζ
-    exact zero_ne_one hζ
-  have hv : A.valuation ζ = 1 := by
-    have h : A.valuation ζ ^ n = 1 := by rw [← map_pow, hζ, map_one]
-    exact (pow_eq_one_iff_of_nonneg zero_le hn0).mp h
-  have hζA : ζ ∈ A := (A.valuation_le_one_iff ζ).mp hv.le
-  have hζiA : ζ⁻¹ ∈ A := (A.valuation_le_one_iff _).mp (by rw [map_inv₀, hv, inv_one])
+  have hζ0 : ζ ≠ 0 := (IsUnit.of_pow_eq_one hζ hn0).ne_zero
+  have mem : ∀ x : L, x ^ n = 1 → x ∈ A := fun x hx => by
+    have hint : IsIntegral A x :=
+      IsIntegral.of_pow (Nat.pos_of_ne_zero hn0) (by rw [hx]; exact isIntegral_one)
+    obtain ⟨y, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
+    exact y.2
   set g : A.decompositionSubgroup K := ⟨σ, hσ.mem_decompositionSubgroup⟩ with hg
-  set a : A := ⟨ζ, hζA⟩ with ha
-  set b : A := ⟨ζ⁻¹, hζiA⟩ with hb
+  set a : A := ⟨ζ, mem ζ hζ⟩ with ha
+  set b : A := ⟨ζ⁻¹, mem ζ⁻¹ (by rw [inv_pow, hζ, inv_one])⟩ with hb
   set e : A := g • a * b ^ q with he
   have hga : ((g • a : A) : L) = σ ζ := rfl
   have he_coe : (e : L) = σ ζ * ζ⁻¹ ^ q := by
@@ -86,27 +86,11 @@ theorem IsFrobeniusAt.apply_of_pow_eq_one {A : ValuationSubring L} {σ : L ≃�
   have hres : IsLocalRing.residue A e = 1 := by
     rw [he, map_mul, map_pow, IsLocalRing.ResidueField.residue_smul, hσ.smul_residue_eq,
       ← mul_pow, ← map_mul, hab, map_one, one_pow]
-  have hgeom : (∑ i ∈ Finset.range n, e ^ i) * (e - 1) = 0 := by
-    rw [geom_sum_mul, hen, sub_self]
-  rcases mul_eq_zero.mp hgeom with hsum | he1
-  · exfalso
-    apply hn
-    have hresn : IsLocalRing.residue A (n : A) = 0 := by
-      have h := congrArg (IsLocalRing.residue A) hsum
-      rw [map_sum, map_zero] at h
-      simp only [map_pow, hres, one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-        mul_one] at h
-      rw [map_natCast]
-      exact h
-    have hmem : (n : A) ∈ IsLocalRing.maximalIdeal A :=
-      (IsLocalRing.residue_eq_zero_iff _).mp hresn
-    have h := (coe_mem_nonunits_iff (A := A)).mpr hmem
-    simpa using h
-  · have h1 : σ ζ * ζ⁻¹ ^ q = 1 := by
-      rw [← he_coe, sub_eq_zero.mp he1, OneMemClass.coe_one]
-    calc σ ζ = σ ζ * ζ⁻¹ ^ q * ζ ^ q := by
-          rw [mul_assoc, inv_pow, inv_mul_cancel₀ (pow_ne_zero q hζ0), mul_one]
-      _ = ζ ^ q := by rw [h1, one_mul]
+  have h1 : σ ζ * ζ⁻¹ ^ q = 1 := by
+    rw [← he_coe, eq_one_of_pow_eq_one_of_residue_eq_one hn hen hres, OneMemClass.coe_one]
+  calc σ ζ = σ ζ * ζ⁻¹ ^ q * ζ ^ q := by
+        rw [mul_assoc, inv_pow, inv_mul_cancel₀ (pow_ne_zero q hζ0), mul_one]
+    _ = ζ ^ q := by rw [h1, one_mul]
 
 /-- **A valuation subring lies over at most one rational prime.** Let `L` be a field, `A` a
 valuation subring of `L`, and `p` and `q` primes such that `A` lies over both
