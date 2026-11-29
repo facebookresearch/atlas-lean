@@ -22,4 +22,3 @@ The framework of game-based security proofs: adaptive oracle algorithms, averagi
 - [Quantum Random Oracle Techniques and Post-Quantum Rewinding](quantum-random-oracle-techniques/README.md)
 - [Specific security experiments as instances of the generic games](specific-security-experiments-as-instances-of-th/README.md)
 - [The random-oracle model](the-random-oracle-model/README.md)
-- [Hybrid argument, adjacent-index form](exists-advantage-div-le-advantage.md)
