@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.Random.ExpectedCost
 public import Mathlib.Data.Sym.Sym2
 import CSLibExt.Algorithms.Lean.Random.RandomlyPermute.Probability
+import MathlibExt.Data.Finset.PrefixSet
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.List.OfFn
 import Mathlib.Logic.Equiv.Fintype
@@ -34,6 +35,7 @@ of `r`-element subsets containing a given pair, in either binomial or product fo
 open scoped BigOperators ENNReal
 open Finset
 open Cslib.Algorithms.Lean.TimeM (uniformPermutation)
+open StatMech.OSSS.Coding (mem_prefixSet_iff prefixSet)
 
 namespace Cslib.Algorithms.Lean.Geometry
 
@@ -51,44 +53,59 @@ private theorem uniformPermutation_finRange_eq_map (n : ℕ) :
   funext σ
   simp [xs, Vector.toList_ofFn]
 
-private def prefixSet {n : ℕ} (r : ℕ) (σ : Equiv.Perm (Fin n)) : Finset (Fin n) :=
-  ((List.ofFn fun i => σ i).take r).toFinset
+private theorem take_toFinset_ofFn_eq_prefixSet {n : ℕ} (r : ℕ) (σ : Equiv.Perm (Fin n)) :
+    ((List.ofFn fun i => σ i).take r).toFinset = prefixSet σ r := by
+  ext i
+  rw [List.mem_toFinset, mem_prefixSet_iff, List.mem_iff_getElem]
+  constructor
+  · rintro ⟨j, hj, hval⟩
+    have hlt : j < min r n := by simpa only [List.length_take, List.length_ofFn] using hj
+    refine ⟨⟨j, hlt.trans_le (min_le_right _ _)⟩, hlt.trans_le (min_le_left _ _), ?_⟩
+    simpa only [List.getElem_take, List.getElem_ofFn] using hval
+  · rintro ⟨j, hj, hval⟩
+    refine ⟨j.val, ?_, ?_⟩
+    · simp only [List.length_take, List.length_ofFn]
+      omega
+    · simpa only [List.getElem_take, List.getElem_ofFn] using hval
 
 private theorem card_prefixSet {n r : ℕ} (hrn : r ≤ n) (σ : Equiv.Perm (Fin n)) :
-    (prefixSet r σ).card = r := by
+    (prefixSet σ r).card = r := by
   have h : (List.ofFn fun i => σ i).Nodup := List.nodup_ofFn.mpr σ.injective
-  rw [prefixSet, List.toFinset_card_of_nodup h.take, List.length_take, List.length_ofFn,
-    min_eq_left hrn]
+  rw [← take_toFinset_ofFn_eq_prefixSet, List.toFinset_card_of_nodup h.take, List.length_take,
+    List.length_ofFn, min_eq_left hrn]
 
 private theorem prefixSet_mul {n : ℕ} (r : ℕ) (τ σ : Equiv.Perm (Fin n)) :
-    prefixSet r (τ * σ) = (prefixSet r σ).map τ.toEmbedding := by
-  simp only [prefixSet, Equiv.Perm.mul_apply, List.ofFn_comp', ← List.map_take, Finset.map_eq_image,
-    Equiv.coe_toEmbedding]
+    prefixSet (τ * σ : Equiv.Perm (Fin n)) r = (prefixSet σ r).map τ.toEmbedding := by
   ext i
-  simp only [List.mem_toFinset, List.mem_map, Finset.mem_image]
+  simp only [Finset.mem_map, mem_prefixSet_iff, Equiv.Perm.mul_apply, Equiv.coe_toEmbedding]
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    exact ⟨σ j, ⟨j, hj, rfl⟩, rfl⟩
+  · rintro ⟨_, ⟨j, hj, rfl⟩, h⟩
+    exact ⟨j, hj, h⟩
 
--- A relabelling taking one prefix set to another bijects the two fibers of `prefixSet`.
+-- A relabelling taking one prefix set to another bijects the two fibers of the prefix map.
 private theorem average_prefix {n r : ℕ} (hrn : r ≤ n) (w : Finset (Fin n) → ℝ) :
-    (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), w (prefixSet r σ) =
+    (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), w (prefixSet σ r) =
       (n.choose r : ℝ)⁻¹ * ∑ s ∈ (univ : Finset (Fin n)).powersetCard r, w s := by
   classical
   let P := (univ : Finset (Fin n)).powersetCard r
   let fiber (s : Finset (Fin n)) := (univ : Finset (Equiv.Perm (Fin n))).filter
-    (fun σ => prefixSet r σ = s)
-  let s₀ := prefixSet r (1 : Equiv.Perm (Fin n))
-  have hm : ∀ σ : Equiv.Perm (Fin n), σ ∈ univ → prefixSet r σ ∈ P :=
+    (fun (σ : Equiv.Perm (Fin n)) => prefixSet σ r = s)
+  let s₀ := prefixSet (1 : Equiv.Perm (Fin n)) r
+  have hm : ∀ σ : Equiv.Perm (Fin n), σ ∈ univ → prefixSet σ r ∈ P :=
     fun σ _ => mem_powersetCard.mpr ⟨subset_univ _, card_prefixSet hrn σ⟩
   have hfiber (s : Finset (Fin n)) (hs : s ∈ P) : (fiber s).card = (fiber s₀).card := by
     obtain ⟨τ, hτ⟩ := Equiv.Perm.exists_map_finset_eq s₀ s
       ((card_prefixSet hrn _).trans (mem_powersetCard.mp hs).2.symm)
-    have e : {σ : Equiv.Perm (Fin n) // prefixSet r σ = s₀} ≃
-        {σ : Equiv.Perm (Fin n) // prefixSet r σ = s} :=
+    have e : {σ : Equiv.Perm (Fin n) // prefixSet σ r = s₀} ≃
+        {σ : Equiv.Perm (Fin n) // prefixSet σ r = s} :=
       (Equiv.mulLeft τ).subtypeEquiv fun σ => by
-        change prefixSet r σ = s₀ ↔ prefixSet r (τ * σ) = s
+        change prefixSet σ r = s₀ ↔ prefixSet (τ * σ : Equiv.Perm (Fin n)) r = s
         rw [prefixSet_mul, ← hτ, (Finset.map_injective τ.toEmbedding).eq_iff]
     simpa only [fiber, Fintype.card_subtype] using (Fintype.card_congr e).symm
   have hsum (f : Finset (Fin n) → ℝ) :
-      (∑ σ : Equiv.Perm (Fin n), f (prefixSet r σ)) =
+      (∑ σ : Equiv.Perm (Fin n), f (prefixSet σ r)) =
         ((fiber s₀).card : ℝ) * ∑ s ∈ P, f s := by
     rw [← sum_fiberwise_of_maps_to' hm f, mul_sum]
     refine sum_congr rfl fun s hs => ?_
@@ -151,7 +168,7 @@ public theorem expected_prefix_crossing_count {n r : ℕ} (hn : 2 ≤ n) (hrn : 
     simp only [Function.comp_def]
     rw [hd, PMF.expectENN_natCast_toReal, PMF.expect_uniformOfFintype,
       Fintype.card_perm, Fintype.card_fin]
-    exact average_prefix hrn (fun s => (w s : ℝ))
+    simpa only [take_toFinset_ofFn_eq_prefixSet] using average_prefix hrn (fun s => (w s : ℝ))
   rw [havg]
   constructor
   · intro hr
