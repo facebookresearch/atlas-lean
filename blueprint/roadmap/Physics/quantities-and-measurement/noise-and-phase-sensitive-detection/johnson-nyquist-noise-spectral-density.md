@@ -28,7 +28,7 @@ Nyquist's argument connects two equal resistors $R$ by a lossless transmission l
 
 1. **Normal modes of a shorted lossless line.** After shorting both ends, the line's modes are standing waves with frequencies $f_j = jv/(2\ell)$, so the number of modes in $[f, f + \Delta f]$ is $2\ell\Delta f / v$ up to $O(1)$.
 2. **Mean energy per mode.** In equilibrium each mode carries mean energy $hf/(e^{hf/k_BT} - 1)$, which tends to $k_BT$ (equipartition) as $hf/k_BT \to 0$.
-3. **Energy balance on the matched line.** Each resistor delivers its noise power into the line; with matched terminations, the power travelling in each direction in $\Delta f$ equals the mode energy in that band divided by the transit time $\ell/v$, giving $\bar\varepsilon(f)\,\Delta f$ per direction.
+3. **Energy balance on the matched line.** Each resistor delivers its noise power into the line; with matched terminations, the band holds energy $(2\ell\Delta f/v)\,\bar\varepsilon(f)$, half of it travelling in each direction, so each direction carries half of that energy per transit time $\ell/v$, that is $\bar\varepsilon(f)\,\Delta f$.
 4. **Matched-source power.** A source of EMF spectral density $S_V$ and internal resistance $R$ delivers $S_V\,\Delta f/(4R)$ into a matched load $R$; equating with step 3 gives $S_V = 4R\,\bar\varepsilon(f)$.
 5. **Second-law step.** Detailed balance requires the power each resistor sends to equal what it absorbs in every band, so the result is independent of the conductor's composition.
 

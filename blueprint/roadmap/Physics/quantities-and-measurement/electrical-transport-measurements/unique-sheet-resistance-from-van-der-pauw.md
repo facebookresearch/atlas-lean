@@ -31,4 +31,4 @@ Each term $e^{-\pi R/x}$ is strictly increasing in $x > 0$ for $R > 0$, tends to
 ## Sources
 
 - K. R. Szymański, C. J. Walczyk and J. L. Cieśliński, *Determination of topological properties of thin samples by the van der Pauw method*, arXiv preprint (2019), [arXiv:1905.09775v1](https://arxiv.org/abs/1905.09775v1), Eq. (2) and the definition of sheet resistance beside it.
-- University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Van Der Pauw Theorem* (Hall Effect in Semiconductor), [lab page](http://experimentationlab.berkeley.edu/node/105).
+- University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Van Der Pauw Theorem* (Hall Effect in Semiconductor), [lab page](https://experimentationlab.berkeley.edu/appendices/SHE-Van-Der-Pauw-Theorem/).

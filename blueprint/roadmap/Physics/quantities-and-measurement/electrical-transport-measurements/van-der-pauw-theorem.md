@@ -33,6 +33,6 @@ Further prerequisites: existence and uniqueness of the Neumann problem with boun
 
 ## Sources
 
-- University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Van Der Pauw Theorem* (Hall Effect in Semiconductor), [lab page](http://experimentationlab.berkeley.edu/node/105).
+- University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Van Der Pauw Theorem* (Hall Effect in Semiconductor), [lab page](https://experimentationlab.berkeley.edu/appendices/SHE-Van-Der-Pauw-Theorem/).
 - K. R. Szymański, C. J. Walczyk and J. L. Cieśliński, *Determination of topological properties of thin samples by the van der Pauw method*, arXiv preprint (2019), [arXiv:1905.09775v1](https://arxiv.org/abs/1905.09775v1), Eq. (2) and its statement for simply connected domains.
 - L. J. van der Pauw, *A method of measuring specific resistivity and Hall effect of discs of arbitrary shape*, Philips Research Reports 13, 1–9 (1958).

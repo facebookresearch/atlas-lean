@@ -34,7 +34,7 @@ $$
 \langle x,\mathcal Ax\rangle=\frac1{n!}\sum_\sigma\operatorname{sgn}(\sigma)\prod_i\langle\psi_i,\psi_{\sigma^{-1}(i)}\rangle=\frac1{n!}\det G ,
 $$
 
-with $G_{ij}=\langle\psi_i,\psi_j\rangle$, using $\operatorname{sgn}\sigma^{-1}=\operatorname{sgn}\sigma$. A Gram matrix has nonzero determinant exactly when the family is linearly independent, which in pinned Mathlib is `Matrix.det_gram_ne_zero_iff_linearIndependent`. That the product formula defines a positive definite inner product on the algebraic tensor power is standard and is the remaining prerequisite.
+with $G_{ij}=\langle\psi_i,\psi_j\rangle$, using $\operatorname{sgn}\sigma^{-1}=\operatorname{sgn}\sigma$. A Gram matrix has nonzero determinant exactly when the family is linearly independent. That the product formula defines a positive definite inner product on the algebraic tensor power is standard and is the remaining prerequisite.
 
 ## Sources
 
