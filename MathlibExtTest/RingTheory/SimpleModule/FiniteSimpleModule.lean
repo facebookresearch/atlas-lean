@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.RingTheory.SimpleModule.FiniteField
+public import MathlibExt.RingTheory.SimpleModule.FiniteSimpleModule
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Algebra.MonoidAlgebra.Module
 
@@ -16,7 +16,8 @@ import Mathlib.Algebra.MonoidAlgebra.Module
 example {k A V : Type*} [Field k] [Finite k] [Ring A] [Algebra k A] [AddCommGroup V]
     [Module A V] [Module k V] [IsScalarTower k A V] [FiniteDimensional k V] [IsSimpleModule A V]
     (f g : Module.End A V) : f * g = g * f :=
-  (IsSimpleModule.isField_end k (A := A) (V := V)).mul_comm f g
+  have : Finite V := Module.finite_of_finite k
+  (IsSimpleModule.isField_end (A := A) (V := V)).mul_comm f g
 
 -- The case of a simple representation of a group over `ZMod p`.
 example {p : ℕ} [Fact p.Prime] {G V : Type*} [Group G] [AddCommGroup V]
@@ -24,4 +25,10 @@ example {p : ℕ} [Fact p.Prime] {G V : Type*} [Group G] [AddCommGroup V]
     [IsScalarTower (ZMod p) (MonoidAlgebra (ZMod p) G) V] [FiniteDimensional (ZMod p) V]
     [IsSimpleModule (MonoidAlgebra (ZMod p) G) V] :
     IsField (Module.End (MonoidAlgebra (ZMod p) G) V) :=
-  IsSimpleModule.isField_end (ZMod p)
+  have : Finite V := Module.finite_of_finite (ZMod p)
+  IsSimpleModule.isField_end
+
+-- A finite simple module over `ℤ`, which is an algebra over no finite field.
+example {V : Type*} [AddCommGroup V] [IsSimpleModule ℤ V] [Finite V] :
+    IsField (Module.End ℤ V) :=
+  IsSimpleModule.isField_end
