@@ -6,16 +6,14 @@
 
 ## B. Sample mean and the Student-t pivot
 
-For identically distributed observations the sample mean is unbiased, a case of the [expectation of a sample mean with a common mean](../../../laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md).
+For identically distributed observations the sample mean is unbiased, a case of the [expectation of a sample mean with a common mean](../../../laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md). For independent Gaussian observations, the law of the Student-$t$ pivot and the coverage of the $t$ interval at every threshold are the published [one-sample $t$ law](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/map-t-statistic-pi-gaussian-real.md) and [coverage of the one-sample $t$ interval at every threshold](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/one-sample-t-interval-measure-real-eq.md).
 
 - [Sample Mean fin eq sum range div](sample-mean-fin-eq-sum-range-div.md)
 - [Variance of the sample mean](variance-sample-mean.md)
 - [Student TPivot](student-tpivot.md)
 - [Student-t interval from the first n observations](student-tinterval.md)
 - [Student-t pivot prerequisites](student-tpivot-law.md)
-- [The pivot has Student's `t` law](has-law-pivot.md)
 - [Ae sample Std Dev pos](ae-sample-std-dev-pos.md)
-- [Coverage of the t-interval](measure-mem-student-tinterval.md)
 - [Exact nominal coverage `1 - α`](measure-real-mem-student-tinterval.md)
 
 ## C. Strong law of large numbers
