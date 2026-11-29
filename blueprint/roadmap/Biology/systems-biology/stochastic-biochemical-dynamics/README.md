@@ -2,8 +2,18 @@
 
 Biochemical systems as Markov processes and their approximations: linear noise approximation, laws of large numbers for enzyme kinetics, compartmentalized networks, copolymerization and parameter sensitivities.
 
+- [Exactness of the SSA path law](exactness-of-the-ssa-path-law.md)
+- [Gillespie direct method (stochastic simulation algorithm)](gillespie-direct-method.md)
+- [Gillespie propensities and the mass-action Markov chain of a reaction network](remaining-clauses-of-stochastic-chemical-reaction-networks.md)
+- [Intrinsic and extrinsic gene expression noise](intrinsic-and-extrinsic-gene-expression-noise/README.md)
 - [Linear noise approximation](linear-noise-approximation/README.md)
 - [Multistage Michaelis–Menten kinetics](multistage-michaelis-menten-kinetics/README.md)
 - [Reaction networks in interacting compartments](reaction-networks-in-interacting-compartments/README.md)
 - [Second order sensitivities of stochastic reaction networks](second-order-sensitivities-of-stochastic-reaction-networks/README.md)
+- [Slowest first passage times](slowest-first-passage-times/README.md)
 - [Stochastic copolymerization](stochastic-copolymerization/README.md)
+- [Total-variation error of a finite-precision SSA step](total-variation-error-of-a-finite-precision-ssa-step.md)
+
+- [Coarse-grained RNA–ligand kinetics](coarse-grained-rna-ligand-kinetics/README.md)
+- [Stochastic parameterized graph grammars](stochastic-parameterized-graph-grammars/README.md)
+- [Stochastic simulation in a growing volume](stochastic-simulation-in-a-growing-volume/README.md)

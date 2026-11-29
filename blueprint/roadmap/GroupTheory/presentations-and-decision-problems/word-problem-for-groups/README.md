@@ -1,6 +1,7 @@
 # Word problem for groups
 
 - [Solvable word problem](word-problem-solvable.md)
+- [Uniform word problem for finitely presented residually finite groups](word-problem-finitely-presented-residually-finite.md)
 - [Kourovka 4.3: finitely presented groups with a law and unsolvable word problem](exists-finitely-presented-law-unsolvable.md)
 - [A finitely presented group with a non-trivial law and unsolvable word problem](exists-finitely-presented-law-unsolvable-2.md)
 - [Novikov–Boone theorem (unsolvability of the word problem)](novikov-unsolvable.md)
@@ -19,3 +20,5 @@
 - [Infinite finitely generated algorithmically finite groups have unsolvable generic word problem](algorithmically-finite-group-unsolvable-generic-word-problem.md)
 - [Some finitely presented solvable group has unsolvable generic equality problem](solvable-group-unsolvable-generic-equality.md)
 - [A finitely presented amenable group with unsolvable word problem has unsolvable word problem on every exponentially generic set](amenable-unsolvable-word-problem-not-exponentially-generic.md)
+- [Some finitely presented group has unsolvable conjugacy problem](unsolvable-conjugacy-problem-novikov.md)
+- [Word and conjugacy problems of finitely presented groups realize every pair of comparable c.e. degrees](word-and-conjugacy-degrees-collins.md)
