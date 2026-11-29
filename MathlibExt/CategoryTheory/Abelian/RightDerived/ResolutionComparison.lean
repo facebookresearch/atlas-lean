@@ -84,7 +84,6 @@ theorem cohomologyComparisonIso_trans {X : C}
   simp only [cohomologyComparisonIso, Iso.trans_hom, Iso.symm_hom,
     Category.assoc, Iso.hom_inv_id_assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`,
 and `F : C → D` additive. Given pairs `I_X,J_X` and `I_Y,J_Y`
 of injective resolutions and lifts of the same map `f : X → Y`,
@@ -123,7 +122,6 @@ theorem cohomologyComparisonIso_naturality
   simp only [Category.assoc]
   rw [← hJ, ← Category.assoc, hI, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`,
 `F,G : C → D` additive and `α : F → G`. For an injective resolution
 `I` of `X`, the map `Hⁿ(F(I)) → Hⁿ(G(I))` commutes with the inverse
@@ -136,11 +134,17 @@ lemma isoRightDerivedObj_inv_naturality_functor
         ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app I.cocomplex) n ≫
         (I.isoRightDerivedObj G n).inv =
       (I.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X := by
-  rw [InjectiveResolution.rightDerived_app_eq α I n,
-    HomologicalComplex.homologyFunctor_map]
+  let τ : (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex ⟶
+      (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex :=
+    (NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app I.cocomplex
+  have hr : (NatTrans.rightDerived α n).app X =
+      (I.isoRightDerivedObj F n).hom ≫ HomologicalComplex.homologyMap τ n ≫
+        (I.isoRightDerivedObj G n).inv := by
+    simpa only [HomologicalComplex.homologyFunctor_map] using
+      InjectiveResolution.rightDerived_app_eq α I n
+  rw [hr]
   simp only [Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`,
 `F,G : C → D` additive and `α : F → G`. For an injective resolution
 `I` of `X`, the forward comparisons from `R^nF(X)` and `R^nG(X)`
@@ -152,8 +156,15 @@ lemma isoRightDerivedObj_hom_naturality_functor
     (NatTrans.rightDerived α n).app X ≫ (I.isoRightDerivedObj G n).hom =
       (I.isoRightDerivedObj F n).hom ≫ HomologicalComplex.homologyMap
         ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app I.cocomplex) n := by
-  rw [InjectiveResolution.rightDerived_app_eq α I n,
-    HomologicalComplex.homologyFunctor_map]
+  let τ : (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex ⟶
+      (G.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex :=
+    (NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app I.cocomplex
+  have hr : (NatTrans.rightDerived α n).app X =
+      (I.isoRightDerivedObj F n).hom ≫ HomologicalComplex.homologyMap τ n ≫
+        (I.isoRightDerivedObj G n).inv := by
+    simpa only [HomologicalComplex.homologyFunctor_map] using
+      InjectiveResolution.rightDerived_app_eq α I n
+  rw [hr]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 end CategoryTheory.InjectiveResolution
