@@ -222,8 +222,7 @@ theorem adjoint_graph_eq (T : DenselyDefinedRightPartialOperator B E F) :
 
 For a densely defined partial operator T between complex normed right C-star modules
 E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, the graph
-of its adjoint is closed in F×E with the product norm topology. The graph consists
-of all (y,z) satisfying ⟨Tx,y⟩=⟨x,z⟩ for every x∈dom(T).
+of its adjoint is closed in F×E with the product norm topology.
 -/
 theorem isClosed_adjoint_graph (T : DenselyDefinedRightPartialOperator B E F) :
     IsClosed ((adjoint T).graph : Set (F × E)) := by
