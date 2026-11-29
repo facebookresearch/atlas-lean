@@ -106,7 +106,7 @@ comparison with the stable height (Deligne, pp. 26–27); the minimal discrimina
 discriminant of a minimal Weierstrass equation at each place (Silverman, "Heights and elliptic
 curves", pp. 254–255); good reduction of $E$ outside the finitely many places dividing the
 discriminant of a Weierstrass equation with coefficients in $\mathcal{O}_L$, which with the
-[semistable reduction theorem](../abelian-varieties/semistable-reduction-theorem.md) at the other
+[semistable reduction theorem](../abelian-varieties/semistable-reduction/semistable-reduction-theorem.md) at the other
 places gives a finite extension $L'/L$ over which $E$ has semistable reduction everywhere; the
 valuation of the minimal discriminant at a place of semistable reduction, $0$ at a place of good
 reduction and $\max(0, -v(j))$ in general, from which the good-reduction display follows from the
@@ -129,7 +129,7 @@ $\mathbb{Z} + \mathbb{Z}\tau$ is $\operatorname{Im} \tau$.
   $h_{\mathrm{Fal}}(E/L)$ is defined
 - [Group structure on a Néron model](../not-yet-classified/neron-models/group-structure.md), for the
   group law of $\mathcal{E}$ and its zero section $\varepsilon$
-- [Semistable reduction theorem for abelian varieties](../abelian-varieties/semistable-reduction-theorem.md),
+- [Semistable reduction theorem for abelian varieties](../abelian-varieties/semistable-reduction/semistable-reduction-theorem.md),
   for semistable reduction at a finite place, over the local ring, in the relation with the stable
   height
 - [Stable Faltings height](../abelian-varieties/stable-faltings-height/faltings-height.md), for $h_F(E)$ and
@@ -139,7 +139,7 @@ $\mathbb{Z} + \mathbb{Z}\tau$ is $\operatorname{Im} \tau$.
 
 ## Proof depends on
 
-- [Semistable reduction theorem for abelian varieties](../abelian-varieties/semistable-reduction-theorem.md),
+- [Semistable reduction theorem for abelian varieties](../abelian-varieties/semistable-reduction/semistable-reduction-theorem.md),
   for each finite place $\mathfrak{p}$ of $L$, a finite extension of $L$ over which $E$ has semistable
   reduction at every place above $\mathfrak{p}$, and for the identity component of the Néron model
   commuting with further finite extensions once the reduction is semistable; with good reduction
