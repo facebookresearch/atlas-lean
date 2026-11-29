@@ -51,7 +51,8 @@ finitely many goods `ι` whose cost at prices `p` does not exceed wealth `w`. -/
 def nonnegBudgetSet {ι : Type*} [Fintype ι] (p : ι → ℝ) (w : ℝ) : Set (ι → ℝ) :=
   {x | 0 ≤ x ∧ p ⬝ᵥ x ≤ w}
 
-/- Definitional membership rewrite for the nonnegative budget set. -/
+/-- **Membership in a nonnegative budget set.** A bundle is in `nonnegBudgetSet p w` exactly
+when it is coordinatewise nonnegative and its cost `p ⬝ᵥ x` is at most `w`. -/
 theorem mem_nonnegBudgetSet {ι : Type*} [Fintype ι] {p x : ι → ℝ} {w : ℝ} :
     x ∈ nonnegBudgetSet p w ↔ 0 ≤ x ∧ p ⬝ᵥ x ≤ w :=
   Iff.rfl
