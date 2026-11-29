@@ -3,7 +3,8 @@
 Let $S$ be a locally Noetherian scheme, $X$ and $Y$ schemes locally of finite type over $S$ and
 $f \colon X \to Y$ a morphism over $S$, with $X$ flat over $S$. Then $f$ is flat if and only if, for
 every point $s \in S$, the base change $f_s \colon X_s \to Y_s$ of $f$ to the fibres over $s$ is
-flat.
+flat. This is the case of the Stacks project's Lemma 37.16.3 where $X$ and $Y$ are locally of
+finite type over $S$, so that $X$ and $Y$ are locally Noetherian.
 
 Flatness of $f_s$ follows from that of $f$, as $f_s$ is the base change of $f$ along $Y_s \to Y$.
 Conversely, on affine opens $\operatorname{Spec} B \to \operatorname{Spec} A \to
@@ -24,6 +25,6 @@ over $A_{\mathfrak q \cap A}$.
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Theorem 37.16.2
-  (Tag 039C), whose global form this is over a locally Noetherian base; Algebra, Lemma 10.99.15
-  (Tag 00MP).
+- The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Lemma 37.16.3
+  (Tag 039D) and Theorem 37.16.1 (Tag 039B), for "if"; Morphisms, Lemma 29.26.8 (Tag 01U9), for
+  "only if"; Algebra, Lemma 10.99.15 (Tag 00MP).
