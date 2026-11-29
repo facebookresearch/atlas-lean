@@ -53,7 +53,7 @@ one it is the coefficient transport by (P₁(A)≅A)⁻¹. The successor cups th
 with the final degree-one class, retaining their order and left-associated tensor coefficient. -/
 noncomputable def iteratedCupMultilinearSucc (A : Rep k G) :
     ∀ (n : ℕ),
-      MultilinearMap k (fun _ : Fin (n + 1) => groupCohomology A 1)
+      MultilinearMap (RingHom.id k) (fun _ : Fin (n + 1) => groupCohomology A 1)
         (groupCohomology (TensorPower.tensorPowObj A (n + 1)) (n + 1))
   | 0 => MultilinearMap.mk'
       (fun x => (map (MonoidHom.id G)
