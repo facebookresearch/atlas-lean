@@ -72,7 +72,7 @@ private lemma points_ne : p1 ≠ p0 := by
   have hc : conjugation • (AlgHom.id ℝ ℂ) = AlgHom.id ℝ ℂ :=
     (congrArg (fun f => conjugation • f) hid).symm.trans (hg.symm.trans (he.trans hid))
   have hi := congrArg (fun f : ℂ →ₐ[ℝ] ℂ => (f Complex.I).im) hc
-  change (Complex.conj Complex.I).im = Complex.I.im at hi
+  change ((starRingEnd ℂ) Complex.I).im = Complex.I.im at hi
   rw [Complex.conj_I] at hi
   norm_num at hi
 
