@@ -121,6 +121,10 @@ private local instance matrixRealCommutes :
     SMulCommClass ℝ (CStarMatrix I I B) (CStarMatrix I I B) :=
   SMulCommClass.complexToReal
 
+section OrderFreeCoefficientForms
+
+omit [PartialOrder B] [StarOrderedRing B]
+
 /-- The actual coefficient sesquilinear form of the canonical C-star matrix. -/
 private def coefficientForm (P : CStarMatrix I I B) (b c : I → B) : B :=
   ∑ i : I, ∑ j : I, star (b i) * P i j * c j
@@ -203,6 +207,8 @@ private theorem matrix_eq_zero_of_coefficientForm_eq_zero (P : CStarMatrix I I B
   have hu : u = 0 := star_mul_self_eq_zero.mp hSquare
   exact mul_star_self_eq_zero.mp hu
 
+end OrderFreeCoefficientForms
+
 private theorem matrix_isSelfAdjoint_of_coefficientForm_nonneg (P : CStarMatrix I I B)
     (h : ∀ b : I → B, 0 ≤ coefficientForm P b b) : IsSelfAdjoint P := by
   have hDiagonal (b : I → B) : coefficientForm (P - star P) b b = 0 := by
@@ -240,6 +246,7 @@ private theorem matrix_eq_zero_of_nonneg_of_diagonal_eq_zero (P : CStarMatrix I 
     exact star_mul_self_eq_zero.mp (le_antisymm hTerm (star_mul_self_nonneg _))
   rw [hS, hSZero, star_zero, zero_mul]
 
+omit [PartialOrder B] [StarOrderedRing B] in
 private theorem coefficientForm_column (P Q : CStarMatrix I I B) (k : I) :
     coefficientForm P (fun i => Q i k) (fun i => Q i k) = (star Q * P * Q) k k := by
   classical
