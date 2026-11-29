@@ -22,7 +22,7 @@ With $g(u) = u$ this is the fractional analogue of the classical Volterra bound 
 
 $$D^\alpha S = \Lambda^\alpha - d^\alpha S - F(S,I),\quad D^\alpha E = F(S,I) - m_1 E,\quad D^\alpha I = \sigma^\alpha E - m_2 I,$$
 
-with $D^\alpha$ any of the Caputo, CF or ABC derivatives, $m_1 = \sigma^\alpha + d^\alpha$, $m_2 = \gamma^\alpha + d^\alpha$, and $F(S,I) = I F_1(S,I)$ with $\partial_S F_1 > 0$, $\partial_I F_1 \le 0$, $\partial_I F \ge 0$, $F(S,0) = F(0,I) = 0$. With $S_0 = \Lambda^\alpha/d^\alpha$ and
+with $D^\alpha$ any of the Caputo, CF or ABC derivatives, $m_1 = \sigma^\alpha + d^\alpha$, $m_2 = \gamma^\alpha + d^\alpha$, and a continuously differentiable incidence $F : \mathbb R^2_+ \to \mathbb R_+$ with $F(S,I) = I F_1(S,I)$, $\partial_S F_1 > 0$, $\partial_I F_1 \le 0$, $\partial_I F \ge 0$, $F(S,0) = F(0,I) = 0$. With $S_0 = \Lambda^\alpha/d^\alpha$ and
 
 $$R_0 = \frac{\sigma^\alpha}{m_1m_2}\frac{\partial F}{\partial I}(S_0, 0),$$
 

@@ -13,7 +13,7 @@ $$\liminf_{t\to\infty} y_i(t) > \varepsilon, \qquad i = 1, \dots, n.$$
 
 Moreover, if a single neuron has $R_{0\tilde\imath} > 1$, then $\mathcal{R}_0 > 1$, and there is $\varepsilon_{\tilde\imath} > 0$ such that $\limsup_{t\to\infty} y_{\tilde\imath}(t) > \varepsilon_{\tilde\imath}$ for every initial condition with $\varphi_{\tilde\imath}(0) \ne 0$ (zero data give $y \equiv 0$).
 
-Irreducibility in item 3 cannot be dropped: for two uncoupled neurons with $R_{01} = 2$ and $R_{02} = 1/2$, $\mathcal{R}_0 = 2$ but $y_2(t) \to 0$.
+Irreducibility in item 3 cannot be dropped: for two uncoupled neurons with $R_{01} = 2$ and $R_{02} = 1/2$, $\mathcal{R}_0 = 2$ but $y_2(t) \to 0$. The source's Theorem 3 (Section 6) states uniform persistence under "$\mathcal{ R}_0 > 1$" alone, with no condition on $F$; this example refutes that version, so item 3 adds the irreducibility of $F$, which the persistence argument uses to carry infection from one neuron to every other.
 
 ## Depends on
 
