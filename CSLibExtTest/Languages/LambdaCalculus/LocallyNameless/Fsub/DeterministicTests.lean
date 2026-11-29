@@ -143,11 +143,10 @@ theorem var_premise_pin {Var : Type*} [DecidableEq Var] {n : ℕ} {Γ : Env Var}
 
 /-- Pin: premise closure, DAllNeg. -/
 theorem all_neg_premise_pin {Var : Type*} {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
-    {φs : List (Ty Var)} (hlen : φs.length = n + 1)
-    (hs : IsStmt n Γ (allTop (n + 1) (neg σ)) (allBounds φs (neg τ))) :
+    {φs : List (Ty Var)} (hs : IsStmt n Γ (allTop (n + 1) (neg σ)) (allBounds φs (neg τ))) :
     ∃ L : Finset Var, ∀ Xs : List Var, Xs.length = n + 1 → Xs.Nodup → (∀ X ∈ Xs, X ∉ L) →
       IsStmt n (extendBlock Xs φs Γ) (openBlock Xs τ) (openBlock Xs σ) :=
-  hs.all_neg_premise hlen
+  hs.all_neg_premise
 
 /-- Pin: the elaboration step. -/
 theorem succ_iff_elabStep_pin {Var : Type*} [DecidableEq Var] [HasFresh Var] {n : ℕ}
