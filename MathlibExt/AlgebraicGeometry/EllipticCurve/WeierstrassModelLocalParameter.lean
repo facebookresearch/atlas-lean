@@ -12,7 +12,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.WeierstrassModel
 public import MathlibExt.Algebra.Ring.IsUnitWeightedPowers
 
 /-!
-# Leading coefficients under a change of local parameter along the identity section
+# Coefficients at pole orders two and three under a change of local parameter
 
 Let `R` be a discrete valuation ring with fraction field `K`, `E` an elliptic curve over `K` and
 `M` an abstract integral Weierstrass model of `E` over `R`, with total space `𝒲` and identity
@@ -23,8 +23,9 @@ identity (the image of the closed point `s` of `Spec R`), a domain since `𝒲` 
 
 If `t` and `t'` both generate the ideal of `ε` and two rational functions `x, y` (elements of the
 fraction field of `A`) satisfy `t² x = a`, `t³ y = b`, `t'² x = a'`, `t'³ y = b'` with
-`a, b, a', b' ∈ A`, so that `x = a / t² = a' / t'²` and `y = b / t³ = b' / t'³` with leading
-coefficients `v = ε^* a`, `v' = ε^* b` and `ε^* a'`, `ε^* b'` along `ε`, then `t' = c t` for a unit
+`a, b, a', b' ∈ A`, so that `x = a / t² = a' / t'²` and `y = b / t³ = b' / t'³` with
+coefficients at pole orders two and three `v = ε^* a`, `v' = ε^* b` and `ε^* a'`, `ε^* b'` along
+`ε`, then `t' = c t` for a unit
 `c` of `A`, `u = ε^* c` is a unit of `R`, and `ε^* a' = u² v`, `ε^* b' = u³ v'`
 (`WeierstrassCurve.WeierstrassModel.exists_unit_leadingCoeff_of_span_eq`). Hence the condition
 `v³ = v'²` does not depend on the choice of the local parameter
@@ -56,22 +57,22 @@ noncomputable def identityPoint : M.𝒲 :=
 /-- The restriction of functions along the identity section: the ring map from the local ring of
 `𝒲` at `ε(s)` to `R`, the stalk map of `ε` at the closed point followed by Mathlib's
 identification of the stalk of `Spec R` at its closed point with `R`. Its kernel is the ideal of
-`ε` in the local ring. -/
-noncomputable def restrictIdentity : M.𝒲.presheaf.stalk M.identityPoint →+* R :=
-  (M.ε.stalkMap (IsLocalRing.closedPoint R) ≫
-    (stalkClosedPointIso (CommRingCat.of R)).hom).hom
+`ε` in the local ring. This is Mathlib's `AlgebraicGeometry.Scheme.stalkClosedPointTo`
+for `ε`. -/
+noncomputable abbrev restrictIdentity : M.𝒲.presheaf.stalk M.identityPoint →+* R :=
+  (Scheme.stalkClosedPointTo M.ε).hom
 
-/-- **Leading coefficients under a change of local parameter.** Let `M` be an abstract integral
-Weierstrass model over a discrete valuation ring `R`, `A` the local ring of its total space at the
-reduction `ε(s)` of the identity section and `ε^* : A → R` the restriction along the identity
-section (`restrictIdentity`). Let `t, t' ∈ A` both generate the ideal `ker ε^*` of the identity
-section, and let `x, y` be elements of the fraction field of `A` with `t² x = a`, `t³ y = b`,
-`t'² x = a'` and `t'³ y = b'` for some `a, b, a', b' ∈ A`. Then there is a unit `c` of `A` with
-`t' = c t`; its value `u = ε^* c` is a unit of `R`; and the leading coefficients satisfy
-`ε^* a' = u² ε^* a` and `ε^* b' = u³ ε^* b`.
+/-- **Coefficients at pole orders two and three under a change of local parameter.** Let `M` be
+an abstract integral Weierstrass model over a discrete valuation ring `R`, `A` the local ring of
+its total space at the reduction `ε(s)` of the identity section and `ε^* : A → R` the restriction
+along the identity section (`restrictIdentity`). Let `t, t' ∈ A` both generate the ideal `ker ε^*`
+of the identity section, and let `x, y` be elements of the fraction field of `A` with `t² x = a`,
+`t³ y = b`, `t'² x = a'` and `t'³ y = b'` for some `a, b, a', b' ∈ A`. Then there is a unit `c` of
+`A` with `t' = c t`; its value `u = ε^* c` is a unit of `R`; and the coefficients at pole orders two
+and three satisfy `ε^* a' = u² ε^* a` and `ε^* b' = u³ ε^* b`.
 
-The source takes `A` to be a local ring of the smooth locus along `ε` and the leading coefficients
-to be units; neither is needed here. That `A` is a domain comes from the normality of the model.
+The source takes `A` to be a local ring of the smooth locus along `ε` and these coefficients to be
+units; neither is needed here. That `A` is a domain comes from the normality of the model.
 
 Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Corollary 2.9, p. 5: "The
