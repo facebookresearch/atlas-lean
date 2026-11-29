@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! Regression tests for the tumour model's threshold maps, trait integrals and mixed boundary. -/
 
@@ -54,6 +55,14 @@ example : p.oxygenWeight 1 = 0 ∧ p.oxygenWeight 3 = 1 ∧ p.oxygenWeight 2 = 1
   norm_num [p, Parameters.oxygenWeight, Parameters.optimalHypoxiaResistance,
     Parameters.optimalAcidityResistance, thresholdRamp]
 
+-- Check saturation outside the threshold interval as well as interpolation away from the midpoint.
+example : p.oxygenWeight (1 / 2) = 0 ∧ p.oxygenWeight 4 = 1 ∧ p.oxygenWeight (5 / 2) = 3 / 4 ∧
+    p.optimalHypoxiaResistance (1 / 2) = 1 ∧ p.optimalHypoxiaResistance 4 = 0 ∧
+    p.optimalHypoxiaResistance (5 / 2) = 1 / 4 ∧
+    p.optimalAcidityResistance 1 = 0 ∧ p.optimalAcidityResistance 7 = 1 := by
+  norm_num [p, Parameters.oxygenWeight, Parameters.optimalHypoxiaResistance,
+    Parameters.optimalAcidityResistance, thresholdRamp]
+
 -- The optima and penalties differ, so swapping the two trait coordinates changes the result.
 example : p.fitness 2 4 5 1 (0, 1) = -75 / 16 := by
   norm_num [p, Parameters.fitness, Parameters.oxidativeProliferation,
@@ -66,32 +75,62 @@ example (t x : ℝ) (u : Fields) (h : ∀ y, u.n t x y = 0) : u.meanTraits t x =
 private theorem unitIntervalVolume : (volume : Measure ℝ).real traitInterval = 1 := by
   norm_num [traitInterval, measureReal_def, Real.volume_Icc]
 
-private theorem totalDensity_const (t x : ℝ) (u : Fields) (c : ℝ)
-    (h : ∀ y, u.n t x y = c) : u.totalDensity t x = c := by
-  rw [Fields.totalDensity]
-  simp_rw [h]
-  rw [setIntegral_const, traitSquare, Measure.volume_eq_prod, measureReal_prod_prod,
-    unitIntervalVolume, mul_one, one_smul]
+private theorem integral_one_unitInterval : (∫ _ : ℝ in traitInterval, (1 : ℝ)) = 1 := by
+  rw [setIntegral_const, unitIntervalVolume, one_smul]
 
--- Each normalized first moment of the uniform positive distribution is 1/2.
-example (t x : ℝ) (u : Fields) (h : ∀ y, u.n t x y = 1) :
-    u.meanTraits t x = some (1 / 2, 1 / 2) := by
-  have h₀ : (∫ _ : ℝ in traitInterval, (1 : ℝ)) = 1 := by
-    rw [setIntegral_const, unitIntervalVolume, one_smul]
-  have h₁ : (∫ z : ℝ in traitInterval, z) = 1 / 2 := by
-    rw [traitInterval, integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1), integral_id]
+private theorem integral_id_unitInterval : (∫ z : ℝ in traitInterval, z) = 1 / 2 := by
+  rw [traitInterval, unitInterval, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1), integral_id]
+  norm_num
+
+-- In this non-uniform fixture the mass is 2, and the first and second means differ.
+example (t x : ℝ) (u : Fields) (h : ∀ y, u.n t x y = 1 + 2 * y.1) :
+    u.totalDensity t x = 2 ∧ u.meanTraits t x = some (7 / 12, 1 / 2) := by
+  have hc₀ : IntervalIntegrable (fun _ : ℝ ↦ (1 : ℝ)) volume 0 1 :=
+    continuous_const.intervalIntegrable _ _
+  have hc₁ : IntervalIntegrable (fun z : ℝ ↦ z) volume 0 1 :=
+    continuous_id.intervalIntegrable _ _
+  have hc₂ : IntervalIntegrable (fun z : ℝ ↦ 2 * z) volume 0 1 :=
+    (continuous_const.mul continuous_id).intervalIntegrable _ _
+  have hc₃ : IntervalIntegrable (fun z : ℝ ↦ 2 * z ^ 2) volume 0 1 :=
+    (continuous_const.mul (continuous_id.pow 2)).intervalIntegrable _ _
+  have hmass : (∫ z : ℝ in traitInterval, 1 + 2 * z) = 2 := by
+    rw [traitInterval, unitInterval, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1),
+      intervalIntegral.integral_add hc₀ hc₂,
+      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_id]
     norm_num
-  have hρ : u.totalDensity t x = 1 := totalDensity_const t x u 1 h
-  have hy₁ : (∫ y in traitSquare, y.1 * (1 : ℝ)) = 1 / 2 := by
-    rw [traitSquare, Measure.volume_eq_prod,
-      setIntegral_prod_mul (fun z : ℝ ↦ z) (fun _ : ℝ ↦ (1 : ℝ)), h₁, h₀, mul_one]
-  have hy₂ : (∫ y in traitSquare, y.2 * (1 : ℝ)) = 1 / 2 := by
-    have hp : (∫ y in traitSquare, (1 : ℝ) * y.2) = 1 / 2 := by
+  have hfirst : (∫ z : ℝ in traitInterval, z * (1 + 2 * z)) = 7 / 6 := by
+    simp_rw [show ∀ z : ℝ, z * (1 + 2 * z) = z + 2 * z ^ 2 by intro z; ring]
+    rw [traitInterval, unitInterval, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1),
+      intervalIntegral.integral_add hc₁ hc₃,
+      intervalIntegral.integral_const_mul, integral_id, integral_pow]
+    norm_num
+  have hρ : u.totalDensity t x = 2 := by
+    rw [Fields.totalDensity]
+    simp_rw [h]
+    have hp : (∫ y in traitSquare, (1 + 2 * y.1) * (1 : ℝ)) = 2 := by
       rw [traitSquare, Measure.volume_eq_prod,
-        setIntegral_prod_mul (fun _ : ℝ ↦ (1 : ℝ)) (fun z : ℝ ↦ z), h₀, h₁, one_mul]
-    simpa only [one_mul, mul_one] using hp
-  simp only [Fields.meanTraits, hρ, zero_lt_one, ↓reduceIte, h, hy₁, hy₂, div_one]
+        setIntegral_prod_mul (fun z : ℝ ↦ 1 + 2 * z) (fun _ : ℝ ↦ (1 : ℝ)),
+        hmass, integral_one_unitInterval, mul_one]
+    simpa only [mul_one] using hp
+  have hy₁ : (∫ y in traitSquare, y.1 * (1 + 2 * y.1)) = 7 / 6 := by
+    have hp : (∫ y in traitSquare, (y.1 * (1 + 2 * y.1)) * (1 : ℝ)) = 7 / 6 := by
+      rw [traitSquare, Measure.volume_eq_prod,
+        setIntegral_prod_mul (fun z : ℝ ↦ z * (1 + 2 * z)) (fun _ : ℝ ↦ (1 : ℝ)),
+        hfirst, integral_one_unitInterval, mul_one]
+    simpa only [mul_one] using hp
+  have hy₂ : (∫ y in traitSquare, y.2 * (1 + 2 * y.1)) = 1 := by
+    have hp : (∫ y in traitSquare, (1 + 2 * y.1) * y.2) = 1 := by
+      rw [traitSquare, Measure.volume_eq_prod,
+        setIntegral_prod_mul (fun z : ℝ ↦ 1 + 2 * z) (fun z : ℝ ↦ z),
+        hmass, integral_id_unitInterval]
+      norm_num
+    simpa only [mul_comm] using hp
+  refine ⟨hρ, ?_⟩
+  simp only [Fields.meanTraits, hρ, h, hy₁, hy₂]
+  norm_num
 
 private noncomputable def boundaryValues : BoundaryValues := ⟨4, 2, 1, 1 / 2, 1⟩
 
@@ -129,5 +168,36 @@ example : BoundaryConditions 1 1 boundaryValues boundaryFields ∧
       norm_num [boundaryFields, id] at h' ⊢
       exact h'.hasDerivWithinAt
   · norm_num [boundaryFields, boundaryValues]
+
+-- At the corner and final time, all three coordinate-normal derivatives are constrained.
+example {T L : ℝ} {b : BoundaryValues} {u : Fields} (hT : 0 < T) (hL : 0 < L)
+    (hb : BoundaryConditions T L b u) :
+    derivWithin (fun x ↦ u.n T x (0, 1)) (Icc 0 L) L = 0 ∧
+    derivWithin (fun y₁ ↦ u.n T L (y₁, 1)) unitInterval 0 = 0 ∧
+    derivWithin (fun y₂ ↦ u.n T L (0, y₂)) unitInterval 1 = 0 := by
+  have ht : T ∈ Ioc 0 T := ⟨hT, le_rfl⟩
+  have hx : L ∈ Icc 0 L := ⟨hL.le, le_rfl⟩
+  have hface : L ∈ ({0, L} : Set ℝ) := by simp
+  have hy₁ : (0 : ℝ) ∈ ({0, 1} : Set ℝ) := by simp
+  have hy₂ : (1 : ℝ) ∈ ({0, 1} : Set ℝ) := by simp
+  have hxy : ((0, 1) : ℝ × ℝ) ∈ traitSquare :=
+    ⟨unitInterval.zero_mem, unitInterval.one_mem⟩
+  exact ⟨(hb.cellSpace T ht (0, 1) hxy L hface).derivWithin (uniqueDiffOn_Icc hL L hx),
+    (hb.cellAcidity T ht L hx 0 hy₁ 1 unitInterval.one_mem).derivWithin
+      (uniqueDiffOn_Icc_zero_one 0 unitInterval.zero_mem),
+    (hb.cellHypoxia T ht L hx 0 unitInterval.zero_mem 1 hy₂).derivWithin
+      (uniqueDiffOn_Icc_zero_one 1 unitInterval.one_mem)⟩
+
+-- Keep the vessel value, but replace the lactate profile by one with slope 1 at the far end.
+example : ¬ BoundaryConditions 1 1 boundaryValues
+    { boundaryFields with lactate := fun _ x ↦ 1 + x } := by
+  intro hb
+  have h₀ := hb.lactateFar 1 (by norm_num)
+  have h₁ : HasDerivWithinAt (fun x : ℝ ↦ (1 : ℝ) + x) 1 (Icc 0 1) 1 :=
+    ((hasDerivAt_id' (1 : ℝ)).const_add 1).hasDerivWithinAt
+  have hdiff := uniqueDiffOn_Icc_zero_one 1 unitInterval.one_mem
+  have heq := h₀.derivWithin hdiff
+  rw [h₁.derivWithin hdiff] at heq
+  exact one_ne_zero heq
 
 end DomainsTest.Biology.CancerGenomics.TumorPhenotypeSelection

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Phenotype-structured model of oxygen- and lactate-driven selection
@@ -51,7 +52,7 @@ open MeasureTheory Set
 
 namespace Domains.Biology.CancerGenomics.TumorPhenotypeSelection
 
-abbrev traitInterval : Set ℝ := Icc 0 1
+abbrev traitInterval : Set ℝ := unitInterval
 
 abbrev traitSquare : Set (ℝ × ℝ) := traitInterval ×ˢ traitInterval
 
