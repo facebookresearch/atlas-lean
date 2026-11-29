@@ -181,4 +181,40 @@ example : smallEtaleConnectingMap.{0, 1} sequence_shortExact 0 h0Class ≠ 0 := 
   intro h
   exact boundary_nonzero (connecting_boundary.symm.trans h)
 
+@[expose] public section
+
+/-- The actual real small-etale kernel sequence of complex-unit squaring, with lifted
+coefficient universe one. Its field/Galois module and sheaf maps are the preceding unit model. -/
+def realUnitKummerSequence :
+    ShortComplex (Sheaf (Spec (.of ℝ)).smallEtaleTopology AddCommGrpCat.{1}) := sequence
+
+/-- Complex-unit squaring is surjective, so its actual real small-etale kernel sequence is
+short exact. The supplied data are the explicit squaring maps and the native kernel. -/
+theorem realUnitKummerSequence_shortExact : realUnitKummerSequence.ShortExact :=
+  sequence_shortExact
+
+/-- The invariant unit minus one, represented as an actual terminal section in the real unit
+sheaf. It is constructed before the cohomology comparison or connecting class. -/
+def realUnitMinusOneSection :
+    realUnitKummerSequence.X₃.obj.obj (op (fieldIdentityEtale ℝ)) := section
+
+/-- The integral-sheaf morphism defined by the actual minus-one section through the free
+integral sheaf's universal property. It precedes the Ext-zero constructor. -/
+def realUnitMinusOneIntegralMap :
+    integralSheaf.{0, 1} (Spec (.of ℝ)) ⟶ realUnitKummerSequence.X₃ := integralMap
+
+/-- The canonical degree-one Kummer class obtained by Yoneda connecting the native Ext-zero
+class of the actual minus-one integral-sheaf morphism. -/
+def realUnitKummerBoundary : Sheaf.H realUnitKummerSequence.X₁ 1 :=
+  smallEtaleConnectingMap.{0, 1} realUnitKummerSequence_shortExact 0
+    (Ext.mk₀ realUnitMinusOneIntegralMap)
+
+/-- The actual minus-one Kummer class is nonzero: an invariant complex unit cannot square to
+minus one, so the global-section lifting criterion rules out a zero boundary. -/
+theorem realUnitKummerBoundary_nonzero : realUnitKummerBoundary ≠ 0 := by
+  intro h
+  exact boundary_nonzero (connecting_boundary.symm.trans h)
+
+end
+
 end MathlibExtTest.SmallEtaleKummerUnitBoundary
