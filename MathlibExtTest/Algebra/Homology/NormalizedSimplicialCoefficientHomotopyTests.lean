@@ -175,7 +175,7 @@ private lemma edge_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
   let b : (TY M).obj (op ⦋1⦌) := m ⊗ₜ[ℤ] rawDegenerate
   let t : (TY M).obj (op ⦋1⦌) ⟶ (TY M).obj (op ⦋1⦌) :=
     (TY M).δ (1 : Fin 2) ≫ (TY M).σ (0 : Fin 1)
-  let identity : ModuleCat.Hom ((TY M).obj (op ⦋1⦌)) ((TY M).obj (op ⦋1⦌)) := 𝟙 _
+  let identity : (TY M).obj (op ⦋1⦌) ⟶ (TY M).obj (op ⦋1⦌) := 𝟙 _
   have h : (inclusion (TY M) 1).hom (edge M m) =
       (𝟙 ((TY M).obj (op ⦋1⦌)) - t).hom a :=
     congrArg (fun f => f.hom a) (projection_one (TY M))
@@ -187,8 +187,8 @@ private lemma edge_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
       ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply]
   have hs := congrArg (fun u => u a)
     (ModuleCat.hom_sub identity t)
-  have hp := LinearMap.sub_apply identity.hom t.hom a
-  have hi : identity.hom a = a := ModuleCat.id_apply _ a
+  have hp := LinearMap.sub_apply (ModuleCat.Hom.hom identity) t.hom a
+  have hi : (ModuleCat.Hom.hom identity) a = a := ModuleCat.id_apply _ a
   exact h.trans (hs.trans (hp.trans
     (congrArg₂ (fun x y : (TY M).obj (op ⦋1⦌) => x - y) hi ht)))
 
@@ -201,7 +201,7 @@ private lemma normalized_at_projection
   have ha : (show W.obj (op ⦋0⦌) ⟶ V.obj (op ⦋1⦌) from
       J.toChainHomotopy.hom 0 1) = -J.h (0 : Fin 1) := by
     dsimp only [SimplicialObject.Homotopy.toChainHomotopy]
-    let q (i : Fin 1) : ModuleCat.Hom (W.obj (op ⦋0⦌)) (V.obj (op ⦋1⦌)) := J.h i
+    let q (i : Fin 1) : W.obj (op ⦋0⦌) ⟶ V.obj (op ⦋1⦌) := J.h i
     have hsum : (∑ i : Fin 1, (-1 : ℤ) ^ i.val • q i) = q 0 := by
       have h := Fin.sum_univ_one (fun i : Fin 1 => (-1 : ℤ) ^ i.val • q i)
       have hunit : (1 : ℤ) • q 0 = q 0 := one_smul ℤ (q 0)
@@ -282,7 +282,7 @@ example : ((moore (TY Z)).d 1 0).hom (edge Z 1) =
     vertex Z 1 rawLast - vertex Z 1 rawFirst := by
   have hd : ((alternatingFaceMapComplex C).obj (TY Z)).d 1 0 =
       (TY Z).δ (0 : Fin 2) - (TY Z).δ (1 : Fin 2) := by
-    let q (i : Fin 2) : ModuleCat.Hom ((TY Z).obj (op ⦋1⦌)) ((TY Z).obj (op ⦋0⦌)) :=
+    let q (i : Fin 2) : (TY Z).obj (op ⦋1⦌) ⟶ (TY Z).obj (op ⦋0⦌) :=
       (TY Z).δ i
     have hsum : (∑ i : Fin 2, (-1 : ℤ) ^ i.val • q i) = q 0 - q 1 := by
       have h := Fin.sum_univ_two (fun i : Fin 2 => (-1 : ℤ) ^ i.val • q i)
