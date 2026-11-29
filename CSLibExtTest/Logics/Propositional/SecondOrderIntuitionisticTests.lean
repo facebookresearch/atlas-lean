@@ -40,17 +40,35 @@ example :
         (Formula.var x.succ.succ ∨ Formula.var (0 : Fin 2).succ)) ∨ ⊥)) := by
   simp only [Formula.instantiate_eq_subst, Formula.subst_all, Formula.subst_ex,
     Formula.subst_and, Formula.subst_or, Formula.subst_imp, Formula.subst_falsum,
-    Formula.subst_var, Fin.cases_zero, Fin.cases_succ, Formula.rename_var]
+    Formula.subst_var, Formula.liftSub_zero, Formula.liftSub_succ, Fin.cases_zero,
+    Fin.cases_succ, Formula.rename_var]
 
--- Universal introduction retains an old free assumption, rather than making it the bound atom.
-example : Derives {Formula.var (0 : Fin 1)} (.all (.var (0 : Fin 1).succ)) := by
+private abbrev x : Formula 2 := .var 0
+private abbrev y : Formula 2 := .var 1
+private abbrev xUp : Formula 3 := .var (0 : Fin 2).succ
+private abbrev yUp : Formula 3 := .var (1 : Fin 2).succ
+
+private theorem rename_xy : (x → y).rename Fin.succ = (xUp → yUp) := by
+  simp only [Formula.rename_imp, Formula.rename_var]
+
+-- Universal introduction retains a compound hypothesis and shifts both its free variables.
+example : Derives {x → y} (.all (xUp → yUp)) := by
   apply Derives.allI
   apply Derives.ax
-  rw [← Formula.rename_var Fin.succ (0 : Fin 1)]
+  rw [← rename_xy]
   exact Finset.mem_image_of_mem _ (Finset.mem_singleton_self _)
 
 private abbrev idBody : Formula 1 := Formula.var 0 → Formula.var 0
 private abbrev polyId : Formula 0 := .all idBody
+
+-- In `∀q. p → q`, replace `p` by the closed quantified identity, leaving `q` bound.
+example :
+    (Formula.all (Formula.var (0 : Fin 1).succ → Formula.var 0)).instantiate polyId =
+      .all (.all (Formula.var 0 → Formula.var 0) → Formula.var 0) := by
+  simp only [Formula.instantiate_eq_subst, Formula.subst_all, Formula.subst_imp,
+    Formula.subst_var, Formula.liftSub_zero, Formula.liftSub_succ, Fin.cases_zero,
+    Formula.rename_all, Formula.rename_imp, Formula.rename_var,
+    Cslib.Languages.LambdaCalculus.SystemF.liftRen_zero]
 
 private theorem derives_poly_id : Derives ∅ polyId := by
   apply Derives.allI
@@ -68,13 +86,17 @@ example : Derives ∅ (.ex idBody) := by
   simp only [Formula.instantiate_eq_subst, Formula.subst_imp, Formula.subst_var, Fin.cases_zero]
   exact .impI (.ax (Finset.mem_insert_self _ _))
 
--- Client: open `∃p. (p → x) ∧ p` and use the new assumption to derive the older variable `x`.
-example :
-    Derives {.ex ((Formula.var 0 → Formula.var (0 : Fin 1).succ) ∧ Formula.var 0)}
-      (.var (0 : Fin 1)) := by
-  apply Derives.exE (.ax (Finset.mem_singleton_self _))
+private abbrev packageBody : Formula 3 := (Formula.var 0 → xUp) ∧ Formula.var 0
+
+-- Client: opening `∃p. (p → x) ∧ p` gives `x`; only the inherited `x → y` gives `y`.
+example : Derives {.ex packageBody, x → y} y := by
+  apply Derives.exE (.ax (Finset.mem_insert_self _ _))
   rw [Formula.rename_var]
-  apply Derives.impE (A := Formula.var 0)
-  · exact Derives.andEL (B := Formula.var 0) (.ax (Finset.mem_insert_self _ _))
-  · exact Derives.andER (A := Formula.var 0 → Formula.var (0 : Fin 1).succ)
-      (.ax (Finset.mem_insert_self _ _))
+  apply Derives.impE (A := xUp)
+  · apply Derives.ax
+    rw [← rename_xy]
+    exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _
+      (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)))
+  · apply Derives.impE (A := Formula.var 0)
+    · exact Derives.andEL (B := Formula.var 0) (.ax (Finset.mem_insert_self _ _))
+    · exact Derives.andER (A := Formula.var 0 → xUp) (.ax (Finset.mem_insert_self _ _))
