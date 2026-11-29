@@ -1,5 +1,6 @@
 /-
 Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
@@ -166,9 +167,35 @@ theorem s4_at_3 : (⟨3, [], Formula.tt⟩ : Instance).size = 1 + Nat.size 3 + 1
 theorem ff_empty : (⟨2, [⟨[]⟩], Formula.ff⟩ : Instance).denote = ∅ :=
   denote_ff 2 [⟨[]⟩]
 
+/-- Round-trip test instance with negative and fractional coefficients. -/
+def Irt : Instance :=
+  ⟨2, [⟨[{coeff := -1, exps := ![1, 0]},
+    {coeff := 1 / 2, exps := ![0, 1]}]⟩], .and (.atom 0) (.atom 0)⟩
+
+/-- The test instance survives a bitstring round trip. -/
+theorem roundTrip_concrete :
+    MetaMathlibExt.BitstringEncoding.bitDecode
+        (MetaMathlibExt.BitstringEncoding.bitEncode Irt) = some Irt :=
+  instance_roundTrip Irt
+
+/-- Decoding a length-3 bitstring at `Fin 2 → ℕ` fails. -/
+theorem decode_wrong_length_none :
+    (MetaMathlibExt.BitstringEncoding.bitDecode
+        (MetaMathlibExt.BitstringEncoding.bitEncode [1, 2, 3]) :
+        Option (Fin 2 → ℕ)) = none := by
+  rw [bitDecode_finFun]
+  have hlist : (MetaMathlibExt.BitstringEncoding.bitDecode
+      (MetaMathlibExt.BitstringEncoding.bitEncode [1, 2, 3]) :
+      Option (List ℕ)) = some [1, 2, 3] :=
+    MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode _
+  rw [hlist, Option.bind_some]
+  simp
+
 #print axioms m_le_size
 #print axioms size_empty_size
 #print axioms size_empty_d
 #print axioms size_empty_denote
+#print axioms instance_roundTrip
+#print axioms d_le_two_pow_size
 
 end MathlibExtTest.Computability.SemialgebraicInstanceTests
