@@ -59,8 +59,9 @@ This node is still to be broken down. A good expansion states and links:
   [Hecke endomorphisms of the Jacobian of a modular curve](../../../modular-forms-q-series/modular-forms/hecke-endomorphisms-of-the-modular-jacobian.md), through the
   moduli interpretation of the $p$-isogenies of $\bigl(\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau), 1/N\bigr)$ (Darmon–Diamond–Taylor, §1.2–1.3);
 - for $p \nmid N$, that the matrices $\beta \in M_2(\mathbb{Z})$ with $\det \beta = p$ and $\beta \equiv \left(\begin{smallmatrix} 1 & 0 \\ 0 & p \end{smallmatrix}\right) \pmod N$
-  form the single double coset $\Gamma_1(N) \left(\begin{smallmatrix} 1 & 0 \\ 0 & p \end{smallmatrix}\right) \Gamma_1(N)$, so that $\xi_p$ is the single correspondence
-  that the analytification of $(T_p)_*$ gives (Conrad, §5.2, p. 68); for $p \mid N$ this is the definition of $\xi_p$;
+  all lie in the single double coset $\Gamma_1(N) \left(\begin{smallmatrix} 1 & 0 \\ 0 & p \end{smallmatrix}\right) \Gamma_1(N)$, so that the sum defining $\xi_p$ has the
+  single term $\{\Gamma_1(N) \left(\begin{smallmatrix} 1 & 0 \\ 0 & p \end{smallmatrix}\right) \Gamma_1(N)\}$, the correspondence that the analytification of $(T_p)_*$ gives
+  (Conrad, §5.2, p. 68); for $p \mid N$ this is the definition of $\xi_p$;
 - the consequence for cusp forms: through $\iota$, the first identity $\mu \circ [\Gamma \alpha \Gamma]_2 = \delta\{\Gamma \alpha \Gamma\} \circ \mu$ of
   [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md),
   with $\alpha = \left(\begin{smallmatrix} 1 & 0 \\ 0 & p \end{smallmatrix}\right)$ and $\alpha = \sigma$,

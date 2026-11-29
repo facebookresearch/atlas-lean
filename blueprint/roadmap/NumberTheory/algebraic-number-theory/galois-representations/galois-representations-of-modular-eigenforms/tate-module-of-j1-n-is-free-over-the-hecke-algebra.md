@@ -62,7 +62,9 @@ This node is still to be broken down. A good expansion states and links:
 - B. Conrad, "The Shimura construction in weight 2", appendix to K. A. Ribet and W. A. Stein,
   *Lectures on Serre's conjectures*, IAS/Park City Mathematics Series; page numbers are those of the
   authors' text at <https://wstein.org/edu/Fall2003/252/references/ribet-stein-serre/ribet-stein.pdf>:
-  §5.1, pp. 61–66: Theorem 5.1, Theorem 5.2, Corollary 5.3, (5.3), (5.4), Lemma 5.7, the definition of
+  §5.1, pp. 61–66: Theorem 5.1, Theorem 5.2, Corollary 5.3, (5.3), (5.4), Lemma 5.4 (p. 63), Definition 5.5 (p. 63),
+  Definition 5.6 with the claim after it that the $(\ )_*$-operators are the duals of the $(\ )^*$-operators (p. 64),
+  Lemma 5.7, the definition of
   $V_\ell(N) = \mathbf{Q}_\ell \otimes_{\mathbf{Z}_\ell} T_\ell(\operatorname{Pic}^0_{X_1(N)^{\mathrm{an}}})$ with its Weil pairing (p. 64),
   Theorem 5.8 (p. 65: "With respect to $(\ ,\ )_\ell$, the adjoint of $T_p$ for $p \nmid N$ is $\langle p \rangle^{-1} T_p$
   and the adjoint of $\langle n \rangle$ is $\langle n \rangle^{-1}$ [...]. With respect to $[x, y]_\ell = (x, w_\zeta(y))_\ell$
