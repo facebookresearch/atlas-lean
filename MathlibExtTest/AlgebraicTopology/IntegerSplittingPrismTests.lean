@@ -53,11 +53,11 @@ private abbrev split : P.Splitting := T.splitting.map F
 
 /-- The actual free-module descendant which sends each generator to the integer one. -/
 private def sumMap (A : Type) : F.obj A ⟶ Z :=
-  ModuleCat.freeDesc (R := ℤ) (↾fun _ : A => (1 : ℤ))
+  ModuleCat.freeDesc (R := ℤ) (X := A) (M := Z) (↾fun _ : A => (1 : ℤ))
 
 private lemma sumMap_unit (A : Type) (a : A) :
     (sumMap A).hom (ModuleCat.freeMk (R := ℤ) a) = (1 : ℤ) :=
-  ModuleCat.freeDesc_apply (R := ℤ) (↾fun _ : A => (1 : ℤ)) a
+  ModuleCat.freeDesc_apply (R := ℤ) (X := A) (M := Z) (↾fun _ : A => (1 : ℤ)) a
 
 private lemma sumMap_natural {A B : Type} (f : A ⟶ B) :
     F.map f ≫ sumMap B = sumMap A := by
@@ -92,7 +92,7 @@ private lemma face_augmentation {n : ℕ} (i : Fin (n + 2)) :
     P.δ i ≫ sumMap (T.obj (op ⦋n⦌)) = sumMap (T.obj (op ⦋n + 1⦌)) :=
   sumMap_natural (T.δ i)
 
-private def faceLaws (d : ℕ) :
+private theorem faceLaws (d : ℕ) :
     SplittingPrismFaceDescent.Faces split prescribed augmentation augmentation d where
   zero := by
     rw [prism_is_sum]
@@ -121,12 +121,14 @@ private abbrev vertex : T.obj (op ⦋0⦌) := SSet.stdSimplex.objEquiv.symm vert
 private abbrev otherVertex : T.obj (op ⦋0⦌) := SSet.stdSimplex.objEquiv.symm otherVertexMap
 private abbrev edge : T.obj (op ⦋1⦌) := SSet.stdSimplex.objEquiv.symm (𝟙 ⦋1⦌)
 
-private def vertexN : T.nonDegenerate 0 :=
-  ⟨vertex, (SSet.stdSimplex.objEquiv_symm_mem_nonDegenerate_iff_mono vertexMap).mpr
+private def vertexN : T.splitting.N 0 := by
+  change T.nonDegenerate 0
+  exact ⟨vertex, (SSet.stdSimplex.objEquiv_symm_mem_nonDegenerate_iff_mono vertexMap).mpr
     (by infer_instance)⟩
 
-private def edgeN : T.nonDegenerate 1 :=
-  ⟨edge, SSet.stdSimplex.objEquiv_symm_id_mem_nonDegenerate 1⟩
+private def edgeN : T.splitting.N 1 := by
+  change T.nonDegenerate 1
+  exact ⟨edge, SSet.stdSimplex.objEquiv_symm_id_mem_nonDegenerate 1⟩
 
 private abbrev vertexElement : P.obj (op ⦋0⦌) := ModuleCat.freeMk (R := ℤ) vertex
 private abbrev otherVertexElement : P.obj (op ⦋0⦌) := ModuleCat.freeMk (R := ℤ) otherVertex
@@ -145,31 +147,43 @@ private def new : split.N 1 ⟶ Z := (3 : ℕ) • sumMap (T.splitting.N 1)
 
 private lemma scaled_sum_unit (n : ℕ) (A : Type) (a : A) :
     (n • sumMap A).hom (ModuleCat.freeMk (R := ℤ) a) = (n : ℤ) := by
-  simp only [ModuleCat.hom_nsmul, LinearMap.smul_apply, sumMap_unit,
-    nsmul_eq_mul, mul_one]
+  rw [ModuleCat.hom_nsmul, LinearMap.smul_apply]
+  exact (congrArg (fun x : ℤ => n • x) (sumMap_unit A a)).trans
+    (by simp only [nsmul_eq_mul, mul_one])
 
 private abbrev degenerateVertex : P.obj (op ⦋1⦌) := (P.σ (0 : Fin 1)).hom vertexElement
 
 private lemma old_value : (split.oneDesc old new).hom degenerateVertex = (2 : ℤ) := by
-  have h := congrArg (fun f : split.N 0 ⟶ Z =>
-    f.hom (ModuleCat.freeMk (R := ℤ) vertexN)) (split.oneDesc_old old new)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-  rw [inclusion_vertex] at h
-  exact h.trans (scaled_sum_unit 2 _ vertexN)
+  let v : split.N 0 := ModuleCat.freeMk (R := ℤ) (X := T.splitting.N 0) vertexN
+  have h : ((split.ι 0 ≫ P.σ (0 : Fin 1)) ≫ split.oneDesc old new) v = old.hom v :=
+    congrArg (fun f : split.N 0 ⟶ Z => f v) (split.oneDesc_old old new)
+  have hc : ((split.ι 0 ≫ P.σ (0 : Fin 1)) ≫ split.oneDesc old new) v =
+      (split.oneDesc old new).hom ((P.σ (0 : Fin 1)).hom ((split.ι 0).hom v)) :=
+    (ModuleCat.comp_apply (split.ι 0 ≫ P.σ (0 : Fin 1)) (split.oneDesc old new) v).trans
+      (congrArg (split.oneDesc old new).hom
+        (ModuleCat.comp_apply (split.ι 0) (P.σ (0 : Fin 1)) v))
+  have hi : (split.ι 0).hom v = vertexElement := inclusion_vertex
+  have hs : (split.oneDesc old new).hom degenerateVertex =
+      (split.oneDesc old new).hom ((P.σ (0 : Fin 1)).hom ((split.ι 0).hom v)) :=
+    congrArg (fun x : P.obj (op ⦋0⦌) =>
+      (split.oneDesc old new).hom ((P.σ (0 : Fin 1)).hom x)) hi.symm
+  exact hs.trans ((hc.symm.trans h).trans (scaled_sum_unit 2 (T.splitting.N 0) vertexN))
 
 private lemma new_value : (split.oneDesc old new).hom edgeElement = (3 : ℤ) := by
-  have h := congrArg (fun f : split.N 1 ⟶ Z =>
-    f.hom (ModuleCat.freeMk (R := ℤ) edgeN)) (split.oneDesc_new old new)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-  rw [inclusion_edge] at h
-  exact h.trans (scaled_sum_unit 3 _ edgeN)
+  let v : split.N 1 := ModuleCat.freeMk (R := ℤ) (X := T.splitting.N 1) edgeN
+  have h : (split.ι 1 ≫ split.oneDesc old new) v = new.hom v :=
+    congrArg (fun f : split.N 1 ⟶ Z => f v) (split.oneDesc_new old new)
+  have hc : (split.ι 1 ≫ split.oneDesc old new) v =
+      (split.oneDesc old new).hom ((split.ι 1).hom v) :=
+    ModuleCat.comp_apply (split.ι 1) (split.oneDesc old new) v
+  have hi : (split.ι 1).hom v = edgeElement := inclusion_edge
+  exact (congrArg (split.oneDesc old new).hom hi.symm).trans
+    ((hc.symm.trans h).trans (scaled_sum_unit 3 (T.splitting.N 1) edgeN))
 
 example : (split.zeroIso).inv.hom ((split.zeroIso).hom.hom
     (ModuleCat.freeMk (R := ℤ) vertexN)) = ModuleCat.freeMk (R := ℤ) vertexN := by
-  have h := congrArg (fun f : split.N 0 ⟶ split.N 0 =>
-    f.hom (ModuleCat.freeMk (R := ℤ) vertexN)) (split.zeroIso).hom_inv_id
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.hom_id, LinearMap.id_apply] using h
+  exact ModuleCat.inv_hom_apply split.zeroIso
+    (ModuleCat.freeMk (R := ℤ) (X := T.splitting.N 0) vertexN)
 
 example : (split.oneDesc old new).hom degenerateVertex = (2 : ℤ) := old_value
 example : (split.oneDesc old new).hom edgeElement = (3 : ℤ) := new_value
@@ -253,9 +267,17 @@ example : first ≠ last := by
   have hx := congrArg (fun f : (SimplicialObject.const C).obj Z ⟶ P =>
     (f.app (op ⦋0⦌)).hom (1 : ℤ)) h
   have heq : vertexElement = otherVertexElement := first_unit.symm.trans (hx.trans last_unit)
-  have hv := congrArg (fun x : P.obj (op ⦋0⦌) => x vertex) heq
+  let ev : P.obj (op ⦋0⦌) →ₗ[ℤ] ℤ :=
+    (Finsupp.lapply vertex : (T.obj (op ⦋0⦌) →₀ ℤ) →ₗ[ℤ] ℤ)
+  have hv := congrArg ev heq
   have hneq : vertex ≠ otherVertex := by decide
-  simpa [ModuleCat.freeMk, Finsupp.single_apply, hneq, Ne.symm hneq] using hv
+  have hv0 : ev vertexElement = (1 : ℤ) := by
+    change (Finsupp.single vertex (1 : ℤ)) vertex = (1 : ℤ)
+    simp
+  have hv1 : ev otherVertexElement = (0 : ℤ) := by
+    change (Finsupp.single otherVertex (1 : ℤ)) vertex = (0 : ℤ)
+    simp [Finsupp.single_apply, hneq, Ne.symm hneq]
+  exact one_ne_zero (hv0.symm.trans (hv.trans hv1))
 
 example : (edgeHomotopy.h (0 : Fin 1)).hom (1 : ℤ) = edgeElement := edge_prism_unit
 
@@ -263,7 +285,12 @@ example : edgeHomotopy.h (0 : Fin 1) ≠ 0 := by
   intro h
   have hx := congrArg (fun f : Z ⟶ P.obj (op ⦋1⦌) => f.hom (1 : ℤ)) h
   have heq : edgeElement = 0 := edge_prism_unit.symm.trans hx
-  have hv := congrArg (fun x : P.obj (op ⦋1⦌) => x edge) heq
-  simpa [ModuleCat.freeMk, Finsupp.single_apply] using hv
+  let ev : P.obj (op ⦋1⦌) →ₗ[ℤ] ℤ :=
+    (Finsupp.lapply edge : (T.obj (op ⦋1⦌) →₀ ℤ) →ₗ[ℤ] ℤ)
+  have hv := congrArg ev heq
+  have hv1 : ev edgeElement = (1 : ℤ) := by
+    change (Finsupp.single edge (1 : ℤ)) edge = (1 : ℤ)
+    simp
+  exact one_ne_zero (hv1.symm.trans (hv.trans ev.map_zero))
 
 end MathlibExtTest.AlgebraicTopology.IntegerSplittingPrismTests
