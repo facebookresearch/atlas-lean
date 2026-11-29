@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Words.DumontThomasAcceptedWords
+import MathlibExt.Combinatorics.Words.DumontThomasNegativeOffset
 
 /-!
 # The image of Dumont–Thomas complement numeration
@@ -271,50 +272,12 @@ private theorem expansion_before_last {A : Type*} (η : A → List A) (hη : IsN
   have hlt := lt_of_le_of_ne hlen (fun hl => hne (hpre.eq_of_length hl))
   simpa only [List.length_append, List.length_singleton, Nat.succ_le_iff] using hlt
 
-private theorem iterate_left_seed {A : Type*} {η : A → List A} {u : ℤ → A} {p : ℕ}
-    (hu : IsTwoSidedPeriodicPoint η u p) (k : ℕ) (hk : p ∣ k) :
-    morphIterate η k [u (-1)] =
-      (List.range (morphIterate η k [u (-1)]).length).reverse.map
-        (fun j : ℕ => u (-1 - (j : ℤ))) := by
-  obtain ⟨m, rfl⟩ := hk
-  induction m with
-  | zero => simp [morphIterate_zero, List.range_one]
-  | succ m ih =>
-    rw [Nat.mul_succ, morphIterate_add, ih]
-    apply List.ext_getElem
-    · simp
-    · intro i hi hj
-      let l := morphIterate η p
-        ((List.range (morphIterate η (p * m) [u (-1)]).length).reverse.map
-          (fun j : ℕ => u (-1 - (j : ℤ))))
-      have hidx : l.length - 1 - i < l.length := by dsimp only [l]; omega
-      have hback : l.length - 1 - (l.length - 1 - i) = i := by dsimp only [l]; omega
-      simpa only [l, hback, List.getElem_map, List.getElem_reverse, List.length_range,
-        List.getElem_range] using hu.2.2 _ (l.length - 1 - i) hidx
-
 private theorem prefix_eq_map_range {A : Type*} {m : List A} {n : ℕ} (f : ℕ → A)
     (h : m <+: (List.range n).map f) : (List.range m.length).map f = m := by
   apply List.ext_getElem
   · simp
   · intro i _ hi
     simpa only [List.getElem_map, List.getElem_range] using (h.getElem hi).symm
-
-private theorem left_prefix {A : Type*} {η : A → List A} {u : ℤ → A} {p k : ℕ} {m : List A}
-    (hu : IsTwoSidedPeriodicPoint η u p) (hk : p ∣ k) (hm : m <+: morphIterate η k [u (-1)]) :
-    (List.range m.length).map (fun i : ℕ => u ((i : ℤ) - (morphIterate η k [u (-1)]).length)) =
-      m := by
-  have himage := iterate_left_seed hu k hk
-  have hlen := hm.length_le
-  apply List.ext_getElem
-  · simp
-  · intro i _ hi
-    have he := hm.getElem hi
-    rw [List.getElem_of_eq himage] at he
-    simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range] at he
-    simp only [List.getElem_map, List.getElem_range]
-    rw [he]
-    congr 1
-    omega
 
 private theorem singleton_mem_language {A : Type*} (η : A → List A) (hη : IsNonErasing η)
     (u : ℤ → A) {p : ℕ} (hp : 0 < p) :
@@ -432,16 +395,10 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
           have hn := (last_prefix_iff η hne hp hpk (u (-1)) s hs).not.mp htop
           let m := expansion η v.length s
           let L := (morphIterate η v.length [u (-1)]).length
-          let N := L - m.length
           have hbound : m.length + 2 ≤ L := expansion_before_last η hne hpk hvpos (u (-1)) s hs htop
-          have hpre : m <+: morphIterate η v.length [u (-1)] :=
-            (List.prefix_append m [(s 0).2]).trans (expansion_prefix_at η hvpos hs)
-          have heq : L - N = m.length := by dsimp only [N]; omega
-          have hprefix := left_prefix hper hk hpre
-          rw [← heq] at hprefix
-          exact ⟨-(N : ℤ), Or.inr (Or.inr (Or.inr
-            ⟨N, v.length, s, by dsimp only [N]; omega, rfl, hk, Nat.sub_le .., hs,
-              hn, hprefix, congrArg (List.cons 1) hd.symm⟩))⟩
+          refine ⟨(m.length : ℤ) - L, ?_⟩
+          rw [← hd]
+          exact IsDumontThomasRep.of_neg_offset hper hvpos hk hs hn hbound
         | succ d => simp [seedAutomaton] at haccept
 
 end MetaMathlibExt
