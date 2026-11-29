@@ -85,4 +85,36 @@ example : Rat.reducedTraceSumSet (-1) (-1) + Rat.reducedTraceSumSet 2 3 =
 #check @Rat.koenigsmannR7_eq
 #check @Rat.koenigsmannR1_eq
 
+/-- Remark 8(b) for $R^{[3]}$, with coefficients from $\mathbb{Z}$. -/
+example : MetaMathlibExt.IsDiophantine (Int.castRingHom ℚ)
+    {x : Fin 2 → ℚ | x 0 ≠ 0 ∧ x 1 ∈ Rat.koenigsmannR3 (x 0)} :=
+  Rat.isDiophantine_koenigsmannR3
+
+/-- Remark 8(b) for $R^{[1]}$. -/
+example : MetaMathlibExt.IsDiophantine (Int.castRingHom ℚ)
+    {x : Fin 3 → ℚ | x 0 ≠ 0 ∧ x 1 ≠ 0 ∧ x 2 ∈ Rat.koenigsmannR1 (x 0) (x 1)} :=
+  Rat.isDiophantine_koenigsmannR1
+
+/-- The general form with the parameters as coordinates: the set of $(a, b, x)$ with
+$x \in T_{a,b} + T_{1,1}$. -/
+example : MetaMathlibExt.IsDiophantine (Int.castRingHom ℚ)
+    {x : Fin 3 → ℚ | x 2 ∈ Rat.reducedTraceSumSet (x 0) (x 1) + Rat.reducedTraceSumSet 1 1} := by
+  convert Rat.isDiophantine_setOf_mem_reducedTraceSumSet_add (k := 3) (MvPolynomial.X 2)
+    (MvPolynomial.X 0) (MvPolynomial.X 1) 1 1 using 1
+  ext x
+  simp
+
+/-- $0 = 2 \cdot 0 + 2 \cdot 0 + 2 \cdot 0 + 2 \cdot 0$ with four elements of norm $1$. -/
+example (a b c d : ℚ) : (0 : ℚ) ∈ Rat.reducedTraceSumSet a b + Rat.reducedTraceSumSet c d :=
+  Rat.mem_reducedTraceSumSet_add_reducedTraceSumSet_iff.2
+    ⟨fun ij => ![![1, 0, 0, 0], ![-1, 0, 0, 0], ![1, 0, 0, 0], ![-1, 0, 0, 0]] ij.1 ij.2,
+      by simp, fun i => by fin_cases i <;> simp⟩
+
+#check @Rat.mem_reducedTraceSumSet_add_reducedTraceSumSet_iff
+#check @Rat.isDiophantine_setOf_mem_reducedTraceSumSet_add
+#check @Rat.isDiophantine_koenigsmannR3
+#check @Rat.isDiophantine_koenigsmannR5
+#check @Rat.isDiophantine_koenigsmannR7
+#check @Rat.isDiophantine_koenigsmannR1
+
 end SumsOfQuaternionicSemilocalRingsTest
