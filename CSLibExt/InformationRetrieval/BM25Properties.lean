@@ -32,15 +32,18 @@ import Mathlib.Topology.NhdsWithin
 /-!
 # Shape properties of BM25 term scores
 
-The BM25 term score with a nonnegative coefficient is concave in term
-frequency on nonnegative frequencies, and it is nonincreasing in document
-length: longer documents score no higher, strictly lower when every factor is
-active, and the score is flat in document length when the coefficient or the
-term frequency is zero or length normalization is off.
+The BM25 term score with a nonnegative coefficient, a positive saturation
+parameter and a positive length-normalization factor is concave in term
+frequency on nonnegative frequencies, and, under the stated parameter
+hypotheses, it is nonincreasing in document length: longer documents score no
+higher, strictly lower when every factor is active, and the score is flat in
+document length when the coefficient or the term frequency is zero or length
+normalization is off.
 
-As the saturation parameter `k` tends to `0` from above, one term score tends
-to its coefficient (of any sign), so a summed query score tends to the sum of
-the coefficients of the query terms present in the document. With the
+As the saturation parameter `k` tends to `0` from above, one term score with
+positive term frequency `0 < tf` tends to its coefficient (of any sign); at
+`tf = 0` the score is identically zero. So a summed query score tends to the
+sum of the coefficients of the query terms present in the document. With the
 coefficients of a binary independence model, that limit is the retrieval
 status value of the document's incidence vector, which ranks documents as the
 model's posterior under the hypotheses of
@@ -140,8 +143,8 @@ theorem bm25TermScore_concaveOn {w k b docLen avgLen : ℝ} (hw : 0 ≤ w) (hk :
 /-- **Longer documents score no higher.** Fix a coefficient `0 ≤ w`, a term frequency
 `0 ≤ tf`, a saturation parameter `0 < k`, a length-normalization parameter `0 ≤ b` and an
 average length `0 < avgLen`. If the length-normalization factor at `d₁` is positive,
-`0 < bm25LengthNorm b d₁ avgLen` (then it is also positive at every `d₂ ≥ d₁`), and
-`d₁ ≤ d₂`, then the score at document length `d₂` is at most the score at `d₁`. -/
+`0 < bm25LengthNorm b d₁ avgLen`, and `d₁ ≤ d₂`, then the score at document length `d₂`
+is at most the score at `d₁`. -/
 theorem bm25TermScore_le_of_docLen_le {w tf k b avgLen d₁ d₂ : ℝ} (hw : 0 ≤ w) (htf : 0 ≤ tf)
     (hk : 0 < k) (hb : 0 ≤ b) (havg : 0 < avgLen) (hnorm : 0 < bm25LengthNorm b d₁ avgLen)
     (hd : d₁ ≤ d₂) :
@@ -259,12 +262,12 @@ theorem tendsto_sum_bm25TermScore_nhdsGT_zero {N : ℕ} {α : Type*} [DecidableE
     exact tendsto_const_nhds
 
 /-- **Binary limit with BIM coefficients.** For a binary independence model `M`, a corpus
-`corpus` of `N` documents (`[DecidableEq α]`), a finite query `Q`, a document `d` and fixed real
-`b`, `docLen` and `avgLen`, the summed BM25 score of `d` over `Q` with the model's
+`corpus` of `N` documents (`[DecidableEq α]`), a finite query `Q`, one document `d` and fixed
+real `b`, `docLen` and `avgLen`, the summed BM25 score of `d` over `Q` with the model's
 coefficients `M.coeff t` (of any sign) tends, as `k` tends to `0` from above, to the retrieval
-status value `M.rsv Q` of the incidence vector of `d`. No hypothesis on `M` is needed here;
-under the hypotheses of `BinaryIndependenceModel.rankedAtLeast_posterior_eq` that value ranks
-documents as the model's posterior. -/
+status value `M.rsv Q` of the incidence vector of `d`. No hypothesis on `M` is needed here.
+This is convergence for one document, not a ranking result: ranking by that value is the
+separate theorem `BinaryIndependenceModel.rankedAtLeast_posterior_eq`, not proved here. -/
 theorem tendsto_sum_bm25TermScore_coeff {N : ℕ} {α : Type*} [DecidableEq α]
     (M : BinaryIndependenceModel α) (corpus : Corpus N α) (Q : Finset α) (d : Fin N)
     (b docLen avgLen : ℝ) :
