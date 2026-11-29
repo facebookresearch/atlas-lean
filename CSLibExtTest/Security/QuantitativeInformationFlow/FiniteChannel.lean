@@ -51,8 +51,8 @@ example : IsEmpty (FiniteChannel (Fin 2) (Fin 0)) :=
 
 example : ∃ C : FiniteChannel (Fin 2) Unit, ∀ x, (C.toPMF x ()).toReal = 1 := by
   refine ⟨⟨fun _ ↦ StdSimplex.single ()⟩, fun x ↦ ?_⟩
-  simpa only [toPMF_apply_toReal, Fintype.sum_unique] using
-    (sum_matrix_apply (⟨fun _ ↦ StdSimplex.single ()⟩ : FiniteChannel (Fin 2) Unit) x)
+  rw [toPMF_apply_toReal, matrix_apply]
+  simp
 
 private def output (x : Fin 2) : Fin 3 := if x = 0 then 2 else 0
 
@@ -64,25 +64,44 @@ private noncomputable def deterministic : FiniteChannel (Fin 2) (Fin 3) :=
     (by intro x y; simp only [deterministicMatrix]; split_ifs <;> norm_num)
     (by intro x; simp [deterministicMatrix])
 
--- Exactly the chosen column is nonzero. The witness for input 0 is column 2, not column 0.
-example : deterministic.matrix 0 2 = 1 ∧ deterministic.matrix 0 0 = 0 ∧
-    deterministic.IsDeterministic := by
-  have entry (x : Fin 2) (y : Fin 3) :
-      deterministic.matrix x y = if y = output x then 1 else 0 := by
-    rw [deterministic, matrix_ofMatrix, deterministicMatrix]
-  refine ⟨?_, ?_, (isDeterministic_iff_existsUnique _).mpr fun x ↦ ?_⟩
-  · norm_num [entry, output]
-  · norm_num [entry, output]
-  · refine ⟨output x, by simp [entry], fun y hy ↦ ?_⟩
-    by_contra h
-    simp [entry, h] at hy
+private noncomputable def fromRows : FiniteChannel (Fin 2) (Fin 3) where
+  row x := StdSimplex.single (output x)
+
+private theorem fromRows_entry (x : Fin 2) (y : Fin 3) :
+    fromRows.matrix x y = if y = output x then 1 else 0 := by
+  rw [matrix_apply]
+  simp [fromRows, Finsupp.single_apply, eq_comm]
+
+-- The row constructor sends input 0 to column 2 and input 1 to column 0.
+example : fromRows.matrix = !![0, 0, 1; 1, 0, 0] := by
+  apply Matrix.ext
+  intro x y
+  fin_cases x <;> fin_cases y <;> norm_num [fromRows_entry, output]
+
+-- The independently constructed row and matrix presentations give the same channel.
+example : fromRows = deterministic := by
+  apply FiniteChannel.ext
+  intro x y
+  rw [fromRows_entry, deterministic, matrix_ofMatrix, deterministicMatrix]
+
+-- Rebuilding a channel from its matrix recovers the channel itself.
+example (C : FiniteChannel (Fin 2) (Fin 3)) :
+    ofMatrix C.matrix (fun x y ↦ (C.matrix_apply_mem_Icc x y).1) C.sum_matrix_apply = C :=
+  matrix_injective (matrix_ofMatrix _ _ _)
+
+-- Introduce determinism by checking entries. Then check the actual unique output of row 0.
+example : fromRows.IsDeterministic ∧ ∃! y : Fin 3, fromRows.matrix 0 y ≠ 0 := by
+  refine ⟨(isDeterministic_iff _).mpr fun x y ↦ ?_, ?_⟩
+  · rw [fromRows_entry]
+    split_ifs <;> simp
+  · refine ⟨2, by norm_num [fromRows_entry, output], fun y hy ↦ ?_⟩
+    fin_cases y <;> first | rfl | norm_num [fromRows_entry, output] at hy
 
 example : ¬ noisy.IsDeterministic := by
   intro h
-  obtain ⟨y, _, hy⟩ := (isDeterministic_iff_existsUnique _).mp h 0
-  have h0 : (0 : Fin 3) = y := hy 0 (by norm_num [noisy, noisyMatrix])
-  have h1 : (1 : Fin 3) = y := hy 1 (by norm_num [noisy, noisyMatrix])
-  exact (by decide : (0 : Fin 3) ≠ 1) (h0.trans h1.symm)
+  have hentry := (isDeterministic_iff _).mp h 0 1
+  simp only [noisy, matrix_ofMatrix] at hentry
+  norm_num [noisyMatrix] at hentry
 
 -- Table multiplication gives [3/4, 1/4; 1/8, 7/8]. In particular, the two rows differ.
 example : (noisy.cascade decoder).matrix = !![3 / 4, 1 / 4; 1 / 8, 7 / 8] := by
