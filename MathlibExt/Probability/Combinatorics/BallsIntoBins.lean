@@ -33,6 +33,8 @@ placements (`map_eq_uniformOn`). The load of a bin is the unit-weight case of
   case of `MathlibExt.GameTheory.LoadBalancing.load` and `makespan`.
 * `card_le_load_le`: a fixed bin receives at least `k` balls for at most
   `C(n, k) m ^ (n - k)` placements.
+* `uniformOn_le_load_le`: under the uniform law on placements, a fixed bin receives at least
+  `k` balls with probability at most `C(n, k) / m ^ k`.
 
 The tail bounds complete the packet in later parts of this module.
 
@@ -175,5 +177,53 @@ theorem card_le_load_le (n m k : ℕ) (j : Fin m) :
         rw [sum_const, nsmul_eq_mul, Nat.cast_id]
     _ = n.choose k * m ^ (n - k) := by
         rw [card_powersetCard, card_univ, Fintype.card_fin]
+
+/-- **First-moment bound for one bin.** Under the uniform law on placements of `n` balls into `m`
+bins, bin `j` receives at least `k` balls with probability at most `C(n, k) / m ^ k`. -/
+theorem uniformOn_le_load_le (n m k : ℕ) (j : Fin m) :
+    uniformOn (Set.univ : Set (Fin n → Fin m)) {f | k ≤ load f j} ≤
+      n.choose k / (m : ℝ≥0∞) ^ k := by
+  have hm : 0 < m := Fin.pos_iff_nonempty.mpr ⟨j⟩
+  have htot : Fintype.card (Fin n → Fin m) = m ^ n := by
+    rw [Fintype.card_pi]
+    simp [Finset.prod_const, Fintype.card_fin]
+  have hset : ({f | k ≤ load f j} : Set (Fin n → Fin m))
+      = ↑(univ.filter (fun f : Fin n → Fin m => k ≤ load f j)) := by
+    ext f
+    simp
+  rw [← Finset.coe_univ, hset, uniformOn_apply_finset, Finset.univ_inter,
+    Finset.card_univ, htot, Nat.cast_pow]
+  by_cases hkn : k ≤ n
+  · have hle : ((univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card : ℝ≥0∞)
+        ≤ (n.choose k : ℝ≥0∞) * (m : ℝ≥0∞) ^ (n - k) := by
+      have h : (#{f : Fin n → Fin m | k ≤ load f j} : ℝ≥0∞)
+          ≤ ((n.choose k * m ^ (n - k) : ℕ) : ℝ≥0∞) := by
+        exact_mod_cast card_le_load_le n m k j
+      rwa [Nat.cast_mul, Nat.cast_pow] at h
+    have hmn : (m : ℝ≥0∞) ^ n = (m : ℝ≥0∞) ^ k * (m : ℝ≥0∞) ^ (n - k) := by
+      rw [← pow_add, Nat.add_sub_of_le hkn]
+    have hm0 : (m : ℝ≥0∞) ≠ 0 := by exact_mod_cast ne_of_gt hm
+    have h0 : (m : ℝ≥0∞) ^ (n - k) ≠ 0 := pow_ne_zero _ hm0
+    have ht : (m : ℝ≥0∞) ^ (n - k) ≠ ⊤ :=
+      ENNReal.pow_ne_top (ENNReal.natCast_ne_top m)
+    calc ((univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card : ℝ≥0∞)
+            / (m : ℝ≥0∞) ^ n
+        = ((univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card : ℝ≥0∞)
+            / ((m : ℝ≥0∞) ^ k * (m : ℝ≥0∞) ^ (n - k)) := by rw [hmn]
+      _ ≤ ((n.choose k : ℝ≥0∞) * (m : ℝ≥0∞) ^ (n - k))
+            / ((m : ℝ≥0∞) ^ k * (m : ℝ≥0∞) ^ (n - k)) :=
+          ENNReal.div_le_div_right hle _
+      _ = (n.choose k : ℝ≥0∞) / (m : ℝ≥0∞) ^ k :=
+          ENNReal.mul_div_mul_right _ _ h0 ht
+  · push Not at hkn
+    have hch : n.choose k = 0 := Nat.choose_eq_zero_of_lt hkn
+    have hE : (univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card = 0 := by
+      have h := card_le_load_le n m k j
+      have hcard : #{f : Fin n → Fin m | k ≤ load f j}
+          = (univ.filter (fun f : Fin n → Fin m => k ≤ load f j)).card := rfl
+      rw [hcard, hch, zero_mul] at h
+      exact Nat.le_zero.mp h
+    rw [hE, Nat.cast_zero, ENNReal.zero_div]
+    exact bot_le
 
 end MathlibExt.Probability.Combinatorics.BallsIntoBins
