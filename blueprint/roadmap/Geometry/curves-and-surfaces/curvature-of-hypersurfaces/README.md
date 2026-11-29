@@ -19,3 +19,4 @@ A regular level gives curvature in terms of a defining function. The following t
 - [Parallel sheets and the radii at which they lose rank](parallel-sheets.md)
 - [Comparing the bending of sheets in one-sided contact](support-comparison.md)
 - [Recovering surface curvature in a moving coordinate frame](metric-recovery.md)
+- [Curvature and the helical rim of a Dini sheet](dini-screw-sheet.md)
