@@ -19,10 +19,12 @@ public import MathlibExt.NumberTheory.TakagiDNodeEvenSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeOddSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeLevelPred
+public import MathlibExt.NumberTheory.TakagiDNodeDyadicValue
 public import MathlibExt.NumberTheory.TakagiDyadicIdentities
 public import MathlibExt.NumberTheory.TakagiDyadicLevelSum
 public import MathlibExt.NumberTheory.TakagiDyadicSlope
 public import MathlibExt.NumberTheory.TakagiDNodeTreeCount
+public import MathlibExt.NumberTheory.TakagiDyadicMidpoint
 
 /-!
 # Takagi function identities on dyadic rationals
@@ -46,18 +48,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Finset
-
-/-- **The Takagi function at dyadic rationals counts D-nodes (Coronado et al.).** Let $k$ and $r$
-be natural numbers with $r \le 2^k$. Write $\tau(r / 2^k)$ for the Takagi value of the dyadic
-presentation $r / 2^k$, and $\delta(n)$ for the number of $D$-nodes of the divide-and-conquer
-tree on $n$ leaves, given by $\delta(1) = 0$, $\delta(2m) = 2 \delta(m)$ and
-$\delta(2m + 1) = \delta(m) + \delta(m + 1) + 1$ for $m \ge 1$. Then
-$\tau(r / 2^k) = \delta(2^k + r) / 2^k$.
-
-Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Theorem 8 (`jis-2024-24.2.7-thm-8`). -/
-public theorem_wanted takagi_dyadic_eq_dcDNodes_div (k r : ℕ) (hr : r ≤ 2 ^ k) :
-    takagiNewdef r ((k : ℤ) - 1) = (dcDNodes (2 ^ k + r) : ℝ) / 2 ^ k
 
 /-- **Symmetry of the D-node counts.** For all natural numbers $k$ and $r$ with $r \le 2^k$,
 $\delta(2^{k+1} - r) = \delta(2^k + r)$, where $\delta(n)$ denotes the number of D-nodes in the
@@ -89,19 +79,6 @@ public theorem_wanted dcDNodes_eq_sum_digit_weight (n : ℕ) (hn : 0 < n) :
         ∑ i ∈ range (Nat.log 2 n),
           2 ^ i * ((n / 2 ^ i % 2 : ℕ) : ℤ) *
             ((Nat.log 2 n : ℤ) - i - 2 * (Nat.digits 2 (n / 2 ^ i)).sum + 4)
-
-/-- **Midpoint recurrence for the Takagi function at dyadic rationals.** Let $k$ and $r$ be
-natural numbers with $1 \le r < 2^k$. For a natural number $m$, write $\tau(m / 2^k)$ for the
-Takagi value of the dyadic presentation $m / 2^k$, and let $\rho_1$ be the $2$-adic valuation of
-$r$, the position (counted from $0$) of the lowest nonzero binary digit of $r$. Then
-$\tau(r / 2^k) = (\tau((r - 1) / 2^k) + \tau((r + 1) / 2^k))/2 + (1 - \rho_1)/2^k$.
-
-Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Theorem 24 (`jis-2024-24.2.7-thm-24`). -/
-public theorem_wanted takagi_dyadic_eq_midpoint_add (k r : ℕ) (hr0 : 1 ≤ r) (hr : r < 2 ^ k) :
-    takagiNewdef r ((k : ℤ) - 1) =
-      (takagiNewdef (r - 1) ((k : ℤ) - 1) + takagiNewdef (r + 1) ((k : ℤ) - 1)) / 2 +
-        (1 - (padicValNat 2 r : ℝ)) / 2 ^ k
 
 /-- **Consecutive Takagi values at dyadic rationals.** Let $k$ and $r$ be natural numbers with
 $r < 2^k$ and put $n = 2^k + r$. Write $\tau(m, k-1)$ for the Takagi value of the dyadic
