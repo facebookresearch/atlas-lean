@@ -320,6 +320,14 @@ example : BasicFinal (.active Trail.empty ∅) :=
 example : InfiniteDerivation .learningWithRestart ∅ (fun _ ↦ .active Trail.empty ∅) :=
   InfiniteDerivation.of_steps rfl (fun _ ↦ .restart rfl)
 
+private theorem no_learning_loop_at_empty {source next : State} (h : Step .learning source next)
+    (hs : source = .active Trail.empty ∅) (ht : next = .active Trail.empty ∅) : False := by
+  cases h <;> simp_all
+
+-- Without Restart, the same constant run is already blocked at step zero.
+example : ¬ InfiniteDerivation .learning ∅ (fun _ ↦ .active Trail.empty ∅) :=
+  fun h ↦ no_learning_loop_at_empty (h.step 0) rfl rfl
+
 private def wrongStartRun : Nat → State
   | 0 => .active pPropagated restartFormula
   | _ + 1 => .active Trail.empty restartFormula
