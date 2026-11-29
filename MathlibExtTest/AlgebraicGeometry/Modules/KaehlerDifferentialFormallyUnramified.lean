@@ -40,7 +40,7 @@ example (R K B M : Type u) [CommRing R] [CommRing K] [Algebra R K]
     [Algebra.FormallyUnramified R K] [CommRing B] [AddCommGroup M] [Module B M] (ψ : K →+* B)
     (d : Derivation ℤ B M) (hR : ∀ r : R, d (ψ (algebraMap R K r)) = 0) (a : K) :
     d (ψ a) = 0 :=
-  map_eq_zero_of_formallyUnramified ψ d.toLinearMap.toAddMonoidHom
+  Algebra.FormallyUnramified.map_eq_zero_of_leibniz ψ d.toLinearMap.toAddMonoidHom
     (fun a b ↦ by simp) hR a
 
 end MathlibExtTest.AlgebraicGeometry.KaehlerDifferentialFormallyUnramified
