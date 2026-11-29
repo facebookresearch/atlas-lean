@@ -53,7 +53,7 @@ open MathlibExt.Combinatorics.Graph.ArcNetwork
  equations, a branch with nonnegative resistance has a nonnegative product of
  its signed flow and its tail-minus-head potential difference. Other branch
  resistances are unrestricted. -/
-public theorem pipeFlowEquations_branch_dissipation_nonneg {V E : Type*}
+public lemma pipeFlowEquations_branch_dissipation_nonneg {V E : Type*}
     [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {tail head : E → V} {R q : E → ℝ} {b h : V → ℝ}
     (hp : IsPipeFlowEquations tail head R q b h) (e : E) (hR : 0 ≤ R e) :

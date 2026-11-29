@@ -37,9 +37,11 @@ ideal branches controls uniqueness at nonzero total flow.
 - *Atkinson resistance*, Wikipedia, the opening equation and its immediately
   following variable definitions.
   <https://en.wikipedia.org/wiki/Atkinson_resistance>
-  For reference-density ventilation data, the actual-state resistance absorbs
-  the actual-to-reference density ratio. The signed law and local reductions
-  follow from the stipulated pipe model, not from the article.
+  In the ventilation reading of the real-valued pipe equations, the node
+  potentials are pressures and their differences are pressure drops.
+  The actual-state resistance has units of pressure per squared volumetric
+  flow and absorbs the actual-to-reference density ratio. The signed law and
+  local reductions follow from the stipulated pipe model, not from the article.
 - `PhyslibExt.FluidDynamics.Hydraulics.PipeNetworkSeries` and
   `PhyslibExt.FluidDynamics.Hydraulics.PipeNetworkParallel` for the component results.
 -/
@@ -65,11 +67,14 @@ any prescribed `Q`, is unique with exactly one ideal branch, and is nonunique
 with at least two ideal branches and nonzero `Q`. The series and ideal-branch
 claims do not require positivity of the nonzero resistances.
 
-For mine ventilation, `R` (or `Rₛ` in series) is the actual-state coefficient;
-use `(ρactual / ρref) * Rref` when starting from reference-density data with
-`ρref > 0`. Source for that convention: *Atkinson resistance*, Wikipedia, the
-opening equation and its immediately following variable definitions. The signed
-law and local reductions use the stipulated finite pipe-flow equations. -/
+For mine ventilation, interpret the node potentials as pressures, not
+piezometric heads, and their differences as pressure drops. Thus `R` (or
+`Rₛ` in series) has units of pressure per squared volumetric flow. It is the
+actual-state coefficient: use `(ρactual / ρref) * Rref` when starting from
+reference-density data with `ρref > 0`. Source for that convention: *Atkinson
+resistance*, Wikipedia, the opening equation and its immediately following
+variable definitions. The signed law and local reductions use the stipulated
+finite pipe-flow equations. -/
 public theorem pipe_network_square_law {E : Type*} [Fintype E] [DecidableEq E]
     (R : E → ℝ) :
     (∀ {V : Type*} [Fintype V] [DecidableEq V] {tail head : E → V} {q : E → ℝ}

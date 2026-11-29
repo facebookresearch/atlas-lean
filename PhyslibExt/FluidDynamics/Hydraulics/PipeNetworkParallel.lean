@@ -71,7 +71,7 @@ potentials `d` and `0`, respectively. The pipe-flow equations hold exactly when
 each signed square-law drop equals `d` and the signed flows sum to `Q`. This
 also applies to an empty family (then `Q = 0` and there is no drop constraint).
 No sign assumption is made on the resistances or flows. -/
-public theorem pipeFlowEquations_parallel_iff {E : Type*} [Fintype E] [DecidableEq E]
+public lemma pipeFlowEquations_parallel_iff {E : Type*} [Fintype E] [DecidableEq E]
     (R q : E → ℝ) (d Q : ℝ) :
     IsPipeFlowEquations (fun _ => false) (fun _ => true) R q
         (fun v => if v then Q else -Q) (fun v => if v then 0 else d) ↔
@@ -104,7 +104,7 @@ both cases. The predicate itself imposes no sign restriction on `R`. -/
 flow on a finite family is exactly a split with common signed drop `d`, signed
 flow sum `Q`, and all branches nonnegative or all nonpositive. No resistance
 sign assumption is needed. -/
-public theorem sameDirectionParallelFlow_iff {E : Type*} [Fintype E] [DecidableEq E]
+public lemma sameDirectionParallelFlow_iff {E : Type*} [Fintype E] [DecidableEq E]
     (R : E → ℝ) (d Q : ℝ) (q : E → ℝ) :
     IsSameDirectionParallelFlow R d Q q ↔
       (∀ e, d = R e * q e * |q e|) ∧ Q = ∑ e, q e ∧
@@ -185,7 +185,7 @@ a same-direction split exists for the given branch flows exactly when the
 common drop is zero, every nonzero-resistance branch is idle, and the flows
 sum to `Q` with all flows nonnegative or all nonpositive. No sign assumption
 is needed on the other resistances. -/
-public theorem parallel_with_ideal_branch_iff {E : Type*} [Fintype E] [DecidableEq E]
+public lemma parallel_with_ideal_branch_iff {E : Type*} [Fintype E] [DecidableEq E]
     {R : E → ℝ} (hzero : ∃ e, R e = 0) (d Q : ℝ) (q : E → ℝ) :
     IsSameDirectionParallelFlow R d Q q ↔
       d = 0 ∧ (∀ e, R e ≠ 0 → q e = 0) ∧ Q = ∑ e, q e ∧
@@ -204,7 +204,7 @@ public theorem parallel_with_ideal_branch_iff {E : Type*} [Fintype E] [Decidable
     · simp [he]
     · simp [hq e he]
 
-private theorem pi_single_parallel {E : Type*} [Fintype E] [DecidableEq E] {R : E → ℝ}
+private lemma pi_single_parallel {E : Type*} [Fintype E] [DecidableEq E] {R : E → ℝ}
     {a : E} (ha : R a = 0) (Q : ℝ) : IsSameDirectionParallelFlow R 0 Q (Pi.single a Q) := by
   refine (parallel_with_ideal_branch_iff ⟨a, ha⟩ _ _ _).2
     ⟨rfl, ?_, (Fintype.sum_pi_single' a Q).symm, ?_⟩
@@ -222,7 +222,7 @@ private theorem pi_single_parallel {E : Type*} [Fintype E] [DecidableEq E] {R : 
 /-- **Existence of an ideal-branch split.** If a finite parallel family has a
 zero-resistance branch, any signed total `Q` has a same-direction split at
 zero drop. No sign assumption is made on the other resistances. -/
-public theorem parallel_ideal_split_exists {E : Type*} [Fintype E] [DecidableEq E]
+public lemma parallel_ideal_split_exists {E : Type*} [Fintype E] [DecidableEq E]
     {R : E → ℝ} (hzero : ∃ e, R e = 0) (Q : ℝ) : ∃ q, IsSameDirectionParallelFlow R 0 Q q := by
   obtain ⟨a, ha⟩ := hzero
   exact ⟨Pi.single a Q, pi_single_parallel ha Q⟩
@@ -231,7 +231,7 @@ public theorem parallel_ideal_split_exists {E : Type*} [Fintype E] [DecidableEq 
 parallel family has zero resistance, for each signed total `Q` there is a
 unique same-direction split at zero drop, with no sign assumption on the
 nonzero resistances. -/
-public theorem parallel_ideal_split_unique {E : Type*} [Fintype E] [DecidableEq E]
+public lemma parallel_ideal_split_unique {E : Type*} [Fintype E] [DecidableEq E]
     {R : E → ℝ} (hzero : ∃! e, R e = 0) (Q : ℝ) : ∃! q, IsSameDirectionParallelFlow R 0 Q q := by
   obtain ⟨a, ha, huniq⟩ := hzero
   refine ⟨Pi.single a Q, pi_single_parallel ha Q, fun q hq => ?_⟩
@@ -249,7 +249,7 @@ public theorem parallel_ideal_split_unique {E : Type*} [Fintype E] [DecidableEq 
 finite parallel family have zero resistance, any nonzero signed total `Q`
 admits two distinct same-direction splits at zero drop. No sign assumption
 is made on the other resistances. -/
-public theorem parallel_ideal_split_nonunique {E : Type*} [Fintype E] [DecidableEq E]
+public lemma parallel_ideal_split_nonunique {E : Type*} [Fintype E] [DecidableEq E]
     {R : E → ℝ} (hzero : ∃ e f, R e = 0 ∧ R f = 0 ∧ e ≠ f)
     {Q : ℝ} (hQ : Q ≠ 0) :
     ∃ q q', q ≠ q' ∧
