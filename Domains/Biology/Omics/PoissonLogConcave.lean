@@ -153,14 +153,14 @@ private lemma integrable_weight_mul {φ : ℝ → ℝ} (hφ : Integrable fun η 
   rw [Real.norm_of_nonneg (by positivity)]
   exact exp_mul_sub_exp_div_factorial_le_one x η
 
-/-- The marginal probability is nonnegative. -/
+/-- The marginal mass is nonnegative. -/
 theorem marginal_nonneg (φ : ℝ → ℝ) (x : ℕ) : 0 ≤ marginal φ x :=
   div_nonneg (integral_nonneg fun _ => by positivity) (integral_nonneg fun _ => by positivity)
 
-/-- **`P_φ` is a mixed Poisson law.** For every `φ`, the marginal probability is the mixed Poisson
-mass function over the image under `exp` of the tilted measure `volume.tilted φ`. When `e^{φ}` is
-integrable, that image is the law of the rate `e^η` for a latent log-rate `η` with density
-`e^{φ} / ∫ e^{φ}`; otherwise the tilted measure is `0`, and both sides are `0`. -/
+/-- **Mixed Poisson mass identity.** For every `φ`, the marginal mass `P_φ(x)` is the mixed
+Poisson mass function over the image under `exp` of the tilted measure `volume.tilted φ`. When
+`e^{φ}` is integrable, that image is the law of the rate `e^η` for a latent log-rate `η` with
+density `e^{φ} / ∫ e^{φ}`; otherwise the tilted measure is `0`, and both sides are `0`. -/
 theorem marginal_eq_poissonMixtureReal (φ : ℝ → ℝ) (x : ℕ) :
     marginal φ x = poissonMixtureReal ((volume.tilted φ).map exp) x := by
   rw [poissonMixtureReal, integral_map measurable_exp.aemeasurable (by fun_prop), integral_tilted,
@@ -206,8 +206,8 @@ theorem hasSum_marginal {φ : ℝ → ℝ} (hφ : Integrable fun η => exp (φ �
   funext x
   exact marginal_eq_poissonMixtureReal φ x
 
-/-- **The quadrature model is a mixed Poisson law.** For every grid, `P^Q_φ` is the mixed Poisson
-mass function over the measure `∑_q (e^{φ_q} / ∑_{q'} e^{φ_{q'}}) δ_{e^{η_q}}`, to which each
+/-- **Quadrature mixed Poisson mass identity.** For every grid, `P^Q_φ` is the mixed Poisson mass
+function over the measure `∑_q (e^{φ_q} / ∑_{q'} e^{φ_{q'}}) δ_{e^{η_q}}`, to which each
 index `q` contributes the point mass `e^{φ_q} / ∑_{q'} e^{φ_{q'}}` at the rate `e^{η_q}` (indices
 with the same rate add up). On a nonempty grid this measure is a probability measure, the latent
 law of `marginal_eq_poissonMixtureReal` with the integrals over `ℝ` replaced by sums over the
