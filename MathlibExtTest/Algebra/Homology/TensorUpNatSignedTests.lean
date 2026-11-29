@@ -9,7 +9,6 @@ module
 
 public import MathlibExt.Algebra.Homology.TensorSignsUpNat
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
-public import MathlibExt.Algebra.Homology.TensorUnitor
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Tactic.NormNum
 

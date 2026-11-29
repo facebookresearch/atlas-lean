@@ -11,8 +11,6 @@ module
 
 public import MathlibExt.Algebra.Homology.Functor
 public import MathlibExt.Algebra.Homology.ExactFunctorConnecting
-public import MathlibExt.Algebra.Homology.ShortComplex.MapHomologyOpcycles
-public import MathlibExt.Algebra.Homology.ShortComplex.SnakeLemmaFunctor
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
