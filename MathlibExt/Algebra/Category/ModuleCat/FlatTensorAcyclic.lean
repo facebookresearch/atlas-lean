@@ -50,7 +50,8 @@ local instance hasProjectiveResolutions : HasProjectiveResolutions (ModuleCat.{m
   inferInstance
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. If `X` is flat, any projective resolution `P` of `X` computes
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. If `X` is flat, any projective
+resolution `P` of `X` computes
 zero values `L_(n+1)(M ⊗[R] -)(X)` in every positive degree. -/
 theorem isZero_leftDerived_obj_of_projectiveResolution
     (X : ModuleCat.{max u w} R) [Module.Flat R X]
@@ -62,14 +63,16 @@ theorem isZero_leftDerived_obj_of_projectiveResolution
     (P.isoLeftDerivedObj ((tensorBifunctorAt.{u, v, max u w} R).obj M) (n + 1))
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. If `X` is flat, its left-derived tensor values
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. If `X` is flat, its left-derived
+tensor values
 `L_(n+1)(M ⊗[R] -)(X)` are zero for every `n ∈ ℕ`. -/
 theorem isZero_leftDerived_obj (X : ModuleCat.{max u w} R) [Module.Flat R X] (n : ℕ) :
     IsZero ((((tensorBifunctorAt.{u, v, max u w} R).obj M).leftDerived (n + 1)).obj X) :=
   isZero_leftDerived_obj_of_projectiveResolution R M X (projectiveResolution X) n
 
 /-- Let `R` be a commutative ring in universe `u`, `M` an `R`-module
-in universe `v`, and `X` an `R`-module in universe `max(u,w)`. For flat `X`, the entire family of positive left-derived
+in universe `v`, and `X` an `R`-module in universe `max(u,w)`. For flat `X`, the entire family of
+positive left-derived
 values of the fixed-coefficient tensor functor is zero. -/
 theorem all_positive_isZero (X : ModuleCat.{max u w} R) [Module.Flat R X] :
     ∀ n : ℕ,
