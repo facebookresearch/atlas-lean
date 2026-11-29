@@ -129,7 +129,8 @@ noncomputable def tiePermittingHistories (H : Finset (Finset α)) (z : ℕ) :
 
 /-- **Number of tie-permitting labeled histories.** For a labeled topology $H$ with $w$ internal
 nodes, the number of its labeled histories with simultaneous events permitted, over all numbers
-$z \le w$ of events (there are none with more events than internal nodes). -/
+$z \le w$ of events (there are none with more events than internal nodes, by
+`FinPoset.card_strictSurjections_eq_zero`). -/
 noncomputable def numTiePermittingHistories (H : Finset (Finset α)) : ℕ :=
   ∑ z ∈ range (#(internalNodes H) + 1), #(tiePermittingHistories H z)
 
@@ -154,10 +155,15 @@ def subtreeInternalCount (H : Finset (Finset α)) (v : Finset α) : ℕ :=
 /-! ### Basic properties -/
 
 omit [DecidableEq α] in
+/-- **Membership in the internal nodes.** A set $C$ of leaves is an internal node of the labeled
+topology with clusters $H$ if and only if $C \in H$ and $C$ has at least two elements. -/
 theorem mem_internalNodes {H : Finset (Finset α)} {C : Finset α} :
     C ∈ internalNodes H ↔ C ∈ H ∧ 1 < #C := by
   simp [internalNodes]
 
+/-- **Membership in the children.** In the labeled topology with clusters $H$, a set $D$ of leaves
+is a child of the node with cluster $C$ if and only if $D \in H$, $D \subsetneq C$, and every
+$E \in H$ with $D \subseteq E \subsetneq C$ equals $D$. -/
 theorem mem_children {H : Finset (Finset α)} {C D : Finset α} :
     D ∈ children H C ↔ D ∈ H ∧ D ⊂ C ∧ ∀ E ∈ H, E ⊂ C → D ⊆ E → E = D := by
   rw [children, FinPoset.mem_maximalElements, mem_filter]
@@ -1313,10 +1319,10 @@ and 10). Fix $r \in \mathbb{N}$.
 1. Without simultaneous events, the total number $A_r(n)$ of labeled histories of the
    at-most-$r$-furcating labeled topologies on $n$ leaves satisfies $A_r(1) = 1$ and
    $A_r(n) = \sum_{i=2}^{\min\{n, r\}} \binom{n}{i} A_r(n + 1 - i)$ for $n \ge 2$.
-2. Without simultaneous events, an at-most-$r$-furcating labeled topology $T$ on $n \ge 2$ leaves
-   has $N(T) = w(T)! / \prod_{v \in V^0(T)} w(v)$ labeled histories, where $V^0(T)$ is the set of
-   internal nodes, $w(T)$ their number and $w(v)$ the number of internal nodes in the subtree
-   rooted at $v$ ($v$ included).
+2. Without simultaneous events, a labeled topology $T$ on $n \ge 2$ leaves, recorded by its
+   clusters (a hierarchy on the leaves), has $N(T) = w(T)! / \prod_{v \in V^0(T)} w(v)$ labeled
+   histories, where $V^0(T)$ is the set of internal nodes, $w(T)$ their number and $w(v)$ the
+   number of internal nodes in the subtree rooted at $v$ ($v$ included).
 3. With simultaneous events permitted, the total number $S_r(n)$ of labeled histories satisfies
    $S_r(1) = 1$ and, for $n \ge 2$,
    $S_r(n) = \sum_{(x_2, \dots, x_r)} \frac{n!}{[\prod_{j=2}^r (j!)^{x_j} x_j!]
@@ -1326,7 +1332,7 @@ theorem labeledHistories_atMostFurcating (r : ℕ) :
     (totalLabeledHistories r 1 = 1 ∧ ∀ n, 2 ≤ n →
       totalLabeledHistories r n =
         ∑ i ∈ Icc 2 (min n r), n.choose i * totalLabeledHistories r (n + 1 - i)) ∧
-    (∀ n, 2 ≤ n → ∀ T ∈ atMostFurcatingTopologies (Fin n) r,
+    (∀ n, 2 ≤ n → ∀ T : Finset (Finset (Fin n)), IsHierarchy univ T →
       (#(labeledHistories T) : ℚ) =
         (#(internalNodes T))! / ∏ v ∈ internalNodes T, (subtreeInternalCount T v : ℚ)) ∧
     (totalTiePermittingHistories r 1 = 1 ∧ ∀ n, 2 ≤ n →
@@ -1336,11 +1342,8 @@ theorem labeledHistories_atMostFurcating (r : ℕ) :
           (n ! : ℚ) / ((∏ j : Icc 2 r, (((j : ℕ)! : ℚ) ^ x j * ((x j)! : ℚ))) *
               ((n - ∑ j : Icc 2 r, (j : ℕ) * x j)! : ℚ)) *
             totalTiePermittingHistories r (n - ∑ j : Icc 2 r, ((j : ℕ) - 1) * x j)) := by
-  classical
-  refine ⟨⟨totalLabeledHistories_one r, fun n hn => totalLabeledHistories_eq_sum r hn⟩,
-    fun n _ T hT => card_labeledHistories_eq_div ?_,
+  exact ⟨⟨totalLabeledHistories_one r, fun n hn => totalLabeledHistories_eq_sum r hn⟩,
+    fun n _ T hT => card_labeledHistories_eq_div hT,
     ⟨totalTiePermittingHistories_one r, fun n hn => totalTiePermittingHistories_eq_sum r hn⟩⟩
-  simp only [atMostFurcatingTopologies, mem_filter, mem_univ, true_and] at hT
-  exact hT.1
 
 end Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories

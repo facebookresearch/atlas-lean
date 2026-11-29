@@ -27,12 +27,14 @@ For a finite set `X` and a finite set `I` of block sizes, `Finset.disjointFamili
 finite set of the families of pairwise disjoint subsets of `X` (blocks) whose sizes lie in `I`, and
 `Finset.blockType I F` records the number `x_j` of blocks of each size `j ∈ I` of a family `F`.
 
-When `0 ∉ I`, the families of a given type `x` number
+When `0 ∉ I` and `∑_j j x_j ≤ |X|`, the families of a given type `x` number
 `|X|! / (∏_{j ∈ I} (j!)^{x_j} x_j! · (|X| - ∑_j j x_j)!)` (`card_disjointFamiliesOfType_mul`,
 `card_disjointFamiliesOfType_eq`). When moreover `1 ∉ I`, completing such a family by singletons
 gives exactly the set partitions of `X` with `x_j` blocks of each size `j ∈ I` and
-`|X| - ∑_j j x_j` singletons, so this is the number of set partitions of that type. The proof
-double counts the families with a chosen block of size `j`
+`|X| - ∑_j j x_j` singletons, so this is the number of set partitions of that type. Mathlib's
+`Multiset.bell` gives the number of set partitions with prescribed block sizes by a formula, with
+the product identity `Multiset.bell_mul_eq`, and leaves the counting statement to be proved. The
+proof double counts the families with a chosen block of size `j`
 (`card_disjointFamiliesOfType_mul_eq_sum`). A sum over the families of a function of their number
 of blocks and of their total size is then a sum over the types
 (`sum_disjointFamilies_eq_sum_blockType`), and the families of one block are counted by binomial
@@ -119,10 +121,11 @@ private theorem prod_update_mul {ι : Type*} [Fintype ι] [DecidableEq ι] (g : 
   ring
 
 /-- **Double counting the families of a given type.** Let $X$ be a finite set, $I$ a finite set
-of positive integers, $x : I \to \mathbb{N}$ and $j \in I$ with $x_j \ne 0$. The families of
-disjoint blocks of $X$ of type $x$ with one of their blocks of size $j$ chosen correspond to the
-$j$-element subsets $S$ of $X$ with a family of disjoint blocks of $X \setminus S$ of the type
-$x - e_j$, with one block of size $j$ fewer. -/
+of positive integers, $x : I \to \mathbb{N}$ and $j \in I$ with $x_j \ne 0$, and write $D(Y, y)$ for
+the number of families of disjoint blocks of a finite set $Y$ of type $y$. Then
+$$D(X, x) \cdot x_j = \sum_{S \subseteq X,\ |S| = j} D(X \setminus S, x - e_j),$$
+where $x - e_j$ has one block of size $j$ fewer than $x$: both sides count the families of type $x$
+with one of their blocks of size $j$ chosen. -/
 theorem card_disjointFamiliesOfType_mul_eq_sum (hI : 0 ∉ I) (X : Finset γ) (x : I → ℕ)
     (j₀ : I) (h : x j₀ ≠ 0) :
     #(disjointFamiliesOfType X I x) * x j₀ =
@@ -302,7 +305,7 @@ finite set of positive integers and $x : I \to \mathbb{N}$ with $\sum_{j \in I} 
 The number of families of pairwise disjoint subsets of $X$ with exactly $x_j$ blocks of size $j$
 for each $j \in I$, and no other blocks, is
 $$\frac{|X|!}{\prod_{j \in I} (j!)^{x_j} x_j! \cdot \bigl(|X| - \sum_{j \in I} j x_j\bigr)!},$$
-an exact quotient. -/
+with the division of natural numbers (it is exact by `card_disjointFamiliesOfType_mul`). -/
 theorem card_disjointFamiliesOfType_eq (hI : 0 ∉ I) (X : Finset γ) (x : I → ℕ)
     (hx : ∑ j : I, (j : ℕ) * x j ≤ #X) :
     #(disjointFamiliesOfType X I x) =

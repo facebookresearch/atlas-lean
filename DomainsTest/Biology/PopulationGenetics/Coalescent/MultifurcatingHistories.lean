@@ -310,7 +310,7 @@ example : totalTiePermittingHistories 3 4 = 31 := by
   norm_num [Nat.factorial] at h
   exact_mod_cast h
 
-/-- The three statements of the page together. -/
+/-- The base cases of items 1 and 3 of the page, from the combined statement. -/
 example (r : ℕ) : totalLabeledHistories r 1 = 1 ∧ totalTiePermittingHistories r 1 = 1 :=
   ⟨(labeledHistories_atMostFurcating r).1.1, (labeledHistories_atMostFurcating r).2.2.1⟩
 

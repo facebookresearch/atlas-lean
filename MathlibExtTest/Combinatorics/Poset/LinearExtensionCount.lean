@@ -27,7 +27,7 @@ open scoped Nat
 /-- Onto as many ranks as elements, the strictly monotone surjections are the linear
 extensions. -/
 example : strictSurjections (Fin 3) (Fintype.card (Fin 3)) = linearExtensions (Fin 3) :=
-  strictSurjections_card _
+  strictSurjections_card_eq_linearExtensions _
 
 /-- There is no surjection from three elements onto four ranks. -/
 example : #(strictSurjections (Fin 3) 4) = 0 :=
