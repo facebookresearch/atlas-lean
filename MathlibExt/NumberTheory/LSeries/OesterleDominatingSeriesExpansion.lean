@@ -168,7 +168,8 @@ $$B(s) = \sum_{q \in R} \Bigl(a(q)^{-s} + \sum_{(m, n) \in \mathbb{Z} \times \ma
   \gcd(m, n) = 1} q(m, n)^{-s}\Bigr) \quad\text{and}\quad \sum_{q \in R} a(q)^{-s},$$
 and `z_n` those of `ζ(2s)²`. For real `U` let `e_n = Σ_{kl = n} b_k b_l - Σ_{kl = n} b⁰_k b⁰_l` for
 `n < U` and `e_n = Σ_{kl = n} b_k b_l` for `n ≥ U`, and let `φ_n = Σ_{kl = n} z_k e_l`. Then for
-`Re s > 1` the series `Σ φ_n n^{-s}` converges absolutely and
+`Re s > 1` the series `Σ z_n n^{-s}`, `Σ_n (Σ_{kl = n} b_k b_l) n^{-s}` and `Σ φ_n n^{-s}` converge
+absolutely, and
 $$\sum_{n \ge 1} \varphi_n n^{-s} = \sum_{q, q' \in R} \Bigl([a a' \ge U]\, a^{-s} a'^{-s}
   \zeta(2s)^2 + a^{-s} \zeta(2s) L_{q'}(s) + a'^{-s} \zeta(2s) L_q(s) + L_q(s) L_{q'}(s)\Bigr),$$
 where `a = a(q)`, `a' = a(q')` and `L_q(s) = Σ_{(m, n) ∈ ℤ × ℤ_{≥1}} q(m, n)^{-s}`.
@@ -185,7 +186,9 @@ quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–12
 §3.4 (p. 317), using his (1.3.1)–(1.3.2) (p. 312). -/
 theorem LSeries_oesterleDominatingSeries_eq (R : Finset (ℤ × ℤ × ℤ))
     (hR : ∀ q ∈ R, 0 < q.1 ∧ q.2.1 ^ 2 - 4 * q.1 * q.2.2 < 0) (U : ℝ) {s : ℂ} (hs : 1 < s.re) :
-    LSeriesSummable (fun n => (((zetaTwoSqCoeffs ⍟ fun m => (reducedFormsCoeffs R ⍟
+    LSeriesSummable (fun n => (zetaTwoSqCoeffs n : ℂ)) s ∧
+      LSeriesSummable (fun n => ((reducedFormsCoeffs R ⍟ reducedFormsCoeffs R) n : ℂ)) s ∧
+      LSeriesSummable (fun n => (((zetaTwoSqCoeffs ⍟ fun m => (reducedFormsCoeffs R ⍟
         reducedFormsCoeffs R) m - if (m : ℝ) < U then (reducedFormsFirstCoeffs R ⍟
           reducedFormsFirstCoeffs R) m else 0) n : ℝ) : ℂ)) s ∧
       L (fun n => (((zetaTwoSqCoeffs ⍟ fun m => (reducedFormsCoeffs R ⍟
@@ -284,7 +287,12 @@ theorem LSeries_oesterleDominatingSeries_eq (R : Finset (ℤ × ℤ × ℤ))
       · exact LSeriesSummable_zero
   have hES : LSeriesSummable (B ⍟ B - Rst) s := (hBS.convolution hBS).sub hRstS
   have hZS : LSeriesSummable (Sq ⍟ Sq) s := hSqS.convolution hSqS
-  refine ⟨hφeq ▸ hZS.convolution hES, ?_⟩
+  have hz : LSeriesSummable (fun n => (zetaTwoSqCoeffs n : ℂ)) s := by
+    rw [zetaTwoSqCoeffs, ofReal_convolution]; exact hZS
+  have hbb : LSeriesSummable (fun n => ((reducedFormsCoeffs R ⍟ reducedFormsCoeffs R) n : ℂ))
+      s := by
+    rw [ofReal_convolution, hBeq]; exact hBS.convolution hBS
+  refine ⟨hz, hbb, hφeq ▸ hZS.convolution hES, ?_⟩
   rw [hφeq, LSeries_convolution' hZS hES, LSeries_convolution' hSqS hSqS, LSeries_sub
     (hBS.convolution hBS) hRstS, LSeries_convolution' hBS hBS,
     show L Sq s = riemannZeta (2 * s) from hsq.tsum_eq]
