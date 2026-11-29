@@ -95,8 +95,9 @@ private lemma detector_tmul (a : N) (b : L) :
     detector (a ⊗ₜ[R] b) = b.down • a := by
   simp only [detector, LinearMap.comp_apply, TensorProduct.map_tmul,
     LinearMap.id_apply, TensorProduct.rid_tmul]
-  simpa only [ULift.moduleEquiv_apply] using!
-    (TensorProduct.rid_tmul (R := R) (M := ULift.{1} S) a b.down)
+  have h := TensorProduct.rid_tmul (R := R) (M := ULift.{1} S) a b.down
+  have hInt := int_smul_eq_zsmul (restrictModule R S N) b.down a
+  simpa only [ULift.moduleEquiv_apply] using! h.trans hInt
 
 private lemma coefficient_value : coefficientMap.hom m = n := rfl
 private lemma input_value : inputMap.hom l1 = l2 := rfl
