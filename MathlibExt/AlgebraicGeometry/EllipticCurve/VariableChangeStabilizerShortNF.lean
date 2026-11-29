@@ -135,11 +135,8 @@ theorem stabilizerAddEquiv_some_of_isShortNF [DecidableEq F] [W.IsShortNF] (h2 :
   exact key (by rw [hr, add_zero]) (by rw [hs, ht]; ring) _
 
 open scoped Classical in
-/-- The root-of-unity index `n` of an elliptic curve in short normal form: `6` if `j = 0`, `4` if
-`j = 1728`, and `2` otherwise. The variable changes fixing the curve form a group isomorphic to the
-`n`-th roots of unity `μₙ(F)` (`WeierstrassCurve.stabilizerMulEquivRootsOfUnity`), which has `n`
-elements over a separably closed field (`WeierstrassCurve.natCard_stabilizer_of_isSepClosed`) and
-may have fewer otherwise. -/
+/-- The root-of-unity index of an elliptic Weierstrass curve `W`: `6` if `W.j = 0`, otherwise `4`
+if `W.j = 1728`, and `2` otherwise. -/
 noncomputable def stabilizerRootIndex [W.IsElliptic] : ℕ :=
   if W.j = 0 then 6 else if W.j = 1728 then 4 else 2
 
