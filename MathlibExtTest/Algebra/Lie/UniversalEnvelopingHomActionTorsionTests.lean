@@ -127,8 +127,8 @@ example :
       ULift.up (1 : M) := by
   letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
-  rw [map_smul, LieModule.universalEnvelopingEval_tmul,
-    LieModule.universalEnvelopingModule_smul_ι]
+  rw [(LieModule.universalEnvelopingEval ℤ ℤ (M := M) (N := N)).map_smul,
+    LieModule.universalEnvelopingEval_tmul, LieModule.universalEnvelopingModule_smul_ι]
   change ULift.up ((1 : ℤ) • (1 : M)) = ULift.up (1 : M)
   decide
 
