@@ -121,7 +121,9 @@ private lemma normalized_d10 (M : C) : (normalizedComplex M).d 1 0 = 0 := by
   apply (cancel_mono (normalizedZeroIso M).hom).mp
   have hc' := hc.symm
   change (normalizedComplex M).d 1 0 ≫ (normalizedZeroIso M).hom = 0 at hc'
-  exact hc'.trans (zero_comp (normalizedZeroIso M).hom).symm
+  have hz : (0 : (normalizedComplex M).X 1 ⟶ (normalizedComplex M).X 0) ≫
+      (normalizedZeroIso M).hom = 0 := zero_comp
+  exact hc'.trans hz.symm
 
 private lemma normalized_d00 (M : C) : (normalizedComplex M).d 0 0 = 0 :=
   (normalizedComplex M).shape 0 0 (by decide)
