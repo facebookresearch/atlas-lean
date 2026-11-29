@@ -15,10 +15,11 @@ import all CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace
 # Vertical decomposition cells tests
 
 Slice facts for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
-`edgeY` values on a diagonal edge, segment membership cases, and
-slice-frontier finiteness on the slanted-triangle workspace. Fixtures come
-from the `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace` test
-module.
+`edgeY` values on a diagonal edge and its vertical-edge totalization,
+segment membership cases (including outside the abscissa range and a
+reversed edge), and slice-frontier finiteness plus slice membership checks
+at `x = 1` on the slanted-triangle workspace. Fixtures come from the
+`CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace` test module.
 -/
 
 section
