@@ -9,6 +9,7 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [Sard's theorem](sard-s-theorem/README.md)
 - [Sets with smooth boundary in boundaryless manifolds](sets-with-smooth-boundary-in-boundaryless-manifo/README.md)
 - [Morse theory](morse-theory/README.md)
+- [Compactly supported forms and wedge duality](compactly-supported-forms-and-duality/README.md)
 - [Submersions](submersions/README.md)
 - [Thom transversality theorem](thom-transversality-theorem/README.md)
 - [A closed simply connected topological 4-manifold with no smooth structure](four-manifold-not-smooth.md)
