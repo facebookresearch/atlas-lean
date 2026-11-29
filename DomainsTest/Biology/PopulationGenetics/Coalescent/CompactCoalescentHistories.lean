@@ -233,4 +233,118 @@ example (t : ℝ) (leafLength : Fin 3 → ℝ) :
   norm_num [Nat.factorial]
   ring
 
+/-! ### A species with no sampled lineage -/
+
+-- One lineage from each of `A = 0` and `B = 1` on `((A, B), C)`: no lineage enters the branch
+-- `{2}` of `C`, and the root of the gene tree may sit below the root branch.
+def unsampledPop : Fin 2 → Fin 3 := ![0, 1]
+
+def unsampledG : PlaneTree (Fin 2) := .node (.leaf 0) (.leaf 1)
+
+-- Two histories: the coalescence on the branch `{0, 1}` or on the root branch.
+private theorem histories_unsampled (t : ℝ) :
+    histories (triple t) unsampledPop unsampledG =
+      {.node {0, 1} (.leaf 0) (.leaf 1), .node univ (.leaf 0) (.leaf 1)} := by
+  have h : histories (triple 0) unsampledPop unsampledG =
+      {.node {0, 1} (.leaf 0) (.leaf 1), .node univ (.leaf 0) (.leaf 1)} := by decide
+  exact h
+
+example (t : ℝ) : (histories (triple t) unsampledPop unsampledG).card = 2 := by
+  rw [histories_unsampled]
+  decide
+
+example (t : ℝ) : History.node {0, 1} (.leaf 0) (.leaf 1) ∈
+    histories (triple t) unsampledPop unsampledG ∧
+      ({0, 1} : Finset (Fin 3)) ≠ (triple t).taxa := by
+  have h : (triple t).taxa = univ := by
+    have h : (triple 0).taxa = univ := by decide
+    exact h
+  rw [histories_unsampled, h]
+  decide
+
+-- Degnan and Salter's sum is `(1 - e^{-t}) + e^{-t} = 1`: the branch `{2}`, which no lineage
+-- enters, contributes `p₀₀ = 1` (Tavaré's closed form would give `tavareProb 0 0 = -1`).
+example (t : ℝ) (leafLength : Fin 3 → ℝ) :
+    ∑ h ∈ histories (triple t) unsampledPop unsampledG,
+      historyTerm (triple t) leafLength unsampledPop h = 1 := by
+  rw [histories_unsampled, sum_pair (by decide)]
+  simp only [historyTerm, clusters_triple']
+  rw [prod_insert (by decide), prod_insert (by decide), prod_insert (by decide),
+    prod_insert (by decide), prod_singleton, prod_insert (by decide), prod_insert (by decide),
+    prod_insert (by decide), prod_insert (by decide), prod_singleton]
+  simp (config := { decide := true }) [mergeWeight, invCoalProd, coalCount, lowerCount,
+    upperCount, numMergeSeqs, branchProb, branchLength, subtreeOf, triple, SpeciesTree.taxa]
+  simp only [tavareProb_one_one, tavareProb_two_one, tavareProb_two_two]
+  ring
+
+-- Part 3 of the main theorem off eq. (7), on the species tree with branch length `0` (the
+-- coefficients do not involve lengths). The history with its coalescence on `{0, 1}` has compact
+-- history `(1, 1, 0, 1)` on `A, B, C, {0, 1}`, which it alone gives, with one coalescence, on
+-- `{0, 1}`, and coalescent coefficient `1`.
+def unsampledH₁ : History (Fin 2) 3 := .node {0, 1} (.leaf 0) (.leaf 1)
+
+def unsampledCh : Finset (Fin 3) → ℕ := fun b => if b = {0} ∨ b = {1} ∨ b = {0, 1} then 1 else 0
+
+def unsampledC : Finset (Fin 3) → ℕ := fun b => if b = {0, 1} then 1 else 0
+
+example : compact (triple 0) unsampledPop unsampledH₁ = unsampledCh ∧
+    unsampledCh ∈ compactHistories (triple 0) unsampledPop unsampledG ∧
+    coalCounts (triple 0) unsampledPop unsampledG unsampledCh = unsampledC := by decide
+
+private theorem coalescentCoeff_unsampled :
+    coalescentCoeff (triple 0) unsampledPop unsampledG unsampledCh = 1 := by
+  have hf : (histories (triple 0) unsampledPop unsampledG).filter
+      (compact (triple 0) unsampledPop · = unsampledCh) = {unsampledH₁} := by decide
+  have hc : ∀ b ∈ (triple 0).clusters,
+      coalOf (triple 0) unsampledPop unsampledG unsampledCh b ≤ 1 := by decide
+  have h₁ : ∏ b ∈ (triple 0).clusters,
+      ((coalOf (triple 0) unsampledPop unsampledG unsampledCh b).factorial : ℝ) = 1 :=
+    prod_eq_one fun b hb => by
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (hc b hb) with h | h <;> simp [h]
+  have h₂ : ∏ b ∈ (triple 0).clusters, invCoalProd b unsampledH₁ = 1 := by
+    rw [clusters_triple']
+    simp (config := { decide := true }) [invCoalProd, coalCount, unsampledH₁]
+  rw [coalescentCoeff, hf, sum_singleton, h₁, h₂, one_mul]
+
+-- The recurrence, evaluated from its definition: `C₂(g, b, c(ch))` is `1` for `b = {0, 1}`,
+-- where the root of the gene tree sits, and `0` on every other branch, the root branch included.
+private theorem restrictedCoeff_unsampled (b : Finset (Fin 3)) :
+    restrictedCoeff (triple 0) unsampledPop unsampledG b unsampledC =
+      if b = {0, 1} then 1 else 0 := by
+  by_cases hb : b = {0, 1}
+  · subst hb
+    have hp : Fintype.piFinset (fun x => range (Function.update unsampledC {0, 1}
+        (unsampledC {0, 1} - 1) x + 1)) = {0} := by decide
+    simp only [unsampledG, restrictedCoeff, hp, sum_singleton]
+    simp (config := { decide := true }) [unsampledC, triple, unsampledPop]
+  · have h0 : unsampledC b = 0 := by simp [unsampledC, hb]
+    simp [unsampledG, restrictedCoeff, h0, hb]
+
+example : restrictedCoeff (triple 0) unsampledPop unsampledG (triple 0).taxa unsampledC = 0 := by
+  rw [restrictedCoeff_unsampled, ite_eq_right (by decide)]
+
+-- So `∏_b c_b! ∑_b C₂(g, b, c(ch)) = 1 · 1 = C(ch)`, the sum taking its value off the root branch.
+example : (∏ b ∈ (triple 0).clusters,
+      ((coalOf (triple 0) unsampledPop unsampledG unsampledCh b).factorial : ℝ)) *
+      ∑ b ∈ (triple 0).clusters, restrictedCoeff (triple 0) unsampledPop unsampledG b unsampledC =
+    coalescentCoeff (triple 0) unsampledPop unsampledG unsampledCh := by
+  have hc : ∀ b ∈ (triple 0).clusters,
+      coalOf (triple 0) unsampledPop unsampledG unsampledCh b ≤ 1 := by decide
+  have h₁ : ∏ b ∈ (triple 0).clusters,
+      ((coalOf (triple 0) unsampledPop unsampledG unsampledCh b).factorial : ℝ) = 1 :=
+    prod_eq_one fun b hb => by
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (hc b hb) with h | h <;> simp [h]
+  simp only [restrictedCoeff_unsampled, sum_ite_eq', h₁, coalescentCoeff_unsampled]
+  rw [ite_eq_left (by decide)]
+  norm_num
+
+-- The count bound: `2 ≤ (2 + 1)^(5 - 1)` compact histories.
+example : (compactHistories (triple 0) unsampledPop unsampledG).card = 2 ∧
+    (compactHistories (triple 0) unsampledPop unsampledG).card ≤ 3 ^ 4 := by
+  refine ⟨by decide, ?_⟩
+  have h := card_compactHistories_le (T := triple 0) (pop := unsampledPop) unsampledG
+  have h₁ : Multiset.card unsampledG.leaves = 2 := by decide
+  have h₂ : (triple 0).clusters.card = 5 := by decide
+  rwa [h₁, h₂] at h
+
 end CompactCoalescentHistoriesTest
