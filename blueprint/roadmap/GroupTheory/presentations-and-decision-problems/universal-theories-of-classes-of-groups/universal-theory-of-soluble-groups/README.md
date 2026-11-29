@@ -4,3 +4,6 @@ Group words and their values are the [signed-index words](../../../varieties-and
 
 - [Universal sentences of groups in conjunctive normal form](universal-sentence.md)
 - [A universal sentence holding in a group](holds-in.md)
+- [The universal theory of the soluble groups](soluble-groups-universal-theory.md)
+- [Decidability of the universal theory of soluble groups](soluble-groups-universal-theory-decidabl.md)
+- [The universal theory of soluble groups is undecidable](soluble-groups-universal-theory-decidabl-2.md)
