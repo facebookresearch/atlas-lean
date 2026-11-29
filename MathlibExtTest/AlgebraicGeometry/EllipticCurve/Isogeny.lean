@@ -33,7 +33,7 @@ open WeierstrassCurve
 #check @WeierstrassCurve.of_C_eq_algebraMap
 
 /-- The zero isogeny is encoded by the point at infinity. -/
-example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) :
+example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic] :
     (0 : Isogeny W₁ W₂).point = 0 := rfl
 
 /-- The identity of `y² + y = x³ - x` (Cremona `37a1`) over `ℚ` is an isogeny. -/
@@ -47,8 +47,8 @@ noncomputable example {F : Type*} [Field F] [IsAlgClosed F] [DecidableEq F] [Cha
   Isogeny.zsmul W 2 (by norm_num)
 
 /-- Conjugating the zero isogeny by a ring automorphism gives the zero isogeny. -/
-example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) (σ : F ≃+* F) :
-    (0 : Isogeny W₁ W₂).conj σ = 0 := Isogeny.conj_zero σ
+example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic]
+    (σ : F ≃+* F) : (0 : Isogeny W₁ W₂).conj σ = 0 := Isogeny.conj_zero σ
 
 /-- Conjugation preserves the valuation at infinity of a function. -/
 example {F : Type*} [Field F] (W : WeierstrassCurve F) (σ : F ≃+* F)
