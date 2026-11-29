@@ -9,9 +9,11 @@ $$
 
 More generally the conclusion holds if $A$ contains only finitely many
 nontrivial three-term arithmetic progressions. Equivalently, divergence of
-the reciprocal sum forces infinitely many such progressions. This is a
-three-term result, not the full Erdős–Turán conjecture for arbitrarily long
-progressions.
+the reciprocal sum forces infinitely many such progressions. For the
+corresponding statement covering progressions of every finite length, see
+[Arithmetic progressions from divergent reciprocals](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/divergent-reciprocals-force-arithmetic-progressions.md).
+The proof route below uses the quantitative three-term result instead of
+that general implication.
 
 ## Depends on
 

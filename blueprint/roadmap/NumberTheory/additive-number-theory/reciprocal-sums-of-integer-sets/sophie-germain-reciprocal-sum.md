@@ -17,11 +17,13 @@ there are infinitely many Sophie Germain primes.
 
 ## Proof depends on
 
-The two-linear-form sieve estimate is specified under Expansion.
+- [Selberg's upper bound with the optimal level weights](../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md).
+
+The two-linear-form specialization and summation bridge are specified under Expansion.
 
 ## Expansion
 
-Specialize the upper-bound sieve to the distinct forms $n$ and $2n+1$,
+Specialize the linked Selberg upper bound to the distinct forms $n$ and $2n+1$,
 accounting separately for the prime $2$, to obtain
 $\#(\mathcal S\cap[1,x])=O(x/(\log x)^2)$. Add the summation lemma that
 makes the tail integral converge. Prove the safe-prime consequence by the
