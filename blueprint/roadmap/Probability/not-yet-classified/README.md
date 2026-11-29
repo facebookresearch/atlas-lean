@@ -2,6 +2,7 @@
 
 Topics added since this subject's fields were last revised.
 
+- [Probability distributions on a finite set](is-dist.md)
 - [Confounding Bounds](confounding-bounds/README.md)
 - [Confounding EValue](confounding-evalue/README.md)
 - [Confounding Standardization](confounding-standardization/README.md)
@@ -22,14 +23,11 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 3 of 17](part-03/README.md)
 
-- [Confidence Sequence](part-03/confidence-sequence/README.md)
-- [Confidence Set](part-03/confidence-set/README.md)
 - [Continuous Tightness](part-03/continuous-tightness/README.md)
 
 ## [Part 4 of 17](part-04/README.md)
 
 - [De Groot](part-04/de-groot/README.md)
-- [Difference In Differences](part-04/difference-in-differences/README.md)
 - [Double Robustness](part-04/double-robustness/README.md)
 - [Estimating Equations](part-04/estimating-equations/README.md)
 
@@ -38,23 +36,18 @@ Topics added since this subject's fields were last revised.
 - [Expected Consequence](part-05/expected-consequence/README.md)
 - [Expected Duration](part-05/expected-duration/README.md)
 - [Exposure Mapping](part-05/exposure-mapping/README.md)
-- [Factorial](part-05/factorial/README.md)
 - [Failure Bracket](part-05/failure-bracket/README.md)
 - [Finite Argmin](part-05/finite-argmin/README.md)
 - [Finite Conditioning](part-05/finite-conditioning/README.md)
-- [Finite Consistency](part-05/finite-consistency/README.md)
 - [Finite Covariance PSD](part-05/finite-covariance-psd/README.md)
 
 ## [Part 6 of 17](part-06/README.md)
 
 - [Finite Linking](part-06/finite-linking/README.md)
-- [Finite Posterior](part-06/finite-posterior/README.md)
 - [Finite Prefix](part-06/finite-prefix/README.md)
 - [Finite Prefix Geometric](part-06/finite-prefix-geometric/README.md)
 - [Finite Prefix Stopping](part-06/finite-prefix-stopping/README.md)
 - [Finite Risk](part-06/finite-risk/README.md)
-- [Fisher Randomization](part-06/fisher-randomization/README.md)
-- [Fixed Grid Intervals](part-06/fixed-grid-intervals/README.md)
 - [Gaussian Affine Failure](part-06/gaussian-affine-failure/README.md)
 - [Gaussian Selection](part-06/gaussian-selection/README.md)
 
@@ -69,8 +62,6 @@ Topics added since this subject's fields were last revised.
 
 - [Identification](part-08/identification/README.md)
 - [Information Inequality Identification](part-08/information-inequality-identification/README.md)
-- [Item Information](part-08/item-information/README.md)
-- [Item Score](part-08/item-score/README.md)
 
 ## [Part 9 of 17](part-09/README.md)
 
@@ -82,17 +73,11 @@ Topics added since this subject's fields were last revised.
 - [Misspecified MLE](part-10/misspecified-mle/README.md)
 - [MLEConsistency](part-10/mleconsistency/README.md)
 - [MNARCounterexample](part-10/mnarcounterexample/README.md)
-- [Multinomial Totals](part-10/multinomial-totals/README.md)
 
 ## [Part 11 of 17](part-11/README.md)
 
-- [Normal Theory](part-11/normal-theory/README.md)
 - [Observed Likelihood](part-11/observed-likelihood/README.md)
-- [Omitted Variable Bias](part-11/omitted-variable-bias/README.md)
 - [One Step](part-11/one-step/README.md)
-- [One Way](part-11/one-way/README.md)
-- [Panel Within](part-11/panel-within/README.md)
-- [Pearson](part-11/pearson/README.md)
 
 ## [Part 12 of 17](part-12/README.md)
 
@@ -100,10 +85,6 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 13 of 17](part-13/README.md)
 
-- [Regression Discontinuity](part-13/regression-discontinuity/README.md)
-- [Sample Mean Squared Deviation](part-13/sample-mean-squared-deviation/README.md)
-- [Sample Moments](part-13/sample-moments/README.md)
-- [Saturated Two By Two Regression](part-13/saturated-two-by-two-regression/README.md)
 - [Selection Bias](part-13/selection-bias/README.md)
 
 ## [Part 14 of 17](part-14/README.md)
@@ -121,7 +102,6 @@ Topics added since this subject's fields were last revised.
 
 - [True Score](part-15/true-score/README.md)
 - [Value Of Information](part-15/value-of-information/README.md)
-- [Ville](part-15/ville/README.md)
 - [Wald Envelope](part-15/wald-envelope/README.md)
 
 ## [Part 16 of 17](part-16/README.md)
@@ -160,6 +140,7 @@ Topics added since this subject's fields were last revised.
 - [Discrete Jordan Separation Variant](part-17/discrete-jordan-separation-variant/README.md)
 - [Far Dart Contour](part-17/far-dart-contour/README.md)
 - [Fieller Ratio](part-17/fieller-ratio/README.md)
+- [Finite Transport](part-17/finite-transport/README.md)
 - [Finite Witness Union Bound](part-17/finite-witness-union-bound/README.md)
 - [FKSharp Diff Ineq](part-17/fksharp-diff-ineq/README.md)
 - [Holley FKG](part-17/holley-fkg/README.md)
