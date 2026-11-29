@@ -29,4 +29,16 @@ example : dslope (dslope Complex.exp 0) 0 0 = 1 / 2 := by
     Complex.differentiable_exp.differentiableOn).2.2]
   simp [Complex.deriv_exp]
 
+/-- The third divided difference of `exp` at `0` is entire. -/
+example : DifferentiableOn ℂ ((Function.swap dslope 0)^[3] Complex.exp) Set.univ :=
+  Complex.differentiableOn_iterate_dslope isOpen_univ (Set.mem_univ 0)
+    Complex.differentiable_exp.differentiableOn 3
+
+/-- Its value at `0` is the third Taylor coefficient `exp'''(0)/3! = 1/6`. -/
+example : (Function.swap dslope 0)^[3] Complex.exp 0 = 1 / 6 := by
+  rw [Complex.iterate_dslope_self (Complex.differentiable_exp.analyticAt 0) 3]
+  simp [iteratedDeriv_succ, Complex.deriv_exp, Nat.factorial]
+
 #check @differentiableOn_dslope_dslope
+#check @Complex.differentiableOn_iterate_dslope
+#check @Complex.iterate_dslope_self
