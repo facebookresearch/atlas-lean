@@ -201,7 +201,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 
 /-- A coefficient functor preserving zero morphisms, kernels and cokernels induces a
 functor on spectral objects indexed by any category ι. -/
-def mapSpectralObject (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
+def coefficientChangeSpectralObject (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
     Abelian.SpectralObject C ι ⥤ Abelian.SpectralObject D ι where
   obj X := X.mapFunctor U
@@ -224,7 +224,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 transformation on spectral objects. Its boundary square is the naturality square of
 the original coefficient transformation at the connecting morphism. -/
 def mapSpectralObject (γ : U ⟶ V) (ι : Type uI) [Category.{vI} ι] :
-    U.mapSpectralObject ι ⟶ V.mapSpectralObject ι where
+    U.coefficientChangeSpectralObject ι ⟶ V.coefficientChangeSpectralObject ι where
   app X :=
     { hom n := Functor.whiskerLeft (X.H n) γ
       comm := by
@@ -252,7 +252,7 @@ theorem mapSpectralObject_app_hom_app (γ : U ⟶ V) (ι : Type uI) [Category.{v
 @[simp]
 theorem mapSpectralObject_id (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
-    NatTrans.mapSpectralObject (𝟙 U) ι = 𝟙 (U.mapSpectralObject ι) := by
+    NatTrans.mapSpectralObject (𝟙 U) ι = 𝟙 (U.coefficientChangeSpectralObject ι) := by
   apply NatTrans.ext
   funext X
   apply Abelian.SpectralObject.Hom.ext
@@ -300,7 +300,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 /-- Naturally isomorphic exact coefficient functors induce naturally isomorphic
 functors on spectral objects. The inverse uses the actual inverse coefficient transformation. -/
 def mapSpectralObject (e : U ≅ V) (ι : Type uI) [Category.{vI} ι] :
-    U.mapSpectralObject ι ≅ V.mapSpectralObject ι where
+    U.coefficientChangeSpectralObject ι ≅ V.coefficientChangeSpectralObject ι where
   hom := e.hom.mapSpectralObject ι
   inv := e.inv.mapSpectralObject ι
   hom_inv_id := by
@@ -324,7 +324,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 isomorphic to the original one. The interval components are the functor right unitors. -/
 def mapSpectralObjectIdIso (C : Type uC) [Category.{vC} C] [Abelian C]
     (ι : Type uI) [Category.{vI} ι] :
-    (𝟭 C).mapSpectralObject ι ≅ 𝟭 (Abelian.SpectralObject C ι) :=
+    (𝟭 C).coefficientChangeSpectralObject ι ≅ 𝟭 (Abelian.SpectralObject C ι) :=
   NatIso.ofComponents (fun X =>
     { hom :=
         { hom n := (Functor.rightUnitor (X.H n)).hom
@@ -353,7 +353,10 @@ def mapSpectralObjectIdIso (C : Type uC) [Category.{vC} C] [Abelian C]
     change (φ.hom n).app S ≫ 𝟙 _ = 𝟙 _ ≫ (φ.hom n).app S
     rw [Category.comp_id, Category.id_comp])
 
-private theorem coefficientComposite_preservesHomology (U : C ⥤ D)
+/-- Additive homology-preserving coefficient functors compose with the same property.
+The proof uses the native finite-limit and finite-colimit consequences of homology
+preservation, without adding hypotheses to either coefficient functor. -/
+instance coefficientComposite_preservesHomology (U : C ⥤ D)
     [U.Additive] [U.PreservesHomology] (V : D ⥤ E) [V.Additive] [V.PreservesHomology] :
     (U ⋙ V).PreservesHomology := by
   let : PreservesFiniteLimits U := Functor.preservesFiniteLimits_of_preservesHomology U
@@ -362,8 +365,6 @@ private theorem coefficientComposite_preservesHomology (U : C ⥤ D)
   let : PreservesFiniteColimits V := Functor.preservesFiniteColimits_of_preservesHomology V
   infer_instance
 
-attribute [local instance] coefficientComposite_preservesHomology
-
 /-- For additive homology-preserving coefficient functors U : C → D and V : D → E,
 changing coefficients by U followed by V is naturally isomorphic to changing them by
 their composite. The interval components are the functor associators, and the boundary
@@ -371,7 +372,7 @@ maps in both descriptions are V(U(δ)). -/
 def mapSpectralObjectCompIso (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
     (V : D ⥤ E) [V.Additive] [V.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
-    (U ⋙ V).mapSpectralObject ι ≅ U.mapSpectralObject ι ⋙ V.mapSpectralObject ι := by
+    (U ⋙ V).coefficientChangeSpectralObject ι ≅ U.coefficientChangeSpectralObject ι ⋙ V.coefficientChangeSpectralObject ι := by
   letI : (U ⋙ V).PreservesHomology := coefficientComposite_preservesHomology U V
   exact NatIso.ofComponents (fun X =>
       { hom :=

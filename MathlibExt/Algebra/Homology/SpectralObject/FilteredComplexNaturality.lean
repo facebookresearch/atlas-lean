@@ -67,9 +67,12 @@ theorem intervalQuotientNatTrans_id (F : ι ⥤ C) :
     intervalQuotientNatTrans (𝟙 F) = 𝟙 (intervalQuotientFunctor F) := by
   ext S
   apply (cancel_epi (cokernel.π (F.map S.hom))).1
-  change cokernel.π (F.map S.hom) ≫ (intervalQuotientNatTrans (𝟙 F)).app S =
-    cokernel.π (F.map S.hom) ≫ 𝟙 ((intervalQuotientFunctor F).obj S)
-  simp only [intervalQuotientNatTrans_π, NatTrans.id_app, Category.id_comp, Category.comp_id]
+  change cokernel.π (F.map S.hom) ≫
+      cokernel.map (F.map S.hom) (F.map S.hom)
+        (𝟙 (F.obj (S.obj' 0))) (𝟙 (F.obj (S.obj' 1)))
+        ((Category.comp_id (F.map S.hom)).trans (Category.id_comp (F.map S.hom)).symm) =
+    cokernel.π (F.map S.hom) ≫ 𝟙 (cokernel (F.map S.hom))
+  simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
 
 /-- Interval quotient transport preserves composition of actual diagram transformations. -/
 @[simp]
@@ -77,11 +80,16 @@ theorem intervalQuotientNatTrans_comp (η : F ⟶ G) (θ : G ⟶ H) :
     intervalQuotientNatTrans (η ≫ θ) = intervalQuotientNatTrans η ≫ intervalQuotientNatTrans θ := by
   ext S
   apply (cancel_epi (cokernel.π (F.map S.hom))).1
-  change cokernel.π (F.map S.hom) ≫ (intervalQuotientNatTrans (η ≫ θ)).app S =
+  change cokernel.π (F.map S.hom) ≫
+      cokernel.map (F.map S.hom) (H.map S.hom)
+        ((η ≫ θ).app (S.obj' 0)) ((η ≫ θ).app (S.obj' 1)) ((η ≫ θ).naturality S.hom) =
     cokernel.π (F.map S.hom) ≫
-      ((intervalQuotientNatTrans η).app S ≫ (intervalQuotientNatTrans θ).app S)
-  simp only [NatTrans.comp_app, Category.assoc, intervalQuotientNatTrans_π,
-    intervalQuotientNatTrans_π_assoc]
+      (cokernel.map (F.map S.hom) (G.map S.hom)
+          (η.app (S.obj' 0)) (η.app (S.obj' 1)) (η.naturality S.hom) ≫
+        cokernel.map (G.map S.hom) (H.map S.hom)
+          (θ.app (S.obj' 0)) (θ.app (S.obj' 1)) (θ.naturality S.hom))
+  simp only [cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc,
+    NatTrans.comp_app, Category.assoc]
 
 /-- A diagram transformation induces the corresponding morphism of interval quotient sequences. -/
 def intervalQuotientSequenceNatMap (η : F ⟶ G) (S : ComposableArrows ι 2) :
@@ -135,8 +143,12 @@ theorem ofMonicComplexDiagramMap_id (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.
   apply CategoryTheory.Abelian.SpectralObject.Hom.ext
   funext n
   ext S
-  simp only [id_hom, ofMonicComplexDiagramMap_hom_app, intervalQuotientNatTrans_id,
-    NatTrans.id_app, HomologicalComplex.homologyMap_id]
+  change (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map
+      ((intervalQuotientNatTrans (𝟙 F)).app S) =
+    𝟙 ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).obj
+      ((intervalQuotientFunctor F).obj S))
+  rw [intervalQuotientNatTrans_id, NatTrans.id_app]
+  exact (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map_id _
 
 /-- The constructed spectral-object maps preserve composition. -/
 @[simp]
@@ -149,8 +161,14 @@ theorem ofMonicComplexDiagramMap_comp
   apply CategoryTheory.Abelian.SpectralObject.Hom.ext
   funext n
   ext S
-  simp only [comp_hom, ofMonicComplexDiagramMap_hom_app, intervalQuotientNatTrans_comp,
-    NatTrans.comp_app, HomologicalComplex.homologyMap_comp]
+  change (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map
+      ((intervalQuotientNatTrans (η ≫ θ)).app S) =
+    (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map
+      ((intervalQuotientNatTrans η).app S) ≫
+    (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map
+      ((intervalQuotientNatTrans θ).app S)
+  rw [intervalQuotientNatTrans_comp, NatTrans.comp_app]
+  exact (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n).map_comp _ _
 
 end Cochain
 
