@@ -287,8 +287,10 @@ theorem sandwichCovariance_integral_rankOne
   rw [GEE.sandwichCovariance_eq_of_isSelfAdjoint hV, ContinuousLinearMap.mul_def,
     ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc]
 
-/-- **Projection laws of the Z-estimator limit: the sandwich covariance.** If every projection
-`⟪Y, t⟫` is `N(0, E ⟪ψ₀, t⟫²)` (the limit law in
+/-- **Projection laws of the Z-estimator limit: the sandwich covariance.** Let `ψ₀` be measurable
+(`hψ_meas`), with values in a finite-dimensional real inner product space carrying its Borel
+σ-algebra, and let `‖ψ₀‖²` be integrable under `μX` (`hψ_sq`). If every projection
+`⟪Y, t⟫` is `N(0, E ⟪ψ₀, t⟫²)` (`hY`; the limit law in
 `VectorInference.tendstoInDistribution_sqrt_smul_sub_of_estimatingEquation`), then every
 projection of `-D⁻¹ Y` is `N(0, ⟪GEE.sandwichCovariance D V t, t⟫)` with `V = E ψ₀ ψ₀ᵀ` the
 Bochner integral of the rank-one operators (`sandwichCovariance_integral_rankOne` writes this
