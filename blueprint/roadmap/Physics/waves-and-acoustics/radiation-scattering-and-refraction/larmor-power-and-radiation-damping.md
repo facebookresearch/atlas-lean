@@ -18,7 +18,7 @@ For $\mathbf r = x_0\cos(\omega t)\,\mathbf e_x$ the time average is $\bar P = q
 
 ## Expansion
 
-This node needs pages the graph does not have yet. A good expansion adds: (1) retarded potentials of a moving point charge in vacuum and their far-field, low-velocity limit, giving the field above; (2) the Poynting theorem with the energy flux $\varepsilon_0c^2\,\mathbf E\times\mathbf B$; (3) the angular integral $\int_{S^2}\sin^2\vartheta\,d\Omega = 8\pi/3$, giving $P$; (4) the time average of $\cos^2$; (5) the energy-balance definition of the damping rate for a weakly damped oscillator, valid when $\gamma_{\mathrm{rad}}\ll\omega$.
+This node is to be broken down. A good expansion adds: (1) retarded potentials of a moving point charge in vacuum and their far-field, low-velocity limit, giving the field above; (2) the Poynting theorem with the energy flux $\varepsilon_0c^2\,\mathbf E\times\mathbf B$; (3) the angular integral $\int_{S^2}\sin^2\vartheta\,d\Omega = 8\pi/3$, giving $P$; (4) the time average of $\cos^2$; (5) the energy-balance definition of the damping rate for a weakly damped oscillator, valid when $\gamma_{\mathrm{rad}}\ll\omega$.
 
 ## Sources
 

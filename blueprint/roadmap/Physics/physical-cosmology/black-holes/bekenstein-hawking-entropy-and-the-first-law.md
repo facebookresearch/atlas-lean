@@ -13,11 +13,11 @@ $$
 3. The heat capacity is $C = dM/dT_H = -8\pi M^2 < 0$: the hole gets hotter as it loses energy.
 4. Suppose two Schwarzschild black holes of masses $M_1, M_2 > 0$ merge into a Schwarzschild black hole of mass $M_3$ with $M_3 \le M_1 + M_2$, and the horizon area does not decrease, $A(M_3) \ge A(M_1) + A(M_2)$. Then the radiated fraction of the mass satisfies
 
-$$
-\frac{M_1 + M_2 - M_3}{M_1 + M_2} \le 1 - \frac{\sqrt{M_1^2 + M_2^2}}{M_1 + M_2} \le 1 - \frac{1}{\sqrt2} ,
-$$
+    $$
+    \frac{M_1 + M_2 - M_3}{M_1 + M_2} \le 1 - \frac{\sqrt{M_1^2 + M_2^2}}{M_1 + M_2} \le 1 - \frac{1}{\sqrt2} ,
+    $$
 
-with equality in the last step exactly when $M_1 = M_2$.
+    with equality in the last step exactly when $M_1 = M_2$.
 
 In SI units $S_{BH} = k_B c^3 A / (4 G \hbar)$ with $A = 16\pi G^2 M^2 / c^4$. Part 4 takes the area theorem as a hypothesis; the identification of $S_{BH}$ with a thermodynamic entropy, the generalized second law and the statistical counting of microstates are physics inputs from the cited sources.
 

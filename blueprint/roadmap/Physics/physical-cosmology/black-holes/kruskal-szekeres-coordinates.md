@@ -13,11 +13,11 @@ so the exterior maps to the quadrant $U < 0 < V$.
 1. On the exterior, $UV = -(r/2M - 1)\, e^{r/2M}$ and $-V/U = e^{t/2M}$, and the map $(t, r) \mapsto (U, V)$ is a diffeomorphism onto the quadrant.
 2. In these coordinates
 
-$$
-g = -\frac{32 M^3}{r}\, e^{-r/2M}\, dU\, dV + r^2\, d\Omega^2 ,
-$$
+    $$
+    g = -\frac{32 M^3}{r}\, e^{-r/2M}\, dU\, dV + r^2\, d\Omega^2 ,
+    $$
 
-where $r = r(UV) = 2M\big(1 + W_0(-UV/e)\big)$ and $W_0$ is the principal branch of the Lambert $W$ function.
+    where $r = r(UV) = 2M\big(1 + W_0(-UV/e)\big)$ and $W_0$ is the principal branch of the Lambert $W$ function.
 
 3. The function $r(UV)$ is real-analytic and positive exactly on $\{UV < 1\}$, so the formula of part 2 defines a real-analytic Lorentzian metric on $K = \{(U, V) \in \mathbb{R}^2 : UV < 1\} \times S^2$. This metric is Ricci-flat, it is isometric to the exterior on $U < 0 < V$ and to the interior on $U, V > 0$, and the surfaces $U = 0$ and $V = 0$, where $r = 2M$, are regular null hypersurfaces.
 4. On $K$ the Kretschmann scalar is $48 M^2 / r(UV)^6$, so $UV \to 1$, where $r \to 0$, is a curvature singularity, and $K$ has two exterior and two interior regions related by $(U, V) \mapsto (-U, -V)$.

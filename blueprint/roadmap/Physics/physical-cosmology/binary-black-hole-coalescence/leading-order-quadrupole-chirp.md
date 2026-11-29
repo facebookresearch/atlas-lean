@@ -15,9 +15,9 @@ the [quadrupole luminosity of a circular binary](quadrupole-luminosity-of-a-circ
 3. $f(\tau) = \dfrac{1}{8\pi} \Big(\dfrac{5}{\tau}\Big)^{3/8} \Big(\dfrac{G\mathcal{M}}{c^3}\Big)^{-5/8}$, equivalently $\tau = \dfrac{5}{256} \Big(\dfrac{G\mathcal{M}}{c^3}\Big)^{-5/3} (\pi f)^{-8/3}$.
 4. The number of gravitational-wave cycles while $f$ rises from $f_1$ to $f_2 > f_1$ is
 
-$$
-N = \frac{1}{32\, \pi^{8/3}} \Big(\frac{G\mathcal{M}}{c^3}\Big)^{-5/3} \big(f_1^{-5/3} - f_2^{-5/3}\big) .
-$$
+    $$
+    N = \frac{1}{32\, \pi^{8/3}} \Big(\frac{G\mathcal{M}}{c^3}\Big)^{-5/3} \big(f_1^{-5/3} - f_2^{-5/3}\big) .
+    $$
 
 **Validity and end of regime.** These are exact consequences of the model, not of general relativity. The model approximates a real binary while (i) the orbital speed is small, $v/c = (\pi G M f / c^3)^{1/3} \ll 1$, post-Newtonian corrections to the phase entering at relative order $(v/c)^2$; (ii) the evolution is adiabatic, $\dot f / f^2 = \tfrac{96}{5}\pi^{8/3}(G\mathcal{M}f/c^3)^{5/3} \ll 1$; (iii) the orbit is circular, eccentricity having decayed; and (iv) the bodies are point-like and nonspinning to the order considered. The divergence at $\tau \to 0$ is an artefact: for comparable masses the description is conventionally ended near the gravitational-wave frequency of the innermost stable circular orbit of a test particle around a Schwarzschild black hole of mass $M$,
 

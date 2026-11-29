@@ -36,6 +36,7 @@
 - [The particular response has the particular velocity as derivative](has-deriv-at-particular-response.md)
 - [The particular velocity has derivative −Ω² times the response](has-deriv-at-particular-velocity.md)
 - [For D ≠ 0, the particular response solves the forced equation](particular-response-solves.md)
+- [Absorbed power and half-power width of a driven damped oscillator](half-power-width-of-a-driven-oscillator.md)
 
 ## Forced response, phase space and uniqueness
 
@@ -67,4 +68,3 @@
 - [The resonant response meets its envelope at the envelope-touch times](abs-resonant-response-resonance-envelope.md)
 - [For ω₀ > 0, the envelope-touch times tend to infinity](tendsto-resonance-envelope-time.md)
 - [For m, ω₀ > 0 and F ≠ 0, the resonant amplitude grows without bound](tendsto-abs-resonant-response-resonance.md)
-- [Absorbed power and half-power width of a driven damped oscillator](half-power-width-of-a-driven-oscillator.md)

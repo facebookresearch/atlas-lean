@@ -12,9 +12,9 @@ For $\sigma \in \{-1, 1\}^V$ let $H^{\mathrm{Is}}(\sigma) = -J \sum_{\{x, y\} \i
 
 1. With $J = \varepsilon/4$, $h_x = \mu/2 + \varepsilon d_x / 4$ and $C = \varepsilon |E| / 4 + \mu |V| / 2$,
 
-$$
-\Xi = e^{\beta C} Z^{\mathrm{Is}} .
-$$
+    $$
+    \Xi = e^{\beta C} Z^{\mathrm{Is}} .
+    $$
 
 2. Under the bijection $n_x = (1 + \sigma_x)/2$ the grand-canonical lattice-gas measure is the Ising Gibbs measure with these couplings, so $\langle n_x \rangle = (1 + \langle \sigma_x \rangle)/2$ and $\langle n_x n_y \rangle - \langle n_x \rangle \langle n_y \rangle = \tfrac14 \big( \langle \sigma_x \sigma_y \rangle - \langle \sigma_x \rangle \langle \sigma_y \rangle \big)$.
 3. If $G$ is $q$-regular, the field is uniform, $h = \mu/2 + q\varepsilon/4$, and it vanishes exactly at $\mu = -q\varepsilon/2$. The pressure $p = (\beta|V|)^{-1}\ln\Xi$ and the density $\rho = |V|^{-1}\sum_x \langle n_x \rangle$ are $p = \varepsilon q / 8 + \mu/2 + (\beta |V|)^{-1} \ln Z^{\mathrm{Is}}$ and $\rho = (1 + m)/2$, with $m$ the Ising magnetization per site.
@@ -23,8 +23,8 @@ For an attractive gas, $\varepsilon > 0$, the coupling $J$ is ferromagnetic, the
 
 ## Depends on
 
-- [Ising Hamiltonian on a finite graph](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): $H^{\mathrm{Is}}$ with a uniform field on a regular graph, after scaling $\beta$ by $J > 0$
-- [Ising partition function](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): $Z^{\mathrm{Is}}$ in that case
+- [Ising Hamiltonian on a finite graph](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): $H^{\mathrm{Is}}$ with a uniform field on a regular graph, after scaling $\beta$ by $J > 0$
+- [Ising partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): $Z^{\mathrm{Is}}$ in that case
 
 ## Proof depends on
 

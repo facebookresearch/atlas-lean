@@ -14,15 +14,15 @@ The limit exists for every $\phi$ and defines a tempered distribution, by the co
 
 1. Principal-value form:
 
-$$
-\delta_{+}(\phi) = \phi(0) + \frac{1}{\pi i}\, \lim_{\varepsilon \to 0^{+}} \int_{|x| \ge \varepsilon} \frac{\phi(x)}{x}\, dx .
-$$
+    $$
+    \delta_{+}(\phi) = \phi(0) + \frac{1}{\pi i}\, \lim_{\varepsilon \to 0^{+}} \int_{|x| \ge \varepsilon} \frac{\phi(x)}{x}\, dx .
+    $$
 
 2. Positive-frequency form: with $\hat\phi(\omega) = \int_{\mathbb{R}} e^{-i\omega x} \phi(x)\, dx$,
 
-$$
-\delta_{+}(\phi) = \frac{1}{\pi} \int_{0}^{\infty} \hat\phi(\omega)\, d\omega .
-$$
+    $$
+    \delta_{+}(\phi) = \frac{1}{\pi} \int_{0}^{\infty} \hat\phi(\omega)\, d\omega .
+    $$
 
 This is the distributional meaning of Feynman's formula $\delta_{+}(x) = \int_0^\infty e^{-i\omega x}\, d\omega/\pi$; the frequency integral of the function $e^{-i\omega x}$ alone does not converge.
 

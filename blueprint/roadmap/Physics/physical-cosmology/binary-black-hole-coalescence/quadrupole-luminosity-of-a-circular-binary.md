@@ -13,9 +13,9 @@ where $\langle\cdot\rangle$ is the average over an orbital period. Then:
 1. $I^{\mathrm{TF}}_{ij}(t)$ is a constant plus a term oscillating at angular frequency $2\Omega$ only, so the waves have angular frequency $\omega_{\mathrm{gw}} = 2\Omega$.
 2. The luminosity is
 
-$$
-L = \frac{32}{5} \frac{G^4 \mu^2 M^3}{c^5 a^5} = \frac{32}{5} \frac{c^5}{G} \Big(\frac{G \mathcal{M}\, \Omega}{c^3}\Big)^{10/3} .
-$$
+    $$
+    L = \frac{32}{5} \frac{G^4 \mu^2 M^3}{c^5 a^5} = \frac{32}{5} \frac{c^5}{G} \Big(\frac{G \mathcal{M}\, \Omega}{c^3}\Big)^{10/3} .
+    $$
 
 3. The angular momentum is lost along the orbital axis at the rate $|dJ/dt| = L/\Omega$.
 

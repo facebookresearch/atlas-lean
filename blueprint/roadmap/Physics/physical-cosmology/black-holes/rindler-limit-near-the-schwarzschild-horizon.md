@@ -14,11 +14,11 @@ the proper distance from the horizon along a radial line of constant $t$.
 2. As $\rho \to 0$, $1 - 2M/r = (\rho/4M)^2 \big(1 + O(\rho^2/M^2)\big)$.
 3. In the coordinates $(\omega, \rho, \theta, \varphi)$ with $\omega = t/(4M)$ the metric is
 
-$$
-g = -\rho^2 \big(1 + O(\rho^2/M^2)\big)\, d\omega^2 + d\rho^2 + \big(4M^2 + O(\rho^2)\big)\, d\Omega^2 ,
-$$
+    $$
+    g = -\rho^2 \big(1 + O(\rho^2/M^2)\big)\, d\omega^2 + d\rho^2 + \big(4M^2 + O(\rho^2)\big)\, d\Omega^2 ,
+    $$
 
-so on a region $\rho \le \rho_0 \ll M$ and over a patch of the sphere of size $\ll M$ it agrees with the [Rindler metric](../../classical-mechanics/relativistic-mechanics/rindler-coordinates-of-uniform-acceleration.md) $-\rho^2 d\eta^2 + d\rho^2 + dy^2 + dz^2$ (with $c = 1$) up to small relative errors.
+    so on a region $\rho \le \rho_0 \ll M$ and over a patch of the sphere of size $\ll M$ it agrees with the [Rindler metric](../../classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md) $-\rho^2 d\eta^2 + d\rho^2 + dy^2 + dz^2$ (with $c = 1$) up to small relative errors.
 
 4. A static observer at fixed $\rho$ has proper acceleration $\rho^{-1}(1 + O(\rho^2/M^2))$, and the surface gravity of the horizon, the limit of that acceleration times the redshift factor $\sqrt{1 - 2M/r}$, is $\kappa = 1/(4M)$.
 
@@ -27,7 +27,7 @@ In SI units $\kappa = c^4/(4GM)$ as an acceleration, and $\omega = c^3 t/(4GM)$.
 ## Depends on
 
 - [Schwarzschild metric](schwarzschild-metric.md): the metric being approximated
-- [Rindler coordinates of a uniformly accelerated frame](../../classical-mechanics/relativistic-mechanics/rindler-coordinates-of-uniform-acceleration.md): the limiting form of the metric
+- [Rindler coordinates of a uniformly accelerated frame](../../classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md): the limiting form of the metric
 
 ## Proof depends on
 

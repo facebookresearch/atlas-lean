@@ -8,9 +8,9 @@ Let $G > 0$. Consider a ball of pressureless matter whose particles move radiall
 2. The equation of motion of every particle is equivalent to $\ddot a = -\dfrac{4\pi G}{3}\, \rho\, a$.
 3. For a particle with $r_0 > 0$, the energy per unit mass $\mathcal{E}(r_0) = \tfrac12 \dot r^2 - G\mathcal{M}(r)/r$ is constant in time and equals $\mathcal{E}(r_0) = -\tfrac12 k\, r_0^2$ for a constant $k$ independent of $r_0$. Equivalently,
 
-$$
-\Big(\frac{\dot a}{a}\Big)^2 = \frac{8\pi G}{3}\, \rho - \frac{k}{a^2} .
-$$
+    $$
+    \Big(\frac{\dot a}{a}\Big)^2 = \frac{8\pi G}{3}\, \rho - \frac{k}{a^2} .
+    $$
 
 4. If $k = 0$ and $\dot a > 0$, then $a(t) = a_1 (t - t_0)^{2/3}$ for constants $a_1 > 0$ and $t_0$, and $H = 2/(3(t - t_0))$. If $k < 0$ and $\dot a > 0$ at one time, then $\dot a^2 \ge -k > 0$ for all later times, so the ball expands forever. If $k > 0$, then $a \le 8\pi G \rho a^3 / (3k)$, so the expansion stops and the ball recollapses.
 
@@ -22,7 +22,7 @@ None.
 
 ## Proof depends on
 
-- [Interior and exterior uniform-sphere potentials match at the surface](../../classical-mechanics/gravitation-and-orbits/uniform-sphere-potential-matches-at-surf.md): the interior potential of a uniform ball, whose gradient is the field $-G\mathcal{M}(r)\, r/r^3$ used in part 2
+- [Newton's shell theorem](../../classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md): decomposing the ball into concentric shells gives the field $-G\mathcal{M}(r)\, r/r^3$ at radius $r$ that part 2 uses
 
 ## Expansion
 

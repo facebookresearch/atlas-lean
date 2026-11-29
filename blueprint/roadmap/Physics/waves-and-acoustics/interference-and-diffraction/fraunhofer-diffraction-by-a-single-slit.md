@@ -10,11 +10,11 @@ and $1$ at $\beta = 0$. With $N$ coherent unit sources spaced $a/N$ across the s
 
 ## Depends on
 
-- [Intensity of N equally phased coherent sources](intensity-of-n-equally-spaced-coherent-sources.md)
+- [Intensity of N equally spaced coherent sources](intensity-of-n-equally-spaced-coherent-sources.md)
 
 ## Proof depends on
 
-- [Intensity of N equally phased coherent sources](intensity-of-n-equally-spaced-coherent-sources.md)
+- [Intensity of N equally spaced coherent sources](intensity-of-n-equally-spaced-coherent-sources.md)
 
 ## Expansion
 

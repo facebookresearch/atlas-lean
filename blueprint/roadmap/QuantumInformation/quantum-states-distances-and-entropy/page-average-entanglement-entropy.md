@@ -2,7 +2,7 @@
 
 For a uniformly random pure state of a bipartite system of dimensions $m \le n$, the average von Neumann entropy of the smaller subsystem is $\sum_{k=n+1}^{mn} 1/k - (m-1)/(2n)$, which is $\ln m - m/(2n)$ up to a small error. A random state is almost maximally entangled, which underlies the Page curve of black-hole evaporation.
 
-Let $1 \le m \le n$ be integers and $\mathcal{H} = \mathbb{C}^m \otimes \mathbb{C}^n$. Let $\psi$ be a random unit vector distributed according to the unitarily invariant (normalized surface) measure on the unit sphere of $\mathcal{H} \cong \mathbb{C}^{mn}$, let $\rho_A = \operatorname{Tr}_B |\psi\rangle\langle\psi|$ be its [reduced state](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on $\mathbb{C}^m$, and let $S(\rho_A) = -\operatorname{Tr}(\rho_A \ln \rho_A)$ be its [von Neumann entropy](../../../QuantumInformation/quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md) in nats.
+Let $1 \le m \le n$ be integers and $\mathcal{H} = \mathbb{C}^m \otimes \mathbb{C}^n$. Let $\psi$ be a random unit vector distributed according to the unitarily invariant (normalized surface) measure on the unit sphere of $\mathcal{H} \cong \mathbb{C}^{mn}$, let $\rho_A = \operatorname{Tr}_B |\psi\rangle\langle\psi|$ be its [reduced state](density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on $\mathbb{C}^m$, and let $S(\rho_A) = -\operatorname{Tr}(\rho_A \ln \rho_A)$ be its [von Neumann entropy](../quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md) in nats.
 
 1. $\displaystyle \mathbb{E}\, S(\rho_A) = \sum_{k = n+1}^{mn} \frac{1}{k} - \frac{m - 1}{2n}$.
 2. Consequently $0 < \mathbb{E}\, S(\rho_A) - \big(\ln m - \tfrac{m}{2n}\big) \le \tfrac{1}{2n}$, and $\mathbb{E}\, S(\rho_A) \le \ln m$, for all $1 \le m \le n$, with equality in the last bound only for $m = 1$.
@@ -12,13 +12,13 @@ The von Neumann entropy page of the graph uses $\log_2$; the formulas here are i
 
 ## Depends on
 
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md): the reduced state $\rho_A$
-- [Von Neumann entropy and Holevo information](../../../QuantumInformation/quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md): the entropy $S$, here in nats
+- [Density matrices, pure states and reduced states](density-matrices-and-fidelity/density-matrices-and-reduced-states.md): the reduced state $\rho_A$
+- [Von Neumann entropy and Holevo information](../quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md): the entropy $S$, here in nats
 
 ## Proof depends on
 
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md): the spectrum of $\rho_A$ as the squared Schmidt coefficients of $\psi$
-- [Von Neumann entropy and Holevo information](../../../QuantumInformation/quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md): the entropy as the Shannon entropy of the spectrum
+- [Density matrices, pure states and reduced states](density-matrices-and-fidelity/density-matrices-and-reduced-states.md): the spectrum of $\rho_A$ as the squared Schmidt coefficients of $\psi$
+- [Von Neumann entropy and Holevo information](../quantum-shannon-theory/classical-quantum-information/von-neumann-entropy-and-holevo-information.md): the entropy as the Shannon entropy of the spectrum
 
 ## Expansion
 

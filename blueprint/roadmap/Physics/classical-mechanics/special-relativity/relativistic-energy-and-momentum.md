@@ -11,7 +11,8 @@ $$\mathbf p = \gamma m\mathbf v,\qquad E = \gamma mc^2.$$
 1. $E^2 - |\mathbf p|^2c^2 = m^2c^4$ and $\mathbf v = \mathbf pc^2/E$.
 2. Low-speed expansion: $E = mc^2 + \tfrac12 m|\mathbf v|^2 + \tfrac38 m|\mathbf v|^4/c^2 + O(|\mathbf v|^6/c^4)$ as $|\mathbf v|\to0$.
 3. Under the standard boost of [the boost page](time-dilation-length-contraction-and-simultaneity.md) with speed $u$, $|u|<c$, and $\gamma_u = (1-u^2/c^2)^{-1/2}$, the pair $(E/c,\mathbf p)$ transforms like $(ct, \mathbf r)$: $E' = \gamma_u(E - u\,p_x)$, $p'_x = \gamma_u(p_x - uE/c^2)$, $p'_y = p_y$, $p'_z = p_z$, where $E'$, $\mathbf p'$ are computed from the velocity seen in $S'$.
-4. For light, the pair $(E,\mathbf p)$ with $E = |\mathbf p|c$ is the $m = 0$ case of item 1; a plane wave carrying energy $E$ carries momentum of magnitude $E/c$.
+
+For light one uses $E = |\mathbf p|c$, the relation of item 1 with $m = 0$; it is not a consequence of the definition above, which requires $m > 0$, but of the electromagnetic momentum of a plane wave.
 
 ## Depends on
 
@@ -24,7 +25,7 @@ $$\mathbf p = \gamma m\mathbf v,\qquad E = \gamma mc^2.$$
 
 ## Expansion
 
-Item 1 is $\gamma^2(1-|\mathbf v|^2/c^2) = 1$. Item 2 is the binomial series of $(1-x)^{-1/2}$ at $x = |\mathbf v|^2/c^2$. Item 3 uses the velocity transformation (collinear and transverse parts) together with the identity $\gamma(\mathbf v') = \gamma_u\gamma(\mathbf v)(1-uv_x/c^2)$. Item 4 records the limit used for the momentum of light.
+Item 1 is $\gamma^2(1-|\mathbf v|^2/c^2) = 1$. Item 2 is the binomial series of $(1-x)^{-1/2}$ at $x = |\mathbf v|^2/c^2$. Item 3 uses the velocity transformation (collinear and transverse parts) together with the identity $\gamma(\mathbf v') = \gamma_u\gamma(\mathbf v)(1-uv_x/c^2)$.
 
 ## Sources
 
