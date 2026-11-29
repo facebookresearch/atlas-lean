@@ -302,9 +302,11 @@ private theorem val_heckeDiagMatrix_eq_map {p : ℕ} (hp : p ≠ 0) :
 
 /-- The finite set of `heckeDiagMatrix p` and the `heckeUpperMatrix p j`, $0 \le j < p$, in
 $\mathrm{GL}_2(\mathbb{R})$. For $p \ne 0$ these are the matrices
-$\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$ and $\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$;
-for a prime $p$ they are $p + 1$ distinct matrices, over which main's `ModularForm.heckeT k p` sums
-(`CuspForm.sum_heckeCosetReps`). -/
+$\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$ and $\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$.
+For a prime $p$, the sum of main's `ModularForm.heckeT k p` is a sum over this set, a separate
+theorem (`CuspForm.sum_heckeCosetReps`). That the set then has $p + 1$ elements is also a separate
+fact, not proved by this definition: the upper-right entry distinguishes the $p$ upper matrices,
+and the upper-left entry distinguishes the diagonal one, as $p > 1$. -/
 noncomputable def heckeCosetReps (p : ℕ) : Finset (GL (Fin 2) ℝ) :=
   insert (heckeDiagMatrix p) ((Finset.range p).image (heckeUpperMatrix p))
 
@@ -339,9 +341,11 @@ theorem det_diag_ne_zero (hp : p.Prime) : (!![1, 0; 0, (p : ℤ)]).det ≠ 0 := 
 
 /-- **The decomposition of $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$
 into right cosets.** For a prime $p$ not dividing $N$, in $\mathrm{GL}_2(\mathbb{R})$,
+
 $$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N) = \Gamma_0(N)
 \begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix} \cup
 \bigcup_{j = 0}^{p - 1} \Gamma_0(N) \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix},$$
+
 a disjoint union (`heckeCosetReps_disjoint`). -/
 theorem doubleCoset_diag_eq_iUnion [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) :
     (((Gamma0 N).map (SpecialLinearGroup.mapGL ℝ) : Subgroup _) : Set (GL (Fin 2) ℝ)) *
@@ -375,8 +379,8 @@ theorem doubleCoset_diag_eq_iUnion [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) 
     rw [Units.val_mul, coe_mapGL, har, hrr']
     exact (Matrix.map_mul (f := Int.castRingHom ℝ)).symm
 
-/-- For a prime $p$, the $p + 1$ right cosets $\Gamma_0(N) a$, $a \in$ `heckeCosetReps p`, are
-pairwise disjoint. -/
+/-- For a prime $p$, the right cosets $\Gamma_0(N) a$ indexed by distinct elements $a$ of
+`heckeCosetReps p` are disjoint: two of them that meet have the same representative. -/
 theorem heckeCosetReps_disjoint (hp : p.Prime) {a a' : GL (Fin 2) ℝ}
     (ha : a ∈ heckeCosetReps p) (ha' : a' ∈ heckeCosetReps p)
     (h : (((((Gamma0 N).map (SpecialLinearGroup.mapGL ℝ) : Subgroup _) : Set (GL (Fin 2) ℝ)) *
@@ -436,6 +440,7 @@ theorem sum_heckeCosetReps (hp : p.Prime) (f : UpperHalfPlane → ℂ) :
 main's $T_p$.** For a prime $p$ not dividing $N$ and a cusp form $f$ of weight $k$ for
 $\Gamma_0(N)$, the double coset operator of $\begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix}$, in
 Mathlib's normalization of the slash action, is main's `CuspForm.heckeTLin`:
+
 $$f \mid [\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)]_k =
 \sum_{j=0}^{p-1} f \mid_k
 \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix} + f \mid_k \begin{pmatrix} p & 0 \\ 0 & 1
