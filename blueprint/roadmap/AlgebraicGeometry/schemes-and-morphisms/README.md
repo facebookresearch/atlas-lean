@@ -14,7 +14,7 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 - [Zariski's main theorem](zariski-s-main-theorem/README.md)
 - [Projective schemes and adic thickenings](projective-schemes-and-adic-thickenings/README.md)
 - [Properties of morphisms of schemes](properties-of-morphisms/README.md)
-- [Sheaves of modules and fppf descent](sheaves-of-modules-and-fppf-descent/README.md)
+- [Sheaves of modules on schemes](sheaves-of-modules-on-schemes/README.md)
 - [Flat morphisms of schemes](flat-morphism-of-schemes.md)
 - [Étale morphisms of schemes](etale-morphism-of-schemes.md)
 - [Affine group schemes and Hopf algebras](affine-group-schemes-and-hopf-algebras/README.md)
