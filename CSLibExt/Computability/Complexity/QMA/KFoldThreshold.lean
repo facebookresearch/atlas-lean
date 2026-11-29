@@ -27,8 +27,11 @@ accepts exactly as the verifier does. The identity needs `|x| + m + a > 0`: with
 qubits every copy output sits at position `0`, which is also the first counter work cell, so
 the counter layout is not injective even for one copy.
 
-Source: C. Marriott and J. Watrous, Quantum Arthur-Merlin games, Computational Complexity 14
-(2005), 122-152 (parallel repetition with a threshold).
+Source: error reduction by parallel repetition attributed by Marriott and Watrous to Kitaev
+(A. Y. Kitaev, A. H. Shen and M. N. Vyalyi, Classical and Quantum Computation, American
+Mathematical Society, 2002, Section 14.2); threshold construction from C. Marriott and
+J. Watrous, Quantum Arthur-Merlin games, Computational Complexity 14 (2005), 122-152,
+Section 3 (the discussion after Theorem 3.2).
 -/
 
 @[expose] public section
@@ -1250,7 +1253,8 @@ the state whose amplitude factors into the input-and-clean-counter state on the 
 copies and, for each copy, the verifier's output state on that copy's bits.
 This holds for well-formed gates: every gate of `gs` is well-formed on `x.length + m + a` wires
 (`hgs`), since an out-of-range gate can break the factorization. -/
-theorem applyCircuit_kfoldPre_blockProd {x : List Bool} {m a k : ℕ} {gs : List QGate}
+theorem applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_blockProd
+    {x : List Bool} {m a k : ℕ} {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed (x.length + m + a) g)
     (ψ : Fin k → Fin (2 ^ m) → ℂ) (u : Fin (2 ^ (x.length + k * m + kfoldAncilla k x.length a))) :
     applyCircuit (x.length + k * m + kfoldAncilla k x.length a)
@@ -1327,7 +1331,8 @@ private theorem kfoldPreMatrix_mulVec {x : List Bool} {m a k : ℕ} {gs : List Q
 /-- Before the counter, the counter work cells and target are clear, for `gs` well-formed
 and `0 < x.length + m + a`: the amplitude at `s` is `0` whenever the bit at
 `kfoldWorkBase k x.length m a + j` is set, for any `j < k + 2`. -/
-private theorem applyCircuit_kfoldPre_eq_zero {x : List Bool} {m a k : ℕ} {gs : List QGate}
+private theorem applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero
+    {x : List Bool} {m a k : ℕ} {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed (x.length + m + a) g) (hN : 0 < x.length + m + a)
     (Ψ : Fin (2 ^ (k * m)) → ℂ) {j : ℕ} (hj : j < k + 2)
     (s : Fin (2 ^ (x.length + k * m + kfoldAncilla k x.length a)))
@@ -1532,7 +1537,7 @@ private theorem kfold_pattern_sum_blockProd {x : List Bool} {m a k : ℕ} {gs : 
       (fun (i : Fin k) (q : ℕ) => kfoldCopyPos k x.length m a i.val q)
       (kfoldRestPos k x.length m a)
       (fun p hp => kfold_cover hp) hN'
-  simp only [applyCircuit_kfoldPre_blockProd (hgs := hgs)]
+  simp only [applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_blockProd (hgs := hgs)]
   have hind : ∀ s : Fin (2 ^ (x.length + k * m + kfoldAncilla k x.length a)),
       (if kfoldOutBits k x.length m a s = b then (1 : ℂ) else 0)
       = ∏ i, (if decide (qBit 0 (QuantumGates.relabelView (x.length + m + a)
@@ -1745,13 +1750,14 @@ theorem acceptProb_applyCircuit_kfoldGates {x : List Bool} {m a k T : ℕ} {gs :
     obtain ht | ⟨j, hj⟩ := hs
     · rw [kfoldCounterLayout_last] at ht
       unfold kfoldTarget at ht
-      exact applyCircuit_kfoldPre_eq_zero hgs hN Ψ (j := k + 1) (by omega) s ht
+      exact applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero hgs hN Ψ
+        (j := k + 1) (by omega) s ht
     · rw [kfoldCounterLayout_natAdd] at hj
       have hj2 : j.val < k + 2 := by
         have hlt := j.isLt
         simp only [QuantumGates.thresholdWork] at hlt
         omega
-      exact applyCircuit_kfoldPre_eq_zero hgs hN Ψ hj2 s hj
+      exact applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero hgs hN Ψ hj2 s hj
   have hread :=
     acceptProb_applyCircuit_thresholdCounterGates_outputSwap (T := T)
       hL hLN htgt _ hφ

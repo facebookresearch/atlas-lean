@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 open Cslib.Complexity.Classes Cslib.Complexity.Classes.QMA
 
-#print axioms applyCircuit_kfoldPre_blockProd
+#print axioms applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_blockProd
 #print axioms acceptProb_applyCircuit_kfoldGates
 #print axioms acceptProb_applyCircuit_kfoldGates_one
 
