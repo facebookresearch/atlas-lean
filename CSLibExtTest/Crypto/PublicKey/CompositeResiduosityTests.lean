@@ -17,22 +17,25 @@ public import CSLibExt.Crypto.PublicKey.Assumptions
 Modulo $35^2 = 1225$, the units $1$ and $-1$ are their own 35th powers, and $36$ is a unit
 but not a 35th power: its 24th power is $841$, while every 35th power raised to 24 is 1
 by Euler's theorem and $\varphi(1225) = 840$. A test for $36$ consequently accepts with positive
-probability only in the uniform-unit world. We also check that unequal prime bit lengths
-invalidate the assumption regardless of the admissible class.
+probability only in the uniform-unit world. With an equal mixture of $35$ and $143$, a tester
+that checks which modulus it received accepts with probability $1/2$ in each world. We also
+check the admissible modulus condition for both outcomes and reject unequal prime bit lengths
+regardless of the admissible class.
 -/
 
 namespace Cslib.Crypto.PublicKey.CompositeResiduosity
 
 open Cslib.Crypto.Framework
+open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
 open scoped ENNReal
 
 local notation "N₀" => (35 : ℕ+)
 local notation "R₀" => ZMod ((N₀ : ℕ) ^ 2)
 
 -- The toy modulus is the product of two distinct odd primes of the same bit length.
-example : (N₀ : ℕ) = 5 * 7 ∧ Nat.Prime 5 ∧ Nat.Prime 7 ∧ (5 : ℕ) ≠ 7 ∧ Odd (5 : ℕ) ∧
-    Odd (7 : ℕ) ∧ (5 : ℕ).size = (7 : ℕ).size :=
-  ⟨rfl, by decide, by decide, by decide, ⟨2, rfl⟩, ⟨3, rfl⟩, rfl⟩
+private theorem modulus35_factors : ∃ p q : ℕ,
+    (N₀ : ℕ) = p * q ∧ p.Prime ∧ q.Prime ∧ p ≠ q ∧ Odd p ∧ Odd q ∧ p.size = q.size :=
+  ⟨5, 7, rfl, by decide, by decide, by decide, ⟨2, rfl⟩, ⟨3, rfl⟩, rfl⟩
 
 private def minusOne : R₀ˣ := ZMod.unitOfCoprime 1224 (by decide)
 
@@ -72,8 +75,10 @@ private theorem unit36_no_root : ¬ ∃ r : R₀ˣ, r ^ (N₀ : ℕ) = unit36 :=
   rw [h36] at h'
   exact (by decide : (841 : R₀) ≠ 1) h'
 
-example : unit36 ∉ (dcrChallenge N₀ true).support :=
-  fun h => unit36_no_root ((mem_support_dcrChallenge_true_iff N₀ unit36).mp h)
+example : unit36 ∉ (dcrChallenge N₀ true).support := by
+  rw [dcrChallenge_true_eq_map_pow, PMF.mem_support_map_iff]
+  rintro ⟨r, _, hr⟩
+  exact unit36_no_root ⟨r, hr⟩
 
 private theorem random_mass_36 : dcrChallenge N₀ false unit36 = (840 : ℝ≥0∞)⁻¹ := by
   rw [dcrChallenge_false_apply, ZMod.card_units_eq_totient, totient_1225, Nat.cast_ofNat]
@@ -98,6 +103,43 @@ example : true ∈ (dcrExp (PMF.pure N₀) test36 false).support := by
   refine ⟨unit36, (PMF.mem_support_iff _ _).mpr ?_, (PMF.mem_support_pure_iff _ _).mpr (by decide)⟩
   rw [random_mass_36]
   simp
+
+private def modulusOfBit (b : Bool) : ℕ+ := if b then N₀ else 143
+
+private noncomputable def twoModuli : PMF ℕ+ := (uniformOfFintype Bool).map modulusOfBit
+
+-- A downstream tester can be written as a bind on powered units for a variable modulus.
+example (D : (N : ℕ+) → (ZMod ((N : ℕ) ^ 2))ˣ → PMF Bool) :
+    dcrExp twoModuli D true = twoModuli.bind (fun N =>
+      (uniformOfFintype (ZMod ((N : ℕ) ^ 2))ˣ).bind fun r => D N (r ^ (N : ℕ))) := by
+  simp only [dcrExp_eq_bind, dcrChallenge_true_eq_map_pow, PMF.bind_map, Function.comp_def]
+
+private noncomputable def reportModulus (N : ℕ+) (_ : (ZMod ((N : ℕ) ^ 2))ˣ) : PMF Bool :=
+  PMF.pure (decide (N = N₀))
+
+-- The tester recovers the original fair coin from the sampled modulus in either world.
+example (world : Bool) : dcrExp twoModuli reportModulus world true = (2 : ℝ≥0∞)⁻¹ := by
+  have reportsBit (b : Bool) : decide (modulusOfBit b = N₀) = b := by
+    cases b <;> decide
+  have report (b : Bool) : (dcrChallenge (modulusOfBit b) world).bind
+      (reportModulus (modulusOfBit b)) = PMF.pure b := by
+    change (dcrChallenge (modulusOfBit b) world).bind
+      (fun _ => PMF.pure (decide (modulusOfBit b = N₀))) = PMF.pure b
+    rw [PMF.bind_const, reportsBit]
+  rw [dcrExp_eq_bind, twoModuli, PMF.bind_map]
+  simp only [Function.comp_def, report, PMF.bind_pure, uniformOfFintype_apply,
+    Fintype.card_bool, Nat.cast_ofNat]
+
+-- Supply the two factorizations independently, then use the opaque assumption's introduction rule.
+example {Admissible : (ℕ → (N : ℕ+) → (ZMod ((N : ℕ) ^ 2))ˣ → PMF Bool) → Prop}
+    (hsecurity : AsymptoticallySecure
+      (fun _ D => advantage (dcrExp twoModuli D true) (dcrExp twoModuli D false)) Admissible) :
+    DCRAssumption (fun _ => twoModuli) Admissible := by
+  refine DCRAssumption.of_asymptoticallySecure (fun _ N hN => ?_) hsecurity
+  obtain ⟨b, _, rfl⟩ := (PMF.mem_support_map_iff _ _ _).mp hN
+  cases b
+  · exact ⟨11, 13, rfl, by decide, by decide, by decide, ⟨5, rfl⟩, ⟨6, rfl⟩, rfl⟩
+  · exact modulus35_factors
 
 -- The factors 3 and 5 are odd and distinct but have different bit lengths.
 example : ¬ DCRAssumption (fun _ => PMF.pure 15) (fun _ => False) := by
