@@ -43,14 +43,15 @@ pieces `gr^i D_dR(V)` (`Representation.deRhamGraded`), following J.-M. Fontaine,
 * `dim_K gr^i D_dR(V) ≤ h_{-i} = dim_K (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}`
   (`Representation.finrank_deRhamGraded_le`), hence `dim_K D_dR(V) ≤ dim_K D_HT(V)`
   (`Representation.finrank_periods_galoisBDeRham_le`);
-* **de Rham representations are Hodge–Tate** (`Representation.IsDeRham.isHodgeTate`), with
-  `dim_K gr^i D_dR(V) = h_{-i}` (`Representation.IsDeRham.finrank_deRhamGraded`) and
-  `gr^i D_dR(V) ≅ (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}`
+* **de Rham representations are Hodge–Tate** (`Representation.IsDeRham.isHodgeTate`); for a
+  de Rham `V`, `dim_K gr^i D_dR(V) = h_{-i}` (`Representation.IsDeRham.finrank_deRhamGraded`) and,
+  for each `i`, the `ℚ_p`-linear map `gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` is bijective
   (`Representation.IsDeRham.deRhamGradedToTwistPeriods_bijective`);
-* `ℚ_p(1)` is de Rham (`Representation.isDeRham_cyclotomic`): `t⁻¹ ⊗ 1 ∈ D_dR(ℚ_p(1))`
-  (`Representation.zpow_neg_one_tmul_mem_periods_cyclotomic`), so the one-dimensional
-  `D_dR(ℚ_p(1))` is `K t⁻¹`, and its filtration jumps at `-1`: `gr^i D_dR(ℚ_p(1))` has dimension
-  `1` for `i = -1` and `0` otherwise (`Representation.finrank_deRhamGraded_cyclotomic`).
+* `ℚ_p(1)` is de Rham over every intermediate field `ℚ_p ⊆ K ⊆ ℚ̄_p`
+  (`Representation.isDeRham_cyclotomic`), as `D_dR(ℚ_p(1))` contains the nonzero vector `t⁻¹ ⊗ 1`
+  (`Representation.zpow_neg_one_tmul_mem_periods_cyclotomic`); for `K` finite over `ℚ_p`, its
+  filtration jumps at `-1`: `gr^i D_dR(ℚ_p(1))` has dimension `1` for `i = -1` and `0` otherwise
+  (`Representation.finrank_deRhamGraded_cyclotomic`).
 
 ## Sign conventions
 
@@ -243,11 +244,12 @@ theorem IsDeRham.finrank_deRhamGraded (h : ρ.IsDeRham K) (i : ℤ) :
   rw [← finrank_periods_galoisBDeRham_eq_finsum, h.2, finsum_hodgeTateNumber_neg,
     (isHodgeTate_iff_finsum_hodgeTateNumber K ρ).1 h.isHodgeTate]
 
-/-- **`gr^i D_dR(V) ≅ (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` for a de Rham representation** (Fontaine,
-*Représentations p-adiques semi-stables*, Exposé III, Théorème 3.8 (i) p. 142, here for a
-representation of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`): for `K` finite over `ℚ_p` inside `ℚ̄_p` and
-a representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K` that is de Rham over `K`, the inclusion
-`gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` is bijective, so that `gr D_dR(V) ≅ D_HT(V)`. -/
+/-- **For a de Rham representation, `gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` is bijective**
+(Fontaine, *Représentations p-adiques semi-stables*, Exposé III, Théorème 3.8 (i) p. 142, here for
+a representation of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K`): for `K` finite over `ℚ_p` inside `ℚ̄_p`,
+a representation `V` of `Gal(ℚ̄_p/ℚ_p)` restricted to `G_K` that is de Rham over `K`, and `i ∈ ℤ`,
+the injective `ℚ_p`-linear map `gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}`
+(`Representation.deRhamGradedToTwistPeriods`) is bijective. -/
 theorem IsDeRham.deRhamGradedToTwistPeriods_bijective (h : ρ.IsDeRham K) (i : ℤ) :
     Function.Bijective (deRhamGradedToTwistPeriods ρ K i) := by
   have := h.1
@@ -290,10 +292,9 @@ theorem isDeRham_cyclotomic : (cyclotomic p).IsDeRham K := by
   exact hS.one_le_finrank_periods (cyclotomic p) (zpow_neg_one_tmul_mem_periods_cyclotomic K) hne
 
 variable (K) in
-/-- **The filtration of `D_dR(ℚ_p(1))` jumps at `-1`**: for `K` finite over `ℚ_p` inside `ℚ̄_p`,
-`gr^i D_dR(ℚ_p(1))` has dimension `1` over `B_dR^{G_K} = K` for `i = -1` and `0` otherwise,
-matching `h₁ = 1` (`Representation.hodgeTateNumber_cyclotomic`), as `D_dR(ℚ_p(1)) = K t⁻¹` with
-`t⁻¹ ∈ Fil^{-1} B_dR` and `t⁻¹ ∉ Fil^0 B_dR`. -/
+/-- **The filtration of `D_dR(ℚ_p(1))` jumps at `-1`, with multiplicity `1`**: for `K` finite over
+`ℚ_p` inside `ℚ̄_p`, `gr^i D_dR(ℚ_p(1))` has dimension `1` over `B_dR^{G_K} = K` for `i = -1` and
+`0` otherwise, matching `h₁ = 1` (`Representation.hodgeTateNumber_cyclotomic`). -/
 theorem finrank_deRhamGraded_cyclotomic (i : ℤ) :
     Module.finrank (fixedSubalgebra 𝔹 (galoisBDeRham p) K.fixingSubgroup)
       ((cyclotomic p).deRhamGraded K i) = if i = -1 then 1 else 0 := by

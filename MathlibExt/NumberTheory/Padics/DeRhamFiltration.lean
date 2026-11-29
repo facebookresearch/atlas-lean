@@ -37,9 +37,10 @@ semi-stables*, Astérisque 223 (1994), Exposé III, §3.7 pp. 141–142, we defi
   separated and exhaustive filtration of `D_dR(V)` (`DecreasingFiltration`);
 * `gr^i D_dR(V) = Fil^i D_dR(V) / Fil^{i+1} D_dR(V)` (`Representation.deRhamGraded`),
 
-and show that `gr^i B_dR ≅ ℂ_p(i)` (`PadicComplexInt.grBDeRhamEquiv`) induces an injective map
-`gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}` (`Representation.deRhamGradedToTwistPeriods`), the
-inclusion `gr D_dR(V) ⊆ D_HT(V)` of Fontaine, *op. cit.*, §3.7 p. 142, degree by degree.
+and show that `gr^i B_dR ≅ ℂ_p(i)` (`PadicComplexInt.grBDeRhamEquiv`) induces, for each `i`, an
+injective `ℚ_p`-linear map `gr^i D_dR(V) → (ℂ_p(i) ⊗_{ℚ_p} V)^{G_K}`
+(`Representation.deRhamGradedToTwistPeriods`): Fontaine's inclusion `gr D_dR(V) ⊆ D_HT(V)`
+(*op. cit.*, §3.7 p. 142), degree by degree.
 
 ## Implementation notes
 
