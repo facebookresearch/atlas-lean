@@ -421,8 +421,9 @@ theorem evalBDeRhamPlus_restrictedLogSeries {ε : PreTilt 𝓞_ℂ_[p] p} (h : �
   simp only [map_mul, map_pow, map_neg, map_one, map_natCast]
   ring
 
-/-- **`log [ε] ∈ A_cris`** for a prime `p` and `ε ∈ 𝓞_ℂ_[p]♭` with `ε♯ = 1`: if `[ε] - 1 = c ξ`,
-then `log [ε] = Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ ξⁿ/n!`, with `p^k ∣ (n-1)!` for `n > p k`. -/
+/-- **`log [ε] ∈ A_cris`** for a prime `p` and `ε ∈ 𝓞_ℂ_[p]♭` with `ε♯ = 1`. (The proof writes
+`[ε] - 1 = c ξ` and uses the series `Σ_{n ≥ 1} (-1)^(n+1) (n-1)! cⁿ ξⁿ/n!` of
+`PadicComplexInt.evalBDeRhamPlus_restrictedLogSeries`, with `p^k ∣ (n-1)!` for `n > p k`.) -/
 theorem logTeichmuller_mem_aCris {ε : PreTilt 𝓞_ℂ_[p] p} (h : ε.untilt = 1) :
     logTeichmuller p h ∈ aCris p := by
   obtain ⟨c, hc⟩ := exists_mul_xi_eq p h

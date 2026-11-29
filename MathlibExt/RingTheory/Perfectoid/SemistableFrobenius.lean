@@ -233,7 +233,8 @@ theorem monodromy_X : monodromy p X = -1 := by
 theorem monodromy_C (b : BCris p) : monodromy p (C b) = 0 := by
   rw [monodromy_apply, derivative_C, neg_zero]
 
-/-- `N` is the unique `B_cris`-derivation of `B_st` with `N(X) = -1`. -/
+/-- Every `B_cris`-derivation `D` of `B_st` with `D(X) = -1` is `N`. (`N(X) = -1` is
+`PadicComplexInt.BSt.monodromy_X`, so `N` is the unique such derivation.) -/
 theorem eq_monodromy {D : Derivation (BCris p) (BSt p) (BSt p)} (h : D X = -1) :
     D = monodromy p :=
   derivation_ext (h.trans (monodromy_X p).symm)
