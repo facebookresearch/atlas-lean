@@ -1,0 +1,19 @@
+# How confinement pays for length
+
+A long curve in a small ball cannot keep travelling nearly straight. What matters for an arc is also how its endpoint velocities point relative to the centre. For a closed polygon the same bookkeeping uses the jumps in direction at the vertices. In a general convex plane region the natural comparison is with the bend **per unit length** of the boundary, not its pointwise curvature.
+
+## Expansion
+
+- Let $c:[0,L]\to\mathbb R^n$ be smooth and unit speed in the closed ball of centre $o$ and radius $R>0$. With $T=c'$, differentiation gives $(\langle c-o,T\rangle)'=1+\langle c-o,T'\rangle\ge 1-R\kappa$. Thus $L-R\Phi\le\langle c(L)-o,T(L)\rangle-\langle c(0)-o,T(0)\rangle$.
+- For a regular smooth closed traversal in that ball, position and forward unit tangent agree at the seam, so $\Phi\ge L/R$. This dimension-independent inequality is sharp: a great circle on the boundary sphere has equality. Merely returning to the starting point on an interval does not cancel the endpoint term.
+- Every nonconstant closed polygon in the ball satisfies the strict inequality $L<R\Phi$. For successive forward unit edges $u_i$ from vertices $p_i$, summing edge lengths cyclically gives $L=\sum_i\langle p_i-o,u_{i-1}-u_i\rangle$. At a turn $\theta_i$, the direction jump has norm $2\sin(\theta_i/2)\le\theta_i$, strictly less for $\theta_i>0$; a nonconstant closed chain has at least one such turn.
+- Let $K$ be a compact convex plane region with nonempty interior, whose boundary $b$ is traversed once. For a regular smooth closed plane curve $c$ of positive length contained in $K$, the planar DNA comparison reads $\Phi(c)/L(c)\ge 2\pi/L(b)$: the numerator on the boundary side is the unsigned turn of one circuit, with corners counted for a polygon. The inner curve need not bound a convex region or lie strictly inside $K$.
+
+## Depends on
+
+- [Smooth pieces, cyclic turns and polygonal angles](joints.md)
+- [Length of a differentiable traversal](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+
+## Sources
+
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*, arXiv:2012.11814v7](https://arxiv.org/pdf/2012.11814v7), §3E, Theorem 3.14 and Exercise 3.15, pp. 32–33, 188–189 (the integral estimate in space and its higher-dimensional setting); §4E, pp. 45–46 (Theorems 4.9–4.10). They prove the strict polygon estimate by unfolding triangles. They **state** the comparison for a general convex plane region and refer to proofs by Lagarias–Richardson and Nazarov–Petrov; it is not deduced there from the ball estimate.
