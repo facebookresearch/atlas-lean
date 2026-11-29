@@ -58,7 +58,8 @@ theorem hasLaw_lineage (σ : ℝ) (x₀ : EuclideanSpace ℝ (Fin 2)) {t : ℝ} 
     mul_pow, Real.sq_sqrt ht.le]
 
 /-- The two lineages, driven by the two coordinates of a pair of independent standard Gaussian
-vectors, satisfy the hypotheses of `pairwise_coalescence_planar_diffusion`. -/
+vectors, satisfy the law and independence hypotheses of `pairwise_coalescence_planar_diffusion`
+(its remaining hypothesis, `0 < σ`, is supplied where it is applied). -/
 theorem hypotheses_lineage {σ : ℝ} (x₀ y₀ : EuclideanSpace ℝ (Fin 2)) :
     let P := (stdGaussian (EuclideanSpace ℝ (Fin 2))).prod (stdGaussian (EuclideanSpace ℝ (Fin 2)))
     (∀ t, 0 < t → HasLaw (fun ω => lineage σ x₀ t ω.1) (multivariateGaussian x₀ ((σ ^ 2 * t) • 1))
