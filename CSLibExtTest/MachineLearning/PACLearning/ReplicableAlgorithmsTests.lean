@@ -55,15 +55,26 @@ private theorem fair_prod_mismatch : (fair : Measure Bool).prod fair mismatch = 
   rw [bool_prod_mismatch, fair_singleton, fair_singleton, ← mul_assoc,
     ENNReal.mul_inv_cancel (by norm_num) (by simp), one_mul]
 
+private theorem deterministic_sectR {S T U : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    [MeasurableSpace U] (f : S × T → U) (hf : Measurable f) (s : S) :
+    (Kernel.deterministic f hf).sectR s =
+      Kernel.deterministic (fun t => f (s, t)) (hf.comp measurable_prodMk_left) := by
+  ext t : 1
+  simp only [Kernel.sectR_apply, Kernel.deterministic_apply]
+
 private noncomputable def seedBit : SeededSampleAlgorithm Bool Bool Bool 0 :=
   ⟨fair, Kernel.deterministic Prod.fst measurable_fst⟩
 
+private theorem seedBit_givenSeed (D : ProbabilityMeasure Bool) :
+    seedBit.outputLawGivenSeed D = Kernel.id := by
+  ext ω : 1
+  rw [outputLawGivenSeed_apply, seedBit, (mk_seedLaw_outputKernel _ _).2]
+  simp [deterministic_sectR, Measure.deterministic_comp_eq_map, Kernel.id_apply]
+
 private theorem seedBit_mismatch (D : ProbabilityMeasure Bool) :
     (seedBit.sharedSeedOutputLaw D : Measure (Bool × Bool)) mismatch = 0 := by
-  rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch]
-  simp only [seedBit, mk_seedLaw_outputKernel, Kernel.deterministic_comp_eq_map,
-    ← Kernel.fst_eq, Kernel.fst_prod, Kernel.id_apply, Measure.dirac_prod_dirac]
-  simp [mismatch]
+  rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch, seedBit_givenSeed]
+  simp [mismatch, Kernel.id_apply, Measure.dirac_prod_dirac]
 
 private noncomputable def sampleBit : SeededSampleAlgorithm Bool Bool Bool 1 :=
   ⟨point false, Kernel.deterministic (fun p => p.2 0) ((measurable_pi_apply 0).comp measurable_snd)⟩
@@ -72,14 +83,9 @@ private theorem sampleBit_mismatch (D : ProbabilityMeasure Bool) :
     (sampleBit.sharedSeedOutputLaw D : Measure (Bool × Bool)) mismatch =
       (D : Measure Bool).prod D mismatch := by
   rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch]
-  have hproj : Measurable (Function.eval (0 : Fin 1) : (Fin 1 → Bool) → Bool) :=
-    measurable_pi_apply 0
-  simp only [sampleBit, mk_seedLaw_outputKernel, Kernel.deterministic_comp_eq_map]
-  simp_rw [show (fun p : Bool × (Fin 1 → Bool) => p.2 0) = Function.eval (0 : Fin 1) ∘ Prod.snd
-      from rfl,
-    Kernel.map_comp_right _ measurable_snd hproj, ← Kernel.snd_eq, Kernel.snd_prod,
-    Kernel.map_const _ hproj, (measurePreserving_eval (fun _ : Fin 1 => (D : Measure Bool)) 0).map_eq,
-    Kernel.const_apply]
+  simp only [outputLawGivenSeed_apply, sampleBit, mk_seedLaw_outputKernel, deterministic_sectR,
+    Measure.deterministic_comp_eq_map]
+  simp_rw [(measurePreserving_eval (fun _ : Fin 1 => (D : Measure Bool)) 0).map_eq]
   simp only [lintegral_const, measure_univ, mul_one]
 
 example (D : ProbabilityMeasure Bool) : (sampleBit.outputLaw D : Measure Bool) = D := by
@@ -99,14 +105,12 @@ private noncomputable def gatedBit : SeededSampleAlgorithm Bool Bool Bool 1 :=
   ⟨fair, Kernel.deterministic gatedOutput Measurable.of_discrete⟩
 
 private theorem gated_conditional (ω : Bool) :
-    ((Kernel.deterministic gatedOutput Measurable.of_discrete) ∘ₖ
-        (Kernel.id ×ₖ Kernel.const Bool (Measure.pi fun _ : Fin 1 => (fair : Measure Bool)))) ω =
+    gatedBit.outputLawGivenSeed fair ω =
       if ω then (fair : Measure Bool) else Measure.dirac false := by
-  rw [Kernel.deterministic_comp_eq_map, Kernel.map_apply _ Measurable.of_discrete,
-    Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply, Measure.dirac_prod,
-    Measure.map_map Measurable.of_discrete measurable_prodMk_left]
+  rw [outputLawGivenSeed_apply, gatedBit, (mk_seedLaw_outputKernel _ _).2]
+  rw [deterministic_sectR, Measure.deterministic_comp_eq_map]
   cases ω
-  · simp [Function.comp_def, gatedOutput]
+  · simp [gatedOutput]
   · exact (measurePreserving_eval (fun _ : Fin 1 => (fair : Measure Bool)) 0).map_eq
 
 private theorem half_mul_half : (2 : ℝ≥0∞)⁻¹ * 2⁻¹ = 4⁻¹ := by
@@ -117,7 +121,8 @@ private theorem half_mul_half : (2 : ℝ≥0∞)⁻¹ * 2⁻¹ = 4⁻¹ := by
 -- Half the shared seeds give zero disagreement, and half give two independent fair draws.
 example : (gatedBit.sharedSeedOutputLaw fair : Measure (Bool × Bool)) mismatch = 4⁻¹ := by
   rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch]
-  simp only [gatedBit, mk_seedLaw_outputKernel, gated_conditional, lintegral_fintype, Fintype.sum_bool,
+  simp_rw [gated_conditional]
+  simp only [gatedBit, mk_seedLaw_outputKernel, lintegral_fintype, Fintype.sum_bool,
     Bool.false_eq_true, eq_self, ite_false, ite_true, Measure.dirac_prod_dirac,
     fair_prod_mismatch, fair_singleton]
   have h : Measure.dirac (false, false) mismatch = 0 := by simp [mismatch]
@@ -162,12 +167,16 @@ private noncomputable def privateBit : SeededSampleAlgorithm Bool Bool Bool 0 :=
 example (D : ProbabilityMeasure Bool) :
     (privateBit.sharedSeedOutputLaw D : Measure (Bool × Bool)) mismatch = 2⁻¹ := by
   rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch]
-  simp only [privateBit, mk_seedLaw_outputKernel, Kernel.const_comp', Kernel.const_apply,
-    fair_prod_mismatch, lintegral_const, measure_univ, mul_one]
+  have h (ω : Bool) : (Kernel.const (Bool × (Fin 0 → Bool)) (fair : Measure Bool)).sectR ω =
+      Kernel.const _ (fair : Measure Bool) := by
+    ext S : 1
+    simp only [Kernel.sectR_apply, Kernel.const_apply]
+  simp only [outputLawGivenSeed_apply, privateBit, mk_seedLaw_outputKernel,
+    h, Measure.const_comp, measure_univ, one_smul, fair_prod_mismatch, lintegral_const, mul_one]
 
 example (D : ProbabilityMeasure Bool) : (seedBit.outputLaw D : Measure Bool) = fair := by
-  rw [coe_outputLaw]
-  simp [seedBit, mk_seedLaw_outputKernel, Measure.deterministic_comp_eq_map]
+  rw [coe_outputLaw_eq_comp_outputLawGivenSeed, seedBit_givenSeed, Measure.id_comp]
+  simp only [seedBit, mk_seedLaw_outputKernel]
 
 -- Strong replicability, including the empty-sample case, and its use by a client.
 private theorem seedBit_strong : seedBit.IsReplicable Set.univ 0 := by

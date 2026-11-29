@@ -55,23 +55,40 @@ attribute [instance] isMarkovKernel
 
 variable {X Ω Y : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [MeasurableSpace Y] {m : ℕ}
 
-/-- **Algorithm constructor projections.** Constructing a sample algorithm from a seed law `π`
-and a Markov kernel `κ` makes its seed law `π` and its output kernel `κ`. -/
+/- Constructor equations for clients that do not reduce the model's projections. -/
 theorem mk_seedLaw_outputKernel (π : ProbabilityMeasure Ω) (κ : Kernel (Ω × (Fin m → X)) Y)
     [IsMarkovKernel κ] :
     (SeededSampleAlgorithm.mk π κ).seedLaw = π ∧
       (SeededSampleAlgorithm.mk π κ).outputKernel = κ :=
   ⟨rfl, rfl⟩
 
-/- Average out the `m` i.i.d. samples, holding the seed fixed. -/
-private noncomputable def outputGivenSeed (A : SeededSampleAlgorithm X Ω Y m)
+/-- **Output law given a seed.** For each fixed seed, draw an `m`-sample i.i.d. from `D`
+and then draw from `A.outputKernel` at that seed and sample. The resulting output laws
+form a Markov kernel from the seed space to the output space. -/
+noncomputable def outputLawGivenSeed (A : SeededSampleAlgorithm X Ω Y m)
     (D : ProbabilityMeasure X) : Kernel Ω Y :=
   A.outputKernel ∘ₖ (Kernel.id ×ₖ Kernel.const Ω (Measure.pi fun _ : Fin m => (D : Measure X)))
 
-private instance (A : SeededSampleAlgorithm X Ω Y m) (D : ProbabilityMeasure X) :
-    IsMarkovKernel (A.outputGivenSeed D) := by
-  unfold outputGivenSeed
+/-- **Normalization of the per-seed output law.** The conditional kernel gives a probability
+measure on outputs at every seed. -/
+instance isMarkovKernel_outputLawGivenSeed (A : SeededSampleAlgorithm X Ω Y m)
+    (D : ProbabilityMeasure X) : IsMarkovKernel (A.outputLawGivenSeed D) := by
+  unfold outputLawGivenSeed
   infer_instance
+
+/-- **Evaluation at a fixed seed.** Restrict the output kernel to seed `ω` and apply it to the
+law of `m` independent samples from `D`. -/
+theorem outputLawGivenSeed_apply (A : SeededSampleAlgorithm X Ω Y m) (D : ProbabilityMeasure X)
+    (ω : Ω) :
+    A.outputLawGivenSeed D ω =
+      A.outputKernel.sectR ω ∘ₘ Measure.pi (fun _ : Fin m => (D : Measure X)) := by
+  rw [outputLawGivenSeed, Kernel.comp_apply, Kernel.prod_apply, Kernel.id_apply,
+    Kernel.const_apply, Measure.dirac_prod]
+  ext s hs
+  rw [Measure.bind_apply hs (Kernel.measurable _).aemeasurable,
+    Measure.bind_apply hs (Kernel.measurable _).aemeasurable,
+    lintegral_map (Kernel.measurable_coe _ hs) measurable_prodMk_left]
+  simp only [Kernel.sectR_apply]
 
 /-- **Single-run output law.** Draw a seed from `A.seedLaw` and, independently, `m` i.i.d.
 examples from `D`, then draw from `A.outputKernel` at that seed and sample. -/
@@ -89,12 +106,21 @@ theorem coe_outputLaw (A : SeededSampleAlgorithm X Ω Y m) (D : ProbabilityMeasu
   unfold outputLaw
   rfl
 
+/-- **Averaging the per-seed output law.** Applying the conditional output kernel to the
+seed law gives the same output distribution as a single run. -/
+theorem coe_outputLaw_eq_comp_outputLawGivenSeed (A : SeededSampleAlgorithm X Ω Y m)
+    (D : ProbabilityMeasure X) :
+    (A.outputLaw D : Measure Y) = A.outputLawGivenSeed D ∘ₘ (A.seedLaw : Measure Ω) := by
+  rw [coe_outputLaw, outputLawGivenSeed, ← Measure.comp_assoc,
+    ← Measure.compProd_eq_comp_prod, Measure.compProd_const]
+
 /-- **Shared-seed output pair law.** Draw one seed from `A.seedLaw`. Given that seed, draw two
 independent `m`-samples from `D` and, given the seed and samples, draw independently from the two
 output laws of `A`. This gives a probability measure on the ordered pair of outputs. -/
 noncomputable def sharedSeedOutputLaw (A : SeededSampleAlgorithm X Ω Y m)
     (D : ProbabilityMeasure X) : ProbabilityMeasure (Y × Y) :=
-  ((A.outputGivenSeed D ×ₖ A.outputGivenSeed D) ∘ₘ (A.seedLaw : Measure Ω)).toProbabilityMeasure
+  ((A.outputLawGivenSeed D ×ₖ A.outputLawGivenSeed D) ∘ₘ
+    (A.seedLaw : Measure Ω)).toProbabilityMeasure
 
 /-- **Shared-seed event probabilities.** The probability of a measurable set `s` of output pairs
 is the seed average of its probability under two independent draws from the conditional output
@@ -102,13 +128,10 @@ law, which itself averages over the i.i.d. sample. -/
 theorem sharedSeedOutputLaw_apply (A : SeededSampleAlgorithm X Ω Y m) (D : ProbabilityMeasure X)
     {s : Set (Y × Y)} (hs : MeasurableSet s) :
     (A.sharedSeedOutputLaw D : Measure (Y × Y)) s = ∫⁻ ω,
-      (let κ := A.outputKernel ∘ₖ
-        (Kernel.id ×ₖ Kernel.const Ω (Measure.pi fun _ : Fin m => (D : Measure X)))
-       (κ ω).prod (κ ω) s) ∂(A.seedLaw : Measure Ω) := by
-  change ((A.outputGivenSeed D ×ₖ A.outputGivenSeed D) ∘ₘ (A.seedLaw : Measure Ω)) s = _
+      ((A.outputLawGivenSeed D ω).prod (A.outputLawGivenSeed D ω)) s ∂(A.seedLaw : Measure Ω) := by
+  change ((A.outputLawGivenSeed D ×ₖ A.outputLawGivenSeed D) ∘ₘ (A.seedLaw : Measure Ω)) s = _
   rw [Measure.bind_apply hs (Kernel.measurable _).aemeasurable]
   simp_rw [Kernel.prod_apply]
-  rfl
 
 /-- **Accuracy over a distribution family.** For every `D ∈ 𝒟`, `good D` must be measurable
 and the probability that a single run outputs outside `good D` must be at most `β : ℝ≥0∞`.
