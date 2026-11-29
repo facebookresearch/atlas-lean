@@ -33,12 +33,15 @@ structure Sample where
   time : ℝ
   frequency : ℝ
 
-/-- First adjacent pair in the supplied sampling order satisfying the two detection thresholds.
-The first frequency need not be below `1/10`; this is not a threshold-crossing rule. -/
+/-- First adjacent pair in the supplied sampling order whose left frequency is positive and
+whose right frequency is strictly above `1/10`. The left frequency need not be below `1/10`;
+this is not a threshold-crossing rule. -/
 noncomputable def firstDetectedPair (xs : List Sample) : Option (Sample × Sample) :=
   (xs.zip xs.tail).find? (fun (a, b) => decide (0 < a.frequency ∧ 1 / 10 < b.frequency))
 
-/-- A pair is returned exactly when it passes the thresholds and all earlier adjacent pairs fail. -/
+/-- The result is `some (a, b)` exactly when `(a, b)` has a consecutive occurrence in `xs`
+with `0 < a.frequency` and `1/10 < b.frequency`, and every adjacent pair before that
+occurrence fails at least one of these two inequalities. -/
 theorem firstDetectedPair_eq_some_iff (xs : List Sample) (a b : Sample) :
     firstDetectedPair xs = some (a, b) ↔ (0 < a.frequency ∧ 1 / 10 < b.frequency) ∧
       ∃ pre post, xs.zip xs.tail = pre ++ (a, b) :: post ∧
@@ -58,8 +61,9 @@ it; if its slope is undefined, do not silently substitute a later pair. -/
 noncomputable def estimate (xs : List Sample) : Option ℝ :=
   (firstDetectedPair xs).bind fun (a, b) => pairSlope a b
 
-/-- A finite estimate requires a threshold-selected pair with increasing times and both
-frequencies in `(0,1)`. A valid pair with unchanged frequency gives `some 0`, not `none`. -/
+/-- The estimate is `none` exactly when no pair is selected, or the selected pair fails to
+have increasing times and both frequencies in `(0,1)`. This characterizes absence of an
+estimate, not the real value of a defined estimate. -/
 theorem estimate_eq_none_iff (xs : List Sample) : estimate xs = none ↔
     ∀ a b, firstDetectedPair xs = some (a, b) →
       ¬ (a.time < b.time ∧ a.frequency ∈ Set.Ioo 0 1 ∧ b.frequency ∈ Set.Ioo 0 1) := by
@@ -80,9 +84,10 @@ private theorem logistic_interior {x : ℝ} (hx : x ∈ Set.Ioo 0 1) (s t : ℝ)
   · rw [div_lt_one hd]
     linarith [hx.2]
 
-/-- With a unit-capacity logistic trajectory and an interior starting frequency, two samples
-at increasing times recover its signed rate exactly. The rate is the fitness contrast against
-the noncarriers, not an assumed constant excess over the instantaneous population mean. -/
+/-- For a unit-capacity logistic curve with initial frequency `0 < x < 1`, samples at
+strictly increasing times recover its signed parameter `s`. Identifying that parameter with
+a carrier-minus-noncarrier fitness contrast requires the dynamical hypotheses of
+`pairSlope_of_fitness_contrast`; this theorem contains no fitness functions. -/
 theorem pairSlope_logistic {x t₁ t₂ : ℝ} (hx : x ∈ Set.Ioo 0 1) (ht : t₁ < t₂) (s : ℝ) :
     pairSlope ⟨t₁, logistic s 1 x t₁⟩ ⟨t₂, logistic s 1 x t₂⟩ = some s := by
   simp only [pairSlope, ht, logistic_interior hx, and_self, ↓reduceIte, Option.some.injEq,
@@ -90,9 +95,9 @@ theorem pairSlope_logistic {x t₁ t₂ : ℝ} (hx : x ∈ Set.Ioo 0 1) (ht : t�
   apply (div_eq_iff (sub_ne_zero.mpr ht.ne')).mpr
   ring
 
-/-- On a chronologically ordered series sampled from one logistic trajectory, the operational
-estimator returns the model rate precisely when a threshold pair is found (and `none` when
-there is no such pair). Sampling intervals need not be equal. -/
+/-- For samples at strictly increasing times on one unit-capacity logistic curve with
+initial frequency `0 < x < 1`, the estimator returns `some s` if a threshold pair is found
+and `none` otherwise. Sampling intervals need not be equal. -/
 theorem estimate_logistic {xs : List Sample} {x : ℝ} (hx : x ∈ Set.Ioo 0 1) (s : ℝ)
     (horder : xs.Pairwise (fun a b => a.time < b.time))
     (hdata : ∀ a ∈ xs, a.frequency = logistic s 1 x a.time) :
@@ -120,10 +125,11 @@ theorem estimate_logistic {xs : List Sample} {x : ℝ} (hx : x ∈ Set.Ioo 0 1) 
     rw [← hdata a ha, ← hdata b (List.mem_of_mem_tail hb)] at he
     simpa [estimate, h] using he
 
-/-- Local recovery without assuming a closed-form trajectory. On the sampling interval let
-`c` and `r` be the carrier and noncarrier Malthusian rates. The replicator equation uses
-`c - (f*c + (1-f)*r)`, the excess over the instantaneous mean. When `c-r` is constant,
-the log-odds slope recovers that contrast, even if both rates vary with time. -/
+/-- Let `t₁ < t₂`, with `f` continuous and strictly between zero and one on the closed
+interval `[t₁,t₂]`. At each interior time, suppose `f` has derivative
+`f * (c - (f*c + (1-f)*r))` and `c-r = s`, where `c` and `r` are carrier and noncarrier
+Malthusian rates. Then the endpoint log-odds slope is `some s`, even if both rates vary
+with time. No closed-form trajectory is assumed. -/
 theorem pairSlope_of_fitness_contrast {f c r : ℝ → ℝ} {s t₁ t₂ : ℝ} (ht : t₁ < t₂)
     (hc : ContinuousOn f (Set.Icc t₁ t₂))
     (hf : ∀ t ∈ Set.Icc t₁ t₂, f t ∈ Set.Ioo 0 1)
