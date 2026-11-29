@@ -112,13 +112,14 @@ noncomputable def comparabilityGraphDimensionRecognitionDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ ComparabilityGraphDimensionRecognitionFeasible d i)
   | none => false
 
-/-- **RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
+/-- **RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d belongs to NP for every
+fixed d ≥ 3.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
 public theorem_wanted comparabilityGraphDimensionRecognition_mem_NP (d : ℕ) (_hd : 3 ≤ d) :
     comparabilityGraphDimensionRecognitionDec d ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS.** The reduction is
-polynomial-time and preserves the decision on every bit string.
+/-- **SAT reduces to RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d, for every
+fixed d ≥ 3.** The reduction is polynomial-time and preserves the decision on every bit string.
 
 For the underlying NP-hardness result: Yannakakis (1982); Trotter, Moore and Sumner (1976); ISGCI
 gc_907. -/

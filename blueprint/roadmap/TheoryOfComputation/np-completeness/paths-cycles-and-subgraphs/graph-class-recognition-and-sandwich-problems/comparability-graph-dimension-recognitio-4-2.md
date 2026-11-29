@@ -1,4 +1,4 @@
-# RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS belongs to NP
+# RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d belongs to NP for every fixed d ≥ 3
 
-A yes-instance
-has a polynomially bounded certificate checkable in polynomial time.
+A yes-instance has a polynomially bounded certificate checkable in polynomial
+time.

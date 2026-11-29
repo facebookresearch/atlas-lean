@@ -88,8 +88,11 @@ noncomputable def kRelevancyDec :
   | some i => decide (WellFormed i ∧ KRelevancyFeasible i)
   | none => false
 
-/-- **K-RELEVANCY belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
+/-- **K-RELEVANCY belongs to NP.** A certificate is the chosen set $S$ of at most $K$
+constraints together with, for each constraint $(x, b)$ of $X$, nonnegative Farkas multipliers
+$\lambda$ over $S$ with $\sum_k \lambda_k x_k = x$ and $\sum_k \lambda_k b_k \le b$, or a single
+multiplier vector showing that $S$ has no rational solution. The multipliers can be taken basic,
+so Cramer's rule bounds their size polynomially. -/
 public theorem_wanted kRelevancy_mem_NP :
     kRelevancyDec ∈ Cslib.Complexity.NP
 
