@@ -163,7 +163,7 @@ private theorem at_target_sums (σ : (twoState false 3).Scheduler) :
       rw [eq_atTarget p, atTarget.reward_eq_sum_of_step_rewards _ false
         (r := fun _ => 0) (fun i => Fin.elim0 i), Finset.sum_const_zero, mul_zero]
 
--- Compute the hit probability and the weighted reward without the expectation definition.
+-- Compute the first-hit weight sum and the weighted reward without the expectation definition.
 private theorem immediate_sums (σ : (twoState false 3).Scheduler) :
     (∑' p : FirstHitPath false target, p.weight (twoState false 3) σ) = 1 ∧
       (∑' p : FirstHitPath false target, p.weight (twoState false 3) σ *
