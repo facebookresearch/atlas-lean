@@ -96,13 +96,8 @@ theorem euler_splitEndpoints {S : ShortComplex (ModuleCat.{u} R)} (s : S.Splitti
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j hj
-  let F := (Tor (ModuleCat.{u} R) j).flip.obj N
-  let : F.Additive := by
-    constructor
-    intro X Y f g
-    change ((Tor (ModuleCat.{u} R) j).map (f + g)).app N =
-      ((Tor (ModuleCat.{u} R) j).map f).app N + ((Tor (ModuleCat.{u} R) j).map g).app N
-    exact congrArg (fun α => α.app N) ((Tor (ModuleCat.{u} R) j).map_add f g)
+  let F := Tor (ModuleCat.{u} R) j ⋙
+    (evaluation (ModuleCat.{u} R) (ModuleCat.{u} R)).obj N
   let T := S.map F
   have hs : T.ShortExact := (s.map F).shortExact
   have hl : Module.length R T.X₂ = Module.length R T.X₁ + Module.length R T.X₃ :=
@@ -117,6 +112,9 @@ theorem euler_splitEndpoints {S : ShortComplex (ModuleCat.{u} R)} (s : S.Splitti
   have hnat := (congrArg ENat.toNat hl).trans (ENat.toNat_add h₁ h₃)
   have hi : ((Module.length R T.X₂).toNat : ℤ) =
       (Module.length R T.X₁).toNat + (Module.length R T.X₃).toNat := by exact_mod_cast hnat
+  change (-1 : ℤ) ^ j * ((Module.length R T.X₂).toNat : ℤ) =
+    (-1 : ℤ) ^ j * ((Module.length R T.X₁).toNat : ℤ) +
+      (-1 : ℤ) ^ j * ((Module.length R T.X₃).toNat : ℤ)
   rw [hi, mul_add]
 
 end CategoryTheory.FiniteTorData
