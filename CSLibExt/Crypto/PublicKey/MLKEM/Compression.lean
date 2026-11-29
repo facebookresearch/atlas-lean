@@ -10,15 +10,17 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.AdjoinRoot
 
 /-!
 # Coefficient compression in ML-KEM
 
-`coefficientCompression q d` gives the two scalar maps. For a canonical coefficient vector
-`a : Fin n → ZMod q` of an element of `R_q = ℤ_q[X]/(X^n + 1)` with `n ≥ 1`, compression is
-`(coefficientCompression q d).1 ∘ a`. For an already compressed vector `b`, decompression is
-`(coefficientCompression q d).2 ∘ b`. Composition applies the respective map at each coefficient
-index, without using quotient multiplication or treating either map as a ring homomorphism.
+`coefficientCompression q d` gives the two scalar maps. For `n > 0`, the ring
+`R_q = ℤ_q[X]/(X^n + 1)` is represented by `AdjoinRoot (X^n + 1)`.
+`compressPolynomial` takes the coefficients of the canonical remainder modulo `X^n + 1` in
+ascending degree order and compresses each one. `decompressPolynomial` decodes each entry of
+the compressed vector and constructs the quotient class with those coefficients. Neither map
+is defined as a ring homomorphism.
 
 FIPS 203 fixes `q = 3329`, `n = 256` and uses `d < 12`. The roadmap uses odd `q` and `2^d < q`;
 the scalar maps themselves are defined for every nonzero `q` and natural `d`, including `d = 0`.
@@ -29,7 +31,8 @@ for odd `q`. Round-trip and error bounds are not part of this module.
 
 * National Institute of Standards and Technology, *Module-Lattice-Based Key-Encapsulation
   Mechanism Standard*, FIPS 203 (2024), [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203),
-  §2.3 (ties), §2.4.8, Eq. (2.15) (entrywise lifting), and §4.2.1, Eqs. (4.7)–(4.8).
+  §2.3 (ties), §2.4.4, Eqs. (2.4)–(2.5) (polynomial representatives), §2.4.8, Eq. (2.15)
+  (entrywise lifting), and §4.2.1, Eqs. (4.7)–(4.8).
 * Roberto Avanzi, Joppe Bos, Léo Ducas, Eike Kiltz, Tancrède Lepoint, Vadim Lyubashevsky,
   John M. Schanck, Peter Schwabe, Gregor Seiler, and Damien Stehlé, *CRYSTALS-Kyber:
   Algorithm Specifications And Supporting Documentation* (version 3.02, August 4, 2021),
@@ -81,5 +84,53 @@ lemma decompress_one_bit (q : ℕ) [NeZero q] :
     rw [round_eq_div, mul_comm (2 : ℚ), div_mul_cancel₀ _ (by decide), Int.floor_natCast]
     have h : ((q : ℤ) + 1) / 2 = (((q + 1) / 2 : ℕ) : ℤ) := by omega
     rw [h, Int.cast_natCast]
+
+open Polynomial
+open scoped BigOperators
+
+private theorem negacyclic_monic {q n : ℕ} (hn : 0 < n) :
+    (X ^ n + 1 : (ZMod q)[X]).Monic := by
+  simpa only [C_1] using monic_X_pow_add_C (1 : ZMod q) hn.ne'
+
+/-- **ML-KEM compression of a polynomial class.** For nonzero `q`, `n > 0` and natural width
+`d`, take the canonical remainder of the input class modulo `X^n + 1` and compress its
+coefficients at indices `0, …, n - 1`. The output is a length-`n` vector of residues modulo
+`2^d`. See FIPS 203, §2.4.4, Eqs. (2.4)–(2.5), and §2.4.8, Eq. (2.15), at `n = 256`. -/
+noncomputable def compressPolynomial {q n : ℕ} [NeZero q] (d : ℕ) (hn : 0 < n)
+    (f : AdjoinRoot (X ^ n + 1 : (ZMod q)[X])) : Fin n → ZMod (2 ^ d) :=
+  fun i ↦ (coefficientCompression q d).1
+    ((AdjoinRoot.modByMonicHom (negacyclic_monic hn) f).coeff i)
+
+/-- **ML-KEM decompression of a coefficient vector.** For nonzero `q` and natural width `d`,
+decode each entry of the length-`n` vector of residues modulo `2^d`. Return the class modulo
+`X^n + 1` of the polynomial with these coefficients in ascending degree order. At `n = 0` the
+sum is empty and the result is the zero class. See FIPS 203, §2.4.4 and §4.2.1, Eq. (4.8). -/
+noncomputable def decompressPolynomial {q n : ℕ} [NeZero q] (d : ℕ) (a : Fin n → ZMod (2 ^ d)) :
+    AdjoinRoot (X ^ n + 1 : (ZMod q)[X]) :=
+  AdjoinRoot.mk _ (∑ i : Fin n, monomial i ((coefficientCompression q d).2 (a i)))
+
+/-- **Compression from a polynomial representative.** For nonzero `q`, `n > 0`, and natural
+width `d`, compressing the class of any representative `f` at index `i : Fin n` compresses
+the `i`-th coefficient of `f %ₘ (X^n + 1)`, even when `f` has degree at least `n`. -/
+lemma compressPolynomial_mk_apply {q n : ℕ} [NeZero q] (d : ℕ) (hn : 0 < n)
+    (f : (ZMod q)[X]) (i : Fin n) :
+    compressPolynomial d hn (AdjoinRoot.mk _ f) i =
+      (coefficientCompression q d).1 ((f %ₘ (X ^ n + 1)).coeff i) := by
+  simp only [compressPolynomial, AdjoinRoot.modByMonicHom_mk]
+
+/-- **Canonical polynomial after decompression.** For nonzero `q`, `n > 0`, and natural width
+`d`, the canonical remainder of the decompressed class is the polynomial whose coefficient at
+`i : Fin n` is the scalar decompression of `a i`, and whose higher coefficients vanish. -/
+lemma modByMonicHom_decompressPolynomial {q n : ℕ} [NeZero q] (d : ℕ) (hn : 0 < n)
+    (hg : (X ^ n + 1 : (ZMod q)[X]).Monic) (a : Fin n → ZMod (2 ^ d)) :
+    AdjoinRoot.modByMonicHom hg (decompressPolynomial d a) =
+      ∑ i : Fin n, monomial i ((coefficientCompression q d).2 (a i)) := by
+  nontriviality ZMod q
+  rw [decompressPolynomial, AdjoinRoot.modByMonicHom_mk, (modByMonic_eq_self_iff hg).mpr]
+  have hdeg : (X ^ n + 1 : (ZMod q)[X]).degree = n := by
+    simpa only [C_1] using degree_X_pow_add_C hn (1 : ZMod q)
+  rw [hdeg]
+  simpa only [C_mul_X_pow_eq_monomial] using
+    degree_sum_fin_lt (fun i : Fin n ↦ (coefficientCompression q d).2 (a i))
 
 end Cslib.Crypto.PublicKey.MLKEM
