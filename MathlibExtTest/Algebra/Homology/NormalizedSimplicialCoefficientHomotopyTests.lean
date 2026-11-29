@@ -171,18 +171,25 @@ private lemma unit_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
 private lemma edge_inclusion (M : ModuleCat.{v} ℤ) (m : M) :
     (inclusion (TY M) 1).hom (edge M m) =
       m ⊗ₜ[ℤ] rawEdge - m ⊗ₜ[ℤ] rawDegenerate := by
-  have h := congrArg (fun f => f.hom (m ⊗ₜ[ℤ] rawEdge)) (projection_one (TY M))
-  change (inclusion (TY M) 1).hom (edge M m) =
-    m ⊗ₜ[ℤ] rawEdge - ((TY M).δ (1 : Fin 2) ≫ (TY M).σ (0 : Fin 1)).hom
-      (m ⊗ₜ[ℤ] rawEdge) at h
-  have ht : ((TY M).δ (1 : Fin 2) ≫ (TY M).σ (0 : Fin 1)).hom
-      (m ⊗ₜ[ℤ] rawEdge) = m ⊗ₜ[ℤ] rawDegenerate := by
+  let a : (TY M).obj (op ⦋1⦌) := m ⊗ₜ[ℤ] rawEdge
+  let b : (TY M).obj (op ⦋1⦌) := m ⊗ₜ[ℤ] rawDegenerate
+  let t : (TY M).obj (op ⦋1⦌) ⟶ (TY M).obj (op ⦋1⦌) :=
+    (TY M).δ (1 : Fin 2) ≫ (TY M).σ (0 : Fin 1)
+  have h : (inclusion (TY M) 1).hom (edge M m) =
+      (𝟙 ((TY M).obj (op ⦋1⦌)) - t).hom a :=
+    congrArg (fun f => f.hom a) (projection_one (TY M))
+  have ht : t.hom a = b := by
     change (ModuleCat.tensorHomAt ℤ (𝟙 M) (Y.σ (0 : Fin 1))).hom
       ((ModuleCat.tensorHomAt ℤ (𝟙 M) (Y.δ (1 : Fin 2))).hom
         (m ⊗ₜ[ℤ] rawEdge)) = _
     rw [ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply, edge_face_one,
       ModuleCat.tensorHomAt_tmul, ModuleCat.id_apply]
-  exact h.trans (congrArg (fun z => m ⊗ₜ[ℤ] rawEdge - z) ht)
+  have hs := congrArg (fun u => u a)
+    (ModuleCat.hom_sub (𝟙 ((TY M).obj (op ⦋1⦌))) t)
+  have hp := LinearMap.sub_apply (𝟙 ((TY M).obj (op ⦋1⦌))).hom t.hom a
+  have hi : (𝟙 ((TY M).obj (op ⦋1⦌))).hom a = a := ModuleCat.id_apply _ a
+  exact h.trans (hs.trans (hp.trans
+    (congrArg₂ (fun x y : (TY M).obj (op ⦋1⦌) => x - y) hi ht)))
 
 private lemma normalized_at_projection
     {W V : SimplicialObject (ModuleCat.{v} ℤ)} {f g : W ⟶ V}
@@ -194,7 +201,7 @@ private lemma normalized_at_projection
       J.toChainHomotopy.hom 0 1) = -J.h (0 : Fin 1) := by
     dsimp only [SimplicialObject.Homotopy.toChainHomotopy]
     exact (SimplicialObject.Homotopy.ToChainHomotopy.hom_eq J 0).trans
-      (by simp only [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_zsmul])
+      (by simp only [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_smul])
   have hi : (inclusion W 0).hom ((projection W 0).hom a) = a :=
     congrArg (fun z => z.hom a) (projection_zero W)
   have hh := congrArg (fun z => z.hom ((projection W 0).hom a))
@@ -250,26 +257,51 @@ private def readMoore : (moore (TY Z)).X 1 →ₗ[ℤ] ℤ :=
   readRaw.comp (inclusion (TY Z) 1).hom
 
 private lemma edge_value : readMoore (edge Z 1) = 1 := by
+  let a : (TY Z).obj (op ⦋1⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawEdge
+  let b : (TY Z).obj (op ⦋1⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawDegenerate
+  have ha : readRaw a = 1 := by
+    change edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawEdge)) = _
+    rw [TensorProduct.lid_tmul, one_smul]
+    exact coordinate_edge
+  have hb : readRaw b = 0 := by
+    change edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawDegenerate)) = _
+    rw [TensorProduct.lid_tmul, one_smul]
+    exact coordinate_degenerate
   change readRaw ((inclusion (TY Z) 1).hom (edge Z 1)) = _
-  rw [edge_inclusion, map_sub]
-  change edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawEdge)) -
-    edgeCoordinate.hom ((TensorProduct.lid ℤ _) (1 ⊗ₜ[ℤ] rawDegenerate)) = _
-  rw [TensorProduct.lid_tmul, TensorProduct.lid_tmul, one_smul, one_smul,
-    coordinate_edge, coordinate_degenerate, sub_zero]
+  exact (congrArg readRaw (edge_inclusion Z 1)).trans
+    ((readRaw.map_sub a b).trans
+      ((congrArg₂ (fun x y : ℤ => x - y) ha hb).trans (sub_zero _)))
 
 example : ((moore (TY Z)).d 1 0).hom (edge Z 1) =
     vertex Z 1 rawLast - vertex Z 1 rawFirst := by
   have hd : ((alternatingFaceMapComplex C).obj (TY Z)).d 1 0 =
       (TY Z).δ (0 : Fin 2) - (TY Z).δ (1 : Fin 2) := by
-    rw [AlternatingFaceMapComplex.obj_d_eq, Fin.sum_univ_two]
-    norm_num
+    have h := AlternatingFaceMapComplex.obj_d_eq (TY Z) 0
+    exact h.trans (by
+      simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
+        one_smul, neg_one_smul, sub_eq_add_neg])
   have hv : (((alternatingFaceMapComplex C).obj (TY Z)).d 1 0).hom
       ((1 : ℤ) ⊗ₜ[ℤ] rawEdge) = 1 ⊗ₜ[ℤ] rawLast - 1 ⊗ₜ[ℤ] rawFirst := by
-    rw [hd, ModuleCat.hom_sub, LinearMap.sub_apply]
-    change (ModuleCat.tensorHomAt ℤ (𝟙 Z) (Y.δ (0 : Fin 2))).hom (1 ⊗ₜ[ℤ] rawEdge) -
-      (ModuleCat.tensorHomAt ℤ (𝟙 Z) (Y.δ (1 : Fin 2))).hom (1 ⊗ₜ[ℤ] rawEdge) = _
-    rw [ModuleCat.tensorHomAt_tmul, ModuleCat.tensorHomAt_tmul,
-      ModuleCat.id_apply, edge_face_zero, edge_face_one]
+    let a : (TY Z).obj (op ⦋1⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawEdge
+    let b : (TY Z).obj (op ⦋0⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawLast
+    let c : (TY Z).obj (op ⦋0⦌) := (1 : ℤ) ⊗ₜ[ℤ] rawFirst
+    let d₀ : (TY Z).obj (op ⦋1⦌) ⟶ (TY Z).obj (op ⦋0⦌) := (TY Z).δ (0 : Fin 2)
+    let d₁ : (TY Z).obj (op ⦋1⦌) ⟶ (TY Z).obj (op ⦋0⦌) := (TY Z).δ (1 : Fin 2)
+    have h₀ : d₀.hom a = b := by
+      have h := ModuleCat.tensorHomAt_tmul (R := ℤ) (𝟙 Z) (Y.δ (0 : Fin 2))
+        (1 : ℤ) rawEdge
+      exact h.trans (congrArg₂ (fun m : Z => fun x : Y.obj (op ⦋0⦌) => m ⊗ₜ[ℤ] x)
+        (ModuleCat.id_apply Z 1) edge_face_zero)
+    have h₁ : d₁.hom a = c := by
+      have h := ModuleCat.tensorHomAt_tmul (R := ℤ) (𝟙 Z) (Y.δ (1 : Fin 2))
+        (1 : ℤ) rawEdge
+      exact h.trans (congrArg₂ (fun m : Z => fun x : Y.obj (op ⦋0⦌) => m ⊗ₜ[ℤ] x)
+        (ModuleCat.id_apply Z 1) edge_face_one)
+    have hm := congrArg (fun f => f.hom a) hd
+    have hs := congrArg (fun u => u a) (ModuleCat.hom_sub d₀ d₁)
+    have hp := LinearMap.sub_apply d₀.hom d₁.hom a
+    exact hm.trans (hs.trans (hp.trans
+      (congrArg₂ (fun x y : (TY Z).obj (op ⦋0⦌) => x - y) h₀ h₁)))
   have hc := congrArg (fun f => f.hom ((1 : ℤ) ⊗ₜ[ℤ] rawEdge))
     ((DoldKan.PInftyToNormalizedMooreComplex (TY Z)).comm 1 0)
   change ((moore (TY Z)).d 1 0).hom (edge Z 1) =
