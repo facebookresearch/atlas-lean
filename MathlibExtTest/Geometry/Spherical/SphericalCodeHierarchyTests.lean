@@ -154,3 +154,38 @@ example : interlacedRate (1 : ℕ) (1 / 2) ≤ 3 * Real.logb 2 3 - 4 :=
 example : interlacedRate ⊤ 0 = 0 := by
   have h := isGLB_interlacedRate_top (s := 0) (by norm_num)
   exact le_antisymm (h.1 zero_mem_closed) (h.2 (zero_mem_lowerBounds_closedObjectives 0))
+
+-- At the level-zero cutoff for $x=1$, strict feasibility forces $x>1$:
+-- squaring the cross-multiplied constraint gives $x(1+x)>2$.
+-- Hence $\log_2(1+x)\ge 1$, and the other term in the entropy is nonnegative.
+example : 1 ≤ interlacedRate (0 : ℕ) (2 * Real.sqrt 2 / 3) := by
+  have hsqrt : Real.sqrt 2 < 3 / 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  have hs : 2 * Real.sqrt 2 / 3 < 1 := by linarith
+  apply (isGLB_interlacedRate_of_nat 0 hs).2
+  intro z hz
+  obtain ⟨a, b, hi, hcut, hphi⟩ := mem_levelObjectives_iff.mp hz
+  rw [spectral_zero] at hcut
+  rw [entropy_zero] at hphi
+  let x := a 0
+  change 2 * Real.sqrt 2 / 3 < 2 * Real.sqrt (x * (1 + x)) / (1 + 2 * x) at hcut
+  change z = (1 + x) * Real.logb 2 (1 + x) - x * Real.logb 2 x at hphi
+  have hx₀ : 0 ≤ x := hi.nonneg 0
+  have hcross : Real.sqrt 2 * (1 + 2 * x) < 3 * Real.sqrt (x * (1 + x)) := by
+    have h := (div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 3) (by positivity)).mp hcut
+    nlinarith only [h]
+  have hsq := (sq_lt_sq₀ (by positivity) (by positivity)).2 hcross
+  rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
+    Real.sq_sqrt (by positivity : 0 ≤ x * (1 + x))] at hsq
+  have hx : 1 < x := by
+    by_contra! hle
+    have hq : x * (1 + x) ≤ 2 := calc
+      _ ≤ 1 * (1 + 1) := mul_le_mul hle (by linarith) (by positivity) zero_le_one
+      _ = 2 := by norm_num
+    nlinarith only [hsq, hq]
+  have hlog : 1 ≤ Real.logb 2 (1 + x) := calc
+    1 = Real.logb 2 2 := (Real.logb_self_eq_one (by norm_num)).symm
+    _ ≤ Real.logb 2 (1 + x) :=
+      Real.logb_le_logb_of_le (by norm_num) (by norm_num) (by linarith)
+  have hdiff : 0 ≤ Real.logb 2 (1 + x) - Real.logb 2 x :=
+    sub_nonneg.mpr (Real.logb_le_logb_of_le (by norm_num) (by positivity) (by linarith))
+  nlinarith only [hphi, hlog, mul_nonneg hx₀ hdiff]
