@@ -1,5 +1,7 @@
 # Curvature of hypersurfaces
 
+A regular level gives curvature in terms of a defining function. The following topics compare that calculation with the derivative of a chosen unit normal and follow its consequences for curves, nearby sheets and surface coordinates.
+
 - [Local defining function](is-local-defining-function.md)
 - [A point with a local defining function lies in the set](mem.md)
 - [Second fundamental form of a level set](level-set-second-fundamental-form.md)
@@ -10,3 +12,4 @@
 - [Reversing the normal negates the mean curvature](level-set-mean-curvature-neg.md)
 - [Mean curvature of the unit sphere](level-set-mean-curvature-sphere.md)
 - [Hyperplanes have zero mean curvature](level-set-mean-curvature-affine.md)
+- [How a changing tangent space determines the shape operator](normal-derivative.md)
