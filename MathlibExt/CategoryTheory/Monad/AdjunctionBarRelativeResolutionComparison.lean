@@ -118,9 +118,10 @@ theorem freeBarResolutionComparison_augmentation (adj : F ⊣ U) (M Y : D) (P : 
     (fun _ => inferInstance) f
 
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
-`F : C → D` be left adjoint to additive `U : D → C`. For a contractingly `U`-split
-augmentation `β : P → Y[0]`, two chain maps `g,h : Bar(M) → P` satisfying
-`g ≫ β = ε_M ≫ f[0]` and `h ≫ β = ε_M ≫ f[0]` are joined by a chain homotopy. -/
+`F : C → D` be left adjoint to additive `U : D → C`. For an augmentation
+`β : P → Y[0]` contractingly split after `U` and `f : M → Y`, two chain maps
+`g,h : Bar(M) → P` with `g ≫ β = ε_M ≫ f[0]` and `h ≫ β = ε_M ≫ f[0]`,
+where `ε_M : Bar(M) → M[0]` is the whole bar counit augmentation, are chain homotopic. -/
 def freeBarResolutionComparisonHomotopy (adj : F ⊣ U) (M Y : D) (P : ChainComplex D ℕ)
     (β : P ⟶ (ChainComplex.single₀ D).obj Y) (σ : Functor.AugmentationSplit U P Y β)
     (f : M ⟶ Y) (g h : freeBarResolutionChain adj M ⟶ P)
