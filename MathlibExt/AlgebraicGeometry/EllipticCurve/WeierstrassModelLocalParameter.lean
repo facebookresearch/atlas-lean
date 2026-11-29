@@ -25,11 +25,10 @@ If `t` and `t'` both generate the ideal of `ε` and two rational functions `x, y
 fraction field of `A`) satisfy `t² x = a`, `t³ y = b`, `t'² x = a'`, `t'³ y = b'` with
 `a, b, a', b' ∈ A`, so that `x = a / t² = a' / t'²` and `y = b / t³ = b' / t'³` with
 coefficients at pole orders two and three `v = ε^* a`, `v' = ε^* b` and `ε^* a'`, `ε^* b'` along
-`ε`, then `t' = c t` for a unit
-`c` of `A`, `u = ε^* c` is a unit of `R`, and `ε^* a' = u² v`, `ε^* b' = u³ v'`
-(`WeierstrassCurve.WeierstrassModel.exists_unit_leadingCoeff_of_span_eq`). Hence the condition
-`v³ = v'²` does not depend on the choice of the local parameter
-(`WeierstrassCurve.WeierstrassModel.leadingCoeff_cube_eq_sq_iff_of_span_eq`).
+`ε`, then `t' = c t` for a unit `c` of `A`, `u = ε^* c` is a unit of `R`, and `ε^* a' = u² v`,
+`ε^* b' = u³ v'` (`WeierstrassCurve.WeierstrassModel.exists_unit_restrictIdentity_eq_of_span_eq`).
+Hence the condition `v³ = v'²` does not depend on the choice of the local parameter
+(`WeierstrassCurve.WeierstrassModel.restrictIdentity_cube_eq_sq_iff_of_span_eq`).
 
 ## References
 
@@ -78,10 +77,12 @@ Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 No
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Corollary 2.9, p. 5: "The
 pair `(v, v')` is well-defined up to the transformation `(v, v') ↦ (u² v, u³ v')` for
 `u ∈ R^×`, due to possible changes in the choice of `t`". -/
-theorem exists_unit_leadingCoeff_of_span_eq {t t' a b a' b' : M.𝒲.presheaf.stalk M.identityPoint}
+theorem exists_unit_restrictIdentity_eq_of_span_eq
+    {t t' a b a' b' : M.𝒲.presheaf.stalk M.identityPoint}
     (ht : Ideal.span {t} = RingHom.ker M.restrictIdentity)
     (ht' : Ideal.span {t'} = RingHom.ker M.restrictIdentity)
-    {x y : FractionRing (M.𝒲.presheaf.stalk M.identityPoint)}
+    {L : Type*} [CommRing L] [Algebra (M.𝒲.presheaf.stalk M.identityPoint) L]
+    [IsFractionRing (M.𝒲.presheaf.stalk M.identityPoint) L] {x y : L}
     (hx : algebraMap _ _ t ^ 2 * x = algebraMap _ _ a)
     (hy : algebraMap _ _ t ^ 3 * y = algebraMap _ _ b)
     (hx' : algebraMap _ _ t' ^ 2 * x = algebraMap _ _ a')
@@ -92,8 +93,7 @@ theorem exists_unit_leadingCoeff_of_span_eq {t t' a b a' b' : M.𝒲.presheaf.st
   have : IsDomain (M.𝒲.presheaf.stalk M.identityPoint) := (M.normal _).1
   obtain ⟨c, hc⟩ := Ideal.span_singleton_eq_span_singleton.mp (ht.trans ht'.symm)
   have htc : t' = ↑c * t := by rw [← hc, mul_comm]
-  have hinj := IsFractionRing.injective (M.𝒲.presheaf.stalk M.identityPoint)
-    (FractionRing (M.𝒲.presheaf.stalk M.identityPoint))
+  have hinj := IsFractionRing.injective (M.𝒲.presheaf.stalk M.identityPoint) L
   have ha : a' = ↑c ^ 2 * a := by
     apply hinj
     rw [← hx', map_mul, map_pow, ← hx, htc, map_mul]
@@ -107,23 +107,24 @@ theorem exists_unit_leadingCoeff_of_span_eq {t t' a b a' b' : M.𝒲.presheaf.st
   · rw [hb, map_mul, map_pow]
 
 /-- **The condition `v³ = v'²` does not depend on the local parameter.** In the situation of
-`exists_unit_leadingCoeff_of_span_eq`, `(ε^* a')³ = (ε^* b')²` if and only if
+`exists_unit_restrictIdentity_eq_of_span_eq`, `(ε^* a')³ = (ε^* b')²` if and only if
 `(ε^* a)³ = (ε^* b)²`.
 
 Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Corollary 2.9, p. 5. -/
-theorem leadingCoeff_cube_eq_sq_iff_of_span_eq
+theorem restrictIdentity_cube_eq_sq_iff_of_span_eq
     {t t' a b a' b' : M.𝒲.presheaf.stalk M.identityPoint}
     (ht : Ideal.span {t} = RingHom.ker M.restrictIdentity)
     (ht' : Ideal.span {t'} = RingHom.ker M.restrictIdentity)
-    {x y : FractionRing (M.𝒲.presheaf.stalk M.identityPoint)}
+    {L : Type*} [CommRing L] [Algebra (M.𝒲.presheaf.stalk M.identityPoint) L]
+    [IsFractionRing (M.𝒲.presheaf.stalk M.identityPoint) L] {x y : L}
     (hx : algebraMap _ _ t ^ 2 * x = algebraMap _ _ a)
     (hy : algebraMap _ _ t ^ 3 * y = algebraMap _ _ b)
     (hx' : algebraMap _ _ t' ^ 2 * x = algebraMap _ _ a')
     (hy' : algebraMap _ _ t' ^ 3 * y = algebraMap _ _ b') :
     M.restrictIdentity a' ^ 3 = M.restrictIdentity b' ^ 2 ↔
       M.restrictIdentity a ^ 3 = M.restrictIdentity b ^ 2 := by
-  obtain ⟨c, -, hu, ha, hb⟩ := M.exists_unit_leadingCoeff_of_span_eq ht ht' hx hy hx' hy'
+  obtain ⟨c, -, hu, ha, hb⟩ := M.exists_unit_restrictIdentity_eq_of_span_eq ht ht' hx hy hx' hy'
   rw [ha, hb]
   exact hu.pow_two_mul_cube_eq_pow_three_mul_sq_iff _ _
 

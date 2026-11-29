@@ -18,8 +18,8 @@ namespace WeierstrassModelLocalParameterTest
 
 #check @WeierstrassCurve.WeierstrassModel.identityPoint
 #check @WeierstrassCurve.WeierstrassModel.restrictIdentity
-#check @WeierstrassCurve.WeierstrassModel.exists_unit_leadingCoeff_of_span_eq
-#check @WeierstrassCurve.WeierstrassModel.leadingCoeff_cube_eq_sq_iff_of_span_eq
+#check @WeierstrassCurve.WeierstrassModel.exists_unit_restrictIdentity_eq_of_span_eq
+#check @WeierstrassCurve.WeierstrassModel.restrictIdentity_cube_eq_sq_iff_of_span_eq
 
 variable {R K : Type} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Field K] [Algebra R K]
   [IsFractionRing R K] {E : WeierstrassCurve K} [E.IsElliptic] (M : E.WeierstrassModel R)
@@ -32,7 +32,7 @@ example {t a b : M.𝒲.presheaf.stalk M.identityPoint}
     (hy : algebraMap _ _ t ^ 3 * y = algebraMap _ _ b) :
     M.restrictIdentity a ^ 3 = M.restrictIdentity b ^ 2 ↔
       M.restrictIdentity a ^ 3 = M.restrictIdentity b ^ 2 :=
-  M.leadingCoeff_cube_eq_sq_iff_of_span_eq ht ht hx hy hx hy
+  M.restrictIdentity_cube_eq_sq_iff_of_span_eq ht ht hx hy hx hy
 
 /-- The restriction along the identity section sends `1` to `1`. -/
 example : M.restrictIdentity 1 = 1 := map_one _
@@ -58,7 +58,7 @@ example {t a b a' b' : M.𝒲.presheaf.stalk M.identityPoint} (ht0 : t ≠ 0)
   have : IsDomain (M.𝒲.presheaf.stalk M.identityPoint) := (M.normal _).1
   have ht' : Ideal.span {-t} = RingHom.ker M.restrictIdentity := by
     rw [Ideal.span_singleton_neg, ht]
-  obtain ⟨c, hc, -, ha, hb⟩ := M.exists_unit_leadingCoeff_of_span_eq ht ht' hx hy hx' hy'
+  obtain ⟨c, hc, -, ha, hb⟩ := M.exists_unit_restrictIdentity_eq_of_span_eq ht ht' hx hy hx' hy'
   have hc1 : (c : M.𝒲.presheaf.stalk M.identityPoint) = -1 := by
     have h : ((c : M.𝒲.presheaf.stalk M.identityPoint) + 1) * t = 0 := by
       rw [add_mul, ← hc]
@@ -66,5 +66,18 @@ example {t a b a' b' : M.𝒲.presheaf.stalk M.identityPoint} (ht0 : t ≠ 0)
     exact eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp h).resolve_right ht0)
   rw [ha, hb, hc1, map_neg, map_one]
   constructor <;> ring
+
+/-- The theorems apply to rational functions on an integral total space, as elements of Mathlib's
+function field `M.𝒲.functionField`, a fraction field of the local ring. -/
+example [IsIntegral M.𝒲] {t t' a b a' b' : M.𝒲.presheaf.stalk M.identityPoint}
+    (ht : Ideal.span {t} = RingHom.ker M.restrictIdentity)
+    (ht' : Ideal.span {t'} = RingHom.ker M.restrictIdentity) {x y : M.𝒲.functionField}
+    (hx : algebraMap _ _ t ^ 2 * x = algebraMap _ _ a)
+    (hy : algebraMap _ _ t ^ 3 * y = algebraMap _ _ b)
+    (hx' : algebraMap _ _ t' ^ 2 * x = algebraMap _ _ a')
+    (hy' : algebraMap _ _ t' ^ 3 * y = algebraMap _ _ b') :
+    M.restrictIdentity a' ^ 3 = M.restrictIdentity b' ^ 2 ↔
+      M.restrictIdentity a ^ 3 = M.restrictIdentity b ^ 2 :=
+  M.restrictIdentity_cube_eq_sq_iff_of_span_eq ht ht' hx hy hx' hy'
 
 end WeierstrassModelLocalParameterTest
