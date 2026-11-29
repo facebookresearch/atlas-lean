@@ -10,6 +10,8 @@
 - [Continuation languages of the minimized automaton](accepts-from-minimized-dfa.md)
 - [The minimized automaton is state-separated](minimized-dfa-state-separated.md)
 - [The Nerode automaton is state-separated](nerode-congruence-da-state-separated.md)
+- [The Nerode automaton is accessible](nerode-congruence-da-accessible.md)
+- [The Nerode automaton accepts its language](nerode-congruence-da-accepts.md)
 - [Transporting the isomorphism along an equality of languages](syntactic-monoid-equiv-transport.md)
 - [Transporting the isomorphism keeps its values on words](syntactic-monoid-equiv-transport-morphis.md)
 - [The syntactic monoid is the transition monoid of the residual automaton](syntactic-monoid-equiv-transition-monoid.md)
