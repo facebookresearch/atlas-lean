@@ -139,7 +139,7 @@ private theorem associatedGradedModuleSMulRaw_right_ker
 
 private def associatedGradedModuleSMulBilinear (I : Ideal R) (M : Type v)
     [AddCommGroup M] [Module R M] (m n : ℕ) :
-    I.AssociatedGradedPiece m →ₗ[R]
+    (Ideal.adicGradedPiece I) m →ₗ[R]
       I.AssociatedGradedModulePiece M n →ₗ[R]
         I.AssociatedGradedModulePiece M (m + n) :=
   (associatedGradedModuleSMulRaw I M m n).liftQ₂ _ _
@@ -152,11 +152,11 @@ sending `[r]_m,[x]_n` to `[r • x]_(m+n)`. -/
 @[no_expose]
 def associatedGradedModuleSMul (I : Ideal R) (M : Type v)
     [AddCommGroup M] [Module R M] (m n : ℕ) :
-    I.AssociatedGradedPiece m →ₗ[R ⧸ I]
+    (Ideal.adicGradedPiece I) m →ₗ[R ⧸ I]
       I.AssociatedGradedModulePiece M n →ₗ[R ⧸ I]
         I.AssociatedGradedModulePiece M (m + n) := by
   let b := associatedGradedModuleSMulBilinear I M m n
-  let b₁ : I.AssociatedGradedPiece m →ₗ[R]
+  let b₁ : (Ideal.adicGradedPiece I) m →ₗ[R]
       I.AssociatedGradedModulePiece M n →ₗ[R ⧸ I]
         I.AssociatedGradedModulePiece M (m + n) :=
     { toFun := fun x ↦
@@ -175,12 +175,12 @@ def associatedGradedModuleSMul (I : Ideal R) (M : Type v)
 
 /-- Let `R` be a commutative ring, `I` an ideal, `M` an `R`-module, `m n : ℕ`, `x : I^m`, and `y :
 I^n M`. Then the homogeneous action satisfies `[x]_m • [y]_n = [(x : R) • (y : M)]_(m+n)`,
-where the ring and module brackets are respectively `initialForm` and `initialFormModule`. -/
+where the ring and module brackets are respectively `adicSymbol` and `initialFormModule`. -/
 theorem associatedGradedModuleSMul_initialForm
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
     (m n : ℕ) (x : (I ^ m : Ideal R))
     (y : ↥(I ^ n • (⊤ : Submodule R M))) :
-    I.associatedGradedModuleSMul M m n (I.initialForm m x)
+    I.associatedGradedModuleSMul M m n ((Ideal.adicSymbol I) m x)
         (I.initialFormModule M n y) =
       I.initialFormModule M (m + n)
         ⟨(x : R) • (y : M), by
@@ -213,7 +213,7 @@ private theorem initialFormModule_cast (I : Ideal R) (M : Type v)
 
 private noncomputable local instance associatedGradedModuleGSMul
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M] :
-    GradedMonoid.GSMul I.AssociatedGradedPiece
+    GradedMonoid.GSMul (Ideal.adicGradedPiece I)
       (I.AssociatedGradedModulePiece M) where
   smul := fun x y ↦ I.associatedGradedModuleSMul M _ _ x y
 
@@ -228,7 +228,7 @@ private theorem associatedGradedModule_one_smul
   apply Sigma.ext (zero_add n)
   change HEq
     (I.associatedGradedModuleSMul M 0 n
-      (I.initialForm 0 ⟨1, by simp⟩) (I.initialFormModule M n y))
+      ((Ideal.adicSymbol I) 0 ⟨1, by simp⟩) (I.initialFormModule M n y))
     (I.initialFormModule M n y)
   rw [I.associatedGradedModuleSMul_initialForm]
   refine heq_of_cast_eq
@@ -244,24 +244,22 @@ private theorem associatedGradedModuleSMul_mul_initialForm
     (i j k : ℕ) (x : (I ^ i : Ideal R)) (y : (I ^ j : Ideal R))
     (z : ↥(I ^ k • (⊤ : Submodule R M))) :
     I.associatedGradedModuleSMul M (i + j) k
-        (I.adicGradedMul i j (I.initialForm i x) (I.initialForm j y))
+        (I.adicGradedMul i j ((Ideal.adicSymbol I) i x) ((Ideal.adicSymbol I) j y))
         (I.initialFormModule M k z) =
       I.initialFormModule M ((i + j) + k)
         (associatedGradedModuleSMulRep I M (i + j) k
           ⟨(x : R) * (y : R), by
             rw [pow_add]
             exact Ideal.mul_mem_mul x.2 y.2⟩ z) := by
-  rw [show I.initialForm = I.adicSymbol from rfl, I.adicGradedMul_symbol,
-    show I.adicSymbol = I.initialForm from rfl,
-    I.associatedGradedModuleSMul_initialForm]
+  rw [I.adicGradedMul_symbol, I.associatedGradedModuleSMul_initialForm]
   rfl
 
 private theorem associatedGradedModuleSMul_nested_initialForm
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
     (i j k : ℕ) (x : (I ^ i : Ideal R)) (y : (I ^ j : Ideal R))
     (z : ↥(I ^ k • (⊤ : Submodule R M))) :
-    I.associatedGradedModuleSMul M i (j + k) (I.initialForm i x)
-        (I.associatedGradedModuleSMul M j k (I.initialForm j y)
+    I.associatedGradedModuleSMul M i (j + k) ((Ideal.adicSymbol I) i x)
+        (I.associatedGradedModuleSMul M j k ((Ideal.adicSymbol I) j y)
           (I.initialFormModule M k z)) =
       I.initialFormModule M (i + (j + k))
         (associatedGradedModuleSMulRep I M i (j + k) x
@@ -272,23 +270,23 @@ private theorem associatedGradedModuleSMul_nested_initialForm
 
 private theorem associatedGradedModule_mul_smul
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
-    (a b : GradedMonoid I.AssociatedGradedPiece)
+    (a b : GradedMonoid (Ideal.adicGradedPiece I))
     (c : GradedMonoid (I.AssociatedGradedModulePiece M)) :
     (a * b) • c = a • b • c := by
   obtain ⟨i, a⟩ := a
   obtain ⟨j, b⟩ := b
   obtain ⟨k, c⟩ := c
-  obtain ⟨x, rfl⟩ := I.initialForm_surjective i a
-  obtain ⟨y, rfl⟩ := I.initialForm_surjective j b
+  obtain ⟨x, rfl⟩ := (Ideal.adicSymbol_surjective I) i a
+  obtain ⟨y, rfl⟩ := (Ideal.adicSymbol_surjective I) j b
   obtain ⟨z, rfl⟩ := I.initialFormModule_surjective M k c
   apply Sigma.ext (add_assoc i j k)
   change HEq
     (I.associatedGradedModuleSMul M (i + j) k
       (I.adicGradedMul i j
-        (I.initialForm i x) (I.initialForm j y))
+        ((Ideal.adicSymbol I) i x) ((Ideal.adicSymbol I) j y))
       (I.initialFormModule M k z))
-    (I.associatedGradedModuleSMul M i (j + k) (I.initialForm i x)
-      (I.associatedGradedModuleSMul M j k (I.initialForm j y)
+    (I.associatedGradedModuleSMul M i (j + k) ((Ideal.adicSymbol I) i x)
+      (I.associatedGradedModuleSMul M j k ((Ideal.adicSymbol I) j y)
         (I.initialFormModule M k z)))
   rw [associatedGradedModuleSMul_mul_initialForm,
     associatedGradedModuleSMul_nested_initialForm]
@@ -301,12 +299,12 @@ private theorem associatedGradedModule_mul_smul
   exact mul_smul (x : R) (y : R) (z : M)
 
 /-- For an ideal `I` in a commutative ring `R` and an `R`-module `M`, the family `n ↦
-I.AssociatedGradedModulePiece M n` is a graded module over `m ↦ I.AssociatedGradedPiece m`.
+I.AssociatedGradedModulePiece M n` is a graded module over `m ↦ (Ideal.adicGradedPiece I) m`.
 The action is `[r]_m • [x]_n = [r • x]_(m+n)`; the degree-zero unit acts as the identity and
 the action satisfies the module addition and associativity laws. -/
 noncomputable instance associatedGradedModuleGmodule
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M] :
-    DirectSum.Gmodule I.AssociatedGradedPiece
+    DirectSum.Gmodule (Ideal.adicGradedPiece I)
       (I.AssociatedGradedModulePiece M) where
   smul := fun x y ↦ I.associatedGradedModuleSMul M _ _ x y
   one_smul := by
@@ -326,7 +324,7 @@ noncomputable instance associatedGradedModuleGmodule
 
 private theorem associatedGradedModule_gsmul
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
-    (m n : ℕ) (x : I.AssociatedGradedPiece m)
+    (m n : ℕ) (x : (Ideal.adicGradedPiece I) m)
     (y : I.AssociatedGradedModulePiece M n) :
     GradedMonoid.GSMul.smul x y =
       I.associatedGradedModuleSMul M m n x y := by
@@ -338,9 +336,9 @@ j_(m+n)(I.associatedGradedModuleSMul M m n x y)`. Here `j_k` is `DirectSum.of` i
 appropriate total associated graded ring or module. -/
 theorem associatedGradedModule_of_smul_of
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
-    (m n : ℕ) (x : I.AssociatedGradedPiece m)
+    (m n : ℕ) (x : (Ideal.adicGradedPiece I) m)
     (y : I.AssociatedGradedModulePiece M n) :
-    DirectSum.of I.AssociatedGradedPiece m x •
+    DirectSum.of (Ideal.adicGradedPiece I) m x •
         DirectSum.of (I.AssociatedGradedModulePiece M) n y =
       DirectSum.of (I.AssociatedGradedModulePiece M) (m + n)
         (I.associatedGradedModuleSMul M m n x y) :=
@@ -389,8 +387,8 @@ on each degree. -/
 theorem associatedGradedModule_algebraMap_smul_of
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
     (r : R ⧸ I) (n : ℕ) (y : I.AssociatedGradedModulePiece M n) :
-    (algebraMap (R ⧸ I) I.AssociatedGraded :
-      (R ⧸ I) →+* I.AssociatedGraded) r •
+    (algebraMap (R ⧸ I) (Ideal.adicAssociatedGraded I) :
+      (R ⧸ I) →+* (Ideal.adicAssociatedGraded I)) r •
         DirectSum.of (I.AssociatedGradedModulePiece M) n y =
       DirectSum.of (I.AssociatedGradedModulePiece M) n (r • y) := by
   rw [DirectSum.algebraMap_apply, I.associatedGradedModule_of_smul_of]
@@ -403,11 +401,11 @@ theorem associatedGradedModule_algebraMap_smul_of
 and `x : gr_I M`. -/
 noncomputable instance associatedGradedModuleIsScalarTower
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M] :
-    IsScalarTower (R ⧸ I) I.AssociatedGraded
+    IsScalarTower (R ⧸ I) (Ideal.adicAssociatedGraded I)
       (I.AssociatedGradedModule M) := by
-  change @IsScalarTower (R ⧸ I) I.AssociatedGraded
+  change @IsScalarTower (R ⧸ I) (Ideal.adicAssociatedGraded I)
     (I.AssociatedGradedModule M)
-    (inferInstance : Algebra (R ⧸ I) I.AssociatedGraded).toSMul
+    (inferInstance : Algebra (R ⧸ I) (Ideal.adicAssociatedGraded I)).toSMul
     inferInstance inferInstance
   apply IsScalarTower.of_algebraMap_smul
   intro r x
@@ -419,10 +417,10 @@ noncomputable instance associatedGradedModuleIsScalarTower
   | add x y hx hy =>
       rw [DirectSum.Gmodule.smul_def, map_add]
       rw [show r • (x + y) = r • x + r • y by exact smul_add r x y]
-      change (((algebraMap (R ⧸ I) I.AssociatedGraded :
-          (R ⧸ I) →+* I.AssociatedGraded) r) • x) +
-        (((algebraMap (R ⧸ I) I.AssociatedGraded :
-          (R ⧸ I) →+* I.AssociatedGraded) r) • y) = r • x + r • y
+      change (((algebraMap (R ⧸ I) (Ideal.adicAssociatedGraded I) :
+          (R ⧸ I) →+* (Ideal.adicAssociatedGraded I)) r) • x) +
+        (((algebraMap (R ⧸ I) (Ideal.adicAssociatedGraded I) :
+          (R ⧸ I) →+* (Ideal.adicAssociatedGraded I)) r) • y) = r • x + r • y
       rw [hx, hy]
 
 private def associatedGradedModuleMapTotal0 (I : Ideal R)
@@ -450,13 +448,13 @@ private theorem associatedGradedModuleMap_smul
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
     (f : M →ₗ[R] N) (m n : ℕ)
-    (a : I.AssociatedGradedPiece m)
+    (a : (Ideal.adicGradedPiece I) m)
     (x : I.AssociatedGradedModulePiece M n) :
     I.associatedGradedModuleMap f (m + n)
         (I.associatedGradedModuleSMul M m n a x) =
       I.associatedGradedModuleSMul N m n a
         (I.associatedGradedModuleMap f n x) := by
-  obtain ⟨r, rfl⟩ := I.initialForm_surjective m a
+  obtain ⟨r, rfl⟩ := (Ideal.adicSymbol_surjective I) m a
   obtain ⟨y, rfl⟩ := I.initialFormModule_surjective M n x
   rw [I.associatedGradedModuleSMul_initialForm]
   simp only [I.initialFormModule_apply, I.associatedGradedModuleMap_initialFormModule]
@@ -470,7 +468,7 @@ private theorem associatedGradedModuleMapTotal0_smul
     (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
-    (f : M →ₗ[R] N) (a : I.AssociatedGraded)
+    (f : M →ₗ[R] N) (a : (Ideal.adicAssociatedGraded I))
     (x : I.AssociatedGradedModule M) :
     associatedGradedModuleMapTotal0 I f (a • x) =
       a • associatedGradedModuleMapTotal0 I f x := by
@@ -478,21 +476,21 @@ private theorem associatedGradedModuleMapTotal0_smul
   | zero => simp
   | add a b ha hb =>
       change associatedGradedModuleMapTotal0 I f
-          ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+          ((DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
             (I.AssociatedGradedModulePiece M)) a x) =
-        (DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+        (DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
           (I.AssociatedGradedModulePiece N)) a
             (associatedGradedModuleMapTotal0 I f x) at ha
       change associatedGradedModuleMapTotal0 I f
-          ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+          ((DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
             (I.AssociatedGradedModulePiece M)) b x) =
-        (DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+        (DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
           (I.AssociatedGradedModulePiece N)) b
             (associatedGradedModuleMapTotal0 I f x) at hb
       change associatedGradedModuleMapTotal0 I f
-          ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+          ((DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
             (I.AssociatedGradedModulePiece M)) (a + b) x) =
-        (DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+        (DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
           (I.AssociatedGradedModulePiece N)) (a + b)
             (associatedGradedModuleMapTotal0 I f x)
       simp only [map_add, AddMonoidHom.add_apply, ha, hb]
@@ -501,28 +499,28 @@ private theorem associatedGradedModuleMapTotal0_smul
       | zero => simp
       | add x y hx hy =>
           change associatedGradedModuleMapTotal0 I f
-              ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+              ((DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
                 (I.AssociatedGradedModulePiece M))
-                  (DirectSum.of I.AssociatedGradedPiece m a) x) =
-            (DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+                  (DirectSum.of (Ideal.adicGradedPiece I) m a) x) =
+            (DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
               (I.AssociatedGradedModulePiece N))
-                (DirectSum.of I.AssociatedGradedPiece m a)
+                (DirectSum.of (Ideal.adicGradedPiece I) m a)
                   (associatedGradedModuleMapTotal0 I f x) at hx
           change associatedGradedModuleMapTotal0 I f
-              ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+              ((DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
                 (I.AssociatedGradedModulePiece M))
-                  (DirectSum.of I.AssociatedGradedPiece m a) y) =
-            (DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+                  (DirectSum.of (Ideal.adicGradedPiece I) m a) y) =
+            (DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
               (I.AssociatedGradedModulePiece N))
-                (DirectSum.of I.AssociatedGradedPiece m a)
+                (DirectSum.of (Ideal.adicGradedPiece I) m a)
                   (associatedGradedModuleMapTotal0 I f y) at hy
           change associatedGradedModuleMapTotal0 I f
-              ((DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+              ((DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
                 (I.AssociatedGradedModulePiece M))
-                  (DirectSum.of I.AssociatedGradedPiece m a) (x + y)) =
-            (DirectSum.Gmodule.smulAddMonoidHom I.AssociatedGradedPiece
+                  (DirectSum.of (Ideal.adicGradedPiece I) m a) (x + y)) =
+            (DirectSum.Gmodule.smulAddMonoidHom (Ideal.adicGradedPiece I)
               (I.AssociatedGradedModulePiece N))
-                (DirectSum.of I.AssociatedGradedPiece m a)
+                (DirectSum.of (Ideal.adicGradedPiece I) m a)
                   (associatedGradedModuleMapTotal0 I f (x + y))
           simp only [map_add, hx, hy]
       | of n x =>
@@ -564,7 +562,7 @@ def associatedGradedModuleMapTotal (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
     (f : M →ₗ[R] N) :
-    I.AssociatedGradedModule M →ₗ[I.AssociatedGraded]
+    I.AssociatedGradedModule M →ₗ[(Ideal.adicAssociatedGraded I)]
       I.AssociatedGradedModule N where
   toFun := associatedGradedModuleMapTotal0 I f
   map_add' := map_add _

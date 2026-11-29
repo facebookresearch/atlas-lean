@@ -53,8 +53,8 @@ private instance : Module S Q :=
   (Module.isTorsionBySet_quotient_ideal_smul M I).module
 
 private lemma two_smul_zero (m : M) : (2 : ℤ) • m = 0 := by
-  change (2 : ZMod 2) * m = 0
-  rw [ZMod.natCast_self 2, zero_mul]
+  exact (Int.cast_smul_eq_zsmul (ZMod 2) (2 : ℤ) m).symm.trans
+    (by simp only [smul_eq_mul, ZMod.natCast_self 2, zero_mul])
 
 private lemma IM_eq_bot : IM = ⊥ := by
   apply le_antisymm ?_ bot_le
@@ -91,7 +91,9 @@ private lemma witness_ne_zero : witness ≠ 0 := by
       (TensorProduct.map f (LinearMap.id : I.Cotangent →ₗ[S] I.Cotangent))
   have hd : detector witness = cTwo := by
     simp only [detector, witness, LinearMap.comp_apply, TensorProduct.map_tmul,
-      LinearMap.id_apply, TensorProduct.lid_tmul, hf, one_smul]
+      LinearMap.id_apply, hf]
+    simpa only [one_smul] using!
+      (TensorProduct.lid_tmul (R := S) (M := I.Cotangent) cTwo (1 : S))
   intro h
   have hz := congrArg detector h
   rw [hd, map_zero] at hz
