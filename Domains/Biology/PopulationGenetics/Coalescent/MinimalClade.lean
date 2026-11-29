@@ -28,18 +28,20 @@ continuous-time Markov chain on the partitions of the sample `Fin n` of
 blocks, each given set of `k ≥ 2` of them merges into one block at Pitman's rate `λ_{b,k}`
 (`LambdaCoalescent.mergerRate`). It is the path process started from the partition into
 singletons and driven by i.i.d. steps `ω` of law `LambdaPartitionCoalescent.inputMeasure Λ n`;
-its states are those of its jump chain (`ProbabilityTheory.ctmcJumpChain`), which merges a given
-set of `k` of the `b` blocks with probability `λ_{b,k} / λ_b`, where `λ_b` is the total merger
-rate. The **Bolthausen–Sznitman coalescent** is the Λ-coalescent with `Λ` uniform on `[0, 1]`
-(`volume`), for which `λ_{b,k} = (k - 2)! (b - k)! / (b - 1)!` and `λ_b = b - 1`
+its states are those of its jump chain (`ProbabilityTheory.ctmcJumpChain`), which, while there
+are `b ≥ 2` blocks and `λ_b > 0`, merges a given set of `k` of the `b` blocks with probability
+`λ_{b,k} / λ_b`, where `λ_b` is the total merger rate. The **Bolthausen–Sznitman coalescent** is
+the Λ-coalescent with `Λ` uniform on `[0, 1]` (`volume`), for which
+`λ_{b,k} = (k - 2)! (b - k)! / (b - 1)!` for `2 ≤ k ≤ b`, and `λ_b = b - 1` for `b ≥ 1`
 (`LambdaCoalescent.mergerRate_volume`, `LambdaCoalescent.totalMergerRate_volume`).
 
 For an individual `I` of the sample let `E_n = inf {t ≥ 0 : C_I(Π_t) ≠ {I}}` be the length of
 its external branch, where `C_I(η)` is the block of `I` in `η`. The **minimal clade** of `I` is
-`C_I(Π_{E_n})`, its block right after the first merger in which it takes part, the block of `I`
-in the first state of the jump chain in which `I` is not alone (`minimalClade`). Its size
-`X_n = |C_I(Π_{E_n})|`, for `I` uniform and independent of the coalescent, is the **minimal
-clade size** (`minimalCladeSize I ω`, on the probability space `individualMeasure Λ n`).
+`C_I(Π_{E_n})`, its block right after the first merger in which it takes part. For almost every
+`ω`, it is the block of `I` in the first state of the jump chain in which `I` is not alone
+(`minimalClade`). Its size `X_n = |C_I(Π_{E_n})|`, for `I` uniform and independent of the
+coalescent, is the **minimal clade size**: for almost every `ω` it is `minimalCladeSize I ω`, on
+the probability space `individualMeasure Λ n`.
 
 **Theorem** (Freund and Siri-Jégousse 2014, Theorem 1; Theorem 2.2 of the preprint
 arXiv:1301.2908v2). In the Bolthausen–Sznitman `n`-coalescent, `n ≥ 2`, `X_n - 1` has the law of
@@ -72,8 +74,9 @@ convergence in distribution (inverse transform sampling,
 ## Main definitions
 
 * `MinimalClade.minimalClade i ps`: the minimal clade of `i` along a list of partitions.
-* `MinimalClade.minimalCladeSize i ω`: the minimal clade size of `i` in the coalescent driven by
-  the steps `ω`.
+* `MinimalClade.minimalCladeSize i ω`: the size of the block of `i` in the first state of the
+  jump chain driven by the steps `ω` in which `i` is not alone; for almost every `ω`, the minimal
+  clade size of `i`.
 * `MinimalClade.individualMeasure Λ n`: a uniformly chosen individual and, independently, the
   steps driving the Λ-coalescent.
 
@@ -130,23 +133,26 @@ private lemma sum_range_succ_eq_sum_Icc_two {x : ℕ} (f : ℕ → ℝ) (h0 : f 
     · exact h1
 
 /-- The **minimal clade** of the individual `i` along a list of partitions: the block of `i` in
-the first partition of the list in which it is not the singleton `{i}`, that is, right after
-the first merger in which `i` takes part; `{i}` if there is none. -/
+the first partition of the list in which it is not the singleton `{i}`; `{i}` if there is none.
+When the list is the successive states of a chain that moves by mergers, starting from a
+partition in which `i` is alone, this is the block of `i` right after the first merger in which
+`i` takes part. -/
 def minimalClade (i : Fin n) (ps : List (SamplePartition n)) : Finset (Fin n) :=
   match ps.find? fun π ↦ π.part i ≠ {i} with
   | some π => π.part i
   | none => {i}
 
 /-- The **minimal clade size** of the individual `i` in the coalescent of a sample of `n` genes
-driven by the steps `ω`. The coalescent is the path process (`ProbabilityTheory.ctmcPath`)
-started from the partition into singletons `⊥`; under the law
-`LambdaPartitionCoalescent.inputMeasure Λ n` of the steps it is the Λ-coalescent. Its states are
-those of its jump chain (`ProbabilityTheory.ctmcJumpChain`), so the block of `i` right after the
-first merger in which `i` takes part is the block of `i` in the first state of the jump chain in
-which `i` is not alone. Each jump of the Λ-coalescent merges at least two blocks, and once no
-merger can happen the partition no longer changes, so every merger happens within the first
-`n - 1` jumps (`ProbabilityTheory.ctmcJumpPrefix`). If `i` takes part in no merger, the value is
-`1`. -/
+driven by the steps `ω`. For every `ω`, it is the size of the block of `i` in the first of the
+states `Y 0, …, Y (n - 1)` of the jump chain started from the partition into singletons `⊥`
+(`ProbabilityTheory.ctmcJumpChain`, `ProbabilityTheory.ctmcJumpPrefix`) in which `i` is not
+alone, and `1` if there is none. The coalescent is the path process
+(`ProbabilityTheory.ctmcPath`) started from `⊥`, whose states are those of its jump chain; under
+the law `LambdaPartitionCoalescent.inputMeasure Λ n` of the steps it is the Λ-coalescent. For
+almost every `ω` under `inputMeasure Λ n`, the jump chain moves by mergers, each merging at least
+two blocks, and stays put once no merger can happen, so every merger happens within the first
+`n - 1` jumps; for such `ω` the value is the size of the block of `i` right after the first
+merger in which `i` takes part, and `1` if `i` takes part in none. -/
 def minimalCladeSize (i : Fin n) (ω : ℕ → (SamplePartition n → SamplePartition n) × ℝ) : ℕ :=
   #(minimalClade i (ctmcJumpPrefix ⊥ ω (n - 1)))
 
@@ -274,8 +280,8 @@ other blocks remain (`toReal_cladeLaw`). -/
 private def cladeWeight (a r : ℕ) : ℝ :=
   if a = 0 then 0 else ((a - 1).factorial * r.factorial / (a + r).factorial : ℝ) * e r
 
-/-- The probability that the jump of the Bolthausen–Sznitman coalescent with `m + 1` blocks
-merges a given set of `k` blocks. -/
+/-- For `m ≥ 1`, the probability that the jump of the Bolthausen–Sznitman coalescent with
+`m + 1` blocks merges a given set of `k` blocks. -/
 private def bsWeight (m k : ℕ) : ℝ :=
   mergerRate volume (m + 1) k / totalMergerRate volume (m + 1)
 
@@ -778,7 +784,7 @@ theorem map_inputMeasure_minimalCladeSize {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
 /-- The probability space of the minimal clade size `X_n` of the Λ-`n`-coalescent: an
 individual `I` drawn uniformly from the sample `Fin n` (`PMF.uniformFintype`) and,
 independently, the steps driving the coalescent (`LambdaPartitionCoalescent.inputMeasure`).
-`X_n` is `minimalCladeSize I ω`. -/
+For almost every `ω`, `X_n` is `minimalCladeSize I ω`. -/
 def individualMeasure (Λ : Measure unitInterval) [IsFiniteMeasure Λ] (n : ℕ) [NeZero n] :
     Measure (Fin n × (ℕ → (SamplePartition n → SamplePartition n) × ℝ)) :=
   (PMF.uniformFintype (Fin n)).toMeasure.prod (inputMeasure Λ n)
@@ -1182,13 +1188,13 @@ theorem tendstoInDistribution_log_minimalCladeSize :
 Theorem 1; Theorem 2.2 of the preprint arXiv:1301.2908v2). Let `X_n` be the minimal clade size of an
 individual `I` chosen uniformly from the sample of the Bolthausen–Sznitman `n`-coalescent (`Λ` =
 Lebesgue measure on `[0, 1]`): the size of the block of `I` right after the first merger in which
-`I` takes part (`minimalCladeSize I ω`, on the probability space `individualMeasure volume n`). For
-every `n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely (which the preprint's Theorem 2.2
-states and the published Theorem 1 leaves to the law) and `X_n - 1` has the law of the size of a
-uniformly chosen table of the standard Chinese restaurant process with `n - 1` customers
-(`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n` converges in distribution, as `n → ∞`,
-to a uniform random variable on `[0, 1]` (the identity of `unitInterval` under its Lebesgue
-measure). -/
+`I` takes part, which for almost every `ω` is `minimalCladeSize I ω`, on the probability space
+`individualMeasure volume n`. For every `n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely
+(which the preprint's Theorem 2.2 states and the published Theorem 1 leaves to the law) and
+`X_n - 1` has the law of the size of a uniformly chosen table of the standard Chinese restaurant
+process with `n - 1` customers (`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n`
+converges in distribution, as `n → ∞`, to a uniform random variable on `[0, 1]` (the identity of
+`unitInterval` under its Lebesgue measure). -/
 theorem minimalClade_bolthausenSznitman :
     (∀ (n : ℕ) [NeZero n], 2 ≤ n →
       (∀ᵐ p ∂individualMeasure volume n, minimalCladeSize p.1 p.2 ∈ Set.Icc 2 n) ∧
