@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.MellinInverseProductOfTransforms
+public import Mathlib.Analysis.MellinTransform
 public import MathlibExt.NumberTheory.LSeries.OesterleFundamentalIdentity
-import Mathlib.Analysis.MellinTransform
+import MathlibExt.Analysis.MellinInverseProductOfTransforms
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.MeasureTheory.Measure.WithDensity
 
@@ -43,7 +43,7 @@ namespace OesterleDominatingSeriesBound
 
 -- The kernel `K(x) = ∫ d^{s-1/2} γ(s + 1/2) x^{-s} (s - 1/2)^{-3} ds/(2πi)` of Oesterlé's
 -- (3.4.2) on the line `s = σ + it`, with `γ(s) = M^s Γ(s)²` and the normalisation of `mellinInv`.
-noncomputable def kernel (d M σ x : ℝ) : ℂ :=
+private noncomputable def kernel (d M σ x : ℝ) : ℂ :=
   (1 / (2 * Real.pi)) • ∫ t : ℝ,
     (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
       ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
@@ -139,6 +139,16 @@ private noncomputable def kernelIntegrand (d M σ x t : ℝ) : ℂ :=
 
 private theorem kernel_eq_integral (d M σ x : ℝ) :
     kernel d M σ x = (1 / (2 * Real.pi)) • ∫ t : ℝ, kernelIntegrand d M σ x t := rfl
+
+-- The kernel is Mathlib's inverse Mellin transform of `d^{s-1/2} γ(s + 1/2) (s - 1/2)^{-3}`.
+private theorem kernel_eq_mellinInv (d M σ x : ℝ) :
+    kernel d M σ x = mellinInv σ (fun s => (d : ℂ) ^ (s - 1 / 2) *
+      ((M : ℂ) ^ (s + 1 / 2) * Gamma (s + 1 / 2) ^ 2) * ((s - 1 / 2) ^ 3)⁻¹) x := by
+  rw [kernel, mellinInv]
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+  simp only [smul_eq_mul]
+  ring
 
 -- `d^{s-1/2} M^{s+1/2} x^{-s} = d^{-1/2} M^{1/2} (x/(dM))^{-s}` for positive reals.
 private theorem cpow_split {d M x : ℝ} (hd : 0 < d) (hM : 0 < M) (hx : 0 ≤ x) (s : ℂ) :
@@ -311,13 +321,15 @@ Then:
    `∫_σ d^{s-1/2} γ(s+1/2) Ψ(s+1/2) H(s+1/2) (s-1/2)^{-3} ds/(2πi)`;
 2. `K(x)` is real and nonnegative for every `x > 0`;
 3. (3.4.2) if `σ > 1/2`, `Ψ(s+1/2) H(s+1/2) = Σ c_n n^{-s}` on the line `Re s = σ`, and `φ_n` are
-   real numbers with `|c_n| ≤ φ_n` and `Σ φ_n n^{-σ}` absolutely convergent, then the absolute value
-   of the integral in 1 is at most the real part of
-   `∫_σ d^{s-1/2} γ(s+1/2) φ(s) (s-1/2)^{-3} ds/(2πi)`, where `φ(s) = Σ φ_n n^{-s}`.
+   real numbers with `|c_n| ≤ φ_n` and `Σ φ_n n^{-σ}` absolutely convergent, then
+   `∫_σ d^{s-1/2} γ(s+1/2) φ(s) (s-1/2)^{-3} ds/(2πi)`, where `φ(s) = Σ φ_n n^{-s}`, is real and at
+   least the absolute value of the integral in 1.
 
 Here the integrals are `oesterleIntegral` and its normalisation `(2π)⁻¹ ∫_ℝ … dt` on
-`s = σ + it`, and `K(x)` is `OesterleDominatingSeriesBound.kernel d M σ x`. For Oesterlé's `J(U*)`,
-`H` is `G(U*, ·)` and 3 applies to any dominating `φ`, such as the squared reduced-forms series.
+`s = σ + it`, `K(x)` is Mathlib's
+`mellinInv σ (fun s => d^(s - 1/2) * (M^(s + 1/2) * Γ(s + 1/2)^2) * ((s - 1/2)^3)⁻¹) x`, and 2 and 3
+are stated in `ComplexOrder`. For Oesterlé's `J(U*)`, `H` is `G(U*, ·)` and 3 applies to any
+dominating `φ`, such as the squared reduced-forms series.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.1)–(3.4.2) (p. 316). -/
@@ -329,17 +341,18 @@ theorem oesterleIntegral_shift_kernel_nonneg_norm_le {d M : ℝ} (hd : 0 < d) (h
             ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
               LSeries ψ ((σ : ℂ) + t * I + 1 / 2) * H ((σ : ℂ) + t * I + 1 / 2) *
                 (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) ∧
-    (∀ σ x : ℝ, 1 / 2 < σ → 0 < x → 0 ≤ kernel d M σ x) ∧
+    (∀ σ x : ℝ, 1 / 2 < σ → 0 < x → 0 ≤ mellinInv σ (fun s => (d : ℂ) ^ (s - 1 / 2) *
+      ((M : ℂ) ^ (s + 1 / 2) * Gamma (s + 1 / 2) ^ 2) * ((s - 1 / 2) ^ 3)⁻¹) x) ∧
     (∀ (ψ : ℕ → ℂ) (H : ℂ → ℂ) (c : ℕ → ℂ) (φ : ℕ → ℝ) (σ : ℝ), 1 / 2 < σ →
       (∀ t : ℝ, LSeries ψ ((σ : ℂ) + t * I + 1 / 2) * H ((σ : ℂ) + t * I + 1 / 2) =
         LSeries c ((σ : ℂ) + t * I)) →
       (∀ n, ‖c n‖ ≤ φ n) → LSeriesSummable (fun n => (φ n : ℂ)) σ →
-      ‖oesterleIntegral d M ψ H (σ + 1 / 2)‖ ≤
-        ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+      ((‖oesterleIntegral d M ψ H (σ + 1 / 2)‖ : ℝ) : ℂ) ≤
+        (1 / (2 * Real.pi)) • ∫ t : ℝ,
           (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
             ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
               LSeries (fun n => (φ n : ℂ)) ((σ : ℂ) + t * I) *
-                (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹).re) := by
+                (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) := by
   have hshift : ∀ (ψ : ℕ → ℂ) (H : ℂ → ℂ) (σ : ℝ),
       oesterleIntegral d M ψ H (σ + 1 / 2) =
         (1 / (2 * Real.pi)) • ∫ t : ℝ,
@@ -354,7 +367,7 @@ theorem oesterleIntegral_shift_kernel_nonneg_norm_le {d M : ℝ} (hd : 0 < d) (h
     simp only [oesterleIntegrand]
     have h1 : ((σ + 1 / 2 : ℝ) : ℂ) + t * I = (σ : ℂ) + t * I + 1 / 2 := by push_cast; ring
     rw [h1, show (σ : ℂ) + t * I + 1 / 2 - 1 = (σ : ℂ) + t * I - 1 / 2 by ring]
-  refine ⟨hshift, fun σ x hσ hx => kernel_nonneg' hd hM hx hσ, ?_⟩
+  refine ⟨hshift, fun σ x hσ hx => (kernel_eq_mellinInv d M σ x) ▸ kernel_nonneg' hd hM hx hσ, ?_⟩
   intro ψ H c φ σ hσ hc hφc hφ
   have hφ0 : ∀ n, 0 ≤ φ n := fun n => (norm_nonneg _).trans (hφc n)
   have hφsum : Summable fun n => ‖LSeries.term (fun n => (φ n : ℂ)) σ n‖ := hφ.norm
@@ -388,6 +401,13 @@ theorem oesterleIntegral_shift_kernel_nonneg_norm_le {d M : ℝ} (hd : 0 < d) (h
   have hsumcK : Summable fun n => ‖c n * kernel d M σ n‖ :=
     (hcsum.mul_right C).of_nonneg_of_le (fun _ => norm_nonneg _) fun n =>
       norm_mul_kernel_le hσ c n
+  have hKim : ∀ n : ℕ, (kernel d M σ n).im = 0 := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [kernel_zero d M σ (by linarith)]
+    exact ((Complex.nonneg_iff.1 (kernel_nonneg' hd hM (Nat.cast_pos.2 hn) hσ)).2).symm
+  rw [Complex.le_def, ofReal_re, ofReal_im, Complex.im_tsum hsumφK]
+  refine ⟨?_, by simp [hKim]⟩
   calc ‖∑' n, c n * kernel d M σ n‖ ≤ ∑' n, ‖c n * kernel d M σ n‖ :=
         norm_tsum_le_tsum_norm hsumcK
     _ ≤ ∑' n, ((φ n : ℂ) * kernel d M σ n).re := by
