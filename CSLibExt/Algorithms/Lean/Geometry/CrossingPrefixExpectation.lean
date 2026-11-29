@@ -35,7 +35,6 @@ of `r`-element subsets containing a given pair, in either binomial or product fo
 open scoped BigOperators ENNReal
 open Finset
 open Cslib.Algorithms.Lean.TimeM (uniformPermutation)
-open StatMech.OSSS.Coding (mem_prefixSet_iff prefixSet)
 
 namespace Cslib.Algorithms.Lean.Geometry
 
