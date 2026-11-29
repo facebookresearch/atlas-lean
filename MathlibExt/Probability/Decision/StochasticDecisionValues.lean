@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Module.Pi
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Lattice.Fold
+public import MathlibExt.Probability.FiniteProbability
+import Mathlib.Algebra.Order.Group.OrderIso
+import MathlibExt.Probability.Decision.ValueOfInformation
 
 /-!
 # Wait-and-see, here-and-now and fixed decisions
@@ -27,11 +27,35 @@ information and of the value of the stochastic solution, for both minimization a
   Chapter 4, “The Value of Information and the Stochastic Solution,” pp. 137–152,
   §4.1, equations (1.2)–(1.3), and §4.2.
   https://doi.org/10.1007/0-387-22618-4_4
+* For the diagonal-evidence interpretation, see ATLAS's `evii_diagonal_eq_optionValue_sub`
+  in `Domains/Economics/Finance/ValueOfInformation.lean`.
 -/
 
 public section
 
 namespace MathlibExt.Probability.Decision.ValueOfInformation
+
+open MathlibExt.Probability.FiniteProbability (expectation)
+
+-- Specialize the value of imperfect information to evidence that reveals the scenario.
+private theorem sup_expected_le_expected_sup {α Ω : Type*} [Fintype Ω]
+    (X : Finset α) (hX : X.Nonempty) (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) (U : α → Ω → ℝ) :
+    X.sup' hX (fun a ↦ expectation p (U a)) ≤
+      expectation p (fun e ↦ X.sup' hX (fun a ↦ U a e)) := by
+  classical
+  let w : Ω → Ω → ℝ := fun ω e ↦ if ω = e then p ω else 0
+  have hCommit : (fun a ↦ commitValue w U a) = fun a ↦ expectation p (U a) := by
+    funext a
+    simp [commitValue, expectation, w, ite_mul]
+  have hInformed : informedValue X hX w U =
+      expectation p (fun e ↦ X.sup' hX (fun a ↦ U a e)) := by
+    simp only [informedValue, expectation]
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    simp only [w, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    exact (Finset.apply_sup'_eq_sup'_comp hX (p e * ·)
+      (fun _ _ ↦ (monotone_mul_left_of_nonneg (hp e)).map_sup _ _)).symm
+  simpa only [evii, sub_nonneg, hCommit, hInformed] using
+    (evii_nonneg (actions := X) (hne := hX) (w := w) (U := U))
 
 /-- **Wait-and-see, here-and-now and fixed decisions.** Let `X` be a finite nonempty feasible
 set common to all scenarios, and let `s` be real vectors of dimension `d` indexed by a finite
@@ -55,26 +79,25 @@ theorem wait_and_see_here_and_now {α Ω : Type*} [Fintype Ω] {d : ℕ}
     (X : Finset α) (hX : X.Nonempty) (s : Ω → Fin d → ℝ) (p : Ω → ℝ)
     (hp : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω, p ω = 1) (C : α → (Fin d → ℝ) → ℝ) :
     let mean := ∑ ω, p ω • s ω
-    let expected := fun x ↦ ∑ ω, p ω * C x (s ω)
-    let wsMin := ∑ ω, p ω * X.inf' hX (fun x ↦ C x (s ω))
+    let expected := fun x ↦ expectation p (fun ω ↦ C x (s ω))
+    let wsMin := expectation p (fun ω ↦ X.inf' hX (fun x ↦ C x (s ω)))
     let hnMin := X.inf' hX expected
-    let wsMax := ∑ ω, p ω * X.sup' hX (fun x ↦ C x (s ω))
+    let wsMax := expectation p (fun ω ↦ X.sup' hX (fun x ↦ C x (s ω)))
     let hnMax := X.sup' hX expected
     (wsMin ≤ hnMin ∧ (∀ x ∈ X, hnMin ≤ expected x) ∧ 0 ≤ hnMin - wsMin ∧
       (∀ x ∈ X, (∀ y ∈ X, C x mean ≤ C y mean) → 0 ≤ expected x - hnMin)) ∧
     (hnMax ≤ wsMax ∧ (∀ x ∈ X, expected x ≤ hnMax) ∧ 0 ≤ wsMax - hnMax ∧
       (∀ x ∈ X, (∀ y ∈ X, C y mean ≤ C x mean) → 0 ≤ hnMax - expected x)) := by
   intro mean expected wsMin hnMin wsMax hnMax
+  have hMax : hnMax ≤ wsMax := sup_expected_le_expected_sup X hX p hp (fun x ω ↦ C x (s ω))
+  -- Maximizing the negated objective reverses the minimization comparison.
+  have hNegInf (f : α → ℝ) : X.sup' hX (fun x ↦ -f x) = -X.inf' hX f :=
+    (map_finset_inf' (OrderIso.neg ℝ) hX f).symm
+  have hNegExpect (f : Ω → ℝ) : expectation p (fun ω ↦ -f ω) = -expectation p f := by
+    simp [expectation, Finset.sum_neg_distrib]
   have hMin : wsMin ≤ hnMin := by
-    apply Finset.le_inf'
-    intro x hx
-    exact Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left
-      (Finset.inf'_le (fun y ↦ C y (s ω)) hx) (hp ω)
-  have hMax : hnMax ≤ wsMax := by
-    apply Finset.sup'_le
-    intro x hx
-    exact Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left
-      (Finset.le_sup' (fun y ↦ C y (s ω)) hx) (hp ω)
+    simpa only [hNegExpect, hNegInf, neg_le_neg_iff] using
+      (sup_expected_le_expected_sup X hX p hp (fun x ω ↦ -C x (s ω)))
   have hFixedMin : ∀ x ∈ X, hnMin ≤ expected x := fun _ hx ↦ Finset.inf'_le expected hx
   have hFixedMax : ∀ x ∈ X, expected x ≤ hnMax := fun _ hx ↦ Finset.le_sup' expected hx
   exact ⟨⟨hMin, hFixedMin, sub_nonneg.mpr hMin, fun x hx _ ↦ sub_nonneg.mpr (hFixedMin x hx)⟩,
