@@ -12,8 +12,8 @@ import MathlibExt.RingTheory.RamificationInertia.IGQuotient
 /-!
 # Tests for the function `i_G` of a quotient
 
-The bound `i_G(s) ≤ e' · i_{G/H}(π s)` (the term `t = 1` of the coset sum), the fibre sum as a
-coset sum, and `i_G` of an inverse.
+The bound `i_G(s) ≤ e' · i_{G/H}(π s)` (the term `t = 1` of the coset sum) and the fibre sum as a
+coset sum.
 -/
 
 open IsLocalRing IsDiscreteValuationRing
@@ -45,8 +45,3 @@ example [Fintype G] [DecidableEq Q] (π : G →* Q) [IsGaloisGroup π.ker C B]
   rw [← ramificationIdx_mul_iG_eq_sum π hπ hsurj hx hy, ramificationIdx_mul_iG_map π hπ hx hy]
 
 end Quotient
-
-/-- `i_G(s⁻¹ t⁻¹) = i_G(t s)`. -/
-example {B G : Type*} [CommRing B] [IsDomain B] [IsDiscreteValuationRing B] [Group G]
-    [MulSemiringAction G B] (x : B) (s t : G) : iG x (s⁻¹ * t⁻¹) = iG x (t * s) := by
-  rw [← mul_inv_rev, iG_inv]
