@@ -60,7 +60,10 @@ def envelopingQuotientEquiv (S : LieSubmodule R L M) :
   letI := LieModule.universalEnvelopingModule R L M
   letI := LieModule.universalEnvelopingModule R L (M ⧸ S)
   let f := envelopingQuotientMap S
-  have hf : Function.Surjective f := LieSubmodule.Quotient.surjective_mk' S
+  have hf : Function.Surjective f := by
+    intro q
+    induction q using Submodule.Quotient.induction_on with
+    | _ m => exact ⟨m, rfl⟩
   exact (Submodule.quotEquivOfEq (toEnvelopingSubmodule S) f.ker
     (envelopingQuotientMap_ker S).symm).trans (f.quotKerEquivOfSurjective hf)
 
@@ -71,8 +74,7 @@ theorem envelopingQuotientEquiv_mk (S : LieSubmodule R L M) (m : M) :
     envelopingQuotientEquiv S (Submodule.Quotient.mk m) = LieSubmodule.Quotient.mk' S m := by
   letI := LieModule.universalEnvelopingModule R L M
   letI := LieModule.universalEnvelopingModule R L (M ⧸ S)
-  rw [envelopingQuotientEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
-    LinearMap.quotKerEquivOfSurjective_apply_mk]
+  rw [envelopingQuotientEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
   rfl
 
 /-- Scalar operators descend through the actual Lie quotient projection. -/
@@ -97,7 +99,10 @@ theorem envelopingQuotientEquiv_map_mk
     letI := LieModule.universalEnvelopingModule R L N
     letI := LieModule.universalEnvelopingModule R L (N ⧸ T)
     let hU : toEnvelopingSubmodule S ≤
-        (toEnvelopingSubmodule T).comap (LieModuleHom.toUniversalEnvelopingLinearMap f) := hST
+        (toEnvelopingSubmodule T).comap (LieModuleHom.toUniversalEnvelopingLinearMap f) := by
+      have h0 : toEnvelopingSubmodule S ≤ toEnvelopingSubmodule (T.comap f) :=
+        (envelopingOrderIso (R := R) (L := L) (M := M)).monotone hST
+      exact (toEnvelopingSubmodule_comap f T) ▸ h0
     envelopingQuotientEquiv T
         (Submodule.mapQ (toEnvelopingSubmodule S) (toEnvelopingSubmodule T)
           (LieModuleHom.toUniversalEnvelopingLinearMap f) hU (Submodule.Quotient.mk m)) =
@@ -105,7 +110,9 @@ theorem envelopingQuotientEquiv_map_mk
   letI := LieModule.universalEnvelopingModule R L M
   letI := LieModule.universalEnvelopingModule R L N
   letI := LieModule.universalEnvelopingModule R L (N ⧸ T)
-  rw [Submodule.mapQ_apply, envelopingQuotientEquiv_mk]
+  change envelopingQuotientEquiv T (Submodule.Quotient.mk (f m)) =
+    LieSubmodule.Quotient.mk' T (f m)
+  exact envelopingQuotientEquiv_mk T (f m)
 
 end Naturality
 

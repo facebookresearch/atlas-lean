@@ -66,7 +66,8 @@ variable {R L M}
 /-- An equivariant map to a trivial coefficient module kills the whole native action submodule. -/
 theorem actionSubmodule_le_ker [IsTrivial L N] (f : M →ₗ⁅R,L⁆ N) :
     ⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ ≤ f.ker := by
-  apply LieSubmodule.lie_le_iff.mpr
+  apply (LieSubmodule.lie_le_iff (N := (⊤ : LieSubmodule R L M))
+    (N' := f.ker) (I := (⊤ : LieIdeal R L))).mpr
   intro x hx m hm
   change f ⁅x, m⁆ = 0
   rw [f.map_lie]

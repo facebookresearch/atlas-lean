@@ -34,7 +34,7 @@ variable {R : Type u} [CommRing R] {L : Type v} [LieRing L] [LieAlgebra R L]
   {N : Type w'} [AddCommGroup N] [Module R N] [LieRingModule L N]
 
 /-- The native first isomorphism identifies the Lie quotient by a kernel with the actual range. -/
-def quotKerEquivRange (f : M →ₗ⁅R,L⁆ N) : M ⧸ f.ker ≃ₗ⁅R,L⁆ f.range := by
+def quotKerEquivRange (f : M →ₗ⁅R,L⁆ N) : (M ⧸ f.ker) ≃ₗ⁅R,L⁆ f.range := by
   let e := f.toLinearMap.quotKerEquivRange
   exact
     { toLinearMap := e.toLinearMap
@@ -59,7 +59,7 @@ theorem quotKerEquivRange_toLinearEquiv (f : M →ₗ⁅R,L⁆ N) :
 
 /-- A surjective equivariant coefficient map identifies its kernel quotient with its target. -/
 def quotKerEquivOfSurjective (f : M →ₗ⁅R,L⁆ N) (hf : Function.Surjective f) :
-    M ⧸ f.ker ≃ₗ⁅R,L⁆ N := by
+    (M ⧸ f.ker) ≃ₗ⁅R,L⁆ N := by
   let e := f.toLinearMap.quotKerEquivOfSurjective hf
   exact
     { toLinearMap := e.toLinearMap
@@ -105,7 +105,7 @@ variable {R : Type u} [CommRing R] {L : Type v} [LieRing L] [LieAlgebra R L]
 
 /-- For nested Lie submodules, the native third isomorphism is a Lie-module equivalence. -/
 def quotientQuotientEquivQuotient (S T : LieSubmodule R L M) (h : S ≤ T) :
-    (M ⧸ S) ⧸ T.map (Quotient.mk' S) ≃ₗ⁅R,L⁆ M ⧸ T := by
+    ((M ⧸ S) ⧸ T.map (Quotient.mk' S)) ≃ₗ⁅R,L⁆ M ⧸ T := by
   let e := Submodule.quotientQuotientEquivQuotient S.toSubmodule T.toSubmodule h
   exact
     { toLinearMap := e.toLinearMap
