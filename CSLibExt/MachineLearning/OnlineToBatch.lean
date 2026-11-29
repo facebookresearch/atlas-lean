@@ -36,16 +36,19 @@ import Mathlib.Probability.Martingale.Basic
 /-!
 # Online-to-batch conversion
 
-An online algorithm run on independent examples produces iterates whose average generalizes:
-with probability at least `1 - δ`, the risk of the average iterate is at most the risk of a
-fixed comparator plus the regret against it over `T` plus `√(8 * log (2 / δ) / T)` for losses
-in `[0, 1]`.
-In expectation the same conversion holds without the deviation term.
+An online algorithm run on measurable, independent examples sharing a common law produces
+iterates whose average generalizes: with probability at least `1 - δ`, the risk of the average
+iterate is at most the risk of one fixed comparator in the convex decision set plus the regret
+against it over the positive horizon `T` plus `√(8 * log (2 / δ) / T)` for losses in `[0, 1]`,
+where the jointly measurable loss is convex in the decision on the set. In expectation the
+same conversion holds without the deviation term under a uniform absolute loss bound on the
+set; the probability form assumes a loss range on the set and a tolerance between zero and one.
 
 The online algorithm itself is arbitrary: the generic bounds assume only that each iterate
-depends on past examples (measurability with respect to `pastSigma`) and that the cumulative
-regret against the comparator is bounded. No specific update rule appears in the generic
-forms. The averaged iterate lies in the decision set by convexity of the set.
+stays in the set, depends on past examples (measurability with respect to `pastSigma`), and
+that the cumulative regret against the comparator is bounded on every path. No specific update
+rule appears in the generic forms. The averaged iterate lies in the decision set by convexity
+of the set; the risk inequalities themselves need convexity of the loss in the decision.
 
 The projected-gradient corollaries instantiate the regret hypothesis with `ogd_regret`. They
 need only the distance from the start to the comparator: neither point need lie in a bounded
@@ -92,8 +95,10 @@ may depend only on these examples. -/
 def pastSigma (Z : ℕ → Ω → 𝒵) (t : ℕ) : MeasurableSpace Ω :=
   ⨆ i ∈ Set.Iio t, MeasurableSpace.comap (Z i) inferInstance
 
-/-- If `X` and `Y` are independent and `Y` has law `ν`, the expectation of `F (X ω) (Y ω)`
-is the iterated integral: the outer expectation over `X` of the `ν`-expectation of `F`. -/
+/-- If the measurable random variables `X` and `Y` are independent and `Y` has law `ν`, the
+expectation of `F (X ω) (Y ω)` is the iterated integral: the outer expectation over `X` of
+the `ν`-expectation of `F`. The integrand is jointly measurable and uniformly bounded;
+independence alone does not justify the identity. -/
 theorem integral_comp_eq_integral_integral_of_indepFun {α : Type*} [MeasurableSpace α]
     {ν : Measure 𝒵} [IsProbabilityMeasure ν] {X : Ω → α} {Y : Ω → 𝒵}
     (hX : Measurable X) (hY : Measurable Y) (hind : IndepFun X Y μ) (hlaw : μ.map Y = ν)
@@ -258,8 +263,13 @@ section GenericExpectation
 variable [NormedSpace ℝ E]
 
 /-- Expected risk of the average iterate: at most the comparator risk plus the regret over `T`.
-The online algorithm is arbitrary subject to the past-measurability and regret hypotheses; the
-average lies in the decision set by convexity. -/
+The examples are measurable, independent, and share the common law; the jointly measurable
+loss is convex in the decision on the convex set; the horizon is positive; the comparison is
+with one fixed comparator in the set, which need not be best in class. The expectation form
+assumes a uniform absolute loss bound on the set. The iterates stay in the set, are measurable
+with respect to the strict past, and have cumulative regret at most `R` against the comparator
+on every path. The averaged iterate lies in the set by convexity of the set; the risk
+inequality itself uses convexity of the loss. -/
 theorem integral_risk_average_le {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z) {M : ℝ} (hbd : ∀ w ∈ K, ∀ z, |ℓ w z| ≤ M)
@@ -522,8 +532,14 @@ section OGDExpectation
 variable [InnerProductSpace ℝ E]
 
 /-- Projected-gradient corollary in expectation: the regret hypothesis is discharged by
-`ogd_regret`. Only the distance from the start to the comparator is needed, and the
-subgradient hypothesis is only toward the comparator on the decision set. -/
+`ogd_regret` at step size `D / (G * √T)` with positive gradient and distance bounds. The
+examples are measurable, independent, and share the common law; the jointly measurable loss
+is convex in the decision on the convex set; the horizon is positive; the comparison is with
+one fixed comparator in the set, which need not be best in class. The expectation form
+assumes a uniform absolute loss bound on the set. The start point lies in the set at distance
+at most `D` from the comparator; the update map is nonexpansive, takes values in the set, and
+fixes the comparator; the measurable update direction satisfies the supporting inequality
+toward the comparator and the norm bound on the set. No diameter bound on the set is needed. -/
 theorem integral_risk_ogd_average_le {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z) {M : ℝ} (hbd : ∀ w ∈ K, ∀ z, |ℓ w z| ≤ M)
@@ -672,8 +688,15 @@ section GenericHighProbability
 variable [NormedSpace ℝ E]
 
 /-- High-probability form: with `μ`-measure at least `1 - δ`, the risk of the average iterate
-is at most the comparator risk plus the regret over `T` plus the deviation term. The constant
-is fixed by `MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality`. -/
+is at most the comparator risk plus the regret over `T` plus the deviation term
+`(b - a) * √(8 * log (1 / δ) / T)`. The constant is fixed by
+`MathlibExt.Probability.AzumaInequalityWanted.azuma_inequality`. The examples are measurable,
+independent, and share the common law; the jointly measurable loss is convex in the decision
+on the convex set; the horizon is positive; the comparison is with one fixed comparator in
+the set, which need not be best in class. The probability form assumes a loss range on the
+set and a tolerance between zero and one. The iterates stay in the set, are measurable with
+respect to the strict past, and have cumulative regret at most `R` against the comparator on
+every path. -/
 theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z)
@@ -1095,7 +1118,13 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
 
 /-- Primary-source form for `[0, 1]` losses: with `μ`-measure at least `1 - δ`, the risk of the
 average iterate is at most the comparator risk plus the regret over `T` plus
-`√(8 * log (2 / δ) / T)`. -/
+`√(8 * log (2 / δ) / T)`, recovering Hazan, *Introduction to Online Convex Optimization*,
+second edition, Section 9.2. The examples are measurable, independent, and share the common
+law; the jointly measurable loss is convex in the decision on the convex set; the horizon is
+positive; the comparison is with one fixed comparator in the set, which need not be best in
+class. The probability form assumes the `[0, 1]` loss range on the set and a tolerance
+between zero and one. The iterates stay in the set, are measurable with respect to the strict
+past, and have cumulative regret at most `R` against the comparator on every path. -/
 theorem measureReal_risk_average_gt_le_zero_one {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z)
@@ -1126,7 +1155,16 @@ variable [InnerProductSpace ℝ E]
 
 /-- Projected-gradient high-probability form: with `μ`-measure at least `1 - δ`, the risk of
 the averaged projected-gradient iterates is at most the comparator risk plus `G * D / √T`
-plus the deviation term. -/
+plus the deviation term `(b - a) * √(8 * log (1 / δ) / T)`. The regret hypothesis is
+discharged by `ogd_regret` at step size `D / (G * √T)` with positive gradient and distance
+bounds. The examples are measurable, independent, and share the common law; the jointly
+measurable loss is convex in the decision on the convex set; the horizon is positive; the
+comparison is with one fixed comparator in the set, which need not be best in class. The
+probability form assumes a loss range on the set and a tolerance between zero and one. The
+start point lies in the set at distance at most `D` from the comparator; the update map is
+nonexpansive, takes values in the set, and fixes the comparator; the measurable update
+direction satisfies the supporting inequality toward the comparator and the norm bound on the
+set. No diameter bound on the set is needed. -/
 theorem measureReal_risk_ogd_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure ν]
     {K : Set E} (hK : Convex ℝ K) {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
     (hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z)
