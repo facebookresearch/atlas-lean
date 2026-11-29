@@ -67,7 +67,7 @@ private def averageLinear (s t : ℂ) : Source →ₗ[ℂ] ℂ where
     simp only [Prod.fst_add, Prod.snd_add]
     ring
   map_smul' c a := by
-    simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+    simp only [Prod.smul_fst, Prod.smul_snd, RingHom.id_apply, smul_eq_mul]
     ring
 
 private theorem weightedGramFactor (n : ℕ) (s : ℂ) (a b : Fin n → ℂ) :
