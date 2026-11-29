@@ -34,10 +34,12 @@ existential and without that theorem's positivity of `α` and `A` (`A` may be an
   this form, absorbing `g 1` into `A` and `g 2` into `δ`.
 * `hasLogRatioExpansion_of_le_one`: in degree `d ≤ 1` every sequence has the expansion.
 * `HasLogRatioExpansion.shift`: the expansion survives `n ↦ n + N`.
-* `HasLogRatioExpansion.eventually_card_roots`: the expansion, eventual positivity and a lower
-  bound on `log (α (n + 1) / α n)` give eventual hyperbolicity of the Jensen polynomials, in the
-  wording `roots.card = natDegree`. The criterion asks for `A > 0`; multiplying `α n` by `e^{c n}`
-  adds `c` to `A` and only rescales the variable of each Jensen polynomial.
+* `HasLogRatioExpansion.eventually_card_roots`: for `d ≥ 1`, the expansion, eventual positivity of
+  `α`, and an eventual lower bound on `log (α (n + 1) / α n)` give eventual hyperbolicity of the
+  Jensen polynomials, in the wording `roots.card = natDegree`. The criterion asks for `A > 0`;
+  multiplying `α n` by `e^{c n}` adds `c` to `A` while multiplying each Jensen polynomial by the
+  nonzero scalar `e^{c n}` and substituting `e^c X` for `X`, both of which preserve degree and
+  real-root multiplicities.
 -/
 
 open Filter Asymptotics Polynomial Finset

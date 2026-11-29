@@ -40,13 +40,13 @@ real `s`
 the same
   recurrence without boundary term (`sSer_rec`, from `bT_rec`);
 * `norm_iArc_sub_sSer_le`, `norm_iArc_sub_sSer_neg_half`: **descent** from two values `s₀, s₀+1 > 1`
-down to
-  `s = −r/2` (`s₀ = ⌊r/2⌋ + 2 − r/2 ∈ {3/2, 2}`), every constant explicit:
-  `‖I_y(−r/2) − S(−r/2, m)‖ ≤ e^{A/(2y)+my} P_r(y)/π` for `m ≥ A + r/2 + 2`;
-* `norm_iArc_sub_sSer_saddle`: at the saddle `y = √(A/m)` the exponential is `e^{(3/2)√(Am)}`
-  (`saddle_exp`), against a main term `S(−r/2, m)` with exponential rate `e^z` where `z = 2√(Am)`
-  (`MajorArc` `bT_neg_half_eq`, `le_besselInt`; note that `besselInt a z / e^z → 0` and the cited
-  lower bound carries a polynomial loss `z^{−(a+1)}` with `a = (r+1)/2`).
+  down to `s = −r/2` (`s₀ = ⌊r/2⌋ + 2 − r/2 ∈ {3/2, 2}`), every constant explicit: for `A ≥ 0`,
+  `y > 0`, and `m ≥ A + r/2 + 2`, `‖I_y(−r/2) − S(−r/2, m)‖ ≤ e^{A/(2y)+my} P_r(y)/π`;
+* `norm_iArc_sub_sSer_saddle`: for `A > 0` and `m ≥ A + r/2 + 2`, at the saddle `y = √(A/m)` the
+  exponential is `e^{(3/2)√(Am)}` (`saddle_exp`), against a main term `S(−r/2, m)` with exponential
+  rate `e^z` where `z = 2√(Am)` (`MajorArc` `bT_neg_half_eq`, `le_besselInt`; note that
+  `besselInt a z / e^z → 0` and the cited lower bound carries a polynomial loss `z^{−(a+1)}` with
+  `a = (r+1)/2`).
 -/
 
 open Filter Topology Set MeasureTheory Complex
