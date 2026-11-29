@@ -60,11 +60,41 @@ structure KleisliTriple (C : Type u) [Category.{v} C] where
 
 attribute [simp] KleisliTriple.extend_unit
 attribute [reassoc (attr := simp)] KleisliTriple.unit_extend
-attribute [reassoc] KleisliTriple.extend_comp
+attribute [reassoc (attr := simp)] KleisliTriple.extend_comp
 
 namespace KleisliTriple
 
-variable {C : Type u} [Category.{v} C] (T : KleisliTriple C)
+variable {C : Type u} [Category.{v} C]
+
+section Constructor
+
+variable (obj : C → C) (unit : (X : C) → X ⟶ obj X)
+  (extend : {X Y : C} → (X ⟶ obj Y) → (obj X ⟶ obj Y))
+  (h₁ : ∀ X, extend (unit X) = 𝟙 (obj X))
+  (h₂ : ∀ {X Y} (f : X ⟶ obj Y), unit X ≫ extend f = f)
+  (h₃ : ∀ {X Y Z} (f : X ⟶ obj Y) (g : Y ⟶ obj Z),
+    extend f ≫ extend g = extend (f ≫ extend g))
+
+/-- **Object of a constructed Kleisli triple.** The object at `X` is the supplied object map
+applied to `X`. -/
+lemma mk_obj (X : C) : (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).obj X = obj X := rfl
+
+/-- **Unit of a constructed Kleisli triple.** The projected unit at `X` is heterogeneously
+equal to the supplied unit at `X`, across the object equality `mk_obj`. -/
+lemma mk_unit (X : C) : (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).unit X ≍ unit X :=
+  HEq.rfl
+
+/-- **Extension of a constructed Kleisli triple.** If `f` into the projected target and `g`
+into the supplied target are heterogeneously equal, the projected extension of `f` and the
+supplied extension of `g` are heterogeneously equal. Their endpoints agree by `mk_obj`. -/
+lemma mk_extend {X Y : C} (f : X ⟶ (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).obj Y)
+    (g : X ⟶ obj Y) (h : f ≍ g) :
+    (KleisliTriple.mk obj unit @extend h₁ @h₂ @h₃).extend f ≍ extend g :=
+  heq_of_eq (congrArg (@extend X Y) (eq_of_heq h))
+
+end Constructor
+
+variable (T : KleisliTriple C)
 
 /-- **Mono requirement.** Every unit of the Kleisli triple is a monomorphism in the base
 category, as in Moggi, *Notions of computation and monads*, Definition 1.2. -/
@@ -81,8 +111,9 @@ private lemma extend_comp_of_unit {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ T.obj Z) 
 /-- **Monad induced by a Kleisli triple.** The monad has object map `T.obj`, arrow map
 `f ↦ T.extend (f ≫ T.unit Y)` for `f : X ⟶ Y`, unit `T.unit`, and multiplication at `X`
 given by `T.extend (𝟙 (T.obj X))`. This is the forward construction in Moggi,
-*Notions of computation and monads*, Proposition 1.6. -/
-@[simps!]
+*Notions of computation and monads*, Proposition 1.6. The projection lemmas are available for
+explicit rewriting; `simp` retains the standard monad operations so their laws can fire. -/
+@[simps! (isSimp := false)]
 def toMonad : CategoryTheory.Monad C where
   toFunctor :=
     { obj := T.obj
@@ -130,12 +161,19 @@ lemma kleisli_id_of_heq (X : Kleisli T.toMonad) :
 composite `f ≫ g` in `Kleisli T.toMonad` is the underlying arrow of `f` followed by the
 extension of the underlying arrow of `g`, as in Moggi, *Notions of computation and monads*,
 Definition 1.3. -/
+@[simp↓]
 lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).of = f.of ≫ T.extend g.of := by
   have h (k : Y.of ⟶ T.obj Z.of) :
       T.extend (k ≫ T.unit (T.obj Z.of)) ≫ T.extend (𝟙 (T.obj Z.of)) = T.extend k := by
     rw [T.extend_comp_of_unit, Category.comp_id]
   exact congrArg (fun k : T.obj Y.of ⟶ T.obj Z.of => f.of ≫ k) (h g.of)
+
+-- Check the untransported simp normal form in the owner, where the hom types are defeq.
+example {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (f ≫ g).of = f.of ≫ T.extend g.of := by
+  simp
+  rfl
 
 /-- **Kleisli composition across the object equalities.** The underlying arrow of `f ≫ g`
 is heterogeneously equal to the composite of the transported `f.of` with the extension of
