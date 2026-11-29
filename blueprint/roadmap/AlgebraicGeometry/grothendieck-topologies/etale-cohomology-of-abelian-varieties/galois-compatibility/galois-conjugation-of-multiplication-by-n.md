@@ -21,6 +21,9 @@ $t_b$ for the translation by $b \in A(K)$ and $n_{A_K}$ for multiplication by $n
    identifies the inverse image of the constant sheaf $A_n(K)$ with itself,
    $\alpha^*(c_n) = (s^{-1})_*(c_n)$.
 
+No cited source states 1 or 2; both are direct computations from the definitions, given below.
+Milne's Remark I.12.5 states without proof the Galois compatibility that they serve.
+
 For 1, $\alpha$ is the base change of $\mathrm{id}_A$ along $\operatorname{Spec} \sigma$, so it
 commutes with the base changes to $K$ of $n_A$ and of the group law of $A$. For a $K$-point $b$ of
 $A_K$, the $K$-point $\alpha \circ b \circ (\operatorname{Spec} \sigma)^{-1}$ is $\sigma^{-1} b$: on

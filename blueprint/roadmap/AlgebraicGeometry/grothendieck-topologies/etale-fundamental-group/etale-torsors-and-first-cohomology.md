@@ -27,6 +27,12 @@ In particular, for an automorphism $s$ of a commutative $M$, the covering $P$ wi
 $p \mapsto p \, s(m)$ is an $M$-torsor $P^s$ with class $(s^{-1})_*[P]$: the map
 $p \mapsto [p, 1]$ from $P$ to $P \times^{M, s^{-1}} M$ sends $p \, s(m)$ to $[p, 1] m$.
 
+These statements are for any scheme $X$. Milne's notes assume schemes locally noetherian (p. 4);
+over an arbitrary base, 1 rests on the effectivity of descent for schemes affine over the base, on
+which SGA 1, XI, §4 builds its principal bundles over any base scheme, and 2 comes from Lemma 21.4.3
+of the Stacks Project, which identifies the isomorphism classes of torsors under an abelian sheaf on
+any site with its first cohomology.
+
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:
@@ -61,7 +67,8 @@ This node is still to be broken down. A good expansion states and links:
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in
   Mathematics 224, Springer, 1971; read in the annotated edition of the Société Mathématique de
   France (Documents Mathématiques 3, 2003), arXiv:math/0206203v2, whose page numbers are given:
-  Exposé XI, Définition 4.1, p. 226, Proposition 4.2 and Corollaire 4.3, p. 227, the associated
+  Exposé XI, the opening of §4, p. 225 (a base scheme $S$ with no further hypothesis), Définition
+  4.1, p. 226, Proposition 4.2 and Corollaire 4.3, p. 227, the associated
   bundles, functorial in the group and compatible with any base change, and Définition 4.4, p. 228,
   and §5, pp. 230–231 (for a connected base, a principal bundle under a finite constant group is a
   principal covering, classified by the continuous homomorphisms from $\pi_1$ up to conjugation).

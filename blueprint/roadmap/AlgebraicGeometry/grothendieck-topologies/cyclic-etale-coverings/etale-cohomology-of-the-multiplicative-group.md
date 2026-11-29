@@ -11,6 +11,9 @@ $\mathbb{G}_m$-torsor $U \mapsto \operatorname{Isom}(\mathcal{O}_U, \mathcal{L}|
 $\mathbb{G}_m$-torsor on $X_{\mathrm{et}}$ is trivial on a Zariski covering. For $X$ the spectrum of
 a field this is the vanishing of $H^1$, Hilbert's Theorem 90 in its general form.
 
+For any scheme, the identification is Theorem 59.24.1 of the Stacks Project:
+$H^1_{\mathrm{et}}(X, \mathbb{G}_m) = H^1_{\mathrm{Zar}}(X, \mathbb{G}_m) = \operatorname{Pic}(X)$.
+
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:
@@ -40,4 +43,5 @@ This node is still to be broken down. A good expansion states and links:
   Mathematics 224, Springer, 1971; read in the annotated edition of the Société Mathématique de
   France (Documents Mathématiques 3, 2003), arXiv:math/0206203v2, whose page numbers are given:
   Exposé XI, Proposition 5.1, p. 232, and Corollaire 5.3, pp. 232–233.
-- The Stacks Project, Tag 03AJ (Lemma 21.4.3), <https://stacks.math.columbia.edu/tag/03AJ>.
+- The Stacks Project, Tag 03P8 (Theorem 59.24.1), <https://stacks.math.columbia.edu/tag/03P8>, for
+  any scheme, and Tag 03AJ (Lemma 21.4.3), <https://stacks.math.columbia.edu/tag/03AJ>.

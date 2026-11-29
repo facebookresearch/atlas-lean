@@ -41,6 +41,10 @@ as transition maps, which are surjective, so its $R^1\varprojlim$ vanishes
 ([Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md),
 item 3).
 
+The exact sequence used for 2 is also Jannsen's (3.1), which he states for the continuous étale
+cohomology of any inverse system of abelian sheaves on the étale site of any scheme; with the
+identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
+
 ## Depends on
 
 - [Continuous Module Sheaf](../../not-yet-classified/continuous-adic-coefficients/continuous-module-sheaf.md),
@@ -67,3 +71,5 @@ item 3).
   numbers above are those of the arXiv version).
 - The Stacks Project, Tag 07KY (Lemma 15.88.10), <https://stacks.math.columbia.edu/tag/07KY>, and Tag
   07KW (Lemma 15.88.1), <https://stacks.math.columbia.edu/tag/07KW>.
+- U. Jannsen, *Continuous étale cohomology*, Math. Ann. 280 (1988), 207–245: §3, the definition of
+  continuous étale cohomology and the exact sequence (3.1), p. 216.
