@@ -85,7 +85,7 @@ private def m (n : ℕ) :
 
 private lemma m_tmul (n : ℕ) (φ ψ : Coeff (SimplexCategory.mk n)) :
     (m n).hom (φ ⊗ₜ[ℤ] ψ) = φ * ψ :=
-  TensorProduct.lift.tmul (pointProduct n) φ ψ
+  TensorProduct.lift.tmul (f' := pointProduct n) φ ψ
 
 private lemma pair_coface (n : ℕ) (i : Fin (n + 2)) :
     (A.δ i ⊗ₘ A.δ i) ≫ m (n + 1) = m n ≫ A.δ i := by
@@ -149,9 +149,15 @@ private def exchanged : A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.
 private lemma exchanged_apply : (exchanged.hom (φ ⊗ₜ[ℤ] ψ)) coloring₃ = (15 : ℤ) := by
   have ht : exchanged (φ ⊗ₜ[ℤ] ψ) =
       (m 2).hom ((A.map (backInclusion 1 1 2 (by decide))).hom φ ⊗ₜ[ℤ]
-        (A.map (frontInclusion 1 1 2 (by decide))).hom ψ) :=
-    (ModuleCat.comp_apply _ (m 2) (φ ⊗ₜ[ℤ] ψ)).trans
-      (congrArg (m 2).hom (ModuleCat.MonoidalCategory.tensorHom_tmul _ _ φ ψ))
+        (A.map (frontInclusion 1 1 2 (by decide))).hom ψ) := by
+    change ((A.map (backInclusion 1 1 2 (by decide)) ⊗ₘ
+      A.map (frontInclusion 1 1 2 (by decide))) ≫ m 2) (φ ⊗ₜ[ℤ] ψ) = _
+    exact (ModuleCat.comp_apply
+      (A.map (backInclusion 1 1 2 (by decide)) ⊗ₘ
+        A.map (frontInclusion 1 1 2 (by decide))) (m 2) (φ ⊗ₜ[ℤ] ψ)).trans
+      (congrArg (m 2).hom (ModuleCat.MonoidalCategory.tensorHom_tmul
+        (A.map (backInclusion 1 1 2 (by decide)))
+        (A.map (frontInclusion 1 1 2 (by decide))) φ ψ))
   have hv := congrArg (fun f : Coeff (SimplexCategory.mk 2) => f coloring₃)
     (ht.trans (m_tmul 2 _ _))
   exact hv.trans (by decide)
@@ -160,7 +166,7 @@ private abbrev leftCup :
     (A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1)) ⊗
       A.obj (SimplexCategory.mk 1) ⟶ A.obj (SimplexCategory.mk 3) :=
   (awPair A A A m 1 1 2 rfl ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))) ≫
-    awPair A A A m 2 1 3 (by decide) ≫ (𝟙 A).app (SimplexCategory.mk 3)
+    awPair A A A m 2 1 3 (by decide) ≫ 𝟙 (A.obj (SimplexCategory.mk 3))
 
 private abbrev rightCup :
     (A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1)) ⊗
@@ -170,9 +176,10 @@ private abbrev rightCup :
     (𝟙 (A.obj (SimplexCategory.mk 1)) ⊗ₘ awPair A A A m 1 1 2 rfl) ≫
     awPair A A A m 1 2 3 (by decide)
 
-private lemma cup_assoc : leftCup = rightCup :=
-  awPair_assoc A A A A A A A m m m m pair_coface pair_coface
+private lemma cup_assoc : leftCup = rightCup := by
+  have h := awPair_assoc A A A A A A A m m m m pair_coface pair_coface
     (𝟙 A) product_assoc 1 1 1 3 (by decide)
+  simpa only [leftCup, rightCup, NatTrans.id_app] using h
 
 private lemma leftCup_value :
     (leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ)) coloring₄ = (238 : ℤ) := by
