@@ -100,8 +100,8 @@ branch. -/
 def branch (h : MatchingCoalescentHistory t.shape) (u : internalNodes t) : List Bool :=
   (h.1 ⟨u.1, mem_internalAddrs_shape.2 u.2⟩).1
 
-/-- In a matching coalescent history, each internal node is placed on its own branch or on the
-branch of one of its ancestors. -/
+-- In a matching coalescent history, each internal node is placed on its own branch or on the
+-- branch of one of its ancestors.
 theorem branch_prefix (h : MatchingCoalescentHistory t.shape) (u : internalNodes t) :
     h.branch u <+: u.1 :=
   (forall_leafNodes_prefix_iff u.2).1 fun x hx hux =>
@@ -111,7 +111,7 @@ theorem branch_mono (h : MatchingCoalescentHistory t.shape) (u v : internalNodes
     (huv : u.1 <+: v.1) : h.branch u <+: h.branch v :=
   h.2.2 _ _ huv
 
-/-- The root of a tree is placed on the root branch. -/
+-- The root of a tree is placed on the root branch.
 theorem branch_nil (h : MatchingCoalescentHistory t.shape) (hr : [] ∈ internalNodes t) :
     h.branch ⟨[], hr⟩ = [] :=
   prefix_nil.1 (h.branch_prefix ⟨[], hr⟩)
