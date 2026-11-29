@@ -1636,7 +1636,7 @@
   "CSLibExt/Complexity/Algebraic/SquareMatrixMultiplicationBounds": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Matrix multiplication exponent"},
   "CSLibExt/Complexity/Algebraic/StrassenCircuit": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Matrix multiplication exponent"},
   "CSLibExt/Complexity/BPPAmplification": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error probabilistic classes RP and BPP"},
-  "CSLibExt/Complexity/BooleanFormula": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean formulas: substitution, depth and size"},
+  "CSLibExt/Complexity/BooleanFormula": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
   "CSLibExt/Complexity/BooleanFunctions/Certificate": {"to": "Combinatorics/boolean-functions", "title": "Certificates from decision-tree computation paths"},
   "CSLibExt/Complexity/BooleanFunctions/Hypercontractivity": {"to": "Probability/concentration-inequalities", "title": "Bonami–Beckner hypercontractivity"},
   "CSLibExt/Complexity/BooleanFunctions/Hypercontractivity/CappedExponentGap": {"to": "Combinatorics/boolean-functions", "title": "Kahn–Kalai–Linial inequality"},

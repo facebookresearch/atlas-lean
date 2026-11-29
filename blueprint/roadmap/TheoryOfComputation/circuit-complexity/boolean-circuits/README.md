@@ -1,5 +1,7 @@
 # Boolean circuits
 
+Straight-line Boolean circuits over the gates NOT, AND and OR, how appending a gate changes their outputs, values and depths, and Boolean formulas with their evaluation, substitution, depth and size.
+
 - [Boolean gates](boolean-gate.md)
 - [Boolean signature](boolean-signature.md)
 - [Boolean interpretation](boolean-interpretation.md)
@@ -15,3 +17,4 @@
 - [Value of an appended gate](eval-snoc-line-last.md)
 - [Appending a gate keeps the earlier output depths](output-depths-snoc-line-cast-succ.md)
 - [Depth of an appended gate](output-depths-snoc-line-last.md)
+- [Boolean formulas: substitution, depth and size](boolean-formulas-substitution-depth-and-size/README.md)
