@@ -28,3 +28,8 @@ example : negVariableChange (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℚ) = ⟨-
 example {F : Type*} [Field F] [DecidableEq F] (W : WeierstrassCurve F) (P : W.toAffine.Point) :
     stabilizerAddEquiv W ⟨negVariableChange W, negVariableChange_mem_stabilizer W⟩ P = -P := by
   rw [stabilizerAddEquiv_negVariableChange, AddEquiv.neg_apply]
+
+/-- Over the commutative ring `ℤ`, `C₋` fixes `y² + y = x³ - x`. -/
+example : negVariableChange (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℤ) • ⟨0, 0, 1, -1, 0⟩ =
+    (⟨0, 0, 1, -1, 0⟩ : WeierstrassCurve ℤ) :=
+  negVariableChange_smul _
