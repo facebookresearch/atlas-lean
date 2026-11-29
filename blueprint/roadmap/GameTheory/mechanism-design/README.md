@@ -14,7 +14,6 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Bilateral trade impossibility (dominant-strategy form)](bilateral-trade-impossibility.md)
 - [Characterization of proper scoring rules](characterization-of-proper-scoring-rules.md)
 - [Scoring rules and properness for finite outcomes](remaining-clauses-of-scoring-rules-and-properness.md)
-- [Truthful scheduling on unrelated machines](truthful-scheduling-on-unrelated-machines/README.md)
 - [Combinatorial Agency and Rational Cryptography](contracts-and-rational-cryptography/README.md)
 - [Reputation Systems and Peer-to-Peer Incentives](reputation-and-peer-to-peer-incentives/README.md)
 - [Characterizations of Dominant-Strategy Incentive Compatibility](dsic-characterizations/README.md)
@@ -26,9 +25,8 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Online Mechanism Design](online-mechanism-design/README.md)
 - [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
-- [Standard Proper Scoring Rules](standard-scoring-rules/README.md)
-- [Truthful Scheduling and Budget-Constrained Auctions](truthful-scheduling-and-budgets/README.md)
-- [Logarithmic market scoring rule (LMSR) cost-function market maker](logarithmic-market-scoring-rule-lmsr-cost-functi/README.md)
+- [Standard scoring rules](standard-scoring-rules/README.md)
+- [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
 
 ## Related topics
 
