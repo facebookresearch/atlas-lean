@@ -21,9 +21,9 @@ quadratic-form evaluation, an explicit generalized projection with the
 non-expansiveness inequality and existence.
 -/
 
-namespace Cslib.MachineLearning.GeneralizedProjectionTests
+namespace MathlibExt.Analysis.Convex.GeneralizedProjectionTest
 
-open Cslib.MachineLearning.OnlineNewtonStep
+open MathlibExt.Analysis.Convex.GeneralizedProjection
 
 /-- Point of the one-dimensional Euclidean space with coordinate `r`. -/
 noncomputable def pt (r : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![r]
@@ -151,7 +151,7 @@ example : ∃ x, IsGenProj (Metric.closedBall (pt 0) 1)
     (Matrix.diagonal (fun _ : Fin 1 => (2 : ℝ))) (pt 3) x :=
   exists_isGenProj _ (isCompact_closedBall (pt 0) 1) ⟨pt 0, hmem0⟩ (pt 3)
 
-#print axioms Cslib.MachineLearning.OnlineNewtonStep.exists_isGenProj
-#print axioms Cslib.MachineLearning.OnlineNewtonStep.quadForm_le_of_isGenProj
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.exists_isGenProj
+#print axioms MathlibExt.Analysis.Convex.GeneralizedProjection.quadForm_le_of_isGenProj
 
-end Cslib.MachineLearning.GeneralizedProjectionTests
+end MathlibExt.Analysis.Convex.GeneralizedProjectionTest

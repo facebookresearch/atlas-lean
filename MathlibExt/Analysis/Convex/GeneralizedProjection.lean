@@ -35,7 +35,7 @@ sets.
 open scoped InnerProductSpace
 open scoped Matrix
 
-namespace Cslib.MachineLearning.OnlineNewtonStep
+namespace MathlibExt.Analysis.Convex.GeneralizedProjection
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -206,4 +206,4 @@ theorem quadForm_le_of_isGenProj {K : Set (EuclideanSpace ℝ ι)} {A : Matrix �
     quadForm_nonneg hA _
   linarith
 
-end Cslib.MachineLearning.OnlineNewtonStep
+end MathlibExt.Analysis.Convex.GeneralizedProjection
