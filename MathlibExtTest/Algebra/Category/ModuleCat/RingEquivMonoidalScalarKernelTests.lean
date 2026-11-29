@@ -133,7 +133,7 @@ private lemma split (j : ℕ) : inclusion j ≫ projection j = 𝟙 (summand j) 
       apply LinearMap.ext
       intro x
       rfl
-    | succ j => simp [inclusion, projection, summand]
+    | succ j => exact (isZero_zero (ModuleCat ℤ)).eq_of_src _ _
 
 private lemma cross (j k : ℕ) (hne : j ≠ k) : inclusion j ≫ projection k = 0 := by
   cases j with
@@ -202,7 +202,8 @@ private lemma weighted (j : ℕ) (hj : j ≤ 1) :
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro x
-      change (0, (2 : ℤ) • x) = (2 : ℤ) • (0, x)
+      change ℤ at x
+      change ((0 : ℤ), (2 : ℤ) * x) = ((2 : ℤ) * (0 : ℤ), (2 : ℤ) * x)
       simp
     | succ j => omega
 
@@ -212,6 +213,7 @@ private lemma complementaryRegular (j : ℕ) (hj : j ≤ 1) (hne : j ≠ 0) :
   subst j
   apply (ModuleCat.mono_iff_injective _).mpr
   intro x y h
+  change ℤ at x y
   change (2 : ℤ) * x = (2 : ℤ) * y at h
   omega
 
