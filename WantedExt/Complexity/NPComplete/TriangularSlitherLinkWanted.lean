@@ -75,8 +75,7 @@ abbrev TriangularSlitherLinkInstance := List (List ℕ)
 def height (i : TriangularSlitherLinkInstance) : ℕ := i.length
 
 /-- The row length `w = ⌊ℓ / 2⌋` (natural-number division) for a first row of `ℓ` entries (`0`
-when there are no rows). `TriangularSlitherLinkFeasible` reads only the entries `k < 2w` of a
-row, so with an odd `ℓ` the clue of the last triangle of the first row is never checked. -/
+when there are no rows). -/
 def width (i : TriangularSlitherLinkInstance) : ℕ := (i.headD []).length / 2
 
 /-- The clue entry of triangle `k` of row `y`. -/
@@ -113,7 +112,9 @@ def WellFormed (i : TriangularSlitherLinkInstance) : Prop :=
   1 < height i ∧ 0 < width i ∧ ∀ row ∈ i, row.length = 2 * width i
 
 /-- Some cycle `c` of the grid has, for every clue triangle, exactly as many of the triangle's
-sides among its edges as the clue value. -/
+sides among its edges as the clue value. Only the entries `k < 2 * width i` of each row are
+checked, so when the first row has odd length `2w + 1` its last entry, at index `2w`, is never
+checked. -/
 def TriangularSlitherLinkFeasible (i : TriangularSlitherLinkInstance) : Prop :=
   ∃ u, ∃ c : (Graph i).Walk u u, c.IsCycle ∧
     ∀ y < height i, ∀ k < 2 * width i, 0 < clue i y k →
