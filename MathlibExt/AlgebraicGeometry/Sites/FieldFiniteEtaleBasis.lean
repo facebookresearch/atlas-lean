@@ -94,22 +94,23 @@ instance fieldFiniteEtaleSpec_full : (fieldFiniteEtaleSpec k).Full where
     exact congrArg Subtype.val (Spec.homEquivAlgHom.symm_apply_apply
       ⟨Scheme.Spec.map f.left, f.w⟩)
 
-set_option backward.isDefEq.respectTransparency.types false in
 instance fieldFiniteEtaleSpec_essSurj : (fieldFiniteEtaleSpec k).EssSurj where
   mem_essImage A := by
-    let R := A.left.unop
+    let R : CommRingCat.{u} := A.left.unop
     let φ : CommRingCat.of k ⟶ R := Spec.preimage A.hom
-    let : Algebra k R := φ.hom.toAlgebra
+    letI : Algebra k R := φ.hom.toAlgebra
+    have hφ : CommRingCat.ofHom (algebraMap k R) = φ := rfl
     have hSpec : Spec.algebraMap k R = A.hom := by
-      change Spec.map φ = A.hom
+      change Spec.map (CommRingCat.ofHom (algebraMap k R)) = A.hom
+      rw [hφ]
       exact Spec.map_preimage A.hom
-    let : Algebra.Etale k R := RingHom.etale_algebraMap.mp
+    letI : Algebra.Etale k R := RingHom.etale_algebraMap.mp
       ((HasRingHomProperty.Spec_iff (P := @Etale)).mp
         (show Etale (Spec.algebraMap k R) from by rw [hSpec]; exact A.prop))
-    let : Module.Finite k R := Algebra.FormallyUnramified.finite_of_free k R
-    let B := CommAlgCat.FiniteEtale.of k R
+    letI : Module.Finite k R := Algebra.FormallyUnramified.finite_of_free k R
+    let B : CommAlgCat.FiniteEtale.{u} k := CommAlgCat.FiniteEtale.of k R
     refine ⟨op B, ⟨?_⟩⟩
-    exact MorphismProperty.CostructuredArrow.isoMk (Iso.refl _) trivial trivial (by
+    exact MorphismProperty.CostructuredArrow.isoMk (Iso.refl A.left) trivial trivial (by
       change Scheme.Spec.map (𝟙 A.left) ≫ A.hom = Spec.algebraMap k R
       rw [CategoryTheory.Functor.map_id, Category.id_comp]
       exact hSpec.symm)
@@ -327,7 +328,6 @@ theorem fieldFiniteEtaleSheafEquivalence_right_triangle
       𝟙 ((fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse.obj Q) :=
   (fieldFiniteEtaleSheafEquivalence.{u, w} k).toAdjunction.right_triangle_components Q
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Let k,Ω be fields in universe u with Ω a separably closed k-algebra. For f : A → B in the
 opposite finite étale category and a geometric lift z to Spec(A), the fiber map to Spec(B) has
 algebra coordinate h_z∘f.unop : B → Ω. Thus composition of spectrum arrows corresponds to
@@ -341,20 +341,24 @@ theorem fieldFiniteEtaleFiberEquiv_naturality
         ((Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber.map
           ((fieldFiniteEtaleToEtale k).map f) z) =
       (fieldFiniteEtaleFiberEquiv k Ω A z).comp f.unop.hom.hom := by
-  apply Spec.homEquivAlgHom.symm.injective
+  let eA := Spec.homEquivAlgHom (R := k) (A := A.unop) (B := Ω)
+  let eB := Spec.homEquivAlgHom (R := k) (A := B.unop) (B := Ω)
+  apply eB.symm.injective
   apply Subtype.ext
-  let y := (Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber.map
-    ((fieldFiniteEtaleToEtale k).map f) z
-  have hleft : (Spec.homEquivAlgHom.symm (fieldFiniteEtaleFiberEquiv k Ω B y)).val =
+  let y : (Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber.obj
+      ((fieldFiniteEtaleToEtale k).obj B) :=
+    (Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber.map
+      ((fieldFiniteEtaleToEtale k).map f) z
+  have hleft : (eB.symm (fieldFiniteEtaleFiberEquiv k Ω B y)).val =
       y.left :=
-    congrArg Subtype.val (Spec.homEquivAlgHom.symm_apply_apply ⟨y.left, y.w⟩)
+    congrArg Subtype.val (eB.symm_apply_apply ⟨y.left, y.w⟩)
   rw [hleft]
   change z.left ≫ Spec.map (CommRingCat.ofHom f.unop.hom.hom.toRingHom) =
     Spec.map (CommRingCat.ofHom
       ((fieldFiniteEtaleFiberEquiv k Ω A z).comp f.unop.hom.hom).toRingHom)
   have hz : Spec.map (CommRingCat.ofHom
       (fieldFiniteEtaleFiberEquiv k Ω A z).toRingHom) = z.left :=
-    congrArg Subtype.val (Spec.homEquivAlgHom.symm_apply_apply ⟨z.left, z.w⟩)
+    congrArg Subtype.val (eA.symm_apply_apply ⟨z.left, z.w⟩)
   rw [← hz]
   exact (Spec.map_comp (CommRingCat.ofHom f.unop.hom.hom.toRingHom)
     (CommRingCat.ofHom (fieldFiniteEtaleFiberEquiv k Ω A z).toRingHom)).symm
