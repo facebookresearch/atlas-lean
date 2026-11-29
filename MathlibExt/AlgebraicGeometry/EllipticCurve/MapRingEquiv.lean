@@ -17,10 +17,11 @@ Let `σ : F ≃+* F'` be an isomorphism of fields and `W` a Weierstrass curve ov
 `W^σ = W.map σ` be the curve obtained by applying `σ` to the coefficients.
 
 * `WeierstrassCurve.mapPoint_surjective`, `WeierstrassCurve.mapPoint_bijective`: the group
-  homomorphism `P ↦ P^σ`, `(x, y) ↦ (σ x, σ y)` (`WeierstrassCurve.mapPoint`), from the points of
-  `W` over `F` to those of `W^σ` over `F'` is bijective. It is injective for any ring homomorphism
-  of fields (`WeierstrassCurve.mapPoint_injective`); for an isomorphism, a point `(x, y)` of `W^σ`
-  is the image of `(σ⁻¹ x, σ⁻¹ y)`, a point of `(W^σ)^{σ⁻¹} = W`.
+  homomorphism `P ↦ P^σ`, `(x, y) ↦ (σ x, σ y)` (`WeierstrassCurve.mapPoint`), from the nonsingular
+  points of `W` over `F` to those of `W^σ` over `F'` is bijective. It is injective for any ring
+  homomorphism of fields (`WeierstrassCurve.mapPoint_injective`); for an isomorphism, a nonsingular
+  point `(x, y)` of `W^σ` is the image of `(σ⁻¹ x, σ⁻¹ y)`, a nonsingular point of
+  `(W^σ)^{σ⁻¹} = W`.
 * `WeierstrassCurve.mapPointEquiv`: the resulting isomorphism of groups.
 * `WeierstrassCurve.isElliptic_map_and_j_map_and_mapPoint_bijective`: for an elliptic curve `W`,
   `W^σ` is elliptic (Mathlib's `WeierstrassCurve.instIsEllipticMap`), `j(W^σ) = σ(j(W))`
@@ -45,9 +46,10 @@ namespace WeierstrassCurve
 variable {F F' : Type*} [Field F] [Field F'] [DecidableEq F] [DecidableEq F']
 
 /-- **Conjugating points by a field isomorphism is surjective.** For a Weierstrass curve `W` over
-a field `F` and a field isomorphism `σ : F ≃+* F'`, every point of `W^σ = W.map σ` over `F'` is
-`P^σ` for a point `P` of `W` over `F` (`WeierstrassCurve.mapPoint`): the point at infinity is the
-image of the point at infinity, and `(x, y)` is the image of `(σ⁻¹ x, σ⁻¹ y)`. -/
+a field `F` and a field isomorphism `σ : F ≃+* F'`, every nonsingular point of `W^σ = W.map σ`
+over `F'` is `P^σ` for a nonsingular point `P` of `W` over `F` (`WeierstrassCurve.mapPoint`): the
+point at infinity is the image of the point at infinity, and `(x, y)` is the image of
+`(σ⁻¹ x, σ⁻¹ y)`. -/
 theorem mapPoint_surjective (W : WeierstrassCurve F) (σ : F ≃+* F') :
     Function.Surjective (mapPoint (σ : F →+* F') (W₀ := W)) := by
   have hW : (W.map (σ : F →+* F')).toAffine.map (σ.symm : F' →+* F) = W.toAffine := by
@@ -66,16 +68,16 @@ theorem mapPoint_surjective (W : WeierstrassCurve F) (σ : F ≃+* F') :
 
 /-- **Conjugating points by a field isomorphism is bijective.** For a Weierstrass curve `W` over
 a field `F` and a field isomorphism `σ : F ≃+* F'`, the group homomorphism `P ↦ P^σ` from the
-points of `W` over `F` to those of `W^σ = W.map σ` over `F'` (`WeierstrassCurve.mapPoint`) is
-bijective. -/
+group of nonsingular points of `W` over `F` to that of `W^σ = W.map σ` over `F'`
+(`WeierstrassCurve.mapPoint`) is bijective. -/
 theorem mapPoint_bijective (W : WeierstrassCurve F) (σ : F ≃+* F') :
     Function.Bijective (mapPoint (σ : F →+* F') (W₀ := W)) :=
   ⟨mapPoint_injective _, mapPoint_surjective W σ⟩
 
 /-- **Points of a Weierstrass curve and of its conjugate.** For a Weierstrass curve `W` over a
 field `F` and a field isomorphism `σ : F ≃+* F'`, the isomorphism of groups `P ↦ P^σ` from the
-points of `W` over `F` to those of `W^σ = W.map σ` over `F'`, sending `(x, y)` to `(σ x, σ y)`
-(`WeierstrassCurve.mapPoint`). -/
+group of nonsingular points of `W` over `F` to that of `W^σ = W.map σ` over `F'`, sending `(x, y)`
+to `(σ x, σ y)` (`WeierstrassCurve.mapPoint`). -/
 noncomputable def mapPointEquiv (W : WeierstrassCurve F) (σ : F ≃+* F') :
     W.toAffine.Point ≃+ (W.map (σ : F →+* F')).toAffine.Point :=
   AddEquiv.ofBijective (mapPoint (σ : F →+* F') (W₀ := W)) (mapPoint_bijective W σ)
