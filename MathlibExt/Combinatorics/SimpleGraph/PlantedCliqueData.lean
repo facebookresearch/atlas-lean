@@ -1,0 +1,64 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+
+/-!
+# Data for planted-clique experiments
+
+This module gives the interface for a conditional graph law, its signed matrices, and the
+search and detection experiments built from a prior on the planted set.
+-/
+
+public section
+
+open scoped ENNReal Matrix.Norms.L2Operator
+
+namespace SimpleGraph
+
+/-- **Data for planted-clique experiments.** On the vertex set `Fin n`, this bundles a null
+law, graph laws conditional on the planted set, signed adjacency and noise matrices, and the
+alternative law, search success probability and pair of detection error probabilities for each
+prior on $k$-sets. It also records the signed matrix decomposition and operator-norm bound
+for any graph in which the specified set is a clique. -/
+structure PlantedCliqueData (n : ℕ) where
+  /-- **Null law.** The graph law without planting. -/
+  nullLaw : PMF (SimpleGraph (Fin n))
+  /-- **Conditional law.** The graph law for each fixed choice of planted set. -/
+  conditionalLaw : Finset (Fin n) → PMF (SimpleGraph (Fin n))
+  /-- **Signed adjacency.** A real matrix for each graph. -/
+  signedAdj : SimpleGraph (Fin n) → Matrix (Fin n) (Fin n) ℝ
+  /-- **Noise.** A real matrix for each graph and planted set. -/
+  noise : Finset (Fin n) → SimpleGraph (Fin n) → Matrix (Fin n) (Fin n) ℝ
+  /-- **Alternative law.** A graph law for each prior on $k$-sets. -/
+  alternativeLaw : {k : ℕ} → PMF {S : Finset (Fin n) // S.card = k} → PMF (SimpleGraph (Fin n))
+  /-- **Search score.** A success probability for each prior and graph-only output kernel. -/
+  searchSuccess : {k : ℕ} → PMF {S : Finset (Fin n) // S.card = k} →
+    (SimpleGraph (Fin n) → PMF (Finset (Fin n))) → ℝ≥0∞
+  /-- **Detection scores.** A pair of error probabilities (false positive, false negative)
+  for each prior and graph-only Boolean output kernel. -/
+  detectionErrors : {k : ℕ} → PMF {S : Finset (Fin n) // S.card = k} →
+    (SimpleGraph (Fin n) → PMF Bool) → ℝ≥0∞ × ℝ≥0∞
+  /-- **Matrix decomposition.** When $S$ is a clique, signed adjacency is the outer product of
+  its indicator vector, minus the diagonal of the indicator, plus noise. -/
+  signedAdj_decomposition (S : Finset (Fin n)) (G : SimpleGraph (Fin n))
+      (hS : G.IsNClique S.card S) :
+      let v := (S : Set (Fin n)).indicator fun _ => (1 : ℝ)
+      signedAdj G = Matrix.vecMulVec v v - Matrix.diagonal v + noise S G
+  /-- **Operator-norm bound.** When $S$ is a clique, subtracting its indicator outer product
+  from signed adjacency leaves a matrix of operator norm at most the noise norm plus one. -/
+  norm_signedAdj_sub_le (S : Finset (Fin n)) (G : SimpleGraph (Fin n))
+      (hS : G.IsNClique S.card S) :
+      let v := (S : Set (Fin n)).indicator fun _ => (1 : ℝ)
+      ‖signedAdj G - Matrix.vecMulVec v v‖ ≤ ‖noise S G‖ + 1
+
+end SimpleGraph
