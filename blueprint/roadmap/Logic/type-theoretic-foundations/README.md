@@ -5,3 +5,4 @@
 
 - [Intuitionistic type theory](intuitionistic-type-theory.md)
 - [Higher-order unification](higher-order-unification/README.md)
+- [Kan filling in cubical type theories](kan-filling-in-cubical-type-theories/README.md)
