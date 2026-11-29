@@ -19,8 +19,8 @@ import Mathlib.Analysis.Normed.Order.Lattice
 
 Under the hypotheses of the model:
 
-* the equilibria of the reduced field `f̃(·, a)` are exactly the points `(u, h⋆(u))` with
-  `a = a⋆(u)` (`reducedField_eq_zero_iff`), as the module's conventions state;
+* the equilibria of the reduced field `f̃(·, a)` are, for `ε ≠ 0`, exactly the points
+  `(u, h⋆(u))` with `a = a⋆(u)` (`reducedField_eq_zero_iff`), as the module's conventions state;
 * the full field is `k(n)` times the reduced field off the cemetery line, and vanishes on it, which
   is a line of equilibria of the full system;
 * the cemetery line consists of curable states, and curable states lie in `n ≥ 0`.
