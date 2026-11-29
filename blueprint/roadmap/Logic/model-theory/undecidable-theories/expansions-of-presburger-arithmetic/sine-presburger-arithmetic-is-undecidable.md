@@ -12,7 +12,7 @@ where the $Q_i \in \{\forall, \exists\}$ alternate and $\Phi$ is a Boolean combi
 
 **Theorem (Blanchard and Hieronymi).** The set of true $\exists^K \forall^K \exists^K \forall^K$ $\sin$-PA sentences, where $K = 3388$, is undecidable (Theorem A of arXiv:2204.00099v2).
 
-Without sine the truth of such sentences is decidable, since [Presburger arithmetic admits quantifier elimination](../../quantifier-elimination-for-presburger-arithmetic.md). Under Schanuel's conjecture, the set of true existential $\sin$-PA sentences is decidable (Theorem B of the source), whereas the set of true existential $\log$-PA sentences, with the natural logarithm in place of sine, is undecidable by a direct reduction from Hilbert's tenth problem (Proposition 5.1 of the source). The theory of $(\mathbb{R}, <, +, \sin, \mathbb{Z})$ was known to be undecidable (Hieronymi and Tychonievich); Theorem A sharpens this to sentences quantifying only over the integers, with an explicit bound.
+Without sine the truth of such sentences is decidable, since [Presburger arithmetic admits quantifier elimination](../../../first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md). Under Schanuel's conjecture, the set of true existential $\sin$-PA sentences is decidable (Theorem B of the source), whereas the set of true existential $\log$-PA sentences, with the natural logarithm in place of sine, is undecidable by a direct reduction from Hilbert's tenth problem (Proposition 5.1 of the source). The theory of $(\mathbb{R}, <, +, \sin, \mathbb{Z})$ was known to be undecidable (Hieronymi and Tychonievich); Theorem A sharpens this to sentences quantifying only over the integers, with an explicit bound.
 
 ## Depends on
 

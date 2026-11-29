@@ -2,7 +2,7 @@
 
 The truth of sentences ∀x⃗ ∃y⃗ φ in Presburger arithmetic with divisibility over the integers is undecidable even when the existential variables may not occur on the left of a divisibility, and even when divisibility constraints may not be negated.
 
-**Fragments.** *Presburger arithmetic with divisibility* (PAD) is the first-order theory of $\langle\mathbb Z,0,1,+,<,\mid\rangle$, where $a\mid b$ holds when $b=ac$ for some $c\in\mathbb Z$ (see [Presburger arithmetic](../../quantifier-elimination-for-presburger-arithmetic.md) for the divisibility-free part). Quantifier-free PAD formulas are Boolean combinations of atoms $f(\vec x)<g(\vec x)$ and $f(\vec x)\mid g(\vec x)$ with linear polynomials $f$, $g$ with integer coefficients. The fragment $\forall\exists_R\mathrm{PAD}$ consists of the sentences
+**Fragments.** *Presburger arithmetic with divisibility* (PAD) is the first-order theory of $\langle\mathbb Z,0,1,+,<,\mid\rangle$, where $a\mid b$ holds when $b=ac$ for some $c\in\mathbb Z$ (see [Presburger arithmetic](../../../first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md) for the divisibility-free part). Quantifier-free PAD formulas are Boolean combinations of atoms $f(\vec x)<g(\vec x)$ and $f(\vec x)\mid g(\vec x)$ with linear polynomials $f$, $g$ with integer coefficients. The fragment $\forall\exists_R\mathrm{PAD}$ consists of the sentences
 
 $$
 \forall x_1\cdots\forall x_n\,\exists y_1\cdots\exists y_m\;\varphi(\vec x,\vec y),
@@ -16,7 +16,7 @@ The second statement corrects an earlier claim that the positive fragment is dec
 
 ## Depends on
 
-- [Quantifier elimination for Presburger arithmetic](../../quantifier-elimination-for-presburger-arithmetic.md)
+- [Quantifier elimination for Presburger arithmetic](../../../first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
