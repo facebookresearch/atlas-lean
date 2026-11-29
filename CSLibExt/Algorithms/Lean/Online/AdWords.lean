@@ -22,12 +22,31 @@ import MathlibExt.Analysis.Convex.LinearProgrammingWeakDuality
 /-!
 # The AdWords problem and its LP relaxation
 
-A finite stream of nonnegative real bid rows is revealed in order to a deterministic proposal
-rule, with the positive real budgets known at the start. Each row is irrevocably assigned to at
-most one bidder. The two spending conventions differ only when the proposed bid exceeds the
-remaining budget: pay up to the remaining budget, or reject the proposal. We model both, the
-fractional primal and its dual, weak duality, the zero-gap complementary-slackness criterion,
-and the least nonnegative bid-to-budget ratio. There is no small-bid or bid-cap assumption.
+`Instance` records a finite table of nonnegative real bids and strictly positive initial
+budgets. For an instance `I`, the online run takes the budgets and `List.ofFn I.bid`, so rows
+arrive in increasing query-index order. The deterministic policy sees only the previous rows
+and the current row. Each query is assigned irrevocably to at most one bidder, with no fallback.
+In truncated-spend mode, every proposal is accepted and pays the smaller of the bid and the
+remaining budget, possibly zero. In all-or-nothing mode, a proposal is rejected if the bid
+exceeds the remaining budget; otherwise it pays the full bid, including at equality. `run`
+records assignments and adds the payments. Revenue is zero when there are no queries or no
+bidders. There is no small-bid or bid-cap assumption.
+
+In the unit-budget specialization with bids one on edges and zero elsewhere, `strategyOfMatcher`
+uses the positive bids as neighbors. All-or-nothing settlement (`Ledger.step`) accepts such a
+proposal only when the bidder still has its unit of budget, and then charges one.
+
+`Instance.primalLP` represents the offline maximization of $\sum_{t,j} b_{tj} x_{tj}$ subject to
+$x\geq 0$, $\sum_t b_{tj} x_{tj}\leq B_j$, and $\sum_j x_{tj}\leq 1$. The dual minimizes
+$\sum_j B_j\alpha_j+\sum_t\beta_t$ with $\alpha,\beta\geq 0$ and
+$\beta_t\geq b_{tj}(1-\alpha_j)$. Zero bids do not force fractions to zero, and empty sums are zero.
+`Instance.primalObjective_eq_dualObjective_iff` characterizes equality for a feasible pair by
+vanishing slack products. Together with weak duality (`Instance.primalObjective_le_dualObjective`),
+such an equality certifies optimality on both sides.
+
+`Instance.bidRatio_le_iff` identifies `Instance.bidRatio` as the least nonnegative $R$ with
+$b_{tj}\leq R B_j$ for all pairs. It is zero on an empty grid, and the positive budgets ensure
+that no quotient divides by zero.
 
 ## References
 
@@ -52,32 +71,13 @@ namespace Cslib.Algorithms.Lean.Online.AdWords
 
 open scoped BigOperators Matrix
 
-/-- **The AdWords problem and its LP relaxation.** An instance has `q` queries and `b` bidders,
-indexed from zero by `Fin q` and `Fin b`; either count may be zero. Bidder `j` starts with a
-strictly positive real budget $B_j$. Query `t` reveals the nonnegative real row $b_{tj}$, and
-queries arrive in increasing order of `t`. Bids need not fit the initial budgets, and zero bids
-are allowed.
+/-- **AdWords instance data.** An instance has `q` queries and `b` bidders, indexed from zero by
+`Fin q` and `Fin b`; either count may be zero. It records each bidder's strictly positive real
+initial budget and each query–bidder pair's nonnegative real bid. Bids need not fit the initial
+budgets, and zero bids are allowed. Query indices represent arrival order.
 
-For the online run, give `run` the initial budgets and `List.ofFn I.bid`. A deterministic rule
-with these budgets fixed sees precisely the prefix of bid rows through the current query and may
-propose one bidder or none. Payments are subtracted from that bidder alone, with no reassignment
-or fallback. Revenue is the sum of payments. Truncated-spend accepts every proposal, charging the
-minimum of bid and remaining budget (possibly zero). All-or-nothing rejects a bid only if it
-exceeds the remaining budget, and otherwise accepts and charges it, including at equality. Empty
-runs have zero revenue, as do runs with no bidders.
-
-The offline LP maximizes $\sum_{t,j} b_{tj} x_{tj}$ subject to $x\geq 0$,
-$\sum_t b_{tj} x_{tj}\leq B_j$, and $\sum_j x_{tj}\leq 1$. Its dual minimizes
-$\sum_j B_j\alpha_j+\sum_t\beta_t$ with $\alpha,\beta\geq 0$ and
-$\beta_t\geq b_{tj}(1-\alpha_j)$. In particular, zero bids do not force variables to zero.
-Feasible points satisfy weak duality; equality holds precisely when all complementary slackness
-products vanish. Empty sums are zero. The bid ratio is the least **nonnegative** $R$ such that
-$b_{tj}\leq R B_j$ for all pairs, so it is zero on an empty grid and never divides by zero.
-
-See Aranyak Mehta, Amin Saberi, Umesh Vazirani and Vijay Vazirani, *AdWords and Generalized Online
-Matching*, §§1, 1.1 and 6; Sébastien Lahaie, David M. Pennock, Amin Saberi and Rakesh V. Vohra,
-*Sponsored Search Auctions*, §28.4.1, (28.11) and its dual (one unit per arrival here); and Aranyak
-Mehta, *Online Matching and Ad Allocation*, §5.2, p. 308, for truncated spending. -/
+See Aranyak Mehta, Amin Saberi, Umesh Vazirani and Vijay Vazirani, *AdWords and generalized online
+matching*, §§1, 1.1 and 6, for the budgeted input model. -/
 structure Instance (q b : ℕ) where
   /-- Strictly positive initial budget of each bidder. -/
   budget : Fin b → ℝ
@@ -154,14 +154,15 @@ bids nor later proposals change an earlier assignment. With no rows the initial 
 unchanged, revenue is zero and there are no assignments. -/
 noncomputable def run (mode : SpendMode) (A : List (Fin b → ℝ) → Option (Fin b))
     (budget : Fin b → ℝ) (rows : List (Fin b → ℝ)) : Ledger b :=
-  (CompetitiveFramework.run (CompetitiveFramework.Strategy.ofFunction A) rows).foldl
+  (CompetitiveFramework.run A rows).foldl
     (fun L (row, j) => L.step mode row j) ⟨budget, 0, []⟩
 
 /-- **Empty AdWords run.** With no queries, no proposal is settled and the entire initial budget
 remains for each bidder. -/
 theorem run_nil (mode : SpendMode) (A : List (Fin b → ℝ) → Option (Fin b))
     (budget : Fin b → ℝ) : run mode A budget [] = ⟨budget, 0, []⟩ := by
-  rw [run, CompetitiveFramework.run_nil, List.foldl_nil]
+  rw [run, CompetitiveFramework.run_nil (Req := Fin b → ℝ) (Ans := Option (Fin b)) (A := A),
+    List.foldl_nil]
 
 /-- **Extend an AdWords run by one query.** Keep the state reached on the old rows, then settle the
 new proposal made using only those rows and the new row. -/
@@ -169,15 +170,13 @@ theorem run_append_singleton (mode : SpendMode) (A : List (Fin b → ℝ) → Op
     (budget : Fin b → ℝ) (rows : List (Fin b → ℝ)) (row : Fin b → ℝ) :
     run mode A budget (rows ++ [row]) =
       (run mode A budget rows).step mode row (A (rows ++ [row])) := by
-  rw [run, CompetitiveFramework.run_ofFunction_append_singleton, List.foldl_append,
+  rw [run, CompetitiveFramework.run_append_singleton (A := A) rows row, List.foldl_append,
     List.foldl_cons, List.foldl_nil, run]
 
-/-- **Use an online matcher as an AdWords policy.** The neighbor list of a bid row consists of
-its strictly positive bidders, sorted by increasing index. Apply the matcher's proposal rule to
-these lists for the earlier and current rows, discarding bid magnitudes. Ignore proposals outside
-the current neighbor list, and return `none` on an empty prefix. With unit budgets and bids one
-on edges and zero elsewhere, all-or-nothing settlement then accepts precisely proposals to free
-neighbors and charges one for each accepted match. -/
+/-- **AdWords proposal from an online matcher.** Turn each observed row into a list of strictly
+positive bidders in increasing index order and give those lists to the matcher's proposal rule.
+Return `none` if the prefix is empty or the proposed bidder is not on the current neighbor list.
+The rule returns only a proposal; it takes no budgets and makes no assignment or payment. -/
 noncomputable def strategyOfMatcher (A : MatchingLowerBound.OnlineMatcher b) :
     List (Fin b → ℝ) → Option (Fin b) := fun seen =>
   let neighbors := fun (row : Fin b → ℝ) => (List.finRange b).filter (fun j => 0 < row j)
@@ -303,13 +302,13 @@ theorem dualFeasible_iff {α : Fin b → ℝ} {β : Fin q → ℝ} :
       (∀ j, 0 ≤ α j) ∧ (∀ t, 0 ≤ β t) ∧ (∀ t j, I.bid t j * (1 - α j) ≤ β t) :=
   ⟨fun h => ⟨h.bidder_nonneg, h.query_nonneg, h.bid_bound⟩, fun ⟨ha, hb, hc⟩ => ⟨ha, hb, hc⟩⟩
 
-/-- **Primal AdWords objective.** Maximize the objective of `primalLP` on the flattened vector
-of fractions, the dot product of bids and fractions over query–bidder pairs. -/
+/-- **Primal AdWords objective.** The value to maximize is the objective of `primalLP` on the
+flattened vector of fractions, the dot product of bids and fractions over query–bidder pairs. -/
 noncomputable def primalObjective (x : Fin q → Fin b → ℝ) : ℝ :=
   I.primalLP.objective (fractionVector x)
 
-/-- **Dual AdWords objective.** Minimize the dot product of the right-hand sides (budgets and
-unit query capacities) and their respective prices. -/
+/-- **Dual AdWords objective.** The value to minimize is the dot product of the right-hand sides
+(budgets and unit query capacities) and their respective prices. -/
 noncomputable def dualObjective (α : Fin b → ℝ) (β : Fin q → ℝ) : ℝ :=
   I.primalLP.b ⬝ᵥ priceVector α β
 
@@ -317,7 +316,7 @@ noncomputable def dualObjective (α : Fin b → ℝ) (β : Fin q → ℝ) : ℝ 
 fractions over bidders within each query and then over queries. -/
 theorem primalObjective_eq_sum (x : Fin q → Fin b → ℝ) :
     I.primalObjective x = ∑ t, ∑ j, I.bid t j * x t j := by
-  rw [primalObjective, LinearProgram.objective_eq_reindexed_dotProduct _
+  rw [primalObjective, LinearProgram.objective, ← comp_equiv_dotProduct_comp_equiv _ _
     (columnIndex (q := q) (b := b))]
   simp only [dotProduct, Fintype.sum_prod_type, primalLP, fractionVector, Function.comp_apply,
     Equiv.symm_apply_apply, Function.uncurry_apply_pair]
@@ -346,7 +345,7 @@ theorem primalObjective_le_dualObjective {x : Fin q → Fin b → ℝ} {α : Fin
     cases r with
     | inl j => simpa [priceVector] using hy.bidder_nonneg j
     | inr t => simpa [priceVector] using hy.query_nonneg t
-  rw [primalObjective, LinearProgram.objective_eq_reindexed_dotProduct _ (Equiv.refl _)]
+  rw [primalObjective, LinearProgram.objective]
   exact MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality
     I.primalLP.A I.primalLP.b I.primalLP.c (fun k => hx'.2 k) (fun i => hx'.1 i) hY hAy
 
@@ -367,8 +366,7 @@ private theorem duality_gap (x : Fin q → Fin b → ℝ) (α : Fin b → ℝ) (
 
 /-- **Complementary slackness for AdWords.** For a feasible primal and dual pair, the objectives
 are equal exactly when every bidder price times unused budget, every query price times unused
-query capacity, and every primal fraction times its dual inequality slack are zero. By weak
-duality an equal-value feasible pair is optimal on both sides. -/
+query capacity, and every primal fraction times its dual inequality slack are zero. -/
 theorem primalObjective_eq_dualObjective_iff {x : Fin q → Fin b → ℝ} {α : Fin b → ℝ} {β : Fin q → ℝ}
     (hx : I.PrimalFeasible x) (hy : I.DualFeasible α β) :
     I.primalObjective x = I.dualObjective α β ↔
