@@ -106,6 +106,17 @@ theorem lucasU_add_two (params : LucasSequenceParams) (n : ℕ) :
     lucasU params (n + 2) =
       params.p * lucasU params (n + 1) - params.q * lucasU params n := rfl
 
+/-- **Initial values and recurrences for the Lucas sequences.** For integers $p$ and $q$ with
+$q\ne0$, the Lucas sequences $U(p,q)$ and $V(p,q)$ start at $(0,1)$ and $(2,p)$, respectively.
+Both satisfy $X_{n+2}=pX_{n+1}-qX_n$ for every natural number $n$. -/
+theorem lucasU_lucasV_initial_and_recurrence (p q : ℤ) (hq : q ≠ 0) :
+    let P : LucasSequenceParams := ⟨p, q, hq⟩
+    (lucasU P 0 = 0 ∧ lucasU P 1 = 1 ∧
+      ∀ n : ℕ, lucasU P (n + 2) = p * lucasU P (n + 1) - q * lucasU P n) ∧
+    (lucasV P 0 = 2 ∧ lucasV P 1 = p ∧
+      ∀ n : ℕ, lucasV P (n + 2) = p * lucasV P (n + 1) - q * lucasV P n) := by
+  exact ⟨⟨rfl, rfl, lucasU_add_two ⟨p, q, hq⟩⟩, ⟨rfl, rfl, fun _ => rfl⟩⟩
+
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
 $U_{n+1}^2 - U_n U_{n+2} = Q^n$. -/
@@ -117,7 +128,7 @@ theorem lucasU_cassini (params : LucasSequenceParams) (n : ℕ) :
   | succ n ih =>
     have r1 := lucasU_add_two params n
     have r2 := lucasU_add_two params (n + 1)
-    show lucasU params (n + 2) ^ 2 -
+    change lucasU params (n + 2) ^ 2 -
         lucasU params (n + 1) * lucasU params (n + 3) = params.q ^ (n + 1)
     linear_combination
       lucasU params (n + 2) * r1 + params.q * ih - lucasU params (n + 1) * r2
