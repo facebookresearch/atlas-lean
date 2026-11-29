@@ -57,7 +57,7 @@ $\prod_\sigma \sum_n a_n^\sigma n^{-s}$ up to finitely many Euler factors; neith
 - [Congruence subgroup $\Gamma_0(N)$](congruence-subgroup-gamma0.md)
 - [Congruence subgroup $\Gamma_1(N)$](congruence-subgroup-gamma1.md)
 - [Quotient of an abelian variety by an abelian subvariety](../../../AlgebraicGeometry/abelian-varieties/quotient-by-an-abelian-subvariety.md)
-- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$ and their dimension
+- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$ and their dimension
 - [Homomorphisms of abelian schemes and commutativity](../../../AlgebraicGeometry/abelian-varieties/homomorphisms-of-abelian-schemes.md), for $\mathrm{Hom}(J, A)$ and $\mathrm{End}(A)$
 
 ## Proof depends on

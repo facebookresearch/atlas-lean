@@ -11,7 +11,7 @@ $\operatorname{Pic}^0$.
 
 **Theorem** (Mumford). $\mathcal{P}ic^0_{A/S}$ is represented by an abelian scheme $\hat A$ over
 $S$, the *dual abelian scheme*, of the same relative dimension as $A$, projective over $S$ if $A$
-is, and whose fibre over every point $s$ is the [dual abelian variety](dual-abelian-variety.md) of
+is, and whose fibre over every point $s$ is the [dual abelian variety](../dual-abelian-variety.md) of
 $A_s$. The *Poincaré bundle* $\mathcal{P}$ on $A \times_S \hat A$, the rigidified line bundle that
 corresponds to the identity of $\hat A$, is universal: for every $S$-scheme $T$ and every class in
 $\mathcal{P}ic^0_{A/S}(T)$ there is a unique morphism $\alpha \colon T \to \hat A$ over $S$ such
@@ -48,18 +48,18 @@ linked below.
 ## Depends on
 
 - [Abelian scheme](abelian-scheme.md)
-- [Dual abelian variety](dual-abelian-variety.md), for $\operatorname{Pic}^0$ and the fibres of $\hat A$
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for isogenies and the finite flat
+- [Dual abelian variety](../dual-abelian-variety.md), for $\operatorname{Pic}^0$ and the fibres of $\hat A$
+- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and the finite flat
   kernels whose Cartier duals appear
-- [Finite locally free group schemes and Cartier duality](deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
+- [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for the Cartier dual $\operatorname{Ker}(f)^D$ of a finite flat kernel
 
 ## Proof depends on
 
-- [Representability of relative Picard functors](representability-of-picard-functors.md), for the
+- [Representability of relative Picard functors](../representability-of-picard-functors.md), for the
   theorems of Artin, Grothendieck and Raynaud used above
-- [Dual abelian variety](dual-abelian-variety.md), for biduality on the fibres
-- [Finite locally free group schemes and Cartier duality](deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
+- [Dual abelian variety](../dual-abelian-variety.md), for biduality on the fibres
+- [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for its item 3, the description by characters of the line bundles with trivial pull-back along a
   quotient by a finite locally free group scheme (van der Geer–Moonen, Proposition (7.4), which is
   stated over a base), the core of the identification $\operatorname{Ker}(\hat f) \cong
