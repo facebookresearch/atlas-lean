@@ -24,11 +24,18 @@ curve over `F` in short normal form (`WeierstrassCurve.IsShortNF`). This file sh
 
 * `WeierstrassCurve.mem_stabilizer_iff_of_isShortNF`: a variable change `C = (u, r, s, t)` fixes
   `W` exactly when `r = s = t = 0`, `u⁴ a = a` and `u⁶ b = b`;
+* `WeierstrassCurve.stabilizerAddEquiv_some_of_isShortNF`: such a `C` acts on a nonsingular affine
+  `F`-point by `(x, y) ↦ (u² x, u³ y)`;
 * `WeierstrassCurve.stabilizerMulEquivRootsOfUnity`: `C ↦ u` is an isomorphism of the stabilizer
-  of `W` onto the group `μₙ(F)` of `n`-th roots of unity in `F`, with `n = 6` if `j(W) = 0`,
-  `n = 4` if `j(W) = 1728`, and `n = 2` otherwise (`WeierstrassCurve.stabilizerOrder`);
+  of `W` onto the group `μₙ(F)` of `n`-th roots of unity in `F`, with the index `n = 6` if
+  `j(W) = 0`, `n = 4` if `j(W) = 1728`, and `n = 2` otherwise
+  (`WeierstrassCurve.stabilizerRootIndex`); `μₙ(F)` may have fewer than `n` elements, as for
+  `y² = x³ + x` over `ℚ`, where `n = 4` but `μ₄(ℚ) = {±1}`;
 * `WeierstrassCurve.natCard_stabilizer_of_isSepClosed`: over a separably closed field the
-  stabilizer has `6`, `4` or `2` elements.
+  stabilizer has exactly `n`, that is `6`, `4` or `2`, elements.
+
+That every automorphism of the curve fixing the origin is induced by a variable change is not
+proved here.
 
 ## References
 
@@ -111,7 +118,8 @@ theorem mem_stabilizer_iff_of_isShortNF [W.IsShortNF] (h2 : (2 : F) ≠ 0) (h3 :
       linear_combination -h6
 
 /-- On a short Weierstrass curve (over a field with `2 ≠ 0` and `3 ≠ 0`), a variable change
-`C = (u, r, s, t)` fixing `W` acts on an affine point by `(x, y) ↦ (u² x, u³ y)`. -/
+`C = (u, r, s, t)` fixing `W` acts on a nonsingular affine `F`-point `(x, y)` by
+`(x, y) ↦ (u² x, u³ y)`. -/
 theorem stabilizerAddEquiv_some_of_isShortNF [DecidableEq F] [W.IsShortNF] (h2 : (2 : F) ≠ 0)
     (h3 : (3 : F) ≠ 0) (C : MulAction.stabilizer (VariableChange F) W) {x y : F}
     (h : W.toAffine.Nonsingular x y) :
@@ -127,9 +135,12 @@ theorem stabilizerAddEquiv_some_of_isShortNF [DecidableEq F] [W.IsShortNF] (h2 :
   exact key (by rw [hr, add_zero]) (by rw [hs, ht]; ring) _
 
 open scoped Classical in
-/-- The order `n` of the group of variable changes fixing an elliptic curve in short normal form:
-`6` if `j = 0`, `4` if `j = 1728`, and `2` otherwise. -/
-noncomputable def stabilizerOrder [W.IsElliptic] : ℕ :=
+/-- The root-of-unity index `n` of an elliptic curve in short normal form: `6` if `j = 0`, `4` if
+`j = 1728`, and `2` otherwise. The variable changes fixing the curve form a group isomorphic to the
+`n`-th roots of unity `μₙ(F)` (`WeierstrassCurve.stabilizerMulEquivRootsOfUnity`), which has `n`
+elements over a separably closed field (`WeierstrassCurve.natCard_stabilizer_of_isSepClosed`) and
+may have fewer otherwise. -/
+noncomputable def stabilizerRootIndex [W.IsElliptic] : ℕ :=
   if W.j = 0 then 6 else if W.j = 1728 then 4 else 2
 
 private theorem j_eq_zero_iff_of_isShortNF [W.IsElliptic] [W.IsShortNF] (h2 : (2 : F) ≠ 0)
@@ -166,11 +177,11 @@ private theorem j_eq_1728_iff_of_isShortNF [W.IsElliptic] [W.IsShortNF] (h2 : (2
 
 /-- For an elliptic curve `W : y² = x³ + a x + b` in short normal form over a field with `2 ≠ 0`
 and `3 ≠ 0`, the units `c` with `c⁴ a = a` and `c⁶ b = b` are the `n`-th roots of unity, for
-`n = stabilizerOrder W`. -/
+`n = stabilizerRootIndex W`. -/
 theorem pow_four_and_pow_six_iff_mem_rootsOfUnity [W.IsElliptic] [W.IsShortNF] (h2 : (2 : F) ≠ 0)
     (h3 : (3 : F) ≠ 0) (c : Fˣ) :
     ((c : F) ^ 4 * W.a₄ = W.a₄ ∧ (c : F) ^ 6 * W.a₆ = W.a₆) ↔
-      c ∈ rootsOfUnity (stabilizerOrder W) F := by
+      c ∈ rootsOfUnity (stabilizerRootIndex W) F := by
   have hΔ : 4 * W.a₄ ^ 3 + 27 * W.a₆ ^ 2 ≠ 0 := by
     have := W.isUnit_Δ.ne_zero
     rw [Δ_of_isShortNF] at this
@@ -181,7 +192,7 @@ theorem pow_four_and_pow_six_iff_mem_rootsOfUnity [W.IsElliptic] [W.IsShortNF] (
     · intro h; rw [h, one_mul]
   have hunit : ∀ n : ℕ, (c ∈ rootsOfUnity n F ↔ (c : F) ^ n = 1) := fun n => by
     rw [mem_rootsOfUnity, ← Units.val_eq_one, Units.val_pow_eq_pow_val]
-  rw [stabilizerOrder, j_eq_zero_iff_of_isShortNF W h2 h3, j_eq_1728_iff_of_isShortNF W h2 h3]
+  rw [stabilizerRootIndex, j_eq_zero_iff_of_isShortNF W h2 h3, j_eq_1728_iff_of_isShortNF W h2 h3]
   by_cases ha : W.a₄ = 0
   · have hb : W.a₆ ≠ 0 := fun hb => hΔ (by rw [ha, hb]; ring)
     simp only [ha, ↓reduceIte]
@@ -203,27 +214,24 @@ theorem pow_four_and_pow_six_iff_mem_rootsOfUnity [W.IsElliptic] [W.IsShortNF] (
           by rw [show (6 : ℕ) = 2 * 3 from rfl, pow_mul, h, one_pow]⟩
 
 /-- The hom `C ↦ u` from the variable changes fixing an elliptic curve `W` in short normal form
-(over a field with `2 ≠ 0` and `3 ≠ 0`) to the `n`-th roots of unity, `n = stabilizerOrder W`. -/
+(over a field with `2 ≠ 0` and `3 ≠ 0`) to the `n`-th roots of unity, for the index
+`n = stabilizerRootIndex W`. -/
 noncomputable def stabilizerToRootsOfUnity [W.IsElliptic] [W.IsShortNF] (h2 : (2 : F) ≠ 0)
     (h3 : (3 : F) ≠ 0) :
-    MulAction.stabilizer (VariableChange F) W →* rootsOfUnity (stabilizerOrder W) F where
+    MulAction.stabilizer (VariableChange F) W →* rootsOfUnity (stabilizerRootIndex W) F where
   toFun C := ⟨C.1.u, (pow_four_and_pow_six_iff_mem_rootsOfUnity W h2 h3 C.1.u).mp
     (let h := (mem_stabilizer_iff_of_isShortNF W h2 h3 C.1).mp C.2; ⟨h.2.2.2.1, h.2.2.2.2⟩)⟩
   map_one' := rfl
   map_mul' _ _ := rfl
 
-/-- **Automorphisms of a short Weierstrass curve.** Let `F` be a field with `2 ≠ 0` and `3 ≠ 0`,
-and let `W : y² = x³ + a x + b` be an elliptic curve over `F` in short normal form. The variable
-changes `C = (u, r, s, t)` fixing `W` are those with `r = s = t = 0`, `u⁴ a = a` and `u⁶ b = b`
-(`WeierstrassCurve.mem_stabilizer_iff_of_isShortNF`), acting on points by `(x, y) ↦ (u² x, u³ y)`
-(`WeierstrassCurve.stabilizerAddEquiv_some_of_isShortNF`),
-and `C ↦ u` is an isomorphism of the stabilizer of `W` onto the group `μₙ(F)` of `n`-th roots of
-unity in `F`, where `n = 6` if `j(W) = 0`, `n = 4` if `j(W) = 1728`, and `n = 2`, so `μ₂ = {±1}`,
-otherwise (`WeierstrassCurve.stabilizerOrder`). Over a separably closed field the stabilizer
-therefore has `6`, `4` or `2` elements (`WeierstrassCurve.natCard_stabilizer_of_isSepClosed`). -/
+/-- **Variable changes fixing a short Weierstrass curve.** Let `F` be a field with `2 ≠ 0` and
+`3 ≠ 0`, and let `W : y² = x³ + a x + b` be an elliptic curve over `F` in short normal form. Then
+`C ↦ u` is an isomorphism of the group of variable changes `C = (u, r, s, t)` fixing `W` onto the
+group `μₙ(F)` of `n`-th roots of unity in `F`, where `n = 6` if `j(W) = 0`, `n = 4` if
+`j(W) = 1728`, and `n = 2`, so `μ₂ = {±1}`, otherwise (`WeierstrassCurve.stabilizerRootIndex`). -/
 noncomputable def stabilizerMulEquivRootsOfUnity [W.IsElliptic] [W.IsShortNF] (h2 : (2 : F) ≠ 0)
     (h3 : (3 : F) ≠ 0) :
-    MulAction.stabilizer (VariableChange F) W ≃* rootsOfUnity (stabilizerOrder W) F :=
+    MulAction.stabilizer (VariableChange F) W ≃* rootsOfUnity (stabilizerRootIndex W) F :=
   MulEquiv.ofBijective (stabilizerToRootsOfUnity W h2 h3) <| by
     constructor
     · intro C C' h
@@ -252,21 +260,21 @@ elliptic curve in short normal form number `6` if `j = 0`, `4` if `j = 1728`, an
 otherwise. -/
 theorem natCard_stabilizer_of_isSepClosed [IsSepClosed F] [W.IsElliptic] [W.IsShortNF]
     (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
-    Nat.card (MulAction.stabilizer (VariableChange F) W) = stabilizerOrder W := by
+    Nat.card (MulAction.stabilizer (VariableChange F) W) = stabilizerRootIndex W := by
   rw [Nat.card_congr (stabilizerMulEquivRootsOfUnity W h2 h3).toEquiv]
-  have hn : stabilizerOrder W = 6 ∨ stabilizerOrder W = 4 ∨ stabilizerOrder W = 2 := by
-    unfold stabilizerOrder
+  have hn : stabilizerRootIndex W = 6 ∨ stabilizerRootIndex W = 4 ∨ stabilizerRootIndex W = 2 := by
+    unfold stabilizerRootIndex
     split_ifs <;> simp
-  have hne : ((stabilizerOrder W : ℕ) : F) ≠ 0 := by
+  have hne : ((stabilizerRootIndex W : ℕ) : F) ≠ 0 := by
     rcases hn with h | h | h <;> rw [h]
     · have : ((6 : ℕ) : F) = 2 * 3 := by norm_num
       rw [this]; exact mul_ne_zero h2 h3
     · have : ((4 : ℕ) : F) = 2 * 2 := by norm_num
       rw [this]; exact mul_ne_zero h2 h2
     · exact_mod_cast h2
-  have : NeZero ((stabilizerOrder W : ℕ) : F) := ⟨hne⟩
-  have : NeZero (stabilizerOrder W) := ⟨fun h => hne (by rw [h, Nat.cast_zero])⟩
-  have := IsSepClosed.hasEnoughRootsOfUnity F (stabilizerOrder W)
-  exact HasEnoughRootsOfUnity.natCard_rootsOfUnity F (stabilizerOrder W)
+  have : NeZero ((stabilizerRootIndex W : ℕ) : F) := ⟨hne⟩
+  have : NeZero (stabilizerRootIndex W) := ⟨fun h => hne (by rw [h, Nat.cast_zero])⟩
+  have := IsSepClosed.hasEnoughRootsOfUnity F (stabilizerRootIndex W)
+  exact HasEnoughRootsOfUnity.natCard_rootsOfUnity F (stabilizerRootIndex W)
 
 end WeierstrassCurve
