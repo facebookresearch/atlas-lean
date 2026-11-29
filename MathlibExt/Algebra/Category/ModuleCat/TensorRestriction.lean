@@ -84,10 +84,10 @@ def mapAt {L L' : ModuleCat.{v} R} (f : L ⟶ L') :
   letI : SMulCommClass R S M := restrictCommute R S M
   exact ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.lTensor S M f.hom)
 
-/-- The additive tensor functor with an S-module coefficient.
+/-- The tensor functor with an S-module coefficient.
 
 For fixed M, send L to M ⊗_R L and f to id_M ⊗ f, retaining the independent ring and module
-heights. -/
+heights. Its additivity is the instance `functorAt_additive`. -/
 abbrev functorAt : ModuleCat.{v} R ⥤ ModuleCat.{max t v} S where
   obj := objAt R S M
   map := mapAt R S M

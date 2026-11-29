@@ -44,9 +44,9 @@ variable (T : Submonoid R) (h : ψ.comp γ = δ.comp φ)
 
 /-- The module comparison in a commuting localization square.
 
-If γ and δ are the localizations at T and φ(T), respectively, scalar extension along γ after
-restriction along φ is naturally identified with scalar extension along δ followed by
-restriction along ψ. -/
+If γ and δ are the localizations at T and φ(T), respectively, this isomorphism identifies
+R′ ⊗_R M with A′ ⊗_A M restricted along ψ. Its naturality in M is proved by
+`localizationScalarSquareIso_hom_naturality`. -/
 def localizationScalarSquareIso
     (hR : letI : Algebra R R' := γ.toAlgebra; IsLocalization T R')
     (hA : letI : Algebra A A' := δ.toAlgebra; IsLocalization (T.map φ) A')
@@ -178,7 +178,7 @@ theorem localizationScalarSquareIso_hom_tmul
 /-- Naturality of the localization-square comparison in the coefficient module.
 
 For an A-linear map f : M → N, the comparison commutes with extending the restricted map along
-γ and with restricting the extended map along δ. -/
+γ and with restricting along ψ the map extended along δ. -/
 theorem localizationScalarSquareIso_hom_naturality
     (hR : letI : Algebra R R' := γ.toAlgebra; IsLocalization T R')
     (hA : letI : Algebra A A' := δ.toAlgebra; IsLocalization (T.map φ) A')

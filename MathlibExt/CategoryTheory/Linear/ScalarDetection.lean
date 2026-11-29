@@ -10,7 +10,6 @@ module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Kernels
 public import Mathlib.CategoryTheory.Linear.Basic
-public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Scalar detection in finite split decompositions
