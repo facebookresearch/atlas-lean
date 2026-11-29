@@ -27,12 +27,9 @@ set_option autoImplicit false
 #check @MulAction.commutingHom_surjective
 #check @MulAction.commutingMulEquiv
 #check @MulAction.toPermHom_comp_commutingHom
-#check @GeneralizedDihedralGroup.invAut
-#check @GeneralizedDihedralGroup.invAut_apply
 #check @GeneralizedDihedralGroup.invAction
 #check @GeneralizedDihedralGroup
 #check @Equiv.Perm.mul_mul_inv_eq_inv
-#check @Equiv.Perm.isMulCommutative_of_le_range_toPermHom
 #check @Equiv.Perm.mul_sq_eq_one
 #check @Equiv.Perm.mem_sup_zpowers_iff
 #check @Equiv.Perm.normal_subgroupOf_sup_zpowers
@@ -59,3 +56,12 @@ example {g : Equiv.Perm (Multiplicative (ZMod 3))}
     (hg : g ∈ (MulAction.toPermHom (Multiplicative (ZMod 3)) (Multiplicative (ZMod 3))).range) :
     Equiv.inv _ * g * (Equiv.inv _)⁻¹ = g⁻¹ :=
   Equiv.Perm.mul_mul_inv_eq_inv le_rfl (fun c s => by simp [mul_comm]) hg
+
+/-- In `Dih(ℤ/3ℤ)`, the generator `t` of `ℤ/2ℤ` conjugates the generator `a` of `ℤ/3ℤ` to `a⁻¹`;
+as `a ≠ a⁻¹`, this distinguishes the semidirect product from the direct product. -/
+example :
+    let a : Multiplicative (ZMod 3) := Multiplicative.ofAdd 1
+    let t : GeneralizedDihedralGroup (Multiplicative (ZMod 3)) :=
+      SemidirectProduct.inr (Multiplicative.ofAdd 1)
+    t * SemidirectProduct.inl a * t⁻¹ = SemidirectProduct.inl a⁻¹ ∧ a ≠ a⁻¹ := by
+  decide
