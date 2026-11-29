@@ -63,7 +63,10 @@ theorem decay_ne_zero (t : AsymptoticTime) : decay t ≠ 0 := by
 
 example : decay ⟨1, le_rfl⟩ ≠ decay ⟨2, by norm_num⟩ := by
   intro h
-  have hreal : Real.exp (-1) = Real.exp (-2) := congrArg Complex.re h
+  have hvalues : (Real.exp (-1) : ℂ) = (Real.exp (-2) : ℂ) := by
+    simpa only [decay, BoundedContinuousFunction.coe_ofNormedAddCommGroup] using h
+  have hreal : Real.exp (-1) = Real.exp (-2) := by
+    simpa only [Complex.ofReal_re] using congrArg Complex.re hvalues
   have hargs : (-1 : ℝ) = -2 := Real.exp_injective hreal
   norm_num at hargs
 
