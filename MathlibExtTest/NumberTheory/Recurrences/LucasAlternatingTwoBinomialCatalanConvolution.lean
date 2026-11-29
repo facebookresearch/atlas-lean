@@ -10,6 +10,7 @@ module
 
 import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.DixonSummation
+import MathlibExt.NumberTheory.LucasSequenceInitialValues
 import MathlibExt.NumberTheory.Recurrences.LucasAlternatingTwoBinomialCatalanConvolution
 
 /-! # Tests for the alternating two-binomial Catalan convolution -/
