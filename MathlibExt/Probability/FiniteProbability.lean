@@ -79,6 +79,8 @@ its coverage under the posterior is definitional.
 - `covariance_prod_eq_zero`, `exists_covariance_eq_zero_prob_ne` : independence gives zero
   covariance, and the converse fails.
 - `expectation_sampleVarUnbiased` : Bessel's correction for i.i.d. finite samples.
+- `sampleMean_standardize`, `sampleVar_standardize` : standardized data have mean `0` and,
+  unless constant, variance `1`.
 - `normalEquations_iff`, `ols_unique_minimizer_iff`, `eq_olsEstimator_iff`,
   `olsEstimator_designMatrix` : least squares.
 - `measure_mem_pivotInterval`, `measure_mem_zInterval`,
@@ -522,6 +524,32 @@ lemma sum_sq_sub_sampleMean {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← card_mul_sampleMean x]
   ring
 
+/-- The standardization `(x i - x̄) / s` of data `x : ι → ℝ`, with `x̄ = sampleMean x` and
+`s = √(sampleVar x)` the standard deviation with divisor `n = card ι`. Standardized data have mean
+`0` (`sampleMean_standardize`) and, unless `x` is constant, variance `1`
+(`sampleVar_standardize`); constant data standardize to `0`, by `x / 0 = 0`. -/
+noncomputable def standardize {ι : Type*} [Fintype ι] (x : ι → ℝ) (i : ι) : ℝ :=
+  (x i - sampleMean x) / Real.sqrt (sampleVar x)
+
+/-- Standardized data have mean `0`. -/
+lemma sampleMean_standardize {ι : Type*} [Fintype ι] (x : ι → ℝ) :
+    sampleMean (standardize x) = 0 := by
+  rw [sampleMean_eq_sum_div]
+  simp only [standardize, ← Finset.sum_div, sum_sub_sampleMean, zero_div]
+
+/-- Standardized data have variance `1` (with divisor `card ι`), unless the data are constant,
+that is, unless their variance is `0`. -/
+lemma sampleVar_standardize {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sampleVar x ≠ 0) :
+    sampleVar (standardize x) = 1 := by
+  have hv : 0 ≤ sampleVar x := by
+    unfold sampleVar
+    positivity
+  have hs : Real.sqrt (sampleVar x) ^ 2 = sampleVar x := Real.sq_sqrt hv
+  unfold sampleVar
+  simp only [sampleMean_standardize, sub_zero, standardize, div_pow, hs, ← Finset.sum_div]
+  rw [div_right_comm]
+  exact div_self hx
+
 /-- The sample mean is the expectation under the empirical weight `(card ι)⁻¹`. -/
 lemma sampleMean_eq_expectation {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     sampleMean x = expectation (fun _ => (Fintype.card ι : ℝ)⁻¹) x := by
@@ -883,7 +911,8 @@ theorem integrable_olsSlope {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure 
   exact (integrable_finsetSum _ fun i _ => (hY i).const_mul _).div_const _
 
 open MeasureTheory in
-/-- Expectation commutes with the least-squares slope: for integrable responses `Y i`,
+/-- Integration commutes with the least-squares slope: for any measure `μ` and `μ`-integrable
+responses `Y i`, `∫ b̂(x, Y) ∂μ = b̂(x, ∫ Y ∂μ)`; for a probability measure this reads
 `𝔼[b̂(x, Y)] = b̂(x, 𝔼 Y)`. -/
 theorem integral_olsSlope {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} {ι : Type*}
     [Fintype ι] (x : ι → ℝ) {Y : ι → Ω → ℝ} (hY : ∀ i, Integrable (Y i) μ) :
@@ -1024,8 +1053,8 @@ lemma mem_pivotInterval_iff {t s lo hi θ : ℝ} (hs : 0 < s) :
 
 open MeasureTheory ProbabilityTheory in
 /-- **Coverage under a sampling model.** If, under `μ`, the pivot `(T - θ) / s` of the statistic
-`T` has law `ν`, then the interval obtained by inverting it contains `θ` with probability
-`ν [lo, hi]`. -/
+`T` has law `ν`, then the event that the interval obtained by inverting it contains `θ` has
+`μ`-measure `ν [lo, hi]`; for a probability measure `μ` this is the coverage probability. -/
 lemma measure_mem_pivotInterval {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {ν : Measure ℝ} {T : Ω → ℝ} {s lo hi θ : ℝ} (hs : 0 < s)
     (hpivot : HasLaw (fun ω => (T ω - θ) / s) ν μ) :

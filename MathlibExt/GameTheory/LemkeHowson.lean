@@ -40,6 +40,9 @@ bimatrix game is the two-player case of Nash's theorem, proved from Brouwer's th
 
 * `bilinPayoff`, `IsBimatrixNash`: the expected payoffs and the Nash equilibria of the bimatrix
   game `(A, B)`.
+* `bilinPayoff_eq_left`, `bilinPayoff_eq_right`: the expected payoff as a weighted average of
+  pure row or pure column payoffs, respectively.
+* `isBimatrixNash_iff_forall_pure_deviation_le`: pure deviations suffice to check equilibrium.
 * `bestResponses₁`, `bestResponses₂`, `IsNondegenerate`: pure best responses and
   nondegenerate games.
 * `odd_ncard_isBimatrixNash`: a nondegenerate bimatrix game with nonempty strategy sets has
@@ -65,7 +68,7 @@ bimatrix game is the two-player case of Nash's theorem, proved from Brouwer's th
   bijectively to the Nash equilibria, by normalising the two vectors and the best response
   condition. Hence the number of equilibria is odd.
 
-All auxiliary declarations are private to this file.
+The pivoting and counting auxiliaries are private to this file.
 
 ## References
 
@@ -843,19 +846,54 @@ private lemma optimal_iff {ι : Type*} [Fintype ι] (p : ι → ℝ) (z : StdSim
     rw [heq, ← hsum z' (p i₀)]
     exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hmax i) (z'.weights_nonneg i)
 
-private lemma bilinPayoff_eq_left (C : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+/-- **Expected bimatrix payoff as a row average.** For a real matrix `C` on finite row and column
+sets, the expected payoff at independent mixed strategies `(x, y)` is the average of the pure
+row payoffs against `y`, weighted by `x`. -/
+lemma bilinPayoff_eq_left (C : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
     bilinPayoff C x y = ∑ i, x.weights i * ∑ j, C i j * y.weights j := by
   simp only [bilinPayoff, mul_sum, mul_assoc]
 
-private lemma bilinPayoff_eq_right (C : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+/-- **Expected bimatrix payoff as a column average.** For a real matrix `C` on finite row and
+column sets, the expected payoff at independent mixed strategies `(x, y)` is the average of the
+pure column payoffs against `x`, weighted by `y`. -/
+lemma bilinPayoff_eq_right (C : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
     bilinPayoff C x y = ∑ j, y.weights j * ∑ i, x.weights i * C i j := by
   rw [bilinPayoff, sum_comm]
   simp only [mul_sum]
   exact sum_congr rfl fun j _ => sum_congr rfl fun i _ => by ring
 
-/-- **Best response condition**: `(x, y)` is a Nash equilibrium iff every pure strategy used by
-either player is a pure best response to the other's. -/
-private lemma isBimatrixNash_iff (A B : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+/-- **Pure deviations suffice for bimatrix Nash equilibrium.** For real payoff matrices `A`, `B`
+on finite row and column sets, a mixed pair `(x, y)` is a Nash equilibrium if and only if neither
+player can increase its expected payoff by switching unilaterally to a pure strategy. The row
+player maximizes the payoff from `A` and the column player maximizes the payoff from `B`. -/
+theorem isBimatrixNash_iff_forall_pure_deviation_le (A B : M → N → ℝ)
+    (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+    IsBimatrixNash A B x y ↔
+      (∀ i, bilinPayoff A (StdSimplex.single i) y ≤ bilinPayoff A x y) ∧
+        ∀ j, bilinPayoff B x (StdSimplex.single j) ≤ bilinPayoff B x y := by
+  classical
+  constructor
+  · exact fun ⟨hrow, hcol⟩ => ⟨fun i => hrow (StdSimplex.single i),
+      fun j => hcol (StdSimplex.single j)⟩
+  · rintro ⟨hrow, hcol⟩
+    refine ⟨fun x' => ?_, fun y' => ?_⟩
+    · rw [bilinPayoff_eq_left A x' y]
+      calc
+        _ ≤ ∑ i, x'.weights i * bilinPayoff A x y := by
+          refine sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (x'.nonneg i)
+          simpa [bilinPayoff_eq_left, Finsupp.single_apply, ite_mul] using hrow i
+        _ = bilinPayoff A x y := by rw [← sum_mul, x'.total_of_fintype, one_mul]
+    · rw [bilinPayoff_eq_right B x y']
+      calc
+        _ ≤ ∑ j, y'.weights j * bilinPayoff B x y := by
+          refine sum_le_sum fun j _ => mul_le_mul_of_nonneg_left ?_ (y'.nonneg j)
+          simpa [bilinPayoff_eq_right, Finsupp.single_apply, ite_mul] using hcol j
+        _ = bilinPayoff B x y := by rw [← sum_mul, y'.total_of_fintype, one_mul]
+
+/-- **Best response condition.** In a finite bimatrix game `(A, B)` with real payoff
+matrices, `(x, y)` is a Nash equilibrium iff every pure strategy used by either player is a
+pure best response to the other's. -/
+theorem isBimatrixNash_iff (A B : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
     IsBimatrixNash A B x y ↔ (∀ i, x.weights i ≠ 0 → i ∈ bestResponses₁ A y) ∧
       ∀ j, y.weights j ≠ 0 → j ∈ bestResponses₂ B x := by
   rw [IsBimatrixNash]
