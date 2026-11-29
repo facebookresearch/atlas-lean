@@ -16,6 +16,7 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Set.Card
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
 
@@ -118,21 +119,6 @@ Theorem 3.3 (`jis-2024-24.6.7-thm-23`). -/
 public theorem_wanted IsAdmissibleLuckySet.succ (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ)
     (hS : IsAdmissibleLuckySet n S) :
     IsAdmissibleLuckySet (n + 1) S ∧ IsAdmissibleLuckySet (n + 1) (insert (2 * n + 1) S)
-
-/-- **Parking before the second lucky car.** Let $w = w_1 \cdots w_{2n}$ be a Stirling permutation
-of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car of $w$ such
-that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the second-smallest element
-of the lucky set $\mathrm{Lucky}(w)$. Then every car $c$ with $2 \le c \le x - 1$ parks in spot
-$w_1 + c - 1$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 3.5 (`jis-2024-24.6.7-lem-25`). -/
-public theorem_wanted stirlingParkSpot_before_second_lucky (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
-    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (i : Fin (2 * n))
-    (hi : 2 ≤ i.val + 1) (hix : i.val + 1 ≤ x - 1) :
-    stirlingParkSpot w i = w ⟨0, i.pos⟩ + i.val
 
 /-- **A second lucky car beyond $n$ is odd.** Let $w = w_1 \cdots w_{2n}$ be a Stirling
 permutation of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car

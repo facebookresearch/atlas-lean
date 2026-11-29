@@ -21,3 +21,4 @@ Groups of prime-power order: composition series, Frattini subgroups and Φ-exten
 - [Schur multipliers of p-groups](schur-multipliers-of-p-groups/README.md)
 - [Φ-extensions of p-groups](extensions-of-p-groups/README.md)
 - [Generalized quaternion group](is-generalized-quaternion.md)
+- [Frattini quotients and generators of finite p-groups](frattini-quotients-of-p-groups/README.md)
