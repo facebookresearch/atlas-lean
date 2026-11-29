@@ -76,8 +76,20 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
     hh₀.trans (congrArg (fun t => a.inv ≫ t ≫ c.hom)
       (Functor.mapIso_hom (precomposeFunctor L hL) e))
   have hx := congrArg (fun t => (Hom.app t q).app X) hh
-  refine hx.trans ?_
-  simp only [a, c, Hom.comp_app, precomposeCompIso_inv_app, precomposeCompIso_hom_app,
+  have hTail := Hom.comp_app
+    (S := precompose L hL (precompose R hR T))
+    (T := precompose L hL (precompose F hF U))
+    (R := precompose (L ⋙ F) (precomposeCompShortExact L F hL hF) U)
+    ((precomposeFunctor L hL).map e.hom) c.hom q
+  have hHead := Hom.comp_app
+    (S := precompose (L ⋙ R) (precomposeCompShortExact L R hL hR) T)
+    (T := precompose L hL (precompose R hR T))
+    (R := precompose (L ⋙ F) (precomposeCompShortExact L F hL hF) U)
+    a.inv (((precomposeFunctor L hL).map e.hom) ≫ c.hom) q
+  have hDegree := hHead.trans (congrArg (fun t => Hom.app a.inv q ≫ t) hTail)
+  have hPoint := congrArg (fun t => t.app X) hDegree
+  refine hx.trans (hPoint.trans ?_)
+  simp only [a, c, precomposeCompIso_inv_app, precomposeCompIso_hom_app,
     delta_precompose_map_app, NatTrans.comp_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Functor.whiskerLeft_app, Category.id_comp, Category.comp_id]
 
