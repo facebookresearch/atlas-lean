@@ -332,10 +332,8 @@ example : (coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord) �
   intro hz
   have hv := coefficient_mapped_boundary
   have hdecode : decodeCoefficientZero (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A) = (0 : A) := by
-    change TensorProduct.lid ℤ A
-      (TensorProduct.map (exteriorPower.zeroEquiv ℤ A).toLinearMap
-        (LinearMap.id : A →ₗ[ℤ] A) (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A)) = (0 : A)
-    rw [map_zero, map_zero]
+    have hs := decodeCoefficientZero.map_smul' (0 : ℤ) (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A)
+    simpa only [zero_smul, RingHom.id_apply] using hs
   have hzero : decodeCoefficientZero
       ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) = 0 :=
     (congrArg decodeCoefficientZero hz).trans hdecode
