@@ -45,12 +45,12 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction Complex
 
-namespace AbsMoebiusKronecker
+-- A fundamental discriminant is not `-1`.
+theorem IsFundamentalDiscriminant.ne_neg_one {D : ℤ} (hD : IsFundamentalDiscriminant D) :
+    D ≠ -1 := by
+  rcases hD with ⟨-, h⟩ | ⟨m, rfl, -, -⟩ <;> omega
 
--- The Kronecker symbol `n ↦ (D/n)` as an arithmetic function, with value `0` at `0`. Neither main
--- nor Mathlib packages it as an `ArithmeticFunction`.
-noncomputable def kroneckerArith (D : ℤ) : ArithmeticFunction ℤ :=
-  ⟨fun n => if n = 0 then 0 else kroneckerSym D n, by simp⟩
+namespace AbsMoebiusKronecker
 
 -- The absolute value `|μ|` of the Möbius function, as an arithmetic function. Mathlib has the
 -- values (`ArithmeticFunction.abs_moebius`) but no arithmetic function for `|μ|`.
@@ -58,31 +58,27 @@ noncomputable def absMoebius : ArithmeticFunction ℤ :=
   ⟨fun n => |moebius n|, by simp⟩
 
 -- `ν_D = |μ| ⋆ χ_D`.
-noncomputable def nu (D : ℤ) : ArithmeticFunction ℤ := absMoebius * kroneckerArith D
+noncomputable def nu (D : ℤ) : ArithmeticFunction ℤ :=
+  absMoebius * toArithmeticFunction (kroneckerSym D ·)
 
 -- The values of `ν_D` as a divisor sum.
 theorem nu_apply (D : ℤ) (n : ℕ) :
-    nu D n = ∑ x ∈ n.divisorsAntidiagonal, |moebius x.1| *
-      (if x.2 = 0 then 0 else kroneckerSym D x.2) := by
+    nu D n = ∑ x ∈ n.divisorsAntidiagonal, |moebius x.1| * kroneckerSym D x.2 := by
   rw [nu, ArithmeticFunction.mul_apply]
-  rfl
-
--- A fundamental discriminant is not `-1`.
-theorem ne_neg_one_of_isFundamental {D : ℤ} (hD : IsFundamentalDiscriminant D) :
-    D ≠ -1 := by
-  rcases hD with ⟨-, h⟩ | ⟨m, rfl, -, -⟩ <;> omega
+  refine Finset.sum_congr rfl fun x hx => ?_
+  simp [absMoebius, toArithmeticFunction, Nat.ne_zero_of_mem_divisorsAntidiagonal hx |>.2]
 
 private theorem kroneckerArith_apply {D : ℤ} {n : ℕ} (hn : n ≠ 0) :
-    kroneckerArith D n = kroneckerSym D n := by
-  simp [kroneckerArith, hn]
+    toArithmeticFunction (kroneckerSym D ·) n = kroneckerSym D n := by
+  simp [toArithmeticFunction, hn]
 
 private theorem isMultiplicative_kroneckerArith {D : ℤ} (hD : D ≠ -1) :
-    (kroneckerArith D).IsMultiplicative := by
-  refine ⟨by simp [kroneckerArith, kroneckerSym_one], fun {m n} _ => ?_⟩
+    (toArithmeticFunction (kroneckerSym D ·)).IsMultiplicative := by
+  refine ⟨by simp [toArithmeticFunction, kroneckerSym_one], fun {m n} _ => ?_⟩
   by_cases hm : m = 0
-  · simp [kroneckerArith, hm]
+  · simp [toArithmeticFunction, hm]
   by_cases hn : n = 0
-  · simp [kroneckerArith, hn]
+  · simp [toArithmeticFunction, hn]
   rw [kroneckerArith_apply (mul_ne_zero hm hn), kroneckerArith_apply hm, kroneckerArith_apply hn,
     kroneckerSym_mul D hD]
 
@@ -116,9 +112,11 @@ private theorem absMoebius_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
 theorem nu_prime_pow {D : ℤ} (hD : D ≠ -1) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1 ≤ k) :
     nu D (p ^ k) = kroneckerSym D p ^ (k - 1) * (1 + kroneckerSym D p) := by
   rw [nu, ArithmeticFunction.mul_apply,
-    Nat.sum_divisorsAntidiagonal (fun a b => absMoebius a * kroneckerArith D b),
+    Nat.sum_divisorsAntidiagonal
+      (fun a b => absMoebius a * toArithmeticFunction (kroneckerSym D ·) b),
     Nat.sum_divisors_prime_pow hp]
-  have hterm : ∀ i ∈ Finset.range (k + 1), absMoebius (p ^ i) * kroneckerArith D (p ^ k / p ^ i) =
+  have hterm : ∀ i ∈ Finset.range (k + 1), absMoebius (p ^ i) *
+      toArithmeticFunction (kroneckerSym D ·) (p ^ k / p ^ i) =
       if i ≤ 1 then kroneckerSym D p ^ (k - i) else 0 := by
     intro i hi
     have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
@@ -181,7 +179,7 @@ private theorem abs_kroneckerSym_le_one (D : ℤ) {n : ℕ} (hD : D ≠ -1) (hn 
       _ = 1 := one_mul 1
 
 private theorem norm_kroneckerArith_le (D : ℤ) (hD : D ≠ -1) (n : ℕ) :
-    ‖((kroneckerArith D n : ℤ) : ℂ)‖ ≤ 1 := by
+    ‖((toArithmeticFunction (kroneckerSym D ·) n : ℤ) : ℂ)‖ ≤ 1 := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   rw [kroneckerArith_apply hn, Complex.norm_intCast, ← Int.cast_abs]
@@ -195,7 +193,8 @@ private theorem norm_absMoebius_le (n : ℕ) : ‖((absMoebius n : ℤ) : ℂ)�
 private theorem lseriesSummable_nu {D : ℤ} (hD : D ≠ -1) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun n => (nu D n : ℂ)) s := by
   have h := ArithmeticFunction.LSeriesSummable_mul
-    (f := (absMoebius : ArithmeticFunction ℂ)) (g := (kroneckerArith D : ArithmeticFunction ℂ))
+    (f := (absMoebius : ArithmeticFunction ℂ))
+    (g := ((toArithmeticFunction (kroneckerSym D ·) : ArithmeticFunction ℤ) : ArithmeticFunction ℂ))
     (LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => by
       simpa using norm_absMoebius_le n) hs)
     (LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => by
@@ -203,31 +202,21 @@ private theorem lseriesSummable_nu {D : ℤ} (hD : D ≠ -1) {s : ℂ} (hs : 1 <
   rw [← intCoe_mul] at h
   simpa [nu] using h
 
--- `n ↦ ν_D(n) n^{-s}` as a complex arithmetic function.
-private noncomputable def nuTerm (D : ℤ) (s : ℂ) : ArithmeticFunction ℂ :=
-  ⟨fun n => if n = 0 then 0 else (nu D n : ℂ) * (n : ℂ) ^ (-s), by simp⟩
+private theorem term_nu_apply {D : ℤ} {s : ℂ} {n : ℕ} (hn : n ≠ 0) :
+    LSeries.term (fun n => (nu D n : ℂ)) s n = (nu D n : ℂ) * (n : ℂ) ^ (-s) := by
+  rw [LSeries.term_of_ne_zero hn, cpow_neg, div_eq_mul_inv]
 
-private theorem nuTerm_apply {D : ℤ} {s : ℂ} {n : ℕ} (hn : n ≠ 0) :
-    nuTerm D s n = (nu D n : ℂ) * (n : ℂ) ^ (-s) := by
-  simp [nuTerm, hn]
-
-private theorem isMultiplicative_nuTerm {D : ℤ} (hD : D ≠ -1) (s : ℂ) :
-    (nuTerm D s).IsMultiplicative := by
-  refine ⟨by simp [nuTerm, (isMultiplicative_nu hD).map_one], fun {m n} h => ?_⟩
+private theorem term_nu_mul {D : ℤ} (hD : D ≠ -1) (s : ℂ) {m n : ℕ} (h : m.Coprime n) :
+    LSeries.term (fun n => (nu D n : ℂ)) s (m * n) =
+      LSeries.term (fun n => (nu D n : ℂ)) s m * LSeries.term (fun n => (nu D n : ℂ)) s n := by
   by_cases hm : m = 0
-  · simp [nuTerm, hm]
+  · simp [hm]
   by_cases hn : n = 0
-  · simp [nuTerm, hn]
-  rw [nuTerm_apply (mul_ne_zero hm hn), nuTerm_apply hm, nuTerm_apply hn,
+  · simp [hn]
+  rw [term_nu_apply (mul_ne_zero hm hn), term_nu_apply hm, term_nu_apply hn,
     (isMultiplicative_nu hD).map_mul_of_coprime h, Nat.cast_mul,
     natCast_mul_natCast_cpow, Int.cast_mul]
   ring
-
-private theorem term_eq_nuTerm (D : ℤ) (s : ℂ) (n : ℕ) :
-    LSeries.term (fun n => (nu D n : ℂ)) s n = nuTerm D s n := by
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp [nuTerm]
-  rw [LSeries.term_of_ne_zero hn, nuTerm_apply hn, cpow_neg, div_eq_mul_inv]
 
 -- The local factor: `∑_k ν_D(p^k) x^k = (1 + x)/(1 - χ x)` for `‖x‖ < 1`, `|χ| ≤ 1`.
 private theorem hasSum_local_factor {c x : ℂ} (hx : ‖c * x‖ < 1)
@@ -279,22 +268,17 @@ theorem absMoebius_mul_kroneckerSym_values_hasProd {D : ℤ} (hD : IsFundamental
         HasProd (fun p : Nat.Primes => (1 + ((p : ℕ) : ℂ) ^ (-s)) /
             (1 - (kroneckerSym D p : ℂ) * ((p : ℕ) : ℂ) ^ (-s)))
           (LSeries (fun n => (nu D n : ℂ)) s)) := by
-  have hD1 := ne_neg_one_of_isFundamental hD
+  have hD1 := hD.ne_neg_one
   refine ⟨isMultiplicative_nu hD1, fun p hp k hk => nu_prime_pow hD1 hp hk,
     nu_nonneg hD1, fun s hs => ?_⟩
-  have hsum : Summable fun n => ‖nuTerm D s n‖ := by
-    have h := (lseriesSummable_nu hD1 hs)
-    have h' : Summable (nuTerm D s) := by
-      have he : (nuTerm D s : ℕ → ℂ) = LSeries.term (fun n => (nu D n : ℂ)) s :=
-        funext fun n => (term_eq_nuTerm D s n).symm
-      rw [he]
-      exact h
-    exact summable_norm_iff.2 h'
-  have hL : LSeries (fun n => (nu D n : ℂ)) s = ∑' n, nuTerm D s n := by
-    rw [LSeries]
-    exact tsum_congr fun n => term_eq_nuTerm D s n
-  rw [hL]
-  refine ((isMultiplicative_nuTerm hD1 s).eulerProduct_hasProd hsum).congr_fun fun p => ?_
+  have hsum : Summable fun n => ‖LSeries.term (fun n => (nu D n : ℂ)) s n‖ :=
+    summable_norm_iff.2 (lseriesSummable_nu hD1 hs)
+  have h1 : LSeries.term (fun n => (nu D n : ℂ)) s 1 = 1 := by
+    rw [term_nu_apply one_ne_zero, (isMultiplicative_nu hD1).map_one]
+    simp
+  rw [LSeries]
+  refine (EulerProduct.eulerProduct_hasProd h1 (fun {m n} h => term_nu_mul hD1 s h) hsum
+    (LSeries.term_zero _ _)).congr_fun fun p => ?_
   symm
   have hp := p.prop
   have hx : ‖((p : ℕ) : ℂ) ^ (-s)‖ < 1 := by
@@ -311,7 +295,7 @@ theorem absMoebius_mul_kroneckerSym_values_hasProd {D : ℤ} (hD : IsFundamental
     (by simp [(isMultiplicative_nu hD1).map_one])
     (fun k hk => by rw [nu_prime_pow hD1 hp hk]; push_cast; ring)
   refine h.congr_fun fun k => ?_
-  rw [nuTerm_apply (pow_ne_zero _ hp.ne_zero), Nat.cast_pow, ← Complex.natCast_cpow_natCast_mul,
+  rw [term_nu_apply (pow_ne_zero _ hp.ne_zero), Nat.cast_pow, ← Complex.natCast_cpow_natCast_mul,
     Complex.cpow_nat_mul]
 
 end MetaMathlibExt
