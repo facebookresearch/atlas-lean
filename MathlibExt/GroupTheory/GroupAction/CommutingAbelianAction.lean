@@ -21,19 +21,20 @@ actions commute (`SMulCommClass G C S`).
 
 * `MulAction.range_toPermHom_le_range_toPermHom`: every permutation of `S` given by an element of
   `G` is given by an element of `C`.
-* `MulAction.existsUnique_smul_eq_smul`, `MulAction.commutingHom`: each `g ∈ G` acts on `S` as a
-  unique `c_g ∈ C`, and `g ↦ c_g` is a group homomorphism `G →* C`. Its kernel is the kernel of
-  the action (`MulAction.ker_commutingHom`), it is injective when `G` acts faithfully
-  (`MulAction.commutingHom_injective`), surjective when `G` acts transitively, and an isomorphism
-  when both hold (`MulAction.commutingMulEquiv`).
+* `MulAction.existsUnique_smul_eq_smul`, `MulAction.commutingHom`: on a nonempty set `S`, each
+  `g ∈ G` acts on `S` as a unique `c_g ∈ C`, and `g ↦ c_g` is a group homomorphism `G →* C`. Its
+  kernel is the kernel of the action (`MulAction.ker_commutingHom`), it is injective when `G` acts
+  faithfully (`MulAction.commutingHom_injective`), surjective when `G` acts transitively, and an
+  isomorphism when both hold (`MulAction.commutingMulEquiv`).
 
 Then let `G` be a group of permutations of `S` each acting as an element of `C`, and `τ` an
 involution of `S` with `τ (c • s) = c⁻¹ • τ s`:
 
 * `Equiv.Perm.mul_mul_inv_eq_inv`: `τ g τ⁻¹ = g⁻¹` for `g ∈ G`;
-* `Equiv.Perm.isMulCommutative_of_le_range_toPermHom`, `Equiv.Perm.mem_sup_zpowers_iff`,
-  `Equiv.Perm.normal_subgroupOf_sup_zpowers`, `Equiv.Perm.mul_sq_eq_one`: `G` is abelian,
-  `G ⊔ ⟨τ⟩ = G ∪ Gτ`, `G` is normal in it, and every element of `Gτ` has order at most `2`;
+* `Equiv.Perm.mem_sup_zpowers_iff`, `Equiv.Perm.normal_subgroupOf_sup_zpowers`,
+  `Equiv.Perm.mul_sq_eq_one`: `G ⊔ ⟨τ⟩ = G ∪ Gτ`, `G` is normal in it, and every element of `Gτ`
+  has order at most `2`; `G` is abelian by Mathlib's `isMulCommutative_anti` applied to
+  `G ≤ (toPermHom C S).range`, whose commutativity is `Subgroup.range_isMulCommutative`;
 * `Equiv.Perm.index_subgroupOf_sup_zpowers`, `Equiv.Perm.exists_mulEquiv_generalizedDihedralGroup`:
   if `τ ∉ G`, then `G` has index `2` in `G ⊔ ⟨τ⟩`, which is isomorphic to the generalized dihedral
   group `GeneralizedDihedralGroup G = G ⋊ ℤ/2ℤ`, with `τ` acting on `G` by inversion.
@@ -179,7 +180,9 @@ transitively on a nonempty set `S`, and a group `G` act faithfully and transitiv
 actions commuting. Then `g ↦ c_g` (`commutingHom`) is an isomorphism `G ≃* C`.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT, Fall 2025, Lecture 20, the paragraph
-before Theorem 20.14 and the theorem, p. 7, for the Galois group of the ring class field. -/
+before Theorem 20.14 and the theorem, p. 7, which gives the injection for the Galois group of the
+ring class field; the isomorphism there is the first main theorem of complex multiplication in
+Lecture 21. -/
 noncomputable def commutingMulEquiv [IsCancelSMul C S] [Nonempty S] [FaithfulSMul G S]
     [IsPretransitive G S] : G ≃* C :=
   MulEquiv.ofBijective (commutingHom G C S) ⟨commutingHom_injective, commutingHom_surjective⟩
@@ -195,29 +198,17 @@ end MulAction
 
 section GeneralizedDihedral
 
+open scoped IsMulCommutative
+
 variable (A : Type*) [Group A] [IsMulCommutative A]
 
-/-- Inversion `a ↦ a⁻¹`, an automorphism of a commutative group `A`. -/
-def GeneralizedDihedralGroup.invAut : MulAut A :=
-  { Equiv.inv A with
-    map_mul' := fun a b => by
-      change (a * b)⁻¹ = a⁻¹ * b⁻¹
-      rw [mul_inv_rev]
-      exact (IsMulCommutative.is_comm (M := A)).comm b⁻¹ a⁻¹ }
-
-/-- `GeneralizedDihedralGroup.invAut A` sends `a` to `a⁻¹`. -/
-@[simp]
-theorem GeneralizedDihedralGroup.invAut_apply (a : A) :
-    GeneralizedDihedralGroup.invAut A a = a⁻¹ :=
-  rfl
-
 /-- The action of `ℤ/2ℤ` (as `Multiplicative (ZMod 2)`) on a commutative group `A` in which the
-nontrivial element acts by inversion. -/
+nontrivial element acts by inversion (Mathlib's `MulEquiv.inv A`). -/
 def GeneralizedDihedralGroup.invAction : Multiplicative (ZMod 2) →* MulAut A where
-  toFun x := GeneralizedDihedralGroup.invAut A ^ (Multiplicative.toAdd x).val
+  toFun x := MulEquiv.inv A ^ (Multiplicative.toAdd x).val
   map_one' := by simp
   map_mul' x y := by
-    have h2 : GeneralizedDihedralGroup.invAut A ^ 2 = 1 := by
+    have h2 : MulEquiv.inv A ^ 2 = 1 := by
       ext a
       simp [pow_two]
     rw [toAdd_mul, ZMod.val_add, ← pow_add, ← pow_eq_pow_mod _ h2]
@@ -262,15 +253,6 @@ theorem mul_mul_inv_eq_inv (hG : G ≤ (toPermHom C S).range)
   simp only [Equiv.Perm.mul_apply, toPermHom_apply, toPerm_apply, hτ]
   exact congrArg _ (Equiv.apply_symm_apply τ s)
 
-/-- **`G` is abelian.** Let a commutative group `C` act on a set `S` and let `G` be a group of
-permutations of `S` each of which acts as an element of `C`. Then `G` is commutative. -/
-theorem isMulCommutative_of_le_range_toPermHom (hG : G ≤ (toPermHom C S).range) :
-    IsMulCommutative G := by
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  obtain ⟨c, hc⟩ := hG a.2
-  obtain ⟨d, hd⟩ := hG b.2
-  simp only [Subgroup.coe_mul, ← hc, ← hd, ← map_mul, mul_comm]
-
 /-- **Elements of `Gτ` have order at most `2`.** With the hypotheses of `mul_mul_inv_eq_inv` and
 `τ² = 1`, every `g τ` with `g ∈ G` satisfies `(g τ)² = 1`. -/
 theorem mul_sq_eq_one (hG : G ≤ (toPermHom C S).range)
@@ -302,8 +284,7 @@ private noncomputable def dihHom [IsMulCommutative G] (hG : G ≤ (toPermHom C S
     rcases val_eq_zero_or_one x with h | h
     · simp [GeneralizedDihedralGroup.invAction, zmodTwoHom, h]
     · have := mul_mul_inv_eq_inv hG hτ g.2
-      simp [GeneralizedDihedralGroup.invAction, GeneralizedDihedralGroup.invAut, zmodTwoHom, h,
-        this]
+      simp [GeneralizedDihedralGroup.invAction, zmodTwoHom, h, this]
 
 private theorem dihHom_apply [IsMulCommutative G] (hG : G ≤ (toPermHom C S).range)
     (hτ : ∀ (c : C) (s : S), τ (c • s) = c⁻¹ • τ s) (hτ2 : τ ^ 2 = 1)
@@ -334,7 +315,7 @@ Source: the page's item 2, for `H = G ∪ Gτ`; *Generalized dihedral group*, Wi
 theorem mem_sup_zpowers_iff (hG : G ≤ (toPermHom C S).range)
     (hτ : ∀ (c : C) (s : S), τ (c • s) = c⁻¹ • τ s) (hτ2 : τ ^ 2 = 1) {x : Equiv.Perm S} :
     x ∈ G ⊔ Subgroup.zpowers τ ↔ x ∈ G ∨ ∃ g ∈ G, x = g * τ := by
-  have := isMulCommutative_of_le_range_toPermHom hG
+  have : IsMulCommutative G := isMulCommutative_anti hG
   constructor
   · intro hx
     rw [← range_dihHom hG hτ hτ2] at hx
@@ -394,8 +375,9 @@ let `τ ∉ G` be a permutation of `S` with `τ² = 1` and `τ (c • s) = c⁻�
 isomorphism from `Dih(G) = G ⋊ ℤ/2ℤ`, with the generator of `ℤ/2ℤ` acting on `G` by inversion,
 onto the group generated by `G` and `τ`, sending `(g, 0)` to `g` and `(1, 1)` to `τ`.
 
-The commutativity instance on `G` is supplied by `isMulCommutative_of_le_range_toPermHom`. Neither
-finiteness nor simple transitivity of the action of `C` is needed.
+The commutativity instance on `G` is supplied by Mathlib's `isMulCommutative_anti hG`, with the
+commutativity of `(toPermHom C S).range` from `Subgroup.range_isMulCommutative`. Neither finiteness
+nor simple transitivity of the action of `C` is needed.
 
 Source: *Generalized dihedral group*, Wikipedia, §Definition (read 2026-11-28), for
 `Dih(G) = G ⋊ Z₂`; B. H. Gross, *Kolyvagin's work on modular elliptic curves*, in *L-functions and
