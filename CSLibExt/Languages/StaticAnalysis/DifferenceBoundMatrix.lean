@@ -154,9 +154,10 @@ public def octagonDomain (m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)
 concretization of `m` exactly when it satisfies each of the following bounds for every `i, j`:
 `s j - s i` from positive to positive, `s i + s j` from negative to positive, `-(s i + s j)`
 from positive to negative, and `s i - s j` from negative to negative. The paired entries of a
-coherent matrix represent the same inequality. For an order compatible with addition, such as
-the usual orders on `ℤ`, `ℚ`, or `ℝ`, the diagonal pair of opposite forms therefore encodes upper
-or lower unary bounds by doubling. No coherence hypothesis is needed for the equivalence. (Miné, *The Octagon Abstract Domain*, Section IV.B, Figure 5.) -/
+coherent matrix represent the same inequality. For an order compatible with addition, such
+as the usual orders on `ℤ`, `ℚ`, or `ℝ`, the diagonal pair of opposite forms therefore
+encodes upper or lower unary bounds by doubling. No coherence hypothesis is needed for the
+equivalence. (Miné, *The Octagon Abstract Domain*, Section IV.B, Figure 5.) -/
 public theorem mem_octagonDomain_iff {m : Matrix (Fin n × Bool) (Fin n × Bool) (WithTop R)}
     {s : Fin n → R} : s ∈ octagonDomain m ↔
       (∀ i j, (↑(s j - s i) : WithTop R) ≤ m (i, false) (j, false)) ∧
