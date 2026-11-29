@@ -7,7 +7,22 @@ count each integer once; sequence sums explicitly specify their indexing.
 
 ## Statements
 
+### Growth and distribution
+
 - [Mertens' theorem for primes in a progression](mertens-prime-progressions.md)
+- [Harmonic asymptotics for power-free integers](power-free-harmonic-asymptotic.md), including the squarefree case.
+
+### Convergent sums over thin sets
+
+- [Reciprocal sum of powerful numbers](powerful-reciprocal-sum.md)
+- [Goldbach–Euler sum over perfect powers](goldbach-euler-perfect-powers.md), with shifted denominators and no repeated perfect powers.
+- [Kempner convergence for an omitted digit block](kempner-omitted-block.md)
+
+### Arithmetic of the sum
+
+- [Nonintegrality of reciprocals in an arithmetic progression](arithmetic-progression-nonintegral.md)
+- [Irrationality of the Erdős–Borwein constant](erdos-borwein-irrational.md)
+- [Irrationality of the reciprocal Fibonacci sum](fibonacci-reciprocal-irrational.md), including the distinct-value convention.
 
 ## Background
 
