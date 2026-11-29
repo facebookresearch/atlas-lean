@@ -54,15 +54,16 @@ example : (coefficientCompression 7 0).2 0 = 0 := by
 
 open Polynomial
 
-private noncomputable def canonicalFixture : (ZMod 7)[X] := C 2 + C 6 * X
+private noncomputable def canonicalFixture : (ZMod 7)[X] := C 6 + C 2 * X
 
 private theorem fixtureMonic : (X ^ 2 + 1 : (ZMod 7)[X]).Monic := by
   simpa only [C_1] using monic_X_pow_add_C (1 : ZMod 7) (n := 2) (by decide)
 
--- The supplied representative is 1 + 6X - X^2, which reduces to 2 + 6X modulo X^2 + 1.
--- The reduced constant rounds to 1; the unreduced constant would round to 0.
+-- The supplied representative is 5 + 2X - X^2, which reduces to 6 + 2X modulo X^2 + 1.
+-- The unreduced constant would compress to 1; the reduced constant wraps to 0. The linear
+-- coefficient compresses to 1, so an implementation that drops positive degrees is incorrect.
 example : compressPolynomial 1 (n := 2) (by decide)
-    (AdjoinRoot.mk _ (canonicalFixture - (X ^ 2 + 1))) = (![1, 0] : Fin 2 → ZMod (2 ^ 1)) := by
+    (AdjoinRoot.mk _ (canonicalFixture - (X ^ 2 + 1))) = (![0, 1] : Fin 2 → ZMod (2 ^ 1)) := by
   have hclass : AdjoinRoot.mk (X ^ 2 + 1) (canonicalFixture - (X ^ 2 + 1)) =
       AdjoinRoot.mk (X ^ 2 + 1) canonicalFixture := by
     rw [map_sub, AdjoinRoot.mk_self, sub_zero]
@@ -77,18 +78,28 @@ example : compressPolynomial 1 (n := 2) (by decide)
   funext i
   rw [hclass, compressPolynomial_mk_apply, hrem]
   fin_cases i
-  · change (coefficientCompression 7 1).1 (canonicalFixture.coeff 0) = 1
-    simpa [canonicalFixture, coeff_add, coeff_C_mul] using compress_two
-  · change (coefficientCompression 7 1).1 (canonicalFixture.coeff 1) = 0
+  · change (coefficientCompression 7 1).1 (canonicalFixture.coeff 0) = 0
     simpa [canonicalFixture, coeff_add, coeff_C_mul] using compress_six
+  · change (coefficientCompression 7 1).1 (canonicalFixture.coeff 1) = 1
+    simpa [canonicalFixture, coeff_add, coeff_C_mul] using compress_two
 
--- The independent scalar values give the canonical decoded polynomial 4 + 0X.
+-- Zero decodes to 0 and 7/2 rounds up to 4: the decoded polynomial is 4X, not a constant.
 example : AdjoinRoot.modByMonicHom fixtureMonic
-    (decompressPolynomial 1 (![1, 0] : Fin 2 → ZMod (2 ^ 1))) = C (4 : ZMod 7) := by
+    (decompressPolynomial 1 (![0, 1] : Fin 2 → ZMod (2 ^ 1))) = C (4 : ZMod 7) * X := by
   rw [modByMonicHom_decompressPolynomial 1 (by decide), Fin.sum_univ_two]
-  change monomial 0 ((coefficientCompression 7 1).2 1) +
-    monomial 1 ((coefficientCompression 7 1).2 0) = _
-  simp [decompress_one, decompress_zero]
+  change monomial 0 ((coefficientCompression 7 1).2 0) +
+    monomial 1 ((coefficientCompression 7 1).2 1) = _
+  simp [decompress_zero, decompress_one, ← C_mul_X_pow_eq_monomial]
+
+-- For the empty vector and q = 7, X^0 + 1 is the constant unit 2, so its quotient is trivial.
+example : decompressPolynomial (q := 7) 1 (Fin.elim0 : Fin 0 → ZMod (2 ^ 1)) = 0 := by
+  have htwo : IsUnit (2 : ZMod 7) := isUnit_iff_exists_inv.mpr ⟨4, by decide⟩
+  have hunit : IsUnit (X ^ 0 + 1 : (ZMod 7)[X]) := by
+    simpa only [map_ofNat, pow_zero, one_add_one_eq_two] using
+      htwo.map (C : ZMod 7 →+* (ZMod 7)[X])
+  have : Subsingleton (AdjoinRoot (X ^ 0 + 1 : (ZMod 7)[X])) :=
+    Ideal.Quotient.subsingleton_iff.mpr (Ideal.span_singleton_eq_top.mpr hunit)
+  exact Subsingleton.elim _ _
 
 -- Client use at the standardized modulus: the tie 3329/2 rounds to 1665.
 example : (coefficientCompression 3329 1).2 1 = 1665 := by
