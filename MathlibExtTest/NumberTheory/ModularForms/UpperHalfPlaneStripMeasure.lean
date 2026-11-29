@@ -15,7 +15,7 @@ open UpperHalfPlane MeasureTheory Set MetaMathlibExt
 #check @map_toRealProd_restrict_strip
 #check @setIntegral_strip_eq_intervalIntegral
 
--- The hyperbolic area of the strip above height `1` is `∫_1^∞ y^{-2} dy`.
+-- The change of variables for the indicator of the strip above height `1`.
 example : ∫⁻ z in ModularGroup.strip, {w : ℂ | 1 ≤ w.im}.indicator 1 (z : ℂ) =
     ∫⁻ y in Ioi (0 : ℝ), ∫⁻ x in Ico (0 : ℝ) 1, ENNReal.ofReal (y ^ (-2 : ℝ)) *
       {w : ℂ | 1 ≤ w.im}.indicator 1 ((x : ℂ) + y * Complex.I) :=
