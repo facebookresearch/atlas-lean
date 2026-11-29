@@ -37,15 +37,16 @@ def IsCoreAllocation (v : CoopGame Player) (x : Player → ℝ) : Prop :=
     ∀ S : Finset Player, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i
 
 omit [DecidableEq Player] in
-/-- **TU core membership from a feasible total and coalition worth bounds.** In a normalized
-TU game on a finite player type, if an allocation's total is at most the grand-coalition worth
-and its sum over every nonempty coalition is at least that coalition's worth, then the allocation
-is in the TU core. The grand coalition supplies the reverse inequality when nonempty; when empty,
-both its worth and the total are zero. -/
-theorem isCoreAllocation_of_sum_le (v : CoopGame Player) (x : Player → ℝ)
-    (hgrand : ∑ i : Player, x i ≤ v.charFun Set.univ)
-    (hcoalition : ∀ S : Finset Player, S.Nonempty → v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i) :
-    IsCoreAllocation v x := by
+/-- **TU core membership by a feasible total and coalition worth bounds.** In a normalized
+TU game on a finite player type, an allocation is in the TU core exactly when its total is at
+most the grand-coalition worth and its sum over every nonempty coalition is at least that
+coalition's worth. The grand coalition supplies the reverse inequality when nonempty; when
+empty, both its worth and the total are zero. -/
+theorem isCoreAllocation_iff_sum_le (v : CoopGame Player) (x : Player → ℝ) :
+    IsCoreAllocation v x ↔ (∑ i : Player, x i ≤ v.charFun Set.univ) ∧
+      ∀ S : Finset Player, S.Nonempty → v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i := by
+  refine ⟨fun h => ⟨h.1.le, fun S _ => h.2 S⟩, ?_⟩
+  rintro ⟨hgrand, hcoalition⟩
   have hall (S : Finset Player) : v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i := by
     by_cases hS : S.Nonempty
     · exact hcoalition S hS

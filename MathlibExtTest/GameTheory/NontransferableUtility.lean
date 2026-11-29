@@ -174,10 +174,14 @@ variable (v : CoopGame (Fin 1)) (hworth : v.charFun Set.univ = 2)
 
 -- In a one-player TU game of worth 2, the player can block utility 1.
 example : v.toNTUGame.Blocks univ (fun _ => 1) := by
-  have hu : (univ : Finset (Fin 1)).Nonempty := ⟨0, Finset.mem_univ _⟩
-  apply (v.blocks_toNTUGame_iff hu _).mpr
+  apply (v.blocks_toNTUGame_iff univ _).mpr
   rw [Finset.coe_univ, Fin.sum_univ_one, hworth]
   norm_num
+
+-- The empty coalition has zero worth and zero total utility, regardless of the allocation.
+example (x : Fin 1 → ℝ) : ¬ v.toNTUGame.Blocks ∅ x := by
+  rw [v.blocks_toNTUGame_iff ∅ x, Finset.sum_empty, Finset.coe_empty, v.empty]
+  exact lt_irrefl 0
 
 -- At exactly 2 the payoff is feasible, and every feasible alternative is at most 2.
 include hworth in
@@ -193,9 +197,18 @@ private theorem atWorth_mem_core : (fun _ => (2 : ℝ)) ∈ v.toNTUGame.core := 
     have hy' := CoopGame.mem_feasible_toNTUGame.mp hy
     simpa only [Fin.sum_univ_one, Finset.coe_univ, hworth] using hy'
 
--- Client: the same utility vector, not a new witness, is a TU core allocation.
+-- Client, forward direction: the same independently checked NTU vector is in the TU core.
 example : BondarevaShapleyWanted.IsCoreAllocation v (fun _ => (2 : ℝ)) :=
-  v.isCoreAllocation_of_mem_core_toNTUGame (atWorth_mem_core v hworth)
+  (v.mem_core_toNTUGame_iff _).mp (atWorth_mem_core v hworth)
+
+-- Client, reverse direction: check the TU bounds without appealing to the embedding.
+example : (fun _ => (2 : ℝ)) ∈ v.toNTUGame.core := by
+  apply (v.mem_core_toNTUGame_iff _).mpr
+  apply (BondarevaShapleyWanted.isCoreAllocation_iff_sum_le v _).mpr
+  refine ⟨by rw [Fin.sum_univ_one, hworth], fun S hS => ?_⟩
+  obtain ⟨i, hi⟩ := hS
+  have hu : S = univ := Finset.eq_univ_of_forall fun j => (Subsingleton.elim j i) ▸ hi
+  rw [hu, Finset.coe_univ, Fin.sum_univ_one, hworth]
 
 end TransferableUtility
 
@@ -213,9 +226,6 @@ private theorem sum_pairedPlayers (u : ℝ) :
   have h12 : (1 : Fin 3) ≠ 2 := by decide
   simp [pairedPlayers, Finset.sum_insert h01, withOutsider, h02, h12]
 
-private theorem pairedPlayers_nonempty : pairedPlayers.Nonempty :=
-  ⟨0, by decide⟩
-
 variable (v : CoopGame (Fin 3)) (hworth : v.charFun (pairedPlayers : Set (Fin 3)) = 4)
 
 -- (2, 2, 10) fits the coalition's budget exactly; (3, 3, 10) exceeds it.
@@ -229,11 +239,11 @@ example : withOutsider 3 ∉ v.toNTUGame.feasible pairedPlayers := by
 
 -- (1, 1, 10) leaves room for both members to improve; (2, 2, 10) does not.
 example : v.toNTUGame.Blocks pairedPlayers (withOutsider 1) := by
-  apply (v.blocks_toNTUGame_iff pairedPlayers_nonempty _).mpr
+  apply (v.blocks_toNTUGame_iff pairedPlayers _).mpr
   norm_num [sum_pairedPlayers, hworth]
 
 example : ¬ v.toNTUGame.Blocks pairedPlayers (withOutsider 2) := by
-  rw [v.blocks_toNTUGame_iff pairedPlayers_nonempty]
+  rw [v.blocks_toNTUGame_iff pairedPlayers]
   norm_num [sum_pairedPlayers, hworth]
 
 end ProperCoalition

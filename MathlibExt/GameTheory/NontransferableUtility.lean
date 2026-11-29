@@ -24,11 +24,14 @@ bound on the sum of utilities in each coalition.
 
 ## References
 
-* Herbert E. Scarf, "The Core of an N Person Game", *Econometrica* 35(1) (1967), pp. 50–69,
-  pp. 50–51 (feasible sets and the core).
+* Herbert E. Scarf, "The Core of an N Person Game", *Econometrica* 35(1) (1967), pp. 50–69.
+  See the definition immediately before Theorem 1 for balanced games; the feasible sets, core,
+  and definitions of balanced collections and games are also in
+  [Cowles Foundation Discussion Paper 182R](https://cowles.yale.edu/sites/default/files/2022-08/d0182-r.pdf),
+  pp. 11–13.
 * Lloyd S. Shapley, "On Balanced Games Without Side Payments", in *Mathematical Programming*,
-  Academic Press (1973), pp. 261–290, §2 (cylinders and the TU half-spaces) and §3,
-  (3.1)–(3.2) (balanced sets and games).
+  Academic Press (1973), pp. 261–290, §2 (cylinders and TU strict dominance half-spaces) and §3,
+  (3.1)–(3.2) (balanced collections and the corresponding condition for strict dominance sets).
 -/
 
 public section
@@ -108,15 +111,14 @@ theorem mem_core_iff : x ∈ G.core ↔ x ∈ G.feasible univ ∧
 
 variable [DecidableEq Player]
 
-/-- **Balanced nontransferable-utility game.** On a finite player type, take any collection `B`
-of nonempty coalitions carrying `IsBalancedWeights` after extending the weights by zero outside
-`B`. All coalitions in `B`, including those with zero weight, enter the intersection of feasible
-sets, which must be contained in the grand coalition's feasible set. This is the blueprint's
-feasible-set adaptation of the balancedness criterion in Shapley, "On Balanced Games Without
-Side Payments", §3, (3.1)–(3.2), whose condition (3.2) intersects strict dominance sets instead.
-Restricting to strictly positive weights on `B` would discard only zero-weight coalitions; that
-equivalence is not stated here. With no players, the empty collection tests inclusion of the
-whole space in `V(∅)`. -/
+/-- **Balanced nontransferable-utility game.** On a finite player type, consider any collection
+`B` of nonempty coalitions with nonnegative real weights summing to `1` over the coalitions
+containing each player. Their extension by zero outside `B` satisfies `IsBalancedWeights`.
+The intersection of the feasible sets of all coalitions in `B`, including those with zero
+weight, must be contained in the grand coalition's feasible set. This is Scarf's definition in
+"The Core of an N Person Game", immediately before Theorem 1 (Cowles Foundation Discussion Paper
+182R, pp. 12–13). With no players, the empty collection tests inclusion of the whole space in
+`V(∅)`. -/
 def IsBalanced (G : NTUGame Player) : Prop :=
   ∀ (B : Finset (Finset Player)) (w : Finset Player → ℝ),
     ∅ ∉ B → IsBalancedWeights (fun S => if S ∈ B then w S else 0) →
@@ -151,10 +153,14 @@ def toNTUGame (v : CoopGame Player) : NTUGame Player where
 theorem mem_feasible_toNTUGame {v : CoopGame Player} {S : Finset Player} {x : Player → ℝ} :
     x ∈ v.toNTUGame.feasible S ↔ ∑ i ∈ S, x i ≤ v.charFun (S : Set Player) := Iff.rfl
 
-/-- **Blocking in a transferable-utility game.** A nonempty finite coalition can strictly improve
-all its members in the NTU embedding exactly when its worth exceeds their total current utility. -/
-theorem blocks_toNTUGame_iff (v : CoopGame Player) {S : Finset Player} (hS : S.Nonempty)
-    (x : Player → ℝ) : v.toNTUGame.Blocks S x ↔ ∑ i ∈ S, x i < v.charFun (S : Set Player) := by
+/-- **Blocking in a transferable-utility game.** A finite coalition blocks an allocation in the
+NTU embedding exactly when its worth exceeds the sum of its members' utilities. For the empty
+coalition, neither condition holds: the empty coalition never blocks, and its worth and sum
+are both zero. -/
+theorem blocks_toNTUGame_iff (v : CoopGame Player) (S : Finset Player) (x : Player → ℝ) :
+    v.toNTUGame.Blocks S x ↔ ∑ i ∈ S, x i < v.charFun (S : Set Player) := by
+  rcases S.eq_empty_or_nonempty with rfl | hS
+  · simp [v.empty]
   rw [NTUGame.blocks_iff_of_nonempty hS]
   constructor
   · rintro ⟨y, hy, hxy⟩
@@ -171,16 +177,24 @@ theorem blocks_toNTUGame_iff (v : CoopGame Player) {S : Finset Player} (hS : S.N
 
 variable [Fintype Player]
 
-/-- **Core membership of the same allocation in the TU embedding.** For a normalized TU game
-on a finite player type, any allocation in the core of its NTU embedding is a TU core allocation.
-Grand-coalition feasibility bounds the total from above, and nonblocking bounds each coalition's
-sum from below by its worth. The grand-coalition bounds thus force efficiency. -/
-theorem isCoreAllocation_of_mem_core_toNTUGame (v : CoopGame Player) {x : Player → ℝ}
-    (hx : x ∈ v.toNTUGame.core) : BondarevaShapleyWanted.IsCoreAllocation v x := by
-  apply BondarevaShapleyWanted.isCoreAllocation_of_sum_le v x
-  · simpa only [Finset.coe_univ] using mem_feasible_toNTUGame.mp hx.1
-  · intro S hS
-    exact le_of_not_gt fun hlt => hx.2 S ((v.blocks_toNTUGame_iff hS x).mpr hlt)
+/-- **The TU embedding preserves the core.** For a normalized TU game on a finite player type,
+an allocation is in the core of its NTU embedding exactly when the same allocation is in the
+TU core. Grand-coalition feasibility bounds the total from above, and nonblocking bounds each
+coalition's sum from below by its worth. The two bounds force efficiency, also for an empty
+player type since the empty coalition has worth zero. -/
+theorem mem_core_toNTUGame_iff (v : CoopGame Player) (x : Player → ℝ) :
+    x ∈ v.toNTUGame.core ↔ BondarevaShapleyWanted.IsCoreAllocation v x := by
+  rw [BondarevaShapleyWanted.isCoreAllocation_iff_sum_le]
+  constructor
+  · intro hx
+    refine ⟨?_, fun S _ => le_of_not_gt fun hlt => hx.2 S ((v.blocks_toNTUGame_iff S x).mpr hlt)⟩
+    simpa only [Finset.coe_univ] using mem_feasible_toNTUGame.mp hx.1
+  · rintro ⟨hgrand, hcoalition⟩
+    refine ⟨mem_feasible_toNTUGame.mpr (by simpa only [Finset.coe_univ] using hgrand), ?_⟩
+    intro S hblock
+    rcases S.eq_empty_or_nonempty with rfl | hS
+    · exact NTUGame.not_blocks_empty hblock
+    · exact (hcoalition S hS).not_gt ((v.blocks_toNTUGame_iff S x).mp hblock)
 
 end ShapleyValue.CoopGame
 end MathlibExt.GameTheory
