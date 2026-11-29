@@ -51,11 +51,17 @@ private lemma detector_inclusion :
   erw [if_pos (show (1 : ℕ) = 1 ∧ (0 : ℕ) = 0 from ⟨rfl, rfl⟩)]
 
 private lemma right_value : detector.hom (rightTerm.hom pure) = (24 : ℤ) := by
-  change detector.hom
-    ((HomologicalComplex.ιTensorObj L R 1 0 1 rfl).hom ((𝟙 V ⊗ₘ twice).hom pure)) = 24
   have h := ConcreteCategory.congr_hom detector_inclusion ((𝟙 V ⊗ₘ twice).hom pure)
-  erw [h]
-  simp [unitor, pure, twice, ModuleCat.MonoidalCategory.tensorHom_tmul]
+  have hmap : (𝟙 V ⊗ₘ twice).hom pure =
+      ((3 : ℤ) ⊗ₜ[ℤ] ((2 : ℤ) * (4 : ℤ))) :=
+    ModuleCat.MonoidalCategory.tensorHom_tmul (𝟙 V) twice (3 : ℤ) (4 : ℤ)
+  calc
+    detector.hom (rightTerm.hom pure) = unitor.hom ((𝟙 V ⊗ₘ twice).hom pure) := h
+    _ = unitor.hom ((3 : ℤ) ⊗ₜ[ℤ] ((2 : ℤ) * (4 : ℤ))) :=
+      congrArg unitor.hom hmap
+    _ = 24 := by
+      change (3 : ℤ) * ((2 : ℤ) * (4 : ℤ)) = (24 : ℤ)
+      norm_num
 
 private lemma signed_boundary : P.pair 1 1 ≫ B.d 2 1 = -rightTerm := by
   have h := P.pair_comp_d_of_eq 1 1 1 rfl

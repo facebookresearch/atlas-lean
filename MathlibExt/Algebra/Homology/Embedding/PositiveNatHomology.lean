@@ -107,22 +107,26 @@ theorem positiveRestrictionCyclesIso_i (h : K.d 1 0 = 0) (n : ℕ) :
       let P := K.restriction ChainComplex.kernelTailEmbedding
       let D := positiveRestrictionZeroData K h
       let e := K.cyclesIsoSc' 2 1 0 (by simp) (by simp)
-      let a := (ChainComplex.cycles₀Iso P).hom
+      let a : P.cycles 0 ⟶ K.X 1 := (ChainComplex.cycles₀Iso P).hom
       have he : e.inv ≫ K.iCycles 1 = (K.sc' 2 1 0).iCycles :=
         HomologicalComplex.cyclesIsoSc'_inv_iCycles K 2 1 0 (by simp) (by simp)
       have hD : D.cyclesIso.inv ≫ (K.sc' 2 1 0).iCycles = 𝟙 (K.X 1) :=
         D.cyclesIso_inv_comp_iCycles
       change (a ≫ (D.cyclesIso.inv ≫ e.inv)) ≫ K.iCycles 1 = P.iCycles 0
-      calc
-        _ = a ≫ ((D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1) :=
-          Category.assoc a _ _
-        _ = a ≫ (D.cyclesIso.inv ≫ (e.inv ≫ K.iCycles 1)) :=
-          congrArg (fun z => a ≫ z) (Category.assoc _ _ _)
-        _ = a ≫ (D.cyclesIso.inv ≫ (K.sc' 2 1 0).iCycles) :=
-          congrArg (fun z => a ≫ (D.cyclesIso.inv ≫ z)) he
-        _ = a ≫ 𝟙 (K.X 1) := congrArg (fun z => a ≫ z) hD
-        _ = a := Category.comp_id a
-        _ = P.iCycles 0 := rfl
+      have h₁ : (a ≫ (D.cyclesIso.inv ≫ e.inv)) ≫ K.iCycles 1 =
+          a ≫ ((D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1) :=
+        Category.assoc a (D.cyclesIso.inv ≫ e.inv) (K.iCycles 1)
+      have h₂ : a ≫ ((D.cyclesIso.inv ≫ e.inv) ≫ K.iCycles 1) =
+          a ≫ (D.cyclesIso.inv ≫ (e.inv ≫ K.iCycles 1)) :=
+        congrArg (fun z => a ≫ z) (Category.assoc D.cyclesIso.inv e.inv (K.iCycles 1))
+      have h₃ : a ≫ (D.cyclesIso.inv ≫ (e.inv ≫ K.iCycles 1)) =
+          a ≫ (D.cyclesIso.inv ≫ (K.sc' 2 1 0).iCycles) :=
+        congrArg (fun z => a ≫ (D.cyclesIso.inv ≫ z)) he
+      have h₄ : a ≫ (D.cyclesIso.inv ≫ (K.sc' 2 1 0).iCycles) = a ≫ 𝟙 (K.X 1) :=
+        congrArg (fun z => a ≫ z) hD
+      have h₅ : a ≫ 𝟙 (K.X 1) = a := Category.comp_id a
+      have h₆ : a = (show P.cycles 0 ⟶ K.X 1 from P.iCycles 0) := rfl
+      exact h₁.trans (h₂.trans (h₃.trans (h₄.trans (h₅.trans h₆))))
   | succ n =>
       have hn := K.restrictionCyclesIso_hom_iCycles ChainComplex.kernelTailEmbedding
         (n + 1) n (by simp)
