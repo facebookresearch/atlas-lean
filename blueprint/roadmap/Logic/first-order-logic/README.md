@@ -23,3 +23,6 @@ Syntax, proof calculi and semantics of first-order predicate logic, including so
 - [First-order many-valued logics](first-order-many-valued-logics/README.md)
 - [Logics with Henkin quantifiers](logics-with-henkin-quantifiers/README.md)
 - [Probability logics](probability-logics/README.md)
+- [Unary negation fragment](unary-negation-fragment/README.md)
+- [Undecidable fragments of first-order logic](undecidable-fragments-of-first-order-logic/README.md)
+- [Undecidable prefix classes](undecidable-prefix-classes/README.md)
