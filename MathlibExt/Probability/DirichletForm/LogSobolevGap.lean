@@ -76,7 +76,10 @@ theorem abs_mul_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 omit [DecidableEq S] in
-private theorem weightedVariance_eq_sum_sq_sub {π : S → ℝ} (hπ1 : ∑ x, π x = 1) (u : S → ℝ) :
+/-- **Second-moment formula for weighted variance.** On a finite type, real weights `π` that
+sum to `1` give `weightedVariance π u = ∑ x, π x * (u x)^2 - (∑ x, π x * u x)^2` for any
+real-valued `u`. The weights need not be nonnegative. -/
+theorem weightedVariance_eq_sum_sq_sub {π : S → ℝ} (hπ1 : ∑ x, π x = 1) (u : S → ℝ) :
     weightedVariance π u = ∑ x, π x * u x ^ 2 - (∑ x, π x * u x) ^ 2 := by
   unfold weightedVariance
   have e : ∀ x y, (u x - u y) ^ 2 * (π x * π y) =
