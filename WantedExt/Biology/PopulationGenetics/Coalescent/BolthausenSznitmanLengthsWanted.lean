@@ -19,11 +19,16 @@ public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 The Bolthausen–Sznitman coalescent is the Λ-coalescent with `Λ` uniform on `[0, 1]` (`volume`
 on `unitInterval`): while there are `b` blocks, each particular set of `k ≥ 2` of them merges at
 rate `λ_{b,k} = (k - 2)! (b - k)! / (b - 1)!`, and some merger happens at total rate
-`λ_b = b - 1` (`LambdaCoalescent.mergerRate_volume`, `LambdaCoalescent.totalMergerRate_volume`).
+`λ_b = b - 1` for `b ≥ 1` (`LambdaCoalescent.mergerRate_volume`,
+`LambdaCoalescent.totalMergerRate_volume`).
 For a sample of `n` genes, the genealogy is the partition-valued chain of
 `Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent`, driven by steps of law
-`inputMeasure volume n`, and `L⁽ⁿ⁾`, `E⁽ⁿ⁾` and `I⁽ⁿ⁾ = L⁽ⁿ⁾ - E⁽ⁿ⁾` are its total, external and
-internal branch lengths (`totalLength`, `externalLength`, `internalLength`). Let `Z` be the
+`inputMeasure volume n`, and `L⁽ⁿ⁾`, `E⁽ⁿ⁾` and `I⁽ⁿ⁾` are its total, external and internal
+branch lengths (`totalLength`, `externalLength`, `internalLength`), with
+`I⁽ⁿ⁾ + E⁽ⁿ⁾ = L⁽ⁿ⁾`. Each merger comes after a holding time of positive rate `b - 1`, and the
+root is reached after at most `n - 1` mergers, so the lengths are finite almost surely; then
+`mutationMeasure volume n μ` is the joint law of the genealogy and of its mutation counts
+(`LambdaPartitionCoalescent.mutationMeasure`). Let `Z` be the
 stable random variable of index `1` (not strictly stable) with characteristic exponent
 `-log E[e^{iθZ}] = (π / 2) |θ| - iθ log |θ|`. Kersting, Pardo and Siri-Jégousse (2014) proved:
 
@@ -61,9 +66,10 @@ and let `μ ≥ 0` be a mutation rate per unit branch length (the source takes `
 there are no mutations and part 3 holds trivially). Under `mutationMeasure volume n μ`,
 whose points are `(ω, (M_I⁽ⁿ⁾, M_E⁽ⁿ⁾))`, given the genealogy `ω` the numbers of mutations on the
 internal and on the external branches are independent Poisson counts with means `μ I⁽ⁿ⁾(ω)` and
-`μ E⁽ⁿ⁾(ω)`. Then there is a probability measure `ν` on `ℝ`, the law of the stable random variable
-`Z` of index `1` (not strictly stable) with characteristic function
-`E[e^{iθZ}] = exp (-(π / 2) |θ| + iθ log |θ|)` (so `ν` is unique), such that, as `n → ∞`:
+`μ E⁽ⁿ⁾(ω)` (`mutationKernel`, which reads an infinite length as `0`; the lengths are finite
+almost surely here, as the module documentation explains). Then there is a probability measure
+`ν` on `ℝ` with characteristic function `exp (-(π / 2) |θ| + iθ log |θ|)`, the law of the stable
+random variable `Z` of index `1` (not strictly stable), such that, as `n → ∞`:
 
 1. `(log n)² / n · I⁽ⁿ⁾ → 1` in probability: for every `ε > 0`,
    `P(|(log n)² / n · I⁽ⁿ⁾ - 1| ≥ ε) → 0`;
@@ -71,8 +77,10 @@ internal and on the external branches are independent Poisson counts with means 
 3. `(log n)² / n · M_I⁽ⁿ⁾ → μ` in probability, and
    `(log n)² / n · M_E⁽ⁿ⁾ - μ log n - μ log log n` converges in distribution to `μ (Z - 1)`.
 
-At `n ≤ 1` the conventions `Real.log 0 = 0` and `x / 0 = 0` apply; they concern finitely many
-`n` and do not affect the limits.
+The statement asserts the existence of such a `ν`. That `ν` is unique, as a characteristic
+function determines its law (`MeasureTheory.Measure.ext_of_charFun`), is a consequence and not
+part of the statement. At `n ≤ 1` the conventions `Real.log 0 = 0` and `x / 0 = 0` apply; they
+concern finitely many `n` and do not affect the limits.
 
 Source: G. Kersting, J. C. Pardo and A. Siri-Jégousse, "Total internal and external lengths of
 the Bolthausen-Sznitman coalescent", J. Appl. Probab. 51A (2014), 73–86,
