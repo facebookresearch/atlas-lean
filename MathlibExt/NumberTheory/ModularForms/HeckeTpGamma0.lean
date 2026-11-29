@@ -19,15 +19,20 @@ import Mathlib.Algebra.Field.ZMod
 For a prime `p` not dividing `N`:
 
 * `CongruenceSubgroup.mem_doubleCoset_diag_iff`: the double coset `Γ₀(N) diag(1, p) Γ₀(N)` of
-  integral matrices consists of the matrices of determinant `p` with lower left entry divisible
-  by `N`;
+  integral matrices consists of the matrices of determinant `p` with lower left entry divisible by
+  `N`;
 * `CuspForm.doubleCoset_diag_eq_iUnion`, `CuspForm.heckeCosetReps_disjoint`: in `GL₂(ℝ)` it is the
   disjoint union of the `p + 1` right cosets `Γ₀(N) diag(p, 1)` and `Γ₀(N) !![1, j; 0, p]`,
   `0 ≤ j < p`, with the representatives of `WLight.modularPolynomialReps_prime`;
 * `CuspForm.doubleCosetMap_diag_eq_heckeTLin`: hence `[Γ₀(N) diag(1, p) Γ₀(N)]_k` is main's
   `CuspForm.heckeTLin`;
-* `CuspForm.heckeT_Gamma0_eq_heckeTLin`: Shimura's `T_p` (`CuspForm.heckeT`) for `Γ₀(N)` is main's
-  `CuspForm.heckeTLin`.
+* `CuspForm.heckeT_Gamma0_eq_heckeTLin`: the operator `T_p` of `CuspForm.heckeT` for `Γ₀(N)` is
+  main's `CuspForm.heckeTLin`.
+
+All the operators are in Mathlib's normalization of the slash action, with the factor `det(α)^(k-1)`
+for `det α > 0`; Shimura's slash has `det(α)^(k/2)`, so the equalities recover Shimura's operators
+at weight `k = 2`, the weight in which he defines `T_q`. The statements about a general group take
+`Γ₁(N) ≤ Γ`; Shimura assumes `Γ₁(N) ≤ Γ ≤ Γ₀(N)`.
 
 Also `CuspForm.heckeT_one` (`T_1` is the identity) and the definition
 `CuspForm.IsNormalizedCommonEigenfunction`.
@@ -59,12 +64,11 @@ theorem dvd_mul_mul_one_zero {γ₁ γ₂ : SL(2, ℤ)} (h₁ : γ₁ ∈ Gamma0
     (dvd_mul_of_dvd_right hβ _)) _) (dvd_mul_of_dvd_right h₂ _)
 
 /-- **Right cosets of $\Gamma_0(N)$ in the integral matrices of determinant $p$.** Let $p$ be a
-prime
-not dividing $N$ and $\beta$ an integral matrix with $\det \beta = p$ and lower left entry
-divisible by
-$N$. Then $\beta = \gamma r$ with $\gamma \in \Gamma_0(N)$ and $r$ one of the $p + 1$ matrices
-$\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$, $\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$
-($0 \le j < p$) of `WLight.modularPolynomialReps p` (`WLight.modularPolynomialReps_prime`). -/
+prime not dividing $N$ and $\beta$ an integral matrix with $\det \beta = p$ and lower left entry
+divisible by $N$. Then $\beta = \gamma r$ with $\gamma \in \Gamma_0(N)$ and $r$ one of the $p + 1$
+matrices $\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$,
+$\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$ ($0 \le j < p$) of `WLight.modularPolynomialReps p`
+(`WLight.modularPolynomialReps_prime`). -/
 theorem exists_mem_Gamma0_mul_eq (hp : p.Prime) (hpN : ¬ p ∣ N)
     (β : Matrix (Fin 2) (Fin 2) ℤ) (hdet : β.det = p) (hc : (N : ℤ) ∣ β 1 0) :
     ∃ γ : SL(2, ℤ), γ ∈ Gamma0 N ∧ ∃ r ∈ WLight.modularPolynomialReps p,
@@ -144,8 +148,9 @@ theorem exists_mem_Gamma0_mul_eq (hp : p.Prime) (hpN : ¬ p ∣ N)
 abbrev intSet (Γ : Subgroup SL(2, ℤ)) : Set (Matrix (Fin 2) (Fin 2) ℤ) :=
   (fun g : SL(2, ℤ) => (g : Matrix (Fin 2) (Fin 2) ℤ)) '' (Γ : Set _)
 
-/-- An element of the double coset $\Gamma_0(N) \beta \Gamma_0(N)$ of integral matrices has the
-determinant of $\beta$, and lower left entry divisible by $N$ if that of $\beta$ is. -/
+/-- Let $\beta$ be an integral matrix whose lower left entry is divisible by $N$. Then every element
+of the double coset $\Gamma_0(N) \beta \Gamma_0(N)$ of integral matrices has the determinant of
+$\beta$ and lower left entry divisible by $N$. -/
 theorem det_and_dvd_of_mem_doubleCoset {β y : Matrix (Fin 2) (Fin 2) ℤ}
     (hβ : (N : ℤ) ∣ β 1 0)
     (hy : y ∈ intSet (Gamma0 N) * {β} * intSet (Gamma0 N)) :
@@ -168,8 +173,8 @@ theorem mem_intSet_mul_mul {β : Matrix (Fin 2) (Fin 2) ℤ} {γ γ₁ γ₂ : S
   simp only [Matrix.mul_assoc]
 
 /-- The $p + 1$ matrices of `WLight.modularPolynomialReps p` lie in the double coset
-$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$, for a prime $p$ not
-dividing $N$. -/
+$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$, for a prime $p$ not dividing
+$N$. -/
 theorem mem_doubleCoset_diag_of_mem_reps (hp : p.Prime) (hpN : ¬ p ∣ N)
     {r : Matrix (Fin 2) (Fin 2) ℤ} (hr : r ∈ WLight.modularPolynomialReps p) :
     r ∈ intSet (Gamma0 N) * {!![1, 0; 0, (p : ℤ)]} * intSet (Gamma0 N) := by
@@ -205,11 +210,10 @@ theorem mem_doubleCoset_diag_of_mem_reps (hp : p.Prime) (hpN : ¬ p ∣ N)
     ext i k
     fin_cases i <;> fin_cases k <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- **The double coset $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$.**
-For a prime $p$ not dividing $N$,
-an integral matrix lies in $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$
-if and only if its determinant is
-$p$ and its lower left entry is divisible by $N$. -/
+/-- **The double coset $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$.** For
+a prime $p$ not dividing $N$, an integral matrix lies in
+$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$ if and only if its
+determinant is $p$ and its lower left entry is divisible by $N$. -/
 theorem mem_doubleCoset_diag_iff (hp : p.Prime) (hpN : ¬ p ∣ N) (y : Matrix (Fin 2) (Fin 2) ℤ) :
     y ∈ intSet (Gamma0 N) * {!![1, 0; 0, (p : ℤ)]} * intSet (Gamma0 N) ↔
       y.det = p ∧ (N : ℤ) ∣ y 1 0 := by
@@ -273,40 +277,38 @@ open CongruenceSubgroup
 
 variable {N p : ℕ} {k : ℤ}
 
-/-- The image of $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ in $\mathrm{GL}_2(\mathbb{R})$ has the
-entries of
-$\gamma$. -/
-theorem coe_mapGL (γ : SL(2, ℤ)) :
+/- `Matrix.SpecialLinearGroup.mapGL_coe_matrix` at `ℤ → ℝ`, with the cast written as `Int.cast`. -/
+private theorem coe_mapGL (γ : SL(2, ℤ)) :
     ((SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       (γ : Matrix (Fin 2) (Fin 2) ℤ).map (Int.cast : ℤ → ℝ) := by
   rw [SpecialLinearGroup.mapGL_coe_matrix]
   rfl
 
-/-- `heckeUpperMatrix p j` is the image of the integral matrix
-$\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$. -/
-theorem val_heckeUpperMatrix_eq_map {p : ℕ} (hp : p ≠ 0) (j : ℕ) :
+/- `ModularForm.val_heckeUpperMatrix`, with the entries cast from integers. -/
+private theorem val_heckeUpperMatrix_eq_map {p : ℕ} (hp : p ≠ 0) (j : ℕ) :
     ((heckeUpperMatrix p j : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       (!![1, (j : ℤ); 0, (p : ℤ)]).map (Int.cast : ℤ → ℝ) := by
   rw [val_heckeUpperMatrix hp]
   ext i l
   fin_cases i <;> fin_cases l <;> simp
 
-/-- `heckeDiagMatrix p` is the image of the integral matrix
-$\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$. -/
-theorem val_heckeDiagMatrix_eq_map {p : ℕ} (hp : p ≠ 0) :
+/- `ModularForm.val_heckeDiagMatrix`, with the entries cast from integers. -/
+private theorem val_heckeDiagMatrix_eq_map {p : ℕ} (hp : p ≠ 0) :
     ((heckeDiagMatrix p : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       (!![(p : ℤ), 0; 0, 1]).map (Int.cast : ℤ → ℝ) := by
   rw [val_heckeDiagMatrix hp]
   ext i l
   fin_cases i <;> fin_cases l <;> simp
 
-/-- The $p + 1$ matrices $\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$ (`heckeDiagMatrix p`) and
-$\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$, $0 \le j < p$ (`heckeUpperMatrix p j`), in
-$\mathrm{GL}_2(\mathbb{R})$, over which main's `ModularForm.heckeT k p` sums. -/
+/-- The finite set of `heckeDiagMatrix p` and the `heckeUpperMatrix p j`, $0 \le j < p$, in
+$\mathrm{GL}_2(\mathbb{R})$. For $p \ne 0$ these are the matrices
+$\begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$ and $\begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$;
+for a prime $p$ they are $p + 1$ distinct matrices, over which main's `ModularForm.heckeT k p` sums
+(`CuspForm.sum_heckeCosetReps`). -/
 noncomputable def heckeCosetReps (p : ℕ) : Finset (GL (Fin 2) ℝ) :=
   insert (heckeDiagMatrix p) ((Finset.range p).image (heckeUpperMatrix p))
 
-/-- Each element of `heckeCosetReps p` is the image of an element of
+/-- For a prime $p$, each element of `heckeCosetReps p` is the image of an element of
 `WLight.modularPolynomialReps p`. -/
 theorem exists_rep_of_mem_heckeCosetReps (hp : p.Prime) {a : GL (Fin 2) ℝ}
     (ha : a ∈ heckeCosetReps p) :
@@ -318,7 +320,8 @@ theorem exists_rep_of_mem_heckeCosetReps (hp : p.Prime) {a : GL (Fin 2) ℝ}
     exact ⟨_, Finset.mem_insert_of_mem (Finset.mem_image.2 ⟨j, hj, rfl⟩),
       val_heckeUpperMatrix_eq_map hp.ne_zero j⟩
 
-/-- Each element of `WLight.modularPolynomialReps p` has its image in `heckeCosetReps p`. -/
+/-- For a prime $p$, each element of `WLight.modularPolynomialReps p` has its image in
+`heckeCosetReps p`. -/
 theorem exists_mem_heckeCosetReps (hp : p.Prime) {r : Matrix (Fin 2) (Fin 2) ℤ}
     (hr : r ∈ WLight.modularPolynomialReps p) :
     ∃ a ∈ heckeCosetReps p, (a : Matrix (Fin 2) (Fin 2) ℝ) = r.map Int.cast := by
@@ -335,8 +338,7 @@ theorem det_diag_ne_zero (hp : p.Prime) : (!![1, 0; 0, (p : ℤ)]).det ≠ 0 := 
   simpa using hp.ne_zero
 
 /-- **The decomposition of $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$
-into right cosets.** For a prime
-$p$ not dividing $N$, in $\mathrm{GL}_2(\mathbb{R})$,
+into right cosets.** For a prime $p$ not dividing $N$, in $\mathrm{GL}_2(\mathbb{R})$,
 $$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N) = \Gamma_0(N)
 \begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix} \cup
 \bigcup_{j = 0}^{p - 1} \Gamma_0(N) \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix},$$
@@ -373,7 +375,8 @@ theorem doubleCoset_diag_eq_iUnion [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) 
     rw [Units.val_mul, coe_mapGL, har, hrr']
     exact (Matrix.map_mul (f := Int.castRingHom ℝ)).symm
 
-/-- The $p + 1$ right cosets $\Gamma_0(N) a$, $a \in$ `heckeCosetReps p`, are pairwise disjoint. -/
+/-- For a prime $p$, the $p + 1$ right cosets $\Gamma_0(N) a$, $a \in$ `heckeCosetReps p`, are
+pairwise disjoint. -/
 theorem heckeCosetReps_disjoint (hp : p.Prime) {a a' : GL (Fin 2) ℝ}
     (ha : a ∈ heckeCosetReps p) (ha' : a' ∈ heckeCosetReps p)
     (h : (((((Gamma0 N).map (SpecialLinearGroup.mapGL ℝ) : Subgroup _) : Set (GL (Fin 2) ℝ)) *
@@ -409,7 +412,8 @@ theorem heckeCosetReps_disjoint (hp : p.Prime) {a a' : GL (Fin 2) ℝ}
   obtain ⟨rfl, -⟩ := WLight.modularPolynomialReps_eq_of_mul_eq hr hr' _ h2
   exact Units.ext (har.trans har'.symm)
 
-/-- Main's `ModularForm.heckeT k p f` is the sum of $f \mid_k a$ over `heckeCosetReps p`. -/
+/-- For a prime $p$, main's `ModularForm.heckeT k p f` is the sum of $f \mid_k a$ over
+`heckeCosetReps p`. -/
 theorem sum_heckeCosetReps (hp : p.Prime) (f : UpperHalfPlane → ℂ) :
     ∑ a ∈ heckeCosetReps p, f ∣[k] a = ModularForm.heckeT k p f := by
   have hp0 := hp.ne_zero
@@ -429,9 +433,9 @@ theorem sum_heckeCosetReps (hp : p.Prime) (f : UpperHalfPlane → ℂ) :
     add_comm]
 
 /-- **Agreement of $[\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)]_k$ with
-main's $T_p$.** For a prime $p$ not
-dividing $N$ and a cusp form $f$ of weight $k$ for $\Gamma_0(N)$, the double coset operator of
-$\begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix}$ is main's `CuspForm.heckeTLin`:
+main's $T_p$.** For a prime $p$ not dividing $N$ and a cusp form $f$ of weight $k$ for
+$\Gamma_0(N)$, the double coset operator of $\begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix}$, in
+Mathlib's normalization of the slash action, is main's `CuspForm.heckeTLin`:
 $$f \mid [\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)]_k =
 \sum_{j=0}^{p-1} f \mid_k
 \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix} + f \mid_k \begin{pmatrix} p & 0 \\ 0 & 1
@@ -471,10 +475,11 @@ theorem heckeTm_apply_of_eq_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
   rw [heckeTm, coe_doubleCosetOperator, intMatrixToGL_one, doubleCosetMap_one]
 
 /-- For $\Gamma = \Gamma_0(N)$ and a prime $p$ not dividing $N$, the integral $\beta$ with
-$\det \beta = p$ and $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \pmod N$ form the
-single double coset
-$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$, so Shimura's $T_p$ is its
-double coset operator. -/
+$\det \beta = p$ and $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \pmod N$ represent
+exactly one double coset: all of them lie in
+$\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$, and
+$\begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix}$ is one of them. They need not fill it. So the
+operator $T_p$ of `CuspForm.heckeTq` is the double coset operator of that double coset. -/
 theorem heckeTq_Gamma0_apply_of_eq [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) (q : ℕ) (hq : q ≠ 0)
     (h : q = p) (f : CuspForm (Gamma0 N) k) :
     heckeTq N (Gamma1_in_Gamma0 N) q hq f =
@@ -513,17 +518,20 @@ theorem primeToPart_prime (hp : p.Prime) (hpN : ¬ p ∣ N) : primeToPart N p = 
   rw [primeToPart, hp.factorization, Finsupp.prod_single_index (by simp)]
   simp [hpN]
 
-/-- **Shimura's $T_p$ at level $N$ is main's $T_p$.** For $\Gamma = \Gamma_0(N)$, a prime $p$ not
-dividing $N$ and a cusp form $f$ of weight $k$ for $\Gamma_0(N)$, the Hecke operator $T_p$ of
-`CuspForm.heckeT` (Shimura's definition, $T_p = T_1 T_p$ with $T_p$ the sum over the double cosets
-of the integral $\beta$ with $\det \beta = p$ and $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & p
-\end{pmatrix} \pmod N$) agrees with
-main's `CuspForm.heckeTLin`, the sum of $f \mid_k \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$,
-$0 \le j < p$, and $f \mid_k \begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$.
+/-- **Shimura's $T_p$ at level $N$ is main's $T_p$, in Mathlib's normalization.** For
+$\Gamma = \Gamma_0(N)$, a prime $p$ not dividing $N$ and a cusp form $f$ of weight $k$ for
+$\Gamma_0(N)$, the Hecke operator $T_p$ of `CuspForm.heckeT` agrees with main's
+`CuspForm.heckeTLin`, the sum of $f \mid_k \begin{pmatrix} 1 & j \\ 0 & p \end{pmatrix}$,
+$0 \le j < p$, and $f \mid_k \begin{pmatrix} p & 0 \\ 0 & 1 \end{pmatrix}$. Here `CuspForm.heckeT`
+follows Shimura's definition, $T_p = T_1 T_p$ with $T_p$ the sum over the double cosets of the
+integral $\beta$ with $\det \beta = p$ and
+$\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \pmod N$, but with Mathlib's slash
+action, whose factor $\det(\alpha)^{k-1}$ differs from Shimura's $\det(\alpha)^{k/2}$ unless
+$k = 2$; at $k = 2$ this is Shimura's $T_p$.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, §1, p. 525 (the definition of $T_q$). -/
+Soc. Japan 25 (1973), 523–544, §1, p. 525 (the definition of $T_q$, with weight-two double coset
+operators). -/
 theorem heckeT_Gamma0_eq_heckeTLin [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     (f : CuspForm (Gamma0 N) k) :
     heckeT N (Gamma1_in_Gamma0 N) p hp.ne_zero f = heckeTLin k hp hpN f := by
@@ -531,14 +539,10 @@ theorem heckeT_Gamma0_eq_heckeTLin [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     heckeTq_Gamma0_apply_of_eq hp hpN _ _ (primeToPart_prime hp hpN),
     doubleCosetMap_diag_eq_heckeTLin]
 
-/-- $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = 1$. -/
-theorem diag_one_eq_one : (!![1, 0; 0, ((1 : ℕ) : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ) = 1 := by
-  ext i l
-  fin_cases i <;> fin_cases l <;> simp
-
-/-- Shimura's $T_q$ for $q = 1$ is the identity: the integral $\beta$ with $\det \beta = 1$ and
-$\beta \equiv 1 \pmod N$ form $\Gamma_1(N) \subseteq \Gamma$, a single double coset $\Gamma \cdot 1
-\cdot \Gamma$. -/
+/-- The operator $T_q$ of `CuspForm.heckeTq` for $q = 1$ is the identity, for
+$\Gamma_1(N) \le \Gamma$: the integral $\beta$ with $\det \beta = 1$ and $\beta \equiv 1 \pmod N$
+lie in the principal congruence subgroup $\Gamma(N) \subseteq \Gamma_1(N) \subseteq \Gamma$, so they
+represent exactly one double coset, $\Gamma \cdot 1 \cdot \Gamma$, and $1$ is one of them. -/
 theorem heckeTq_apply_of_eq_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
     (hΓ : Gamma1 N ≤ Γ) (q : ℕ) (hq : q ≠ 0) (h : q = 1)
     (f : CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k) :
@@ -572,7 +576,7 @@ theorem heckeTq_apply_of_eq_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
       · simpa using e 1 0
     rw [mem_intSet_mul_iff]
     refine ⟨g, hg, 1, Γ.one_mem, ?_⟩
-    rw [diag_one_eq_one]
+    rw [Nat.cast_one, ← Matrix.one_fin_two]
     change β = β * 1 * 1
     simp
   · intro b hb b' hb' _
@@ -584,11 +588,12 @@ theorem levelPart_one (N : ℕ) : levelPart N 1 = 1 := by
 theorem primeToPart_one (N : ℕ) : primeToPart N 1 = 1 := by
   simp [primeToPart]
 
-/-- **$T_1$ is the identity.**
+/-- **$T_1$ is the identity.** For $\Gamma_1(N) \le \Gamma$, the operator $T_1$ of `CuspForm.heckeT`
+is the identity on the cusp forms of weight $k$ for $\Gamma$.
 
 From the definition in G. Shimura, *On the factors of the jacobian variety of a modular function
-field*, J. Math. Soc.
-Japan 25 (1973), 523–544, §1, p. 525. -/
+field*, J. Math. Soc. Japan 25 (1973), 523–544, §1, p. 525, there for
+$\Gamma_1(N) \le \Gamma \le \Gamma_0(N)$. -/
 theorem heckeT_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)} (hΓ : Gamma1 N ≤ Γ)
     (f : CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k) :
     heckeT N hΓ 1 one_ne_zero f = f := by
@@ -596,14 +601,16 @@ theorem heckeT_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)} (hΓ : Gamma1
     heckeTq_apply_of_eq_one N hΓ _ _ (primeToPart_one N)]
 
 /-- **Normalized common eigenfunctions of the $T_n$.** A cusp form $f$ of weight $k$ for $\Gamma$,
-$\Gamma_1(N) \subseteq \Gamma \subseteq \mathrm{SL}_2(\mathbb{Z})$, with $q$-expansion
-$f(z) = \sum_n a_n e^{2 \pi i n z}$ (`UpperHalfPlane.qExpansion 1`, of period $1$), is a normalized
-common eigenfunction of the $T_n$ if $a_1 = 1$ and $f \mid T_n = a_n f$ for all $n \ge 1$.
+$\Gamma_1(N) \le \Gamma \le \mathrm{SL}_2(\mathbb{Z})$ (Shimura takes $\Gamma \le \Gamma_0(N)$),
+with $q$-expansion $f(z) = \sum_n a_n e^{2 \pi i n z}$ (`UpperHalfPlane.qExpansion 1`, of period
+$1$), is a normalized common eigenfunction of the $T_n$ if $a_1 = 1$ and $f \mid T_n = a_n f$ for
+all $n \ge 1$.
+
+The operators $T_n$ are those of `CuspForm.heckeT`, in Mathlib's normalization of the slash action.
 
 Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, p. 526 (common eigenfunctions with $a_1 = 1$ and
-$f \mid T_n = a_n f$). -/
+Soc. Japan 25 (1973), 523–544, p. 526 (common eigenfunctions with $a_1 = 1$ and
+$f \mid T_n = a_n f$, in weight two). -/
 def IsNormalizedCommonEigenfunction (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
     (hΓ : Gamma1 N ≤ Γ) (f : CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k) : Prop :=
   (UpperHalfPlane.qExpansion 1 f).coeff 1 = 1 ∧

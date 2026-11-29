@@ -30,3 +30,17 @@ example : (!![1, 0; 0, 5] : Matrix (Fin 2) (Fin 2) ℤ) ∈
       intSet (Gamma0 7) := by
   rw [mem_doubleCoset_diag_iff (by decide : Nat.Prime 5) (by decide)]
   simp [Matrix.det_fin_two_of]
+
+-- `IsNormalizedCommonEigenfunction` is `a₁ = 1` together with `T_n f = aₙ • f` for every `n ≥ 1`,
+-- with `aₙ` the coefficients of `qExpansion 1 f`.
+example (N : ℕ) [NeZero N] {k : ℤ} (f : CuspForm ((Gamma0 N).map (SpecialLinearGroup.mapGL ℝ)) k) :
+    CuspForm.IsNormalizedCommonEigenfunction N (Gamma1_in_Gamma0 N) f ↔
+      (UpperHalfPlane.qExpansion 1 f).coeff 1 = 1 ∧
+        ∀ (n : ℕ) (hn : n ≠ 0), CuspForm.heckeT N (Gamma1_in_Gamma0 N) n hn f =
+          (UpperHalfPlane.qExpansion 1 f).coeff n • f :=
+  Iff.rfl
+
+-- `T_1` is the identity.
+example (N : ℕ) [NeZero N] {k : ℤ} (f : CuspForm ((Gamma0 N).map (SpecialLinearGroup.mapGL ℝ)) k) :
+    CuspForm.heckeT N (Gamma1_in_Gamma0 N) 1 one_ne_zero f = f :=
+  CuspForm.heckeT_one N (Gamma1_in_Gamma0 N) f
