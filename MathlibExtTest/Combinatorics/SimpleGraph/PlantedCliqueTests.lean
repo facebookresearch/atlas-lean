@@ -66,7 +66,7 @@ private lemma config_fiber (b c : Bool) :
 
 -- Each outcome has probability 2/8, not 1/8 (two preimages) or 1/2 (two independent coins).
 example (b c : Bool) :
-    (plantedCliqueModel 3 (by decide)).conditionalLaw plantedPair (outside b c ⊔ edge 0 1)
+    (plantedCliqueModel 3).conditionalLaw plantedPair (outside b c ⊔ edge 0 1)
       = 1 / 4 := by
   have hn : outside b c ≠ outside b c ⊔ edge 0 1 := by
     intro h
@@ -91,7 +91,7 @@ example (b c : Bool) :
   norm_num
 
 -- No edges are forced when the planted set is empty.
-example : (plantedCliqueModel 2 (by decide)).conditionalLaw ∅ ⊥ = 1 / 2 := by
+example : (plantedCliqueModel 2).conditionalLaw ∅ ⊥ = 1 / 2 := by
   rw [plantedCliqueModel_conditionalLaw_apply]
   have h : {G : SimpleGraph (Fin 2) | ∀ i j, (⊥ : SimpleGraph (Fin 2)).Adj i j ↔
       G.Adj i j ∨ (i ∈ (∅ : Finset (Fin 2)) ∧ j ∈ (∅ : Finset (Fin 2)) ∧ i ≠ j)} = {⊥} := by
@@ -101,8 +101,17 @@ example : (plantedCliqueModel 2 (by decide)).conditionalLaw ∅ ⊥ = 1 / 2 := b
   rw [h, PMF.toOuterMeasure_apply_singleton, plantedCliqueModel_nullLaw_apply,
     show (2 : ℕ).choose 2 = 1 by decide, pow_one]
 
+-- At order zero both graph laws concentrate on the only graph.
+example : (plantedCliqueModel 0).nullLaw ⊥ = 1 := by
+  simp [plantedCliqueModel_nullLaw_apply]
+
+example : (plantedCliqueModel 0).conditionalLaw ∅ ⊥ = 1 := by
+  rw [plantedCliqueModel_conditionalLaw_apply, PMF.toOuterMeasure_apply_eq_one_iff]
+  intro G _ i
+  exact Fin.elim0 i
+
 private lemma full_mass (G : SimpleGraph (Fin 2)) :
-    (plantedCliqueModel 2 (by decide)).conditionalLaw Finset.univ G =
+    (plantedCliqueModel 2).conditionalLaw Finset.univ G =
       if G = ⊤ then 1 else 0 := by
   rw [plantedCliqueModel_conditionalLaw_apply]
   have h (H : SimpleGraph (Fin 2)) (i j : Fin 2) :
@@ -118,10 +127,10 @@ private lemma full_mass (G : SimpleGraph (Fin 2)) :
     exact (PMF.toOuterMeasure_apply_eq_one_iff _ _).2 (Set.subset_univ _)
   · simp [hG]
 
-example : (plantedCliqueModel 2 (by decide)).conditionalLaw Finset.univ ⊤ = 1 := by
+example : (plantedCliqueModel 2).conditionalLaw Finset.univ ⊤ = 1 := by
   simpa using full_mass ⊤
 
-example : (plantedCliqueModel 2 (by decide)).conditionalLaw Finset.univ ⊥ = 0 := by
+example : (plantedCliqueModel 2).conditionalLaw Finset.univ ⊥ = 0 := by
   have h : (⊥ : SimpleGraph (Fin 2)) ≠ ⊤ := by
     intro h
     have ha : (⊤ : SimpleGraph (Fin 2)).Adj 0 1 := by simp
@@ -131,37 +140,37 @@ example : (plantedCliqueModel 2 (by decide)).conditionalLaw Finset.univ ⊥ = 0 
 -- Edges 01 and 02 but not 12: both signs outside the mask are nonzero.
 private def mixed : SimpleGraph (Fin 3) := edge 0 1 ⊔ edge 0 2
 
-example : (plantedCliqueModel 3 (by decide)).signedAdj mixed 0 1 = 1 := by
-  simp [plantedCliqueModel_signedAdj_apply, mixed, sup_adj, edge_adj]
+example : mixed.signedAdjMatrix 0 1 = 1 := by
+  simp [signedAdjMatrix_apply, mixed, sup_adj, edge_adj]
 
-example : (plantedCliqueModel 3 (by decide)).signedAdj mixed 2 2 = 0 := by
-  simp [plantedCliqueModel_signedAdj_apply]
+example : mixed.signedAdjMatrix 2 2 = 0 := by
+  simp [signedAdjMatrix_apply]
 
-example : (plantedCliqueModel 3 (by decide)).noise plantedPair mixed 0 1 = 0 := by
-  simp [plantedCliqueModel_noise_apply, plantedPair]
+example : mixed.plantedCliqueNoiseMatrix plantedPair 0 1 = 0 := by
+  simp [plantedCliqueNoiseMatrix_apply, plantedPair]
 
-example : (plantedCliqueModel 3 (by decide)).noise plantedPair mixed 0 2 = 1 := by
-  simp [plantedCliqueModel_noise_apply, plantedPair, mixed, sup_adj, edge_adj]
+example : mixed.plantedCliqueNoiseMatrix plantedPair 0 2 = 1 := by
+  simp [plantedCliqueNoiseMatrix_apply, plantedPair, mixed, sup_adj, edge_adj]
 
-example : (plantedCliqueModel 3 (by decide)).noise plantedPair mixed 2 0 = 1 := by
-  simp [plantedCliqueModel_noise_apply, plantedPair, mixed, sup_adj, edge_adj]
+example : mixed.plantedCliqueNoiseMatrix plantedPair 2 0 = 1 := by
+  simp [plantedCliqueNoiseMatrix_apply, plantedPair, mixed, sup_adj, edge_adj]
 
-example : (plantedCliqueModel 3 (by decide)).noise plantedPair mixed 1 2 = -1 := by
-  simp [plantedCliqueModel_noise_apply, plantedPair, mixed, sup_adj, edge_adj]
+example : mixed.plantedCliqueNoiseMatrix plantedPair 1 2 = -1 := by
+  simp [plantedCliqueNoiseMatrix_apply, plantedPair, mixed, sup_adj, edge_adj]
 
-example : (plantedCliqueModel 3 (by decide)).noise plantedPair mixed 2 2 = 0 := by
-  simp [plantedCliqueModel_noise_apply, plantedPair]
+example : mixed.plantedCliqueNoiseMatrix plantedPair 2 2 = 0 := by
+  simp [plantedCliqueNoiseMatrix_apply, plantedPair]
 
 -- With the full set on two vertices, W is zero and the norm bound is sharp: M - vvᵀ is -I.
 example :
     let v : Fin 2 → ℝ := fun _ => 1
-    ‖(plantedCliqueModel 2 (by decide)).signedAdj ⊤ - Matrix.vecMulVec v v‖ = 1 := by
+    ‖(⊤ : SimpleGraph (Fin 2)).signedAdjMatrix - Matrix.vecMulVec v v‖ = 1 := by
   dsimp only
-  have h : (plantedCliqueModel 2 (by decide)).signedAdj ⊤ -
+  have h : (⊤ : SimpleGraph (Fin 2)).signedAdjMatrix -
       Matrix.vecMulVec (fun _ : Fin 2 => (1 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) =
         -Matrix.diagonal (fun _ => 1) := by
     ext i j
-    rw [Matrix.sub_apply, plantedCliqueModel_signedAdj_apply, Matrix.vecMulVec_apply,
+    rw [Matrix.sub_apply, signedAdjMatrix_apply, Matrix.vecMulVec_apply,
       Matrix.neg_apply]
     by_cases hij : i = j <;> simp [hij, top_adj]
   rw [h, norm_neg, Matrix.l2_opNorm_diagonal]
@@ -170,46 +179,54 @@ example :
   · change 1 ≤ ‖(1 : Fin 2 → ℝ)‖
     simp
 
-example : (plantedCliqueModel 2 (by decide)).noise Finset.univ ⊤ = 0 := by
+example : (⊤ : SimpleGraph (Fin 2)).plantedCliqueNoiseMatrix Finset.univ = 0 := by
   ext i j
-  simp [plantedCliqueModel_noise_apply]
+  simp [plantedCliqueNoiseMatrix_apply]
 
 -- Client example: the conditional support gives the hypothesis of the matrix decomposition.
 example {G : SimpleGraph (Fin 3)}
-    (h : G ∈ ((plantedCliqueModel 3 (by decide)).conditionalLaw plantedPair).support) :
+    (h : G ∈ ((plantedCliqueModel 3).conditionalLaw plantedPair).support) :
     let v := (plantedPair : Set (Fin 3)).indicator fun _ => (1 : ℝ)
-    (plantedCliqueModel 3 (by decide)).signedAdj G =
+    G.signedAdjMatrix =
       Matrix.vecMulVec v v - Matrix.diagonal v +
-        (plantedCliqueModel 3 (by decide)).noise plantedPair G :=
-  (plantedCliqueModel 3 (by decide)).signedAdj_decomposition plantedPair G
-    (isNClique_of_mem_plantedCliqueModel_support _ h)
+        G.plantedCliqueNoiseMatrix plantedPair :=
+  (plantedCliqueModel 3).signedAdj_decomposition plantedPair G
+    (isNClique_of_mem_plantedCliqueModel_support h)
+
+-- The exported bound keeps the additive constant one.
+example {G : SimpleGraph (Fin 3)}
+    (h : G ∈ ((plantedCliqueModel 3).conditionalLaw plantedPair).support) :
+    let v := (plantedPair : Set (Fin 3)).indicator fun _ => (1 : ℝ)
+    ‖G.signedAdjMatrix - Matrix.vecMulVec v v‖ ≤ ‖G.plantedCliqueNoiseMatrix plantedPair‖ + 1 :=
+  (plantedCliqueModel 3).norm_signedAdj_sub_le plantedPair G
+    (isNClique_of_mem_plantedCliqueModel_support h)
 
 private def fixedTarget : {S : Finset (Fin 2) // S.card = 1} := ⟨{0}, by simp⟩
 
 -- Against any prior (not just a point mass), always guessing {0} wins exactly its prior mass.
 example (prior : PMF {S : Finset (Fin 2) // S.card = 1}) :
-    (plantedCliqueModel 2 (by decide)).searchSuccess prior (fun _ => PMF.pure {0}) =
+    (plantedCliqueModel 2).searchSuccess prior (fun _ => PMF.pure {0}) =
       prior fixedTarget := by
-  rw [plantedCliqueModel_searchSuccess_eq, tsum_eq_single fixedTarget]
+  rw [PlantedCliqueData.searchSuccess_eq, tsum_eq_single fixedTarget]
   · simp [fixedTarget, PMF.bind_const]
   · intro S hS
     have h : S.1 ≠ ({0} : Finset (Fin 2)) := fun h => hS (Subtype.ext h)
     simp [PMF.bind_const, PMF.pure_apply, h]
 
 private lemma search_constant (T : Finset (Fin 2)) :
-    (plantedCliqueModel 2 (by decide)).searchSuccess (PMF.pure fixedTarget) (fun _ => PMF.pure T) =
+    (plantedCliqueModel 2).searchSuccess (PMF.pure fixedTarget) (fun _ => PMF.pure T) =
       if fixedTarget.1 = T then 1 else 0 := by
-  rw [plantedCliqueModel_searchSuccess_eq, tsum_eq_single fixedTarget]
+  rw [PlantedCliqueData.searchSuccess_eq, tsum_eq_single fixedTarget]
   · simp [PMF.bind_const, PMF.pure_apply]
   · intro S hS
     simp [PMF.pure_apply, hS]
 
-example : (plantedCliqueModel 2 (by decide)).searchSuccess (PMF.pure fixedTarget)
+example : (plantedCliqueModel 2).searchSuccess (PMF.pure fixedTarget)
     (fun _ => PMF.pure {0}) = 1 := by
   simpa [fixedTarget] using search_constant {0}
 
 -- A different singleton is also a clique, but does not count as a successful recovery.
-example : (plantedCliqueModel 2 (by decide)).searchSuccess (PMF.pure fixedTarget)
+example : (plantedCliqueModel 2).searchSuccess (PMF.pure fixedTarget)
     (fun _ => PMF.pure {1}) = 0 := by
   have h : fixedTarget.1 ≠ {1} := by decide
   simpa [h] using search_constant {1}
@@ -218,13 +235,13 @@ private def full : {S : Finset (Fin 2) // S.card = 2} := ⟨Finset.univ, by deci
 
 -- The complete-graph test accepts the alternative surely but has a false positive half the time.
 -- In particular the two error coordinates cannot be interchanged.
-example : (plantedCliqueModel 2 (by decide)).detectionErrors (PMF.pure full)
+example : (plantedCliqueModel 2).detectionErrors (PMF.pure full)
     (fun G => PMF.pure (decide (G = ⊤))) = (1 / 2, 0) := by
-  rw [plantedCliqueModel_detectionErrors_eq]
+  rw [PlantedCliqueData.detectionErrors_eq]
   have hAlt (G : SimpleGraph (Fin 2)) :
-      (plantedCliqueModel 2 (by decide)).alternativeLaw (PMF.pure full) G =
+      (plantedCliqueModel 2).alternativeLaw (PMF.pure full) G =
         if G = ⊤ then 1 else 0 := by
-    rw [plantedCliqueModel_alternativeLaw_apply, tsum_eq_single full]
+    rw [PlantedCliqueData.alternativeLaw_apply, tsum_eq_single full]
     · simpa [full] using full_mass G
     · intro S hS
       simp [PMF.pure_apply, hS]
@@ -238,9 +255,9 @@ example : (plantedCliqueModel 2 (by decide)).detectionErrors (PMF.pure full)
     by_cases hG : G = ⊤ <;> simp [hAlt, hG, PMF.pure_apply]
 
 -- A test that never reports "planted" misses every alternative graph.
-example : (plantedCliqueModel 2 (by decide)).detectionErrors (PMF.pure full)
+example : (plantedCliqueModel 2).detectionErrors (PMF.pure full)
     (fun _ => PMF.pure false) = (0, 1) := by
-  rw [plantedCliqueModel_detectionErrors_eq]
+  rw [PlantedCliqueData.detectionErrors_eq]
   simp only [PMF.pure_apply, Bool.true_eq_false, ite_false, ite_true, mul_zero, mul_one,
     tsum_zero, PMF.tsum_coe]
 
@@ -279,9 +296,9 @@ private noncomputable def randomizedSearch (G : SimpleGraph (Fin 3)) : PMF (Fins
   (randomizedTest G).map fun b => (hiddenPair b).1
 
 -- Complementation pairs null graphs with edge 01 with null graphs without it, at equal mass.
-private lemma null_observedEdge : (plantedCliqueModel 3 (by decide)).nullLaw.map observedEdge =
+private lemma null_observedEdge : (plantedCliqueModel 3).nullLaw.map observedEdge =
     fair := by
-  let q := (plantedCliqueModel 3 (by decide)).nullLaw.map observedEdge
+  let q := (plantedCliqueModel 3).nullLaw.map observedEdge
   let flip : Equiv.Perm (SimpleGraph (Fin 3)) :=
     ⟨(·ᶜ), (·ᶜ), compl_compl, compl_compl⟩
   have hflip (G : SimpleGraph (Fin 3)) : observedEdge (flip G) = !observedEdge G := by
@@ -304,14 +321,14 @@ private lemma null_observedEdge : (plantedCliqueModel 3 (by decide)).nullLaw.map
 
 -- Planting 01 sets the observed bit to true. Planting 02 leaves that bit unchanged.
 private lemma planted_observedEdge (b : Bool) :
-    ((plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1).map observedEdge =
+    ((plantedCliqueModel 3).conditionalLaw (hiddenPair b).1).map observedEdge =
       if b then PMF.pure true else fair := by
   let addEdge (G : SimpleGraph (Fin 3)) := G ⊔ edge 0 (if b then 1 else 2)
   have he (i j : Fin 3) : (edge 0 (if b then 1 else 2) : SimpleGraph (Fin 3)).Adj i j ↔
       i ∈ (hiddenPair b).1 ∧ j ∈ (hiddenPair b).1 ∧ i ≠ j := by
     cases b <;> fin_cases i <;> fin_cases j <;> simp [edge_adj, hiddenPair, plantedPair]
-  have hLaw : (plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1 =
-      (plantedCliqueModel 3 (by decide)).nullLaw.map addEdge := by
+  have hLaw : (plantedCliqueModel 3).conditionalLaw (hiddenPair b).1 =
+      (plantedCliqueModel 3).nullLaw.map addEdge := by
     apply PMF.ext
     intro H
     rw [plantedCliqueModel_conditionalLaw_apply, ← PMF.toOuterMeasure_apply_singleton _ H,
@@ -343,9 +360,9 @@ private lemma fair_bind_biased : fair.bind biased = fair := by
     (apply Subtype.ext; norm_num)
 
 private lemma trial (b : Bool) :
-    ((plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1).bind randomizedTest =
+    ((plantedCliqueModel 3).conditionalLaw (hiddenPair b).1).bind randomizedTest =
       if b then biased true else fair := by
-  change (((plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1).bind
+  change (((plantedCliqueModel 3).conditionalLaw (hiddenPair b).1).bind
     (biased ∘ observedEdge)) = _
   rw [← PMF.bind_map _ observedEdge biased, planted_observedEdge]
   cases b <;> simp [fair_bind_biased, PMF.pure_bind]
@@ -369,9 +386,9 @@ private lemma average_two_pairs (f : {S : Finset (Fin 3) // S.card = 2} → ℝ�
     zero_mul, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true, add_comm]
 
 -- Hidden 01 is recovered with chance 3/4. Hidden 02 is recovered with chance 1/2.
-example : (plantedCliqueModel 3 (by decide)).searchSuccess twoPairPrior randomizedSearch =
+example : (plantedCliqueModel 3).searchSuccess twoPairPrior randomizedSearch =
     ((5 / 8 : ℝ≥0) : ℝ≥0∞) := by
-  rw [plantedCliqueModel_searchSuccess_eq, average_two_pairs, search_mass, search_mass, trial,
+  rw [PlantedCliqueData.searchSuccess_eq, average_two_pairs, search_mass, search_mass, trial,
     trial]
   simp only [fair_apply, biased_apply, Bool.false_eq_true, ite_false, ite_true, ← ENNReal.coe_mul,
     ← ENNReal.coe_add, ENNReal.coe_inj]
@@ -380,17 +397,17 @@ example : (plantedCliqueModel 3 (by decide)).searchSuccess twoPairPrior randomiz
 
 -- A fair observed bit gives false positives at rate 1/2. Under the alternative, the two
 -- plants miss with probabilities 1/4 and 1/2, so the false-negative rate is 3/8.
-example : (plantedCliqueModel 3 (by decide)).detectionErrors twoPairPrior randomizedTest =
+example : (plantedCliqueModel 3).detectionErrors twoPairPrior randomizedTest =
     (((1 / 2 : ℝ≥0) : ℝ≥0∞), ((3 / 8 : ℝ≥0) : ℝ≥0∞)) := by
-  rw [plantedCliqueModel_detectionErrors_eq, ← PMF.bind_apply, ← PMF.bind_apply]
-  have hAlt : (plantedCliqueModel 3 (by decide)).alternativeLaw twoPairPrior =
-      twoPairPrior.bind ((plantedCliqueModel 3 (by decide)).conditionalLaw ∘ Subtype.val) := by
+  rw [PlantedCliqueData.detectionErrors_eq, ← PMF.bind_apply, ← PMF.bind_apply]
+  have hAlt : (plantedCliqueModel 3).alternativeLaw twoPairPrior =
+      twoPairPrior.bind ((plantedCliqueModel 3).conditionalLaw ∘ Subtype.val) := by
     apply PMF.ext
     intro H
-    rw [plantedCliqueModel_alternativeLaw_apply, PMF.bind_apply]
+    rw [PlantedCliqueData.alternativeLaw_apply, PMF.bind_apply]
     rfl
   congr 1
-  · change (((plantedCliqueModel 3 (by decide)).nullLaw.bind (biased ∘ observedEdge)) true) = _
+  · change (((plantedCliqueModel 3).nullLaw.bind (biased ∘ observedEdge)) true) = _
     rw [← PMF.bind_map _ observedEdge biased, null_observedEdge, fair_bind_biased, fair_apply]
   · rw [hAlt, PMF.bind_bind, PMF.bind_apply, average_two_pairs]
     simp only [Function.comp_apply, trial, fair_apply, biased_apply, Bool.true_eq_false,
