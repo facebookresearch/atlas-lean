@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexCoefficients
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
@@ -151,20 +153,6 @@ A60, Lemma 1. -/
 public def setupEll {d : ℕ} (r x : Fin d → ℕ) : ℕ :=
   (1 + ∑ i, x i * r i) / weightLcm (List.ofFn r)
 
-/-- **The $h^*$ formula of a weight vector.** For a list $q = (q_1, \dots, q_n)$ of natural
-numbers, put $|q| = q_1 + \dots + q_n$ and define the weight statistic
-$w(q,b) = b - \sum_{i=1}^n \lfloor q_i b / (1 + |q|) \rfloor$. The $h^*$ formula of $q$ is the
-integer polynomial $\sum_{b=0}^{|q|} z^{w(q,b)}$.
-
-It is named a formula, not defined to be $h^*$; Theorem 5 relates it to the independently
-defined Ehrhart-series condition.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 5. -/
-public noncomputable def hStarFormula (q : List ℕ) : Polynomial ℤ :=
-  ∑ b ∈ Finset.range (q.sum + 1), Polynomial.X ^ weightStatistic q b
-
 /-- **The exponent $u(\alpha)$ of support data.** For tuples $r = (r_1, \dots, r_d)$ and
 $x = (x_1, \dots, x_d)$ of natural numbers and a natural number $\alpha$, let $\ell = \ell(r, x)$
 be the integer of the support data and $s_1, \dots, s_d$ its complementary factors. Then
@@ -302,24 +290,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
       (negativeWeightVertex p)) ∧
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
-
-/-- **Finitely many reflexive IDP multiplicity vectors.** Let $r_1 < r_2 < \dots < r_d$ be
-positive integers such that $r_j \nmid r_d$ for some $j < d$. Then there are only finitely
-many vectors $x = (x_1, \dots, x_d)$ of positive integers for which the weighted projective
-simplex $\Delta_{(1,q)}$ is reflexive and has the integer decomposition property, where
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ consists of $x_1$ copies of $r_1$, then $x_2$ copies of
-$r_2$, and so on, ending with $x_d$ copies of $r_d$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 3. -/
-public theorem_wanted finite_idp_reflexive_multiplicities {d : ℕ} (r : Fin d → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hrinc : StrictMono r)
-    (hndvd : ∃ j : Fin d, ∃ h : j.val + 1 < d,
-      ¬r j ∣ r ⟨d - 1, Nat.sub_lt (Nat.zero_lt_of_lt h) (by omega)⟩) :
-    {x : Fin d → ℕ | (∀ i, 1 ≤ x i) ∧
-      IsReflexive (weightedSimplexList (expandSupport r x)) ∧
-      HasIDP (weightedSimplexList (expandSupport r x))}.Finite
 
 /-- **Floor criterion for IDP of reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$ be
 positive integers such that the weighted simplex
@@ -601,25 +571,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
       ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
-
-/-- **The first reflexive stabilization adds one monomial to the $h^*$-formula.** Let
-$q = (q_1, \dots, q_n)$ be a list of natural numbers whose reflexive stabilization number is
-$1$, so that its first reflexive stabilization is $\operatorname{rs}(q) = (1, q_1, \dots, q_n)$.
-For a list $p = (p_1, \dots, p_m)$ of natural numbers put $|p| = p_1 + \dots + p_m$, let
-$\ell(p) = \lfloor (1 + |p|) / \operatorname{lcm}(p) \rfloor$ (taken to be $0$ when
-$\operatorname{lcm}(p) = 0$), let
-$w(p, b) = b - \sum_{i=1}^{m} \lfloor p_i b / (1 + |p|) \rfloor$ be its weight statistic, and let
-$h_p(z) = \sum_{b=0}^{|p|} z^{w(p, b)} \in \mathbb{Z}[z]$ be its explicit $h^*$-formula. Suppose
-that $\ell(\operatorname{rs}(q)) = 1$. Then $h_{\operatorname{rs}(q)}(z) = h_q(z) + z^{n+1}$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 12. -/
-public theorem_wanted stabilization_hStar_add_monomial (q : List ℕ)
-    (hrsn : reflexiveStabilizationNumber q = 1)
-    (hell : listEll (reflexiveStabilization q) = 1) :
-    hStarFormula (reflexiveStabilization q) =
-      hStarFormula q + Polynomial.X ^ (q.length + 1)
 
 /-- **Lattice points of the cone over a polytope.** For a set $P \subseteq \mathbb{R}^n$, a pair
 $(t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a lattice point of the cone over $P$
