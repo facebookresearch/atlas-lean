@@ -22,6 +22,7 @@ Here is why closedness and the last derivative equation can both be tested in th
 ## Proof depends on
 
 - [Coordinate representative of a tangent form](../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/chart-form.md)
+- [Smooth partition of unity on a closed set](partition-of-unity-existence.md): on Euclidean space use a closed ball around the point and cover it by one larger open ball inside the overlap. The single partition function is the required cutoff.
 - [Symmetry of mixed partial derivatives](../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 - [Radial homotopy on a star-shaped open set](../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md)
 
