@@ -23,6 +23,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 - [Matrix mechanisms](matrix-mechanisms/README.md)
 - [BB84 intercept-resend error rate](bb84-intercept-resend-error-rate/README.md)
 - [Unclonable Quantum Cryptography](unclonable-quantum-cryptography/README.md)
+- [Cryptographic private machine learning](privacy-preserving-machine-learning/README.md)
 
 ## Related topics
 
