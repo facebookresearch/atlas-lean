@@ -103,7 +103,8 @@ example :
       (homological.T 0).map Sh.obj.g = 𝟙 ((homological.T 0).obj Xh) := by
   change (homological.T 0).map (biprod.inr : Xh ⟶ Xh ⊞ Xh) ≫
     (homological.T 0).map (biprod.snd : Xh ⊞ Xh ⟶ Xh) = _
-  rw [← Functor.map_comp, biprod.inr_snd, Functor.map_id]
+  rw [← CategoryTheory.Functor.map_comp, biprod.inr_snd]
+  exact (homological.T 0).map_id Xh
 
 example :
     (cohomological.T 0).map Sc.obj.f ≫
@@ -111,7 +112,8 @@ example :
         𝟙 ((cohomological.T 0).obj Xc) := by
   change (cohomological.T 0).map (biprod.inl : Xc ⟶ Xc ⊞ Xc) ≫
     (cohomological.T 0).map (biprod.fst : Xc ⊞ Xc ⟶ Xc) = _
-  rw [← Functor.map_comp, biprod.inl_fst, Functor.map_id]
+  rw [← CategoryTheory.Functor.map_comp, biprod.inl_fst]
+  exact (cohomological.T 0).map_id Xc
 
 example : homologicalZeroIso.hom.hom hClass = (7 : ℤ) :=
   ModuleCat.hom_inv_apply homologicalZeroIso (7 : ℤ)
