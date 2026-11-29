@@ -61,6 +61,15 @@ private theorem coord_card : Nat.card F₄ = 4 := by
   rw [Nat.card_congr coords.toEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
   rfl
 
+private theorem dimZero : 0 ≤ Nat.card F₄ - 1 := Nat.zero_le _
+private theorem dimOne : 1 ≤ Nat.card F₄ - 1 := by
+  rw [coord_card]
+  decide
+private theorem dimTwo : 2 ≤ Nat.card F₄ - 1 := by
+  rw [coord_card]
+  decide
+private theorem dimThree : 3 ≤ Nat.card F₄ - 1 := by rw [coord_card]
+
 private theorem basis_apply (i : Fin 2) : basis i = t ^ i.val := by
   rw [basis, Module.Basis.reindex_apply, PowerBasis.basis_eq_pow, AdjoinRoot.powerBasis'_gen]
   rfl
@@ -161,15 +170,16 @@ private theorem evalTOne (u : F₄ˣ) (j : Fin 4) :
         t_mul_t_add_one, t_add_one_mul_self]
 
 private theorem constant_mem (a : F₄) (w : F₄ˣ × Fin 4 → ZMod 2)
-    (h : ∀ u j, w (u, j) = wozencraftEncode coords u a j) : w ∈ code coords 1 :=
-  (mem_code_iff coords).2 ⟨C a, degree_C_le.trans_lt (by simp), by simpa only [eval_C] using h⟩
+    (h : ∀ u j, w (u, j) = wozencraftEncode coords u a j) : w ∈ code coords 1 dimOne :=
+  (mem_code_iff coords dimOne).2
+    ⟨C a, degree_C_le.trans_lt (by simp), by simpa only [eval_C] using h⟩
 
 -- Exactly the four hand-tabulated words occur for outer dimension one.
 example (w : F₄ˣ × Fin 4 → ZMod 2) :
-    w ∈ code coords 1 ↔ w = 0 ∨ w = wordOne ∨ w = wordT ∨ w = wordTOne := by
+    w ∈ code coords 1 dimOne ↔ w = 0 ∨ w = wordOne ∨ w = wordT ∨ w = wordTOne := by
   constructor
   · intro hw
-    obtain ⟨p, hp, hpw⟩ := (mem_code_iff coords).1 hw
+    obtain ⟨p, hp, hpw⟩ := (mem_code_iff coords dimOne).1 hw
     have hconst : p = C (p.coeff 0) := by
       by_cases hp0 : p = 0
       · simp [hp0]
@@ -182,30 +192,30 @@ example (w : F₄ˣ × Fin 4 → ZMod 2) :
     · exact Or.inr (Or.inr (Or.inl (funext fun (u, j) ↦ (hpw u j).trans (evalT u j).symm)))
     · exact Or.inr (Or.inr (Or.inr (funext fun (u, j) ↦ (hpw u j).trans (evalTOne u j).symm)))
   · rintro (rfl | rfl | rfl | rfl)
-    · exact (code coords 1).zero_mem
+    · exact (code coords 1 dimOne).zero_mem
     · exact constant_mem 1 _ evalOne
     · exact constant_mem t _ evalT
     · exact constant_mem (t + 1) _ evalTOne
 
 -- At dimension zero the zero word is the only word.
-example (w : F₄ˣ × Fin 4 → ZMod 2) : w ∈ code coords 0 ↔ w = 0 := by
+example (w : F₄ˣ × Fin 4 → ZMod 2) : w ∈ code coords 0 dimZero ↔ w = 0 := by
   constructor
   · intro hw
-    obtain ⟨p, hp, hpw⟩ := (mem_code_iff coords).1 hw
+    obtain ⟨p, hp, hpw⟩ := (mem_code_iff coords dimZero).1 hw
     have hp0 : p = 0 := by
       by_contra hn
       have hdeg := (natDegree_lt_iff_degree_lt hn).mpr hp
       omega
     exact funext fun (u, j) ↦ by simpa [hp0] using hpw u j
   · rintro rfl
-    exact (code coords 0).zero_mem
+    exact (code coords 0 dimZero).zero_mem
 
 -- A nonconstant outer polynomial uses different input symbols at different positions.
 private def wordX : F₄ˣ × Fin 4 → ZMod 2 :=
   ofBlocks ![1, 0, 1, 0] ![0, 1, 1, 1] ![1, 1, 0, 1]
 
-example : wordX ∈ code coords 2 := by
-  refine (mem_code_iff coords).2 ⟨X, by simp, fun u j ↦ ?_⟩
+example : wordX ∈ code coords 2 dimTwo := by
+  refine (mem_code_iff coords dimTwo).2 ⟨X, by simp, fun u j ↦ ?_⟩
   rw [eval_X]
   rcases unit_cases u with h | h | h
   · rw [h, ← evalOne]
@@ -232,9 +242,15 @@ example (u v : F₄ˣ) : wozencraftEncode coords u 0 = wozencraftEncode coords v
 example : Nat.card (F₄ˣ × Fin 4) = 12 := by
   rw [Nat.card_prod, Nat.card_units, coord_card, Nat.card_fin]
 
--- Client: the upper-endpoint dimension gives 64 words.
-example : Nat.card (code coords 3) = 64 :=
-  card_code_binary coords (by rw [coord_card])
+-- The upper-endpoint dimension gives 64 words.
+example : Nat.card (code coords 3 dimThree) = 64 := card_code_binary coords dimThree
+
+-- Four is too large, and an unbounded cutoff cannot be used as a Justesen code.
+example : ¬ 4 ≤ Nat.card F₄ - 1 := by
+  rw [coord_card]
+  decide
+
+#check_failure (0 : F₄ˣ × Fin 4 → ZMod 2) ∈ code coords 4
 
 end
 
