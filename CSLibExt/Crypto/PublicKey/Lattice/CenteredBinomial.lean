@@ -11,6 +11,7 @@ module
 public import Cslib.Probability.PMF
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Moments.Variance
 
 import Mathlib.Data.Finset.Sum
@@ -25,10 +26,12 @@ by the set of indices whose bits are one. Complementing the second block shows t
 `Bin(2η, 1/2)` translated by `-η`. Its support is exactly `[-η, η]`, it is symmetric, and its real
 variance is `η / 2`.
 
-For positive degree `n` and nonzero modulus `q`, the `n` coefficients of the degree-`< n`
-representative in `ℤ_q[X]/(X^n + 1)` are indexed by `Fin n`. The joint mass factors into the
-individual masses after reduction modulo `q`. If `2η < q`, the centered representative recovers
-any integer in the support, so reduction does not change the sampled integers after lifting.
+For any finite index type `ι` with decidable equality and any natural modulus `q`, the joint
+mass of the sampled `ZMod q` vector factors into the individual masses after the integer cast.
+At `q = 0` this cast leaves the integers unchanged, and an empty index type gives mass one.
+For positive `n` and `q`, taking `ι = Fin n` gives the coefficient lists of degree-`< n`
+representatives in `ℤ_q[X]/(X^n + 1)`; the theorem concerns only those vectors. If `2η < q`,
+the centered representative recovers any integer in the support.
 
 ## References
 
@@ -58,12 +61,10 @@ CRYSTALS-Kyber v3.02, §1.1, p. 7, and the coefficient step in FIPS 203, §4.2.2
 @[expose] noncomputable def centeredBinomial (η : ℕ+) : PMF ℤ :=
   (uniformOfFintype (CoinBlocks (η : ℕ))).map fun b => (b.1.card : ℤ) - b.2.card
 
-private noncomputable def half : I := ⟨1 / 2, by norm_num⟩
-
 private lemma binomial_half_singleton (m k : ℕ) :
-    Bin(m, half) {k} = (m.choose k : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ m := by
+    Bin(m, ⟨1 / 2, by norm_num⟩) {k} = (m.choose k : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ m := by
   rw [binomial_singleton]
-  simp only [half, Subtype.coe_mk, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, mul_assoc]
+  simp only [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, mul_assoc]
   by_cases h : k ≤ m
   · rw [← pow_add, Nat.add_sub_of_le h, ENNReal.ofReal_mul (by positivity),
       ENNReal.ofReal_natCast, ENNReal.ofReal_pow (by positivity),
@@ -72,7 +73,8 @@ private lemma binomial_half_singleton (m k : ℕ) :
   · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge h)]
 
 private lemma uniform_finset_card_eq_binomial (ι : Type) [Fintype ι] :
-    (uniformOfFintype (Finset ι)).map Finset.card = Bin(Fintype.card ι, half).toPMF := by
+    (uniformOfFintype (Finset ι)).map Finset.card =
+      Bin(Fintype.card ι, ⟨1 / 2, by norm_num⟩).toPMF := by
   classical
   ext k
   rw [Measure.toPMF_apply, binomial_half_singleton, PMF.map_apply, tsum_fintype]
@@ -86,8 +88,11 @@ private def complementSecond (m : ℕ) : (CoinBlocks m) ≃ Finset (Fin m ⊕ Fi
     Finset (Fin m) → Finset (Fin m)) from compl_compl).toPerm
   (Equiv.prodCongr (Equiv.refl _) c).trans Finset.sumEquiv.symm.toEquiv
 
-private lemma centeredBinomial_eq_map_binomial (η : ℕ+) :
-    centeredBinomial η = (Bin(2 * (η : ℕ), half).toPMF).map
+/-- **The centered binomial law as a translated binomial.** For positive `η`, the law
+`centeredBinomial η` is obtained by taking Mathlib's binomial measure with `2η` trials and success
+probability `1/2`, converting it to a PMF on `ℕ`, and sending each count `k` to `k - η` in `ℤ`. -/
+theorem centeredBinomial_eq_map_binomial (η : ℕ+) :
+    centeredBinomial η = (Bin(2 * (η : ℕ), ⟨1 / 2, by norm_num⟩).toPMF).map
       (fun k : ℕ => (k : ℤ) - η) := by
   have hcard : Fintype.card (Fin (η : ℕ) ⊕ Fin (η : ℕ)) = 2 * (η : ℕ) := by simp [two_mul]
   rw [← hcard, ← uniform_finset_card_eq_binomial, ← uniformOfFintype_map_equiv (complementSecond η),
@@ -158,19 +163,22 @@ theorem variance_centeredBinomial (η : ℕ+) :
   rw [hcast, variance_sub_const (X := fun k : ℕ => (k : ℝ))
     Measurable.of_discrete.aestronglyMeasurable,
     ← variance_id_map Measurable.of_discrete.aemeasurable, variance_id_map_cast_binomial]
-  simp [half]
+  simp
   ring
 
-/-- **Joint coefficient masses.** For positive `n` and `η` and nonzero modulus `q`, take a uniform
-array of `n` pairs of `η`-bit blocks (each encoded by the subset of indices with bit one). Reduce
-each signed difference of counts modulo `q`. The mass at a residue vector `x : Fin n → ZMod q`
-is the product of the reduced `centeredBinomial η` masses at its coordinates. This models the
-coefficient sampling step of FIPS 203, §4.2.2, Algorithm 8, on residue vectors only: the theorem
-neither identifies them with elements of `ℤ_q[X]/(X^n + 1)` nor formalizes quotient-ring
-operations. -/
-theorem centeredBinomial_coefficients_apply (n η : ℕ+) (q : ℕ) [NeZero q]
-    (x : Fin (n : ℕ) → ZMod q) :
-    ((uniformOfFintype (Fin (n : ℕ) → CoinBlocks (η : ℕ))).map (fun b i =>
+/-- **Joint coefficient masses.** For a finite index type `ι` with decidable equality, positive
+`η`, and any natural modulus `q`, draw a uniform array of pairs of `η`-bit blocks (each block
+encoded by the subset of its one positions). Cast each signed count difference to `ZMod q`. The
+mass at a vector `x : ι → ZMod q` is the product of the corresponding masses of `centeredBinomial η`
+pushed forward by that cast. At `q = 0`, `ZMod 0` is `ℤ` and the cast leaves the integers unchanged.
+For an empty index type, the unique vector has mass one (the empty product).
+
+For `ι = Fin n` with positive `n` and `q`, these vectors can be read as coefficient lists for
+`ℤ_q[X]/(X^n + 1)`, as in FIPS 203, §4.2.2, Algorithm 8. The equality is about vector masses;
+it does not identify vectors with quotient-ring elements or formalize quotient-ring operations. -/
+theorem centeredBinomial_coefficients_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (η : ℕ+) (q : ℕ) (x : ι → ZMod q) :
+    ((uniformOfFintype (ι → CoinBlocks (η : ℕ))).map (fun b i =>
       (↑((b i).1.card - ((b i).2.card : ℤ)) : ZMod q))) x =
       ∏ i, ((centeredBinomial η).map (fun z : ℤ => (z : ZMod q))) (x i) := by
   classical
@@ -181,7 +189,7 @@ theorem centeredBinomial_coefficients_apply (n η : ℕ+) (q : ℕ) [NeZero q]
   intro b _
   by_cases hb : ∀ i, x i = (((b i).1.card : ℤ) - (b i).2.card : ℤ)
   · simp only [ite_eq_left (funext hb), ite_eq_left (hb _), Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin, Fintype.card_fun, Nat.cast_pow, ENNReal.inv_pow]
+      Fintype.card_fun, Nat.cast_pow, ENNReal.inv_pow]
   · rw [ite_eq_right (fun h => hb (congrFun h))]
     push Not at hb
     obtain ⟨i, hi⟩ := hb
