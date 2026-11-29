@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.Propositional.BDD.RelationalProduct
-import CSLibExt.Logics.Propositional.BDDOrder
 
 /-!
 # Tests for the relational product of ROBDDs
