@@ -21,15 +21,16 @@ public import Mathlib.Data.Nat.Choose.Sum
 /-!
 # The identity of the cube for bilinear maps
 
-For a biadditive map `B : M →+ N →+ P` and families `x : ι → M`, `y : ι → N` indexed by a finite
-type with more than two elements, the alternating sum of `B (x_I) (y_I)` over all subsets `I`,
-where `x_I = ∑ i ∈ I, x i` and `y_I = ∑ i ∈ I, y i`, vanishes. For `ι = Fin 3` this is the identity
-of the cube.
+For abelian groups `M`, `N`, `P`, a biadditive map `B : M →+ N →+ P` and families `x : ι → M`,
+`y : ι → N` indexed by a finite type with more than two elements, the alternating sum of
+`B (x_I) (y_I)` over all subsets `I`, where `x_I = ∑ i ∈ I, x i` and `y_I = ∑ i ∈ I, y i`,
+vanishes. For `ι = Fin 3` this is the identity of the cube.
 
 * `AddMonoidHom.sum_neg_one_pow_card_smul_eq_zero`: the identity for any finite index type with
   more than two elements;
 * `AddMonoidHom.cube_identity`: the identity of the cube, `ι = Fin 3`;
-* `LinearMap.cube_identity`: the same for a bilinear map `B : M →ₗ[R] N →ₗ[R] P`.
+* `LinearMap.cube_identity`: the same for a bilinear map `B : M →ₗ[R] N →ₗ[R] P` over a
+  commutative semiring `R`, with `M`, `N`, `P` modules whose additive groups are abelian groups.
 -/
 
 open Finset
@@ -110,7 +111,8 @@ $y_I = \sum_{i \in I} y_i$ (so $x_\emptyset = 0$). Then
 
 $$\sum_{I \subset \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I) = 0,$$
 
-and, since the term of $I = \emptyset$ is $0$, the same holds for the sum over the nonempty $I$.
+This declaration states only the identity over all subsets. The version over the nonempty $I$ is
+a separate corollary, obtained by dropping the term of $I = \emptyset$, which is $0$.
 
 This is the case of three variables of `AddMonoidHom.sum_neg_one_pow_card_smul_eq_zero`. It gives
 the step of the converse part of the proof of Proposition 2.1 of Chapter II of L. Moret-Bailly,
@@ -128,14 +130,13 @@ namespace LinearMap
 
 variable {R : Type*} [CommSemiring R] [Module R M] [Module R N] [Module R P]
 
-/-- **The identity of the cube for bilinear maps.** For an $R$-bilinear map
+/-- **The identity of the cube for bilinear maps.** Let $R$ be a commutative semiring and $M$,
+$N$, $P$ be $R$-modules whose additive groups are abelian groups. For an $R$-bilinear map
 $B \colon M \times N \to P$ and $x \in M^3$, $y \in N^3$, the alternating sum
 $\sum_{I \subset \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I)$ vanishes, where
 $x_I = \sum_{i \in I} x_i$ and $y_I = \sum_{i \in I} y_i$; see `AddMonoidHom.cube_identity`. -/
 theorem cube_identity (B : M →ₗ[R] N →ₗ[R] P) (x : Fin 3 → M) (y : Fin 3 → N) :
     ∑ I : Finset (Fin 3), ((-1 : ℤ) ^ #I) • B (∑ i ∈ I, x i) (∑ i ∈ I, y i) = 0 :=
-  AddMonoidHom.cube_identity
-    (AddMonoidHom.mk' (G := N →+ P) (fun m => (B m).toAddMonoidHom) fun a b =>
-      AddMonoidHom.ext fun n => by simp) x y
+  AddMonoidHom.cube_identity (LinearMap.toAddMonoidHom'.comp B.toAddMonoidHom) x y
 
 end LinearMap
