@@ -1795,8 +1795,54 @@ def intervalPairingOfFilteredMultiplication
           (a + b - 1) (a + b) (a + b + u - 1)
           (by omega) (by omega) le_rfl (by omega) (by omega) (by omega)
           (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) i m
-      have hzero := intervalδ_diagonal_lower G hMonoG m (b - ℓ) b (by omega)
-      simpa only [hzero, MonoidalPreadditive.tensor_zero, zero_comp, smul_zero, add_zero] using h
+      let K := intervalComplex F a (a + u - 1) (by omega)
+      let K₀ := intervalComplex F (a - 1) a (by omega)
+      let L := intervalComplex G (b - ℓ) b (by omega)
+      let L₀ := intervalComplex G (b - ℓ) (b - ℓ) le_rfl
+      let M := intervalComplex H (a + b) (a + b + u - 1) (by omega)
+      let M₀ := intervalComplex H (a + b - 1) (a + b) (by omega)
+      let δF : K.homology i ⟶ K₀.homology (i + 1) :=
+        (ofMonicComplexDiagram F hMonoF).intervalδ i (i + 1)
+          (a - 1) a (a + u - 1) (by omega) (by omega) rfl
+      let δG : L.homology m ⟶ L₀.homology (m + 1) :=
+        (ofMonicComplexDiagram G hMonoG).intervalδ m (m + 1)
+          (b - ℓ) (b - ℓ) b le_rfl (by omega) rfl
+      let δH : M.homology (i + m) ⟶ M₀.homology (i + m + 1) :=
+        (ofMonicComplexDiagram H hMonoH).intervalδ (i + m) (i + m + 1)
+          (a + b - 1) (a + b) (a + b + u - 1) (by omega) (by omega) rfl
+      let p : K.homology i ⊗ L.homology m ⟶ M.homology (i + m) :=
+        intervalHomologyProduct F G H hMonoH μ hμ
+          a (a + u - 1) (b - ℓ) b (a + b) (a + b + u - 1)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) i m (i + m) rfl
+      let p₁ : K₀.homology (i + 1) ⊗ L.homology m ⟶ M₀.homology (i + m + 1) :=
+        intervalHomologyProduct F G H hMonoH μ hμ
+          (a - 1) a (b - ℓ) b (a + b - 1) (a + b)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+            (i + 1) m (i + m + 1) (by omega)
+      let p₂ : K.homology i ⊗ L₀.homology (m + 1) ⟶ M₀.homology (i + m + 1) :=
+        intervalHomologyProduct F G H hMonoH μ hμ
+          a (a + u - 1) (b - ℓ) (b - ℓ) (a + b - 1) (a + b)
+          (by omega) le_rfl (by omega) (by omega) (by omega) (by omega)
+            i (m + 1) (i + m + 1) (by omega)
+      let eK := 𝟙 (K.homology i)
+      let eL := 𝟙 (L.homology m)
+      have hh : p ≫ δH = (δF ⊗ₘ eL) ≫ p₁ +
+          (i.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂) := h
+      have hzG : δG = 0 := intervalδ_diagonal_lower G hMonoG m (b - ℓ) b (by omega)
+      have hzTensor : eK ⊗ₘ δG = 0 :=
+        (congrArg (fun f : L.homology m ⟶ L₀.homology (m + 1) => eK ⊗ₘ f) hzG).trans
+          (MonoidalPreadditive.tensor_zero
+            (Y := L.homology m) (Z := L₀.homology (m + 1)) eK)
+      have hzComp : (eK ⊗ₘ δG) ≫ p₂ = 0 :=
+        (congrArg (fun f : K.homology i ⊗ L.homology m ⟶
+            K.homology i ⊗ L₀.homology (m + 1) => f ≫ p₂) hzTensor).trans (zero_comp p₂)
+      have hzScalar : (i.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂) = 0 :=
+        (congrArg (fun f : K.homology i ⊗ L.homology m ⟶ M₀.homology (i + m + 1) =>
+          (i.negOnePow : ℤ) • f) hzComp).trans (smul_zero (i.negOnePow : ℤ))
+      change p ≫ δH = (δF ⊗ₘ eL) ≫ p₁
+      exact hh.trans ((congrArg (fun f : K.homology i ⊗ L.homology m ⟶
+        M₀.homology (i + m + 1) => (δF ⊗ₘ eL) ≫ p₁ + f) hzScalar).trans
+          (add_zero ((δF ⊗ₘ eL) ≫ p₁)))
     have h := aux (n - 1) n (n + m - 1) (n + m)
       (sub_add_cancel n 1) (sub_add_cancel (n + m) 1) (by omega)
     have hNat := intervalHomologyProduct_naturality F G H hMonoH μ hμ
@@ -1905,8 +1951,51 @@ def intervalPairingOfFilteredMultiplication
           (a + b - 1) (a + b) (a + b + u - 1)
           le_rfl (by omega) (by omega) (by omega) (by omega) (by omega)
           (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) n j
-      have hzero := intervalδ_diagonal_lower F hMonoF n (a - ℓ) a (by omega)
-      simpa only [hzero, MonoidalPreadditive.zero_tensor, zero_comp, zero_add] using h
+      let K := intervalComplex F (a - ℓ) a (by omega)
+      let K₀ := intervalComplex F (a - ℓ) (a - ℓ) le_rfl
+      let L := intervalComplex G b (b + u - 1) (by omega)
+      let L₀ := intervalComplex G (b - 1) b (by omega)
+      let M := intervalComplex H (a + b) (a + b + u - 1) (by omega)
+      let M₀ := intervalComplex H (a + b - 1) (a + b) (by omega)
+      let δF : K.homology n ⟶ K₀.homology (n + 1) :=
+        (ofMonicComplexDiagram F hMonoF).intervalδ n (n + 1)
+          (a - ℓ) (a - ℓ) a le_rfl (by omega) rfl
+      let δG : L.homology j ⟶ L₀.homology (j + 1) :=
+        (ofMonicComplexDiagram G hMonoG).intervalδ j (j + 1)
+          (b - 1) b (b + u - 1) (by omega) (by omega) rfl
+      let δH : M.homology (n + j) ⟶ M₀.homology (n + j + 1) :=
+        (ofMonicComplexDiagram H hMonoH).intervalδ (n + j) (n + j + 1)
+          (a + b - 1) (a + b) (a + b + u - 1) (by omega) (by omega) rfl
+      let p : K.homology n ⊗ L.homology j ⟶ M.homology (n + j) :=
+        intervalHomologyProduct F G H hMonoH μ hμ
+          (a - ℓ) a b (b + u - 1) (a + b) (a + b + u - 1)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) n j (n + j) rfl
+      let p₁ : K₀.homology (n + 1) ⊗ L.homology j ⟶ M₀.homology (n + j + 1) :=
+        intervalHomologyProduct F G H hMonoH μ hμ
+          (a - ℓ) (a - ℓ) b (b + u - 1) (a + b - 1) (a + b)
+          le_rfl (by omega) (by omega) (by omega) (by omega) (by omega)
+            (n + 1) j (n + j + 1) (by omega)
+      let p₂ : K.homology n ⊗ L₀.homology (j + 1) ⟶ M₀.homology (n + j + 1) :=
+        intervalHomologyProduct F G H hMonoH μ hμ
+          (a - ℓ) a (b - 1) b (a + b - 1) (a + b)
+          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+            n (j + 1) (n + j + 1) (by omega)
+      let eK := 𝟙 (K.homology n)
+      let eL := 𝟙 (L.homology j)
+      have hh : p ≫ δH = (δF ⊗ₘ eL) ≫ p₁ +
+          (n.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂) := h
+      have hzF : δF = 0 := intervalδ_diagonal_lower F hMonoF n (a - ℓ) a (by omega)
+      have hzTensor : δF ⊗ₘ eL = 0 :=
+        (congrArg (fun f : K.homology n ⟶ K₀.homology (n + 1) => f ⊗ₘ eL) hzF).trans
+          (MonoidalPreadditive.zero_tensor
+            (W := K.homology n) (X := K₀.homology (n + 1)) eL)
+      have hzComp : (δF ⊗ₘ eL) ≫ p₁ = 0 :=
+        (congrArg (fun f : K.homology n ⊗ L.homology j ⟶
+          K₀.homology (n + 1) ⊗ L.homology j => f ≫ p₁) hzTensor).trans (zero_comp p₁)
+      change p ≫ δH = (n.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂)
+      exact hh.trans ((congrArg (fun f : K.homology n ⊗ L.homology j ⟶
+        M₀.homology (n + j + 1) => f + (n.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂))
+          hzComp).trans (zero_add ((n.negOnePow : ℤ) • ((eK ⊗ₘ δG) ≫ p₂))))
     have h := aux (m - 1) m (n + m - 1) (n + m)
       (sub_add_cancel m 1) (sub_add_cancel (n + m) 1) (by omega)
     have hNat := intervalHomologyProduct_naturality F G H hMonoH μ hμ
