@@ -8,15 +8,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Languages.IMP.ArithmeticSignature
-public import CSLibExt.Languages.IMP.Hoare
 
 /-!
 # First-order arithmetic as an assertion language
 
-Cook's assertion language is first-order arithmetic over the integers. An integer store assigns
-values to free variables, and satisfaction is truth in the standard integer model at that
-assignment. The interpretation as an IMP assertion uses the same rule after embedding the
-natural-number store into the integers. Quantifiers still range over all integers.
+Cook's assertion language is first-order arithmetic over the integers. A store assigns an
+arbitrary integer to each program variable. A formula holds in that store if it is true in the
+standard integer model when its free variables are read as program variables. Quantifiers also
+range over all integers. Mathlib's terms and quantifier-free formulas serve as the numerical and
+Boolean expressions, and its syntax provides simultaneous, capture-avoiding substitution.
 
 ## References
 
@@ -30,30 +30,19 @@ public section
 namespace Cslib.IMP.ArithmeticLanguage
 
 /-- **First-order arithmetic as an assertion language.** A formula `φ` of `ArithmeticLanguage`
-with natural-number variable identifiers determines an IMP assertion. At a state `s` it holds
-exactly when `φ` is true in the standard model $\mathbb{Z}$ with each free variable `x` assigned
-the integer cast of the stored natural number `s x`. Quantified variables range over all of
-$\mathbb{Z}$, not just the natural numbers. The signature has $0$, $1$, $+$, $\cdot$, $<$ and
-logical equality; numerical expressions are terms and Boolean expressions are quantifier-free
-formulas. Mathlib's substitution replaces free variables simultaneously without capture: map
-unchanged variables to themselves. Source: Stephen A. Cook, *Soundness and Completeness of an
-Axiom System for Program Verification*, §2, pp. 71–72 and §3, pp. 72–73. -/
-def toAssertion (φ : ArithmeticLanguage.Formula Nat) : Assertion :=
-  fun s => φ.Realize (fun x => (s x : Int))
+with natural-number variable identifiers holds in the integer store `s : Nat → Int` when it is
+true in the standard model $\mathbb{Z}$ with each free variable `x` assigned `s x`. The store is
+arbitrary, and quantified variables range over all integers. The signature has $0$, $1$, $+$,
+$\cdot$, $<$ and logical equality; numerical expressions are terms and Boolean expressions are
+quantifier-free formulas. Mathlib's substitution replaces free variables simultaneously without
+capture: map unchanged variables to themselves. Source: Stephen A. Cook, *Soundness and
+Completeness of an Axiom System for Program Verification*, §2, pp. 71–72 and §3, pp. 72–73. -/
+def Holds (φ : ArithmeticLanguage.Formula Nat) (s : Nat → Int) : Prop :=
+  φ.Realize s
 
-/-- **Satisfaction of an arithmetic assertion.** At an IMP state `s`, the assertion of `φ`
-holds if and only if `φ` is true under the pointwise integer cast of `s` in the standard
-integer model. -/
-theorem toAssertion_iff_realize (φ : ArithmeticLanguage.Formula Nat) (s : State) :
-    toAssertion φ s ↔ φ.Realize (fun x => (s x : Int)) := Iff.rfl
-
-/-- **Coercion of arithmetic formulas to assertions.** The coercion interprets a formula as the
-IMP assertion `toAssertion` of that formula. -/
-instance instCoeAssertion : Coe (ArithmeticLanguage.Formula Nat) Assertion where
-  coe := toAssertion
-
-/-- **Coerced arithmetic assertion.** The coerced formula `φ` is the assertion `toAssertion φ`. -/
-theorem coe_eq_toAssertion (φ : ArithmeticLanguage.Formula Nat) :
-    instCoeAssertion.coe φ = toAssertion φ := rfl
+/-- **Realization in an integer store.** A formula holds in `s` if and only if it is realized in
+the standard integer model using `s` as the free-variable valuation. -/
+theorem holds_iff_realize (φ : ArithmeticLanguage.Formula Nat) (s : Nat → Int) :
+    Holds φ s ↔ φ.Realize s := Iff.rfl
 
 end Cslib.IMP.ArithmeticLanguage

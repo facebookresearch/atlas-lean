@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Languages.IMP.ArithmeticAssertions
+import CSLibExt.Languages.IMP.ArithmeticAssertionBridge
 
 namespace Cslib.IMP.ArithmeticAssertionsTests
 
@@ -77,6 +77,21 @@ example (s) : (BExp.not (.le (.const 1) (.const 0))).eval s = true ↔
     AExp.eval_const, realize_lt, realize_zero, realize_one]
   decide
 
+-- Strict negativity of the free variable is true at an integer store with x = -1,
+-- and false at x = 0. No quantified variable supplies the negative value.
+private def negativeFreeVariable : ArithmeticLanguage.Formula Nat :=
+  (default : ArithmeticLanguage.Relations 2).boundedFormula₂ (Term.var (.inl 0)) 0
+
+example : Holds negativeFreeVariable (fun i => if i = 0 then -1 else 0) := by
+  rw [holds_iff_realize, Formula.Realize, negativeFreeVariable, realize_lt,
+    realize_zero, Term.realize_var, Sum.elim_inl, ite_eq_left rfl]
+  decide
+
+example : ¬ Holds negativeFreeVariable (fun _ => 0) := by
+  rw [holds_iff_realize, Formula.Realize, negativeFreeVariable, realize_lt,
+    realize_zero, Term.realize_var, Sum.elim_inl]
+  exact lt_irrefl _
+
 -- With x = 0, no negative y has x + y = 0. Changing just x to 1 makes y = -1 a witness.
 private def hasNegativeComplement : ArithmeticLanguage.Formula Nat :=
   let x : ArithmeticLanguage.Term (Nat ⊕ Fin 1) := .var (.inl 0)
@@ -84,8 +99,8 @@ private def hasNegativeComplement : ArithmeticLanguage.Formula Nat :=
   (((default : ArithmeticLanguage.Relations 2).boundedFormula₂ y 0) ⊓ (x + y).bdEqual 0).ex
 
 example : ¬ instCoeAssertion.coe hasNegativeComplement (fun _ => 0) := by
-  rw [coe_eq_toAssertion, toAssertion_iff_realize, Formula.Realize, hasNegativeComplement,
-    BoundedFormula.realize_ex]
+  rw [coe_eq_toAssertion, toAssertion_iff_holds, holds_iff_realize, Formula.Realize,
+    hasNegativeComplement, BoundedFormula.realize_ex]
   rintro ⟨y, hy⟩
   simp only [BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual, realize_lt,
     realize_add, realize_zero, Term.realize_var, Sum.elim_inl, Sum.elim_inr, Fin.snoc_last,
@@ -93,8 +108,8 @@ example : ¬ instCoeAssertion.coe hasNegativeComplement (fun _ => 0) := by
   omega
 
 example : instCoeAssertion.coe hasNegativeComplement (Function.update (fun _ => 0) 0 1) := by
-  rw [coe_eq_toAssertion, toAssertion_iff_realize, Formula.Realize, hasNegativeComplement,
-    BoundedFormula.realize_ex]
+  rw [coe_eq_toAssertion, toAssertion_iff_holds, holds_iff_realize, Formula.Realize,
+    hasNegativeComplement, BoundedFormula.realize_ex]
   refine ⟨-1, ?_⟩
   simp only [BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual, realize_lt,
     realize_add, realize_zero, Term.realize_var, Sum.elim_inl, Sum.elim_inr, Fin.snoc_last,
