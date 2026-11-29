@@ -1,6 +1,6 @@
 # Single-cell and bulk expression analysis
 
-Statistical models and estimators for expression data: deconvolution of bulk profiles into cell types, calibration of cell-type enrichment scores, barcode correction, normalization and clustering of single-cell counts, two-part and variational models of single-cell expression, multimodal integration, spatial neighbourhoods, fate mapping on cell graphs and methylation-based age prediction.
+Statistical models and estimators for expression data: deconvolution of bulk profiles into cell types, calibration of cell-type enrichment scores, barcode correction, normalization and clustering of single-cell counts, two-part and variational models of single-cell expression, multimodal integration, spatial neighbourhoods, fate mapping on cell graphs, copy-number inference from single-cell transcriptomes and methylation-based age prediction.
 
 - [Cell-type deconvolution of bulk expression](cell-type-deconvolution-of-bulk-expression/README.md)
 - [Cell-type enrichment calibration and spillover compensation](cell-type-enrichment-calibration-and-spillover-compensation/README.md)
@@ -12,3 +12,4 @@ Statistical models and estimators for expression data: deconvolution of bulk pro
 - [Markov chain cell-fate mapping](markov-chain-cell-fate-mapping/README.md)
 - [Spatial cellular neighbourhoods](spatial-cellular-neighborhoods/README.md)
 - [Epigenetic age predictors](epigenetic-age-predictors/README.md)
+- [Copy-number inference from single-cell transcriptomes](copy-number-inference-from-single-cell-transcriptomes/README.md)
