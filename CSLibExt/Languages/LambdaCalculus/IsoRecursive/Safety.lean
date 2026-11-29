@@ -16,10 +16,10 @@ public import CSLibExt.Languages.TypeSafety
 
 Type safety for the call-by-value lambda calculus with products, sums and iso-recursive types of
 `IsoRecursive`, after Harper, *Practical Foundations for Programming Languages* (2nd ed.,
-Cambridge University Press, 2016), Theorem 20.1: reduction preserves types in every context
-(`preservation`), and with `progress`, every term that a closed well-typed term reduces to is a
-value or takes a step (`safety`). Safety is obtained from the type-safety schema
-`Cslib.Languages.TypeSafety.final_or_step_of_reflTransGen`.
+Cambridge University Press, 2016), Theorem 20.1: reduction preserves types (`preservation`, which
+generalizes part 1 of the theorem from closed terms to every context), and with `progress`, every
+term that a closed well-typed term reduces to is a value or takes a step (`safety`). Safety is
+obtained from the type-safety schema `Cslib.Languages.TypeSafety.final_or_step_of_reflTransGen`.
 
 Since `fold`, `unfold` and `lam` are unannotated, the type of a term is not determined by its
 syntax. The inversion lemmas therefore keep the type of the term as a variable and return an
@@ -27,8 +27,7 @@ equation for it.
 
 ## Main results
 
-- the inversion lemmas `HasType.unit_inv` to `HasType.case_inv`, and canonical forms of values of
-  function, recursive, product and sum types;
+- the inversion lemmas `HasType.unit_inv` to `HasType.case_inv`;
 - `Value.not_step`: values do not step; `Step.deterministic`: reduction is deterministic;
 - `HasType.shift` (weakening), `HasType.substAt` and `HasType.subst` (substitution);
 - `preservation`, `preservation_steps`, `safety` and `not_stuck`.
@@ -123,54 +122,6 @@ end HasType
 /-! ### Values -/
 
 namespace Value
-
-/-- Canonical forms at function type: a value of type `a → b`, in any context, is an
-abstraction. -/
-theorem canonical_arr {Γ : List Ty} {v : Tm} {a b : Ty} (hv : Value v)
-    (h : HasType Γ v (.arr a b)) : ∃ t, v = .lam t := by
-  cases hv with
-  | unit => cases h
-  | lam t => exact ⟨t, rfl⟩
-  | fold _ => cases h
-  | pair _ _ => cases h
-  | inl _ => cases h
-  | inr _ => cases h
-
-/-- Canonical forms at recursive type: a value of type `μX. a`, in any context, is `fold w` for a
-value `w`. -/
-theorem canonical_mu {Γ : List Ty} {v : Tm} {a : Ty} (hv : Value v) (h : HasType Γ v (.mu a)) :
-    ∃ w, v = .fold w ∧ Value w := by
-  cases hv with
-  | unit => cases h
-  | lam _ => cases h
-  | fold hw => exact ⟨_, rfl, hw⟩
-  | pair _ _ => cases h
-  | inl _ => cases h
-  | inr _ => cases h
-
-/-- Canonical forms at product type: a value of type `a × b`, in any context, is a pair of
-values. -/
-theorem canonical_prod {Γ : List Ty} {v : Tm} {a b : Ty} (hv : Value v)
-    (h : HasType Γ v (.prod a b)) : ∃ w₁ w₂, v = .pair w₁ w₂ ∧ Value w₁ ∧ Value w₂ := by
-  cases hv with
-  | unit => cases h
-  | lam _ => cases h
-  | fold _ => cases h
-  | pair h₁ h₂ => exact ⟨_, _, rfl, h₁, h₂⟩
-  | inl _ => cases h
-  | inr _ => cases h
-
-/-- Canonical forms at sum type: a value of type `a + b`, in any context, is `inl w` or `inr w`
-for a value `w`. -/
-theorem canonical_sum {Γ : List Ty} {v : Tm} {a b : Ty} (hv : Value v)
-    (h : HasType Γ v (.sum a b)) : (∃ w, v = .inl w ∧ Value w) ∨ (∃ w, v = .inr w ∧ Value w) := by
-  cases hv with
-  | unit => cases h
-  | lam _ => cases h
-  | fold _ => cases h
-  | pair _ _ => cases h
-  | inl hw => exact Or.inl ⟨_, rfl, hw⟩
-  | inr hw => exact Or.inr ⟨_, rfl, hw⟩
 
 /-- Values do not step: if `t` is a value, there is no `t'` with `Step t t'`. -/
 theorem not_step {t t' : Tm} (hv : Value t) : ¬ Step t t' := by
@@ -352,8 +303,9 @@ theorem HasType.subst {Γ : List Ty} {t u : Tm} {a b : Ty} (ht : HasType (b :: �
 
 /-! ### Safety -/
 
-/-- Preservation (Harper, Theorem 20.1, part 1): if `t` has type `a` in a context `Γ` and `t`
-steps to `t'`, then `t'` has type `a` in `Γ`. -/
+/-- Preservation in every context, generalizing Harper's Theorem 20.1, part 1, which is about
+closed terms: if `t` has type `a` in a context `Γ` and `t` steps to `t'`, then `t'` has type `a`
+in `Γ`. -/
 theorem preservation {Γ : List Ty} {t t' : Tm} {a : Ty} (h : HasType Γ t a) (hs : Step t t') :
     HasType Γ t' a := by
   induction hs generalizing a with
