@@ -39,8 +39,10 @@ variable {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMe
 $x_i(\omega)$ be the exact result of operation occurrence $i$ on its given operands, before the
 result is rounded. The real errors $\delta_i$ are measurable, mutually independent and have mean
 zero; no identical distribution is required. At each outcome the error is
-$(\mathrm{fl}_p(x_i) - x_i) / x_i$, with value zero at $x_i = 0$. Thus exact operations have zero
-error, and pointwise $\mathrm{fl}_p(x_i) = x_i(1 + \delta_i)$ and $|\delta_i| \le 2^{-p}$.
+$(\mathrm{fl}_p(x_i) - x_i) / x_i$, with value zero at $x_i = 0$. Exact operations have zero error
+by the quotient formula. The multiplicative identity $\mathrm{fl}_p(x_i) = x_i(1 + \delta_i)$ and
+the bound $|\delta_i| \le 2^{-p}$ are consequences proved in `isIndependentRoundingModel_iff`,
+not additional clauses of this definition.
 
 Rounding is binary to nearest, ties to even, with unbounded exponent (no underflow or overflow).
 The natural precision $p = 0$ uses the formal extension of `fl`, not a floating-point format.
