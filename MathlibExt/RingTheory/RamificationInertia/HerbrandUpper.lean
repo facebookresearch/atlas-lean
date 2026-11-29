@@ -24,6 +24,7 @@ with separable residue field extension), with `Q` finite, this file proves:
   `φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}`, where `φ_{L/K} = Ideal.herbrandFunction G 𝔪_B`,
   `φ_{K'/K} = Ideal.herbrandFunction Q 𝔪_C` and `φ_{L/K'} = Ideal.herbrandFunction π.ker 𝔪_B`;
 * `IsDiscreteValuationRing.herbrandPsi_eq_comp`: `ψ_{L/K} = ψ_{L/K'} ∘ ψ_{K'/K}`;
+* `IsDiscreteValuationRing.herbrand_transitivity_properties`: both, as one conjunction;
 * `IsDiscreteValuationRing.map_upperRamificationGroup_eq` (Fontaine–Ouyang, Proposition 1.73):
   `π(G^v) = Q^v` for every real `v`, that is `G^v H / H = (G/H)^v`.
 
@@ -188,5 +189,24 @@ theorem map_upperRamificationGroup_eq (π : G →* Q) [IsGaloisGroup π.ker C B]
     map_ramificationGroup_eq_ramificationGroup_herbrandFunction π hπ hsurj hx hy,
     herbrandPsi_eq_comp π hπ hsurj hx hy, Function.comp_apply,
     Ideal.herbrandFunction_herbrandPsi]
+
+/-- **Transitivity of the Herbrand functions** (Fontaine–Ouyang, §1.3.3, p. 28, Proposition 1.72:
+`Φ_{L/K} = Φ_{K'/K} ∘ Φ_{L/K'}` and `Ψ_{L/K} = Ψ_{L/K'} ∘ Ψ_{K'/K}`). For a finite Galois
+extension `L / K` and a Galois subextension `K' / K`, in the setting of
+`herbrandFunction_eq_comp` (`B` and `C` the discrete valuation rings of `L` and `K'`, `G` acting on
+`B`, `π : G →* Q` onto with kernel `Gal(L / K')`), the Herbrand functions satisfy
+`φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}` and their inverses `ψ_{L/K} = ψ_{L/K'} ∘ ψ_{K'/K}`, on all of `ℝ`,
+where `φ_{L/K}`, `φ_{K'/K}`, `φ_{L/K'}` are `Ideal.herbrandFunction` of `G` and `π.ker` at `𝔪_B`
+and of `Q` at `𝔪_C`, and the `ψ` are `Ideal.herbrandPsi`. -/
+theorem herbrand_transitivity_properties (π : G →* Q) [IsGaloisGroup π.ker C B]
+    (hπ : ∀ (s : G) (c : C), algebraMap C B (π s • c) = s • algebraMap C B c)
+    (hsurj : Function.Surjective π)
+    {x : B} {y : C} (hx : Algebra.adjoin A {x} = ⊤) (hy : Algebra.adjoin A {y} = ⊤) :
+    Ideal.herbrandFunction G (maximalIdeal B) =
+        Ideal.herbrandFunction Q (maximalIdeal C) ∘
+          Ideal.herbrandFunction π.ker (maximalIdeal B) ∧
+      Ideal.herbrandPsi G (maximalIdeal B) =
+        Ideal.herbrandPsi π.ker (maximalIdeal B) ∘ Ideal.herbrandPsi Q (maximalIdeal C) :=
+  ⟨herbrandFunction_eq_comp π hπ hsurj hx hy, herbrandPsi_eq_comp π hπ hsurj hx hy⟩
 
 end IsDiscreteValuationRing
