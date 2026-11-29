@@ -18,7 +18,8 @@ import Mathlib.Tactic.Positivity
 /-! Tests for the heteroscedastic Gaussian likelihood of measured binding affinities.
 
 * one example: the term of a measurement, a violated and a satisfied bound of each direction, a
-  mean on the bound, and the convention at a zero variance;
+  mean on the bound, the convention at a zero variance, and a presentation probability `0` or `1`
+  that rules out the observed label;
 * a single upper bound, scored with its whole Gaussian negative log-likelihood: the parameters that
   satisfy the bound minimise the loss;
 * a training set of three examples under an intercept model `μ_θ(x) = θ` with the
@@ -72,7 +73,8 @@ example : affinityTerm 1 4 (.atMost 0) = affinityTerm 1 4 (.exact 0) ∧
     affinityTerm 1 4 (.atLeast 3) = affinityTerm 1 4 (.exact 3) :=
   ⟨affinityTerm_atMost_of_lt 4 (by norm_num), affinityTerm_atLeast_of_lt 4 (by norm_num)⟩
 
-/-- At a zero variance the term takes Lean's conventions `r / 0 = 0` and `log 0 = 0`. -/
+/-- At a zero variance the term takes Lean's conventions `r / 0 = 0` and `log 0 = 0`: it is `0`
+whatever the residual, and no log-likelihood. -/
 example (m a : ℝ) : affinityTerm m 0 (.exact a) = 0 := by
   simp [affinityTerm]
 
@@ -124,6 +126,14 @@ example (b : Bool) (p : ℝ) :
       -((if b then 1 else 0) * log p + (1 - if b then 1 else 0) * log (1 - p)) := by
   cases b <;> simp
 
+/-- Outside `0 < p < 1` the presentation summand is a real expression, not a log loss: a ligand
+predicted with probability `0`, or a non-ligand with probability `1`, adds `-log 0 = 0` to the
+joint loss, where its Bernoulli log loss is `+∞`. -/
+example (b : Bool) :
+    jointLoss (fun (_ : ℝ) (_ : Unit) => (0 : ℝ)) (fun _ _ => 1) (fun _ _ => if b then 0 else 1)
+      id (fun _ => none) (fun _ => some b) 0 = 0 := by
+  cases b <;> simp [jointLoss, affinityLoss]
+
 /-! ### The stationary variance
 
 For the measurement `3` under the mean `1`, the squared residual is `4`. -/
@@ -138,7 +148,7 @@ example : deriv (fun s : ℝ => affinityTerm 1 s.toNNReal (.exact 3)) 1 ≠ 0 :=
   norm_num
 
 /-- The variance `4` minimises the term over the positive variances, here against the variance
-`1`, whose term is `2`. -/
+`1`, whose term is `2 + log (2π) / 2`. -/
 example : affinityTerm 1 4 (.exact 3) ≤ affinityTerm 1 1 (.exact 3) := by
   have h := isMinOn_affinityTerm_exact_var 1 (a := 3) (by norm_num)
   have h4 : ((3 - 1 : ℝ) ^ 2).toNNReal = 4 := by
