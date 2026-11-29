@@ -19,7 +19,7 @@ Here $\theta_i \colon G_i/G_{i+1} \hookrightarrow U_L^i/U_L^{i+1}$ are the embed
 ## Proof depends on
 
 - [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for the injections $\theta_i$
-- [Quotients of the unit filtration of a discretely valued field](quotients-of-the-unit-filtration.md), for $U_L/U_L^1 \cong k_L^\times$, whose finite subgroups are cyclic of order prime to $p$ as $k_L$ is a field of characteristic $p$, and $U_L^i/U_L^{i+1} \cong (k_L, +)$ for $i \ge 1$, a group of exponent $p$
+- [Quotients of the unit filtration of a local field](quotients-of-the-unit-filtration.md), for $U_L/U_L^1 \cong k_L^\times$, whose finite subgroups are cyclic of order prime to $p$ as $k_L$ is a field of characteristic $p$, and $U_L^i/U_L^{i+1} \cong (k_L, +)$ for $i \ge 1$, a group of exponent $p$
 
 ## Sources
 
