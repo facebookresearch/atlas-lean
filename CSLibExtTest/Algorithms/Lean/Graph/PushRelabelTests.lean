@@ -195,6 +195,21 @@ example : ¬ IsLegalMove oppositeCap 0 2 oppositeFlow high
   rw [isLegalMove_push_iff, isPreflow_iff, isValidLabeling_iff, isActive_iff]
   decide
 
+-- At 1, the excess is 2 - 1 = 1 and the residual capacity to 2 is 4 - 1 + 2 = 5.
+-- A nonsaturating push of 1 cancels only part of the reverse flow, leaving (1, 1).
+-- The pair (0, 0) has the same net flow but is not the prescribed arc-by-arc update.
+private def partialCancelCap : Fin 3 → Fin 3 → ℕ := ![![0, 0, 4], ![0, 0, 4], ![0, 2, 0]]
+private def partialCancelFlow (forward reverse : ℤ) : Fin 3 → Fin 3 → ℤ :=
+  ![![0, 0, 4], ![0, 0, forward], ![0, reverse, 0]]
+
+example :
+    IsLegalMove partialCancelCap 0 2 (partialCancelFlow 1 2) high
+      (.push 1 2 1 false (partialCancelFlow 1 1)) ∧
+    ¬ IsLegalMove partialCancelCap 0 2 (partialCancelFlow 1 2) high
+      (.push 1 2 1 false (partialCancelFlow 0 0)) := by
+  simp only [isLegalMove_push_iff, isPreflow_iff, isValidLabeling_iff, isActive_iff]
+  decide
+
 -- Client: use the named starting-state fields and read just the amount and saturation.
 example {d : ℤ} {b : Bool} {g : Fin 3 → Fin 3 → ℤ}
     (step : IsLegalMove oppositeCap 0 2 oppositeFlow high (.push 1 2 d b g)) :
