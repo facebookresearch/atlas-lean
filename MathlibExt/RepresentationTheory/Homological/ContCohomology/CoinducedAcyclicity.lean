@@ -33,8 +33,6 @@ are independent, and X need not have discrete topology.
 noncomputable section
 
 set_option autoImplicit false
-set_option backward.privateInPublic true
-set_option backward.privateInPublic.warn false
 
 open CategoryTheory CategoryTheory.Limits ContRepresentation
 
@@ -47,29 +45,28 @@ variable [Ring k] [TopologicalSpace k]
 variable [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable [LocallyCompactSpace G]
 
-private def coindOneEval
-    (X : TopRep.{max v w, u, v} k G) :
-    C(G, X) →L[k] X :=
-  ContinuousMap.evalCLM k 1
-
 omit [LocallyCompactSpace G] in
-private theorem coindOneEval_comp_iota
+/-- Evaluation at the group identity is a left inverse to the native coinduction unit. -/
+theorem coindOneEval_comp_iota
     (X : TopRep.{max v w, u, v} k G) :
-    (coindOneEval X).comp X.ρ.coind₁ι.toContinuousLinearMap =
+    (ContinuousMap.evalCLM k (1 : G)).comp X.ρ.coind₁ι.toContinuousLinearMap =
       ContinuousLinearMap.id k X := by
   ext x
   rfl
 
 omit [LocallyCompactSpace G] in
-private theorem coindOneIota_injective
+/-- The native coinduction unit is injective, detected by evaluation at the identity. -/
+theorem coindOneIota_injective
     (X : TopRep.{max v w, u, v} k G) :
     Function.Injective X.ρ.coind₁ι :=
   fun x y hxy => by
-    have h := congrArg (fun F => coindOneEval X F) hxy
+    have h := congrArg (fun F => ContinuousMap.evalCLM k (1 : G) F) hxy
     change x = y at h
     exact h
 
-private def coindOneDiagonal
+/-- Diagonal evaluation of a twice coinduced continuous coefficient, sending F to x ↦ F(x)(x).
+This is an intertwiner for the compact-open diagonal action. -/
+def coindOneDiagonal
     (X : TopRep.{max v w, u, v} k G) :
     X.coind₁.coind₁ ⟶ X.coind₁ :=
   TopRep.ofHom
@@ -97,14 +94,16 @@ private def coindOneDiagonal
         ext F x
         rfl }
 
-@[simp]
-private theorem coindOneDiagonal_apply
+/-- The diagonal evaluation intertwiner has coordinate F(x)(x). -/
+theorem coindOneDiagonal_apply
     (X : TopRep.{max v w, u, v} k G)
     (F : C(G, C(G, X))) (x : G) :
     (coindOneDiagonal X).hom F x = F x x :=
   rfl
 
-private def coindOneDiagonalIter
+/-- Iterated diagonal evaluation in the homogeneous coinduced resolution, lowered by one degree
+through the native coinduction functor. -/
+def coindOneDiagonalIter
     (X : TopRep.{max v w, u, v} k G) :
     (n : ℕ) →
       TopRep.resolutionX X.coind₁ (n + 1) ⟶
@@ -113,21 +112,25 @@ private def coindOneDiagonalIter
   | n + 1 => (TopRep.coind₁Functor k G).map
       (coindOneDiagonalIter X n)
 
-private theorem coindOneDiagonalIter_succ
+/-- The next iterated diagonal evaluation is obtained by applying the native coinduction functor. -/
+theorem coindOneDiagonalIter_succ
     (X : TopRep.{max v w, u, v} k G) (n : ℕ) :
     coindOneDiagonalIter X (n + 1) =
       (TopRep.coind₁Functor k G).map
         (coindOneDiagonalIter X n) :=
   rfl
 
+/-- The coinduction unit followed by diagonal evaluation is the identity on the coinduced
+coefficient. -/
 @[reassoc (attr := simp)]
-private theorem coindOneIota_comp_diagonal
+theorem coindOneIota_comp_diagonal
     (X : TopRep.{max v w, u, v} k G) :
     TopRep.ofHom X.ρ.coind₁.coind₁ι ≫ coindOneDiagonal X = 𝟙 X.coind₁ := by
   ext F x
   rfl
 
-private theorem coindOneDiagonalIter_d_sub_zero
+/-- The degree-zero diagonal evaluation contracts the first positive resolution degree. -/
+theorem coindOneDiagonalIter_d_sub_zero
     (X : TopRep.{max v w, u, v} k G) :
     coindOneDiagonalIter X 0 ≫ TopRep.d X.coind₁ 0 -
         TopRep.d X.coind₁ 1 ≫ coindOneDiagonalIter X 1 =
@@ -137,11 +140,9 @@ private theorem coindOneDiagonalIter_d_sub_zero
   change F y y - (F y y - F x y) = F x y
   abel
 
-private theorem sub_sub_same {A : Type*} [AddCommGroup A]
-    (a b d : A) : a - b - (a - d) = d - b := by
-  abel
-
-private theorem coindOneDiagonalIter_d_sub
+/-- The iterated diagonal evaluations satisfy the signed contraction identity, with scalar (-1)^n
+in degree n. -/
+theorem coindOneDiagonalIter_d_sub
     (X : TopRep.{max v w, u, v} k G) (n : ℕ) :
     coindOneDiagonalIter X n ≫ TopRep.d X.coind₁ n -
         TopRep.d X.coind₁ (n + 1) ≫ coindOneDiagonalIter X (n + 1) =
@@ -185,7 +186,15 @@ private theorem coindOneDiagonalIter_d_sub
             C.map (coindOneDiagonalIter X n)) := by
         exact (C.map_comp _ _).symm
       rw [hcomp₁, hcomp₂]
-      rw [sub_sub_same]
+      have hsub {A : Type*} [AddCommGroup A] (a b d : A) :
+          a - b - (a - d) = d - b := by abel
+      refine (hsub
+        (TopRep.ofHom (TopRep.resolutionX X.coind₁ n).ρ.coind₁.coind₁.coind₁ι ≫
+          TopRep.ofHom (ContRepresentation.coind₁Map
+            (TopRep.ofHom (ContRepresentation.coind₁Map
+              (coindOneDiagonalIter X n).hom)).hom))
+        (C.map (coindOneDiagonalIter X n ≫ TopRep.d X.coind₁ n))
+        (C.map (TopRep.d X.coind₁ (n + 1) ≫ C.map (coindOneDiagonalIter X n)))).trans ?_
       rw [← C.map_sub]
       have ih' :
           TopRep.d X.coind₁ (n + 1) ≫
@@ -199,7 +208,9 @@ private theorem coindOneDiagonalIter_d_sub
       simp [pow_succ]
       rfl
 
-private theorem continuousCohomology_eq_zero_coind_succ
+/-- Every positive continuous cohomology class of a compact-open coinduced coefficient is zero,
+using the explicit signed contraction. -/
+theorem continuousCohomology_eq_zero_coind_succ
     (X : TopRep.{max v w, u, v} k G) (n : ℕ)
     (x : continuousCohomology (n + 1) X.coind₁) : x = 0 := by
   let K := TopRep.homogeneousCochains X.coind₁
@@ -257,6 +268,7 @@ Write Coind(X) = C(G,X) with compact-open topology and diagonal action
 If G is locally compact, then for every n ∈ ℕ the topological
 continuous cohomology module Hⁿ⁺¹_cts(G,Coind(X)) is a zero object.
 The coinduction and cohomology use this same group G. -/
+@[simp]
 theorem isZero_coind₁_succ
     (X : TopRep.{max v w, u, v} k G) (n : ℕ) :
     Limits.IsZero (continuousCohomology (n + 1) X.coind₁) := by
