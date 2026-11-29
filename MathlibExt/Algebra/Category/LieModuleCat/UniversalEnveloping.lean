@@ -193,7 +193,7 @@ theorem representation_map {M N : LieModuleCat.{w} R L} (f : M ⟶ N) (a : U) (m
   change f' (representation R L M a m) = representation R L N a (f' m)
   have h : ∀ a : U, ∀ m : M,
       f' (representation R L M a m) = representation R L N a (f' m) :=
-    fun a => UniversalEnvelopingAlgebra.induction R L (P := fun a => ∀ m : M,
+    fun a => UniversalEnvelopingAlgebra.induction R L (C := fun a => ∀ m : M,
       f' (representation R L M a m) = representation R L N a (f' m))
       (by
         intro r m
