@@ -38,11 +38,12 @@ the samples that inherit from `a` at `ℓ`, so it raises the alternate-allele fr
 by `F_X(a, ℓ)` (`alleleFreq_eq_sum`). Under the infinite-sites model every mutation falls at a
 site of its own, so the product in
 `f4(X, Y; U, V) = (1/G) ∑_ℓ (p_X(ℓ) - p_Y(ℓ)) (p_U(ℓ) - p_V(ℓ))` only collects pairs of
-contributions from the same mutation: `f4` is Patterson's `f4` (`FStatistics.f4`) of the
-frequencies `F` against the mutation measure scaled by `1/G`, that is
-`(1/G) ∑` over the mutations of `(F_X - F_Y) (F_U - F_V)` (`infiniteSitesF4`,
-`infiniteSitesF4_eq_sum`). When at most one mutation falls at each site, this is literally the
-per-site formula (`infiniteSitesF4_eq_sum_alleleFreq`).
+contributions from the same mutation: `f4` is Patterson's `f4`
+(`MathlibExt.Biology.PopulationGenetics.FStatistics.f4`) of the frequencies `F` against the
+mutation measure scaled by `1/G`, that is `(1/G) ∑` over the mutations of
+`(F_X - F_Y) (F_U - F_V)` (`infiniteSitesF4`, `infiniteSitesF4_eq_sum`). When at most one
+mutation falls at each site, this is literally the per-site formula
+(`infiniteSitesF4_eq_sum_alleleFreq`).
 
 ## Main results
 
@@ -81,7 +82,7 @@ open scoped NNReal
 
 noncomputable section
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
+namespace Domains.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
 
 variable {S A L : Type*}
 
@@ -330,7 +331,8 @@ against the mutation measure scaled by `1/G`, that is `(1/G) ∑` over the mutat
 `(F_X - F_Y) (F_U - F_V)` (`infiniteSitesF4_eq_sum`). When at most one mutation falls at each
 site this is literally the per-site formula (`infiniteSitesF4_eq_sum_alleleFreq`). -/
 def infiniteSitesF4 (n : A × L → ℕ) (X Y U V : Finset S) : ℝ :=
-  FStatistics.f4 ((Fintype.card L : ℝ≥0)⁻¹ • mutationMeasure n)
+  MathlibExt.Biology.PopulationGenetics.FStatistics.f4
+    ((Fintype.card L : ℝ≥0)⁻¹ • mutationMeasure n)
     (fun Z i => inheritedFraction inh Z i.1 i.2) X Y U V
 
 variable {inh}
@@ -341,7 +343,8 @@ theorem infiniteSitesF4_eq_integral (n : A × L → ℕ) (X Y U V : Finset S) :
       ∫ z, (inheritedFraction inh X z.1 z.2 - inheritedFraction inh Y z.1 z.2) *
         (inheritedFraction inh U z.1 z.2 - inheritedFraction inh V z.1 z.2)
         ∂mutationMeasure n := by
-  rw [infiniteSitesF4, FStatistics.f4, integral_smul_nnreal_measure, NNReal.smul_def]
+  rw [infiniteSitesF4, MathlibExt.Biology.PopulationGenetics.FStatistics.f4,
+    integral_smul_nnreal_measure, NNReal.smul_def]
   simp
 
 /-- Under infinite sites, `f4 = (1/G) ∑_ℓ ∑_a n(a, ℓ) (F_X - F_Y)(a, ℓ) (F_U - F_V)(a, ℓ)`: each
@@ -526,4 +529,4 @@ theorem integral_infiniteSitesF4_eq_zero
 
 end Statistic
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
+end Domains.Biology.PopulationGenetics.Coalescent.GenealogicalFStatistics
