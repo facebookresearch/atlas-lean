@@ -518,9 +518,9 @@ private theorem eval_head_mem (P : Program) (hP : P.Safe) (I : Finset Fact) (A :
 /-- **Consequences stay in the bounded construction.** Let `P` be a safe program, `I` a finite
 set of facts and `A` a list of domain elements containing every entry of every tuple of `I`
 and every constant of every rule of `P`. Then the immediate consequences of `P` on the
-bounded construction `↑I ∪ ↑(P.possibleIDB A)` lie in the bounded construction. The bounded
-construction is the `B(P, I)` of Abiteboul, Hull and Vianu, *Foundations of Databases*,
-when `A` lists `adom(P, I)` and `I` is over non-head relations. -/
+bounded construction `↑I ∪ ↑(P.possibleIDB A)` lie in the bounded construction. For a
+well-formed Datalog program `P` and an instance `I` over its extensional schema, this is
+the `B(P, I)` of Abiteboul, Hull and Vianu when `A` lists `adom(P, I)`. -/
 theorem Program.conseq_union_possibleIDB_subset (P : Program) (hP : P.Safe) (I : Finset Fact)
     (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
     (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) :
