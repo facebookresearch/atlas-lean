@@ -12,6 +12,7 @@ public import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRingGalois
 public import MathlibExt.RingTheory.Perfectoid.LogTeichmullerMultiple
 public import MathlibExt.RingTheory.WittVector.Frobenius
 public import MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller
+import MathlibExt.NumberTheory.Padics.Factorial
 
 /-!
 # The Frobenius of Fontaine's crystalline period ring `A_cris`
@@ -116,10 +117,10 @@ theorem frobeniusLocalization_injective : Function.Injective (frobeniusLocalizat
 
 /-- For a prime `p` and `n : ℕ`, there is `e ∈ W(𝓞_ℂ_[p]♭)` with `n! e = p ^ n`. (The proof takes
 the image under `padicIntToAinf` of the element of `ℤ_[p]` given by
-`PadicComplexInt.exists_mul_factorial_eq_pow`, which states `pⁿ/n! ∈ ℤ_[p]`.) -/
+`PadicInt.exists_mul_factorial_eq_pow`, which states `pⁿ/n! ∈ ℤ_[p]`.) -/
 theorem exists_factorial_mul_eq_pow (n : ℕ) :
     ∃ e : 𝔸, ((n.factorial : ℕ) : 𝔸) * e = (p : 𝔸) ^ n := by
-  obtain ⟨e, he⟩ := exists_mul_factorial_eq_pow p n
+  obtain ⟨e, he⟩ := PadicInt.exists_mul_factorial_eq_pow p n
   have he' : e * (n.factorial : ℤ_[p]) = (p : ℤ_[p]) ^ n := Subtype.ext (by exact_mod_cast he)
   have h := congrArg (padicIntToAinf p) he'
   rw [map_mul, map_pow, map_natCast, map_natCast] at h

@@ -92,12 +92,7 @@ example : logTeichmuller p (untilt_epsilon p) ∈ aCris p := logTeichmuller_mem_
 
 example {y : 𝔹⁺} (hy : y ∈ aCris p) : y ∈ aMax p := aCris_le_aMax p hy
 
--- `p^k ∣ (p k)!`, `pⁿ/n! ∈ ℤ_[p]`, and `[ε] - 1 = c ξ` for some `c`.
-example (k : ℕ) : p ^ k ∣ (p * k).factorial := pow_dvd_factorial_mul p k
-
-example (n : ℕ) : ∃ e : ℤ_[p], (e : ℚ_[p]) * (n.factorial : ℚ_[p]) = (p : ℚ_[p]) ^ n :=
-  exists_mul_factorial_eq_pow p n
-
+-- `[ε] - 1 = c ξ` for some `c`.
 example : ∃ c : 𝔸, c * xi p = teichmuller p (epsilon p) - 1 :=
   exists_mul_xi_eq p (untilt_epsilon p)
 
