@@ -215,7 +215,7 @@ private lemma complementaryRegular (j : ℕ) (hj : j ≤ 1) (hne : j ≠ 0) :
   intro x y h
   change ℤ at x y
   change (2 : ℤ) * x = (2 : ℤ) * y at h
-  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) h
+  exact mul_left_cancel₀ (M₀ := ℤ) (by decide : (2 : ℤ) ≠ 0) h
 
 private lemma distinguishedZero : inclusion 0 ≫ d = 0 := by
   apply ModuleCat.hom_ext
