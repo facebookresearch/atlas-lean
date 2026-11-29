@@ -72,4 +72,10 @@ example : (jacobianAtDiseaseFree { params with n := 2 }).IsHurwitz := by
   all_goals norm_num [params, Rc, directExposureCoefficient, environmentalExposureCoefficient,
     S₀, V₀, demographicDenominator]
 
+-- At exponent zero the algebraic candidate is not an equilibrium: its exposed rate is nonzero.
+example :
+    vectorField { params with n := 0 } (diseaseFreeState { params with n := 0 }) (.inl 0) =
+      (5 : ℝ) / 2 := by
+  norm_num [params, vectorField, diseaseFreeState, hill, S₀, V₀, demographicDenominator]
+
 end DomainsTest.Biology.Epidemiology.SVEIRFomite
