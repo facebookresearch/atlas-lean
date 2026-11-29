@@ -17,15 +17,18 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 /-!
 # The Bessel series behind the major arc
 
-The major arc of the circle method for `F(q)^r` produces the integral
+After extracting the `(2π)^{−r/2}` factor from the eta prefactor, the major arc of the circle
+method for `F(q)^r` produces the **normalized** integral
 `(2π)⁻¹ ∫ τ^{r/2} e^{A/τ + mτ} dθ` (`τ = y + iθ`, `A = rπ²/6`, `m = n − r/24`). Its main term is
 the series
 
   `S(s, m) = ∑_k A^k m^{s+k−1} / (k! Γ(s+k)) = m^{s−1} bT(s, Am)`   at `s = −r/2`,
 
 where `bT s w = ∑_k w^k / (k! Γ(s+k))` (Mathlib's `Γ` vanishes at the poles, so `1/Γ` is the entire
-reciprocal gamma there); `MajorArcIntegral` bounds the difference between the finite-arc integral
-and `S(s, m)`. This file proves, with no integral over an unbounded line:
+reciprocal gamma there); `MajorArcIntegral` bounds the difference between the finite-arc normalized
+integral and `S(s, m)`, while `Assembly` restores the extracted `(2π)^{−r/2}` factor so that the
+coefficient's leading contribution is `(2π)^{−r/2} · S(−r/2, m)`. This file proves, with no
+integral over an unbounded line:
 
 * `bT_rec`: `bT s w = s · bT (s+1) w + w · bT (s+2) w` for every real `s` (the three-term
   recurrence that `MajorArcIntegral` matches against the finite-arc integral by one integration by
