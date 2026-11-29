@@ -1,6 +1,5 @@
 # Renyi differential privacy
 
-- [Support iff absolutely Continuous](support-iff-absolutely-continuous.md)
 - [Moment bridge](renyi-moment-to-measure-of-support.md)
 - [Moment bridge, at every order](coe-renyi-moment-to-measure.md)
 - [Divergence bridge](renyi-div-to-measure.md)
