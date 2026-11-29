@@ -16,26 +16,29 @@ Composita of three finite unramified extensions, and of a finite unramified exte
 itself.
 -/
 
-open IsLocalRing IntermediateField
+open IntermediateField
 
 variable {A K Ω : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   [Field K] [Field Ω] [Algebra A K] [IsFractionRing A K]
   [Algebra K Ω] [Algebra A Ω] [IsScalarTower A K Ω]
 
 /-- Three finite unramified extensions have a finite unramified compositum. -/
-example (hD : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
-      IsDiscreteValuationRing (integralClosure A E))
-    (hF : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
-      Module.Finite A (integralClosure A E))
-    {E₁ E₂ E₃ : IntermediateField K Ω} (h₁ : IsFiniteUnramified A E₁)
+example {E₁ E₂ E₃ : IntermediateField K Ω} [IsDiscreteValuationRing (integralClosure A E₂)]
+    [Module.Finite A (integralClosure A E₂)] [IsDiscreteValuationRing (integralClosure A E₃)]
+    [Module.Finite A (integralClosure A E₃)] (h₁ : IsFiniteUnramified A E₁)
     (h₂ : IsFiniteUnramified A E₂) (h₃ : IsFiniteUnramified A E₃) :
     IsFiniteUnramified A (E₁ ⊔ E₂ ⊔ E₃) :=
-  (h₁.sup hD hF h₂).sup hD hF h₃
+  (h₁.sup h₂).sup h₃
 
-/-- The compositum of a finite unramified extension with itself is the extension. -/
+/-- The compositum of a finite unramified extension with itself is finite unramified, when the
+integral closure of `A` in every finite intermediate field is a discrete valuation ring and a
+finite `A`-module. -/
 example (hD : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
       IsDiscreteValuationRing (integralClosure A E))
     (hF : ∀ (E : IntermediateField K Ω) [FiniteDimensional K E],
       Module.Finite A (integralClosure A E))
-    {E : IntermediateField K Ω} (h : IsFiniteUnramified A E) : IsFiniteUnramified A (E ⊔ E) :=
-  h.sup hD hF h
+    {E : IntermediateField K Ω} (h : IsFiniteUnramified A E) : IsFiniteUnramified A (E ⊔ E) := by
+  have := h.1
+  have := hD E
+  have := hF E
+  exact h.sup h
