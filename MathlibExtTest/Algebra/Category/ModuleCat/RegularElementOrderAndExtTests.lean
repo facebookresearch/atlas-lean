@@ -11,8 +11,10 @@ module
 import MathlibExt.Algebra.Category.ModuleCat.RegularElementExt
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Matrix.Basis
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 meta import Lean.Elab.Tactic.Omega
 
 /-!
@@ -42,24 +44,33 @@ namespace MatrixOrder
 
 private abbrev R := Matrix (Fin 2) (Fin 2) ℤ
 private def a : R := Matrix.diagonal (fun i => if i = 0 then 2 else 1)
-private def b : R := Matrix.stdBasisMatrix 0 1 (1 : ℤ)
+private def b : R := Matrix.single 0 1 (1 : ℤ)
 private abbrev U := rightRegular.{0, 0} R
 private def point : U := ULift.up (MulOpposite.op b)
 
 private theorem regular : IsLeftRegular a := by
   intro x y h
   ext i j
-  have hv := congrArg (fun m : R => m i j) h
-  fin_cases i <;> fin_cases j <;>
-    simp [a, Matrix.mul_apply, Fin.sum_univ_two] at hv <;> omega
+  have hx : (a * x) i j = (if i = 0 then 2 else 1) * x i j :=
+    Matrix.diagonal_mul (fun i => if i = 0 then 2 else 1) x i j
+  have hy : (a * y) i j = (if i = 0 then 2 else 1) * y i j :=
+    Matrix.diagonal_mul (fun i => if i = 0 then 2 else 1) y i j
+  have hv := hx.symm.trans ((congrArg (fun m : R => m i j) h).trans hy)
+  by_cases hi : i = 0
+  · rw [if_pos hi] at hv
+    exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) hv
+  · rw [if_neg hi] at hv
+    exact (one_mul (x i j)).symm.trans (hv.trans (one_mul (y i j)))
 
 private lemma left_coordinate :
     (((leftMultiplication.{0, 0} R a).hom point).down.unop) 0 1 = 2 :=
   (congrArg (fun m : R => m 0 1) (leftMultiplication_unop_apply.{0, 0} R a point)).trans
-    (by decide)
+    (by norm_num [a, b, point, Matrix.mul_apply, Fin.sum_univ_two])
 
 private lemma right_coordinate :
-    ((coefficientRightAction R a U point).down.unop) 0 1 = 1 := by decide
+    ((coefficientRightAction R a U point).down.unop) 0 1 = 1 := by
+  change (b * a) 0 1 = 1
+  norm_num [a, b, Matrix.mul_apply, Fin.sum_univ_two]
 
 private abbrev finite := finiteResolution.{0, 0} R a regular
 private abbrev projective := projectiveResolution.{0, 0} R a regular
@@ -67,8 +78,10 @@ private abbrev projective := projectiveResolution.{0, 0} R a regular
 example : a * b ≠ b * a := by
   intro h
   have hv := congrArg (fun m : R => m 0 1) h
-  have hl : (a * b) 0 1 = (2 : ℤ) := by decide
-  have hr : (b * a) 0 1 = (1 : ℤ) := by decide
+  have hl : (a * b) 0 1 = (2 : ℤ) := by
+    norm_num [a, b, Matrix.mul_apply, Fin.sum_univ_two]
+  have hr : (b * a) 0 1 = (1 : ℤ) := by
+    norm_num [a, b, Matrix.mul_apply, Fin.sum_univ_two]
   exact (by decide : (2 : ℤ) ≠ 1) (hl.symm.trans (hv.trans hr))
 
 example :
@@ -156,13 +169,15 @@ private def comparison₁ := quotientExtOneIsoAt.{0, 0, 1} ℤ 2 regular_two M�
 private lemma detected₀ : detector₀.hom (comparison₀.hom.hom class₀) = 1 := by
   have h := quotientExtOneIso_class.{0, 0} ℤ M₀ 2 regular_two one₀
   have hp := ConcreteCategory.congr_hom
-    (cokernel.π_desc (AddCommGrpCat.ofHom reduce₀) annihilates₀) one₀
+    (cokernel.π_desc (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M₀))
+      (AddCommGrpCat.ofHom reduce₀) annihilates₀) one₀
   exact (congrArg detector₀.hom h).trans hp
 
 private lemma detected₁ : detector₁.hom (comparison₁.hom.hom class₁) = ULift.up (1 : ZMod 2) := by
   have h := quotientExtOneIso_class.{0, 1} ℤ M₁ 2 regular_two one₁
   have hp := ConcreteCategory.congr_hom
-    (cokernel.π_desc (AddCommGrpCat.ofHom reduce₁) annihilates₁) one₁
+    (cokernel.π_desc (AddCommGrpCat.ofHom (coefficientRightAction ℤ 2 M₁))
+      (AddCommGrpCat.ofHom reduce₁) annihilates₁) one₁
   exact (congrArg detector₁.hom h).trans hp
 
 example : detector₀.hom (comparison₀.hom.hom class₀) = (1 : ZMod 2) := detected₀
@@ -208,7 +223,7 @@ private def rawZeroRetraction : quotient.{0, 0} ℤ 0 ⟶ M₀ :=
 example : (cokernel.π (leftMultiplication.{0, 0} ℤ 0)).hom one₀ ≠ 0 := by
   intro h
   have hp := ConcreteCategory.congr_hom
-    (cokernel.π_desc (𝟙 M₀) rawZeroCondition) one₀
+    (cokernel.π_desc (leftMultiplication.{0, 0} ℤ 0) (𝟙 M₀) rawZeroCondition) one₀
   have hz := (congrArg rawZeroRetraction.hom h).trans rawZeroRetraction.hom.map_zero
   have he : one₀ = 0 := hp.symm.trans hz
   exact (by decide : (1 : ℤ) ≠ 0) (congrArg (fun m : M₀ => m.down.unop) he)
