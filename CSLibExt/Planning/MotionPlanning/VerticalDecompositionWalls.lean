@@ -761,7 +761,7 @@ theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
     have hcon : s.y₁ ≤ s.y₁ - δ / 2 := hle
     linarith [hδ]
 
-/-- The upward extension stops at the first boundary point. -/
+/-- The top endpoint of an up-extension lies on the boundary. -/
 theorem IsUpExt.top_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
     (h : IsUpExt W v s) : (!₂[v 0, s.y₂] : plane) ∈ boundary W := by
   obtain ⟨hsx, hsy1, hssub, hstop⟩ := h
@@ -938,7 +938,7 @@ noncomputable def vertexWalls (W : Workspace) (v : plane) : List VSeg :=
   (if h : UpFree W v then [upExt W v h] else []) ++
     (if h : DownFree W v then [downExt W v h] else [])
 
-/-- All walls, vertex by vertex (outer vertices first). -/
+/-- All walls, vertex by vertex in `allVertices` order. -/
 noncomputable def wallList (W : Workspace) : List VSeg :=
   W.allVertices.flatMap (vertexWalls W)
 
