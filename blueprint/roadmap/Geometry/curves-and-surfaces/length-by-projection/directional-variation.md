@@ -13,6 +13,11 @@ A shadow that moves out and back along the same segment travels twice its span. 
 ## Depends on
 
 - [Variation of a metric-valued map on an ordered set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
+- [Normalised surface area on the unit sphere](../../discrete-geometry/part-04/spherical-cap-discrepancy/normalized-area.md)
+
+## Proof depends on
+
+- [Monotone convergence for nonnegative integrals](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
 
 ## Sources
 
