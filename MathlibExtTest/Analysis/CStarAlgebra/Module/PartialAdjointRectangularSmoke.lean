@@ -221,7 +221,7 @@ private def zeroOnDense (D : Submodule ℂ (ScalarRight H))
   map_right_smul := by
     intro x c
     change (0 : ScalarRight H) = (0 : ScalarRight H) <• c
-    exact (CStarModule.zero_right_smul c).symm
+    rw [scalar_right_action, smul_zero]
 
 private theorem zeroOnDense_witness (D : Submodule ℂ (ScalarRight H))
     (hD : Dense (D : Set (ScalarRight H))) (y : ScalarRight H) :
