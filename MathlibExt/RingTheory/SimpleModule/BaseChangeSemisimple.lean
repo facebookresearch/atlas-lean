@@ -27,7 +27,8 @@ dimension over `k`, the extension of scalars `K ⊗[k] V` is a semisimple `K ⊗
 * `IsSemisimpleModule.baseChange`: the semisimplicity.
 
 The proof is the trace argument of Wiese's proof of the semisimplicity of `K ⊗[k] B` for a
-semisimple algebra `B`, applied to the radical of the module.
+finite-dimensional semisimple algebra `B` and a finite separable extension, which he reduces to a
+Galois one; here it is applied to the radical of the module, for a finite Galois extension.
 
 ## References
 
@@ -50,6 +51,7 @@ variable {k K A V : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k
 noncomputable def galoisRingEquiv (σ : K ≃ₐ[k] K) : K ⊗[k] A ≃+* K ⊗[k] A :=
   (Algebra.TensorProduct.congr σ (AlgEquiv.refl : A ≃ₐ[k] A)).toRingEquiv
 
+@[simp]
 theorem galoisRingEquiv_tmul (σ : K ≃ₐ[k] K) (c : K) (a : A) :
     galoisRingEquiv (A := A) σ (c ⊗ₜ a) = σ c ⊗ₜ a :=
   rfl
@@ -71,6 +73,9 @@ noncomputable def galoisSemilinear (σ : K ≃ₐ[k] K) :
         change σ (c * c') ⊗ₜ[k] (a • v) = (σ c ⊗ₜ[k] a) • (σ c' ⊗ₜ[k] v)
         rw [tmul_smul_tmul, map_mul]
 
+-- Not a `simp` lemma: `simp` first rewrites the index `(galoisRingEquiv σ).toRingHom` of the map's
+-- type to a coercion (`RingEquiv.toRingHom_eq_coe`), after which this statement no longer matches;
+-- use it with `rw` or `simp only`.
 theorem galoisSemilinear_tmul (σ : K ≃ₐ[k] K) (c : K) (v : V) :
     galoisSemilinear (A := A) σ (c ⊗ₜ v) = σ c ⊗ₜ v :=
   rfl
@@ -147,8 +152,10 @@ Galois extension, `A` a `k`-algebra and `V` a semisimple `A`-module of finite di
 Then `K ⊗[k] V` is a semisimple `K ⊗[k] A`-module.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
-version of 13 February 2012, Proposition 2.2.3 and its proof, p. 27, with the trace argument
-applied to the radical of the module. -/
+version of 13 February 2012, Proposition 2.2.3 and its proof, p. 27, which states it for a
+finite-dimensional semisimple algebra and a finite separable extension, reduced there to a Galois
+one; here the trace argument is applied to the radical of the module, for a finite Galois
+extension. -/
 theorem IsSemisimpleModule.baseChange (k K : Type*) {A V : Type*} [Field k] [Field K]
     [Algebra k K] [FiniteDimensional k K] [IsGalois k K] [Ring A] [Algebra k A] [AddCommGroup V]
     [Module A V] [Module k V] [IsScalarTower k A V] [FiniteDimensional k V]
