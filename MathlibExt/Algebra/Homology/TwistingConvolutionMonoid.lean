@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.TwistingConvolutionLaws
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 public import MathlibExt.Algebra.Homology.TensorUnitor
 
 /-!
@@ -953,7 +954,7 @@ theorem conv_one_left {n : ℤ} (f : HomComplex.Cochain C A n) :
   have hOneV : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 0 (add_zero 0) =
       (MonObj.one (X := A)).f 0 :=
     HomComplex.Cochain.ofHom_v _ _
-  have hIotaOne := HomologicalComplex.ιTensorObj_tensorHom
+  have hIotaOne := HomologicalComplex.ι_tensorHom
     (MonObj.one (X := A)) (𝟙 A) 0 (r + n) s (by omega)
   have hIdA : ((𝟙 A : A ⟶ A).f (r + n)) = 𝟙 (A.X (r + n)) := rfl
   have hLamBridge : (λ_ A).hom.f s = (HomologicalComplex.leftUnitor A).hom.f s := rfl
@@ -1207,7 +1208,7 @@ theorem conv_one_right {n : ℤ} (f : HomComplex.Cochain C A n) :
   have hOneV : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 0 (add_zero 0) =
       (MonObj.one (X := A)).f 0 :=
     HomComplex.Cochain.ofHom_v _ _
-  have hIotaOne := HomologicalComplex.ιTensorObj_tensorHom
+  have hIotaOne := HomologicalComplex.ι_tensorHom
     (𝟙 A) (MonObj.one (X := A)) (r + n) 0 s (by omega)
   have hIdA : ((𝟙 A : A ⟶ A).f (r + n)) = 𝟙 (A.X (r + n)) := rfl
   have hIdx : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl =
