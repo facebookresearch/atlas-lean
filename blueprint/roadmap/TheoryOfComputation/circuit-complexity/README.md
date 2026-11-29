@@ -20,6 +20,7 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Hardness Magnification for MCSP](hardness-magnification/README.md)
 - [The Minimum Circuit Size Problem](minimum-circuit-size-problem/README.md)
 - [Algorithmic Method: NQP and Almost-Everywhere Bounds](algorithmic-method-nqp-and-almost-everywhere-bounds/README.md)
+- [Circuit Lower Bounds for Merlin–Arthur Classes](circuit-lower-bounds-for-merlin-arthur-classes/README.md)
 - [Monotone Separations and Supercritical Depth](monotone-separations-and-supercritical-depth/README.md)
 - [Near-Maximum Circuit Lower Bounds for Symmetric Exponential Time](symmetric-exponential-time-circuit-lower-bounds/README.md)
 - [Range Avoidance and Near-Maximum Circuit Lower Bounds](range-avoidance-and-near-maximum-lower-bounds/README.md)
@@ -27,3 +28,4 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Arrival times of a circuit with gate delays](arrival-times-of-a-circuit-with-gate-delays/README.md)
 - [Contamination delays and hold-time certificates](contamination-delays-and-hold-time-certificates/README.md)
 - [Monotone circuits for bipartite perfect matching](monotone-perfect-matching-lower-bound/README.md)
+- [Meta-Complexity and Circuit Minimization](meta-complexity-and-circuit-minimization/README.md)
