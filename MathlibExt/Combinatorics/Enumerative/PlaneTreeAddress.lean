@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Tree.Basic
 public import Mathlib.Order.Max
 
 /-!
@@ -19,9 +20,15 @@ A node of a planar rooted binary tree (`PlaneTree`) is addressed by its path fro
 of directions (`false` for the left child, `true` for the right child). This file gives the subtree
 at an address and the finite sets of addresses of the nodes, internal nodes and leaves, with their
 basic properties: the parent of a non-root node is internal, its children are nodes, a proper
-prefix of a node is an internal node, and a leaf has no proper descendant. The internal nodes
-form a finite partial order under descent (`PlaneTree.InternalNode`), in which the root of a tree
-with at least two leaves is the greatest element.
+prefix of a node is an internal node, a leaf has no proper descendant, every node has a leaf below
+it, and the ancestors of an internal node are the nodes above all the leaves below it. The
+internal nodes form a finite partial order under descent (`PlaneTree.InternalNode`), in which the
+root of a tree with at least two leaves is the greatest element.
+
+The same addresses serve for Mathlib's binary trees (`BinaryTree`, whose leaves are `nil`):
+`nodeAddrs`, `internalAddrs` and `leafAddrs`. A planar tree and its unlabelled shape as a binary
+tree (`PlaneTree.shape`) have the same addresses (`PlaneTree.nodeAddrs_shape`,
+`PlaneTree.internalAddrs_shape`, `PlaneTree.leafAddrs_shape`).
 
 ## Main definitions
 
@@ -30,6 +37,9 @@ with at least two leaves is the greatest element.
   internal nodes and leaves.
 * `PlaneTree.InternalNode`, `PlaneTree.NonRootNode`: the internal nodes, and those other than the
   root, ordered by descent.
+* `PlaneTree.shape`: the unlabelled shape of a planar tree as a `BinaryTree Unit`.
+* `nodeAddrs`, `internalAddrs`, `leafAddrs`: the addresses of the nodes, internal nodes and leaves
+  of a `BinaryTree`.
 -/
 
 @[expose] public section
@@ -174,6 +184,53 @@ theorem nil_notMem_leafNodes_node (l r : PlaneTree α) : [] ∉ leafNodes (.node
 theorem singleton_mem_nodes_node (l r : PlaneTree α) (b : Bool) : [b] ∈ nodes (.node l r) :=
   append_singleton_mem_nodes (p := []) (nil_mem_internalNodes_node l r) b
 
+/-- **Every node has a leaf below it.** Let $t$ be a planar rooted binary tree and $p$ the address
+of a node of $t$. Then some leaf of $t$ descends from that node or is that node: its address has
+$p$ as a prefix. -/
+theorem exists_mem_leafNodes_of_mem_nodes (h : p ∈ nodes t) : ∃ x ∈ leafNodes t, p <+: x := by
+  have hleaf : ∀ s : PlaneTree α, ∃ q a, subtreeAt s q = some (.leaf a) := by
+    intro s
+    induction s with
+    | leaf a => exact ⟨[], a, rfl⟩
+    | node l r ih _ =>
+      obtain ⟨q, a, hq⟩ := ih
+      exact ⟨false :: q, a, hq⟩
+  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.1 (mem_nodes_iff.1 h)
+  obtain ⟨q, a, hq⟩ := hleaf s
+  exact ⟨p ++ q, mem_leafNodes_iff.2 ⟨a, by rw [subtreeAt_append, hs]; exact hq⟩,
+    prefix_append p q⟩
+
+/-- **The leaves below an internal node determine its ancestors.** Let $t$ be a planar rooted
+binary tree, $k$ the address of an internal node of $t$ and $v$ an address. Every leaf of $t$ that
+descends from the node $k$ also descends from the node $v$ (or is it) if and only if $v$ is a
+prefix of $k$, that is, the node $v$ is $k$ or one of its ancestors: below $k$ there are leaves on
+both sides, so no node strictly below $k$ has all of them below it. -/
+theorem forall_leafNodes_prefix_iff {k v : List Bool} (hk : k ∈ internalNodes t) :
+    (∀ x ∈ leafNodes t, k <+: x → v <+: x) ↔ v <+: k := by
+  constructor
+  · intro h
+    obtain ⟨x₀, hx₀, hkx₀⟩ :=
+      exists_mem_leafNodes_of_mem_nodes (append_singleton_mem_nodes hk false)
+    obtain ⟨x₁, hx₁, hkx₁⟩ :=
+      exists_mem_leafNodes_of_mem_nodes (append_singleton_mem_nodes hk true)
+    have hv₀ := h x₀ hx₀ ((prefix_append k [false]).trans hkx₀)
+    have hv₁ := h x₁ hx₁ ((prefix_append k [true]).trans hkx₁)
+    by_contra hvk
+    have hlen : k.length < v.length := by
+      by_contra hlt
+      exact hvk (prefix_of_prefix_length_le hv₀ ((prefix_append k [false]).trans hkx₀)
+        (by omega))
+    have e₀ := hv₀.getElem hlen
+    have e₁ := hv₁.getElem hlen
+    have f₀ := hkx₀.getElem (show k.length < (k ++ [false]).length by simp)
+    have f₁ := hkx₁.getElem (show k.length < (k ++ [true]).length by simp)
+    simp only [getElem_append_right (le_refl _), Nat.sub_self, getElem_cons_zero] at f₀ f₁
+    rw [← e₀] at f₀
+    rw [← e₁] at f₁
+    exact absurd (f₀.trans f₁.symm) (by decide)
+  · intro hvk x _ hkx
+    exact hvk.trans hkx
+
 end Addresses
 
 /-! ### Internal nodes ordered by descent -/
@@ -248,5 +305,76 @@ theorem InternalNode.isTop_root (l r : PlaneTree α) : IsTop (InternalNode.root 
 theorem InternalNode.ne_nil_iff_ne_root {l r : PlaneTree α} (u : InternalNode (.node l r)) :
     u.1 ≠ [] ↔ u ≠ InternalNode.root l r :=
   ⟨fun h hu => h (hu ▸ rfl), fun h hu => h (InternalNode.ext hu)⟩
+
+/-! ### Shapes as binary trees -/
+
+/-- **The shape of a planar binary tree as a binary tree.** Let $t$ be a planar rooted binary tree.
+This is its unlabelled shape as a binary tree of Mathlib (`BinaryTree Unit`, whose leaves are
+`nil`): a leaf becomes `nil`, and a node with subtrees $l$ and $r$ a node with the shapes of $l$
+and $r$, in this order. -/
+def shape : PlaneTree α → BinaryTree Unit
+  | .leaf _ => .nil
+  | .node l r => .node () (shape l) (shape r)
+
+end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
+
+/-! ### Addresses in binary trees -/
+
+namespace MathlibExt.Biology.PopulationGenetics.CoalescentHistories
+
+variable {α : Type*}
+
+/-- The nodes of a rooted binary tree, each given by its **address**: the path from the root,
+with `false` for a step to the left child and `true` for a step to the right child. A node `v`
+descends from a node `u` (or is `u`) exactly when `u` is a prefix of `v`. -/
+def nodeAddrs : BinaryTree α → Finset (List Bool)
+  | .nil => {[]}
+  | .node _ l r => insert [] ((nodeAddrs l).map ⟨List.cons false, List.cons_injective⟩ ∪
+      (nodeAddrs r).map ⟨List.cons true, List.cons_injective⟩)
+
+/-- The addresses of the internal nodes of a rooted binary tree. -/
+def internalAddrs : BinaryTree α → Finset (List Bool)
+  | .nil => ∅
+  | .node _ l r => insert [] ((internalAddrs l).map ⟨List.cons false, List.cons_injective⟩ ∪
+      (internalAddrs r).map ⟨List.cons true, List.cons_injective⟩)
+
+/-- The addresses of the leaves of a rooted binary tree. -/
+def leafAddrs : BinaryTree α → Finset (List Bool)
+  | .nil => {[]}
+  | .node _ l r => (leafAddrs l).map ⟨List.cons false, List.cons_injective⟩ ∪
+      (leafAddrs r).map ⟨List.cons true, List.cons_injective⟩
+
+end MathlibExt.Biology.PopulationGenetics.CoalescentHistories
+
+namespace MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
+
+open MathlibExt.Biology.PopulationGenetics.CoalescentHistories
+
+variable {α : Type*}
+
+/-- **Addresses of the shape.** For every planar rooted binary tree $t$, the nodes of its shape
+as a binary tree (`nodeAddrs`) have the same addresses as the nodes of $t$. -/
+theorem nodeAddrs_shape : ∀ t : PlaneTree α, nodeAddrs t.shape = t.nodes
+  | .leaf _ => rfl
+  | .node l r => by
+    simp only [shape, nodeAddrs, nodes, nodeAddrs_shape l, nodeAddrs_shape r, Finset.map_eq_image,
+      Function.Embedding.coeFn_mk]
+
+/-- **Internal addresses of the shape.** For every planar rooted binary tree $t$, the internal
+nodes of its shape as a binary tree (`internalAddrs`) have the same addresses as the internal
+nodes of $t$. -/
+theorem internalAddrs_shape : ∀ t : PlaneTree α, internalAddrs t.shape = t.internalNodes
+  | .leaf _ => rfl
+  | .node l r => by
+    simp only [shape, internalAddrs, internalNodes, internalAddrs_shape l, internalAddrs_shape r,
+      Finset.map_eq_image, Function.Embedding.coeFn_mk]
+
+/-- **Leaf addresses of the shape.** For every planar rooted binary tree $t$, the leaves of its
+shape as a binary tree (`leafAddrs`) have the same addresses as the leaves of $t$. -/
+theorem leafAddrs_shape : ∀ t : PlaneTree α, leafAddrs t.shape = t.leafNodes
+  | .leaf _ => rfl
+  | .node l r => by
+    simp only [shape, leafAddrs, leafNodes, leafAddrs_shape l, leafAddrs_shape r,
+      Finset.map_eq_image, Function.Embedding.coeFn_mk]
 
 end MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
