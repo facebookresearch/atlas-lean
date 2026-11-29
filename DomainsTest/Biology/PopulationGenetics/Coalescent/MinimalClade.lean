@@ -35,15 +35,30 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
 open MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
 open MathlibExt.Biology.PopulationGenetics.ChineseRestaurant
 
+private lemma sum_crp_toReal (n : ℕ) :
+    ∑ π : Finpartition (univ : Finset (Fin n)), (crp 1 one_pos n π).toReal = 1 := by
+  have h := (crp 1 one_pos n).tsum_coe
+  rw [tsum_fintype] at h
+  rw [← ENNReal.toReal_sum fun _ _ ↦ PMF.apply_ne_top _ _, h, ENNReal.toReal_one]
+
+/-- `e_0 = 1`, directly from the process. -/
 private lemma e0 : meanInvTablesAddOne 0 = 1 := by
-  simpa using sum_meanInvTablesAddOne_div (n := 1) le_rfl
+  have h0 : ∀ π : Finpartition (univ : Finset (Fin 0)), #π.parts = 0 := fun π ↦
+    card_eq_zero.2 (Finpartition.parts_eq_empty_iff.2 (by simp))
+  simp_rw [meanInvTablesAddOne, h0, Nat.cast_zero, zero_add, div_one]
+  exact sum_crp_toReal 0
 
+/-- `e_1 = 1 / 2`, directly from the process. -/
 private lemma e1 : meanInvTablesAddOne 1 = 1 / 2 := by
-  have h := sum_meanInvTablesAddOne_div (n := 2) (by norm_num)
-  rw [show Icc 1 2 = {1, 2} by rfl, sum_pair (by norm_num)] at h
-  norm_num [e0] at h
-  linarith
+  have h1 : ∀ π : Finpartition (univ : Finset (Fin 1)), #π.parts = 1 := fun π ↦ by
+    have hle := π.card_parts_le_card
+    have hpos := (π.parts_nonempty (by simp)).card_pos
+    simp only [card_univ, Fintype.card_fin] at hle
+    omega
+  simp_rw [meanInvTablesAddOne, h1, ← sum_div, sum_crp_toReal]
+  norm_num
 
+/-- `e_2 = 5 / 12`, from the normalisation. -/
 private lemma e2 : meanInvTablesAddOne 2 = 5 / 12 := by
   have h := sum_meanInvTablesAddOne_div (n := 3) (by norm_num)
   rw [show Icc 1 3 = {1, 2, 3} by rfl, sum_insert (by decide), sum_pair (by norm_num)] at h

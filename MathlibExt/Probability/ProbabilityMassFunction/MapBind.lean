@@ -18,8 +18,9 @@ For a probability mass function `p` on a finite type `α`, the probabilities of 
 
 ## Main results
 
-* `PMF.toReal_map_apply_of_fintype`: `P(f = b) = ∑ a, p a * [f a = b]`.
-* `PMF.toReal_bind_apply_of_fintype`: `(p.bind g) b = ∑ a, p a * g a b`.
+* `PMF.toReal_map_apply_of_fintype`: `((p.map f) b).toReal = ∑ a, (p a).toReal * [f a = b]`.
+* `PMF.toReal_bind_apply_of_fintype`:
+  `((p.bind g) b).toReal = ∑ a, (p a).toReal * ((g a) b).toReal`.
 -/
 
 @[expose] public section

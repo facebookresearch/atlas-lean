@@ -14,10 +14,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the size of a uniformly chosen table
 
-The empty restaurant; the values `e_0 = 1`, `e_1 = 1 / 2` and `e_2 = 5 / 12` of
-`E[1 / (K_k + 1)]`, read off the normalisation; the full law for two and three customers
-(`1/2, 1/2` and `5/12, 1/4, 1/3`, which a direct count over the five partitions of three
-customers confirms); and the sizes that cannot occur.
+The empty restaurant; the values `e_0 = 1` and `e_1 = 1 / 2` of `E[1 / (K_k + 1)]`, computed from
+the process directly, and `e_2 = 5 / 12`, read off the normalisation; the full law for two and
+three customers (`1/2, 1/2` and `5/12, 1/4, 1/3`, which a direct count over the five partitions
+of three customers confirms); and the sizes that cannot occur.
 -/
 
 @[expose] public section
@@ -36,15 +36,30 @@ example (θ : ℝ) (hθ : 0 < θ) : uniformTableSize θ hθ 0 = PMF.pure 0 := by
     exact x.elim0
   simp [uniformTableSize, hπ]
 
+private lemma sum_crp_toReal (n : ℕ) :
+    ∑ π : Finpartition (univ : Finset (Fin n)), (crp 1 one_pos n π).toReal = 1 := by
+  have h := (crp 1 one_pos n).tsum_coe
+  rw [tsum_fintype] at h
+  rw [← ENNReal.toReal_sum fun _ _ ↦ PMF.apply_ne_top _ _, h, ENNReal.toReal_one]
+
+/-- `e_0 = 1`, directly: with no customers there is no table. -/
 private lemma meanInvTablesAddOne_zero : meanInvTablesAddOne 0 = 1 := by
-  simpa using sum_meanInvTablesAddOne_div (n := 1) le_rfl
+  have h0 : ∀ π : Finpartition (univ : Finset (Fin 0)), #π.parts = 0 := fun π ↦
+    card_eq_zero.2 (Finpartition.parts_eq_empty_iff.2 (by simp))
+  simp_rw [meanInvTablesAddOne, h0, Nat.cast_zero, zero_add, div_one]
+  exact sum_crp_toReal 0
 
+/-- `e_1 = 1 / 2`, directly: one customer sits at one table. -/
 private lemma meanInvTablesAddOne_one : meanInvTablesAddOne 1 = 1 / 2 := by
-  have h := sum_meanInvTablesAddOne_div (n := 2) (by norm_num)
-  rw [show Icc 1 2 = {1, 2} by rfl, sum_pair (by norm_num)] at h
-  norm_num [meanInvTablesAddOne_zero] at h
-  linarith
+  have h1 : ∀ π : Finpartition (univ : Finset (Fin 1)), #π.parts = 1 := fun π ↦ by
+    have hle := π.card_parts_le_card
+    have hpos := (π.parts_nonempty (by simp)).card_pos
+    simp only [card_univ, Fintype.card_fin] at hle
+    omega
+  simp_rw [meanInvTablesAddOne, h1, ← sum_div, sum_crp_toReal]
+  norm_num
 
+/-- `e_2 = 5 / 12`, from the normalisation `e_2 / 1 + e_1 / 2 + e_0 / 3 = 1`. -/
 private lemma meanInvTablesAddOne_two : meanInvTablesAddOne 2 = 5 / 12 := by
   have h := sum_meanInvTablesAddOne_div (n := 3) (by norm_num)
   rw [show Icc 1 3 = {1, 2, 3} by rfl, sum_insert (by decide), sum_pair (by norm_num)] at h

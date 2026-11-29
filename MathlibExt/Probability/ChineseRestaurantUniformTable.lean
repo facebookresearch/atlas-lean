@@ -29,7 +29,7 @@ a uniform random permutation), write `K_k` for the number of tables of `CRP(k)` 
 `P(the uniformly chosen table of CRP(n) has s customers) = e_{n - s} / s`
 
 (Freund and Siri-Jégousse 2014, Lemma 2(c) with the remark after it; Lemma 2.3 c) of the preprint
-arXiv:1301.2908v2), and the probability is `0` for every other `s`.
+arXiv:1301.2908v2), and for `n ≥ 1` the probability is `0` for every other `s`.
 The proof fixes the set `T` of the last `s` customers: they form one table exactly when
 customer `n - s` opens a new table and the next `s - 1` customers all join it, which has
 probability `(s - 1)! (n - s)! / n!` whatever the first `n - s` customers did, and then there
@@ -82,11 +82,7 @@ def meanInvTablesAddOne (k : ℕ) : ℝ :=
 private lemma sum_toReal_bind {α β : Type*} [Fintype α] [Fintype β] (p : PMF α)
     (f : α → PMF β) (h : β → ℝ) :
     ∑ b, ((p.bind f) b).toReal * h b = ∑ a, (p a).toReal * ∑ b, ((f a) b).toReal * h b := by
-  simp_rw [PMF.bind_apply, tsum_fintype]
-  rw [Finset.sum_congr rfl fun b _ ↦ by
-    rw [ENNReal.toReal_sum fun a _ ↦ ENNReal.mul_ne_top (PMF.apply_ne_top _ _)
-      (PMF.apply_ne_top _ _)]]
-  simp_rw [ENNReal.toReal_mul, Finset.sum_mul, Finset.mul_sum]
+  simp_rw [PMF.toReal_bind_apply_of_fintype, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine sum_congr rfl fun a _ ↦ sum_congr rfl fun b _ ↦ ?_
   ring
@@ -95,14 +91,10 @@ private lemma sum_toReal_map {α β : Type*} [Fintype α] [Fintype β] (p : PMF 
     (f : α → β) (h : β → ℝ) :
     ∑ b, ((p.map f) b).toReal * h b = ∑ a, (p a).toReal * h (f a) := by
   classical
-  simp_rw [PMF.map_apply, tsum_fintype]
-  rw [Finset.sum_congr rfl fun b _ ↦ by
-    rw [ENNReal.toReal_sum fun a _ ↦ by split_ifs <;> simp [PMF.apply_ne_top]]]
-  simp_rw [Finset.sum_mul]
+  simp_rw [PMF.toReal_map_apply_of_fintype, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine sum_congr rfl fun a _ ↦ ?_
-  simp_rw [apply_ite ENNReal.toReal, ENNReal.toReal_zero, ite_mul, zero_mul]
-  rw [Finset.sum_ite_eq' univ (f a)]
+  simp_rw [mul_assoc, ← Finset.mul_sum]
   simp
 
 /-- One more customer: an expectation under `crp 1 (n + 1)` is the expectation under
@@ -411,7 +403,8 @@ theorem uniformTableSize_one_apply {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
   rw [← hc, ← hs']
   ring
 
-/-- No uniformly chosen table is empty or has more than `n` customers. -/
+/-- For the standard process (`θ = 1`) with `n ≥ 1` customers, a uniformly chosen table is never
+empty and has at most `n` customers. -/
 theorem uniformTableSize_one_apply_eq_zero {n s : ℕ} (hn : 1 ≤ n) (hs : s = 0 ∨ n < s) :
     uniformTableSize 1 one_pos n s = 0 := by
   have h := uniformTableSize_one_toReal_eq_sum hn s
