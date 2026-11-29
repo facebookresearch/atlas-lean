@@ -64,9 +64,8 @@ $G$-stable complement. Then one of the following holds:
    center, is isomorphic to $A_4$, $S_4$ or $A_5$.
 
 Cartan subgroups are those of `Matrix.GeneralLinearGroup.IsCartanSubgroup`, and the normalizer is
-`Subgroup.normalizer`. The statement holds for every prime $\ell$, including $\ell = 2$, where a
-subgroup of odd order of $\mathrm{GL}_2(\mathbb{F}_2)$, of order $6$, is cyclic. Semisimplicity
-is used only when $\ell$ divides $|G|$.
+`Subgroup.normalizer`. The statement holds for every prime $\ell$, including $\ell = 2$.
+Semisimplicity is used only when $\ell$ divides $|G|$.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, démonstration of Proposition 7.2, p. 524, conditions (a)–(d).
