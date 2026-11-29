@@ -14,12 +14,13 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
 # Structural balance of complete signed graphs
 
 A Boolean edge label records whether the edge is negative: `false` is positive and `true`
-is negative. The two classes of a vertex assignment are its Boolean fibers; one may be empty.
+is negative. The two classes of a vertex assignment are its Boolean fibers; either may be empty.
 
 Harary, *On the notion of balance of a signed graph*, Theorem 1, pp. 143–144,
 uses triangles through a fixed vertex in the proof of his all-cycle balance theorem.
 Here we prove the triangle formulation of Easley and Kleinberg, *Networks, Crowds, and
-Markets*, §5.2. The pivot argument does not need finiteness.
+Markets*, §5.2. The pivot argument does not need finiteness. We also include the empty vertex type:
+there are no triangles or edges, and both classes are empty.
 -/
 
 @[expose] public section
@@ -75,16 +76,18 @@ theorem isInducedBy_pivotSide {V : Type*} [DecidableEq V] {σ : TopEdgeLabeling 
   simp only [pivotSide, dite_eq_right hpx, dite_eq_right hpy]
   exact (bne_eq_false_iff_eq.mp (h hpx hpy hxy)).symm
 
-/-- **Structural balance theorem.** For a signing `σ` of the complete graph on a nonempty vertex
-type `V`, every triangle has zero or two negative edges if and only if there is an assignment
-`side : V → Bool` such that an edge is negative exactly when its endpoints have different values of
-`side`. One of the two Boolean classes may be empty. -/
-theorem isTriangleBalanced_iff_exists_isInducedBy {V : Type*} [Nonempty V]
-    (σ : TopEdgeLabeling V Bool) :
+/-- **Structural balance theorem.** For a signing `σ` of the complete graph on any vertex type `V`,
+every triangle has zero or two negative edges if and only if some assignment `side : V → Bool`
+makes an edge negative (labeled `true`) exactly when its endpoints have different `side` values.
+Either Boolean class may be empty; both are empty when `V` is empty. -/
+theorem isTriangleBalanced_iff_exists_isInducedBy {V : Type*} (σ : TopEdgeLabeling V Bool) :
     σ.IsTriangleBalanced ↔ ∃ side : V → Bool, σ.IsInducedBy side := by
   classical
-  obtain ⟨p⟩ := ‹Nonempty V›
-  exact ⟨fun h ↦ ⟨σ.pivotSide p, isInducedBy_pivotSide h p⟩,
-    fun ⟨_, h⟩ ↦ h.isTriangleBalanced⟩
+  refine ⟨?_, fun ⟨_, h⟩ ↦ h.isTriangleBalanced⟩
+  intro h
+  rcases isEmpty_or_nonempty V with hV | hV
+  · exact ⟨fun _ ↦ false, fun ⦃x _⦄ _ ↦ hV.elim' x⟩
+  · obtain ⟨p⟩ := hV
+    exact ⟨σ.pivotSide p, isInducedBy_pivotSide h p⟩
 
 end SimpleGraph.TopEdgeLabeling

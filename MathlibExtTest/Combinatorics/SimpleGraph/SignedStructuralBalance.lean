@@ -15,6 +15,17 @@ import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 open SimpleGraph
 
+-- On no vertices, vacuous triangle balance gives an inducing assignment without choosing a pivot.
+example (σ : TopEdgeLabeling (Fin 0) Bool) : ∃ side, σ.IsInducedBy side := by
+  apply σ.isTriangleBalanced_iff_exists_isInducedBy.mp
+  intro x
+  exact Fin.elim0 x
+
+-- The full criterion applies at an unspecified size, without a positivity assumption on n.
+example (n : ℕ) (σ : TopEdgeLabeling (Fin n) Bool) :
+    σ.IsTriangleBalanced ↔ ∃ side, σ.IsInducedBy side :=
+  σ.isTriangleBalanced_iff_exists_isInducedBy
+
 -- On one vertex the constant assignment works for every signing.
 example (σ : TopEdgeLabeling (Fin 1) Bool) : σ.IsInducedBy (fun _ ↦ false) := by
   intro x y h
