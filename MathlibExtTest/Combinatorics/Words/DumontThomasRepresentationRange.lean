@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Combinatorics.Words.DumontThomasNegativeOffset
 import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 
 namespace MetaMathlibExt
@@ -86,5 +87,61 @@ example (hu : IsPeriodicPointWithGrowingSeed fibImage u 2) :
       fibImage]
   · simpa only [hleft, lastLetterDigits_fibonacci] using
       (by decide : ¬ [1, 0, 1] <+: ([1, 0, 0] : List ℕ))
+
+private theorem fib_extend_cons (a : Fin 2) (w : List (Fin 2)) :
+    morphExtend fibImage (a :: w) = fibImage a ++ morphExtend fibImage w := by
+  rw [← List.singleton_append, morphExtend_append, morphExtend_singleton]
+
+-- From the left seed 1 the digits 0010 choose the path 1 → 0 → 0 → 1 → 0.
+-- Only the third step contributes a prefix, [0], whose one-step image is 01.
+include hleft in
+example (hu : IsPeriodicPointWithGrowingSeed fibImage u 2) :
+    IsDumontThomasRep fibImage u 2 (-3) [1, 0, 0, 1, 0] ∧
+      [1, 0, 0, 1, 0] ∈ dumontThomasLanguage fibImage u 2 := by
+  constructor
+  · let s : ℕ → List (Fin 2) × Fin 2 := fun i => if i = 1 then ([0], 1) else ([], 0)
+    have hs : IsLetterAdmissibleSequence fibImage (u (-1)) s (4 - 1) := by
+      rw [hleft]
+      refine IsLetterAdmissibleSequence.of_top_prefix (IsAdmissibleSequence.of_prefixes ?_)
+        (by decide)
+      intro i hi
+      have he : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+      rcases he with rfl | rfl | rfl <;> decide
+    have hnil (j : ℕ) : morphIterate fibImage j [] = [] := by
+      induction j with
+      | zero => exact morphIterate_zero _ _
+      | succ j ih => rw [morphIterate_succ, ih, morphExtend_nil]
+    have h₀ : fibImage 0 = [0, 1] := by decide
+    have h₁ : fibImage 1 = [0] := by decide
+    have hi₁ : morphIterate fibImage 1 [0] = [0, 1] := by
+      rw [morphIterate_succ fibImage 0, morphIterate_zero, morphExtend_singleton, h₀]
+    have hi₂ : morphIterate fibImage 2 [1] = [0, 1] := by
+      rw [morphIterate_succ_right fibImage 1, morphExtend_singleton, h₁, hi₁]
+    have hi₄ : morphIterate fibImage 4 [u (-1)] = [0, 1, 0, 0, 1] := by
+      rw [hleft, morphIterate_succ fibImage 3, morphIterate_succ fibImage 2, hi₂]
+      simp [fib_extend_cons, morphExtend_nil, h₀, h₁]
+    have htop : ((List.range 2).map fun t => morphIterate fibImage (2 - 1 - t)
+        (s (4 - 1 - t)).1).flatten ++ [(s (4 - 2)).2] ≠ morphIterate fibImage 2 [u (-1)] := by
+      rw [hleft, hi₂, show List.range 2 = [0, 1] by decide]
+      simp [s, hnil]
+    have hpre : ((List.range 4).reverse.map fun j => morphIterate fibImage j (s j).1).flatten =
+        [0, 1] := by
+      rw [show (List.range 4).reverse = [3, 2, 1, 0] by decide]
+      simp [s, hnil, hi₁]
+    have hbound : (((List.range 4).reverse.map fun j =>
+        morphIterate fibImage j (s j).1).flatten).length + 2 ≤
+        (morphIterate fibImage 4 [u (-1)]).length := by
+      rw [hpre, hi₄]
+      decide
+    have h := IsDumontThomasRep.of_neg_offset hu.isTwoSidedPeriodicPoint (by decide) (by decide)
+      hs htop hbound
+    rw [hpre, hi₄] at h
+    exact h
+  · apply (mem_dumontThomasLanguage _ _ _ _).mpr
+    refine ⟨⟨2, rfl⟩, ?_, by decide, ?_⟩
+    · simp [hleft, seedAutomaton_one_cons, substitutionAutomaton_cons, substitutionAutomaton_nil,
+        fibImage]
+    · simpa only [hleft, lastLetterDigits_fibonacci] using
+        (by decide : ¬ [1, 0, 1] <+: ([1, 0, 0, 1, 0] : List ℕ))
 
 end MetaMathlibExt
