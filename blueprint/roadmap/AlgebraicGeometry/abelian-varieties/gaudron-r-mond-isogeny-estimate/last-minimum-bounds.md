@@ -80,7 +80,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Bost's lower bound for the Faltings height](../stable-faltings-height/bost-lower-bound.md), for
   $h_F(C_{i,j}) \ge -\frac{3}{2} \dim C_{i,j}$
 - [Raynaud's estimate for the Faltings height under
-  isogeny](../stable-faltings-height/raynaud-isogeny-height-estimate.md), item 2, for $h_F(A''') =
+  isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), item 2, for $h_F(A''') =
   \sum_{i,j} n_i m_{i,j} h_F(C_{i,j})$ and the analogue for $A''$
 
 ## Sources
