@@ -39,25 +39,26 @@ private theorem network_stationary :
 -- Equality on the whole interval gives `b = 4`, `c = 2`, `R₀ = 2` and recovery factor `1/2`.
 example : (4 : ℝ) = 4 * 1 ∧ (2 : ℝ) = 1 + 1 ∧ reproductionNumber 4 1 1 = 2 ∧
     (2 : ℝ) < 4 ∧ 1 - ((4 : ℝ) / 2) / 4 = 1 / 2 ∧
+    EqOn (fun _ : ℝ => (1 : ℝ)) (fun _ => 1) (Ici 0) ∧
     HasDerivAt (fun _ : ℝ => (0 : ℝ)) 0 0 := by
   have h := reparametrization_iff (d := 0) (classical_stationary 4 2) network_stationary
     (by norm_num) (by norm_num) (by norm_num) one_pos one_pos rfl rfl rfl
   have hEq : EqOn (susceptibleRhs 4 2 0) (susceptibleRhs (4 * 1) (1 + 1) 0) (Ioc 0 1) := by
     intro s _
     norm_num
-  obtain ⟨hb, -, hc, hR, hμ, hγ, hI⟩ := h.2.mp hEq
+  obtain ⟨hb, -, hc, hCurves, hR, hμ, hγ, hI⟩ := h.2.mp hEq
   have hFactor : (2 : ℝ) * (1 - ((4 : ℝ) / 2) / 4) = 2 * (1 / 2) := by
     rw [← hγ]
     norm_num
   have hR' : reproductionNumber 4 1 1 = 2 := by rw [← hR]; norm_num
-  refine ⟨hb, hc, hR', ?_, mul_left_cancel₀ (by norm_num) hFactor, ?_⟩
+  refine ⟨hb, hc, hR', ?_, mul_left_cancel₀ (by norm_num) hFactor, hCurves, ?_⟩
   · norm_num at hμ ⊢
   · simpa [susceptibleRhs] using hI 0 le_rfl
 
--- Apply the classical reduction at the initial time, including the endpoint `s = 1`.
+-- Use the classical reduction directly at the initial time, including the endpoint `s = 1`.
 example : HasDerivAt (fun _ : ℝ => (1 : ℝ)) (susceptibleRhs 4 2 0 1) 0 :=
-  (reparametrization_iff (d := 0) (classical_stationary 4 2) network_stationary
-    (by norm_num) (by norm_num) (by norm_num) one_pos one_pos rfl rfl rfl).1 0 le_rfl
+  hasDerivAt_classical_susceptible (classical_stationary 4 2) (by norm_num) (by norm_num)
+    rfl rfl rfl le_rfl
 
 -- At `s = 1` the logarithmic term vanishes, leaving the initial incidence.
 example : susceptibleRhs 4 2 (1 / 10) 1 = -(2 / 5) := by norm_num [susceptibleRhs]
@@ -66,9 +67,7 @@ example : susceptibleRhs 4 2 (1 / 10) 1 = -(2 / 5) := by norm_num [susceptibleRh
 example : susceptibleRhs 4 2 0 1 = susceptibleRhs 4 3 0 1 ∧
     ¬ EqOn (susceptibleRhs 4 3 0) (susceptibleRhs (4 * 1) (1 + 1) 0) (Ioc 0 1) := by
   refine ⟨by simp [susceptibleRhs], fun hEq => ?_⟩
-  have h := reparametrization_iff (d := 0) (classical_stationary 4 3) network_stationary
-    (by norm_num) (by norm_num) (by norm_num) one_pos one_pos rfl rfl rfl
-  have hc := (h.2.mp hEq).2.2.1
+  have hc := ((susceptibleRhs_eqOn_iff (by norm_num) (by norm_num)).mp hEq).2.2
   norm_num at hc
 
 end DomainsTest.Biology.Epidemiology.PoissonNetworkSIR
