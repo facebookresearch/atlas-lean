@@ -102,7 +102,9 @@ private theorem restriction_exact (S : ShortComplex C) (hS : S.Exact) : (S.map F
   rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hS ⊢
   exact hS
 private instance : PreservesFiniteColimits F := by
-  exact (((CategoryTheory.Functor.exact_tfae F).out 2 4).mp restriction_exact).2
+  have h : PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
+    ((CategoryTheory.Functor.exact_tfae F).out 2 4).mp restriction_exact
+  exact h.2
 
 -- Instantiate the short native proof from Cofree's frozen RawBarProjectivity support.
 private theorem raw_projective (n : ℕ) : Projective (P.left.obj (op ⦋n⦌)) := by
@@ -126,17 +128,21 @@ private theorem extraS_naturality (n : ℕ) {Y Z : C} (f : Y ⟶ Z) :
 
 private theorem epsilon_castSucc (n : ℕ) (Y : C) (i : Fin (n + 1)) :
     cobarEpsilonAtPos G (n + 1) i.castSucc Y = cobarEpsilonAtPos G n i (G.obj Y) := by
-  simp only [cobarEpsilonAtPos, Fin.rev_castSucc, epsilonAtPos]
+  simp only [cobarEpsilonAtPos, Fin.rev_castSucc]
+  rfl
 private theorem epsilon_last (n : ℕ) (Y : C) :
     cobarEpsilonAtPos G (n + 1) (Fin.last (n + 1)) Y =
       (comonadPow G (n + 1)).map (G.ε.app Y) := by
-  simp only [cobarEpsilonAtPos, Fin.rev_last, epsilonAtPos]
+  simp only [cobarEpsilonAtPos, Fin.rev_last]
+  rfl
 private theorem delta_castSucc (n : ℕ) (Y : C) (i : Fin n) :
     cobarDeltaAtPos G (n + 1) i.castSucc Y = cobarDeltaAtPos G n i (G.obj Y) := by
-  simp only [cobarDeltaAtPos, Fin.rev_castSucc, deltaAtPos]
+  simp only [cobarDeltaAtPos, Fin.rev_castSucc]
+  rfl
 private theorem delta_last (n : ℕ) (Y : C) :
     cobarDeltaAtPos G (n + 1) (Fin.last n) Y = (comonadPow G n).map (G.δ.app Y) := by
-  simp only [cobarDeltaAtPos, Fin.rev_last, deltaAtPos]
+  simp only [cobarDeltaAtPos, Fin.rev_last]
+  rfl
 
 private theorem extraS_first_face (n : ℕ) (Y : C) :
     extraS n Y ≫ F.map (cobarEpsilonAtPos G (n + 1) 0 Y) =
@@ -198,24 +204,53 @@ private def moduleExtra : SimplicialObject.Augmented.ExtraDegeneracy mappedP whe
     change adj.unit.app (F.obj M) ≫ F.map (G.ε.app M) = 𝟙 _
     exact adj.right_triangle_components M
   s₀_comp_δ₁ := by
-    change extraS 0 M ≫ F.map ((resolutionBar G M).δ (1 : Fin 2)) =
-      F.map (G.ε.app M) ≫ adj.unit.app (F.obj M)
-    rw [resolutionBar_face_one_degree_one]
-    exact adj.unit_naturality (F.map (G.ε.app M))
+    let B := resolutionBar G M
+    have hFace := congrArg (fun d : B.obj (op ⦋1⦌) ⟶ B.obj (op ⦋0⦌) => F.map d)
+      (resolutionBar_face_one_degree_one G M)
+    have hComp := congrArg (fun d : F.obj (B.obj (op ⦋1⦌)) ⟶ F.obj (B.obj (op ⦋0⦌)) =>
+      (extraS 0 M : F.obj (B.obj (op ⦋0⦌)) ⟶ F.obj (B.obj (op ⦋1⦌))) ≫ d) hFace
+    have hAug : mappedP.hom.app (op ⦋0⦌) = F.map (G.ε.app M) := by
+      change F.map (P.hom.app (op ⦋0⦌)) ≫ 𝟙 _ = _
+      exact (Category.comp_id _).trans
+        (congrArg (fun a : B.obj (op ⦋0⦌) ⟶ M => F.map a) (resolutionAugmented_hom_zero G M))
+    have hAugComp := congrArg (fun a : F.obj (B.obj (op ⦋0⦌)) ⟶ F.obj M =>
+      a ≫ adj.unit.app (F.obj M)) hAug
+    exact hComp.trans ((adj.unit_naturality (F.map (G.ε.app M))).trans hAugComp.symm)
   s_comp_δ₀ n := by
-    change extraS n M ≫ F.map ((resolutionBar G M).δ (0 : Fin (n + 2))) = 𝟙 _
-    rw [resolutionBar_map_δ_op]
-    exact extraS_first_face n M
+    let B := resolutionBar G M
+    have hFace := congrArg (fun d : B.obj (op ⦋n + 1⦌) ⟶ B.obj (op ⦋n⦌) => F.map d)
+      (resolutionBar_map_δ_op G M (0 : Fin (n + 2)))
+    have hComp := congrArg (fun d : F.obj (B.obj (op ⦋n + 1⦌)) ⟶ F.obj (B.obj (op ⦋n⦌)) =>
+      (extraS n M : F.obj (B.obj (op ⦋n⦌)) ⟶ F.obj (B.obj (op ⦋n + 1⦌))) ≫ d) hFace
+    exact hComp.trans (extraS_first_face n M)
   s_comp_δ n i := by
-    change extraS (n + 1) M ≫ F.map ((resolutionBar G M).δ i.succ) =
-      F.map ((resolutionBar G M).δ i) ≫ extraS n M
-    rw [resolutionBar_map_δ_op, resolutionBar_map_δ_op]
-    exact extraS_face n M i
+    let B := resolutionBar G M
+    have hNext := congrArg (fun d : B.obj (op ⦋n + 2⦌) ⟶ B.obj (op ⦋n + 1⦌) => F.map d)
+      (resolutionBar_map_δ_op G M i.succ)
+    have hPrev := congrArg (fun d : B.obj (op ⦋n + 1⦌) ⟶ B.obj (op ⦋n⦌) => F.map d)
+      (resolutionBar_map_δ_op G M i)
+    have hLeft := congrArg
+      (fun d : F.obj (B.obj (op ⦋n + 2⦌)) ⟶ F.obj (B.obj (op ⦋n + 1⦌)) =>
+        (extraS (n + 1) M : F.obj (B.obj (op ⦋n + 1⦌)) ⟶ F.obj (B.obj (op ⦋n + 2⦌))) ≫ d)
+      hNext
+    have hRight := congrArg
+      (fun d : F.obj (B.obj (op ⦋n + 1⦌)) ⟶ F.obj (B.obj (op ⦋n⦌)) =>
+        d ≫ (extraS n M : F.obj (B.obj (op ⦋n⦌)) ⟶ F.obj (B.obj (op ⦋n + 1⦌)))) hPrev
+    exact hLeft.trans ((extraS_face n M i).trans hRight.symm)
   s_comp_σ n i := by
-    change extraS n M ≫ F.map ((resolutionBar G M).σ i.succ) =
-      F.map ((resolutionBar G M).σ i) ≫ extraS (n + 1) M
-    rw [resolutionBar_map_σ_op, resolutionBar_map_σ_op]
-    exact extraS_degeneracy n M i
+    let B := resolutionBar G M
+    have hNext := congrArg (fun d : B.obj (op ⦋n + 1⦌) ⟶ B.obj (op ⦋n + 2⦌) => F.map d)
+      (resolutionBar_map_σ_op G M i.succ)
+    have hPrev := congrArg (fun d : B.obj (op ⦋n⦌) ⟶ B.obj (op ⦋n + 1⦌) => F.map d)
+      (resolutionBar_map_σ_op G M i)
+    have hLeft := congrArg
+      (fun d : F.obj (B.obj (op ⦋n + 1⦌)) ⟶ F.obj (B.obj (op ⦋n + 2⦌)) =>
+        (extraS n M : F.obj (B.obj (op ⦋n⦌)) ⟶ F.obj (B.obj (op ⦋n + 1⦌))) ≫ d) hNext
+    have hRight := congrArg
+      (fun d : F.obj (B.obj (op ⦋n⦌)) ⟶ F.obj (B.obj (op ⦋n + 1⦌)) =>
+        d ≫ (extraS (n + 1) M : F.obj (B.obj (op ⦋n + 1⦌)) ⟶ F.obj (B.obj (op ⦋n + 2⦌))))
+      hPrev
+    exact hLeft.trans ((extraS_degeneracy n M i).trans hRight.symm)
 
 private abbrev ε₀ := P.hom.app (op ⦋0⦌)
 private def rawUnit : P.left.obj (op ⦋0⦌) := (adj.unit.app (F.obj M)).hom (1 : F.obj M)
@@ -232,13 +267,15 @@ private theorem rawX_augmentation : ε₀.hom rawX = 0 := by
 private def coefficientToRing : F.obj M ⟶ F.obj Z :=
   ModuleCat.ofHom (X := F.obj M) (Y := F.obj Z) {
   toFun := fun a => Polynomial.C (show k from a)
-  map_add' := fun a b => Polynomial.C.map_add a b
+   map_add' := fun a b => Polynomial.C.map_add (show k from a) (show k from b)
   map_smul' := fun c a => by
-    change Polynomial.C ((F.obj M).smul c a) = (F.obj Z).smul c (Polynomial.C a)
+     change Polynomial.C (ConcreteCategory.hom ((F.obj M).smul c) a) =
+       ConcreteCategory.hom ((F.obj Z).smul c) (Polynomial.C (show k from a))
     rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
-    change Polynomial.C (evaluation (Polynomial.C c) * a) = Polynomial.C c * Polynomial.C a
+     change Polynomial.C (evaluation (Polynomial.C c) * (show k from a)) =
+       Polynomial.C c * Polynomial.C (show k from a)
     have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C
-    rw [hc, map_mul] }
+     rw [hc, Polynomial.C.map_mul] }
 private def rawDecoder : P.left.obj (op ⦋0⦌) ⟶ Z :=
   (adj.homEquiv (F.obj M) Z).symm coefficientToRing
 private theorem rawDecoder_unit : rawDecoder.hom rawUnit = (1 : R) := by
@@ -273,8 +310,10 @@ private theorem positiveX_faces :
   change (P.left.δ (0 : Fin 2)).hom positiveX = rawX at h₀
   change (P.left.δ (1 : Fin 2)).hom positiveX =
     (adj.unit.app (F.obj M)).hom (ε₀.hom rawX) at h₁
-  rw [rawX_augmentation, map_zero] at h₁
-  exact ⟨h₀, h₁⟩
+  have hε : (show F.obj M from ε₀.hom rawX) = 0 := rawX_augmentation
+  have hz : (adj.unit.app (F.obj M)).hom (0 : F.obj M) = 0 :=
+    map_zero (adj.unit.app (F.obj M)).hom
+  exact ⟨h₀, h₁.trans ((congrArg (adj.unit.app (F.obj M)).hom hε).trans hz)⟩
 private abbrev barComplex := (alternatingFaceMapComplex C).obj P.left
 private theorem positiveX_boundary : (barComplex.d 1 0).hom positiveX = rawX := by
   have h : barComplex.d 1 0 = P.left.δ (0 : Fin 2) - P.left.δ (1 : Fin 2) := by
@@ -301,7 +340,8 @@ private theorem projection_inclusion (z : P.left.obj (op ⦋0⦌)) :
   have h := congrArg (fun f : barComplex ⟶ barComplex => f.f 0)
     (DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap P.left)
   have h' : projection.f 0 ≫ inclusion.f 0 = 𝟙 (barComplex.X 0) := by
-    simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using h
+    exact (HomologicalComplex.comp_f projection inclusion 0).symm.trans
+      (h.trans DoldKan.PInfty_f_0)
   exact ConcreteCategory.congr_hom h' z
 private theorem normalized_augmentation (z : P.left.obj (op ⦋0⦌)) :
     (resolution.π.f 0).hom ((projection.f 0).hom z) = ε₀.hom z := by
@@ -330,9 +370,9 @@ example : (resolution.π.f 0).hom normalizedUnit ≠ 0 := by
   have hv : (resolution.π.f 0).hom normalizedUnit = 1 :=
     (normalized_augmentation rawUnit).trans rawUnit_augmentation
   intro h
-  rw [h, map_zero] at hv
-  change (0 : k) = 1 at hv
-  exact zero_ne_one hv
+  have hzero := h.symm.trans hv
+  change (0 : k) = 1 at hzero
+  exact zero_ne_one hzero
 example : (resolution.π.f 0).hom normalizedX = 0 :=
   (normalized_augmentation rawX).trans rawX_augmentation
 
