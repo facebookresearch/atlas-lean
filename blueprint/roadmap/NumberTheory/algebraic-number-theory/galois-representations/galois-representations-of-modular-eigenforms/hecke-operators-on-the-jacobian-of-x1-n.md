@@ -37,8 +37,9 @@ The **Hecke algebra** $\mathbb{T}_1(N) \subset \operatorname{End}(J)$ is the sub
 for all primes $p$ and the $\langle n \rangle_*$. It is commutative, it is a finite flat $\mathbb{Z}$-algebra, and
 under the isomorphism of the cotangent space at the origin of $J(\mathbb{C})$ with the space
 $S_2(\Gamma_1(N))$ of weight-two [cusp forms](../../../modular-forms-q-series/modular-forms/cusp-form.md) for
-[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) (through
-$H^0(X_1(N)^{\mathrm{an}}, \Omega^1)$), $(T_p)_*$ and $\langle n \rangle_*$ induce the classical
+[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) given by the isomorphism $\mu$ of
+[weight-two cusp forms with holomorphic $1$-forms on the Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md)
+of $\mathfrak{H}^*/\Gamma_1(N) = X_1(N)(\mathbb{C})$, $(T_p)_*$ and $\langle n \rangle_*$ induce the classical
 [Hecke operator $T_p$](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md) and the
 diamond operator $\langle n \rangle$, $f \mapsto f \mid_2 \gamma$ for any
 $\gamma = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right) \in \Gamma_0(N)$ with $d \equiv n \pmod N$.
@@ -56,10 +57,13 @@ $S_2(\Gamma_1(N))$.
 - [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md), for the diamond operators
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for the classical $T_p$
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../modular-forms-q-series/modular-forms/modular-curve-of-a-group-of-level-n.md), for the compact Riemann surface $\mathfrak{H}^*/\Gamma_1(N)$ and its Jacobian
+- [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md), for the isomorphism $\mu$ of $S_2(\Gamma_1(N))$ with the holomorphic $1$-forms on $J(\mathbb{C})$
 
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the unique extension of $(T_p)_*$ from $\mathbb{Z}[1/Np]$ to $\mathbb{Z}[1/N]$ (Conrad, p. 67)
+- [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md), for the compatibility $\mu \circ [\Gamma \alpha \Gamma]_2 = \delta\{\Gamma \alpha \Gamma\} \circ \mu$ of the analytic correspondences $\{\Gamma \alpha \Gamma\} = (\pi_2)_* \circ \pi_1^*$ with the classical operators, of which $(T_p)_*$ and $\langle n \rangle_*$ are the algebraic forms
 
 ## Expansion
 
@@ -70,13 +74,17 @@ This node is still to be broken down. A good expansion states and links:
   the fact that an abelian scheme over $\mathbb{Z}[1/N]$ is the Néron model of its generic fibre (Conrad, p. 67);
 - the weight-two Shimura isomorphism
   $S_2(\Gamma_1(N)) \oplus \overline{S_2(\Gamma_1(N))} \cong H^1(X_1(N)^{\mathrm{an}}, \mathbb{Z}) \otimes \mathbb{C}$ and
-  its compatibility with $T_p$, $\langle n \rangle$ and $w_N$ (Conrad, Theorem 5.1);
+  its compatibility with $T_p$, $\langle n \rangle$ and $w_N$ (Conrad, Theorem 5.1), whose holomorphic part is the isomorphism $\mu$
+  of [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md);
 - the $(\ )^*$-operators $T_p^* = \operatorname{Alb}(\pi_1) \circ \operatorname{Pic}^0(\pi_2)$, $\langle n \rangle^* = \operatorname{Pic}^0(I_n)$
   on $H^1$ and on $\operatorname{Pic}^0$, the anticommutativity of cup product with the Weil pairing (Conrad,
   Lemma 5.7), and Conrad's claim after Definition 5.6 that the $(\ )_*$-operators are the duals of the
   $(\ )^*$-operators and induce the classical action on $S_2(\Gamma_1(N))$;
-- the identification of the algebraic operators with the analytic ones after base change to $\mathbb{C}$, and
-  the faithfulness of the Tate module functor on complex tori (Conrad, pp. 64 and 68).
+- the identification of the algebraic operators with the analytic ones after base change to $\mathbb{C}$: $(T_p)_*$ and
+  $\langle n \rangle_*$ with the correspondences $\{\Gamma_1(N) \alpha \Gamma_1(N)\}$ of
+  [Hecke endomorphisms of the Jacobian of a modular curve](../../../modular-forms-q-series/modular-forms/hecke-endomorphisms-of-the-modular-jacobian.md), whose action on
+  $1$-forms is [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md),
+  and the faithfulness of the Tate module functor on complex tori (Conrad, pp. 64 and 68).
 
 ## Sources
 

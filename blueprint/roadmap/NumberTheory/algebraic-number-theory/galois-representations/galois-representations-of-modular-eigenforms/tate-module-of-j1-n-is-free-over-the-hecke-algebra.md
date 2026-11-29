@@ -26,6 +26,7 @@ Jacobian. Then:
 - [Hecke operators on the Jacobian of X₁(N) over Z[1/N]](hecke-operators-on-the-jacobian-of-x1-n.md), for $J$, $\mathbb{T}_1(N)$ and $w_\zeta$
 - [Polarization](../../../../AlgebraicGeometry/abelian-varieties/polarization.md), for the canonical principal polarization defining the Weil pairing
 - [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the target $\mathbb{Q}_\ell(1)$ of the Weil pairing
+- [Rational Tate modules](../tate-modules/rational-tate-module.md), for $T_\ell(J)$ and $V_\ell(N) = \mathbb{Q}_\ell \otimes_{\mathbb{Z}_\ell} T_\ell(J)$
 
 ## Proof depends on
 

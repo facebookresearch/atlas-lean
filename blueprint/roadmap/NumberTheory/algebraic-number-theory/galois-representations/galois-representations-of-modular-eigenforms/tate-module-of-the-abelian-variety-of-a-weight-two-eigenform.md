@@ -38,9 +38,13 @@ every prime $p \nmid N\ell$. For every normalized eigenform, new or not,
 obtains the characteristic polynomials of Frobenius on the factors of $V_\ell(A_f)$ at the places of $K_f$ over $\ell$
 from 2 and from those on $V_\ell(J_{\mathbb{Q}})$ over $\mathbb{Q}_\ell \otimes \mathbb{T}_1(N)$.
 
-Diamond and Im introduce this quotient with a reference to Shimura's Theorem 1, the subject of
-[Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md),
-whose part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$ (Conrad, Theorem 5.14).
+Over $\mathbb{C}$, $A_f$ is Shimura's abelian variety: under the
+[comparison of $J$ with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$](comparison-of-x1-n-with-the-analytic-modular-curve.md), the abelian subvariety
+$\mathfrak{p}_f J_{\mathbb{C}}$ is the abelian subvariety $C$ of
+[Shimura's abelian subvariety $C$ and the quotient](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/abelian-subvariety-c-and-the-quotient.md) for $\Gamma = \Gamma_1(N)$ and $f$,
+so $A_{f,\mathbb{C}}$ with its action of $K_f$ is the abelian variety $A$ with its embedding $\theta$ of
+[Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), whose
+part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$. Diamond and Im introduce this quotient with a reference to that theorem.
 
 ## Depends on
 
@@ -50,11 +54,16 @@ whose part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$ (Conrad, Theorem 5.14).
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/hecke-operators-of-level-n.md), for the eigenform condition
 - [Quotient of an abelian variety by an abelian subvariety](../../../../AlgebraicGeometry/abelian-varieties/quotient-by-an-abelian-subvariety.md), for $A_f$
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over $\mathbb{Q}$
+- [Rational Tate modules](../tate-modules/rational-tate-module.md), for $V_\ell(A_f)$ and $V_\ell(J_{\mathbb{Q}})$
+- [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md), for the comparison of $J_{\mathbb{C}}$ and its Hecke operators with the Jacobian of $\mathfrak{H}^*/\Gamma_1(N)$ and Shimura's $\xi_n$
+- [Homomorphism of the Hecke algebra onto the field of an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md), for the identification of $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$
+- [Shimura's abelian variety attached to a weight-two eigenform](../../../modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), for the abelian variety $A$ and its embedding $\theta$ of $K_f$, which $A_{f,\mathbb{C}}$ is
 
 ## Proof depends on
 
 - [Frobenius on the Tate module of J₁(N)](frobenius-on-the-tate-module-of-j1-n.md), for the continuous representation $\rho_{N,\ell}$ of $G_{\mathbb{Q}}$ on $V_\ell(N) = V_\ell(J_{\mathbb{Q}})$, unramified at every $p \nmid N\ell$ and commuting with $\mathbb{T}_1(N)$, which 2 carries to $V_\ell(A_f)$
 - [The rational Tate module of J₁(N) is free of rank two over the Hecke algebra](tate-module-of-j1-n-is-free-over-the-hecke-algebra.md), for $V_\ell(N)$ free of rank $2$ over $\mathbb{Q}_\ell \otimes \mathbb{T}_1(N)$, so that $V_\ell(N)/\mathfrak{p}_f V_\ell(N)$ is free of rank $2$ over $\mathbb{Q}_\ell \otimes K_f$
+- [The ideal $\mathfrak{U}$ of the Hecke algebra attached to an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/ideal-of-the-hecke-algebra-attached-to-an-eigenform.md) and [Shimura's abelian subvariety $C$ and the quotient](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/abelian-subvariety-c-and-the-quotient.md), for $\mathfrak{p}_f J_{\mathbb{C}} = C$: an element of $\mathfrak{U} \cap \operatorname{End}(J)$ has a nonzero integer multiple in $\mathfrak{p}_f$, with the same image
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for Poincaré's reducibility theorem of its expansion note, which gives the exactness of $V_\ell(B') \to V_\ell(B) \to V_\ell(A) \to 0$ for an exact sequence $B' \to B \to A \to 0$ of abelian varieties, and so 2
 
 ## Expansion
@@ -62,8 +71,12 @@ whose part (iii) gives $\dim A_f = [K_f : \mathbb{Q}]$ (Conrad, Theorem 5.14).
 This node is still to be broken down. A good expansion states and links:
 
 - the abelian subvariety $\mathfrak{p}_f J_{\mathbb{Q}}$ and the quotient $A_f$ over $\mathbb{Q}$, with the induced action of
-  $\mathbb{T}_1(N)/\mathfrak{p}_f$ and the identification of $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$ through
-  $\theta_f$: the eigenvalues of the $(T_p)_*$ and $\langle n \rangle_*$ generate $K_f$, as each $a_n(f)$ is a polynomial in
+  $\mathbb{T}_1(N)/\mathfrak{p}_f$; over $\mathbb{C}$ these are, through the comparison page, Shimura's $C$ and quotient of
+  [Shimura's abelian subvariety $C$ and the quotient](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/abelian-subvariety-c-and-the-quotient.md), and the identification of
+  $(\mathbb{T}_1(N)/\mathfrak{p}_f) \otimes \mathbb{Q}$ with $K_f$ through $\theta_f$ is the homomorphism $\rho$ of
+  [Homomorphism of the Hecke algebra onto the field of an eigenform](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md),
+  with kernel [the ideal $\mathfrak{U}$](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/ideal-of-the-hecke-algebra-attached-to-an-eigenform.md); what is new here is the $\mathbb{Q}$-rational
+  form over the integral Hecke ring of the moduli model. The eigenvalues of the $(T_p)_*$ and $\langle n \rangle_*$ generate $K_f$, as each $a_n(f)$ is a polynomial in
   them and each $\chi(n)$ lies in $K_f$, since $p\,\chi(p) = a_p(f)^2 - a_{p^2}(f)$ for the primes $p \nmid N$, whose classes
   generate $(\mathbb{Z}/N\mathbb{Z})^\times$ (for a newform, Conrad takes the field generated by the $a_p(f)$, $p \nmid N$,
   and places the $a_n(f)$ and the values of $\chi$ in it by weak multiplicity one);

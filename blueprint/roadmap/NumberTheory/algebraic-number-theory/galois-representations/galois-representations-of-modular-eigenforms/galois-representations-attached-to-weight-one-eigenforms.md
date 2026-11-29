@@ -1,12 +1,14 @@
-# Galois representations attached to weight-one eigenforms
+# λ-adic Galois representations attached to weight-one eigenforms
 
 This node is still to be broken down. Let $N \ge 1$ and let $f = \sum_{n \ge 1} a_n(f) q^n \in S_1(\Gamma_1(N))$,
 $q = e^{2\pi i \tau}$, be a normalized eigenform with nebentypus $\chi$: a
 [cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md) of weight $1$ for
-[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ that is an
-eigenvector of every Hecke operator $T_n$ and every diamond operator $\langle d \rangle$
-(Hecke eigenforms and newforms for Γ₁(N)),
-with $f \mid_1 \gamma = \chi(d) f$ for every
+[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ whose coefficients satisfy, for every $n \ge 1$,
+
+$$a_{pn}(f) + \chi(p)\,p^{1-1}\,a_{n/p}(f) = a_p(f)\,a_n(f) \quad \text{for every prime } p \nmid N, \qquad
+a_{\ell n}(f) = a_\ell(f)\,a_n(f) \quad \text{for every prime } \ell \mid N,$$
+
+with $a_{n/p}(f) = 0$ when $p \nmid n$, and $f \mid_1 \gamma = \chi(d) f$ for every
 $\gamma = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right)$ in
 [$\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md). Let
 $K_f = \mathbb{Q}(a_n(f) : n \ge 1) \subset \mathbb{C}$, a number field, let $\ell$ be a prime, $\lambda$ a maximal ideal of
@@ -21,7 +23,9 @@ $\sigma$ at $\mathfrak{p}$ ($\sigma(x) \equiv x^p \pmod{\mathfrak{p}}$ for all $
 
 $$\det\bigl(X - \rho_{f,\lambda}(\sigma)\bigr) = X^2 - a_p(f)\,X + \chi(p).$$
 
-Irreducible means that no line of $K_{f,\lambda}^2$ is stable under every $\rho_{f,\lambda}(\sigma)$. This is the case
+These are the coefficient relations of an eigenvector of every Hecke operator $T_n$ and every diamond operator
+$\langle d \rangle$ with $a_1(f) = 1$, the convention of the statement of which this is a case. Irreducible means that no line
+of $K_{f,\lambda}^2$ is stable under every $\rho_{f,\lambda}(\sigma)$. This is the case
 $k = 1$ of
 [Galois representations attached to normalized eigenforms](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md).
 Deligne and Serre's Théorème 4.1,
@@ -34,6 +38,7 @@ $K_f$, extended to $K_{f,\lambda}$.
 - [Cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md), for $S_1(\Gamma_1(N))$
 - [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md), for the nebentypus
+- [Modular forms of type (k, ε) on Γ₀(N)](../deligne-serre-theorem-on-weight-one-forms/modular-forms-of-type-k-epsilon.md), for the nebentypus transformation law $f \mid_1 \gamma = \chi(d) f$ on $\Gamma_0(N)$
 
 ## Proof depends on
 

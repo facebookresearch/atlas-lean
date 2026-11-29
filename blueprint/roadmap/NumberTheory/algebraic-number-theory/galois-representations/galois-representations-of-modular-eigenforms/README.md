@@ -11,6 +11,7 @@ abelian variety $A_f$ and to the completions of the coefficient field.
 
 - [The modular curve X₁(N) over Z[1/N]](modular-curve-x1-n-over-z-1-over-n.md)
 - [Hecke operators on the Jacobian of X₁(N) over Z[1/N]](hecke-operators-on-the-jacobian-of-x1-n.md)
+- [Comparison of X₁(N) and its Hecke operators with the analytic modular curve](comparison-of-x1-n-with-the-analytic-modular-curve.md)
 - [Eichler–Shimura relation for X₁(N)](eichler-shimura-relation-for-x1-n.md)
 - [The rational Tate module of J₁(N) is free of rank two over the Hecke algebra](tate-module-of-j1-n-is-free-over-the-hecke-algebra.md)
 - [Characteristic polynomial of the dual of a linear endomorphism](characteristic-polynomial-of-the-dual-endomorphism.md)
@@ -19,4 +20,4 @@ abelian variety $A_f$ and to the completions of the coefficient field.
 - [Galois representations attached to weight-two eigenforms](galois-representations-attached-to-weight-two-eigenforms.md)
 - [Irreducibility of the Galois representations of weight-two eigenforms](irreducibility-of-the-galois-representations-of-weight-two-eigenforms.md)
 - [Galois representations attached to eigenforms of weight at least three](galois-representations-attached-to-eigenforms-of-weight-at-least-three.md)
-- [Galois representations attached to weight-one eigenforms](galois-representations-attached-to-weight-one-eigenforms.md)
+- [λ-adic Galois representations attached to weight-one eigenforms](galois-representations-attached-to-weight-one-eigenforms.md)

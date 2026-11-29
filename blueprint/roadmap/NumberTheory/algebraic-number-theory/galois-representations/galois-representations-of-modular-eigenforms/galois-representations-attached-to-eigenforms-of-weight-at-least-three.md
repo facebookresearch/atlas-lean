@@ -3,10 +3,12 @@
 This node is still to be broken down. Let $N \ge 1$ and $k \ge 3$, and let
 $f = \sum_{n \ge 1} a_n(f) q^n \in S_k(\Gamma_1(N))$, $q = e^{2\pi i \tau}$, be a normalized eigenform with
 nebentypus $\chi$: a [cusp form](../../../modular-forms-q-series/modular-forms/cusp-form.md) of weight $k$ for
-[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ that is an
-eigenvector of every Hecke operator $T_n$ and every diamond operator $\langle d \rangle$
-(Hecke eigenforms and newforms for Γ₁(N)),
-with $f \mid_k \gamma = \chi(d) f$ for every
+[$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ whose coefficients satisfy, for every $n \ge 1$,
+
+$$a_{pn}(f) + \chi(p)\,p^{k-1}\,a_{n/p}(f) = a_p(f)\,a_n(f) \quad \text{for every prime } p \nmid N, \qquad
+a_{\ell n}(f) = a_\ell(f)\,a_n(f) \quad \text{for every prime } \ell \mid N,$$
+
+with $a_{n/p}(f) = 0$ when $p \nmid n$, and $f \mid_k \gamma = \chi(d) f$ for every
 $\gamma = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right)$ in
 [$\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/congruence-subgroup-gamma0.md). Let
 $K_f = \mathbb{Q}(a_n(f) : n \ge 1) \subset \mathbb{C}$, a number field, let $\ell$ be a prime, $\lambda$ a maximal ideal of
@@ -21,7 +23,9 @@ $\sigma$ at $\mathfrak{p}$ ($\sigma(x) \equiv x^p \pmod{\mathfrak{p}}$ for all $
 
 $$\det\bigl(X - \rho_{f,\lambda}(\sigma)\bigr) = X^2 - a_p(f)\,X + \chi(p)\,p^{k-1}.$$
 
-Irreducible means that no line of $K_{f,\lambda}^2$ is stable under every $\rho_{f,\lambda}(\sigma)$. This is the case
+These are the coefficient relations of an eigenvector of every Hecke operator $T_n$ and every diamond operator
+$\langle d \rangle$ with $a_1(f) = 1$, the convention of the statement of which this is a case. Irreducible means that no line
+of $K_{f,\lambda}^2$ is stable under every $\rho_{f,\lambda}(\sigma)$. This is the case
 $k \ge 3$ of
 [Galois representations attached to normalized eigenforms](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md).
 
@@ -48,12 +52,10 @@ This node is still to be broken down. A good expansion states and links:
   $\ell$ (Deligne, Théorème 4.9, in his notation with $k - 2$ in place of $k$), with the unramifiedness at $p \nmid \ell N$
   from the good reduction of the modular curves and the smoothness of the universal elliptic curve there, which give
   the characteristic polynomial;
-- the comparison with Kato's representation $V_{F_\lambda}(f)$ of a newform, in the geometric-Frobenius normalization of
-  Galois representations attached to newforms and their Hodge filtration at p,
+- the comparison with Kato's representation $V_{F_\lambda}(f)$ of a newform, in the geometric-Frobenius normalization,
   whose dual has the characteristic polynomials above;
 - the reduction from normalized eigenforms to newforms: the representation depends only on the newform associated to
-  $f$ (Diamond–Im, Remark 12.5.3), with the newform theory planned on
-  Hecke eigenforms and newforms for Γ₁(N);
+  $f$ (Diamond–Im, Remark 12.5.3), through the theory of newforms for $\Gamma_1(N)$;
 - irreducibility (Ribet, Theorem 2.3, as cited by Diamond–Im, Remark 12.5.4).
 
 ## Sources
