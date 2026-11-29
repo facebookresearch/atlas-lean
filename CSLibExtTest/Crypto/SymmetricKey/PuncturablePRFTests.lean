@@ -53,6 +53,30 @@ example {AdmPRF : ((n : ℕ) → Unit → OracleComp Bool Bool Bool) → Prop}
   have bad := h.eval_puncture (n := 0) (xStar := true) (x := false) (false, true) (by decide)
   cases bad
 
+-- This family admits Boolean targets after parameter zero, but has no input at zero.
+private def emptyAtZero : ℕ → Type
+  | 0 => Empty
+  | _ + 1 => Bool
+
+private instance (n : ℕ) : Fintype (emptyAtZero n) := by
+  cases n <;> dsimp [emptyAtZero] <;> infer_instance
+
+private instance (n : ℕ) : DecidableEq (emptyAtZero n) := by
+  cases n <;> dsimp [emptyAtZero] <;> infer_instance
+
+example : Nonempty (emptyAtZero 1) := ⟨false⟩
+
+-- Returning the entire truth table meets off-point correctness, but an empty domain at
+-- even one parameter violates the point predicate, including with unrestricted adversaries.
+example : ¬ IsPuncturablePRF (X := emptyAtZero) (K := fun n => emptyAtZero n → Bool)
+    (fun _ k x => k x) (fun _ k _ => k) (fun _ k x => some (k x))
+    (fun _ : ((n : ℕ) → Unit → OracleComp (emptyAtZero n) Bool Bool) => True)
+    (fun _ : ((n : ℕ) → Unit → Σ _ : emptyAtZero n, (emptyAtZero n → Bool) → Bool → Bool) =>
+      True) := by
+  intro h
+  obtain ⟨x⟩ := h.nonempty_input 0
+  exact Empty.elim x
+
 -- The coin picks the puncture and the pair the continuation accepts. For each coin, one
 -- of four keys gives the desired real pair, and two of eight (key, random bit) pairs give
 -- the desired ideal pair. The continuation deliberately uses the same coin as phase one.
