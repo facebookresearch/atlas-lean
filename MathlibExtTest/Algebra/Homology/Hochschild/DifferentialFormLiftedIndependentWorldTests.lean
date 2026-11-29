@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.Hochschild.DifferentialFormAlgebraNaturality.Lifted
+import MathlibExt.Algebra.Homology.Hochschild.DifferentialFormAlgebraNaturality.Functoriality
 import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesComplex
 import Mathlib.Algebra.Polynomial.Derivation
 import Mathlib.Data.ZMod.Basic
@@ -261,5 +262,56 @@ example (i : ℤ) : homologyRead i (forwardClass i) = (2 : A) ∧ forwardClass i
 
 example : homologyRead (-1) (forwardClass (-1)) = (2 : A) :=
   homology_read (-1)
+
+example (n : ℕ) : Function.Surjective (coefficientFormProjection k A A n) :=
+  coefficientFormProjection_surjective k A A n
+
+example :
+    coefficientFormAlgebraLinearMap (AlgHom.id k A) (LinearMap.id : A →ₗ[k] A)
+        (fun _ _ => rfl) 1 (coefficientFormProjection k A A 1 word) =
+      coefficientFormProjection k A A 1 word :=
+  LinearMap.congr_fun (coefficientFormAlgebraLinearMap_id (k := k) (A := A) (M := A) 1)
+    (coefficientFormProjection k A A 1 word)
+
+example :
+    coefficientFormAlgebraLinearMap backAlgebra back backCompatible 1
+        (coefficientFormAlgebraLinearMap g f compatible 1
+          (coefficientFormProjection k A A 1 word)) =
+      coefficientFormAlgebraLinearMap (backAlgebra.comp g) (back.comp f)
+        (fun a m => (congrArg back (compatible a m)).trans
+          (backCompatible (g a) (f m))) 1 (coefficientFormProjection k A A 1 word) :=
+  LinearMap.congr_fun
+    (coefficientFormAlgebraLinearMap_comp g backAlgebra f back compatible backCompatible 1)
+    (coefficientFormProjection k A A 1 word)
+
+example :
+    baseRead (coefficientFormAlgebraLinearMap backAlgebra back backCompatible 1
+      (coefficientFormAlgebraLinearMap g f compatible 1
+        (coefficientFormProjection k A A 1 word))) = (2 : A) ∧
+    coefficientFormAlgebraLinearMap (backAlgebra.comp g) (back.comp f)
+      (fun a m => (congrArg back (compatible a m)).trans
+        (backCompatible (g a) (f m))) 1 (coefficientFormProjection k A A 1 word) ≠ 0 := by
+  have hcomp := LinearMap.congr_fun
+    (coefficientFormAlgebraLinearMap_comp g backAlgebra f back compatible backCompatible 1)
+    (coefficientFormProjection k A A 1 word)
+  have hread : baseRead
+      (coefficientFormAlgebraLinearMap backAlgebra back backCompatible 1
+        (coefficientFormAlgebraLinearMap g f compatible 1
+          (coefficientFormProjection k A A 1 word))) = (2 : A) := by
+    rw [word, coefficientFormProjection_tprod,
+      coefficientFormAlgebraLinearMap_differentialWord,
+      coefficientFormAlgebraLinearMap_differentialWord, back_g, back_f_one,
+      baseRead_word, Polynomial.mkDerivation_X, mul_one]
+  refine ⟨hread, ?_⟩
+  intro hz
+  have hv : baseRead
+      (coefficientFormAlgebraLinearMap (backAlgebra.comp g) (back.comp f)
+        (fun a m => (congrArg back (compatible a m)).trans
+          (backCompatible (g a) (f m))) 1 (coefficientFormProjection k A A 1 word)) =
+      (2 : A) := (congrArg baseRead hcomp).symm.trans hread
+  have hzero := congrArg baseRead hz
+  have bad : (2 : A) = 0 := hv.symm.trans (hzero.trans (map_zero baseRead))
+  have hc := congrArg (fun a : A => a.coeff 0) bad
+  norm_num at hc
 
 end DifferentialFormLiftedIndependentWorldTests
