@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Changing writes accumulating from the right
@@ -196,6 +197,90 @@ example : ∀ n, trace (finish n) 0 0 = amount n ∧
   fun n ↦ ⟨level_at_finish n, finish (n + 1), finish_anti (Nat.lt_succ_self n),
     finish_mem_changes 0 0 (n + 1)⟩
 
+private noncomputable def clip (lo hi : ℝ) (v : EReal) : ℝ :=
+  (max (lo : EReal) (min (hi : EReal) v)).toReal
+
+private theorem clip_coe (lo hi x : ℝ) : clip lo hi (x : EReal) = max lo (min hi x) := by
+  unfold clip
+  rw [← EReal.coe_strictMono.monotone.map_min, ← EReal.coe_strictMono.monotone.map_max]
+  exact EReal.toReal_coe _
+
+private theorem hasSum_until (lo hi : ℝ) (t : ℝ≥0) :
+    HasSum (fun n ↦ if finish n ≤ t then clip lo hi (amount n) - clip lo hi (amount (n + 1)) else 0)
+      (clip lo hi (level t) - clip lo hi 0) := by
+  by_cases hex : ∃ n, finish n ≤ t
+  · let N := Nat.find hex
+    have hN : finish N ≤ t := Nat.find_spec hex
+    have hfirst (k : ℕ) (hk : k < N) : t < finish k := lt_of_not_ge (Nat.find_min hex hk)
+    have hiff (k : ℕ) : finish k ≤ t ↔ N ≤ k :=
+      ⟨fun hk ↦ le_of_not_gt fun h ↦ (hfirst k h).not_ge hk,
+        fun hk ↦ (finish_anti.antitone hk).trans hN⟩
+    let c (n : ℕ) := clip lo hi (amount (max N n))
+    have hstep (k : ℕ) :
+        (if finish k ≤ t then clip lo hi (amount k) - clip lo hi (amount (k + 1)) else 0) =
+          c k - c (k + 1) := by
+      simp only [hiff]
+      by_cases hk : N ≤ k
+      · simp [c, hk, hk.trans (Nat.le_succ k)]
+      · have hn : k + 1 ≤ N := by omega
+        simp [c, hk, max_eq_left hn, max_eq_left (Nat.le_of_succ_le hn)]
+    simp only [hstep]
+    apply (hasSum_iff_tendsto_nat_of_nonneg (fun k ↦ ?_) _).mpr
+    · simp only [Finset.sum_range_sub']
+      have hlim : Tendsto c atTop (𝓝 (clip lo hi 0)) := by
+        have hcont : Continuous (fun x : ℝ ↦ max lo (min hi x)) :=
+          continuous_const.max (continuous_const.min continuous_id)
+        have hh := hcont.continuousAt.tendsto.comp (NNReal.continuous_coe.continuousAt.tendsto.comp gain_tendsto)
+        have hh' : Tendsto (fun k ↦ clip lo hi (amount k)) atTop (𝓝 (clip lo hi 0)) := by
+          simpa only [amount, clip_coe, ← EReal.coe_zero, NNReal.coe_zero, Function.comp_def] using hh
+        apply hh'.congr'
+        filter_upwards [eventually_ge_atTop N] with k hk
+        simp [c, max_eq_right hk]
+      simpa [c, level_eq_of_first hN hfirst] using tendsto_const_nhds.sub hlim
+    · have hk : max N k ≤ max N (k + 1) := max_le_max le_rfl (Nat.le_succ _)
+      have hg : (gain (max N (k + 1)) : ℝ) ≤ (gain (max N k) : ℝ) :=
+        NNReal.coe_le_coe.mpr (gain_anti.antitone hk)
+      exact sub_nonneg.mpr (by
+        simpa only [c, amount, clip_coe] using (max_le_max le_rfl (min_le_min le_rfl hg)))
+  · have hn (n : ℕ) : ¬ finish n ≤ t := fun h ↦ hex ⟨n, h⟩
+    have ht : level t = 0 := by simp [level, hn]
+    simp only [hn, ite_false, ht, sub_self, hasSum_zero]
+
+private theorem trace_hasSum (lo hi : ℝ) {s t : ℝ≥0} (hst : s ≤ t) (j i : Fin 1) :
+    HasSum (fun p : {p // p ∈ writes j (id i) ∧ p.2 ∈ Ioc s t} ↦
+      clip lo hi (level p.val.2) - clip lo hi (level p.val.1))
+      (clip lo hi (level t) - clip lo hi (level s)) := by
+  let S := {n : ℕ | finish n ∈ Ioc s t}
+  let P := {p // p ∈ writes j (id i) ∧ p.2 ∈ Ioc s t}
+  let e : S → P := fun n ↦ ⟨(finish (n.val + 1), finish n.val), Or.inl ⟨n.val, rfl⟩, n.prop⟩
+  let D (n : ℕ) := clip lo hi (amount n) - clip lo hi (amount (n + 1))
+  have hD (n : ℕ) :
+      S.indicator D n = (if finish n ≤ t then D n else 0) - (if finish n ≤ s then D n else 0) := by
+    by_cases hn : finish n ≤ s
+    · rw [indicator_of_notMem (show n ∉ S from fun h ↦ h.1.not_ge hn)]
+      simp [hn, hn.trans hst]
+    · by_cases ht : finish n ≤ t
+      · rw [indicator_of_mem (show n ∈ S from ⟨lt_of_not_ge hn, ht⟩)]
+        simp [hn, ht]
+      · rw [indicator_of_notMem (show n ∉ S from fun h ↦ ht h.2)]
+        simp [hn, ht]
+  have hsum : HasSum (fun n : S ↦ D n.val) (clip lo hi (level t) - clip lo hi (level s)) := by
+    apply (hasSum_subtype_iff_indicator (f := D) (s := S)).mpr
+    rw [show S.indicator D = _ from funext hD]
+    have h := (hasSum_until lo hi t).sub (hasSum_until lo hi s)
+    simpa only [D, sub_sub_sub_cancel_right] using h
+  have he : Function.Injective e := fun a b h ↦ Subtype.ext
+    (finish_anti.injective (congrArg (fun p : P ↦ p.val.2) h))
+  have hout (p : P) (hp : p ∉ range e) : clip lo hi (level p.val.2) - clip lo hi (level p.val.1) = 0 := by
+    rcases p with ⟨p, hwrite, hmem⟩
+    rcases hwrite with ⟨k, rfl⟩ | ⟨k, rfl⟩
+    · exact (hp ⟨⟨k, hmem⟩, rfl⟩).elim
+    · change clip lo hi (level ↑(k + 3 : ℕ)) - clip lo hi (level ↑(k + 2 : ℕ)) = 0
+      rw [level_eq_one (by exact_mod_cast (show 2 ≤ k + 3 by omega)),
+        level_eq_one (by exact_mod_cast (show 2 ≤ k + 2 by omega)), sub_self]
+  apply (he.hasSum_iff hout).mp
+  simpa only [Function.comp_def, e, level_at_finish, D] using hsum
+
 example : IsTotallyAsynchronousRun id univ update trace writes := by
   apply isTotallyAsynchronousRun_iff.mpr
   refine ⟨writes_positive, writes_pairwise, ?_, ?_, ?_, ?_, ?_⟩
@@ -223,7 +308,7 @@ example : IsTotallyAsynchronousRun id univ update trace writes := by
   · intro j m s t hne
     exact (hne (Subsingleton.elim _ _)).elim
   · intro j i
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro s t hst hgap
       have hcut (n : ℕ) : finish n ≤ t ↔ finish n ≤ s := by
         refine ⟨fun ht ↦ le_of_not_gt fun hs ↦ ?_, fun hs ↦ hs.trans hst⟩
@@ -234,6 +319,8 @@ example : IsTotallyAsynchronousRun id univ update trace writes := by
       exact level_continuousWithinAt (fun _ _ ↦ subset_rfl)
     · intro t ht
       exact level_continuousWithinAt fun n heq ↦ (ht (heq ▸ finish_mem_changes j i n)).elim
+    · intro lo hi _ s t hst
+      exact trace_hasSum lo hi hst j i
   · intro m a
     obtain ⟨k, hk⟩ := exists_nat_gt a
     have hs : (k : ℝ≥0) ≤ ↑(k + 2 : ℕ) := by exact_mod_cast (show k ≤ k + 2 by omega)

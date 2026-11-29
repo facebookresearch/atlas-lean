@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Algorithms.Networking.TotallyAsynchronousIteration
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -309,5 +310,175 @@ example : ¬ IsTotallyAsynchronousRun id univ id cantorTrace cantorWrites := by
     exact hne (cantorWrites_noop p hp)
   have heq := (hhold 0 0).1 0 1 (by norm_num) hgap
   norm_num [cantorTrace, staircase_zero le_rfl, staircase_one le_rfl] at heq
+
+open MeasureTheory
+
+private abbrev Gap := {p : ℝ × ℝ // MiddleThird p.1 p.2}
+
+private def gapLength (p : Gap) : ℝ := p.val.2 - p.val.1
+
+private theorem gapLength_nonneg (p : Gap) : 0 ≤ gapLength p := sub_nonneg.mpr p.prop.bounds.2.1.le
+
+private theorem sum_gapLength_le_one (F : Finset Gap) : ∑ p ∈ F, gapLength p ≤ 1 := by
+  let inside (p : Gap) := Ioo p.val.1 p.val.2
+  have hdis : (↑F : Set Gap).PairwiseDisjoint inside := by
+    intro p _ q _ hpq
+    change Disjoint (inside p) (inside q)
+    rw [Set.disjoint_left]
+    intro z hz hz'
+    rcases p.prop.separated q.prop (fun h ↦ hpq (Subtype.ext h)) with h | h
+    · exact (hz.2.trans_le h).not_ge hz'.1.le
+    · exact (hz'.2.trans_le h).not_ge hz.1.le
+  have hsub : (⋃ p ∈ F, inside p) ⊆ Icc (0 : ℝ) 1 := by
+    intro z hz
+    simp only [mem_iUnion] at hz
+    obtain ⟨p, _, hz⟩ := hz
+    exact ⟨(p.prop.bounds.1.trans hz.1).le, (hz.2.trans p.prop.bounds.2.2).le⟩
+  have hcast : ENNReal.ofReal (∑ p ∈ F, gapLength p) = ∑ p ∈ F, ENNReal.ofReal (gapLength p) := by
+    classical
+    clear hsub hdis
+    induction F using Finset.induction_on with
+    | empty => simp
+    | insert p F hp ih =>
+      simp only [Finset.sum_insert hp, ENNReal.ofReal_add (gapLength_nonneg p)
+        (Finset.sum_nonneg (fun q _ ↦ gapLength_nonneg q)), ih]
+  have hvol : (∑ p ∈ F, volume (inside p)) = ∑ p ∈ F, ENNReal.ofReal (gapLength p) := by
+    simp only [inside, Real.volume_Ioo, gapLength]
+  have hle : ENNReal.ofReal (∑ p ∈ F, gapLength p) ≤ 1 := by
+    rw [hcast, ← hvol, ← measure_biUnion_finset hdis (fun _ _ ↦ measurableSet_Ioo)]
+    exact (measure_mono hsub).trans_eq (by simp [Real.volume_Icc])
+  have h := ENNReal.toReal_mono ENNReal.one_ne_top hle
+  simpa [ENNReal.toReal_ofReal (Finset.sum_nonneg (fun p _ ↦ gapLength_nonneg p))] using h
+
+private theorem gapLength_summable : Summable gapLength :=
+  summable_of_sum_le gapLength_nonneg sum_gapLength_le_one
+
+private noncomputable def completed (t : ℝ) : ℝ :=
+  ∑' p : Gap, if p.val.2 ≤ t then gapLength p else 0
+
+private theorem completed_summable (t : ℝ) :
+    Summable (fun p : Gap ↦ if p.val.2 ≤ t then gapLength p else 0) := by
+  apply Summable.of_nonneg_of_le _ _ gapLength_summable
+  · intro p
+    split_ifs <;> simp [gapLength_nonneg p]
+  · intro p
+    split_ifs <;> simp [gapLength_nonneg p]
+
+private theorem completed_nonneg (t : ℝ) : 0 ≤ completed t := by
+  apply tsum_nonneg
+  intro p
+  split_ifs <;> simp [gapLength_nonneg p]
+
+private theorem completed_le_one (t : ℝ) : completed t ≤ 1 := by
+  refine ((completed_summable t).tsum_le_tsum ?_ gapLength_summable).trans
+    (gapLength_summable.tsum_le_of_sum_le sum_gapLength_le_one)
+  intro p
+  split_ifs <;> simp [gapLength_nonneg p]
+
+private theorem completed_zero : completed 0 = 0 := by
+  simp [completed, fun (p : Gap) ↦ (p.prop.bounds.1.trans p.prop.bounds.2.1).not_ge]
+
+private theorem completed_of_one_le {t : ℝ} (ht : 1 ≤ t) : completed t = ∑' p : Gap, gapLength p := by
+  simp [completed, fun (p : Gap) ↦ p.prop.bounds.2.2.le.trans ht]
+
+private theorem completed_jump (p : Gap) : completed p.val.2 - completed p.val.1 = gapLength p := by
+  let d (q : Gap) := (if q.val.2 ≤ p.val.2 then gapLength q else 0) -
+    if q.val.2 ≤ p.val.1 then gapLength q else 0
+  have h : HasSum d (completed p.val.2 - completed p.val.1) :=
+    (completed_summable _).hasSum.sub (completed_summable _).hasSum
+  have hsingle : HasSum d (d p) := by
+    apply hasSum_single
+    intro q hne
+    rcases q.prop.separated p.prop (fun h ↦ hne (Subtype.ext h)) with hqp | hpq
+    · simp [d, hqp, hqp.trans p.prop.bounds.2.1.le]
+    · have h' := hpq.trans_lt q.prop.bounds.2.1
+      simp [d, h'.not_ge, (p.prop.bounds.2.1.trans h').not_ge]
+  simpa [d, p.prop.bounds.2.1.not_ge] using h.unique hsingle
+
+private noncomputable def mixed (t : ℝ) : ℝ := staircase t + completed t
+
+private theorem mixed_jump (p : Gap) : mixed p.val.2 - mixed p.val.1 = gapLength p := by
+  simp only [mixed, p.prop.noop]
+  linarith [completed_jump p]
+
+private theorem mixed_bounds (t : ℝ) : 0 ≤ mixed t ∧ mixed t ≤ 2 := by
+  have hl : 0 ≤ staircase t := ge_of_tendsto (approx_tendsto t) (.of_forall fun n ↦ (approx_bounds n t).1)
+  have hu : staircase t ≤ 1 := le_of_tendsto (approx_tendsto t) (.of_forall fun n ↦ (approx_bounds n t).2)
+  exact ⟨add_nonneg hl (completed_nonneg t), by
+    change staircase t + completed t ≤ 2
+    linarith [completed_le_one t]⟩
+
+private noncomputable def mixedTrace (t : ℝ≥0) (_ _ : Fin 1) : EReal := (mixed t : ℝ)
+
+private theorem clip_mixed (t : ℝ≥0) :
+    (max ((0 : ℝ) : EReal) (min ((2 : ℝ) : EReal) (mixedTrace t 0 0))).toReal = mixed t := by
+  have hl : ((0 : ℝ) : EReal) ≤ ↑(mixed (t : ℝ)) := EReal.coe_le_coe_iff.mpr (mixed_bounds t).1
+  have hu : (↑(mixed (t : ℝ)) : EReal) ≤ ((2 : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr (mixed_bounds t).2
+  rw [mixedTrace, min_eq_right hu, max_eq_right hl, EReal.toReal_coe]
+
+private abbrev FirstWindow := {p // p ∈ cantorWrites 0 (id 0) ∧ p.2 ∈ Ioc (0 : ℝ≥0) 1}
+
+private def gapInterval (p : Gap) : FirstWindow :=
+  ⟨(⟨p.val.1, p.prop.bounds.1.le⟩, ⟨p.val.2, (p.prop.bounds.1.trans p.prop.bounds.2.1).le⟩),
+    Or.inl p.prop, (p.prop.bounds.1.trans p.prop.bounds.2.1), p.prop.bounds.2.2.le⟩
+
+private theorem gapInterval_injective : Function.Injective gapInterval := by
+  intro p q hpq
+  apply Subtype.ext
+  exact Prod.ext (congrArg (fun r : FirstWindow ↦ (r.val.1 : ℝ)) hpq)
+    (congrArg (fun r : FirstWindow ↦ (r.val.2 : ℝ)) hpq)
+
+private theorem gapInterval_surjective : Function.Surjective gapInterval := by
+  rintro ⟨p, hp, hm⟩
+  rcases hp with hp | ⟨k, rfl⟩
+  · refine ⟨⟨((p.1 : ℝ), (p.2 : ℝ)), hp⟩, ?_⟩
+    exact Subtype.ext (Prod.ext (Subtype.ext rfl) (Subtype.ext rfl))
+  · have hlt : (1 : ℝ≥0) < ↑(k + 2 : ℕ) := by exact_mod_cast (show 1 < k + 2 by omega)
+    exact (hlt.not_ge hm.2).elim
+
+-- Genuine jumps do not make the previous interval guard sufficient: every gap
+-- finish is a changing write, and the mixed trace is constant if none is crossed.
+example (s t : ℝ≥0) (hst : s ≤ t)
+    (hgap : Disjoint (Ioc s t)
+      (Prod.snd '' {p ∈ cantorWrites 0 0 | mixedTrace p.1 0 0 ≠ mixedTrace p.2 0 0})) :
+    mixedTrace t 0 0 = mixedTrace s 0 0 := by
+  have hcross (p : Gap) : ¬ ((s : ℝ) < p.val.2 ∧ p.val.2 ≤ (t : ℝ)) := by
+    intro hp
+    have hne : mixedTrace (gapInterval p).val.1 0 0 ≠ mixedTrace (gapInterval p).val.2 0 0 := by
+      intro he
+      have he' : mixed p.val.1 = mixed p.val.2 := EReal.coe_injective he
+      have hlen : 0 < gapLength p := sub_pos.mpr p.prop.bounds.2.1
+      linarith [mixed_jump p]
+    exact Set.disjoint_left.mp hgap
+      (show (gapInterval p).val.2 ∈ Ioc s t from ⟨NNReal.coe_lt_coe.mp hp.1, NNReal.coe_le_coe.mp hp.2⟩)
+      ⟨(gapInterval p).val, ⟨(gapInterval p).prop.1, hne⟩, rfl⟩
+  have hstair := staircase_eq_of_no_gap_end (NNReal.coe_le_coe.mpr hst)
+    (fun a b hp ↦ hcross ⟨(a, b), hp⟩)
+  have hcompleted : completed t = completed s := by
+    have hread (p : Gap) : p.val.2 ≤ (t : ℝ) ↔ p.val.2 ≤ (s : ℝ) :=
+      ⟨fun ht ↦ le_of_not_gt fun hs ↦ hcross p ⟨hs, ht⟩, fun hs ↦ hs.trans (NNReal.coe_le_coe.mpr hst)⟩
+    unfold completed
+    congr 1
+    funext p
+    simp only [hread]
+  simp only [mixedTrace, mixed, hstair, hcompleted]
+
+-- Regardless of the chosen self-map, the mixed trace fails the pure-jump law:
+-- its genuine jumps sum to the completed gap mass, but the staircase adds another unit.
+example (f : ↑(univ : Set (Fin 1 → EReal)) → ↑(univ : Set (Fin 1 → EReal))) :
+    ¬ IsTotallyAsynchronousRun id univ f mixedTrace cantorWrites := by
+  intro h
+  obtain ⟨_, _, _, _, _, hh, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  have hs := (hh 0 0).2.2.2 0 2 (by norm_num) 0 1 (by norm_num)
+  have hsum : HasSum (fun p : FirstWindow ↦ mixed p.val.2 - mixed p.val.1)
+      (mixed (1 : ℝ) - mixed (0 : ℝ)) := by
+    simpa only [clip_mixed, NNReal.coe_zero, NNReal.coe_one] using hs
+  have hsum' := (gapInterval_injective.hasSum_iff (fun p hp ↦ (hp (gapInterval_surjective p)).elim)).2 hsum
+  have hsum'' : HasSum gapLength (mixed (1 : ℝ) - mixed (0 : ℝ)) := by
+    convert hsum' using 1
+    funext p
+    exact (mixed_jump p).symm
+  have heq := hsum''.unique gapLength_summable.hasSum
+  simp [mixed, staircase_one le_rfl, staircase_zero le_rfl, completed_zero, completed_of_one_le le_rfl] at heq
 
 end Cslib.Algorithms.Networking.AsynchronousIteration.Tests

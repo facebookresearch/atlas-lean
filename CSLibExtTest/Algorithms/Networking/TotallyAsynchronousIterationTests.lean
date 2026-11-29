@@ -13,6 +13,8 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Tests for the totally asynchronous iteration model
@@ -124,6 +126,82 @@ private theorem writes_separated (j i : Fin 2) :
     (writes j i).Pairwise fun p q ↦ p.2 ≤ q.1 ∨ q.2 ≤ p.1 := by
   fin_cases j <;> fin_cases i <;> exact periodic_pairwise (by decide)
 
+private noncomputable def stepAt (c u : ℝ≥0) : ℝ := if c ≤ u then 1 else 0
+
+-- A single scheduled threshold contributes exactly its scalar step across a window.
+private theorem hasSum_stepAt {W : Set (ℝ≥0 × ℝ≥0)} {q : ℝ≥0 × ℝ≥0} (hq : q ∈ W)
+    (hpos : ∀ p ∈ W, p.1 < p.2)
+    (hsep : W.Pairwise fun p r ↦ p.2 ≤ r.1 ∨ r.2 ≤ p.1)
+    {s t : ℝ≥0} (hst : s ≤ t) :
+    HasSum (fun p : {p // p ∈ W ∧ p.2 ∈ Ioc s t} ↦
+      stepAt q.2 p.val.2 - stepAt q.2 p.val.1) (stepAt q.2 t - stepAt q.2 s) := by
+  have hzero (p : ℝ≥0 × ℝ≥0) (hp : p ∈ W) (hne : p ≠ q) :
+      stepAt q.2 p.2 - stepAt q.2 p.1 = 0 := by
+    rcases hsep hp hq hne with hpq | hqp
+    · have hlt := hpq.trans_lt (hpos _ hq)
+      simp [stepAt, hlt.not_ge, ((hpos _ hp).trans hlt).not_ge]
+    · simp [stepAt, hqp, hqp.trans (hpos _ hp).le]
+  by_cases hw : q.2 ∈ Ioc s t
+  · let k : {p // p ∈ W ∧ p.2 ∈ Ioc s t} := ⟨q, hq, hw⟩
+    have h := hasSum_single (f := fun p : {p // p ∈ W ∧ p.2 ∈ Ioc s t} ↦
+      stepAt q.2 p.val.2 - stepAt q.2 p.val.1) k
+      (fun p hp ↦ hzero _ p.prop.1 (fun eq ↦ hp (Subtype.ext eq)))
+    simpa [k, stepAt, hw.1.not_ge, hw.2, (hpos _ hq).not_ge] using h
+  · have heq : q.2 ≤ t ↔ q.2 ≤ s :=
+      ⟨fun ht ↦ le_of_not_gt fun hs ↦ hw ⟨hs, ht⟩, fun hs ↦ hs.trans hst⟩
+    have hz (p : {p // p ∈ W ∧ p.2 ∈ Ioc s t}) :
+        stepAt q.2 p.val.2 - stepAt q.2 p.val.1 = 0 :=
+      hzero _ p.prop.1 (fun e ↦ hw (e ▸ p.prop.2))
+    have hvalue : stepAt q.2 t - stepAt q.2 s = 0 := by simp [stepAt, heq]
+    have hz' : (fun p : {p // p ∈ W ∧ p.2 ∈ Ioc s t} ↦
+        stepAt q.2 p.val.2 - stepAt q.2 p.val.1) = fun _ ↦ 0 := funext hz
+    rw [hz', hvalue]
+    exact hasSum_zero
+
+private noncomputable def clip (lo hi : ℝ) (v : EReal) : ℝ :=
+  (max (lo : EReal) (min (hi : EReal) v)).toReal
+
+private theorem trace_hasSum (lo hi : ℝ) {s t : ℝ≥0} (hst : s ≤ t) (j i : Fin 2) :
+    HasSum (fun p : {p // p ∈ writes j i ∧ p.2 ∈ Ioc s t} ↦
+      clip lo hi (trace p.val.2 j i) - clip lo hi (trace p.val.1 j i))
+      (clip lo hi (trace t j i) - clip lo hi (trace s j i)) := by
+  let low := clip lo hi ⊥
+  let high := clip lo hi ⊤
+  let d := high - low
+  fin_cases j <;> fin_cases i
+  · have hexp (u : ℝ≥0) : clip lo hi (trace u 0 0) = low + d * stepAt 9 u := by
+      by_cases hu : 9 ≤ u <;> simp [trace, stepAt, hu, d, low, high]
+    have h := (hasSum_stepAt change₉.1 (writes_pos 0 0) (writes_separated 0 0) hst).mul_left d
+    change HasSum (fun p : {p // p ∈ writes 0 0 ∧ p.2 ∈ Ioc s t} ↦
+      clip lo hi (trace p.val.2 0 0) - clip lo hi (trace p.val.1 0 0))
+      (clip lo hi (trace t 0 0) - clip lo hi (trace s 0 0))
+    simpa only [hexp, add_sub_add_left_eq_sub, ← mul_sub] using h
+  · have hexp (u : ℝ≥0) : clip lo hi (trace u 0 1) = low + d * stepAt 2 u := by
+      by_cases hu : 2 ≤ u <;> simp [trace, stepAt, hu, d, low, high]
+    have h := (hasSum_stepAt change₂.1 (writes_pos 0 1) (writes_separated 0 1) hst).mul_left d
+    change HasSum (fun p : {p // p ∈ writes 0 1 ∧ p.2 ∈ Ioc s t} ↦
+      clip lo hi (trace p.val.2 0 1) - clip lo hi (trace p.val.1 0 1))
+      (clip lo hi (trace t 0 1) - clip lo hi (trace s 0 1))
+    simpa only [hexp, add_sub_add_left_eq_sub, ← mul_sub] using h
+  · have hexp (u : ℝ≥0) : clip lo hi (trace u 1 0) = high - d * stepAt 4 u + d * stepAt 10 u := by
+      by_cases h₄ : 4 ≤ u <;> by_cases h₁₀ : 10 ≤ u
+      · simp [trace, stepAt, h₄, h₁₀, not_lt.mpr h₁₀, high]
+      · simp [trace, stepAt, h₄, h₁₀, lt_of_not_ge h₁₀, d, low, high]
+      · exact (h₄ ((by norm_num : (4 : ℝ≥0) ≤ 10).trans h₁₀)).elim
+      · simp [trace, stepAt, h₄, h₁₀, high]
+    have h₄ := (hasSum_stepAt change₄.1 (writes_pos 1 0) (writes_separated 1 0) hst).mul_left d
+    have h₁₀ := (hasSum_stepAt change₁₀.1 (writes_pos 1 0) (writes_separated 1 0) hst).mul_left d
+    have heq (a b : ℝ≥0) :
+        clip lo hi (trace a 1 0) - clip lo hi (trace b 1 0) =
+          d * (stepAt 10 a - stepAt 10 b) - d * (stepAt 4 a - stepAt 4 b) := by
+      simp only [hexp]
+      ring
+    change HasSum (fun p : {p // p ∈ writes 1 0 ∧ p.2 ∈ Ioc s t} ↦
+      clip lo hi (trace p.val.2 1 0) - clip lo hi (trace p.val.1 1 0))
+      (clip lo hi (trace t 1 0) - clip lo hi (trace s 1 0))
+    simpa only [heq] using h₁₀.sub h₄
+  · simp [trace]
+
 private theorem validTrace : IsTotallyAsynchronousRun id univ update trace writes := by
   apply isTotallyAsynchronousRun_iff.mpr
   refine ⟨writes_pos, writes_separated, ?_, ?_, ?_, ?_, ?_⟩
@@ -167,7 +245,7 @@ private theorem validTrace : IsTotallyAsynchronousRun id univ update trace write
       by_cases hk' : (9 : ℝ≥0) ≤ 6 * (k : ℝ≥0) + 3 <;> simp [trace, hcut, hk']
     · exact (hne rfl).elim
   · intro j i
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro s t hst h
       fin_cases j <;> fin_cases i
       · have h9 := cutoff_iff hst h change₉
@@ -182,6 +260,8 @@ private theorem validTrace : IsTotallyAsynchronousRun id univ update trace write
       exact trace_continuousWithinAt (fun _ ↦ subset_rfl)
     · intro t ht
       exact trace_continuousWithinAt (fun hw ↦ (ht hw).elim)
+    · intro lo hi _ s t hst
+      exact trace_hasSum lo hi hst j i
   · intro m a
     obtain ⟨k, hk⟩ := exists_nat_gt a
     have hstart (c : ℕ) : a ≤ ↑(6 * k + c : ℕ) :=
@@ -352,7 +432,7 @@ example : IsTotallyAsynchronousRun id univ id (fun _ _ _ ↦ (⊥ : EReal)) accu
   · exact fun _ _ _ _ ↦ ⟨mem_univ _, fun _ _ ↦ rfl⟩
   · exact fun _ _ _ _ _ _ _ _ ↦ rfl
   · exact fun _ _ ↦ ⟨fun _ _ _ _ ↦ rfl, fun _ ↦ continuousWithinAt_const,
-      fun _ _ ↦ continuousWithinAt_const⟩
+      fun _ _ ↦ continuousWithinAt_const, fun _ _ _ _ _ _ ↦ by simp⟩
   · intro m a
     obtain ⟨k, hk⟩ := exists_nat_gt a
     have hs : (k : ℝ≥0) ≤ ↑(k + 1 : ℕ) := by exact_mod_cast (show k ≤ k + 1 by omega)
@@ -368,7 +448,7 @@ example : ¬ IsTotallyAsynchronousRun id univ id jumpTrace accumulatingWrites :=
     rintro ⟨p, ⟨hp, _⟩, hfinish⟩
     exact accumulatingWrites_no_one ⟨p, hp, hfinish⟩
   have htop : Tendsto (fun t ↦ jumpTrace t 0 0) (𝓝[Iio 1] (1 : ℝ≥0)) (𝓝 ⊤) := by
-    simpa [ContinuousWithinAt, jumpTrace] using (hhold 0 0).2.2 1 hnot
+    simpa [ContinuousWithinAt, jumpTrace] using (hhold 0 0).2.2.1 1 hnot
   have hbot : Tendsto (fun t ↦ jumpTrace t 0 0) (𝓝[Iio 1] (1 : ℝ≥0)) (𝓝 ⊥) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [self_mem_nhdsWithin (s := Iio (1 : ℝ≥0))] with t ht
