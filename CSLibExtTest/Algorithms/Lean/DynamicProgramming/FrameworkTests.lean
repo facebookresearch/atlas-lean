@@ -41,6 +41,8 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.not_mem_reach_of_mem_deps
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_time
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem
+#check Cslib.Algorithms.Lean.RodCutting.table_zero
+#check Cslib.Algorithms.Lean.RodCutting.candidate_le_table
 
 def deps3 (x : Fin 3) : List (Fin 3) :=
   if _ : x.val = 0 then [] else [⟨x.val - 1, by have hx := x.isLt; omega⟩]
