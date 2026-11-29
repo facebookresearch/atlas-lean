@@ -12,7 +12,6 @@ public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Order.WellFoundedSet
 public import Mathlib.Topology.ContinuousOn
 public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Topology.Instances.NNReal.Lemmas
@@ -60,16 +59,14 @@ transmitting. Time outside a node's computations and outgoing transmissions is i
   `x s m` into `x t j`.
 * A completion is value-changing for a coordinate if the values in its buffer at the start
   and end of that write differ. A coordinate holds its value across every interval `(s, t]`
-  with no such completion. The value-changing completion times of each coordinate in each
-  buffer are well-ordered in chronological order, so any nonempty set of them has a first
-  element. This does not constrain the timing of no-op writes or preclude accumulation from
-  below. Values are right-continuous and at nonchanging times agree with their left limits
-  (if there are times to their left). Thus after the last value-changing write the buffer
-  holds that write's value, or the initial value if none has occurred. If there are earlier
-  value-changing writes but no last one, the value at their accumulation point is their
-  left limit, held until the next change. Values at completions are the new values, including
-  when an operation starts at that time. Initial buffers need not match across nodes;
-  membership in `X` is required at computation starts, not at every time.
+  with no such completion, even if it contains no-op writes. The trace is right-continuous
+  everywhere and agrees with its left limit at times without a value-changing completion
+  (when there are times to the left). Thus the coordinate holds the latest changed value
+  when there is a latest change, and the initial value if there has been no change.
+  Completion times may accumulate from either side; the corresponding one-sided limits
+  still apply. Values at completions are the new values, including when an operation starts
+  at that time. Initial buffers need not match across nodes; membership in `X` is required
+  at computation starts, not at every time.
 * For each sender `m` and time `a`, one window `[a, b]` with `b > a` contains a whole
   computation of `m` and a whole transmission from `m` to each other node (Assumption A).
   Thus every buffer is written at unbounded times, and the sample times of writes to each
@@ -88,10 +85,9 @@ def IsTotallyAsynchronousRun (owner : I → Fin n) (X : Set (I → EReal)) (f : 
   (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
   (∀ j i,
     let changed := Prod.snd '' {p ∈ writes j (owner i) | x p.1 j i ≠ x p.2 j i}
-    changed.IsWF ∧
-      (∀ s t, s ≤ t → Disjoint (Set.Ioc s t) changed → x t j i = x s j i) ∧
-      (∀ t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
-      ∀ t, t ∉ changed → ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
+    (∀ s t, s ≤ t → Disjoint (Set.Ioc s t) changed → x t j i = x s j i) ∧
+    (∀ t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
+    ∀ t, t ∉ changed → ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
   ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b
 
 /- Public introduction and elimination interface for the run predicate. -/
@@ -106,10 +102,9 @@ theorem isTotallyAsynchronousRun_iff {owner : I → Fin n} {X : Set (I → EReal
       (∀ j m s t, j ≠ m → (s, t) ∈ writes j m → ∀ i, owner i = m → x t j i = x s m i) ∧
       (∀ j i,
         let changed := Prod.snd '' {p ∈ writes j (owner i) | x p.1 j i ≠ x p.2 j i}
-        changed.IsWF ∧
-          (∀ s t, s ≤ t → Disjoint (Set.Ioc s t) changed → x t j i = x s j i) ∧
-          (∀ t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
-          ∀ t, t ∉ changed → ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
+        (∀ s t, s ≤ t → Disjoint (Set.Ioc s t) changed → x t j i = x s j i) ∧
+        (∀ t, ContinuousWithinAt (fun u ↦ x u j i) (Set.Ici t) t) ∧
+        ∀ t, t ∉ changed → ContinuousWithinAt (fun u ↦ x u j i) (Set.Iio t) t) ∧
       ∀ m a, ∃ b > a, ∀ j, ∃ p ∈ writes j m, a ≤ p.1 ∧ p.2 ≤ b :=
   Iff.rfl
 

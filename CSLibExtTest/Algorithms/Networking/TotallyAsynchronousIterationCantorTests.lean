@@ -307,7 +307,7 @@ example : ¬ IsTotallyAsynchronousRun id univ id cantorTrace cantorWrites := by
     rw [Set.disjoint_left]
     rintro _ _ ⟨p, ⟨hp, hne⟩, _⟩
     exact hne (cantorWrites_noop p hp)
-  have heq := (hhold 0 0).2.1 0 1 (by norm_num) hgap
+  have heq := (hhold 0 0).1 0 1 (by norm_num) hgap
   norm_num [cantorTrace, staircase_zero le_rfl, staircase_one le_rfl] at heq
 
 end Cslib.Algorithms.Networking.AsynchronousIteration.Tests
