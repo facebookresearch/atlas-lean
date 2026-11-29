@@ -14,7 +14,7 @@ and $0 < R_\nu \le 1$. $R_\nu$ is nonincreasing in $\beta_\nu$, equals $1$ when 
 
 ## Depends on
 
-None.
+- [The Eddington–Barbier relation](eddington-barbier-relation.md): the transfer equation and growth condition for each intensity in its own optical depth.
 
 ## Proof depends on
 

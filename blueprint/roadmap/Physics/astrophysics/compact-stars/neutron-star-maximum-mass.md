@@ -1,6 +1,6 @@
-# Maximum mass of cold neutron stars in general relativity
+# Finite-radius neutron-star models and the maximum-mass problem
 
-Planned target: within a stated class of cold equations of state, the gravitational masses of static, spherically symmetric stars should be bounded above. Existence of finite-radius stars is established for a precise class; the mass bound, whether it is attained, and radial stability are held as separate acceptance tasks.
+For a cold fluid whose low-density adiabatic index is bounded below by a constant greater than $4/3$, the regular spherical equilibria described below have finite radius. This does not determine whether their masses have a finite supremum, whether a star attains it, or which equilibria are radially stable.
 
 **Model.** A static, spherically symmetric, cold perfect-fluid star in general relativity obeys the Tolman–Oppenheimer–Volkoff equations
 
@@ -14,10 +14,10 @@ with $m(0) = 0$, central pressure $P(0) = p_c > 0$, energy density $\varepsilon$
 
 **Statement.**
 
-1. *(Established.)* For $p \in \mathcal E$ and each admissible $p_c=p(n_c)$ with $n_c>0$, there is a unique continuously differentiable regular solution; it has finite radius $R(p_c)$, and $2Gm(r)/(rc^2) < 8/9$ for $0 < r < R(p_c)$. This defines the mass function $p_c \mapsto M(p_c)$.
-2. *(Mass bound, deferred.)* Specify the low-density equation of state below a matching density $\varepsilon_0$, the causal class allowed above it, and the admissible central pressures. Determine which supremum of $M$ is bounded and with what constant under those assumptions.
-3. *(Attainment, deferred.)* Determine whether that supremum is attained at a finite central pressure; a finite bound alone is not a maximum.
-4. *(Radial stability, deferred.)* Identify conditions, if any, relating a change in the number of unstable radial modes to a turning point along a specified equilibrium family.
+1. **Finite-radius equilibrium.** For $p \in \mathcal E$ and each admissible $p_c=p(n_c)$ with $n_c>0$, there is a unique continuously differentiable regular solution; it has finite radius $R(p_c)$, and $2Gm(r)/(rc^2) < 8/9$ for $0 < r < R(p_c)$. This defines the mass function $p_c \mapsto M(p_c)$.
+2. **Mass bound.** For equations of state fixed below a matching energy density $\varepsilon_0$ and causal above it, which assumptions on the equation of state and the central pressures give a finite upper bound on the masses? How does the bound depend on the matching data?
+3. **Attainment.** For a fixed equation of state, is the supremum of $M(p_c)$ over admissible central pressures attained at a finite $p_c$?
+4. **Radial stability.** Along a specified equilibrium family, under which hypotheses does the number of unstable radial modes change at a turning point of $M(p_c)$?
 
 ## Depends on
 
@@ -31,12 +31,12 @@ None.
 
 Part 1 is the main result of the cited review: local existence and uniqueness at a regular centre is its Theorem 2; Theorem 3 excludes an infinite radius when $\gamma_1 > 4/3$; and Theorem 4 gives $2m/r < 8/9$, which excludes the denominator vanishing before the surface. The low-density condition is $\gamma_1 > 4/3$, that is, polytropic index below $3$ near the surface. The Newtonian finite-radius criterion for polytropes, index below $5$, is not what that source proves in general relativity, and this page does not claim it.
 
-Parts 2 to 4 are held. Each is a future acceptance task, and none is implied by part 1.
+Finite radius for each central pressure does not give a mass bound uniform over central pressures or equations of state. The other three questions require different results:
 
-- **Mass bound (part 2).** Missing: a readable source stating the bound as a theorem, with its exact hypotheses (the equation of state below $\varepsilon_0$, causality and stability conditions above it) and the form of the bound. The cited 1974 paper reports $3.2$ solar masses from general relativity, causality and Le Chatelier's principle for its own choice of low-density equation of state and matching density. That is one restricted bound, not a general theorem with an explicit constant, and a scaling law in $\varepsilon_0$ is not asserted here until a source with a locator is read.
-- **Attained maximum (part 3).** A finite supremum need not be attained. Missing: continuity of $M$ in $p_c$ on $(0, \infty)$, its limits as $p_c \to 0$ and as $p_c \to \infty$, and the hypotheses under which they hold.
-- **Radial stability (part 4).** Missing: the radial pulsation equation as a Sturm–Liouville problem, with its boundary conditions, and a dedicated source stating the turning-point theorem with its hypotheses and a locator. Until then, no stability claim is made for any branch of $M(p_c)$.
-- **The TOV equation as a page of its own**, the static spherically symmetric reduction of the Einstein equation with a perfect fluid, which this node will then list under its dependency sections.
+- **Mass bound (part 2).** A bound over a class of equations of state must specify the low-density relation, matching density and constraints above it. Rhoades and Ruffini report $3.2$ solar masses for their matching assumptions, using general relativity, causality and Le Chatelier's principle. That value is not a universal constant for the class $\mathcal E$.
+- **Attainment (part 3).** A finite supremum need not be attained. One approach studies continuity of $M(p_c)$ and its behavior at the endpoints of the admissible pressure range, to decide whether the largest mass occurs in the interior.
+- **Radial stability (part 4).** The radial pulsation problem needs a differential operator and boundary conditions at the centre and surface. Relating its unstable modes to turning points requires a theorem for that family of equilibria; a mass curve alone does not determine stability.
+- **TOV equations.** A derivation of the equilibrium model starts from the static, spherically symmetric Einstein equations with a perfect fluid.
 
 The Chandrasekhar mass of an ideal white dwarf is the Newtonian, electron-supported analogue of the question, recorded here as context rather than as a dependency. The numerical maximum mass of real neutron stars depends on the equation of state of dense matter, which is not settled; the cited lecture notes give a probable range of 2 to 3 solar masses.
 

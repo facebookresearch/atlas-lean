@@ -4,4 +4,4 @@ Neutron-star models distinguish finite-radius equilibrium from the separate ques
 
 - [Mass–radius relation of non-relativistic degenerate stars](degenerate-star-mass-radius-relation.md)
 - [Chandrasekhar mass of an ideal white dwarf](chandrasekhar-mass.md)
-- [Maximum mass of cold neutron stars in general relativity](neutron-star-maximum-mass.md)
+- [Finite-radius neutron-star models and the maximum-mass problem](neutron-star-maximum-mass.md)

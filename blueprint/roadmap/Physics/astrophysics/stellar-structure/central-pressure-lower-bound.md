@@ -16,7 +16,7 @@ $$
 P(0) > \frac{GM^2}{8\pi R^4}.
 $$
 
-The bound uses no equation of state and no monotonicity of $\rho$. For the Sun ($M_\odot$, $R_\odot$) it gives $P_c > 4.5 \times 10^{14}\ \mathrm{dyn\,cm^{-2}}$. Strictness needs $M > 0$; continuity of $\rho$ at the centre makes $m(r)^2/r^4 \to 0$.
+The bound uses no equation of state and no monotonicity of $\rho$. For the Sun, Pols gives $P_c > 4.4 \times 10^{14}\ \mathrm{dyn\,cm^{-2}}$ immediately after Eq. (2.16). Strictness needs $M > 0$; continuity of $\rho$ at the centre makes $m(r)^2/r^4 \to 0$.
 
 ## Depends on
 
