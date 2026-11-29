@@ -239,7 +239,7 @@ theorem laplacian_dart_mulVec_eq_zero_iff {w : Sym2 V → ℝ} (hw : ∀ e ∈ G
   · intro hconst
     rw [← hzero, hquad]
     refine Finset.sum_eq_zero fun d _ => ?_
-    show (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 = 0
+    change (w d.edge / 2) * (x d.fst - x d.snd) ^ 2 = 0
     by_cases hle : w d.edge ≤ 0
     · have hw0 : w d.edge = 0 := le_antisymm hle (hw d.edge d.edge_mem)
       simp [hw0]
