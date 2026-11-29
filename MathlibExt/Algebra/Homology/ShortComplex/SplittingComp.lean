@@ -42,7 +42,7 @@ complex with retraction r₂ : Z → Y. The map (g₁ ∘ r₂,g₂) : Z → Z�
 splitting of the first short complex is needed for this zero-composite equation. -/
 theorem compLeft_zero
     {X Y Z Z₁ Z₂ : C}
-    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} (w₁ : f₁ ≫ g₁ = 0)
     {f₂ : Y ⟶ Z} {g₂ : Z ⟶ Z₂} {w₂ : f₂ ≫ g₂ = 0}
     [HasBinaryBiproduct Z₁ Z₂]
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
@@ -77,7 +77,7 @@ noncomputable def compLeft
     (s₁ : (ShortComplex.mk f₁ g₁ w₁).Splitting)
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
     (ShortComplex.mk (f₁ ≫ f₂) (biprod.lift (s₂.r ≫ g₁) g₂)
-      (compLeft_zero (w₁ := w₁) s₂)).Splitting where
+      (compLeft_zero w₁ s₂)).Splitting where
   r := s₂.r ≫ s₁.r
   s := biprod.desc (s₁.s ≫ f₂) s₂.s
   f_r := by
@@ -181,22 +181,25 @@ complex with retraction r₂ : Z → Y. The cofork leg (g₁ ∘ r₂,g₂) : Z 
 composite with f₂ ∘ f₁ define a cokernel cofork for the composite left arrow. -/
 noncomputable def compLeftCokernelCofork
     {X Y Z Z₁ Z₂ : C}
-    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} (w₁ : f₁ ≫ g₁ = 0)
     {f₂ : Y ⟶ Z} {g₂ : Z ⟶ Z₂} {w₂ : f₂ ≫ g₂ = 0}
     [HasBinaryBiproduct Z₁ Z₂]
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
     CokernelCofork (f₁ ≫ f₂) :=
   CokernelCofork.ofπ (biprod.lift (s₂.r ≫ g₁) g₂)
-    (compLeft_zero (w₁ := w₁) s₂)
+    (compLeft_zero w₁ s₂)
 
+/-- For short complexes X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ in a preadditive
+category with Z₁ ⊕ Z₂, let s₂ split the second complex with retraction r₂. The leg of
+the canonical cokernel cofork for f₂ ∘ f₁ is (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂. -/
 @[simp]
 theorem compLeftCokernelCofork_π
     {X Y Z Z₁ Z₂ : C}
-    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} (w₁ : f₁ ≫ g₁ = 0)
     {f₂ : Y ⟶ Z} {g₂ : Z ⟶ Z₂} {w₂ : f₂ ≫ g₂ = 0}
     [HasBinaryBiproduct Z₁ Z₂]
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
-    (compLeftCokernelCofork (f₁ := f₁) (g₁ := g₁) (w₁ := w₁) s₂).π =
+    (compLeftCokernelCofork w₁ s₂).π =
       biprod.lift (s₂.r ≫ g₁) g₂ :=
   rfl
 
@@ -211,18 +214,17 @@ noncomputable def compLeftCokernelCoforkIsColimit
     [HasBinaryBiproduct Z₁ Z₂]
     (s₁ : (ShortComplex.mk f₁ g₁ w₁).Splitting)
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
-    IsColimit (compLeftCokernelCofork
-      (f₁ := f₁) (g₁ := g₁) (w₁ := w₁) s₂) := by
+    IsColimit (compLeftCokernelCofork w₁ s₂) := by
   let s := compLeft s₁ s₂
   let q : Z ⟶ Z₁ ⊞ Z₂ := biprod.lift (s₂.r ≫ g₁) g₂
   letI : Epi q := by
     change Epi (ShortComplex.mk (f₁ ≫ f₂) q
-      (compLeft_zero (w₁ := w₁) s₂)).g
+      (compLeft_zero w₁ s₂)).g
     exact s.epi_g
   change IsColimit (CokernelCofork.ofπ q
-    (compLeft_zero (w₁ := w₁) s₂))
+    (compLeft_zero w₁ s₂))
   refine CokernelCofork.IsColimit.ofπ' q
-    (compLeft_zero (w₁ := w₁) s₂) ?_
+    (compLeft_zero w₁ s₂) ?_
   intro T k hk
   refine ⟨s.s ≫ k, ?_⟩
   have h := congrArg (fun t : Z ⟶ Z => t ≫ k) s.id
