@@ -42,11 +42,13 @@ example : cppTail (1 / 2) (3 / 5) 1 0 = 1 := by norm_num [cppTail]
 mother, which happens with probability `p`. -/
 example : cppTail (1 / 2) (3 / 5) 1 1 = 1 / 2 := by norm_num [cppTail]
 
-/-- In the supercritical case the tail decreases to `0`; here `P(H > 2) = 5 / 16`. -/
+/-- In the supercritical case the tail decreases to `0` (not checked here); here
+`P(H > 2) = 5 / 16`. -/
 example : cppTail (1 / 2) (3 / 5) 1 2 = 5 / 16 := by norm_num [cppTail]
 
 /-- In the subcritical case (`r < p`) the tail decreases to `(p - r) / (1 - r) > 0`, the
-probability that two consecutive tips never coalesce; here `P(H > 1) = p` again. -/
+probability that two consecutive tips never coalesce (not checked here); here `P(H > 1) = p`
+again. -/
 example : cppTail (3 / 5) (1 / 2) 1 1 = 3 / 5 := by norm_num [cppTail]
 
 /-- Bernoulli sampling: `P(H_y > 1) = p / (p + y (1 - p))`. -/

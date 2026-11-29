@@ -38,16 +38,18 @@ at depth `T`. Through the law `genealogy ν keep T` of the node depths of the ke
 generation `T` of a planar Galton–Watson tree started from one individual (`Genealogy.lean`), with
 tips kept independently with probability `y` (`keep true = y`; `y = 1` keeps them all), it shows
 that this family, given that a tip is kept, has the law of the first stopped block
-`[T, H₁, …, H_{N_T - 1}]` of a coalescent point process of i.i.d. branch lengths, and it derives the
-likelihoods of the reduced tree, the law of `N_T`, the product law given `N_T` and the tail of the
-sampled depths. The i.i.d. property of the sequence `(H_i)` of the infinitely old population, and
-of its thinned sequence `(H_{y,i})`, is not formalised here. This file writes the rational
-expression of the tails `cppTail p r y n`. It need not be a tail outside that range; when the
-population is not sterile and the tips are kept with positive probability (`0 < r`, `0 < y`), it
-is the tail of the i.i.d. branch lengths whose coalescent point process, stopped at depth `T`, has
-the law of the genealogy of the kept tips of one ancestor's tree given that a tip is kept
-(`toReal_genealogy_linearFractional_div`); for `y = 1` it is the expression of the tail of `H`
-(`cppTail_one`).
+`[T, H₁, …, H_{N_T - 1}]` of a coalescent point process of i.i.d. branch lengths with the tail
+`cppTail p r y` (whatever their probability space), and it derives the likelihoods of the reduced
+tree, the law of `N_T`, the product law given `N_T` and the tail of the sampled depths. The i.i.d.
+property of the sequence `(H_i)` of the infinitely old population, and of its thinned sequence
+`(H_{y,i})`, is not formalised here. This file writes the rational expression of the tails
+`cppTail p r y n`. It need not be a tail outside `0 < p < 1`, `0 ≤ r ≤ 1`, `p ≠ r` and
+`0 ≤ y ≤ 1`; when the population is not sterile and the tips are kept with positive probability
+(`0 < r`, `0 < y`), it is the tail of the i.i.d. branch lengths whose coalescent point process,
+stopped at depth `T`, has the law of the genealogy of the kept tips of one ancestor's tree given
+that a tip is kept (`toReal_genealogy_linearFractional_div`,
+`toReal_genealogy_linearFractional_div_eq_measure`); for `y = 1` it is the expression of the tail
+of `H` (`cppTail_one`).
 
 ## Main definitions
 
@@ -58,7 +60,7 @@ the law of the genealogy of the kept tips of one ancestor's tree given that a ti
 * `cppTreeProb F T τ`: `F T ∏ (F (x_i - 1) - F x_i)` for `τ = [T, x₁, …, x_{n-1}]` with every
   `x_i ∈ [1, T]`, and `0` otherwise; when `F` is the tail of i.i.d. branch lengths `H`, the
   probability `P(H > T) ∏ P(H = x_i)` that the coalescent point process stopped at depth `T` has
-  the node depths `τ`.
+  the node depths `τ` (`measure_cppTree_eq`).
 
 ## Main results
 
@@ -75,8 +77,8 @@ the law of the genealogy of the kept tips of one ancestor's tree given that a ti
   the law of the number of kept tips `N_T`; for `0 < r` and `0 < y`, given `N_T ≥ 1` it is
   geometric with failure probability `P(H ≤ T)`.
 * `toReal_genealogy_linearFractional_div_length`: for `0 < r` and `0 < y`, given `N_T = n`, the
-  node depths are i.i.d. with the law of `H` given `H ≤ T`:
-  `P(𝐓 = τ | N_T = n) = ∏ᵢ (P(H = xᵢ) / P(H ≤ T))`.
+  tree has probability `P(𝐓 = τ | N_T = n) = ∏ᵢ (P(H = xᵢ) / P(H ≤ T))`, the product form of i.i.d.
+  node depths with the law of `H` given `H ≤ T`.
 * `cppTail_eq_sampled`: the expression `cppTail p r y` has the algebraic shape of `cppTail p r 1`
   with `p_y = 1 - y (1 - p)` and `r_y = 1 - y (1 - p) + r - p` in place of `p`, `r`, and `m` kept.
 * `law_linearFractional`: the generation sizes `Z_T` are again linear fractional.
@@ -185,10 +187,11 @@ theorem linearFractional_apply (hp : 0 < p) (hp1 : p ≤ 1) (hr : 0 ≤ r) (hr1 
 /-- The rational expression `(r - p) / (y (1 - p) m ^ n - (y (1 - p) - (r - p)))`, `m = r / p`,
 with Lean's division (`x / 0 = 0`). For `0 < p < 1`, `0 ≤ r ≤ 1`, `p ≠ r` and `0 ≤ y ≤ 1` its
 denominator is nonzero, and it is nonnegative, nonincreasing in `n`, at most `1` and `1` at
-`n = 0`. When moreover `0 < r` and `0 < y`, it is the tail `P(H_y > n)` of the i.i.d. branch
-lengths whose coalescent point process, stopped at depth `T`, has the law of the genealogy of the
-kept tips of a `(p, r)`-linear-fractional Galton–Watson tree whose tips are kept independently
-with probability `y`, given that a tip is kept (`toReal_genealogy_linearFractional_div`,
+`n = 0`: facts that this definition does not state, which the proofs of this file use. When
+moreover `0 < r` and `0 < y`, it is the tail `P(H_y > n)` of the i.i.d. branch lengths whose
+coalescent point process, stopped at depth `T`, has the law of the genealogy of the kept tips of a
+`(p, r)`-linear-fractional Galton–Watson tree whose tips are kept independently with probability
+`y`, given that a tip is kept (`toReal_genealogy_linearFractional_div`,
 `toReal_genealogy_linearFractional_div_eq_measure`); for `y = 1` (every tip kept) it is
 `(r - p) / ((1 - p) m ^ n - (1 - r))` (`cppTail_one`). It need not be a tail for other
 parameters: for `p = r` (the critical case) it is `0` for every `n`. -/
@@ -767,15 +770,16 @@ Let the offspring law be `(p, r)`-linear fractional with `0 < p < 1`, `0 ≤ r �
 keep each tip of generation `T` independently with probability `y ∈ [0, 1]` (`keep true = y`;
 `y = 1` keeps them all). Write `F n = cppTail p r y n` for the expression
 `(r - p) / (y (1 - p) m ^ n - (y (1 - p) - (r - p)))`, `m = r / p`, which for these parameters is
-the tail of a law on `{1, 2, …, ∞}`, and `s_T = y m ^ T F T`. Then no tip is kept with probability
-`1 - s_T`, and the genealogy of the kept tips is `τ = [T, x₁, …, x_{n-1}]` with probability `s_T`
-times the probability `F T ∏ (F (x_i - 1) - F x_i)` that the coalescent point process with i.i.d.
-branch lengths of tail `F`, stopped at depth `T`, has these node depths (`cppTreeProb`). So, when
-`s_T > 0`, as for `0 < r` and `0 < y` (`toReal_genealogy_linearFractional_div`), the genealogy of
-the kept tips given that a tip is kept has the law of the first stopped block of that coalescent
-point process. For `y = 0`,
-and for `r = 0` at `T ≥ 1`, `s_T = 0`: almost surely no tip is kept, and there is no conditional
-law. -/
+the tail of a law on `{1, 2, …, ∞}` (a fact that this theorem does not state), and
+`s_T = y m ^ T F T`. Then no tip is kept with probability `1 - s_T`, and the genealogy of the kept
+tips is `τ = [T, x₁, …, x_{n-1}]` with probability `s_T` times the probability
+`F T ∏ (F (x_i - 1) - F x_i)` that the coalescent point process with i.i.d. branch lengths of tail
+`F`, stopped at depth `T`, has these node depths (`cppTreeProb`, `measure_cppTree_eq`). So, when
+`s_T > 0`, as for `0 < r` and `0 < y` (`toReal_genealogy_linearFractional_div`,
+`toReal_genealogy_linearFractional_div_eq_measure`), the genealogy of the kept tips given that a
+tip is kept has the law of the first stopped block of that coalescent point process. For
+`y = 0`, and for `r = 0` at `T ≥ 1`, `s_T = 0`: almost surely no tip is kept, and there is no
+conditional law. -/
 theorem genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hr1 : r ≤ 1)
     (hpr : p ≠ r) {keep : PMF Bool} (hy : 0 ≤ y) (hkeep : keep true = ENNReal.ofReal y)
     (T : ℕ) (τ : List ℕ) :
@@ -943,9 +947,9 @@ private lemma cppTail_le_one (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hpr : p 
 genealogy) is `0` with probability `1 - s_T` and `n ≥ 1` with probability
 `s_T F T (1 - F T) ^ (n - 1)`. So, when `s_T > 0`, as for `0 < r` and `0 < y`
 (`toReal_map_length_genealogy_linearFractional_div`), given `K ≥ 1` it is geometric on
-`{1, 2, …}` with failure probability `P(H ≤ T) = 1 - F T`, as `N_T = min {i ≥ 1 | H_i > T}` is for
-i.i.d. branch lengths `H_i` with tail `F`. For `y = 0`, and for `r = 0` at `T ≥ 1`, `K = 0` almost
-surely. -/
+`{1, 2, …}` with failure probability `1 - F T`, which is the law of `N_T = min {i ≥ 1 | H_i > T}`
+for i.i.d. branch lengths `H_i` with tail `F` (a fact that this theorem does not state). For
+`y = 0`, and for `r = 0` at `T ≥ 1`, `K = 0` almost surely. -/
 theorem map_length_genealogy_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r)
     (hr1 : r ≤ 1) (hpr : p ≠ r) {keep : PMF Bool} (hy : 0 ≤ y)
     (hkeep : keep true = ENNReal.ofReal y) (T n : ℕ) :
@@ -1041,13 +1045,15 @@ private lemma survival_pos (hp : 0 < p) (hp1 : p < 1) (hr : 0 < r) (hpr : p ≠ 
 
 /-- **Likelihood of the reduced tree** (Cardona-Tobón–Palau 2026, Lemmas 2.2 and 2.4). Let
 `0 < p < 1`, `0 < r ≤ 1`, `p ≠ r`, and keep each tip with probability `y > 0`. Then a tip of
-generation `T` is kept with positive probability, and given that one is, the genealogy `τ ≠ []` of
-the kept tips has probability `cppTreeProb (cppTail p r y) T τ`: for `τ = [T, x₁, …, x_{n-1}]` with
-every `x_i ∈ [1, T]` it is `P(H > T) ∏ P(H = x_i)`, the probability that the coalescent point
-process with i.i.d. branch lengths `H` of tail `cppTail p r y` stopped at depth `T` has the node
-depths `τ`, and it is `0` for every other nonempty list. For `y = 1` this is the tree of all tips
-descending from the root, the ancestor `T` generations back; for `y < 1` it is the tree of a
-Bernoulli sample, and the tail is the expression of `P(H_y > n)` of Lemma 2.3. -/
+generation `T` is kept with positive probability (a fact that the proof uses and this theorem does
+not state), and given that one is, the genealogy `τ ≠ []` of the kept tips has probability
+`cppTreeProb (cppTail p r y) T τ`: for `τ = [T, x₁, …, x_{n-1}]` with every `x_i ∈ [1, T]` it is
+`P(H > T) ∏ P(H = x_i)`, the probability that the coalescent point process with i.i.d. branch
+lengths `H` of tail `cppTail p r y` stopped at depth `T` has the node depths `τ`
+(`measure_cppTree_eq`, `toReal_genealogy_linearFractional_div_eq_measure`), and it is `0` for
+every other nonempty list. For `y = 1` this is the tree of all tips descending from the root, the
+ancestor `T` generations back; for `y < 1` it is the tree of a Bernoulli sample, and the tail is
+the expression of `P(H_y > n)` of Lemma 2.3. -/
 theorem toReal_genealogy_linearFractional_div (hp : 0 < p) (hp1 : p < 1) (hr : 0 < r)
     (hr1 : r ≤ 1) (hpr : p ≠ r) {keep : PMF Bool} (hy : 0 < y)
     (hkeep : keep true = ENNReal.ofReal y) (T : ℕ) {τ : List ℕ} (hτ : τ ≠ []) :
@@ -1092,8 +1098,9 @@ theorem toReal_genealogy_linearFractional_div_eq_measure (hp : 0 < p) (hp1 : p <
 
 /-- **`N_T` is geometric.** Let `0 < p < 1`, `0 < r ≤ 1`, `p ≠ r`, and keep each tip with
 probability `y > 0`. Given that a tip of generation `T` is kept, the number of kept tips is `n ≥ 1`
-with probability `P(H > T) P(H ≤ T) ^ (n - 1)`, where `P(H > T) = cppTail p r y T`: geometric with
-failure probability `P(H ≤ T)`. -/
+with probability `P(H > T) P(H ≤ T) ^ (n - 1)`, where `P(H > T)` stands for `cppTail p r y T` and
+`P(H ≤ T)` for `1 - cppTail p r y T`: the masses of the geometric law on `{1, 2, …}` with failure
+probability `P(H ≤ T)`. -/
 theorem toReal_map_length_genealogy_linearFractional_div (hp : 0 < p) (hp1 : p < 1) (hr : 0 < r)
     (hr1 : r ≤ 1) (hpr : p ≠ r) {keep : PMF Bool} (hy : 0 < y)
     (hkeep : keep true = ENNReal.ofReal y) (T : ℕ) {n : ℕ} (hn : 1 ≤ n) :
@@ -1126,7 +1133,10 @@ private lemma prod_map_div (f : ℕ → ℝ) (c : ℝ) (xs : List ℕ) :
 Let `0 < p < 1`, `0 < r ≤ 1`, `p ≠ r`, keep each tip with probability `y > 0`, and let `H` have the
 tail `cppTail p r y`. Given that exactly `n = xs.length + 1` tips of generation `T` are kept, the
 genealogy of the kept tips is `[T, x₁, …, x_{n-1}]`, for every `x_i ∈ [1, T]`, with probability
-`∏ᵢ (P(H = xᵢ) / P(H ≤ T))`: the node depths are i.i.d. with the law of `H` given `H ≤ T`. -/
+`∏ᵢ (P(H = xᵢ) / P(H ≤ T))`, where `P(H = x)` and `P(H ≤ T)` stand for
+`cppTail p r y (x - 1) - cppTail p r y x` and `1 - cppTail p r y T`. So the node depths are i.i.d.
+with the law of `H` given `H ≤ T`, a reading that this theorem does not state: it needs these
+factors to be the masses of a law on `[1, T]`. -/
 theorem toReal_genealogy_linearFractional_div_length (hp : 0 < p) (hp1 : p < 1) (hr : 0 < r)
     (hr1 : r ≤ 1) (hpr : p ≠ r) {keep : PMF Bool} (hy : 0 < y)
     (hkeep : keep true = ENNReal.ofReal y) (T : ℕ) {xs : List ℕ}
@@ -1177,9 +1187,9 @@ theorem toReal_genealogy_linearFractional_div_length (hp : 0 < p) (hp1 : p < 1) 
 `0 ≤ r ≤ 1` and `p ≠ r`. Started from one individual, `Z_T` is `0` with probability
 `1 - m ^ T F` and `k ≥ 1` with probability `m ^ T F ^ 2 (1 - F) ^ (k - 1)`, where `m = r / p` and
 `F = cppTail p r 1 T = (r - p) / ((1 - p) m ^ T - (1 - r))`, which for `0 < r` is the tail
-`P(H > T)` of the branch lengths of the coalescent point process (`cppTail`): `Z_T` is again linear
-fractional, with parameters `F` and `m ^ T F` in place of `p` and `r`. For `r = 0` and `T ≥ 1`,
-`m ^ T = 0` and `Z_T = 0`. -/
+`P(H > T)` of the branch lengths of the coalescent point process (`cppTail`). These are the
+masses of the linear-fractional law with `F` and `m ^ T F` in place of `p` and `r`. For `r = 0`
+and `T ≥ 1`, `m ^ T = 0` and `Z_T = 0`. -/
 theorem law_linearFractional (hp : 0 < p) (hp1 : p < 1) (hr : 0 ≤ r) (hr1 : r ≤ 1)
     (hpr : p ≠ r) (T k : ℕ) :
     law (linearFractional p r).toMeasure T {k} = ENNReal.ofReal
