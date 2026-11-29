@@ -278,14 +278,14 @@ theorem hasSum_prob_mul_pow {b d t z : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 
     ring
 
 /-- **Kendall's generating function in closed form.** For `b ≠ d` (`0 ≤ b`, `0 ≤ d`), `t ≥ 0`
-and `0 ≤ z ≤ 1`, with `E = exp ((b - d) t)`,
+and `|z| ≤ 1`, with `E = exp ((b - d) t)`,
 `∑_n P(X t = n) z^n = 1 - (b - d) E (1 - z) / (b (1 - z) E + b z - d)`. -/
 theorem hasSum_prob_mul_pow_of_ne {b d t z : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t)
-    (hbd : b ≠ d) (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
+    (hbd : b ≠ d) (hz : |z| ≤ 1) :
     HasSum (fun n : ℕ ↦ prob b d t n * z ^ n)
       (1 - (b - d) * exp ((b - d) * t) * (1 - z) /
         (b * (1 - z) * exp ((b - d) * t) + b * z - d)) := by
-  convert hasSum_prob_mul_pow hb hd ht (abs_le.2 ⟨by linarith, hz1⟩) using 1
+  convert hasSum_prob_mul_pow hb hd ht hz using 1
   have hden := denom_ne hb ht hbd
   have hα :
       extinctionProb b d t = d * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) := by
@@ -293,15 +293,15 @@ theorem hasSum_prob_mul_pow_of_ne {b d t z : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) 
   have hβ : geomRatio b d t = b * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) := by
     simp [geomRatio, hbd]
   rw [hα, hβ]
-  have hz : 0 ≤ b * (1 - z) := mul_nonneg hb (by linarith)
+  have hz1 : 0 ≤ b * (1 - z) := mul_nonneg hb (by linarith [(abs_le.1 hz).2])
   have hD : b * (1 - z) * exp ((b - d) * t) + b * z - d ≠ 0 := by
     rcases lt_or_gt_of_ne hbd with h | h
     · have hE : exp ((b - d) * t) ≤ 1 :=
         exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
-      have := mul_le_mul_of_nonneg_left hE hz
+      have := mul_le_mul_of_nonneg_left hE hz1
       exact (by linarith : b * (1 - z) * exp ((b - d) * t) + b * z - d < 0).ne
     · have hE : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
-      have := mul_le_mul_of_nonneg_left hE hz
+      have := mul_le_mul_of_nonneg_left hE hz1
       exact (by linarith : 0 < b * (1 - z) * exp ((b - d) * t) + b * z - d).ne'
   generalize exp ((b - d) * t) = E at *
   have e1 : 1 - d * (E - 1) / (b * E - d) = (b - d) * E / (b * E - d) := by
