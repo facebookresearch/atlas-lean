@@ -2,6 +2,12 @@
 
 Smooth manifolds and smooth maps between them: immersions, submersions, transversality, Morse theory, neighbourhood theorems and smooth structures, the de Rham theorem, and Chern–Weil forms.
 
+## Sources
+
+For the compact-support topic: Tau Ceti Project, [differential geometry roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md), §§6.4, 7.3 and 9.
+
+## Topics and articles
+
 - [Classification of one-manifolds](classification-of-one-manifolds/README.md)
 - [Groups of diffeomorphisms](diffeomorph/README.md)
 - [Immersions](immersions/README.md)
