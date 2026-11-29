@@ -112,6 +112,9 @@ example : (H3Iso A).hom.hom (H3π A triple) =
     change ((isoCocycles₃ A).inv ≫ (isoCocycles₃ A).hom).hom triple = triple
     rw [(isoCocycles₃ A).inv_hom_id]
     rfl
+  change (H3Iso A).hom.hom (H3π A triple) =
+    (shortComplexH3 A).moduleCatLeftHomologyData.π.hom
+      ((isoCocycles₃ A).hom.hom ((isoCocycles₃ A).inv.hom triple)) at h
   rw [hz] at h
   exact h
 

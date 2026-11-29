@@ -40,7 +40,7 @@ private lemma card_unit : IsUnit (Fintype.card C : R) := by
   exact ⟨orderUnit, rfl⟩
 
 private def b : C × C → A := fun p => if p.1 = s then 1 else 0
-private def z : cocycles₃ A := ⟨d₂₃ A b, d₂₃_apply_mem_cocycles₃ A b⟩
+private def z : cocycles₃ A := ⟨d₂₃ A b, d₂₃_apply_mem_cocycles₃ (A := A) b⟩
 
 private lemma z_sss : z (s, s, s) = (1 : R) := by decide
 private lemma z_one_ss : z (1, s, s) = (0 : R) := by decide
@@ -60,7 +60,7 @@ example : (d₁₂ A).hom (averageLastCochainTwo A card_unit z₂) (s, s) = (1 :
   exact h
 
 private def lastSum : C × C → A := fun p => ∑ t : C, z (p.1, p.2, t)
-private lemma lastSum_d : d₂₃ A lastSum = -(2 : ℕ) • (z : C × C × C → A) := by
+private lemma lastSum_d : d₂₃ A lastSum = -((2 : ℕ) • (z : C × C × C → A)) := by
   funext p
   rcases p with ⟨g, h, i⟩
   fin_cases g <;> fin_cases h <;> fin_cases i <;> decide
@@ -75,7 +75,7 @@ example : Subsingleton (H2 A) := H2_subsingleton_of_card_isUnit A card_unit
 example : Subsingleton (H3 A) := H3_subsingleton_of_card_isUnit A card_unit
 example : z (s, s, s) = (1 : R) := z_sss
 example : (z : C × C × C → A) ≠ 0 := z_nonzero
-example : d₂₃ A lastSum = -(2 : ℕ) • (z : C × C × C → A) := lastSum_d
+example : d₂₃ A lastSum = -((2 : ℕ) • (z : C × C × C → A)) := lastSum_d
 example : d₂₃ A recovered = (z : C × C × C → A) := recovered_d
 
 example : d₂₃ A unsigned (s, s, s) = (2 : R) := by

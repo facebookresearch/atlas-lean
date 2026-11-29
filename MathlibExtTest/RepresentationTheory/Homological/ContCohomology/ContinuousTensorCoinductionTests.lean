@@ -50,6 +50,8 @@ private instance : ContinuousSMul R R := inferInstance
 private def s : C := Multiplicative.ofAdd (1 : ZMod 2)
 private def sign (g : C) : R := if g = 1 then 1 else -1
 private lemma sign_s : sign s = (2 : R) := by decide
+private lemma sign_mul (g h : C) : sign (g * h) = sign g * sign h := by
+  fin_cases g <;> fin_cases h <;> decide
 
 private def signRepresentation : ContRepresentation R C R :=
   ContRepresentation.ofMonoidHom
@@ -61,7 +63,8 @@ private def signRepresentation : ContRepresentation R C R :=
       map_mul' g h := by
         apply ContinuousLinearMap.ext
         intro x
-        fin_cases g <;> fin_cases h <;> simp [sign, smul_eq_mul] }
+        change sign (g * h) * x = sign g * (sign h * x)
+        rw [sign_mul, mul_assoc] }
 
 private abbrev A : TopRep.{0, 0, 0} R C := TopRep.of signRepresentation
 private abbrev B : TopRep.{0, 0, 0} R C := TopRep.of (ContRepresentation.trivial R C R)
@@ -72,12 +75,14 @@ private def pure : T := (1 : R) ⊗ₜ[R] (1 : R)
 private lemma action_continuous_A :
     ((TopRep.toActionTopModFunc (k := R) (G := C)).obj A).IsContinuous := by
   apply (Action.isContinuous_def _).mpr
+  change Continuous (fun p : C × R => sign p.1 * p.2)
   exact continuous_of_discreteTopology
 
 private lemma action_continuous_B :
     ((TopRep.toActionTopModFunc (k := R) (G := C)).obj B).IsContinuous := by
   apply (Action.isContinuous_def _).mpr
-  exact continuous_of_discreteTopology
+  change Continuous (fun p : C × R => p.2)
+  exact continuous_snd
 
 private def double : A ⟶ A :=
   TopRep.ofHom
@@ -99,6 +104,8 @@ example : pure ≠ 0 := by
   exact one_ne_zero he
 
 example : detector (T.ρ s pure) = (2 : R) := by
+  change detector ((ContinuousCohomology.discreteTensorCoefficient A B).ρ s
+    ((1 : R) ⊗ₜ[R] (1 : R))) = 2
   rw [ContinuousCohomology.discreteTensorCoefficient_action_tmul]
   change (TensorProduct.lid R R) ((sign s : R) ⊗ₜ[R] (1 : R)) = 2
   rw [sign_s]
@@ -107,6 +114,8 @@ example : detector (T.ρ s pure) = (2 : R) := by
 example : detector
     ((ContinuousCohomology.discreteTensorCoefficientMap double (𝟙 B)).hom pure) =
       (2 : R) := by
+  change detector ((ContinuousCohomology.discreteTensorCoefficientMap double (𝟙 B)).hom
+    ((1 : R) ⊗ₜ[R] (1 : R))) = 2
   rw [ContinuousCohomology.discreteTensorCoefficientMap_tmul]
   change (TensorProduct.lid R R) ((2 : R) ⊗ₜ[R] (1 : R)) = 2
   simp [smul_eq_mul]
@@ -115,7 +124,7 @@ example : ((TopRep.toActionTopModFunc (k := R) (G := C)).obj T).IsContinuous :=
   ContinuousCohomology.discreteTensorCoefficient_action_isContinuous A B
     action_continuous_A action_continuous_B
 
-example : ((TopRep.forgetToRep (k := R) (G := C)).obj A).ρ s (1 : R) = 2 := by
+example : ((TopRep.forgetToRep (k := R) (G := C)).obj A).ρ s (1 : R) = (2 : R) := by
   change sign s * 1 = 2
   rw [sign_s, mul_one]
 
@@ -129,7 +138,7 @@ example (U : OpenNormalSubgroup C) :
     action_continuous_A U ({1} : Finset A)
 
 example : CategoryTheory.Limits.IsZero
-    (ContinuousCohomology.continuousCohomology 3 A.coind₁) :=
+    (continuousCohomology 3 A.coind₁) :=
   ContinuousCohomology.isZero_coind₁_succ.{0, 0, 0} A 2
 
 example : Function.Surjective
