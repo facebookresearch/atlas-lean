@@ -14,6 +14,7 @@ This is a **normal quotient** inequality. It does not assert the generally false
 
 - [Sum of element orders](sum-of-element-orders.md)
 - [Normalization by the square of the group order](square-normalized-sum.md)
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Quotient group](../../group-basics/quotient-group.md)
 
 ## Proof depends on

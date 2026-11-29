@@ -5,6 +5,7 @@ Let $F$ be any free group, let $H\le F$ be finitely generated, and let $g\in F\s
 ## Depends on
 
 - [Free group](../free-group.md)
+- [Subgroup](../../group-basics/subgroup.md)
 - [Locally subgroup-separable (LERF) group](../../profinite-and-topological-groups/subgroup-separability-of-baumslag-solitar-groups/is-locally-subgroup-separable.md)
 
 ## Proof depends on
