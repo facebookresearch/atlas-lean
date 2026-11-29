@@ -4,8 +4,8 @@ Let $G$ be a finitely generated residually finite group. Then every surjective h
 
 ## Depends on
 
-- [Residually finite groups](../geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
-- [Group](../group-basics/group.md)
+- [Residually finite groups](../../geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Group](../../group-basics/group.md)
 
 ## Proof depends on
 

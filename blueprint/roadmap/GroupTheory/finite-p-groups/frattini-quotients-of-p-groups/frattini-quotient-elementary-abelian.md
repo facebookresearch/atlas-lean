@@ -5,6 +5,7 @@ Let $p$ be a prime and $G$ a finite $p$-group. Then $G/\Phi(G)$ is elementary ab
 ## Depends on
 
 - [Frattini subgroup](frattini-subgroup.md)
+- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 - [Elementary abelian subgroups](../../extensions-and-cohomology/ranks-in-elementary-abelian-extensions/is-elementary-abelian.md)
 
 ## Proof depends on

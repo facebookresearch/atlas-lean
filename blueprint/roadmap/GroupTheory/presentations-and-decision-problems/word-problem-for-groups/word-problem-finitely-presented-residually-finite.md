@@ -6,7 +6,7 @@ One algorithm works for all such presentations. No procedure recognizing residua
 
 ## Depends on
 
-- [Finitely presented group](../finitely-presented-group.md)
+- [Finitely presented group](../finite-generation-and-presentation/finitely-presented-group.md)
 - [Residually finite groups](../../geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 
 ## Proof depends on

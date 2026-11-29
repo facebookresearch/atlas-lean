@@ -5,6 +5,7 @@ Let $F$ be a free group and $H\le F$ a finitely generated subgroup. There are a 
 ## Depends on
 
 - [Free group](../free-group.md)
+- [Subgroup](../../group-basics/subgroup.md)
 - [Free product of monoids and groups](../free-products/free-product.md)
 
 ## Proof depends on
