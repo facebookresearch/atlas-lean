@@ -990,6 +990,7 @@
  },
  "placements": {
   "MathlibExt/Combinatorics/SimpleGraph/StrongChromaticNumber": {"to": "GraphTheory/graph-coloring", "title": "Strong coloring"},
+  "MathlibExt/GameTheory/FairDivision/RobertsonWebb": {"to": "GameTheory/social-choice", "title": "Cake cutting and the Robertson–Webb model"},
   "MathlibExt/GameTheory/MixedNashSupport": {"to": "GameTheory/noncooperative-games", "title": "Mixed equilibrium support condition"},
   "MathlibExt/GameTheory/SocialChoice/ApprovalCommittee": {"to": "GameTheory/social-choice", "title": "Approval-based committee elections"},
   "MathlibExt/Probability/Statistics/ANOVA/NestedProjector": {"to": "Probability/linear-models-multivariate", "title": "Cochran's theorem"},
