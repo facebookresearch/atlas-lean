@@ -24,6 +24,7 @@ Syntax, proof calculi and semantics of first-order predicate logic, including so
 - [Probability logics](probability-logics/README.md)
 - [Decidability of Presburger arithmetic](decidability-of-presburger-arithmetic/README.md)
 - [Quantifier elimination for Presburger arithmetic](quantifier-elimination-for-presburger-arithmetic/README.md)
+- [Cut elimination for first-order logic](cut-elimination-for-first-order-logic/README.md)
 - [Unary negation fragment](unary-negation-fragment/README.md)
 - [Undecidable fragments of first-order logic](undecidable-fragments-of-first-order-logic/README.md)
 - [Undecidable prefix classes](undecidable-prefix-classes/README.md)
