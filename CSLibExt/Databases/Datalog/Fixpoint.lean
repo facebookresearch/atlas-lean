@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.ConjunctiveQueriesConstants
+public import CSLibExt.Languages.LogicProgramming.LeastHerbrandModel
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.List.Sections
 public import Mathlib.Order.FixedPoints
@@ -19,19 +20,32 @@ import Mathlib.Data.Set.Finite.Lattice
 
 A rule `R(u₀) ← R₁(u₁), …, Rₙ(uₙ)` is a head relation with a conjunctive query with constants
 (`CSLibExt.Databases.ConjunctiveQueriesConstants`) whose head tuple is `u₀`; a program is a list
-of rules; instances are sets of facts `(relation, tuple)`.
+of rules; instances are sets of facts `(relation, tuple)`. Rules and programs are raw syntax:
+arities are not enforced, so one relation name may occur with tuples of different lengths, and
+safety (`Rule.Safe`) is a separate hypothesis. Fact sets are arbitrary: a relation name that
+heads no rule of `P` is a *non-head relation* of `P`; on well-formed inputs over the schema of
+`P` these are the extensional (EDB) relations of Abiteboul, Hull and Vianu.
+
+`Program.groundWith P I` grounds every rule of `P` under every assignment and adds the fact
+clause `f ←` for each `f ∈ I`, giving ground definite clauses
+(`CSLibExt.Languages.LogicProgramming.LeastHerbrandModel`). Its immediate consequence operator
+is `Program.immConseq P I` and its models are the models of `P` containing `I`
+(`Program.immediateConsequence_groundWith`, `Program.isModel_groundWith_iff`), so the minimum
+model, continuity and least fixpoint results below come from that library.
 
 * `Program.lfp_immConseq_eq_minModel`, `Program.lfp_immConseq_eq_iSup_iterate`: the least
   fixpoint of `Program.immConseq P I`, that is `K ↦ I ∪ Program.conseq P K`, is the minimum
   model of `P` containing `I` and the union of the naive iterates from `I`.
   Since the operator bakes in `I`, the `OrderHom.lfp` and Kleene iteration theorems need no
-  extensionality hypothesis on `I`.
+  hypothesis on the relations of `I`.
 * `Program.isLeast_minModel_fixedPoints_T`, `Program.minModel_eq_iSup_iterate_T`:
-  for an extensional input `I`, `P.minModel I` is the least fixpoint of the operator
-  `Program.T P` of Abiteboul, Hull and Vianu containing `I`, and the union of its iterates
-  from `I`.
-* `Program.iterate_immConseq_eq_lfp`: for a safe program and a finite input, naive iteration
-  stops within `(Program.possibleIDB P A).card` steps.
+  for an input `I` whose facts are all over non-head relations of `P`, `P.minModel I` is the
+  least fixpoint of the operator `Program.T P` containing `I`, and the union of its iterates
+  from `I`. `Program.T P` extends the operator `T_P` of Abiteboul, Hull and Vianu to arbitrary
+  fact sets and agrees with it on well-formed instances over the schema of `P`.
+* `Program.iterate_immConseq_eq_lfp`: for a safe program, a finite input `I` and a list `A`
+  containing every entry of every tuple of `I` and every constant of every rule of `P`, naive
+  iteration from `I` stops within `(Program.possibleIDB P A).card` steps.
 * `Rule.conseq_ofDB`: on a database, the consequences of a rule are the answers of its query.
 
 ## References
@@ -57,18 +71,23 @@ abbrev Fact := ℕ × List ℕ
 /-- A Datalog rule `R(u₀) ← R₁(u₁), …, Rₙ(uₙ)`: the head relation `rel` (here `R`) and a
 conjunctive query with constants `query`, whose head tuple is the argument tuple `u₀` of the
 head atom and whose body atoms are the body atoms of the rule. Terms are variables and
-constants; there are no function symbols. -/
+constants; there are no function symbols. This is raw syntax: arities are not enforced (one
+relation name may occur with tuples of different lengths, as in `H(x) ← E(x), E(x, x)`), and
+safety is the separate predicate `Rule.Safe`. -/
 structure Rule where
   /-- The relation name of the head atom. -/
   rel : ℕ
   /-- The head tuple and the body atoms, as a conjunctive query with constants. -/
   query : Query
 
-/-- A Datalog program: a finite list of rules. -/
+/-- A Datalog program: a finite list of rules, as raw syntax (see `Rule`). No schema is
+recorded: the relations of a program are not declared, so the empty program has no head
+relation and `Program.T []` keeps every fact. -/
 abbrev Program := List Rule
 
 /-- A rule is safe (range restricted) when every variable of its head tuple occurs in some body
-atom. -/
+atom. Safety is a separate hypothesis, not part of `Rule`; only the stabilization results
+(`Program.lfp_immConseq_subset`, `Program.iterate_immConseq_eq_lfp`) assume it. -/
 def Rule.Safe (R : Rule) : Prop :=
   ∀ v : ℕ, Term.var v ∈ R.query.head → ∃ a ∈ R.query.body, Term.var v ∈ a.2
 
@@ -105,7 +124,9 @@ def Program.minModel (P : Program) (I : Set Fact) : Set Fact :=
   ⋂₀ {K | I ⊆ K ∧ P.IsModel K}
 
 /-- A relation name `r` is intensional (IDB) for a program `P` when it is the head relation of
-some rule of `P`; every other relation name is extensional (EDB) for `P`. -/
+some rule of `P`. Every other relation name is a non-head relation of `P`; on well-formed inputs
+over the schema of `P` these are the extensional (EDB) relations, but a fact set may mention
+non-head relations that the textbook schema of `P` does not contain. -/
 def Program.IsIDB (P : Program) (r : ℕ) : Prop :=
   ∃ R ∈ P, R.rel = r
 
@@ -115,10 +136,12 @@ theorem Program.conseq_mono (P : Program) : Monotone P.conseq := by
   exact ⟨R, hR, σ, fun a ha => hKL (hb a ha), rfl⟩
 
 /-- The immediate consequence operator `T_P` of a program `P` (Abiteboul, Hull and Vianu,
-Section 12.3): `T_P(K)` consists of the facts of `K` over relations that are extensional for `P`
-together with the immediate consequences `P.conseq K` of the rules of `P` on `K`. The companion
-operator `Program.immConseq P I` below keeps all of `I` instead of only its extensional part;
-the two agree on iterates from an extensional input (`Program.iterate_T_eq_iterate_immConseq`). -/
+Section 12.3), extended to arbitrary fact sets: `T_P(K)` consists of the facts of `K` over
+non-head relations of `P` together with the immediate consequences `P.conseq K` of the rules of
+`P` on `K`. On well-formed instances over the schema of `P` it agrees with the textbook
+operator, which is defined only there. The companion operator `Program.immConseq P I` below
+keeps all of `I` instead of only its non-head part; the two agree on iterates from an input over
+non-head relations (`Program.iterate_T_eq_iterate_immConseq`). -/
 def Program.T (P : Program) : Set Fact →o Set Fact where
   toFun K := {f | f ∈ K ∧ ¬ P.IsIDB f.1} ∪ P.conseq K
   monotone' _ _ hKL :=
@@ -126,20 +149,102 @@ def Program.T (P : Program) : Set Fact →o Set Fact where
 
 /-- The operator of a program `P` with input `I`: `K ↦ I ∪ P.conseq K`, the facts of `I`
 together with the immediate consequences of the rules of `P` on `K`. Baking in `I` is what lets
-the `OrderHom.lfp` and Kleene iteration theorems apply with no extensionality hypothesis on `I`,
-unlike the textbook `Program.T P` above. -/
+the `OrderHom.lfp` and Kleene iteration theorems apply with no hypothesis on the relations of
+`I`, unlike `Program.T P` above. -/
 def Program.immConseq (P : Program) (I : Set Fact) : Set Fact →o Set Fact where
   toFun K := I ∪ P.conseq K
   monotone' _ _ hKL := Set.union_subset_union_right I (P.conseq_mono hKL)
 
+/-- The ground instance of a rule `R` under an assignment `σ`, as a ground definite clause over
+facts: its head is the head fact `(R.rel, R.query.head.map (Term.eval σ))` and its body lists
+the facts `(a.1, a.2.map (Term.eval σ))` of the body atoms `a` of `R`. -/
+def Rule.ground (R : Rule) (σ : Assign) : LogicProgramming.DefiniteClause Fact :=
+  ⟨(R.rel, R.query.head.map (Term.eval σ)),
+    R.query.body.map fun a => (a.1, a.2.map (Term.eval σ))⟩
+
+/-- The ground instances of the rules of a program `P` under all assignments. -/
+def Program.ground (P : Program) : Set (LogicProgramming.DefiniteClause Fact) :=
+  {c | ∃ R ∈ P, ∃ σ : Assign, R.ground σ = c}
+
+/-- The ground instances of the rules of `P`, together with the fact clause `f ←` (empty body)
+for each fact `f` of `I`. -/
+def Program.groundWith (P : Program) (I : Set Fact) :
+    Set (LogicProgramming.DefiniteClause Fact) :=
+  P.ground ∪ (fun f => (⟨f, []⟩ : LogicProgramming.DefiniteClause Fact)) '' I
+
+/-- The body of a rule holds in `K` under `σ` exactly when every body fact of its ground
+instance under `σ` is in `K`. -/
+private theorem bodyHolds_iff_ground (K : Set Fact) (R : Rule) (σ : Assign) :
+    BodyHolds K R.query σ ↔ ∀ b ∈ (R.ground σ).body, b ∈ K := by
+  simp only [BodyHolds, Rule.ground, List.forall_mem_map]
+
+/-- The immediate consequence operator of the ground instances of `P` is `P.conseq`. No safety
+or finiteness hypothesis is needed. -/
+theorem Program.immediateConsequence_ground (P : Program) (K : Set Fact) :
+    LogicProgramming.immediateConsequence P.ground K = P.conseq K := by
+  ext f
+  constructor
+  · rintro ⟨_, ⟨R, hR, σ, rfl⟩, rfl, hb⟩
+    exact ⟨R, hR, σ, (bodyHolds_iff_ground K R σ).mpr hb, rfl⟩
+  · rintro ⟨R, hR, σ, hb, rfl⟩
+    exact ⟨R.ground σ, ⟨R, hR, σ, rfl⟩, rfl, (bodyHolds_iff_ground K R σ).mp hb⟩
+
+/-- The immediate consequence operator of `P.groundWith I` is `P.immConseq I`, on every
+argument. No safety or finiteness hypothesis is needed. -/
+theorem Program.immediateConsequence_groundWith (P : Program) (I : Set Fact) :
+    LogicProgramming.immediateConsequence (P.groundWith I) = P.immConseq I := by
+  refine DFunLike.ext _ _ fun K => ?_
+  change LogicProgramming.immediateConsequence (P.groundWith I) K = I ∪ P.conseq K
+  rw [← P.immediateConsequence_ground K]
+  ext f
+  constructor
+  · rintro ⟨c, hc | ⟨g, hg, rfl⟩, rfl, hb⟩
+    · exact Set.mem_union_right _ ⟨c, hc, rfl, hb⟩
+    · exact Set.mem_union_left _ hg
+  · rintro (hf | ⟨c, hc, rfl, hb⟩)
+    · exact ⟨⟨f, []⟩, Set.mem_union_right _ ⟨f, hf, rfl⟩, rfl,
+        fun b hb => absurd hb List.not_mem_nil⟩
+    · exact ⟨c, Set.mem_union_left _ hc, rfl, hb⟩
+
+/-- The Herbrand models of the ground instances of `P` are exactly the models of `P`. -/
+theorem Program.isModel_ground_iff (P : Program) (K : Set Fact) :
+    LogicProgramming.IsModel P.ground K ↔ P.IsModel K := by
+  constructor
+  · intro h R hR σ hb
+    exact h (R.ground σ) ⟨R, hR, σ, rfl⟩ ((bodyHolds_iff_ground K R σ).mp hb)
+  · rintro h _ ⟨R, hR, σ, rfl⟩ hb
+    exact h R hR σ ((bodyHolds_iff_ground K R σ).mpr hb)
+
+/-- The Herbrand models of `P.groundWith I` are exactly the models of `P` containing `I`. No
+safety or finiteness hypothesis is needed. -/
+theorem Program.isModel_groundWith_iff (P : Program) (I K : Set Fact) :
+    LogicProgramming.IsModel (P.groundWith I) K ↔ I ⊆ K ∧ P.IsModel K := by
+  rw [← P.isModel_ground_iff]
+  constructor
+  · intro h
+    refine ⟨fun f hf => h ⟨f, []⟩ (Set.mem_union_right _ ⟨f, hf, rfl⟩) ?_,
+      fun c hc => h c (Set.mem_union_left _ hc)⟩
+    intro b hb
+    exact absurd hb List.not_mem_nil
+  · rintro ⟨hIK, hK⟩ c (hc | ⟨f, hf, rfl⟩) hb
+    · exact hK c hc hb
+    · exact hIK hf
+
+/-- The models of `P` containing `I` are the Herbrand models of `P.groundWith I`. -/
+private theorem setOf_isModel_groundWith (P : Program) (I : Set Fact) :
+    {K | I ⊆ K ∧ P.IsModel K} = {K | LogicProgramming.IsModel (P.groundWith I) K} :=
+  Set.ext fun K => (P.isModel_groundWith_iff I K).symm
+
+/-- The minimum model of `P` containing `I` is the least Herbrand model of `P.groundWith I`. -/
+theorem Program.minModel_eq_leastModel (P : Program) (I : Set Fact) :
+    P.minModel I = LogicProgramming.leastModel (P.groundWith I) := by
+  rw [Program.minModel, setOf_isModel_groundWith, LogicProgramming.leastModel]
+
 /-- A set of facts `K` is a model of a program `P` exactly when `P.conseq K ⊆ K`. -/
 theorem Program.isModel_iff_conseq_subset (P : Program) (K : Set Fact) :
     P.IsModel K ↔ P.conseq K ⊆ K := by
-  constructor
-  · rintro hM f ⟨R, hR, σ, hb, rfl⟩
-    exact hM R hR σ hb
-  · rintro hSub R hR σ hb
-    exact hSub ⟨R, hR, σ, hb, rfl⟩
+  rw [← P.isModel_ground_iff, LogicProgramming.isModel_iff_immediateConsequence_subset,
+    P.immediateConsequence_ground]
 
 /-- **Models are the pre-fixed points of `T_P`** (Abiteboul, Hull and Vianu, Lemma 12.3.1(ii)).
 A set of facts `K` is a model of a program `P` exactly when `P.T K ⊆ K`. -/
@@ -159,58 +264,24 @@ theorem Program.isModel_iff_T_subset (P : Program) (K : Set Fact) :
 set of facts that contains `I` and is a model of `P`. -/
 theorem Program.isLeast_minModel (P : Program) (I : Set Fact) :
     IsLeast {K | I ⊆ K ∧ P.IsModel K} (P.minModel I) := by
-  constructor
-  · constructor
-    · intro f hf K hK
-      exact hK.1 hf
-    · intro R hR σ hb K hK
-      exact hK.2 R hR σ (fun a ha => hb a ha K hK)
-  · intro K hK
-    exact Set.sInter_subset_of_mem hK
+  rw [setOf_isModel_groundWith, P.minModel_eq_leastModel]
+  exact (LogicProgramming.leastModel_characterization (P.groundWith I)).2.1
 
 /-- **The operator with input is ω-continuous.** For every program `P` and set of facts `I`, the
 operator `P.immConseq I` is `ωScottContinuous`: it preserves suprema of increasing chains of
 sets of facts. No safety or finiteness hypothesis is needed. -/
 theorem Program.ωScottContinuous_immConseq (P : Program) (I : Set Fact) :
     ωScottContinuous (P.immConseq I) := by
-  refine ωScottContinuous.of_map_ωSup_of_orderHom fun c ↦ le_antisymm ?_ <|
-    ωSup_le _ _ fun i ↦ (P.immConseq I).monotone (le_ωSup c i)
-  classical
-  rintro f (hf | ⟨R, hR, σ, hb, rfl⟩)
-  · exact le_ωSup (c.map (P.immConseq I)) 0 (Set.mem_union_left _ hf)
-  · obtain ⟨n, hn⟩ :=
-      c.monotone.directed_le.exists_mem_subset_of_finset_subset_biUnion
-        (s := (R.query.body.map fun a => (a.1, a.2.map (Term.eval σ))).toFinset)
-        (fun g hg => by
-          rw [Finset.mem_coe, List.mem_toFinset, List.mem_map] at hg
-          obtain ⟨a, ha, rfl⟩ := hg
-          exact hb a ha)
-    exact le_ωSup (c.map (P.immConseq I)) n
-      (Set.mem_union_right _
-        ⟨R, hR, σ, (fun a ha ↦
-          hn (List.mem_toFinset.mpr (List.mem_map.mpr ⟨a, ha, rfl⟩))), rfl⟩)
+  rw [← P.immediateConsequence_groundWith I]
+  exact LogicProgramming.ωScottContinuous_immediateConsequence _
 
 /-- **Least fixpoint equals minimum model.** For every program `P` and set of facts `I`, the
 least fixpoint of `P.immConseq I` is the minimum model `P.minModel I` of `P` containing `I`. No
 safety or finiteness hypothesis is needed. -/
 theorem Program.lfp_immConseq_eq_minModel (P : Program) (I : Set Fact) :
     (P.immConseq I).lfp = P.minModel I := by
-  apply le_antisymm
-  · apply OrderHom.lfp_le
-    change (I ∪ P.conseq (P.minModel I)) ⊆ P.minModel I
-    rw [Set.union_subset_iff]
-    constructor
-    · exact (P.isLeast_minModel I).1.1
-    · rw [← Program.isModel_iff_conseq_subset]
-      exact (P.isLeast_minModel I).1.2
-  · apply (P.isLeast_minModel I).2
-    constructor
-    · rw [← (P.immConseq I).map_lfp]
-      exact Set.subset_union_left
-    · rw [Program.isModel_iff_conseq_subset]
-      have h : P.conseq ((P.immConseq I).lfp) ⊆
-          (P.immConseq I) ((P.immConseq I).lfp) := Set.subset_union_right
-      rwa [(P.immConseq I).map_lfp] at h
+  rw [← P.immediateConsequence_groundWith I, P.minModel_eq_leastModel]
+  exact (LogicProgramming.leastModel_characterization (P.groundWith I)).2.2.1.symm
 
 /-- **Least fixpoint equals the naive iteration limit.** For every program `P` and set of facts
 `I`, the least fixpoint of `P.immConseq I` is the union over `n` of the iterates
@@ -241,8 +312,8 @@ private theorem subset_iterate_immConseq (P : Program) (I : Set Fact) (n : ℕ) 
     rw [Function.iterate_succ_apply']
     exact Set.subset_union_left
 
-/-- Every extensional fact of an iterate of the operator with input `I` from `I` is in `I`: a
-consequence of a rule has an intensional head relation, so it cannot be extensional. -/
+/-- Every fact over a non-head relation of `P` in an iterate of the operator with input `I` from
+`I` is in `I`: a consequence of a rule is over the head relation of that rule. -/
 private theorem edb_mem_of_mem_iterate_immConseq (P : Program) (I : Set Fact) (n : ℕ)
     (e : Fact) (he : e ∈ (P.immConseq I)^[n] I) (hEDB : ¬ P.IsIDB e.1) : e ∈ I := by
   induction n generalizing e with
@@ -255,9 +326,11 @@ private theorem edb_mem_of_mem_iterate_immConseq (P : Program) (I : Set Fact) (n
     · subst heq
       exact absurd ⟨R, hR, rfl⟩ hEDB
 
-/-- **`T_P` and the operator with input agree from an extensional input.** Let `P` be a program
-and `I` a set of facts over relations that are extensional for `P`. Then for every `n`, the
-`n`-th iterate of `T_P` from `I` equals the `n`-th iterate of `P.immConseq I` from `I`. -/
+/-- **`T_P` and the operator with input agree from an input over non-head relations.** Let `P`
+be a program and `I` a set of facts none of whose relations heads a rule of `P` (on a
+well-formed input over the schema of `P`: an instance over its EDB relations). Then for every
+`n`, the `n`-th iterate of `T_P` from `I` equals the `n`-th iterate of `P.immConseq I` from
+`I`. -/
 theorem Program.iterate_T_eq_iterate_immConseq (P : Program) {I : Set Fact}
     (hI : ∀ f ∈ I, ¬ P.IsIDB f.1) (n : ℕ) :
     P.T^[n] I = (P.immConseq I)^[n] I := by
@@ -285,7 +358,8 @@ private theorem subset_lfp_immConseq (P : Program) (I : Set Fact) :
   rw [← (P.immConseq I).map_lfp]
   exact Set.subset_union_left
 
-/-- Every extensional fact of the least fixpoint of the operator with input `I` is in `I`. -/
+/-- Every fact over a non-head relation of `P` in the least fixpoint of the operator with input
+`I` is in `I`. -/
 private theorem edb_mem_of_mem_lfp_immConseq (P : Program) (I : Set Fact)
     (e : Fact) (he : e ∈ (P.immConseq I).lfp) (hEDB : ¬ P.IsIDB e.1) : e ∈ I := by
   rw [P.lfp_immConseq_eq_iSup_iterate, Set.iSup_eq_iUnion, Set.mem_iUnion] at he
@@ -293,8 +367,8 @@ private theorem edb_mem_of_mem_lfp_immConseq (P : Program) (I : Set Fact)
   exact edb_mem_of_mem_iterate_immConseq P I n e hn hEDB
 
 /-- **Minimum fixpoint of `T_P` containing the input** (Abiteboul, Hull and Vianu,
-Theorem 12.3.2). Let `P` be a program and `I` a set of facts over relations that are extensional
-for `P`. Then `P.minModel I` is the least set of facts `K` with `I ⊆ K` and `P.T K = K`. -/
+Theorem 12.3.2). Let `P` be a program and `I` a set of facts none of whose relations heads a
+rule of `P`. Then `P.minModel I` is the least set of facts `K` with `I ⊆ K` and `P.T K = K`. -/
 theorem Program.isLeast_minModel_fixedPoints_T (P : Program) {I : Set Fact}
     (hI : ∀ f ∈ I, ¬ P.IsIDB f.1) :
     IsLeast {K | I ⊆ K ∧ P.T K = K} (P.minModel I) := by
@@ -320,8 +394,8 @@ theorem Program.isLeast_minModel_fixedPoints_T (P : Program) {I : Set Fact}
     exact (P.isLeast_minModel I).2 ⟨hIK, hmodel⟩
 
 /-- **Naive evaluation computes the minimum model** (Abiteboul, Hull and Vianu,
-Theorem 12.3.4). Let `P` be a program and `I` a set of facts over relations that are extensional
-for `P`. Then `P.minModel I` is the union over `n` of the iterates `P.T^[n] I` of `T_P`
+Theorem 12.3.4). Let `P` be a program and `I` a set of facts none of whose relations heads a
+rule of `P`. Then `P.minModel I` is the union over `n` of the iterates `P.T^[n] I` of `T_P`
 starting from `I`. -/
 theorem Program.minModel_eq_iSup_iterate_T (P : Program) {I : Set Fact}
     (hI : ∀ f ∈ I, ¬ P.IsIDB f.1) :
