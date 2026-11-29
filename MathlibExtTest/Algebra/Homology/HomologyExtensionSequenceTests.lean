@@ -167,7 +167,9 @@ private lemma kernelClass_two : kernelClass + kernelClass = 0 := by
   let A : C := sequence.X₃.homology 0
   let B : C := sequence.X₁.homology (-1)
   let δ : A ⟶ B := nextBoundary
-  have hk : Mono (kernel.ι δ) := Fork.IsLimit.mono (kernelIsKernel δ)
+  have hk : Mono (kernel.ι δ) :=
+    mono_of_isLimit_fork (c := KernelFork.ofι (kernel.ι δ) (kernel.condition δ))
+      (kernelIsKernel δ)
   have hfac : decodeRight ≫ residueIso.inv = kernel.ι δ := by
     change (kernel.ι δ ≫ residueIso.hom) ≫ residueIso.inv = kernel.ι δ
     exact (Category.assoc _ _ _).trans
@@ -226,13 +228,20 @@ private lemma mapped_middle (z : extension.X₂) :
     ShortComplex.ShortExact.homologyExtensionSequenceMap_τ₂
       sequenceMap sequence_shortExact sequence_shortExact (1 : ℤ) 0 (-1) h10 h0n
   rw [he]
+  have hp : coefficientMap.τ₂ = (3 : ℤ) • 𝟙 Z := by
+    change (ShortComplex.π₂ C).map ((3 : ℤ) • 𝟙 coefficients) = _
+    rw [CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id]
+  have hseq : sequenceMap.τ₂ = single.map ((3 : ℤ) • 𝟙 Z) := by
+    change single.map coefficientMap.τ₂ = _
+    exact congrArg (fun m : Z ⟶ Z => single.map m) hp
+  rw [hseq]
   have hn := HomologicalComplex.singleObjHomologySelfIso_hom_naturality
     shape (0 : ℤ) ((3 : ℤ) • 𝟙 Z)
-  change HomologicalComplex.homologyMap sequenceMap.τ₂ 0 ≫ decodeMiddle =
+  change HomologicalComplex.homologyMap (single.map ((3 : ℤ) • 𝟙 Z)) 0 ≫ decodeMiddle =
     decodeMiddle ≫ ((3 : ℤ) • 𝟙 Z) at hn
   have hv := congrArg (fun m : extension.X₂ ⟶ Z => m.hom z) hn
   change decodeMiddle.hom
-    ((HomologicalComplex.homologyMap sequenceMap.τ₂ 0).hom z) =
+    ((HomologicalComplex.homologyMap (single.map ((3 : ℤ) • 𝟙 Z)) 0).hom z) =
       ((3 : ℤ) • 𝟙 Z).hom (decodeMiddle.hom z) at hv
   have h3 (x : ℤ) : ((3 : ℤ) • 𝟙 Z).hom x = (3 : ℤ) * x := by
     rw [ModuleCat.hom_smul, ModuleCat.hom_id]
