@@ -76,7 +76,7 @@ private instance : Module R S := Module.compHom S reduction
 private abbrev I := RingHom.ker reduction
 private lemma annihilated : Module.IsTorsionBySet R S I := by
   intro x a
-  have ha : reduction (a : R) = 0 := by simpa using a.property
+  have ha : reduction (a : R) = 0 := RingHom.mem_ker.mp a.property
   change reduction (a : R) * x = 0
   rw [ha, zero_mul]
 private def s01 : S := Matrix.single 0 1 1
