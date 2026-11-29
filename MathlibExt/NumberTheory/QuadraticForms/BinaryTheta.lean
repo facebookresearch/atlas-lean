@@ -31,6 +31,18 @@ Together they make `Θ_z` a functional-equation pair in Mathlib's sense
 (`MetaMathlibExt.binaryThetaFEPair : WeakFEPair ℂ`). For `Re s > 1`, the pair's `Λ(s)` is the Mellin
 transform of `Θ_z - 1`; this supplies the theta input for the functional equation of the Epstein
 zeta function of `Q_z`.
+
+The transformation formula `Θ_z(1/t) = t Θ_z(t)` is the classical theta transformation formula for
+the positive definite binary form `Q_z` of determinant `1`. The proof applies the one-variable
+formula once, in `m`, and then uses the symmetry `(n, k) ↦ (k, n)` of the transformed double sum,
+rather than the induction on the number of variables of the general formula.
+
+## References
+
+* C. L. Siegel, *Lectures on advanced analytic number theory*, Tata Institute of Fundamental
+  Research Lectures on Mathematics 23 (1961), Chapter 1, §5: the one-variable theta transformation
+  formula (52), p. 35; its generalization to a positive definite form `Q` in `n` variables,
+  Proposition 7, formula (54), p. 42; and the form `Q(x₁, x₂) = y⁻¹ |x₁ + x₂ z|²`, p. 48.
 -/
 
 @[expose] public section
@@ -59,8 +71,9 @@ theorem binaryQuadForm_nonneg {z : ℂ} (hz : 0 < z.im) (p : ℤ × ℤ) : 0 ≤
   div_nonneg (Complex.normSq_nonneg _) hz.le
 
 /-- **$Q_z$ is positive definite.** For $z = x + iy$ with $y > 0$,
-$Q_z(m, n) \ge \frac{r(z)^2}{2y}(m^2 + n^2)$, where $r(z) > 0$ by Mathlib's
-`EisensteinSeries.r_pos`, and the bound comes from Mathlib's `EisensteinSeries.r_mul_max_le`. -/
+$Q_z(m, n) \ge \frac{r(z)^2}{2y}(m^2 + n^2)$, where $r(z) = \min(y, y/|z|) > 0$ is Mathlib's
+`EisensteinSeries.r` (positive by `EisensteinSeries.r_pos`), and the bound comes from Mathlib's
+`EisensteinSeries.r_mul_max_le`. -/
 theorem le_binaryQuadForm {z : ℂ} (hz : 0 < z.im) (p : ℤ × ℤ) :
     EisensteinSeries.r ⟨z, hz⟩ ^ 2 / (2 * z.im) * ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤
       binaryQuadForm z p := by
@@ -116,7 +129,8 @@ theorem summable_exp_neg_mul_sq {a : ℝ} (ha : 0 < a) :
   rw [Complex.I_sq]
   ring
 
-/-- The constant $c = r(z)^2 / (2y)$ of `le_binaryQuadForm`, for $y = \operatorname{Im} z > 0$. -/
+/-- The constant $c = r(z)^2 / (2y)$ of `le_binaryQuadForm`, for $y = \operatorname{Im} z > 0$, with
+$r(z) = \min(y, y/|z|)$ Mathlib's `EisensteinSeries.r` as there. -/
 noncomputable def binaryQuadFormConst (z : ℂ) (hz : 0 < z.im) : ℝ :=
   EisensteinSeries.r ⟨z, hz⟩ ^ 2 / (2 * z.im)
 
@@ -126,7 +140,7 @@ theorem binaryQuadFormConst_pos {z : ℂ} (hz : 0 < z.im) : 0 < binaryQuadFormCo
 
 /-- For $\operatorname{Im} z > 0$ and $t \ge 0$,
 $e^{-\pi t Q_z(m, n)} \le e^{-\pi t c m^2} e^{-\pi t c n^2}$, with $c = r(z)^2/(2y) > 0$ the
-constant of `le_binaryQuadForm`. -/
+constant of `le_binaryQuadForm`, $r(z) = \min(y, y/|z|)$ as there. -/
 theorem exp_neg_binaryQuadForm_le {z : ℂ} (hz : 0 < z.im) {t : ℝ} (ht : 0 ≤ t) (p : ℤ × ℤ) :
     Real.exp (-π * t * binaryQuadForm z p) ≤
       Real.exp (-(π * t * binaryQuadFormConst z hz) * (p.1 : ℝ) ^ 2) *
@@ -161,11 +175,10 @@ $\operatorname{Im} z > 0$ and $t > 0$ (`summable_exp_neg_binaryQuadForm`). -/
 noncomputable def binaryTheta (z : ℂ) (t : ℝ) : ℂ :=
   ∑' p : ℤ × ℤ, (Real.exp (-π * t * binaryQuadForm z p) : ℂ)
 
-/-- **Poisson summation for a shifted Gaussian.** For $a > 0$ and real $b$,
-$$\sum_{m \in \mathbb{Z}} e^{-\pi a (m + b)^2} =
-\frac{1}{\sqrt a} \sum_{k \in \mathbb{Z}} e^{-\pi k^2 / a + 2\pi i k b},$$
-from Mathlib's `Complex.tsum_exp_neg_quadratic`. -/
-theorem tsum_exp_neg_mul_add_sq {a : ℝ} (ha : 0 < a) (b : ℝ) :
+/- Poisson summation for a shifted Gaussian: for `a > 0` and real `b`,
+`∑_{m ∈ ℤ} e^{-π a (m + b)²} = a^{-1/2} ∑_{k ∈ ℤ} e^{-π k² / a + 2π i k b}`, from Mathlib's
+`Complex.tsum_exp_neg_quadratic` (Siegel's (52)). -/
+private theorem tsum_exp_neg_mul_add_sq {a : ℝ} (ha : 0 < a) (b : ℝ) :
     ∑' m : ℤ, (Real.exp (-π * a * ((m : ℝ) + b) ^ 2) : ℂ) =
       ((Real.sqrt a)⁻¹ : ℝ) * ∑' k : ℤ,
         Complex.exp (-(π : ℂ) * (k : ℂ) ^ 2 / a + 2 * π * I * k * b) := by
@@ -201,8 +214,8 @@ theorem tsum_exp_neg_mul_add_sq {a : ℝ} (ha : 0 < a) (b : ℝ) :
     Complex.exp (-(π : ℂ) * (k : ℂ) ^ 2 / a + 2 * π * I * k * b)) * hexp
 
 /-- The term $e^{-\pi t y n^2} e^{-\pi y k^2 / t + 2 \pi i k n x}$, $z = x + iy$, of the theta
-function after Poisson summation in $m$, as a formula; the transformation lemmas below take
-$t > 0$ and $y > 0$. -/
+function after Poisson summation in $m$, as a formula; `thetaDualTerm_eq` and `thetaDualTerm_inv`
+transform it for $t > 0$ and $y > 0$. -/
 noncomputable def thetaDualTerm (z : ℂ) (t : ℝ) (q : ℤ × ℤ) : ℂ :=
   (Real.exp (-π * t * z.im * (q.1 : ℝ) ^ 2) : ℂ) *
     Complex.exp (-(π : ℂ) * (q.2 : ℂ) ^ 2 / ((t / z.im : ℝ) : ℂ) +
@@ -283,7 +296,11 @@ theorem binaryTheta_eq (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
 /-- **The functional equation of $\Theta_z$.** For $\operatorname{Im} z > 0$ and $t > 0$,
 $\Theta_z(1/t) = t\, \Theta_z(t)$. The
 transformed double sum of `binaryTheta_eq` is invariant under $t \mapsto 1/t$ together with
-$(n, k) \mapsto (k, n)$, and $\sqrt{y t} = t \sqrt{y / t}$. -/
+$(n, k) \mapsto (k, n)$, and $\sqrt{y t} = t \sqrt{y / t}$.
+
+Source: C. L. Siegel, *Lectures on advanced analytic number theory*, Tata Institute of Fundamental
+Research Lectures on Mathematics 23 (1961), Chapter 1, §5: Proposition 7, formula (54), p. 42, for
+the form $Q(x_1, x_2) = y^{-1} |x_1 + x_2 z|^2$ of p. 48 scaled by $t$, with $v = 0$. -/
 theorem binaryTheta_one_div (z : ℂ) {t : ℝ} (ht : 0 < t) (hz : 0 < z.im) :
     binaryTheta z (1 / t) = (t : ℂ) * binaryTheta z t := by
   rw [binaryTheta_eq z (by positivity) hz, binaryTheta_eq z ht hz]
@@ -318,8 +335,8 @@ theorem continuousOn_binaryTheta {z : ℂ} (hz : 0 < z.im) :
   exact hon.continuousAt (Ioi_mem_nhds (by simp only [Set.mem_Ioi] at ht; linarith))
 
 /-- For integers $m, n$, not both zero, $m^2 + n^2 \ge 1$. -/
-theorem one_le_sq_add_sq {p : ℤ × ℤ} (hp : p ≠ (0, 0)) : (1 : ℝ) ≤ (p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 :=
-by
+theorem one_le_sq_add_sq {p : ℤ × ℤ} (hp : p ≠ (0, 0)) :
+    (1 : ℝ) ≤ (p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 := by
   have : (1 : ℤ) ≤ p.1 ^ 2 + p.2 ^ 2 := by
     by_contra h
     apply hp
