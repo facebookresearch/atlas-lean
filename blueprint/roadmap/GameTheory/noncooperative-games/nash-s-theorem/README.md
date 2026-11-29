@@ -20,6 +20,11 @@ Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument
 - [Polymatrix Games](polymatrix-games/README.md)
 - [Universality of Nash Equilibria](universality-of-nash-equilibria/README.md)
 
+## Subtopics
+
+- [Strictly dominant strategies and Nash equilibrium](strictly-dominant-strategies-and-nash-equilibriu/README.md)
+- [Normal-form game adapters](normal-form-game-adapters/README.md)
+
 ## Related topics
 
 - [Von Neumann's minimax theorem](../von-neumann-s-minimax-theorem/README.md): the two-player zero-sum case.
@@ -30,5 +35,3 @@ Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument
 - [Brouwer fixed-point theorem](../../../Topology/algebraic-topology/brouwer-fixed-point-theorem/README.md): the fixed-point theorem behind Nash's proof, used for products of simplices.
 - [Bimatrix games and the Lemke–Howson algorithm](../bimatrix-games-and-the-lemke-howson-algorithm/README.md): a combinatorial, path-following existence proof for two players.
 - [PPAD and the END-OF-THE-LINE problem](../../../TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/README.md): the complexity of computing an equilibrium.
-- [Strictly dominant strategies and Nash equilibrium](strictly-dominant-strategies-and-nash-equilibriu/README.md)
-- [Normal-form game adapters](normal-form-game-adapters/README.md)

@@ -10,9 +10,12 @@ In an atomic congestion game each player is a unit of traffic. With affine delay
 - [Price of anarchy 5/2 for no-regret play in affine congestion games](average-social-cost-le-of-affine.md)
 - [Efficiency of Atomic Congestion Games](atomic-congestion-efficiency/README.md)
 
+## Subtopics
+
+- [Price of anarchy in singleton congestion games](price-of-anarchy-in-singleton-congestion-games/README.md)
+
 ## Related topics
 
 - [Potential games](../potential-games/README.md): congestion games and Rosenthal's theorem, which give the equilibria.
 - [No-regret dynamics](../no-regret-dynamics/README.md): smoothness and its extension theorems.
 - [Selfish routing and the price of anarchy](../selfish-routing-and-the-price-of-anarchy/README.md): the nonatomic version, with bound $4/3$.
-- [Price of anarchy in singleton congestion games](price-of-anarchy-in-singleton-congestion-games/README.md)
