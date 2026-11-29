@@ -204,21 +204,19 @@ public theorem parallel_with_ideal_branch_iff {E : Type*} [Fintype E] [Decidable
     · simp [he]
     · simp [hq e he]
 
-private def singleFlow {E : Type*} [DecidableEq E] (a : E) (Q : ℝ) (e : E) : ℝ :=
-  if e = a then Q else 0
-
-private theorem singleFlow_parallel {E : Type*} [Fintype E] [DecidableEq E] {R : E → ℝ}
-    {a : E} (ha : R a = 0) (Q : ℝ) : IsSameDirectionParallelFlow R 0 Q (singleFlow a Q) := by
-  refine (parallel_with_ideal_branch_iff ⟨a, ha⟩ _ _ _).2 ⟨rfl, ?_, by simp [singleFlow], ?_⟩
+private theorem pi_single_parallel {E : Type*} [Fintype E] [DecidableEq E] {R : E → ℝ}
+    {a : E} (ha : R a = 0) (Q : ℝ) : IsSameDirectionParallelFlow R 0 Q (Pi.single a Q) := by
+  refine (parallel_with_ideal_branch_iff ⟨a, ha⟩ _ _ _).2
+    ⟨rfl, ?_, (Fintype.sum_pi_single' a Q).symm, ?_⟩
   · intro e he
     have hne : e ≠ a := fun h => he (h ▸ ha)
-    simp [singleFlow, hne]
+    simp [hne]
   · rcases le_total 0 Q with hQ | hQ
     · exact Or.inl fun e => by
-        dsimp only [singleFlow]
+        rw [Pi.single_apply]
         split_ifs <;> first | exact hQ | exact le_rfl
     · exact Or.inr fun e => by
-        dsimp only [singleFlow]
+        rw [Pi.single_apply]
         split_ifs <;> first | exact hQ | exact le_rfl
 
 /-- **Existence of an ideal-branch split.** If a finite parallel family has a
@@ -227,7 +225,7 @@ zero drop. No sign assumption is made on the other resistances. -/
 public theorem parallel_ideal_split_exists {E : Type*} [Fintype E] [DecidableEq E]
     {R : E → ℝ} (hzero : ∃ e, R e = 0) (Q : ℝ) : ∃ q, IsSameDirectionParallelFlow R 0 Q q := by
   obtain ⟨a, ha⟩ := hzero
-  exact ⟨singleFlow a Q, singleFlow_parallel ha Q⟩
+  exact ⟨Pi.single a Q, pi_single_parallel ha Q⟩
 
 /-- **Unique split with one ideal branch.** If exactly one branch in a finite
 parallel family has zero resistance, for each signed total `Q` there is a
@@ -236,7 +234,7 @@ nonzero resistances. -/
 public theorem parallel_ideal_split_unique {E : Type*} [Fintype E] [DecidableEq E]
     {R : E → ℝ} (hzero : ∃! e, R e = 0) (Q : ℝ) : ∃! q, IsSameDirectionParallelFlow R 0 Q q := by
   obtain ⟨a, ha, huniq⟩ := hzero
-  refine ⟨singleFlow a Q, singleFlow_parallel ha Q, fun q hq => ?_⟩
+  refine ⟨Pi.single a Q, pi_single_parallel ha Q, fun q hq => ?_⟩
   obtain ⟨_, hzero, hsum, _⟩ := (parallel_with_ideal_branch_iff ⟨a, ha⟩ _ _ _).1 hq
   have hoff (e : E) (he : e ≠ a) : q e = 0 := hzero e (fun h => he (huniq e h))
   have hQa : Q = q a := hsum.trans (Finset.sum_eq_single a
@@ -244,8 +242,8 @@ public theorem parallel_ideal_split_unique {E : Type*} [Fintype E] [DecidableEq 
   funext e
   by_cases he : e = a
   · subst e
-    simpa [singleFlow] using hQa.symm
-  · simp [singleFlow, he, hoff e he]
+    simpa using hQa.symm
+  · simp [he, hoff e he]
 
 /-- **Nonunique split with two ideal branches.** If two distinct branches in a
 finite parallel family have zero resistance, any nonzero signed total `Q`
@@ -257,8 +255,8 @@ public theorem parallel_ideal_split_nonunique {E : Type*} [Fintype E] [Decidable
     ∃ q q', q ≠ q' ∧
       IsSameDirectionParallelFlow R 0 Q q ∧ IsSameDirectionParallelFlow R 0 Q q' := by
   obtain ⟨a, b, ha, hb, hab⟩ := hzero
-  refine ⟨singleFlow a Q, singleFlow b Q, ?_, singleFlow_parallel ha Q, singleFlow_parallel hb Q⟩
+  refine ⟨Pi.single a Q, Pi.single b Q, ?_, pi_single_parallel ha Q, pi_single_parallel hb Q⟩
   intro heq
-  exact hQ (by simpa [singleFlow, hab] using congrFun heq a)
+  exact hQ (by simpa [Pi.single_apply, hab] using congrFun heq a)
 
 end FluidDynamics.Hydraulics.PipeNetwork
