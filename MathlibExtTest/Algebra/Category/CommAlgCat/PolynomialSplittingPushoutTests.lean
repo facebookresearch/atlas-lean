@@ -39,7 +39,7 @@ private abbrev A : CommAlgCat.{0} k := CommAlgCat.of k k
 private abbrev P := resolution.{0, 0} k A
 private abbrev X := underlying.{0, 0} k A
 
-private def basePoint : P.obj (op ⦋0⦌) := point k A 0 (1 : k)
+private abbrev basePoint : P.obj (op ⦋0⦌) := point k A 0 (1 : k)
 private def squareIndex : Index k A 1 := basePoint ^ 2
 private def squarePoint : P.obj (op ⦋1⦌) := point k A 1 squareIndex
 
@@ -67,17 +67,20 @@ private theorem face_one : (P.δ (1 : Fin 2)).hom squarePoint = basePoint := by
   change (P.δ (1 : Fin 2)).hom squarePoint =
     point k A 0 (((polynomialComonad.{0, 0} k).ε.app A).hom squareIndex) at h
   have hi : ((polynomialComonad.{0, 0} k).ε.app A).hom squareIndex = 1 := by
-    change ((polynomialComonad.{0, 0} k).ε.app A).hom
-      ((MvPolynomial.X (1 : k)) ^ 2) = 1
-    rw [map_pow, polynomialComonad_counit_X, one_pow]
-  simpa only [hi] using h
+    let f : P.obj (op ⦋0⦌) →ₐ[k] k := ((polynomialComonad.{0, 0} k).ε.app A).hom
+    have hb : f basePoint = 1 := polynomialComonad_counit_X k A (1 : k)
+    have hp : f squareIndex = (f basePoint) ^ 2 := map_pow f basePoint 2
+    exact hp.trans ((congrArg (fun a : k => a ^ 2) hb).trans (one_pow 2))
+  exact h.trans (congrArg (point k A 0) hi)
 
 private theorem squarePoint_nondegenerate : squarePoint ∈ X.nonDegenerate 1 := by
   change squarePoint ∉ X.degenerate 1
   intro hg
   rw [SSet.degenerate_eq_iUnion_range_σ] at hg
   rcases Set.mem_iUnion.1 hg with ⟨i, y, hy⟩
-  have hi : i = (0 : Fin 1) := Subsingleton.elim _ _
+  have hi : i = (0 : Fin 1) := by
+    apply Fin.ext
+    exact Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ i.isLt)
   subst i
   change (P.σ (0 : Fin 1)).hom y = squarePoint at hy
   have hgen : IsGenerator k A 1 ((P.σ (0 : Fin 1)).hom y) := by
@@ -94,7 +97,9 @@ private theorem squarePoint_nondegenerate : squarePoint ∈ X.nonDegenerate 1 :=
   rw [evalTwo_point, evalTwo_squareIndex] at he
   exact (by decide : (2 : k) ≠ 4) he
 
-private def v0 : Variables k A 0 := ⟨1, by simp⟩
+private def v0 : Variables k A 0 := ⟨1, by
+  rw [SSet.nonDegenerate_zero]
+  exact Set.mem_univ _⟩
 private def v1 : Variables k A 1 := ⟨squareIndex, squarePoint_nondegenerate⟩
 private abbrev s := canonicalPolynomialSplitting.{0, 0} k A
 private abbrev Q : SimplicialObject (CommAlgCat.{0} k) :=
@@ -211,20 +216,37 @@ example : freeComparison.inv.hom (MvPolynomial.X i) =
 private abbrev Aℤ : CommAlgCat.{1} ℤ := CommAlgCat.of ℤ (MvPolynomial V ℤ)
 private abbrev sℤ := canonicalPolynomialSplitting.{0, 1} ℤ Aℤ
 private abbrev pushed := CotangentPushout.polynomialSplitting.{0, 1, 0} ℤ k sℤ
-private def w : sℤ.variables 0 := ⟨MvPolynomial.X i, by simp⟩
+private def w : sℤ.variables 0 := ⟨MvPolynomial.X i, by
+  rw [SSet.nonDegenerate_zero]
+  exact Set.mem_univ _⟩
 
 example : (pushed.splitting.ι 0).hom ((1 : k) ⊗ₜ[ℤ] (MvPolynomial.X w)) =
     (1 : k) ⊗ₜ[ℤ] (point ℤ Aℤ 0 w.val) := by
-  rw [CotangentPushout.polynomialSplitting_inclusion,
-    CotangentPushout.algebraFunctor_map_tmul, canonicalPolynomialSplitting_ι_X]
+  let y : sℤ.splitting.N 0 := MvPolynomial.X w
+  let f : sℤ.splitting.N 0 ⟶ (resolution ℤ Aℤ).obj (op ⦋0⦌) := sℤ.splitting.ι 0
+  have hm := CotangentPushout.algebraFunctor_map_tmul.{0, 1, 0} ℤ k f (1 : k) y
+  have hv : f.hom y = point ℤ Aℤ 0 w.val := canonicalPolynomialSplitting_ι_X ℤ Aℤ 0 w
+  have hp := hm.trans (congrArg
+    (fun z : (resolution ℤ Aℤ).obj (op ⦋0⦌) => (1 : k) ⊗ₜ[ℤ] z) hv)
+  have hi := CotangentPushout.polynomialSplitting_inclusion.{0, 1, 0} ℤ k sℤ 0
+  have hx := congrArg (fun g : pushed.splitting.N 0 ⟶
+      (CotangentPushout.algebraFunctor.{0, 1, 0} ℤ k).obj
+        ((resolution ℤ Aℤ).obj (op ⦋0⦌)) => g.hom ((1 : k) ⊗ₜ[ℤ] y)) hi
+  exact hx.trans hp
 
 example : (pushed.polynomialIso 0).hom.hom ((1 : k) ⊗ₜ[ℤ] (MvPolynomial.X w)) =
     (MvPolynomial.X w : MvPolynomial (pushed.variables 0) k) := by
-  change (((CotangentPushout.algebraFunctor.{0, 1, 0} ℤ k).map
-    (𝟙 (sℤ.splitting.N 0))) ≫
-      (CotangentPushout.freeAlgebraIso.{0, 1, 0} ℤ k (sℤ.variables 0)).hom).hom
-        ((1 : k) ⊗ₜ[ℤ] (MvPolynomial.X w)) = _
-  rw [Functor.map_id, Category.id_comp]
-  exact CotangentPushout.freeAlgebraIso_generator ℤ k (sℤ.variables 0) w
+  let y : sℤ.splitting.N 0 := MvPolynomial.X w
+  let f := (sℤ.polynomialIso 0).hom
+  let H := CotangentPushout.algebraFunctor.{0, 1, 0} ℤ k
+  let e := CotangentPushout.freeAlgebraIso.{0, 1, 0} ℤ k (sℤ.variables 0)
+  have hy : f.hom y = MvPolynomial.X w := rfl
+  have hm := CotangentPushout.algebraFunctor_map_tmul.{0, 1, 0} ℤ k f (1 : k) y
+  have ht := hm.trans (congrArg
+    (fun z : (CommAlgCat.free.{0, 1} ℤ).obj (sℤ.variables 0) => (1 : k) ⊗ₜ[ℤ] z) hy)
+  have hc : (pushed.polynomialIso 0).hom.hom ((1 : k) ⊗ₜ[ℤ] y) =
+      e.hom.hom ((H.map f).hom ((1 : k) ⊗ₜ[ℤ] y)) := rfl
+  exact hc.trans ((congrArg e.hom.hom ht).trans
+    (CotangentPushout.freeAlgebraIso_generator.{0, 1, 0} ℤ k (sℤ.variables 0) w))
 
 end PolynomialSplittingPushoutTests
