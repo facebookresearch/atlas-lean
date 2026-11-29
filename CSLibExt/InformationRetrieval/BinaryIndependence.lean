@@ -27,14 +27,16 @@ import Mathlib.Tactic.Ring
 # The binary independence model and the Robertson-Sparck Jones weight
 
 For a fixed finite feature universe, a binary independence model assigns each
-term an occurrence probability in relevant (`p t`) and in nonrelevant (`u t`)
-documents, together with a prior probability of relevance. Binary documents
-are scored by the posterior probability of relevance from Bayes' rule. The
-log posterior odds split into a document-independent factor and the retrieval
-status value: the sum of the log-odds coefficients
-`log (p * (1 - u) / (u * (1 - p)))` over the query terms present in the
-document. Ranking by posterior therefore agrees with ranking by retrieval
-status value, ties included. These theorems concern a fixed model with
+term real parameters for relevant (`p t`) and nonrelevant (`u t`) occurrence,
+together with a real prior parameter. Read as probabilities when the parameters
+lie in `[0, 1]`, binary documents are scored by the posterior probability of
+relevance from Bayes' rule. Under interior parameters and nonquery neutrality
+(`p t = u t` for `t ∉ Q`), the log posterior odds split into the logarithm
+`log C` of a positive document-independent odds factor `C` (the logarithm
+itself can be negative) and the retrieval status value: the sum of the
+log-odds coefficients `log (p * (1 - u) / (u * (1 - p)))` over the query terms
+present in the document. Ranking by posterior therefore agrees with ranking by
+retrieval status value, ties included. These theorems concern a fixed model with
 matching coefficients, not an empirical relevance guarantee; the classic IDF
 weights are only an approximation to the binary independence model.
 
@@ -66,7 +68,7 @@ model.
   *Introduction to Information Retrieval*, Cambridge University Press (2008):
   §11.3 for the binary independence model derivation and the retrieval status
   value, Eq. (11.22) for the classic IDF-weighted binary model and
-  Eq. (11.30) for the no-relevance-information estimate.
+  Eq. (11.31) in §11.4.3 for the no-relevance-information estimate.
 * Stephen Robertson and Hugo Zaragoza, "The Probabilistic Relevance
   Framework: BM25 and Beyond" (2009), for the probabilistic relevance
   framework at topic level.
@@ -90,55 +92,61 @@ Lean's total extension of `Real.log` and division, not a log-odds ratio. -/
 noncomputable def bimWeight (p u : ℝ) : ℝ :=
   Real.log (p * (1 - u) / (u * (1 - p)))
 
-/-- A binary independence model over a feature universe `α`: `p t` and `u t` are the
-probabilities that term `t` occurs in a relevant and in a nonrelevant document, and `prior` is
-the prior probability of relevance. The model is fixed before any document is scored. No
-hypothesis is bundled; theorems state the interior conditions they need. -/
+/-- A binary independence model over a feature universe `α`: real parameters `p t` and `u t`
+for each term `t` and a real prior parameter `prior`. The model is fixed before any document
+is scored. Read as probabilities when the parameters lie in `[0, 1]`; no hypothesis is
+bundled, and theorems state the interior conditions they need. -/
 structure BinaryIndependenceModel (α : Type*) where
-  /-- Occurrence probability of each term in a relevant document. -/
+  /-- Relevant-occurrence parameter of each term; a probability when in `[0, 1]`. -/
   p : α → ℝ
-  /-- Occurrence probability of each term in a nonrelevant document. -/
+  /-- Nonrelevant-occurrence parameter of each term; a probability when in `[0, 1]`. -/
   u : α → ℝ
-  /-- Prior probability of relevance. -/
+  /-- Prior relevance parameter; a prior probability when in `[0, 1]`. -/
   prior : ℝ
 
 namespace BinaryIndependenceModel
 
-/-- The log-odds coefficient `c t = bimWeight (M.p t) (M.u t)` of term `t` in the model `M`,
-that is `log (p t * (1 - u t) / (u t * (1 - p t)))`. -/
+/-- The coefficient formula `c t = bimWeight (M.p t) (M.u t)` of term `t` in the model `M`,
+that is `log (p t * (1 - u t) / (u t * (1 - p t)))`: a log-odds coefficient when the
+parameters are interior probabilities. -/
 noncomputable def coeff {α : Type*} (M : BinaryIndependenceModel α) (t : α) : ℝ :=
   bimWeight (M.p t) (M.u t)
 
-/-- Likelihood of the binary document `x : α → Bool` under relevance, over the finite feature
-universe `α` (`[Fintype α]`): the Bernoulli product of `M.p t` over present terms and
-`1 - M.p t` over absent terms (conditional independence given relevance). -/
+/-- Relevance product formula for the binary document `x : α → Bool` over the finite feature
+universe `α` (`[Fintype α]`): the product of `M.p t` over present terms and `1 - M.p t` over
+absent terms. A Bernoulli likelihood (conditional independence given relevance) when the
+parameters lie in `[0, 1]`. -/
 noncomputable def relLik {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (x : α → Bool) : ℝ :=
   ∏ t, if x t then M.p t else 1 - M.p t
 
-/-- Likelihood of the binary document `x : α → Bool` under nonrelevance, over the finite
-feature universe `α` (`[Fintype α]`): the Bernoulli product of `M.u t` over present terms and
-`1 - M.u t` over absent terms (conditional independence given nonrelevance). -/
+/-- Nonrelevance product formula for the binary document `x : α → Bool` over the finite
+feature universe `α` (`[Fintype α]`): the product of `M.u t` over present terms and
+`1 - M.u t` over absent terms. A Bernoulli likelihood (conditional independence given
+nonrelevance) when the parameters lie in `[0, 1]`. -/
 noncomputable def nonrelLik {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (x : α → Bool) : ℝ :=
   ∏ t, if x t then M.u t else 1 - M.u t
 
-/-- Posterior odds of relevance of the binary document `x` over the finite feature universe
-`α` (`[Fintype α]`), by Bayes' rule:
-`prior * relLik x / ((1 - prior) * nonrelLik x)`. -/
+/-- Odds formula for the binary document `x` over the finite feature universe `α`
+(`[Fintype α]`): `prior * relLik x / ((1 - prior) * nonrelLik x)`. Posterior odds of
+relevance by Bayes' rule when the parameters lie in `[0, 1]`. -/
 noncomputable def odds {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (x : α → Bool) : ℝ :=
   M.prior * M.relLik x / ((1 - M.prior) * M.nonrelLik x)
 
-/-- Posterior probability of relevance of the binary document `x` over the finite feature
-universe `α` (`[Fintype α]`), by Bayes' rule:
-`prior * relLik x / (prior * relLik x + (1 - prior) * nonrelLik x)`. -/
+/-- Posterior formula for the binary document `x` over the finite feature universe `α`
+(`[Fintype α]`): `prior * relLik x / (prior * relLik x + (1 - prior) * nonrelLik x)`.
+The posterior probability of relevance by Bayes' rule when the parameters lie in `[0, 1]`
+and the total mass `prior * relLik x + (1 - prior) * nonrelLik x` is positive. -/
 noncomputable def posterior {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (x : α → Bool) : ℝ :=
   M.prior * M.relLik x / (M.prior * M.relLik x + (1 - M.prior) * M.nonrelLik x)
 
-/-- The document-independent factor of the posterior odds for the finite query `Q`:
-`prior / (1 - prior) * ∏ t ∈ Q, (1 - p t) / (1 - u t)`. -/
+/-- Query-constant factor formula for the finite query `Q`:
+`prior / (1 - prior) * ∏ t ∈ Q, (1 - p t) / (1 - u t)`. Under the hypotheses of `log_odds_eq`
+(interior parameters and nonquery neutrality), this is the document-independent factor of
+the posterior odds. -/
 noncomputable def oddsConst {α : Type*} (M : BinaryIndependenceModel α) (Q : Finset α) : ℝ :=
   M.prior / (1 - M.prior) * ∏ t ∈ Q, (1 - M.p t) / (1 - M.u t)
 
@@ -268,8 +276,8 @@ theorem log_odds_eq {α : Type*} [Fintype α] (M : BinaryIndependenceModel α) (
 term `t`, an interior prior `0 < M.prior < 1`, and nonquery neutrality `M.p t = M.u t` for
 every `t ∉ Q`, ranking binary documents by posterior probability of relevance is the same
 relation as ranking them by the retrieval status value `M.rsv Q`: for all `x` and `y`,
-`M.posterior y ≤ M.posterior x ↔ M.rsv Q y ≤ M.rsv Q x`. The posterior itself is not equal to
-the retrieval status value. -/
+`M.posterior y ≤ M.posterior x ↔ M.rsv Q y ≤ M.rsv Q x`. This theorem does not assert
+equality of scores. -/
 theorem rankedAtLeast_posterior_eq {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (Q : Finset α) (hp : ∀ t, 0 < M.p t ∧ M.p t < 1) (hu : ∀ t, 0 < M.u t ∧ M.u t < 1)
     (hprior : 0 < M.prior ∧ M.prior < 1) (hQ : ∀ t ∉ Q, M.p t = M.u t) :
@@ -323,10 +331,11 @@ end BinaryIndependenceModel
 
 /-! ### The half-smoothed Robertson-Spärck Jones weight -/
 
-/-- The half-smoothed Robertson-Spärck Jones weight
-`log ((N - n + 1/2) / (n + 1/2))` of a term occurring in `n` of `N` documents, with the natural
-logarithm and no clipping. It is intended for natural counts `n ≤ N`, where the argument is
-positive; it can be negative. -/
+/-- The half-smoothed Robertson-Spärck Jones weight formula
+`log ((N - n + 1/2) / (n + 1/2))` for natural counts `N` and `n`, with the natural logarithm
+and no clipping. For `n ≤ N` the argument is positive, the probability reading of a term
+occurring in `n` of `N` documents; sign and zero facts are proved separately by `rsj_neg_iff`
+and `rsj_eq_zero_iff`, not here. -/
 noncomputable def rsj (N n : ℕ) : ℝ :=
   Real.log (((N : ℝ) - (n : ℝ) + 1 / 2) / ((n : ℝ) + 1 / 2))
 
@@ -378,10 +387,11 @@ theorem rsj_eq_zero_iff {N n : ℕ} (h : n ≤ N) : rsj N n = 0 ↔ 2 * n = N :=
     linarith
 
 /-- **RSJ weight as a BIM coefficient.** For all natural counts `N` and `n`, the
-half-smoothed Robertson-Spärck Jones weight equals the log-odds coefficient `bimWeight p u` of
-the no-feedback model `p = 1/2`, `u = (n + 1/2) / (N + 1)`, with the same natural logarithm on
-both sides. For `n ≤ N` these probabilities are interior. This is an algebraic identity under
-that assumed model, not an estimation guarantee. -/
+half-smoothed Robertson-Spärck Jones weight formula equals the `bimWeight p u` formula of the
+no-feedback model `p = 1/2`, `u = (n + 1/2) / (N + 1)`, with the same natural logarithm on
+both sides. This total identity holds for all natural inputs; the reading of `p` and `u` as
+interior probabilities applies when `n ≤ N` and is not proved here. It is an algebraic
+identity under that assumed model, not an estimation guarantee. -/
 theorem rsj_eq_bimWeight (N n : ℕ) :
     rsj N n = bimWeight (1 / 2) (((n : ℝ) + 1 / 2) / ((N : ℝ) + 1)) := by
   have hn : (0 : ℝ) < (n : ℝ) + 1 / 2 := by positivity
