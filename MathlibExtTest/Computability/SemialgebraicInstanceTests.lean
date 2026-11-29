@@ -148,14 +148,16 @@ theorem empty_tests : Iempty.m = 1 ∧ Iempty.d = 0 ∧ 1 ≤ Iempty.size ∧
       refine ⟨⟨[]⟩, rfl, ?_⟩
       simp [eval_nil]
 
-/-- Single monomial at dimension `1`. -/
-def If1 : Instance := ⟨1, [⟨[{coeff := 1, exps := ![0]}]⟩], .tt⟩
-
-/-- Same monomial embedded at dimension `2`. -/
+/-- Single monomial at dimension `2`. -/
 def If2 : Instance := ⟨2, [⟨[{coeff := 1, exps := ![0, 0]}]⟩], .tt⟩
 
-/-- Exponent framing adds exactly the per-variable cost. -/
-theorem framing : If1.size = 9 ∧ If2.size = 11 := by decide
+/-- Same monomial embedded at dimension `3`. -/
+def If3 : Instance := ⟨3, [⟨[{coeff := 1, exps := ![0, 0, 0]}]⟩], .tt⟩
+
+/-- Exponent framing adds exactly one per-variable unit (the bit length of
+`n` is unchanged between `2` and `3`, so only the extra variable's
+`1 + bits 0` unit appears). -/
+theorem framing : If2.size = 11 ∧ If3.size = 12 := by decide
 
 /-- S4 instantiated at `n = 3`. -/
 theorem s4_at_3 : (⟨3, [], Formula.tt⟩ : Instance).size = 1 + Nat.size 3 + 1 ∧
