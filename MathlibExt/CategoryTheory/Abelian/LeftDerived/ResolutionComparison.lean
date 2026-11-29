@@ -79,7 +79,6 @@ theorem homologyComparisonIso_trans {X : C}
   simp only [homologyComparisonIso, Iso.trans_hom, Iso.symm_hom,
     Category.assoc, Iso.hom_inv_id_assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- For abelian `C`, `D`, with projective resolutions in `C` and
 additive `F : C → D`, take pairs of resolutions `P_X,Q_X` and
 `P_Y,Q_Y` and resolution lifts of the same `f : X → Y`.
@@ -118,7 +117,6 @@ theorem homologyComparisonIso_naturality
   simp only [Category.assoc]
   rw [← hQ, ← Category.assoc, hP, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C`, `D` be abelian, with projective resolutions in `C`,
 and let `F,G : C → D` be additive. For a resolution `P` of
 `X` and `α : F → G`, the map on `H_n(F(P)) → H_n(G(P))`
@@ -135,7 +133,6 @@ theorem isoLeftDerivedObj_inv_naturality_functor
     HomologicalComplex.homologyFunctor_map]
   simp only [Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C`, `D` be abelian, with projective resolutions in `C`,
 and let `F,G : C → D` be additive. For a resolution `P` of
 `X` and `α : F → G`, the forward comparisons
