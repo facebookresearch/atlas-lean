@@ -178,15 +178,21 @@ private lemma square_value :
     funext i
     rw [square_j]
     fin_cases i
-    · rw [show squareX (x 0) = MvPolynomial.X 0 ^ 2 by simp [squareX, x]]
-      have hpow : j (MvPolynomial.X 0 ^ 2) = j (MvPolynomial.X 0) ^ 2 :=
-        (algebraUnit ℤ K P.left).map_pow _ _
-      rw [hpow, squared_differential, ← basis_X 0]
-      simp
-    · rw [show squareX (x 1) = MvPolynomial.X 1 by simp [squareX, x], ← basis_X 1]
-      simp
+    · change cotangentTensor K B Q 1 (j (squareX (x (0 : Fin 2)))) = (2 : B) • basis 0
+      have hs : squareX (x (0 : Fin 2)) = MvPolynomial.X (0 : Fin 2) ^ 2 := by
+        simp only [squareX, x, MvPolynomial.aeval_X, if_pos rfl]
+      have hp : j (squareX (x (0 : Fin 2))) = j (MvPolynomial.X (0 : Fin 2)) ^ 2 :=
+        (congrArg j hs).trans ((algebraUnit ℤ K P.left).map_pow _ _)
+      exact (congrArg (cotangentTensor K B Q 1) hp).trans
+        (squared_differential.trans
+          (congrArg (fun z => (2 : B) • z) (basis_X (0 : Fin 2)).symm))
+    · change cotangentTensor K B Q 1 (j (squareX (x (1 : Fin 2)))) = basis 1
+      have hs : squareX (x (1 : Fin 2)) = MvPolynomial.X (1 : Fin 2) := by
+        simp only [squareX, x, MvPolynomial.aeval_X, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+      exact (congrArg (fun z => cotangentTensor K B Q 1 (j z)) hs).trans
+        (basis_X (1 : Fin 2)).symm
   rw [hv, basis.det.map_update_smul, Function.update_eq_self, Module.Basis.det_self]
-  simp
+  simpa only [map_one, mul_one] using (map_natCast evaluateB 2)
 
 private abbrev Kobj : CommAlgCat.{0} K := CommAlgCat.of K K
 private def evalTwo : S →ₐ[ℤ] K :=
@@ -218,17 +224,19 @@ private lemma adjoint_value (p : S) :
   change tensorEval.hom ((e.hom.app P.left).hom
     (((CommAlgCat.extendScalarsUnit f).app P.left).hom p)) = evalTwo p
   let a : Algebra ℤ K := f.toAlgebra
-  let a' : Algebra ℤ K := inferInstance
-  have ha : a = a' := by
-    dsimp only [a, a', f]
-    exact toAlgebra_algebraMap (R := ℤ) (S := K)
+  have ha : a = (Ring.toIntAlgebra K) := by
+    dsimp only [a, f]
   have hUnit : ((CommAlgCat.extendScalarsUnit f).app P.left).hom p =
       extensionPoint a p := CommAlgCat.extendScalarsUnit_app f P.left p
   have hTransport : (e.hom.app P.left).hom (extensionPoint a p) =
-      (1 : K) ⊗ₜ[ℤ] p := extensionPoint_transport a a' ha p
-  have hEval : tensorEval.hom ((1 : K) ⊗ₜ[ℤ] p) = evalTwo p :=
-    (Algebra.TensorProduct.lift_tmul (AlgHom.id K K) evalTwo
-      (fun a b => Commute.all _ _) (1 : K) p).trans (one_mul _)
+      extensionPoint (Ring.toIntAlgebra K) p :=
+    extensionPoint_transport a (Ring.toIntAlgebra K) ha p
+  have hEval : tensorEval.hom (extensionPoint (Ring.toIntAlgebra K) p) = evalTwo p := by
+    letI : Algebra ℤ K := Ring.toIntAlgebra K
+    letI : Module ℤ K := @Algebra.toModule ℤ K _ _ (Ring.toIntAlgebra K)
+    change tensorEval.hom ((1 : K) ⊗ₜ[ℤ] p) = evalTwo p
+    exact (Algebra.TensorProduct.lift_tmul (AlgHom.id K K) evalTwo
+      (fun _ _ => Commute.all _ _) (1 : K) p).trans (one_mul _)
   exact (congrArg tensorEval.hom
     ((congrArg (e.hom.app P.left).hom hUnit).trans hTransport)).trans hEval
 
@@ -241,7 +249,9 @@ example : detector (e.hom.hom (input 1 x)) = 1 := by simpa using image_value 1
 /-- Exchanging the variables changes the actual pushed-out wedge coordinate to minus one. -/
 example : detector (e.hom.hom (input 1 y)) = -1 := by
   rw [higherIso_tensor]
-  simpa only [map_one, mul_one] using exchanged_value
+  change detector (output ((1 : B) * algebraUnit ℤ K A (1 : ℤ)) y) = -1
+  rw [map_one, mul_one]
+  exact exchanged_value
 
 /-- Coefficient two yields a genuinely nonzero pushed-out form in characteristic six. -/
 example : detector (e.hom.hom (input 2 x)) = 2 ∧ e.hom.hom (input 2 x) ≠ 0 := by
@@ -309,6 +319,7 @@ example : (homEquiv ℤ K P.left Kobj).symm
 example : liftedDetector (e.hom.hom (input 2 x)) = (ULift.up (2 : K) : ULift.{1} K) := by
   change ULift.up (detector (e.hom.hom (input 2 x))) = _
   rw [image_value]
+  norm_num
 
 end CotangentPushoutFormsTests
 
