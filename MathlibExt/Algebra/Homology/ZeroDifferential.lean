@@ -63,12 +63,16 @@ complexes, since both sides of every chain-map equation vanish. -/
 def ofGradedFunctor (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     (c : ComplexShape I) : GradedObject I V ⥤ HomologicalComplex V c where
   obj := ofGraded
-  map f := { f := f }
+  map f :=
+    { f := f
+      comm' := fun i j _ => by
+        change f i ≫ (0 : _ ⟶ _) = (0 : _ ⟶ _) ≫ f j
+        rw [Category.comp_zero, Category.zero_comp] }
 
 /-- The graded-object construction lands in the full zero-differential subcategory. -/
 def fromGraded (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     (c : ComplexShape I) : GradedObject I V ⥤ Complexes V c :=
-  (objects V c).lift (ofGradedFunctor V c) (fun X => ofGraded_zero X)
+  (objects V c).lift (ofGradedFunctor V c) (fun X => ofGraded_zero (c := c) X)
 
 /-- Forget only the zero-differential condition and the differentials, retaining
 the original degree objects and degreewise morphisms. -/
@@ -80,7 +84,8 @@ def degrees (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
 identity-component chain isomorphism. -/
 def rebuildIso (K : Complexes V c) : (fromGraded V c).obj ((degrees V c).obj K) ≅ K :=
   (objects V c).isoMk (HomologicalComplex.Hom.isoOfComponents
-    (fun _ => Iso.refl _) (by
+    (C₁ := ((fromGraded V c).obj ((degrees V c).obj K)).obj) (C₂ := K.obj)
+    (fun i => Iso.refl (K.obj.X i)) (by
       intro i j hij
       change 𝟙 (K.obj.X i) ≫ K.obj.d i j = (0 : K.obj.X i ⟶ K.obj.X j) ≫ 𝟙 _
       rw [Category.id_comp, Category.zero_comp]
@@ -92,7 +97,11 @@ def gradedEquivalence (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
     (c : ComplexShape I) : GradedObject I V ≌ Complexes V c where
   functor := fromGraded V c
   inverse := degrees V c
-  unitIso := NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
+  unitIso := NatIso.ofComponents (fun X => Iso.refl X) (by
+    intro X Y f
+    funext i
+    change f i ≫ 𝟙 (Y i) = 𝟙 (X i) ≫ f i
+    rw [Category.comp_id, Category.id_comp])
   counitIso := NatIso.ofComponents rebuildIso (by
     intro K L f
     apply ObjectProperty.hom_ext
@@ -110,10 +119,12 @@ def gradedEquivalence (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
 
 variable {K L : HomologicalComplex V c} (hK : ZeroDifferential K)
 
+include hK in
 /-- A zero outgoing differential makes the canonical cycle inclusion an isomorphism. -/
 theorem isIso_cycles (i : I) [K.HasHomology i] : IsIso (K.iCycles i) :=
   K.isIso_iCycles i (c.next i) rfl (hK i (c.next i))
 
+include hK in
 /-- A zero incoming differential makes the canonical homology projection an isomorphism. -/
 theorem isIso_projection (i : I) [K.HasHomology i] : IsIso (K.homologyπ i) :=
   K.isIso_homologyπ (c.prev i) i rfl (hK (c.prev i) i)
@@ -175,9 +186,9 @@ def homologyNatIso (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
 /-- The restricted graded homology functor is an equivalence, derived from its
 natural comparison with the degree functor and the zero-differential reconstruction. -/
 instance homologyFunctor_isEquivalence : (homologyFunctor V c).IsEquivalence := by
-  let _ : (degrees V c).IsEquivalence := by
-    change (gradedEquivalence V c).inverse.IsEquivalence
-    infer_instance
+  let e : GradedObject I V ≌ Complexes V c := gradedEquivalence V c
+  have he : e.inverse.IsEquivalence := inferInstance
+  let _ : (degrees V c).IsEquivalence := he
   exact Functor.isEquivalence_of_iso (homologyNatIso V c).symm
 
 /-- Homology gives the zero-differential category its canonical equivalence to graded
