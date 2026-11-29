@@ -34,13 +34,14 @@ here it carries the constant `c_D(g)` of the proof of the unconditional bound
 `2/(1 - e^{-πcκ})` for each Gaussian sum), and the third bound carries `c_D(g)` in place of `c(g)`
 accordingly.
 
-The set `Z_r(τ)` is represented by the `r^{2g}` points `e(a, b) = (1/r)(τa + b)` with
-`a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`): every class of `Z_r(τ)` contains exactly one of
-them, and `‖θ‖(τ, ·)` is invariant under translation by `ℤ^g + τℤ^g`
-(`Siegel.thetaNorm_add_lattice`), so the maximum and the sum over `Z_r(τ)` are the maximum and the
-sum over these points, which is how they are stated here. In particular every point
-`(1/r)(τa + b)` with `a, b ∈ ℤ^g` has the same theta norm as one of the points `e(a', b')`
-(`Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint`).
+The maximum and the sum are stated here over the `r^{2g}` points `e(a, b) = (1/r)(τa + b)` with
+`a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`). Every point `(1/r)(τa + b)` with `a, b ∈ ℤ^g` has
+the same theta norm as one of them, the one at the residues of `a, b` modulo `r`
+(`Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint`), since `‖θ‖(τ, ·)` is invariant under
+translation by `ℤ^g + τℤ^g` (`Siegel.thetaNorm_add_lattice`); so the maximum over these points is
+the maximum over `Z_r(τ)`. For `r > 0` these points represent each class of `Z_r(τ)` exactly once,
+so the sum over them is Pazuki's sum over `Z_r(τ)`; that identification, including the uniqueness
+of the representatives, is not proved here.
 
 ## Main definitions
 
@@ -71,8 +72,10 @@ namespace Siegel
 variable {g : ℕ}
 
 /-- The point `e(a, b) = (1/r)(τa + b) ∈ ℂ^g` for `a, b ∈ {0, …, r-1}^g`, with `{0, …, r-1}`
-represented by `Fin r`. For `τ ∈ 𝔖_g` and `r > 0`, these `r^{2g}` points represent the classes of
-`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, each exactly once. -/
+represented by `Fin r`. Every point of `(1/r)(ℤ^g + τℤ^g)` has the theta norm of one of these
+points (`Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint`, for `τ ∈ 𝔖_g` and `r > 0`). For
+`τ ∈ 𝔖_g` and `r > 0` they represent the classes of `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`,
+each exactly once; that identification is not proved here. -/
 noncomputable def torsionPoint (τ : Matrix (Fin g) (Fin g) ℂ) (r : ℕ) (a b : Fin g → Fin r) :
     Fin g → ℂ :=
   (1 / r : ℂ) • (τ *ᵥ (fun i ↦ ((a i : ℕ) : ℂ)) + fun i ↦ ((b i : ℕ) : ℂ))
@@ -125,8 +128,10 @@ private theorem intCast_eq_residue (r : ℕ) [NeZero r] (a : Fin g → ℤ) :
 `r > 0` and `a, b ∈ ℤ^g`, the point `(1/r)(τa + b)` has the same theta norm as
 `e(a', b') = (1/r)(τa' + b')` (`Siegel.torsionPoint`) for some `a', b' ∈ {0, …, r-1}^g`, namely
 the residues of `a, b` modulo `r`: the two points differ by an element of `ℤ^g + τℤ^g`
-(`Siegel.thetaNorm_add_lattice`). So a maximum or a sum over
-`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)` is one over the points `e(a, b)`. -/
+(`Siegel.thetaNorm_add_lattice`). So the maximum of the theta norm over `(1/r)(ℤ^g + τℤ^g)` is
+its maximum over the points `e(a, b)`. This does not say that distinct `a', b'` give distinct
+classes of `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`; that identification, which would make a sum
+over `Z_r(τ)` the sum over the points `e(a, b)`, is not proved here. -/
 theorem exists_thetaNorm_eq_thetaNorm_torsionPoint {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) {r : ℕ} [NeZero r] (a b : Fin g → ℤ) :
     ∃ a' b' : Fin g → Fin r,
@@ -166,8 +171,9 @@ theorem exists_det_rpow_le_thetaNorm_sq_torsionPoint {τ : Matrix (Fin g) (Fin g
 /-- **Pazuki's Proposition 5.5 (i)**: for `τ ∈ 𝔖_g` and `r > 0` even,
 `max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Im τ)^{1/2}`, with `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`.
 The maximum is taken over the `r^{2g}` points `e(a, b) = (1/r)(τa + b)` with
-`a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`), which represent the classes of `Z_r(τ)`; as
-`‖θ‖(τ, ·)` is invariant under `ℤ^g + τℤ^g`, this is the maximum over `Z_r(τ)`.
+`a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`); every point of `(1/r)(ℤ^g + τℤ^g)` has the theta
+norm of one of them (`Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint`), so this is the maximum
+over `Z_r(τ)`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 (i), p. 18, and its proof, p. 19. -/
@@ -180,11 +186,12 @@ theorem det_rpow_le_sup'_thetaNorm_sq {τ : Matrix (Fin g) (Fin g) ℂ}
   exact h.trans (Finset.le_sup' (fun p : (Fin g → Fin r) × (Fin g → Fin r) ↦
     thetaNorm τ (torsionPoint τ r p.1 p.2) ^ 2) (Finset.mem_univ (a, b)))
 
-/-- **The sum of the squared theta norms over the `r`-torsion points is at least
+/-- **The sum of the squared theta norms at the points `e(a, b)` is at least
 `(det Im τ)^{1/2}`**: for `τ ∈ 𝔖_g` and `r > 0` even,
 `∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b)) ≥ (det Im τ)^{1/2}`, with `e(a, b) = (1/r)(τa + b)`
-(`Siegel.torsionPoint`); the sum is the sum over `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`.
-It bounds one term (`Siegel.exists_det_rpow_le_thetaNorm_sq_torsionPoint`).
+(`Siegel.torsionPoint`). It bounds one term (`Siegel.exists_det_rpow_le_thetaNorm_sq_torsionPoint`).
+These points represent the classes of `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, each exactly
+once, so the sum is Pazuki's sum over `Z_r(τ)`; that identification is not proved here.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5, p. 19 (the lower bound in its "in
@@ -204,12 +211,14 @@ theorem det_rpow_le_sum_thetaNorm_sq {τ : Matrix (Fin g) (Fin g) ℂ}
           (f := fun a' ↦ ∑ b' : Fin g → Fin r, thetaNorm τ (torsionPoint τ r a' b') ^ 2)
           (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ a)
 
-/-- **The sum of the squared theta norms over the `r`-torsion points on `𝔉_g`**: for
-`τ ∈ 𝔉_g` and every `r`,
-`∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b)) ≤ r^{2g} c_D(g) (det Im τ)^{1/2}`, with
-`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`) and the constant `c_D(g)` of the unconditional
-bound (`Siegel.davidThetaConst`). Each of the `r^{2g}` terms is bounded by
-`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`.
+/-- **The sum of the squared theta norms at the points `e(a, b)` on `𝔉_g`**: for `τ ∈ 𝔉_g` and
+every natural number `r`, the sum over the two index functions `a, b : Fin g → Fin r` satisfies
+`∑_{a, b} ‖θ‖²(τ, e(a, b)) ≤ r^{2g} c_D(g) (det Im τ)^{1/2}`, with `e(a, b) = (1/r)(τa + b)`
+(`Siegel.torsionPoint`) and the constant `c_D(g)` of the unconditional bound
+(`Siegel.davidThetaConst`). Each of the `r^{2g}` terms is bounded by
+`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`. For `r = 0` and `g ≥ 1` the sum is empty. For `r > 0`
+the points `e(a, b)` represent the classes of the `r`-torsion `Z_r(τ)`, each exactly once, so the
+sum is Pazuki's sum over `Z_r(τ)`; that identification is not proved here.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5, p. 19 (the upper bound in its "in
@@ -230,16 +239,17 @@ theorem sum_thetaNorm_sq_le {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ fund
         push_cast
         ring
 
-/-- **Pazuki's two-sided bound for the theta norms at the `r`-torsion points**: for
-`τ ∈ 𝔉_g` and `r > 0` even, with `Y = Im τ` and `S = ∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b))`
-the sum over `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, represented by the points
-`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`),
+/-- **Pazuki's two-sided bound for the theta norms at the points `e(a, b)`**: for
+`τ ∈ 𝔉_g` and `r > 0` even, with `Y = Im τ` and `S = ∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b))`,
+where `e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`),
 `(g/4) log 2 ≤ ½ log(2^{g/2} S) - ¼ log det Y ≤ ½ log c_D(g) + (g/4) log 2 + g log r`, with
 the constant `c_D(g)` of the unconditional bound (`Siegel.davidThetaConst`). It follows from
 `(det Y)^{1/2} ≤ S ≤ r^{2g} c_D(g) (det Y)^{1/2}` (`Siegel.det_rpow_le_sum_thetaNorm_sq`,
 `Siegel.sum_thetaNorm_sq_le`).
 
-Pazuki states the upper bound with his constant `c(g)` in place of `c_D(g)`.
+Pazuki states it for the sum over `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, which the points
+`e(a, b)` represent, each class exactly once (an identification not proved here), and states the
+upper bound with his constant `c(g)` in place of `c_D(g)`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5, "in particular", p. 19. -/
@@ -278,20 +288,22 @@ theorem log_thetaNorm_sum_bounds {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈
   constructor <;> linarith
 
 /-- **Pazuki's Proposition 5.5, with the constant of the unconditional bound, and its
-consequence**: let `r > 0` be even, `Y = Im τ`, and
-`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, represented by the `r^{2g}` points
-`e(a, b) = (1/r)(τa + b)` with `a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`). Then
+consequence**: let `r > 0` be even, `Y = Im τ`, and `e(a, b) = (1/r)(τa + b)` for
+`a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`). Then
 
-1. for every `τ ∈ 𝔖_g`, `max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Y)^{1/2}`;
+1. for every `τ ∈ 𝔖_g`, `max_{a, b} ‖θ‖²(τ, e(a, b)) ≥ (det Y)^{1/2}`;
 2. for every `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c_D(g) (det Y)^{1/2}`, with the constant
    `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`);
-3. for every `τ ∈ 𝔉_g`, with `S = ∑_{e ∈ Z_r(τ)} ‖θ‖²(τ, e)`,
+3. for every `τ ∈ 𝔉_g`, with `S = ∑_{a, b} ‖θ‖²(τ, e(a, b))`,
    `(g/4) log 2 ≤ ½ log(2^{g/2} S) - ¼ log det Y ≤ ½ log c_D(g) + (g/4) log 2 + g log r`.
 
-The maximum and the sum over `Z_r(τ)` are taken over the points `e(a, b)`; `‖θ‖(τ, ·)` is
-invariant under `ℤ^g + τℤ^g`. Pazuki states item 2, and the upper bound of item 3, with the
-constant `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing Graftieaux; here they carry the constant
-`c_D(g)` of the proof of the unconditional bound.
+Every point of `(1/r)(ℤ^g + τℤ^g)` has the theta norm of some `e(a, b)`
+(`Siegel.exists_thetaNorm_eq_thetaNorm_torsionPoint`), so the maximum in item 1 is the maximum over
+`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, as in Pazuki's item (i). Pazuki's `S` is the sum over
+`Z_r(τ)`; that the points `e(a, b)` represent each class of `Z_r(τ)` exactly once, which identifies
+it with the `S` here, is not proved here. Pazuki states item 2, and the upper bound of item 3,
+with the constant `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing Graftieaux; here they carry the
+constant `c_D(g)` of the proof of the unconditional bound.
 
 Sources: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 and its proof, pp. 18–19; S. David,
