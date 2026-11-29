@@ -66,7 +66,8 @@ the statements about `Representation.periodsDecreasingFiltration` introduce it w
 ring structure is that of the subalgebra `E`. The graded pieces get their additive group and their
 module structures over `E`, with the ring structure of the subalgebra, and over `F` here: finding
 them through `DecreasingFiltration.gr` for a field structure that is not an instance is slow for
-large rings such as `B_dR`.
+large rings such as `B_dR`. The declarations that need instances on `Fil^i D_S(V)` and
+`gr^i D_S(V)` for this field structure set `maxSynthPendingDepth 2`.
 -/
 
 @[expose] public noncomputable section
