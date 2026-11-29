@@ -8,9 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Foundations.Semantics.LTS.ObservationalEquivalence
+import Cslib.Foundations.Semantics.LTS.Bisimulation
+
+open scoped Ordinal
 
 namespace Cslib.LTS.ObservationalEquivalenceTests
+
+-- The homogeneous ω stratum is exactly the intersection in the stratification definition.
+example {State Label : Type*} (lts : LTS State Label) :
+    HomBisimilarityApprox lts ω = ⨅ n : ℕ, (bisimulationStep lts lts)^[n] ⊤ := by
+  funext p q
+  apply propext
+  simpa only [iInf_apply, iInf_Prop_eq, BisimilarityApprox.natCast_eq_iterate] using
+    (BisimilarityApprox.omega_iff (lts₁ := lts) (lts₂ := lts) (s₁ := p) (s₂ := q))
 
 /- A step decrements the counter by one, is labelled by the source bit, and can end at
  either bit. -/
@@ -55,24 +65,25 @@ private theorem not_approx_two :
   obtain ⟨q', hq', _⟩ := BisimilarityApprox.follow_fst hnext step'
   exact Nat.succ_ne_zero q'.1 (hq'.1.symm.trans hq0)
 
--- The full relation must reject a pair that fails at even one finite depth.
-example : ¬ countdown.ObservationallyEquivalent (2, true) (1, true) := by
+-- The ω stratum must reject a pair that fails at even one finite depth.
+example : ¬ HomBisimilarityApprox countdown ω (2, true) (1, true) := by
   intro h
   apply not_approx_two
   simpa only [Nat.cast_succ, Nat.cast_zero, zero_add] using
-    observationally_equivalent_iff_forall_approx.mp h (Nat.succ 1)
+    BisimilarityApprox.omega_iff.mp h (Nat.succ 1)
 
 /- With no labels, two distinct states have no experiments to match. -/
 private def unlabelled : LTS Bool Empty := ⟨fun _ i _ => nomatch i⟩
 
-example : unlabelled.ObservationallyEquivalent false true := by
-  apply observationally_equivalent_iff_forall_approx.mpr
-  intro n
+private theorem unlabelled_approx (n : ℕ) : HomBisimilarityApprox unlabelled n false true := by
   cases n with
   | zero => exact BisimilarityApprox.zero
   | succ n =>
       rw [Nat.cast_succ]
       exact BisimilarityApprox.succ_iff.mpr fun i => nomatch i
+
+example : HomBisimilarityApprox unlabelled ω false true :=
+  BisimilarityApprox.omega_iff.mpr unlabelled_approx
 
 /- Every natural number is reachable in one step under the single label. -/
 private def complete : LTS ℕ Unit := ⟨fun _ _ _ => True⟩
@@ -94,7 +105,7 @@ private theorem complete_approx (n : ℕ) (p q : ℕ) : HomBisimilarityApprox co
         ⟨fun p' _ => ⟨p', trivial, ih p' p'⟩, fun q' _ => ⟨q', trivial, ih q' q'⟩⟩
 
 -- Distinct states can be observationally equivalent without image-finiteness.
-example : complete.ObservationallyEquivalent 0 1 :=
-  observationally_equivalent_iff_forall_approx.mpr fun n => complete_approx n 0 1
+example : HomBisimilarityApprox complete ω 0 1 :=
+  BisimilarityApprox.omega_iff.mpr fun n => complete_approx n 0 1
 
 end Cslib.LTS.ObservationalEquivalenceTests
