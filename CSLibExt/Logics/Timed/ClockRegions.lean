@@ -527,8 +527,11 @@ theorem regionEquiv_cmp_nat (X : Type u) (x : X) (k : ℕ) (c : X → ℕ)
       iff_of_true gtv gtw,
       iff_of_false (ne_of_gt gtv) (ne_of_gt gtw)⟩
 
-/-- Code of an interval class against ceiling `m`: `atNat d` is
-`2 * d`, `openIvl d` is `2 * d + 1`, `above` is `2 * m + 1`. -/
+/-- Code of an interval class against ceiling `m`: `.atNat d` is `2 * d` when
+`d ≤ m`; `.openIvl d` is `2 * d + 1` when `d < m`; `.above` and every
+out-of-range tag are `2 * m + 1` (e.g. at ceiling `1`, `.atNat 2` and
+`.openIvl 2` both code to `3`). Classes from `intvClass m t` with `0 ≤ t`
+always meet the guards. -/
 def intvClassCode (m : ℕ) : IntvClass → Fin (2 * m + 2)
   | .atNat d => if h : d ≤ m then ⟨2 * d, by omega⟩ else ⟨2 * m + 1, by omega⟩
   | .openIvl d => if h : d < m then ⟨2 * d + 1, by omega⟩ else ⟨2 * m + 1, by omega⟩
@@ -887,8 +890,11 @@ theorem clockEnum_syn_le {X : Type u} [Fintype X] (c : X → ℕ)
   have hmono := (clockEnum_key_strictMono c v).monotone h
   exact Prod.Lex.monotone_fst _ _ hmono
 
-/-- Adjacent tie bits of the sorted enumeration: position `0` is
-`false`; each successor records a fractional-value tie. -/
+/-- Adjacent tie bits of the sorted enumeration: position `0` is `false`; each
+successor records equality of the adjacent synthetic (`synFract`) values, so
+all above-ceiling clocks tie with each other (e.g. at ceiling `0`, readings
+`5 / 4` and `7 / 4` both have synthetic value `1` though their actual
+fractional parts `1 / 4` and `3 / 4` differ). -/
 noncomputable def tieBits {X : Type u} [Fintype X] (c : X → ℕ)
     (v : ClockInterp X) (i : Fin (Fintype.card X)) : Bool :=
   if i.val = 0 then false
