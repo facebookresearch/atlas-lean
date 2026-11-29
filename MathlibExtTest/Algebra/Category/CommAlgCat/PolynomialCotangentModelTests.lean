@@ -65,7 +65,7 @@ private def detector : cotangent k A Q →ₗ[A] M :=
 private lemma derivation_value (p : P) :
     cotangentDerivationValue k A Q M evalOneDerivation p = augment (Polynomial.derivative p) := by
   unfold cotangentDerivationValue evalOneDerivation
-  simp only [LinearMap.comp_apply, AlgHom.coe_toLinearMap]
+  simp only [id_eq, Derivation.mk_coe, LinearMap.comp_apply, AlgHom.coe_toLinearMap]
 private lemma detector_tensor (p : P) :
     detector (cotangentTensor k A Q 1 p) = augment (Polynomial.derivative p) := by
   have h := cotangentHomEquivDerivation_apply k A Q M detector p
