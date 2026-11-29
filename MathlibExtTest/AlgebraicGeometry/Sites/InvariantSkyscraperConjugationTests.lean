@@ -12,6 +12,7 @@ module
 public import MathlibExt.AlgebraicGeometry.Sites.FieldInvariantSkyscraperInverseSheaf
 public import MathlibExt.AlgebraicGeometry.Sites.CanonicalPointClosureJoin
 public import MathlibExt.FieldTheory.Galois.UnitsContinuousModule
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Complex.Module
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.RingTheory.Etale.Field
@@ -97,6 +98,7 @@ example : sectionI ≠ 0 := by
   have hv := identity_value
   rw [h, map_zero] at hv
   have hi := congrArg Complex.im hv
+  change (0 : ℝ) = 1 at hi
   norm_num at hi
 
 private def squareCoefficient : M ⟶ M :=
@@ -109,11 +111,23 @@ example :
     (GaloisUnits.down ℝ ℂ
       (E (((fieldInvariantSkyscraperInverseSheaf.{0, 1} ℝ ℂ).map squareCoefficient).hom.app
         (op U) sectionI) (AlgHom.id ℝ ℂ))).val = -1 := by
-  rw [fieldInvariantFiniteEtaleSectionsEquiv_map]
-  have h := congrArg (fun f => f (AlgHom.id ℝ ℂ)) (E.apply_symm_apply unitValues)
-  rw [h]
-  change Complex.I ^ 2 = -1
-  exact Complex.I_sq
+  have hE : E sectionI (AlgHom.id ℝ ℂ) = unitValues (AlgHom.id ℝ ℂ) :=
+    congrArg (fun f => f (AlgHom.id ℝ ℂ)) (E.apply_symm_apply unitValues)
+  have hm :
+      E (((fieldInvariantSkyscraperInverseSheaf.{0, 1} ℝ ℂ).map squareCoefficient).hom.app
+        (op U) sectionI) (AlgHom.id ℝ ℂ) =
+      DiscreteAbelianAction.homToAdd squareCoefficient (E sectionI (AlgHom.id ℝ ℂ)) :=
+    fieldInvariantFiniteEtaleSectionsEquiv_map.{0, 1} ℝ ℂ squareCoefficient
+      (op A) sectionI (AlgHom.id ℝ ℂ)
+  have h := hm.trans (congrArg (DiscreteAbelianAction.homToAdd squareCoefficient) hE)
+  have hv := congrArg
+    (fun x : DiscreteAbelianAction.underlying M => (GaloisUnits.down ℝ ℂ x).val) h
+  have hpow :
+      (GaloisUnits.down ℝ ℂ (DiscreteAbelianAction.homToAdd squareCoefficient
+        (unitValues (AlgHom.id ℝ ℂ)))).val = -1 := by
+    change Complex.I ^ 2 = -1
+    exact Complex.I_sq
+  exact hv.trans hpow
 
 private abbrev identityPoint :=
   (fieldFiniteEtaleFiberEquiv ℝ ℂ (op A)).symm (AlgHom.id ℝ ℂ)
