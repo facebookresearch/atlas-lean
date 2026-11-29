@@ -24,6 +24,14 @@ The module also has the divided differences of every order, `(swap dslope a)^[n]
 `k`-th Taylor coefficient). They come from `Complex.differentiableOn_dslope` by induction and from
 the power series of `f` at `a` (`HasFPowerSeriesAt.has_fpower_series_iterate_dslope_fslope`).
 
+`Complex.differentiableOn_iterate_dslope` and `Complex.iterate_dslope_self` moved here from
+`MathlibExt/Analysis/Complex/TaylorRemainder.lean`. They revise
+`iterate_dslope_differentiableOn` and `iterate_dslope_eq_iteratedDeriv_div_factorial` of v1
+ComplexVariables target 11
+(`v1/Atlas/ComplexVariables/code/TaylorComplex.lean` at commit
+`6191bf1ba03d204784385ef5be2472be88035b93`). The archived formalization and its original
+license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+
 ## Proof
 
 `dslope (dslope ψ c) c` is `(swap dslope c)^[2] ψ`, so its holomorphy is
@@ -37,21 +45,25 @@ open Function
 
 namespace Complex
 
-open scoped Nat
+open scoped Nat Topology
 
-/-- The divided differences of a function differentiable on a neighbourhood `Ω` of `a` are
-differentiable on `Ω`. -/
+/-- **The divided differences of a holomorphic function are holomorphic.** Let `f : ℂ → ℂ` and
+`a ∈ ℂ`, and let `f₀ = f` and `fₙ₊₁ = dslope fₙ a`, so that `fₙ₊₁(z) = (fₙ(z) - fₙ(a))/(z - a)` for
+`z ≠ a`, `fₙ₊₁(a) = fₙ'(a)`, and `fₙ = (swap dslope a)^[n] f`. If `f` is holomorphic on a
+neighbourhood `Ω` of `a`, every `fₙ` is holomorphic on `Ω`. -/
 theorem differentiableOn_iterate_dslope {f : ℂ → ℂ} {Ω : Set ℂ} {a : ℂ}
-    (hΩ : IsOpen Ω) (ha : a ∈ Ω) (hf : DifferentiableOn ℂ f Ω) (n : ℕ) :
+    (hΩ : Ω ∈ 𝓝 a) (hf : DifferentiableOn ℂ f Ω) (n : ℕ) :
     DifferentiableOn ℂ ((swap dslope a)^[n] f) Ω := by
   induction n with
   | zero => exact hf
   | succ n ih =>
     rw [iterate_succ_apply']
-    exact (differentiableOn_dslope (hΩ.mem_nhds ha)).2 ih
+    exact (differentiableOn_dslope hΩ).2 ih
 
-/-- At the base point, the `k`-th divided difference of an analytic function is its `k`-th Taylor
-coefficient. -/
+/-- **The divided differences at the base point are the Taylor coefficients.** Let `f : ℂ → ℂ` and
+`a ∈ ℂ`, and let `f₀ = f` and `fₙ₊₁ = dslope fₙ a`, so that `fₙ₊₁(z) = (fₙ(z) - fₙ(a))/(z - a)` for
+`z ≠ a`, `fₙ₊₁(a) = fₙ'(a)`, and `fₙ = (swap dslope a)^[n] f`. If `f` is analytic at `a`, then
+`fₖ(a) = f⁽ᵏ⁾(a)/k!`, the `k`-th Taylor coefficient of `f` at `a`, for every `k`. -/
 theorem iterate_dslope_self {f : ℂ → ℂ} {a : ℂ} (hf : AnalyticAt ℂ f a) (k : ℕ) :
     (swap dslope a)^[k] f a = iteratedDeriv k f a / k ! := by
   obtain ⟨p, hp⟩ := hf
@@ -91,7 +103,7 @@ theorem differentiableOn_dslope_dslope {Ω : Set ℂ} (hΩ : IsOpen Ω) {c : ℂ
       (∀ s, s ≠ c →
         dslope (dslope ψ c) c s = (ψ s - ψ c - deriv ψ c * (s - c)) / (s - c) ^ 2) ∧
       dslope (dslope ψ c) c c = deriv (deriv ψ) c / 2 := by
-  refine ⟨Complex.differentiableOn_iterate_dslope hΩ hc hψ 2, fun s hs => ?_, ?_⟩
+  refine ⟨Complex.differentiableOn_iterate_dslope (hΩ.mem_nhds hc) hψ 2, fun s hs => ?_, ?_⟩
   · have hsc : s - c ≠ 0 := sub_ne_zero.2 hs
     rw [dslope_of_ne _ hs, slope_def_field, dslope_of_ne _ hs, slope_def_field, dslope_same]
     field_simp
