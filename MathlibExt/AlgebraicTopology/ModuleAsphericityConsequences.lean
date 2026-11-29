@@ -68,10 +68,6 @@ variable {R : Type u} [Ring R]
 
 local notation "normalized" P => AlgebraicTopology.NormalizedAugmentation.complex P
 local notation "augmentation" P => AlgebraicTopology.NormalizedAugmentation.augmentation P
-local notation "underlying" P =>
-  Functor.obj
-    (Functor.obj (SimplicialObject.Augmented.whiskering (ModuleCat.{v} R) (Type v))
-      (forget (ModuleCat.{v} R))) P
 
 variable [QuasiIso (augmentation P)]
 
