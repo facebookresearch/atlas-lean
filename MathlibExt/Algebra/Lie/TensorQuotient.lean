@@ -95,6 +95,10 @@ def quotientTensorEquiv (S : LieSubmodule R L M) (T : LieSubmodule R L N) :
   have he (m : M) (n : N) :
       e (LieSubmodule.Quotient.mk' S m ⊗ₜ[R] LieSubmodule.Quotient.mk' T n) =
         LieSubmodule.Quotient.mk' (quotientRelations S T) (m ⊗ₜ[R] n) := by
+    change ((TensorProduct.quotientTensorQuotientEquiv S.toSubmodule T.toSubmodule).trans
+      (Submodule.quotEquivOfEq W (quotientRelations S T).toSubmodule
+        (quotientRelations_toSubmodule S T).symm))
+          (Submodule.Quotient.mk m ⊗ₜ[R] Submodule.Quotient.mk n) = _
     rw [LinearEquiv.trans_apply,
       TensorProduct.quotientTensorQuotientEquiv_apply_tmul_mk_tmul_mk,
       Submodule.quotEquivOfEq_mk]
@@ -106,6 +110,7 @@ def quotientTensorEquiv (S : LieSubmodule R L M) (T : LieSubmodule R L N) :
       right_inv := e.right_inv
       map_lie' := by
         intro x q
+        change e ⁅x, q⁆ = ⁅x, e q⁆
         induction q using TensorProduct.induction_on with
         | zero => simp only [lie_zero, map_zero]
         | tmul qm qn =>

@@ -120,6 +120,7 @@ variable {L'' : Type v''} [LieRing L''] [LieAlgebra R L'']
 theorem restrictLieHom_comp_toSubmodule (f : L →ₗ⁅R⁆ L') (g : L' →ₗ⁅R⁆ L'')
     (S : LieSubmodule R L'' P) :
     letI := LieRingModule.compLieHom P g
+    letI := LieRingModule.compLieHom P (g.comp f)
     (restrictLieHom f (restrictLieHom g S)).toSubmodule =
       (restrictLieHom (g.comp f) S).toSubmodule := rfl
 
