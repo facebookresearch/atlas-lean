@@ -14,10 +14,10 @@ import Mathlib.Probability.Independence.InfinitePi
 /-!
 # Multinomial histograms of a finite independent sample
 
-For a family indexed by `Fin n` it is not necessary to assume that the observations extend
-to an infinite i.i.d. sequence on the original probability space. Compare the law of the
-finite tuple with that of the first `n` coordinates of the canonical product measure, then
-apply the sequence histogram theorem there.
+For `n` mutually independent draws from a finite set of measurable cells, all with the same
+probability law, the cell counts have a multinomial law. The draws need not extend to an
+infinite i.i.d. sequence on the original space: their joint law agrees with that of the first
+`n` coordinates of the canonical product measure.
 -/
 
 public section
@@ -26,9 +26,10 @@ namespace ProbabilityTheory
 
 open MeasureTheory Finset
 
-/-- The histogram of a finite family of independent draws with common law `ν` is multinomial,
-with the actual singleton probabilities of `ν` as its parameters. This includes the empty
-family and cells of mass zero. -/
+/-- Let `n` mutually independent draws from a finite set of measurable cells have common
+probability law `ν`. Their histogram has the multinomial law with size `n` and cell weights
+`ν.real {c}`: the count for `c` is the number of draws equal to `c`. This includes `n = 0`
+and cells of probability zero. -/
 theorem iIndepFun.hasLaw_fin_histogram {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
     [MeasurableSpace ι] [MeasurableSingletonClass ι] [MeasurableSpace Ω]
     {μ : Measure Ω} {ν : Measure ι} [IsProbabilityMeasure ν] {n : ℕ} {X : Fin n → Ω → ι}

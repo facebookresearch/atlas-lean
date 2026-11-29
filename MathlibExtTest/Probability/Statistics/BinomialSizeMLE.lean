@@ -16,7 +16,7 @@ open ProbabilityTheory
 
 private noncomputable def third : unitInterval := ⟨1 / 3, by constructor <;> norm_num⟩
 
--- An integral crossing exactly at the cap: both 5 and 6 maximize, but 4 does not.
+-- With two successes and q = 1/3, the crossing is the cap 6; exactly sizes 5 and 6 maximize.
 example (w : ℕ) (hw : w ∈ Set.Icc 2 6) :
     IsMaxOn (fun n => (binomial n third).real {2}) (Set.Icc 2 6) w ↔ w = 5 ∨ w = 6 := by
   rw [isMaxOn_binomial_size_iff_floor (q := third) (by norm_num [third]) (by norm_num [third])
@@ -29,7 +29,7 @@ example (w : ℕ) (hw : w ∈ Set.Icc 2 6) :
       exact_mod_cast (by linarith : (w : ℝ) = 5)
   · rintro (rfl | rfl) <;> norm_num
 
--- A strict cap below the same crossing gives a unique optimum, not a spurious tie at 4.
+-- With the cap lowered to 5, below the same crossing at 6, only size 5 maximizes.
 example (w : ℕ) (hw : w ∈ Set.Icc 2 5) :
     IsMaxOn (fun n => (binomial n third).real {2}) (Set.Icc 2 5) w ↔ w = 5 := by
   rw [isMaxOn_binomial_size_iff (q := third) (by norm_num [third]) (by norm_num [third]) hw.1 hw.2]
@@ -61,7 +61,7 @@ example (w : ℕ) (hw : w ∈ Set.Icc 2 7) :
       omega
   · exact Or.inl
 
--- Zero successes have no lower tied mode, whatever the positive observation probability.
+-- With zero successes and 0 < q < 1, size zero is the unique maximizer on [0, y].
 example (q : unitInterval) (h₀ : 0 < (q : ℝ)) (h₁ : (q : ℝ) < 1) {y w : ℕ} (hw : w ≤ y) :
     IsMaxOn (fun n => (binomial n q).real {0}) (Set.Icc 0 y) w ↔ w = 0 := by
   rw [isMaxOn_binomial_size_iff_floor h₀ h₁ (Nat.zero_le _) hw]
