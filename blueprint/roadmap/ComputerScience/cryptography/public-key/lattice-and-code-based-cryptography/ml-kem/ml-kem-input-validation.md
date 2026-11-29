@@ -6,8 +6,10 @@ A candidate encapsulation key $ek$ passes the **encapsulation-key check** precis
 
 1. it is a byte array of length $384k+32$; and
 2. its first $384k$ bytes satisfy
-   $$\mathrm{ByteEncode}_{12}(\mathrm{ByteDecode}_{12}(ek[0:384k]))=ek[0:384k],$$
-   applying each conversion independently to the $k$ consecutive 384-byte polynomial encodings.
+
+    $$\mathrm{ByteEncode}_{12}(\mathrm{ByteDecode}_{12}(ek[0:384k]))=ek[0:384k],$$
+
+    applying each conversion independently to the $k$ consecutive 384-byte polynomial encodings.
 
 The second check requires each encoded 12-bit integer to lie in $[0,3328]$; the trailing 32-byte matrix seed is not subject to this modulus check.
 
