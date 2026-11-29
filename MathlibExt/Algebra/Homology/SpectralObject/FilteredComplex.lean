@@ -192,7 +192,7 @@ theorem intervalQuotientFunctor_π_map (F : ι ⥤ C)
   simp only [intervalQuotientFunctor, cokernel.map, cokernel.π_desc,
     ComposableArrows.app']
   have hindex : (⟨1, by decide⟩ : Fin 2) = (1 : Fin 2) := by decide
-  rw [hindex]
+  simp only [hindex]
 
 /-- A diagram assigns a quotient short complex to every pair of composable interval arrows.
 The three objects are the quotients of the first, composite and second arrow. -/
@@ -266,6 +266,9 @@ theorem intervalQuotientSequence_g (F : ι ⥤ C) (S : ComposableArrows ι 2) :
     ComposableArrows.homMk₁, ComposableArrows.homMk, ComposableArrows.hom,
     ComposableArrows.map', ComposableArrows.app', cokernel.map, cokernel.π_desc,
     CategoryTheory.Functor.map_id, Category.id_comp]
+  change F.map (S.map' 2 2) ≫ cokernel.π (F.map (S.map' 1 2)) =
+    cokernel.π (F.map (S.map' 1 2))
+  rw [S.map'_self, F.map_id, Category.id_comp]
 
 end CategoryTheory.Abelian.SpectralObject
 
