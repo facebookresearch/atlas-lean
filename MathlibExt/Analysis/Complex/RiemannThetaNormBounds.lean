@@ -17,8 +17,9 @@ public import MathlibExt.Analysis.Complex.RiemannThetaDuplication
 For `τ` in the Siegel upper half space `𝔖_g`, write `Y = Im τ`, and for `r > 0` let
 `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`. This file proves Proposition 5.5 of F. Pazuki,
 *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49, read in
-arXiv:0907.1458v2, pp. 18–19, with the constant of S. David's argument in item (ii), and the
-two-sided bound that Pazuki deduces from it:
+arXiv:0907.1458v2, pp. 18–19, with the constant `c_D(g)` of the unconditional bound
+`Siegel.thetaNorm_sq_le_pow_mul_det_rpow` in item (ii), and the two-sided bound that Pazuki
+deduces from it:
 
 1. for every `τ ∈ 𝔖_g` and every even `r > 0`, `max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Y)^{1/2}`;
 2. for every `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c_D(g) (det Y)^{1/2}`, with
@@ -28,9 +29,10 @@ two-sided bound that Pazuki deduces from it:
    `≤ ½ log c_D(g) + (g/4) log 2 + g log r`.
 
 Pazuki states item 2 with the constant `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing Graftieaux;
-here it carries the constant `c_D(g)` of David's argument
-(`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`), and the third bound carries `c_D(g)` in place of
-`c(g)` accordingly.
+here it carries the constant `c_D(g)` of the proof of the unconditional bound
+`Siegel.thetaNorm_sq_le_pow_mul_det_rpow` (David's argument with `c₀ = (g μ_g)⁻¹` and the bound
+`2/(1 - e^{-πcκ})` for each Gaussian sum), and the third bound carries `c_D(g)` in place of `c(g)`
+accordingly.
 
 The set `Z_r(τ)` is represented by the `r^{2g}` points `e(a, b) = (1/r)(τa + b)` with
 `a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`): every class of `Z_r(τ)` contains exactly one of
@@ -43,7 +45,8 @@ sum over these points, which is how they are stated here. In particular every po
 ## Main definitions
 
 * `Siegel.torsionPoint τ r a b`: the point `(1/r)(τa + b) ∈ ℂ^g` for `a, b ∈ {0, …, r-1}^g`.
-* `Siegel.davidThetaConst g`: David's constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`.
+* `Siegel.davidThetaConst g`: the constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` of the
+  unconditional bound.
 
 ## Main results
 
@@ -74,9 +77,10 @@ noncomputable def torsionPoint (τ : Matrix (Fin g) (Fin g) ℂ) (r : ℕ) (a b 
     Fin g → ℂ :=
   (1 / r : ℂ) • (τ *ᵥ (fun i ↦ ((a i : ℕ) : ℂ)) + fun i ↦ ((b i : ℕ) : ℂ))
 
-/-- David's constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`, with `c₀ = (g μ_g)⁻¹`
-(`Siegel.davidC₀`), the constant of `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`. It is `1` for
-`g = 0`. -/
+/-- The constant `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}`, with `c₀ = (g μ_g)⁻¹`
+(`Siegel.davidC₀`), of the unconditional bound `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`: the
+constant of its proof (David's argument with `c₀ = (g μ_g)⁻¹` and the bound `2/(1 - e^{-πcκ})` for
+each Gaussian sum). It is `1` for `g = 0`. -/
 noncomputable def davidThetaConst (g : ℕ) : ℝ :=
   (2 / (1 - Real.exp (-π * (davidC₀ g * (√3 / 2))))) ^ (2 * g)
 
@@ -203,8 +207,8 @@ theorem det_rpow_le_sum_thetaNorm_sq {τ : Matrix (Fin g) (Fin g) ℂ}
 /-- **The sum of the squared theta norms over the `r`-torsion points on `𝔉_g`**: for
 `τ ∈ 𝔉_g` and every `r`,
 `∑_{a, b ∈ {0, …, r-1}^g} ‖θ‖²(τ, e(a, b)) ≤ r^{2g} c_D(g) (det Im τ)^{1/2}`, with
-`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`) and David's constant `c_D(g)`
-(`Siegel.davidThetaConst`). Each of the `r^{2g}` terms is bounded by
+`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`) and the constant `c_D(g)` of the unconditional
+bound (`Siegel.davidThetaConst`). Each of the `r^{2g}` terms is bounded by
 `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
@@ -231,7 +235,7 @@ theorem sum_thetaNorm_sq_le {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ fund
 the sum over `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, represented by the points
 `e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`),
 `(g/4) log 2 ≤ ½ log(2^{g/2} S) - ¼ log det Y ≤ ½ log c_D(g) + (g/4) log 2 + g log r`, with
-David's constant `c_D(g)` (`Siegel.davidThetaConst`). It follows from
+the constant `c_D(g)` of the unconditional bound (`Siegel.davidThetaConst`). It follows from
 `(det Y)^{1/2} ≤ S ≤ r^{2g} c_D(g) (det Y)^{1/2}` (`Siegel.det_rpow_le_sum_thetaNorm_sq`,
 `Siegel.sum_thetaNorm_sq_le`).
 
@@ -273,12 +277,13 @@ theorem log_thetaNorm_sum_bounds {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈
   rw [hlogS]
   constructor <;> linarith
 
-/-- **Pazuki's Proposition 5.5, with David's constant, and its consequence**: let `r > 0` be even,
-`Y = Im τ`, and `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, represented by the `r^{2g}` points
+/-- **Pazuki's Proposition 5.5, with the constant of the unconditional bound, and its
+consequence**: let `r > 0` be even, `Y = Im τ`, and
+`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, represented by the `r^{2g}` points
 `e(a, b) = (1/r)(τa + b)` with `a, b ∈ {0, …, r-1}^g` (`Siegel.torsionPoint`). Then
 
 1. for every `τ ∈ 𝔖_g`, `max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Y)^{1/2}`;
-2. for every `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c_D(g) (det Y)^{1/2}`, with David's constant
+2. for every `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c_D(g) (det Y)^{1/2}`, with the constant
    `c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`);
 3. for every `τ ∈ 𝔉_g`, with `S = ∑_{e ∈ Z_r(τ)} ‖θ‖²(τ, e)`,
    `(g/4) log 2 ≤ ½ log(2^{g/2} S) - ¼ log det Y ≤ ½ log c_D(g) + (g/4) log 2 + g log r`.
@@ -286,7 +291,7 @@ theorem log_thetaNorm_sum_bounds {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈
 The maximum and the sum over `Z_r(τ)` are taken over the points `e(a, b)`; `‖θ‖(τ, ·)` is
 invariant under `ℤ^g + τℤ^g`. Pazuki states item 2, and the upper bound of item 3, with the
 constant `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`, citing Graftieaux; here they carry the constant
-`c_D(g)` of David's argument.
+`c_D(g)` of the proof of the unconditional bound.
 
 Sources: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 and its proof, pp. 18–19; S. David,
