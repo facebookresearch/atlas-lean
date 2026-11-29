@@ -45,14 +45,16 @@ private abbrev S := ℤ ⧸ I
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private instance : I.IsMaximal := by
-  change (Ideal.span {(2 : ℤ)}).IsMaximal
-  infer_instance
+  exact Int.ideal_span_isMaximal_of_prime 2
 
-private instance : Field S := by infer_instance
+private instance : Field S := Ideal.Quotient.field I
+
+private instance : Module S Q :=
+  (Module.isTorsionBySet_quotient_ideal_smul M I).module
 
 private lemma two_smul_zero (m : M) : (2 : ℤ) • m = 0 := by
-  rw [zsmul_eq_mul]
-  norm_num
+  change (2 : ZMod 2) * m = 0
+  rw [ZMod.natCast_self 2, zero_mul]
 
 private lemma IM_eq_bot : IM = ⊥ := by
   apply le_antisymm ?_ bot_le
@@ -135,7 +137,7 @@ example : ¬ Function.Injective (I.firstOrderMul M) := by
 
 example : ¬ Module.Flat ℤ M := by
   intro h
-  letI : Module.Flat ℤ M := h
+  let : Module.Flat ℤ M := h
   have hinj : Function.Injective (I.firstOrderMul M) :=
     (Ideal.firstOrderMul_bijective_of_flat I M).1
   have hw : witness = 0 :=
