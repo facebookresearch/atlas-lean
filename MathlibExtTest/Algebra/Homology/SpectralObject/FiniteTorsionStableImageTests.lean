@@ -52,7 +52,7 @@ private def constantConeIsLimit : IsLimit constantCone where
   lift d := d.π.app (op 0)
   fac d j := by
     have hj := d.w ((homOfLE (Nat.zero_le j.unop)).op)
-    simpa only [G, Functor.const_obj_map, Category.comp_id] using hj
+    simpa only [G, Functor.const_obj_map, Category.comp_id] using hj.symm
   uniq d m hm := by
     have h := hm (op 0)
     simpa only [constantCone, NatTrans.id_app, Category.comp_id] using h
