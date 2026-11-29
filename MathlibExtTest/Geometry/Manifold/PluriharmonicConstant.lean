@@ -46,5 +46,5 @@ example {M : Type*} [TopologicalSpace M] [ChartedSpace E M] (c : ℝ) (x : M) (y
 
 example (c : ℝ) (y v : E) :
     HarmonicOnNhd (fun t : ℂ => (fun _ : E => c) (y + t • v)) {t : ℂ | y + t • v ∈ Set.univ} :=
-  harmonicOnNhd_comp_line isOpen_univ contDiffOn_const
+  harmonicOnNhd_comp_line_of_pluriharmonic isOpen_univ contDiffOn_const
     (fun _ _ _ => by rw [iteratedFDeriv_const_of_ne (by norm_num) c]; simp) y v
