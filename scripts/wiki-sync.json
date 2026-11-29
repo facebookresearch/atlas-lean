@@ -72453,7 +72453,7 @@
 "MathlibExt.Probability.Finance.VarianceAnnualization.variance_sum_eq_card_mul_of_uncorrelated": "593354d2a8ef24cc",
 "MathlibExt.Probability.FiniteConditioning.cellVar": "e01c67184281984b",
 "MathlibExt.Probability.FiniteConditioning.sum_mul_sq_sub_eq_within_add_between": "d2c85c9ab7417727",
-"MathlibExt.Probability.FiniteDist.IsDist": "8f5c5fa8121eab52",
+"MathlibExt.Probability.FiniteDist.IsDist": "adfe0f953a77edd3",
 "MathlibExt.Probability.FiniteExponentialFamily.convexOn_logPartition": "e5b6fe278950505c",
 "MathlibExt.Probability.FiniteExponentialFamily.density": "51f5047bd5f31e1c",
 "MathlibExt.Probability.FiniteExponentialFamily.density_pos_and_sum_eq_one": "23d4a0cb25feb365",
