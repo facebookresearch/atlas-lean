@@ -18,15 +18,18 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # `p`-th powers of principal units
 
-Let `R` be a local ring with maximal ideal `𝔪`, `U_n = 1 + 𝔪 ^ n` its principal units of level `n`
-(`IsLocalRing.principalUnits R n`), `p` a prime and `(p) ⊆ 𝔪 ^ e`. Raising to the `p`-th power maps
+Let `R` be a local ring with maximal ideal `𝔪`, `U_n = {u ∈ Rˣ : u - 1 ∈ 𝔪 ^ n}` its principal
+units of level `n` (`IsLocalRing.principalUnits R n`; all of `Rˣ` for `n = 0`), `p` a prime and
+`(p) ⊆ 𝔪 ^ e`. Raising to the `p`-th power maps
 `U_n` into `U_{pn}` when `(p - 1) n ≤ e`, and into `U_{n + e}` when `e ≤ (p - 1) n`, both from
 `IsLocalRing.pow_mem_principalUnits`. For a complete discrete valuation ring `B` with `(p) = 𝔪 ^ e`,
 the second map is onto when `e < (p - 1) n`: `U_n ^ p = U_{n + e}`.
 
-For a complete discretely valued field `K` of characteristic `0` with residue characteristic
-`p > 0` and `e = v_K(p)`, this gives, for real `v`, with `U_v = U_⌈v⌉`:
-`U_v ^ p ⊆ U_{pv}` if `v ≤ e / (p - 1)`, and `U_v ^ p = U_{v + e}` if `v > e / (p - 1)`.
+For a real `v`, with `U_v = U_⌈v⌉₊`, this gives `U_v ^ p ⊆ U_{pv}` if `v ≤ e / (p - 1)`, and
+`U_v ^ p = U_{v + e}` if `v > e / (p - 1)`. For the ring of integers of a complete discretely valued
+field `K` of characteristic `0` with residue characteristic `p > 0`, `e` is `v_K(p)` and `U_v` is
+the group of units `u` with `v_K(u - 1) ≥ v`; these identifications are background, not proved
+here.
 
 ## Main results
 
@@ -224,10 +227,13 @@ theorem map_pow_principalUnits_eq [IsAdicComplete (maximalIdeal B) B] {p : ℕ} 
   exact ⟨u, hu, rfl⟩
 
 /-- **`p`-th powers of principal units** (Fontaine–Ouyang, proof of Proposition 1.85). Let `B` be
-a complete discrete valuation ring with maximal ideal `𝔪` (the ring of integers of a complete
-discretely valued field `K`), `p` a prime with `(p) = 𝔪 ^ e` (so `e = v_K(p)`), and for a real `v`
-let `U_v = U_⌈v⌉ = {u ∈ Bˣ : v_K(u - 1) ≥ v}` (`principalUnits B ⌈v⌉₊`). Then
-`U_v ^ p ⊆ U_{pv}` if `v ≤ e / (p - 1)`, and `U_v ^ p = U_{v + e}` if `v > e / (p - 1)`. -/
+a complete discrete valuation ring with maximal ideal `𝔪`, `p` a prime with `(p) = 𝔪 ^ e`, and for
+a real `v` let `U_v = {u ∈ Bˣ : u - 1 ∈ 𝔪 ^ ⌈v⌉₊}` (`principalUnits B ⌈v⌉₊`). Then
+`U_v ^ p ⊆ U_{pv}` if `v ≤ e / (p - 1)`, and `U_v ^ p = U_{v + e}` if `v > e / (p - 1)`.
+
+As background, not proved here: for the ring of integers `B` of a complete discretely valued field
+`K` with normalized valuation `v_K`, the hypothesis says `e = v_K(p)`, and `U_v` is the group of
+units `u` with `v_K(u - 1) ≥ v`, the form in which Fontaine–Ouyang use these facts. -/
 theorem pow_principalUnits_properties [IsAdicComplete (maximalIdeal B) B] {p : ℕ}
     (hp : p.Prime) {e : ℕ} (hpe : Ideal.span {(p : B)} = maximalIdeal B ^ e) (v : ℝ) :
     (v ≤ (e : ℝ) / ((p : ℝ) - 1) →
