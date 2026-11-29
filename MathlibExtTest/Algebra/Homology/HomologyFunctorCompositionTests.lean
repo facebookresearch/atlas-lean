@@ -42,7 +42,7 @@ private abbrev F : C₀ ⥤ C₁ := ModuleCat.uliftFunctor.{1,0} ℤ
 private abbrev G : C₁ ⥤ C₂ := ModuleCat.uliftFunctor.{2,1} ℤ
 
 private abbrev S : ShortComplex C₀ :=
-  ShortComplex.mk (0 : N ⟶ N) (0 : N ⟶ N) (zero_comp _ _)
+  ShortComplex.mk (0 : N ⟶ N) (0 : N ⟶ N) (zero_comp _)
 private abbrev SF := S.map F
 private abbrev T := SF.map G
 
@@ -60,18 +60,23 @@ private lemma zeros_cycles_hom (A : ShortComplex (ModuleCat.{v} ℤ))
     (hf : A.f = 0) (hg : A.g = 0) :
     (ShortComplex.LeftHomologyData.ofZeros A hf hg).cyclesIso.hom = A.iCycles := by
   let d := ShortComplex.LeftHomologyData.ofZeros A hf hg
+  let e : A.cycles ≅ A.X₂ := d.cyclesIso
+  change @Eq (A.cycles ⟶ A.X₂) e.hom A.iCycles
   have h := d.cyclesIso_hom_comp_i
-  change d.cyclesIso.hom ≫ 𝟙 A.X₂ = A.iCycles at h
-  simpa only [Category.comp_id] using h
+  change e.hom ≫ 𝟙 A.X₂ = A.iCycles at h
+  exact (Category.comp_id e.hom).symm.trans h
 
 private lemma zeros_homologyπ (A : ShortComplex (ModuleCat.{v} ℤ))
     (hf : A.f = 0) (hg : A.g = 0) :
     A.homologyπ ≫ (ShortComplex.LeftHomologyData.ofZeros A hf hg).homologyIso.hom =
       (ShortComplex.LeftHomologyData.ofZeros A hf hg).cyclesIso.hom := by
   let d := ShortComplex.LeftHomologyData.ofZeros A hf hg
+  let eC : A.cycles ≅ A.X₂ := d.cyclesIso
+  let eH : A.homology ≅ A.X₂ := d.homologyIso
+  change @Eq (A.cycles ⟶ A.X₂) (A.homologyπ ≫ eH.hom) eC.hom
   have h := d.homologyπ_comp_homologyIso_hom
-  change A.homologyπ ≫ d.homologyIso.hom = d.cyclesIso.hom ≫ 𝟙 A.X₂ at h
-  simpa only [Category.comp_id] using h
+  change A.homologyπ ≫ eH.hom = eC.hom ≫ 𝟙 A.X₂ at h
+  exact h.trans (Category.comp_id eC.hom)
 
 private lemma zeros_class_value (A : ShortComplex (ModuleCat.{v} ℤ))
     (hf : A.f = 0) (hg : A.g = 0) (x : A.X₂) :
@@ -79,11 +84,13 @@ private lemma zeros_class_value (A : ShortComplex (ModuleCat.{v} ℤ))
         (A.homologyπ.hom
           ((ShortComplex.LeftHomologyData.ofZeros A hf hg).cyclesIso.inv.hom x)) = x := by
   let d := ShortComplex.LeftHomologyData.ofZeros A hf hg
-  have h := ConcreteCategory.congr_hom (zeros_homologyπ A hf hg) (d.cyclesIso.inv.hom x)
-  simp only [ConcreteCategory.comp_apply] at h
-  have hc := ConcreteCategory.congr_hom d.cyclesIso.inv_hom_id x
-  simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at hc
-  exact h.trans hc
+  let eC : A.cycles ≅ A.X₂ := d.cyclesIso
+  let eH : A.homology ≅ A.X₂ := d.homologyIso
+  change @Eq A.X₂ (eH.hom.hom (A.homologyπ.hom (eC.inv.hom x))) x
+  have hp : A.homologyπ ≫ eH.hom = eC.hom := zeros_homologyπ A hf hg
+  have h := ConcreteCategory.congr_hom hp (eC.inv.hom x)
+  change eH.hom.hom (A.homologyπ.hom (eC.inv.hom x)) = eC.hom.hom (eC.inv.hom x) at h
+  exact h.trans (ModuleCat.hom_inv_apply eC x)
 
 private abbrev sourceCycle : S.cycles := d₀.cyclesIso.inv.hom (1 : ZMod 2)
 private abbrev sourceClass : S.homology := S.homologyπ.hom sourceCycle
@@ -108,27 +115,31 @@ private lemma cycle_characteristic :
 
 private lemma homology_characteristic :
     homologyComposite ≫ G.map (F.map d₀.homologyIso.hom) = d₂.homologyIso.hom := by
-  have h : T.homologyπ ≫ homologyComposite =
+  let c₀ : S.cycles ⟶ S.X₂ := d₀.cyclesIso.hom
+  let h₀ : S.homology ⟶ S.X₂ := d₀.homologyIso.hom
+  let c₂ : T.cycles ⟶ T.X₂ := d₂.cyclesIso.hom
+  let h₂ : T.homology ⟶ T.X₂ := d₂.homologyIso.hom
+  change @Eq (T.homology ⟶ T.X₂) (homologyComposite ≫ G.map (F.map h₀)) h₂
+  have hp : T.homologyπ ≫ homologyComposite =
       cycleComposite ≫ G.map (F.map S.homologyπ) :=
     ShortComplex.homologyπ_comp_mapHomologyIso_hom S (F ⋙ G)
-  have h₀ : S.homologyπ ≫ d₀.homologyIso.hom = d₀.cyclesIso.hom :=
-    zeros_homologyπ S rfl rfl
-  have h₂ : T.homologyπ ≫ d₂.homologyIso.hom = d₂.cyclesIso.hom :=
+  have hsource : S.homologyπ ≫ h₀ = c₀ := zeros_homologyπ S rfl rfl
+  have htarget : T.homologyπ ≫ h₂ = c₂ :=
     zeros_homologyπ T target_f_zero target_g_zero
+  have hcycle : cycleComposite ≫ G.map (F.map c₀) = c₂ := cycle_characteristic
   apply (cancel_epi T.homologyπ).1
   calc
-    T.homologyπ ≫ (homologyComposite ≫ G.map (F.map d₀.homologyIso.hom)) =
-        (T.homologyπ ≫ homologyComposite) ≫ G.map (F.map d₀.homologyIso.hom) :=
+    T.homologyπ ≫ (homologyComposite ≫ G.map (F.map h₀)) =
+        (T.homologyπ ≫ homologyComposite) ≫ G.map (F.map h₀) :=
       (Category.assoc _ _ _).symm
-    _ = (cycleComposite ≫ G.map (F.map S.homologyπ)) ≫
-        G.map (F.map d₀.homologyIso.hom) :=
-      congrArg (fun m => m ≫ G.map (F.map d₀.homologyIso.hom)) h
-    _ = cycleComposite ≫ G.map (F.map (S.homologyπ ≫ d₀.homologyIso.hom)) := by
+    _ = (cycleComposite ≫ G.map (F.map S.homologyπ)) ≫ G.map (F.map h₀) :=
+      congrArg (fun f => f ≫ G.map (F.map h₀)) hp
+    _ = cycleComposite ≫ G.map (F.map (S.homologyπ ≫ h₀)) := by
       rw [Category.assoc, ← G.map_comp, ← F.map_comp]
-    _ = cycleComposite ≫ G.map (F.map d₀.cyclesIso.hom) :=
-      congrArg (fun m => cycleComposite ≫ G.map (F.map m)) h₀
-    _ = d₂.cyclesIso.hom := cycle_characteristic
-    _ = T.homologyπ ≫ d₂.homologyIso.hom := h₂.symm
+    _ = cycleComposite ≫ G.map (F.map c₀) :=
+      congrArg (fun f : S.cycles ⟶ S.X₂ => cycleComposite ≫ G.map (F.map f)) hsource
+    _ = c₂ := hcycle
+    _ = T.homologyπ ≫ h₂ := htarget.symm
 
 example : ¬ S.Exact := by
   intro h
@@ -140,38 +151,50 @@ example : d₀.homologyIso.hom.hom sourceClass = (1 : ZMod 2) :=
   zeros_class_value S rfl rfl (1 : ZMod 2)
 
 example : sourceClass ≠ 0 := by
+  let e : S.homology ≅ N := d₀.homologyIso
+  have hx : e.hom.hom sourceClass = (1 : ZMod 2) :=
+    zeros_class_value S rfl rfl (1 : ZMod 2)
   intro h
-  have hv := congrArg d₀.homologyIso.hom.hom h
-  rw [zeros_class_value S rfl rfl (1 : ZMod 2), map_zero] at hv
+  have hv := congrArg e.hom.hom h
+  rw [hx, map_zero] at hv
   exact (by decide : (1 : ZMod 2) ≠ 0) hv
 
 example : d₂.homologyIso.hom.hom targetClass = unit₂ :=
   zeros_class_value T target_f_zero target_g_zero unit₂
 
 example : targetClass ≠ 0 := by
+  let e : T.homology ≅ T.X₂ := d₂.homologyIso
+  have hx : e.hom.hom targetClass = unit₂ :=
+    zeros_class_value T target_f_zero target_g_zero unit₂
   intro h
-  have hv := congrArg d₂.homologyIso.hom.hom h
-  rw [zeros_class_value T target_f_zero target_g_zero unit₂, map_zero] at hv
+  have hv := congrArg e.hom.hom h
+  rw [hx, map_zero] at hv
   have hz := congrArg (fun x : T.X₂ => x.down.down) hv
   exact (by decide : (1 : ZMod 2) ≠ 0) hz
 
 example :
     (G.map (F.map d₀.cyclesIso.hom)).hom (cycleComposite.hom targetCycle) = unit₂ := by
-  have h := ConcreteCategory.congr_hom cycle_characteristic targetCycle
-  simp only [ConcreteCategory.comp_apply] at h
-  have hc := ConcreteCategory.congr_hom d₂.cyclesIso.inv_hom_id unit₂
-  simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at hc
-  exact h.trans hc
+  let e₀ : S.cycles ≅ S.X₂ := d₀.cyclesIso
+  let e₂ : T.cycles ≅ T.X₂ := d₂.cyclesIso
+  change @Eq T.X₂ ((G.map (F.map e₀.hom)).hom (cycleComposite.hom targetCycle)) unit₂
+  have hh : cycleComposite ≫ G.map (F.map e₀.hom) = e₂.hom := cycle_characteristic
+  have h := ConcreteCategory.congr_hom hh targetCycle
+  change (G.map (F.map e₀.hom)).hom (cycleComposite.hom targetCycle) =
+    e₂.hom.hom (e₂.inv.hom unit₂) at h
+  exact h.trans (ModuleCat.hom_inv_apply e₂ unit₂)
 
 example :
     (G.map (F.map d₀.cyclesIso.hom)).hom (cycleIterated.hom targetCycle) = unit₂ := by
+  let e₀ : S.cycles ≅ S.X₂ := d₀.cyclesIso
+  let e₂ : T.cycles ≅ T.X₂ := d₂.cyclesIso
+  change @Eq T.X₂ ((G.map (F.map e₀.hom)).hom (cycleIterated.hom targetCycle)) unit₂
   have he : cycleComposite = cycleIterated := ShortComplex.mapCyclesIso_comp_hom S F G
   rw [← he]
-  have h := ConcreteCategory.congr_hom cycle_characteristic targetCycle
-  simp only [ConcreteCategory.comp_apply] at h
-  have hc := ConcreteCategory.congr_hom d₂.cyclesIso.inv_hom_id unit₂
-  simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at hc
-  exact h.trans hc
+  have hh : cycleComposite ≫ G.map (F.map e₀.hom) = e₂.hom := cycle_characteristic
+  have h := ConcreteCategory.congr_hom hh targetCycle
+  change (G.map (F.map e₀.hom)).hom (cycleComposite.hom targetCycle) =
+    e₂.hom.hom (e₂.inv.hom unit₂) at h
+  exact h.trans (ModuleCat.hom_inv_apply e₂ unit₂)
 
 example :
     (G.map (F.map d₀.homologyIso.hom)).hom (homologyComposite.hom targetClass) = unit₂ := by
