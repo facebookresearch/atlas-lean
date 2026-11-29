@@ -61,7 +61,7 @@ private theorem det_swap : (β_ V V).hom ≫ det = (-1 : ℤ) • (det ≫ 𝟙 
     (-1 : ℤ) • TensorProduct.lift detBilinear (a ⊗ₜ[ℤ] b)
   simp only [TensorProduct.lift.tmul]
   change b.1 * a.2 - b.2 * a.1 = (-1 : ℤ) • (a.1 * b.2 - a.2 * b.1)
-  simp only [Int.smul_eq_mul]
+  simp only [neg_one_zsmul]
   ring
 
 private abbrev two : Z ⟶ Z := 2 • 𝟙 Z
@@ -74,7 +74,7 @@ private theorem projected_swap : (β_ V V).hom ≫ projected = (-1 : ℤ) • pr
 
 example : projected.hom (e₁ ⊗ₜ[ℤ] e₂) = (2 : ℤ) := by
   change ((2 : ℕ) • (𝟙 Z)).hom (TensorProduct.lift detBilinear (e₁ ⊗ₜ[ℤ] e₂)) = 2
-  simp only [ModuleCat.hom_nsmul, LinearMap.nsmul_apply, ModuleCat.hom_id,
+  simp only [ModuleCat.hom_nsmul, LinearMap.smul_apply, ModuleCat.hom_id,
     LinearMap.id_apply, TensorProduct.lift.tmul]
   change (2 : ℕ) • ((1 : ℤ) * 1 - 0 * 0) = 2
   decide
@@ -105,8 +105,8 @@ private theorem associated : leftProduct = rightProduct := by
     μ ((𝟙 Z ⊗ₘ μ) ((α_ Z Z Z).hom ((x ⊗ₜ[ℤ] y) ⊗ₜ[ℤ] z)))
   simp only [ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.MonoidalCategory.associator_hom_apply, ModuleCat.id_apply,
-    μ, ModuleCat.MonoidalCategory.leftUnitor_hom_apply, Int.smul_eq_mul]
-  exact mul_assoc x y z
+    μ, ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
+  exact smul_assoc x y z
 
 example : leftProduct.hom (((1 : ℤ) ⊗ₜ[ℤ] 2) ⊗ₜ[ℤ] 3) = (6 : ℤ) := by
   change ((1 : ℤ) * 2) * 3 = 6
