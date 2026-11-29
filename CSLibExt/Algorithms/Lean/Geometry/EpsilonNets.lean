@@ -10,18 +10,20 @@ module
 
 public import Cslib.MachineLearning.PACLearning.VCDimension
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.Hypergraph.Basic
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Multiset.Filter
 public import Mathlib.Data.Set.BoolIndicator
-public import Mathlib.Data.Set.Card
 
 /-!
 # ε-net and ε-sample of a range space
 
-A range space consists of a ground set and a family of subsets of it. Its traces are obtained
-by intersecting the ranges with a set `Y`. Shattering means these traces are the full power set
-of `Y`. We use CSLib's binary concept class of the range indicators to express shattering and
-use its VC dimension in the bounded case, taking `⊤` when shattered finite sizes are unbounded.
+A range space is represented by Mathlib's `Hypergraph`: its vertex set is the ground set,
+and its edge set is the family of ranges. This is the pair of Har-Peled's Definition 7.1.1
+and Mount's “Range Spaces” definition, with no finiteness requirement. Its traces are the
+intersections of the ranges with a set `Y`. We express shattering using CSLib's binary concept
+class of the range indicators and use its VC dimension in the bounded case, taking `⊤` when
+shattered finite sizes are unbounded.
 
 The reference set `x` for a net or sample is finite, nonempty, and contained in the ground set.
 Both predicates take `ε ∈ [0, 1]` and require each point of the given multiset to lie in `x`.
@@ -43,69 +45,55 @@ points with multiplicity. An ordinary subset is represented by its underlying mu
 
 set_option autoImplicit false
 
-namespace Cslib.Algorithms.Lean.Geometry
+namespace Hypergraph
 
 open Set Cslib.MachineLearning.PACLearning
-
-/-- **Range space.** A ground set `X` in an ambient type `α` and a family `R` of subsets of `X`.
-Either the ground set or the family may be empty or infinite. See Har-Peled, Definition 7.1.1,
-and Mount, Lecture 36, “Range Spaces”. -/
-structure RangeSpace (α : Type*) where
-  /-- The ground set of points. -/
-  ground : Set α
-  /-- The family of ranges, regarded as sets in the ambient type. -/
-  ranges : Set (Set α)
-  /-- Each range is contained in the ground set. -/
-  ranges_subset : ranges ⊆ 𝒫 ground
-
-namespace RangeSpace
 
 variable {α : Type*}
 
 /-- **Restriction of a range space.** Intersect each range with `Y` and take `X ∩ Y` as the
 new ground set. For `Y ⊆ X` this is the projected space `(Y, R|Y)` of Har-Peled,
 Definition 7.1.4, equation (7.1). No finiteness is required. -/
-def restrict (S : RangeSpace α) (Y : Set α) : RangeSpace α where
-  ground := S.ground ∩ Y
-  ranges := (fun r => r ∩ Y) '' S.ranges
-  ranges_subset := by
+def restrict (S : Hypergraph α) (Y : Set α) : Hypergraph α where
+  vertexSet := S.vertexSet ∩ Y
+  edgeSet := (fun r => r ∩ Y) '' S.edgeSet
+  subset_vertexSet_of_mem_edgeSet' := by
     rintro _ ⟨r, hr, rfl⟩ a ⟨har, haY⟩
-    exact ⟨S.ranges_subset hr har, haY⟩
+    exact ⟨hr.subset_vertexSet har, haY⟩
 
 /-- **Ranges unchanged by restriction.** If `Y` contains the ground set, restricting to `Y`
 leaves every range unchanged. -/
-theorem ranges_restrict_of_subset (S : RangeSpace α) {Y : Set α}
-    (hY : S.ground ⊆ Y) : (S.restrict Y).ranges = S.ranges := by
-  change (fun r => r ∩ Y) '' S.ranges = S.ranges
+theorem edgeSet_restrict_of_subset (S : Hypergraph α) {Y : Set α}
+    (hY : S.vertexSet ⊆ Y) : (S.restrict Y).edgeSet = S.edgeSet := by
+  change (fun r => r ∩ Y) '' S.edgeSet = S.edgeSet
   rw [Set.image_congr (g := fun r => r) (fun _ hr =>
-    Set.inter_eq_left.mpr ((S.ranges_subset hr).trans hY)), Set.image_id']
+    Set.inter_eq_left.mpr (hr.subset_vertexSet.trans hY)), Set.image_id']
 
 /-- **Restriction of a one-range family.** If `r` is the only range, then `r ∩ Y` is the
 only range after restricting to `Y`, even if the intersection is empty. -/
-theorem ranges_restrict_of_singleton (S : RangeSpace α) (Y : Set α) {r : Set α}
-    (hr : S.ranges = {r}) : (S.restrict Y).ranges = {r ∩ Y} := by
-  change (fun t => t ∩ Y) '' S.ranges = {r ∩ Y}
+theorem edgeSet_restrict_of_singleton (S : Hypergraph α) (Y : Set α) {r : Set α}
+    (hr : S.edgeSet = {r}) : (S.restrict Y).edgeSet = {r ∩ Y} := by
+  change (fun t => t ∩ Y) '' S.edgeSet = {r ∩ Y}
   rw [hr, Set.image_singleton]
 
 /-- **Concept class of a range space.** The Boolean classifiers on `α` whose positive sets
 are ranges of `S`. They label points outside the ground set `false`. This is the encoding of the
 ranges (Har-Peled, Definition 7.1.1) used with CSLib's shattering API. -/
-def conceptClass (S : RangeSpace α) : ConceptClass α Bool :=
-  {c | c ⁻¹' {true} ∈ S.ranges}
+def conceptClass (S : Hypergraph α) : ConceptClass α Bool :=
+  {c | c ⁻¹' {true} ∈ S.edgeSet}
 
 /-- **Membership of a range indicator.** For any set `r` of ambient points, its Boolean
 indicator belongs to the concept class of `S` exactly when `r` is a range. -/
-theorem boolIndicator_mem_conceptClass_iff (S : RangeSpace α) (r : Set α) :
-    r.boolIndicator ∈ S.conceptClass ↔ r ∈ S.ranges := by
-  change r.boolIndicator ⁻¹' {true} ∈ S.ranges ↔ r ∈ S.ranges
+theorem boolIndicator_mem_conceptClass_iff (S : Hypergraph α) (r : Set α) :
+    r.boolIndicator ∈ S.conceptClass ↔ r ∈ S.edgeSet := by
+  change r.boolIndicator ⁻¹' {true} ∈ S.edgeSet ↔ r ∈ S.edgeSet
   rw [r.preimage_boolIndicator_true]
 
 /-- **Shattering by a range space.** The indicator class of `S` shatters `Y` exactly when the
 traces on `Y` are its entire power set (Har-Peled, Definition 7.1.4; Mount, Lecture 36,
-“VC Dimension”). There is no finiteness assumption, and either condition forces `Y ⊆ S.ground`,
-since the trace `Y` itself must be realized. -/
-theorem setShatters_conceptClass_iff (S : RangeSpace α) (Y : Set α) :
-    SetShatters S.conceptClass Y ↔ (S.restrict Y).ranges = 𝒫 Y := by
+“VC Dimension”). There is no finiteness assumption on the range space or on `Y`. -/
+theorem setShatters_conceptClass_iff (S : Hypergraph α) (Y : Set α) :
+    SetShatters S.conceptClass Y ↔ (S.restrict Y).edgeSet = 𝒫 Y := by
   constructor
   · intro h
     apply Subset.antisymm
@@ -115,24 +103,23 @@ theorem setShatters_conceptClass_iff (S : RangeSpace α) (Y : Set α) :
       obtain ⟨c, hc, hct⟩ := h t ht
       exact ⟨c ⁻¹' {true}, hc, hct⟩
   · intro h t ht
-    have ht' : t ∈ (S.restrict Y).ranges := h.symm ▸ ht
+    have ht' : t ∈ (S.restrict Y).edgeSet := h.symm ▸ ht
     obtain ⟨r, hr, hrt⟩ := ht'
-    exact ⟨r.boolIndicator, by simpa [conceptClass, r.preimage_boolIndicator_true] using hr,
+    exact ⟨r.boolIndicator, (S.boolIndicator_mem_conceptClass_iff r).2 hr,
       by rwa [r.preimage_boolIndicator_true]⟩
 
 /-- **VC dimension of a range space.** The largest size of a finite shattered set, as an extended
 natural number. The finite case uses the VC dimension of the indicator class, with value `0`
-if there are no shattered sets; the unbounded case is `⊤`. Any shattered set lies in the ground
-set, and no finiteness of the ground set or range family is assumed. See Har-Peled,
-Definition 7.1.4, and Mount, Lecture 36, “VC Dimension”. -/
-noncomputable def vcDim (S : RangeSpace α) : ℕ∞ := by
+if there are no shattered sets; the unbounded case is `⊤`. The ground set and range family
+need not be finite. See Har-Peled, Definition 7.1.4, and Mount, Lecture 36, “VC Dimension”. -/
+noncomputable def vcDim (S : Hypergraph α) : ℕ∞ := by
   classical
   exact if HasFiniteVCDim S.conceptClass then
     (Cslib.MachineLearning.PACLearning.vcDim S.conceptClass : ℕ∞) else ⊤
 
 /-- **VC dimension as an extended supremum.** For any range space, its dimension is the
 supremum in `ℕ∞` of the cardinalities of the finite sets shattered by its indicator class. -/
-theorem vcDim_eq_iSup_card (S : RangeSpace α) :
+theorem vcDim_eq_iSup_card (S : Hypergraph α) :
     S.vcDim =
       ⨆ s : {s : Finset α // SetShatters S.conceptClass (s : Set α)}, (s.val.card : ℕ∞) := by
   classical
@@ -168,37 +155,37 @@ theorem rangeMass_eq_card_filter (x : Finset α) (r : Set α) [DecidablePred (·
     simp [and_comm]
   rw [rangeMass, ← h, Set.ncard_coe_finset]
 
-/-- **ε-net of a range space.** For finite nonempty `x ⊆ S.ground` and `0 ≤ ε ≤ 1`, a multiset
-`N` supported in `x` is an ε-net if each range of mass at least `ε` contains some point of `N`.
-Repetitions do not affect whether a range is hit. `N` may be empty if no range reaches the
-threshold. At `ε = 0` even a range of mass zero must be hit. The closed interval `[0, 1]` and
-multisets follow the page's conventions: Har-Peled (Definition 7.3.3) states the net definition
-for sets. Mount (Lecture 36, “Measures, Samples, and Nets”) uses ordinary subsets
+/-- **ε-net of a range space.** For finite nonempty `x ⊆ S.vertexSet` and `0 ≤ ε ≤ 1`,
+a multiset `N` supported in `x` is an ε-net if each range of mass at least `ε` contains some
+point of `N`. Repetitions do not affect whether a range is hit. `N` may be empty if no range
+reaches the threshold. At `ε = 0` even a range of mass zero must be hit. The closed interval
+`[0, 1]` and multisets follow the page's conventions: Har-Peled (Definition 7.3.3) states the
+net definition for sets. Mount (Lecture 36, “Measures, Samples, and Nets”) uses ordinary subsets
 and `ε > 0`. -/
-def IsEpsilonNet (S : RangeSpace α) (x : Finset α) (ε : ℝ) (N : Multiset α) : Prop :=
-  x.Nonempty ∧ (x : Set α) ⊆ S.ground ∧ ε ∈ Icc (0 : ℝ) 1 ∧
-    (∀ a ∈ N, a ∈ x) ∧ ∀ r ∈ S.ranges, ε ≤ rangeMass x r → ∃ a ∈ N, a ∈ r
+def IsEpsilonNet (S : Hypergraph α) (x : Finset α) (ε : ℝ) (N : Multiset α) : Prop :=
+  x.Nonempty ∧ (x : Set α) ⊆ S.vertexSet ∧ ε ∈ Icc (0 : ℝ) 1 ∧
+    (∀ a ∈ N, a ∈ x) ∧ ∀ r ∈ S.edgeSet, ε ≤ rangeMass x r → ∃ a ∈ N, a ∈ r
 
-/-- **ε-sample of a range space.** For finite nonempty `x ⊆ S.ground` and `0 ≤ ε ≤ 1`, a nonempty
-multiset `C` supported in `x` is an ε-sample if for every range `r` the absolute difference
-between its uniform mass and the real ratio `|C ∩ r| / |C|` is at most `ε`. Both sample counts
-include repetitions. Empty multisets are rejected even if there are no ranges. We follow the
-page's closed interval `[0, 1]` and multiset conventions, as in Har-Peled (Definitions
-7.1.2–7.1.3 and 7.3.1); Mount (Lecture 36, “Measures, Samples, and Nets”) uses ordinary subsets
-and `ε > 0`. -/
-def IsEpsilonSample (S : RangeSpace α) (x : Finset α) (ε : ℝ) (C : Multiset α) : Prop := by
+/-- **ε-sample of a range space.** For finite nonempty `x ⊆ S.vertexSet` and `0 ≤ ε ≤ 1`,
+a nonempty multiset `C` supported in `x` is an ε-sample if for every range `r` the absolute
+difference between its uniform mass and the real ratio `|C ∩ r| / |C|` is at most `ε`.
+Both counts include repetitions. Empty multisets are rejected even if there are no ranges.
+We follow the page's closed interval `[0, 1]` and multiset conventions, as in Har-Peled
+(Definitions 7.1.2–7.1.3 and 7.3.1); Mount (Lecture 36, “Measures, Samples, and Nets”) uses
+ordinary subsets and `ε > 0`. -/
+def IsEpsilonSample (S : Hypergraph α) (x : Finset α) (ε : ℝ) (C : Multiset α) : Prop := by
   classical
-  exact x.Nonempty ∧ (x : Set α) ⊆ S.ground ∧ ε ∈ Icc (0 : ℝ) 1 ∧
+  exact x.Nonempty ∧ (x : Set α) ⊆ S.vertexSet ∧ ε ∈ Icc (0 : ℝ) 1 ∧
     C ≠ 0 ∧ (∀ a ∈ C, a ∈ x) ∧
-      ∀ r ∈ S.ranges, |rangeMass x r - ((C.filter (· ∈ r)).card : ℝ) / C.card| ≤ ε
+      ∀ r ∈ S.edgeSet, |rangeMass x r - ((C.filter (· ∈ r)).card : ℝ) / C.card| ≤ ε
 
 /-- **ε-nets via nondisjointness.** The reference set must be nonempty and contained in the
 ground set, `ε` must lie in `[0, 1]`, and every member of `N` must lie in `x`. For such inputs
 being an ε-net means no range with mass at least `ε` is disjoint from the support of `N`. -/
-theorem isEpsilonNet_iff (S : RangeSpace α) (x : Finset α) (ε : ℝ) (N : Multiset α) :
+theorem isEpsilonNet_iff (S : Hypergraph α) (x : Finset α) (ε : ℝ) (N : Multiset α) :
     S.IsEpsilonNet x ε N ↔
-      x.Nonempty ∧ (x : Set α) ⊆ S.ground ∧ ε ∈ Icc (0 : ℝ) 1 ∧ (∀ a ∈ N, a ∈ x) ∧
-        ∀ r ∈ S.ranges, ε ≤ rangeMass x r → ¬ Disjoint ({a | a ∈ N} : Set α) r := by
+      x.Nonempty ∧ (x : Set α) ⊆ S.vertexSet ∧ ε ∈ Icc (0 : ℝ) 1 ∧ (∀ a ∈ N, a ∈ x) ∧
+        ∀ r ∈ S.edgeSet, ε ≤ rangeMass x r → ¬ Disjoint ({a | a ∈ N} : Set α) r := by
   simp only [IsEpsilonNet, Set.not_disjoint_iff, Set.mem_ofPred_eq]
 
 open scoped Classical in
@@ -206,14 +193,12 @@ open scoped Classical in
 ground set, `ε` must lie in `[0, 1]`, and `C` must have positive cardinality and be supported
 in `x`. The empirical fraction of each range, counting multiplicities, must then belong
 to the closed interval from its uniform mass minus `ε` to its uniform mass plus `ε`. -/
-theorem isEpsilonSample_iff (S : RangeSpace α) (x : Finset α) (ε : ℝ) (C : Multiset α) :
+theorem isEpsilonSample_iff (S : Hypergraph α) (x : Finset α) (ε : ℝ) (C : Multiset α) :
     S.IsEpsilonSample x ε C ↔
-      x.Nonempty ∧ (x : Set α) ⊆ S.ground ∧ ε ∈ Icc (0 : ℝ) 1 ∧ 0 < C.card ∧
-        (∀ a ∈ C, a ∈ x) ∧ ∀ r ∈ S.ranges,
+      x.Nonempty ∧ (x : Set α) ⊆ S.vertexSet ∧ ε ∈ Icc (0 : ℝ) 1 ∧ 0 < C.card ∧
+        (∀ a ∈ C, a ∈ x) ∧ ∀ r ∈ S.edgeSet,
           ((C.filter (· ∈ r)).card : ℝ) / C.card ∈ Icc (rangeMass x r - ε) (rangeMass x r + ε) := by
   simp only [IsEpsilonSample, Multiset.card_pos, Set.mem_Icc, abs_sub_le_iff]
   simp_rw [sub_le_comm (a := rangeMass x _), sub_le_iff_le_add']
 
-end RangeSpace
-
-end Cslib.Algorithms.Lean.Geometry
+end Hypergraph
