@@ -1,104 +1,124 @@
 # Einstein's scientific publications: a chronological index
 
-This index lists 349 records of Albert Einstein's published scientific writing from 1901 to 1955, following the numbered scientific bibliography of P. A. Schilpp as transmitted by a public secondary list. 242 records are journal articles; the others are reviews, book chapters, books, authorized translations and notes, so the record count is not a count of papers. Each record carries its bibliography numbers, its venue, its coauthors where known, links to its sources, what its title and venue were checked against, and a scientific topic label. It is a bibliography, not a citation count, and it makes no claim about which of its results are formalized.
+This index covers 359 separately printed records from 1901 to 1955: Einstein's scientific publications and one interview with him. It follows the numbered scientific bibliography of P. A. Schilpp as a public secondary list transmits it, adds the separately printed corrections and addenda to those papers, and checks titles and venues against the Princeton edition's list of writings, publisher records, scans and library catalogues where those could be read. 227 records are articles in journals, proceedings or magazines and 8 are newspaper contributions; the others are reviews, books, chapters, translations, corrections and addenda, talk summaries and one interview. The index is a bibliography, not a list of everything Einstein published, and it makes no claim about which results are formalized.
 
 ## Periods
 
-- [1901–1909](1901-1909.md): 54 records
-- [1910–1919](1910-1919.md): 98 records
+- [1901–1909](1901-1909.md): 57 records
+- [1910–1919](1910-1919.md): 103 records
 - [1920–1929](1920-1929.md): 104 records
 - [1930–1939](1930-1939.md): 54 records
-- [1940–1949](1940-1949.md): 25 records
+- [1940–1949](1940-1949.md): 27 records
 - [1950–1955](1950-1955.md): 14 records
+
+## What a record is
+
+- A record is one separately printed text: a paper, a book, a chapter, a review, a newspaper contribution, a translation that Schilpp numbers, or a separately printed correction, supplement or comment on one of Einstein's own papers. Each correction or addendum has its own record, which names the record it corrects; its pages are not repeated in the venue of that record.
+- Discussion remarks printed after a lecture, and notes added in proof, belong to the record of the lecture or paper; their pages are given separately in its venue. Remarks in other speakers' discussions are not listed.
+- Year is the year of the printing the venue cites, not the date of writing or of the lecture. A reprint or later edition is a record only when Schilpp numbers it; otherwise it is mentioned in the venue.
+- Talk summaries are the short session reports of the Prussian Academy that Schilpp numbers; the cited page carries the report of a talk, not a paper.
+- Authors other than Einstein are listed under *With*. An interviewer is named in the title, not as a coauthor.
 
 ## Sources
 
-- **Roster.** The English Wikipedia *List of scientific publications by Albert Einstein*, [revision 1386849003](https://en.wikipedia.org/w/index.php?title=List_of_scientific_publications_by_Albert_Einstein&oldid=1386849003). It is used as a structured index of three bibliographies, whose numbers are kept as given:
-  - P. A. Schilpp (ed.), *Albert Einstein: Philosopher-Scientist* (Library of Living Philosophers, 1949; Harper Torchbook edition 1951), scientific bibliography, numbered `Schilpp 1` to `Schilpp 320` with one lettered entry;
-  - *The Collected Papers of Albert Einstein* (Princeton University Press), document numbers written `CP 2, 23`, given by the list for volumes 2, 3, 4, 6 and 7 (writings up to 1921);
-  - E. Weil, *Albert Einstein: A Bibliography of His Scientific Papers, 1901–1954* (London, 1960), written `Weil *39`, for a few principal works.
-- **Second list.** The German Wikisource author page for Albert Einstein, [revision 5118043](https://de.wikisource.org/w/index.php?title=Albert_Einstein&oldid=5118043), compiled independently but itself a wiki; it adds five records that the roster lacks. Agreement with it is reported as such and is not treated as verification.
-- **Checks against public primary records.** Titles and venues were checked, where possible, against:
-  - publisher metadata in Crossref, for the 112 records with a DOI (author Einstein, volume, first page and year must all agree);
-  - the scanned volume of *Physikalische Zeitschrift* 10 (1909) at the Internet Archive, for the two radiation notes of that year;
-  - the KNAW Digital Library, for three papers in the *Proceedings* of the Amsterdam Academy;
-  - the HathiTrust and Open Library catalogues, for the titles of two collective volumes.
-- **Not used.** The printed bibliographies of Schilpp and Weil and the 1960 checklist of Boni, Russ and Laurence were not available; their numbers enter only through the roster. Full-text pages at HathiTrust and the Einstein Archives Online catalogue answered automated requests with a bot check, which was not circumvented. Beyond publisher and catalogue metadata, only the search-inside results of one scanned volume were read; no full texts were collected.
+- **Roster.** The English Wikipedia *List of scientific publications by Albert Einstein*, [revision 1386849003](https://en.wikipedia.org/w/index.php?title=List_of_scientific_publications_by_Albert_Einstein&oldid=1386849003), used as a structured index of three bibliographies whose numbers are kept as given:
+  - P. A. Schilpp (ed.), *Albert Einstein: Philosopher-Scientist* (Library of Living Philosophers, Evanston, 1949; 2nd edition, Tudor, New York, 1951), numbered `Schilpp 1` to `Schilpp 320` with one lettered entry;
+  - *The Collected Papers of Albert Einstein* (Princeton University Press), document numbers written `CP 2, 23`;
+  - E. Weil, *Albert Einstein: A Bibliography of His Scientific Papers, 1901–1954* (London, 1960), written `Weil *39`.
+- **Second list.** The German Wikisource author page for Albert Einstein, [revision 5118043](https://de.wikisource.org/w/index.php?title=Albert_Einstein&oldid=5118043). It is itself a wiki; agreement with it is reported as such, not as verification.
+- **Edition list.** The [List of Writings, 1891–1921](https://assets.press.princeton.edu/books/einstein11/writings.pdf) of the Collected Papers (volume 11), which gives the original publication of each document. It is the reference for titles, venues, pages, coauthors and Collected Papers numbers of the writings to 1921.
+- **Publisher records.** Crossref metadata for the records with a DOI.
+- **Scans.** Internet Archive scans of the *Beiblätter zu den Annalen der Physik* (vols. 29–31), *Physikalische Zeitschrift* (vols. 10 and 18), the *Sitzungsberichte* of the Prussian Academy (1915–1929) and other volumes, read through their search-inside text.
+- **Catalogues.** The Online Books Page, Open Library, HathiTrust and the KNAW Digital Library, for books and collective volumes.
+- **Not used.** The printed bibliographies of Schilpp and Weil, and the Collected Papers lists for writings after 1921, were not available. Full-text pages at HathiTrust and the Einstein Archives Online catalogue answered automated requests with a bot check, which was not circumvented; titles behind them are marked unverified.
 
-## What the columns mean
+## What was checked
 
-- **ID** is the Schilpp number where there is one, otherwise the Collected Papers or Weil number. The five records from the second list alone have no number and are written `Unnumbered (year, opening words)`.
-- **Title** is the title as printed where it was checked: Crossref's title with its typographic quotes normalized, the scan, or the catalogue. Where nothing was checked it is the roster's form, which like Schilpp's often drops a leading article or preposition. A dagger (†) marks a correction that could not be checked against a primary record.
-- **Checked against** says what the title and venue were compared with: *publisher record*, *scan*, *catalogue*, *second list* (agreement with the German Wikisource list only) or *none* (nothing beyond the roster).
-- **Topic** is a scientific subject label (see [Topics](#topics)).
-
-## Counts
+The *Checked against* column names, for title and venue (or date, for a newspaper), each source that agrees with the row: *edition list*, *publisher record*, *scan*, *catalogue* or *second list*. *none* means nothing beyond the roster; *none (second list only)* marks the records taken from the second list alone. A dagger (†) marks a spelling correction that could not be checked against a primary record, among them the Dutch title of `Schilpp 78`, whose printed volume was not available.
 
 | | Records |
 |---|---|
-| All records | 349 |
-| Journal articles | 242 |
-| Reviews | 30 |
-| Book chapters | 35 |
-| Books | 16 |
-| Authorized translations | 24 |
-| Notes correcting earlier papers | 2 |
-| With a Schilpp number | 320 |
-| With a Collected Papers number | 129 |
-| With a Weil number | 31 |
-| With a DOI confirmed in Crossref | 112 |
-| Title checked against a publisher record, scan or catalogue | 110 |
-| Venue checked against a publisher record, scan or catalogue | 117 |
-| Title only in agreement with the second list | 120 |
-| Title and venue as in the roster, unchecked | 104 |
-| With one or more coauthors | 50 |
+| All records | 359 |
+| Checked against the edition list, a publisher record, a scan or a catalogue | 244 |
+| of which against the edition list (writings to 1921) | 160 |
+| of which identify Einstein as an author and match volume, first page or column, and year in the DOI record | 111 |
+| of which with a page confirmed in a scan | 35 |
+| of which against a catalogue | 12 |
+| Agreeing only with the second list | 27 |
+| Resting on the roster or the second list alone | 88 |
+| Carrying an unverified correction (†) | 4 |
+
+114 records link a DOI. Three fall outside the four-field count: `Schilpp 146` is a book chapter with no numbered volume; `Schilpp 318` is an interview written by I. Bernard Cohen, not by Einstein; and `Schilpp 310` has no author in the publisher record. Its page is also unresolved: the publisher gives 113 and both lists give U114.
+
+## Counts by kind
+
+*article* covers journals, academy proceedings and magazines; *chapter* a contribution to a book; *translation* a translation that Schilpp numbers; *correction* a separately printed correction, supplement or comment on one of Einstein's own papers.
+
+| Kind | Records |
+|---|---|
+| article | 227 |
+| chapter | 35 |
+| review | 30 |
+| translation | 24 |
+| book | 17 |
+| correction | 13 |
+| newspaper | 8 |
+| talk summary | 4 |
+| interview | 1 |
+
+| Identifiers and coauthors | Records |
+|---|---|
+| with a Schilpp number | 320 |
+| with a Collected Papers number | 141 |
+| with a Weil number | 31 |
+| with one or more coauthors | 51 |
 
 ## Completeness and known issues
 
-The index is complete relative to its roster: every row of the roster is here, plus five records from the second list (two notes correcting his own papers, from 1911 and 1923, and three contributions of 1953 to *Scientific Papers Presented to Max Born* and to *Louis de Broglie, physicien et penseur*). It is not a list of everything Einstein published: Schilpp's scientific bibliography leaves out most popular, philosophical and political writing, which this index also excludes, and it lists later editions and reprints only when it numbers them.
+Every row of the roster is a record here. Five records come from the second list: two notes on Einstein's own papers (1911 and 1923) and three contributions of 1953. The roster mentions the 1911 note in the row of the paper it concerns (`Schilpp 38`) and prints the pages of the 1923 comment in the venue of `Schilpp 174`, so only the three 1953 contributions are absent from it. 10 further records are separately printed corrections and addenda that the roster folds into the venue or notes of the paper they concern, or omits. The index leaves out Einstein's popular, philosophical and political writing outside Schilpp's scientific bibliography.
 
-- Schilpp numbers 183, 282 appear in no record of the roster.
-- `Schilpp 278` is given to two records, the 1937 paper on gravitational waves and the 1938 book *The Evolution of Physics*; the conflict is left unresolved because the printed bibliography was not available.
-- The roster gives Schilpp numbers to items of 1950–1955, later than the 1949 edition; they are unverified.
-- `Schilpp 29` and `Schilpp 29b`, Einstein's 1909 note and the joint note with W. Ritz, carry the same printed title.
-- For `Schilpp 310` the publisher record gives page 113 and both lists give U114; the page is left unresolved.
-- Two corrections could not be checked against a primary record and carry a dagger: the Dutch spelling of `Schilpp 78` and the article in the title of `Schilpp 80`.
-- Dates are years only. The sources record nothing dated after 1955; posthumously published manuscripts are outside the index.
+- Schilpp numbers 183, 282 appear in no record of the roster, and `Schilpp 278` is given to two records (the 1937 paper on gravitational waves and the 1938 book *The Evolution of Physics*); the printed bibliography was not available to resolve this.
+- Schilpp numbers for items of 1950–1955 come from the roster and are unverified.
+- For the 23 reviews in the *Beiblätter*, the roster gives numbers that are not Beiblätter pages; the pages here are the edition list's, confirmed in the scans for 13 of them.
+- The roster gives Collected Papers numbers of a correction or addendum for some papers (for example `CP 6, 23` for `Schilpp 80`); those numbers now belong to the separate records.
+- `Schilpp 88`: the edition list dates the Amsterdam Proceedings paper 1915, the KNAW catalogue 1916 (volume 18, parts 4–5); the year follows the edition list.
+- The edition list prints the volume of the 1915 *Verhandlungen* corrections as 7; the volume is 17, as for the paper they correct.
+- `Schilpp 315`: the roster cites a Harper Torchbook printing, which the catalogues date 1959; the record cites the 1951 Tudor edition, and its pages are as in the roster.
+- `Schilpp 179`: the spelling of the title follows the catalogue record of a later edition.
+- The 1945 correction to `Schilpp 298` is known only from the roster's page reference.
 
 ## Topics
 
-Each record has one topic label naming its scientific subject. Where Physlib, Mathlib or the graph on `main` has related material, the table links it, pinned to the commits that were checked. A link shows where to look, not that a paper's results are stated or proved there, and a missing link does not mean a topic has no mathematical content. *Possible formal target* names one precise statement in the topic's area that a later page could state; the index says nothing about whether such a page exists elsewhere or is pending.
+Each record has one topic label naming its scientific subject. Topic labels are our own and say nothing about formalization.
 
-| Topic | Records | Related material on `main` | Possible formal target |
-|---|---|---|---|
-| General relativity | 84 | [Physlib `PhyslibAlpha/Relativity/General`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General); [Curvature of Riemannian manifolds](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/README.md) | none |
-| History, biography and philosophy of science | 47 | none | none |
-| Unified field theory | 44 | none | Algebraic and differential identities of the nonsymmetric-field equations and their compatibility; teleparallel and five-dimensional variants separately. |
-| Statistical mechanics and thermodynamics | 33 | [Physlib `Physlib/StatisticalMechanics`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/StatisticalMechanics); [Physlib `Physlib/Thermodynamics`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Thermodynamics); [Canonical ensemble of a finite system](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/README.md) | none |
-| Special and general relativity (expositions) | 25 | [Physlib `Physlib/Relativity/Special`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/Special); [Physlib `PhyslibAlpha/Relativity/General`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General); [Curvature of Riemannian manifolds](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/README.md) | none |
-| Radiation and light quanta | 21 | [Physlib `Physlib/QuantumMechanics/Blackbody`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Blackbody); [Physlib `RayleighJeans.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/QuantumMechanics/Blackbody/RayleighJeans.lean) | Detailed balance between absorption, stimulated and spontaneous emission, giving the Planck distribution and the relation between the rate coefficients. |
-| Special relativity | 19 | [Physlib `Physlib/Relativity/Special`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/Special); [Physlib `Physlib/Relativity/LorentzGroup`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/LorentzGroup); [Physlib `Physlib/Relativity/Tensors`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/Tensors) | none |
-| Quantum theory | 9 | none | none |
-| Molecular forces, capillarity and fluids | 8 | none | none |
-| Relativistic cosmology | 8 | [Physlib `Physlib/Cosmology/FLRW`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Cosmology/FLRW) | none |
-| Quantum theory of specific heats | 7 | [Number of Einstein-solid microstates](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/card-antidiagonal-tuple.md); [Physlib `Physlib/StatisticalMechanics/CanonicalEnsemble`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/StatisticalMechanics/CanonicalEnsemble); [Physlib `RayleighJeans.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/QuantumMechanics/Blackbody/RayleighJeans.lean) (mean energy of a quantized oscillator) | Heat capacity of a solid of identical quantum oscillators and its high- and low-temperature limits. |
-| Brownian motion and fluctuations | 6 | [Mathlib `Mathlib/Probability/BrownianMotion`](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/BrownianMotion); [Stokes–Einstein diffusivity of a sphere](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Biology/biochemistry/biomaterials-and-transport/solute-transport-in-gels-and-tissue/stokes-einstein-diffusivity-of-a-sphere.md) | Einstein’s relation between the diffusion coefficient, the mobility and the temperature. |
-| Electrodynamics | 5 | [Physlib `Physlib/Electromagnetism`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism) | none |
-| Magnetization and angular momentum (Einstein–de Haas effect) | 5 | none | Angular-momentum balance for a freely suspended body whose magnetization is reversed, in terms of the gyromagnetic ratio. |
-| General relativity: equations of motion | 5 | [Physlib `PhyslibAlpha/Relativity/General`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General); [Curvature of Riemannian manifolds](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/README.md) | First post-Newtonian two-body equations of motion from the vacuum field equations. |
-| General relativity: classical tests | 4 | [Physlib `PhyslibAlpha/Relativity/General`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General); [Curvature of Riemannian manifolds](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/README.md) | Perihelion advance of a bound orbit and light deflection at impact parameter b in the Schwarzschild field, from the geodesic equations. |
-| Geophysics and astronomy | 4 | none | none |
-| Molecular dimensions and suspension viscosity | 3 | [Stokes–Einstein diffusivity of a sphere](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Biology/biochemistry/biomaterials-and-transport/solute-transport-in-gels-and-tissue/stokes-einstein-diffusivity-of-a-sphere.md) | First-order effective viscosity of a dilute suspension of rigid spheres, η(1 + 5φ/2), under a stated definition of effective viscosity. |
-| Gravitational waves | 3 | [Physlib `PhyslibAlpha/Relativity/General`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General); [Curvature of Riemannian manifolds](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/README.md) | Plane-wave solutions of the linearized vacuum equations in harmonic gauge; the quadrupole formula. |
-| Quantum statistics of ideal gases | 3 | none | Critical density of the ideal Bose gas in three dimensions and the condensate fraction below the critical temperature. |
-| Foundations of quantum mechanics | 2 | [Quantum foundations](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/QuantumInformation/quantum-foundations/README.md); [Classical and entangled values of the CHSH game](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/QuantumInformation/quantum-foundations/classical-and-entangled-values-of-the-chsh-game.md) | none |
-| Old quantum theory | 1 | none | Action integrals on invariant tori and their independence of the choice of separating coordinates. |
-| Mathematics | 1 | none | none |
-| Superconductivity | 1 | none | none |
-| Gravitational lensing | 1 | [Physlib `PhyslibAlpha/Relativity/General`](https://github.com/leanprover-community/physlib/tree/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Relativity/General); [Curvature of Riemannian manifolds](https://github.com/facebookresearch/atlas-lean/blob/7505f9a2a6a3fe4c3d2d11977a18aac2142295f3/blueprint/roadmap/Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/README.md) | Point-mass lens equation, image positions, Einstein radius and total magnification. |
-
-Links into this repository point at commit `7505f9a2a6a3` of `main`, where each linked page was checked to exist; Physlib links point at `7d983883c51c` and Mathlib links at `fc4f59e577fe`, the revisions pinned by `lake-manifest.json`.
+| Topic | Records |
+|---|---|
+| General relativity | 86 |
+| History, biography and philosophy of science | 47 |
+| Unified field theory | 44 |
+| Statistical mechanics and thermodynamics | 33 |
+| Special and general relativity (expositions) | 25 |
+| Radiation and light quanta | 21 |
+| Special relativity | 20 |
+| Relativistic cosmology | 10 |
+| Quantum theory | 9 |
+| Molecular forces, capillarity and fluids | 8 |
+| Quantum theory of specific heats | 8 |
+| Brownian motion and fluctuations | 7 |
+| Magnetization and angular momentum (Einstein–de Haas effect) | 7 |
+| Electrodynamics | 5 |
+| Geophysics and astronomy | 5 |
+| General relativity: equations of motion | 5 |
+| General relativity: classical tests | 4 |
+| Molecular dimensions and suspension viscosity | 3 |
+| Gravitational waves | 3 |
+| Quantum statistics of ideal gases | 3 |
+| Foundations of quantum mechanics | 2 |
+| Old quantum theory | 1 |
+| Mathematics | 1 |
+| Superconductivity | 1 |
+| Gravitational lensing | 1 |
 
 ## Attribution
 
-Bibliographic data come from the English Wikipedia list (revision 1386849003) and the German Wikisource author page (revision 5118043), both under CC BY-SA, from Crossref metadata, and from the scans and catalogue records named above. Topic labels are our own.
+Bibliographic data come from the English Wikipedia list (revision 1386849003) and the German Wikisource author page (revision 5118043), both published under CC BY-SA, from the List of Writings of the Collected Papers of Albert Einstein (Princeton University Press), from Crossref metadata, and from the scans and catalogue records linked in the tables. Topic labels are our own.
