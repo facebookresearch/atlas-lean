@@ -111,21 +111,18 @@ theorem ulift_up (f : M →ₗ⁅R,L⁆ N) (m : M) : ulift f (ULift.up m) = ULif
 @[simp]
 theorem ulift_id : ulift (LieModuleHom.id : M →ₗ⁅R,L⁆ M) = LieModuleHom.id := by
   ext m
-  apply ULift.ext
   rfl
 
 @[simp]
 theorem ulift_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) :
     ulift (g.comp f) = (ulift g).comp (ulift f) := by
   ext m
-  apply ULift.ext
   rfl
 
 /-- Lifting a map commutes with the equivariant coefficient inclusion. -/
 theorem ulift_comp_up (f : M →ₗ⁅R,L⁆ N) :
     (ulift f).comp (ULift.upLieModuleHom L M R) = (ULift.upLieModuleHom L N R).comp f := by
   ext m
-  apply ULift.ext
   rfl
 
 /-- Removing a lift commutes with the original coefficient map. -/
