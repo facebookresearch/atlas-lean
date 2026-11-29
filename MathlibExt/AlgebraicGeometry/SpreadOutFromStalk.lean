@@ -28,8 +28,9 @@ quasi-separated schemes with affine transition morphisms
 (`AlgebraicGeometry.Scheme.isLimit_pullback_specStalkCone`,
 `AlgebraicGeometry.Scheme.isAffineHom_pullback_map`), so these are Mathlib's
 `AlgebraicGeometry.Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation` and
-`AlgebraicGeometry.Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType` for this limit. This is
-the Stacks project, Limits, Lemma 32.10.1 (Tag 01ZM), parts (2) and (3), applied to
+`AlgebraicGeometry.Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType` for this limit. This
+generalizes the morphism statements of the Stacks project, Limits, Lemma 32.10.1 (Tag 01ZM),
+parts (2) and (3), which assume `X` and `Y` of finite presentation, applied to
 `Spec 𝒪_{S,s} = lim W` as in the proof of Lemma 32.20.1 (Tag 0BPA).
 -/
 
@@ -129,11 +130,10 @@ theorem exists_affineOpenNhds_map_comp_eq_comp [QuasiCompact g] [LocallyOfFinite
   exact ⟨W', leOfHom f, hf⟩
 
 /-- **Spreading out morphisms from a local ring.** Let `S` be a scheme, `s : S`, `g : X ⟶ S`
-quasi-compact and quasi-separated, and `h : Y ⟶ S` locally of finite presentation. Then the
-`S`-morphisms `Spec 𝒪_{S,s} ×_S X ⟶ Y` are the colimit of the `S`-morphisms `W ×_S X ⟶ Y` over the
-affine open neighbourhoods `W` of `s`: every `S`-morphism from `Spec 𝒪_{S,s} ×_S X` comes from some
-`W ×_S X`, and two `S`-morphisms from `W ×_S X` that agree on `Spec 𝒪_{S,s} ×_S X` agree on some
-`W' ×_S X` with `W' ⊆ W`. -/
+quasi-compact and quasi-separated, and `h : Y ⟶ S` locally of finite presentation. Then every
+`S`-morphism from `Spec 𝒪_{S,s} ×_S X` to `Y` comes from some `W ×_S X`, for `W` an affine open
+neighbourhood of `s`, and two `S`-morphisms from `W ×_S X` that agree on `Spec 𝒪_{S,s} ×_S X`
+agree on some `W' ×_S X` with `W' ⊆ W`. -/
 theorem exists_factor_and_unique_of_specStalkCone [QuasiCompact g] [QuasiSeparated g]
     [LocallyOfFinitePresentation h] :
     (∀ (a : pullback (S.fromSpecStalk s) g ⟶ Y), a ≫ h = pullback.snd _ _ ≫ g →
