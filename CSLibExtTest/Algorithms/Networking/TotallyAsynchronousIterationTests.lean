@@ -10,7 +10,9 @@ module
 
 import CSLibExt.Algorithms.Networking.TotallyAsynchronousIteration
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
 # Tests for the totally asynchronous iteration model
@@ -23,8 +25,8 @@ estimate just committed at its start. We also check a missing link and an unsche
 
 namespace Cslib.Algorithms.Networking.AsynchronousIteration.Tests
 
-open Set
-open scoped NNReal
+open Filter Set
+open scoped NNReal Topology
 
 private def periodic (a b : ℕ) : Set (ℝ≥0 × ℝ≥0) :=
   {p | ∃ k : ℕ, p = (↑(6 * k + a : ℕ), ↑(6 * k + b : ℕ))}
@@ -72,6 +74,37 @@ private theorem cutoff_iff {S : Set (ℝ≥0 × ℝ≥0)} {s t u v : ℝ≥0} (h
   refine ⟨fun ht ↦ le_of_not_gt fun hs ↦ ?_, fun hs ↦ hs.trans hst⟩
   exact Set.disjoint_left.mp h ⟨hs, ht⟩ (mem_image_of_mem Prod.snd huv)
 
+-- A threshold test is locally stable unless we approach its exact boundary from below.
+private theorem eventually_cutoff {S : Set ℝ≥0} {v t : ℝ≥0} (h : v = t → S ⊆ Ici t) :
+    ∀ᶠ u in 𝓝[S] t, v ≤ u ↔ v ≤ t := by
+  rcases lt_trichotomy v t with hlt | rfl | hgt
+  · filter_upwards [(eventually_gt_nhds hlt).filter_mono nhdsWithin_le_nhds] with u hu
+    exact iff_of_true hu.le hlt.le
+  · filter_upwards [self_mem_nhdsWithin (s := S)] with u hu
+    exact iff_of_true (h rfl hu) le_rfl
+  · filter_upwards [(eventually_lt_nhds hgt).filter_mono nhdsWithin_le_nhds] with u hu
+    exact iff_of_false hu.not_ge hgt.not_ge
+
+private theorem trace_continuousWithinAt {S : Set ℝ≥0} {t : ℝ≥0} {j i : Fin 2}
+    (h : t ∈ Prod.snd '' writes j i → S ⊆ Ici t) :
+    ContinuousWithinAt (fun u ↦ trace u j i) S t := by
+  refine (continuousWithinAt_const (b := trace t j i)).congr_of_eventuallyEq ?_ rfl
+  fin_cases j <;> fin_cases i
+  · have hw : (7, 9) ∈ writes 0 0 := ⟨1, by norm_num⟩
+    filter_upwards [eventually_cutoff (v := 9) (fun hv ↦ h (hv ▸ mem_image_of_mem Prod.snd hw))]
+      with u hu
+    simp [trace, hu]
+  · have hw : (1, 2) ∈ writes 0 1 := ⟨0, by norm_num⟩
+    filter_upwards [eventually_cutoff (v := 2) (fun hv ↦ h (hv ▸ mem_image_of_mem Prod.snd hw))]
+      with u hu
+    simp [trace, hu]
+  · have hw₄ : (3, 4) ∈ writes 1 0 := ⟨0, by norm_num⟩
+    have hw₁₀ : (9, 10) ∈ writes 1 0 := ⟨1, by norm_num⟩
+    filter_upwards [eventually_cutoff (v := 4) (fun hv ↦ h (hv ▸ mem_image_of_mem Prod.snd hw₄)),
+      eventually_cutoff (v := 10) (fun hv ↦ h (hv ▸ mem_image_of_mem Prod.snd hw₁₀))] with u h₄ h₁₀
+    simp [trace, h₄, ← not_le, h₁₀]
+  · simp [trace]
+
 private theorem validTrace : IsTotallyAsynchronousRun id univ update trace writes := by
   apply isTotallyAsynchronousRun_iff.mpr
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -118,16 +151,21 @@ private theorem validTrace : IsTotallyAsynchronousRun id univ update trace write
       push_cast at hcut
       by_cases hk' : (9 : ℝ≥0) ≤ 6 * (k : ℝ≥0) + 3 <;> simp [trace, hcut, hk']
     · exact (hne rfl).elim
-  · intro j i s t hst h
-    fin_cases j <;> fin_cases i
-    · have h9 := cutoff_iff hst h (show (7, 9) ∈ writes 0 0 from ⟨1, by norm_num⟩)
-      simp [trace, h9]
-    · have h2 := cutoff_iff hst h (show (1, 2) ∈ writes 0 1 from ⟨0, by norm_num⟩)
-      simp [trace, h2]
-    · have h4 := cutoff_iff hst h (show (3, 4) ∈ writes 1 0 from ⟨0, by norm_num⟩)
-      have h10 := cutoff_iff hst h (show (9, 10) ∈ writes 1 0 from ⟨1, by norm_num⟩)
-      simp [trace, h4, ← not_le, h10]
-    · simp [trace]
+  · refine ⟨?_, ?_, ?_⟩
+    · intro j i s t hst h
+      fin_cases j <;> fin_cases i
+      · have h9 := cutoff_iff hst h (show (7, 9) ∈ writes 0 0 from ⟨1, by norm_num⟩)
+        simp [trace, h9]
+      · have h2 := cutoff_iff hst h (show (1, 2) ∈ writes 0 1 from ⟨0, by norm_num⟩)
+        simp [trace, h2]
+      · have h4 := cutoff_iff hst h (show (3, 4) ∈ writes 1 0 from ⟨0, by norm_num⟩)
+        have h10 := cutoff_iff hst h (show (9, 10) ∈ writes 1 0 from ⟨1, by norm_num⟩)
+        simp [trace, h4, ← not_le, h10]
+      · simp [trace]
+    · intro j i t
+      exact trace_continuousWithinAt (fun _ ↦ subset_rfl)
+    · intro j i t ht
+      exact trace_continuousWithinAt (fun hw ↦ (ht hw).elim)
   · intro m a
     obtain ⟨k, hk⟩ := exists_nat_gt a
     have hstart (c : ℕ) : a ≤ ↑(6 * k + c : ℕ) :=
@@ -170,7 +208,7 @@ example : ¬ IsTotallyAsynchronousRun id univ update
     have hnot : ¬ (↑(6 * k + 2 : ℕ) : ℝ≥0) ≤ 1 := by
       exact_mod_cast (show ¬ 6 * k + 2 ≤ 1 by omega)
     exact hnot hu.2
-  have heq := hstable 0 1 0 1 (by norm_num) hgap
+  have heq := hstable.1 0 1 0 1 (by norm_num) hgap
   norm_num [trace] at heq
 
 -- A different mapping cannot declare the first computation's output to be the new remote
@@ -203,5 +241,120 @@ example : ∀ p ∈ writes 1 0, 10 ≤ p.2 → 9 ≤ p.1 := by
 example : ∃! s, (s, 10) ∈ writes 1 0 :=
   validTrace.existsUnique_input_time (mem_image_of_mem Prod.snd (show (9, 10) ∈ writes 1 0 from
     ⟨1, by norm_num⟩))
+
+-- Computations at [k/(k+1), (k+1)/(k+2)] accumulate below 1. The tail starts
+-- at 1 and computes at [1, 2], [2, 3], ...; none of these writes finishes at 1.
+private noncomputable def preTime (k : ℕ) : ℝ≥0 := (k : ℝ≥0) / (k + 1)
+
+private def accumulatingWrites (_ _ : Fin 1) : Set (ℝ≥0 × ℝ≥0) :=
+  {p | (∃ k, p = (preTime k, preTime (k + 1))) ∨
+    ∃ k : ℕ, p = (↑(k + 1 : ℕ), ↑(k + 2 : ℕ))}
+
+private theorem preTime_lt_one (k : ℕ) : preTime k < 1 := by
+  apply (div_lt_iff₀ (by positivity : 0 < (k : ℝ≥0) + 1)).2
+  simp
+
+private theorem preTime_strictMono : StrictMono preTime := by
+  intro k l h
+  have h' : (k : ℝ≥0) < l := by exact_mod_cast h
+  apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
+  simpa [mul_add, mul_comm] using add_lt_add_left h' ((k : ℝ≥0) * l)
+
+private theorem exists_lt_preTime {s : ℝ≥0} (hs : s < 1) : ∃ k, s < preTime (k + 1) := by
+  have hs' : (s : ℝ) < 1 := by exact_mod_cast hs
+  obtain ⟨k, hk⟩ := exists_nat_gt (1 / (1 - (s : ℝ)))
+  have hk' := (div_lt_iff₀ (sub_pos.mpr hs')).1 hk
+  have hdiv : (s : ℝ) < (k : ℝ) / (k + 1) := by
+    apply (lt_div_iff₀ (by positivity)).2
+    nlinarith
+  have hpre : s < preTime k := by
+    exact NNReal.coe_lt_coe.mp (by simpa [preTime] using hdiv)
+  exact ⟨k, hpre.trans (preTime_strictMono (Nat.lt_succ_self k))⟩
+
+private theorem accumulatingWrites_no_one : (1 : ℝ≥0) ∉ Prod.snd '' accumulatingWrites 0 0 := by
+  rintro ⟨p, (⟨k, rfl⟩ | ⟨k, rfl⟩), hp⟩
+  · exact (preTime_lt_one (k + 1)).ne hp
+  · have hk : (1 : ℝ≥0) < ↑(k + 2 : ℕ) := by exact_mod_cast (show 1 < k + 2 by omega)
+    exact hk.ne' hp
+
+private noncomputable def jumpTrace (t : ℝ≥0) (_ _ : Fin 1) : EReal :=
+  if 1 ≤ t then ⊤ else ⊥
+
+-- The old hold condition sees no violation: every interval crossing 1 contains an
+-- earlier completion, even though the buffer is still unchanged at that completion.
+example (s t : ℝ≥0) (hst : s ≤ t)
+    (h : Disjoint (Ioc s t) (Prod.snd '' accumulatingWrites 0 0)) :
+    jumpTrace t 0 0 = jumpTrace s 0 0 := by
+  have heq : 1 ≤ t ↔ 1 ≤ s := by
+    refine ⟨fun ht ↦ le_of_not_gt fun hs ↦ ?_, fun hs ↦ hs.trans hst⟩
+    obtain ⟨k, hk⟩ := exists_lt_preTime hs
+    exact Set.disjoint_left.mp h ⟨hk, (preTime_lt_one (k + 1)).le.trans ht⟩
+      (mem_image_of_mem Prod.snd (show (preTime k, preTime (k + 1)) ∈ accumulatingWrites 0 0 from
+        Or.inl ⟨k, rfl⟩))
+  simp [jumpTrace, heq]
+
+-- The identity map agrees with the jump trace at both endpoints of every computation.
+example (p : ℝ≥0 × ℝ≥0) (hp : p ∈ accumulatingWrites 0 0) :
+    jumpTrace p.2 0 0 = jumpTrace p.1 0 0 := by
+  rcases hp with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · simp [jumpTrace, (preTime_lt_one k).not_ge, (preTime_lt_one (k + 1)).not_ge]
+  · have hs : (1 : ℝ≥0) ≤ ↑(k + 1 : ℕ) := by exact_mod_cast (show 1 ≤ k + 1 by omega)
+    have ht : (1 : ℝ≥0) ≤ ↑(k + 2 : ℕ) := by exact_mod_cast (show 1 ≤ k + 2 by omega)
+    simp only [jumpTrace, ite_eq_left hs, ite_eq_left ht]
+
+-- Accumulation by itself is allowed: this schedule works with an unchanged buffer.
+example : IsTotallyAsynchronousRun id univ id (fun _ _ _ ↦ (⊥ : EReal)) accumulatingWrites := by
+  apply isTotallyAsynchronousRun_iff.mpr
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro j m p hp
+    rcases hp with ⟨k, rfl⟩ | ⟨k, rfl⟩
+    · exact preTime_strictMono (Nat.lt_succ_self k)
+    · change (↑(k + 1 : ℕ) : ℝ≥0) < ↑(k + 2 : ℕ)
+      exact_mod_cast (show k + 1 < k + 2 by omega)
+  · intro j m p hp q hq hpq
+    rcases hp with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;> rcases hq with ⟨l, rfl⟩ | ⟨l, rfl⟩
+    · rcases lt_trichotomy k l with hkl | rfl | hlk
+      · exact Or.inl (preTime_strictMono.monotone hkl)
+      · exact (hpq rfl).elim
+      · exact Or.inr (preTime_strictMono.monotone hlk)
+    · left
+      change preTime (k + 1) ≤ (↑(l + 1 : ℕ) : ℝ≥0)
+      exact (preTime_lt_one (k + 1)).le.trans (by exact_mod_cast (show 1 ≤ l + 1 by omega))
+    · right
+      change preTime (l + 1) ≤ (↑(k + 1 : ℕ) : ℝ≥0)
+      exact (preTime_lt_one (l + 1)).le.trans (by exact_mod_cast (show 1 ≤ k + 1 by omega))
+    · rcases lt_trichotomy k l with hkl | rfl | hlk
+      · left
+        change (↑(k + 2 : ℕ) : ℝ≥0) ≤ ↑(l + 1 : ℕ)
+        exact_mod_cast (show k + 2 ≤ l + 1 by omega)
+      · exact (hpq rfl).elim
+      · right
+        change (↑(l + 2 : ℕ) : ℝ≥0) ≤ ↑(k + 1 : ℕ)
+        exact_mod_cast (show l + 2 ≤ k + 1 by omega)
+  · intro j m hne
+    exact (hne (Subsingleton.elim _ _)).elim
+  · exact fun _ _ _ _ ↦ ⟨mem_univ _, fun _ _ ↦ rfl⟩
+  · exact fun _ _ _ _ _ _ _ _ ↦ rfl
+  · exact ⟨fun _ _ _ _ _ _ ↦ rfl, fun _ _ _ ↦ continuousWithinAt_const,
+      fun _ _ _ _ ↦ continuousWithinAt_const⟩
+  · intro m a
+    obtain ⟨k, hk⟩ := exists_nat_gt a
+    have hs : (k : ℝ≥0) ≤ ↑(k + 1 : ℕ) := by exact_mod_cast (show k ≤ k + 1 by omega)
+    have ht : (k : ℝ≥0) ≤ ↑(k + 2 : ℕ) := by exact_mod_cast (show k ≤ k + 2 by omega)
+    exact ⟨_, hk.trans_le ht, fun j ↦ ⟨_, Or.inr ⟨k, rfl⟩, hk.le.trans hs, le_rfl⟩⟩
+
+-- At 1 the preceding values tend to ⊥, but the proposed buffer contains ⊤.
+example : ¬ IsTotallyAsynchronousRun id univ id jumpTrace accumulatingWrites := by
+  intro h
+  obtain ⟨_, _, _, _, _, hhold, _⟩ := isTotallyAsynchronousRun_iff.mp h
+  have htop : Tendsto (fun t ↦ jumpTrace t 0 0) (𝓝[Iio 1] (1 : ℝ≥0)) (𝓝 ⊤) := by
+    simpa [ContinuousWithinAt, jumpTrace] using hhold.2.2 0 0 1 accumulatingWrites_no_one
+  have hbot : Tendsto (fun t ↦ jumpTrace t 0 0) (𝓝[Iio 1] (1 : ℝ≥0)) (𝓝 ⊥) := by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [self_mem_nhdsWithin (s := Iio (1 : ℝ≥0))] with t ht
+    change t < 1 at ht
+    simp [jumpTrace, ht.not_ge]
+  have : NeBot (𝓝[Iio 1] (1 : ℝ≥0)) := nhdsLT_neBot_of_exists_lt ⟨0, by norm_num⟩
+  exact bot_ne_top (tendsto_nhds_unique hbot htop)
 
 end Cslib.Algorithms.Networking.AsynchronousIteration.Tests
