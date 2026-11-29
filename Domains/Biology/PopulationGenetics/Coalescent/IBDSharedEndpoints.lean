@@ -92,12 +92,6 @@ private lemma expMeasure_real_Ioi {r w : ℝ} (hr : 0 < r) (hw : 0 ≤ w) :
     (expMeasure r).real (Set.Ioi w) = Real.exp (-(r * w)) := by
   simpa [expMeasure] using gammaMeasure_real_Ioi_natCast_add_one 0 hr hw
 
--- The infimum of a nonempty finite family is its `Finset.inf'`.
-private lemma iInf_eq_inf' {m : ℕ} (f : Fin (m + 1) → ℝ) :
-    ⨅ i, f i = univ.inf' univ_nonempty f :=
-  le_antisymm (le_inf' _ _ fun i _ => ciInf_le (Set.finite_range f).bddBelow i)
-    (le_ciInf fun i => inf'_le _ (mem_univ i))
-
 -- The first of `m ≥ 1` independent rate-one exponential clocks rings at an exponential time of
 -- rate `m`.
 private lemma hasLaw_iInf [IsProbabilityMeasure μ] {m : ℕ} (hm : 0 < m) {D : Fin m → Ω → ℝ}
@@ -109,7 +103,7 @@ private lemma hasLaw_iInf [IsProbabilityMeasure μ] {m : ℕ} (hm : 0 < m) {D : 
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at hT
   convert hT using 1
   funext ω
-  exact iInf_eq_inf' _
+  exact (Finset.inf'_univ_eq_ciInf _).symm
 
 -- The minima over two disjoint parts of an independent family are independent.
 private lemma indepFun_iInf {m : ℕ} {D E : Fin m → Ω → ℝ} (hDm : ∀ i, Measurable (D i))
