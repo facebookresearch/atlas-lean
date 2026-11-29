@@ -1,6 +1,6 @@
 # Optimal control of transmission rates in a reaction-diffusion SEIRS model
 
-**Setting.** On a bounded smooth domain $\Omega \subset \mathbb{R}^d$, $d \le 3$, over $Q = \Omega \times (0,T)$, densities of susceptible $s$, exposed (infectious but asymptomatic) $e$, symptomatic infected $i$ and recovered $r$ individuals diffuse with bounded coefficients $\kappa_s, \kappa_e, \kappa_i, \kappa_r \in [\kappa_{\min}, \kappa_{\max}]$, under homogeneous Neumann conditions:
+**Setting.** On a bounded smooth domain $\Omega \subset \mathbb{R}^d$, $d \le 3$, over $Q = \Omega \times (0,T)$, densities of susceptible $s$, exposed (infectious but asymptomatic) $e$, symptomatic infected $i$ and recovered $r$ individuals diffuse with coefficients $\kappa_s, \kappa_e, \kappa_i, \kappa_r \in L^\infty(Q)$ satisfying $\kappa_{\min} \le \kappa_s, \kappa_e, \kappa_i, \kappa_r \le \kappa_{\max}$ a.e. in $Q$ for constants $0 < \kappa_{\min} \le \kappa_{\max}$, under homogeneous Neumann conditions:
 
 $$\partial_t s - \nabla\cdot(\kappa_s\nabla s) + (u_i\,s\,i + u_e\,s\,e) - \gamma r = 0, \qquad \partial_t e - \nabla\cdot(\kappa_e\nabla e) - (u_i\,s\,i + u_e\,s\,e) + (\sigma + \phi_e)\,e = 0,$$
 
