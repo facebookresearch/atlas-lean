@@ -5,11 +5,20 @@ logarithmic scale. Density, prime restrictions, digit restrictions and rapid
 growth lead to different convergence and asymptotic questions. All set sums
 count each integer once; sequence sums explicitly specify their indexing.
 
-## Statements
+## Prime and pseudoprime sets
+
+These links lead to the canonical result pages, rather than duplicate nodes.
+
+- [Even base-2 pseudoprimes: convergence and explicit reciprocal-sum bounds](../../primes-primality/primality-tests-pseudoprimes/even-pseudoprimes/even-pseudoprime-reciprocal-sum-bounds.md) (Cheng–Kinlaw–Nguyen).
+- [Twin primes: Brun's convergence theorem](../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-twin-prime-reciprocal-series-summab.md), using the pair-indexed sum $1/p+1/(p+2)$.
+- [An explicit upper bound for Brun's constant](../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-constant-upper-bound.md).
+- [Mertens' reciprocal-prime estimate](../../distribution-of-primes/prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md), contrasting divergence over all primes with convergence for twin primes.
+- [Mertens' theorem for primes in a progression](mertens-prime-progressions.md).
+
+## Further integer sets
 
 ### Growth and distribution
 
-- [Mertens' theorem for primes in a progression](mertens-prime-progressions.md)
 - [Harmonic asymptotics for power-free integers](power-free-harmonic-asymptotic.md), including the squarefree case.
 
 ### Convergent sums over thin sets
@@ -29,8 +38,6 @@ count each integer once; sequence sums explicitly specify their indexing.
 - [Harmonic sum of a set up to a bound](../reciprocal-lcm-sums-of-integer-sets/recip-sum-up-to.md)
 - [Natural density](../natural-and-logarithmic-density/has-density.md)
 - [Logarithmic density](../natural-and-logarithmic-density/has-log-density.md)
-- [Mertens' reciprocal-prime estimate](../../distribution-of-primes/prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md)
-- [Brun's theorem on twin primes](../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-twin-prime-reciprocal-series-summab.md)
 - [Irwin sums for a prescribed digit count](../../digits-numeration/digit-properties/irwin-series/irwin-sum.md)
 
 The unweighted reciprocal sum is different from the weight $1/(n\log n)$
