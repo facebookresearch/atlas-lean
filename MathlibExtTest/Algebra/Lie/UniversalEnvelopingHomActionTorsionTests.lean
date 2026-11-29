@@ -127,8 +127,18 @@ example :
       ULift.up (1 : M) := by
   letI := LieModule.universalEnvelopingModule ℤ ℤ (H ⊗[ℤ] M)
   letI := LieModule.universalEnvelopingModule ℤ ℤ N
-  rw [(LieModule.universalEnvelopingEval ℤ ℤ (M := M) (N := N)).map_smul,
-    LieModule.universalEnvelopingEval_tmul, LieModule.universalEnvelopingModule_smul_ι]
+  let evalLie : H ⊗[ℤ] M →ₗ⁅ℤ,ℤ⁆ N :=
+    TensorProduct.LieModule.liftLie ℤ ℤ H M N
+      (LieModuleHom.id : H →ₗ⁅ℤ,ℤ⁆ M →ₗ[ℤ] N)
+  change evalLie (LieModule.universalEnvelopingAction ℤ ℤ (H ⊗[ℤ] M)
+    (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) (inclusion ⊗ₜ[ℤ] (1 : M))) = ULift.up (1 : M)
+  rw [LieModule.universalEnvelopingAction_ι, evalLie.map_lie]
+  have he : evalLie (inclusion ⊗ₜ[ℤ] (1 : M)) = ULift.up (1 : M) := by
+    change TensorProduct.LieModule.liftLie ℤ ℤ H M N LieModuleHom.id
+      (inclusion ⊗ₜ[ℤ] (1 : M)) = _
+    rw [TensorProduct.LieModule.liftLie_apply, LieModuleHom.id_apply]
+    rfl
+  rw [he]
   change ULift.up ((1 : ℤ) • (1 : M)) = ULift.up (1 : M)
   decide
 
