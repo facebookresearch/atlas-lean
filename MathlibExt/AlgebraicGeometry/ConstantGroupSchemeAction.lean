@@ -20,10 +20,11 @@ public import Mathlib.CategoryTheory.Monoidal.Mod
 * `AlgebraicGeometry.Scheme.smul_eq_snd_of_connectedSpace`: so every action (`ModObj`) of such an
   `E` on a constant scheme is trivial.
 
-For each `γ`, the orbit map `E ⟶ ∐_γ S` of the point `γ` (`AlgebraicGeometry.Scheme.constantPoint`)
-is locally constant on the connected `E`, so constant, and equal to `γ` at the unit. On the clopen
-piece of `E ⊗ ∐_γ S` where the second coordinate is `γ`, the action is then the orbit map of `γ`
-composed with the first projection, which is `γ`.
+For each `γ`, the component index of the orbit map `E ⟶ ∐_γ S` of the point `γ`
+(`AlgebraicGeometry.Scheme.constantPoint`) is a locally constant function on the connected `E`, so
+constant, and equal to `γ` at the unit; so the orbit map is the point `γ`. On the clopen piece of
+`E ⊗ ∐_γ S` where the second coordinate is `γ`, the action is then the orbit map of `γ` composed
+with the first projection, which is `γ`.
 -/
 
 @[expose] public section
@@ -57,10 +58,11 @@ lemma constantHomEquiv_toUnit_comp_constantPoint {T : Over S} (γ : G) (x : T.le
   rw [constantHomEquiv_toUnit_comp_apply, constantPoint, Equiv.apply_symm_apply]
   rfl
 
-/-- **A monoid over a connected scheme acts trivially on a constant scheme.** Let `E` be a monoid
-object in schemes over `S` whose underlying scheme is connected, and `a : E ⊗ ∐_γ S ⟶ ∐_γ S` a
-morphism over `S` on which the unit of `E` acts as the identity. Then `a` is the second
-projection: `a(g, γ) = γ` on points. -/
+/-- **A monoid scheme with connected underlying scheme acts trivially on a constant scheme.** Let
+`E` be a monoid object in schemes over `S` whose underlying scheme is connected, and
+`a : E ⊗ ∐_γ S ⟶ ∐_γ S` a morphism over `S` on which the unit of `E` acts as the identity. Then `a`
+is the second projection: `a(g, γ) = γ` on points. Connectedness of the base `S` alone does not
+suffice. -/
 theorem eq_snd_of_connectedSpace {E : Over S} [MonObj E] [ConnectedSpace E.left]
     (a : E ⊗ constant S G ⟶ constant S G)
     (hone : lift (toUnit _ ≫ MonObj.one) (𝟙 _) ≫ a = 𝟙 (constant S G)) :
