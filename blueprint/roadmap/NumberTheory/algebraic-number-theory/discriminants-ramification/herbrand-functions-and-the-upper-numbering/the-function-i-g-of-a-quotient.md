@@ -1,24 +1,10 @@
 # The function i_G of a quotient
 
-Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields are perfect of
-characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $H$ a normal subgroup of $G$ and $K' = L^H$, so that $G/H$ is
-identified with $\operatorname{Gal}(K'/K)$, and let $i_G$ and $i_{G/H}$ be the functions of
-[The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md) for $L/K$ and $K'/K$. Then for
-every $\delta \in G/H$,
+Let $A \to C \to B$ be a tower of commutative rings with $B$ and $C$ discrete valuation rings, $B$ torsion-free over $C$ and $C \to B$ a local homomorphism. Let a finite group $G$ act on $B$ fixing the image of $A$, a group $Q$ act on $C$, and $\pi \colon G \to Q$ a surjective homomorphism with $\pi(s)(c) = s(c)$ in $B$ for $s \in G$ and $c \in C$, whose kernel is a Galois group of $B$ over $C$. Let $x$ generate $B$ and $y$ generate $C$ as $A$-algebras, $i_G$ and $i_Q$ the functions of [The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md) through $x$ and $y$, and $e'$ the ramification index of $\mathfrak{m}_B$ over $C$. Then for every $\delta \in Q$,
 
-$$i_{G/H}(\delta) = \frac{1}{e'} \sum_{s \mapsto \delta} i_G(s),$$
+$$e' \cdot i_Q(\delta) = \sum_{s \in G,\ \pi(s) = \delta} i_G(s)$$
 
-the sum over the $s \in G$ with image $\delta$, where $e' = e_{L/K'}$ is the ramification index of $L$ over $K'$.
-
-## Depends on
-
-- [The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md), for $i_G$ and $i_{G/H}$
-
-## Proof depends on
-
-- [The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md), for $i_G(s) = v_L(s(x) - x)$ and $i_{G/H}(\delta) = v_{K'}(\delta(y) - y)$ with generators $x$ of $\mathcal{O}_L$ and $y$ of $\mathcal{O}_{K'}$ over $\mathcal{O}_K$
-- [Additive valuations scale by the ramification index](../../../../RingTheory/ramification/ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), for $v_L(\delta(y) - y) = e'\, v_{K'}(\delta(y) - y)$
-- [Monogenicity of extensions with separable residue field extension](../../../../RingTheory/ramification/monogenic-extensions-of-discrete-valuation-rings/exists-adjoin-eq-top-of-separable-residu.md), for the generators $x$ and $y$, and $y = g(x)$ with $g \in \mathcal{O}_K[X]$
+in $\mathbb{N} \cup \{\infty\}$. Equivalently, since $e' \ge 1$, $i_Q(\delta) = \frac{1}{e'} \sum_{\pi(s) = \delta} i_G(s)$, the source's $i_{G/H}(\delta) = \frac{1}{e'} \sum_{s \mapsto \delta} i_G(s)$. The source evaluates the identity case separately as $\infty$; this states only the multiplied-out equality.
 
 ## Sources
 

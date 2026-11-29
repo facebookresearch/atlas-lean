@@ -1,25 +1,14 @@
 # Upper numbering of the ramification groups of a finite Galois extension
 
-Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields are perfect of
-characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$ with ramification groups $G_u$ ($u \ge -1$ real), and
-$\varphi_{L/K}$, $\psi_{L/K}$ as on [Properties of the Herbrand function](properties-of-the-herbrand-function.md). The
-**ramification groups in the upper numbering** are
+Let a finite group $G$ act faithfully by ring automorphisms on a discrete valuation ring $B$ with maximal ideal $\mathfrak{m}_B$, let $G_u$ be the ramification group of $G$ at $\mathfrak{m}_B$ of index $\lceil u \rceil$ for real $u$, $\varphi$ the Herbrand function of $G$ at $\mathfrak{m}_B$ and $\psi$ its inverse, as on [Properties of the Herbrand function](properties-of-the-herbrand-function.md). The **ramification groups in the upper numbering** are
 
-$$G^v = G_{\psi_{L/K}(v)} \qquad (v \ge -1),$$
+$$G^v = G_{\psi(v)}.$$
 
-so that $G^{\varphi_{L/K}(u)} = G_u$. They satisfy $G^{-1} = G$, $G^0 = G_0$ and $G^v = 1$ for all large $v$, and
+Then $G^{\varphi(u)} = G_u$ for every real $u$; $G^{-1} = G$; $G^0 = G_0$; there is $v_0$ with $G^v = 1$ for every $v \ge v_0$; and for every real $v$
 
-$$\psi_{L/K}(v) = \int_0^v (G^0 : G^w)\,dw.$$
+$$\psi(v) = \int_0^v (G^0 : G^w)\,dw,$$
 
-## Depends on
-
-- [The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md), for the groups $G_u$
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\psi_{L/K}$, the inverse of $\varphi_{L/K}$
-
-## Proof depends on
-
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\varphi_{L/K}(-1) = -1$, $\varphi_{L/K}(0) = 0$ and the derivative $\varphi'_{L/K}(u) = (G_0 : G_u)^{-1}$ off the integers, which give $\psi'_{L/K}(v) = (G^0 : G^v)$ off finitely many points
-- [Ramification groups form a decreasing filtration by normal subgroups](../lower-numbering-of-ramification-groups/ramification-groups-form-a-decreasing-filtration.md), for $G_{-1} = G$ and $G_i = \{1\}$ for large $i$
+$(G^0 : G^w)$ being the relative index of $G^w$ in $G^0$.
 
 ## Sources
 
