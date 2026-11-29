@@ -6,7 +6,7 @@ $$
 \int_a^b g(t)\,dt=f(b)-f(a).
 $$
 
-Continuity at the endpoints is required of $f$, not of $g$; a derivative of $f$ at either endpoint is not needed. This formula evaluates the integral of a known derivative. It does not differentiate an integral with respect to its upper limit.
+At the endpoints the hypothesis on $f$ concerns only continuity relative to the interval. It imposes no endpoint continuity on $g$ and requires no endpoint derivative of $f$. This formula evaluates the integral of a known derivative. It does not differentiate an integral with respect to its upper limit.
 
 ## Sources
 
