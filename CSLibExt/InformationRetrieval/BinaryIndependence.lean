@@ -29,16 +29,18 @@ import Mathlib.Tactic.Ring
 For a fixed finite feature universe, a binary independence model assigns each
 term real parameters for relevant (`p t`) and nonrelevant (`u t`) occurrence,
 together with a real prior parameter. Read as probabilities when the parameters
-lie in `[0, 1]`, binary documents are scored by the posterior probability of
-relevance from Bayes' rule. Under interior parameters and nonquery neutrality
-(`p t = u t` for `t ∉ Q`), the log posterior odds split into the logarithm
-`log C` of a positive document-independent odds factor `C` (the logarithm
-itself can be negative) and the retrieval status value: the sum of the
-log-odds coefficients `log (p * (1 - u) / (u * (1 - p)))` over the query terms
-present in the document. Ranking by posterior therefore agrees with ranking by
-retrieval status value, ties included. These theorems concern a fixed model with
-matching coefficients, not an empirical relevance guarantee; the classic IDF
-weights are only an approximation to the binary independence model.
+lie in `[0, 1]`, a binary document `x` whose total mass
+`prior * relLik x + (1 - prior) * nonrelLik x` is positive is scored by its
+posterior probability of relevance from Bayes' rule. Under interior parameters
+and nonquery neutrality (`p t = u t` for `t ∉ Q`), the log posterior odds split
+into the logarithm `log C` of a positive document-independent odds factor `C`
+(the logarithm itself can be negative) and the retrieval status value: the sum
+of the log-odds coefficients `log (p * (1 - u) / (u * (1 - p)))` over the query
+terms present in the document. Ranking by posterior therefore agrees with
+ranking by retrieval status value, ties included. These theorems concern a
+fixed model with matching coefficients, not an empirical relevance guarantee;
+the classic IDF weights are only an approximation to the binary independence
+model.
 
 The half-smoothed Robertson-Sparck Jones weight
 `log ((N - n + 1 / 2) / (n + 1 / 2))` of a term occurring in `n` of `N`
@@ -55,7 +57,7 @@ model.
 ## Main declarations
 
 * `bimWeight`: the log-odds coefficient of a term.
-* `BinaryIndependenceModel`: occurrence probabilities and prior.
+* `BinaryIndependenceModel`: occurrence and prior parameters, probabilities when in `[0, 1]`.
 * `BinaryIndependenceModel.rankedAtLeast_posterior_eq`: ranking by posterior
   is ranking by retrieval status value.
 * `rsj`: the half-smoothed Robertson-Sparck Jones weight.
@@ -129,8 +131,10 @@ noncomputable def nonrelLik {α : Type*} [Fintype α] (M : BinaryIndependenceMod
   ∏ t, if x t then M.u t else 1 - M.u t
 
 /-- Odds formula for the binary document `x` over the finite feature universe `α`
-(`[Fintype α]`): `prior * relLik x / ((1 - prior) * nonrelLik x)`. Posterior odds of
-relevance by Bayes' rule when the parameters lie in `[0, 1]`. -/
+(`[Fintype α]`): `prior * relLik x / ((1 - prior) * nonrelLik x)`. The posterior odds of
+relevance by Bayes' rule when the parameters lie in `[0, 1]` and the nonrelevant mass
+`(1 - prior) * nonrelLik x` is positive. If that mass is zero, the posterior odds are infinite
+or undefined, whereas Lean's total division returns `0`. -/
 noncomputable def odds {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (x : α → Bool) : ℝ :=
   M.prior * M.relLik x / ((1 - M.prior) * M.nonrelLik x)
