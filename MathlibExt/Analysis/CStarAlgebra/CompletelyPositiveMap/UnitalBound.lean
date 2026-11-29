@@ -37,21 +37,6 @@ universe uA uB
 variable {A : Type uA} {B : Type uB} [CStarAlgebra A] [CStarAlgebra B]
 variable [PartialOrder A] [StarOrderedRing A] [PartialOrder B] [StarOrderedRing B]
 
-/-- For complex C-star algebras A and B with orders compatible with the star operation, a
-completely positive map φ : A → B preserves adjoints: φ(a*) = φ(a)* for every a. -/
-theorem map_star_of_cstarAlgebra (phi : A →CP B) (a : A) :
-    phi (star a) = star (phi a) := by
-  let v : Fin 2 → A := ![1, a]
-  let G : CStarMatrix (Fin 2) (Fin 2) A :=
-    CStarMatrix.ofMatrix (Matrix.of fun i j => star (v i) * v j)
-  have hG : 0 ≤ G := CStarMatrix.gram_nonneg v
-  have hP : 0 ≤ G.map phi := phi.map_cstarMatrix_nonneg G hG
-  have hEntry := congrArg
-    (fun P : CStarMatrix (Fin 2) (Fin 2) B => P 1 0) hP.isSelfAdjoint.star_eq
-  simpa only [CStarMatrix.star_apply, CStarMatrix.map_apply, G,
-    CStarMatrix.ofMatrix_apply, Matrix.of_apply, v, Matrix.cons_val_zero,
-    Matrix.cons_val_one, star_one, one_mul, mul_one] using hEntry.symm
-
 /-- Let A and B be complex C-star algebras with orders compatible with star. If φ : A → B is
 completely positive and φ(1) = 1, then φ(a)* φ(a) ≤ φ(a* a) for every a. -/
 theorem star_mul_self_le_map_star_mul_self_of_unital
@@ -66,7 +51,7 @@ theorem star_mul_self_le_map_star_mul_self_of_unital
           (![1, -phi a] : Fin 2 → B) j) =
         phi (star a * a) - star (phi a) * phi a := by
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      star_one, star_neg, one_mul, mul_one, hUnit, map_star_of_cstarAlgebra]
+      star_one, star_neg, one_mul, mul_one, hUnit, map_star]
     noncomm_ring
   rw [hExpression] at hGram
   exact sub_nonneg.mp hGram
