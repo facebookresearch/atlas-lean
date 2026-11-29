@@ -18,7 +18,7 @@ Moreover the spectral gap satisfies $\rho_1(K) - \rho_0(K) \ge d/\log K$ for a c
 
 $$d_{\mathrm{TV}}\bigl(\mathbb P_n(X^K_t \in \cdot),\ \alpha_n(K)\,\nu^K + (1 - \alpha_n(K))\,\delta_0\bigr) \le C\Bigl(K^{3/2}\log K\, e^{-cK} + (1 - e^{-\rho_0 t}) + K e^{-a t/4} + K^{3/4} e^{c_1 K} e^{-\rho_1 t/2}\Bigr),$$
 
-where $\alpha_n(K)$ is explicit ($\alpha_n = 1$ for $n$ at or above the equilibrium level). So after a time of order $K$ the process is close to the mixture of $\nu^K$ and extinction, and it stays there for a time exponentially large in $K$.
+where $\alpha_n(K)$ is explicit ($\alpha_n = 1$ for $n$ at or above the equilibrium level). So after a time of order $K\log K/(\rho_1 - \rho_0)$ (at most of order $K(\log K)^2$ by the spectral-gap bound) the process is close to the mixture of $\nu^K$ and extinction, and it stays there for a time exponentially large in $K$.
 
 ## Expansion
 
