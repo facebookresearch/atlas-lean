@@ -130,12 +130,13 @@ theorem mem_endpoints_iff {p : Plane} : p ∈ D.endpoints ↔
     ∃ s ∈ D.segments, p = s.1 ∨ p = s.2 := by
   simp [endpoints]
 
-/-- **Four bounds of a trapezoidal face.** The open face is between two supporting segments
+/-- **Four bounds of an open region.** The region is between two supporting segments
 (input segments or the horizontal sides of the rectangle) over an open interval $(l,r)$.
 Both supports span $[l,r]$ and their heights are ordered there. Each end of the interval is the
 corresponding vertical side of the rectangle or the abscissa of an input endpoint in the closed
 vertical gap. At least one of the two vertical sides has positive length, allowing a triangle
-when the other collapses. -/
+when the other collapses. This predicate describes the shape and the provenance of its bounds;
+it does not assert that the region is a connected component of the free region. -/
 def HasTrapezoidalBounds (F : Set Plane) : Prop :=
   ∃ b ∈ D.supports, ∃ t ∈ D.supports, ∃ l r : ℝ, l < r ∧
     Icc l r ⊆ Icc b.1.1 b.2.1 ∧ Icc l r ⊆ Icc t.1.1 t.2.1 ∧
@@ -146,6 +147,64 @@ def HasTrapezoidalBounds (F : Set Plane) : Prop :=
       e.2 ∈ Icc (lineY b.1 b.2 r) (lineY t.1 t.2 r)) ∧
     (lineY b.1 b.2 l < lineY t.1 t.2 l ∨ lineY b.1 b.2 r < lineY t.1 t.2 r) ∧
     F = {p | p.1 ∈ Ioo l r ∧ p.2 ∈ Ioo (lineY b.1 b.2 p.1) (lineY t.1 t.2 p.1)}
+
+/-- **Four bounds supported by two input segments.** Two input segments spanning $[l,r]$,
+$l<r$, certify the bounds of the open strip between them if their heights are ordered on
+$[l,r]$, at least one end has positive height, and each end is on the corresponding rectangle
+side or contains an input endpoint in the closed vertical gap. -/
+theorem hasTrapezoidalBounds_of_input_supports {F : Set Plane} {b t : Plane × Plane} {l r : ℝ}
+    (hb : b ∈ D.segments) (ht : t ∈ D.segments) (hlr : l < r)
+    (hbSpan : Icc l r ⊆ Icc b.1.1 b.2.1) (htSpan : Icc l r ⊆ Icc t.1.1 t.2.1)
+    (horder : ∀ x ∈ Icc l r, lineY b.1 b.2 x ≤ lineY t.1 t.2 x)
+    (hl : l = D.lo.1 ∨ ∃ e ∈ D.endpoints, e.1 = l ∧
+      e.2 ∈ Icc (lineY b.1 b.2 l) (lineY t.1 t.2 l))
+    (hr : r = D.hi.1 ∨ ∃ e ∈ D.endpoints, e.1 = r ∧
+      e.2 ∈ Icc (lineY b.1 b.2 r) (lineY t.1 t.2 r))
+    (hpos : lineY b.1 b.2 l < lineY t.1 t.2 l ∨ lineY b.1 b.2 r < lineY t.1 t.2 r)
+    (hF : F = {p | p.1 ∈ Ioo l r ∧ p.2 ∈ Ioo (lineY b.1 b.2 p.1) (lineY t.1 t.2 p.1)}) :
+    D.HasTrapezoidalBounds F := by
+  classical
+  exact ⟨b, by simp [supports, hb], t, by simp [supports, ht], l, r, hlr, hbSpan, htSpan,
+    horder, hl, hr, hpos, hF⟩
+
+/-- **Horizontal extent of a region with four bounds.** Its projection onto the horizontal
+axis is the whole open interval $(l,r)$, with $l<r$. Each endpoint of this interval is the
+abscissa of the corresponding vertical side of the rectangle or of an input endpoint. -/
+theorem HasTrapezoidalBounds.exists_abscissaInterval {D : TrapezoidalMapInput}
+    {F : Set Plane} (h : D.HasTrapezoidalBounds F) :
+    ∃ l r : ℝ, l < r ∧ (l = D.lo.1 ∨ ∃ e ∈ D.endpoints, e.1 = l) ∧
+      (r = D.hi.1 ∨ ∃ e ∈ D.endpoints, e.1 = r) ∧ Prod.fst '' F = Ioo l r := by
+  obtain ⟨b, _, t, _, l, r, hlr, _, _, horder, hl, hr, hpos, rfl⟩ := h
+  refine ⟨l, r, hlr, hl.imp id ?_, hr.imp id ?_, ?_⟩
+  · rintro ⟨e, he, hx, _⟩
+    exact ⟨e, he, hx⟩
+  · rintro ⟨e, he, hx, _⟩
+    exact ⟨e, he, hx⟩
+  ext x
+  constructor
+  · rintro ⟨p, hp, rfl⟩
+    exact hp.1
+  · intro hx
+    let gap (z : ℝ) := lineY t.1 t.2 z - lineY b.1 b.2 z
+    let slope (s : Plane × Plane) := (s.2.2 - s.1.2) / (s.2.1 - s.1.1)
+    have hd (u v : ℝ) : gap u - gap v = (u - v) * (slope t - slope b) := by
+      dsimp [gap, slope]
+      linear_combination lineY_sub t.1 t.2 u v - lineY_sub b.1 b.2 u v
+    have hinterp : (r - l) * gap x = (r - x) * gap l + (x - l) * gap r := by
+      linear_combination (r - l) * hd x l - (x - l) * hd r l
+    have hleft : 0 ≤ gap l := sub_nonneg.mpr (horder l ⟨le_rfl, hlr.le⟩)
+    have hright : 0 ≤ gap r := sub_nonneg.mpr (horder r ⟨hlr.le, le_rfl⟩)
+    have hmul : 0 < (r - l) * gap x := by
+      rw [hinterp]
+      have hxl := sub_pos.mpr hx.1
+      have hrx := sub_pos.mpr hx.2
+      rcases hpos with hp | hp
+      · exact add_pos_of_pos_of_nonneg (mul_pos hrx (sub_pos.mpr hp)) (mul_nonneg hxl.le hright)
+      · exact add_pos_of_nonneg_of_pos (mul_nonneg hrx.le hleft) (mul_pos hxl (sub_pos.mpr hp))
+    have hlt : lineY b.1 b.2 x < lineY t.1 t.2 x :=
+      sub_pos.mp (pos_of_mul_pos_right hmul (sub_nonneg.mpr hlr.le))
+    obtain ⟨y, hy⟩ := exists_between hlt
+    exact ⟨(x, y), ⟨hx, hy⟩, rfl⟩
 
 end TrapezoidalMapInput
 end Cslib.Algorithms.Lean.Geometry
