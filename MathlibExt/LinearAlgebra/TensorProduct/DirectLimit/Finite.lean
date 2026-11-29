@@ -208,8 +208,9 @@ theorem finiteEmptyStageEquiv_tprod (V : Fin 0 → ι → Type n)
     TensorProduct.congr_tmul, LinearEquiv.refl_apply,
     PiTensorProduct.isEmptyEquiv_apply_tprod, TensorProduct.rid_tmul, one_smul]
 
-/-- For a commutative semiring R, an R-module M_a and a dependent
-family V_(j,a) indexed by Fin(t + 1), this is the R-linear stage splitting
+/-- For a commutative semiring R, an R-semimodule M_a and a dependent
+family of R-semimodules V_(j,a) indexed by Fin(t + 1), all with additive commutative
+monoid structures, this is the R-linear stage splitting
 M_a ⊗ (⨂_(j:Fin(t+1)) V_(j,a)) ≅
 (M_a ⊗ (⨂_(j:Fin t) V_(j.castSucc,a))) ⊗ V_(Fin.last t,a).
 It sends x ⊗ tprod(y) to
@@ -501,8 +502,8 @@ g_j,ab be their R-linear transitions for a ≤ b.
 Assume ι is directed, f and every g_j satisfy identity and composition,
 and β is finite. Write D_β = lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
 The canonical stage comparison D_β → (lim M) ⊗[R] (⨂_j lim V_j)
-is bijective. It acts on each simultaneous stage by the coefficient
-and factor stage inclusions. -/
+is bijective. It acts on each simultaneous stage by the canonical maps
+from that stage to the coefficient and factor direct limits. -/
 theorem finiteDiagonalToTensor_bijective :
     Function.Bijective (finiteDiagonalToTensor f g) := by
   obtain ⟨e, he⟩ := exists_finiteDiagonalEquiv f g
