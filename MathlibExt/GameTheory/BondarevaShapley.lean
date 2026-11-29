@@ -36,6 +36,22 @@ def IsCoreAllocation (v : CoopGame Player) (x : Player → ℝ) : Prop :=
   (∑ i : Player, x i = v.charFun Set.univ) ∧
     ∀ S : Finset Player, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i
 
+omit [DecidableEq Player] in
+/-- **TU core membership from a feasible total and coalition worth bounds.** In a normalized
+TU game on a finite player type, if an allocation's total is at most the grand-coalition worth
+and its sum over every nonempty coalition is at least that coalition's worth, then the allocation
+is in the TU core. The grand coalition supplies the reverse inequality when nonempty; when empty,
+both its worth and the total are zero. -/
+theorem isCoreAllocation_of_sum_le (v : CoopGame Player) (x : Player → ℝ)
+    (hgrand : ∑ i : Player, x i ≤ v.charFun Set.univ)
+    (hcoalition : ∀ S : Finset Player, S.Nonempty → v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i) :
+    IsCoreAllocation v x := by
+  have hall (S : Finset Player) : v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i := by
+    by_cases hS : S.Nonempty
+    · exact hcoalition S hS
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hS, v.empty]
+  exact ⟨le_antisymm hgrand (by simpa only [Finset.coe_univ] using hall Finset.univ), hall⟩
+
 /-- **Balanced cooperative game.** A cooperative game $v$ on a finite set $N$ of players is
 balanced if for every family of real weights $(\lambda_S)_{S \subseteq N}$ with $\lambda_S \ge 0$
 for every coalition $S \subseteq N$ and $\sum_{S \subseteq N,\, i \in S} \lambda_S = 1$ for every
