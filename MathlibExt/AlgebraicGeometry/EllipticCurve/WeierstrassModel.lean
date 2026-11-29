@@ -234,10 +234,10 @@ attribute [instance] isProper flat
 variable {R E} [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [E.IsElliptic]
 
 /-- **The smooth locus of a Weierstrass model** (B. Conrad, *Minimal models for elliptic curves*,
-p. 6): the open subscheme `𝒲^sm` of points of `𝒲` at which `f : 𝒲 ⟶ Spec R` is smooth
-(Mathlib's `Scheme.Hom.smoothLocus`, the points where the stalk map of `f` is formally smooth;
-`f` is locally of finite presentation, being proper over a noetherian base, so these are the points
-where `f` is smooth). -/
+Theorem 2.6, p. 3, and p. 6): the open subscheme `𝒲^sm` of points of `𝒲` at which
+`f : 𝒲 ⟶ Spec R` is smooth (Mathlib's `Scheme.Hom.smoothLocus`, the points where the stalk map
+of `f` is formally smooth; `f` is locally of finite presentation, being proper over a noetherian
+base, so these are the points where `f` is smooth). -/
 noncomputable abbrev smoothLocus (M : E.WeierstrassModel R) : M.𝒲.Opens :=
   M.f.smoothLocus
 
