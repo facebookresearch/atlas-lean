@@ -15,7 +15,7 @@ public import Mathlib.CategoryTheory.Functor.Const
 public import Mathlib.CategoryTheory.Functor.Currying
 
 /-!
-# Powers of a binary functor with a chosen initial object
+# Powers of a binary functor with a chosen starting object
 
 For a category `C`, a binary functor `F : C × C ⥤ C`, and an object `U`, define the
 left-associated powers by `P₀(X) = U` and `Pₙ₊₁(X) = F(Pₙ(X), X)`. The power maps
@@ -41,7 +41,7 @@ noncomputable def powerFunctor (F : C × C ⥤ C) (U : C) : ℕ → C ⥤ C
   | 0 => (Functor.const C).obj U
   | n + 1 => (powerFunctor F U n).prod' (𝟭 C) ⋙ F
 
-/-- The zeroth power is constant at the chosen initial object. -/
+/-- The zeroth power is constant at the chosen starting object. -/
 @[simp]
 theorem powerFunctor_obj_zero (F : C × C ⥤ C) (U X : C) :
     (powerFunctor F U 0).obj X = U := rfl
@@ -51,7 +51,7 @@ theorem powerFunctor_obj_zero (F : C × C ⥤ C) (U X : C) :
 theorem powerFunctor_obj_succ (F : C × C ⥤ C) (U X : C) (n : ℕ) :
     (powerFunctor F U (n + 1)).obj X = F.obj ((powerFunctor F U n).obj X, X) := rfl
 
-/-- The zeroth power map is the identity of the chosen initial object. -/
+/-- The zeroth power map is the identity of the chosen starting object. -/
 @[simp]
 theorem powerFunctor_map_zero (F : C × C ⥤ C) (U : C) {X Y : C} (f : X ⟶ Y) :
     (powerFunctor F U 0).map f = 𝟙 U := rfl
