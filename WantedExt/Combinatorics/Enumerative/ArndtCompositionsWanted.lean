@@ -40,6 +40,7 @@ public import Mathlib.RingTheory.MvPowerSeries.PiTopology
 public import Mathlib.RingTheory.MvPowerSeries.Substitution
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
+public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
@@ -50,58 +51,6 @@ open scoped MvPowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Generating function of Arndt compositions with parts in a set.** An Arndt composition is a
-finite sequence $(\sigma_1, \dots, \sigma_k)$ of positive integers such that
-$\sigma_{2i-1} > \sigma_{2i}$ for every $i$ with $2i \le k$. For a set $S$ of natural numbers, let
-$a_S(n, k)$ be the number of Arndt compositions of $n$ with $k$ parts, all in $S$. The bivariate
-generating function of these compositions, by weight ($x$) and number of parts ($y$), is the power
-series $A_S(x, y) = \sum_{n \ge 0} \left(\sum_{k=0}^{n} a_S(n, k)\, y^k\right) x^n$ in
-$\mathbb{Z}[y][[x]]$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 2. -/
-noncomputable def arndtGF (S : ℕ → Prop) [DecidablePred S] : PowerSeries (Polynomial ℤ) :=
-  PowerSeries.mk fun n =>
-    ∑ k ∈ Finset.range (n + 1), (arndtCompositionCount S n k : Polynomial ℤ) * Polynomial.X ^ k
-
-/-- **Coefficients of the generating function of Arndt compositions.** For a set $S$ of natural
-numbers and every $n \ge 0$, the coefficient of $x^n$ in the generating function $A_S(x, y)$ of
-Arndt compositions with parts in $S$ is the polynomial $\sum_{k=0}^{n} a_S(n, k)\, y^k$ in
-$\mathbb{Z}[y]$, where $a_S(n, k)$ is the number of Arndt compositions of $n$ with $k$ parts, all
-in $S$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 2. -/
-theorem coeff_arndtGF (S : ℕ → Prop) [DecidablePred S] (n : ℕ) :
-    PowerSeries.coeff n (arndtGF S) =
-      ∑ k ∈ Finset.range (n + 1),
-        (arndtCompositionCount S n k : Polynomial ℤ) * Polynomial.X ^ k := by
-  simp [arndtGF]
-
-/-- **Pair decomposition of the Arndt generating function.** Let $S$ be a set of positive
-integers and let $A_S(x, y)$ be the generating function of Arndt compositions with parts in $S$:
-the formal power series in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number
-of Arndt compositions of $n$ with $k$ parts, all in $S$. Put $P_S(x) = \sum_{i \in S} x^i$ and
-$Q_S(x) = \sum_{i, j \in S,\ j < i} x^{i+j}$. Then
-$$A_S(x, y) \, (1 - y^2 Q_S(x)) = 1 + y P_S(x).$$
-
-Equivalently, $A_S(x, y) = (1 + y P_S(x)) \sum_{m \ge 0} Q_S(x)^m y^{2m}$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 1 (`jis-2025-25.3.6-thm-1`). -/
-public theorem_wanted arndtGF_mul_one_sub_pairs (S : ℕ → Prop) [DecidablePred S]
-    (hS : ¬ S 0) :
-    arndtGF S *
-        (1 - PowerSeries.C (Polynomial.X ^ 2) *
-          PowerSeries.mk fun n =>
-            ((((Finset.range n) ×ˢ (Finset.range n)).filter fun ij =>
-              ij.2 < ij.1 ∧ S ij.1 ∧ S ij.2 ∧ ij.1 + ij.2 = n).card : Polynomial ℤ)) =
-      1 + PowerSeries.C Polynomial.X *
-        PowerSeries.mk fun i => if S i then (1 : Polynomial ℤ) else 0
 
 /-- **Generating function of all Arndt compositions.** Let $A(x, y)$ be the formal power series
 in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number of Arndt compositions of
