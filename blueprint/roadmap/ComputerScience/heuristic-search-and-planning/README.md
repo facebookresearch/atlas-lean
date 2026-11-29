@@ -12,7 +12,6 @@ Search and decision procedures from artificial intelligence: A* search, game-tre
 - [Policy iteration](policy-iteration/README.md)
 - [Optimality of stationary policies](optimality-of-stationary-policies/README.md)
 - [Stochastic shortest path problems](stochastic-shortest-path-problems/README.md)
-- [Tree CSPs: directional arc consistency makes greedy assignment backtrack-free](tree-csps-directional-arc-consistency-makes-gree/README.md)
 
 - [Markov decision processes](markov-decision-processes/README.md)
 - [Partially observable planning](partially-observable-planning/README.md)
