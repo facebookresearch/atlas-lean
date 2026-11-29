@@ -21,21 +21,23 @@ public import Mathlib.Data.Nat.Choose.Sum
 /-!
 # The identity of the cube for bilinear maps
 
-For abelian groups `M`, `N`, `P`, a biadditive map `B : M →+ N →+ P` and families `x : ι → M`,
-`y : ι → N` indexed by a finite type with more than two elements, the alternating sum of
-`B (x_I) (y_I)` over all subsets `I`, where `x_I = ∑ i ∈ I, x i` and `y_I = ∑ i ∈ I, y i`,
-vanishes. For `ι = Fin 3` this is the identity of the cube.
+For additive commutative monoids `M`, `N`, an abelian group `P`, a biadditive map
+`B : M →+ N →+ P` and families `x : ι → M`, `y : ι → N` indexed by a finite type with more than
+two elements, the alternating sum of `B (x_I) (y_I)` over all subsets `I`, where
+`x_I = ∑ i ∈ I, x i` and `y_I = ∑ i ∈ I, y i`, vanishes. For `ι = Fin 3` this is the identity of
+the cube.
 
 * `AddMonoidHom.sum_neg_one_pow_card_smul_eq_zero`: the identity for any finite index type with
   more than two elements;
 * `AddMonoidHom.cube_identity`: the identity of the cube, `ι = Fin 3`;
 * `LinearMap.cube_identity`: the same for a bilinear map `B : M →ₗ[R] N →ₗ[R] P` over a
-  commutative semiring `R`, with `M`, `N`, `P` modules whose additive groups are abelian groups.
+  commutative semiring `R`, with `M`, `N` modules and `P` a module whose additive group is an
+  abelian group.
 -/
 
 open Finset
 
-variable {ι M N P : Type*} [AddCommGroup M] [AddCommGroup N] [AddCommGroup P]
+variable {ι M N P : Type*} [AddCommMonoid M] [AddCommMonoid N] [AddCommGroup P]
 
 /-- The alternating sum of `(-1) ^ #I` over the subsets `I` containing two given elements of a
 finite type with more than two elements vanishes. -/
@@ -77,12 +79,13 @@ private theorem sum_neg_one_pow_card_of_mem_of_mem [Fintype ι] [DecidableEq ι]
 
 namespace AddMonoidHom
 
-/-- **The identity of the cube for biadditive maps, for any number of variables.** Let $M$, $N$
-and $P$ be abelian groups, $B \colon M \times N \to P$ a biadditive map, $\iota$ a finite set with
-more than two elements, and $x \in M^\iota$, $y \in N^\iota$. For $I \subset \iota$ write
-$x_I = \sum_{i \in I} x_i$ and $y_I = \sum_{i \in I} y_i$. Then
+/-- **The identity of the cube for biadditive maps, for any number of variables.** Let $M$ and
+$N$ be commutative monoids and $P$ an abelian group, all written additively,
+$B \colon M \times N \to P$ a biadditive map, $\iota$ a finite set with more than two elements,
+and $x \in M^\iota$, $y \in N^\iota$. For $I \subseteq \iota$ write $x_I = \sum_{i \in I} x_i$
+and $y_I = \sum_{i \in I} y_i$. Then
 
-$$\sum_{I \subset \iota} (-1)^{\# I} \, B(x_I, y_I) = 0.$$
+$$\sum_{I \subseteq \iota} (-1)^{\# I} \, B(x_I, y_I) = 0.$$
 
 By biadditivity the sum is $\sum_{i, j} c_{ij} \, B(x_i, y_j)$, where $c_{ij}$ is the
 alternating sum of $(-1)^{\# I}$ over the $I$ containing $\{i, j\}$, which vanishes because the
@@ -104,15 +107,23 @@ theorem sum_neg_one_pow_card_smul_eq_zero [Fintype ι] (hι : 2 < Fintype.card �
   refine sum_eq_zero fun j _ => ?_
   rw [← Finset.sum_smul, sum_neg_one_pow_card_of_mem_of_mem hι i j, zero_smul]
 
-/-- **The identity of the cube for biadditive maps.** Let $M$, $N$ and $P$ be abelian groups and
-$B \colon M \times N \to P$ a biadditive map. For $x = (x_1, x_2, x_3) \in M^3$,
-$y = (y_1, y_2, y_3) \in N^3$ and $I \subset \{1, 2, 3\}$ write $x_I = \sum_{i \in I} x_i$ and
-$y_I = \sum_{i \in I} y_i$ (so $x_\emptyset = 0$). Then
+/-- **The identity of the cube for biadditive maps.** Let $M$ and $N$ be commutative monoids and
+$P$ an abelian group, all written additively, and $B \colon M \times N \to P$ a biadditive map. For
+$x = (x_1, x_2, x_3) \in M^3$, $y = (y_1, y_2, y_3) \in N^3$ and $I \subseteq \{1, 2, 3\}$ write
+$x_I = \sum_{i \in I} x_i$ and $y_I = \sum_{i \in I} y_i$ (so $x_\emptyset = 0$). Then
 
-$$\sum_{I \subset \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I) = 0,$$
+$$\sum_{I \subseteq \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I) = 0.$$
 
 This declaration states only the identity over all subsets. The version over the nonempty $I$ is
 a separate corollary, obtained by dropping the term of $I = \emptyset$, which is $0$.
+
+When $M$ and $N$ are abelian groups, in the notation of
+`MathlibExt/Algebra/Group/CrossEffect.lean` the identity reads
+`crossEffect 3 (fun z : M × N => B z.1 z.2) (fun i => (x i, y i)) = 0`: there
+$\mathcal{D}_3(f)(z) = \sum_{\emptyset \ne I} (-1)^{3 + \# I} f(z_I)$, which for
+$f(z) = B(z_1, z_2)$ is minus the sum above, as $B(0, 0) = 0$. Its diagonal case, $M = N$ and
+$x = y$, is `AddMonoidHom.isPointedOfDegree_two_apply_self`: the map $x \mapsto B(x, x)$ is
+pointed of degree $2$.
 
 This is the case of three variables of `AddMonoidHom.sum_neg_one_pow_card_smul_eq_zero`. It gives
 the step of the converse part of the proof of Proposition 2.1 of Chapter II of L. Moret-Bailly,
@@ -130,10 +141,10 @@ namespace LinearMap
 
 variable {R : Type*} [CommSemiring R] [Module R M] [Module R N] [Module R P]
 
-/-- **The identity of the cube for bilinear maps.** Let $R$ be a commutative semiring and $M$,
-$N$, $P$ be $R$-modules whose additive groups are abelian groups. For an $R$-bilinear map
-$B \colon M \times N \to P$ and $x \in M^3$, $y \in N^3$, the alternating sum
-$\sum_{I \subset \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I)$ vanishes, where
+/-- **The identity of the cube for bilinear maps.** Let $R$ be a commutative semiring, $M$ and $N$
+be $R$-modules, and $P$ an $R$-module whose additive group is an abelian group. For an
+$R$-bilinear map $B \colon M \times N \to P$ and $x \in M^3$, $y \in N^3$, the alternating sum
+$\sum_{I \subseteq \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I)$ vanishes, where
 $x_I = \sum_{i \in I} x_i$ and $y_I = \sum_{i \in I} y_i$; see `AddMonoidHom.cube_identity`. -/
 theorem cube_identity (B : M →ₗ[R] N →ₗ[R] P) (x : Fin 3 → M) (y : Fin 3 → N) :
     ∑ I : Finset (Fin 3), ((-1 : ℤ) ^ #I) • B (∑ i ∈ I, x i) (∑ i ∈ I, y i) = 0 :=
