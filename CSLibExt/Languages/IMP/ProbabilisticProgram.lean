@@ -38,14 +38,18 @@ and each guard a `PMF Bool`, evaluated in the current state. These are discrete 
 distributions of total mass one, with no finite-support requirement on assignments. Taking a point
 mass gives the deterministic case.
 
-`empty` and `skip` leave the state unchanged, taking zero and one unit of time, respectively.
-`halt` aborts execution, including any pending continuation, and costs zero. An assignment samples
-its distribution, updates the selected variable, and takes one unit. Sequential composition runs
-its left operand before its right operand. Binary choice is demonic, not probabilistic. A
-conditional selects its then-branch on `true` and its else-branch on `false`; a loop on `true`
-runs its body and then repeats, and on `false` exits normally. Each evaluation of a guard costs
-one unit, including the evaluation that exits a loop. A program is fully probabilistic exactly
-when no binary choice occurs anywhere in its syntax.
+This inductive defines the syntax only: the eight command forms and their payloads. It fixes no
+costs, transitions or predicates. The operational reading is given by the costed step function
+`Cslib.IMP.ProbabilisticProgram.step` in the companion runtime module: there `empty` and `skip`
+leave the state unchanged, taking zero and one unit of time, respectively; `halt` aborts
+execution, including any pending continuation, and costs zero; an assignment samples its
+distribution, updates the selected variable, and takes one unit; sequential composition runs its
+left operand before its right operand; binary choice is demonic, not probabilistic; a conditional
+selects its then-branch on `true` and its else-branch on `false`; a loop on `true` runs its body
+and then repeats, and on `false` exits normally; and each evaluation of a guard costs one unit,
+including the evaluation that exits a loop. The companion predicate
+`Cslib.IMP.ProbabilisticProgram.IsFullyProbabilistic` holds exactly when no binary choice occurs
+anywhere in a program's syntax.
 
 See Kaminski, Katoen, Matheja, and Olmedo, “Weakest Precondition Reasoning for Expected Run-Times
 of Probabilistic Programs”, ESOP 2016, [§2](https://doi.org/10.1007/978-3-662-49498-1_15)
