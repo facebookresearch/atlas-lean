@@ -39,7 +39,7 @@ QUESTION: is there a satisfying truth assignment for `C`?
 
 Formulas are `Cslib.Logic.LegacyPL.CNF` (lists of clauses, a clause a list of literals
 `(variable, sign)`), with satisfaction `Cslib.Logic.LegacyPL.CNF.Satisfies`, in the encoding of the
-existing `WantedExt.Complexity.NPComplete.BoundedOccurrenceThreeSatWanted` (variables
+existing `CSLibExt.Complexity.NPComplete.BoundedOccurrenceThreeSatDefs` (variables
 `0, …, n - 1`; an assignment is a list of `n` truth values). A variable occurs in a clause when
 one of the clause's literals is on it, and the bound counts the clauses that contain each
 variable, not its occurrences: a variable repeated within one clause counts once. Tovey's

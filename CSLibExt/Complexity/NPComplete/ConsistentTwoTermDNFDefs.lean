@@ -37,7 +37,7 @@ every negative example?
 
 A DNF formula is a list of terms, each term a list of literals `(variable, polarity)`, and is
 true under an assignment iff all literals of some term hold (`dnfSat`, reused from
-`WantedExt.Complexity.KeyTheorems.KarpLubyWanted`, where the same representation is used).
+`CSLibExt.Complexity.KeyTheorems.KarpLubyDefs`, where the same representation is used).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

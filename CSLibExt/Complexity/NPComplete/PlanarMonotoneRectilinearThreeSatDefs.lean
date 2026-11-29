@@ -39,7 +39,7 @@ axis-parallel rectangles below `l`, and each edge between a clause and a variabl
 it as a vertical segment, with no two of these objects crossing. QUESTION: is there a satisfying
 truth assignment for `C`?
 
-This is PLANAR 3SAT (`WantedExt.Complexity.NPComplete.PlanarThreeSatWanted`) restricted to
+This is PLANAR 3SAT (`CSLibExt.Complexity.NPComplete.PlanarThreeSatDefs`) restricted to
 monotone formulas given with a monotone rectilinear representation; de Berg and Khosravi proved
 it NP-complete. Darmann, Döcker and Dorn (Section 1): "The restriction of this problem [Planar
 3-Sat, each clause containing at most three variables] ... to monotone instances remains

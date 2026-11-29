@@ -35,7 +35,7 @@ variable-clause incidence graph together with the cycle edges `{uᵢ, uᵢ₊₁
 planar.
 QUESTION: is `F` satisfiable?
 
-This is the restriction of PLANAR 3SAT (`WantedExt.Complexity.NPComplete.PlanarThreeSatWanted`)
+This is the restriction of PLANAR 3SAT (`CSLibExt.Complexity.NPComplete.PlanarThreeSatDefs`)
 in which the incidence graph stays planar after adding the cycle through the variables in the
 order of their indices, the form in which Lichtenstein (1982) proves NP-completeness: Pilz
 (2019) records that "the problem remains NP-complete even if the graph remains planar after

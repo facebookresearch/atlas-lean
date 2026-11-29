@@ -36,7 +36,7 @@ of the form `x₀ ← if x₁ = x₂ then x₃ else x₄` with the `xᵢ` in `X`
 `V = {0, 1}`, is there an initial assignment of a value from `V` to each variable in `X` such
 that the two programs yield different final values for some variable in `X`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.InequivalenceProgramsAssignmentsWanted`
+This is the restriction of `CSLibExt.Complexity.NPComplete.InequivalenceProgramsAssignmentsDefs`
 to the value set `V = {0, 1}`. The instance type, the program semantics, the parent
 well-formedness condition and the question are that module's
 (`InequivalenceProgramsAssignments.InequivalenceProgramsAssignmentsInstance`,

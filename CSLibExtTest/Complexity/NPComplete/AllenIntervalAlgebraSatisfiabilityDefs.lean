@@ -29,18 +29,40 @@ example : allenIntervalAlgebraSatisfiabilityDec [true] = false := by
   have h : bitDecode (α := AllenIntervalAlgebraSatisfiabilityInstance) [true] = none := rfl
   simp [allenIntervalAlgebraSatisfiabilityDec, h]
 
-/-- The thirteen relation codes, pinned on sample intervals: `0` before, `2` meets, `8` during,
-`12` equals. -/
+/-- The thirteen relation codes, each pinned on sample intervals: `0` before, `1` after, `2` meets,
+`3` met-by, `4` overlaps, `5` overlapped-by, `6` starts, `7` started-by, `8` during, `9` contains,
+`10` finishes, `11` finished-by, `12` equals. -/
 example : simpleRel 0 (0, 1) (2, 3) := by norm_num [simpleRel]
+
+example : simpleRel 1 (2, 3) (0, 1) := by norm_num [simpleRel]
 
 example : simpleRel 2 (0, 1) (1, 2) := by norm_num [simpleRel]
 
+example : simpleRel 3 (1, 2) (0, 1) := by norm_num [simpleRel]
+
+example : simpleRel 4 (0, 2) (1, 3) := by norm_num [simpleRel]
+
+example : simpleRel 5 (1, 3) (0, 2) := by norm_num [simpleRel]
+
+example : simpleRel 6 (0, 1) (0, 2) := by norm_num [simpleRel]
+
+example : simpleRel 7 (0, 2) (0, 1) := by norm_num [simpleRel]
+
 example : simpleRel 8 (1, 2) (0, 3) := by norm_num [simpleRel]
+
+example : simpleRel 9 (0, 3) (1, 2) := by norm_num [simpleRel]
+
+example : simpleRel 10 (1, 2) (0, 2) := by norm_num [simpleRel]
+
+example : simpleRel 11 (0, 2) (1, 2) := by norm_num [simpleRel]
 
 example : simpleRel 12 (0, 1) (0, 1) := by norm_num [simpleRel]
 
-/-- `1` is the converse of `0`: `[2, 3]` is after `[0, 1]`. -/
-example : simpleRel 1 (2, 3) (0, 1) := by norm_num [simpleRel]
+/-- The codes distinguish neighbouring relations: meeting intervals are not before one another,
+and starting is not equality. -/
+example : ¬ simpleRel 0 (0, 1) (1, 2) := by norm_num [simpleRel]
+
+example : ¬ simpleRel 12 (0, 1) (0, 2) := by norm_num [simpleRel]
 
 /-- Codes from `13` on name no relation. -/
 example (a b : ℝ × ℝ) : ¬ simpleRel 13 a b := by simp [simpleRel]

@@ -39,7 +39,7 @@ INSTANCE: a variable set `U` and a well-formed Boolean expression `E` over `U` a
 QUESTION: is there a truth assignment for `U` that satisfies `E`?
 
 This is [LO7] SATISFIABILITY OF BOOLEAN EXPRESSIONS
-(`WantedExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsWanted`) with `B` fixed, in
+(`CSLibExt.Complexity.NPComplete.SatisfiabilityOfBooleanExpressionsDefs`) with `B` fixed, in
 the hard case of the [LO7] comment. The parent's connective codes (`c < 16`, value at `(p, q)`
 bit `2p + q` of `c`), expressions, postfix reader `parse`, `WellFormed` and
 `SatisfiabilityOfBooleanExpressionsFeasible` are reused unchanged; for a fixed `B` the instance's
