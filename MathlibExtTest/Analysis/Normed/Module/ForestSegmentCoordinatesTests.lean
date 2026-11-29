@@ -226,15 +226,27 @@ private theorem norm_single_neg_three : ‖ofFinsupp (Finsupp.single (0 : Fin 2)
   norm_num [S, Fin.sum_univ_succ] at h ⊢
   exact h
 
--- Removing the empty segments leaves a one-segment test with squared sum 9.
--- The restricted supremum therefore has the same value, not 9 or 0.
+-- Although many families are admissible, disjointness allows the sole nonzero coordinate
+-- to be counted at most once. The singleton at 0 attains the bound.
 example : sSup {r : ℝ | ∃ (n : ℕ) (S : Fin n → Finset (Fin 2)),
     0 < n ∧ (∀ i, (S i).Nonempty) ∧
     (∀ i, IsChain (· ≤ ·) (S i : Set (Fin 2)) ∧ (S i : Set (Fin 2)).OrdConnected) ∧
     Pairwise (fun i j => Disjoint (S i) (S j)) ∧
     r = Real.sqrt (∑ i, (∑ v ∈ S i, Finsupp.single (0 : Fin 2) (-3 : ℝ) v) ^ 2)} = 3 := by
-  rw [← norm_eq_sSup_nonempty]
-  exact norm_single_neg_three
+  refine (fun (h : IsGreatest _ _) => h.isLUB.csSup_eq ⟨_, h.1⟩) ?_
+  constructor
+  · refine ⟨1, fun _ => {0}, by decide, by simp,
+      singleton_segments (fun _ : Fin 1 => (0 : Fin 2)),
+      fun i j hij => (hij (Subsingleton.elim i j)).elim, ?_⟩
+    rw [Fin.sum_univ_one, sum_singleton, Finsupp.single_eq_same, Real.sqrt_sq_eq_abs]
+    norm_num
+  · rintro r ⟨n, S, _, _, _, hD, rfl⟩
+    refine Real.sqrt_le_iff.mpr ⟨by norm_num, ?_⟩
+    refine (test_le_sum_coord_sq (Finsupp.single (0 : Fin 2) (-3 : ℝ)) S hD ?_).trans ?_
+    · intro i
+      rw [sum_fin_two, sum_fin_two]
+      by_cases h0 : 0 ∈ S i <;> norm_num [h0]
+    · norm_num [Fin.sum_univ_two]
 
 -- The sum of all coordinates is a bounded functional on the completion over ℕ:
 -- one interval from zero to the largest supported coordinate captures the entire sum.

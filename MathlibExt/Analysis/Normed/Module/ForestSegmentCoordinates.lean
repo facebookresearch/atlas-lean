@@ -5,6 +5,20 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`openai/math` at revision `3344da59991ed94f9ba711217b29c1d760badfa6`.
+
+* `lean/OAI/Analysis/ForestSpace/Polar.lean`: the closed coordinate-span
+  construction (`coordinateSubspace`).
+
+Licensed under the Apache License, Version 2.0; see `lean/LICENSE` at that revision.
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+The cited file and accompanying notices name no copyright holder or individual authors.
+-/
+
 module
 
 public import MathlibExt.Analysis.Normed.Module.SegmentNorm
