@@ -1,0 +1,29 @@
+# Apsidal advance of a bound Schwarzschild orbit
+
+A bound non-circular timelike orbit with semi-latus rectum $p$ and eccentricity $e$ advances its periapsis per radial period by exactly $\Phi - 2\pi$ with $\Phi = 2\int_0^\pi(1-2\mu(3+e\cos\chi))^{-1/2}d\chi$, $\mu = M/p$; to leading order this is $6\pi M/p$, or $6\pi GM/(c^2a(1-e^2))$ in SI units.
+
+Let an orbit of [the orbit equation](timelike-orbit-equation-in-the-schwarzschild-field.md) with $L\ne0$ oscillate between turning radii $2M<r_-<r_+$. Define $p$ and $e\in(0,1)$ by $2/p = 1/r_-+1/r_+$ and $e = (r_+-r_-)/(r_++r_-)$, put $\mu = M/p$, and let $\Phi$ be the increase of $\varphi$ from one periapsis ($r = r_-$) to the next. Then $2\mu(3+e)<1$ and
+
+$$\Phi = 2\int_0^\pi\frac{d\chi}{\sqrt{1-2\mu(3+e\cos\chi)}} = 2\pi + 6\pi\mu + \frac{3\pi}{2}(18+e^2)\mu^2 + O(\mu^3),$$
+
+the error bounded uniformly for $e\in[0,1)$ as $\mu\to0$. The same leading term arises for $e\to0$ from small radial oscillations about a circular orbit of radius $r>6M$, whose apsidal angle is $2\pi/\sqrt{1-6M/r}$.
+
+**Scope.** $\varphi$ is the Schwarzschild angle, so the advance is relative to directions fixed at infinity. The result is for a test particle in the exact Schwarzschild field: the finite mass of the orbiting body, the oblateness of the central body, frame dragging and other bodies are outside it; at first post-Newtonian order a finite mass ratio replaces $M$ by the total mass.
+
+## Depends on
+
+- [Orbit equation for timelike geodesics in the Schwarzschild exterior](timelike-orbit-equation-in-the-schwarzschild-field.md)
+
+## Proof depends on
+
+- [Orbit equation for timelike geodesics in the Schwarzschild exterior](timelike-orbit-equation-in-the-schwarzschild-field.md)
+
+## Expansion
+
+The first-order equation has a cubic right side $2M(u-u_1)(u_2-u)(u_3-u)$ with $u_1 = 1/r_+$, $u_2 = 1/r_-$, and the sum of roots $1/(2M)$, so $u_3 = 1/(2M)-2/p$, and $u_3>u_2$ gives $2\mu(3+e)<1$. Substituting $u = (1+e\cos\chi)/p$ turns $du/\sqrt{(u-u_1)(u_2-u)}$ into $d\chi$ and $2M(u_3-u)$ into $1-2\mu(3+e\cos\chi)$, which gives the exact integral. Expanding $(1-x)^{-1/2} = 1+x/2+3x^2/8+O(x^3)$ and averaging over $\chi$ gives the series. The circular limit uses the radial and angular frequencies of nearby orbits, $\omega_r^2 = \omega_\varphi^2(1-6M/r)$.
+
+## Sources
+
+- A. Einstein, Erklärung der Perihelbewegung des Merkur aus der allgemeinen Relativitätstheorie, *Sitzungsberichte der Königlich Preußischen Akademie der Wissenschaften* (Berlin), 1915, 831–839.
+- A. Einstein, Die Grundlage der allgemeinen Relativitätstheorie, *Annalen der Physik* 354 (1916) 769–822, [doi:10.1002/andp.19163540702](https://doi.org/10.1002/andp.19163540702).
+- S. M. Carroll, Lecture Notes on General Relativity (1997), [arXiv:gr-qc/9712019v1](https://arxiv.org/abs/gr-qc/9712019v1), chapter on the Schwarzschild solution.
