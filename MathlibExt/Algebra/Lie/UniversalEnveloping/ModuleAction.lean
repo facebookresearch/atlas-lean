@@ -120,7 +120,16 @@ theorem universalEnvelopingAction_map (f : M →ₗ⁅R,L⁆ N)
     · intro a b ha hb m
       rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ha, hb]
     · intro a b ha hb m
-      rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, f.map_add, ha, hb]
+      rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply]
+      have hadd :
+          f (LieModule.universalEnvelopingAction R L M a m +
+            LieModule.universalEnvelopingAction R L M b m) =
+          f (LieModule.universalEnvelopingAction R L M a m) +
+            f (LieModule.universalEnvelopingAction R L M b m) := by
+        simpa only [LieModuleHom.coe_toLinearMap] using
+          f.toLinearMap.map_add (LieModule.universalEnvelopingAction R L M a m)
+            (LieModule.universalEnvelopingAction R L M b m)
+      exact hadd.trans (congrArg₂ (· + ·) (ha m) (hb m))
   exact h a m
 
 /-- Regard an equivariant R-linear map as linear over the extended enveloping action. -/
