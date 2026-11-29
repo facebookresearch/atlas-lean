@@ -9,6 +9,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RepresentationTheory.Intertwining
+public import MathlibExt.LinearAlgebra.DecreasingFiltration
 public import MathlibExt.NumberTheory.Padics.HodgeTate.Representation
 public import MathlibExt.NumberTheory.Padics.PotentiallySemistable
 
@@ -29,10 +30,12 @@ we show:
   `σ(t) = χ(σ) t` for the `p`-adic cyclotomic character `χ`
   (`PadicComplexInt.galoisBDeRhamPlus_logTeichmuller_epsilon`);
 * for `K` finite over `ℚ_p` inside `ℚ̄_p`, `B_dR^{G_K} = K`
-  (`PadicComplexInt.deRhamFixedSubalgebraEquiv`);
+  (`PadicComplexInt.deRhamFixedSubalgebraEquiv`), and `B_dR^H` is a field for every subgroup `H`
+  of `G` (`PadicComplexInt.isField_fixedSubalgebra_galoisBDeRham`);
 * the **filtration** `Fil^i B_dR = t^i B_dR^+`, `i ∈ ℤ` (`PadicComplexInt.filBDeRham`), is
   decreasing, multiplicative, exhaustive and separated, with `Fil^0 B_dR = B_dR^+`, and it is
-  stable under `G` and under multiplication by `B_dR^{G_K} = K`;
+  stable under `G` and under multiplication by `B_dR^{G_K} = K`; as `ℚ_p`-subspaces, its steps
+  form the filtered `ℚ_p`-vector space `PadicComplexInt.bDeRhamFiltration`;
 * `gr^i B_dR = Fil^i B_dR / Fil^{i+1} B_dR ≅ ℂ_p(i)` as representations of `G`, through
   `x ↦ θ(t^{-i} x)` (`PadicComplexInt.grBDeRhamEquiv`);
 * for a `ℚ_p`-vector space `V`, the map `Fil^i B_dR ⊗_{ℚ_p} V → B_dR ⊗_{ℚ_p} V` is injective, with
@@ -219,6 +222,13 @@ theorem coe_deRhamFixedSubalgebraEquiv (K : IntermediateField ℚ_[p] (PadicAlgC
     (deRhamFixedSubalgebraEquiv p K y : 𝔹) = algebraMap 𝔹⁺ 𝔹 (padicAlgClToBDeRhamPlus p y) :=
   rfl
 
+/-- **`B_dR^H` is a field**, for every subgroup `H` of `Gal(ℚ̄_p/ℚ_p)`: it is the ring of
+invariants of the regular ring `B_dR` (`PadicComplexInt.isRegularPeriodRing_galoisBDeRhamHom`,
+`Representation.IsRegularPeriodRing.isField`). -/
+theorem isField_fixedSubalgebra_galoisBDeRham (H : Subgroup Gal(PadicAlgCl p/ℚ_[p])) :
+    IsField (Representation.fixedSubalgebra 𝔹 (galoisBDeRham p) H) :=
+  (isRegularPeriodRing_galoisBDeRhamHom p H).isField
+
 /-! ### The filtration of `B_dR` -/
 
 /-- **The filtration of `B_dR`** (Fontaine, *Le corps des périodes p-adiques*, Astérisque 223,
@@ -306,6 +316,29 @@ theorem iInf_filBDeRham : ⨅ i, filBDeRham p i = ⊥ := by
   obtain ⟨u, n, rfl⟩ := exists_eq_units_mul_zpow p hx0
   have := (units_mul_zpow_mem_filBDeRham_iff p u).1 ((Submodule.mem_iInf _).1 hx (n + 1))
   omega
+
+/-- **`B_dR` as a filtered `ℚ_p`-vector space** (Fontaine, *Le corps des périodes p-adiques*,
+Astérisque 223, Exposé II, §1.5.5 p. 73): the steps `Fil^i B_dR = tⁱ B_dR^+`
+(`PadicComplexInt.filBDeRham`), as `ℚ_[p]`-subspaces of `B_dR`, form a decreasing, separated and
+exhaustive filtration of `B_dR`. -/
+def bDeRhamFiltration : DecreasingFiltration ℚ_[p] 𝔹 where
+  Fil i := (filBDeRham p i).restrictScalars ℚ_[p]
+  antitone _ _ h _ hx := filBDeRham_antitone p h hx
+  iInf_eq_bot := eq_bot_iff.2 fun x hx => by
+    have h : x ∈ ⨅ i, filBDeRham p i :=
+      (Submodule.mem_iInf (filBDeRham p)).2 fun i => (Submodule.mem_iInf _).1 hx i
+    rw [iInf_filBDeRham, Submodule.mem_bot] at h
+    exact (Submodule.mem_bot _).2 h
+  iSup_eq_top := eq_top_iff.2 fun x _ => by
+    obtain ⟨i, hi⟩ := exists_mem_filBDeRham p x
+    exact Submodule.mem_iSup_of_mem (R := ℚ_[p]) i hi
+
+/-- The step `Fil^i B_dR` of `PadicComplexInt.bDeRhamFiltration` is `filBDeRham p i` viewed as a
+`ℚ_[p]`-subspace. -/
+@[simp]
+theorem bDeRhamFiltration_fil (i : ℤ) :
+    (bDeRhamFiltration p).Fil i = (filBDeRham p i).restrictScalars ℚ_[p] :=
+  rfl
 
 /-- **The filtration is stable under `Gal(ℚ̄_p/ℚ_p)`**: `σ(Fil^i B_dR) ⊆ Fil^i B_dR`, since
 `σ(y tⁱ) = χ(σ)ⁱ σ(y) tⁱ`. -/
@@ -463,18 +496,6 @@ theorem grBDeRhamEquiv_mk (i : ℤ) (x : (filBDeRham p i).restrictScalars ℚ_[p
 theorem restrictScalars_filBDeRham_le {i j : ℤ} (h : i ≤ j) :
     (filBDeRham p j).restrictScalars ℚ_[p] ≤ (filBDeRham p i).restrictScalars ℚ_[p] :=
   fun _ hx => filBDeRham_antitone p h hx
-
-/-- `Fil^i B_dR` is decreasing in `i`, as `ℚ_[p]`-subspaces of `B_dR`. -/
-theorem restrictScalars_filBDeRham_antitone :
-    Antitone fun i => (filBDeRham p i).restrictScalars ℚ_[p] :=
-  fun _ _ h => restrictScalars_filBDeRham_le p h
-
-/-- **`Fil^i B_dR` is separated**, in the form used by `Representation.periodsFiltration`: an
-element of every `Fil^i B_dR` is `0`. -/
-theorem eq_zero_of_forall_mem_filBDeRham (x : 𝔹)
-    (hx : ∀ i, x ∈ (filBDeRham p i).restrictScalars ℚ_[p]) : x = 0 := by
-  have h : x ∈ ⨅ i, filBDeRham p i := (Submodule.mem_iInf _).2 hx
-  rwa [iInf_filBDeRham, Submodule.mem_bot] at h
 
 /-- **`Fil^i B_dR` is stable under multiplication by `B_dR^{G_K} = K`** for `K` finite over `ℚ_p`
 inside `ℚ̄_p`, since `K ⊆ B_dR^+`. -/
