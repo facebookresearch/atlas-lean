@@ -1,6 +1,6 @@
 # Lensing by a singular isothermal sphere
 
-A singular isothermal sphere of velocity dispersion $\sigma$ deflects every ray by the same angle $\theta_E = 4\pi(\sigma/c)^2 D_{ds}/D_s$; a source within $\theta_E$ of the lens has two images separated by exactly $2\theta_E$, a source farther out has one.
+A singular isothermal sphere of velocity dispersion $\sigma$ deflects every ray by the same angle $4\pi(\sigma/c)^2$, so that, with the reduced deflection $\theta_E = 4\pi(\sigma/c)^2 D_{ds}/D_s$, a source within $\theta_E$ of the lens has two images separated by exactly $2\theta_E$, a source farther out has one.
 
 Let $\sigma, c, G > 0$ and $0 < D_d < D_s$, $D_{ds} > 0$ (angular-diameter distances), and let the lens be the singular isothermal sphere $\rho(r) = \sigma^2/(2\pi G r^2)$, the inverse-square density with flat circular velocity $\sqrt 2\,\sigma$. Its surface density, projected along the line of sight, is $\Sigma(\xi) = \sigma^2/(2G\xi)$ at projected radius $\xi > 0$, and the projected mass inside $\xi$ is $\pi\sigma^2\xi/G$. In the thin-lens approximation, with the deflection of an axially symmetric lens $4G M_{\mathrm{proj}}(<\xi)/(c^2\xi)$ at $\xi = D_d|\theta|$, the lens map on $\mathbb R^2 \setminus \{0\}$ is
 

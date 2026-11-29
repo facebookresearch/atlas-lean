@@ -13,11 +13,12 @@ $$
 1. $3\displaystyle\int_V P\,dV = -E_{\mathrm{gr}}$, and $E_{\mathrm{gr}} < 0$.
 2. If moreover the specific internal energy is $u = P/((\gamma - 1)\rho)$ with a constant $\gamma > 1$, so that $E_{\mathrm{int}} = \int_V \rho u\,dV$, then
 
-$$
-E_{\mathrm{int}} = -\frac{E_{\mathrm{gr}}}{3(\gamma - 1)}, \qquad E_{\mathrm{int}} + E_{\mathrm{gr}} = \frac{3\gamma - 4}{3(\gamma - 1)}\,E_{\mathrm{gr}};
-$$
+    $$
+    E_{\mathrm{int}} = -\frac{E_{\mathrm{gr}}}{3(\gamma - 1)}, \qquad E_{\mathrm{int}} + E_{\mathrm{gr}} = \frac{3\gamma - 4}{3(\gamma - 1)}\,E_{\mathrm{gr}};
+    $$
 
-the total energy is negative if and only if $\gamma > 4/3$, and zero for $\gamma = 4/3$.
+    the total energy is negative if and only if $\gamma > 4/3$, and zero for $\gamma = 4/3$.
+
 3. For a monatomic ideal gas ($\gamma = 5/3$), $E_{\mathrm{int}} = -E_{\mathrm{gr}}/2$ and the total energy is $E_{\mathrm{gr}}/2$.
 
 For a monatomic ideal-gas star that contracts quasi-statically, part 3 means that half the gravitational energy released is radiated and half raises the internal energy, so the star heats up as it contracts. Part 2 is the reason $\gamma = 4/3$ (radiation-dominated or ultra-relativistic matter) marks marginal binding.
@@ -36,5 +37,5 @@ Multiply hydrostatic equilibrium by $4\pi r^3$ and integrate over $[0, R]$. Inte
 
 ## Sources
 
-- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), Section 2.3, Eqs. (2.23)–(2.27).
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), Section 2.3: Eqs. (2.23)–(2.24) (part 1), Eqs. (2.30)–(2.34) (part 2, the general form with $u = \varphi P/\rho$, so $\varphi = 1/(\gamma - 1)$ and the bound condition $\varphi < 3$ is $\gamma > 4/3$) and Eqs. (2.25)–(2.27) (part 3, the ideal gas).
 - Queen's University Belfast, PHY412 *Stellar Structure and Evolution*, [lecture list](https://star.pst.qub.ac.uk/~sjs/teaching/stellarevol/index.html), Lecture 3: the virial theorem.

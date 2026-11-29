@@ -1,6 +1,6 @@
 # Temperature of a gray atmosphere in the Eddington approximation
 
-In a plane-parallel gray atmosphere in radiative equilibrium, the Eddington closure and the no-incoming-radiation boundary condition give $T^4 = \tfrac34 T_{\mathrm{eff}}^4(\tau + \tfrac23)$, so the temperature equals the effective temperature at optical depth $2/3$.
+In a plane-parallel gray atmosphere in local thermodynamic and radiative equilibrium, the Eddington closure and the two-stream surface condition $J(0)=2H(0)$ give $T^4 = \tfrac34 T_{\mathrm{eff}}^4(\tau + \tfrac23)$, so the temperature equals the effective temperature at optical depth $2/3$.
 
 Let $\tau \ge 0$ be the gray optical depth measured inward from the surface, and let $J, H, K : [0, \infty) \to \mathbb R$ (the mean intensity and its first and second angular moments) be continuously differentiable and $S : [0, \infty) \to \mathbb R$ (the source function) continuous. Suppose they satisfy the moment equations of the gray transfer equation $\mu\, dI/d\tau = I - S$,
 
@@ -30,4 +30,4 @@ Radiative equilibrium makes $dH/d\tau = 0$. Then $dK/d\tau = H_0$ gives $K = H_0
 
 ## Sources
 
-- R. H. D. Townsend, *Astronomy 310: Stellar Astrophysics*, lecture notes, University of Wisconsin–Madison, Fall 2008, [notes 13, “The gray and Eddington approximations”](http://user.astro.wisc.edu/~townsend/resource/teaching/astro-310-F08/13-gray-eddington.pdf), sections on radiative equilibrium and the Eddington approximation.
+- S. Srinivasan, *Stellar Atmospheres*, lecture notes, Instituto de Radioastronomía y Astrofísica, Universidad Nacional Autónoma de México, 2020, [Lecture 05](https://www.irya.unam.mx/gente/s.srinivasan/Teaching/Stellar_Atmospheres2020/Lecture05.pdf), slides “Grey atmospheres” (frequency-independent opacity, the moment equations, and radiative equilibrium giving $S = B = J$ with constant $H$) and “The Eddington approximation(s)” (the closure $J = 3K$, the surface approximation $J(0) = 2H(0)$ from the two-stream field, $J = 3H\tau + 2H$, $F = 4\pi H = \sigma T_{\mathrm{eff}}^4$, and $T(\tfrac23) = T_{\mathrm{eff}}$, $T(0) = 0.841\, T_{\mathrm{eff}}$).

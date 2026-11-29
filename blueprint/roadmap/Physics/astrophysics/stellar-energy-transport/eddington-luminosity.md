@@ -1,6 +1,6 @@
 # Eddington luminosity
 
-Where energy is carried by radiation in a star in hydrostatic equilibrium, the local luminosity must stay below $4\pi cGm/\kappa$; at or above it the radiation force alone would exceed gravity and the gas pressure could not decrease outward.
+In a radiative layer of a star in hydrostatic equilibrium, gas pressure decreases outward exactly when the local luminosity is below $4\pi cGm/\kappa$. At that luminosity the radiation force balances gravity; above it the radiation force exceeds gravity.
 
 Let a spherical star satisfy hydrostatic equilibrium $dP/dr = -Gm\rho/r^2$ with total pressure $P = P_{\mathrm{gas}} + P_{\mathrm{rad}}$, $P_{\mathrm{rad}} = aT^4/3$. At a radius $r > 0$ with $\rho(r) > 0$ and $m(r) > 0$, let energy be carried by radiative diffusion with Rosseland mean opacity $\kappa(r) > 0$, so that
 
@@ -16,7 +16,7 @@ $$
 \frac{dP_{\mathrm{gas}}}{dr} < 0 \quad\Longleftrightarrow\quad l(r) < l_{\mathrm{Edd}}(r) := \frac{4\pi cGm(r)}{\kappa(r)}.
 $$
 
-Hence if the gas pressure decreases outward throughout a radiative region, the luminosity is below the local Eddington value there; if $l \ge l_{\mathrm{Edd}}$ at some radius, either the gas pressure has a local inversion or the energy is not carried by radiation alone. For electron-scattering opacity $\kappa = 0.2(1 + X)\ \mathrm{cm^2\,g^{-1}}$ with hydrogen mass fraction $X = 0.7$, the surface value is about $3.8 \times 10^4\,(M/M_\odot)\,L_\odot$.
+Hence if the gas pressure decreases outward throughout a radiative region, the luminosity is below the local Eddington value there. Under the stated diffusion model the gas-pressure gradient vanishes at equality and is positive only for $l>l_{\mathrm{Edd}}$. For electron-scattering opacity $\kappa = 0.2(1 + X)\ \mathrm{cm^2\,g^{-1}}$ with hydrogen mass fraction $X = 0.7$, the surface value is about $3.8 \times 10^4\,(M/M_\odot)\,L_\odot$.
 
 ## Depends on
 
