@@ -43,7 +43,7 @@ The *Checked against* column names, for title and venue (or date, for a newspape
 | Checked against the edition list, a publisher record, a scan or a catalogue | 245 |
 | of which against the edition list (writings to 1921) | 160 |
 | of which identify Einstein as an author and match volume, first page or column, and year in the DOI record | 111 |
-| of which checked against a scan | 40 |
+| of which checked against a scan | 41 |
 | of which against a catalogue | 12 |
 | Agreeing only with the second list | 27 |
 | Resting on the roster or the second list alone | 87 |
@@ -81,7 +81,7 @@ Every row of the roster is a record here. Five records come from the second list
 
 - Schilpp numbers 183, 282 appear in no record of the roster, and `Schilpp 278` is given to two records (the 1937 paper on gravitational waves and the 1938 book *The Evolution of Physics*); the printed bibliography was not available to resolve this.
 - Schilpp numbers for items of 1950–1955 come from the roster and are unverified.
-- For the 23 reviews in the *Beiblätter*, the roster gives numbers that are not Beiblätter pages; the pages here are the edition list's, confirmed in the scans for 13 of them.
+- For the 23 reviews in the *Beiblätter*, the roster gives numbers that are not Beiblätter pages; the pages here are the edition list's, confirmed in the scans for 14 of them.
 - The roster gives Collected Papers numbers of a correction or addendum for some papers (for example `CP 6, 23` for `Schilpp 80`); those numbers now belong to the separate records.
 - `Schilpp 88`: the edition list dates the Amsterdam Proceedings paper 1915, the KNAW catalogue 1916 (volume 18, parts 4–5); the year follows the edition list.
 - The edition list prints the volume of the 1915 *Verhandlungen* corrections as 7; the volume is 17, as for the paper they correct.
