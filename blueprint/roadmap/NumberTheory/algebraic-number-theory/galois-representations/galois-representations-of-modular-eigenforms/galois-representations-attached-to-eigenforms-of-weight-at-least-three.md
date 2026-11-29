@@ -68,7 +68,9 @@ This node is still to be broken down. A good expansion states and links:
   $X^2 - \theta(T_p) X + p\theta(S_p)$, $\theta(S_p) = p^{k-2}\varepsilon(p)$), Remarks 12.5.1, 12.5.3, 12.5.4 and 12.5.8.
 - P. Deligne, "Formes modulaires et représentations $\ell$-adiques", Séminaire Bourbaki, exp. 355 (1969),
   Lecture Notes in Math. 179, Springer (1971), 139–172, <http://www.numdam.org/item?id=SB_1968-1969__11__139_0>:
-  N° 3, pp. 148–159, for the construction and its Hecke action (located by review; not read here); Théorème 4.1
+  §3, pp. 148–159 (pages of the original, as located by review; read in the English translation by G. Marazza,
+  <https://esaga.uni-due.de/f/giulio.marazza/Formes_modulaires_et_representations_l-adiques_ENG.pdf>, §3, "Hecke
+  Operators and the Fundamental ℓ-adic Representation"), for the construction and its Hecke action; Théorème 4.1
   (Igusa), Proposition 4.8 and Théorème 4.9 (Formule de congruence), pp. 160–167.
 - H. Darmon, F. Diamond and R. Taylor, "Fermat's Last Theorem", page numbers of the authors' text at
   <https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf>: §3.1, p. 87 ("The construction of
