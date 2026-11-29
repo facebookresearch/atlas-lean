@@ -70,6 +70,15 @@ example : siblingPatternProb quarter twoThirds (false, false) = 1 / 4 ∧
     siblingPatternProb quarter twoThirds (true, true) = 1 / 6 := by
   norm_num [siblingPatternProb, quarter, twoThirds]
 
+-- If the second child is never observed, normalization includes the two zero cells; the
+-- remaining first-only and neither probabilities exhaust the mass, for every first marginal.
+example (q : unitInterval) :
+    siblingPatternProb q 0 (true, false) + siblingPatternProb q 0 (false, false) = 1 := by
+  have h := sum_siblingPatternProb q 0
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool] at h
+  have hz (b : Bool) : siblingPatternProb q 0 (b, true) = 0 := by simp [siblingPatternProb]
+  simpa only [hz, zero_add] using h
+
 -- If a call is never observed in the first child and always in the second, all mass is second-only.
 example (b : Bool × Bool) : siblingPatternProb 0 1 b = if b = (false, true) then 1 else 0 := by
   obtain ⟨b, c⟩ := b
@@ -82,8 +91,8 @@ example :
     let Y := fun (_ : Fin 1) (_ : Unit) => false
     HasLaw (fun ω b => #{i | (X i ω, Y i ω) = b})
       (multinomial 1 (siblingPatternProb 1 0)
-        (fun b => (siblingProduct_atom 1 0 b) ▸ measureReal_nonneg)
-        (by simp_rw [← siblingProduct_atom]; simp)).toMeasure (Measure.dirac ()) := by
+        (siblingPatternProb_nonneg 1 0) (sum_siblingPatternProb 1 0)).toMeasure
+          (Measure.dirac ()) := by
   dsimp only
   apply hasLaw_siblingCounts
   · exact fun _ => measurable_const

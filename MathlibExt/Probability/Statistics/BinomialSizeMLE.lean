@@ -32,7 +32,7 @@ private theorem binomial_mass_pos {q : unitInterval} {z n : ℕ}
 
 /-- For `0 < q < 1` and `z ≤ n`, the likelihood of `z` successes at size `n + 1` divided by
 its likelihood at size `n` is `(n + 1)(1 - q)/(n + 1 - z)`. The size-`n` mass is positive. -/
-theorem binomial_size_likelihoodRatio {q : unitInterval} {z n : ℕ}
+theorem binomial_size_likelihood_ratio {q : unitInterval} {z n : ℕ}
     (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < 1) (hzn : z ≤ n) :
     (binomial (n + 1) q).real {z} / (binomial n q).real {z} =
       (n + 1) * (1 - (q : ℝ)) / (n + 1 - z) := by
@@ -52,7 +52,7 @@ private theorem binomial_step {q : unitInterval} {z n : ℕ}
   have hpos := binomial_mass_pos hq hq' hzn
   have hnz : (z : ℝ) ≤ n := by exact_mod_cast hzn
   have hd : 0 < (n : ℝ) + 1 - z := by linarith
-  rw [← one_le_div hpos, ← div_le_one hpos, binomial_size_likelihoodRatio hq hq' hzn,
+  rw [← one_le_div hpos, ← div_le_one hpos, binomial_size_likelihood_ratio hq hq' hzn,
     one_le_div hd, div_le_one hd, le_div_iff₀ hq, div_le_iff₀ hq]
   constructor <;> constructor <;> intro h <;> linarith
 
