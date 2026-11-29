@@ -46,17 +46,23 @@ open ArithmeticFunction Complex
 
 namespace QuadraticZetaQuotient
 
-/-- The Kronecker symbol `n ↦ (D/n)` as an arithmetic function, with value `0` at `0`. -/
-noncomputable def kroneckerArith (D : ℤ) : ArithmeticFunction ℤ :=
+-- The Kronecker symbol `n ↦ (D/n)` as an arithmetic function, with value `0` at `0`. Neither main
+-- nor Mathlib packages it as an `ArithmeticFunction`.
+private noncomputable def kroneckerArith (D : ℤ) : ArithmeticFunction ℤ :=
   ⟨fun n => if n = 0 then 0 else kroneckerSym D n, by simp⟩
 
-/-- The absolute value `|μ|` of the Möbius function, as an arithmetic function. -/
-noncomputable def absMoebius : ArithmeticFunction ℤ :=
+-- The absolute value `|μ|` of the Möbius function, as an arithmetic function. Mathlib has the
+-- values (`ArithmeticFunction.abs_moebius`) but no arithmetic function for `|μ|`.
+private noncomputable def absMoebius : ArithmeticFunction ℤ :=
   ⟨fun n => |moebius n|, by simp⟩
 
-/-- `ν_D = |μ| ⋆ χ_D`, the coefficients of `ζ_K(s)/ζ(2s)` for the quadratic field of discriminant
-`D`. -/
-noncomputable def nu (D : ℤ) : ArithmeticFunction ℤ := absMoebius * kroneckerArith D
+-- `ν_D = |μ| ⋆ χ_D`, the coefficients of `ζ_K(s)/ζ(2s)` for the quadratic field of discriminant
+-- `D`; it appears in the statement of `MetaMathlibExt.quadraticZetaQuotient_coefficients`.
+noncomputable def nu (D : ℤ) : ArithmeticFunction ℤ :=
+  HMul.hMul (α := ArithmeticFunction ℤ) (β := ArithmeticFunction ℤ)
+    ⟨fun n => |moebius n|, by simp⟩ ⟨fun n => if n = 0 then 0 else kroneckerSym D n, by simp⟩
+
+private theorem nu_eq (D : ℤ) : nu D = absMoebius * kroneckerArith D := rfl
 
 -- A fundamental discriminant is not `-1`.
 private theorem ne_neg_one_of_isFundamental {D : ℤ} (hD : IsFundamentalDiscriminant D) :
@@ -84,7 +90,7 @@ private theorem isMultiplicative_absMoebius : absMoebius.IsMultiplicative := by
 
 -- `ν_D` is multiplicative.
 private theorem isMultiplicative_nu {D : ℤ} (hD : D ≠ -1) : (nu D).IsMultiplicative :=
-  isMultiplicative_absMoebius.mul (isMultiplicative_kroneckerArith hD)
+  nu_eq D ▸ isMultiplicative_absMoebius.mul (isMultiplicative_kroneckerArith hD)
 
 private theorem kroneckerSym_pow {D : ℤ} (hD : D ≠ -1) (p k : ℕ) :
     kroneckerSym D (p ^ k) = kroneckerSym D p ^ k := by
@@ -106,7 +112,7 @@ private theorem absMoebius_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
 -- `ν_D(p^k) = χ_D(p)^k + χ_D(p)^{k-1}` for `k ≥ 1`.
 private theorem nu_prime_pow {D : ℤ} (hD : D ≠ -1) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1 ≤ k) :
     nu D (p ^ k) = kroneckerSym D p ^ (k - 1) * (1 + kroneckerSym D p) := by
-  rw [nu, ArithmeticFunction.mul_apply,
+  rw [nu_eq, ArithmeticFunction.mul_apply,
     Nat.sum_divisorsAntidiagonal (fun a b => absMoebius a * kroneckerArith D b),
     Nat.sum_divisors_prime_pow hp]
   have hterm : ∀ i ∈ Finset.range (k + 1), absMoebius (p ^ i) * kroneckerArith D (p ^ k / p ^ i) =
@@ -200,7 +206,7 @@ private noncomputable def kroneckerArithC (D : ℤ) : ArithmeticFunction ℂ :=
 private theorem nuC_eq_mul (D : ℤ) : nuC D = absMoebiusC * kroneckerArithC D := by
   ext n
   rw [ArithmeticFunction.mul_apply]
-  simp [nuC, absMoebiusC, kroneckerArithC, nu, ArithmeticFunction.mul_apply]
+  simp [nuC, absMoebiusC, kroneckerArithC, nu_eq, ArithmeticFunction.mul_apply]
 
 private theorem lseriesSummable_nu {D : ℤ} (hD : D ≠ -1) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun n => (nu D n : ℂ)) s := by
@@ -276,8 +282,9 @@ $$\sum_{n \ge 1} \nu_D(n)\, n^{-s} = \prod_p \frac{1 + p^{-s}}{1 - \chi_D(p)\, p
 
 Here `χ_D` is main's Kronecker symbol `MetaMathlibExt.kroneckerSym D` (which
 `MetaMathlibExt.quadraticDirichletCharacter` identifies with the quadratic Dirichlet character of
-`D` on the natural numbers), `ν_D` is `MetaMathlibExt.QuadraticZetaQuotient.nu D`, and the product
-runs over `Nat.Primes`. With the factorization `ζ_K(s) = ζ(s) L(s, χ_D)`, the Euler product is
+`D` on the natural numbers), `ν_D` is `MetaMathlibExt.QuadraticZetaQuotient.nu D`, the
+convolution of `n ↦ |μ(n)|` with `n ↦ χ_D(n)` (`0` at `0`), and the product runs over
+`Nat.Primes`. With the factorization `ζ_K(s) = ζ(s) L(s, χ_D)`, the Euler product is
 `ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2)), so `ν_D(n)` is the `n`-th coefficient of `ζ_K(s)/ζ(2s)`; that
 identification is not part of this statement.
 
