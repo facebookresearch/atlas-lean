@@ -31,11 +31,9 @@ This file proves, with no hypothesis beyond the stated inequalities:
   for `s > 1`, `m > 0` (Fourier inversion of `1_{u>0} u^{s−1} e^{−yu}`, Mathlib's
   `Integrable.fourierInv_fourier_eq` at the continuity point `u = m`);
 * `integral_vInt_line`: the **full-line integral is the series**, `(2π)⁻¹ ∫_ℝ v_s = S(s, m)` for
-`s > 1`
-  (expand `e^{A/τ}`, dominated convergence, Hankel termwise);
-* `norm_sSer_sub_iArc_le`: **tails** `‖S(s, m) − I_y(s)‖ ≤ e^{A/(2y)+my} y^{1−s}/(π(s−1))` (`s > 1`,
-`A ≥ 0`),
-  from `Re(A/τ) = Ay/(y²+θ²) ≤ A/(2y)` off the arc;
+  `s > 1`, `m > 0` (expand `e^{A/τ}`, dominated convergence, Hankel termwise);
+* `norm_sSer_sub_iArc_le`: **tails** `‖S(s, m) − I_y(s)‖ ≤ e^{A/(2y)+my} y^{1−s}/(π(s−1))`
+  (`s > 1`, `A ≥ 0`, `m > 0`), from `Re(A/τ) = Ay/(y²+θ²) ≤ A/(2y)` off the arc;
 * `iArc_rec`: the **finite-arc recurrence** `m I_y(s) = s I_y(s+1) + A I_y(s+2) + B_y(s)` for every
 real `s`
   (FTC on `[−y, y]`), `‖B_y(s)‖ ≤ (√2 y)^{−s} e^{A/(2y)+my}/π` (`norm_bArc_le`); the series obeys
@@ -313,7 +311,7 @@ private theorem integral_line_cpow_exp {s y m : ℝ} (hs : 1 < s) (hy : 0 < y) (
       push_cast
       linear_combination ((m : ℂ) ^ ((s : ℂ) - 1) * ((Real.Gamma s : ℂ))⁻¹) * he
 
-/-! ### The full-line integral is the series `S(s, m) = m^{s−1} bT(s, Am)` for `s > 1` -/
+/-! ### The full-line integral is the series `S(s, m) = m^{s−1} bT(s, Am)` for `s > 1`, `m > 0` -/
 
 /-- The major-arc integrand `τ^{−s} e^{A/τ + mτ}`, `τ = y + iθ`. -/
 def vInt (A m y s θ : ℝ) : ℂ := tauL y θ ^ (-(s : ℂ)) * cexp (A / tauL y θ + m * tauL y θ)
@@ -358,7 +356,7 @@ theorem integrable_vInt (A m : ℝ) {y s : ℝ} (hy : 0 < y) (hs : 1 < s) : Inte
       s).aestronglyMeasurable
     (Eventually.of_forall fun θ => norm_vInt_le A m hy s θ)
 
-/- **The full-line integral is the series** for `s > 1`:
+/- **The full-line integral is the series** for `s > 1`, `m > 0`:
 `(2π)⁻¹ ∫_ℝ τ^{−s} e^{A/τ + mτ} dθ = m^{s−1} bT(s, Am)` (expand `e^{A/τ}`, Hankel termwise). -/
 private theorem integral_vInt_line (A : ℝ) {m y s : ℝ} (hs : 1 < s) (hy : 0 < y) (hm : 0 < m) :
     (2 * Real.pi : ℂ)⁻¹ * ∫ θ, vInt A m y s θ = (sSer A m s : ℂ) := by
@@ -463,7 +461,8 @@ private theorem norm_integral_Ioi_le {f : ℝ → ℂ} {y s E : ℝ} (hy : 0 < y
         rw [show -s + 1 = 1 - s by ring, show (1 : ℝ) - s = -(s - 1) by ring, div_neg, neg_div,
             neg_neg]
 
-/- **Tails**: `‖S(s, m) − I_y(s)‖ ≤ e^{A/(2y) + my} y^{1−s} / (π (s−1))` for `s > 1`, `A ≥ 0`. -/
+/- **Tails**: `‖S(s, m) − I_y(s)‖ ≤ e^{A/(2y) + my} y^{1−s} / (π (s−1))` for `s > 1`, `A ≥ 0`,
+`m > 0`. -/
 private theorem norm_sSer_sub_iArc_le {A m y s : ℝ} (hA : 0 ≤ A) (hs : 1 < s) (hy : 0 < y)
     (hm : 0 < m) :
     ‖(sSer A m s : ℂ) - iArc A m y s‖ ≤
