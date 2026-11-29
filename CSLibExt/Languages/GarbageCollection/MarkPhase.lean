@@ -218,9 +218,8 @@ private theorem exists_work_nil [DecidableRel H.graph.Adj]
  worklist, mark and schedule all previously unmarked successors: at the front for a stack
  (`stack = true`), at the back for a queue (`stack = false`). Within `H.cells.card` steps the
  worklist is empty and a cell is marked if and only if a directed walk from some root reaches
- it, including a walk of length zero. If there are no roots (in particular if there are no
- allocated cells), no steps are needed and no cells are marked. See Wilson, *Uniprocessor
- Garbage Collection Techniques*, extended version, §§1 and 2.2. -/
+ it, including a walk of length zero. See Wilson, *Uniprocessor Garbage Collection Techniques*,
+ extended version, §§1 and 2.2. -/
 theorem mark_phase_correct [DecidablePred (· ∈ H.roots)] [DecidableRel H.graph.Adj]
     (order : List Cell) (hOrder : ∀ v, v ∈ order) (hNodup : order.Nodup) (stack : Bool) :
     ∃ k ≤ H.cells.card,
