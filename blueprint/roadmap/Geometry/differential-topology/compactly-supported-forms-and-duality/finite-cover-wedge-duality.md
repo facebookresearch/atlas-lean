@@ -19,10 +19,11 @@ On an oriented manifold, one compactly supported factor suffices to integrate a 
 ## Proof depends on
 
 - [Existence of subordinate smooth partitions of unity](../partition-of-unity-existence.md)
+- [The five lemma for exact rows of groups](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md), applied to the underlying additive groups of the two cohomology sequences.
 
 ## Sources
 
-- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07, §6.5, Prop. 6.50, Th. 6.51 and consequences 6.52–6.55, pp. 265–268. The finite-cover statement here uses smooth Euclidean intersections, rather than passing from a homeomorphism to a smooth computation.
+- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07, pp. 236–237 (Euclidean ordinary cohomology and Th. 6.19 on ordinary Mayer–Vietoris), p. 258 (Cor. 6.41 on compactly supported exact top forms), and §6.5, Prop. 6.50, Th. 6.51 and consequences 6.52–6.55, pp. 265–268. The finite-cover statement here uses smooth Euclidean intersections, rather than passing from a homeomorphism to a smooth computation.
 - Frédéric Paulin, [*Variétés différentielles et formes différentielles*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/polyPaulin2018.pdf), Paris-Saclay, 2018–19, §4.5, Th. 4.51 and Prop. 4.55, pp. 124–126.
 - Lorenzo Sadun, [*Notes on Differential Forms*](https://arxiv.org/pdf/1604.07862v1), ch. 6, §§2–3, pp. 52–55: comparison of bumps along overlapping charts in the compact case and a sketch of the duality argument. In the top-degree argument above compactness is needed only for the support being split.
 - Tau Ceti Project, [differential geometry roadmap](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md), §§7.3–7.4 and 9.1–9.3, especially the coordinate-ball and orientation-cover arguments of §9.2.
