@@ -121,4 +121,37 @@ private abbrev mixedRelation (t : (i : Bool) → valueType i) : Prop :=
 example : gacClosure mixedRelation mixedDomains false = ({7} : Finset Nat) ∧
     gacClosure mixedRelation mixedDomains true = ({false} : Finset Bool) := by decide
 
+-- Use the headline, not the component lemmas, on the same heterogeneous closure we computed.
+example : IsGreatest {E | E ≤ mixedDomains ∧ IsGAC mixedRelation E}
+    (gacClosure mixedRelation mixedDomains) :=
+  ((gac_closure_spec mixedRelation mixedDomains).1 _).mpr rfl
+
+example (n : Nat) : n ∈ gacClosure mixedRelation mixedDomains false ↔
+    HasSupport mixedRelation mixedDomains false n :=
+  (gac_closure_spec mixedRelation mixedDomains).2.1 false n
+
+-- Generic clients keep their own decisions and may project either clause independently.
+section
+
+variable {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] {V : ι → Type*}
+    [∀ i, DecidableEq (V i)] (C : ((i : ι) → V i) → Prop) [DecidablePred C]
+    (D : (i : ι) → Finset (V i))
+
+example : IsGreatest {E | E ≤ D ∧ IsGAC C E} (gacClosure C D) :=
+  ((gac_closure_spec C D).1 _).mpr rfl
+
+example (i : ι) (v : V i) : v ∈ gacClosure C D i ↔ HasSupport C D i v :=
+  (gac_closure_spec C D).2.1 i v
+
+end
+
+-- An arbitrary predicate still has a unique greatest GAC subdomain: the mathematical claim
+-- needs no equality, finiteness, or decision assumptions on the ambient value types.
+example {ι : Type*} [Fintype ι] [Nonempty ι] {V : ι → Type*}
+    (C : ((i : ι) → V i) → Prop) (D : (i : ι) → Finset (V i)) :
+    ∃! E, IsGreatest {F | F ≤ D ∧ IsGAC C F} E := by
+  classical
+  have h := (gac_closure_spec C D).1
+  exact ⟨_, (h _).mpr rfl, fun E hE => (h E).mp hE⟩
+
 end Cslib.Algorithms.Lean.ArcConsistency.Tests

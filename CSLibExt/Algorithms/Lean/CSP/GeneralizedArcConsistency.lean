@@ -195,7 +195,8 @@ theorem is_gac_binary_iff {A : Type*} (R : A → A → Bool) (D : Bool → Finse
     · obtain ⟨a, ha, hR⟩ := hr v hv
       exact ⟨(fun x => if x then v else a), Bool.forall_bool.mpr ⟨ha, hv⟩, hR, rfl⟩
 
-open scoped Classical in
+universe u
+
 /-- **Generalized arc consistency and its propagator.** For any relation on a nonempty finite
 scope, the projected domain `S` is the unique greatest GAC subdomain. It retains exactly the
 supported values; a pinned value has support iff the restricted product has an allowed tuple.
@@ -203,9 +204,13 @@ Componentwise unions preserve GAC. One missing input domain empties all projecti
 holds of the input only in the totally empty case. A wipe-out of the result detects infeasibility
 of this constraint alone. In a finite network the witness is local to each incident constraint;
 in arity two this requires both oriented arcs. See Bessiere et al., arXiv:0903.1139v1, §§2, 3.1,
-and Régin, AAAI-94, Definition 1, p. 363. -/
-theorem gac_closure_spec {ι : Type*} [Fintype ι] [Nonempty ι] {V : ι → Type*}
-    (C : ((j : ι) → V j) → Prop) (D : (j : ι) → Finset (V j)) :
+and Régin, AAAI-94, Definition 1, p. 363.
+
+The projections use the caller's equality tests and decision procedure for `C`. For an arbitrary
+predicate these can be supplied classically; the ambient value types need not be finite. -/
+theorem gac_closure_spec {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] {V : ι → Type u}
+    [∀ i, DecidableEq (V i)] (C : ((j : ι) → V j) → Prop) [DecidablePred C]
+    (D : (j : ι) → Finset (V j)) :
     let S := gacClosure C D
     (∀ E, IsGreatest {E' | E' ≤ D ∧ IsGAC C E'} E ↔ E = S) ∧
     (∀ i v, v ∈ S i ↔ HasSupport C D i v) ∧
@@ -213,11 +218,11 @@ theorem gac_closure_spec {ι : Type*} [Fintype ι] [Nonempty ι] {V : ι → Typ
     (∀ E F, IsGAC C E → IsGAC C F → IsGAC C (E ⊔ F)) ∧
     ((∃ i, D i = ∅) → (∀ i, S i = ∅) ∧ (IsGAC C D ↔ ∀ i, D i = ∅)) ∧
     ((∃ i, S i = ∅) ↔ allowedTuples C D = ∅) ∧
-    (∀ {n : ℕ} {W : Fin n → Type*} (B : (x : Fin n) → Finset (W x))
+    (∀ {n : ℕ} {W : Fin n → Type u} (B : (x : Fin n) → Finset (W x))
       (cs : List (ScopedConstraint W)), NetworkGAC cs B ↔
         ∀ x, ∀ v ∈ B x, ∀ c ∈ cs, ∀ hx : x ∈ c.scope,
           ∃ t, (∀ j, t j ∈ B j.val) ∧ c.allows t ∧ t ⟨x, hx⟩ = v) ∧
-    (∀ {A : Type*} (R : A → A → Bool) (B : Bool → Finset A),
+    (∀ {A : Type u} (R : A → A → Bool) (B : Bool → Finset A),
       IsGAC (fun t => R (t false) (t true) = true) B ↔
         ArcConsistent (binaryArcs R) B (false, true) ∧
           ArcConsistent (binaryArcs R) B (true, false)) := by
