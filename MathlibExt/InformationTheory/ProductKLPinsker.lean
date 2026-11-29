@@ -13,6 +13,7 @@ public import MathlibExt.InformationTheory.FiniteEntropy
 public import MathlibExt.Probability.TotalVariationDistance
 
 import MathlibExt.InformationTheory.MeasurePinsker
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
 
 /-!
 # KL tensorization and product Pinsker bounds
@@ -61,19 +62,8 @@ private theorem klDiv_pi_aux {ι : Type*} [Fintype ι] {X : ι → Type*}
     rw [Measure.pi_singleton]
     exact Finset.prod_congr rfl fun i _ ↦
       PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)
-  have hPQ : P ≪ Q := by
-    refine Measure.AbsolutelyContinuous.mk fun s _ hs ↦ ?_
-    have hnull (ρ : Measure (∀ i, X i)) : ρ s = 0 ↔ ∀ x ∈ s, ρ {x} = 0 := by
-      simpa only [Set.preimage_id] using
-        (measure_preimage_eq_zero_iff_of_countable (μ := ρ) (f := id) (Set.to_countable s))
-    rw [hnull Q] at hs
-    rw [hnull P]
-    intro x hx
-    have hx0 := hs x hx
-    change Measure.pi (fun i ↦ (q i).toMeasure) {x} = 0 at hx0
-    rw [hmass, Finset.prod_eq_zero_iff] at hx0
-    obtain ⟨i, hi, hz⟩ := hx0
-    exact (hmass p x).trans (Finset.prod_eq_zero hi (hq0 i (x i) hz))
+  have hPQ : P ≪ Q := pi_absolutelyContinuous_fintype _ _
+    (fun i ↦ toMeasure_absolutelyContinuous (hq0 i))
   let f (i : ι) (a : X i) : ℝ := Real.log ((p i a).toReal / (q i a).toReal)
   have hlog (x : ∀ i, X i) :
       P.real {x} * Real.log (P.real {x} / Q.real {x}) = P.real {x} * ∑ i, f i (x i) := by
