@@ -55,7 +55,7 @@ private instance : F.PreservesLeftHomologyOf S :=
 
 private abbrev sourceData : S.LeftHomologyData :=
   ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork S sc_zero
-    (cokernelCofork S.f) (cokernelIsCokernel S.f)
+    (CokernelCofork.ofπ (cokernel.π S.f) (cokernel.condition S.f)) (cokernelIsCokernel S.f)
 private abbrev mappedData : (S.map F).LeftHomologyData := sourceData.map F
 
 private abbrev sourceCycleLift : V ⟶ K.cycles 0 :=
@@ -160,7 +160,7 @@ private lemma detector_boundary_zero : L.toCycles 1 0 ≫ cycleDetector = 0 := b
       (fun n => if n = 0 then multiplyTwo else 0) (0 + 1) 0).hom m = 2 * m
     erw [ChainComplex.of_d]
     change (2 : ℤ) • m = 2 * m
-    erw [zsmul_eq_mul]
+    erw [zsmul_eq_mul, Int.cast_ofNat]
   erw [hm]
   change (Int.castRingHom (ZMod 2)) (2 * m) = 0
   erw [map_mul]
