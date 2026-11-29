@@ -91,21 +91,25 @@ private instance zero_mono : Mono (0 : O ⟶ F₀) :=
 private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ F₀) inclusion
 
 private theorem diagram_mono {i j : Fin 3} (f : i ⟶ j) : Mono (diagram.map f) := by
+  have h01 : Mono (diagram.map (homOfLE (show (0 : Fin 3) ≤ 1 by decide))) := by
+    change Mono (0 : O ⟶ F₀)
+    infer_instance
+  have h02 : Mono (diagram.map (homOfLE (show (0 : Fin 3) ≤ 2 by decide))) := by
+    change Mono ((0 : O ⟶ F₀) ≫ inclusion)
+    infer_instance
+  have h12 : Mono (diagram.map (homOfLE (show (1 : Fin 3) ≤ 2 by decide))) := by
+    change Mono inclusion
+    infer_instance
   have hle : i.val ≤ j.val := leOfHom f
   have hf : f = homOfLE (leOfHom f) := Subsingleton.elim _ _
   rw [hf]
   fin_cases i <;> fin_cases j
-  all_goals try omega
-  all_goals dsimp [diagram, ComposableArrows.mk₂, ComposableArrows.precomp,
-    ComposableArrows.Precomp.map, ComposableArrows.map']
   all_goals first
-    | exact False.elim (by have h := leOfHom f; omega)
-    | change Mono (𝟙 _); infer_instance
-    | change Mono (0 : O ⟶ F₀); infer_instance
-    | change Mono inclusion; infer_instance
-    | change Mono (map' (mk₂ (0 : O ⟶ F₀) inclusion) 0 2)
-      change Mono ((0 : O ⟶ F₀) ≫ inclusion)
-      infer_instance
+    | exact False.elim (by omega)
+    | exact h01
+    | exact h02
+    | exact h12
+    | exact (show Mono (diagram.map (𝟙 _)) from by rw [Functor.map_id]; infer_instance)
 
 private abbrev Y : CategoryTheory.Abelian.SpectralObject C (Fin 3) :=
   CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagram diagram (fun f => diagram_mono f)
@@ -248,29 +252,38 @@ private def quotientSequenceMap : S ⟶ T where
   τ₃ := 𝟙 Q
   comm₁₂ := by
     change cokernel.π (0 : O ⟶ F₀) ≫
-      cokernel.map (0 : O ⟶ F₀) ((0 : O ⟶ F₀) ≫ inclusion) (𝟙 O) inclusion _ =
+      cokernel.map (0 : O ⟶ F₀) ((0 : O ⟶ F₀) ≫ inclusion) (𝟙 O) inclusion
+        (by simp only [Category.id_comp]) =
         inclusion ≫ cokernel.π ((0 : O ⟶ F₀) ≫ inclusion)
     exact cokernel.π_desc _ _ _
   comm₂₃ := by
     change cokernel.π ((0 : O ⟶ F₀) ≫ inclusion) ≫
-      cokernel.map ((0 : O ⟶ F₀) ≫ inclusion) inclusion (0 : O ⟶ F₀) (𝟙 K) _ =
+      cokernel.map ((0 : O ⟶ F₀) ≫ inclusion) inclusion (0 : O ⟶ F₀) (𝟙 K)
+        (by simp only [Category.comp_id]) =
         π ≫ 𝟙 Q
     simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
+
+private theorem rel_neg_one_zero : c.Rel (-1) 0 := by
+  change (-1 : ℤ) + 1 = 0
+  omega
 
 private theorem factory_boundary_transport :
     shortExact.δ (-1) 0 (by rfl) ≫
       HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
     (Y.δ f01 f12 (-1) 0 (by rfl)) := by
-  have h := HomologicalComplex.HomologySequence.δ_naturality quotientSequenceMap
-    shortExact triple_shortExact (-1) 0 (by rfl)
-  change shortExact.δ (-1) 0 (by rfl) ≫
-      HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
-    HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫ triple_shortExact.δ (-1) 0 (by rfl) at h
-  rw [HomologicalComplex.homologyMap_id, Category.id_comp] at h
-  change shortExact.δ (-1) 0 (by rfl) ≫
-    HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
-      triple_shortExact.δ (-1) 0 (by rfl)
-  exact h
+  let dS : Q.homology (-1) ⟶ F₀.homology 0 := shortExact.δ (-1) 0 rel_neg_one_zero
+  let dT : Q.homology (-1) ⟶ T.X₁.homology 0 := triple_shortExact.δ (-1) 0 rel_neg_one_zero
+  have h : dS ≫ HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
+      HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫ dT :=
+    HomologicalComplex.HomologySequence.δ_naturality quotientSequenceMap
+      shortExact triple_shortExact (-1) 0 rel_neg_one_zero
+  have hid : HomologicalComplex.homologyMap (𝟙 Q) (-1) = 𝟙 (Q.homology (-1)) :=
+    (HomologicalComplex.homologyFunctor C c (-1)).map_id Q
+  have hright : HomologicalComplex.homologyMap (𝟙 Q) (-1) ≫ dT = dT :=
+    (congrArg (fun f : Q.homology (-1) ⟶ Q.homology (-1) => f ≫ dT) hid).trans
+      (Category.id_comp dT)
+  change dS ≫ HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 = dT
+  exact h.trans hright
 
 example : shortExact.δ (-1) 0 (by rfl) ≫
     HomologicalComplex.homologyMap quotientSequenceMap.τ₁ 0 =
