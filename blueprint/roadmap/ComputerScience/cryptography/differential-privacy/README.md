@@ -99,6 +99,11 @@ A randomized algorithm (a *mechanism*) is differentially private when changing o
 - [Tardos Accuses prob le](tardos-accuses-prob-le.md)
 - [Tardos soundness fixed bias](tardos-soundness-fixed-bias.md)
 
+## Rényi differential privacy
+
+- [Rényi differential privacy](renyi-differentially-private.md)
+- [Monotonicity of the budget](mono-2.md)
+
 ## Related topics
 
 - [Laplace and exponential mechanisms](../laplace-and-exponential-mechanisms/README.md): the basic mechanisms that achieve pure differential privacy, built on this definition.
