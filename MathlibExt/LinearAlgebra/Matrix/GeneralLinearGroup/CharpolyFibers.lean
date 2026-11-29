@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.SemisimpleClassification
+public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.CartanSplit
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # Elements of `GL₂(F)` with a given characteristic polynomial
@@ -16,12 +17,12 @@ public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.SemisimpleClass
 Counting lemmas over a finite field `F` with `q` elements, for the bound of Deligne and Serre on
 semisimple subgroups of `GL₂(𝔽_ℓ)` with few characteristic polynomials:
 
-* `Matrix.GeneralLinearGroup.charpolyRev_fin_two`: `det(1 - X M) = 1 - tr(M) X + det(M) X²`, so
-  matrices with the same `det(1 - X M)` have the same trace and determinant;
-* `Matrix.GeneralLinearGroup.card_filter_trace_det_le`: at most `2 q²` matrices of `M₂(F)` have a
-  given trace and determinant;
-* `Matrix.GeneralLinearGroup.card_le_four_of_isCartanSubalgebra`: at most `4` elements of a Cartan
-  subalgebra do, and at most `2` non-scalar ones (`card_le_two_of_isCartanSubalgebra`);
+* `Matrix.charpolyRev_fin_two`: `det(1 - X M) = 1 - tr(M) X + det(M) X²`, so `2 × 2` matrices
+  with the same `det(1 - X M)` have the same trace and determinant;
+* `Matrix.card_filter_trace_det_le`: at most `q² + q` matrices of `M₂(F)` have a given trace and
+  determinant;
+* `Matrix.GeneralLinearGroup.card_le_two_of_isCartanSubalgebra`: at most `2` elements of a Cartan
+  subalgebra do;
 * `Matrix.GeneralLinearGroup.card_le_two_mul_card_inf_of_le_normalizer`: for `q > 2`, a subgroup
   `G` of the normalizer of a Cartan subgroup `T` has `|G| ≤ 2 |G ∩ T|`;
 * `Matrix.GeneralLinearGroup.card_filter_det_eq_le`: at most `2 |π(G)|` elements of a subgroup `G`
@@ -39,13 +40,15 @@ set_option autoImplicit false
 
 open Polynomial
 
-namespace Matrix.GeneralLinearGroup
+namespace Matrix
 
-variable {F : Type*} [Field F]
+section CommRing
+
+variable {R : Type*} [CommRing R]
 
 /-- **The reversed characteristic polynomial of a `2 × 2` matrix.** For a `2 × 2` matrix `M` over
-a field `F`, `det(1 - X M) = 1 - tr(M) X + det(M) X²`. -/
-theorem charpolyRev_fin_two (M : Matrix (Fin 2) (Fin 2) F) :
+a commutative ring `R`, `det(1 - X M) = 1 - tr(M) X + det(M) X²`. -/
+theorem charpolyRev_fin_two (M : Matrix (Fin 2) (Fin 2) R) :
     M.charpolyRev = 1 - C M.trace * X + C M.det * X ^ 2 := by
   rw [Matrix.charpolyRev, Matrix.det_fin_two, Matrix.trace_fin_two, Matrix.det_fin_two]
   simp only [Matrix.sub_apply, Matrix.one_apply_eq, Matrix.smul_apply, Matrix.map_apply,
@@ -53,9 +56,9 @@ theorem charpolyRev_fin_two (M : Matrix (Fin 2) (Fin 2) F) :
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), map_add, map_sub, map_mul]
   ring
 
-/-- Two `2 × 2` matrices over a field `F` with the same reversed characteristic polynomial
-`det(1 - X M)` have the same trace and determinant. -/
-theorem trace_eq_and_det_eq_of_charpolyRev_eq {M M' : Matrix (Fin 2) (Fin 2) F}
+/-- Two `2 × 2` matrices over a commutative ring `R` with the same reversed characteristic
+polynomial `det(1 - X M)` have the same trace and determinant. -/
+theorem trace_eq_and_det_eq_of_charpolyRev_eq {M M' : Matrix (Fin 2) (Fin 2) R}
     (h : M.charpolyRev = M'.charpolyRev) : M.trace = M'.trace ∧ M.det = M'.det := by
   rw [charpolyRev_fin_two, charpolyRev_fin_two] at h
   have h1 := congrArg (fun p => p.coeff 1) h
@@ -64,46 +67,9 @@ theorem trace_eq_and_det_eq_of_charpolyRev_eq {M M' : Matrix (Fin 2) (Fin 2) F}
   norm_num at h1 h2
   exact ⟨h1, h2⟩
 
-/-- **Few matrices share a trace and a determinant.** Over a finite field with `q` elements, at most
-`2 q²` matrices of `M₂(F)` have a given trace and determinant: such a matrix is determined by its
-diagonal entry `a`, which fixes the other one, and by the entry `b ≠ 0` above the diagonal (which
-fixes the entry `c` below it, as `b c = a (t - a) - d`) or, if `b = 0`, by `c`. -/
-theorem card_filter_trace_det_le [Fintype F] [DecidableEq F] (t d : F) :
-    (Finset.univ.filter fun M : Matrix (Fin 2) (Fin 2) F => M.trace = t ∧ M.det = d).card ≤
-      2 * Fintype.card F ^ 2 := by
-  classical
-  set φ : Matrix (Fin 2) (Fin 2) F → F × (F ⊕ F) := fun M =>
-    (M 0 0, if M 0 1 = 0 then Sum.inr (M 1 0) else Sum.inl (M 0 1))
-  have hinj : Set.InjOn φ
-      (Finset.univ.filter fun M : Matrix (Fin 2) (Fin 2) F => M.trace = t ∧ M.det = d) := by
-    intro M hM M' hM' h
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hM hM'
-    obtain ⟨htM, hdM⟩ := hM
-    obtain ⟨htM', hdM'⟩ := hM'
-    rw [Matrix.trace_fin_two] at htM htM'
-    rw [Matrix.det_fin_two] at hdM hdM'
-    simp only [φ, Prod.mk.injEq] at h
-    obtain ⟨h00, h01⟩ := h
-    have h11 : M 1 1 = M' 1 1 := by linear_combination htM - htM' - h00
-    ext i j
-    fin_cases i <;> fin_cases j
-    · exact h00
-    · by_cases hb : M 0 1 = 0 <;> by_cases hb' : M' 0 1 = 0 <;>
-        simp only [hb, hb', ↓reduceIte, reduceCtorEq, Sum.inl.injEq] at h01
-      · simp [hb, hb']
-      · exact h01
-    · by_cases hb : M 0 1 = 0 <;> by_cases hb' : M' 0 1 = 0 <;>
-        simp only [hb, hb', ↓reduceIte, reduceCtorEq, Sum.inl.injEq, Sum.inr.injEq] at h01
-      · exact h01
-      · have : M 0 1 * M 1 0 = M 0 1 * M' 1 0 := by
-          rw [h01] at hdM ⊢
-          linear_combination -hdM + hdM' + (M' 1 1) * h00 + (M 0 0) * h11
-        exact mul_left_cancel₀ hb this
-    · exact h11
-  calc _ ≤ (Finset.univ : Finset (F × (F ⊕ F))).card :=
-        Finset.card_le_card_of_injOn φ (fun _ _ => Finset.mem_coe.2 (Finset.mem_univ _)) hinj
-    _ = 2 * Fintype.card F ^ 2 := by
-        rw [Finset.card_univ, Fintype.card_prod, Fintype.card_sum]; ring
+end CommRing
+
+variable {F : Type*} [Field F]
 
 /- In a commutative ring without zero divisors, the roots of `X² - t X + d` lie in `{u₀, t - u₀}`
 for any root `u₀`. -/
@@ -126,68 +92,80 @@ private theorem card_filter_mul_self_le [Fintype F] [DecidableEq F] (t d : F) :
       _ ≤ 2 := Finset.card_le_two
   · rw [Finset.not_nonempty_iff_eq_empty.1 hne, Finset.card_empty]; norm_num
 
-/-- **Few elements of a Cartan subalgebra share a trace and a determinant.** Over a finite field, at
-most `4` elements of a Cartan subalgebra `A` of `M₂(F)` have a given trace `t` and determinant `d`.
-By Cayley–Hamilton each is a root of `X² - t X + d` in `A`; `A` is a field, where such a quadratic
-has at most `2` roots, or is isomorphic to `F × F`, where its roots are pairs of roots in `F`. -/
-theorem card_le_four_of_isCartanSubalgebra [Finite F]
-    {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)} (hA : Matrix.IsCartanSubalgebra A) (t d : F)
-    (S : Finset (Matrix (Fin 2) (Fin 2) F)) (hS : ∀ y ∈ S, y ∈ A ∧ y.trace = t ∧ y.det = d) :
-    S.card ≤ 4 := by
+/-- **Few matrices share a trace and a determinant.** Over a finite field with `q` elements, at most
+`q² + q` matrices of `M₂(F)` have a given trace `t` and determinant `d`. Such a matrix is determined
+by its diagonal entry `a`, which fixes the other one, and by the entry `b` above the diagonal: if
+`b ≠ 0`, `b c = a (t - a) - d` fixes the entry `c` below it, giving at most `q (q - 1)` matrices;
+if `b = 0`, then `a` is a root of `X² - t X + d`, so there are at most `2 q` of them, determined by
+`a` and `c`. -/
+theorem card_filter_trace_det_le [Fintype F] [DecidableEq F] (t d : F) :
+    (Finset.univ.filter fun M : Matrix (Fin 2) (Fin 2) F => M.trace = t ∧ M.det = d).card ≤
+      Fintype.card F ^ 2 + Fintype.card F := by
   classical
-  have := Fintype.ofFinite F
-  have hc := hA.1
-  let _ : CommRing A := { (inferInstance : Ring A) with
-    mul_comm := fun a b => Subtype.ext (hc a a.2 b b.2) }
-  -- each element of `S`, as an element of `A`, is a root of `X² - t X + d`
-  have hroot : ∀ y (hy : y ∈ S), (⟨y, (hS y hy).1⟩ : A) * ⟨y, (hS y hy).1⟩ =
-      algebraMap F A t * ⟨y, (hS y hy).1⟩ - algebraMap F A d := fun y hy => by
-    apply Subtype.ext
-    have h := mul_self_eq_trace_smul_sub_det_smul y
-    rw [(hS y hy).2.1, (hS y hy).2.2] at h
-    simp only [Subalgebra.coe_mul, Subalgebra.coe_sub, h, Algebra.algebraMap_eq_smul_one,
-      smul_mul_assoc, one_mul, Subalgebra.coe_smul, Subalgebra.coe_one]
-  rcases hA.nonempty_algEquiv_prod_or_isField with ⟨⟨φ⟩⟩ | hF
-  · set R := Finset.univ.filter fun u : F => u * u = t * u - d
-    have hR := card_filter_mul_self_le t d
-    set ψ : Matrix (Fin 2) (Fin 2) F → F × F := fun y =>
-      if hy : y ∈ A then φ ⟨y, hy⟩ else 0
-    have hinj : Set.InjOn ψ S := fun y hy z hz h => by
-      simp only [ψ, (hS y hy).1, (hS z hz).1, ↓reduceDIte] at h
-      exact congrArg Subtype.val (φ.injective h)
-    have hmaps : ∀ y ∈ S, ψ y ∈ R ×ˢ R := fun y hy => by
-      have h := congrArg φ (hroot y hy)
-      simp only [map_mul, map_sub, AlgEquiv.commutes, Prod.algebraMap_apply] at h
-      simp only [ψ, (hS y hy).1, ↓reduceDIte, Finset.mem_product, Finset.mem_filter,
-        Finset.mem_univ, true_and, R]
-      exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
-    calc S.card ≤ (R ×ˢ R).card := Finset.card_le_card_of_injOn ψ hmaps hinj
-      _ = R.card * R.card := Finset.card_product _ _
-      _ ≤ 2 * 2 := Nat.mul_le_mul hR hR
-      _ = 4 := rfl
-  · have hnzd : NoZeroDivisors A := by
-      refine ⟨fun {a b} hab => ?_⟩
-      by_cases ha : a = 0
-      · exact Or.inl ha
-      · obtain ⟨a', ha'⟩ := hF.mul_inv_cancel ha
-        refine Or.inr ?_
-        calc b = a' * a * b := by rw [mul_comm a' a, ha', one_mul]
-          _ = 0 := by rw [mul_assoc, hab, mul_zero]
-    by_cases hne : S.Nonempty
-    · obtain ⟨y₀, hy₀⟩ := hne
-      calc S.card ≤ ({y₀, t • 1 - y₀} : Finset (Matrix (Fin 2) (Fin 2) F)).card :=
-            Finset.card_le_card fun z hz => by
-              rcases eq_or_eq_sub_of_mul_self (hroot y₀ hy₀) (hroot z hz) with h | h
-              · have : z = y₀ := congrArg Subtype.val h
-                simp [this]
-              · have : z = t • 1 - y₀ := by
-                  have := congrArg Subtype.val h
-                  simpa only [Subalgebra.coe_sub, Algebra.algebraMap_eq_smul_one,
-                    Subalgebra.coe_smul, Subalgebra.coe_one] using this
-                simp [this]
-        _ ≤ 2 := Finset.card_le_two
-        _ ≤ 4 := by norm_num
-    · rw [Finset.not_nonempty_iff_eq_empty.1 hne, Finset.card_empty]; norm_num
+  set S := Finset.univ.filter fun M : Matrix (Fin 2) (Fin 2) F => M.trace = t ∧ M.det = d
+  set R := Finset.univ.filter fun u : F => u * u = t * u - d
+  have hR : R.card ≤ 2 := card_filter_mul_self_le t d
+  have hmem : ∀ M ∈ S, M 0 0 + M 1 1 = t ∧ M 0 0 * M 1 1 - M 0 1 * M 1 0 = d := fun M hM => by
+    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hM
+    rw [← Matrix.trace_fin_two, ← Matrix.det_fin_two]
+    exact hM
+  -- the matrices with `b = 0`
+  have h1 : (S.filter fun M => M 0 1 = 0).card ≤ 2 * Fintype.card F := by
+    calc _ ≤ (R ×ˢ (Finset.univ : Finset F)).card := by
+          refine Finset.card_le_card_of_injOn (fun M => (M 0 0, M 1 0)) (fun M hM => ?_)
+            (fun M hM M' hM' h => ?_)
+          · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hM
+            obtain ⟨ht, hd⟩ := hmem M hM.1
+            rw [hM.2, zero_mul, sub_zero] at hd
+            simp only [R, Finset.coe_product, Set.mem_prod, Finset.coe_filter, Finset.mem_univ,
+              true_and, Set.mem_ofPred_eq, Finset.coe_univ, Set.mem_univ, and_true]
+            linear_combination M 0 0 * ht - hd
+          · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hM hM'
+            simp only [Prod.mk.injEq] at h
+            have h11 : M 1 1 = M' 1 1 := by
+              linear_combination (hmem M hM.1).1 - (hmem M' hM'.1).1 - h.1
+            ext i j
+            fin_cases i <;> fin_cases j
+            · exact h.1
+            · simp [hM.2, hM'.2]
+            · exact h.2
+            · exact h11
+      _ ≤ 2 * Fintype.card F := by
+          rw [Finset.card_product, Finset.card_univ]
+          exact Nat.mul_le_mul_right _ hR
+  -- the matrices with `b ≠ 0`
+  have h2 : (S.filter fun M => ¬ M 0 1 = 0).card ≤ Fintype.card F * (Fintype.card F - 1) := by
+    calc _ ≤ ((Finset.univ : Finset F) ×ˢ (Finset.univ.erase (0 : F))).card := by
+          refine Finset.card_le_card_of_injOn (fun M => (M 0 0, M 0 1)) (fun M hM => ?_)
+            (fun M hM M' hM' h => ?_)
+          · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hM
+            simp [hM.2]
+          · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hM hM'
+            simp only [Prod.mk.injEq] at h
+            obtain ⟨ht, hd⟩ := hmem M hM.1
+            obtain ⟨ht', hd'⟩ := hmem M' hM'.1
+            have h11 : M 1 1 = M' 1 1 := by linear_combination ht - ht' - h.1
+            have h10 : M 1 0 = M' 1 0 := by
+              have : M 0 1 * M 1 0 = M 0 1 * M' 1 0 := by
+                rw [h.2] at hd ⊢
+                linear_combination -hd + hd' + M' 1 1 * h.1 + M 0 0 * h11
+              exact mul_left_cancel₀ hM.2 this
+            ext i j
+            fin_cases i <;> fin_cases j
+            · exact h.1
+            · exact h.2
+            · exact h10
+            · exact h11
+      _ = Fintype.card F * (Fintype.card F - 1) := by
+          rw [Finset.card_product, Finset.card_univ, Finset.card_erase_of_mem (Finset.mem_univ _),
+            Finset.card_univ]
+  rw [← Finset.card_filter_add_card_filter_not (s := S) (p := fun M => M 0 1 = 0)]
+  obtain ⟨m, hm⟩ : ∃ m, Fintype.card F = m + 1 :=
+    Nat.exists_eq_add_one_of_ne_zero Fintype.card_ne_zero
+  calc _ ≤ 2 * Fintype.card F + Fintype.card F * (Fintype.card F - 1) := add_le_add h1 h2
+    _ = Fintype.card F ^ 2 + Fintype.card F := by
+        rw [hm, Nat.add_sub_cancel]
+        ring
 
 /-- **The centralizer of a non-scalar `2 × 2` matrix.** If `x ∈ M₂(F)` is not scalar and `y`
 commutes with `x`, then `y = α + β x` for some `α, β ∈ F`. -/
@@ -230,11 +208,15 @@ theorem exists_eq_smul_one_add_smul_of_commute {x y : Matrix (Fin 2) (Fin 2) F}
     · linear_combination -e00
     · linear_combination -e01
 
-/-- **Few non-scalar elements of a Cartan subalgebra share a trace and a determinant.** Over a
-finite field, at most `2` non-scalar elements of a Cartan subalgebra `A` of `M₂(F)` have a given
-trace and determinant: if `A` is a field, as in `card_le_four_of_isCartanSubalgebra`; if
-`A ≅ F × F`, a non-scalar element is a pair of distinct roots of `X² - t X + d`. -/
-theorem card_le_two_of_isCartanSubalgebra [Finite F]
+end Matrix
+
+namespace Matrix.GeneralLinearGroup
+
+variable {F : Type*} [Field F]
+
+/- Over a finite field, at most `2` non-scalar elements of a Cartan subalgebra `A` of `M₂(F)` have a
+given trace and determinant. -/
+private theorem card_le_two_of_forall_not_scalar [Finite F]
     {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)} (hA : Matrix.IsCartanSubalgebra A) (t d : F)
     (S : Finset (Matrix (Fin 2) (Fin 2) F))
     (hS : ∀ y ∈ S, y ∈ A ∧ y.trace = t ∧ y.det = d ∧ ∀ c : F, y ≠ algebraMap F _ c) :
@@ -295,6 +277,68 @@ theorem card_le_two_of_isCartanSubalgebra [Finite F]
                 simp [this]
         _ ≤ 2 := Finset.card_le_two
     · rw [Finset.not_nonempty_iff_eq_empty.1 hne, Finset.card_empty]; norm_num
+
+/- In a Cartan subalgebra of `M₂(F)`, only `0` squares to `0`: it is a field, or isomorphic to
+`F × F`. -/
+private theorem eq_zero_of_mul_self_eq_zero_of_isCartanSubalgebra
+    {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)} (hA : Matrix.IsCartanSubalgebra A)
+    {w : Matrix (Fin 2) (Fin 2) F} (hw : w ∈ A) (h : w * w = 0) : w = 0 := by
+  have hc := hA.1
+  let _ : CommRing A := { (inferInstance : Ring A) with
+    mul_comm := fun a b => Subtype.ext (hc a a.2 b b.2) }
+  have h' : (⟨w, hw⟩ : A) * ⟨w, hw⟩ = 0 := Subtype.ext h
+  suffices (⟨w, hw⟩ : A) = 0 from congrArg Subtype.val this
+  rcases hA.nonempty_algEquiv_prod_or_isField with ⟨⟨φ⟩⟩ | hF
+  · have h2 := congrArg φ h'
+    rw [map_mul, map_zero] at h2
+    apply φ.injective
+    rw [map_zero]
+    exact Prod.ext (mul_self_eq_zero.1 (congrArg Prod.fst h2))
+      (mul_self_eq_zero.1 (congrArg Prod.snd h2))
+  · by_contra hne
+    obtain ⟨a', ha'⟩ := hF.mul_inv_cancel hne
+    have : (⟨w, hw⟩ : A) = 0 := by
+      calc (⟨w, hw⟩ : A) = a' * ⟨w, hw⟩ * ⟨w, hw⟩ := by rw [mul_comm a' _, ha', one_mul]
+        _ = 0 := by rw [mul_assoc, h', mul_zero]
+    exact hne this
+
+/-- **Few elements of a Cartan subalgebra share a trace and a determinant.** Over a finite field,
+at most `2` elements of a Cartan subalgebra `A` of `M₂(F)` have a given trace `t` and determinant
+`d`. If one of them is a scalar `c`, then `t = 2 c` and `d = c²`, and by Cayley–Hamilton every other
+one `y` has `(y - c)² = 0` with `y - c ∈ A`, so `y = c`, as `A` is a field or isomorphic to `F × F`.
+Otherwise, if `A` is a field, each is one of the at most `2` roots of `X² - t X + d` in `A`; if
+`A ≅ F × F`, each is a pair of distinct roots of `X² - t X + d` in `F`. -/
+theorem card_le_two_of_isCartanSubalgebra [Finite F]
+    {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)} (hA : Matrix.IsCartanSubalgebra A) (t d : F)
+    (S : Finset (Matrix (Fin 2) (Fin 2) F)) (hS : ∀ y ∈ S, y ∈ A ∧ y.trace = t ∧ y.det = d) :
+    S.card ≤ 2 := by
+  classical
+  by_cases hsc : ∃ y ∈ S, ∃ c : F, y = algebraMap F _ c
+  · obtain ⟨y₀, hy₀, c, hc⟩ := hsc
+    have ht : t = c + c := by
+      rw [← (hS y₀ hy₀).2.1, hc, Algebra.algebraMap_eq_smul_one, Matrix.trace_smul,
+        Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
+      push_cast; ring
+    have hd : d = c * c := by
+      rw [← (hS y₀ hy₀).2.2, hc, Algebra.algebraMap_eq_smul_one, Matrix.det_smul, Matrix.det_one,
+        Fintype.card_fin]
+      ring
+    have key : ∀ z ∈ S, z = algebraMap F _ c := by
+      intro z hz
+      have hCH := mul_self_eq_trace_smul_sub_det_smul z
+      rw [(hS z hz).2.1, (hS z hz).2.2, ht, hd] at hCH
+      have hw : z - algebraMap F _ c ∈ A := sub_mem (hS z hz).1 (Subalgebra.algebraMap_mem _ c)
+      have h0 : (z - algebraMap F _ c) * (z - algebraMap F _ c) = 0 := by
+        rw [Algebra.algebraMap_eq_smul_one, sub_mul, mul_sub, mul_sub, hCH, smul_mul_assoc,
+          one_mul, mul_smul_comm, mul_one, smul_mul_assoc, one_mul, smul_smul, add_smul, mul_smul]
+        abel
+      exact sub_eq_zero.1 (eq_zero_of_mul_self_eq_zero_of_isCartanSubalgebra hA hw h0)
+    calc S.card ≤ ({algebraMap F _ c} : Finset (Matrix (Fin 2) (Fin 2) F)).card :=
+          Finset.card_le_card fun z hz => Finset.mem_singleton.2 (key z hz)
+      _ ≤ 2 := by rw [Finset.card_singleton]; norm_num
+  · simp only [not_exists, not_and] at hsc
+    exact card_le_two_of_forall_not_scalar hA t d S fun y hy =>
+      ⟨(hS y hy).1, (hS y hy).2.1, (hS y hy).2.2, hsc y hy⟩
 
 /-- **A Cartan subgroup contains a non-scalar element.** If `F` is finite with more than `2`
 elements, a Cartan subgroup `A^×` of `GL₂(F)` has an element that is not a scalar matrix: for a
@@ -358,10 +402,9 @@ theorem exists_mem_cartan_not_scalar [Fintype F] (hF : 2 < Fintype.card F)
 
 /-- **Normalizers of Cartan subgroups.** If `F` is finite with more than `2` elements, `T` is a
 Cartan subgroup of `GL₂(F)` and `G ≤ N(T)`, then `|G| ≤ 2 |G ∩ T|`. Conjugation by `g ∈ G` sends a
-non-scalar `x ∈ T` to a non-scalar element of `T` with the trace and determinant of `x`, as
-conjugation preserves non-scalarity, trace and determinant; there are at most `2` such elements
-(`card_le_two_of_isCartanSubalgebra`). And `g x g⁻¹ = g' x g'⁻¹` forces `g'⁻¹ g` to commute with
-`x`, hence to lie in `T` (`exists_eq_smul_one_add_smul_of_commute`). -/
+non-scalar `x ∈ T` to an element of `T` with the trace and determinant of `x`, of which there are
+at most `2` (`card_le_two_of_isCartanSubalgebra`). And `g x g⁻¹ = g' x g'⁻¹` forces `g'⁻¹ g` to
+commute with `x`, hence to lie in `T` (`exists_eq_smul_one_add_smul_of_commute`). -/
 theorem card_le_two_mul_card_inf_of_le_normalizer [Fintype F]
     (hF : 2 < Fintype.card F) {T : Subgroup (GL (Fin 2) F)} (hT : IsCartanSubgroup T)
     {G : Subgroup (GL (Fin 2) F)} (hG : G ≤ Subgroup.normalizer (T : Set (GL (Fin 2) F))) :
@@ -386,22 +429,12 @@ theorem card_le_two_mul_card_inf_of_le_normalizer [Fintype F]
     simp only [s, Finset.mem_filter, Finset.mem_univ, true_and] at hg
     have hmem : g * u * g⁻¹ ∈ A.toSubsemiring.toSubmonoid.units :=
       (Subgroup.mem_normalizer_iff.1 (hG hg) u).1 huT
-    refine ⟨((Submonoid.mem_units_iff _ _).1 hmem).1, ?_, ?_, fun c hc' => ?_⟩
+    refine ⟨((Submonoid.mem_units_iff _ _).1 hmem).1, ?_, ?_⟩
     · simp only [f, Units.val_mul]
       rw [Matrix.trace_mul_cycle, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
     · simp only [f, Units.val_mul, Matrix.det_mul]
       rw [mul_comm (Matrix.det (g : Matrix (Fin 2) (Fin 2) F)), mul_assoc, ← Matrix.det_mul,
         ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one, mul_one]
-    · apply hu c
-      have h1 : ((g⁻¹ * (g * u * g⁻¹) * g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-          (g⁻¹ : GL (Fin 2) F) * algebraMap F _ c * (g : Matrix (Fin 2) (Fin 2) F) := by
-        rw [Units.val_mul, Units.val_mul]
-        exact congrArg (fun m => (g⁻¹ : GL (Fin 2) F) * m * (g : Matrix (Fin 2) (Fin 2) F)) hc'
-      rw [show g⁻¹ * (g * u * g⁻¹) * g = u by group, Algebra.algebraMap_eq_smul_one,
-        Matrix.mul_smul, mul_one, Matrix.smul_mul, ← Units.val_mul, inv_mul_cancel,
-        Units.val_one] at h1
-      rw [Algebra.algebraMap_eq_smul_one]
-      exact h1
   -- each fiber injects into `G ∩ T`
   have hfiber : ∀ b ∈ s.image f, (s.filter fun g => f g = b).card ≤
       Nat.card (G ⊓ A.toSubsemiring.toSubmonoid.units : Subgroup (GL (Fin 2) F)) := by
