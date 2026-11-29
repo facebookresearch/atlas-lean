@@ -23,10 +23,18 @@ Following Girard, Lafont and Taylor, *Proofs and Types* (§11.3.2, §11.3.5),
 n-ary records and single existentials are Church encodings: a record is a
 polymorphic selector consumer and an existential is its double-negation-style
 encoding. N-ary existentials iterate the unary encoding in the style of
-Rossberg, Russo and Dreyer ("F-ing Modules", §3, Figure 5).
+Rossberg, Russo and Dreyer ("F-ing Modules", TLDI 2010, §3, Figure 5).
 
 Model boundaries: encodings only, no new primitives are added to the
 calculus; record labels are erased and never appear in types or terms.
+
+## References
+
+* Jean-Yves Girard, Yves Lafont, Paul Taylor, *Proofs and Types*, Cambridge University Press
+  (1989), Sections 11.3.2, "Product of types", and 11.3.5, "Existential type".
+* Andreas Rossberg, Claudio V. Russo, Derek Dreyer, *F-ing Modules*, TLDI 2010 (ACM SIGPLAN
+  Workshop on Types in Language Design and Implementation), Section 3, Figure 5, the notational
+  abbreviations for Fω.
 -/
 
 @[expose] public section
@@ -54,14 +62,17 @@ def Record.lams {Δ : List Kind} {m : Nat} : {n : Nat} →
   | k + 1, ts, b =>
     Record.lams (fun j : Fin k => ts j.castSucc) (.lam (ts (Fin.last k)) b)
 
-/-- Church encoding of the n-ary record type over the field types `ts`. -/
+/-- **Record types.** The Church encoding `∀X. (T₀ → … → Tₙ₋₁ → X) → X` of the record type with
+field types `ts = (T₀, …, Tₙ₋₁)`, the n-ary form of the product `ΠX. (U → V → X) → X` of *Proofs and
+Types*, §11.3.2. -/
 def Record.ty {Δ : List Kind} {n : Nat} (ts : Fin n → Ty Δ .star) :
     Ty Δ .star :=
   .all (κ := .star)
     (.arr (Record.fnTy (fun i => (ts i).rename KVar.succ) (.var .zero))
       (.var .zero))
 
-/-- Church encoding of the n-ary tuple of the field values `es`. -/
+/-- **Tuples.** The Church encoding `ΛX. λs : T₀ → … → Tₙ₋₁ → X. s e₀ … eₙ₋₁` of the tuple of the
+field values `es = (e₀, …, eₙ₋₁)` with field types `ts = (T₀, …, Tₙ₋₁)`. -/
 def Record.tuple {Δ : List Kind} {m n : Nat} (ts : Fin n → Ty Δ .star)
     (es : Fin n → Tm Δ m) : Tm Δ m :=
   .tabs (κ := .star)
@@ -69,7 +80,9 @@ def Record.tuple {Δ : List Kind} {m n : Nat} (ts : Fin n → Ty Δ .star)
       (Record.apps (.var 0)
         (fun i => ((es i).tyRename KVar.succ).rename Fin.succ)))
 
-/-- Church encoding of the projection of field `i` from the record `t`. -/
+/-- **Projections.** The projection `t [Tᵢ] (λx₀ : T₀. … λxₙ₋₁ : Tₙ₋₁. xᵢ)` of field `i` from the
+record `t` with field types `ts = (T₀, …, Tₙ₋₁)`: the record is applied to the field type `Tᵢ` and
+to the selector returning its `i`-th argument. -/
 def Record.proj {Δ : List Kind} {m n : Nat} (ts : Fin n → Ty Δ .star)
     (i : Fin n) (t : Tm Δ m) : Tm Δ m :=
   .app (.tapp t (ts i)) (Record.lams ts (.var ⟨n - 1 - i.val, by omega⟩))
@@ -84,7 +97,8 @@ private theorem typing_apps {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m} :
     typing_apps (fun j => us j.succ) Y (fun j => as j.succ) (Typing.app hf (ha 0))
       (fun j => ha j.succ)
 
-/-- Tuples inhabit their record type when every field value is typed. -/
+/-- **Typing of tuples.** If each field value `es i` has its field type `ts i` in the context `Γ`,
+then the tuple `Record.tuple ts es` has the record type `Record.ty ts` in `Γ`. -/
 theorem Record.typing_tuple {Δ : List Kind} {m n : Nat} {Γ : Ctx Δ m}
     (ts : Fin n → Ty Δ .star) (es : Fin n → Tm Δ m)
     (h : ∀ i, Typing Γ (es i) (ts i)) :
@@ -148,7 +162,8 @@ private theorem extCtx_sel {Δ : List Kind} {m : Nat} (Γ : Ctx Δ m) :
       rw [hs]
       exact extCtx_sel Γ (fun j : Fin k => ts j.castSucc) j
 
-/-- Projections of a typed record inhabit the projected field type. -/
+/-- **Typing of projections.** If `t` has the record type `Record.ty ts` in the context `Γ`, then
+the projection `Record.proj ts i t` of field `i` has the field type `ts i` in `Γ`. -/
 theorem Record.typing_proj {Δ : List Kind} {m n : Nat} {Γ : Ctx Δ m}
     (ts : Fin n → Ty Δ .star) (i : Fin n) {t : Tm Δ m}
     (h : Typing Γ t (Record.ty ts)) :
@@ -269,7 +284,7 @@ private theorem apps_lams_steps {Δ : List Kind} {m : Nat} :
       (∀ j, Value (es j)) →
         Relation.ReflTransGen Step (Record.apps (Record.lams ts b) es) (b.subst (envSub es))
   | 0, _, b, _, _ => by
-    rw [envSub, Tm.subst_var]
+    rw [envSub, Tm.subst_id]
     exact .refl
   | k + 1, ts, b, es, hv => by
     rw [apps_snoc, Record.lams]
@@ -350,77 +365,9 @@ def TyList.subst {Δ Ε : List Kind} {κs : List Kind} (σ : Ty.Sub Δ Ε) :
   | .nil => .nil
   | .cons A As => .cons (A.subst σ) (As.subst σ)
 
-/-- First-occurrence index of label `l` in `ls`, or `none` if absent. -/
-def Labels.pos : (ls : List String) → (l : String) → Option (Fin ls.length)
-  | [], _ => none
-  | x :: xs, l =>
-    if _ : x = l then some ⟨0, Nat.zero_lt_succ _⟩
-    else (Labels.pos xs l).map Fin.succ
-
-/-- Under `Nodup`, `pos` finds `i` exactly when `i` holds the label. -/
-theorem Labels.pos_some_iff (ls : List String) (h : ls.Nodup) (l : String)
-    (i : Fin ls.length) :
-    Labels.pos ls l = some i ↔ ls.get i = l := by
-  induction ls with
-  | nil => exact Fin.elim0 i
-  | cons x xs ih =>
-    simp only [Labels.pos]
-    have hnod : x ∉ xs ∧ xs.Nodup := by simpa [List.nodup_cons] using h
-    obtain ⟨hmem, hnod_xs⟩ := hnod
-    by_cases hxl : x = l
-    · simp only [dite_eq_left hxl]
-      constructor
-      · intro hsome
-        have hi : (⟨0, Nat.zero_lt_succ _⟩ : Fin (x :: xs).length) = i :=
-          Option.some_inj.mp hsome
-        cases i with
-        | mk v hv =>
-          cases v with
-          | zero =>
-            have hr : (x :: xs).get ⟨0, hv⟩ = x := rfl
-            rw [hr]
-            exact hxl
-          | succ v => simp at hi
-      · intro hget
-        cases i with
-        | mk v hv =>
-          cases v with
-          | zero => rfl
-          | succ v =>
-            have hv' : v < xs.length := by
-              have hv2 : v + 1 < xs.length + 1 := by
-                simpa [List.length_cons] using hv
-              omega
-            have hget' : xs.get ⟨v, hv'⟩ = l := hget
-            have hmem' : l ∈ xs := by
-              rw [← hget']
-              exact List.get_mem xs ⟨v, hv'⟩
-            rw [← hxl] at hmem'
-            exact absurd hmem' hmem
-    · simp only [dite_eq_right hxl]
-      rw [Option.map_eq_some_iff]
-      constructor
-      · rintro ⟨j, hj, hji⟩
-        have hget : xs.get j = l := (ih hnod_xs j).mp hj
-        have hi : i = j.succ := hji.symm
-        rw [hi]
-        exact hget
-      · intro hget
-        cases i with
-        | mk v hv =>
-          cases v with
-          | zero =>
-            have hx : x = l := hget
-            exact absurd hx hxl
-          | succ v =>
-            have hv' : v < xs.length := by
-              have hv2 : v + 1 < xs.length + 1 := by
-                simpa [List.length_cons] using hv
-              omega
-            refine ⟨⟨v, hv'⟩, (ih hnod_xs ⟨v, hv'⟩).mpr ?_, rfl⟩
-            exact hget
-
-/-- Church encoding of the existential type over `κ` with body `T`. -/
+/-- **Existential types.** The Church encoding `∀Y. (∀X : κ. T → Y) → Y` of the existential type
+`∃X : κ. T`, the existential type `ΠY. (ΠX. (V → Y)) → Y` of *Proofs and Types*, §11.3.5, with the
+witness kind generalized to `κ`. -/
 def Exists.ty {Δ : List Kind} (κ : Kind) (T : Ty (κ :: Δ) .star) :
     Ty Δ .star :=
   .all (κ := .star)
@@ -429,7 +376,8 @@ def Exists.ty {Δ : List Kind} (κ : Kind) (T : Ty (κ :: Δ) .star) :
         (.arr (T.rename (KRen.lift KVar.succ)) (.var (.succ .zero))))
       (.var .zero))
 
-/-- Introduction: pack the witness type `A` and the value `e`. -/
+/-- **Packing.** The Church encoding `ΛY. λk : (∀X : κ. T → Y). k [A] e` of the package of the
+witness type `A` and the value `e`. -/
 def Exists.pack {Δ : List Kind} {m : Nat} (κ : Kind) (T : Ty (κ :: Δ) .star)
     (A : Ty Δ κ) (e : Tm Δ m) : Tm Δ m :=
   .tabs (κ := .star)
@@ -439,12 +387,16 @@ def Exists.pack {Δ : List Kind} {m : Nat} (κ : Kind) (T : Ty (κ :: Δ) .star)
       (.app (.tapp (.var 0) (A.rename KVar.succ))
         ((e.tyRename KVar.succ).rename Fin.succ)))
 
-/-- Elimination: unpack `e` and continue with `body` at result type `R`. -/
+/-- **Unpacking.** The Church encoding `e [R] (ΛX : κ. λx : T. body)` of unpacking the package `e`
+at the result type `R`: in `body`, the witness type is the type variable `X` and the payload is the
+term variable `x`. -/
 def Exists.unpack {Δ : List Kind} {m : Nat} (κ : Kind) (T : Ty (κ :: Δ) .star)
     (R : Ty Δ .star) (e : Tm Δ m) (body : Tm (κ :: Δ) (m + 1)) : Tm Δ m :=
   .app (.tapp e R) (.tabs (κ := κ) (.lam T body))
 
-/-- Packed values inhabit their existential type. -/
+/-- **Typing of packages.** If `e` has the type `T.instantiate A`, the body `T` with the witness
+type `A` for its bound type variable, in the context `Γ`, then the package `Exists.pack κ T A e`
+has the existential type `Exists.ty κ T` in `Γ`. -/
 theorem Exists.typing_pack {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m} (κ : Kind)
     (T : Ty (κ :: Δ) .star) (A : Ty Δ κ) {e : Tm Δ m}
     (h : Typing Γ e (T.instantiate A)) :
@@ -470,7 +422,10 @@ private theorem rename_lift_succ_subst_liftSub_single {Δ : List Kind} {κ μ : 
   refine (Ty.subst_congr (τ := Ty.var) (fun x => ?_) T).trans (Ty.subst_id T)
   cases x <;> rfl
 
-/-- Unpacks inhabit the result type when the body does under `T`. -/
+/-- **Typing of unpacking.** If `e` has the existential type `Exists.ty κ T` in the context `Γ`,
+and `body` has the type `R` weakened past the new type variable of kind `κ`, in the context `Γ`
+weakened past that type variable and extended by a term variable of type `T`, then
+`Exists.unpack κ T R e body` has the type `R` in `Γ`. -/
 theorem Exists.typing_unpack {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m} (κ : Kind)
     (T : Ty (κ :: Δ) .star) (R : Ty Δ .star) {e : Tm Δ m}
     {body : Tm (κ :: Δ) (m + 1)} (he : Typing Γ e (Exists.ty κ T))
@@ -571,6 +526,14 @@ def ExistsN.inst {Δ : List Kind} : (κs : List Kind) → TyList Δ κs →
   | _κ :: κs, .cons A As, T =>
     ExistsN.inst κs As (T.subst (Ty.liftSubN κs (Ty.single A)))
 
+/-- Instantiate the telescope `κs` of type variables of the term `b` with the witness list `As`,
+in the order of `ExistsN.inst`. -/
+def ExistsN.instTm {Δ : List Kind} {m : Nat} :
+    (κs : List Kind) → TyList Δ κs → Tm (κs.reverseAux Δ) m → Tm Δ m
+  | [], .nil, b => b
+  | _κ :: κs, .cons A As, b =>
+    ExistsN.instTm κs As (b.tySubst (Ty.liftSubN κs (Ty.single A)))
+
 /-- Iterated existential type over the telescope `κs` with body `T`. -/
 def ExistsN.ty {Δ : List Kind} : (κs : List Kind) →
     Ty (κs.reverseAux Δ) .star → Ty Δ .star
@@ -595,9 +558,8 @@ def ExistsN.unpack {Δ : List Kind} {m : Nat} : (κs : List Kind) →
       (ExistsN.unpack (Δ := κ :: Δ) κs T (R.rename KVar.succ) (.var 0)
         (body.rename (SystemF.liftRen Fin.succ)))
 
-/-- Iterated existential types commute with kind substitution (the statement of
-`ExistsN.ty_subst`, proved here so that `ExistsN.typing_pack` can use it). -/
-private theorem existsN_ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κs : List Kind)
+/-- Iterated existential types commute with kind substitution. -/
+theorem ExistsN.ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κs : List Kind)
     (T : Ty (κs.reverseAux Δ) .star) :
     (ExistsN.ty κs T).subst σ =
       ExistsN.ty κs (T.subst (Ty.liftSubN κs σ)) :=
@@ -605,10 +567,13 @@ private theorem existsN_ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κs : 
   | [], _ => rfl
   | κ :: κs, T => by
     simp only [ExistsN.ty]
-    rw [Exists.ty_subst, existsN_ty_subst (Ty.liftSub σ) κs T]
+    rw [Exists.ty_subst, ExistsN.ty_subst (Ty.liftSub σ) κs T]
     rfl
 
-/-- Iterated packs inhabit their iterated existential type. -/
+/-- **Typing of iterated packages.** If `e` has the type `ExistsN.inst κs As T`, the body `T` with
+the witness types `As` for its telescope `κs` of bound type variables, in the context `Γ`, then the
+iterated package `ExistsN.pack κs T As e` has the iterated existential type `ExistsN.ty κs T` in
+`Γ`. -/
 theorem ExistsN.typing_pack {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     (κs : List Kind) (T : Ty (κs.reverseAux Δ) .star) (As : TyList Δ κs)
     {e : Tm Δ m} (h : Typing Γ e (ExistsN.inst κs As T)) :
@@ -622,11 +587,14 @@ theorem ExistsN.typing_pack {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
       refine Exists.typing_pack κ _ A ?_
       have h2 : (ExistsN.ty (Δ := κ :: Δ) κs T).subst (Ty.single A) =
           ExistsN.ty κs (T.subst (Ty.liftSubN κs (Ty.single A))) :=
-        existsN_ty_subst (Ty.single A) κs T
+        ExistsN.ty_subst (Ty.single A) κs T
       convert ih _ As h using 1
       exact h2
 
-/-- Iterated unpacks inhabit the result type when the body does under `T`. -/
+/-- **Typing of iterated unpacking.** If `e` has the iterated existential type `ExistsN.ty κs T`
+in the context `Γ`, and `body` has the type `R` weakened past the telescope `κs` of new type
+variables, in the context `Γ` weakened past that telescope and extended by a term variable of type
+`T`, then `ExistsN.unpack κs T R e body` has the type `R` in `Γ`. -/
 theorem ExistsN.typing_unpack {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     (κs : List Kind) (T : Ty (κs.reverseAux Δ) .star) (R : Ty Δ .star)
     {e : Tm Δ m} {body : Tm (κs.reverseAux Δ) (m + 1)}
@@ -652,22 +620,6 @@ theorem ExistsN.typing_unpack {Δ : List Kind} {m : Nat} {Γ : Ctx Δ m}
     | zero => rfl
     | succ j => exact Ty.rename_rename KVar.succ (KRen.wkN κs) (Γ j)
 
-/-- Iterated existential types commute with kind substitution. -/
-theorem ExistsN.ty_subst {Δ Ε : List Kind} (σ : Ty.Sub Δ Ε) (κs : List Kind)
-    (T : Ty (κs.reverseAux Δ) .star) :
-    (ExistsN.ty κs T).subst σ =
-      ExistsN.ty κs (T.subst (Ty.liftSubN κs σ)) := by
-  exact existsN_ty_subst σ κs T
-
-/-- The lifted substitutions of a composite compose pointwise. -/
-private theorem liftSub_comp {Δ Ε Ζ : List Kind} {μ : Kind} (σ : Ty.Sub Δ Ε) (τ : Ty.Sub Ε Ζ) :
-    ∀ {ν} (x : KVar (μ :: Δ) ν),
-      (Ty.liftSub σ x).subst (Ty.liftSub τ) = Ty.liftSub (fun {_} y => (σ y).subst τ) x := by
-  intro ν x
-  cases x with
-  | zero => rfl
-  | succ y => exact Ty.subst_lift_rename τ (σ y)
-
 /-- Pointwise-equal substitutions stay pointwise equal under a telescope of binders. -/
 private theorem liftSubN_congr {Δ Ε : List Kind} :
     ∀ (κs : List Kind) {σ τ : Ty.Sub Δ Ε}, (∀ {ν} (x : KVar Δ ν), σ x = τ x) →
@@ -688,7 +640,7 @@ private theorem liftSubN_comp {Δ Ε Ζ : List Kind} :
   | [], _, _, _, _ => rfl
   | _ :: κs, σ, τ, _, x => by
     refine (liftSubN_comp κs (Ty.liftSub σ) (Ty.liftSub τ) x).trans ?_
-    exact liftSubN_congr κs (fun y => liftSub_comp σ τ y) x
+    exact liftSubN_congr κs (fun y => Ty.liftSub_comp σ τ y) x
 
 /-- Substituting after a single instantiation is instantiating after the lifted
 substitution. -/
@@ -724,7 +676,7 @@ theorem ExistsN.pack_tySubst {Δ Ε : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
       simp only [ExistsN.pack, TyList.subst]
       rw [Exists.pack_tySubst, ih, key]
       exact congrArg (fun X => Exists.pack κ X (A.subst σ) _)
-        (existsN_ty_subst (Ty.liftSub σ) κs T)
+        (ExistsN.ty_subst (Ty.liftSub σ) κs T)
 
 /-- Iterated unpacks commute with type substitution in types and terms. -/
 theorem ExistsN.unpack_tySubst {Δ Ε : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
@@ -746,8 +698,123 @@ theorem ExistsN.unpack_tySubst {Δ Ε : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
       Tm.tySubst_rename _ _ body
     rw [h2] at h1
     exact congrArg₂ (fun X Y => Exists.unpack κ X (R.subst σ) (e.tySubst σ) Y)
-      (existsN_ty_subst (Ty.liftSub σ) κs T)
+      (ExistsN.ty_subst (Ty.liftSub σ) κs T)
       (h1.trans (congrArg (ExistsN.unpack κs (T.subst (Ty.liftSubN κs (Ty.liftSub σ)))
         ((R.subst σ).rename KVar.succ) (.var 0)) h3))
+
+/-- An iterated pack of a value is a value. -/
+private theorem pack_value {Δ : List Kind} {m : Nat} :
+    ∀ (κs : List Kind) (T : Ty (κs.reverseAux Δ) .star) (As : TyList Δ κs) {e : Tm Δ m},
+      Value e → Value (ExistsN.pack κs T As e)
+  | [], _, .nil, _, hv => hv
+  | _ :: _, _, .cons _ _, _, _ => Value.tabs _
+
+/-- Renaming the kinded variables of a term by the empty telescope weakening fixes it. -/
+private theorem tyRename_wkN_nil {Δ : List Kind} {m : Nat} (t : Tm Δ m) :
+    t.tyRename (KRen.wkN (Δ := Δ) []) = t :=
+  (Tm.tySubst_congr (fun _ => rfl) t).trans (Tm.tySubst_id t)
+
+/-- Successive renamings of the kinded variables of a term compose. -/
+private theorem tyRename_tyRename {Δ Ε Ζ : List Kind} {m : Nat} (ρ : KRen Δ Ε) (ρ' : KRen Ε Ζ)
+    (t : Tm Δ m) : (t.tyRename ρ).tyRename ρ' = t.tyRename (fun x => ρ' (ρ x)) := by
+  simp only [Tm.tyRename]
+  rw [Tm.tySubst_tySubst]
+  rfl
+
+/-- Renaming term variables commutes with renaming kinded variables. -/
+private theorem tyRename_rename {Δ Ε : List Kind} {m k : Nat} (ρ : KRen Δ Ε)
+    (τ : Fin m → Fin k) (t : Tm Δ m) : (t.rename τ).tyRename ρ = (t.tyRename ρ).rename τ :=
+  Tm.tySubst_rename _ τ t
+
+/-- The body clause of `unpack_subst`: substituting the body of the inner unpack, which skips the
+package variable, is substituting the outer body and then skipping the package variable. -/
+private theorem unpack_body_subst {Δ : List Kind} {κ : Kind} {m k : Nat} (κs : List Kind)
+    (σ : Fin m → Tm Δ k) (body : Tm (κs.reverseAux (κ :: Δ)) (m + 1)) :
+    (body.rename (SystemF.liftRen Fin.succ)).subst
+        (Tm.liftSub fun i =>
+          ((Tm.liftSub fun i => (σ i).tyRename (KVar.succ (μ := κ))) i).tyRename (KRen.wkN κs)) =
+      (body.subst (Tm.liftSub fun i =>
+          ((σ i).tyRename (KRen.wkN (κ :: κs)) : Tm (κs.reverseAux (κ :: Δ)) k))).rename
+        (SystemF.liftRen Fin.succ) := by
+  rw [Tm.subst_rename, Tm.rename_subst]
+  congr 1
+  funext i
+  cases i using Fin.cases with
+  | zero => rfl
+  | succ j =>
+    simp only [Tm.liftSub, Fin.cases_succ, SystemF.liftRen, tyRename_rename, tyRename_tyRename,
+      Tm.rename_rename]
+    rfl
+
+/-- Term substitution passes through an iterated unpack: the scrutinee is substituted, and the
+body is substituted beneath its payload binder, with the substituted terms weakened past the
+telescope of type binders. -/
+private theorem unpack_subst {Δ : List Kind} {m k : Nat} :
+    ∀ (κs : List Kind) (T : Ty (κs.reverseAux Δ) .star) (R : Ty Δ .star) (e : Tm Δ m)
+      (body : Tm (κs.reverseAux Δ) (m + 1)) (σ : Fin m → Tm Δ k),
+      (ExistsN.unpack κs T R e body).subst σ =
+        ExistsN.unpack κs T R (e.subst σ)
+          (body.subst (Tm.liftSub fun i => (σ i).tyRename (KRen.wkN κs)))
+  | [], T, R, e, body, σ => by
+    simp only [ExistsN.unpack, Tm.subst, tyRename_wkN_nil]
+    rfl
+  | κ :: κs, T, R, e, body, σ => by
+    simp only [ExistsN.unpack, Exists.unpack, Tm.subst]
+    rw [unpack_subst κs T (R.rename KVar.succ) (.var 0) (body.rename (SystemF.liftRen Fin.succ))]
+    congr 4
+    exact unpack_body_subst κs σ body
+
+/-- Instantiating the package variable of an iterated unpack whose body skips that variable
+unpacks the instantiating term. -/
+private theorem unpack_var_zero_instantiate {Δ : List Kind} {m : Nat} (κs : List Kind)
+    (T : Ty (κs.reverseAux Δ) .star) (R : Ty Δ .star) (body : Tm (κs.reverseAux Δ) (m + 1))
+    (a : Tm Δ m) :
+    (ExistsN.unpack κs T R (.var 0) (body.rename (SystemF.liftRen Fin.succ))).instantiate a =
+      ExistsN.unpack κs T R a body := by
+  rw [Tm.instantiate, unpack_subst, Tm.subst_rename]
+  congr 1
+  refine (congrArg (fun σ => Tm.subst σ body) (funext fun i => ?_)).trans (Tm.subst_id body)
+  cases i using Fin.cases <;> rfl
+
+/-- One level of the computation rule: after the unary unpack step, substituting the witness and
+the inner package into the inner unpack gives the iterated unpack of the inner package. -/
+private theorem unpack_tySubst_single_instantiate {Δ : List Kind} {κ : Kind} {m : Nat}
+    (κs : List Kind) (T : Ty (κs.reverseAux (κ :: Δ)) .star) (R : Ty Δ .star) (A : Ty Δ κ)
+    (body : Tm (κs.reverseAux (κ :: Δ)) (m + 1)) (a : Tm Δ m) :
+    ((ExistsN.unpack κs T (R.rename KVar.succ) (.var 0)
+        (body.rename (SystemF.liftRen Fin.succ))).tySubst (Ty.single A)).instantiate a =
+      ExistsN.unpack κs (T.subst (Ty.liftSubN κs (Ty.single A))) R a
+        (body.tySubst (Ty.liftSubN κs (Ty.single A))) := by
+  have hR : (R.rename (KVar.succ (μ := κ))).subst (Ty.single A) = R :=
+    Ty.instantiate_rename_succ R A
+  rw [ExistsN.unpack_tySubst, Tm.tySubst_rename, hR]
+  exact unpack_var_zero_instantiate κs _ R _ a
+
+/-- **Computation rule for iterated packages.** Unpacking an iterated package of the witness
+types `As` and a value `e` reduces to the body with the witness types substituted for the
+telescope `κs` of type variables and `e` for the payload variable. The innermost step is the
+`let` redex `(λx : T. body) e`. -/
+theorem ExistsN.unpack_pack_steps {Δ : List Kind} {m : Nat} (κs : List Kind)
+    (T : Ty (κs.reverseAux Δ) .star) (R : Ty Δ .star) (As : TyList Δ κs) {e : Tm Δ m}
+    (body : Tm (κs.reverseAux Δ) (m + 1)) (hv : Value e) :
+    Relation.ReflTransGen Step (ExistsN.unpack κs T R (ExistsN.pack κs T As e) body)
+      ((ExistsN.instTm κs As body).instantiate e) := by
+  induction κs with
+  | nil =>
+    cases As
+    exact .single (Step.beta hv)
+  | cons κ κs ih =>
+    cases As with
+    | cons A As =>
+      have h1 := Exists.unpack_pack_steps κ (ExistsN.ty (Δ := κ :: Δ) κs T) R A
+        (ExistsN.unpack (Δ := κ :: Δ) κs T (R.rename KVar.succ) (.var 0)
+          (Tm.rename (SystemF.liftRen Fin.succ) (body : Tm (κs.reverseAux (κ :: Δ)) (m + 1))))
+        (pack_value κs (T.subst (Ty.liftSubN κs (Ty.single A))) As hv)
+      have heq := unpack_tySubst_single_instantiate κs T R A body
+        (ExistsN.pack κs (T.subst (Ty.liftSubN κs (Ty.single A))) As e)
+      exact (Eq.mp (congrArg (Relation.ReflTransGen Step _) heq) h1).trans
+        (ih (T := T.subst (Ty.liftSubN κs (Ty.single A))) (As := As)
+          (body := (body : Tm (κs.reverseAux (κ :: Δ)) (m + 1)).tySubst
+            (Ty.liftSubN κs (Ty.single A))))
 
 end Cslib.Languages.LambdaCalculus.FOmega
