@@ -210,12 +210,12 @@ private theorem risk_zeroOneLoss_eq_toReal_error_of_integrable {X Y : Type*}
 
 /-- **Zero-one per-learner failure bound.** Under a uniform convergence bound
 on the subtype zero-one loss, at any positive sample size above the bound at
-halved accuracy, the given ERM learner itself has failure probability at most
-the confidence `δ` over all distributions: the product law of the samples on
-which its error exceeds the optimal error by more than `ε` is at most `δ`. No
-measurability hypothesis on disagreement sets: on a representative sample every
-class member has integrable zero-one loss, which gives the risk-to-error
-conversion.
+halved accuracy, the failure set of the given ERM learner has outer measure at
+most the tolerance under the i.i.d. product law: the outer measure of the
+samples on which its error exceeds the optimal error by more than `ε` is at
+most `δ`. Uniform convergence makes the representative-sample event measurable,
+not every subset of its complement, and the proof does not show the failure set
+measurable.
 
 Source: Shalev-Shwartz and Ben-David, *Understanding Machine Learning*,
 Corollary 4.4. -/
