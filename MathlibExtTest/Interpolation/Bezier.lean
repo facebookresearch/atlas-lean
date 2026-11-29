@@ -25,6 +25,9 @@ namespace MathlibExtTest.Interpolation.Bezier
 #check deCasteljau_real
 #check curve_map
 #check deCasteljau_eq_curve
+#check curve_zero
+#check curve_one
+#check curve_mem_convexHull
 
 /-- Quadratic test control points `(0, 0)`, `(1, 2)`, `(2, 0)`. -/
 private def c : ℕ → ℝ × ℝ
@@ -59,5 +62,13 @@ example : curve 2 c (1 / 2 : ℝ) = (1, 1) := by
 
 example : deCasteljau (1 / 2 : ℝ) c 2 = curve 2 c (1 / 2 : ℝ) :=
   deCasteljau_eq_curve _ _ _
+
+example : curve 2 c (0 : ℝ) = (0, 0) := by
+  rw [curve_zero]
+  rfl
+
+example : curve 2 c (1 : ℝ) = (2, 0) := by
+  rw [curve_one]
+  rfl
 
 end MathlibExtTest.Interpolation.Bezier
