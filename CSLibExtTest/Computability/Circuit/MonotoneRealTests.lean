@@ -93,6 +93,24 @@ example : projection ![true, false] = false := by
   rw [← Bool.not_eq_true, MonotoneRealCircuit.apply_eq_true_iff]
   norm_num [projection]
 
+-- With no input wires, even the first gate is impossible.
+private theorem zero_size_of_no_inputs {k : ℕ} (p : Program monotoneRealSignature 0 k) : k = 0 := by
+  induction p with
+  | empty => rfl
+  | @gate k _ line ih =>
+    subst k
+    obtain ⟨_, a, _, _⟩ := line.exists_monotoneReal
+    cases a with
+    | input i | gate i => exact i.elim0
+
+-- A zero-input program has no gates and hence cannot designate an output wire either.
+example : IsEmpty (MonotoneRealCircuit 0) := by
+  refine ⟨fun c => ?_⟩
+  have hsize := zero_size_of_no_inputs c.circuit.program
+  cases c.circuit.outputs 0 with
+  | input i => exact i.elim0
+  | gate i => exact (Fin.cast hsize i).elim0
+
 -- Independent monotonicity check on a four-row real-gate circuit and a public API client.
 example (a : Bool) : repeated 3 ![a, false] ≤ repeated 3 ![a, true] := by
   cases a with
