@@ -8,3 +8,4 @@ Classical synthetic and metric geometry of the Euclidean plane and space: triang
 - [Solid and spherical geometry](solid-and-spherical/README.md)
 - [Isometries and crystallographic groups](isometries-and-symmetry/README.md)
 - [Foundations and constructions](foundations-and-constructions/README.md)
+- [Euclidean affine spaces](euclidean-affine-spaces/README.md)
