@@ -243,3 +243,157 @@ example : (plantedCliqueModel 2 (by decide)).detectionErrors (PMF.pure full)
   rw [plantedCliqueModel_detectionErrors_eq]
   simp only [PMF.pure_apply, Bool.true_eq_false, ite_false, ite_true, mul_zero, mul_one,
     tsum_zero, PMF.tsum_coe]
+
+private noncomputable def weightedCoin (p q : ℝ≥0) (h : p + q = 1) : PMF Bool :=
+  PMF.ofFintype (fun b => ((if b then p else q : ℝ≥0) : ℝ≥0∞)) (by
+    rw [Fintype.sum_bool]
+    simp only [Bool.false_eq_true, ite_false, ite_true]
+    rw [← ENNReal.coe_add, h, ENNReal.coe_one])
+
+private noncomputable def fair : PMF Bool := weightedCoin (1 / 2) (1 / 2) (by
+  apply Subtype.ext
+  norm_num)
+
+private noncomputable def biased (b : Bool) : PMF Bool :=
+  if b then weightedCoin (3 / 4) (1 / 4) (by apply Subtype.ext; norm_num)
+  else weightedCoin (1 / 4) (3 / 4) (by apply Subtype.ext; norm_num)
+
+private lemma fair_apply (b : Bool) : fair b = ((1 / 2 : ℝ≥0) : ℝ≥0∞) := by
+  cases b <;> simp [fair, weightedCoin, PMF.ofFintype_apply]
+
+private lemma biased_apply (b a : Bool) : biased b a =
+    ((if b = a then 3 / 4 else 1 / 4 : ℝ≥0) : ℝ≥0∞) := by
+  cases b <;> cases a <;> simp [biased, weightedCoin, PMF.ofFintype_apply]
+
+private def hiddenPair (b : Bool) : {S : Finset (Fin 3) // S.card = 2} :=
+  if b then ⟨plantedPair, by decide⟩ else ⟨{0, 2}, by decide⟩
+
+private noncomputable def twoPairPrior := fair.map hiddenPair
+
+private noncomputable def observedEdge (G : SimpleGraph (Fin 3)) : Bool := decide (G.Adj 0 1)
+
+private noncomputable def randomizedTest (G : SimpleGraph (Fin 3)) : PMF Bool :=
+  biased (observedEdge G)
+
+private noncomputable def randomizedSearch (G : SimpleGraph (Fin 3)) : PMF (Finset (Fin 3)) :=
+  (randomizedTest G).map fun b => (hiddenPair b).1
+
+-- Complementation pairs null graphs with edge 01 with null graphs without it, at equal mass.
+private lemma null_observedEdge : (plantedCliqueModel 3 (by decide)).nullLaw.map observedEdge =
+    fair := by
+  let q := (plantedCliqueModel 3 (by decide)).nullLaw.map observedEdge
+  let flip : Equiv.Perm (SimpleGraph (Fin 3)) :=
+    ⟨(·ᶜ), (·ᶜ), compl_compl, compl_compl⟩
+  have hflip (G : SimpleGraph (Fin 3)) : observedEdge (flip G) = !observedEdge G := by
+    by_cases h : G.Adj 0 1 <;> simp [observedEdge, flip, compl_adj, h]
+  have he : q false = q true := by
+    simp only [q, PMF.map_apply, plantedCliqueModel_nullLaw_apply]
+    rw [← flip.tsum_eq (fun G => if true = observedEdge G then
+      (1 / 2 : ℝ≥0∞) ^ (3 : ℕ).choose 2 else 0)]
+    exact tsum_congr fun G => by rw [hflip]; cases observedEdge G <;> rfl
+  have hsum : q true + q false = 1 := by
+    simpa only [tsum_fintype, Fintype.sum_bool] using q.tsum_coe
+  have hhalf : q true = (1 / 2 : ℝ≥0∞) :=
+    (ENNReal.eq_div_iff two_ne_zero ENNReal.ofNat_ne_top).2 (by rwa [he, ← two_mul] at hsum)
+  apply PMF.ext
+  intro b
+  rw [fair_apply, ENNReal.coe_div (by norm_num), ENNReal.coe_one, ENNReal.coe_ofNat]
+  cases b
+  · exact he.trans hhalf
+  · exact hhalf
+
+-- Planting 01 sets the observed bit to true. Planting 02 leaves that bit unchanged.
+private lemma planted_observedEdge (b : Bool) :
+    ((plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1).map observedEdge =
+      if b then PMF.pure true else fair := by
+  let addEdge (G : SimpleGraph (Fin 3)) := G ⊔ edge 0 (if b then 1 else 2)
+  have he (i j : Fin 3) : (edge 0 (if b then 1 else 2) : SimpleGraph (Fin 3)).Adj i j ↔
+      i ∈ (hiddenPair b).1 ∧ j ∈ (hiddenPair b).1 ∧ i ≠ j := by
+    cases b <;> fin_cases i <;> fin_cases j <;> simp [edge_adj, hiddenPair, plantedPair]
+  have hLaw : (plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1 =
+      (plantedCliqueModel 3 (by decide)).nullLaw.map addEdge := by
+    apply PMF.ext
+    intro H
+    rw [plantedCliqueModel_conditionalLaw_apply, ← PMF.toOuterMeasure_apply_singleton _ H,
+      PMF.toOuterMeasure_map_apply]
+    congr 1
+    ext G
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff, ← he, ← sup_adj]
+    exact ⟨fun h => by ext i j; exact (h i j).symm, fun h => by simp [addEdge, h]⟩
+  rw [hLaw, PMF.map_comp]
+  cases b
+  · have h : observedEdge ∘ addEdge = observedEdge := by
+      funext G
+      simp [Function.comp_apply, addEdge, observedEdge, sup_adj, edge_adj]
+    rw [h]
+    exact null_observedEdge
+  · have h : observedEdge ∘ addEdge = Function.const (SimpleGraph (Fin 3)) true := by
+      funext G
+      simp [Function.comp_apply, Function.const, addEdge, observedEdge, sup_adj, edge_adj]
+    rw [h, PMF.map_const]
+    rfl
+
+private lemma fair_bind_biased : fair.bind biased = fair := by
+  apply PMF.ext
+  intro b
+  cases b <;>
+    simp only [PMF.bind_apply, tsum_fintype, Fintype.sum_bool, fair_apply, biased_apply,
+      Bool.false_eq_true, Bool.true_eq_false, ite_true, ite_false, ← ENNReal.coe_mul,
+      ← ENNReal.coe_add, ENNReal.coe_inj] <;>
+    (apply Subtype.ext; norm_num)
+
+private lemma trial (b : Bool) :
+    ((plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1).bind randomizedTest =
+      if b then biased true else fair := by
+  change (((plantedCliqueModel 3 (by decide)).conditionalLaw (hiddenPair b).1).bind
+    (biased ∘ observedEdge)) = _
+  rw [← PMF.bind_map _ observedEdge biased, planted_observedEdge]
+  cases b <;> simp [fair_bind_biased, PMF.pure_bind]
+
+private lemma search_mass (p : PMF (SimpleGraph (Fin 3))) (b : Bool) :
+    (p.bind randomizedSearch) (hiddenPair b).1 = (p.bind randomizedTest) b := by
+  have hInj : Function.Injective (fun b : Bool => (hiddenPair b).1) := by
+    intro a b
+    cases a <;> cases b <;> decide
+  simp only [PMF.bind_apply, randomizedSearch]
+  refine tsum_congr fun G => congrArg (p G * ·) ?_
+  rw [PMF.map_apply, tsum_eq_single b]
+  · simp
+  · intro a ha
+    exact ite_eq_right (fun h => ha (hInj h.symm))
+
+private lemma average_two_pairs (f : {S : Finset (Fin 3) // S.card = 2} → ℝ≥0∞) :
+    ∑' S, twoPairPrior S * f S = fair false * f (hiddenPair false) +
+      fair true * f (hiddenPair true) := by
+  simp only [twoPairPrior, PMF.map_apply, tsum_fintype, Fintype.sum_bool, add_mul, ite_mul,
+    zero_mul, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true, add_comm]
+
+-- Hidden 01 is recovered with chance 3/4. Hidden 02 is recovered with chance 1/2.
+example : (plantedCliqueModel 3 (by decide)).searchSuccess twoPairPrior randomizedSearch =
+    ((5 / 8 : ℝ≥0) : ℝ≥0∞) := by
+  rw [plantedCliqueModel_searchSuccess_eq, average_two_pairs, search_mass, search_mass, trial,
+    trial]
+  simp only [fair_apply, biased_apply, Bool.false_eq_true, ite_false, ite_true, ← ENNReal.coe_mul,
+    ← ENNReal.coe_add, ENNReal.coe_inj]
+  apply Subtype.ext
+  norm_num
+
+-- A fair observed bit gives false positives at rate 1/2. Under the alternative, the two
+-- plants miss with probabilities 1/4 and 1/2, so the false-negative rate is 3/8.
+example : (plantedCliqueModel 3 (by decide)).detectionErrors twoPairPrior randomizedTest =
+    (((1 / 2 : ℝ≥0) : ℝ≥0∞), ((3 / 8 : ℝ≥0) : ℝ≥0∞)) := by
+  rw [plantedCliqueModel_detectionErrors_eq, ← PMF.bind_apply, ← PMF.bind_apply]
+  have hAlt : (plantedCliqueModel 3 (by decide)).alternativeLaw twoPairPrior =
+      twoPairPrior.bind ((plantedCliqueModel 3 (by decide)).conditionalLaw ∘ Subtype.val) := by
+    apply PMF.ext
+    intro H
+    rw [plantedCliqueModel_alternativeLaw_apply, PMF.bind_apply]
+    rfl
+  congr 1
+  · change (((plantedCliqueModel 3 (by decide)).nullLaw.bind (biased ∘ observedEdge)) true) = _
+    rw [← PMF.bind_map _ observedEdge biased, null_observedEdge, fair_bind_biased, fair_apply]
+  · rw [hAlt, PMF.bind_bind, PMF.bind_apply, average_two_pairs]
+    simp only [Function.comp_apply, trial, fair_apply, biased_apply, Bool.true_eq_false,
+      Bool.false_eq_true, ite_false, ite_true, ← ENNReal.coe_mul, ← ENNReal.coe_add, ENNReal.coe_inj]
+    apply Subtype.ext
+    norm_num
