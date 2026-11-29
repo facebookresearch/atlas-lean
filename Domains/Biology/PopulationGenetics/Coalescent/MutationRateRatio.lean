@@ -40,9 +40,10 @@ new-class sites per reference-class site. A zero reference count gives `none`. -
 noncomputable def countRatioEstimate (refRate : ℝ≥0) (sRef sNew : ℕ) : Option ℝ≥0 :=
   if sRef = 0 then none else some (refRate * (sNew / (sRef : ℝ≥0)))
 
-/-- Derived method-of-moments estimate allowing unequal target sizes. Divide each observed count
-by its own target size. A zero target size in either class or a zero reference count gives `none`;
-with all three positive, a zero new-class count gives `some 0`. -/
+/-- Derived method-of-moments estimate allowing unequal target sizes. If both target sizes
+`lRef`, `lNew` and the reference count `sRef` are positive, return
+`some (refRate * ((sNew / lNew) / (sRef / lRef)))`. A zero new-class count then gives `some 0`.
+If either target size or the reference count is zero, return `none`. -/
 noncomputable def targetAdjustedEstimate (refRate : ℝ≥0) (lRef lNew sRef sNew : ℕ) : Option ℝ≥0 :=
   if lRef = 0 ∨ lNew = 0 ∨ sRef = 0 then none
   else some (refRate * ((sNew / (lNew : ℝ≥0)) / (sRef / (lRef : ℝ≥0))))
@@ -68,7 +69,8 @@ theorem targetAdjustedEstimate_eq_some_iff {refRate rate : ℝ≥0} {lRef lNew s
 
 /-- On a random finite genealogy with integrable total branch length, suppose that, conditional
 on the tree, the branch counts are independent Poisson variables with means `rate * targets`
-times the respective branch lengths. Then `E[S] = rate * targets * E[total branch length]`.
+times the respective branch lengths. The segregating-site count `S` is the sum of those branch
+counts. Then `E[S] = rate * targets * E[total branch length]`.
 No particular coalescent law or closed form for its mean length is needed. -/
 theorem integral_segSites_per_target {Ω G B : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
     [Fintype B] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → G} (hX : Measurable X)
@@ -87,7 +89,8 @@ theorem integral_segSites_per_target {Ω G B : Type*} [MeasurableSpace Ω] [Meas
 
 /-- Suppose that, given the tree, the counts on its finitely many branches are independent
 Poisson variables within each class, with means equal to branch length times that class's
-aggregate intensity `rᵢ * lᵢ`. If the two total branch lengths are integrable with the same
+aggregate intensity `rᵢ * lᵢ`. Let `Sᵢ` be the total segregating-site count for class `i`,
+the sum of its branch counts. If the two total branch lengths are integrable with the same
 positive mean and `0 < r₁ * l₁`, then `E[S₂] / E[S₁] = (r₂ * l₂) / (r₁ * l₁)`.
 Independence between classes is not required. -/
 theorem integral_segSites_ratio {Ω G B : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
