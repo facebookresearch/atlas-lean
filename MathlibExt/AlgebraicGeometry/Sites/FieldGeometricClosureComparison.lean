@@ -106,9 +106,6 @@ theorem fieldClosurePointHom_app_injective (σ : Ω →ₐ[k] Ψ)
   apply (cancel_epi (fieldClosureSpec k Ω Ψ σ)).mp
   exact congrArg (fun z => z.left) h
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
--- The retained v1 proof reached an implicit-transparency @Etale/Over type mismatch.
 /-- Let Ω be a separable closure of k, Ψ a separably closed k-field, and σ : Ω →ₐ[k] Ψ. For every
 étale U → Spec(k), the fiber map from Ω-valued lifts to Ψ-valued lifts induced by σ is
 surjective. The object U may be nonaffine or have infinitely many components. -/
@@ -116,7 +113,7 @@ theorem fieldClosurePointHom_app_surjective (σ : Ω →ₐ[k] Ψ)
     (U : (Spec (.of k)).Etale) :
     Function.Surjective ((fieldClosurePointHom k Ω Ψ σ).hom.app U) := by
   intro z
-  let : Etale U.hom := U.prop
+  letI hU : Etale (U.hom : U.left ⟶ Spec (.of k)) := U.prop
   let z0 : Spec (.of Ψ) ⟶ U.left := z.left
   have hz0 : z0 ≫ U.hom = Spec.algebraMap k Ψ := Over.w z
   obtain ⟨R, j, _, hj, _⟩ := exists_affine_mem_range_and_range_subset
@@ -124,19 +121,19 @@ theorem fieldClosurePointHom_app_surjective (σ : Ω →ₐ[k] Ψ)
   have hrange : Set.range z0.base ⊆ Set.range j.base := by
     rintro _ ⟨a, rfl⟩
     rwa [Subsingleton.elim a default]
-  let y := IsOpenImmersion.lift j z0 hrange
+  let y : Spec R ⟶ U.left := IsOpenImmersion.lift j z0 hrange
   have hy : y ≫ j = z0 := IsOpenImmersion.lift_fac j z0 hrange
-  let f := j ≫ U.hom
-  let : Algebra k R := (Spec.preimage f).hom.toAlgebra
+  let f : Spec R ⟶ Spec (.of k) := j ≫ U.hom
+  letI : Algebra k R := (Spec.preimage f).hom.toAlgebra
   have hf : Spec.algebraMap k R = f := Spec.map_preimage f
   have hr : (algebraMap k R).Etale := by
     apply (HasRingHomProperty.Spec_iff (P := @Etale)).mp
     rw [Spec.map_preimage]
     dsimp [f]
     infer_instance
-  let : Algebra.Etale k R := (RingHom.etale_algebraMap).mp hr
-  let : Module.Free k R := Module.Free.of_divisionRing k R
-  let : Module.Finite k R := Algebra.FormallyUnramified.finite_of_free k R
+  letI : Algebra.Etale k R := (RingHom.etale_algebraMap).mp hr
+  letI : Module.Free k R := Module.Free.of_divisionRing k R
+  letI : Module.Finite k R := Algebra.FormallyUnramified.finite_of_free k R
   have hyf : y ≫ Spec.algebraMap k R = Spec.algebraMap k Ψ := by
     exact (congrArg (y ≫ ·) hf).trans
       ((Category.assoc y j U.hom).symm.trans
@@ -145,7 +142,7 @@ theorem fieldClosurePointHom_app_surjective (σ : Ω →ₐ[k] Ψ)
   let A : CommAlgCat.FiniteEtale.{u} k := CommAlgCat.FiniteEtale.of k R
   let μΩ : R →ₐ[k] Ω :=
     CommAlgCat.FiniteEtale.liftAlgHom k Ω Ψ σ A μ
-  let r0 := Spec.map (CommRingCat.ofHom μΩ.toRingHom)
+  let r0 : Spec (.of Ω) ⟶ Spec R := Spec.map (CommRingCat.ofHom μΩ.toRingHom)
   have hcomp : fieldClosureSpec k Ω Ψ σ ≫ r0 = y := by
     change Spec.map (CommRingCat.ofHom σ.toRingHom) ≫
       Spec.map (CommRingCat.ofHom μΩ.toRingHom) = y
@@ -161,7 +158,9 @@ theorem fieldClosurePointHom_app_surjective (σ : Ω →ₐ[k] Ψ)
     exact (Category.assoc r0 j U.hom).trans
       ((congrArg (r0 ≫ ·) hf.symm).trans
         ((Spec.homEquivAlgHom (R := k) (A := R) (B := Ω)).symm μΩ).property)
-  refine ⟨Over.homMk (r0 ≫ j) hr0, ?_⟩
+  let lift : (Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber.obj U :=
+    Over.homMk (r0 ≫ j) hr0
+  refine ⟨lift, ?_⟩
   apply Over.OverMorphism.ext
   change fieldClosureSpec k Ω Ψ σ ≫ (r0 ≫ j) = z0
   rw [← Category.assoc, hcomp, hy]
@@ -218,7 +217,9 @@ def fieldClosureCommonStalkIso (σ : Ω →ₐ[k] Ψ) :
       (smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ψ)).sheafFiber
         (A := AddCommGrpCat.{max u w}) where
   hom := (fieldClosureCommonPointIso.{u, w} k Ω Ψ σ).hom.sheafFiber
+    (A := AddCommGrpCat.{max u w})
   inv := (fieldClosureCommonPointIso.{u, w} k Ω Ψ σ).inv.sheafFiber
+    (A := AddCommGrpCat.{max u w})
   hom_inv_id := by
     rw [← GrothendieckTopology.Point.Hom.sheafFiber_comp,
       (fieldClosureCommonPointIso.{u, w} k Ω Ψ σ).inv_hom_id]

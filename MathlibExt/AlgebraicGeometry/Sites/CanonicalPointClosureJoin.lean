@@ -55,16 +55,15 @@ def fieldCanonicalResidueClosureAlgebra (k : Type u) [Field k] (x : Spec (.of k)
 
 attribute [local instance] fieldCanonicalResidueClosureAlgebra
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Canonical residue closure is a separable closure of the base field.
 
 With the transported `k`-algebra structure, the residue-field separable closure satisfies
 `IsSepClosure k`. -/
 theorem fieldCanonicalResidueClosure_isSepClosure (k : Type u) [Field k] (x : Spec (.of k)) :
     IsSepClosure k (fieldCanonicalResidueClosure k x) := by
-  let r := (Spec (.of k)).residueField x
-  let S := fieldCanonicalResidueClosure k x
-  let e := (Spec.residueFieldIsoOfField x).commRingCatIsoToRingEquiv
+  let r : Type u := (Spec (.of k)).residueField x
+  let S : Type u := fieldCanonicalResidueClosure k x
+  let e : r ≃+* k := (Spec.residueFieldIsoOfField x).commRingCatIsoToRingEquiv
   have he : (algebraMap k S).comp e.toRingHom =
       (RingEquiv.refl S).toRingHom.comp (algebraMap r S) := by
     apply RingHom.ext
@@ -75,7 +74,8 @@ theorem fieldCanonicalResidueClosure_isSepClosure (k : Type u) [Field k] (x : Sp
     rw [e.symm_apply_apply]
   have hsep : Algebra.IsSeparable k S :=
     Algebra.IsSeparable.of_equiv_equiv e (RingEquiv.refl S) he
-  exact ⟨inferInstance, hsep⟩
+  have hclosed : IsSepClosed S := inferInstance
+  exact ⟨hclosed, hsep⟩
 
 attribute [local instance] fieldCanonicalResidueClosure_isSepClosure
 
@@ -99,7 +99,6 @@ theorem fieldCanonicalResidueClosureEquiv_algebraMap (k : Type u) [Field k]
       (algebraMap k (fieldCanonicalResidueClosure k x) a) = algebraMap k Ω a :=
   (fieldCanonicalResidueClosureEquiv k Ω x).commutes a
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Inverse residue isomorphism gives the residue point morphism.
 
 Taking spectra of the inverse field-spectrum residue isomorphism gives the canonical map from
@@ -112,7 +111,6 @@ theorem fieldSpecResidueIso_inv_map (k : Type u) [Field k] (x : Spec (.of k)) :
       Spec.map (CommRingCat.ofHom (algebraMap k x.asIdeal.ResidueField)) = _
   exact Spec.map_residueFieldIso_inv_eq_fromSpecResidueField (.of k) x
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Canonical closure algebra map gives the canonical geometric morphism.
 
 The spectrum map of the base-field inclusion in the residue closure is the canonical geometric
@@ -125,11 +123,13 @@ theorem fieldCanonicalResidueClosure_algebraMap_spec (k : Type u) [Field k] (x :
       (algebraMap ((Spec (.of k)).residueField x) (fieldCanonicalResidueClosure k x))) ≫
       (Spec (.of k)).fromSpecResidueField x
   rw [← fieldSpecResidueIso_inv_map k x, ← Spec.map_comp]
-  congr 1
+  apply congrArg (fun f : CommRingCat.of k ⟶
+    CommRingCat.of (fieldCanonicalResidueClosure k x) => Spec.map f)
+  ext a
+  rfl
 
 attribute [local instance] IsSepClosure.sep_closed
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Canonical and prescribed field geometric points are isomorphic.
 
 For a prescribed separable closure in the scheme universe, the canonical common geometric
@@ -137,13 +137,21 @@ point is isomorphic to the prescribed common point. -/
 def fieldCanonicalCommonPointIso (k Ω : Type u) [Field k] [Field Ω]
     [Algebra k Ω] [IsSepClosure k Ω] (x : Spec (.of k)) :
     smallEtaleGeometricPointCommon.{u, w} (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x) ≅
-      smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω) :=
-  (eqToIso (congrArg (fun f => smallEtaleGeometricPointCommon.{u, w} f)
-    (fieldCanonicalResidueClosure_algebraMap_spec k x).symm)) ≪≫
-      (fieldClosureCommonPointIso.{u, w} k (fieldCanonicalResidueClosure k x) Ω
-        (fieldCanonicalResidueClosureEquiv k Ω x).toAlgHom).symm
+      smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω) := by
+  let S : Type u := fieldCanonicalResidueClosure k x
+  letI : Algebra k S := fieldCanonicalResidueClosureAlgebra k x
+  letI : IsSepClosure k S := fieldCanonicalResidueClosure_isSepClosure k x
+  let p : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)
+  let r : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k S)
+  have hp : p = r := congrArg
+    (fun f : Spec (.of S) ⟶ Spec (.of k) => smallEtaleGeometricPointCommon.{u, w} f)
+    (fieldCanonicalResidueClosure_algebraMap_spec k x).symm
+  let e : smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω) ≅ r :=
+    fieldClosureCommonPointIso.{u, w} k S Ω (fieldCanonicalResidueClosureEquiv k Ω x).toAlgHom
+  exact eqToIso hp ≪≫ e.symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Prescribed field stalk compares with the canonical residue stalk.
 
 The point isomorphism induces a natural isomorphism from the prescribed stalk functor to the
@@ -156,7 +164,9 @@ def fieldCanonicalCommonStalkIso (k Ω : Type u) [Field k] [Field Ω]
         (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)).sheafFiber
         (A := AddCommGrpCat.{max u w}) where
   hom := (fieldCanonicalCommonPointIso.{u, w} k Ω x).hom.sheafFiber
+    (A := AddCommGrpCat.{max u w})
   inv := (fieldCanonicalCommonPointIso.{u, w} k Ω x).inv.sheafFiber
+    (A := AddCommGrpCat.{max u w})
   hom_inv_id := by
     rw [← GrothendieckTopology.Point.Hom.sheafFiber_comp,
       (fieldCanonicalCommonPointIso.{u, w} k Ω x).inv_hom_id]
@@ -166,7 +176,6 @@ def fieldCanonicalCommonStalkIso (k Ω : Type u) [Field k] [Field Ω]
       (fieldCanonicalCommonPointIso.{u, w} k Ω x).hom_inv_id]
     exact GrothendieckTopology.Point.Hom.sheafFiber_id _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Field stalk comparison preserves geometric germ coordinates.
 
 The prescribed-point germ followed by the stalk comparison equals the canonical-point germ at
@@ -181,15 +190,16 @@ theorem fieldCanonicalCommonStalkIso_germ (k Ω : Type u) [Field k] [Field Ω]
       (smallEtaleGeometricPointCommon.{u, w}
         (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)).toPresheafFiber U
           ((fieldCanonicalCommonPointIso.{u, w} k Ω x).hom.hom.app U z) Q.obj := by
-  let p := smallEtaleGeometricPointCommon.{u, w}
+  let p : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w}
       (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)
-  let q := smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
-  let h := (fieldCanonicalCommonPointIso.{u, w} k Ω x).hom
+  let q : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
+  let h : p ⟶ q := (fieldCanonicalCommonPointIso.{u, w} k Ω x).hom
   change q.toPresheafFiber U z Q.obj ≫ h.presheafFiber.app Q.obj =
     p.toPresheafFiber U (h.hom.app U z) Q.obj
   exact q.toPresheafFiber_presheafFiberDesc (A := AddCommGrpCat.{max u w}) (P := Q.obj) _ _ U z
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Prescribed field stalk is left adjoint to the canonical skyscraper.
 
 Transport the canonical point adjunction through the stalk comparison to obtain this
@@ -200,13 +210,18 @@ def fieldCanonicalSkyscraperAdjunction (k Ω : Type u) [Field k] [Field Ω]
         (A := AddCommGrpCat.{max u w}) ⊣
       (smallEtaleGeometricPointCommon.{u, w}
         (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)).skyscraperSheafFunctor
-        (A := AddCommGrpCat.{max u w}) :=
-  ((smallEtaleGeometricPointCommon.{u, w}
-      (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)).skyscraperSheafAdjunction
-      (A := AddCommGrpCat.{max u w})).ofNatIsoLeft
-        (fieldCanonicalCommonStalkIso.{u, w} k Ω x).symm
+        (A := AddCommGrpCat.{max u w}) := by
+  let p : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)
+  let q : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
+  let adj : p.sheafFiber (A := AddCommGrpCat.{max u w}) ⊣
+      p.skyscraperSheafFunctor (A := AddCommGrpCat.{max u w}) :=
+    p.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
+  let e : q.sheafFiber (A := AddCommGrpCat.{max u w}) ≅
+      p.sheafFiber (A := AddCommGrpCat.{max u w}) := fieldCanonicalCommonStalkIso.{u, w} k Ω x
+  exact adj.ofNatIsoLeft e.symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Canonical and prescribed field skyscraper functors are isomorphic.
 
 Uniqueness of right adjoints gives a natural isomorphism from the canonical skyscraper functor
@@ -217,12 +232,19 @@ def fieldCanonicalSkyscraperIso (k Ω : Type u) [Field k] [Field Ω]
         (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)).skyscraperSheafFunctor
         (A := AddCommGrpCat.{max u w}) ≅
       (smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)).skyscraperSheafFunctor
-        (A := AddCommGrpCat.{max u w}) :=
-  Adjunction.rightAdjointUniq (fieldCanonicalSkyscraperAdjunction.{u, w} k Ω x)
-    ((smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)).skyscraperSheafAdjunction
-      (A := AddCommGrpCat.{max u w}))
+        (A := AddCommGrpCat.{max u w}) := by
+  let p : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (smallEtaleCanonicalGeometricMorphism (Spec (.of k)) x)
+  let q : (Spec (.of k)).smallEtaleTopology.Point.{max u w} :=
+    smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
+  let adj : q.sheafFiber (A := AddCommGrpCat.{max u w}) ⊣
+      p.skyscraperSheafFunctor (A := AddCommGrpCat.{max u w}) :=
+    fieldCanonicalSkyscraperAdjunction.{u, w} k Ω x
+  let adj' : q.sheafFiber (A := AddCommGrpCat.{max u w}) ⊣
+      q.skyscraperSheafFunctor (A := AddCommGrpCat.{max u w}) :=
+    q.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
+  exact Adjunction.rightAdjointUniq adj adj'
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Field skyscraper comparison respects the adjunction unit.
 
 The transported canonical unit followed by the skyscraper comparison equals the prescribed-
@@ -236,9 +258,10 @@ theorem fieldCanonicalSkyscraperIso_unit (k Ω : Type u) [Field k] [Field Ω]
     let adj' := q.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
     adj.unit.app Q ≫ s.hom.app (q.sheafFiber.obj Q) = adj'.unit.app Q := by
   intro q s adj adj'
+  change adj.unit.app Q ≫ (Adjunction.rightAdjointUniq adj adj').hom.app
+    (q.sheafFiber.obj Q) = adj'.unit.app Q
   exact Adjunction.unit_rightAdjointUniq_hom_app adj adj' Q
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Field skyscraper comparison respects the adjunction counit.
 
 Apply the prescribed stalk to the skyscraper comparison and then its counit; the result is the
@@ -252,6 +275,8 @@ theorem fieldCanonicalSkyscraperIso_counit (k Ω : Type u) [Field k] [Field Ω]
     let adj' := q.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
     q.sheafFiber.map (s.hom.app M) ≫ adj'.counit.app M = adj.counit.app M := by
   intro q s adj adj'
+  change q.sheafFiber.map ((Adjunction.rightAdjointUniq adj adj').hom.app M) ≫
+    adj'.counit.app M = adj.counit.app M
   exact Adjunction.rightAdjointUniq_hom_app_counit adj adj' M
 
 end AlgebraicGeometry.Scheme.DerivedSections
