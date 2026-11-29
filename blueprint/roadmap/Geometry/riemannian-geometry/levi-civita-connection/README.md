@@ -16,3 +16,4 @@
 - [Curvature of a connection in coordinates](curvature.md)
 - [Amari's question: does every metric admit a dually flat structure?](every-metric-admits-dually-flat-structur.md)
 - [Not every Riemannian metric admits a dually flat structure](every-metric-admits-dually-flat-structur-2.md)
+- [Metric compatibility and zero torsion of the canonical connection](canonical-connection-laws.md)
