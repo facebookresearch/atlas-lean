@@ -12,7 +12,7 @@ Bayes' rule and conjugate models, expectation-maximization for mixtures and late
 - [Mean-field variational inference](mean-field-variational-inference/README.md)
 - [Mixture models](mixture-models/README.md)
 - [Monte Carlo and importance sampling](monte-carlo-and-importance-sampling/README.md)
-- [Normal-normal posterior, one-draw marginal form](normal-normal-posterior-one-draw-marginal-form/README.md)
+- [Conjugate posteriors and finite-model Bayes rules](conjugate-posteriors-and-finite-model-bayes-rule/README.md)
 - [Rejection sampling](rejection-sampling/README.md)
 - [Markov chain Monte Carlo](markov-chain-monte-carlo/README.md)
 - [Langevin Monte Carlo](langevin-monte-carlo/README.md)

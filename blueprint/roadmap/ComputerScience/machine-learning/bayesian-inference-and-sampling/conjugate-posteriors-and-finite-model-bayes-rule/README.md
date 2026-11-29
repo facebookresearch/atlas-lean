@@ -1,4 +1,4 @@
-# Normal-normal posterior, one-draw marginal form
+# Conjugate posteriors and finite-model Bayes rules
 
 - [One-draw marginal law](gaussian-marginal-law-one-eq-gaussian-li.md)
 - [Normal-Normal posterior, marginal form](posterior-gaussian-marginal-law-one.md)
