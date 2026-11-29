@@ -13,7 +13,7 @@ $$\psi_{L/K}(v) = \int_0^v (G^0 : G^w)\,dw.$$
 
 ## Depends on
 
-- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md), for the groups $G_u$
+- [The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md), for the groups $G_u$
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\psi_{L/K}$, the inverse of $\varphi_{L/K}$
 
 ## Proof depends on

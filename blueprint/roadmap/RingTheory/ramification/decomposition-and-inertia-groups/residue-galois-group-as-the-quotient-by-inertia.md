@@ -14,7 +14,7 @@ where $G_0$ is the inertia subgroup, the ramification group of index $0$ at $\ma
 For a finite Galois extension $L/K$ of complete discretely valued fields whose residue fields $k_L \supseteq k_K$ are
 perfect of characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $B = \mathcal{O}_L$, $A = \mathcal{O}_K$ and
 $\mathfrak{p} = \mathfrak{m}_K$, this gives $G/G_0 \cong \operatorname{Aut}(k_L/k_K)$. The extension $k_L/k_K$ is then
-Galois: by [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), $(G_0 : 1) = e(L/K)$, so that
+Galois: by [Order of the inertia group](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/card-inertia-eq-ramification-idx-in-mul.md), $(G_0 : 1) = e(L/K)$, so that
 $\operatorname{Aut}(k_L/k_K)$ has order $[L : K]/e(L/K) = [k_L : k_K]$; hence
 
 $$G_{-1}/G_0 \cong \operatorname{Gal}(k_L/k_K).$$
@@ -28,7 +28,7 @@ $\mathfrak{m}_B$ being all of $G$.
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.3.1, p. 24, the short exact sequence $1 \to \operatorname{Gal}(L_1/L_0) \to \operatorname{Gal}(L_1/K) \to
-  \operatorname{Gal}(k_L/k) \to 1$ in Remark 1.65; §1.3.2, p. 24, item (ii), $G_K/I_K = \operatorname{Gal}(K^{\mathrm{ur}}/K)
+  \operatorname{Gal}(k_L/k) \to 1$ in the passage after Remark 1.65, pp. 23–24; §1.3.2, p. 24, item (ii), $G_K/I_K = \operatorname{Gal}(K^{\mathrm{ur}}/K)
   = \operatorname{Gal}(\bar k/k)$, the same statement for the absolute Galois group.
 - The Stacks Project, Section 15.114 (tag 09E3): Definition 15.114.3 (the decomposition group $D$ of a maximal ideal
   $\mathfrak{m}$ of the integral closure of a discrete valuation ring in a finite Galois extension, and the inertia

@@ -1,6 +1,7 @@
-# Quotients of the unit filtration of a discretely valued field
+# Quotients of the unit filtration of a local field
 
-Let $L$ be a discretely valued field with ring of integers $\mathcal{O}_L$, maximal ideal $\mathfrak{m}_L$ and residue
+Let $L$ be a local field in the sense of Fontaine–Ouyang, a complete discretely valued field whose residue field is
+perfect of characteristic $p > 0$, with ring of integers $\mathcal{O}_L$, maximal ideal $\mathfrak{m}_L$ and residue
 field $k_L$, let $U_L = \mathcal{O}_L^\times$ and $U_L^i = 1 + \mathfrak{m}_L^i$ for $i \ge 1$. Then:
 
 1. reduction modulo $\mathfrak{m}_L$ induces an isomorphism $U_L/U_L^1 \cong k_L^\times$;
@@ -8,6 +9,9 @@ field $k_L$, let $U_L = \mathcal{O}_L^\times$ and $U_L^i = 1 + \mathfrak{m}_L^i$
    $U_L^i/U_L^{i+1}$ with the additive group $\mathfrak{m}_L^i/\mathfrak{m}_L^{i+1}$, which does not depend on any
    choice; and multiplication by $\pi_L^{-i}$ for a uniformizer $\pi_L$ identifies $\mathfrak{m}_L^i/\mathfrak{m}_L^{i+1}$
    with the additive group of $k_L$, an isomorphism that depends on $\pi_L$.
+
+Item 1 holds for any valuation subring of a field, as Mathlib's
+`ValuationSubring.unitsModPrincipalUnitsEquivResidueFieldUnits`.
 
 ## Depends on
 
