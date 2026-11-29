@@ -76,7 +76,11 @@ private lemma bracket_value :
     detector ((differential ℤ A 1).rTensor A (word ⊗ₜ[ℤ] x)) = -1 := by
   rw [LinearMap.rTensor_tmul, detector_tmul, word, differential_apply_ιMulti]
   have hi : Finset.Ici (0 : Fin 1) = {0} := by decide
-  unfold bracketBoundary
+  change coordinate (exteriorPower.oneEquiv ℤ A
+    (∑ i : Fin 1, ∑ j ∈ Finset.Ici i, (-1 : ℤ) ^ (i.val + j.val + 1) •
+      exteriorPower.ιMulti ℤ 1
+        (Matrix.vecCons ⁅pair i.castSucc, pair j.succ⁆
+          (j.removeNth (i.castSucc.removeNth pair))))) * coordinate x = -1
   rw [Fin.sum_univ_one, hi, Finset.sum_singleton, map_smul,
     exteriorPower.oneEquiv_ιMulti]
   change coordinate ((-1 : ℤ) • ⁅x, y⁆) * coordinate x = -1
