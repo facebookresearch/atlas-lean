@@ -54,7 +54,8 @@ private instance : Module S Q :=
 
 private lemma two_smul_zero (m : M) : (2 : ℤ) • m = 0 := by
   exact (Int.cast_smul_eq_zsmul (ZMod 2) (2 : ℤ) m).symm.trans
-    (by simp only [smul_eq_mul, ZMod.natCast_self 2, zero_mul])
+    (by
+       rw [smul_eq_mul, show ((2 : ℤ) : ZMod 2) = 0 by norm_num, zero_mul])
 
 private lemma IM_eq_bot : IM = ⊥ := by
   apply le_antisymm ?_ bot_le
