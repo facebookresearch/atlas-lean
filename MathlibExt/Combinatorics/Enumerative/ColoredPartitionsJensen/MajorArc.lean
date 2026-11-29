@@ -38,17 +38,16 @@ integral over an unbounded line:
 `M₀(a) = ∫_{−1}^{1} (1−t²)^a dt > 0`
   (from the moment recurrence `M_{k+1}(a)(2a+2k+3) = (2k+1) M_k(a)`, one integration by parts);
 * `bH_*`: the **reflection defect** `bH ν w = bT (1−ν) w − w^ν bT (1+ν) w` satisfies
-  `bH (ν+1) = −ν bH ν + w bH (ν−1)`, vanishes at every natural `ν`, and
-`bH (1/2) w = e^{−2√w}/√Real.pi`;
-  so `|bH (r/2 + 1) w| ≤ (r+2)! (w+1)^{r+1} e^{−2√w}` (`abs_bH_le`);
-* `bT_neg_half_eq`:
-`bT (−r/2) w = w^{r/2+1} besselInt ((r+1)/2) (2√w) / (M₀ Γ(r/2+2)) + bH (r/2+1) w`.
+  `bH (ν+1) w = −ν bH ν w + w bH (ν−1) w` (`bH_rec`, `w > 0`), vanishes at every natural `ν`
+  (`bH_nat`, `w > 0`), and `bH (1/2) w = e^{−2√w}/√Real.pi` (`bH_half`, `w ≥ 0`);
+  so `|bH (r/2 + 1) w| ≤ (r+2)! (w+1)^{r+1} e^{−2√w}` (`abs_bH_le`, `w ≥ 1`);
+* `bT_neg_half_eq`: for `w ≥ 0`,
+  `bT (−r/2) w = w^{r/2+1} besselInt ((r+1)/2) (2√w) / (M₀ Γ(r/2+2)) + bH (r/2+1) w`.
 
-So the major-arc series is the `BesselMain` model `besselInt ((r+1)/2) (2√(Am))` up to an explicit
-positive constant and
-an additive error `e^{−2√w}·poly`, i.e. relatively `e^{−4√(Am)}·poly` (`le_besselInt` gives the
-lower bound
-`besselInt a z ≥ e^{z−1} z^{−(a+1)}/(a+1)` for `z ≥ 1`).
+So for `w = Am ≥ 1`, the major-arc series is the `BesselMain` model
+`besselInt ((r+1)/2) (2√(Am))` up to an explicit positive constant and an additive error
+`e^{−2√w}·poly`, i.e. relatively `e^{−4√(Am)}·poly` (`le_besselInt` gives the lower bound
+`besselInt a z ≥ e^{z−1} z^{−(a+1)}/(a+1)` for `a ≥ 0`, `z ≥ 1`).
 -/
 
 open Filter Topology Set MeasureTheory
