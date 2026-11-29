@@ -179,12 +179,33 @@ theorem deriv_derivWeierstrassP {z : ℂ} (hz : z ∉ L.lattice) :
   simp only [G] at this
   linear_combination this
 
+/-- **The affine Weierstrass curve of a lattice is nonsingular.** For a period pair $L$ with
+invariants $g_2, g_3$ and a point $(x, y)$ with $y^2 = 4x^3 - g_2x - g_3$, the partial derivatives
+$F_y = 2y$ and $F_x = g_2 - 12x^2$ of $F(x, y) = y^2 - (4x^3 - g_2x - g_3)$ do not both vanish; the
+conclusion is stated with $-F_x = 12x^2 - g_2$. The implicit function theorem then gives $y$ as a
+local coordinate when $y = 0$, and $x$ otherwise; that chart statement is not proved here.
+
+Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Lemma 3.6 and the proof of
+Proposition 3.7, p. 95. -/
+theorem curve_nonsingular {x y : ℂ} (h : y ^ 2 = 4 * x ^ 3 - L.g₂ * x - L.g₃) :
+    y ≠ 0 ∨ 12 * x ^ 2 - L.g₂ ≠ 0 := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨hy, hx⟩ := hc
+  apply L.discriminant_ne_zero
+  have hg2 : L.g₂ = 12 * x ^ 2 := by linear_combination -hx
+  have hg3 : L.g₃ = -8 * x ^ 3 := by
+    rw [hy] at h
+    linear_combination h - x * hg2
+  rw [hg2, hg3]
+  ring
+
 /-- **$\wp''$ does not vanish at the half periods.** For a period pair $L$ with lattice $\Lambda$
 and $z \notin \Lambda$ with $2z \in \Lambda$, $\wp''(z) \ne 0$.
 
-The proof: $\wp'(z) = 0$, so $e = \wp(z)$ is a root of $4X^3 - g_2X - g_3$; if also
-$\wp''(z) = 6e^2 - g_2/2 = 0$ then $e$ is a double root, and $g_2^3 - 27g_3^2 = 0$, contradicting
-`PeriodPair.discriminant_ne_zero`. -/
+The proof: $\wp'(z) = 0$, so $(\wp(z), 0)$ lies on the curve $y^2 = 4x^3 - g_2x - g_3$, and
+`PeriodPair.curve_nonsingular` gives $12\wp(z)^2 - g_2 \ne 0$, that is,
+$\wp''(z) = 6\wp(z)^2 - g_2/2 \ne 0$. -/
 theorem deriv_derivWeierstrassP_ne_zero {z : ℂ} (hz : z ∉ L.lattice) (h2 : 2 * z ∈ L.lattice) :
     deriv L.derivWeierstrassP z ≠ 0 := by
   rw [L.deriv_derivWeierstrassP hz]
@@ -192,11 +213,10 @@ theorem deriv_derivWeierstrassP_ne_zero {z : ℂ} (hz : z ∉ L.lattice) (h2 : 2
   have h0 : L.derivWeierstrassP z = 0 := (L.derivWeierstrassP_eq_zero_iff hz).2 h2
   have hc := L.derivWeierstrassP_sq z hz
   rw [h0] at hc
-  apply L.discriminant_ne_zero
-  have hg2 : L.g₂ = 12 * L.weierstrassP z ^ 2 := by linear_combination -2 * h
-  have hg3 : L.g₃ = -8 * L.weierstrassP z ^ 3 := by linear_combination hc - L.weierstrassP z * hg2
-  rw [hg2, hg3]
-  ring
+  rcases L.curve_nonsingular (x := L.weierstrassP z) (y := 0) (by linear_combination hc) with
+    hy | hx
+  · exact hy rfl
+  · exact hx (by linear_combination 2 * h)
 
 /-- **$\wp$ is a local biholomorphism away from the lattice and the half periods.** For a period
 pair $L$ with lattice $\Lambda$ and $z \notin \Lambda$ with $\wp'(z) \ne 0$ (equivalently
@@ -217,7 +237,8 @@ $C^\omega$ at $z$ for the model `𝓘(ℂ)`.
 
 This is the part of Milne's Proposition 3.7 at the three points of $E_L(\mathbb{C})$ with $y = 0$,
 where $y$ is a local coordinate. Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3,
-proof of Proposition 3.7, p. 95. -/
+Proposition 3.7, p. 95 (the geometric result), with Lemma 3.6 for the distinct roots
+$\wp(z)$ at the half periods. -/
 theorem isLocalDiffeomorphAt_derivWeierstrassP {z : ℂ} (hz : z ∉ L.lattice)
     (h2 : 2 * z ∈ L.lattice) : IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω L.derivWeierstrassP z :=
   Complex.isLocalDiffeomorphAt_of_analyticAt (L.analyticOnNhd_derivWeierstrassP z hz)
@@ -263,7 +284,9 @@ affine chart $u = X/Y$, $v = Z/Y$ of $\mathbb{P}^2$ around $\infty = (0 : 1 : 0)
 $\wp(l)/\wp'(l)$ and $1/\wp'(l)$ are $0$ by Lean's conventions) is analytic at $l$ and sends $l$
 to $(0, 0)$, the point at infinity.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, proof of Proposition 3.7, p. 95. -/
+Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7, p. 95 (the geometric
+result); the Laurent expansions of $\wp$ and $\wp'$ at the lattice points are those of the proof
+of Chapter III, Proposition 2.6, pp. 89–90. -/
 theorem analyticAt_chartAtInfinity {l : ℂ} (hl : l ∈ L.lattice) :
     AnalyticAt ℂ (fun z ↦ (L.weierstrassP z / L.derivWeierstrassP z, (L.derivWeierstrassP z)⁻¹))
       l ∧ L.weierstrassP l / L.derivWeierstrassP l = 0 ∧ (L.derivWeierstrassP l)⁻¹ = 0 := by
@@ -284,8 +307,8 @@ theorem analyticAt_chartAtInfinity {l : ℂ} (hl : l ∈ L.lattice) :
   refine AnalyticAt.prod (AnalyticAt.div (by fun_prop) hD hD0) (AnalyticAt.div (by fun_prop) hD hD0)
 
 /-- **The coordinate $x/y$ at the point at infinity.** For a period pair $L$ with lattice
-$\Lambda$ and $l \in \Lambda$, the function $z \mapsto \wp(z)/\wp'(z)$ (with value $0$ at $l$) has
-derivative $-1/2$ at $l$. -/
+$\Lambda$ and $l \in \Lambda$, the function $z \mapsto \wp(z)/\wp'(z)$ has derivative $-1/2$ at
+$l$ (its value at $l$ is $0$, `PeriodPair.analyticAt_chartAtInfinity`). -/
 theorem hasDerivAt_weierstrassP_div_derivWeierstrassP {l : ℂ} (hl : l ∈ L.lattice) :
     HasDerivAt (fun z ↦ L.weierstrassP z / L.derivWeierstrassP z) (-1 / 2) l := by
   lift l to L.lattice using hl
@@ -305,13 +328,15 @@ theorem deriv_weierstrassP_div_derivWeierstrassP {l : ℂ} (hl : l ∈ L.lattice
   (L.hasDerivAt_weierstrassP_div_derivWeierstrassP hl).deriv
 
 /-- **The parametrization is a local biholomorphism at the point at infinity.** For a period pair
-$L$ with lattice $\Lambda$ and $l \in \Lambda$, the function $z \mapsto \wp(z)/\wp'(z)$ (with value
-$0$ at $l$), the coordinate $u = X/Y$ of the parametrization near $\infty = (0 : 1 : 0)$, is a
-local diffeomorphism of class $C^\omega$ at $l$ for the model `𝓘(ℂ)`.
+$L$ with lattice $\Lambda$ and $l \in \Lambda$, the function $z \mapsto \wp(z)/\wp'(z)$, the
+coordinate $u = X/Y$ of the parametrization near $\infty = (0 : 1 : 0)$ (its value at $l$ is $0$,
+`PeriodPair.analyticAt_chartAtInfinity`), is a local diffeomorphism of class $C^\omega$ at $l$ for
+the model `𝓘(ℂ)`.
 
 This is the part of Milne's Proposition 3.7 at the point at infinity of $E_L(\mathbb{C})$, where
-$x/y$ is a local coordinate. Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, proof of
-Proposition 3.7, p. 95. -/
+$x/y$ is a local coordinate. Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3,
+Proposition 3.7, p. 95 (the geometric result); the derivative $-1/2$ comes from the Laurent
+expansions in the proof of Chapter III, Proposition 2.6, pp. 89–90. -/
 theorem isLocalDiffeomorphAt_weierstrassP_div_derivWeierstrassP {l : ℂ} (hl : l ∈ L.lattice) :
     IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω (fun z ↦ L.weierstrassP z / L.derivWeierstrassP z) l :=
   Complex.isLocalDiffeomorphAt_of_analyticAt
@@ -350,26 +375,6 @@ theorem inv_derivWeierstrassP_eq (z : ℂ) :
   have hc := L.derivWeierstrassP_sq z hz
   field_simp
   linear_combination hc
-
-/-- **The affine Weierstrass curve of a lattice is nonsingular.** For a period pair $L$ with
-invariants $g_2, g_3$ and a point $(x, y)$ with $y^2 = 4x^3 - g_2x - g_3$, the partial derivatives
-$2y$ and $12x^2 - g_2$ of $y^2 - (4x^3 - g_2x - g_3)$ do not both vanish. So $y$ is a local
-coordinate at the points with $y = 0$ and $x$ at the others, by the implicit function theorem.
-
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Lemma 3.6 and the proof of
-Proposition 3.7, p. 95. -/
-theorem curve_nonsingular {x y : ℂ} (h : y ^ 2 = 4 * x ^ 3 - L.g₂ * x - L.g₃) :
-    y ≠ 0 ∨ 12 * x ^ 2 - L.g₂ ≠ 0 := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨hy, hx⟩ := hc
-  apply L.discriminant_ne_zero
-  have hg2 : L.g₂ = 12 * x ^ 2 := by linear_combination -hx
-  have hg3 : L.g₃ = -8 * x ^ 3 := by
-    rw [hy] at h
-    linear_combination h - x * hg2
-  rw [hg2, hg3]
-  ring
 
 /-- **The Weierstrass parametrization is locally biholomorphic in the charts of $E_L$.** Let $L$
 be a period pair with lattice $\Lambda$, Weierstrass function $\wp$ and derivative $\wp'$. For
