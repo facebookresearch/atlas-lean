@@ -185,7 +185,7 @@ theorem fieldDerivedSectionsInvariantsIso_toRightDerivedZero
     let _ : P.Additive := inferInstance
     let _ : G.Additive := fieldInvariantFunctor_additive.{u, w} k Ω
     let α : P ≅ T ⋙ G := fieldGlobalSectionsInvariantsIso.{u, w} k Ω
-    let e : P.rightDerived q ≅ T ⋙ G.rightDerived q :=
+    let e : P.rightDerived 0 ≅ T ⋙ G.rightDerived 0 :=
       Functor.rightDerivedPrecompIsoOfIso
         (C := C) (D := D) (A := A) (P := P) T G α 0
     (P.toRightDerivedZero.app Q ≫ e.hom.app Q) =
