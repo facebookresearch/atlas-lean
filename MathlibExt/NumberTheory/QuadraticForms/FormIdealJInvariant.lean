@@ -33,13 +33,19 @@ For the root $\tau_f$ of $a\tau^2 + b\tau + c$ in the upper half-plane this file
 * `BinaryQuadraticForm.jInvariant_eq_jFunction_of_root`:
   $j(\mathfrak{a}_f) = 1728\, g_2^3 / (g_2^3 - 27 g_3^2) = E_4(\tau_f)^3 / \Delta(\tau_f)$;
 * `BinaryQuadraticForm.jFunction_root_eq_jInvariant`: the statements above together;
-* `BinaryQuadraticForm.existsUnique_reduced_of_isProperIdeal`: every proper ideal of
-  $\mathcal{O}$ is homothetic to $\mathbb{Z} + \mathbb{Z}\tau_f$ for exactly one reduced primitive
-  form $f$ of discriminant $D$, and its $j$-invariant is $j(\tau_f)$.
+* `BinaryQuadraticForm.existsUnique_reduced_of_isProperIdeal`: for every proper ideal $L$ of
+  $\mathcal{O}$ there is exactly one reduced primitive form $f$ of discriminant $D$ for which some
+  root $\tau_f$ in the upper half-plane has $\mathbb{Z} + \mathbb{Z}\tau_f$ homothetic to $L$ and
+  $j(L) = j(\tau_f)$.
 
 The source is Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025,
 Lecture 15 (Definition 15.4, Theorem 15.5, Definition 15.7), Lecture 17 (proof of Theorem 17.10)
-and Lecture 21, §21.7.
+and Lecture 21, §21.7. The lattice $\mathfrak{a}_f$ follows the convention of the ATLAS page
+"Form classes and proper ideal classes of an imaginary quadratic order".
+
+The explicit-root calculation, the integer-span argument and the generator shift adapt the proofs
+of the private lemmas `root_im_pos`, `rootH_root`, `isHomothetic_of_periods` and
+`isProperIdeal_of_form` of `MathlibExt.NumberTheory.QuadraticForms.FormClassCorrespondence`.
 -/
 
 @[expose] public section
@@ -66,7 +72,8 @@ private theorem explicitRoot_im_pos {a b : ℤ} (ha : 0 < a) (hD : D < 0) :
   simp only [add_im, ofReal_im, mul_im, I_re, ofReal_re, zero_mul, I_im, one_mul, zero_add]
   exact div_pos (Real.sqrt_pos.mpr (abs_pos.mpr (by exact_mod_cast hD.ne))) (by positivity)
 
-/-- The number `(-b + i √|D|) / (2a)` is a root of `a τ² + b τ + c` when `b² - 4ac = D < 0`. -/
+/-- The number `(-b + i √|D|) / (2a)` is a root of `a τ² + b τ + c` when `a > 0` and
+`b² - 4ac = D < 0`. -/
 private theorem explicitRoot_root {a b c : ℤ} (ha : 0 < a) (hD : D < 0)
     (hdisc : discrim a b c = D) :
     (a : ℂ) * ((-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / (2 * a)) ^ 2 +
@@ -127,9 +134,7 @@ end Aux
 $D = b^2 - 4ac < 0$, and let $\tau$ in the upper half-plane be a root of $a\tau^2 + b\tau + c = 0$.
 Then $\tau = \frac{-b + \sqrt{D}}{2a}$ with $\sqrt{D} = i\sqrt{|D|}$.
 
-Source: the page "Form classes and proper ideal classes of an imaginary quadratic order" ("If τ
-in the upper half-plane is the root of aτ² + bτ + c = 0 with a > 0, then τ = (−b + √D)/(2a)");
-the computation is written out here. -/
+Source: the quadratic formula; the computation is written out here. -/
 theorem coe_eq_of_root {a b c D : ℤ} (ha : 0 < a) (hdisc : discrim a b c = D) (hD : D < 0)
     {τ : ℍ} (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + b * τ + c = 0) :
     (τ : ℂ) = (-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / (2 * a) := by
@@ -145,10 +150,10 @@ $\mathfrak{a}_f = \mathbb{Z}a + \mathbb{Z}\frac{-b + \sqrt{D}}{2}$. Then
 $\mathbb{Z} + \mathbb{Z}\tau = a^{-1}\mathfrak{a}_f$, and so $\mathbb{Z} + \mathbb{Z}\tau$ is
 homothetic to $\mathfrak{a}_f$. Primitivity of $(a, b, c)$ is not needed.
 
-Source: the page "Form classes and proper ideal classes of an imaginary quadratic order" ("the
-lattice ℤ + ℤτ = a⁻¹𝔞_f is homothetic to 𝔞_f"); compare Andrew V. Sutherland, *18.783 Elliptic
-Curves*, lecture notes, MIT, Fall 2025, Lecture 17, proof of Theorem 17.10 ("The fractional ideal
-[1, τ] is homothetic to a"). -/
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 17,
+proof of Theorem 17.10 ("The fractional ideal [1, τ] is homothetic to a"); the lattice
+$\mathfrak{a}_f$ follows the convention of the ATLAS page "Form classes and proper ideal classes of
+an imaginary quadratic order". -/
 theorem lattice_ofTau_eq_inv_smul {a b c D : ℤ} (ha : 0 < a) (hdisc : discrim a b c = D)
     (hD : D < 0) {τ : ℍ} (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + b * τ + c = 0) {L : PeriodPair}
     (h1 : L.ω₁ = a) (h2 : L.ω₂ = (-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / 2) :
@@ -168,9 +173,8 @@ underlying set is $\mathbb{Z} + \mathbb{Z}\frac{D + \sqrt{D}}{2}$ ($\sqrt{D} = i
 the endomorphism ring $\{\lambda \in \mathbb{C} : \lambda\Lambda \subseteq \Lambda\}$ of
 $\Lambda = \mathbb{Z} + \mathbb{Z}\tau$ is $\mathcal{O}$.
 
-Source: the page "Form classes and proper ideal classes of an imaginary quadratic order" ("so its
-endomorphism ring is 𝒪"); Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall
-2025, Lecture 17, proof of Theorem 17.10 ("we must have n = a and O = [1, aτ]"). The comparison
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 17,
+proof of Theorem 17.10 ("we must have n = a and O = [1, aτ]"). The comparison
 $a\tau = \frac{D + \sqrt{D}}{2} - \frac{D + b}{2}$ with `BinaryQuadraticForm.endomorphismRing_ofTau`
 is written out here. -/
 theorem isProperIdeal_ofTau_of_root {a b c D : ℤ} (hprim : Int.gcd (Int.gcd a b : ℤ) c = 1)
@@ -214,11 +218,10 @@ $$1728\,\frac{g_2(L)^3}{g_2(L)^3 - 27\,g_3(L)^2} = \frac{E_4(\tau)^3}{\Delta(\ta
 
 Primitivity of $(a, b, c)$ is not needed.
 
-Source: the page "Form classes and proper ideal classes of an imaginary quadratic order" ("and
-j(τ) = j(𝔞_f) … The two agree on ℤ + ℤτ … and j(Λ) is unchanged when Λ is replaced by a
-homothetic lattice"); Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall
-2025, Lecture 15, Theorem 15.5 (the homothety invariance, from its proof) and Definition 15.7
-("j(τ) = j([1, τ])"). -/
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 15,
+Theorem 15.5 (the homothety invariance, from its proof) and Definition 15.7 ("j(τ) = j([1, τ])");
+the lattice $\mathfrak{a}_f$ follows the convention of the ATLAS page "Form classes and proper
+ideal classes of an imaginary quadratic order". -/
 theorem jInvariant_eq_jFunction_of_root {a b c D : ℤ} (ha : 0 < a) (hdisc : discrim a b c = D)
     (hD : D < 0) {τ : ℍ} (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + b * τ + c = 0) {L : PeriodPair}
     (h1 : L.ω₁ = a) (h2 : L.ω₂ = (-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / 2) :
@@ -241,10 +244,10 @@ $\frac{-b + \sqrt{D}}{2}$, whose lattice is $\mathfrak{a}_f$. Then:
    $\mathrm{jFunction}(\tau) = E_4(\tau)^3/\Delta(\tau)$ both at $\mathbb{Z} + \mathbb{Z}\tau$ and
    at $\mathfrak{a}_f$.
 
-Source: the page "Form classes and proper ideal classes of an imaginary quadratic order" (the
-paragraph beginning "If τ in the upper half-plane is the root of aτ² + bτ + c = 0 with a > 0");
-Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 15,
-Theorem 15.5 and Definition 15.7, and Lecture 17, proof of Theorem 17.10. -/
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 15,
+Theorem 15.5 and Definition 15.7, and Lecture 17, proof of Theorem 17.10; the lattice
+$\mathfrak{a}_f$ follows the convention of the ATLAS page "Form classes and proper ideal classes of
+an imaginary quadratic order". -/
 theorem jFunction_root_eq_jInvariant {a b c D : ℤ} (hprim : Int.gcd (Int.gcd a b : ℤ) c = 1)
     (ha : 0 < a) (hdisc : discrim a b c = D) (hD : D < 0) {𝒪 : Subring ℂ}
     (h𝒪 : (𝒪 : Set ℂ) = {z | ∃ m n : ℤ, z = m + n * ((D + I * (Real.sqrt |(D : ℝ)| : ℂ)) / 2)})
@@ -269,10 +272,12 @@ $\sqrt{D} = i\sqrt{|D|}$, and let $\mathcal{O} \subseteq \mathbb{C}$ be a subrin
 set is $\mathbb{Z} + \mathbb{Z}\frac{D + \sqrt{D}}{2}$. Then for every period pair $L$ that is a
 proper ideal of $\mathcal{O}$ there is exactly one integer triple $f = (a, b, c)$ that is a Gauss
 reduced form ($|b| \le a \le c$, with $b \ge 0$ if $|b| = a$ or $a = c$) with
-$\gcd(a, b, c) = 1$ and $b^2 - 4ac = D$ such that, for some (necessarily the) root $\tau_f$ of
-$a\tau^2 + b\tau + c = 0$ in the upper half-plane, $\mathbb{Z} + \mathbb{Z}\tau_f$ is homothetic to
-$L$; and for this $f$,
-$1728\, g_2(L)^3/(g_2(L)^3 - 27 g_3(L)^2) = \mathrm{jFunction}(\tau_f)$.
+$\gcd(a, b, c) = 1$ and $b^2 - 4ac = D$ for which there exists a root $\tau_f$ of
+$a\tau^2 + b\tau + c = 0$ in the upper half-plane such that both $\mathbb{Z} + \mathbb{Z}\tau_f$ is
+homothetic to $L$ and $1728\, g_2(L)^3/(g_2(L)^3 - 27 g_3(L)^2) = \mathrm{jFunction}(\tau_f)$.
+
+The uniqueness is among forms having such a root with both properties. The root of a form in the
+upper half-plane is itself unique (`BinaryQuadraticForm.root_unique`).
 
 Together with `BinaryQuadraticForm.isProperIdeal_ofTau_of_root` (each
 $\mathbb{Z} + \mathbb{Z}\tau_f$ is a proper ideal), this says that as $f$ runs over the reduced
