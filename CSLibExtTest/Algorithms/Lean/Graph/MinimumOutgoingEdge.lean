@@ -85,6 +85,27 @@ example : ¬IsMinimumOutgoingEdge (G := edge (0 : Fin 3) 1) (fun _ ↦ 0) {0}
   exact not_reachable_of_neighborSet_right_eq_empty (by decide : (0 : Fin 3) ≠ 2) hisolated
     (hconn 0 2)
 
+-- The path 0–1–2 has no edge inside {0, 2}, so no subtree of any MST has that vertex set.
+-- Nevertheless 01 is a minimum outgoing edge of the set when all weights are zero.
+example : ¬((starGraph (1 : Fin 3)).induce {0, 2}).Connected ∧
+    IsMinimumOutgoingEdge (G := starGraph (1 : Fin 3)) (fun _ ↦ 0) {0, 2}
+      ⟨s(0, 1), starGraph_center_adj' (by decide)⟩ := by
+  refine ⟨?_, ?_⟩
+  · have hind : (starGraph (1 : Fin 3)).induce {0, 2} = ⊥ := by
+      have hne (v : ({0, 2} : Set (Fin 3))) : v.val ≠ 1 := by
+        intro h
+        have hv := v.property
+        rw [h] at hv
+        exact (by decide : (1 : Fin 3) ∉ ({0, 2} : Set (Fin 3))) hv
+      ext a b
+      simp [hne a, hne b]
+    intro hc
+    have hr := hc ⟨0, by decide⟩ ⟨2, by decide⟩
+    rw [hind, reachable_bot] at hr
+    exact (by decide : (0 : Fin 3) ≠ 2) (congrArg Subtype.val hr)
+  · apply (isMinimumOutgoingEdge_mk_iff _).mpr
+    exact ⟨connected_starGraph 1, Or.inl ⟨by decide, by decide⟩, fun _ _ _ _ _ ↦ le_rfl⟩
+
 -- A client can retrieve the weight bound for any adjacent pair leaving the fragment.
 example (h : IsMinimumOutgoingEdge weight4 {0} ⟨s(0, 1), by decide⟩) :
     weight4 ⟨s(0, 1), by decide⟩ ≤ weight4 ⟨s(0, 3), by decide⟩ :=
@@ -167,5 +188,17 @@ example : ¬IsMinimumSpanningTree weight3 (⊥ : SimpleGraph (Fin 3)) := by
   intro h
   have hcard := (isMinimumSpanningTree_iff.mp h).2.1.ncard_edgeSet_add_one
   simp at hcard
+
+-- The star centered at 0 is a tree, but edge 02 is absent from the ambient path 0–1–2.
+-- With all weights zero, containment is what disqualifies it.
+example : (starGraph (0 : Fin 3)).IsTree ∧
+    ¬IsMinimumSpanningTree (G := starGraph (1 : Fin 3)) (fun _ ↦ 0) (starGraph 0) := by
+  refine ⟨isTree_starGraph 0, ?_⟩
+  have hmissing : ¬(starGraph (1 : Fin 3)).Adj 0 2 := by
+    rw [starGraph_adj]
+    decide
+  intro h
+  have hcontained := (isMinimumSpanningTree_iff.mp h).1
+  exact hmissing (hcontained (starGraph_center_adj (by decide : (0 : Fin 3) ≠ 2)))
 
 end Cslib.Algorithms.Lean.MinimumSpanningTree
