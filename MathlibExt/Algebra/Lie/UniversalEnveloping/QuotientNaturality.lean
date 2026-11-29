@@ -81,11 +81,16 @@ theorem envelopingQuotientEquiv_naturality (S : LieSubmodule R L M)
     letI := LieModule.universalEnvelopingModule R L N
     letI := LieModule.universalEnvelopingModule R L (M ⧸ S)
     letI := LieModule.universalEnvelopingModule R L (N ⧸ T)
+    let hU : toEnvelopingSubmodule S ≤
+        (toEnvelopingSubmodule T).comap (LieModuleHom.toUniversalEnvelopingLinearMap f) := by
+      have h0 : toEnvelopingSubmodule S ≤ toEnvelopingSubmodule (T.comap f) :=
+        (envelopingOrderIso (R := R) (L := L) (M := M)).monotone h
+      exact (toEnvelopingSubmodule_comap f T) ▸ h0
     (LieModuleHom.toUniversalEnvelopingLinearMap (mapQ S T f h)).comp
         (envelopingQuotientEquiv S).toLinearMap =
       (envelopingQuotientEquiv T).toLinearMap.comp
         (Submodule.mapQ (toEnvelopingSubmodule S) (toEnvelopingSubmodule T)
-          (LieModuleHom.toUniversalEnvelopingLinearMap f) h) := by
+          (LieModuleHom.toUniversalEnvelopingLinearMap f) hU) := by
   letI := LieModule.universalEnvelopingModule R L M
   letI := LieModule.universalEnvelopingModule R L N
   letI := LieModule.universalEnvelopingModule R L (M ⧸ S)
@@ -95,10 +100,8 @@ theorem envelopingQuotientEquiv_naturality (S : LieSubmodule R L M)
   induction q using Submodule.Quotient.induction_on with
   | _ m =>
     change mapQ S T f h (envelopingQuotientEquiv S (Submodule.Quotient.mk m)) =
-      envelopingQuotientEquiv T
-        (Submodule.mapQ (toEnvelopingSubmodule S) (toEnvelopingSubmodule T)
-          (LieModuleHom.toUniversalEnvelopingLinearMap f) h (Submodule.Quotient.mk m))
-    rw [envelopingQuotientEquiv_mk, Submodule.mapQ_apply, envelopingQuotientEquiv_mk]
+      envelopingQuotientEquiv T (Submodule.Quotient.mk (f m))
+    rw [envelopingQuotientEquiv_mk, envelopingQuotientEquiv_mk]
     exact mapQ_mk S T f h m
 
 /-- Extending Lie quotient descent agrees with native enveloping-linear quotient descent. -/
@@ -128,12 +131,11 @@ theorem envelopingQuotientEquiv_first_mk (f : M →ₗ⁅R,L⁆ N) (m : M) :
     letI := LieModule.universalEnvelopingModule R L f.range
     (LieModuleEquiv.toUniversalEnvelopingLinearEquiv (LieModuleHom.quotKerEquivRange f))
         (envelopingQuotientEquiv f.ker (Submodule.Quotient.mk m)) =
-      ⟨f m, LieModuleHom.mem_range.mpr ⟨m, rfl⟩⟩ := by
-  letI := LieModule.universalEnvelopingModule R L M
-  letI := LieModule.universalEnvelopingModule R L (M ⧸ f.ker)
-  letI := LieModule.universalEnvelopingModule R L f.range
-  rw [envelopingQuotientEquiv_mk]
+      ⟨f m, (LieModuleHom.mem_range f (f m)).mpr ⟨m, rfl⟩⟩ := by
   apply Subtype.ext
+  change (LieModuleHom.quotKerEquivRange f
+    (envelopingQuotientEquiv f.ker (Submodule.Quotient.mk m)) : N) = f m
+  rw [envelopingQuotientEquiv_mk]
   exact LieModuleHom.quotKerEquivRange_mk f m
 
 end LieSubmodule
@@ -160,7 +162,7 @@ def restrictedQuotientMap (f : L →ₗ⁅R⁆ L') (g : M →ₗ[R] N)
   letI := LieModule.universalEnvelopingModule R L' (N ⧸ T)
   letI : Module (UniversalEnvelopingAlgebra R L) (N ⧸ T) :=
     Module.compHom (N ⧸ T) (UniversalEnvelopingAlgebra.map R f).toRingHom
-  let gQ := Submodule.mapQ S.toSubmodule T.toSubmodule g h
+  let gQ : M ⧸ S →ₗ[R] N ⧸ T := Submodule.mapQ S.toSubmodule T.toSubmodule g h
   have hQ (x : L) (q : M ⧸ S) : gQ ⁅x, q⁆ = ⁅f x, gQ q⁆ := by
     obtain ⟨m, rfl⟩ := LieSubmodule.Quotient.surjective_mk' S q
     change LieSubmodule.Quotient.mk' T (g ⁅x, m⁆) =
