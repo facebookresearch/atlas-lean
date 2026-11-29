@@ -46,7 +46,7 @@ def t1Verify (c : Fin 4) : Option (Fin 3) :=
 
 def t1Space : Finset (Fin 4) := Finset.univ
 
-theorem t1Synth_spec : SynthSpec t1Space t1Ok t1Synth := by
+theorem t1Synth_spec : SynthSpec ↑t1Space t1Ok t1Synth := by
   constructor
   · intro E c hc
     simp only [t1Synth] at hc
@@ -91,14 +91,14 @@ theorem t1Verify_spec : VerifySpec t1Ok t1Verify := by
 
 theorem t1_cegis : cegis t1Synth t1Verify 5 [] = .solution 1 := by decide
 
-theorem t1_correct : (1 : Fin 4) ∈ t1Space ∧ ∀ x, t1Ok 1 x :=
+theorem t1_correct : (1 : Fin 4) ∈ ↑t1Space ∧ ∀ x, t1Ok 1 x :=
   cegis_sound_solution t1Synth_spec t1Verify_spec t1_cegis
 
 theorem t1_zero_fails : ∃ x, ¬ t1Ok 0 x := ⟨1, by decide⟩
 
 def t2Synth : List (Fin 3) → Option (Fin 4) := fun _ => none
 
-theorem t2Synth_spec : SynthSpec ∅ t1Ok t2Synth := by
+theorem t2Synth_spec : SynthSpec ↑(∅ : Finset (Fin 4)) t1Ok t2Synth := by
   constructor
   · intro E c hc
     simp [t2Synth] at hc
@@ -107,8 +107,8 @@ theorem t2Synth_spec : SynthSpec ∅ t1Ok t2Synth := by
 
 theorem t2_cegis : cegis t2Synth t1Verify 1 [] = .noSolution := rfl
 
-theorem t2_no_solution : ¬ ∃ c ∈ (∅ : Finset (Fin 4)), ∀ x, t1Ok c x :=
-  cegis_sound_noSolution t2Synth_spec t1Verify_spec t2_cegis
+theorem t2_no_solution : ¬ ∃ c ∈ ↑(∅ : Finset (Fin 4)), ∀ x, t1Ok c x :=
+  cegis_sound_noSolution t2Synth_spec t2_cegis
 
 theorem t3_zero : cegis t1Synth t1Verify 0 [] = .outOfFuel := rfl
 
@@ -229,7 +229,7 @@ def t4Synth (E : List (Fin 1 → ZMod 3)) : Option (ring.Term (Fin 1)) :=
 def t4Verify (c : ring.Term (Fin 1)) : Option (Fin 1 → ZMod 3) :=
   t4Inputs.find? fun x => !decide (t4Ok c x)
 
-theorem t4Synth_spec : SynthSpec exGrammar t4Ok t4Synth := by
+theorem t4Synth_spec : SynthSpec ↑exGrammar t4Ok t4Synth := by
   constructor
   · intro E c hc
     simp only [t4Synth] at hc
@@ -289,5 +289,28 @@ theorem exAdd_isSolution : exInstance.IsSolution exAdd := by
     simp only [exAddSym, funMap_sumInl]
     simp only [exAdd, add_def, Term.realize_functions_apply₂,
       Term.realize_var, Matrix.cons_val_fin_one]
+
+def t5Synth : List Unit → Option Empty := fun _ => none
+
+def t5Verify : Empty → Option Unit := fun e => e.elim
+
+theorem t5Synth_spec : SynthSpec (∅ : Set Empty) (fun _ _ => True) t5Synth := by
+  constructor
+  · intro E c hc
+    simp [t5Synth] at hc
+  · intro E _ c _
+    exact Empty.elim c
+
+theorem t5Verify_spec : VerifySpec (fun _ _ => True) t5Verify := by
+  constructor
+  · intro c _
+    exact Empty.elim c
+  · intro c _ _
+    exact Empty.elim c
+
+theorem t5_cegis : cegis t5Synth t5Verify 1 [] = .noSolution := rfl
+
+theorem t5_no_solution : ¬ ∃ c ∈ (∅ : Set Empty), ∀ _ : Unit, True :=
+  (cegis_sound t5Synth_spec t5Verify_spec).2 t5_cegis
 
 end Cslib.Synthesis

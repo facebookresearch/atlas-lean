@@ -19,9 +19,9 @@ Solar-Lezama's thesis, Section 4.2.
 
 The grammar is a set of candidate terms, and the background theory is taken
 as axioms with no satisfiability requirement. Substitution `φ[f/e]` is read
-semantically, via the expanded structure. The abstract loop's soundness uses
-a finite candidate space `S : Finset C`; finiteness is otherwise needed only
-for termination.
+semantically, via the expanded structure. The abstract loop's soundness holds
+for an arbitrary candidate set `S : Set C`; finiteness (`S : Finset C`) is
+used only for termination and completeness.
 -/
 
 @[expose] public section
@@ -43,7 +43,10 @@ def interpretFn {L : Language.{u, v}} {M : Type w} {k : ℕ} [L.Structure M]
   funMap {_n} f xs := e.realize (f.down ▸ xs)
   RelMap {_n} r _ := Empty.elim r
 
-/-- A syntax-guided synthesis instance over background language `L`. -/
+/-- A one-sorted syntax-guided synthesis instance over `L`: a theory `T` (a
+set of axioms, no consistency requirement), a set `G` of candidate terms in
+the `k` parameters, and a specification `φ` with `m` free variables over `L`
+extended by one `k`-ary function symbol. -/
 structure SyGuSInstance (L : Language.{u, v}) (k m : ℕ) where
   /-- Background theory. -/
   T : L.Theory
@@ -77,7 +80,7 @@ inductive CegisResult (C : Type*) where
 
 /-- Synthesizer specification: return a candidate in `S` consistent with `E`,
 or report that none exists. -/
-def SynthSpec {C X : Type*} (S : Finset C) (ok : C → X → Prop)
+def SynthSpec {C X : Type*} (S : Set C) (ok : C → X → Prop)
     (synth : List X → Option C) : Prop :=
   (∀ (E : List X) (c : C), synth E = some c → c ∈ S ∧ ∀ x ∈ E, ok c x) ∧
     ∀ (E : List X), synth E = none → ∀ c ∈ S, ∃ x ∈ E, ¬ ok c x
@@ -113,7 +116,7 @@ theorem cegis_succ {C X : Type*} (synth : List X → Option C)
         | none => CegisResult.solution c
         | some x => cegis synth verify n (x :: E) := rfl
 
-theorem cegis_sound_solution {C X : Type*} {S : Finset C} {ok : C → X → Prop}
+theorem cegis_sound_solution {C X : Type*} {S : Set C} {ok : C → X → Prop}
     {synth : List X → Option C} {verify : C → Option X}
     (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify)
     {n : ℕ} {E : List X} {c : C}
@@ -137,9 +140,9 @@ theorem cegis_sound_solution {C X : Type*} {S : Finset C} {ok : C → X → Prop
         simp only [hv] at h
         exact ih h
 
-theorem cegis_sound_noSolution {C X : Type*} {S : Finset C} {ok : C → X → Prop}
+theorem cegis_sound_noSolution {C X : Type*} {S : Set C} {ok : C → X → Prop}
     {synth : List X → Option C} {verify : C → Option X}
-    (hsynth : SynthSpec S ok synth) (_hverify : VerifySpec ok verify)
+    (hsynth : SynthSpec S ok synth)
     {n : ℕ} {E : List X}
     (h : cegis synth verify n E = .noSolution) :
     ¬ ∃ c ∈ S, ∀ x, ok c x := by
@@ -164,13 +167,13 @@ theorem cegis_sound_noSolution {C X : Type*} {S : Finset C} {ok : C → X → Pr
 /-- Soundness of CEGIS under `SynthSpec S ok synth` and `VerifySpec ok verify`:
 reported solutions are globally correct, and `noSolution` excludes a globally
 correct member of `S`. -/
-theorem cegis_sound {C X : Type*} {S : Finset C} {ok : C → X → Prop}
+theorem cegis_sound {C X : Type*} {S : Set C} {ok : C → X → Prop}
     {synth : List X → Option C} {verify : C → Option X}
     (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify)
-    {n : ℕ} {E : List X} {c : C} :
-    (cegis synth verify n E = .solution c → c ∈ S ∧ ∀ x, ok c x) ∧
+    {n : ℕ} {E : List X} :
+    (∀ {c}, cegis synth verify n E = .solution c → c ∈ S ∧ ∀ x, ok c x) ∧
       (cegis synth verify n E = .noSolution → ¬ ∃ c ∈ S, ∀ x, ok c x) :=
-  ⟨cegis_sound_solution hsynth hverify, cegis_sound_noSolution hsynth hverify⟩
+  ⟨cegis_sound_solution hsynth hverify, cegis_sound_noSolution hsynth⟩
 
 /-- Candidates in `S` consistent with all of `E`. -/
 noncomputable def consistentFinset {C X : Type*} (S : Finset C)
@@ -214,7 +217,7 @@ theorem card_consistentFinset_lt_of_counterexample {C X : Type*}
 
 theorem cegis_terminates_finite_aux {C X : Type*} {S : Finset C}
     {ok : C → X → Prop} {synth : List X → Option C} {verify : C → Option X}
-    (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify)
+    (hsynth : SynthSpec ↑S ok synth) (hverify : VerifySpec ok verify)
     (n : ℕ) (E : List X)
     (h : (consistentFinset S ok E).card < n) :
     cegis synth verify n E ≠ .outOfFuel := by
@@ -240,7 +243,7 @@ theorem cegis_terminates_finite_aux {C X : Type*} {S : Finset C}
 `S.card + 1` (any `n` above it) suffices from any example list. -/
 theorem cegis_terminates_finite {C X : Type*} {S : Finset C}
     {ok : C → X → Prop} {synth : List X → Option C} {verify : C → Option X}
-    (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify)
+    (hsynth : SynthSpec ↑S ok synth) (hverify : VerifySpec ok verify)
     (n : ℕ) (E : List X) (hn : S.card + 1 ≤ n) :
     cegis synth verify n E ≠ .outOfFuel := by
   apply cegis_terminates_finite_aux hsynth hverify
@@ -255,7 +258,7 @@ the empty example list with `S.card + 1` fuel, the loop succeeds iff some
 member of `S` is globally correct. -/
 theorem cegis_complete {C X : Type*} {S : Finset C} {ok : C → X → Prop}
     {synth : List X → Option C} {verify : C → Option X}
-    (hsynth : SynthSpec S ok synth) (hverify : VerifySpec ok verify) :
+    (hsynth : SynthSpec ↑S ok synth) (hverify : VerifySpec ok verify) :
     (∃ c, cegis synth verify (S.card + 1) [] = .solution c) ↔
       ∃ c ∈ S, ∀ x, ok c x := by
   constructor
@@ -268,7 +271,7 @@ theorem cegis_complete {C X : Type*} {S : Finset C} {ok : C → X → Prop}
     cases hr : cegis synth verify (S.card + 1) [] with
     | solution c' => exact ⟨c', rfl⟩
     | noSolution =>
-      have hnone := cegis_sound_noSolution hsynth hverify hr
+      have hnone := cegis_sound_noSolution hsynth hr
       exact False.elim (hnone ⟨c, hcS, hall⟩)
     | outOfFuel => exact False.elim (hne hr)
 
