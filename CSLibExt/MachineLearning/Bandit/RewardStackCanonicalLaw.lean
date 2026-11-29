@@ -50,22 +50,9 @@ namespace Cslib.MachineLearning.Bandit
 
 variable {k : ℕ} (ν : StochasticBandit k) (π : Policy k)
 
-/- Reading a stack at a position and an arm is measurable in the stack, the position and the
-arm. -/
-private theorem measurable_stack_eval :
-    Measurable (fun r : (ℕ → Fin k → ℝ) × (ℕ × Fin k) ↦ r.1 r.2.1 r.2.2) := by
-  refine measurable_from_prod_countable_left fun p ↦ ?_
-  have e1 : Measurable (fun x : ℕ → Fin k → ℝ ↦ x p.1) := measurable_pi_apply p.1
-  have e2 : Measurable (fun y : Fin k → ℝ ↦ y p.2) := measurable_pi_apply p.2
-  exact e2.comp e1
-
-/- Under the law of the stacks, the first entry of arm `a`'s stack is independent of the stacks
-with that entry removed, which have the law of the stacks: the entry has the law `P_a` and the
-shifted stacks the product law. -/
-theorem map_stack_shift (a : Fin k) :
-    (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law).map
-        (fun x : ℕ → Fin k → ℝ ↦ (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) =
-      (ν.law a).prod (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) := by
+private theorem measurable_first_stack_shift (a : Fin k) :
+    Measurable (fun x : ℕ → Fin k → ℝ ↦
+      (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) := by
   have hg : Measurable (fun x : ℕ → Fin k → ℝ ↦ x 0 a) := by
     have e1 : Measurable (fun x : ℕ → Fin k → ℝ ↦ x 0) := measurable_pi_apply 0
     have e2 : Measurable (fun y : Fin k → ℝ ↦ y a) := measurable_pi_apply a
@@ -78,6 +65,80 @@ theorem map_stack_shift (a : Fin k) :
       measurable_pi_apply _
     have e2 : Measurable (fun y : Fin k → ℝ ↦ y i) := measurable_pi_apply i
     exact e2.comp e1
+  exact hg.prodMk hh
+
+private theorem measurable_snoc_stack_shift {n : ℕ} :
+    Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+      ((Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1)),
+        fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i)) := by
+  have hPairEval : Measurable (fun q :
+      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦ (q.2, (0, q.1.2))) :=
+    measurable_snd.prodMk
+      (measurable_const.prodMk (measurable_snd.comp measurable_fst))
+  have hEval : Measurable (fun q :
+      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦ q.2 0 q.1.2) :=
+    measurable_stack_apply.comp hPairEval
+  have hSnocMap : Measurable (fun p : (History k n × Fin k) × ℝ ↦
+      (Fin.snoc p.1.1 (p.1.2, p.2) : History k (n + 1))) :=
+    History.measurable_snoc n
+  have hSnocF : Measurable (fun q :
+      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+      (Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1))) :=
+    hSnocMap.comp (measurable_fst.prodMk hEval)
+  have hShift : Measurable (fun q :
+      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+      fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i) := by
+    apply Measurable.of_eval
+    intro s
+    apply Measurable.of_eval
+    intro i
+    have hArm : Measurable (fun q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦ q.1.2) :=
+      measurable_snd.comp measurable_fst
+    have hSet : MeasurableSet {q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) | q.1.2 = i} :=
+      hArm (MeasurableSingletonClass.measurableSet_singleton i)
+    have hIte : Measurable (fun q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+        if q.1.2 = i then s + 1 else s) :=
+      Measurable.ite hSet measurable_const measurable_const
+    have hEqNat : (fun q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+        s + if q.1.2 = i then 1 else 0) =
+        (fun q ↦ if q.1.2 = i then s + 1 else s) := by
+      funext q
+      by_cases hq : q.1.2 = i <;> simp [hq]
+    have hNat : Measurable (fun q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+        s + if q.1.2 = i then 1 else 0) := by
+      rw [hEqNat]
+      exact hIte
+    have hIdx : Measurable (fun q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+        (s + if q.1.2 = i then 1 else 0, i)) :=
+      hNat.prodMk measurable_const
+    have hPr : Measurable (fun q :
+        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
+        (q.2, (s + if q.1.2 = i then 1 else 0, i))) :=
+      measurable_snd.prodMk hIdx
+    exact measurable_stack_apply.comp hPr
+  exact hSnocF.prodMk hShift
+
+/- Under the law of the stacks, the first entry of arm `a`'s stack is independent of the stacks
+with that entry removed, which have the law of the stacks: the entry has the law `P_a` and the
+shifted stacks the product law. -/
+theorem map_stack_shift (a : Fin k) :
+    (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law).map
+        (fun x : ℕ → Fin k → ℝ ↦ (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) =
+      (ν.law a).prod (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) := by
+  have hpair : Measurable (fun x : ℕ → Fin k → ℝ ↦
+      (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) :=
+    measurable_first_stack_shift a
+  have hg : Measurable (fun x : ℕ → Fin k → ℝ ↦ x 0 a) :=
+    measurable_fst.comp hpair
+  have hh : Measurable
+      (fun x : ℕ → Fin k → ℝ ↦ fun s i ↦ x (s + (if a = i then 1 else 0)) i) :=
+    measurable_snd.comp hpair
   have hmeas_all : ∀ p : ℕ × Fin k,
       Measurable (fun x : ℕ → Fin k → ℝ ↦ x p.1 p.2) := by
     intro p
@@ -213,7 +274,7 @@ private theorem map_compProd_prodMkLeft_eq_prod {X H A Y : Type*} [MeasurableSpa
 entry of its stack, and removing that entry from the stacks, gives a history of `n + 1` rounds
 with law the image of `ρ ⊗ₘ ν.rewardKernel n`, independent of the remaining stacks, which have
 the law of the stacks. -/
-theorem map_snoc_stack_shift_prod (n : ℕ) (ρ : Measure (History k n × Fin k))
+private theorem map_snoc_stack_shift_prod (n : ℕ) (ρ : Measure (History k n × Fin k))
     [IsProbabilityMeasure ρ] :
     (ρ.prod (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law)).map
         (fun q ↦ ((Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1)),
@@ -224,73 +285,17 @@ theorem map_snoc_stack_shift_prod (n : ℕ) (ρ : Measure (History k n × Fin k)
   symm
   apply Measure.prod_eq
   intro T U hT hU
-  have hPairEval : Measurable (fun q :
-      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦ (q.2, (0, q.1.2))) :=
-    measurable_snd.prodMk
-      (measurable_const.prodMk (measurable_snd.comp measurable_fst))
-  have hEval : Measurable (fun q :
-      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦ q.2 0 q.1.2) :=
-    measurable_stack_eval.comp hPairEval
   have hSnocMap : Measurable (fun p : (History k n × Fin k) × ℝ ↦
       (Fin.snoc p.1.1 (p.1.2, p.2) : History k (n + 1))) :=
     History.measurable_snoc n
-  have hSnocF : Measurable (fun q :
-      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-      (Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1))) :=
-    hSnocMap.comp (measurable_fst.prodMk hEval)
-  have hShift : Measurable (fun q :
-      (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-      fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i) := by
-    apply Measurable.of_eval
-    intro s
-    apply Measurable.of_eval
-    intro i
-    have hArm : Measurable (fun q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦ q.1.2) :=
-      measurable_snd.comp measurable_fst
-    have hSet : MeasurableSet {q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) | q.1.2 = i} :=
-      hArm (MeasurableSingletonClass.measurableSet_singleton i)
-    have hIte : Measurable (fun q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-        if q.1.2 = i then s + 1 else s) :=
-      Measurable.ite hSet measurable_const measurable_const
-    have hEqNat : (fun q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-        s + if q.1.2 = i then 1 else 0) =
-        (fun q ↦ if q.1.2 = i then s + 1 else s) := by
-      funext q
-      by_cases hq : q.1.2 = i <;> simp [hq]
-    have hNat : Measurable (fun q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-        s + if q.1.2 = i then 1 else 0) := by
-      rw [hEqNat]
-      exact hIte
-    have hIdx : Measurable (fun q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-        (s + if q.1.2 = i then 1 else 0, i)) :=
-      hNat.prodMk measurable_const
-    have hPr : Measurable (fun q :
-        (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-        (q.2, (s + if q.1.2 = i then 1 else 0, i))) :=
-      measurable_snd.prodMk hIdx
-    exact measurable_stack_eval.comp hPr
   have hF : Measurable (fun q :
       (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
       ((Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1)),
         fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i)) :=
-    hSnocF.prodMk hShift
+    measurable_snoc_stack_shift
   have hPhi : ∀ a : Fin k, Measurable (fun x : ℕ → Fin k → ℝ ↦
-      (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) := by
-    intro a
-    apply Measurable.prodMk
-    · exact (measurable_pi_apply a).comp (measurable_pi_apply 0)
-    · apply Measurable.of_eval
-      intro s
-      apply Measurable.of_eval
-      intro i
-      exact (measurable_pi_apply i).comp
-        (measurable_pi_apply (s + if a = i then 1 else 0))
+      (x 0 a, fun s i ↦ x (s + if a = i then 1 else 0) i)) :=
+    fun a ↦ measurable_first_stack_shift a
   rw [Measure.map_apply hF (hT.prod hU)]
   rw [Measure.prod_apply (hF (hT.prod hU))]
   have hFib : ∀ q1 : History k n × Fin k,
@@ -366,7 +371,7 @@ theorem map_snoc_stack_shift_prod (n : ℕ) (ρ : Measure (History k n × Fin k)
     rfl
   rw [hMapEq]
 
-private theorem bridge_s3_measurable_history_unused {n : ℕ} :
+private theorem measurable_history_unusedStack {n : ℕ} :
     Measurable (fun p : (ℕ → Fin k → ℝ) × History k n ↦
       (p.2, fun s i ↦ p.1 (s + pullCount i p.2) i)) := by
   refine Measurable.prodMk measurable_snd ?_
@@ -383,24 +388,12 @@ private theorem bridge_s3_measurable_history_unused {n : ℕ} :
   have hinner : Measurable (fun p : (ℕ → Fin k → ℝ) × History k n ↦
       (p.1, (s + pullCount i p.2, i))) :=
     Measurable.prodMk measurable_fst (Measurable.prodMk hadd measurable_const)
-  exact measurable_stack_eval.comp hinner
+  exact measurable_stack_apply.comp hinner
 
-private theorem bridge_s3_measurable_pullCount_joint {n : ℕ} :
+private theorem measurable_pullCount_prod {n : ℕ} :
     Measurable (fun p : Fin k × History k n ↦ pullCount p.1 p.2) := by
-  have hsum : (fun p : Fin k × History k n ↦ pullCount p.1 p.2) =
-      fun p ↦ ∑ t, (if (p.2 t).1 = p.1 then 1 else 0 : ℕ) := by
-    funext p
-    obtain ⟨i, h⟩ := p
-    exact pullCount_eq_sum i h
-  rw [hsum]
-  apply Finset.measurable_sum
-  intro t _
-  refine Measurable.ite ?_ measurable_const measurable_const
-  have h1 : Measurable (fun h : History k n ↦ (h t).1) :=
-    measurable_fst.comp (measurable_pi_apply t)
-  have hf : Measurable (fun p : Fin k × History k n ↦ (p.2 t).1) :=
-    h1.comp measurable_snd
-  exact measurableSet_eq_fun hf measurable_fst
+  refine measurable_from_prod_countable_right fun i ↦ ?_
+  exact measurable_pullCount i
 
 /- **The unused rewards of the reward-stack model.** Fix a stochastic `k`-armed bandit
 `ν = (P_1, …, P_k)`, a policy `π` and a horizon `n`. In the reward-stack model, after the `n`
@@ -423,7 +416,7 @@ theorem map_history_unused_rewardStackLaw (n : ℕ) :
       Measurable.prodMk measurable_id measurable_const
     have hF0 : Measurable (fun p : (ℕ → Fin k → ℝ) × History k 0 ↦
         (p.2, fun s i ↦ p.1 (s + pullCount i p.2) i)) :=
-      bridge_s3_measurable_history_unused
+      measurable_history_unusedStack
     have hfun : (fun p : (ℕ → Fin k → ℝ) × History k 0 ↦
         (p.2, fun s i ↦ p.1 (s + pullCount i p.2) i)) ∘
         (fun x : ℕ → Fin k → ℝ ↦ (x, (default : History k 0))) =
@@ -438,7 +431,7 @@ theorem map_history_unused_rewardStackLaw (n : ℕ) :
   | succ n ih =>
     have hS : Measurable (fun p : (ℕ → Fin k → ℝ) × History k n ↦
         fun s i ↦ p.1 (s + pullCount i p.2) i) :=
-      measurable_snd.comp bridge_s3_measurable_history_unused
+      measurable_snd.comp measurable_history_unusedStack
     have hTmap := map_compProd_prodMkLeft_eq_prod (rewardStackLaw ν π n)
       (π.kernel n) hS (canonicalLaw ν π n)
       (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) ih
@@ -446,28 +439,11 @@ theorem map_history_unused_rewardStackLaw (n : ℕ) :
       ((canonicalLaw ν π n) ⊗ₘ (π.kernel n))
     have hF : Measurable (fun p : (ℕ → Fin k → ℝ) × History k (n + 1) ↦
         (p.2, fun s i ↦ p.1 (s + pullCount i p.2) i)) :=
-      bridge_s3_measurable_history_unused
+      measurable_history_unusedStack
     have hstep : Measurable (fun p : ((ℕ → Fin k → ℝ) × History k n) × Fin k ↦
         (p.1.1, (Fin.snoc p.1.2 (p.2, p.1.1 (pullCount p.2 p.1.2) p.2) :
-          History k (n + 1)))) := by
-      refine Measurable.prodMk (measurable_fst.comp measurable_fst) ?_
-      have harg : Measurable (fun p : ((ℕ → Fin k → ℝ) × History k n) × Fin k ↦
-          ((p.1.2, p.2), p.1.1 (pullCount p.2 p.1.2) p.2)) := by
-        refine Measurable.prodMk
-          (Measurable.prodMk (measurable_snd.comp measurable_fst) measurable_snd)
-          ?_
-        have hpull : Measurable
-            (fun p : ((ℕ → Fin k → ℝ) × History k n) × Fin k ↦
-              pullCount p.2 p.1.2) :=
-          bridge_s3_measurable_pullCount_joint.comp
-            (Measurable.prodMk measurable_snd
-              (measurable_snd.comp measurable_fst))
-        have hidx : Measurable (fun p : ((ℕ → Fin k → ℝ) × History k n) × Fin k ↦
-            (p.1.1, (pullCount p.2 p.1.2, p.2))) :=
-          Measurable.prodMk (measurable_fst.comp measurable_fst)
-            (Measurable.prodMk hpull measurable_snd)
-        exact measurable_stack_eval.comp hidx
-      exact (History.measurable_snoc n).comp harg
+          History k (n + 1)))) :=
+      measurable_step n
     have hGT : (fun p : (ℕ → Fin k → ℝ) × History k (n + 1) ↦
         (p.2, fun s i ↦ p.1 (s + pullCount i p.2) i)) ∘
         (fun p : ((ℕ → Fin k → ℝ) × History k n) × Fin k ↦
@@ -498,36 +474,8 @@ theorem map_history_unused_rewardStackLaw (n : ℕ) :
         rw [hps i, hidx]
     have hG : Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
         ((Fin.snoc q.1.1 (q.1.2, q.2 0 q.1.2) : History k (n + 1)),
-          fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i)) := by
-      refine Measurable.prodMk ?_ ?_
-      · have harg : Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-            ((q.1.1, q.1.2), q.2 0 q.1.2)) := by
-          refine Measurable.prodMk ?_ ?_
-          · exact Measurable.prodMk (measurable_fst.comp measurable_fst)
-              (measurable_snd.comp measurable_fst)
-          · have hidx : Measurable
-                (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-                  (q.2, (0, q.1.2))) :=
-              Measurable.prodMk measurable_snd (Measurable.prodMk measurable_const
-                (measurable_snd.comp measurable_fst))
-            exact measurable_stack_eval.comp hidx
-        exact (History.measurable_snoc n).comp harg
-      · apply Measurable.of_eval
-        intro s
-        apply Measurable.of_eval
-        intro i
-        have hif : Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-            (if q.1.2 = i then 1 else 0 : ℕ)) := by
-          refine Measurable.ite ?_ measurable_const measurable_const
-          exact measurableSet_eq_fun (measurable_snd.comp measurable_fst)
-            measurable_const
-        have hadd : Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-            s + if q.1.2 = i then 1 else 0) :=
-          measurable_const.add hif
-        have hidx : Measurable (fun q : (History k n × Fin k) × (ℕ → Fin k → ℝ) ↦
-            (q.2, (s + if q.1.2 = i then 1 else 0, i))) :=
-          Measurable.prodMk measurable_snd (Measurable.prodMk hadd measurable_const)
-        exact measurable_stack_eval.comp hidx
+          fun s i ↦ q.2 (s + if q.1.2 = i then 1 else 0) i)) :=
+      measurable_snoc_stack_shift
     have hT : Measurable (fun q : ((ℕ → Fin k → ℝ) × History k n) × Fin k ↦
         ((q.1.2, q.2), (fun p : (ℕ → Fin k → ℝ) × History k n ↦
           fun s i ↦ p.1 (s + pullCount i p.2) i) q.1)) := by
@@ -549,7 +497,7 @@ theorem map_snd_rewardStackLaw (n : ℕ) :
     (rewardStackLaw ν π n).map Prod.snd = canonicalLaw ν π n := by
   have h : Prod.snd = Prod.fst ∘ (fun p : (ℕ → Fin k → ℝ) × History k n ↦
       (p.2, fun s i ↦ p.1 (s + pullCount i p.2) i)) := rfl
-  rw [h, ← Measure.map_map measurable_fst bridge_s3_measurable_history_unused,
+  rw [h, ← Measure.map_map measurable_fst measurable_history_unusedStack,
     map_history_unused_rewardStackLaw]
   exact MeasureTheory.measurePreserving_fst.map_eq
 
