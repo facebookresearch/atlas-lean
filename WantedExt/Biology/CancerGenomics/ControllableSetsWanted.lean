@@ -82,18 +82,21 @@ in `n > 0` too, where `k(n) > 0` and the full fields are the reduced ones up to 
    lies in `n > 0`, for the full fields.
 
 Moreover (**limit sets**), every solution `x` of the full system under a piecewise-constant dose
-schedule `α` with values in `[a₋, a₊]` (`IsPiecewiseConstantTrajectory`) that starts at a state
-`x 0 ∈ X = ℝ × [0, ∞)` outside the set `S` of curable states (`Model.curableSet`) converges to the
-closure of the inside of one of these curves in Hausdorff semi-distance:
+schedule `α` with values in `[a₋, a₊]` (`IsPiecewiseConstantTrajectory`, with the schedule given by
+its right-continuous step function; its values at the switching times do not change the
+trajectory) that starts at a state `x 0 ∈ X = ℝ × [0, ∞)` outside the set `S` of curable states
+(`Model.curableSet`) converges to the closure of the inside of one of these curves in Hausdorff
+semi-distance:
 `infDist (x t) (closure (enc Ω u₁ u₂)) → 0` as `t → ∞` for some component `[u₁, u₂]`.
 
 The endpoint types are the source's: for a hyperbolic range every component of the feasible
 traits is an interval `[u₁, u₂]` with `u₁ < u₂` whose endpoints are of one of these types, and the
 signs of `a⋆'` at the endpoints follow from the doses there. The curves `Ω` of the saddle and
 composition types are given by existence, as in the source, and the limit-set statement refers to
-the same curves. Solutions of the reduced system need not be unique on the cemetery line, where
-`k̃` is only continuous: orbits, stable and unstable manifolds and reachable sets are taken over all
-solutions (`MathlibExt.Analysis.Control`). -/
+the same curves. Orbits, stable and unstable manifolds and reachable sets are taken over all
+solutions (`MathlibExt.Analysis.Control`); under the hypotheses, solutions of the full and of the
+reduced system are unique (see the conventions of the model's module), so these are the source's
+flow-based objects. -/
 public theorem_wanted controllableSets_and_limitSets (M : Model) (hM : M.Hypotheses)
     {aMin aMax : ℝ} (haMin : 0 ≤ aMin) (haMinMax : aMin < aMax)
     (hA : M.IsHyperbolicRange aMin aMax) :
