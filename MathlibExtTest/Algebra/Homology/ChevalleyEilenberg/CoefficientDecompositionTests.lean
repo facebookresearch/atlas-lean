@@ -48,7 +48,7 @@ private lemma commutator : ⁅x, y⁆ = h := by
       Fin.sum_univ_two, x, y, h, Matrix.single]
 
 private lemma reverse_commutator : ⁅y, x⁆ = -h := by
-  rw [lie_skew y x, commutator]
+  rw [← lie_skew y x, commutator]
 
 private def coordinate : A →ₗ[ℤ] ℤ where
   toFun a := a 0 0 + a 0 1
@@ -83,7 +83,7 @@ private lemma action_value :
     detector (coefficientActionBoundary ℤ A A 1 (word ⊗ₜ[ℤ] x)) = -1 := by
   rw [word, coefficientActionBoundary_apply_ιMulti_tmul]
   norm_num [Fin.sum_univ_two, map_add, map_smul, detector_tmul,
-    exteriorPower.oneEquiv_ιMulti_apply, pair, lie_self, reverse_commutator,
+    exteriorPower.oneEquiv_ιMulti, pair, lie_self, reverse_commutator,
     coordinate, x, y, h, Matrix.single]
 
 private lemma total_value : detector (coefficientDifferential ℤ A A 1 (word ⊗ₜ[ℤ] x)) = -2 := by
