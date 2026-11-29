@@ -110,8 +110,8 @@ lemma Interlacing.strictAnti (h : Interlacing a b) : StrictAnti a := by
   apply Fin.strictAnti_iff_succ_lt.mpr
   exact fun i ↦ (h.2 i).2.trans (h.2 i).1
 
-/-- **The outer entries are nonnegative.** Every $a_i$ of a strictly interlacing pair
-is at least its nonnegative last entry. -/
+/-- **The outer entries are nonnegative.** For a strictly interlacing pair, every outer entry is
+nonnegative. -/
 lemma Interlacing.nonneg (h : Interlacing a b) (i : Fin (r + 1)) : 0 ≤ a i :=
   h.1.trans (h.strictAnti.antitone (Fin.le_last i))
 
@@ -214,8 +214,7 @@ private lemma entropy_strictMonoOn : StrictMonoOn hS (Set.Ici 0) := by
     rw [hd.deriv, mul_one, add_sub_add_right_eq_sub]
     exact div_pos (sub_pos.mpr (Real.log_lt_log hu' (by linarith))) (Real.log_pos (by norm_num))
 
-/-- **Nonnegative entropy objective.** For strictly interlacing arrays, the unpaired entropy
-and each paired entropy difference are nonnegative, so $0\le\Phi(a,b)$. -/
+/-- **Nonnegative entropy objective.** For strictly interlacing arrays, $0\le\Phi(a,b)$. -/
 lemma Interlacing.phi_nonneg (h : Interlacing a b) : 0 ≤ phi a b := by
   rw [phi_eq_sum_differences]
   refine add_nonneg ?_ (Finset.sum_nonneg fun i _ ↦ ?_)
@@ -286,7 +285,7 @@ lemma levelObjectives_nonempty (r : ℕ) {s : ℝ} (hs : s < 1) : (levelObjectiv
       mul_lt_mul_of_pos_left (hatom i) (hi.lagrangeWeight_pos i)
 
 /-- **The closed hierarchy is feasible below one.** For every real $s<1$ its objective set is
-nonempty; a strict level-zero witness is also weakly feasible. -/
+nonempty. -/
 lemma closedObjectives_nonempty {s : ℝ} (hs : s < 1) : (closedObjectives s).Nonempty := by
   obtain ⟨z, a, b, hi, hlt, hz⟩ := levelObjectives_nonempty 0 hs
   exact ⟨z, 0, a, b, hi, hlt.le, hz⟩
