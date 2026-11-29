@@ -54,10 +54,14 @@ lift of m through ker(d); their composite is zero. -/
 @[implicit_reducible]
 def middleKernelCokernelSequence : ShortComplex C :=
   ShortComplex.mk
-    (cokernel.desc (S.map' 0 1) (S.map' 1 2) (hS.zero 0))
-    (kernel.lift (S.map' 3 4) (S.map' 2 3) (hS.zero 2)) (by
-      apply (cancel_epi (cokernel.π (S.map' 0 1))).1
-      apply (cancel_mono (kernel.ι (S.map' 3 4))).1
+    (cokernel.desc (S.map' 0 1
+      (Nat.le_succ 0) ((0 : Fin 4).isLt)) (S.map' 1 2
+      (Nat.le_succ 1) ((1 : Fin 4).isLt)) (hS.zero 0))
+    (kernel.lift (S.map' 3 4
+      (Nat.le_succ 3) (Nat.le_refl 4)) (S.map' 2 3
+      (Nat.le_succ 2) ((2 : Fin 4).isLt)) (hS.zero 2)) (by
+      apply (cancel_epi (cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)))).1
+      apply (cancel_mono (kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)))).1
       simp only [Category.assoc, kernel.lift_ι, cokernel.π_desc_assoc,
         hS.zero 1, Limits.comp_zero, Limits.zero_comp])
 
@@ -65,7 +69,8 @@ def middleKernelCokernelSequence : ShortComplex C :=
 Assume the cokernel of a and the kernel of d exist. The left object of the canonical clipped
 sequence coker(a) → A₂ → ker(d) is the cokernel of the original first arrow a. -/
 theorem middleKernelCokernelSequence_X₁ :
-    (middleKernelCokernelSequence S hS).X₁ = cokernel (S.map' 0 1) := rfl
+    (middleKernelCokernelSequence S hS).X₁ = cokernel (S.map' 0 1
+      (Nat.le_succ 0) ((0 : Fin 4).isLt)) := rfl
 
 /-- Let C have zero morphisms, and let S be A₀ —a→ A₁ —u→ A₂ —m→ A₃ —d→ A₄ with a ≫ u=u ≫ m=m ≫ d=0.
 Assume the cokernel of a and the kernel of d exist. The middle object of the canonical clipped
@@ -77,14 +82,17 @@ theorem middleKernelCokernelSequence_X₂ :
 Assume the cokernel of a and the kernel of d exist. The right object of the canonical clipped
 sequence is the kernel of the original final arrow d. -/
 theorem middleKernelCokernelSequence_X₃ :
-    (middleKernelCokernelSequence S hS).X₃ = kernel (S.map' 3 4) := rfl
+    (middleKernelCokernelSequence S hS).X₃ = kernel (S.map' 3 4
+      (Nat.le_succ 3) (Nat.le_refl 4)) := rfl
 
 /-- Let C have zero morphisms, and let S be A₀ —a→ A₁ —u→ A₂ —m→ A₃ —d→ A₄ with a ≫ u=u ≫ m=m ≫ d=0.
 Assume the cokernel of a and the kernel of d exist. If j : coker(a) → A₂ is the first clipped
 arrow and π : A₁ → coker(a) the cokernel quotient, then π ≫ j=u. -/
 @[reassoc]
 theorem middleKernelCokernelSequence_π_f :
-    cokernel.π (S.map' 0 1) ≫ (middleKernelCokernelSequence S hS).f = S.map' 1 2 :=
+    cokernel.π (S.map' 0 1
+      (Nat.le_succ 0) ((0 : Fin 4).isLt)) ≫ (middleKernelCokernelSequence S hS).f = S.map' 1 2
+      (Nat.le_succ 1) ((1 : Fin 4).isLt) :=
   cokernel.π_desc _ _ _
 
 /-- Let C have zero morphisms, and let S be A₀ —a→ A₁ —u→ A₂ —m→ A₃ —d→ A₄ with a ≫ u=u ≫ m=m ≫ d=0.
@@ -92,7 +100,9 @@ Assume the cokernel of a and the kernel of d exist. If r : A₂ → ker(d) is th
 arrow and i : ker(d) → A₃ the kernel inclusion, then r ≫ i=m. -/
 @[reassoc]
 theorem middleKernelCokernelSequence_g_ι :
-    (middleKernelCokernelSequence S hS).g ≫ kernel.ι (S.map' 3 4) = S.map' 2 3 :=
+    (middleKernelCokernelSequence S hS).g ≫ kernel.ι (S.map' 3 4
+      (Nat.le_succ 3) (Nat.le_refl 4)) = S.map' 2 3
+      (Nat.le_succ 2) ((2 : Fin 4).isLt) :=
   kernel.lift_ι _ _ _
 
 end Data
@@ -114,19 +124,27 @@ coker(φ₀,φ₁), φ₂, and ker(φ₃,φ₄), from coker(a_S) → S₂ → ke
 def middleKernelCokernelSequenceMap (φ : S ⟶ T) (hS : S.IsComplex) (hT : T.IsComplex) :
     middleKernelCokernelSequence S hS ⟶ middleKernelCokernelSequence T hT := by
   refine ShortComplex.homMk
-    (cokernel.map (S.map' 0 1) (T.map' 0 1)
+    (cokernel.map (S.map' 0 1
+      (Nat.le_succ 0) ((0 : Fin 4).isLt)) (T.map' 0 1
+      (Nat.le_succ 0) ((0 : Fin 4).isLt))
       (app' φ 0 (by decide)) (app' φ 1 (by decide))
       (naturality' φ 0 1 (by decide) (by decide)))
     (app' φ 2 (by decide))
-    (kernel.map (S.map' 3 4) (T.map' 3 4) (app' φ 3 (by decide)) (app' φ 4 (by decide))
+    (kernel.map (S.map' 3 4
+      (Nat.le_succ 3) (Nat.le_refl 4)) (T.map' 3 4
+      (Nat.le_succ 3) (Nat.le_refl 4)) (app' φ 3 (by decide)) (app' φ 4 (by decide))
       (naturality' φ 3 4 (by decide) (by decide))) ?_ ?_
-  · exact cokernel.map_desc (S.map' 0 1) (S.map' 1 2) (hS.zero 0)
-      (T.map' 0 1) (T.map' 1 2) (hT.zero 0)
+  · exact cokernel.map_desc (S.map' 0 1
+    (Nat.le_succ 0) ((0 : Fin 4).isLt)) (S.map' 1 2
+    (Nat.le_succ 1) ((1 : Fin 4).isLt)) (hS.zero 0)
+      (T.map' 0 1
+        (Nat.le_succ 0) ((0 : Fin 4).isLt)) (T.map' 1 2
+        (Nat.le_succ 1) ((1 : Fin 4).isLt)) (hT.zero 0)
       (app' φ 0 (by decide)) (app' φ 1 (by decide)) (app' φ 2 (by decide))
       (naturality' φ 0 1 (by decide) (by decide))
       (naturality' φ 1 2 (by decide) (by decide))
   · dsimp only [middleKernelCokernelSequence]
-    apply (cancel_mono (kernel.ι (T.map' 3 4))).1
+    apply (cancel_mono (kernel.ι (T.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)))).1
     rw [Category.assoc, kernel.lift_ι]
     dsimp only [kernel.map]
     rw [Category.assoc, kernel.lift_ι, kernel.lift_ι_assoc]
@@ -147,8 +165,9 @@ are the first-arrow cokernel quotients. -/
 @[reassoc]
 theorem middleKernelCokernelSequenceMap_π (φ : S ⟶ T)
     (hS : S.IsComplex) (hT : T.IsComplex) :
-    cokernel.π (S.map' 0 1) ≫ (middleKernelCokernelSequenceMap φ hS hT).τ₁ =
-      app' φ 1 (by decide) ≫ cokernel.π (T.map' 0 1) := by
+    cokernel.π (S.map' 0 1
+      (Nat.le_succ 0) ((0 : Fin 4).isLt)) ≫ (middleKernelCokernelSequenceMap φ hS hT).τ₁ =
+      app' φ 1 (by decide) ≫ cokernel.π (T.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)) := by
   dsimp only [middleKernelCokernelSequenceMap, ShortComplex.homMk, cokernel.map]
   exact cokernel.π_desc _ _ _
 
@@ -159,8 +178,9 @@ are the last-arrow kernel inclusions. -/
 @[reassoc]
 theorem middleKernelCokernelSequenceMap_ι (φ : S ⟶ T)
     (hS : S.IsComplex) (hT : T.IsComplex) :
-    (middleKernelCokernelSequenceMap φ hS hT).τ₃ ≫ kernel.ι (T.map' 3 4) =
-      kernel.ι (S.map' 3 4) ≫ app' φ 3 (by decide) := by
+    (middleKernelCokernelSequenceMap φ hS hT).τ₃ ≫ kernel.ι (T.map' 3 4
+      (Nat.le_succ 3) (Nat.le_refl 4)) =
+      kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)) ≫ app' φ 3 (by decide) := by
   dsimp only [middleKernelCokernelSequenceMap, kernel.map]
   exact kernel.lift_ι _ _ _
 
@@ -171,17 +191,17 @@ theorem middleKernelCokernelSequenceMap_id (hS : S.IsComplex) :
     middleKernelCokernelSequenceMap (𝟙 S) hS hS = 𝟙 (middleKernelCokernelSequence S hS) := by
   dsimp only [middleKernelCokernelSequence]
   apply ShortComplex.hom_ext
-  · apply (cancel_epi (cokernel.π (S.map' 0 1))).1
+  · apply (cancel_epi (cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)))).1
     rw [middleKernelCokernelSequenceMap_π]
-    change 𝟙 _ ≫ cokernel.π (S.map' 0 1) =
-      cokernel.π (S.map' 0 1) ≫ 𝟙 _
+    change 𝟙 _ ≫ cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)) =
+      cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)) ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id]
   · rw [middleKernelCokernelSequenceMap_τ₂]
     rfl
-  · apply (cancel_mono (kernel.ι (S.map' 3 4))).1
+  · apply (cancel_mono (kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)))).1
     rw [middleKernelCokernelSequenceMap_ι]
-    change kernel.ι (S.map' 3 4) ≫ 𝟙 _ =
-      𝟙 _ ≫ kernel.ι (S.map' 3 4)
+    change kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)) ≫ 𝟙 _ =
+      𝟙 _ ≫ kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4))
     rw [Category.id_comp, Category.comp_id]
 
 /-- Let C have zero morphisms and let φ : S → T and ψ : T → V be maps of four-arrow complexes.
@@ -193,24 +213,26 @@ theorem middleKernelCokernelSequenceMap_comp (φ : S ⟶ T) (ψ : T ⟶ V)
       middleKernelCokernelSequenceMap φ hS hT ≫ middleKernelCokernelSequenceMap ψ hT hV := by
   dsimp only [middleKernelCokernelSequence]
   apply ShortComplex.hom_ext
-  · apply (cancel_epi (cokernel.π (S.map' 0 1))).1
+  · apply (cancel_epi (cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)))).1
     rw [ShortComplex.comp_τ₁, middleKernelCokernelSequenceMap_π,
       ← Category.assoc, middleKernelCokernelSequenceMap_π, Category.assoc,
       middleKernelCokernelSequenceMap_π]
     change (app' φ 1 (by decide) ≫ app' ψ 1 (by decide)) ≫
-        cokernel.π (V.map' 0 1) =
-      app' φ 1 (by decide) ≫ app' ψ 1 (by decide) ≫ cokernel.π (V.map' 0 1)
+        cokernel.π (V.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)) =
+      app' φ 1 (by decide) ≫ app' ψ 1 (by decide) ≫ cokernel.π (V.map' 0 1
+        (Nat.le_succ 0) ((0 : Fin 4).isLt))
     exact Category.assoc _ _ _
   · rw [ShortComplex.comp_τ₂, middleKernelCokernelSequenceMap_τ₂,
       middleKernelCokernelSequenceMap_τ₂, middleKernelCokernelSequenceMap_τ₂]
     rfl
-  · apply (cancel_mono (kernel.ι (V.map' 3 4))).1
+  · apply (cancel_mono (kernel.ι (V.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)))).1
     rw [ShortComplex.comp_τ₃, middleKernelCokernelSequenceMap_ι,
       Category.assoc, middleKernelCokernelSequenceMap_ι,
       ← Category.assoc, middleKernelCokernelSequenceMap_ι]
-    change kernel.ι (S.map' 3 4) ≫
+    change kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)) ≫
         (app' φ 3 (by decide) ≫ app' ψ 3 (by decide)) =
-      (kernel.ι (S.map' 3 4) ≫ app' φ 3 (by decide)) ≫ app' ψ 3 (by decide)
+      (kernel.ι (S.map' 3 4
+        (Nat.le_succ 3) (Nat.le_refl 4)) ≫ app' φ 3 (by decide)) ≫ app' ψ 3 (by decide)
     exact (Category.assoc _ _ _).symm
 
 end Naturality
@@ -229,11 +251,17 @@ induced by u and m. -/
 theorem middleKernelCokernelSequence_shortExact (hS : S.Exact) :
     (middleKernelCokernelSequence S hS.toIsComplex).ShortExact := by
   let K := middleKernelCokernelSequence S hS.toIsComplex
-  let A : ShortComplex C := ShortComplex.mk (S.map' 0 1) (S.map' 1 2)
+  let A : ShortComplex C := ShortComplex.mk (S.map' 0 1
+    (Nat.le_succ 0) ((0 : Fin 4).isLt)) (S.map' 1 2
+    (Nat.le_succ 1) ((1 : Fin 4).isLt))
     (hS.zero 0)
-  let M : ShortComplex C := ShortComplex.mk (S.map' 1 2) (S.map' 2 3)
+  let M : ShortComplex C := ShortComplex.mk (S.map' 1 2
+    (Nat.le_succ 1) ((1 : Fin 4).isLt)) (S.map' 2 3
+    (Nat.le_succ 2) ((2 : Fin 4).isLt))
     (hS.zero 1)
-  let D : ShortComplex C := ShortComplex.mk (S.map' 2 3) (S.map' 3 4)
+  let D : ShortComplex C := ShortComplex.mk (S.map' 2 3
+    (Nat.le_succ 2) ((2 : Fin 4).isLt)) (S.map' 3 4
+    (Nat.le_succ 3) (Nat.le_refl 4))
     (hS.zero 2)
   have hA : A.Exact := by
     change (S.sc hS.toIsComplex 0 (by decide)).Exact
@@ -252,11 +280,12 @@ theorem middleKernelCokernelSequence_shortExact (hS : S.Exact) :
   have hg : Epi K.g := by
     change Epi (kernel.lift D.g D.f D.zero)
     exact hD.epi_kernelLift
-  let T : ShortComplex C := ShortComplex.mk K.f (S.map' 2 3) (by
+  let T : ShortComplex C := ShortComplex.mk K.f (S.map' 2 3 (Nat.le_succ 2) ((2 : Fin 4).isLt)) (by
     dsimp only [K, middleKernelCokernelSequence]
-    apply (cancel_epi (cokernel.π (S.map' 0 1))).1
+    apply (cancel_epi (cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)))).1
     rw [cokernel.π_desc_assoc, hS.zero 1, Limits.comp_zero])
-  let φ : M ⟶ T := ShortComplex.homMk (cokernel.π (S.map' 0 1)) (𝟙 _) (𝟙 _)
+  let φ : M ⟶ T := ShortComplex.homMk (cokernel.π (S.map' 0 1
+    (Nat.le_succ 0) ((0 : Fin 4).isLt))) (𝟙 _) (𝟙 _)
     (by
       dsimp only [M, T, K, middleKernelCokernelSequence]
       rw [cokernel.π_desc, Category.comp_id])
@@ -264,7 +293,7 @@ theorem middleKernelCokernelSequence_shortExact (hS : S.Exact) :
       dsimp only [M, T]
       rw [Category.id_comp, Category.comp_id])
   let : Epi φ.τ₁ := by
-    change Epi (cokernel.π (S.map' 0 1))
+    change Epi (cokernel.π (S.map' 0 1 (Nat.le_succ 0) ((0 : Fin 4).isLt)))
     infer_instance
   let : IsIso φ.τ₂ := by
     change IsIso (𝟙 M.X₂)
@@ -273,7 +302,8 @@ theorem middleKernelCokernelSequence_shortExact (hS : S.Exact) :
     change Mono (𝟙 M.X₃)
     infer_instance
   have hT : T.Exact := (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).mp hM
-  let ψ : K ⟶ T := ShortComplex.homMk (𝟙 _) (𝟙 _) (kernel.ι (S.map' 3 4))
+  let ψ : K ⟶ T := ShortComplex.homMk (𝟙 _) (𝟙 _) (kernel.ι (S.map' 3 4
+    (Nat.le_succ 3) (Nat.le_refl 4)))
     (by
       dsimp only [T]
       rw [Category.id_comp, Category.comp_id])
@@ -287,7 +317,7 @@ theorem middleKernelCokernelSequence_shortExact (hS : S.Exact) :
     change IsIso (𝟙 K.X₂)
     infer_instance
   let : Mono ψ.τ₃ := by
-    change Mono (kernel.ι (S.map' 3 4))
+    change Mono (kernel.ι (S.map' 3 4 (Nat.le_succ 3) (Nat.le_refl 4)))
     infer_instance
   exact ShortComplex.ShortExact.mk'
     ((ShortComplex.exact_iff_of_epi_of_isIso_of_mono ψ).mpr hT) hf hg
