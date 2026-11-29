@@ -45,21 +45,15 @@ instance : (E p).IsElliptic := ⟨by rw [E_Δ, isUnit_iff_ne_zero]; norm_num⟩
 example : (W p).baseChange ℚ_[p] = E p := by
   ext <;> simp [WeierstrassCurve.baseChange, WeierstrassCurve.map]
 
-/-- The base change of the zero section of `W` is a section of the generic fibre. -/
-example : baseChangeSection (W p).projectiveSchemeToSpec (W p).zeroSection
-    (W p).zeroSection_projectiveSchemeToSpec (Spec.map (CommRingCat.ofHom (algebraMap ℤ_[p] ℚ_[p])))
-      ≫ pullback.snd _ _ = 𝟙 _ := by
-  simp
-
 /-- A planar model of `E` with equation `W` is built from a `ℚ_[p]`-isomorphism `W_K ≅ E`
 carrying `[0 : 1 : 0]` to the identity. -/
 noncomputable example
     (i : pullback (W p).projectiveSchemeToSpec
       (Spec.map (CommRingCat.ofHom (algebraMap ℤ_[p] ℚ_[p]))) ≅ (E p).ProjectiveScheme)
     (h₁ : i.hom ≫ (E p).projectiveSchemeToSpec = pullback.snd _ _)
-    (h₂ : baseChangeSection (W p).projectiveSchemeToSpec (W p).zeroSection
-      (W p).zeroSection_projectiveSchemeToSpec
-        (Spec.map (CommRingCat.ofHom (algebraMap ℤ_[p] ℚ_[p]))) ≫ i.hom = (E p).zeroSection) :
+    (h₂ : pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap ℤ_[p] ℚ_[p])) ≫ (W p).zeroSection)
+      (𝟙 _) (by rw [Category.assoc, (W p).zeroSection_projectiveSchemeToSpec, Category.comp_id,
+        Category.id_comp]) ≫ i.hom = (E p).zeroSection) :
     (E p).PlanarWeierstrassModel ℤ_[p] :=
   ⟨W p, i, h₁, h₂⟩
 
@@ -93,8 +87,9 @@ example (x : M.𝒲) : IsIntegrallyClosed (M.𝒲.presheaf.stalk x) := (M.normal
 
 example : M.ε ≫ M.f = 𝟙 _ := M.ε_f
 
-example : baseChangeSection M.f M.ε M.ε_f
-    (Spec.map (CommRingCat.ofHom (algebraMap ℤ_[p] ℚ_[p]))) ≫ M.i.hom = (E p).zeroSection :=
+example : pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap ℤ_[p] ℚ_[p])) ≫ M.ε) (𝟙 _)
+    (by rw [Category.assoc, M.ε_f, Category.comp_id, Category.id_comp]) ≫ M.i.hom =
+      (E p).zeroSection :=
   M.ε_i_hom
 
 example : topologicalKrullDim (pullback M.f

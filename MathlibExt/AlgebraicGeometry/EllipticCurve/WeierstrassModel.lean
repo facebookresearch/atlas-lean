@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.AlgebraicGeometry.BaseChangeOver
+public import Mathlib.AlgebraicGeometry.Pullbacks
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.ProjectiveSchemeChartAtInfinity
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
@@ -93,9 +93,9 @@ structure PlanarWeierstrassModel [IsDomain R] [IsDiscreteValuationRing R] [IsFra
   /-- `i` is an isomorphism of `K`-schemes. -/
   i_hom_projectiveSchemeToSpec : i.hom ≫ E.projectiveSchemeToSpec = pullback.snd _ _
   /-- `i` carries `[0 : 1 : 0]` to the identity of `E`. -/
-  zeroSection_i_hom : baseChangeSection W.projectiveSchemeToSpec W.zeroSection
-    W.zeroSection_projectiveSchemeToSpec (Spec.map (CommRingCat.ofHom (algebraMap R K))) ≫
-      i.hom = E.zeroSection
+  zeroSection_i_hom : pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ W.zeroSection)
+    (𝟙 _) (by rw [Category.assoc, W.zeroSection_projectiveSchemeToSpec, Category.comp_id,
+      Category.id_comp]) ≫ i.hom = E.zeroSection
 
 /-- **Abstract integral Weierstrass model**, also called a **Weierstrass model** (B. Conrad,
 *Minimal models for elliptic curves*, Definition 2.4, p. 2; the name, p. 6). Let `R` be a discrete
@@ -157,11 +157,12 @@ structure WeierstrassModel [IsDomain R] [IsDiscreteValuationRing R] [IsFractionR
   /-- `ε` is a section of `f`. -/
   ε_f : ε ≫ f = 𝟙 _
   /-- The generic fibre of `ε` is carried by `i` to the identity of `E`. -/
-  ε_i_hom : baseChangeSection f ε ε_f (Spec.map (CommRingCat.ofHom (algebraMap R K))) ≫ i.hom =
-    E.zeroSection
+  ε_i_hom : pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ ε) (𝟙 _)
+    (by rw [Category.assoc, ε_f, Category.comp_id, Category.id_comp]) ≫ i.hom = E.zeroSection
   /-- The special fibre is smooth over `k` at the reduction `ε(k)` of `ε`. -/
   ε_mem_smoothLocus :
-    (baseChangeSection f ε ε_f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))).base
+    (pullback.lift (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)) ≫ ε) (𝟙 _)
+      (by rw [Category.assoc, ε_f, Category.comp_id, Category.id_comp])).base
         (IsLocalRing.closedPoint (IsLocalRing.ResidueField R)) ∈
       (pullback.snd f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))).smoothLocus
 
@@ -191,17 +192,20 @@ structure Hom (M M' : E.WeierstrassModel R) where
   /-- `hom` is an `R`-morphism. -/
   hom_f : hom ≫ M'.f = M.f
   /-- The generic fibre of `hom` respects `i` and `i'`. -/
-  map_i_hom : baseChangeMap M.f M'.f hom hom_f
-      (Spec.map (CommRingCat.ofHom (algebraMap R K))) ≫ M'.i.hom = M.i.hom
+  map_i_hom : pullback.map M.f (Spec.map (CommRingCat.ofHom (algebraMap R K))) M'.f
+      (Spec.map (CommRingCat.ofHom (algebraMap R K))) hom (𝟙 _) (𝟙 _)
+      (by rw [Category.comp_id, hom_f]) (by rw [Category.comp_id, Category.id_comp]) ≫
+        M'.i.hom = M.i.hom
 
 attribute [reassoc (attr := simp)] Hom.hom_f
 
 /-- Weierstrass models of `E` over `R` and their morphisms form a category. -/
 noncomputable instance : Category (E.WeierstrassModel R) where
   Hom := Hom
-  id M := ⟨𝟙 _, Category.id_comp _, by rw [baseChangeMap_id, Category.id_comp]⟩
+  id M := ⟨𝟙 _, Category.id_comp _, by rw [pullback.map_id, Category.id_comp]⟩
   comp φ ψ := ⟨φ.hom ≫ ψ.hom, by simp, by
-    rw [baseChangeMap_comp _ _ _ _ _ φ.2 ψ.2, Category.assoc, ψ.map_i_hom, φ.map_i_hom]⟩
+    rw [← φ.map_i_hom, ← ψ.map_i_hom, ← Category.assoc, pullback.map_comp]
+    simp only [Category.comp_id]⟩
   id_comp _ := Hom.ext (Category.id_comp _)
   comp_id _ := Hom.ext (Category.comp_id _)
   assoc _ _ _ := Hom.ext (Category.assoc _ _ _)
@@ -231,18 +235,21 @@ structure Hom (M M' : E.PlanarWeierstrassModel R) where
   /-- `hom` is an `R`-morphism. -/
   hom_projectiveSchemeToSpec : hom ≫ M'.W.projectiveSchemeToSpec = M.W.projectiveSchemeToSpec
   /-- The generic fibre of `hom` respects `i` and `i'`. -/
-  map_i_hom : baseChangeMap M.W.projectiveSchemeToSpec M'.W.projectiveSchemeToSpec hom
-      hom_projectiveSchemeToSpec (Spec.map (CommRingCat.ofHom (algebraMap R K))) ≫ M'.i.hom =
-        M.i.hom
+  map_i_hom : pullback.map M.W.projectiveSchemeToSpec
+      (Spec.map (CommRingCat.ofHom (algebraMap R K))) M'.W.projectiveSchemeToSpec
+      (Spec.map (CommRingCat.ofHom (algebraMap R K))) hom (𝟙 _) (𝟙 _)
+      (by rw [Category.comp_id, hom_projectiveSchemeToSpec])
+      (by rw [Category.comp_id, Category.id_comp]) ≫ M'.i.hom = M.i.hom
 
 attribute [reassoc (attr := simp)] Hom.hom_projectiveSchemeToSpec
 
 /-- Planar Weierstrass models of `E` over `R` and their morphisms form a category. -/
 noncomputable instance : Category (E.PlanarWeierstrassModel R) where
   Hom := Hom
-  id M := ⟨𝟙 _, Category.id_comp _, by rw [baseChangeMap_id, Category.id_comp]⟩
+  id M := ⟨𝟙 _, Category.id_comp _, by rw [pullback.map_id, Category.id_comp]⟩
   comp φ ψ := ⟨φ.hom ≫ ψ.hom, by simp, by
-    rw [baseChangeMap_comp _ _ _ _ _ φ.2 ψ.2, Category.assoc, ψ.map_i_hom, φ.map_i_hom]⟩
+    rw [← φ.map_i_hom, ← ψ.map_i_hom, ← Category.assoc, pullback.map_comp]
+    simp only [Category.comp_id]⟩
   id_comp _ := Hom.ext (Category.id_comp _)
   comp_id _ := Hom.ext (Category.comp_id _)
   assoc _ _ _ := Hom.ext (Category.assoc _ _ _)
