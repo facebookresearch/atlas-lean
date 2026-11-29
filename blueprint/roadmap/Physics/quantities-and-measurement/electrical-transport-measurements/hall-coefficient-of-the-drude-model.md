@@ -22,7 +22,7 @@ $$
 R_H := \frac{E_y}{j_xB} = \frac{1}{nq}.
 $$
 
-Hence a measured $R_H$ determines the carrier density $n = 1/(qR_H)$ and the sign of $q$, and the single-carrier model predicts no magnetoresistance. With $q = -e$ this is $R_H = -1/(ne)$. Positive measured $R_H$ in some materials lies outside the free-electron picture and needs band theory (holes).
+Hence a measured $R_H$ determines the product $nq = 1/R_H$, so the sign of $q$ (as $n > 0$) and, when the carrier charge's magnitude $|q|$ is known, the density $n = 1/(|q|\,|R_H|)$. The single-carrier model predicts no magnetoresistance. With $q = -e$ this is $R_H = -1/(ne)$. Positive measured $R_H$ in some materials lies outside the free-electron picture and needs band theory (holes).
 
 ## Depends on
 

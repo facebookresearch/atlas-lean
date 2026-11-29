@@ -30,4 +30,5 @@ $m_p'(n) = (1 - n\tau)e^{-n\tau}$ is positive below $1/\tau$ and negative above,
 
 ## Sources
 
+- B. Almutairi, S. Alam, T. Akyurek, C. S. Goodwin and S. Usman, *Experimental evaluation of the deadtime phenomenon for GM detector: deadtime dependence on operating voltages*, Scientific Reports 10, 19955 (2020), [doi:10.1038/s41598-020-75310-3](https://doi.org/10.1038/s41598-020-75310-3), Eq. (1) (the paralyzing model $m = n e^{-n\tau}$) and Eq. (2) (the non-paralyzing model $m = n/(1 + n\tau)$).
 - Y. Chen and M. Mecklenburg, *An Improved Paralyzable Detector Model*, arXiv preprint (2026), [arXiv:2603.23540v2](https://arxiv.org/abs/2603.23540v2), Eq. (2) and the discussion of the maximum of the paralyzable output rate.
