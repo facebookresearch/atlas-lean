@@ -95,7 +95,6 @@ rungs of Pearl's hierarchy: association, intervention, counterfactual.
 - [Every prefix restricts the solution map](solve-prefix-eq-solve.md)
 - [The last value of a prefix follows its structural equation](solve-prefix-last.md)
 - [On an ancestral set the solution depends only on its noise](solve-congr-of-ancestral.md)
-- [Composition](solve-do-node-do-node-of-counterfactual.md)
 - [Surgery outside an ancestral set leaves its solution unchanged](solve-do-node-of-ancestral.md)
 - [The solution map solves the structural equations](solve-is-solution.md)
 - [A parentless nondegenerate treatment is ignorable](strongly-ignorable-of-pa-eq-empty.md)
