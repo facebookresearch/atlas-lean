@@ -20,3 +20,4 @@ Specific undecidable problems and the reductions proving them undecidable: the P
 - [Validity of first-order sentences is undecidable](validity-of-first-order-sentences-is-undecidable.md)
 - [Counter systems and vector addition systems](counter-and-vector-addition-systems/README.md)
 - [Extended finite automata](extended-finite-automata/README.md)
+- [Automata over data and structures](automata-over-data-and-structures/README.md)
