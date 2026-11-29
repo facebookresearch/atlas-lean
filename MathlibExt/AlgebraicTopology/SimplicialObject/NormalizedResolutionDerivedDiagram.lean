@@ -57,7 +57,7 @@ theorem augmentation_map_zero {P Q : SimplicialObject.Augmented C} (f : P ⟶ Q)
     (fun g : NormalizedAugmentation.complex P ⟶ (ChainComplex.single₀ C).obj Q.right => g.f 0)
     (NormalizedAugmentation.augmentation_naturality f)
   dsimp only [NormalizedAugmentation.complex] at h
-  simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] using h
+  simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] using! h
 
 variable [HasProjectiveResolutions C]
   (F : C ⥤ D) [F.Additive] [F.PreservesHomology] [F.ReflectsIsomorphisms]

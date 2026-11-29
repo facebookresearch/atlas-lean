@@ -94,8 +94,13 @@ theorem transportedExtraDegeneracy_section_square (e : F ≅ G) (P : SimplicialO
     (ed : ExtraDegeneracy (((whiskering C D).obj F).obj P)) :
     e.hom.app P.right ≫ (transportedExtraDegeneracy e P ed).s' =
       ed.s' ≫ e.hom.app (P.left.obj (op ⦋0⦌)) := by
-  rw [transportedExtraDegeneracy_s', ← Category.assoc, ← Category.assoc]
-  rw [(e.app P.right).hom_inv_id, Category.id_comp]
+  let E := mappedFunctorIso e P
+  let a := point.mapIso E
+  let b := (drop.mapIso E).app (op ⦋0⦌)
+  change a.hom ≫ (a.inv ≫ (ed.s' ≫ b.hom)) = ed.s' ≫ b.hom
+  calc
+    _ = (a.hom ≫ a.inv) ≫ (ed.s' ≫ b.hom) := (Category.assoc _ _ _).symm
+    _ = _ := by rw [a.hom_inv_id, Category.id_comp]
 
 /-- Every transported operator satisfies its actual comparison square. -/
 @[reassoc]
@@ -103,8 +108,13 @@ theorem transportedExtraDegeneracy_operator_square (e : F ≅ G) (P : Simplicial
     (ed : ExtraDegeneracy (((whiskering C D).obj F).obj P)) (n : ℕ) :
     e.hom.app (P.left.obj (op ⦋n⦌)) ≫ (transportedExtraDegeneracy e P ed).s n =
       ed.s n ≫ e.hom.app (P.left.obj (op ⦋n + 1⦌)) := by
-  rw [transportedExtraDegeneracy_s, ← Category.assoc, ← Category.assoc]
-  rw [(e.app (P.left.obj (op ⦋n⦌))).hom_inv_id, Category.id_comp]
+  let E := mappedFunctorIso e P
+  let a := (drop.mapIso E).app (op ⦋n⦌)
+  let b := (drop.mapIso E).app (op ⦋n + 1⦌)
+  change a.hom ≫ (a.inv ≫ (ed.s n ≫ b.hom)) = ed.s n ≫ b.hom
+  calc
+    _ = (a.hom ≫ a.inv) ≫ (ed.s n ≫ b.hom) := (Category.assoc _ _ _).symm
+    _ = _ := by rw [a.hom_inv_id, Category.id_comp]
 
 /-- Identity transport retains the original extra-degeneracy data. -/
 @[simp]
@@ -112,9 +122,13 @@ theorem transportedExtraDegeneracy_refl (P : SimplicialObject.Augmented C)
     (ed : ExtraDegeneracy (((whiskering C D).obj F).obj P)) :
     transportedExtraDegeneracy (Iso.refl F) P ed = ed := by
   apply ExtraDegeneracy.ext
-  · simp [transportedExtraDegeneracy_s']
+  · let A := ((whiskering C D).obj F).obj P
+    change (𝟙 A.right) ≫ (ed.s' ≫ 𝟙 (A.left.obj (op ⦋0⦌))) = ed.s'
+    exact (Category.id_comp _).trans (Category.comp_id ed.s')
   · funext n
-    simp [transportedExtraDegeneracy_s]
+    let A := ((whiskering C D).obj F).obj P
+    change (𝟙 (A.left.obj (op ⦋n⦌))) ≫ (ed.s n ≫ 𝟙 (A.left.obj (op ⦋n + 1⦌))) = ed.s n
+    exact (Category.id_comp _).trans (Category.comp_id (ed.s n))
 
 /-- Successive transports retain the canonical composition of natural isomorphisms. -/
 theorem transportedExtraDegeneracy_trans (e : F ≅ G) (e' : G ≅ H)
@@ -123,11 +137,25 @@ theorem transportedExtraDegeneracy_trans (e : F ≅ G) (e' : G ≅ H)
     transportedExtraDegeneracy (e ≪≫ e') P ed =
       transportedExtraDegeneracy e' P (transportedExtraDegeneracy e P ed) := by
   apply ExtraDegeneracy.ext
-  · simp [transportedExtraDegeneracy_s', Iso.trans_hom, Iso.trans_inv, NatTrans.comp_app,
-      Category.assoc]
+  · let E := mappedFunctorIso e P
+    let E' := mappedFunctorIso e' P
+    let a := point.mapIso E
+    let a' := point.mapIso E'
+    let b := (drop.mapIso E).app (op ⦋0⦌)
+    let b' := (drop.mapIso E').app (op ⦋0⦌)
+    change (a'.inv ≫ a.inv) ≫ (ed.s' ≫ (b.hom ≫ b'.hom)) =
+      a'.inv ≫ ((a.inv ≫ (ed.s' ≫ b.hom)) ≫ b'.hom)
+    simp only [Category.assoc]
   · funext n
-    simp [transportedExtraDegeneracy_s, Iso.trans_hom, Iso.trans_inv, NatTrans.comp_app,
-      Category.assoc]
+    let E := mappedFunctorIso e P
+    let E' := mappedFunctorIso e' P
+    let a := (drop.mapIso E).app (op ⦋n⦌)
+    let a' := (drop.mapIso E').app (op ⦋n⦌)
+    let b := (drop.mapIso E).app (op ⦋n + 1⦌)
+    let b' := (drop.mapIso E').app (op ⦋n + 1⦌)
+    change (a'.inv ≫ a.inv) ≫ (ed.s n ≫ (b.hom ≫ b'.hom)) =
+      a'.inv ≫ ((a.inv ≫ (ed.s n ≫ b.hom)) ≫ b'.hom)
+    simp only [Category.assoc]
 
 section Normalization
 

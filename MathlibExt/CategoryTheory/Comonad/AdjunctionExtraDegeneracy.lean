@@ -157,7 +157,9 @@ def resolutionExtraDegeneracy (adj : L ⊣ U) (M : C) :
         (resolutionAugmented adj.toComonad M)).hom.app (op ⦋0⦌) =
       U.map (adj.toComonad.ε.app M) := by
       change U.map ((resolutionAugmented adj.toComonad M).hom.app (op ⦋0⦌)) ≫ 𝟙 _ = _
-      rw [Category.comp_id, resolutionAugmented_hom_zero]
+      exact (Category.comp_id _).trans
+        (congrArg (fun a : B.obj (op ⦋0⦌) ⟶ M => U.map a)
+          (resolutionAugmented_hom_zero adj.toComonad M))
     have hAugComp := congrArg (fun a : U.obj (B.obj (op ⦋0⦌)) ⟶ U.obj M =>
       a ≫ adj.unit.app (U.obj M)) hAug
     exact hComp.trans ((adj.unit_naturality (U.map (adj.toComonad.ε.app M))).trans

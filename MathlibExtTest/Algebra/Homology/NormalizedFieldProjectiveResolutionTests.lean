@@ -104,7 +104,7 @@ private lemma inclusion_unit : ((inclusionOfMooreComplexMap P.left).f 0).hom
     (DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap P.left)
   have h' : (DoldKan.PInftyToNormalizedMooreComplex P.left).f 0 ≫
       (inclusionOfMooreComplexMap P.left).f 0 = 𝟙 (A.X 0) := by
-    simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using h
+    simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using! h
   exact ConcreteCategory.congr_hom h' barUnit
 
 private lemma augmentation_unit : augmentationDetector.hom normalizedUnit = (1 : M) := by
@@ -116,8 +116,17 @@ private lemma augmentation_unit : augmentationDetector.hom normalizedUnit = (1 :
     ((P.hom.app (op (SimplexCategory.mk 0))).hom
       (((inclusionOfMooreComplexMap P.left).f 0).hom normalizedUnit)) = (1 : M)
   rw [inclusion_unit, Comonad.resolutionAugmented_hom_zero]
-  simpa only [barUnit, Comonad.resolutionBarObjIso, pointIso,
-    Comonad.resolutionAugmented_point] using counit_unit
+  have hb : (Comonad.resolutionBarObjIso G M 0).inv.hom rawUnit = rawUnit := by
+    change (𝟙 (G.obj M)).hom rawUnit = rawUnit
+    rfl
+  have hp : pointIso.hom = (𝟙 M : M ⟶ M) := by
+    unfold pointIso
+    change (eqToIso (show M = M from Comonad.resolutionAugmented_point G M)).hom = 𝟙 M
+    rfl
+  dsimp only [barUnit]
+  rw [hp, hb]
+  change (G.ε.app M).hom rawUnit = (1 : M)
+  exact counit_unit
 
 private def twice : M ⟶ M := ModuleCat.ofHom ((2 : k) • LinearMap.id)
 private def barTwice := Comonad.resolutionHom G twice
@@ -128,13 +137,17 @@ private lemma twice_unit : augmentationDetector.hom
     ((normalizedTwice.f 0).hom normalizedUnit) = (2 : M) := by
   have h := NormalizedAugmentation.augmentation_naturality barTwice
   have h0 := congrArg (fun f : N ⟶ (ChainComplex.single₀ C).obj P.right => f.f 0) h
-  have hv := ConcreteCategory.congr_hom h0 normalizedUnit
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-    ChainComplex.single₀_map_f_zero, Comonad.resolutionHom_right] at hv
+  have h0' : normalizedTwice.f 0 ≫ resolution.π.f 0 =
+      resolution.π.f 0 ≫ barTwice.right := by
+    simpa only [normalizedTwice, resolution,
+      SimplicialObject.Augmented.normalizedProjectiveResolution,
+      HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] using! h0
+  have hv := ConcreteCategory.congr_hom h0' normalizedUnit
   have hpoint := congrArg pointIso.hom.hom hv
   have hv' : augmentationDetector.hom ((normalizedTwice.f 0).hom normalizedUnit) =
       twice.hom (augmentationDetector.hom normalizedUnit) := by
-    simpa only [augmentationDetector, normalizedTwice, pointIso] using! hpoint
+    simpa only [augmentationDetector, normalizedTwice, pointIso, barTwice,
+      Comonad.resolutionHom_right] using! hpoint
   rw [augmentation_unit] at hv'
   exact hv'.trans (by change (2 : k) * 1 = 2; exact mul_one _)
 
