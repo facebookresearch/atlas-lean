@@ -34,7 +34,7 @@ every finite subset $X \subseteq U$ there is a polynomial $p \in \mathbb{Z}[x]$ 
 for all $x \in X$.
 
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Definitions 1 and 2. -/
+Article A41, Definition 1 and Lemma 1 (both stated there for infinite $U$). -/
 public def lipSubring (U : Set ℤ) : Subring (U → ℤ) where
   carrier := {f | ∀ X : Finset U, ∃ p : ℤ[X], ∀ x ∈ X, p.eval (x : ℤ) = f x}
   mul_mem' := by
@@ -109,7 +109,7 @@ is the Lagrange interpolation polynomial: the unique polynomial with rational co
 degree less than $|X|$ such that $f_X(x) = f(x)$ for every $x \in X$.
 
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Section 1 and Definition 3. -/
+Article A41, Section 1 and Definition 2. -/
 public noncomputable def interpolationPoly (X : Finset ℤ) (f : ℤ → ℤ) : ℚ[X] :=
   Lagrange.interpolate X (fun z : ℤ => (z : ℚ)) fun z => (f z : ℚ)
 
