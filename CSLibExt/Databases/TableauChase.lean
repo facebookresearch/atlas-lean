@@ -13,29 +13,13 @@ public import CSLibExt.Databases.MultivaluedDependencies
 /-!
 # Tableau queries and the chase for functional and join dependencies
 
-Relations are those of `RelationalAlgebra` (finite sets of tuples `A → Option D`), functional
-dependencies are `FD` from `FunctionalDependencies`, join dependencies are `JD` from
-`MultivaluedDependencies`, and joins of projections are `joinProjections` from `NormalForms`.
-
-* `TableauQuery`: a tableau query `(T, t)` over attributes `A` with variables in `V`, without
-  constants: the tableau `T` is a finite set of free tuples `A → V` and the summary `t` maps
-  each output attribute to its variable. `TableauQuery.IsDistinguished` marks the variables
-  occurring in the summary.
-* `TableauQuery.answers`: the answers of a tableau query on a relation, via the valuations
-  mapping every tableau row into the relation (`TableauQuery.valuate`).
-* `TableauQuery.Satisfies`: the tableau, read as a relation over its variables, satisfies the
-  finite sets `F` of functional and `J` of join dependencies.
-* `ChaseStep`: one chase step for `F` and `J`: the fd rule identifies the two variables of a
-  violating pair, keeping the smaller one for a linear order on variables
-  (`TableauQuery.subst`, `TableauQuery.map`); the jd rule adds a free tuple covered by the
-  tableau on every scheme.
-* `IsTerminal`: no chase step applies. `isTerminal_iff_satisfies` says a tableau query is
-  terminal exactly when its tableau satisfies `F` and `J`, strengthening Lemma 8.4.3 to an
-  equivalence.
-* `chaseStep_wellFounded`, `not_exists_infinite_chasingSequence`, `exists_terminal`: the
-  chase terminates, so every chasing sequence is finite and extends to a terminal one.
-* `ChaseStep.answers_eq`, `answers_eq_of_reflTransGen`: soundness, as equality of answers on
-  every relation over the schema satisfying the dependencies.
+* `TableauQuery A V O`: input attributes `A`, variables `V`, a finite output index type `O`;
+  rows `Finset (A → V)`, a total summary `O → V`, and the occurrence invariant
+  `summary_mem`: every summary variable occurs in some row.
+* `answers`: output tuples `valuate ν q.summary : Tuple O D` (all coordinates `some`) for the
+  valuations `ν` mapping every row into the input relation `r : Finset (Tuple A D)`.
+* `map`, `addRow`: substitution in rows and summary; insertion of a row, summary unchanged.
+  Both carry the invariant without extra hypotheses.
 
 The "jd over R" hypothesis is `j.IsOver Finset.univ`: it is needed for termination and the
 terminal characterization, not for soundness. The related atom-set chase is
@@ -44,8 +28,7 @@ terminal characterization, not for soundness. The related atom-set chase is
 ## References
 
 * S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Section 8.4 (tableau queries without constants, the fd and jd rules, Proposition 8.4.2,
-  Lemma 8.4.3 and Lemma 8.4.4). The Lean definitions and proofs are original.
+  Definitions 4.2.1 and 4.2.3, Section 8.4.
 -/
 
 @[expose] public section
@@ -56,61 +39,76 @@ namespace Cslib.Databases.TableauChase
 
 /-! ### Tableau queries -/
 
-/-- **Tableau query.** A tableau query over the attribute type `A` (the relation schema is all
-of `A`) with variables in `V` is a pair `(T, t)`: the tableau `T`, a finite set of free tuples
-assigning a variable to every attribute, and the summary `t`, a free tuple defined exactly on
-the output attributes. There are no constants. -/
-structure TableauQuery (A V : Type*) where
+/-- **Tableau query.** A tableau query over the input attribute type `A`, with variables in `V`
+and a finite output index type `O`, is a pair `(T, t)` without constants: the tableau `T`, a
+finite set of free tuples `A → V`, and the summary `t : O → V`, such that every summary
+variable occurs in some row of `T`. `O` is unrelated to `A`; it may be empty (a Boolean query)
+and `t` may repeat variables. -/
+structure TableauQuery (A V O : Type*) [Finite O] where
   /-- The tableau `T`: a finite set of free tuples `A → V`. -/
   rows : Finset (A → V)
-  /-- The summary `t`: the variable of each output attribute, `none` elsewhere. -/
-  summary : A → Option V
+  /-- The summary `t`: the variable of each output index. -/
+  summary : O → V
+  /-- Occurrence: every summary variable occurs in some row at some input attribute. -/
+  summary_mem : ∀ o, ∃ u ∈ rows, ∃ a, u a = summary o
 
 namespace TableauQuery
 
-variable {A V D : Type*}
+variable {A V O D : Type*} [Finite O]
 
-/-- **Distinguished variables.** A variable `x` is distinguished in the tableau query `q` when it
-occurs in the summary of `q`; every other variable is nondistinguished. -/
-def IsDistinguished (q : TableauQuery A V) (x : V) : Prop :=
-  ∃ a, q.summary a = some x
+/-- **Distinguished variables.** A variable `x` is distinguished in `q` when it is the summary
+variable of some output index. -/
+def IsDistinguished (q : TableauQuery A V O) (x : V) : Prop :=
+  ∃ o, q.summary o = x
 
-/-- **Image of a free tuple under a valuation.** For a valuation `ν : V → D` of variables and a
-free tuple `u : A → V`, the tuple defined on every attribute `a` with value `ν (u a)`. -/
+/-- **Image of a free tuple under a valuation.** For a valuation `ν : V → D` and a free tuple
+`u : A → V` over any index type `A`, the tuple defined at every `a` with value `ν (u a)`. It is
+used at the input attributes for rows and at the output indices for the summary. -/
 def valuate (ν : V → D) (u : A → V) : Tuple A D :=
   fun a => some (ν (u a))
 
-/-- **Answers of a tableau query.** On a relation `r` (a finite set of tuples `A → Option D`),
-the answers of `q` are the images `a ↦ Option.map ν (q.summary a)` of the summary under the
-valuations `ν : V → D` that map every free tuple of the tableau into `r`. -/
-def answers (q : TableauQuery A V) (r : Finset (Tuple A D)) : Set (Tuple A D) :=
-  {s | ∃ ν : V → D, (∀ u ∈ q.rows, valuate ν u ∈ r) ∧ s = fun a => (q.summary a).map ν}
+/-- **Answers of a tableau query.** On a relation `r` over `A`, the answers of `q` are the
+output tuples `valuate ν q.summary` over `O` for the valuations `ν : V → D` that map every row
+of the tableau into `r`. -/
+def answers (q : TableauQuery A V O) (r : Finset (Tuple A D)) : Set (Tuple O D) :=
+  {s | ∃ ν : V → D, (∀ u ∈ q.rows, valuate ν u ∈ r) ∧ s = valuate ν q.summary}
 
-/-- **A tableau satisfies dependencies.** For a finite attribute type `A` with decidable
-equality and variables `V` with decidable equality, the tableau of `q`, read as a relation whose
-values are its variables, satisfies the finite sets `F` of functional and `J` of join
-dependencies: every `f ∈ F` holds in the set of free tuples of `q`, and every `j ∈ J` holds in
-the relation `{valuate id u | u ∈ q.rows}`. -/
+/-- **A tableau satisfies dependencies.** For a finite input attribute type `A`, the rows of
+`q`, read as a relation whose values are its variables, satisfy every `f ∈ F` and every
+`j ∈ J`. The summary plays no role. -/
 def Satisfies [Fintype A] [DecidableEq A] [DecidableEq V] (F : Finset (FD A))
-    (J : Finset (JD A)) (q : TableauQuery A V) : Prop :=
+    (J : Finset (JD A)) (q : TableauQuery A V O) : Prop :=
   (∀ f ∈ F, f.HoldsIn (↑q.rows : Set (A → V))) ∧
     ∀ j ∈ J, j.HoldsIn (q.rows.image (valuate (id : V → V)))
 
-/-- **Identifying two variables.** For variables `y x : V` with decidable equality, the
-substitution sending `y` to `x` and fixing every other variable. -/
+/-- **Identifying two variables.** The substitution sending `y` to `x`, fixing the rest. -/
 def subst [DecidableEq V] (y x : V) (z : V) : V :=
   if z = y then x else z
 
-/-- **Applying a substitution to a tableau query.** For a finite attribute type `A`, variables
-with decidable equality and a map `θ : V → V`, apply `θ` to every entry of every free tuple of
-the tableau of `q` (discarding duplicates) and to every defined entry of its summary. -/
-def map [Fintype A] [DecidableEq V] (θ : V → V) (q : TableauQuery A V) : TableauQuery A V :=
-  ⟨q.rows.image (fun u => θ ∘ u), fun a => (q.summary a).map θ⟩
+/-- **Applying a substitution to a tableau query.** Apply `θ : V → V` to every entry of every
+row (discarding duplicates) and to the summary. A summary occurrence at row `u`, attribute `a`
+becomes an occurrence at the mapped row `θ ∘ u`, attribute `a`. -/
+def map [Fintype A] [DecidableEq V] (θ : V → V) (q : TableauQuery A V O) :
+    TableauQuery A V O where
+  rows := q.rows.image (fun u => θ ∘ u)
+  summary := θ ∘ q.summary
+  summary_mem o := by
+    obtain ⟨u, hu, a, ha⟩ := q.summary_mem o
+    exact ⟨θ ∘ u, Finset.mem_image_of_mem _ hu, a, by simp [ha]⟩
 
-/-- **Distinguished variables survive substitution.** For a finite attribute type `A`, variables
-with decidable equality and any map `θ : V → V`, if the variable `x` is distinguished in `q`,
-then `θ x` is distinguished in `q.map θ`. -/
-theorem IsDistinguished.map [Fintype A] [DecidableEq V] {q : TableauQuery A V} {x : V}
+/-- **Adding a row.** Insert the free tuple `u` into the tableau of `q`, keeping the summary.
+Every previous occurrence witness is still a row. -/
+def addRow [Fintype A] [DecidableEq V] (u : A → V) (q : TableauQuery A V O) :
+    TableauQuery A V O where
+  rows := insert u q.rows
+  summary := q.summary
+  summary_mem o := by
+    obtain ⟨w, hw, a, ha⟩ := q.summary_mem o
+    exact ⟨w, Finset.mem_insert_of_mem hw, a, ha⟩
+
+/-- **Distinguished variables survive substitution.** If `x` is distinguished in `q`, then
+`θ x` is distinguished in `q.map θ`. -/
+theorem IsDistinguished.map [Fintype A] [DecidableEq V] {q : TableauQuery A V O} {x : V}
     (θ : V → V) (h : q.IsDistinguished x) : (q.map θ).IsDistinguished (θ x) := by
   obtain ⟨a, ha⟩ := h
   exact ⟨a, by simp [TableauQuery.map, ha]⟩
@@ -121,46 +119,40 @@ open TableauQuery
 
 /-! ### Chase rules -/
 
-/-- **One chase step.** Over a finite attribute type `A`, with variables in a linearly ordered
-type `V`, a finite set `F` of functional dependencies and a finite set `J` of join dependencies.
+/-- **One chase step** for finite sets `F` of functional and `J` of join dependencies over a
+finite input attribute type `A`, with linearly ordered variables. The output index type `O`
+is unchanged by every step.
 
-* fd rule: for `f ∈ F`, an attribute `a ∈ f.rhs` and free tuples `u, v` of the tableau that
-  agree on `f.lhs` and differ at `a`, replace the larger of `u a, v a` by the smaller throughout
-  the tableau and the summary.
-* jd rule: for `j ∈ J` and a free tuple `u` not in the tableau such that every scheme `X` of `j`
-  has a free tuple of the tableau agreeing with `u` on `X`, add `u` to the tableau. -/
-inductive ChaseStep {A V : Type*} [Fintype A] [LinearOrder V] (F : Finset (FD A))
-    (J : Finset (JD A)) : TableauQuery A V → TableauQuery A V → Prop
-  /-- The fd rule: the step names two rows `u, v ∈ q.rows` agreeing on the left side
-  `f.lhs` with `u a ≠ v a` for `f ∈ F` and `a ∈ f.rhs`, and identifies the larger of
-  `u a, v a` with the smaller throughout the tableau and the summary. -/
-  | fd {q : TableauQuery A V} {f : FD A} {a : A} {u v : A → V} :
+* fd rule: for `f ∈ F`, `a ∈ f.rhs` and rows `u, v` agreeing on `f.lhs` with `u a ≠ v a`,
+  replace the larger of `u a, v a` by the smaller throughout the rows and the summary.
+* jd rule: for `j ∈ J` and a free tuple `u` not in the tableau such that every scheme `X` of
+  `j` has a row agreeing with `u` on `X`, add `u`, keeping the summary. -/
+inductive ChaseStep {A V O : Type*} [Fintype A] [LinearOrder V] [Finite O]
+    (F : Finset (FD A)) (J : Finset (JD A)) : TableauQuery A V O → TableauQuery A V O → Prop
+  /-- The fd rule: identify the larger of `u a, v a` with the smaller in rows and summary. -/
+  | fd {q : TableauQuery A V O} {f : FD A} {a : A} {u v : A → V} :
       f ∈ F → a ∈ f.rhs → u ∈ q.rows → v ∈ q.rows → (∀ b ∈ f.lhs, u b = v b) → u a ≠ v a →
       ChaseStep F J q (q.map (subst (max (u a) (v a)) (min (u a) (v a))))
-  /-- The jd rule: for `j ∈ J` and a free tuple `u` outside the tableau covered by its rows
-  on every scheme of `j`, add `u` to the tableau, leaving the summary unchanged. -/
-  | jd {q : TableauQuery A V} {j : JD A} {u : A → V} :
+  /-- The jd rule: add a free tuple covered by the rows on every scheme of `j`. -/
+  | jd {q : TableauQuery A V O} {j : JD A} {u : A → V} :
       j ∈ J → u ∉ q.rows → (∀ X ∈ j.schemes, ∃ w ∈ q.rows, ∀ b ∈ X, w b = u b) →
-      ChaseStep F J q ⟨insert u q.rows, q.summary⟩
+      ChaseStep F J q (q.addRow u)
 
-/-- **Terminal tableau query.** Over a finite attribute type `A` with linearly ordered variables,
-the tableau query `q` is terminal for the finite sets `F` of functional and `J` of join
-dependencies when no chase step applies to it. -/
-def IsTerminal {A V : Type*} [Fintype A] [LinearOrder V] (F : Finset (FD A))
-    (J : Finset (JD A)) (q : TableauQuery A V) : Prop :=
+/-- **Terminal tableau query.** No chase step for `F` and `J` applies to `q`. -/
+def IsTerminal {A V O : Type*} [Fintype A] [LinearOrder V] [Finite O] (F : Finset (FD A))
+    (J : Finset (JD A)) (q : TableauQuery A V O) : Prop :=
   ∀ q', ¬ ChaseStep F J q q'
 
-variable {A V D : Type*} [Fintype A] [DecidableEq A] [LinearOrder V]
+variable {A V O D : Type*} [Fintype A] [DecidableEq A] [LinearOrder V] [Finite O]
   {F : Finset (FD A)} {J : Finset (JD A)}
 
 /-! ### Terminal results -/
 
-/-- **Terminal means satisfied.** Over a finite attribute type `A` with decidable equality and
-linearly ordered variables, if every join dependency of `J` is over the schema `A`
-(`j.IsOver Finset.univ`), then a tableau query is terminal for `F` and `J` exactly when its
-tableau, read as a relation, satisfies `F` and `J`. -/
-theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ) (q : TableauQuery A V) :
-    IsTerminal F J q ↔ q.Satisfies F J := by
+/-- **Terminal means satisfied.** If every join dependency of `J` is over the input schema
+(`j.IsOver Finset.univ`), a tableau query is terminal for `F` and `J` exactly when its rows
+satisfy `F` and `J`. -/
+theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ)
+    (q : TableauQuery A V O) : IsTerminal F J q ↔ q.Satisfies F J := by
   have hinj : Function.Injective (TableauQuery.valuate (A := A) (id : V → V)) := by
     intro u v huv
     funext b
@@ -260,10 +252,10 @@ theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ) (q : T
 
 /-! ### Termination -/
 
-private def vars (q : TableauQuery A V) : Finset V :=
+private def vars (q : TableauQuery A V O) : Finset V :=
   q.rows.biUnion (fun u => Finset.univ.image u)
 
-private def meas (q : TableauQuery A V) : ℕ × ℕ :=
+private def meas (q : TableauQuery A V O) : ℕ × ℕ :=
   ((vars q).card, (Fintype.piFinset fun _ : A => vars q).card - q.rows.card)
 
 omit [Fintype A] in
@@ -282,12 +274,10 @@ private theorem mem_schemaUnion_of_mem {l : List (Finset A)} {b : A} (h : b ∈ 
     · obtain ⟨X, hX, hbX⟩ := ih h
       exact ⟨X, List.mem_cons_of_mem _ hX, hbX⟩
 
-/-- **The chase terminates.** Over a finite attribute type `A` with decidable equality and
-linearly ordered variables, if every join dependency of `J` is over the schema `A`
-(`j.IsOver Finset.univ`), the converse of the chase step relation for `F` and `J` is well
-founded: no tableau query starts an infinite chasing sequence. -/
+/-- **The chase terminates.** If every join dependency of `J` is over the input schema, the
+converse of the chase step relation for `F` and `J` is well founded. -/
 theorem chaseStep_wellFounded (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
-    WellFounded (fun q' q : TableauQuery A V => ChaseStep F J q q') := by
+    WellFounded (fun q' q : TableauQuery A V O => ChaseStep F J q q') := by
   apply Subrelation.wf (r := InvImage (Prod.Lex (· < ·) (· < ·)) meas)
   · intro q' q h
     cases h with
@@ -352,32 +342,32 @@ theorem chaseStep_wellFounded (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
           Finset.mem_image_of_mem _ (Finset.mem_univ b)
         rw [hag b hbX] at hwb
         exact Finset.mem_biUnion.mpr ⟨w, hw, hwb⟩
-      have hV : vars ⟨insert u q.rows, q.summary⟩ = vars q := by
-        simp only [vars, Finset.biUnion_insert]
+      have hV : vars (q.addRow u) = vars q := by
+        simp only [vars, TableauQuery.addRow, Finset.biUnion_insert]
         apply le_antisymm
         · rw [Finset.union_subset_iff]
           refine ⟨?_, le_rfl⟩
           exact hsub
         · intro z hz
           exact Finset.mem_union.mpr (Or.inr hz)
-      have hrows : ∀ w ∈ (⟨insert u q.rows, q.summary⟩ : TableauQuery A V).rows,
-          w ∈ Fintype.piFinset (fun _ : A => vars ⟨insert u q.rows, q.summary⟩) := by
+      have hrows : ∀ w ∈ (q.addRow u).rows,
+          w ∈ Fintype.piFinset (fun _ : A => vars (q.addRow u)) := by
         intro w hw
         rw [Fintype.mem_piFinset]
         intro b
         exact Finset.mem_biUnion.mpr ⟨w, hw, Finset.mem_image_of_mem _ (Finset.mem_univ b)⟩
-      have hcard_le : (⟨insert u q.rows, q.summary⟩ : TableauQuery A V).rows.card ≤
-          (Fintype.piFinset fun _ : A => vars ⟨insert u q.rows, q.summary⟩).card :=
+      have hcard_le : (q.addRow u).rows.card ≤
+          (Fintype.piFinset fun _ : A => vars (q.addRow u)).card :=
         Finset.card_le_card (fun w hw => hrows w hw)
-      have hcard_rows : (⟨insert u q.rows, q.summary⟩ : TableauQuery A V).rows.card =
+      have hcard_rows : (q.addRow u).rows.card =
           q.rows.card + 1 :=
         Finset.card_insert_of_notMem hu
-      have h1 : meas ⟨insert u q.rows, q.summary⟩ = ((vars q).card,
+      have h1 : meas (q.addRow u) = ((vars q).card,
           (Fintype.piFinset fun _ : A => vars q).card - (q.rows.card + 1)) := by
         simp only [meas, hV, hcard_rows]
       have h2 : meas q = ((vars q).card,
           (Fintype.piFinset fun _ : A => vars q).card - q.rows.card) := rfl
-      change Prod.Lex (· < ·) (· < ·) (meas ⟨insert u q.rows, q.summary⟩) (meas q)
+      change Prod.Lex (· < ·) (· < ·) (meas (q.addRow u)) (meas q)
       rw [h1, h2]
       apply Prod.Lex.right
       rw [hV] at hcard_le
@@ -388,23 +378,18 @@ theorem chaseStep_wellFounded (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
         (Nat.lt_succ_self _)
   · exact InvImage.wf meas (Prod.lex Nat.lt_wfRel Nat.lt_wfRel).wf
 
-/-- **Every chasing sequence is finite.** Over a finite attribute type `A` with decidable
-equality and linearly ordered variables, if every join dependency of `J` is over the schema `A`
-(`j.IsOver Finset.univ`), there is no infinite sequence of tableau queries starting at `q` in
-which each element is obtained from the previous one by a chase step for `F` and `J`. -/
+/-- **Every chasing sequence is finite.** If every join dependency of `J` is over the input
+schema, no infinite sequence of chase steps for `F` and `J` starts at `q`. -/
 theorem not_exists_infinite_chasingSequence (hJ : ∀ j ∈ J, j.IsOver Finset.univ)
-    (q : TableauQuery A V) :
-    ¬ ∃ s : ℕ → TableauQuery A V, s 0 = q ∧ ∀ n, ChaseStep F J (s n) (s (n + 1)) := by
+    (q : TableauQuery A V O) :
+    ¬ ∃ s : ℕ → TableauQuery A V O, s 0 = q ∧ ∀ n, ChaseStep F J (s n) (s (n + 1)) := by
   rintro ⟨s, -, hs⟩
   obtain ⟨n, hn⟩ := (chaseStep_wellFounded hJ).not_rel_apply_succ s
   exact hn (hs n)
 
-/-- **Every chasing sequence extends to a terminal one.** Over a finite attribute type `A` with
-decidable equality and linearly ordered variables, if every join dependency of `J` is over the
-schema `A` (`j.IsOver Finset.univ`), every tableau query `q` reaches, by finitely many chase
-steps for `F` and `J`, a terminal tableau query. Applied to the last element of a finite chasing
-sequence, this extends the sequence to a terminal one. -/
-theorem exists_terminal (hJ : ∀ j ∈ J, j.IsOver Finset.univ) (q : TableauQuery A V) :
+/-- **Every chasing sequence extends to a terminal one.** If every join dependency of `J` is
+over the input schema, every `q` reaches a terminal query by finitely many chase steps. -/
+theorem exists_terminal (hJ : ∀ j ∈ J, j.IsOver Finset.univ) (q : TableauQuery A V O) :
     ∃ q', Relation.ReflTransGen (ChaseStep F J) q q' ∧ IsTerminal F J q' := by
   refine (chaseStep_wellFounded (F := F) hJ).induction (C := fun q => ∃ q',
     Relation.ReflTransGen (ChaseStep F J) q q' ∧ IsTerminal F J q') q ?_
@@ -418,12 +403,10 @@ theorem exists_terminal (hJ : ∀ j ∈ J, j.IsOver Finset.univ) (q : TableauQue
 
 /-! ### Soundness -/
 
-/-- **A chase step preserves answers on satisfying relations.** Over a finite attribute type
-`A` with decidable equality, linearly ordered variables and values `D` with decidable equality,
-let `q'` be obtained from `q` by one chase step for `F` and `J`. On every relation `r` over the
-schema `A` (`IsOver Finset.univ r`) that satisfies `F` on `A` (`SatisfiesOn F Finset.univ r`)
-and every join dependency of `J`, the two queries have the same answers. -/
-theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V}
+/-- **A chase step preserves answers on satisfying relations.** If `q'` is obtained from `q` by
+one chase step for `F` and `J`, then on every relation `r` over the input schema that
+satisfies `F` on `A` and every join dependency of `J`, the answers over `O` agree. -/
+theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V O}
     (h : ChaseStep F J q q') {r : Finset (Tuple A D)} (hr : IsOver Finset.univ r)
     (hF : SatisfiesOn F Finset.univ r) (hJr : ∀ j ∈ J, j.HoldsIn r) :
     q'.answers r = q.answers r := by
@@ -438,8 +421,7 @@ theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V}
       · intro w hw
         have hw' : θ ∘ w ∈ (q.map θ).rows := Finset.mem_image_of_mem _ hw
         exact hν _ hw'
-      · funext b
-        simp [TableauQuery.map, Option.map_map]
+      · rfl
     · rintro ⟨ν, hν, rfl⟩
       have hHold : f.HoldsIn (↑r : Set (Tuple A D)) :=
         hF f.lhs (Finset.subset_univ _) f.rhs (Finset.subset_univ _) (Derives.mem hf)
@@ -477,11 +459,8 @@ theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V}
           simp only [TableauQuery.valuate, Function.comp_apply]
           rw [hθ_eq]
         rwa [heqw]
-      · funext b
-        rw [show (q.map θ).summary b = (q.summary b).map θ from rfl, Option.map_map]
-        rcases h : q.summary b with _ | ⟨x⟩
-        · rfl
-        · simp only [Option.map_some, Function.comp_apply, hθ_eq]
+      · funext o
+        simp only [TableauQuery.valuate, TableauQuery.map, Function.comp_apply, hθ_eq]
   | @jd j u hj hu hcov =>
     ext s
     constructor
@@ -536,13 +515,10 @@ theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V}
       · exact hmem
       · exact hν w hw''
 
-/-- **Chasing preserves answers on satisfying relations.** Over a finite attribute type `A`
-with decidable equality, linearly ordered variables and values `D` with decidable equality, if
-`q'` is reached from `q` by finitely many chase steps for `F` and `J`, then on every relation
-`r` over the schema `A` (`IsOver Finset.univ r`) that satisfies `F` on `A`
-(`SatisfiesOn F Finset.univ r`) and every join dependency of `J`, the two queries have the same
-answers. -/
-theorem answers_eq_of_reflTransGen [DecidableEq D] {q q' : TableauQuery A V}
+/-- **Chasing preserves answers on satisfying relations.** If `q'` is reached from `q` by
+finitely many chase steps, the answers over `O` agree on every relation `r` over the input
+schema satisfying `F` on `A` and every join dependency of `J`. -/
+theorem answers_eq_of_reflTransGen [DecidableEq D] {q q' : TableauQuery A V O}
     (h : Relation.ReflTransGen (ChaseStep F J) q q') {r : Finset (Tuple A D)}
     (hr : IsOver Finset.univ r) (hF : SatisfiesOn F Finset.univ r)
     (hJr : ∀ j ∈ J, j.HoldsIn r) :
