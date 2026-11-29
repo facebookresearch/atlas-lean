@@ -13,6 +13,7 @@ Partition the elements of $C_n$ by their orders: for each divisor $d$ of $n$, ex
 ## Depends on
 
 - [Sum of element orders](sum-of-element-orders.md)
+- [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof depends on
 

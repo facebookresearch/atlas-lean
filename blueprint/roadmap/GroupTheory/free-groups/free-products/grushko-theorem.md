@@ -7,6 +7,7 @@ This is the binary free-product form. Either factor may be trivial.
 ## Depends on
 
 - [Free group](../free-group.md)
+- [Subgroup](../../group-basics/subgroup.md)
 - [Free product of monoids and groups](free-product.md)
 
 ## Proof depends on

@@ -25,6 +25,4 @@ Combinatorial group theory: presentations, one-relator groups, HNN extensions an
 - [Isomorphism, recognition and search problems](isomorphism-recognition-and-search-problems/README.md)
 - [Conjugacy, order and power problems](conjugacy-order-and-power-problems/README.md)
 - [Membership and equation problems](membership-and-equation-problems/README.md)
-- [Finitely presented group](finitely-presented-group.md)
-- [Finite-index subgroups of finitely presented groups are finitely presented](finite-index-subgroups-finitely-presented.md)
-- [Malcev's theorem: finitely generated residually finite groups are Hopfian](residually-finite-groups-hopfian.md)
+- [Finite generation and finite presentation](finite-generation-and-presentation/README.md)

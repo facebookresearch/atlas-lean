@@ -5,7 +5,7 @@ Let $G$ be a finitely presented group and $H\le G$ have finite index. Then $H$ i
 ## Depends on
 
 - [Finitely presented group](finitely-presented-group.md)
-- [Subgroup](../group-basics/subgroup.md)
+- [Subgroup](../../group-basics/subgroup.md)
 
 ## Proof depends on
 

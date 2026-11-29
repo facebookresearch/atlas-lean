@@ -11,7 +11,7 @@ Finite generation is essential: on a countably infinite free basis $a_1,a_2,\ldo
 ## Proof depends on
 
 - [Free groups are residually finite](free-groups-residually-finite.md)
-- [Malcev's theorem: finitely generated residually finite groups are Hopfian](../../presentations-and-decision-problems/residually-finite-groups-hopfian.md)
+- [Malcev's theorem: finitely generated residually finite groups are Hopfian](../../presentations-and-decision-problems/finite-generation-and-presentation/residually-finite-groups-hopfian.md)
 
 ## Sources
 

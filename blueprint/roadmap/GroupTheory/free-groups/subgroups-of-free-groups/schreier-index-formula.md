@@ -22,4 +22,4 @@ Reuse Nielsen–Schreier for freeness; separate the count of vertices and edges 
 ## Sources
 
 - nLab, [Nielsen–Schreier theorem, revision 24](https://ncatlab.org/nlab/revision/Nielsen-Schreier+theorem/24), Statement and topological proof of the Schreier index formula.
-- George D. Torres, *Combinatorial Group Theory*, Spring 2021, [author-hosted notes](https://web.ma.utexas.edu/users/gdavtor/notes/comb_group_theory.pdf), proof of Theorem 2.27 (the finite covering-graph edge count).
+- George D. Torres, *Combinatorial Group Theory*, Spring 2021, [author-hosted notes](https://web.ma.utexas.edu/users/gdavtor/notes/comb_group_theory.pdf), Proposition 2.6 (the Schreier index formula and its covering-graph proof).

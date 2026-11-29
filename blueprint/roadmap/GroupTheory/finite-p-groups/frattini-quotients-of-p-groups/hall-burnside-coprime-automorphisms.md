@@ -5,6 +5,8 @@ Let $G$ be a finite $p$-group, where $p$ is prime, with Frattini subgroup $\Phi(
 ## Depends on
 
 - [Frattini subgroup](frattini-subgroup.md)
+- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
+- [Subgroup](../../group-basics/subgroup.md)
 
 ## Proof depends on
 
