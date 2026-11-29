@@ -10,9 +10,12 @@ module
 public import MathlibExt.AlgebraicTopology.SimplicialObject.NormalizedProjectiveResolution
 public import MathlibExt.CategoryTheory.Comonad.BarResolutionAsphericity
 public import Mathlib.Algebra.Category.ModuleCat.Adjunctions
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.CategoryTheory.Monad.Adjunction
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 
 /-!
 # A normalized projective resolution over the three-element field
@@ -37,7 +40,7 @@ namespace NormalizedFieldProjectiveResolutionTests
 
 private abbrev k := ZMod 3
 private abbrev C := ModuleCat.{0} k
-private def M : C := ModuleCat.of k k
+private abbrev M : C := ModuleCat.of k k
 private abbrev adj := ModuleCat.adj k
 private abbrev G := adj.toComonad
 private abbrev P := Comonad.resolutionAugmented G M
@@ -53,10 +56,10 @@ private lemma counit_unit : (G.ε.app M).hom rawUnit = (1 : M) := by
   rw [counit_free]
   exact ModuleCat.freeDesc_apply (𝟙 (M : Type)) (1 : M)
 
-private def section : M ⟶ G.obj M :=
+private def counitSection : M ⟶ G.obj M :=
   ModuleCat.ofHom (LinearMap.toSpanSingleton k (G.obj M) rawUnit)
 
-private lemma section_counit : section ≫ G.ε.app M = 𝟙 M := by
+private lemma section_counit : counitSection ≫ G.ε.app M = 𝟙 M := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
@@ -66,7 +69,7 @@ private lemma section_counit : section ≫ G.ε.app M = 𝟙 M := by
   exact mul_one a
 
 private def rawED : SimplicialObject.Augmented.RightExtraDegeneracy P :=
-  Comonad.resolutionRightExtraOfCounitSection G M section section_counit
+  Comonad.resolutionRightExtraOfCounitSection G M counitSection section_counit
 
 private def mappedED : SimplicialObject.Augmented.RightExtraDegeneracy
     (NormalizedAugmentation.mapped (𝟭 C) P) :=
@@ -74,7 +77,7 @@ private def mappedED : SimplicialObject.Augmented.RightExtraDegeneracy
 
 private theorem raw_projective (n : ℕ) :
     Projective (P.left.obj (op (SimplexCategory.mk n))) :=
-  ModuleCat.projective_of_free (Basis.ofVectorSpace k _)
+  ModuleCat.projective_of_free (Module.Basis.ofVectorSpace k _)
 
 private def resolution : ProjectiveResolution P.right :=
   SimplicialObject.Augmented.normalizedProjectiveResolution
@@ -144,7 +147,7 @@ example : (G.ε.app M).hom rawUnit = (1 : M) ∧ rawUnit ≠ 0 := by
   exact (by decide : (0 : k) ≠ 1) hh
 
 /-- The computed section is a genuine counit section. -/
-example : section ≫ G.ε.app M = 𝟙 M := section_counit
+example : counitSection ≫ G.ε.app M = 𝟙 M := section_counit
 
 /-- Every raw term is projective by the field basis, without a target-projectivity input. -/
 example (n : ℕ) : Projective (P.left.obj (op (SimplexCategory.mk n))) := raw_projective n

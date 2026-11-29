@@ -13,6 +13,11 @@ public import MathlibExt.CategoryTheory.Comonad.BarResolution
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Polynomial.Degree.Domain
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Data.ZMod.Basic
@@ -50,6 +55,7 @@ private abbrev E : D ⥤ C := ModuleCat.extendScalars (Polynomial.C : k →+* R)
 private abbrev adj : E ⊣ F := ModuleCat.extendRestrictScalarsAdj (Polynomial.C : k →+* R)
 private abbrev G := adj.toComonad
 private abbrev P := resolutionAugmented G M
+private instance : OfNat (F.obj M) 1 := ⟨show F.obj M from (1 : M)⟩
 
 private def residue : Z ⟶ M := ModuleCat.ofHom {
   toFun := evaluation
@@ -58,7 +64,7 @@ private def residue : Z ⟶ M := ModuleCat.ofHom {
 private theorem residue_epi : Epi residue := (ModuleCat.epi_iff_surjective residue).2 (by
   intro x
   refine ⟨Polynomial.C x, ?_⟩
-  exact Polynomial.eval_C x)
+  exact Polynomial.eval_C)
 
 private theorem x_torsion : (Polynomial.X : R) • (1 : M) = 0 := by
   change evaluation Polynomial.X * (1 : k) = 0
@@ -101,7 +107,7 @@ private instance : PreservesFiniteColimits F := by
 -- Instantiate the short native proof from Cofree's frozen RawBarProjectivity support.
 private theorem raw_projective (n : ℕ) : Projective (P.left.obj (op ⦋n⦌)) := by
   let V := F.obj ((comonadPow G n).obj M)
-  have hV : Projective V := ModuleCat.projective_of_free (Module.Free.chooseBasis k V)
+  have hV : Projective V := ModuleCat.projective_of_free (Module.Basis.ofVectorSpace k V)
   rw [resolutionAugmented_left, resolutionBar_obj, comonadPow_succ_obj_eq]
   exact adj.map_projective V hV
 
@@ -153,7 +159,7 @@ private theorem extraS_last_face (n : ℕ) (Y : C) :
 private theorem extraS_face (n : ℕ) (Y : C) (i : Fin (n + 2)) :
     extraS (n + 1) Y ≫ F.map (cobarEpsilonAtPos G (n + 2) i.succ Y) =
       F.map (cobarEpsilonAtPos G (n + 1) i Y) ≫ extraS n Y := by
-  induction n generalizing Y i with
+  induction n generalizing Y with
   | zero =>
     refine Fin.lastCases (extraS_last_face 0 Y) (fun j => ?_) i
     rw [show j.castSucc.succ = j.succ.castSucc from rfl, epsilon_castSucc, epsilon_castSucc]
@@ -176,7 +182,7 @@ private theorem extraS_last_degeneracy (n : ℕ) (Y : C) :
 private theorem extraS_degeneracy (n : ℕ) (Y : C) (i : Fin (n + 1)) :
     extraS n Y ≫ F.map (cobarDeltaAtPos G (n + 2) i.succ Y) =
       F.map (cobarDeltaAtPos G (n + 1) i Y) ≫ extraS (n + 1) Y := by
-  induction n generalizing Y i with
+  induction n generalizing Y with
   | zero =>
     refine Fin.lastCases (extraS_last_degeneracy 0 Y) (fun j => Fin.elim0 j) i
   | succ n ih =>
@@ -223,12 +229,15 @@ private theorem rawX_augmentation : ε₀.hom rawX = 0 := by
   exact x_torsion
 
 -- A separate adjunction map detects the raw unit in the regular polynomial module.
-private def coefficientToRing : F.obj M ⟶ F.obj Z := ModuleCat.ofHom {
-  toFun := Polynomial.C
-  map_add' := Polynomial.C.map_add
-  map_smul' := fun c m => by
-    change Polynomial.C (evaluation (Polynomial.C c) * m) = Polynomial.C c * Polynomial.C m
-    have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C c
+private def coefficientToRing : F.obj M ⟶ F.obj Z :=
+  ModuleCat.ofHom (X := F.obj M) (Y := F.obj Z) {
+  toFun := fun a => Polynomial.C (show k from a)
+  map_add' := fun a b => Polynomial.C.map_add a b
+  map_smul' := fun c a => by
+    change Polynomial.C ((F.obj M).smul c a) = (F.obj Z).smul c (Polynomial.C a)
+    rw [ModuleCat.smul_restrictScalars, ModuleCat.smul_restrictScalars]
+    change Polynomial.C (evaluation (Polynomial.C c) * a) = Polynomial.C c * Polynomial.C a
+    have hc : evaluation (Polynomial.C c) = c := Polynomial.eval_C
     rw [hc, map_mul] }
 private def rawDecoder : P.left.obj (op ⦋0⦌) ⟶ Z :=
   (adj.homEquiv (F.obj M) Z).symm coefficientToRing
@@ -272,7 +281,7 @@ private theorem positiveX_boundary : (barComplex.d 1 0).hom positiveX = rawX := 
     rw [alternatingFaceMapComplex_obj_d, AlternatingFaceMapComplex.objD, Fin.sum_univ_two]
     simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_zsmul, neg_one_zsmul,
       sub_eq_add_neg]
-  have hv := ModuleCat.congr_hom h positiveX
+  have hv := ConcreteCategory.congr_hom h positiveX
   change (barComplex.d 1 0).hom positiveX =
     (P.left.δ (0 : Fin 2)).hom positiveX - (P.left.δ (1 : Fin 2)).hom positiveX at hv
   rw [positiveX_faces.1, positiveX_faces.2, sub_zero] at hv
@@ -281,6 +290,8 @@ private theorem positiveX_boundary : (barComplex.d 1 0).hom positiveX = rawX := 
 private abbrev resolution :=
   SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy
     F P raw_projective moduleExtra
+private instance : OfNat (((ChainComplex.single₀ C).obj P.right).X 0) 1 :=
+  ⟨show ((ChainComplex.single₀ C).obj P.right).X 0 from (1 : M)⟩
 private abbrev projection := DoldKan.PInftyToNormalizedMooreComplex P.left
 private abbrev inclusion := inclusionOfMooreComplexMap P.left
 private def normalizedUnit : resolution.complex.X 0 := (projection.f 0).hom rawUnit
@@ -289,8 +300,9 @@ private theorem projection_inclusion (z : P.left.obj (op ⦋0⦌)) :
     (inclusion.f 0).hom ((projection.f 0).hom z) = z := by
   have h := congrArg (fun f : barComplex ⟶ barComplex => f.f 0)
     (DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap P.left)
-  rw [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] at h
-  exact ModuleCat.congr_hom h z
+  have h' : projection.f 0 ≫ inclusion.f 0 = 𝟙 (barComplex.X 0) := by
+    simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using h
+  exact ConcreteCategory.congr_hom h' z
 private theorem normalized_augmentation (z : P.left.obj (op ⦋0⦌)) :
     (resolution.π.f 0).hom ((projection.f 0).hom z) = ε₀.hom z := by
   rw [SimplicialObject.Augmented.normalizedProjectiveResolutionOfExtraDegeneracy_π,
@@ -315,8 +327,12 @@ example : resolution.π = NormalizedAugmentation.augmentation P :=
 example : (resolution.π.f 0).hom normalizedUnit = 1 :=
   (normalized_augmentation rawUnit).trans rawUnit_augmentation
 example : (resolution.π.f 0).hom normalizedUnit ≠ 0 := by
-  rw [(normalized_augmentation rawUnit).trans rawUnit_augmentation]
-  exact one_ne_zero
+  have hv : (resolution.π.f 0).hom normalizedUnit = 1 :=
+    (normalized_augmentation rawUnit).trans rawUnit_augmentation
+  intro h
+  rw [h, map_zero] at hv
+  change (0 : k) = 1 at hv
+  exact zero_ne_one hv
 example : (resolution.π.f 0).hom normalizedX = 0 :=
   (normalized_augmentation rawX).trans rawX_augmentation
 
