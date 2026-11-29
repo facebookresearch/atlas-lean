@@ -161,24 +161,82 @@ example : let v : EuclideanSpace ℂ (Fin 3) := toLp 2 ![1, 0, 0]
     fin_cases i <;> norm_num [v, d]
   exact ⟨hv, Submodule.starProjection_eq_self_iff.mpr (by simp [hv])⟩
 
--- A tie: both distinct eigenvalues are at distance 1 from the independently computed quotient.
+-- Both 0 and 2 are closest: the Rayleigh quotient is 1. The residual has four
+-- coordinates of magnitude 1/2; the part outside either eigenspace has two.
+open MathlibExt.Analysis.InnerProductSpace.CourantFischer in
 example : let a : Fin 4 → ℝ := ![0, 0, 2, 2]
     let y : EuclideanSpace ℂ (Fin 4) := toLp 2 ![1 / 2, 1 / 2, 1 / 2, 1 / 2]
-    let ρ := Complex.re ⟪(diag a).toEuclideanLin y, y⟫_ℂ
-    Finset.univ.image (diagHermitian a).eigenvalues = {0, 2} ∧
-      ρ = 1 ∧ |0 - ρ| = |2 - ρ| ∧ ‖y‖ = 1 := by
-  intro a y ρ
-  have hρ : ρ = 1 := by
-    dsimp only [ρ]
+    let T := (diag a).toEuclideanLin
+    let S := Finset.univ.image (diagHermitian a).eigenvalues
+    let ρ := rayleighForm T y
+    let r := T y - (ρ : ℂ) • y
+    let Q := fun μ : ℝ ↦ (eigenspace T (μ : ℂ)).starProjection
+    S = {0, 2} ∧ ρ = 1 ∧ ‖r‖ ^ 2 = 1 ∧
+      ∀ lam ∈ ({0, 2} : Finset ℝ), ∃ hne : (S.erase lam).Nonempty,
+        let δ := ((S.erase lam).image (fun μ ↦ |μ - ρ|)).min' (hne.image _)
+        δ = 1 ∧ ‖y - Q lam y‖ ^ 2 = 1 / 2 ∧
+          δ ^ 2 * ‖y - Q lam y‖ ^ 2 ≤ ‖r‖ ^ 2 ∧ ‖y - Q lam y‖ ≤ ‖r‖ / δ := by
+  intro a y T S ρ r Q
+  have hS : S = {0, 2} := by
+    dsimp only [S]
+    rw [diagSpectrum]
+    norm_num [a, Fin.univ_succ]
+  have hy : ‖y‖ = 1 := by
+    apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp
+    norm_num [y, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ, ← Complex.normSq_eq_norm_sq,
+      Complex.normSq_apply, Complex.div_re, Complex.div_im, Complex.normSq_ofNat]
+  have hinner : Complex.re ⟪y, T y⟫_ℂ = 1 := by
+    dsimp only [T]
     rw [diagVec, EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
     norm_num [a, y, Fin.sum_univ_succ, Complex.mul_re, Complex.mul_im,
       Complex.add_re, Complex.div_re, Complex.div_im, Complex.normSq_ofNat]
-  refine ⟨?_, hρ, by norm_num [hρ], ?_⟩
-  · rw [diagSpectrum]
-    norm_num [a, Fin.univ_succ]
-  · apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp
-    norm_num [y, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ, ← Complex.normSq_eq_norm_sq,
-      Complex.normSq_apply, Complex.div_re, Complex.div_im, Complex.normSq_ofNat]
+  have hT : T.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr (diagHermitian a)
+  have hdim : Module.finrank ℂ (EuclideanSpace ℂ (Fin 4)) = 4 := finrank_euclideanSpace_fin
+  have hρ : ρ = 1 := by
+    change rayleighForm T y = 1
+    rw [rayleighForm_eq_expansion hT hdim, ← hinner, inner_self_apply_eq_expansion hT hdim]
+    exact (Complex.ofReal_re _).symm
+  have hr : ‖r‖ ^ 2 = 1 := by
+    dsimp only [r]
+    rw [hρ]
+    dsimp only [T]
+    rw [diagVec]
+    norm_num [EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ, a, y, ← Complex.normSq_eq_norm_sq,
+      Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
+      Complex.div_re, Complex.div_im, Complex.normSq_ofNat]
+  refine ⟨hS, hρ, hr, fun lam hlam ↦ ?_⟩
+  have hcases : lam = 0 ∨ lam = 2 := by simpa using hlam
+  have hdist (μ : ℝ) (hμ : μ ∈ ({0, 2} : Finset ℝ)) : |μ - ρ| = 1 := by
+    have hm : μ = 0 ∨ μ = 2 := by simpa using hμ
+    rcases hm with rfl | rfl <;> norm_num [hρ]
+  have hclosest (μ : ℝ) (hμ : μ ∈ S) : |lam - ρ| ≤ |μ - ρ| := by
+    rw [hdist lam hlam, hdist μ (hS ▸ hμ)]
+  have herase : S.erase lam = {2 - lam} := by
+    rw [hS]
+    rcases hcases with rfl | rfl
+    · norm_num
+    · rw [Finset.pair_comm (0 : ℝ) 2]
+      norm_num
+  have hne : (S.erase lam).Nonempty := by rw [herase]; exact Finset.singleton_nonempty _
+  refine ⟨hne, ?_⟩
+  intro δ
+  have hgapSet : (S.erase lam).image (fun μ ↦ |μ - ρ|) = {1} := by
+    rw [herase]
+    rcases hcases with rfl | rfl <;> norm_num [hρ]
+  have hgap : δ = 1 := Finset.mem_singleton.mp (hgapSet ▸ Finset.min'_mem _ _)
+  have hoff : ‖y - Q lam y‖ ^ 2 = 1 / 2 := by
+    dsimp only [Q, T]
+    rw [diagProj]
+    rcases hcases with rfl | rfl <;>
+      norm_num [a, y, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ, ← Complex.normSq_eq_norm_sq,
+        Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.div_re, Complex.div_im,
+        Complex.normSq_ofNat]
+  have hpos : 0 < δ := hgap.symm ▸ zero_lt_one
+  have hmem : lam ∈ S := hS.symm ▸ hlam
+  have hbound := ((diagHermitian a).residual_bound_eigenspace y hy).2
+  rcases hcases with rfl | rfl
+  · exact ⟨hgap, hoff, (hbound 0 hmem hclosest).2.1 hne hpos⟩
+  · exact ⟨hgap, hoff, (hbound 2 hmem hclosest).2.1 hne hpos⟩
 
 -- The simple eigenspace at 9 is the last coordinate. The phase `I` on its unit
 -- eigenvector does not change the acute angle: both sine formulas give 3/5.
