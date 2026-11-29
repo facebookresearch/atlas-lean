@@ -27,10 +27,10 @@ merges every block, the minimal clade is the whole sample.
 
 open Finset MeasureTheory ProbabilityTheory
 
-namespace MathlibExtTest.Biology.PopulationGenetics.Coalescent.MinimalClade
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.MinimalClade
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
-open MathlibExt.Biology.PopulationGenetics.Coalescent.MinimalClade
+open Domains.Biology.PopulationGenetics.Coalescent.MinimalClade
 open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent
 open MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
 open MathlibExt.Biology.PopulationGenetics.ChineseRestaurant
@@ -131,4 +131,4 @@ example (i : Fin 3) :
   simp [minimalCladeSize, ctmcJumpPrefix, ctmcJumpChain, minimalClade, List.range_succ, h, hb,
     hne]
 
-end MathlibExtTest.Biology.PopulationGenetics.Coalescent.MinimalClade
+end DomainsTest.Biology.PopulationGenetics.Coalescent.MinimalClade

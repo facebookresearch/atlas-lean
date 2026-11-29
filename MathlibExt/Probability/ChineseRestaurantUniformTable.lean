@@ -421,8 +421,10 @@ theorem uniformTableSize_one_apply_eq_zero {n s : ℕ} (hn : 1 ≤ n) (hs : s = 
         omega
     · rfl
 
-/-- **Normalisation**: `∑_{s = 1}^{n} E[1 / (K_{n - s} + 1)] / s = 1` for `n ≥ 1`, the total
-mass of the size law of a uniformly chosen table. -/
+/-- **Normalisation of the size law of a uniformly chosen table**: for the standard Chinese
+restaurant process (`θ = 1`), with `K_k` the number of tables of the process on `k` customers,
+`∑_{s = 1}^{n} E[1 / (K_{n - s} + 1)] / s = 1` for `n ≥ 1`. This is the total mass of the law of
+the size of a uniformly chosen table of `CRP(n)`. -/
 theorem sum_meanInvTablesAddOne_div {n : ℕ} (hn : 1 ≤ n) :
     ∑ s ∈ Icc 1 n, meanInvTablesAddOne (n - s) / s = 1 := by
   have htsum := (uniformTableSize 1 one_pos n).tsum_coe
