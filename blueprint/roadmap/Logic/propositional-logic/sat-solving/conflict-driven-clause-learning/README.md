@@ -1,5 +1,9 @@
 # Conflict-driven clause learning
 
+The soundness of conflict-driven clause learning, with the termination of CDCL without restarts or clause deletion as a subtopic.
+
+- [Termination of CDCL without restarts or clause deletion](termination-of-cdcl-without-restarts-or-clause-d/README.md)
+
 ## CNF
 
 - [Transitivity of resolution derivability](trans.md)

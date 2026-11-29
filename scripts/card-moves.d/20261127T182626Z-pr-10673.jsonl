@@ -2,8 +2,8 @@
 {"page": "ComputerScience/not-yet-classified/lossless-codec/encoding-2", "to": "InformationTheory/source-coding/lossless-codec-instances/encoding-2", "article_id": "af_123e5f85e8782353dbe4291b"}
 {"folder": "ComputerScience/not-yet-classified/basic/part-01", "to": "Logic/propositional-logic/sat-solving/conflict-driven-clause-learning", "article_id": "af_37eb7ca465213b323c554eec"}
 {"page": "ComputerScience/not-yet-classified/basic/part-01/step", "to": "Logic/propositional-logic/sat-solving/conflict-driven-clause-learning/step", "article_id": "af_925db75499188e6a65f92be8"}
-{"folder": "ComputerScience/not-yet-classified/termination", "to": "Logic/propositional-logic/sat-solving/termination-of-cdcl-without-restarts-or-clause-d", "article_id": "af_6484851385c7990e9f25597f"}
-{"page": "ComputerScience/not-yet-classified/termination/cdcl-step-potential-decreases", "to": "Logic/propositional-logic/sat-solving/termination-of-cdcl-without-restarts-or-clause-d/cdcl-step-potential-decreases", "article_id": "af_844a86ca4c3c02800e791c40"}
+{"folder": "ComputerScience/not-yet-classified/termination", "to": "Logic/propositional-logic/sat-solving/conflict-driven-clause-learning/termination-of-cdcl-without-restarts-or-clause-d", "article_id": "af_6484851385c7990e9f25597f"}
+{"page": "ComputerScience/not-yet-classified/termination/cdcl-step-potential-decreases", "to": "Logic/propositional-logic/sat-solving/conflict-driven-clause-learning/termination-of-cdcl-without-restarts-or-clause-d/cdcl-step-potential-decreases", "article_id": "af_844a86ca4c3c02800e791c40"}
 {"folder": "Biology/not-yet-classified/string-overlap", "to": "Biology/bioinformatics/de-bruijn-graph-genome-assembly/string-overlap-and-merge", "article_id": "af_a49c6b5b1d3214e10f58bb70"}
 {"page": "Biology/not-yet-classified/string-overlap/merge", "to": "Biology/bioinformatics/de-bruijn-graph-genome-assembly/string-overlap-and-merge/merge", "article_id": "af_6d20f9f58d9f4d113f87daeb"}
 {"page": "Biology/not-yet-classified/string-overlap/merge-all", "to": "Biology/bioinformatics/de-bruijn-graph-genome-assembly/string-overlap-and-merge/merge-all", "article_id": "af_fb97e3f33a650f27ae39ba2f"}

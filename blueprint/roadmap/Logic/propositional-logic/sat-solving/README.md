@@ -10,7 +10,6 @@ Algorithms that decide propositional satisfiability and the proof systems behind
 - [Final states of abstract DPLL with learning](final-states-of-abstract-dpll-with-learning.md)
 - [Termination of abstract DPLL with learning](termination-of-abstract-dpll-with-learning.md)
 - [Conflict-driven clause learning](conflict-driven-clause-learning/README.md)
-- [Termination of CDCL without restarts or clause deletion](termination-of-cdcl-without-restarts-or-clause-d/README.md)
 - [Unit resolution and SAT-solver states](unit-resolution-and-sat-solver-states.md)
 - [Conflict clauses and asserting clauses](conflict-clauses-and-asserting-clauses.md)
 - [Clause learning as a proof system](clause-learning-as-a-proof-system.md)
@@ -26,3 +25,4 @@ Algorithms that decide propositional satisfiability and the proof systems behind
 - [RUP clauses have short resolution derivations](rup-clauses-have-short-resolution-derivations.md)
 - [Extended resolution polynomially simulates DRAT](extended-resolution-simulates-drat.md)
 - [Blocked clause elimination](blocked-clause-elimination.md)
+- [MAX-SAT: the one-half and seven-eighths bounds](max-sat-the-one-half-and-seven-eighths-bounds/README.md)
