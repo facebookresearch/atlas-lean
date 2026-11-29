@@ -7,6 +7,9 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [Omnitigs and safe walks in genome assembly](omnitigs-and-safe-walks-in-genome-assembly/README.md)
 - [k-mer-based assembly evaluation](k-mer-based-assembly-evaluation/README.md)
 - [Shortest common superstring via maximum-overlap Hamiltonian paths](remaining-clauses-of-shortest-common-superstring-via-maximum.md)
+- [FracMinHash sketching](fracminhash-sketching/README.md)
+- [Min-cost flow transcript expression cover](min-cost-flow-transcript-expression-cover/README.md)
+- [Statistical edge scoring in scaffold graphs](statistical-edge-scoring-in-scaffold-graphs/README.md)
 
 - [Bidirected de Bruijn graph construction](bidirected-de-bruijn-graph-construction/README.md)
 - [De Bruijn superwalk with multiplicities](de-bruijn-superwalk-with-multiplicities/README.md)
@@ -15,3 +18,4 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [External-memory BWT and LCP construction](external-memory-bwt-and-lcp-construction/README.md)
 - [Recursive prefix-free parsing](recursive-prefix-free-parsing/README.md)
 - [Length-sensitive genome complexity](length-sensitive-genome-complexity/README.md)
+- [Suffix-array computation of minimal absent words](suffix-array-computation-of-minimal-absent-words/README.md)
