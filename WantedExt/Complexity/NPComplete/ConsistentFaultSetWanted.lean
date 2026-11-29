@@ -19,7 +19,6 @@ diagnosable systems and probabilistic fault diagnosis", IEEE Transactions on Com
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -97,14 +96,5 @@ noncomputable def consistentFaultSetDec :
 checkable in polynomial time. -/
 public theorem_wanted consistentFaultSet_mem_NP :
     consistentFaultSetDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CONSISTENT FAULT SET.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Fujiwara and Kinoshita (1978), Problem 1 and Theorem 1;
-Maheshwari and Hakimi (1976). -/
-public theorem_wanted satDec_polyManyOneRed_consistentFaultSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec consistentFaultSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentFaultSet

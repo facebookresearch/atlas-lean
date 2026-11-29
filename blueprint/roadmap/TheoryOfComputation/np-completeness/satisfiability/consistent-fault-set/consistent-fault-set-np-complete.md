@@ -1,22 +1,16 @@
-# CONSISTENT FAULT SET is NP-complete
+# CONSISTENT FAULT SET is in NP and polynomial-time solvable if and only if P = NP
 
-The CONSISTENT FAULT SET decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+The CONSISTENT FAULT SET decision problem belongs to NP, and it is solvable in polynomial time if and only if $\mathrm{P} = \mathrm{NP}$.
 
-Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
-
-The proof has two independent parts: [CONSISTENT FAULT SET belongs to NP](consistent-fault-set-mem-np.md), and [SAT reduces to CONSISTENT FAULT SET](sat-dec-poly-many-one-red-consistent-fau.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+Membership is [CONSISTENT FAULT SET belongs to NP](consistent-fault-set-mem-np.md). Fujiwara and Kinoshita (1978, Problem 1 and Theorem 1) prove the second part through the minimum fault set problem, recording the result of Maheshwari and Hakimi (1976): a polynomial-time algorithm for CONSISTENT FAULT SET would give one for every problem in NP. Their argument is not a decision-preserving polynomial-time many-one reduction from SAT, so no such reduction is stated here.
 
 ## Depends on
 
 - [CONSISTENT FAULT SET as a decision problem](consistent-fault-set-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CONSISTENT FAULT SET belongs to NP](consistent-fault-set-mem-np.md)
-- [SAT reduces to CONSISTENT FAULT SET](sat-dec-poly-many-one-red-consistent-fau.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
