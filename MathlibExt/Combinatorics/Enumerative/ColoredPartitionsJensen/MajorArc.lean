@@ -19,8 +19,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 After extracting the `(2π)^{−r/2}` factor from the eta prefactor, the major arc of the circle
 method for `F(q)^r` produces the **normalized** integral
-`(2π)⁻¹ ∫ τ^{r/2} e^{A/τ + mτ} dθ` (`τ = y + iθ`, `A = rπ²/6`, `m = n − r/24`). Its main term is
-the series
+`(2π)⁻¹ ∫ τ^{r/2} e^{A/τ + mτ} dθ` (`τ = y + iθ`, `A = rπ²/6`, `m = n − r/24 > 0`). For `m > 0`,
+its main term is the series
 
   `S(s, m) = ∑_k A^k m^{s+k−1} / (k! Γ(s+k)) = m^{s−1} bT(s, Am)`   at `s = −r/2`,
 
