@@ -25,8 +25,12 @@ once even if both copies mutated. No unbiasedness of plug-in corrections is asse
 Reference: L. A. Bergeron et al., *The Mutationathon highlights the importance of reaching
 standardization in estimates of pedigree-based germline mutation rates*, eLife 11 (2022), e73577,
 [Step 5: Mutation rate estimation](https://doi.org/10.7554/eLife.73577), including “Callable
-genome” and “Assessing false-negatives”. Extrapolation outside the surveyed sites requires
-comparable mutation rates there.
+genome” and “Assessing false-negatives”. In the latter section Bergeron et al. credit the sum of
+site-specific detection probabilities conditional on trio depths to S. Besenbacher, C. Hvilsom,
+T. Marques-Bonet, T. Mailund and M. H. Schierup, *Direct estimation of mutations in great apes
+reconciles phylogenetic dating*, Nature Ecology & Evolution 3 (2019), 286–292,
+[doi:10.1038/s41559-018-0778-x](https://doi.org/10.1038/s41559-018-0778-x).
+Extrapolation outside the surveyed sites requires comparable mutation rates there.
 -/
 
 @[expose] public section
@@ -57,41 +61,43 @@ structure Observation (S Ω : Type*) [MeasurableSpace Ω] where
   measurable_mutation : ∀ i, MeasurableSet (mutation i)
   measurable_called : ∀ i, MeasurableSet (called i)
 
-/-- Transmitted copies on which the pipeline reports a candidate, including false calls. -/
+/-- Set of candidate copies at the surveyed sites in outcome `ω`, including false calls. -/
 def Observation.candidates {S Ω : Type*} [MeasurableSpace Ω] (obs : Observation S Ω)
     (sites : Finset S) (ω : Ω) : Finset (S × Fin 2) := by
   classical
   exact (sites ×ˢ (Finset.univ : Finset (Fin 2))).filter fun i => ω ∈ obs.called i
 
-/-- Realized true detections, as a natural count (not the number of candidates or a fitted mean). -/
+/-- Number of surveyed copies both mutated and called in outcome `ω`. -/
 def Observation.trueDetections {S Ω : Type*} [MeasurableSpace Ω] (obs : Observation S Ω)
     (sites : Finset S) (ω : Ω) : ℕ := by
   classical
   exact ((obs.candidates sites ω).filter fun i => ω ∈ obs.mutation i).card
 
-/-- Candidate calls on unmutated copies. -/
+/-- Number of surveyed copies called but not mutated in outcome `ω`. -/
 def Observation.falseCalls {S Ω : Type*} [MeasurableSpace Ω] (obs : Observation S Ω)
     (sites : Finset S) (ω : Ω) : ℕ := by
   classical
   exact ((obs.candidates sites ω).filter fun i => ω ∉ obs.mutation i).card
 
-/-- If the supplied false fraction is the *actual* fraction of calls on unmutated copies,
-the corrected candidate count recovers the realized true count. This is a sample identity,
-not a claim about a fraction estimated on a validation subset. -/
+/-- If `fdr` equals the false-call count divided by the candidate count, then multiplying the
+candidate count by `1 − fdr` gives the realized true-detection count. With no candidates both
+counts are zero, and the ratio in the hypothesis is zero by convention. An FDR estimated from a
+validation subset need not satisfy this exactness hypothesis. -/
 theorem Observation.correctedCount_of_exactFDR {S Ω : Type*} [MeasurableSpace Ω]
     (obs : Observation S Ω) (sites : Finset S) (ω : Ω) (fdr : unitInterval)
-    (hn : (obs.candidates sites ω).Nonempty)
     (hexact : (fdr : ℝ) = obs.falseCalls sites ω / ((obs.candidates sites ω).card : ℝ)) :
     (obs.candidates sites ω).card * (1 - (fdr : ℝ)) = obs.trueDetections sites ω := by
   classical
-  let calls := obs.candidates sites ω
-  have hpart : obs.trueDetections sites ω + obs.falseCalls sites ω = calls.card :=
-    calls.card_filter_add_card_filter_not (fun i => ω ∈ obs.mutation i)
-  have hpos : (calls.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr hn).ne'
-  rw [hexact]
-  change (calls.card : ℝ) * (1 - _ / calls.card) = _
-  rw [mul_sub, mul_one, mul_comm (calls.card : ℝ), div_mul_cancel₀ _ hpos]
-  exact sub_eq_of_eq_add (by exact_mod_cast hpart.symm)
+  rcases (obs.candidates sites ω).eq_empty_or_nonempty with he | hn
+  · simp [trueDetections, he]
+  · let calls := obs.candidates sites ω
+    have hpart : obs.trueDetections sites ω + obs.falseCalls sites ω = calls.card :=
+      calls.card_filter_add_card_filter_not (fun i => ω ∈ obs.mutation i)
+    have hpos : (calls.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr hn).ne'
+    rw [hexact]
+    change (calls.card : ℝ) * (1 - _ / calls.card) = _
+    rw [mul_sub, mul_one, mul_comm (calls.card : ℝ), div_mul_cancel₀ _ hpos]
+    exact sub_eq_of_eq_add (by exact_mod_cast hpart.symm)
 
 private theorem Observation.cast_trueDetections {S Ω : Type*} [MeasurableSpace Ω]
     (obs : Observation S Ω) (sites : Finset S) (ω : Ω) :
@@ -101,10 +107,10 @@ private theorem Observation.cast_trueDetections {S Ω : Type*} [MeasurableSpace 
   simp [trueDetections, candidates, Finset.filter_filter, Set.indicator_apply, Finset.sum_boole,
     and_comm]
 
-/-- The expected count of actual true detections is the per-copy mutation probability times the
-effective exposure. The calibration is a conditional call probability *given a mutation*, not
-the unconditional candidate probability. It is needed only at positive mutation probability;
-no independence of the two copies, sites, or filtering decisions is required. -/
+/-- Under a probability law, suppose every surveyed copy has the same mutation probability `rate`
+and, when `rate ≠ 0`, its call probability conditional on mutation is the site's `pass` value.
+Then the expected number of copies both mutated and called is `rate` times effective exposure.
+No independence between copies, sites, or filtering decisions is required. -/
 theorem Observation.integral_trueDetections {S Ω : Type*} [MeasurableSpace Ω]
     (obs : Observation S Ω) (P : Measure Ω) [IsProbabilityMeasure P] (sites : Finset S)
     (rate : unitInterval) (pass : S → unitInterval)
@@ -127,53 +133,53 @@ theorem Observation.integral_trueDetections {S Ω : Type*} [MeasurableSpace Ω]
   · simp [hr]
   · rw [hpass i hs hr, mul_comm]
 
-/-- A perfect detector on `L` haploid sites observes `2L` transmitted copies. -/
+/-- Perfect sensitivity at all `L` surveyed haploid sites gives effective exposure `2L`. -/
 @[simp] theorem effectiveExposure_perfect {S : Type*} (sites : Finset S) :
     effectiveExposure sites (fun _ => 1) = 2 * sites.card := by
   simp [effectiveExposure_eq_two_mul_sum]
 
-/-- The residual false-negative fraction on a nonempty hard callable mask: average the loss of
-sensitivity *within* that mask, not over the sites already excluded. -/
-def residualFNR {S : Type*} (callable : Finset S) (hc : callable.Nonempty)
-    (pass : S → unitInterval) : unitInterval := by
+/-- Mean loss of sensitivity `1 − pass` over the callable sites only. The empty mask has mean
+zero by convention; this is not evidence of zero loss. -/
+def residualFNR {S : Type*} (callable : Finset S) (pass : S → unitInterval) : unitInterval := by
   refine ⟨(∑ s ∈ callable, (1 - (pass s : ℝ))) / callable.card, unitInterval.div_mem ?_ ?_ ?_⟩
   · exact Finset.sum_nonneg fun s _ => sub_nonneg.mpr (pass s).2.2
-  · exact_mod_cast (Finset.card_pos.mpr hc).le
+  · exact Nat.cast_nonneg _
   · calc
       _ ≤ ∑ _s ∈ callable, (1 : ℝ) := Finset.sum_le_sum fun s _ =>
         sub_le_self _ (pass s).2.1
       _ = _ := by simp
 
-/-- The site-wise denominator equals `2 CG (1 − FNR)` when the pass probability vanishes off the
-callable mask and `FNR` counts only the residual loss on that mask. -/
+/-- If the callable mask is contained in the surveyed sites and sensitivity is zero on all
+surveyed sites outside it, diploid exposure is twice the mask size times one minus its mean
+loss of sensitivity. This holds for an empty mask, when both sides are zero. -/
 theorem effectiveExposure_eq_callable {S : Type*} {sites callable : Finset S}
-    (hsub : callable ⊆ sites) (hc : callable.Nonempty) (pass : S → unitInterval)
+    (hsub : callable ⊆ sites) (pass : S → unitInterval)
     (hoff : ∀ s ∈ sites, s ∉ callable → pass s = 0) :
     effectiveExposure sites pass =
-      2 * callable.card * (1 - (residualFNR callable hc pass : ℝ)) := by
-  have hn : (callable.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr hc).ne'
+      2 * callable.card * (1 - (residualFNR callable pass : ℝ)) := by
   rw [effectiveExposure_eq_two_mul_sum, ← Finset.sum_subset hsub (fun s hs hn => by
     simp [hoff s hs hn])]
-  simp only [residualFNR, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
-  field_simp
-  ring
+  rcases callable.eq_empty_or_nonempty with rfl | hc
+  · simp
+  · have hn : (callable.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr hc).ne'
+    simp only [residualFNR, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
+    field_simp
+    ring
 
-/-- The observed per-site, per-generation estimate for one diploid offspring. `n` is the number
-of candidate calls; `fdr` is the supplied fraction of candidates that are false, not the chance
-of calling a nonmutation. Unknown sensitivities or zero effective exposure give no estimate. -/
+/-- Per-site, per-generation estimate for one diploid offspring, given site sensitivities.
+Divide the candidate count `n`, corrected by `1 − fdr`, by effective exposure; return `none` at
+zero exposure. `fdr` is a supplied false-discovery fraction, not the call probability on an
+unmutated copy. -/
 def estimate {S : Type*} (n : ℕ) (fdr : unitInterval) (sites : Finset S)
-    (pass : Option (S → unitInterval)) : Option ℝ :=
-  match pass with
-  | none => none
-  | some p =>
-    let e := effectiveExposure sites p
-    if 0 < e then some (n * (1 - (fdr : ℝ)) / e) else none
+    (pass : S → unitInterval) : Option ℝ :=
+  let e := effectiveExposure sites pass
+  if 0 < e then some (n * (1 - (fdr : ℝ)) / e) else none
 
-/-- With known sensitivities the reported rate is precisely the solution of the corrected-count
-equation on positive exposure. The estimate can be zero even when it is defined. -/
+/-- The estimate returns `r` exactly when exposure is positive and `r` times that exposure
+is the corrected candidate count `n (1 − fdr)`. -/
 theorem estimate_eq_some_iff {S : Type*} (n : ℕ) (fdr : unitInterval) (sites : Finset S)
     (pass : S → unitInterval) (r : ℝ) :
-    estimate n fdr sites (some pass) = some r ↔
+    estimate n fdr sites pass = some r ↔
       0 < effectiveExposure sites pass ∧
         r * effectiveExposure sites pass = n * (1 - (fdr : ℝ)) := by
   by_cases he : 0 < effectiveExposure sites pass
@@ -181,22 +187,23 @@ theorem estimate_eq_some_iff {S : Type*} (n : ℕ) (fdr : unitInterval) (sites :
     exact eq_comm
   · simp [estimate, he]
 
-/-- On a hard callable mask with positive residual sensitivity, the operational estimator has
-the aggregate `2 CG (1 − FNR)` denominator of Bergeron et al., Step 5. -/
+/-- Let the callable mask be a nonempty subset of the surveyed sites, with sensitivity zero
+on the surveyed sites outside it and mean loss `FNR < 1` on the mask. The estimate then returns
+`n (1 − fdr) / (2 CG (1 − FNR))`, where `CG` is the mask size (Bergeron et al., Step 5). -/
 theorem estimate_eq_callable {S : Type*} (n : ℕ) (fdr : unitInterval) {sites callable : Finset S}
     (hsub : callable ⊆ sites) (hc : callable.Nonempty) (pass : S → unitInterval)
-    (hoff : ∀ s ∈ sites, s ∉ callable → pass s = 0) (hloss : residualFNR callable hc pass < 1) :
-    estimate n fdr sites (some pass) = some (n * (1 - (fdr : ℝ)) /
-      (2 * callable.card * (1 - (residualFNR callable hc pass : ℝ)))) := by
+    (hoff : ∀ s ∈ sites, s ∉ callable → pass s = 0) (hloss : residualFNR callable pass < 1) :
+    estimate n fdr sites pass = some (n * (1 - (fdr : ℝ)) /
+      (2 * callable.card * (1 - (residualFNR callable pass : ℝ)))) := by
   have hsize : 0 < (callable.card : ℝ) := by exact_mod_cast Finset.card_pos.mpr hc
-  have hsens : 0 < 1 - (residualFNR callable hc pass : ℝ) := sub_pos.mpr hloss
-  simp [estimate, effectiveExposure_eq_callable hsub hc pass hoff,
+  have hsens : 0 < 1 - (residualFNR callable pass : ℝ) := sub_pos.mpr hloss
+  simp [estimate, effectiveExposure_eq_callable hsub pass hoff,
     mul_pos (mul_pos (show (0 : ℝ) < 2 by norm_num) hsize) hsens]
 
-/-- Observed allelic-balance filter failures among known inherited heterozygotes (opposite
-homozygous parents). Count panel *sites*, including distinct sites with the same alternate-read
-fraction. `accepted` fixes the caller's endpoint convention. This measures just this filter's
-loss; transferring it to new mutations requires comparable filter behavior. -/
+/-- Fraction of a nonempty inherited-heterozygote panel whose alternate-read fraction lies
+outside `accepted`; an empty panel gives `none`. Count each site separately, even when balances
+coincide. For offspring of opposite homozygous parents, this estimates the allelic-balance
+filter's loss on new mutations only if their filter behavior is comparable. -/
 def panelFailureFraction {S : Type*} (panel : Finset S) (balance : S → unitInterval)
     (accepted : Set unitInterval) : Option unitInterval := by
   classical
