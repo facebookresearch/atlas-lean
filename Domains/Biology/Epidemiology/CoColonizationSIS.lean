@@ -11,8 +11,12 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Topology.Order.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Topology.Order.MonotoneConvergence
 import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -42,6 +46,7 @@ It is `-β k T*/2`, as follows from the `J_i` equation in (6).
 * `carriage`: the strain-specific transmitting share `J_i`.
 * `colonized`: the total fraction `T` with at least one colonization.
 * `IsSolution`: the equations for susceptible, singly colonized, and co-colonized hosts.
+* `IsPhysicalSolution`: admissible rates, nonnegative compartments, and initial normalization.
 
 ## Main results
 
@@ -50,8 +55,12 @@ It is `-β k T*/2`, as follows from the `J_i` equation in (6).
 * `endemic_equilibrium_iff`: this is the only aggregate equilibrium with `T ≠ 0`.
 * `IsSolution.double_eq_of_stationary`: the algebraic formula for co-colonization at equilibrium.
 * `IsSolution.neutral_single_total`: exact relaxation of the total singles on the endemic slice.
+* `IsSolution.total_sub_one`, `IsSolution.total_eq_one`: relaxation to unit population and
+  preservation of unit population when it holds initially.
 * `IsSolution.neutral_modes`: conservation of `z_i` and exponential decay of `H_i` on the
   endemic slice where total singles are at equilibrium.
+* `IsPhysicalSolution.neutral_tendsto_frequencies`: common limiting strain frequencies for
+  arbitrary initial total singles on the endemic slice.
 
 ## References
 
@@ -62,11 +71,13 @@ Section 2, model (1); Section 3.1, equations (2)–(9). <https://doi.org/10.1007
 
 @[expose] public section
 
-open scoped BigOperators
+open Filter Set
+open scoped BigOperators Topology
 
 namespace Domains.Biology.Epidemiology.CoColonizationSIS
 
-open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount_eq_of_ne_zero)
+open MathlibExt.Biology.Biophysics.CompartmentKinetics
+  (amount_bolus amount_eq_of_ne_zero tendsto_exp_neg_mul)
 
 /-- The transmitting share `J_i` is the singly colonized share plus half of each ordered
 co-colonization share containing `i`. The diagonal term `I_ii` counts once. -/
@@ -99,6 +110,33 @@ structure IsSolution {N : ℕ} (β γ d : ℝ) (K : Fin N → Fin N → ℝ)
   /-- Double colonization gains second acquisitions and loses hosts to clearance and mortality. -/
   hasDerivAt_double : ∀ t, 0 ≤ t → ∀ i j, HasDerivAt (fun s => I₂ s i j)
     (I t i * K i j * (β * carriage I I₂ t j) - (γ + d) * I₂ t i j) t
+
+/-- A physical solution has at least one strain, nonnegative rates with positive total exit rate,
+positive co-colonization factors, and nonnegative compartments at nonnegative times.
+The initial fractions sum to one; `IsSolution.total_eq_one` propagates this normalization. -/
+structure IsPhysicalSolution {N : ℕ} (β γ d : ℝ) (K : Fin N → Fin N → ℝ)
+    (S : ℝ → ℝ) (I : ℝ → Fin N → ℝ) (I₂ : ℝ → Fin N → Fin N → ℝ) : Prop
+    extends IsSolution β γ d K S I I₂ where
+  /-- There is at least one strain. -/
+  strains_pos : 0 < N
+  /-- Transmission is nonnegative. -/
+  transmission_nonneg : 0 ≤ β
+  /-- Clearance is nonnegative. -/
+  clearance_nonneg : 0 ≤ γ
+  /-- Mortality and recruitment are nonnegative. -/
+  mortality_nonneg : 0 ≤ d
+  /-- Colonized hosts leave their compartment through clearance or mortality at positive rate. -/
+  exit_pos : 0 < γ + d
+  /-- All ordered co-colonization factors are positive. -/
+  factors_pos : ∀ i j, 0 < K i j
+  /-- The susceptible fraction is nonnegative. -/
+  susceptible_nonneg : ∀ t, 0 ≤ t → 0 ≤ S t
+  /-- Every singly colonized fraction is nonnegative. -/
+  single_nonneg : ∀ t, 0 ≤ t → ∀ i, 0 ≤ I t i
+  /-- Every doubly colonized fraction is nonnegative. -/
+  double_nonneg : ∀ t, 0 ≤ t → ∀ i j, 0 ≤ I₂ t i j
+  /-- The initial population fractions sum to one. -/
+  initial_total : S 0 + colonized I I₂ 0 = 1
 
 variable {N : ℕ} {β γ d k : ℝ} {K : Fin N → Fin N → ℝ}
   {S : ℝ → ℝ} {I : ℝ → Fin N → ℝ} {I₂ : ℝ → Fin N → Fin N → ℝ}
@@ -179,6 +217,26 @@ theorem hasDerivAt_aggregate (h : IsSolution β γ d K S I I₂) {t : ℝ} (ht :
       colonized]
     ring
 
+/-- The excess population fraction `S + T - 1` obeys exact exponential relaxation at rate
+`m = γ + d`, regardless of the co-colonization factors. -/
+theorem total_sub_one (h : IsSolution β γ d K S I I₂) {t : ℝ} (ht : 0 ≤ t) :
+    S t + colonized I I₂ t - 1 =
+      Real.exp (-(γ + d) * t) * (S 0 + colonized I I₂ 0 - 1) := by
+  have hw : MathlibExt.Biology.Biophysics.CompartmentKinetics.IsSolution (γ + d) 0
+      (fun s => S s + colonized I I₂ s - 1) := by
+    intro s hs
+    obtain ⟨hS, hT⟩ := h.hasDerivAt_aggregate hs
+    exact ((hS.add hT).sub_const 1).congr_deriv (by ring)
+  rw [hw.eq_amount ht, amount_bolus, mul_comm]
+
+/-- Initial normalization `S(0) + T(0) = 1` implies `S(t) + T(t) = 1` for all `t ≥ 0`. -/
+theorem total_eq_one (h : IsSolution β γ d K S I I₂)
+    (h₀ : S 0 + colonized I I₂ 0 = 1) {t : ℝ} (ht : 0 ≤ t) :
+    S t + colonized I I₂ t = 1 := by
+  have he := h.total_sub_one ht
+  rw [h₀, sub_self, mul_zero] at he
+  exact sub_eq_zero.mp he
+
 /-- If a co-colonization compartment is stationary at time `t ≥ 0` and `m = γ + d > 0`,
 its value is `I_ij = (β / m) I_i K_ij J_j`. In particular this holds at a full equilibrium. -/
 theorem double_eq_of_stationary (h : IsSolution β γ d K S I I₂) (hm : 0 < γ + d)
@@ -227,6 +285,28 @@ private theorem neutral_carriage_at (h : IsSolution β γ d (fun _ _ => k) S I I
   rw [hrates]
   simp only [J, carriage]
   ring
+
+private theorem neutral_frequency_derivatives (h : IsSolution β γ d (fun _ _ => k) S I I₂)
+    {t Tstar Istar : ℝ} (ht : 0 ≤ t) (hs : β * S t = γ + d)
+    (hT : colonized I I₂ t = Tstar) (hT₀ : Tstar ≠ 0) (hI₀ : Istar ≠ 0)
+    (hbal : (γ + d + β * k * Tstar) * Istar = (γ + d) * Tstar) (i : Fin N) :
+    let a := γ + d + β * k * Tstar
+    let x := fun s => I s i / Istar
+    let y := fun s => carriage I I₂ s i / Tstar
+    HasDerivAt x (a * (y t - x t)) t ∧
+      HasDerivAt y (β * k / 2 * ((∑ j, I t j) * y t - Istar * x t)) t := by
+  intro a x y
+  have hratio : (γ + d) / Istar = a / Tstar :=
+    (div_eq_div_iff hI₀ hT₀).2 hbal.symm
+  constructor
+  · refine ((h.neutral_single_at ht hs hT i).div_const Istar).congr_deriv ?_
+    change ((γ + d) * carriage I I₂ t i - a * I t i) / Istar =
+      a * (carriage I I₂ t i / Tstar - I t i / Istar)
+    rw [sub_div, ← div_mul_eq_mul_div, hratio]
+    ring
+  · refine ((h.neutral_carriage_at ht hs hT i).div_const Tstar).congr_deriv ?_
+    dsimp only [x, y]
+    field_simp [hI₀, hT₀]
 
 /-- With `K_ij = k > 0`, `m = γ + d > 0`, and `R₀ = β / m > 1`, on the aggregate endemic slice
 `(S, T) = (1 / R₀, T*)` with `T* = 1 - 1 / R₀`, the total singly colonized prevalence satisfies
@@ -314,19 +394,11 @@ theorem neutral_modes (h : IsSolution β γ d (fun _ _ => k) S I I₂)
     obtain ⟨hS, hTs⟩ := hST s hs
     change colonized I I₂ s = Tstar at hTs
     have hβS : β * S s = γ + d := by rw [hS, transmission_at_endemic hR]
-    have hratio : (γ + d) / Istar = a / Tstar := by
-      apply (div_eq_div_iff hIp.ne' hT.ne').2
-      exact hbalance.symm
-    constructor
-    · refine ((h.neutral_single_at hs hβS hTs i).div_const Istar).congr_deriv ?_
-      change ((γ + d) * carriage I I₂ s i - a * I s i) / Istar =
-        a * (carriage I I₂ s i / Tstar - I s i / Istar)
-      rw [sub_div, ← div_mul_eq_mul_div, hratio]
-      ring
-    · refine ((h.neutral_carriage_at hs hβS hTs i).div_const Tstar).congr_deriv ?_
-      rw [hI s hs]
-      dsimp only [x, y]
-      field_simp [hIp.ne', hT.ne']
+    obtain ⟨dx, dy⟩ := h.neutral_frequency_derivatives hs hβS hTs hT.ne' hIp.ne' hbalance i
+    refine ⟨dx, dy.congr_deriv ?_⟩
+    change β * k / 2 * ((∑ j, I s j) * y s i - Istar * x s i) = _
+    rw [hI s hs]
+    ring
   refine ⟨hξ, fun t ht => ⟨?_, fun i => ⟨?_, ?_⟩⟩⟩
   · have hxsum : (∑ i, x t i) = 1 := by
       change (∑ i, I t i / Istar) = 1
@@ -354,9 +426,202 @@ theorem neutral_modes (h : IsSolution β γ d (fun _ _ => k) S I I₂)
       change _ = 0 - ξ * ((Istar * Tstar / Δ) * (x s i - y s i))
       dsimp only [ξ]
       ring
-    rw [hH.eq_amount ht, amount_eq_of_ne_zero hξ.ne']
-    simp
+    rw [hH.eq_amount ht, amount_bolus]
 
 end IsSolution
+
+private theorem exists_tendsto_of_deriv_exp_bound {f f' : ℝ → ℝ} {C b : ℝ}
+    (hb : 0 < b) (hd : ∀ s, 0 ≤ s → HasDerivAt f (f' s) s)
+    (hbound : ∀ s, 0 ≤ s → |f' s| ≤ C * Real.exp (-b * s)) :
+    ∃ L, Tendsto f atTop (𝓝 L) := by
+  let r := fun s => (C / b) * Real.exp (-b * s)
+  have hr (s : ℝ) : HasDerivAt r (-(C * Real.exp (-b * s))) s := by
+    exact ((((hasDerivAt_id' s).const_mul (-b)).exp).const_mul (C / b)).congr_deriv
+      (by field_simp [hb.ne'])
+  -- Adding and subtracting the remaining exponential tail gives monotone bounds.
+  have upper : AntitoneOn (fun s => f s + r s) (Ici 0) :=
+    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+      (fun s hs => ((hd s hs).add (hr s)).continuousAt.continuousWithinAt)
+      (fun s hs => ((hd s (interior_subset hs)).add (hr s)).hasDerivWithinAt)
+      (fun s hs => sub_nonpos.mpr ((abs_le.mp (hbound s (interior_subset hs))).2))
+  have lower : MonotoneOn (fun s => f s - r s) (Ici 0) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+      (fun s hs => ((hd s hs).sub (hr s)).continuousAt.continuousWithinAt)
+      (fun s hs => ((hd s (interior_subset hs)).sub (hr s)).hasDerivWithinAt)
+      (fun s hs => sub_nonneg.mpr ((abs_le.mp (hbound s (interior_subset hs))).1))
+  have hC : 0 ≤ C := by
+    simpa using (abs_nonneg (f' 0)).trans (hbound 0 le_rfl)
+  let g := fun s : ℝ => f (max s 0) + r (max s 0)
+  have hg : Antitone g := fun s t hst =>
+    upper (le_max_right s 0) (le_max_right t 0) (max_le_max_right 0 hst)
+  have hgB : BddBelow (range g) := by
+    refine ⟨f 0 - r 0, ?_⟩
+    rintro _ ⟨s, rfl⟩
+    have hlow := lower (le_refl (0 : ℝ)) (le_max_right s 0) (le_max_right s 0)
+    have hnonneg : 0 ≤ r (max s 0) := by dsimp [r]; positivity
+    dsimp only [g]
+    linarith
+  have hlim := (tendsto_atTop_ciInf hg hgB).congr' (f₂ := fun s => f s + r s) (by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs
+    simp [g, max_eq_left hs])
+  have hr0 : Tendsto r atTop (𝓝 0) := by
+    simpa [r] using (tendsto_exp_neg_mul hb).const_mul (C / b)
+  refine ⟨⨅ i, g i, ?_⟩
+  simpa only [sub_zero, add_sub_cancel_right] using hlim.sub hr0
+
+namespace IsPhysicalSolution
+
+/-- The fractions of a physical solution sum to one at every nonnegative time. -/
+theorem total_eq_one (h : IsPhysicalSolution β γ d K S I I₂) {t : ℝ} (ht : 0 ≤ t) :
+    S t + colonized I I₂ t = 1 :=
+  h.toIsSolution.total_eq_one h.initial_total ht
+
+/-- On the neutral endemic slice, with any initial total singles, the total single prevalence
+converges to `I*`. Single, total, and double strain shares normalized by their respective
+endemic totals converge to the same nonnegative frequencies, which sum to one. -/
+theorem neutral_tendsto_frequencies
+    (h : IsPhysicalSolution β γ d (fun _ _ => k) S I I₂) (hR : 1 < β / (γ + d))
+    (hST : ∀ s, 0 ≤ s → S s = 1 / (β / (γ + d)) ∧
+      colonized I I₂ s = 1 - 1 / (β / (γ + d))) :
+    let Tstar := 1 - 1 / (β / (γ + d))
+    let Istar := (γ + d) * Tstar / (γ + d + β * k * Tstar)
+    let Dstar := Tstar - Istar
+    Tendsto (fun t => ∑ i, I t i) atTop (𝓝 Istar) ∧
+      ∃ z : Fin N → ℝ, (∑ i, z i) = 1 ∧ ∀ i, 0 ≤ z i ∧
+        Tendsto (fun t => carriage I I₂ t i / Tstar) atTop (𝓝 (z i)) ∧
+        Tendsto (fun t => I t i / Istar) atTop (𝓝 (z i)) ∧
+        Tendsto (fun t => (carriage I I₂ t i - I t i) / Dstar) atTop (𝓝 (z i)) := by
+  intro Tstar Istar Dstar
+  let a := γ + d + β * k * Tstar
+  let b := β * k * Istar / 2
+  let ξ := a - b
+  have hm := h.exit_pos
+  have hk : 0 < k := h.factors_pos ⟨0, h.strains_pos⟩ ⟨0, h.strains_pos⟩
+  have hβ : 0 < β := hm.trans ((one_lt_div hm).mp hR)
+  have hT : 0 < Tstar := (endemic_equilibrium hm hR).1
+  have hc : 0 < β * k := mul_pos hβ hk
+  have hpos : 0 < β * k * Tstar := mul_pos hc hT
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hI : 0 < Istar := div_pos (mul_pos hm hT) ha
+  have hIl : Istar < Tstar := (div_lt_iff₀ ha).2 (by dsimp [a]; nlinarith [mul_pos hT hpos])
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hξ : 0 < ξ := by
+    have := mul_lt_mul_of_pos_left hIl hc
+    dsimp [ξ, b, a]
+    linarith
+  have hbal : a * Istar = (γ + d) * Tstar := by
+    change a * ((γ + d) * Tstar / a) = _
+    field_simp
+  let δ := (∑ i, I 0 i) - Istar
+  have hIt (s : ℝ) (hs : 0 ≤ s) : (∑ i, I s i) = Istar + Real.exp (-a * s) * δ :=
+    h.toIsSolution.neutral_single_total hm hR hk hST hs
+  refine ⟨?_, ?_⟩
+  · have hlim := ((tendsto_exp_neg_mul ha).mul_const δ).const_add Istar
+    refine (show Tendsto (fun t => Istar + Real.exp (-a * t) * δ) atTop (𝓝 Istar) by
+      simpa using hlim).congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs using (hIt s hs).symm
+  let y := fun s (i : Fin N) => carriage I I₂ s i / Tstar
+  let x := fun s (i : Fin N) => I s i / Istar
+  have hySum (s : ℝ) (hs : 0 ≤ s) : (∑ i, y s i) = 1 := by
+    change (∑ i, carriage I I₂ s i / Tstar) = 1
+    rw [← Finset.sum_div, sum_carriage, (hST s hs).2, div_self hT.ne']
+  have hyNonneg (s : ℝ) (hs : 0 ≤ s) (i : Fin N) : 0 ≤ y s i := by
+    refine div_nonneg (add_nonneg (h.single_nonneg s hs i) (div_nonneg ?_ (by norm_num))) hT.le
+    exact Finset.sum_nonneg fun j _ => add_nonneg (h.double_nonneg s hs i j)
+      (h.double_nonneg s hs j i)
+  have hyBound (s : ℝ) (hs : 0 ≤ s) (i : Fin N) : |y s i| ≤ 1 := by
+    rw [abs_of_nonneg (hyNonneg s hs i), ← hySum s hs]
+    exact Finset.single_le_sum (fun j _ => hyNonneg s hs j) (Finset.mem_univ i)
+  let p := β * k / 2 * δ
+  have hpert (i : Fin N) : ∀ s, 0 ≤ s →
+      HasDerivAt (fun u => x u i) (a * (y s i - x s i)) s ∧
+      HasDerivAt (fun u => y u i)
+        (b * (y s i - x s i) + p * y s i * Real.exp (-a * s)) s := by
+    intro s hs
+    obtain ⟨hS, hTs⟩ := hST s hs
+    change colonized I I₂ s = Tstar at hTs
+    have hβS : β * S s = γ + d := by rw [hS, transmission_at_endemic hR]
+    obtain ⟨dx, dy⟩ := h.toIsSolution.neutral_frequency_derivatives
+      hs hβS hTs hT.ne' hI.ne' hbal i
+    refine ⟨dx, dy.congr_deriv ?_⟩
+    change β * k / 2 * ((∑ j, I s j) * y s i - Istar * x s i) = _
+    rw [hIt s hs]
+    dsimp only [b, p]
+    ring
+  have hlimits (i : Fin N) : ∃ L,
+      Tendsto (fun s => y s i) atTop (𝓝 L) ∧ Tendsto (fun s => x s i) atTop (𝓝 L) := by
+    let v := fun s => y s i - x s i
+    let z := fun s => x s i + (a / ξ) * v s
+    let w := fun s => v s * Real.exp (ξ * s)
+    have hv (s : ℝ) (hs : 0 ≤ s) : HasDerivAt v
+        (-ξ * v s + p * y s i * Real.exp (-a * s)) s := by
+      obtain ⟨dx, dy⟩ := hpert i s hs
+      refine (dy.sub dx).congr_deriv ?_
+      change _ = -(a - b) * (y s i - x s i) + p * y s i * Real.exp (-a * s)
+      ring
+    have hz (s : ℝ) (hs : 0 ≤ s) : HasDerivAt z
+        ((a / ξ * p) * y s i * Real.exp (-a * s)) s := by
+      refine ((hpert i s hs).1.add ((hv s hs).const_mul (a / ξ))).congr_deriv ?_
+      change a * v s + (a / ξ) * (-ξ * v s + p * y s i * Real.exp (-a * s)) = _
+      field_simp [hξ.ne']
+      ring
+    have hw (s : ℝ) (hs : 0 ≤ s) : HasDerivAt w (p * y s i * Real.exp (-b * s)) s := by
+      refine ((hv s hs).mul (((hasDerivAt_id' s).const_mul ξ).exp)).congr_deriv ?_
+      change (-ξ * v s + p * y s i * Real.exp (-a * s)) * Real.exp (ξ * s) +
+        v s * (Real.exp (ξ * s) * (ξ * 1)) = _
+      have he : Real.exp (-a * s) * Real.exp (ξ * s) = Real.exp (-b * s) := by
+        rw [← Real.exp_add]
+        congr 1
+        dsimp only [ξ]
+        ring
+      calc
+        _ = p * y s i * (Real.exp (-a * s) * Real.exp (ξ * s)) := by ring
+        _ = _ := by rw [he]
+    have hbound (c q s : ℝ) (hs : 0 ≤ s) :
+        |c * y s i * Real.exp (-q * s)| ≤ |c| * Real.exp (-q * s) := by
+      rw [abs_mul, abs_mul, Real.abs_exp]
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_of_le_one_right (abs_nonneg c) (hyBound s hs i)) (Real.exp_pos _).le
+    obtain ⟨L, hzlim⟩ := exists_tendsto_of_deriv_exp_bound ha hz (hbound (a / ξ * p) a)
+    obtain ⟨W, hwlim⟩ := exists_tendsto_of_deriv_exp_bound hb hw (hbound p b)
+    have hvlim : Tendsto v atTop (𝓝 0) := by
+      have hh : Tendsto (fun s => w s * Real.exp (-ξ * s)) atTop (𝓝 0) := by
+        simpa using hwlim.mul (tendsto_exp_neg_mul hξ)
+      refine hh.congr fun s => ?_
+      dsimp only [w]
+      rw [mul_assoc, ← Real.exp_add, show ξ * s + -ξ * s = 0 by ring, Real.exp_zero, mul_one]
+    have hxlim : Tendsto (fun s => x s i) atTop (𝓝 L) := by
+      have hh := hzlim.sub (hvlim.const_mul (a / ξ))
+      simp only [mul_zero, sub_zero] at hh
+      refine hh.congr fun s => ?_
+      dsimp only [z]
+      ring
+    refine ⟨L, ?_, hxlim⟩
+    have hh := hxlim.add hvlim
+    simp only [add_zero] at hh
+    refine hh.congr fun s => ?_
+    dsimp only [v]
+    ring
+  choose z hz using hlimits
+  refine ⟨z, ?_, fun i => ⟨?_, (hz i).1, (hz i).2, ?_⟩⟩
+  · have hsum := tendsto_finsetSum Finset.univ fun i _ => (hz i).1
+    have hone : Tendsto (fun s => ∑ i, y s i) atTop (𝓝 1) := by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs using (hySum s hs).symm
+    exact tendsto_nhds_unique hsum hone
+  · refine ge_of_tendsto (hz i).1 ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs using hyNonneg s hs i
+  · have hdiff := (((hz i).1.const_mul Tstar).sub ((hz i).2.const_mul Istar)).div_const Dstar
+    have hl : (Tstar * z i - Istar * z i) / Dstar = z i := by
+      have hD : Dstar ≠ 0 := (sub_pos.mpr hIl).ne'
+      rw [← sub_mul]
+      change Dstar * z i / Dstar = z i
+      field_simp
+    rw [hl] at hdiff
+    refine hdiff.congr fun s => ?_
+    change (Tstar * (carriage I I₂ s i / Tstar) - Istar * (I s i / Istar)) / Dstar = _
+    rw [mul_comm Tstar, div_mul_cancel₀ _ hT.ne', mul_comm Istar, div_mul_cancel₀ _ hI.ne']
+
+end IsPhysicalSolution
 
 end Domains.Biology.Epidemiology.CoColonizationSIS
