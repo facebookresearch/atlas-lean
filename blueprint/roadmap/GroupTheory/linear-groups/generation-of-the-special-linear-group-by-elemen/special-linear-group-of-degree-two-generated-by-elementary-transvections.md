@@ -6,12 +6,17 @@ $x \in F$; in particular a subgroup of $\mathrm{GL}_2(F)$ containing all these m
 $\mathrm{SL}_2(F)$.
 
 Proof. Let $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ have determinant $1$. If $c \ne 0$, it is
+
 $$\begin{pmatrix} 1 & (a-1)/c \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ c & 1 \end{pmatrix}
 \begin{pmatrix} 1 & (d-1)/c \\ 0 & 1 \end{pmatrix};$$
+
 if $b \ne 0$, it is
+
 $$\begin{pmatrix} 1 & 0 \\ (d-1)/b & 1 \end{pmatrix} \begin{pmatrix} 1 & b \\ 0 & 1 \end{pmatrix}
 \begin{pmatrix} 1 & 0 \\ (a-1)/b & 1 \end{pmatrix};$$
+
 and if $b = c = 0$, then $d = 1/a$ and
+
 $$\begin{pmatrix} a & 0 \\ 0 & 1/a \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ (1-a)/a & 1 \end{pmatrix}
 \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ a - 1 & 1 \end{pmatrix}
 \begin{pmatrix} 1 & -1/a \\ 0 & 1 \end{pmatrix}.$$
