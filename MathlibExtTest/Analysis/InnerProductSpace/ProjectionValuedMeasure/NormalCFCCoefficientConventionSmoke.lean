@@ -38,9 +38,9 @@ private abbrev coefficientMeasure :=
 
 private theorem nonreal_mass :
     complexIntegralDual coefficientMeasure (1 : C(K, ℂ)) = -Complex.I := by
-  rw [normalCFCCoefficientMeasure_represents, map_one]
-  change (starRingEnd ℂ) Complex.I * (1 : ℂ) = -Complex.I
-  rw [Complex.conj_I, mul_one]
+  rw [normalCFCCoefficientMeasure_represents,
+    map_one (cfcHom (R := ℂ) operator_normal), one_apply_eq_self,
+    RCLike.inner_apply', Complex.conj_I, mul_one]
 
 example :
     complexIntegralDual coefficientMeasure (1 : C(K, ℂ)) = -Complex.I ∧
@@ -55,8 +55,8 @@ example :
 example : complexIntegralDual coefficientMeasure
     ((ContinuousMap.id ℂ).restrict K) = 1 := by
   rw [normalCFCCoefficientMeasure_represents, cfcHom_id]
-  change (starRingEnd ℂ) Complex.I * (Complex.I * (1 : ℂ)) = 1
-  rw [Complex.conj_I, mul_one, neg_mul, Complex.I_mul_I, neg_neg]
+  simp only [operator, smul_apply, one_apply_eq_self, smul_eq_mul,
+    RCLike.inner_apply', Complex.conj_I, mul_one, neg_mul, Complex.I_mul_I, neg_neg]
 
 private abbrev ZeroH := EuclideanSpace ℂ (Fin 0)
 private abbrev zeroOperator := (0 : ZeroH →L[ℂ] ZeroH)
