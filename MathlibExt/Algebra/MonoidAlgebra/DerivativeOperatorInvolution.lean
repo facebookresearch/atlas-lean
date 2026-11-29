@@ -34,8 +34,9 @@ Gross prints the identity, for a general solution `D_ℓ` of `(σ - 1) D_ℓ = �
 ## Proof
 
 Since `τ σⁱ = σ^{-i} τ = σ^{ℓ+1-i} τ`, both `τ D⁰` and `σ D⁰ τ` are combinations of the elements
-`σʲ τ`. Reflecting the index in the first sum, the coefficient of `σ^{j+1} τ` in their sum is
-`(ℓ - j) + j = ℓ` for `0 ≤ j ≤ ℓ`, and `σ^{ℓ+1} τ = τ`.
+`σʲ τ`. Reflecting the index in the first sum, the paired terms at index `j` contribute
+`(ℓ - j) + j = ℓ` times `σ^{j+1} τ` for `0 ≤ j ≤ ℓ`, and `σ^{ℓ+1} τ = τ`; the powers `σ^{j+1}`
+need not be distinct.
 
 ## References
 
@@ -58,8 +59,7 @@ ring, `Δ` a group, `ℓ` a natural number and `σ, τ ∈ Δ` with `σ ^ (ℓ +
 `Tr = ∑_{i=0}^{ℓ} σⁱ`,
 `τ D⁰ = -(σ D⁰ τ) + ℓ • (Tr τ)`.
 
-Neither `τ ^ 2 = 1`, nor `ℓ ≥ 1`, nor that `σ` has order exactly `ℓ + 1` is assumed; when it
-does, `Tr` is the sum of the elements of `⟨σ⟩`. -/
+Neither `τ ^ 2 = 1`, nor `ℓ ≥ 1`, nor that `σ` has order exactly `ℓ + 1` is assumed. -/
 theorem of_mul_sum_Icc_smul_pow_eq_neg_add {σ τ : Δ} {ℓ : ℕ} (hσ : σ ^ (ℓ + 1) = 1)
     (hτ : τ * σ * τ⁻¹ = σ⁻¹) :
     of R Δ τ * ∑ i ∈ Icc 1 ℓ, (i : R) • of R Δ (σ ^ i) =
