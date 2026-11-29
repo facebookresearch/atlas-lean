@@ -27,6 +27,7 @@ import Mathlib.CategoryTheory.Limits.Preserves.Limits
 import Mathlib.Algebra.Ring.Prod
 import Mathlib.LinearAlgebra.Matrix.Basis
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Field.ZMod
 meta import Mathlib.Tactic.NormNum
 meta import Mathlib.Tactic.Ring
 
@@ -114,8 +115,8 @@ example : Module.length R ((ModuleCat.restrictScalars reduction).obj M) =
     Module.length S M :=
   ModuleCat.restrictScalars_length_eq reduction reduction_surjective M
 
-example : (Matrix.single 0 1 (1 : ℤ)) * Matrix.single 1 0 1 ≠
-    (Matrix.single 1 0 (1 : ℤ)) * Matrix.single 0 1 1 := by
+example : (Matrix.single 0 1 1 : R) * (Matrix.single 1 0 1 : R) ≠
+    (Matrix.single 1 0 1 : R) * (Matrix.single 0 1 1 : R) := by
   intro h
   have hc := congrArg (fun a : R => a 0 0) h
   simp at hc
@@ -124,7 +125,7 @@ example : reduction (Matrix.single 0 1 (7 : ℤ)) = Matrix.single 0 1 (1 : ZMod 
   apply Matrix.ext
   intro i j
   simp only [reduction, RingHom.mapMatrix_apply, Matrix.single_apply]
-  split_ifs <;> decide
+  split_ifs <;> norm_num
 
 end MatrixLength
 
@@ -167,7 +168,7 @@ namespace OrdinaryModules
 
 private abbrev Z : ModuleCat ℤ := ModuleCat.of ℤ ℤ
 
-example : AB4Star (ModuleCat.{1} ℤ) := inferInstance
+example : AB4Star (ModuleCat.{1} ℤ) := ModuleCat.ab4StarOfAnyUniverse ℤ
 
 example : Module.Finite ℤ Z ↔ IsNoetherianObject Z :=
   ModuleCat.finite_iff_isNoetherianObject Z
@@ -180,7 +181,7 @@ example : (ModuleCat.regularHomEquiv ℤ ℤ Z).symm (7 : ℤ) (3 : ℤ) = (21 :
   change (3 : ℤ) * (7 : ℤ) = (21 : ℤ)
   norm_num
 
-private abbrev DZ : ℕ ⥤ ModuleCat ℤ := Functor.const ℕ Z
+private abbrev DZ : ℕ ⥤ ModuleCat ℤ := (Functor.const ℕ).obj Z
 
 example (x : ↑(colimit DZ : ModuleCat ℤ)) :
     colimMap (𝟙 DZ) x = 0 ↔ colimMap (-𝟙 DZ) x = 0 :=
