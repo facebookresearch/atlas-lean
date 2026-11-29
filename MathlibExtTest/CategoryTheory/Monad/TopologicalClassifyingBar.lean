@@ -168,7 +168,9 @@ theorem conjugation_coordinate :
       simpa only [topMonadPowTupleHomeomorph_zero_apply] using!
         (topMonadPowTupleHomeomorph_succ_apply (G := G) topPoint 0 y.2)
     rw [BBarDegreeHomeomorph_apply, ht] at h0
-    simpa only [Fin.snoc_last] using h0
+    have h0' : y.2.1 = ![a] (Fin.last 0) := by
+      simpa only [Fin.snoc_last] using h0
+    exact h0'.trans (by rfl)
   have hp : (monadPowHom (topTensorMonadHom G conjugate) 1).app topPoint =
       (topTensorMonadHom G conjugate).app topPoint := by
     rw [monadPowHom_succ_app, monadPowHom_zero_app]
