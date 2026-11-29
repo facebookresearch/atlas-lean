@@ -11,8 +11,6 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Monoidal
-public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
-public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 
 /-!
 # Functoriality and additivity of tensor maps of complexes
@@ -22,7 +20,7 @@ complex shape on an additive monoid with tensor signs. When the relevant tensor 
 tensoring complex maps distributes over finite sums in either factor.
 The identity and composition laws are `mapBifunctorMap_id` and `mapBifunctorMap_comp` in
 `CochainBifunctor`. The zero-factor laws `tensorHom_zero` and `zero_tensorHom` are in
-`CochainTensorSummands`, where their simplification attributes are declared.
+`CochainTensorSummands`.
 -/
 
 @[expose] public section
