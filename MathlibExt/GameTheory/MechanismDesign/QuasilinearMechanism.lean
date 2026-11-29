@@ -52,7 +52,10 @@ Three properties are separate predicates:
   `QuasilinearMechanism.toDirect_ofStrategies`, `QuasilinearMechanism.isDSIC_ofStrategies`.
 * The Vickrey auction over the record, with unit vectors as allocations: `unitVectors`,
   `QuasilinearMechanism.vickrey`, `QuasilinearMechanism.vickrey_utility`,
-  `QuasilinearMechanism.vickrey_isDSIC`, `QuasilinearMechanism.vickrey_isIndividuallyRational`,
+  `QuasilinearMechanism.vickreyWinner_max`, `QuasilinearMechanism.vickreyWinner_update_zero`,
+  `QuasilinearMechanism.vickreyPrice_eq_zero_of_forall_eq_zero`,
+  `QuasilinearMechanism.vickreyPrice_update_zero`, `QuasilinearMechanism.vickrey_isDSIC`,
+  `QuasilinearMechanism.vickrey_isIndividuallyRational`,
   `QuasilinearMechanism.vickrey_isNormalized`.
 * Nonvacuity: `QuasilinearMechanism.firstPrice`,
   `QuasilinearMechanism.firstPrice_utility_update_zero`,
@@ -299,13 +302,6 @@ theorem vickrey_utility {n : ℕ} [Nonempty (Fin n)] (i : Fin n) (v : ℝ) (b : 
   · rw [Pi.single_eq_of_ne (Ne.symm h), Pi.single_eq_of_ne (Ne.symm h), ite_eq_right h]
     ring
 
-/-- **The winner's bid is maximal.** Every bid is at most the bid of `vickreyWinner b`. -/
-theorem vickreyWinner_max {n : ℕ} [Nonempty (Fin n)] (b : Fin n → ℝ) (j : Fin n) :
-    b j ≤ b (vickreyWinner b) := by
-  have hm : vickreyWinner b ∈ Finset.univ.filter (fun k => ∀ j, b j ≤ b k) :=
-    Finset.min'_mem _ _
-  exact (Finset.mem_filter.mp hm).2 j
-
 /-- **Sole positive bidder wins.** If every other bidder bids `0` and bidder `i` bids `z > 0`,
 then `i` is the winner `vickreyWinner (Function.update 0 i z)`. -/
 theorem vickreyWinner_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) {z : ℝ}
@@ -343,25 +339,29 @@ theorem vickreyPrice_update_zero {n : ℕ} [Nonempty (Fin n)] (i : Fin n) {z : �
   rw [hwin] at hj
   simp only [Function.update_of_ne hj, Pi.zero_apply]
 
-/-- **The Vickrey auction is DSIC** for any positive number of bidders:
-`vickrey_truthful_dominant` restated over the record (Vickrey 1961; Roughgarden 2013,
-Lecture 2, Claim 4.1). -/
+/-- With one bidder, the sole bidder wins at every profile and pays `0`, so its Vickrey
+utility is its value whatever it bids. -/
+private theorem vickreyUtility_fin_one (i : Fin 1) (v : ℝ) (c : Fin 1 → ℝ) :
+    vickreyUtility v c i = v := by
+  have hwin : vickreyWinner c = i := Subsingleton.elim _ _
+  have hprice : vickreyPrice c = 0 := by
+    apply vickreyPrice_eq_zero_of_forall_eq_zero
+    intro j hj
+    exact absurd (Subsingleton.elim j (vickreyWinner c)) hj
+  unfold vickreyUtility
+  rw [ite_eq_left hwin, hprice, sub_zero]
+
+/-- **The Vickrey auction is DSIC** for any positive number of bidders: for `2 ≤ n`,
+`vickrey_truthful_dominant` restated over the record; a sole bidder wins and pays `0`
+whatever it bids (`vickreyUtility_fin_one`) (Vickrey 1961; Roughgarden 2013, Lecture 2,
+Claim 4.1). -/
 theorem vickrey_isDSIC {n : ℕ} [Nonempty (Fin n)] : (vickrey n).IsDSIC := by
   by_cases hn1 : n = 1
   · subst hn1
     intro i v b' b hv hb' hb
-    have hwin : ∀ c : Fin 1 → ℝ, vickreyWinner c = i := fun c => Subsingleton.elim _ _
-    have hprice : ∀ c : Fin 1 → ℝ, vickreyPrice c = 0 := by
-      intro c
-      apply vickreyPrice_eq_zero_of_forall_eq_zero
-      intro j hj
-      exact absurd (Subsingleton.elim j (vickreyWinner c)) hj
-    have hutil : ∀ c : Fin 1 → ℝ, vickreyUtility v c i = v := by
-      intro c
-      unfold vickreyUtility
-      rw [ite_eq_left (hwin c), hprice c, sub_zero]
     have e : vickreyUtility v (Function.update b i b') i
-        = vickreyUtility v (Function.update b i v) i := by rw [hutil, hutil]
+        = vickreyUtility v (Function.update b i v) i := by
+      rw [vickreyUtility_fin_one, vickreyUtility_fin_one]
     rw [vickrey_utility, vickrey_utility]
     exact le_of_eq e
   · intro i v b' b hv hb' hb
@@ -374,23 +374,14 @@ theorem vickrey_isDSIC {n : ℕ} [Nonempty (Fin n)] : (vickrey n).IsDSIC := by
     exact h
 
 /-- **The Vickrey auction is individually rational** for any positive number of bidders:
-`vickrey_ir` restated over the record (Roughgarden 2013, Lecture 2, Claim 4.2). -/
+for `2 ≤ n`, `vickrey_ir` restated over the record; a sole bidder wins and pays `0`
+whatever it bids (`vickreyUtility_fin_one`) (Roughgarden 2013, Lecture 2, Claim 4.2). -/
 theorem vickrey_isIndividuallyRational {n : ℕ} [Nonempty (Fin n)] :
     (vickrey n).IsIndividuallyRational := by
   by_cases hn1 : n = 1
   · subst hn1
     intro i v b hv hb
-    have hwin : ∀ c : Fin 1 → ℝ, vickreyWinner c = i := fun c => Subsingleton.elim _ _
-    have hprice : ∀ c : Fin 1 → ℝ, vickreyPrice c = 0 := by
-      intro c
-      apply vickreyPrice_eq_zero_of_forall_eq_zero
-      intro j hj
-      exact absurd (Subsingleton.elim j (vickreyWinner c)) hj
-    have hutil : ∀ c : Fin 1 → ℝ, vickreyUtility v c i = v := by
-      intro c
-      unfold vickreyUtility
-      rw [ite_eq_left (hwin c), hprice c, sub_zero]
-    rw [vickrey_utility, hutil]
+    rw [vickrey_utility, vickreyUtility_fin_one]
     exact hv
   · intro i v b hv hb
     have hn : 2 ≤ n := by
