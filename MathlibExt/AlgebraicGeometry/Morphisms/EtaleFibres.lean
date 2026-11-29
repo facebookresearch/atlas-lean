@@ -44,10 +44,10 @@ open TensorProduct
 
 universe u
 
-/-- **Unramifiedness through the fibres.** Let `R → S` be essentially of finite type. If every
-fibre `κ(𝔭) ⊗[R] S` is formally unramified over `κ(𝔭)`, then `S` is formally unramified over `R`:
-the module of differentials `Ω[S⁄R]` is finite, and its base change to every residue field of `S`
-factors through the differentials of a fibre, which vanish. -/
+-- Unramifiedness through the fibres. Let `R → S` be essentially of finite type. If every
+-- fibre `κ(𝔭) ⊗[R] S` is formally unramified over `κ(𝔭)`, then `S` is formally unramified over `R`:
+-- the module of differentials `Ω[S⁄R]` is finite, and its base change to every residue field of `S`
+-- factors through the differentials of a fibre, which vanish.
 theorem Algebra.formallyUnramified_of_formallyUnramified_fiber {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.EssFiniteType R S]
     (H : ∀ (p : Ideal R) [p.IsPrime], Algebra.FormallyUnramified p.ResidueField (p.Fiber S)) :
@@ -144,8 +144,8 @@ private theorem formallyUnramified_of_etale_fiber_spec {R S : CommRingCat.{u}} (
     exact RingHom.finiteType_algebraMap.mp hft
   exact formallyUnramified_specMap_of_etale_fiber R S hfib
 
-/-- A morphism of schemes locally of finite type whose fibres `X_y ⟶ Spec κ(y)` are all étale is
-formally unramified. -/
+-- A morphism of schemes locally of finite type whose fibres `X_y ⟶ Spec κ(y)` are all étale is
+-- formally unramified.
 theorem formallyUnramified_of_etale_fiberToSpecResidueField {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] (H : ∀ y, Etale (f.fiberToSpecResidueField y)) :
     FormallyUnramified f := by
