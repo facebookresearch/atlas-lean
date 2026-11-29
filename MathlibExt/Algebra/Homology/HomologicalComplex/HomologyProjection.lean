@@ -205,9 +205,13 @@ lemma homologyZeroComplexHomologyIso_map_naturality {P Q : HomologicalComplex C 
     homologyMap (homologyZeroComplexMap f) i ≫
         (homologyZeroComplexHomologyIso Q i).hom =
       (homologyZeroComplexHomologyIso P i).hom ≫ homologyMap f i := by
-  simpa only [homologyZeroComplexHomologyIso, homologyZeroComplexMap_f] using
-    zeroDifferentialHomologyIso_naturality (homologyZeroComplexMap f) i
-      (homologyZeroComplex_d P) (homologyZeroComplex_d Q)
+  have h := zeroDifferentialHomologyIso_naturality (homologyZeroComplexMap f) i
+    (homologyZeroComplex_d P) (homologyZeroComplex_d Q)
+  change @Eq ((homologyZeroComplex P).homology i ⟶ Q.homology i)
+    (homologyMap (homologyZeroComplexMap f) i ≫
+      (homologyZeroComplexHomologyIso Q i).hom)
+    ((homologyZeroComplexHomologyIso P i).hom ≫ (homologyZeroComplexMap f).f i) at h
+  simpa only [homologyZeroComplexMap_f] using h
 
 
 /--
