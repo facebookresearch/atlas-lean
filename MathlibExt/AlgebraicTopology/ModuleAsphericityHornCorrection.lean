@@ -46,8 +46,9 @@ variable {R : Type u} [Ring R]
 local notation "normalized" P => AlgebraicTopology.NormalizedAugmentation.complex P
 local notation "augmentation" P => AlgebraicTopology.NormalizedAugmentation.augmentation P
 local notation "underlying" P =>
-  ((SimplicialObject.Augmented.whiskering (ModuleCat.{v} R) (Type v)).obj
-    (forget (ModuleCat.{v} R))).obj P
+  Functor.obj
+    (Functor.obj (SimplicialObject.Augmented.whiskering (ModuleCat.{v} R) (Type v))
+      (forget (ModuleCat.{v} R))) P
 
 
 /--
@@ -63,10 +64,7 @@ The underlying simplicial set of any simplicial `R`-module is a Kan complex.
 -/
 theorem underlying_module_isKan (X : SimplicialObject (ModuleCat.{v} R)) :
     SSet.KanComplex (X ⋙ forget (ModuleCat.{v} R)) := by
-  let G := X ⋙ moduleGroupFunctor (R := R)
-  have h := SSet.SimplicialGroupHorn.underlying_isKan G
-  change SSet.KanComplex (X ⋙ forget (ModuleCat.{v} R)) at h
-  exact h
+  infer_instance
 
 variable (P : SimplicialObject.Augmented (ModuleCat.{v} R))
 
@@ -95,7 +93,10 @@ theorem exists_original_hornZero_lift (n : ℕ)
       (∀ (j : Fin (n + 2)) (_ : j ≠ 0),
         SSet.stdSimplex.δ j ≫ φ = SSet.boundary.ι j ≫ a) ∧
           φ ≫ (underlying P).hom = b := by
-  let l := SSet.Subcomplex.homOfLE (SSet.horn_zero_le_boundary.{v} n)
+  have hle : SSet.horn.{v} (n + 1) 0 ≤ SSet.boundary (n + 1) := by
+    rw [SSet.horn_eq_iSup]
+    exact iSup_le (fun j => SSet.face_singleton_compl_le_boundary j.val)
+  let l := SSet.Subcomplex.homOfLE hle
   let top := l ≫ a
   have hs : CommSq top (SSet.horn.{v} (n + 1) 0).ι (underlying P).hom b := by
     refine ⟨?_⟩
@@ -183,10 +184,15 @@ theorem correct_original_hornZero (n : ℕ)
     | succ n =>
       have hx : ∀ i : Fin (n + 2), (P.left.δ i).hom x = 0 := by
         intro i
-        have hc := (SSet.boundary.isCompatible_succ_iff _).mp
-          (SSet.boundary_isCompatible_of_hom a) 0 i.succ (Fin.succ_pos i)
+        have hb : SSet.stdSimplex.δ i ≫ SSet.boundary.ι (0 : Fin (n + 3)) =
+            SSet.stdSimplex.δ (0 : Fin (n + 2)) ≫ SSet.boundary.ι i.succ := by
+          apply (cancel_mono (SSet.boundary.{v} (n + 2)).ι).mp
+          rw [Category.assoc, Category.assoc, SSet.boundary.ι_ι, SSet.boundary.ι_ι]
+          exact (SSet.stdSimplex.δ_comp_δ (Fin.zero_le i)).symm
+        have hc := congrArg (fun t => t ≫ a) hb
+        simp only [Category.assoc] at hc
         have hcv := congrArg SSet.yonedaEquiv hc
-        simp only [SSet.stdSimplex.yonedaEquiv_δ_comp, Fin.pred_succ] at hcv
+        simp only [SSet.stdSimplex.yonedaEquiv_δ_comp] at hcv
         change (P.left.δ i).hom (f 0) =
           (P.left.δ (0 : Fin (n + 2))).hom (f i.succ) at hcv
         have hd := congrArg (fun h => h.hom y) (P.left.δ_comp_δ (Fin.zero_le i))
