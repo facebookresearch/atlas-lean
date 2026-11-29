@@ -26,17 +26,21 @@ Markets*, §5.2. The pivot argument does not need finiteness.
 
 namespace SimpleGraph.EdgeLabeling
 
-/-- Every triangle has an even number of negative edges (zero or two). -/
+/-- A signing `σ` of a simple graph `G` is triangle-balanced when every triangle in `G` has zero or
+two edges labeled `true` (negative) by `σ`. -/
 def IsTriangleBalanced {V : Type*} {G : SimpleGraph V} (σ : EdgeLabeling G Bool) : Prop :=
   ∀ ⦃x y z : V⦄ (hxy : G.Adj x y) (hxz : G.Adj x z) (hyz : G.Adj y z),
     ((σ.get x y hxy ^^ σ.get x z hxz) ^^ σ.get y z hyz) = false
 
-/-- The two fibers of `side` realize the signing: an edge is negative exactly when it
-joins different fibers, and positive exactly when it stays in one fiber. -/
+/-- A signing `σ` of a simple graph `G` is induced by `side : V → Bool` when `σ` labels each edge
+of `G` according to its endpoints: `true` (negative) if their `side` values differ, `false`
+(positive) if they agree. -/
 def IsInducedBy {V : Type*} {G : SimpleGraph V} (σ : EdgeLabeling G Bool) (side : V → Bool) :
     Prop := ∀ ⦃x y : V⦄ (h : G.Adj x y), σ.get x y h = (side x ^^ side y)
 
-/-- A triangle crosses between the two classes an even number of times. -/
+/-- On any simple graph `G`, if a signing `σ` makes an edge negative exactly when its endpoints
+have different values under `side : V → Bool`, then every triangle in `G` has zero or two negative
+edges. -/
 theorem IsInducedBy.isTriangleBalanced {V : Type*} {G : SimpleGraph V}
     {σ : EdgeLabeling G Bool} {side : V → Bool} (h : σ.IsInducedBy side) :
     σ.IsTriangleBalanced := by
@@ -48,13 +52,16 @@ end SimpleGraph.EdgeLabeling
 
 namespace SimpleGraph.TopEdgeLabeling
 
-/-- Put the pivot on side `false` and each other vertex on the side named by the sign of
-its edge to the pivot. Thus the `false` fiber consists of the pivot and its positive neighbors. -/
+/-- For a signing `σ` of the complete graph on `V` with decidable vertex equality, `σ.pivotSide p x`
+is `false` if `x = p`. Otherwise it is the label on the edge from `p` to `x`: `false` for a positive
+edge and `true` for a negative edge. -/
 def pivotSide {V : Type*} [DecidableEq V] (σ : TopEdgeLabeling V Bool) (p x : V) : Bool :=
   if h : p = x then false else σ.get p x h
 
-/-- If every triangle is balanced, the signs incident to any chosen pivot determine
-classes that realize the entire signing. -/
+/-- Let `σ` be a signing of the complete graph on `V` with decidable vertex equality. If every
+triangle has zero or two negative edges, then for any pivot `p`, an edge is negative exactly when
+its endpoints have different values under `σ.pivotSide p`. This assignment puts `p` and its positive
+neighbors on one side and its negative neighbors on the other. -/
 theorem isInducedBy_pivotSide {V : Type*} [DecidableEq V] {σ : TopEdgeLabeling V Bool}
     (h : σ.IsTriangleBalanced) (p : V) : σ.IsInducedBy (σ.pivotSide p) := by
   intro x y hxy
@@ -68,9 +75,10 @@ theorem isInducedBy_pivotSide {V : Type*} [DecidableEq V] {σ : TopEdgeLabeling 
   simp only [pivotSide, dite_eq_right hpx, dite_eq_right hpy]
   exact (bne_eq_false_iff_eq.mp (h hpx hpy hxy)).symm
 
-/-- **Structural balance theorem.** A nonempty complete signed graph has an even number of
-negative edges on every triangle if and only if its vertices admit at most two classes,
-with positive edges within classes and negative edges between classes. -/
+/-- **Structural balance theorem.** For a signing `σ` of the complete graph on a nonempty vertex
+type `V`, every triangle has zero or two negative edges if and only if there is an assignment
+`side : V → Bool` such that an edge is negative exactly when its endpoints have different values of
+`side`. One of the two Boolean classes may be empty. -/
 theorem isTriangleBalanced_iff_exists_isInducedBy {V : Type*} [Nonempty V]
     (σ : TopEdgeLabeling V Bool) :
     σ.IsTriangleBalanced ↔ ∃ side : V → Bool, σ.IsInducedBy side := by
