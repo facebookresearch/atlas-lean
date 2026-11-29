@@ -92,4 +92,19 @@ example (H : ℕ → ℕ) (hmono : StrictMono H) (hpos : ∀ i, 0 < H i)
   exact (existsUnique_zeckendorf_fundamentalSequence hE _ hθ).1.unique
     ⟨hmono, hpos, hbij⟩ ⟨weights_mono, Nat.succ_pos, weights_bij⟩
 
+-- A client applies the recurrence at the first carry and compares the two basis digits.
+example : 2 = (1 : ℕ) + 1 ∧
+    (AscLexLT (single 0 1) (single 1 1) ↔
+      zeckendorfEval weights (single 0 1) < zeckendorfEval weights (single 1 1)) := by
+  obtain ⟨hE, hpred⟩ := isZeckendorfCollection_zero_insert_range_single_one
+  have hθ (m : ℕ) (hm : 1 ≤ m) :
+      IsImmediatePredecessor basisCollection (single m 1) (single (m - 1) 1) := by
+    simpa [Nat.sub_add_cancel hm] using hpred (m - 1)
+  obtain ⟨hrec, horder⟩ := (existsUnique_zeckendorf_fundamentalSequence hE _ hθ).2
+    weights weights_mono Nat.succ_pos weights_bij
+  have hmem (i : ℕ) : single i 1 ∈ basisCollection :=
+    Set.mem_insert_of_mem _ (Set.mem_range_self i)
+  refine ⟨?_, horder _ (hmem 0) _ (hmem 1)⟩
+  exact (hrec 1 le_rfl).trans (congrArg (weights 0 + ·) (eval_basis weights 0))
+
 end MetaMathlibExtTest.ZeckendorfCollectionFundamentalSequence
