@@ -45,6 +45,8 @@ private def secretVars : Set Bool := {true}
 private def store (c : Config) (x : Bool) (i : ℕ) : Bool :=
   if x then (i == 2) && c.2.2 else (i == 1) && c.2.1
 
+private def normalStore (c : Config) : Option (Bool → ℕ → Bool) := some (store c)
+
 private def guard : Config → Option Bool
   | (.test, _, h) | (.loopBranch, _, h) => some h
   | (.loopTest, _, _) => some true
@@ -62,7 +64,8 @@ private theorem trace_zero {C O : Type*} {branchValue : C → Option Bool}
   simp [traceOf, show List.range (0 + 1) = [0] by decide]
 
 private theorem public_agrees (c d : PC) (h k : Bool) :
-    ∀ x ∈ publicVars, ∀ i, store (c, false, h) x i = store (d, false, k) x i := by
+    ∀ x ∈ publicVars, ∀ i, (normalStore (c, false, h)).map (fun s => s x i) =
+      (normalStore (d, false, k)).map (fun s => s x i) := by
   intro x hx i
   have hx' : x = false := hx
   subst x
@@ -100,14 +103,16 @@ private theorem test_trace (r : ℕ → Config) (h₀ : (r 0).1 = .test) (h₁ :
   simp [traceOf, hr, branches_at_test h₀, branches_at_skip h₁]
 
 -- The two complete one-step runs have the same public arrays at both ends, but different traces.
-example : ¬ ConstantTimeSecure system entry final store branches publicVars publicVars .test := by
+example : ¬ ConstantTimeSecure system entry final normalStore branches publicVars publicVars .test := by
   intro secure
   obtain ⟨r, r₀, r₁, hr⟩ := test_run false
   obtain ⟨s, s₀, s₁, hs⟩ := test_run true
-  have hi : ∀ x ∈ publicVars, ∀ i, store (r 0) x i = store (s 0) x i := by
+  have hi : ∀ x ∈ publicVars, ∀ i, (normalStore (r 0)).map (fun s => s x i) =
+      (normalStore (s 0)).map (fun s => s x i) := by
     rw [r₀, s₀]
     exact public_agrees _ _ _ _
-  have ho : ∀ x ∈ publicVars, ∀ i, store (r 1) x i = store (s 1) x i := by
+  have ho : ∀ x ∈ publicVars, ∀ i, (normalStore (r 1)).map (fun s => s x i) =
+      (normalStore (s 1)).map (fun s => s x i) := by
     rw [r₁, s₁]
     exact public_agrees _ _ _ _
   have htrace := ((constantTimeSecure_iff ..).1 secure).1 r s 1 1
@@ -139,7 +144,7 @@ example : traceOf exitLeak (fun i => (if i = 0 then .skip else .test, false, tru
     [Sum.inr true] := by
   simp [trace_zero, exitLeak, guard]
 
-example : ¬ ConstantTimeSecure system entry final store exitLeak publicVars publicVars .skip := by
+example : ¬ ConstantTimeSecure system entry final normalStore exitLeak publicVars publicVars .skip := by
   intro secure
   let r : ℕ → Config := fun i => (if i = 0 then .skip else .test, false, false)
   let s : ℕ → Config := fun i => (if i = 0 then .skip else .loopTest, false, true)
@@ -163,12 +168,13 @@ private theorem next_of_test {c d : Config} {a : Unit} (hc : c.1 = .test)
   subst pc
   exact (Option.some.inj hstep).symm
 
+-- Use the public execution bridge: applying `hr i hi` would unfold `FiniteRun`.
 private theorem finite_step {C A : Type*} {lts : LTS C A} {r : ℕ → C} {k i : ℕ}
     (hr : lts.FiniteRun r k) (hi : i < k) : ∃ a, lts.Tr (r i) a (r (i + 1)) := by
   obtain ⟨labels, states, exec, hlen, hat⟩ := Semantics.LTS.execution_of_finiteRun hr
-  have step := exec.trans i (by omega)
-  rw [Semantics.LTS.toCslib_tr, hat, hat] at step
-  exact ⟨_, step⟩
+  have hi' : i < labels.length := by omega
+  refine ⟨labels[i], ?_⟩
+  simpa only [Semantics.LTS.toCslib_tr, hat] using exec.trans i hi'
 
 private theorem complete_test {r : ℕ → Config} {k : ℕ} (h₀ : (r 0).1 = .test)
     (hf : (r k).1 = .skip) (hr : system.FiniteRun r k) : k = 1 ∧ r 1 = (.skip, (r 0).2) := by
@@ -187,7 +193,7 @@ private theorem complete_test {r : ℕ → Config} {k : ℕ} (h₀ : (r 0).1 = .
 
 -- The same test program is secure when the tested array is a public output. The finite clause
 -- enforces equality only for the pairs still eligible. The program cannot run infinitely.
-example : ConstantTimeSecure system entry final store branches publicVars secretVars .test := by
+example : ConstantTimeSecure system entry final normalStore branches publicVars secretVars .test := by
   apply (constantTimeSecure_iff ..).2
   constructor
   · intro r s m n hr₀ hs₀ hr hs hrm hsn _ ho
@@ -195,13 +201,75 @@ example : ConstantTimeSecure system entry final store branches publicVars secret
     obtain ⟨rfl, hs₁⟩ := complete_test hs₀ hsn hs
     have hout := ho true rfl 2
     rw [hr₁, hs₁] at hout
-    have hguard : (r 0).2.2 = (s 0).2.2 := hout
+    have hguard : (r 0).2.2 = (s 0).2.2 := Option.some.inj hout
     change traceOf branches r 1 = traceOf branches s 1
     rw [test_trace r hr₀ hrm, test_trace s hs₀ hsn, hguard]
   · intro r s hr₀ _ hr _ _ _
     obtain ⟨a, start⟩ := finite_step (LTS.omegaRun_finiteRun (k := 2) hr) (i := 0) (by decide)
     obtain ⟨b, next⟩ := finite_step (LTS.omegaRun_finiteRun (k := 2) hr) (i := 1) (by decide)
     exact (no_step_from_skip (by rw [next_of_test hr₀ start]) next).elim
+
+-- Both branches of `if h[2] then assert false else assert false` take the same command step.
+-- The failed assertion discards the store and steps to `⟨⊥, skip⟩`, a complete endpoint.
+private inductive AssertConfig where
+  | test (h : Bool)
+  | assertFalse (h : Bool)
+  | ordinarySkip (h : Bool)
+  | errorSkip
+
+private def assertLts : LTS AssertConfig Unit := ⟨fun c _ d =>
+  match c with
+  | .test h => d = .assertFalse h
+  | .assertFalse _ => d = .errorSkip
+  | .ordinarySkip _ | .errorSkip => False⟩
+
+private def assertInitial (_ : Unit) : Set AssertConfig := {c | ∃ h, c = .test h}
+private def assertFinal : Set AssertConfig := {c | c = .errorSkip ∨ ∃ h, c = .ordinarySkip h}
+
+private def assertStore : AssertConfig → Option (Unit → ℕ → Bool)
+  | .test h | .assertFalse h | .ordinarySkip h => some (fun _ i => (i == 2) && h)
+  | .errorSkip => none
+
+private def assertGuard : AssertConfig → Option Bool
+  | .test h => some h
+  | _ => none
+
+private def assertLeak : BranchObservingLeakage assertGuard Bool := .ofExtras assertGuard fun _ => []
+
+private theorem assert_run (h : Bool) :
+    ∃ r : ℕ → AssertConfig, r 0 = .test h ∧ r 1 = .assertFalse h ∧ r 2 = .errorSkip ∧
+      assertLts.FiniteRun r 2 := by
+  have path : assertLts.MTr (.test h) [(), ()] .errorSkip :=
+    .stepL (rfl : assertLts.Tr (.test h) () (.assertFalse h)) (.stepL rfl .refl)
+  obtain ⟨r, h₀, h₂, hr⟩ := LTS.exists_finiteRun_of_mtr path
+  obtain ⟨_, hstep⟩ := finite_step hr (i := 0) (by decide)
+  rw [h₀] at hstep
+  exact ⟨r, h₀, hstep, h₂, hr⟩
+
+-- The finite trace is exactly the guard bit, regardless of the shared error endpoint.
+private theorem assert_trace (r : ℕ → AssertConfig) (h : Bool) (h₀ : r 0 = .test h)
+    (h₁ : r 1 = .assertFalse h) (h₂ : r 2 = .errorSkip) :
+    traceOf assertLeak r 2 = [Sum.inl h] := by
+  have indices : List.range (2 + 1) = [0, 1, 2] := by decide
+  simp [traceOf, indices, h₀, h₁, h₂, assertLeak, assertGuard]
+
+-- An error cell and an ordinary cell have different tags even if the ordinary value is false.
+example : (assertStore .errorSkip).map (fun s => s () 0) = none ∧
+    (assertStore (.ordinarySkip false)).map (fun s => s () 0) = some false := by decide
+
+-- The two runs start with no public inputs. Both end in the same error store, so they agree
+-- on every output set, including the empty public-output set of the counterexample.
+example (Xₒ : Set Unit) :
+    ¬ ConstantTimeSecure assertLts assertInitial assertFinal assertStore assertLeak ∅ Xₒ () := by
+  intro secure
+  obtain ⟨r, r₀, r₁, r₂, hr⟩ := assert_run false
+  obtain ⟨s, s₀, s₁, s₂, hs⟩ := assert_run true
+  have htrace := ((constantTimeSecure_iff ..).1 secure).1 r s 2 2
+    (by rw [r₀]; exact ⟨false, rfl⟩) (by rw [s₀]; exact ⟨true, rfl⟩) hr hs
+    (Or.inl r₂) (Or.inl s₂) (by simp) (by rw [r₂, s₂]; intro _ _ _; rfl)
+  change traceOf assertLeak r 2 = traceOf assertLeak s 2 at htrace
+  rw [assert_trace r false r₀ r₁ r₂, assert_trace s true s₀ s₁ s₂] at htrace
+  exact (by decide : ([Sum.inl false] : List (Bool ⊕ Bool)) ≠ [Sum.inl true]) htrace
 
 private def loopState (h : Bool) : ℕ → Config
   | 0 => (.entry, false, h)
@@ -228,7 +296,7 @@ example : branches.observe (loopState false 0) = [] ∧ branches.observe (loopSt
     branches.observe (loopState true 1) = [Sum.inl true] := by
   simp [branches, loopState, guard]
 
-example : ¬ ConstantTimeSecure system entry final store branches publicVars secretVars .entry := by
+example : ¬ ConstantTimeSecure system entry final normalStore branches publicVars secretVars .entry := by
   intro secure
   have hobs := ((constantTimeSecure_iff ..).1 secure).2 (loopState false) (loopState true)
     rfl rfl (loop_run false) (loop_run true) (public_agrees _ _ _ _) 1
@@ -240,7 +308,7 @@ example : ¬ ConstantTimeSecure system entry final store branches publicVars sec
 private def padding : LTS ℕ Unit := ⟨fun c _ d => c < 2 ∧ c < d ∧ d ≤ 3⟩
 private def padEntry (_ : Unit) : Set ℕ := {0}
 private def padFinal : Set ℕ := {3}
-private def padStore (_ : ℕ) (_ : Unit) (_ : ℕ) : Unit := ()
+private def padStore (_ : ℕ) : Option (Unit → ℕ → Unit) := some (fun _ _ => ())
 
 private def padLeak : BranchObservingLeakage (fun _ : ℕ => none) Bool :=
   .ofExtras (fun _ => none) fun c => if c = 3 then [true] else if c = 2 then [false] else []
@@ -328,7 +396,8 @@ example : branches.observe (delayedPulse 0) = [] ∧ branches.observe (pulse 0) 
   simp [branches, delayedPulse, pulse, loopState, guard]
 
 -- Equal concatenated streams do not suffice: the two runs already differ in frame 0.
-example : ¬ ConstantTimeSecure system pulseEntry final store branches publicVars secretVars () := by
+example : ¬ ConstantTimeSecure system pulseEntry final normalStore branches publicVars secretVars
+    () := by
   intro secure
   have hobs := ((constantTimeSecure_iff ..).1 secure).2 delayedPulse pulse
     (Or.inr rfl) (Or.inl rfl) delayed_pulse_run pulse_run (public_agrees _ _ _ _) 0
