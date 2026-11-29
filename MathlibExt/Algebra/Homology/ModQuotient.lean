@@ -18,14 +18,12 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 
 /-!
-# Homology and quotient coefficients when the next object is zero
+# Homology and quotient coefficients for a zero outgoing differential
 
-Let K be a complex of abelian groups of any shape and ℓ∈ℕ. Applying Q_ℓ(A)=A/ℓA to each term
-gives a complex of ZMod(ℓ)-modules.
-
-If K at the next object after index i is zero, its outgoing differential is zero and homology at
-i is a cokernel of the incoming map. Since Q_ℓ preserves cokernels, H_i(Q_ℓK)≅Q_ℓ(H_iK). The
-scalar reduction includes ℓ=0.
+The quotient functor `Q_ℓ(A)=A/ℓA` acts termwise on complexes of any shape. If the actual
+outgoing differential at `i` is zero, homology is a cokernel and its preservation gives
+`H_i(Q_ℓ K) ≅ Q_ℓ(H_i K)`. This includes degree zero of nonnegative chain complexes,
+without requiring the degree-zero coefficient object to vanish. Modulus zero is allowed.
 -/
 
 @[expose] public section
@@ -42,22 +40,47 @@ universe u
 
 variable {I : Type*} {c : ComplexShape I}
 
-/-- Let ℓ∈ℕ, c be a complex shape on an arbitrary index type I, and K a c-shaped complex of abelian
-groups in universe u. If K_{c.next(i)} is a zero object, there is a ZMod(ℓ)-module isomorphism
-H_i(Q_ℓK)≅H_i(K)/ℓH_i(K). Here Q_ℓ is termwise quotient by ℓ-multiples, and the comparison
-follows from its cokernel preservation. -/
-noncomputable def modQuotientHomologyIsoOfNextIsZero
+/-- Quotient coefficients preserve homology at a zero outgoing differential.
+The scalar modulus is arbitrary, including zero; the complex shape and coefficient universe
+remain independent. No zero-object hypothesis is imposed on the outgoing target. -/
+noncomputable def modQuotientHomologyIsoOfOutgoingZero
     (ell : ℕ) (K : HomologicalComplex AddCommGrpCat.{u} c) (i : I)
-    (hnext : IsZero (K.X (c.next i))) :
-    (((AddCommGrpCat.modQuotientFunctor ell).mapHomologicalComplex c).obj K
-        ).homology i ≅
+    (hg : K.d i (c.next i) = 0) :
+    (((AddCommGrpCat.modQuotientFunctor ell).mapHomologicalComplex c).obj K).homology i ≅
       AddCommGrpCat.modQuotientObj (K.homology i) ell := by
   let Q := AddCommGrpCat.modQuotientFunctor ell
   let S := K.sc i
-  have hg : S.g = 0 := by
-    exact hnext.eq_of_tgt _ _
-  letI : Q.PreservesLeftHomologyOf S :=
-    Q.preservesLeftHomology_of_zero_g S hg
+  letI : Q.PreservesLeftHomologyOf S := Q.preservesLeftHomology_of_zero_g S hg
   exact S.mapHomologyIso Q
 
+/-- A zero outgoing target is one way to obtain the zero-differential comparison. -/
+noncomputable def modQuotientHomologyIsoOfNextIsZero
+    (ell : ℕ) (K : HomologicalComplex AddCommGrpCat.{u} c) (i : I)
+    (hnext : IsZero (K.X (c.next i))) :
+    (((AddCommGrpCat.modQuotientFunctor ell).mapHomologicalComplex c).obj K).homology i ≅
+      AddCommGrpCat.modQuotientObj (K.homology i) ell :=
+  modQuotientHomologyIsoOfOutgoingZero ell K i (hnext.eq_of_tgt _ _)
+
+/-- If the shape has no outgoing edge at this index, its differential vanishes by shape. -/
+noncomputable def modQuotientHomologyIsoOfNoOutgoing
+    (ell : ℕ) (K : HomologicalComplex AddCommGrpCat.{u} c) (i : I)
+    (hi : ¬ c.Rel i (c.next i)) :
+    (((AddCommGrpCat.modQuotientFunctor ell).mapHomologicalComplex c).obj K).homology i ≅
+      AddCommGrpCat.modQuotientObj (K.homology i) ell :=
+  modQuotientHomologyIsoOfOutgoingZero ell K i (K.shape _ _ hi)
+
 end HomologicalComplex
+
+namespace ChainComplex
+
+universe u
+
+/-- In degree zero, every nonnegative chain complex has the canonical quotient-homology
+comparison, even when its degree-zero coefficient object is nonzero. -/
+noncomputable def modQuotientHomologyZeroIso (ell : ℕ)
+    (K : ChainComplex AddCommGrpCat.{u} ℕ) :
+    (((AddCommGrpCat.modQuotientFunctor ell).mapHomologicalComplex (.down ℕ)).obj K).homology 0 ≅
+      AddCommGrpCat.modQuotientObj (K.homology 0) ell :=
+  HomologicalComplex.modQuotientHomologyIsoOfNoOutgoing ell K 0 (by decide)
+
+end ChainComplex

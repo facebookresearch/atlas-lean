@@ -13,7 +13,7 @@ Author: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Homology.HomologicalComplex
+public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.QuotSMulTop
@@ -26,9 +26,10 @@ R-linear map f:M→N induces the R_x-linear map [m]↦[f(m)], whose restriction 
 R-linear quotient map. Quotient reduction preserves surjections and exact pairs M→N→P when the
 second map is surjective.
 
-For a chain complex C indexed by an additive right-cancellative semigroup with a distinguished
-1, reduce each term to Q_x(C_i) and each differential to its quotient map. The carrier and index
-universes are retained; the shape is j+1=i and consecutive differentials still compose to zero.
+The quotient maps form an additive functor ModuleCat(R) → ModuleCat(R/(x)). Mathlib lifts
+this functor to homological complexes of every shape, retaining each term quotient and induced
+differential. The chain entry points are specializations to the shape j+1=i; the ring, carrier
+and index universes remain independent.
 -/
 
 @[expose] public section
@@ -125,6 +126,39 @@ theorem mapLinear_comp
   obtain ⟨m, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   rfl
 
+/-- For a commutative ring R and x∈R, reduction M↦M/xM is a functor from R-modules to
+R/(x)-modules. Its carrier universe is independent of the ring universe. -/
+def moduleFunctor (x : R) :
+    ModuleCat.{v} R ⥤ ModuleCat.{v} (R ⧸ Ideal.span {x}) where
+  obj M := ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)
+  map f := ModuleCat.ofHom (mapLinear x f.hom)
+  map_id M := by
+    apply ModuleCat.hom_ext
+    exact mapLinear_id x
+  map_comp f g := by
+    apply ModuleCat.hom_ext
+    exact mapLinear_comp x g.hom f.hom
+
+/-- The quotient functor retains the literal module quotient as its object. -/
+@[simp]
+theorem moduleFunctor_obj (x : R) (M : ModuleCat.{v} R) :
+    (moduleFunctor x).obj M = ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M) := rfl
+
+/-- The quotient functor acts by the canonical scalar-extended quotient map. -/
+@[simp]
+theorem moduleFunctor_map (x : R) {M N : ModuleCat.{v} R} (f : M ⟶ N) :
+    (moduleFunctor x).map f = ModuleCat.ofHom (mapLinear x f.hom) := rfl
+
+/-- Reduction modulo x is additive. In particular it preserves zero morphisms, so the native
+mapHomologicalComplex functor applies to every complex shape without further assumptions. -/
+instance moduleFunctor_additive (x : R) : (moduleFunctor.{u, v} x).Additive where
+  map_add {X Y f g} := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro q
+    obtain ⟨m, rfl⟩ := Submodule.Quotient.mk_surjective _ q
+    rfl
+
 end QuotSMulTop
 
 namespace ChainComplex
@@ -136,18 +170,8 @@ variable {ι : Type w} [AddRightCancelSemigroup ι] [One ι]
 additive right-cancellative semigroup in w with a distinguished 1. For x∈R, the reduced complex
 has term C_i/xC_i and differential [m]↦[d_C(i,j)(m)] over R/(x). Its shape remains j+1=i. -/
 def quotSMulTop (C : ChainComplex (ModuleCat.{v} R) ι) (x : R) :
-    ChainComplex (ModuleCat.{v} (R ⧸ Ideal.span {x})) ι where
-  X i := ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x (C.X i))
-  d i j := ModuleCat.ofHom (QuotSMulTop.mapLinear x (C.d i j).hom)
-  shape i j hij := by
-    apply ModuleCat.hom_ext
-    simp [C.shape i j hij]
-  d_comp_d' i j k hij hjk := by
-    apply ModuleCat.hom_ext
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_zero]
-    have hzero := congrArg ModuleCat.Hom.hom (C.d_comp_d i j k)
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_zero] at hzero
-    rw [← QuotSMulTop.mapLinear_comp, hzero, QuotSMulTop.mapLinear_zero]
+    ChainComplex (ModuleCat.{v} (R ⧸ Ideal.span {x})) ι :=
+  ((QuotSMulTop.moduleFunctor.{u, v} x).mapHomologicalComplex (ComplexShape.down ι)).obj C
 
 /-- Let R be a commutative ring in u, C a chain complex with carrier universe v and an additive
 right-cancellative index semigroup I in w with a distinguished 1, x∈R, and i∈I. The i-th term of
