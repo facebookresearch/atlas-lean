@@ -475,9 +475,9 @@ theorem tendstoInDistribution_kmSurvival (pT pC : PMF (Fin k)) (hind : iIndepFun
 /-- **Asymptotic distribution of the Kaplan–Meier estimator at a grid time**, with a constructed
 Gaussian limit. Let the subjects `Zᵢ = (Tᵢ, Cᵢ)` be independent with the independent censoring
 law `indepLaw pT pC`, and let `P(min T C ≥ m) ≠ 0`. Then there is a continuous linear map `A` on
-`CellSpace k` (the one of `exists_tendstoInDistribution_cellProportions`) such that, for `W`
-standard Gaussian on `CellSpace k`, `A W` is Gaussian and each `⟪A W, t⟫` has law
-`N(0, Var⟪cellVec Z, t⟫)`, the variance taken under the subject law `indepLaw pT pC`. So `A W` is
+`CellSpace k` such that, for `W` standard Gaussian on `CellSpace k`, `A W` is Gaussian and each
+`⟪A W, t⟫` has law `N(0, Var⟪cellVec Z, t⟫)`, the variance taken under the subject law
+`indepLaw pT pC`. So `A W` is
 a limit in distribution of `√n (p̂ₙ - p)` (`tendstoInDistribution_cellProportions`), where `p̂ₙ`
 are the empirical cell proportions of the first `n` subjects and `p` the cell probabilities. And
 `√n (Ŝₙ(m) - P(T > m)) →ᵈ L (A W)`, where `Ŝₙ` is the Kaplan–Meier estimate of the first `n`
