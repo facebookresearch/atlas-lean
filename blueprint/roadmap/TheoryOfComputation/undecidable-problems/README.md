@@ -16,3 +16,9 @@ Specific undecidable problems and the reductions proving them undecidable: the P
 - [Church's theorem](church-s-theorem/README.md)
 - [Diophantine problems in noncommutative rings](diophantine-problems-in-noncommutative-rings/README.md)
 - [Positivity of matrix moments](positivity-of-matrix-moments/README.md)
+- [Words, morphisms and patterns](words-morphisms-and-patterns/README.md)
+
+- [Validity of first-order sentences is undecidable](validity-of-first-order-sentences-is-undecidable.md)
+- [Counter systems and vector addition systems](counter-and-vector-addition-systems/README.md)
+- [Extended finite automata](extended-finite-automata/README.md)
+- [Automata over data and structures](automata-over-data-and-structures/README.md)
