@@ -262,15 +262,10 @@ private theorem complexDual_eq_of_restrictions_eq
     _ = Γ f := by rw [real_imaginary_decomposition]
 
 omit [TopologicalSpace X] [R1Space X] [BorelSpace X] [CompactSpace X] [T2Space X] in
-private theorem signedVariationFinite (s : SignedMeasure X) : IsFiniteMeasure s.variation := by
-  rw [← SignedMeasure.totalVariation_eq_variation]
-  infer_instance
-
-omit [TopologicalSpace X] [R1Space X] [BorelSpace X] [CompactSpace X] [T2Space X] in
 private theorem boundedMeasurable_integrable_signed
     (s : SignedMeasure X) (phi : BoundedMeasurableFunction X) :
     s.Integrable fun x ↦ phi x := by
-  let : IsFiniteMeasure s.variation := signedVariationFinite s
+  let : IsFiniteMeasure s.variation := SignedMeasure.isFiniteMeasure_variation s
   apply Integrable.of_bound phi.measurable.aestronglyMeasurable ‖phi‖
   exact Filter.Eventually.of_forall fun x ↦ phi.norm_apply_le_norm x
 
@@ -309,7 +304,7 @@ omit [TopologicalSpace X] [R1Space X] [BorelSpace X] [CompactSpace X] [T2Space X
 private theorem norm_signedComplexIntegral_le
     (s : SignedMeasure X) (phi : BoundedMeasurableFunction X) :
     ‖signedComplexIntegral s phi‖ ≤ ‖phi‖ * s.totalVariation.real univ := by
-  let _ : IsFiniteMeasure s.variation := signedVariationFinite s
+  let _ : IsFiniteMeasure s.variation := SignedMeasure.isFiniteMeasure_variation s
   have h := VectorMeasure.norm_integral_le_of_norm_le_const
     (μ := s) (B := (ContinuousLinearMap.lsmul ℝ ℝ).flip)
     (f := fun x ↦ phi x)
@@ -337,7 +332,7 @@ private theorem signedComplexIntegral_indicatorConst
     (s : SignedMeasure X) (A : Set X) (hA : MeasurableSet A) (c : ℂ) :
     signedComplexIntegral s (BoundedMeasurableFunction.indicatorConst A hA c) =
       c * (s A : ℂ) := by
-  let _ : IsFiniteMeasure s.variation := signedVariationFinite s
+  let _ : IsFiniteMeasure s.variation := SignedMeasure.isFiniteMeasure_variation s
   simpa [signedComplexIntegral, BoundedMeasurableFunction.indicatorConst_apply,
     smul_eq_mul, mul_comm] using
       (VectorMeasure.integral_indicator_const
@@ -522,7 +517,7 @@ private theorem signedComplexIntegral_ofReal
   let hs : (s : SignedMeasure X).Integrable (fun x ↦ f x) := by
     change Integrable (fun x ↦ f x) (s : SignedMeasure X).variation
     let : IsFiniteMeasure (s : SignedMeasure X).variation :=
-      signedVariationFinite (s : SignedMeasure X)
+      SignedMeasure.isFiniteMeasure_variation (s : SignedMeasure X)
     apply Integrable.of_bound f.continuous.measurable.aestronglyMeasurable ‖f‖
     exact Filter.Eventually.of_forall fun x ↦ f.norm_coe_le_norm x
   rw [signedComplexIntegralCLM_apply, signedComplexIntegral,
