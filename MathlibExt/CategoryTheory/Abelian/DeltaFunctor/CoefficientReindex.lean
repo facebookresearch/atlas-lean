@@ -64,10 +64,21 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
     (e : precompose R hR T ≅ precompose F hF U) (q : ℕ) (X : W) :
     (Hom.app (precomposeComparisonIso L hL R F hR hF T U e).hom q).app X =
       (Hom.app e.hom q).app (L.obj X) := by
-  rw [precomposeComparisonIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom, Hom.comp_app, Hom.comp_app, precomposeCompIso_inv_app,
-    precomposeCompIso_hom_app, delta_precompose_map_app]
-  simp only [NatTrans.comp_app, Functor.associator_hom_app,
+  let a := precomposeCompIso L R hL hR T
+  let b := (precomposeFunctor L hL).mapIso e
+  let c := precomposeCompIso L F hL hF U
+  have hh₀ : (precomposeComparisonIso L hL R F hR hF T U e).hom =
+      a.inv ≫ b.hom ≫ c.hom :=
+    (Iso.trans_hom a.symm (b ≪≫ c)).trans
+      (congrArg (fun t => a.inv ≫ t) (Iso.trans_hom b c))
+  have hh : (precomposeComparisonIso L hL R F hR hF T U e).hom =
+      a.inv ≫ (precomposeFunctor L hL).map e.hom ≫ c.hom :=
+    hh₀.trans (congrArg (fun t => a.inv ≫ t ≫ c.hom)
+      (Functor.mapIso_hom (precomposeFunctor L hL) e))
+  have hx := congrArg (fun t => (Hom.app t q).app X) hh
+  refine hx.trans ?_
+  simp only [a, c, Hom.comp_app, precomposeCompIso_inv_app, precomposeCompIso_hom_app,
+    delta_precompose_map_app, NatTrans.comp_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Functor.whiskerLeft_app, Category.id_comp, Category.comp_id]
 
 /-- Under the preadditive and exact-source hypotheses of `precomposeComparisonIso`,
