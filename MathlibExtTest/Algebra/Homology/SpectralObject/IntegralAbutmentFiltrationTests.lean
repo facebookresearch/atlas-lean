@@ -90,7 +90,7 @@ private abbrev abutmentIso : Y.stableIntervalAbutment 0 ≅ Z :=
 
 private abbrev twice : Y ⟶ Y where
   hom n := 𝟙 (Y.H n) + 𝟙 (Y.H n)
-  comm n₀ n₁ h f g := by
+  comm n₀ n₁ h _ _ _ f g := by
     change Y.δ f g n₀ n₁ h ≫ (𝟙 _ + 𝟙 _) = (𝟙 _ + 𝟙 _) ≫ Y.δ f g n₀ n₁ h
     simp only [CategoryTheory.Preadditive.comp_add, CategoryTheory.Preadditive.add_comp,
       Category.comp_id, Category.id_comp]
