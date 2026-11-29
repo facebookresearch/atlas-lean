@@ -16,10 +16,11 @@ public import Mathlib.CategoryTheory.Adjunction.Evaluation
 /-!
 # Presentations of diagrams by evaluation adjoints
 
-Coordinate morphisms of a diagram assemble into a morphism to a product of right
-adjoints, or from a coproduct of left adjoints. The adjunction triangle identities
-recover each coordinate morphism. Coordinate monomorphisms and epimorphisms therefore
-give monomorphisms and epimorphisms of diagrams.
+Coordinate morphisms of a diagram assemble into a morphism to the product `∏ₖ Rₖ(A k)`
+of values of the evaluation right adjoints, or from the coproduct `∐ₖ Lₖ(A k)` of values
+of the evaluation left adjoints. The adjunction triangle identities recover each coordinate
+morphism. Coordinate monomorphisms and epimorphisms give monomorphisms and epimorphisms of
+diagrams, and the assembly maps are natural in commuting coordinate squares.
 -/
 
 @[expose] public section
@@ -52,7 +53,7 @@ def evaluationProductMap (F : I ⥤ C) (A : I → C) (e : ∀ k, F.obj k ⟶ A k
 right adjoints, let `F : I ⥤ C`, `A(k) ∈ C`, and `e(k) : F(k) → A(k)`. If
 `P = ∏_k R_k(A(k))` exists, the assembled map followed by the projection to
 `R_k(A(k))` equals the unit `F → R_k(F(k))` followed by `R_k(e(k))`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem evaluationProductMap_π (F : I ⥤ C) (A : I → C) (e : ∀ k, F.obj k ⟶ A k)
     [HasProduct (fun k => (evaluationRightAdjoint C k).obj (A k))] (k : I) :
     evaluationProductMap F A e ≫
@@ -65,7 +66,7 @@ theorem evaluationProductMap_π (F : I ⥤ C) (A : I → C) (e : ∀ k, F.obj k 
 `F : I ⥤ C` and `e(k) : F(k) → A(k)`. These products supply the evaluation right adjoints.
 Assume separately their outer product `P = ∏_k R_k(A(k))` exists. Evaluating the assembled
 map `F → P` at `k`, projecting to `R_k(A(k))(k)`, and applying the evaluation
-adjunction counit gives exactly `e(k)`. The categories' universes are independent. -/
+adjunction counit gives exactly `e(k)`. -/
 @[reassoc]
 theorem evaluationProductMap_recover (F : I ⥤ C) (A : I → C)
     (e : ∀ k, F.obj k ⟶ A k)
@@ -94,12 +95,11 @@ theorem evaluationProductMap_recover (F : I ⥤ C) (A : I → C)
 `e(k) : F(k) → A(k)` be monomorphisms for a diagram `F : I ⥤ C`. If the product
 of evaluation right-adjoint objects `∏_k R_k(A(k))` exists in the diagram category,
 the assembled morphism from `F` to that product is a monomorphism. -/
-theorem evaluationProductMap_mono (F : I ⥤ C) (A : I → C)
-    (e : ∀ k, F.obj k ⟶ A k) (he : ∀ k, Mono (e k))
+instance evaluationProductMap_mono (F : I ⥤ C) (A : I → C)
+    (e : ∀ k, F.obj k ⟶ A k) [∀ k, Mono (e k)]
     [HasProduct (fun k => (evaluationRightAdjoint C k).obj (A k))] :
     Mono (evaluationProductMap F A e) := by
-  let : ∀ k, Mono ((evaluationProductMap F A e).app k) := fun k => by
-    let : Mono (e k) := he k
+  letI : ∀ k, Mono ((evaluationProductMap F A e).app k) := fun k => by
     exact mono_of_mono_fac (evaluationProductMap_recover F A e k)
   exact NatTrans.mono_of_mono_app _
 
@@ -110,6 +110,7 @@ morphism `φ : F → G` and maps `a(k) : A(k) → B(k)`, assume
 `φ(k) ≫ e′(k) = e(k) ≫ a(k)` for every `k`. Assume separately that both outer
 products of right-adjoint objects exist;
 then `φ ≫ assemble(e′) = assemble(e) ≫ ∏_k R_k(a(k))`. -/
+@[reassoc]
 theorem evaluationProductMap_naturality {F G : I ⥤ C} {A B : I → C}
     (e : ∀ k, F.obj k ⟶ A k) (e' : ∀ k, G.obj k ⟶ B k)
     (φ : F ⟶ G) (a : ∀ k, A k ⟶ B k)
@@ -166,7 +167,7 @@ def evaluationCoproductMap (F : I ⥤ C) (A : I → C) (e : ∀ k, A k ⟶ F.obj
 left adjoints, let `F : I ⥤ C`, `A(k) ∈ C`, and `e(k) : A(k) → F(k)`. If
 `S = ∐_k L_k(A(k))` exists, its inclusion of `L_k(A(k))` followed by assembly
 equals `L_k(e(k))` followed by the evaluation adjunction counit `L_k(F(k)) → F`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem evaluationCoproductMap_ι (F : I ⥤ C) (A : I → C)
     (e : ∀ k, A k ⟶ F.obj k)
     [HasCoproduct (fun k => (evaluationLeftAdjoint C k).obj (A k))] (k : I) :
@@ -209,12 +210,11 @@ theorem evaluationCoproductMap_recover (F : I ⥤ C) (A : I → C)
 `e(k) : A(k) → F(k)` be epimorphisms for a diagram `F : I ⥤ C`. If the coproduct
 of evaluation left-adjoint objects `∐_k L_k(A(k))` exists in the diagram category,
 the assembled morphism from that coproduct to `F` is an epimorphism. -/
-theorem evaluationCoproductMap_epi (F : I ⥤ C) (A : I → C)
-    (e : ∀ k, A k ⟶ F.obj k) (he : ∀ k, Epi (e k))
+instance evaluationCoproductMap_epi (F : I ⥤ C) (A : I → C)
+    (e : ∀ k, A k ⟶ F.obj k) [∀ k, Epi (e k)]
     [HasCoproduct (fun k => (evaluationLeftAdjoint C k).obj (A k))] :
     Epi (evaluationCoproductMap F A e) := by
-  let : ∀ k, Epi ((evaluationCoproductMap F A e).app k) := fun k => by
-    let : Epi (e k) := he k
+  letI : ∀ k, Epi ((evaluationCoproductMap F A e).app k) := fun k => by
     exact epi_of_epi_fac (evaluationCoproductMap_recover F A e k)
   exact NatTrans.epi_of_epi_app _
 
@@ -225,6 +225,7 @@ morphism `φ : F → G` and maps `a(k) : A(k) → B(k)`, assume
 `a(k) ≫ e′(k) = e(k) ≫ φ(k)` for every `k`. Assume separately that both outer
 coproducts of left-adjoint objects exist;
 then `∐_k L_k(a(k)) ≫ assemble(e′) = assemble(e) ≫ φ`. -/
+@[reassoc]
 theorem evaluationCoproductMap_naturality {F G : I ⥤ C} {A B : I → C}
     (e : ∀ k, A k ⟶ F.obj k) (e' : ∀ k, B k ⟶ G.obj k)
     (φ : F ⟶ G) (a : ∀ k, A k ⟶ B k)
