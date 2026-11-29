@@ -26,14 +26,11 @@ private abbrev terminal (goal : Bool) : Problem Unit :=
 
 open BestFirst
 
-private abbrev terminalEnum (goal : Bool) (s : Unit) : FinEnum ((terminal goal).Action s) := by
-  dsimp only [terminal, Problem.action_mk]
-  exact FinEnum.empty
+private abbrev terminalEnum (goal : Bool) (s : Unit) : FinEnum ((terminal goal).Action s) :=
+  FinEnum.empty
 
 private theorem terminalEnum_toList (goal : Bool) (s : Unit) :
-    @FinEnum.toList _ (terminalEnum goal s) = [] := by
-  dsimp (config := { instances := true }) only [terminalEnum, terminal, Problem.action_mk, id]
-  rfl
+    @FinEnum.toList _ (terminalEnum goal s) = [] := rfl
 
 private noncomputable def terminalSearch (goal : Bool) (fuel : Nat) :=
   @bestFirst Unit Nat (terminal goal) _ (terminalEnum goal) _ (fun _ _ _ => 0) .tree fuel
@@ -46,14 +43,14 @@ example : terminalSearch true 0 = .exhausted := by
 example : terminalSearch true 1 = .success (.nil ()) 0 := by
   rw [terminalSearch, bestFirst_eq_run, Frontier.initial_tree, run_succ, Frontier.advance_eq,
     Frontier.select_eq]
-  dsimp only [terminal, Problem.initial_mk, Problem.goal_mk, Problem.goalDecidable_mk]
+  dsimp only [terminal]
   rfl
 
 -- The last allowed removal can establish failure instead of exhaustion.
 example : terminalSearch false 1 = .failure := by
   rw [terminalSearch, bestFirst_eq_run, Frontier.initial_tree, run_succ, Frontier.advance_eq,
     Frontier.select_eq]
-  dsimp only [terminal, Problem.initial_mk, Problem.goal_mk, Problem.goalDecidable_mk]
+  dsimp only [terminal]
   norm_num [Frontier.expand_eq, terminalEnum_toList, run_zero, List.min?, List.head?, List.drop]
 
 private inductive Vertex where
@@ -64,27 +61,13 @@ private inductive Vertex where
 private abbrev boolEnum : FinEnum Bool :=
   FinEnum.ofNodupList [false, true] (by intro b; cases b <;> decide) (by decide)
 
-private theorem boolEnum_toList : @FinEnum.toList Bool boolEnum = [false, true] := rfl
-
 private abbrev boolProblemEnum (start : Vertex) (step : Vertex → Bool → Vertex)
     (goal : Vertex → Prop) (decGoal : DecidablePred goal) (cost : Vertex → Bool → ℝ≥0) (v : Vertex) :
-    FinEnum ((Problem.mk start (fun _ => Bool) step goal decGoal cost).Action v) := by
-  dsimp only [Problem.action_mk]
-  exact boolEnum
-
-private def boolProblemList (start : Vertex) (step : Vertex → Bool → Vertex)
-    (goal : Vertex → Prop) (decGoal : DecidablePred goal) (cost : Vertex → Bool → ℝ≥0) (v : Vertex) :
-    List ((Problem.mk start (fun _ => Bool) step goal decGoal cost).Action v) := by
-  dsimp only [Problem.action_mk]
-  exact [false, true]
+    FinEnum ((Problem.mk start (fun _ => Bool) step goal decGoal cost).Action v) := boolEnum
 
 private theorem boolProblemEnum_toList (start : Vertex) (step : Vertex → Bool → Vertex)
     (goal : Vertex → Prop) (decGoal : DecidablePred goal) (cost : Vertex → Bool → ℝ≥0) (v : Vertex) :
-    @FinEnum.toList _ (boolProblemEnum start step goal decGoal cost v) =
-      boolProblemList start step goal decGoal cost v := by
-  dsimp (config := { instances := true }) only
-    [boolProblemEnum, boolProblemList, Problem.action_mk, id]
-  exact boolEnum_toList
+    @FinEnum.toList _ (boolProblemEnum start step goal decGoal cost v) = [false, true] := rfl
 
 -- `s` has arcs to `a` (cost 5) and `b` (cost 1), in that order. There are also arcs
 -- `b → a` and `a → g`, each of cost 1. The priority `a < b < g` closes `a` early.
@@ -103,29 +86,14 @@ private def diamondCost : Vertex → Bool → ℝ≥0
 private abbrev diamond : Problem Vertex :=
   Problem.mk .s (fun _ => Bool) diamondStep (· = .g) (fun _ => inferInstance) diamondCost
 
-private abbrev diamondEnum (v : Vertex) : FinEnum (diamond.Action v) := by
-  unfold diamond
-  exact boolProblemEnum .s diamondStep (· = .g) (fun _ => inferInstance) diamondCost v
-
-private def diamondAction (v : Vertex) (label : Bool) : diamond.Action v := by
-  dsimp only [diamond, Problem.action_mk]
-  exact label
+private abbrev diamondEnum (v : Vertex) : FinEnum (diamond.Action v) :=
+  boolProblemEnum .s diamondStep (· = .g) (fun _ => inferInstance) diamondCost v
 
 private def expensivePlan : diamond.Plan diamond.initial :=
-  let origin := diamond.initial
-  let a := diamondAction origin false
-  let t := diamond.step origin a
-  let b := diamondAction t false
-  .cons a (.cons b (.nil (diamond.step t b)))
+  .cons false (.cons false (.nil Vertex.g))
 
 private def cheapPlan : diamond.Plan diamond.initial :=
-  let origin := diamond.initial
-  let a := diamondAction origin true
-  let t := diamond.step origin a
-  let b := diamondAction t false
-  let u := diamond.step t b
-  let c := diamondAction u false
-  .cons a (.cons b (.cons c (.nil (diamond.step u c))))
+  .cons true (.cons false (.cons false (.nil Vertex.g)))
 
 private def aFirst : Vertex → Nat
   | .s | .a => 0
@@ -145,17 +113,11 @@ local macro "replay_diamond" : tactic => `(tactic|
   | rw [bestFirst_eq_run]
     norm_num [bestFirst_eq_run, Frontier.initial_tree, Frontier.initial_graph, run_zero, run_succ,
       Frontier.advance_eq, Frontier.select_eq, Frontier.expand_eq, Frontier.enqueue_tree,
-      Frontier.enqueue_graph, Node.state_mk, Node.cost_mk, aFirst, bFirst, diamondStep, diamondCost, expensivePlan, cheapPlan,
-      Problem.initial_mk, Problem.action_mk, Problem.step_mk, Problem.goal_mk,
-      Problem.goalDecidable_mk, Problem.stepCost_mk, boolProblemEnum_toList, boolProblemList,
-      id, List.foldl, List.find?, List.filter,
-      List.append, List.map, List.zipIdx, HAppend.hAppend, Append.append, -List.append_eq,
-      List.drop, List.head?, List.eraseIdx, List.min?, min_def, Prod.Lex.le_iff]
-    try
-      first
-      | rfl
-      | dsimp only [diamondAction, Problem.action_mk, id]
-        first | rfl | (constructor <;> rfl))
+      Frontier.enqueue_graph, Node.state_mk, Node.cost_mk, aFirst, bFirst, diamondStep,
+      diamondCost, expensivePlan, cheapPlan, boolProblemEnum_toList, id, List.foldl,
+      List.find?, List.filter, List.append, List.map, List.zipIdx, HAppend.hAppend, Append.append,
+      -List.append_eq, List.drop, List.head?, List.eraseIdx, List.min?, min_def, Prod.Lex.le_iff]
+    try rfl)
 
 -- With all scores tied, `s, a, b` are removed before `g`, even though `g` is generated at `a`.
 example : diamondSearch (fun _ => 0) .tree 3 = .exhausted := by
@@ -241,10 +203,9 @@ local macro "replay_tied_goals" : tactic => `(tactic|
     dsimp only
     norm_num [bestFirst_eq_run, Frontier.initial_tree, Frontier.initial_graph, run_zero, run_succ,
       Frontier.advance_eq, Frontier.select_eq, Frontier.expand_eq, Frontier.enqueue_tree,
-      Frontier.enqueue_graph, Node.state_mk, Node.cost_mk, tiedGoal_a, tiedGoal_g, not_tiedGoal_s, not_tiedGoal_b,
-      tiedGoalRank, tiedGoalStep, tiedGoalCost, Problem.initial_mk, Problem.action_mk,
-      Problem.step_mk, Problem.goal_mk, Problem.goalDecidable_mk, Problem.stepCost_mk,
-      boolProblemEnum_toList, boolProblemList, id, List.foldl, List.find?, List.filter,
+      Frontier.enqueue_graph, Node.state_mk, Node.cost_mk, tiedGoal_a, tiedGoal_g,
+      not_tiedGoal_s, not_tiedGoal_b, tiedGoalRank, tiedGoalStep, tiedGoalCost,
+      boolProblemEnum_toList, id, List.foldl, List.find?, List.filter,
       List.map, List.zipIdx, List.append, HAppend.hAppend,
       Append.append, -List.append_eq, List.drop, List.head?, List.eraseIdx, List.min?, min_def,
       Prod.Lex.le_iff]
