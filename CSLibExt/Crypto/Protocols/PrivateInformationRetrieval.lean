@@ -197,8 +197,8 @@ end StatisticalPrivacy
 
 end Scheme
 
-/-- **Fixed-length communication in bits.** Over a finite server type, sum the query and reply
-widths for all servers. An alphabet of cardinality `m` contributes `Nat.clog 2 m`, the least
+/-- **Fixed-length communication in bits.** Over a finite server type with finite query and
+answer alphabets, sum the query and reply widths for all servers. An alphabet of cardinality `m` contributes `Nat.clog 2 m`, the least
 width `b` such that `m ≤ 2^b`. This is the ceiling of the binary logarithm for `m > 0`; both
 singleton and empty alphabets have width zero. With no servers the sum is zero. -/
 def communicationBits (S : Type*) [Fintype S] (Q A : S → Type*)
@@ -212,8 +212,8 @@ theorem communicationBits_eq_sum (S : Type*) [Fintype S] (Q A : S → Type*)
     communicationBits S Q A =
       ∑ s, (Nat.clog 2 (Fintype.card (Q s)) + Nat.clog 2 (Fintype.card (A s))) := rfl
 
-/-- **Common-alphabet communication.** If every server uses the same finite query alphabet `Q₀`
-and the same finite answer alphabet `A₀`, the indexed bit cost is the number of servers times
+/-- **Common-alphabet communication.** For finitely many servers that all use the same finite
+query alphabet `Q₀` and the same finite answer alphabet `A₀`, the indexed bit cost is the number of servers times
 one server's query and answer widths. -/
 theorem communicationBits_const (S Q₀ A₀ : Type*) [Fintype S] [Fintype Q₀] [Fintype A₀] :
     communicationBits S (fun _ => Q₀) (fun _ => A₀) =
