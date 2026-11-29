@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.NumberTheory.RamificationInertia.MaximalUnramified
 public import Mathlib.FieldTheory.Galois.Basic
-public import Mathlib.FieldTheory.Normal.Closure
 
 /-!
 # The maximal unramified subextension of a Galois extension is Galois
@@ -30,6 +29,9 @@ Galois over `K`.
 * `IntermediateField.normal_maximalUnramifiedSubextension`: normality over `K` for `L / K` normal.
 * `IntermediateField.isGalois_maximalUnramifiedSubextension`: `IsGalois` over `K` for `L / K`
   Galois.
+
+Both are registered as instances, so that type class inference finds them, as for Mathlib's
+`separableClosure.isGalois`; they stay theorems so that each keeps its page.
 
 ## References
 
@@ -61,5 +63,7 @@ theorem isGalois_maximalUnramifiedSubextension [IsGalois K L] :
   have := Algebra.isSeparable_tower_bot_of_isSeparable K (maximalUnramifiedSubextension A K L) L
   have := normal_maximalUnramifiedSubextension A K L
   IsGalois.mk
+
+attribute [instance] normal_maximalUnramifiedSubextension isGalois_maximalUnramifiedSubextension
 
 end IntermediateField
