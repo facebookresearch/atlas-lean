@@ -8,7 +8,7 @@ $$
 \big| \langle \psi_t, A \psi_t \rangle - \operatorname{tr}(\rho_{mc} A) \big| < \varepsilon \sqrt{\operatorname{tr}(\rho_{mc} A^2)} \quad \text{for every nonzero } A = \textstyle\sum_\nu a_\nu P_\nu,\ a_\nu \in \mathbb{R},
 $$
 
-fails has upper density at most $\delta'$ in $[0, \infty)$. The case $A = 0$ is excluded because both sides vanish there and the strict inequality could never hold; for $A \neq 0$, $\operatorname{tr}(\rho_{mc} A^2) = \sum_\nu a_\nu^2 d_\nu / D > 0$. Let $\varepsilon, \delta, \delta' > 0$.
+fails has upper density at most $\delta'$ in $[0, \infty)$. This is the interpretation here of “for $(1-\delta')$-most $t$” in Definition 1. Goldstein, Lebowitz, Tumulka and Zanghì state Eq. (73) for **every** real-linear combination $A$, including $A=0$. This page excludes $A=0$: both sides would vanish, giving the false strict inequality $0<0$. For $A \neq 0$, $\operatorname{tr}(\rho_{mc} A^2) = \sum_\nu a_\nu^2 d_\nu / D > 0$. Let $\varepsilon, \delta, \delta' > 0$.
 
 1. If for every $\nu$
 
@@ -44,4 +44,4 @@ This node is to be broken down. Part 1 is close to ready: for $A = \sum_\nu a_\n
 
 - J. von Neumann, "Beweis des Ergodensatzes und des H-Theorems in der neuen Mechanik", *Zeitschrift für Physik* 57 (1929), 30–70. [doi:10.1007/BF01339852](https://doi.org/10.1007/BF01339852)
 - J. von Neumann, "Proof of the ergodic theorem and the H-theorem in quantum mechanics", translated by R. Tumulka, *The European Physical Journal H* 35 (2010), 201–237; arXiv:1003.2133v2. [doi:10.1140/epjh/e2010-00008-5](https://doi.org/10.1140/epjh/e2010-00008-5)
-- S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, [Appendix A, Definition 1 and Theorem 1](https://arxiv.org/abs/1003.2129v2), especially Eqs. (75)–(76) on p. 27 for the two hypotheses. The strict inequality of Eq. (73) is used for nonzero $A$. [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)
+- S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, [Appendix A of arXiv:1003.2129v2](https://arxiv.org/abs/1003.2129v2): Definition 1, p. 26, prints Eq. (73) for every real-linear combination $A$, with no exception for zero; the definition above restricts it to nonzero $A$. Theorem 1, p. 27 of that version, gives the hypotheses in Eqs. (75)–(76). [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)
