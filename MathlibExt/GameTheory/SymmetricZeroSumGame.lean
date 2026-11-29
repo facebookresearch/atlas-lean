@@ -63,10 +63,10 @@ variable [LinearOrder K]
 linearly ordered field `K`, `P` defines a symmetric game if `Pᵀ = -P`. A solution of that game
 is a mixed strategy `z` whose nonnegative weights sum to `1` and for which `0 ≤ P *ᵥ z.weights`
 componentwise. A row player facing `z` pays the column player at least zero for each pure row.
-If `ι` is empty there are no mixed strategies. This is Adler's definition and equation (3),
-p. 166, extended from `ℝ` to ordered fields and from numbered to arbitrary finite actions. -/
-def IsSymmetricZeroSumSolution [IsStrictOrderedRing K] (P : Matrix ι ι K)
-    (z : StdSimplex K ι) : Prop :=
+If `ι` is empty there are no mixed strategies. The predicate itself requires only a field and a
+linear order on `K`, not compatibility between them. This is Adler's definition and equation (3),
+p. 166, extended from `ℝ` and from numbered to arbitrary finite actions. -/
+def IsSymmetricZeroSumSolution (P : Matrix ι ι K) (z : StdSimplex K ι) : Prop :=
   Pᵀ = -P ∧ 0 ≤ P *ᵥ z.weights
 
 variable [IsStrictOrderedRing K]
@@ -76,7 +76,7 @@ field with a finite common action type, a mixed strategy `z` solves `P` exactly 
 skew-symmetric and the payoff to the column player using `z` is nonnegative against every mixed
 row strategy. The forward direction averages the pure row payoffs; the converse tests pure rows
 to recover the componentwise condition in Adler's equation (3), p. 166. -/
-theorem is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg
+theorem isSymmetricZeroSumSolution_iff_forall_payoff_nonneg
     {P : Matrix ι ι K} {z : StdSimplex K ι} :
     IsSymmetricZeroSumSolution P z ↔ Pᵀ = -P ∧
       ∀ p : StdSimplex K ι, 0 ≤ p.weights ⬝ᵥ (P *ᵥ z.weights) := by
@@ -103,7 +103,7 @@ theorem IsSymmetricZeroSumSolution.isSaddlePointOn {P : Matrix ι ι K} {z : Std
     (hz : IsSymmetricZeroSumSolution P z) :
     IsSaddlePointOn Set.univ Set.univ
       (fun p q : StdSimplex K ι => p.weights ⬝ᵥ (P *ᵥ q.weights)) z z := by
-  obtain ⟨hP, hnonneg⟩ := is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mp hz
+  obtain ⟨hP, hnonneg⟩ := isSymmetricZeroSumSolution_iff_forall_payoff_nonneg.mp hz
   intro p _ q _
   have hnonpos : z.weights ⬝ᵥ (P *ᵥ q.weights) ≤ 0 := by
     rw [payoff_swap hP z.weights q.weights]
@@ -316,7 +316,7 @@ proves existence only; `IsSymmetricZeroSumSolution.isSaddlePointOn` and
 `symmetric_zero_sum_saddle_payoff_eq_zero` give the zero-payoff saddle as a consequence.
 This extends Ilan Adler's real statement (Theorem 1, p. 166) to arbitrary linearly ordered
 fields. The proof only uses finite linear inequalities and does not require suprema in `K`. -/
-theorem exists_symmetric_zero_sum_solution {J : Type*} [Fintype J] [Nonempty J]
+theorem exists_isSymmetricZeroSumSolution {J : Type*} [Fintype J] [Nonempty J]
     {P : Matrix J J K} (hP : Pᵀ = -P) : ∃ z : StdSimplex K J, IsSymmetricZeroSumSolution P z := by
   classical
   obtain ⟨x, hx, hPx, hsum⟩ := unnormalized_solution hP

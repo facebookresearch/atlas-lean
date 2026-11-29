@@ -45,7 +45,7 @@ example : ¬ IsSymmetricZeroSumSolution payoffMatrix first := by
 
 -- The second pure strategy solves the game: its two row payoffs are 1 and 0.
 private theorem second_solves : IsSymmetricZeroSumSolution payoffMatrix second := by
-  refine is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mpr ⟨payoffMatrix_skew, fun p => ?_⟩
+  refine isSymmetricZeroSumSolution_iff_forall_payoff_nonneg.mpr ⟨payoffMatrix_skew, fun p => ?_⟩
   simp [mulVec_second, dotProduct, Fin.sum_univ_two]
 
 -- Nonnegative payoffs alone do not make the identity matrix symmetric.
@@ -56,13 +56,13 @@ example :
   · rw [one_mulVec]
     exact first.weights_nonneg
   · intro h
-    have hskew := (is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mp h).1
+    have hskew := (isSymmetricZeroSumSolution_iff_forall_payoff_nonneg.mp h).1
     have h₀ := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℚ => A 0 0) hskew
     norm_num at h₀
 
 -- The all-zero game is solved by every strategy, including both pure strategies.
 example (z : StdSimplex ℚ (Fin 2)) : IsSymmetricZeroSumSolution 0 z := by
-  apply is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mpr
+  apply isSymmetricZeroSumSolution_iff_forall_payoff_nonneg.mpr
   simp
 
 -- The empty matrix has no mixed strategy, since the empty sum is not 1.
@@ -157,14 +157,14 @@ private theorem cyclicPayoff_mulVec_uniform : cyclicPayoff *ᵥ uniformThree.wei
 
 -- Independent witness, constructed by computing the payoffs rather than invoking existence.
 example : IsSymmetricZeroSumSolution cyclicPayoff uniformThree := by
-  apply is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg.mpr
+  apply isSymmetricZeroSumSolution_iff_forall_payoff_nonneg.mpr
   exact ⟨cyclicPayoff_skew, by simp [cyclicPayoff_mulVec_uniform]⟩
 
 -- Client: ordered-field existence gives the row and column guarantees over ℚ.
 example : ∃ z : StdSimplex ℚ (Fin 3),
     (∀ q : StdSimplex ℚ (Fin 3), z.weights ⬝ᵥ (cyclicPayoff *ᵥ q.weights) ≤ 0) ∧
     (∀ p : StdSimplex ℚ (Fin 3), 0 ≤ p.weights ⬝ᵥ (cyclicPayoff *ᵥ z.weights)) := by
-  obtain ⟨z, hz⟩ := exists_symmetric_zero_sum_solution cyclicPayoff_skew
+  obtain ⟨z, hz⟩ := exists_isSymmetricZeroSumSolution cyclicPayoff_skew
   have hs := hz.isSaddlePointOn
   have hz0 := symmetric_zero_sum_saddle_payoff_eq_zero cyclicPayoff_skew hs
   refine ⟨z, fun q => ?_, fun p => ?_⟩
@@ -172,8 +172,8 @@ example : ∃ z : StdSimplex ℚ (Fin 3),
   · simpa only [hz0] using hs p (Set.mem_univ p) z (Set.mem_univ z)
 
 #print axioms IsSymmetricZeroSumSolution
-#print axioms is_symmetric_zero_sum_solution_iff_forall_payoff_nonneg
+#print axioms isSymmetricZeroSumSolution_iff_forall_payoff_nonneg
 #print axioms IsSymmetricZeroSumSolution.isSaddlePointOn
 #print axioms symmetric_zero_sum_saddle_payoff_eq_zero
 #print axioms symmetric_zero_sum_real_value_eq_zero
-#print axioms exists_symmetric_zero_sum_solution
+#print axioms exists_isSymmetricZeroSumSolution
