@@ -15,7 +15,6 @@ These articles concern inference of evolutionary trees, networks and recorded ce
 - [Structured Markov genealogy processes](structured-markov-genealogy-processes/README.md)
 - [Tropical Fermat–Weber tree reconstruction](tropical-fermat-weber-tree-reconstruction/README.md)
 - [Tropical principal component analysis on tree space](tropical-principal-component-analysis-on-tree-space/README.md)
-- [Bayesian, partitioned and recombination-aware inference](bayesian-partitioned-and-recombination-aware-inference/README.md)
 
 ## Networks and recorded lineages
 
@@ -35,3 +34,4 @@ These articles concern inference of evolutionary trees, networks and recorded ce
 
 - [Monte Carlo phylogenetic bootstrap support](phylogenetic-bootstrap-support-definition-and-no.md)
 - [Phylogenetic network identifiability, recombination tests, and tree-space geometry](phylogenetic-network-identifiability-and-geometry/README.md)
+- [Constrained tree merging and skyline models](constrained-tree-merging-and-skyline-models/README.md)
