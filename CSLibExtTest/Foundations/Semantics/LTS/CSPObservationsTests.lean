@@ -124,7 +124,7 @@ private theorem divergence_at_two : prefixDivergence.Divergent 2 := by
 example : [a₀] ∈ (prefixDivergence.cspObservations 0).1.1 :=
   mem_csp_traces_iff.mpr ⟨⟨[false], .inl rfl⟩, 2, weak_prefix⟩
 
-example : [a₀] ∈ (prefixDivergence.cspObservations 0).2.1 :=
+private theorem divergence_prefix : [a₀] ∈ (prefixDivergence.cspObservations 0).2.1 :=
   mem_csp_divergences_iff.mpr ⟨[false], [], rfl, ⟨[], .inl rfl⟩, 2, weak_prefix, divergence_at_two⟩
 
 private theorem divergence_suffix : [a₀, a₁, tick] ∈ (prefixDivergence.cspObservations 0).2.1 :=
@@ -182,5 +182,33 @@ example : [a₀, a₁, tick] ∈ (prefixDivergence.cspObservations 0).2.2.1 :=
 example (X : Set (Option Bool)) :
     ([a₀, a₁, tick], X) ∈ (prefixDivergence.cspObservations 0).2.2.2 :=
   mem_csp_flooded_failures_iff.mpr (.inr divergence_suffix)
+
+/- After a₀ the only possible endpoint is `2`: the sole a₀ step goes there and any
+subsequent silent steps stay there. Its silent self-loop rules out a raw failure even with
+an empty refusal set, while the divergence adds that same pair to the flooded failures. -/
+example : ([a₀], (∅ : Set (Option Bool))) ∉ (prefixDivergence.cspObservations 0).1.2 := by
+  intro h
+  obtain ⟨_, q, hrun, hlast | ⟨hnoTau, _, _⟩ | ⟨htick, _⟩⟩ := mem_csp_failures_iff.mp h
+  · cases hlast
+  · have staysAtTwo {t : Fin 3} (ht : prefixDivergence.τSTr 2 t) : t = 2 := by
+      induction ht with
+      | refl => rfl
+      | tail _ hstep ih =>
+          rw [ih] at hstep
+          simpa [Tr.toRelation, HasTau.τ, prefixDivergence] using hstep
+    have hq : q = 2 := by
+      cases hrun with
+      | stepL hhead htail =>
+          cases hhead with
+          | tr _ ha₀ hpost =>
+              simp [prefixDivergence] at ha₀
+              rw [ha₀.2] at hpost
+              exact staysAtTwo (hpost.trans (sMTr_τSTr_iff.mpr htail))
+    subst q
+    exact hnoTau ⟨2, Or.inr (Or.inr ⟨rfl, rfl, rfl⟩)⟩
+  · simp [HasOutLabel, prefixDivergence] at htick
+
+example : ([a₀], (∅ : Set (Option Bool))) ∈ (prefixDivergence.cspObservations 0).2.2.2 :=
+  mem_csp_flooded_failures_iff.mpr (.inr divergence_prefix)
 
 end Cslib.LTS
