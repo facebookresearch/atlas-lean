@@ -23,10 +23,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable [HasInjectiveResolutions C] [HasExt.{v} C]
 variable {S : ShortComplex C} {hS : S.ShortExact}
 
-set_option backward.isDefEq.respectTransparency false in
 omit [HasInjectiveResolutions C] in
-/-- Let `C` be abelian with hom-set universe `v`, injective resolutions, and Ext in universe `v`.
-For short exact `S : X₁ → X₂ → X₃`, compatible injective horseshoe data `H`, and `Z : C`, the
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+For short exact `S : X₁ → X₂ → X₃`, supplied injective horseshoe data `H`, and `Z : C`, the
 boundary on `Hom(Z,H)` corresponds, under the resolution cohomology-to-Ext comparisons, to
 composition `Ext^q(Z,X₃) → Ext^(q+1)(Z,X₁)` with the extension class of `S`. -/
 theorem original_coyoneda_horseshoe_delta (Z : C)
@@ -156,10 +155,9 @@ def chosenCoyonedaExtIso (Z : C) {Y : C} (R : InjectiveResolution Y) (q : ℕ) :
   R.isoRightDerivedObj (preadditiveCoyoneda.obj (op Z)) q ≪≫
     (homologyDataExt Z R q).homologyIso
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C` be abelian with hom-set universe `v`, injective resolutions, and Ext in universe `v`.
 For short exact `S`, compatible injective horseshoe data `H`, and `Z : C`, its derived Coyoneda
-boundary commutes with the supplied- resolution Ext comparisons and postcomposition with the
+boundary commutes with the supplied resolution Ext comparisons and postcomposition with the
 Yoneda class of `S`. -/
 theorem chosenCoyonedaExtIso_delta (Z : C)
     (H : Functor.RightDerived.HorseshoeData S hS) (q : ℕ) :
@@ -184,16 +182,17 @@ namespace CategoryTheory.DerivedCoyoneda
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{v} C]
 variable [HasInjectiveResolutions C]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C` be abelian with hom-set universe `v`, injective resolutions, and Ext in universe `v`.
 The canonical functor comparison at `Y` is the comparison `R^qHom(Z,-)(Y) ≅ Ext^q(Z,Y)` computed
 from the chosen injective resolution of `Y`. -/
 theorem canonicalCoyonedaExtIso_app (Z Y : C) (q : ℕ) :
     (Abelian.rightDerivedCoyonedaIsoExtFunctorObj Z q).app Y =
       chosenCoyonedaExtIso Z (injectiveResolution Y) q := by
+  apply Iso.ext
+  apply AddCommGrpCat.hom_ext
+  ext x
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `C` be abelian with hom-set universe `v`, injective resolutions, and Ext in universe `v`.
 For short exact `S : X₁ → X₂ → X₃` and `Z : C`, the canonical derived Coyoneda-to-Ext
 comparisons take the connecting map from degree `q` at `X₃` to degree `q+1` at `X₁` to
@@ -207,8 +206,11 @@ theorem canonicalCoyonedaExtIso_connecting (Z : C) (q : ℕ)
   let H := Functor.RightDerived.HorseshoeData.ofEndpoints S hS
     (injectiveResolution S.X₁) (injectiveResolution S.X₃)
   have h := chosenCoyonedaExtIso_delta Z H q
-  rw [canonicalCoyonedaExtIso_app, canonicalCoyonedaExtIso_app]
-  change H.delta (preadditiveCoyoneda.obj (op Z)) q (q + 1) rfl ≫ _ = _
+  rw [canonicalCoyonedaExtIso_app, canonicalCoyonedaExtIso_app,
+    Functor.RightDerived.rightDerivedConnecting_eq_endpoints
+      (preadditiveCoyoneda.obj (op Z)) q S hS
+      (injectiveResolution S.X₁) (injectiveResolution S.X₃),
+    RightDerivedDelta.RDdelta_eq_ofEndpoints]
   exact h
 
 end CategoryTheory.DerivedCoyoneda
