@@ -36,10 +36,11 @@ def mapLinear (hM : Module.IsTorsionBySet R M I) (hN : Module.IsTorsionBySet R N
     M →ₗ[R ⧸ I] N := by
   letI := hM.module
   letI := hN.module
-  exact { f.toAddMonoidHom with
+  exact { toFun := fun x => f x
+    map_add' := fun x y => f.map_add x y
     map_smul' := fun q x => by
       obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q
-      simpa only [Module.IsTorsionBySet.mk_smul] using f.map_smul r x }
+      simpa only [RingHom.id_apply, Module.IsTorsionBySet.mk_smul] using f.map_smul r x }
 
 @[simp]
 theorem mapLinear_apply (hM : Module.IsTorsionBySet R M I)

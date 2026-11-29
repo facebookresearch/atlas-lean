@@ -209,9 +209,13 @@ The supplied integer action is retained; its tower laws follow from native integ
 uniqueness. On a pure tensor, the action is `a • (b • x)`. -/
 @[instance_reducible]
 def combinedModule : Module (R ⊗[ℤ] Rᵐᵒᵖ) M := by
-  letI : IsScalarTower ℤ R M := int_isScalarTower R M
-  letI : IsScalarTower ℤ Rᵐᵒᵖ M := int_isScalarTower Rᵐᵒᵖ M
-  exact TensorProduct.Algebra.module
+  exact @TensorProduct.Algebra.module ℤ R Rᵐᵒᵖ M
+    inferInstance (inferInstance : AddCommMonoid M) givenIntegerModule
+    inferInstance inferInstance (inferInstance : Module R M)
+    (inferInstance : Module Rᵐᵒᵖ M) inferInstance inferInstance
+    (@int_isScalarTower R _ M _ givenIntegerModule (inferInstance : Module R M))
+    (@int_isScalarTower Rᵐᵒᵖ _ M _ givenIntegerModule (inferInstance : Module Rᵐᵒᵖ M))
+    inferInstance
 
 /-- Restricting the combined action to its left endpoint recovers the given left action. -/
 theorem leftModule_ofTensor :
