@@ -24,17 +24,20 @@ import Mathlib.Tactic.Ring
 # Control reproduction number under protective behavior and alternative hosts
 
 In the static mosquito-host model, protection changes both exposure and the distribution of bites.
-The reproduction numbers are taken from the next-generation formulas, without deriving them from
-the differential equations.
+Each mosquito takes blood meals at a fixed rate, regardless of host availability. The control
+reproduction number is the spectral radius of the next-generation matrix. We use the paper's
+explicit formulas without deriving them from the differential equations.
 
 ## Conventions
 
-`p` is the fraction of humans using protection, and `q` is their remaining fraction of exposure.
-`l` and `ρ` are the alternative-host and mosquito populations divided by the human population,
-respectively. The rates `βHM` and `βMH` are the biting rate times the per-bite transmission
-probabilities, in the mosquito-to-human and human-to-mosquito directions. `γ` and `μ` are the
-human recovery and mosquito death rates. We take these four rates and `ρ` to be positive,
-so `R0 > 0`.
+`p` is the fraction of humans using protection. The probability `q` that protection fails weights
+bites on protected humans relative to bites on unprotected humans in the same population.
+`l = L / H` is the effective size `L` of the non-competent alternative-host population divided
+by the human population `H`. A bite on one of these alternative hosts is a dead end for
+transmission. `ρ` is the mosquito-to-human population ratio. The rates `βHM` and `βMH` are the
+biting rate times the per-bite transmission probabilities, in the mosquito-to-human and
+human-to-mosquito directions. `γ` and `μ` are the human recovery and mosquito death rates.
+We take these four rates and `ρ` to be positive, so `R0 > 0`.
 
 The model has `p, q ∈ [0, 1]` and `l ≥ 0`. The formulas are real functions, but no claim is made
 at `p = 1, q = 0, l = 0`, where there are no available hosts and the bite denominator vanishes
@@ -69,21 +72,28 @@ open Set
 
 namespace Domains.Biology.Epidemiology.ProtectiveBehaviorReproductionNumber
 
-/-- The human bite weight `1 - p * (1 - q)` at adoption `p` and remaining exposure `q`. -/
+/-- The human bite weight `1 - p * (1 - q)`, where `p` is the fraction of humans using
+protection and `q` is the probability that protection fails, both in `[0, 1]`. -/
 def biteWeight (p q : ℝ) : ℝ := 1 - p * (1 - q)
 
 /-- The basic reproduction number without protection, from the source's next-generation formula
-(13), with alternative-host ratio `l` and mosquito-to-human population ratio `ρ`. -/
+(13). The model has positive transmission, recovery and death rates, a positive mosquito-to-human
+population ratio `ρ`, and a nonnegative effective non-competent alternative-host ratio `l`. -/
 noncomputable def R0 (βHM βMH γ μ ρ l : ℝ) : ℝ :=
   1 / (1 + l) * Real.sqrt (βHM * βMH / (γ * μ) * ρ)
 
-/-- The control reproduction number at adoption `p` and remaining exposure `q`, given by the
-source's next-generation formula (12). -/
+/-- The control reproduction number at adoption fraction `p` and protection failure probability
+`q`, given by the source's next-generation formula (12). The model has `p, q ∈ [0, 1]` and a
+nonnegative effective non-competent alternative-host ratio `l`, with positive rates and mosquito
+ratio as in `R0`. This formula uses Lean's convention `x / 0 = 0`. It has no model meaning at
+`p = 1, q = 0, l = 0`, where the denominator vanishes because no hosts are available. -/
 noncomputable def Rc (βHM βMH γ μ ρ l p q : ℝ) : ℝ :=
   R0 βHM βMH γ μ ρ l * ((1 + l) / (biteWeight p q + l)) * Real.sqrt (1 - p * (1 - q ^ 2))
 
-/-- The threshold `F(p,q)` for the alternative-host ratio at adoption `p` and remaining
-exposure `q`, given by Proposition 2, formula (15). -/
+/-- The threshold `F(p,q)` for the effective non-competent alternative-host ratio, given by
+Proposition 2, formula (15). The criterion `Rc < R0` iff `l > F(p,q)` assumes `0 < p < 1`,
+`0 ≤ q < 1`, `l ≥ 0`, and positive transmission, recovery and death rates and mosquito-to-human
+population ratio. In particular, the criterion does not apply at zero adoption. -/
 noncomputable def alternativeHostThreshold (p q : ℝ) : ℝ :=
   (1 - p) * (1 - q) / (Real.sqrt (1 - p * (1 - q ^ 2)) + q)
 
@@ -320,6 +330,53 @@ private theorem threshold_lt_uniform_bound {p q : ℝ} (hp : p ∈ Ioo 0 1) (hq 
     (1 - p) * (1 - q) * (1 + q) = (1 - q) * ((1 - p) * (1 + q)) := by ring
     _ < (1 - q) * (exposure p q + q) := mul_lt_mul_of_pos_left hab (sub_pos.mpr hq.2)
 
+theorem Rc_lt_R0_iff (hβHM : 0 < βHM) (hβMH : 0 < βMH) (hγ : 0 < γ) (hμ : 0 < μ)
+    (hρ : 0 < ρ) {p q l : ℝ} (hp : p ∈ Ioo 0 1) (hq : q ∈ Ico 0 1) (hl : 0 ≤ l) :
+    Rc βHM βMH γ μ ρ l p q < R0 βHM βMH γ μ ρ l ↔ alternativeHostThreshold p q < l :=
+  rc_lt_iff hp hq hl (R0_pos hβHM hβMH hγ hμ hρ hl)
+
+theorem R0_le_Rc_no_alternative_hosts (hβHM : 0 < βHM) (hβMH : 0 < βMH) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hρ : 0 < ρ) {p q : ℝ} (hp : p ∈ Ico 0 1) (hq : q ∈ Ioc 0 1) :
+    R0 βHM βMH γ μ ρ 0 ≤ Rc βHM βMH γ μ ρ 0 p q :=
+  rc_zero_hosts_le hp hq.1.le (R0_pos hβHM hβMH hγ hμ hρ le_rfl)
+
+theorem Rc_eq_R0_full_adoption_no_alternative_hosts (hβHM : 0 < βHM) (hβMH : 0 < βMH)
+    (hγ : 0 < γ) (hμ : 0 < μ) (hρ : 0 < ρ) {q : ℝ} (hq : q ∈ Ioc 0 1) :
+    Rc βHM βMH γ μ ρ 0 1 q = R0 βHM βMH γ μ ρ 0 :=
+  full_adoption_eq hq.1 (R0_pos hβHM hβMH hγ hμ hρ le_rfl)
+
+theorem R0_lt_Rc_no_alternative_hosts (hβHM : 0 < βHM) (hβMH : 0 < βMH) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hρ : 0 < ρ) {p q : ℝ} (hp : p ∈ Ioo 0 1) (hq : q ∈ Ico 0 1) :
+    R0 βHM βMH γ μ ρ 0 < Rc βHM βMH γ μ ρ 0 p q :=
+  rc_zero_hosts_strict hp hq (R0_pos hβHM hβMH hγ hμ hρ le_rfl)
+
+theorem deriv_Rc_div_R0_neg_no_alternative_hosts (hβHM : 0 < βHM) (hβMH : 0 < βMH)
+    (hγ : 0 < γ) (hμ : 0 < μ) (hρ : 0 < ρ) {p q : ℝ}
+    (hp : p ∈ Ioo 0 1) (hq : q ∈ Ico 0 1) :
+    deriv (fun x => Rc βHM βMH γ μ ρ 0 p x / R0 βHM βMH γ μ ρ 0) q < 0 := by
+  simp only [rc_ratio_zero (R0_pos hβHM hβMH hγ hμ hρ le_rfl).ne']
+  exact deriv_ratio_neg hp hq
+
+theorem strictAntiOn_Rc_div_R0_no_alternative_hosts (hβHM : 0 < βHM) (hβMH : 0 < βMH)
+    (hγ : 0 < γ) (hμ : 0 < μ) (hρ : 0 < ρ) {p : ℝ} (hp : p ∈ Ioo 0 1) :
+    StrictAntiOn (fun q => Rc βHM βMH γ μ ρ 0 p q / R0 βHM βMH γ μ ρ 0) (Icc 0 1) :=
+  no_hosts_strictAnti hp (R0_pos hβHM hβMH hγ hμ hρ le_rfl)
+
+theorem Rc_minimum (hβHM : 0 < βHM) (hβMH : 0 < βMH) (hγ : 0 < γ) (hμ : 0 < μ)
+    (hρ : 0 < ρ) {p l : ℝ} (hp : p ∈ Ioc 0 1) (hl : 0 < l) :
+    let qMin := (1 - p) / (1 - p + l)
+    qMin ∈ Icc (0 : ℝ) 1 ∧ IsMinOn (Rc βHM βMH γ μ ρ l p) (Icc 0 1) qMin ∧
+      Rc βHM βMH γ μ ρ l p qMin < R0 βHM βMH γ μ ρ l :=
+  rc_min hp hl (R0_pos hβHM hβMH hγ hμ hρ hl.le)
+
+theorem Rc_lt_R0_of_uniform_bound (hβHM : 0 < βHM) (hβMH : 0 < βMH) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hρ : 0 < ρ) {p q l : ℝ} (hp : p ∈ Ioo 0 1) (hq : q ∈ Ico 0 1)
+    (hl : (1 - q) / (1 + q) ≤ l) : Rc βHM βMH γ μ ρ l p q < R0 βHM βMH γ μ ρ l := by
+  have hden : 0 ≤ 1 + q := by linarith [hq.1]
+  have hl₀ := (div_nonneg (sub_nonneg.mpr hq.2.le) hden).trans hl
+  exact (Rc_lt_R0_iff hβHM hβMH hγ hμ hρ hp hq hl₀).2
+    ((threshold_lt_uniform_bound hp hq).trans_le hl)
+
 /-- **Protective behavior and alternative hosts.** For positive rates and mosquito ratio:
 
 1. If `0 < p < 1`, `0 ≤ q < 1` and `l ≥ 0`, then `Rc < R0` iff
@@ -350,19 +407,13 @@ theorem control_reproduction_number (hβHM : 0 < βHM) (hβMH : 0 < βMH) (hγ :
         Rc βHM βMH γ μ ρ l p qMin < R0 βHM βMH γ μ ρ l) ∧
       (∀ {p q l : ℝ}, p ∈ Ioo 0 1 → q ∈ Ico 0 1 → (1 - q) / (1 + q) ≤ l →
         Rc βHM βMH γ μ ρ l p q < R0 βHM βMH γ μ ρ l)) := by
-  have hR {l : ℝ} (hl : 0 ≤ l) := R0_pos hβHM hβMH hγ hμ hρ hl
-  refine ⟨fun hp hq hl => rc_lt_iff hp hq hl (hR hl), ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · exact fun hp hq => rc_zero_hosts_le hp hq.1.le (hR le_rfl)
-  · exact fun hq => full_adoption_eq hq.1 (hR le_rfl)
-  · intro p q hp hq
-    refine ⟨rc_zero_hosts_strict hp hq (hR le_rfl), ?_⟩
-    simp only [rc_ratio_zero (hR le_rfl).ne']
-    exact deriv_ratio_neg hp hq
-  · exact fun hp => no_hosts_strictAnti hp (hR le_rfl)
-  · exact fun hp hl => rc_min hp hl (hR hl.le)
-  · intro p q l hp hq hl
-    have hden : 0 ≤ 1 + q := by linarith [hq.1]
-    have hl₀ := (div_nonneg (sub_nonneg.mpr hq.2.le) hden).trans hl
-    exact (rc_lt_iff hp hq hl₀ (hR hl₀)).2 ((threshold_lt_uniform_bound hp hq).trans_le hl)
+  exact ⟨fun hp hq hl => Rc_lt_R0_iff hβHM hβMH hγ hμ hρ hp hq hl,
+    ⟨fun hp hq => R0_le_Rc_no_alternative_hosts hβHM hβMH hγ hμ hρ hp hq,
+      fun hq => Rc_eq_R0_full_adoption_no_alternative_hosts hβHM hβMH hγ hμ hρ hq,
+      fun hp hq => ⟨R0_lt_Rc_no_alternative_hosts hβHM hβMH hγ hμ hρ hp hq,
+        deriv_Rc_div_R0_neg_no_alternative_hosts hβHM hβMH hγ hμ hρ hp hq⟩,
+      fun hp => strictAntiOn_Rc_div_R0_no_alternative_hosts hβHM hβMH hγ hμ hρ hp⟩,
+    ⟨fun hp hl => Rc_minimum hβHM hβMH hγ hμ hρ hp hl,
+      fun hp hq hl => Rc_lt_R0_of_uniform_bound hβHM hβMH hγ hμ hρ hp hq hl⟩⟩
 
 end Domains.Biology.Epidemiology.ProtectiveBehaviorReproductionNumber
