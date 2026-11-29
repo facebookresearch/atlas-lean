@@ -7,6 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+For the adapted portions of Mathlib/Analysis/CStarAlgebra/CStarMatrix.lean:
+norm_le_sum_entry_norm uses the entry-norm estimate in
+antilipschitzWith_toMatrixAux.
+
 Copyright (c) 2025 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis, @toskua
@@ -89,13 +93,13 @@ theorem norm_le_sum_entry_norm {A : Type*} [NonUnitalCStarAlgebra A]
   gcongr
   exact norm_apply_le_norm v j
 
-/-- For a finite index type J, a family of nonunital complex C-star algebras Bᵢ, and a matrix M
+/-- For an index type J, a family of nonunital complex C-star algebras Bᵢ, and a matrix M
 over lp B ∞, evaluation at i gives a C-star matrix over Bᵢ with entries Mₐᵦ(i). -/
 def lpCoordinate (M : CStarMatrix J J (lp B ∞)) (i : I) : CStarMatrix J J (B i) :=
   M.map (lp.evalStarAlgHom i)
 
 omit [Fintype J] in
-/-- For a finite C-star matrix over bounded families in nonunital complex C-star algebras Bᵢ,
+/-- For a C-star matrix over bounded families in nonunital complex C-star algebras Bᵢ,
 evaluating the coordinate matrix at row a and column b gives Mₐᵦ(i). -/
 @[simp]
 theorem lpCoordinate_apply (M : CStarMatrix J J (lp B ∞)) (i : I) (a b : J) :
