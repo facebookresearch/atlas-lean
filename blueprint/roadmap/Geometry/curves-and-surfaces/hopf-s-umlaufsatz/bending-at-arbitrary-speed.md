@@ -21,7 +21,17 @@ Let $c$ be a regular $C^2$ arc on a real interval in the oriented Euclidean plan
 
 A rigid motion $x\mapsto Ax+p$ multiplies each signed rate by $\det A$: lengths are unchanged, while the oriented numerator changes sign under reflection. For instance, $c(t)=(\cos 2t,\sin 2t)$ has $c'(0)=(0,2)$ and $c''(0)=(-4,0)$. The determinant is $8$ and the speed is $2$: the tangent turns at rate $2$, but the signed curvature of this unit circle is $1$.
 
+## An interval test: a trochoid
+
+For $c_a(t)=(t+a\sin t,a\cos t)$, $0\le t\le2\pi$, the displacement is $(2\pi,0)$: this is an arc, not a closed boundary. Its velocity $(1+a\cos t,-a\sin t)$ traces a clockwise circle about $(1,0)$ for $a\ne0$. Compare the *net change* of its angle with the *total variation* of that angle, with no last-to-first jump.
+
+- If $0<|a|<1$, the origin lies outside the velocity circle. Rays from the origin tangent to the circle give the extreme angles $\pm\arcsin|a|$. The argument starts at zero, reaches one extreme, then the other, and returns to zero, monotone between them. The signed turn is zero and the absolute turn is $4\arcsin|a|$. Both are zero for $a=0$.
+- If $|a|>1$, the velocity circle encloses zero and the argument decreases throughout one circuit. The signed turn is $-2\pi$ and the absolute turn is $2\pi$.
+- For $a=-1$, the velocity vanishes only at the endpoints. In the open interval its direction is $(\sin(t/2),\cos(t/2))$, so the one-sided angle limits give signed and absolute turns $-\pi$ and $\pi$. For $a=1$, the velocity vanishes at $t=\pi$. On either side its angle decreases by $\pi/2$, but the limiting tangents at the join are opposite. The unsigned turn is $\pi/2+\pi+\pi/2=2\pi$; the signed turn is undefined, since the jump could be either half-turn.
+
 ## Sources
+
+- Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*, v7, §6C, Exercise 6.4, p. 57](https://arxiv.org/pdf/2012.11814v7#page=57), with the [velocity-circle analysis on p. 191](https://arxiv.org/pdf/2012.11814v7#page=191). The magnitude $|a|$ is needed for the absolute turn when $a$ is negative.
 
 - Frédéric Paulin, [*Introduction topologique à la géométrie*, M1 2025–26, §8.1.1, pp. 299–301](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=299). The squared-speed denominator on p. 301 gives the time rate; passing to arclength requires the additional division by speed above.
 - Anton Petrunin and Sergio Zamora Barrera, [*What is differential geometry? Curves and surfaces*, v7, §§6A–C, pp. 54–57](https://arxiv.org/pdf/2012.11814v7#page=54), for the oriented unit-speed frame and the tangent-angle increment.
