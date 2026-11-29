@@ -49,13 +49,13 @@ example : poll (senderStep (senderStep (State.committed true) .open) .abort) =
 
 -- The first reply controls whether to poll again. Only two committed replies return the coin.
 private def adaptivePoll (coin : Bool) : OracleComp Unit Status Bool :=
-  .liftBind () fun first =>
+  OracleComp.query () fun first =>
     match first with
-    | .committed => .liftBind () fun second =>
+    | .committed => OracleComp.query () fun second =>
         match second with
-        | .committed => .pure coin
-        | _ => .pure (!coin)
-    | _ => .pure false
+        | .committed => OracleComp.done coin
+        | _ => OracleComp.done (!coin)
+    | _ => OracleComp.done false
 
 -- Either committed bit gives two committed replies and returns the original fair coin.
 example (b : Bool) : pollView (uniformOfFintype Bool) adaptivePoll (.committed b) =
@@ -76,7 +76,8 @@ example : pollView (PMF.pure true) adaptivePoll (.opened true) =
     OracleComp.evalLog_pure, PMF.pure_map]
 
 -- With no queries, there is no transcript, even in the opened state.
-example : pollView (PMF.pure ()) (fun _ => .pure 7) (.opened false) = PMF.pure ((), 7, []) := by
+example : pollView (PMF.pure ()) (fun _ => OracleComp.done 7) (.opened false) =
+    PMF.pure ((), 7, []) := by
   simp only [pollView_eq_bind, PMF.pure_bind, OracleComp.evalLog_pure, PMF.pure_map]
 
 example : pollView (uniformOfFintype Bool) adaptivePoll (.committed false) =

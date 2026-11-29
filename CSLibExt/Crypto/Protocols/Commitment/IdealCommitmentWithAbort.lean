@@ -13,16 +13,17 @@ public import CSLibExt.Crypto.Framework.Oracle
 /-!
 # The ideal commitment-with-abort functionality
 
-A single bit commitment starts in `State.empty`. The sender alone can commit, open, or abort
-(`senderStep`). The first commit stores the bit, and an open releases that very bit. Opening before
-committing stops the session without a value, represented here by the aborted state. An explicit
-abort also stops an empty or committed session. Opening successfully or aborting makes the state
-terminal for sender commands.
+By convention a single bit commitment starts in `State.empty`. The sender commands (`senderStep`)
+are commit, open, and abort. The first commit stores the bit, and a successful open moves to the
+opened state with that same bit. Opening before committing stops the session without a value,
+represented here by the aborted state. An explicit abort also stops an empty or committed session.
+Opening successfully or aborting makes the state terminal for sender commands.
 
-The receiver can only poll (`poll`). A poll does not change state, and the reply carries a bit only
-in the opened state. `pollView` records the private coins, output, and query/reply transcript of an
-adaptive poll-only computation. `pollView_committed_eq` proves equality of the entire law for the
-two possible committed bits, for any common private coin law and receiver program.
+In `pollView`, the receiver has only a poll oracle. A `poll` does not change state, and its reply
+reveals the stored bit only in the opened state. The view records the private coins, output, and
+query/reply transcript of an adaptive poll-only computation. `pollView_committed_eq` proves equality
+of the entire law for the two possible committed bits, for any common private coin law and receiver
+program.
 
 ## References
 
@@ -38,16 +39,16 @@ namespace Cslib.Crypto.Protocols.Commitment.IdealCommitment
 
 open Cslib.Crypto.Framework
 
-/-- **Internal state of a bit commitment.** Initially empty, it stores the bit in the committed
-and opened phases. The aborted phase does not retain a bit. -/
+/-- **Internal state of a bit commitment.** The initial-state convention is `State.empty`.
+The committed and opened states carry the bit; the empty and aborted states carry no bit. -/
 inductive State where
   | empty
   | committed (bit : Bool)
   | opened (bit : Bool)
   | aborted
 
-/-- **Sender commands.** The sender can commit to a bit, request opening without supplying a bit,
-or abort. These commands are not available to the polling receiver. -/
+/-- **Sender commands.** A commit supplies a bit, an open requests a state transition without
+supplying a bit, and an abort requests termination. -/
 inductive SenderCommand where
   | commit (bit : Bool)
   | open
@@ -61,9 +62,10 @@ inductive Status where
   | opened (bit : Bool)
   | aborted
 
-/-- **Sender transitions of ideal commitment with abort.** Committing from empty stores the bit;
-subsequent commits do not replace it. Opening from committed releases the stored bit; opening from
-empty aborts. Aborting from either empty or committed discards any bit. Once opened or aborted,
+/-- **Sender transitions of ideal commitment with abort.** A commit of `b` moves `.empty` to
+`.committed b`; subsequent commits do not replace it. An open moves `.committed b` to `.opened b`
+without itself returning a reply; `poll` reports `b` in the opened state (`poll_eq`). Opening from
+`.empty` or aborting from `.empty` or `.committed b` moves to `.aborted`. Once opened or aborted,
 all sender commands leave the state unchanged. The commit and open rules follow Canetti and
 Fischlin, *Universally Composable Commitments*, §2.2, Figure 1, with an explicit aborted state. -/
 def senderStep (s : State) (cmd : SenderCommand) : State :=
@@ -82,8 +84,8 @@ theorem senderStep_empty (cmd : SenderCommand) :
       | .open | .abort => .aborted := by
   cases cmd <;> rfl
 
-/-- **Sender transitions from committed.** A second commit does not replace the bit, an open
-reveals the original bit, and an abort discards it. -/
+/-- **Sender transitions from committed.** A commit leaves `.committed b` unchanged, an open
+moves to `.opened b`, and an abort moves to `.aborted`. -/
 theorem senderStep_committed (b : Bool) (cmd : SenderCommand) :
     senderStep (.committed b) cmd = match cmd with
       | .commit _ => .committed b
@@ -121,10 +123,11 @@ theorem poll_eq (s : State) :
   cases s <;> rfl
 
 /-- **Law of a poll-only receiver's view.** Sample the private coins from `coins` and run
-`receiver` on that sample, with the reply to every poll taken from `poll s`. This is valid at
-an unchanged state `s`, since the receiver has no sender commands and polls preserve state.
-The view consists of the coins, the program's output and the ordered poll/reply transcript.
-There is no uniformity or query-budget assumption. -/
+`receiver` on that sample. Its only oracle query is the unit command for a poll, answered
+with the status from `poll s`; the program has no oracle command for a sender transition.
+Because polling preserves state, all replies use the same `s`. The view consists of the coins,
+the program's output and the ordered poll/reply transcript. There is no uniformity or
+query-budget assumption. -/
 noncomputable def pollView {R α : Type*} (coins : PMF R) (receiver : R → OracleComp Unit Status α)
     (s : State) : PMF (R × α × List (Unit × Status)) :=
   let reply : Unit → Status := fun _ => (poll s).1
