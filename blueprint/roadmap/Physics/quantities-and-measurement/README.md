@@ -4,3 +4,4 @@ Physical quantities and their dimensions in the International System of Quantiti
 
 - [Propagation of measurement uncertainty](propagation-of-measurement-uncertainty/README.md)
 - [Quantity calculus and dimensionless groups](quantity-calculus-and-dimensionless-groups/README.md)
+- [Stellar observables](stellar-observables/README.md)
