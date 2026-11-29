@@ -10,7 +10,6 @@ fibre $A_s$ exactly when $n$ is invertible in $k(s)$ or $A_s$ has dimension $0$;
 passes from the fibres to $S$.
 
 - [Flatness and étaleness criteria for homomorphisms of group schemes](flatness-and-etaleness-criteria-for-group-schemes.md)
-- [Local criterion for flatness](local-criterion-for-flatness.md)
 - [Fibrewise criterion of flatness for Noetherian local rings](fibrewise-criterion-of-flatness-noetherian-case.md)
 - [Fibrewise criterion of flatness for local rings, finite presentation case](fibrewise-criterion-of-flatness-finite-presentation-case.md)
 - [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md)
