@@ -23,28 +23,31 @@ private abbrev N : Formula Bool := .neg .bot
 local notation "𝒯" => propositionalTableau Bool
 
 -- Truth and falsum do not depend on the valuation; the mixed connectives do.
-example : (.neg (.imp (.and .top Q) (.or .bot P)) : Formula Bool).evalBool id = true := by
-  simp [Formula.evalBool_eq]
+example : (.neg (.imp (.and .top Q) (.or .bot P)) : Formula Bool).evalBool id = true := by simp
 
-example : (.neg (.imp (.and .top Q) (.or .bot P)) : Formula Bool).evalBool (! ·) = false := by
-  simp [Formula.evalBool_eq]
+example : (.neg (.imp (.and .top Q) (.or .bot P)) : Formula Bool).evalBool (! ·) = false := by simp
+
+-- Constructor simp lemmas stop at the symbolic subformulas instead of turning them into matches.
+example (v : Bool → Bool) (F G : Formula Bool) :
+    ((Formula.top.and F).imp (Formula.bot.or G.neg)).evalBool v =
+      (!F.evalBool v || !G.evalBool v) := by simp
 
 example : (𝒯).rule (.neg (.neg P)) = some (.unary P) ∧
     (𝒯).rule (.neg .top) = some (.unary .bot) ∧ (𝒯).rule N = some (.unary .top) := by
-  simp [rule_some_iff]
+  simp [propositionalTableau_rule_eq_some_iff]
 
 example : (𝒯).rule (.and P Q) = some (.alpha P Q) ∧
     (𝒯).rule (.neg (.or P Q)) = some (.alpha (.neg P) (.neg Q)) ∧
     (𝒯).rule (.neg (.imp P Q)) = some (.alpha P (.neg Q)) := by
-  simp [rule_some_iff]
+  simp [propositionalTableau_rule_eq_some_iff]
 
 example : (𝒯).rule (.neg (.and P Q)) = some (.beta (.neg P) (.neg Q)) ∧
     (𝒯).rule (.or P Q) = some (.beta P Q) ∧ (𝒯).rule (.imp P .bot) = some (.beta (.neg P) .bot) := by
-  simp [rule_some_iff]
+  simp [propositionalTableau_rule_eq_some_iff]
 
 example : (𝒯).rule P = none ∧ (𝒯).rule (.neg P) = none ∧
     (𝒯).rule .top = none ∧ (𝒯).rule .bot = none := by
-  simp [rule_none_iff]
+  simp [propositionalTableau_rule_eq_none_iff]
 
 private abbrev prefixes (p : List Bool) : Set (List Bool) := {q | q <+: p}
 
@@ -92,7 +95,7 @@ private theorem alphaStep : (𝒯).Step beforeAlpha afterAlpha := by
   refine ⟨[false], A, .alpha P (.neg P), ?_, ?_, ?_, ?_⟩
   · simp [Tree.isLeaf_iff, Tree.isNode_iff]
   · exact (Tree.hasOn_iff _ _ _).2 ⟨[false], List.prefix_refl _, by simp⟩
-  · simp [rule_some_iff]
+  · simp [propositionalTableau_rule_eq_some_iff]
   · apply Tree.ext
     · ext q
       simp only [Tree.labels_graft, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
@@ -149,7 +152,8 @@ example : ¬ (𝒯).BranchMaximal unexpanded (prefixes [false, false]) := by
   intro h
   have hN := (Tree.hasOn_iff unexpanded (prefixes [false, false]) N).2
     ⟨[false], by decide, by simp⟩
-  obtain ⟨_, _, hrecord⟩ := (branchMaximal_iff _ _ _).1 h N (.unary .top) hN (by simp [rule_some_iff])
+  obtain ⟨_, _, hrecord⟩ := (branchMaximal_iff _ _ _).1 h N (.unary .top) hN
+    (by simp [propositionalTableau_rule_eq_some_iff])
   exact hrecord
 
 -- A beta rule acts at a leaf even when its premise is an ancestor, and adds siblings.
@@ -160,7 +164,7 @@ private abbrev afterBeta : Tree Bool :=
 
 example : (𝒯).Step beforeBeta afterBeta := by
   apply (step_iff _ _ _).2
-  refine ⟨[false, false], .or P Q, .beta P Q, ?_, ?_, by simp [rule_some_iff], ?_⟩
+  refine ⟨[false, false], .or P Q, .beta P Q, ?_, ?_, by simp [propositionalTableau_rule_eq_some_iff], ?_⟩
   · simp [Tree.isLeaf_iff, Tree.isNode_iff]
   · exact (Tree.hasOn_iff _ _ _).2 ⟨[false], by decide, by simp⟩
   · apply Tree.ext
@@ -177,9 +181,9 @@ private abbrev siblingSplit : Tree Bool :=
 example : (𝒯).Step beforeSiblingSplit siblingSplit ∧ siblingSplit.IsLeaf [false, false] ∧
     (𝒯).rule N = some (.unary .top) ∧
     ¬ (𝒯).Step siblingSplit (siblingSplit.graft [false, false] N (.unary .top)) := by
-  refine ⟨?_, by simp [Tree.isLeaf_iff, Tree.isNode_iff], by simp [rule_some_iff], ?_⟩
+  refine ⟨?_, by simp [Tree.isLeaf_iff, Tree.isNode_iff], by simp [propositionalTableau_rule_eq_some_iff], ?_⟩
   · apply (step_iff _ _ _).2
-    refine ⟨[false], .or P N, .beta P N, ?_, ?_, by simp [rule_some_iff], ?_⟩
+    refine ⟨[false], .or P N, .beta P N, ?_, ?_, by simp [propositionalTableau_rule_eq_some_iff], ?_⟩
     · simp [Tree.isLeaf_iff, Tree.isNode_iff]
     · exact (Tree.hasOn_iff _ _ _).2 ⟨[false], List.prefix_refl _, by simp⟩
     · apply Tree.ext
@@ -200,6 +204,18 @@ example : (𝒯).Step beforeSiblingSplit siblingSplit ∧ siblingSplit.IsLeaf [f
       subst q
       exact (by decide : ¬ [false, true] <+: [false, false]) hq
     · exact (by simp [Tree.isLeaf_iff, Tree.isNode_iff] : ¬ siblingSplit.IsLeaf [false]) hp
+
+-- Replaying the same beta graft would leave every label and record unchanged, but the
+-- recorded split site is no longer a leaf.
+example : ¬ (𝒯).Step siblingSplit siblingSplit := by
+  intro h
+  obtain ⟨p, F, r, hp, _, _, hg⟩ := (step_iff _ _ _).1 h
+  have hrecord : (p, F) ∈ siblingSplit.expansions := by
+    rw [hg, Tree.expansions_graft]
+    exact Set.mem_insert _ _
+  obtain ⟨rfl, _⟩ : p = [false] ∧ F = .or P N := by
+    simpa only [Set.mem_singleton_iff, Prod.mk.injEq] using hrecord
+  exact (by simp [Tree.isLeaf_iff, Tree.isNode_iff] : ¬ siblingSplit.IsLeaf [false]) hp
 
 -- Branchwise strictness allows the same premise to be used at incomparable sites.
 private abbrev splitRecords : Tree Bool :=
@@ -263,7 +279,7 @@ private theorem chainStart : (𝒯).IsTableau {N} (chainStage 0) := by
 
 private theorem chainStep (n : ℕ) : (𝒯).Step (chainStage n) (chainStage (n + 1)) := by
   apply (step_iff _ _ _).2
-  refine ⟨line (n + 1), N, .unary .top, ?_, ?_, by simp [rule_some_iff], ?_⟩
+  refine ⟨line (n + 1), N, .unary .top, ?_, ?_, by simp [propositionalTableau_rule_eq_some_iff], ?_⟩
   · rw [Tree.isLeaf_iff]
     have hchild (b : Bool) : ¬ (chainStage n).IsNode (line (n + 1) ++ [b]) := by
       intro h
