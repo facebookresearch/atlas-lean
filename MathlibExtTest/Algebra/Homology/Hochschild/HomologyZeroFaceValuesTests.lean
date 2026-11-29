@@ -75,7 +75,7 @@ private abbrev boundary : A ⊗[ℤ] A →ₗ[ℤ] A :=
     X e₀ e₁ right_formula left_formula
 
 private abbrev P : Submodule ℤ A :=
-  ModuleCat.Algebra.Hochschild.FaceValues.boundarySubmodule ℤ A A
+  ModuleCat.Algebra.Hochschild.commutatorSubmodule ℤ A A
 
 private abbrev comparison :
     (AlternatingFaceMapComplex.obj X).homology 0 ≅ U.obj (ModuleCat.of ℤ (A ⧸ P)) :=
@@ -99,12 +99,15 @@ private lemma comparison_class (m : A) :
 private def traceMap : A →ₗ[ℤ] ℤ := Matrix.traceLinearMap (Fin 2) ℤ ℤ
 
 private lemma trace_kills : P ≤ LinearMap.ker traceMap := by
+  change Submodule.span ℤ
+    (Set.range (fun p : A × A => p.1 • p.2 - MulOpposite.op p.1 • p.2)) ≤
+      LinearMap.ker traceMap
   apply Submodule.span_le.mpr
   rintro x ⟨⟨a, m⟩, rfl⟩
-  change traceMap (MulOpposite.op a • m - a • m) = 0
+  change traceMap (a • m - MulOpposite.op a • m) = 0
   rw [map_sub]
-  change Matrix.trace (m * a) - Matrix.trace (a * m) = 0
-  exact sub_eq_zero.mpr (Matrix.trace_mul_comm m a)
+  change Matrix.trace (a * m) - Matrix.trace (m * a) = 0
+  exact sub_eq_zero.mpr (Matrix.trace_mul_comm a m)
 
 private def quotientTrace : A ⧸ P →ₗ[ℤ] ℤ := P.liftQ traceMap trace_kills
 
