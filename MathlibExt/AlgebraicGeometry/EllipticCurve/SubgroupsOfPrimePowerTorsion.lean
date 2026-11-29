@@ -17,9 +17,9 @@ import MathlibExt.AlgebraicGeometry.EllipticCurve.FunctionFieldPullback
 # Subgroups of prime-power order on an elliptic curve
 
 Let `W` be an elliptic curve over a field `F`, let `K` be an algebraically closed field over `F`
-and let `ℓ` be a prime with `ℓ ≠ 0` in `K`. For every `m`, the group `W(K)` has exactly
-`σ₁(ℓ^m) = 1 + ℓ + ⋯ + ℓ^m` subgroups of order `ℓ^m`
-(`WeierstrassCurve.natCard_addSubgroup_eq_sigma_one`).
+and let `ℓ` be a prime with `ℓ ≠ 0` in `K`. For every `m`, the group `W(K)` has exactly `σ₁(ℓ^m)`
+subgroups of order `ℓ^m` (`WeierstrassCurve.natCard_addSubgroup_eq_sigma_one`); separately,
+`σ₁(ℓ^m) = 1 + ℓ + ⋯ + ℓ^m` (`ArithmeticFunction.sigma_one_apply_prime_pow`).
 
 ## Proof
 
@@ -224,7 +224,7 @@ private theorem natCard_addSubgroup_prime_pow_add_two {ℓ : ℕ} (hℓ : ℓ.Pr
 /-- **Subgroups of prime-power order.** Let `W` be an elliptic curve over a field `F`, `K` an
 algebraically closed field over `F` and `ℓ` a prime with `ℓ ≠ 0` in `K`. For every natural number
 `m`, the number of subgroups of order `ℓ^m` of the group `W(K)` of `K`-points of `W` is
-`σ₁(ℓ^m) = 1 + ℓ + ⋯ + ℓ^m` (`ArithmeticFunction.sigma 1`). -/
+`ArithmeticFunction.sigma 1 (ℓ ^ m)`. -/
 theorem natCard_addSubgroup_eq_sigma_one {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (m : ℕ) :
     Nat.card {H : AddSubgroup (Affine.baseChange W K).Point // Nat.card H = ℓ ^ m} =
       ArithmeticFunction.sigma 1 (ℓ ^ m) := by
