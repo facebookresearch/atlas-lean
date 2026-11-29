@@ -29,4 +29,4 @@ Under the sharing model, the effects $\beta_{Y,j}$ and $\beta_{M,j}$ are correla
 
 ## Sources
 
-- J. Morrison, N. Knoblauch, J. H. Marcus, M. Stephens, X. He, "Mendelian randomization accounting for correlated and uncorrelated pleiotropic effects using genome-wide summary statistics", Nature Genetics 52 (2020), 740–747, <https://doi.org/10.1038/s41588-020-0631-4> (PMC7343608). Methods, Section 4.1, Equations (2)–(7).
+- J. Morrison, N. Knoblauch, J. H. Marcus, M. Stephens, X. He, "Mendelian randomization accounting for correlated and uncorrelated pleiotropic effects using genome-wide summary statistics", Nature Genetics 52 (2020), 740–747, <https://doi.org/10.1038/s41588-020-0631-4> (PMC7343608). Results, Equation (2); Methods, "CAUSE model for GWAS summary statistics", Equations (3)–(5).
