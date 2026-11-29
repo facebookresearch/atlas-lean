@@ -15,7 +15,8 @@ import MathlibExt.Combinatorics.SimpleGraph.PerfectElimination
 namespace SimpleGraph
 
 -- Along 0, 1, 2 the path has at most one later neighbor at each position.
-example : (pathGraph 3).IsPerfectEliminationOrder (Equiv.refl _) := by
+example : (pathGraph 3).IsChordal := by
+  refine isChordal_iff_exists_perfectEliminationOrder.mpr ⟨3, Equiv.refl _, ?_⟩
   apply isPerfectEliminationOrder_iff.mpr
   decide
 
@@ -50,8 +51,12 @@ private theorem cycle_four_not_clique_neighbors (v : Fin 4) :
   exact hnot (h h₁ h₂ hne)
 
 -- Every listing of the four-cycle fails at its first vertex.
-example : ¬ ∃ e : Fin 4 ≃ Fin 4, (cycleGraph 4).IsPerfectEliminationOrder e := by
-  rintro ⟨e, h⟩
+example : ¬ (cycleGraph 4).IsChordal := by
+  intro h
+  obtain ⟨m, e, he⟩ := isChordal_iff_exists_perfectEliminationOrder.mp h
+  have hm : m = 4 := by
+    simpa only [Fintype.card_fin] using Fintype.card_congr e
+  subst m
   apply cycle_four_not_clique_neighbors (e 0)
   intro u hu v hv huv
   have huAdj : (cycleGraph 4).Adj (e 0) u := hu
@@ -61,13 +66,14 @@ example : ¬ ∃ e : Fin 4 ≃ Fin 4, (cycleGraph 4).IsPerfectEliminationOrder e
   have hvLater : 0 < e.symm v :=
     lt_of_le_of_ne (Fin.zero_le _) fun heq => hvAdj.ne (by simpa using congrArg e heq)
   have hne : e.symm u ≠ e.symm v := fun heq => huv (e.symm.injective heq)
-  have hadj := isPerfectEliminationOrder_iff.mp h huLater hvLater hne
+  have hadj := isPerfectEliminationOrder_iff.mp he huLater hvLater hne
     (by simpa using huAdj) (by simpa using hvAdj)
   simpa using hadj
 
 -- The empty graph is chordal: there are no positions to check in the empty listing.
-example : ∃ e : Fin 0 ≃ Fin 0, (⊥ : SimpleGraph (Fin 0)).IsPerfectEliminationOrder e := by
-  refine ⟨Equiv.refl _, isPerfectEliminationOrder_iff.mpr ?_⟩
+example : (⊥ : SimpleGraph (Fin 0)).IsChordal := by
+  refine isChordal_iff_exists_perfectEliminationOrder.mpr
+    ⟨0, Equiv.refl _, isPerfectEliminationOrder_iff.mpr ?_⟩
   intro i
   exact i.elim0
 

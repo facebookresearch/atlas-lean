@@ -15,9 +15,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 A vertex is simplicial when its neighbor set is a clique. A perfect elimination order of a
 finite simple graph lists every vertex exactly once, with each vertex simplicial in the graph
-induced by that vertex and the vertices after it. For a graph `G` on a fintype `V`, chordality
-in the perfect elimination sense is `∃ e : Fin (Fintype.card V) ≃ V, G.IsPerfectEliminationOrder e`.
-The graph on `Fin 0` admits the empty order.
+induced by that vertex and the vertices after it. A finite graph is chordal when it admits
+such an order (`SimpleGraph.IsChordal`). The graph on `Fin 0` admits the empty order.
 
 ## References
 
@@ -69,5 +68,28 @@ theorem isPerfectEliminationOrder_iff :
     have hneq : e.symm u ≠ e.symm v := fun heq => huv (Subtype.ext (e.symm.injective heq))
     have hadj := h huLater hvLater hneq (by simpa using huAdj) (by simpa using hvAdj)
     simpa using hadj
+
+/-- **Chordal graph.** A simple graph `G` on a finite vertex type `V` (with a `Fintype`
+instance) is chordal if some listing `e : Fin (Fintype.card V) ≃ V` is a perfect elimination
+order for `G`. This includes the empty graph, for which the listing is empty.
+
+Source: Sebastian Hack, Daniel Grund, and Gerhard Goos, *Register Allocation for Programs in
+SSA-Form*, §3, p. 251. -/
+def IsChordal (G : SimpleGraph V) [Fintype V] : Prop :=
+  ∃ e : Fin (Fintype.card V) ≃ V, G.IsPerfectEliminationOrder e
+
+/-- **Chordality via a finite listing.** A simple graph `G` on a fintype `V` is chordal if and
+only if for some natural number `m`, a listing `e : Fin m ≃ V` is a perfect elimination
+order for `G`. The equivalence forces `m = Fintype.card V`. -/
+theorem isChordal_iff_exists_perfectEliminationOrder [Fintype V] :
+    G.IsChordal ↔ ∃ (m : ℕ) (e : Fin m ≃ V), G.IsPerfectEliminationOrder e := by
+  constructor
+  · rintro ⟨e, he⟩
+    exact ⟨_, e, he⟩
+  · rintro ⟨m, e, he⟩
+    have hm : m = Fintype.card V := by
+      simpa only [Fintype.card_fin] using Fintype.card_congr e
+    subst m
+    exact ⟨e, he⟩
 
 end SimpleGraph
