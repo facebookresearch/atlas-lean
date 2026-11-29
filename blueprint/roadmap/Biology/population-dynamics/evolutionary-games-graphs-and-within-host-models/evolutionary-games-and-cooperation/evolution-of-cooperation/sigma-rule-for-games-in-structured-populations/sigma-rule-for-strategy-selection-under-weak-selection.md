@@ -21,5 +21,5 @@ Under weak selection the condition for $A$ to be favoured is linear in the payof
 
 ## Sources
 
-- M. A. Nowak, C. E. Tarnita, T. Antal, "Evolutionary dynamics in structured populations", Philosophical Transactions of the Royal Society B 365 (2010) 19–30, <https://doi.org/10.1098/rstb.2009, Section 2, Theorem and Eq. (5).0215> (PMC2842709).
-- C. E. Tarnita, H. Ohtsuki, T. Antal, F. Fu, M. A. Nowak, "Strategy selection in structured populations", Journal of Theoretical Biology 259 (2009, Section 2, Theorem and Eq. (5)) 570–581, <https://doi.org/10.1016/j.jtbi.2009.03.035>.
+- M. A. Nowak, C. E. Tarnita, T. Antal, "Evolutionary dynamics in structured populations", Philosophical Transactions of the Royal Society B 365 (2010) 19–30, <https://doi.org/10.1098/rstb.2009.0215>, §3, Eq. (3.1) (PMC2842709).
+- C. E. Tarnita, H. Ohtsuki, T. Antal, F. Fu, M. A. Nowak, "Strategy selection in structured populations", Journal of Theoretical Biology 259 (2009) 570–581, Section 2, Theorem and Eq. (5); Section 3.2, <https://doi.org/10.1016/j.jtbi.2009.03.035>.

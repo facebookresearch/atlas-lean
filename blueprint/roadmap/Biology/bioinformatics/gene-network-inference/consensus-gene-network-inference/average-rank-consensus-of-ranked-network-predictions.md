@@ -20,4 +20,4 @@ Averaging ranks pools independent evidence: an edge that several unrelated metho
 
 ## Sources
 
-- D. Marbach, J. C. Costello, R. Küffner, et al., "Wisdom of crowds for robust gene network inference", Nature Methods 9 (2012), Results ("Community networks outperform individual inference methods") and Methods ("Performance metrics"), <https://doi.org/10.1038/nmeth.2016> (PMC3512113).
+- D. Marbach, J. C. Costello, R. Küffner, et al., "Wisdom of crowds for robust gene network inference", Nature Methods 9 (2012), Results ("Community networks outperform individual inference methods") and Methods ("Performance metrics" and Supplementary Note 6 (6.1, 6.2)), <https://doi.org/10.1038/nmeth.2016> (PMC3512113).
