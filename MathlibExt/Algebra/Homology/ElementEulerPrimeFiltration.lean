@@ -53,7 +53,7 @@ structure ElementEulerPrimeFactor (r : R) where
 
 This prime p determines the factor module R/p. -/
   prime : PrimeSpectrum R
-/-- Finite multiplication data of a prime Euler factor.
+  /-- Finite multiplication data of a prime Euler factor.
 
 The multiplication kernel and cokernel of r on R/p have finite R-length. -/
   finiteLength : ElementEulerFiniteLength R (R ⧸ prime.asIdeal) r
@@ -188,7 +188,7 @@ Record finite multiplication data for M, a list of prime factors in its support,
 equalities expressing every localized length and χ_r(M) as the corresponding factor sums. -/
 structure ElementEulerPrimeDecomposition
     (M : Type v) [AddCommGroup M] [Module R M] (r : R) where
-/-- Finite multiplication lengths of the decomposed module.
+  /-- Finite multiplication lengths of the decomposed module.
 
 The module M has finite multiplication kernel and cokernel lengths for r. -/
   finiteLength : ElementEulerFiniteLength R M r
@@ -196,11 +196,11 @@ The module M has finite multiplication kernel and cokernel lengths for r. -/
 
 The list retains repeated prime factors, so occurrence counts encode multiplicities. -/
   factors : List (ElementEulerPrimeFactor R r)
-/-- The factor primes belong to the module support.
+  /-- The factor primes belong to the module support.
 
 Every prime appearing in the factor list lies in Supp_R(M). -/
   factor_mem_support : ∀ f ∈ factors, f.prime ∈ Module.support R M
-/-- The localized module length is the sum of factor lengths.
+  /-- The localized module length is the sum of factor lengths.
 
 For every prime q, ℓ_{R_q}(M_q) equals the sum of the localized lengths of all entries in the
 factor list. -/
@@ -208,7 +208,7 @@ factor list. -/
     Module.length (Localization.AtPrime q.asIdeal)
         (LocalizedModule q.asIdeal.primeCompl M) =
       (factors.map fun f => f.localLengthAt R q).sum
-/-- The one-element Euler invariant is the factor-value sum.
+  /-- The one-element Euler invariant is the factor-value sum.
 
 The integer χ_r(M) equals the sum of the Euler values of the factor list, with repetitions
 retained. -/
