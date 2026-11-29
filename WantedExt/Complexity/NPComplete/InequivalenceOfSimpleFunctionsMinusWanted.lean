@@ -50,7 +50,7 @@ trees `MinusExpr`, evaluated by `MinusExpr.eval`; `minus` is truncated subtracti
 no functions). The instance gives each expression as its prefix (Polish) token list
 `MinusExpr.tokens`, as in the parent: `(0, k)` is the variable `xₖ`, `(1, c)` is the constant
 `c`, and `(2, 0)` is `minus`, followed by the tokens of its two operands in order. Every token
-fixes its operator's arity, so a token list determines its tree.
+fixes its operator's arity, so a token list determines its tree (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
