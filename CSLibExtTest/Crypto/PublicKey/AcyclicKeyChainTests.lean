@@ -131,6 +131,27 @@ example : (![false, false, true], links) ∈ (publicAcyclicKeyChain toy secretCo
     · exact .cons (enc_supported false true true) (.cons (enc_supported false false false) .nil)
     · exact .cons (enc_supported true true false) (.cons (enc_supported true false true) .nil)
 
+private noncomputable def independentKeys : PKEScheme Bool Bool Bool ToyCipher :=
+  { toy with gen := Cslib.Probability.PMF.uniformOfFintype (Bool × Bool) }
+
+-- At depth zero each of the two public outcomes collects two distinct secret completions
+-- of mass 1/4. Checking both masses rules out changing the weights but keeping the support.
+example (pk : Bool) :
+    publicAcyclicKeyChain independentKeys secretCode 0 (![pk], Fin.elim0) = (2 : ℝ≥0∞)⁻¹ := by
+  have h (sks : Fin 1 → Bool) :
+      acyclicKeyChain independentKeys secretCode 0 (fun i => (![pk] i, sks i), Fin.elim0) =
+        (4 : ℝ≥0∞)⁻¹ := by
+    rw [show (Fin.elim0 : Fin 0 → List ToyCipher) = fun i => List.ofFn (Fin.elim0 i) from
+      Subsingleton.elim _ _, acyclicKeyChain_apply]
+    simp [independentKeys, Fintype.card_prod]
+  rw [publicAcyclicKeyChain_apply]
+  simp_rw [h]
+  rw [← (Equiv.funUnique (Fin 1) Bool).symm.tsum_eq (fun _ => (4 : ℝ≥0∞)⁻¹), tsum_fintype,
+    Fintype.sum_bool]
+  have hquarter : (2 : ℝ≥0∞)⁻¹ / 2 = 4⁻¹ := by
+    rw [div_eq_mul_inv, ← ENNReal.mul_inv] <;> norm_num
+  simpa only [hquarter] using ENNReal.add_halves ((2 : ℝ≥0∞)⁻¹)
+
 -- The first ciphertext of the last link is under its own public key instead of the next.
 example : ¬ ValidAcyclicKeyChain toy secretCode keys
     ![links 0, [(false, true, false), (true, false, true)]] := by

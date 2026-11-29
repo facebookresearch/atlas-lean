@@ -169,6 +169,32 @@ theorem acyclicKeyChain_apply (S : PKEScheme Bool PK SK C) (secretCode : Encodin
   intro i _
   rw [wordLaw, map_apply_injective _ List.ofFn_injective, finProduct_apply]
 
+/-- **Mass of a public acyclic chain.** The probability mass at the given public keys and links
+is the sum of the joint masses over all secret-key tuples completing those public keys, keeping
+the links fixed. The sum includes every completion, with zero mass for unsupported chains. -/
+theorem publicAcyclicKeyChain_apply (S : PKEScheme Bool PK SK C) (secretCode : Encoding SK Bool)
+    {L : ℕ} (pks : Fin (L + 1) → PK) (links : Fin L → List C) :
+    publicAcyclicKeyChain S secretCode L (pks, links) =
+      ∑' sks : Fin (L + 1) → SK,
+        acyclicKeyChain S secretCode L (fun i => (pks i, sks i), links) := by
+  classical
+  let project (x : (Fin (L + 1) → PK × SK) × (Fin L → List C)) := (fun i => (x.1 i).1, x.2)
+  let e : (Fin (L + 1) → SK) ≃ {x // project x = (pks, links)} :=
+    { toFun := fun sks => ⟨(fun i => (pks i, sks i), links), rfl⟩
+      invFun := fun x i => (x.val.1 i).2
+      left_inv := fun _ => rfl
+      right_inv := by
+        rintro ⟨⟨keys, cs⟩, h⟩
+        obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+        rfl }
+  let joint := acyclicKeyChain S secretCode L
+  change (joint.map project) (pks, links) = ∑' sks, joint (e sks).val
+  rw [PMF.map_apply, e.tsum_eq (fun x => joint x.val)]
+  refine (tsum_congr fun x => ?_).trans
+    (tsum_subtype {x | project x = (pks, links)} (fun x => joint x)).symm
+  simp only [Set.indicator_apply, Set.mem_ofPred_eq]
+  split_ifs <;> simp_all [eq_comm]
+
 /-- **Public support of the acyclic chain.** Public keys and links can be sampled exactly when
  some secret keys complete them to supported key pairs with valid links. -/
 theorem mem_support_publicAcyclicKeyChain_iff (S : PKEScheme Bool PK SK C)
