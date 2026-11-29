@@ -6,6 +6,8 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
+- [Length by projection](length-by-projection/README.md)
+- [Paths on the round unit sphere](round-sphere-paths/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
 - [Optimal paper Möbius band](optimal-paper-m-bius-band/README.md)
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)
