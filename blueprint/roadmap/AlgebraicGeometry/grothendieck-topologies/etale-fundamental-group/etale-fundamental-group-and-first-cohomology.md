@@ -24,6 +24,12 @@ left on each $F(Y)$.
 So the continuous homomorphisms $\pi_1(X, \bar x) \to M$ classify the Galois coverings of $X$ with
 group $M$, the form in which Milne uses 2 for abelian varieties and Jacobians.
 
+Milne's notes assume schemes locally noetherian (p. 4). For any connected scheme, 1 is Theorem
+58.6.2 of the Stacks Project, and SGA 1, XI, §5 deduces from that classification of finite étale
+coverings a bijection, functorial in the group, between the classes of principal bundles under a
+finite constant group and the continuous homomorphisms from $\pi_1$ up to conjugation (p. 231); so
+the same deduction gives 2 for every connected scheme.
+
 For 1, the finite étale coverings of $X$ with the fibre functor $F$ form a Galois category, and $F$ is
 an equivalence onto the finite sets with a continuous action of $\operatorname{Aut}(F)$
 ([Finite étale coverings of a connected scheme form a Galois category](finite-etale-coverings-form-a-galois-category.md)).
@@ -65,7 +71,7 @@ naturality in $M$.
 
 ## Sources
 
-- J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013), <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: §3, the definition of $\pi_1(X, \bar x)$ as $\varprojlim_i \operatorname{Aut}_X(X_i)$ and Theorem 3.1, p. 27; §11, its opening
+- J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013), <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: the standing assumption that schemes are locally noetherian, p. 4; §3, the definition of $\pi_1(X, \bar x)$ as $\varprojlim_i \operatorname{Aut}_X(X_i)$ and Theorem 3.1, p. 27; §11, its opening
   paragraph, p. 76, Proposition 11.1, p. 77, and Example 11.3, p. 78 (for a connected $X$, a
   canonical isomorphism
   $H^1(X_{\mathrm{et}}, G) \cong \operatorname{Hom}_{\mathrm{conts}}(\pi_1(X, \bar x), G)$, used here

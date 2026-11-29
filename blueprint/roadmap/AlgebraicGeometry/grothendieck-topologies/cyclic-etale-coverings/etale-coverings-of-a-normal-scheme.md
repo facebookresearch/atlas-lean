@@ -28,7 +28,11 @@ This node is still to be broken down. A good expansion states and links:
 - the passage from 1 to 2 through the classification of finite étale coverings by finite sets with a
   continuous action of $\pi_1$
   ([The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
-  its item 1).
+  its item 1); 2 is also stated directly in SGA 1, I: by Proposition 10.1 the connected components of
+  a scheme étale and separated over $V$ are integral, with function fields finite and separable over
+  $K$; by Corollaire 10.2 such a scheme is finite over $V$ exactly when it is the normalization of
+  $V$ in its ring of rational functions; and Corollaire 10.3, with the definition before it of a
+  finite $K$-algebra unramified over $V$, makes normalization inverse to the passage to that ring.
 
 ## Depends on
 
@@ -42,7 +46,9 @@ This node is still to be broken down. A good expansion states and links:
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in
   Mathematics 224, Springer, 1971; read in the annotated edition of the Société Mathématique de
   France (Documents Mathématiques 3, 2003), arXiv:math/0206203v2, whose page numbers are given:
-  Exposé V, Propositions 8.1 and 8.2 and their proofs, pp. 117–118.
+  Exposé I, Proposition 10.1 and Corollaire 10.2, p. 17, and the proof of 10.2, the definition of
+  a finite algebra unramified over the base and Corollaire 10.3, p. 18; Exposé V, Propositions 8.1
+  and 8.2 and their proofs, pp. 117–118.
 - J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013),
   <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: §3, "Normal varieties (or schemes)", p. 29.
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),

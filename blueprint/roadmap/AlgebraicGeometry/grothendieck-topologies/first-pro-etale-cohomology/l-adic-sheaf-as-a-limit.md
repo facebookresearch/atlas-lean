@@ -41,8 +41,9 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Sources
 
-- B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, Astérisque 369 (2015), 99–201:
-  Lemma 4.2.12 and its proof, p. 139; §6.5, p. 167 (the notation $\hat{R} = \varprojlim R/\mathfrak{m}^n$
-  and its identification with the sheaf of Lemma 4.2.12 for $R$ with its $\mathfrak{m}$-adic
-  topology); Definition 6.8.1, p. 180; Lemma 6.8.2 (1) and its proof, p. 181. The numbering is the
-  same in arXiv:1309.1198v2, <https://arxiv.org/abs/1309.1198v2>, pp. 30 and 58–59.
+- B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, arXiv:1309.1198v2,
+  <https://arxiv.org/abs/1309.1198v2>: Lemma 4.2.12 and its proof, p. 30; §6.5, p. 49 (the
+  notation $\hat{R} = \varprojlim R/\mathfrak{m}^n$ and its identification with the sheaf of Lemma
+  4.2.12 for $R$ with its $\mathfrak{m}$-adic topology); Definition 6.8.1 and Lemma 6.8.2 (1), p. 58,
+  with its proof, p. 59. Published in Astérisque 369 (2015), 99–201 (the published version not
+  read; the page numbers above are those of the arXiv version).

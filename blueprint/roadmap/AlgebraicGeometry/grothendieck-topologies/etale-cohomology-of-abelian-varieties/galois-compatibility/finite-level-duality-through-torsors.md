@@ -20,6 +20,9 @@ the map $\iota_m$ of
 [First étale cohomology of an abelian variety with finite coefficients](../first-etale-cohomology-with-finite-coefficients.md),
 is $f \mapsto f_*(c_n)$, which involves no base point.
 
+This is the functoriality in the group of the correspondence in SGA 1, XI, §5 between principal
+coverings pointed over the base point and continuous homomorphisms from $\pi_1$.
+
 For the proof, identify $H^1(A_{\mathrm{et}}, A_n(k))$ with
 $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), A_n(k))$ by
 [The étale fundamental group and first étale cohomology with finite coefficients](../../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
@@ -46,14 +49,16 @@ $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$ it sends $f_*(c_n)$ to $f \circ \rh
 
 ## Sources
 
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, §12, the paragraph after Theorem
-  12.1, p. 55 (the epimorphism $\pi_1(A, 0) \to A_{\ell^n}(k)$ given by the covering
-  $\ell^n_A$).
-- J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013),
-  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Example 11.3, p. 78.
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in
   Mathematics 224, Springer, 1971; read in the annotated edition of the Société Mathématique de
   France (Documents Mathématiques 3, 2003), arXiv:math/0206203v2, whose page numbers are given:
-  Exposé XI, §5, pp. 230–231 (principal coverings pointed over the base point and continuous
-  homomorphisms from $\pi_1$).
+  Exposé XI, §5, p. 230 (a connected base with a geometric point) and p. 231, the source followed
+  here: the canonical bijection $H^1(S, G) \cong H^1(\pi_1, G)$, functorial in $G$, which for a
+  constant group comes from the correspondence between principal coverings pointed over the base
+  point and continuous homomorphisms from $\pi_1(S, a)$.
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
+  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, §12, the paragraph after Theorem
+  12.1, p. 55, which names the epimorphism $\pi_1(A, 0) \to A_{\ell^n}(k)$ given by the covering
+  $\ell^n_A$.
+- J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013),
+  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Example 11.3, p. 78.

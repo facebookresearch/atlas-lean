@@ -12,6 +12,10 @@ power map, is short exact
 the $n$-th power map is an epimorphism of sheaves on $X_{\mathrm{et}}$. Moreover $\mu_n$ is
 represented by a finite étale group scheme over $X$.
 
+For any scheme, the exactness is Lemma 59.28.1 of the Stacks Project, whose hypothesis
+$n \in \Gamma(X, \mathcal{O}_X)^\times$ says that $n$ is not divisible by the characteristic of any
+residue field of $X$.
+
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:
@@ -39,6 +43,9 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Sources
 
+- The Stacks Project, Tag 03PL (Lemma 59.28.1), <https://stacks.math.columbia.edu/tag/03PL>, and
+  its proof: the Kummer sequence is short exact on the small and the big étale site of any scheme
+  $S$ with $n \in \mathcal{O}_S^*$.
 - J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013),
   <https://www.jmilne.org/math/CourseNotes/LEC.pdf>: Example 7.9 (a), the Kummer sequence, p. 53.
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in

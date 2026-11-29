@@ -40,10 +40,11 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Sources
 
-- B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, Astérisque 369 (2015), 99–201:
-  Definition 3.1.1, p. 120; Proposition 3.1.10, p. 122; Proposition 3.2.3, p. 123; Proposition
-  4.2.8, p. 139; Corollary 5.1.6, p. 147; Definition 5.6.1 and Proposition 5.6.2, p. 155, with the
-  proof of Proposition 5.6.2, pp. 155–156. The numbering is the same in arXiv:1309.1198v2,
-  <https://arxiv.org/abs/1309.1198v2>, where Proposition 5.6.2 is on p. 41.
-- U. Jannsen, *Continuous étale cohomology*, Math. Ann. 280 (1988), §3, as cited by Bhatt and
-  Scholze, p. 155 (not read).
+- B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, arXiv:1309.1198v2,
+  <https://arxiv.org/abs/1309.1198v2>: Definition 3.1.1, p. 16; Proposition 3.1.10, p. 17;
+  Proposition 3.2.3, p. 18; Proposition 4.2.8, p. 29; Corollary 5.1.6, p. 35; Definition 5.6.1 and
+  Proposition 5.6.2 with its proof, p. 41. Published in Astérisque 369 (2015), 99–201 (the
+  published version not read; the page numbers above are those of the arXiv version).
+- U. Jannsen, *Continuous étale cohomology*, Math. Ann. 280 (1988), 207–245: §3, the definition of
+  $H^i(X, (F_n))$ as the $i$-th derived functor of $(F_n) \mapsto \varprojlim_n H^0(X, F_n)$ on
+  inverse systems of sheaves on $X_{\mathrm{et}}$, p. 216, which Bhatt and Scholze cite on p. 41.
