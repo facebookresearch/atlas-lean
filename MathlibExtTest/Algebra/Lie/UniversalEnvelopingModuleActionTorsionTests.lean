@@ -37,6 +37,8 @@ private def twiceLie : ℤ →ₗ⁅ℤ⁆ ℤ where
   map_lie' := by
     intro x y
     simp only [LieRing.of_associative_ring_bracket, mul_comm, sub_self, map_zero]
+    change (2 : ℤ) • (0 : ℤ) = 0
+    exact smul_zero (2 : ℤ)
 
 private abbrev M := ZMod 6
 private abbrev N := ULift.{1} M
@@ -94,6 +96,7 @@ example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ M
     (UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ) * UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) •
       (1 : M) = (4 : M) := by
+  letI := LieModule.universalEnvelopingModule ℤ ℤ M
   rw [mul_smul, LieModule.universalEnvelopingModule_smul_ι,
     LieModule.universalEnvelopingModule_smul_ι]
   change (2 : ℤ) • ((2 : ℤ) • (1 : M)) = (4 : M)
@@ -112,6 +115,8 @@ example :
     letI := LieModule.universalEnvelopingModule ℤ ℤ N
     (LieModuleHom.toUniversalEnvelopingLinearMap liftedTwice)
       ((UniversalEnvelopingAlgebra.ι ℤ (1 : ℤ)) • (1 : M)) = ULift.up (4 : M) := by
+  letI := LieModule.universalEnvelopingModule ℤ ℤ M
+  letI := LieModule.universalEnvelopingModule ℤ ℤ N
   rw [map_smul, LieModule.universalEnvelopingModule_smul_ι]
   change ULift.up ((2 : ℤ) • ((2 : ℤ) • (1 : M))) = ULift.up (4 : M)
   decide
