@@ -34,9 +34,8 @@ open Cslib.Logic.LegacyPL
 
 /-- **Clause satisfaction by a partial assignment.** A consistent partial assignment `σ`
 assigns `none` to unset variables and `some b` to a variable assigned Boolean value `b`.
-It satisfies a clause if the clause contains a literal `(x, b)` with `σ x = some b`. The
-empty clause is not satisfied; a clause containing both polarities of an unset variable
-is not satisfied by that pair alone. This is the model semantics of §2.1. -/
+It satisfies a clause if the clause contains a literal `(x, b)` with `σ x = some b`. This is
+the model semantics of §2.1. -/
 def SatisfiesClause (σ : Nat → Option Bool) (clause : CNFClause) : Prop :=
   ∃ literal ∈ clause, σ literal.1 = some literal.2
 

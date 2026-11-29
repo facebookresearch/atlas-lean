@@ -47,8 +47,7 @@ consistent annotated trail and a finite clause set. For every rule set, Basic DP
 
 Both learning systems also permit Learn, which inserts an entailed clause mentioning only
 variables of the current clauses or trail, and Forget, which goes from the retained database
-with an inserted clause to the retained database when it entails that clause. After Forget,
-Learn may not add the clause back, since Learn also checks variable occurrence. Either rule
+with an inserted clause to the retained database when it entails that clause. Either rule
 can leave the database unchanged when the clause is already present. Only the restart-enabled
 system permits Restart, which clears the trail without changing the clauses, even if the
 trail is already empty. There are no steps out of failure. A clause is falsified when every
