@@ -85,7 +85,9 @@ class of x to the class of f_n(x). -/
 def positiveImageQuotientPostcompMap :
     positiveImageQuotient P h₁ h₂ ⟶ positiveImageQuotient (P.postcomp f) h₁ h₂ :=
   positiveImageQuotientMap P h₁ h₂ (P.postcomp f) h₁ h₂ (𝟙 K₁) (𝟙 K₂) f
-    (by simp only [tensorHom_id_id, Category.id_comp, postcomp])
+    (by simp only [HomologicalComplex.tensorHom,
+      mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{v} R))
+        (ComplexShape.down ℕ), Category.id_comp, postcomp])
 
 /-- Let R be a ring and equip ModuleCat.{v} R with a monoidal structure additive in both
 variables. Let P : K₁ ⊗ K₂ ⟶ K₃ be a chain pairing of ℕ-indexed chain complexes. Let f : K₃ ⟶
@@ -109,7 +111,9 @@ theorem positiveImageQuotientPostcompMap_projection :
     positiveImageProjection P h₁ h₂ ≫ positiveImageQuotientPostcompMap P f h₁ h₂ =
       f ≫ positiveImageProjection (P.postcomp f) h₁ h₂ :=
   positiveImageProjection_map P h₁ h₂ (P.postcomp f) h₁ h₂ (𝟙 K₁) (𝟙 K₂) f
-    (by simp only [tensorHom_id_id, Category.id_comp, postcomp])
+    (by simp only [HomologicalComplex.tensorHom,
+      mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{v} R))
+        (ComplexShape.down ℕ), Category.id_comp, postcomp])
 
 /-- Let R be a ring and equip ModuleCat.{v} R with a monoidal structure additive in both
 variables. Let P : K₁ ⊗ K₂ ⟶ K₃ be a chain pairing of ℕ-indexed chain complexes. Let f : K₃ ⟶

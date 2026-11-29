@@ -90,7 +90,10 @@ theorem firstPositivePairing_naturality :
   have ht : tensorHom (stupidTruncMap f₁ e₊) f₂ ≫
         tensorHom (L₁.positiveStupidTruncInclusion g₁) (𝟙 L₂) =
       tensorHom (K₁.positiveStupidTruncInclusion h₁) (𝟙 K₂) ≫ tensorHom f₁ f₂ := by
-    rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
+    rw [← mapBifunctorMap_comp
+      (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
+      ← mapBifunctorMap_comp
+        (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
       positiveStupidTruncInclusion_naturality, Category.comp_id, Category.id_comp]
   calc
     _ = (tensorHom (stupidTruncMap f₁ e₊) f₂ ≫
@@ -126,7 +129,9 @@ by the image under `f` of the first-positive pairing. -/
 def firstPositiveCokernelPostcompMap {L : ChainComplex C ℕ} (f : K₃ ⟶ L) :
     firstPositiveCokernel P h₁ ⟶ firstPositiveCokernel (P.postcomp f) h₁ :=
   firstPositiveCokernelMap P h₁ (P.postcomp f) h₁ (𝟙 K₁) (𝟙 K₂) f
-    (by simp only [tensorHom_id_id, Category.id_comp]; rfl)
+    (by simp only [HomologicalComplex.tensorHom,
+      mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor C)
+        (ComplexShape.down ℕ), Category.id_comp, postcomp])
 
 /-- For a target chain map `f : K₃ ⟶ L`, projection to the first-positive
 cokernel followed by the induced cokernel map equals `f` followed by
@@ -135,16 +140,22 @@ theorem firstPositiveProjection_postcompMap {L : ChainComplex C ℕ} (f : K₃ �
     firstPositiveProjection P h₁ ≫ firstPositiveCokernelPostcompMap P h₁ f =
       f ≫ firstPositiveProjection (P.postcomp f) h₁ :=
   firstPositiveProjection_map P h₁ (P.postcomp f) h₁ (𝟙 K₁) (𝟙 K₂) f
-    (by simp only [tensorHom_id_id, Category.id_comp]; rfl)
+    (by simp only [HomologicalComplex.tensorHom,
+      mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor C)
+        (ComplexShape.down ℕ), Category.id_comp, postcomp])
 
 theorem firstPositiveCokernelMap_id :
     firstPositiveCokernelMap P h₁ P h₁ (𝟙 K₁) (𝟙 K₂) (𝟙 K₃)
-      (by simp only [tensorHom_id_id, Category.id_comp, Category.comp_id]) =
+      (by simp only [HomologicalComplex.tensorHom,
+        mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor C)
+          (ComplexShape.down ℕ), Category.id_comp, Category.comp_id]) =
         𝟙 (firstPositiveCokernel P h₁) := by
   exact cokernel.map_id (firstPositivePairing P h₁)
     (tensorHom (stupidTruncMap (𝟙 K₁) e₊) (𝟙 K₂))
     (firstPositivePairing_naturality P h₁ P h₁ (𝟙 K₁) (𝟙 K₂) (𝟙 K₃)
-      (by simp only [tensorHom_id_id, Category.id_comp, Category.comp_id])).symm
+      (by simp only [HomologicalComplex.tensorHom,
+        mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor C)
+          (ComplexShape.down ℕ), Category.id_comp, Category.comp_id])).symm
 
 include h₁ in
 theorem firstPositiveCokernelMap_comp
@@ -158,8 +169,9 @@ theorem firstPositiveCokernelMap_comp
     firstPositiveCokernelMap P h₁ Q g₁ f₁ f₂ f₃ hf ≫
         firstPositiveCokernelMap Q g₁ S s₁ j₁ j₂ j₃ hj =
       firstPositiveCokernelMap P h₁ S s₁ (f₁ ≫ j₁) (f₂ ≫ j₂) (f₃ ≫ j₃)
-        (by rw [← tensorHom_comp_tensorHom, Category.assoc, hj,
-          ← Category.assoc, hf, Category.assoc]) := by
+        (by rw [mapBifunctorMap_comp
+          (CategoryTheory.MonoidalCategory.curriedTensor C) (ComplexShape.down ℕ),
+          Category.assoc, hj, ← Category.assoc, hf, Category.assoc]) := by
   apply (cancel_epi (cokernel.π (firstPositivePairing P h₁))).1
   change firstPositiveProjection P h₁ ≫
       (firstPositiveCokernelMap P h₁ Q g₁ f₁ f₂ f₃ hf ≫
