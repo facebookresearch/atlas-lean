@@ -11,11 +11,11 @@ import MathlibExt.RingTheory.Perfectoid.CrystallinePeriodRingGalois
 import MathlibExt.RingTheory.Perfectoid.DeRhamPeriodRingUniformizer
 
 /-! Tests for the Galois action on Fontaine's ring `A_cris`: the map `A_cris → B_dR^+` is
-equivariant, the action is a group action extending the action on `W(𝓞_ℂ_[p]♭)[ξ^n/n!]`, the image
-`A_cris ⊆ B_dR^+` is the same for every generator of the kernel of `θ` (such as a unit multiple of
-`ξ`), is Galois stable, contains `log [ε]` for Fontaine's `ε` (the value of the restricted series
-`restrictedLogSeries`) and lies in `A_max`, and the period `log [ε] ∈ A_cris` maps to `log [ε]`, is
-nonzero and is permuted by the action. -/
+equivariant, the action is a group action extending the action on `W(𝓞_ℂ_[p]♭)[ξ^n/n!]` (where
+`σ(w^n/n!) = σ(w)^n/n!`), the image `A_cris ⊆ B_dR^+` is the same for every generator of the
+kernel of `θ` (such as a unit multiple of `ξ`), is Galois stable, contains `log [ε]` for
+Fontaine's `ε` (the value of the restricted series `restrictedLogSeries`) and lies in `A_max`, and
+the period `log [ε] ∈ A_cris` maps to `log [ε]`, is nonzero and is permuted by the action. -/
 
 open Ideal WittVector PowerSeries PadicComplexInt
 
@@ -121,14 +121,27 @@ example {c : 𝔸} (hc : c * xi p = teichmuller p (epsilon p) - 1) :
   evalBDeRhamPlus_restrictedLogSeries p (untilt_epsilon p) hc
 
 -- An endomorphism of `W(𝓞_ℂ_[p]♭)[1/p]` preserving `W(𝓞_ℂ_[p]♭)[ξ^n/n!]` that fixes the partial
--- sums of a restricted series, here the identity, fixes the element of `A_cris` it defines.
+-- sums of a restricted series, here the identity, fixes the element of `A_cris` it defines; its
+-- restriction maps `(p)` into itself, as every ring endomorphism of `W(𝓞_ℂ_[p]♭)[ξ^n/n!]` does.
 example {f : 𝔸⟦X⟧} (hf : f ∈ restrictedPowerSeries p) :
     AdicCompletion.mapRingHom (pIdeal (xi p)) (pIdeal (xi p))
         ((RingHom.id 𝔸ₚ).restrict (finiteDividedPowers p (xi p)) (finiteDividedPowers p (xi p))
-          fun _ hx => hx) (by rw [Ideal.map_span, Set.image_singleton, map_natCast])
+          fun _ hx => hx) (map_pIdeal_le (xi p) _)
         (ofRestricted (xi p) hf) =
       ofRestricted (xi p) hf :=
-  mapRingHom_restrict_ofRestricted (RingHom.id 𝔸ₚ) (fun _ hx => hx) _ hf hf fun _ => rfl
+  mapRingHom_restrict_ofRestricted (RingHom.id 𝔸ₚ) (fun _ hx => hx) hf hf fun _ => rfl
+
+-- `σ(w^n/n!) = σ(w)^n/n!` for every `w`, and for a generator `w` of the kernel of `θ` the action of
+-- `σ` on `W(𝓞_ℂ_[p]♭)[w^n/n!]` maps `(p)` into itself.
+example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (w : 𝔸) (n : ℕ) :
+    galoisLocalization p σ (dividedPower w n) =
+      dividedPower (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) w) n :=
+  awayMapNatCast_dividedPower _ w n
+
+example {w : 𝔸} (hgen : RingHom.ker (fontaineTheta 𝓞_ℂ_[p] p) = span {w})
+    (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) :
+    (pIdeal w).map (galoisFiniteDividedPowers p hgen σ) ≤ pIdeal w :=
+  map_pIdeal_galoisFiniteDividedPowers_le hgen σ
 
 -- The period `t = log [ε] ∈ A_cris`: its image in `B_dR^+` is `log [ε]`, it is nonzero, and
 -- `σ(t) = log [σ ε]`.
