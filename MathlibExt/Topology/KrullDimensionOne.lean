@@ -13,11 +13,11 @@ public import Mathlib.Topology.NoetherianSpace
 public import Mathlib.Topology.Sober
 
 /-!
-# Irreducible spaces of Krull dimension one
+# Irreducible spaces of Krull dimension at most one
 
-Let `T` be an irreducible T0 space of Krull dimension `1`. Every proper closed irreducible subset
-of `T` has dimension at most `0`, hence is a single point. So every point of `T` is closed or is
-the generic point of `T`, and, when `T` is noetherian, every proper closed subset of `T` is a
+Let `T` be an irreducible T0 space of Krull dimension at most `1`. Every proper closed irreducible
+subset of `T` has dimension at most `0`, hence is a single point. So every point of `T` is closed
+or is a generic point of `T`, and, when `T` is noetherian, every proper closed subset of `T` is a
 finite union of points, hence finite.
 
 These are the facts about the irreducible `1`-dimensional special fibres of Weierstrass models
@@ -25,10 +25,12 @@ used to show that a morphism of Weierstrass models is quasi-finite.
 
 ## Main results
 
-* `finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_eq_one`: in a noetherian irreducible T0
-  space of Krull dimension `1`, every proper closed subset is finite.
-* `isClosed_singleton_or_eq_genericPoint_of_topologicalKrullDim_eq_one`: in a quasi-sober
-  irreducible T0 space of Krull dimension `1`, every point is closed or is the generic point.
+* `finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_le_one`: in a noetherian irreducible T0
+  space of Krull dimension at most `1`, every proper closed subset is finite.
+* `isClosed_singleton_or_isGenericPoint_of_topologicalKrullDim_le_one`: in an irreducible T0
+  space of Krull dimension at most `1`, every point is closed or is a generic point.
+* `isClosed_singleton_or_eq_genericPoint_of_topologicalKrullDim_le_one`: the same, in a
+  quasi-sober space, with the generic point `genericPoint T`.
 
 ## References
 
@@ -53,13 +55,14 @@ private theorem topologicalKrullDim_nonneg {S : Set T} (hS : S.Nonempty) :
     ⟨⟨closure {⟨x, hx⟩}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
   exact krullDim_nonneg
 
--- A proper closed subset of an irreducible space of dimension one has dimension at most zero.
-private theorem topologicalKrullDim_le_zero [IrreducibleSpace T] (h : topologicalKrullDim T = 1)
+-- A proper closed subset of an irreducible space of dimension at most one has dimension at most
+-- zero.
+private theorem topologicalKrullDim_le_zero [IrreducibleSpace T] (h : topologicalKrullDim T ≤ 1)
     {Y : Set T} (hY : IsClosed Y) (hne : Y ≠ univ) : topologicalKrullDim Y ≤ 0 := by
   have h1 := (IrreducibleSpace.isIrreducible_univ
     T).topologicalKrullDim_add_one_le_of_isClosed_of_ne hY (subset_univ Y) hne
-  rw [IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ T).isHomeomorph, h] at h1
-  exact ENat.WithBot.add_le_add_natCast_right_iff.mp h1
+  rw [IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ T).isHomeomorph] at h1
+  exact ENat.WithBot.add_le_add_natCast_right_iff.mp (h1.trans h)
 
 -- A closed irreducible set of dimension at most zero in a T0 space is a subsingleton.
 private theorem subsingleton_of_topologicalKrullDim_le_zero [T0Space T] {Z : Set T}
@@ -84,16 +87,16 @@ private theorem subsingleton_of_topologicalKrullDim_le_zero [T0Space T] {Z : Set
 end KrullDimOneAux
 
 open KrullDimOneAux in
-/-- **Proper closed subsets of an irreducible space of dimension one are finite.** Let `T` be a
-noetherian irreducible T0 space of Krull dimension `1`. Then every closed subset `F ≠ T` is
-finite: it is a finite union of closed irreducible proper subsets, each of dimension at most `0`,
-hence a single point.
+/-- **Proper closed subsets of a noetherian irreducible T0 space of dimension at most one are
+finite.** Let `T` be a noetherian irreducible T0 space of Krull dimension at most `1`. Then every
+closed subset `F ≠ T` is finite: it is a finite union of closed irreducible proper subsets, each of
+dimension at most `0`, hence a single point.
 
 This is the topological input of B. Conrad, *Minimal models for elliptic curves*
 (21 November 2015), Example 2.5, p. 2: "the map f_k between irreducible 1-dimensional special
 fibers must be quasi-finite". -/
-theorem finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_eq_one [NoetherianSpace T]
-    [T0Space T] [IrreducibleSpace T] (h : topologicalKrullDim T = 1) {F : Set T}
+theorem finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_le_one [NoetherianSpace T]
+    [T0Space T] [IrreducibleSpace T] (h : topologicalKrullDim T ≤ 1) {F : Set T}
     (hF : IsClosed F) (hne : F ≠ univ) : F.Finite := by
   obtain ⟨S, hS, hFS⟩ := NoetherianSpace.exists_finset_irreducible ⟨F, hF⟩
   have hFeq : F = ⋃ k ∈ S, (k : Set T) := by
@@ -109,18 +112,18 @@ theorem finite_of_isClosed_of_ne_univ_of_topologicalKrullDim_eq_one [NoetherianS
     (topologicalKrullDim_le_zero h k.isClosed hkne)).finite
 
 open KrullDimOneAux in
-/-- **Points of an irreducible space of dimension one.** Let `T` be a quasi-sober irreducible T0
-space of Krull dimension `1`. Then every point of `T` is closed or is the generic point of `T`:
-the closure of a point other than the generic point is a proper closed irreducible subset, of
+/-- **Points of an irreducible space of dimension at most one.** Let `T` be an irreducible T0
+space of Krull dimension at most `1`. Then every point of `T` is closed or is a generic point of
+`T`: the closure of a point that is not a generic point is a proper closed irreducible subset, of
 dimension at most `0`, hence the point itself.
 
 This is used in B. Conrad, *Minimal models for elliptic curves* (21 November 2015), Example 2.5,
 p. 2: "the map f_k between irreducible 1-dimensional special fibers must be quasi-finite". -/
-theorem isClosed_singleton_or_eq_genericPoint_of_topologicalKrullDim_eq_one [QuasiSober T]
-    [T0Space T] [IrreducibleSpace T] (h : topologicalKrullDim T = 1) (x : T) :
-    IsClosed ({x} : Set T) ∨ x = genericPoint T := by
+theorem isClosed_singleton_or_isGenericPoint_of_topologicalKrullDim_le_one [T0Space T]
+    [IrreducibleSpace T] (h : topologicalKrullDim T ≤ 1) (x : T) :
+    IsClosed ({x} : Set T) ∨ IsGenericPoint x univ := by
   by_cases hx : closure ({x} : Set T) = univ
-  · exact Or.inr ((show IsGenericPoint x univ from hx).eq (genericPoint_spec T))
+  · exact Or.inr hx
   · left
     have hsub := subsingleton_of_topologicalKrullDim_le_zero isIrreducible_singleton.closure
       isClosed_closure (topologicalKrullDim_le_zero h isClosed_closure hx)
@@ -128,3 +131,13 @@ theorem isClosed_singleton_or_eq_genericPoint_of_topologicalKrullDim_eq_one [Qua
       hsub.eq_singleton_of_mem (subset_closure rfl)
     rw [← this]
     exact isClosed_closure
+
+/-- **Points of a quasi-sober irreducible space of dimension at most one.** Let `T` be a quasi-sober
+irreducible T0 space of Krull dimension at most `1`. Then every point of `T` is closed or is the
+generic point `genericPoint T` (see
+`isClosed_singleton_or_isGenericPoint_of_topologicalKrullDim_le_one`). -/
+theorem isClosed_singleton_or_eq_genericPoint_of_topologicalKrullDim_le_one [QuasiSober T]
+    [T0Space T] [IrreducibleSpace T] (h : topologicalKrullDim T ≤ 1) (x : T) :
+    IsClosed ({x} : Set T) ∨ x = genericPoint T :=
+  (isClosed_singleton_or_isGenericPoint_of_topologicalKrullDim_le_one h x).imp_right
+    fun hx => hx.eq (genericPoint_spec T)
