@@ -75,7 +75,8 @@ laws and means.
   `4 N_e² (v - u) (u + v + 4 N_e u v) / ((1 + 2 N_e u)² (1 + 2 N_e v)²)`
   (Palamara–Pe'er 2013, Equation (2)).
 * `coveringLengthDensity_const_size`: there, `∫₀^∞ π(t) f(ℓ | t) dt = 8 N_e² ℓ / (1 + 2 N_e ℓ)³`
-  for `ℓ ≥ 0`.
+  for `ℓ ≥ 0`, and `integrableOn_coveringLengthDensity_div_const_size`: there, the normaliser of
+  the sampled-segment density is finite for every `u ≥ 0`.
 * `expected_ibd_sharing`: the statement of the page, with the length-biasing of covering
   segments, the Poisson model of segment counts and the law of the shared fraction.
 
@@ -140,19 +141,21 @@ structure IsGenomeModel (ν : Measure S) (P : Measure Ω) (π : ℝ → ℝ) (T 
 when the integrand is not integrable), where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the Erlang
 density of shape `2` and rate `2t`: `(2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0` and `0` for `ℓ < 0`.
 
-This is a formula in `π`, `u` and `v`. `expected_ibd_sharing` proves that, when `π` is the
-coalescence-time density of a site model (`IsSiteModel`) under a probability measure, it is the
-probability that the site lies in a shared segment whose length is in `[u, v]`. For other `π` it
-need not be a probability: it is `≤ 0` when `π ≤ 0`, for example. -/
+This is a formula in `π`, `u` and `v`. When `π` is the coalescence-time density of a site model
+(`IsSiteModel`) under a probability measure, `expected_ibd_sharing`, applied to the one-site
+genome of that site (`ν` a Dirac mass), proves that it is the probability that the site lies in a
+shared segment whose length is in `[u, v]`. For other `π` it need not be a probability: it is
+`≤ 0` when `π ≤ 0`, for example. -/
 noncomputable def ibdSharingProb (π : ℝ → ℝ) (u v : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * ∫ ℓ in Icc u v, gammaPDFReal 2 (2 * t) ℓ
 
 /-- The function `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`, where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the
 Erlang density of shape `2` and rate `2t`: `(2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0` and `0` for `ℓ < 0`.
 
-`expected_ibd_sharing` proves that, when `π` is the coalescence-time density of a site model
-(`IsSiteModel`) under a probability measure, it is a density of the length of the shared segment
-covering the site; for other `π` it need not be a density. -/
+When `π` is the coalescence-time density of a site model (`IsSiteModel`) under a probability
+measure, `expected_ibd_sharing`, applied to the one-site genome of that site (`ν` a Dirac mass),
+proves that it is a density of the length of the shared segment covering the site; for other `π`
+it need not be a density. -/
 noncomputable def coveringLengthDensity (π : ℝ → ℝ) (ℓ : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * gammaPDFReal 2 (2 * t) ℓ
 
@@ -162,11 +165,11 @@ quotient by `ℓ = 0` or by `Z = 0` is `0`, and `Z` is `0` when `ℓ⁻¹ h(ℓ)
 `[u, v]`. It is a formula in `π`, `u` and `v`: when `Z > 0` it is negative at the points of
 `[u, v] ∩ (0, ∞)` where `h` is, and when `Z = 0`, as for `u = v`, it is the zero function.
 
-`expected_ibd_sharing` proves that, when `π` is the coalescence-time density of a site model
-(`IsSiteModel`) under a probability measure, `0 ≤ u < v` and `ℓ⁻¹ h(ℓ)` is integrable on
-`[u, v]` (which holds whenever `0 < u`), `Z` is positive, this function is nonnegative, and it is
-the probability density of the length of a randomly sampled shared segment with length in
-`[u, v]`. -/
+When `π` is the coalescence-time density of a site model (`IsSiteModel`) under a probability
+measure, `0 ≤ u < v` and `ℓ⁻¹ h(ℓ)` is integrable on `[u, v]` (which holds whenever `0 < u`),
+`expected_ibd_sharing`, applied to the one-site genome of that site (`ν` a Dirac mass), proves
+that `Z` is positive, that this function is nonnegative, and that it is the probability density
+of the length of a randomly sampled shared segment with length in `[u, v]`. -/
 noncomputable def sampledLengthDensity (π : ℝ → ℝ) (u v : ℝ) (ℓ : ℝ) : ℝ :=
   (Icc u v).indicator (fun ℓ => coveringLengthDensity π ℓ / ℓ) ℓ /
     ∫ ℓ in Icc u v, coveringLengthDensity π ℓ / ℓ
@@ -175,10 +178,10 @@ noncomputable def sampledLengthDensity (π : ℝ → ℝ) (u v : ℝ) (ℓ : ℝ
 of `sampledLengthDensity π u v` (through `ENNReal.ofReal`): it gives no mass where that function
 is negative. For `u = v` it is the zero measure.
 
-`expected_ibd_sharing` proves that, under the conditions given for `sampledLengthDensity`, that
-function is nonnegative, so it is the density of this measure, and this measure is a probability
-law on `[u, v] ∩ (0, ∞)`, the law of the length of a randomly sampled shared segment with length
-in `[u, v]`. -/
+Under the conditions given for `sampledLengthDensity`, `expected_ibd_sharing`, applied in the
+same way, proves that that function is nonnegative, so it is the density of this measure, and
+that this measure is a probability law on `[u, v] ∩ (0, ∞)`, the law of the length of a randomly
+sampled shared segment with length in `[u, v]`. -/
 noncomputable def sampledLengthLaw (π : ℝ → ℝ) (u v : ℝ) : Measure ℝ :=
   volume.withDensity fun ℓ => ENNReal.ofReal (sampledLengthDensity π u v ℓ)
 
@@ -187,12 +190,14 @@ truncated to `ℝ≥0` by `Real.toNNReal` (a negative value becomes `0`; so does
 zero mean).
 
 This is the mean that the Poisson model `IsPoissonSegmentModel` assumes for the number of shared
-segments with length in `[u, v]` over a region of genetic length `γ`: `γ` times the per-site
-probability divided by the mean length of a randomly sampled segment. The site model has no
-count, so it does not make this the mean of one. Under the conditions of items 6 and 7 of
-`expected_ibd_sharing`, that theorem gives `0 < ibdSharingProb π u v`, a positive normaliser `Z`
-and the mean `ibdSharingProb π u v / Z` of `sampledLengthLaw π u v`, so the quotient is
-`γ Z > 0` for `0 < γ` and no truncation occurs. -/
+segments with length in `[u, v]` over a region of genetic length `γ`: `γ` times
+`ibdSharingProb π u v` divided by the mean of `sampledLengthLaw π u v`, which under the
+conditions below are the per-site probability and the mean length of a randomly sampled segment.
+The site model has no count, so it does not make this the mean of one. When `π` is the
+coalescence-time density of a site model under a probability measure and the conditions of items
+6 and 7 of `expected_ibd_sharing` hold, that theorem gives `0 < ibdSharingProb π u v`, a positive
+normaliser `Z` and the mean `ibdSharingProb π u v / Z` of `sampledLengthLaw π u v`, so the
+quotient is `γ Z > 0` for `0 < γ` and no truncation occurs. -/
 noncomputable def segmentCountMean (π : ℝ → ℝ) (u v γ : ℝ) : ℝ≥0 :=
   (γ * ibdSharingProb π u v / ∫ ℓ, ℓ ∂sampledLengthLaw π u v).toNNReal
 
@@ -203,11 +208,11 @@ with length in `[u, v]` is Poisson with mean `segmentCountMean π u v γ` (`γ` 
 `L 0, L 1, …` are independent, independent of `N`, and have the law `sampledLengthLaw π u v`.
 
 The model's shared fraction `(L 0 + ⋯ + L (N - 1)) / γ` is its approximation to the fraction of
-the genome shared through such segments; it is not an occupancy fraction and can exceed `1`.
-Item 7 of `expected_ibd_sharing` proves that its mean is the per-site probability, the mean of
-the genome fraction of item 3, when `π` is the coalescence-time density of a site model under a
-probability measure, `0 ≤ u < v`, `ℓ⁻¹ coveringLengthDensity π ℓ` is integrable on `[u, v]` and
-`0 < γ`. -/
+the genome shared through such segments; it is not an occupancy fraction, and this declaration
+does not bound it by `1`. Item 7 of `expected_ibd_sharing` proves that its mean is the per-site
+probability, the mean of the genome fraction of item 3, when `π` is the coalescence-time density
+of a genome model under a probability measure (one site suffices), `0 ≤ u < v`,
+`ℓ⁻¹ coveringLengthDensity π ℓ` is integrable on `[u, v]` and `0 < γ`. -/
 structure IsPoissonSegmentModel (Q : Measure Ω) (π : ℝ → ℝ) (u v γ : ℝ) (N : Ω → ℕ)
     (L : ℕ → Ω → ℝ) : Prop where
   /-- The number of segments is Poisson. -/
@@ -593,9 +598,10 @@ theorem coveringLengthDensity_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 
   field_simp
   ring
 
--- In a constant population the normalising integrand `ℓ⁻¹ h(ℓ)` of the sampled-segment density
--- is integrable on `[u, v]` for every `u ≥ 0`, the endpoint `u = 0` included: away from `ℓ = 0`
--- it is `8 N_e² / (1 + 2 N_e ℓ)³`, which is continuous on `[u, v]`.
+/-- **Finite normaliser in a constant population.** If the coalescence-time density is
+`π(t) = e^{-t/N_e} / N_e` on `(0, ∞)`, then for every `u ≥ 0`, the endpoint `u = 0` included, and
+every `v`, the function `ℓ ↦ ℓ⁻¹ ∫₀^∞ π(t) f(ℓ | t) dt` is integrable on `[u, v]`: away from
+`ℓ = 0` it is `8 N_e² / (1 + 2 N_e ℓ)³`. -/
 theorem integrableOn_coveringLengthDensity_div_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 < Ne)
     (hπ : ∀ t, 0 < t → π t = Real.exp (-t / Ne) / Ne) {u : ℝ} (hu : 0 ≤ u) (v : ℝ) :
     IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) := by
@@ -1012,15 +1018,15 @@ segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ`, which is `(2t)² �
    `sampledLengthDensity π u v` (`ℓ⁻¹ h(ℓ) / Z` on `[u, v]`) is nonnegative,
    `sampledLengthLaw π u v` is a probability law on `[u, v] ∩ (0, ∞)` with mean `p / Z`, and it
    is the only probability law `μ` on `[u, v] ∩ (0, ∞)` whose length-biased law
-   `(ℓ / ∫ ℓ' dμ(ℓ')) μ(dℓ)` is the law of `ℓ` given `ℓ ∈ [u, v]` (an atom at `0` would leave
-   the length-biased law unchanged, so laws on `[u, v]` with mass at `0` are excluded);
+   `(ℓ / ∫ ℓ' dμ(ℓ')) μ(dℓ)` is the law of `ℓ` given `ℓ ∈ [u, v]` (the theorem compares only laws
+   on `(0, ∞)`; it says nothing about laws with an atom at `0`);
 7. under the same conditions and `γ > 0`, the Poisson model of the shared segments over a
    region of genetic length `γ` (`IsPoissonSegmentModel`, on any probability space in the
    universe of `Ω`) has a shared fraction `(L 0 + ⋯ + L (N - 1)) / γ`, its approximation to the
    genome fraction of item 3, whose law is determined by `π`, the image of
    `Po(segmentCountMean π u v γ) ⊗ sampledLengthLaw π u v ^ ℕ` under
    `(n, l) ↦ (l 0 + ⋯ + l (n - 1)) / γ`, and whose mean is `p`, the mean of the genome fraction
-   of item 3. The two fractions have the same mean, not the same law. -/
+   of item 3. The theorem equates the two means; it does not compare the laws. -/
 theorem expected_ibd_sharing {ν : Measure S} [IsFiniteMeasure ν] [NeZero ν]
     {P : Measure Ω} [IsProbabilityMeasure P] {π : ℝ → ℝ} {T X Y : S → Ω → ℝ}
     (hG : IsGenomeModel ν P π T X Y) (u v γ : ℝ) :
