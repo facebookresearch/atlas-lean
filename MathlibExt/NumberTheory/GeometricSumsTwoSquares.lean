@@ -86,14 +86,19 @@ public theorem geomSum_pythagorean (p n : ℕ) (hp : p.Prime)
     intro q hq hq4
     exact (hdiv (Nat.prime_of_mem_primeFactors hq) (Nat.dvd_of_mem_primeFactors hq) hq4).elim
 
-/-- **Geometric sums with $p^k$ terms, $p \equiv 3 \pmod 4$ and $n$ odd, are sums of two squares.**
+/-- **Base-$p$ geometric sums of prime-power length are sums of two squares.**
 Let $p$ be a prime with $p \equiv 3 \pmod 4$, let $n$ be a positive odd integer, let $k$ be a
 positive integer, and put $q = p^k$. Then there are integers $a, b$ with
 $\sum_{j=0}^{q-1} p^{nj} = 1 + p^n + p^{2n} + \cdots + p^{(q-1)n} = a^2 + b^2$.
 
-Source: Lorenz Halbeisen, Norbert Hungerbühler, and
-Franz Lemmermeyer, "Geometric Sums as Sums of Two
-Squares", Corollary 11. -/
+This is the base-$p$, prime-power-length variant derived from Theorem 10 (p. 16),
+not Corollary 11's printed base-$q$ formula (p. 17). That formula uses
+$\sum_{j=0}^{q-1} q^{nj}$, which already fails to be a sum of two squares at
+$p = 3$, $n = 1$, $k = 2$.
+
+Source: Lorenz Halbeisen, Norbert Hungerbühler, and Franz Lemmermeyer,
+"Geometric Sums as Sums of Two Squares", INTEGERS 26 (2026), Article A30,
+Theorem 10, p. 16. -/
 public theorem geomSumPow_eq_sq_add_sq (p n k : ℕ) (hp : p.Prime)
     (hp4 : p % 4 = 3) (hn : Odd n) (hn0 : 0 < n) (hk : 1 ≤ k) :
     ∃ a b : ℤ, (∑ j ∈ Finset.range (p ^ k), (p : ℤ) ^ (n * j)) =

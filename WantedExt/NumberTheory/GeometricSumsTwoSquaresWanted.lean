@@ -17,22 +17,24 @@ Squares", *INTEGERS* 26 (2026), Article A30
 A prime is *Pythagorean* if it is `2` or congruent to
 `1 (mod 4)`; "is the product of Pythagorean primes" is
 stated as: every natural prime divisor is Pythagorean.
-The geometric sums are `∑_{j<q} p^{nj}` and their
-alternating analogues. In Corollaries 8 and 11 the
-number of terms is `q = p^k` while the base stays `p`
-(the extraction prints the summand base as `q`, but the
-base-`p` reading is the unique one consistent with the
-claims, as exact factorizations confirm; e.g. the
-base-`q` reading already fails for `p = 3, k = 2, n = 1`).
+The geometric sums here are `∑_{j<q} p^{nj}` and their
+alternating analogues. For `q = p^k`, these are base-`p`
+variants of Corollaries 8 and 11, whose printed formulas
+instead use the summand base `q`. The base-`p` version
+corresponding to Corollary 11 is derived from Theorem 10,
+not the printed base-`q` formula: the latter already fails
+for `p = 3, k = 2, n = 1`.
 The sign patterns of `phi4pX1` and `phi4pY1` were pinned
 by solving `X_1^2 + Y_1^2 = Φ_{4p}(x)` for small primes.
 
 Proposition 1 is stated from the journal text (its
 parity conclusions are truncated in the extraction).
 Not stated (see the source audit table): Proposition 12
-(a summary paragraph restating Theorem 10, proved in
+(a summary paragraph restating Theorem 10 and Corollary 11).
+Theorem 10 and the base-`p`, prime-power-length variant
+derived from it are proved in
 `MathlibExt.NumberTheory.GeometricSumsTwoSquares` and
-re-exported here, and Corollary 11, stated here).
+re-exported here.
 Theorem 6 is proved in
 `MathlibExt.NumberTheory.GeometricSumsTwoSquaresAltBigeomPythagorean`
 and re-exported here.
