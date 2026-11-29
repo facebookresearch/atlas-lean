@@ -119,7 +119,7 @@ example (u : ℓ²(ℕ, EuclideanSpace ℝ F)) :
 
 -- With no input coordinates, every zero-state finite-horizon output has zero energy.
 -- The general projection infers both the realization and the gain from the certificate.
-example {n p : Type*} [Fintype n] [Fintype p] {A P : Matrix n n ℝ} {C : Matrix p n ℝ}
+example {n p : Type} [Fintype n] [Fintype p] {A P : Matrix n n ℝ} {C : Matrix p n ℝ}
     {γ : ℝ} (hP : P.PosSemidef) (hγ : 0 ≤ γ)
     (hM : (-(dissipationMatrix A (0 : Matrix n (Fin 0) ℝ) C 0 P γ)).PosSemidef) (N : ℕ) :
     ∑ k ∈ Finset.range N, ‖toLp 2 ((ofMatrix A (0 : Matrix n (Fin 0) ℝ) C 0).dtOutput 0 0 k)‖ ^ 2 =
@@ -134,7 +134,7 @@ example (u : ℕ → F → ℝ) (hu : Summable fun k => ‖toLp 2 (u k)‖ ^ 2)
     (hp : 0 < ∑' k, ‖toLp 2 (u k)‖ ^ 2) :
     Real.sqrt (∑' k, ‖toLp 2 (halfPoleSystem.dtOutput u 0 k)‖ ^ 2) /
       Real.sqrt (∑' k, ‖toLp 2 (u k)‖ ^ 2) ≤ ‖((1 : ℂ) - 1 / 2)⁻¹‖ := by
-  obtain ⟨_, _, hgain, hone, _⟩ := discrete_time_dissipation_gain_certificate.{0, 0, 0}.2
+  obtain ⟨_, _, hgain, hone, _⟩ := discrete_time_dissipation_gain_certificate.2
   rw [hone]
   exact hgain.1 ⟨u, hu, hp, rfl⟩
 
