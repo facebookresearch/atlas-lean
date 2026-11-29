@@ -39,7 +39,7 @@ $k \equiv k' \pmod{\ell - 1}$, and it implies the first when $f \equiv f'$ (mod 
 the $\mathcal{O}_\lambda$-module of forms of type $(k, \varepsilon)$ with coefficients in $\mathcal{O}_\lambda$, reduces to an
 $f$ that is an eigenvector of the $T_p$, $p \nmid N\ell$; as $T_\ell$ commutes with them, $f$ may also be taken to be an
 eigenvector of $T_\ell$ if $\ell \nmid N$ (6.12). (6.12) Then the
-[λ-adic representation](lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md) $\rho_\lambda$ of $f$ can be
+[λ-adic representation](proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md) $\rho_\lambda$ of $f$ can be
 conjugated into $\mathrm{GL}_2(\hat{\mathcal{O}}_\lambda)$, $\hat{\mathcal{O}}_\lambda$ the ring of integers of $K_\lambda$; its
 reduction modulo $\lambda$ has a semisimplification $\varphi$, unramified outside $N\ell$ and satisfying the congruences,
 with finite image; by the [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md)
@@ -56,7 +56,7 @@ $\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1), and $\varphi$ is
 
 - [Eisenstein series congruent to 1 modulo ℓ](eisenstein-series-congruent-to-one-modulo-l.md), for the reduction to weight at least $2$ (6.9)
 - [Lifting common eigenvalues from the residue field of a discrete valuation ring](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), for the reduction to a true eigenvector (6.10)
-- [λ-adic representations attached to eigenforms of weight at least two](lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md), for $\rho_\lambda$ (6.12)
+- [λ-adic representations attached to eigenforms of weight at least two](proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md), for $\rho_\lambda$ (6.12)
 - [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md), applied to the finite Galois extension cut out by $\varphi$, for (6.12.1)
 - [Realizability of a semisimple representation over a finite subfield](realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
 

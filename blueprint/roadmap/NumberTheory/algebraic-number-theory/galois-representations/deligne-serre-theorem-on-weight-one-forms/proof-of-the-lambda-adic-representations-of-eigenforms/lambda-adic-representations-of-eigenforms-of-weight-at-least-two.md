@@ -2,7 +2,7 @@
 
 Let $N \ge 1$, let $\varepsilon$ be a Dirichlet character mod $N$ and $k \ge 2$ an integer with
 $\varepsilon(-1) = (-1)^k$, and let $f \ne 0$ be a
-[modular form of type $(k, \varepsilon)$ on $\Gamma_0(N)$](modular-forms-of-type-k-epsilon.md), not necessarily a cusp
+[modular form of type $(k, \varepsilon)$ on $\Gamma_0(N)$](../modular-forms-of-type-k-epsilon.md), not necessarily a cusp
 form, that is an eigenvector of the Hecke operators $T_p$, $p \nmid N$, with eigenvalues $a_p$. Let $K$ be a finite
 extension of $\mathbb{Q}$ containing the $a_p$ and the $\varepsilon(p)$, let $\lambda$ be a finite place of $K$ with
 residue characteristic $\ell$, and let $K_\lambda$ be the completion of $K$ at $\lambda$. Then there is a continuous semisimple
@@ -15,7 +15,7 @@ unramified outside $N\ell$, such that
 $$\operatorname{Tr}(F_{\rho_\lambda,p}) = a_p \qquad \text{and} \qquad \det(F_{\rho_\lambda,p}) = \varepsilon(p)\, p^{k-1} \qquad \text{for every prime } p \nmid N\ell,$$
 
 where unramified, $F_{\rho_\lambda,p}$ (the image of the arithmetic Frobenius) and continuity are as on
-[Semisimple Galois representations with the same Frobenius polynomials](semisimple-galois-representations-with-equal-frobenius-polynomials.md),
+[Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md),
 $K_\lambda$ carrying its $\lambda$-adic topology. By that lemma these conditions determine $\rho_\lambda$ up to isomorphism.
 
 This is Théorème 6.1 of Deligne–Serre, which they use without proof: in the introduction they ask the reader to accept
@@ -23,31 +23,31 @@ it until a complete proof by Deligne is published. Their Remarque 6.2 says how i
 from Hecke's results, taking for $\rho_\lambda$ the direct sum of two representations of degree $1$; for a cusp form it
 is proved in a special case by Deligne [4], and the general case is treated by another method by Langlands [11].
 
+Proof. By [the dichotomy for eigenforms](eigenforms-are-cuspidal-or-eisenstein.md), either some nonzero cusp form $g$ of
+type $(k, \varepsilon)$ on $\Gamma_0(N)$, an eigenvector of the $T_p$, $p \nmid N$, has the eigenvalues $a_p$, or
+$a_p = \psi(p) + \psi'(p)\, p^{k-1}$ for every $p \nmid N$, for Dirichlet characters $\psi$, $\psi'$ with
+$\psi\psi' = \varepsilon$. In the first case the
+[representation of the cuspidal eigenform $g$](lambda-adic-representations-of-cuspidal-eigenforms.md), which has the same
+$a_p$ and the same character $\varepsilon$, satisfies the conditions. In the second case the values of $\psi$ and
+$\psi'$ lie in $K$: for an automorphism $\sigma$ of $\overline{\mathbb{Q}}$ over $K$ and a class $a$ prime to $N$,
+$\sigma\psi(a) + \sigma\psi'(a)\, p^{k-1} = \psi(a) + \psi'(a)\, p^{k-1}$ for every prime $p \equiv a \pmod N$, since
+$a_p \in K$, and two such primes, which exist by
+[Dirichlet's theorem](../../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md),
+give $\sigma\psi'(a) = \psi'(a)$ and then $\sigma\psi(a) = \psi(a)$, as $k \ge 2$. So
+[the sum of two characters](representation-of-a-sum-of-two-characters.md) applies, and gives trace $a_p$ and determinant
+$\psi\psi'(p)\, p^{k-1} = \varepsilon(p)\, p^{k-1}$ at every $p \nmid N\ell$.
+
 ## Depends on
 
-- [Modular forms of type (k, ε) on Γ₀(N)](modular-forms-of-type-k-epsilon.md), for forms of type $(k, \varepsilon)$ and the operators $T_p$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Modular forms of type (k, ε) on Γ₀(N)](../modular-forms-of-type-k-epsilon.md), for forms of type $(k, \varepsilon)$ and the operators $T_p$
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the $\ell$-adic cyclotomic character $\chi_\ell$, through which $G$ acts on the $\ell$-power roots of unity, so that $\chi_\ell$ is unramified outside $\ell$ and takes the value $p$ at an arithmetic Frobenius element at $p \ne \ell$: when $f$ is an Eisenstein series, one of the two representations of degree $1$ whose sum is $\rho_\lambda$ (Remarque 6.2) is a Dirichlet character times a power of $\chi_\ell$
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the representations of the normalized eigenforms of weight $k = 2$ and of weight $k \ge 3$, which are the cases
-  $k \ge 2$ of [Diamond–Shurman's Theorem 9.6.5](../../../not-yet-classified/exists-galois-rep-charpoly-frob.md) (its case
-  $k = 1$ is Théorème 4.1 itself);
-- the reduction of a cuspidal $f$ to a primitive form: by the decomposition of §1.9 a cusp form that is an eigenvector
-  of the $T_p$, $p \nmid N$, has the eigenvalues $a_p$, $p \nmid N$, of a primitive form of level dividing $N$, whose
-  representations are defined over the completions of its own field of coefficients;
-- the realization of the representation over the given completion $K_\lambda$, which contains its traces and
-  determinants;
-- the Eisenstein case: the eigenvalues of an Eisenstein series that is an eigenvector of the $T_p$, from Hecke's
-  results ([9], p. 690, as cited in Deligne–Serre (1974), p. 521), and the two characters of degree $1$, a Dirichlet
-  character and one twisted by a power of the $\ell$-adic
-  [cyclotomic character](../cyclotomic-character-and-tate-twists.md), whose sum is $\rho_\lambda$.
+- [Eigenforms are cuspidal or Eisenstein](eigenforms-are-cuspidal-or-eisenstein.md), for the two cases
+- [λ-adic representations attached to cuspidal eigenforms of weight at least two](lambda-adic-representations-of-cuspidal-eigenforms.md), in the cuspidal case
+- [The representation of a sum of two characters](representation-of-a-sum-of-two-characters.md), in the Eisenstein case
+- [Dirichlet density of primes in an arithmetic progression](../../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md), for two primes in each class prime to $N$, which put the values of the characters in $K$
 
 ## Sources
 
