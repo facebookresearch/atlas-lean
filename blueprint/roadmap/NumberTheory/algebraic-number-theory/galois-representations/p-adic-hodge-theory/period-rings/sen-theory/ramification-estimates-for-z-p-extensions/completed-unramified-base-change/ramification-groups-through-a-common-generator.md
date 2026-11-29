@@ -1,22 +1,10 @@
 # Ramification groups through a common generator
 
-Let $B \subseteq B'$ be discrete valuation rings, with normalized valuations $v_B$ and $v_{B'}$, such that $v_{B'}(b) = v_B(b)$ for every $b \in B$, as for an extension with ramification index $1$. Let a group $G$ act on $B$ and a group $G'$ act on $B'$ by ring automorphisms, and let $\rho \colon G' \to G$ be a homomorphism compatible with the inclusion, $\sigma(b) = \rho(\sigma)(b)$ for $\sigma \in G'$ and $b \in B$. Let $x \in B$ generate $B$ as an algebra over a ring $A$ whose image $G$ fixes, and generate $B'$ as an algebra over a ring $A'$ whose image $G'$ fixes. Then for every $\sigma \in G'$
+Let $B \to B'$ be a map of discrete valuation rings with $v_{B'}(b) = v_B(b)$ for $b \in B$, let groups $G$ and $G'$ act on $B$ and $B'$ by ring automorphisms, and let $\rho \colon G' \to G$ be a homomorphism with $\sigma(b) = \rho(\sigma)(b)$ for $\sigma \in G'$ and $b \in B$. Let $x \in B$ generate $B$ as an algebra over a ring $A$ whose image $G$ fixes, and generate $B'$ as an algebra over a ring $A'$ whose image $G'$ fixes. Then for every integer $i$ the ramification group $G'_i$ of $B'$ at its maximal ideal is $\rho^{-1}(G_i)$.
 
-$$i_{G'}(\sigma) = v_{B'}(\sigma(x) - x) = v_B(\rho(\sigma)(x) - x) = i_G(\rho(\sigma)),$$
-
-and for every integer $i$ the ramification group $G'_i$ of $B'$ at its maximal ideal is $\rho^{-1}(G_i)$; if $\rho$ is surjective, $\rho(G'_i) = G_i$.
+On the way, $i_{G'}(\sigma) = i_G(\rho(\sigma))$ for $\sigma \in G'$, computed with the image of $x$ and with $x$ (`IsDiscreteValuationRing.iG_algebraMap`), and $\rho(G'_i) = G_i$ when $\rho$ is surjective (`IsDiscreteValuationRing.map_ramificationGroup_eq_of_algebraMap`).
 
 Applied to $B = \mathcal{O}_L$ and $B' = \mathcal{O}_{L'}$ for a finite Galois extension $L/K$ and an extension $L'/K'$ with $L \subseteq L'$, $K \subseteq K'$, a restriction isomorphism $\rho \colon \operatorname{Gal}(L'/K') \to \operatorname{Gal}(L/K)$, a common generator $x$ and $e(L'/L) = 1$, it identifies the lower ramification groups of the two extensions.
-
-## Depends on
-
-- [Ramification groups of local fields](../../../../../../discriminants-ramification/ramification-groups-of-local-fields.md), for the groups $G_i$ and $G'_i$
-
-## Proof depends on
-
-- [Ramification groups of local fields](../../../../../../discriminants-ramification/ramification-groups-of-local-fields.md), for $s \in G_i \iff v_B(s(x) - x) \ge i + 1$ when $x$ generates $B$, applied to $B$ and to $B'$; for a discrete valuation ring this is `Ideal.mem_ramificationGroup_maximalIdeal_iff_le_addVal`, or `IsDiscreteValuationRing.le_iG_iff_mem_ramificationGroup` for $i_G$ given by `IsDiscreteValuationRing.iG`
-
-The first equality is the definition of $i_{G'}$; the second holds as $\sigma(x) - x = \rho(\sigma)(x) - x$ lies in $B$, where the two valuations agree.
 
 ## Sources
 
