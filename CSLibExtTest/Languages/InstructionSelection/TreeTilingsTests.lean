@@ -57,15 +57,12 @@ private def literalValue (t : ir.Term Empty) : Nat :=
   | .func (.input v) _ => v
   | _ => 0
 
-private def literalCost (t : ir.Term Empty) : Nat := if literalValue t = 42 then 2 else 1
-
 private def tile : Id → Tile ir Instr
-  | .literal => ⟨0, literalClass, Fin.elim0, 1, literalCost,
-      fun t dst _ ↦ [.load (literalValue t) dst]⟩
-  | .mul => ⟨2, mulClass, fun _ ↦ .hole, 1, fun _ ↦ 2, fun _ dst src ↦ [.mul dst src]⟩
-  | .add => ⟨2, addClass, fun _ ↦ .hole, 1, fun _ ↦ 3, fun _ dst src ↦ [.add dst src]⟩
-  | .fused => ⟨2, addClass, fusedOperands, 2, fun _ ↦ 9, fun _ dst src ↦ [.fused dst src]⟩
-  | .write => ⟨1, writeClass, fun _ ↦ .hole, 1, fun _ ↦ 4, fun _ _ src ↦ [.write src]⟩
+  | .literal => ⟨0, literalClass, Fin.elim0, 1, 1, fun t dst _ ↦ [.load (literalValue t) dst]⟩
+  | .mul => ⟨2, mulClass, fun _ ↦ .hole, 1, 2, fun _ dst src ↦ [.mul dst src]⟩
+  | .add => ⟨2, addClass, fun _ ↦ .hole, 1, 3, fun _ dst src ↦ [.add dst src]⟩
+  | .fused => ⟨2, addClass, fusedOperands, 2, 9, fun _ dst src ↦ [.fused dst src]⟩
+  | .write => ⟨1, writeClass, fun _ ↦ .hole, 1, 4, fun _ _ src ↦ [.write src]⟩
 
 private def catalog : Finset Id := {.literal, .mul, .add, .fused, .write}
 private def primitiveCatalog : Finset Id := {.literal, .mul, .add, .write}
@@ -156,20 +153,20 @@ private theorem input_cover {entries : Finset Id} {greedy : Bool} (mem : Id.lite
     (highest : greedy = true → ∀ other ∈ entries, ∀ hs,
       Matches (tile other).pattern (input v) hs → (tile other).priority ≤ (tile .literal).priority) :
     StructuralTiles entries tile returnsValue greedy addr (input v) (some addr)
-      [.load v (some addr)] (if v = 42 then 2 else 1) := by
+      [.load v (some addr)] 1 := by
   have h := StructuralTiles.cover (tile := tile) (addr := addr) mem (literal_match v)
     (input_sorted v) highest Fin.elim0 Fin.elim0 (fun i ↦ i.elim0)
   simp only [tile, Tile.emit_mk, Tile.cost_mk] at h
-  simpa [input, returnsValue, literalCost, literalValue] using h
+  simpa [input, returnsValue, literalValue] using h
 
 private theorem input_unrestricted (v : Nat) (addr : List Nat) :
     StructuralTiles catalog tile returnsValue false addr (input v) (some addr)
-      [.load v (some addr)] (if v = 42 then 2 else 1) :=
+      [.load v (some addr)] 1 :=
   input_cover (by decide) v addr (by simp)
 
 private theorem input_greedy (v : Nat) (addr : List Nat) :
     StructuralTiles catalog tile returnsValue true addr (input v) (some addr)
-      [.load v (some addr)] (if v = 42 then 2 else 1) :=
+      [.load v (some addr)] 1 :=
   input_cover (by decide) v addr (by
     intro _ other _ _ hmatch
     cases other <;> simp only [tile, Tile.priority_mk] <;> try decide
@@ -344,9 +341,9 @@ private theorem primitive_valid (id : Id) (mem : id ∈ primitiveCatalog) :
   · exact False.elim ((by decide : Id.fused ∉ primitiveCatalog) mem)
   · exact write_valid
 
--- One literal tile emits the exact immediate at every v, not just a finite sample.
+-- One literal tile emits the exact immediate at every v and charges the same cost each time.
 example (v : Nat) : Tiles ({.literal} : Finset Id) tile returnsValue testValue testEffect testStep
-    false [] (input v) (some []) [.load v (some [])] (if v = 42 then 2 else 1) := by
+    false [] (input v) (some []) [.load v (some [])] 1 := by
   refine Tiles.intro ?_ (input_cover (by decide) v [] (by simp))
   intro id mem
   rw [Finset.mem_singleton] at mem
@@ -407,7 +404,7 @@ example : Tiles primitiveCatalog tile returnsValue testValue testEffect testStep
 example : ([Instr.load 0 (some [0]), .write [ [0] ] ].foldl testStep (7, fun _ ↦ 5)).1 = 0 := rfl
 
 private def emptyTile (_ : Unit) : Tile ir Instr :=
-  ⟨0, literalClass, Fin.elim0, 1, fun _ ↦ 1, fun _ _ _ ↦ []⟩
+  ⟨0, literalClass, Fin.elim0, 1, 1, fun _ _ _ ↦ []⟩
 
 private theorem empty_match : Matches (emptyTile ()).pattern (input 1) [] := by
   rw [emptyTile, Tile.pattern_mk]

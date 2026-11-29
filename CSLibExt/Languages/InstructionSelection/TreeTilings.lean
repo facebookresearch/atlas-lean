@@ -42,8 +42,9 @@ be finitely many operators, and an emitter receives the whole matched closed tre
 must be a well-sorted expression; a statement may occur only at the root. Recursively tile the
 root match's holes in the same mode, give hole number `i` the fresh temporary `addr ++ [i]`, and
 emit their code left to right before the instantiated root template. Expression roots return
-`some addr` and statement roots return `none`. The natural-number costs of matched instances add.
-With no holes their code and cost contributions are empty and zero; an empty catalog has no tiling.
+`some addr` and statement roots return `none`. Each use contributes the fixed natural-number
+cost of its catalog tile. With no holes their code and cost contributions are empty and zero;
+an empty catalog has no tiling.
 
 Validity is relative to the total IR expression evaluator `eval`, IR statement transformer
 `effect`, and target instruction step `step` on the source state and temporary store. At every

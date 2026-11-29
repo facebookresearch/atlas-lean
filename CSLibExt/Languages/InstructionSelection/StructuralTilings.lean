@@ -42,17 +42,17 @@ closed tree. Its operands, including those covered by the root tile, must be exp
 Hole number `i` is covered in the same mode at address `addr ++ [i]` with that address as its
 result temporary. The whole tiling returns `some addr` for an expression root and `none` for a
 statement root. The code concatenates the hole code left to right, then the template instantiated
-at the matched tree, optional root result and ordered hole addresses. The cost adds the
-natural-number costs of all matched tile instances; with no holes, the prefix code is empty
-and its cost is zero. With an empty catalog there is no tiling. If `greedy = true`, the root tile
-has maximal priority over all matching catalog entries (ties allowed), before testing whether
-its holes can be tiled. No semantic claim about the templates is made by this relation. -/
+at the matched tree, optional root result and ordered hole addresses. The cost adds the fixed
+natural-number cost of each tile used, counted once per use. With no holes, the prefix code is
+empty and its cost is zero. With an empty catalog there is no tiling. If `greedy = true`, the
+root tile has maximal priority over all matching catalog entries (ties allowed), before testing
+whether its holes can be tiled. No semantic claim about the templates is made by this relation. -/
 inductive StructuralTiles (catalog : Finset Id) (tile : Id → Tile L Instr)
     (returnsValue : ∀ {n}, L.Functions n → Bool) (greedy : Bool) :
     List Nat → L.Term Empty → Option (List Nat) → List Instr → Nat → Prop
   /-- **Structural covering by a root match.** Choose a matching catalog entry on a well-sorted
-  tree, subject to the greedy priority condition. Assemble ordered code and additive instance
-  costs from the covers of the holes and the chosen entry. -/
+  tree, subject to the greedy priority condition. Concatenate the hole code before the
+  instantiated template and add the chosen tile's fixed cost to the sum of the hole costs. -/
   | cover {id : Id} {n : Nat} {op : L.Functions n} {args : Fin n → L.Term Empty}
       {holes : List (L.Term Empty)} {addr : List Nat}
       (mem : id ∈ catalog)
@@ -69,7 +69,7 @@ inductive StructuralTiles (catalog : Finset Id) (tile : Id → Tile L Instr)
         ((List.ofFn codes).flatten ++ (tile id).emit (.func op args)
           (if returnsValue op then some addr else none)
           (List.ofFn fun i : Fin holes.length ↦ addr ++ [i.val]))
-        ((List.ofFn costs).sum + (tile id).cost (.func op args))
+        ((List.ofFn costs).sum + (tile id).cost)
 
 /-- **Structural completeness from schematic primitive tiles.** Suppose each ranked operator
 is accepted by a catalog entry whose pattern puts a hole at every immediate operand. The same
