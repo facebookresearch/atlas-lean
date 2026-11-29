@@ -15,6 +15,8 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Cospan
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
+import Mathlib.CategoryTheory.Preadditive.FunctorCategory
+
 /-!
 # Exact derived-diagram colimits with torsion integer modules
 
@@ -36,14 +38,7 @@ private abbrev B := ModuleCat.of ℤ (ZMod 6)
 private abbrev J := WalkingCospan
 private abbrev AId := AdditiveFunctor.of (𝟭 C)
 
-private def scalar (k : ℤ) : (𝟭 C) ⟶ (𝟭 C) where
-  app X := k • 𝟙 X
-  naturality {X Y} f := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    change (k : ℤ) • f.hom x = f.hom (k • x)
-    simpa only [Int.cast_smul_eq_zsmul] using (f.hom.map_smul k x).symm
+private def scalar (k : ℤ) : (𝟭 C) ⟶ (𝟭 C) := k • 𝟙 (𝟭 C)
 
 private abbrev Phi : J ⥤ (C ⥤+ C) :=
   cospan (ObjectProperty.homMk (scalar 2) : AId ⟶ AId)
