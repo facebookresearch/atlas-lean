@@ -10,7 +10,7 @@ with a weighted Laplacian $L(x) \in \mathbb R^{c\times c}$ of the complex graph:
 
 $$\hat L(x) = L_{11}(x) - L_{12}(x)L_{22}(x)^{-1}L_{21}(x).$$
 
-Then $\hat L(x)$ is again a weighted Laplacian on the remaining $\hat c = c - |\mathcal V_r|$ complexes: its diagonal entries are nonnegative, its off-diagonal entries have the Laplacian sign, and $\mathbb 1_{\hat c}^\top\hat L(x) = 0$ for every $x \in \mathbb R^m_+$.
+Then $\hat L(x)$ is again a weighted Laplacian on the remaining $\hat c = c - |\mathcal V_r|$ complexes: its diagonal entries are nonnegative, its off-diagonal entries have the Laplacian sign, and $\mathbb 1_{\hat c}^\top\hat L(x) = 0$ for every $x \in \mathbb R^m_+$. (This corrects Proposition 4.1 of arXiv:1212.2438, which states the result "for any subset of vertices" $\mathcal V_r$ without the path condition needed for $L_{22}$ to be invertible, and prints that the diagonal entries of $\hat L(x)$ are "positive" and its off-diagonal entries "nonnegative" rather than nonnegative diagonal and nonpositive off-diagonal.)
 
 **Reduction method.** Replacing $L(x)$ by $\hat L(x)$ and $Z$ by its columns for retained complexes yields a reduced network $\dot x = -\hat Z\hat L(x)\mathrm{Exp}(\hat Z^\top\mathrm{Ln}\,x)$ of the same form (a **Kron reduction**, as for resistive electrical networks), which keeps the form of a reaction network governed by enzyme kinetics on fewer complexes and approximates the transient behaviour of the retained metabolites.
 

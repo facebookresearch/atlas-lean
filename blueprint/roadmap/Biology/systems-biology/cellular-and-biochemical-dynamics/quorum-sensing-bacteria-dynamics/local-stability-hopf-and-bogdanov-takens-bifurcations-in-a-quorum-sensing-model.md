@@ -10,7 +10,7 @@ with saturation constant $K > 0$, bacterial decay parameter $b > 0$, and product
 
 $$\mathcal{J} = \frac{2u_*}{v_*(1 + K u_*^2)^2}, \qquad \Theta = \mathcal{J} - \frac{2u_*^3}{v_*^2(1 + K u_*^2)}.$$
 
-The Jacobian has trace $\mathcal{J} - b - 1$ and determinant $b - \Theta$, hence:
+The Jacobian has trace $\mathcal{J} - b - 1$ and determinant $b - \Theta$ (this corrects arXiv:2409.02764, which prints $\det J = b - (1 - u_*^2/[v_*(1 + K u_*^2)])\mathcal{J}$ in its local-stability proposition; direct differentiation of the source's Jacobian gives $b - \Theta$, which differs whenever $K > 0$), hence:
 1. if $\mathcal{J} < b + 1$ and $b > \Theta$, the steady state is locally asymptotically stable;
 2. if $\mathcal{J} > b + 1$ and $b > \Theta$, it is a repeller;
 3. if $b < \Theta$, it is a saddle.

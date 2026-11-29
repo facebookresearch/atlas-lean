@@ -6,7 +6,7 @@
 
 $$\text{(1)}\ \ n_d > n_u, \qquad\text{or}\qquad \text{(2)}\ \ n_d = n_u \text{ and } \kappa_{-n_d} > \kappa_{n_u}.$$
 
-The conditions are sufficient but not necessary: when $n_d = n_u$ and $\kappa_{-n_d} = \kappa_{n_u}$, existence depends on lower-order terms (for $2S \to 3S$ and $2S \to S$, both with rate constant $1$, $\pi(x) \propto 2/(x(x-1))$ is summable). Under (1) or (2), let $\tilde\pi^V(\tilde x) = \pi^V(V\tilde x)$ on $V^{-1}\mathbb Z_{\ge 0}$. For every sequence $\tilde x^V \to \tilde x \in (0, \infty)$,
+The conditions are sufficient but not necessary (this corrects Theorem 9 of arXiv:1410.4820, which states that a stationary distribution exists "if and only if" (1) or (2) holds): when $n_d = n_u$ and $\kappa_{-n_d} = \kappa_{n_u}$, existence depends on lower-order terms (for $2S \to 3S$ and $2S \to S$, both with rate constant $1$, $\pi(x) \propto 2/(x(x-1))$ is summable). Under (1) or (2), let $\tilde\pi^V(\tilde x) = \pi^V(V\tilde x)$ on $V^{-1}\mathbb Z_{\ge 0}$. For every sequence $\tilde x^V \to \tilde x \in (0, \infty)$,
 
 $$\lim_{V\to\infty} -\frac1V\ln\tilde\pi^V(\tilde x^V) = g(\tilde x) = -\int_{\tilde x_{\max}}^{\tilde x}\ln\Big(\frac{\sum_{n\ge0}\kappa_n u^{n}}{\sum_{n<0}\kappa_n u^{|n|}}\Big)\, du,$$
 
