@@ -39,6 +39,10 @@ example [IsFractionRing O K] (hO : IsOrder K O) :
 example [IsFractionRing O K] (hO : IsOrder K O) : hO.coprimeClass 1 = 1 :=
   hO.coprimeClass_one
 
+/-- The convention for `α = 0`: `coprimeClass 0` is the trivial class. -/
+example [IsFractionRing O K] (hO : IsOrder K O) : hO.coprimeClass 0 = 1 := by
+  simp [IsOrder.coprimeClass]
+
 #check @IsOrder.residueClassHom
 #check @IsOrder.range_residueClassHom
 #check @IsOrder.ker_residueClassHom
