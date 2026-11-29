@@ -70,7 +70,7 @@ private instance : Module.Projective R A :=
 private theorem nonfree : ¬ Module.Free R A := by
   intro h
   let _ := h
-  let _ : FaithfulSMul R A := Module.Free.faithfulSMul R A
+  let _ : FaithfulSMul R A := inferInstance
   have he : ((0, 1) : R) = 0 := eq_of_smul_eq_smul (fun x : A => by
     ext i j
     change (0 : F) * x i j = (0 : F) * x i j
@@ -124,8 +124,22 @@ private theorem baseZeroEval_pure (x : A) :
   simp [baseZeroEval, PiTensorProduct.isEmptyEquiv_apply_tprod]
 
 private theorem zeroEval_point (x : A) : zeroEval (point x) = x := by
-  simp [zeroEval, point, LinearMap.comp_apply,
-    ModuleCat.Algebra.Hochschild.coefficientUnliftEquiv_tprod, baseZeroEval_pure]
+  let e : ULift.{2} A ⊗[R] TensorPower R 0 A ≃ₗ[R] A ⊗[R] TensorPower R 0 A :=
+    ModuleCat.Algebra.Hochschild.coefficientUnliftEquiv R A A 0
+  have h : e (point x) =
+      x ⊗ₜ[R] PiTensorProduct.tprod R (fun i : Fin 0 => Fin.elim0 i) :=
+    ModuleCat.Algebra.Hochschild.coefficientUnliftEquiv_tprod
+      R A A 0 (ULift.up x) (fun i : Fin 0 => Fin.elim0 i)
+  change baseZeroEval (e (point x)) = x
+  exact (congrArg baseZeroEval h).trans (baseZeroEval_pure x)
+
+private theorem sum_finOne_function {D : Type*} [AddCommMonoid D]
+    (f : J → J → D) :
+    (∑ γ : Fin 1 → J, f (γ 0) (γ 1)) = ∑ j : J, f j j := by
+  exact Fintype.sum_equiv (Equiv.funUnique (Fin 1) J) _ _ (fun γ =>
+    congrArg₂ f
+      (congrArg γ (show (0 : Fin 1) = default from Subsingleton.elim _ _))
+      (congrArg γ (show (1 : Fin 1) = default from Subsingleton.elim _ _)))
 
 private theorem frame_zero_eval (x : A) :
     zeroEval ((frameMap.f 0).hom (point x)) = e10 * (x * e01) + e01 * (x * e10) := by
@@ -136,13 +150,8 @@ private theorem frame_zero_eval (x : A) :
   simp only [map_sum, baseZeroEval_pure] at he
   calc
     _ = ∑ γ : Fin 1 → J, «λ» (γ 0) * (x * μ (γ 1)) := he
-    _ = ∑ j : J, «λ» j * (x * μ j) := Fintype.sum_equiv
-      (Equiv.funUnique (Fin 1) J) _ _ (by
-        intro γ
-        change «λ» (γ 0) * (x * μ (γ 1)) =
-          «λ» (γ default) * (x * μ (γ default))
-        rw [show (0 : Fin 1) = default from Subsingleton.elim _ _,
-          show (1 : Fin 1) = default from Subsingleton.elim _ _])
+    _ = ∑ j : J, «λ» j * (x * μ j) :=
+      sum_finOne_function (fun i j => «λ» i * (x * μ j))
     _ = ∑ i : Fin 2, «λ» (ULift.up i) * (x * μ (ULift.up i)) :=
       Fintype.sum_equiv (Equiv.ulift : J ≃ Fin 2) _ _ (by intro j; cases j; rfl)
     _ = _ := by simp [«λ», μ, Fin.sum_univ_two]
@@ -159,8 +168,8 @@ private theorem homotopy_boundary :
     change ((ComplexShape.down ℕ).next 0) + 1 ≠ 0
     exact Nat.succ_ne_zero _
   have he := frameHomotopy.comm 0
-  rw [HomologicalComplex.dNext_eq_zero (C := C) (D := C) frameHomotopy.hom 0 hz,
-    HomologicalComplex.prevD_eq (C := C) (D := C) frameHomotopy.hom
+  rw [dNext_eq_zero (C := C) (D := C) frameHomotopy.hom 0 hz,
+    prevD_eq (C := C) (D := C) frameHomotopy.hom
       (show (ComplexShape.down ℕ).Rel 1 0 from rfl),
     zero_add] at he
   have hv := congrArg (fun f : C.X 0 ⟶ C.X 0 => zeroEval (f.hom (point e01))) he
