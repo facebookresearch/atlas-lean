@@ -68,13 +68,16 @@ private lemma detector_tprod (m : ℕ) (select : Fin m → A →ₗ[ℤ] ℤ)
     (a₀ : A) (a : Fin m → A) :
     detector m select (a₀ ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ a) =
       entry 0 0 a₀ * ∏ i, select i (a i) := by
-  rw [detector, TensorProduct.lift.tmul]
-  change entry 0 0 a₀ *
-      PiTensorProduct.lift
-        ((MultilinearMap.mkPiAlgebra ℤ (Fin m) ℤ).compLinearMap select)
-        (PiTensorProduct.tprod ℤ a) = _
-  rw [PiTensorProduct.lift.tprod]
-  rfl
+  let L : TensorPower ℤ m A →ₗ[ℤ] ℤ :=
+    PiTensorProduct.lift ((MultilinearMap.mkPiAlgebra ℤ (Fin m) ℤ).compLinearMap select)
+  let b : A →ₗ[ℤ] TensorPower ℤ m A →ₗ[ℤ] ℤ := (entry 0 0).smulRight L
+  have ht : detector m select (a₀ ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ a) =
+      b a₀ (PiTensorProduct.tprod ℤ a) := TensorProduct.lift.tmul b a₀ _
+  have hp : L (PiTensorProduct.tprod ℤ a) = ∏ i, select i (a i) :=
+    PiTensorProduct.lift.tprod
+      (φ := (MultilinearMap.mkPiAlgebra ℤ (Fin m) ℤ).compLinearMap select) a
+  have hb : b a₀ (PiTensorProduct.tprod ℤ a) = entry 0 0 a₀ * L (PiTensorProduct.tprod ℤ a) := rfl
+  exact ht.trans (hb.trans (congrArg (fun z : ℤ => entry 0 0 a₀ * z) hp))
 
 private abbrev twoWord : Fin 2 → A := fun _ => e01
 private abbrev oneWord : Fin 1 → A := fun _ => e01
@@ -99,17 +102,15 @@ private def actedOne : X₁ :=
   (e01 ⊗ₜ[ℤ] op e10) • (e10 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ oneWord)
 
 private lemma actedTwo_eq : actedTwo = e00 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ twoOutput := by
-  letI := TensorPower.outerModule ℤ A 1
+  let := TensorPower.outerModule ℤ A 1
   have h := TensorPower.outerModule_tprod ℤ A 1 e01 e10 e10 twoWord
-  dsimp only at h
   exact h.trans (congrArg₂
     (fun x y : A => x ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (Fin.snoc (Fin.init twoWord) y))
     e01_mul_e10 e01_mul_e10)
 
 private lemma actedOne_eq : actedOne = e00 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ oneOutput := by
-  letI := TensorPower.outerModule ℤ A 0
+  let := TensorPower.outerModule ℤ A 0
   have h := TensorPower.outerModule_tprod ℤ A 0 e01 e10 e10 oneWord
-  dsimp only at h
   have hf : Fin.snoc (Fin.init oneWord) e00 = oneOutput := by
     funext i
     fin_cases i
@@ -192,8 +193,8 @@ example :
     letI := TensorPower.outerModule ℤ A 1
     detectTwo (((2 : ℤ) • (e01 ⊗ₜ[ℤ] op e10)) •
       (e10 ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ twoWord)) = (2 : ℤ) := by
-  letI := TensorPower.outerModule ℤ A 1
-  letI : IsScalarTower ℤ (A ⊗[ℤ] Aᵐᵒᵖ) X₂ := TensorPower.outerScalarTower ℤ A 1
+  let := TensorPower.outerModule ℤ A 1
+  let : IsScalarTower ℤ (A ⊗[ℤ] Aᵐᵒᵖ) X₂ := TensorPower.outerScalarTower ℤ A 1
   rw [smul_assoc]
   change detectTwo ((2 : ℤ) • actedTwo) = (2 : ℤ)
   rw [map_smul, actedTwo_value]
