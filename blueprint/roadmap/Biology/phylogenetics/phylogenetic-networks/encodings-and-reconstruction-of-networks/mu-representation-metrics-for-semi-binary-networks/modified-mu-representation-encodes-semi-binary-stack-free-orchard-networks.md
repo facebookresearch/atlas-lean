@@ -18,7 +18,7 @@ the cardinality of the multiset symmetric difference (each element counted with 
 
 ## Depends on
 
-- [Orchard networks and cherry picking](../../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
+- [Orchard networks and cherry picking](../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
 
 ## Expansion
 

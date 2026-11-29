@@ -9,15 +9,15 @@
 
 ## Depends on
 
-- [Complex-balanced concentrations](../../../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Horn–Jackson: one equilibrium per compatibility class](../../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
+- [Complex-balanced concentrations](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Horn–Jackson: one equilibrium per compatibility class](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
 - [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
 - [Permanence of strongly endotactic networks](../global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)
 
 ## Proof depends on
 
-- [The pseudo-Helmholtz function does not increase along solutions](../../../complex-balancing-and-the-deficiency-zero-theore/antitone-on-pseudo-helmholtz.md)
-- [Equality in the Horn–Jackson inequality](../../../complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-eq-zero-iff.md)
+- [The pseudo-Helmholtz function does not increase along solutions](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/antitone-on-pseudo-helmholtz.md)
+- [Equality in the Horn–Jackson inequality](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-eq-zero-iff.md)
 
 ## Expansion
 

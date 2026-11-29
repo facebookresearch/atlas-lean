@@ -27,8 +27,8 @@ Each (B) statement implies each (A) statement. If the positive steady states of 
 - [Static and dynamic absolute concentration robustness](static-and-dynamic-absolute-concentration-robustness.md)
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
-- [Complex-balanced concentrations](../../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Horn–Feinberg: complex balancing for every choice of rate constants](../../complex-balancing-and-the-deficiency-zero-theore/exists-pos-is-complex-balanced.md)
+- [Complex-balanced concentrations](../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Horn–Feinberg: complex balancing for every choice of rate constants](../complex-balancing-and-the-deficiency-zero-theore/exists-pos-is-complex-balanced.md)
 - [Weakly reversible reaction network](../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
 - [Deficiency of a chemical reaction network](../../../../Dynamics/smooth-dynamics/deficiency.md)
 - [Global attractor conjecture for single linkage class networks](../../chemical-reaction-network-theory/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/global-attractor-conjecture-for-single-linkage-class-networks.md)
@@ -36,7 +36,7 @@ Each (B) statement implies each (A) statement. If the positive steady states of 
 
 ## Proof depends on
 
-- [Horn–Jackson: the positive equilibria](../../complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md)
+- [Horn–Jackson: the positive equilibria](../complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md)
 
 ## Expansion
 

@@ -22,7 +22,7 @@ Let $u$ be a non-leaf tree node of a phylogenetic network with children $v^{(1)}
 
 ## Depends on
 
-- [Orchard networks and cherry picking](../../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
+- [Orchard networks and cherry picking](../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
 
 ## Expansion
 

@@ -19,7 +19,7 @@
 
 ## Depends on
 
-- [F81 rate matrix](../../../time-reversible-nucleotide-substitution-models/f81-rate.md)
+- [F81 rate matrix](../../../substitution-models/time-reversible-nucleotide-substitution-models/f81-rate.md)
 
 ## Expansion
 

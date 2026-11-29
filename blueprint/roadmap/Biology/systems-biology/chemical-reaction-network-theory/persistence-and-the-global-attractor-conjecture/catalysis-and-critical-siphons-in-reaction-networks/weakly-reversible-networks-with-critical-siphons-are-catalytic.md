@@ -16,9 +16,9 @@
 
 ## Depends on
 
-- [Complex-balanced concentrations](../../../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Horn–Jackson: one equilibrium per compatibility class](../../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
-- [Horn–Jackson](../../../complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced-of-mass-action-field.md)
+- [Complex-balanced concentrations](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Horn–Jackson: one equilibrium per compatibility class](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
+- [Horn–Jackson](../../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced-of-mass-action-field.md)
 - [Is Siphon](../../../../not-yet-classified/siphon-prime-decomposition/is-siphon.md)
 - [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
 - [Stoichiometric subspace](../../../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)

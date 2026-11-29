@@ -13,7 +13,7 @@ import MathlibExt.RingTheory.RamificationInertia.HerbrandFunction
 # Tests for the function `i_G`
 
 The four properties of (1.37) of Fontaine–Ouyang in the generator setting, the independence of
-the generator, and `i_G(σ) = ∞` for `σ` fixing the generator.
+the generator, `i_G(σ) = ∞` for `σ` fixing the generator, and `i_G` of an inverse.
 -/
 
 open IsLocalRing IsDiscreteValuationRing
@@ -41,3 +41,7 @@ example (σ : G) (h : σ • x = x) : iG x σ = ⊤ := by
 example {y : B} (hx : Algebra.adjoin A {x} = ⊤) (hy : Algebra.adjoin A {y} = ⊤) (σ : G) :
     iG x σ = iG y σ :=
   iG_eq_iG hx hy σ
+
+/-- `i_G(σ⁻¹ τ⁻¹) = i_G(τ σ)`. -/
+example (σ τ : G) : iG x (σ⁻¹ * τ⁻¹) = iG x (τ * σ) := by
+  rw [← mul_inv_rev, iG_inv]

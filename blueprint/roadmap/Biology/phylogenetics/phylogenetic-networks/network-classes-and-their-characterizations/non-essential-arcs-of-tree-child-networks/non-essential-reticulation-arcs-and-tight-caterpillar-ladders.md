@@ -14,7 +14,7 @@ $$q_k, q_{k-1}, p_k, q_{k-2}, p_{k-1}, \dots, q_2, p_3, q_1, p_2, p_1$$
 
 ## Depends on
 
-- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+- [Tree-child networks](../../classes-of-phylogenetic-networks/tree-child-networks.md)
 
 ## Expansion
 
