@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Languages.LambdaCalculus.LocallyNameless.Fsub.Subtype
+import CSLibExt.Languages.LambdaCalculus.LocallyNameless.Fsub.Kernel
 
 /-!
 # The deterministic fragment of full F-sub subtyping
@@ -22,12 +23,18 @@ locally nameless syntax and its full subtyping relation `Sub`. Negation is `¬τ
 A fragment statement `Γ ⊢ σ ≤ τ` has a negative context, a negative left side and a positive right
 side (`IsStmt`). Membership is decidable (`isStmt`, `isStmt_eq_true_iff`).
 
-On fragment statements, `Sub` is the height-indexed relation `D` with the three rules DTop, DVar
-and DAllNeg (`sub_iff_exists_D`). The relation `D` is deterministic:
+On well-formed fragment statements, `Sub` is the height-indexed relation `D` with the three rules
+DTop, DVar and DAllNeg (`sub_iff_exists_D`). The relation `D` is deterministic:
 - heights are unique (`D.height_unique`);
 - each statement is the conclusion of one rule only (`D.top_iff`, `D.var_iff`, `D.all_neg_iff`);
 - the premises of a fragment statement are fragment statements (`IsStmt.var_premise`,
   `IsStmt.all_neg_premise`).
+
+The blocks of `Frag` and the rule DAllNeg of `D` quantify cofinitely over names. These cofinite
+encodings agree with Pierce's definitions when the type of variables `Var` has a fresh name for
+every finite set (`HasFresh`), the instance that `isStmt_eq_true_iff`, `D.height_unique` and the
+conservativity theorems assume. Without it a cofinite premise can hold vacuously, for instance
+when `Var` has a single name.
 
 The rules therefore run as one partial function, `elabStep`, on well-formed fragment statements
 (`D.succ_iff_elabStep`, `D.zero_iff`). Subtyping there holds exactly when iterating `elabStep`
@@ -104,7 +111,9 @@ def extendBlock : List Var → List (Ty Var) → Env Var → Env Var
 unbounded block `∀α₀..αₙ. ¬σ'` with `σ'` positive. `Frag n true τ` says that `τ` is
 `n`-positive: `⊤`, or a bounded block `∀α₀≤φ₀..αₙ≤φₙ. ¬τ'` with negative bounds and body (Pierce,
 Definitions 6.3.5-6.3.6). Block bodies are opened cofinitely. The bounds are negative types of the
-enclosing scope, so no bound mentions its own block's variables, which is Pierce's stipulation. -/
+enclosing scope, so no bound mentions its own block's variables, which is Pierce's stipulation.
+The cofinite encoding agrees with Pierce's definition when the type of variables `Var` has a fresh
+name for every finite set (`HasFresh`), as `isStmt_eq_true_iff` assumes. -/
 inductive Frag (n : ℕ) : Bool → Ty Var → Prop
   /-- **Variables are negative.** -/
   | var (X : Var) : Frag n false (fvar X)
@@ -656,7 +665,8 @@ private theorem frag_iff_chk (n : ℕ) [HasFresh Var] (b : Bool) (t : Ty Var) :
       openE_replicate_none] at this
 
 /-- **Fragment membership is decidable.** The check `isStmt` decides fragment statements. It is
-syntactic: well-formedness is a separate hypothesis wherever `Sub` is involved. -/
+syntactic: well-formedness is a separate hypothesis wherever `Sub` is involved. The type of
+variables `Var` has a fresh name for every finite set. -/
 theorem isStmt_eq_true_iff [HasFresh Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty Var} :
     isStmt n Γ σ τ = true ↔ IsStmt n Γ σ τ := by
   have hb : ∀ b : (_ : Var) × Binding Var, (match b.2 with
@@ -680,7 +690,10 @@ theorem isStmt_eq_true_iff [HasFresh Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty V
 
 /-- **The deterministic relation.** `D n Γ h σ τ`: the statement `Γ ⊢ σ ≤ τ` has a derivation of
 height `h` by the rules DTop, DVar and DAllNeg (Pierce's system F≤D at width `n`; Álvarez Castro,
-Definition 5.7). -/
+Definition 5.7). The width `n` is Pierce's: blocks have `n + 1` binders, so Álvarez Castro's width
+`w`, which counts binders, is `n + 1`. The cofinite premise of DAllNeg agrees with Pierce's rule
+when the type of variables `Var` has a fresh name for every finite set (`HasFresh`), as
+`D.height_unique` and the conservativity theorems assume. -/
 inductive D [DecidableEq Var] (n : ℕ) : Env Var → ℕ → Ty Var → Ty Var → Prop
   /-- **DTop.** Every statement `Γ ⊢ σ ≤ ⊤` holds at height 0. -/
   | dtop {Γ : Env Var} {σ : Ty Var} : D n Γ 0 σ top
@@ -777,7 +790,9 @@ private theorem negEnv_extendBlock (n : ℕ) {Γ : Env Var} (hΓ : NegEnv n Γ) 
       · exact ⟨φ, rfl, hφs φ (by simp)⟩
       · exact hΓ b hb
 
-private theorem stmt_var_premise [DecidableEq Var] (n : ℕ) {Γ : Env Var} {X : Var} {B τ : Ty Var}
+/-- **Premise closure, DVar** (Pierce, Fact 6.3.2). The premise of a fragment statement under DVar
+is a fragment statement. -/
+theorem IsStmt.var_premise [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {B τ : Ty Var}
     (hs : IsStmt n Γ (fvar X) τ) (hB : Binding.sub B ∈ Γ.dlookup X) : IsStmt n Γ B τ := by
   obtain ⟨B', hb, hB'⟩ := hs.1 _ (List.of_mem_dlookup hB)
   cases hb
@@ -825,30 +840,16 @@ private theorem frag_pos_block_body (n : ℕ) [HasFresh Var] {φs : List (Ty Var
     rwa [show Xs.reverse.map some = Xs.reverse.map some ++ [] by simp, ← openBlock_openE,
       List.append_nil, openE_replicate_none] at this
 
-private def swapV [DecidableEq Var] (X Y Z : Var) : Var := if Z = X then Y else if Z = Y then X
-    else Z
-
-private theorem swapV_swapV [DecidableEq Var] (X Y Z : Var) : swapV X Y (swapV X Y Z) = Z := by
-  unfold swapV; split_ifs <;> simp_all
-
-private theorem swapV_of_ne [DecidableEq Var] {X Y Z : Var} (hX : Z ≠ X) (hY : Z ≠ Y) : swapV X Y
-    Z = Z := by
-  simp [swapV, hX, hY]
-
-private theorem swapV_injective [DecidableEq Var] (X Y : Var) : Function.Injective (swapV X Y) :=
-    fun a b h => by
-  rw [← swapV_swapV X Y a, h, swapV_swapV]
-
 private def swapT [DecidableEq Var] (X Y : Var) : Ty Var → Ty Var
   | top => top
   | bvar j => bvar j
-  | fvar Z => fvar (swapV X Y Z)
+  | fvar Z => fvar (Equiv.swap X Y Z)
   | arrow a b => arrow (swapT X Y a) (swapT X Y b)
   | all a b => all (swapT X Y a) (swapT X Y b)
   | sum a b => sum (swapT X Y a) (swapT X Y b)
 
 private theorem swapT_openRec [DecidableEq Var] (X Y W : Var) : ∀ (t : Ty Var) (k : ℕ),
-    swapT X Y (t⟦k ↝ fvar W⟧ᵞ) = (swapT X Y t)⟦k ↝ fvar (swapV X Y W)⟧ᵞ
+    swapT X Y (t⟦k ↝ fvar W⟧ᵞ) = (swapT X Y t)⟦k ↝ fvar (Equiv.swap X Y W)⟧ᵞ
   | top, _ => rfl
   | bvar j, k => by by_cases h : k = j <;> simp [openRec, swapT, h]
   | fvar _, _ => rfl
@@ -870,7 +871,7 @@ private theorem swapT_allBounds [DecidableEq Var] (X Y : Var) (t : Ty Var) : ∀
   | φ :: φs => by simp only [allBounds, swapT, List.map_cons, swapT_allBounds X Y t φs]
 
 private theorem swapT_openBlock [DecidableEq Var] (X Y : Var) : ∀ (Ws : List Var) (t : Ty Var),
-    swapT X Y (openBlock Ws t) = openBlock (Ws.map (swapV X Y)) (swapT X Y t)
+    swapT X Y (openBlock Ws t) = openBlock (Ws.map (Equiv.swap X Y)) (swapT X Y t)
   | [], _ => rfl
   | W :: Ws, t => by
     simp only [openBlock, List.map_cons, List.length_map, swapT_openBlock X Y Ws, swapT_openRec]
@@ -881,7 +882,7 @@ private theorem swapT_eq_self [DecidableEq Var] {X Y : Var} : ∀ {t : Ty Var}, 
   | bvar _, _, _ => rfl
   | fvar Z, hX, hY => by
     simp only [Ty.fv, Finset.mem_singleton] at hX hY
-    simp only [swapT, swapV_of_ne (Ne.symm hX) (Ne.symm hY)]
+    simp only [swapT, Equiv.swap_apply_of_ne_of_ne (Ne.symm hX) (Ne.symm hY)]
   | arrow a b, hX, hY => by
     simp only [Ty.fv, Finset.mem_union, not_or] at hX hY
     simp only [swapT, swapT_eq_self hX.1 hY.1, swapT_eq_self hX.2 hY.2]
@@ -901,23 +902,23 @@ private def swapB [DecidableEq Var] (X Y : Var) : Binding Var → Binding Var
   | .ty B => .ty (swapT X Y B)
 
 private def swapE [DecidableEq Var] (X Y : Var) (Γ : Env Var) : Env Var :=
-  Γ.map fun b => ⟨swapV X Y b.1, swapB X Y b.2⟩
+  Γ.map fun b => ⟨Equiv.swap X Y b.1, swapB X Y b.2⟩
 
 private theorem dlookup_swapE [DecidableEq Var] (X Y Z : Var) : ∀ Γ : Env Var,
-    (swapE X Y Γ).dlookup (swapV X Y Z) = (Γ.dlookup Z).map (swapB X Y)
+    (swapE X Y Γ).dlookup (Equiv.swap X Y Z) = (Γ.dlookup Z).map (swapB X Y)
   | [] => rfl
   | ⟨W, b⟩ :: Γ => by
     simp only [swapE, List.map_cons] at *
     by_cases h : Z = W
     · subst h; simp [List.dlookup_cons_eq]
-    · have h' : swapV X Y Z ≠ swapV X Y W := fun e => h (swapV_injective X Y e)
+    · have h' : Equiv.swap X Y Z ≠ Equiv.swap X Y W := (Equiv.swap X Y).injective.ne h
       rw [List.dlookup_cons_ne _ _ h', List.dlookup_cons_ne _ _ h]
       exact dlookup_swapE X Y Z Γ
 
 private theorem swapE_extendBlock [DecidableEq Var] (X Y : Var) : ∀ (Ws : List Var)
     (φs : List (Ty Var)) (Γ : Env Var),
     swapE X Y (extendBlock Ws φs Γ) =
-      extendBlock (Ws.map (swapV X Y)) (φs.map (swapT X Y)) (swapE X Y Γ)
+      extendBlock (Ws.map (Equiv.swap X Y)) (φs.map (swapT X Y)) (swapE X Y Γ)
   | [], _, _ => by cases ‹List (Ty Var)› <;> rfl
   | _ :: _, [], _ => rfl
   | W :: Ws, φ :: φs, Γ => by
@@ -937,7 +938,7 @@ private theorem swapE_eq_self [DecidableEq Var] {X Y : Var} : ∀ {Γ : Env Var}
     simp only [swapE, List.map_cons]
     have hΓ := swapE_eq_self hX.2.2 hY.2.2
     simp only [swapE] at hΓ
-    rw [hΓ, swapV_of_ne (Ne.symm hX.1) (Ne.symm hY.1)]
+    rw [hΓ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hX.1) (Ne.symm hY.1)]
     congr
     cases b with
     | sub B => simp only [swapB, swapT_eq_self (by simpa [Binding.fv] using hX.2.1)
@@ -956,16 +957,16 @@ private theorem D_swap [DecidableEq Var] (n : ℕ) (X Y : Var) {Γ : Env Var} {h
     rfl
   | @dall_neg Γ σ τ φs h L hlen _ ih =>
     rw [swapT_allTop, swapT_neg, swapT_allBounds, swapT_neg]
-    refine .dall_neg (L.image (swapV X Y)) (by simp [hlen]) fun Zs hZs hnd hfr => ?_
-    have h1 := ih (Zs.map (swapV X Y)) (by simp [hZs])
-      ((List.nodup_map_iff (swapV_injective X Y)).mpr hnd)
+    refine .dall_neg (L.image (Equiv.swap X Y)) (by simp [hlen]) fun Zs hZs hnd hfr => ?_
+    have h1 := ih (Zs.map (Equiv.swap X Y)) (by simp [hZs])
+      ((List.nodup_map_iff (Equiv.swap X Y).injective).mpr hnd)
       (fun W hW hWL => by
         obtain ⟨V, hV, rfl⟩ := List.mem_map.mp hW
-        exact hfr V hV (Finset.mem_image.mpr ⟨_, hWL, swapV_swapV X Y V⟩))
+        exact hfr V hV (Finset.mem_image.mpr ⟨_, hWL, Equiv.swap_apply_self X Y V⟩))
     rw [swapE_extendBlock, swapT_openBlock, swapT_openBlock, List.map_map] at h1
-    have hid : Zs.map (swapV X Y ∘ swapV X Y) = Zs := by
+    have hid : Zs.map (Equiv.swap X Y ∘ Equiv.swap X Y) = Zs := by
       conv_rhs => rw [← List.map_id Zs]
-      exact List.map_congr_left fun V _ => swapV_swapV X Y V
+      exact List.map_congr_left fun V _ => Equiv.swap_apply_self X Y V
     rwa [hid] at h1
 
 private theorem nodup_swap_step {Ps Xs Ys : List Var} {X Y : Var}
@@ -985,12 +986,12 @@ private theorem nodup_swap_step {Ps Xs Ys : List Var} {X Y : Var}
   exact hq.nodup_iff.mpr
     (List.nodup_cons.mpr ⟨by simp only [List.mem_append, not_or]; exact hY, hnd⟩)
 
-private theorem map_swapV_eq_self [DecidableEq Var] {X Y : Var} {Zs : List Var} (hX : X ∉ Zs)
+private theorem map_swap_eq_self [DecidableEq Var] {X Y : Var} {Zs : List Var} (hX : X ∉ Zs)
     (hY : Y ∉ Zs) :
-    Zs.map (swapV X Y) = Zs := by
+    Zs.map (Equiv.swap X Y) = Zs := by
   conv_rhs => rw [← List.map_id Zs]
   exact List.map_congr_left fun Z hZ =>
-    swapV_of_ne (fun e => hX (e ▸ hZ)) (fun e => hY (e ▸ hZ))
+    Equiv.swap_apply_of_ne_of_ne (fun e => hX (e ▸ hZ)) (fun e => hY (e ▸ hZ))
 
 /-- **Renaming the names of a block.** -/
 private theorem D_rename_block [DecidableEq Var] (n : ℕ) {Γ : Env Var} {φs : List (Ty Var)}
@@ -1008,10 +1009,10 @@ private theorem D_rename_block [DecidableEq Var] (n : ℕ) {Γ : Env Var} {φs :
     have hXS : X ∉ S := hfr X (by simp)
     have hYS : Y ∉ S := hfr Y (by simp)
     have hsw := D_swap n X Y hd
-    have hmap : (Ps ++ X :: Xs).map (swapV X Y) = Ps ++ [Y] ++ Xs := by
-      simp only [List.map_append, List.map_cons, map_swapV_eq_self hXP hYP,
-        map_swapV_eq_self hXX hYX, List.append_assoc, List.singleton_append]
-      simp [swapV]
+    have hmap : (Ps ++ X :: Xs).map (Equiv.swap X Y) = Ps ++ [Y] ++ Xs := by
+      simp only [List.map_append, List.map_cons, map_swap_eq_self hXP hYP,
+        map_swap_eq_self hXX hYX, List.append_assoc, List.singleton_append]
+      rw [Equiv.swap_apply_left]
     have hφs' : φs.map (swapT X Y) = φs := by
       conv_rhs => rw [← List.map_id φs]
       exact List.map_congr_left fun φ hφ =>
@@ -1084,27 +1085,6 @@ private theorem frag_closed [HasFresh Var] {n : ℕ} {b : Bool} {t : Ty Var} (h 
     : Closed t :=
   fun k δ => chk_closed n (tsize t + 1) b t (Nat.lt_succ_self _) [] ((frag_iff_chk n b t).mp h) k
     (by simp) δ
-
-private theorem wf_lookup [DecidableEq Var] {Γ : Env Var} (hΓ : Γ.Wf) {X : Var} {B : Ty Var}
-    (hB : Binding.sub B ∈ Γ.dlookup X) : B.Wf Γ := by
-  induction hΓ with
-  | empty => simp at hB
-  | @sub Γ Y τ hΓ hτ hY ih =>
-    have hok := Env.Wf.to_ok (Env.Wf.sub hΓ hτ hY)
-    by_cases h : X = Y
-    · subst h
-      simp only [List.dlookup_cons_eq, Option.mem_def, Option.some.injEq, Binding.sub.injEq] at hB
-      subst hB
-      exact Ty.Wf.weaken_cons hτ hok
-    · rw [List.dlookup_cons_ne _ _ h] at hB
-      exact Ty.Wf.weaken_cons (ih hB) hok
-  | @ty Γ Y τ hΓ hτ hY ih =>
-    have hok := Env.Wf.to_ok (Env.Wf.ty hΓ hτ hY)
-    by_cases h : X = Y
-    · subst h
-      simp [List.dlookup_cons_eq] at hB
-    · rw [List.dlookup_cons_ne _ _ h] at hB
-      exact Ty.Wf.weaken_cons (ih hB) hok
 
 private theorem wf_open_cons [DecidableEq Var] [HasFresh Var] {Γ : Env Var} (hΓ : Γ.Wf)
     {a b β : Ty Var}
@@ -1232,7 +1212,7 @@ private theorem sub_of_D [DecidableEq Var] [HasFresh Var] (n : ℕ) {Γ : Env Va
   | dtop => intro _ hΓ hσ _; exact Sub.top hΓ hσ
   | dvar hB _ _ ih =>
     intro hs hΓ _ hτ
-    exact Sub.trans_tvar hB (ih (stmt_var_premise n hs hB) hΓ (wf_lookup hΓ hB) hτ)
+    exact Sub.trans_tvar hB (ih (hs.var_premise hB) hΓ (Kernel.wf_of_bind_sub hΓ hB) hτ)
   | @dall_neg Γ σ τ φs h L hlen _ ih =>
     intro hs hΓ hσ hτ
     have hc : ∀ φ ∈ φs, Closed φ := fun φ hφ => frag_closed (pos_block_bounds n hs.2.2 φ hφ)
@@ -1272,7 +1252,7 @@ private theorem D_of_sub [DecidableEq Var] [HasFresh Var] (n : ℕ) {Γ : Env Va
     exact absurd hA.symm (allTop_neg_ne_fvar _ _ _)
   | @trans_tvar σ' Γ τ X hB _ ih =>
     refine ⟨fun hs => ?_, ?_⟩
-    · obtain ⟨h, hd⟩ := ih.1 (stmt_var_premise n hs hB)
+    · obtain ⟨h, hd⟩ := ih.1 (hs.var_premise hB)
       by_cases hτ : τ = top
       · subst hτ; exact ⟨0, .dtop⟩
       · exact ⟨h + 1, .dvar hB hτ hd⟩
@@ -1379,7 +1359,9 @@ theorem sub_iff_exists_D [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env Va
 
 /-! ### Determinism -/
 
-private theorem D_top_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ : Ty Var} {h : ℕ} :
+/-- **Rule exclusivity, DTop.** A statement with right side `⊤` is derived by DTop only, at
+height 0. -/
+theorem D.top_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ : Ty Var} {h : ℕ} :
     D n Γ h σ top ↔ h = 0 := by
   constructor
   · intro hd
@@ -1390,7 +1372,9 @@ private theorem D_top_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ : Ty Va
     | dall_neg _ _ _ => exact absurd ht.symm (allBounds_neg_ne_top _ _)
   · rintro rfl; exact .dtop
 
-private theorem D_var_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {τ : Ty Var} {h : ℕ}
+/-- **Rule exclusivity, DVar.** Against a right side other than `⊤`, a variable is derived by
+DVar only, through its bound. -/
+theorem D.var_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {τ : Ty Var} {h : ℕ}
     (hτ : τ ≠ top) :
     D n Γ h (fvar X) τ ↔ ∃ h' B, h = h' + 1 ∧ Binding.sub B ∈ Γ.dlookup X ∧ D n Γ h' B τ := by
   constructor
@@ -1402,9 +1386,11 @@ private theorem D_var_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {
     | dall_neg _ _ _ => exact absurd hx.symm (allTop_neg_ne_fvar _ _ _)
   · rintro ⟨h', B, rfl, hB, hd⟩; exact .dvar hB hτ hd
 
-private theorem D_all_neg_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
-    {φs : List (Ty Var)} {h : ℕ}
-    (hlen : φs.length = n + 1) :
+/-- **Rule exclusivity, DAllNeg.** A negative block against a positive block is derived by
+DAllNeg only, from the flipped comparison of the bodies at every list of `n + 1` distinct names
+avoiding some finite set. -/
+theorem D.all_neg_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
+    {φs : List (Ty Var)} {h : ℕ} (hlen : φs.length = n + 1) :
     D n Γ h (allTop (n + 1) (neg σ)) (allBounds φs (neg τ)) ↔
       ∃ h', ∃ L : Finset Var, h = h' + 1 ∧ ∀ Xs : List Var, Xs.length = n + 1 → Xs.Nodup →
         (∀ X ∈ Xs, X ∉ L) → D n (extendBlock Xs φs Γ) h' (openBlock Xs τ) (openBlock Xs σ) := by
@@ -1421,62 +1407,32 @@ private theorem D_all_neg_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ τ 
       exact ⟨_, L, rfl, hd'⟩
   · rintro ⟨h', L, rfl, hd⟩; exact .dall_neg L hlen hd
 
-/-- **Unique heights.** All derivations of a statement have the same height. -/
+/-- **Unique heights.** All derivations of a statement have the same height. The type of variables
+`Var` has a fresh name for every finite set. -/
 theorem D.height_unique [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env Var} {h h' : ℕ}
     {σ τ : Ty Var} (hd : D n Γ h σ τ) (hd' : D n Γ h' σ τ) : h = h' := by
   induction hd generalizing h' with
-  | dtop => exact (D_top_iff.mp hd').symm
+  | dtop => exact (D.top_iff.mp hd').symm
   | dvar hB hτ _ ih =>
-    obtain ⟨h'', B', rfl, hB', hd''⟩ := (D_var_iff hτ).mp hd'
+    obtain ⟨h'', B', rfl, hB', hd''⟩ := (D.var_iff hτ).mp hd'
     rw [Option.mem_def] at hB hB'
     rw [hB] at hB'
     cases hB'
     rw [ih hd'']
   | @dall_neg Γ σ τ φs h L hlen _ ih =>
-    obtain ⟨h'', L', rfl, hD'⟩ := (D_all_neg_iff hlen).mp hd'
+    obtain ⟨h'', L', rfl, hD'⟩ := (D.all_neg_iff hlen).mp hd'
     obtain ⟨Xs, hl, hnd, hfr⟩ := exists_fresh_list (n + 1) (L ∪ L')
     rw [ih Xs hl hnd (fun X hX hm => hfr X hX (Finset.mem_union_left _ hm))
       (hD' Xs hl hnd (fun X hX hm => hfr X hX (Finset.mem_union_right _ hm)))]
 
-/-- **Rule exclusivity, DTop.** A statement with right side `⊤` is derived by DTop only, at
-height 0. -/
-theorem D.top_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ : Ty Var} {h : ℕ} :
-    D n Γ h σ top ↔ h = 0 := by
-  exact D_top_iff
-
-/-- **Rule exclusivity, DVar.** Against a right side other than `⊤`, a variable is derived by
-DVar only, through its bound. -/
-theorem D.var_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {τ : Ty Var} {h : ℕ}
-    (hτ : τ ≠ top) :
-    D n Γ h (fvar X) τ ↔ ∃ h' B, h = h' + 1 ∧ Binding.sub B ∈ Γ.dlookup X ∧ D n Γ h' B τ := by
-  exact D_var_iff hτ
-
-/-- **Rule exclusivity, DAllNeg.** A negative block against a positive block is derived by
-DAllNeg only, from the flipped comparison of the bodies at every name list avoiding some finite
-set. -/
-theorem D.all_neg_iff [DecidableEq Var] {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
-    {φs : List (Ty Var)} {h : ℕ} (hlen : φs.length = n + 1) :
-    D n Γ h (allTop (n + 1) (neg σ)) (allBounds φs (neg τ)) ↔
-      ∃ h', ∃ L : Finset Var, h = h' + 1 ∧ ∀ Xs : List Var, Xs.length = n + 1 → Xs.Nodup →
-        (∀ X ∈ Xs, X ∉ L) → D n (extendBlock Xs φs Γ) h' (openBlock Xs τ) (openBlock Xs σ) := by
-  exact D_all_neg_iff hlen
-
-/-- **Premise closure, DVar** (Pierce, Fact 6.3.2). The premise of a fragment statement under DVar
-is a fragment statement. -/
-theorem IsStmt.var_premise [DecidableEq Var] {n : ℕ} {Γ : Env Var} {X : Var} {B τ : Ty Var}
-    (hs : IsStmt n Γ (fvar X) τ) (hB : Binding.sub B ∈ Γ.dlookup X) : IsStmt n Γ B τ := by
-  exact stmt_var_premise n hs hB
-
 /-- **Premise closure, DAllNeg** (Pierce, Fact 6.3.2). The premises of a fragment statement under
-DAllNeg are fragment statements, at every name list avoiding some finite set. -/
+DAllNeg are fragment statements, at every list of `n + 1` distinct names avoiding some finite
+set. -/
 theorem IsStmt.all_neg_premise {n : ℕ} {Γ : Env Var} {σ τ : Ty Var}
-    {φs : List (Ty Var)} (hlen : φs.length = n + 1)
-    (hs : IsStmt n Γ (allTop (n + 1) (neg σ)) (allBounds φs (neg τ))) :
+    {φs : List (Ty Var)} (hs : IsStmt n Γ (allTop (n + 1) (neg σ)) (allBounds φs (neg τ))) :
     ∃ L : Finset Var, ∀ Xs : List Var, Xs.length = n + 1 → Xs.Nodup → (∀ X ∈ Xs, X ∉ L) →
       IsStmt n (extendBlock Xs φs Γ) (openBlock Xs τ) (openBlock Xs σ) := by
   classical
-  -- `hs` already fixes the block width, so `hlen` is implied; it is referenced, not needed.
-  have _ := hlen
   rcases frag_false_inv hs.2.1 with ⟨X, hX⟩ | ⟨σ', L₁, hσ', h₁⟩
   · exact absurd hX (allTop_neg_ne_fvar _ _ _)
   · rcases frag_true_inv hs.2.2 with hT | ⟨φs', τ', L₂, hτ', -, hφs', h₂⟩
@@ -1525,7 +1481,9 @@ def elabStep [DecidableEq Var] [HasFresh Var] (n : ℕ) (Γ : Env Var) (σ τ : 
       | none => none
 
 /-- **Running the elaboration.** `elabRun n k Γ σ τ`: at most `k` elaboration steps from
-`Γ ⊢ σ ≤ τ` reach a statement whose right side is `⊤`. -/
+`Γ ⊢ σ ≤ τ` reach a statement whose right side is `⊤`. The fuel `k` bounds the run, so `false` at
+one fuel does not refute subtyping: `sub_iff_elabRun` characterizes subtyping by the existence of
+some fuel. The check `isStmt` reads the shape of a statement only, not its well-formedness. -/
 def elabRun [DecidableEq Var] [HasFresh Var] (n : ℕ) : ℕ → Env Var → Ty Var → Ty Var → Bool
   | _, _, _, top => true
   | 0, _, _, _ => false
@@ -1533,38 +1491,6 @@ def elabRun [DecidableEq Var] [HasFresh Var] (n : ℕ) : ℕ → Env Var → Ty 
     match elabStep n Γ σ τ with
     | some J => elabRun n k J.1 J.2.1 J.2.2
     | none => false
-
-private theorem fv_subset_openRec [DecidableEq Var] : ∀ (t : Ty Var) (k : ℕ) (δ : Ty Var), t.fv ⊆
-    (t⟦k ↝ δ⟧ᵞ).fv
-  | top, _, _ => by simp [Ty.fv]
-  | bvar _, _, _ => by simp [Ty.fv]
-  | fvar _, _, _ => by simp [Ty.fv, openRec]
-  | arrow a b, k, δ => Finset.union_subset_union (fv_subset_openRec a k δ) (fv_subset_openRec b k δ)
-  | all a b, k, δ => Finset.union_subset_union (fv_subset_openRec a k δ) (fv_subset_openRec b _ δ)
-  | sum a b, k, δ => Finset.union_subset_union (fv_subset_openRec a k δ) (fv_subset_openRec b k δ)
-
-private theorem mem_dom_of_dlookup [DecidableEq Var] {Γ : Env Var} {X : Var} {b : Binding Var}
-    (h : b ∈ Γ.dlookup X) :
-    X ∈ Γ.dom := by
-  have := List.of_mem_dlookup h
-  simp only [Context.dom, List.mem_toFinset]
-  exact List.mem_keys_of_mem this
-
-private theorem wf_fv [DecidableEq Var] [HasFresh Var] {Γ : Env Var} {τ : Ty Var} (h : τ.Wf Γ)
-    : τ.fv ⊆ Γ.dom := by
-  induction h with
-  | top => simp [Ty.fv]
-  | var hB => simpa [Ty.fv] using mem_dom_of_dlookup hB
-  | arrow _ _ iha ihb => exact Finset.union_subset iha ihb
-  | sum _ _ iha ihb => exact Finset.union_subset iha ihb
-  | @all Γ a b L _ _ iha ihb =>
-    refine Finset.union_subset iha fun x hx => ?_
-    obtain ⟨Y, hY⟩ := HasFresh.fresh_exists (L ∪ b.fv)
-    simp only [Finset.mem_union, not_or] at hY
-    have := ihb Y hY.1 (fv_subset_openRec b 0 (fvar Y) hx)
-    rcases mem_dom_cons.mp this with rfl | h
-    · exact absurd hx hY.2
-    · exact h
 
 private theorem wf_envFv [DecidableEq Var] [HasFresh Var] {Γ : Env Var} (hΓ : Γ.Wf) : envFv Γ ⊆
     Γ.dom := by
@@ -1575,14 +1501,14 @@ private theorem wf_envFv [DecidableEq Var] [HasFresh Var] {Γ : Env Var} (hΓ : 
     simp only [envFv, Finset.mem_insert, Finset.mem_union, Binding.fv] at hx
     rcases hx with rfl | hx | hx
     · simp [Context.dom]
-    · exact mem_dom_cons.mpr (.inr (wf_fv hτ hx))
+    · exact mem_dom_cons.mpr (.inr (Classical.byContradiction fun hn => Ty.Wf.nmem_fv hτ hn hx))
     · exact mem_dom_cons.mpr (.inr (ih hx))
   | @ty Γ X τ _ hτ _ ih =>
     intro x hx
     simp only [envFv, Finset.mem_insert, Finset.mem_union, Binding.fv] at hx
     rcases hx with rfl | hx | hx
     · simp [Context.dom]
-    · exact mem_dom_cons.mpr (.inr (wf_fv hτ hx))
+    · exact mem_dom_cons.mpr (.inr (Classical.byContradiction fun hn => Ty.Wf.nmem_fv hτ hn hx))
     · exact mem_dom_cons.mpr (.inr (ih hx))
 
 private theorem fv_neg [DecidableEq Var] (t : Ty Var) : (neg t).fv = t.fv := by simp [neg, Ty.fv]
@@ -1660,10 +1586,10 @@ theorem D.succ_iff_elabStep [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env
     {σ τ : Ty Var} {h : ℕ} (hs : IsStmt n Γ σ τ) (hΓ : Γ.Wf) :
     D n Γ (h + 1) σ τ ↔ ∃ J, elabStep n Γ σ τ = some J ∧ D n J.1 h J.2.1 J.2.2 := by
   rcases frag_true_inv hs.2.2 with rfl | ⟨φs, t, Lt, rfl, hlen, hφs, -⟩
-  · simp [D_top_iff, elabStep_top]
+  · simp [D.top_iff, elabStep_top]
   · have hτ : allBounds φs (neg t) ≠ top := allBounds_neg_ne_top _ _
     rcases frag_false_inv hs.2.1 with ⟨X, rfl⟩ | ⟨s, Ls, rfl, -⟩
-    · rw [D_var_iff hτ, elabStep_var]
+    · rw [D.var_iff hτ, elabStep_var]
       constructor
       · rintro ⟨h', B, hh, hB, hd⟩
         rw [Option.mem_def.mp hB]
@@ -1674,7 +1600,7 @@ theorem D.succ_iff_elabStep [DecidableEq Var] [HasFresh Var] {n : ℕ} {Γ : Env
           cases hJ
           exact ⟨h, B, rfl, hB, hd⟩
         · cases hJ
-    · rw [D_all_neg_iff hlen, elabStep_block n hlen]
+    · rw [D.all_neg_iff hlen, elabStep_block n hlen]
       set Ys := freshList (n + 1) (Γ.dom ∪ (allTop (n + 1) (neg s)).fv ∪
         (allBounds φs (neg t)).fv) with hYs
       obtain ⟨hYl, hYnd, hYfr⟩ := freshList_spec' (n + 1) (Γ.dom ∪ (allTop (n + 1) (neg s)).fv ∪
@@ -1764,7 +1690,7 @@ private theorem elabStep_spec [DecidableEq Var] [HasFresh Var] (n : ℕ) {Γ : E
       split at hJ
       · rename_i B hB
         cases hJ
-        exact ⟨stmt_var_premise n hs hB, hΓ, wf_lookup hΓ hB, hτ⟩
+        exact ⟨hs.var_premise hB, hΓ, Kernel.wf_of_bind_sub hΓ hB, hτ⟩
       · cases hJ
     · rw [elabStep_block n hlen] at hJ
       cases hJ
