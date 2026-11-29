@@ -1,6 +1,6 @@
 # Continued-fraction Laplace transforms of birth–death transition probabilities
 
-**Setting.** A general birth–death process (BDP) $X(t)$ on $\{0,1,2,\dots\}$ jumps from $n$ to $n+1$ at rate $\lambda_n$ and from $n$ to $n-1$ at rate $\mu_n$, with $\mu_0 = 0$. Its transition probabilities $P_{ab}(t) = \mathbb P(X(t) = b \mid X(0) = a)$ solve the Kolmogorov forward equations, which rarely have closed-form solutions for arbitrary rates. Let $f_{ab}(s) = \int_0^\infty e^{-st}P_{ab}(t)\,dt$. Define
+**Setting.** A general birth–death process (BDP) $X(t)$ on $\{0,1,2,\dots\}$ jumps from $n$ to $n+1$ at rate $\lambda_n$ and from $n$ to $n-1$ at rate $\mu_n$, with $\mu_0 = 0$. Assume the standing uniqueness condition $\sum_{k=0}^\infty\bigl(\pi_k + 1/(\lambda_k\pi_k)\bigr) = \infty$, where $\pi_0 = 1$ and $\pi_k = \lambda_0\cdots\lambda_{k-1}/(\mu_1\cdots\mu_k)$ for $k \ge 1$, so that the Kolmogorov forward equations have a unique solution $P_{ab}(t) = \mathbb P(X(t) = b \mid X(0) = a)$, which rarely have closed-form solutions for arbitrary rates. Let $f_{ab}(s) = \int_0^\infty e^{-st}P_{ab}(t)\,dt$. Define
 
 $$a_1 = 1, \quad a_n = -\lambda_{n-2}\mu_{n-1}\ (n \ge 2), \qquad b_1 = s + \lambda_0, \quad b_n = s + \lambda_{n-1} + \mu_{n-1}\ (n \ge 2),$$
 
