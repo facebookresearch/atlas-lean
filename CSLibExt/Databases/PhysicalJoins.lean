@@ -468,8 +468,9 @@ theorem sortMergeJoin_toFinset_of_isOver {A D κ : Type*} [Fintype A] [Decidable
 
 /-- **Hash join** with `m` partitions: the partitioning function `h` maps the join key
 `key t` of each tuple to a partition index; partition `i` of `r` and partition `i` of `s` are
-joined by nested loops, and the results are concatenated over `i`. Pairs in the same partition
-with different join values (collisions) are rejected by the compatibility test. Needs
+joined by nested loops, and the results are concatenated over `i`. Within each partition, the
+operator emits the merge of every compatible pair. If compatible input tuples have equal keys,
+pairs with different keys are rejected even when their hashes coincide. Needs
 `[Fintype A]` and `[DecidableEq D]`. -/
 def hashJoin {A D κ : Type*} [Fintype A] [DecidableEq D] {m : ℕ} (key : Tuple A D → κ)
     (h : κ → Fin m) (r s : List (Tuple A D)) : List (Tuple A D) :=
