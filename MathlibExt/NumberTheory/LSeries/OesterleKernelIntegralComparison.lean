@@ -75,7 +75,8 @@ $$\int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \,
   \hat\mu_r(s) \, (s - \tfrac12)^{-m} \, \frac{ds}{2\pi i} \le
   \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \,
   \hat\mu'_1(s) \cdots \hat\mu'_r(s) \, (s - \tfrac12)^{-m} \, \frac{ds}{2\pi i},$$
-both sides being real.
+both sides being real; moreover the integrand on the left is integrable on the line and the left
+side is nonnegative.
 
 Here the measures are measures `μ j`, `μ' j` on `ℝ` restricted to `Ioi 0`,
 `μ̂_j(s) = ∫ t in Ioi 0, t ^ (-s) ∂μ j`, the integrals of the hypothesis are lower Lebesgue
@@ -91,6 +92,16 @@ theorem kernelIntegral_le_of_integrated_le {d M : ℝ} (hd : 0 < d) (hM : 0 < M)
     (hμ' : ∀ j, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ' j))
     (hle : ∀ j, ∀ x : ℝ, 0 ≤ x →
       ∫⁻ t in Ioc 0 x, μ j (Ioc 0 t) ≤ ∫⁻ t in Ioc 0 x, μ' j (Ioc 0 t)) :
+    Integrable (fun t : ℝ =>
+        (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂μ j) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ m)⁻¹) ∧
+    0 ≤ (1 / (2 * Real.pi)) • ∫ t : ℝ,
+        (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂μ j) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ m)⁻¹ ∧
     (1 / (2 * Real.pi)) • ∫ t : ℝ,
         (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
           ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
@@ -131,8 +142,14 @@ theorem kernelIntegral_le_of_integrated_le {d M : ℝ} (hd : 0 < d) (hM : 0 < M)
     intro κ
     rw [mellinInv, integral_congr_ae (Filter.Eventually.of_forall fun t =>
       integrand_eq hd hM hσ0 κ t), integral_const_mul, mul_smul_comm]
-  rw [key μ, key μ']
-  simp only [show ((1 / 2 : ℝ) : ℂ) = 1 / 2 by push_cast; ring] at h3
-  exact mul_le_mul_of_nonneg_left h3 hc
+  have h2 := mellinInv_prod_transform_inv_sub_pow hm (by linarith : (1 / 2 : ℝ) < σ) ν hν
+  simp only [show ((1 / 2 : ℝ) : ℂ) = 1 / 2 by push_cast; ring] at h3 h2
+  refine ⟨?_, ?_, ?_⟩
+  · refine ((h2.1 _ hx).const_mul ((d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) : ℝ) : ℂ)).congr
+      (Filter.Eventually.of_forall fun t => ?_)
+    exact (integrand_eq hd hM hσ0 μ t).symm
+  · rw [key μ]; exact mul_nonneg hc (h2.2.2.1 _ hx)
+  · rw [key μ, key μ']
+    exact mul_le_mul_of_nonneg_left h3 hc
 
 end MetaMathlibExt
