@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import MathlibExt.Analysis.Normed.Algebra.MatrixExponentialIntertwining
 import MathlibExt.Analysis.ODE.Duhamel
 import MathlibExt.ControlTheory.StateSpace.Coefficients
 
@@ -57,27 +58,30 @@ private noncomputable def realMatrixAction : Matrix n n 𝕜 →L[ℝ] (n → �
 private theorem realMatrixAction_apply (M : Matrix n n 𝕜) (v : n → 𝕜) :
     (realMatrixAction (𝕜 := 𝕜) (n := n)) M v = M *ᵥ v := rfl
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem exp_realMatrixAction (A : Matrix n n 𝕜) (s : ℝ) :
-    let L := realMatrixAction (𝕜 := 𝕜) (n := n)
-    NormedSpace.exp (s • L A) = L (NormedSpace.exp (s • A)) := by
-  let L := realMatrixAction (𝕜 := 𝕜) (n := n)
-  let φ : Matrix n n 𝕜 →+* (n → 𝕜) →L[ℝ] (n → 𝕜) :=
-    { toFun := L
-      map_zero' := map_zero L
-      map_one' := by ext v : 1; simp [L, realMatrixAction_apply]
-      map_add' := map_add L
-      map_mul' := fun M N => by
-        ext v : 1
-        dsimp only [L]
-        rw [realMatrixAction_apply, mul_apply_eq_comp, realMatrixAction_apply,
-          realMatrixAction_apply, Matrix.mulVec_mulVec] }
-  have hφ : Continuous φ := L.continuous
-  have hs : φ (s • A) = s • L A := map_smul L s A
-  change NormedSpace.exp (s • L A) = L (NormedSpace.exp (s • A))
-  rw [← hs]
-  exact (NormedSpace.map_exp (𝔸 := Matrix n n 𝕜) (𝔹 := (n → 𝕜) →L[ℝ] (n → 𝕜))
-    φ hφ (s • A)).symm
+-- Restricting an endomorphism to real scalars preserves the exponential.
+private theorem exp_restrictScalars {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    [NormedSpace 𝕜 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E] (T : E →L[𝕜] E) :
+    NormedSpace.exp (T.restrictScalars ℝ) = (NormedSpace.exp T).restrictScalars ℝ := by
+  let φ : (E →L[𝕜] E) →+* (E →L[ℝ] E) :=
+    { toFun := ContinuousLinearMap.restrictScalars ℝ
+      map_zero' := rfl
+      map_one' := rfl
+      map_add' := fun _ _ => rfl
+      map_mul' := fun _ _ => rfl }
+  let := NormedAlgebra.restrictScalars ℚ 𝕜 (E →L[𝕜] E)
+  let := NormedAlgebra.restrictScalars ℚ ℝ (E →L[ℝ] E)
+  have hφ : Continuous φ :=
+    (ContinuousLinearMap.restrictScalarsIsometry 𝕜 E E ℝ ℝ).continuous
+  exact (NormedSpace.map_exp (𝔸 := E →L[𝕜] E) (𝔹 := E →L[ℝ] E) φ hφ T).symm
+
+private theorem exp_realMatrixAction_apply (A : Matrix n n 𝕜) (s : ℝ) (v : n → 𝕜) :
+    (NormedSpace.exp (s • (realMatrixAction (𝕜 := 𝕜) (n := n)) A)) v =
+      NormedSpace.exp (s • A) *ᵥ v := by
+  let T : (n → 𝕜) →L[𝕜] (n → 𝕜) := LinearMap.toContinuousLinearMap A.toLin'
+  change (NormedSpace.exp (s • T.restrictScalars ℝ)) v = _
+  rw [← ContinuousLinearMap.restrictScalars_smul, exp_restrictScalars,
+    ContinuousLinearMap.coe_restrictScalars']
+  exact Matrix.exp_to_clm A s v
 
 private theorem held_step (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (v : m → 𝕜)
     {x : ℝ → n → 𝕜} {a b : ℝ} (hab : a ≤ b) (hcont : ContinuousOn x (Icc a b))
@@ -115,7 +119,7 @@ private theorem held_step (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (v : m →
     · exact fun _ _ => mem_univ _
     · exact hy₀.symm
   rw [hxy (right_mem_Icc.mpr hab), hyform b, hL₂]
-  simp only [exp_realMatrixAction, realMatrixAction_apply]
+  simp only [exp_realMatrixAction_apply]
   congr 1
   let M := (ContinuousLinearMap.apply ℝ (n → 𝕜) w).comp
     (realMatrixAction : Matrix n n 𝕜 →L[ℝ] (n → 𝕜) →L[ℝ] (n → 𝕜))
