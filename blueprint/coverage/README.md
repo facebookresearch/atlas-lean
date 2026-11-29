@@ -41,6 +41,7 @@ source modules; planned destinations are listed separately when added.
 
 **Planned application models:**
 
+- [Biochemistry, biomaterials and local therapeutic delivery](../roadmap/Biology/biochemistry/README.md), from molecular foundations to source-qualified research targets.
 - [Plug-flow reactors](../roadmap/Chemistry/chemical-kinetics/plug-flow-reactor/README.md)
 - [Residence-time distributions](../roadmap/Chemistry/chemical-kinetics/residence-time-distributions/README.md)
 - [Chemostat dynamics](../roadmap/Biology/population-dynamics/chemostat/README.md)
@@ -80,6 +81,10 @@ Physics developments. **Implemented examples:**
 
 - [Uniqueness of pipe-network flows and heads with one anchored head](../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pipe-flow-equations-unique-of-anchor.md),
   in `PhyslibExt/FluidDynamics/Hydraulics/PipeNetworkHeads.lean`.
+
+**Planned physics for PhyslibExt:**
+
+- [Astrophysics](../roadmap/Physics/astrophysics/README.md): the structure of stars and compact remnants, radiation and galactic dynamics, and the distance and mass information available from [stellar observables](../roadmap/Physics/astrophysics/stellar-observables/README.md).
 
 **Related mathematical topics**, whose links do not assign library membership:
 

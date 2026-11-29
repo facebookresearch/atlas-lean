@@ -11,6 +11,8 @@ Compartmental ODE, delay, age-structured and reaction-diffusion models of transm
 - [Peak prevalence in multistage SIR models](peak-prevalence-in-multistage-sir-models/README.md)
 - [Poisson network sir model](poisson-network-sir-model/README.md)
 - [Reaction diffusion seiqr model](reaction-diffusion-seiqr-model/README.md)
+- [SIR model on metric graphs](sir-model-on-metric-graphs/README.md)
 - [SIR model on time scales](sir-model-on-time-scales/README.md)
 - [Transmission models with super-spreaders and asymptomatics](transmission-models-with-super-spreaders-and-asymptomatics/README.md)
 - [Within-vector pathogen dynamics and vector competence](within-vector-pathogen-dynamics-and-vector-competence/README.md)
+- [Compartmental models of transmission and control](compartmental-models-of-transmission-and-control/README.md)

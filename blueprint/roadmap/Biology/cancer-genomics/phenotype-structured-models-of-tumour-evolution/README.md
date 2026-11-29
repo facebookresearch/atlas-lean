@@ -4,3 +4,4 @@ Partial integro-differential models in which a tumour cell population is structu
 
 - [Phenotype-structured model of oxygen- and lactate-driven selection](phenotype-structured-model-of-hypoxia-and-acidity-selection.md)
 - [Steady-state cell density and mean phenotype under concave quadratic fitness](steady-state-density-and-mean-phenotype-under-quadratic-fitness.md)
+- [Tumour growth, invasion and treatment models](tumour-growth-invasion-and-treatment-models/README.md)
