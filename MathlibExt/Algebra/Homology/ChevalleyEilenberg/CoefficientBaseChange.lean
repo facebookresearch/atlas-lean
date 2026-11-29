@@ -103,8 +103,11 @@ theorem coefficientBaseChangeEquiv_naturality (f : M →ₗ[R] N) (n : ℕ) :
   intro s
   apply TensorProduct.ext'
   intro a m
-  simp only [LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearMap.lTensor_tmul,
-    LinearEquiv.toLinearMap_apply, coefficientBaseChangeEquiv_tmul]
+  change coefficientBaseChangeEquiv R S L N n (s ⊗ₜ[R] (a ⊗ₜ[R] f m)) =
+    (f.baseChange S).lTensor (⋀[S]^n (S ⊗[R] L))
+      (coefficientBaseChangeEquiv R S L M n (s ⊗ₜ[R] (a ⊗ₜ[R] m)))
+  rw [coefficientBaseChangeEquiv_tmul, coefficientBaseChangeEquiv_tmul,
+    LinearMap.lTensor_tmul, LinearMap.baseChange_tmul]
 
 end Objects
 
@@ -161,8 +164,15 @@ private theorem coefficientBaseChange_differential_word
   rw [coefficientDifferential_apply_ιMulti_tmul,
     TensorProduct.tmul_add, map_add, coefficientBaseChangeEquiv_tmul, hbracket,
     coefficientBaseChangeEquiv_tmul_ιMulti]
-  rw [← TensorProduct.smul_tmul', map_smul,
-    coefficientDifferential_apply_ιMulti_tmul, smul_add]
+  have hright : coefficientDifferential S (S ⊗[R] L) (S ⊗[R] M) n
+      ((s • exteriorPower.ιMulti S (n + 1) (fun i => (1 : S) ⊗ₜ[R] a i)) ⊗ₜ[S]
+        ((1 : S) ⊗ₜ[R] m)) =
+      s • coefficientDifferential S (S ⊗[R] L) (S ⊗[R] M) n
+        (exteriorPower.ιMulti S (n + 1) (fun i => (1 : S) ⊗ₜ[R] a i) ⊗ₜ[S]
+          ((1 : S) ⊗ₜ[R] m)) :=
+    (congrArg (coefficientDifferential S (S ⊗[R] L) (S ⊗[R] M) n)
+      (TensorProduct.smul_tmul' s _ _).symm).trans (map_smul _ s _)
+  rw [hright, coefficientDifferential_apply_ιMulti_tmul, smul_add]
   apply congrArg₂ (· + ·)
   · exact (TensorProduct.smul_tmul' s _ _).symm
   · simp only [TensorProduct.tmul_sum, map_sum, Finset.smul_sum]
@@ -208,12 +218,18 @@ theorem coefficientBaseChangeEquiv_differential (n : ℕ) :
         (((TensorProduct.mk R S ((⋀[R]^(n + 1) L) ⊗[R] M)) s).comp
           ((TensorProduct.mk R (⋀[R]^(n + 1) L) M).flip m))
   have h : left = right := by
-    apply exteriorPower.linearMap_ext
+    dsimp only [left, right]
+    apply exteriorPower.linearMap_ext (R := R) (n := n + 1) (M := L)
+      (N := (⋀[S]^n (S ⊗[R] L)) ⊗[S] (S ⊗[R] M))
     apply AlternatingMap.ext
     intro v
-    simpa only [left, right, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-      LinearMap.baseChange_tmul, LinearEquiv.toLinearMap_apply] using
-      coefficientBaseChange_differential_word R S L M n s v m
+    change coefficientBaseChangeEquiv R S L M n
+        (s ⊗ₜ[R] coefficientDifferential R L M n
+          (exteriorPower.ιMulti R (n + 1) v ⊗ₜ[R] m)) =
+      coefficientDifferential S (S ⊗[R] L) (S ⊗[R] M) n
+        (coefficientBaseChangeEquiv R S L M (n + 1)
+          (s ⊗ₜ[R] (exteriorPower.ιMulti R (n + 1) v ⊗ₜ[R] m)))
+    exact coefficientBaseChange_differential_word R S L M n s v m
   change left a = right a
   exact LinearMap.congr_fun h a
 
@@ -226,11 +242,22 @@ theorem coefficientBaseChangeEquiv_symm_differential (n : ℕ) :
         (coefficientBaseChangeEquiv R S L M (n + 1)).symm.toLinearMap := by
   apply LinearMap.ext
   intro p
+  change (coefficientBaseChangeEquiv R S L M n).symm
+      (coefficientDifferential S (S ⊗[R] L) (S ⊗[R] M) n p) =
+    (coefficientDifferential R L M n).baseChange S
+      ((coefficientBaseChangeEquiv R S L M (n + 1)).symm p)
   apply (coefficientBaseChangeEquiv R S L M n).injective
-  simpa only [LinearMap.comp_apply, LinearEquiv.toLinearMap_apply,
-    LinearEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply] using
-    (LinearMap.congr_fun (coefficientBaseChangeEquiv_differential R S L M n)
-      ((coefficientBaseChangeEquiv R S L M (n + 1)).symm p)).symm
+  rw [LinearEquiv.apply_symm_apply]
+  have h := LinearMap.congr_fun (coefficientBaseChangeEquiv_differential R S L M n)
+    ((coefficientBaseChangeEquiv R S L M (n + 1)).symm p)
+  change coefficientBaseChangeEquiv R S L M n
+      ((coefficientDifferential R L M n).baseChange S
+        ((coefficientBaseChangeEquiv R S L M (n + 1)).symm p)) =
+    coefficientDifferential S (S ⊗[R] L) (S ⊗[R] M) n
+      (coefficientBaseChangeEquiv R S L M (n + 1)
+        ((coefficientBaseChangeEquiv R S L M (n + 1)).symm p)) at h
+  rw [LinearEquiv.apply_symm_apply] at h
+  exact h.symm
 
 section LieNaturality
 
@@ -254,7 +281,15 @@ theorem coefficientBaseChange_map_lie (f : M →ₗ⁅R,L⁆ N)
       | add m n hm hn =>
           simp only [lie_add, map_add, hm, hn]
   | add x y hx hy =>
-      simp only [add_lie, map_add, hx, hy]
+      calc
+        f.toLinearMap.baseChange S ⁅x + y, m⁆ =
+            f.toLinearMap.baseChange S (⁅x, m⁆ + ⁅y, m⁆) :=
+          congrArg (f.toLinearMap.baseChange S) (add_lie x y m)
+        _ = f.toLinearMap.baseChange S ⁅x, m⁆ + f.toLinearMap.baseChange S ⁅y, m⁆ :=
+          map_add _ _ _
+        _ = ⁅x, f.toLinearMap.baseChange S m⁆ + ⁅y, f.toLinearMap.baseChange S m⁆ :=
+          congrArg₂ (· + ·) hx hy
+        _ = ⁅x + y, f.toLinearMap.baseChange S m⁆ := (add_lie _ _ _).symm
 
 end LieNaturality
 

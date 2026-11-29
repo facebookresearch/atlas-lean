@@ -152,9 +152,11 @@ example : decode (differential ℤ A 1 word) 0 0 = -1 := by
 example : differential ℤ A 1 word ≠ 0 := by
   intro hz
   have hv := differential_word
-  have hzero : decodeCoefficientZero
-      ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) = 0 :=
-    (congrArg decodeCoefficientZero hz).trans (map_zero decodeCoefficientZero)
+  have hdecode : decode (0 : ⋀[ℤ]^1 A) = (0 : A) := by
+    change exteriorPower.oneEquiv ℤ A (0 : ⋀[ℤ]^1 A) = (0 : A)
+    exact (exteriorPower.oneEquiv ℤ A).map_zero
+  have hzero : decode (differential ℤ A 1 word) = 0 :=
+    (congrArg decode hz).trans hdecode
   have hc := congrArg (fun a : A => a 0 0) (hv.symm.trans hzero)
   norm_num [h] at hc
 
@@ -329,9 +331,12 @@ example :
 example : (coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord) ≠ 0 := by
   intro hz
   have hv := coefficient_mapped_boundary
+  have hdecode : decodeCoefficientZero (0 : (⋀[ℤ]^0 A) ⊗[ℤ] A) = (0 : A) := by
+    unfold decodeCoefficientZero
+    rw [LinearMap.comp_apply, map_zero, map_zero]
   have hzero : decodeCoefficientZero
       ((coefficientMap.f 0).hom ((coefficientC.d 1 0).hom coefficientWord)) = 0 :=
-    (congrArg decodeCoefficientZero hz).trans (map_zero decodeCoefficientZero)
+    (congrArg decodeCoefficientZero hz).trans hdecode
   have hc := congrArg (fun a : A => a 0 0) (hv.symm.trans hzero)
   norm_num [h] at hc
 
