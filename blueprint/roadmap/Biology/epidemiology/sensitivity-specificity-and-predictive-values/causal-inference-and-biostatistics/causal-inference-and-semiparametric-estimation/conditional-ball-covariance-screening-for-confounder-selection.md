@@ -30,4 +30,4 @@ The empirical conditional ball covariance is a weighted combination of U-/V-stat
 
 ## Sources
 
-- Dingke Tang, Dehan Kong and Wenliang Pan, L. Wang, "Ultra-High Dimensional Variable Selection for Doubly Robust Causal Inference", Biometrics 79 (2023), 903–914, <https://doi.org/10.1111/biom.13625>. arXiv:2007.14190. Definitions 1–4; Propositions 1–3; Section 2.3 (collider example); Section 3.1 (conditional (in)dependence display); Theorem 1 and Theorem 2.
+- Dingke Tang, Dehan Kong, Wenliang Pan and Linbo Wang, "Ultra-High Dimensional Variable Selection for Doubly Robust Causal Inference", Biometrics 79 (2023), 903–914, <https://doi.org/10.1111/biom.13625>. arXiv:2007.14190. Definitions 1–4; Propositions 1–3; Section 2.3 (collider example); Section 3.1 (conditional (in)dependence display); Theorem 1 and Theorem 2.
