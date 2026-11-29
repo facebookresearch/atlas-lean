@@ -102,7 +102,7 @@ example :
     (GaloisUnits.down ℝ ℂ
       (DiscreteAbelianAction.homToAdd ε.hom (conjugation • germI))).val = -Complex.I := by
   rw [DiscreteAbelianAction.homToAdd_equivariant, evaluated_germ]
-  change Complex.conj Complex.I = -Complex.I
+  change (starRingEnd ℂ) Complex.I = -Complex.I
   exact Complex.conj_I
 
 example :
@@ -111,7 +111,7 @@ example :
         (conjugation • fieldFiniteGaloisEmbedding ℝ ℂ L))).val = -Complex.I := by
   rw [fieldFiniteGaloisEvaluation_symm_extension.{0, 1} ℝ ℂ M L m
     (conjugation • fieldFiniteGaloisEmbedding ℝ ℂ L) conjugation rfl]
-  change Complex.conj Complex.I = -Complex.I
+  change (starRingEnd ℂ) Complex.I = -Complex.I
   exact Complex.conj_I
 
 private def squareCoefficient : M ⟶ M :=
@@ -153,6 +153,7 @@ example : DiscreteAbelianAction.homToAdd τ germI ≠ 0 := by
   have hv := mapped_value
   rw [h, map_zero] at hv
   have hr := congrArg Complex.re hv
+  change (1 : ℝ) = -1 at hr
   norm_num at hr
 
 end MathlibExtTest.FieldStalkCounitUnitTorsion

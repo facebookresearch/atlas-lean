@@ -142,7 +142,16 @@ example :
   change Spec.map (CommRingCat.ofHom conjugation.toRingHom) ≫
       Spec.map (CommRingCat.ofHom (AlgHom.id ℝ ℂ).toRingHom) =
     Spec.map (CommRingCat.ofHom conjugation.toRingHom)
-  rw [Spec.map_id, Category.comp_id]
+  have hi : CommRingCat.ofHom (AlgHom.id ℝ ℂ).toRingHom = 𝟙 (CommRingCat.of ℂ) := by
+    ext a
+    rfl
+  have hs : Spec.map (CommRingCat.ofHom (AlgHom.id ℝ ℂ).toRingHom) =
+      𝟙 (Spec (.of ℂ)) :=
+    (congrArg (fun f : CommRingCat.of ℂ ⟶ CommRingCat.of ℂ => Spec.map f) hi).trans
+      (Spec.map_id (CommRingCat.of ℂ))
+  exact (congrArg (fun f : Spec (.of ℂ) ⟶ Spec (.of ℂ) =>
+    Spec.map (CommRingCat.ofHom conjugation.toRingHom) ≫ f) hs).trans
+      (Category.comp_id (Spec.map (CommRingCat.ofHom conjugation.toRingHom)))
 
 private abbrev basePoint : Spec (.of ℝ) := default
 local instance : Algebra ℝ (fieldCanonicalResidueClosure ℝ basePoint) :=

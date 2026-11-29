@@ -61,7 +61,7 @@ private def xI : DiscreteAbelianAction.underlying M :=
 example : Complex.conjAe • xI ≠ xI := by
   intro h
   have hi := congrArg (fun z => (GaloisUnits.down ℝ ℂ z).val.im) h
-  change (Complex.conj Complex.I).im = Complex.I.im at hi
+  change ((starRingEnd ℂ) Complex.I).im = Complex.I.im at hi
   rw [Complex.conj_I] at hi
   norm_num at hi
 
@@ -114,6 +114,7 @@ example : class2 ≠ 0 := by
     rfl
   rw [h, map_zero] at hv
   have hr := congrArg Complex.re hv
+  change (1 : ℝ) = 2 at hr
   norm_num at hr
 
 private def squareCoefficient : M ⟶ M :=
@@ -170,6 +171,7 @@ example : ((P.rightDerived 0).map f) class2 ≠ 0 := by
   have hv := decoded_square_value
   rw [h, map_zero] at hv
   have hr := congrArg Complex.re hv
+  change (1 : ℝ) = 4 at hr
   norm_num at hr
 
 example :
