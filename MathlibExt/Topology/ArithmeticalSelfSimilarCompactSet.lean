@@ -187,9 +187,8 @@ $T_j = K^{(j)} \setminus K^{(j+1)}$ its $j$-th layer. If $n, \ell, u, \ell', u'$
 numbers with $n / \rho^\ell \in T_u$ and $\rho n / \rho^{\ell'} \in T_{u'}$, then
 $\ell' \mu - u' = \ell \mu - u + \mu$ as integers.
 
-The stability gauge of Definition 3 is $\lVert m \rVert_K = \ell \mu + d - u$ whenever
-$m / \rho^\ell \in T_u$, with a displacement $d$ independent of $m$; so this is the identity
-$\lVert \rho n \rVert_K = \lVert n \rVert_K + \mu$.
+This theorem proves the relation between the two represented layer indices; it does not prove
+the corresponding identity for `stabilityGauge`.
 
 Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
 (2024), Article A21, Proposition 6. -/
