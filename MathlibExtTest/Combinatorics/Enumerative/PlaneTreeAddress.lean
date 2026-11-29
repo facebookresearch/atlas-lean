@@ -15,8 +15,8 @@ public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 
 On the caterpillar `((a, b), c)` and the balanced tree `((a, b), (c, d))`: the subtrees at
 addresses, including a missing address; the addresses of the nodes, internal nodes and leaves; the
-number of internal nodes, one less than the number of leaves; the descent order, which is not
-total; and the boundary case of a single leaf, which has no internal node.
+numbers of internal and non-root internal nodes of the balanced tree; the descent order, which is
+not total; and the boundary case of a single leaf, which has no internal node.
 -/
 
 @[expose] public section
@@ -48,7 +48,7 @@ example : cat3.nodes = {[], [false], [false, false], [false, true], [true]} ∧
 example : bal4.internalNodes = {[], [false], [true]} ∧ bal4.leafNodes.card = 4 := by
   decide
 
-/-- A tree with `n` leaves has `n - 1` internal nodes, and `n - 2` other than the root. -/
+/-- The balanced tree on four leaves has three internal nodes, two of them other than the root. -/
 example : Fintype.card (InternalNode bal4) = 3 ∧ Fintype.card (NonRootNode bal4) = 2 := by
   decide
 

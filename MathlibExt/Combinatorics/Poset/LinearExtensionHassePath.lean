@@ -20,10 +20,11 @@ A linear extension of a partial order `P` is written here as a list in which eve
 occurs exactly once and after every element below it (`linearExtensionLists P`); for finite `P`
 these lists correspond to the rank functions of `FinPoset.linearExtensions`. A cover in the
 lattice `LowerSet P` adds exactly one element, so the directed paths from `⊥` to `⊤` in its Hasse
-diagram add the elements of `P` one at a time and correspond to the linear extensions of `P` (for
-infinite `P` there are neither). Together with `Flag.equivHassePaths`, the maximal chains of
-`LowerSet P` for finite `P` correspond to the linear extensions of `P`. If `P` has a greatest
-element `r`, the linear extensions of `P` are those of `P` with `r` removed, followed by `r`.
+diagram add the elements of `P` one at a time and correspond to the linear extensions of `P` as
+lists (for infinite `P` there is no such finite list and no such finite path). Together with
+`Flag.equivHassePaths`, the maximal chains of `LowerSet P` for finite `P` correspond to the linear
+extensions of `P`. If `P` has a greatest element `r`, the linear extensions of `P` are those of `P`
+with `r` removed, followed by `r`.
 
 ## Main results
 
@@ -52,7 +53,8 @@ variable {P : Type*} [PartialOrder P]
 /-- **Linear extensions of a partial order, as lists.** Let $P$ be a partially ordered set. A
 linear extension of $P$ is a listing $(p_1, \dots, p_n)$ of the elements of $P$ in which every
 element occurs exactly once and no element occurs before an element strictly below it: if
-$i < j$, then $p_j < p_i$ fails. (For infinite $P$ there is none.) -/
+$i < j$, then $p_j < p_i$ fails. (These are finite lists: for infinite $P$ there is none, although
+the order of $P$ still extends to a linear order.) -/
 def linearExtensionLists (P : Type*) [PartialOrder P] : Set (List P) :=
   {m | m.Nodup ∧ (∀ x, x ∈ m) ∧ m.Pairwise fun a b => ¬ b < a}
 
@@ -339,7 +341,8 @@ theorem hassePathOfLinearExtension_surjective :
 ordered set. The linear extensions $(p_1, \dots, p_n)$ of $P$ are in bijection with the directed
 paths from $\bot$ to $\top$ in the Hasse diagram of the lattice of lower sets of $P$: a linear
 extension corresponds to the path $(\emptyset, \{p_1\}, \{p_1, p_2\}, \dots, \{p_1, \dots, p_n\})$,
-and each step of a path adds one element of $P$. (For infinite $P$ there are neither.) -/
+and each step of a path adds one element of $P$. (For infinite $P$ there is no such finite list and
+no such finite path.) -/
 noncomputable def linearExtensionListsEquivHassePaths :
     linearExtensionLists P ≃ hassePaths (LowerSet P) :=
   Equiv.ofBijective (fun m => ⟨hassePathOfLinearExtension m,

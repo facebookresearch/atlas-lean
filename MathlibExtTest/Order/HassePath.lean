@@ -33,7 +33,7 @@ example : [(0 : Fin 3), 2] ∉ hassePaths (Fin 3) := by
   rintro ⟨h, -, -⟩
   simp [Fin.covBy_iff, Nat.covBy_iff_add_one_eq] at h
 
-/-- A chain has a single maximal chain, hence a single Hasse path. -/
+/-- The chain `Fin 3` has a single maximal chain, hence a single Hasse path. -/
 example : Nat.card (hassePaths (Fin 3)) = 1 := by
   rw [← Nat.card_congr Flag.equivHassePaths, Nat.card_unique]
 

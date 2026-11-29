@@ -17,7 +17,8 @@ On Lappo and Rosenberg's examples: the labeled topology `(((a, b), c), (d, e))` 
 has `6` root configurations, least element the five leaf lineages and greatest element the two
 root children, and labeled histories such as `(f, g, h)` (here with the root last); the balanced
 tree on eight leaves of their Figure 4 has `25` root configurations. Coalescence steps join
-sibling lineages only. The boundary case of two leaves has a single root configuration.
+sibling lineages only. The boundary case of two leaves has a single root configuration; for a
+single leaf the construction gives one empty configuration and one empty labeled history.
 -/
 
 @[expose] public section
@@ -96,8 +97,8 @@ example : Nat.card (RootConfig fig4) = 25 := by
     Nat.card_eq_fintype_card]
   decide
 
-/-- The labeled histories of Figure 3: `f, g, h`, `f, h, g` and `h, f, g`, followed by the root;
-each node comes after its descendants. -/
+/-- Three labeled histories of Figure 3, as examples: `f, g, h`, `f, h, g` and `h, f, g`, followed
+by the root; each node comes after its descendants. -/
 example : [⟨[false, false], by decide⟩, ⟨[false], by decide⟩, ⟨[true], by decide⟩, ⟨[], by decide⟩]
       ∈ labeledHistories fig3 ∧
     [⟨[false, false], by decide⟩, ⟨[true], by decide⟩, ⟨[false], by decide⟩, ⟨[], by decide⟩]
@@ -120,5 +121,35 @@ example : (⊥ : RootConfig cherry) = ⊤ := by
   obtain ⟨-, -, hbot, htop, -⟩ :=
     rootConfig_lattice_maxChains_labeledHistories (.leaf (0 : Fin 2)) (.leaf 1)
   exact RootConfig.ext (hbot.trans (htop.trans (by decide)).symm)
+
+/-- Boundary case: for a single leaf the construction gives one root configuration, the empty one
+(`{∅}`, not the empty set of configurations that the literature uses at a leaf). -/
+example : rootConfigs (PlaneTree.leaf (0 : Fin 1)) = {∅} := by
+  ext c
+  rw [mem_rootConfigs_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨D, rfl⟩
+    ext x
+    simp only [mem_cutOf, nodes, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+    rintro ⟨h, h', -⟩
+    exact h' h
+  · rintro rfl
+    refine ⟨⊥, Finset.ext fun x => ?_⟩
+    simp only [mem_cutOf, nodes, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+    rintro ⟨h, h', -⟩
+    exact h' h
+
+/-- Boundary case: a single leaf has one labeled history, the empty list, which has no root to
+end with. -/
+example : labeledHistories (PlaneTree.leaf (0 : Fin 1)) = {[]} := by
+  ext h
+  rw [Set.mem_singleton_iff]
+  constructor
+  · intro _
+    cases h with
+    | nil => rfl
+    | cons u _ => exact absurd u.2 (by simp [internalNodes])
+  · rintro rfl
+    decide
 
 end DomainsTest.Biology.PopulationGenetics.AncestralConfigurationLattice

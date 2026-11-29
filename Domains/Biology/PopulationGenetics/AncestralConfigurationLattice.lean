@@ -62,10 +62,12 @@ the preprint).
 * `rootConfig_lattice_maxChains_labeledHistories`: the statement of the page, for `S` with at
   least two leaves.
 
-The statements are for trees with at least two leaves, as the page's least and greatest
-configurations need: a single leaf has no two lineages below its root. (For a single leaf the
-definition gives the empty configuration only, while Disanto and Rosenberg count no configuration
-at a leaf.)
+The definitions are uniform in `t`, but they are identified with the source only for trees with
+an internal root, that is, with at least two leaves, and the statements of the page are for those
+trees: its least and greatest configurations need two lineages below the root. For a single leaf
+the construction gives one root configuration, the empty one (`rootConfigs` is `{∅}`), whereas
+Disanto and Rosenberg count no configuration at a leaf; and its one labeled history is the empty
+list.
 
 ## References
 
@@ -119,7 +121,9 @@ variable {t : PlaneTree α}
 /-- **Lineages formed below the root of the species tree.** Let $R$ be a realization of a gene
 tree in a species tree with the same labeled topology. The lineage of the gene tree above its node
 $x$ is formed strictly below the root of the species tree when $x$ is a leaf, or $x$ is an internal
-node placed on a branch other than the root branch. -/
+node placed on a branch other than the root branch. This reading assumes that the root of the
+topology is internal; for a single leaf, whose root is that leaf and has nothing below it, the
+condition holds formally for the root address. -/
 def FormedBelowRoot (R : Realization t) (x : List Bool) : Prop :=
   x ∈ leafNodes t ∨ ∃ h : x ∈ internalNodes t, R.branch ⟨x, h⟩ ≠ []
 
@@ -134,14 +138,17 @@ tree $G$ in a species tree $S$ with the same labeled topology $t$. Its root ance
 configuration is the set of gene lineages present just below the root of $S$, each named by the
 address of its immediate descendant node of $G$: the nodes $x$ of $G$ other than its root whose
 lineage is formed below the root of $S$ (`Realization.FormedBelowRoot`) while the parent of $x$
-is not, that is, is placed on the root branch. -/
+is not, that is, is placed on the root branch. For a single leaf, which has no node other than its
+root, it is empty. -/
 noncomputable def rootConfig {t : PlaneTree α} (R : Realization t) : Finset (List Bool) :=
   (nodes t).filter fun x => x ≠ [] ∧ R.FormedBelowRoot x ∧ ¬ R.FormedBelowRoot x.dropLast
 
 /-- **Root ancestral configurations of a matching pair.** Let $t$ be a planar rooted binary tree,
-the common labeled topology of a species tree $S$ and a gene tree $G$. This is the set $C(S)$ of
-root ancestral configurations of $(G, S)$: the root configurations of all realizations of $G$ in
-$S$. -/
+the common labeled topology of a species tree $S$ and a gene tree $G$. This is the set of root
+configurations of all realizations of $G$ in $S$. When the root of $t$ is internal (at least two
+leaves), it is the set $C(S)$ of root ancestral configurations of $(G, S)$. For a single leaf it is
+$\{\emptyset\}$, one empty configuration, whereas the literature counts no configuration at a
+leaf. -/
 noncomputable def rootConfigs (t : PlaneTree α) : Set (Finset (List Bool)) :=
   Set.range (rootConfig (t := t))
 
@@ -196,7 +203,8 @@ open Classical in
 topology of a gene tree and a species tree, and let $D$ be a set of non-root internal nodes closed
 under taking descendants. These are the gene lineages present just below the root of the species
 tree when exactly the nodes of $D$ coalesce below it: the nodes $x$ other than the root that are
-leaves or in $D$, and whose parent is not in $D$. -/
+leaves or in $D$, and whose parent is not in $D$. (This reading assumes that the root of the
+topology is internal; for a single leaf the cut is empty.) -/
 noncomputable def cutOf (D : LowerSet (NonRootNode t)) : Finset (List Bool) :=
   (nodes t).filter fun x => x ≠ [] ∧ (x ∈ leafNodes t ∨ x ∈ addrSet D) ∧ x.dropLast ∉ addrSet D
 
@@ -430,10 +438,11 @@ end LowerSets
 /-! ### The lattice of root configurations -/
 
 /-- **Root ancestral configurations as a type.** Let $t$ be the common labeled topology of a
-species tree $S$ and a gene tree $G$. This is the set $C(S)$ of root ancestral configurations
-(`rootConfigs`) as a type, ordered by coalescence: $a \le b$ when $b$ is obtained from $a$ by
-coalescing some (possibly no) lineages, that is, by a finite sequence of `CoalescenceStep`s
-(`RootConfig.le_iff_reflTransGen`). -/
+species tree $S$ and a gene tree $G$. This is the set of root configurations (`rootConfigs`) as a
+type, ordered by coalescence: $a \le b$ when $b$ is obtained from $a$ by coalescing some (possibly
+no) lineages, that is, by a finite sequence of `CoalescenceStep`s
+(`RootConfig.le_iff_reflTransGen`). When the root of $t$ is internal, it is the set $C(S)$ of root
+ancestral configurations; for a single leaf it has one element, the empty configuration. -/
 def RootConfig (t : PlaneTree α) : Type := {c : Finset (List Bool) // c ∈ rootConfigs t}
 
 instance {t : PlaneTree α} : Finite (LowerSet (NonRootNode t)) :=
@@ -481,10 +490,13 @@ theorem le_iff_reflTransGen {a b : RootConfig t} :
 
 /-- **Root configurations are lower sets of non-root internal nodes.** Let $t$ be the common
 labeled topology of a species tree $S$ and a gene tree $G$. Sending a root configuration to the
-set of non-root internal nodes of $G$ at or below its lineages is an order isomorphism from
-$C(S)$, ordered by coalescence, onto the lattice of lower sets of the non-root internal nodes of
-$G$ ordered by descent; its inverse sends a lower set $D$ to its cut (`cutOf`), the lineages just
-below the root of $S$ when exactly the nodes of $D$ coalesce below it. -/
+set of non-root internal nodes of $G$ at or below its lineages is an order isomorphism from the
+root configurations (`RootConfig t`), ordered by coalescence, onto the lattice of lower sets of the
+non-root internal nodes of $G$ ordered by descent; its inverse sends a lower set $D$ to its cut
+(`cutOf`), the lineages just below the root of $S$ when exactly the nodes of $D$ coalesce below
+it. This holds for every $t$; it concerns the source's $C(S)$ when the root of $t$ is internal,
+while for a single leaf both sides have one element, the empty configuration and the empty lower
+set. -/
 noncomputable def orderIso (t : PlaneTree α) : RootConfig t ≃o LowerSet (NonRootNode t) where
   toFun a := lowerSetOf a.1
   invFun D := ⟨cutOf D, mem_rootConfigs_iff.2 ⟨D, rfl⟩⟩
@@ -556,9 +568,9 @@ end RootConfig
 linear ordering of its internal nodes compatible with ancestry: a list of the internal nodes of
 $t$ in which every internal node occurs exactly once and no node occurs before one of its proper
 descendants (if $u$ comes before $v$, then $v$ is not a proper descendant of $u$). The list
-records the order of the coalescences forward from the leaves, so the root comes last. These
-lists are the linear extensions (`linearExtensionLists`) of the internal nodes ordered by descent
-(`PlaneTree.InternalNode`). -/
+records the order of the coalescences forward from the leaves: if $t$ has an internal root, that
+root comes last; for a single leaf the history is empty. These lists are the linear extensions
+(`linearExtensionLists`) of the internal nodes ordered by descent (`PlaneTree.InternalNode`). -/
 abbrev labeledHistories (t : PlaneTree α) : Set (List (InternalNode t)) :=
   linearExtensionLists (InternalNode t)
 
@@ -569,9 +581,11 @@ theorem mem_labeledHistories {t : PlaneTree α} {h : List (InternalNode t)} :
 namespace RootConfig
 
 /-- **Maximal chains of root configurations are Hasse paths.** Let $t$ be the common labeled
-topology of a species tree $S$ and a gene tree. The maximal chains of the lattice $C(S)$ of root
-configurations are in bijection with the directed paths from its least to its greatest element in
-its Hasse diagram, a maximal chain being the set of vertices of its path. -/
+topology of a species tree $S$ and a gene tree. The maximal chains of the lattice of root
+configurations (`RootConfig t`) are in bijection with the directed paths from its least to its
+greatest element in its Hasse diagram, a maximal chain being the set of vertices of its path. When
+the root of $t$ is internal, this lattice is the source's $C(S)$; for a single leaf it has one
+element, the empty configuration, and both sides have one element. -/
 noncomputable def flagEquivHassePaths (t : PlaneTree α) :
     Flag (RootConfig t) ≃ hassePaths (RootConfig t) :=
   Flag.equivHassePaths
