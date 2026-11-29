@@ -311,8 +311,9 @@ private theorem unnormalized_solution {J : Type*} [Fintype J] [Nonempty J]
 
 /-- **Every nonempty finite symmetric zero-sum game has a solution.** If `P` is skew-symmetric
 on a nonempty finite action type over a linearly ordered field, there is a mixed strategy `z`
-with nonnegative weights summing to one and `P *ᵥ z.weights ≥ 0` componentwise. Playing `z` on
-both sides gives a saddle point of payoff zero when the row player pays the column player.
+with nonnegative weights summing to one and `P *ᵥ z.weights ≥ 0` componentwise. This theorem
+proves existence only; `IsSymmetricZeroSumSolution.isSaddlePointOn` and
+`symmetric_zero_sum_saddle_payoff_eq_zero` give the zero-payoff saddle as a consequence.
 This extends Ilan Adler's real statement (Theorem 1, p. 166) to arbitrary linearly ordered
 fields. The proof only uses finite linear inequalities and does not require suprema in `K`. -/
 theorem exists_symmetric_zero_sum_solution {J : Type*} [Fintype J] [Nonempty J]
