@@ -135,7 +135,7 @@ example : restrictedCoeff wuT wuPop wuG univ (coalCounts wuT wuPop wuG wuCh) = 1
   rw [coalescentCoeff_wuCh, h₃, htaxa] at h
   linarith
 
--- The hypotheses of the main theorem hold here, and its count bound: `7 ≤ (6 + 1)^(5 - 1)`.
+-- The hypotheses of the main theorem hold here, and its count bound: `7 ≤ 6^(5 - 1)`.
 example (leafLength : Fin 3 → ℝ) :
     ∑ h ∈ histories wuT wuPop wuG, historyTerm wuT leafLength wuPop h =
       ∑ ch ∈ compactHistories wuT wuPop wuG,
@@ -145,7 +145,7 @@ example (leafLength : Fin 3 → ℝ) :
           coalescentCoeff wuT wuPop wuG ch :=
   (sum_histories_eq_sum_compactHistories (by decide) leafLength wuPop wuG).2.1
 
-example : (compactHistories wuT wuPop wuG).card ≤ 7 ^ 4 := by
+example : (compactHistories wuT wuPop wuG).card ≤ 6 ^ 4 := by
   have h := card_compactHistories_le (T := wuT) (pop := wuPop) wuG
   have h₁ : Multiset.card wuG.leaves = 6 := by decide
   have h₂ : wuT.clusters.card = 5 := by decide
@@ -338,9 +338,9 @@ example : (∏ b ∈ (triple 0).clusters,
   rw [ite_eq_left (by decide)]
   norm_num
 
--- The count bound: `2 ≤ (2 + 1)^(5 - 1)` compact histories.
+-- The count bound: `2 ≤ 2^(5 - 1)` compact histories.
 example : (compactHistories (triple 0) unsampledPop unsampledG).card = 2 ∧
-    (compactHistories (triple 0) unsampledPop unsampledG).card ≤ 3 ^ 4 := by
+    (compactHistories (triple 0) unsampledPop unsampledG).card ≤ 2 ^ 4 := by
   refine ⟨by decide, ?_⟩
   have h := card_compactHistories_le (T := triple 0) (pop := unsampledPop) unsampledG
   have h₁ : Multiset.card unsampledG.leaves = 2 := by decide
@@ -358,5 +358,46 @@ example : restrictedCoeff (.leaf 0 : SpeciesTree 1) id (.leaf 0) {0} 0 = 1 := by
 example : restrictedCoeff (.leaf 0 : SpeciesTree 1) id (.leaf 0) {0}
     (fun x => if x = ∅ then 1 else 0) = 0 :=
   restrictedCoeff_eq_zero_of_notMem_clusters (x := ∅) _ _ (by decide) (by simp)
+
+/-! ### Leaf branches -/
+
+-- The factor of a leaf branch reads its length from `leafLength`: on Wu's species tree, three
+-- lineages entering the branch `A = {0}` and two leaving it.
+example (leafLength : Fin 3 → ℝ) :
+    branchProb wuT leafLength {0} 3 2 = tavareProb 3 2 (leafLength 0) := by
+  simp (config := { decide := true }) [branchProb, branchLength, subtreeOf]
+
+-- Two species `0, 1` with lineages `a₁, a₂` from `0` and `b₁` from `1`: the gene tree
+-- `((a₁, a₂), b₁)` has two histories, the cherry on the leaf branch `{0}` or on the root branch,
+-- and the coalescent-history sum is `(1 - e^{-ℓ₀}) + e^{-ℓ₀} / 3 = 1 - (2/3) e^{-ℓ₀}`, with `ℓ₀`
+-- the length of the leaf branch of `0`.
+noncomputable abbrev pairT : SpeciesTree 2 := .node (.leaf 0) (.leaf 1) 0
+
+def pairPop : Fin 3 → Fin 2 := ![0, 0, 1]
+
+def pairG : PlaneTree (Fin 3) := .node (.node (.leaf 0) (.leaf 1)) (.leaf 2)
+
+example : histories pairT pairPop pairG =
+    {.node univ (.node {0} (.leaf 0) (.leaf 1)) (.leaf 2),
+      .node univ (.node univ (.leaf 0) (.leaf 1)) (.leaf 2)} := by decide
+
+example (leafLength : Fin 2 → ℝ) :
+    ∑ h ∈ histories pairT pairPop pairG, historyTerm pairT leafLength pairPop h =
+      1 - 2 / 3 * Real.exp (-leafLength 0) := by
+  have hH : histories pairT pairPop pairG =
+      {.node univ (.node {0} (.leaf 0) (.leaf 1)) (.leaf 2),
+        .node univ (.node univ (.leaf 0) (.leaf 1)) (.leaf 2)} := by decide
+  have hc : pairT.clusters = {{0}, {1}, univ} := by decide
+  have hd : ∏ i ∈ Ioc 1 3, ((i.choose 2 : ℕ) : ℝ) = 3 := by
+    rw [show Ioc 1 3 = {2, 3} by decide, prod_pair (by decide)]
+    norm_num [Nat.choose]
+  rw [hH, sum_pair (by decide)]
+  simp only [historyTerm, hc]
+  rw [prod_insert (by decide), prod_insert (by decide), prod_singleton, prod_insert (by decide),
+    prod_insert (by decide), prod_singleton]
+  simp (config := { decide := true }) [mergeWeight, invCoalProd, coalCount, lowerCount,
+    upperCount, numMergeSeqs, branchProb, branchLength, subtreeOf]
+  rw [hd, tavareProb_one_one, tavareProb_two_one, tavareProb_two_two]
+  ring
 
 end CompactCoalescentHistoriesTest

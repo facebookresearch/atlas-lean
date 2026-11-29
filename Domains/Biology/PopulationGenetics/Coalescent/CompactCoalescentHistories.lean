@@ -56,8 +56,8 @@ gene tree with a branch assigned to each coalescence (`History`, `histories`).
 ## Main results
 
 * `sum_histories_eq_sum_compactHistories`: Lemma 3.1, the regrouping of the coalescent-history
-  sum (eq. (5)), the recurrence for the coalescent coefficient, and the bound `(n + 1)^(m - 1)` on
-  the number of compact histories, together. Its parts are `upperCount_eq_upperOf`,
+  sum (eq. (5)), the recurrence for the coalescent coefficient, and Wu's bound `n^(m - 1)` on the
+  number of compact histories, together. Its parts are `upperCount_eq_upperOf`,
   `lowerCount_eq_lowerOf`, `coalCount_eq_coalOf`, `sum_historyTerm_eq_sum_compactHistories`,
   `coalescentCoeff_eq_sum_restrictedCoeff` (with `restrictedCoeff_eq_sum`) and
   `card_compactHistories_le`.
@@ -107,7 +107,7 @@ length that `SpeciesTree` stores above an internal vertex, and `leafLength i` fo
 of the species `i`. (`SpeciesTree` records no leaf branch lengths, since with one lineage per
 species nothing happens there; with several lineages per species coalescences happen on leaf
 branches too.) The value on the root branch is not used. -/
-def branchLength (leafLength : Fin s → ℝ) (T : SpeciesTree s) (b : Finset (Fin s)) : ℝ :=
+def branchLength (T : SpeciesTree s) (leafLength : Fin s → ℝ) (b : Finset (Fin s)) : ℝ :=
   match subtreeOf T b with
   | .leaf i => leafLength i
   | .node _ _ t => t
@@ -207,10 +207,11 @@ tree, with `c_b(h) = |C_b(h)|`. -/
 noncomputable def mergeWeight (b : Finset (Fin s)) (h : History α s) : ℝ :=
   ((coalCount b h).factorial : ℝ) * invCoalProd b h
 
-/-- `d_{uv} = ∏_{i = v + 1}^{u} C(i, 2)` (Wu 2016, eq. (3)): for `v ≤ u`, the number of sequences
-of pairwise mergers that take `u` lineages to `v` lineages (`0` for `v = 0 < u`). For `v > u`,
-where no sequence exists, the empty product `1` is a convention; such counts do not occur on the
-branches of a coalescent history. -/
+/-- `d_{uv} = ∏_{i = v + 1}^{u} C(i, 2)` (Wu 2016, eq. (3), with the limits of the printed product
+corrected, as in its description in words and in Degnan and Salter 2005): for `v ≤ u`, the number
+of sequences of pairwise mergers that take `u` lineages to `v` lineages (`0` for `v = 0 < u`). For
+`v > u`, where no sequence exists, the empty product `1` is a convention; such counts do not occur
+on the branches of a coalescent history. -/
 def numMergeSeqs (u v : ℕ) : ℕ :=
   ∏ i ∈ Ioc v u, i.choose 2
 
@@ -225,7 +226,7 @@ for `u = 0 < v`, and Tavaré's closed form outside `1 ≤ v ≤ u` or for `λ_b 
 not occur on the branches of a coalescent history. -/
 noncomputable def branchProb (T : SpeciesTree s) (leafLength : Fin s → ℝ) (b : Finset (Fin s))
     (u v : ℕ) : ℝ :=
-  if b = T.taxa ∨ u = 0 then 1 else tavareProb u v (branchLength leafLength T b)
+  if b = T.taxa ∨ u = 0 then 1 else tavareProb u v (branchLength T leafLength b)
 
 /-- The term of the history `h` in the coalescent-history sum (Wu 2016, eq. (1)),
 `∏_b (w_b(h) / d_b(h)) p_{u_b(h) v_b(h)}(λ_b)`, the product over the branches `b` of `T`, with
@@ -1006,13 +1007,38 @@ private theorem upperCount_le : ∀ {g : PlaneTree α} {h : History α s},
     simp only [upperCount, PlaneTree.leaves, Multiset.card_add]
     split_ifs <;> omega
 
--- **The number of compact histories** is at most `(n + 1)^(m - 1)` for a gene tree on `n`
--- sampled lineages and a species tree with `m` branches: polynomial in `n` for a fixed species
--- tree (each upper lineage count of a non-root branch is at most `n`).
+/-- A branch carries a lineage of a history at its top exactly when some sampled lineage comes
+from a species below it. -/
+private theorem upperCount_eq_zero_iff : ∀ {g : PlaneTree α} {h : History α s},
+    h ∈ histories T pop g → ∀ b, (upperCount pop b h = 0 ↔ sampleCount pop g b = 0)
+  | .leaf a, _, hh, b => by
+    obtain ⟨-, rfl⟩ := mem_histories_leaf.1 hh
+    by_cases ha : pop a ∈ b <;>
+      simp [upperCount, sampleCount, PlaneTree.leaves, ha, Multiset.countP_eq_card_filter,
+        Multiset.filter_singleton]
+  | .node gl gr, _, hh, b => by
+    obtain ⟨c, hl, hr, -, hhl, hhr, hlc, -, rfl⟩ := mem_histories_node.1 hh
+    have el := upperCount_eq_zero_iff hhl b
+    have er := upperCount_eq_zero_iff hhr b
+    simp only [sampleCount] at el er
+    simp only [upperCount, sampleCount, PlaneTree.leaves, Multiset.countP_add]
+    by_cases hcb : c ⊆ b
+    · obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero (PlaneTree.leaves_ne_zero gl)
+      have hpos : 0 < Multiset.countP (fun a => pop a ∈ b) gl.leaves :=
+        Multiset.countP_pos.2 ⟨a, ha, hcb (hlc (pop_mem_loc hhl a ha))⟩
+      simp only [hcb, ite_true, one_ne_zero, false_iff]
+      omega
+    · simp only [hcb, ite_false, Nat.add_eq_zero_iff, el, er]
+
+-- **Wu's count of compact histories** (Section 3.4): at most `n^(m - 1)` for a gene tree on `n`
+-- sampled lineages and a species tree with `m` branches, polynomially many in `n` for a fixed
+-- species tree. On each non-root branch the upper lineage count is `0` on every history, when no
+-- sampled lineage comes from below the branch, and lies in `[1, n]` on every history otherwise.
 theorem card_compactHistories_le (g : PlaneTree α) :
-    (compactHistories T pop g).card ≤ (Multiset.card g.leaves + 1) ^ (T.clusters.card - 1) := by
+    (compactHistories T pop g).card ≤ Multiset.card g.leaves ^ (T.clusters.card - 1) := by
   set N := Multiset.card g.leaves
   set E := T.clusters.erase T.taxa
+  have hN : 1 ≤ N := Multiset.card_pos.2 (PlaneTree.leaves_ne_zero g)
   have hE : E.card = T.clusters.card - 1 := card_erase_of_mem (taxa_mem_clusters T)
   have hle : ∀ ch ∈ compactHistories T pop g, ∀ b, ch b ≤ N := by
     intro ch hch b
@@ -1026,18 +1052,31 @@ theorem card_compactHistories_le (g : PlaneTree α) :
     obtain ⟨h, hh, rfl⟩ := mem_image.1 hch
     simp only [compact, E] at hb ⊢
     rw [ite_eq_right hb]
-  calc (compactHistories T pop g).card ≤ (univ : Finset (E → Fin (N + 1))).card := by
-        refine card_le_card_of_injOn (fun ch x => ⟨min (ch x) N, by omega⟩)
+  have hpos : ∀ ch ∈ compactHistories T pop g, ∀ b ∈ E,
+      (ch b = 0 ↔ sampleCount pop g b = 0) := by
+    intro ch hch b hb
+    obtain ⟨h, hh, rfl⟩ := mem_image.1 hch
+    simp only [compact]
+    rw [ite_eq_left hb]
+    exact upperCount_eq_zero_iff hh b
+  calc (compactHistories T pop g).card ≤ (univ : Finset (E → Fin N)).card := by
+        refine card_le_card_of_injOn (fun ch x => ⟨min (ch x - 1) (N - 1), by omega⟩)
           (fun _ _ => by simp) fun ch₁ h₁ ch₂ h₂ he => ?_
         funext b
         by_cases hb : b ∈ E
         · have h₃ := congrFun he ⟨b, hb⟩
           simp only [Fin.mk.injEq] at h₃
-          have := hle ch₁ (mem_coe.1 h₁) b
-          have := hle ch₂ (mem_coe.1 h₂) b
-          omega
+          have e₁ := hle ch₁ (mem_coe.1 h₁) b
+          have e₂ := hle ch₂ (mem_coe.1 h₂) b
+          have z₁ := hpos ch₁ (mem_coe.1 h₁) b hb
+          have z₂ := hpos ch₂ (mem_coe.1 h₂) b hb
+          by_cases hs : sampleCount pop g b = 0
+          · rw [z₁.2 hs, z₂.2 hs]
+          · have n₁ : ch₁ b ≠ 0 := fun h => hs (z₁.1 h)
+            have n₂ : ch₂ b ≠ 0 := fun h => hs (z₂.1 h)
+            omega
         · rw [hzero ch₁ (mem_coe.1 h₁) b hb, hzero ch₂ (mem_coe.1 h₂) b hb]
-    _ = (N + 1) ^ (T.clusters.card - 1) := by
+    _ = N ^ (T.clusters.card - 1) := by
         rw [card_univ, Fintype.card_fun, Fintype.card_coe, Fintype.card_fin, hE]
 
 /-! ### Regrouping the coalescent-history sum -/
@@ -1065,7 +1104,7 @@ theorem sum_historyTerm_eq_sum_compactHistories (hT : T.shape.leaves.Nodup)
 /-- **Regrouping the coalescent-history sum by compact histories** (Wu 2016, Lemma 3.1, eqs. (5)–(9)
 and the count of compact histories in Section 3.4). Let `T` be a rooted binary species tree in
 which each species labels at most one leaf, with the branch lengths
-`λ_b = branchLength leafLength T b` (branches are named by their clusters `b`), and `g` a rooted
+`λ_b = branchLength T leafLength b` (branches are named by their clusters `b`), and `g` a rooted
 binary gene tree on `n` sampled lineages, the lineage `a` coming from the species `pop a`. For the
 coalescent histories `h` of `g` (`histories`) and their compact histories `ch` (`compact`,
 `compactHistories`):
@@ -1082,7 +1121,7 @@ coalescent histories `h` of `g` (`histories`) and their compact histories `ch` (
    `C(ch) = ∏_b c_b(ch)! ∑_{h ∈ H(ch)} ∏_b ∏_{x ∈ C_b(h)} 1 / n_x(h)` (`coalescentCoeff`).
 3. The coalescent coefficient is computed by Wu's recurrence over the nodes of `g`:
    `C(ch) = ∏_b c_b(ch)! ∑_b C₂(g, b, c(ch))` (`restrictedCoeff`, `coalCounts`).
-4. There are at most `(n + 1)^(m - 1)` compact histories, `m` the number of branches of `T`.
+4. There are at most `n^(m - 1)` compact histories, `m` the number of branches of `T`.
 
 The left side of 2 is the right side of Wu's eq. (1) (`historyTerm`), with Tavaré's closed form
 in the factors `p_{uv}` (`branchProb`); the statements hold for all real branch lengths. That this
@@ -1104,7 +1143,7 @@ theorem sum_histories_eq_sum_compactHistories (hT : T.shape.leaves.Nodup)
     (∀ ch ∈ compactHistories T pop g, coalescentCoeff T pop g ch =
       (∏ b ∈ T.clusters, ((coalOf T pop g ch b).factorial : ℝ)) *
         ∑ b ∈ T.clusters, restrictedCoeff T pop g b (coalCounts T pop g ch)) ∧
-    (compactHistories T pop g).card ≤ (Multiset.card g.leaves + 1) ^ (T.clusters.card - 1) :=
+    (compactHistories T pop g).card ≤ Multiset.card g.leaves ^ (T.clusters.card - 1) :=
   ⟨fun _ hh _ hb => ⟨lowerCount_eq_lowerOf hT hh hb, upperCount_eq_upperOf hh hb,
     coalCount_eq_coalOf hT hh hb⟩, sum_historyTerm_eq_sum_compactHistories hT leafLength g,
     fun _ hch => coalescentCoeff_eq_sum_restrictedCoeff hT hch, card_compactHistories_le g⟩
