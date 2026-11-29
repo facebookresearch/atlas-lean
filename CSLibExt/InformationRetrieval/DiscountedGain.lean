@@ -181,7 +181,8 @@ theorem dcgAt_le_idealDCGAt {N k : ℕ} (hk : k ≤ N)
   rw [hLHS, hRHS] at hineq
   exact hineq
 
-/-- Every finite real gain vector has a full gain-sorted permutation. -/
+/-- Every finite real gain vector `g` has a permutation `s` along which the gains are
+nonincreasing: `g ∘ s` is antitone. -/
 theorem exists_sortedPerm {N : ℕ} (g : Fin N → ℝ) :
     ∃ s : Equiv.Perm (Fin N), Antitone (g ∘ s) := by
   refine ⟨Tuple.sort (OrderDual.toDual ∘ g), ?_⟩
