@@ -55,14 +55,14 @@ private theorem exists_lift_compare_iff {E : ShortComplex C} {T : ShortComplex D
   constructor
   · rintro ⟨l, hl⟩
     refine ⟨F.map l ≫ e.hom.τ₂, ?_⟩
-    rw [Category.assoc, ← e.hom.comm₂₃, ← Category.assoc, ← F.map_comp, hl]
+    rw [Category.assoc, e.hom.comm₂₃, ← Category.assoc, ← F.map_comp, hl]
   · rintro ⟨l, hl⟩
     refine ⟨F.preimage (l ≫ e.inv.τ₂), ?_⟩
     apply F.map_injective
     rw [F.map_comp, Functor.map_preimage]
     calc
       (l ≫ e.inv.τ₂) ≫ F.map E.g = (l ≫ T.g) ≫ e.inv.τ₃ := by
-        rw [Category.assoc, ← e.inv.comm₂₃, ← Category.assoc]
+        rw [Category.assoc, e.inv.comm₂₃, ← Category.assoc]
       _ = (F.map u ≫ e.hom.τ₃) ≫ e.inv.τ₃ := by rw [hl]
       _ = F.map u := by rw [Category.assoc, h₃, Category.comp_id]
 
@@ -78,14 +78,14 @@ private theorem exists_extension_compare_iff
   constructor
   · rintro ⟨r, hr⟩
     refine ⟨e.inv.τ₂ ≫ F.map r, ?_⟩
-    rw [← Category.assoc, e.inv.comm₁₂, Category.assoc, ← F.map_comp, hr]
+    rw [← Category.assoc, ← e.inv.comm₁₂, Category.assoc, ← F.map_comp, hr]
   · rintro ⟨r, hr⟩
     refine ⟨F.preimage (e.hom.τ₂ ≫ r), ?_⟩
     apply F.map_injective
     rw [F.map_comp, Functor.map_preimage]
     calc
       F.map E.f ≫ (e.hom.τ₂ ≫ r) = e.hom.τ₁ ≫ (T.f ≫ r) := by
-        rw [← Category.assoc, e.hom.comm₁₂, Category.assoc]
+        rw [← Category.assoc, ← e.hom.comm₁₂, Category.assoc]
       _ = e.hom.τ₁ ≫ (e.inv.τ₁ ≫ F.map v) := by rw [hr]
       _ = F.map v := by rw [← Category.assoc, h₁, Category.id_comp]
 
