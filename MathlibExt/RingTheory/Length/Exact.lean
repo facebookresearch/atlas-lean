@@ -76,7 +76,11 @@ theorem length_ne_top_of_exact
     ne_top_of_le_ne_top hN
       (Module.length_le_of_injective g.range.subtype
         (Submodule.injective_subtype g.range))
-  rw [length_eq_range_add_range_of_exact R f g h]
+  have he : Module.length R M = Module.length R f.range + Module.length R g.range :=
+    Module.length_eq_add_of_exact f.range.subtype g.rangeRestrict
+      (Submodule.injective_subtype _) g.surjective_rangeRestrict
+      (h.rangeFactorization ⟨0, g.map_zero⟩)
+  rw [he]
   simpa only [ne_eq, ENat.add_eq_top, not_or] using And.intro hf hg
 
 section SixTerm
