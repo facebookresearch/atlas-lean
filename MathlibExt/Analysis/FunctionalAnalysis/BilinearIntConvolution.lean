@@ -18,10 +18,12 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Bounded-input bounded-output stability for bilinear discrete convolution
 
-An absolutely summable integer-indexed kernel, paired with a bounded input by a continuous
-bilinear map, defines a bounded linear operator on the input. The kernel is the first
-argument of the bilinear map. This generalizes the scalar sufficiency bound in Vetterli,
-Kovačević and Goyal, *Foundations of Signal Processing*, §3.3, Theorem 3.8.
+For a continuous bilinear map, an absolutely summable integer-indexed kernel and a bounded
+input, the norms of the convolution terms are summable at every output index without
+assuming completeness. When the map has a complete codomain, the series converges there and
+its sums define a bounded linear operator on the input. The kernel is the first argument
+of the bilinear map. This generalizes the scalar sufficiency bound in Vetterli, Kovačević
+and Goyal, *Foundations of Signal Processing*, §3.3, Theorem 3.8.
 -/
 
 @[expose] public section
@@ -41,18 +43,20 @@ private theorem bilinearIntConvolution_term_bound (M : E →L[𝕜] F →L[𝕜]
   (M.le_opNorm₂ _ _).trans
     (mul_le_mul_of_nonneg_left (x.norm_coe_le_norm _) (mul_nonneg M.opNorm_nonneg (norm_nonneg _)))
 
-/-- The vector-valued convolution series is absolutely summable at every output index when
-its kernel is absolutely summable and its input is bounded. The kernel value at `k` is the
-first argument of the bilinear map, and the input value at `n - k` is the second. -/
+/-- For a continuous bilinear map, the norms of the convolution terms at every output index
+are summable when the kernel is absolutely summable and the input is bounded. The kernel
+value at `k` is the first argument of the bilinear map, and the input value at `n - k` is the
+second. -/
 theorem summable_norm_bilinearIntConvolution_term (M : E →L[𝕜] F →L[𝕜] G) (h : ℤ → E)
     (hh : Summable fun k => ‖h k‖) (x : ℤ →ᵇ F) (n : ℤ) :
     Summable fun k => ‖M (h k) (x (n - k))‖ :=
   ((hh.mul_left ‖M‖).mul_right ‖x‖).of_nonneg_of_le (fun _ => norm_nonneg _)
     (bilinearIntConvolution_term_bound M h x n)
 
-/-- The norm of each convolution sample is bounded by the bilinear operator norm times
-the sum of kernel norms times the input sup norm. The sum is Lean's `tsum`; with a complete
-codomain, `summable_norm_bilinearIntConvolution_term` ensures that the series converges. -/
+/-- For an absolutely summable kernel, the norm of each convolution sample is bounded by
+the bilinear operator norm times the sum of kernel norms times the input sup norm. The sum
+is Lean's `tsum`; with a complete codomain, `summable_norm_bilinearIntConvolution_term`
+ensures that the series converges. -/
 theorem norm_bilinearIntConvolution_sample_le (M : E →L[𝕜] F →L[𝕜] G) (h : ℤ → E)
     (hh : Summable fun k => ‖h k‖) (x : ℤ →ᵇ F) (n : ℤ) :
     ‖∑' k, M (h k) (x (n - k))‖ ≤ ‖M‖ * (∑' k, ‖h k‖) * ‖x‖ :=
