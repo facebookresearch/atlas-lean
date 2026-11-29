@@ -18,6 +18,7 @@ open UpperHalfPlane MetaMathlibExt
 example : normPair (-3, 2) = (3, -2) := by decide
 example : normPair (3, -2) = (3, -2) := by decide
 example : normPair (0, -1) = (0, 1) := by decide
+example : normPair (0, 0) = (0, 0) := by decide
 
 -- `E_N(z, s)` is a sum over the cosets of `Γ∞` in `Γ₀(N)`.
 example (z : ℍ) : eisensteinSeriesGamma0 4 z 2 =

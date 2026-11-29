@@ -19,9 +19,9 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
   onto the pairs indexing `E_N(z, s)`;
 * `MetaMathlibExt.eisensteinSeriesGamma0_eq_tsum_im_cpow`:
   `E_N(z, s) = ∑_{γ ∈ Γ∞ \ Γ₀(N)} Im(γ z)^s` for `Re s > 1`;
-* `MetaMathlibExt.integral_gammaFundamentalSet_mul_eisensteinSeriesGamma0`: for `F` invariant under
-  `Γ₀(N)` with `∫_strip |F| y^σ dμ < ∞`, `F E_N` is integrable on the fundamental set `D` and
-  `∫_D F E_N dμ = ∫_strip F y^s dμ`.
+* `MetaMathlibExt.integral_gammaFundamentalSet_mul_eisensteinSeriesGamma0`: for `F` measurable and
+  invariant under `Γ₀(N)` and `σ = Re s > 1` with `∫_strip |F| y^σ dμ < ∞`, `F E_N` is integrable on
+  the fundamental set `D` and `∫_D F E_N dμ = ∫_strip F y^s dμ`.
 
 ## References
 
@@ -38,7 +38,8 @@ open scoped MatrixGroups Modular Pointwise
 
 namespace MetaMathlibExt
 
-/-- The pair `p` or `-p`, normalized to have first entry positive, or zero and second positive. -/
+/-- The pair `p` or `-p`, with the sign chosen to make the first nonzero coordinate positive; it
+fixes `(0, 0)`. -/
 def normPair (p : ℤ × ℤ) : ℤ × ℤ := if 0 < p.1 ∨ (p.1 = 0 ∧ 0 < p.2) then p else -p
 
 /-- `normPair` identifies `p` and `-p`, for `p ≠ 0`. -/
@@ -68,11 +69,10 @@ def bottomRow (g : SL(2, ℤ)) : ℤ × ℤ := ((g : Matrix (Fin 2) (Fin 2) ℤ)
 /-- The bottom row of an element of `SL(2, ℤ)` is nonzero. -/
 theorem bottomRow_ne_zero (g : SL(2, ℤ)) : bottomRow g ≠ (0, 0) := by
   intro h
-  have hdet := g.2
-  rw [Matrix.det_fin_two] at hdet
   simp only [bottomRow, Prod.mk.injEq] at h
-  rw [h.1, h.2] at hdet
-  simp at hdet
+  apply Matrix.SpecialLinearGroup.row_ne_zero g 1
+  ext j
+  fin_cases j <;> simp [h.1, h.2]
 
 /-- `Tⁿ g` has the bottom row of `g`. -/
 theorem bottomRow_T_zpow_mul (n : ℤ) (g : SL(2, ℤ)) : bottomRow (T ^ n * g) = bottomRow g := by
@@ -135,7 +135,8 @@ theorem normPair_of_mem {N : ℕ} {p : ℤ × ℤ} (hp : p ∈ eisensteinPairs N
 theorem normPair_eq_or (p : ℤ × ℤ) : normPair p = p ∨ normPair p = -p := by
   unfold normPair; split_ifs <;> simp
 
-/-- The term of `E_N` at `normPair p` is the term at `p`. -/
+/-- `oggTerm z s` is invariant under the sign normalization `normPair`: its value at `normPair p` is
+its value at `p`. -/
 theorem oggTerm_normPair (z s : ℂ) (p : ℤ × ℤ) : oggTerm z s (normPair p) = oggTerm z s p := by
   rcases normPair_eq_or p with h | h <;> rw [h]
   exact oggTerm_neg z s p
@@ -191,7 +192,8 @@ theorem cosetToPair_bijective (N : ℕ) : Function.Bijective (cosetToPair N) := 
     · rw [show bottomRow ((r.out : Gamma0 N) : SL(2, ℤ)) = -p by rw [hb, neg_neg],
         normPair_neg (ne_zero_of_mem_eisensteinPairs hp)]
 
-/-- `Im(g z)^s = |cz + d|^{-2s} Im(z)^s` is the term of `E_N` at the bottom row `(c, d)` of `g`. -/
+/-- The formula `Im(g z)^s = |cz + d|^{-2s} Im(z)^s`, written as `oggTerm z s` at the bottom row
+`(c, d)` of `g ∈ SL(2, ℤ)`. -/
 theorem im_smul_cpow (g : SL(2, ℤ)) (z : ℍ) (s : ℂ) :
     (((g • z).im : ℝ) : ℂ) ^ s = oggTerm (z : ℂ) s (bottomRow g) := by
   have hden : UpperHalfPlane.denom (Matrix.SpecialLinearGroup.toGL
@@ -220,8 +222,8 @@ theorem eisensteinSeriesGamma0_eq_tsum_im_cpow (N : ℕ) (z : ℍ) {s : ℂ} (hs
   rw [im_smul_cpow]
   exact oggTerm_normPair _ _ _
 
-/-- `Γ∞ = {± Tⁿ}` is contained in `Γ₀(N)`. -/
-theorem GammaInf_le_Gamma0 (N : ℕ) : GammaInf ≤ Gamma0 N := fun g hg => by
+/- `Γ∞ = {± Tⁿ}` is contained in `Γ₀(N)`. -/
+private theorem GammaInf_le_Gamma0 (N : ℕ) : GammaInf ≤ Gamma0 N := fun g hg => by
   rw [GammaInf, Gamma0_mem] at hg
   change (g : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 0 at hg
   simp [Gamma0_mem, hg]
@@ -255,8 +257,9 @@ let `s ∈ ℂ` with `σ = Re s > 1` be such that `∫_strip |F(z)| y^σ dμ < �
 The proof writes `E_N(z, s)` as `∑_{γ ∈ Γ∞ \ Γ₀(N)} Im(γ z)^s`
 (`eisensteinSeriesGamma0_eq_tsum_im_cpow`), applies Tonelli's theorem to `|F(z)| Im(γ z)^σ`
 (`ModularGroup.lintegral_gammaFundamentalSet_tsum_eq_strip`) for the integrability, and then
-exchanges the sum and the integral, moves each term to `γ D` and assembles the translates into the
-strip (`ModularGroup.tiling_strip`).
+exchanges the sum and the integral, moves each term to `γ D`, integrates over the union of the
+translates, and uses `1`-periodicity to equate that integral with the strip integral
+(`ModularGroup.tiling_strip`).
 
 Source: H. Darmon, *Math 726: L-functions and modular forms*, McGill University, Fall 2011, Lecture
 21 (notes by B. Mirza): the unfolding of the integral over `SL₂(ℤ) \ ℍ` into the integral over
