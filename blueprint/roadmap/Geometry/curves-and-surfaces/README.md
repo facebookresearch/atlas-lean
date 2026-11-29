@@ -3,6 +3,7 @@
 Curvature, tangents and global properties of curves and surfaces in Euclidean space, including knotted curves and inscribed figures.
 
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
+- [Developable surfaces and straight rulings](developable-surfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
