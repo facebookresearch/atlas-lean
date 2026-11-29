@@ -3,4 +3,4 @@
 If $\Phi$ is an exact potential and $t$ is reached from $s$ by an improving move, then
 $\Phi(t) < \Phi(s)$.
 
-The same holds for a strict better-response step from $s$ to $s'$ in a game with finitely many players and finite nonempty strategy sets: $\Phi(s') < \Phi(s)$ (`strict_better_response_decreases_potential`, and `IsStrictBetterResponse.potential_lt` with the step bundled). The exact-potential predicate there asserts the same cost-difference equality with the player and profile quantifiers interchanged; the result here needs no finiteness assumption.
+In particular, a strict better-response step from $s$ to $s'$ in a game with finitely many players and finite nonempty strategy sets satisfies $\Phi(s') < \Phi(s)$; stating the exact-potential equality with the player and profile quantifiers interchanged gives the same condition. The result itself needs no finiteness assumption.
