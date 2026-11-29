@@ -75,7 +75,7 @@ example : IsBranching (graph inArcs).transpose (graph inArcs).transpose (some 0)
       intro u hu
       simpa [in_edge] using hu
 
-example : IsBranching (graph outArcs) (graph outArcs) (some 0) := by
+private theorem out_is_arborescence : IsBranching (graph outArcs) (graph outArcs) (some 0) := by
   apply isBranching_some_iff.mpr
   refine ⟨fun _ _ h => h, ?_, ?_, root_reaches_out⟩
   · intro v
@@ -89,6 +89,13 @@ example : IsBranching (graph outArcs) (graph outArcs) (some 0) := by
     · refine ⟨1, out_edge.mpr (Or.inr ⟨rfl, rfl⟩), ?_⟩
       intro u hu
       simpa [out_edge] using hu
+
+-- Clients can use the same instance as a rooted digraph or forget the specified root.
+example : (graph outArcs).toDigraph.IsRootedTree 0 :=
+  (isBranching_some_iff_isRootedTree.mp out_is_arborescence).2
+
+example : IsBranching (graph outArcs) (graph outArcs) none :=
+  out_is_arborescence.of_some
 
 -- The candidate is not a subgraph of the graph without arcs.
 example : ¬ IsBranching (graph []) (graph outArcs) (some 0) := by
@@ -106,10 +113,18 @@ example : IsBranching (graph ([] : List (Fin 1 × Fin 1))) (graph []) (some 0) :
   · intro v
     exact reachable_iff_reflTransGen.mpr (by rw [Subsingleton.elim v 0])
 
--- A singleton loop is a cycle and also violates the rooted no-incoming-arc condition.
+-- A singleton loop violates the rooted no-incoming-arc condition.
 example : ¬ IsBranching (graph ([(0, 0)] : List (Fin 1 × Fin 1))) (graph [(0, 0)]) (some 0) := by
   intro h
   exact (isBranching_some_iff.mp h).2.1 0 (edge_graph.mpr (by decide))
+
+-- It also prevents an unrooted branching: the list `[0]` is a directed cycle.
+example : ¬ IsBranching (graph ([(0, 0)] : List (Fin 1 × Fin 1))) (graph [(0, 0)]) none := by
+  intro h
+  apply (isAcyclic_iff_no_directedCycle _).mp (isBranching_none_iff.mp h).2.2
+  refine ⟨[0], (directedCycleIn_iff _ _ _).mpr ⟨by simp, by decide, by simp, ?_, ?_⟩⟩
+  · exact edge_graph.mpr (by decide)
+  · exact fun v _ => (graph ([(0, 0)] : List (Fin 1 × Fin 1))).vertices_complete v
 
 example : IsBranching (graph ([] : List (Fin 0 × Fin 0))) (graph []) none := by
   apply isBranching_none_iff.mpr
@@ -186,6 +201,14 @@ example : IsBranching (graph forestArcs) (graph forestArcs) none := by
         | cons b rest =>
             have hinc := hchain.imp (fun _ _ he => increases he)
             exact lt_asymm (hinc.rel_cons (List.getLast_mem (by simp))) hir
+
+-- The same forest is not spanning from 0: vertex 2 is distinct from 0 and has no predecessor.
+example : ¬ IsBranching (graph forestArcs) (graph forestArcs) (some 0) := by
+  intro h
+  have reaches := (isBranching_some_iff.mp h).2.2.2 (2 : Fin 4)
+  rcases (reachable_iff_reflTransGen.mp reaches).cases_tail with heq | ⟨u, _, edge⟩
+  · exact (by decide : (2 : Fin 4) ≠ 0) heq
+  · simp [forest_edge] at edge
 
 private def cycleArcs : List (Fin 3 × Fin 3) := [(1, 2), (2, 1)]
 

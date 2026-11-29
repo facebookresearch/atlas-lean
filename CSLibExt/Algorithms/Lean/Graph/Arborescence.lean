@@ -12,14 +12,16 @@ public import CSLibExt.Algorithms.Lean.Graph.TopologicalSort
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Logic.Function.Iterate
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 
 /-!
 # Spanning arborescences and branchings
 
 For finite directed graphs on a common vertex type, `IsBranching` describes an unrooted
-branching (`none`) or a spanning out-arborescence with a specified root (`some r`). Reversing
-both graphs gives the in-arborescence convention; in that convention the roots of the parent
-iterates are sinks, and the parent-cost sum excludes the root. Graphs have at most one arc
+branching (`none`) or a spanning out-arborescence with a specified root (`some r`). The rooted
+case uses `Digraph.IsRootedTree` on the underlying digraph. Reversing both graphs gives the
+in-arborescence convention; in that convention the root is a sink, and the parent-cost sum
+excludes it. Graphs have at most one arc
 per ordered pair: repeated entries in an adjacency list do not contribute extra arcs or costs.
 A branching on a subset of vertices is represented by leaving omitted vertices isolated.
 
@@ -50,8 +52,9 @@ variable {V : Type*} {G H : DirectedAdjacency V} {r : V}
  lie in `G`. With `root = none` (the default), require every vertex to have at most one incoming
  arc and `H` to have no directed cycle. Isolated vertices are allowed, including as placeholders
  for vertices omitted from a branching, and an empty vertex type is allowed in this case. With
- `root = some r`, require no arc into `r`, exactly one incoming arc at every other vertex, and
- reachability from `r` to every vertex (including `r` by a zero-length walk). This is the spanning
+ `root = some r`, require `H`'s digraph to be a `Digraph.IsRootedTree` at `r`: there is no arc
+ into `r`, every other vertex has exactly one incoming arc, and `r` reaches every vertex
+ (including itself by a length-zero walk). These conditions imply acyclicity. This is the spanning
  out-arborescence case. For a vertex type with decidable equality, applying it to both transposes
  gives the spanning in-arborescence case. See Edmonds, *Optimum Branchings*, Sections 1–2, p. 233
  and Section 4, p. 235, and Chu and Liu, *On the Shortest Arborescence of a Directed Graph*,
@@ -60,8 +63,7 @@ def IsBranching (G H : DirectedAdjacency V) (root : Option V := none) : Prop :=
   H.toDigraph ≤ G.toDigraph ∧
     match root with
     | none => (∀ u v w, H.Edge u w → H.Edge v w → u = v) ∧ TopologicalSort.IsAcyclic H
-    | some r => (∀ v, ¬ H.Edge v r) ∧ (∀ v, v ≠ r → ∃! u, H.Edge u v) ∧
-        ∀ v, H.Reachable r v
+    | some r => H.toDigraph.IsRootedTree r
 
 private theorem toDigraph_le_iff :
     H.toDigraph ≤ G.toDigraph ↔ ∀ u v, H.Edge u v → G.Edge u v := by
@@ -79,6 +81,12 @@ theorem isBranching_none_iff :
       (∀ u v w, H.Edge u w → H.Edge v w → u = v) ∧ TopologicalSort.IsAcyclic H := by
   exact and_congr_left' toDigraph_le_iff
 
+/-- **Spanning out-arborescences as rooted trees.** On a common finite vertex type, `H` is a
+ spanning out-arborescence of `G` at `r` if and only if its digraph is a spanning subgraph of
+ the digraph of `G` and is a rooted tree at `r`. -/
+theorem isBranching_some_iff_isRootedTree :
+    IsBranching G H (some r) ↔ H.toDigraph ≤ G.toDigraph ∧ H.toDigraph.IsRootedTree r := Iff.rfl
+
 /-- **Spanning out-arborescence criterion.** On a common finite vertex type, `H` is a spanning
  out-arborescence of `G` rooted at `r` if and only if every arc of `H` is in `G`, `r` has no
  incoming arc, every other vertex has exactly one incoming arc, and every vertex is reachable
@@ -86,7 +94,31 @@ theorem isBranching_none_iff :
 theorem isBranching_some_iff :
     IsBranching G H (some r) ↔ (∀ u v, H.Edge u v → G.Edge u v) ∧
       (∀ v, ¬ H.Edge v r) ∧ (∀ v, v ≠ r → ∃! u, H.Edge u v) ∧ ∀ v, H.Reachable r v := by
-  exact and_congr_left' toDigraph_le_iff
+  have reach (v : V) : Relation.ReflTransGen H.toDigraph.Adj r v ↔ H.Reachable r v := by
+    rw [reachable_iff_reflTransGen]
+    exact ⟨Relation.ReflTransGen.mono (fun _ _ he => toDigraph_adj.mp he) _ _,
+      Relation.ReflTransGen.mono (fun _ _ he => toDigraph_adj.mpr he) _ _⟩
+  simp only [isBranching_some_iff_isRootedTree, toDigraph_le_iff, Digraph.isRootedTree_iff,
+    toDigraph_adj, reach]
+
+/-- **A spanning out-arborescence is a branching.** On a common finite vertex type, if `H` is
+ a spanning out-arborescence of `G` at `r`, then `H` is a branching of `G` after forgetting the
+ specified root. -/
+theorem IsBranching.of_some (h : IsBranching G H (some r)) : IsBranching G H none := by
+  obtain ⟨hsub, hroot, hparent, _⟩ := isBranching_some_iff.mp h
+  refine isBranching_none_iff.mpr ⟨hsub, ?_, ?_⟩
+  · intro u v w hu hv
+    have hw : w ≠ r := fun eq => hroot u (eq ▸ hu)
+    obtain ⟨p, _, unique⟩ := hparent w hw
+    exact (unique u hu).trans (unique v hv).symm
+  · apply (TopologicalSort.isAcyclic_iff_no_directedCycle H).mpr
+    rintro ⟨cycle, hc⟩
+    obtain ⟨hne, _, hchain, hclose, _⟩ :=
+      (TopologicalSort.directedCycleIn_iff H H.vertices cycle).mp hc
+    have hpath := Relation.ReflTransGen.mono (fun _ _ edge => toDigraph_adj.mpr edge) _ _
+      (List.relationReflTransGen_of_exists_isChain cycle hchain hne)
+    have htree := (isBranching_some_iff_isRootedTree.mp h).2
+    exact htree.not_transGen_self _ (Relation.TransGen.tail' hpath (toDigraph_adj.mpr hclose))
 
 /-- **Spanning in-arborescence criterion.** On a common finite vertex type with decidable
  equality, the transpose of `H` is a spanning out-arborescence of the transpose of `G` rooted
@@ -168,9 +200,8 @@ theorem isBranching_transpose_some_iff_exists_parent [DecidableEq V] :
  equality, suppose the arcs of `H` are exactly `(v, p v)` for `v ≠ r`. For an arc-cost function
  `c` with values in an additive commutative monoid, the sum of `c v (p v)` over all vertices
  except `r` equals the sum over the ordered endpoint pairs that are arcs of `H`. Each pair
- contributes once, regardless of repeated neighbors in the adjacency lists. The cost is zero
- when there is only a root. This is the endpoint-indexed form of the arc sum in Edmonds,
- *Optimum Branchings*, Section 2, p. 233. -/
+ contributes once, regardless of repeated neighbors in the adjacency lists. This is the
+ endpoint-indexed form of the arc sum in Edmonds, *Optimum Branchings*, Section 2, p. 233. -/
 theorem parent_cost_eq_sum_arcs [DecidableEq V] [Fintype V] {C : Type*} [AddCommMonoid C]
     {p : V → V} (hp : ∀ u v, H.Edge u v ↔ u ≠ r ∧ p u = v) (c : V → V → C) :
     (∑ v ∈ Finset.univ.erase r, c v (p v)) =
