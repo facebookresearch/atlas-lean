@@ -21,7 +21,6 @@ half periods, and $\wp/\wp'$ at the lattice points.
 
 open scoped ContDiff Manifold
 
-#check @Complex.isLocalDiffeomorphAt_of_analyticAt
 #check @PeriodPair.analyticAt_weierstrassP_prod
 #check @PeriodPair.hasDerivAt_weierstrassP
 #check @PeriodPair.deriv_derivWeierstrassP
@@ -36,10 +35,6 @@ open scoped ContDiff Manifold
 #check @PeriodPair.inv_derivWeierstrassP_eq
 #check @PeriodPair.curve_nonsingular
 #check @PeriodPair.isLocalDiffeomorphAt_chart
-
-/-- The identity of `ℂ` is a local biholomorphism at `0`. -/
-example : IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω (fun z : ℂ ↦ z) 0 :=
-  Complex.isLocalDiffeomorphAt_of_analyticAt analyticAt_id (by simp)
 
 /-- $\wp'$ is a local biholomorphism at the half period $\omega_1/2$. -/
 example (L : PeriodPair) :

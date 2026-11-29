@@ -9,14 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.Elliptic.WeierstrassParametrization
-public import MathlibExt.Analysis.SpecialFunctions.Elliptic.LatticeDiscriminant
 public import MathlibExt.Analysis.SpecialFunctions.Elliptic.DiscriminantNeZero
 public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Analysis.Calculus.Deriv.Inverse
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import MathlibExt.Geometry.Manifold.AnalyticLocalDiffeomorph
 
 /-!
 # The Weierstrass parametrization is locally biholomorphic
@@ -66,42 +61,6 @@ for the model `𝓘(ℂ)` and smoothness `ω` (analytic).
 
 open Filter Topology
 open scoped ContDiff Manifold
-
-/-- **An analytic function with nonzero derivative is a local biholomorphism.** If
-$f : \mathbb{C} \to \mathbb{C}$ is analytic at $z$ and $f'(z) \ne 0$, then $f$ is a local
-diffeomorphism of class $C^\omega$ (a local biholomorphism) at $z$ for the model `𝓘(ℂ)`. -/
-theorem Complex.isLocalDiffeomorphAt_of_analyticAt {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z)
-    (hf' : deriv f z ≠ 0) : IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω f z := by
-  obtain ⟨U, hU, hUo, hzU⟩ := mem_nhds_iff.1
-    (hf.eventually_analyticAt.and (hf.deriv.continuousAt.eventually_ne hf'))
-  set e := (hf.hasStrictDerivAt.hasStrictFDerivAt_equiv hf').toOpenPartialHomeomorph f
-  set e' := e.restrOpen U hUo
-  have hsrc : e'.source ⊆ U := by
-    rw [OpenPartialHomeomorph.restrOpen_source]
-    exact Set.inter_subset_right
-  have hcoe : (e' : ℂ → ℂ) = f := by
-    simp [e', e, OpenPartialHomeomorph.coe_restrOpen]
-  have h1 : ContMDiffOn 𝓘(ℂ) 𝓘(ℂ) ω e'.toPartialEquiv e'.toPartialEquiv.source := by
-    rw [contMDiffOn_iff_contDiffOn]
-    refine DifferentiableOn.contDiffOn (fun w hw ↦ ?_) e'.open_source
-    have : (e'.toPartialEquiv : ℂ → ℂ) = f := hcoe
-    rw [this]
-    exact (hU (hsrc hw)).1.differentiableAt.differentiableWithinAt
-  have h2 : ContMDiffOn 𝓘(ℂ) 𝓘(ℂ) ω e'.toPartialEquiv.invFun e'.toPartialEquiv.target := by
-    rw [contMDiffOn_iff_contDiffOn]
-    refine DifferentiableOn.contDiffOn (fun a ha ↦ ?_) e'.open_target
-    have hs : e'.symm a ∈ e'.source := e'.map_target ha
-    have hd : HasDerivAt e' (deriv f (e'.symm a)) (e'.symm a) := by
-      rw [hcoe]
-      exact (hU (hsrc hs)).1.differentiableAt.hasDerivAt
-    exact (e'.hasDerivAt_symm ha (hU (hsrc hs)).2 hd).differentiableAt.differentiableWithinAt
-  have hz : z ∈ e'.source := by
-    rw [OpenPartialHomeomorph.restrOpen_source]
-    exact ⟨HasStrictFDerivAt.mem_toOpenPartialHomeomorph_source _, hzU⟩
-  have key := (PartialDiffeomorph.mk e'.toPartialEquiv e'.open_source e'.open_target h1
-    h2).isLocalDiffeomorphAt _ _ _ hz
-  convert key using 1
-  exact hcoe.symm
 
 namespace PeriodPair
 
@@ -224,11 +183,12 @@ $2z \notin \Lambda$, by `PeriodPair.derivWeierstrassP_eq_zero_iff`), $\wp$ is a 
 diffeomorphism of class $C^\omega$ at $z$ for the model `𝓘(ℂ)`.
 
 This is the part of Milne's Proposition 3.7 at the points of $E_L(\mathbb{C})$ with $y \ne 0$,
-where $x$ is a local coordinate. Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3,
-proof of Proposition 3.7, p. 95. -/
+where $x$ is a local coordinate.
+
+Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, proof of Proposition 3.7, p. 95. -/
 theorem isLocalDiffeomorphAt_weierstrassP {z : ℂ} (hz : z ∉ L.lattice)
     (hd : L.derivWeierstrassP z ≠ 0) : IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω L.weierstrassP z :=
-  Complex.isLocalDiffeomorphAt_of_analyticAt (L.analyticOnNhd_weierstrassP z hz)
+  AnalyticAt.isLocalDiffeomorphAt (L.analyticOnNhd_weierstrassP z hz)
     (by rwa [L.deriv_weierstrassP])
 
 /-- **$\wp'$ is a local biholomorphism at the half periods.** For a period pair $L$ with lattice
@@ -236,12 +196,13 @@ $\Lambda$ and $z \notin \Lambda$ with $2z \in \Lambda$, $\wp'$ is a local diffeo
 $C^\omega$ at $z$ for the model `𝓘(ℂ)`.
 
 This is the part of Milne's Proposition 3.7 at the three points of $E_L(\mathbb{C})$ with $y = 0$,
-where $y$ is a local coordinate. Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3,
-Proposition 3.7, p. 95 (the geometric result), with Lemma 3.6 for the distinct roots
-$\wp(z)$ at the half periods. -/
+where $y$ is a local coordinate.
+
+Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7, p. 95 (the geometric
+result), with Lemma 3.6 for the distinct roots $\wp(z)$ at the half periods. -/
 theorem isLocalDiffeomorphAt_derivWeierstrassP {z : ℂ} (hz : z ∉ L.lattice)
     (h2 : 2 * z ∈ L.lattice) : IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω L.derivWeierstrassP z :=
-  Complex.isLocalDiffeomorphAt_of_analyticAt (L.analyticOnNhd_derivWeierstrassP z hz)
+  AnalyticAt.isLocalDiffeomorphAt (L.analyticOnNhd_derivWeierstrassP z hz)
     (L.deriv_derivWeierstrassP_ne_zero hz h2)
 
 private theorem weierstrassP_div_eq (l : L.lattice) (z : ℂ) :
@@ -278,7 +239,8 @@ private theorem inv_derivWeierstrassP_eq' (l : L.lattice) (z : ℂ) :
     field_simp
   rw [e2, inv_div]
 
-/-- **The chart at infinity is holomorphic.** For a period pair $L$ with lattice $\Lambda$ and
+/-- **The Weierstrass parametrization is holomorphic at the lattice points in the chart at
+infinity.** For a period pair $L$ with lattice $\Lambda$ and
 $l \in \Lambda$, the map $z \mapsto (\wp(z)/\wp'(z), 1/\wp'(z))$ (the parametrization in the
 affine chart $u = X/Y$, $v = Z/Y$ of $\mathbb{P}^2$ around $\infty = (0 : 1 : 0)$; here
 $\wp(l)/\wp'(l)$ and $1/\wp'(l)$ are $0$ by Lean's conventions) is analytic at $l$ and sends $l$
@@ -306,7 +268,7 @@ theorem analyticAt_chartAtInfinity {l : ℂ} (hl : l ∈ L.lattice) :
   rw [e]
   refine AnalyticAt.prod (AnalyticAt.div (by fun_prop) hD hD0) (AnalyticAt.div (by fun_prop) hD hD0)
 
-/-- **The coordinate $x/y$ at the point at infinity.** For a period pair $L$ with lattice
+/-- **$\wp/\wp'$ has derivative $-1/2$ at the lattice points.** For a period pair $L$ with lattice
 $\Lambda$ and $l \in \Lambda$, the function $z \mapsto \wp(z)/\wp'(z)$ has derivative $-1/2$ at
 $l$ (its value at $l$ is $0$, `PeriodPair.analyticAt_chartAtInfinity`). -/
 theorem hasDerivAt_weierstrassP_div_derivWeierstrassP {l : ℂ} (hl : l ∈ L.lattice) :
@@ -334,12 +296,14 @@ coordinate $u = X/Y$ of the parametrization near $\infty = (0 : 1 : 0)$ (its val
 the model `𝓘(ℂ)`.
 
 This is the part of Milne's Proposition 3.7 at the point at infinity of $E_L(\mathbb{C})$, where
-$x/y$ is a local coordinate. Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3,
-Proposition 3.7, p. 95 (the geometric result); the derivative $-1/2$ comes from the Laurent
-expansions in the proof of Chapter III, Proposition 2.6, pp. 89–90. -/
+$x/y$ is a local coordinate.
+
+Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7, p. 95 (the geometric
+result); the derivative $-1/2$ comes from the Laurent expansions in the proof of Chapter III,
+Proposition 2.6, pp. 89–90. -/
 theorem isLocalDiffeomorphAt_weierstrassP_div_derivWeierstrassP {l : ℂ} (hl : l ∈ L.lattice) :
     IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω (fun z ↦ L.weierstrassP z / L.derivWeierstrassP z) l :=
-  Complex.isLocalDiffeomorphAt_of_analyticAt
+  AnalyticAt.isLocalDiffeomorphAt
     (analyticAt_fst.comp (L.analyticAt_chartAtInfinity hl).1)
     (by rw [L.deriv_weierstrassP_div_derivWeierstrassP hl]; norm_num)
 
@@ -391,8 +355,9 @@ class $C^\omega$ at $z$ for the model `𝓘(ℂ)`:
 This is the local content of Milne's Proposition 3.7 on $\mathbb{C}$ (before passing to the
 quotient $\mathbb{C}/\Lambda$); the statement that the induced bijection
 $\mathbb{C}/\Lambda \to E_L(\mathbb{C})$ is an isomorphism of Riemann surfaces is not stated,
-since Mathlib has no complex-manifold structures on these spaces. Source: Milne, *Elliptic
-Curves*, 2nd ed., Chapter III, §3, Proposition 3.7 and its proof, p. 95. -/
+since Mathlib has no complex-manifold structures on these spaces.
+
+Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7 and its proof, p. 95. -/
 theorem isLocalDiffeomorphAt_chart (z : ℂ) :
     (z ∉ L.lattice ∧ L.derivWeierstrassP z ≠ 0 ∧
         IsLocalDiffeomorphAt 𝓘(ℂ) 𝓘(ℂ) ω L.weierstrassP z) ∨
