@@ -20,7 +20,7 @@ $$k_h = \frac{1}{v^*}\left[\frac{a}{2 b u^* + c p\,u^{*\,p-1} v^{*\,m} + d(1-m)}
 
 provided $S(k_h) = 0$, $M(k_h) > 0$ and $\frac{d}{dk}\mathrm{Re}\,\eta_i(k)\big|_{k=k_h} \neq 0$. A saddle-node bifurcation of coexistence states occurs at a value $k_s$ where the slopes of the two nullclines coincide and $\operatorname{tr} J < 0$.
 
-**Theorem (fear-driven finite-time extinction).** Fix parameters and an initial state $(u(0), v(0))$ whose trajectory converges to a stable coexistence equilibrium when $k = 0$. Then there is $k > 0$ such that the trajectory from the same initial state drives the prey to $0$ in finite time, after which the predator decays to $0$ asymptotically.
+**Theorem (fear-driven finite-time extinction).** For some parameter sets and some initial states $(u(0), v(0))$ whose trajectory converges to a stable coexistence equilibrium when $k = 0$, there is $k > 0$ such that the trajectory from the same initial state drives the prey to $0$ in finite time, after which the predator decays to $0$ asymptotically.
 
 ## Proof sketch
 

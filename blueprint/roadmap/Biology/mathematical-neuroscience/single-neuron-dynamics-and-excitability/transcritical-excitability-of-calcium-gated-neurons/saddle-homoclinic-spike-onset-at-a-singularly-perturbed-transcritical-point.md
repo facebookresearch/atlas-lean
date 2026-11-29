@@ -8,7 +8,7 @@ $$
 
 obtained from calcium-gated planar neuron models. For $\epsilon=0$ the critical set $S_0=\{v^2-w^2+I+h_1=0\}$ has attracting branches $S_a^\pm$ and repelling branches $S_r^\pm$ above and below the transcritical singularity. For small $\epsilon>0$ Fenichel theory gives attracting and repelling slow invariant curves $S_a^\epsilon,S_r^\epsilon$ away from the singularity. Fix a section $\Delta=\{v_-\le v\le v_+,\ w=\rho\}$ with $\rho<0$ small, and let $q_{a,\epsilon},q_{r,\epsilon}$ be the intersections of $S_a^\epsilon,S_r^\epsilon$ with $\Delta$.
 
-**Theorem (Franci–Drion–Seutin–Sepulchre, supplementary Section S.1, Theorem 1; adapted from Krupa–Szmolyan's analysis of transcritical points).** There are $\epsilon_0>0$ and a smooth function $I_c(\sqrt\epsilon)$ on $[0,\epsilon_0]$ with $I_c(0)=0$ such that for every $\epsilon\in(0,\epsilon_0]$:
+**Theorem (Franci–Drion–Seutin–Sepulchre, report arXiv:1112.2588, supplementary Section S.3.2, Theorem 1; adapted from Krupa–Szmolyan's analysis of transcritical points).** There are $\epsilon_0>0$ and a smooth function $I_c(\sqrt\epsilon)$ on $[0,\epsilon_0]$ with $I_c(0)=0$ such that for every $\epsilon\in(0,\epsilon_0]$:
 
 1. $q_{a,\epsilon}=q_{r,\epsilon}$ if and only if $I=I_c(\sqrt\epsilon)$;
 2. on an open interval of inputs containing $I_c(\sqrt\epsilon)$ both intersections exist and $\partial_I(q_{a,\epsilon}-q_{r,\epsilon})>0$.
@@ -33,4 +33,5 @@ Near the transcritical point the slow invariant curves cannot be continued by Fe
 
 ## Sources
 
-- Guillaume Drion, Alessio Franci, Vincent Seutin and Rodolphe Sepulchre, "A Novel Phase Portrait for Neuronal Excitability", *PLoS ONE* 7 (2012), e41806, <https://doi.org/10.1371/journal.pone.0041806>. Preprint version: arXiv:1112.2588 (2011), main text Sections 2–4 and supplementary Section S.1, <https://doi.org/10.48550/arXiv.1112.2588>.
+- Alessio Franci, Guillaume Drion, Vincent Seutin and Rodolphe Sepulchre, "A Novel Phase Portrait to Understand Neuronal Excitability", report, arXiv:1112.2588v1 (2011), main text Sections 2–4 and supplementary Section S.3.1.1 (Lemma 1) and Section S.3.2 (Theorem 1), <https://doi.org/10.48550/arXiv.1112.2588>.
+- Published account that summarizes this analysis and refers to the report for its details (its supporting information has figures only): Guillaume Drion, Alessio Franci, Vincent Seutin and Rodolphe Sepulchre, "A Novel Phase Portrait for Neuronal Excitability", *PLoS ONE* 7 (2012), e41806, <https://doi.org/10.1371/journal.pone.0041806>.

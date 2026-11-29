@@ -5,9 +5,11 @@
 **Theorem.**
 
 1. *(Chain preservation.)* For any set $K$ of taxon-disjoint common chains there is a maximum agreement forest that keeps every chain of length $\ge3$ in $K$ in a single block, and also every $2$-chain in $K$ that is pendant in $T$ or $T'$.
-2. *(Hardness.)* uMAF is NP-complete, and moreover APX-complete, even when both input trees are caterpillars.
+2. *(Hardness.)* Even when both input trees are caterpillars, the decision version of uMAF (given caterpillars $T, T'$ on $X$ and an integer $k$, is there an agreement forest of $T$ and $T'$ with at most $k$ components?) is NP-complete, and uMAF, as an optimisation problem, is APX-complete.
 3. *(Kernel.)* For caterpillars, the common-chain and subtree reductions alone give a kernel with at most $7k$ taxa (ignoring additive constants), where $k$ is the size of a maximum agreement forest, $k=d_{TBR}(T,T')+1$, and this bound is tight up to an additive constant.
 4. *(Branching.)* For caterpillars $T,T'$ on $X$ one can decide in $O^*(2.49^k)$ time whether they have an agreement forest with at most $k$ components.
+
+The source's Theorem 2 prints "uMAF on caterpillars is NP-complete". NP-completeness is a property of decision problems, so item 2 states it for the decision version; that is the problem the source's proof treats, since it shows membership in NP by checking in polynomial time that a given partition of $X$ is an agreement forest, and it reduces from maximum independent set on cubic graphs.
 
 ## Depends on
 
