@@ -5,6 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from `ZInQKernel/Contrib/OneProof/DeRhamHTMult/Graded.lean`
+(https://github.com/Deicyde/diophantine-z-q), compared with the source file at commit
+`1cb9b236c5cae24eeef94ed844b6ddd27b38da9e`.
+Copyright 2026 the contributors to Deicyde/diophantine-z-q.
+Licensed under the Apache License, Version 2.0.
+-/
+
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
