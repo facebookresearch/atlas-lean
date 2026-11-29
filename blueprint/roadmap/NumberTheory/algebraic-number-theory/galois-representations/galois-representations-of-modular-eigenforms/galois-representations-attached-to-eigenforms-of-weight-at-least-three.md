@@ -52,8 +52,9 @@ This node is still to be broken down. A good expansion states and links:
   $\ell$ (Deligne, Théorème 4.9, in his notation with $k - 2$ in place of $k$), with the unramifiedness at $p \nmid \ell N$
   from the good reduction of the modular curves and the smoothness of the universal elliptic curve there, which give
   the characteristic polynomial;
-- the comparison with Kato's representation $V_{F_\lambda}(f)$ of a newform, in the geometric-Frobenius normalization,
-  whose dual has the characteristic polynomials above;
+- the normalization of Frobenius: in Deligne's Proposition 4.8 (i), $F$ is the inverse of the arithmetic Frobenius, so the
+  characteristic polynomials above are those of the geometric Frobenius on that cohomology, and of the arithmetic
+  Frobenius on its dual;
 - the reduction from normalized eigenforms to newforms: the representation depends only on the newform associated to
   $f$ (Diamond–Im, Remark 12.5.3), through the theory of newforms for $\Gamma_1(N)$;
 - irreducibility (Ribet, Theorem 2.3, as cited by Diamond–Im, Remark 12.5.4).
@@ -67,7 +68,8 @@ This node is still to be broken down. A good expansion states and links:
   $X^2 - \theta(T_p) X + p\theta(S_p)$, $\theta(S_p) = p^{k-2}\varepsilon(p)$), Remarks 12.5.1, 12.5.3, 12.5.4 and 12.5.8.
 - P. Deligne, "Formes modulaires et représentations $\ell$-adiques", Séminaire Bourbaki, exp. 355 (1969),
   Lecture Notes in Math. 179, Springer (1971), 139–172, <http://www.numdam.org/item?id=SB_1968-1969__11__139_0>:
-  Théorème 4.1 (Igusa), Proposition 4.8 and Théorème 4.9 (Formule de congruence), pp. 160–167.
+  N° 3, pp. 148–159, for the construction and its Hecke action (located by review; not read here); Théorème 4.1
+  (Igusa), Proposition 4.8 and Théorème 4.9 (Formule de congruence), pp. 160–167.
 - H. Darmon, F. Diamond and R. Taylor, "Fermat's Last Theorem", page numbers of the authors' text at
   <https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf>: §3.1, p. 87 ("The construction of
   $\ell$-adic representations associated to newforms was generalized to weight greater than 1 by Deligne [De] using
