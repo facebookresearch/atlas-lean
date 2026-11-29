@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Convex.Mul
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# The inverse Mellin transform of `(s - a)^{-m}` is nonnegative, decreasing and convex
+# The inverse Mellin transform of `(s - a)^{-m}`: nonnegative, and for `a ≥ 0` decreasing and convex
 
 For an integer `m ≥ 2` and real numbers `a < σ`, let
 $$I(x) = \int_{\sigma-i\infty}^{\sigma+i\infty} x^{-s}(s-a)^{-m}\,\frac{ds}{2\pi i}
@@ -45,8 +45,8 @@ open scoped ComplexOrder
 
 namespace MellinInversePowerOfLinearConvex
 
--- The profile `ψ(t) = e^{a t} max(t, 0)^n / n!`, so that the inverse Mellin transform of
--- `(s - a)^{-(n+1)}` at `x > 0` is `ψ(-log x)`.
+-- The profile `ψ(t) = e^{a t} max(t, 0)^n / n!`. For `n ≥ 1` and `a < σ`, the inverse Mellin
+-- transform of `(s - a)^{-(n+1)}` along `Re s = σ` at `x > 0` is `ψ(-log x)`.
 private noncomputable def profile (a : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   Real.exp (a * t) * max t 0 ^ n / n.factorial
 
@@ -102,7 +102,8 @@ end MellinInversePowerOfLinearConvex
 
 open MellinInversePowerOfLinearConvex
 
-/-- **The inverse Mellin transform of `(s - a)^{-m}` is nonnegative, decreasing and convex.** Let
+/-- **The inverse Mellin transform of `(s - a)^{-m}` is nonnegative, and for `a ≥ 0` decreasing and
+convex.** Let
 `m ≥ 2` be an integer and let `a < σ` be real numbers, and let
 $$I(x) = \int_{\sigma-i\infty}^{\sigma+i\infty} x^{-s}(s-a)^{-m}\,\frac{ds}{2\pi i}
   \qquad (x > 0).$$
