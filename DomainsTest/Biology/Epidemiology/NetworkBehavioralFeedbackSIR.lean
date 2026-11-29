@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 
-/-! Tests for the network behavioral-feedback SIR equations in two groups. -/
+/-! Tests for the network behavioral-feedback SIR equations, including the time-zero boundary. -/
 
 open Domains.Biology.Epidemiology.NetworkBehavioralFeedbackSIR
 open Filter Matrix Real Set
@@ -28,13 +28,27 @@ private theorem contact_nonneg (x y : Fin 2 → ℝ) (i j : Fin 2) : 0 ≤ conta
   fin_cases i <;> fin_cases j <;> norm_num [contact]
 
 -- Infections from group zero contribute off the diagonal to the force in group one.
-example : (fun i : Fin 2 =>
-    let x : Fin 2 → ℝ := ![1 / 2, 1 / 4]
-    let y : Fin 2 → ℝ := ![1 / 4, 1 / 2]
-    let incidence := x i * (contact x y *ᵥ y) i
-    (-incidence, incidence - y i)) = ![(0, -1 / 4), (-1 / 4, -1 / 4)] := by
-  funext i
-  fin_cases i <;> norm_num [contact, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+example {x y : ℝ → Fin 2 → ℝ} (h : IsSolution contact 1 x y)
+    (hx : x 0 = ![1 / 2, 1 / 4]) (hy : y 0 = ![1 / 4, 1 / 2]) (i : Fin 2) :
+    HasDerivWithinAt (fun s => x s i) (![0, -1 / 4] i) (Ici 0) 0 ∧
+      HasDerivWithinAt (fun s => y s i) (-1 / 4) (Ici 0) 0 := by
+  have hs := h.hasDerivWithinAt_susceptible 0 le_rfl i
+  have hi := h.hasDerivWithinAt_infected 0 le_rfl i
+  fin_cases i <;>
+    norm_num [hx, hy, contact, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hs hi ⊢ <;>
+    exact ⟨hs, hi⟩
+
+-- The susceptible fraction need not have a two-sided derivative at zero.
+example : IsSolution (n := 1) (fun _ _ => 0) 1
+    (fun t _ => if 0 ≤ t then 1 / 2 else 1 / 2 + t) (fun _ => 0) where
+  hasDerivWithinAt_susceptible t ht _ := by
+    have hc : HasDerivWithinAt (fun s : ℝ => if 0 ≤ s then 1 / 2 else 1 / 2 + s)
+        (0 : ℝ) (Ici 0) t :=
+      (hasDerivWithinAt_const t (Ici 0) ((1 : ℝ) / 2)).congr_of_mem
+        (fun _ hs => ite_eq_left (mem_Ici.mp hs)) (mem_Ici.mpr ht)
+    simpa only [Matrix.mulVec_zero, Pi.zero_apply, mul_zero, neg_zero] using hc
+  hasDerivWithinAt_infected t _ _ := by
+    simpa using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
 
 example : IsSolution contact 1 (fun _ => ![1 / 2, 1 / 4]) (fun _ => 0) :=
   (isSolution_const_iff one_pos _ _).2 rfl
@@ -52,14 +66,15 @@ private noncomputable def infected (t : ℝ) : Fin 2 → ℝ :=
 
 -- Both infected fractions are positive, but neither group has any new infections in this example.
 private theorem decay_solution : IsSolution contact 1 susceptible infected where
-  hasDerivAt_susceptible t _ i := by
+  hasDerivWithinAt_susceptible t _ i := by
     fin_cases i
     · simpa [susceptible, contact, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using
-        hasDerivAt_const t ((1 : ℝ) / 2)
-    · simpa [susceptible] using hasDerivAt_const t (0 : ℝ)
-  hasDerivAt_infected t _ i := by
-    have he (c : ℝ) : HasDerivAt (fun s => c * exp (-s)) (-(c * exp (-t))) t := by
-      convert ((hasDerivAt_neg t).exp.const_mul c) using 1
+        hasDerivWithinAt_const t (Ici 0) ((1 : ℝ) / 2)
+    · simpa [susceptible] using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
+  hasDerivWithinAt_infected t _ i := by
+    have he (c : ℝ) :
+        HasDerivWithinAt (fun s => c * exp (-s)) (-(c * exp (-t))) (Ici 0) t := by
+      convert ((hasDerivAt_neg t).exp.const_mul c).hasDerivWithinAt using 1
       ring
     fin_cases i
     · simpa [susceptible, infected, contact, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using
