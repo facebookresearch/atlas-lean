@@ -109,9 +109,22 @@ def toMonad : CategoryTheory.Monad C where
     change T.extend (T.unit X ≫ T.unit (T.obj X)) ≫ T.extend (𝟙 (T.obj X)) = 𝟙 (T.obj X)
     rw [T.extend_comp_of_unit, Category.comp_id, T.extend_unit]
 
+/-- **Monad map across the object equality.** The induced monad's map of `f : X ⟶ Y`
+is heterogeneously equal to the extension of `f ≫ T.unit Y`. The two morphism types agree via
+`toMonad_obj` at `X` and `Y`. -/
+lemma toMonad_map_heq {X Y : C} (f : X ⟶ Y) :
+    T.toMonad.map f ≍ T.extend (f ≫ T.unit Y) :=
+  heq_of_eq (T.toMonad_map f)
+
 /-- **Kleisli identity.** The base arrow underlying the identity on `X` in `Kleisli T.toMonad`
 is the triple's unit at `X.of`. -/
 lemma kleisli_id_of (X : Kleisli T.toMonad) : Kleisli.Hom.of (𝟙 X) = T.unit X.of := rfl
+
+/-- **Kleisli identity across the object equality.** The base arrow underlying the identity
+on `X` is heterogeneously equal to the unit at `X.of`; the codomains agree via `toMonad_obj`. -/
+lemma kleisli_id_of_heq (X : Kleisli T.toMonad) :
+    Kleisli.Hom.of (𝟙 X) ≍ T.unit X.of :=
+  heq_of_eq (T.kleisli_id_of X)
 
 /-- **Composition in the Kleisli category of a triple.** The underlying arrow in `C` of a
 composite `f ≫ g` in `Kleisli T.toMonad` is the underlying arrow of `f` followed by the
@@ -123,6 +136,17 @@ lemma kleisli_comp_of {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
       T.extend (k ≫ T.unit (T.obj Z.of)) ≫ T.extend (𝟙 (T.obj Z.of)) = T.extend k := by
     rw [T.extend_comp_of_unit, Category.comp_id]
   exact congrArg (fun k : T.obj Y.of ⟶ T.obj Z.of => f.of ≫ k) (h g.of)
+
+/-- **Kleisli composition across the object equalities.** The underlying arrow of `f ≫ g`
+is heterogeneously equal to the composite of the transported `f.of` with the extension of
+the transported `g.of`. Each transport uses `toMonad_obj` at the target object. -/
+lemma kleisli_comp_of_heq {X Y Z : Kleisli T.toMonad} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (f ≫ g).of ≍ (f.of ≫ eqToHom (T.toMonad_obj Y.of)) ≫
+      T.extend (g.of ≫ eqToHom (T.toMonad_obj Z.of)) := by
+  have hf : f.of ≫ eqToHom (T.toMonad_obj Y.of) = f.of := Category.comp_id _
+  have hg : g.of ≫ eqToHom (T.toMonad_obj Z.of) = g.of := Category.comp_id _
+  exact heq_of_eq ((T.kleisli_comp_of f g).trans
+    (congrArg₂ (fun (p : X.of ⟶ T.obj Y.of) (q : Y.of ⟶ T.obj Z.of) => p ≫ T.extend q) hf hg).symm)
 
 end KleisliTriple
 
