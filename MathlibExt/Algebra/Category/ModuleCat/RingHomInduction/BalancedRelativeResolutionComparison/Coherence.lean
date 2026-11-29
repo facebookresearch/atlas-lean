@@ -105,8 +105,9 @@ abbrev balancedCoefficientChainMap {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ 
   (NatTrans.mapHomologicalComplex (balancedCoefficientNatTrans.{v, m, z} g) (.down ℕ)).app Q
 
 /-- Let `R` be a ring, `M,M′` right `R`-modules with carriers in `m`,
-and `g : M → M′` a right-module map. For a chain map `f : Q → P`, the coefficient chain maps
-commute with `M ⊗[R] f` and `M′ ⊗[R] f`. -/
+and `g : M → M′` a right-module map. For a chain map `f : Q → P` between nonnegative
+chain complexes of left `R`-modules, the coefficient chain maps commute with
+`M ⊗[R] f` and `M′ ⊗[R] f`. -/
 theorem balancedCoefficientChainMap_naturality {M M' : ModuleCat.{m} Rᵐᵒᵖ} (g : M ⟶ M')
     {Q P : ChainComplex (ModuleCat.{z} R) ℕ} (f : Q ⟶ P) :
     ((ModuleCat.BalancedTensor.functor.{0, v, m, z} ℤ R M).mapHomologicalComplex (.down ℕ)).map f ≫
