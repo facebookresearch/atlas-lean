@@ -1,6 +1,6 @@
 # When a geodesic on a convex graph can meet itself
 
-A nonconstant geodesic on a smooth locally convex height graph cannot be periodic. Indeed its height is convex in arclength; if periodic, it is constant. This does **not** rule out a flat piece: what finishes the argument is that the acceleration is normal and the upward normal has nonzero vertical component. Zero height acceleration then makes the whole path straight. Returning once with a *different* velocity is another matter. Here simplicity means that distinct parameter values on an interval give distinct points, not merely that the velocity never vanishes.
+A smooth convex height graph can have flat pieces, but a nonconstant geodesic on it cannot be periodic: a periodic convex height would be constant and the normal acceleration would then vanish. A second visit with a *different* velocity is not periodic motion. When can it occur? Here simplicity means that distinct parameter values on an interval give distinct points, not merely that the velocity never vanishes.
 
 ## Expansion
 
@@ -14,7 +14,12 @@ The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including eq
 
 - [Local geodesic motion at a specified speed](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-on-with-speed.md) (in the induced length metric)
 - [Curvature of a regular space curve](../f-ry-milnor-theorem/curvature.md) (at unit speed this is the norm of the acceleration)
-- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (for the unit tangent on an interval)
+
+## Proof depends on
+
+The small-slope criterion uses two estimates on compact arclength intervals: Usov's bound on the turn of a geodesic on a convex graph (Petrunin–Zamora Barrera, Theorem 15.24), and the strict lower bound for the turn of a regular arc with a repeated position (Exercise 3.22(b)).
+
+- [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the unit tangent in these two estimates)
 
 ## Sources
 
