@@ -141,9 +141,9 @@ example : input ≠ 0 ∧ detector (comparison.hom input) = ((4, 3) : A) :=
   ⟨input_ne_zero, comparison_coordinate⟩
 
 example : detector ((naturalComparison.hom.app M) input) = ((4, 3) : A) := by
-  have hm : naturalComparison.app M = comparison := by
-    unfold naturalComparison ModuleCat.localizationScalarSquareNatIso comparison
-    exact NatIso.ofComponents.app _ _ M
+  have hm : naturalComparison.app M = comparison :=
+    ModuleCat.localizationScalarSquareNatIso_app R A R A
+      diagonal γ δ diagonal T square localizedR localizedA M
   have h : naturalComparison.hom.app M = comparison.hom :=
     (Iso.app_hom naturalComparison M).symm.trans
       (congrArg (fun e : E ≅ NR => e.hom) hm)
