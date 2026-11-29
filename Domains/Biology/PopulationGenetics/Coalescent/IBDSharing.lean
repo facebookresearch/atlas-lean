@@ -148,7 +148,7 @@ noncomputable def ibdSharingProb (π : ℝ → ℝ) (u v : ℝ) : ℝ :=
   ∫ t in Ioi 0, π t * ∫ ℓ in Icc u v, gammaPDFReal 2 (2 * t) ℓ
 
 /-- The function `ℓ ↦ ∫₀^∞ π(t) f(ℓ | t) dt`, where `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ` is the
-Erlang density of shape `2` and rate `2t` (`0` for `ℓ < 0`).
+Erlang density of shape `2` and rate `2t`: `(2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0` and `0` for `ℓ < 0`.
 
 `expected_ibd_sharing` proves that, when `π` is the coalescence-time density of a site model
 (`IsSiteModel`) under a probability measure, it is a density of the length of the shared segment
@@ -593,6 +593,23 @@ theorem coveringLengthDensity_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 
   field_simp
   ring
 
+-- In a constant population the normalising integrand `ℓ⁻¹ h(ℓ)` of the sampled-segment density
+-- is integrable on `[u, v]` for every `u ≥ 0`, the endpoint `u = 0` included: away from `ℓ = 0`
+-- it is `8 N_e² / (1 + 2 N_e ℓ)³`, which is continuous on `[u, v]`.
+theorem integrableOn_coveringLengthDensity_div_const_size {π : ℝ → ℝ} {Ne : ℝ} (hNe : 0 < Ne)
+    (hπ : ∀ t, 0 < t → π t = Real.exp (-t / Ne) / Ne) {u : ℝ} (hu : 0 ≤ u) (v : ℝ) :
+    IntegrableOn (fun ℓ => coveringLengthDensity π ℓ / ℓ) (Icc u v) := by
+  have hc : ContinuousOn (fun ℓ : ℝ => 8 * Ne ^ 2 / (1 + 2 * Ne * ℓ) ^ 3) (Icc u v) :=
+    continuousOn_const.div (by fun_prop) fun ℓ hℓ => by
+      have : 0 < 1 + 2 * Ne * ℓ := by nlinarith [hℓ.1]
+      exact pow_ne_zero 3 this.ne'
+  refine hc.integrableOn_Icc.congr_fun_ae ?_
+  have hne : ∀ᵐ ℓ : ℝ, ℓ ≠ 0 := compl_mem_ae_iff.2 (measure_singleton 0)
+  filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hne] with ℓ hℓ hℓ0
+  rw [coveringLengthDensity_const_size hNe hπ (hu.trans hℓ.1)]
+  have : 0 < 1 + 2 * Ne * ℓ := by nlinarith [hℓ.1]
+  field_simp
+
 /-! ### The survival function in a constant population -/
 
 private lemma integral_Ioi_exp_div {Ne : ℝ} (hNe : 0 < Ne) (s : ℝ) :
@@ -990,7 +1007,8 @@ segment covering `x`, `f(ℓ | t) = gammaPDFReal 2 (2t) ℓ`, which is `(2t)² �
 5. the covering length `ℓ` has density `h = ∫₀^∞ π(t) f(· | t) dt`;
 6. the covering segment is length-biased. If `0 < u`, then `ℓ⁻¹ h(ℓ)` is integrable on
    `[u, v]`. If `0 ≤ u < v` and `ℓ⁻¹ h(ℓ)` is integrable on `[u, v]` (at `u = 0` this is an
-   assumption; it holds in a constant population, for example), then `p > 0`, `Z > 0`,
+   assumption; in a constant population it holds by
+   `integrableOn_coveringLengthDensity_div_const_size`), then `p > 0`, `Z > 0`,
    `sampledLengthDensity π u v` (`ℓ⁻¹ h(ℓ) / Z` on `[u, v]`) is nonnegative,
    `sampledLengthLaw π u v` is a probability law on `[u, v] ∩ (0, ∞)` with mean `p / Z`, and it
    is the only probability law `μ` on `[u, v] ∩ (0, ∞)` whose length-biased law

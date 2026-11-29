@@ -202,12 +202,8 @@ lemma div_eq_ae : (fun ℓ => 8 / (1 + 2 * ℓ) ^ 3) =ᵐ[volume.restrict (Icc (
 
 /-- At `u = 0` the normalising integrand `ℓ⁻¹ h(ℓ)` is integrable on `[0, 1]` for `N_e = 1`. -/
 lemma integrableOn_zero_one :
-    IntegrableOn (fun ℓ => coveringLengthDensity piOne ℓ / ℓ) (Icc 0 1) := by
-  have hc : ContinuousOn (fun ℓ : ℝ => 8 / (1 + 2 * ℓ) ^ 3) (Icc 0 1) :=
-    continuousOn_const.div (by fun_prop) fun ℓ hℓ => by
-      have : 0 < 1 + 2 * ℓ := by linarith [hℓ.1]
-      positivity
-  exact hc.integrableOn_Icc.congr_fun_ae div_eq_ae
+    IntegrableOn (fun ℓ => coveringLengthDensity piOne ℓ / ℓ) (Icc 0 1) :=
+  integrableOn_coveringLengthDensity_div_const_size one_pos (fun t _ => piOne_eq t) le_rfl 1
 
 /-- The normaliser `∫_{[0, 1]} ℓ⁻¹ h(ℓ) dℓ = ∫_{[0, 1]} 8 / (1 + 2ℓ)³ dℓ = 16 / 9` for
 `N_e = 1`. -/
