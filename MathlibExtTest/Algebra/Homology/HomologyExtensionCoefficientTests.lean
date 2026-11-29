@@ -47,11 +47,11 @@ namespace MathlibExtTest.HomologyExtensionCoefficients
 
 private abbrev C := ModuleCat.{1} ℤ
 private abbrev Z : C :=
-  letI : Module ℤ (ULift.{1} ℤ) := (AddCommGroup.uniqueIntModule (ULift.{1} ℤ)).default
+  letI : Module ℤ (ULift.{1} ℤ) := (AddCommGroup.uniqueIntModule (M := ULift.{1} ℤ)).default
   ModuleCat.of ℤ (ULift.{1} ℤ)
 private abbrev N : C :=
   letI : Module ℤ (ULift.{1} (ZMod 2)) :=
-    (AddCommGroup.uniqueIntModule (ULift.{1} (ZMod 2))).default
+    (AddCommGroup.uniqueIntModule (M := ULift.{1} (ZMod 2))).default
   ModuleCat.of ℤ (ULift.{1} (ZMod 2))
 private instance : Module ℤ Z := Z.isModule
 private instance : Module ℤ N := N.isModule
@@ -77,27 +77,33 @@ private def residueAdd : Z →+ N where
 
 private def residue : Z ⟶ N := ModuleCat.ofHom residueAdd.toIntLinearMap
 
+private lemma double_apply (z : Z) : double.hom z = ULift.up (z.down + z.down) := rfl
+private lemma residue_apply (z : Z) : residue.hom z = ULift.up (z.down : ZMod 2) := rfl
+
 private lemma double_residue : double ≫ residue = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
+  rw [ModuleCat.hom_comp, ModuleCat.hom_zero, LinearMap.comp_apply, LinearMap.zero_apply,
+    double_apply, residue_apply]
   apply ULift.ext
-  change ((z.down + z.down : ℤ) : ZMod 2) = 0
   exact (Int.cast_add z.down z.down).trans (ZModModule.add_self (z.down : ZMod 2))
 
 private lemma double_mono : Mono double := by
   apply (ModuleCat.mono_iff_injective double).mpr
   intro x y h
   apply ULift.ext
-  have hv := congrArg ULift.down h
-  change x.down + x.down = y.down + y.down at hv
+  have hv : x.down + x.down = y.down + y.down :=
+    (congrArg ULift.down (double_apply x)).symm.trans
+      ((congrArg ULift.down h).trans (congrArg ULift.down (double_apply y)))
   omega
 
 private lemma residue_epi : Epi residue := by
   apply (ModuleCat.epi_iff_surjective residue).mpr
   intro n
   obtain ⟨z, hz⟩ := ZMod.intCast_surjective n.down
-  exact ⟨ULift.up z, ULift.ext hz⟩
+  refine ⟨ULift.up z, ?_⟩
+  exact (residue_apply (ULift.up z)).trans (ULift.ext hz)
 
 private abbrev coefficients := ShortComplex.mk double residue double_residue
 
@@ -105,11 +111,15 @@ private theorem coefficients_exact : coefficients.ShortExact where
   exact := by
     apply (ShortComplex.moduleCat_exact_iff coefficients).mpr
     intro z hz
-    have hc : (z.down : ZMod 2) = 0 := congrArg ULift.down hz
+    have hres : residue.hom z = 0 := hz
+    have hc : (z.down : ZMod 2) = 0 :=
+      (congrArg ULift.down (residue_apply z)).symm.trans (congrArg ULift.down hres)
     obtain ⟨a, ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd z.down 2).mp hc
     refine ⟨ULift.up a, ?_⟩
+    change double.hom (ULift.up a) = z
     apply ULift.ext
-    exact (two_mul a).symm.trans ha.symm
+    exact (congrArg ULift.down (double_apply (ULift.up a))).trans
+      ((two_mul a).symm.trans ha.symm)
   mono_f := double_mono
   epi_g := residue_epi
 
@@ -158,13 +168,14 @@ private lemma left_value : (decodeLeft.hom leftClass).down = (2 : ℤ) := by
     (congrArg (fun z : Z => (double.hom z).down) middle_value)
   exact hv.trans (by decide : (double.hom oneZ).down = (2 : ℤ))
 
-private lemma right_value : decodeRight.hom rightClass = oneN :=
-  (ConcreteCategory.congr_hom right_characteristic oneClass).trans
-    (congrArg residue.hom middle_value)
+private lemma right_value : decodeRight.hom rightClass = oneN := by
+  have h := ConcreteCategory.congr_hom right_characteristic oneClass
+  simp only [ConcreteCategory.comp_apply] at h
+  exact h.trans ((congrArg residue.hom middle_value).trans (residue_apply oneZ))
 
-private instance decodeRight_mono : Mono decodeRight := by
-  dsimp only [decodeRight]
-  infer_instance
+private instance decodeRight_mono : Mono decodeRight :=
+  inferInstanceAs (Mono
+    (((kernel.ι nextBoundary) : kernel nextBoundary ⟶ sequence.X₃.homology 0) ≫ rightIso.hom))
 
 private lemma right_two (x : extension.X₃) : x + x = 0 := by
   apply (ModuleCat.mono_iff_injective decodeRight).mp inferInstance
@@ -175,16 +186,23 @@ private lemma right_two (x : extension.X₃) : x + x = 0 := by
 
 private lemma no_section : ¬ ∃ s : extension.X₃ ⟶ extension.X₂, s ≫ extension.g = 𝟙 _ := by
   rintro ⟨s, hs⟩
-  have h := congrArg (fun x : extension.X₃ => decodeMiddle.hom (s.hom x)) (right_two rightClass)
-  have hz : (decodeMiddle.hom (s.hom rightClass)).down = 0 := by
-    have hv := congrArg ULift.down h
-    simp only [map_add, map_zero] at hv
+  let f : extension.X₃ ⟶ Z := s ≫ decodeMiddle
+  have hv : f.hom rightClass + f.hom rightClass = 0 :=
+    (f.hom.map_add rightClass rightClass).symm.trans
+      ((congrArg f.hom (right_two rightClass)).trans f.hom.map_zero)
+  have hz : (f.hom rightClass).down = 0 := by
+    have hdown := congrArg ULift.down hv
+    change (f.hom rightClass).down + (f.hom rightClass).down = 0 at hdown
     omega
-  have hz' : decodeMiddle.hom (s.hom rightClass) = 0 := ULift.ext hz
+  have hf : f.hom rightClass = decodeMiddle.hom (s.hom rightClass) :=
+    congrArg (fun a : extension.X₃ →ₗ[ℤ] Z => a rightClass) (ModuleCat.hom_comp s decodeMiddle)
+  have hz' : decodeMiddle.hom (s.hom rightClass) = 0 := hf.symm.trans (ULift.ext hz)
+  have hc := ConcreteCategory.congr_hom right_characteristic (s.hom rightClass)
+  simp only [ConcreteCategory.comp_apply] at hc
   have hzero : decodeRight.hom (extension.g.hom (s.hom rightClass)) = 0 :=
-    (ConcreteCategory.congr_hom right_characteristic (s.hom rightClass)).trans
-      ((congrArg residue.hom hz').trans residue.hom.map_zero)
+    hc.trans ((congrArg residue.hom hz').trans residue.hom.map_zero)
   have hr := ConcreteCategory.congr_hom hs rightClass
+  simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at hr
   have he : oneN = 0 := right_value.symm.trans
     ((congrArg decodeRight.hom hr).symm.trans hzero)
   exact one_ne_zero (congrArg ULift.down he)
@@ -217,28 +235,74 @@ private lemma homology_nsmul (n : ℕ) (K : ChainComplex C ℤ) :
       (congrArg (fun f : K.homology 0 ⟶ K.homology 0 => n • f)
         ((HomologicalComplex.homologyFunctor C shape (0 : ℤ)).map_id K))
 
+private lemma sequenceMap_τ₁ (n : ℕ) : (sequenceMap n).τ₁ = n • 𝟙 sequence.X₁ := by
+  let p : (sequence ⟶ sequence) →+ (sequence.X₁ ⟶ sequence.X₁) :=
+    { toFun f := f.τ₁
+      map_zero' := rfl
+      map_add' _ _ := rfl }
+  exact map_nsmul p (𝟙 sequence) n
+
+private lemma sequenceMap_τ₂ (n : ℕ) : (sequenceMap n).τ₂ = n • 𝟙 sequence.X₂ := by
+  let p : (sequence ⟶ sequence) →+ (sequence.X₂ ⟶ sequence.X₂) :=
+    { toFun f := f.τ₂
+      map_zero' := rfl
+      map_add' _ _ := rfl }
+  exact map_nsmul p (𝟙 sequence) n
+
+private lemma sequenceMap_τ₃ (n : ℕ) : (sequenceMap n).τ₃ = n • 𝟙 sequence.X₃ := by
+  let p : (sequence ⟶ sequence) →+ (sequence.X₃ ⟶ sequence.X₃) :=
+    { toFun f := f.τ₃
+      map_zero' := rfl
+      map_add' _ _ := rfl }
+  exact map_nsmul p (𝟙 sequence) n
+
 private lemma map_left (n : ℕ) : (extensionMap n).τ₁ = n • 𝟙 extension.X₁ := by
-  apply (cancel_epi (cokernel.π previousBoundary)).mp
-  have h := ShortComplex.ShortExact.homologyExtensionSequenceMap_π
-    (sequenceMap n) sequence_exact sequence_exact (1 : ℤ) 0 (-1) h10 h0n
-  have hm : HomologicalComplex.homologyMap (sequenceMap n).τ₁ (0 : ℤ) =
-      n • 𝟙 (sequence.X₁.homology 0) := homology_nsmul n sequence.X₁
-  rw [h, hm]
-  simp only [Preadditive.nsmul_comp, Preadditive.comp_nsmul, Category.id_comp, Category.comp_id]
+  let t : cokernel previousBoundary ⟶ cokernel previousBoundary := (extensionMap n).τ₁
+  have h : t = n • 𝟙 (cokernel previousBoundary) := by
+    apply (cancel_epi (cokernel.π previousBoundary)).mp
+    have hπ : cokernel.π previousBoundary ≫ t =
+        HomologicalComplex.homologyMap (sequenceMap n).τ₁ 0 ≫ cokernel.π previousBoundary :=
+      ShortComplex.ShortExact.homologyExtensionSequenceMap_π
+        (sequenceMap n) sequence_exact sequence_exact (1 : ℤ) 0 (-1) h10 h0n
+    have hm := (congrArg (fun f : sequence.X₁ ⟶ sequence.X₁ =>
+      HomologicalComplex.homologyMap f (0 : ℤ)) (sequenceMap_τ₁ n)).trans
+        (homology_nsmul n sequence.X₁)
+    have hl : (n • 𝟙 (sequence.X₁.homology 0)) ≫ cokernel.π previousBoundary =
+        n • cokernel.π previousBoundary := by
+      simp only [Preadditive.nsmul_comp, Category.id_comp]
+    have hr : cokernel.π previousBoundary ≫ (n • 𝟙 (cokernel previousBoundary)) =
+        n • cokernel.π previousBoundary := by
+      simp only [Preadditive.comp_nsmul, Category.comp_id]
+    exact hπ.trans ((congrArg (fun f : sequence.X₁.homology 0 ⟶ sequence.X₁.homology 0 =>
+      f ≫ cokernel.π previousBoundary) hm).trans (hl.trans hr.symm))
+  exact h
 
 private lemma map_middle (n : ℕ) : (extensionMap n).τ₂ = n • 𝟙 extension.X₂ :=
   (ShortComplex.ShortExact.homologyExtensionSequenceMap_τ₂
     (sequenceMap n) sequence_exact sequence_exact (1 : ℤ) 0 (-1) h10 h0n).trans
-      (homology_nsmul n sequence.X₂)
+      ((congrArg (fun f : sequence.X₂ ⟶ sequence.X₂ => HomologicalComplex.homologyMap f 0)
+        (sequenceMap_τ₂ n)).trans (homology_nsmul n sequence.X₂))
 
 private lemma map_right (n : ℕ) : (extensionMap n).τ₃ = n • 𝟙 extension.X₃ := by
-  apply (cancel_mono (kernel.ι nextBoundary)).mp
-  have h := ShortComplex.ShortExact.homologyExtensionSequenceMap_ι
-    (sequenceMap n) sequence_exact sequence_exact (1 : ℤ) 0 (-1) h10 h0n
-  have hm : HomologicalComplex.homologyMap (sequenceMap n).τ₃ (0 : ℤ) =
-      n • 𝟙 (sequence.X₃.homology 0) := homology_nsmul n sequence.X₃
-  rw [h, hm]
-  simp only [Preadditive.nsmul_comp, Preadditive.comp_nsmul, Category.id_comp, Category.comp_id]
+  let t : kernel nextBoundary ⟶ kernel nextBoundary := (extensionMap n).τ₃
+  have h : t = n • 𝟙 (kernel nextBoundary) := by
+    apply (cancel_mono (kernel.ι nextBoundary)).mp
+    have hι : t ≫ kernel.ι nextBoundary =
+        kernel.ι nextBoundary ≫ HomologicalComplex.homologyMap (sequenceMap n).τ₃ 0 :=
+      ShortComplex.ShortExact.homologyExtensionSequenceMap_ι
+        (sequenceMap n) sequence_exact sequence_exact (1 : ℤ) 0 (-1) h10 h0n
+    have hm := (congrArg (fun f : sequence.X₃ ⟶ sequence.X₃ =>
+      HomologicalComplex.homologyMap f (0 : ℤ)) (sequenceMap_τ₃ n)).trans
+        (homology_nsmul n sequence.X₃)
+    have hl : kernel.ι nextBoundary ≫ (n • 𝟙 (sequence.X₃.homology 0)) =
+        n • kernel.ι nextBoundary := by
+      simp only [Preadditive.comp_nsmul, Category.comp_id]
+    have hr : (n • 𝟙 (kernel nextBoundary)) ≫ kernel.ι nextBoundary =
+        n • kernel.ι nextBoundary := by
+      simp only [Preadditive.nsmul_comp, Category.id_comp]
+    exact hι.trans ((congrArg (fun f : sequence.X₃.homology 0 ⟶ sequence.X₃.homology 0 =>
+      kernel.ι nextBoundary ≫ f) hm).trans (hl.trans hr.symm))
+  exact h
 
 private lemma right_map_two : (extensionMap 2).τ₃ = 0 := by
   rw [map_right]
@@ -295,14 +359,14 @@ example : (extensionMap 2).τ₃ = 0 := right_map_two
 
 example : (decodeMiddle.hom ((extensionMap 3).τ₂.hom oneClass)).down = (3 : ℤ) := by
   rw [map_middle]
-  have h := decodeMiddle.hom.map_nsmul oneClass 3
+  have h := map_nsmul decodeMiddle.hom.toAddMonoidHom oneClass 3
   change (decodeMiddle.hom ((3 : ℕ) • oneClass)).down = (3 : ℤ)
   exact (congrArg ULift.down h).trans
     ((congrArg (fun z : Z => ((3 : ℕ) • z).down) middle_value).trans (by decide))
 
 example : (decodeLeft.hom ((extensionMap 3).τ₁.hom leftClass)).down = (6 : ℤ) := by
   rw [map_left]
-  have h := decodeLeft.hom.map_nsmul leftClass 3
+  have h := map_nsmul decodeLeft.hom.toAddMonoidHom leftClass 3
   change (decodeLeft.hom ((3 : ℕ) • leftClass)).down = (6 : ℤ)
   exact (congrArg ULift.down h).trans
     ((congrArg (fun z : ℤ => (3 : ℕ) • z) left_value).trans (by decide))
@@ -312,7 +376,7 @@ example : (decodeRight.hom ((extensionMap 3).τ₃.hom rightClass)).down = (1 : 
   exact congrArg ULift.down right_value
 
 example : (decodeRight.hom ((extensionMap 2).τ₃.hom rightClass)).down = 0 := by
-  rw [right_map_two]
+  rw [right_map_two, ModuleCat.hom_zero, LinearMap.zero_apply, decodeRight.hom.map_zero]
   rfl
 
 example :
@@ -321,7 +385,7 @@ example :
         (1 : ℤ) 0 (-1) h10 h0n).map (sourceMap 3)).hom.τ₂.hom oneClass)).down = (3 : ℤ) := by
   change (decodeMiddle.hom ((extensionMap 3).τ₂.hom oneClass)).down = (3 : ℤ)
   rw [map_middle]
-  have h := decodeMiddle.hom.map_nsmul oneClass 3
+  have h := map_nsmul decodeMiddle.hom.toAddMonoidHom oneClass 3
   exact (congrArg ULift.down h).trans
     ((congrArg (fun z : Z => ((3 : ℕ) • z).down) middle_value).trans (by decide))
 

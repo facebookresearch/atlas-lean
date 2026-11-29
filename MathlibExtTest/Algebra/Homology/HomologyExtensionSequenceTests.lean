@@ -41,25 +41,33 @@ private abbrev Z := ModuleCat.of ℤ ℤ
 private abbrev N := ModuleCat.of ℤ (ZMod 2)
 private abbrev shape := ComplexShape.down ℤ
 
-private def double : Z ⟶ Z := ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)
-private def residue : Z ⟶ N :=
+private abbrev double : Z ⟶ Z := ModuleCat.ofHom ((2 : ℤ) • LinearMap.id)
+private abbrev residue : Z ⟶ N :=
   ModuleCat.ofHom ((Int.castAddHom (ZMod 2)).toIntLinearMap)
 
 private lemma double_residue : double ≫ residue = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
-  change ((2 : ZMod 2) * (z : ZMod 2)) = 0
+  change residue.hom (double.hom z) = 0
+  change (((2 : ℤ) * z : ℤ) : ZMod 2) = 0
+  rw [Int.cast_mul]
   exact zero_mul _
 
 private lemma double_mono : Mono double := by
   apply (ModuleCat.mono_iff_injective double).2
   change Function.Injective (fun z : ℤ => (2 : ℤ) * z)
   intro x y h
+  change (2 : ℤ) * x = (2 : ℤ) * y at h
   omega
 
-private lemma residue_epi : Epi residue :=
-  (ModuleCat.epi_iff_surjective residue).2 ZMod.intCast_surjective
+private lemma residue_epi : Epi residue := by
+  apply (ModuleCat.epi_iff_surjective residue).2
+  intro z
+  obtain ⟨a, ha⟩ := ZMod.intCast_surjective z
+  refine ⟨a, ?_⟩
+  change (a : ZMod 2) = z
+  exact ha
 
 private abbrev coefficients := ShortComplex.mk double residue double_residue
 
@@ -109,33 +117,33 @@ private lemma oneClass_value : decodeMiddle.hom oneClass = (1 : ℤ) :=
 
 private lemma left_characteristic :
     cokernel.π previousBoundary ≫ decodeLeft = decodeMiddle ≫ double := by
-  have h := sequence_shortExact.homologyExtensionSequence_π_f
-    (1 : ℤ) 0 (-1) h10 h0n
-  calc
-    cokernel.π previousBoundary ≫ decodeLeft =
-        (cokernel.π previousBoundary ≫ extension.f) ≫ middleIso.hom :=
-      (Category.assoc _ _ _).symm
-    _ = HomologicalComplex.homologyMap sequence.f 0 ≫ middleIso.hom :=
-      congrArg (fun a : sequence.X₁.homology 0 ⟶ extension.X₂ =>
-        a ≫ middleIso.hom) h
-    _ = decodeMiddle ≫ double :=
-      HomologicalComplex.singleObjHomologySelfIso_hom_naturality
-        shape (0 : ℤ) double
+  let H : C := (single.obj Z).homology 0
+  let e : H ≅ Z := HomologicalComplex.singleObjHomologySelfIso shape (0 : ℤ) Z
+  have hc : cokernel.π previousBoundary ≫ extension.f =
+      HomologicalComplex.homologyMap (single.map double) 0 :=
+    sequence_shortExact.homologyExtensionSequence_π_f (1 : ℤ) 0 (-1) h10 h0n
+  have hn : HomologicalComplex.homologyMap (single.map double) 0 ≫ e.hom =
+      e.hom ≫ double :=
+    HomologicalComplex.singleObjHomologySelfIso_hom_naturality shape (0 : ℤ) double
+  change cokernel.π previousBoundary ≫ (extension.f ≫ e.hom) = e.hom ≫ double
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (fun m : H ⟶ H => m ≫ e.hom) hc).trans hn)
 
 private lemma right_characteristic :
     extension.g ≫ decodeRight = decodeMiddle ≫ residue := by
-  have h := sequence_shortExact.homologyExtensionSequence_g_ι
-    (1 : ℤ) 0 (-1) h10 h0n
-  calc
-    extension.g ≫ decodeRight =
-        (extension.g ≫ kernel.ι nextBoundary) ≫ residueIso.hom :=
-      (Category.assoc _ _ _).symm
-    _ = HomologicalComplex.homologyMap sequence.g 0 ≫ residueIso.hom :=
-      congrArg (fun a : extension.X₂ ⟶ sequence.X₃.homology 0 =>
-        a ≫ residueIso.hom) h
-    _ = decodeMiddle ≫ residue :=
-      HomologicalComplex.singleObjHomologySelfIso_hom_naturality
-        shape (0 : ℤ) residue
+  let H : C := (single.obj Z).homology 0
+  let HN : C := (single.obj N).homology 0
+  let e : H ≅ Z := HomologicalComplex.singleObjHomologySelfIso shape (0 : ℤ) Z
+  let eN : HN ≅ N := HomologicalComplex.singleObjHomologySelfIso shape (0 : ℤ) N
+  have hc : extension.g ≫ kernel.ι nextBoundary =
+      HomologicalComplex.homologyMap (single.map residue) 0 :=
+    sequence_shortExact.homologyExtensionSequence_g_ι (1 : ℤ) 0 (-1) h10 h0n
+  have hn : HomologicalComplex.homologyMap (single.map residue) 0 ≫ eN.hom =
+      e.hom ≫ residue :=
+    HomologicalComplex.singleObjHomologySelfIso_hom_naturality shape (0 : ℤ) residue
+  change extension.g ≫ (kernel.ι nextBoundary ≫ eN.hom) = e.hom ≫ residue
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (fun m : H ⟶ HN => m ≫ eN.hom) hc).trans hn)
 
 private lemma left_class_value : decodeLeft.hom quotientClass = (2 : ℤ) := by
   have h := ConcreteCategory.congr_hom left_characteristic oneClass
@@ -155,14 +163,14 @@ private lemma right_class_value : decodeRight.hom kernelClass = (1 : ZMod 2) := 
   rw [right_value, oneClass_value]
   rfl
 
-private lemma kernelClass_two : (2 : ℤ) • kernelClass = 0 := by
-  have hm : Mono decodeRight := by
-    dsimp only [decodeRight]
-    infer_instance
+private lemma kernelClass_two : kernelClass + kernelClass = 0 := by
+  have hfac : decodeRight ≫ residueIso.inv = kernel.ι nextBoundary := by
+    simp only [decodeRight, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have hm : Mono decodeRight := mono_of_mono_fac hfac
   have hi : Function.Injective decodeRight.hom :=
     (ModuleCat.mono_iff_injective decodeRight).1 hm
   apply hi
-  rw [map_smul, map_zero, right_class_value]
+  rw [map_add, map_zero, right_class_value]
   rfl
 
 example : extension.ShortExact :=
@@ -187,8 +195,8 @@ example : kernelClass ≠ 0 := by
 example : ¬ ∃ s : extension.X₃ ⟶ extension.X₂, s ≫ extension.g = 𝟙 _ := by
   rintro ⟨s, hs⟩
   have h := congrArg (fun z : extension.X₃ => decodeMiddle.hom (s.hom z)) kernelClass_two
-  rw [map_smul, map_smul, map_zero, map_zero] at h
-  change (2 : ℤ) * decodeMiddle.hom (s.hom kernelClass) = 0 at h
+  rw [map_add, map_add, map_zero, map_zero] at h
+  change decodeMiddle.hom (s.hom kernelClass) + decodeMiddle.hom (s.hom kernelClass) = 0 at h
   have hz : decodeMiddle.hom (s.hom kernelClass) = 0 := by omega
   have hr := ConcreteCategory.congr_hom hs kernelClass
   simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at hr
@@ -207,10 +215,18 @@ private lemma mapped_middle (z : extension.X₂) :
     ShortComplex.ShortExact.homologyExtensionSequenceMap_τ₂
       sequenceMap sequence_shortExact sequence_shortExact (1 : ℤ) 0 (-1) h10 h0n
   rw [he]
-  have h := HomologicalComplex.singleObjHomologySelfIso_hom_naturality
-    shape (0 : ℤ) ((3 : ℤ) • 𝟙 Z)
-  have hv := ConcreteCategory.congr_hom h z
-  simp only [ConcreteCategory.comp_apply] at hv
+  let H : C := (single.obj Z).homology 0
+  let e : H ≅ Z := HomologicalComplex.singleObjHomologySelfIso shape (0 : ℤ) Z
+  have hn : HomologicalComplex.homologyMap (single.map ((3 : ℤ) • 𝟙 Z)) 0 ≫ e.hom =
+      e.hom ≫ ((3 : ℤ) • 𝟙 Z) :=
+    HomologicalComplex.singleObjHomologySelfIso_hom_naturality
+      shape (0 : ℤ) ((3 : ℤ) • 𝟙 Z)
+  have hv := congrArg (fun m : H ⟶ Z => m.hom z) hn
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
+    LinearMap.smul_apply, ModuleCat.hom_id, LinearMap.id_apply, zsmul_eq_mul] at hv
+  change decodeMiddle.hom
+    ((HomologicalComplex.homologyMap sequenceMap.τ₂ 0).hom z) =
+      (3 : ℤ) * decodeMiddle.hom z at hv
   exact hv
 
 private def source : ShortComplex.ShortExactSequences (ChainComplex C ℤ) :=
