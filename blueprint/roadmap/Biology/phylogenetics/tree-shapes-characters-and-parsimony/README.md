@@ -20,7 +20,6 @@ Balance indices and shape statistics of rooted trees under random tree models, p
 - [Sackin index with fixed numbers of inner vertices](sackin-index-with-fixed-numbers-of-inner-vertices/README.md)
 - [TBR distance kernelization](tbr-distance-kernelization/README.md)
 - [Three-dimensional imbalance of rooted trees](three-dimensional-imbalance-of-rooted-trees/README.md)
-- [Tree balance indices](tree-balance-indices/README.md)
 - [Tree shapes compatible with a perfect phylogeny](tree-shapes-compatible-with-a-perfect-phylogeny/README.md)
 - [Trees defined by parsimony alignments](trees-defined-by-parsimony-alignments/README.md)
 - [Trees defined by three characters](trees-defined-by-three-characters/README.md)
