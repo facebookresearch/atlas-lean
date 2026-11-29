@@ -215,6 +215,7 @@ theorem edges_slantTriWorkspace :
 theorem length_edges_slant : (edges slantTriWorkspace).length = 3 := by
   rw [length_edges, vertexCount_slantTriWorkspace]
 
+/-- No edge of the slanted triangle is vertical. -/
 theorem edge_x_ne_slant : ∀ e ∈ edges slantTriWorkspace, e.1 0 ≠ e.2 0 :=
   by intro e he; exact edge_x_ne_of_gp (e := e) generalPosition_slantTriWorkspace he
 
@@ -373,6 +374,7 @@ theorem isDownExt_oneHole_hC :
     obtain ⟨h1, -, -, -⟩ := hcon
     norm_num at h1
 
+/-- The up wall at `hC` reaches the outer edge. -/
 theorem isUpExt_oneHole_hC :
     IsUpExt oneHoleWorkspace hC ⟨3, 2, 9 / 4, by norm_num⟩ := by
   have hh0 : hC 0 = (3 : ℝ) := by simp [hC]
@@ -419,6 +421,7 @@ theorem not_generalPosition_oneHole : ¬ oneHoleWorkspace.GeneralPosition := by
     | cons h1 _ =>
       have hmem : (3 : ℝ) ∈ [(4 : ℝ), 7 / 5, 13 / 5, 3] := by simp
       exact (h1 3 hmem) rfl
+
 /-- The one-hole wall list has a duplicate wall. -/
 theorem not_nodup_wallList_oneHole : ¬ (wallList oneHoleWorkspace).Nodup := by
   classical
@@ -548,6 +551,7 @@ theorem isDownExt_oneHole_hA :
     intro hcon
     obtain ⟨h1, -, -, -⟩ := hcon
     norm_num at h1
+
 /-- The upward ray from `hB` meets the hole at once. -/
 theorem not_upFree_oneHole_hB : ¬ UpFree oneHoleWorkspace hB := by
   rintro ⟨ε, hε, hmem⟩
@@ -568,6 +572,7 @@ theorem not_upFree_oneHole_hB : ¬ UpFree oneHoleWorkspace hB := by
   apply hnot
   refine ⟨by linarith, by linarith, by linarith⟩
 
+/-- `hB` emits exactly its down wall. -/
 theorem vertexWalls_oneHole_hB :
     vertexWalls oneHoleWorkspace hB = [⟨13 / 5, 13 / 15, 6 / 5, by norm_num⟩] := by
   classical
@@ -581,6 +586,7 @@ theorem vertexWalls_oneHole_hB :
   show [] ++ [downExt oneHoleWorkspace hB hDown] = _
   rw [hEq, List.nil_append]
 
+/-- The down wall at `hB` belongs to the wall set. -/
 theorem mem_wallSet_oneHole_down :
     (⟨13 / 5, 13 / 15, 6 / 5, by norm_num⟩ : VSeg) ∈ wallSet oneHoleWorkspace := by
   have hAV : oneHoleWorkspace.allVertices = [slA, slB, slC, hA, hB, hC] := rfl
@@ -589,6 +595,7 @@ theorem mem_wallSet_oneHole_down :
     simp
   exact ⟨hB, hhB, Or.inr isDownExt_oneHole_hB⟩
 
+/-- A down segment at `hB` stopping above the outer edge is no extension. -/
 theorem not_isDownExt_oneHole_hB_short :
     ¬ IsDownExt oneHoleWorkspace hB ⟨13 / 5, 1, 6 / 5, by norm_num⟩ := by
   intro h
@@ -717,6 +724,7 @@ theorem wallSet_disjoint_oneHole :
     norm_num at hx
   exact wallSet_disjoint hs ht hne
 
+/-- Two walls on the same vertical line are disjoint. -/
 theorem wallSet_disjoint_oneHole_sameX :
     Disjoint (⟨3, 1, 2, by norm_num⟩ : VSeg).carrier
       (⟨3, 2, 9 / 4, by norm_num⟩ : VSeg).carrier := by
@@ -736,6 +744,160 @@ theorem wallSet_disjoint_oneHole_sameX :
     have hy := congrArg VSeg.y₁ h
     norm_num at hy
   exact wallSet_disjoint hs ht hne
+
+/-- The upward ray from `slA` exits at once. -/
+theorem not_upFree_oneHole_slA : ¬ UpFree oneHoleWorkspace slA := by
+  rintro ⟨ε, hε, hmem⟩
+  have hs0 : slA 0 = 0 := by simp [slA]
+  have hs1 : slA 1 = 0 := by simp [slA]
+  have h1 : slA 1 < ε / 2 := by rw [hs1]; linarith
+  have h2 : ε / 2 < slA 1 + ε := by rw [hs1]; linarith
+  have hmem' := hmem (ε / 2) h1 h2
+  rw [mem_freeSpace_oneHole_iff] at hmem'
+  have hp0 : ((!₂[slA 0, ε / 2] : plane) 0) = 0 := by simp [hs0]
+  have hp1 : ((!₂[slA 0, ε / 2] : plane) 1) = ε / 2 := by simp
+  rw [hp0, hp1] at hmem'
+  obtain ⟨-, -, hC, -⟩ := hmem'
+  linarith
+
+/-- The downward ray from `slA` exits at once. -/
+theorem not_downFree_oneHole_slA : ¬ DownFree oneHoleWorkspace slA := by
+  rintro ⟨ε, hε, hmem⟩
+  have hs0 : slA 0 = 0 := by simp [slA]
+  have hs1 : slA 1 = 0 := by simp [slA]
+  have h1 : slA 1 - ε < -ε / 2 := by rw [hs1]; linarith
+  have h2 : (-ε / 2) < slA 1 := by rw [hs1]; linarith
+  have hmem' := hmem (-ε / 2) h1 h2
+  rw [mem_freeSpace_oneHole_iff] at hmem'
+  have hp0 : ((!₂[slA 0, -ε / 2] : plane) 0) = 0 := by simp [hs0]
+  have hp1 : ((!₂[slA 0, -ε / 2] : plane) 1) = -ε / 2 := by simp
+  rw [hp0, hp1] at hmem'
+  obtain ⟨hA, -, -, -⟩ := hmem'
+  linarith
+
+/-- The downward ray from `slB` exits at once. -/
+theorem not_downFree_oneHole_slB : ¬ DownFree oneHoleWorkspace slB := by
+  rintro ⟨ε, hε, hmem⟩
+  have hs0 : slB 0 = 3 := by simp [slB]
+  have hs1 : slB 1 = 1 := by simp [slB]
+  have h1 : slB 1 - ε < 1 - ε / 2 := by rw [hs1]; linarith
+  have h2 : (1:ℝ) - ε / 2 < slB 1 := by rw [hs1]; linarith
+  have hmem' := hmem (1 - ε / 2) h1 h2
+  rw [mem_freeSpace_oneHole_iff] at hmem'
+  have hp0 : ((!₂[slB 0, 1 - ε / 2] : plane) 0) = 3 := by simp [hs0]
+  have hp1 : ((!₂[slB 0, 1 - ε / 2] : plane) 1) = 1 - ε / 2 := by simp
+  rw [hp0, hp1] at hmem'
+  obtain ⟨hA, -, -, -⟩ := hmem'
+  linarith
+
+/-- The upward ray from `slC` exits at once. -/
+theorem not_upFree_oneHole_slC : ¬ UpFree oneHoleWorkspace slC := by
+  rintro ⟨ε, hε, hmem⟩
+  have hs0 : slC 0 = 4 := by simp [slC]
+  have hs1 : slC 1 = 3 := by simp [slC]
+  have h1 : slC 1 < 3 + ε / 2 := by rw [hs1]; linarith
+  have h2 : 3 + ε / 2 < slC 1 + ε := by rw [hs1]; linarith
+  have hmem' := hmem (3 + ε / 2) h1 h2
+  rw [mem_freeSpace_oneHole_iff] at hmem'
+  have hp0 : ((!₂[slC 0, 3 + ε / 2] : plane) 0) = 4 := by simp [hs0]
+  have hp1 : ((!₂[slC 0, 3 + ε / 2] : plane) 1) = 3 + ε / 2 := by simp
+  rw [hp0, hp1] at hmem'
+  obtain ⟨-, -, hC, -⟩ := hmem'
+  linarith
+
+/-- The downward ray from `slC` exits at once. -/
+theorem not_downFree_oneHole_slC : ¬ DownFree oneHoleWorkspace slC := by
+  rintro ⟨ε, hε, hmem⟩
+  have hs0 : slC 0 = 4 := by simp [slC]
+  have hs1 : slC 1 = 3 := by simp [slC]
+  have h1 : slC 1 - ε < 3 - ε / 2 := by rw [hs1]; linarith
+  have h2 : (3:ℝ) - ε / 2 < slC 1 := by rw [hs1]; linarith
+  have hmem' := hmem (3 - ε / 2) h1 h2
+  rw [mem_freeSpace_oneHole_iff] at hmem'
+  have hp0 : ((!₂[slC 0, 3 - ε / 2] : plane) 0) = 4 := by simp [hs0]
+  have hp1 : ((!₂[slC 0, 3 - ε / 2] : plane) 1) = 3 - ε / 2 := by simp
+  rw [hp0, hp1] at hmem'
+  obtain ⟨-, hB, -, -⟩ := hmem'
+  linarith
+
+/-- `slA` emits no walls. -/
+theorem vertexWalls_oneHole_slA : vertexWalls oneHoleWorkspace slA = [] := by
+  classical
+  unfold vertexWalls
+  rw [dite_eq_right not_upFree_oneHole_slA, dite_eq_right not_downFree_oneHole_slA,
+    List.append_nil]
+
+/-- `slB` emits exactly its up wall. -/
+theorem vertexWalls_oneHole_slB :
+    vertexWalls oneHoleWorkspace slB = [⟨3, 1, 2, by norm_num⟩] := by
+  classical
+  have hUp : UpFree oneHoleWorkspace slB :=
+    upFree_iff.mpr ⟨⟨3, 1, 2, by norm_num⟩, isUpExt_oneHole_slB⟩
+  have hEq : upExt oneHoleWorkspace slB hUp = ⟨3, 1, 2, by norm_num⟩ :=
+    IsUpExt.unique (isUpExt_upExt _) isUpExt_oneHole_slB
+  unfold vertexWalls
+  rw [dite_eq_left hUp, dite_eq_right not_downFree_oneHole_slB]
+  show [upExt oneHoleWorkspace slB hUp] ++ [] = _
+  rw [hEq, List.append_nil]
+
+/-- `slC` emits no walls. -/
+theorem vertexWalls_oneHole_slC : vertexWalls oneHoleWorkspace slC = [] := by
+  classical
+  unfold vertexWalls
+  rw [dite_eq_right not_upFree_oneHole_slC, dite_eq_right not_downFree_oneHole_slC,
+    List.append_nil]
+
+/-- `hA` emits its up wall, then its down wall. -/
+theorem vertexWalls_oneHole_hA :
+    vertexWalls oneHoleWorkspace hA =
+      [⟨7 / 5, 4 / 5, 21 / 20, by norm_num⟩, ⟨7 / 5, 7 / 15, 4 / 5, by norm_num⟩] := by
+  classical
+  have hUp : UpFree oneHoleWorkspace hA :=
+    upFree_iff.mpr ⟨⟨7 / 5, 4 / 5, 21 / 20, by norm_num⟩, isUpExt_oneHole_hA⟩
+  have hDown : DownFree oneHoleWorkspace hA :=
+    downFree_iff.mpr ⟨⟨7 / 5, 7 / 15, 4 / 5, by norm_num⟩, isDownExt_oneHole_hA⟩
+  have hEqU : upExt oneHoleWorkspace hA hUp =
+      ⟨7 / 5, 4 / 5, 21 / 20, by norm_num⟩ :=
+    IsUpExt.unique (isUpExt_upExt _) isUpExt_oneHole_hA
+  have hEqD : downExt oneHoleWorkspace hA hDown =
+      ⟨7 / 5, 7 / 15, 4 / 5, by norm_num⟩ :=
+    IsDownExt.unique (isDownExt_downExt _) isDownExt_oneHole_hA
+  unfold vertexWalls
+  rw [dite_eq_left hUp, dite_eq_left hDown]
+  show [upExt oneHoleWorkspace hA hUp] ++ [downExt oneHoleWorkspace hA hDown] = _
+  rw [hEqU, hEqD, List.cons_append, List.nil_append]
+
+/-- `hC` emits its up wall, then its down wall. -/
+theorem vertexWalls_oneHole_hC :
+    vertexWalls oneHoleWorkspace hC =
+      [⟨3, 2, 9 / 4, by norm_num⟩, ⟨3, 1, 2, by norm_num⟩] := by
+  classical
+  have hUp : UpFree oneHoleWorkspace hC :=
+    upFree_iff.mpr ⟨⟨3, 2, 9 / 4, by norm_num⟩, isUpExt_oneHole_hC⟩
+  have hDown : DownFree oneHoleWorkspace hC :=
+    downFree_iff.mpr ⟨⟨3, 1, 2, by norm_num⟩, isDownExt_oneHole_hC⟩
+  have hEqU : upExt oneHoleWorkspace hC hUp = ⟨3, 2, 9 / 4, by norm_num⟩ :=
+    IsUpExt.unique (isUpExt_upExt _) isUpExt_oneHole_hC
+  have hEqD : downExt oneHoleWorkspace hC hDown = ⟨3, 1, 2, by norm_num⟩ :=
+    IsDownExt.unique (isDownExt_downExt _) isDownExt_oneHole_hC
+  unfold vertexWalls
+  rw [dite_eq_left hUp, dite_eq_left hDown]
+  show [upExt oneHoleWorkspace hC hUp] ++ [downExt oneHoleWorkspace hC hDown] = _
+  rw [hEqU, hEqD, List.cons_append, List.nil_append]
+
+/-- The full one-hole wall list. -/
+theorem wallList_oneHole :
+    wallList oneHoleWorkspace =
+      [⟨3, 1, 2, by norm_num⟩, ⟨7 / 5, 4 / 5, 21 / 20, by norm_num⟩,
+        ⟨7 / 5, 7 / 15, 4 / 5, by norm_num⟩, ⟨13 / 5, 13 / 15, 6 / 5, by norm_num⟩,
+        ⟨3, 2, 9 / 4, by norm_num⟩, ⟨3, 1, 2, by norm_num⟩] := by
+  have hAV : oneHoleWorkspace.allVertices = [slA, slB, slC, hA, hB, hC] := rfl
+  unfold wallList
+  rw [hAV]
+  simp only [List.flatMap_cons, List.flatMap_nil, vertexWalls_oneHole_slA,
+    vertexWalls_oneHole_slB, vertexWalls_oneHole_slC, vertexWalls_oneHole_hA,
+    vertexWalls_oneHole_hB, vertexWalls_oneHole_hC, List.cons_append, List.nil_append,
+    List.append_nil]
 
 theorem generalPosition_gpHole : gpHoleWorkspace.GeneralPosition := by
   unfold Workspace.GeneralPosition
@@ -877,6 +1039,7 @@ theorem isUpExt_gpHole_h2C :
     obtain ⟨-, -, h3, -⟩ := hcon
     norm_num at h3
 
+/-- `h2C` emits its up wall, then its down wall. -/
 theorem vertexWalls_gpHole_h2C :
     vertexWalls gpHoleWorkspace h2C =
       [⟨13 / 4, 2, 39 / 16, by norm_num⟩, ⟨13 / 4, 3 / 2, 2, by norm_num⟩] := by
@@ -927,6 +1090,6 @@ theorem bot_mem_openSegment_gpHole :
 #print axioms not_nodup_wallList_oneHole
 #print axioms vertexWalls_oneHole_hB
 #print axioms isUpExt_gpHole_slB
-#print axioms gpHoleWorkspace
+#print axioms wallList_oneHole
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionWallsTests

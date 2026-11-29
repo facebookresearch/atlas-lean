@@ -1977,7 +1977,8 @@ This file appends after the stub and hole declarations in the test module
 namespace `Cslib.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
 
-/-- Free-space witness: outer interior, outside the hole (x-3y=-3/2<0, 2x-y=9/2<5 outer-strict; 2x-y=9/2>4 violates hole half-plane 2). -/
+/-- Free-space witness: outer interior, outside the hole (x-3y=-3/2<0,
+2x-y=9/2<5 outer-strict; 2x-y=9/2>4 violates hole half-plane 2). -/
 noncomputable def holeFreePoint : plane := !₂[(3 : ℝ), (3 / 2 : ℝ)]
 
 /-! Free-space membership tests. -/
@@ -2757,7 +2758,6 @@ noncomputable def gpHoleWorkspace : Workspace where
   holes := [hole2Poly]
   hole_inside := hole2_inside_proof
   holes_disjoint := holes2_disjoint_proof
-
 
 #print axioms frontier_hole2Region
 #print axioms gpHoleWorkspace
