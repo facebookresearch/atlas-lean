@@ -31,7 +31,7 @@ morphism. Thus K preserves colimits of every indexing size. These constructions 
 morphisms and cokernels, with independent object, morphism and indexing universes.
 
 Limits.coker is the native cokernel functor on Arrow C. Here the source object is fixed in
-Under X, and the additional adjunction and colimit laws retain that source.
+Under I, and the additional adjunction and colimit laws retain that source.
 -/
 
 @[expose] public section

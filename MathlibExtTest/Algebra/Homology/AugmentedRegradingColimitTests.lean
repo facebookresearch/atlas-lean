@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Homology.AugmentedModelTransport
+import MathlibExt.Algebra.Homology.AugmentedNormalization
 import MathlibExt.Algebra.Homology.ChainComplex.SignedRegradingHomology
 import MathlibExt.Algebra.Homology.RootAdjoinedUnderCokernelColimits
 import MathlibExt.Algebra.Homology.FiniteSupportConeAugmentation
@@ -92,7 +92,7 @@ private lemma zeroHomologyMap {c : ComplexShape ℕ} {X Y : HomologicalComplex C
   rw [γ.left.homologyMap_eq]
   simp only [zeroHomologyCoordinate, γ, ShortComplex.HomologyMapData.ofZeros,
     ShortComplex.LeftHomologyMapData.ofZeros, Category.assoc, Iso.inv_hom_id_assoc,
-    Iso.inv_hom_id, Category.comp_id, Category.id_comp]
+    Iso.inv_hom_id, Category.comp_id]
   rfl
 
 private lemma coordinate_conjugate {A B X Y : C} (eX : X ≅ A) (eY : Y ≅ B)
@@ -182,7 +182,7 @@ private lemma homologyPresentation_hom_eq :
     homologyPresentation.hom = HomologicalComplex.homologyMap
       (CategoryTheory.Abelian.DoldKan.N.map ((SimplicialObject.const C).map reduction)) 0 := by
   simp only [homologyPresentation, SimplicialObject.Augmented.homologyAugmentationFunctor,
-    Comma.map_obj_hom, Iso.refl_hom, NatTrans.id_app, Category.id_comp, Category.comp_id,
+    Comma.map_obj_hom, Iso.refl_hom, NatTrans.id_app,
     Functor.comp_map]
   rfl
 
@@ -295,7 +295,7 @@ private def K : ChainComplex C ℤ where
     · have h' : ¬ (j = 1 ∧ k = 0) := by
         intro hj
         exact (by decide : (0 : ℤ) ≠ 1) (h.2.symm.trans hj.1)
-      simp [h, h']
+      simp [h]
     · simp [h]
 
 private lemma original_d_value : (K.d 1 0).hom (1 : ZMod 6) = (2 : ZMod 6) := by
@@ -336,7 +336,7 @@ private def underCocone : Cocone (D ⋙ inclusion) :=
   inclusion.mapCocone (BinaryCofan.mk (𝟙 identityUnder) (𝟙 identityUnder))
 private def underColimit : IsColimit underCocone := by
   letI : CreatesColimit D inclusion := createsColimitFullSubcategoryInclusion D
-    (underCokernelNonnegativeProperty_colimit K (D ⋙ inclusion)
+    ((underCokernelNonnegativeProperty K).prop_colimit (D ⋙ inclusion)
       (fun j => (D.obj j).property))
   letI : PreservesColimit D inclusion :=
     preservesColimit_of_createsColimit_and_hasColimit D inclusion
@@ -366,7 +366,10 @@ section BiproductCorner
 
 private abbrev cornerZ : C := ModuleCat.of ℤ ℤ
 private abbrev b : cornerZ ⟶ cornerZ := (2 : ℤ) • 𝟙 cornerZ
-private def cornerPushout := IsPushout.biprodInr b cornerZ
+private theorem cornerPushout :
+    IsPushout (biprod.inr : cornerZ ⟶ cornerZ ⊞ cornerZ) b
+      (biprod.map (𝟙 cornerZ) b) (biprod.inr : cornerZ ⟶ cornerZ ⊞ cornerZ) :=
+  IsPushout.biprod_inr b cornerZ
 private def corner : cornerZ ⊞ cornerZ ⟶ (cornerZ ⊞ cornerZ) ⊞ cornerZ :=
   cornerPushout.biprodInrCorner (biprod.inl : cornerZ ⟶ cornerZ ⊞ cornerZ)
 private def cornerRetraction : (cornerZ ⊞ cornerZ) ⊞ cornerZ ⟶ cornerZ ⊞ cornerZ :=
@@ -417,7 +420,7 @@ private lemma other_grades_zero (n p : ℤ) (hp : p ≠ n) :
       simp only [concentratedFiltration, ite_eq_right h, ite_eq_right h']
   let e := Subobject.isoOfEq (concentratedFiltration n (p + 1))
     (concentratedFiltration n p) heq
-  letI : IsIso (Subobject.ofLE (concentratedFiltration n (p + 1))
+  have : IsIso (Subobject.ofLE (concentratedFiltration n (p + 1))
       (concentratedFiltration n p) (concentrated_antitone n (by omega))) := by
     change IsIso e.hom
     infer_instance
@@ -452,7 +455,7 @@ section KernelLift
 
 private abbrev kernelZ : C := ModuleCat.of ℤ ℤ
 private abbrev idFunctor : C ⥤ C := 𝟭 C
-private def idKernelClosure {U V : C} (f : U ⟶ V) [Epi f] :
+private theorem idKernelClosure {U V : C} (f : U ⟶ V) [Epi f] :
     idFunctor.essImage U → idFunctor.essImage V → idFunctor.essImage (kernel f) :=
   fun _ _ => ⟨kernel f, ⟨Iso.refl _⟩⟩
 private def liftedKernel :=
@@ -474,7 +477,36 @@ example : secondKernelLift ≫ liftedKernel.ι ≫ biprod.snd = 𝟙 kernelZ := 
     _ = 𝟙 kernelZ := biprod.inr_snd
 
 example : (liftedKernel.shortComplex.map idFunctor).ShortExact :=
-  idFunctor.kernelLiftOfEpi_mappedShortExact idKernelClosure _
+  liftedKernel.mappedShortExact
+
+private def sourceKernelSection : kernelZ ⟶ liftedKernel.K :=
+  liftedKernel.isLimit.lift
+    (KernelFork.ofι (biprod.inr : kernelZ ⟶ kernelZ ⊞ kernelZ) (by simp))
+private lemma sourceKernelSection_inclusion : sourceKernelSection ≫ liftedKernel.ι =
+    (biprod.inr : kernelZ ⟶ kernelZ ⊞ kernelZ) :=
+  Fork.IsLimit.lift_ι (t := KernelFork.ofι
+    (biprod.inr : kernelZ ⟶ kernelZ ⊞ kernelZ) (by simp)) liftedKernel.isLimit
+
+example : sourceKernelSection = secondKernelLift :=
+  Fork.IsLimit.hom_ext liftedKernel.isLimit
+    (sourceKernelSection_inclusion.trans secondKernelLift_inclusion.symm)
+
+private def tripleKernel : kernelZ ⟶ kernelZ := (3 : ℤ) • 𝟙 kernelZ
+private def tripleFirst : kernelZ ⊞ kernelZ ⟶ kernelZ := biprod.fst ≫ tripleKernel
+private lemma tripleFirst_zero : liftedKernel.ι ≫ tripleFirst = 0 := by
+  rw [tripleFirst, ← Category.assoc, liftedKernel.zero, zero_comp]
+private def sourceCokernelTriple : kernelZ ⟶ kernelZ :=
+  liftedKernel.isColimit.desc (CokernelCofork.ofπ tripleFirst tripleFirst_zero)
+private lemma sourceCokernelTriple_eq : sourceCokernelTriple = tripleKernel := by
+  apply Cofork.IsColimit.hom_ext liftedKernel.isColimit
+  exact Cofork.IsColimit.π_desc
+    (t := CokernelCofork.ofπ tripleFirst tripleFirst_zero) liftedKernel.isColimit
+
+example : sourceCokernelTriple.hom (1 : ℤ) = (3 : ℤ) := by
+  rw [sourceCokernelTriple_eq]
+  change ((3 : ℤ) • (𝟙 kernelZ : kernelZ ⟶ kernelZ)).hom (1 : ℤ) = 3
+  simp only [ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+  decide
 
 end KernelLift
 

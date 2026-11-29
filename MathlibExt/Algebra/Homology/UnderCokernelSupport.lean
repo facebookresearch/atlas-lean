@@ -104,14 +104,6 @@ instance underCokernelNonnegativeProperty_closedUnderColimits :
     rcases hX with ⟨hX⟩
     exact underCokernelNonnegativeProperty_of_isColimit I hX.isColimit hX.prop_diag_obj
 
-/-- The chosen colimit has nonnegative cokernel support.
-
-If the abelian category C has colimits of shape J, D : J → Under I has a colimit, and
-every D.obj j satisfies the support condition, then colimit D satisfies it. -/
-theorem underCokernelNonnegativeProperty_colimit (D : J ⥤ Under I) [HasColimit D]
-    (hD : ∀ j : J, underCokernelNonnegativeProperty I (D.obj j)) :
-    underCokernelNonnegativeProperty I (colimit D) :=
-  (underCokernelNonnegativeProperty I).prop_colimit D hD
 
 end Colimits
 
@@ -120,7 +112,7 @@ end Colimits
 The initial under-object's cokernel satisfies the nonnegative support property. -/
 theorem underCokernelNonnegativeProperty_empty_colimit :
     underCokernelNonnegativeProperty I (colimit (Functor.empty.{0} (Under I))) := by
-  apply underCokernelNonnegativeProperty_colimit
+  apply (underCokernelNonnegativeProperty I).prop_colimit
   intro j
   exact isEmptyElim j
 

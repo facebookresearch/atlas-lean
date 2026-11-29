@@ -47,7 +47,7 @@ variable {X X' B B' P : C} (b : B ⟶ B')
 In a category with zero morphisms and binary biproducts, pushing the injection B → X ⊞ B along
 b : B → B' gives X ⊞ B'. The pushout legs are id_X ⊞ b : X ⊞ B → X ⊞ B' and the right
 injection B' → X ⊞ B'. -/
-theorem biprodInr (X : C) :
+theorem biprod_inr (X : C) :
     IsPushout (biprod.inr : B ⟶ X ⊞ B) b
       (biprod.map (𝟙 X) b) (biprod.inr : B' ⟶ X ⊞ B') := by
   apply IsPushout.mk'
@@ -74,7 +74,7 @@ Let P be a pushout of B → X ⊞ B and b : B → B', with specified legs inOld 
 universal property gives an isomorphism e : P ≅ X ⊞ B' comparing this pushout with the
 biproduct whose right factor is B'. -/
 def biprodInrIso : P ≅ X ⊞ B' :=
-  hP.isoIsPushout (X ⊞ B) B' (biprodInr b X)
+  hP.isoIsPushout (X ⊞ B) B' (biprod_inr b X)
 
 /-- Old pushout leg under the replacement comparison.
 
@@ -82,7 +82,7 @@ For the comparison e : P ≅ X ⊞ B' of a pushout of B → X ⊞ B along b : B 
 B satisfies inOld ≫ e.hom = id_X ⊞ b. -/
 theorem inOld_biprodInrIso_hom :
     inOld ≫ (biprodInrIso hP).hom = biprod.map (𝟙 X) b :=
-  hP.inl_isoIsPushout_hom (X ⊞ B) B' (biprodInr b X)
+  hP.inl_isoIsPushout_hom (X ⊞ B) B' (biprod_inr b X)
 
 /-- New pushout leg under the replacement comparison.
 
@@ -90,7 +90,7 @@ For the comparison e : P ≅ X ⊞ B' of a pushout of the right biproduct inject
 B', the new leg satisfies inNew ≫ e.hom = inr : B' → X ⊞ B'. -/
 theorem inNew_biprodInrIso_hom :
     inNew ≫ (biprodInrIso hP).hom = (biprod.inr : B' ⟶ X ⊞ B') :=
-  hP.inr_isoIsPushout_hom (X ⊞ B) B' (biprodInr b X)
+  hP.inr_isoIsPushout_hom (X ⊞ B) B' (biprod_inr b X)
 
 /-- Corner map induced by a map on the left biproduct factor.
 
