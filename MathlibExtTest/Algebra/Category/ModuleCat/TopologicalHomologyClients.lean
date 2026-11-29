@@ -39,21 +39,21 @@ def differential : (n : ℕ) → Z ⟶ Z
   | 0 => TopModuleCat.ofHom ((2 : ℤ) • ContinuousLinearMap.id ℤ ℤ)
   | _ + 1 => 0
 
-def K : CochainComplex (TopModuleCat.{0} ℤ) ℕ :=
+abbrev K : CochainComplex (TopModuleCat.{0} ℤ) ℕ :=
   CochainComplex.of (fun _ => Z) differential (by
     intro n
     cases n <;> simp [differential])
 
 lemma d12 : K.d 1 2 = 0 := by
-  rw [show K.d 1 2 = differential 1 from CochainComplex.of_d _ _ 1]
+  rw [show K.d 1 2 = differential 1 from CochainComplex.of_d (fun _ => Z) differential 1]
   rfl
 
 def cycleCoordinate : K.cycles 1 ≅ Z := K.iCyclesIso 1 2 (by simp) d12
-def cycleOne : K.cycles 1 := cycleCoordinate.inv 1
+def cycleOne : K.cycles 1 := cycleCoordinate.inv (1 : ℤ)
 def classOne : K.homology 1 := K.homologyπ 1 cycleOne
 
 lemma cycle_inclusion : K.iCycles 1 cycleOne = (1 : ℤ) := by
-  have h := ConcreteCategory.congr_hom (K.iCyclesIso_inv_hom_id 1 2 (by simp) d12) 1
+  have h := ConcreteCategory.congr_hom (K.iCyclesIso_inv_hom_id 1 2 (by simp) d12) (1 : ℤ)
   change K.iCycles 1 cycleOne = (1 : ℤ) at h
   exact h
 
@@ -68,7 +68,7 @@ example : classOne ≠ 0 := by
     (K.homologyπ_eq_zero_iff_exists_boundary 0 1
       ((ComplexShape.up ℕ).prev_eq' rfl) cycleOne).mp h
   rw [cycle_inclusion] at hb
-  rw [show K.d 0 1 = differential 0 from CochainComplex.of_d _ _ 0] at hb
+  rw [show K.d 0 1 = differential 0 from CochainComplex.of_d (fun _ => Z) differential 0] at hb
   change (1 : ℤ) = 2 * b at hb
   omega
 

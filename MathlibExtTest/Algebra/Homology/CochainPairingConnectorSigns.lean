@@ -34,7 +34,7 @@ right; its left connecting law has coefficient one and nonzero output `-1`.
 -/
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex
-open scoped TensorProduct
+open scoped TensorProduct ZeroObject
 
 noncomputable section
 set_option autoImplicit false
@@ -62,7 +62,7 @@ private def snd : V ⟶ Z := ModuleCat.ofHom (LinearMap.snd ℤ ℤ ℤ)
 private abbrev bridge : V ⟶ V := snd ≫ inl
 
 private lemma inl_snd : inl ≫ snd = 0 := by
-  ext x
+  apply ModuleCat.hom_ext
   rfl
 
 private def step (a : ℕ) (s : ℤ) (n : ℕ) : V ⟶ V :=
@@ -72,8 +72,8 @@ private lemma step_square (a : ℕ) (s : ℤ) (n : ℕ) :
     step a s n ≫ step a s (n + 1) = 0 := by
   by_cases hn : n = a
   · have hn' : n + 1 ≠ a := by omega
-    simp only [step, if_pos hn, if_neg hn', comp_zero]
-  · simp only [step, if_neg hn, zero_comp]
+    simp only [step, ite_eq_left hn, ite_eq_right hn', comp_zero]
+  · simp only [step, ite_eq_right hn, zero_comp]
 
 private abbrev middle (a : ℕ) (s : ℤ) : CochainComplex C ℕ :=
   CochainComplex.of (fun _ => V) (step a s) (step_square a s)
@@ -95,9 +95,9 @@ private def inclusion (a : ℕ) (s : ℤ) : constant ⟶ middle a s :=
     change inl ≫ (middle a s).d n (n + 1) = (0 : Z ⟶ Z) ≫ inl
     rw [zero_comp, middle_d]
     by_cases hn : n = a
-    · simp only [step, if_pos hn, bridge, Preadditive.comp_zsmul,
+    · simp only [step, ite_eq_left hn, bridge, Preadditive.comp_zsmul,
         ← Category.assoc, inl_snd, zero_comp, zsmul_zero]
-    · simp only [step, if_neg hn, comp_zero])
+    · simp only [step, ite_eq_right hn, comp_zero])
 
 private def projection (a : ℕ) (s : ℤ) : middle a s ⟶ constant :=
   CochainComplex.ofHom (fun _ => snd) (by
@@ -105,13 +105,13 @@ private def projection (a : ℕ) (s : ℤ) : middle a s ⟶ constant :=
     change snd ≫ (0 : Z ⟶ Z) = (middle a s).d n (n + 1) ≫ snd
     rw [comp_zero, middle_d]
     by_cases hn : n = a
-    · simp only [step, if_pos hn, bridge, Preadditive.zsmul_comp,
+    · simp only [step, ite_eq_left hn, bridge, Preadditive.zsmul_comp,
         Category.assoc, inl_snd, comp_zero, zsmul_zero]
-    · simp only [step, if_neg hn, zero_comp])
+    · simp only [step, ite_eq_right hn, zero_comp])
 
 private def sequence (a : ℕ) (s : ℤ) : ShortComplex (CochainComplex C ℕ) :=
   ShortComplex.mk (inclusion a s) (projection a s) (by
-    ext n x
+    ext n
     rfl)
 
 private theorem sequence_shortExact (a : ℕ) (s : ℤ) : (sequence a s).ShortExact := by
@@ -140,7 +140,7 @@ private lemma scalarPair_one (A : C) : scalarPair A 1 = (λ_ A).hom := rfl
 
 private lemma scalarPair_of_ne (A : C) (p : ℕ) (hp : p ≠ 1) :
     scalarPair A p = 0 := by
-  simp only [scalarPair, dif_neg hp]
+  simp only [scalarPair, dite_eq_right hp]
 
 private def pairedZ : CochainGradedPairing K constant constant where
   pair p _ := scalarPair Z p
@@ -158,11 +158,15 @@ private def pairedMiddle : CochainGradedPairing K (middle 0 1) (middle 1 (-1)) w
         neg_one_zsmul, middle_d]
       by_cases hq : q = 0
       · subst q
-        simp only [step, Nat.add_zero, if_pos rfl, one_zsmul, neg_one_zsmul]
-        change (λ_ V).hom ≫ -bridge = -((𝟙 Z ⊗ₘ bridge) ≫ (λ_ V).hom)
-        rw [Preadditive.comp_neg, MonoidalCategory.leftUnitor_naturality]
+        simp only [step, Nat.add_zero, ite_true, one_zsmul, neg_one_zsmul]
+        change (λ_ V).hom ≫ (-bridge) = -((𝟙 Z ⊗ₘ bridge) ≫ (λ_ V).hom)
+        rw [Preadditive.comp_neg]
+        have hnat : (λ_ V).hom ≫ bridge = (𝟙 Z ⊗ₘ bridge) ≫ (λ_ V).hom := by
+          simpa only [id_tensorHom] using
+            (MonoidalCategory.leftUnitor_naturality bridge).symm
+        exact congrArg (fun f : (Z ⊗ V : C) ⟶ V => -f) hnat
       · have hq' : 1 + q ≠ 1 := by omega
-        simp only [step, if_neg hq, if_neg hq', comp_zero,
+        simp only [step, ite_eq_right hq, ite_eq_right hq', comp_zero,
           MonoidalPreadditive.tensor_zero, zero_comp, neg_zero]
     · simp only [scalarPair_of_ne V p hp, comp_zero, zero_comp, zsmul_zero]
 
@@ -195,7 +199,7 @@ private lemma leftScalarPair_one (A : C) (p : ℕ) :
 
 private lemma leftScalarPair_of_ne (A : C) (p q : ℕ) (hq : q ≠ 1) :
     leftScalarPair A p q = 0 := by
-  simp only [leftScalarPair, dif_neg hq]
+  simp only [leftScalarPair, dite_eq_right hq]
 
 private def leftPairedZ : CochainGradedPairing constant K constant where
   pair := leftScalarPair Z
@@ -212,13 +216,16 @@ private def leftPairedMiddle : CochainGradedPairing (middle 0 1) K (middle 1 (-1
       simp only [leftScalarPair_one, middle_XIso, Category.comp_id, middle_d]
       by_cases hp : p = 0
       · subst p
-        simp only [step, Nat.zero_add, if_pos rfl, pow_zero, pow_one,
+        simp only [step, Nat.zero_add, ite_true, pow_zero, pow_one,
           one_zsmul, neg_one_zsmul]
-        change (ρ_ V).hom ≫ -bridge = (bridge ⊗ₘ 𝟙 Z) ≫ -(ρ_ V).hom
-        rw [Preadditive.comp_neg, Preadditive.comp_neg,
-          MonoidalCategory.rightUnitor_naturality]
+        change (ρ_ V).hom ≫ (-bridge) = (bridge ⊗ₘ 𝟙 Z) ≫ (-(ρ_ V).hom)
+        rw [Preadditive.comp_neg, Preadditive.comp_neg]
+        have hnat : (ρ_ V).hom ≫ bridge = (bridge ⊗ₘ 𝟙 Z) ≫ (ρ_ V).hom := by
+          simpa only [tensorHom_id] using
+            (MonoidalCategory.rightUnitor_naturality bridge).symm
+        exact congrArg (fun f : (V ⊗ Z : C) ⟶ V => -f) hnat
       · have hp' : p + 1 ≠ 1 := by omega
-        simp only [step, if_neg hp, if_neg hp', comp_zero,
+        simp only [step, ite_eq_right hp, ite_eq_right hp', comp_zero,
           MonoidalPreadditive.zero_tensor, zero_comp]
     · simp only [leftScalarPair_of_ne V p q hq,
         leftScalarPair_of_ne V (p + 1) q hq, comp_zero, zero_comp]
@@ -230,8 +237,10 @@ private theorem left_compatible_inclusion (p q : ℕ) :
   · subst q
     change (((-1 : ℤ) ^ p) • (ρ_ Z).hom) ≫ inl =
       (inl ⊗ₘ 𝟙 Z) ≫ (((-1 : ℤ) ^ p) • (ρ_ V).hom)
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul,
-      MonoidalCategory.rightUnitor_naturality]
+    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+    have hnat : (ρ_ Z).hom ≫ inl = (inl ⊗ₘ 𝟙 Z) ≫ (ρ_ V).hom := by
+      simpa only [tensorHom_id] using (MonoidalCategory.rightUnitor_naturality inl).symm
+    exact congrArg (fun f : (Z ⊗ Z : C) ⟶ V => ((-1 : ℤ) ^ p) • f) hnat
   · simp only [leftPairedZ, leftPairedMiddle, leftScalarPair_of_ne Z p q hq,
       leftScalarPair_of_ne V p q hq, zero_comp, comp_zero]
 
@@ -242,8 +251,10 @@ private theorem left_compatible_projection (p q : ℕ) :
   · subst q
     change (((-1 : ℤ) ^ p) • (ρ_ V).hom) ≫ snd =
       (snd ⊗ₘ 𝟙 Z) ≫ (((-1 : ℤ) ^ p) • (ρ_ Z).hom)
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul,
-      MonoidalCategory.rightUnitor_naturality]
+    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+    have hnat : (ρ_ V).hom ≫ snd = (snd ⊗ₘ 𝟙 Z) ≫ (ρ_ Z).hom := by
+      simpa only [tensorHom_id] using (MonoidalCategory.rightUnitor_naturality snd).symm
+    exact congrArg (fun f : (V ⊗ Z : C) ⟶ Z => ((-1 : ℤ) ^ p) • f) hnat
   · simp only [leftPairedZ, leftPairedMiddle, leftScalarPair_of_ne Z p q hq,
       leftScalarPair_of_ne V p q hq, zero_comp, comp_zero]
 
@@ -285,26 +296,29 @@ private lemma class_coordinate (n : ℕ) (x : ℤ) :
 private lemma cyclesMk_eq (n : ℕ) (x : ℤ) :
     constant.cyclesMk (i := n) x (n + 1) (CochainComplex.next ℕ n) rfl = cycle n x := by
   apply (ModuleCat.mono_iff_injective (constant.iCycles n)).mp inferInstance
-  change ((forget₂ (ModuleCat ℤ) Ab).map (constant.iCycles n))
-    (constant.cyclesMk (i := n) x (n + 1) (CochainComplex.next ℕ n) rfl) =
-      ((forget₂ (ModuleCat ℤ) Ab).map (constant.iCycles n)) (cycle n x)
-  rw [HomologicalComplex.i_cyclesMk]
-  exact (cycle_inclusion n x).symm
+  have hmk : (constant.iCycles n).hom
+      (constant.cyclesMk (i := n) x (n + 1) (CochainComplex.next ℕ n) rfl) = x := by
+    exact HomologicalComplex.i_cyclesMk (i := n)
+      constant x (n + 1) (CochainComplex.next ℕ n) rfl
+  exact hmk.trans (cycle_inclusion n x).symm
 
-private def kCycle : K.cycles 1 := (K.iCyclesIso 1 2 (CochainComplex.next ℕ 1) rfl).inv.hom 1
+private def kCycle : K.cycles 1 :=
+  (K.iCyclesIso 1 2 (CochainComplex.next ℕ 1) rfl).inv.hom (1 : ℤ)
 private def kClass : K.homology 1 := (K.homologyπ 1).hom kCycle
 
-private lemma kCycle_inclusion : (K.iCycles 1).hom kCycle = 1 := by
-  exact congrArg (fun f => f.hom (1 : ℤ))
+private lemma kCycle_inclusion : (K.iCycles 1).hom kCycle = (1 : ℤ) := by
+  have h := congrArg (fun f => f.hom (1 : ℤ))
     (K.iCyclesIso_inv_hom_id 1 2 (CochainComplex.next ℕ 1) rfl)
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
+    LinearMap.id_apply, kCycle] using h
 
 private lemma differential_lift (n : ℕ) (s : ℤ) :
     ((sequence n s).f.f (n + 1)).hom s =
       ((sequence n s).X₂.d n (n + 1)).hom (0, 1) := by
   change inl.hom s = ((middle n s).d n (n + 1)).hom (0, 1)
   rw [middle_d]
-  simp only [step, if_pos rfl]
-  change (s, 0) = s • (1, 0)
+  simp only [step, ite_true]
+  change ((s, 0) : ℤ × ℤ) = s • ((1, 0) : ℤ × ℤ)
   simp
 
 private lemma delta_value (n : ℕ) (s : ℤ) :
@@ -312,8 +326,15 @@ private lemma delta_value (n : ℕ) (s : ℤ) :
   have h := (sequence_shortExact n s).δ_apply n (n + 1) rfl
     (1 : ℤ) (by rfl) (0, 1) (by rfl) s (differential_lift n s)
     (n + 2) (CochainComplex.next ℕ (n + 1))
-  rw [cyclesMk_eq n 1, cyclesMk_eq (n + 1) s] at h
-  exact h
+  have h' : ((sequence_shortExact n s).δ n (n + 1) rfl).hom
+      ((constant.homologyπ n).hom
+        (constant.cyclesMk (i := n) (1 : ℤ) (n + 1) (CochainComplex.next ℕ n) rfl)) =
+      (constant.homologyπ (n + 1)).hom
+        (constant.cyclesMk (i := n + 1) s (n + 2)
+          (CochainComplex.next ℕ (n + 1)) rfl) := by
+    exact h
+  rw [cyclesMk_eq n 1, cyclesMk_eq (n + 1) s] at h'
+  exact h'
 
 private lemma delta_coordinate (n : ℕ) (s : ℤ) :
     (coordinate (n + 1)).hom.hom
@@ -357,12 +378,14 @@ private lemma left_pairing_value (p : ℕ) (x : ℤ) :
 
 private abbrev δS := (sequence_shortExact 0 1).δ 0 1 rfl
 private abbrev δT := (sequence_shortExact 1 (-1)).δ 1 2 rfl
-private def inputClass : K.homology 1 ⊗ constant.homology 0 := kClass ⊗ₜ[ℤ] cls 0 1
+private def inputClass : (K.homology 1 ⊗ constant.homology 0 : C) :=
+  kClass ⊗ₜ[ℤ] cls 0 1
 private def pairedSourceClass : constant.homology 2 :=
   (pairedZ.pairHomology 1 1).hom (kClass ⊗ₜ[ℤ] δS.hom (cls 0 1))
 private def targetClass : constant.homology 2 :=
   δT.hom ((pairedZ.pairHomology 1 0).hom inputClass)
-private def leftInputClass : constant.homology 0 ⊗ K.homology 1 := cls 0 1 ⊗ₜ[ℤ] kClass
+private def leftInputClass : (constant.homology 0 ⊗ K.homology 1 : C) :=
+  cls 0 1 ⊗ₜ[ℤ] kClass
 private def leftPairedSourceClass : constant.homology 2 :=
   (leftPairedZ.pairHomology 1 1).hom (δS.hom (cls 0 1) ⊗ₜ[ℤ] kClass)
 private def leftTargetClass : constant.homology 2 :=
@@ -372,7 +395,9 @@ private lemma pairedSource_coordinate : (coordinate 2).hom.hom pairedSourceClass
   change (coordinate 2).hom.hom
     ((pairedZ.pairHomology 1 1).hom (kClass ⊗ₜ[ℤ]
       ((sequence_shortExact 0 1).δ 0 1 rfl).hom (cls 0 1))) = 1
-  rw [delta_value, pairing_coordinate]
+  have hs : δS.hom (cls 0 1) = cls 1 1 := delta_value 0 1
+  rw [hs]
+  exact pairing_coordinate 1 1
 
 private lemma target_coordinate : (coordinate 2).hom.hom targetClass = -1 := by
   change (coordinate 2).hom.hom
@@ -384,7 +409,8 @@ private lemma leftSource_coordinate : (coordinate 2).hom.hom leftPairedSourceCla
   change (coordinate 2).hom.hom
     ((leftPairedZ.pairHomology 1 1).hom
       (((sequence_shortExact 0 1).δ 0 1 rfl).hom (cls 0 1) ⊗ₜ[ℤ] kClass)) = -1
-  rw [delta_value, left_pairing_coordinate]
+  have hs : δS.hom (cls 0 1) = cls 1 1 := delta_value 0 1
+  rw [hs, left_pairing_coordinate]
   simp
 
 private lemma leftTarget_coordinate : (coordinate 2).hom.hom leftTargetClass = -1 := by
@@ -416,7 +442,7 @@ example : (sequence 0 1).ShortExact ∧ (sequence 1 (-1)).ShortExact :=
   ⟨sequence_shortExact 0 1, sequence_shortExact 1 (-1)⟩
 
 example (n : ℕ) (hn : n ≠ 1) : IsZero (K.X n) := by
-  simpa only [K, if_neg hn] using (isZero_zero C)
+  simpa only [K, ite_eq_right hn] using (isZero_zero C)
 
 example : ((middle 0 1).d 0 1).hom (0, 1) = (1, 0) := by
   exact (differential_lift 0 1).symm
