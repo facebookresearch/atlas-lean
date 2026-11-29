@@ -76,9 +76,9 @@ theorem mem_heckeSetGamma1_mul {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma1 N)
     simp only [h00, h10, h11, g00, g11, g10] <;> ring
 
 /-- **Representatives of the right cosets of `Γ₁(N)` in `Δ_p`.** For `σ ∈ SL₂(ℤ)`, the matrices
-`(1 j; 0 p)`, `0 ≤ j < p`, and `σ (p 0; 0 1)`. For `σ ∈ Γ₀(N)` with lower right entry congruent to
-`p`, they represent the right cosets of `Γ₁(N)` in `Δ_p` (`exists_mem_Gamma1_mul_eq`,
-`heckeRepsGamma1_eq_of_mul_eq`). -/
+`(1 j; 0 p)`, `0 ≤ j < p`, and `σ (p 0; 0 1)`. For a prime `p` not dividing `N` and `σ ∈ Γ₀(N)`
+with lower right entry congruent to `p`, they represent the right cosets of `Γ₁(N)` in `Δ_p`
+(`exists_mem_Gamma1_mul_eq`, `heckeRepsGamma1_eq_of_mul_eq`). -/
 noncomputable def heckeRepsGamma1 (p : ℕ) (σ : SL(2, ℤ)) : Finset (Matrix (Fin 2) (Fin 2) ℤ) :=
   insert ((σ : Matrix (Fin 2) (Fin 2) ℤ) * !![(p : ℤ), 0; 0, 1])
     ((Finset.range p).image fun j : ℕ => !![1, (j : ℤ); 0, (p : ℤ)])
@@ -102,7 +102,7 @@ theorem heckeRepsGamma1_subset {σ : SL(2, ℤ)} (hσ : σ ∈ Gamma0 N)
   · refine ⟨by rw [Matrix.det_fin_two_of]; ring, ?_, ?_, ?_⟩ <;> simp
 
 /- Each representative is `τ r₀` with `τ ∈ SL₂(ℤ)` and `r₀` one of main's representatives for
-`SL₂(ℤ)`, with `τ = σ` exactly for the diagonal one. -/
+`SL₂(ℤ)`: take `τ = σ` for the diagonal one and `τ = 1` otherwise. -/
 private theorem exists_eq_mul_of_mem_heckeRepsGamma1 (hp : p.Prime) {σ : SL(2, ℤ)}
     {r : Matrix (Fin 2) (Fin 2) ℤ} (hr : r ∈ heckeRepsGamma1 p σ) :
     ∃ τ : SL(2, ℤ), ∃ r₀ ∈ WLight.modularPolynomialReps p,
@@ -200,8 +200,9 @@ theorem exists_mem_Gamma1_mul_eq (hp : p.Prime) (hpN : ¬ p ∣ N) {σ : SL(2, �
     exact ⟨γ₀, (Gamma1_mem N γ₀).2 ⟨e00, e11', g10⟩, _,
       Finset.mem_insert_of_mem (Finset.mem_image.2 ⟨j, hj, rfl⟩), rfl⟩
 
-/-- The `p + 1` representatives are distinct: the upper right entry separates the matrices
-`(1 j; 0 p)`, and `σ (p 0; 0 1)` is none of them by uniqueness of the Hermite normal form. -/
+/-- For prime `p` and any `σ ∈ SL₂(ℤ)`, the `p + 1` representatives are distinct: the upper right
+entry separates the matrices `(1 j; 0 p)`, and `σ (p 0; 0 1)` is none of them by uniqueness of the
+Hermite normal form. -/
 theorem card_heckeRepsGamma1 (hp : p.Prime) (σ : SL(2, ℤ)) :
     (heckeRepsGamma1 p σ).card = p + 1 := by
   rw [heckeRepsGamma1, Finset.card_insert_of_notMem, Finset.card_image_of_injective,
