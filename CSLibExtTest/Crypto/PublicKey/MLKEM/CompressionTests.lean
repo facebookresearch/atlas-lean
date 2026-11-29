@@ -52,20 +52,43 @@ example : (coefficientCompression 7 0).2 0 = 0 := by
     decompress_eq_of_mem_Ico (q := 7) (d := 0) (y := 0) (k := 0) (by
       norm_num [Set.mem_Ico, ZMod.val_zero])
 
--- Treat these as the canonical coefficient vectors of degree-less-than-two representatives.
-example : (coefficientCompression 7 1).1 ∘ (![2, 6] : Fin 2 → ZMod 7) =
-    (![1, 0] : Fin 2 → ZMod (2 ^ 1)) := by
-  funext i
-  fin_cases i
-  · exact compress_two
-  · exact compress_six
+open Polynomial
 
-example : (coefficientCompression 7 1).2 ∘ (![1, 0] : Fin 2 → ZMod (2 ^ 1)) =
-    (![4, 0] : Fin 2 → ZMod 7) := by
+private noncomputable def canonicalFixture : (ZMod 7)[X] := C 2 + C 6 * X
+
+private theorem fixtureMonic : (X ^ 2 + 1 : (ZMod 7)[X]).Monic := by
+  simpa only [C_1] using monic_X_pow_add_C (1 : ZMod 7) (n := 2) (by decide)
+
+-- The supplied representative is 1 + 6X - X^2, which reduces to 2 + 6X modulo X^2 + 1.
+-- The reduced constant rounds to 1; the unreduced constant would round to 0.
+example : compressPolynomial 1 (n := 2) (by decide)
+    (AdjoinRoot.mk _ (canonicalFixture - (X ^ 2 + 1))) = (![1, 0] : Fin 2 → ZMod (2 ^ 1)) := by
+  have hclass : AdjoinRoot.mk (X ^ 2 + 1) (canonicalFixture - (X ^ 2 + 1)) =
+      AdjoinRoot.mk (X ^ 2 + 1) canonicalFixture := by
+    rw [map_sub, AdjoinRoot.mk_self, sub_zero]
+  have hrem : canonicalFixture %ₘ (X ^ 2 + 1) = canonicalFixture := by
+    have : Fact (1 < 7) := ⟨by decide⟩
+    apply (modByMonic_eq_self_iff fixtureMonic).2
+    rw [show (X ^ 2 + 1 : (ZMod 7)[X]).degree = (2 : ℕ) by
+      simpa only [C_1] using degree_X_pow_add_C (n := 2) (by decide) (1 : ZMod 7)]
+    refine (degree_lt_iff_coeff_zero _ _).2 fun m hm ↦ ?_
+    simp only [canonicalFixture, coeff_add, coeff_C_mul, coeff_X, coeff_C, show m ≠ 0 by omega,
+      show 1 ≠ m by omega, ite_false, mul_zero, add_zero]
   funext i
+  rw [hclass, compressPolynomial_mk_apply, hrem]
   fin_cases i
-  · exact decompress_one
-  · exact decompress_zero
+  · change (coefficientCompression 7 1).1 (canonicalFixture.coeff 0) = 1
+    simpa [canonicalFixture, coeff_add, coeff_C_mul] using compress_two
+  · change (coefficientCompression 7 1).1 (canonicalFixture.coeff 1) = 0
+    simpa [canonicalFixture, coeff_add, coeff_C_mul] using compress_six
+
+-- The independent scalar values give the canonical decoded polynomial 4 + 0X.
+example : AdjoinRoot.modByMonicHom fixtureMonic
+    (decompressPolynomial 1 (![1, 0] : Fin 2 → ZMod (2 ^ 1))) = C (4 : ZMod 7) := by
+  rw [modByMonicHom_decompressPolynomial 1 (by decide), Fin.sum_univ_two]
+  change monomial 0 ((coefficientCompression 7 1).2 1) +
+    monomial 1 ((coefficientCompression 7 1).2 0) = _
+  simp [decompress_one, decompress_zero]
 
 -- Client use at the standardized modulus: the tie 3329/2 rounds to 1665.
 example : (coefficientCompression 3329 1).2 1 = 1665 := by
