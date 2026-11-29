@@ -237,15 +237,11 @@ private lemma quotientDesc_projection (n : ℕ)
       (HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) n)
   have hp : connesProjection R A n ≫ e.hom = cokernel.π (f.f n) := by
     apply (cancel_mono e.inv).1
-    calc
-      (connesProjection R A n ≫ e.hom) ≫ e.inv = connesProjection R A n := by
-        simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      _ = cokernel.π (f.f n) ≫ e.inv := hπ.symm
+    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    exact hπ.symm
   change connesProjection R A n ≫ (e.hom ≫ t) = ModuleCat.ofHom d
-  calc
-    _ = (connesProjection R A n ≫ e.hom) ≫ t := (Category.assoc _ _ _).symm
-    _ = cokernel.π (f.f n) ≫ t := congrArg (fun q => q ≫ t) hp
-    _ = ModuleCat.ofHom d := cokernel.π_desc _ _ _
+  rw [← Category.assoc, hp]
+  exact cokernel.π_desc (f.f n) (ModuleCat.ofHom d) _
 
 private abbrev detector0 := quotientDesc 0 raw0 raw0_relation
 private abbrev detector1 := quotientDesc 1 raw1 raw1_relation
@@ -268,8 +264,22 @@ private lemma detector1_tprod (a : A) (b : Fin 1 → A) :
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     connesRepresentative, raw1_tprod] using h
 
+private lemma word_xy_value :
+    detector1.hom (connesRepresentative R A 1 (word x y)) = 1 := by
+  have h := detector1_tprod x (fun _ : Fin 1 => y)
+  change detector1.hom (connesRepresentative R A 1 (word x y)) = _ at h
+  norm_num [x, y, Matrix.single_apply] at h
+  exact h
+
+private lemma word_yx_value :
+    detector1.hom (connesRepresentative R A 1 (word y x)) = -1 := by
+  have h := detector1_tprod y (fun _ : Fin 1 => x)
+  change detector1.hom (connesRepresentative R A 1 (word y x)) = _ at h
+  norm_num [x, y, Matrix.single_apply] at h
+  exact h
+
 private lemma tail_value : detector1.hom (cyclicTailSum R A 1 pair) = 1 := by
-  simp [cyclicTailSum, detector1_tprod, pair, x, y, Matrix.single_apply]
+  simpa [cyclicTailSum, pair, word] using word_xy_value
 
 private lemma full_value :
     detector1.hom (cyclicFullExterior R A 1 (exteriorPower.ιMulti R 2 pair)) = 2 := by
@@ -282,9 +292,15 @@ private lemma ici_one : Finset.Ici (0 : Fin 1) = Finset.univ := by
 
 private lemma bracket_value :
     detector0.hom (cyclicTailProductUncurry R A 0 pair) = 1 := by
+  have hd (b : Fin 0 → A) :
+      detector0.hom (connesRepresentative R A 0
+        (diagonal ⊗ₜ[R] PiTensorProduct.tprod R b)) = 1 := by
+    have h := detector0_tprod diagonal b
+    norm_num [diagonal, Matrix.single_apply] at h
+    exact h
   rw [cyclicTailProductUncurry_pure]
-  simp [ici_one, cyclicTailSum, detector0_tprod, pair, bracket_pair, diagonal,
-    Matrix.single_apply]
+  simpa [ici_one, cyclicTailSum, pair, bracket_pair] using
+    hd (fun j : Fin 0 => Fin.tail (fun _ : Fin 1 => y) j)
 
 private lemma first_face_value :
     detector0.hom (connesRepresentative R A 0
@@ -306,7 +322,7 @@ private lemma ce_boundary_value :
   have hn : -(detector0.hom (cyclicFullExterior R A 0
       (differential R A 1 (exteriorPower.ιMulti R 2 pair)))) = 1 := by
     have h' := h
-    simp only [map_neg, map_nsmul, Nat.zero_add, one_nsmul] at h'
+    simp only [map_neg, Nat.zero_add, one_nsmul] at h'
     change -(detector0.hom (cyclicFullExterior R A 0
       (differential R A 1 (exteriorPower.ιMulti R 2 pair)))) =
         detector0.hom (cyclicTailProductUncurry R A 0 pair) at h'
@@ -333,11 +349,9 @@ example : (Equiv.Perm.cyclicFirstEquiv 1 (1, 1)).sign = (-1 : ℤˣ) := by
   rw [Equiv.Perm.cyclicFirstEquiv_sign]
   simp
 
-example : detector1.hom (connesRepresentative R A 1 (word x y)) = 1 := by
-  simp [word, detector1_tprod, x, y, Matrix.single_apply]
+example : detector1.hom (connesRepresentative R A 1 (word x y)) = 1 := word_xy_value
 
-example : detector1.hom (connesRepresentative R A 1 (word y x)) = -1 := by
-  simp [word, detector1_tprod, x, y, Matrix.single_apply]
+example : detector1.hom (connesRepresentative R A 1 (word y x)) = -1 := word_yx_value
 
 example : connesRepresentative R A 1 (word x y) =
     -connesRepresentative R A 1 (word y x) := by
@@ -348,7 +362,8 @@ example : connesRepresentative R A 1 (word x y) =
 example : connesRepresentative R A 1 (word x y) ≠ 0 := by
   intro h
   have hv := congrArg detector1.hom h
-  simp [word, detector1_tprod, x, y, Matrix.single_apply] at hv
+  rw [word_xy_value, map_zero] at hv
+  exact one_ne_zero hv
 
 example : detector1.hom (cyclicTailSum R A 1 pair) = 1 := tail_value
 
