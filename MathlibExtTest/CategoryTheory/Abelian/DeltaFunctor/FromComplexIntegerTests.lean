@@ -184,7 +184,7 @@ private lemma inclusion_quotient : inclusion ≫ quotient = 0 := by
 
 private def sequence : ShortComplex A := ShortComplex.mk inclusion quotient inclusion_quotient
 
-private def sequenceShortExact : sequence.ShortExact := by
+private theorem sequenceShortExact : sequence.ShortExact := by
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro n
   rcases n with _ | _ | n

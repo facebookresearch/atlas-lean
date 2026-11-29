@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.CofacePrecomposition
+public import MathlibExt.AlgebraicTopology.SimplicialObject.CosimplicialCupAssociativity
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Tactic
 
