@@ -135,11 +135,21 @@ private def withAlias (e : Computability.Encoding Formula Bool) :
     | _ => none
   decode_encode := e.decode_encode
 
-example (e : Computability.Encoding Formula Bool) : [] ∉ tautologyLanguage (withAlias e) := by
+private theorem empty_not_tautologyLanguage (e : Computability.Encoding Formula Bool) :
+    [] ∉ tautologyLanguage (withAlias e) := by
   intro h
   obtain ⟨φ, hd, _, _⟩ := mem_tautologyLanguage_iff.mp h
   have heq : none = some φ := hd
   cases heq
+
+-- The decoder rejects `[]`, so no proof in the specialized system can conclude it.
+example (e : Computability.Encoding Formula Bool)
+    (P : PropositionalProofSystem Bool (withAlias e)) (x : List Bool) :
+    P.toCookReckhowSystem.prove x ≠ [] := by
+  intro hx
+  have hmem : [] ∈ tautologyLanguage (withAlias e) :=
+    P.toCookReckhowSystem.mem_iff_exists_proof.mpr ⟨x, hx⟩
+  exact empty_not_tautologyLanguage e hmem
 
 example (e : Computability.Encoding Formula Bool) : [false] ∉ tautologyLanguage (withAlias e) := by
   intro h
