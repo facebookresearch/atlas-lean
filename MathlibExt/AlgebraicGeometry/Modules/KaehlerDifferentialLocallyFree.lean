@@ -18,12 +18,10 @@ public import Mathlib.RingTheory.RingHom.Unramified
 public import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
 
 /-!
-# The sheaf of relative differentials of a smooth morphism is locally free
+# The sheaf of relative differentials of a smooth morphism to an affine scheme is locally free
 
 * `KaehlerDifferential.linearEquivOfFormallyUnramified`: for `R → S → A` with `S` formally
-  unramified over `R`, the Kähler differentials `Ω[A⁄R]` and `Ω[A⁄S]` agree;
-* `AlgebraicGeometry.formallyUnramified_presheaf_map_of_isAffineOpen`: the restriction from the
-  global sections of an affine scheme to an affine open is formally unramified;
+  unramified over `R`, the canonical map `Ω[A⁄R] → Ω[A⁄S]` is an isomorphism;
 * `AlgebraicGeometry.Scheme.Hom.isVectorBundle_kaehler`: for `f : X ⟶ Spec R` smooth of relative
   dimension `n`, the sheaf of relative differentials `f.kaehler` is locally free of rank `n`
   (`IsVectorBundle`).
@@ -40,44 +38,15 @@ Reference: the Stacks project, Morphisms of Schemes, Lemma 29.35.12 (Tag 02G1).
 
 @[expose] public section
 
-open CategoryTheory Limits
+open CategoryTheory Limits Opposite
 
 universe u
-
-namespace AlgebraicGeometry
-
-open MathlibExt.AlgebraicGeometry.CurveVectorBundles (IsVectorBundle trivialBundle)
-
-/-- Restriction from the global sections of an affine scheme to an affine open is formally
-unramified. (The proof deduces this from the étaleness of the open immersion `U.ι`; this lemma
-states only formal unramifiedness.) -/
-lemma formallyUnramified_presheaf_map_of_isAffineOpen {Y : Scheme.{u}} [IsAffine Y]
-    {U : Y.Opens} (hU : IsAffineOpen U) :
-    (Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.FormallyUnramified := by
-  have : IsAffine U := hU
-  have h : (U.ι.appLE ⊤ ⊤ (by simp)).hom.Etale := HasRingHomProperty.appLE @Etale U.ι
-    inferInstance ⟨⊤, isAffineOpen_top Y⟩ ⟨⊤, isAffineOpen_top U⟩ (by simp)
-  erw [Scheme.Opens.ι_appLE U ⊤ ⊤] at h
-  have hW : U.ι ''ᵁ ⊤ = U := by simp
-  have heq : Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op =
-      Y.presheaf.map (homOfLE (le_top : U.ι ''ᵁ ⊤ ≤ ⊤)).op ≫
-        Y.presheaf.map (eqToHom hW.symm).op := by
-    rw [← Functor.map_comp]; rfl
-  rw [heq, CommRingCat.hom_comp]
-  have h' : (Y.presheaf.map (homOfLE (le_top : U.ι ''ᵁ ⊤ ≤ ⊤)).op).hom.FormallyUnramified := by
-    let _ := (Y.presheaf.map (homOfLE (le_top : U.ι ''ᵁ ⊤ ≤ ⊤)).op).hom.toAlgebra
-    have : Algebra.Etale Γ(Y, ⊤) Γ(Y, U.ι ''ᵁ ⊤) := h
-    exact inferInstanceAs (Algebra.FormallyUnramified Γ(Y, ⊤) Γ(Y, U.ι ''ᵁ ⊤))
-  exact RingHom.FormallyUnramified.stableUnderComposition _ _ h'
-    (RingHom.FormallyUnramified.of_surjective
-      (ConcreteCategory.bijective_of_isIso (Y.presheaf.map (eqToHom hW.symm).op)).2)
-
-end AlgebraicGeometry
 
 namespace KaehlerDifferential
 
 /-- If `S` is formally unramified over `R`, then for an `S`-algebra `A`, viewed as an `R`-algebra
-through `S`, the Kähler differentials of `A` over `R` and over `S` agree. -/
+through `S`, the canonical map `KaehlerDifferential.map R S A A : Ω[A⁄R] → Ω[A⁄S]`
+(`d a ↦ d a`) is an isomorphism. -/
 noncomputable def linearEquivOfFormallyUnramified (R S A : Type*) [CommRing R] [CommRing S]
     [CommRing A] [Algebra R S] [Algebra S A] [Algebra R A] [IsScalarTower R S A]
     [Algebra.FormallyUnramified R S] : Ω[A⁄R] ≃ₗ[A] Ω[A⁄S] :=
@@ -95,20 +64,25 @@ open MathlibExt.AlgebraicGeometry.CurveVectorBundles (IsVectorBundle trivialBund
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}}
 
-/-- On an open `V` of `X` with `Γ(X, V)` nontrivial, where `f : X ⟶ Spec R` is standard smooth of
-relative dimension `n` over an affine open `U` of `Spec R`, the Kähler differentials of `Γ(X, V)`
-over `R` have a basis indexed by a type of cardinality `n`. -/
+/-- On an open `V` of `X`, where `f : X ⟶ Spec R` is standard smooth of relative dimension `n`
+over an affine open `U` of `Spec R`, the Kähler differentials of `Γ(X, V)` over `R` (through
+`f.constToPresheaf.app (op V) : R ⟶ Γ(X, V)`) have a basis indexed by a type of cardinality `n`. -/
 lemma exists_basis_kaehlerDifferential_appLE (f : X ⟶ Spec (.of R)) {n : ℕ}
     {U : (Spec (.of R)).Opens}
-    (hU : IsAffineOpen U) {V : X.Opens} (e : V ≤ f ⁻¹ᵁ U) [Nontrivial Γ(X, V)]
+    (hU : IsAffineOpen U) {V : X.Opens} (e : V ≤ f ⁻¹ᵁ U)
     (h : (f.appLE U V e).hom.IsStandardSmoothOfRelativeDimension n) :
     ∃ (ι : Type u), Cardinal.mk ι = n ∧ Nonempty (Module.Basis ι Γ(X, V)
-      (CommRingCat.KaehlerDifferential ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ V le_top))) := by
+      (CommRingCat.KaehlerDifferential (f.constToPresheaf.app (op V)))) := by
+  rcases subsingleton_or_nontrivial Γ(X, V) with hV | hV
+  · let _ := (f.constToPresheaf.app (op V)).hom.toAlgebra
+    have : Subsingleton (CommRingCat.KaehlerDifferential (f.constToPresheaf.app (op V))) :=
+      Module.subsingleton Γ(X, V) _
+    exact ⟨ULift (Fin n), by simp, ⟨Module.Basis.ofRepr (LinearEquiv.ofSubsingleton _ _)⟩⟩
   let ψ : CommRingCat.of R ⟶ Γ(Spec (.of R), U) :=
     (Scheme.ΓSpecIso (.of R)).inv ≫ (Spec (.of R)).presheaf.map (homOfLE le_top).op
   let _ : Algebra R Γ(Spec (.of R), U) := ψ.hom.toAlgebra
   let _ : Algebra Γ(Spec (.of R), U) Γ(X, V) := (f.appLE U V e).hom.toAlgebra
-  let _ : Algebra R Γ(X, V) := ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ V le_top).hom.toAlgebra
+  let _ : Algebra R Γ(X, V) := (f.constToPresheaf.app (op V)).hom.toAlgebra
   have : IsScalarTower R Γ(Spec (.of R), U) Γ(X, V) := IsScalarTower.of_algebraMap_eq fun r ↦ by
     change _ = (ψ ≫ f.appLE U V e).hom r
     rw [Category.assoc, Scheme.Hom.map_appLE]
@@ -117,7 +91,12 @@ lemma exists_basis_kaehlerDifferential_appLE (f : X ⟶ Spec (.of R)) {n : ℕ}
     RingHom.FormallyUnramified.stableUnderComposition _ _
       (RingHom.FormallyUnramified.of_surjective
         (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of R)).inv).2)
-      (formallyUnramified_presheaf_map_of_isAffineOpen hU)
+      (by
+        -- the restriction to the affine open `U` is étale (Mathlib's `Scheme.Hom.etale_appLE`)
+        have h := Scheme.Hom.etale_appLE (𝟙 (Spec (.of R))) (isAffineOpen_top _) hU le_top
+        convert h.formallyUnramified using 2
+        simp [Scheme.Hom.appLE]
+        rfl)
   have : Algebra.IsStandardSmoothOfRelativeDimension n Γ(Spec (.of R), U) Γ(X, V) := h
   have : Algebra.IsStandardSmooth Γ(Spec (.of R), U) Γ(X, V) :=
     Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth n
@@ -127,33 +106,25 @@ lemma exists_basis_kaehlerDifferential_appLE (f : X ⟶ Spec (.of R)) {n : ℕ}
     ⟨b.map (KaehlerDifferential.linearEquivOfFormallyUnramified R Γ(Spec (.of R), U)
       Γ(X, V)).symm⟩⟩
 
-/-- On an affine open `V`, a morphism `f : X ⟶ Spec R` is `Spec` of `R → Γ(X, V)` under
-`V ≅ Spec Γ(X, V)`. -/
-lemma IsAffineOpen.isoSpec_hom_SpecMap_eq {V : X.Opens} (hV : IsAffineOpen V)
-    (f : X ⟶ Spec (.of R)) :
-    hV.isoSpec.hom ≫ Spec.map ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ V le_top) = V.ι ≫ f := by
-  rw [← cancel_epi hV.isoSpec.inv, Iso.inv_hom_id_assoc, ← Category.assoc,
-    IsAffineOpen.isoSpec_inv_ι, ← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) hV
-      le_top, IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
-
-/-- **The sheaf of relative differentials of a smooth morphism is locally free.** For a morphism
-`f : X ⟶ Spec R` that is smooth of relative dimension `n`, the sheaf of relative Kähler
-differentials `f.kaehler` is locally free of rank `n`. -/
+/-- **The sheaf of relative differentials of a smooth morphism to an affine scheme is locally
+free.** For a morphism `f : X ⟶ Spec R` that is smooth of relative dimension `n`, the sheaf of
+relative Kähler differentials `f.kaehler` is locally free of rank `n`. -/
 theorem Scheme.Hom.isVectorBundle_kaehler (f : X ⟶ Spec (.of R)) (n : ℕ)
     [SmoothOfRelativeDimension n f] : IsVectorBundle f.kaehler n := by
   intro x
   obtain ⟨U, hU, V, hV, hxV, e, h⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := n) (f := f) x
-  have : Nontrivial Γ(X, V) := (X.presheaf.germ V x hxV).hom.domain_nontrivial
   obtain ⟨ι, hι, ⟨b⟩⟩ := exists_basis_kaehlerDifferential_appLE f hU e h
   obtain ⟨eι⟩ := Cardinal.mk_eq_nat_iff.mp hι
-  let φ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ V le_top
+  let φ := f.constToPresheaf.app (op V)
   refine ⟨V, hxV, ⟨?_⟩⟩
   have : (SheafOfModules.pushforward
       (Scheme.Hom.toRingCatSheafHom hV.isoSpec.hom)).IsRightAdjoint :=
     (Scheme.Modules.pullbackPushforwardAdjunction hV.isoSpec.hom).isRightAdjoint
+  have hφ : V.ι ≫ f = hV.isoSpec.hom ≫ Spec.map φ := by
+    rw [← hV.fromSpec_comp_eq_Spec_map f, hV.isoSpec_hom_fromSpec_assoc]
   exact ((Scheme.Modules.restrictFunctorIsoPullback V.ι).app f.kaehler).symm ≪≫
-    f.kaehlerRestrictIso V.ι ≪≫ Scheme.Hom.kaehlerCongr (hV.isoSpec_hom_SpecMap_eq f).symm ≪≫
+    f.kaehlerRestrictIso V.ι ≪≫ Scheme.Hom.kaehlerCongr hφ ≪≫
     Scheme.Hom.kaehlerIsoOfIso (Spec.map φ) hV.isoSpec ≪≫
     (Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapIso (Scheme.kaehlerSpecIsoFree φ b) ≪≫
     (Scheme.Modules.restrictFunctorIsoPullback hV.isoSpec.hom).app _ ≪≫
