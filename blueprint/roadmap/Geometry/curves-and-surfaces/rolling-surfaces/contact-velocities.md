@@ -13,6 +13,9 @@ A point marked on a rolling wheel stops for an instant when it meets the track. 
 ## Depends on
 
 - [Regular level sets in local graph coordinates](../../differential-topology/regular-level-sets/regular-level-set-local-graph.md)
+
+## Proof depends on
+
 - [The length of a smooth path from its speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
