@@ -76,11 +76,11 @@ private abbrev F : C ⥤ ModuleCat.{0} S := ModuleCat.extendScalars f
 private abbrev χ := ModuleCat.UniverseTensor.scalarExtensionTensorIso.{0,0,0} R S f M M
 private abbrev point : F.obj (MonoidalCategory.tensorObj M M) :=
   f two ⊗ₜ[R,f] (oneM ⊗ₜ[R] oneM)
-private abbrev ordered : MonoidalCategory.tensorObj (F.obj M) (F.obj M) :=
+private abbrev ordered :
+    MonoidalCategory.tensorObj (C := ModuleCat.{0} S) (F.obj M) (F.obj M) :=
   (f two ⊗ₜ[R,f] oneM) ⊗ₜ[S] ((1 : S) ⊗ₜ[R,f] oneM)
 
-private def product : TensorProduct R (M : Type) (M : Type) →ₗ[R] A :=
-  LinearMap.mul' R A
+private def product : M ⊗[R] M →ₗ[R] A := LinearMap.mul' R A
 private def detector : TensorProduct R S (TensorProduct R (M : Type) (M : Type)) →ₗ[R] A :=
   TensorProduct.lift
     (((LinearMap.lsmul R A).compl₂ product).comp (LinearMap.fst R R R))
