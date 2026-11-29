@@ -17,3 +17,4 @@ structures are under Elasticity and structural mechanics.
 - [Robot kinematics](robot-kinematics/README.md)
 - [Robot dynamics and control](robot-dynamics-and-control/README.md)
 - [Grasping and contact](grasping-and-contact/README.md)
+- [Action integrals on invariant Lagrangian tori](action-integrals-on-invariant-lagrangian-tori.md)
