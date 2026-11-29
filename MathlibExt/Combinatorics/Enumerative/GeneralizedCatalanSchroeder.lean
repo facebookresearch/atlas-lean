@@ -25,6 +25,14 @@ namespace MetaMathlibExt
 This module proves, with one source typo corrected, the ordinary
 generating function of the generalized Catalan-Schroeder recurrence, including
 the Riordan-array form acting on the Catalan generating series.
+
+## References
+
+* Paul Barry, *Generalized Catalan Recurrences, Riordan Arrays, Elliptic Curves, and Orthogonal
+  Polynomials*, Journal of Integer Sequences 24 (2021), Article 21.5.1, pp. 1–48, Section 2, p. 7
+  (the Catalan equation) and Proposition 3, p. 13 (the generalized generating function).
+* Mathlib's `PowerSeries.catalanSeries_sq_mul_X_add_one` gives the equation over `ℕ`;
+  coefficientwise casting gives the equation over a commutative ring.
 -/
 
 open scoped BigOperators
@@ -46,8 +54,14 @@ private theorem generalizedCatalanSchroeder_coeff_square {R : Type} [CommRing R]
     omega
   simp [PowerSeries.coeff_one, hnk]
 
-/-- The recurrence defining generalized Catalan-Schroeder numbers is equivalent to its
-quadratic functional equation after removing the constant term. -/
+/-- **Functional equation of the generalized Catalan–Schröder recurrence.** Let $R$ be a
+commutative ring, let $s, t, p \in R$, and let $(a_n)_{n \ge 0}$ be a sequence in $R$ with
+$a_0 = 1$, $a_1 = p$ and
+
+$$a_n = s\,a_{n-1} + t \sum_{k=0}^{n-3} a_{k+1}\,a_{n-k-2} \qquad (n \ge 2).$$
+
+Then the power series $A = \sum_{n \ge 0} a_n X^n$ over $R$ satisfies
+$A - 1 = pX + sX\,(A - 1) + tX\,(A - 1)^2$. -/
 public theorem generalizedCatalanSchroeder_recurrence_functionalEquation
     (R : Type) [CommRing R] (s t p : R) (a : ℕ → R) (ha0 : a 0 = 1) (ha1 : a 1 = p)
     (hrec : ∀ n : ℕ, 2 ≤ n →
@@ -94,8 +108,11 @@ public theorem generalizedCatalanSchroeder_recurrence_functionalEquation
             PowerSeries.C t * PowerSeries.X * (PowerSeries.mk a - 1) ^ 2 := by
       ring
 
-private theorem generalizedCatalanSchroeder_catalan_equation
-    (R : Type) [CommRing R] :
+/-- **The Catalan functional equation.** Let $R$ be a commutative ring and let
+$C_R(X) = \sum_{n \ge 0} C_n X^n$ be the formal power series whose coefficients are the
+Catalan numbers cast to $R$. Then $C_R(X) = 1 + X C_R(X)^2$. -/
+public theorem mk_catalan_eq_one_add_X_mul_sq
+    (R : Type*) [CommRing R] :
     PowerSeries.mk (fun n => (catalan n : R)) =
       1 + PowerSeries.X * PowerSeries.mk (fun n => (catalan n : R)) ^ 2 := by
   let castHom : ℕ →+* R := Nat.castRingHom R
@@ -111,6 +128,15 @@ private theorem generalizedCatalanSchroeder_catalan_equation
     PowerSeries.mk (fun n => (catalan n : R)) =
         PowerSeries.mk (fun n => (catalan n : R)) ^ 2 * PowerSeries.X + 1 := h.symm
     _ = 1 + PowerSeries.X * PowerSeries.mk (fun n => (catalan n : R)) ^ 2 := by ring
+
+/-- **Coefficients of the square of the Catalan series.** Let $R$ be a commutative ring and
+let $C_R(X) = \sum_{n \ge 0} C_n X^n$ be the formal Catalan series over $R$. For every natural
+number $n$, the coefficient of $X^n$ in $C_R(X)^2$ is $C_{n+1}$ cast to $R$. -/
+public theorem coeff_mk_catalan_sq (R : Type*) [CommRing R] (n : ℕ) :
+    PowerSeries.coeff n (PowerSeries.mk (fun k => (catalan k : R)) ^ 2) =
+      (catalan (n + 1) : R) := by
+  have h := congrArg (PowerSeries.coeff (n + 1)) (mk_catalan_eq_one_add_X_mul_sq R)
+  simpa [PowerSeries.coeff_one, PowerSeries.coeff_succ_X_mul] using h.symm
 
 private theorem generalizedCatalanSchroeder_constantCoeff_f
     {R : Type} [CommRing R] (s t p : R) (f : PowerSeries R)
@@ -131,7 +157,7 @@ private theorem generalizedCatalanSchroeder_subst_catalan_equation
   rw [← PowerSeries.coe_substAlgHom hs]
   simpa only [map_add, map_mul, map_pow, map_one, PowerSeries.substAlgHom_X] using
     congrArg (PowerSeries.substAlgHom hs)
-      (generalizedCatalanSchroeder_catalan_equation R)
+      (mk_catalan_eq_one_add_X_mul_sq R)
 
 private theorem generalizedCatalanSchroeder_key_identity
     {R : Type} [CommRing R] (s t p : R) (g f y : PowerSeries R)
@@ -243,24 +269,34 @@ private theorem generalizedCatalanSchroeder_functionalEquation_unique
       rw [eB, eB', hprev, hsq]
 
 /--
-Ordinary generating function of the generalized Catalan-Schroeder recurrence
-with `a 0 = 1`, `a 1 = p` and
-`a n = s * a (n - 1) + t * ∑_{k=0}^{n-3} a (k+1) * a (n-k-2)` for `n ≥ 2`,
-stated as `mk a = g * subst f C` with `g = (1 + (p-s+t) * X) / (1 - (s-2*t) * X)`,
-`f = t * X * (1 + (p-s+t) * X) / (1 - (s-2*t) * X) ^ 2`, and `C` the Catalan
-generating series built from Mathlib's `catalan` numbers.
-The cited TeX prints `f` without the second `X` in the factor `(1 + (p-s+t) * X)`.
-That version is false (for `s = 2`, `t = 1`, `p = 2` its coefficient of `X` is `3`,
-not `a 1 = 2`); the recurrence forces the factor restored here.
-Source: Paul Barry, "Generalized Catalan Recurrences, Riordan Arrays, Elliptic Curves, and
-Orthogonal Polynomials", Journal of Integer Sequences 24 (2021), Article 21.5.1, Proposition lines
-367-373, <https://cs.uwaterloo.ca/journals/JIS/VOL24/Barry/barry431.tex>.
+**Generating function of the generalized Catalan–Schröder numbers.** Let $R$ be a commutative
+ring, let $s, t, p \in R$, and let $(a_n)_{n \ge 0}$ be a sequence in $R$ with $a_0 = 1$,
+$a_1 = p$ and
+
+$$a_n = s\,a_{n-1} + t \sum_{k=0}^{n-3} a_{k+1}\,a_{n-k-2} \qquad (n \ge 2).$$
+
+Let $g$ and $f$ be formal power series over $R$ with
+
+$$(1 - (s - 2t)X)\,g = 1 + (p - s + t)X, \qquad (1 - (s - 2t)X)^2 f = tX\,(1 + (p - s + t)X),$$
+
+and let $C(X) = \sum_{n \ge 0} C_n X^n$, where $C_n$ is the $n$-th Catalan number viewed in $R$.
+Then $\sum_{n \ge 0} a_n X^n = g \cdot C(f)$, where $C(f)$ is the power series obtained by
+substituting $f$ for $X$ in $C$. Since $1 - (s - 2t)X$ is invertible in $R[[X]]$, these
+equations determine $g$ and $f$, and $f$ has zero constant term.
+
+Barry prints $f$ without the factor $X$ in $1 + (p - s + t)X$. That version is false: for
+$s = 2$, $t = 1$, $p = 2$ the resulting series $g \cdot C(f)$ has coefficient $3$ at $X$, not
+$a_1 = 2$. The recurrence forces the factor restored here.
+
+The proof substitutes $f$ into the Catalan equation $C = 1 + X C^2$, shows that $g \cdot C(f)$
+satisfies the same quadratic functional equation as $\sum_{n \ge 0} a_n X^n$, and concludes by
+comparing coefficients.
 
 Proves `Wanted` entry `generalizedCatalanSchroeder_generatingFunction`.
 
-Proof: Map Mathlib's Catalan power-series equation to `R`, substitute `f`, derive the same
-quadratic equation as the recurrence by unit cancellation, and conclude by coefficientwise
-uniqueness. This is a direct power-series derivation of Barry's cited proposition.
+Source: Paul Barry, "Generalized Catalan Recurrences, Riordan Arrays, Elliptic Curves, and
+Orthogonal Polynomials", Journal of Integer Sequences 24 (2021), Article 21.5.1, Proposition lines
+367-373, <https://cs.uwaterloo.ca/journals/JIS/VOL24/Barry/barry431.tex>.
 -/
 public theorem generalizedCatalanSchroeder_generatingFunction (R : Type) [CommRing R]
     (s : R) (t : R) (p : R) (a : ℕ → R) (ha0 : a 0 = 1) (ha1 : a 1 = p)

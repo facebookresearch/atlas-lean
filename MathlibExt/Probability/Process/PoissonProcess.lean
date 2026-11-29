@@ -22,6 +22,7 @@ import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.FinCases
+import MathlibExt.Probability.Distributions.PoissonCountSplitting
 
 /-!
 # Poisson processes
@@ -266,14 +267,23 @@ private lemma gamma_gap_measure (n : ℕ) (r t : ℝ) (hr : 0 < r) (ht : 0 ≤ t
   rw [pow_succ, mul_pow]
   field_simp
 
-private lemma arrivalTime_mono {Ω : Type*} (T : ℕ → Ω → ℝ) (ω : Ω)
+/-- **Initial arrival time.** The distinguished epoch before any interarrivals is zero. -/
+@[simp]
+theorem arrivalTime_zero (T : ℕ → Ω → ℝ) (ω : Ω) : arrivalTime T 0 ω = 0 := by
+  simp [arrivalTime]
+
+/-- **Nondecreasing arrival times.** If the interarrival times on a path are nonnegative,
+its arrival times are nondecreasing. -/
+theorem arrivalTime_mono {Ω : Type*} (T : ℕ → Ω → ℝ) (ω : Ω)
     (hT : ∀ i, 0 ≤ T i ω) : Monotone (fun n ↦ arrivalTime T n ω) := by
   apply monotone_nat_of_le_succ
   intro n
   simp only [arrivalTime, Finset.sum_range_succ]
   exact le_add_of_nonneg_right (hT n)
 
-private lemma count_of_gap {Ω : Type*} (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω)
+/-- **Count between arrival times.** For nonnegative interarrivals, if `t` is at or after
+the `k`-th epoch but strictly before the next, exactly `k` arrivals are counted. -/
+theorem count_of_gap {Ω : Type*} (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω)
     (hT : ∀ i, 0 ≤ T i ω) (k : ℕ)
     (hk : arrivalTime T k ω ≤ t ∧ t < arrivalTime T (k + 1) ω) :
     count T t ω = k := by
@@ -290,6 +300,12 @@ private lemma count_of_gap {Ω : Type*} (T : ℕ → Ω → ℝ) (t : ℝ≥0) (
       exact (hm (by omega)).trans hk.1
   unfold count
   rw [heq, Set.ncard_Iio_nat]
+
+/-- **Count on an infinite arrival set.** If infinitely many positive-indexed arrival
+indices have arrived by `t`, the natural-valued count defaults to zero. -/
+theorem count_eq_zero_of_infinite (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω)
+    (h : {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.Infinite) : count T t ω = 0 :=
+  h.ncard
 
 private lemma ae_nonneg_exp (r : ℝ) :
     ∀ᵐ x ∂expMeasure r, 0 ≤ x := by
@@ -400,7 +416,6 @@ theorem hasLaw_count {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
       filter_upwards [hpos, hgood] with ω hω hg
       obtain ⟨j, hj⟩ := mem_iUnion.mp hg
       have hjc := count_of_gap T t ω hω j hj
-      apply propext
       simp only [mem_preimage, mem_singleton_iff]
       constructor
       · intro hk
@@ -427,7 +442,8 @@ private theorem ae_interarrival_pos {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr :
   simpa only [not_lt, expMeasure_Iic (NNReal.coe_pos.mpr hr) 0, mul_zero, neg_zero,
     Real.exp_zero, sub_self, ENNReal.ofReal_zero, ite_eq_left le_rfl] using h
 
-private theorem arrivalTime_succ (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
+/-- **Successive arrival times.** The next epoch adds the next interarrival time. -/
+theorem arrivalTime_succ (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     arrivalTime T (n + 1) ω = arrivalTime T n ω + T n ω := by
   simp [arrivalTime, Finset.sum_range_succ]
 
@@ -601,29 +617,6 @@ theorem IsPoissonProcess.add {N₁ N₂ : ℝ≥0 → Ω → ℕ} {r₁ r₂ : �
     filter_upwards [hmono] with ω hω
     exact hω s t hst
 
-private lemma poisson_binomial_split (r : ℝ≥0) (p : unitInterval) (j k : ℕ) :
-    poissonMeasure r {j + k} * binomial (j + k) p {k} =
-      poissonMeasure (unitInterval.toNNReal p * r) {k} *
-        poissonMeasure (unitInterval.toNNReal (unitInterval.symm p) * r) {j} := by
-  rw [poissonMeasure_singleton, binomial_singleton,
-    poissonMeasure_singleton, poissonMeasure_singleton,
-    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-  congr 1
-  simp only [NNReal.coe_mul, unitInterval.coe_toNNReal, unitInterval.symm,
-    Nat.add_sub_cancel_right, pow_add, mul_pow]
-  rw [show ((j + k).choose k : ℝ) =
-      ((j + k).factorial : ℝ) / ((j.factorial : ℝ) * (k.factorial : ℝ)) by
-    apply (eq_div_iff (by positivity : ((j.factorial : ℝ) * (k.factorial : ℝ) : ℝ) ≠ 0)).2
-    exact_mod_cast (by simpa [mul_assoc] using
-      Nat.add_choose_mul_factorial_mul_factorial j k)]
-  have he : Real.exp (-(↑p * ↑r)) * Real.exp (-((1 - ↑p) * ↑r)) =
-      Real.exp (-(r : ℝ)) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  rw [← he]
-  field_simp
-
 private lemma poisson_binomial_mixture (r : ℝ≥0) (p : unitInterval) (k : ℕ) :
     (∑' m, poissonMeasure r {m} * binomial m p {k}) =
       poissonMeasure (unitInterval.toNNReal p * r) {k} := by
@@ -642,7 +635,7 @@ private lemma poisson_binomial_mixture (r : ℝ≥0) (p : unitInterval) (k : ℕ
       exact hm (by simp [hz])
     exact ⟨m - k, Nat.sub_add_cancel hkm⟩
   rw [← hshift]
-  simp_rw [poisson_binomial_split]
+  simp_rw [poissonMeasure_mul_binomial_singleton]
   rw [ENNReal.tsum_mul_left]
   have htotal (q : ℝ≥0) : (∑' j : ℕ, poissonMeasure q {j}) = 1 := by
     rw [← measure_iUnion (by intro i j hij; simpa using hij)
@@ -1019,9 +1012,9 @@ private theorem lintegral_poisson_step {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) 
         rw [← he, mul_pow, pow_succ]
         field_simp
       · rw [indicator_of_notMem (show a ∉ {a : ℝ | a ≤ u} from hau),
-          indicator_of_notMem (fun h ↦ hau h.2), mul_zero]
+          indicator_of_notMem (show a ∉ Icc 0 (u : ℝ) from fun h ↦ hau h.2), mul_zero]
     · rw [gammaPDF_of_neg (lt_of_not_ge ha), zero_mul,
-        indicator_of_notMem (fun h ↦ ha h.1)]
+        indicator_of_notMem (show a ∉ Icc 0 (u : ℝ) from fun h ↦ ha h.1)]
   rw [expMeasure, gammaMeasure, lintegral_withDensity_eq_lintegral_mul _
     (by unfold gammaPDF; fun_prop) hmeas]
   simp only [Pi.mul_apply]
@@ -1312,8 +1305,7 @@ private theorem expSeq_inGaps {r : ℝ≥0} (hr : 0 < r) (L : List (ℝ≥0 × �
           rfl
         · rw [indicator_of_notMem (show a ∉ Ioi (u : ℝ) from ha)]
           convert measure_empty (μ := expSeq r)
-          ext y
-          simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+          simp only [mem_ofPred_eq, Set.mem_eq_mem, mem_empty_iff_false, iff_false, not_and]
           exact fun h ↦ absurd h ha
       rw [hset, expSeq_eq_lintegral hr (by rw [← hset]; exact measurableSet_inGaps 0 0 _)]
       simp_rw [hint]
@@ -1333,7 +1325,6 @@ private theorem expSeq_inGaps {r : ℝ≥0} (hr : 0 < r) (L : List (ℝ≥0 × �
             expSeq r {y | a ≤ u ∧ InGaps y 0 0 ((Real.toNNReal (u - a), m) :: L)} := by
           apply measure_congr
           filter_upwards [ae_expSeq_nonneg hr] with y hy
-          apply propext
           rw [inGaps_seqCons_succ, inGaps_neg_offset hy]
         rw [hcongr]
         by_cases hau : a ≤ (u : ℝ)
@@ -1460,7 +1451,6 @@ private theorem measure_increments_eq {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr
       P (⋃ k₀, G k₀) := by
     apply measure_congr
     filter_upwards [hmem] with ω hω
-    apply propext
     simp only [mem_iUnion, hω]
     constructor
     · intro h

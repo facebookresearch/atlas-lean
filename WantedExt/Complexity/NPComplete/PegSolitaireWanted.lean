@@ -19,7 +19,7 @@ theory", in Games of No Chance 3, MSRI Publications 56, Cambridge University Pre
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Finset.Prod
@@ -74,9 +74,11 @@ def InLine (x y z : ℕ × ℕ) : Prop :=
     (x.2 = y.2 ∧ y.2 = z.2 ∧
       ((x.1 + 1 = y.1 ∧ y.1 + 1 = z.1) ∨ (z.1 + 1 = y.1 ∧ y.1 + 1 = x.1)))
 
-/-- One jump on the `n × n` board from the position `P` to the position `Q`: the peg on `x`
-jumps over the peg on `y` to the empty hole `z` of the board, and the peg on `y` is
-removed. -/
+/-- One jump on the `n × n` board from the position `P` to the position `Q`: for coordinates
+`x`, `y`, `z` that are consecutive in one row or one column, in this order (`InLine`), where `x`
+and `y` are occupied coordinates of `P` and `z` is an empty in-bounds coordinate (`z.1 < n`,
+`z.2 < n` and `z ∉ P`), the peg on `x` jumps over the peg on `y` to `z`, and the peg on `y` is
+removed. Only `z` is checked against the board bounds. -/
 def Jump (n : ℕ) (P Q : Finset (ℕ × ℕ)) : Prop :=
   ∃ x y z, InLine x y z ∧ z.1 < n ∧ z.2 < n ∧ x ∈ P ∧ y ∈ P ∧ z ∉ P ∧
     Q = insert z ((P.erase x).erase y)

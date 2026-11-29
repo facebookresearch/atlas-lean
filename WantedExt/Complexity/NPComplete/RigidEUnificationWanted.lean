@@ -20,7 +20,7 @@ Definitions 1 and 2 (the problem) and Section 3 ("Purely rigid E-unification is 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.ModelTheory.Semantics
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -72,8 +72,11 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the arities `ar` of the function symbols, the number of variables `|V|`, the
-equations of `E` as pairs of token lists, and the token lists of `s` and `t`. -/
+/-- An instance: a list `ar` of natural arities, a number `|V|`, a list of pairs of raw token
+lists (read as the equations of `E`; a list of pairs, not a set) and two raw token lists, read
+as the terms `s` and `t`. A token list may be empty or fail to parse. Each token list
+represents a term only if it parses, and a pair of lists represents an equation only if both
+sides parse. Successful parsing and the symbol and variable bounds belong to `WellFormed`. -/
 abbrev RigidEUnificationInstance :=
   List ℕ × ℕ × List (List (ℕ × ℕ) × List (ℕ × ℕ)) × List (ℕ × ℕ) × List (ℕ × ℕ)
 

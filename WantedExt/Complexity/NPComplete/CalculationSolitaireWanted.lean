@@ -16,7 +16,7 @@ Information and Systems E106-D (2023), 328-332, doi:10.1587/transinf.2022FCL0002
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Nat.Prime.Defs
@@ -63,7 +63,8 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the number of ranks `k`, the numbers of cards on the foundations (entry
-`i - 1` for the `i`-foundation), the tableau piles and the stock (top card first). -/
+`i - 1` for the `i`-foundation), the tableau piles and the stock, each listed top card
+first. -/
 abbrev CalculationSolitaireInstance := ℕ × List ℕ × List (List ℕ) × List ℕ
 
 /-- The `t`-th card (`t ≥ 1`) of the `i`-foundation: the rank in `1, …, k` congruent to `i t`

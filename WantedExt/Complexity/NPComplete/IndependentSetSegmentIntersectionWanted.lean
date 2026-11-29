@@ -19,7 +19,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.SegmentIntersectionCliqueWanted
@@ -79,7 +79,15 @@ def IndependentSetSegmentIntersectionFeasible (i : SegmentIntersectionCliqueInst
   ∃ S : Finset (Fin i.1.length), i.2 ≤ S.card ∧ (Graph i).IsIndepSet (S : Set (Fin i.1.length))
 
 open Classical in
-/-- INDEPENDENT SET in segment intersection graphs as a decision problem over bitstrings. -/
+/-- INDEPENDENT SET in segment intersection graphs as a decision problem over bitstrings. If
+decoding succeeds, the result is a `SegmentIntersectionCliqueInstance`: a list of segments, each
+a pair of endpoints in `ℤ²` whose coordinates are pairs `(p, q)` of naturals read as `p - q`,
+and the bound `K`. The raw instance may list a segment with equal endpoints, the same segment
+twice (also with its endpoints swapped or written with other pairs) and any `K`;
+`SegmentIntersectionClique.WellFormed` asks for distinct endpoints, segments pairwise distinct
+as point sets, and `0 < K ≤` the number of segments. Decoding failure is rejected; a decoded
+instance is accepted exactly when it is well formed and its intersection graph has an
+independent set of size at least `K`. -/
 noncomputable def independentSetSegmentIntersectionDec :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode

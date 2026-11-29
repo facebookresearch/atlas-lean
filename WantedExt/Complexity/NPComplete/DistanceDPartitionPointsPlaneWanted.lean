@@ -21,7 +21,7 @@ private communication).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.GeometricTravelingSalesmanWanted
@@ -65,7 +65,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the points of `P` (each a pair of integer coordinates in positive/negative-part
-form), the distance `d` and the number of sets `K`. -/
+form), the distance `d` and the number of sets `K`. The raw type is any such triple: each
+coordinate is a pair `(p, q)` of naturals read as the integer `p - q` (`point`), so different
+pairs can name the same point, the list may name a point more than once, and `d` and `K` may be
+`0`; `WellFormed` asks for distinct points (as `point` decodes them), `0 < d` and `0 < K`. -/
 abbrev DistanceDPartitionPointsPlaneInstance := List ((ℕ × ℕ) × (ℕ × ℕ)) × ℕ × ℕ
 
 /-- Well-formedness of an instance: the points are distinct, and `d` and `K` are positive. -/

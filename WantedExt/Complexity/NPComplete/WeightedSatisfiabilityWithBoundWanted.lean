@@ -20,7 +20,7 @@ Theory of Computing (1971), 151-158, doi:10.1145/800157.805047 (SATISFIABILITY i
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -63,9 +63,13 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of variables `u₀, …, u_{n-1}`, the postfix token list of `F`
-(as in `SatisfiabilityOfBooleanExpressionsWanted`), the bound `B`, the weights `w(u₀), …,
-w(u_{n-1})`, and the bound `K`. -/
+/-- An instance: a number `n`, a raw token list (a list of natural pairs, read as the postfix
+encoding of a Boolean expression `F` over `u₀, …, u_{n-1}` as in
+`SatisfiabilityOfBooleanExpressionsWanted`), a bound `B`, a list of natural numbers meant as
+the weights `w(u₀), …, w(u_{n-1})`, and a bound `K`. A token list may be empty or fail to
+parse; which expression it represents is defined only when parsing succeeds. The type does not
+tie the weight list to `n`: with `n = 1` an empty weight list still decodes. That the tokens
+parse and that the weight list has length `n` are part of `WellFormed`. -/
 abbrev WeightedSatisfiabilityWithBoundInstance := ℕ × List (ℕ × ℕ) × ℕ × List ℕ × ℕ
 
 /-- Well-formedness of an instance: the token list spells an expression, every variable token
