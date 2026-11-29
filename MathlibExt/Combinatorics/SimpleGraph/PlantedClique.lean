@@ -104,8 +104,10 @@ public section
 $S \subseteq \mathrm{Fin}(n)$, draw a graph from $G(n,1/2)$ and add every edge between distinct
 vertices of $S$. All other unordered pairs retain their independent fair-coin edges. The real
 signed adjacency matrix $M$ (`signedAdjMatrix`) has zero diagonal and entries $+1$ on edges and
-$-1$ on nonedges elsewhere. The symmetric noise matrix $W$ (`plantedCliqueNoiseMatrix`) masks
-$S \times S$ to zero and keeps the other entries of $M$. Whenever $S$ is a clique,
+$-1$ on nonedges elsewhere (`signedAdjMatrix_apply`). The noise matrix $W$
+(`plantedCliqueNoiseMatrix`) masks $S \times S$ to zero and keeps the other entries of $M$
+(`plantedCliqueNoiseMatrix_apply`); it is symmetric (`plantedCliqueNoiseMatrix_isSymm`).
+Whenever $S$ is a clique,
 $M = vv^\top - \operatorname{diag}(v) + W$ and
 $\|M - vv^\top\|_{\mathrm{op}} \le \|W\|_{\mathrm{op}} + 1$ for its indicator $v$, in the
 Euclidean operator norm.
