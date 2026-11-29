@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.Group.PUnit
+import Mathlib.Algebra.Group.ULift
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.ZMod.Basic
 import Mathlib.SetTheory.Cardinal.Finite
@@ -81,6 +82,10 @@ example (φ : MulAut PUnit) : Nat.card (Quotient (twistedConjugacySetoid φ)) = 
     Function.Surjective.subsingleton (Quotient.mk_surjective :
       Function.Surjective (Quotient.mk (twistedConjugacySetoid φ)))
   exact Nat.card_unique
+
+-- The statement and quotient API also apply to groups above the lowest universe.
+example : ¬ HasRInfinity (ULift.{1} PUnit) :=
+  not_hasRInfinity_iff.2 ⟨MulEquiv.refl _, inferInstance⟩
 
 private abbrev S3 := Equiv.Perm (Fin 3)
 private def g : S3 := Equiv.swap 0 1 * Equiv.swap 1 2

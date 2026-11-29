@@ -15,8 +15,8 @@ public import MathlibExt.GroupTheory.TrivialCentreTwistedClassKourovka18Problem1
 # Twisted conjugacy relation
 
 We use the convention $x \sim_\varphi y$ if $\varphi(w)xw^{-1}=y$ for some $w$.
-For carriers in `Type`, we construct the relation from the existing Kourovka 18.15
-identity-class definition, which puts the automorphism on the other side.
+We construct the relation from the existing Kourovka 18.15 identity-class definition,
+which puts the automorphism on the other side.
 
 ## References
 
@@ -32,7 +32,9 @@ namespace MathlibExt.GroupTheory.TwistedConjugacy
 
 open TrivialCentreTwistedClassKourovka18Problem15Wanted (twistedUnitClass)
 
-variable {G : Type} [Group G]
+universe u
+
+variable {G : Type u} [Group G]
 
 private theorem mem_twistedUnitClass_iff (φ : MulAut G) (x y : G) :
     y⁻¹ * x ∈ twistedUnitClass (φ.trans (MulAut.conj x⁻¹)) ↔
@@ -48,7 +50,7 @@ private theorem mem_twistedUnitClass_iff (φ : MulAut G) (x y : G) :
   · rintro ⟨w, hw⟩
     exact ⟨w⁻¹, by simpa only [inv_inv] using hw⟩
 
-/-- **Twisted conjugacy setoid.** For an automorphism $\varphi$ of a group $G$ in `Type`,
+/-- **Twisted conjugacy setoid.** For an automorphism $\varphi$ of a group $G$,
 $x$ and $y$ are equivalent if $\varphi(w)xw^{-1}=y$ for some $w\in G$.
 In terms of the Kourovka identity-class convention, this says that $y^{-1}x$ lies in
 $[1]_{\operatorname{conj}_{x^{-1}}\circ\varphi}$.
