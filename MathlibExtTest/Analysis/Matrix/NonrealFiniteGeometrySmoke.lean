@@ -22,6 +22,9 @@ support one half of itself. A second nonreal Hermitian matrix has a concrete neg
 unit-vector witness. Scalar singular-value laws are applied to a nonreal rectangular
 map between distinct Euclidean spaces. Zero padding uses exactly the row-sum seminorm
 specified by its API, and the empty matrix retains the total zero convention.
+The non-Hermitian matrix [0,1;0,0] tests the zero fallback of both spectral constructions.
+The same negative witness is tested on the actual Euclidean unit sphere, with coordinate
+preservation in both directions and the empty-index boundary.
 -/
 
 noncomputable section
@@ -154,5 +157,74 @@ example :
   Matrix.linfty_opNorm_zeroExtend (show 2 ≤ 3 by norm_num) A
 
 end RowSeminorm
+
+
+private def N : Matrix (Fin 2) (Fin 2) ℂ :=
+  fun i j => if i = 0 ∧ j = 1 then 1 else 0
+
+private theorem nonzero_N : N ≠ 0 := by
+  intro h
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 1) h
+  norm_num [N] at h01
+
+private theorem not_hermitian_N : ¬ N.IsHermitian := by
+  intro h
+  change Nᴴ = N at h
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 1) h
+  norm_num [N, Matrix.conjTranspose_apply] at h01
+
+example : N ≠ 0 ∧ ¬ N.IsHermitian ∧
+    Matrix.spectralPseudoInverse N = 0 ∧ Matrix.spectralSupport N = 0 := by
+  refine ⟨nonzero_N, not_hermitian_N, ?_, ?_⟩
+  · change cfc (fun x : ℝ => x⁻¹) N = 0
+    exact cfc_apply_of_not_predicate (R := ℝ) N not_hermitian_N
+  · change cfc (fun x : ℝ => if x = 0 then 0 else 1) N = 0
+    exact cfc_apply_of_not_predicate (R := ℝ) N not_hermitian_N
+
+
+private def negativeSphere : Metric.sphere (0 : EuclideanSpace ℂ (Fin 2)) 1 :=
+  Complex.UnitVector.equivUnitEuclideanSphere (Fin 2) negativeUnit
+
+private theorem negativeSphere_coord (i : Fin 2) :
+    negativeSphere.val i = negativeUnit.coord i :=
+  Complex.UnitVector.equivUnitEuclideanSphere_apply_coord negativeUnit i
+
+private theorem negativeSphere_coordinates :
+    WithLp.ofLp negativeSphere.val = negativeUnit.coord := by
+  funext i
+  exact negativeSphere_coord i
+
+example :
+    negativeSphere.val = (!₂[3 * Complex.I / 5, -4 / 5] :
+      EuclideanSpace ℂ (Fin 2)) ∧
+      ((Complex.UnitVector.equivUnitEuclideanSphere (Fin 2)).symm
+        negativeSphere).coord = negativeUnit.coord := by
+  constructor
+  · ext i
+    rw [negativeSphere_coord]
+    fin_cases i <;> simp [negativeUnit]
+  · funext i
+    rw [Complex.UnitVector.equivUnitEuclideanSphere_symm_apply_coord]
+    exact negativeSphere_coord i
+
+example : ‖negativeSphere.val‖ = 1 ∧
+    star (WithLp.ofLp negativeSphere.val) ⬝ᵥ
+        (B *ᵥ WithLp.ofLp negativeSphere.val) = (-24 / 25 : ℂ) ∧
+      ¬ B.PosSemidef := by
+  refine ⟨mem_sphere_zero_iff_norm.mp negativeSphere.property, ?_, ?_⟩
+  · rw [negativeSphere_coordinates]
+    exact negative_value
+  · apply (Matrix.not_posSemidef_iff_exists_unitEuclideanSphere_neg hermitian_B).2
+    refine ⟨negativeSphere, ?_⟩
+    rw [negativeSphere_coordinates, negative_value, Complex.neg_iff]
+    norm_num
+
+example : IsEmpty (Complex.UnitVector (Fin 0)) := by
+  refine ⟨fun u => ?_⟩
+  let x := Complex.UnitVector.equivUnitEuclideanSphere (Fin 0) u
+  have hnorm : ‖x.val‖ = 1 := mem_sphere_zero_iff_norm.mp x.property
+  have hzero : x.val = 0 := Subsingleton.elim _ _
+  have hzero_norm : ‖x.val‖ = 0 := norm_eq_zero.mpr hzero
+  exact zero_ne_one (hzero_norm.symm.trans hnorm)
 
 end NonrealFiniteGeometry
