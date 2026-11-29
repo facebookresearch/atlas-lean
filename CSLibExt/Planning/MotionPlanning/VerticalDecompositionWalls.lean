@@ -14,7 +14,7 @@ public import CSLibExt.Planning.MotionPlanning.VerticalCells
 @[expose] public section
 
 /-!
-# Vertical decomposition, stage A1a: boundary and vertex walls
+# Vertical decomposition: boundary and vertex walls
 
 For a bounded polygonal workspace `W` (PolygonalWorkspace) in general position
 (pairwise distinct vertex x-coordinates), the walls of LaValle's vertical
@@ -23,8 +23,11 @@ and downward free extensions of the input vertices, stopping at the first
 outer/hole boundary point. This module defines them index-free (`IsUpExt`,
 `IsDownExt`), constructs them (`upExt`, `downExt` via `sSup`/`sInf`), and lists
 them (`wallList`, at most two per vertex). Traps, the exact cover of F and the
-total cell count are later stages; this module proves only the wall-list bound
-`length_wallList_le` (at most 2n).
+total cell count are later work. The counting content proved here is the
+wall-list bound `length_wallList_le` (at most 2n); the module also proves
+existence and uniqueness of the extensions, endpoint and boundary facts,
+disjointness of distinct walls, and, in general position, that the wall list
+has no duplicates.
 -/
 
 namespace Cslib.Planning.MotionPlanning.VerticalDecomposition
