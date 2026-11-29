@@ -69,7 +69,8 @@ theorem intervalQuotientNatTrans_id (F : ι ⥤ C) :
   apply (cancel_epi (cokernel.π (F.map S.hom))).1
   change cokernel.π (F.map S.hom) ≫
       cokernel.map (F.map S.hom) (F.map S.hom)
-        (𝟙 (F.obj (S.obj' 0))) (𝟙 (F.obj (S.obj' 1))) (by simp) =
+        (𝟙 (F.obj (S.obj' 0))) (𝟙 (F.obj (S.obj' 1)))
+        ((Category.comp_id (F.map S.hom)).trans (Category.id_comp (F.map S.hom)).symm) =
     cokernel.π (F.map S.hom) ≫ 𝟙 (cokernel (F.map S.hom))
   simp only [cokernel.map, cokernel.π_desc, Category.id_comp, Category.comp_id]
 
