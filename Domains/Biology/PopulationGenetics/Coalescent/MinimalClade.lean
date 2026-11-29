@@ -40,11 +40,11 @@ its external branch, where `C_I(η)` is the block of `I` in `η`. The **minimal 
 `C_I(Π_{E_n})`, its block right after the first merger in which it takes part, and its size
 `X_n = |C_I(Π_{E_n})|`, for `I` uniform and independent of the coalescent, is the **minimal
 clade size**. This file reads `X_n` off the jump chain: `minimalCladeSize I ω` is the size of the
-block of `I` in the first state of the jump chain in which `I` is not alone (`minimalClade`), on
-the probability space `individualMeasure Λ n`. For almost every `ω` the jump chain moves only by
-mergers and stays put once no merger can happen, and then `minimalCladeSize I ω` is
-`|C_I(Π_{E_n})|`; this identification is not proved here, and the theorems below are about
-`minimalCladeSize`.
+block of `I` in the first state of the jump chain in which `I` is not alone, among its first `n`
+states (`1` if there is none) (`minimalClade`), on the probability space `individualMeasure Λ n`.
+For almost every `ω` the jump chain moves only by mergers and stays put once no merger can
+happen, and then `minimalCladeSize I ω` is `|C_I(Π_{E_n})|`; this identification is not proved
+here, and the theorems below are about `minimalCladeSize`.
 
 **Theorem** (Freund and Siri-Jégousse 2014, Theorem 1; Theorem 2.2 of the preprint
 arXiv:1301.2908v2). In the Bolthausen–Sznitman `n`-coalescent, `n ≥ 2`, `X_n - 1` has the law of
