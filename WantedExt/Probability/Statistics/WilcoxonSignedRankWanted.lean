@@ -17,8 +17,8 @@ coins independent of the absolute values, so `W⁺` has the law of `∑_{j = 1}^
 independent fair Bernoulli `B_j`: `P(W⁺ = t) = c_n(t) / 2ⁿ`, where `c_n(t)` is the number of subsets
 of `{1, …, n}` with sum `t` (partitions of `t` into distinct parts at most `n`). The law does not
 depend on the distribution of the differences, has mean `n(n + 1)/4` and variance
-`n(n + 1)(2n + 1)/24`, and is symmetric about its mean. For `15` pairs,
-`P(W⁺ ≤ 24) = 676 / 32768`, in Wilcoxon's tabulated range `[0.019, 0.054]`.
+`n(n + 1)(2n + 1)/24`, and is symmetric about its mean. For `15` pairs, it gives
+`P(W⁺ ≤ 24) = 676 / 32768`.
 
 The continuous symmetric null generalizes Wilcoxon's normal null; ties and the unpaired test are
 not treated.
