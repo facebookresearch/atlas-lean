@@ -8,4 +8,6 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Height metaconcept for tree balance](height-metaconcept-for-tree-balance/README.md)
 - [Ordered leaf attachment encoding of trees](ordered-leaf-attachment-encoding-of-trees/README.md)
 - [Sackin and colless building blocks](sackin-and-colless-building-blocks/README.md)
+- [Tree balance indices](tree-balance-indices/README.md)
 - [Tree balance metaconcepts](tree-balance-metaconcepts/README.md)
+- [Fossilized birth death process](fossilized-birth-death-process/README.md)

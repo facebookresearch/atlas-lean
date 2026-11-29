@@ -1,0 +1,26 @@
+# SIR, SEIR and SIS models
+
+The classical deterministic SIR, SEIR and SIS compartmental models and their multigroup, heterogeneous and seasonally forced variants: existence and positivity of solutions, threshold theorems and final-size relations, critical vaccination coverage, and global stability of the disease-free and endemic equilibria through Lyapunov functions.
+
+- [Kermack–McKendrick SIR model](kermack-mckendrick-sir-model/README.md)
+- [Global behaviour of the SIR model](global-behaviour-of-the-sir-model/README.md)
+- [SEIR epidemic model](seir-epidemic-model/README.md)
+- [Global stability of the SEIR model](global-stability-of-the-seir-model/README.md)
+- [SIS epidemic model](sis-epidemic-model/README.md)
+- [SIS model with leaky vaccination](sis-model-with-leaky-vaccination/README.md)
+- [Global stability with nonlinear incidence](global-stability-with-nonlinear-incidence/README.md)
+- [Global stability of multigroup SIR epidemics](global-stability-of-multigroup-sir-epidemics/README.md)
+- [Multigroup SIS epidemic threshold](multigroup-sis-epidemic-threshold/README.md)
+- [Separable heterogeneity in Kermack–McKendrick models](separable-heterogeneity-in-kermack-mckendrick-models/README.md)
+- [Seasonally forced SIRS model](seasonally-forced-sirs-model/README.md)
+- [Endemic stability via second additive compounds](endemic-stability-via-second-additive-compounds/README.md)
+- [Geometric approach to global stability](geometric-approach-to-global-stability/README.md)
+- [SAIR model with asymptomatic transmission](sair-model-with-asymptomatic-transmission/README.md)
+- [SAIRP model with a protected class](sairp-model-with-protected-class/README.md)
+- [SEIR model with asymptomatic and hospitalized classes](seir-model-with-asymptomatic-and-hospitalized-classes/README.md)
+- [SEIR model with psychological incidence](seir-model-with-psychological-incidence/README.md)
+- [Delayed SEIR model with health-care-capacity-dependent rates](delayed-seir-with-health-care-capacity/README.md)
+- [Fractional-order epidemic models](fractional-order-epidemic-models/README.md)
+- [Time-since-infection distributed recovery models](time-since-infection-distributed-recovery-models/README.md)
+- [Waning and boosting of immune status](waning-and-boosting-of-immune-status/README.md)
+- [Vertical transmission and leaky vaccination](vertical-transmission-and-leaky-vaccination/README.md)

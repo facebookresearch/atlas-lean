@@ -5,3 +5,4 @@ Models that score, predict or select biological sequences for experiments and va
 - [Factorizable sequence library design](factorizable-sequence-library-design/README.md)
 - [Heteroscedastic models for binding affinity prediction](heteroscedastic-models-for-binding-affinity-prediction/README.md)
 - [Peptide vaccine population coverage](peptide-vaccine-population-coverage/README.md)
+- [Dead-end elimination for protein design](dead-end-elimination-for-protein-design/README.md)
