@@ -96,6 +96,23 @@ example :=
   quadraticPrimeDecomposition_ramified finrank_K4 adjoin_K4 root_K4 Nat.prime_two
     (by rw [MetaMathlibExt.kroneckerSym_two]; decide)
 
+/-- `𝒪 = integralClosure ℤ K4` is a Dedekind domain, as `𝓞 K4` is. -/
+local instance : IsDedekindDomain (integralClosure ℤ K4) :=
+  inferInstanceAs (IsDedekindDomain (𝓞 K4))
+
+/-- `5` splits in `ℚ(i)`: `5𝒪 = 𝔭𝔮` with `𝔭 ≠ 𝔮`, both of norm `5`, and `𝔮` the conjugate of
+`𝔭` under the nontrivial automorphism. -/
+example : ∃ P Q : Ideal (integralClosure ℤ K4), P ≠ Q ∧
+    Ideal.span {((5 : ℕ) : integralClosure ℤ K4)} = P * Q ∧
+    Ideal.absNorm P = 5 ∧ Ideal.absNorm Q = 5 ∧
+    ∀ σ : K4 ≃ₐ[ℚ] K4, σ ≠ 1 → Q = P.map (galRestrict ℤ ℚ K4 (integralClosure ℤ K4) σ) := by
+  have h5 : MetaMathlibExt.kroneckerSym ((0 : ℤ) ^ 2 - 4 * 1) 5 = 1 := by
+    rw [MetaMathlibExt.kroneckerSym_prime _ _ Nat.prime_five]
+    decide
+  obtain ⟨P, Q, hPQ, -, -, hspan, hP, hQ, hσ⟩ :=
+    quadraticPrimeDecomposition_split finrank_K4 adjoin_K4 root_K4 Nat.prime_five h5
+  exact ⟨P, Q, hPQ, hspan, hP, hQ, hσ⟩
+
 end Gaussian
 
 end NumberField.QuadraticPrimeDecompositionTest
