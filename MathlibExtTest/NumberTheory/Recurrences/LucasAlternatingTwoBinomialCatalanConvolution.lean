@@ -16,13 +16,17 @@ import MathlibExt.NumberTheory.Recurrences.LucasAlternatingTwoBinomialCatalanCon
 
 open Finset MetaMathlibExt
 
--- Check Dixon's identity directly with unequal parameters. The terms at `j = ±2` vanish.
+-- Compute both sides independently. At (2, 1, 1) the outer terms vanish. A negative first
+-- parameter gives an empty sum; a negative second or third parameter makes every term zero.
 example :
-    (∑ j ∈ Icc (-2 : ℤ) 2, (-1 : ℚ) ^ j * invFact (2 + j) * invFact (2 - j) *
-      invFact (1 + j) * invFact (1 - j) * invFact (1 + j) * invFact (1 - j)) = 1 / 6 ∧
-      extFact 4 * invFact 3 * invFact 3 * invFact 2 * invFact 2 * invFact 1 * invFact 1 =
-        1 / 6 := by
-  constructor <;> decide +kernel
+    let evaluatesTo (a b c : ℤ) (v : ℚ) : Prop :=
+      (∑ j ∈ Icc (-a) a, (-1 : ℚ) ^ j * invFact (a + j) * invFact (a - j) *
+        invFact (b + j) * invFact (b - j) * invFact (c + j) * invFact (c - j)) = v ∧
+        extFact (a + b + c) * invFact (a + b) * invFact (a + c) * invFact (b + c) *
+          invFact a * invFact b * invFact c = v
+    evaluatesTo 2 1 1 (1 / 6) ∧ evaluatesTo (-1) 2 2 0 ∧
+      evaluatesTo 2 (-1) 2 0 ∧ evaluatesTo 2 2 (-1) 0 := by
+  decide +kernel
 
 -- Compute the sum and the closed form independently, with odd `n` and Pell parameters.
 example :
