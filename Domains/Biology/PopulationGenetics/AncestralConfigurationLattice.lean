@@ -8,10 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
+public import Domains.Biology.PopulationGenetics.Coalescent.MatchingCoalescentHistory
 public import MathlibExt.Combinatorics.Poset.LinearExtensionHassePath
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Order.Interval.Finset.Basic
 
 /-!
@@ -35,11 +33,13 @@ the preprint).
   `PlaneTree.InternalNode`. The gene tree has the same labeled topology as the species tree, so its
   nodes carry the same addresses, and a gene lineage is named by the address of its immediate
   descendant node. The leaf labels play no further role.
-* A realization of `G` in `S` (`Realization`) is a coalescent history in the sense of Degnan and
-  Salter: each internal node `u` of `G` is placed on a branch of `S`, named by the species node at
-  its lower end (`[]` names the root branch, above the root), so that the branch lies at or above
-  the species node with the same leaves as `u` (the species node `u` itself), and the descendants
-  of `u` are placed at or below the branch of `u`.
+* A realization of `G` in `S` is a matching coalescent history in the sense of Degnan and Salter,
+  `MatchingCoalescentHistory t.shape` (the same notion as in
+  `Domains.Biology.PopulationGenetics.Coalescent.LodgepoleHistories`): each internal node `u` of
+  `G` is placed on a branch of `S`, read through `MatchingCoalescentHistory.branch` as the address
+  of the species node at its lower end (`[]` names the root branch, above the root), so that the
+  branch lies at or above the species node with the same leaves as `u` (the species node `u`
+  itself), and the descendants of `u` are placed at or below the branch of `u`.
 * The root configuration of a realization (`rootConfig`) is the set of lineages `x` (other than
   the gene root) formed below the root of `S`, because `x` is a leaf or is placed on a branch
   other than the root branch, whose parent is placed on the root branch. `rootConfigs t` is the set
@@ -88,61 +88,39 @@ list.
 namespace Domains.Biology.PopulationGenetics.AncestralConfiguration
 
 open MathlibExt.Biology.Phylogenetics.TreeCount MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree
+open MathlibExt.Biology.PopulationGenetics.CoalescentHistories
 open List
 
 variable {α : Type*}
 
 /-! ### Realizations and root ancestral configurations -/
 
-/-- **Realizations of a gene tree in a species tree with the same labeled topology.** Let $t$ be
-a planar rooted binary tree, the common labeled topology of a species tree $S$ and of a gene tree
-$G$ with one gene copy per species, so that the nodes of $G$ and of $S$ carry the same addresses.
-A realization of $G$ in $S$ (a coalescent history) places each internal node $u$ of $G$ on a
-branch of $S$, named by the species node at its lower end (the root branch, above the root of
-$S$, is named by the empty address), such that
-
-* the branch of $u$ is the branch directly above the species node $u$, whose leaves are the
-  leaves of $u$, or a branch further up toward the root (its name is a prefix of the address of
-  $u$);
-* if $v$ is a descendant of $u$ in $G$, then the branch of $v$ is the branch of $u$ or a branch
-  below it (the name of the branch of $u$ is a prefix of that of $v$). -/
-structure Realization (t : PlaneTree α) where
-  /-- The branch of the species tree on which each internal node of the gene tree is placed,
-  named by the address of the species node at its lower end; `[]` names the root branch. -/
-  branch : internalNodes t → List Bool
-  /-- A gene node is placed at or above the species node with the same leaves. -/
-  branch_prefix : ∀ u, branch u <+: u.1
-  /-- A descendant of a gene node is placed at or below the branch of that node. -/
-  branch_mono : ∀ u v : internalNodes t, u.1 <+: v.1 → branch u <+: branch v
-
-namespace Realization
-
 variable {t : PlaneTree α}
 
-/-- **Lineages formed below the root of the species tree.** Let $R$ be a realization of a gene
-tree in a species tree with the same labeled topology. The lineage of the gene tree above its node
-$x$ is formed strictly below the root of the species tree when $x$ is a leaf, or $x$ is an internal
-node placed on a branch other than the root branch. This reading assumes that the root of the
-topology is internal; for a single leaf, whose root is that leaf and has nothing below it, the
-condition holds formally for the root address. -/
-def FormedBelowRoot (R : Realization t) (x : List Bool) : Prop :=
+/-- **Lineages formed below the root of the species tree.** Let $t$ be a planar rooted binary
+tree, the common labeled topology of a species tree $S$ and of a gene tree $G$ with one gene copy
+per species, and let $R$ be a realization of $G$ in $S$, that is, a matching coalescent history of
+the shape of $t$ (`MatchingCoalescentHistory`). The lineage of the gene tree above its node $x$ is
+formed strictly below the root of the species tree when $x$ is a leaf, or $x$ is an internal node
+placed on a branch other than the root branch (`MatchingCoalescentHistory.branch`). This reading
+assumes that the root of the topology is internal; for a single leaf, whose root is that leaf and
+has nothing below it, the condition holds formally for the root address. -/
+def FormedBelowRoot (R : MatchingCoalescentHistory t.shape) (x : List Bool) : Prop :=
   x ∈ leafNodes t ∨ ∃ h : x ∈ internalNodes t, R.branch ⟨x, h⟩ ≠ []
 
-theorem branch_nil (R : Realization t) (h : [] ∈ internalNodes t) : R.branch ⟨[], h⟩ = [] :=
-  prefix_nil.1 (R.branch_prefix ⟨[], h⟩)
+instance (R : MatchingCoalescentHistory t.shape) : DecidablePred (FormedBelowRoot R) := fun x =>
+  inferInstanceAs (Decidable (x ∈ leafNodes t ∨ ∃ h : x ∈ internalNodes t, R.branch ⟨x, h⟩ ≠ []))
 
-end Realization
-
-open Classical in
 /-- **The root ancestral configuration of a realization.** Let $R$ be a realization of a gene
-tree $G$ in a species tree $S$ with the same labeled topology $t$. Its root ancestral
+tree $G$ in a species tree $S$ with the same labeled topology $t$, a matching coalescent history
+of the shape of $t$ (`MatchingCoalescentHistory`). Its root ancestral
 configuration is the set of gene lineages present just below the root of $S$, each named by the
 address of its immediate descendant node of $G$: the nodes $x$ of $G$ other than its root whose
-lineage is formed below the root of $S$ (`Realization.FormedBelowRoot`) while the parent of $x$
+lineage is formed below the root of $S$ (`FormedBelowRoot`) while the parent of $x$
 is not, that is, is placed on the root branch. For a single leaf, which has no node other than its
 root, it is empty. -/
-noncomputable def rootConfig {t : PlaneTree α} (R : Realization t) : Finset (List Bool) :=
-  (nodes t).filter fun x => x ≠ [] ∧ R.FormedBelowRoot x ∧ ¬ R.FormedBelowRoot x.dropLast
+def rootConfig (R : MatchingCoalescentHistory t.shape) : Finset (List Bool) :=
+  (nodes t).filter fun x => x ≠ [] ∧ FormedBelowRoot R x ∧ ¬ FormedBelowRoot R x.dropLast
 
 /-- **Root ancestral configurations of a matching pair.** Let $t$ be a planar rooted binary tree,
 the common labeled topology of a species tree $S$ and a gene tree $G$. This is the set of root
@@ -150,7 +128,7 @@ configurations of all realizations of $G$ in $S$. When the root of $t$ is intern
 leaves), it is the set $C(S)$ of root ancestral configurations of $(G, S)$. For a single leaf it is
 $\{\emptyset\}$, one empty configuration, whereas Disanto and Rosenberg count no configuration at
 a leaf (Section 2.3.1). -/
-noncomputable def rootConfigs (t : PlaneTree α) : Set (Finset (List Bool)) :=
+def rootConfigs (t : PlaneTree α) : Set (Finset (List Bool)) :=
   Set.range (rootConfig (t := t))
 
 /-- **One coalescence of lineages.** Let $t$ be the common labeled topology of a gene tree $G$
@@ -169,8 +147,6 @@ instance {t : PlaneTree α} {a b : Finset (List Bool)} : Decidable (CoalescenceS
 /-! ### Root configurations and lower sets of non-root internal nodes -/
 
 section LowerSets
-
-variable {t : PlaneTree α}
 
 /-- **Addresses of a set of non-root internal nodes.** Let $t$ be a planar rooted binary tree and
 $D$ a set of non-root internal nodes of $t$ closed under taking descendants. This is the set of
@@ -225,6 +201,16 @@ theorem mem_lowerSetOf {c : Finset (List Bool)} {u : NonRootNode t} :
     u ∈ lowerSetOf c ↔ ∃ x ∈ c, x <+: u.1.1 :=
   Iff.rfl
 
+theorem mem_addrSet_lowerSetOf {c : Finset (List Bool)} {x : List Bool} :
+    x ∈ addrSet (lowerSetOf (t := t) c) ↔ x ∈ internalNodes t ∧ x ≠ [] ∧ ∃ y ∈ c, y <+: x :=
+  ⟨fun ⟨u, hu, hux⟩ => hux ▸ ⟨u.1.2, u.2, hu⟩, fun ⟨hx, hx0, hy⟩ => ⟨⟨⟨x, hx⟩, hx0⟩, hy, rfl⟩⟩
+
+theorem mem_addrSet_sup {D E : LowerSet (NonRootNode t)} {x : List Bool} :
+    x ∈ addrSet (D ⊔ E) ↔ x ∈ addrSet D ∨ x ∈ addrSet E :=
+  ⟨fun ⟨u, hu, hux⟩ => (LowerSet.mem_sup_iff.1 hu).imp (⟨u, ·, hux⟩) (⟨u, ·, hux⟩),
+    fun h => h.elim (fun ⟨u, hu, hux⟩ => ⟨u, LowerSet.mem_sup_iff.2 (Or.inl hu), hux⟩)
+      fun ⟨u, hu, hux⟩ => ⟨u, LowerSet.mem_sup_iff.2 (Or.inr hu), hux⟩⟩
+
 theorem lowerSetOf_cutOf (D : LowerSet (NonRootNode t)) : lowerSetOf (cutOf D) = D := by
   ext u
   rw [SetLike.mem_coe, SetLike.mem_coe, mem_lowerSetOf]
@@ -264,20 +250,20 @@ open Classical in
 topology of a gene tree and a species tree, and $D$ a set of non-root internal nodes closed under
 taking descendants. In this realization each node of $D$ is placed on the branch directly above
 the species node with the same leaves, and every other internal node on the root branch. -/
-noncomputable def realizationOf (D : LowerSet (NonRootNode t)) : Realization t where
-  branch u := if u.1 ∈ addrSet D then u.1 else []
-  branch_prefix u := by split_ifs <;> simp
-  branch_mono u v huv := by
-    by_cases hu : u.1 ∈ addrSet D
-    · have hv : v.1 ∈ addrSet D := mem_addrSet_of_prefix hu v.2 huv
-      simp only [hu, hv, ite_true]
-      exact huv
-    · simp only [hu, ite_false]
-      exact nil_prefix
+noncomputable def realizationOf (D : LowerSet (NonRootNode t)) :
+    MatchingCoalescentHistory t.shape :=
+  MatchingCoalescentHistory.ofPrefix (fun u => if u.1 ∈ addrSet D then u.1 else [])
+    (fun u => by split_ifs <;> simp) fun u v huv => by
+      by_cases hu : u.1 ∈ addrSet D
+      · have hv : v.1 ∈ addrSet D := mem_addrSet_of_prefix hu v.2 huv
+        simp only [hu, hv, ite_true]
+        exact huv
+      · simp only [hu, ite_false]
+        exact nil_prefix
 
 theorem formedBelowRoot_realizationOf {D : LowerSet (NonRootNode t)} {x : List Bool} :
-    (realizationOf D).FormedBelowRoot x ↔ x ∈ leafNodes t ∨ x ∈ addrSet D := by
-  unfold Realization.FormedBelowRoot
+    FormedBelowRoot (realizationOf D) x ↔ x ∈ leafNodes t ∨ x ∈ addrSet D := by
+  unfold FormedBelowRoot
   constructor
   · rintro (hl | ⟨hx, hb⟩)
     · exact Or.inl hl
@@ -304,15 +290,15 @@ theorem rootConfig_realizationOf (D : LowerSet (NonRootNode t)) :
 tree in a species tree with the same labeled topology $t$. This is the set of non-root internal
 nodes of the gene tree that $R$ places on branches other than the root branch; it is closed under
 taking descendants. -/
-def lowerSetOfRealization (R : Realization t) : LowerSet (NonRootNode t) :=
+def lowerSetOfRealization (R : MatchingCoalescentHistory t.shape) : LowerSet (NonRootNode t) :=
   ⟨{u | R.branch ⟨u.1.1, u.1.2⟩ ≠ []}, fun u v hvu hu hv => hu (by
     have := R.branch_mono ⟨u.1.1, u.1.2⟩ ⟨v.1.1, v.1.2⟩ (NonRootNode.le_iff.1 hvu)
     rw [show R.branch ⟨v.1.1, v.1.2⟩ = [] from hv] at this
     exact prefix_nil.1 this)⟩
 
-theorem formedBelowRoot_iff (R : Realization t) {x : List Bool} :
-    R.FormedBelowRoot x ↔ x ∈ leafNodes t ∨ x ∈ addrSet (lowerSetOfRealization R) := by
-  unfold Realization.FormedBelowRoot
+theorem formedBelowRoot_iff (R : MatchingCoalescentHistory t.shape) {x : List Bool} :
+    FormedBelowRoot R x ↔ x ∈ leafNodes t ∨ x ∈ addrSet (lowerSetOfRealization R) := by
+  unfold FormedBelowRoot
   constructor
   · rintro (hl | ⟨hx, hb⟩)
     · exact Or.inl hl
@@ -324,7 +310,7 @@ theorem formedBelowRoot_iff (R : Realization t) {x : List Bool} :
     · exact Or.inl hl
     · exact Or.inr ⟨u.1.2, hu⟩
 
-theorem rootConfig_eq_cutOf (R : Realization t) :
+theorem rootConfig_eq_cutOf (R : MatchingCoalescentHistory t.shape) :
     rootConfig R = cutOf (lowerSetOfRealization R) := by
   ext x
   simp only [rootConfig, Finset.mem_filter, mem_cutOf, formedBelowRoot_iff, not_or]
@@ -446,13 +432,7 @@ no) lineages, that is, by a finite sequence of `CoalescenceStep`s
 ancestral configurations; for a single leaf it has one element, the empty configuration. -/
 def RootConfig (t : PlaneTree α) : Type := {c : Finset (List Bool) // c ∈ rootConfigs t}
 
-instance {t : PlaneTree α} : Finite (LowerSet (NonRootNode t)) :=
-  Finite.of_injective (fun D : LowerSet (NonRootNode t) => (D : Set (NonRootNode t)))
-    SetLike.coe_injective
-
 namespace RootConfig
-
-variable {t : PlaneTree α}
 
 theorem ext {a b : RootConfig t} (h : a.1 = b.1) : a = b :=
   Subtype.ext h
@@ -469,7 +449,6 @@ theorem reflTransGen_iff (a b : RootConfig t) :
       lowerSetOf (t := t) a.1 ≤ lowerSetOf b.1 := by
   refine ⟨lowerSetOf_le_of_reflTransGen, fun h => ?_⟩
   classical
-  let : Fintype (LowerSet (NonRootNode t)) := Fintype.ofFinite _
   let := Fintype.toLocallyFiniteOrder (α := LowerSet (NonRootNode t))
   rw [← a.cutOf_lowerSetOf, ← b.cutOf_lowerSetOf]
   exact (le_iff_reflTransGen_covBy.1 h).lift cutOf fun _ _ h => coalescenceStep_cutOf_of_covBy h
@@ -520,6 +499,12 @@ noncomputable instance instLattice : Lattice (RootConfig t) :=
 from the lower sets of non-root internal nodes (`RootConfig.orderIso`). -/
 noncomputable instance instBoundedOrder : BoundedOrder (RootConfig t) :=
   (orderIso t).symm.toGaloisInsertion.liftBoundedOrder
+
+/-- The join of two root configurations is the cut of the union of their lower sets of non-root
+internal nodes: coalesce, below the root, every node that either configuration has coalesced. -/
+theorem coe_sup (a b : RootConfig t) :
+    (a ⊔ b).1 = cutOf (lowerSetOf (t := t) a.1 ⊔ lowerSetOf b.1) :=
+  rfl
 
 theorem coe_bot_node (l r : PlaneTree α) :
     (⊥ : RootConfig (.node l r)).1 = leafNodes (.node l r) := by

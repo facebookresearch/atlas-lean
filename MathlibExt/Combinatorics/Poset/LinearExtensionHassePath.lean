@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Poset.LinearExtension
 public import MathlibExt.Order.HassePath
+public import Mathlib.Data.SetLike.Fintype
 public import Mathlib.Order.UpperLower.CompleteLattice
 import Mathlib.Data.List.ChainOfFn
 

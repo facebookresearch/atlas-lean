@@ -16,7 +16,9 @@ public import MathlibExt.Combinatorics.Enumerative.PlaneTreeAddress
 On the caterpillar `((a, b), c)` and the balanced tree `((a, b), (c, d))`: the subtrees at
 addresses, including a missing address; the addresses of the nodes, internal nodes and leaves; the
 numbers of internal and non-root internal nodes of the balanced tree; the descent order, which is
-not total; and the boundary case of a single leaf, which has no internal node.
+not total; the boundary case of a single leaf, which has no internal node; a leaf below a node and
+the ancestors of an internal node read off the leaves below it; and the shapes of the two trees as
+binary trees, with the same addresses.
 -/
 
 @[expose] public section
@@ -54,8 +56,9 @@ example : Fintype.card (InternalNode bal4) = 3 ∧ Fintype.card (NonRootNode bal
 
 /-- The descent order: the root is above every internal node, and the two root children of the
 balanced tree are incomparable. -/
-example : IsTop (InternalNode.root (.node (.leaf (0 : Fin 4)) (.leaf 1)) (.node (.leaf 2) (.leaf 3)))
-    ∧ ¬ (⟨[false], by decide⟩ : InternalNode bal4) ≤ ⟨[true], by decide⟩ ∧
+example :
+    IsTop (InternalNode.root (.node (.leaf (0 : Fin 4)) (.leaf 1)) (.node (.leaf 2) (.leaf 3))) ∧
+    ¬ (⟨[false], by decide⟩ : InternalNode bal4) ≤ ⟨[true], by decide⟩ ∧
     ¬ (⟨[true], by decide⟩ : InternalNode bal4) ≤ ⟨[false], by decide⟩ :=
   ⟨InternalNode.isTop_root _ _, by decide, by decide⟩
 
@@ -64,5 +67,25 @@ example : (PlaneTree.leaf (0 : Fin 1)).nodes = {[]} ∧
     (PlaneTree.leaf (0 : Fin 1)).leafNodes = {[]} ∧
     (PlaneTree.leaf (0 : Fin 1)).internalNodes = ∅ := by
   decide
+
+/-- Every node has a leaf below it, here the node `[0]` of the caterpillar. -/
+example : ∃ x ∈ cat3.leafNodes, [false] <+: x := exists_mem_leafNodes_of_mem_nodes (by decide)
+
+/-- Every leaf below the internal node `[0]` of the caterpillar is below the root `[]`, an ancestor,
+but not every one is below its child `[0, 0]`. -/
+example : (∀ x ∈ cat3.leafNodes, [false] <+: x → [] <+: x) ∧
+    ¬ ∀ x ∈ cat3.leafNodes, [false] <+: x → [false, false] <+: x :=
+  ⟨(forall_leafNodes_prefix_iff (by decide)).2 List.nil_prefix, by decide⟩
+
+/-- The shapes of the caterpillar and of the balanced tree as binary trees. -/
+example : cat3.shape = .node () (.node () .nil .nil) .nil ∧
+    bal4.shape = .node () (.node () .nil .nil) (.node () .nil .nil) :=
+  ⟨rfl, rfl⟩
+
+open MathlibExt.Biology.PopulationGenetics.CoalescentHistories in
+/-- A planar tree and its shape have the same addresses. -/
+example : nodeAddrs bal4.shape = bal4.nodes ∧ internalAddrs bal4.shape = {[], [false], [true]} ∧
+    leafAddrs cat3.shape = {[false, false], [false, true], [true]} :=
+  ⟨nodeAddrs_shape bal4, by decide, by decide⟩
 
 end MathlibExtTest.Biology.Phylogenetics.TreeCount.PlaneTreeAddress

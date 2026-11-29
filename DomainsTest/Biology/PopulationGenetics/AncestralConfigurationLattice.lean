@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.AncestralConfigurationLattice
+import Mathlib.Data.List.Permutation
+import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Tests for the lattice of root ancestral configurations
@@ -17,8 +19,11 @@ On Lappo and Rosenberg's examples: the labeled topology `(((a, b), c), (d, e))` 
 has `6` root configurations, least element the five leaf lineages and greatest element the two
 root children, and labeled histories such as `(f, g, h)` (here with the root last); the balanced
 tree on eight leaves of their Figure 4 has `25` root configurations. Coalescence steps join
-sibling lineages only. The boundary case of two leaves has a single root configuration; for a
-single leaf the construction gives one empty configuration and one empty labeled history.
+sibling lineages only. On the tree of their Figure 1, the realizations (A) and (B), as matching
+coalescent histories, have the root configurations `{g, h, i}` and `{a, b, h, i}`. On Figure 3, the
+join of `{f, c, d, e}` and `{a, b, c, h}` is `{f, c, h}`, and there are exactly three maximal
+chains. The boundary case of two leaves has a single root configuration; for a single leaf the
+construction gives one empty configuration and one empty labeled history.
 -/
 
 @[expose] public section
@@ -151,5 +156,98 @@ example : labeledHistories (PlaneTree.leaf (0 : Fin 1)) = {[]} := by
     | cons u _ => exact absurd u.2 (by simp [internalNodes])
   · rintro rfl
     decide
+
+open MathlibExt.Biology.PopulationGenetics.CoalescentHistories
+
+/-- The labeled topology `((a, b), ((c, d), (e, f)))` of Lappo and Rosenberg's Figure 1: its
+internal nodes `g, ℓ, h, i` and the root `m` are at `[0], [1], [1, 0], [1, 1], []`. -/
+abbrev fig1 : PlaneTree (Fin 6) :=
+  .node (.node (.leaf 0) (.leaf 1)) (.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 4) (.leaf 5)))
+
+/-- Realization (A) of Figure 1: `g` and `h` coalesce on their own branches, `i` on the branch
+above `ℓ`, and `ℓ` and `m` on the root branch. -/
+def realA : MatchingCoalescentHistory fig1.shape :=
+  .ofPrefix (fun u => match u.1 with
+    | [true] => []
+    | [true, true] => [true]
+    | p => p) (by decide) (by decide)
+
+/-- Realization (B) of Figure 1: `g` and `ℓ` coalesce on the root branch, `h` on the branch above
+`ℓ`, and `i` on its own branch. -/
+def realB : MatchingCoalescentHistory fig1.shape :=
+  .ofPrefix (fun u => match u.1 with
+    | [false] => []
+    | [true] => []
+    | [true, false] => [true]
+    | p => p) (by decide) (by decide)
+
+/-- In realization (A) the root configuration is `{g, h, i}`. -/
+example : rootConfig realA = {[false], [true, false], [true, true]} := by
+  decide
+
+/-- In realization (B) the root configuration is `{a, b, h, i}`. -/
+example : rootConfig realB = {[false, false], [false, true], [true, false], [true, true]} := by
+  decide
+
+/-- Placing the node `h` of Figure 1 on the branch of the leaf `c`, below `h`, breaks condition
+(a): the leaf `d` below `h` is not below that branch. -/
+example : ¬ ∀ x ∈ leafAddrs fig1.shape, [true, false] <+: x → [true, false, false] <+: x := by
+  decide
+
+/-- The root configurations `{f, c, d, e}` and `{a, b, c, h}` of Figure 3, from realizations in
+which only `f`, respectively only `h`, coalesces below the root. -/
+def cfgF : RootConfig fig3 :=
+  ⟨{[false, false], [false, true], [true, false], [true, true]},
+    ⟨.ofPrefix (fun u => match u.1 with
+      | [false, false] => [false, false]
+      | _ => []) (by decide) (by decide), by decide⟩⟩
+
+def cfgH : RootConfig fig3 :=
+  ⟨{[false, false, false], [false, false, true], [false, true], [true]},
+    ⟨.ofPrefix (fun u => match u.1 with
+      | [true] => [true]
+      | _ => []) (by decide) (by decide), by decide⟩⟩
+
+/-- A join in the lattice of Figure 3: `{f, c, d, e} ⊔ {a, b, c, h} = {f, c, h}`. -/
+example : (cfgF ⊔ cfgH).1 = {[false, false], [false, true], [true]} := by
+  rw [RootConfig.coe_sup]
+  ext x
+  simp only [mem_cutOf, mem_addrSet_sup, mem_addrSet_lowerSetOf, cfgF, cfgH]
+  constructor
+  · rintro ⟨hx, h⟩
+    revert x
+    decide
+  · intro h
+    have hx : x ∈ nodes fig3 := by revert h x; decide
+    exact ⟨hx, by revert h hx x; decide⟩
+
+/-- The three maximal chains of Figure 3 (Lappo and Rosenberg, Section 5), counted through its
+labeled histories `f, g, h`, `f, h, g` and `h, f, g`, each followed by the root. -/
+example : Nat.card (Flag (RootConfig fig3)) = 3 := by
+  let f : InternalNode fig3 := ⟨[false, false], by decide⟩
+  let g : InternalNode fig3 := ⟨[false], by decide⟩
+  let h : InternalNode fig3 := ⟨[true], by decide⟩
+  let r : InternalNode fig3 := ⟨[], by decide⟩
+  have hL : labeledHistories fig3 = ↑({[f, g, h, r], [f, h, g, r], [h, f, g, r]} :
+      Finset (List (InternalNode fig3))) := by
+    ext m
+    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
+    constructor
+    · intro hm
+      have hperm : m ∈ [f, g, h, r].permutations' := by
+        refine List.mem_permutations'.2 (List.perm_of_nodup_nodup_toFinset_eq hm.1 (by decide) ?_)
+        ext u
+        simp only [List.mem_toFinset, hm.2.1 u, true_iff]
+        cases u with
+        | mk p hp => revert p; decide
+      revert hm
+      revert m
+      decide
+    · rintro (rfl | rfl | rfl) <;> decide
+  rw [Nat.card_congr ((RootConfig.flagEquivHassePaths _).trans
+    (RootConfig.hassePathsEquivLabeledHistories _ _)), hL, Finset.coe_sort_coe,
+    Nat.card_eq_finsetCard]
+  decide
 
 end DomainsTest.Biology.PopulationGenetics.AncestralConfigurationLattice
