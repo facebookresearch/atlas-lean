@@ -140,7 +140,8 @@ theorem cyclic_collect (stack : Bool) :
         reclaim cycHeap r.free = cycHeap.observable ∧
         (reclaim cycHeap r.free).cells = {0, 1, 2} := by
   obtain ⟨k, hk, -, hfree, hmarks, -⟩ :=
-    mark_sweep_correct cycHeap cycOrder cycOrder_complete cycOrder_nodup stack
+    mark_sweep_correct cycHeap cycOrder cycOrder_complete cycOrder_nodup stack cycOrder
+      cycOrder_complete cycOrder_nodup
   refine ⟨k, hk, (hfree c3).mpr not_reachable_c3, (hfree c4).mpr not_reachable_c4,
     fun h => (hfree c0).mp h reachable_c0, fun h => (hfree c1).mp h reachable_c1,
     fun h => (hfree c2).mp h reachable_c2, hmarks, reclaim_eq_observable hfree, ?_⟩
@@ -165,7 +166,8 @@ theorem root_not_free (stack : Bool) :
       let s := (markStep cycHeap cycOrder stack)^[k] (markInitial cycHeap cycOrder)
       c0 ∉ (sweep cycOrder s.marked).free := by
   obtain ⟨k, hk, -, hfree, -, -⟩ :=
-    mark_sweep_correct cycHeap cycOrder cycOrder_complete cycOrder_nodup stack
+    mark_sweep_correct cycHeap cycOrder cycOrder_complete cycOrder_nodup stack cycOrder
+      cycOrder_complete cycOrder_nodup
   exact ⟨k, hk, fun h => (hfree c0).mp h reachable_c0⟩
 
 /-- Negative check: with either worklist, the heap after the collection of the cyclic heap is not
@@ -234,7 +236,8 @@ theorem full_collect (stack : Bool) :
       let r := sweep fullOrder s.marked
       r.free = [] ∧ reclaim fullHeap r.free = fullHeap := by
   obtain ⟨k, hk, -, hnil, hheap⟩ := mark_sweep_of_forall_reachable fullHeap fullOrder
-    fullOrder_complete fullOrder_nodup stack fullHeap_reachable
+    fullOrder_complete fullOrder_nodup stack fullOrder fullOrder_complete fullOrder_nodup
+    fullHeap_reachable
   exact ⟨k, hk, hnil, hheap⟩
 
 /-! ### A heap without roots -/
@@ -279,7 +282,8 @@ theorem rootless_collect (stack : Bool) :
       let r := sweep rootlessOrder s.marked
       (∀ v, v ∈ r.free) ∧ (reclaim rootlessHeap r.free).cells = ∅ := by
   obtain ⟨k, hk, -, hall, hcells⟩ := mark_sweep_of_roots_eq_empty rootlessHeap rootlessOrder
-    rootlessOrder_complete rootlessOrder_nodup stack rfl
+    rootlessOrder_complete rootlessOrder_nodup stack rootlessOrder rootlessOrder_complete
+    rootlessOrder_nodup rfl
   exact ⟨k, hk, hall, hcells⟩
 
 /-! ### Statement pins -/
@@ -310,12 +314,14 @@ theorem obsEquiv_reclaim_pin {Addr : Type*} {H : HeapGraph Addr}
 /-- Pin: correctness of mark-sweep collection. -/
 theorem mark_sweep_correct_pin {Addr : Type*} (H : HeapGraph Addr) [DecidableEq Addr]
     [DecidablePred (· ∈ H.roots)] [DecidableRel H.graph.Adj] (cells : List {a // a ∈ H.cells})
-    (hOrder : ∀ v, v ∈ cells) (hNodup : cells.Nodup) (stack : Bool) :
+    (hOrder : ∀ v, v ∈ cells) (hNodup : cells.Nodup) (stack : Bool)
+    (sweepOrder : List {a // a ∈ H.cells}) (hSweep : ∀ v, v ∈ sweepOrder)
+    (hSweepNodup : sweepOrder.Nodup) :
     ∃ k ≤ H.cells.card,
       let s := (markStep H cells stack)^[k] (markInitial H cells)
-      let r := sweep cells s.marked
+      let r := sweep sweepOrder s.marked
       s.work = [] ∧ (∀ v, v ∈ r.free ↔ ¬ H.Reachable v) ∧ r.marked = ∅ ∧
         reclaim H r.free = H.observable :=
-  mark_sweep_correct H cells hOrder hNodup stack
+  mark_sweep_correct H cells hOrder hNodup stack sweepOrder hSweep hSweepNodup
 
 end Cslib.GarbageCollection.MarkSweepTests
