@@ -109,24 +109,23 @@ theorem mem_core_iff : x ∈ G.core ↔ x ∈ G.feasible univ ∧
 variable [DecidableEq Player]
 
 /-- **Balanced nontransferable-utility game.** On a finite player type, take any collection `B`
-of nonempty coalitions with nonnegative real weights such that the weights of its coalitions
-containing each player sum to `1`. The intersection of the feasible sets for `B` must be
-contained in the feasible set for the grand coalition. Zero weights are allowed as in Shapley,
-"On Balanced Games Without Side Payments", §3, (3.1)–(3.2): requiring strictly positive weights
-on `B` gives the same game condition by discarding zero-weight coalitions. When there are no
-players, the empty collection tests inclusion of the whole space in `V(∅)`. -/
+of nonempty coalitions carrying `IsBalancedWeights` after extending the weights by zero outside
+`B`. All coalitions in `B`, including those with zero weight, enter the intersection of feasible
+sets, which must be contained in the grand coalition's feasible set. This is Shapley,
+"On Balanced Games Without Side Payments", §3, (3.1)–(3.2). Requiring strictly positive weights
+on `B` gives the same game condition by discarding zero-weight coalitions. With no players, the
+empty collection tests inclusion of the whole space in `V(∅)`. -/
 def IsBalanced (G : NTUGame Player) : Prop :=
   ∀ (B : Finset (Finset Player)) (w : Finset Player → ℝ),
-    ∅ ∉ B → (∀ S ∈ B, 0 ≤ w S) → (∀ i, ∑ S ∈ B.filter (i ∈ ·), w S = 1) →
+    ∅ ∉ B → IsBalancedWeights (fun S => if S ∈ B then w S else 0) →
       (⋂ S ∈ B, G.feasible S) ⊆ G.feasible univ
 
 /-- **Balancedness by pointwise feasibility.** On a finite player type, a game is balanced if
-and only if a utility vector feasible for each coalition of any balanced collection (nonempty
-coalitions with nonnegative weights covering each player with weight one) is grand-coalition
-feasible. -/
+and only if a utility vector feasible for every coalition of any collection `B` of nonempty
+coalitions whose zero-extended weights are balanced is grand-coalition feasible. -/
 theorem isBalanced_iff : G.IsBalanced ↔
     ∀ (B : Finset (Finset Player)) (w : Finset Player → ℝ),
-      ∅ ∉ B → (∀ S ∈ B, 0 ≤ w S) → (∀ i, ∑ S ∈ B.filter (i ∈ ·), w S = 1) →
+      ∅ ∉ B → IsBalancedWeights (fun S => if S ∈ B then w S else 0) →
         ∀ x, (∀ S ∈ B, x ∈ G.feasible S) → x ∈ G.feasible univ := by
   simp only [IsBalanced, Set.subset_def, Set.mem_iInter]
 
@@ -170,37 +169,16 @@ theorem blocks_toNTUGame_iff (v : CoopGame Player) {S : Finset Player} (hS : S.N
 
 variable [Fintype Player]
 
-/-- **A nonempty core of the TU embedding gives a TU core allocation.** For a normalized TU game
-on a finite player type, if its NTU embedding has a core member, the original game has a core
-allocation. An unblocked member's coalition sums bound the worths from above and its total does
-not exceed the grand worth, which implies TU balancedness and hence existence by the
-Bondareva–Shapley theorem. -/
-theorem exists_isCoreAllocation_of_core_nonempty (v : CoopGame Player)
-    (h : v.toNTUGame.core.Nonempty) : ∃ x, BondarevaShapleyWanted.IsCoreAllocation v x := by
-  classical
-  obtain ⟨x, hx⟩ := h
-  obtain ⟨hgrand, hblock⟩ := NTUGame.mem_core_iff.mp hx
-  have hworth (S : Finset Player) : v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i := by
-    by_cases hS : S.Nonempty
-    · refine le_of_not_gt fun hlt => ?_
-      obtain ⟨y, hy, hxy⟩ := (NTUGame.blocks_iff_of_nonempty hS).mp
-        ((v.blocks_toNTUGame_iff hS x).mpr hlt)
-      obtain ⟨i, hi, hle⟩ := hblock S hS y hy
-      exact (hxy i hi).not_ge hle
-    · simp [Finset.not_nonempty_iff_eq_empty.mp hS, v.empty]
-  apply (BondarevaShapleyWanted.bondareva_shapley v).mpr
-  apply (isBalanced_iff_forall_isBalancedWeights v).mpr
-  intro w hw
-  calc
-    ∑ S : Finset Player, w S * v.charFun (S : Set Player)
-        ≤ ∑ S : Finset Player, w S * ∑ i ∈ S, x i :=
-      Finset.sum_le_sum fun S _ => mul_le_mul_of_nonneg_left (hworth S) (hw.nonneg S)
-    _ = ∑ S : Finset Player, ∑ i ∈ S, w S * x i := by simp only [Finset.mul_sum]
-    _ = ∑ i : Player, ∑ S ∈ univ.filter (i ∈ ·), w S * x i := by
-      exact Finset.sum_comm' (fun S i => by simp)
-    _ = ∑ i : Player, x i := by simp only [← Finset.sum_mul, hw.coverage, one_mul]
-    _ ≤ v.charFun Set.univ := by
-      simpa only [Finset.coe_univ] using mem_feasible_toNTUGame.mp hgrand
+/-- **Core membership of the same allocation in the TU embedding.** For a normalized TU game
+on a finite player type, any allocation in the core of its NTU embedding is a TU core allocation.
+Grand-coalition feasibility bounds the total from above, and nonblocking bounds each coalition's
+sum from below by its worth. The grand-coalition bounds thus force efficiency. -/
+theorem isCoreAllocation_of_mem_core_toNTUGame (v : CoopGame Player) {x : Player → ℝ}
+    (hx : x ∈ v.toNTUGame.core) : BondarevaShapleyWanted.IsCoreAllocation v x := by
+  apply BondarevaShapleyWanted.isCoreAllocation_of_sum_le v x
+  · simpa only [Finset.coe_univ] using mem_feasible_toNTUGame.mp hx.1
+  · intro S hS
+    exact le_of_not_gt fun hlt => hx.2 S ((v.blocks_toNTUGame_iff hS x).mpr hlt)
 
 end ShapleyValue.CoopGame
 end MathlibExt.GameTheory

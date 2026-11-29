@@ -13,7 +13,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
 
 open Finset
-open MathlibExt.GameTheory MathlibExt.GameTheory.ShapleyValue
+open MathlibExt.GameTheory MathlibExt.GameTheory.ShapleyValue MathlibExt.GameTheory.ApproximateCore
 
 private theorem capped_cylinder {Player : Type*} (cap : Finset Player → ℝ)
     {S : Finset Player} {x y : Player → ℝ} (h : ∀ i ∈ S, x i = y i) :
@@ -103,12 +103,20 @@ example : zeroGame.Blocks univ (fun _ => -1) := by
 -- Any collection whose weights cover each player must contain a coalition for each.
 example : zeroGame.IsBalanced := by
   apply NTUGame.isBalanced_iff.mpr
-  intro B w _ _ hcover x hx
+  intro B w _ hw x hx
   apply mem_capped.mpr
   intro j _
   have hne : (B.filter (j ∈ ·)).Nonempty := by
     by_contra! h
-    simpa only [h, Finset.sum_empty, zero_ne_one] using hcover j
+    have hzero (S : Finset (Fin 2)) (hS : S ∈ univ.filter (j ∈ ·)) :
+        (if S ∈ B then w S else 0) = 0 := by
+      have hS' : S ∉ B := by
+        intro hB
+        exact (Finset.notMem_empty S) (h ▸ Finset.mem_filter.mpr ⟨hB, (Finset.mem_filter.mp hS).2⟩)
+      simp [hS']
+    have hcov := hw.coverage j
+    rw [Finset.sum_eq_zero hzero] at hcov
+    exact zero_ne_one hcov
   obtain ⟨S, hS⟩ := hne
   exact mem_capped.mp (hx S (Finset.mem_filter.mp hS).1) j (Finset.mem_filter.mp hS).2
 
@@ -121,13 +129,13 @@ private def singletons : Finset (Finset (Fin 2)) := {{0}, {1}}
 -- which is not feasible for the grand coalition of the game with grand cap -1.
 example : ¬ lowGrandGame.IsBalanced := by
   intro h
-  have hcover (i : Fin 2) : ∑ S ∈ singletons.filter (i ∈ ·), (1 : ℝ) = 1 := by
+  have hcover (i : Fin 2) : (singletons.filter (i ∈ ·)).card = 1 := by
     have hi : i = 0 ∨ i = 1 := by omega
     rcases hi with rfl | rfl
     · have he : singletons.filter ((0 : Fin 2) ∈ ·) = {{0}} := by decide
-      rw [he, Finset.sum_singleton]
+      rw [he, Finset.card_singleton]
     · have he : singletons.filter ((1 : Fin 2) ∈ ·) = {{1}} := by decide
-      rw [he, Finset.sum_singleton]
+      rw [he, Finset.card_singleton]
   have hsing (S : Finset (Fin 2)) (hS : S ∈ singletons) : zeroPayoff ∈ lowGrandGame.feasible S := by
     have hne : S ≠ univ := by
       rintro rfl
@@ -135,8 +143,9 @@ example : ¬ lowGrandGame.IsBalanced := by
     apply mem_capped.mpr
     intro j _
     simp [zeroPayoff, hne]
+  have hempty : (∅ : Finset (Fin 2)) ∉ singletons := by decide
   have hfeasible := (NTUGame.isBalanced_iff.mp h) singletons (fun _ => 1)
-    (by decide) (fun _ _ => zero_le_one) hcover zeroPayoff hsing
+    hempty (isBalancedWeights_indicator hempty hcover) zeroPayoff hsing
   have h0 : (0 : ℝ) ≤ -1 := by
     simpa [zeroPayoff] using mem_capped.mp hfeasible (0 : Fin 2) (Finset.mem_univ _)
   norm_num at h0
@@ -154,8 +163,9 @@ example (x : Fin 0 → ℝ) : x ∉ noFeasible.core :=
 example : ¬ noFeasible.IsBalanced := by
   intro h
   apply not_mem_noFeasible univ (fun i => Fin.elim0 i)
-  exact (NTUGame.isBalanced_iff.mp h) ∅ (fun _ => 0) (Finset.notMem_empty _)
-    (fun S hS => (Finset.notMem_empty S hS).elim) (fun i => Fin.elim0 i)
+  have hempty : (∅ : Finset (Fin 0)) ∉ (∅ : Finset (Finset (Fin 0))) := Finset.notMem_empty _
+  exact (NTUGame.isBalanced_iff.mp h) ∅ (fun _ => 1)
+    hempty (isBalancedWeights_indicator hempty fun i => Fin.elim0 i)
     (fun i => Fin.elim0 i) (fun S hS => (Finset.notMem_empty S hS).elim)
 
 section TransferableUtility
@@ -183,8 +193,8 @@ private theorem atWorth_mem_core : (fun _ => (2 : ℝ)) ∈ v.toNTUGame.core := 
     have hy' := CoopGame.mem_feasible_toNTUGame.mp hy
     simpa only [Fin.sum_univ_one, Finset.coe_univ, hworth] using hy'
 
--- Client: transport nonemptiness of the NTU core back to the existing TU API.
-example : ∃ x, BondarevaShapleyWanted.IsCoreAllocation v x :=
-  v.exists_isCoreAllocation_of_core_nonempty ⟨_, atWorth_mem_core v hworth⟩
+-- Client: the same utility vector, not a new witness, is a TU core allocation.
+example : BondarevaShapleyWanted.IsCoreAllocation v (fun _ => (2 : ℝ)) :=
+  v.isCoreAllocation_of_mem_core_toNTUGame (atWorth_mem_core v hworth)
 
 end TransferableUtility
