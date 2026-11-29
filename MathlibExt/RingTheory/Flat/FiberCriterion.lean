@@ -5,6 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`Mathlib/RingTheory/LocalRing/ResidueField/Fiber.lean` (Mathlib):
+Copyright (c) 2025 Jingting Wang, Junyan Xu. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Jingting Wang, Junyan Xu, Andrew Yang
+-/
 module
 
 public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
@@ -28,7 +37,8 @@ local rings (`IsLocalRing.flat_of_isScalarTower_of_flat_of_flat_quotient_maximal
 is flat over `R_𝔭`, and `B_𝔮 ⧸ 𝔭B_𝔮` is flat over `A_P ⧸ 𝔭A_P`, being a localization of the flat
 map of fibres, since the localization of `κ(𝔭) ⊗[R] S` at the prime over `𝔮` is `S_𝔮 ⧸ 𝔭S_𝔮`.
 
-Reference: the Stacks project, Algebra, Lemma 10.99.15 (Tag 00MP).
+Reference: the Stacks project, Algebra, Lemma 10.99.15 (Tag 00MP), in a form that does not need
+`R_𝔭` Noetherian.
 -/
 
 @[expose] public section
@@ -40,8 +50,9 @@ universe u
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (p : Ideal R) [p.IsPrime]
 
 -- The localization of the fibre `κ(𝔭) ⊗[R] S` at a prime `q` is the quotient of the localization of
--- `S` at the prime under `q` by `𝔭`, as `S`-algebras. Mathlib's
--- `Ideal.Fiber.localizationAlgEquivQuotient` is the same isomorphism, linear over `R_𝔭` only.
+-- `S` at the prime under `q` by `𝔭`, as `S`-algebras. This is Mathlib's `Ideal.Fiber.algEquivAux₂`,
+-- adapted to be `S`-linear rather than `R`-linear, so that the square with the map of fibres
+-- commutes on elements of `S`.
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private noncomputable def fiberLocEquiv (q : Ideal (p.Fiber S)) [q.IsPrime] :
     Localization.AtPrime q ≃ₐ[S] Localization.AtPrime (q.comap includeRight) ⧸
@@ -75,8 +86,9 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 Noetherian and `B` flat over `R`. If for every prime `𝔭` of `R` the map of fibres
 `κ(𝔭) ⊗[R] A → κ(𝔭) ⊗[R] B` is flat, then `B` is flat over `A`. At a prime `𝔮` of `B`, this is the
 fibrewise criterion of flatness for the local rings `R_𝔭 → A_P → B_𝔮`, with `𝔭` and `P` the primes
-under `𝔮` (the Stacks project, Algebra, Lemma 10.99.15, Tag 00MP), as the localizations of the
-fibres are the closed fibres of these local rings. -/
+under `𝔮` (a form of the Stacks project, Algebra, Lemma 10.99.15, Tag 00MP, that does not need
+`R_𝔭` Noetherian), as the localizations of the fibres are the closed fibres of these local
+rings. -/
 theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
     [IsNoetherianRing A] [IsNoetherianRing B] [Module.Flat R B]
