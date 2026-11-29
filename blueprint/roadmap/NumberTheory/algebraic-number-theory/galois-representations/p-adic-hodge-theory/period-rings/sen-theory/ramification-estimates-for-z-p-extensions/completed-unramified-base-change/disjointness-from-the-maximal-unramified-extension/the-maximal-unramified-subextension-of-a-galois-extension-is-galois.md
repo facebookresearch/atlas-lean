@@ -1,18 +1,8 @@
 # The maximal unramified subextension of a Galois extension is Galois
 
-Let $A$ be a commutative ring and $L/K$ a Galois extension, not necessarily finite, such that the map $A \to L$ factors as $A \to K \to L$. Then the maximal unramified subextension $M$ of $L/K$ relative to $A$ is Galois over $K$.
+Let $A$ be a commutative ring and $L/K$ a Galois extension, not necessarily finite, such that the map $A \to L$ factors as $A \to K \to L$. Then the maximal unramified subextension of $L/K$ relative to $A$ is Galois over $K$.
 
-For a field $K$ complete for a discrete valuation, with valuation ring $\mathcal{O}_K$, a separable closure $K^s$ of $K$ and $A = \mathcal{O}_K$, $M$ is the maximal unramified extension $K^{\mathrm{ur}}$ of $K$ in $K^s$, so $K^{\mathrm{ur}}/K$ is Galois.
-
-## Depends on
-
-- [Maximal unramified subextension](../../../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $M$
-
-## Proof depends on
-
-- [The maximal unramified subextension is stable under automorphisms](../../../../../../../discriminants-ramification/maximal-unramified-subextension/map-maximal-unramified-subextension.md), for $\sigma(M) = M$ for every $\sigma \in \operatorname{Gal}(L/K)$
-
-An intermediate field of the normal extension $L/K$ that every element of $\operatorname{Gal}(L/K)$ maps onto itself is normal over $K$ (Mathlib's `IntermediateField.normal_iff_forall_map_eq'`), and $M$ is separable over $K$ because $L$ is.
+In the same setting, if $L/K$ is only normal, the maximal unramified subextension is normal over $K$ (`IntermediateField.normal_maximalUnramifiedSubextension`). For a field $K$ complete for a discrete valuation, with valuation ring $\mathcal{O}_K$, a separable closure $K^s$ of $K$ and $A = \mathcal{O}_K$, the maximal unramified subextension of $K^s/K$ is the maximal unramified extension $K^{\mathrm{ur}}$ of $K$ in $K^s$, so $K^{\mathrm{ur}}/K$ is Galois.
 
 ## Sources
 
