@@ -5,7 +5,7 @@ Area measures a piece of the image once; a parametrisation can sweep across that
 ## Expansion
 
 - The area of the parallelogram of chart velocities is $J_X=\|X_u\times X_v\|=\sqrt{EG-F^2}$. For $X(u,v)=(u,v,h(u,v))$ this reduces to $\sqrt{1+\|\nabla h\|^2}$.
-- If $H$ maps one smooth sheet to another, its area scale at a point is the absolute determinant of its differential in orthonormal tangent bases. It is independent of those bases and multiplies under composition. In particular $J_{X\circ\phi}=(J_X\circ\phi)|\det D\phi|$ for a change of plane coordinates.
+- If $H$ is a smooth map from one sheet to another, its area scale at a point is the absolute determinant of its differential in orthonormal tangent bases. It is independent of those bases and multiplies under composition. In particular $J_{X\circ\phi}=(J_X\circ\phi)|\det D\phi|$ for a change of plane coordinates.
 - For a Borel set $B$ inside an injective chart, integrate a nonnegative Borel scalar $f$ by integrating $(f\circ X)J_X$ on $X^{-1}(B)$; use positive and negative parts for integrable signed $f$. On multiple charts a countable disjoint Borel subdivision gives the same integral for every such subdivision. Taking $f=1$ gives a measure finite on compact subsets.
 - For a diffeomorphism of smooth surfaces the integral over an image set equals the source integral weighted by the absolute tangential Jacobian. Without injectivity that expression can count repeated sheets: the angular parametrisation of a circular cylinder over two full periods counts the lateral area twice, disregarding its seam of area zero.
 - In an oriented chart the coefficient of the flux form of an ambient field $V$ is $V(X)\cdot(X_u\times X_v)$. Swapping the ordered parameters changes its sign, not the unsigned density. With the compatible unit normal in place of $V$ the coefficient is $J_X$.
@@ -25,3 +25,4 @@ Area measures a piece of the image once; a parametrisation can sweep across that
 - R. Sjamaar, *Manifolds and Differential Forms*, revised 2017, [§§8.1, 8.3, pp. 102–104, 107–111](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=108).
 - L. Sadun, *Notes on Differential Forms*, 2016, [ch. 4, §3, Exercises 2–3, pp. 30–31](https://arxiv.org/pdf/1604.07862v1#page=30).
 - F. Paulin, *Introduction topologique à la géométrie*, Orsay, 2025–2026, [§8.4.1, pp. 326–327](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=326).
+- For substitution on the **parameter plane**, Mathlib, [`lintegral_image_eq_lintegral_abs_det_fderiv_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Jacobian.lean#L1184-L1189).
