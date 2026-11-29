@@ -40,14 +40,17 @@ is a covering sieve over X. -/
 theorem smallEtaleBaseChange_coverPreserving {X Y : Scheme.{u}} (f : X ⟶ Y) :
     CoverPreserving Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleBaseChange f) := by
   let J : GrothendieckTopology Scheme.{u} := Scheme.etaleTopology.{u}
+  let P : MorphismProperty Scheme.{u} := @AlgebraicGeometry.Etale.{u}
+  let hP : P.IsMultiplicative :=
+    inferInstanceAs (MorphismProperty.IsMultiplicative (@AlgebraicGeometry.Etale.{u}))
+  let : P.IsMultiplicative := hP
+  let : P.IsStableUnderComposition := hP.toIsStableUnderComposition
   let F : Y.Etale ⥤ CategoryTheory.Over Y := Scheme.Etale.forget Y
   let G : X.Etale ⥤ CategoryTheory.Over X := Scheme.Etale.forget X
   letI : G.LocallyCoverDense (J.over X) :=
-    Scheme.locallyCoverDense_of_le X
-      (P := @AlgebraicGeometry.Etale.{u}) (Q := @AlgebraicGeometry.Etale.{u}) le_rfl
+    Scheme.locallyCoverDense_of_le X (P := P) (Q := P) le_rfl
   letI : F.LocallyCoverDense (J.over Y) :=
-    Scheme.locallyCoverDense_of_le Y
-      (P := @AlgebraicGeometry.Etale.{u}) (Q := @AlgebraicGeometry.Etale.{u}) le_rfl
+    Scheme.locallyCoverDense_of_le Y (P := P) (Q := P) le_rfl
   letI : G.IsCocontinuous X.smallEtaleTopology (J.over X) := by
     change G.IsCocontinuous (G.restrictedTopology (J.over X)) (J.over X)
     infer_instance
