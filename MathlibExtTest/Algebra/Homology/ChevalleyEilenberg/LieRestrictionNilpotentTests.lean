@@ -73,8 +73,15 @@ private def f : ℚ →ₗ⁅ℚ⁆ A where
         exact mul_smul r s E01 }
   map_lie' {r s} := by
     change (r * s - s * r) • E01 = ⁅r • E01, s • E01⁆
-    rw [mul_comm r s, sub_self, zero_smul]
-    simp only [smul_lie, lie_smul, lie_self, smul_zero]
+    have hl : (r * s - s * r) • E01 = 0 := by
+      rw [mul_comm r s, sub_self, zero_smul]
+    have hr : ⁅r • E01, s • E01⁆ = (0 : A) := by
+      calc
+        _ = r • ⁅E01, s • E01⁆ := LieModule.smul_lie r E01 (s • E01)
+        _ = r • s • ⁅E01, E01⁆ :=
+          congrArg (fun a : A => r • a) (LieAlgebra.lie_smul s E01 E01)
+        _ = 0 := by rw [LieRing.lie_self, smul_zero, smul_zero]
+    exact hl.trans hr.symm
 
 private lemma f_one : f 1 = E01 := one_smul ℚ E01
 
@@ -126,16 +133,31 @@ private def detector : target.X 1 →ₗ[ℚ] ℚ :=
       (operatorCoordinate.comp (exteriorPower.oneEquiv ℚ A).toLinearMap) vectorCoordinate)
 
 private lemma detector_word : detector mappedWord = 1 := by
-  simp [detector, mappedWord, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul, operatorCoordinate, vectorCoordinate, E01, e1]
+  change (TensorProduct.lid ℚ ℚ)
+    (TensorProduct.map
+      (operatorCoordinate.comp (exteriorPower.oneEquiv ℚ A).toLinearMap) vectorCoordinate
+        (exteriorPower.ιMulti ℚ 1 (fun _ => E01) ⊗ₜ[ℚ] e1)) = 1
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  change (exteriorPower.oneEquiv ℚ A
+    (exteriorPower.ιMulti ℚ 1 (fun _ => E01))) e1 0 * e1 1 = 1
+  rw [exteriorPower.oneEquiv_ιMulti]
+  rfl
 
 private def decodeZero : target.X 0 →ₗ[ℚ] N :=
   (TensorProduct.lid ℚ N).toLinearMap.comp
     (TensorProduct.map (exteriorPower.zeroEquiv ℚ A).toLinearMap LinearMap.id)
 
+private lemma decodeZero_tmul (a : ⋀[ℚ]^0 A) (m : N) :
+    decodeZero (a ⊗ₜ[ℚ] m) = (exteriorPower.zeroEquiv ℚ A a) • m := by
+  change (TensorProduct.lid ℚ N)
+    (TensorProduct.map (exteriorPower.zeroEquiv ℚ A).toLinearMap LinearMap.id
+      (a ⊗ₜ[ℚ] m)) = _
+  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
+  rfl
+
 private lemma boundary_coordinate : decodeZero boundaryWord 0 = -1 := by
-  simp [decodeZero, boundaryWord, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul, e0]
+  rw [boundaryWord, map_neg, decodeZero_tmul, exteriorPower.zeroEquiv_ιMulti, one_smul]
+  rfl
 
 example : E01 * E01 = 0 := nilpotent
 
@@ -181,6 +203,7 @@ private lemma naturality_value :
     detector
       ((((coefficientComplexFunctor ℚ A).map twice).f 1).hom
         (((α.app N).f 1).hom input)) = 2 := by
+  dsimp only [α, coefficientRestrictionNatTrans]
   rw [restriction_input, mappedWord, coefficientComplexFunctor_map_f_tmul]
   simp [detector, mappedWord, twice, smul_apply, LieModuleHom.id_apply,
     LinearMap.comp_apply, TensorProduct.map_tmul, TensorProduct.lid_tmul,
@@ -201,6 +224,22 @@ example :
     (α.naturality twice)
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] at h
   exact h.trans naturality_value
+
+private lemma restriction_generator {B B' : Type}
+    [LieRing B] [LieAlgebra ℚ B] [LieRing B'] [LieAlgebra ℚ B']
+    (φ : B →ₗ⁅ℚ⁆ B') (P : LieModuleCat ℚ B') (x : B) (m : P) :
+    ((coefficientRestrictionMap ℚ B φ P).f 1).hom
+        (exteriorPower.ιMulti ℚ 1 (fun _ => x) ⊗ₜ[ℚ] m) =
+      exteriorPower.ιMulti ℚ 1 (fun _ => φ x) ⊗ₜ[ℚ] m := by
+  have ht := coefficientRestrictionMap_f_tmul ℚ B φ P 1
+    (exteriorPower.ιMulti ℚ 1 (fun _ => x)) m
+  have hx : exteriorPower.map 1 φ.toLinearMap
+      (exteriorPower.ιMulti ℚ 1 (fun _ => x)) =
+      exteriorPower.ιMulti ℚ 1 (fun _ => φ x) := by
+    rw [exteriorPower.map_apply_ιMulti]
+    rfl
+  exact ht.trans (congrArg
+    (fun a : ⋀[ℚ]^1 B' => a ⊗ₜ[ℚ] m) hx)
 
 private def swapVector : V ≃ₗ[ℚ] V where
   toFun v := ![v 1, v 0]
@@ -236,13 +275,16 @@ example :
       (((coefficientRestrictionMap ℚ ℚ f (LieModuleCat.restrictObj h N)).f 1).hom
         (exteriorPower.ιMulti ℚ 1 (fun _ => (1 : ℚ)) ⊗ₜ[ℚ] (e0 : N))) =
       exteriorPower.ιMulti ℚ 1 (fun _ => E10) ⊗ₜ[ℚ] (e0 : N) := by
-  have hf :
-      ((coefficientRestrictionMap ℚ ℚ f (LieModuleCat.restrictObj h N)).f 1).hom
-        (exteriorPower.ιMulti ℚ 1 (fun _ => (1 : ℚ)) ⊗ₜ[ℚ] (e0 : N)) =
-      exteriorPower.ιMulti ℚ 1 (fun _ => E01) ⊗ₜ[ℚ] (e0 : N) := by
-    rw [coefficientRestrictionMap_f_tmul, exteriorPower.map_apply_ιMulti]
-    simp only [Function.comp_def, LieHom.coe_toLinearMap, f_one]
-  rw [hf, coefficientRestrictionMap_f_tmul, exteriorPower.map_apply_ιMulti]
-  simp only [Function.comp_def, LieHom.coe_toLinearMap, h_E01]
+  have hf := restriction_generator f (LieModuleCat.restrictObj h N) 1
+    (e0 : LieModuleCat.restrictObj h N)
+  have hx := congrArg
+    (fun a : A => exteriorPower.ιMulti ℚ 1 (fun _ => a) ⊗ₜ[ℚ]
+      (e0 : LieModuleCat.restrictObj h N)) f_one
+  have first := hf.trans hx
+  have hs := congrArg ((coefficientRestrictionMap ℚ A h N).f 1).hom first
+  have hh := restriction_generator h N E01 (e0 : N)
+  have hy := congrArg
+    (fun a : A => exteriorPower.ιMulti ℚ 1 (fun _ => a) ⊗ₜ[ℚ] (e0 : N)) h_E01
+  exact hs.trans (hh.trans hy)
 
 end LieRestrictionNilpotentTests
