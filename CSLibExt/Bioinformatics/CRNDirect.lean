@@ -275,8 +275,9 @@ theorem step_eq {S ρ : Type*} [Fintype S]
             some (Real.log (1 / u1) / totalPropensity N k rs x, r,
               N.fire r x)) := rfl
 
-/-- Soundness core: a successful step with `0 < u1 ≤ 1`
-yields a nonnegative waiting time and a reaction with positive propensity. -/
+/-- Soundness core: for nonnegative rates and `0 < u1 ≤ 1`, a successful step
+has nonnegative waiting time, selects a reaction of positive propensity, and
+returns its fired state. -/
 theorem step_some_sound {S ρ : Type*} [Fintype S]
     (N : ReactionNetwork S ρ) (k : ρ → ℝ) (hk : ∀ r, 0 ≤ k r)
     (rs : List ρ) (x : S → ℕ) (u1 u2 τ : ℝ) (r : ρ) (x' : S → ℕ)
