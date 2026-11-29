@@ -84,7 +84,8 @@ theorem ctmcJumpPrefix_succ (i : ι) (ω : ℕ → (ι → ι) × ℝ) (k : ℕ)
 variable [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- The event that the first `k + 1` states are a given list is measurable. -/
+/-- For a finite state space with the discrete σ-algebra, the event that the first `k + 1` states
+of the jump chain are a given list is measurable. -/
 theorem measurableSet_ctmcJumpPrefix_eq [Finite ι] (i : ι) (k : ℕ) (l : List ι) :
     MeasurableSet {ω | ctmcJumpPrefix i ω k = l} := by
   by_cases hl : l.length = k + 1
@@ -111,7 +112,8 @@ theorem measurableSet_ctmcJumpPrefix_eq [Finite ι] (i : ι) (k : ℕ) (l : List
     rw [this]
     exact MeasurableSet.empty
 
-/-- The first coordinate of a step sends `i` to `j` with probability `Π i j`. -/
+/-- For a rate matrix `Q` on a finite state space with the discrete σ-algebra, the first
+coordinate of a step sends `i` to `j` with probability `Π i j`. -/
 theorem ctmcStepMeasure_apply_eq (hQ : IsRateMatrix Q) (i j : ι) :
     ctmcStepMeasure hQ {s | s.1 i = j} = hQ.ctmcJumpPMF i j := by
   have hset : {s : (ι → ι) × ℝ | s.1 i = j} =
@@ -133,9 +135,10 @@ theorem ctmcStepMeasure_apply_eq (hQ : IsRateMatrix Q) (i j : ι) :
   rw [Finset.prod_eq_single i (fun l _ hl ↦ by simp [hl]) (by simp)]
   simp [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton j)]
 
-/-- **The law of the jump chain**: the first `k + 1` states of the jump chain started at `i`
-form the list `l` with the probability that the discrete-time chain with transition
-probabilities `Π` (`ctmcJumpPath hQ k i`) gives to `l`. -/
+/-- **The law of the jump chain**: for a rate matrix `Q` on a finite state space with the discrete
+σ-algebra, the first `k + 1` states of the jump chain started at `i` form the list `l` with the
+probability that the discrete-time chain with transition probabilities `Π`
+(`ctmcJumpPath hQ k i`) gives to `l`. -/
 theorem ctmcInputMeasure_ctmcJumpPrefix_eq (hQ : IsRateMatrix Q) (k : ℕ) (i : ι) (l : List ι) :
     ctmcInputMeasure hQ {ω | ctmcJumpPrefix i ω k = l} = ctmcJumpPath hQ k i l := by
   induction k generalizing i l with
@@ -198,8 +201,9 @@ theorem ctmcInputMeasure_ctmcJumpPrefix_eq (hQ : IsRateMatrix Q) (k : ℕ) (i : 
       rw [this, measure_empty, hzero l hl]
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Any function, with values in a countable space with measurable singletons, of the first
-`k + 1` states of the jump chain is measurable. -/
+/-- For a finite state space with the discrete σ-algebra, any function, with values in a
+countable space with measurable singletons, of the first `k + 1` states of the jump chain is
+measurable. -/
 theorem measurable_comp_ctmcJumpPrefix [Finite ι] (i : ι) (k : ℕ) {β : Type*} [MeasurableSpace β]
     [MeasurableSingletonClass β] [Countable β] (F : List ι → β) :
     Measurable fun ω ↦ F (ctmcJumpPrefix i ω k) := by
@@ -211,9 +215,9 @@ theorem measurable_comp_ctmcJumpPrefix [Finite ι] (i : ι) (k : ℕ) {β : Type
   rw [this]
   exact MeasurableSet.biUnion (Set.to_countable _) fun l _ ↦ measurableSet_ctmcJumpPrefix_eq i k l
 
-/-- **The law of a function of the jump chain**: for any map `F` from lists of states to a
-countable space with measurable singletons, `F [Y 0, …, Y k]` has the law of `F` under
-`ctmcJumpPath hQ k i`. -/
+/-- **The law of a function of the jump chain**: for a rate matrix `Q` on a finite state space
+with the discrete σ-algebra and any map `F` from lists of states to a countable space with
+measurable singletons, `F [Y 0, …, Y k]` has the law of `F` under `ctmcJumpPath hQ k i`. -/
 theorem map_ctmcInputMeasure_comp_ctmcJumpPrefix (hQ : IsRateMatrix Q) (k : ℕ) (i : ι)
     {β : Type*} [MeasurableSpace β] [MeasurableSingletonClass β] [Countable β]
     (F : List ι → β) :
