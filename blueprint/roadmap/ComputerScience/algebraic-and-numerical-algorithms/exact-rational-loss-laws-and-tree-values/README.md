@@ -5,3 +5,4 @@ Exact computations with rational numbers: the law of a sum of independent losses
 - [Exact rational convolution of finite loss laws](exact-rational-convolution-of-finite-loss-laws/README.md)
 - [Finite count-mixture (aggregate loss) law](finite-count-mixture-aggregate-loss-law/README.md)
 - [Exact rational finite-tree evaluator](snell-rat.md)
+- [Backward-induction error bound on a finite binomial tree](backward-induction-error-bound-on-a-finite-binom/README.md)
