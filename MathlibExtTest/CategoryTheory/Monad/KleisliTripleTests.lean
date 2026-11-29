@@ -35,28 +35,17 @@ private def partiality : KleisliTriple (Type) where
     cases x <;> rfl
 
 private lemma partial_obj (X : Type) : partiality.obj X = Option X :=
-  KleisliTriple.mk_obj _ _ _ _ _ _ X
+  (KleisliTriple.mk_components _ _ _ _ _ _).1 X
 
 private lemma partial_unit (X : Type) : partiality.unit X ≍ optionUnit X :=
-  KleisliTriple.mk_unit _ _ _ _ _ _ X
+  (KleisliTriple.mk_components _ _ _ _ _ _).2.1 X
 
 private lemma partial_extend {X Y : Type} (f : X ⟶ partiality.obj Y) (g : X ⟶ Option Y)
     (h : f ≍ g) : partiality.extend f ≍ optionExtend g :=
-  KleisliTriple.mk_extend _ _ _ _ _ _ f g h
+  (KleisliTriple.mk_components _ _ _ _ _ _).2.2 f g h
 
 private def first : Option Bool ⟶ Option Bool := ↾id
 private def second : Bool ⟶ Option Nat := ↾fun b => if b then some 7 else none
-
--- Compute the three laws directly on the supplied operations, without projecting the triple laws.
-example (x : Option Bool) : (optionExtend (optionUnit Bool)) x = x := by
-  cases x <;> rfl
-
-example (b : Bool) : (optionUnit Bool ≫ optionExtend second) b = second b := rfl
-
-example (x : Option (Option Bool)) :
-    (optionExtend first ≫ optionExtend second) x =
-      (optionExtend (first ≫ optionExtend second)) x := by
-  cases x <;> rfl
 
 private def secondInTriple : Bool ⟶ partiality.obj Nat :=
   second ≫ eqToHom (partial_obj Nat).symm
@@ -66,7 +55,11 @@ example (g : partiality.obj Nat ⟶ Unit) :
     partiality.unit Bool ≫ partiality.extend secondInTriple ≫ g = secondInTriple ≫ g :=
   partiality.unit_extend_assoc secondInTriple g
 
--- Default simp normalizes functorial composition and the monad's right unit.
+-- Exercise fusion of two extensions as well as the monad laws.
+example {X Y Z : Type} (f : X ⟶ partiality.obj Y) (g : Y ⟶ partiality.obj Z) :
+    partiality.extend f ≫ partiality.extend g = partiality.extend (f ≫ partiality.extend g) := by
+  simp only [partiality.extend_comp f g]
+
 example {X Y Z : Type} (f : X ⟶ Y) (g : Y ⟶ Z) :
     partiality.toMonad.map (f ≫ g) = partiality.toMonad.map f ≫ partiality.toMonad.map g := by
   simp
@@ -74,6 +67,30 @@ example {X Y Z : Type} (f : X ⟶ Y) (g : Y ⟶ Z) :
 example : partiality.toMonad.map (partiality.toMonad.η.app Bool) ≫
     partiality.toMonad.μ.app Bool = 𝟙 _ := by
   simp
+
+section KleisliSimp
+
+variable {X Y Z : Kleisli partiality.toMonad}
+
+example (f : X ⟶ Y) : (𝟙 X ≫ f).of = f.of := by simp
+
+example (f : X ⟶ Y) : (f ≫ 𝟙 Y).of = f.of := by simp
+
+example {A B : Type} (h : A ⟶ B)
+    (f : (Kleisli.Adjunction.toKleisli partiality.toMonad).obj B ⟶ Z) :
+    ((Kleisli.Adjunction.toKleisli partiality.toMonad).map h ≫ f).of = h ≫ f.of := by
+  simp only [Kleisli.category_comp_of, Kleisli.Adjunction.toKleisli_map_of, Category.assoc,
+    ← partiality.toMonad.η.naturality_assoc, partiality.toMonad.left_unit, Functor.id_map,
+    Category.comp_id f.of]
+
+-- State the normal form with explicit transports so the goal also elaborates under opacity.
+example (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (f ≫ g).of ≫ eqToHom (partiality.toMonad_obj Z.of) =
+      (f.of ≫ eqToHom (partiality.toMonad_obj Y.of)) ≫
+        partiality.extend (g.of ≫ eqToHom (partiality.toMonad_obj Z.of)) := by
+  simp only [Kleisli.category_comp_of, Category.assoc, partiality.toMonad_extend_transport]
+
+end KleisliSimp
 
 private def expected (x : Option Bool) : Option Nat :=
   match x with
@@ -99,8 +116,11 @@ example : partiality.toMonad.obj Bool = Option Bool :=
 
 private abbrev Partial (X : Type) : Kleisli partiality.toMonad := Kleisli.mk partiality.toMonad X
 
-example : Kleisli.Hom.of (𝟙 (Partial Bool)) ≍ ↾(some : Bool → Option Bool) :=
-  (partiality.kleisli_id_of_heq (Partial Bool)).trans (partial_unit Bool)
+example : Kleisli.Hom.of (𝟙 (Partial Bool)) ≍ ↾(some : Bool → Option Bool) := by
+  refine ((comp_eqToHom_heq _ (partiality.toMonad_obj Bool)).symm).trans ?_
+  change partiality.toMonad.η.app Bool ≫ eqToHom (partiality.toMonad_obj Bool) ≍ _
+  rw [partiality.toMonad_unit_transport]
+  exact partial_unit Bool
 
 -- Mathlib's Kleisli homs use the induced monad's object map, so transport each target explicitly.
 private def firstArrow : Partial (Option Bool) ⟶ Partial Bool :=
@@ -111,7 +131,11 @@ private def secondArrow : Partial Bool ⟶ Partial Nat :=
   Kleisli.Hom.mk (secondInTriple ≫ eqToHom (partiality.toMonad_obj Nat).symm)
 
 example : (firstArrow ≫ secondArrow).of ≍ ↾expected := by
-  refine (partiality.kleisli_comp_of_heq firstArrow secondArrow).trans ?_
+  refine ((comp_eqToHom_heq _ (partiality.toMonad_obj Nat)).symm).trans ?_
+  change (firstArrow.of ≫ partiality.toMonad.map secondArrow.of ≫ partiality.toMonad.μ.app Nat) ≫
+    eqToHom (partiality.toMonad_obj Nat) ≍ _
+  simp only [Category.assoc, partiality.toMonad_extend_transport]
+  rw [← Category.assoc]
   refine (heq_comp rfl (partial_obj Bool) (partial_obj Nat) ?_ ?_).trans
     (heq_of_eq partial_composite)
   · simp [firstArrow]
@@ -119,8 +143,18 @@ example : (firstArrow ≫ secondArrow).of ≍ ↾expected := by
     simp [secondArrow, secondInTriple]
 
 -- The induced functor sends an ordinary function to its pointwise action on `Option`.
-example : partiality.toMonad.map (↾Bool.not : Bool ⟶ Bool) ≍ ↾(fun x : Option Bool => x.map Bool.not) := by
-  refine (partiality.toMonad_map_heq (↾Bool.not : Bool ⟶ Bool)).trans ?_
+example : partiality.toMonad.map (↾Bool.not : Bool ⟶ Bool) ≍
+    ↾(fun x : Option Bool => x.map Bool.not) := by
+  let f : Bool ⟶ Bool := ↾Bool.not
+  have hm : (partiality.toMonad.map (f ≫ partiality.toMonad.η.app Bool) ≫
+      partiality.toMonad.μ.app Bool) = partiality.toMonad.map f := by
+    rw [partiality.toMonad.map_comp, Category.assoc, partiality.toMonad.right_unit,
+      Category.comp_id]
+  have h := partiality.toMonad_extend_transport (f ≫ partiality.toMonad.η.app Bool)
+  rw [← Category.assoc, hm, Category.assoc f, partiality.toMonad_unit_transport] at h
+  refine ((comp_eqToHom_heq _ (partiality.toMonad_obj Bool)).symm.trans
+    (heq_of_eq h)).trans ?_
+  rw [eqToHom_comp_heq_iff]
   refine (partial_extend _ _ ?_).trans (heq_of_eq partial_map)
   exact heq_comp rfl rfl (partial_obj Bool) HEq.rfl (partial_unit Bool)
 
@@ -152,10 +186,10 @@ private def constant : KleisliTriple (Type) where
   extend_comp _ _ := rfl
 
 private lemma constant_obj (X : Type) : constant.obj X = Unit :=
-  KleisliTriple.mk_obj _ _ _ _ _ _ X
+  (KleisliTriple.mk_components _ _ _ _ _ _).1 X
 
 private lemma constant_unit (X : Type) : constant.unit X ≍ ↾(fun _ : X => ()) :=
-  KleisliTriple.mk_unit _ _ _ _ _ _ X
+  (KleisliTriple.mk_components _ _ _ _ _ _).2.1 X
 
 example : ¬ constant.HasMonoUnit := by
   intro h
@@ -166,5 +200,8 @@ example : ¬ constant.HasMonoUnit := by
 
 private abbrev ConstantBool : Kleisli constant.toMonad := Kleisli.mk constant.toMonad Bool
 
-example : Kleisli.Hom.of (𝟙 ConstantBool) ≍ ↾(fun _ : Bool => ()) :=
-  (constant.kleisli_id_of_heq ConstantBool).trans (constant_unit Bool)
+example : Kleisli.Hom.of (𝟙 ConstantBool) ≍ ↾(fun _ : Bool => ()) := by
+  refine ((comp_eqToHom_heq _ (constant.toMonad_obj Bool)).symm).trans ?_
+  change constant.toMonad.η.app Bool ≫ eqToHom (constant.toMonad_obj Bool) ≍ _
+  rw [constant.toMonad_unit_transport]
+  exact constant_unit Bool
