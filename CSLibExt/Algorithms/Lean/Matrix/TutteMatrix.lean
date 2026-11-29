@@ -20,7 +20,9 @@ formal variable per unordered pair of distinct vertices. An edge contributes its
 above the diagonal and its negative below the diagonal; nonedges and the diagonal are zero.
 The transpose is the negative of the matrix. In the determinant expansion every term is a
 signed product of `n` polynomials of total degree at most one, so the determinant has total
-degree at most `n`, also for the empty graph.
+degree at most `n`, also for the empty graph. As background, not proved here: for $n = 0$ the
+empty determinant is one (`Matrix.det_isEmpty`), and both the zero polynomial and the constant
+one have total degree zero (`MvPolynomial.totalDegree_zero`, `MvPolynomial.totalDegree_one`).
 
 ## References
 
@@ -45,7 +47,7 @@ variable {n : ℕ} (R : Type*) [CommRing R] (G : SimpleGraph (Fin n))
 as `Fin n` and a commutative coefficient ring `R`, use one formal variable $x_{ij}$ for
 each pair $i<j$, including nonedges. For an edge at $(i,j)$ use $x_{ij}$ if $i<j$ and
 $-x_{ji}$ if $j<i$. Nonedges, including the diagonal, have entry zero. If $n=0$ the
-matrix is empty (its determinant is one).
+matrix is empty.
 
 This uses the sign convention of Anupam Gupta, Definition 8.9 (p. 105), and allows any
 commutative ring in place of the integers in W. T. Tutte, §2 (pp. 108–109). -/
@@ -97,8 +99,7 @@ public theorem tutteMatrix_transpose : (tutteMatrix R G).transpose = -tutteMatri
       neg_zero]
 
 /-- **Total degree of the Tutte determinant.** For a simple graph on `Fin n` and a
-commutative coefficient ring `R`, the total degree of its Tutte determinant is at most $n$.
-The zero polynomial and the empty determinant (one) both have total degree zero. -/
+commutative coefficient ring `R`, the total degree of its Tutte determinant is at most $n$. -/
 public theorem tutteMatrix_det_totalDegree_le : (tutteMatrix R G).det.totalDegree ≤ n := by
   have hX (s : {p : Fin n × Fin n // p.1 < p.2}) :
       (MvPolynomial.X s : MvPolynomial _ R).totalDegree ≤ 1 := by
