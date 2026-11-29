@@ -94,7 +94,7 @@ may depend only on these examples. -/
 def pastSigma (Z : ℕ → Ω → 𝒵) (t : ℕ) : MeasurableSpace Ω :=
   ⨆ i ∈ Set.Iio t, MeasurableSpace.comap (Z i) inferInstance
 
-/-- The past σ-algebra is a sub-σ-algebra of the ambient one. -/
+/-- The past σ-algebra is a sub-σ-algebra of the ambient one when the examples are measurable. -/
 theorem pastSigma_le {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t))
     (t : ℕ) : pastSigma Z t ≤ ‹MeasurableSpace Ω› := by
   change (⨆ i ∈ Set.Iio t, MeasurableSpace.comap (Z i) inferInstance) ≤ _
@@ -107,8 +107,9 @@ theorem pastSigma_mono {Z : ℕ → Ω → 𝒵} {s t : ℕ} (h : s ≤ t) :
   biSup_mono fun _ hi => lt_of_lt_of_le hi h
 
 omit [IsProbabilityMeasure μ] in
-/-- A past-measurable random variable is independent of the current example,
-since the strict past is independent of the current example. -/
+/-- A past-measurable random variable is independent of the current example
+when the examples are measurable and mutually independent, since the strict
+past is independent of the current example. -/
 theorem indepFun_of_measurable_past {α : Type*} [MeasurableSpace α]
     {Z : ℕ → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t)) (hind : iIndepFun Z μ) (t : ℕ)
     {X : Ω → α} (hX : Measurable[pastSigma Z t] X) : IndepFun X (Z t) μ := by
