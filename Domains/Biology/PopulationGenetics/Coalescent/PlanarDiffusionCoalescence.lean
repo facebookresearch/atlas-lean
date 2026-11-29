@@ -70,8 +70,8 @@ $$\psi(t) = \frac{1}{2 D_e(t)} \cdot \frac{1}{4 \pi \sigma^2 t}
 defined for all real arguments with Lean's convention $1/0 = 0$.
 
 `pairwise_coalescence_planar_diffusion` reads it as a coalescence intensity under these
-hypotheses: $\sigma > 0$, $t > 0$ and $D_e(t) > 0$; the positions of the two lineages at time $t$
-are independent, with the planar Gaussian laws $N(x_0, \sigma^2 t I_2)$ and
+hypotheses: $\sigma > 0$, $t > 0$ and $D_e(t) > 0$; the positions of the two lineages at each
+time $t > 0$ are independent, with the planar Gaussian laws $N(x_0, \sigma^2 t I_2)$ and
 $N(y_0, \sigma^2 t I_2)$, where $\|x_0 - y_0\| = r$; and the coalescence kernels are nonnegative
 Lebesgue-integrable functions of total mass $1/(2 D_e(t))$ that vanish outside a closed disc about
 the origin whose radius tends to $0$. Then $\psi(t)$ is the limit of the first-order coalescence
