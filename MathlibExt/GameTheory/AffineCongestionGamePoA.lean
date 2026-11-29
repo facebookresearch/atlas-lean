@@ -30,7 +30,8 @@ Awerbuch, Azar and Epstein: three players, resources `inl j` and `inr j` for `j 
 ## Main results
 
 * `AffineCongestionGame.expected_socialCost_le_of_isCoarseCorrelatedEq`: price of anarchy `5/2`
-  for coarse correlated equilibria (Roughgarden 2015, Example 2.5 with Theorem 3.2).
+  for coarse correlated equilibria (Roughgarden 2015, Example 2.5 with Theorem 3.2, extended
+  to an additive `ε`).
 * `AffineCongestionGame.tightGame`, `AffineCongestionGame.isPureNash_tightGame`,
   `AffineCongestionGame.socialCost_tightGame_false_le`,
   `AffineCongestionGame.socialCost_tightGame_true_eq`: the bound `5/2` is attained, already
@@ -56,7 +57,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, F
   {R : Type*} [DecidableEq R] (G : CongestionGame ι R S)
 
 /-- **Price of anarchy `5/2` for coarse correlated equilibria** (Roughgarden 2015, Example 2.5
-with Theorem 3.2): with delays `aₑ n + bₑ`, `aₑ, bₑ ≥ 0`, the expected social cost of an
+with Theorem 3.2, extended to an additive `ε`): with finitely many resources and delays
+`aₑ n + bₑ`, `aₑ, bₑ ≥ 0`, the expected social cost of an
 `ε`-coarse correlated equilibrium `σ` is at most `5/2 C(t) + 3/2 |ι| ε` for every profile `t`;
 for `ε = 0` it is at most `5/2` times the social cost of every profile. -/
 theorem expected_socialCost_le_of_isCoarseCorrelatedEq [Finite R] {a b : R → ℝ}
@@ -78,6 +80,7 @@ noncomputable def tightGame : CongestionGame (Fin 3) (Fin 3 ⊕ Fin 3) (fun _ =>
   uses i b := if b then {.inl (i + 1), .inl (i + 2), .inr (i + 1)} else {.inl i, .inr i}
   delay _ k := k
 
+-- The `decide` computations below range over the resource type `Fin 3 ⊕ Fin 3`.
 local instance : Fintype (Fin 3 ⊕ Fin 3) :=
   Fintype.ofEquiv (Bool × Fin 3) (Equiv.boolProdEquivSum (Fin 3))
 
@@ -221,8 +224,11 @@ theorem socialCost_tightGame_false_le (t : Fin 3 → Bool) :
 /-- **The price of anarchy `5/2` is attained**: a pure Nash equilibrium of `tightGame` costs
 exactly `5/2` times the optimum. -/
 theorem socialCost_tightGame_true_eq :
-    socialCost tightGame.cost (fun _ => true) =
-      5 / 2 * socialCost tightGame.cost (fun _ => false) := by
+    IsPureNash tightGame.cost (fun _ => true) ∧
+      (∀ t, socialCost tightGame.cost (fun _ => false) ≤ socialCost tightGame.cost t) ∧
+      socialCost tightGame.cost (fun _ => true) =
+        5 / 2 * socialCost tightGame.cost (fun _ => false) := by
+  refine ⟨isPureNash_tightGame, socialCost_tightGame_false_le, ?_⟩
   rw [socialCost_tightGame_true, socialCost_tightGame_false]
   norm_num
 
