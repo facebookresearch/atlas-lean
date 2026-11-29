@@ -54,14 +54,19 @@ noncomputable def cellMass {α C : Type*} [Fintype α] [DecidableEq C] (p : α �
     (c : C) : ℝ :=
   ∑ x ∈ univ.filter (fun x => G x = c), p x
 
-/-- The cell mean `E[Y | G = c] = (∑ x ∈ {G = c}, p x * Y x) / P(G = c)`. On a cell of mass
-`0` Lean's `x / 0 = 0` gives the value `0`; no statement in this file depends on that value. -/
+/-- The cell mean: the weighted sum `∑ x ∈ {G = c}, p x * Y x` divided by `cellMass p G c`. On a
+cell of mass `0` Lean's `x / 0 = 0` gives the value `0`; no statement in this file depends on
+that value. For nonnegative weights `p` and a cell of positive mass it is the conditional
+expectation `E[Y | G = c]` under the law proportional to `p`. With signed weights it is only a
+weighted quotient: the weights `(2, -1)` with the values `(0, 1)` on one cell give `-1`. -/
 noncomputable def cellMean {α C : Type*} [Fintype α] [DecidableEq C] (p : α → ℝ) (G : α → C)
     (Y : α → ℝ) (c : C) : ℝ :=
   (∑ x ∈ univ.filter (fun x => G x = c), p x * Y x) / cellMass p G c
 
-/-- The within-cell variance `Var(Y | G = c) = E[(Y - E[Y | G = c]) ^ 2 | G = c]`; `0` on a
-cell of mass `0`. -/
+/-- The weighted sum `∑ x ∈ {G = c}, p x * (Y x - cellMean p G Y c) ^ 2` divided by
+`cellMass p G c`; `0` on a cell of mass `0`. For nonnegative weights `p` and a cell of positive
+mass it is the within-cell variance `Var(Y | G = c) = E[(Y - E[Y | G = c]) ^ 2 | G = c]`; with
+negative weights it can be negative. -/
 noncomputable def cellVar {α C : Type*} [Fintype α] [DecidableEq C] (p : α → ℝ) (G : α → C)
     (Y : α → ℝ) (c : C) : ℝ :=
   (∑ x ∈ univ.filter (fun x => G x = c), p x * (Y x - cellMean p G Y c) ^ 2) / cellMass p G c
