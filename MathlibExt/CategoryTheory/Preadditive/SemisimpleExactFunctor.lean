@@ -42,8 +42,8 @@ lemma additive_map_shortExact_of_allProjective (S : ShortComplex C) (hS : S.Shor
     (S.map F).ShortExact :=
   ((hS.splittingOfProjective).map F).shortExact
 
-/-- An additive functor from an all-projective abelian category preserves both finite limits
-and finite colimits. -/
+/-- For abelian categories C,D with every object of C projective, every additive functor
+F : C → D preserves finite limits and finite colimits. -/
 lemma additive_preservesFiniteLimits_and_finiteColimits_of_allProjective :
     PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
   ((F.exact_tfae).out 1 4).1 (additive_map_shortExact_of_allProjective F)

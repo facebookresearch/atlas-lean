@@ -64,8 +64,8 @@ theorem isZero_outside_of_finiteSupport (a b c e : ℤ)
 
 /-- Projectivity of the image cone terms.
 
-For additive i : P → A, if every i(F_j) and i(G_j) is projective, then every i(Cone(φ)_j) is
-projective through the cone biproduct charts. -/
+For an additive functor i : P → A into an abelian category A, if every i(F_j) and i(G_j)
+is projective, then every i(Cone(φ)_j) is projective through the cone biproduct charts. -/
 theorem projective_image_term (i : P ⥤ A) [i.Additive]
     (hF : ∀ j : ℤ, Projective (i.obj (F.X j)))
     (hG : ∀ j : ℤ, Projective (i.obj (G.X j))) (j : ℤ) :
@@ -141,8 +141,9 @@ theorem mapped_inr_comp_mappedAugmentation (i : P ⥤ A) [i.Additive]
     _ = inr ψ ≫ D := congrArg (fun f => f ≫ D) (map_inr φ i)
     _ = β := HomologicalComplex.homotopyCofiber.inr_desc ψ β h
 
-/-- A bounded-above mapped cone with projective image terms is K-projective. Only upper
-support bounds on the two source complexes are required. -/
+/-- For an additive functor i : P → A into an abelian category A, suppose F.X j is zero
+for j > b, G.X j is zero for j > e, and every i(F.X j) and i(G.X j) is projective.
+Then the mapped cone i(Cone φ) is K-projective. No lower support bound is needed. -/
 theorem mappedCone_isKProjective_of_boundedAbove (i : P ⥤ A) [i.Additive] (b e : ℤ)
     (hF : ∀ j : ℤ, b < j → IsZero (F.X j))
     (hG : ∀ j : ℤ, e < j → IsZero (G.X j))
@@ -163,8 +164,9 @@ theorem mappedCone_isKProjective_of_boundedAbove (i : P ⥤ A) [i.Additive] (b e
 
 /-- K-projectivity of a finitely supported image cone.
 
-Under the finite support windows and projectivity of all image terms of F and G, the mapped
-cone is K-projective. -/
+For an additive functor i : P → A into an abelian category A, suppose F has support in
+[a,b], G has support in [c,e], and every i(F.X j) and i(G.X j) is projective. Then the
+mapped cone i(Cone φ) is K-projective. -/
 theorem mappedCone_isKProjective (i : P ⥤ A) [i.Additive] (a b c e : ℤ)
     (hF : ∀ j : ℤ, j < a ∨ b < j → IsZero (F.X j))
     (hG : ∀ j : ℤ, j < c ∨ e < j → IsZero (G.X j))
