@@ -124,33 +124,6 @@ private theorem writes_separated (j i : Fin 2) :
     (writes j i).Pairwise fun p q ↦ p.2 ≤ q.1 ∨ q.2 ≤ p.1 := by
   fin_cases j <;> fin_cases i <;> exact periodic_pairwise (by decide)
 
-private theorem cutoff_at_write {j i : Fin 2} {p q : ℝ≥0 × ℝ≥0}
-    (hp : p ∈ writes j i) (hq : q ∈ writes j i) (hne : p.2 ≠ q.2) :
-    q.2 ≤ p.2 ↔ q.2 ≤ p.1 := by
-  rcases writes_separated j i hp hq (fun h ↦ hne (congrArg Prod.snd h)) with hpq | hqp
-  · have hlt := hpq.trans_lt (writes_pos j i q hq)
-    exact iff_of_false hlt.not_ge ((writes_pos j i p hp).trans hlt).not_ge
-  · exact iff_of_true (hqp.trans (writes_pos j i p hp).le) hqp
-
-private theorem changes_are_finite (j i : Fin 2) : (Prod.snd '' changingWrites j i).Finite := by
-  apply (show ({2, 4, 9, 10} : Set ℝ≥0).Finite by simp).subset
-  rintro _ ⟨p, ⟨hp, hchange⟩, rfl⟩
-  by_contra h
-  have h2 : p.2 ≠ 2 := fun heq ↦ h (by simp [heq])
-  have h4 : p.2 ≠ 4 := fun heq ↦ h (by simp [heq])
-  have h9 : p.2 ≠ 9 := fun heq ↦ h (by simp [heq])
-  have h10 : p.2 ≠ 10 := fun heq ↦ h (by simp [heq])
-  apply hchange
-  fin_cases j <;> fin_cases i
-  · have hcut := cutoff_at_write hp (show (7, 9) ∈ writes 0 0 from ⟨1, by norm_num⟩) h9
-    simp [trace, hcut]
-  · have hcut := cutoff_at_write hp (show (1, 2) ∈ writes 0 1 from ⟨0, by norm_num⟩) h2
-    simp [trace, hcut]
-  · have hc₄ := cutoff_at_write hp (show (3, 4) ∈ writes 1 0 from ⟨0, by norm_num⟩) h4
-    have hc₁₀ := cutoff_at_write hp (show (9, 10) ∈ writes 1 0 from ⟨1, by norm_num⟩) h10
-    simp [trace, hc₄, ← not_le, hc₁₀]
-  · simp [trace]
-
 private theorem validTrace : IsTotallyAsynchronousRun id univ update trace writes := by
   apply isTotallyAsynchronousRun_iff.mpr
   refine ⟨writes_pos, writes_separated, ?_, ?_, ?_, ?_, ?_⟩
@@ -194,7 +167,7 @@ private theorem validTrace : IsTotallyAsynchronousRun id univ update trace write
       by_cases hk' : (9 : ℝ≥0) ≤ 6 * (k : ℝ≥0) + 3 <;> simp [trace, hcut, hk']
     · exact (hne rfl).elim
   · intro j i
-    refine ⟨(changes_are_finite j i).isWF, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_⟩
     · intro s t hst h
       fin_cases j <;> fin_cases i
       · have h9 := cutoff_iff hst h change₉
@@ -251,7 +224,7 @@ example : ¬ IsTotallyAsynchronousRun id univ update
     have hnot : ¬ (↑(6 * k + 2 : ℕ) : ℝ≥0) ≤ 1 := by
       exact_mod_cast (show ¬ 6 * k + 2 ≤ 1 by omega)
     exact hnot hu.2
-  have heq := (hstable 0 1).2.1 0 1 (by norm_num) (hgap.mono_right (image_mono fun _ hp ↦ hp.1))
+  have heq := (hstable 0 1).1 0 1 (by norm_num) (hgap.mono_right (image_mono fun _ hp ↦ hp.1))
   norm_num [trace] at heq
 
 -- A different mapping cannot declare the first computation's output to be the new remote
@@ -378,14 +351,8 @@ example : IsTotallyAsynchronousRun id univ id (fun _ _ _ ↦ (⊥ : EReal)) accu
     exact (hne (Subsingleton.elim _ _)).elim
   · exact fun _ _ _ _ ↦ ⟨mem_univ _, fun _ _ ↦ rfl⟩
   · exact fun _ _ _ _ _ _ _ _ ↦ rfl
-  · intro j i
-    suffices he : Prod.snd '' {p ∈ accumulatingWrites j (id i) |
-        (⊥ : EReal) ≠ ⊥} = ∅ by
-      dsimp only
-      rw [he]
-      exact ⟨isWF_empty, fun _ _ _ _ ↦ rfl, fun _ ↦ continuousWithinAt_const,
-        fun _ _ ↦ continuousWithinAt_const⟩
-    simp
+  · exact fun _ _ ↦ ⟨fun _ _ _ _ ↦ rfl, fun _ ↦ continuousWithinAt_const,
+      fun _ _ ↦ continuousWithinAt_const⟩
   · intro m a
     obtain ⟨k, hk⟩ := exists_nat_gt a
     have hs : (k : ℝ≥0) ≤ ↑(k + 1 : ℕ) := by exact_mod_cast (show k ≤ k + 1 by omega)
@@ -401,7 +368,7 @@ example : ¬ IsTotallyAsynchronousRun id univ id jumpTrace accumulatingWrites :=
     rintro ⟨p, ⟨hp, _⟩, hfinish⟩
     exact accumulatingWrites_no_one ⟨p, hp, hfinish⟩
   have htop : Tendsto (fun t ↦ jumpTrace t 0 0) (𝓝[Iio 1] (1 : ℝ≥0)) (𝓝 ⊤) := by
-    simpa [ContinuousWithinAt, jumpTrace] using (hhold 0 0).2.2.2 1 hnot
+    simpa [ContinuousWithinAt, jumpTrace] using (hhold 0 0).2.2 1 hnot
   have hbot : Tendsto (fun t ↦ jumpTrace t 0 0) (𝓝[Iio 1] (1 : ℝ≥0)) (𝓝 ⊥) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [self_mem_nhdsWithin (s := Iio (1 : ℝ≥0))] with t ht
