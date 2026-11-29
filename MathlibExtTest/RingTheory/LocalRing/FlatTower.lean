@@ -69,5 +69,5 @@ example {R S S' M : Type u} [CommRing R] [CommRing S] [CommRing S'] [Algebra R S
     [IsScalarTower S S' M] [Module.Finite S' M] [Nontrivial M] (hflat : Module.Flat R M)
     (hfib : Module.Flat (S ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R S))
       (M ⧸ ((IsLocalRing.maximalIdeal R).map (algebraMap R S) • ⊤ : Submodule S M))) :
-    Module.Flat S M :=
-  (Module.flat_of_flat_of_flat_quotient_maximalIdeal_smul S' hflat hfib).2
+    Module.Flat R S ∧ Module.Flat S M :=
+  Module.flat_and_flat_of_flat_of_flat_quotient_maximalIdeal_smul S' hflat hfib
