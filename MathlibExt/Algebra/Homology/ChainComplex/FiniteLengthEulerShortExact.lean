@@ -62,9 +62,12 @@ theorem finiteLengthEuler_shortExact {R : Type u} [Ring R]
       ((hbound₃ i hi).eq_of_tgt _ _)
   have hterms₂ (i : ℕ) (hi : i < c) : IsFiniteLength R (S.X₂.X i) := by
     apply Module.length_ne_top_iff.mp
-    rw [hlength i, ENat.add_eq_top]
-    exact not_or.mpr ⟨Module.length_ne_top_iff.mpr (hterms₁ i hi),
-      Module.length_ne_top_iff.mpr (hterms₃ i hi)⟩
+    rw [hlength i]
+    intro ht
+    rcases (ENat.add_eq_top (a := Module.length R (S.X₁.X i))
+      (b := Module.length R (S.X₃.X i))).mp ht with ht | ht
+    · exact (Module.length_ne_top_iff.mpr (hterms₁ i hi)) ht
+    · exact (Module.length_ne_top_iff.mpr (hterms₃ i hi)) ht
   have hterm (i : ℕ) (hi : i < c) :
       ((Module.length R (S.X₂.X i)).toNat : ℤ) =
         (Module.length R (S.X₁.X i)).toNat + (Module.length R (S.X₃.X i)).toNat := by

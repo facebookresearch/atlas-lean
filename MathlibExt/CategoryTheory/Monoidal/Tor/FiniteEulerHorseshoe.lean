@@ -60,6 +60,8 @@ private def tensorMiddleProductIso (j : ℕ) :
         ((((tensoringLeft (ModuleCat.{u} R)).obj M).obj (P₁.complex.X j)) ×
           (((tensoringLeft (ModuleCat.{u} R)).obj M).obj (P₃.complex.X j))) :=
   let F := (tensoringLeft (ModuleCat.{u} R)).obj M
+  letI : PreservesBinaryBiproducts F :=
+    preservesBinaryBiproducts_of_preservesBiproducts F
   F.mapIso (ProjectiveResolution.horseshoe_middle_X_iso hS P₁ P₃ j) ≪≫
     F.mapBiprod (P₁.complex.X j) (P₃.complex.X j) ≪≫
       ModuleCat.biprodIsoProd (F.obj (P₁.complex.X j)) (F.obj (P₃.complex.X j))
@@ -93,9 +95,14 @@ private theorem tensorMiddle_finiteLength (c : ℕ)
     IsFiniteLength R
       (((tensoringLeft (ModuleCat.{u} R)).obj M).obj ((middle (R := R) hS P₁ P₃).complex.X j)) := by
   apply Module.length_ne_top_iff.mp
-  rw [tensorMiddle_length R M hS P₁ P₃ j, ENat.add_eq_top]
-  exact not_or.mpr ⟨Module.length_ne_top_iff.mpr (hterms₁ j hj),
-    Module.length_ne_top_iff.mpr (hterms₃ j hj)⟩
+  rw [tensorMiddle_length R M hS P₁ P₃ j]
+  intro ht
+  rcases (ENat.add_eq_top
+    (a := Module.length R (((tensoringLeft (ModuleCat.{u} R)).obj M).obj (P₁.complex.X j)))
+    (b := Module.length R (((tensoringLeft (ModuleCat.{u} R)).obj M).obj (P₃.complex.X j)))).mp ht
+    with ht | ht
+  · exact (Module.length_ne_top_iff.mpr (hterms₁ j hj)) ht
+  · exact (Module.length_ne_top_iff.mpr (hterms₃ j hj)) ht
 
 /-- Construct finite Tor data for the middle of a short-exact module sequence from its actual
 horseshoe resolution. Only the two endpoint support bounds and finite tensor-term lengths
