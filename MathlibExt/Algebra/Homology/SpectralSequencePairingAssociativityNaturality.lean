@@ -15,6 +15,7 @@ module
 public import MathlibExt.Algebra.Homology.SpectralSequencePairingNaturality
 public import MathlibExt.Algebra.Homology.GenericSpectralSequenceMapCompatibility
 public import MathlibExt.CategoryTheory.Monoidal.PairingDescentCoherence
+public import Mathlib.CategoryTheory.Limits.Shapes.NormalMono.Equalizers
 
 /-!
 # Mixed associativity of interval and spectral-page products
@@ -46,6 +47,15 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Monoida
   [∀ A : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft A)]
   [∀ A : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight A)]
   {X Y Z U V L W : SpectralObject C EInt}
+
+
+private instance tensorLeft_preservesEpimorphisms (A : C) :
+    (tensorLeft A).PreservesEpimorphisms :=
+  NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels (tensorLeft A)
+
+private instance tensorRight_preservesEpimorphisms (A : C) :
+    (tensorRight A).PreservesEpimorphisms :=
+  NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels (tensorRight A)
 
 /-- The long interval product at a specified sum cut.
 
@@ -125,21 +135,28 @@ theorem windowPairTo_associativity
     L.windowπ (n + (m + k)) (a + (b + c)) ℓ u hℓ hu
   let eW := W.windowToCycles (n + (m + k)) (a + (b + c)) ℓ hℓ ≫
     W.windowπ (n + (m + k)) (a + (b + c)) ℓ u hℓ hu
-  let : Epi (eX ⊗ₘ eY) := epi_tensorHom_of_preservesCokernels _ _
-  let : Epi ((eX ⊗ₘ eY) ⊗ₘ eZ) := epi_tensorHom_of_preservesCokernels _ _
-  exact pairing_associativity_of_epi_projection eX eY eZ eU eV eL eW
-    (P.longPairTo n m (n + m) rfl a b (a + b) rfl ℓ hℓ)
-    (Q.longPairTo (n + m) k (n + (m + k)) (add_assoc n m k)
-      (a + b) c (a + (b + c)) (add_assoc a b c) ℓ hℓ)
-    (R.longPairTo m k (m + k) rfl b c (b + c) rfl ℓ hℓ)
-    (T.longPairTo n (m + k) (n + (m + k)) rfl a (b + c) (a + (b + c)) rfl ℓ hℓ)
-    (P.windowPairTo n m (n + m) rfl a b (a + b) rfl ℓ u hℓ hu huℓ)
-    (Q.windowPairTo (n + m) k (n + (m + k)) (add_assoc n m k)
-      (a + b) c (a + (b + c)) (add_assoc a b c) ℓ u hℓ hu huℓ)
-    (R.windowPairTo m k (m + k) rfl b c (b + c) rfl ℓ u hℓ hu huℓ)
-    (T.windowPairTo n (m + k) (n + (m + k)) rfl a (b + c) (a + (b + c)) rfl ℓ u hℓ hu huℓ)
-    (Hom.intervalComponent γ (n + (m + k)) (a + (b + c) - ℓ) (a + (b + c)) (by omega))
-    (Hom.windowHom γ (n + (m + k)) (a + (b + c)) ℓ u hℓ hu)
+  let : Epi (eX ⊗ₘ eY) := epi_tensorHom_of_preservesEpimorphisms
+  let : Epi ((eX ⊗ₘ eY) ⊗ₘ eZ) := epi_tensorHom_of_preservesEpimorphisms
+  exact pairing_associativity_of_epi
+    (a := eX)
+    (b := eY)
+    (d₀ := eZ)
+    (x := eU)
+    (y := eV)
+    (l := eL)
+    (q := eW)
+    (f := (P.longPairTo n m (n + m) rfl a b (a + b) rfl ℓ hℓ))
+    (g := (Q.longPairTo (n + m) k (n + (m + k)) (add_assoc n m k)
+      (a + b) c (a + (b + c)) (add_assoc a b c) ℓ hℓ))
+    (h := (R.longPairTo m k (m + k) rfl b c (b + c) rfl ℓ hℓ))
+    (k := (T.longPairTo n (m + k) (n + (m + k)) rfl a (b + c) (a + (b + c)) rfl ℓ hℓ))
+    (f' := (P.windowPairTo n m (n + m) rfl a b (a + b) rfl ℓ u hℓ hu huℓ))
+    (g' := (Q.windowPairTo (n + m) k (n + (m + k)) (add_assoc n m k)
+      (a + b) c (a + (b + c)) (add_assoc a b c) ℓ u hℓ hu huℓ))
+    (h' := (R.windowPairTo m k (m + k) rfl b c (b + c) rfl ℓ u hℓ hu huℓ))
+    (k' := (T.windowPairTo n (m + k) (n + (m + k)) rfl a (b + c) (a + (b + c)) rfl ℓ u hℓ hu huℓ))
+    (c := (Hom.intervalComponent γ (n + (m + k)) (a + (b + c) - ℓ) (a + (b + c)) (by omega)))
+    (c' := (Hom.windowHom γ (n + (m + k)) (a + (b + c)) ℓ u hℓ hu))
     (P.longPairTo_representatives n m (n + m) rfl a b (a + b) rfl ℓ u hℓ hu huℓ)
     (Q.longPairTo_representatives (n + m) k (n + (m + k)) (add_assoc n m k)
       (a + b) c (a + (b + c)) (add_assoc a b c) ℓ u hℓ hu huℓ)
@@ -238,17 +255,26 @@ theorem pagePairTo_associativity
     (by dsimp; omega) (by dsimp; omega)
   let eW := W.pageWindowIsoAt r hr (pq + (pq' + pq'')) (n + (m + k)) (a + (b + c))
     (by dsimp; omega) (by dsimp; omega)
-  exact pairing_associativity_of_mono_projection eX.hom eY.hom eZ.hom eU.hom eV.hom eL.hom eW.hom
-    (P.pagePair r hr pq pq')
-    (Q.pagePairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pagePair r hr pq' pq'') (T.pagePair r hr pq (pq' + pq''))
-    (P.windowPairTo n m (n + m) rfl a b (a + b) rfl r r hr hr le_rfl)
-    (Q.windowPairTo (n + m) k (n + (m + k)) (add_assoc n m k)
-      (a + b) c (a + (b + c)) (add_assoc a b c) r r hr hr le_rfl)
-    (R.windowPairTo m k (m + k) rfl b c (b + c) rfl r r hr hr le_rfl)
-    (T.windowPairTo n (m + k) (n + (m + k)) rfl a (b + c) (a + (b + c)) rfl r r hr hr le_rfl)
-    ((γ.spectralSequencePageMap skeletalPageCore r hr).f (pq + (pq' + pq'')))
-    (Hom.windowHom γ (n + (m + k)) (a + (b + c)) r r hr hr)
+  exact pairing_associativity_of_mono
+    (a := eX.hom)
+    (b := eY.hom)
+    (d₀ := eZ.hom)
+    (x := eU.hom)
+    (y := eV.hom)
+    (l := eL.hom)
+    (q := eW.hom)
+    (f := (P.pagePair r hr pq pq'))
+    (g := (Q.pagePairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h := (R.pagePair r hr pq' pq''))
+    (k := (T.pagePair r hr pq (pq' + pq'')))
+    (f' := (P.windowPairTo n m (n + m) rfl a b (a + b) rfl r r hr hr le_rfl))
+    (g' := (Q.windowPairTo (n + m) k (n + (m + k)) (add_assoc n m k)
+      (a + b) c (a + (b + c)) (add_assoc a b c) r r hr hr le_rfl))
+    (h' := (R.windowPairTo m k (m + k) rfl b c (b + c) rfl r r hr hr le_rfl))
+    (k' :=
+      (T.windowPairTo n (m + k) (n + (m + k)) rfl a (b + c) (a + (b + c)) rfl r r hr hr le_rfl))
+    (c := ((γ.spectralSequencePageMap skeletalPageCore r hr).f (pq + (pq' + pq''))))
+    (c' := (Hom.windowHom γ (n + (m + k)) (a + (b + c)) r r hr hr))
     (P.pagePairTo_window_hom r hr pq pq' (pq + pq') rfl n m (n + m) a b (a + b) rfl rfl
       (by dsimp; omega) rfl rfl (by dsimp; omega) rfl rfl)
     (Q.pagePairTo_window_hom r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')
@@ -394,19 +420,26 @@ theorem mixedPageCyclesPair_associativity
   let AV := (V.skeletalSpectralSequence).page r
   let AL := (L.skeletalSpectralSequence).page r
   let AW := (W.skeletalSpectralSequence).page r
-  exact pairing_associativity_of_mono_projection
-    (AX.iCycles pq) (AY.iCycles pq') (AZ.iCycles pq'')
-    (AU.iCycles (pq + pq')) (AV.iCycles (pq' + pq''))
-    (AL.iCycles (pq + (pq' + pq''))) (AW.iCycles (pq + (pq' + pq'')))
-    (P.pageCyclesPair r hr pq pq')
-    (Q.mixedPageCyclesPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pageCyclesPair r hr pq' pq'') (T.pageCyclesPair r hr pq (pq' + pq''))
-    (P.pagePair r hr pq pq')
-    (Q.pagePairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pagePair r hr pq' pq'') (T.pagePair r hr pq (pq' + pq''))
-    (HomologicalComplex.cyclesMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
-      (pq' + pq'')))
-    ((γ.spectralSequencePageMap skeletalPageCore r hr).f (pq + (pq' + pq'')))
+  exact pairing_associativity_of_mono
+    (a := (AX.iCycles pq))
+    (b := (AY.iCycles pq'))
+    (d₀ := (AZ.iCycles pq''))
+    (x := (AU.iCycles (pq + pq')))
+    (y := (AV.iCycles (pq' + pq'')))
+    (l := (AL.iCycles (pq + (pq' + pq''))))
+    (q := (AW.iCycles (pq + (pq' + pq''))))
+    (f := (P.pageCyclesPair r hr pq pq'))
+    (g :=
+      (Q.mixedPageCyclesPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h := (R.pageCyclesPair r hr pq' pq''))
+    (k := (T.pageCyclesPair r hr pq (pq' + pq'')))
+    (f' := (P.pagePair r hr pq pq'))
+    (g' := (Q.pagePairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h' := (R.pagePair r hr pq' pq''))
+    (k' := (T.pagePair r hr pq (pq' + pq'')))
+    (c := (HomologicalComplex.cyclesMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
+      (pq' + pq''))))
+    (c' := ((γ.spectralSequencePageMap skeletalPageCore r hr).f (pq + (pq' + pq''))))
     (P.pageCyclesPair_i r hr pq pq')
     (Q.mixedPageCyclesPairTo_i r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
     (R.pageCyclesPair_i r hr pq' pq'') (T.pageCyclesPair_i r hr pq (pq' + pq''))
@@ -435,23 +468,31 @@ theorem mixedPageHomologyPair_associativity
   let AV := (V.skeletalSpectralSequence).page r
   let AL := (L.skeletalSpectralSequence).page r
   let AW := (W.skeletalSpectralSequence).page r
-  let : Epi (AX.homologyπ pq ⊗ₘ AY.homologyπ pq') := epi_tensorHom_of_preservesCokernels _ _
+  let : Epi (AX.homologyπ pq ⊗ₘ AY.homologyπ pq') := epi_tensorHom_of_preservesEpimorphisms
   let : Epi ((AX.homologyπ pq ⊗ₘ AY.homologyπ pq') ⊗ₘ AZ.homologyπ pq'') :=
-    epi_tensorHom_of_preservesCokernels _ _
-  exact pairing_associativity_of_epi_projection
-    (AX.homologyπ pq) (AY.homologyπ pq') (AZ.homologyπ pq'')
-    (AU.homologyπ (pq + pq')) (AV.homologyπ (pq' + pq''))
-    (AL.homologyπ (pq + (pq' + pq''))) (AW.homologyπ (pq + (pq' + pq'')))
-    (P.pageCyclesPair r hr pq pq')
-    (Q.mixedPageCyclesPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pageCyclesPair r hr pq' pq'') (T.pageCyclesPair r hr pq (pq' + pq''))
-    (P.pageHomologyPair r hr pq pq')
-    (Q.mixedPageHomologyPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pageHomologyPair r hr pq' pq'') (T.pageHomologyPair r hr pq (pq' + pq''))
-    (HomologicalComplex.cyclesMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
-      (pq' + pq'')))
-    (HomologicalComplex.homologyMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
-      (pq' + pq'')))
+    epi_tensorHom_of_preservesEpimorphisms
+  exact pairing_associativity_of_epi
+    (a := (AX.homologyπ pq))
+    (b := (AY.homologyπ pq'))
+    (d₀ := (AZ.homologyπ pq''))
+    (x := (AU.homologyπ (pq + pq')))
+    (y := (AV.homologyπ (pq' + pq'')))
+    (l := (AL.homologyπ (pq + (pq' + pq''))))
+    (q := (AW.homologyπ (pq + (pq' + pq''))))
+    (f := (P.pageCyclesPair r hr pq pq'))
+    (g :=
+      (Q.mixedPageCyclesPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h := (R.pageCyclesPair r hr pq' pq''))
+    (k := (T.pageCyclesPair r hr pq (pq' + pq'')))
+    (f' := (P.pageHomologyPair r hr pq pq'))
+    (g' :=
+      (Q.mixedPageHomologyPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h' := (R.pageHomologyPair r hr pq' pq''))
+    (k' := (T.pageHomologyPair r hr pq (pq' + pq'')))
+    (c := (HomologicalComplex.cyclesMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
+      (pq' + pq''))))
+    (c' := (HomologicalComplex.homologyMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
+      (pq' + pq''))))
     (P.pageHomologyPair_π r hr pq pq').symm
     (Q.mixedPageHomologyPairTo_π r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq'
       pq'')).symm
@@ -493,16 +534,27 @@ theorem mixedPageAssociativity_successor
   let eV := V.skeletalSpectralSequence.iso r (r + 1) (pq' + pq'') rfl hr
   let eL := L.skeletalSpectralSequence.iso r (r + 1) (pq + (pq' + pq'')) rfl hr
   let eW := W.skeletalSpectralSequence.iso r (r + 1) (pq + (pq' + pq'')) rfl hr
-  exact pairing_associativity_of_mono_projection eX.inv eY.inv eZ.inv eU.inv eV.inv eL.inv eW.inv
-    (P.pagePair (r + 1) (by omega) pq pq')
-    (Q.pagePairTo (r + 1) (by omega) (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pagePair (r + 1) (by omega) pq' pq'') (T.pagePair (r + 1) (by omega) pq (pq' + pq''))
-    (P.pageHomologyPair r hr pq pq')
-    (Q.mixedPageHomologyPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq''))
-    (R.pageHomologyPair r hr pq' pq'') (T.pageHomologyPair r hr pq (pq' + pq''))
-    ((γ.spectralSequencePageMap skeletalPageCore (r + 1) (by omega)).f (pq + (pq' + pq'')))
-    (HomologicalComplex.homologyMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
-      (pq' + pq'')))
+  exact pairing_associativity_of_mono
+    (a := eX.inv)
+    (b := eY.inv)
+    (d₀ := eZ.inv)
+    (x := eU.inv)
+    (y := eV.inv)
+    (l := eL.inv)
+    (q := eW.inv)
+    (f := (P.pagePair (r + 1) (by omega) pq pq'))
+    (g :=
+      (Q.pagePairTo (r + 1) (by omega) (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h := (R.pagePair (r + 1) (by omega) pq' pq''))
+    (k := (T.pagePair (r + 1) (by omega) pq (pq' + pq'')))
+    (f' := (P.pageHomologyPair r hr pq pq'))
+    (g' :=
+      (Q.mixedPageHomologyPairTo r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq pq' pq'')))
+    (h' := (R.pageHomologyPair r hr pq' pq''))
+    (k' := (T.pageHomologyPair r hr pq (pq' + pq'')))
+    (c := ((γ.spectralSequencePageMap skeletalPageCore (r + 1) (by omega)).f (pq + (pq' + pq''))))
+    (c' := (HomologicalComplex.homologyMap (γ.spectralSequencePageMap skeletalPageCore r hr) (pq +
+      (pq' + pq''))))
     (P.mixedPagePairTo_successor_inv r hr pq pq' (pq + pq') rfl)
     (Q.mixedPagePairTo_successor_inv r hr (pq + pq') pq'' (pq + (pq' + pq'')) (add_assoc pq
       pq' pq''))

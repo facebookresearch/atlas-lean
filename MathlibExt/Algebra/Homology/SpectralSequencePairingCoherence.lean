@@ -14,6 +14,7 @@ module
 
 public import MathlibExt.Algebra.Homology.SpectralSequencePairing
 public import MathlibExt.CategoryTheory.Monoidal.PairingDescentCoherence
+public import Mathlib.CategoryTheory.Limits.Shapes.NormalMono.Equalizers
 public import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
 
 /-!
@@ -47,6 +48,15 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Monoida
   [∀ A : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft A)]
   [∀ A : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight A)]
   {X : SpectralObject C EInt} (P : IntervalPairing X X X)
+
+
+private instance tensorLeft_preservesEpimorphisms (A : C) :
+    (tensorLeft A).PreservesEpimorphisms :=
+  NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels (tensorLeft A)
+
+private instance tensorRight_preservesEpimorphisms (A : C) :
+    (tensorRight A).PreservesEpimorphisms :=
+  NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels (tensorRight A)
 
 /-- The cycle product with a specified sum bidegree.
 
@@ -125,13 +135,24 @@ lemma pageCyclesPair_associativity (r : ℤ) (hr : 1 ≤ r) (hP : P.pageAssociat
         (𝟙 _ ⊗ₘ P.pageCyclesPair r hr b c) ≫ P.pageCyclesPair r hr a (b + c) := by
   let K := (X.skeletalSpectralSequence).page r
   have hc : 𝟙 _ ≫ K.iCycles (a + (b + c)) = K.iCycles (a + (b + c)) ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_associativity_of_mono_projection
-    (K.iCycles a) (K.iCycles b) (K.iCycles c) (K.iCycles (a + b)) (K.iCycles (b + c))
-    (K.iCycles (a + (b + c))) (K.iCycles (a + (b + c)))
-    (P.pageCyclesPair r hr a b) (P.pageCyclesPairTo r hr (a + b) c (a + (b + c)) (add_assoc a b c))
-    (P.pageCyclesPair r hr b c) (P.pageCyclesPair r hr a (b + c))
-    (P.pagePair r hr a b) (P.pagePairTo r hr (a + b) c (a + (b + c)) (add_assoc a b c))
-    (P.pagePair r hr b c) (P.pagePair r hr a (b + c)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_associativity_of_mono
+    (a := (K.iCycles a))
+    (b := (K.iCycles b))
+    (d₀ := (K.iCycles c))
+    (x := (K.iCycles (a + b)))
+    (y := (K.iCycles (b + c)))
+    (l := (K.iCycles (a + (b + c))))
+    (q := (K.iCycles (a + (b + c))))
+    (f := (P.pageCyclesPair r hr a b))
+    (g := (P.pageCyclesPairTo r hr (a + b) c (a + (b + c)) (add_assoc a b c)))
+    (h := (P.pageCyclesPair r hr b c))
+    (k := (P.pageCyclesPair r hr a (b + c)))
+    (f' := (P.pagePair r hr a b))
+    (g' := (P.pagePairTo r hr (a + b) c (a + (b + c)) (add_assoc a b c)))
+    (h' := (P.pagePair r hr b c))
+    (k' := (P.pagePair r hr a (b + c)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (P.pageCyclesPair_i r hr a b) (P.pageCyclesPairTo_i r hr (a + b) c (a + (b + c))
       (add_assoc a b c))
     (P.pageCyclesPair_i r hr b c) (P.pageCyclesPair_i r hr a (b + c)) hc (by simpa using hP a b c)
@@ -148,18 +169,29 @@ lemma pageHomologyPair_associativity (r : ℤ) (hr : 1 ≤ r) (hP : P.pageAssoci
         (((X.skeletalSpectralSequence).page r).homology c)).hom ≫
         (𝟙 _ ⊗ₘ P.pageHomologyPair r hr b c) ≫ P.pageHomologyPair r hr a (b + c) := by
   let K := (X.skeletalSpectralSequence).page r
-  letI : Epi (K.homologyπ a ⊗ₘ K.homologyπ b) := epi_tensorHom_of_preservesCokernels _ _
+  letI : Epi (K.homologyπ a ⊗ₘ K.homologyπ b) := epi_tensorHom_of_preservesEpimorphisms
   letI : Epi ((K.homologyπ a ⊗ₘ K.homologyπ b) ⊗ₘ K.homologyπ c) :=
-    epi_tensorHom_of_preservesCokernels _ _
+    epi_tensorHom_of_preservesEpimorphisms
   have hc : 𝟙 _ ≫ K.homologyπ (a + (b + c)) = K.homologyπ (a + (b + c)) ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_associativity_of_epi_projection
-    (K.homologyπ a) (K.homologyπ b) (K.homologyπ c) (K.homologyπ (a + b)) (K.homologyπ (b + c))
-    (K.homologyπ (a + (b + c))) (K.homologyπ (a + (b + c)))
-    (P.pageCyclesPair r hr a b) (P.pageCyclesPairTo r hr (a + b) c (a + (b + c)) (add_assoc a b c))
-    (P.pageCyclesPair r hr b c) (P.pageCyclesPair r hr a (b + c))
-    (P.pageHomologyPair r hr a b) (P.pageHomologyPairTo r hr (a + b) c (a + (b + c))
-      (add_assoc a b c))
-    (P.pageHomologyPair r hr b c) (P.pageHomologyPair r hr a (b + c)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_associativity_of_epi
+    (a := (K.homologyπ a))
+    (b := (K.homologyπ b))
+    (d₀ := (K.homologyπ c))
+    (x := (K.homologyπ (a + b)))
+    (y := (K.homologyπ (b + c)))
+    (l := (K.homologyπ (a + (b + c))))
+    (q := (K.homologyπ (a + (b + c))))
+    (f := (P.pageCyclesPair r hr a b))
+    (g := (P.pageCyclesPairTo r hr (a + b) c (a + (b + c)) (add_assoc a b c)))
+    (h := (P.pageCyclesPair r hr b c))
+    (k := (P.pageCyclesPair r hr a (b + c)))
+    (f' := (P.pageHomologyPair r hr a b))
+    (g' := (P.pageHomologyPairTo r hr (a + b) c (a + (b + c))
+      (add_assoc a b c)))
+    (h' := (P.pageHomologyPair r hr b c))
+    (k' := (P.pageHomologyPair r hr a (b + c)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (P.pageHomologyPair_π r hr a b).symm
     (P.pageHomologyPairTo_π r hr (a + b) c (a + (b + c)) (add_assoc a b c)).symm
     (P.pageHomologyPair_π r hr b c).symm (P.pageHomologyPair_π r hr a (b + c)).symm hc
@@ -203,14 +235,25 @@ theorem pageAssociativity_successor (r : ℤ) (hr : 1 ≤ r) (hP : P.pageAssocia
   let eY := S.iso r (r + 1) (b + c) rfl hr
   let eQ := S.iso r (r + 1) (a + (b + c)) rfl hr
   have hc : 𝟙 _ ≫ eQ.inv = eQ.inv ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_associativity_of_mono_projection
-    eA.inv eB.inv eD.inv eX.inv eY.inv eQ.inv eQ.inv
-    (P.pagePair (r + 1) (by omega) a b)
-    (P.pagePairTo (r + 1) (by omega) (a + b) c (a + (b + c)) (add_assoc a b c))
-    (P.pagePair (r + 1) (by omega) b c) (P.pagePair (r + 1) (by omega) a (b + c))
-    (P.pageHomologyPair r hr a b) (P.pageHomologyPairTo r hr (a + b) c (a + (b + c))
-      (add_assoc a b c))
-    (P.pageHomologyPair r hr b c) (P.pageHomologyPair r hr a (b + c)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_associativity_of_mono
+    (a := eA.inv)
+    (b := eB.inv)
+    (d₀ := eD.inv)
+    (x := eX.inv)
+    (y := eY.inv)
+    (l := eQ.inv)
+    (q := eQ.inv)
+    (f := (P.pagePair (r + 1) (by omega) a b))
+    (g := (P.pagePairTo (r + 1) (by omega) (a + b) c (a + (b + c)) (add_assoc a b c)))
+    (h := (P.pagePair (r + 1) (by omega) b c))
+    (k := (P.pagePair (r + 1) (by omega) a (b + c)))
+    (f' := (P.pageHomologyPair r hr a b))
+    (g' := (P.pageHomologyPairTo r hr (a + b) c (a + (b + c))
+      (add_assoc a b c)))
+    (h' := (P.pageHomologyPair r hr b c))
+    (k' := (P.pageHomologyPair r hr a (b + c)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (P.pagePairTo_successor_inv r hr a b (a + b) rfl)
     (P.pagePairTo_successor_inv r hr (a + b) c (a + (b + c)) (add_assoc a b c))
     (P.pagePairTo_successor_inv r hr b c (b + c) rfl)
@@ -260,10 +303,17 @@ lemma pageCyclesPair_signedSwap (r : ℤ) (hr : 1 ≤ r) (hP : P.pageSignedSymme
         P.pageCyclesPairTo r hr a b (b + a) (add_comm a b) := by
   let K := (X.skeletalSpectralSequence).page r
   have hc : 𝟙 _ ≫ K.iCycles (b + a) = K.iCycles (b + a) ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_signedSwap_of_mono_projection
-    (K.iCycles a) (K.iCycles b) (K.iCycles (b + a)) (K.iCycles (b + a))
-    (P.pageCyclesPairTo r hr a b (b + a) (add_comm a b)) (P.pageCyclesPair r hr b a)
-    (P.pagePairTo r hr a b (b + a) (add_comm a b)) (P.pagePair r hr b a) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_signedSwap_of_mono
+    (a := (K.iCycles a))
+    (b := (K.iCycles b))
+    (d₀ := (K.iCycles (b + a)))
+    (q := (K.iCycles (b + a)))
+    (f := (P.pageCyclesPairTo r hr a b (b + a) (add_comm a b)))
+    (g := (P.pageCyclesPair r hr b a))
+    (f' := (P.pagePairTo r hr a b (b + a) (add_comm a b)))
+    (g' := (P.pagePair r hr b a))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (((a.1 + a.2) * (b.1 + b.2)).negOnePow : ℤ)
     (P.pageCyclesPairTo_i r hr a b (b + a) (add_comm a b)) (P.pageCyclesPair_i r hr b a) hc
     (by simpa using hP a b)
@@ -278,12 +328,19 @@ lemma pageHomologyPair_signedSwap (r : ℤ) (hr : 1 ≤ r) (hP : P.pageSignedSym
       P.pageHomologyPair r hr b a = (((a.1 + a.2) * (b.1 + b.2)).negOnePow : ℤ) •
         P.pageHomologyPairTo r hr a b (b + a) (add_comm a b) := by
   let K := (X.skeletalSpectralSequence).page r
-  letI : Epi (K.homologyπ a ⊗ₘ K.homologyπ b) := epi_tensorHom_of_preservesCokernels _ _
+  letI : Epi (K.homologyπ a ⊗ₘ K.homologyπ b) := epi_tensorHom_of_preservesEpimorphisms
   have hc : 𝟙 _ ≫ K.homologyπ (b + a) = K.homologyπ (b + a) ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_signedSwap_of_epi_projection
-    (K.homologyπ a) (K.homologyπ b) (K.homologyπ (b + a)) (K.homologyπ (b + a))
-    (P.pageCyclesPairTo r hr a b (b + a) (add_comm a b)) (P.pageCyclesPair r hr b a)
-    (P.pageHomologyPairTo r hr a b (b + a) (add_comm a b)) (P.pageHomologyPair r hr b a) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_signedSwap_of_epi
+    (a := (K.homologyπ a))
+    (b := (K.homologyπ b))
+    (d₀ := (K.homologyπ (b + a)))
+    (q := (K.homologyπ (b + a)))
+    (f := (P.pageCyclesPairTo r hr a b (b + a) (add_comm a b)))
+    (g := (P.pageCyclesPair r hr b a))
+    (f' := (P.pageHomologyPairTo r hr a b (b + a) (add_comm a b)))
+    (g' := (P.pageHomologyPair r hr b a))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (((a.1 + a.2) * (b.1 + b.2)).negOnePow : ℤ)
     (P.pageHomologyPairTo_π r hr a b (b + a) (add_comm a b)).symm
     (P.pageHomologyPair_π r hr b a).symm hc (by simpa using P.pageCyclesPair_signedSwap r hr hP a b)
@@ -299,10 +356,17 @@ theorem pageSignedSymmetry_successor (r : ℤ) (hr : 1 ≤ r) (hP : P.pageSigned
   let eB := S.iso r (r + 1) b rfl hr
   let eQ := S.iso r (r + 1) (b + a) rfl hr
   have hc : 𝟙 _ ≫ eQ.inv = eQ.inv ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_signedSwap_of_mono_projection
-    eA.inv eB.inv eQ.inv eQ.inv
-    (P.pagePairTo (r + 1) (by omega) a b (b + a) (add_comm a b)) (P.pagePair (r + 1) (by omega) b a)
-    (P.pageHomologyPairTo r hr a b (b + a) (add_comm a b)) (P.pageHomologyPair r hr b a) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_signedSwap_of_mono
+    (a := eA.inv)
+    (b := eB.inv)
+    (d₀ := eQ.inv)
+    (q := eQ.inv)
+    (f := (P.pagePairTo (r + 1) (by omega) a b (b + a) (add_comm a b)))
+    (g := (P.pagePair (r + 1) (by omega) b a))
+    (f' := (P.pageHomologyPairTo r hr a b (b + a) (add_comm a b)))
+    (g' := (P.pageHomologyPair r hr b a))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (((a.1 + a.2) * (b.1 + b.2)).negOnePow : ℤ)
     (P.pagePairTo_successor_inv r hr a b (b + a) (add_comm a b))
     (P.pagePairTo_successor_inv r hr b a (b + a) rfl) hc
@@ -450,9 +514,16 @@ lemma pageCycleUnit_left_unital (r : ℤ) (hr : 1 ≤ r)
       _).hom := by
   let K := (X.skeletalSpectralSequence).page r
   have hc : 𝟙 _ ≫ K.iCycles a = K.iCycles a ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_leftUnit_of_mono_projection
-    (K.iCycles 0) (K.iCycles a) (K.iCycles a) (P.pageCycleUnit r hr u hl hu) u
-    (P.pageCyclesPairTo r hr 0 a a (zero_add a)) (P.pagePairTo r hr 0 a a (zero_add a)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_leftUnit_of_mono
+    (a := (K.iCycles 0))
+    (b := (K.iCycles a))
+    (d₀ := (K.iCycles a))
+    (e := (P.pageCycleUnit r hr u hl hu))
+    (e' := u)
+    (f := (P.pageCyclesPairTo r hr 0 a a (zero_add a)))
+    (f' := (P.pagePairTo r hr 0 a a (zero_add a)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (P.pageCycleUnit_i r hr u hl hu) (P.pageCyclesPairTo_i r hr 0 a a (zero_add a)) hc
     (by simpa using hl a)
 
@@ -466,9 +537,16 @@ lemma pageCycleUnit_right_unital (r : ℤ) (hr : 1 ≤ r)
       _).hom := by
   let K := (X.skeletalSpectralSequence).page r
   have hc : 𝟙 _ ≫ K.iCycles a = K.iCycles a ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_rightUnit_of_mono_projection
-    (K.iCycles 0) (K.iCycles a) (K.iCycles a) (P.pageCycleUnit r hr u hl hu) u
-    (P.pageCyclesPairTo r hr a 0 a (add_zero a)) (P.pagePairTo r hr a 0 a (add_zero a)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_rightUnit_of_mono
+    (a := (K.iCycles 0))
+    (b := (K.iCycles a))
+    (d₀ := (K.iCycles a))
+    (e := (P.pageCycleUnit r hr u hl hu))
+    (e' := u)
+    (f := (P.pageCyclesPairTo r hr a 0 a (add_zero a)))
+    (f' := (P.pagePairTo r hr a 0 a (add_zero a)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     (P.pageCycleUnit_i r hr u hl hu) (P.pageCyclesPairTo_i r hr a 0 a (add_zero a)) hc
     (by simpa using hu a)
 
@@ -481,13 +559,18 @@ lemma pageHomologyUnit_left_unital (r : ℤ) (hr : 1 ≤ r)
     (P.pageHomologyUnit r hr u hl hu ⊗ₘ 𝟙 _) ≫ P.pageHomologyPairTo r hr 0 a a (zero_add a) =
       (λ_ _).hom := by
   let K := (X.skeletalSpectralSequence).page r
-  letI : Epi (𝟙 (𝟙_ C) ⊗ₘ K.homologyπ a) := epi_tensorHom_of_preservesCokernels _ _
   have hc : 𝟙 _ ≫ K.homologyπ a = K.homologyπ a ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_leftUnit_of_epi_projection
-    (K.homologyπ 0) (K.homologyπ a) (K.homologyπ a)
-    (P.pageCycleUnit r hr u hl hu) (P.pageHomologyUnit r hr u hl hu)
-    (P.pageCyclesPairTo r hr 0 a a (zero_add a)) (P.pageHomologyPairTo r hr 0 a a (zero_add
-      a)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_leftUnit_of_epi
+    (a := (K.homologyπ 0))
+    (b := (K.homologyπ a))
+    (d₀ := (K.homologyπ a))
+    (e := (P.pageCycleUnit r hr u hl hu))
+    (e' := (P.pageHomologyUnit r hr u hl hu))
+    (f := (P.pageCyclesPairTo r hr 0 a a (zero_add a)))
+    (f' := (P.pageHomologyPairTo r hr 0 a a (zero_add
+      a)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     rfl (P.pageHomologyPairTo_π r hr 0 a a (zero_add a)).symm hc
     (by simpa using P.pageCycleUnit_left_unital r hr u hl hu a)
 
@@ -500,13 +583,18 @@ lemma pageHomologyUnit_right_unital (r : ℤ) (hr : 1 ≤ r)
     (𝟙 _ ⊗ₘ P.pageHomologyUnit r hr u hl hu) ≫ P.pageHomologyPairTo r hr a 0 a (add_zero a) =
       (ρ_ _).hom := by
   let K := (X.skeletalSpectralSequence).page r
-  letI : Epi (K.homologyπ a ⊗ₘ 𝟙 (𝟙_ C)) := epi_tensorHom_of_preservesCokernels _ _
   have hc : 𝟙 _ ≫ K.homologyπ a = K.homologyπ a ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_rightUnit_of_epi_projection
-    (K.homologyπ 0) (K.homologyπ a) (K.homologyπ a)
-    (P.pageCycleUnit r hr u hl hu) (P.pageHomologyUnit r hr u hl hu)
-    (P.pageCyclesPairTo r hr a 0 a (add_zero a)) (P.pageHomologyPairTo r hr a 0 a (add_zero
-      a)) (𝟙 _) (𝟙 _)
+  simpa only [Category.comp_id] using pairing_rightUnit_of_epi
+    (a := (K.homologyπ 0))
+    (b := (K.homologyπ a))
+    (d₀ := (K.homologyπ a))
+    (e := (P.pageCycleUnit r hr u hl hu))
+    (e' := (P.pageHomologyUnit r hr u hl hu))
+    (f := (P.pageCyclesPairTo r hr a 0 a (add_zero a)))
+    (f' := (P.pageHomologyPairTo r hr a 0 a (add_zero
+      a)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _))
     rfl (P.pageHomologyPairTo_π r hr a 0 a (add_zero a)).symm hc
     (by simpa using P.pageCycleUnit_right_unital r hr u hl hu a)
 
@@ -543,11 +631,17 @@ theorem pageSuccessorUnit_left_unital (r : ℤ) (hr : 1 ≤ r)
   let eA := S.iso r (r + 1) 0 rfl hr
   let eB := S.iso r (r + 1) a rfl hr
   have hc : 𝟙 _ ≫ eB.inv = eB.inv ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_leftUnit_of_mono_projection
-    eA.inv eB.inv eB.inv (P.pageSuccessorUnit r hr u hl hu) (P.pageHomologyUnit r hr u hl hu)
-    (P.pagePairTo (r + 1) (by omega) 0 a a (zero_add a)) (P.pageHomologyPairTo r hr 0 a a
-      (zero_add a))
-    (𝟙 _) (𝟙 _) (P.pageSuccessorUnit_inv r hr u hl hu)
+  simpa only [Category.comp_id] using pairing_leftUnit_of_mono
+    (a := eA.inv)
+    (b := eB.inv)
+    (d₀ := eB.inv)
+    (e := (P.pageSuccessorUnit r hr u hl hu))
+    (e' := (P.pageHomologyUnit r hr u hl hu))
+    (f := (P.pagePairTo (r + 1) (by omega) 0 a a (zero_add a)))
+    (f' := (P.pageHomologyPairTo r hr 0 a a
+      (zero_add a)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _)) (P.pageSuccessorUnit_inv r hr u hl hu)
     (P.pagePairTo_successor_inv r hr 0 a a (zero_add a)) hc
     (by simpa using P.pageHomologyUnit_left_unital r hr u hl hu a)
 
@@ -563,11 +657,17 @@ theorem pageSuccessorUnit_right_unital (r : ℤ) (hr : 1 ≤ r)
   let eA := S.iso r (r + 1) 0 rfl hr
   let eB := S.iso r (r + 1) a rfl hr
   have hc : 𝟙 _ ≫ eB.inv = eB.inv ≫ 𝟙 _ := by simp
-  simpa only [Category.comp_id] using pairing_rightUnit_of_mono_projection
-    eA.inv eB.inv eB.inv (P.pageSuccessorUnit r hr u hl hu) (P.pageHomologyUnit r hr u hl hu)
-    (P.pagePairTo (r + 1) (by omega) a 0 a (add_zero a)) (P.pageHomologyPairTo r hr a 0 a
-      (add_zero a))
-    (𝟙 _) (𝟙 _) (P.pageSuccessorUnit_inv r hr u hl hu)
+  simpa only [Category.comp_id] using pairing_rightUnit_of_mono
+    (a := eA.inv)
+    (b := eB.inv)
+    (d₀ := eB.inv)
+    (e := (P.pageSuccessorUnit r hr u hl hu))
+    (e' := (P.pageHomologyUnit r hr u hl hu))
+    (f := (P.pagePairTo (r + 1) (by omega) a 0 a (add_zero a)))
+    (f' := (P.pageHomologyPairTo r hr a 0 a
+      (add_zero a)))
+    (c := (𝟙 _))
+    (c' := (𝟙 _)) (P.pageSuccessorUnit_inv r hr u hl hu)
     (P.pagePairTo_successor_inv r hr a 0 a (add_zero a)) hc
     (by simpa using P.pageHomologyUnit_right_unital r hr u hl hu a)
 
