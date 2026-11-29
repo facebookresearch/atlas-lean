@@ -42,7 +42,7 @@ that this family, given that a tip is kept, has the law of the first stopped blo
 likelihoods of the reduced tree, the law of `N_T`, the product law given `N_T` and the tail of the
 sampled depths. The i.i.d. property of the sequence `(H_i)` of the infinitely old population, and
 of its thinned sequence `(H_{y,i})`, is not formalised here. This file writes the rational
-expression of the tails `cppTail p r y n`. It is a tail only for parameters in range; when the
+expression of the tails `cppTail p r y n`. It need not be a tail outside that range; when the
 population is not sterile and the tips are kept with positive probability (`0 < r`, `0 < y`), it
 is the tail of the i.i.d. branch lengths whose coalescent point process, stopped at depth `T`, has
 the law of the genealogy of the kept tips of one ancestor's tree given that a tip is kept
@@ -190,8 +190,8 @@ lengths whose coalescent point process, stopped at depth `T`, has the law of the
 kept tips of a `(p, r)`-linear-fractional Galton–Watson tree whose tips are kept independently
 with probability `y`, given that a tip is kept (`toReal_genealogy_linearFractional_div`,
 `toReal_genealogy_linearFractional_div_eq_measure`); for `y = 1` (every tip kept) it is
-`(r - p) / ((1 - p) m ^ n - (1 - r))` (`cppTail_one`). It is no tail for other parameters: for
-`p = r` (the critical case) it is `0` for every `n`. -/
+`(r - p) / ((1 - p) m ^ n - (1 - r))` (`cppTail_one`). It need not be a tail for other
+parameters: for `p = r` (the critical case) it is `0` for every `n`. -/
 noncomputable def cppTail (p r y : ℝ) (n : ℕ) : ℝ :=
   (r - p) / (y * (1 - p) * (r / p) ^ n - (y * (1 - p) - (r - p)))
 
