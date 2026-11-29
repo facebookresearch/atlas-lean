@@ -18,9 +18,10 @@ public import Mathlib.RingTheory.IsGaloisGroup.Defs
 /-!
 # The function `i_G` of a quotient
 
-Let `A → C → B` be a tower of commutative rings, with `B` and `C` discrete valuation rings, let a
-group `G` act on `B` by ring automorphisms fixing the image of `A`, and let a group `Q` act on `C`.
-Let `π : G →* Q` be a group homomorphism compatible with the actions
+Let `A → C → B` be a tower of commutative rings, with `B` and `C` discrete valuation rings, `B`
+torsion-free over `C` and `C → B` a local homomorphism. Let a finite group `G` act on `B` by ring
+automorphisms fixing the image of `A`, and let a group `Q` act on `C`. Let `π : G →* Q` be a
+surjective group homomorphism compatible with the actions
 (`algebraMap C B (π s • c) = s • algebraMap C B c`), whose kernel `H = π.ker` is a Galois group of
 `B` over `C` (`IsGaloisGroup π.ker C B`: `H` acts faithfully, fixes `C`, and `C` is the ring of
 `H`-invariants). Let `x` generate `B` and `y` generate `C` as `A`-algebras, and let
@@ -28,32 +29,34 @@ Let `π : G →* Q` be a group homomorphism compatible with the actions
 
 `e' · i_Q(δ) = ∑_{s ↦ δ} i_G(s)`
 
-for every `δ` in `Q` when `π` is onto
-(`IsDiscreteValuationRing.ramificationIdx_mul_iG_eq_sum`), where
+for every `δ` in `Q` (`IsDiscreteValuationRing.ramificationIdx_mul_iG_eq_sum`), where
 `i_G = IsDiscreteValuationRing.iG x` and `i_Q = IsDiscreteValuationRing.iG y`. It is
 Fontaine–Ouyang, Proposition 1.68, (1.38), `i_{G/H}(δ) = (1 / e') ∑_{s ↦ δ} i_G(s)`, written with
-`e'` multiplied out, in `ℕ∞` (both sides are `∞` for `δ = 1`).
+`e'` multiplied out, in `ℕ∞`. Its coset form
+(`IsDiscreteValuationRing.ramificationIdx_mul_iG_map`) needs neither `G` finite nor `π` onto, only
+`H` finite.
 
 ## Main results
 
-* `MulSemiringAction.associated_smul_sub_prod`: for a subgroup `H` acting faithfully on a domain
-  `B`, a generator `x` of `B` over `A`, and `y` fixed by `H` such that every `H`-invariant element
-  of `B` is a polynomial in `y` over `A`, the elements `s • y - y` and
+* `MulSemiringAction.associated_smul_sub_prod`: for a finite subgroup `H` acting faithfully on a
+  domain `B`, a generator `x` of `B` over `A`, and `y` fixed by `H` such that every `H`-invariant
+  element of `B` is a polynomial in `y` over `A`, the elements `s • y - y` and
   `∏_{t ∈ H} ((s t) • x - x)` are associated, for every `s : G` (the proof of Proposition 1.68).
 * `IsDiscreteValuationRing.addVal_smul_sub_eq_sum_iG`: its valuation form,
   `v_B(s • y - y) = ∑_{t ∈ H} i_G(s t)`.
 * `IsDiscreteValuationRing.ramificationIdx_mul_iG_map`: `e' · i_Q(π s) = ∑_{t ∈ H} i_G(s t)`.
 * `IsDiscreteValuationRing.ramificationIdx_mul_iG_eq_sum`: the fibre form above.
-* `IsDiscreteValuationRing.iG_inv`: `i_G(s⁻¹) = i_G(s)`.
 
 The passage from `v_C` to `v_B` is
 `IsDiscreteValuationRing.addVal_algebraMap_eq_ramificationIdx_mul`
-(`v_B(c) = e' · v_C(c)` for `c : C`).
+(`v_B(c) = e' · v_C(c)` for `c : C`). The polynomial `∏_{t ∈ H} (X - t • x)` of the proof is
+Mathlib's `MulSemiringAction.charpoly H x`.
 
 ## Scope
 
 The setting is a tower of discrete valuation rings with group actions and generators; `G` fixes
-the image of `A`, and no condition is put on how `Q` acts on the image of `A` in `C`. The page's
+the image of `A`, and no separate base-fixing assumption is put on `Q`: when `π` is onto, the
+compatibility and the injectivity of `C → B` force `Q` to fix the image of `A`. The page's
 setting is one instance: `L / K` a finite Galois extension of
 complete discretely valued fields with perfect residue fields, `G = Gal(L / K)` acting on
 `B = 𝒪_L`, `H` a normal subgroup, `K' = L ^ H`, `Q = Gal(K' / K)` acting on `C = 𝒪_{K'}`, `π` the
@@ -113,19 +116,6 @@ private theorem eval_map_toRingHom_sub_mem {y : B} (s : G) (p : B[X])
 
 variable (H : Subgroup G) [Fintype H]
 
-omit [SMulCommClass G A B] in
-/-- The polynomial `∏_{t ∈ H} (X - t • x)` is fixed by every element of `H`, coefficientwise. -/
-private theorem coeff_prod_X_sub_C_smul (x : B) (h : H) (n : ℕ) :
-    (h : G) • (∏ t : H, (X - C ((t : G) • x))).coeff n =
-      (∏ t : H, (X - C ((t : G) • x))).coeff n := by
-  have key : (∏ t : H, (X - C ((t : G) • x))).map (MulSemiringAction.toRingHom G B h) =
-      ∏ t : H, (X - C ((t : G) • x)) := by
-    rw [Polynomial.map_prod]
-    simp only [Polynomial.map_sub, map_X, map_C, MulSemiringAction.toRingHom_apply, smul_smul]
-    exact Fintype.prod_equiv (Equiv.mulLeft h) _ _ fun t => by simp
-  conv_rhs => rw [← key]
-  rw [coeff_map, MulSemiringAction.toRingHom_apply]
-
 /-- **The core of Fontaine–Ouyang, Proposition 1.68.** Let a group `G` act on a domain `B` by ring
 automorphisms fixing the image of a commutative ring `A`, let `x` generate `B` as an `A`-algebra,
 and let `H` be a finite subgroup of `G` acting faithfully on `B`. Let `y : B` be fixed by `H`, and
@@ -138,11 +128,11 @@ theorem associated_smul_sub_prod [IsDomain B] [FaithfulSMul H B] {x y : B}
     Associated (s • y - y) (∏ t : H, ((s * t) • x - x)) := by
   classical
   set σ := MulSemiringAction.toRingHom G B s with hσ
-  set f : B[X] := ∏ t : H, (X - C ((t : G) • x)) with hf
+  set f : B[X] := MulSemiringAction.charpoly H x with hf
   -- the evaluation of `σ(f)` at `x` is `± ∏ ((s t) • x - x)`
   have hsf : (f.map σ).eval x = ∏ t : H, (x - (s * t) • x) := by
-    rw [hf, Polynomial.map_prod, eval_prod]
-    simp [σ, mul_smul]
+    rw [hf, MulSemiringAction.charpoly_eq, Polynomial.map_prod, eval_prod]
+    simp [σ, mul_smul, Subgroup.smul_def]
   have hassoc : Associated (∏ t : H, (x - (s * t) • x)) (∏ t : H, ((s * t) • x - x)) :=
     Associated.prod _ _ _ fun t _ => by
       rw [← neg_sub]
@@ -151,13 +141,10 @@ theorem associated_smul_sub_prod [IsDomain B] [FaithfulSMul H B] {x y : B}
   refine associated_of_dvd_dvd ?_ ?_
   · -- `s • y - y` divides `σ(f)(x) - f(x) = σ(f)(x)`
     refine (hassoc.dvd_iff_dvd_right).mp ?_
-    have hfx : f.eval x = 0 := by
-      rw [hf, eval_prod]
-      exact Finset.prod_eq_zero (Finset.mem_univ 1) (by simp)
     have hcoeff : ∀ n, f.coeff n ∈ Algebra.adjoin A {y} := fun n =>
-      hinv _ fun t => coeff_prod_X_sub_C_smul H x t n
+      hinv _ fun t => MulSemiringAction.smul_coeff_charpoly x n t
     have := eval_map_toRingHom_sub_mem s f hcoeff x
-    rw [hfx, sub_zero] at this
+    rw [MulSemiringAction.eval_charpoly, sub_zero] at this
     exact Ideal.mem_span_singleton.mp this
   · -- write `y = g(x)`; `f` divides `g - y`, and `σ(f)(x)` divides `g(x) - s • y = y - s • y`
     refine (hassoc.dvd_iff_dvd_left).mp ?_
@@ -182,6 +169,7 @@ theorem associated_smul_sub_prod [IsDomain B] [FaithfulSMul H B] {x y : B}
       have h2 := congrArg (fun z => (t' : G) • z) hb
       simpa only [smul_inv_smul] using h2
     have hfP : f ∣ P := by
+      rw [hf, MulSemiringAction.charpoly_eq]
       by_cases hP0 : P = 0
       · rw [hP0]; exact dvd_zero _
       have hm : (Finset.univ.val.map fun t : H => (t : G) • x) ≤ P.roots := by
@@ -212,13 +200,6 @@ namespace IsDiscreteValuationRing
 variable {B : Type*} [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
   {G : Type*} [Group G] [MulSemiringAction G B]
 
-/-- **`i_G` of an inverse.** For a group `G` acting on a discrete valuation ring `B` by ring
-automorphisms and `x : B`, `i_G(s⁻¹) = i_G(s)` for every `s : G`. -/
-theorem iG_inv (x : B) (s : G) : iG x s⁻¹ = iG x s := by
-  have e : s⁻¹ • x - x = -(s⁻¹ • (s • x - x)) := by
-    rw [smul_sub, inv_smul_smul, neg_sub]
-  rw [iG_def, iG_def, e, (addVal B).map_neg, addVal_smul]
-
 /-- The normalized additive valuation of a finite product is the sum of the valuations. -/
 private theorem addVal_prod {ι : Type*} (s : Finset ι) (f : ι → B) :
     addVal B (∏ i ∈ s, f i) = ∑ i ∈ s, addVal B (f i) := by
@@ -240,7 +221,7 @@ theorem addVal_smul_sub_eq_sum_iG {A : Type*} [CommRing A] [Algebra A B] [SMulCo
   have h := MulSemiringAction.associated_smul_sub_prod H hx hyH hinv s
   rw [show ∑ t : H, iG x (s * t) = addVal B (∏ t : H, ((s * t) • x - x)) by
     rw [addVal_prod]; rfl]
-  exact le_antisymm (addVal_le_iff_dvd.mpr h.dvd) (addVal_le_iff_dvd.mpr h.symm.dvd)
+  exact (addVal_eq_iff_associated _ _).mpr h
 
 section Quotient
 
@@ -277,13 +258,17 @@ theorem ramificationIdx_mul_iG_map (π : G →* Q) [Fintype π.ker] [IsGaloisGro
   rw [← addVal_smul_sub_eq_sum_iG π.ker hx hyH hinv s, iG_def, hyB, ← hπ, ← map_sub,
     addVal_algebraMap_eq_ramificationIdx_mul]
 
-/-- **The function `i_G` of a quotient** (Fontaine–Ouyang, Proposition 1.68, (1.38)). In the
-setting of `ramificationIdx_mul_iG_map`, with `G` finite and `π` onto, for every `δ : Q`,
-`e' · i_Q(δ) = ∑_{s ∈ G, π s = δ} i_G(s)` in `ℕ∞`, where `e' = (𝔪_B).ramificationIdx C`,
-`i_G = iG x` and `i_Q = iG y`: the source's `i_{G/H}(δ) = (1 / e') ∑_{s ↦ δ} i_G(s)` with `e'`
-multiplied out. For `δ = 1` both sides are `∞`. In the page's form, as `e' ≥ 1`, this reads
-`i_Q(δ) = (1 / e') · ∑_{s ∈ G, π s = δ} i_G(s)`; the statement here is that form multiplied by
-`e'`. -/
+/-- **The function `i_G` of a quotient** (Fontaine–Ouyang, Proposition 1.68, (1.38)). Let
+`A → C → B` be a tower of commutative rings with `B` and `C` discrete valuation rings, `B`
+torsion-free over `C` and `C → B` a local homomorphism. Let a finite group `G` act on `B` fixing
+the image of `A`, a group `Q` act on `C`, and `π : G →* Q` a surjective homomorphism with
+`algebraMap C B (π s • c) = s • algebraMap C B c`, whose kernel `π.ker` is a Galois group of `B`
+over `C`. Let `x` generate `B` and `y` generate `C` as `A`-algebras, and let
+`e' = (𝔪_B).ramificationIdx C`. Then for every `δ : Q`,
+`e' · i_Q(δ) = ∑_{s ∈ G, π s = δ} i_G(s)` in `ℕ∞`, where `i_G = iG x` and `i_Q = iG y`.
+Equivalently, since `e' ≥ 1`, `i_Q(δ) = (1 / e') · ∑_{s ∈ G, π s = δ} i_G(s)`, the source's
+`i_{G/H}(δ) = (1 / e') ∑_{s ↦ δ} i_G(s)`. The source separately evaluates the identity case as
+`∞`; this declaration states only the multiplied-out equality. -/
 theorem ramificationIdx_mul_iG_eq_sum [Fintype G] [DecidableEq Q] (π : G →* Q)
     [IsGaloisGroup π.ker C B]
     (hπ : ∀ (s : G) (c : C), algebraMap C B (π s • c) = s • algebraMap C B c)
