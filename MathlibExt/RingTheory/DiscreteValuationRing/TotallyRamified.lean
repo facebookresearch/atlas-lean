@@ -111,9 +111,11 @@ private theorem subalgebra_eq_top_of_mod_maximal {A B : Type*} [CommRing A]
 
 set_option linter.style.haveILetI false in
 omit [FiniteDimensional K L] in
-/-- The fundamental identity `e * f = [L : K]` for an extension of
-discrete valuation rings, with `f` the residue-field degree. -/
-private theorem finrank_eq_ramificationIdx_mul_finrank_residueField :
+/-- **The fundamental identity for an extension of discrete valuation rings.** Let `A → B` be a
+finite local homomorphism of discrete valuation rings that is injective, with fraction fields
+`K` and `L`. Then `[L : K] = e * f`, where `e` is the ramification index of the maximal ideal of
+`B` over `A` and `f` the degree of the residue field of `B` over that of `A`. -/
+theorem finrank_eq_ramificationIdx_mul_finrank_residueField :
     Module.finrank K L = (IsLocalRing.maximalIdeal B).ramificationIdx A *
       Module.finrank (IsLocalRing.ResidueField A)
         (IsLocalRing.ResidueField B) := by
