@@ -65,20 +65,20 @@ private abbrev word1 (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
 
 private def zeroEval (C : Type) [Ring C] [Algebra ℤ C] :
     C ⊗[ℤ] TensorPower ℤ 0 C →ₗ[ℤ] C :=
-  (TensorProduct.AlgebraTensorModule.rid ℤ ℤ C).toLinearMap.comp
+  (TensorProduct.rid ℤ C).toLinearMap.comp
     (TensorProduct.map LinearMap.id (TensorPower.zeroEquiv ℤ C).toLinearMap)
 
 @[simp]
 private lemma zeroEval_word0 (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     zeroEval C (word0 C a) = a := by
-  change TensorProduct.AlgebraTensorModule.rid ℤ ℤ C
+  change TensorProduct.rid ℤ C
     (TensorProduct.map LinearMap.id (TensorPower.zeroEquiv ℤ C).toLinearMap (word0 C a)) = a
   rw [TensorProduct.map_tmul]
-  change TensorProduct.AlgebraTensorModule.rid ℤ ℤ C
+  change TensorProduct.rid ℤ C
     (a ⊗ₜ[ℤ] PiTensorProduct.isEmptyEquiv (Fin 0)
       (PiTensorProduct.tprod ℤ (fun i : Fin 0 => Fin.elim0 i))) = a
   rw [PiTensorProduct.isEmptyEquiv_apply_tprod,
-    TensorProduct.AlgebraTensorModule.rid_tmul, one_smul]
+    TensorProduct.rid_tmul, one_smul]
 
 private lemma word1_zero_right (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     word1 C a 0 = 0 := by
@@ -109,13 +109,15 @@ private lemma diagonal_ne_zero : diagonalDifference ≠ 0 := by
 
 private lemma projection_zero_injective (C : Type) [Ring C] [Algebra ℤ C] :
     Function.Injective (connesProjection ℤ C 0).hom := by
-  let f : NonUnital.chainLevel ℤ C C 0 ⟶ NonUnital.chainLevel ℤ C C 0 :=
+  let V : ModuleCat ℤ := NonUnital.chainLevel ℤ C C 0
+  letI : Module ℤ V := V.isModule
+  let f : V ⟶ V :=
     ((NonUnital.cyclicBicomplex ℤ C).d 1 0).f 0
   let E := NonUnital.connesComplexXIsoRangeQuotient ℤ C 0
   have hf : f.hom = 0 := by
-    have ht : TensorPower.consCyclicOperator ℤ C 0 =
+    have ht : (TensorPower.consCyclicOperator ℤ C 0).toLinearMap =
         (1 : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C)) :=
-      TensorPower.consCyclicOperator_zero ℤ C
+      congrArg LinearEquiv.toLinearMap (TensorPower.consCyclicOperator_zero ℤ C)
     exact (NonUnital.connesComplex_levelMap ℤ C 0).trans
       ((congrArg (fun t : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C) => 1 - t) ht).trans
         (sub_self (1 : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C))))
@@ -175,10 +177,14 @@ private lemma boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
   have h0 : (0 : Fin 2).val = 0 := rfl
   have h1 : (1 : Fin 2).val = 1 := rfl
   rw [h0, h1] at h
+  rw [pow_zero, pow_one, one_smul] at h
+  change ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
+    (NonUnital.regularFace ℤ C 0 (0 : Fin 2)).hom (word1 C a b) +
+      (-1 : ℤ) • (NonUnital.regularFace ℤ C 0 (1 : Fin 2)).hom (word1 C a b) at h
   have hs : ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
       word0 C (a * b) - word0 C (b * a) := by
-    simpa only [first_face_pair, last_face_pair, pow_zero, pow_one,
-      one_smul, neg_one_smul, sub_eq_add_neg] using h
+    rw [first_face_pair, last_face_pair] at h
+    simpa only [neg_one_smul, sub_eq_add_neg] using h
   exact hs.trans (TensorProduct.sub_tmul (a * b) (b * a) _).symm
 
 private lemma projected_boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
