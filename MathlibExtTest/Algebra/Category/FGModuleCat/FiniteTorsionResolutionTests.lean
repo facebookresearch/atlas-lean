@@ -27,7 +27,7 @@ The scalar ring is in universe zero and the coefficient carrier is in universe o
 
 noncomputable section
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 namespace MathlibExtTest.FiniteTorsionResolution
 
@@ -41,17 +41,20 @@ private lemma oneM_ne_zero : oneM ≠ 0 := by
   intro h
   have hh := congrArg ULift.down h
   change (1 : ZMod 6) = 0 at hh
-  norm_num at hh
+  exact one_ne_zero hh
 
-private lemma augmentation_surjective : Function.Surjective augmentation.hom :=
-  (ModuleCat.epi_iff_surjective augmentation).mp inferInstance
+private lemma augmentation_surjective : Function.Surjective augmentation.hom := by
+  apply (ModuleCat.epi_iff_surjective augmentation).mp
+  simpa only [augmentation, ProjectiveResolution.cokernelCofork] using
+    (epi_of_isColimit_cofork P.isColimitCokernelCofork)
 
 example : ∀ x : M, (6 : ℤ) • x = 0 := by
   intro x
   apply ULift.ext
   change (6 : ℤ) • x.down = (0 : ZMod 6)
   simp only [zsmul_eq_mul]
-  norm_num
+  have h6 : (6 : ZMod 6) = 0 := by decide
+  rw [h6, zero_mul]
 
 example : ∃ (Q : FGModuleCat.{1} ℤ) (f : Q ⟶ N),
     Module.Free ℤ Q ∧ ∃ x : Q, f.hom.hom x = oneM := by
