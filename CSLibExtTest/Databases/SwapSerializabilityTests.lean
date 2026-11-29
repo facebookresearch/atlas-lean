@@ -50,17 +50,6 @@ private theorem noswap_test {s s' : List (Op 2 (Fin 2))} (hall : ∀ o ∈ s, o.
     have hyb : y ∈ l ++ x :: y :: t := by simp
     exact absurd ((hall x hxb).trans (hall y hyb).symm) hswap.1
 
-/-- Swap reachability is a permutation. -/
-private theorem reflTransGen_adjSwap_perm_test {s s' : List (Op 2 (Fin 2))}
-    (h : Relation.ReflTransGen AdjSwap s s') : s.Perm s' := by
-  induction h with
-  | refl => exact List.Perm.refl _
-  | tail _ hstep ih =>
-    revert ih
-    obtain ⟨l, t, a, b, -⟩ := hstep
-    intro ih
-    exact ih.trans (List.Perm.append_left l (List.Perm.swap b a t))
-
 /-- The occurrence labeling counts per transaction. -/
 theorem label_counts_per_txn : label [ro 0 .read 0, ro 0 .read 0, ro 1 .write 0, ro 0 .write 1] =
     [⟨0, 0, .read, 0⟩, ⟨0, 1, .read, 0⟩, ⟨1, 0, .write, 0⟩, ⟨0, 2, .write, 1⟩] := by
@@ -117,15 +106,16 @@ theorem globalLabel_not_swap_stable :
   refine ⟨?_, hnoperm, ?_, ?_⟩
   · refine SwapStep.swap [] [] _ _ ⟨by decide, by unfold RawOp.Conflicts; decide⟩
   · intro hpath
-    exact absurd (reflTransGen_adjSwap_perm_test hpath) hnoperm
+    exact absurd (conflictEquiv_of_reflTransGen_adjSwap hpath).1 hnoperm
   · have e1 : label h = [⟨0, 0, .read, 0⟩, ⟨1, 0, .read, 1⟩] := by decide
     have e2 : label h' = [⟨1, 0, .read, 1⟩, ⟨0, 0, .read, 0⟩] := by decide
     rw [e1, e2]
     exact SwapStep.swap [] [] _ _ ⟨by decide, by unfold Op.Conflicts; decide⟩
 
 /-- Raw repeated writes: native seriality holds on the values, the occurrence history is not
-swap-serializable, and its labeled precedence graph has the cycle `0 → 1 → 0`; the raw history
-violates `Nodup`, the domain hypothesis of the native serializability predicate. -/
+swap-serializable, and its labeled precedence graph has the cycle `0 → 1 → 0`. The raw history
+violates `Nodup`, a hypothesis of the native theorems such as `conflictSerializable_iff_isAcyclic`
+but not of the `ConflictSerializable` predicate, which holds here. -/
 theorem raw_dup_writes :
     let a : Op 2 (Fin 2) := ⟨0, 0, .write, 0⟩
     let b : Op 2 (Fin 2) := ⟨1, 0, .write, 0⟩
@@ -172,6 +162,23 @@ theorem dupReads_swapSerializable : SwapSerializable ((ops dupReads).map Op.eras
   StrictTwoPhase.swapSerializable_map_erase_ops dupReads_props.1.1 dupReads_props.2.1
     dupReads_props.2.2.1
 
+/-- Relabeling `dupReads` gives transaction `0`'s two reads the identifiers `0` and `1`; the lock
+actions are unchanged and use up no identifiers. -/
+theorem relabel_dupReads : relabel dupReads =
+    [.lock 0 0 .shared, .op ⟨0, 0, .read, 0⟩, .op ⟨0, 1, .read, 0⟩, .unlock 0 0,
+      .lock 1 0 .exclusive, .op ⟨1, 0, .write, 0⟩, .unlock 1 0] := by
+  decide
+
+/-- Relabeling `dupReads` keeps lock coverage, legality, and the two-phase and strict two-phase
+properties, through each of the four preservation lemmas. -/
+theorem dupReads_relabel_props :
+    LocksCover (relabel dupReads) ∧ Legal (relabel dupReads) ∧ TwoPhase (relabel dupReads) ∧
+      StrictTwoPhase (relabel dupReads) :=
+  ⟨(locksCover_relabel_iff _).mpr dupReads_props.1.1,
+    (legal_relabel_iff _).mpr dupReads_props.2.1,
+    (twoPhase_relabel_iff _).mpr dupReads_props.2.2.1.1,
+    (strictTwoPhase_relabel_iff _).mpr dupReads_props.2.2.1⟩
+
 /-- An interleaved history that is swap-serializable but not serial as written: one swap moves
 the lone read of `1` past the second read of `0`. -/
 theorem interleaved_swapSerializable_not_serial :
@@ -199,5 +206,66 @@ theorem interleaved_swapSerializable_not_serial :
         (by decide) (by decide) (by decide) (by decide)
       omega
   exact ⟨⟨_, Relation.ReflTransGen.single hstep, hser⟩, hnser⟩
+
+/-- The serial witness on `[w₁(x), r₀(x), r₁(y), r₀(x)]`: the history has the precedence edge
+`1 → 0`, and stably sorting its labeling by the order `[1, 0]`, then erasing identifiers, puts
+transaction `1` first and keeps both repeated reads of `0`, in order. -/
+theorem serialize_witness :
+    let h := [ro 1 .write 0, ro 0 .read 0, ro 1 .read 1, ro 0 .read 0]
+    HistoryPrecedenceEdge h 1 0 ∧
+      (serialize [1, 0] (label h)).map Op.erase =
+        [ro 1 .write 0, ro 1 .read 1, ro 0 .read 0, ro 0 .read 0] := by
+  intro h
+  refine ⟨⟨0, 1, ro 1 .write 0, ro 0 .read 0, by decide, by decide, by decide, by decide,
+    by decide, ⟨by decide, by decide, Or.inl (by decide)⟩⟩, ?_⟩
+  have e : label h =
+      [⟨1, 0, .write, 0⟩, ⟨0, 0, .read, 0⟩, ⟨1, 1, .read, 1⟩, ⟨0, 1, .read, 0⟩] := by
+    decide
+  rw [e]
+  unfold serialize
+  simp only [List.insertionSort_cons, List.insertionSort_nil, List.orderedInsert_nil]
+  have hCD : (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨1, 1, .read, 1⟩ ⟨0, 1, .read, 0⟩ := by decide
+  have stepCD : List.orderedInsert
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨1, 1, .read, 1⟩ [⟨0, 1, .read, 0⟩] =
+      [⟨1, 1, .read, 1⟩, ⟨0, 1, .read, 0⟩] :=
+    List.orderedInsert_cons_of_le
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0]) [] hCD
+  have hBD : (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨0, 0, .read, 0⟩ ⟨0, 1, .read, 0⟩ := by decide
+  have stepBD : List.orderedInsert
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨0, 0, .read, 0⟩ [⟨0, 1, .read, 0⟩] =
+      [⟨0, 0, .read, 0⟩, ⟨0, 1, .read, 0⟩] :=
+    List.orderedInsert_cons_of_le
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0]) [] hBD
+  have hBC : ¬ (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨0, 0, .read, 0⟩ ⟨1, 1, .read, 1⟩ := by decide
+  have stepBCD : List.orderedInsert
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨0, 0, .read, 0⟩ [⟨1, 1, .read, 1⟩, ⟨0, 1, .read, 0⟩] =
+      [⟨1, 1, .read, 1⟩, ⟨0, 0, .read, 0⟩, ⟨0, 1, .read, 0⟩] := by
+    have h1 : List.orderedInsert
+        (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+        ⟨0, 0, .read, 0⟩ [⟨1, 1, .read, 1⟩, ⟨0, 1, .read, 0⟩] =
+        ⟨1, 1, .read, 1⟩ :: List.orderedInsert
+          (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+          ⟨0, 0, .read, 0⟩ [⟨0, 1, .read, 0⟩] :=
+      List.orderedInsert_of_not_le
+        (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+        [⟨0, 1, .read, 0⟩] hBC
+    rw [h1, stepBD]
+  have hAC : (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨1, 0, .write, 0⟩ ⟨1, 1, .read, 1⟩ := by decide
+  have stepACBD : List.orderedInsert
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      ⟨1, 0, .write, 0⟩ [⟨1, 1, .read, 1⟩, ⟨0, 0, .read, 0⟩, ⟨0, 1, .read, 0⟩] =
+      [⟨1, 0, .write, 0⟩, ⟨1, 1, .read, 1⟩, ⟨0, 0, .read, 0⟩, ⟨0, 1, .read, 0⟩] :=
+    List.orderedInsert_cons_of_le
+      (fun a b : Op 2 (Fin 2) => List.idxOf a.txn [1, 0] ≤ List.idxOf b.txn [1, 0])
+      [⟨0, 0, .read, 0⟩, ⟨0, 1, .read, 0⟩] hAC
+  rw [stepCD, stepBCD, stepACBD]
+  decide
 
 end Cslib.Databases.SwapSerializabilityTests

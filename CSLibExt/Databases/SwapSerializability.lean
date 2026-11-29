@@ -25,15 +25,28 @@ There are no commit or abort actions.
   schedule, keeping lock actions, positions and the lock predicates.
 * `swapSerializable_iff_conflictSerializable_label`, `swapSerializable_iff_isAcyclic`, a serial
   witness from a topological order, and both two-phase locking theorems for erased histories.
+  They take lock coverage (`LocksCover`) as a premise; for a well-formed schedule it is the
+  first component of `WellFormed`.
 
 On raw `[a, b, a, b]` (writes of one item by two transactions) native `IsSerial` and
 `ConflictSerializable` hold, yet the occurrence history is not swap-serializable.
 
+Without the no-repetition hypothesis of `conflictEquiv_iff_reflTransGen_adjSwap` the two notions
+differ: the tests check that `[a, b, a, b]` and `[b, a, b, a]`, for reads of two different items
+by one transaction, are conflict-equivalent, yet the second is not reachable from the first by
+swaps.
+
 ## References
 
 * A. Silberschatz, H. F. Korth and S. Sudarshan, *Database System Concepts*, 7th edition,
-  McGraw-Hill, 2019; companion slides for Chapter 17, slides 17.11 and 17.17–17.19
-  (schedules, conflicting instructions, swaps, conflict equivalence and serializability).
+  McGraw-Hill, 2019, §17.6 (Serializability); companion slides for Chapter 17, slides 17.11 and
+  17.17–17.19 (schedules, conflicting instructions, swaps, conflict equivalence and
+  serializability), and for Chapter 18, slides 18.3–18.4 and 18.9–18.10 (locks and two-phase
+  locking).
+* P. A. Bernstein, V. Hadzilacos and N. Goodman, *Concurrency Control and Recovery in Database
+  Systems*, Addison-Wesley, 1987, Chapter 3 (two-phase locking and the 2PL theorem).
+* K. P. Eswaran, J. N. Gray, R. A. Lorie and I. L. Traiger, *The notions of consistency and
+  predicate locks in a database system*, Communications of the ACM 19(11), 1976.
 -/
 
 @[expose] public section
@@ -65,13 +78,13 @@ theorem Op.swappable_iff_not_orderMatters {a b : Op n X} :
 operations exchanged that belong to different transactions and do not conflict. -/
 abbrev AdjSwap : List (Op n X) → List (Op n X) → Prop := SwapStep Op.Swappable
 
-/-- Swappability is symmetric. -/
-private theorem Op.swappable_symm {a b : Op n X} (h : a.Swappable b) :
+/-- **Swappability is symmetric.** If `a` and `b` are swappable, so are `b` and `a`. -/
+theorem Op.Swappable.symm {a b : Op n X} (h : a.Swappable b) :
     b.Swappable a :=
   ⟨fun h' => h.1 h'.symm, fun hc => h.2 (Op.Conflicts.symm hc)⟩
 
-/-- A swap step is a permutation, for any relation. -/
-private theorem SwapStep.perm {α : Type*} {r : α → α → Prop} {l l' : List α}
+/-- **A swap step is a permutation**, for any relation `r`. -/
+theorem SwapStep.perm {α : Type*} {r : α → α → Prop} {l l' : List α}
     (h : SwapStep r l l') : l.Perm l' := by
   obtain ⟨l, t, a, b, -⟩ := h
   exact List.Perm.append_left l (List.Perm.swap b a t)
@@ -80,17 +93,11 @@ private theorem SwapStep.perm {α : Type*} {r : α → α → Prop} {l l' : List
 private theorem adjSwap_symm {s s' : List (Op n X)} (h : AdjSwap s s') :
     AdjSwap s' s := by
   obtain ⟨l, t, a, b, hswap⟩ := h
-  exact SwapStep.swap l t b a (Op.swappable_symm hswap)
+  exact SwapStep.swap l t b a (Op.Swappable.symm hswap)
 
-/-- Swap reachability is a permutation. -/
-private theorem reflTransGen_adjSwap_perm {s s' : List (Op n X)}
-    (h : Relation.ReflTransGen AdjSwap s s') : s.Perm s' := by
-  induction h with
-  | refl => exact List.Perm.refl _
-  | tail _ hstep ih => exact ih.trans (SwapStep.perm hstep)
-
-/-- Swap reachability reverses. -/
-private theorem reflTransGen_adjSwap_symm {s s' : List (Op n X)}
+/-- **Swap reachability reverses.** If `s'` is reachable from `s` by adjacent swaps, then `s` is
+reachable from `s'`. -/
+theorem reflTransGen_adjSwap_symm {s s' : List (Op n X)}
     (h : Relation.ReflTransGen AdjSwap s s') :
     Relation.ReflTransGen AdjSwap s' s := by
   induction h with
@@ -110,12 +117,12 @@ private theorem reflTransGen_adjSwap_cons {x : Op n X} {a b : List (Op n X)}
     refine Relation.ReflTransGen.tail ih ?_
     exact SwapStep.swap (x :: l) t p q hswap
 
-/-- Conflict equivalence is reflexive. -/
-private theorem ConflictEquiv_refl (s : List (Op n X)) : ConflictEquiv s s :=
+/-- **Conflict equivalence is reflexive.** -/
+theorem ConflictEquiv.refl (s : List (Op n X)) : ConflictEquiv s s :=
   ⟨List.Perm.refl _, fun _ _ _ => Iff.rfl⟩
 
-/-- Conflict equivalence is transitive. -/
-private theorem ConflictEquiv_trans {s s' s'' : List (Op n X)}
+/-- **Conflict equivalence is transitive.** -/
+theorem ConflictEquiv.trans {s s' s'' : List (Op n X)}
     (h1 : ConflictEquiv s s') (h2 : ConflictEquiv s' s'') : ConflictEquiv s s'' :=
   ⟨h1.1.trans h2.1, fun a b hab => (h1.2 a b hab).trans (h2.2 a b hab)⟩
 
@@ -285,34 +292,24 @@ private theorem adjSwap_conflictEquiv {m m' : List (Op n X)} (h : AdjSwap m m') 
   exact ⟨SwapStep.perm (SwapStep.swap l t a b hswap),
     fun x y hom => adjSwap_order_iff (Op.swappable_iff_not_orderMatters.mp hswap) hom⟩
 
-/-- Swap reachability implies conflict equivalence. -/
-private theorem conflictEquiv_of_reflTransGen_adjSwap {s s' : List (Op n X)}
+/-- **Swap reachability implies conflict equivalence.** If `s'` is reachable from `s` by adjacent
+swaps, then `s'` is conflict-equivalent to `s`; no hypothesis on repeated operations is needed. -/
+theorem conflictEquiv_of_reflTransGen_adjSwap {s s' : List (Op n X)}
     (h : Relation.ReflTransGen AdjSwap s s') : ConflictEquiv s s' := by
   induction h with
-  | refl => exact ConflictEquiv_refl _
-  | tail _ hstep ih => exact ConflictEquiv_trans ih (adjSwap_conflictEquiv hstep)
+  | refl => exact ConflictEquiv.refl _
+  | tail _ hstep ih => exact ConflictEquiv.trans ih (adjSwap_conflictEquiv hstep)
+
+/-- Swap reachability is a permutation. -/
+private theorem reflTransGen_adjSwap_perm {s s' : List (Op n X)}
+    (h : Relation.ReflTransGen AdjSwap s s') : s.Perm s' :=
+  (conflictEquiv_of_reflTransGen_adjSwap h).1
 
 /-- Swap reachability preserves pair orders of order-relevant pairs. -/
 private theorem reflTransGen_adjSwap_order {s s' : List (Op n X)}
     (h : Relation.ReflTransGen AdjSwap s s') (x y : Op n X) (hom : x.OrderMatters y) :
-    List.Sublist [x, y] s ↔ List.Sublist [x, y] s' := by
-  induction h with
-  | refl => exact Iff.rfl
-  | tail _ hstep ih =>
-    revert ih
-    obtain ⟨l, t, a, b, hswap⟩ := hstep
-    intro ih
-    exact ih.trans
-      (adjSwap_order_iff (Op.swappable_iff_not_orderMatters.mp hswap) hom)
-
-/-- A member splits its list. -/
-private theorem exists_append_cons_of_mem {α : Type*} {x : α} {l : List α}
-    (h : x ∈ l) : ∃ l₁ l₂, l = l₁ ++ x :: l₂ := by
-  obtain ⟨p, hp⟩ := List.mem_iff_getElem?.mp h
-  obtain ⟨hlt, hv⟩ := List.getElem?_eq_some_iff.mp hp
-  refine ⟨l.take p, l.drop (p + 1), ?_⟩
-  conv_lhs => rw [← List.take_append_drop p l]
-  rw [← hv, List.getElem_cons_drop hlt]
+    List.Sublist [x, y] s ↔ List.Sublist [x, y] s' :=
+  (conflictEquiv_of_reflTransGen_adjSwap h).2 x y hom
 
 /-- Bubbling an element to the front by swaps. -/
 private theorem bubble_front {x : Op n X} {l₁ l₂ : List (Op n X)} :
@@ -337,7 +334,7 @@ private theorem bubble_front {x : Op n X} {l₁ l₂ : List (Op n X)} :
 /-- **Conflict equivalence is swap reachability.** For a schedule `s` in which no operation
 occurs twice, a schedule `s'` is conflict-equivalent to `s` exactly when `s'` is reachable from
 `s` by zero or more adjacent swaps of operations of different transactions that do not
-conflict. Without the no-repetition hypothesis the two notions differ. -/
+conflict. -/
 theorem conflictEquiv_iff_reflTransGen_adjSwap {s s' : List (Op n X)} (hs : s.Nodup) :
     ConflictEquiv s s' ↔ Relation.ReflTransGen AdjSwap s s' := by
   constructor
@@ -356,7 +353,7 @@ theorem conflictEquiv_iff_reflTransGen_adjSwap {s s' : List (Op n X)} (hs : s.No
       have hx_nmem : x ∉ t := (List.nodup_cons.mp hs).1
       have hs'_nd : s'.Nodup := hperm.nodup_iff.mp hs
       have hx_mem : x ∈ s' := hperm.subset (by simp)
-      obtain ⟨l₁, l₂, rfl⟩ := exists_append_cons_of_mem hx_mem
+      obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem hx_mem
       have hdisj := (List.nodup_append.mp hs'_nd).2.2
       have hsw : ∀ y ∈ l₁, y.Swappable x := by
         intro y hy
@@ -372,7 +369,7 @@ theorem conflictEquiv_iff_reflTransGen_adjSwap {s s' : List (Op n X)} (hs : s.No
         have hnom : ¬ x.OrderMatters y := by
           intro hom
           exact not_pair_sublist_both hs'_nd ((hord x y hom).mp hxy_s) hyx_s'
-        exact Op.swappable_symm (Op.swappable_iff_not_orderMatters.mpr hnom)
+        exact Op.Swappable.symm (Op.swappable_iff_not_orderMatters.mpr hnom)
       have hbub : Relation.ReflTransGen AdjSwap (l₁ ++ x :: l₂) (x :: l₁ ++ l₂) :=
         bubble_front hsw
       have hperm_mid : (x :: t).Perm (x :: l₁ ++ l₂) :=
@@ -564,7 +561,7 @@ theorem nodup_label (h : List (RawOp n X)) : (label h).Nodup :=
   nodup_labelFrom _ h
 
 /-- **Erasure inverts labeling.** Erasing the identifiers of the occurrence labeling of `h`
-gives `h`. The converse composite is not the identity on arbitrary identifiers. -/
+gives `h`. -/
 theorem map_erase_label (h : List (RawOp n X)) : (label h).map Op.erase = h :=
   map_erase_labelFrom _ h
 
@@ -611,8 +608,8 @@ private theorem labelFrom_swap_pair (c : Fin n → ℕ) {a b : RawOp n X}
     rw [← hc]
 
 /-- **Labeling commutes with swaps.** If the history `h'` is `h` with two adjacent swappable
-operations exchanged, then the labeling of `h'` is the labeling of `h` with the two
-corresponding (swappable) operations exchanged. -/
+operations exchanged, then the labeling of `h'` is obtained from the labeling of `h` by an
+adjacent swap of two swappable operations. -/
 theorem adjSwap_label {h h' : List (RawOp n X)} (hs : SwapStep RawOp.Swappable h h') :
     AdjSwap (label h) (label h') := by
   obtain ⟨l, t, a, b, hswap⟩ := hs
@@ -757,6 +754,12 @@ theorem swapEquiv_iff_reflTransGen_label {h h' : List (RawOp n X)} :
     subst heq
     exact hss
 
+/-- **Swap equivalence of histories is symmetric.** If `h'` is swap-equivalent to `h`, then `h`
+is swap-equivalent to `h'`. -/
+theorem SwapEquiv.symm {h h' : List (RawOp n X)} (hs : SwapEquiv h h') : SwapEquiv h' h :=
+  swapEquiv_iff_reflTransGen_label.mpr
+    (reflTransGen_adjSwap_symm (swapEquiv_iff_reflTransGen_label.mp hs))
+
 /-- **Transaction order in a history.** Transaction `i` precedes transaction `j` in `h` when
 every position of `h` holding an operation of `i` is smaller than every position holding an
 operation of `j`. -/
@@ -765,8 +768,7 @@ def HistoryTxnBefore (h : List (RawOp n X)) (i j : Fin n) : Prop :=
     p < q
 
 /-- **Serial history.** For any two distinct transactions, all occurrences of operations of one
-precede all occurrences of operations of the other in `h`; equivalently, each transaction's
-operations form one contiguous block. -/
+precede all occurrences of operations of the other in `h`. -/
 def IsSerialHistory (h : List (RawOp n X)) : Prop :=
   ∀ i j, i ≠ j → HistoryTxnBefore h i j ∨ HistoryTxnBefore h j i
 
@@ -881,7 +883,8 @@ def Action.forgetStep : Action n X → Action n X
   | .lock t x m => .lock t x m
   | .unlock t x => .unlock t x
 
-/-- Forgetting identifiers commutes with relabeling from any counters. -/
+/-- Forgetting identifiers after relabeling from any counters gives the same result as
+forgetting them alone. -/
 private theorem map_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (Action n X)) :
     (relabelFrom c s).map Action.forgetStep = s.map Action.forgetStep := by
   induction s generalizing c with
@@ -1224,7 +1227,7 @@ theorem isSerialHistory_and_swapEquiv_serialize [DecidableEq X] {h : List (RawOp
 
 /-- **Two-phase locking theorem for histories.** If a locked schedule is covered by locks, legal
 and two-phase, its erased reads and writes form a swap-serializable history. No hypothesis on
-repeated operations is needed; well-formed schedules are covered by locks. -/
+repeated operations is needed. -/
 theorem TwoPhase.swapSerializable_map_erase_ops {s : List (Action n X)} (hwf : LocksCover s)
     (hl : Legal s) (h2 : TwoPhase s) : SwapSerializable ((ops s).map Op.erase) := by
   have hcs := TwoPhase.conflictSerializable (nodup_ops_relabel s)
