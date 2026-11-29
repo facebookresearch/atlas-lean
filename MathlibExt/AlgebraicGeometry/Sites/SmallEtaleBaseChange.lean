@@ -48,8 +48,10 @@ def smallEtaleBaseChangeId (X : Scheme.{u}) :
   let Q : MorphismProperty Scheme.{u} := ⊤
   refine NatIso.ofComponents (fun U => ?_) ?_
   · change (MorphismProperty.Over.pullback (T := Scheme.{u}) P Q (𝟙 X)).obj U ≅ U
+    letI : IsIso (pullback.fst U.hom (𝟙 X)) :=
+      (IsPullback.of_hasPullback U.hom (𝟙 X)).isIso_fst_of_isIso
     exact MorphismProperty.Over.isoMk (P := P) (Q := Q) (asIso (pullback.fst U.hom (𝟙 X)))
-      (by simpa only [asIso_hom, Category.comp_id] using pullback.condition U.hom (𝟙 X))
+      (by simpa only [asIso_hom, Category.comp_id] using pullback.condition (f := U.hom) (g := 𝟙 X))
   · intro U V g
     apply MorphismProperty.Over.Hom.ext
     change pullback.lift (pullback.fst U.hom (𝟙 X) ≫ g.left)
