@@ -24,21 +24,24 @@ function.
 The count is group theory, from two general statements in
 `MathlibExt.GroupTheory.CyclicAddSubgroupCount`: the number of cyclic subgroups of order `n`, times
 `φ(n)`, is the number of elements of order `n` (`AddSubgroup.natCard_isAddCyclic_mul_totient`), and
-the elements of order `p^(m+1)` are the `p^(m+1)`-torsion elements that are not `p^m`-torsion
+for a prime `p`, the elements of order `p^(m+1)` are the `p^(m+1)`-torsion elements that are not
+`p^m`-torsion
 (`natCard_addOrderOf_eq_prime_pow_succ`).
 
 For the curve, `#W(K)[n] = n²` for `n ≠ 0` in `K` (`WeierstrassCurve.card_torsion_of_isAlgClosed`),
 so `W(K)` has `ℓ^(2m) - ℓ^(2m-2)` points of order `ℓ^m`, and dividing by
 `φ(ℓ^m) = ℓ^(m-1) (ℓ - 1)` gives `ℓ^(m-1) (ℓ + 1)`.
 
-Main's `ZMod.natCard_isAddCyclic_addSubgroup_prod_eq_dedekindPsi` is the analogous count in
-`ℤ/n × ℤ/n`; it is not used here, since `W(K)[ℓ^m] ≅ (ℤ/ℓ^m)²` is not available.
+`ZMod.natCard_isAddCyclic_addSubgroup_prod_eq_dedekindPsi` is the same count in `ℤ/n × ℤ/n`; the
+proof here avoids the isomorphism `W(K)[n] ≃+ ℤ/n × ℤ/n` and counts points of order `ℓ^m` instead.
 
 ## References
 
 * A. Costache, B. Feigon, K. Lauter, M. Massierer, A. Puskás, *Ramanujan graphs in cryptography*,
   in *Research Directions in Number Theory (Women in Numbers IV)*, Springer, 2019;
-  arXiv:1806.05709v2, Lemma 4.6 (cited as stated).
+  doi:10.1007/978-3-030-19478-9_1; arXiv:1806.05709v2, Lemma 4.6, p. 11 (stated for
+  `ℤ/ℓ^m × ℤ/ℓ^m`), with `E[k] ≅ ℤ/k × ℤ/k` for `k` prime to the characteristic (§4, first
+  paragraph, pp. 9–10); Corollary 4.8, p. 12, is the isogeny form.
 -/
 
 @[expose] public section

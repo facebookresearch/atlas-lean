@@ -13,12 +13,11 @@ import MathlibExt.GroupTheory.CyclicAddSubgroupCount
 #check @AddSubgroup.natCard_isAddCyclic_mul_totient
 #check @natCard_addOrderOf_eq_prime_pow_succ
 
-/-- `ℤ/4` has two elements of order `4`, namely `1` and `3`: the `4`-torsion is everything and the
-`2`-torsion is `{0, 2}`. -/
+/-- Given that the `4`-torsion of `ℤ/4` has `4` elements and its `2`-torsion has `2`, the theorem
+gives `4 - 2 = 2` elements of order `4`. -/
 example (h4 : Nat.card (Submodule.torsionBy ℤ (ZMod 4) ((2 ^ 2 : ℕ) : ℤ)) = 4)
     (h2 : Nat.card (Submodule.torsionBy ℤ (ZMod 4) ((2 ^ 1 : ℕ) : ℤ)) = 2) :
     Nat.card {g : ZMod 4 // addOrderOf g = 2 ^ (1 + 1)} = 2 := by
-  have : Finite (Submodule.torsionBy ℤ (ZMod 4) ((2 ^ (1 + 1) : ℕ) : ℤ)) := inferInstance
   rw [natCard_addOrderOf_eq_prime_pow_succ Nat.prime_two 1]
   rw [h4, h2]
 
